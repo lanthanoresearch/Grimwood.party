@@ -1,22 +1,24 @@
 /* ===== The stats of what you carry and wear (owner message 108: no card says what a thing does, the stats show it) =====
-   Everything a choice in the character screen changes in the woods has to move a number in "Your stats", or nobody
-   could find it out. 39-stats has the body's numbers; here are the ones that come from things: how hard and how far you
+   Everything a choice in the character screen changes in the woods has to show in a number, or nobody could find it out:
+   in "Your stats" if it changes the person (what they wear), on the card of the thing itself if it is a number of the
+   thing (in: 'thing'; a gun's range, how long a light lasts: 93c-thing-card), because a gun found in the woods is
+   exactly as good as the one you start with. 39-stats has the body's numbers; here are the ones that come from things: how hard and how far you
    hit, what a gun does and holds, how long a light lasts and how far off it shows you, how you see in the dark, the heat decoy
    and bandaging. Each is read from the very number the game uses (40-sim, 39b-gear, 46c, 53-sense), never a copy.
    scripts/test-show-stats.mjs plays every option and fails when one that changes the game moves no stat. */
 /* lo: less of it is better; top: a full bar (metres, minutes, seconds... as the unit says) */
 const KIT_STATS = [
   {k: 'night', name: 'Night sight', unit: 'm', fmt: 0, top: 60},
-  {k: 'hit', name: 'Hit', unit: '', fmt: 0, top: 60},
-  {k: 'far', name: 'Reach', unit: 'm', fmt: 1, top: 4},
-  {k: 'shot', name: 'Gun hit', unit: '', fmt: 0, top: 300},
-  {k: 'range', name: 'Gun reach', unit: 'm', fmt: 0, top: 100},
-  {k: 'mag', name: 'Gun holds', unit: '', fmt: 0, top: 6},
-  {k: 'from', name: 'Light shows', unit: 'm', fmt: 0, top: 130, lo: 1},
-  {k: 'glow', name: 'Light lasts', unit: 'min', fmt: 1, top: 6},
-  {k: 'lure', name: 'Decoy lasts', unit: 'min', fmt: 1, top: 2},
-  {k: 'ties', name: 'Bandages', unit: '', fmt: 0, top: 6},
-  {k: 'tie', name: 'Bandage time', unit: 's', fmt: 1, top: 10, lo: 1},
+  {k: 'hit', in: 'thing', name: 'Hit', unit: '', fmt: 0, top: 60},
+  {k: 'far', in: 'thing', name: 'Reach', unit: 'm', fmt: 1, top: 4},
+  {k: 'shot', in: 'thing', name: 'Gun hit', unit: '', fmt: 0, top: 300},
+  {k: 'range', in: 'thing', name: 'Gun reach', unit: 'm', fmt: 0, top: 100},
+  {k: 'mag', in: 'thing', name: 'Gun holds', unit: '', fmt: 0, top: 6},
+  {k: 'from', in: 'thing', name: 'Light shows', unit: 'm', fmt: 0, top: 130, lo: 1},
+  {k: 'glow', in: 'thing', name: 'Light lasts', unit: 'min', fmt: 1, top: 6},
+  {k: 'lure', in: 'thing', name: 'Decoy lasts', unit: 'min', fmt: 1, top: 2},
+  {k: 'ties', in: 'thing', name: 'Bandages', unit: '', fmt: 0, top: 6},
+  {k: 'tie', in: 'thing', name: 'Bandage time', unit: 's', fmt: 1, top: 10, lo: 1},
 ];
 STAT_DEF.push(...KIT_STATS);
 /* how long tying off your own wound takes (40-sim useStep), and how many wounds each thing can dress: your belt and a
@@ -25,6 +27,8 @@ const TIE_T = {own: 8.5, tq: 4.5, med: 5.5}, TIES = {own: 2, tq: 1, med: 4};
 /* what a swing with this (or with nothing) does to the creature, before strength; and how far a gun's shot counts */
 const hitMon = k => MON_MELEE[k] ?? WPN[k].d;
 const GUN_R = {revolver: 70, shotgun: 26};
+/* how far round a torch, and how far down a flashlight's beam, somebody can be made out by it (53-sense senseLight) */
+const LIGHT_R = {torch: 12, flash: 32};
 /* adds them to a person's stats (39-stats heroStats). kit: CARRY keys. The body counts here too: eyesight in how far you
    make someone out, strength in the blow, the length of the arms in how far it gets, careful hands in how long a bandage takes */
 function kitStats(out, ap, kit) {

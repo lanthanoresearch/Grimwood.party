@@ -183,24 +183,22 @@
 #advO{min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 6px 26px 0;scroll-padding:6px 0 30px;
  scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.4) transparent;
  -webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
-/* cards beside each other in rows, each row as high as its highest: what is over goes into the buttons. A wide card (.rules
-   under everything, when there is no monster to set up) has its switches on the left and its choices beside them */
+/* cards beside each other in rows, each row as high as its highest: what is over goes into the buttons. With no monster to set up the rules and
+   what people may start with stand beside each other */
 @container adv (min-width:720px){
- #advO{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n a" "m r" "f f";align-content:stretch}#advO:has(#advMon[hidden]){grid-template-areas:"n a" "r r" "f f"}
- #advNight{grid-area:n}#amtsec{grid-area:a}#advMon{grid-area:m}#advRules{grid-area:r}#advFind{grid-area:f}
- #advNight,#advMon,#advRules{display:flex;flex-direction:column}#advO>section>h3,#advO>section>.tog,#advNight>#gnRow{flex:none}
+ #advO{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n a" "m r" "m b" "f f";align-content:stretch}#advO:has(#advMon[hidden]){grid-template-areas:"n a" "r b" "f f"}
+ #advNight{grid-area:n}#amtsec{grid-area:a}#advMon{grid-area:m}#advRules{grid-area:r}#advBring{grid-area:b}#advFind{grid-area:f}
+ #advNight,#advMon,#advRules,#advBring{display:flex;flex-direction:column}#advO>section>h3,#advO>section>.tog,#advNight>#gnRow{flex:none}
  #advO>section:not(#amtsec)>.f{flex:1 1 auto;grid-template-rows:auto minmax(0,1fr)}
- #amtsec,#advFind{grid-template-rows:auto minmax(0,1fr)}#amts{grid-template-rows:auto repeat(6,minmax(min-content,1fr))}#amtsec #amts .f{align-items:stretch}#amts .f>span{align-self:center}
+ #amtsec{grid-template-rows:auto minmax(0,1fr)}#advFind{grid-template-rows:auto auto minmax(0,1fr)}#amts{grid-template-rows:auto repeat(6,minmax(min-content,1fr))}#amtsec #amts .f{align-items:stretch}#amts .f>span{align-self:center}
  #opts{grid-auto-rows:minmax(min-content,1fr)}#opts .igrp{grid-template-rows:auto minmax(0,1fr)}
- #advO:has(#advMon[hidden])>#advRules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-auto-flow:dense;column-gap:26px}
- #advO:has(#advMon[hidden])>#advRules>h3{grid-column:1/-1}#advO:has(#advMon[hidden])>#advRules>.tog{grid-column:1;margin:0}#advO:has(#advMon[hidden])>#advRules>.f{grid-column:2;grid-row:span 2}
 }
 @container adv (min-width:720px) and (max-width:999.98px){#advO:not(:has(#advMon[hidden])) #sKit{grid-auto-flow:row;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @container adv (min-width:1000px) and (max-width:1200px){#adv #advFind{padding-inline:11px}#adv .tl.find{gap:5px}#adv .tl.find .tn{font-size:12px}}
 @container adv (min-width:1000px){
- #advO,#advO:has(#advMon[hidden]){grid-template-columns:repeat(24,minmax(0,1fr));grid-template-areas:none;align-content:stretch;grid-template-rows:minmax(min-content,2.2fr) minmax(min-content,1fr)}#advO:has(#advMon[hidden]){grid-template-rows:minmax(min-content,1fr) auto}
+ #advO,#advO:has(#advMon[hidden]){grid-template-columns:repeat(24,minmax(0,1fr));grid-template-areas:none;align-content:stretch;grid-template-rows:minmax(min-content,2.2fr) minmax(min-content,.5fr) minmax(min-content,.5fr)}#advO:has(#advMon[hidden]){grid-template-rows:minmax(min-content,1fr) auto}
  #advNight{grid-area:1/1/auto/span 7}#amtsec{grid-area:1/8/auto/span 8}#advFind{grid-area:1/16/auto/span 9}
- #advMon{grid-area:2/1/auto/span 15}#advRules{grid-area:2/16/auto/span 9}#advO:has(#advMon[hidden])>#advRules{grid-area:2/1/auto/-1}
+ #advMon{grid-area:2/1/span 2/span 15}#advRules{grid-area:2/16/auto/span 9}#advBring{grid-area:3/16/auto/span 9}#advO:has(#advMon[hidden])>#advRules{grid-area:2/1/auto/span 12}#advO:has(#advMon[hidden])>#advBring{grid-area:2/13/auto/span 12}
  /* the monster: how strong and how clever beside each other, its power under them */
  #advMon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:26px}#advMon>h3,#advMon>.tog{grid-column:1/-1}
  #advMon:has(#hardRow[hidden])>#toughRow{grid-column:1/-1}

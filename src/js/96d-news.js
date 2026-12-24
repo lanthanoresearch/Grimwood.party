@@ -6,10 +6,79 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-24v', date: '2026-12-24', title: 'The map', items: [
-    'A map of the area to carry: set out with one (Customize), or find one in a cabin, a farmhouse, a camp or a wrecked car. Use opens it and folds it again. It shows the land, not you: find out where you are from what stands around you.',
-    'The end of a night is a real map now: black ink on a worn old sheet, the woods, hills, water, roads and houses where they really are. An X and a blood stain where somebody died, and what happened jotted beside it.',
-    'Push the map about and bring it nearer with a drag, a pinch or the wheel. Double tap brings the night back. Tap somebody to see their way through it, tap again to go to them.'
+  {id: '2026-12-24zm', date: '2026-12-24', title: 'The map', items: [
+    'A map of the area to carry: set out with one (Customize), or find one in a house, a cabin, a car or a camp. Use opens it and folds it again.',
+    'It has everything of the night that stays in its place: the tasks, the ways out, the fires, where you set out. What is done is struck through. It never shows where you are: find that out from what stands around you.',
+    'The end of a night is the same sheet: black ink on worn old paper, the way everybody went, and an X on a blood stain where somebody died.'
+  ]},
+  {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
+    'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
+    'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',
+    'Everybody has a flare gun: three shots, very bright, high over the trees. The monster sees them too.',
+    'Everybody starts with a hand flare. It burns red for a minute: carry it, drop it or throw it.',
+    'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
+    'Every building has something in it now, on tables, shelves, beds and floors. Set to A lot, houses are full of things and there is more out in the forest.',
+    'Heat goggles, an old helmet, gloves and boots, and a heat decoy: three legs and a tall column of foil you pull up yourself.',
+    'While a gun is loaded, one trigger aims and the other one shoots. Only when it is empty do you throw it or hit with it.',
+    'A rifle is carried across the body and no longer cuts through arms or legs.'
+  ]},
+  {id: '2026-12-24zi', date: '2026-12-24', title: 'Watch your step', items: [
+    'The difficulties mean something now. On Brutal it comes straight for you as soon as it knows where you are, and goes from one of you to the next. On Easy it takes its time.',
+    'Running downhill you get faster and faster. When your arms fly out and the view rocks, slow down, or you go head over heels.',
+    'Running along the side of a hill is where you can turn an ankle, but only with poor footing. Uphill is just slower.',
+    'People trip much less often, and with points in footing almost never. Whoever does trip falls flat on their face instead of flying through the air.',
+    'Rain stays out of rooms, cars and silos. Where the monster broke a roof open, it pours in.',
+    'Voices are louder close by, fade with distance and carry twice as far.',
+    'The map at the end can be moved, and brought closer with two fingers or the wheel.',
+    'Nobody walks on the spot in the cutscenes any more.',
+    'Deer and other animals no longer glow or shimmer, and let you come much closer before they run.'
+  ]},
+  {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [
+    'Bodies are real things now: you step up on them and over them, one that is struck moves and bleeds, and if you run into one you can trip.',
+    'Name tags on the chest are much bigger, so you can read them from a few steps away.',
+    'To read a tag you go down on one knee and take it in your hand. Move, or do anything else, and you get up and let go of it.',
+    'You can look at the tag of anybody dead, however they lie. If the body was torn apart, the steel tag lies near by: look for a glint in the grass.'
+  ]},
+  {id: '2026-12-24zf', date: '2026-12-24', title: 'Nowhere to hide', items: [
+    'No place is out of the monster\'s reach any more: it climbs barns, cabins and silos to get you, and when one way fails it tries another.',
+    'If it gets up on a silo, the roof caves in and everybody on it goes down with it.',
+    'It no longer hangs about at the edge of the trees when it can see you. Guns and pain still keep it off for a while.'
+  ]},
+  {id: '2026-12-24zd', date: '2026-12-24', title: 'Dressed to be seen', items: [
+    'The map after a night is simpler: the ways people went and an X where somebody died. No monster, nobody who lived, nothing to press. Pick a name in the list to light up their way.',
+    'Your person looks as good on the main menu, the character screen and profiles as in the woods: no hands or legs through coats and cloaks, however you turn them.',
+    'The page with more games looks like the other pages now.'
+  ]},
+  {id: '2026-12-24zo', date: '2026-12-24', title: 'Seen again', items: [
+    'Playing with others, nobody turns invisible any more when they carry a gun on their back.',
+    'You no longer lie down by yourself after a jump or when the next night starts.',
+    'Coming back after you died, you no longer walk off by yourself, and a worn controller stick does not walk you.',
+    'Nobody freezes to death any more. The cold comes back with a real winter.',
+    'The map at the end of the night shows the ground again instead of black.'
+  ]},
+  {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
+    'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
+    'If they carry a light you want, a short press asks for it.',
+    'Crawling: knees and hands stay on top of the ground, and you crawl out over a doorstep without getting stuck.',
+    'The loose boards in barns lie flat on the floor and no longer stick out of the walls.'
+  ]},
+  {id: '2026-12-24w', date: '2026-12-24', title: 'Just you and the woods', items: [
+    'While you play, nothing about the game stands on your screen any more. Forgot what to do? Pause: it says what this night is about.',
+    'The monster keeps all its tools, and a red arrow shows it where a hit came from.',
+    'If the monster outlives the hunt, you see it get away.'
+  ]},
+  {id: '2026-12-24v', date: '2026-12-24', title: 'Who is who', items: [
+    'Names show by themselves over people close to you, on a line of their own. What you can do with them stands under the name, not at the bottom of the screen.',
+    'A name never lies over a face or another name, and never gives away somebody who hides, or who stands in the dark or behind a wall. Settings, Game: When close, When you look, Always or Off.',
+    'Everybody wears a name tag on the chest and a steel tag round the neck.',
+    'Nobody is told who died any more. Hold Use at a body to read the tag, then press once to tell the others.',
+    'Somebody was knocked down? Hold Use beside them to help them up.'
+  ]},
+  {id: '2026-12-24t', date: '2026-12-24', title: 'Over the fence', items: [
+    'Fences follow the ground, and you can climb over them with Jump. Leap over one at a sprint and it can go wrong.',
+    'A roof caves in under the monster when it stands on it, and only then.',
+    'Lying down, crawling or crouched, people turn hand by hand instead of spinning on the spot.',
+    'Fixed: now and then a friend\'s game stopped right at the start of an online night.'
   ]},
   {id: '2026-12-24u', date: '2026-12-24', title: 'Mind your feet', items: [
     'Running along or down a steep slope can twist your ankle, send you sliding or throw you flat on your face. Walk it, or put points in footing. Uphill you are just slower.',

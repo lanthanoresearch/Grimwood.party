@@ -22,16 +22,11 @@ const E = s => p.evaluate(s => window.__E(s), s);
 const tick = (n, dt = 1 / 15) => E(`for(let i=0;i<${n};i++)tick(${dt});0`);
 const shot = async n => { await p.waitForTimeout(300); await p.screenshot({path: `${out}/${n}.png`, timeout: 0}); console.log('shot', n); };
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
-/* the clothing tab, with a coat on, then scrolled to the outer layers' cards */
-await E(`ME.ap=cleanAp({...ME.ap,ol:5,oc:2,sc:1});menuScene();openCust('clothing')`); await tick(30); await shot('1-clothing');
-/* a sub-tab of the clothing tab (Head, Body, Neck, Legs), as a click on it */
-const sub = n => E(`(()=>{const b=[...document.querySelectorAll('.csubs button')].find(b=>b.textContent==${JSON.stringify(n)});if(!b)throw new Error('no sub-tab ${n}');b.click();return 0})()`);
-await sub('Body'); await tick(2);
-await E(`(()=>{const c=document.querySelector('.cf.gear[data-k=ol]');if(!c)throw new Error('no outer layer cards');c.scrollIntoView({block:'start'});return 0})()`); await tick(2); await shot('2-outer-layers');
-await E(`setAp({...ME.ap,hat:1});0`); await sub('Head'); await tick(20);
-await E(`(()=>{const c=document.querySelector('.cf.gear[data-k=hat]');if(!c)throw new Error('no hat cards');c.scrollIntoView({block:'start'});return 0})()`); await tick(2); await shot('3-hats');
-await E(`CUST.tab='kit';MENU.view='hands';custUI()`); await tick(20); await shot('4-kit');
-await E(`(()=>{const c=document.querySelector('.cf.gear[data-k=so]');if(!c)throw new Error('no belt cards');c.scrollIntoView({block:'start'});return 0})()`); await tick(2); await shot('4b-kit-belt');
+/* over your shirt, with a coat on; then the head, your hands and the belt */
+await E(`ME.ap=cleanAp({...ME.ap,ol:5,oc:2,sc:1});menuScene();openCust('over')`); await tick(30); await shot('1-over');
+await E(`setAp({...ME.ap,hat:1});custGo('head');0`); await tick(20); await shot('3-hats');
+await E(`custGo('held');setAp({...ME.ap,hp:2});0`); await tick(20); await shot('4-held');
+await E(`custGo('belt');0`); await tick(20); await shot('4b-belt');
 await E(`closeCust()`); await tick(10);
 /* Advanced options: the things to find, grouped */
 await E(`Net.kind='tabs';hostGame(0);SET.opt={...SET.opt,items:{revolver:false,decoy:false}};lobbyUI();openAdv()`); await tick(2);

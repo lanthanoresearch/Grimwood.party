@@ -3,6 +3,8 @@
    4 a lot (opt.nb nw na nm ng nl). A number of things in the whole woods, whatever the land and however many buildings
    there are, so that "many" is many on every map. Most lie at the buildings, camps, wrecks and lamp posts; about one in
    ten somewhere out in the forest, at the foot of a tree.
+   (That was so until owner message 225. Now every place gets its own things, 39c-loot; what is here fills the woods only for a
+   night whose host is on a page from before.)
    The woods are first made as always (20-world, 39b-gear), then this brings every group to its number. Setups from
    before (opt.amt, obj, ammo and no nb) make exactly the woods they always made: amtOn says which it is. */
 const AMTS = [['nb', 'Buildings'], ['nw', 'Weapons'], ['na', 'Ammunition'], ['nm', 'Medical'], ['ng', 'Gear'], ['nl', 'Lights']];
@@ -19,10 +21,10 @@ function amtUp(o) {
 /* the groups: which kinds are in each, how many of the group are in the woods at Normal, and what more of it is made of
    (weights). A kind that is not here is nobody's: it stays as it was put */
 const AMT_G = {
-  nw: {n: 16, k: {bar: 3, axe: 3, fork: 2.5, revolver: 1.6, shotgun: 1.5}},
+  nw: {n: 19, k: {bar: 2.4, axe: 2.6, fork: 1.8, knife: 2.2, machete: 1.8, bat: 2, spear: 1.2, revolver: 1.6, shotgun: 1.5}},
   na: {n: 12, k: {rounds: 1.2, shells: 1}},
   nm: {n: 13, k: {tq: 1, med: 1}},
-  ng: {n: 6, k: {decoy: 5, helm: 4, nvg: 1}},
+  ng: {n: 6, k: {decoy: 5, helm: 4, nvg: .6, thg: .5}},
   nl: {n: 10, k: {flash: 4, torch: 1}},
 };
 const AMT_X = [0, .5, 1, 2, 3.5];
@@ -58,7 +60,6 @@ function amtWild(id) {
 }
 function amountItems(o) {
   if (!amtOn(o)) return;
-  { const v = amtLv(o, 'ng'); if (v < 2) ITEMS = ITEMS.filter(i => i.k != 'map' || v && hsh(i.id, 4, 76) < .5) }   // maps (36d) go with the gear: none, half of them, or all there are
   const off = k => (o.items || {})[k] === false || o.guns === false && (GUNS[k] || AMMO_FOR[k]);
   const S = REGL.filter(r => r.S && rimDist(r.x, r.z) < -40), at = new Map(); let id = 40000;
   const near = p => S.some(r => hypot(r.x - p[0], r.z - p[2]) < 40 && max(abs(r.i), abs(r.j)) == 1);

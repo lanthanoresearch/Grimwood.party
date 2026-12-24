@@ -41,8 +41,8 @@ function smashSpill(P, dx, dz, m) {
 }
 /* how far a point is from what it is made of, in its own frame (0: inside its boxes); tops: up to so high over it still counts */
 function smashGap(P, x, y, z, up = .4) {
-  const [u, w] = pL(P, x, z); let d = 9;
-  for (const c of PT[P.k].col) { const top = Array.isArray(c) ? c[4] : c.top; if (y > P.y + top + up || y < P.y - 2.5) continue; d = min(d, Array.isArray(c) ? hypot(max(0, abs(u - c[0]) - c[2]), max(0, abs(w - c[1]) - c[3])) : max(0, hypot(u - c.c[0], w - c.c[1]) - c.r)) }
+  const [u, w] = pL(P, x, z), Y = propY(P, u, w); let d = 9;
+  for (const c of PT[P.k].col) { const top = Array.isArray(c) ? c[4] : c.top; if (y > Y + top + up || y < Y - 2.5) continue; d = min(d, Array.isArray(c) ? hypot(max(0, abs(u - c[0]) - c[2]), max(0, abs(w - c[1]) - c[3])) : max(0, hypot(u - c.c[0], w - c.c[1]) - c.r)) }
   return d;
 }
 /* the point of what it is made of that is nearest to p, in the world (at breast height): what a wall can stand in front of */
@@ -61,7 +61,7 @@ function smashAt(m, C, r, pow, dx, dz, v) {
 function smashHost(dt) {
   if (!G.host || !PROPS.length) return; smashList(); carHost(dt);   /* 88i */
   for (const m of G.ents) {
-    if (!m.mon || !alive(m) || m.climb || m.tree) continue; const v = hypot(m.vel[0], m.vel[2]), I = m.wv ? hypot(m.wv[0], m.wv[1]) : v; if (v < .15 && I < .5) { m.dfT = 0; continue }
+    if (!m.mon || !alive(m) || m.state == 'tree') continue; const v = hypot(m.vel[0], m.vel[2]), I = m.wv ? hypot(m.wv[0], m.wv[1]) : v; if (v < .15 && I < .5) { m.dfT = 0; continue }
     const rv = m.smP ? hypot(m.pos[0] - m.smP[0], m.pos[2] - m.smP[1]) / dt : v;   /* (how fast it really gets on) */ m.smP = [m.pos[0], m.pos[2]];
     doorForce(m, dt); const hx = v > .6 ? m.vel[0] / v : sin(m.yaw), hz = v > .6 ? m.vel[2] / v : cos(m.yaw), x = m.pos[0] + hx * (.25 + v * .1), z = m.pos[2] + hz * (.25 + v * .1);
     if (!(G.t < m.ftT) && fitHurt(m, x, z, .92, v > 6 ? 3 : v > 3.4 ? 1.5 : .5, hx, hz, 1.5 + v * .6)) { m.vel[0] *= .85; m.vel[2] *= .85 } if (!(G.t < m.ftT)) m.ftT = G.t + .25;   /* a table that is part of the building (88h) */
@@ -136,7 +136,8 @@ function heapStart(H) {
   H.b = (H.pc || piecesOf(P.k)).map(k => {
     const t = H.Q && qTurn(H.Q, k.c), [x, z] = t ? [P.x + t[0], P.z + t[2]] : pW(P, k.c[0], k.c[2]), vol = 8 * (k.h[0] + .02) * (k.h[1] + .02) * (k.h[2] + .02), l = 1 / (1 + vol * 14), o = [x - (H.o || [P.x])[0], z - (H.o ? H.o[2] : P.z)], s = (.45 + R() * .75) * v * (.45 + .55 * l), hi = clamp(k.c[1] / 1.4, .25, 1);
     const w = [R() - .5, R() - .5, R() - .5].map(a => a * (3 + v * 1.3) * (.4 + .6 * l)); w[0] += dz * v * .5 * hi; w[2] -= dx * v * .5 * hi;
-    return {k, p: [x, P.y + (t ? t[1] : k.c[1]), z], q: [...P.q], v: [dx * s + o[0] * (.6 + R()) + (R() - .5) * 1.2, (.5 + R() * 1.6) * (.5 + .5 * l) + .12 * v, dz * s + o[1] * (.6 + R()) + (R() - .5) * 1.2], w, r: 0, t: 0};
+    if (H.car == 4) /* a silo's roof goes in and down, not out over the wall (88p) */ return {k, p: [x, propY(P, k.c[0], k.c[2]) + k.c[1], z], q: [...P.q], v: [(P.x - x) * (.25 + R() * .3) + (R() - .5) * .5, -.4 - R() * 1.6, (P.z - z) * (.25 + R() * .3) + (R() - .5) * .5], w: w.map(a => a * .6), r: 0, t: 0};
+    return {k, p: [x, (t ? P.y + t[1] : propY(P, k.c[0], k.c[2]) + k.c[1]), z], q: [...P.q], v: [dx * s + o[0] * (.6 + R()) + (R() - .5) * 1.2, (.5 + R() * 1.6) * (.5 + .5 * l) + .12 * v, dz * s + o[1] * (.6 + R()) + (R() - .5) * 1.2], w, r: 0, t: 0};
   });
 }
 /* one small step of a piece: a box that meets the ground with its corners */
@@ -190,7 +191,7 @@ function heapDust(H) {
 /* into the frame's batches (34-world-render) and the still shadows (32-bake) */
 function heapBatch(list, keep, o) {
   const by = new Map();
-  for (const H of HEAPS) { if (!keep(H.P)) continue; if (!H.m && !H.b) { if (!H.W) list(MS['p_' + H.P.k], () => push(H.P.x, H.P.y, H.P.z, 1, H.P.q, 1, 1, 1, .4), o); continue }   /* (in the frame it breaks it still stands) */
+  for (const H of HEAPS) { if (!keep(H.P)) continue; if (!H.m && !H.b) { if (!H.W) list(propMesh(H.P.mk || H.P.k), () => push(H.P.x, H.P.y, H.P.z, 1, H.P.q, 1, 1, 1, .4), o); continue }   /* (in the frame it breaks it still stands) */
     if (H.m) list(H.m, () => push(H.P.x, H.P.y, H.P.z, 1, [0, 0, 0, 1], 1, 1, 1, .4), o); else if (H.b) for (const b of H.b) { let a = by.get(b.k); if (!a) by.set(b.k, a = []); a.push(b) } }
   for (const [k, a] of by) list(k.g, () => { for (const b of a) push(b.p[0], b.p[1], b.p[2], 1, b.q, 1, 1, 1, .4) }, o);
 }

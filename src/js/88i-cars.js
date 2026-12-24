@@ -12,7 +12,7 @@ const VEH = {
 };
 const CARROOF = {y: 1.41, w: -.35, hw: .85, hu: .75};
 const CAR_COLS = {}; function carCol(P) {
-  const T = PT[P.k]; if (!P.mk || P.k == 'silo') return T.col; const g = carG(P), k = P.k + g; if (CAR_COLS[k]) return CAR_COLS[k]; const at = (c, y) => c.map((x, i) => i == 4 ? y : x);
+  const T = PT[P.k]; if (!P.mk || P.k == 'silo' || !VEH[P.k] && P.k != 'car') return T.col; const g = carG(P), k = P.k + g; if (CAR_COLS[k]) return CAR_COLS[k]; const at = (c, y) => c.map((x, i) => i == 4 ? y : x);
   if (P.k == 'car') return CAR_COLS[k] = T.col.filter(c => !(g & 1 && c[0] > 1)).map(c => g & 4 && c[4] == 1.4 ? at(c, 1.02) : c);
   const L = [...T.col]; for (const b in VEH[P.k].parts) if (g & b) { const C = VEH[P.k].parts[b].col; for (const i in C) L[i] = C[i] ? at(L[i], C[i]) : null } return CAR_COLS[k] = L.filter(Boolean);
 }
@@ -34,7 +34,7 @@ const carsOf = () => PROPS.cars || (PROPS.cars = new Map());   /* the lists are 
 function carG(o) { const c = PROPS.cars && PROPS.cars.get(o); return c ? c.g : 0 }
 /* the picture of a car with this much gone, made once */
 function carDrawn(g, k = '') { let M = CAR_DRAW.get(k + g); if (!M) CAR_DRAW.set(k + g, M = (k ? vehMeshOf(k, g) : carMeshOf(g)).build()); return M }
-const propMesh = k => { const i = k.indexOf('#'); if (i < 0) return MS['p_' + k]; const t = k.slice(0, i); return carDrawn(+k.slice(i + 1), t == 'car' ? '' : t) };
+const propMesh = k => { const i = k.indexOf('#'); if (i < 0) return MS['p_' + k]; const t = k.slice(0, i); if (t[0] == 'f') return MS['p_' + k] || (MS['p_' + k] = fenceMesh(t == 'fenceB', +k.slice(i + 1) / 10).build());   /* a fence on a slope */ return carDrawn(+k.slice(i + 1), t == 'car' ? '' : t) };
 /* where it stands, whichever of the two kinds it is */
 const carSpot = o => o.k ? {x: o.x, y: o.y, z: o.z, q: o.q, c: o.c, s: o.s, id: 70000 + o.id} : {x: o.x, y: o.h, z: o.z, q: qY(o.yaw), c: cos(o.yaw), s: sin(o.yaw), id: 90000 + (o.i + 40) * 97 + o.j};
 const carPack = () => [...carsOf()].filter(([, c]) => c.g).map(([o, c]) => [o.k ? o.id : [o.i, o.j], c.g]);
@@ -44,7 +44,7 @@ function carUnpack(L) { for (const [k, g] of L || []) for (const b of [1, 2, 4, 
 function carDo(o, b, dx, dz, v, old) {
   if (!o) return false; smashList(); const M = carsOf(); let c = M.get(o); if (!c) M.set(o, c = {g: 0, dm: {}}); if (c.g & b) return false;
   c.g |= b; if (o.k) o.mk = o.k + '#' + c.g; const S = carSpot(o); bakeDirty(S.x, S.z);
-  if (b == 4) { if (!old) carGlass(S, o) } else { HEAPS.push({P: {...S, k: 'cardoor'}, W: {}, mk: () => o.k == 'silo' ? siloPieces(b) : VEH[o.k] ? vehPiece(o.k, b) : carDoorPiece(b), car: b, o: [S.x - dx * .5, 0, S.z - dz * .5], dx, dz, v, old, t: 0, b: null, m: null}) }
+  if (b == 4 && o.k != 'silo') { if (!old) carGlass(S, o) } else { HEAPS.push({P: {...S, k: 'cardoor'}, W: {}, mk: () => o.k == 'silo' ? siloPieces(b) : VEH[o.k] ? vehPiece(o.k, b) : carDoorPiece(b), car: b, o: [S.x - dx * .5, 0, S.z - dz * .5], dx, dz, v, old, t: 0, b: null, m: null}) }
   return true;
 }
 /* a part of a model on its own; seen from behind as well, sheet metal has two sides */
@@ -53,7 +53,7 @@ function vehPiece(k, b) {
   const q = {m, c, h: [0, 1, 2].map(a => max(.03, (p.hi[a] - p.lo[a]) / 2))}; q.g = m.build(); return [q];
 }
 /* a stretch of a silo's stairs in its treads and irons */
-function siloPieces(b) { const L = snapParts(meshParts(siloStretch(SILOB.indexOf(b))), rng(b * 7), 3, {top: 14, cap: 29}); for (const p of L) p.g = p.m.build(); return L }
+function siloPieces(b) { if (b == 4) return siloRoofPieces(); const L = snapParts(meshParts(siloStretch(SILOB.indexOf(b))), rng(b * 7), 3, {top: 14, cap: 29}); for (const p of L) p.g = p.m.build(); return L }
 /* a blow at the stairs from the ground: the stretch before it comes down, both fists take the next as well */
 function siloBlow(m, P, C, r, pow, dx, dz, v) {
   const [u, w] = pL(P, C[0], C[2]), q = hypot(u, w); if (!G.host || q > SILO.R + r || q < SILO.r - 1 || m.pos[1] - P.y > 1.6) return 0; let a = siloA(u, w); if (a > PI * 1.5) a -= TAU;
@@ -90,7 +90,7 @@ function carBlow(m, C, r, pow, dx, dz, v) {
 }
 /* once a step: its weight on a roof, and boulders */
 function carHost() {
-  for (const m of G.ents) if (m.mon && alive(m) && m.ground && !m.climb && !m.tree) for (const [to, , g, o] of vehNear(m.pos)) { const Q = VEH[o.k] ? VEH[o.k].roof : CARROOF; if (g & 4 || !Q) continue; const [u, y, w] = to(m.pos); if (abs(u) < Q.hu && abs(w - Q.w) < Q.hw && y > Q.y - .2 && y < Q.y + .3) carHurt(o, [u, 1.4, w], 9, m.vel[0], m.vel[2], 3, 1) }
+  for (const m of G.ents) if (m.mon && alive(m) && m.ground && m.state != 'tree') for (const [to, , g, o] of vehNear(m.pos)) { const Q = VEH[o.k] ? VEH[o.k].roof : CARROOF; if (g & 4 || !Q) continue; const [u, y, w] = to(m.pos); if (abs(u) < Q.hu && abs(w - Q.w) < Q.hw && y > Q.y - .2 && y < Q.y + .3) carHurt(o, [u, 1.4, w], 9, m.vel[0], m.vel[2], 3, 1) }
   for (const it of G.items) if (it.fly && it.v && it.k == 'boulder') { const s = hypot(...it.v); if (s < 5) continue; for (const [to, , g, o] of vehNear(it.p)) { if (it.lastC === o) continue; const L = to(it.p); if (VEH[o.k] ? !carCol(o).some(c => abs(L[0] - c[0]) < c[2] + .5 && abs(L[2] - c[1]) < c[3] + .5 && L[1] < c[4] + .5) : !carIn(L[0], L[1], L[2], .5, g)) continue; it.lastC = o; carHurt(o, L, 4, it.v[0], it.v[2], min(7, s * .4), it.v[1] < -4 && L[1] > 1.1 || L[1] > (VEH[o.k] ? 1.6 : 1.35) || !VEH[o.k] && abs(L[0]) < .55) } }
 }
 { const f = fxHook; fxHook = e => { if (e.type == 'car' && !G.host) carDo(carFind(e.k), e.b, e.d[0], e.d[1], e.v); return f(e) } }
@@ -111,7 +111,7 @@ function carPuff(H) {
 function siloCatch(m, dt) {
   if (m.ground || !(m.leapT > 0)) return;
   for (const P of SILOS) {
-    const g = carG(P); if (!g || hypot(P.x - m.pos[0], P.z - m.pos[2]) > 7) continue;
+    const g = siloCut(P); if (!g || hypot(P.x - m.pos[0], P.z - m.pos[2]) > 7) continue;
     const [u, w] = pL(P, m.pos[0], m.pos[2]), f = siloFoot(g), a0 = siloA(u, w); if (a0 < f - .5 || a0 > f + 1.1 || hypot(u, w) > SILO.R + 1.9) return;
     const a = max(a0, f + .28), dy = siloStair(a, g) - (m.pos[1] - P.y); if (dy > 1.7 || dy < -2.6) return;
     const [x, z] = pW(P, sin(a) * 3.1, cos(a) * 3.1), dx = x - m.pos[0], dz = z - m.pos[2], l = hypot(dx, dz) || 1, v = min(6, l * 5) * (dy > .55 ? .25 : 1);

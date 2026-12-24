@@ -357,7 +357,7 @@ function dwell(e, A, I, c, g, face, scan) {
   A.wy = atan2(e.pos[0] - ctr[0], e.pos[2] - ctr[2]) + (A.so || 0); A.wp = A.sp0 || 0;
 }
 
-/* ---------- the command: tap Use at an AI teammate ---------- */
+/* ---------- the command: hold Use at an AI teammate ---------- */
 /* the AI teammate e is looking at, close enough to talk to (any side can ask: host or client, for the prompt) */
 function teamFor(e) {
   if (!e || e.mon || e.ai || e.state != 'ok') return null;
@@ -373,7 +373,10 @@ function teamFor(e) {
   }
   return b;
 }
-const teamVerb = (me, h) => h.fw === me.id ? 'Go on your own' : 'Follow me';
+const teamVerb = (me, h) => h.fw === me.id ? 'Unfollow' : 'Follow';
+/* Use at an AI teammate (msg 247): held a moment they follow you, or stop; where they carry a light you have not got, a short press
+   asks for it instead. A short press beside one who has nothing to ask for does the same as holding: nobody needs to know */
+const TEAM_T = .32;
 /* host: a player told h to follow them, or to go on their own */
 function teamCmd(by, h) {
   if (!h || !h.ai || !alive(h) || by.mon) return;
@@ -404,10 +407,13 @@ function teamSay(h, to, k) { if (h && TEAM_LINES[k]) emit('team', {id: h.id, to:
 function teamFx(ev) {
   const me = G.me, h = ent(ev.id), L = TEAM_LINES[ev.k];
   if (!me || !h || !L || me.mon) return;
+  /* told to follow, or to go: a nod and a murmur. What they come out with themselves is a murmur too:
+     over people in play stand only names and what one can do (msg 238), words only for those who asked to see sounds */
+  const ans = ev.k == 'fol' || ev.k == 'solo'; if (!ans || ev.to !== me.id) atAnswer(h, ans ? 'yes' : 'talk');
   if (ev.to ? ev.to !== me.id : dist(h.pos, me.pos) > 16) return;
   const where = {barn: 'the barn', cabin: 'the cabin', house: 'the farmhouse', wreck: 'the old car', camp: ev.k == 'fire' ? 'the campsite' : 'the fire', lamp: 'the lamp'}[ev.r] || 'over there';
   let line = L[ev.n % L.length].replace('%', where); line = line[0].toUpperCase() + line.slice(1);
-  ASKUI.msg = {id: h.id, s: ': “' + line + '”', until: T0 + 3};
+  if (ans) atAnswer(h, 'yes', line); else if (S.hear) ASKUI.msg = {id: h.id, line, until: T0 + 3};
 }
 /* network (70-net packEnt / unpack): whether a hunter is AI, and whom it follows */
 const packTeam = e => e.mon || !e.ai ? 0 : [e.fw || 0];

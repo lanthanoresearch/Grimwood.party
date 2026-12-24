@@ -49,7 +49,7 @@ for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
 }
 if ('computer'.includes(only)) {
   const {b, c, p, E, draw} = await open(1280, 720, false);
-  await E(`ME.ap=cleanAp({st:0});openCust('kit');0`); await p.waitForTimeout(900); await draw();
+  await E(`ME.ap=cleanAp({});openCust('over');0`); await p.waitForTimeout(900); await draw();
   await E(`setAp({...ME.ap,ol:5});clearTimeout(STP.settle);0`); await p.waitForTimeout(900);
   /* the moment the marks go: what each bar shows as solid, frame by frame */
   const solid = `JSON.stringify([...document.querySelectorAll('.st')].filter(r=>{const q=r.querySelector('.sb1'),cs=getComputedStyle(q);return parseFloat(cs.opacity)>.02&&q.getBoundingClientRect().width>2&&!q.classList.contains('gone')&&!r.matches('.good')}).map(r=>r.dataset.k))`;
@@ -61,8 +61,9 @@ if ('computer'.includes(only)) {
   }
   await E(`for(const a of document.getAnimations())if(a instanceof CSSTransition)a.finish();0`); ok(!+await E(`[...document.querySelectorAll('.sb1,.std')].filter(e=>getComputedStyle(e).opacity>0).length`), 'nothing of the marks is left after it');
   await E(`statsTidy();0`); await p.locator('#spanel').screenshot({path: `${out}/fade-end.png`});
-  /* what you hold has no numbers here (owner message 149) */
-  { const a = await E(shown); await E(`setAp({...ME.ap,st:6,so:2});0`); ok(await E(shown) == a && !/"(hit|shot|mag|glow|lure|ties)"/.test(a), 'a gun and a first-aid kit move none of your stats, and have no lines') }
+  /* what you hold has no numbers anywhere (owner message 149): not among your stats, and not on its card */
+  { const a = await E(shown); await E(`custGo('held');setAp({...ME.ap,hp:2,bp:1});0`); ok(await E(shown) == a && !/"(hit|shot|mag|glow|lure|ties)"/.test(a), 'a gun and a first-aid kit move none of your stats, and have no lines');
+    const t = await E(`$('thing').textContent`); ok(/Shotgun/i.test(t) && !/\d/.test(t), `the shotgun's card has its name and no numbers: "${t}"`) }
   await p.waitForTimeout(400); await p.screenshot({path: `${out}/desk-shotgun.png`});
   await p.keyboard.press('Tab'); await E(`document.querySelector('#ctabs [aria-selected=true]').focus();0`); await p.waitForTimeout(200); await p.locator('.ctabs').screenshot({path: `${out}/tab-focus.png`});
   await b.close();

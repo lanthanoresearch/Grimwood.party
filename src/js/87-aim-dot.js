@@ -21,14 +21,20 @@ function aimDotEl() {
   document.body.append(r, d); AIMD.el = d; AIMD.ring = r; return d;
 }
 /* Throwing is aim and release: hold Aim (right mouse, the aim trigger, the touch Throw button) and the dot shows
-   where it will come down; let go to throw. A gun in a hunter's hands still aims down the sights instead. */
+   where it will come down; let go to throw. A loaded gun in a hunter's hands aims down the sights instead, on every kind of control;
+   an empty one is thrown like a stick, but never by a mere tap (owner message 252): that is only the dry click of an empty gun. */
 function throwAimDown() {
-  const m = G.me; IN.thw = !!(m && alive(m) && (m.tool && (m.mon || !(m.tool.ammo > 0)) || m.mon && m.state == 'hold'));
+  IN.thT = performance.now();
+  const m = G.me; IN.thw = !!(m && alive(m) && (m.fh ? m.fh.k == 'flare' : m.tool && (m.mon || !(m.tool.ammo > 0)) || m.mon && m.state == 'hold'));
   /* the creature with empty hands: Aim is its grab (46c-monster-combat) */
   if (m && m.mon && alive(m) && !m.tool && m.state != 'hold' && m.state != 'kill') { IN.e.grab = 1; IN.d.grab = 1 }
 }
-function throwAimUp() { IN.d.grab = 0; if (IN.thw) { IN.thw = 0; IN.e.thr = 1 } }
-const throwAiming = e => !!(IN.thw && IN.rmb && (e.tool || e.mon && e.state == 'hold'));
+function throwAimUp() {
+  IN.d.grab = 0; if (!IN.thw) return; IN.thw = 0;
+  const m = G.me; if (m && !m.mon && !m.fh && m.tool && GUNS[m.tool.k] && performance.now() - (IN.thT || 0) < 260) { sfx('click', null, .6); return }
+  IN.e.thr = 1;
+}
+const throwAiming = e => !!(IN.thw && IN.rmb && (inHand(e) || e.mon && e.state == 'hold'));
 /* what the middle of the screen covers: the first solid thing or person past the body (in third person the camera is
    behind it: whatever stands between the two is not aimed at). {p, t (from the camera), who}. Worked out once per
    camera and moment: the input, the creature's aim and the dot all ask. */
@@ -109,14 +115,14 @@ const flyRad = t => t.k == 'boulder' ? (t.s || .7) * .62 : t.k == 'rock' && t.s 
 /* what your current action would hit: {p (where it really lands), who, far (not what the dot covers: out of reach, or
    something in the way), lean (the dot leans toward p), ring (metres)} */
 function aimPoint(e) {
-  const U = aimUnder(e), t = e.tool, k = t ? t.k : null, crawl = e.state == 'crawl'; e.at = U.p;
+  const U = aimUnder(e), t = inHand(e), k = t ? t.k : null, crawl = e.state == 'crawl'; e.at = U.p;
   /* a throw: worked out to come down on the dot, then flown the way the item will fly */
   const thrown = (o, d, v, rad, mon, H, ax, w, ok) => { const r = aimArc(o, v, rad, e.id, mon, H, ax, w); r.far = !ok || dist(r.p, U.p) > max(1.3, .1 * dist(o, U.p)) && !(r.who && r.who === U.who); r.lean = r.far && ok; return r };
   if (e.mon) {
     if (t && throwAiming(e)) {
       const {o, sp, up, st} = throwHow(e), {d, ok} = throwAim(e), y = aimYaw(e);
       /* launched as the throw launches it (40-sim): the axis across its path and a spin, a fork point first */
-      return thrown(madd(o, d, st), d, add(mul(d, sp), [0, up, 0]), flyRad(t), false, (ROD[k] || [.1])[0], k == 'fork' ? d : throwAxis(k, y), k == 'fork' ? 0 : throwSpin(k));
+      return thrown(madd(o, d, st), d, add(mul(d, sp), [0, up, 0]), flyRad(t), false, (ROD[k] || [.1])[0], POKE[k] ? d : throwAxis(k, y), POKE[k] ? 0 : throwSpin(k));
     }
     /* someone in its hands: Aim throws them (46c monRelease) */
     if (e.state == 'hold') {
@@ -131,9 +137,10 @@ function aimPoint(e) {
     if (H) return {p: add(H.pos, [0, lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H, lean: H !== U.who};
     return {p: U.p, who: null, far: dist2(U.p, e.pos) > MC.reach + .8};
   }
+  if (k == 'flaregun') return {p: U.p, who: U.who, far: U.open};   // up into the sky, or straight at something (54c)
   if (t && t.ammo > 0) {/* a gun: where the shot lands; the shotgun counts anything within .95 m of it */
-    const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : eyeY(e, 1.45), 0]), r = aimRay(o, aimFrom(e, o), sg ? 26 : 70, e, sg ? .95 : .4);
-    const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0;
+    const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : eyeY(e, 1.45), 0]), r = aimRay(o, aimFrom(e, o), GUN_R[k], e, sg ? .95 : .4);
+    const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = k == 'lmg' ? (MG.spread + MG.hot * (e.mgH || 0)) * r.t : sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0;
     /* (something beside you is in the way of the gun but not of your eyes) */
     r.far = !r.who && dist(r.p, U.p) > 1; r.lean = r.far && r.t < dist(o, U.p) - 1; return r;
   }
@@ -141,7 +148,7 @@ function aimPoint(e) {
     const {o, sp, up, st} = throwHow(e), {d, ok} = throwAim(e);
     /* a hunter's throw leaves the hand along the grip (40-sim launch, dropItem) */
     const W = e.rig && e.rig.w, gr = W && W.haR && W[e.hold && e.hold[1] && e.hold[1].r == 'tool' ? 'grR' : 'grL'];
-    return thrown(madd(o, d, st), d, add(mul(d, sp), [0, up, 0]), flyRad(t), true, (ROD[k] || [.1])[0], k == 'fork' ? d : norm(gr || [sin(e.yaw), .1, cos(e.yaw)]), k == 'fork' ? 0 : k == 'rock' ? 2 : 11, ok);
+    return thrown(madd(o, d, st), d, add(mul(d, sp), [0, up, 0]), flyRad(t), true, (ROD[k] || [.1])[0], POKE[k] ? d : norm(gr || [sin(e.yaw), .1, cos(e.yaw)]), POKE[k] ? 0 : k == 'rock' ? 2 : 11, ok);
   }
   /* swinging something, or bare hands */
   const W = WPN[k || (e.lt ? e.lt.k : 'none')] || WPN.none, H = meleePick(e, W);

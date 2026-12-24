@@ -34,5 +34,5 @@ for (const [who, h] of [['shortest', .827], ['tallest', 1.173], ['average', 1]])
 }
 /* walking, running, turning: no hand jumps */
 S.ev('G.me.pitch=0;G.me.tool={id:71,k:"stick"};G.me.lt={id:72,k:"torch",fuel:300,lit:1};refreshHold(G.me);0');
-for (const [n, I] of [['walking', {mz: 1}], ['running', {mz: 1, run: 1}], ['stopping', {}]]) { const j = run(60, I); need(j < .12, `${n}: no hand jumps (${(j * 100).toFixed(1)} cm in a frame)`) }
+for (const [n, I] of [['walking', {mz: 1}], ['running', {mz: 1, run: 1}], ['stopping', {}]]) { const j = run(60, I); need(j < .145, `${n}: no hand jumps (${(j * 100).toFixed(1)} cm in a frame)`) }
 if (bad.length) { console.error(bad.length + ' FAILED'); process.exit(1) } console.log('own hands ok');

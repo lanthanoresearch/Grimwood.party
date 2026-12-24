@@ -17,7 +17,7 @@ console.log('  clear line for the measurements:', J('__clear'), 'm');
 E(`window.__at=d=>{const p=[__p0[0]+sin(__ray)*d,0,__p0[2]+cos(__ray)*d];p[1]=terrainH(p[0],p[2]);return p};
 /* the last distance at which f(d) still holds, to a tenth of a metre */
 window.__far=(f,top)=>{let a=1.6,b=top;if(!f(a))return 0;if(f(b))return b;while(b-a>.05){const c=(a+b)/2;f(c)?a=c:b=c}return a};
-window.__reset=ap=>{const h=G.me,m=monsters()[0];G.t=__t0;/* the same hour of the night for everyone */h.shotT=-9;G.items=[];h.ap=cleanAp(ap);h._hsk=null;h.pos=[...__p0];h.vel=[0,0,0];h.wv=[0,0];h.state='ok';h.seat=h.use=h.act=h.anim=null;h.crouch=h.prone=false;h.wound=[0,0,0,0];h.limb=[1,1,1,1];h.brk=[0,0,0,0];h.belt=h.sleeve=1;h.dz=h.fl=h.stum=h.dis=h.gore=h.cd=h.tripT=h.getup=h.land=0;h.bal=0;h.scarfT=0;h.tired=false;h.look=h.yaw=__ray;h.pitch=0;
+window.__reset=ap=>{const h=G.me,m=monsters()[0];G.t=__t0;/* the same hour of the night for everyone */h.shotT=-9;G.items=[];h.ap=wornAp(cleanAp(ap));h._hsk=null;h.pos=[...__p0];h.vel=[0,0,0];h.wv=[0,0];h.state='ok';h.seat=h.use=h.act=h.anim=null;h.crouch=h.prone=false;h.wound=[0,0,0,0];h.limb=[1,1,1,1];h.brk=[0,0,0,0];h.belt=h.sleeve=1;h.dz=h.fl=h.stum=h.dis=h.gore=h.cd=h.tripT=h.getup=h.land=0;h.bal=0;h.scarfT=0;h.tired=false;h.look=h.yaw=__ray;h.pitch=0;
   giveStartKit(h,{});h.life=maxLife(h);h.en=enMax(h);if(h.lt)h.lt.lit=1;m.pos=__at(130);m.state='ok';m.life=m.maxLife=1e6;m.pow=0;m.anim=null;m.vel=[0,0,0];m.ai=null;SENSE.L.clear();return h};
 /* look: only what a colour or a haircut could touch (how you are seen) */
 window.__measure=(ap,look)=>{const o={},h=__reset(ap),m=monsters()[0];
@@ -43,6 +43,8 @@ window.__measure=(ap,look)=>{const o={},h=__reset(ap),m=monsters()[0];
   o.shot=o.cap?avg(1):0;o.range=o.cap?reach(1):0;h.anim=null;h.cd=0;h.pitch=0;m.pos=__at(130);
   /* a bite to the head and one to the neck: how often something turns it aside */
   let n=0;for(let i=0;i<600;i++){h.scarfT=0;const hm=h.helm;setState(m,'kill');m.vic=h.id;m.kv=0;if(scarfSave(m,h))n++;h.helm=hm}o.bite=n/600;
+  /* the same rake of the claws on them and on bare skin; and what rough ground does to the feet */
+  setState(m,'ok');setState(h,'ok');h.life=1000;monHitH(m,h,20,[0,0,1],.2,'claw',h.pos);o.claw=1-(1000-h.life)/20;o.feet=1-(landK(h)-.96)/.16;h.life=100;h.bal=0;setState(h,'ok');
   /* the decoy: minutes at full warmth */
   o.decoy=0;if(h.tool&&h.tool.k=='decoy'){const it={k:'decoy',on:G.t},t0=G.t;while(decoyHeat(it)>.99||G.t-t0<5)G.t+=.25;o.decoy=G.t-t0;G.t=t0}
   return o};
@@ -50,34 +52,40 @@ window.__measure=(ap,look)=>{const o={},h=__reset(ap),m=monsters()[0];
 window.__run2=()=>{const h=G.me,I={[h.id]:{...IDLE,yaw:__ray,mx:sin(__ray),mz:cos(__ray),run:1}},go=()=>{for(let i=0;i<30;i++)simStep(1/30,I)};go();const q=[...h.pos];go();return dist2(h.pos,q)};
 window.__bind=()=>{const h=G.me;h.wound=[.5,.5,.5,.5];let t=0,first=0,n=0;const bad=()=>h.wound.filter(w=>w>.2).length;let b=bad();for(let i=0;i<30*45&&bad();i++){h.dz=h.dis=0;G.t+=1/30;useStep(h,{...IDLE,h:1},1/30);t+=1/30;if(bad()<b){b=bad();n++;if(!first)first=t;/* the limb it saved can bleed again: what is left to bandage with is what counts */h.wound=[.5,.5,.5,.5];b=4}if(n>8||!(h.belt||h.sleeve||h.pk.tq||h.pk.med))break}return{first,n}};0`);
 
-const FIELDS = J(`lookFields().filter(f=>f.type!='slider').map(f=>({k:f.k,name:f.name,look:f.type=='colour'||f.type=='choice'&&f.k!='st',n:(f.opts||[]).length,opts:(f.opts||[]).map(o=>typeof o=='string'?o:'')}))`);
+const FIELDS = J(`lookFields().filter(f=>f.type!='slider').map(f=>({k:f.k,name:f.name,tab:f.group,look:f.type=='colour'||f.type=='choice',list:f.list||(f.opts||[]).map((_,i)=>i),opts:(f.opts||[]).map(o=>typeof o=='string'?o:'')}))`);
 /* a colour that needs something worn to show */
 const WITH = {tc: {hat: 1}, bc: {sc: 1}, oc: {ol: 1}};
 /* what was measured, and the stats that must show it when it changes */
-const SHOWS = {run: ['speed'], life: ['health'], stamina: ['stamina'], strength: ['strength'], footing: ['footing'], sight: ['night'], from: ['from', 'seen'], seen: ['seen'], heat: ['heat'], night: ['night'], noise: ['noise'], fuel: ['glow'], cap: ['mag'], hit: ['hit'], reach: ['far'], shot: ['shot'], range: ['range'], bite: ['guard'], decoy: ['lure'], bindT: ['tie'], bindN: ['ties']};
+const SHOWS = {run: ['speed'], life: ['health'], stamina: ['stamina'], strength: ['strength'], footing: ['footing'], sight: ['night'], from: ['from', 'seen'], seen: ['seen'], heat: ['heat'], night: ['night'], noise: ['noise'], fuel: ['glow'], cap: ['mag'], hit: ['hit'], reach: ['far'], shot: ['shot'], range: ['range'], bite: ['guard'], claw: ['guard'], feet: ['guard'],  decoy: ['lure'], bindT: ['tie', 'hands'], bindN: ['ties']};
 /* small enough to be chance or rounding: under this share of a change nobody could tell in the woods either */
 const NOISE = {bite: .25, hit: .06, from: .02, seen: .02, run: .015, reach: .03, shot: .06, range: .03};
-const shown = ap => J(`Object.fromEntries(heroStats(cleanAp(${JSON.stringify(ap)}),kitOfAp(cleanAp(${JSON.stringify(ap)}))).list.filter(s=>!s.in).map(s=>[s.k,{t:statShown(s,s.total).t,v:s.total}]))`);
+/* what the game itself counts with, everything in the hands and on the belt included */
+const shown = ap => J(`(()=>{const A=wornAp(cleanAp(${JSON.stringify(ap)}));return Object.fromEntries(heroStats(A,kitOfAp(A)).list.map(s=>[s.k,{t:statShown(s,s.total).t,v:s.total}]))})()`);
+/* what is on the character screen: "You", without the thing in the hands */
+const seen = ap => J(`(()=>{const A=wornAp(cleanAp(${JSON.stringify(ap)})),o={};for(const s of heroStats(A,kitOfYou(A)).list)if(!s.in)o[s.k]=statShown(s,s.total).t;return o})()`);
 const played = (ap, look) => { const m = J(`__measure(${JSON.stringify(ap)},${!!look})`); if (look) return m; m.run = J(`(__reset(${JSON.stringify(ap)}),__run2())`); const b = J(`(__reset(${JSON.stringify(ap)}),__bind())`); m.bindT = b.first; m.bindN = b.n; return m };
-const same = (k, a, b) => Math.abs(a - b) <= (NOISE[k] ?? .008) * Math.max(Math.abs(a), Math.abs(b), k == 'bite' ? .2 : 1e-6);
+const abs = Math.abs, same = (k, a, b) => Math.abs(a - b) <= (NOISE[k] ?? .008) * Math.max(Math.abs(a), Math.abs(b), k == 'bite' ? .2 : 1e-6);
 
 const plain = J('AP0'), M0 = played(plain), P0 = shown(plain);
 let options = 0, quiet = [], moved = [];
 for (const f of FIELDS) {
-  const base = {...plain, ...WITH[f.k]}, m0 = WITH[f.k] ? played({...base, [f.k]: 0}) : f.k == 'st' ? played({...base, st: 1}) : M0, s0 = shown({...base, [f.k]: f.k == 'st' ? 1 : 0});
-  for (let i = 0; i < f.n; i++) {
-    const ap = {...base, [f.k]: i}, m = played(ap, f.look), s = shown(ap), what = `${f.name}: ${f.opts[i] || 'colour ' + (i + 1)}`; options++;
-    const ch = Object.keys(SHOWS).filter(k => k in m && !same(k, m[k], m0[k])), st = Object.keys(s).filter(k => s[k].t != s0[k].t);
-    for (const k of ch) check(SHOWS[k].some(q => st.includes(q)), ` ${what} changes "${k}" in the woods (${m0[k].toFixed(2)} to ${m[k].toFixed(2)}) and no stat shows it`);
+  const base = {...plain, ...WITH[f.k]}, m0 = WITH[f.k] ? played({...base, [f.k]: 0}) : f.k == 'st' ? played({...base, st: 1}) : M0, s0 = seen({...base, [f.k]: f.k == 'st' ? 1 : 0}), carried = ['st', 'hp', 'so', 'bp'].includes(f.k), held = f.k == 'st' || f.k == 'hp';
+  for (const i of f.list) {
+    const ap = {...base, [f.k]: i}, m = played(ap, f.look), s = shown(ap), v = seen(ap), what = `${f.name}: ${f.opts[i] || 'colour ' + (i + 1)}`; options++;
+    /* (a gun or a decoy is not picked to be swung: what it does as a club is left for the woods) */
+    const ch = Object.keys(SHOWS).filter(k => k in m && !same(k, m[k], m0[k]) && !((m.cap || m.decoy) && (k == 'hit' || k == 'reach'))), st = [...new Set([...Object.keys(v), ...Object.keys(s0)])].filter(k => v[k] != s0[k]);
+    /* (what is held or carried says nothing on that screen: owner message 149. What the game counts with is checked below all the same) */
+    /* (heat goggles make somebody warm out, and not the woods: how far one sees in the dark stays what it is, and the thing's name says the rest) */
+    if (!carried) for (const k of ch) if (!(k == 'night' && f.k == 'fg' && i == 2)) check(SHOWS[k].some(q => st.includes(q)), ` ${what} changes "${k}" in the woods (${m0[k].toFixed(2)} to ${m[k].toFixed(2)}) and no stat shows it`);
     (ch.length || st.length ? moved : quiet).push(what);
-    if (process.argv.includes('table') && (ch.length || st.length)) console.log('   ', what.padEnd(48), st.map(k => k + ' ' + s0[k].t + '>' + s[k].t).join('  '));
+    if (process.argv.includes('table') && (ch.length || st.length)) console.log('   ', what.padEnd(48), st.map(k => k + ' ' + s0[k] + '>' + v[k]).join('  '));
     /* the numbers themselves: what the stat says is what happened */
     const says = (k, got, tol, what2) => check(Math.abs(s[k].v - got) <= tol, ` ${what}: ${what2} says ${s[k].v.toFixed(2)}, the woods say ${got.toFixed(2)}`);
     says('health', m.life, .01, 'Toughness'); says('stamina', m.stamina, .01, 'Stamina'); if (f.look) continue;
     says('mag', m.cap, 0, 'Gun holds'); says('glow', m.fuel / 60, .001, 'Light lasts');
     says('hit', m.hit, s.hit.v * .06, 'Hit'); says('far', m.reach, .12, 'Reach'); says('shot', m.shot, s.shot.v * .06, 'Gun hit'); says('range', m.range, s.range.v * .05 + (s.range.v ? 1 : 0), 'Gun reach');
-    if (f.k == 'st') says('from', s.from.v ? m.from : 0, 1.5, 'Light shows'); says('guard', m.bite * 100, 7, 'Protection');
-    says('ties', m.bindN + (f.k == 'so' && i == 2 ? 3 : 0), 0, 'Bandages'); says('tie', m.bindT, .15, 'Bandage time'); says('lure', m.decoy / 60, .05, 'Decoy lasts');
+    if (held) says('from', s.from.v ? m.from : 0, 1.5, 'Light shows'); says('guard', J(`guardOf(${m.claw},${m.feet},${m.bite})`), 4, 'Protection');
+    says('ties', m.bindN + (f.k == 'bp' && i == 1 ? 3 : 0), 0, 'Bandages'); says('tie', m.bindT, .15, 'Bandage time'); says('lure', m.decoy / 60, .05, 'Decoy lasts');
   }
 }
 console.log(`  ${options} options played; these change nothing in the woods and move no stat: ${quiet.join(', ')}`);
@@ -93,8 +101,10 @@ for (const [what, o] of [['shortest', {h: .827}], ['tallest', {h: 1.173}], ['thi
 }
 
 /* every look field the game's own files read (not the drawing of people) is one this test plays */
-const KNOWN = new Set([...FIELDS.map(f => f.k), ...J('FEAT').map(f => f[0]), 'h', 'b', 'wi']), strange = [];
+const KNOWN = new Set([...FIELDS.map(f => f.k), ...J('FEAT').map(f => f[0]), 'h', 'b', 'wi', 'op']), strange = [];
 for (const f of readdirSync('src/js').filter(f => /^(3[5-9]|4\d|5\d|8[5-7])/.test(f))) for (const x of readFileSync('src/js/' + f, 'utf8').matchAll(/\bap\.([a-zA-Z]\w*)/g)) if (!KNOWN.has(x[1]) && x[1] != 'name') strange.push(f + ': ap.' + x[1]);
+/* the card of a thing is its picture and its name, no number in it (owner message 149) */
+for (const f of FIELDS.filter(f => !f.look)) for (const i of f.list) { const c = J(`thingOf(wornAp(cleanAp(${JSON.stringify({...plain, [f.k]: i})})),'${f.tab}','${f.k}')`); check(c.n && !/\d|%/.test(c.n) && !c.rows && !c.o, ` the card of ${f.name} ${i} is a name and nothing more: ${c.n}`) }
 check(!strange.length, 'every look field the game reads is played here' + (strange.length ? ': ' + [...new Set(strange)].join(', ') : ''));
 
 /* names only: no number, percent or sentence in the name of an option or a stat */

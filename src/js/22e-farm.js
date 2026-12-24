@@ -9,6 +9,8 @@ const siloA = (u, w) => { const a = atan2(u, w); return a < 0 ? a + TAU : a };
 /* the height of the stairs or the landing at an angle; null where there is neither */
 /* the lowest four stretches of the stairs, a metre each: the creature can knock them down from the ground (88i); SILOB: their bits, g: which are gone */
 const SILOD = .336, SILOB = [1, 2, 8, 16], siloGap = (a, g) => { const i = floor(a / SILOD); return g && i >= 0 && i < 4 && !!(g & SILOB[i]) };
+/* which stretches of this one's stairs are down (bit 4 is its roof: 88p) */
+const siloCut = P => carG(P) & 27;
 /* where the stairs begin to be whole all the way up */
 const siloFoot = g => { for (let i = 3; i >= 0; i--) if (g & SILOB[i]) return (i + 1) * SILOD; return 0 };
 const siloStair = (a, g) => siloGap(a, g) ? null : a < SILO.a1 ? a / SILO.a1 * SILO.H : a < SILO.a2 ? SILO.H : null;
@@ -18,6 +20,7 @@ const siloHole = (a, m) => a > SILO.h0 + m && a < SILO.h1 - m;
 function siloTop(u, w, y, G_) {
   const g = carG(G_);
   const r = hypot(u, w); if (r > SILO.R) return null;
+  if (g & 4) { if (r < SILO.r - .02) return siloGrain(u, w); const t = siloStair(siloA(u, w), g); return t != null && y > t - .7 ? t : null }   /* the roof has caved in (88p) */
   if (r > SILO.r - .02) { const t = siloStair(siloA(u, w), g); let h = t != null && y > t - .7 ? t : null; if (r < SILO.eave) { const c = siloRoof(r); if (y > c - .7) h = c } return h }
   const c = siloRoof(r); return y > c - .7 ? c : siloGrain(u, w);
 }
@@ -41,27 +44,27 @@ function siloPush(u, w, y, rad, G_) {
 }
 function siloHit(u, w, y, rad, feet, G_) {
   const S = SILO, r = hypot(u, w); if (r > S.R + rad) return false;
-  if (r < S.eave + rad && abs(y - siloRoof(r)) < .07 + rad) return true;
+  if (r < S.eave + rad && !(r < S.r - rad * .5 && carG(G_) & 4) && abs(y - siloRoof(r)) < .07 + rad) return true;
   if (r < S.r - .4 && y < siloGrain(u, w) + rad * .7) return true;
   const a = siloA(u, w);
   if (abs(r - S.r) < .05 + rad && y < S.H + .25 && !(y < S.hh - rad && siloHole(a, rad / S.r))) return true;
   if (r > S.r) { const t = siloStair(a, carG(G_)); if (t != null && abs(y - t + .07) < .1 + rad && !(feet != null && t - feet < .6)) return true }
   return false;
 }
-const siloIn = p => { for (const P of propsAt(p[0], p[2])) if (P.k == 'silo') { const [u, w] = pL(P, p[0], p[2]), r = hypot(u, w), y = p[1] - P.y; if (r < SILO.r && y < siloRoof(r)) return true } return false };
+const siloIn = p => { for (const P of propsAt(p[0], p[2])) if (P.k == 'silo') { const [u, w] = pL(P, p[0], p[2]), r = hypot(u, w), y = p[1] - P.y; if (r < SILO.r && y < siloRoof(r) && !(carG(P) & 4)) return true } return false };
 
 /* the next step of a way that begins or ends on a silo's stairs, or in it: straight to it, or null when no silo has to do with it */
 function siloVia(e, T) {
   for (const P of SILOS) {
-    const gone = carG(P);
+    const gone = siloCut(P);
     if (hypot(P.x - e.pos[0], P.z - e.pos[2]) > 60 || hypot(P.x - T[0], P.z - T[2]) > 60) continue;
     const S = SILO, m = (S.h0 + S.h1) / 2, R = e.mon ? 3.24 : 2.98;
     const at = p => { const [u, w] = pL(P, p[0], p[2]), r = hypot(u, w), y = p[1] - P.y; return {r, y, a: siloA(u, w), on: y > .5 && r < S.R + .3 && (r > S.r || y > S.H - .5), in: r < S.r && y < S.H - .5} };
     const pt = (a, r, y = 0) => { const [x, z] = pW(P, sin(a) * r, cos(a) * r); return [x, P.y + y, z] }, E = at(e.pos), G_ = at(T), go_ = p => { if (e.ai) e.ai.wst = G.t; return p };
     if (E.on) {
-      if (G_.on && G_.r < S.r && E.a > S.a1) return null;                          /* both up there, on the roof: straight */
+      if (G_.on && G_.r < S.r && E.a > S.a1 + (E.r < S.r ? 0 : .45)) return null;                          /* both up there, on the roof: straight */
       if (E.r < S.r) return go_(pt(max(E.a, S.a1 + .3), 3));                       /* off the roof, on to the landing */
-      const to = G_.on ? G_.a : 0, d = to - E.a; if (G_.on && abs(d) < .3) return null;
+      const to = G_.on ? G_.r < S.r ? max(G_.a, S.a1 + .9) : G_.a : 0, d = to - E.a;   /* (somebody out on the roof: up to the landing first, not to the stairs below them) */ if (G_.on && abs(d) < .3) return null;
       if (!G_.on && E.a < .16) return go_(pt(-.35, 5.3));
       if (!G_.on && e.mon && E.y < 3) return null;                                 /* it jumps the last of it */
       const a = E.a + clamp(d, -.34, .34); return go_(pt(a, R, siloStair(clamp(a, 0, S.a2 - .01))));
@@ -82,15 +85,29 @@ function siloVia(e, T) {
 /* is p up on a silo (its stairs above a leap, the landing, the roof)? */
 const siloUp = (p, h = 3) => SILOS.find(P => hypot(P.x - p[0], P.z - p[2]) < SILO.R + .3 && p[1] - P.y > h);
 /* The creature, going for somebody up there: no leaping about underneath. It makes for the foot of the stairs and climbs, and once it
-   has begun it does not lose heart because the wall hides them. Close to them it does what it always does. */
+   has begun it does not lose heart because the wall hides them; with somebody out on the roof it may leave the stairs half way and go up
+   the wall (88p). Close to them it does what it always does. */
 function siloHunt(m, A, I, h, tp, face, set) {
-  const P = siloUp(h.pos); if (!P || !m.ground || m.tool || !/strike|prowl|bluff/.test(A.mode)) { A.sup = 0; return false }
-  if (A.mode == 'strike' && !(A.sup > G.t) && !(A.supN > G.t)) { A.sup = G.t + 40; A.supN = G.t + 75 }
-  if (!(A.sup > G.t)) { if (A.mode == 'strike') set('prowl', {rest: 6 + r01() * 8}); return false }
+  const P = siloUp(h.pos); if (!P || m.tool || !/strike|prowl|bluff/.test(A.mode)) { A.sup = 0; return false }
+  if (A.mode == 'strike' && !(A.sup > G.t) && !(A.supN > G.t)) { A.sup = G.t + 45; A.supN = G.t + 50; A.swY = r01() < .55 ? 2.4 + r01() * 3 : 99 }
+  if (!(A.sup > G.t)) { if (A.mode == 'strike') set('prowl', {rest: 3 + r01() * 3}); return false }
   if (dist(h.pos, m.pos) < 3.2) { if (A.mode != 'strike') set('strike', {pl: G.t}); return false }
-  const up = !!siloUp(m.pos, .4), gone = carG(P); I.jumpHeld = 0;
+  const up = !!siloUp(m.pos, .4), gone = siloCut(P), [hu, hw] = pL(P, h.pos[0], h.pos[2]); I.jumpHeld = 0; if (!m.ground) { face(tp, 1.2); return true }
+  if (up && hypot(hu, hw) < SILO.r && m.pos[1] - P.y > A.swY) { const w = wallNear(m, 1.6); if (w && w.P === P) { wallLatch(m, w); A.up = 0; A.swY = 99; return true } }
+  /* out on the tin: straight at them over the top (nothing up there to walk round) */
+  { const [u, w] = pL(P, m.pos[0], m.pos[2]); if (hypot(hu, hw) < SILO.eave && hypot(u, w) < SILO.eave && m.pos[1] - P.y > SILO.H && !(carG(P) & 4)) { const dx = h.pos[0] - m.pos[0], dz = h.pos[2] - m.pos[2], l = hypot(dx, dz) || 1; I.mx = dx / l; I.mz = dz / l; I.run = 0; face(tp, 1.6); return true } }
+  /* from the landing on to the tin: hands on the eave and up */
+  if (hypot(hu, hw) < SILO.r + .1 && !(carG(P) & 4) && m.pos[1] - P.y > SILO.H - .4) { const [u, w] = pL(P, m.pos[0], m.pos[2]), a = siloA(u, w), l = hypot(u, w); if (l > SILO.r && a > SILO.a1 + .4) { const [x, z] = pW(P, sin(a), cos(a)), n = [x - P.x, z - P.z], y = atan2(-n[0], -n[1]); A.wy = y; I.mx = I.mz = 0; if (abs(wrapA(y - m.yaw)) < .5) { m.tn = n; m.wlO = {p: pW(P, sin(a) * 1.5, cos(a) * 1.5), y: P.y + SILO.H + .3, n}; wallOver(m); m.vel[1] = 6 } return true } }
   /* the lower stairs are down: up onto what is left of them in one leap, from beside it */
-  if (!up && gone) { const a = siloFoot(gone) + .34, [x, z] = pW(P, sin(a) * 5.5, cos(a) * 5.5); if (hypot(m.pos[0] - x, m.pos[2] - z) < 1) { const [tx, tz] = pW(P, sin(a) * 3.1, cos(a) * 3.1), l = hypot(tx - m.pos[0], tz - m.pos[2]); I.yaw = A.wy = atan2(tx - m.pos[0], tz - m.pos[2]); I.pitch = A.wp = siloLeap.p; I.mx = I.mz = 0; if (m.ground && G.t > (A.slp || 0)) { /* loads as much as the height wants, then lets go */ if ((m.charge || 0) < siloLeap.c + siloLeap.h * siloStair(a)) I.jumpHeld = 1; else A.slp = G.t + 1.6 } return true } go(m, I, [x, terrainH(x, z), z], true, .5); return true } go(m, I, h.pos, !up && hypot(P.x - m.pos[0], P.z - m.pos[2]) > 9, 1); face(up ? madd(m.pos, [I.mx, 0, I.mz], 4) : tp, up ? 1.6 : 1.2); return true;
+  if (!up && gone) {
+    const a = siloFoot(gone) + .34, [x, z] = pW(P, sin(a) * 5.5, cos(a) * 5.5);
+    if (hypot(m.pos[0] - x, m.pos[2] - z) < 1) {
+      const [tx, tz] = pW(P, sin(a) * 3.1, cos(a) * 3.1); I.yaw = A.wy = atan2(tx - m.pos[0], tz - m.pos[2]); I.pitch = A.wp = siloLeap.p; I.mx = I.mz = 0;
+      if (G.t > (A.slp || 0)) { /* loads as much as the height wants, then lets go */ if ((m.charge || 0) < siloLeap.c + siloLeap.h * siloStair(a)) I.jumpHeld = 1; else A.slp = G.t + 1.6 } return true
+    }
+    go(m, I, [x, terrainH(x, z), z], true, .5); return true;
+  }
+  go(m, I, h.pos, !up && hypot(P.x - m.pos[0], P.z - m.pos[2]) > 9, 1); face(up ? madd(m.pos, [I.mx, 0, I.mz], 4) : tp, up ? 1.6 : 1.2); return true;
 }
 
 /* Off a seat that is closed in by the thing it stands on (a tractor's, between its wheels): down over the side they want to go to,
@@ -132,13 +149,13 @@ function siloMesh(g = 0) {
   /* the grain, sunk and grey, run out through the hole */
   { const c = m.n, K = 9; for (let j = 0; j <= K; j++) for (let i = 0; i <= n; i++) { const a = i / n * TAU, q = j / K * (S.r - .01), u = sin(a) * q, w = cos(a) * q, y = siloGrain(u, w) + .02 + .03 * n2(u * 3, w * 3); const g = (x, z) => siloGrain(x, z), nx = g(u - .1, w) - g(u + .1, w), nz = g(u, w - .1) - g(u, w + .1); m.vt([u, y, w], norm([nx, .2, nz]), u * .35, w * 5, .55, 0, 35) } for (let j = 0; j < K; j++) for (let i = 0; i < n; i++) { const a = c + j * (n + 1) + i, b = a + n + 1; m.i.push(a, b, a + 1, a + 1, b, b + 1) } }
   /* the roof: tin in twenty sheets, one slipped, round a cap; its underside too */
-  const cap = .42; for (const s of [1, -1]) for (let i = 0; i < 20; i++) {
+  const cap = .42; if (g & 4) siloRim(m); else for (const s of [1, -1]) for (let i = 0; i < 20; i++) {
     const a0 = i / 20 * TAU, a1 = (i + 1.04) / 20 * TAU, slip = i == 13 ? .22 : 0, b = m.n, nl = norm([0, 1, S.slope]);
     for (const [a, q] of [[a0, cap], [a1, cap], [a0, S.eave + .06], [a1, S.eave + .06]]) { const y = siloRoof(q + slip) - .015 + (a == a1 ? .012 : 0) - (s < 0 ? .012 : 0); m.vt(P(a, q + slip, y), [sin(a) * nl[2] * s, nl[1] * s, cos(a) * nl[2] * s], (a - a0) * 2.4 + i * .37, q * .4, s > 0 ? .8 + .2 * r() : .5, 0, Y) }
     s > 0 ? m.i.push(b, b + 2, b + 1, b + 1, b + 2, b + 3) : m.i.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
     if (s > 0) m.tube([P(a0, cap, siloRoof(cap) + .01), P(a0, S.eave + .06, siloRoof(S.eave + .06) + .01)], [.022, .022], 5, I, {ur: 1});
   }
-  m.tube([[0, siloRoof(cap) - .05, 0], [0, siloRoof(cap) + .16, 0], [0, siloRoof(cap) + .18, 0], [0, siloRoof(cap) + .36, 0]], [cap + .02, cap + .02, cap + .12, .05], 20, Y, {ur: 3, cap: Y});
+  if (!(g & 4)) m.tube([[0, siloRoof(cap) - .05, 0], [0, siloRoof(cap) + .16, 0], [0, siloRoof(cap) + .18, 0], [0, siloRoof(cap) + .36, 0]], [cap + .02, cap + .02, cap + .12, .05], 20, Y, {ur: 3, cap: Y});
   /* the stairs: treads of plank on iron, a bracket under every fourth, a stringer on each side, a rail along the wall */
   const nt = 50, rm = (S.r + S.R) / 2 + .01, hw = (S.R - S.r) / 2 - .03;
   for (let i = 0; i < nt; i++) {
@@ -217,4 +234,4 @@ function farmProps(R, sites, put, free, slope) {
   if (!first.silo) lone('silo', 1, 140); lone('tractor', farm ? 4 : 1, 110); lone('wagon', farm ? 3 : 1, 130); lone('pickup', 1, 160); if (farm) lone('silo', 1, 260);
 }
 /* what lies on and in them; called once the heights are known */
-function farmLoot() { let id = 60000; for (const m of [false, true]) for (const p of PROPS) for (const [k, x, y, z, o] of p.loot || []) if ((k == 'map') == m)/* (maps last: everything else keeps its number) */ ITEMS.push({id: id++, k, p: [x, p.y + y, z], yaw: hsh(id, 3, 5) * TAU, ...o}) }
+function farmLoot() { let id = 60000; for (const p of PROPS) for (const [k, x, y, z, o] of p.loot || []) ITEMS.push({id: id++, k, p: [x, p.y + y, z], yaw: hsh(id, 3, 5) * TAU, ...o}) }

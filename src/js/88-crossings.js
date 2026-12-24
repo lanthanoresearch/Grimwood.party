@@ -163,7 +163,7 @@ function natStepE(e, I, dt) {
   let on = null; solids(e.pos[0], e.pos[2], 4, c => { if (e.kind == 'rock') { for (const r of c.rocks) if (r.stone && hypot(e.pos[0] - r.x, e.pos[2] - r.z) < max(r.k[0], r.k[2])) on = r } else if (e.kind == 'wood') for (const l of c.clogs || []) if (l.jam && spSeg(l, e.pos[0], e.pos[2]) < l.r) on = l });
   if (on && on !== e.nsl && !e.mon) {
     /* stepping stones are wet: a stride from one to the next is easy, at a run you may slide off */
-    if (on.stone) { if (random() < (low ? 0 : v > 3 ? .15 : .02) * wet / footingOf(e)) { const a = e.yaw + (random() < .5 ? 1 : -1) * (.9 + random() * .6); e.bal = (e.bal || 0) + .7 + random() * .5; e.balA = a; e.vel[0] += sin(a) * 1.5; e.vel[2] += cos(a) * 1.5; emit('snd', { n: 'gasp', p: e.pos, id: e.id, v: .6 }) } }
+    if (on.stone) { if (random() < (low ? 0 : v > 3 ? .15 : .02) * wet * (.1 + 1.6 * slipK(e))) { const a = e.yaw + (random() < .5 ? 1 : -1) * (.9 + random() * .6); e.bal = (e.bal || 0) + .7 + random() * .5; e.balA = a; e.vel[0] += sin(a) * 1.5; e.vel[2] += cos(a) * 1.5; emit('snd', { n: 'gasp', p: e.pos, id: e.id, v: .6 }) } }
     /* a jam gives when weight comes onto the next trunk */
     else { emit('snag', { i: on.jam.id, j: on.jam.ls.indexOf(on), v: r2(min(1, .3 + v * .15)) }); if (!low && random() < (v > 3 ? .5 : .16)) e.wbv = (e.wbv || 0) + (random() < .5 ? -1 : 1) * (v > 3 ? 1.9 : 1.1) }
   }
@@ -305,8 +305,8 @@ function spansFx(dt) {
 /* the wobble, or losing your balance on the ground, whichever is worse: [how much, which way] (the rig, 11-rig) */
 function wobOf(e) { const w = abs(e.wb || 0) * .92 + (e.onl && !e.strd ? .1 : 0), b = e.bal || 0; return w > b ? [w, (e.wa || 0) + ((e.wb || 0) < 0 ? PI : 0)] : [b, e.balA] }
 /* over the wire (only while there is something to say) */
-const packCross = e => e.wb || e.onl || e.lgt > 0 || e.tb || e.psh || e.rp || e.chl ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0, e.tb ? 1 : 0, e.psh || 0, e.rp || 0, e.psd || 0, r2(e.chl || 0)] : 0;
-function unpackCross(e, q) { if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd, e.tb, e.psh, e.rp, e.psd, e.chl] = q; else e.wb = e.lgt = e.onl = e.strd = e.tb = e.psh = e.rp = e.chl = 0 }
+const packCross = e => e.wb || e.onl || e.lgt > 0 || e.tb || e.psh || e.rp || e.chl || e.ov ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0, e.tb ? 1 : 0, e.psh || 0, e.rp || 0, e.psd || 0, r2(e.chl || 0), packOver(e)] : 0;
+function unpackCross(e, q) { unpackOver(e, q && q[11]); if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd, e.tb, e.psh, e.rp, e.psd, e.chl] = q; else e.wb = e.lgt = e.onl = e.strd = e.tb = e.psh = e.rp = e.chl = 0 }
 
 /* ---------- an AI on something narrow or broken ---------- */
 function aiCross(e, I) {

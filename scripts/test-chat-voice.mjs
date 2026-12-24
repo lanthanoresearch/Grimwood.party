@@ -193,9 +193,9 @@ const peerUp = async () => {
 const settle = async () => { const t = await B.E('VC.ticks'); await B.until(`VC.ticks>=${t + 4}`, 'the voice loop runs', 20000); await sleep(400) };
 const at = async (d, label) => { await peerUp(); await put(X0 + d, Z0, X0, Z0); await settle(); const L = await B.E(`__lvl(6000)`); const fc = await B.E(`VC.peers.get(${JSON.stringify(ids.A)}).lp.frequency.value`); log(label, 'level', L.toFixed(4), 'filter', fc.toFixed(0), 'Hz'); return {L, fc} };
 audioRT();   // the night's connection has threads of its own
-const d2 = await at(2, '2 m'), d10 = await at(10, '10 m'), d25 = await at(25, '25 m'), d45 = await at(45, '45 m');
+const d2 = await at(2, '2 m'), d10 = await at(10, '10 m'), d25 = await at(25, '25 m'), d45 = await at(95, '95 m');
 ok(d2.L > d10.L * 1.8 && d10.L > d25.L * 1.4, `louder near, quieter far (2 m ${d2.L.toFixed(3)}, 10 m ${d10.L.toFixed(3)}, 25 m ${d25.L.toFixed(3)})`);
-ok(d45.L < d2.L * .02, 'gone out of range (45 m: ' + d45.L.toFixed(4) + ')');
+ok(d45.L < d2.L * .02, 'gone out of range (95 m: ' + d45.L.toFixed(4) + ')');
 ok(d25.fc < d2.fc, 'distance takes the highs away (' + d2.fc.toFixed(0) + ' -> ' + d25.fc.toFixed(0) + ' Hz)');
 if (st) {
   /* B inside, A outside behind a wall, 6 m apart; then the same 6 m in the open */

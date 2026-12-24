@@ -41,6 +41,7 @@ function cutStart(s) {
 }
 const rotY = (v, a) => [v[0] * cos(a) + v[2] * sin(a), v[1], -v[0] * sin(a) + v[2] * cos(a)];
 function cutCam(dt) {
+  allStill();   /* (the one step of the night taken before the film left them a little speed: all of them shuffled on the spot through it) */
   const me = G.me, t = G.ct, L = G.cutL || cutLook(0), h = terrainH(6, 1) + 2.25;
   const tl = t + L.late;
   const el = lerp(HZ + .040, HZ - .045, clamp(tl / 8.4)) + L.el;
@@ -75,13 +76,15 @@ function startRise() {
   /* who to show: the survivors around you (or the biggest group), else the monster */
   const live = hunters().filter(e => alive(e) && !e.kst);
   let subj = [], mon = null;
-  if (live.length) {
+  /* (the hunt is over and it is still alive: it is the one who got away, owner message 240) */
+  const off = R.w == 'time' && monsters().find(alive);
+  if (live.length && !off) {
     const me = G.me && live.includes(G.me) ? G.me : null;
     let best = me || live[0], bn = 0;
     if (!me) for (const a of live) { const n = live.filter(b => dist(a.pos, b.pos) < 18).length; if (n > bn) { bn = n; best = a } }
     subj = live.filter(b => dist(best.pos, b.pos) < 18);
   } else {
-    mon = monsters().find(alive) || monsters()[0];
+    mon = off || monsters().find(alive) || monsters()[0];
     if (mon) subj = [mon];
   }
   if (!subj.length) subj = [G.ents[0]];
@@ -105,7 +108,8 @@ function startRise() {
     }
   }
   Object.assign(RISE, {t: 0, hold: 0, subj, C, cam0: best, mon, go, live: live.length, shown: 0});
-  for (const e of subj) { e.vel = [0, 0, 0]; if (!e.mon) { e.anim = null; e.use = null; e.act = null } }
+  for (const e of subj) if (!e.mon) { e.anim = null; e.use = null; e.act = null }
+  allStill();
   G.phase = 'rise'; G.ct = 0;
   show(null); $('hud').hidden = true; $('touch').hidden = true; $('pz').hidden = true;
   /* the pause screen goes with the night (online it ended while you were in it): so does the pause, and the sound that
@@ -113,7 +117,11 @@ function startRise() {
   paused = false; if (!LIFE.away) lifeUnmute();
   capShow('', '');
 }
+/* in the films nobody is moved by the night's own rules: whoever was on the way somewhere stands still, all of them, not only
+   those the camera is on; else their legs go on running where they stand (owner message 275) */
+function allStill(but) { for (const e of G.ents) if (e !== but && e.state != 'dead') { e.vel = [0, 0, 0]; e.aim = 0; e.run = 0 } }
 function riseCam(dt) {
+  allStill(RISE.mon);
   const s = RISE; s.t += dt; const t = s.t;
   if (t > .3) fenced('night map', endLand, G.R);   // the map is drawn while the sun comes up (a little a frame)
   fenced('birds', endBirds, t > 5 ? dt : 0);
@@ -209,7 +217,7 @@ function resWords(R, n = 0) {
 }
 function resScene(R, hist) {
   R = nmClean(R && typeof R == 'object' ? R : result(G.winner || 'dawn')); RS.R = R; RS.f = -1; RS.hist = hist; RS.T = null;
-  G.phase = 'res'; G.me = null; G.winner = null;
+  G.phase = 'res'; G.me = null; G.winner = null; allStill();
   if (hist || KEPT.guest) {
     const K = KEPT.guest || keptLoad(R), code = R.seed || 'DUSK7';
     fenced('night of the results', loadWorld, code, R.opt); G.worldCode = code; G.warm = 0;   // (made round the bodies while the map shows: 92e endReady)

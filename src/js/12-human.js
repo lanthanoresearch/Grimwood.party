@@ -113,6 +113,7 @@ function parseHuman(buf) {
   buildShape(vtx, mor, nv);   // what thin and heavy look like (12b-build-shape)
   jawFix(vtx, mor, nv);
   mouthFix(vtx, nv);
+  gloveBake(vtx, nv);         // which of its points lie under gloves (14h)
   fold18(vtx, nv);
   /* the body's vertices stay on the CPU too: clothing layers are built on them (14b-outfit) */
   HUM = {va: charVAO(vtx, idx, mor), lods: H.lods, nv, head: H, cpu: {vtx, mor: new Uint8Array(mor), idx}}; OUTF.F = null;
@@ -125,11 +126,13 @@ async function buildCharacters(tick) {
   await tick('Waking people', .55);
   const buf = await loadBin('assets/models/human.bin' + (location.protocol == 'file:' ? '' : '?v=' + HUMVER), f => { $('lt').textContent = 'Waking people ' + round(f * 100) + '%' });
   parseHuman(buf);
+  parseFeet(await loadBin('assets/models/feet.bin' + (location.protocol == 'file:' ? '' : '?v=' + HUMVER)));   // (14g-feet)
   const low = Q === QUAL.low ? 'LOWQ' : '';
   PR.ch = prog(charVS(CHNB), charFS(), low); PR.chD = prog(charVS(CHNB), charFS(), 'DEPTH'); PR.chM = prog(charVS(CHNB), charFS(), 'MASK');
   await Promise.all([handsLoad(low), facesLoad(low)]);   // 15h-near-hands.js, 16b-face.js
   beastPrograms(low);   // 19a-gorilla.js
   furPrograms(low, Q.ms ? 'A2C' : '');   // 19p-fur-shader.js: the monster, hair and beards
+  tagProg();   // 14t-tags.js: the name tags people wear
   hairTexture();
   kitReset();
   await tick('Waking something else', .85);
@@ -140,7 +143,7 @@ async function buildCharacters(tick) {
 /* what an appearance asks of the body shader */
 function hairOf(A) {
   const ht = A.hat | 0, fc = A.f | 0, hr = A.hair | 0, bd = A.beard | 0;
-  const covered = ht == 3 || fc == 4 || fc == 9 || ghHood(A), hat = ht > 0 && ht != 3;
+  const covered = ht == 3 || fc == 4 || fc == 9 || ghHood(A), hat = A.helm || ht > 0 && ht != 3;
   let t = [0, .0028, .0085, .0095, .0065, .0105, .0065, .013, .0095, .0085][hr];
   if (hat) t = min(t, .0022);
   const masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
@@ -155,6 +158,7 @@ const IRIS = [[.055, .028, .012], [.032, .016, .007], [.07, .05, .02], [.038, .0
 /* eye colour is not a choice: it follows from the rest of the look, darker eyes with darker skin */
 const irisOf = A => A.sk > 4 ? IRIS[1] : IRIS[(A.sk * 7 + A.hc * 3 + (A.c1 || 0)) % 6];
 
+const SHOWN_D = 2.5;   // metres: nearer than any distance below at which medium and high quality start to leave things out (low keeps its own savings)
 /* draws characters for one pass. P is PR.ch (lit) or PR.chD (depth only); LU are the lighting uniforms */
 function drawChars(P, vp, f, LU, cam, ents) {
   gl.useProgram(P.p); if (LU) setU(P, LU); setU(P, {uVP: vp, uSh: 0, uHnd: 0, uHandT: handT(), uFaceT: faceT(), uFace: 0});
@@ -165,17 +169,20 @@ function drawChars(P, vp, f, LU, cam, ents) {
   for (const e of ents) try {
     if (f && !f(e)) continue;
     const r = e.rig; if (!r || !r.B) continue;
-    const d = cam ? dist(e.pos, cam) : 0;
+    /* someone the picture is about (your person on the menu and the character screen, a portrait: e.show) is drawn as they
+       are from close by in the woods, however far back a long lens puts the camera: beyond a few metres the plain body,
+       the light clothes with their open seams, the plain hands and shoes were all that showed (owner message 246) */
+    const far = cam ? dist(e.pos, cam) : 0, d = e.show ? min(far, SHOWN_D) : far;
     /* only your own first-person view hides your head, and only once the camera is inside it */
     const W = r.w, hide = main && e === CAMV.hide && W && W.hea && dist(cam, W.hea) < .5 * (r.k || 1) ? 1 : 0;
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     K.hide = hide;
     if (main) setU(P, {uRw: wxBody(e)});
     if (e.mon) { if (thinMon(e)) withFur(P, K, e, F => drawMonster(e, F, main, d)); else drawBeast(e, P, K, main, d); continue }
-    const A = e.ap || AP0, fem = A.sx ? 1 : 0;
+    const A = apOn(e) || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;
-    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: (e.gore || 0) * goreK('skin'), uLess: lessGore() ? 1 : 0, uWet: skinState(e), uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
+    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: (e.gore || 0) * goreK('skin'), uLess: lessGore() ? 1 : 0, uWet: skinState(e), uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uGlv: A.gl | 0, uOut: OUTC[A.oc | 0] || OUTC[0]});
     /* hair, beard and brows grown on the head (17-hair) up to some way off; beyond that, and until they are ready, the
        skin's own painted ones */
     faceOf(e, A);
@@ -186,6 +193,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     if (main && Q === QUAL.low && (d > 2 || hide)) lod = max(lod, 1);
     /* what is worn, and the body without the parts it covers (14d-cover): always together, so skin is never drawn under
        cloth. Someone with a lost limb, torn or in pieces also gets the inside of the covered parts (never their outside) */
+    const ends = main || d < 14 ? feetOf(A, main && d < (hq ? 7 : 3.5)) : null;   // the feet in what they wear (14g-feet)
     const near = d < (hq ? 9 : 6), hurt = e.only >= 0 || e.gib && e.gib != 'wipe' || e.headless || e.torn || (e.cut && e.cut.some(x => x)), wn = wornFor(e, A, near);
     if (wn && wn.b) lod = clamp(lod, wn.b.l0, wn.b.l1);
     setU(P, {uCov: wn && wn.b && !hurt ? 1 : 0});
@@ -193,8 +201,19 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const ps = d < (hq ? 12 : Q === QUAL.low ? 6 : 8) && P !== PR.chH ? personNow(A) : null, X = r.ex || [0, 0, 0];
     setU(P, {uBr: r.bre || 0, uEx: [X[0], X[1], X[2], r.mo || 0], uAged: ps ? ps.old : .12, uBrw: ps && HL.brows ? ps.brow : [2, 0, 0, 1]});
     const bodyVA = va => { gl.bindVertexArray(va); shapeBind(va, ps); setU(P, {uFace: ps ? 1 : 0}) };
-    const nh = P === PR.ch && nearHands(e, d);
-    const body = () => { if (!nh) return body1(); setU(P, {uHnd: 1}); body1(); setU(P, {uHnd: 0, uFace: 0}); drawHands() };
+    const glove = A.gl && (main || d < 9) ? gloveOf(A, lod) : null;
+    /* (a hand in a glove is the glove's own shape: the fine bare hand would stand out through it) */
+    const nh = P === PR.ch && !glove && nearHands(e, d);
+    const mesh = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t, 0); ST.dc++; ST.tri += m.n / 3 };
+    const feet = () => {
+      if (glove && glove.n) { setU(P, {uKind: 1}); mesh(glove); setU(P, {uKind: 0}) }
+      if (!ends) return;
+      mesh(ends.skin); if (ends.shoe) { setU(P, {uKind: 1}); mesh(ends.shoe); setU(P, {uKind: 0}) } };
+    const body = () => {
+      feet(); if (ends) setU(P, {uEnds: [1, ends.cut]});
+      if (nh) setU(P, {uHnd: 1}); body1(); if (nh) setU(P, {uHnd: 0, uFace: 0});
+      if (ends) setU(P, {uEnds: [0, 0]}); if (nh) drawHands();
+    };
     const body1 = () => {
       if (!wn || !wn.b) { const L = HUM.lods[lod]; bodyVA(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3; setU(P, {uFace: 0}); return }
       const L = wn.b.lods[lod], I = wn.b.inner[lod]; bodyVA(wn.b.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3;

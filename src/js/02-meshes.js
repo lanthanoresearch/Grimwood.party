@@ -12,12 +12,12 @@ class Mesh{constructor(){this.v=[];this.i=[];this.n=0}
  card(a,dir,w,l,hw,layer,o={}){const S=o.seg||2,b=this.n;let p=a,d=norm(dir);for(let i=0;i<=S;i++){const t=i/S;let n=norm(cross(w,d));if(n[1]<0)n=mul(n,-1);const nn=norm(add(n,o.nb||[0,.3,0]));for(const s of[-1,1])this.vt(madd(p,w,s*hw),nn,s*.5+.5,t*.99+.005,o.ao!=null?lerp(o.ao,1,t):1,(o.sw||0)*(o.sw0||0)+(o.sw||0)*t,layer,1);
    p=madd(p,d,l/S);d=norm([d[0],d[1]-(o.g||0)/S,d[2]])}for(let i=0;i<S;i++){const k=b+i*2;this.i.push(k,k+1,k+2,k+1,k+3,k+2)}}
  get floats(){return this.v}
- build(){const n=this.n,buf=new ArrayBuffer(n*28),f=new Float32Array(buf),b=new Int8Array(buf),ub=new Uint8Array(buf),v=this.v;let r=0,ymin=1e9,ymax=-1e9;for(let i=0;i<n;i++){const o=i*12,q=i*7;f[q]=v[o];f[q+1]=v[o+1];f[q+2]=v[o+2];for(let k=0;k<3;k++)b[i*28+12+k]=v[o+3+k]*127;f[q+4]=v[o+6];f[q+5]=v[o+7];ub[i*28+24]=clamp(v[o+8])*255;ub[i*28+25]=clamp(v[o+9])*255;ub[i*28+26]=v[o+10];ub[i*28+27]=v[o+11]*255;r=max(r,hypot(v[o],v[o+2]));ymin=min(ymin,v[o+1]);ymax=max(ymax,v[o+1])}
+ build(){const n=this.n,buf=new ArrayBuffer(n*28),f=new Float32Array(buf),b=new Int8Array(buf),ub=new Uint8Array(buf),v=this.v;let r=0,ymin=1e9,ymax=-1e9;const bb={lo:[1e9,1e9,1e9],hi:[-1e9,-1e9,-1e9]};for(let i=0;i<n;i++){const o=i*12,q=i*7;for(let k=0;k<3;k++){bb.lo[k]=min(bb.lo[k],v[o+k]);bb.hi[k]=max(bb.hi[k],v[o+k])}f[q]=v[o];f[q+1]=v[o+1];f[q+2]=v[o+2];for(let k=0;k<3;k++)b[i*28+12+k]=v[o+3+k]*127;f[q+4]=v[o+6];f[q+5]=v[o+7];ub[i*28+24]=clamp(v[o+8])*255;ub[i*28+25]=clamp(v[o+9])*255;ub[i*28+26]=v[o+10];ub[i*28+27]=v[o+11]*255;r=max(r,hypot(v[o],v[o+2]));ymin=min(ymin,v[o+1]);ymax=max(ymax,v[o+1])}
   const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,28,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,28,16);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,28,24);
   for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}
   const big=n>65535,ia=big?new Uint32Array(this.i):new Uint16Array(this.i);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ia,gl.STATIC_DRAW);gl.bindVertexArray(null);
-  return{va,n:ia.length,t:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,r,ymin,ymax,cpu:window.__T?{v,i:this.i,n}:0}}}
+  return{va,n:ia.length,t:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,r,ymin,ymax,bb,cpu:window.__T?{v,i:this.i,n}:0}}}
 const trunkR=(h,H,r0)=>r0*pow(max(0,1-h/H),.75)*(1+.0)+.015;
 function conifer(seed,lod,o){const r=rng(seed),m=new Mesh(),H=o.H,r0=o.r;const bx=(r()-.5)*.6,bz=(r()-.5)*.6,ph=r()*9,cx=h=>[bx*sin(h/H*2.4),h,bz*sin(h/H*2.1)];
  const N=lod?6:16,pts=[],rad=[];for(let i=0;i<=N;i++){const t=pow(i/N,1.5),h=-.6+t*(H+.6);pts.push(cx(h));rad.push(trunkR(max(0,h),H,r0))}
@@ -128,7 +128,10 @@ function barnMesh(){const r=rng(71),m=new Mesh(),gone=new Mesh(),B=BARN,P=L.PLAN
  for(const s of[-1,1])for(let i=0;i<7;i++)box(m,[s*(B.door+1.15)-s*.1+(i-3)*.23*.9,1.3,B.l+.35+(s>0?.55-(i*.12):0)],[.11,1.3,.025],rotYXZ(s>0?.5:0,0,(r()-.5)*.02),P,{ou:r(),us:.9});
  for(let i=0;i<7;i++){r();const[x,y,z]=BARN_HAY[i];box(m,[x,y,z],[.52,.27,.4],rotYXZ((r()-.5)*.16,0,0),35,{us:1})}
  box(m,[2.9,.45,-3.6],[.8,.04,1.6],I3,P);for(const[x,z]of[[2.2,-5],[3.6,-5],[2.2,-2.2],[3.6,-2.2]])box(m,[x,.2,z],[.05,.26,.05],I3,P);
- for(let i=0;i<9;i++)box(m,[(r()-.5)*7,.03+r()*.05,(r()-.5)*10],[.11,.02,.5+r()*1.1],rotYXZ(r()*6,0,0),P,{ou:r(),us:.9});return m}
+ /* loose boards on the floor: they lie flat on it, inside the walls, clear of the posts, the table and the hay, and none on another (owner message 247) */
+ const laid=[];for(let i=0,n=0;n<9&&i<200;i++){const x=(r()-.5)*7.6,z=(r()-.5)*11.6,l=.5+r()*1.1,a=r()*6,S=[-1,-.5,0,.5,1].map(k=>[x+sin(a)*l*k,z+cos(a)*l*k]);
+  if(S.some(([X,Z])=>abs(X)>B.w-.3||abs(Z)>B.l-.35||abs(X)<.35&&Z<.4||abs(X-2.9)<1.0&&abs(Z+3.6)<1.8||BARN_HAY.some(h=>hypot(h[0]-X,h[2]-Z)<.85)||laid.some(q=>hypot(q[0]-X,q[1]-Z)<.32)))continue;
+  laid.push(...S);n++;box(m,[x,.008,z],[.11,.02,l],rotYXZ(a,0,0),P,{ou:r(),us:.9})}return m}
 /* signed-distance surface nets: gives organic bodies and the car shell smooth, welded geometry */
 function sdPrim(q,x,y,z){const s=q.s;if(s){x=q.a[0]+(x-q.a[0])/s[0];y=q.a[1]+(y-q.a[1])/s[1];z=q.a[2]+(z-q.a[2])/s[2]}
  if(q.box){const X=abs(x-q.a[0])-q.box[0],Y=abs(y-q.a[1]-(q.sh||0)*(z-q.a[2]))-q.box[1],Z=abs(z-q.a[2])-q.box[2];return hypot(max(X,0),max(Y,0),max(Z,0))+min(max(X,Y,Z),0)-q.ra}
@@ -188,6 +191,4 @@ function campMesh(){const m=new Mesh(),r=rng(44);/* the tent itself is cloth (88
 
 function axeMesh(){const m=new Mesh();m.tube([[0,0,-.3],[0,.008,.1],[0,-.004,.55]],[.019,.017,.018],8,L.OAK,{ur:1,vs:1.4,cap:L.RINGS});box(m,[0,.02,.52],[.016,.045,.035],I3,20);const b=m.n;const q=[[.012,-.06],[.012,.06]];for(const s of[-1,1])m.vt([s*.013,.06,.49],[s,0,0],0,0,1,0,20),m.vt([s*.013,.06,.55],[s,0,0],0,0,1,0,20),m.vt([0,.17,.585],[s,.1,0],0,0,1,0,20),m.vt([0,.17,.45],[s,.1,0],0,0,1,0,20);m.i.push(b,b+1,b+2,b,b+2,b+3,b+4,b+6,b+5,b+4,b+7,b+6);return m}
 function tqMesh(){const m=new Mesh();const p=[];for(let i=0;i<=24;i++){const a=i/24*TAU;p.push([cos(a)*.055,.02,sin(a)*.045])}m.tube(p,p.map(()=>.014),4,24,{ur:1});m.tube([[-.05,.045,.045],[.05,.045,.045]],[.007,.007],6,20,{ur:1,cap:20});box(m,[0,.03,.05],[.025,.012,.012],I3,21);return m}
-function nvgMesh(){const m=new Mesh();for(const s of[-1,1])m.tube([[s*.032,0,.03],[s*.032,0,.085],[s*.032,0,.12]],[.019,.019,.024],10,21,{ur:1,cap:26});box(m,[0,.015,.03],[.05,.022,.016],I3,21);box(m,[0,.06,.03],[.014,.035,.01],I3,26);const p=[];for(let i=0;i<=20;i++){const a=i/20*TAU;p.push([sin(a)*.088,.02+.02*cos(a)*-1,-.075+cos(a)*.1])}m.tube(p,p.map(()=>.009),5,24,{ur:1});return m}
-function helmMesh(){const m=new Mesh(),N=20,K=9;const b=m.n;for(let k=0;k<=K;k++)for(let i=0;i<=N;i++){const a=i/N*TAU,e=k/K*PI*.53;const r=.113+(k==K?.016:0);const n=[sin(e)*cos(a),cos(e),sin(e)*sin(a)];m.vt([n[0]*r*.92,n[1]*r-.0+(k>K-2&&n[2]<0?-.012:0),n[2]*r*1.1],n,i/N*2,k/K,1,0,12)}for(let k=0;k<K;k++)for(let i=0;i<N;i++){const q=b+k*(N+1)+i;m.i.push(q,q+1,q+N+1,q+1,q+N+2,q+N+1)}return m}
 

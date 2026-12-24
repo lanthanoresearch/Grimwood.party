@@ -10,6 +10,8 @@ function prog(vs,fs,defs=''){const h='#version 300 es\nprecision highp float;pre
  ['aP','aN','aU','aE','iP','iQ','iS','aW','aI','aR'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)+gl.getShaderInfoLog(p['s'+gl.VERTEX_SHADER])+gl.getShaderInfoLog(p['s'+gl.FRAGMENT_SHADER]));
  const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i),k=a.name.replace('[0]','');u[k]={l:gl.getUniformLocation(p,a.name),t:a.type,n:a.size}}
+ /* the shadow maps have units of their own (30-render LU), from the start: a program that first draws in a pass without lights read them from unit 0, where a picture lies (the hair of the first frame was refused) */
+ const S0=Object.entries({uShT:3,uToT:4,uSB:7}).filter(([k])=>u[k]);if(S0.length){const c=gl.getParameter(gl.CURRENT_PROGRAM);gl.useProgram(p);for(const[k,n]of S0)gl.uniform1i(u[k].l,n);gl.useProgram(c)}
  return{p,u}}
 function setU(P,o){for(const k in o){const u=P.u[k];if(!u)continue;const v=o[k];switch(u.t){
  case 0x1406:typeof v=='number'?gl.uniform1f(u.l,v):gl.uniform1fv(u.l,v);break;case 0x8B50:gl.uniform2fv(u.l,v);break;case 0x8B51:gl.uniform3fv(u.l,v);break;case 0x8B52:gl.uniform4fv(u.l,v);break;

@@ -3,6 +3,29 @@
 No more many jobs side by side. One thing is finished, checked and published, then the next one starts. Stay within the usage
 limit so nothing is cut off half way. This list is the order; a new wish goes where it matters most, not at the end.
 
+**The order now (209, 210, 215, 217 to 221): fixes, then what annoys, then controls, then setting up a game, then what changes
+play most, then new things.** Published in small batches; several jobs run side by side again.
+- Live: silo stairs, furniture thrown, the aim dot, cancelling (201, 205), flare distance and storm or rain (200); hit teammates
+  no longer freeze or vanish (199 to 209, 218), no bright spot in night vision (211).
+- In work: dead end page, then the ink map and the paper map as an item (214, 216: fix/inkmap); teammates turn on you and the gun
+  strike (218: fix/grudge); touch buttons, staying sideways, voice key (210, 212, 213: fix/touch); rain (210: fix/rain); torn
+  bodies (215: fix/torn); every control on every device (210, 217: fix/inputs); sections of the setup screen, then Create game
+  first (210, 217: fix/create); more games by LanTHANZero (219 to 221: fix/more); under 18 (182, 183: fix/young, reviewed).
+- New, before the after-that list (222, 223): the frozen end page first; one paper map for the hands and the end, X marks and
+  blood stains only at the end (fix/inkmap); running along and down slopes (ankle, sliding, falling headlong, better footing
+  helps); houses break only by force and when the monster is there; deep wells with water; everything sits on the slope;
+  climbing over fences; endurance points that are felt; a monster that does not hang back. Causes are being looked for.
+- And from 224 to 226: nothing on the screen points the way: flares, blue smoke and beams in the world (fix/hud); names at the
+  person, prompts under them (fix/names); Custom amounts that stay (fix/create); fuller houses and woods (fix/loot). Then
+  226 in this order: bodies that fall with mass (fix/torn); the monster's radar never tells who is dead, and it can go on
+  attacking the dead, animals can be hunted; nowhere it cannot reach (climbs any wall, tents, cars, silo roof), houses
+  that come down piece by piece; pots, kettles, vases as things to throw and hit with; sitting and lying on furniture,
+  never before picking something up; ladders; how it walks, in the films too.
+- 227: a distinct, tight column of smoke (fix/hud, now); then drops.md: the helicopter over flares and drops, packages somebody has to
+  carry, and a safe place that opens with them as the end of the tasks.
+- After that: monster attacks and kills, looks and hands, clothes and gear, sounds, smarter helpers; caves (fix/caves, half
+  built), more buildings, the second monster, rescue and endings, seasons, legendary finds.
+
 Glitches the owner found come first (180), grouped so that one update does one thing properly. Small quick fixes ride along.
 
 0. Done: the furry gorilla is back (176, 177), live.

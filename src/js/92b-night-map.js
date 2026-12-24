@@ -1,6 +1,6 @@
 /* ===== The map of the night (docs/work/end-of-night.md) =====
    The stretch of woods a night was played in, as a map drawn in black ink on old paper (36c-ink-map: hills, woods, water,
-   roads, houses where they really are), and over it the way each person and each monster went. The results open on it
+   roads, houses where they really are), and over it the way each person went. The results open on it
    (92e-end-screen puts the marks on it).
    The host records the paths (trailStep, a point every few seconds) and packs them into the night's result
    (trailPack), so everyone who sees the results gets the same map. The land is not sent: it is drawn again from the
@@ -53,7 +53,7 @@ function nmClean(R) {
 function nmBox(R) {
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, n = 0;
   const take = (x, z) => { x0 = min(x0, x); x1 = max(x1, x); z0 = min(z0, z); z1 = max(z1, z); n++ };
-  for (const e of [...R.P, ...R.M]) { if (e.p0) take(e.p0[0], e.p0[1]); if (e.dp) take(e.dp[0], e.dp[1]); const t = e.tr || []; for (let i = 0; i < t.length; i += 2) take(t[i], t[i + 1]) }
+  for (const e of R.P.length ? R.P : R.M) { if (e.p0) take(e.p0[0], e.p0[1]); if (e.dp) take(e.dp[0], e.dp[1]); const t = e.tr || []; for (let i = 0; i < t.length; i += 2) take(t[i], t[i + 1]) }
   if (!n || !isFinite(x0 + x1 + z0 + z1)) return {cx: 0, cz: 0, hw: 260, hh: 260, none: 1};
   return {cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hw: (x1 - x0) / 2 + 26, hh: (z1 - z0) / 2 + 26};
 }
@@ -83,47 +83,23 @@ function nmLand(V, sw, sh, q, done) {
   if (first) NMAP.land = 1; later();
 }
 /* ---- the ways ----
-   Everybody's way through the night over the land, on cv (its own view V, NM_OVER round the screen): a person's one unbroken line,
-   a monster's long scratches. hi: the one picked, drawn firmly while the rest go faint (-1: none) */
-function nmWays(cv, V, R, hi, L, B = []) {
-  B = [...B];
-  const c = cv.getContext('2d'), S = cv.width / (V.W * (1 + 2 * NM_OVER)), k = V.k * S, u = S, all = [...R.P.map((e, i) => ({e, i, mon: 0})), ...R.M.map((e, i) => ({e, i: R.P.length + i, mon: 1}))];
+   Everybody's way through the night over the land, on cv (its own view V, NM_OVER round the screen), each one unbroken line. Never a
+   monster's, and no words (owner message 250: only the ways, and an X where somebody died). hi: the one picked in the list, drawn
+   firmly while the rest go faint (-1: none) */
+function nmWays(cv, V, R, hi, L) {
+  const c = cv.getContext('2d'), S = cv.width / (V.W * (1 + 2 * NM_OVER)), k = V.k * S, u = S, all = R.P.map((e, i) => ({e, i}));
   cv.inkV = V; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, cv.width, cv.height); c.lineJoin = c.lineCap = 'round'; c.fillStyle = INK;
   const line = (q, w) => {
     const t = q.e.tr; if (!t || t.length < 4) return; let P = []; for (let i = 0; i < t.length; i += 2) { const x = (t[i] - V.x0) * k, y = (t[i + 1] - V.z0) * k, n = P.length; if (!n || hypot(x - P[n - 2], y - P[n - 1]) > 2.5 * u || i == t.length - 2) P.push(x, y) } if (P.length < 4) return; P = inkCurve(P, 3);
     /* a strip of clean paper under it, so that it can be followed through hatching and trees */
     c.strokeStyle = PAPER; c.lineWidth = (w + 3.4) * u; const a = c.globalAlpha; c.globalAlpha = a * .82; inkPath(c, P); c.stroke(); c.globalAlpha = a;
-    c.beginPath(); if (!q.mon) inkPen(c, P, w * u, 0, 0, q.i);
-    else { let D = [P[0], P[1]], L = 0, gap = 0; for (let i = 2; i < P.length; i += 2) { const x0 = P[i - 2], y0 = P[i - 1], dx = P[i] - x0, dy = P[i + 1] - y0, l = hypot(dx, dy) || 1e-3, n = max(1, ceil(l / (3 * u))); for (let j = 1; j <= n; j++) { const x = x0 + dx * j / n, y = y0 + dy * j / n; L += l / n; if (gap) { if (L > 5 * u) { gap = 0; L = 0; D = [x, y] } } else { D.push(x, y); if (L > 15 * u) { inkPen(c, D, w * 1.35 * u, 4 * u, 10 * u, i); gap = 1; L = 0 } } } } if (!gap) inkPen(c, D, w * 1.35 * u, 4 * u, 6 * u, 1) }
+    c.beginPath(); inkPen(c, P, w * u, 0, 0, q.i);
     c.fill();
   };
-  /* jotted by whoever put it together: a ring round where they set out, and where it came from */
-  const jot = (L, t, sd) => { const Q = L.map(e => e.p0).filter(p => p && nmNum(p[0]) && nmNum(p[1])); if (!Q.length) return; let x = 0, z = 0; for (const p of Q) { x += p[0] / Q.length; z += p[1] / Q.length } const f = max(...Q.map(p => hypot(p[0] - x, p[1] - z))); if (f > 70) return;
-    const X = (x - V.x0) * k, Y = (z - V.z0) * k, r = max(11 * u, f * k + 7 * u), P = []; for (let i = 0; i <= 22; i++) { const a = -2.2 + i / 22 * (TAU + .5), q = r * (1 + i * .006); P.push(X + cos(a) * q * 1.1, Y + sin(a) * q * .92) }
-    const h = 8.6 * u, w = inkWide(t, h), o = [V.W * NM_OVER, V.H * NM_OVER],
-      /* the words where nothing else is written, or not at all */
-      at = [[X - w / 2, Y + r + 5 * u], [X - w / 2, Y - r - 5 * u - h], [X + r * 1.15 + 5 * u, Y - h / 2], [X - r * 1.15 - 5 * u - w, Y - h / 2]].find(([a, b]) => { const x = a / S - o[0], y = b / S - o[1], F = V.F; return x > F.x + 4 && y > F.y + 4 && x + w / S < F.x + F.w - 4 && y + h / S < F.y + F.h - 4 && !B.some(q => x < q[0] + q[2] && q[0] < x + w / S && y < q[1] + q[3] && q[1] < y + h / S) }); if (at) B.push([at[0] / S - o[0], at[1] / S - o[1], w / S, h / S]); const go = () => { c.beginPath(); inkPen(c, inkCurve(P, 3), 1.5 * u, 6 * u, 14 * u, sd); if (at) inkWrite(c, t, at[0], at[1], h, 1.25 * u, sd) }; go(); c.strokeStyle = PAPER; c.lineWidth = 3.4 * u; c.stroke(); go(); c.fill() };
-  c.globalAlpha = hi >= 0 ? .26 : 1; for (const m of [1, 0]) for (const q of all) if (q.mon == m && q.i != hi) line(q, hi >= 0 ? 1 : all.length > 7 ? 1.25 : 1.5);
-  c.globalAlpha = hi >= 0 ? .3 : 1; jot(R.P, 'SET OUT HERE', 3); jot(R.M.filter(e => !e.lv), R.M.length > 1 ? 'THEY CAME FROM HERE' : 'IT CAME FROM HERE', 8);
+  const lit = hi >= 0 && hi < all.length; c.globalAlpha = lit ? .26 : 1; for (const q of all) if (q.i != hi) line(q, lit ? 1 : all.length > 7 ? 1.25 : 1.5);
   c.globalAlpha = 1; const one = all.find(q => q.i == hi); if (one) line(one, 2.5);
   if (one && one.e.p0) { const x = (one.e.p0[0] - V.x0) * k, y = (one.e.p0[1] - V.z0) * k; c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, 5.6 * u, 0, TAU); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 3.2 * u, 0, TAU); c.fill() }   // (where they began)
-  /* the blood of the dead, over ink and paper alike. L: whose, where (px of the page), what it is */
-  for (const q of L || []) { c.globalAlpha = hi >= 0 && hi != q.i ? .4 : 1; inkStain(c, (q.x + V.W * NM_OVER) * S, (q.y + V.H * NM_OVER) * S, 13 * u, q.sd, goreK('stain'))/* (less of it with less gore on: 80b) */ } c.globalAlpha = 1;
+  /* the blood of the dead, over ink and paper alike. L: whose, where (px of the page) */
+  for (const q of L || []) { c.globalAlpha = lit && hi != q.i ? .4 : 1; inkStain(c, (q.x + V.W * NM_OVER) * S, (q.y + V.H * NM_OVER) * S, 13 * u, q.sd, goreK('stain'))/* (less of it with less gore on: 80b) */ } c.globalAlpha = 1;
 }
 const PAPER = '#e6d9bd';
-/* marks that would lie on each other move apart until each can be hit with a thumb (d px between them), as near to
-   their true place as that allows, inside F */
-function nmFan(Q, d, F) {
-  Q.forEach((q, i) => { const a = i * 2.4; q.mx = q.sx + cos(a) * .5; q.my = q.sy + sin(a) * .5 });
-  for (let n = 0; n < 160; n++) {
-    let mv = 0;
-    for (let i = 0; i < Q.length; i++) for (let j = 0; j < i; j++) {
-      const a = Q[i], b = Q[j]; let x = a.mx - b.mx, y = a.my - b.my, l = hypot(x, y); if (l >= d) continue;
-      if (l < .01) { x = cos(i * 2.4); y = sin(i * 2.4); l = 1 } const s = (d - min(l, d)) * .5 / l + .001; a.mx += x * s; a.my += y * s; b.mx -= x * s; b.my -= y * s; mv = 1;
-    }
-    for (const q of Q) { if (n < 110) { q.mx += (q.sx - q.mx) * .03; q.my += (q.sy - q.my) * .03 } q.mx = clamp(q.mx, F.x + d * .5, F.x + F.w - d * .5); q.my = clamp(q.my, F.y + d * .5, F.y + F.h - d * .5) }
-    if (!mv && n > 110) break;
-  }
-  /* alone where it is: exactly there */
-  for (const q of Q) if (hypot(q.mx - q.sx, q.my - q.sy) < 1.5) { q.mx = q.sx; q.my = q.sy }
-}

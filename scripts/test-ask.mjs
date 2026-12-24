@@ -22,7 +22,7 @@ await g.tick(2); await g.shot('a2-done');
 /* now the teammate asks me for it */
 await g.E(`askStart(__o,G.me,'lt');0`);
 await g.logic(3); await g.tick(1); await g.shot('a3-asked');
-console.log('asked', await g.E(`JSON.stringify(G.me.ask)`), await g.E(`document.getElementById('askh').innerHTML`));
+console.log('asked', await g.E(`JSON.stringify(G.me.ask)`), await g.E(`document.getElementById('atp').innerText`));
 await g.E(`IN.d.act=1;0`); await g.logic(2); await g.E(`IN.d.act=0;0`); await g.logic(30);
 console.log('gave', await st());
 console.log(await g.E('__L.join()'));

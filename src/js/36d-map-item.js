@@ -3,8 +3,8 @@
    nothing: you run with it nearly as fast as with empty hands. Attack (the Use button) unfolds it: both hands bring it
    up in front of the eyes, one if the other has a light in it, and it fills most of the view, a real sheet in the
    woods, lit by whatever light there is. You can walk slowly behind it and look round it (up, over its edge). The same button, or starting to run, puts it
-   down again. It is the very sheet the end of a night is jotted on (36c inkSheetGen), still clean: the land and the places,
-   never you, the others, the creature or the dead. Where you are is for you to find out from what stands round you.
+   down again. It is the very sheet the end of a night is jotted on (36c inkSheetGen): the land, and what stays in its place this
+   night marked on it (36e: tasks, ways out, fires, the start); never you, the others, the creature or the dead. Where you are is for you to find out from what stands round you.
    Everyone sees the sheet in your hands. `open` on the item is all there is to it: it travels with the item (itWire). */
 const mapHeld = e => !!(e && !e.mon && e.tool && e.tool.k == 'map'), mapUp = e => mapHeld(e) && !!e.tool.open && e.state == 'ok' && !e.prone;
 const MAP_V = {x0: -INK_SHEET, z0: -INK_SHEET, w: 2 * INK_SHEET, h: 2 * INK_SHEET};   // the whole sheet
@@ -66,47 +66,66 @@ function mapEase(e, cam, dt) {
 /* jotted in a corner by whoever carries it: what this night is about, in a few words. That is where a person reads it: there is
    nothing about it on the screen (owner message 238). Never where anything is */
 const MAP_NOTE = {classic: ['STAY ALIVE', 'OUTLAST IT'], night: ['LAST UNTIL', 'MORNING'], hunt: ['FIND IT', 'KILL IT'], reach: ['GET TO THE', 'FLARES'], obj: ['FIND PARTS', 'GET OUT'], roam: ['HELP OUT', 'STAY ALIVE']};
-const mapKey = () => G.worldCode + '|' + modeId();
-const MAPT = {tex: null, wc: null, it: null, cv: null, blank: null, up: 0, ms: 0};
+const mapNote = () => { const S = G.mp && G.mp.S[0]; return S && S.k == 'jobs' ? ['CASES TO', 'DROP ZONE'] : MAP_NOTE[modeId()] || [] };
+/* cv: the land on its paper; top: the same with tonight's places on it, which goes to the graphics card (n: how often); wc: whose woods it is, mk: what is marked */
+const mapKey = () => G.worldCode + '|' + modeId() + (S.units == 'met' ? 'm' : '');
+const MAPT = {tex: null, wc: null, it: null, cv: null, top: null, blank: null, mk: '', at: 0, n: 0};
 function mapTex() {
   if (MAPT.tex && MAPT.wc == mapKey()) return MAPT.tex;
   if (!MAPT.blank) { MAPT.blank = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, MAPT.blank); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([222, 208, 178, 255])) }
   return MAPT.blank;
 }
 function mapUpload() {
-  const t = MAPT.tex || (MAPT.tex = gl.createTexture()); gl.activeTexture(gl.TEXTURE0 + 14); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, MAPT.cv);
-  gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); MAPT.wc = mapKey();
+  const t = MAPT.tex || (MAPT.tex = gl.createTexture()), n = MAPT.cv.width; let T = MAPT.top; if (!T || T.width != n) { T = MAPT.top = document.createElement('canvas'); T.width = T.height = n }
+  const c = T.getContext('2d'); c.globalAlpha = 1; c.drawImage(MAPT.cv, 0, 0); mapJot(c, nightPlaces(G.me));
+  gl.activeTexture(gl.TEXTURE0 + 14); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, T);
+  gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); MAPT.wc = MAPT.for; MAPT.mk = mapMarks(); MAPT.n++;
+}
+const mapMarks = () => nightPlaces(G.me).map(q => q.k + q.w + round(q.p[0]) + ',' + round(q.p[2]) + (q.done ? 'x' : '')).join();
+/* by hand on the sheet: tonight's places, and in the corner what the night is about. Bigger than the land's own signs, so that it can be
+   read off a sheet no wider than a phone */
+function mapJot(c, L) {
+  const n = c.canvas.width, css = min(innerWidth * .97, innerHeight * .93), u = clamp(n / css * 1.25, n / 760, n / 300), v = MAPT.u, N = mapNote(), h = clamp(9.5 * u, .018 * n, .030 * n), m = 12 * v + h * .6, w = max(0, ...N.map(l => inkWide(l, h)));
+  const O = mapPlaces(c, MAP_V, u, L, [[0, 0, m + w + 4 * u, m + N.length * h * 1.45], [n - 48 * v, 0, 48 * v, 66 * v], [0, n - 52 * v, .125 * n + 40 * v, 52 * v]]);
+  c.fillStyle = INK; inkFill(c, () => N.forEach((l, i) => inkWrite(c, l, m, m + i * h * 1.45, h, h * .14, 31 + i))); return O;
 }
 /* the sheet on its paper, in slices */
 function* mapDraw() {
   const css = min(innerWidth * .97, innerHeight * .93), n = Q === QUAL.high ? 2048 : css * (devicePixelRatio || 1) > 900 && Q !== QUAL.low ? 1536 : 1024, u = clamp(n / css * 1.12, n / 760, n / 430), C = MAPT.cv = document.createElement('canvas'); C.width = C.height = n;   // (u: a line as thick on a small phone as on a big screen)
   const I = document.createElement('canvas'), c = C.getContext('2d'); I.width = I.height = n; const w = ceil(n / 2), it = inkPaperGen(w, w); let r; do { r = it.next(); yield } while (!r.done); c.imageSmoothingEnabled = true; c.drawImage(r.value, 0, 0, n, n);
-  for (const _ of inkSheetGen(I.getContext('2d'), MAP_V, u)) yield; c.drawImage(I, 0, 0); I.width = I.height = 1;
-  const h = clamp(9.5 * u, .018 * n, .026 * n), m = 9 * u + h * .8; c.fillStyle = INK; inkFill(c, () => (MAP_NOTE[modeId()] || []).forEach((l, i) => inkWrite(c, l, m, m + i * h * 1.45, h, h * .14, 31 + i)));
+  for (const _ of inkSheetGen(I.getContext('2d'), MAP_V, u)) yield; c.drawImage(I, 0, 0); I.width = I.height = 1; MAPT.u = u;
 }
 function mapTick() {
-  if (MAPT.wc !== null && MAPT.wc != mapKey() && !MAPT.it) { gl.deleteTexture(MAPT.tex); MAPT.tex = null; MAPT.wc = null }
+  if (MAPT.wc !== null && MAPT.wc != mapKey() && !MAPT.it) { gl.deleteTexture(MAPT.tex); MAPT.tex = MAPT.cv = MAPT.top = MAPT.wc = null }
   if (MAPT.it && MAPT.for != mapKey()) { MAPT.it = MAPT.cv = null }
-  const me = G.me; if (!me || G.phase != 'play' && G.phase != 'cut' || MAPT.wc == mapKey()) return;
-  if (!MAPT.it) { if (!mapHeld(me) && !G.ents.some(e => mapUp(e) && dist(e.pos, me.pos) < 25)) return; MAPT.it = mapDraw(); MAPT.for = mapKey() }
+  const me = G.me; if (!me || G.phase != 'play' && G.phase != 'cut') return;
+  const need = mapHeld(me) || G.ents.some(e => mapUp(e) && dist(e.pos, me.pos) < 25);
+  if (MAPT.wc == mapKey()) { /* something was finished, or there is a new task: marked at once if the sheet is in sight */ if (need && MAPT.cv && !(abs(T0 - MAPT.at) < .4)) { MAPT.at = T0; if (MAPT.mk != mapMarks()) mapUpload() } return }
+  if (!MAPT.it) { if (!need) return; MAPT.it = mapDraw(); MAPT.for = mapKey() }
   const t = performance.now(), ms = mapUp(me) ? 5 : 2; let end = false; do end = MAPT.it.next().done; while (!end && performance.now() - t < ms);
-  if (end) { mapUpload(); MAPT.it = MAPT.cv = null }
+  if (end) { MAPT.it = null; mapUpload() }
 }
 
 /* ---------- how it looks ---------- */
 /* folded: a flat packet of paper, its layers showing at the edges; open (mapO, a metre wide): four by four fields between
-   the folds, never quite flat, clean paper behind. Material 44 (30-render): the front takes the drawing */
+   the folds, never quite flat, clean paper behind. Material 51 (30-render): the front takes the drawing */
 function mapMeshes() {
-  const f = new Mesh(), H = [.052, .011, .092], face = (o, a, b, n, uv, back) => { const v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => f.vt(add(o, add(mul(a, x), mul(b, y))), n, uv[0] + (x + 1) / 2 * uv[2], uv[1] + (1 - y) / 2 * uv[3], 1, 0, 44, back)); f.i.push(v[0], v[1], v[2], v[0], v[2], v[3]) };
+  const f = new Mesh(), H = [.052, .011, .092], face = (o, a, b, n, uv, back) => { const v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => f.vt(add(o, add(mul(a, x), mul(b, y))), n, uv[0] + (x + 1) / 2 * uv[2], uv[1] + (1 - y) / 2 * uv[3], 1, 0, 51, back)); f.i.push(v[0], v[1], v[2], v[0], v[2], v[3]) };
   for (let i = 0; i < 4; i++) { const y = (i - 1.5) * H[1] * .5, d = (i % 2) * .0025, w = H[0] - d, l = H[2] - d * 1.5, t = H[1] * .21;
     face([0, y + t, 0], [w, 0, 0], [0, 0, -l], [0, 1, 0], [.375, .375, .25, .25], i == 3 ? 0 : 1); face([0, y - t, 0], [w, 0, 0], [0, 0, l], [0, -1, 0], [0, 0, 1, 1], 1);
     face([w, y, 0], [0, 0, -l], [0, t, 0], [1, 0, 0], [0, 0, 1, 1], 1); face([-w, y, 0], [0, 0, l], [0, t, 0], [-1, 0, 0], [0, 0, 1, 1], 1); face([0, y, l], [w, 0, 0], [0, t, 0], [0, 0, 1], [0, 0, 1, 1], 1); face([0, y, -l], [-w, 0, 0], [0, t, 0], [0, 0, -1], [0, 0, 1, 1], 1) }
   const o = new Mesh(), n = 16, z = (x, y) => { const a = abs(frac(x * 2 + .5) - .5) * 2, b = abs(frac(y * 2 + .5) - .5) * 2; return .013 * a - .009 * b + .05 * (x - .5) ** 2 * 1.2 - .022 * (y - .5) + .004 * sin(x * 11 + y * 7) }, at = (x, y) => [x - .5, y - .5, z(x, y)];
-  for (const s of [1, -1]) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i / n, y = j / n, d = 1 / n, c = [at(x, y), at(x + d, y), at(x + d, y + d), at(x, y + d)], N = mul(norm(cross(sub(c[1], c[0]), sub(c[3], c[0]))), s), b = o.n; [[x, y], [x + d, y], [x + d, y + d], [x, y + d]].forEach(([u, v], q) => o.vt(madd(c[q], N, .0006), N, u, 1 - v, 1, 0, 44, s < 0 ? 1 : 0)); s > 0 ? o.i.push(b, b + 1, b + 2, b, b + 2, b + 3) : o.i.push(b, b + 2, b + 1, b, b + 3, b + 2) }
+  for (const s of [1, -1]) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i / n, y = j / n, d = 1 / n, c = [at(x, y), at(x + d, y), at(x + d, y + d), at(x, y + d)], N = mul(norm(cross(sub(c[1], c[0]), sub(c[3], c[0]))), s), b = o.n; [[x, y], [x + d, y], [x + d, y + d], [x, y + d]].forEach(([u, v], q) => o.vt(madd(c[q], N, .0006), N, u, 1 - v, 1, 0, 51, s < 0 ? 1 : 0)); s > 0 ? o.i.push(b, b + 1, b + 2, b, b + 2, b + 3) : o.i.push(b, b + 2, b + 1, b, b + 3, b + 2) }
   return {map: f.build(), mapO: o.build()};
 }
-/* found now and then: on a cabin's table, on the wreck of a car, by a camp (39b gearItems; the farmhouse's is in 22f) */
-function mapLoot(put) {
-  for (const r of REGL) { if (!r.S) continue; const q = hsh(r.i, r.j, 171);
-    if (r.t == 'cabin' && q < .38) put(r, 'map', -1.6, -.78, .79); if (r.t == 'wreck' && q < .38) put(r, 'map', .32, -.2, .76); if (r.t == 'camp' && q < .34) put(r, 'map', 1.7, .9, .05) }
+/* found now and then: on a table, a bed or the floor of a house, a cabin or a barn, in a wreck or a car, by a camp (39c-loot, which says
+   what lies where; lv: how much gear there is, 0 none to 4 a lot; L: every place of the night by its kind) */
+const MAP_LOOT = {house: .6, cabin: .45, barn: .2, wreck: .4, car: .25, camp: .4};
+function mapLoot(lv, L, put) {
+  if (!lv) return; const x = [0, .3, 1, 1.4, 1.8][lv];
+  for (const t in MAP_LOOT) for (const P of L[t] || []) {
+    if (hsh(P.n, 2, 173) >= MAP_LOOT[t] * x) continue;
+    /* where nothing lies yet; up on something rather than on the floor */
+    for (const s of P.S.filter(s => s[3] < 9).map((s, j) => [hsh(P.n, j, 174) - (s[2] > .3 ? .6 : 0), s]).sort((a, b) => a[0] - b[0]).map(a => a[1])) { const q = lootSet(P, s, 'map', 0, P.n * 89 + 7); if (!q || ITEMS.some(i => hypot(i.p[0] - q.p[0], i.p[2] - q.p[2]) < .34 && abs(i.p[1] - q.p[1]) < .3)) continue; put('map', q, 0); break }
+  }
 }

@@ -15,8 +15,8 @@ const night = mode => { const S = nodeSim({seed: 'SIGN' + mode, land: 1, ai: 0, 
   const r = J(`(()=>{const p=[100,20,100],f=(d,w)=>{const parts=[],LC=[];taskSigns(p,d,[100+d,60,100],parts,LC,1,w);return {n:parts.length,smoke:parts.filter(q=>q.t==3).length,beam:parts.filter(q=>q.t==0).length,top:Math.max(...parts.map(q=>q.p[1]-20)),blue:parts.filter(q=>q.t==3&&q.c[2]>q.c[0]*2).length,nan:parts.some(q=>!q.p.every(isFinite)||!q.c.every(isFinite)||!isFinite(q.s))}};return [f(200),f(3),f(200,1),curStage().T.map(x=>x.p.every(isFinite))]})()`);
   ok(!r[0].nan && r[0].blue > 5 && r[0].beam == 2 && r[0].top > 60 && r[0].top < 90, `a task: blue smoke (${r[0].smoke} puffs, ${r[0].top.toFixed(0)} m high) over a lamp`);
   ok(r[1].beam == 0, 'no glare in your face at the lamp itself');
-  const g = J(`(()=>{const S0=curStage();G.phase='play';T0=100;const a=goalShown(S0,'play');T0+=GOAL_S-1;const b=goalShown(S0,'play');T0+=2;if(modeNote.n)modeNote.n=null;const c=goalShown(S0,'play');G.md.d[0]=1;const d=goalShown(S0,'play');return [a,b,c,d]})()`);
-  ok(g[0] && g[1] && !g[2] && g[3], 'the goal in words: some seconds when new, then away, back when something of it is done') }
+const src55 = (await import('node:fs')).readFileSync('src/js/55-modes.js', 'utf8');
+  ok(!/goalShown|'Search for '|Hold out · /.test(src55) && J('goalOf(G.me).length') > 10, 'no goal on the screen while you play; the pause screen has it: ' + J('goalOf(G.me)')) }
 { const {readFileSync, readdirSync} = await import('node:fs'); const src = readdirSync('src/js').map(f => readFileSync('src/js/' + f, 'utf8')).join('\n');
   ok(!/dirTxt|mobja|class="mar/.test(src), 'no arrow, no direction in words anywhere in the page') }
 console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

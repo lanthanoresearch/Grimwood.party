@@ -50,3 +50,9 @@ only after a hard wound and comes back still hurt; the harness brings in enough 
 night has only two) and gives guns what a gun found in the woods holds. Tests: scripts/test-monster-life.mjs
 (healing, spread of damage, fired guns), scripts/test-monster-combat.mjs (regen). The machine these ran on was
 heavily loaded (6-15 minutes of real time per night), so the sample is small: run more nights before retuning.
+
+## The four difficulties (owner message 251)
+`TEMPER` in 50-ai.js holds what a difficulty changes in the AI monster: how long it rests, when the first hunt starts, how much pain it takes
+before it breaks off, how well it sees and aims, how much it plays games. It never knows more than it has seen, heard or smelled: on Brutal it only
+wastes no time with what it knows. `node scripts/test-difficulty.mjs n=6 secs=420 seeds=1,2,3 hard=0,1,2,3 check=1` plays whole AI nights.
+First measurement, six people, seven minutes, woods 1: Easy 3 dead, Normal 5, Hard 6 (the last after 6 min), Brutal 6 (all within 83 s). Before: Normal 1, Brutal 4.

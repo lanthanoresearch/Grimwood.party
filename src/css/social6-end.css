@@ -8,23 +8,17 @@
 #enM,#enY{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
 /* the frame round the drawing: two rules, as on a printed sheet; the paper past it stays clean */
 #enF{position:absolute;pointer-events:none;border:1.500px solid var(--k);outline:1px solid var(--k);outline-offset:3px;opacity:.9}
-#end:is(.look,.fly) :is(#enF,#enH),#enF.all>*{display:none}
+#end:is(.look,.fly)  #enF,#enF.all>*{display:none}
 .enn{position:absolute;right:10px;top:10px;width:24px;height:36px;overflow:visible;fill:var(--k);filter:drop-shadow(0 0 2px var(--pp)) drop-shadow(0 0 2px var(--pp))}.enn .w{fill:var(--pp)}.enn .l{fill:none;stroke:var(--k);stroke-width:1.600}.enn .n{display:none}
 #enU{position:absolute;left:12px;bottom:9px;min-width:20px;color:var(--k);text-align:center;font:italic 400 12px/14px var(--serif);text-shadow:0 0 3px var(--pp),0 0 3px var(--pp),0 0 5px var(--pp)}
 #enU i{display:block;height:6px;border:1.500px solid var(--k);border-top:0;box-shadow:0 0 5px var(--pp);background:linear-gradient(90deg,var(--k) 50%,transparent 0) 0 100%/50% 2.500px repeat-x}#enU span{white-space:nowrap}
 #enK{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
 #end.fly #enK,#end.look #enK{opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
-.enj{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--k);stroke-width:1.100;transition:opacity .15s}
 /* a mark: jet black, with a little clean paper round it so that it stands out on hatching and trees */
-.enm{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;pointer-events:auto;touch-action:none;transition:opacity .15s,transform .15s var(--ease,ease);display:grid;place-items:center;border-radius:50%}
+.enm{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;transition:opacity .15s,transform .15s var(--ease,ease);display:grid;place-items:center;border-radius:50%}
 .enm svg,.eng svg{width:23px;height:23px;fill:var(--k);overflow:visible}.enm .o{fill:var(--pp);stroke:var(--pp);stroke-width:5;stroke-linejoin:round;opacity:.9}.eng .o{display:none}
-.enm.dead:not(.mon) svg{width:25px;height:25px}.enm.mon svg{width:27px;height:27px}
-.enj1{position:absolute;left:20px;top:20px;pointer-events:none}.enm .enj1 svg{display:block;width:auto;height:auto}.enm.dead:not(.mon)>svg .o{opacity:.18}
-#enK .enm.on .enj1{visibility:visible!important}
-#enK.one .enm:not(.on){opacity:.32}#enK.one .enj{opacity:.25}
+#enK.one .enm:not(.on){opacity:.32}
 .enm.on{z-index:3;transform:scale(1.36)}
-.enm:focus-visible{outline:1.500px solid var(--k);outline-offset:-5px}
-#enH{position:absolute;transform:translateX(-50%);margin:0;padding:3px 11px;z-index:2;pointer-events:none;color:var(--k);background:var(--pp);border:1px solid var(--kl);border-radius:3px;font:italic 400 15px/20px var(--serif);white-space:nowrap}
 #end #enZ{position:absolute;z-index:3;min-height:40px;padding:0 14px;color:var(--k);background:var(--pp);border-color:var(--k);font:400 16px/1 var(--serif)}
 /* the panel: who won, everybody, and the way on */
 #end .rp{position:absolute;right:0;top:0;bottom:0;width:calc(var(--enp,440px) + var(--sr));max-height:none;padding:calc(22px + var(--st)) calc(22px + var(--sr)) calc(20px + var(--sb)) 34px;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;align-content:start}

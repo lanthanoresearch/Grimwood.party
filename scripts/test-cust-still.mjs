@@ -24,8 +24,8 @@ if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 /* runs in the page: where everything is, and what changed since */
 await E(`window.__still = {
   /* the parts whose job is to move: the filled bars, the mark of what a change did (between the name and the number,
-     within the line), the slider's own knob */
-  skip: '.sbar *, .std, .std *, #cMore, #cMore *',
+     within the line), the slider's own knob; what the card of the picked thing says (the card itself holds still) */
+  skip: '.sbar *, .std, .std *, #cMore, #cMore *, #thPic *',
   /* text may change its width inside its line; places and heights may not */
   snap() {
     const M = new Map();
@@ -71,13 +71,11 @@ for (const [name, w, h, txt] of SCREENS) {
     const tabs = JSON.parse(await E(`JSON.stringify([...$('ctabs').children].map(b=>b.dataset.v))`)).filter(t => !arg('tab', '') || arg('tab', '').split(',').includes(t));
     for (const t of tabs) {
       await E(`document.querySelector('#ctabs [data-v=${t}]').click();0`);
-      const subs = +await E(`document.querySelectorAll('.csubs button').length`);
-      for (let s = 0; s < Math.max(1, subs); s++) {
-        if (subs) await E(`document.querySelectorAll('.csubs button')[${s}].click();0`);
-        const r = JSON.parse(await E(`setAp(cleanAp({}));JSON.stringify(__still.run())`)), at = `${name} ${units} ${t}${subs ? '/' + s : ''}`;
+      {
+        const r = JSON.parse(await E(`setAp(cleanAp({}));JSON.stringify(__still.run())`)), at = `${name} ${units} ${t}`;
         console.log(r.res.length ? 'MOVED' : 'still', at, r.n + ' changes');
         for (const x of r.res) { bad.push(at + ': ' + x); console.log('   ', x) }
-        if (arg('shots', '1') != '0' && units == 'imp' && (t == 'body' || t == 'feats' || t == 'clothing')) { await E(`G.ents=window.__me;setAp(cleanAp({}));tick(.05);G.ents=[];0`); await p.screenshot({path: `${out}/${name}-${t}${s || ''}.png`, timeout: 0}) }
+        if (arg('shots', '1') != '0' && units == 'imp' && (t == 'body' || t == 'head' || t == 'held')) { await E(`G.ents=window.__me;setAp(cleanAp({}));tick(.05);G.ents=[];0`); await p.screenshot({path: `${out}/${name}-${t}.png`, timeout: 0}) }
       }
     }
     await E(`closeCust();0`);
