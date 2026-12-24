@@ -15,17 +15,18 @@ function treeOff(t) {
   for (let y = .8; y < 3.4; y += .26) { if (t.y + y > T.p[T.p.length - 1][1]) break; const k = trunkAt(T, trunkAtY(T, t.y + y)); o = max(o, hypot(k.c[0] - t.x, k.c[2] - t.z) + k.r - R) }
   return t.woff = o;
 }
-/* every piece of leaning wood a body at (x, z), y0 to y1, could touch: f(end, end, radius, radius) */
-function woodNear(x, z, y0, y1, f) {
+/* every piece of leaning wood a body at (x, z), y0 to y1, could touch: f(end, end, radius, radius). more: metres further off that
+   still count */
+function woodNear(x, z, y0, y1, f, more = 0) {
   treesNear(x, z, t => {
     const o = treeOff(t); if (o < WOOD_OFF || y0 > t.y + t.H) return;
-    const dx = x - t.x, dz = z - t.z, R = t.r * 1.05 + o + .9; if (dx * dx + dz * dz > R * R) return;
+    const dx = x - t.x, dz = z - t.z, R = t.r * 1.05 + o + .9 + more; if (dx * dx + dz * dz > R * R) return;
     const T = trunkOf(t);
     for (let i = 0; i < T.p.length - 1; i++) if (T.p[i + 1][1] > y0 && T.p[i][1] < y1) f(T.p[i], T.p[i + 1], T.r[i], T.r[i + 1]);
   });
-  for (const N of NATS) if (N.k == 'snag' && N.st < 2 && hypot(N.x - x, N.z - z) < 3) { const L = natPose(N); f(L.a, L.b, L.r, L.r * .75) }
+  for (const N of NATS) if (N.k == 'snag' && N.st < 2 && hypot(N.x - x, N.z - z) < 3 + more) { const L = natPose(N); f(L.a, L.b, L.r, L.r * .75) }
   /* a log is stepped on or walked into by surf (20-world); up over the head it is wood like this */
-  solids(x, z, 1, c => { for (const l of c.clogs || c.logs) if (max(l.a[1], l.b[1]) > y0 + .9 && spSeg(l, x, z) < l.r + .9) f(l.a, l.b, l.r, l.r * .75) });
+  solids(x, z, 1 + more, c => { for (const l of c.clogs || c.logs) if (max(l.a[1], l.b[1]) > y0 + .9 && spSeg(l, x, z) < l.r + .9 + more) f(l.a, l.b, l.r, l.r * .75) });
 }
 /* the chest and the head as they are now, about the feet: [x, y, z, radius]. From the pose; a body without one stands straight */
 const WOODB = {h: [[0, 1.3, 0, .17], [0, 1.62, 0, .13]], m: [[0, 1.75, 0, .36], [0, 2.25, 0, .27]]};
@@ -70,15 +71,22 @@ function woodPush(e, p, rad) {
     const dp = woodDeep(B, p[0], p[1] + up(), p[2]); hit.stop = (dp > .02 || hypot(p[0] - x1, p[2] - z1) > .03) && dp >= woodDeep(B, ...e.pos) - .001 }
   return hit;
 }
+/* the pieces round a rig's head (p in the world), looked up again only when it has moved half a step, or a moment has passed (a
+   dead tree gives way): nearly always there are none, and the two below cost nothing */
+function woodRound(R, p, dt) {
+  const C = R.wdL || (R.wdL = {x: 1e9, y: 0, z: 0, t: 0, L: []}); C.t += dt;
+  if (abs(p[0] - C.x) + abs(p[2] - C.z) > .5 || abs(p[1] - C.y) > .5 || C.t > .3) { C.x = p[0]; C.y = p[1]; C.z = p[2]; C.t = 0; C.L.length = 0; woodNear(p[0], p[2], p[1] - 1.9, p[1] + 1.6, (...w) => C.L.push(w), .9) }
+  return C.L;
+}
 /* woodPush goes by where the head was a frame ago. Then the rig works out the next pose, in which it nods, reaches forward or
    comes down out of a jump: so the finished pose is looked at once more, and the body leans away as far as the head would be in
    the wood (at once; back again over a moment). h: the head's joint in the rig's own scale. Returns the lean in that scale, or null */
 function woodBody(R, e, h, dt, on) {
   const k = R.k || 1, M = e.mon, O = R.wdO || (R.wdO = [0, 0]), q = R.first ? 0 : exp(-7 * dt); O[0] *= q; O[1] *= q;
-  if (on) {
-    const rad = M ? .235 : .116 * k, x = h[0] * k, y = (h[1] + .09) * k, z = h[2] * k, L = [];
-    woodNear(x, z, y - 1.2, y + rad, (...w) => L.push(w));
-    for (let i = 0; i < 4 && L.length; i++) {
+  const L = on ? woodRound(R, mul(h, k), dt) : [];
+  if (L.length) {
+    const rad = M ? .235 : .116 * k, x = h[0] * k, y = (h[1] + .09) * k, z = h[2] * k;
+    for (let i = 0; i < 4; i++) {
       let b = null; for (const w of L) { const p = woodIn([x + O[0], y, z + O[1]], rad, ...w); if (p && p[0] > .001 && (!b || p[0] > b[0])) b = p }
       if (!b || !b[1] && !b[2]) break; const s = min(.3, b[0] / max(.4, b[3]) + .002); O[0] += b[1] * s; O[1] += b[2] * s;
     }
@@ -94,8 +102,8 @@ function woodCuts(a, b, rad, L) { let m = 0; for (let i = 0; i <= 5; i++) { cons
    [out to the hand's side, up, forward]. v: where the body is going (looked a moment ahead). Returns [t, g] */
 const WOOD_WAYS = [[[.2, -.12, .12], [.25, .9, -.3]], [[.2, -.1, -.1], [.45, .8, -.6]], [[-.12, -.2, .2], [-.5, .8, .1]], [[-.1, -.3, .16], [-.35, .75, -.5]], [[.12, -.42, .12], [.3, -.1, -.95]], [[-.05, -.42, .2], [.1, -.35, .9]], [[-.1, -.42, .2], [-.95, .1, .1]]];
 function woodHold(R, i, sh, t, g, len, sd, fw, v, dt, tele) {
-  const k = R.k || 1, H = (R.wdH || (R.wdH = []))[i] || (R.wdH[i] = {o: [0, 0, 0], g: [0, 1, 0], w: 0, c: -1}), S = mul(sh, k), L = [];
-  woodNear(S[0], S[2], S[1] - 1, S[1] + 1.3, (...w) => L.push(w));
+  const k = R.k || 1, H = (R.wdH || (R.wdH = []))[i] || (R.wdH[i] = {o: [0, 0, 0], g: [0, 1, 0], w: 0, c: -1}), S = mul(sh, k), L = R.wdL ? R.wdL.L : [];
+  if (!L.length && H.w < .004) return [t, g];
   const n = norm(g), W = a => add(add(mul(sd, a[0]), [0, a[1], 0]), mul(fw, a[2])), loc = a => [dot(a, sd), a[1], dot(a, fw)];
   /* how much of it is in the wood, held at T along N */
   const deep = (T, N, r) => { let m = 0; for (const f of [.03, .13]) { const o = mul(v, f * k), a = add(mul(T, k), o), b = madd(a, N, len * k); m = max(m, woodCuts(mix3(add(S, o), a, .3), a, .05 + r, L), woodCuts(a, b, .07 + r, L)) } return m };
