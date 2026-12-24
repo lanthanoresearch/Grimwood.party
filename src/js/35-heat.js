@@ -180,7 +180,7 @@ function heatSprites(S, push) {
 }
 /* the heat pass itself: sprites, then bodies, into RTs.mk */
 function heatPass(S, R, VP, hsO, hsN) {
-  if (!PR.chH) { PR.chH = prog(charVS(CHNB), heatFS()); furOf(PR.chH) }   // (the creature's fur in it too: made with the rest, not at the first look through heat goggles)
+  if (!PR.chH) { PR.chH = prog(charVS(CHNB), heatFS()); (thinMon() ? furOf : beastOf)(PR.chH) }   // (the creature in it too: made with the rest, not at the first look through heat goggles)
   if (!(S.post.sense > 0)) return;
   const W = R.w >> 1, H = R.h >> 1, cam = S.cam;
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.mkf); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
