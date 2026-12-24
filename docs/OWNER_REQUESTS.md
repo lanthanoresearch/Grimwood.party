@@ -605,6 +605,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **219.** "And this can be put way back in queue, or if it's easy, just get it done. Make the LanTHANZero name clickable or something, and when you click it, it shows more games from LanTHANZero. And the games it should show are Ballpit.Party and VisualSuffering.Party. And you can go find what those look like or what those are about and stuff. Those are just websites. And so you can kind of give them a good visual representation here."
 
+**220.** "If you can get screenshots from the actual illusions and gameplay, like 3 or something, so that people can flip through and see them. And there's just a little bit about the game, and then just use the game's own icon or whatever, and whatever works, and then like a link to get there, whatever's professional and modern."
+
+**221.** "But don't just have like a screenshot from the first part of the game or something weird like that. Like it has to be from the site."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
