@@ -1,9 +1,10 @@
 /* ===== What you can do with somebody, shown at them (docs/work/names.md, owner msg 122) =====
    Follow me, go on your own, ask for their light, bandage, help up, look at the tag, tell the others: the key and two or
-   three words stand right under where their name is or would be, never at the bottom of the screen. One line, or two when a
+   three words stand right under their name, or where it would be, never beside it on one line (msg 224) and never at the
+   bottom of the screen. One line, or two when a
    tap and a hold do different things. The ring round the key fills while it is held. On touch the button that does it
-   lights up and the line says Hold or Tap. No name is in it: who they are is on their tag (14t), or over their head if
-   that is turned on (52u). It is part of 'Show what you can pick up' (S.pick).
+   lights up and the line says Hold or Tap. No name is in it: who they are is on their tag (14t) and over their head (52u).
+   It is part of 'Show what you can pick up' (S.pick).
    What they answer is not written anywhere: a murmur and a nod or a shake of the head (askFx, teamFx). Only with 'See where
    sounds come from' on (S.hear, Accessibility) is it written over them too. */
 const ATP = {el: null, x: null, rows: [], a: 0, who: null, s: ''};
@@ -31,6 +32,8 @@ function atLines(me, x) {
     if (u.k == 'tag') { const h = entById(u.b); return h && u.t < .3 ? {who: h, at: 'body', rows: [{act: 'act', hold: 1, t: 'Look at the tag', k}]} : null }
     return null;
   }
+  /* somebody whose connection is gone, frozen close by: why they do not answer (94c-leave) */
+  if (!x && !me.act) { const h = lvSee(me); if (h) return {who: h, at: 'head', note: 1, rows: [{t: 'Disconnected'}]} }
   if (!atDo(x) || me.act) return null;
   if (x.a == 'treat') return {who: x.h, at: x.h.state == 'ok' ? 'head' : 'body', rows: [{act: 'act', hold: 1, t: treatWord(x), k: 0}]};
   if (x.a == 'help') return {who: x.b, at: 'body', rows: [{act: 'act', hold: 1, t: 'Help up', k: 0}]};
@@ -49,15 +52,16 @@ const AT_RING = 2 * Math.PI * 15;
 /* each frame, once the camera stands (85 draw) */
 function atHud() {
   const me = G.me, on = G.phase == 'play' && !paused && me && alive(me) && !me.mon && !$('hud').hidden && CAMV.rt && !(TAG.look && !TAG.look.t1 && me.use);
-  const L = on && !G.winner && (S.pick && !S.realistic || coach.on || me.ask) ? atLines(me, ATP.x) : null;
+  let L = on && !G.winner ? atLines(me, ATP.x) : null; if (L && !(S.pick && !S.realistic || coach.on || me.ask || L.note)) L = null;
   const now = performance.now() / 1000, dt = clamp(now - (ATP.t || now), 0, .1); ATP.t = now;
   if (!ATP.el) { if (!L && !ASKUI.msg) return; ATP.el = el('div'); ATP.el.id = 'atp'; ATP.cap = el('div'); ATP.cap.id = 'atc'; ATP.cap.setAttribute('aria-live', 'polite'); document.body.append(ATP.el, ATP.cap) }
   if (L) {
-    const key = L.who.id + '|' + L.rows.map(r => { const k = atKey(r); return r.act + (r.hold ? 'h' : r.tap ? 't' : '') + k.s + (k.touch || '') + r.t }).join('|') + innerWidth;
+    const key = L.who.id + '|' + L.rows.map(r => { const k = r.act ? atKey(r) : {s: ''}; return r.act + (r.hold ? 'h' : r.tap ? 't' : '') + k.s + (k.touch || '') + r.t }).join('|') + innerWidth;
     if (key != ATP.s) {
       ATP.s = key; ATP.el.textContent = '';
       ATP.rows = L.rows.map(r => {
-        const w = el('p'), k = atKey(r), b = el('b', k.touch ? 'tw' : k.s.length > 2 ? 'wide' : null); let ring = null;
+        const w = el('p'); if (!r.act) { w.className = 'nt'; w.append(el('span', null, r.t)); ATP.el.append(w); return null }
+        const k = atKey(r), b = el('b', k.touch ? 'tw' : k.s.length > 2 ? 'wide' : null); let ring = null;
         if (!k.touch && r.hold && L.rows.length) w.append(el('i', null, 'Hold')); else if (!k.touch && r.tap) w.append(el('i', null, 'Tap'));
         b.append(el('span', null, k.s));
         if (r.k != null) { b.insertAdjacentHTML('beforeend', k.touch || k.s.length > 2 ? '<em class="bar"><u></u></em>' : '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15"/><circle cx="17" cy="17" r="15" transform="rotate(-90 17 17)"/></svg>'); ring = b.lastElementChild }
@@ -68,30 +72,22 @@ function atHud() {
     L.rows.forEach((r, i) => { const q = ATP.rows[i]; if (!q || !q.ring || abs(q.k - r.k) < .004) return; q.k = r.k; if (q.ring.tagName == 'EM') q.ring.firstChild.style.width = r.k * 100 + '%'; else q.ring.lastElementChild.style.strokeDasharray = r.k * AT_RING + ' 200'; q.ring.classList.toggle('go', r.k > 0) });
     ATP.who = L.who; ATP.at = L.at;
   }
-  /* where it stands: just over the head, right under the place of the name (52u lifts the name over it), so that it never
-     covers a face; for somebody on the ground, over the middle of them */
-  let p = null; const w = ATP.who;
-  if (w && (L || ATP.a > 0)) {
-    const q = ATP.at == 'body' ? add(tagBodyPos(w), [0, .34, 0]) : headTop(w), s = askProject(q), [W, H] = ATP.sz || [0, 0];
-    if (s || L) {
-      /* (they are out of the picture, such as a body behind you whose name you can still tell: low in the middle) */
-      const c = s || [innerWidth / 2, innerHeight * .62]; p = [clamp(c[0], W / 2 + 10, innerWidth - W / 2 - 10), clamp(c[1] - H, 10 + atName(w), innerHeight - H - 10 - (TOUCH ? innerHeight * .12 : 0))];
-    }
+  /* where it stands: under the name, both as one block (52u wordSpot); of somebody not in the picture at all, such as a body
+     behind you whose name you can still tell, in the middle */
+  const w = ATP.who; ATP.a = clamp(ATP.a + (L ? dt / .14 : -dt / .12)); const o = ATP.a.toFixed(2); if (ATP.o != o) { ATP.o = o; ATP.el.style.opacity = o }
+  if (w && ATP.sz && ATP.a > 0) {
+    const s = wordSpot(w), p = s ? [s.x, s.y - ATP.sz[1]] : [innerWidth / 2, innerHeight * .6];
+    ATP.el.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,0)';
   }
-  ATP.a = clamp(ATP.a + (L && p ? dt / .14 : -dt / .12)); const o = ATP.a.toFixed(2); if (ATP.o != o) { ATP.o = o; ATP.el.style.opacity = o }
-  if (p) ATP.el.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,0)';
   capHud(on);
 }
-/* how much room the name over somebody takes, and how far what stands under it lifts it (px) */
-const atName = h => { const n = NAH.L.get(h.id); return n && n.a > .1 ? n.h + 3 : 0 };
-const atLift = h => ATP.who === h && ATP.a > .05 && ATP.at == 'head' && ATP.sz ? (ATP.sz[1] + 5) * smooth(0, 1, ATP.a) : 0;
 /* the words of somebody near, over them, clear of the list of who is talking: a name they found out, what they come out with
    themselves, or (S.hear) what they answer. ASKUI.msg {id, line, until} */
 function capHud(on) {
   const m = ASKUI.msg, h = on && m && m.until > T0 && m.line ? entById(m.id) : null, c = ATP.cap;
-  const s = h && !h.mon && alive(h) ? askProject(headTop(h)) : null; if (!s) { if (ATP.co != 0) { ATP.co = 0; c.style.opacity = 0 } return }
+  const s = h && !h.mon && alive(h) && askProject(headTop(h)) ? wordSpot(h) : null; if (!s) { if (ATP.co != 0) { ATP.co = 0; c.style.opacity = 0 } return }
   if (ATP.cs != m.line + innerWidth) { ATP.cs = m.line + innerWidth; c.textContent = '“' + m.line + '”'; ATP.cz = [c.offsetWidth, c.offsetHeight] }
-  const q = askPlace([s[0], s[1] - atName(h) - atLift(h)], ATP.cz);
+  const q = askPlace([s.x, s.y - s.h - 2], ATP.cz);
   c.style.transform = 'translate(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px) translate(-50%,-100%)'; if (ATP.co != 1) { ATP.co = 1; c.style.opacity = 1 }
 }
 

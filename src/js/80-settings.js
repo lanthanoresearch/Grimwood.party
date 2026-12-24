@@ -14,7 +14,7 @@ const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],sout
 const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,cancel:1/* while something is loading (85b-cancel) */,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9,phone:8};/* phone: View/Share, the phone in your hand in a night (96h) */
 /* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
    was kept with everyone's settings: the new name turns it on for them too */
-const SET0={tut:0,warn:0,pick:true,heads:'off',hear:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
+const SET0={tut:0,warn:0,pick:true,heads:'close',hear:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
 /* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
    see, how the camera turns) belongs to the device it was set on (owner msg 149) */
 const SET_ACC=['tut','warn','units','kbl','keys','ply','fp','torch','calm','hear','heads'];
@@ -99,7 +99,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
  if(setTab=='game'){p.append(
   segCtl('View',[[false,'Third person'],[true,'First person']],!!S.fp,sv(v=>S.fp=v),'Third person shows your whole body. First person sees through your eyes. Change it in a night with the view button.'),
   segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()}),'Heights and distances: 5\'10" and 300 ft, or 1.78 m and 90 m.'),
-  /* names over people (52u); everybody wears theirs on a tag anyway */segCtl('Names above heads',[['off','Off'],['look','When you look'],['always','Always']],headsVal(),sv(v=>S.heads=v),'Everybody wears a name tag. This also shows the name over somebody you can see. The monster never sees names.'),
+  /* names over people (52u); everybody wears theirs on a tag anyway */segCtl('Names above heads',[['close','When close'],['look','When you look'],['always','Always'],['off','Off']],headsVal(),sv(v=>S.heads=v),'Only over somebody you can see, never over somebody hiding. The monster never sees names. Everybody wears a name tag too.'),
   togCtl('Show what you can pick up',S.pick,sv(v=>S.pick=v),'Shows when you can pick up, climb or use something.'),
   segCtl('Torch position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null}),'How high you carry a torch. T, the mouse wheel or the D-pad change it in a night.'),
   btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'))}
