@@ -39,15 +39,3 @@ function taskSigns(p, d, cam, parts, LC, i, warm) {
   if (q > .01) for (const [y, s, b] of [[1.6, 2.2, .8], [5, 4, .24]]) parts.push({p: [p[0], p[1] + y, p[2]], s, t: 0, c: [c[0] * b * q, c[1] * b * q, c[2] * b * q, 1]});
   if (d < 90) LC.push({p: [p[0], p[1] + 1.6, p[2]], c: warm ? [9 * fl, 5 * fl, 2 * fl] : [3.5 * fl, 8 * fl, 17 * fl], r: 17, i: 940 + i});
 }
-
-/* ---- the goal in words ----
-   In the corner for a few seconds when it is new or something of it is done, while there is something to say about it, and
-   for as long as a clock is running that decides the night. Then the screen is empty again: the pause screen has it. */
-const GOAL_S = 9;
-function goalShown(S, st) {
-  const D = G.md, k = D.st + '|' + st + '|' + D.d.join() + '|' + (modeId() == 'classic' && G.inf ? lastLeft() : 0);
-  if (goalShown.md !== D || goalShown.k != k) { goalShown.md = D; goalShown.k = k; goalShown.u = T0 + GOAL_S }
-  /* (a cold campfire right in front of you: what it needs) */
-  if (S && S.k == 'fire' && st == 'play' && openTasks(S).some(x => dist2(x.p, G.me.pos) < 6)) return true;
-  return st == 'out' || st == 'dead' || !!S && (S.k == 'wait' || S.k == 'board') || T0 < goalShown.u || !!(modeNote.n && T0 < modeNote.n.u);
-}
