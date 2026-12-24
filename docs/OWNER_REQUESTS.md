@@ -729,6 +729,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **281.** "roughly how long until something finishes or when these updates can get implemented?" / "Just make sure everything gets implemented very, very well, and the important stuff gets out there first, and we get everything implemented."
 
+**282.** "make sure that when people die or whatever, they die realistically and there's actual like gravity to these things and they don't die like sitting upright and stuff, but they also don't die folding in on themselves."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
