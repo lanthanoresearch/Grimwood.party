@@ -14,7 +14,7 @@ const LOOK_FALLBACK = [
   {k: 'sx', name: 'Body', group: 'body', type: 'choice', opts: ['Male', 'Female'], cam: 'body'},
   {k: 'sk', name: 'Skin tone', group: 'body', type: 'colour', opts: SKINC, cam: 'body'},
   {k: 'f', name: 'On your face', group: 'face', type: 'gear', opts: APN.f, cam: 'face'},
-  {k: 'hair', name: 'Hair', group: 'hair', type: 'choice', opts: APN.hair, cam: 'face'},
+  {k: 'hair', name: 'Hair', group: 'hair', type: 'choice', opts: APN.hair, cam: 'face', ok: (ap, i) => hairOK(ap.sx, i)},
   {k: 'hc', name: 'Hair colour', group: 'hair', type: 'colour', opts: HAIRC, cam: 'face'},
   {k: 'beard', name: 'Facial hair', group: 'hair', type: 'choice', opts: APN.beard, cam: 'face', when: ap => !(ap.sx > .5)},
   /* clothing: the shirt and trousers are the base; every other piece is optional (39b-gear) */
@@ -257,7 +257,8 @@ function fieldUI(f) {
     const opts = f.opts || [], w = el('div', 'chips'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', f.name);
     const B = opts.map((n, i) => { const b = el('button', null, n); b.setAttribute('role', 'radio'); b.onclick = () => set(i); w.append(b); return b });
     r.append(w);
-    UPD.push(() => { const v = ME.ap[f.k]; B.forEach((b, i) => b.setAttribute('aria-checked', i == v)); val.textContent = '' });
+    /* (ok: which of them go with this body; the others are not there to pick) */
+    UPD.push(() => { const v = ME.ap[f.k]; B.forEach((b, i) => { b.setAttribute('aria-checked', i == v); if (f.ok) b.hidden = !f.ok(ME.ap, i) }); val.textContent = '' });
   }
   if (f.when) UPD.push(() => { const off = !visible(f); r.classList.toggle('off', off); r.inert = off; if (off) val.textContent = OFF_WHY[f.k] || '' });
   return r;

@@ -12,6 +12,7 @@ const NEWS = [
     'Build a simple one: six short questions with pictures, and there is your person. Fast is really fast, quiet is really quiet.',
     'The dice are in there too. Ready-made people are gone, so nobody looks and plays just like somebody else.',
     'Your friends\' names are gold now, wherever you meet other people. To add somebody, tap their name: it is in their profile.',
+    'Hair goes with the body: no buzz cuts for women, nothing really long for men.',
     'Fixed: friends could not join a Last man standing game of two people.'
   ]},
   {id: '2026-12-23n', date: '2026-12-23', title: 'Real faces, your own hands, and the end of the night', items: [

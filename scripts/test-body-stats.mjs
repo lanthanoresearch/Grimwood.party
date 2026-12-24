@@ -18,7 +18,7 @@ const src = f => readFileSync(new URL('../src/js/' + f, import.meta.url), 'utf8'
 const ch = src('10-characters.js'), look = ch.slice(ch.indexOf('const SKINC='), ch.indexOf('const palCache='));
 const fem = src('12-human.js').match(/const FEM_K = [\d.]+;/)[0];
 const gear = src('39b-gear.js'), wear = gear.slice(0, gear.indexOf('/* ---------- the start kit'));
-const code = src('00-core.js') + '\n' + look + '\n' + fem + '\nfunction kitStats(){}\n' + src('39-stats.js') + '\n' + wear + '\nglobalThis.__x={bodyMul,bodyPts,ptsOf,ptsUsed,trimFeats,tallOf,hOfTall,TALL_SPAN,BODY_K,cleanAp,randAp,randBody,rng,heroStats,heroStatsOf,heatOf,heatAllOf,wearOf,AP0,FEAT};' + BODIES_SRC;
+const code = src('00-core.js') + '\n' + look + '\n' + fem + '\nfunction kitStats(){}\n' + src('39-stats.js') + '\n' + wear + '\nglobalThis.__x={bodyMul,bodyPts,ptsOf,ptsUsed,trimFeats,tallOf,hOfTall,TALL_SPAN,BODY_K,cleanAp,randAp,randBody,rng,heroStats,heroStatsOf,heatOf,heatAllOf,wearOf,AP0,APN,FEAT};' + BODIES_SRC;
 const ctx = {console, Math, performance: {now: () => 0}};
 vm.createContext(ctx); vm.runInContext(code, ctx);
 const X = ctx.__x, {AP0, cleanAp, tallOf, hOfTall, bodyMul, ptsOf, ptsUsed, heroStats, heroStatsOf} = X;
@@ -67,6 +67,13 @@ ok(ptsOf(person(-1, 0, 0)) == 14 && ptsOf(person(1, 0, 0)) == 11, 'very short sh
 /* anything sent in */
 const bad = [null, 5, 'x', {}, {h: NaN, b: 'a', wi: Infinity, sp: 99}, {h: -4, b: 40, wi: -40, sx: 7}, {h: '1.1', wi: '0.5'}, {h: null, b: null, wi: null, sx: 1}, {wi: {}, h: []}];
 for (const q of bad) { const a = cleanAp(q); ok(Object.keys(AP0).every(k => typeof a[k] == 'number' && isFinite(a[k])) && Math.abs(a.b) <= 1 && Math.abs(a.wi) <= 1 && tallOf(a) >= 1 - X.TALL_SPAN - 1e-9 && tallOf(a) <= 1 + X.TALL_SPAN + 1e-9 && ptsUsed(a) <= ptsOf(a), 'not a legal person from ' + JSON.stringify(q) + ': ' + JSON.stringify(a)); ok(JSON.stringify(cleanAp(a)) == JSON.stringify(a), 'cleaning twice changes ' + JSON.stringify(q)) }
+
+/* hair and beard go with the body: whatever is sent in, whatever the dice give (owner message 174) */
+{ const N = [...Array(X.APN.hair.length).keys()], got = sx => [...new Set(N.map(h => cleanAp({sx, hair: h, beard: 3}).hair))].sort((a, b) => a - b).join();
+  ok(got(1) == '2,3,4,5,6,7,8,9', 'a woman has no shaved head and no buzz cut: ' + got(1)); ok(got(0) == '0,1,2,4,5,6,7,8,9', 'a man has no long hair: ' + got(0));
+  ok(N.every(h => cleanAp({sx: 1, hair: h, beard: 3}).beard == 0) && cleanAp({sx: 0, beard: 3}).beard == 3, 'a woman never has a beard');
+  const r = X.rng(5), seen = [{}, {}]; for (let i = 0; i < 4000; i++) { const a = X.randAp(r, i & 1); seen[a.sx][a.hair] = (seen[a.sx][a.hair] || 0) + 1; ok(!(a.sx && (a.hair < 2 || a.beard)) && !(!a.sx && a.hair == 3), 'random: hair ' + a.hair + ', beard ' + a.beard + ' on sx ' + a.sx) }
+  for (const s of seen) { const v = Object.values(s); ok(Math.max(...v) < 1.6 * Math.min(...v), 'the dice favour one style: ' + JSON.stringify(s)) } }
 
 /* random people */
 for (const wide of [0, 1]) {
