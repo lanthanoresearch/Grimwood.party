@@ -8,7 +8,7 @@ const g = await boot({out, role: 'h', w: 1280, h: 720}), {E, p} = g, J = async s
 await E(`document.querySelectorAll('.scr').forEach(x=>x.style.visibility='');G.phase='menu';show('menu');0`);
 const at = n => J(`[...document.querySelectorAll('.lzs')].map(s=>{const v=s.querySelector('.lzv');return[((x)=>Math.round(((x+2)%3)*100)/100)(Math.round(v.scrollLeft/v.clientWidth*100)/100),[...s.querySelectorAll('.lzd button')].findIndex(d=>d.classList.contains('on'))]})[${n}]`);
 const settle = async (n, i) => { for (let k = 0; k < 40; k++) { const a = await at(n); if (a[0] == i && a[1] == i) return true; await w(100) } return false };
-const foc = () => E(`(e=>e?(e.id||e.className)+'|'+[...document.querySelectorAll('.lzg')].findIndex(c=>c.contains(e)):'')(document.activeElement)`);
+const foc = () => E(`(e=>e?(e.id||e.classList[0])+'|'+[...document.querySelectorAll('.lzg')].findIndex(c=>c.contains(e)):'')(document.activeElement)`);
 ok(!await E(`document.querySelector('#moreL img')`), 'no picture is fetched before the page is opened');
 for (const [n, W, H] of [['desktop', 1280, 720], ['upright', 390, 844], ['small', 320, 568], ['sideways', 844, 390], ['tablet', 820, 1180]]) {
   await p.setViewportSize({width: W, height: H}); await w(1300);
@@ -28,6 +28,11 @@ for (const [n, W, H] of [['desktop', 1280, 720], ['upright', 390, 844], ['small'
   ok(q.pics.every(x => x == 3) && q.icons, n + ': three pictures of each game, and its icon'); ok(q.flash, n + ': the note about flashing images'); ok(q.ask.length == 1 && q.ask[0] == 'Which ball is a different color?', n + ': the puzzle asks its question');
   ok(q.first, n + ': the first game\'s picture, name and button are in sight at once');
   ok(q.wide && q.ratio && !q.cut.length && !q.over, n + ': nothing is cut off or overlaps ' + q.cut);
+  /* the same frame as the news it can be opened from (owner message 246): edge, corners, ground, shadow, the room at the sides, the line
+     under its name, the look and the place of Back; it covers the news, and the whole of it is on the screen, clear of the edges */
+  const fr = await J(`(()=>{newsOpen();const K=['borderRadius','backgroundImage','borderTopWidth','borderTopColor','boxShadow','paddingLeft','paddingRight','paddingTop'],V=['borderBottomWidth','borderBottomColor','paddingBottom'],X=['fontSize','fontFamily','color','minHeight'],f=id=>{const c=document.querySelector('#'+id+' .card'),v=c.querySelector('.vh'),b=c.querySelector('.back'),G=(e,L)=>{const s=getComputedStyle(e);return L.map(k=>k+': '+s[k])};for(const a of c.getAnimations({subtree:false}))a.finish();const r=c.getBoundingClientRect(),q=b.getBoundingClientRect();return{s:[...G(c,K),...G(v,V),...G(b,X),'back: '+Math.round(q.left-r.left)+','+Math.round(q.top-r.top)],r:[r.left,r.top,r.right,r.bottom]}},a=f('news'),b=f('more');newsClose();return{a,b,w:innerWidth,h:innerHeight}})()`);
+  ok(!fr.a.s.filter((x, i) => x != fr.b.s[i]).length, n + ': the same frame as the news ' + fr.a.s.flatMap((x, i) => x != fr.b.s[i] ? [x + ' / ' + fr.b.s[i]] : []));
+  ok(fr.b.r[0] <= fr.a.r[0] + 1 && fr.b.r[1] <= fr.a.r[1] + 1 && fr.b.r[2] >= fr.a.r[2] - 1 && fr.b.r[3] >= fr.a.r[3] - 1 && fr.b.r[0] >= 5 && fr.b.r[1] >= 5 && fr.b.r[2] <= fr.w - 5 && fr.b.r[3] <= fr.h - 5, n + ': it covers the news and stays on the screen ' + [fr.b.r, fr.a.r].map(r => r.map(Math.round)).join(' / '));
   await g.shot('more-' + n);
   await E(`document.querySelectorAll('.lzg')[1].scrollIntoView({block:'end'});0`); await w(300); await g.shot('more-' + n + '-2');
   if (n == 'desktop') {
