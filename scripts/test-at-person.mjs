@@ -1,7 +1,7 @@
 // What you can do with somebody, shown at them (src/js/52v-at-person.js), in Node.
 //   1. Each action offers its line: the key (keyboard, controller, touch), Hold or Tap, two or three words, no name in it,
 //      and nothing of it at the bottom of the screen. The ring fills while the key is held.
-//   2. Follow me / Go on your own / a yes / a no: a nod or a shake of the head and a voice, no words on the screen
+//   2. Follow / Unfollow / a yes / a no: a nod or a shake of the head and a voice, no words on the screen
 //      unless 'See where sounds come from' is on.
 //   3. A hand gets somebody who was knocked down up sooner, and only while it is held.
 //   4. A monster gets nothing; the switch turns it off, being asked for a thing still shows.
@@ -17,26 +17,28 @@ await g.E(`(()=>{const me=G.me,A=hunters().filter(h=>h!==me);window.__o=A[0];win
   A.forEach((h,i)=>{if(h!==__o){h.pos=[me.pos[0]-90-i*4,0,me.pos[2]-60];h.pos[1]=terrainH(h.pos[0],h.pos[2])}h.lt=h.tool=null;h.belt=0;h.sleeve=0});
   window.__put=(d)=>{const f=dirOf(IN.yaw);__o.pos=madd(me.pos,f,d);__o.pos[1]=terrainH(__o.pos[0],__o.pos[2]);__o.yaw=__o.look=IN.yaw+PI;__o.vel=[0,0,0];G.items=G.items.filter(i=>dist2(i.p,me.pos)>5)};
   me.lt=me.tool=null;me.belt=me.sleeve=0;me.pk={};IN.yaw=me.look=me.yaw;IN.pitch=-.1;S.pick=true;
-  /* the lines as they stand there: 'Hold E Follow me' */
-  window.__L=()=>{const x=me.use||me.act?null:interact(me);const l=atLines(me,x);return l?{who:l.who.id===__o.id||l.who.id===(window.__d&&__d.id),at:l.at,rows:l.rows.map(r=>{const k=atKey(r);return (k.touch?'['+k.s+'] ':(r.hold?'Hold ':r.tap?'Tap ':'')+k.s+' ')+r.t}),k:l.rows[0].k}:null};
+  /* the lines as they stand there: 'Hold E Follow' */
+  window.__L=()=>{const x=me.use||me.act?null:interact(me);const l=atLines(me,x);return l?{who:l.who.id===__o.id||l.who.id===(window.__d&&__d.id),at:l.at,rows:l.rows.map(r=>{const k=atKey(r);return (k.touch?'['+k.s+'] ':(r.hold?'Hold ':'')+k.s+' ')+r.t}),k:l.rows[0].k}:null};
   window.__dev=d=>{DEV=d=='touch'?'touch':d;TOUCH=d=='touch'};return 0})()`);
 const lines = async (s, want, tail = '') => {
   const all = {}; for (const d of ['kb', 'pad', 'touch']) { await g.E(`__dev('${d}')`); all[d] = await g.E('__L()') } await g.E(`__dev('kb')`);
   const t = d => all[d] ? all[d].rows : []; ok(all.kb && all.kb.who && J(t('kb')) == J(want), `${s}: ${J(t('kb'))}`);
   ok(want.every((w, i) => (t('pad')[i] || '').endsWith(w.replace(/^(Hold |Tap )?\S+ /, '')) && !/undefined|\?/.test(t('pad')[i])), `${s}, controller: ${J(t('pad'))}`);
-  ok(t('touch').length && t('touch').every(l => /^\[(Hold|Tap|Drop)\] /.test(l)), `${s}, touch: ${J(t('touch'))}`);
+  ok(t('touch').length && t('touch').every(l => /^\[(Hold|Drop|)\] /.test(l) && !/\bTap\b/i.test(l) && (!/follow/i.test(l) || /^\[\] (Follow|Unfollow)$/.test(l))), `${s}, touch: ${J(t('touch'))}`);
   ok(!/Zebulon|Quentin|Xanthe|Wilfred|Ottoline|Barnaby|Yorick/.test(J(all)), `${s}: no name in it`); return all.kb;
 };
 /* 1 */
 await g.E('__put(1.6);__o.ai.lg={};0'); await g.logic(2); await g.E('__put(1.6);0');
-await lines('beside an AI teammate', ['E Follow me']);
-await g.E(`IN.d.act=1;__S.length=0;ASKUI.msg=null;0`); await g.logic(3); await g.E('IN.d.act=0;0'); await g.logic(4);
+await lines('beside an AI teammate', ['Hold E Follow']);
+await g.E(`IN.d.act=1;__S.length=0;ASKUI.msg=null;0`); await g.logic(14); await g.E('IN.d.act=0;0'); await g.logic(4);
 ok(await g.E('__o.fw===G.me.id'), 'they follow'); ok(await g.E(`!!__o.nod&&__o.nod.k=='yes'&&__S.includes('yes')`), 'answered with a nod and a voice: ' + J(await g.E('[__o.nod,__S]')));
 ok(await g.E('!ASKUI.msg||ASKUI.msg.until<T0||ASKUI.msg.id!==__o.id'), 'and no words on the screen');
 const nod = await g.E(`(()=>{let m=0;const t=__o.nod.t;const T=G.t;for(let i=0;i<40;i++){G.t=t+i/30;const q=nodOf({nod:{k:'yes',t}});m=max(m,abs(q[0]))}G.t=T;return m})()`); ok(nod > .1 && nod < .4, 'the head goes down ' + (nod * 57.3).toFixed(0) + ' degrees');
-await g.E('__put(1.6);0'); await lines('beside your follower', ['E Go on your own']);
-await g.E(`__o.lt={id:777,k:'flash',lit:1};refreshHold(__o);__o.fw=null;0`); await lines('they carry a flashlight', ['Hold E Ask for the flashlight', 'Tap E Follow me']);
-await g.E('__put(1.5);IN.d.act=1;0'); await g.logic(8); let k = await g.E('__L()'); ok(k && k.k > .1 && k.k < 1 && k.rows.length == 1, 'the ring fills while it is held: ' + J(k)); await g.E('IN.d.act=0;0'); await g.logic(12);
+await g.E('__put(1.6);0'); await lines('beside your follower', ['Hold E Unfollow']);
+await g.E(`__o.lt={id:777,k:'flash',lit:1};refreshHold(__o);__o.fw=null;0`); await lines('they carry a flashlight', ['Hold E Follow', 'E Ask for the flashlight']);
+await g.E('__put(1.5);IN.d.act=1;0'); await g.logic(5); let k = await g.E('__L()'); ok(k && k.k > .1 && k.k < 1 && k.rows.length == 1, 'the ring fills while it is held: ' + J(k)); await g.logic(8); await g.E('IN.d.act=0;0'); await g.logic(12);
+ok(await g.E('__o.fw===G.me.id&&!__o.ask'), 'held: they follow, and nothing was asked for'); await g.E('letGo(__o,0);__o.fw=null;__put(1.5);IN.d.act=1;0'); await g.logic(3); await g.E('IN.d.act=0;0'); await g.logic(2);
+ok(await g.E('!!(__o.ask&&__o.ask.by===G.me.id)&&!__o.fw'), 'a short press: asked for the light they carry');
 await g.E(`G.me.asking=null;__o.ask=null;G.me.use=null;__put(1.5);askStart(G.me,__o,'lt');__S.length=0;ASKUI.msg=null;askEnd(__o,0);0`); await g.logic(1);
 ok(await g.E(`__o.nod&&__o.nod.k=='no'&&__S.includes('no')`), 'a no: a shake of the head and a voice'); ok(await g.E('!ASKUI.msg||ASKUI.msg.id!==__o.id||ASKUI.msg.until<T0'), 'no words');
 await g.E(`S.hear=true;askStart(G.me,__o,'lt');askEnd(__o,0);0`); await g.logic(1); ok(await g.E(`ASKUI.msg&&ASKUI.msg.line=='I need that.'`), 'with the sounds shown: the words too'); await g.E('S.hear=false;ASKUI.msg=null;0');

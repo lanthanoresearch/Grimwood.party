@@ -128,7 +128,10 @@ function barnMesh(){const r=rng(71),m=new Mesh(),gone=new Mesh(),B=BARN,P=L.PLAN
  for(const s of[-1,1])for(let i=0;i<7;i++)box(m,[s*(B.door+1.15)-s*.1+(i-3)*.23*.9,1.3,B.l+.35+(s>0?.55-(i*.12):0)],[.11,1.3,.025],rotYXZ(s>0?.5:0,0,(r()-.5)*.02),P,{ou:r(),us:.9});
  for(let i=0;i<7;i++){r();const[x,y,z]=BARN_HAY[i];box(m,[x,y,z],[.52,.27,.4],rotYXZ((r()-.5)*.16,0,0),35,{us:1})}
  box(m,[2.9,.45,-3.6],[.8,.04,1.6],I3,P);for(const[x,z]of[[2.2,-5],[3.6,-5],[2.2,-2.2],[3.6,-2.2]])box(m,[x,.2,z],[.05,.26,.05],I3,P);
- for(let i=0;i<9;i++)box(m,[(r()-.5)*7,.03+r()*.05,(r()-.5)*10],[.11,.02,.5+r()*1.1],rotYXZ(r()*6,0,0),P,{ou:r(),us:.9});return m}
+ /* loose boards on the floor: they lie flat on it, inside the walls, clear of the posts, the table and the hay, and none on another (owner message 247) */
+ const laid=[];for(let i=0,n=0;n<9&&i<200;i++){const x=(r()-.5)*7.6,z=(r()-.5)*11.6,l=.5+r()*1.1,a=r()*6,S=[-1,-.5,0,.5,1].map(k=>[x+sin(a)*l*k,z+cos(a)*l*k]);
+  if(S.some(([X,Z])=>abs(X)>B.w-.3||abs(Z)>B.l-.35||abs(X)<.35&&Z<.4||abs(X-2.9)<1.0&&abs(Z+3.6)<1.8||BARN_HAY.some(h=>hypot(h[0]-X,h[2]-Z)<.85)||laid.some(q=>hypot(q[0]-X,q[1]-Z)<.32)))continue;
+  laid.push(...S);n++;box(m,[x,.008,z],[.11,.02,l],rotYXZ(a,0,0),P,{ou:r(),us:.9})}return m}
 /* signed-distance surface nets: gives organic bodies and the car shell smooth, welded geometry */
 function sdPrim(q,x,y,z){const s=q.s;if(s){x=q.a[0]+(x-q.a[0])/s[0];y=q.a[1]+(y-q.a[1])/s[1];z=q.a[2]+(z-q.a[2])/s[2]}
  if(q.box){const X=abs(x-q.a[0])-q.box[0],Y=abs(y-q.a[1]-(q.sh||0)*(z-q.a[2]))-q.box[1],Z=abs(z-q.a[2])-q.box[2];return hypot(max(X,0),max(Y,0),max(Z,0))+min(max(X,Y,Z),0)-q.ra}

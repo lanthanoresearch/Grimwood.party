@@ -18,6 +18,12 @@ const NEWS = [
     'Keys 1 and 2, a button of their own on a touch screen, or hold d-pad up or left on a controller.',
     'Setting up a game: the flare gun can be left out.'
   ]},
+  {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
+    'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
+    'If they carry a light you want, a short press asks for it.',
+    'Crawling: knees and hands stay on top of the ground, and you crawl out over a doorstep without getting stuck.',
+    'The loose boards in barns lie flat on the floor and no longer stick out of the walls.'
+  ]},
   {id: '2026-12-24w', date: '2026-12-24', title: 'Just you and the woods', items: [
     'While you play, nothing about the game stands on your screen any more. Forgot what to do? Pause: it says what this night is about.',
     'The monster keeps all its tools, and a red arrow shows it where a hit came from.',

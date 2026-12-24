@@ -50,6 +50,8 @@ if (process.argv.includes('--check')) {
   if (cur !== out) { console.error('index.html is out of date: run node scripts/build.mjs'); process.exit(1) }
   console.log('index.html is up to date');
 } else {
+  /* the id of a news entry decides who sees the pop-up: used twice, somebody misses one */
+  { const ids = [...readFileSync(join(root, 'src/js/96d-news.js'), 'utf8').matchAll(/^\s*\{id: '([^']+)'/gm)].map(m => m[1]), two = ids.find((x, i) => ids.indexOf(x) != i); if (two) { console.error('two news entries have the id ' + two); process.exit(1) } }
   writeFileSync(join(root, 'index.html'), out); writeFileSync(join(root, 'sw.js'), sw); writeFileSync(join(root, 'version.json'), version);
   writeFileSync(join(root, 'manifest.webmanifest'), manifest); writeFileSync(join(root, 'favicon.ico'), ico);
   console.log('built index.html', out.length, 'bytes, sw.js and version.json, build', build);
