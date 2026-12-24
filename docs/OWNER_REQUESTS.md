@@ -529,6 +529,8 @@ And at the very beginning of the website, when you enter, make sure that it has 
 
 **184.** And then I guess the other thing is, I'm pretty sure when I came back to the game, there was a head gone or an arm missing, like dismembered limbs were gone. So just make sure things like that don't despawn. Like, it's like games aren't going to be super long. It's not like bodies are just going to keep stacking up unless you're playing hunting or whatever. But if the game can handle it, don't ever have things despawn. Also, I've heard there are animals in the game, but as a player or a monster, I've never seen them. So maybe tone it up a little bit, or make encounters more common. Or maybe check if they even made it into the game. I don't want, like, super common encounters all the time. Like, they're annoying or they're predictable, but at the same time, you want that spook. You want the every now and then.
 
+**185.** How can I get you better abilities to 3D model and make the game better visually and animation wise and physically and texturing
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
