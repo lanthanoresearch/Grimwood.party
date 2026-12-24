@@ -7,8 +7,8 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2026-12-24x', date: '2026-12-24', title: 'Look up', items: [
-    'Nothing on the screen points the way any more. Flares burn bright red under a tall column of smoke, and now and then one goes up high over the woods.',
-    'Every task has blue smoke and a thin beam of light standing straight up into the sky. Deep among the trees you see little of it: find open ground, or climb.',
+    'Nothing on the screen points the way any more. Flares burn bright red on the ground under a tall column of smoke.',
+    'Every task has a lamp and a column of blue smoke over it. Deep among the trees you see little of it: find open ground, or climb.',
     'What you are after is said for a few seconds, then the screen is yours.'
   ]},
   {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
