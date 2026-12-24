@@ -721,6 +721,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **277.** "Okay, when it comes to looking at tags, you can only see the tags while you're knelt down and actually holding the tag in your hand. And then if you move or anything else, then you get up and you lose the tag and stuff like that. Bro,"
 
+**278.** "make another option when you're setting up a game where you can pick whether you want" / "to start full ammo or not, is what I meant."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
