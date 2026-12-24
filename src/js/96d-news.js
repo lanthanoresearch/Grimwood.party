@@ -8,6 +8,8 @@
 const NEWS = [
   {id: '2026-12-24zo', date: '2026-12-24', title: 'Seen again', items: [
     'Playing with others, nobody turns invisible any more when they carry a gun on their back.',
+    'You no longer lie down by yourself after a jump or when the next night starts.',
+    'Nobody freezes to death any more. The cold comes back with a real winter.',
     'The map at the end of the night shows the ground again instead of black.'
   ]},
   {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [

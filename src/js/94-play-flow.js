@@ -905,7 +905,7 @@ function buildResume(m) {
     if (paused) togglePause(false);
   } else startMatch(m.setup, m.full);
   /* back exactly as they are: lying or crouched, they stay so until the player says otherwise */
-  if (m.back && G.me && !G.me.mon) IN.st = G.me.prone ? 2 : G.me.crouch ? 1 : 0;
+  if (m.back && G.me && !G.me.mon) stanceSet(G.me.prone ? 2 : G.me.crouch && crouchToggles() ? 1 : 0);
   unwait();
   if (lateCover.on) lateCover(0);
   /* someone coming back hears where they stand; someone new is told to find the others */
