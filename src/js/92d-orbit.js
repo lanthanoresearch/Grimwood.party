@@ -18,9 +18,11 @@ function orbSubject(e) {
   const W = e.rig && e.rig.w, k = e.mon ? 1.9 : 1, lying = e.state == 'dead' || e.kept || e.state == 'down' || e.state == 'pinned';
   let a = [e.pos[0], e.pos[1] + (e.mon ? 1.7 : e.state == 'crawl' || e.prone ? .3 : e.crouch ? .75 : 1.12), e.pos[2]];
   if (W && W.pel && W.che) {
-    if (lying || e.state == 'held' || e.state == 'tree') { a = mix3(W.pel, W.che, e.torn ? .4 : .55); if (lying) a[1] = max(a[1], terrainH(a[0], a[2]) + .22) }
+    if (lying || e.state == 'held' || e.state == 'tree') { a = mix3(W.pel, W.che, e.torn ? .4 : .55); if (lying) a[1] = max(a[1], floorAt(a) + .22) }
     else a[1] = lerp(W.pel[1], W.che[1], .75);
   }
+  /* in a well: from right above, down the shaft (22g) */
+  const V = !e.mon && wellIn(a, -.2); if (V) return {e, a: [V.x, a[1], V.z], lying, near: 1.3, far: 5, d: 2.9, p: ORB_DN, up: ORB_DN + .1};
   /* under the water: from well above, so the surface shows them and not the sky */
   const w = lying && waterAt(a[0], a[2]); if (w != null && w !== false && w - a[1] > .15) return {e, a, lying, wet: 1, near: 1.6 * k, far: 7 * k, d: max(2.6 * k, w - a[1] + 1.5), p: -.98, up: -.62};
   return {e, a, lying, near: 1.25 * k, far: 8.5 * k, d: (lying ? e.torn ? 3 : 2.5 : 3.1) * k, p: lying ? -.5 : -.14};
@@ -45,7 +47,7 @@ function orbSee(S, fly) {
 function orbRoom(a, D, d) {
   let k = sweep(a, madd(a, D, -d), .2) * d;
   /* the point itself is against something (a body slumped at a trunk, a wall): measure from a little nearer the camera */
-  if (k < min(d, .9)) for (const s of [.35, .6]) { const q = madd(a, D, -s), g = terrainH(q[0], q[2]) + .25; if (q[1] < g) q[1] = g; const j = sweep(q, madd(a, D, -d), .16); if (j > 0) k = max(k, s + j * (d - s)) }
+  if (k < min(d, .9)) for (const s of [.35, .6]) { const q = madd(a, D, -s), g = floorAt(q) + .25; if (q[1] < g) q[1] = g; const j = sweep(q, madd(a, D, -d), .16); if (j > 0) k = max(k, s + j * (d - s)) }
   return k;
 }
 /* a view of them with nothing in the way: the clearest side, theirs rather than the back of their head, close to yaw y0 */
@@ -102,7 +104,7 @@ function orbPlace(dt, near) {
   for (const s of [-.22, .22]) r = min(r, max(r * .72, orbRoom(OC.aim, orbDir(OC.y + s, max(ORB_DN, OC.p + OC.pp)), OC.d)) + .5);
   OC.c = r < OC.c ? max(damp(OC.c, r, 16, dt || 1), min(OC.c, r)) : damp(OC.c, r, 3.2, dt || 1);
   const hard = orbRoom(OC.aim, D, OC.c); if (hard < OC.c) OC.c = max(.5, hard);
-  const cam = madd(OC.aim, D, -OC.c), w = waterAt(cam[0], cam[2]), g = max(terrainH(cam[0], cam[2]) + .22, w != null ? w + .12 : -1e9);
+  const cam = madd(OC.aim, D, -OC.c), w = waterAt(cam[0], cam[2]), g = max(floorAt(wellDrop(cam, OC.aim)) + .22, w != null ? w + .12 : -1e9);
   if (cam[1] < g) cam[1] = g;
   CAMV.hide = null; CAMV.nearR = G.phase == 'play' && !G.winner ? 1.15 : clamp(OC.c * .72, 1.15, 2.6);   // (in the night, only leaves at the lens part, as in play)
   return [cam, norm(sub(OC.aim, cam))];
@@ -130,7 +132,7 @@ function orbFlight(dt) {
   const low = lerp(F.p, B.p, hump ? smooth(.35, .65, u) : u);
   OC.p = lerp(low, -1.553, h); OC.y = F.y + wrapA(B.y - F.y) * (hump ? smooth(.1, .9, u) : F.d > B.d ? smooth(.2, 1, u) : smooth(0, .8, u));
   OC.d = OC.c = d; OC.high = h;
-  const D = orbDir(OC.y, OC.p), cam = madd(OC.aim, D, -d), g = terrainH(cam[0], cam[2]) + .3; if (cam[1] < g) cam[1] = g;
+  const D = orbDir(OC.y, OC.p), cam = madd(OC.aim, D, -d), g = floorAt(wellDrop(cam, B.a)) + .3; if (cam[1] < g) cam[1] = g;
   CAMV.hide = null; CAMV.nearR = lerp(2.4, 7, smooth(3, 14, d));   // down through the branches: they part before the lens
   if (F.t >= F.T) { OC.fly = null; OC.yT = OC.y; OC.pT = OC.p = B.p; OC.dT = B.d; OC.pp = 0; const f = F.done; f && f() }
   return [cam, norm(sub(OC.aim, cam))];

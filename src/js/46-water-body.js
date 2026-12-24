@@ -419,7 +419,7 @@ Rig.prototype.ragWaterSub = function (W, h) {
     const a = p[q], b = o[q], rad = r.rad[q], s = clamp((L - a[1] + rad) / (2 * rad));
     if (s <= 0) continue;
     /* (in water that does not tear at it a living body with its breath held lies at the top, face and back out) */
-    const bu = W.dead ? .86 : (RAG_BUOY[q] ?? .9) + (RAG_BUOY[q] ? .3 : .08) * (1 - smooth(1, 2.4, W.sp));
+    const bu = W.dead && !W.well/* (22g: there they come up again) */ ? .86 : (RAG_BUOY[q] ?? .9) + (RAG_BUOY[q] ? .3 : .08) * (1 - smooth(1, 2.4, W.sp));
     a[1] += g * s * bu;
     /* drag: the particle's velocity relaxes toward the water's */
     const tx = (W.vx[q] + W.sx) * h, tz = (W.vz[q] + W.sz) * h, vx = a[0] - b[0], vy = a[1] - b[1], vz = a[2] - b[2];

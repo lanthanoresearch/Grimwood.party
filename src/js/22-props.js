@@ -165,19 +165,6 @@ function towerMesh() {
   for (let i = 0; i < 30; i++) { const t = (i + .5) / 30; m.tube([[-.22, lerp(-.3, H + .15, t), lerp(2.75, 2.05, t)], [.22, lerp(-.3, H + .15, t), lerp(2.75, 2.05, t)]], [.016, .016], 4, I, { ur: 1 }) }
   return m;
 }
-function wellMesh() {
-  const m = new Mesh(), S = L.STONE;
-  const ring = (r, y0, y1) => m.tube([[0, y0, 0], [0, y1, 0]], [r, r], 24, S, { ur: 4, vs: .5 });
-  ring(.92, -.3, .78); ring(.66, .78, -.2);              /* outer and inner walls */
-  { const b = m.n; for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU; m.vt([cos(a) * .66, .78, sin(a) * .66], [0, 1, 0], cos(a) * .3, sin(a) * .3, 1, 0, S); m.vt([cos(a) * .92, .78, sin(a) * .92], [0, 1, 0], cos(a) * .45, sin(a) * .45, 1, 0, S) } for (let i = 0; i < 24; i++) { const k = b + i * 2; m.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } }
-  m.tube([[0, .3, 0], [0, .32, 0]], [.66, .66], 24, 22, { ur: 1, cap: 22 });  /* black water far below */
-  for (const s of [-1, 1]) pole(m, [s * .86, 0, 0], [s * .84, 2.1, 0], .07, L.DEAD, 70 + s);
-  pole(m, [-.95, 1.72, 0], [.95, 1.72, 0], .05, L.DEAD, 72);
-  for (const s of [-1, 1]) board(m, [0, 2.45, 0], [0, 1.85, s * .85], 2.1, .03, L.PLANK, [0, 1, 0]);
-  m.tube([[0, 1.72, 0], [0, 1.1, 0]], [.006, .006], 3, 21, { ur: 1 });
-  m.tube([[0, 1.1, 0], [0, .86, 0]], [.11, .13], 10, L.PLANK, { ur: 1, cap: L.PLANK });
-  return m;
-}
 function graveMesh(v) {
   const m = new Mesh(), r = rng(80 + v);
   if (v == 0) {          /* a headstone with a rounded top, sinking a little */
@@ -233,7 +220,8 @@ const PT = {
   outhouse: { mesh: outhouseMesh, r: 1.2, clear: 2.4, col: [[-.63, 0, .03, .65, 2.3, 0], [.63, 0, .03, .65, 2.3, 0], [0, -.63, .66, .03, 2.3, 0], [-.53, .63, .11, .03, 2.3, 0], [.53, .63, .11, .03, 2.3, 0], [-.68, 1.03, .03, .4, 1.95, 0], [0, -.4, .6, .2, .45, 1], [0, 0, .7, .75, 2.4, 1, .35, 2]], seats: [[0, .45, -.34, 0]] },
   stand:    { mesh: standMesh, r: 2, clear: 3.5, col: [{ c: [-1, -1], r: .09, top: 4.4 }, { c: [1, -1], r: .09, top: 4.4 }, { c: [-1, 1], r: .09, top: 4.4 }, { c: [1, 1], r: .09, top: 4.4 }, [0, 0, .85, .85, 3.42, 2]], far: 1 },
   tower:    { mesh: towerMesh, r: 4, clear: 7, col: [{ c: [-2.5, -2.5], r: .16, top: 9.6 }, { c: [2.5, -2.5], r: .16, top: 9.6 }, { c: [-2.5, 2.5], r: .16, top: 9.6 }, { c: [2.5, 2.5], r: .16, top: 9.6 }], far: 2 },
-  well:     { mesh: wellMesh, r: 1.3, clear: 2.5, col: [{ c: [0, 0], r: .95, top: .8 }] },
+  well:     { mesh: wellMesh, r: 1.3, clear: 2.5, col: [{ c: [0, 0], r: .95, top: .8 }], cull: [-4.8, 6.6] },   /* (22g-well; to people and bodies a ring with a shaft in it: wellCollide) */
+  wellTop:  { mesh: wellTopMesh, r: 1.3, clear: 0, col: [{ c: [.86, 0], r: .07, top: 2.6 }, { c: [-.86, 0], r: .07, top: 2.6 }] },
   grave:    { mesh: () => graveMesh(0), r: .6, clear: 1.2, col: [[0, 0, .3, .1, .82, 0]] },
   cross:    { mesh: () => graveMesh(1), r: .6, clear: 1.2, col: [{ c: [0, 0], r: .06, top: 1.1 }] },
   woodpile: { mesh: woodpileMesh, r: 1.5, clear: 2.2, col: [[0, 0, 1.2, .5, 1.25, 1]] },
@@ -244,7 +232,7 @@ const PT = {
 /* what lies on the ground lies as the ground does; what stands upright (DEEP: how far its feet go down) stands on the higher side of its
    ground, its feet long enough for the lower */
 const LAID = new Set(['car', 'carFlip', 'pickup', 'tractor', 'wagon', 'picnic', 'bench', 'hay', 'fire', 'fireCold', 'grave', 'cross']), DEEP = {stand: 1.5, tower: 3, well: 1.2, outhouse: .5};
-const propDeep = (k, m) => { const D = DEEP[k]; if (D) { let lo = 1e9; for (let i = 0; i < m.n; i++) lo = min(lo, m.v[i * 12 + 1]); for (let i = 0; i < m.n; i++) if (m.v[i * 12 + 1] < lo + .06) m.v[i * 12 + 1] -= D } return m };
+const propDeep = (k, m) => { const D = DEEP[k]; if (D && k != 'well') { let lo = 1e9; for (let i = 0; i < m.n; i++) lo = min(lo, m.v[i * 12 + 1]); for (let i = 0; i < m.n; i++) if (m.v[i * 12 + 1] < lo + .06) m.v[i * 12 + 1] -= D } return m };
 /* the height and lie of one thing on the land */
 function propLay(p) {
   const T = PT[p.k], at = (u, w) => { const [x, z] = pW(p, u, w); return terrainH(x, z) };
@@ -278,7 +266,7 @@ const propY = (P, u, w) => P.y + (P.gu || 0) * u + (P.gw || 0) * w;
 const pL = (p, x, z) => { const X = x - p.x, Z = z - p.z; return [X * p.c - Z * p.s, X * p.s + Z * p.c] };
 
 function buildProps(R, land, sites) {
-  PROPS = []; PGRID = new Map(); PCH = new Map(); PLIGHTS = []; ROCKC = [];
+  PROPS = []; PGRID = new Map(); PCH = new Map(); PLIGHTS = []; ROCKC = []; wellClear();
   const taken = [];          /* circles already used by something */
   const free = (x, z, r, own) => hypot(x, z) > 20 && rimDist(x, z) < -30 && waterAt(x, z) == null &&
     taken.every(t => hypot(t[0] - x, t[1] - z) > t[2] + r) && sites.every(s => s === own || hypot(s.x - x, s.z - z) > (s.R || 8) + r + 4) &&
@@ -414,8 +402,10 @@ function buildProps(R, land, sites) {
   }
   if (FLD.on) fieldProps(put, free);   /* bales, fences, scarecrows (20b) */
   /* heights, grids */
+  { const N = PROPS.filter(p => p.k == 'well').length; for (let i = 0; i < N; i++) addProp('wellTop', 0, 0, 0) }   /* (last in the list, so that every other thing keeps its number) */
   for (const p of PROPS) {
-    if (p.y == null) propLay(p);
+    if (p.k == 'wellTop') { const W = WELLS.find(W => !W.top); if (!W) { p.off = 1; continue } W.top = p; p.x = W.x; p.z = W.z; p.y = W.y; p.yaw = W.P.yaw; p.c = W.P.c; p.s = W.P.s }
+    if (p.y == null) { if (p.k == 'well') wellPlace(p); propLay(p) } if (p.k == 'well' && !p.off) wellAdd(p);
     p.q = p.k == 'carFlip' ? m3q(m3m(rotYXZ(p.yaw, 0, 0), rotYXZ(0, 0, PI))) : qY(p.yaw);
     if (LAID.has(p.k) && (p.gu || p.gw)) p.q = p.k == 'carFlip' ? qMul(qMul(qY(p.yaw), qLean(p.gu, p.gw)), [0, 0, 1, 0]) : qMul(p.q, qLean(p.gu, p.gw));
     if (p.off) continue;   /* (a panel across a drop: a gap in the fence) */
@@ -433,7 +423,7 @@ function propsAt(x, z) { return PGRID.get(fgk(x, z)) || [] }
 function propCollide(p, rad, n) {
   let hit = 0;
   for (const P of propsAt(p[0], p[2])) {
-    const T = PT[P.k]; if (carThing && P.k == 'car') continue;
+    const T = PT[P.k]; if (carThing && P.k == 'car') continue; if (P.k == 'well') { const W = wellAt(p[0], p[2]); if (W && W.P === P) { if (wellCollide(W, p, rad, n)) hit = 1; continue } } if (P.k == 'wellTop' && p[1] < P.y + .73) continue;
     if (p[1] > P.y + T.r * 4 + 2) continue;
     let [u, w] = pL(P, p[0], p[2]), ch = 0; const Y = propY(P, u, w);
     if (T.cf) { const q = T.cf(u, w, p[1] - P.y, rad, P); if (q) { [u, w] = q; ch = 1 } }   /* a shape of its own: 22e */
@@ -480,9 +470,11 @@ function propSurf(x, z, y, h) {
 /* does a ball of radius rad at p touch a prop? (camera sweeps, sight lines) */
 /* (feet: where the feet of whoever asks are; a top that can be walked on and stepped up onto from there is no obstacle:
    the AI took the end of a footbridge for a wall and walked round in circles beside it) */
-function propHit(p, rad, feet, thru) {
+/* (eye: a camera or the dot asks: it can look down a well, wellHit) */
+function propHit(p, rad, feet, thru, eye) {
+  if (eye && wellHit(p, rad)) return true;
   for (const P of propsAt(p[0], p[2])) {
-    if (thru && BREAKS[P.k]) continue;   /* the creature at a run goes through it (88g) */
+    if (thru && BREAKS[P.k] || eye && P.k == 'well' || P.k == 'wellTop' && p[1] < P.y + .73) continue;   /* the creature at a run goes through it (88g) */
     const T = PT[P.k], [u, w] = pL(P, p[0], p[2]), Y = propY(P, u, w), y = p[1] - Y;
     if (y > T.r * 4 + 2 || y < -1) continue;
     if (P.k == 'car' || P.k == 'carFlip') { if (P.k == 'car' ? carIn(u, y, w, rad, carG(P)) : carIn(-u, 1.42 - y, w, rad)) return true; continue }   /* its windows are open (02c) */

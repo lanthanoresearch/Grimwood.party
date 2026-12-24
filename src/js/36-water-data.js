@@ -110,6 +110,7 @@ function waterSample(x, z, o, bed) {
 }
 const WI = { L: 0, b: 0, d: 0, vx: 0, vz: 0, spd: 0, turb: 0, kind: '', k: 0, out: 0, fetch: 0 };
 function waterInfo(x, z) {
+  if (WELLK.size) { const w = wellWater(x, z); if (w) return w }   /* (22g-well) */
   const o = waterSample(x, z, WI, 1);
   return !o || o.out > 0 || o.d <= .005 ? null : o;
 }

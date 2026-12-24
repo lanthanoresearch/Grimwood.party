@@ -319,7 +319,7 @@ function groundChunks(cam,fr,warm){
 function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts,post} */
  frameNo++;ST.tri=ST.dc=0;chunkClock=frameNo;resize();const cam=S.cam,VP=M4.mul(S.proj,S.view),fr=M4.planes(VP),R=RTs;
  const[vis,near]=groundChunks(cam,fr,S.warm);
- if(frameNo%60==0){for(const[k,c]of chunks)if(frameNo-c.use>900){if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.delete(k)}for(const[k,t]of tiles)if(frameNo-t.use>600)tiles.delete(k)}
+ if(frameNo%60==0){for(const[k,c]of chunks)if(frameNo-c.use>900){chunkFree(c);chunks.delete(k)}for(const[k,t]of tiles)if(frameNo-t.use>600)tiles.delete(k)}
  const bk=env.lightD===env.moonD;fenced('bake',bakeTick,cam,S.warm);
  /* batches */
  iN=0;const B=[];const list=(m,f,o={})=>{const a=iN;f();if(iN>a)B.push({m,o:a,n:iN-a,...o})};

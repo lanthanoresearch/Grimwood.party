@@ -5,7 +5,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
     for (const p of c.props) {
       const T = PT[p.k], d = hypot(p.x - cam[0], p.z - cam[2]);
       if (d > (T.far == 2 ? Q.R + 40 : T.far ? 240 : 160)) continue;
-      if (!inFr(fr, p.x, p.y + T.r, p.z, T.r * 2.2)) continue;
+      if (T.cull ? !inFr(fr, p.x, p.y + T.cull[0], p.z, T.cull[1]) : !inFr(fr, p.x, p.y + T.r, p.z, T.r * 2.2)) continue;
       (pp[p.mk || p.k] || (pp[p.mk || p.k] = [])).push(p);
     }
     if (c.d < 60 && c.stb) for (const b of c.stb) if (hypot(b.base[0] - cam[0], b.base[2] - cam[2]) < 45) stb[b.kind].push(b);

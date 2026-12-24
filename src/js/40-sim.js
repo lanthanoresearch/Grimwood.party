@@ -110,7 +110,7 @@ function hunterStep(e,I,dt){e.st+=dt;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask
  if(e.state=='held'||e.state=='pinned'){e.look=I.yaw;e.pitch=I.pitch;struggle(e,I,dt);return}
  e.look=I.yaw;e.pitch=I.pitch;e.aim=false;if(I.th!=null)e.th=I.th;e.fat=e.ap?e.ap.b:0;
  let wx=I.mx,wz=I.mz;let wl=hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}
- if(e.offs&&seatDown(e,dt)||e.ov&&overStep(e,dt))return;/* climbing down (22e) */if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){seatOff(e,wx,wz);e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);e.pos[0]=damp(e.pos[0],e.seat[0]+f[0]*.10,5,dt);e.pos[2]=damp(e.pos[2],e.seat[2]+f[2]*.10,5,dt);e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(I.use&&!e.usedE){e.usedE=1;seatOff(e,0,0);e.seat=null;e.dis=.45}return}}
+ if(e.offs&&seatDown(e,dt)||e.ov&&overStep(e,dt,I))return;/* climbing down (22e) */if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){seatOff(e,wx,wz);e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);e.pos[0]=damp(e.pos[0],e.seat[0]+f[0]*.10,5,dt);e.pos[2]=damp(e.pos[2],e.seat[2]+f[2]*.10,5,dt);e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(I.use&&!e.usedE){e.usedE=1;seatOff(e,0,0);e.seat=null;e.dis=.45}return}}
  if(e.use&&e.use.k!='none'&&wl>.35&&e.use.k=='self'&&!I.h)cancelAct(e);if(e.use||e.dis>0){wx=wz=0;wl=0}if(e.act){wx*=.35;wz*=.35}
  if(e.state=='down'){downStep(e,I,dt);return}
  if(e.wsw){swimStep(e,I,dt,wx,wz);return}
@@ -162,7 +162,7 @@ function launch(e){const it=e.tool;if(!it)return;/* onto the dot (40b-aim-turn) 
 const FIRES=()=>REGL.filter(r=>r.t=='camp'&&campLit(r)),ffOn=()=>!(G.setup&&G.setup.opt&&G.setup.opt.ff===false);
 const LAMPS=()=>REGL.filter(r=>r.t=='lamp'||r.t=='camp'&&campLit(r)),campLit=r=>r.lit!=null&&(r.lit===G.setup||r.lit===1/* a past night (92c) */)||!r.cold&&hsh(r.i,r.j,77)<.7,fireP=r=>{const[x,z]=r.t=='lamp'?toW(r,0,.95):toW(r,2.9,.2);return[x,r.h+(r.t=='lamp'?4.1:.35),z]};
 const bleeding=h=>h.wound.some(w=>w>.2);
-function interact(e){/* what would E do right now? */if(e.mon)return monInteract(e);if(e.state!='ok'&&e.state!='crawl')return null;const R=(e.state=='crawl'?1.5:2.1)*reachOf(e);const f=dirOf(e.look);const near=(p,r)=>{const d=dist2(p,e.pos);return d<r&&abs(p[1]-e.pos[1])<2.2&&(d<.8||((p[0]-e.pos[0])*f[0]+(p[2]-e.pos[2])*f[2])/d>.1)};
+function interact(e){/* what would E do right now? */if(e.mon)return monInteract(e);if(e.ov&&e.ov.W)return e.ov.k==3&&e.ov.q>.55&&e.ov.q<.65?{a:'in',t:0,s:'Drop into the well'}:null;/* (on its rim: 88l wellStep) */if(e.state!='ok'&&e.state!='crawl')return null;const R=(e.state=='crawl'?1.5:2.1)*reachOf(e);const f=dirOf(e.look);const near=(p,r)=>{const d=dist2(p,e.pos);return d<r&&abs(p[1]-e.pos[1])<2.2&&(d<.8||((p[0]-e.pos[0])*f[0]+(p[2]-e.pos[2])*f[2])/d>.1)};
  if(arms(e)){let b=null;for(const h of hunters())if(h!==e&&alive(h)&&bleeding(h)&&dist(h.pos,e.pos)<R+.3)b=h;if(b){const has=e.tool&&e.tool.k=='tq',own=b.belt||b.sleeve||e.belt||e.sleeve;if(has)return{a:'treat',h:b,tq:1,t:2.6,s:'Hold to apply tourniquet'};if(medN(e))return{a:'treat',h:b,med:1,t:3.4,s:'Hold to treat with your first-aid kit'};if(pkTq(e))return{a:'treat',h:b,tq:1,t:2.6,s:'Hold to apply the tourniquet from your belt'};if(own)return{a:'treat',h:b,t:4,s:b.belt||e.belt?'Hold to tie off with a belt':'Hold to tie off with a sleeve'}}}
  if(!canUse(e))return null;
  /* a task of the night's mode (55-modes) */{const q=modeAct(e);if(q)return q}
@@ -174,7 +174,7 @@ function interact(e){/* what would E do right now? */if(e.mon)return monInteract
   const st=!e.seat&&seatNear(e.pos,1.3);if(st)return{a:'sit',seat:st,t:.15,s:'Sit down'};
   /* only real branches on the trees can be broken off (44-branch) */const b=!e.brb&&branchFor(e);if(b)return{a:'branch',b,t:0,s:'Break off branch'};
   /* the shotgun on your back (39b-gear) */const sw=slingFor(e);if(sw)return sw;
-  /* nothing else to do here: a fence to get over (88l-over) */if(!e.ai){const o=overFor(e,sin(e.look),cos(e.look),.7);if(o)return{a:'over',o,t:0,s:'Climb over'}}}
+  /* nothing else to do here: a fence to get over (88l-over) */if(!e.ai){const o=overFor(e,sin(e.look),cos(e.look),.7);if(o)return{a:'over',o,t:0,s:'Climb over'};const w=wellFor(e,sin(e.look),cos(e.look));if(w)return{a:'over',o:w,t:0,s:'Climb onto the well'}}}
  return null}
 function useStep(e,I,dt){const self=I.h&&arms(e)>0&&bleeding(e)&&(e.belt||e.sleeve||e.tool&&e.tool.k=='tq'||medN(e)||pkTq(e))&&e.state!='down';const x=self?{a:'self',med:!(e.tool&&e.tool.k=='tq')&&medN(e)>0,t:(e.tool&&e.tool.k=='tq'||pkTq(e)&&!medN(e)?TIE_T.tq:medN(e)?TIE_T.med:TIE_T.own)*(arms(e)<2?2.35:1)}:I.use?interact(e):null;const key=x?x.a+(x.h?x.h.id:x.it?x.it.id:''):null;
  if(e.act){const A=e.act,t0=A.t;A.t+=dt;e.useP=A.p||null;if(A.p)e.yaw=dampA(e.yaw,atan2(A.p[0]-e.pos[0],A.p[2]-e.pos[2]),7,dt);if(t0<A.len*.45&&A.t>=A.len*.45){if(A.k=='snuff'){if(e.lt){e.lt.lit=0;emit('snd',{n:'snuff',p:e.pos})}}else if(A.k=='drop')e[A.sl]&&(e[A.sl].k=='decoy'?plantDecoy(e):dropItem(e,A.sl));else if(A.k=='give')askHand(e,A);else if(A.x&&(A.x.r?A.x.r.loose?!GONE.has(rkey(A.x.r)):cAt(A.x.r.x,A.x.r.z).rocks.includes(A.x.r):G.items.includes(A.x.it)&&!A.x.it.fly))doUse(e,A.x)}if(A.t>=A.len){e.act=null;e.useP=null}return}
@@ -275,7 +275,7 @@ function monBy(h){const m=G.ents.find(x=>x.mon&&x.id==(h.kst?h.by:h.lastMon));re
    start. Never within 45 m of a monster, never in or by water, never near the rim, not inside a tree, on a rock or in
    a building, and not on a steep slope. */
 function lateSpot(){const M=monsters().filter(alive),mD=(x,z)=>M.reduce((d,m)=>min(d,hypot(m.pos[0]-x,m.pos[2]-z)),1e9);
- const ok=(x,z,far)=>{if(rimDist(x,z)>-30||mD(x,z)<far||structAt(x,z))return false;for(const[a,b]of[[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]])if(waterAt(x+a,z+b)!=null)return false;
+ const ok=(x,z,far)=>{if(rimDist(x,z)>-30||mD(x,z)<far||structAt(x,z)||wellAt(x,z))return false;for(const[a,b]of[[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]])if(waterAt(x+a,z+b)!=null)return false;
   const h=terrainH(x,z);if(abs(terrainH(x+1,z)-h)>.55||abs(terrainH(x,z+1)-h)>.55||surf(x,z,h+3)>h+.15)return false;let t=0;treesNear(x,z,q=>{if(hypot(q.x-x,q.z-z)<(q.r||.4)+.9)t=1});return!t};
  const at=(x,z,yaw)=>({p:[x,terrainH(x,z),z],yaw});
  /* the start: the line the hunters stood in at sunset (startMatch in 90-menu-ui), facing the same way */for(const r of[0,1.8,3,4.5,6.5,9,12])for(let k=0;k<(r?14:1);k++){const a=k/14*TAU+r,x=-4.6+cos(a)*r,z=sin(a)*r;if(ok(x,z,45)&&!hunters().some(h=>alive(h)&&hypot(h.pos[0]-x,h.pos[2]-z)<.9))return at(x,z,-PI/2)}

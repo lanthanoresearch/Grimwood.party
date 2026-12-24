@@ -43,16 +43,16 @@ function aimUnder(e, O = CAMV.pos, D = CAMV.D) {
 /* distance along a ray to the first solid thing, or null. Trunks are exact (rayTrunks, every piece of the real trunk);
    the ground and props are stepped and refined to a few cm. Shots use it too (40-sim fire), so the dot and the bullet
    stop at the same trunk */
-const groundAt = p => p[1] < terrainH(p[0], p[2]) || propHit(p, 0) || inCar(p);
+const groundAt = p => p[1] < floorAt(p) || propHit(p, 0, null, 0, 1) || inCar(p);
 function solidRay(o, d, maxT) {
   const tr = rayTrunks(o, d, maxT); if (tr != null) maxT = tr;
   /* steps: fine near props (a cell with none has none within 1.2 m of it), longer high above open ground */
   const hl = max(.05, hypot(d[0], d[2]));
   let prev = 0;
   for (let t = .4; ; ) {
-    const p = madd(o, d, t), above = p[1] - terrainH(p[0], p[2]);
+    const p = madd(o, d, t), above = p[1] - floorAt(p);
     const car = above < 2.6 && carsNear(p, 4);
-    if (above < 0 || propHit(p, 0) || car && inCar(p)) { let a = prev, b = t; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (groundAt(madd(o, d, m))) b = m; else a = m } return b }
+    if (above < 0 || propHit(p, 0, null, 0, 1) || car && inCar(p)) { let a = prev, b = t; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (groundAt(madd(o, d, m))) b = m; else a = m } return b }
     if (t >= maxT) break;
     prev = t;
     t = min(maxT, t + (car ? .09 : propsAt(p[0], p[2]).length ? .22 : min(1.1 / hl, max(.3, above * .6))));

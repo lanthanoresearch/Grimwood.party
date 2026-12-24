@@ -7,9 +7,9 @@
 const BREAKS = {
   chair: [.4, 'w', .05], rocker: [.7, 'w', .08], bucket: [.3, 'w', 0], crate: [.8, 'w', .06], table: [1.4, 'w', .2], shelf: [1.2, 'w', .15], cupboard: [1.8, 'w', .25], daybed: [1.8, 'w', .22], bed: [2, 'm', .25], stove: [4, 'm', .4],
   bench: [1.4, 'w', .15], picnic: [2, 'w', .25], fence: [.9, 'w', .08], fenceB: [.6, 'w', .06], sign: [.8, 'w', .05], scare: [.4, 'h', .03], cross: [.5, 'w', .03], grave: [1.6, 's', .12], hay: [1, 'h', .15], woodpile: [2, 'w', .3],
-  outhouse: [2.4, 'w', .3], stand: [2.8, 'w', .3], wagon: [4, 'w', .5], lamppost: [2.8, 'm', .3], lampdead: [2.8, 'm', .3], well: [4, 's', .5]
+  outhouse: [2.4, 'w', .3], stand: [2.8, 'w', .3], wagon: [4, 'w', .5], lamppost: [2.8, 'm', .3], lampdead: [2.8, 'm', .3], wellTop: [1.6, 'w', .1]   /* (a well's posts and roof: the stone stays, 22g-well) */
 };
-const CUTS = {lamppost: 3, lampdead: 3, cross: 2, sign: 3, scare: 4, fence: 5, fenceB: 4, chair: 6, rocker: 6, stove: 3, bucket: 6, crate: 7};   /* how often it snaps, where 14 is too much */
+const CUTS = {lamppost: 3, lampdead: 3, cross: 2, sign: 3, scare: 4, fence: 5, fenceB: 4, chair: 6, rocker: 6, stove: 3, bucket: 6, crate: 7, wellTop: 5};   /* how often it snaps, where 14 is too much */
 const SHELL = ['cupboard', 'stove', 'crate'];   /* hollow: a torn piece is a wall with an inside, not a block */
 let HEAPS = [], heapsOf = null;
 /* what broke this night: id -> [direction, how hard]; the props are made anew every night, so a new list is a new night */
