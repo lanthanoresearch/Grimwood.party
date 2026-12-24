@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="995192e6772c">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="b8e570aa7642">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -2168,6 +2168,49 @@ html.calm .phpop{animation:none}
 /* a long name reaches over the buttons of its row: they sit a little lower, clear of how that person ended */
 .rwf.has:not(.ai)>.rw{padding-bottom:17px}
 @media (max-height:500px) and (min-aspect-ratio:4/5){.rwf.has:not(.ai)>.rw{padding-bottom:14px}}
+/* ===== More games by LanTHANZero (96i-more-games): the maker's name as a link, and a card for each game ===== */
+.lz{all:unset;cursor:pointer;pointer-events:auto;position:relative;font:inherit;letter-spacing:inherit;color:inherit;border-bottom:1px solid rgba(232,105,43,.65);transition:color .15s}
+.lz::after{content:"";position:absolute;inset:-14px -12px}
+.lz:hover,.lz:focus-visible{color:var(--em)}
+.lz:focus-visible{outline:2px solid var(--em);outline-offset:4px;border-radius:3px}
+#mHome .byline:has(.lz:hover),#mHome .byline:has(.lz:focus-visible){opacity:.95}
+#more{z-index:7;grid-template-rows:100%;grid-template-columns:100%}
+#more>.lzc{justify-self:center;align-self:center;width:min(980px,100%);max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--s4);background:linear-gradient(180deg,rgba(18,19,16,.97),rgba(10,12,10,.97));border:1px solid var(--line)}
+.lzl{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));grid-auto-rows:max-content;align-content:start;gap:var(--s4);padding:4px}
+.lzg{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03)}
+/* the pictures: a strip that stops on each one; the ring of the focus is drawn over them */
+.lzs{position:relative;overflow:hidden;background:#07090a}
+.lzv{display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;outline:none;cursor:pointer}
+.lzv::-webkit-scrollbar{display:none}
+.lzv img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;-webkit-user-drag:none}
+.lzs:has(.lzv:focus-visible)::after{content:"";position:absolute;inset:0;border:3px solid var(--em);box-shadow:inset 0 0 0 2px #0a0c0a;border-radius:11px 11px 0 0;pointer-events:none}
+.lzn{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;display:grid;place-items:center;border-radius:50%;background:rgba(6,8,7,.72);border:1px solid rgba(236,229,214,.28);color:var(--ink);opacity:0;transition:opacity .18s,background .18s}
+.lzn.l{left:10px}.lzn.r{right:10px}.lzn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lzn:hover{background:var(--em);color:#160802}.lzn:disabled{visibility:hidden}
+@media (hover:hover) and (pointer:fine){.lzn{opacity:.85}.lzn:hover{opacity:1}}
+@media (hover:none){.lzn{display:none}}
+.lzd{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;padding:0 5px;border-radius:12px;background:rgba(6,8,7,.6)}
+.lzd button{width:18px;height:20px;display:grid;place-items:center}
+.lzd button::after{content:"";width:7px;height:7px;border-radius:50%;background:rgba(236,229,214,.45);transition:background .2s,transform .2s}
+.lzd button.on::after{background:#fff;transform:scale(1.25)}
+.lzq{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);padding:6px 10px;border-radius:8px;background:rgba(6,8,7,.86);color:#fff;font:600 13px/1.2 var(--sans);pointer-events:none}
+.lzb{display:grid;gap:12px;align-content:start;grid-template-rows:auto 1fr auto;padding:14px 16px 16px}
+.lzh{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}.lzh>div{display:grid;gap:7px}
+.lzi{display:block;width:56px;height:56px}
+.lzh h3{font:400 var(--fs-l)/1.15 var(--serif);overflow-wrap:anywhere}
+.lzt{font-size:var(--fs-m);line-height:1.4;color:#cfc7b6}
+.lzk{display:flex;flex-wrap:wrap;gap:6px}
+.lzk em{font:600 11px/1 var(--sans);font-style:normal;letter-spacing:.04em;color:var(--dim);padding:5px 8px;border-radius:5px;border:1px solid var(--line2)}
+.lzk em.w{color:#f0b98f;border-color:rgba(232,105,43,.5)}
+.lzgo{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:8px 12px;border-radius:8px;text-align:center;text-decoration:none;font:600 var(--fs-m)/1.1 var(--sans);color:#160802;background:var(--em);transition:background .15s}
+.lzgo svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lzgo:hover,.lzgo:focus-visible{background:var(--em2)}
+.lzgo:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* a phone held sideways: the pictures beside the words, one game under the other */
+@media (max-height:480px){.lzl{grid-template-columns:1fr}.lzg{grid-template-columns:min(48%,calc((100vh - 100px)*16/9)) 1fr;grid-template-rows:auto}.lzs{align-self:center}.lzb{padding:10px 14px;gap:8px}.lzi{width:46px;height:46px}.lzs:has(.lzv:focus-visible)::after{border-radius:0}}
+@media (max-width:500px){#more .vh h2{font-size:18px}.lzb{padding:12px 14px 14px;gap:10px}}
+@media (max-width:359px){.lzb{padding:10px 12px 12px;gap:9px}.lzi{width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){.lz,.lzn,.lzgo,.lzd button::after{transition:none}}
 /* ===== The end of the night (92e-end-screen): the map fills the screen, the list beside it, then each of them ===== */
 #end{display:block;padding:0;overflow:hidden;background:#161b14;pointer-events:auto;animation:none;touch-action:none}
 #end.look,#end.fly{background:none}
@@ -2274,7 +2317,7 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
  <div id="mHome">
   <h1 class="logo">Grimwood<em>Party</em></h1>
   <p class="tagline">One of you is the thing in the trees.</p>
-  <p class="byline">A game by LanTHANZero</p>
+  <p class="byline">A game by <button class="lz" data-lz>LanTHANZero</button></p>
   <nav class="mnav" aria-label="Main menu">
    <button class="big" id="bPlay">Play</button>
    <div class="mrow">
@@ -2524,7 +2567,12 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 <section id="news" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="newsH"><div class="card w nwc">
  <header class="vh"><button class="back" id="bNewsX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="newsH">What's new</h2></header>
  <div class="nwl" id="newsL" role="list" aria-labelledby="newsH"></div>
- <footer class="nwf"><span class="byline">A game by LanTHANZero</span></footer>
+ <footer class="nwf"><span class="byline">A game by <button class="lz" data-lz>LanTHANZero</button></span></footer>
+</div></section>
+<!-- the other games by the same maker (96i-more-games) -->
+<section id="more" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="moreH"><div class="card w lzc">
+ <header class="vh"><button class="back" id="bMoreX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="moreH">More games by LanTHANZero</h2></header>
+ <div class="lzl" id="moreL"></div>
 </div></section>
 <!-- an achievement just unlocked: a small card at the top, then gone -->
 <div id="achT" hidden role="status" aria-live="polite"></div>
@@ -3528,8 +3576,9 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
      {const CY=this.cy,q=this.carryRest(e,CY,k,big&&((e.hold||[])[1-i]||0).r=='off',sg,CR,Rc,fw,lf,{sw,st:w2,run,walk,bob,c});t=q.t;grip=q.grip;pole=q.pole;const K=k=='revolver'||k=='shotgun'?smooth(0,1,CY.k):0;
       if(K>0){const rc=a.n=='shot'?smooth(.25,0,at):0,A=add(k=='shotgun'?add(P.che,add(mul(D,.25),add(mul(lf,sg*.135),[0,.195*sizeOf(e),0]))):add(P.che,add(mul(D,.56),add(mul(lf,sg*.06),[0,.17,0]))),mul(D,-.09*rc)),G=norm(add(D,[0,rc*.5,0]));
        /* out in front on the way up, never through the chest */t=madd(mix3(t,A,K),D,.10*sin(PI*K));grip=norm(mix3(grip,G,K));pole=mix3(pole,m3v(Rc,[sg*.8,-.7,-.3]),K)}}
-     if(atk&&a.w==i){if(k=='fork'){const q0=smooth(0,.2,at2)*(1-smooth(.2,.3,at2)),q=smooth(.2,.32,at2)*(1-smooth(.42,.75,at2));t=mix3(mix3(t,CR([sg*.27,-.06,-.2]),q0),CR([sg*.06,-.02,.6]),q);grip=norm(mix3(grip,D,max(q0,q)))}
-       else{const q0=smooth(0,.22,at2)*(1-smooth(.24,.36,at2)),q=smooth(.24,.38,at2)*(1-smooth(.46,.8,at2));t=mix3(mix3(t,CR([sg*.36,.3,-.14]),q0),CR([-sg*.16,-.1,.52]),q);grip=norm(add(mul(norm(grip),max(0,1-q0-q)),add(mul(add([0,1,0],mul(fw,-.5)),q0),mul(add(D,mul(lf,-sg*.5)),q))))}}}
+     if(atk&&a.w==i){if(k=='fork'){const q0=smooth(0,.2,at2)*(1-smooth(.2,.3,at2)),q=smooth(.2,.32,at2)*(1-smooth(.42,.75,at2));t=mix3(mix3(t,CR([sg*.27,-.06,-.2]),q0),CR([sg*lerp(.06,.27,clamp(-pt_/.6))/* struck downward, the shaft goes by your shoulder, not your face */,-.02,.6]),q);grip=norm(mix3(grip,D,max(q0,q)))}
+       else if(k=='shotgun'&&((e.hold||[])[1-i]||0).r=='off'){/* with the butt, both hands on it: drawn back at the hip, then the butt comes round and forward into them while the barrels go back past the other shoulder, clear of your own head (owner message 218) */const q0=smooth(0,.2,at2)*(1-smooth(.22,.36,at2)),q=smooth(.22,.36,at2)*(1-smooth(.46,.85,at2)),dn=clamp(pt_,-.9,.5);t=mix3(mix3(t,CR([sg*.27,-.12,.08]),q0),CR([sg*.05,.09+.28*dn+(fpv?.17:0)/* (up into your own view) */,.54]),q);grip=norm(add(mul(grip,max(0,1-q0-q)),add(mul(m3v(Rc,[-sg*.55,-.16,.82]),q0),mul(m3v(Rc,[-sg*.84,.24-.3*dn,-.42]),q))));pole=mix3(pole,m3v(Rc,[sg*.95,-.35,-.1]),max(q0,q))}
+       else{const q0=smooth(0,.22,at2)*(1-smooth(.24,.36,at2)),q=smooth(.24,.38,at2)*(1-smooth(.46,.8,at2));t=mix3(mix3(t,CR([sg*.36,.3,-.14]),q0),CR([-sg*.16,-.1,.52]),q);/* up by way of the front, never across your own face; back over the shoulder on its own side */grip=norm(add(mul(norm(grip),max(0,1-q0-q)),add(mul(mix3(m3v(Rc,[sg*.1,.6,.8]),m3v(Rc,[sg*.34,.95,-.5]),smooth(.45,1,q0)),q0),mul(add(D,mul(lf,-sg*.5)),q))))}/* and whatever it is, it goes round your head and chest, not through them (owner message 218) */[t,grip]=swingClear(t,grip,add(P.hea,[0,.09,0]),add(P.che,[0,.04,0]),k,smooth(0,.12,at2)*smooth(.95,.7,at2))}}
     else{/* (a long coat stands out from the hips, and the hands hang outside it) */t=CR([sg*(.2+(e.ap?[0,0,0,.05,.05,.10][e.ap.ol]||0:0)),-.36+.14*run,.1+.12*run+sw*(.24+.16*run)]);grip=m3v(Rc,[0,-.2,1]);pole=m3v(Rc,[sg*.6,-.5,-.8]);t[1]+=bob*.5;}
     if(role=='off'&&P.haR){const g=P.grR||fw;const sl=k=='shotgun'?.3:k=='fork'?.42:.34;{/* the second hand goes to where the thing is held, not beside it: its palm on the shaft (its own turn a frame ago says where that is from the wrist) */const G0=GRIPS[k]||{},G2=GRIPOFF[k]||{},q=dirQM(norm(g)),c0=G0.c||[0,0,0],rc=(this.l[0]+this.l[1])*.95+.06,at_=z=>add(P.haR,m3v(q,sub([0,0,z],c0)));let z=(G2.z??sl)+c0[2];/* no further along it than the arm reaches */while(z>.12+c0[2]&&dist(at_(z),sh)>rc)z-=.02;const ax=at_(z),R0=P['hR'+s];t=R0?sub(ax,m3v(R0,gripAt(sub(J['ha'+s],J['wr'+s]),i,G2.r?G2:{r:.017}))):madd(P.wrR,g,sl)}grip=g;pole=m3v(Rc,[sg*.8,-.8,-.1])}
     if(this.phK>.01&&i==phHand(e)){/* the phone (96h-phone): in front of the chest, its screen turned up to the face */const q=smooth(0,1,this.phK);t=mix3(t,CR([sg*.06,.12+.008*sin(c*1.6),.33]),q);grip=norm(mix3(grip||fw,add([0,1,0],mul(fw,.75)),q));pole=m3v(Rc,[sg*.9,-.7,-.3])}else if(this.phK>.01&&role=='off'){/* the other hand lets go of the two-handed thing that is put away meanwhile */t=mix3(t,CR([sg*.2,-.36,.1]),smooth(0,1,this.phK));grip=null}
@@ -3795,6 +3844,22 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
   T[1] += bob * .5;   // (the same in your own view, owner message 191: what hangs at your side is not held up for you to see)
   return {t: T, grip: G, pole: P};
 };
+
+/* how far each thing reaches behind and ahead of the hand that holds it */
+const SWLEN = {shotgun: [.34, .78], axe: [.12, .62], bar: [.12, .62], stick: [.15, .75], fork: [.5, 1], revolver: [.03, .2]};
+/* a swing goes round your own head and chest: where the thing would come too near, that part of it is moved out (the
+   far end turns away, or the hand itself gives way when it is the part at the hand). k: how much (0 to 1).
+   -> [where the hand is, which way the thing points] */
+function swingClear(t, g, head, chest, kind, k) {
+  const L = SWLEN[kind]; if (!L || k <= 0) return [t, g];
+  for (let n = 0; n < 2; n++) for (const [c, r] of [[chest, .19], [head, .25]]) {
+    const s = clamp(dot(sub(c, t), g), -L[0], L[1]), q = madd(t, g, s), v = sub(q, c), d = len(v); if (d >= r || d < .001) continue;
+    const m = mul(v, (r - d) / d * k), h = clamp(abs(s) / .3);
+    t = madd(t, m, 1 - h);
+    if (h > 0) { const e = add(madd(t, g, s), mul(m, h)), w = mul(sub(e, t), s < 0 ? -1 : 1); if (len(w) > .02) g = norm(w) }
+  }
+  return [t, g];
+}
 /* People: the body is the CC0 MakeHuman base mesh, baked by scripts/human/bake_human.py into
    assets/models/human.bin (skinned to 48 bones, morphs, clothing/hair region fields, 4 levels of detail).
    This file loads it, builds the GPU buffers, and draws every character (people, their kit, the monster). */
@@ -8231,8 +8296,12 @@ function buildRegions(land=1,map=1,obj=land,nb=null){regs=new Map();REGL=[];cons
 /* match options: which finds exist, and how many */
 function applyOpts(o){o=o||{};const G_={shotgun:'guns',revolver:'guns',fork:'heavy',axe:'heavy',flash:'flash',tq:'med',nvg:'nvg',helm:'helm',bar:'heavy'};ITEMS=ITEMS.filter(i=>!(G_[i.k]&&o[G_[i.k]]===false));const a=o.amt??1;if(a==0)ITEMS=ITEMS.filter(i=>!G_[i.k]||hsh(i.id,1,91)<.5);
  if(a>=2){const S=REGL.filter(r=>r.S),add_=[];let id=20000;const K=['flash','tq','bar','axe','fork','revolver','helm','shotgun','tq','flash'];for(const r of S){for(let k=0;k<(a==3?5:2);k++){const n=K[floor(hsh(r.i,r.j,95+k)*K.length)];if(o[G_[n]]===false)continue;const[x,z]=toW(r,(hsh(r.i,r.j,97+k)-.5)*3.4,r.t=='barn'?2.5-k*1.6:r.t=='cabin'?-.2+k*.5:r.t=='wreck'?-3.2-k*.5:-2.6-k*.6);add_.push({id:id++,k:n,p:[x,r.h+.07,z],yaw:hsh(id,2,3)*TAU,...(n=='revolver'?{ammo:6}:n=='shotgun'?{ammo:2}:{})})}}ITEMS.push(...add_)}}
-function terrainH(x,z){let h=baseH(x,z);const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S){const d=hypot(x-r.x,z-r.z);if(d<r.R+16)h=lerp(h,r.h,1-smooth(r.R,r.R+16,d))}}return h}
-function regionAt(x,z){const wx=x+26*n2(x/48,z/48+50),wz=z+26*n2(x/48+50,z/48);const i=round(wx/REG),j=round(wz/REG);let b=null,D=1e9;for(let q=j-1;q<=j+1;q++)for(let p=i-1;p<=i+1;p++){const r=reg(p,q);if(!r)continue;const d=hypot(wx-r.x,wz-r.z);if(d<D){D=d;b=r}}return[b||reg(0,0),D]}
+/* a place that is not in any world (Infinity, or so far off that a whole number and the next are the same): the lookups below count
+   from cell to cell round it and would never come to an end, and the page with them (owner messages 214, 216). There is
+   nothing there; whoever is there is brought back (88j mendEnt) */
+const NOWHERE=1e6,nowhere=(x,z)=>!(abs(x)+abs(z)<NOWHERE);
+function terrainH(x,z){if(nowhere(x,z))return 0;let h=baseH(x,z);const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S){const d=hypot(x-r.x,z-r.z);if(d<r.R+16)h=lerp(h,r.h,1-smooth(r.R,r.R+16,d))}}return h}
+function regionAt(x,z){if(nowhere(x,z))return[reg(0,0),1e9];const wx=x+26*n2(x/48,z/48+50),wz=z+26*n2(x/48+50,z/48);const i=round(wx/REG),j=round(wz/REG);let b=null,D=1e9;for(let q=j-1;q<=j+1;q++)for(let p=i-1;p<=i+1;p++){const r=reg(p,q);if(!r)continue;const d=hypot(wx-r.x,wz-r.z);if(d<D){D=d;b=r}}return[b||reg(0,0),D]}
 const SP=TREES;
 function treeAt(i,j){const x=(i+.5+(hsh(i,j,1)-.5)*.82)*TS,z=(j+.5+(hsh(i,j,2)-.5)*.82)*TS;const d0=hypot(x,z);if(d0<17)return null;
  const e=rimDist(x,z),ln=rimLean(i,j,x,z,e);/* a few dead ones lean out over the drop (21b) */if(e>-12&&!ln)return null;/* nothing tall blocks the sky at the rim */
@@ -8266,13 +8335,13 @@ const GONE=new Set(),rkey=r=>round(r.x*20)+'_'+round(r.z*20);
 /* removes a rock, or a branch (branch ids are keys of the same form), here and in every client: see breakBranch */
 function takeRock(x,z){const k=rkey({x,z});GONE.add(k);const c=cAt(x,z);c.rocks=c.rocks.filter(q=>rkey(q)!=k);looseDrop(k,x,z);dropBranch(k,x,z);bakeDirty(x,z)}
 const cAt=(x,z)=>chunk(floor(x/CH),floor(z/CH));
-function treesNear(x,z,f){const i=floor(x/TS),j=floor(z/TS);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const cx=floor(a/TC),cz=floor(b/TC),t=chunk(cx,cz).tc[(b-cz*TC)*TC+a-cx*TC];if(t)f(t)}}
-function solids(x,z,R,f){const a=floor((x-R)/CH),b=floor((x+R)/CH),c=floor((z-R)/CH),d=floor((z+R)/CH);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)f(chunk(i,j))}
+function treesNear(x,z,f){if(nowhere(x,z))return;const i=floor(x/TS),j=floor(z/TS);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const cx=floor(a/TC),cz=floor(b/TC),t=chunk(cx,cz).tc[(b-cz*TC)*TC+a-cx*TC];if(t)f(t)}}
+function solids(x,z,R,f){if(nowhere(x,z)||!(R<1e4))return;const a=floor((x-R)/CH),b=floor((x+R)/CH),c=floor((z-R)/CH),d=floor((z+R)/CH);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)f(chunk(i,j))}
 function limbHit(x,y0,y1,z){/* branch crossing a body between two heights */let h=null;solids(x,z,3.2,c=>{for(const b of c.limbs){if(b.y<y0||b.y>y1)continue;const dx=b.ex-b.x,dz=b.ez-b.z,t=((x-b.x)*dx+(z-b.z)*dz)/(b.l*b.l);if(t<.04||t>.92)continue;if(hypot(x-b.x-dx*t,z-b.z-dz*t)<.27){h=b;h.t=t}}});return h}
 /* places to sit: [x, y, z, facing] */
 function seatNear(p,R){const c=[],r=structAt(p[0],p[2]);if(r){const S_=r.t=='lamp'?[[1.58,.44,-.15,-PI/2],[1.58,.44,.55,-PI/2]]:r.t=='camp'?[[3.65,.42,1.36,PI],[4.25,.42,1.2,PI]]:[];for(const s of S_){const[x,z]=toW(r,s[0],s[2]);c.push([hypot(x-p[0],z-p[2]),[x,r.h+s[1],z,r.yaw+s[3]]])}}
  propSeats(p,R,c);let b=null,bd=R;for(const[d,s]of c)if(d<bd&&!(typeof G!='undefined'&&G.ents.some(e=>e.seat&&e.seat[0]==s[0]&&e.seat[2]==s[2]))){bd=d;b=s}return b}
-function structAt(x,z){const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S&&hypot(x-r.x,z-r.z)<11)return r}return null}
+function structAt(x,z){if(nowhere(x,z))return null;const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S&&hypot(x-r.x,z-r.z)<11)return r}return null}
 const HOUSE={barn:BARN,cabin:CABIN,house:FARMH};
 const toLoc=(r,x,z)=>{const c=cos(r.yaw),s=sin(r.yaw),X=x-r.x,Z=z-r.z;return[X*c-Z*s,X*s+Z*c]},toW=(r,x,z)=>{const c=cos(r.yaw),s=sin(r.yaw);return[r.x+x*c+z*s,r.z-x*s+z*c]};
 /* is there room under this log here (its underside at u)? */
@@ -14009,7 +14078,7 @@ function wilRigs(dt) {
   for (const g of WIL.g) {
     if (!g) continue; const stare = g.awake && g.D > 0 && t > g.tf && t < g.tf + g.D;
     for (const q of g.an) {
-      const o = q.o, d = q.ok ? hypot(o.x - cam[0], o.z - cam[2]) : 1e9; q.d = d; if (d > far + 15) { q.rig = null; continue }
+      const o = q.o, d = q.ok ? hypot(o.x - cam[0], o.z - cam[2]) : 1e9; q.d = d; if (!(d <= far + 15)) {/* (nor one whose place is no number) */ q.rig = null; continue }
       const K = WILD_SP[q.c.k]; let first = 0;
       if (!q.rig) { q.rig = new WildRig(q.c.k, {sc: q.c.sc, big: {...(WILD_BIG[q.c.sex] || {})}, leg: q.c.sex == 'fawn' ? 1.1 : 1, seed: g.i * 7 + q.a}); q.vy = o.yaw; first = 1; q.sk = 0 }
       /* far ones, and those behind the camera, less often; never more than a tenth of a second at once */
@@ -16748,7 +16817,7 @@ function wound(h,i){if(!h.limb[i])return;const M_=G.ents.find(x=>x.id==h.lastMon
  emit('gib',{id:h.id,part:i,p:[...h.pos]});emit('snd',{n:'rip',p:h.pos});emit('snd',{n:'scream',p:h.pos,id:h.id,v:1});emit('blood',{p:h.pos,r:.75})}
 function killH(h,how,dir){if(h.state=='dead')return;if(!(isMonHow(how)||/^(bled|t_)/.test(how)))h.lastMon=how=='fell'?h.lastMon:null;else if(/^t_/.test(how)&&h.killer&&!G.ents.some(x=>x.id==h.killer&&x.mon))h.lastMon=null;const up=h.state=='ok';h.state='dead';h.st=0;h.deadT=0;h.life=0;h.deadAt=G.t;h.how=how;/* a killing swipe keeps the shove that came with it: the body goes the way the claws sent it */h.fallK=h.fallK&&/head|half|neck|claw/.test(how)?h.fallK:h.vel.map(v=>v*.2);/* life runs out of someone on their feet: a slight lean ahead or to a side, so they go over and lie down instead of folding up where they stood */if(/^(bled|cold)/.test(how)&&up){const a=h.yaw+(random()-.5)*2.4;h.fallK=add(h.fallK,[sin(a)*1.6,0,cos(a)*1.6])}h.use=h.act=null;h.deadDir=dir??(random()<.5?1:-1);h.crouch=false;h.anim=null;h.gore=1;for(const s of['tool','lt'])if(h[s])dropItem(h,s);h.ground=true;emit('dead',{id:h.id,p:[...h.pos],how});if(how!='fell'||!rimOver(h.pos))/* nothing has hit anybody in mid-air */emit('blood',{p:h.pos,r:1.5})}
 function cancelAct(e){e.seat=null;if(e.use)e.dis=max(e.dis||0,e.use.k=='self'?.7:.4);e.use=null;e.act=null;e.useP=null}
-function blowTo(h,d,src,how){if(h.state=='dead')return;if(src){src.sd=(src.sd||0)+min(d,h.life);if(src.mon)h.lastMon=src.id}h.fl=1;cancelAct(h);h.life-=d;h.hurtT=G.t;h.gore=min(1,h.gore+.25);emit('blood',{p:h.pos,r:.5});emit('snd',{n:'hurt',p:h.pos,id:h.id});h.lastHow=how||'claw';if(h.life<=0){/* a heavy blow from the creature throws the body with visible force: the harder the blow, the further (motion stream) */if(src&&src.mon&&d>=60){const k=h.fallK||[0,0,0],hl=hypot(k[0],k[2]),dr=hl>.1?[k[0]/hl,0,k[2]/hl]:norm([h.pos[0]-src.pos[0]+1e-3,0,h.pos[2]-src.pos[2]]),want=min(8,2.5+d/55);if(hl<want)h.fallK=[dr[0]*want,max(k[1],.22*want),dr[2]*want]}killH(h,how||'claw')}else{/* the harder the blow, the more it dazes and the likelier it puts you down */const k=h.fallK,dir=k&&hypot(k[0],k[2])>.1?norm([k[0],0,k[2]]):src?norm([h.pos[0]-src.pos[0],0,h.pos[2]-src.pos[2]]):null;if(h.state=='ok'&&canStand(h))jolt(h,d/34,dir);else h.dz=min(1.5,max(h.dz||0,d/34*(.45+injuryOf(h))))}}
+function blowTo(h,d,src,how){if(h.state=='dead')return;if(src){wrongDone(src,h,min(d,h.life),d>=h.life);src.sd=(src.sd||0)+min(d,h.life);if(src.mon)h.lastMon=src.id}h.fl=1;cancelAct(h);h.life-=d;h.hurtT=G.t;h.gore=min(1,h.gore+.25);emit('blood',{p:h.pos,r:.5});emit('snd',{n:'hurt',p:h.pos,id:h.id});h.lastHow=how||'claw';if(h.life<=0){/* a heavy blow from the creature throws the body with visible force: the harder the blow, the further (motion stream) */if(src&&src.mon&&d>=60){const k=h.fallK||[0,0,0],hl=hypot(k[0],k[2]),dr=hl>.1?[k[0]/hl,0,k[2]/hl]:norm([h.pos[0]-src.pos[0]+1e-3,0,h.pos[2]-src.pos[2]]),want=min(8,2.5+d/55);if(hl<want)h.fallK=[dr[0]*want,max(k[1],.22*want),dr[2]*want]}killH(h,how||'claw')}else{/* the harder the blow, the more it dazes and the likelier it puts you down */const k=h.fallK,dir=k&&hypot(k[0],k[2])>.1?norm([k[0],0,k[2]]):src?norm([h.pos[0]-src.pos[0],0,h.pos[2]-src.pos[2]]):null;if(h.state=='ok'&&canStand(h))jolt(h,d/34,dir);else h.dz=min(1.5,max(h.dz||0,d/34*(.45+injuryOf(h))))}}
 /* which body part did the claw actually reach? distance from the aim ray to each limb */
 const PARTS=[['head','nec','hea'],['torso','pel','che'],['torso','che','nec'],[0,'elL','wrL'],[0,'shL','elL'],[1,'elR','wrR'],[1,'shR','elR'],[2,'hiL','knL'],[2,'knL','anL'],[3,'hiR','knR'],[3,'knR','anR']];
 function raySeg(o,d,a,b){let best=9,bt=0;for(let i=0;i<=4;i++){const p=mix3(a,b,i/4),t=max(0,dot(sub(p,o),d)),q=dist(madd(o,d,t),p);if(q<best){best=q;bt=t}}return[best,bt]}
@@ -16816,7 +16885,7 @@ function miscKeys(e,I){if(I.f&&e.lt&&!e.act&&!e.use){if(e.lt.k=='flash'){e.lt.li
 function attack(e,I){const t=e.tool;if(t&&t.ammo>0){fire(e);return}if(t&&t.k=='decoy'&&!e.mon){plantDecoy(e);return}const i=t?(okL(e,1)?1:0):e.lt?(e.hold[0]&&e.hold[0].r=='light'?0:1):1;if(e.en<6){e.cd=.3;return}e.en-=7;const W=WPN[t?t.k:e.lt?e.lt.k:'none'];const bad=t&&TWO[t.k]&&(arms(e)<2||e.lt);const sl=bad?1.75:1;e.anim={n:'stab',t:0,len:W.t*sl,sl,w:i,bad};e.cd=W.t*sl+.12;emit('snd',{n:'whoosh',p:e.pos,v:.5})}
 /* people are just as soft as each other */
 function shotHit(e,o,d,bt,sg){let b=null,bd=bt;for(const h of hunters()){if(h===e||!alive(h)||h.kst)continue;const P=h.rig.w;if(!P||!P.hea)continue;let in_=0;for(const[n,a,c]of PARTS){if(typeof n=='number'&&!h.limb[n])continue;const C=n=='head'?madd(P[c],sub(P[c],P[a]),1.5):P[c];const[q,t]=raySeg(o,d,n=='head'?P[c]:P[a],C);const r=n=='head'?.125:n=='torso'?.17:.08,m=r+(sg?.05+t*.012:0)-q;/* whichever part the shot passes deepest through */if(m>0&&(b&&b.h===h?m/r>in_:t<bd)){bd=min(bd,t);in_=m/r;b={h,part:n,t}}}}return b}
-function shotPerson(h,part,d,by,close){h.killer=by.id;achNote(by,'sp',{t:h.id});if(part=='head'){emit('burst',{p:[...h.rig.w.hea],n:1.2});if(close)h.headless=1;killH(h,'shot')}else if(part=='torso')blowTo(h,d,by,'shot');else{blowTo(h,d*.34,by,'shot');if(alive(h))breakLimb(h,part)}}
+function shotPerson(h,part,d,by,close){h.killer=by.id;achNote(by,'sp',{t:h.id});if(part=='head'){wrongDone(by,h,h.life,true);emit('burst',{p:[...h.rig.w.hea],n:1.2});if(close)h.headless=1;killH(h,'shot')}else if(part=='torso')blowTo(h,d,by,'shot');else{blowTo(h,d*.34,by,'shot');if(alive(h))breakLimb(h,part)}}
 /* they remember who hurt them */
 function friendly(e,h){if(h.ai&&h.ai.loyal!=null){h.ai.loyal=max(0,h.ai.loyal-.35);h.ai.fear=min(1,(h.ai.fear||0)+.3);h.ai.gone=G.t+12;/* away from whoever did it. (Which way was never said: the direction was not a number, and the person froze, warped or could not be seen: owner messages 199 to 218) */h.ai.ga=atan2(h.pos[0]-e.pos[0],h.pos[2]-e.pos[2])+(random()-.5)*.6;h.ai.foe=e.id;h.ai.foeT=G.t+25}}
 function melee(e){const t=e.tool,k=t?t.k:e.lt?e.lt.k:'none',W0=WPN[k],W=e.anim.jab?{...W0,d:W0.d*.3,r:W0.r*.7}:W0;const f=dirOf(aimYaw(e)),bad=e.anim.bad;if(bad&&random()<.45)return;/* who it lands on: 40b-aim-turn */const H=meleePick(e,W);if(!H)return;if(H.mon){const m=H;hurtMon(m,hitMon(k)*strOf(e)*(bad?.45:1)*(W.fire&&!e.lt.lit?.4:1)*(.85+random()*.3),e,k);emit('snd',{n:k=='fork'||k=='axe'?'stab':'thud',p:m.pos});if(k=='stick'){t.use=(t.use||0)+1;if(t.use>=4){e.tool=null;refreshHold(e);emit('snd',{n:'snap',p:e.pos})}}return}
@@ -16924,7 +16993,7 @@ const IDLE={mx:0,mz:0,yaw:0,pitch:0};
 const stillOf=e=>({...IDLE,yaw:e.look||0,pitch:e.pitch||0,stance:e.mon?undefined:e.prone?2:e.crouch?1:0});
 /* blood pools, blast etc live in fx; this is the rules tick */
 /* one person's or monster's step that throws is skipped (logged once, 00-core oops), never everyone's */
-function simStep(dt,inputs){G.t+=dt;fenced('world',worldFall);for(const e of G.ents){if(e.out)continue;try{/* a monster still asleep at the start (55-modes) */const I=e.mon&&monAsleep()?{...IDLE,yaw:e.look,pitch:e.pitch}:e.ai?aiThink(e,dt):!e.away&&inputs[e.id]||stillOf(e);if(!I.use)e.usedE=0;e.mon?monsterStep(e,I,dt):hunterStep(e,I,dt);if(alive(e)&&!G.winner)e.wl=(e.wl||0)+hypot(e.vel[0],e.vel[2])*dt;e.moveVis=damp(e.moveVis||0,hypot(e.vel[0],e.vel[2])>.35||e.state=='crawl'&&hypot(e.vel[0],e.vel[2])>.1?1:0,5,dt)}catch(x){oops(e.mon?'monster step':'person step',x)}}
+function simStep(dt,inputs){G.t+=dt;wrongFade(dt);fenced('world',worldFall);for(const e of G.ents){if(e.out)continue;try{mendEnt(e);/* a monster still asleep at the start (55-modes) */const I=e.mon&&monAsleep()?{...IDLE,yaw:e.look,pitch:e.pitch}:e.ai?aiThink(e,dt):!e.away&&inputs[e.id]||stillOf(e);if(!I.use)e.usedE=0;e.mon?monsterStep(e,I,dt):hunterStep(e,I,dt);if(alive(e)&&!G.winner)e.wl=(e.wl||0)+hypot(e.vel[0],e.vel[2])*dt;e.moveVis=damp(e.moveVis||0,hypot(e.vel[0],e.vel[2])>.35||e.state=='crawl'&&hypot(e.vel[0],e.vel[2])>.1?1:0,5,dt)}catch(x){oops(e.mon?'monster step':'person step',x)}}
  fenced('items',itemsStep,dt);fenced('mode step',modeStep,dt);trailStep(dt);/* 92b */
  if(G.phase=='play'&&!G.winner&&!fenced('end without players',lvEnd)&&!fenced('mode end',modeEnd)){const H=hunters(),M=monsters();if(!H.some(alive)||H.every(h=>!alive(h)||h.kst))endGame('monster');else if(!M.some(alive))endGame('people');else if(G.t>=G.len)endGame('dawn')}}
 function endGame(w){G.winner=w;G.endT=G.t;emit('end',{w,R:result(w)})}
@@ -17014,9 +17083,9 @@ function meleePick(e, W) {
     const c = r > 1 ? (v[0] * f[0] + v[2] * f[2]) / r : 1; if (c < .55) continue;
     const s = score(c, r); if (s < bs) { bs = s; b = m }
   }
-  if (b || !ffOn() || e.ai && !e.human) return b;
+  const own = e.ai && !e.human; if (b || !ffOn() || own && !e.ai.mad) return b;   // (the AI never hits its own, but for the one it has turned on: 50b-grudge)
   for (const h of hunters()) {
-    if (h === e || !alive(h) || h.kst || h.state == 'held' || h.state == 'pinned') continue;
+    if (h === e || own && !madAt(e, h) || !alive(h) || h.kst || h.state == 'held' || h.state == 'pinned') continue;
     const v = sub(h.pos, e.pos), r = hypot(v[0], v[2]); if (r > R * .82 || abs(v[1]) > 1.8) continue;
     const c = r > .3 ? (v[0] * f[0] + v[2] * f[2]) / r : 1; if (c < .82) continue;
     const s = score(c, r); if (s < bs) { bs = s; b = h }
@@ -21182,7 +21251,7 @@ function segBox(a,b,W,L){let t0=0,t1=1;const d=[b[0]-a[0],b[1]-a[1]];for(const[p
 /* outside a building, going to the far side of it: via the corner that makes the shortest way round */
 const footOf=r=>{const B=HOUSE[r.t];if(B&&B.porch)return[0,1.05,B.w+.1,B.l+1.05];if(B)return[0,0,B.w,B.l];if(r.t=='camp')return tentUp(r)?[0,0,TENT.w,TENT.l]:null;const X=BOXES.find(b=>b[0]==r.t);return X&&r.t!='lamp'?[X[1],X[2],X[3],X[4]]:null};
 /* the building, wreck or camp within R metres of x,z (there is at most one structure per 150 m region) */
-function structNear(x,z,R){const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S&&hypot(x-r.x,z-r.z)<R)return r}return null}
+function structNear(x,z,R){if(nowhere(x,z))return null;const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S&&hypot(x-r.x,z-r.z)<R)return r}return null}
 /* outside it, going past or to the far side of it: the shortest way round, by one or two of its corners */
 function viaRound(r,p,T){const F=footOf(r),W=F[2]+.45,L=F[3]+.45,o=q=>{const l=toLoc(r,q[0],q[2]);return[l[0]-F[0],l[1]-F[1]]},b=o(T);let a=o(p);if(!segBox(a,b,W,L))return T;
  /* hugging the wall: count from just outside the margin */if(abs(a[0])<W&&abs(a[1])<L){if(W-abs(a[0])<L-abs(a[1]))a=[Math.sign(a[0]||1)*(W+.02),a[1]];else a=[a[0],Math.sign(a[1]||1)*(L+.02)]}
@@ -21195,7 +21264,7 @@ function aiThink(e,dt){const A=e.ai;A.unst=max(0,(A.unst||0)-dt);A.stT=(A.stT||0
  /* heads turn like necks, not turrets */const k=(e.mon?7:[4,5.5,7.5][compOf()])*(A.snap?2:1);const dy=wrapA(A.wy-I.yaw);I.yaw=I.yaw+clamp(dy*(1-exp(-k*dt)),-7*dt,7*dt);I.pitch=lerp(I.pitch,A.wp,1-exp(-k*dt));if(e.mon)I.ao=null,I.ad=A.aim||null;return I}
 /* ------------------------------------------------ people */
 /* nobody sane shoots through a friend */
-function inWay(e){const t=e.tool,g=t&&t.ammo>0,o=add(e.pos,[0,eyeY(e,1.4),0]),d=aimDir(e),M=monsters().filter(alive).reduce((b,m)=>min(b,dist(m.pos,e.pos)),99);return hunters().some(h=>{if(h===e||!alive(h)||h.kst||h.state=='held'||h.state=='pinned')return false;const D=dist(h.pos,e.pos);if(D>(g?M+2:2.4))return false;const[q,t]=raySeg(o,d,add(h.pos,[0,.2,0]),add(h.pos,[0,eyeY(h,1.75),0]));return q<.45&&t>0&&t<M+1})}
+function inWay(e){const t=e.tool,g=t&&t.ammo>0,o=add(e.pos,[0,eyeY(e,1.4),0]),d=aimDir(e),M=monsters().filter(alive).reduce((b,m)=>min(b,dist(m.pos,e.pos)),99);return hunters().some(h=>{if(h===e||madAt(e,h)||!alive(h)||h.kst||h.state=='held'||h.state=='pinned')return false;const D=dist(h.pos,e.pos);if(D>(g?M+2:2.4))return false;const[q,t]=raySeg(o,d,add(h.pos,[0,.2,0]),add(h.pos,[0,eyeY(h,1.75),0]));return q<.45&&t>0&&t<M+1})}
 function mkHumAI(i){const c=compOf(),q=v=>clamp(v+(c-1)*.28);return{brave:q(.25+r01()*.7),loyal:q(.3+r01()*.7),care:q(.3+r01()*.7),cur:.2+r01()*.8,off:i*2.4+r01(),fear:0,threat:null,goal:null,gt:0,seen:new Set()}}
 /* can hunter h make out the creature m at all right now (53-sense: light, cover, posture, facing, line of sight) */
 function canSee(h,m){return senseSee(h,m)>.05}
@@ -21205,6 +21274,7 @@ function humAI(e,A,I,dt){A.why='';if(!alive(e))return;crewTick();/* Hunt (55-mod
   for(const o of hunters())if(!alive(o)&&!A.seen.has(o.id)&&dist(o.pos,e.pos)<9){A.seen.add(o.id);A.fear=min(1,A.fear+.35*scareK(e));A.gz={p:[...o.pos],t:1.6};emit('snd',{n:'gasp',p:e.pos,id:e.id})}}
  A.fear=max(0,A.fear-dt*[.007,.012,.025][compOf()]);
  /* nerve: the less loyal ones sometimes break and run for themselves */if(!(A.nv>G.t)){A.nv=G.t+3;if(!HU&&A.fear>.45&&A.threat&&G.t-A.threat.t<4&&r01()<(A.fear-.3)*(1.05-A.loyal)*.55&&!(A.gone>G.t)){A.gone=G.t+14+r01()*26;A.ga=atan2(e.pos[0]-A.threat.p[0],e.pos[2]-A.threat.p[2])+(r01()-.5);emit('snd',{n:'shout',p:e.pos,id:e.id})}}
+ /* they have had enough of somebody (50b-grudge) */if(A.mad&&madAI(e,A,I,H,dt))return;
  if(A.gone>G.t&&e.state=='ok'&&!(A.hide>0)){A.fl=G.t;if(!(A.ga-A.ga===0))A.ga=e.yaw;A.ga+=(sin((A.clk||0)*.7))*dt*.3;go(e,I,madd(e.pos,[sin(A.ga),0,cos(A.ga)],12),e.en>4&&!(A.wd>G.t),.5);if(e.tired)A.wd=G.t+5;A.wy=atan2(I.mx,I.mz)+(sin(A.clk*1.9)>.75?1.6:0);A.wp=0;return}const th=A.threat,age=th?G.t-th.t:99;const mm=th&&M.find(m=>m.id==th.id);const tp=th?madd(th.p,th.v,min(age,.8)):null,td=tp?dist(tp,e.pos):99;const downM=mm&&mm.state=='down'&&age<2;
  /* a heat decoy in hand and the creature coming: set it down and get away from it (39b-gear) */if(e.tool&&e.tool.k=='decoy'&&mm&&age<2&&td<30&&td>4&&canUse(e)&&!e.act){I.atk=1}
  const armed=e.tool?(e.tool.ammo>0?1.2:WPN[e.tool.k].d/40):e.lt?.15:0;const ally=H.filter(o=>o!==e&&dist(o.pos,e.pos)<11);const bleed=bleeding(e);
@@ -21354,6 +21424,81 @@ function fuzz(h){const v=h.vel?hypot(h.vel[0],h.vel[2]):0,now=G.t;if(!h.fz){h.fz
  const off=hypot(h.fz[0]-h.pos[0],h.fz[1]-h.pos[2]);if(!h.fzT||now>h.fn||hypot(h.fzT[0]-h.pos[0],h.fzT[1]-h.pos[2])>h.fr*.92){h.fn=now+(moving?3:7+random()*5);const a=random()*TAU,r=sqrt(random()*.75+.25)*h.fr*.8;h.fzT=[h.pos[0]+cos(a)*r,h.pos[2]+sin(a)*r]}
  {const dx=h.fzT[0]-h.fz[0],dz=h.fzT[1]-h.fz[1],L=hypot(dx,dz),st=min(L,off>h.fr*.95?max(14*dt,L*(1-exp(-6*dt))):(moving?5:1.6+h.fr*.03)*dt);if(L>1e-4){h.fz=[h.fz[0]+dx/L*st,h.fz[1]+dz/L*st]}}return h.fz}
 
+/* ===== When your own people turn on you (owner message 218) =====
+   "They shouldn't turn on you for an accident. But if you keep hurting them, if it can't be an accident, especially when
+   the monster isn't around, they will turn on you and club you to death."
+   Everybody who hurts people carries a tally (e.wrg): how much harm, in how many separate blows, over how long, and how
+   many it killed. It counts as meant only when all of it adds up: enough harm, more than a blow or two, spread over more
+   than a moment. The last blow that kills somebody counts for a little extra, not for the whole: alone it is an
+   accident. Harm done while the monster is close counts for less than half (you were swinging at that). Left alone, the
+   tally fades. Then those who were hurt or saw it go for whoever did it, with what they have in their hands, until that
+   person is dead or has got away. The timid ones run instead. The host decides; everybody sees it. */
+const WRONG = {need: 85, blows: 3, span: 2.5, kill: 22, mon: .4, monNear: 26, wait: 14, fade: 1.6, see: 32, hear: 13, lose: 48, calm: 75};
+/* src hurt h by d points (before it is taken off); dead: that was the last of them */
+function wrongDone(src, h, d, dead) {
+  if (!src || src === h || src.mon || h.mon || src.ai || d <= 0) return;
+  /* hitting back is no wrong: at one who came for you, at one the others have turned on (you are helping them), or at
+     somebody who hurt you first, for as long as it stays in proportion to what they did */
+  if (h.ai && h.ai.mad && h.ai.mad.id == src.id && G.t - h.ai.mad.t < 60) return;
+  if (hunters().some(o => o !== h && alive(o) && madAt(o, h))) return;
+  if (h.wrg && h.wrg.who.has(src.id) && (h.wrg.back = (h.wrg.back || 0) + d) <= h.wrg.v * 1.5 + 30) return;
+  const w = src.wrg || (src.wrg = {v: 0, n: 0, k: 0, t0: G.t, t: -99, who: new Set()});
+  if (G.t - w.t > .35) { if (!w.n) w.t0 = G.t; w.n++ }
+  const near = monsters().some(m => alive(m) && dist(m.pos, src.pos) < WRONG.monNear);
+  w.v += (min(d, 100) + (dead ? WRONG.kill * (1 + w.k) : 0)) * (near ? WRONG.mon : 1);
+  if (dead && !near) w.k++;
+  w.t = G.t; w.who.add(h.id);
+  const T = G.t - w.t0, long = T >= WRONG.span && w.n >= (w.k > 1 ? 2 : WRONG.blows);
+  /* somebody healthy cut down in two or three quick blows is dead before it can have lasted: that was no accident either */
+  if (w.v >= WRONG.need && (long || dead && !near && w.n >= 2 && T >= 1)) turnOn(src, near);
+}
+/* a tally left alone fades (from simStep, a few times a second is enough) */
+function wrongFade(dt) {
+  for (const e of G.ents) { const w = e.wrg; if (!w || G.t - w.t < WRONG.wait) continue; w.v -= WRONG.fade * dt; if (w.v <= 0) e.wrg = null }
+}
+/* everybody who knows of it takes a side */
+function turnOn(src, near) {
+  let k = 0;
+  for (const o of hunters()) {
+    const A = o.ai; if (!A || o === src || !alive(o) || A.mad && A.mad.id == src.id) continue;
+    const d = dist(o.pos, src.pos), was = src.wrg.who.has(o.id);
+    if (!was && d > WRONG.hear && !(d < WRONG.see && los(add(o.pos, [0, 1.6, 0]), add(src.pos, [0, 1.2, 0])))) continue;
+    if (A.brave < .3 && !was || near && A.brave < .55) { A.gone = G.t + 14; A.ga = atan2(o.pos[0] - src.pos[0], o.pos[2] - src.pos[2]); continue }
+    A.mad = {id: src.id, t: G.t, go: G.t + .5 + r01() * 1.1 + k++ * .35, seen: G.t}; A.gone = 0; A.hide = 0; A.goal = null;
+  }
+  if (k) emit('snd', {n: 'shout', p: src.pos});
+}
+const madAt = (e, h) => !!(e.ai && e.ai.mad && e.ai.mad.id == h.id);
+/* somebody who has turned on another: after them and at them. true: that is all they do now */
+function madAI(e, A, I, H, dt) {
+  const M = A.mad; if (!M) return false;
+  const f = H.find(h => h.id == M.id), th = A.threat;
+  if (!f || !ffOn() || G.t - M.t > WRONG.calm) { A.mad = null; return false }
+  /* the monster comes first, just as far off and as long as it always counts (humAI), and so does getting out of deep water */
+  if (e.state != 'ok' || e.wsw && (e.tired || e.en <= 22 || e.drown)) return false;
+  if (th && G.t - th.t < 7 && dist(th.p, e.pos) < (th.see && G.t - th.t < .5 && hypot(th.v[0], th.v[2]) > 4 ? 40 : 27)) return false;
+  const d = dist2(f.pos, e.pos), see = d < 6 || d < WRONG.lose && los(add(e.pos, [0, 1.6, 0]), add(f.pos, [0, 1.1, 0]));
+  if (see) { M.seen = G.t; M.p = [...f.pos] }
+  if (d > WRONG.lose || G.t - M.seen > 12) { A.mad = null; return false }
+  const at = M.p || f.pos, [ya, pi] = [atan2(at[0] - e.pos[0], at[2] - e.pos[2]), 0];
+  A.why = 'mad'; A.fl = G.t; A.snap = 1; A.wy = ya;
+  A.wp = clamp(atan2((f.state == 'ok' && !f.prone ? 1.15 : .3) + f.pos[1] - e.pos[1] - eyeY(e, 1.55), max(.6, d)), -.9, .5);
+  /* a moment to take it in, staring */
+  if (G.t < M.go) return true;
+  if (!M.cry) { M.cry = 1; emit('snd', {n: 'shout', p: e.pos, id: e.id}) }
+  /* empty hands: whatever lies close by and hits harder than a fist */
+  if (!e.tool && !(M.no > G.t)) {
+    let b = null, bd = min(8, d); for (const i of G.items) { const q = dist2(i.p, e.pos); if (!i.fly && ['axe', 'fork', 'bar', 'stick'].includes(i.k) && q < bd) { bd = q; b = i } }
+    if (b) { if (M.it != b.id) { M.it = b.id; M.itT = G.t } if (G.t - M.itT > 5) M.no = G.t + 20; else if (bd < 1.2) { A.wy = atan2(b.p[0] - e.pos[0], b.p[2] - e.pos[2]); A.wp = -.8; if (interact(e)) I.use = 1; return true } else { go(e, I, b.p, 1, .8); return true } }
+  }
+  const t = e.tool, gun = t && t.ammo > 0, W = WPN[t ? t.k : e.lt ? e.lt.k : 'none'], R = W.r * reachOf(e) * .82 - .12, off = abs(wrapA(A.wy - I.yaw));
+  if (gun) { if (see && d < 14) { I.aim = 1; M.at = off < .06 ? (M.at || 0) + dt : 0; if (M.at > .7) { I.atk = 1; M.at = 0 } if (d < 5) { I.mx = -sin(ya); I.mz = -cos(ya) } return true } }
+  if (d > R) go(e, I, at, d > 2.6 && e.en > 6 ? 1 : 0, .5);
+  else if (d < .75) { I.mx = -sin(ya); I.mz = -cos(ya) }                                            // not on top of them: room to swing
+  else if (e.cd > .15) { const s = (A.off || 0) % 2 < 1 ? .5 : -.5; I.mx = cos(ya) * s; I.mz = -sin(ya) * s }   // round them between two blows
+  if (d <= R && see && off < .35 && !(e.cd > 0) && !e.anim) I.atk = 1;
+  return true;
+}
 /* ===== AI teammates with minds of their own (docs/work/ai.md) =====
    Every AI hunter has a personality (bold, cautious, curious or loyal: mkHumAI seeds the traits) and belongs to a
    crew: a small group of AI that travels, searches and rests together. A crew picks its own goals from what the
@@ -24224,7 +24369,7 @@ const SETTABS=[['game','Game','moon'],['graphics','Graphics','gfx'],['display','
 const SETHINT={game:'How the game looks to you and how it measures things.',graphics:'Quality and speed. Lower settings keep a phone cool and the battery full.',display:'Brightness, full screen and turning your phone sideways.',sound:'How loud the woods are, and how sound reaches you.',controls:'Touch, keyboard and mouse, and controllers each keep their own setup.',access:'Make the game easier to watch and kinder to read.',notify:'What friends and achievements tell you, in the game and when it is closed.',account:'Your account, your friend code, and using it on another device.'};
 function setHint(t){const h=$('shint');if(h&&h.textContent!=t)h.textContent=t}
 {const P=$('pane');const pick=e=>{const r=!P.dataset.one&&e.target.closest&&e.target.closest('[data-hint]');setHint(r?r.dataset.hint:SETHINT[setTab]||'')};P.addEventListener('focusin',pick);P.addEventListener('pointerover',pick);P.addEventListener('pointerdown',pick)}
-function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTABS){const b=el('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',v==setTab);b.innerHTML=svg(ic);b.append(el('span',null,n));b.onclick=()=>{if(setTab==v)return;setTab=v;acMsg='';drawSet();$('pane').scrollTop=0};t.append(b)}
+function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTABS){const b=el('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',v==setTab);b.innerHTML=svg(ic);b.append(el('span',null,n));b.onclick=()=>{if(setTab==v)return;setTab=v;drawSet();$('pane').scrollTop=0};t.append(b)}
  const p=$('pane');
  /* the whole list is rebuilt on every change: keep the keyboard or controller focus on the same control */
  const fl=[...p.querySelectorAll('button,input')],fi=fl.indexOf(document.activeElement),st=p.scrollTop;
@@ -24398,7 +24543,7 @@ function logic(dt){
    /* snapshots: deltas, ~20/s (72-netsync) */if(!solo())fenced('net send',nsSend,dt);else{G.ev=[];G.dirty.clear()}}
   else{/* everyone else between snapshots, your own person predicted, then your input to the host (72-netsync) */fenced('net frame',nsFrame,dt,I);fenced('net input',nsSendIn,dt,I);for(const it of G.items)if(it.fly&&it.v)fenced('item',bodyStep,it,dt);/* events this page made itself (a thrown thing landing) have been heard already (fxHook) and only the host sends events: dropped, as the host drops its own, so they cannot pile up all night */G.ev.length=0}
   if(G.winner&&!G.shown&&performance.now()-G.endAt>5500){G.shown=1;/* it runs once: if the sunrise cannot start, straight to the results, never left on the faded night for good (logged, 00-core) */try{showEnd()}catch(x){oops('end of night',x);fenced('results',resScene,G.R||result(G.winner),false)}}}
- fenced('grips',grips);for(const e of G.ents){if((e.state=='dead'||e.kept)&&e.frozen||e.away&&lvStill(e,dt)/* disconnected: a still figure (94c-leave) */)continue;try{if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14)&&!wDrift(e))e.frozen=1}catch(x){oops(e.mon?'monster pose':'person pose',x)}}
+ if(endStill())return;/* the map of the night covers it all (92e) */fenced('grips',grips);for(const e of G.ents){if((e.state=='dead'||e.kept)&&e.frozen||e.away&&lvStill(e,dt)/* disconnected: a still figure (94c-leave) */)continue;try{if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14)&&!wDrift(e))e.frozen=1}catch(x){oops(e.mon?'monster pose':'person pose',x)}}
  fenced('wildlife',wilTick,dt);fenced('wild bodies',wilRigs,dt);fenced('wild small',wilLife,dt);/* wild animals (34-wildlife) */
  fenced('water fx',waterFx,dt);/* ripples, splashes, bubbles (48-water-look) */
  for(const g of G.gibs)fenced('gib',gibStep,g,dt);{const r=wxAt().r;for(const b of G.blood){b.k=min(1,b.k+dt*.5);/* rain washes blood off the open ground in a minute or two (31b) */if(r>.05){b.uR??=wxUnder(b.p);if(!b.uR)b.ws=min(1,(b.ws||0)+dt*r*.013)}}}
@@ -24418,7 +24563,7 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
   /* under water: murk, darkness closing in as the breath runs out (48-water-look) */waterView(e,cam,D,post,dt)}
   if(!mendView(cam,D,fov)){cam=CAMV.pos;D=CAMV.D;fov=.6;if(!cam||!D)return}/* 88j */
  }catch(x){oops('camera',x);if(!(cam||CAMV.pos)||!(D||CAMV.D))return;cam=cam||CAMV.pos;D=D||CAMV.D}
- if(window.__T&&CAMV.force){[cam,D,fov]=CAMV.force;D=norm(D);/* tests: an optional 4th value clears leaves that far round the camera */if(CAMV.force[3])CAMV.nearR=CAMV.force[3];fade=1;roll=0;if(window.DAY){env.amU=[.5,.5,.55];env.amD=[.2,.2,.2];env.lightD=norm([.4,.7,.6]);env.lightC=[1.2,1.1,1];env.lightI=1;env.fd=.001;env.dk=.4;env.ex=.9}}
+ if(endHidden()&&!(window.__T&&CAMV.force)){CAMV.pos=cam;CAMV.D=D;return endQuiet(dt,cam,D)}/* the map covers it all (92e) */if(window.__T&&CAMV.force){[cam,D,fov]=CAMV.force;D=norm(D);/* tests: an optional 4th value clears leaves that far round the camera */if(CAMV.force[3])CAMV.nearR=CAMV.force[3];fade=1;roll=0;if(window.DAY){env.amU=[.5,.5,.55];env.amD=[.2,.2,.2];env.lightD=norm([.4,.7,.6]);env.lightC=[1.2,1.1,1];env.lightI=1;env.fd=.001;env.dk=.4;env.ex=.9}}
  fenced('weather',wxApply,cam,dt);/* clouds over the moon, the dark, the eyes adjusting: 31-weather.js */
  if(window.__T&&window.__NOPOST){post.dz=post.hurt=post.tir=0;roll=0;FX.shake=0}
  /* scared hands: the view trembles while you aim with the creature close (39c-body-sim; wits steady it) */
@@ -24629,14 +24774,14 @@ let padB=[],navT=0;
 function padPoll(dt){const g=padOf();IN.pm=null;if(!g)return;const M=padMap(),B=g.buttons.map(b=>b.pressed||b.value>.45),was=padB,P=i=>B[i]&&!was[i],U=i=>!B[i]&&was[i];padB=B;const dz=(x,y)=>{const l=hypot(x,y);if(l<.17)return[0,0];const k=min(1,(l-.17)/.78)/l;return[x*k,y*k]};let a=dz(g.axes[0]||0,g.axes[1]||0),b=dz(g.axes[2]||0,g.axes[3]||0);if(M.swap)[a,b]=[b,a];
  if(B.some((v,i)=>v&&!was[i])||hypot(...a)>.5||hypot(...b)>.5)setDev('pad');if(DEV!='pad')return;
  if(P(M.menu)){if(DLG.on)dlgCancel();else if(!$('how').hidden)closeHow(0);else if(!$('set').hidden)closeSet();else if(playing())togglePause()}
- const ui=!playing()||paused||waiting;if(ui&&endPad(B,was,g,a,b,dt))return;if(ui){navT-=dt;const x=B[15]?1:B[14]?-1:abs(a[0])>.6?Math.sign(a[0]):0,y=B[13]?1:B[12]?-1:abs(a[1])>.6?Math.sign(a[1]):0;if(!x&&!y)navT=0;else if(navT<=0){navT=.2;padNav(x,y)}if(P(0)){const e=document.activeElement;audioInit();if(e&&e!=document.body&&e.click)e.click();else padNav(0,1)}if(P(1)){if(DLG.on)dlgCancel();else if(!$('ach').hidden)achClose();else if(!$('news').hidden)newsClose();else if(!$('fr').hidden)frClose();else if(CUST.more)custMore(false);else if(!$('how').hidden)closeHow(0);else if(!$('adv').hidden)$('adv').hidden=true;else if(!$('hist').hidden)$('hb').click();else if(!$('set').hidden)closeSet();else if(!$('pause').hidden)togglePause(false);else if(!$('play').hidden)$('bPB').click();else if(!$('lobby').hidden)$('bLeave').click()}return}
+ const ui=!playing()||paused||waiting;if(ui&&endPad(B,was,g,a,b,dt))return;if(ui){navT-=dt;const x=B[15]?1:B[14]?-1:abs(a[0])>.6?Math.sign(a[0]):0,y=B[13]?1:B[12]?-1:abs(a[1])>.6?Math.sign(a[1]):0;if(!x&&!y)navT=0;else if(navT<=0){navT=.2;padNav(x,y)}if(P(0)){const e=document.activeElement;audioInit();if(e&&e!=document.body&&e.click)e.click();else padNav(0,1)}if(P(1)){if(DLG.on)dlgCancel();else if(!$('ach').hidden)achClose();else if(!$('more').hidden)moreClose();else if(!$('news').hidden)newsClose();else if(!$('fr').hidden)frClose();else if(CUST.more)custMore(false);else if(!$('how').hidden)closeHow(0);else if(!$('adv').hidden)$('adv').hidden=true;else if(!$('hist').hidden)$('hb').click();else if(!$('set').hidden)closeSet();else if(!$('pause').hidden)togglePause(false);else if(!$('play').hidden)$('bPB').click();else if(!$('lobby').hidden)$('bLeave').click()}return}
  IN.pm=[a[0],-a[1]];const c=v=>v*(.35+.65*abs(v));if(b[0]||b[1])look(c(b[0])*1000*dt,c(b[1])*760*dt,.0030);
  /* the phone in your hand (96h): View takes it out; while it is up the d-pad, A and B are its own (move and look still work) */if(typeof phPad=='function'&&phPad(B,was))return;if(specPad(B,was,g,dt))return;/* 92d */
  if(P(M.use)){IN.touchUse=0;useDown()}if(U(M.use))useUp();if(P(M.aim)){IN.rmb=1;throwAimDown()}if(U(M.aim)){IN.rmb=0;throwAimUp()}if(P(M.act))actDown(1);if(U(M.act))actUp();if(P(M.jump)){IN.e.jump=1;IN.d.jump=1}if(U(M.jump))IN.d.jump=0;/* B calls off what is loading (85b), else it crouches */const cx=P(M.cancel)&&padCancel();if(P(M.crouch)&&!(cx&&M.crouch==M.cancel))G.me&&G.me.mon?IN.cr=!IN.cr:crDown();if(U(M.crouch))crUp();if(P(M.run))S.runToggle?IN.trun=!IN.trun:IN.d.run=1;if(U(M.run))IN.d.run=0;if(P(M.light)){const m=G.me;if(m&&m.mon)IN.e.q=1;else IN.e.f=1}if(P(M.drop))IN.e.g=1;if(P(M.bind))IN.d.bind=1;if(U(M.bind))IN.d.bind=0;if(P(M.roar))IN.e.roar=1;if(P(M.view)){S.fp=!S.fp;saveAll()}if(P(M.head)){const m=G.me;if(m&&m.nvg&&!m.mon)IN.hdT=performance.now();else IN.e.n=1}if(IN.hdT&&(U(M.head)||performance.now()-IN.hdT>550)){if(performance.now()-IN.hdT>550)IN.e.n=1;else IN.e.q=1;IN.hdT=0}if(P(M.dropl))IN.e.x=1}
 function rumble(s,ms){if(DEV!='pad'||!S.shake)return;const g=padOf();try{g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s*S.shake,weakMagnitude:s*.6*S.shake})}catch(e){}}
-function padNav(x,y){/* a control that turns or steps with left and right (a profile's portrait) takes them */const a_=document.activeElement;if(x&&a_&&a_._arrow&&a_._arrow(x))return;const R_=['dlg','ach','news','fr','warn','how','adv','hist','set','edit','end','wait','pause','lobby','play','menu'].map($).find(e=>!e.hidden);if(!R_)return;const L_=[...R_.querySelectorAll('button,input,[data-arrows][tabindex]')].filter(e=>e.offsetParent&&!e.disabled);if(R_.id=='menu'&&!$('gear').hidden&&$('set').hidden)L_.push($('gear'));const c=document.activeElement;if(!L_.includes(c)){(R_.querySelector('.big:not([hidden])')||L_[0])?.focus();return}if(c.type=='range'&&x){c.value=+c.value+x*(+c.step||1)*2;c.dispatchEvent(new Event('input'));return}const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let b=null,bd=1e9;for(const e of L_){if(e===c)continue;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,f=dx*x+dy*y;if(f<4)continue;const s=f+abs(x?dy:max(0,abs(dx)-(q.width+r.width)/2))*2.6;if(s<bd){bd=s;b=e}}if(b){b.focus();b.scrollIntoView({block:'nearest'})}else if(y){/* nothing further that way: scroll what it sits in, so text below the last button can be read */let p_=c.parentElement;while(p_&&p_!==R_&&!(p_.scrollHeight>p_.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p_).overflowY)))p_=p_.parentElement;if(p_)p_.scrollBy({top:y*p_.clientHeight*.6,behavior:'smooth'})}}
+function padNav(x,y){/* a control that turns or steps with left and right (a profile's portrait) takes them */const a_=document.activeElement;if(x&&a_&&a_._arrow&&a_._arrow(x))return;const R_=['dlg','more','ach','news','fr','warn','how','adv','hist','set','edit','end','wait','pause','lobby','play','menu'].map($).find(e=>!e.hidden);if(!R_)return;const L_=[...R_.querySelectorAll('button:not(.lza),input,a.lzgo,.lzv,[data-arrows][tabindex]')].filter(e=>e.offsetParent&&!e.disabled);if(R_.id=='menu'&&!$('gear').hidden&&$('set').hidden)L_.push($('gear'));const c=document.activeElement;if(!L_.includes(c)){(R_.querySelector('.big:not([hidden])')||L_[0])?.focus();return}if(c.type=='range'&&x){c.value=+c.value+x*(+c.step||1)*2;c.dispatchEvent(new Event('input'));return}const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let b=null,bd=1e9;for(const e of L_){if(e===c)continue;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,f=dx*x+dy*y;if(f<4)continue;const s=f+abs(x?dy:max(0,abs(dx)-(q.width+r.width)/2))*2.6;if(s<bd){bd=s;b=e}}if(b){b.focus();b.scrollIntoView({block:'nearest'})}else if(y){/* nothing further that way: scroll what it sits in, so text below the last button can be read */let p_=c.parentElement;while(p_&&p_!==R_&&!(p_.scrollHeight>p_.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p_).overflowY)))p_=p_.parentElement;if(p_)p_.scrollBy({top:y*p_.clientHeight*.6,behavior:'smooth'})}}
 /* --- screens --- */
-const show=id=>{$('adv').hidden=true;$('fr').hidden=true;$('ach').hidden=true;$('news').hidden=true;for(const s of['menu','play','lobby','pause','end','wait','hist','warn','line'])$(s).hidden=s!=id;$('set').hidden=true;$('hud').hidden=!!id;$('touch').hidden=!(TOUCH&&!id);$('pz').hidden=!!id||!TOUCH;gearSync()};
+const show=id=>{$('adv').hidden=true;$('fr').hidden=true;$('ach').hidden=true;$('news').hidden=true;$('more').hidden=true;for(const s of['menu','play','lobby','pause','end','wait','hist','warn','line'])$(s).hidden=s!=id;$('set').hidden=true;$('hud').hidden=!!id;$('touch').hidden=!(TOUCH&&!id);$('pz').hidden=!!id||!TOUCH;gearSync()};
 /* the settings gear: only on the main menu itself (not while customizing, not in a night; the pause screen has its own) */
 function gearSync(){const g=$('gear'),v=!$('menu').hidden&&G.phase=='menu'&&MENU.mode=='home'&&$('set').hidden;if(g.hidden==v)g.hidden=!v}
 $('gear').innerHTML=svg('gear');$('pz').innerHTML=svg('menu');$('bSet').firstChild.innerHTML=IC.gear;$('set').querySelector('h2 svg').innerHTML=IC.gear;$('gear').onclick=()=>openSet('game');
@@ -26368,14 +26513,15 @@ function siloCatch(m, dt) {
    A place, a turn or a bone that is not a number spreads to all it touches and never goes away by itself: the person is
    gone from the screen, and whoever watches them sees nothing but black till the end of the night (owner messages 199,
    200, 204; there it was the creature's arm in a kill whose movement had not arrived yet, 11-rig). Every such fault is to be
-   mended where it begins; this is for the one nobody has met yet. It is looked at once a frame for everyone:
+   mended where it begins; this is for the one nobody has met yet. It is looked at before every step of
+   the night (40 simStep: a place at Infinity, met before it was mended, held the page for good) and once a frame for everyone:
    - someone whose place is lost stands where they last were, and a bad speed or turn is dropped;
    - a body whose bones are lost is built anew at once, in the same frame (the dead go on lying);
    - a view that is lost is worked out afresh, and until then the last good one stays. */
 const fin = v => v - v === 0, fin3 = p => !!p && fin(p[0] + p[1] + p[2]);
 function mendEnt(e) {
   if (!Array.isArray(e.pos)) return;
-  if (fin3(e.pos)) { const o = e.okP || (e.okP = [0, 0, 0]); o[0] = e.pos[0]; o[1] = e.pos[1]; o[2] = e.pos[2] }
+  if (fin3(e.pos) && !nowhere(e.pos[0], e.pos[2])) { const o = e.okP || (e.okP = [0, 0, 0]); o[0] = e.pos[0]; o[1] = e.pos[1]; o[2] = e.pos[2] }
   else { oops('lost place', Error((e.mon ? 'monster ' : 'person ') + e.state)); e.pos = e.okP ? [...e.okP] : [0, terrainH(0, 0), 0]; e.vel = [0, 0, 0]; e.nsO = [0, 0, 0]; e.nsT = null }
   if (e.vel && !fin3(e.vel)) e.vel = [0, 0, 0];
   if (e.wv && !fin(e.wv[0] + e.wv[1])) e.wv = [0, 0];
@@ -26551,7 +26697,7 @@ $('ldR').onclick=()=>reloadIn();
    scale the layout and props still use; older setups carry it directly. */
 function landOf(o){if(!o)return 1;if(amtOn(o))return[0,0,1,2,2][amtLv(o,'nb')];if(o.land!=null)return clamp(+o.land|0,0,2);return[0,1,2,2][clamp(+(o.obj??1)|0,0,3)]}
 const objOf=o=>!o?1:o.land!=null?[0,1,3][clamp(+o.land|0,0,2)]:clamp(+(o.obj??1)|0,0,3),mapOf=o=>clamp(+((o&&o.map)??1)|0,0,4);
-function loadWorld(code,opt){G.worldCode=code;endShut();/* 92e */for(const c of chunks.values())if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(opt),mapOf(opt),objOf(opt),amtOn(opt)?amtLv(opt,'nb'):null);applyOpts(opt);gearItems(opt);/* single things to find switched off in Advanced options */if(opt&&opt.items)ITEMS=ITEMS.filter(i=>opt.items[i.k]!==false);amountItems(opt);/* how much of each (39c) */findHorizon(terrainH(6,1)+2.2);buildFar();G.items=ITEMS;G.blood=[];G.gibs=[];FX.parts=[];G.warm=1;sunC=[0,-1e9,0]}
+function loadWorld(code,opt){G.worldCode=code;fenced('results',endShut);/* 92e */for(const c of chunks.values())if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(opt),mapOf(opt),objOf(opt),amtOn(opt)?amtLv(opt,'nb'):null);applyOpts(opt);gearItems(opt);/* single things to find switched off in Advanced options */if(opt&&opt.items)ITEMS=ITEMS.filter(i=>opt.items[i.k]!==false);amountItems(opt);/* how much of each (39c) */findHorizon(terrainH(6,1)+2.2);buildFar();G.items=ITEMS;G.blood=[];G.gibs=[];FX.parts=[];G.warm=1;sunC=[0,-1e9,0]}
 function startMatch(s,full){loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;/* who stands where in the line: shuffled by the night's seed, the same on every device (owner msg 162; whoever played was always at its right end) */const LN=[...Array(nh).keys()],lr=rng(codeSeed(String(s.seed||s.mid)+(s.mid||'')+'line'));for(let i=nh-1;i>0;i--){const j=floor(lr()*(i+1));[LN[i],LN[j]]=[LN[j],LN[i]]}let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host/* bots only: nobody plays a real person but themselves (94c-leave) */;let e;if(d.mon){const a=s.a+(mi++?2.4:0),r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1);else if(!d.ai&&!(s.opt&&s.opt.mnv===false)){/* a player's monster starts the night with its night sight on (owner, message 84: on by default; Q turns it off) */e.pow=1;e.eye=1}}else{const li=LN[hi],o=(li-(nh-1)/2);const x=-4.2-abs(o)*.35-(li%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);headOf(e.ap);giveStartKit(e,s.opt)}e.away=!!d.away;e.left=d.left?1:0;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
  /* the night's mode: the monsters' far start, the plan of tasks (55-modes) */modeStart(s);Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;IN.st=0;IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid,code:s.code});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;nsReset(full);if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
 function togglePause(v){if(!playing())return;paused=v??!paused;$('pause').hidden=!paused;$('set').hidden=true;$('hud').hidden=paused;$('touch').hidden=paused||!TOUCH;$('pz').hidden=paused||!TOUCH;if(paused)$('how').hidden=true;IN.d={};IN.mx=IN.my=0;if(paused){document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();G.hadLock=0;$('pt').textContent='The night goes on';$('pinfo').textContent=modePause()+' Nothing stops while you are in here.';pauseCode()}else{if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}if(paused&&DEV!='touch')setTimeout(()=>$('bRes').focus({preventScroll:true}),30)}
@@ -27085,20 +27231,21 @@ function resWords(R, n = 0) {
   $('et').textContent = riseHead(R); $('es').textContent = riseLine(R);
 }
 function resScene(R, hist) {
-  RS.R = R; RS.f = -1; RS.hist = hist; RS.T = null;
+  R = nmClean(R && typeof R == 'object' ? R : result(G.winner || 'dawn')); RS.R = R; RS.f = -1; RS.hist = hist; RS.T = null;
   G.phase = 'res'; G.me = null; G.winner = null;
   if (hist || KEPT.guest) {
     const K = KEPT.guest || keptLoad(R), code = R.seed || 'DUSK7';
-    loadWorld(code, R.opt); G.worldCode = code; G.warm = 0;   // (made round the bodies while the map shows: 92e endReady)
+    fenced('night of the results', loadWorld, code, R.opt); G.worldCode = code; G.warm = 0;   // (made round the bodies while the map shows: 92e endReady)
     WIL.g = []; WIL.s = G.setup;           // (the animals of the night played last live in other woods)
-    keptBuild(R, K); KEPT.made = 1; KEPT.laid = 1; KEPT.K = K;
+    try { keptBuild(R, K) } catch (x) { oops('night of the results', x); G.ents = []; G.gibs = []; G.blood = [] }   /* (then the map and the list alone) */ KEPT.made = 1; KEPT.laid = 1; KEPT.K = K;
   } else {
     if (G.R !== R || KEPT.at != R.at) { G.R = R; keptStart() }   // (straight here without a sunrise)
-    for (const e of G.ents) if (!e.out && alive(e) && e.end) { e.pos = [...e.end.p]; keptStand(e, e.end.y) }
+    for (const e of G.ents) fenced('night kept', () => { if (!e.out && alive(e) && e.end) { e.pos = [...e.end.p]; keptStand(e, e.end.y) } });
   }
   /* words */
-  resWords(R);
-  endButtons(hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
+  /* (whatever fails here is left out: the screen itself always comes, with its buttons) */
+  fenced('results', resWords, R);
+  fenced('results', endButtons, hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
   const t = $('tbl'); t.textContent = '';
   const row = (i, n, txt, st, mon, me, ok, aw) => {
     const b = el('button', 'rw' + (ok ? ' ok' : ' gone') + (mon ? ' mon' : '') + (aw ? ' aw' : ''));
@@ -27107,16 +27254,17 @@ function resScene(R, hist) {
     b.append(a, g); b.style.animationDelay = (.25 + i * .08) + 's';
     b.setAttribute('aria-pressed', 'false'); t.append(b);
   };
-  R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p, R), resStats(p), 0, p.id == R.me, p.ok, p.aw));
-  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), monFate(m), monStats(m), 1, m.id == R.me, m.ok, m.aw));
-  if (typeof frResults == 'function') frResults(R, hist);   /* the profiles of the people you played with (95-friends) */
+  const say = (f, d) => { try { return f() } catch (x) { oops('results', x); return d } };
+  R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', say(() => fate(p, R), ''), say(() => resStats(p), []), 0, p.id == R.me, p.ok, p.aw));
+  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), say(() => monFate(m), ''), say(() => monStats(m), []), 1, m.id == R.me, m.ok, m.aw));
+  if (typeof frResults == 'function') fenced('results', frResults, R, hist);   /* the profiles of the people you played with (95-friends) */
   $('end').dataset.w = R.w;
-  show('end'); t.scrollTop = 0; endOpen(R, hist);
+  show('end'); t.scrollTop = 0; fenced('results', endOpen, R, hist);
 }
 function resStage(dt) {
-  endLight_();   // full morning (92e): bright enough under the trees to see everyone
-  rimSkySound(0, T0);   // (nothing is drawn under the map: whatever the edge of the world still sang ends here, 31e)
-  keptLive(dt); fenced('birds', endBirds, dt);
+  if (EN.mode != 'map' || EN.peek || !EN.lit) { fenced('results', endLight_); EN.lit = 1 }   // full morning (92e): bright enough under the trees to see everyone
+  fenced('results', rimSkySound, 0, T0);   // (nothing is drawn under the map: whatever the edge of the world still sang ends here, 31e)
+  if (EN.mode != 'map' || EN.peek) fenced('night kept', keptLive, dt); fenced('birds', endBirds, dt);
   return endStage(dt);
 }
 /* ===== The map of the night (docs/work/end-of-night.md) =====
@@ -27157,6 +27305,19 @@ function trailPack(e, ok) {
 
 /* ---- where it is on the screen ---- */
 const NMAP = {R: null, land: null, V: null, job: 0, wc: null, done: 0};
+/* A place on the map that is no place (a body the physics lost, a hole in what came over the network) or that lies far
+   outside the world once made the land kilometres wide, and drawing it stopped the page for minutes: no button of the
+   results answered (owner message 216). So whatever comes in is looked at once, here, before anything uses it */
+const NM_FAR = 1300, nmNum = v => typeof v == 'number' && v > -1e7 && v < 1e7, nmPt = p => Array.isArray(p) && nmNum(p[0]) && nmNum(p[1]) ? [clamp(p[0], -NM_FAR, NM_FAR), clamp(p[1], -NM_FAR, NM_FAR)] : 0;
+function nmClean(R) {
+  if (!Array.isArray(R.P)) R.P = []; if (!Array.isArray(R.M)) R.M = []; R.P = R.P.filter(p => p && typeof p == 'object').slice(0, 40); R.M = R.M.filter(p => p && typeof p == 'object').slice(0, 8);
+  for (const e of [...R.P, ...R.M]) {
+    e.p0 = nmPt(e.p0); e.dp = nmPt(e.dp); const t = Array.isArray(e.tr) ? e.tr : [], o = [];
+    for (let i = 0; i + 1 < t.length && o.length < 400; i += 2) { const q = nmPt([t[i], t[i + 1]]); if (q) o.push(q[0], q[1]) }
+    e.tr = o.length ? o : 0;
+  }
+  return R;
+}
 /* people's colours: bright and far apart, none near the monsters' red */
 const NM_COL = ['#f1dfae', '#7fc6ea', '#9fdc8c', '#f3a6c8', '#8fe0d0', '#e7c46a', '#ffb98a', '#d0e86a', '#c9b6ff', '#7fe0a0', '#ffd0a0', '#b8e0ff', '#e9e9e9', '#d9a0e8', '#a8c79a', '#f0c0b0'];
 const nmMonCol = i => ['#e3261c', '#ff8a3c', '#d6508a'][i % 3];
@@ -27165,13 +27326,14 @@ function nmBox(R) {
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, n = 0;
   const take = (x, z) => { x0 = min(x0, x); x1 = max(x1, x); z0 = min(z0, z); z1 = max(z1, z); n++ };
   for (const e of [...R.P, ...R.M]) { if (e.p0) take(e.p0[0], e.p0[1]); if (e.dp) take(e.dp[0], e.dp[1]); const t = e.tr || []; for (let i = 0; i < t.length; i += 2) take(t[i], t[i + 1]) }
-  if (!n) return {cx: 0, cz: 0, hw: 260, hh: 260, none: 1};
+  if (!n || !isFinite(x0 + x1 + z0 + z1)) return {cx: 0, cz: 0, hw: 260, hh: 260, none: 1};
   return {cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hw: (x1 - x0) / 2 + 26, hh: (z1 - z0) / 2 + 26};
 }
 const NM_OVER = .14;   // the picture reaches this much past every edge of the screen: the camera leaves it sideways as it dives
 /* F: the part of the screen that is free for the map (CSS px); the land goes on under everything else */
 function nmView(R, F, W, H) {
-  const b = nmBox(R), k = min(F.w / 2 / b.hw, F.h / 2 / b.hh, min(F.w, F.h) / 180);   // (never closer than 180 m across)
+  F = {x: F.x, y: F.y, w: max(60, F.w), h: max(60, F.h)};   // (a window too small for any map still gets one)
+  const b = nmBox(nmClean(R)), k = min(F.w / 2 / b.hw, F.h / 2 / b.hh, min(F.w, F.h) / 180);   // (never closer than 180 m across)
   const wx = b.cx - (F.x + F.w / 2 - W / 2) / k, wz = b.cz - (F.y + F.h / 2 - H / 2) / k;   // the point under the middle of the screen
   return {W, H, F, k, wx, wz, X: x => (x - wx) * k + W / 2, Y: z => (z - wz) * k + H / 2, x0: wx - W * (.5 + NM_OVER) / k, z0: wz - H * (.5 + NM_OVER) / k, w: W * (1 + 2 * NM_OVER) / k, h: H * (1 + 2 * NM_OVER) / k};
 }
@@ -27200,7 +27362,8 @@ function nmGround(V, w, h, f, on) {
   const B = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B); gl.bufferData(gl.PIXEL_PACK_BUFFER, w * h * 4, gl.STREAM_READ); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   const S = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
   const end = () => { gl.deleteSync(S); gl.deleteBuffer(B); gl.deleteFramebuffer(F); gl.deleteTexture(t) };
-  const see = () => { if (!on()) return end(); const s = gl.clientWaitSync(S, 0, 0); if (s == gl.TIMEOUT_EXPIRED) return setTimeout(see, 4); const px = new Uint8Array(w * h * 4); if (!gl.isContextLost()) { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null) } end(); f(px) };
+  const t0 = performance.now(), see = () => { if (!on()) return end(); const s = gl.clientWaitSync(S, 0, 0); if (s == gl.TIMEOUT_EXPIRED) { if (performance.now() - t0 < 2500) return setTimeout(see, 16); end(); f(null); return }   // (it never comes: the land without its colours)
+    const px = new Uint8Array(w * h * 4); if (!gl.isContextLost()) { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null) } end(); f(px) };
   setTimeout(see, 4);
 }
 /* one kind of tree from straight above, lit, in four sizes: {R: half its width in metres, c: [128, 64, 32, 16 px]}. Made once */
@@ -27227,15 +27390,16 @@ function nmLand(V, long, sw, sh, done, own) {   // own: a second picture beside 
   const job = own ? 0 : ++NMAP.job, mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c };
   const cv = mk(sw, sh), c = cv.getContext('2d'), s = max(V.w, V.h) / long, nx = ceil(V.w / s) + 1, nz = ceil(V.h / s) + 1, H = new Float32Array((nx + 1) * (nz + 1)), k = sw / V.w;
   const wc = G.worldCode, ms = () => G.phase == 'rise' ? RISE && RISE.hold ? 14 : 3 : own ? 6 : NMAP.land ? 5 : 9, on = () => (own ? !own.off : job == NMAP.job) && G.worldCode == wc;   // (stops if another night's woods are loaded meanwhile)
-  const later = f => setTimeout(() => { if (on()) f() }, 0);
+  /* between two slices the page gets its turn, and while there are fingers on it the drawing waits (92e endTurn) */
+  const later = f => setTimeout(() => { if (!on()) return; if (endTurn()) f(); else later(f) }, 12);
   let j = 0;
-  const run = (n, row, next) => { const f = () => { const t = performance.now(), m = ms(); while (j < n && performance.now() - t < m) row(j++); if (j < n) later(f); else { j = 0; next() } }; later(f) };
+  const run = (n, row, next) => { const f = () => { const t = performance.now(), m = ms(); try { while (j < n && performance.now() - t < m) row(j++) } catch (x) { oops('night map', x); j = n }   /* (a part that fails is left out, the rest is still drawn) */ endSpent(performance.now() - t); if (j < n) later(f); else { j = 0; next() } }; later(f) };
   const height = j => { for (let i = 0; i <= nx; i++) H[j * (nx + 1) + i] = terrainH(V.x0 + i * s, V.z0 + j * s) };
   /* the slope at every point of the heights, so that the light on the hills runs smoothly from one to the next */
   const GX = new Float32Array(H.length), GZ = new Float32Array(H.length);
   const slope = j => { const w = nx + 1, a = max(0, j - 1), b = min(nz, j + 1); for (let i = 0; i <= nx; i++) { const l = max(0, i - 1), r = min(nx, i + 1); GX[j * w + i] = (H[j * w + r] - H[j * w + l]) / (s * (r - l)); GZ[j * w + i] = (H[b * w + i] - H[a * w + i]) / (s * (b - a)) } };
   /* the ground, a row at a time: its colour, the light on the slope, the water */
-  const P2 = max(own ? 1.7 : 1.35, sw / 1100), lw = ceil(sw / P2), lh = ceil(sh / P2), lay = mk(lw, lh), lc = lay.getContext('2d'), li = lc.createImageData(lw, lh), l4 = li.data, L_ = NM_SUN; let A = null, me = null;
+  const P2 = max(own ? 1.7 : 1.35, sw / 1100, sqrt(sw * sh / 3e5)), lw = ceil(sw / P2), lh = ceil(sh / P2), lay = mk(lw, lh), lc = lay.getContext('2d'), li = lc.createImageData(lw, lh), l4 = li.data, L_ = NM_SUN; let A = null, me = null;
   /* the whole map is calmer than the ground itself (its patches of moss and litter would drown the paths and the marks) and its
      hills a little steeper; close up it is the ground as it is */
   const own_ = own ? .9 : .4, dim = own ? .8 : .66, hill = own ? 1 : 1.2;
@@ -27257,21 +27421,25 @@ function nmLand(V, long, sw, sh, done, own) {   // own: a second picture beside 
   };
   /* trees, row by row of the world's tree grid (treeAt is the world's own): their long shadow, then the crown, the tall ones over the small */
   const i0 = floor(V.x0 / TS) - 2, i1 = floor((V.x0 + V.w) / TS) + 2, j0 = floor(V.z0 / TS) - 2, j1 = floor((V.z0 + V.h) / TS) + 2;
+  /* a night all over the woods is hundreds of thousands of trees, a few pixels each: then some of
+     them, picked by chance, are drawn larger for the rest, the more of them the bigger the night: no step from one night
+     to the next, and never more work than a middling night */
+  const keep = min(1, 24000 / ((i1 - i0 + 1) * (j1 - j0 + 1))), big = lerp(1, sqrt(1 / keep), .62);
   let L = [];
   const crowns = () => {
     if (!L.length) return; const p = new Path2D();
-    for (const q of L) { const T = TREES[q.sp], R = (T.dead ? .5 : (T.w || 2.6) * .8) * q.s * k, x = (q.x - V.x0) * k, y = (q.z - V.z0) * k, l = q.H * .34 * k; for (let i = 0; i < 3; i++) { const u = i / 2, r = R * (1 - .3 * u), X = x - .76 * l * u, Y = y - .65 * l * u; p.moveTo(X + r, Y); p.arc(X, Y, r, 0, TAU) } }
+    for (const q of L) { const T = TREES[q.sp], R = (T.dead ? .5 : (T.w || 2.6) * .8) * q.s * k * big, x = (q.x - V.x0) * k, y = (q.z - V.z0) * k, l = q.H * .34 * k; for (let i = 0; i < 3; i++) { const u = i / 2, r = R * (1 - .3 * u), X = x - .76 * l * u, Y = y - .65 * l * u; p.moveTo(X + r, Y); p.arc(X, Y, r, 0, TAU) } }
     c.fillStyle = 'rgba(4,8,10,.36)'; c.fill(p);
     for (const q of L) {
-      const C = nmCrown(q.sp), R = C.R * q.s * k, u = R * 2, S = C.c[u > 56 ? 0 : u > 28 ? 1 : u > 13 ? 2 : 3], x = (q.x - V.x0) * k, y = (q.z - V.z0) * k;
+      const C = nmCrown(q.sp), R = C.R * q.s * k * big, u = R * 2, S = C.c[u > 56 ? 0 : u > 28 ? 1 : u > 13 ? 2 : 3], x = (q.x - V.x0) * k, y = (q.z - V.z0) * k;
       if (u < 7) { c.setTransform(1, 0, 0, 1, x, y); c.drawImage(S, -R, -R, u, u); continue }
       const a = cos(q.a), b = sin(q.a); c.setTransform(a, -b, b, a, x, y); c.drawImage(S, -R, -R, u, u);
     }
     c.setTransform(1, 0, 0, 1, 0, 0); L = [];
   };
-  const trees = j => { for (let i = i0; i <= i1; i++) { const q = treeAt(i, j0 + j); if (q) L.push(q) } if (j % 3 == 2) crowns() };
+  const trees = j => { for (let i = i0; i <= i1; i++) { if (keep < 1 && hsh(i, j0 + j, 78) > keep) continue; const q = treeAt(i, j0 + j); if (q) L.push(q) } if (j % 3 == 2) crowns() };
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-  later(() => nmGround(V, lw, lh, px => { if (!on()) return; A = px; me = [0, 1, 2].map(i => { let v = 0, n = 0; for (let j = i; j < px.length; j += 388) { v += (px[j] / 255) ** 2; n++ } return v / n }); run(nz + 1, height, () => run(nz + 1, slope, () => run(lh, ground, () => { lc.putImageData(li, 0, 0); c.drawImage(lay, 0, 0, lw * P2, lh * P2); c.imageSmoothingQuality = 'low'; run(MS.tree.length, nmCrown, () => run(j1 - j0 + 1, trees, () => { crowns(); done(cv) })) }))) }, on));
+  later(() => nmGround(V, lw, lh, px => { if (!on()) return; A = px || new Uint8Array(lw * lh * 4).map((_, i) => [62, 68, 50, 255][i & 3]); px = A; me = [0, 1, 2].map(i => { let v = 0, n = 0; for (let j = i; j < px.length; j += 388) { v += (px[j] / 255) ** 2; n++ } return v / n }); run(nz + 1, height, () => run(nz + 1, slope, () => run(lh, ground, () => { lc.putImageData(li, 0, 0); c.drawImage(lay, 0, 0, lw * P2, lh * P2); c.imageSmoothingQuality = 'low'; run(MS.tree.length, nmCrown, () => run(j1 - j0 + 1, trees, () => { crowns(); done(cv) })) }))) }, on));
 }
 /* can there be water at this point? (the world mask's wet ground: a look into an array, for a million points) */
 const nmWetAt = (x, z) => maskAt(x, z, 1) > .02 || maskAt(x + 3, z, 1) > .02 || maskAt(x, z + 3, 1) > .02;
@@ -27769,6 +27937,7 @@ const EN_TREES = 80, enTrees = () => EN.mode == 'fly' && OC.c > Q.l1 * .4 ? max(
 
 /* ---------- opening and closing ---------- */
 function endOpen(R, hist) {
+  EN.t0 = performance.now(); EN.stuck = EN.lit = 0; nmClean(R);
   EN.R = R; EN.hi = EN.at = EN.from = -1; EN.near.forEach(endFar); EN.near = []; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
   EN.L = [...R.P.map((p, i) => ({p, i, mon: 0, col: NM_COL[i % NM_COL.length], name: cleanName(p.n) || 'Someone', kind: p.out ? 'out' : p.ok ? 'live' : 'dead'})),
     ...R.M.map((p, i) => ({p, i: R.P.length + i, mon: 1, col: nmMonCol(i), name: cleanName(p.n) || monName(p.sk ?? i, R.M.length), kind: p.ok ? 'live' : 'dead'}))];
@@ -27798,13 +27967,14 @@ function endPlaces() {
   for (const q of EN.L) {
     const e = q.e = q.kind == 'out' ? null : G.ents.find(e => e.id == q.p.id && !!e.mon == !!q.mon && !e.out) || null, t = q.p.tr;
     const L = e && orbLip(e);   // (over the edge of the world: the mark is on the edge)
-    q.at = L ? [L.a[0], L.a[2]] : e ? [e.pos[0], e.pos[2]] : q.p.dp || (t && t.length > 1 ? t.slice(-2) : null);
+    q.at = nmPt(L ? [L.a[0], L.a[2]] : e ? [e.pos[0], e.pos[2]] : 0) || nmPt(q.p.dp) || (t && t.length > 1 ? nmPt(t.slice(-2)) : 0) || null;
+    if (e && ![...e.pos].every(nmNum)) q.e = null;   // (its body is nowhere: only its way is shown)
   }
 }
 /* the host's record has just been laid out (92c): whoever a current was still carrying is where it left them */
 function endKept() { if (!EN.R) return; endPlaces(); EN.done.clear(); endLayout() }
 /* the results are gone: nothing of the map stays in memory */
-function endShut() { if (!EN.R) return; EN.R = null; EN.near.forEach(endFar); EN.near = []; EN.L = []; EN.mode = ''; EN.cover = 0; EN.key = EN.hk = EN.at_ = ''; NMAP.job++; NMAP.land = null; $('enM').width = $('enM').height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
+function endShut() { if (!EN.R) return; EN.R = null; NMAP.job++; EN.cut = null; EN.peek = 0; EN.near.forEach(endFar); EN.near = []; EN.L = []; EN.mode = ''; EN.cover = 0; EN.key = EN.hk = EN.at_ = ''; NMAP.job++; NMAP.land = null; $('enM').width = $('enM').height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
 
 /* ---------- laying out the map ---------- */
 /* the free part of the screen, and the sizes the panel gets (menu css: --enp, --enh, --enb) */
@@ -27945,10 +28115,44 @@ function enMapAt(op, cam) {
   lay(C, k / V.k, V.x0, V.z0);
   for (const q of EN.near) { const n = q.near; if (!n || !n.cv) continue; const o = op * smooth(1.6, 3.2, k / V.k); n.cv.style.opacity = o; n.cv.style.visibility = o > .002 ? '' : 'hidden'; if (o > .002) lay(n.cv, k * EN_NEAR / n.cv.width, n.x, n.z) }
 }
+/* ---------- hands first ----------
+   Everything that is made behind the map (the drawing itself, the woods round the bodies, the clothes) is made in turns:
+   never while a finger or the wheel is on the page or just was, and after each turn the page has at least as long again
+   for itself. Without this it was busy without a pause for as long as a slow phone needed, and the list, the marks and
+   the buttons did not answer (owner messages 214 and 216; scripts/test-end-freeze.mjs) */
+const ENHAND = {n: new Set(), t: -1e9, next: 0};
+const endHands = () => { const d = performance.now() - ENHAND.t; return d < 320 || ENHAND.n.size > 0 && d < 4000 };
+const endTurn = () => G.phase != 'res' || performance.now() >= ENHAND.next && !endHands() && performance.now() - EN.t0 > 250;
+const endSpent = ms => { ENHAND.next = performance.now() + clamp(ms * 1.5, 10, 300) };
+for (const [n, d] of [['pointerdown', 1], ['pointermove', 0], ['pointerup', -1], ['pointercancel', -1], ['wheel', 0], ['scroll', 0], ['keydown', 0]]) $('end').addEventListener(n, e => {
+  if (d > 0) ENHAND.n.add(e.pointerId); else if (d < 0) ENHAND.n.delete(e.pointerId); if (n == 'pointermove' && !e.buttons && e.pointerType == 'mouse') return; ENHAND.t = performance.now();
+}, {capture: true, passive: true});
+/* one frame. If anything in it throws, the map with its list is still there and everything on it can be pressed: the
+   flight or the view that failed is given up */
 function endStage(dt) {
-  if (EN.V && (EN.V.W != innerWidth || EN.V.H != innerHeight)) endLayout();
+  const n = performance.now(), real = EN.ft ? min(.25, (n - EN.ft) / 1000) : dt; EN.ft = n;
+  if (running && dt >= .05) dt = max(dt, real);   // (a slow phone: the frame loop counts no frame as more than .05 s, and a flight of 1.5 s took ten)
+  try {
+    const v = endFrame(dt); if (![...v.cam, ...v.D].every(isFinite)) throw Error('no view of the results');
+    /* on the way with no flight going on: it ended wrong */
+    EN.stuck = EN.mode == 'fly' && !OC.fly && !EN.cut ? (EN.stuck || 0) + 1 : 0; if (EN.stuck > 20) endHome();
+    return v;
+  } catch (x) { oops('results', x); endHome(); return {cam: [0, terrainH(0, 0) + 30, 0], D: norm([0, -1, -.02]), fov: EN_FOV, foc: G.ents[0], fade: 1} }
+}
+function endHome() {
+  if (EN.warm) EN.done.add(EN.warm.q.i); if (EN.at >= 0) EN.done.add(EN.at);
+  OC.fly = null; EN.cut = null; EN.warm = null; EN.stuck = 0; EN.peek = 0; EN.at = EN.from = RS.f = -1; if (!EN.R) return; endMode('map'); if (EN.V) enMapAt(1, null);
+}
+/* nothing under the map is seen: no light, no people, no woods are worked out for it, only the sound goes on */
+function endQuiet(dt, cam, D) {
+  fenced('sound', audioTick, dt, {ear: cam, fwd: D, time: T0, torch: 0, dread: 0, live: false, mons: null}); fenced('hud', hud, dt); fenced('spec hud', specHud); fenced('aim dot', aimDot, dt); fenced('coach', dt => coach.tick(dt), dt);
+  if (endTurn()) { const t = performance.now(); fenced('kit', kitPump, 5); endSpent(performance.now() - t) }
+}
+/* ...and the living only breathe now and then while nobody sees them */
+const endStill = () => G.phase == 'res' && EN.mode == 'map' && !!EN.cover && !EN.peek && !EN.cut && !!KEPT.laid && !!(EN.fr = (EN.fr || 0) + 1 & 7);
+function endFrame(dt) {
   let fade = 1; const X = EN.cut;
-  if (X) { X.t += dt; if (X.t >= .2 && X.f) { X.f(); X.f = null; endWarmNow() } fade = X.t < .2 ? 1 - X.t / .2 : smooth(.24, .5, X.t); if (X.t > .5) EN.cut = null }
+  if (X) { X.t += dt; if (X.t >= .2 && X.f) { const f = X.f; X.f = null; f(); endWarmNow() } fade = X.t < .2 ? 1 - X.t / .2 : smooth(.24, .5, X.t); if (X.t > .5) EN.cut = null }
   const q = EN.L[X && X.f && EN.from >= 0 ? EN.from : EN.at]; let cam, D;   // (fading out: still the one before)
   EN.peek = 0;
   if (EN.mode == 'map') { enMapAt(X ? fade : 1, null); [cam, D] = endWarm(dt) }
@@ -27987,10 +28191,13 @@ function endWarm() {
   let W = EN.warm; const lit = EN.L[EN.hi];
   if (lit && enCan(lit) && !EN.done.has(lit.i) && (!W || W.q !== lit)) { W = EN.warm = {q: lit, n: 0}; endNear(lit) }
   if (!W || EN.done.has(W.q.i)) { const L = EN.L.filter(enCan), q = EN.done.size < EN_AHEAD && [L.find(q => q.p.id == EN.R.me), ...L].find(q => q && !EN.done.has(q.i)); W = EN.warm = q ? {q, n: 0} : null; if (q && NMAP.land) endNear(q) }
-  if (!W || !NMAP.land) return [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
+  if (!W || !NMAP.land || !endTurn()) return W && W.cam && NMAP.land ? W.cam : [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
+  const t0 = performance.now(), v = endWarm1(W); endSpent(performance.now() - t0); return v;
+}
+function endWarm1(W) {
   if (!W.cam) { if (!endReady(W.q, 7)) return [add(W.q.e.pos, [0, 20, 0]), norm([0, -1, -.02])]; const S = orbSubject(W.q.e), y = orbBest(S, S.lying ? PI : S.lip ? S.face + PI : W.q.e.yaw + PI + .5, S.d, S.p, 1), D = orbDir(y, S.p); W.cam = [madd(S.a, D, -S.d), D]; W.S = S }
   orbSee(W.S); CAMV.see.meter = W.q; MET.f = 1;   // (how light it is where they lie is measured now, 92f)
-  EN.peek = W.n % 3 == 0 ? 1 : 0;
+  EN.peek = W.n % 3 == 0 && performance.now() > (EN.pkt || 0) ? 1 : 0; if (EN.peek) EN.pkt = performance.now() + 160;
   if (++W.n > 90 || W.n > 9 && !KITQ.jobs.size) { EN.done.add(W.q.i); EN.warm = null }
   return W.cam;
 }
@@ -28016,7 +28223,7 @@ if (window.ResizeObserver) { const o = new ResizeObserver(() => { if (!EN.R || !
   $('enB').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500zM9 3.500v14.500M15 6v14.500"/></svg><span>Map</span>'; }
 const endLooking = () => G.phase == 'res' && !$('end').hidden && (EN.mode == 'look' || EN.mode == 'fly') && EN.at >= 0;
 /* (something of the menus over the results takes the keys itself: a profile, a question, the chat) */
-const endFree_ = () => !DLG.on && ['fr', 'set', 'ach', 'news', 'how', 'adv', 'chP'].every(i => !$(i) || $(i).hidden);
+const endFree_ = () => !DLG.on && ['fr', 'set', 'ach', 'news', 'more', 'how', 'adv', 'chP'].every(i => !$(i) || $(i).hidden);
 addEventListener('keydown', e => {
   if (!endLooking() || !endFree_() || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
   const c = e.code, n = c == 'ArrowRight' || c == S.keys.right ? 1 : c == 'ArrowLeft' || c == S.keys.left ? -1 : 0, z = c == 'ArrowUp' || c == S.keys.fwd ? .86 : c == 'ArrowDown' || c == S.keys.back ? 1.16 : 0;
@@ -29705,12 +29912,15 @@ function playAgain() {
   meFresh(); LB.in = 1; RS.T = null; RS.hist = false;
   startNight();
 }
-$('bAgain').onclick = () => playAgain();
-$('bLobby').onclick = () => nextNight();
-$('bMenu').onclick = () => {
+/* the way on from the results works whatever else on that page has failed (owner message 216): if it throws itself, to
+   the menu, and if even that fails, the page anew */
+const wayOn = f => () => { try { f() } catch (x) { oops('leaving the results', x); try { RS.hist = false; toMenu() } catch (y) { oops('leaving the results', y); location.reload() } } };
+$('bAgain').onclick = wayOn(() => playAgain());
+$('bLobby').onclick = wayOn(() => nextNight());
+$('bMenu').onclick = wayOn(() => {
   if (RS.hist) { RS.hist = false; menuScene(); openHist(); return }
-  if (!LB.solo && LB.code && !LB.gone) askLeave(leaveGame); else toMenu();
-};
+  if (!LB.solo && LB.code && !LB.gone) askLeave(wayOn(leaveGame)); else toMenu();
+});
 
 /* ---------- leaving a game ----------
    Leave (or Back) in a game asks first. With other real people still in it, the game goes on for them (someone
@@ -34181,6 +34391,12 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
+    'Fixed: on many phones the map at the end of a night froze the whole page. Play again and Leave answer at once now, while the map is still being drawn.',
+    'Keep hurting your own people when it clearly is no accident, and they turn on you and beat you down. One stray blow or shot is forgiven, and so is a lot more while the monster is close.',
+    'Hitting with a gun is a real strike with the butt, both hands on it. Nothing you swing goes through your own head any more.',
+    'Click LanTHANZero on the main menu to see more games: Ballpit.Party and VisualSuffering.Party.'
+  ]},
   {id: '2026-12-24o', date: '2026-12-24', title: 'Hits land right', items: [
     'Fixed: a teammate you hit could freeze, warp around or vanish. Now they back off, away from you.',
     'Night vision has no bright spot at all: you see everything evenly, and your own lamp only shows to a monster that sees heat and light.',
@@ -34845,7 +35061,7 @@ $('bNews').onclick = () => newsOpen();
 $('bNewsX').onclick = () => newsClose();
 /* Esc closes the page (before anything under it sees the key) */
 addEventListener('keydown', e => {
-  if (e.code != 'Escape' || $('news').hidden || DLG.on) return;
+  if (e.code != 'Escape' || $('news').hidden || !$('more').hidden || DLG.on) return;
   e.preventDefault(); e.stopImmediatePropagation(); newsClose();
 }, true);
 /* a night started under it (an invite accepted, a party leader starting): the page goes */
@@ -34861,7 +35077,7 @@ const newsReturning = () => NEWSP.ret;
 /* quiet on the main menu: nothing loading, no warning, no dialog or page over it, not customizing */
 function newsCalm() {
   if (G.phase != 'menu' || $('menu').hidden || $('mHome').hidden || !$('load').hidden || !$('warn').hidden || DLG.on) return false;
-  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'fr', 'ach', 'news', 'how', 'edit', 'cust']) { const e = $(id); if (e && !e.hidden) return false }
+  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'fr', 'ach', 'news', 'more', 'how', 'edit', 'cust']) { const e = $(id); if (e && !e.hidden) return false }
   const u = $('upd'); if (u && !u.hidden) return false;
   return true;
 }
@@ -36568,6 +36784,80 @@ setInterval(() => {
     L.p = p; L.t = .2;
   }
 }, 100);
+/* ===== More games by LanTHANZero (owner message 219) =====
+   The maker's name, on the main menu and under the news, opens this page: a card for each of the other games, with
+   three pictures (231) from the games themselves to flip through (swipe; the arrows beside them; left and right on a keyboard or a
+   controller), the game's own icon, and a button that opens its website in a new tab, so this game stays where it is.
+   Back, Esc, the controller's B and the browser's Back close it (98-back). The pictures are in assets/games and are
+   fetched when the page first opens. They never move by themselves: one of the games is all flicker and stripes. */
+const MOREG = [
+  {n: 'Ballpit.Party', u: 'https://ballpit.party/', i: 'ballpit', t: 'Roll through huge hand-drawn worlds, alone or with friends, and find the hidden finish flag.', k: ['With friends', 'Platformer'],
+    p: ['The ball climbs a stack of crates beside a wooden tower', 'The ball knocks over a pile of crates beside tall crystals', 'The ball leaps over orange autumn trees']},
+  {n: 'VisualSuffering.Party', u: 'https://visualsuffering.party/', i: 'visualsuffering', t: 'Eight optical illusions. Your eyes will lie to you. Trust them anyway.', k: ['Illusions', '!Flashing images'],
+    /* its own puzzles on Hard, and what each one asks (232) */
+    p: ['Ten shaded balls among red, green and blue stripes', 'Black and white bars, and the heart behind them lit up in pink', 'Ten violet bars, one of another shade'],
+    q: ['Which ball is a different color?', 'Would you have seen the heart?', 'Which one’s different?']}
+];
+const MORE_AR = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+/* the pictures of one game: a strip that scrolls sideways and stops on each picture, so a finger can simply swipe it. It goes
+   round (235): before the first picture lies the last one once more, and after the last the first; come to rest on one of
+   those, the strip stands on the real one at once, which looks the same */
+function moreShots(g) {
+  const N = g.p.length, box = el('div', 'lzs'), v = el('div', 'lzv'), dots = el('div', 'lzd'), D = [], pic = (i, own) => { const im = el('img'); im.src = 'assets/games/' + g.i + '-' + (i + 1) + '.webp'; im.alt = own ? g.p[i] : ''; im.width = 960; im.height = 540; im.decoding = 'async'; im.draggable = false; if (!own) im.setAttribute('aria-hidden', 'true'); v.append(im) };
+  let at = 0, to = null, tm = 0, rest = 0;
+  v.tabIndex = 0; v.setAttribute('role', 'group');
+  pic(N - 1); g.p.forEach((t, i) => { pic(i, 1); const d = el('button', 'lza'); d.tabIndex = -1; d.onclick = () => go(i); D.push(d); dots.append(d) }); pic(0);
+  const arrow = (c, d, x) => { const b = el('button', 'lza lzn ' + c); b.tabIndex = -1; b.innerHTML = MORE_AR(d); b.onclick = () => turn(x); return b };
+  const L = arrow('l', 'M15 5 8 12l7 7', -1), R = arrow('r', 'm9 5 7 7-7 7', 1);
+  const ask = g.q && el('div', 'lzq'); if (ask) ask.setAttribute('aria-hidden', 'true');
+  dots.setAttribute('aria-hidden', 'true'); L.setAttribute('aria-hidden', 'true'); R.setAttribute('aria-hidden', 'true');
+  const show = i => { at = i; D.forEach((d, j) => d.classList.toggle('on', j == i)); v.setAttribute('aria-label', 'Pictures of ' + g.n + ', ' + (i + 1) + ' of ' + N + ': ' + g.p[i] + (ask ? '. ' + g.q[i] : '')); if (ask) ask.textContent = g.q[i] };
+  const wrap = i => (i + N) % N, jump = x => v.scrollTo({left: x, behavior: 'auto'});
+  /* i: -1 and N are the copies at the two ends */
+  function go(i) { to = i; show(wrap(i)); clearTimeout(tm); tm = setTimeout(() => { to = null }, 2500); v.scrollTo({left: (i + 1) * v.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}) }
+  function turn(x) { const i = to ?? at; if (i < 0 || i >= N) { jump(v.scrollLeft + (i < 0 ? 1 : -1) * N * v.clientWidth); go(wrap(i) + x) } else go(i + x) }
+  for (const k of ['pointerdown', 'wheel']) v.addEventListener(k, () => { to = null }, {passive: true});
+  /* a finger moved it: the dots follow (while an arrow's slide is under way they already show where it goes) */
+  v.addEventListener('scroll', () => {
+    const w = max(1, v.clientWidth), i = clamp(round(v.scrollLeft / w) - 1, -1, N), still = abs(v.scrollLeft - (i + 1) * w) < 2; if (to != null) { if (i == to && still) to = null } else if (wrap(i) != at) show(wrap(i));
+    clearTimeout(rest); rest = setTimeout(() => { const w = max(1, v.clientWidth), i = round(v.scrollLeft / w) - 1; if (to == null && (i < 0 || i >= N) && abs(v.scrollLeft - (i + 1) * w) < 2) jump((wrap(i) + 1) * w) }, 110);
+  }, {passive: true});
+  addEventListener('resize', () => { if (!$('more').hidden) jump((at + 1) * v.clientWidth) });
+  /* Enter or the controller's A on the pictures: the next one */
+  v.onclick = () => turn(1);
+  v.addEventListener('keydown', e => { if ((e.key == 'Enter' || e.key == ' ') && e.target == v) { e.preventDefault(); v.click() } });
+  /* left and right turn the pictures (padNav, 97-ui-input); up and down move on to what is above and below them */
+  v._arrow = x => { turn(x); return true };
+  box.append(v, L, R, dots); if (ask) box.append(ask); box._first = () => { to = null; show(0); jump(v.clientWidth) }; show(0);
+  return box;
+}
+let moreFrom = null;
+function moreOpen(from) {
+  const L = $('moreL'), fresh = !L.firstChild;
+  if (fresh) for (const g of MOREG) {
+    const c = el('article', 'lzg'), h = el('h3', null, g.n), ic = el('img', 'lzi'), k = el('div', 'lzk'), a = el('a', 'lzgo');
+    ic.src = 'assets/games/' + g.i + '-icon.webp'; ic.alt = ''; ic.width = ic.height = 144;
+    for (const t of g.k) k.append(t[0] == '!' ? el('em', 'w', t.slice(1)) : el('em', null, t));
+    a.href = g.u; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = MORE_AR('M14 5h5v5M19 5l-8 8M17 14v5H5V7h5'); a.prepend(el('span', null, 'Play ' + g.n)); a.setAttribute('aria-label', 'Play ' + g.n + '. Opens in a new tab.');
+    const b = el('div', 'lzb'), hd = el('div', 'lzh'), ht = el('div'); ht.append(h, k); hd.append(ic, ht); b.append(hd, el('p', 'lzt', g.t), a);
+    c.append(moreShots(g), b); L.append(c);
+  }
+  moreFrom = from || null; $('more').hidden = false; L.scrollTop = 0; for (const x of L.querySelectorAll('.lzs')) x._first();
+  if (DEV != 'touch') setTimeout(() => L.querySelector('.lzv').focus({preventScroll: true}), 30);
+}
+function moreClose() {
+  if ($('more').hidden) return;
+  $('more').hidden = true;
+  if (DEV != 'touch' && moreFrom && moreFrom.offsetParent) moreFrom.focus({preventScroll: true});
+}
+for (const b of document.querySelectorAll('[data-lz]')) b.onclick = () => moreOpen(b);
+$('bMoreX').onclick = () => moreClose();
+addEventListener('keydown', e => {
+  if (e.code != 'Escape' || $('more').hidden || DLG.on) return;
+  e.preventDefault(); e.stopImmediatePropagation(); moreClose();
+}, true);
+/* a night started under it (an invite accepted, a party leader starting): the page goes */
+setInterval(() => { if (!$('more').hidden && G.phase != 'menu') moreClose() }, 300);
 /* ===== Accessibility and sound options that live outside the renderer =====
    Text size (S.txt 1|2): the type scale grows a step (html.tx2, main.css).
    Less motion (S.calm): screens and buttons change without sliding or fading (html.calm, main.css).
@@ -36736,7 +37026,7 @@ for (const t of ['pointerdown', 'keydown', 'touchend']) addEventListener(t, () =
 /* something is over the game that needs the cursor */
 function uiBlocked() {
   if (typeof DLG != 'undefined' && DLG.on) return true;
-  for (const id of ['how', 'pause', 'set', 'adv', 'fr', 'ach', 'news', 'edit', 'end', 'wait', 'warn', 'menu', 'play', 'lobby', 'hist', 'line', 'chP']) {
+  for (const id of ['how', 'pause', 'set', 'adv', 'more', 'fr', 'ach', 'news', 'edit', 'end', 'wait', 'warn', 'menu', 'play', 'lobby', 'hist', 'line', 'chP']) {
     const e = $(id); if (e && !e.hidden) return true;
   }
   const u = $('upd'); if (u && !u.hidden && !u.classList.contains('banner')) return true;
@@ -36751,7 +37041,7 @@ function freePtr() {
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && uiBlocked()) freePtr() });
 
 /* arrow keys inside dialogs and small screens: the same spatial focus moves as the controller's D-pad (padNav) */
-const NAV_ROOTS = ['dlg', 'ach', 'news', 'fr', 'how', 'pause', 'warn', 'wait', 'end', 'hist', 'line', 'adv', 'lobby'];
+const NAV_ROOTS = ['dlg', 'more', 'ach', 'news', 'fr', 'how', 'pause', 'warn', 'wait', 'end', 'hist', 'line', 'adv', 'lobby'];
 addEventListener('keydown', e => {
   if (!/^Arrow/.test(e.code) || e.altKey || e.ctrlKey || e.metaKey) return;
   const t = e.target;
@@ -36763,7 +37053,7 @@ addEventListener('keydown', e => {
   if (typeof DLG != 'undefined' && DLG.on && top.id != 'dlg') return;
   e.preventDefault(); e.stopPropagation();
   const x = e.code == 'ArrowRight' ? 1 : e.code == 'ArrowLeft' ? -1 : 0, y = e.code == 'ArrowDown' ? 1 : e.code == 'ArrowUp' ? -1 : 0;
-  const L = [...top.querySelectorAll('button,input')].filter(b => b.offsetParent && !b.disabled);
+  const L = [...top.querySelectorAll('button:not(.lza),input,a.lzgo,.lzv')].filter(b => b.offsetParent && !b.disabled);
   if (!L.includes(document.activeElement)) { (top.querySelector('.big:not([hidden])') || L[0])?.focus(); return }
   padNav(x, y);
 }, true);
@@ -36813,12 +37103,13 @@ const NAV = {on: !!(history.state && history.state.gw == 'guard'), self: 0};
 function navDeep() {
   if (!$('load').hidden || !$('warn').hidden) return false;
   if (DLG.on || G.phase != 'menu') return true;
-  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'fr', 'ach', 'news', 'how', 'edit', 'cust', 'pause']) { const e = $(id); if (e && !e.hidden) return true }
+  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'fr', 'ach', 'news', 'more', 'how', 'edit', 'cust', 'pause']) { const e = $(id); if (e && !e.hidden) return true }
   return false;
 }
 /* one step back: the thing on top first */
 function navStep() {
   if (DLG.on) { dlgCancel(); return }
+  if (!$('more').hidden) { moreClose(); return }   // the maker's other games (96i-more-games)
   if (!$('ach').hidden) { achClose(); return }   // achievements (96c-ach-page)
   if (!$('news').hidden) { newsClose(); return }   // what's new (96e-news-page)
   if (!$('fr').hidden) { frClose(); return }
