@@ -14,6 +14,9 @@ Glitches the owner found come first (180), grouped so that one update does one t
    the monster may see through things.
 3. **The attack dot** (180): the dot is where the attack goes. In third person, with the monster facing the camera or aside,
    it must still make sense; a monster attacks what is in front of it, and what it can hit is what the dot says.
+3b. **Kills and gore** (181, with 164/165): torn in two shows guts and bones; a close shotgun blast bursts a head, not only
+   knocks it off; the monster's moves and kills exact and convincing, hands meeting what they hold, no floating, sliding or
+   popping. Looked at frame by frame.
 4. **The monster's hands** (178): no pinch at the wrist and knuckles; freakier, fur gone in places, bare fingers and claws.
 5. **Carrying while moving** (171, 175): the shotgun low when not aiming, then every other thing; interactions and
    animations looked at one by one (180).
