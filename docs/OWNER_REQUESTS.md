@@ -713,6 +713,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **273.** "And then make sure that if you do a combo of staring straight up at the sky, aiming, and then pulling backward while you walk, and then maybe hold another button, some kind of combo where you can shoot yourself in the head and then kill yourself."
 
+**274.** "Yeah, give up, whatever. Just get rid of that option. Don't do a kill yourself thing. That's not needed. But focus on making it where as you're crawling around, you can't like glitch into tree stumps or different objects or whatever. It's like his body distorts and his clothes like warp all over the place. It's pretty weird. And make sure there's only blood for things that actually deserve blood, like hits and rips and stuff like that. Make sure for like freezing, you're just freezing. If you fall, maybe there's a little bit of blood, but mostly you just broke stuff."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
