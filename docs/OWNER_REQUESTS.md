@@ -651,6 +651,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **242.** "Or, more realistically, just have it where you have a certain number of slots on your belt. Like 1 slot for your face, 1 slot for your head, 1 slot for where your arms are, or 2 slots for each hand, and 1 slot for your back, 1 slot for whatever, and like make it where you can fill them up with different things. So you can put like your scroll or your map on your belt, or you can put a rifle in your arms that takes up both slots, or you can put 2 handguns in each hand, or you can put a rifle on your back, and just make sure the whole thing makes sense. And there's a way to maneuver things and stuff for touchscreen, especially like controls for a controller or a mouse and keyboard will not be a problem. There's plenty of keys to map stuff to, but for touchscreen is where it might struggle."
 
+**243.** "Just go ahead and add the weapons I've wanted and different things, like add what would work. If there's any glitches or whatever, you can fix them, but I'd really like the stuff that I've wanted added, because I've been waiting for a long time."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
