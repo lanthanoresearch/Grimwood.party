@@ -86,7 +86,11 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
  #endif
  return;}}
 
- else if(l>34.5&&l<35.5){/* hay: straw lying along v, some of it dark and wet, stalks catching the light */float a=texture(uNo,vec2(vU.x*8.+.05*sin(vU.y*5.),vU.y*.55)+vS).r,b=texture(uNo,vec2(vU.x*23.,vU.y*1.7)+.37).g,c=texture(uNo,vU*.45+vS*2.).r;alb=mix(vec3(.085,.052,.018),vec3(.40,.285,.115),smoothstep(.30,.72,a*.55+b*.45));alb*=.62+.7*c;alb=mix(alb,vec3(.055,.040,.022),.6*smoothstep(.55,.72,c));N=normalize(N+(a-.5)*.5*normalize(cross(N,vec3(.1,1.,.2))));R=.9;sp=.05;}
+ else if(l>34.5&&l<35.5){/* hay: straw lying along v, some of it dark and wet, stalks catching the light */float a=texture(uNo,vec2(vU.x*8.+.05*sin(vU.y*5.),vU.y*.55)+vS).r,b=texture(uNo,vec2(vU.x*23.,vU.y*1.7)+.37).g,c=texture(uNo,vU*.45+vS*2.).r;alb=mix(vec3(.085,.052,.018),vec3(.40,.285,.115),smoothstep(.30,.72,a*.55+b*.45));alb*=.62+.7*c;alb=mix(alb,vec3(.055,.040,.022),.6*smoothstep(.55,.72,c));N=normalize(N+(a-.5)*.5*normalize(cross(N,vec3(.1,1.,.2))));R=.9;sp=.05;
+#ifdef WINTER
+  alb=mix(vec3(dot(alb,vec3(.3,.5,.2)))*vec3(1.2,1.02,.8),alb,.3)*.8;winterWood(12.,false,vS,vP,gN,vA.y,alb,N,R,sp,ao);
+#endif
+ }
  else if(l>42.5){/* old wallpaper (02e), vU in metres: faded stripes with a small flower, brown where water ran, torn off the plaster and the laths */
   vec2 q=vU;float n=texture(uNo,q*.31).r,n1=texture(uNo,q*vec2(1.7,1.1)+.3).r,n2_=texture(uNo,q*vec2(.62,.12)+.7).g;
   float st=smoothstep(.40,.46,abs(fract(q.x*4.2)-.5));vec2 c=vec2(q.x*4.2,q.y*3.1);c.y+=.5*mod(floor(c.x),2.);vec2 f=fract(c)-.5;float a=atan(f.y,f.x),fl=smoothstep(.02,-.02,length(f)-.13-.045*cos(a*5.));

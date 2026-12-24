@@ -40,12 +40,12 @@ function nearWarm(p, R) { let b = null, bd = R; for (const q of warmFires()) { c
 /* Last man standing without a monster (55b lastCold): it grows all night. After ten minutes no fire warms you any more, only
    slows it, and by about a quarter of an hour the last of them give in, each at a time of their own (never two at once) */
 const coldG = () => lastCold() ? G.t / 600 : 0;
-const inIcy = h => (h.wd || 0) > .2 || h.wsw;
+const inIcy = h => (h.wd || 0) > .1 || h.wsw;
 /* somebody's cold after dt more seconds */
 function coldNext(h, dt) {
   const c = h.cold || 0, w = warmAt(h), hard = coldHard(), g = coldG(), own = g ? .92 + .16 * hsh(h.id, 7, 3) : 1;
   let d;
-  if (inIcy(h)) d = c < .8 ? dt / COLD.soak * (h.wsw ? 1.5 : .4 + min(1, h.wd)) : dt / 200;
+  if (inIcy(h)) d = c < .8 ? dt / COLD.soak * (h.wsw ? 1.6 : .5 + min(1, h.wd * 1.5)) : dt / 200;
   else if (w == 2) d = g > 1 ? dt * own * (g - 1) / 60 : -dt / 18 * (1 - g);
   else {
     const v = hypot(h.vel[0], h.vel[2]), W = wxAt(), K = coldK(h) * (w ? COLD.torch : 1) * (1 + .25 * W.sn + .2 * W.w) * (h.wet > .3 ? 1.5 : 1);
@@ -58,7 +58,7 @@ function coldNext(h, dt) {
 function coldStep(h, dt) {
   h.cold = coldNext(h, dt);
   if (h.cold > .3) { const m = coldCap(h); if (h.en > m) h.en = max(m, h.en - 30 * dt); if (h.cold > .5 && !(h.cdT > G.t)) { h.cdT = G.t + 5 + random() * 9; emit('snd', {n: 'gasp', p: h.pos, id: h.id, v: .12 + .16 * smooth(.5, 1, h.cold)}) } }
-  if (h.cold >= 1 && h.state != 'dead' && !h.kst) { h.life -= COLD.die * (1 + coldG()) * dt; if (h.life <= 0) coldDie(h) }
+  if (h.cold >= 1 && h.state != 'dead' && !h.kst) { const grip = h.state == 'held' || h.state == 'pinned'; h.life = max(grip ? .1 : 0, h.life - COLD.die * (1 + coldG()) * dt); if (h.life <= 0) coldDie(h) }   // (whoever is in the creature's hands is the creature's)
 }
 /* cold deep in somebody, 0..1, from k up */
 const coldIn = (e, k = .45) => e.cold > k && !e.mon ? smooth(k, 1.05, e.cold) : 0;
@@ -70,7 +70,7 @@ const coldCap = e => enMax(e) * (1 - .34 * coldIn(e));
 { const f = healthStep; healthStep = (e, dt, bleed) => { if (e.cold > .8) { e.regen = 0; return } f(e, dt, bleed) } }
 
 /* ---------- the end of it ---------- */
-/* they sink down where they are, and lie there: nothing struck them. (Out of the creature's hands first, if it had them) */
+/* they sink down where they are, and lie there: nothing struck them. */
 function coldDie(h) {
   const g = h.gore || 0; h.by = h.use = h.act = h.useP = h.seat = null;
   for (const s of ['tool', 'lt']) if (h[s]) { const it = dropItem(h, s, [h.vel[0] * .4, 0, h.vel[2] * .4]); if (it) it.w = .8 }

@@ -3,7 +3,7 @@
    (docs/work/seasons.md). 1..12 a month, 0 the real date (the host's page writes today's month into opt.md when the game
    is made: moStamp), nothing: July, the woods as they always were. seaSet() reads it at the very start of making a world
    (loadWorld, 90-menu-ui); everything that looks, sounds or plays differently asks season() and keeps no choice of its own.
-     December, January, February: WINTER. Snow, bare trees, ice, tracks, breath, and the cold (55-modes).
+     December, January, February: WINTER. Snow, bare trees, ice, tracks, breath, and the cold (55e).
      June, July, August: SUMMER, and SEA.b is null: exactly the summer programs and meshes, at no cost.
      The months between are SUMMER in everything that plays (no cold, no snow, no ice) and only look different: SEA.b
      (19b-between).

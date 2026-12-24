@@ -1040,7 +1040,7 @@ function advSum(c, o) {
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
   /* what that much life (40-sim MON_TOUGH; the tile says how much) means in shots (MON_GUN) */
   $('toughH').textContent = `About ${ceil((MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1]) / MON_GUN.revolver)} revolver shots to kill it`;
-  $('wxD').textContent = WX_SAY[o.wx | 0] || WX_SAY[0];
+  $('wxD').textContent = wxSay(seaOf(o), o.wx | 0);
   /* how well the AI plays it counts only when it can be the AI */
   $('hardRow').hidden = (LB.host && LB.solo ? SET.soloWho : c.who) == 'me' && setMon(c) < 2;
   $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', moSay(o), o.wx | 0 ? 'Weather: ' + seaWxName(seaOf(o), seaWx(seaOf(o), o.wx | 0)).toLowerCase() : '', amtSum(o), off ? off + ' off' : '', setMon(c) && (o.tough ?? 1) != 1 ? pick('sTough', o.tough) + (setMon(c) > 1 ? ' monsters' : ' monster') : '', o.kit | 0 ? 'Nobody starts with ' + (kitGuns(o) ? 'power items but guns' : kitOthers(o) ? 'guns' : 'power items') : '', (o.leg ?? 1) != 1 ? 'Legendary gun: ' + pick('sLeg', o.leg).toLowerCase() : '', o.fg === false ? 'No flare guns' : ''].filter(Boolean).join(' · ');

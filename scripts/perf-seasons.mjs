@@ -14,7 +14,7 @@ await p.addInitScript(q => { window.__T = 1; window.__NOAUDIO = 1; try { localSt
 await p.goto('file://' + resolve(env.PAGE || 'index.html')); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s); await E(`Q=QUAL['${q}'];WX.settle=1;if(!$('warn').hidden)$('wY').click();0`);
 /* how long the longest piece of building winter takes, once somebody picks it */
-const build = JSON.parse(await E(`(()=>{winWant();const L=[];for(let i=0;i<4000&&WIN.want==1;i++){const n=WIN.i,t=performance.now();winTick();L.push([performance.now()-t,n])}return JSON.stringify({n:L.length,L:L.sort((a,b)=>b[0]-a[0]).slice(0,6).map(x=>[+x[0].toFixed(1),x[1]])})})()`));
+const build = JSON.parse(await E(`(()=>{winWant(1);const L=[];for(let i=0;i<4000&&WIN.want==1;i++){const n=WIN.i,t=performance.now();winTick();L.push([performance.now()-t,n])}return JSON.stringify({n:L.length,L:L.sort((a,b)=>b[0]-a[0]).slice(0,6).map(x=>[+x[0].toFixed(1),x[1]])})})()`));
 console.log(`building winter: ${build.n} pieces, the longest ${build.L.map(x => x[0] + ' ms (job ' + x[1] + ')').join(', ')}`);
 const R = {};
 for (const sea of [0, 1]) {

@@ -17,6 +17,7 @@ uniform vec4 uBt;
 void betwLeaf(float l,float sd,vec2 u,inout vec3 A,inout float al){
  float g=dot(A,vec3(.3,.5,.2));
  if(l>9.5&&l<10.5||l>14.5&&l<15.5){float lf=smoothstep(1.,1.08,A.g/max(A.r,1e-4)),h=fract(sd*7.7),q=fract(sd*3.1);
+  /* the birches' leaves are red-brown all summer: they are leaves too */if(l>14.5)lf=max(lf,smoothstep(2.3,3.3,A.r/max(A.b,1e-4)));
   if(lf>.4&&texture(uNo,u*1.7+sd*3.).r*.55+texture(uNo,u*4.6+sd).g*.45>mix(.36,.68,uBt.y))al=0.;
   vec3 c=uBt.x<0.?vec3(1.15,1.28,.42):mix(mix(vec3(1.75,1.12,.22),vec3(1.95,.80,.20),smoothstep(.25,.8,h)),vec3(1.35,.62,.30),smoothstep(.6,1.,q));
   A=mix(A,g*c*(uBt.x<0.?1.25:1.15),lf*min(1.,abs(uBt.x)*(.75+.5*q)));}

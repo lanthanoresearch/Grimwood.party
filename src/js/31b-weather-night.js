@@ -30,6 +30,9 @@ const WX_NAMES = ['Changing', 'Clear', 'Rain', 'Storm', 'Fog', 'Snow', 'Blizzard
 /* what each is like, in a line under the choice (94-play-flow) */
 const WX_SAY = ['It can turn during the night: clear, rain, fog or a storm.', 'Dry, with some moon between the clouds.', 'Soft, steady rain without thunder. It hides quiet sounds.',
   'Lightning, thunder and hard gusts that drive the rain sideways. A torch goes out after two to four minutes in the open.', 'Thick fog. Nobody sees far.'];
+/* the same choices in winter, and its own two */
+const WX_SAYW = {0: 'It can turn during the night: clear, snow, a blizzard or icy fog.', 1: 'Dry and frosty, with some moon.', 2: 'Cold rain with snow in it.', 4: 'Thick icy fog. Nobody sees far.', 5: 'It snows most of the night and fills your tracks.', 6: 'Thick snow in a hard wind. It gets cold fast and hides you.'};
+const wxSay = (sea, wx) => sea && WX_SAYW[wx] || WX_SAY[wx] || (sea ? WX_SAYW : WX_SAY)[0];
 const WXN = {
   T: null, n: 0, seg: [], calm: [], hush: [], bolts: [], choice: 0,
   force: null,                         // tests: {w, r, f, s, calm, wet, fl, ...} over the schedule

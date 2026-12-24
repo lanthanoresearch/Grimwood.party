@@ -102,7 +102,7 @@ function orbPlace(dt, near) {
   for (const s of [-.22, .22]) r = min(r, max(r * .72, orbRoom(OC.aim, orbDir(OC.y + s, max(ORB_DN, OC.p + OC.pp)), OC.d)) + .5);
   OC.c = r < OC.c ? max(damp(OC.c, r, 16, dt || 1), min(OC.c, r)) : damp(OC.c, r, 3.2, dt || 1);
   const hard = orbRoom(OC.aim, D, OC.c); if (hard < OC.c) OC.c = max(.5, hard);
-  const cam = madd(OC.aim, D, -OC.c), w = waterAt(cam[0], cam[2]), g = max(terrainH(cam[0], cam[2]) + .22, w != null ? w + .12 : -1e9);
+  const cam = madd(OC.aim, D, -OC.c), w = waterAt(cam[0], cam[2]), g = max(terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .22, w != null ? w + .12 : -1e9);
   if (cam[1] < g) cam[1] = g;
   CAMV.hide = null; CAMV.nearR = G.phase == 'play' && !G.winner ? 1.15 : clamp(OC.c * .72, 1.15, 2.6);   // (in the night, only leaves at the lens part, as in play)
   return [cam, norm(sub(OC.aim, cam))];
@@ -130,7 +130,7 @@ function orbFlight(dt) {
   const low = lerp(F.p, B.p, hump ? smooth(.35, .65, u) : u);
   OC.p = lerp(low, -1.553, h); OC.y = F.y + wrapA(B.y - F.y) * (hump ? smooth(.1, .9, u) : F.d > B.d ? smooth(.2, 1, u) : smooth(0, .8, u));
   OC.d = OC.c = d; OC.high = h;
-  const D = orbDir(OC.y, OC.p), cam = madd(OC.aim, D, -d), g = terrainH(cam[0], cam[2]) + .3; if (cam[1] < g) cam[1] = g;
+  const D = orbDir(OC.y, OC.p), cam = madd(OC.aim, D, -d), g = terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .3; if (cam[1] < g) cam[1] = g;
   CAMV.hide = null; CAMV.nearR = lerp(2.4, 7, smooth(3, 14, d));   // down through the branches: they part before the lens
   if (F.t >= F.T) { OC.fly = null; OC.yT = OC.y; OC.pT = OC.p = B.p; OC.dT = B.d; OC.pp = 0; const f = F.done; f && f() }
   return [cam, norm(sub(OC.aim, cam))];

@@ -166,9 +166,9 @@ if (on('ice')) {   /* the winter wood (docs/work/seasons.md) */
   const r = JSON.parse(E(`(()=>{const o={n:0,at:[0,0]},me=G.me,ice=NATS.filter(n=>n.k=='ice');o.n=ice.length;o.pl=ice.map(n=>n.pl.length);const N=ice[0];
     /* over a plate by the bank, then standing in the shallows */
     const p=N.pl.find(p=>{const d=waterAt(p[0],p[1])-terrainH(p[0],p[1]);return d>.15&&d<.6})||N.pl[0];__on(SPANS[0],1);me.pos=[p[0],surf(p[0],p[1],1e4),p[1]];me.vel=[0,0,0];me.ground=true;me.cold=0;me.en=100;
-    let t=0;for(;t<30*20;t++){me.pos[0]=p[0];me.pos[2]=p[1];me.state='ok';__frame(1/30,{});coldStep(me,1/30)}o.broke=p[4];o.chl=me.cold;o.wire=(packEnt(me).xr||[])[10];o.en=me.en;
+    let t=0;for(;t<30*20;t++){me.pos[0]=p[0];me.pos[2]=p[1];me.state='ok';__frame(1/30,{})}o.broke=p[4];o.chl=me.cold;o.wire=(packEnt(me).xr||[])[10];o.en=me.en;
     /* a page that joins now */ const X=JSON.parse(JSON.stringify(spansPack())),was=N.pl.map(q=>q[4]).join('');for(const q of N.pl)q[4]=0;spansUnpack(X);o.same=N.pl.map(q=>q[4]).join('')==was;
-    /* out of it, by a fire */ __on(SPANS[0],1);const F=fireP(FIRES()[0]);let c=0;for(;c<30*90&&me.cold>.05;c++){me.pos=[F[0]+1.6,surf(F[0]+1.6,F[2],F[1]+1),F[2]];__frame(1/30,{});coldStep(me,1/30)}o.dry=c/30;return JSON.stringify(o)})()`));
+    /* out of it, by a fire */ __on(SPANS[0],1);const F=fireP(FIRES()[0]);let c=0;for(;c<30*90&&me.cold>.05;c++){me.pos=[F[0]+1.6,surf(F[0]+1.6,F[2],F[1]+1),F[2]];__frame(1/30,{})}o.dry=c/30;return JSON.stringify(o)})()`));
   check('every wood has cold shallows with ice', r.n > 0 && r.pl.every(n => n > 6), `${r.n}: ${r.pl} plates`); check('ice breaks underfoot', r.broke == 1); check('the cold comes in while you stand in it', r.chl > .2 && r.wire > .2, `${r.chl.toFixed(2)} after 20 s, stamina ${r.en.toFixed(0)}`); check('  and leaves you again by a fire', r.dry < 89, `${r.dry.toFixed(0)} s`); check('someone who joins later has the same ice', r.same);
 }
 if (on('heavy')) {

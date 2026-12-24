@@ -127,7 +127,7 @@ function presetSum(s) {
 function presetCard(s, name) {
   const o = s.opt || {}, M = MODES[s.mode] ? s.mode : 'classic', own = ownTxt(s), tg = ['Weak', '', 'Tough', 'Ridiculous'][o.tough ?? 1] || '', nm = setMon(s);
   const c = el('span', 'pcd'), th = el('span', 'pth sky'), t = el('span', 'pct'), m = el('span', 'pcm'), w = el('span', 'pcw');
-  th.dataset.d = o.dark ?? 1; th.dataset.w = o.wx | 0; th.innerHTML = skyArt(o.map ?? 1);
+  th.dataset.d = o.dark ?? 1; th.dataset.w = o.wx | 0; th.dataset.s = skyMo(moOf(o)); th.innerHTML = skyArt(o.map ?? 1);
   m.innerHTML = artSvg(MODE_ART[M], 56, 36, 'ti'); m.append(el('span', null, M == 'obj' ? own : [MODES[M].n, own.replace(/ (?=min\b)/, '\u00a0')].filter(Boolean).join(', ')));
   const bit = (ic, x, say) => { const b = el('span'); b.innerHTML = ic; b.append(x); b.setAttribute('aria-label', say); w.append(b) };
   bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); if (moSay(o)) bit('', moPick(o) ? moSay(o) : 'Real date', ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(s.max || 8), (s.max || 8) + ' players');

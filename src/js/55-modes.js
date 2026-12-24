@@ -352,6 +352,8 @@ function modeAI(e, A, I, face, scan, dt) {
     if (A.warm) {
       const lit = nearFire(e.pos, 900), dark = e.lt && e.lt.k == 'torch' && e.lt.lit ? nearFire(e.pos, 260, 0) : null;
       const dl = lit ? hypot(lit.x - e.pos[0], lit.z - e.pos[2]) : 1e9, b = dark && hypot(dark.x - e.pos[0], dark.z - e.pos[2]) < dl - 100 ? dark : lit;
+      /* any other fire that is nearer (55e WARMS) */
+      const w = nearWarm(e.pos, 900); if (w && (!b || hypot(w[0] - e.pos[0], w[2] - e.pos[2]) < hypot(b.x - e.pos[0], b.z - e.pos[2]) - 8)) { A.why = 'warm'; if (dist2(w, e.pos) > 2.8) go(e, I, w, c > .7 && e.en > 25, 2.2); else face(w, .2); return true }
       if (b) {
         const p = fireP(b); A.why = 'warm';
         if (b === dark) { if (dist2(p, e.pos) > 1.9) go(e, I, p, c > .7 && e.en > 25, 1.4); else { face(p, .1); I.use = 1 } return true }

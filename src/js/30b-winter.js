@@ -137,7 +137,7 @@ function* snowCapG(m, th, cell, ice) {
   return m;
 }
 /* how thick it lies on what (metres; the size of a cell): the rest get only the shader's thin cover */
-const WIN_CAP = {cabin: [.2, .14, .5], barn: [.22, .22, .45], wreck: [.13, .1], camp: [.1, .09], p_car: [.13, .1], p_carFlip: [.12, .1], p_outhouse: [.14, .08, .5], p_stand: [.12, .09, .4], p_tower: [.16, .16, .5], p_picnic: [.09, .06], p_bench: [.07, .05],
+const WIN_CAP = {cabin: [.2, .14, .5], house: [.2, .15, .5], p_silo: [.15, .12, .4], p_wagon: [.07, .07], p_tractor: [.07, .06], p_pickup: [.11, .09], p_scare: [.04, .04], p_cross: [.04, .035], barn: [.22, .22, .45], wreck: [.13, .1], camp: [.1, .09], p_car: [.13, .1], p_carFlip: [.12, .1], p_outhouse: [.14, .08, .5], p_stand: [.12, .09, .4], p_tower: [.16, .16, .5], p_picnic: [.09, .06], p_bench: [.07, .05],
   p_well: [.11, .07, .4], p_woodpile: [.1, .07], p_hay: [.11, .07], p_fireCold: [.05, .06], p_grave: [.05, .035], p_fence: [.045, .04], p_fenceB: [.045, .04], p_lamppost: [.05, .05], p_lampdead: [.05, .05], lamp: [.06, .07], p_sign: [.03, .03]};
 
 /* ---------- the work, in pieces ---------- */
@@ -150,7 +150,7 @@ WIN.jobs = () => {
   M.rock = [[], [], [], []]; for (let i = 0; i < 3; i++) for (const q of [0, 1]) mk(() => rockMesh(i * 7 + 3, q ? 2 : Q === QUAL.high ? 4 : 3), m => M.rock[i][q] = m, .1);
   J.push(() => { const s = snowCap(stumpMesh(), .16, .11).build(); M.rock[3] = [s, s] }); M.log = []; for (const q of [0, 1]) mk(() => logMesh(3, q), m => M.log[q] = m, .24);
   const cap = (k, f) => J.push(function* () { const m = f(); yield; yield* snowCapG(m, ...WIN_CAP[k]); yield; M[k] = m.build() });
-  cap('cabin', cabinMesh); cap('barn', barnMesh); cap('wreck', winCar); cap('lamp', lampMesh); cap('camp', campMesh);
+  cap('cabin', cabinMesh); cap('barn', barnMesh); cap('house', farmhouseMesh); cap('wreck', winCar); cap('lamp', lampMesh); cap('camp', campMesh);
   for (const k in PT) if (WIN_CAP['p_' + k]) cap('p_' + k, PT[k].mesh || winCar);
   M.br = [[], [], []]; for (const k of [0, 1, 2]) for (const q of [0, 1]) mk(() => { WIN.bare = 1; try { return branchMesh(k, q) } finally { WIN.bare = 0 } }, m => M.br[k][q] = m);
   J.push(() => frostDraw(scrAsp()));   // the frost on the view (55e)

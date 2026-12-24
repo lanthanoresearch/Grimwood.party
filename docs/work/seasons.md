@@ -4,8 +4,12 @@ A switch for the season when a game is set up, and a world that is consistent wi
 snow in a great green forest and ice and stuff."
 
 ## The switch
-- **Season: Summer / Winter** (a first version with these two; Autumn after, on the same system, when the two are flawless) in the
-  game's setup, beside Weather. Default Summer: the woods as they are now. The public game takes turns between them once winter is good.
+- **Month** in the game's setup, above Weather: January to December, or the real date (owner messages 255 to 259). `setup.opt.mo`: 1..12, or 0
+  for the real date, which the host writes into `opt.md` when the game starts. Default July: the woods as they always were.
+  December, January and February are winter. June, July and August are summer. The six months between are summer in everything that plays
+  (no cold, no snow, no ice, no tracks) and only look different: leaves turn or come out, some have fallen, grass is brown, and in March
+  and November the leafy trees and the brush stand bare (`19b-between`).
+- The public game, the menu's picture and a player who never touches the month always have summer.
 - The weather choices belong to the season. Summer: what there is today (clear, rain, storm, fog, changing). Winter: clear and
   cold, snow, blizzard, sleet or cold rain, freezing fog, changing. Switching the season swaps the list; a choice the other
   season lacks falls back to Changing. Shown to everyone in the lobby and in the open games list, saved with the game's setup.
@@ -22,7 +26,7 @@ snow in a great green forest and ice and stuff."
   signs, fire rings, stumps. Icicles on eaves. Real colour: blue in moonlight, warm by fire, never flat white, never
   glowing; snow light makes a winter night a little brighter, and it still follows darkness.md.
 - **Water**: ice on still water and along the banks (the thin ice in 88d, switched on with ICE.on), rapids open and dark, thick
-  ice on ponds that bears a person and not the creature, waterfalls with ice at the sides. Cold water is dangerous (e.chl).
+  ice on ponds that bears a person and not the creature, waterfalls with ice at the sides. Cold water is dangerous (e.cold).
 - **Snow in the air**: flakes with the wind and depth, thick in a blizzard, seen in the light of torch and moon; settles on
   shoulders and hats and melts by a fire; none under a roof. Cheap (vertex ids, as the rain).
 - **Life**: breath in the cold air for people and animals, colder skin tones, no crickets, frogs or fireflies; winter animals only
@@ -63,9 +67,14 @@ snow in a great green forest and ice and stuff."
 - `34e-winter-life` breath, colder skin, snow on shoulders, the falling snow, hollows under who lies in it. `88e` pond ice and sounds.
 - `20f-tracks` footprints: a ring of 12000 marks, drawn into a 3 cm picture round the camera and a coarse one for afar; the ground reads
   them as dents. Falling snow fills them, by the weather table. Late joiners get the newest 2500.
-- `88f-winter-play` slower and louder in deep snow, the cold, AI that warms itself, follows tracks and stays off pond ice.
-- The open woods (public game) change season every two hours.
-- **Making winter** (`winJobs`, `winTick` in 30b): about a hundred jobs, the longer ones as generators that stop at every `yield`, so no
+- `88f-winter-play` slower and louder in deep snow, AI that warms itself, follows tracks and stays off pond ice.
+- `55e-cold` the cold, one system for every mode: `e.cold`, 0 to 1.25. Only in winter; harder in Survive the night and in Last man standing
+  without a monster. Standing still in a shirt it takes about ten minutes to be chilled through, then four more to die of it; walking, a
+  burning torch, warm clothes, a roof and above all a fire hold it off. Nothing says so in words: breath, shivering (others see it),
+  a paler view, frost growing in from the edges (a shader, FROST_GLSL in 20d), dull sound, less breath, slower legs. Who dies of it sinks
+  down: no blood, no wound, no cry; frost lies on the body.
+  What warms is known in one place, `warmAt()`, from the lists in `WARMS`: a new kind of fire is `WARMS.push(() => [[x, y, z], ...])`.
+- **Making winter** (`WIN.jobs`, `winTick` in 30b): about a hundred jobs, the longer ones as generators that stop at every `yield`, so no
   step holds up a frame. `WIN.q` lets 22b and 22c hand over how a bridge or log is made instead of making it. The car is not carved again.
 - **Measured** (busy machine, software renderer): low quality 844x390, winter frame against summer 5 to 12 % more processor time over four
   places; ten AI nights in each season: 40 % of people lost in both, the first after 169 s in summer and 163 s in winter.
