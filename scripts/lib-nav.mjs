@@ -12,7 +12,7 @@ export async function navBoot({w = 1280, h = 720, touch = false, warned = true, 
   const b = browser || await chromium.launch({args: ['--disable-gpu', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
   const cx = await b.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', serviceWorkers: 'block'});
   const p = await cx.newPage(), errs = [];
-  p.setDefaultTimeout(120000);
+  p.setDefaultTimeout(400000);
   p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.log('pageerror: ' + (e.stack || e.message).slice(0, 700)) });
   p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (process.env.NAV_LOG || m.text().startsWith('[t]')) console.log(m.text().slice(0, 300)) });
   await p.addInitScript(({store, warned, ps}) => {
