@@ -336,7 +336,8 @@ function nearFire(p, R, lit = 1) {
 }
 /* how fast the cold comes (s from warm to frozen through): six minutes in the open, fifteen with a burning torch;
    by a fire it goes in under twenty seconds */
-const coldOn = () => false;   // (nobody freezes until there is a winter: owner messages 255, 256, 286)
+const COLD = {win: 0}, winterOn = () => COLD.win > 0;
+const coldOn = () => winterOn() && (!!modeOf().cold || lastCold());
 /* Last man standing without a monster (55b lastCold): it grows all night. After ten minutes no fire warms you any more, only
    slows it, and by about a quarter of an hour the last of them give in, each at a time of their own (never two at once) */
 const coldG = () => lastCold() ? G.t / 600 : 0;
