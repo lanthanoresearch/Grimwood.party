@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="dc2b6ea42541">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="60d93b540727">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -2590,7 +2590,12 @@ function oops(k,x){const m=String(x&&x.message||x),key=k+'|'+m,o=OOPS.get(key)||
 function fenced(k,f,a,b,c,d){try{return f(a,b,c,d)}catch(x){oops(k,x)}}
 /* GL helpers */
 let gl;
-function prog(vs,fs,defs=''){const h='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;\n'+defs.split(',').filter(Boolean).map(d=>'#define '+d+'\n').join('');
+/* what some graphics cards do with a sum the standard leaves open (a power of a negative number, however slightly) is hand
+   back 'not a number', and one such dot goes through the glow and blacks out half the screen. So: no pow() of anything
+   below nothing, squares by multiplying (P2), and badF: is this number none, or endless? (asked of its bits: a card told
+   to hurry may skip isnan) */
+const SAFE='float P2(float x){return x*x;}bool badF(float x){return(floatBitsToUint(x)&0x7f800000u)==0x7f800000u;}\n#define pow(a,b) pow(max(a,1e-20),b)\n';
+function prog(vs,fs,defs=''){const h='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;\n'+defs.split(',').filter(Boolean).map(d=>'#define '+d+'\n').join('')+SAFE;
  const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,h+s);gl.compileShader(o);gl.attachShader(p,o);p['s'+t]=o}
  ['aP','aN','aU','aE','iP','iQ','iS','aW','aI','aR'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)+gl.getShaderInfoLog(p['s'+gl.VERTEX_SHADER])+gl.getShaderInfoLog(p['s'+gl.FRAGMENT_SHADER]));
@@ -3082,15 +3087,20 @@ function carMeshOf(g) {
   for (let i = 0; i < M.i.length; i += 3) {
     if (cut.some(t => i >= t[1] && i < t[2])) continue; if (g & 4 && M.v[M.i[i] * 12 + 10] == 22) continue;   /* (all the glass is out) */
     for (let k = 0; k < 3; k++) { const j = M.i[i + k]; let n = at.get(j); if (n == null) { const v = M.v.slice(j * 12, j * 12 + 12); if (F && carCrush(v)) F.add(o.n); n = o.vt([v[0], v[1], v[2]], [v[3], v[4], v[5]], v[6], v[7], v[8], v[9], v[10], v[11]); at.set(j, n) } o.i.push(n) } }
-  /* what was bent gets its light from how it lies now */
-  if (F) { const N = new Map(); for (let i = 0; i < o.i.length; i += 3) { const T = [o.i[i], o.i[i + 1], o.i[i + 2]]; if (!T.some(t => F.has(t))) continue; const p = T.map(t => o.v.slice(t * 12, t * 12 + 3)), n = cross(sub(p[1], p[0]), sub(p[2], p[0])); for (const t of T) if (F.has(t)) N.set(t, add(N.get(t) || [0, 0, 0], n)) }
-    for (const [t, n] of N) { const l = len(n); if (l > 1e-9) for (let k = 0; k < 3; k++) o.v[t * 12 + 3 + k] = n[k] / l } }
+  if (F) relight(o, F);
   return o;
 }
-function carCrush(v) {
-  const [x, y, z] = v, a = abs(x); if (y < .935 || a > .86 || z < CARB.cab0 - .03 || z > CARB.cab1 + .02) return false;
-  const t = min(1, (y - .93) / .44), top = .985 + .035 * sin(x * 7 + 1) * cos(z * 6) - .045 * exp(-((x * x + (z + .3) ** 2) * 5)) + .02 * sin(z * 17 + x * 11) + max(0, y - 1.35) * .9;   /* (the roof stays above its lining) */
-  v[1] = .93 + (top - .93) * t; const k = 1 + .16 * t; v[0] = x * k + Math.sign(x) * sin(t * PI) * .05 + .012 * sin(z * 13); v[2] = z + .05 * t * sin(x * 5) + sin(t * PI) * .06 * Math.sign(z + .3); return true;
+/* a point of a roof that was caved in. y0: from where up it bends, h: how high it was, top: how high it is now, w: half its width, z0, z1: its ends, zc: where the blow fell, li: under what the lining is */
+const CRUSH_CAR = {y0: .93, h: .44, top: .985, w: .86, z0: CARB.cab0 - .03, z1: CARB.cab1 + .02, zc: -.3, li: 1.35, lk: .9};
+function carCrush(v, C = CRUSH_CAR) {
+  const [x, y, z] = v, a = abs(x); if (y < C.y0 + .005 || a > C.w || z < C.z0 || z > C.z1) return false;
+  const t = min(1, (y - C.y0) / C.h), top = C.top + .035 * sin(x * 7 + 1) * cos(z * 6) - .045 * exp(-((x * x + (z - C.zc) ** 2) * 5)) + .02 * sin(z * 17 + x * 11) + max(0, y - C.li) * C.lk;   /* (the roof stays above its lining) */
+  v[1] = C.y0 + (top - C.y0) * t; const k = 1 + .16 * t; v[0] = x * k + Math.sign(x) * sin(t * PI) * .05 + .012 * sin(z * 13); v[2] = z + .05 * t * sin(x * 5) + sin(t * PI) * .06 * Math.sign(z - C.zc); return true;
+}
+/* what was bent gets its light from how it lies now (F: the points that moved) */
+function relight(o, F) {
+  const N = new Map(); for (let i = 0; i < o.i.length; i += 3) { const T = [o.i[i], o.i[i + 1], o.i[i + 2]]; if (!T.some(t => F.has(t))) continue; const p = T.map(t => o.v.slice(t * 12, t * 12 + 3)), n = cross(sub(p[1], p[0]), sub(p[2], p[0])); for (const t of T) if (F.has(t)) N.set(t, add(N.get(t) || [0, 0, 0], n)) }
+  for (const [t, n] of N) { const l = len(n); if (l > 1e-9) for (let k = 0; k < 3; k++) o.v[t * 12 + 3 + k] = n[k] / l }
 }
 /* ===== The things people hold, as real models (owner message 196): shotgun, revolver, axe, crowbar, pitchfork, flashlight, torch =====
    assets/models/gear.bin holds the shapes, gear_c.webp their colours, gear_n.webp their slope, roughness and metal, all made by
@@ -3132,7 +3142,7 @@ function gearParse(buf, P) {
     const m = new Mesh(), n = h.nv, p = new Uint16Array(buf, o, n * 3), u = new Uint16Array(buf, o += n * 6, n * 2), I = new Uint16Array(buf, o += n * 4, h.ni), N = new Int8Array(buf, o += h.ni * 2, n * 3); o += n * 3; o += 3 & -o;
     for (let i = 0; i < n; i++) m.vt([0, 1, 2].map(k => h.lo[k] + p[i * 3 + k] / 65535 * (h.hi[k] - h.lo[k])), N[i * 3] || N[i * 3 + 1] || N[i * 3 + 2] ? [N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127] : [0, 1, 0]/* (a point that faces nowhere lit up like a hole in the picture) */, u[i * 2] / 65535, u[i * 2 + 1] / 65535, 1, 0, GEARM + P.at + h.page);
     m.i = Array.from(I); if (h.k == 'flash') m.tube([[0, 0, .1195], [0, 0, .1202]], [.0242, .0242], 20, 25, {ur: 1, cap: 25}); if (h.k == 'bed') bedSoft(m);
-    if (P.f == 'house') { GEARC.set(h.k, m); PIECES.delete(h.k) }   /* (what the creature takes apart: 88g) */
+    if (P.f == 'house' || P.f == 'farm') { GEARC.set(h.k, m); PIECES.delete(h.k); vehNew(h.k) }   /* (what the creature takes apart: 88g) */
     MS[P.k(h.k)] = Object.assign(m.build(), {box: [h.lo, h.hi]});
   }
 }
@@ -3496,7 +3506,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     if(e.state=='kill'){const k=smooth(0,.35,at);let g;if(e.kv==0)g=CR([sg*(.22+.02*sin(at*21)),-.10+.10*smooth(.4,1.1,at),.98-.22*smooth(1.8,2.3,at)]);else if(e.kv==1){const r=smooth(2.0,2.42,at),j=.03*sin(at*24)*smooth(1.2,1.9,at)*(1-r);g=CR([sg*(.10+.62*r+j),(i?-.30:.20)+(i?-.12:.14)*r,.92-.1*r])}else g=i?[e.kp[0],e.kp[1]+.14,e.kp[2]]:[e.kp[0]+lf[0]*.55-fw[0]*.2,gy(e.kp[0]+lf[0]*.55,e.kp[2]+lf[2]*.55)+.17,e.kp[2]+lf[2]*.55-fw[2]*.2];
       /* the hands go to the person where they are (one each side of the chest) and take hold there; only then do they lift them into the hold, so the body is picked up by the hands rather than dragged through the air to meet them */
       if(e.kv!=2){/* where the chest was as the grab began, kept: reaching for the chest the hold is already moving would chase it (the hands drag it down, then fling it) */if(this.kcV!==e.vic||at<.02){const V=G_ents_vic(e),vc=V&&V.rig.w&&V.rig.w.che;this.kcV=e.vic;this.kcP=vc?mul(vc,1/(this.k||1)):null}const q=this.kcP;if(q){const rw=1-smooth(.3,.85,at);g=mix3(g,add(q,mul(lf,sg*.17)),rw)}}
-      t=mix3(t,g,k*(1-smooth(a.len-.5,a.len,at)));hd=[0,0,1]}
+      /* (another page can know of the kill a moment before it knows the movement: then there is no length, and it made the arm, and whoever hung from it, not a number for good; owner msgs 199, 200, 204) */t=mix3(t,g,a.len?k*(1-smooth(a.len-.5,a.len,at)):k);hd=[0,0,1]}
     if(e.carry){const big=e.carry=='boulder';if(big||i==1)t=mix3(t,CR([sg*(big?.22:.4),big?.3:-.1,.5]),1-qd*.0)}
     if(a.n=='throw'){const q0=smooth(0,.2,at)*(1-smooth(.22,.34,at)),q=smooth(.22,.34,at)*(1-smooth(.5,.85,at));if(e.carryBig||i==1)t=mix3(mix3(t,CR([sg*.3,.95,-.25]),q0),CR([sg*.16,.1,1.0]),q)}
     if(a.n=='bash'){/* a club: up over the shoulder, then down and through */const L=a.len/.8,q0=smooth(0,.2*L,at)*(1-smooth(.22*L,.32*L,at)),q=smooth(.22*L,.32*L,at)*(1-smooth(.48*L,.78*L,at));if(e.carryBig||i==1)t=mix3(mix3(t,CR([sg*.34,1.0,-.3]),q0),CR([sg*.1,-.45,1.15]),q)}
@@ -4151,7 +4161,7 @@ vec3 mapG(vec2 u,vec2 sl,vec3 Ng){vec3 dx=dFdx(vP),dy=dFdy(vP);vec2 ux=dFdx(u),u
  vec3 g=-((r1*ux.x+r2*uy.x)*sl.x+(r1*ux.y+r2*uy.y)*sl.y)/(abs(dt)<1e-14?1e-14:dt);return g*min(1.,1.2/max(.001,length(g)))*smoothstep(.04,.25,dot(Ng,normalize(uCam-vP)));}/* (nothing at the very rim, where one pixel spans the whole fold) */
 /* anisotropic highlight for hair: strands run along T */
 vec3 hairSpec(vec3 P,vec3 T,vec3 A,float sh){vec3 V=normalize(uCam-P);vec3 o=vec3(0);
- {vec3 H=normalize(V+uSunD);float th=dot(T,H);float s=pow(max(0.,sqrt(max(0.,1.-th*th))),70.)*.05+pow(max(0.,sqrt(max(0.,1.-pow(dot(T,normalize(H+T*.25)),2.)))),24.)*.06*length(A)*1.4;if(uSunS>.5)o+=uSunC*s*sh*wxMoon(P)*shSun(P,normalize(vN));/* only as much moon as gets through the clouds and the trees */}
+ {vec3 H=normalize(V+uSunD);float th=dot(T,H);float s=pow(max(0.,sqrt(max(0.,1.-th*th))),70.)*.05+pow(max(0.,sqrt(max(0.,1.-P2(dot(T,normalize(H+T*.25)))))),24.)*.06*length(A)*1.4;if(uSunS>.5)o+=uSunC*s*sh*wxMoon(P)*shSun(P,normalize(vN));/* only as much moon as gets through the clouds and the trees */}
  lKn(P);for(int i=0;i<uNL;i++){if(i>3)break;vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;L=normalize(L);float at=lAt(i,d2,r);vec3 H=normalize(V+L);float th=dot(T,H);float s=pow(max(0.,sqrt(max(0.,1.-th*th))),70.)*.10;o+=uLC[i]*at*s*max(0.,dot(normalize(vN),L)+.3);}
  return o;}
 void main(){
@@ -4223,7 +4233,7 @@ void main(){
     A*=in_*(ut?mix(.55,1.,smoothstep(11.,3.,h)):mix(.45,1.,smoothstep(7.,1.5,h)));ao*=in_;sp*=in_;}
    else{/* the tongue: soft, a line down its middle, paler towards the tip, dark at the sides and at the root */
     in_=mix(.05,.75,op)*smoothstep(.0185,.0085,abs(p.x))*smoothstep(.078,.128,p.z);
-    A=mix(vec3(.23,.070,.062),vec3(.33,.125,.110),smoothstep(.10,.13,p.z))*(.82+.36*v3(p*1300.))*(1.-.35*exp(-pow(p.x/.0014,2.)));A*=in_;ao*=in_;R=.38;sp=.07*in_;g=nz3(p*1500.)*.5;}}
+    A=mix(vec3(.23,.070,.062),vec3(.33,.125,.110),smoothstep(.10,.13,p.z))*(.82+.36*v3(p*1300.))*(1.-.35*exp(-P2(p.x/.0014)));A*=in_;ao*=in_;R=.38;sp=.07*in_;g=nz3(p*1500.)*.5;}}
   else if(M==4){bool far_=false;/* lashes: vF.x along the lid (a tenth of a metre), vF.y root to tip; single hairs, drawn together in little points */
    if(vF.y+vF.x<=0.)discard;float q=vF.x*(uFem>.5?290.:230.),id=floor(q),h1=v3(vec3(id*3.71,1.5,.5)),h2=v3(vec3(id*5.13,7.5,.5)),y=vF.y;
    bool low=p.y<${HUMEYE.L.c.split(',')[1]}-.001;/* (further off than single hairs can be told apart they are one soft dark line along the lid, or they broke up into dots) */
@@ -4322,7 +4332,7 @@ void main(){
     vec3 nr=normalize(vNr);float ss=smoothstep(.05,.025,abs(nr.z))*step(.4,nr.x*sign(p.x))*step(p.y,.98);A*=1.-.4*ss;g+=vec3(0.,0.,ss*.6);
     /* cloth, not tights: creases behind and over the knees, folds stacked above the boots, wrinkles fanning from the
        crotch, a cargo pocket with its flap on the outside of each thigh, slanted front pockets, a belt line */
-    float kn=exp(-pow((p.y-.52)/.055,2.)),cr=sin(p.y*230.+fb(p*28.)*7.)*kn;
+    float kn=exp(-P2((p.y-.52)/.055)),cr=sin(p.y*230.+fb(p*28.)*7.)*kn;
     float an=smoothstep(.36,.27,p.y)*smoothstep(.17,.22,p.y),ab=sin(p.y*300.+fb(p*40.)*5.)*an;
     float ct=smoothstep(.9,.8,p.y)*smoothstep(.68,.78,p.y)*smoothstep(.07,.02,abs(abs(p.x)-.05)),cw=sin((p.y-abs(p.x)*1.6)*320.)*ct;
     g+=vec3(0.,cr*.55+ab*.7+cw*.4,0.);A*=1.-.16*max(cr,0.)-.2*max(ab,0.)-.12*max(cw,0.);
@@ -4407,7 +4417,10 @@ void main(){
    +A*vec3(.38,.26,.22)*(uAmU*ao*2.);
 #endif
  }else c=lit(vP,N,gN,A,R,ao,tr,sp);
- o=vec4(c+xs*ao+em,1.);
+ c+=xs*ao+em;/* whatever goes wrong in here on some graphics card (a number that is not one spreads through the glow and blacks
+    out everyone near), a person is still there to be seen: plain, in the light where they stand (owner msgs 199, 200) */
+ if(badF(c.x+c.y+c.z)){c=vec3(.10,.085,.07)*(uAmU+uAmD)*.5;vec3 q=lit(vP,normalize(uCam-vP+vec3(0.,.001,0.)),vec3(0.,1.,0.),vec3(.10,.085,.07),.9,1.,0.,0.);if(!badF(q.x+q.y+q.z))c=q;}
+ o=vec4(min(c,vec3(200.)),1.);
 #endif
 }`;
 /* ===== Cloth that hangs (docs/work/gear.md: cloth follows the body, never a rigid sheet, also in ragdoll and death) =====
@@ -9961,7 +9974,7 @@ function propCollide(p, rad, n) {
     if (p[1] > P.y + T.r * 4 + 2) continue;
     let [u, w] = pL(P, p[0], p[2]), ch = 0;
     if (T.cf) { const q = T.cf(u, w, p[1] - P.y, rad); if (q) { [u, w] = q; ch = 1 } }   /* a shape of its own: 22e */
-    for (const q of P.k == 'car' ? carCol(P) : T.col) {
+    for (const q of carCol(P)) {
       if (Array.isArray(q)) {
         const [cx, cz, hx, hz, top, walk, step = .35] = q;
         if (walk && p[1] > P.y + top - step) continue;          /* standing on it */
@@ -9991,7 +10004,7 @@ function propSurf(x, z, y, h) {
     const T = PT[P.k], [u, w] = pL(P, x, z);
     if (P.k == 'car') { const c = carStand(u, w, carThing && y < P.y + 1.55, carG(P)); if (c != null) { const t = P.y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
     if (T.sf) { const c = T.sf(u, w, y - P.y); if (c != null && P.y + c > h) { h = P.y + c; k = T.sk || 'metal' } }
-    for (const q of T.col) {
+    for (const q of carCol(P)) {
       if (!Array.isArray(q) || !q[5]) continue;
       const [cx, cz, hx, hz, top] = q; if (q[7] && (lowOf() < 1 ? y < P.y + top - .12 : y + lowOf() < P.y + q[7])) continue;   /* lying under it, not on it */
       if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = P.y + top; if (y > t - .7 && t > h) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
@@ -10012,7 +10025,7 @@ function propHit(p, rad, feet, thru) {
     const [u, w] = pL(P, p[0], p[2]);
     if (P.k == 'car' || P.k == 'carFlip') { if (P.k == 'car' ? carIn(u, y, w, rad, carG(P)) : carIn(-u, 1.42 - y, w, rad)) return true; continue }   /* its windows are open (02c) */
     if (T.hf && T.hf(u, w, y, rad, feet == null ? null : feet - P.y)) return true;
-    for (const q of T.col) {
+    for (const q of carCol(P)) {
       if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && !(q[7] && y < q[7] - rad * .5) && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;
     }
@@ -11481,7 +11494,7 @@ const CMF=`in vec2 v;out vec4 o;uniform sampler2D uC,uD,uNo;uniform float uPud;u
 float lz(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 ${fogGLSL()}${mirrorGLSL()}/* mist holds what light the sky has, more toward the moon */
 vec3 fogCol(vec3 r){float mm=max(dot(r,uMD),0.);return uFC*(1.+uGf.z*.9+uGf.w*.3)*(1.25+.5*max(r.y,0.)+uGz.x*(2.2*pow(mm,5.)+5.*pow(mm,40.)));}
-void main(){vec4 cA=texture(uC,v);vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=uIV*vec4(v*2.-1.,d*2.-1.,1.);vec3 P=a.xyz/a.w;vec3 r=P-uCam;float L=length(r);r/=L;float jit=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+void main(){vec4 cA=texture(uC,v);if(badF(dot(cA,vec4(1.)))){/* a dot gone wrong takes the colour of those beside it */cA=vec4(uFC,1.);for(int i=0;i<4;i++){vec4 q=texture(uC,v+uPx*vec2(i<2?float(i)*4.-2.:0.,i<2?0.:float(i)*4.-10.));if(!badF(dot(q,vec4(1.))))cA=q;}}vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=uIV*vec4(v*2.-1.,d*2.-1.,1.);vec3 P=a.xyz/a.w;vec3 r=P-uCam;float L=length(r);r/=L;float jit=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
  if(uAO>0.&&d<1.){float z=lz(d);if(z<45.){float k=0.,R=min(.09,.42/z);for(int i=0;i<8;i++){float an=(float(i)+jit)*2.4,ra=(float(i)+.5+jit*.5)/8.5;vec2 q=vec2(cos(an)*uPx.x/uPx.y,sin(an))*ra*R;float e=z-lz(texture(uD,v+q).r);float rr=ra*.42;k+=smoothstep(.02+z*.004,.12+z*.004,e)*smoothstep(1.1,.3,e);}c*=1.-uAO*k/8.*smoothstep(45.,25.,z);}}
  bool sky=d>=1.;float F=sky?500.:L;
  /* standing water: black, and a mirror of what stands round it (31d) */
@@ -11533,7 +11546,7 @@ void main(){vec2 u=v;vec2 q=v-.5;float r=length(q*vec2(1.,.82));vec2 ca=q*r*r*(.
  if(uSense>0.){vec2 e=1.5/uRes;float m=texture(uM,v).r,k=0.;for(int i=0;i<8;i++){float a=float(i)*.785;k=max(k,texture(uM,v+vec2(cos(a),sin(a))*e*2.2).r);}float gl=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;gl+=texture(uM,v+vec2(cos(a),sin(a))*e*8.).r;}c+=vec3(1.,.06,.03)*((k-m)*1.3+gl*.04+m*.10)*uSense;}
  if(uBld>0.||uHurt>0.){float b=max(uBld,uHurt*.75);float n=texture(uNo,v*vec2(1.5,1.)+vec2(0,uTime*.012)).r,n2=texture(uNo,v*4.+.3).g;float k=smoothstep(1.02-b*.75,1.3-b*.55,r*1.15+n*.62+n2*.16);c=mix(c,vec3(.30,.008,.006)*(.4+n2),clamp(k,0.,1.)*.94);c=mix(c,c*vec3(1.3,.5,.45),b*.6);}
  o=vec4(c*uFade,1.);}`;
-const BDF=`in vec2 v;out vec4 o;uniform sampler2D uC;uniform vec2 uPx;uniform float uK;void main(){vec3 s=vec3(0);s+=texture(uC,v+uPx*vec2(-1,-1)).rgb+texture(uC,v+uPx*vec2(1,-1)).rgb+texture(uC,v+uPx*vec2(-1,1)).rgb+texture(uC,v+uPx*vec2(1,1)).rgb;s+=4.*texture(uC,v).rgb+texture(uC,v+uPx*vec2(2,0)).rgb+texture(uC,v-uPx*vec2(2,0)).rgb+texture(uC,v+uPx*vec2(0,2)).rgb+texture(uC,v-uPx*vec2(0,2)).rgb;o=vec4(min(s/12.,vec3(30.))*uK,1.);}`;
+const BDF=`in vec2 v;out vec4 o;uniform sampler2D uC;uniform vec2 uPx;uniform float uK;void main(){vec3 s=vec3(0);s+=texture(uC,v+uPx*vec2(-1,-1)).rgb+texture(uC,v+uPx*vec2(1,-1)).rgb+texture(uC,v+uPx*vec2(-1,1)).rgb+texture(uC,v+uPx*vec2(1,1)).rgb;s+=4.*texture(uC,v).rgb+texture(uC,v+uPx*vec2(2,0)).rgb+texture(uC,v-uPx*vec2(2,0)).rgb+texture(uC,v+uPx*vec2(0,2)).rgb+texture(uC,v-uPx*vec2(0,2)).rgb;if(badF(s.x+s.y+s.z))s=vec3(0);o=vec4(min(s/12.,vec3(30.))*uK,1.);}`;
 
 const QUAL={low:{tex:512,ms:0,sh:1024,tsh:1024,l0:18,l1:46,R:256,ug:38,far:1,ao:.6,nl:6,res:.0225,sc:.75,tgrid:32},med:{tex:512,ms:2,sh:1536,tsh:1024,l0:28,l1:72,R:256,ug:38,far:1,ao:.75,nl:7,res:.018,sc:.85,tgrid:64},high:{tex:1024,ms:4,sh:2048,tsh:2048,l0:46,l1:110,R:256,ug:38,far:1,ao:.8,nl:8,res:.0155,sc:1,tgrid:64}};
 let Q=QUAL.high,PR={},MS={},RTs=null,IMP=null,SH={},canvas,hdrOK=true,dynScale=1,FARM=null,FART=null;
@@ -12545,13 +12558,13 @@ void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
  c+=st*s.a*smoothstep(.0,.11,-d.y);
  /* a falling star: a bright head and the line it leaves, going down and away */
  if(uShP>0.){vec3 N=normalize(cross(uShA,uShB)),M=cross(N,uShA);float L=acos(dot(uShA,uShB)),hd=smoothstep(0.,.7,uShP)*L,x=atan(dot(d,M),dot(d,uShA)),y=dot(d,N),wd=px*(.8+.5*smoothstep(hd-.05,hd,x));
-  float tl=smoothstep(hd-.34,hd,x)*step(x,hd)+exp(-pow((x-hd)/(px*2.),2.));c+=vec3(.75,.88,1.)*tl*tl*exp(-y*y/(wd*wd))*.6*smoothstep(1.,.62,uShP)*smoothstep(0.,.06,uShP)*s.a;}
+  float tl=smoothstep(hd-.34,hd,x)*step(x,hd)+exp(-P2((x-hd)/(px*2.)));c+=vec3(.75,.88,1.)*tl*tl*exp(-y*y/(wd*wd))*.6*smoothstep(1.,.62,uShP)*smoothstep(0.,.06,uShP)*s.a;}
  /* there is no line where this sky meets the one above: it thins out upward, higher here and lower there, in wisps, with
     its brightest stars still showing through */
  float ab=0.;vec3 hz=vec3(0),hs_=vec3(0);
  if(d.y>-.13){vec2 hq=normalize(d.xz);float hw=texture(uNo,hq*.9+uSd.xy+uT*.0004).r*.62+texture(uNo,hq*3.7+uSd.zw+vec2(0.,d.y*1.6)).g*.38-.5;
  float up=d.y-hw*.17;ab=smoothstep(-.035,.045,up);vec3 gl=(uPa[1]*.8+uPa[2]*.45+uPa[4]*.18)*.085*exp(-max(up+.02,0.)*30.)*(1.+hw*3.);
- float wi=smoothstep(.50,.72,texture(uNo,vec2(dot(hq,vec2(.7,.7)),d.y*2.6)*2.1+uSd.wx).r)*exp(-pow((up-.02)*22.,2.));
+ float wi=smoothstep(.50,.72,texture(uNo,vec2(dot(hq,vec2(.7,.7)),d.y*2.6)*2.1+uSd.wx).r)*exp(-P2((up-.02)*22.));
  hz=gl+uPa[2]*wi*.10;hs_=(far(d,60.,.04,px*1.3)*2.2+far(d.zxy,170.,.08,px)*.8)*smoothstep(.085,.0,up)*smoothstep(-.03,.03,up);}
  float al=em*uK*smoothstep(.12,.085,d.y);
  o=vec4((mix(c,hz,ab)+hs_)*al*uGn,al*(1.-ab));}`;
@@ -12868,9 +12881,9 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  for(int i=0;i<uWRk;i++){vec4 R=uRk[i];vec2 r=p-R.xy;float d=length(r);if(d>R.z*9.)continue;vec2 fd=spd>.05?fl/spd:vec2(1,0),fq=vec2(-fd.y,fd.x);float al=dot(r,fd),ac=dot(r,fq),rr=R.z;
   float em=smoothstep(-.25,.05,R.w),sub_=smoothstep(-.5,-.05,R.w)*(1.-em),v=min(spd,4.)/3.;
   float edge=d-rr*(.95+.1*sin(atan(r.y,r.x)*5.+uTime*2.));rf+=em*exp(-edge*edge/(.03+.08*v))*(.35+.8*v*smoothstep(.5*rr,-rr,al))*(.08+.92*smoothstep(.5,2.2,spd));
-  float pil=exp(-pow((al+rr*1.1)/(rr*.7),2.)-pow(ac/(rr*1.1),2.))*(em+sub_)*v*.35;sl+=-fd*pil*(al+rr*1.1)/(rr*rr*.5)*.25;
+  float pil=exp(-P2((al+rr*1.1)/(rr*.7))-P2(ac/(rr*1.1)))*(em+sub_)*v*.35;sl+=-fd*pil*(al+rr*1.1)/(rr*rr*.5)*.25;
   float wake=smoothstep(-.2*rr,rr*.6,al)*exp(-max(al,0.)/(rr*(4.+5.*v)));float wl=rr*(1.+al/(rr*5.));
-  rf+=(em+sub_*.6)*wake*v*smoothstep(.6,2.,spd)*(exp(-pow((abs(ac)-wl)/(rr*.32),2.))*.9+exp(-ac*ac/(rr*rr*.5))*sub_*.8);
+  rf+=(em+sub_*.6)*wake*v*smoothstep(.6,2.,spd)*(exp(-P2((abs(ac)-wl)/(rr*.32)))*.9+exp(-ac*ac/(rr*rr*.5))*sub_*.8);
   sl+=fq*sign(ac)*wake*v*.06*sin(al*6./rr-uTime*5.)*(em+sub_);}
  /* ripples from the simulation, and the foam it carries */
  float sf=0.;vec2 gs=vec2(0);{vec2 u=(p-uSP.xy)/uSP.z;if(u.x>.01&&u.y>.01&&u.x<.99&&u.y<.99){float e=uSP.w/uSP.z;vec4 c=texture(uSim,u);
@@ -12945,7 +12958,7 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  vec3 sp=vec3(0);
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L);float r=uLP[i].w*1.6;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;vec3 H=normalize(V+L);float nh=max(dot(N,H),0.),nl=max(dot(N,L),0.);
   float al=max(rough*1.6,.0025)+.06/(d1+1.);al=min(al+.04/(dist*.1+1.)*0.,1.);float a2=al*al,q=nh*nh*(a2-1.)+1.,D=a2/(3.1416*q*q);float fl_=.02+.98*pow(1.-max(dot(H,V),0.),5.);
-  float at=1./(d2*.25+1.)*pow(1.-d2/(r*r),2.);if(uLD[i].w>-1.)at*=smoothstep(uLD[i].w-.1,1.,dot(-L,uLD[i].xyz))*.5+.05;sp+=uLC[i]*D*fl_*nl*at*.06*(1.-foam);}
+  float at=1./(d2*.25+1.)*P2(1.-d2/(r*r));if(uLD[i].w>-1.)at*=smoothstep(uLD[i].w-.1,1.,dot(-L,uLD[i].xyz))*.5+.05;sp+=uLC[i]*D*fl_*nl*at*.06*(1.-foam);}
  if(uClr>0.)sp*=.1;
  vec3 col=mix(under,refl,F)+sp;
  /* ripple rings catch the sky: a facet tilted by a passing ring mirrors more of it than the flat water around
@@ -14461,18 +14474,19 @@ const MSI = {glare: 0, gain: 0, vis: new Map(), t: 0};
 function irBeams(LC, parts, cam) {
   MSI.ir = 0;
   const me = G.me; if (!me || (G.phase != 'play' && G.phase != 'over')) return;
-  const k = !alive(me) ? 0 : me.mon ? (me.eye || 0) : me.nvg ? 1 : 0;
+  const k = !alive(me) ? 0 : me.mon ? (me.eye || 0) : gogOn(me) ? 1 : 0;
   if (k < .02) return;
   for (const e of hunters()) {
-    const W = e.rig && e.rig.w; if (!e.nvg || !alive(e) || e.headless || !W || !W.hea) continue;
+    const W = e.rig && e.rig.w; if (!gogOn(e) || !alive(e) || e.headless || !W || !W.hea) continue;
     const f = m3v(W.Rh, [0, 0, 1]), p = add(W.hea, m3v(W.Rh, [0, .118, .135])), d = dist(cam, p);
     if (d > 140) continue;
     MSI.ir++;
-    LC.push({p, c: [16 * k, 16 * k, 16 * k], r: 46, d: norm(add(f, [0, -.16, 0])), own: e, ir: 1});
+    LC.push({p, c: e === me ? [5, 5, 5] : [16 * k, 16 * k, 16 * k], r: 46, d: norm(add(f, [0, -.16, 0])), own: e, ir: 1});
     /* the illuminator itself, a small bright point when it faces you */
     /* the beam in the air: faint, widening, fading out (a light haze only night-vision eyes pick up) */
     const bd = norm(add(f, [0, -.16, 0]));
-    for (let i = 1; i <= 9; i++) { const t = i * 1.4, q = madd(p, bd, t), a = .011 * k * (1 - t / 14); parts.push({p: q, s: .18 + t * .42, t: 0, c: [a, a, a, 1]}) }
+    /* (not your own: you look along it, and it stood in the middle of the view as a white hole, owner message 200) */
+    if (e !== me) for (let i = 1; i <= 9; i++) { const t = i * 1.4, q = madd(p, bd, t), a = .011 * k * (1 - t / 14); parts.push({p: q, s: .18 + t * .42, t: 0, c: [a, a, a, 1]}) }
     if (e !== CAMV.hide) { const fa = smooth(.1, .95, dot(norm(sub(cam, p)), f)) * k; if (fa > .01) parts.push({p, s: .02 + d * .0022, t: 0, c: [3.5 * fa, 3.5 * fa, 3.5 * fa, 1]}) }
   }
 }
@@ -16393,6 +16407,15 @@ function slingSwap(e) {
   if (e.lt) dropItem(e, 'lt');
   e.back = null; e.tool = g; refreshHold(e); emit('snd', {n: 'cloth', p: e.pos});
 }
+
+/* goggles: on, or pushed up on the forehead (owner messages 134, 202). The same switch for everybody: the night sight button (Q),
+   Take off goggles on a controller (a tap; held, they come off), a button of their own on a touch screen. They show nothing to the dead */
+const gogOn = e => !!(e.nvg && !e.nvg.up && e.state != 'dead');
+function gogFlip(e) {
+  const g = e.nvg; if (!g) return;
+  if (g.up) delete g.up; else g.up = 1;
+  emit('snd', {n: 'click', p: e.pos, id: e.id});
+}
 /* ===== How much of everything there is (docs/work/mode-rules.md, owner message 133) =====
    Six amounts, each its own: buildings, weapons, ammunition, medical, gear and lights; 0 none, 1 few, 2 normal, 3 many,
    4 a lot (opt.nb nw na nm ng nl). A number of things in the whole woods, whatever the land and however many buildings
@@ -16706,7 +16729,7 @@ function footsteps(e,dt){if(e.mon&&e.ground)trample(e);const R=e.rig;const a=flo
 /* every open flame someone could light a torch from */
 /* (big: only a flame that fills a torch right up, a campfire or a stove) */function fireNear(e,R,big){let b=null,bd=R;const t=(p,full,y=2.2,h)=>{const d=dist2(p,e.pos);if(d<bd&&abs(p[1]-e.pos[1])<y+2.4){bd=d;b={p,full,h}}};for(const r of FIRES())t(fireP(r),1,3);if(big)return b;for(const h of hunters())if(h!==e&&h.lt&&h.lt.k=='torch'&&h.lt.lit)t(h.rig.w&&h.rig.w.haL?add(h.rig.w[h.hold[0]&&h.hold[0].r=='light'?'haL':'haR'],[0,.4,0]):h.pos,0,2.2,h);for(const i of G.items)if(i.k=='torch'&&i.lit&&!i.fly)t(madd(i.p,itAxis(i),.3),0);return b}
 function miscKeys(e,I){if(I.f&&e.lt&&!e.act&&!e.use){if(e.lt.k=='flash'){e.lt.lit=e.lt.lit?0:1;emit('snd',{n:'click',p:e.pos})}else if(e.lt.lit)e.act={k:'snuff',t:0,len:1.0,w:e.hold[0]&&e.hold[0].r=='light'?0:1}}
- if(I.g&&!e.act&&!e.use){const sl=e.tool?'tool':e.lt?'lt':null;if(sl)e.act={k:'drop',sl,t:0,len:.36,w:sl=='lt'?(e.hold[0]&&e.hold[0].r=='light'?0:1):(e.hold[1]&&e.hold[1].r=='tool'?1:0)}}if(I.x&&e.lt&&!e.act)e.act={k:'drop',sl:'lt',t:0,len:.36,w:e.hold[0]&&e.hold[0].r=='light'?0:1};if(I.n){if(e.nvg)dropItem(e,'nvg');else if(e.helm)dropItem(e,'helm')}}
+ if(I.g&&!e.act&&!e.use){const sl=e.tool?'tool':e.lt?'lt':null;if(sl)e.act={k:'drop',sl,t:0,len:.36,w:sl=='lt'?(e.hold[0]&&e.hold[0].r=='light'?0:1):(e.hold[1]&&e.hold[1].r=='tool'?1:0)}}if(I.x&&e.lt&&!e.act)e.act={k:'drop',sl:'lt',t:0,len:.36,w:e.hold[0]&&e.hold[0].r=='light'?0:1};if(I.q&&e.nvg&&!e.act&&!e.use)gogFlip(e);if(I.n){if(e.nvg)dropItem(e,'nvg');else if(e.helm)dropItem(e,'helm')}}
 function attack(e,I){const t=e.tool;if(t&&t.ammo>0){fire(e);return}if(t&&t.k=='decoy'&&!e.mon){plantDecoy(e);return}const i=t?(okL(e,1)?1:0):e.lt?(e.hold[0]&&e.hold[0].r=='light'?0:1):1;if(e.en<6){e.cd=.3;return}e.en-=7;const W=WPN[t?t.k:e.lt?e.lt.k:'none'];const bad=t&&TWO[t.k]&&(arms(e)<2||e.lt);const sl=bad?1.75:1;e.anim={n:'stab',t:0,len:W.t*sl,sl,w:i,bad};e.cd=W.t*sl+.12;e.yaw=e.look;emit('snd',{n:'whoosh',p:e.pos,v:.5})}
 /* people are just as soft as each other */
 function shotHit(e,o,d,bt,sg){let b=null,bd=bt;for(const h of hunters()){if(h===e||!alive(h)||h.kst)continue;const P=h.rig.w;if(!P||!P.hea)continue;let in_=0;for(const[n,a,c]of PARTS){if(typeof n=='number'&&!h.limb[n])continue;const C=n=='head'?madd(P[c],sub(P[c],P[a]),1.5):P[c];const[q,t]=raySeg(o,d,n=='head'?P[c]:P[a],C);const r=n=='head'?.125:n=='torso'?.17:.08,m=r+(sg?.05+t*.012:0)-q;/* whichever part the shot passes deepest through */if(m>0&&(b&&b.h===h?m/r>in_:t<bd)){bd=min(bd,t);in_=m/r;b={h,part:n,t}}}}return b}
@@ -18101,7 +18124,7 @@ function tentKeep(e, a, r) {
 /* every box near a place, in its own frame: f(local point of (x,z), its ground, the box as [u, w, half, half, top, under]) */
 function boxesNear(x, z, f) {
   const s = structAt(x, z); if (s) { const q = toLoc(s, x, z); for (const [t, a, b, X, Z, top, un] of boxR(s)) if (t == s.t && f(q, s.h, [a, b, X, Z, top, un], (px, pz) => toLoc(s, px, pz))) return true }
-  for (const P of propsAt(x, z)) { const T = PT[P.k]; for (const c of P.k == 'car' ? carCol(P) : T.col) if (Array.isArray(c) && c[5] != 2 && f(pL(P, x, z), P.y, [c[0], c[1], c[2], c[3], c[4], c[7]], (px, pz) => pL(P, px, pz))) return true }
+  for (const P of propsAt(x, z)) { const T = PT[P.k]; for (const c of carCol(P)) if (Array.isArray(c) && c[5] != 2 && f(pL(P, x, z), P.y, [c[0], c[1], c[2], c[3], c[4], c[7]], (px, pz) => pL(P, px, pz))) return true }
   return false;
 }
 function underAt(x, y, z, r = 0) { return boxesNear(x, z, ([u, w], h, b) => b[5] && b[5] < 1.5 && y < h + b[4] - .12 && abs(u - b[0]) < b[2] + r && abs(w - b[1]) < b[3] + r) }
@@ -21857,7 +21880,7 @@ function senseSee(v, h) {
   const S = senseShape(h), L = senseLight(h), own = h.mon ? h.tool && h.tool.lit : h.lt && h.lt.lit;
   /* how far the eye reaches in that light: a few metres in the dark, ~35 m under a clear moon, far by a lamp */
   let Le = L;
-  if (v.nvg) Le = nvgLight(Le, senseMoon(h.pos));
+  if (gogOn(v)) Le = nvgLight(Le, senseMoon(h.pos));
   Le += .8 * wxAt().fl;/* a flash of lightning shows them for a blink */
   const far = wxSee();/* fog and heavy rain shorten sight, for players on the screen and for AI here (31b) */
   /* a person's own eyesight: the feat, dark lenses, and how much they see over (39-stats) */
@@ -23876,7 +23899,7 @@ const $=i=>document.getElementById(i),TOUCH0=matchMedia('(pointer:coarse)').matc
 const storeKind=(d,v)=>Array.isArray(d)?Array.isArray(v):d&&typeof d=='object'?!!v&&typeof v=='object'&&!Array.isArray(v):true;
 const store={get(k,d){try{const v=localStorage.getItem('gw_'+k);if(v==null)return d;const o=JSON.parse(v);return storeKind(d,o)?o:d}catch(e){return d}},set(k,v){try{localStorage.setItem('gw_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('gw_'+k)}catch(e){}}};
 const KEYS0={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',run:'ShiftLeft',jump:'Space',crouch:'KeyC',act:'KeyE',light:'KeyF',drop:'KeyG',dropl:'KeyX',bind:'KeyH',head:'KeyN',view:'KeyV',sight:'KeyQ',roar:'KeyR',torch:'KeyT'};
-const KEYN={fwd:'Forward',back:'Back',left:'Left',right:'Right',run:'Run',jump:'Jump (monster: hold to load a leap)',crouch:'Crouch',act:'Pick up, climb, help someone',light:'Flashlight on or off, put a torch out (monster: grab)',drop:'Drop what you hold',dropl:'Drop your light',bind:'Tie off your wound',head:'Take off goggles or helmet',view:'First or third person',sight:'Monster: night sight',roar:'Monster: roar',torch:'Torch higher or lower (mouse wheel too)'};
+const KEYN={fwd:'Forward',back:'Back',left:'Left',right:'Right',run:'Run',jump:'Jump (monster: hold to load a leap)',crouch:'Crouch',act:'Pick up, climb, help someone',light:'Flashlight on or off, put a torch out (monster: grab)',drop:'Drop what you hold',dropl:'Drop your light',bind:'Tie off your wound',head:'Take off goggles or helmet',view:'First or third person',sight:'Goggles on or off. Monster: night sight',roar:'Monster: roar',torch:'Torch higher or lower (mouse wheel too)'};
 /* ready-made layouts */
 const KBL={wasd:['W A S D',{}],esdf:['E S D F',{fwd:'KeyE',back:'KeyD',left:'KeyS',right:'KeyF',run:'KeyA',act:'KeyR',light:'KeyG',drop:'KeyT',dropl:'KeyB',bind:'KeyH',sight:'KeyW',roar:'KeyY',crouch:'KeyZ',torch:'KeyQ'}],ijkl:['I J K L',{fwd:'KeyI',back:'KeyK',left:'KeyJ',right:'KeyL',run:'ShiftRight',act:'KeyU',light:'KeyH',drop:'KeyO',dropl:'KeyP',bind:'KeyY',head:'KeyN',view:'KeyM',sight:'Semicolon',roar:'BracketLeft',crouch:'Period',torch:'Comma'}],arrows:['Arrows',{fwd:'ArrowUp',back:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',run:'ShiftRight',act:'Enter',light:'Slash',drop:'Period',dropl:'Comma',bind:'KeyM',head:'KeyN',view:'KeyB',sight:'Quote',roar:'Semicolon',crouch:'ControlRight',torch:'Backslash'}]};
 const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Close together',{size:.9,swap:false,stick:'float',pos:{use:[20,24],act:[24,118],jump:[112,20],run:[108,98],sight:[30,196]}}],big:['Big',{size:1.22,swap:false,stick:'float',pos:{}}],fixed:['Fixed stick',{size:1,swap:false,stick:'fixed',pos:{}}],left:['Left-handed',{size:1,swap:true,stick:'float',pos:{}}]};
@@ -23909,7 +23932,7 @@ const IC={gear:'<path d="M18.8 13.1L21.2 14.4L20.2 16.8L17.6 16A6.9 6.9 0 0 1 16
  run:'<circle cx="15.5" cy="4.2" r="1.9"/><path d="M13.6 8.2 9.6 12l3.8 2.6-1.6 5.6M13.6 8.2l2.6 3 3.4.4M13.6 8.2 9.4 7.4 6.6 10M9.8 14.4 8 17.2H4"/>',jump:'<path d="M12 15V4M7.5 8.5 12 4l4.500 4.500M5 19.500c2-1.700 4.400-2.500 7-2.500s5 .8 7 2.500"/>',
  hit:'<path d="M4 20 14.500 9.500M12.500 6.500l5 5M14 5l5 5 1.500-1.500-5-5z"/><path d="M4 9.500c.6-2.600 2.200-4.600 4.600-5.600M3 14c0-.5 0-1 .1-1.500"/>',throw:'<path d="M4 17c1.500-6.500 6.500-10.500 13-10.500"/><path d="M13 3.500 17.500 6.500 14.500 11"/><circle cx="5" cy="19" r="2.200"/>',gun:'<circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5"/>',claw:'<path d="M6 4c-1 6 0 11 3 16M11.500 3c-1 6.500 0 12 3 17.500M17 4c-1 5.500 0 10.500 2.500 15"/>',
  torchlv:'<path d="M12 21v-8.500M10 12.500h4l-.700-3.500h-2.600zM12 9c1.300-1.300 1.300-2.800 0-4.500-1.300 1.700-1.300 3.200 0 4.500zM4.500 8 6.500 6l2 2M6.500 6v6M15.500 16l2 2 2-2M17.500 18v-6"/>',bulb:'<path d="M8 3h8l-1.500 6v11a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V9zM9.500 9h5M12 13v2"/>',snuff:'<path d="M12 3c3.500 4 5.500 6.500 5.500 10a5.500 5.500 0 0 1-11 0C6.500 10.500 8 9 9 7c1 1 1.500 2 1.500 3C12 8 12.500 6 12 3z"/><path d="M4 20 20 4"/>',flame:'<path d="M12 3c3.500 4 5.500 6.500 5.500 10a5.500 5.500 0 0 1-11 0C6.500 10.500 8 9 9 7c1 1 1.500 2 1.500 3C12 8 12.500 6 12 3z"/>',
- grab:'<path d="M8 12V6.500a1.500 1.500 0 0 1 3 0V11M11 10.500V5a1.500 1.500 0 0 1 3 0v5.500M14 10.500V6.500a1.500 1.500 0 0 1 3 0V14c0 4-2.200 6.500-5.500 6.500-2.800 0-4.200-1.300-5.500-3.700L4.200 13.500a1.400 1.400 0 0 1 2.400-1.400L8 14"/>',drop:'<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/>',aid:'<rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',climb:'<path d="M12 21v-5M7 16h10l-3-4h2l-4-8-4 8h2z"/><path d="M19.500 10V4M17.500 6l2-2 2 2"/>',view:'<circle cx="12" cy="10" r="3"/><path d="M6.500 19.500c.8-3 3-4.500 5.500-4.500s4.700 1.500 5.500 4.500M3 7.500V3h4.500M21 7.500V3h-4.500M3 16.500V21h4.500M21 16.500V21h-4.500"/>',eye:'<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',stand:'<circle cx="12" cy="4.500" r="2"/><path d="M12 7.500v7M8.500 9.500 12 8l3.500 1.500M12 14.500 9.500 20.500M12 14.500l2.500 6"/>',prone:'<circle cx="19" cy="13" r="1.900"/><path d="M16.500 14.500 10 15.500 3 16.500M14.500 15l1.500 3.500M10 15.500l-3-2.500H3.500M2 20.500h20"/>',crouch:'<circle cx="14" cy="6.500" r="2"/><path d="M12.500 10 8 13l5 2v5M12.500 10l3 3.500M8 13l-2 6"/>',roar:'<path d="M4 9v6h3l5 4V5L7 9zM15.500 8.500a5 5 0 0 1 0 7M18 6a8.500 8.500 0 0 1 0 12"/>'};
+ grab:'<path d="M8 12V6.500a1.500 1.500 0 0 1 3 0V11M11 10.500V5a1.500 1.500 0 0 1 3 0v5.500M14 10.500V6.500a1.500 1.500 0 0 1 3 0V14c0 4-2.200 6.500-5.500 6.500-2.800 0-4.200-1.300-5.500-3.700L4.200 13.500a1.400 1.400 0 0 1 2.400-1.400L8 14"/>',drop:'<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/>',aid:'<rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',climb:'<path d="M12 21v-5M7 16h10l-3-4h2l-4-8-4 8h2z"/><path d="M19.500 10V4M17.500 6l2-2 2 2"/>',view:'<circle cx="12" cy="10" r="3"/><path d="M6.500 19.500c.8-3 3-4.500 5.500-4.500s4.700 1.500 5.500 4.500M3 7.500V3h4.500M21 7.500V3h-4.500M3 16.500V21h4.500M21 16.500V21h-4.500"/>',goggles:'<circle cx="7.500" cy="13" r="4"/><circle cx="16.500" cy="13" r="4"/><path d="M11.500 13h1M3.500 12L2 8.500M20.500 12L22 8.500"/>',eye:'<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',stand:'<circle cx="12" cy="4.500" r="2"/><path d="M12 7.500v7M8.500 9.500 12 8l3.500 1.500M12 14.500 9.500 20.500M12 14.500l2.500 6"/>',prone:'<circle cx="19" cy="13" r="1.900"/><path d="M16.500 14.500 10 15.500 3 16.500M14.500 15l1.500 3.500M10 15.500l-3-2.500H3.500M2 20.500h20"/>',crouch:'<circle cx="14" cy="6.500" r="2"/><path d="M12.500 10 8 13l5 2v5M12.500 10l3 3.500M8 13l-2 6"/>',roar:'<path d="M4 9v6h3l5 4V5L7 9zM15.500 8.500a5 5 0 0 1 0 7M18 6a8.500 8.500 0 0 1 0 12"/>'};
 const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
 /* --- settings screen --- */
 let setTab='game',capt=null;const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -24013,7 +24036,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   else if(c=='kb'){p.dataset.two=1;p.append(segCtl('Layout',Object.entries(KBL).map(([k,v])=>[k,v[0]]),S.kbl,sv(v=>{S.kbl=v;S.keys={...KEYS0,...KBL[v][1]}}),'Ready-made key layouts. Pick one, then change any key below.'),
     setNote('Left mouse uses what is in your hands. Right mouse aims a gun or throws. With only a light in hand, hold left mouse to put it out.'));
    for(const a in KEYN){const b=el('button','key'+(capt==a?' w':''),capt==a?'Press a key':keyName(S.keys[a]));b.onclick=()=>{capt=a;drawSet()};p.append(setRow(KEYN[a],b,capt==a?'Press the key you want. Esc keeps the old one.':'Select, then press the key you want.','kr'))}}
-  else{const g=padOf();p.dataset.two=1;p.append(setNote(g?'Connected: '+g.id.replace(/\(.*$/,'').trim().slice(0,40):'Connect a controller and press any button on it.'),segCtl('Layout',Object.entries(PLY).map(([k,v])=>[k,v[0]]),S.ply,sv(v=>S.ply=v),'Ready-made button layouts for a controller.'));const M=padMap();for(const[a,n]of[['use','Use what is in your hands'],['aim','Aim a gun, throw'],['act','Pick up, climb, help, drop'],['jump','Jump'],['run','Run'],['crouch','Crouch'],['light','Light. Monster: night sight'],['drop','Drop'],['bind','Tie off your wound'],['roar','Monster: roar'],['view','First or third person'],['head','Take off goggles or helmet'],['phone','Phone (text chat in a night). While it is up: d-pad picks a text, A sends, B puts it away'],['menu','Menu']])p.append(setRow(n,el('b','key',padName(M[a])),null,'kr'))}}
+  else{const g=padOf();p.dataset.two=1;p.append(setNote(g?'Connected: '+g.id.replace(/\(.*$/,'').trim().slice(0,40):'Connect a controller and press any button on it.'),segCtl('Layout',Object.entries(PLY).map(([k,v])=>[k,v[0]]),S.ply,sv(v=>S.ply=v),'Ready-made button layouts for a controller.'));const M=padMap();for(const[a,n]of[['use','Use what is in your hands'],['aim','Aim a gun, throw'],['act','Pick up, climb, help, drop'],['jump','Jump'],['run','Run'],['crouch','Crouch'],['light','Light. Monster: night sight'],['drop','Drop'],['bind','Tie off your wound'],['roar','Monster: roar'],['view','First or third person'],['head','Goggles on or off (hold: take off goggles or helmet)'],['phone','Phone (text chat in a night). While it is up: d-pad picks a text, A sends, B puts it away'],['menu','Menu']])p.append(setRow(n,el('b','key',padName(M[a])),null,'kr'))}}
  if(setTab=='account')drawAccount(p);
  if(setTab=='voice')drawVoiceSet(p);/* 96f-chat-panel.js */
  if(setTab=='notify')drawNotify(p);
@@ -24065,7 +24088,7 @@ const IM={rock:'rock1',boulder:'rock1'},ISZ={rock:.075};/* which mesh and size: 
 /* a light held near your own eyes comes straight back out of theirs. Dark lenses stop it */
 function eyeShine(cam,D,parts){const me=G.me,src=[];if(G.phase=='play')for(const h of hunters())if(h.lt&&h.lt.lit&&h.lp){const d=dist(h.lp,cam);if(d<4.5)src.push({p:h.lp,d:h.lt.k=='flash'?h.ld:null,w:(h.lt.k=='flash'?1:.10)*smooth(4.5,1,d)})}fenced('wild eyes',()=>wilEyes(cam,src,parts));const own=me&&me.mon&&alive(me)&&me.eye>.1;
  for(const e of G.ents){const W=e.rig.w;if(!W||!W.hea||e.state=='dead'||e===CAMV.hide||e.headless){e.gl=0;continue}const fwd=m3v(W.Rh,[0,0,1]),to=norm(sub(cam,W.hea)),face=dot(to,fwd),d=dist(cam,W.hea);let v=0;if(d<70&&face>.2){for(const s of src){const L=sub(W.hea,s.p),l=len(L)||1,on=s.d?smooth(.86,.96,dot(mul(L,1/l),s.d)):l<9?1:0;v=max(v,on*s.w*smooth(62,12,l))}if(own&&!e.mon)v=max(v,.55*me.eye*smooth(30,6,d))}
-  if(e.mon){e.gl=v*smooth(.45,.9,face)*.75;continue}if(v<.02||e.ap&&COVER.includes(e.ap.f)||e.nvg)continue;v*=smooth(.62,.93,face)*(frac(T0*.21+e.seed)<.03?0:1);if(v<.02)continue;const h=sizeOf(e);for(const sg of[-1,1])parts.push({p:add(W.hea,m3v(W.Rh,mul([sg*.031,.130,.094],h))),s:.010+d*.0016,t:0,c:[6.2*v,2.5*v,1.5*v,1]})}}
+  if(e.mon){e.gl=v*smooth(.45,.9,face)*.75;continue}if(v<.02||e.ap&&COVER.includes(e.ap.f)||gogOn(e))continue;v*=smooth(.62,.93,face)*(frac(T0*.21+e.seed)<.03?0:1);if(v<.02)continue;const h=sizeOf(e);for(const sg of[-1,1])parts.push({p:add(W.hea,m3v(W.Rh,mul([sg*.031,.130,.094],h))),s:.010+d*.0016,t:0,c:[6.2*v,2.5*v,1.5*v,1]})}}
 function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.tool){if(e.tool.k=='torch'){const g=norm(add([0,1,0],mul(P.fw,.35)));props.push({m:'torch',p:P.haR,q:m3q(basis(g,P.fw)),s:[1.1,1.1,1.1],ts:0});e.lp=madd(P.haR,g,.5);return}const b=e.tool.k=='boulder',s=b?(e.tool.s||.7):sizeIt(e.tool);const p=b?add(mix3(P.haL,P.haR,.5),[0,.1,0]):P.haR;props.push({m:meshOf(e.tool),p,q:b?[0,0,0,1]:dirQ(norm(add(P.fw,[0,.5,0]))),s:[s,s*.85,s],ts:1})}return}
  const ids=['L','R'],phU=e.rig.phK>.5;for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;/* the phone is out (96h): what that hand held hangs at the belt meanwhile */if(phU&&h.r=='tool'&&i==phHand(e)){phBelt(e,i,P,props);continue}if(typeof phMine=='function'&&phMine(e,i))continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:e.tool;if(!it||!H)continue;const gc=GRIPS[it.k]&&GRIPS[it.k].c,Hc=gc?sub(H,mul(m3v(dirQM(norm(g)),gc),e.rig.k||1)):H;
   if(it.k=='torch'){props.push({m:'torch',p:H,q:m3q(basis(g,P.fw)),ts:0});e.lp=madd(H,g,.47)}else if(it.k=='flash'){props.push({m:'flash',p:H,q:dirQ(g),ts:0});e.lp=madd(H,g,.16);e.ld=g}
@@ -24073,7 +24096,7 @@ function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.
  /* the belt: first-aid kit and ammunition in pouches at the hips (39b-gear) */if(e.pk&&P.pel&&!(e===CAMV.hide)){const sd=norm(cross([0,1,0],P.fw||[0,0,1])),q=qY(atan2((P.fw||[0,0,1])[0],(P.fw||[0,0,1])[2]));if(e.pk.med>0)props.push({m:'med',p:add(madd(madd(P.pel,sd,-.19),P.fw||[0,0,1],-.04),[0,-.06,0]),q:dirQ(sd,[0,1,0]),s:[.8,.8,.8],ts:1});if(e.pk.tq>0)props.push({m:'tqr',p:add(madd(madd(P.pel,sd,-.13),P.fw||[0,0,1],-.13),[0,-.02,0]),q:dirQ(norm(add(sd,[0,.4,0])),P.fw||[0,0,1]),s:[.9,.9,.9],ts:1});if(e.pk.rv>0||e.pk.sg>0)props.push({m:e.pk.sg>0?'shells':'rounds',p:add(madd(madd(P.pel,sd,.18),P.fw||[0,0,1],.03),[0,-.03,0]),q,s:[.9,.9,.9],ts:1})}
  /* a shotgun slung across the back, muzzle up over the left shoulder (39b-gear) */if(e.back&&P.che&&!(e===CAMV.hide)){const fw=P.fw||[0,0,1],sd=norm(cross([0,1,0],fw)),g=norm(add([0,1,0],mul(sd,-.55)));props.push({m:IM[e.back.k]||e.back.k,p:add(madd(P.che,fw,-.16),[0,-.12,0]),q:dirQ(g,mul(fw,-1)),ts:1})}
  if(typeof phProp=='function')phProp(e,props,P);/* the phone in their hand (96h) */
- const hb=(o)=>{const R=P.Rh;return add(P.hea,m3v(R,o))};if(!e.headless&&!(e===CAMV.hide)){if(e.nvg)props.push({m:'nvg',p:hb([0,.114,.062]),q:m3q(P.Rh),ts:1});if(e.helm)props.push({m:'helm',p:hb([0,.142,-.016]),q:m3q(P.Rh),ts:1})}}
+ const hb=(o)=>{const R=P.Rh;return add(P.hea,m3v(R,o))};if(!e.headless&&!(e===CAMV.hide)){if(e.nvg){const u=e.nvg.up?1:0;e.gu=abs((e.gu??u)-u)<.01?u:damp(e.gu??u,u,16,1/60);props.push({m:'nvg',p:hb([0,.114+.074*e.gu,.062-.020*e.gu]),q:m3q(m3m(P.Rh,[1,0,0,0,cos(.42*e.gu),-sin(.42*e.gu),0,sin(.42*e.gu),cos(.42*e.gu)])),ts:1})}if(e.helm)props.push({m:'helm',p:hb([0,.142,-.016]),q:m3q(P.Rh),ts:1})}}
 /* --- sky, sun and moon over the course of a night --- */
 let HZ=.03;function findHorizon(y){let m=-1;for(let d=30;d<1400;d+=12){const h=baseH(-d,0)+(d>95?17:0);m=max(m,(h-y)/d)}HZ=atan2(m,1)}
 function setEnv(dk,el,east){env.dk=dk;env.amW=env.morn=0;env.sunD=norm([(east?1:-1)*cos(el),sin(el),east?.25:0]);const sv=(1-dk)*smooth(HZ-.05,HZ+.015,el);const ml=smooth(.55,1,dk);const useSun=ml<=0;env.lightD=useSun?norm([env.sunD[0],max(env.sunD[1],.07),env.sunD[2]]):env.moonD;env.lightC=useSun?[1.5*sv,.45*sv,.11*sv]:[.085*ml,.112*ml,.165*ml];env.lightI=useSun?sv:ml;
@@ -24148,9 +24171,10 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
  if(G.phase=='menu'||G.phase=='res'||G.phase=='cut'||G.phase=='rise'){const v=stageCam(dt);cam=v.cam;D=v.D;fov=v.fov;foc=v.foc;fade=v.fade??1}/* 92-cutscenes.js */
  else{const q=clamp(G.t/G.len);const dn=smooth(.955,1,q);let e=me;if(!e||!alive(e))e=specOf();foc=e;setEnv(1-dn*.8,lerp(-.12,HZ+.03,dn),dn>0);if(me&&!alive(me)&&(me.deadT||0)>2&&!rimOver(me.pos))env.ex*=1+1.1*smooth(2,4,me.deadT);
   [cam,D]=me&&!alive(me)&&!G.winner?specCam(e,dt)/* 92d-orbit */:(OC.on=0,camFor(e,dt));fov=e.mon?lerp(.72,.82,e.rig.quad):lerp(S.fp?.74:.66,S.fp?.56:.5,CAMV.ai||0)+.05*smooth(3,5.5,e.rig.sp);
-  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=me.eye}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):me.life,low=smooth(48,8,lf);post.hurt=clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));/* dead: whoever looks at their own body sees it clearly, no swaying, no blur, no panting (owner msg 161) */const gone=alive(me)?1:smooth(1.4,.2,me.deadT||0);post.tir=(me.tired?1:smooth(45,5,me.en)*.7)*gone;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz??0,low*.75)*(.25+.75*S.shake)*gone;fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);/* the head hit something (88e-bonk): double and blurred, the ground tips one way and the other */const bk=alive(me)?bonkNow():0;if(bk>0){post.dz=min(1.75,post.dz+bk*1.15);const q=bk*(.2+.8*S.shake),a=T0-BKV.t;roll+=q*(sin(a*3.1)*.20+sin(a*5.3+1)*.06);fov*=1+q*.06*sin(a*4.2)}if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=me.nvg?1:0;if(me.nvg)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */if(alive(me)){const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
+  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=alive(me)?me.eye:0}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):me.life,low=smooth(48,8,lf);post.hurt=clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));/* dead: whoever looks at their own body sees it clearly, no swaying, no blur, no panting (owner msg 161) */const gone=alive(me)?1:smooth(1.4,.2,me.deadT||0);post.tir=(me.tired?1:smooth(45,5,me.en)*.7)*gone;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz??0,low*.75)*(.25+.75*S.shake)*gone;fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);/* the head hit something (88e-bonk): double and blurred, the ground tips one way and the other */const bk=alive(me)?bonkNow():0;if(bk>0){post.dz=min(1.75,post.dz+bk*1.15);const q=bk*(.2+.8*S.shake),a=T0-BKV.t;roll+=q*(sin(a*3.1)*.20+sin(a*5.3+1)*.06);fov*=1+q*.06*sin(a*4.2)}if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=gogOn(me)?1:0;if(post.nv)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */if(alive(me)){const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
   if(G.winner)fade=smooth(6000,3200,performance.now()-G.endAt)*.82+.18;if(G.inAt)fade*=smooth(0,1600,performance.now()-G.inAt);fade*=specFade();
   /* under water: murk, darkness closing in as the breath runs out (48-water-look) */waterView(e,cam,D,post,dt)}
+  if(!mendView(cam,D,fov)){cam=CAMV.pos;D=CAMV.D;fov=.6;if(!cam||!D)return}/* 88j */
  }catch(x){oops('camera',x);if(!(cam||CAMV.pos)||!(D||CAMV.D))return;cam=cam||CAMV.pos;D=D||CAMV.D}
  if(window.__T&&CAMV.force){[cam,D,fov]=CAMV.force;D=norm(D);/* tests: an optional 4th value clears leaves that far round the camera */if(CAMV.force[3])CAMV.nearR=CAMV.force[3];fade=1;roll=0;if(window.DAY){env.amU=[.5,.5,.55];env.amD=[.2,.2,.2];env.lightD=norm([.4,.7,.6]);env.lightC=[1.2,1.1,1];env.lightI=1;env.fd=.001;env.dk=.4;env.ex=.9}}
  fenced('weather',wxApply,cam,dt);/* clouds over the moon, the dark, the eyes adjusting: 31-weather.js */
@@ -24164,7 +24188,7 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
  const torchL=(p,i,fuel,s=1)=>{const wr=wxAt().r,wk=wr>.1&&!wxUnder(p)?1-.3*wr*(.6+.4*sin(T0*7.7+i)*sin(T0*3.1)):1/* rain beats the flame down: it spits and burns low */;if(wk<1&&random()<dt*.5*wr)sfx('hiss',p,.22);const fu=(smooth(0,45,fuel)*.62+.38)*wk,f=flick(i)*fu*s;LC.push({p:add(p,[sin(T0*9+i)*.02,s<.5?.03:.12,cos(T0*11+i)*.02]),c:[19*f,9.2*f,3.3*f],r:29,i,tor:1});flame(p,.21*s,i,fu)};
  for(const e of G.ents){try{if(dist(e.pos,cam)<130&&e.state!='dead')heldProps(e,props);if(e.lt&&e.lt.lit&&e.lp){if(e.lt.k=='torch')torchL(e.lp,e.id,e.lt.fuel,/* under a bed or a table it burns low, beneath the boards (42d-lying) */!e.mon&&(e.prone||e.state=='crawl')&&(e.inT||underAt(e.lp[0],e.pos[1],e.lp[2],.1))?.45:1);else{/* the beam's direction comes from the hand item when it was drawn; a flashlight not drawn this frame (out of a hand pose, just switched from a torch) aims where the person faces, never undefined (that threw every frame and froze the screen) */const ld=e.ld||[sin(e.yaw||0),0,cos(e.yaw||0)];const b=smooth(0,40,e.lt.fuel??300)*.85+.15,w=b<.6&&sin(T0*17)>.6?.35:1;LC.push({p:e.lp,c:[21*b*w,19.8*b*w,16.6*b*w],r:62,d:ld,own:e});const gf=smooth(-.15,.9,dot(norm(sub(cam,e.lp)),ld)),gd=dist(cam,e.lp);if(gf>.01)parts.push({p:madd(e.lp,ld,.03),s:.05+.10*gf+gd*.004*gf,t:0,c:[(3+9*gf*gf)*gf*b*w,(2.8+8.5*gf*gf)*gf*b*w,(2.3+7*gf*gf)*gf*b*w,1]})}}
   if(e.mon&&e.tool&&e.tool.k=='torch'&&e.tool.lit&&e.lp&&e.state!='dead')torchL(e.lp,e.id,e.tool.fuel);
-  if(e.mon&&max(e.eye||0,e.gl||0)>.03&&e.rig.w.hea&&e.state!='dead'){const P=e.rig.w,R=P.Rh;for(const s of[-1,1]){const q=add(P.hea,m3v(R,mul([s*.058,.06,.132],MK)));const f=dot(norm(sub(cam,q)),m3v(R,[0,0,1]));const on=e.eye||0,v=max(on,e.gl||0)*smooth(-.1,.4,f),d=dist(q,cam);const bk=me&&me.nvg?4:1;
+  if(e.mon&&max(e.eye||0,e.gl||0)>.03&&e.rig.w.hea&&e.state!='dead'){const P=e.rig.w,R=P.Rh;for(const s of[-1,1]){const q=add(P.hea,m3v(R,mul([s*.058,.06,.132],MK)));const f=dot(norm(sub(cam,q)),m3v(R,[0,0,1]));const on=e.eye||0,v=max(on,e.gl||0)*smooth(-.1,.4,f),d=dist(q,cam);const bk=me&&gogOn(me)?4:1;
    /* small and subtle: up close a glow round each eye; farther off it never grows past a pin dot (about a pixel), and it
       dims with distance and the dark air, so it is never a beacon. Hidden behind things by the depth test. */
    const qe=madd(q,norm(sub(cam,q)),min(.3,d*.02))/* drawn a little toward you so the head itself never hides it */,px=2*CAMV.hy*d/max(1,RTs?RTs.h:canvas.clientHeight),fall=1/(1+d*d/900)*exp(-d*.008),gk=v*bk*fall;
@@ -24201,7 +24225,7 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
 /* --- the little HUD there is --- */
 const mapC=$('map').getContext('2d');let mapT=0,prS='';
 let useI='',actI='',stI='';
-let mstS='';function hud(dt){const me=G.me,on=G.phase=='play'&&me&&!G.winner,al=on&&alive(me);/* dead or out of the woods: no buttons to play with, a tap watches someone else */document.body.classList.toggle('gone',!!on&&!al);gearHud(me,al);fenced('hearing',hearHud,me,al);/* 88-hear-cue */$('map').hidden=$('mst').hidden=!(al&&me.mon);if(al&&me.mon){$('mhp').style.width=clamp(me.life/me.maxLife)*100+'%';/* healing back to full (46c monRegen): the bar glows while it fills */$('mhp').classList.toggle('rg',!!me.regen);const t=max(0,G.len-G.t),q=ceil(me.life)+' / '+me.maxLife,n=hunters().filter(h=>alive(h)&&!h.kst).length,z=G.inf&&modeId()=='classic'?''/* (its clock says how many are still standing) */:n+(n==1?' person left':' people left'),w=modeClock();if(q+z+w!=mstS){mstS=q+z+w;$('mh').textContent=q;$('mn').textContent=z;$('mn').hidden=!z;$('mt').textContent=w}$('mlp').style.width=(me.charge||0)*100+'%'}let s='',ai='drop';if(al){const x=me.use||me.act?null:interact(me);const heal=!me.mon&&bleeding(me)&&arms(me)&&(me.belt||me.sleeve||me.tool&&me.tool.k=='tq'||medN(me))&&!/down|held|pinned/.test(me.state);
+let mstS='';function hud(dt){const me=G.me,on=G.phase=='play'&&me&&!G.winner,al=on&&alive(me);/* dead or out of the woods: no buttons to play with, a tap watches someone else */document.body.classList.toggle('gone',!!on&&!al);gearHud(me,al);if(TOUCH&&al&&!me.mon&&!!me.nvg!=!!TB.gog)buildTouch();if(al&&!me.mon&&me.nvg&&G.gogSay!==me.nvg.id){G.gogSay=me.nvg.id;if(!TOUCH)say((DEV=='pad'?padName(padMap().head):keyName(S.keys.sight))+': goggles off and on',4)}/* the goggles' own button is there while you wear a pair */fenced('hearing',hearHud,me,al);/* 88-hear-cue */$('map').hidden=$('mst').hidden=!(al&&me.mon);if(al&&me.mon){$('mhp').style.width=clamp(me.life/me.maxLife)*100+'%';/* healing back to full (46c monRegen): the bar glows while it fills */$('mhp').classList.toggle('rg',!!me.regen);const t=max(0,G.len-G.t),q=ceil(me.life)+' / '+me.maxLife,n=hunters().filter(h=>alive(h)&&!h.kst).length,z=G.inf&&modeId()=='classic'?''/* (its clock says how many are still standing) */:n+(n==1?' person left':' people left'),w=modeClock();if(q+z+w!=mstS){mstS=q+z+w;$('mh').textContent=q;$('mn').textContent=z;$('mn').hidden=!z;$('mt').textContent=w}$('mlp').style.width=(me.charge||0)*100+'%'}let s='',ai='drop';if(al){const x=me.use||me.act?null:interact(me);const heal=!me.mon&&bleeding(me)&&arms(me)&&(me.belt||me.sleeve||me.tool&&me.tool.k=='tq'||medN(me))&&!/down|held|pinned/.test(me.state);
    if(x){s=x.s;ai=x.a=='treat'?'aid':/light|kindle/.test(x.a)?'flame':'grab'}else if(heal&&!me.use){s=medN(me)&&!(me.tool&&me.tool.k=='tq')?'Hold to treat your wounds with the first-aid kit':arms(me)<2?'Hold to tie off your wound. One arm makes it slow':'Hold to tie off your wound';ai='aid'}else if(me.use&&me.use.k=='self')ai='aid';else if(me.mon&&me.state=='hold'){/* someone in its hands: what it can do with them (46c) */const pd=DEV=='pad',M_=pd?padMap():null;s='#'+(pd?padName(M_.use):'Click')+'|Slam them down. '+(pd?padName(M_.aim):'Right click')+': throw. '+(pd?padName(M_.act):keyName(S.keys.light))+': finish. '+(pd?padName(M_.drop):keyName(S.keys.drop))+': let go';ai='grab'}else if(me.mon&&me.state=='ok'&&!me.tool&&me.ground&&findTree(me,1.3)){s='Climb';ai='climb'}else if(me.mon&&me.state=='ok'&&me.tool){/* a thing in its hands is a club or a missile */s='#'+(DEV=='pad'?padName(padMap().use):'Click')+'|Club with it. Hold '+(DEV=='pad'?padName(padMap().aim):'right click')+' to aim a throw, let go to throw';ai='drop'}else if(me.mon&&me.state=='tree'){s='#'+(DEV=='pad'?padName(padMap().jump):keyName(S.keys.jump))+'|Leap where you look';ai='climb'}}else if(on&&(me.out||(me.deadT||0)>2)){const w=specOf();s=(TOUCH?'~':'#'+(DEV=='pad'?padName(padMap().use):'Click')+'|')+(w===me?TOUCH?'You':'See the others':w.mon?w.ai?(monsters().length<2?'The monster':cleanTitle(w.name)):cleanName(w.name):cleanName(w.name)+(alive(w)?'':', dead'))}
  if(TOUCH&&s[0]!='#'&&s)s=s.replace(/^Hold to /,'Hold: ');if(TOUCH&&s.startsWith('#')&&al)s='';
  if(al&&!S.pick&&!coach.on&&!me.mon)s='';
@@ -24240,12 +24264,12 @@ addEventListener('mouseup',e=>{drag=false;if(e.button==2){IN.rmb=0;throwAimUp()}
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement==canvas)G.hadLock=1;else if(G.hadLock&&G.phase=='play'&&!G.winner&&!paused){G.hadLock=0;togglePause(true)}});
 /* touch: four buttons by default (five for the monster). Position is measured from the bottom corner */
 /* the creature's view button sits beside its night sight (its own, never in place of it) */
-const TBL={use:[26,30,1.32],act:[30,134,1],jump:[130,26,1],run:[132,112,1],sight:[42,218,.92],mview:[112,262,.82],crouch:[220,30,.86],drop:[222,104,.82],throw:[124,196,.82],light:[206,166,.82],bind:[286,140,.82],view:[300,24,.82],roar:[200,178,.82],torch:[40,214,.74]};
-const TIC={use:'hit',act:'grab',jump:'jump',run:'run',sight:'eye',mview:'view',crouch:'crouch',drop:'drop',throw:'throw',light:'flame',bind:'aid',view:'view',roar:'roar',torch:'torchlv'},TNM={use:'Use',act:'Pick up, help or drop',jump:'Jump',run:'Run',sight:'Night sight',mview:'First or third person',crouch:'Crouch',drop:'Drop',throw:'Throw',light:'Light',bind:'Tie off wound',view:'Change view',roar:'Roar',torch:'Torch higher or lower'};
+const TBL={use:[26,30,1.32],act:[30,134,1],jump:[130,26,1],run:[132,112,1],sight:[42,218,.92],gog:[112,262,.82],mview:[112,262,.82],crouch:[220,30,.86],drop:[222,104,.82],throw:[124,196,.82],light:[206,166,.82],bind:[286,140,.82],view:[300,24,.82],roar:[200,178,.82],torch:[40,214,.74]};
+const TIC={use:'hit',act:'grab',jump:'jump',run:'run',sight:'eye',gog:'goggles',mview:'view',crouch:'crouch',drop:'drop',throw:'throw',light:'flame',bind:'aid',view:'view',roar:'roar',torch:'torchlv'},TNM={use:'Use',act:'Pick up, help or drop',jump:'Jump',run:'Run',sight:'Night sight',gog:'Goggles on or off',mview:'First or third person',crouch:'Crouch',drop:'Drop',throw:'Throw',light:'Light',bind:'Tie off wound',view:'Change view',roar:'Roar',torch:'Torch higher or lower'};
 const tPos=id=>S.pos[id]||TBL[id],SC=()=>S.size*(min(innerHeight,innerWidth)<=380?.82:min(innerHeight,innerWidth)<=460?.9:1);
-function tBtns(mon){return['use','act','jump','run',...(mon?(monSightOn()?['sight']:[]):['crouch','torch']),...(mon&&S.x.view?['mview']:[]),...['drop','throw','light','bind','view','roar'].filter(k=>(S.x[k]||mon&&k=='throw')&&(mon?!/light|bind|view/.test(k):k!='roar'))]}/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
+function tBtns(mon){return['use','act','jump','run',...(mon?(monSightOn()?['sight']:[]):['crouch','torch',...(G.me&&G.me.nvg?['gog']:[])]),...(mon&&S.x.view?['mview']:[]),...['drop','throw','light','bind','view','roar'].filter(k=>(S.x[k]||mon&&k=='throw')&&(mon?!/light|bind|view/.test(k):k!='roar'))]}/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
 function place(x,id){const[a,b]=tPos(id),z=66*TBL[id][2]*SC();x.style.width=x.style.height=z+'px';x.style[S.swap?'left':'right']=`calc(${a*SC()}px + var(${S.swap?'--sl':'--sr'}))`;x.style[S.swap?'right':'left']='auto';x.style.bottom=`calc(${b*SC()}px + var(--sb))`}
-function buildTouch(){const T=$('touch');T.querySelectorAll('.tb').forEach(b=>b.remove());for(const k in TB)delete TB[k];useI=actI=stI='';document.body.classList.toggle('tc',TOUCH);if(!TOUCH||!G.me)return;const mon=G.me.mon;const A={use:[()=>{IN.touchUse=1;useDown()},useUp],act:[()=>actDown(1),actUp],jump:[()=>{IN.e.jump=1;IN.d.jump=1},()=>IN.d.jump=0],run:[()=>{if(S.runToggle)IN.trun=!IN.trun;else IN.d.run=1},()=>IN.d.run=0],sight:[()=>IN.e.q=1],crouch:[crDown,crUp],drop:[()=>IN.e.g=1],throw:[()=>{throwAimDown();if(IN.thw)IN.rmb=1;else if(G.me&&G.me.tool)IN.e.thr=1/* Throw never raises a loaded gun to aim: it throws it at once; the creature's empty hands grab (87 throwAimDown) */},()=>{IN.d.grab=0;if(IN.thw){IN.rmb=0;throwAimUp()}}],light:[()=>IN.e.f=1],bind:[()=>IN.d.bind=1,()=>IN.d.bind=0],view:[()=>{S.fp=!S.fp;saveAll()}],mview:[()=>{S.fp=!S.fp;saveAll()}],roar:[()=>IN.e.roar=1],torch:[()=>{}]};
+function buildTouch(){const T=$('touch');T.querySelectorAll('.tb').forEach(b=>b.remove());for(const k in TB)delete TB[k];useI=actI=stI='';document.body.classList.toggle('tc',TOUCH);if(!TOUCH||!G.me)return;const mon=G.me.mon;const A={use:[()=>{IN.touchUse=1;useDown()},useUp],act:[()=>actDown(1),actUp],jump:[()=>{IN.e.jump=1;IN.d.jump=1},()=>IN.d.jump=0],run:[()=>{if(S.runToggle)IN.trun=!IN.trun;else IN.d.run=1},()=>IN.d.run=0],sight:[()=>IN.e.q=1],gog:[()=>IN.e.q=1],crouch:[crDown,crUp],drop:[()=>IN.e.g=1],throw:[()=>{throwAimDown();if(IN.thw)IN.rmb=1;else if(G.me&&G.me.tool)IN.e.thr=1/* Throw never raises a loaded gun to aim: it throws it at once; the creature's empty hands grab (87 throwAimDown) */},()=>{IN.d.grab=0;if(IN.thw){IN.rmb=0;throwAimUp()}}],light:[()=>IN.e.f=1],bind:[()=>IN.d.bind=1,()=>IN.d.bind=0],view:[()=>{S.fp=!S.fp;saveAll()}],mview:[()=>{S.fp=!S.fp;saveAll()}],roar:[()=>IN.e.roar=1],torch:[()=>{}]};
  for(const id of tBtns(mon)){const x=el('button','tb');x.setAttribute('aria-label',TNM[id]);x.innerHTML=svg(TIC[id]);x.style.opacity=S.op;place(x,id);const[dn,up]=A[id];x.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{x.setPointerCapture(e.pointerId)}catch(_){}if(id!='run')x.classList.add('on');audioInit();dn()});const u=e=>{e.stopPropagation();if(id!='run')x.classList.remove('on');up&&up()};x.addEventListener('pointerup',u);x.addEventListener('pointercancel',u);
   /* a thumb resting on a button can still look around (not on the torch button: a swipe on it raises or lowers the torch, and must not tilt the view too) */let lx=0,ly=0;if(id!='torch'){x.addEventListener('pointerdown',e=>{lx=e.clientX;ly=e.clientY});x.addEventListener('pointermove',e=>{if(e.buttons||e.pressure){look(e.clientX-lx,e.clientY-ly,.0055);lx=e.clientX;ly=e.clientY}})}if(id=='torch')torchTouchBtn(x);T.append(x);TB[id]=x}stkHome()}
 function stkHome(){const s=$('stk');s.classList.toggle('inv',!S.vis);if(S.stick=='fixed'&&TOUCH){s.hidden=false;const p=S.pos.stk||[96,96];s.style.left=(S.swap?innerWidth-p[0]:p[0])+'px';s.style.top=innerHeight-p[1]+'px'}else s.hidden=true}
@@ -24263,7 +24287,7 @@ function padPoll(dt){const g=padOf();IN.pm=null;if(!g)return;const M=padMap(),B=
  const ui=!playing()||paused||waiting;if(ui&&endPad(B,was,g,a,b,dt))return;if(ui){navT-=dt;const x=B[15]?1:B[14]?-1:abs(a[0])>.6?Math.sign(a[0]):0,y=B[13]?1:B[12]?-1:abs(a[1])>.6?Math.sign(a[1]):0;if(!x&&!y)navT=0;else if(navT<=0){navT=.2;padNav(x,y)}if(P(0)){const e=document.activeElement;audioInit();if(e&&e!=document.body&&e.click)e.click();else padNav(0,1)}if(P(1)){if(DLG.on)dlgCancel();else if(!$('ach').hidden)achClose();else if(!$('news').hidden)newsClose();else if(!$('fr').hidden)frClose();else if(CUST.more)custMore(false);else if(!$('how').hidden)closeHow(0);else if(!$('adv').hidden)$('adv').hidden=true;else if(!$('hist').hidden)$('hb').click();else if(!$('set').hidden)closeSet();else if(!$('pause').hidden)togglePause(false);else if(!$('play').hidden)$('bPB').click();else if(!$('lobby').hidden)$('bLeave').click()}return}
  IN.pm=[a[0],-a[1]];const c=v=>v*(.35+.65*abs(v));if(b[0]||b[1])look(c(b[0])*1000*dt,c(b[1])*760*dt,.0030);
  /* the phone in your hand (96h): View takes it out; while it is up the d-pad, A and B are its own (move and look still work) */if(typeof phPad=='function'&&phPad(B,was))return;if(specPad(B,was,g,dt))return;/* 92d */
- if(P(M.use)){IN.touchUse=0;useDown()}if(U(M.use))useUp();if(P(M.aim)){IN.rmb=1;throwAimDown()}if(U(M.aim)){IN.rmb=0;throwAimUp()}if(P(M.act))actDown(1);if(U(M.act))actUp();if(P(M.jump)){IN.e.jump=1;IN.d.jump=1}if(U(M.jump))IN.d.jump=0;if(P(M.crouch))G.me&&G.me.mon?IN.cr=!IN.cr:crDown();if(U(M.crouch))crUp();if(P(M.run))S.runToggle?IN.trun=!IN.trun:IN.d.run=1;if(U(M.run))IN.d.run=0;if(P(M.light)){const m=G.me;if(m&&m.mon)IN.e.q=1;else IN.e.f=1}if(P(M.drop))IN.e.g=1;if(P(M.bind))IN.d.bind=1;if(U(M.bind))IN.d.bind=0;if(P(M.roar))IN.e.roar=1;if(P(M.view)){S.fp=!S.fp;saveAll()}if(P(M.head))IN.e.n=1;if(P(M.dropl))IN.e.x=1}
+ if(P(M.use)){IN.touchUse=0;useDown()}if(U(M.use))useUp();if(P(M.aim)){IN.rmb=1;throwAimDown()}if(U(M.aim)){IN.rmb=0;throwAimUp()}if(P(M.act))actDown(1);if(U(M.act))actUp();if(P(M.jump)){IN.e.jump=1;IN.d.jump=1}if(U(M.jump))IN.d.jump=0;if(P(M.crouch))G.me&&G.me.mon?IN.cr=!IN.cr:crDown();if(U(M.crouch))crUp();if(P(M.run))S.runToggle?IN.trun=!IN.trun:IN.d.run=1;if(U(M.run))IN.d.run=0;if(P(M.light)){const m=G.me;if(m&&m.mon)IN.e.q=1;else IN.e.f=1}if(P(M.drop))IN.e.g=1;if(P(M.bind))IN.d.bind=1;if(U(M.bind))IN.d.bind=0;if(P(M.roar))IN.e.roar=1;if(P(M.view)){S.fp=!S.fp;saveAll()}if(P(M.head)){const m=G.me;if(m&&m.nvg&&!m.mon)IN.hdT=performance.now();else IN.e.n=1}if(IN.hdT&&(U(M.head)||performance.now()-IN.hdT>550)){if(performance.now()-IN.hdT>550)IN.e.n=1;else IN.e.q=1;IN.hdT=0}if(P(M.dropl))IN.e.x=1}
 function rumble(s,ms){if(DEV!='pad'||!S.shake)return;const g=padOf();try{g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s*S.shake,weakMagnitude:s*.6*S.shake})}catch(e){}}
 function padNav(x,y){/* a control that turns or steps with left and right (a profile's portrait) takes them */const a_=document.activeElement;if(x&&a_&&a_._arrow&&a_._arrow(x))return;const R_=['dlg','ach','news','fr','warn','how','adv','hist','set','edit','end','wait','pause','lobby','play','menu'].map($).find(e=>!e.hidden);if(!R_)return;const L_=[...R_.querySelectorAll('button,input,[data-arrows][tabindex]')].filter(e=>e.offsetParent&&!e.disabled);if(R_.id=='menu'&&!$('gear').hidden&&$('set').hidden)L_.push($('gear'));const c=document.activeElement;if(!L_.includes(c)){(R_.querySelector('.big:not([hidden])')||L_[0])?.focus();return}if(c.type=='range'&&x){c.value=+c.value+x*(+c.step||1)*2;c.dispatchEvent(new Event('input'));return}const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let b=null,bd=1e9;for(const e of L_){if(e===c)continue;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,f=dx*x+dy*y;if(f<4)continue;const s=f+abs(x?dy:max(0,abs(dx)-(q.width+r.width)/2))*2.6;if(s<bd){bd=s;b=e}}if(b){b.focus();b.scrollIntoView({block:'nearest'})}else if(y){/* nothing further that way: scroll what it sits in, so text below the last button can be read */let p_=c.parentElement;while(p_&&p_!==R_&&!(p_.scrollHeight>p_.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p_).overflowY)))p_=p_.parentElement;if(p_)p_.scrollBy({top:y*p_.clientHeight*.6,behavior:'smooth'})}}
 /* --- screens --- */
@@ -25633,11 +25657,11 @@ const heapFree = H => { meshFree(H.m); H.m = null; if (H.pc) for (const x of H.p
 function smashFrame(cam, dt) {
   smashList(); let late = 0;
   /* the kinds that stand about are taken apart ahead of time, one a frame, while nobody is near one */
-  if (G.warm) { for (const k of new Set(REGL.map(r => r.t))) if (WALL_TOUGH[k]) wallModel(k); return }   /* (behind the loading screen) */
+  if (G.warm) { for (const k of new Set(REGL.map(r => r.t))) if (WALL_TOUGH[k]) wallModel(k); for (const k in VEH) vehParts(k); return }   /* (behind the loading screen) */
   if (!(dt > 0)) return; if (!PROPS.kinds) PROPS.kinds = [...new Set(PROPS.map(p => p.k))].filter(k => BREAKS[k] && !PIECES.has(k)); else if (PROPS.kinds.length && random() < .2) piecesOf(PROPS.kinds.pop());
   for (const H of HEAPS) {
-    if (H.m) continue; const P = H.P, d = hypot(P.x - cam[0], P.z - cam[2]);
-    if (!H.b && H.W) { if (d > (H.old ? 170 : 400) || H.old && late) continue; H.pc = H.mk ? H.mk(H) : wallPieces(H); if (!H.pc) continue }
+    if (H.m || H.nil) continue; const P = H.P, d = hypot(P.x - cam[0], P.z - cam[2]);
+    if (!H.b && H.W) { if (d > (H.old ? 170 : 400) || H.old && late) continue; H.pc = H.mk ? H.mk(H) : wallPieces(H); if (!H.pc) { if (H.mk) H.nil = 1; continue } }
     if (!H.b) { if (!H.old && d < 140) { heapStart(H); H.mk ? carPuff(H) : H.W ? wallPuff(H.o, [H.dx, H.dz], 1.6) : heapDust(H); bakeDirty(P.x, P.z) } else { H.old = 1; if (!H.W && (d > 150 || late)) continue; late = 1; heapStart(H); for (const b of H.b) { b.quiet = 1; for (let i = 0; i < 300 && !b.done; i++) pieceStep(b, 1 / 60) } heapRest(H); continue } }
     H.t = min(H.t + dt, .06); while (H.t >= 1 / 90) { H.t -= 1 / 90; for (const b of H.b) if (!b.done) pieceStep(b, 1 / 90) }
     if (H.b.every(b => b.done)) heapRest(H);
@@ -25873,28 +25897,58 @@ function wallPieces(H) {
   const W = H.W, h = H.hole; if (W.holes.indexOf(h) != (W.cut || 0)) return null; W.cut = (W.cut || 0) + 1; const M = wallTear(W, h); wallMeshOf(W);
   const L = snapParts(M, rng(H.P.id * 31 + 5), 9, {top: 26}); for (const x of L) x.g = x.m.build(); return L;
 }
-/* ===== What the creature does to the cars (owner message 197: "car doors and roof") =====
+/* ===== What the creature does to cars, pickups and tractors (owner message 197: "car doors and roof") =====
    A swipe takes a door off its hinges and it flies; both fists, a boulder or its own weight cave the roof in, and the last of the
    glass bursts out. One number per car says what is gone (carIn in 02c reads it): 1 the open door, 2 the far door, 4 the roof.
+   The pickup and the tractor (models: 22e) come apart where their model does: VEH says which box holds which part.
    The host decides and says so ('car'); a full state carries the list. */
 const CAR_TOUGH = {1: .9, 2: 1.8, 4: 2.6}, CAR_BOX = BOXES.filter(b => !(b[0] == 'wreck' && b[1] > 1)), CAR_DRAW = new Map();
-const CAR_COLS = {}; const carCol = P => { const g = carG(P); return CAR_COLS[g] || (CAR_COLS[g] = PT.car.col.filter(c => !(g & 1 && c[0] > 1)).map(c => g & 4 && c[4] == 1.4 ? c.map((x, i) => i == 4 ? 1.02 : x) : c)) };
+/* t: how much it takes, from, to: the box its parts lie in; col: what it stops things with, by its place in PT.col (a number: that is how high it is now, 0: gone) */
+const VEH = {
+  pickup: {parts: {1: {t: 1.2, from: [-.7, .45, -2.7], to: [.7, 1.2, -2.225], col: {11: 0}}, 2: {t: 1.6, from: [-1, .38, 1.7], to: [1, .62, 2.3], col: {12: 0}}, 8: {t: 1.8, from: [-1, .45, .5], to: [-.38, 1.2, 2.1], col: {3: .73}}, 16: {t: 1.8, from: [.38, .45, .5], to: [1, 1.2, 2.1], col: {2: .73}}, 4: {t: 3, col: {0: 1.33}}},
+    roof: {y: 1.70, w: 0, hw: .64, hu: .8}, crush: {y0: 1.24, h: .46, top: 1.31, w: .82, z0: -.68, z1: .68, zc: 0, li: 1.665, lk: .5}},
+  tractor: {parts: {1: {t: .9, from: [.05, .82, .5], to: [.27, 2.2, .72], col: {}}, 2: {t: 2, from: [-.85, .84, -1.68], to: [-.42, 1.62, 0], col: {}}, 8: {t: 2, from: [.38, .84, -1.68], to: [.8, 1.68, 0], col: {}}}}
+};
+const CARROOF = {y: 1.41, w: -.35, hw: .85, hu: .75};
+const CAR_COLS = {}; function carCol(P) {
+  const T = PT[P.k]; if (!P.mk) return T.col; const g = carG(P), k = P.k + g; if (CAR_COLS[k]) return CAR_COLS[k]; const at = (c, y) => c.map((x, i) => i == 4 ? y : x);
+  if (P.k == 'car') return CAR_COLS[k] = T.col.filter(c => !(g & 1 && c[0] > 1)).map(c => g & 4 && c[4] == 1.4 ? at(c, 1.02) : c);
+  const L = [...T.col]; for (const b in VEH[P.k].parts) if (g & b) { const C = VEH[P.k].parts[b].col; for (const i in C) L[i] = C[i] ? at(L[i], C[i]) : null } return CAR_COLS[k] = L.filter(Boolean);
+}
+/* a model taken apart, once: which of its parts goes with which bit (vehNew: a better model has arrived) */
+const VEH_P = new Map();
+function vehNew(k) { if (!VEH[k]) return; VEH_P.delete(k); for (const q of [...CAR_DRAW.keys()]) if (String(q).startsWith(k)) { meshFree(CAR_DRAW.get(q)); CAR_DRAW.delete(q) } }
+function vehParts(k) {
+  let D = VEH_P.get(k); if (D) return D; const M = GEARC.get(k) || PT[k].mesh(), by = {}, V = VEH[k].parts, P = meshParts(M, 1), gone = new Uint8Array(P.length); for (const b in V) by[b] = [];
+  P.forEach((p, i) => { for (const b in V) if (V[b].from && [0, 1, 2].every(a => p.lo[a] >= V[b].from[a] - .012 && p.hi[a] <= V[b].to[a] + .012)) { by[b].push(p); gone[i] = +b; return } if (V[4] && p.T.length <= 12 && p.lo[1] > 1.23) gone[i] = 4 });   /* (panes of glass) */
+  VEH_P.set(k, D = {M, P, gone, by}); return D;
+}
+function vehMeshOf(k, g) {
+  const D = vehParts(k), C = VEH[k].crush, o = new Mesh(), at = new Map(), F = g & 4 && C ? new Set() : null;
+  D.P.forEach((p, i) => { if (g & D.gone[i]) return; for (const j of p.ix) { let n = at.get(j); if (n == null) { const v = D.M.v.slice(j * 12, j * 12 + 12); if (F && carCrush(v, C)) F.add(o.n); n = o.vt([v[0], v[1], v[2]], [v[3], v[4], v[5]], v[6], v[7], v[8], v[9], v[10], v[11]); at.set(j, n) } o.i.push(n) } });
+  if (F) relight(o, F); return o;
+}
 const carsOf = () => PROPS.cars || (PROPS.cars = new Map());   /* the lists are made anew every night (as with 88g) */
 function carG(o) { const c = PROPS.cars && PROPS.cars.get(o); return c ? c.g : 0 }
 /* the picture of a car with this much gone, made once */
-function carDrawn(g) { let M = CAR_DRAW.get(g); if (!M) CAR_DRAW.set(g, M = carMeshOf(g).build()); return M }
-const propMesh = k => MS['p_' + k] || (/^car\d$/.test(k) ? carDrawn(+k[3]) : null);
+function carDrawn(g, k = '') { let M = CAR_DRAW.get(k + g); if (!M) CAR_DRAW.set(k + g, M = (k ? vehMeshOf(k, g) : carMeshOf(g)).build()); return M }
+const propMesh = k => { const i = k.indexOf('#'); if (i < 0) return MS['p_' + k]; const t = k.slice(0, i); return carDrawn(+k.slice(i + 1), t == 'car' ? '' : t) };
 /* where it stands, whichever of the two kinds it is */
 const carSpot = o => o.k ? {x: o.x, y: o.y, z: o.z, q: o.q, c: o.c, s: o.s, id: 70000 + o.id} : {x: o.x, y: o.h, z: o.z, q: qY(o.yaw), c: cos(o.yaw), s: sin(o.yaw), id: 90000 + (o.i + 40) * 97 + o.j};
 const carPack = () => [...carsOf()].filter(([, c]) => c.g).map(([o, c]) => [o.k ? o.id : [o.i, o.j], c.g]);
 const carFind = k => Array.isArray(k) ? REGL.find(r => r.i == k[0] && r.j == k[1]) : PROPS[k];
-function carUnpack(L) { for (const [k, g] of L || []) for (const b of [1, 2, 4]) if (g & b) carDo(carFind(k), b, 1, 0, 3, 1) }
+function carUnpack(L) { for (const [k, g] of L || []) for (const b of [1, 2, 4, 8, 16]) if (g & b) carDo(carFind(k), b, 1, 0, 3, 1) }
 /* a part of it goes */
 function carDo(o, b, dx, dz, v, old) {
   if (!o) return false; smashList(); const M = carsOf(); let c = M.get(o); if (!c) M.set(o, c = {g: 0, dm: {}}); if (c.g & b) return false;
-  c.g |= b; if (o.k) o.mk = 'car' + c.g; const S = carSpot(o); bakeDirty(S.x, S.z);
-  if (b == 4) { if (!old) carGlass(S) } else { HEAPS.push({P: {...S, k: 'cardoor'}, W: {}, mk: () => carDoorPiece(b), car: b, o: [S.x - dx * .5, 0, S.z - dz * .5], dx, dz, v, old, t: 0, b: null, m: null}) }
+  c.g |= b; if (o.k) o.mk = o.k + '#' + c.g; const S = carSpot(o); bakeDirty(S.x, S.z);
+  if (b == 4) { if (!old) carGlass(S, o) } else { HEAPS.push({P: {...S, k: 'cardoor'}, W: {}, mk: () => VEH[o.k] ? vehPiece(o.k, b) : carDoorPiece(b), car: b, o: [S.x - dx * .5, 0, S.z - dz * .5], dx, dz, v, old, t: 0, b: null, m: null}) }
   return true;
+}
+/* a part of a model on its own; seen from behind as well, sheet metal has two sides */
+function vehPiece(k, b) {
+  const T = vehParts(k).by[b].flatMap(p => p.T); if (!T.length) return null; const p = partBox(T), c = [0, 1, 2].map(a => (p.lo[a] + p.hi[a]) / 2), m = new Mesh(); for (const t of T) m.i.push(...t.map(v => m.vt(sub(v, c), [v[3], v[4], v[5]], v[6], v[7], v[8], v[9], v[10], v[11])));
+  const q = {m, c, h: [0, 1, 2].map(a => max(.03, (p.hi[a] - p.lo[a]) / 2))}; q.g = m.build(); return [q];
 }
 /* a door on its own, about its middle */
 function carDoorPiece(b) {
@@ -25903,39 +25957,83 @@ function carDoorPiece(b) {
 }
 /* the host: a blow on a car at a spot in its own frame; down: from above */
 function carHurt(o, L, pow, dx, dz, v, down) {
-  if (!G.host) return false; const M = carsOf(); let c = M.get(o); if (!c) M.set(o, c = {g: 0, dm: {}}); const [u, y, w] = L, S = carSpot(o);
-  const near = down ? [4] : u > .55 && w > -.6 && w < 1.5 ? [1, 4] : u < -.55 && w > -.7 && w < 1.2 ? [2, 4] : abs(w + .3) < 1.2 ? [4] : [], b = near.find(b => !(c.g & b)); const at = [S.x, S.y + .9, S.z];
-  emit('snd', {n: 'clang', p: at, v: 1}); if (!b || b == 4 && abs(w + .3) > 1.5) return false;
-  c.dm[b] = (c.dm[b] || 0) + pow * (b == 4 && !down ? .45 : 1); if (c.dm[b] < CAR_TOUGH[b]) { emit('snd', {n: 'thud', p: at, v: .8}); return false }
-  const l = hypot(dx, dz) || 1; dx /= l; dz /= l; if (b != 4) { const s = b == 1 ? 1 : -1, [ox, oz] = [S.x, S.z], q = o.k ? pW(o, s, 0) : toW(o, s, 0), n = [q[0] - ox, q[1] - oz]; /* torn outward, along the blow */ dx = dx * .7 + n[0] * .7; dz = dz * .7 + n[1] * .7; const k = hypot(dx, dz) || 1; dx /= k; dz /= k }
+  if (!G.host) return false; const M = carsOf(); let c = M.get(o); if (!c) M.set(o, c = {g: 0, dm: {}}); const [u, y, w] = L, S = carSpot(o), V = VEH[o.k], tough = b => V ? V.parts[b].t : CAR_TOUGH[b];
+  const far_ = b => { const p = V.parts[b]; return hypot(...[0, 2].map(a => max(0, p.from[a] - L[a], L[a] - p.to[a]))) }, R = V && V.roof;
+  const near = V ? [...(R && down && abs(w - R.w) < R.hw + .5 ? [4] : []), ...Object.keys(V.parts).map(Number).filter(b => b != 4 && far_(b) < .75).sort((a, b) => far_(a) - far_(b)), ...(R && abs(w) < .9 ? [4] : [])] : down ? [4] : u > .55 && w > -.6 && w < 1.5 ? [1, 4] : u < -.55 && w > -.7 && w < 1.2 ? [2, 4] : abs(w + .3) < 1.2 ? [4] : [], b = near.find(b => !(c.g & b)); const at = [S.x, S.y + .9, S.z];
+  emit('snd', {n: 'clang', p: at, v: 1}); if (!b || b == 4 && !V && abs(w + .3) > 1.5) return false;
+  c.dm[b] = (c.dm[b] || 0) + pow * (b == 4 && !down ? .45 : 1); if (c.dm[b] < tough(b)) { emit('snd', {n: 'thud', p: at, v: .8}); return false }
+  const l = hypot(dx, dz) || 1; dx /= l; dz /= l; if (b != 4) { const p = V && V.parts[b], s = p ? (p.from[0] + p.to[0]) / 2 : b == 1 ? 1 : -1, sz = p ? (p.from[2] + p.to[2]) / 2 : 0, sl = hypot(s, sz) || 1, [ox, oz] = [S.x, S.z], q = o.k ? pW(o, s / sl, sz / sl) : toW(o, s, 0), n = [q[0] - ox, q[1] - oz]; /* torn outward, along the blow */ dx = dx * .7 + n[0] * .7; dz = dz * .7 + n[1] * .7; const k = hypot(dx, dz) || 1; dx /= k; dz /= k }
   if (!carDo(o, b, dx, dz, v)) return false; emit('car', {k: o.k ? o.id : [o.i, o.j], b, d: [r2(dx), r2(dz)], v: r2(v)}); emit('snd', {n: 'crunch', p: at, v: 1}); if (b == 4) emit('snd', {n: 'crunch', p: [S.x, S.y + 1.3, S.z], v: 1});
   /* who stood on the roof goes down with it */
-  if (b == 4) for (const e of G.ents) if (!e.mon && e.state == 'ok' && abs(e.pos[1] - S.y - 1.41) < .3 && hypot(e.pos[0] - S.x, e.pos[2] - S.z) < 1.4) { const q = carsNear(e.pos).find(c => c[3] === o)[0](e.pos); if (abs(q[0]) < .7 && q[2] > -1.2 && q[2] < .5) fall(e, 'trip') }
+  if (b == 4) for (const e of G.ents) if (!e.mon && e.state == 'ok' && abs(e.pos[1] - S.y - (R || CARROOF).y) < .3 && hypot(e.pos[0] - S.x, e.pos[2] - S.z) < 1.4) { const Q = R || CARROOF, q = vehNear(e.pos).find(c => c[3] === o); if (!q) continue; const l = q[0](e.pos); if (abs(l[0]) < Q.hu && abs(l[2] - Q.w) < Q.hw) fall(e, 'trip') }
   return true;
 }
+/* cars and the other two near a spot, like carsNear */
+function vehNear(p, R) { const L = [...(carsNear(p, R) || [])]; for (const P of propsAt(p[0], p[2])) if (VEH[P.k]) L.push([q => { const [u, w] = pL(P, q[0], q[2]); return [u, q[1] - P.y, w] }, null, carG(P), P]); return L }
 /* everything within r of a point is struck (88g smashAt); both fists come from above */
 function carBlow(m, C, r, pow, dx, dz, v) {
-  let n = 0; for (const [to, , , o] of carsNear(C, 5) || []) { const L = to([C[0], C[1] + .5, C[2]]), q = [clamp(L[0], -.92, .92), L[1], clamp(L[2], -2.2, 2.2)], up = pow >= 3; if (hypot(L[0] - q[0], L[2] - q[2]) > r) continue;
+  let n = 0; const seen = new Set(); for (const [to, , , o] of [...vehNear(C, 5), ...vehNear(m.pos, 5)]) { if (seen.has(o)) continue; seen.add(o); const L = to([C[0], C[1] + .5, C[2]]), q = [clamp(L[0], -.92, .92), L[1], clamp(L[2], -2.2, 2.2)], up = pow >= 3; if (hypot(L[0] - q[0], L[2] - q[2]) > r) continue;
     /* struck from the side the creature stands on */
     const A = to(m.pos); if (abs(q[0]) < .9 && abs(A[0]) > .9 && !up) q[0] = Math.sign(A[0]) * .92; if (carHurt(o, up ? [q[0], 1.4, abs(q[2] + .3) < 1 + r * .5 ? -.3 : q[2]] : q, pow, dx, dz, v + 1, up)) n++ }
   return n;
 }
 /* once a step: its weight on a roof, and boulders */
 function carHost() {
-  for (const m of G.ents) if (m.mon && alive(m) && m.ground && !m.climb && !m.tree) for (const [to, , g, o] of carsNear(m.pos) || []) { if (g & 4) continue; const [u, y, w] = to(m.pos); if (abs(u) < .75 && w > -1.2 && w < .5 && y > 1.2 && y < 1.7) carHurt(o, [u, 1.4, w], 9, m.vel[0], m.vel[2], 3, 1) }
-  for (const it of G.items) if (it.fly && it.v && it.k == 'boulder') { const s = hypot(...it.v); if (s < 5) continue; for (const [to, , g, o] of carsNear(it.p) || []) { if (it.lastC === o) continue; const L = to(it.p); if (!carIn(L[0], L[1], L[2], .5, g)) continue; it.lastC = o; carHurt(o, L, 4, it.v[0], it.v[2], min(7, s * .4), it.v[1] < -4 && L[1] > 1.1 || L[1] > 1.35 || abs(L[0]) < .55) } }
+  for (const m of G.ents) if (m.mon && alive(m) && m.ground && !m.climb && !m.tree) for (const [to, , g, o] of vehNear(m.pos)) { const Q = VEH[o.k] ? VEH[o.k].roof : CARROOF; if (g & 4 || !Q) continue; const [u, y, w] = to(m.pos); if (abs(u) < Q.hu && abs(w - Q.w) < Q.hw && y > Q.y - .2 && y < Q.y + .3) carHurt(o, [u, 1.4, w], 9, m.vel[0], m.vel[2], 3, 1) }
+  for (const it of G.items) if (it.fly && it.v && it.k == 'boulder') { const s = hypot(...it.v); if (s < 5) continue; for (const [to, , g, o] of vehNear(it.p)) { if (it.lastC === o) continue; const L = to(it.p); if (VEH[o.k] ? !carCol(o).some(c => abs(L[0] - c[0]) < c[2] + .5 && abs(L[2] - c[1]) < c[3] + .5 && L[1] < c[4] + .5) : !carIn(L[0], L[1], L[2], .5, g)) continue; it.lastC = o; carHurt(o, L, 4, it.v[0], it.v[2], min(7, s * .4), it.v[1] < -4 && L[1] > 1.1 || L[1] > (VEH[o.k] ? 1.6 : 1.35) || !VEH[o.k] && abs(L[0]) < .55) } }
 }
 { const f = fxHook; fxHook = e => { if (e.type == 'car' && !G.host) carDo(carFind(e.k), e.b, e.d[0], e.d[1], e.v); return f(e) } }
 
 /* ---------- to be seen ---------- */
 const carFar = S => { const c = G.me ? G.me.pos : [0, 0, 0]; return hypot(S.x - c[0], S.z - c[2]) > 90 };
-function carGlass(S) {
-  if (carFar(S)) return; for (let i = 0; i < 26; i++) { const a = random() * TAU, r = .4 + random() * .5; part({p: [S.x + sin(a) * r, S.y + .95 + random() * .3, S.z + cos(a) * r], v: [sin(a) * (1 + random() * 1.5), random() * 1.2, cos(a) * (1 + random() * 1.5)], g: .15, life: 1 + random() * 1.4, s: .16 + random() * .3, gr: .9, t: 3, c: DUST}) }
+function carGlass(S, o) {
+  if (carFar(S)) return; if (VEH[o.k]) S = {...S, y: S.y + .35}; for (let i = 0; i < 26; i++) { const a = random() * TAU, r = .4 + random() * .5; part({p: [S.x + sin(a) * r, S.y + .95 + random() * .3, S.z + cos(a) * r], v: [sin(a) * (1 + random() * 1.5), random() * 1.2, cos(a) * (1 + random() * 1.5)], g: .15, life: 1 + random() * 1.4, s: .16 + random() * .3, gr: .9, t: 3, c: DUST}) }
   if (MS.sp_s0) for (let i = 0; i < 22; i++) { const a = random() * TAU, s = .02 + random() * .05; bit('sp_s' + (i & 1), [S.x + sin(a) * .7, S.y + 1.05, S.z + cos(a) * .8], qY(random() * TAU), [s, .12, .02 + random() * .05], [sin(a) * (1 + random() * 3.5), .8 + random() * 2.4, cos(a) * (1 + random() * 3.5)], [random() * 20 - 10, random() * 12 - 6, random() * 20 - 10], 22) }
 }
 function carPuff(H) {
   const S = H.P; if (carFar(S)) return; const p = H.b[0].p; for (let i = 0; i < 12; i++) part({p: [p[0] + (random() - .5), p[1] + (random() - .5) * .8, p[2] + (random() - .5)], v: [H.dx * random() * 2, random() * .8, H.dz * random() * 2], g: .2, life: .8 + random(), s: .12 + random() * .25, gr: .9, t: 3, c: DUST});
   if (MS.sp_s0) for (let i = 0; i < 10; i++) { const s = .02 + random() * .05; bit('sp_s' + (i & 1), [...p], qY(random() * TAU), [s, .15, .03 + random() * .05], [H.dx * (1 + random() * 4) + random() - .5, 1 + random() * 2.4, H.dz * (1 + random() * 4) + random() - .5], [random() * 20 - 10, random() * 12 - 6, random() * 20 - 10], 20) }
+}
+/* ===== Nobody stays broken =====
+   A place, a turn or a bone that is not a number spreads to all it touches and never goes away by itself: the person is
+   gone from the screen, and whoever watches them sees nothing but black till the end of the night (owner messages 199,
+   200, 204; there it was the creature's arm in a kill whose movement had not arrived yet, 11-rig). Every such fault is to be
+   mended where it begins; this is for the one nobody has met yet. It is looked at once a frame for everyone:
+   - someone whose place is lost stands where they last were, and a bad speed or turn is dropped;
+   - a body whose bones are lost is built anew at once, in the same frame (the dead go on lying);
+   - a view that is lost is worked out afresh, and until then the last good one stays. */
+const fin = v => v - v === 0, fin3 = p => !!p && fin(p[0] + p[1] + p[2]);
+function mendEnt(e) {
+  if (!Array.isArray(e.pos)) return;
+  if (fin3(e.pos)) { const o = e.okP || (e.okP = [0, 0, 0]); o[0] = e.pos[0]; o[1] = e.pos[1]; o[2] = e.pos[2] }
+  else { oops('lost place', Error((e.mon ? 'monster ' : 'person ') + e.state)); e.pos = e.okP ? [...e.okP] : [0, terrainH(0, 0), 0]; e.vel = [0, 0, 0]; e.nsO = [0, 0, 0]; e.nsT = null }
+  if (e.vel && !fin3(e.vel)) e.vel = [0, 0, 0];
+  if (e.wv && !fin(e.wv[0] + e.wv[1])) e.wv = [0, 0];
+  for (const k of ['yaw', 'look', 'pitch']) if (e[k] != null && !fin(e[k])) e[k] = 0;
+  if (e.life != null && !fin(e.life)) e.life = e.state == 'dead' ? 0 : 50;
+  if (e.fallK && !fin3(e.fallK)) e.fallK = null;
+  if (e.an) for (const k in e.an) if (!fin3(e.an[k])) delete e.an[k];
+  if (e.hd2 && !fin3(e.hd2)) e.hd2 = null;
+}
+const rigBad = r => { const B = r.B; let s = 0; for (let i = 0; i < B.length; i++) s += B[i]; const P = r.P; return !fin(s) || !!P.pel && !fin3(P.pel) || !!P.hea && !fin3(P.hea) };
+{ const f = Rig.prototype.update;
+  Rig.prototype.update = function (e, dt, G) {
+    mendEnt(e); f.call(this, e, dt, G);
+    if (!rigBad(this)) return;
+    oops('lost body', Error((e.mon ? 'monster ' : 'person ') + e.state + ' ' + ((e.anim || {}).n || '')));
+    for (const k of Object.keys(this)) delete this[k];
+    Object.assign(this, new Rig(e.mon));
+    if (e.state == 'dead') { e.deadT = max(e.deadT || 0, 9); e.frozen = 0 }
+    mendEnt(e); f.call(this, e, dt, G);
+  } }
+/* the view (85 draw): everything it remembers from frame to frame that went bad is forgotten */
+function mendView(cam, D, fov) {
+  if (fin3(cam) && fin3(D) && fin(fov)) return true;
+  oops('lost view', Error('camera'));
+  for (const k of ['y', 'h', 'ly', 'se', 'dst', 'ai', 'nf']) if (!fin(CAMV[k])) CAMV[k] = k == 'y' || k == 'h' ? null : 0;
+  if (CAMV.bp && !fin(CAMV.bp[0] + CAMV.bp[1])) CAMV.bp = null;
+  for (const k of ['yaw', 'pitch']) if (!fin(IN[k])) IN[k] = 0;
+  return false;
 }
 /* --- the match, pausing, how to play, coming back, past nights, boot ---
  Menu screens live in 91-menu-scene (the stage), 92-cutscenes (intro, sunrise, results), 93-customize,
@@ -33611,6 +33709,15 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24k', date: '2026-12-24', title: 'Nobody vanishes', items: [
+    'Fixed: people the monster grabbed or killed could disappear on other players\' screens, and watching them showed only black.',
+    'Night vision has no white spot in the middle any more.',
+    'Goggles go on and off: Q, their own button on a touch screen, or a tap of the head button on a controller. They are off once you are dead.'
+  ]},
+  {id: '2026-12-24j', date: '2026-12-24', title: 'Nothing on wheels is safe', items: [
+    'The monster takes old pickups apart: the tailgate, the bumper, the front wings, and the cab caves in.',
+    'Tractors lose their exhaust and their mudguards.'
+  ]},
   {id: '2026-12-24i', date: '2026-12-24', title: 'Cars take a beating', items: [
     'The monster tears the doors off old cars, and they land where they fly.',
     'Both fists, a thrown boulder or its own weight cave the roof in. If you were standing on it, you go down with it.'
