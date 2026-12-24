@@ -84,9 +84,9 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  for(int i=0;i<uWRk;i++){vec4 R=uRk[i];vec2 r=p-R.xy;float d=length(r);if(d>R.z*9.)continue;vec2 fd=spd>.05?fl/spd:vec2(1,0),fq=vec2(-fd.y,fd.x);float al=dot(r,fd),ac=dot(r,fq),rr=R.z;
   float em=smoothstep(-.25,.05,R.w),sub_=smoothstep(-.5,-.05,R.w)*(1.-em),v=min(spd,4.)/3.;
   float edge=d-rr*(.95+.1*sin(atan(r.y,r.x)*5.+uTime*2.));rf+=em*exp(-edge*edge/(.03+.08*v))*(.35+.8*v*smoothstep(.5*rr,-rr,al))*(.08+.92*smoothstep(.5,2.2,spd));
-  float pil=exp(-pow((al+rr*1.1)/(rr*.7),2.)-pow(ac/(rr*1.1),2.))*(em+sub_)*v*.35;sl+=-fd*pil*(al+rr*1.1)/(rr*rr*.5)*.25;
+  float pil=exp(-P2((al+rr*1.1)/(rr*.7))-P2(ac/(rr*1.1)))*(em+sub_)*v*.35;sl+=-fd*pil*(al+rr*1.1)/(rr*rr*.5)*.25;
   float wake=smoothstep(-.2*rr,rr*.6,al)*exp(-max(al,0.)/(rr*(4.+5.*v)));float wl=rr*(1.+al/(rr*5.));
-  rf+=(em+sub_*.6)*wake*v*smoothstep(.6,2.,spd)*(exp(-pow((abs(ac)-wl)/(rr*.32),2.))*.9+exp(-ac*ac/(rr*rr*.5))*sub_*.8);
+  rf+=(em+sub_*.6)*wake*v*smoothstep(.6,2.,spd)*(exp(-P2((abs(ac)-wl)/(rr*.32)))*.9+exp(-ac*ac/(rr*rr*.5))*sub_*.8);
   sl+=fq*sign(ac)*wake*v*.06*sin(al*6./rr-uTime*5.)*(em+sub_);}
  /* ripples from the simulation, and the foam it carries */
  float sf=0.;vec2 gs=vec2(0);{vec2 u=(p-uSP.xy)/uSP.z;if(u.x>.01&&u.y>.01&&u.x<.99&&u.y<.99){float e=uSP.w/uSP.z;vec4 c=texture(uSim,u);
@@ -161,7 +161,7 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  vec3 sp=vec3(0);
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L);float r=uLP[i].w*1.6;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;vec3 H=normalize(V+L);float nh=max(dot(N,H),0.),nl=max(dot(N,L),0.);
   float al=max(rough*1.6,.0025)+.06/(d1+1.);al=min(al+.04/(dist*.1+1.)*0.,1.);float a2=al*al,q=nh*nh*(a2-1.)+1.,D=a2/(3.1416*q*q);float fl_=.02+.98*pow(1.-max(dot(H,V),0.),5.);
-  float at=1./(d2*.25+1.)*pow(1.-d2/(r*r),2.);if(uLD[i].w>-1.)at*=smoothstep(uLD[i].w-.1,1.,dot(-L,uLD[i].xyz))*.5+.05;sp+=uLC[i]*D*fl_*nl*at*.06*(1.-foam);}
+  float at=1./(d2*.25+1.)*P2(1.-d2/(r*r));if(uLD[i].w>-1.)at*=smoothstep(uLD[i].w-.1,1.,dot(-L,uLD[i].xyz))*.5+.05;sp+=uLC[i]*D*fl_*nl*at*.06*(1.-foam);}
  if(uClr>0.)sp*=.1;
  vec3 col=mix(under,refl,F)+sp;
  /* ripple rings catch the sky: a facet tilted by a passing ring mirrors more of it than the flat water around
