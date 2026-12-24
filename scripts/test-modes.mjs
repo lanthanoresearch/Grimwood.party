@@ -1,6 +1,6 @@
 // Game modes in the page (no server): each mode played alone with AI, driven step by step. Checks the monster starts
 // far away and can be held asleep, Hunt brings the dead back somewhere else, Escape ends when someone reaches the
-// flares, Objectives goes through its stages, Survive the night has the cold and a monster that comes back, the open
+// flares, Objectives are done in any order, Survive the night has the cold and a monster that comes back, the open
 // woods never end and keep making tasks, Last man standing ends with the last one standing, each mode's own choice, the
 // late-join rules, presets, and the lobby's new options.
 // Usage: node scripts/test-modes.mjs [classic,hunt,reach,obj,night,roam,lobby]   (after build.mjs)
@@ -88,37 +88,21 @@ try {
   }
   if (want('obj')) {
     await fresh();
-    /* ---------- Objectives: every stage, done by hand ---------- */
+    /* ---------- Objectives: all there from the start, done by hand from the last to the first ---------- */
     for (const seed of ['objA', 'objB', 'objC', 'objD']) {
       if (seed != 'objA') await fresh();
       await night('obj', 30, 0, `if(!window.__c0)window.__c0=castNight;castNight=()=>{const r=window.__c0();r.setup.seed='${seed}';return r};`);
-      const sc = await E(`G.mp.S.map(s=>s.k).join('>')+' ('+G.setup.sc+')'`);
-      let n = 0;
-      for (; n < 12 && !(await E(`!!G.winner`)); n++) {
-        const k = await E(`curStage()?curStage().k:''`); if (!k) break;
-        await E(`(()=>{const S=curStage(),me=G.me;if(S.k=='search'||S.k=='fix'||S.k=='call'){S.T.forEach((x,i)=>{if(!G.md.d[i]&&G.md.st==G.md.st)modeDo(me,{i})});}
-          else if(S.k=='fire'){for(const x of S.T){const r=reg(x.ri[0],x.ri[1]);r.lit=G.setup}}
-          else if(S.k=='reach'||S.k=='board'){const p=S.T[0].p;for(const h of hunters())if(alive(h)){h.pos=[p[0]+Math.random(),p[1]+.1,p[2]+Math.random()];h.vel=[0,0,0]}}
-          else if(S.k=='wait')G.t=G.md.wt+.01})()`);
-        await run(.5);
-        if (await E(`curStage()&&(curStage().k=='board')`)) await E(`G.t=G.md.wt+.01`);
+      const n = await E(`goalsOf()`), sc = await E(`jobsOf().T.map(x=>x.j).join(', ')`), said = await E(`modeTell(1);[modeNote.n.t,modeClock()].join(' / ')`);
+      ok(n == 4 && /any order/.test(said) && /0 of 4/.test(said), 'objectives: ' + sc + ': ' + said);
+      await E(`togglePause(true)`); ok(await E(`$('pjobs').querySelectorAll('li').length==4&&!$('pjobs').hidden`), '  the pause screen has the whole list: ' + await E(`[...$('pjobs').children].map(l=>l.textContent).join(' | ')`));
+      let bad = ''; for (let i = n - 1; i >= 0; i--) {
+        await E(`modeDo(G.me,{i:${i},st:G.md.st})`); if (i == n - 1) ok(await E(`$('pjobs').querySelectorAll('li.dn').length`) == 1, '  and marks what is done');
+        await E(`togglePause(false)`); await run(.5); if (i && await E(`G.winner||jobsLeft()!=${i}`)) bad += i + ' '; if (i == 2) { await E(`modeHud(1)`); ok(/Done\. 2 left\./.test(await E(`$('mobj').textContent`)), '  in the corner: ' + await E(`$('mobj').textContent`)) }
       }
       const w = await E(`G.winner`);
-      ok(w == 'esc', 'objectives ' + sc + ': all stages done, they got out (' + w + ', ' + n + ' steps)');
-      ok(await E(`!G.R.P.some(p=>p.out)||/out/.test(riseLine(G.R))`), '  line: ' + await E(`riseLine(G.R)`));
+      ok(w == 'jobs' && !bad, 'objectives: the last one done, the night is won (' + w + ')' + bad);
+      ok(await E(`G.R.P.find(p=>p.id==G.me.id).jb.length==4&&/All 4 done/.test(riseLine(G.R))`), '  line: ' + await E(`riseHead(G.R)+': '+riseLine(G.R)+' / '+jobsDid(G.R.P.find(p=>p.id==G.me.id))`));
     }
-    /* the car or truck: nobody at it when its time is up: the engine dies, the night goes on, start it again */
-    await fresh();
-    await night('obj', 20, 0, `if(!window.__c0)window.__c0=castNight;castNight=()=>{const r=window.__c0();r.setup.seed='qa2';return r};`);
-    ok(await E(`G.setup.sc`) == 'truck', 'objectives qa2: the vehicle plan');
-    for (let n = 0; n < 4 && await E(`curStage().k!='board'`); n++) { await E(`(()=>{const S=curStage();S.T.forEach((x,i)=>{if(!G.md.d[i])modeDo(G.me,{i,st:G.md.st})})})()`); await run(.5) }
-    const away = `{const p=curStage()?curStage().T[0].p:[0,0,0];for(const h of hunters())if(dist2(h.pos,p)<60){h.pos=[p[0]+80,0,p[2]+80];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.vel=[0,0,0]}}`;
-    ok(await E(`curStage().k`) == 'board', 'objectives: everyone to the vehicle');
-    const ws = await run(33, away);
-    ok(!ws && await E(`curStage().k`) == 'call' && await E(`hunters().filter(alive).length`) > 1, 'objectives: nobody at the vehicle: the engine died, back to starting it (' + (ws || 'still on') + ', ' + await E(`curStage().k`) + ')');
-    await E(`(()=>{const S=curStage();S.T.forEach((x,i)=>{if(!G.md.d[i])modeDo(G.me,{i,st:G.md.st})})})()`); await run(.5);
-    await E(`(()=>{const p=curStage().T[0].p;for(const h of hunters())if(alive(h)){h.pos=[p[0]+Math.random(),p[1]+.1,p[2]+Math.random()];h.vel=[0,0,0]}G.t=G.md.wt+.01})()`);
-    ok(await run(1) == 'esc', 'objectives: started again, on board in time: they got out');
   }
   if (want('night')) {
     await fresh();

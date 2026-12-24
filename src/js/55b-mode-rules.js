@@ -31,11 +31,11 @@ function lastN(H = hunters()) {
 }
 const lastLeft = () => hunters().filter(h => alive(h) && !h.kst).length;
 
-/* ---------- Objectives: a night of as many as were chosen ----------
+/* ---------- Objectives as they were, one after the other (a host with the page from before; now: 55e-missions) ----------
    Single jobs all over the woods, then a longer one that ends with the way out (the radio, the car or truck, the signal
    fires, or just the flares when there are few). Waiting for help is part of the job before it, not one of its own. */
 const isGoal = S => S.k != 'wait';
-const goalsOf = () => G.mp ? G.mp.S.filter(isGoal).length : 0, goalsDone = () => G.mp && G.md ? G.mp.S.slice(0, G.md.st).filter(isGoal).length : 0;
+const goalsOf = () => jobsOf() ? jobsOf().T.length : G.mp ? G.mp.S.filter(isGoal).length : 0, goalsDone = () => jobsOf() ? jobsDone() : G.mp && G.md ? G.mp.S.slice(0, G.md.st).filter(isGoal).length : 0;
 /* which long one a night of n ends with (r: a random number) */
 function goalEnd(n, r, places, camps) {
   const L = [['flares', 1, n < 3 ? 1 : .15]];

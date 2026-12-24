@@ -7,9 +7,9 @@
    - hunt     Hunt the monster: hunters come back every time they die, somewhere else in the woods. Dawn: they failed.
    - reach    Escape: red flares burn out in the woods, as far away as the host chose (setup.flares); reach them and you
               are out. Nobody joins mid-night (it is a race).
-   - obj      Objectives: as many as were chosen, different every night, the last ones a longer job (find the fuses, fix the radio, call for help, get
-              to the landing site; or find fuel and a battery, fix the truck and be on it when it leaves; or light
-              the signal fires and hold out).
+   - obj      Objectives: as many as were chosen, different every night, all of them there from the start, done in any order
+              (55e-missions). Won when the last one is done. (A host with the page from before plays them one after the
+              other, the last a longer job: modePlan still knows how.)
    - roam     The public game (never chosen in the lobby): tasks keep coming, you come back when you die, the night
               never ends, people come and go.
    The plan (where every task is) is made from the night's seed on every machine alike; only progress (G.md) is the
@@ -20,7 +20,7 @@ const MODES = {
   night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it. Away from fire the cold gets into you, and it cannot be killed for good. Nobody joins once it starts.', own: 'len', late: 0, cold: 1, monRe: 60},
   hunt: {n: 'Hunt the monster', t: 'Kill it', d: 'Kill it before the night is over. Every time you die you come back somewhere else in the woods. Every so often it howls, and you hear where it is.', own: 'len', late: 1, re: 9, howl: 1},
   reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn out in the woods. Reach them and you are out. Nobody joins once it starts.', own: 'flares', late: 0},
-  obj: {n: 'Objectives', t: 'Do what it takes', d: 'Find what is needed, fix it, call for help, get out. Different every night.', own: 'goals', late: 1, lateT: 'Until the last objective.'},
+  obj: {n: 'Objectives', t: 'Do what it takes', d: 'Blue smoke stands over every objective. Do them all, in any order. The last one done wins the night.', own: 'goals', late: 1, lateT: 'Until the last objective.'},
   roam: {n: 'Open woods', t: 'Always on', d: 'Tasks keep coming. Die and you come back. Join any time.', late: 1, re: 10, monRe: 40, pub: 1},
 };
 const MODE_LIST = ['classic', 'night', 'hunt', 'reach', 'obj'];
@@ -70,8 +70,8 @@ function modePlaces(seed) {
   const K = modePlaces.k || (modePlaces.k = {}); if (K.seed === seed && K.R === REGL && K.n == REGL.length && K.L) return K.L.slice();
   const maxR = clamp(WR * .45, 260, 520), rnd = rng(codeSeed(String(seed) + 'pl'));
   /* the places reached from the start without crossing a river come first (AI and people alike get there) */
-  const L = REGL.filter(r => r.S && rimDist(r.x, r.z) < -90 && hypot(r.x, r.z) > 40 && hypot(r.x, r.z) < maxR).map(r => [r, rnd() + (dryLine(0, 0, r.x, r.z) ? 0 : 1)]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
-  Object.assign(K, {seed, L, R: REGL, n: REGL.length}); return L.slice();
+  const W = new Map(), L = REGL.filter(r => r.S && rimDist(r.x, r.z) < -90 && hypot(r.x, r.z) > 40 && hypot(r.x, r.z) < maxR).map(r => { const d = dryLine(0, 0, r.x, r.z); W.set(r, d); return [r, rnd() + (d ? 0 : 1)] }).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+  Object.assign(K, {seed, L, W, R: REGL, n: REGL.length}); return L.slice();
 }
 /* no water on the straight way from (x0,z0) to (x1,z1), looked at every 3 m */
 function dryLine(x0, z0, x1, z1) {
@@ -103,7 +103,9 @@ function modePlan(s) {
   const take = n => P.splice(0, n);
   const flares = (minR, say, esc, from, maxR) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from, maxR), 'the flares')], need: esc ? 1e9 : 1, esc, say});
   if (id == 'reach') { const [, r0, r1, w] = FLARES[setFlares(s)]; S.push(flares(r0, 'Red flares are burning ' + w + '. Reach them and you are out.', 1, null, r1)) }
-  if (id == 'obj') {
+  /* Objectives: all at once (55e). Without setup.mis: a host from before that */
+  if (id == 'obj' && s.goals && s.mis) S.push(jobsPlan(s, rnd, P));
+  else if (id == 'obj') {
     /* as many objectives as were chosen: single jobs first, then the longer one that ends with the way out */
     let end = null;
     if (s.goals) { const n = setGoals(s); end = goalEnd(n, rnd(), P.length, P.filter(r => r.t == 'camp').length); const keep = P.splice(0, end[0] == 'fires' ? 0 : end[1] == 4 ? 6 : 0), keepC = end[0] == 'fires' ? P.filter(r => r.t == 'camp').slice(0, 2) : []; for (const r of keepC) P.splice(P.indexOf(r), 1); goalJobs(n - end[1], rnd, P, S); P.unshift(...keep, ...keepC) }
@@ -154,7 +156,7 @@ const curStage = () => { const D = G.md, P = G.mp; if (!D || !P) return null; if
 /* ---------- the start of a night (every machine, from startMatch) ---------- */
 function modeStart(s) {
   G.inf = !(s.len > 0); if (G.inf) G.len = 1e7;
-  G.md = {st: 0, d: [], wt: 0, out: {}, dn: {}, sc: 0, wk: 0, gn: 0};
+  G.md = {st: 0, d: [], wt: 0, out: {}, dn: {}, sc: 0, wk: 0, gn: 0, sg: [], by: []};
   G.mp = modePlan(s);
   /* Survive the night: every campsite has its fire going (the night is spent going from one to the next) */
   if (modeOf(s).cold) for (const r of REGL) if (r.t == 'camp') campSet(r);
@@ -169,12 +171,13 @@ function modeIntro() {
   const me = G.me, id = modeId(); if (!me) return;
   const w = G.setup.wake > 0 ? ' It wakes in ' + (G.setup.wake < 60 ? G.setup.wake + ' seconds.' : G.setup.wake / 60 + (G.setup.wake == 60 ? ' minute.' : ' minutes.')) : '';
   clearTimeout(modeIntro.t); modeIntro.t = setTimeout(() => modeTell(1), 5200);
-  if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : id == 'hunt' ? 'They keep coming back, and every so often you howl: they hear where you are. Keep moving.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : 'Find them.', 4.5); return }
-  say(({classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Get to the flares.', obj: !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.') + w, 5);
+  if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : id == 'hunt' ? 'They keep coming back, and every so often you howl: they hear where you are. Keep moving.' : jobsOf() ? 'Blue smoke shows where they have things to do. Stop them.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : 'Find them.', 4.5); return }
+  say(({classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Get to the flares.', obj: jobsOf() ? 'Get everything done, or kill it.' : !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.') + w, 5);
 }
 /* say what the current task is: at its start (1), or as a reminder with where it is from here */
 function modeTell(start) {
   const S = curStage(), me = G.me; if (!S || !me || G.winner || G.phase != 'play') return;
+  if (S.k == 'jobs') { if (start && !me.mon && alive(me)) modeNote(jobsSay(S.T.length), 11); return }
   if (me.mon) { if (start && S.say && S.k != 'wait') say(S.k == 'reach' ? 'They are heading for the flares.' : S.k == 'board' ? 'They are leaving in the ' + (S.veh || 'truck') + '.' : 'They are ' + ({search: 'searching the places', fix: 'fixing something', call: 'making noise', fire: 'lighting fires'}[S.k] || 'up to something') + '. Your map shows where.', 4); return }
   if (!alive(me)) return;
   let t = start ? S.say : '';
@@ -193,6 +196,7 @@ function modeStep(dt) {
   if (M.monRe) for (const m of monsters()) if (m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > M.monRe) respawnM(m) }
   if (M.howl) huntHowls();
   const S = curStage(); if (!S) return;
+  if (S.k == 'jobs') { jobsStep(S); return }
   let ch = 0;
   if (S.k == 'fire') S.T.forEach((x, i) => { const r = reg(x.ri[0], x.ri[1]); if (!D.d[i] && r && r.lit === G.setup) { D.d[i] = 1; ch = 1; modeSend({e: 'done', i}) } });
   if (S.k == 'reach') for (const h of hunters()) {
@@ -230,17 +234,20 @@ function huntHeard(m, loud) {
 function stageNext() { const D = G.md; D.st++; D.d = []; D.wt = 0; if (modeId() == 'roam') D.sc++; const S = curStage(); if (S && (S.k == 'wait' || S.k == 'board')) D.wt = G.t + S.w; modeSend({e: 'stage'}) }
 /* the host tells everyone (and itself, through fxHook) */
 function modeSend(o) { emit('mode', {...o, m: modeWire()}) }
-const modeWire = () => { const D = G.md || {}; return {st: D.st, d: [...(D.d || [])], wt: round((D.wt || 0) * 10) / 10, out: {...D.out}, dn: {...D.dn}, sc: D.sc, wk: D.wk, hk: D.hk || null, hn: D.hn || null} };
+/* (Objectives, all at once: a page from before knows only stages. Past the last one it shows nothing rather than something wrong) */
+const modeWire = () => { const D = G.md || {}, S = jobsOf(); return {...(S ? {J: S.J, sg: [...(D.sg || [])], by: [...(D.by || [])]} : {}), st: S ? 99 : D.st, d: [...(D.d || [])], wt: round((D.wt || 0) * 10) / 10, out: {...D.out}, dn: {...D.dn}, sc: D.sc, wk: D.wk, hk: D.hk || null, hn: D.hn || null} };
 function modeApply(w) {
   if (!w || typeof w != 'object') return;
-  const D = G.md || (G.md = {});
-  Object.assign(D, {st: +w.st || 0, d: Array.isArray(w.d) ? w.d : [], wt: +w.wt || 0, out: w.out || {}, dn: w.dn || {}, sc: +w.sc || 0, wk: +w.wk || 0, hk: w.hk && Array.isArray(w.hk.p) ? w.hk : null, hn: w.hn && typeof w.hn == 'object' ? w.hn : null});
+  const D = G.md || (G.md = {}), ar = a => Array.isArray(a) ? a : [];
+  if (w.J) jobsTake(w.J);
+  Object.assign(D, {st: w.J ? 0 : +w.st || 0, sg: ar(w.sg), by: ar(w.by), d: Array.isArray(w.d) ? w.d : [], wt: +w.wt || 0, out: w.out || {}, dn: w.dn || {}, sc: +w.sc || 0, wk: +w.wk || 0, hk: w.hk && Array.isArray(w.hk.p) ? w.hk : null, hn: w.hn && typeof w.hn == 'object' ? w.hn : null});
   for (const e of G.ents) if (D.out[e.id] && !e.out) { e.out = +D.out[e.id] || 1 }
 }
 
 /* ---------- things to do at a task (hunters: Use) ---------- */
 function modeAct(e) {
   const S = curStage(); if (!S || !S.T || G.winner) return null;
+  if (S.k == 'jobs') return jobAct(e, S);
   for (let i = 0; i < S.T.length; i++) {
     const x = S.T[i]; if (G.md.d[i] || !/search|fix|call/.test(x.k)) continue;
     if (dist2(x.p, e.pos) < 2.3 && abs(x.p[1] - e.pos[1]) < 2.2) {
@@ -254,6 +261,7 @@ function modeAct(e) {
 function modeDo(e, x) {
   const S = curStage(), D = G.md; if (!S || !S.T || D.d[x.i] || x.st != null && x.st != D.st) return;   // (the task moved on while they held Use)
   const T = S.T[x.i]; if (!T) return;
+  if (S.k == 'jobs') { jobDo(e, x.i); return }
   if (T.k == 'search') {
     /* (never a search that cannot be finished: when the places left are fewer than what is still missing, it is here) */
     const left = S.T.filter((q, i) => !D.d[i]).length, miss = S.need - D.d.filter(v => v == 1).length, has = T.has || left <= miss;
@@ -382,6 +390,7 @@ function modeAI(e, A, I, face, scan, dt) {
   }
   if (M.howl) return huntAI(e, A, I, face, scan);
   if (!S || !S.T || S.k == 'wait') return false;
+  if (S.k == 'jobs') return jobsAI(e, S, A, I, face);
   const T = S.T.map((x, i) => [x, i]).filter(([x, i]) => !G.md.d[i]); if (!T.length) return false;
   /* who goes: everyone for a way out, the nearest two for anything else (a lone bot never does all of it while you wait) */
   const all = S.k == 'board' || S.k == 'reach' && S.esc;
@@ -429,7 +438,8 @@ function modeFx(ev) {
     case 'wake': if (me) say(me.mon ? 'You are awake. Hunt.' : 'Something woke up out there.', 4); break;
     case 'found': { const S = curStage(), n = G.md.d.filter(v => v == 1).length; modeTone('find', ev.i); if (S && S.k == 'search') say(byN + ' found ' + ({fuse: 'a fuse', part: n == 1 ? 'a can of fuel' : 'a battery', sup: 'the supplies', pack: 'the pack', keys: 'the keys'}[S.what] || 'something') + '.' + (S.need > 1 ? ' ' + n + ' of ' + S.need + '.' : ''), 3.5); break }
     case 'empty': if (by === me) say('Nothing here.', 2.5); break;
-    case 'done': modeTone('done'); if (by && by !== me) toast(byN + ' did it'); break;
+    case 'sig': (G.md.sgT ||= {})[ev.i] = G.t; if (by === me && me) say('The signal is out.' + (G.md.d[ev.i] ? '' : ' The work here is still to do.'), 3); break;
+    case 'done': if (jobsOf()) { jobFx(ev); if (paused && !$('pause').hidden) pauseWords(); break } modeTone('done'); if (by && by !== me) toast(byN + ' did it'); break;
     case 'esc': { const h = G.ents.find(x => x.id == ev.id); if (h) h.out = h.out || 1; modeTone('out'); if (h === me) say('You got out.', 5); else if (h) toast(cleanName(h.name) + ' got out'); break }
     case 'resp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkLate(ev.d, ev.o.p, +ev.o.y || 0); e.late = 0; if (old) replaceEnt(old, e); else G.ents.push(e); unpack(ev.o, 1) }
       { const e = G.ents.find(x => x.id == ev.id); if (e && e === G.me) say('You are back, somewhere else.', 3.5) } break;
@@ -492,7 +502,8 @@ function modeHud(dt) {
     t = id == 'night' ? 'Until morning · ' + modeClock().replace(' until dawn', '') : id == 'hunt' ? 'Kill it' + (G.inf ? '' : ' · ' + modeClock().replace(' until dawn', '')) : '';
     /* Last man standing: how many are left, and how many win */
     if (id == 'classic' && G.inf) { const n = lastN(); t = n ? lastLeft() + ' still standing' : 'Kill it'; sub = n == 1 ? 'The last one wins' : n ? 'The last ' + n + ' win' : 'Or it kills you' }
-  } else {
+  } else if (S.k == 'jobs') [t, sub] = jobHud();
+  else {
     const T0_ = S.T && S.T[0];
     t = S.k == 'search' ? 'Search for ' + ({fuse: 'fuses', part: 'fuel and a battery', sup: 'the supplies', pack: 'the pack', keys: 'the keys'}[S.what] || 'what is needed') + (S.need > 1 ? ' · ' + n + ' of ' + S.need : '')
       : S.k == 'fix' ? cap(T0_ && T0_.w) || 'Fix it' : S.k == 'call' ? cap(T0_ && T0_.w) || 'Make the call'
@@ -501,10 +512,10 @@ function modeHud(dt) {
   }
   if (!t && nt) t = id == 'classic' ? ('Until dawn · ' + modeClock().replace(' until dawn', '')) : '';
   if (id == 'roam' && t && st == 'play') t += ' · ' + (G.md.sc || 0) + ' done';
-  if (st == 'play' && S && S.T && S.k != 'wait') { const L = openTasks(S); if (L.length) x = L.map(q => [dist2(q.p, me.pos), q]).sort((a, b) => a[0] - b[0])[0][1] }
+  if (st == 'play' && S && S.T && S.k != 'wait' && S.k != 'jobs') { const L = openTasks(S); if (L.length) x = L.map(q => [dist2(q.p, me.pos), q]).sort((a, b) => a[0] - b[0])[0][1] }
   o.querySelector('b').textContent = t;
   /* Objectives: which one of how many. The public game without a dawn: how long it still goes on */
-  { const gl = o.querySelector('small'), n_ = id == 'obj' && G.setup.goals && st == 'play' ? goalsOf() : 0, tx = [n_ ? 'Objective ' + min(n_, goalsDone() + 1) + ' of ' + n_ : '', G.inf && pubEndT() && t ? clk(pubLeft()) + ' left' : ''].filter(Boolean).join(' · '); if (gl.textContent != tx) gl.textContent = tx; gl.hidden = !tx }
+  { const gl = o.querySelector('small'), n_ = id == 'obj' && G.setup.goals && !jobsOf() && st == 'play' ? goalsOf() : 0, tx = [n_ ? 'Objective ' + min(n_, goalsDone() + 1) + ' of ' + n_ : '', G.inf && pubEndT() && t ? clk(pubLeft()) + ' left' : ''].filter(Boolean).join(' · '); if (gl.textContent != tx) gl.textContent = tx; gl.hidden = !tx }
   const sp = o.querySelector('span');
   if (x) {
     /* the place by its name, never which way or how far: that you find by looking (55g-far-signs) */
@@ -583,6 +594,7 @@ function lanternAt(x) {
 function modeLights(cam, LC, parts, dt, props) {
   if (G.phase != 'play' || !G.md) return;
   const S = curStage(); if (!S || !S.T) return;
+  if (S.k == 'jobs') return jobLights(S, cam, LC, parts, props);
   S.T.forEach((x, i) => {
     if (G.md.d[i]) return;
     const d = dist(x.p, cam), id = i * 7 + G.md.st * 13;
@@ -610,14 +622,14 @@ function modeLights(cam, LC, parts, dt, props) {
     if (g > .05) parts.push({p, s: .03 + d * .0012, t: 0, c: [9 * f * g, 6 * f * g, 3 * f * g, 1]});
   });
 }
-/* the monster's map: where they are trying to go (its advantage, like the rest of its HUD) */
+/* the monster's map: where they are trying to go (its advantage, like the rest of its HUD); in Objectives, where smoke still rises */
 function modeMap(c, P, H) {
   const S = curStage(); if (!S || !S.T) return;
   S.T.forEach((x, i) => {
-    if (G.md.d[i] && x.k != 'call') return;
-    let [u, v] = P(x.p); const d = hypot(u, v), lim = H - 16; if (d > lim) { u *= lim / d; v *= lim / d }
+    if (S.k == 'jobs' ? sigOut(i) : G.md.d[i] && x.k != 'call') return;
+    let [u, v] = P(S.k == 'jobs' ? x.sg : x.p); const d = hypot(u, v), lim = H - 16; if (d > lim) { u *= lim / d; v *= lim / d }
     if (x.k == 'reach' || x.k == 'board') { c.strokeStyle = 'rgba(255,70,40,.95)'; c.lineWidth = 3; c.beginPath(); c.arc(u, v, 9, 0, TAU); c.stroke(); c.fillStyle = 'rgba(255,70,40,.9)'; c.beginPath(); c.arc(u, v, 3.5, 0, TAU); c.fill() }
-    else { c.fillStyle = 'rgba(240,190,90,.9)'; c.strokeStyle = 'rgba(20,14,8,.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(u, v - 8); c.lineTo(u + 7, v); c.lineTo(u, v + 8); c.lineTo(u - 7, v); c.closePath(); c.fill(); c.stroke() }
+    else { c.fillStyle = S.k == 'jobs' ? 'rgba(110,170,255,.9)' : 'rgba(240,190,90,.9)'; c.strokeStyle = 'rgba(20,14,8,.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(u, v - 8); c.lineTo(u + 7, v); c.lineTo(u, v + 8); c.lineTo(u - 7, v); c.closePath(); c.fill(); c.stroke() }
   });
 }
 /* the clock line on the monster's HUD and in the pause screen */
@@ -636,13 +648,15 @@ function modePause() {
   const id = modeId(), H = hunters(), S = curStage(), alive_ = H.filter(alive).length, out = H.filter(h => h.out).length;
   let t = G.inf ? (id == 'roam' ? 'The open woods. ' + modeClock() + '.' : id == 'classic' && lastN() ? lastN() == 1 ? 'The last one standing wins.' : 'The last ' + lastN() + ' standing win.' : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' objectives done.' : 'No time limit.') : ceil(max(0, G.len - G.t) / 60) + ' minutes until dawn.';
   t += ' ' + alive_ + ' of ' + H.length + ' people ' + (MODES[id].re ? 'up' : 'alive') + (out ? ', ' + out + ' got out' : '') + '.';
-  if (S && G.me && !G.me.mon) t += ' Now: ' + (S.say || '').split('. ')[0].replace(/\.$/, '') + '.';
+  if (S && S.say && G.me && !G.me.mon) t += ' Now: ' + (S.say || '').split('. ')[0].replace(/\.$/, '') + '.';
   return t;
 }
 /* the results (92-cutscenes): what the night was, in its own words */
 const monWon = R => /^(monster|time|lost)$/.test(R.w);
 function modeHead(R) {
   const id = R.md && R.md.m; if (!id) return null;
+  if (R.w == 'jobs') return R.md.gn == 1 ? 'It is done' : 'Everything is done';
+  if (R.w == 'lost' && R.md.mis) return 'Not everything got done';
   if (R.w == 'last') return R.P.filter(p => p.ok).length > 1 ? 'Last ones standing' : 'Last one standing';
   if (id == 'classic') return null;
   return ({esc: 'They got out', time: 'The hunt failed', lost: id == 'night' ? 'The night had you all' : 'Nobody got out', people: id == 'hunt' ? 'They hunted it down' : null, dawn: id == 'night' ? 'Morning' : null}[R.w]) || null;
@@ -650,6 +664,7 @@ function modeHead(R) {
 function modeLine(R) {
   const id = R.md && R.md.m; if (!id) return null;
   if (R.w == 'last') { const W = R.P.filter(p => p.ok).map(p => cleanName(p.n) || 'Someone'), l = W.pop() || 'Someone'; return (W.length ? W.join(', ') + ' and ' + l : l) + ' outlasted everyone, after ' + clk(R.t) + '.' }
+  if (R.md.mis && /^(jobs|lost)$/.test(R.w)) { const s = R.P.filter(p => p.ok).length; return R.w == 'lost' ? 'Time was up with ' + R.md.gd + ' of ' + R.md.gn + ' done.' : (R.md.gn == 1 ? 'Done' : 'All ' + R.md.gn + ' done') + ' in ' + clk(R.t) + '. ' + s + ' of ' + R.P.length + ' lived to see it.' }
   if (id == 'classic') return null;
   const o = R.P.filter(p => p.out).length, n = R.P.length, dn = R.P.reduce((a, p) => a + (p.dn || 0), 0);
   if (R.w == 'esc') return (id == 'obj' && R.md.gn > 1 ? (R.md.gn == 2 ? 'Both' : 'All ' + R.md.gn) + ' objectives done. ' : '') + o + ' of ' + n + (o == 1 ? ' made it out in ' : ' made it out in ') + clk(R.t) + '.';
@@ -662,7 +677,8 @@ function modeLine(R) {
 }
 /* added to the night's result (40-sim) */
 function modeResult(out) {
-  const D = G.md || {}; out.md = {m: modeId(), sc: D.sc || 0, st: D.st || 0, len: G.inf ? 0 : G.len, last: G.setup && G.setup.last, gn: G.setup && G.setup.goals ? goalsOf() : 0, gd: goalsDone()};
+  const D = G.md || {}; out.md = {m: modeId(), sc: D.sc || 0, st: D.st || 0, len: G.inf ? 0 : G.len, last: G.setup && G.setup.last, gn: G.setup && G.setup.goals ? goalsOf() : 0, gd: goalsDone(), mis: jobsOf() ? 1 : undefined};
+  { const S = jobsOf(); if (S) S.T.forEach((x, i) => { const p = D.d[i] && out.P.find(p => p.id == (D.by || [])[i]); if (p) (p.jb ||= []).push(x.j) }) }
   if (G.inf) out.len = 0;
   for (const p of out.P) {
     const h = G.ents.find(x => x.id == p.id); if (!h) continue;
@@ -678,7 +694,13 @@ function modeEnd() {
   if (id == 'roam') return true;
   if (id == 'night') { if (!live.length) endGame('monster'); else if (up) endGame('dawn'); else if (over) endGame('lost'); return true }
   if (id == 'hunt') { if (!M.some(alive)) endGame('people'); else if (up) endGame('time'); return true }
-  /* Escape and Objectives */
+  /* Objectives: won the moment the last one is done, by everybody still alive (owner message 229) */
+  if (jobsOf()) {
+    if (live.length && !jobsLeft()) endGame('jobs'); else if (!M.some(alive)) endGame('people');
+    else if (!live.length) endGame('monster'); else if (up || over) endGame('lost');
+    return true;
+  }
+  /* Escape, and Objectives as they were */
   const P = G.mp, done = P && G.md.st >= P.S.length && P.S.length;
   if (!M.some(alive)) endGame('people');
   else if (!live.length || done && out || over || allDone(H)) endGame(out ? 'esc' : 'monster');

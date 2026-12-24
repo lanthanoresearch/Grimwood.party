@@ -4,7 +4,7 @@
 // node scripts/test-far-signs.mjs
 import {nodeSim} from './lib-node-sim.mjs';
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++ };
-const night = mode => { const S = nodeSim({seed: 'SIGN' + mode, land: 1, ai: 0, rand: 3}); S.ev(`G.setup.mode='${mode}';G.setup.goals=3;modeStart(G.setup);0`); return S };
+const night = mode => { const S = nodeSim({seed: 'SIGN' + mode, land: 1, ai: 0, rand: 3}); S.ev(`G.setup.mode='${mode}';G.setup.goals=3;G.setup.mis=1;modeStart(G.setup);0`); return S };
 { const S = night('reach'), J = S.json;
   const r = J(`(()=>{const out={};const see=(d,t)=>{const p=[...curStage().T[0].p],cam=[p[0]+d,p[1]+60,p[2]],parts=[],LC=[];G.t=t;flareSigns(p,d,cam,parts,LC,0);return {n:parts.length,top:Math.max(...parts.map(q=>q.p[1]-p[1])),hot:Math.max(0,...parts.filter(q=>q.t!=3).map(q=>q.p[1]-p[1])),wide:Math.max(...parts.filter(q=>q.t==3).map(q=>q.s)),nan:parts.some(q=>!q.p.every(isFinite)||!q.c.every(isFinite)||!isFinite(q.s)),off:Math.max(...parts.filter(q=>q.t==3).map(q=>hypot(q.p[0]-p[0],q.p[2]-p[2])))}};
    out.near=see(30,20);out.far=see(500,20);out.rocket=[...Array(48)].map((_,i)=>see(500,i+48).hot);return out})()`);

@@ -7,7 +7,7 @@ import {bootNode} from './lib-node-game.mjs';
 let fails = 0; const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: 5}), E = g.ev;
 /* a fresh night with these settings; ents: how many of the hunted (the rest are taken away) */
-const night = (set, hunted = 0) => E(`(()=>{paused=false;G.phase='menu';LB.solo=false;SET.soloWho='ai';hostGame(1);Object.assign(SET,${JSON.stringify(set)});if(!window.__c0)window.__c0=castNight;castNight=()=>{const r=window.__c0();${set.seed ? `r.setup.seed='${set.seed}';` : ''}${hunted ? `r.setup.ents=r.setup.ents.filter((e,i)=>e.mon||i<${hunted});` : ''}return r};startNight();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}for(const m of monsters())m.ai=null;return G.phase})()`);
+const night = (set, hunted = 0) => E(`(()=>{paused=false;G.phase='menu';LB.solo=false;SET.soloWho='ai';hostGame(1);Object.assign(SET,${JSON.stringify(set)});if(!window.__c0)window.__c0=castNight;castNight=()=>{const r=window.__c0();${set.seed ? `r.setup.seed='${set.seed}';` : ''}${set.old ? 'delete r.setup.mis;' : ''}${hunted ? `r.setup.ents=r.setup.ents.filter((e,i)=>e.mon||i<${hunted});` : ''}return r};startNight();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}for(const m of monsters())m.ai=null;return G.phase})()`);
 const run = s => E(`(()=>{for(let i=0;i<${s}*10&&!G.winner;i++){T0+=.1;logic(.1)}return G.winner||''})()`);
 const kill = n => E(`(()=>{let k=${n};for(const h of hunters())if(k&&h!==G.me&&alive(h)){killH(h,'claw');k--}return hunters().filter(alive).length})()`);
 
@@ -44,10 +44,28 @@ night({mode: 'hunt', len: 5}); ok(E('!G.inf&&G.len') == 300 && E('modeLateOK()')
 E('G.t=G.len-20'); ok(!E('modeLateOK()'), '  not in its last moments'); E('G.t=G.len-.2'); ok(run(1) == 'time' && E('modeHead(G.R)') == 'The hunt failed' && E('monWon(G.R)'), '  the night is up: ' + E('modeHead(G.R)') + ' / ' + E('modeLine(G.R)'));
 night({mode: 'hunt', len: 5}); E(`for(const m of monsters()){m.life=0;m.state='dead'}`); ok(run(.5) == 'people', '  killed before then: ' + E('modeHead(G.R)'));
 
-/* ---------- Objectives: as many as chosen, and every one can be done ---------- */
-const kinds = {};
+/* ---------- Objectives: as many as chosen, all there from the start, done in any order (test-missions has the rest) ---------- */
+const jk = {};
 for (const n of [1, 2, 3, 4, 5, 6, 8]) for (const seed of ['oa', 'ob', 'oc', 'od']) {
   night({mode: 'obj', goals: n, seed: seed + n, opt: {...E('({...SET.opt})'), map: n % 5}});
+  const L = JSON.parse(E(`JSON.stringify(jobsOf().T.map(x=>[x.j,x.ri?x.ri.join():'',x.p.every(isFinite)&&x.sg.every(isFinite)]))`)), places = L.map(x => x[1]).filter(Boolean); for (const x of L) jk[x[0]] = (jk[x[0]] || 0) + 1;
+  ok(n < 2 || E('modeLateOK()'), `  (${n}: joiners may come in at the start)`);
+  let bad = L.every(x => x[2]) ? '' : 'nowhere '; const order = L.map((x, i) => i).sort((a, b) => (a * 7 + 3) % n - (b * 7 + 3) % n || a - b);
+  for (const i of order) { const b4 = E('goalsDone()'); E(`for(const h of hunters())h.life=100;${L[i][0] == 'fire' && n % 2 ? `reg(...jobsOf().T[${i}].ri).lit=G.setup` : `modeDo(G.me,{i:${i},st:G.md.st})`};0`); if (i != order[n - 1]) { run(.3); if (E('goalsDone()') != b4 + 1 || E('G.winner')) bad += L[i][0] + ' stuck ' } }
+  run(.3); ok(E('goalsOf()') == n && !bad && E('G.winner') == 'jobs' && new Set(places).size == places.length, `objectives ${n} (${seed}): ${order.map(i => L[i][0]).join(', ')}: ${E('G.winner')}, ${E('G.R?modeLine(G.R):""')} ${bad}`);
+}
+ok(E('Object.keys(JOBS)').every(k => jk[k]), 'over all of them every kind of job came up: ' + JSON.stringify(jk));
+for (const [n, nb] of [[8, 0], [6, 1], [8, 2]]) {
+  night({mode: 'obj', goals: n, seed: 'few' + n + nb, opt: {...E('({...SET.opt})'), map: (n + nb) % 5, nb}});
+  const L = E(`jobsOf().T.map(x=>x.j)`), work = L.filter(k => k != 'case'); ok(L.length == n && work.length >= n / 2 - 1, `objectives ${n}, ${E('AMT_N')[nb].toLowerCase()} buildings: ${L.join(', ')}`);
+}
+night({mode: 'obj', goals: 3, seed: 'late'}); E('modeDo(G.me,{i:0,st:0});modeDo(G.me,{i:2,st:0});0'); ok(!E('modeLateOK()'), 'objectives: nobody comes in for the last one only');
+night({mode: 'obj', goals: 3, seed: 'late'}); E(`G.inf=0;G.len=G.t+1`); run(3); ok(E('G.winner') == 'lost' && /0 of 3/.test(E('modeLine(G.R)')) && E('monWon(G.R)'), '  time up with work left: ' + E('modeHead(G.R)') + ' / ' + E('modeLine(G.R)'));
+
+/* ---------- a host with the page from before: its objectives one after the other, by its own rules ---------- */
+const kinds = {};
+for (const n of [1, 3, 4, 6, 8]) for (const seed of ['oa', 'ob', 'oc', 'od']) {
+  night({mode: 'obj', goals: n, old: 1, seed: seed + n, opt: {...E('({...SET.opt})'), map: n % 5}});
   const tot = E('goalsOf()'), plan = E(`G.mp.S.map(s=>s.k).join('>')`), twice = E(`(()=>{const L=G.mp.S.filter(s=>s.T&&s.k=='search'||s.k=='fix'&&!s.x).flatMap(s=>s.T.filter(t=>t.ri).map(t=>t.ri.join()));return L.length-new Set(L).size})()`);
   for (const k of plan.split('>')) kinds[k] = (kinds[k] || 0) + 1;
   let bad = '', c = 0; ok(!E('modeLateOK()') == (n > 1 ? false : false) || n > 1, `  (${n}: joiners ${E('modeLateOK()') ? 'may' : 'may not'} come in at the start)`);
@@ -63,11 +81,11 @@ for (const n of [1, 2, 3, 4, 5, 6, 8]) for (const seed of ['oa', 'ob', 'oc', 'od
 ok(['search', 'fix', 'fire', 'reach', 'call', 'board', 'wait'].every(k => kinds[k]), 'over all of them every kind of job came up: ' + JSON.stringify(kinds));
 /* few buildings or none: the jobs go out into the woods, and the same one never comes twice running */
 for (const [n, nb] of [[8, 0], [6, 1], [8, 2]]) {
-  night({mode: 'obj', goals: n, seed: 'few' + n + nb, opt: {...E('({...SET.opt})'), map: (n + nb) % 5, nb}});
+  night({mode: 'obj', goals: n, old: 1, seed: 'few' + n + nb, opt: {...E('({...SET.opt})'), map: (n + nb) % 5, nb}});
   const L = JSON.parse(E(`JSON.stringify(G.mp.S.filter(s=>s.k!='wait').map(s=>[s.k,s.say]))`)), same = L.filter((x, i) => i && x[1] == L[i - 1][1]).length, fl = L.filter(x => /Check them/.test(x[1])).length;
   ok(L.length == n && !same && fl <= n / 2, `objectives ${n}, ${E('AMT_N')[nb].toLowerCase()} buildings: ${L.map(x => x[0]).join('>')}, never the same twice running (${fl} times the flares)`);
 }
-night({mode: 'obj', goals: 3, seed: 'late'}); E('G.md.st=G.mp.S.length-1'); ok(!E('modeLateOK()'), 'objectives: nobody comes in for the last one only');
+night({mode: 'obj', goals: 3, old: 1, seed: 'late'}); E('G.md.st=G.mp.S.length-1'); ok(!E('modeLateOK()'), 'objectives: nobody comes in for the last one only');
 
 /* ---------- Escape, no length: over when everyone real is done ---------- */
 night({mode: 'reach'}); ok(E('G.inf'), 'escape has no length'); E(`escape(G.me)`); ok(run(30) == '', 'you are out, bots still in the woods: it goes on for a while'); E(`for(const h of hunters())h.life=100`); run(40); ok(E('G.winner') == 'esc', '  and is over a minute later (' + E('G.winner') + ')');

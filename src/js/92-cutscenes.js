@@ -226,15 +226,15 @@ function resScene(R, hist) {
   fenced('results', resWords, R);
   fenced('results', endButtons, hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
   const t = $('tbl'); t.textContent = '';
-  const row = (i, n, txt, st, mon, me, ok, aw) => {
+  const row = (i, n, txt, st, mon, me, ok, aw, did) => {
     const b = el('button', 'rw' + (ok ? ' ok' : ' gone') + (mon ? ' mon' : '') + (aw ? ' aw' : ''));
-    const a = el('div', 'ra'); a.append(el('b', null, n + (me ? ' (you)' : '')), el('span', null, txt));
+    const a = el('div', 'ra'); a.append(el('b', null, n + (me ? ' (you)' : '')), el('span', null, txt)); if (did) a.append(el('span', 'rj', did));
     const g = el('div', 'rs'); for (const [v, l] of st) { const q = el('span'); q.append(el('b', null, String(v)), l ? ' ' + l : ''); g.append(q) }
     b.append(a, g); b.style.animationDelay = (.25 + i * .08) + 's';
     b.setAttribute('aria-pressed', 'false'); t.append(b);
   };
   const say = (f, d) => { try { return f() } catch (x) { oops('results', x); return d } };
-  R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', say(() => fate(p, R), ''), say(() => resStats(p), []), 0, p.id == R.me, p.ok, p.aw));
+  R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', say(() => fate(p, R), ''), say(() => resStats(p), []), 0, p.id == R.me, p.ok, p.aw, say(() => jobsDid(p), '')));
   R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), say(() => monFate(m), ''), say(() => monStats(m), []), 1, m.id == R.me, m.ok, m.aw));
   if (typeof frResults == 'function') fenced('results', frResults, R, hist);   /* the profiles of the people you played with (95-friends) */
   $('end').dataset.w = R.w;

@@ -98,4 +98,12 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 @media (max-height:500px){#pGo{min-height:calc(100dvh - 70px)}.gobox{gap:8px;padding-bottom:30px}}
 @media (prefers-reduced-motion:reduce){.gobar i{animation-duration:3s}}
 .ogm i.full svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:6px}
-
+/* the pause screen in Objectives: the whole list, what is done and what is not (55e-missions) */
+#pjobs{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:5px;font-size:var(--fs-s);line-height:1.25;max-height:38vh;overflow:auto}
+#pjobs[hidden]{display:none}
+#pjobs li{display:flex;align-items:baseline;gap:9px;color:var(--ink)}
+#pjobs i{flex:none;width:8px;height:8px;border:1.5px solid currentColor;border-radius:2px;opacity:.7}
+#pjobs small{color:var(--dim);font-size:.92em}
+#pjobs .dn{color:var(--dim)}#pjobs .dn i{background:var(--em);border-color:var(--em);opacity:1}
+/* the results: who did which */
+.ra span.rj{flex-basis:100%;color:var(--dim)!important;font-size:.92em;font-style:normal}

@@ -15,7 +15,7 @@ function kindleFor(e) {
 }
 function kindle(e, x) {
   if (!campCold(x.r)) return;
-  campSet(x.r);
+  campSet(x.r); x.r.litBy = e.id;
   emit('camp', {i: x.r.i, j: x.r.j});
   emit('snd', {n: 'ignite', p: x.p});
   if (e.lt) e.lt.fuel = max(0, e.lt.fuel - 4);
