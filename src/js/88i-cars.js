@@ -12,7 +12,7 @@ const VEH = {
 };
 const CARROOF = {y: 1.41, w: -.35, hw: .85, hu: .75};
 const CAR_COLS = {}; function carCol(P) {
-  const T = PT[P.k]; if (!P.mk || P.k == 'silo') return T.col; const g = carG(P), k = P.k + g; if (CAR_COLS[k]) return CAR_COLS[k]; const at = (c, y) => c.map((x, i) => i == 4 ? y : x);
+  const T = PT[P.k]; if (!P.mk || P.k == 'silo' || !VEH[P.k] && P.k != 'car') return T.col; const g = carG(P), k = P.k + g; if (CAR_COLS[k]) return CAR_COLS[k]; const at = (c, y) => c.map((x, i) => i == 4 ? y : x);
   if (P.k == 'car') return CAR_COLS[k] = T.col.filter(c => !(g & 1 && c[0] > 1)).map(c => g & 4 && c[4] == 1.4 ? at(c, 1.02) : c);
   const L = [...T.col]; for (const b in VEH[P.k].parts) if (g & b) { const C = VEH[P.k].parts[b].col; for (const i in C) L[i] = C[i] ? at(L[i], C[i]) : null } return CAR_COLS[k] = L.filter(Boolean);
 }
@@ -34,7 +34,7 @@ const carsOf = () => PROPS.cars || (PROPS.cars = new Map());   /* the lists are 
 function carG(o) { const c = PROPS.cars && PROPS.cars.get(o); return c ? c.g : 0 }
 /* the picture of a car with this much gone, made once */
 function carDrawn(g, k = '') { let M = CAR_DRAW.get(k + g); if (!M) CAR_DRAW.set(k + g, M = (k ? vehMeshOf(k, g) : carMeshOf(g)).build()); return M }
-const propMesh = k => { const i = k.indexOf('#'); if (i < 0) return MS['p_' + k]; const t = k.slice(0, i); return carDrawn(+k.slice(i + 1), t == 'car' ? '' : t) };
+const propMesh = k => { const i = k.indexOf('#'); if (i < 0) return MS['p_' + k]; const t = k.slice(0, i); if (t[0] == 'f') return MS['p_' + k] || (MS['p_' + k] = fenceMesh(t == 'fenceB', +k.slice(i + 1) / 10).build());   /* a fence on a slope */ return carDrawn(+k.slice(i + 1), t == 'car' ? '' : t) };
 /* where it stands, whichever of the two kinds it is */
 const carSpot = o => o.k ? {x: o.x, y: o.y, z: o.z, q: o.q, c: o.c, s: o.s, id: 70000 + o.id} : {x: o.x, y: o.h, z: o.z, q: qY(o.yaw), c: cos(o.yaw), s: sin(o.yaw), id: 90000 + (o.i + 40) * 97 + o.j};
 const carPack = () => [...carsOf()].filter(([, c]) => c.g).map(([o, c]) => [o.k ? o.id : [o.i, o.j], c.g]);
