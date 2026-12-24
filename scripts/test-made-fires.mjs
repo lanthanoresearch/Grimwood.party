@@ -91,7 +91,7 @@ ok('fog hides it', J(`(()=>{mfAll().length=0;const f=mfLight(open_(0),1);f.t0=G.
   for (let i = 0; i < 150; i++) { step(12); const q = J(`[dist2(M.pos,F.p),!!(M.ai&&M.ai.mfk&&M.ai.mfk.get(F.u)===1),mfState(F),M.ai.why]`); cl = Math.min(cl, q[0]); if (q[0] < 8) came = 1; if (q[1]) known = 1; if (q[2] != 2) out = 1; if (known && q[0] > 16) { gone = 1; break } }
   ok('it comes close to it', came, cl.toFixed(1) + ' m'); ok('finds nobody, and knows it for a fire', known); ok('and goes away again', gone, out ? 'after stamping it out' : '');
 }
-ok('standing in it burns the creature', J(`(()=>{const f=F;f.end=G.t+100;f.out=G.t+190;f.t0=G.t-20;M.ai=null;M.state='ok';M.pos=[...f.p];M.mfb=0;const l=M.life;mfStep(1/30);return l-M.life})()`) > 1);
+ok('standing in it burns the creature', J(`(()=>{const f=F;f.end=G.t+100;f.out=G.t+190;f.t0=G.t-20;M.ai=null;M.state='ok';M.pos=[...f.p];const l=M.life;for(let i=0;i<30;i++){G.t+=1/30;burnStep(1/30)}return l-M.life})()`) > 1);
 ok('its foot puts it out', J(`(()=>{mfStamped(F.p);return[mfState(F),F.out-G.t]})()`).join().startsWith('1,'));
 ev('M.pos=[900,0,900];G.setup.opt.hard=1;0');
 

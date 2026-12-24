@@ -182,7 +182,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const A = apOn(e) || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;
-    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: (e.gore || 0) * goreK('skin'), uLess: lessGore() ? 1 : 0, uWet: skinState(e), uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uGlv: A.gl | 0, uOut: OUTC[A.oc | 0] || OUTC[0]});
+    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: (e.gore || 0) * goreK('skin'), uChr: e.chr || 0, uLess: lessGore() ? 1 : 0, uWet: skinState(e), uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uGlv: A.gl | 0, uOut: OUTC[A.oc | 0] || OUTC[0]});
     /* hair, beard and brows grown on the head (17-hair) up to some way off; beyond that, and until they are ready, the
        skin's own painted ones */
     faceOf(e, A);

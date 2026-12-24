@@ -7,7 +7,7 @@
      branch and one fire of the kit are gone. One branch burns three minutes; every further one adds two, up to eight.
    - Burnt down it glows for a minute and a half: a branch alone brings it back. Then it is a black spot, and a new fire can be
      made there.
-   - It does all a campfire does: light, warmth, torches lit at it, wounds healing faster. Whoever stands in it is burnt.
+   - It does all a campfire does: light, warmth, torches lit at it, wounds healing faster. Whoever stands in it burns (54e).
    - The creature sees a new fire from afar and comes to look at it: at the fire, for it cannot know who made it. Nobody there: it
      looks round, may stamp it out, and does not fall for the same one twice.
    The host decides. A fire is a few numbers (mfPack): where, since when, until when it burns and glows. Every page works out the
@@ -119,21 +119,8 @@ function mfStep(dt) {
   for (const f of L) {
     if (mfState(f) != 2) continue;
     const r = mfRain(f.p); if (r > .05) { const c = dt * 1.4 * r; f.end -= c; f.out -= c; if (abs((f.told ?? f.end) - f.end) > 8 || f.end <= G.t) mfTell(f, 'upd') }
-    /* whoever stands in it */
-    if (mfSize(f) < .3) continue;
-    for (const e of G.ents) {
-      if (e.out || !alive(e) || e.kst || !(dist2(e.pos, f.p) < (e.mon ? .75 : .42)) || abs(e.pos[1] - f.p[1]) > .7 || e.mfb > G.t) continue;
-      if (e.mon) { e.mfb = G.t + 1.4; flareBurn(e, G.ents.find(q => q.id == f.by) || null); emit('mfire', {k: 'step', f: [f.u]}) }
-      else if (e.state != 'held') mfHurt(e, f);
-    }
   }
 }
-/* a flame at the feet: it hurts, and gets worse the longer they stay */
-function mfHurt(e, f) {
-  const again = G.t - (e.mfb || -9) < 1; e.mfb = G.t + .6; e.mfc = again ? min(6, (e.mfc || 0) + 1) : 1; e.life -= 1.5 + e.mfc; e.hurtT = G.t; e.fl = max(e.fl || 0, .5);
-  if (e.mfc % 2 == 1) emit('snd', {n: 'hurt', p: e.pos, id: e.id, v: .7}); if (e.life <= 0) { e.killer = null; killH(e, 'burn') }
-}
-
 /* ---------- found: in houses, huts, barns and camps ----------
    Laid out by the host when the night begins, and told to everybody as things (G.dirty): so everything else lies exactly where it
    always lay, and a page from before the fires learns of them as something it knows (54c flareOut). By the amount of lights. */
@@ -166,8 +153,8 @@ function mfFx(e) {
   if (e.type == 'mfno') { if (G.me && G.me.id == e.id) say(e.w, 1.8); return }
   const u = Array.isArray(e.f) ? e.f[0] : null, L = mfAll();
   if (e.k == 'del') { const i = L.findIndex(f => f.u == u); if (i >= 0 && !G.host) L.splice(i, 1); return }
-  if (e.k != 'step' && !G.host) mfPut(e.f); const f = L.find(f => f.u == u); if (!f || e.k == 'upd') return;
-  const N = {new: 26, feed: 22, step: 30, st: 44}[e.k] || 0;
+  if (!G.host) mfPut(e.f); const f = L.find(f => f.u == u); if (!f || e.k == 'upd') return;
+  const N = {new: 26, feed: 22, st: 44}[e.k] || 0;
   for (let i = 0; i < N; i++) { const a = random() * TAU, v = e.k == 'st' ? 2.4 : .7; part({p: add(f.p, [sin(a) * .15, .15 + random() * .25, cos(a) * .15]), v: [sin(a) * v * random(), .8 + random() * 2, cos(a) * v * random()], g: 1.2, life: .5 + random() * .9, s: .006 + random() * .008, t: 2, c: [8, 2.8, .6, 1]}) }
   if (e.k == 'st') for (let i = 0; i < 8; i++) part({p: add(f.p, [random() * .5 - .25, .15, random() * .5 - .25]), v: [random() - .5, .5 + random() * .5, random() - .5], life: 2, s: .3, gr: .5, t: 3, c: [.05, .048, .045, .45]});
 }
@@ -218,24 +205,18 @@ function mfAI(e, A, I, dt) {
     I.mx = I.mz = 0; if (x && x.a == 'mkfire') { q.u = 1; I.use = 1; A.wy = atan2(x.p[0] - e.pos[0], x.p[2] - e.pos[2]); A.wp = -.8 } else if (!(q.tn > T)) { q.tn = T + .7; q.k = (q.k || 0) + 1; A.wy = e.look + 1; if (q.k > 9) end() }
     return;
   }
-  mfAround(e, I);
   if ((A.mfq = (A.mfq ?? 3 + r01() * 5) - dt) > 0) return; A.mfq = 2 + r01() * 2;
   if (T < 30 || T < (A.mfn || 0) || T < (G.mfAI || 0) || !(kitN(e) > 0) || e.state != 'ok' || e.use || e.act || e.seat || e.wL != null || e.tool && e.tool.k != 'stick' || bleeding(e) || A.threat && T - A.threat.t < 30 || A.goal && A.goal.k != 'item') return;
   const cold = (e.cold || 0) > .35, dark = !(e.lt && e.lt.lit) && senseMoon(e.pos) < .5; if (!cold && !(dark && !hunters().some(h => h !== e && alive(h) && dist2(h.pos, e.pos) < 18))) return;
   if (fireNear(e, 45, 1) || mfRain(e.pos) > .5 || wxUnder(e.pos) || !hasStick(e) && !looseFor(e, 9, 3) || r01() > .5) return;
   G.mfAI = T + 90; A.mfg = {t: T}; A.goal = null;
 }
-/* round a fire, not through it */
-function mfAround(e, I) {
-  if (!I.mx && !I.mz) return; for (const f of mfAll()) { if (mfState(f) != 2) continue; const v = sub(f.p, e.pos), d = hypot(v[0], v[2]), R = e.mon ? 1.7 : 1.1; if (d > R || d < .05) continue; const a = (v[0] * I.mx + v[2] * I.mz) / d; if (a < .2) continue; const s = v[0] * I.mz - v[2] * I.mx > 0 ? 1 : -1, w = [-v[2] / d * -s, v[0] / d * -s], l = hypot(I.mx, I.mz), n = norm([w[0] - v[0] / d * .3, 0, w[1] - v[2] / d * .3]); I.mx = n[0] * l; I.mz = n[2] * l; return }
-}
-
 /* ---------- light ---------- */
 /* what the eyes of the AI make of it (53-sense), and how bright it is all around (31 nightLights) */
 function mfLit(p) { let L = 0; for (const f of mfAll()) { const s = mfSize(f); if (s > 0) { const d = dist2(f.p, p); if (d < 22) L += 1.1 * s * (1 - d / 22) } } return L }
 function mfNight(L) { for (const f of mfAll()) { const s = mfSize(f); if (s > 0) L.push({p: add(f.p, [0, .5, 0]), I: 33 * s, r: MKF.R}) } }
 /* how loud the nearest one crackles (85: the same sound as a campfire) */
-function mfHear(cam) { let k = 0; for (const f of mfAll()) { const s = mfSize(f); if (s > 0) k = max(k, 1.6 * (.5 + .5 * s) * (1 - dist(f.p, cam) / 22)) } return k }
+function mfHear(cam) { let k = 0; for (const f of mfAll()) { const s = mfSize(f); if (s > 0) k = max(k, 1.6 * (.5 + .5 * s) * (1 - dist(f.p, cam) / 22)) } return max(k, burnHear(cam)) }
 
 /* ---------- how it looks ---------- */
 /* the lie of the ground under it */
@@ -268,6 +249,7 @@ function mfDraw(cam, LC, parts, dt, props, flame) {
       if (d < 45 && random() < dt * 1.6) part({p: add(f.p, [0, .12, 0]), v: [.05 + WX.wd[0] * .25, .55, .03 + WX.wd[1] * .25], life: 3, s: .07, gr: .2, t: 3, c: [.06, .058, .056, .22 * (.3 + .7 * k)]});
     }
   }
+  burnDraw(cam, LC, parts, dt, flame);   // 54e
   /* being made: the wood stands together piece by piece, sparks fall on it, smoke, the first small flame */
   for (const e of G.ents) {
     const u = e.use; if (!u || u.k != 'mkfire' || !e.useP || dist(e.pos, cam) > 90) continue;
@@ -287,7 +269,7 @@ function kitBelt(e, P, props) {
    The kit: a flat tin with a strap round it, on the lid the curved steel and a grey flint, a wisp of dry grass out at one side.
    The bed of a fire: a black, uneven spot with charred ends, bits of charcoal and pale ash on it. */
 function madeFireMeshes() {
-  const k = new Mesh(), T = 20, B = 26, S = 30, D = 21;
+  const k = new Mesh(), T = 20, B = 26, S = 23, D = 21;
   loft(k, [[-.052, .015, .032, .0130, 4], [-.049, .015, .036, .0150, 5], [.049, .015, .036, .0150, 5], [.052, .015, .032, .0130, 4]], T, {n: 24, cap: T});
   loft(k, [[-.0535, .0262, .0365, .0052, 5], [-.0505, .0262, .0378, .0062, 5], [.0505, .0262, .0378, .0062, 5], [.0535, .0262, .0365, .0052, 5]], B, {n: 24, cap: B});
   for (const z of [-.030, .030]) { box(k, [0, .0345, z], [.0385, .0014, .0060], I3, S); box(k, [0, -.0015, z], [.0375, .0014, .0060], I3, S); for (const x of [-1, 1]) box(k, [x * .0390, .0165, z], [.0014, .0185, .0060], I3, S) }
@@ -295,7 +277,7 @@ function madeFireMeshes() {
   /* the steel: a flat C, and the flint beside it */
   const c = []; for (let i = 0; i <= 12; i++) { const a = -2.2 + i / 12 * 4.4; c.push([.012 + cos(a) * .0155 - .008, .0385, sin(a) * .019]) } k.tube(c, c.map((_, i) => i == 0 || i == 12 ? .0022 : .0034), 6, D, {ur: 1, cap: D});
   k.tube([[-.020, .0350, -.012], [-.021, .0400, -.004], [-.019, .0405, .005], [-.021, .0355, .013]], [.0030, .0085, .0080, .0025], 5, L.ROCK, {ur: 1, cap: L.ROCK});
-  const r = rng(88); for (let i = 0; i < 9; i++) { const x = -.022 + r() * .044, y = .018 + r() * .006, a = (r() - .5) * .9, l = .014 + r() * .020; k.tube([[x, y, .050], [x + a * l * .5, y + .004, .052 + l * .6], [x + a * l, y + .002 - r() * .010, .052 + l]], [.0014, .0012, .0004], 3, 23, {ur: 1}) }
+  const r = rng(88); for (let i = 0; i < 9; i++) { const x = -.022 + r() * .044, y = .018 + r() * .006, a = (r() - .5) * .9, l = .014 + r() * .020; k.tube([[x, y, .050], [x + a * l * .5, y + .004, .052 + l * .6], [x + a * l, y + .002 - r() * .010, .052 + l]], [.0014, .0012, .0004], 3, 29, {ur: 1}) }
   const m = new Mesh(), R = 16, q = rng(71), V = []; for (let i = 0; i < R; i++) V.push(.33 + q() * .13);
   m.tube([[0, -.05, 0], [0, .004, 0], [0, .022, 0], [0, .030, 0]], [.46, .40, .24, .05], R, D, {ur: 1, cap: D, flare: (t, a) => .82 + .34 * V[((round(a / TAU * R) % R) + R) % R] / .46});
   for (let i = 0; i < 6; i++) { const a = i * 1.05 + q() * .5, o = .30 + q() * .08, l = .12 + q() * .10; m.tube([[cos(a) * o, .028, sin(a) * o], [cos(a + .2) * (o - l), .045, sin(a + .2) * (o - l)]], [.018 + q() * .008, .012], 6, i % 3 ? D : L.DEAD, {ur: 1, cap: D}) }
