@@ -23,11 +23,26 @@ function throwAimDown() {
 }
 function throwAimUp() { IN.d.grab = 0; if (IN.thw) { IN.thw = 0; IN.e.thr = 1 } }
 const throwAiming = e => !!(IN.thw && IN.rmb && (e.tool || e.mon && e.state == 'hold'));
+/* The creature walking or running one way while the camera looks another (toward the screen, or off to a side) faces
+   where it goes. Its blows go where it faces then, not behind its back to the middle of the screen, and the dot goes
+   with them (owner message 180). Circling round someone it looks at, it still goes for them. Standing, it turns round
+   to the aim by itself; a throw is always aimed by the camera. A blow keeps the way it was started with.
+   (Two angles, so it does not flicker between the two at the edge.) */
+const MTURN = {on: 0};
+function monTurned(e, aimYaw) {
+  if (!e.mon || S.fp || throwAiming(e) || e.state == 'hold') return MTURN.on = 0;
+  if (e.anim && (e.anim.n == 'claw' || e.anim.n == 'grab' || e.anim.n == 'slam' || e.anim.n == 'bash')) return MTURN.on;
+  if (hypot(e.vel[0], e.vel[2]) < .9) return MTURN.on = 0;
+  const off = abs(wrapA(e.yaw - aimYaw));
+  if (off < (MTURN.on ? .8 : 1.05)) return MTURN.on = 0;
+  return MTURN.on = off < 2.2 && monTarget(e, MA.range, MA.cone, aimYaw) ? 0 : 1;
+}
 /* the aim the next input will carry (same as readInput) */
 function aimNowDir(e) {
   if (S.fp && !e.mon) return [sin(IN.yaw) * cos(IN.pitch), sin(IN.pitch), cos(IN.yaw) * cos(IN.pitch)];
   const D = CAMV.D || aimDir(e), O = CAMV.pos, tg = e.mon ? monAimAt(e, O, D) : madd(O, D, 20), eye = add(e.pos, [0, e.mon ? 2.9 : e.state == 'crawl' ? .4 : 1.45, 0]), v = sub(tg, eye);
   const y = atan2(v[0], v[2]), p = clamp(atan2(v[1], hypot(v[0], v[2])), -1.3, 1.3);
+  if (monTurned(e, y)) return [sin(e.yaw), 0, cos(e.yaw)];
   return [sin(y) * cos(p), sin(p), cos(y) * cos(p)];
 }
 /* distance along a ray to the first solid thing, or null. Trunks are exact (rayTrunks, every piece of the real trunk);
