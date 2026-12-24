@@ -51,7 +51,11 @@ for (const fp of [1, 0]) {
 await E(`window.__two=light=>{const R=[];for(const turn of[0,2.1,4.2]){__set(1,light);G.me.yaw=G.me.look=IN.yaw=atan2(__P.D[0],__P.D[2])+turn;const F=[2,3,2].map(v=>{DARK.force=v;__frame(0);return __frame(0)}),A=F[0],B=F[1],C=F[2];/* (the hand sways and grass blows between the pictures: the very dark night just before and just after, and the brightest of the patches round it) */const W=floor(A.w/12),H=floor(A.h/12),bl=q=>{const o=new Float32Array(W*H);for(let y=0;y<H*12;y++)for(let x=0;x<W*12;x++)o[floor(y/12)*W+floor(x/12)]+=q.L[y*A.w+x]/144;return o},oa=bl(A),ob=bl(B),oc=bl(C);let worst=-99,at='',n=0,lit=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(x+i>=0&&x+i<W&&y+j>=0&&y+j<H)a=max(a,oa[(y+j)*W+x+i],oc[(y+j)*W+x+i]);const b=ob[y*W+x];if(b-a>worst){worst=b-a;at=x*12+','+y*12+' '+oa[y*W+x].toFixed(0)+' '+b.toFixed(0)+' '+oc[y*W+x].toFixed(0)}if(b>a+4)n++;if(b>12)lit++}R.push({worst:+worst.toFixed(1),at,n,lit})}DARK.force=3;return JSON.stringify(R)};0`);
 for (const l of ['torch', 'flash']) {
   const R = JSON.parse(await E(`__two('${l}')`)); ok(R.every(r => r.worst < 7 && r.n <= 6), 'with a ' + (l == 'flash' ? 'flashlight' : l) + ', pitch black shows nothing that a very dark night does not', R.map(r => `brightest over ${r.worst} (at ${r.at}), ${r.n} of ${r.lit} lit patches`).join('; '));
-  await E(`__set(1,'${l}')`); const D = [8, 12, 16], p3 = await see(D); await E(`DARK.force=2;0`); const p2 = await see(D); await E(`DARK.force=3;0`);
+  await E(`__set(1,'${l}')`); const D = [8, 12, 16], G3 = [], G2 = [];
+  /* (each the middle one of three, taken in turns: a gust or a swaying hand between two frames is not somebody showing) */
+  for (let k = 0; k < 3; k++) { await E(`DARK.force=3;__frame(0);0`); G3.push(await see(D)); await E(`DARK.force=2;__frame(0);0`); G2.push(await see(D)) }
+  await E(`DARK.force=3;__frame(0);0`);
+  const mid = L => Object.fromEntries(Object.keys(L[0]).map(k => [k, L.map(o => o[k]).sort((a, b) => a - b)[1]])), p3 = mid(G3), p2 = mid(G2);
   ok(D.every(d => p3[d] <= p2[d] * 1.25 + 1.5), 'and nobody shows better in it', 'pitch black ' + s(p3) + ' | very dark ' + s(p2));
 }
 /* somebody by a burning torch on the ground, 16 m off in the dark; lightning; goggles */
