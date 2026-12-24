@@ -43,3 +43,9 @@ Pictures of every change from outside (the whole body, frame by frame) as well a
 ## Message 194 (goes with steps 1 and 2)
 - Posts that hold up a roof and all furniture stop you: walk into every one from all sides (test-indoors).
 - Both hands really on the shotgun: the back hand round the grip with the stock under the forearm, the front hand under the fore-end, in every carry and in the change between them; looked at close up from both sides.
+
+## Message 195
+- The car: a modelled car (body, wheels, glass, seats), not boxes; it stays put; shots and thrown things go through its windows.
+- The tent: cloth on poles, pegged down. Run into it and it caves in and nearly always trips you; the creature tramples it flat; crawl and you are inside it.
+- Every way of holding, setting down, moving, being carried, thrown, torn, mauled and killed looked at from outside.
+- Then the waiting screen (UI) updates, whatever is left to fix, and the whole queue shown to the owner with rough times.
