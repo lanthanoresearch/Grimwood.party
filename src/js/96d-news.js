@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23q', date: '2026-12-23', title: 'Aiming the monster, and more life in the woods', items: [
+    'Walk the monster toward the screen or off to a side and its blows land in front of it. The dot goes there too.',
+    'Deer and foxes come nearer now and then, to hunters and to the monster.'
+  ]},
   {id: '2026-12-23p', date: '2026-12-23', title: 'Rejoining, bodies and ammunition', items: [
     'Coming back to a night leaves everyone who has fallen lying exactly where they were, and cut limbs where they dropped.',
     'A body torn in two no longer grows a spare hand.',
