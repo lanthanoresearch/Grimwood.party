@@ -203,7 +203,7 @@ function woodpileMesh() {
 }
 function hayMesh() {
   const m = new Mesh();
-  m.tube([[0, .62, -.65], [0, .62, .65]], [.62, .62], 16, 31, { ur: 2, vs: .8, cap: 31 });
+  m.tube([[0, .62, -.65], [0, .62, .65]], [.62, .62], 20, 35, { ur: 3, vs: .8, cap: 35 });
   return m;
 }
 function signMesh() {
@@ -302,12 +302,13 @@ function buildProps(R, land, sites) {
         put(R() < .12 ? 'fenceB' : 'fence', x, z, q[2] + PI / 2 + (R() - .5) * .06);
       }
     }
-    for (let k = 0, n = 3 + (R() * 3 | 0); k < n; k++) {
+    for (let k = 0, n = 3 + (R() * 3 | 0), t = 0; k < n && t < n * 5; t++) {
       const q = along(P, 60 + R() * (Lr - 120)); if (!q) continue;
-      const flip = R() < .25, sd = (R() < .5 ? 1 : -1) * (ROAD.w + (flip ? 4.5 : 1.6));
+      const flip = R() < .25, sd = (R() < .5 ? 1 : -1) * (ROAD.w + (flip ? 4.5 : 1.6)), old = !flip && R() < .4;   /* an old pickup now and then (22e) */
       const [x, z] = side(q, sd);
-      if (!free(x, z, 2.6)) continue;
-      put(flip ? 'carFlip' : 'car', x, z, q[2] + (R() < .5 ? PI : 0) + (R() - .5) * .5);
+      /* where it could have come to rest: not in the water, not across a bank */
+      if (!free(x, z, 2.6) || waterAt(x, z) != null || [0, 1, 2, 3].some(i => abs(terrainH(x + [1.4, -1.4, 0, 0][i], z + [0, 0, 1.4, -1.4][i]) - terrainH(x, z)) > (flip ? .8 : .3))) continue;
+      k++; put(flip ? 'carFlip' : old ? 'pickup' : 'car', x, z, q[2] + (R() < .5 ? PI : 0) + (R() - .5) * .5);
     }
   }
   /* around the buildings (free's last word: what belongs to a building may stand by that one) */
@@ -327,6 +328,7 @@ function buildProps(R, land, sites) {
     }
     if (r.t == 'camp') { const [x, z] = at(-3.4, -3.2); if (free(x, z, 1.4, r)) put('picnic', x, z, r.yaw + .3) }
   }
+  farmProps(R, sites, put, free, slope);   /* silos, tractors, wagons, pickups (22e) */
   /* landmarks out in the woods */
   const spot = (r0, r1, rad, tries = 60) => {
     for (let i = 0; i < tries; i++) {
@@ -390,7 +392,7 @@ function buildProps(R, land, sites) {
   for (const p of PROPS) {
     if (p.y == null) {
       const T = PT[p.k];
-      let lo = 1e9;
+      let lo = 1e9; for (const [u, w] of T.foot || []) { const [x, z] = pW(p, u, w); lo = min(lo, terrainH(x, z)) }
       for (const q of T.col) { const pts = Array.isArray(q) ? [[q[0] - q[2], q[1] - q[3]], [q[0] + q[2], q[1] - q[3]], [q[0] - q[2], q[1] + q[3]], [q[0] + q[2], q[1] + q[3]]] : [q.c]; for (const [u, w] of pts) { const [x, z] = pW(p, u, w); lo = min(lo, terrainH(x, z)) } }
       p.y = min(lo, terrainH(p.x, p.z)) - (p.k == 'carFlip' ? -1.42 : .02);
     }
@@ -412,6 +414,7 @@ function propCollide(p, rad, n) {
     const T = PT[P.k]; if (carThing && P.k == 'car') continue;
     if (p[1] > P.y + T.r * 4 + 2) continue;
     let [u, w] = pL(P, p[0], p[2]), ch = 0;
+    if (T.cf) { const q = T.cf(u, w, p[1] - P.y, rad); if (q) { [u, w] = q; ch = 1 } }   /* a shape of its own: 22e */
     for (const q of T.col) {
       if (Array.isArray(q)) {
         const [cx, cz, hx, hz, top, walk, step = .35] = q;
@@ -441,6 +444,7 @@ function propSurf(x, z, y, h) {
   for (const P of propsAt(x, z)) {
     const T = PT[P.k], [u, w] = pL(P, x, z);
     if (P.k == 'car') { const c = carStand(u, w, carThing && y < P.y + 1.55); if (c != null) { const t = P.y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
+    if (T.sf) { const c = T.sf(u, w, y - P.y); if (c != null && P.y + c > h) { h = P.y + c; k = T.sk || 'metal' } }
     for (const q of T.col) {
       if (!Array.isArray(q) || !q[5]) continue;
       const [cx, cz, hx, hz, top] = q; if (q[7] && (lowOf() < 1 ? y < P.y + top - .12 : y + lowOf() < P.y + q[7])) continue;   /* lying under it, not on it */
@@ -460,6 +464,7 @@ function propHit(p, rad, feet) {
     if (y > T.r * 4 + 2 || y < -1) continue;
     const [u, w] = pL(P, p[0], p[2]);
     if (P.k == 'car' || P.k == 'carFlip') { if (P.k == 'car' ? carIn(u, y, w, rad) : carIn(-u, 1.42 - y, w, rad)) return true; continue }   /* its windows are open (02c) */
+    if (T.hf && T.hf(u, w, y, rad, feet == null ? null : feet - P.y)) return true;
     for (const q of T.col) {
       if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && !(q[7] && y < q[7] - rad * .5) && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;
@@ -471,7 +476,7 @@ function propHit(p, rad, feet) {
 function propSeats(p, R_, out) {
   for (const P of propsAt(p[0], p[2])) {
     const T = PT[P.k]; if (!T.seats) continue;
-    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (d < R_) out.push([d, [x, P.y + s[1], z, P.yaw + s[3]]]) }
+    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (d < R_ + (s[4] || 0)/* a seat up between wheels is reached from further off */) out.push([d - (s[4] || 0), [x, P.y + s[1], z, P.yaw + s[3], s[4] || 0]]) }
   }
 }
 

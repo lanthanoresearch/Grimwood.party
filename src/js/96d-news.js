@@ -6,6 +6,12 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24e', date: '2026-12-24', title: 'Old farms', items: [
+    'Tall grain silos stand by the barns. Climb the stairs that wind round the outside, or get in through the rusted hole.',
+    'There may be something worth having at the top. The monster takes the stairs too.',
+    'A broken-down tractor you can sit on, old pickups and hay wagons. Hide under the pickups and wagons.',
+    'Straw bales look like straw.'
+  ]},
   {id: '2026-12-24d', date: '2026-12-24', title: 'Better guns and tools', items: [
     'The shotgun, revolver, axe, crowbar, pitchfork, flashlight and torch all have new, detailed models.',
     'Worn steel, oiled walnut, rust and scratches. Look at them up close by firelight.'
