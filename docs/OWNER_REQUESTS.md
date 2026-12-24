@@ -745,6 +745,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **289.** "Also, make sure that the AI don't really always know exactly where the missions are or the portals or anything like that, so that you can't just follow them and cheat your way through missions."
 
+**290.** "Make sure any maps that anybody starts with do happen to show objectives. Like it'll show missions or the beacon or stuff like that. Things that don't move for that map."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
