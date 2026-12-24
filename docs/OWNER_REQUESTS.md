@@ -569,6 +569,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **201.** "Make sure that when you start loading on touchscreen, you can like slide up to cancel. And on keyboard another key cancels and same for controller."
 
+**202.** "And when your dead, stop the night vision or heat vision on my body. And I need to be able to trun them on and off."
+
+**203.** "Use up the most of my usage as you can without maxing it out early. I want as much done, the important things and the needed things put in priority. And not maxing out the usage early"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
