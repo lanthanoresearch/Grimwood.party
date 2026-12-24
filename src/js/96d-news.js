@@ -7,6 +7,11 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2026-12-24zo', date: '2026-12-24', title: 'Seen again', items: [
+    'The public game never keeps you dead: in every mode you are back after a few seconds, for as long as it goes on. You can come in almost until the end.',
+    'Two people who join at the same moment no longer share one body, where one of them moved the other.',
+    'Whoever left the public game can go straight back in.',
+    'On the monster\'s radar, circles that overlap are one shape with one outline. Somebody running inside it does not show until they come out.',
+    'The chat box is empty again as soon as you send or close it.',
     'Playing with others, nobody turns invisible any more when they carry a gun on their back.',
     'You no longer lie down by yourself after a jump or when the next night starts.',
     'Coming back after you died, you no longer walk off by yourself, and a worn controller stick does not walk you.',

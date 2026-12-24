@@ -193,6 +193,7 @@ function pubFind() {
   audioInit();
   if (Net.kind != 'online') { if (Net.kind == 'tabs') { pubHost(); return } toast('The public game needs the game server, and it cannot be reached right now.', 4); return }
   if ($('play').hidden) openPlay();
+  if (G.phase == 'menu' && !LB.host && !LB.joining) LB.code = '';   // (of a game that was left or closed)
   goView('The public game'); joinMsg('On the way...', 'wait');
   pubFind.at = pubFind.at || Date.now();
   Net.send('pub', {pid: myPid()});
