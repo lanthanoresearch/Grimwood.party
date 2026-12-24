@@ -639,6 +639,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **236.** "Also, make sure that the crawling animation, like just moving your camera around, doesn't like swivel your person on a pinpoint. Like the person's crawling, they're not going to be able to turn around on a dime. Make sure that it's more interesting, like they have to actually crawl to move around and stuff. And it's like, you don't have to make it snappy. Like if they can't turn around fast enough or whatever, they can't turn around fast enough. They're not going to be as fast as they are when they're standing on their 2 legs. Same thing for crouching. You'll be a little bit faster than when you are on your belly, but just realistic animations, you're not going to just be swiveling."
 
+**237.** "make sure that you take care of any glitches and issues like that first, and then I want the controls and stuff absolutely nailed in. Like, we have to have good controls and the ability to change pretty much every control. and then just start going into all the details and the nitty-gritty stuff, but focus on the important."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
