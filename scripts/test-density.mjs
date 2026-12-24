@@ -7,11 +7,11 @@
 //  - the same woods twice; a night without the mark (an older page's, or a saved one) is the wood it always was: its sums
 //    are those of the commit before; the host marks a night, but not while somebody is there on a page that cannot make it;
 //  - thousands of things cost next to nothing in a step, a look round and what is sent.
-// Usage: node scripts/test-density.mjs [seeds=2]      (sums: node scripts/test-density.mjs sums, prints them)
+// Usage: node scripts/test-density.mjs [seeds=1, of each land]      (sums: node scripts/test-density.mjs sums, prints them)
 import {nodeSim} from './lib-node-sim.mjs';
 let fails = 0; const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
-const S = nodeSim({seed: 'DENS', rand: 5}), E = S.ev, J = s => JSON.parse(E(`JSON.stringify(${s})`)), NS = +process.argv[2] || 2, t0 = Date.now();
-const LAND = J('MAP_TYPES.map(m=>m[0])'), LV = ['None', 'Few', 'Normal', 'Many', 'A lot'], BLD = ['house', 'cabin', 'barn'], f0 = v => v.toFixed(0), avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+const S = nodeSim({seed: 'DENS', rand: 5}), E = S.ev, J = s => JSON.parse(E(`JSON.stringify(${s})`)), NS = +process.argv[2] || 1, t0 = Date.now();
+const LAND = (S.W.ctx.__cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000 }, J('MAP_TYPES.map(m=>m[0])')), LV = ['None', 'Few', 'Normal', 'Many', 'A lot'], BLD = ['house', 'cabin', 'barn'], f0 = v => v.toFixed(0), avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const N = (lv, o = {}) => ({nb: lv, nw: lv, na: lv, nm: lv, ng: lv, nl: lv, loot: 1, fg: true, dens: 1, ...o});
 E(`globalThis.__land=(code,o,all)=>{chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(o),mapOf(o),objOf(o),amtLv(o,'nb'),typeof densOn=='function'&&densOn(o));if(all){itemsFor(o);G.items=ITEMS}return 0};
  globalThis.__sum=()=>{let h=7;const a=v=>{h=(Math.imul(h,31)+round(v*100))|0},t=s=>{for(const c of s)h=(Math.imul(h,31)+c.charCodeAt(0))|0};
@@ -77,7 +77,7 @@ ok(!shut.length, `${doors} doors tried: all can be walked in at${shut.length ? '
   ok(r.join() == '1,1,0', `the host marks the night, unless somebody is on a page from before (${r})`) }
 
 /* ---- what it costs: a step over all things, a look round, the whole night as it is sent ---- */
-{ const r = J(`(()=>{__land('TWICE',${JSON.stringify(N(4, {map: 3}))},1);const e=G.me,h=REGL.find(r=>r.xs&&r.t=='house'),[x,z]=toW(h,-1.6,2.6);e.pos=[x,surf(x,z,h.h+.5),z];const best=(n,f)=>{let b=1e9;for(let k=0;k<20;k++){const t=performance.now();for(let i=0;i<n;i++)f(i);b=min(b,(performance.now()-t)/n)}return b};
+{ const r = J(`(()=>{__land('TWICE',${JSON.stringify(N(4, {map: 3}))},1);const e=G.me,h=REGL.find(r=>r.xs&&r.t=='house'),[x,z]=toW(h,-1.6,2.6);e.pos=[x,surf(x,z,h.h+.5),z];/* (the page's own processor time, the quickest of twenty goes: the machine may be busy) */const best=(n,f)=>{let b=1e9;for(let k=0;k<20;k++){const t=__cpu();for(let i=0;i<n;i++)f(i);b=min(b,(__cpu()-t)/n)}return b};
   const it=best(50,i=>{e.look=i;interact(e)}),st=best(12,()=>itemsStep(1/30)),fi=best(50,()=>FIRES().length+LAMPS().length);G.dirty.clear();G.chg=new Map();return{it,st,fi,n:ITEMS.length,full:JSON.stringify(fullState()).length}})()`);
   ok(r.it < 2 && r.st < 2 && r.fi < .2 && r.full < 60000, `A lot, ${r.n} things: a look round ${r.it.toFixed(3)} ms, a step ${r.st.toFixed(3)} ms, the fires ${r.fi.toFixed(4)} ms, the whole night ${(r.full / 1024).toFixed(1)} KB`) }
 console.log((fails ? fails + ' failed' : 'density ok') + ` (${((Date.now() - t0) / 1000).toFixed(0)} s)`); process.exit(fails ? 1 : 0);

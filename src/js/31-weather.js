@@ -244,7 +244,7 @@ function nightLights() {
   }
   for (const p of PLIGHTS) {
     if (p.fire) { L.push({p: [p.x, p.y + .62, p.z], I: 26, r: 28}); continue }
-    const T = PT[p.k]; if (!T || !T.light) continue;
+    const T = PT[p.k]; if (!T || !T.light || T.gl && !doorLit()) continue;
     const [x, z] = pW(p, T.light[0], T.light[2]); L.push({p: [x, p.y + T.light[1], z], I: 49 * (T.gl || 1), r: T.gl ? 20 : 34});
   }
   return L;

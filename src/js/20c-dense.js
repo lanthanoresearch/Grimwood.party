@@ -115,6 +115,7 @@ function densePlaces(map, lv) {
   /* ---- somebody lives there, or did until tonight: a lamp at the door, a fire in the stove ---- */
   for (const r of S) if (HOUSE[r.t]) { if (R() < DENS.lit[lv]) r.lamp = 1 + floor(R() * 3); if (r.t != 'barn' && R() < DENS.smoke[lv]) r.smk = 1 }
   for (const g of XS.green) { const L = g.L.filter(r => HOUSE[r.t]); if (L.length && !L.some(r => r.lamp)) L[floor(R() * L.length)].lamp = 2 }   /* a hamlet is never quite dark */
+  { let b = null; for (const r of S) if (HOUSE[r.t] && (!b || hypot(r.x, r.z) < hypot(b.x, b.z))) b = r; if (b && !b.lamp) b.lamp = 2 }   /* nor the building nearest the start: a light to walk to */
 }
 /* what stands in the middle of a yard, and what stands about by itself in the woods (22-props buildProps, after the farms) */
 function denseProps(R, sites, put, free, slope) {
@@ -135,6 +136,8 @@ function denseProps(R, sites, put, free, slope) {
     if (k == 'fire') { const lit = R() < .4, p = put(lit ? 'fire' : 'fireCold', x, z, R() * TAU, {fire: 1}); if (lit) PLIGHTS.push(p) } else put(k, x, z, R() * TAU); n++;
   }
 }
+/* in the modes whose tasks say "where a lantern burns" (55b) the lanterns at the doors are out, and no other smoke rises than theirs */
+const doorLit = () => !(G.md && /obj|roam/.test(modeId()));
 /* a storm lantern on an iron arm (its light hangs at the origin, the arm goes back to the wall) */
 const LAMP_AT = {cabin: [.98, 3.66, 1.72], house: [1.25, 7.12, 1.95], barn: [0, 6.86, 3.02]};
 function lanternMesh() {
@@ -145,9 +148,10 @@ function lanternMesh() {
   for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4, c = cos(a) * .08, s = sin(a) * .08; m.tube([[c, -.12, s], [c, .12, s]], [.005, .005], 4, I, {ur: 1}) }
   return m;
 }
-/* the smoke of a stove that is still warm: a few soft puffs over the roof, the nearest dozen chimneys */
+/* the smoke of a stove that is still warm: a few soft puffs over the roof, the nearest six chimneys */
 const SMOKE_AT = {cabin: [2.2, 1.9, 4.3], house: [4, 1.2, 5.7]};
 function denseSmoke(cam, parts) {
+  if (!doorLit()) return;
   if (XS.smk !== REGL) { XS.smk = REGL; XS.smkL = REGL.filter(r => r.smk) }
   const L = XS.smkL.map(r => [hypot(r.x - cam[0], r.z - cam[2]), r]).filter(a => a[0] < 210).sort((a, b) => a[0] - b[0]).slice(0, 6);
   for (const [d, r] of L) {

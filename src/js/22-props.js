@@ -520,6 +520,7 @@ function worldLights(cam, LC, parts, T0) {
       }
     } else {
       const T = PT[p.k], [x, z] = pW(p, T.light[0], T.light[2]), y = p.y + T.light[1];
+      if (T.gl && !doorLit()) continue;
       const n = p.flick ? (sin(T0 * 23 + p.id) * sin(T0 * 5.1 + p.id * 2) > .55 ? .25 : 1) : 1, f = n * (.95 + .05 * sin(T0 * 41 + p.id));
       const g = T.gl || 1;   /* (a small lantern at a door, 20c: less of it) */
       LC.push({ p: [x, y - .08, z], c: [26 * f * g, 16 * f * g, 6.8 * f * g], r: g < 1 ? 20 : 34, i: p.id + 300 });

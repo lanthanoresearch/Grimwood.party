@@ -18,3 +18,36 @@
 - Next: caves, truer lands, more buildings.
 - Found on the way: the creature could not get through a cabin's or a barn's door at all (its head met the lintel, a cabin's door is
   narrower than it is), and pushed at the barn's middle post for ever. Fixed with the walls.
+
+## Many more places (owner message 263, 2026-12-24): src/js/20c-dense.js
+"Make sure the density of objects scales way higher ... it's like I'm barely finding anything in the game. And I have everything maxed out."
+- Before: the woods are 150 m regions with one place in some of them. Even at A lot 16 to 26 buildings stood in four square kilometres.
+- Now, once land, water, road and trails are there, places are added until the way to the nearest is as short as the amount says (DENS):
+  buildings where the way is longest, more round some of them (farmyards, hamlets round a green), camps, old cars and lamps in the gaps,
+  a trail from every door to the nearest path, things that stand about alone. The one nearest the start is close on purpose (first).
+- Metres to the nearest building / to the nearest place of any kind, on average from anywhere, and how many buildings (silos counted):
+
+| | Few | Normal | Many | A lot |
+|---|---|---|---|---|
+| Deep Forest before | 348 / 215, 7 | 381 / 161, 10 | 216 / 147, 21 | 179 / 117, 25 |
+| Deep Forest now | 216 / 148, 18 | 147 / 103, 42 | 99 / 72, 91 | 64 / 48, 249 |
+| Woodland before | 374 / 236, 6 | 261 / 162, 20 | 210 / 146, 23 | 230 / 117, 24 |
+| Woodland now | 221 / 149, 15 | 148 / 103, 40 | 99 / 71, 103 | 63 / 48, 273 |
+| Meadows before | 594 / 281, 2 | 277 / 161, 19 | 231 / 144, 23 | 200 / 117, 28 |
+| Meadows now | 218 / 147, 16 | 148 / 104, 42 | 98 / 71, 100 | 63 / 47, 283 |
+| Mixed before | 326 / 282, 13 | 314 / 161, 10 | 237 / 146, 23 | 249 / 116, 20 |
+| Mixed now | 223 / 148, 18 | 147 / 103, 43 | 99 / 72, 96 | 63 / 47, 265 |
+| Farmland before | 238 / 235, 23 | 185 / 161, 35 | 244 / 143, 30 | 174 / 116, 45 |
+| Farmland now | 218 / 146, 25 | 145 / 102, 51 | 98 / 71, 105 | 62 / 47, 289 |
+
+  (before: one wood each; now: two each, and every wood measured lies within a few metres of these)
+- From the start to the nearest building: under 190 / 135 / 105 / 82 m, never under 60: the first steps are woods.
+- Things (39c-loot LOOT_N2): within 8 m of a building 1.5 / 3.7 / 6.3 / 9.6 on average; in all about 70 / 340 / 1100 / 4300 and the sticks.
+- Easy to find: a lantern at the door of about half the buildings (at least one in every hamlet), chimney smoke at about a third of the
+  huts and houses, seen from 200 m. No markers on the screen.
+- The mark: opt.dens, set by the host in castNight. Without it nothing of this runs: the wood is the old one to the last thing
+  (test-density keeps the sums of seven old woods). A page tells its host with 'join' and 'back' which woods it can make (dn). If somebody
+  waits there on an older page the night is made the old way; one who comes later into a new wood waits for the next night.
+- An added place is a region like any other, with numbers of its own (i from 100), so walls, tents, cars, fires and tasks work by number.
+  It is looked up in a grid of 64 m (sitesAt), as are the paths nothing may be put on (xsPath).
+- Tests: scripts/test-density.mjs. Pictures: scripts/shots-density.mjs. Cost: scripts/measure-places.mjs.

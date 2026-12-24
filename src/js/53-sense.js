@@ -59,7 +59,7 @@ function senseLight(h) {
   L += flareLit(p);   // flares, in the sky, on the ground and in hands (54c)
   /* lamps and campfires */
   for (const r of LAMPS()) { const d = hypot(r.x - p[0], r.z - p[2]); if (d < 22) L += 1.1 * (1 - d / 22) }
-  for (const q of PLIGHTS) { const d = hypot(q.x - p[0], q.z - p[2]); if (d < 20) L += (q.fire ? .9 : 1.1 * (PT[q.k].gl || 1)) * (1 - d / 20) }
+  for (const q of PLIGHTS) { const d = hypot(q.x - p[0], q.z - p[2]); if (d < 20 && !(PT[q.k].gl && !doorLit())) L += (q.fire ? .9 : 1.1 * (PT[q.k].gl || 1)) * (1 - d / 20) }
   SENSE.L.set(h.id, {t: G.t, p: [...p], v: L});
   return L;
 }
