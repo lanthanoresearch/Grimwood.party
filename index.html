@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="eac6776f0ca2">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="73e8d5a4dcdd">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -4023,7 +4023,9 @@ function kitFor(A, near) {
    part of the budget, even on a phone. */
 function kitPump(ms) {
   const t0 = performance.now(); KITQ.fr++;
-  outfitPump(ms * .5); coverPump(ms * .3); hairPump(ms * .5); OUTF.dl = t0 + ms;   // (the head layers' builder looks at it: 14b outLate)
+  outfitPump(ms * .5); coverPump(ms * .3);
+  hairPump(max(ms * .2, ms * .8 - (performance.now() - t0)));   // (hair gets what clothes and bodies leave of the same few milliseconds, and always a little)
+  OUTF.dl = t0 + ms;   // (the head layers' builder looks at it: 14b outLate)
   for (const [J, C, res] of [[KITQ.lo, kitCacheC, KIT_RESC], [KITQ.jobs, kitCache, 0]]) for (const [k, j] of J) {
     if (C.has(k)) { J.delete(k); continue }
     if (!j.g) { const pr = kitPrims(j.A); if (!pr.some(q => !q.sub)) { kitPut(C, k, {n: 0}); J.delete(k); continue } j.g = sdfGen(pr, res || kitRes(), kitWarp) }
@@ -6825,7 +6827,7 @@ const MON_FS = `
   /* the lids: dark and wet round each eye (a red rim read as glowing eyes with its night sight off); while it sees in the dark the eyes light them red */
   float rd=length(vec3(abs(hq.x)-.05,hq.y-.05,(hq.z-.092)*.9)),rim=smoothstep(.026,.018,rd);
   A=mix(A,vec3(.012,.008,.007),rim*.85);R=mix(R,.38,rim);sp=mix(sp,.12,rim);
-  em+=red*eon*(.3+uEye)*.25*smoothstep(.034,.016,rd);}
+  em+=red*eon*(.3+uEye)*.022*smoothstep(.031,.018,rd);/* (hardly: only the eyes themselves glow, owner msg 168) */}
  else if(M==13){/* drool: thin, dark and wet: a glint here and there, never a glowing ribbon */A=vec3(.03,.024,.02);R=.38;sp=.25;}
  else if(M==11){if(tg==6){/* claws and spurs: black horn, ridged along their length, worn paler at the edges */
    float f=fb(p*60.);A=vec3(.02,.016,.013)*(.7+.6*f);A=mix(A,vec3(.1,.085,.065),smoothstep(.65,.85,fb(p*30.+5.))*.35);
@@ -7016,8 +7018,6 @@ void main(){
 #endif
   return;}
  if(uSh>0.&&M!=0)discard;
- /* the eyes by where they are, not by the ids mixed across the sculpt's triangles: a clean round edge */
- if(uSh<=0.&&M<=2){vec3 eq=(p-vec3(0.,2.02,.16))/${MON_HSG};float er=length(vec3(abs(eq.x)-.05,eq.y-.05,eq.z-.09));if(er<.0195)M=${MON_EYE};else if(M==${MON_EYE})M=0;}
 #ifdef DEPTH
 #elif defined(MASK)
  o=vec4(1);
@@ -7220,7 +7220,7 @@ function monsterHead() {
   P(H(0, .072, .116), H(0, .06, .148), .018, .016, hb, 0, .02, {fur: .05});
   P(H(0, .1, .12), H(0, .086, .136), .008, .006, hb, 0, .012, {sub: 1});   // a furrow down between the brows
   M(H(.05, .047, .135), H(.05, .05, .098), .027, .022, hb, 0, .014, {sub: 1});
-  M(H(.05, .05, .09), H(.05, .05, .09), .016, .016, hb, MON_EYE, .001);
+  M(H(.05, .05, .09), H(.05, .05, .09), .0185, .0185, hb, MON_EYE, .001);
   /* hard cheekbones running back to the ears, hollow cheeks under them */
   M(H(.056, .024, .104), H(.08, .034, .03), .015, .012, hb, 0, .03, {s: [1, .8, 1], fur: .45});   // (a fat bare bar back to the ear read as a sausage)
   M(H(.064, -.008, .085), H(.07, -.004, .03), .017, .015, hb, 0, .02, {sub: 1});
@@ -7298,7 +7298,7 @@ function monVAO(vtx, idx) {
 /* every mesh of the monster: the coarse sculpt (fur shells, shadows, distance), a finer one for close up, and
    its teeth, claws and spurs on a grid of their own, fine enough that each tooth is sharp and stands apart */
 async function monsterBuild() {
-  const body = monsterBody(), head = monsterHead(), K = q => q.mat == 11;
+  const body = monsterBody(), head = monsterHead(), K = q => q.mat == 11 || q.mat == MON_EYE;/* the eyes too: carved out of the head's own coarse grid they were jagged lumps with a broken pupil */
   const bodyS = body.filter(q => !K(q)), headS = head.filter(q => !K(q));
   const LB = monLumpBody, LH = monLumpHead;
   MS.mon = monMesh(bodyS, Q.res * 1.5, .1, false, LB); MS.monH = monMesh(headS, Q === QUAL.high ? .0085 : .0105, .1, false, LH);
@@ -7316,20 +7316,21 @@ async function monsterBuild() {
   MS.monSH = furOnly(monMesh(headS, Q === QUAL.high ? .015 : Q === QUAL.med ? .018 : .022, .1, true, LH));
   /* keratin: one small grid per bone (the mouth, each hand, each foot, the spurs), merged into one mesh */
   const groups = new Map();
-  for (const q of [...body, ...head].filter(K)) { const g = q.bone == 17 ? 4 : q.bone; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(q) }
+  for (const q of [...body, ...head].filter(K)) { const g = q.mat == MON_EYE ? 'eye' : q.bone == 17 ? 4 : q.bone; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(q) }
   const res = Q === QUAL.low ? .006 : Q === QUAL.med ? .0042 : .0035;
-  const merge = (prs, r = res) => {
-    const parts = prs.map(pr => monMesh(pr, r, .015, true));
+  const merge = (prs, r = res, eye) => {
+    const parts = prs.map(pr => monMesh(pr, r, .015, true)); if (eye) parts.push(monMesh(eye, min(r, .0055), .015, true));
     let nv = 0, ni = 0; for (const m of parts) { nv += m.nv; ni += m.idx.length }
     const bytes = new Uint8Array(nv * KITV), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
     let v = 0, i = 0; for (const m of parts) { bytes.set(m.bytes, v * KITV); for (const k of m.idx) idx[i++] = k + v; v += m.nv }
     return {va: monVAO(bytes, idx), n: ni, t: nv > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT};
   };
-  MS.monKH = merge([groups.get(4)]);   // teeth: hidden with the head in its own first-person view
-  const rest = [...groups.keys()].filter(g => g != 4).map(g => groups.get(g));
+  const eyes = r => merge([groups.get(4)], r, groups.get('eye'));
+  MS.monKH = eyes(res);   // teeth: hidden with the head in its own first-person view
+  const rest = [...groups.keys()].filter(g => g != 4 && g != 'eye').map(g => groups.get(g));
   MS.monK = merge(rest);
   /* far off and into shadows: the same keratin a few times coarser (a fang or claw is a few pixels there) */
-  MS.monKc = merge(rest, res * 2.6); MS.monKHc = merge([groups.get(4)], res * 2.6);
+  MS.monKc = merge(rest, res * 2.6); MS.monKHc = eyes(res * 2.6);
 }
 
 /* a smooth 3-D value noise (0..1) for the sculpt's lumps */
