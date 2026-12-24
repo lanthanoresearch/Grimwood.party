@@ -100,7 +100,7 @@ function killStep(m,dt){const v=G.ents.find(x=>x.id==m.vic),t=m.anim.t,f=dirOf(m
 /* --- people --- */
 function noiseOf(e){const v=hypot(e.vel[0],e.vel[2]);if(e.state=='dead')return 0;if(e.wsw)return(v<.3?6:24)*(e.mon?1:heroStatsOf(e).noise.total/100);const k=e.mon?1:heroStatsOf(e).noise.total/100;if(e.state=='crawl'||e.prone)return(v<.2?1:7)*k;return(v<.3?3:e.crouch?9:v<3?28:62)*k*(v>.3?1+.7*smooth(.05,.5,e.wr||0):1)}
 function hunterStep(e,I,dt){e.st+=dt;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask)askStep(e,I,dt);e.fl=max(0,(e.fl||0)-dt*2.6);e.bmp=max(0,(e.bmp||0)-dt*1.7);e.stum=max(0,(e.stum||0)-dt*1.45);e.stun=max(0,(e.stun||0)-dt);e.land=max(0,(e.land||0)-dt*((e.land||0)>.45?1.5:2.8));e.dis=max(0,(e.dis||0)-dt);if(e.anim){e.anim.t+=dt*(e.anim.sp||1);if(e.anim.t>e.anim.len)e.anim=null}
- if(e.state=='dead'){e.deadT=(e.deadT||0)+dt;e.vel=[0,0,0];if(rimGoneOver(e,dt))return;const s=surf(e.pos[0],e.pos[2],e.pos[1]);e.pos[1]=max(s,e.pos[1]-dt*(e.wL!=null?.7:6));waterDead(e,dt);return}
+ if(e.state=='dead'){e.deadT=(e.deadT||0)+dt;e.vel=[0,0,0];if(rimGoneOver(e,dt))return;const s=surf(e.pos[0],e.pos[2],e.pos[1]);e.pos[1]=max(s,e.pos[1]-dt*(e.wL!=null?.7:6));waterDead(e,dt);tagDrop(e);return}
  if(e.life<=0&&!e.kst&&e.state!='held'&&e.state!='pinned'){killH(e,e.lastHow||'bled');return}
  /* blood loss */let bl=0;for(let i=0;i<4;i++)bl+=e.wound[i]*(i<2?1.45:1.75);if(bl&&e.state!='held'&&e.state!='pinned'){const own=e.use&&e.use.k=='self';e.life-=bl*dt*bleedOf(e)*(own&&arms(e)<2?2:1);e.bt=(e.bt||0)+dt*(.4+bl);if(e.bt>1.6){e.bt=0;emit('blood',{p:e.pos,r:.16+.12*min(bl,3)})}if(e.life<=0){killH(e,'bled'+(e.limb[2]&&e.limb[3]?'A':'L'));return}}healthStep(e,dt,bl);
  if(bl>.5)e.dz=max(e.dz,.3+.45*injuryOf(e));

@@ -1,5 +1,6 @@
 /* ===== Name tags people wear (docs/work/names.md, owner msgs 122, 168) =====
-   Everybody but a monster wears their name twice: a small woven tag sewn on the right of the chest, on whatever they wear
+   Everybody but a monster wears their name twice: a woven name patch sewn on the right of the chest, big enough to read from a few
+   steps away (owner msg 248; a long name goes on two lines), on whatever they wear
    outermost (the scarf and what is held leave that side free), and a steel tag on a ball chain round the neck. Nothing on
    the screen says who is who or who died: you read it, close by and with some light, or you do not know.
    - The letters: one small texture for all names, a cell each, painted as people come (one a frame).
@@ -10,9 +11,9 @@
    - The steel tag hangs: it swings from the neck, lies on the chest, and on the back it lies where it slid to.
    - Look at the tag of someone dead (40-sim 'tag'): TAG.look lifts it out in front of the one who looks. */
 const TAG = {
-  cw: 384, ch: 96, cols: 2, rows: 16,         // the letters: a cell, and how many
-  w: .102, h: .033, nx: 6, ny: 3,             // the cloth tag: metres, and its grid
-  at: [-.093, 1.365],                         // its middle at rest (the right of the chest, above a pocket)
+  cw: 384, ch: 152, cols: 2, rows: 16,        // the letters: a cell, and how many
+  w: .150, h: .062, nx: 8, ny: 4,             // the cloth tag: metres, and its grid
+  at: [-.094, 1.372],                         // its middle at rest (the right of the chest, above a pocket)
   mw: .046, mh: .026, nk: 8,                  // the steel tag, and points down each side of the chain
   far: 15, fade: 4, most: 24,                 // seen from this near, fading in over this much, for this many at once
   slot: new Map(), used: 0, tex: null, cv: null, g: null, vb: null, va: null, P: null, V: null, look: null, n: 0,
@@ -22,6 +23,14 @@ const TAG_NV = (TAG.nx + 1) * (TAG.ny + 1) + TAG.nk * 4 + 4, TAG_NI = TAG.nx * T
 /* ---------- the letters ---------- */
 /* characters as people see them (an accent stays with its letter, a flag stays one flag) */
 const tagChars = s => { try { return [...new Intl.Segmenter().segment(s)].map(x => x.segment) } catch (e) { return Array.from(s) } };
+/* a name on two lines, where that lets the letters be clearly bigger: at the space (or dash) nearest its middle; without
+   one, one line. Returns the lines */
+function tagLines(name, w, one, two, wide) {
+  const z = min(one, one * w / (wide(name, one) || 1)), m = name.length / 2; let b = -1;
+  for (let i = 1; i < name.length - 1; i++) if (/[ _-]/.test(name[i]) && (b < 0 || abs(i - m) < abs(b - m))) b = i;
+  if (b < 0) return [name]; const L = [name.slice(0, name[b] == ' ' ? b : b + 1).trim(), name.slice(b + 1).trim()]; if (!L[0] || !L[1]) return [name];
+  return min(two, ...L.map(t => two * w / (wide(t, two) || 1))) > z * 1.12 ? L : [name];
+}
 /* a name to fit w: smaller letters first, down to lo; still too long, it is cut with a dot. wide(text, size) measures.
    Returns [text, size] */
 function tagFit(name, w, hi, lo, wide) {
@@ -48,9 +57,13 @@ function tagSlot(name) {
   else { let o = null; for (const [k, q] of TAG.slot) if (!o || q.at < TAG.slot.get(o).at) o = k; i = TAG.slot.get(o).i; TAG.slot.delete(o) }
   const g = TAG.g, W = TAG.cw, H = TAG.ch, wide = (t, z) => { g.font = tagFont(z); return g.measureText(t).width };
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const [t, z] = tagFit(name, W - 34, 70, 40, wide); g.font = tagFont(z);
-  const m = g.measureText(t), up = m.actualBoundingBoxAscent || z * .72, dn = m.actualBoundingBoxDescent || 0, sq = min(1, (H - 14) / (up + dn));
-  g.save(); g.translate(W / 2, H / 2 + (up - dn) / 2 * sq); g.scale(1, sq); g.fillText(t, 0, 0); g.restore();
+  /* as big as they go: one line over the whole height, or two; narrow letters are drawn taller, as a stamp does it */
+  const L = tagLines(name, W - 22, 140, 84, wide), n = L.length, hh = n > 1 ? H / 2 - 9 : H - 30; let t = '';
+  L.forEach((s, j) => {
+    const [q, z] = tagFit(s, W - 22, n > 1 ? 84 : 140, 34, wide); g.font = tagFont(z); t += (j ? ' ' : '') + q;
+    const m = g.measureText(q), up = m.actualBoundingBoxAscent || z * .72, dn = m.actualBoundingBoxDescent || 0, sq = min(1.45, hh / (up + dn));
+    g.save(); g.translate(W / 2, (n > 1 ? H * (.27 + .46 * j) : H / 2) + (up - dn) / 2 * sq); g.scale(1, sq); g.fillText(q, 0, 0); g.restore();
+  });
   /* (one byte a texel, straight from the canvas's own) */
   const D = g.getImageData(0, 0, W, H).data, R = new Uint8Array(W * H); for (let k = 0; k < R.length; k++) R[k] = D[k * 4];
   const cx = i % TAG.cols, cy = (i / TAG.cols) | 0;
@@ -141,7 +154,7 @@ function tagSeat(list, M, ol) {
   const nrm = pts.map((_, q) => { const i = q % (nx + 1), j = (q / (nx + 1)) | 0, P = (a, b) => at(pts, a, b).p; return norm(cross(sub(P(i + 1, j), P(i - 1, j)), sub(P(i, j + 1), P(i, j - 1)))) });
   pts.forEach((o, q) => { o.n = nrm[q]; o.p = madd(o.p, o.n, .0022) });
   /* the chain: over the collar at both sides of the neck, down to the middle of the chest */
-  const chain = [], end = [0, TAG.at[1] - .005];
+  const chain = [], end = [0, TAG.at[1] - .058];   /* (clear of the name beside it) */
   for (const s of [-1, 1]) for (let i = 0; i < TAG.nk; i++) {
     const t = i / (TAG.nk - 1), x = s * (.066 * (1 - t) ** .75 * (1 - t * .15) + .0035 * t), y = lerp(1.515, end[1] + .014, t ** 1.12); let h = ray(x, y), z = h ? h.z : null;
     if (h) for (const q of [ray(x, y - .008), ray(x, y + .008), ray(x * .8, y)]) if (q) z = max(z, q.z - .006);
@@ -182,7 +195,7 @@ const tagPts = new Float32Array((TAG.nx + 1) * (TAG.ny + 1) * 6);
 function tagPose(S, B, bre, torn, k) {
   const P = tagPts, nx = TAG.nx, ny = TAG.ny, n = S.pts.length; for (let i = 0; i < n; i++) P.set(tagSkin(B, S.pts[i], bre, torn), i * 6);
   let c = [0, 0, 0]; const at = (i, j) => { const o = (j * (nx + 1) + i) * 6; return [P[o], P[o + 1], P[o + 2]] }; for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) c[a] += P[i * 6 + a] / n;
-  const m = (ny / 2) | 0, l = mix3(at(0, m), at(0, m + 1), .5), r = mix3(at(nx, m), at(nx, m + 1), .5), b = at(nx / 2, 0), t = at(nx / 2, ny), u = sub(r, l), v = sub(t, b), lu = len(u) || 1, U = mul(u, 1 / lu), v1 = madd(v, U, -dot(v, U)), lv = len(v1) || 1, V = mul(v1, 1 / lv);
+  const m = (ny / 2) | 0, m1 = ny - m, l = mix3(at(0, m), at(0, m1), .5), r = mix3(at(nx, m), at(nx, m1), .5), b = at(nx / 2, 0), t = at(nx / 2, ny), u = sub(r, l), v = sub(t, b), lu = len(u) || 1, U = mul(u, 1 / lu), v1 = madd(v, U, -dot(v, U)), lv = len(v1) || 1, V = mul(v1, 1 / lv);
   const su = TAG.w * k / lu, sv = TAG.h * k / lv;
   for (let i = 0; i < n; i++) {
     const o = i * 6, x = P[o] - c[0], y = P[o + 1] - c[1], z = P[o + 2] - c[2], q = x * V[0] + y * V[1] + z * V[2]; let p = x * U[0] + y * U[1] + z * U[2];
@@ -228,14 +241,14 @@ void main(){
  float K=vE.w,fade=vE.z;vec3 V=normalize(uCam-vP),N=normalize(vN);if(dot(N,V)<0.)N=-N;
  vec3 qx=dFdx(vP),qy=dFdy(vP);vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 g1=cross(qy,N),g2=cross(N,qx);vec3 T_=normalize(g1*ux.x+g2*uy.x+1e-9),B_=normalize(g1*ux.y+g2*uy.y+1e-9);
  vec3 c;float a=1.;
- if(K<.5){/* woven cloth: letters in dark thread on khaki, an overlocked edge */
+ if(K<.5){/* woven cloth: letters in black thread on pale canvas (read by a torch, across a fire), an overlocked edge */
   vec2 S=vec2(${TAG.w},${TAG.h}),p=(vU-.5)*S;float e=rbox(p,S*.5,.0025),px=max(length(ux*S),length(uy*S))+1e-7;a=clamp(e/px+.5,0.,1.);if(a<.02)discard;
-  vec2 lu=vec2((vU.x-.5)*1.03+.5,(vU.y-.5)*1.24+.5);float in_=step(abs(lu.x-.5),.49)*step(abs(lu.y-.5),.47),L=letr(lu)*in_,sh=mix(.5,.1,clamp(.0004/px,0.,1.));L=smoothstep(.5-sh,.5+sh,L);
+  vec2 lu=vec2((vU.x-.5)*1.03+.5,(vU.y-.5)*1.06+.5);float in_=step(abs(lu.x-.5),.49)*step(abs(lu.y-.5),.47),L=letr(lu)*in_,sh=mix(.5,.1,clamp(.0004/px,0.,1.));L=smoothstep(.5-sh,.5+sh,L);
   float eg=1.-smoothstep(.0013,.0017,e),fw=clamp(1.-px*2200.,0.,1.),we=sin(p.x*5200.)*sin(p.y*5200.)*fw,st=sin((p.x+p.y)*2600.)*clamp(1.-px*1100.,0.,1.);
   float dirt=vn(vU*vec2(9.,3.)+vE.xy*91.)*.65+vn(vU*vec2(31.,11.)+vE.yx*57.)*.35;
-  vec3 A=mix(vec3(.200,.172,.118),vec3(.130,.110,.074),smoothstep(.45,.85,dirt));A*=1.+.16*we;A=mix(A,vec3(.075,.068,.046)*(1.+.35*st),eg);A=mix(A,vec3(.011,.010,.009)*(1.+.3*we),L*(1.-eg));
+  vec3 A=mix(vec3(.345,.318,.250),vec3(.215,.185,.130),smoothstep(.45,.85,dirt));A*=1.+.16*we;A=mix(A,vec3(.105,.095,.066)*(1.+.35*st),eg);A=mix(A,vec3(.011,.010,.009)*(1.+.3*we),L*(1.-eg));
   /* blood: it soaks in from an edge, and letters under it stay just readable */
-  float bl=vW.x*smoothstep(.62-.4*vW.x,.9-.3*vW.x,dirt+.35*(vU.x-.4)*sin(vE.x*40.+1.));A=mix(A,vec3(.085,.008,.006)*(1.-.55*L),bl*.86);
+  float bl=vW.x*smoothstep(.62-.4*vW.x,.9-.3*vW.x,dirt+.35*(vU.x-.4)*sin(vE.x*40.+1.));A=mix(A,vec3(.150,.016,.012)*(1.-.85*L),bl*.86);
   float wt=clamp(vW.y,0.,1.);A*=1.-.45*wt;
   float d=.0004;vec2 gr=vec2(letr(lu+vec2(.004,0.))-letr(lu-vec2(.004,0.)),letr(lu+vec2(0.,.016))-letr(lu-vec2(0.,.016)))*in_*clamp(.0007/px,0.,1.);
   N=normalize(N-T_*(gr.x*.35-.10*we)-B_*(gr.y*.35-.10*we)-(T_+B_)*st*eg*.25);
@@ -243,7 +256,7 @@ void main(){
  }else if(K<1.5||K>2.5){/* stamped steel */
   vec2 S=vec2(${TAG.mw},${TAG.mh}),p=(vU-.5)*S;float e=rbox(p,S*.5,S.y*.36),px=max(length(ux*S),length(uy*S))+1e-7;
   float ho=length(p-vec2(-S.x*.5+.0042,0.))-.0016;a=clamp(e/px+.5,0.,1.)*clamp(ho/px+.5,0.,1.);if(a<.02)discard;
-  vec2 lu=vec2((vU.x-.55)*1.26+.5,(vU.y-.5)*1.45+.5);float in_=step(abs(lu.x-.5),.49)*step(abs(lu.y-.5),.47),cl=clamp(.0005/px,0.,1.);
+  vec2 lu=vec2((vU.x-.55)*1.26+.5,(vU.y-.5)*1.62+.5);float in_=step(abs(lu.x-.5),.49)*step(abs(lu.y-.5),.47),cl=clamp(.0005/px,0.,1.);
   float L=letr(lu)*in_;vec2 gr=vec2(letr(lu+vec2(.005,0.))-letr(lu-vec2(.005,0.)),letr(lu+vec2(0.,.02))-letr(lu-vec2(0.,.02)))*in_*cl;
   float rim=smoothstep(.0004,.0011,e)*(1.-smoothstep(.0011,.0020,e)),sc=vn(vU*vec2(8.,190.)+vE.xy*33.)*.6+vn(vU*vec2(150.,30.)+7.)*.4;
   N=normalize(N+T_*(gr.x*.75+(sc-.5)*.05)+B_*(gr.y*.75+(sc-.5)*.10)-normalize(T_*p.x+B_*p.y+1e-6)*(smoothstep(.0015,.0002,e)*.7-rim*.25));
@@ -252,7 +265,9 @@ void main(){
   c=lit(vP,N,normalize(vN),A,mix(.34,.55,gri),1.-.5*Ls,0.,2.6*(1.-.8*Ls)*(1.-.5*bl));
   /* steel shows what is round it: the dark ground below, the sky above, a soft line between */
   {vec3 r=reflect(-V,N);float h=smoothstep(-.12,.22,r.y);c+=mix(uAmD,uAmU*1.5,h)*(.30+.5*pow(1.-max(dot(N,V),0.),4.))*(1.-.8*Ls)*(1.-.6*gri);}
-  if(K>2.5)c+=A*uFill*(.7+.3*N.y);
+  if(K>2.5&&K<3.5)c+=A*uFill*(.7+.3*N.y);
+  /* lying by itself (52w): it catches the light that falls on it as one moves, and only then */
+  if(K>3.5){float tw=pow(max(0.,sin(dot(V,vec3(23.,17.,29.))*4.+vE.x*40.)),12.);c*=1.5+9.*tw*(1.-.8*Ls);}
  }else{/* a ball chain: beads on a wire; too small to tell apart, a thin dull line */
   float px=length(vec2(length(ux),length(uy)))+1e-6,f=fract(vU.x)-.5,q=(vU.y-.5)*2.;float r=length(vec2(f*2.1,q)),far=smoothstep(.35,1.1,px),be=1.-smoothstep(.85,1.05,r),wi=1.-smoothstep(.22,.34,abs(q));
   a=mix(max(be,wi),.55*(1.-abs(q)*.5),far);if(a<.05)discard;
@@ -269,14 +284,21 @@ function tagLookAt(o, by) {
   TAG.look = {id: o.id, by: by.id, t0: t, t1: 0};
 }
 
+/* a steel tag on the ground at p, turned by a: {at, p, n, up, side, L: the two ends of its chain} */
+function tagLaid(at, a) {
+  const g = (x, z) => surf(at[0] + x, at[2] + z, at[1] + .2), h = .08, n = norm(add(norm([(g(-h, 0) - g(h, 0)) / (2 * h), 1, (g(0, -h) - g(0, h)) / (2 * h)]), [.16 * sin(a * 3), 0, .16 * cos(a * 3)]));
+  const side = norm(cross([sin(a), 0, cos(a)], n)), up = cross(n, side), p = madd(at, n, .012), H = madd(p, up, .03);
+  const L = [0, 1].map(s => Array.from({length: TAG.nk}, (_, i) => { const q = 1 - i / (TAG.nk - 1), x = (s ? 1 : -1) * .06 * sin(q * 2.7) + (s ? .03 : .012) * q, y = .13 * sin(q * (s ? 1.9 : 2.5)), w = madd(madd(H, side, x), up, y); w[1] = max(w[1] - .01, g(w[0] - at[0], w[2] - at[2]) + .004); return w }));
+  return {at, p, n, up, side, L};
+}
 /* all tags of the people in sight, posed and drawn at once, over the people (30-render calls it right after them) */
 function tagDraw(VP, LU, cam, ents, see, cx) {
   if (!HUM || !HUM.cpu) return;
   const low = Q === QUAL.low, far = low ? TAG.far * .66 : TAG.far, fb = low ? TAG.fade * .66 : TAG.fade, L = [], now = performance.now() / 1000, lk = tagLookK(now), lid = lk > 0 && TAG.look ? TAG.look.id : null;
   for (const e of ents) {
     if (e.mon || !e.rig || !e.rig.B || !e.rig.w || e.only >= 0 || e.gib) continue;
-    const p = e.rig.w.che || e.pos, d = hypot(p[0] - cam[0], p[1] - cam[1], p[2] - cam[2]); if (!(d <= far) && (e.id !== lid || d !== d)) { if (e._tg) e._tg = null; continue }
-    if (see && !see(e) && e.id !== lid) continue; if (!KITQ.now && kitWait(e.ap || AP0)) continue;
+    const p = e.rig.w.che || e.pos, d = min(hypot(p[0] - cam[0], p[1] - cam[1], p[2] - cam[2]), e.tagAt ? dist(e.tagAt, cam) : 1e9); if (!(d <= far) && (e.id !== lid || d !== d)) { if (e._tg) e._tg = null; continue }
+    if (see && !e.tagAt && !see(e) && e.id !== lid) continue; if (!KITQ.now && kitWait(e.ap || AP0)) continue;
     L.push([d, e]);
   }
   TAG.n = 0; if (!L.length) return;
@@ -290,12 +312,17 @@ function tagDraw(VP, LU, cam, ents, see, cx) {
     k = n * TAG_NV * TAG_F; bias = S.near;
     const nx = TAG.nx, ny = TAG.ny, sc = e.rig.k || 1, T_ = tagPose(S, B, bre, tn, sc); S.pts.forEach((_, q) => { const r = q * 6; put(T_[r], T_[r + 1], T_[r + 2], T_[r + 3], T_[r + 4], T_[r + 5], (q % (nx + 1)) / nx, ((q / (nx + 1)) | 0) / ny, uv[0], uv[1], f, 0, gore, wet) });
     /* the chain and the steel tag (not on your own chest seen through your own eyes: it would swing before them) */
-    const own = e === CAMV.hide, no = !S.chain || own; const kc = k;
+    const own = e === CAMV.hide, at = e.tagAt, no = !at && (!S.chain || own);
     if (no) { V.fill(0, k, k + (TAG.nk * 4 + 4) * TAG_F); n++; continue }
+    let rest, Nn, up, side, kind = 1, pw = TAG.mw, ph = TAG.mh, p, gr = null;
+    /* its chain broke and it lies somewhere by itself (52w): flat on the ground there, the chain in a loose loop beside it */
+    if (at) {
+      gr = e._tl && e._tl.at === at ? e._tl : (e._tl = tagLaid(at, e.tagA || 0)); p = rest = gr.p; Nn = gr.n; up = gr.up; side = gr.side; kind = 4; pw *= 1.5 * clamp(d / 4, 1, 1.7); ph = pw * TAG.mh / TAG.mw;
+    } else {
     const R = tagSkin(B, S.pend, bre, tn).slice(), P0 = tagSkin(B, S.piv, bre, tn).slice(0, 3); P0[0] = (P0[0] + tagSkin(B, S.chain[TAG.nk + (TAG.nk >> 1)], bre, tn)[0]) / 2; P0[2] = (P0[2] + tagTmp[2]) / 2; P0[1] = (P0[1] + tagTmp[1]) / 2;
-    const rest = R.slice(0, 3); let Nn = R.slice(3), up = norm(sub(P0, rest)), side, kind = 1, pw = TAG.mw, ph = TAG.mh;
-    let p = tagSwing(e, P0, rest, Nn, up, G.t);
+    rest = R.slice(0, 3); Nn = R.slice(3); up = norm(sub(P0, rest)); p = tagSwing(e, P0, rest, Nn, up, G.t);
     up = norm(sub(P0, p)); side = norm(cross(up, Nn)); Nn = cross(side, up);
+    }
     if (look > 0) {
       /* up in front of whoever looks, turned to them, a little larger the nearer it comes; it settles with a small swing */
       const by = TAG.look.by, me = !G.me || by === G.me.id, D = CAMV.D || [0, 0, -1], rt = CAMV.rt || norm(cross(D, [0, 1, 0])), u2 = CAMV.up || cross(rt, D);
@@ -308,10 +335,10 @@ function tagDraw(VP, LU, cam, ents, see, cx) {
     }
     const dp = sub(p, rest), cw = .0021 * sc;
     for (const s of [0, 1]) {
-      let pr = null, u = 0; const L2 = S.chain.slice(s * TAG.nk, (s + 1) * TAG.nk).map(o => { const r = tagSkin(B, o, bre, tn), t = o.t * o.t; return [r[0] + dp[0] * t, r[1] + dp[1] * t, r[2] + dp[2] * t, r[3], r[4], r[5]] });
+      let pr = null, u = 0; const L2 = gr ? gr.L[s].map(q => [...q, ...gr.n]) : S.chain.slice(s * TAG.nk, (s + 1) * TAG.nk).map(o => { const r = tagSkin(B, o, bre, tn), t = o.t * o.t; return [r[0] + dp[0] * t, r[1] + dp[1] * t, r[2] + dp[2] * t, r[3], r[4], r[5]] });
       /* its lower end: at the tag's hole */
       const l = L2[TAG.nk - 1], hole = kind == 3 ? madd(p, side, -pw * .42) : madd(p, up, pw * .42 * sc); l[0] = hole[0]; l[1] = hole[1]; l[2] = hole[2];
-      if (look > 0 && kind == 3) { const a = L2[0]; L2.forEach((q, i) => { const t = i / (TAG.nk - 1), y = lerp(a[1], hole[1], t) - .05 * sin(t * PI) * look; q[0] = lerp(q[0], lerp(a[0], hole[0], t), look); q[1] = lerp(q[1], y, look); q[2] = lerp(q[2], lerp(a[2], hole[2], t), look) }) }
+      if (look > 0 && kind == 3) { const a = gr ? madd(madd(hole, up, .4), side, .05 * (s ? 1 : -1)) : L2[0]; L2.forEach((q, i) => { const t = i / (TAG.nk - 1), y = lerp(a[1], hole[1], t) - .05 * sin(t * PI) * look; q[0] = lerp(q[0], lerp(a[0], hole[0], t), look); q[1] = lerp(q[1], y, look); q[2] = lerp(q[2], lerp(a[2], hole[2], t), look) }) }
       L2.forEach((q, i) => {
         const w = L2[min(i + 1, TAG.nk - 1)], v = L2[max(i - 1, 0)], t = norm(sub(w, v)), y = norm(cross(t, sub(cam, q))); if (i) u += dist(q, pr) / (.0040 * sc); pr = q;
         for (const m of [-1, 1]) put(q[0] + y[0] * cw * m, q[1] + y[1] * cw * m, q[2] + y[2] * cw * m, q[3], q[4], q[5], u, (m + 1) / 2, uv[0], uv[1], f, 2, gore, wet);

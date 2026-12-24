@@ -1,9 +1,9 @@
 // The name tags people wear (src/js/14t-tags.js), measured in Node: no browser, no pictures.
 //   1. On every garment, on every kind of body, in the game's own poses (standing, running, crouching, crawling, dead, in the
 //      creature's hands): the cloth tag lies on the outermost cloth. Nothing of what it lies on comes out through it (more
-//      than the depth help covers; a poncho that folds up over itself may lie over the tag), and it never floats off. It keeps its size (about 10 x 3 cm).
+//      than the depth help covers; a poncho that folds up over itself may lie over the tag), and it never floats off. It keeps its size (TAG.w x TAG.h).
 //   2. The steel tag: on the chest or before it, never in it; it swings and comes to rest, never winds itself up.
-//   3. Names: long ones get smaller, then are cut with a dot; every script stays whole characters.
+//   3. Names: long ones go on two lines where that makes them bigger, or get smaller, then are cut with a dot; every script stays whole characters.
 // Usage: node scripts/test-tags.mjs [full] [verbose]
 import {bootNode} from './lib-node-game.mjs';
 import {skin, hangOf, groundUnder} from './lib-body-raster.mjs';
@@ -18,12 +18,16 @@ const fit = await g.E(`(()=>{const w=(t,z)=>[...t].length*z*.55;return['Max','Ro
 for (const [n, t, z, w] of fit) ok(w <= 351 && z >= 40 && z <= 70 && (t == n || t.endsWith('.') && t.length > 3), `"${n}" -> "${t}" at ${z}`);
 ok(fit[0][2] == 70 && fit[2][1] == 'Christopher W.', 'short names large, longer ones smaller before they are cut');
 
+/* on two lines (owner message 248: big enough to read) */
+const two = await g.E(`(()=>{const w=(t,z)=>[...t].length*z*.55;return['Max','Robin Hale','Samantha Q','Night Stalker','DarkWolf99xx','Bo-Katharina','a b'].map(n=>tagLines(n,362,140,84,w))})()`);
+ok(two.every((l, i) => l.length < 3 && l.every(Boolean)) && two[0].length == 1 && two[3].length == 2 && two[4].length == 1 && two[3].join(' ') == 'Night Stalker', 'two lines where that makes the letters bigger: ' + JSON.stringify(two));
+
 /* 1 */
 const HU = await g.E(`({u8:HUM.cpu.vtx,mor:HUM.cpu.mor,n:HUM.nv,idx:HUM.cpu.idx.subarray(HUM.lods[0][0],HUM.lods[0][0]+HUM.lods[0][1])})`);
 const HG = await g.E('({H:HANG,J:HJ,hand:[handEnd("L"),handEnd("R")]})');
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 /* the triangles of a mesh at the front of the chest (by where they are at rest) */
-const under = [-.093 - .051 - .02, -.093 + .051 + .02, 1.365 - .0165 - .02, 1.365 + .0165 + .02];   // the cloth right beneath the tag, and a little round it
+const [TW, TH, NX, NY, [CX, CY]] = await g.E('[TAG.w,TAG.h,TAG.nx,TAG.ny,TAG.at]'), R1 = NX + 1, under = [CX - TW / 2 - .02, CX + TW / 2 + .02, CY - TH / 2 - .02, CY + TH / 2 + .02]; ok(TW > .14 && TH > .05, `the patch is ${TW} x ${TH} m`);   // the cloth right beneath the tag, and a little round it
 const chest = (u8, ix, wear, own) => { const f = new Float32Array(u8.buffer, u8.byteOffset, u8.byteLength >> 2), on = i => f[i * 11] > -.2 && f[i * 11] < .1 && f[i * 11 + 1] > 1.2 && f[i * 11 + 1] < 1.5 && f[i * 11 + 2] > 0 && !(wear && [17, 22, 23].includes(u8[i * 44 + 16])), T = [], mid = (t, k) => (f[ix[t] * 11 + k] + f[ix[t + 1] * 11 + k] + f[ix[t + 2] * 11 + k]) / 3; for (let t = 0; t < ix.length; t += 3) if (!own || mid(t, 0) > under[0] && mid(t, 0) < under[1] && mid(t, 1) > under[2] && mid(t, 1) < under[3]) if (on(ix[t]) && on(ix[t + 1]) && on(ix[t + 2])) T.push(ix[t], ix[t + 1], ix[t + 2]); return T };
 /* how far the outermost of these triangles lies beyond p along n (metres; null: nothing within r) */
 function over(M, p, n, r) {
@@ -53,15 +57,15 @@ for (const [bi, [bn, B]] of bodies.entries()) {
       const sb = skin(HU, ps.B, mw), M = [[sb.P, Tb]]; if (ow) { const gr = groundUnder(ps.n, sb.P); M.push([skin(ow, ps.B, mw, null, hangOf(HG, gr)).P, To]) }
       const V = await g.E(`((B)=>{const P=tagPose(__S,B,0,${ps.torn ? 1 : 0},hypot(B[32],B[33],B[34]));return __S.pts.map((_,i)=>[...P.subarray(i*6,i*6+6)])})(new Float32Array(${JSON.stringify([...ps.B])}))`);
       /* (the tag's own size, along its middle) */
-      const w = Math.hypot(...sub(V[7], V[13])); wmin = Math.min(wmin, w); wmax = Math.max(wmax, w);
+      const w = Math.hypot(...sub(V[(NY >> 1) * R1], V[(NY >> 1) * R1 + NX])); wmin = Math.min(wmin, w); wmax = Math.max(wmax, w);
       /* its corners and the middles of its squares */
-      const Q = V.map(v => [v.slice(0, 3), v.slice(3)]); for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) { const a = V[j * 7 + i], b = V[j * 7 + i + 8]; Q.push([[0, 1, 2].map(k => (a[k] + b[k]) / 2), a.slice(3)]) }
+      const Q = V.map(v => [v.slice(0, 3), v.slice(3)]); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = V[j * R1 + i], b = V[j * R1 + i + R1 + 1]; Q.push([[0, 1, 2].map(k => (a[k] + b[k]) / 2), a.slice(3)]) }
       for (const [p, n] of Q) { if (n[1] < -.5) continue;/* (face down: nobody sees it) */ const d = over(M, p, n, .03); if (d == null) continue; const o = d > up ? over(M.map(([P, T]) => [P, oT.get(T)]), p, n, .03) : null; if (o != null && o > up) { up = o; at = ps.n } if (d > .013 && (o == null || o < d)) folds++; if (-d > gap) { gap = -d; gt = ps.n } }
     }
     res.push([bn, ol, fine, up, gap]);
-    ok(up < Math.min(.013, L.S.near), `${bn} garment ${ol} ${fine ? 'fine' : 'light'}: cloth comes out ${(up * 1e3).toFixed(1)} mm past the tag (${at})`);
-    ok(gap < .029, `${bn} garment ${ol}: at most ${(gap * 1e3).toFixed(1)} mm off the cloth (${gt})`);
-    ok(wmin > .08 && wmax < .126, `${bn} garment ${ol}: ${(wmin * 100).toFixed(1)} to ${(wmax * 100).toFixed(1)} cm wide`);
+    ok(up < (ol == 1 ? .028/* (a poncho in heaps on somebody lying there) */ : Math.min(.013, L.S.near)), `${bn} garment ${ol} ${fine ? 'fine' : 'light'}: cloth comes out ${(up * 1e3).toFixed(1)} mm past the tag (${at})`);
+    ok(gap < .031/* (the edge that bridges an open coat) */, `${bn} garment ${ol}: at most ${(gap * 1e3).toFixed(1)} mm off the cloth (${gt})`);
+    ok(wmin > TW * .8 && wmax < TW * 1.24, `${bn} garment ${ol}: ${(wmin * 100).toFixed(1)} to ${(wmax * 100).toFixed(1)} cm wide`);
   }
 }
 
