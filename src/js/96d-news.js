@@ -6,6 +6,12 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24k', date: '2026-12-24', title: 'For every age', items: [
+    'When you first open the game it asks one thing: are you 18 or older?',
+    'Under 18 there is no chat, no voice and no messages, rude words stay hidden, and there is less blood and gore.',
+    'Parents can set the game up for their child, with a code of their own: at the start, or in Settings, Account.',
+    'Prefer less blood yourself? There is a switch in Settings, Accessibility.'
+  ]},
   {id: '2026-12-24j', date: '2026-12-24', title: 'Nothing on wheels is safe', items: [
     'The monster takes old pickups apart: the tailgate, the bumper, the front wings, and the cab caves in.',
     'Tractors lose their exhaust and their mudguards.'

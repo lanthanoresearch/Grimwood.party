@@ -10,7 +10,14 @@ const NEWSP = {seen: store.get('newsSeen', null), off: !!store.get('newsOff', fa
 const newsDay = (d, o) => { try { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, o || {year: 'numeric', month: 'long', day: 'numeric'}) } catch (e) { return d } };
 /* the updates newer than the one a player last saw. Never having seen one (everyone who played before this page
    existed) means only the newest: there is no telling which of the older ones they lived through. */
-const newsAfter = seen => { if (seen == null) return NEWS.slice(0, 1); const i = NEWS.findIndex(n => n.id == seen); return i < 0 ? NEWS.slice() : NEWS.slice(0, i) };
+const newsAfter = seen => { if (seen == null) return newsFor(NEWS).slice(0, 1); const i = NEWS.findIndex(n => n.id == seen); return newsFor(i < 0 ? NEWS : NEWS.slice(0, i)) };
+/* the news a player under 18 reads: nothing about chat, voices, messages or who is 18 (owner msg 183: they are never told
+   of something they do not have). A line that mentions it goes, a title too, an update with nothing left as well */
+const NEWS_ADULT = /\b(chat\w*|voices?|messag\w*|talk\w*|mic|microphone|18|parents?|blood|gore|phone (to|into|goes|in your|numbers)|open your phone|its screen|same phone|old mobile|worn old)\b/i;
+function newsFor(L) {
+  if (!ageMinor()) return L.slice();
+  return L.map(n => ({...n, title: NEWS_ADULT.test(n.title) ? 'Small things' : n.title, items: n.items.filter(t => !NEWS_ADULT.test(t))})).filter(n => n.items.length);
+}
 const newsUnseen = () => newsAfter(NEWSP.seen);
 /* small counts in words, the way the rest of the note reads */
 const newsNum = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
@@ -22,11 +29,11 @@ function newsMarkSeen() {
 
 /* ---------- the tile on the main menu ---------- */
 function newsTile() {
-  const n = NEWS[0], b = $('bNews'); if (!b) return;
+  const n = newsFor(NEWS)[0], b = $('bNews'); if (!b) return;
   b.hidden = !n; if (!n) return;
   $('newsHd').textContent = n.title;
   $('newsDt').textContent = newsDay(n.date, {month: 'short', day: 'numeric'});
-  const unread = NEWSP.seen != n.id;
+  const unread = newsUnseen().length > 0;
   $('newsDot').hidden = !unread;
   b.setAttribute('aria-label', 'What\'s new: ' + n.title + (unread ? '. New.' : ''));
 }
@@ -53,7 +60,7 @@ function newsDraw() {
   const L = $('newsL'); L.textContent = '';
   /* New: what came since they last looked (a brand-new player has nothing New, only the Latest) */
   const fresh = new Set(NEWSP.seenWas == null && !newsReturning() ? [] : newsAfter(NEWSP.seenWas).map(n => n.id));
-  NEWS.forEach((n, i) => {
+  newsFor(NEWS).forEach((n, i) => {
     const a = el('article', 'nwr' + (i == 0 ? ' top' : '')); a.setAttribute('role', 'listitem');
     const side = el('div', 'nwd');
     side.append(el('time', null, newsDay(n.date)));
@@ -94,8 +101,8 @@ function newsCalm() {
   return true;
 }
 function newsPopup(force) {
-  const n = NEWS[0]; if (!n) return false;
-  if (!force && (NEWSP.off || NEWSP.seen == n.id)) return false;
+  const n = newsFor(NEWS)[0]; if (!n) return false;
+  if (!force && (NEWSP.off || !newsUnseen().length)) return false;
   const was = NEWSP.seen, unseen = newsUnseen(), more = max(0, unseen.length - 1);
   const B = el('div', 'nwpop');
   B.append(el('p', 'nwk', 'Updated ' + newsDay(n.date)), el('h3', null, n.title));
@@ -121,7 +128,7 @@ function newsPopup(force) {
 /* a little after the main menu settles (and again if something else was in the way), once per page load */
 function newsWatch() {
   clearInterval(NEWSP.t); newsTile();
-  if (!NEWS.length || NEWSP.seen == NEWS[0].id) return;
+  if (!newsUnseen().length) return;
   if (NEWSP.seen == null && !newsReturning()) { newsMarkSeen(); return }   // a new player: nothing is "new" to them
   if (NEWSP.off) return;                                                   // they asked not to see it (the tile's dot still tells them)
   let calm = 0;

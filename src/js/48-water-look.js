@@ -230,7 +230,7 @@ function waterFx(dt) {
 function waterBlood(p, r) {
   const q = wQ(p[0], p[2]);
   if (!q || q.d < .04 || p[1] > q.L + .15) return false;
-  for (let i = 0; i < 2 + r * 3; i++) part({p: [p[0] + (random() - .5) * r, q.L - .03, p[2] + (random() - .5) * r], v: [q.vx * .85, 0, q.vz * .85], life: 3 + 4 * random(), s: .08 + .2 * random() * min(1, r + .3), gr: .22, t: 3, c: [.022, .0015, .0012, .3]});
+  for (let i = 0; i < 2 + r * 3; i++) part({p: [p[0] + (random() - .5) * r, q.L - .03, p[2] + (random() - .5) * r], v: [q.vx * .85, 0, q.vz * .85], life: 3 + 4 * random(), s: .08 + .2 * random() * min(1, r + .3), gr: .22, t: 3, c: [.022, .0015, .0012, .3 * goreK('drop')]});
   return true;
 }
 

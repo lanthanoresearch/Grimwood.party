@@ -40,7 +40,7 @@ void main(){
 
 const furFS = () => `in vec3 vP,vN,vR,vNr;in vec4 vQ,vM,vA,vL,vU;in vec2 vE;out vec4 o;
 uniform vec3 uPal[16];uniform int uKind;uniform vec4 uShL,uCut,uPart,uLand,uSee[3];uniform vec2 uMth;/* the lips' height and half their width */
-uniform float uOnly,uSh,uBlood,uEye,uHide,uFem,uAge,uBeard,uUnder,uEyeX,uRw;/* (uRw: how rain-soaked) */uniform sampler2D uHairT;
+uniform float uOnly,uSh,uBlood,uEye,uHide,uFem,uAge,uBeard,uUnder,uEyeX,uRw,uLess;/* (uRw: how rain-soaked) */uniform sampler2D uHairT;
 #define EDGE_K 2.6/* (as in the people's shader) */
 ${LIT}${GLN}
  const float PI=3.14159265;
@@ -170,7 +170,7 @@ void main(){
  vec3 Ng=normalize(vN);bool gore=!gl_FrontFacing;vec3 N=Ng,gN=Ng,nr=normalize(vNr);
  vec3 A=vec3(.1);float R=.8,sp=.045,tr=0.;vec3 em=vec3(0),dn=vec3(0),xs=vec3(0);
 ${MON_FS}
- if(gore){N=-Ng;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);R=.2;sp=.15;dn=vec3(f-.5);tr=0.;}
+ if(gore){N=-Ng;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);R=.2;sp=.15;dn=vec3(f-.5);if(uLess>.5){A=mix(vec3(.030,.017,.015),vec3(.058,.031,.027),f);R=.92;sp=.01;}tr=0.;}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);A=mix(A,vec3(.040,.0028,.0022)*(.6+.8*v3(p*30.)),bl*.94);R=mix(R,.3,bl);sp=mix(sp,.08,bl);
  /* rest-space detail normal, carried into the world by the bone rotation */
  if(!gore){vec3 wd=qrot(vQ,dn);wd-=Ng*dot(wd,Ng);N=normalize(Ng+wd*.6);}

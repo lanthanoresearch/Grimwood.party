@@ -114,7 +114,6 @@ html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 .chv>.sm{justify-self:start;display:inline-flex;align-items:center;gap:8px;padding:0 14px}.chv>.sm svg,.chnote .sm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .chnote .sm{flex:none;display:inline-flex;align-items:center;gap:7px;padding:0 14px}
 .chpr{display:grid;grid-template-columns:minmax(0,1fr) 96px repeat(3,auto);align-items:center;gap:4px;min-height:52px;padding:4px 6px;border-radius:var(--r);border:1px solid transparent}
-.chpr.min{grid-template-columns:minmax(0,1fr) auto auto;gap:6px}.chpr.min .sm{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;font-size:var(--fs-s)}.chpr.min .sm svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .chpr.talk{border-color:rgba(232,105,43,.45);background:rgba(232,105,43,.07)}
 .chprn{display:grid}.chprn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chprn span{font-size:var(--fs-xs);color:var(--dim)}
 .chpr .ic1.on{color:var(--em2)}
@@ -123,9 +122,18 @@ html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 /* the age question and reports */
 .agedlg .agebox,.repbox{display:grid;gap:10px}
 .agep{line-height:1.45}.agemsg{color:var(--em2);font-size:var(--fs-s)}.agemsg:empty{display:none}
-.agerow{display:grid;grid-template-columns:1.6fr 1fr 1.2fr;gap:8px}
-.agerow select{height:var(--hit);padding:0 10px;border-radius:var(--r);border:1px solid var(--line);background:#0b0d0b;color:var(--ink)}
-.agerow select:focus{border-color:var(--em);outline:0}
+.agein{height:var(--hit);width:100%;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);font-size:16px;-webkit-text-security:disc}
+.agein:placeholder-shown,.agein.plain{-webkit-text-security:none}.agein:focus{border-color:var(--em);outline:0}
+.agekeep{padding:9px 12px;border-left:2px solid var(--em);background:rgba(232,105,43,.07)}
+/* the first question: a screen of its own (96a-age) */
+#warn{background:radial-gradient(120% 90% at 50% 40%,rgba(5,7,6,.58),rgba(3,4,4,.88));overflow-y:auto}
+#warn .agecard{width:min(420px,100%);gap:14px;text-align:center;justify-items:stretch}
+#warn .agecard .logo{margin:0 0 6px;color:var(--ink)}@media (max-height:560px){#warn .agecard .logo{display:none}}
+#warn .agecard>p:not(.logo){text-wrap:balance;margin:0;color:var(--dim);line-height:1.45}
+#warn .agebox{display:grid;gap:10px;text-align:left}#warn .agebox .agep{margin:0;color:var(--ink);line-height:1.45}#warn .agemsg{margin:0}
+/* a row with several buttons (the recovery code) keeps its words readable on an upright phone */
+@media (max-width:600px){#pane[data-tab=account] .sr:has(.srb){flex-wrap:wrap;gap:8px}#pane[data-tab=account] .sr:has(.srb)>.srl{flex:1 0 100%}}
+#warn .agebtns{display:grid;gap:10px;margin-top:6px}#warn .agebtns button{width:100%;min-height:var(--hit)}#warn .agebtns .sm{min-height:52px;font-size:var(--fs-m)}
 .agedlg #dlgR{flex-wrap:wrap}
 .replist{display:grid;gap:4px}
 .repr{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:var(--r);text-align:left;border:1px solid var(--line2)}
