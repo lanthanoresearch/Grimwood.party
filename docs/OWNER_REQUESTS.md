@@ -629,6 +629,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **231.** "Make sure for the ball pit and visual suffering, you have just 3 images. Each."
 
+**232.** "Make sure for visual suffering you're using the results from like a hard mode, so like more difficult, so it's actually intriguing for people. And I'd use something else other than the yellow lines. That one's pretty cheap. I'd use the bars, the balls, and maybe the stripes. Which one's different?"
+
+**233.** "and then make sure that everything else gets implemented right. This is really just a small part."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
