@@ -165,10 +165,10 @@ async function part2() {
   await H.until(`LB.hold&&/Begins in \\d:\\d\\d|Beginning now/.test($('jn').textContent)||G.phase!='menu'||LB.in`, 'Hana is not thrown into the last moments: she is told when the next begins', 30000);
   log('     ', await H.E(`$('jn').textContent+' | '+$('goM').textContent`)); await shot(H, '07b-waiting-for-the-next');
   /* over: the results, and by itself the next one, with all three */
-  await (await host()).E(`if(!G.winner){for(const m of monsters()){m.life=0;m.state='dead'}}`);
+  await (await host()).E(`if(!G.winner){if(modeId()=='night')G.t=pubEndT()-1;/* (there the creature comes back: only the dawn ends it) */else for(const m of monsters()){m.life=0;m.state='dead'}}`);
   await D.until(`G.phase=='res'`, 'over: Dov is on the results', SLOW);
   await D.until(`!PBE.hidden&&/^Next: /.test(PBE.textContent)&&$('bAgain').hidden`, 'they say what comes next and when: '); log('     ', await D.E('PBE.textContent')); await shot(D, '07c-results-next');
-  await E_.until(`G.phase=='res'||G.phase!='menu'&&G.setup.pub.n>${g0}`, 'Eve too', SLOW); if (await E_.E(`G.phase=='res'`)) await shot(E_, '07d-results-next-phone');
+  await E_.until(`G.phase=='res'||G.phase!='menu'&&G.setup.pub.n>${g0}`, 'Eve too', SLOW * 2); if (await E_.E(`G.phase=='res'`)) await shot(E_, '07d-results-next-phone');
   for (const P of [D, E_, H]) await P.until(`G.phase=='play'&&G.setup.pub&&G.setup.pub.n>${g0}&&!!G.me`, P.name + ' is in the next one, without doing anything', 150000);
   ok(await D.E('G.setup.mode') != await D.E(`pubGame(${g0}).mode`), 'another mode: ' + await D.E(`pubTxt(pubGame(G.setup.pub.n))`));
   /* the host leaves: it goes on, and stays the public game */

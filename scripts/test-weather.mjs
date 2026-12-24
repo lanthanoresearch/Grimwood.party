@@ -19,7 +19,7 @@ const N = J(`(()=>{const o={wet:0,storm:0,fog:0,calm:0,two:0,jump:0,calmRain:0,c
   if(mr>.15||mf>.6)o.heavy=(o.heavy||0)+1;if(mr>.15)o.wet++;if(ms>.5)o.storm++;if(mf>.6)o.fog++;if(mc>.9)o.calm++;if(WXN.calm.length>1)o.two++;for(const c of WXN.calm)o.calmLen=[min(o.calmLen[0],c.b-c.a),max(o.calmLen[1],c.b-c.a)]}
  return o})()`);
 console.log('     of 200 nights: rain', N.wet, ' storm', N.storm, ' thick fog', N.fog, ' a calm spell', N.calm, ' two', N.two, ' biggest step in 2 s', N.jump.toFixed(2));
-check(N.heavy >= 75 && N.heavy <= 125, 'about half the nights have heavy weather', N.heavy);
+check(N.heavy >= 165 && N.heavy <= 192, 'about nine nights in ten have heavy weather (owner msg 161)', N.heavy);
 check(N.storm >= 4 && N.storm <= 40, 'a storm is rare', N.storm);
 check(N.calm >= 160, 'calm spells come in most nights', N.calm);
 check(N.calmLen[0] >= 39 && N.calmLen[1] <= 121, 'a calm lasts 40 to 120 s', N.calmLen.map(Math.round).join('-'));
@@ -42,7 +42,7 @@ const ear = J(`(()=>{const o={};for(const[n,f]of[['dry',{r:0,w:.4,calm:0,f:0,fl:
 console.log('     hearing, sight, heat:', JSON.stringify(ear));
 check(ear.rain[0] < .65 && ear.storm[0] < ear.rain[0] && ear.storm[0] > .25, 'rain and a storm cover sound, never all of it');
 check(ear.calm[0] > 1.3, 'a calm carries sound further');
-check(ear.fog[1] < .5 && ear.fog[1] > .35 && ear.dry[1] == 1, 'fog about halves how far anyone sees');
+check(ear.fog[1] < .35 && ear.fog[1] > .2 && ear.dry[1] == 1, 'fog leaves about a quarter of how far anyone sees (owner msg 162)');
 check(ear.rain[2] < .85 && ear.rain[2] > .6, 'rain dims heat a little');
 
 /* a torch in the open, a flashlight, a torch under a roof */
