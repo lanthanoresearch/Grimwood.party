@@ -296,7 +296,7 @@ function navStart() { const T = navKeep(); if (!T) return; const b = T.list.find
 /* ---------- the keyboard ---------- */
 const navTyped = e => e.isComposing || e.keyCode == 229 || e.key == 'Unidentified';
 addEventListener('keydown', e => {
-  if (e._nav || navTyped(e) || capt || typeof vKeyCap != 'undefined' && vKeyCap || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e._nav || navTyped(e) || capt || e.altKey || e.ctrlKey || e.metaKey) return;
   const c = e.code, t = e.target, text = navText(t) && t.getClientRects().length;
   if (DEV == 'touch' && text) return;   // a phone's own keyboard
   const x = c == 'ArrowRight' ? 1 : c == 'ArrowLeft' ? -1 : 0, y = c == 'ArrowDown' ? 1 : c == 'ArrowUp' ? -1 : 0;

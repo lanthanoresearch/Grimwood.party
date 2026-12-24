@@ -2,14 +2,15 @@
    A place, a turn or a bone that is not a number spreads to all it touches and never goes away by itself: the person is
    gone from the screen, and whoever watches them sees nothing but black till the end of the night (owner messages 199,
    200, 204; there it was the creature's arm in a kill whose movement had not arrived yet, 11-rig). Every such fault is to be
-   mended where it begins; this is for the one nobody has met yet. It is looked at once a frame for everyone:
+   mended where it begins; this is for the one nobody has met yet. It is looked at before every step of
+   the night (40 simStep: a place at Infinity, met before it was mended, held the page for good) and once a frame for everyone:
    - someone whose place is lost stands where they last were, and a bad speed or turn is dropped;
    - a body whose bones are lost is built anew at once, in the same frame (the dead go on lying);
    - a view that is lost is worked out afresh, and until then the last good one stays. */
 const fin = v => v - v === 0, fin3 = p => !!p && fin(p[0] + p[1] + p[2]);
 function mendEnt(e) {
   if (!Array.isArray(e.pos)) return;
-  if (fin3(e.pos)) { const o = e.okP || (e.okP = [0, 0, 0]); o[0] = e.pos[0]; o[1] = e.pos[1]; o[2] = e.pos[2] }
+  if (fin3(e.pos) && !nowhere(e.pos[0], e.pos[2])) { const o = e.okP || (e.okP = [0, 0, 0]); o[0] = e.pos[0]; o[1] = e.pos[1]; o[2] = e.pos[2] }
   else { oops('lost place', Error((e.mon ? 'monster ' : 'person ') + e.state)); e.pos = e.okP ? [...e.okP] : [0, terrainH(0, 0), 0]; e.vel = [0, 0, 0]; e.nsO = [0, 0, 0]; e.nsT = null }
   if (e.vel && !fin3(e.vel)) e.vel = [0, 0, 0];
   if (e.wv && !fin(e.wv[0] + e.wv[1])) e.wv = [0, 0];
