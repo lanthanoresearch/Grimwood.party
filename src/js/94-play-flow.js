@@ -277,7 +277,7 @@ function lobbyUI() {
   $('lKind').textContent = al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
   $('codeRow').hidden = al; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || !LB.host; $('pbox').hidden = al; $('lnote').hidden = al;
-  $('tFill').hidden = al; $('tSpec').hidden = al;
+  $('tFill').hidden = al; $('tSpec').hidden = al || !monNum();
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
   $('lobby').classList.toggle('solo', al); placeCode();
@@ -285,7 +285,7 @@ function lobbyUI() {
   for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) tileRename($('sWho').querySelector(`[data-v=${v}]`), al ? a : b);
   /* no monster: nothing about it is asked. A mode that needs one (the hunt) says so on the button, which stays in its place */
   const nm = setMon(c), need = !!modeOf(c).one, m0 = $('sMon').querySelector('[data-v="0"]');
-  $('whoRow').hidden = $('monRest').hidden = !nm; $('roleRow').hidden = al || who != 'rand' || !nm;
+  $('whoRow').hidden = $('wakeRow').hidden = $('advMon').hidden = !nm; $('monsec').classList.toggle('none', !nm); $('roleRow').hidden = al || who != 'rand' || !nm;
   m0.classList.toggle('na', need); m0.setAttribute('aria-disabled', need); m0.lastChild.textContent = need ? 'Needs one' : '';
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = $('bShareG').disabled = !LB.code;
   /* an open game shares a link and shows no code; a private one keeps its code (Copy) and a link (Share) */
@@ -311,7 +311,7 @@ function lobbyUI() {
   }
   op.querySelectorAll('.ichip').forEach(b => b.setAttribute('aria-pressed', (o.items || {})[b.dataset.k] !== false));
   const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); $('advO').classList.toggle('ro', !LB.host);
-  document.querySelectorAll('#hostOnly section button:not(#bMon),#advO section button').forEach(b => b.disabled = !LB.host);
+  document.querySelectorAll('#hostOnly section button,#psec button,#advO section button').forEach(b => b.disabled = !LB.host);
   $('bAdvR').hidden = !LB.host; $('roHint').hidden = $('roHint2').hidden = !!LB.host; $('bAdvR').disabled = !LB.host || sameOpts(SET, SET_DEF);
   advSum(c, o); toniteUI(c, o, max, who);
   $('bGo').hidden = !LB.host; $('bGo').disabled = LB.host && !al && (!LB.code || lost); $('bGo').textContent = lost ? 'Reconnecting...' : 'Start the night';
@@ -342,7 +342,7 @@ function lobbyUI() {
     ul.append(li);
   });
   /* many people: two to a row on a short screen (setup.css), so the whole party shows */
-  ul.classList.toggle('some', LB.players.length > 2); ul.classList.toggle('many', LB.players.length > 4); ul.classList.toggle('lots', LB.players.length > 6);
+  ul.classList.toggle('some', LB.players.length > 2); ul.classList.toggle('many', LB.players.length > 4);
   /* how many are here, of how many people can join (an AI monster takes a place: the same number friends see) */
   const room = LB.host ? ROOM() : clamp(+c.cap || max, 1, GAME_MAX), n = LB.players.length;
   $('pcount').textContent = picking ? 'Pick the monster' : al ? '' : n == 1 ? 'Just you · room for ' + room : n + ' of ' + room + ' people here';
@@ -354,16 +354,17 @@ function lobbyUI() {
   if (typeof mwLobbyLine == 'function') mwLobbyLine();   // who the monster is, as soon as it is decided (96g-mon-who)
 }
 /* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
-const LOB_SIDE = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5)'), LOB_WIDE = matchMedia('(min-width:900px) and (min-height:501px)'), LOB_BIG = matchMedia('(min-width:1600px) and (min-height:900px)');   // (the same three in setup3-side.css)
+const LOB_SIDE = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5)'), LOB_WIDE = matchMedia('(min-width:900px) and (min-height:501px)'), LOB_TALL = matchMedia('(min-width:900px) and (min-height:660px)');   // (the same three in setup3-side.css)
 function placeCode() {
   const c = $('codeRow'), h = $('lobby').querySelector('.lhead'), side = LOB_SIDE.matches;
+  $('plist').classList.toggle('lots', LB.players.length > (LOB_WIDE.matches ? 4 : 6));   // two to a row (setup.css): on a computer sooner, so the picture of tonight keeps its room
   if (side && c.parentNode != h) h.insertBefore(c, h.querySelector('.ltit'));
   else if (!side && c.parentNode == h) $('lobby').querySelector('.lside').prepend(c);
   /* and in two columns Advanced options and Saved setups stand above Start, always in view, instead of at the end of the list */
   const b = $('sideBt'), l = $('hostOnly'), two = side || LOB_WIDE.matches;
   for (const id of ['bAdv', 'bPre']) if (two != ($(id).parentNode == b)) (two ? b : l).append($(id));
-  /* a big screen, alone: how many play goes under the picture of the night, so the list shows whole */
-  const ps = $('psec'), up = LOB_BIG.matches && $('lobby').classList.contains('solo');
+  /* alone, on a computer: how many play goes under the picture of the night, so the list shows whole */
+  const ps = $('psec'), up = LOB_TALL.matches && $('lobby').classList.contains('solo');
   if (up != (ps.parentNode != l)) up ? b.before(ps) : l.insertBefore(ps, $('monsec'));
 }
 /* and under Open games, Create one instead goes up beside Refresh: the list gets the room, and a line of news at the bottom
@@ -373,7 +374,7 @@ function placeCreate() {
   if (side && b.parentNode != h) h.insertBefore(b, $('bRef')); else if (!side && b.parentNode == h) f.append(b);
 }
 const placeSide = () => { placeCode(); placeCreate() };
-for (const q of [LOB_SIDE, LOB_WIDE, LOB_BIG]) q.addEventListener?.('change', placeSide); placeSide();
+for (const q of [LOB_SIDE, LOB_WIDE, LOB_TALL]) q.addEventListener?.('change', placeSide); placeSide();
 /* the host tells the game (and, through the server, the open-games list) who is in it and what it is doing:
    on every change in the lobby, and every few seconds whatever the game is doing. During a night it also
    carries G.pids, so whoever hosts next can give people back their person. */
@@ -1022,22 +1023,21 @@ function advSum(c, o) {
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
   /* what that much life (40-sim MON_TOUGH; the tile says how much) means in shots (MON_GUN) */
   $('toughH').textContent = `About ${ceil((MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1]) / MON_GUN.revolver)} revolver shots to kill it`;
-  $('monSum').textContent = [pick('sTough', o.tough ?? 1) + ' strength', setWake(c) ? 'Wakes ' + wakeTxt(setWake(c)) : 'Awake at once', powersIn().filter(p => powerOn(p, o)).map(p => p.n).join(', ') || 'No power'].join(' · ');
   /* how well the AI plays it counts only when it can be the AI */
   $('hardRow').hidden = (LB.host && LB.solo ? SET.soloWho : c.who) == 'me' && setMon(c) < 2;
-  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', o.wx | 0 ? 'Weather: ' + WX_NAMES[o.wx | 0].toLowerCase() : '', amtSum(o), off ? off + ' off' : '', o.kit | 0 ? 'Start: ' + pick('sKit', o.kit | 0).toLowerCase() : ''].filter(Boolean).join(' · ');
+  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', o.wx | 0 ? 'Weather: ' + WX_NAMES[o.wx | 0].toLowerCase() : '', amtSum(o), off ? off + ' off' : '', setMon(c) && (o.tough ?? 1) != 1 ? pick('sTough', o.tough) + (setMon(c) > 1 ? ' monsters' : ' monster') : '', o.kit | 0 ? 'Start: ' + pick('sKit', o.kit | 0).toLowerCase() : ''].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
-const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'dark', 'wx', 'kit'];
+const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'dark', 'wx', 'kit', 'tough', 'hard'];
 function sameOpts(a, d) {
   const o = a.opt || {}, items = o.items || {};
-  return ADV_KEYS.every(k => (o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.specM !== false && !Object.values(items).includes(false);
+  return ADV_KEYS.every(k => (o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.specM !== false && o.mnv !== false && !Object.values(items).includes(false);
 }
 /* back to the defaults: only what is under Advanced (the main options stay as they are) */
 function advReset() {
   if (!LB.host) return;
   const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
-  mixKeep(); delete o.ff; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
+  mixKeep(); delete o.ff; delete o.specM; delete o.mnv; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
 }
 /* at: the section to open at (lit up for a moment), from a button of the setup; closing goes back to that button */
 function openAdv(at) {
@@ -1047,7 +1047,5 @@ function openAdv(at) {
   if (DEV != 'touch') setTimeout(() => (s && s.querySelector('button[aria-pressed=true],button') || $('bAdvX')).focus({preventScroll: true}), 30);
 }
 function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) (openAdv.from || $('bAdv')).focus({preventScroll: true}) }
-/* the rest about the monster folds out in its own section */
-$('bMon').onclick = () => { const v = $('monMore').hidden; $('monMore').hidden = !v; $('bMon').setAttribute('aria-expanded', v) };
 $('bAdv').onclick = () => openAdv();
 $('bInv').onclick = () => frOpen(); $('bAdvX').onclick = closeAdv; $('bAdvR').onclick = advReset;

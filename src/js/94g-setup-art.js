@@ -106,11 +106,11 @@ function setupArt() {
   if (setupArt.on) return; setupArt.on = 1;
   const L = setupArt.L = setupArtList(), M = setupMarks();
   { const a = $('amts').querySelector('.amtw'); if (!a) $('amts').insertAdjacentHTML('afterbegin', '<div class="f amth" aria-hidden="true"><span></span><div class="amtw">' + AMT_N.map(n => '<span>' + n + '</span>').join('') + '</div></div>') }   // the words of the five amounts once, over their columns
-  for (const g of document.querySelectorAll('#hostOnly .seg,#advO .seg,#roleRow .seg')) {
+  for (const g of document.querySelectorAll('#hostOnly .seg,#advO .seg,#roleRow .seg,#psec .seg')) {
     tileUp(g, L[g.id]);
     const n = g.parentNode.querySelector(':scope>span'); if (n && M[g.id]) n.insertAdjacentHTML('afterbegin', artSvg(M[g.id], 24, 24, 'tm'));
   }
-  for (const t of document.querySelectorAll('#hostOnly .tog,#advO .tog')) if (M[t.id]) t.insertAdjacentHTML('afterbegin', artSvg(M[t.id], 24, 24, 'tm'));
+  for (const t of document.querySelectorAll('#hostOnly .tog,#advO .tog,#psec .tog')) if (M[t.id]) t.insertAdjacentHTML('afterbegin', artSvg(M[t.id], 24, 24, 'tm'));
 }
 /* drawn once, when the page has loaded and before anyone can get here (lobbyUI asks too, for a page that opens in a lobby) */
 setTimeout(setupArt);

@@ -61,3 +61,9 @@ Classes: src/css/setup4-tiles.css (its first lines list them). Drawings: src/js/
    words, hide `.tx` (it stays for a screen reader), never the symbol.
 11. What a drawing must not say by accident: a line struck across means "not allowed" (No guns, things that are off), rays round a disc
    mean day, green in a lens is night vision, ember in a lens is heat.
+12. The window is balanced: the first card (`#mapsec`) grows with the screen and its rows share the height, weighted (setup3-side.css);
+   the other cards keep their height, so both columns end together. A row that can be higher gives it to its tiles
+   (`align-items:stretch`). In Advanced options cards stand beside each other in rows of one height. `scripts/test-side-setup.mjs`
+   fails when one empty area is larger than a sixth of the window (`sizes=holes` runs only that).
+13. The monsters: how many (none to three), who plays them and when they wake are in the setup (`#monsec`, `.monr`); how strong, how
+   clever and its power are under Advanced options (`#advMon`). With none, everything about them is hidden.

@@ -1,6 +1,6 @@
 // Pictures of setting up a game: the setup and its Advanced options, alone and with friends, at any size.
 // Usage: node scripts/shots-setup-tiles.mjs outDir [sizes=844x390,390x844] [who=alone,friends,guest] [modes=classic] [adv=1] [full=1]
-//   mon=1 opens the rest about the monster; touch=0 a computer
+//   mon=0-3 how many monsters; people=5 how many people with friends (2-12); touch=0 a computer
 //   full=1 scrolls the lists and takes one picture per screenful. (after node scripts/build.mjs)
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -27,9 +27,9 @@ async function shoot(name, box) {
 }
 const scroller = id => `([$('hostOnly'),$('advO'),document.querySelector('.lcols')].find(e=>e.closest('#${id}')&&e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(getComputedStyle(e).overflowY))||$('${id}'))`;
 for (const w of who) {
-  await E(`menuScene();hostGame(${w == 'alone' ? 1 : 0});if(${w != 'alone'}){LB.code='KRTM';for(let i=0;i<4;i++)LB.players.push({...LB.players[0],id:'q'+i,name:['Maple','Old Tom','Wren','Wilhelmina'][i]});if(${w == 'guest'}){LB.host=false;LB.cfg={...lobCfg(),name:"Maple's night"}}lobbyUI()}0`);
+  await E(`menuScene();hostGame(${w == 'alone' ? 1 : 0});if(${w != 'alone'}){LB.code='KRTM';for(let i=0;i<${(A.people || 5) - 1};i++)LB.players.push({...LB.players[0],id:'q'+i,pid:'z'+i,role:'hem'[i%3],name:['Maple','Old Tom','Wren','Wilhelmina','Bee','Hollis','Juniper','Ash','Fern','Rowan','Birch'][i]});if(${w == 'guest'}){LB.host=false;LB.cfg={...lobCfg(),name:"Maple's night"}}lobbyUI()}0`);
   for (const m of modes) {
-    await E(`SET.mode='${m}';if(${A.mon=='1'}&&$('monMore').hidden)$('bMon').click();if(LB.cfg)LB.cfg.mode='${m}';lobbyUI();0`);
+    await E(`SET.mode='${m}';SET.mon=${A.mon ?? 1};if(LB.cfg)LB.cfg.mode='${m}';lobbyUI();0`);
     for (const [W, H] of sizes) {
       await p.setViewportSize({width: W, height: H}); await p.waitForTimeout(200);
       if (A.main != '0') await shoot(`${w}-${m}-${W}x${H}`, scroller('lobby'));

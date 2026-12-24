@@ -17,10 +17,10 @@ await E(`Net.tr=()=>{};if(!$('warn').hidden)$('warn').hidden=true;0`);
 await p.addStyleTag({content: '*,*::before,*::after{animation:none!important;transition:none!important}'});
 const shot = n => out && p.screenshot({path: `${out}/${n}.png`});
 /* a real click on a choice, and what a row shows */
-const tap = async (row, v) => { await p.click(`#${row} [data-v="${v}"]`, {timeout: 30000}); await p.waitForTimeout(30) };
+const tap = async (row, v, force) => { await p.click(`#${row} [data-v="${v}"]`, {timeout: 30000, force}); await p.waitForTimeout(30) };
 const row = r => J(`[...$('${r}').querySelectorAll('button[data-v]')].filter(b=>b.getBoundingClientRect().width).map(b=>b.dataset.v)`);
 const on = r => J(`[...$('${r}').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.v).join()`);
-await E(`hostGame(1);if($('monMore')&&$('monMore').hidden&&$('bMon'))$('bMon').click();0`);
+await E(`hostGame(1);0`);
 
 /* ---------- when it wakes ---------- */
 await tap('sMode', 'night'); await tap('sLen', 20); await tap('sWake', 180);
@@ -47,6 +47,23 @@ ok((await J(`AMTS.map(([k])=>SET.opt[k])`)).join() == mix.join(), 'also after a 
 const rows = await J(`[...document.querySelectorAll('#hostOnly .tl[id]')].map(e=>e.id)`); let odd = [];
 for (const r of rows) for (const v of await row(r)) { const a = (await row(r)).join(); await E(`$('${r}').querySelector('[data-v="${v}"]').click();$('adv').hidden=true;0`); const c = (await row(r)).join(); if (c && a != c) odd.push(r + ' ' + v + ': ' + a + ' > ' + c) }
 ok(!odd.length, 'no tap in a row makes a choice of that row come or go (' + rows.join(', ') + ')', odd);
+/* ---------- how many monsters ---------- */
+await E(`$('adv').hidden=true;SET.who='rand';SET.pick=[];lobbyUI();0`);
+const seen = i => E(`$('${i}').getBoundingClientRect().height>0`), about = ['whoRow', 'wakeRow', 'advMon'];
+await tap('sMode', 'classic'); await tap('sMon', 1);
+ok((await row('sMon')).join() == '0,1,2,3' && await E(`$('sMon').getBoundingClientRect().top<$('sWho').getBoundingClientRect().bottom`), 'none, one, two or three, first of all');
+await tap('sMon', 0); ok(await on('sMon') == '0' && !await seen('whoRow') && !await seen('wakeRow') && await E(`$('advMon').hidden&&!castNight().setup.ents.some(d=>d.mon)&&/no monster/.test($('tonite').textContent)`), 'none: nothing about it is asked, and the night has none', await J(`[$('tonite').textContent]`)); await shot('none');
+ok(!/kill/.test(await E(`$('modeD').textContent`)), '  what the mode is, without it: ' + await E(`$('modeD').textContent`));
+await tap('sMode', 'hunt'); ok(await on('sMon') == '1' && await seen('whoRow') && await E(`$('sMon').querySelector('[data-v="0"]').getAttribute('aria-disabled')=='true'`) && /Needs one/.test(await E(`$('sMon').textContent`)), 'the hunt needs one, and says so'); await shot('hunt');
+await tap('sMon', 0, true); ok(await on('sMon') == '1' && await E(`castNight().setup.ents.filter(d=>d.mon).length`) == 1, '  tapping none there does nothing'); await tap('sMode', 'night'); ok(await on('sMon') == '0', '  and back in another mode there is none again');
+await tap('sMon', 3); ok(await seen('whoRow') && await E(`castNight().setup.ents.filter(d=>d.mon).length`) == 3 && /three monsters/.test(await E(`$('tonite').textContent`)), 'three: three of them'); await shot('three');
+/* what is the monster's own is under Advanced options, and goes back with the rest */
+ok(await E(`(()=>{openAdv();const a=$('advMon').getBoundingClientRect().height>0;$('sTough').querySelector('[data-v="3"]').click();$('tMnv').click();const b=!$('bAdvR').disabled&&SET.opt.tough==3&&SET.opt.mnv===false;advReset();const c=SET.opt.tough==1&&SET.opt.mnv===undefined&&$('bAdvR').disabled;$('sTough').querySelector('[data-v="2"]').click();closeAdv();return a&&b&&c&&/Tough monsters/.test($('advSum').textContent)&&!$('hostOnly').querySelector('#sTough')})()`), 'its strength and its power are under Advanced options, and Reset brings them back');
+/* with friends: picked by hand, up to as many as there are */
+await E(`menuScene();hostGame(0);LB.code='KRTM';for(let i=0;i<4;i++)LB.players.push({...LB.players[0],id:'q'+i,pid:'z'+i,role:'m',name:'P'+i});SET.who='pick';SET.mon=3;SET.pick=[];lobbyUI();for(let i=1;i<5;i++)$('plist').querySelectorAll('.prow')[i].click();0`);
+ok(await E(`SET.pick.join()`) == 'z1,z2,z3' && await E(`$('lwho').textContent`) == 'Monsters: P1, P2 and P3', 'with friends: the last three who were tapped are the three', await J(`[SET.pick,$('lwho').textContent]`));
+await tap('sMon', 0); ok(await E(`!$('plist').querySelector('.prow,.mon')&&$('lwho').textContent=='No monster tonight'`) && !await seen('roleRow'), '  none: nobody can be picked, and the list says so', await E(`$('lwho').textContent`)); await shot('friends-none');
+await tap('sMon', 2); ok(await E(`SET.pick.join()`) == 'z2,z3', '  two: the last two of them');
 //@more
 ok(!errs.length, 'no page errors', errs.slice(0, 5));
 await b.close(); console.log(fails ? fails + ' failed' : 'monster setup ok'); process.exit(fails ? 1 : 0);
