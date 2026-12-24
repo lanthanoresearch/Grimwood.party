@@ -57,7 +57,7 @@ vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}${WIND}
 void main(){vec3 s=iS.xyz;if(uFR>0.)s*=smoothstep(uFR,uFR*.78,distance(iP.xyz,uCam));vec3 l=aP*s;vec3 P=iP.xyz+qr(iQ,l);vN=qr(iQ,normalize(aN/s));float sw=aE.y;
  if(sw>0.)P=wind(P,sw*(1.+uTreeS*l.y*.06),l.y);if(uTreeS>0.){float g=gust(iP.xz),b=l.y*l.y*.0011*g;P.xz+=uWd.xy*b*(.62+.62*sin(uTime*(.75+iS.w*.3)+iS.w*9.))+vec2(-uWd.y,uWd.x)*b*.35*cos(uTime*(.66+iS.w*.25)+iS.w*7.);}
  if(uBend>0&&sw>0.)for(int i=0;i<8;i++){vec3 d=P-uCh[i].xyz;d.y*=.6;float q=dot(d,d),r=uCh[i].w;if(q<r*r){float k=1.-sqrt(q)/r;P.xz+=normalize(d.xz+1e-3)*k*.5*sw;P.y-=k*k*.45*sw*min(1.,l.y*2.);}}
- vP=P;vU=aU;vE=vec4(aE.z*255.,aE.w,0,0);vA=vec2(aE.x,l.y);vS=iS.w;gl_Position=uVP*vec4(P,1.);}`;
+ vP=P;vU=aU;vE=vec4(floor(aE.z*255.+.5)/* (a card may make 12.000001 of 12) */,aE.w,0,0);vA=vec2(aE.x,l.y);vS=iS.w;gl_Position=uVP*vec4(P,1.);}`;
 const SFS=`${RIM_GLSL}in vec3 vP,vN;in vec2 vU;flat in vec4 vE;in vec2 vA;flat in float vS;uniform sampler2DArray uA,uN;uniform sampler2D uNo;uniform float uMoss,uMs,uFl;uniform vec4 uBl[8],uSee;uniform vec3 uSeeK;uniform int uBlN;
 #ifdef BAKE
 layout(location=0)out vec4 o;layout(location=1)out vec4 o1;
@@ -108,7 +108,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5;/* 33 cor
    if(l<28.5&&l>27.5&&vE.y>.5){/* canvas (the tent, 88f): each its own colour, stained from the ground up, faded on the ridge */float k=texture(uNo,vU*.33+vS*3.).r,h=fract(vS*7.3);vec3 pc=h<.34?vec3(.105,.115,.062):h<.62?vec3(.19,.155,.095):h<.82?vec3(.20,.082,.03):vec3(.075,.10,.12);
     alb=pc*(.72+.5*k)*(.93+.14*step(.5,fract(vU.x*46.))*step(.5,fract(vU.y*46.)));alb*=mix(.5,1.,smoothstep(0.,.34,vA.y+(k-.5)*.4));n.xy=mix(n.xy,vec2(.5),.75);R=.92;sp=.03;}
    if(ly==12.&&vE.y>.5){/* old paint over the rust (the car, 02c): each car its own colour, flaking from below and along the edges, chalky from the sun */float k=texture(uNo,vU*.62+vS*3.1).r*.6+texture(uNo,vU*2.3+vS).g*.4,h=fract(vS*5.7);vec3 pc=h<.26?vec3(.135,.17,.165):h<.5?vec3(.20,.185,.145):h<.72?vec3(.16,.052,.036):h<.88?vec3(.072,.098,.135):vec3(.11,.13,.082);
-    float q=smoothstep(.40,.47,k+min(.16,(vA.y-.52)*.34));alb=mix(alb*.8,pc*(.72+.5*texture(uNo,vU*.21+vS*7.).b),q);R=mix(.86,.5,q);sp=mix(.06,.2,q);n.xy=mix(n.xy,vec2(.5),q*.8);}}
+    float e=k+min(.13,(vA.y-.62)*.3),q=smoothstep(.485,.525,e),ru=dot(alb,vec3(.4,.45,.15));/* bare metal has gone to rust, dark and pitted; lighter where the paint has just let go */alb=vec3(.215,.088,.036)*(.42+2.8*ru)*mix(.62,1.2,smoothstep(.36,.485,e));alb=mix(alb,pc*(.72+.5*texture(uNo,vU*.21+vS*7.).b),q);R=mix(.86,.5,q);sp=mix(.06,.2,q);n.xy=mix(n.xy,vec2(.5),q*.8);}}
   N=pn3(N,vP,u,vec3(n.xy*2.-1.,1.)*vec3(fo?.5:1.1,fo?.5:1.1,1.));
   if(uKp>0.&&l==2.)alb*=vec3(.44,.42,.38);/* a stone to hold: earth on it, not washed white by the rain */
   if(uMs>0.)alb*=l==16.?.56:l==13.?.76:1.;/* (old boards and barkless trunks by the water: grey and damp, not bleached; sawn ones a little: by a torch they were the palest thing in the picture) */

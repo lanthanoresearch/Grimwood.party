@@ -25,7 +25,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
     }
   }
   rimBatches(vis, cam, fr, list);   /* the face of the cliff at the end of the world (21b-rim) */
-  const P_ = a => () => { for (const p of a) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, p.k == 'car' || p.k == 'carFlip' ? fract(p.x * .37 + p.z * .113) : .4) };   /* (each old car its own colour) */
+  const P_ = a => () => { for (const p of a) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, p.k == 'car' || p.k == 'carFlip' ? ((p.x * .37 + p.z * .113) % 1 + 1) % 1 : .4) };   /* (each old car its own colour) */
   const B_ = a => () => { for (const b of a) push(b.base[0], b.base[1], b.base[2], 1, b.q, b.len, b.len, b.len, b.sd) };
   for (const k in pp) list(MS['p_' + k], P_(pp[k]));
   for (const k in pt) list(MS['p_' + k], P_(pt[k]), { ts: 1 });
