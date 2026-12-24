@@ -6,6 +6,24 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24w', date: '2026-12-24', title: 'Just you and the woods', items: [
+    'While you play, nothing about the game stands on your screen any more. Forgot what to do? Pause: it says what this night is about.',
+    'The monster keeps all its tools, and a red arrow shows it where a hit came from.',
+    'If the monster outlives the hunt, you see it get away.'
+  ]},
+  {id: '2026-12-24v', date: '2026-12-24', title: 'Who is who', items: [
+    'Names show by themselves over people close to you, on a line of their own. What you can do with them stands under the name, not at the bottom of the screen.',
+    'A name never lies over a face or another name, and never gives away somebody who hides, or who stands in the dark or behind a wall. Settings, Game: When close, When you look, Always or Off.',
+    'Everybody wears a name tag on the chest and a steel tag round the neck.',
+    'Nobody is told who died any more. Hold Use at a body to read the tag, then press once to tell the others.',
+    'Somebody was knocked down? Hold Use beside them to help them up.'
+  ]},
+  {id: '2026-12-24t', date: '2026-12-24', title: 'Over the fence', items: [
+    'Fences follow the ground, and you can climb over them with Jump. Leap over one at a sprint and it can go wrong.',
+    'A roof caves in under the monster when it stands on it, and only then.',
+    'Lying down, crawling or crouched, people turn hand by hand instead of spinning on the spot.',
+    'Fixed: now and then a friend\'s game stopped right at the start of an online night.'
+  ]},
   {id: '2026-12-24u', date: '2026-12-24', title: 'Mind your feet', items: [
     'Running along or down a steep slope can twist your ankle, send you sliding or throw you flat on your face. Walk it, or put points in footing. Uphill you are just slower.',
     'Every point in stamina shows now: with the most you run about twice as long as with the least.',

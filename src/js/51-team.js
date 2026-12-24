@@ -404,10 +404,13 @@ function teamSay(h, to, k) { if (h && TEAM_LINES[k]) emit('team', {id: h.id, to:
 function teamFx(ev) {
   const me = G.me, h = ent(ev.id), L = TEAM_LINES[ev.k];
   if (!me || !h || !L || me.mon) return;
+  /* told to follow, or to go: a nod and a murmur. What they come out with themselves is a murmur too:
+     over people in play stand only names and what one can do (msg 238), words only for those who asked to see sounds */
+  const ans = ev.k == 'fol' || ev.k == 'solo'; if (!ans || ev.to !== me.id) atAnswer(h, ans ? 'yes' : 'talk');
   if (ev.to ? ev.to !== me.id : dist(h.pos, me.pos) > 16) return;
   const where = {barn: 'the barn', cabin: 'the cabin', house: 'the farmhouse', wreck: 'the old car', camp: ev.k == 'fire' ? 'the campsite' : 'the fire', lamp: 'the lamp'}[ev.r] || 'over there';
   let line = L[ev.n % L.length].replace('%', where); line = line[0].toUpperCase() + line.slice(1);
-  ASKUI.msg = {id: h.id, s: ': “' + line + '”', until: T0 + 3};
+  if (ans) atAnswer(h, 'yes', line); else if (S.hear) ASKUI.msg = {id: h.id, line, until: T0 + 3};
 }
 /* network (70-net packEnt / unpack): whether a hunter is AI, and whom it follows */
 const packTeam = e => e.mon || !e.ai ? 0 : [e.fw || 0];
