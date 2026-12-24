@@ -48,6 +48,8 @@ function crossArm(rg, e, i, sg, sh, t, pole, grip, role, CR, fw, lf, c, dt) {
     const P = pushAt(rg, e, (rg.mon ? 1.35 : 1.2) + (i ? .12 : 0)) || rg.psP; if (P) { rg.psP = P; const a = sg * (rg.mon ? .5 : .62), n = [-P.f[0] * cos(a) + lf[0] * sin(a), 0, -P.f[2] * cos(a) + lf[2] * sin(a)];
       if (role != 'off') { t = mix3(t, add(P.c, mul(n, P.r + (rg.mon ? .06 : .035))), rg.psK); pole = mix3(pole, [lf[0] * sg * .7, -.8, lf[2] * sg * .7], rg.psK); if (!role) grip = null } }
   }
+  /* both hands on the top rail of a fence, but for one that holds something (88l-over) */
+  if (!rg.mon && rg.ovS && rg.ovK > .02 && !role) { const [h, m] = overHand(rg, sg, lf); if (m > .02) { t = mix3(t, h, m); pole = mix3(pole, [lf[0] * sg * .8, -.3, lf[2] * sg * .8], m); grip = null } }
   /* the free hand on the rope */
   const rp = rg.rpK || 0; if (!i) rg.rpK = damp(rp, e.rp ? 1 : 0, 6, dt);
   if (rp > .02 && !rg.mon) {
