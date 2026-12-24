@@ -311,6 +311,8 @@ function chatButtons() {
   V.classList.toggle('kb', DEV != 'touch');
   V.classList.toggle('open', vcs('mode') == 'open');
   const fb = $('chF'); if (fb) fb.classList.toggle('menus', menus || !$('menu').hidden);
+  /* a button that comes between two frames, onto words standing there: they move over at once (86c) */
+  if (TOUCH && play) fenced('hud places', hudPack);
 }
 const VMODES = [['ptt', 'Hold'], ['tap', 'Tap'], ['open', 'Open mic']];
 function vModeSet(v) { vcSet('mode', v); VC.selfMute = false; VC.ptt = false; vTalkTick(); vMeUI() }

@@ -44,7 +44,7 @@ if (only != 'node') {
   const E = s => p.evaluate(s => window.__E(s), s);
   /* a night with others and a voice line, by hand: no server */
   await E(`{const r=castNight();G.pids=r.pids;startMatch(r.setup);G.me=hunters()[0];Net.kind='online';LB.solo=false;LB.in=1;LB.code=CHAT.code=Net.room='TEST';VC.live=true;AGE.v='a';for(let i=0;i<3;i++){G.ct=CUTL;T0+=.05;logic(.05)}$('how').hidden=true;$('warn').hidden=true;$('touch').hidden=false;document.querySelectorAll('.scr').forEach(e=>e.hidden=true);$('hud').hidden=false;$('pz').hidden=false;$('c').style.visibility='hidden';$('mwC').style.display='none';0}`);
-  await E(`globalThis.__see=()=>{hudPack();const V=[],vis=e=>{if(!e||e.hidden)return 0;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>2&&s.display!='none'&&s.visibility!='hidden'};
+  await E(`globalThis.__see=asIs=>{if(!asIs)hudPack();const V=[],vis=e=>{if(!e||e.hidden)return 0;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>2&&s.display!='none'&&s.visibility!='hidden'};
     const add=(n,e)=>{if(vis(e)){const r=e.getBoundingClientRect();V.push([n,r.left,r.top,r.right,r.bottom])}};for(const k in TB)add(k,TB[k]);for(const e of document.querySelectorAll('.tfb'))add('fly '+e.dataset.id,e);
     for(const i of['pz','chT','vB','map','mst','gup','gnd','mobj','kitr','tip','mlb','toast','stall','phP'])add(i,$(i));if($('prt').textContent)add('pr',$('pr'));if(+$('msg').style.opacity)add('msg',$('msg'));if(S.stick=='fixed'&&S.vis)add('stk',$('stk'));
     const bad=[];for(let i=0;i<V.length;i++){const a=V[i];if(a[1]<-1||a[2]<-1||a[3]>innerWidth+1||a[4]>innerHeight+1)bad.push(a[0]+' off');for(let j=0;j<i;j++){const q=V[j];if(a[1]<q[3]-1&&a[3]>q[1]+1&&a[2]<q[4]-1&&a[4]>q[2]+1&&!(/pz|chT|vB|map|mst/.test(a[0])&&/pz|chT|vB|map|mst/.test(q[0])&&0))bad.push(a[0]+' on '+q[0])}}return{n:V.length,bad}};0`);
@@ -66,6 +66,14 @@ if (only != 'node') {
       if (act == 'more') await E(`grpOpen();0`);
       /* lit up because there is something to take: the button stays where it is */
       await E(`if(TB.act){TB.act.classList.add('on')}hudPack(1);0`); const q = await E(`__see()`); n += q.n; if (q.bad.length) bad.push(name + ': ' + [...new Set(q.bad)].join(', '));
+      /* the host falls silent: its box comes between two frames, so it is looked at before the next one places anything; then
+         the mic comes to the top row while the box stands there */
+      if (!act) {
+        await E(`VC.live=false;chatButtons();hudPack();window.__was=[G.setup.solo,G.host,LB.host];G.setup.solo=false;G.host=false;LB.host=false;G.rxAt=performance.now()-5000;hostWatch();window.__a={...__see(1),up:!$('stall').hidden};VC.live=true;chatButtons();window.__m={...__see(1),mic:$('vB').offsetWidth};0`);
+        const a = await E('__a'), m = await E('__m');
+        await E(`G.rxAt=0;[G.setup.solo,G.host,LB.host]=__was;$('stall').hidden=true;0`); n += a.n + m.n;
+        if (!a.up || who == 'h' && !m.mic) bad.push(name + ': the box or the mic did not show ' + [a.up, m.mic]); for (const [w, r] of [['the silent host', a], ['then the mic', m]]) if (r.bad.length) bad.push(name + ', ' + w + ': ' + r.bad.join(', '));
+      }
       if (act == 'more' && await E(`document.querySelectorAll('.tfb').length`) < 2) bad.push(name + ': the shortcuts did not open');
       if (W <= 430 && (a == 320 || a == 390) || H <= 430 && (a == 320 || a == 390)) await p.screenshot({path: `${out}/${W}x${H}-${name.replace(/[^a-z]+/gi, '-')}.png`});
     }

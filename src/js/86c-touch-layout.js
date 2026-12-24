@@ -147,7 +147,9 @@ function hudUnpack() {
 }
 function hudPack(force) {
   if (!TOUCH || !TLAY.L || $('hud').hidden || G.phase != 'play') { if (HUDP.on) hudUnpack(); return }
-  let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + ($('vB').hidden ? 0 : 1);
+  let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + ' ';
+  /* the row at the top right can fill up while words are already standing there */
+  for (const i of ['pz', 'chT', 'vB']) s += $(i).offsetWidth + ',';
   for (const [id] of HUDT) { const e = $(id); if (hudSeen(e)) s += '|' + id + e.textContent + (id == 'mobj' || id == 'pr' ? e.querySelectorAll('[hidden]').length : '') }
   if (s == HUDP.s && !force) return; HUDP.s = s; HUDP.on = 1;
   const o = tlScreen(), L = TLAY.L, B = [o.sl + 8, o.st + 6, o.W - o.sr - 8, o.H - o.sb - 6], mid = [o.W / 2 - 24, o.H / 2 - 24, o.W / 2 + 24, o.H / 2 + 24], T = [];
