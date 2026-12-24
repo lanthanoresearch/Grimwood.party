@@ -647,6 +647,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **240.** "And if somebody forgets what they're doing, even the monster or whatever, like, just have it where it's like, okay, go look up just pause the menu, and it'll tell you right there, like, your objective and stuff like that. It shouldn't tell you how far away it is or anything like that, but it should tell you, hey, this is what you're supposed to do, and stuff like that. And for, like, the monster, it should say, you're trying to avoid the hunters. You're supposed to survive, or whatever. It's like, survive for the monster. And if the monster survives, it shows the monster. It's like, the monster got away."
 
+**241.** "Another glitch, don't make it where you can pick up like 2 rifles or whatever. You should trade the rifles you have in your hands. You can put other stuff on your back that you're not going to be actively using, but if there's something you're going to use, like a map or something, that should go in your hands or whatever, and you can trade that for a rifle. It's only going to be special things like med kits and stuff for night vision that get their own button or whatever, and that stay on you and don't get placed in your active slot or whatever. So make sure it all makes sense and roughly fits what I've wanted."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
