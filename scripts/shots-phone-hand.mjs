@@ -56,7 +56,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   await p.keyboard.type('where is everyone? the light by the barn went out and i cannot see the path back', {delay: 5});
   await E(`chatAdd({id:'p2',name:'Hollis',x:'I hear something behind the cabin',k:'all'});chatAdd({id:'p3',name:'Marrow',x:'stay low, it went north',k:'all'});0`);
   await p.waitForTimeout(600);
-  ok(/^where is everyone\? the light/.test(await E(`$('phI').value`)) && /80\/160/.test(await E(`$('phN').textContent`)), tag + ': what you type shows on the phone, with the count');
+  ok(/^where is everyone\? the light/.test(await E(`$('phI').value`)) && !/[0-9] ?[/] ?[0-9]/.test(await E(`$("phC").textContent`)), tag + ": what you type shows on the phone, without a count");
   const lines = await E(`(()=>{const i=$('phI');return Math.round(i.clientHeight/parseFloat(getComputedStyle(i).lineHeight))})()`);
   ok(lines >= 2 && lines <= 4, tag + ': a long line wraps over several lines, like an old phone (' + lines + ' lines)');
   await shot('1-typing');
