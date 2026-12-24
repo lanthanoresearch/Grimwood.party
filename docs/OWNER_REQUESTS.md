@@ -749,6 +749,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **291.** "make sure every time you finish or you send a chat, it makes the chat empty. Right now it just keeps it there."
 
+**292.** "Also make it where movement, especially jumping, makes you warmer. And if you actually just stand somewhere and jump over and over, you can actually regain a little bit of heat."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
