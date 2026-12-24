@@ -8,7 +8,7 @@
    works alone, and windows of the same browser can find each other (for testing). */
 /* the things to find, each one on or off (SET.opt.items[k] === false leaves it out of the night), in groups */
 const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolvers'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars']]],
-  ['Ammunition', [['rounds', 'Revolver rounds'], ['shells', 'Shotgun shells']]], ['Light', [['flash', 'Flashlights'], ['torch', 'Torches']]],
+  ['Ammunition', [['rounds', 'Revolver rounds'], ['shells', 'Shotgun shells'], ['fshell', 'Flare gun shells']]], ['Light', [['flash', 'Flashlights'], ['torch', 'Torches'], ['flare', 'Flares']]],
   ['Medical', [['tq', 'Tourniquets'], ['med', 'First-aid kits']]], ['Power items', [['helm', 'Helmets'], ['nvg', 'Night vision goggles'], ['decoy', 'Heat decoys']]]];
 /* the five maps (the world is made from opt.map and opt.obj; see loadWorld in 90-menu-ui) */
 const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers break it.'], ['Woodland', 'Forest with clearings, small meadows and a few homesteads.'],
@@ -18,7 +18,7 @@ const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers bre
 for (const [k, n] of AMTS) { const f = el('div', 'f'), g = el('div', 'seg'); g.id = 's_' + k; g.setAttribute('role', 'group'); g.setAttribute('aria-label', n); AMT_N.forEach((t, v) => { const b = el('button', null, t); b.dataset.v = v; g.append(b) }); f.append(el('span', null, n), g); $('amts').append(f) }
 const amtAll = o => { const v = amtLv(o, 'nb'); return v && AMTS.every(([k]) => amtLv(o, k) == v) ? v : 'x' };
 const GAME_MAX = 12, MON_MAX = 2;                            // people in one game, and monsters among them
-const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, wx: 0, tough: 1, kit: 0}};
+const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, wx: 0, tough: 1, kit: 0, fg: true}};
 const SET = (() => {
   const s = {...SET_DEF, ...store.get('lobby', {})};
   /* older saves: 'ppl' counted only the hunted, 'land' was the old three-step map */
@@ -293,7 +293,7 @@ function lobbyUI() {
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
-  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); tog('tLate', c.late !== false);
+  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); tog('tFG', o.fg !== false); tog('tLate', c.late !== false);
   /* the things to find, grouped */
   const op = $('opts');
   if (!op.childElementCount) for (const [g, L] of ITEM_GROUPS) {
@@ -401,6 +401,7 @@ $('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { if (LB.solo) S
 for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; svL() } };
 $('sAll').onclick = e => { const v = +segV(e); if (v && LB.host) { SET.opt = {...SET.opt}; for (const [k] of AMTS) SET.opt[k] = v; svL() } };
 $('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host) { SET.open = v == '1'; svL() } };
+$('tFG').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, fg: SET.opt.fg === false}; svL() } };
 $('tFF').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
 $('tSpec').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
 $('tMnv').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, mnv: SET.opt.mnv === false}; svL() } };
@@ -1015,19 +1016,19 @@ function advSum(c, o) {
   $('monSum').textContent = [pick('sTough', o.tough ?? 1) + ' strength', c.wake ? 'Wakes ' + wakeTxt(c.wake) : 'Awake at once', powersIn().filter(p => powerOn(p, o)).map(p => p.n).join(', ') || 'No power'].join(' · ');
   /* how well the AI plays it counts only when it can be the AI */
   $('hardRow').hidden = (LB.host && LB.solo ? SET.soloWho : c.who) == 'me' && (+c.mon || 1) < 2;
-  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', o.wx | 0 ? 'Weather: ' + WX_NAMES[o.wx | 0].toLowerCase() : '', amtSum(o), off ? off + ' off' : '', o.kit | 0 ? 'Start: ' + pick('sKit', o.kit | 0).toLowerCase() : ''].filter(Boolean).join(' · ');
+  $('advSum').textContent = [pick('sDark', o.dark ?? 1) + ' night', o.wx | 0 ? 'Weather: ' + WX_NAMES[o.wx | 0].toLowerCase() : '', amtSum(o), off ? off + ' off' : '', o.kit | 0 ? 'Start: ' + pick('sKit', o.kit | 0).toLowerCase() : '', o.fg === false ? 'No flare guns' : ''].filter(Boolean).join(' · ');
 }
 /* the Advanced options are the same as the defaults (Reset to defaults has nothing to do) */
 const ADV_KEYS = [...AMTS.map(a => a[0]), 'comp', 'dark', 'wx', 'kit'];
 function sameOpts(a, d) {
   const o = a.opt || {}, items = o.items || {};
-  return ADV_KEYS.every(k => (o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.specM !== false && !Object.values(items).includes(false);
+  return ADV_KEYS.every(k => (o[k] ?? d.opt[k]) == d.opt[k]) && o.ff !== false && o.fg !== false && o.specM !== false && !Object.values(items).includes(false);
 }
 /* back to the defaults: only what is under Advanced (the main options stay as they are) */
 function advReset() {
   if (!LB.host) return;
   const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
-  delete o.ff; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
+  delete o.ff; o.fg = true; delete o.specM; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
 }
 function openAdv() { $('adv').hidden = false; if (DEV != 'touch') setTimeout(() => $('bAdvX').focus({preventScroll: true}), 30) }
 function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) $('bAdv').focus({preventScroll: true}) }

@@ -33,7 +33,7 @@ function aimNow(e) {
   if (!S.aimToggle || e.mon) { INM.aim = 0; INM.rmb = r; return r }
   if (r && !INM.rmb) INM.aim = INM.aim ? 0 : 1;
   INM.rmb = r;
-  const gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun');
+  const gun = inHand(e) && /revolver|shotgun|flaregun/.test(inHand(e).k);
   if (!gun || e.state != 'ok') INM.aim = 0;
   return INM.aim;
 }

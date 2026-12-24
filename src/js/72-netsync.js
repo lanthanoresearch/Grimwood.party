@@ -440,7 +440,7 @@ function nsHunMove(e, I, dt) {
   e.getup = max(0, (e.getup || 0) - dt);
   const stc = I.stance ?? (I.crouch ? 1 : 0), crouch = stc == 1, prone = stc == 2 && e.ground;
   if (!prone && e.pr0) e.getup = .55; e.pr0 = prone;
-  const want = wl > .1, gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun') && e.tool.ammo > 0;
+  const want = wl > .1, gun = gunUp(e);
   const aim = gun && (I.aim || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
   const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !blowBack(e, wx, wz);

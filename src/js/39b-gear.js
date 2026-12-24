@@ -125,6 +125,7 @@ function giveStartKit(e, opt) {
   if (hk && rule < 2 && its[hk] !== false) e[hk] = {id: id + 2, k: hk};
   const so = e.ap.so | 0, sk = so == 1 ? 'tq' : so == 2 ? 'med' : null;
   if (sk && rule < 2 && its[sk] !== false) e.pk[sk] = 1;
+  flareKit(e, o);   // 54c
   refreshHold(e);
 }
 /* sim item kinds by their CARRY name */
@@ -151,9 +152,9 @@ const gunFor = (e, gun) => e.tool && e.tool.k == gun ? e.tool : e.back && e.back
 /* what still fits in the gun: nothing without the gun, never more than it holds */
 function ammoRoom(e, k) { const gun = k == 'rv' ? 'revolver' : 'shotgun', g = gunFor(e, gun); return g ? max(0, GUNS[gun].cap - (g.ammo | 0)) : 0 }
 /* nothing more of it fits (the take is not offered) */
-function beltFull(e, it) { if (it.k == 'med') return pkOf(e).med >= PK_MAX.med; return !!AMMO_FOR[it.k] && ammoRoom(e, PK_OF[it.k]) <= 0 }
+function beltFull(e, it) { if (it.k == 'fshell' || it.k == 'flare') return flareFull(e, it); if (it.k == 'med') return pkOf(e).med >= PK_MAX.med; return !!AMMO_FOR[it.k] && ammoRoom(e, PK_OF[it.k]) <= 0 }
 function beltTake(e, it) {
-  const p = pkOf(e);
+  const p = pkOf(e); if (it.k == 'fshell' || it.k == 'flare') return flareTakes(e, it);
   if (it.k == 'med') { p.med = min(PK_MAX.med, p.med + 1); return true }
   if (AMMO_FOR[it.k]) {/* straight into the gun; what does not fit stays where it lies */
     const k = PK_OF[it.k], n = it.n ?? AMMO_N[it.k][2], t = min(n, ammoRoom(e, k)), g = gunFor(e, AMMO_FOR[it.k]);
@@ -165,7 +166,7 @@ function beltTake(e, it) {
 }
 const medN = e => e.pk ? e.pk.med | 0 : 0;
 /* what the take prompt says for these */
-const takeTxt = it => AMMO_FOR[it.k] ? 'Load the ' + AMMO_FOR[it.k]
+const takeTxt = it => flareTxt(it) || AMMO_FOR[it.k] ? 'Load the ' + AMMO_FOR[it.k]
   : it.k == 'med' ? 'Take first-aid kit' : it.k == 'decoy' ? 'Take heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null;
 function gearStep(e, dt) {
   const t = e.tool;
@@ -226,6 +227,7 @@ function gearItems(o) {
 
 /* ---------- how the new things look (meshes; built with the other item meshes in 30-render) ---------- */
 function gearMeshes() {
+  const fl_ = flareMeshes();
   const M = () => new Mesh();
   /* revolver rounds: a small carton, a dark band round it */
   const r = M(); box(r, [0, .016, 0], [.038, .016, .026], I3, 29); box(r, [0, .016, 0], [.039, .006, .027], I3, 21);
@@ -255,7 +257,7 @@ function gearMeshes() {
      round the middle (lying about it is a loose ring, 02-meshes tqMesh) */
   const tq = M(); for (let i = 0; i < 4; i++) { const y = -.0105 + i * .007; tq.tube([[0, y, -.058 + (i & 1) * .004], [0, y + .001, 0], [0, y, .058 - (i & 1) * .004]], [.0165, .0172, .0165], 8, 24, {cap: 24, ur: 1, flare: (t, a) => .22 + .78 * abs(cos(a))}) }
   tq.tube([[0, .0165, -.045], [0, .0165, .045]], [.0052, .0052], 8, 20, {cap: 20}); box(tq, [0, .001, 0], [.0185, .0165, .011], I3, 21);
-  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), decoy: dc.build(), decoyUp: du.build()};
+  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), decoy: dc.build(), decoyUp: du.build(), ...fl_};
 }
 
 /* what you carry out of sight, small in a corner while playing. Not what is in your hands, and never how many bullets
@@ -265,6 +267,7 @@ function gearHud(me, al) {
   let t = '';
   if (al && me && !me.mon) {
     const p = me.pk || {}, b = [];
+    flareHud(me, b);
     if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
     if (p.tq > 0) b.push(p.tq == 1 ? 'Tourniquet on your belt' : p.tq + ' tourniquets on your belt');
     if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back');

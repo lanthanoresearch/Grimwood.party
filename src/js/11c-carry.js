@@ -8,7 +8,7 @@
 const CARRY_UP = .20, CARRY_DN = .42;
 Rig.prototype.carryStep = function (e, dt, yaw, first) {
   const C = this.cy || (this.cy = {k: e.aim ? 1 : 0, x: [0, 0], z: [0, 0], y: [0, 0]});
-  const v = e.vel || [0, 0, 0], fv = v[0] * sin(yaw) + v[2] * cos(yaw), W = {rock: .5, revolver: .55, stick: .8, bar: 1, axe: 1.15, fork: 1.15, shotgun: 1.1}[C.kd = e.tool && e.tool.k] || .8;
+  const v = e.vel || [0, 0, 0], fv = v[0] * sin(yaw) + v[2] * cos(yaw), W = {rock: .5, revolver: .55, stick: .8, bar: 1, axe: 1.15, fork: 1.15, shotgun: 1.1, flaregun: .6, flare: .5}[C.kd = inHand(e) && inHand(e).k] || .8;
   if (first || !(dt > 0) || C.yaw == null) { C.yaw = yaw; C.fv = fv; C.vy = v[1]; C.x = [0, 0]; C.z = [0, 0]; C.y = [0, 0]; C.k = e.aim ? 1 : 0; return C }
   C.k = clamp(C.k + (e.aim ? dt / (e.anim && e.anim.n == 'shot' ? .09 : CARRY_UP) : -dt / CARRY_DN));
   /* how the body was moved since the last frame, as pushes on a weight that hangs on a loose arm */
@@ -42,7 +42,11 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
     t = [t[0] + X * sg * .06, t[1] + Y * .10 + br * .004 * idle, t[2] - Z * .12];
     g = [g[0] + X * sg * .7 + sh_ * .10 - sg * s1 * walk * .07, g[1] + sw * .16 + s2 * walk * .05 + Y * .7 + sh_ * .05, g[2]];
     p = [.75, -.2, -.8];
-  } else if (k == 'revolver') {
+  } else if (k == 'flare') {
+    /* burning (54c): out to the side and ahead, the hot end away from sleeve and face */
+    t = [.33 + .04 * fat, -.17 + .06 * run + sw * .02, .30 + sw * (.03 + .05 * run)]; t = [t[0] + X * sg * .07, t[1] + Y * .08 + br * .004 * idle, t[2] - Z * .10];
+    g = [.42 + X * sg * .5, .82 + Y * .3, .42 + sw * .10 - Z * .5]; p = [.8, -.65, -.25];
+  } else if (k == 'revolver' || k == 'flaregun') {
     /* at the end of a loose arm, the barrel at the ground */
     t = [.25 + .05 * fat, -.52 + .13 * run, .03 + .12 * run + sw * (.15 + .13 * run)]; g = [.03, -.96 + .28 * run, .22 + .42 * run];
     t = [t[0] + X * sg * .08, t[1] + Y * .10 + br * .004 * idle, t[2] - Z * .14];
@@ -64,7 +68,7 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
 };
 
 /* how far each thing reaches behind and ahead of the hand that holds it */
-const SWLEN = {shotgun: [.34, .78], axe: [.12, .62], bar: [.12, .62], stick: [.15, .75], fork: [.5, 1], revolver: [.03, .2]};
+const SWLEN = {shotgun: [.34, .78], axe: [.12, .62], bar: [.12, .62], stick: [.15, .75], fork: [.5, 1], revolver: [.03, .2], flaregun: [.03, .2]};
 /* a swing goes round your own head and chest: where the thing would come too near, that part of it is moved out (the
    far end turns away, or the hand itself gives way when it is the part at the hand). k: how much (0 to 1).
    -> [where the hand is, which way the thing points] */

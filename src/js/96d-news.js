@@ -6,6 +6,13 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24z', date: '2026-12-24', title: 'Flares', items: [
+    'Everybody has a flare gun, beside whatever else they carry: three shots, white and very bright, high over the trees. Show your friends where you are, or where to go. The monster sees it too.',
+    'Everybody starts with a hand flare. Strike it and it burns red for a minute: carry it, drop it or throw it.',
+    'Flare gun shells and more flares lie in the woods. Shells fill the gun up to three.',
+    'Keys 1 and 2, a button of their own on a touch screen, or hold d-pad up or left on a controller.',
+    'Setting up a game: the flare gun can be left out.'
+  ]},
   {id: '2026-12-24x', date: '2026-12-24', title: 'Look up', items: [
     'Nothing on the screen points the way any more. Flares burn bright red on the ground under a tall column of smoke.',
     'Every task has a lamp and a column of blue smoke over it. Deep among the trees you see little of it: find open ground, or climb.',
