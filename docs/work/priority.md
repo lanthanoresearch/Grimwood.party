@@ -32,6 +32,7 @@
    the roof it falls just there.
 2a''''. **Voices** (msg 268): louder close by, fading with distance, and heard from farther off.
 2a'''''. **Animals** (msg 269): no shimmer or glow on deer and the others; they let you come closer before they run.
+2b''. **A lit torch warms like a fire** (msg 280; S/winter).
 2b'. **Fire burns whoever steps into it** (msg 272; with the fires, S/fires).
 2a'·'. **Hits with force** (msg 279): swings and stabs at people (and the monster) hard and blunt: a wind-up, a fast blow, a stop where it lands, the one hit thrown by it.
 2b. **Months of the year and a real winter** (with a Warmth stat of its own, msg 270: from points, clothes and body mass; warm enough = no fire needed) (msgs 138, 255, 257), right after the weapons: a month chosen or by the real date, bare
