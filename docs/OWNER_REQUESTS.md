@@ -741,6 +741,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **287.** "make sure the heat decoy is simpler. It's just kind of like a object, like a taller-ish object shaped or whatever, and it just sits in the open. It doesn't need to have a human figure or anything." / "And there should still be an animation for setting it up. Just make sure everything is out there and just start getting stuff out there as needed."
 
+**288.** "Make sure that there are clothing and different options to stay warmer at night, or when there's cold or whatever during the winter."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
