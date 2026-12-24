@@ -36,3 +36,9 @@ This replaces what docs/work/spectate.md and characters2.md say about names (mes
 - Look at tags at 1, 2.5 and 5 m, front, side, crouched, lying, dead, carried, in torchlight and moonlight, on every garment and build; 3 long and 3 non-Latin names.
 - Node and page tests: the three settings with walls, brush, darkness, hiding, a dead body, 16 people; nothing for the monster; the prompt under the name for each
   action on keyboard, controller and touch at 844x390 and 390x844.
+
+## Message 168: sooner, and what matters most
+"give every player by default a tag, pretty much name tags. And if somebody finds their corpse, they can inspect tags and it shows them who died."
+- Goes next in line when a place is free. First part to go live alone: the tag on the chest, the necklace, and **Look at the tag** on a dead person (hold Use close by: the hand lifts the tag into the light, large and readable, with
+  the name; the others learn it only when somebody has looked or says it). Nobody is told who died before that: no line, no list, no mark on the map while the night goes on (check every place that says it today: the kill line, the player list, chat, the voice list).
+- The finder can press once to tell the others by voice or message ("I found Sam"). AI people do the same when they find somebody.
