@@ -763,6 +763,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **298.** "Make sure that if people have axes, they can cut down trees. And that includes if a monster's in it. Ooh,"
 
+**299.** "Make sure that you can't let people join mid-game if you've also selected fill the place with empty bots or whatever."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
