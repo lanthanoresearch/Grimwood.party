@@ -20,7 +20,7 @@ const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...(ap.sg == 1 ? ['nvg'] : ap
 const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard'];
 const STAT_LOWER_BETTER = {noise: 1, seen: 1, heat: 1};
 /* a full bar, for the stats that do not bring their own (39d): fixed, so a bar only ever moves because you changed */
-const STAT_TOP = {speed: 7.5, noise: 160, seen: 160, heat: 160, hide: 160};
+const STAT_TOP = {speed: 7.5, stamina: 220, noise: 160, seen: 160, heat: 160, hide: 160};
 const statTop = s => s.top || STAT_TOP[s.k] || (s.k == 'guard' ? 60 : 140);
 const statLower = s => !!(s.lo || STAT_LOWER_BETTER[s.k]);
 const statShare = (s, v) => clamp(v / statTop(s), 0, 1);

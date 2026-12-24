@@ -47,14 +47,17 @@ node scripts/test-voice-latency.mjs # how long after you speak the others hear i
 node scripts/test-voice-idle.mjs  # voice when nobody talks: the microphone is on only while you hold, tap or have an open mic, silent connections cost next to nothing, three adults hear each other
 node scripts/test-voice-echo.mjs # voices from the speakers stay out of the microphone, and the echo-cancel loop runs only while needed (needs a PulseAudio null sink, see its top)
 node scripts/test-chat-voice.mjs  # three browsers with a fake microphone: game chat, minors, voice by distance and through walls, masking, the dead, friend messages
-node scripts/shots-chat-phone.mjs # screenshots: the age question, the chat panel and the mic on a phone
-node scripts/shots-chat-night.mjs # a night (desktop, phone sideways and upright): chat lines, the mic button, voice through leaving and coming back, the pause screen, a failed voice connection, a minor's People tab
+node scripts/test-young.mjs       # under 18 on the server: what does not open it, a parent's code, wrong tries, no chat, voice or messages either way
+node scripts/test-young-page.mjs  # under 18 on the page: the first question on phone and desktop, locked, no word about chat anywhere, a parent's code, the reset (pictures in .shots-young)
+node scripts/test-less-gore.mjs   # less blood and gore: the same moments drawn both ways, side by side (.shots-gp/less)
+node scripts/shots-chat-phone.mjs # screenshots: the chat panel and the mic on a phone
+node scripts/shots-chat-night.mjs # a night (desktop, phone sideways and upright): chat lines, the mic button, voice through leaving and coming back, the pause screen, a failed voice connection
 node scripts/test-any-input.mjs   # every screen walked with a controller and the arrow keys at three sizes, then a whole night with only keys and with only a controller (parts=pc,side,up,keys,pad only=lobby shots)
 node scripts/shots-phone-hand.mjs # the phone in your hand in a night (desktop, TV, phone sideways and upright): typing, bubbles, walking with it up, its motion, a line coming in, the controller's keyboard on its keys, the monster without one
 node scripts/shots-mon-who.mjs  # who plays the monster: the lobby line, the sunset card, a late joiner, the pause screen, the results
 node scripts/load-test.mjs      # how many players one CPU core can relay (CPU, memory, event-loop delay, bandwidth)
 node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the line, leave questions, results buttons
-node scripts/shots-setup-tiles.mjs out sizes=844x390,390x844 who=alone,friends,guest modes=classic,obj adv=1 # screenshots: the game setup with its tiles, any size, mode and side; mon=1 opens the monster, full=1 scrolls on
+node scripts/shots-setup-tiles.mjs out sizes=844x390,390x844 who=alone,friends,guest modes=classic,obj adv=1 # screenshots: the game setup with its tiles, any size, mode and side; mon=0-3 how many monsters, people=5 with friends, full=1 scrolls on
 node scripts/test-side-setup.mjs # setting up a game on eleven screen sizes: every choice in reach, readable and big enough to tap, no steppers, arrow keys and a pad, each mode its own choice
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)
 node scripts/shots-cutscenes.mjs # screenshots: seeded sunsets, the sunrise, results

@@ -97,3 +97,16 @@
 - Soaked ground: the glint of a lamp on it is that of a film of water (`wxWetten` sp .04). It was three times that, and a torch turned the ground at
   your feet to pale sand. Puddles draw lamps once, as a mirror.
 - The morning after (sunrise, results, history) follows from the weather at the end of the night: 31b `wxMorning`; see end-of-night.md.
+- **Rain is water, not white lines** (owner, message 210: "like you can see water falling, but it's not like white lines taking up your screen"). What a drop
+  looks like is worked out in 31c `WXD_VS`: it has no light of its own; a lamp, the moon or lightning shines through it (bright when you look towards
+  the light, little with the light behind you), the sky adds a trace, and it dims what is behind it a touch. The streak is what an eye holds
+  on to (about 15 ms: a hand's length), with soft ends. Its real half width is 0.5 to 1.4 mm; where that is less than a dot of the screen it is drawn wider and
+  fainter by the same amount, and close to the eye it is out of focus: wide, soft, faint. (On low quality there are no far ones and the drops are larger.) Three depths: a tenth within 8.5 m, half within 14 m, the
+  rest out to 28 m, where four drops share one piece (many fine ones for the price of a few). The boxes stand in front of the camera, not round it.
+  One in eleven is a far, faint strip of rain. Through goggles drops are short grains.
+- Without a light you know that it rains by the veil (31-weather `env.fd`, `env.fogC`), the wet ground, splashes, rings and drips.
+- Where it falls: `wxCrowns` makes a small map of the tree tops near you (32 x 32 spots, 2 m each, the same as `canopyAt`). Rain falls
+  where the sky is open; under a crown it drips from the leaves. It drips off the eaves of the two nearest roofs and off the three nearest people
+  (`wxPeople`), and 24 splash spots sit on their heads and shoulders, so that the rain hits you.
+- Run, and the rain leans towards you (`uCv`, how the camera moves).
+- scripts/test-rain-look.mjs draws a frame with and without the drops and measures what they add. Pictures: `shots-weather.mjs out look-` (HTML=an older build).

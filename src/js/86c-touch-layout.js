@@ -77,7 +77,7 @@ const tlPos = () => tlUp() ? S.posU || S.pos : S.pos;
 function tlPosSet(o) { if (tlUp()) S.posU = o; else S.pos = o }
 /* what sits behind the More button now, for this side (at most four) */
 function grpOf(mon) { const g = S.grp; return g && g.on ? (g.ids || []).filter(i => TL_CALM[i] && grpFits(i, mon)).slice(0, 4) : [] }
-const grpFits = (i, mon) => i == 'phone' ? !mon : i == 'mic' ? !mon && vcs('mode') == 'open' : i == 'sight' ? mon && monSightOn() : i == 'view' ? true : i == 'drop' ? !mon : !mon;
+const grpFits = (i, mon) => ageMinor() && /^(phone|mic)$/.test(i) ? false : i == 'phone' ? !mon : i == 'mic' ? !mon && vcs('mode') == 'open' : i == 'sight' ? mon && monSightOn() : i == 'view' ? true : i == 'drop' ? !mon : !mon;
 /* the buttons this side has. all: the ones that come and go too (goggles), so that nothing jumps when they do */
 function tBtns(mon, all) {
   const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn() ? ['sight'] : []) : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : [])]), ...(mon && S.x.view ? ['mview'] : []), ...['drop', 'throw', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? /^(drop|throw|roar|map)$/.test(k) : !/roar|map/.test(k)))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
@@ -253,7 +253,7 @@ function drawTouchSet(p, sv) {
     x('prone', 'Lie down or get up'), x('ask', 'Ask a teammate for a thing'), x('dropl', 'Drop your light'), x('roar', 'Monster: roar'), x('map', 'Monster: show or hide its map'));
   const g = S.grp || {on: false, ids: []}, set = o => { S.grp = {...g, ...o}; saveAll(); buildTouch() };
   p.append(setHead('One button for several'), togCtl('More button', g.on, v => set({on: v, ids: g.ids.length ? g.ids : ['gog', 'view', 'drop', 'sight']}), 'Puts up to four calm buttons behind one. Tap it and they pop up round it. Attack, aim, run, jump and the like always stay out.'));
-  if (g.on) for (const i in TL_CALM) p.append(togCtl(TL_CALM[i], g.ids.includes(i), v => {
+  if (g.on) for (const i in TL_CALM) if (!ageMinor() || !/^(phone|mic)$/.test(i)) p.append(togCtl(TL_CALM[i], g.ids.includes(i), v => {
     const n = g.ids.filter(k => k != i); if (!v) { set({ids: n}); return }
     for (const m of [false, true]) if (grpCount([...n, i], m) > 4) { toast('Four fit behind the More button. Take one out first.', 4); return }
     set({ids: [...n, i]});

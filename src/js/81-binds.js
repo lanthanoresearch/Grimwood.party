@@ -113,8 +113,8 @@ const bindHas = (dev, a, t) => bindsOf(dev, a).includes(t);
 /* ---------- clashes ---------- */
 /* two actions only clash if they can both be wanted at the same moment */
 const ctxOver = (a, b) => a == 'u' || b == 'u' || (a == 's' || b == 's' ? a == b : a == 'a' || b == 'a' || a == b);
-/* a job's own action is only there once you have asked for it */
-const jobShown = A => !A.job || !!(S.sep && S.sep[A.job]);
+/* a job's own action is only there once you have asked for it; and under 18 nothing about chat and voice is (80b-age) */
+const jobShown = A => A.job ? !!(S.sep && S.sep[A.job]) : !(ageMinor() && /^(phone|talk)$/.test(A.id));
 /* the other actions already on this input, as [action, slot] */
 function bindClash(dev, a, tok) {
   const o = []; if (!tok) return o;
@@ -335,7 +335,7 @@ function drawBinds(p, dev) {
   jobPend(); jobMissing(p, dev); let g = '';
   const row = (A, sub) => { p.append(bindRow(A, dev, sub)); if (BCON && BCON.dev == dev && BCON.a == A.id) p.append(bindTaken()) };
   /* a controller walks and looks with its sticks: buttons for that come last */
-  const stick = A => dev == 'pad' && /^(fwd|back|left|right|look.)$/.test(A.id), L = ACTS.filter(A => !A.job);
+  const stick = A => dev == 'pad' && /^(fwd|back|left|right|look.)$/.test(A.id), L = ACTS.filter(A => !A.job && jobShown(A));
   for (const A of [...L.filter(A => !stick(A)), ...L.filter(stick)]) {
     const h = stick(A) ? 'Walk and look without the sticks' : A.g; if (h != g) { g = h; p.append(setHead(h)) }
     row(A); if (JUI.open[A.id] && jobMany(A.id, dev)) p.append(jobList(A.id, dev));

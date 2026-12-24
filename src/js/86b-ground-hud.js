@@ -21,6 +21,9 @@ function groundHudEls() {
 
 function groundHud(me) {
   const g = me && G.phase == 'play' && !me.tb/* (still falling: nothing to read yet) */ ? groundInfo(me) : null;
+  /* a twisted ankle: said once, for a few seconds */
+  const an = me && G.phase == 'play' && me.state == 'ok' && me.ank > 0; if (!an) GH.an = null; else if (GH.an == null) GH.an = G.t;
+  if (!g && an && G.t - GH.an < 5) { groundHudEls(); if (GH.s != 'ank') { GH.s = 'ank'; GH.el.hidden = false; GH.el.classList.remove('no'); GH.btn.hidden = true; GH.el.querySelector('b').textContent = 'Twisted ankle'; GH.el.querySelector('span').textContent = 'You cannot run on it for a while'; GH.el.querySelector('i').hidden = true } return }
   if (!g) { if (GH.el && !GH.el.hidden) { GH.el.hidden = true; GH.btn.hidden = true; GH.s = ''; document.body.classList.remove('onground') } return }
   groundHudEls();
   /* a crouch or lie-down stance left latched would swallow the first press (85 readInput): getting up is to your feet */

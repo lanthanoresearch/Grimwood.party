@@ -351,7 +351,7 @@ function achEnd(N, me, R) {
     return;
   }
   if (R.w == 'people' && N.dmg) { achGet('t_mob'); if (opt.tough == 3) achGet('t_ridic') }
-  if (!p.ok) return;
+  if (!p.ok || !M.length) return;   // (nothing was out there: nothing survived)
   /* you saw the morning */
   achGet('s_1'); achCount('surv');
   const others = P.filter(x => x !== p);

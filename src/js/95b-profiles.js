@@ -330,6 +330,9 @@ function profActs(p, rel) {
     B('Add friend', 'sm go', () => frAddFc(p.fc, p.name), 'addp', 'add').disabled = !on || !p.fc;
   }
   B('Block', 'txt', () => blkAsk(p), null, 'blk');
+  /* someone in the game I am in: report them (96f-chat-panel). For a player under 18 this is the only place */
+  const w = typeof chpReport == 'function' && p.fc && gameCode() && LB.players.find(x => x.fc == p.fc && x.id != Net.id);
+  if (w) B('Report', 'txt', () => chpReport(w.id), null, 'rep');
   return a;
 }
 function blkAsk(p) {

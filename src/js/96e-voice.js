@@ -47,9 +47,7 @@ const vEar = () => AU.ear || (G.me ? vHead(G.me) : [0, 0, 0]);
 function voiceWhy() {
   if (!chatGame()) return 'Voice is for games with other people.';
   if (chatMon()) return 'Monsters do not talk. Your roar is your only voice tonight.';
-  const a = ageState();
-  if (a == 'm') return 'Voice chat is for players 18 and over.';
-  if (!a) return 'Answer one question first: are you 18 or older?';
+  if (ageState() != 'a') return 'Answer one question first: are you 18 or older?';
   if (VC.banned) return 'Voice chat is closed to you after reports from other players.';
   if (!vcs('voice')) return 'Voice chat is off.';
   if (!window.RTCPeerConnection) return 'This browser has no voice chat.';
@@ -509,12 +507,13 @@ function voiceStart() {
 function voiceStop() {
   if (!VC.live) return;
   VC.live = false;
-  if (Net.kind == 'online' && chatGame()) Net.send('vs', {on: 0});
+  if (Net.kind == 'online' && gameCode()) Net.send('vs', {on: 0});
   for (const id of [...VC.peers.keys()]) vDrop(id);
   VC.vs = {}; VC.fail = {}; VC.ptt = false; vMicStop(); VC.talk = false; vOut(); vMeUI(); vListUI();
 }
 /* the key or the mic button: held to talk; tapped to start and tapped to stop (mode 'tap'); with an open mic the button mutes you */
 async function vPttDown() {
+  if (ageMinor()) return;
   if (vcs('mode') == 'tap' && VC.ptt) { vPttEnd(); return }
   if (chatDead()) { toast(CHAT_OUT, 4); return }
   VC.micNo = false;
