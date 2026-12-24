@@ -297,7 +297,9 @@ function respawnSpot() {
 }
 function replaceEnt(old, e) {
   const i = G.ents.indexOf(old); if (i >= 0) G.ents[i] = e; else G.ents.push(e);
-  if (G.me === old) { G.me = e; IN.yaw = e.look; IN.pitch = 0 }
+  /* a new body starts with free hands: what the old one held down (a stick, a crouch) would walk this one off by itself */
+  if (G.me === old) { G.me = e; IN.yaw = e.look; IN.pitch = 0; IN.d = {}; IN.mx = IN.my = 0; IN.trun = false; stanceSet(0) }
+  if (G.host) { if (G.rin) delete G.rin[e.id]; if (G.inp) delete G.inp[e.id]; NSI.delete(e.id) }
   if (CAMV.who == old.id) CAMV.who = null;
   if (typeof NSY != 'undefined') { NSY.A && NSY.A.delete(e.id); if (G.host) NSY.full = 1 }
 }
