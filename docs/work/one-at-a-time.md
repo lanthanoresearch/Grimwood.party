@@ -3,6 +3,17 @@
 No more many jobs side by side. One thing is finished, checked and published, then the next one starts. Stay within the usage
 limit so nothing is cut off half way. This list is the order; a new wish goes where it matters most, not at the end.
 
+**The order now (209, 210, 215, 217 to 221): fixes, then what annoys, then controls, then setting up a game, then what changes
+play most, then new things.** Published in small batches; several jobs run side by side again.
+- Live: silo stairs, furniture thrown, the aim dot, cancelling (201, 205), flare distance and storm or rain (200); hit teammates
+  no longer freeze or vanish (199 to 209, 218), no bright spot in night vision (211).
+- In work: dead end page, then the ink map and the paper map as an item (214, 216: fix/inkmap); teammates turn on you and the gun
+  strike (218: fix/grudge); touch buttons, staying sideways, voice key (210, 212, 213: fix/touch); rain (210: fix/rain); torn
+  bodies (215: fix/torn); every control on every device (210, 217: fix/inputs); sections of the setup screen, then Create game
+  first (210, 217: fix/create); more games by LanTHANZero (219 to 221: fix/more); under 18 (182, 183: fix/young, reviewed).
+- After that: monster attacks and kills, looks and hands, clothes and gear, sounds, smarter helpers; caves (fix/caves, half
+  built), more buildings, the second monster, rescue and endings, seasons, legendary finds.
+
 Glitches the owner found come first (180), grouped so that one update does one thing properly. Small quick fixes ride along.
 
 0. Done: the furry gorilla is back (176, 177), live.
