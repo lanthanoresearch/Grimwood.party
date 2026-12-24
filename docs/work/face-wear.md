@@ -41,3 +41,17 @@ Wanted soon (today or tomorrow): the simplest way that really looks good.
   other off, and says so in one short line). The random person and old saved people follow the same rules, so nobody ever stands there with a clash.
 - Colours: the random person gets colours that go together.
 - stream/gear-rules has pair rules of its own (worn pairs test, boots and trousers, gloves and cuffs: test-worn-pairs, test-cuffs): merge it when it is done, do not do the same twice.
+
+## Message 168: what he saw, women's shape, and picking things (newest wins)
+Do these in this order; 1 and 2 may go live alone.
+1. **A woman's chest, a little fuller** ("nothing inappropriate, but just give the women slightly bigger chests or something that makes them visibly female"): FIRST, because all clothes are fitted to the body. scripts/human/modest.mjs had
+   cut it down to almost nothing. A modest, natural, single soft form, plus waist, hips and shoulders, so she reads as a woman at 5 m in a jacket and at 15 m in a shirt, at every build. Always clothed, no cleavage, nothing tight
+   or shiny for its own sake, no bounce. Same for everyone who is a woman, AI too. All garments are refitted to it.
+2. **The hi-vis vest with the shirt showing through it** ("a character wearing the high-res vest and like the shirt was showing through"): the one he saw. ol 7 in 14b-outfit.js rides on a body envelope and does not know the shirt's
+   folds under it, and scripts/test-outfit-fit.mjs only looks for SKIN coming through. Test cloth through cloth for every outer layer over every top, both sexes, every build end, in the poses that pull most; what is under a
+   layer is cut away or drawn in, except where it is meant to be seen (arm holes, neck, hem). Then the same for hats over hair, cloth over face, and the rest.
+3. **Nearly everything goes together and fits nicely** ("it should fit nicely, you should hide it"): hair is tucked under a hat, a beard under a mask, a scarf under a hood. Only what common sense forbids is either-or: two hats, a hockey
+   mask with goggles.
+4. **No grey choices with a riddle.** Things are in lists, one thing picked in each list; picking another one in the list takes the first one off, and that is plain to see. Where two lists meet (mask and goggles) the later pick takes the
+   other off, its picture goes back to None at once and a short line says so ("Hockey mask off"). Nothing is ever greyed out without the reason next to it; better: nothing is greyed out. This replaces "greyed" in gear-rules.md.
+5. Every hat is in Head, every face thing in Face, and so on: one place for each kind, nothing twice, nothing in the wrong list.

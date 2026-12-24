@@ -97,3 +97,10 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
   hat or helmet go together (face and head are two places) unless the two really cannot be worn at once.
 - Every place that lists them follows: the character screen, the things to find, the power items rows, what you carry, the
   pictures. Things are shown by their picture first, with one short word; no walls of the same text.
+
+## Message 168 (newest wins)
+- **Both picks in every list that has power things** ("give everything that thing, like shirts"): the everyday one and the power one, shown as two marked places at the top of the list (Everyday, Power). A game with power things uses the
+  power pick, otherwise the everyday one. A list without power things shows one pick only.
+- **What the maker of a game decides about gear is short**: Guns (yes, no) and Other power things (yes, no). Never clothes, looks or bodies: "the maker should only really have control over ... guns. Other than that, they really don't
+  need to have control over a ton of different things." Everything else a maker chooses is about the night itself (mode, land, weather, monsters, amounts).
+- Not greyed out: picking one takes the other off (face-wear.md, message 168, point 4).
