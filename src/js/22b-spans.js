@@ -140,7 +140,7 @@ const spOpen = S => S.brk != 'posts' && S.brk != 'lean' && S.brk != 'washed' && 
 /* every bridge of the night. taken: what 22-props must keep clear of */
 function spansBuild(R, sites, taken) {
   spansFree(); SPANS = []; SGRID = new Map(); SPDEB = [];
-  const q = rng((SEED * 7919 + 101) >>> 0), home = (x, z) => sites.some(s => (s.t == 'barn' || s.t == 'cabin') && hypot(s.x - x, s.z - z) < 260);
+  const q = rng((SEED * 7919 + 101) >>> 0), home = (x, z) => sites.some(s => (s.t == 'barn' || s.t == 'cabin' || s.t == 'house') && hypot(s.x - x, s.z - z) < 260);
   const HOW = ['gaps', 'lean', 'norail', 'washed', 'posts']; let hk = floor(q() * 5), nk = floor(q() * 3);
   const put = S => { spanAdd(S); taken.push([S.x, S.z, S.hl + 1.5]); return S };
   const turn = (na, dir) => { const d = wrapA(dir - na), e = wrapA(dir + PI - na), a = abs(d) < abs(e) ? d : e; return na + clamp(a, -.42, .42) };

@@ -323,7 +323,7 @@ function dwell(e, A, I, c, g, face, scan) {
       const a = r01() * TAU, R = (r ? r.R || 8 : 8) * (.5 + r01() * .7), B = r && HOUSE[r.t];
       let x = (r ? r.x : ctr[0]) + sin(a) * R, z = (r ? r.z : ctr[2]) + cos(a) * R;
       /* a building: in through the door to look inside, then round the outside walls (never a spot inside a wall) */
-      if (B) { const P = [[0, B.l * .3], [0, -B.l * .5], [B.w + 2.2, 0], [-B.w - 2.2, 0], [0, -B.l - 2.4], [B.w + 1.8, B.l + 2.6], [-B.w - 1.8, B.l + 2.6]], q = P[floor(r01() * P.length)];
+      if (B) { const P = r.t == 'house' ? [[0, 2.6], [1.2, 1.2], [-1.6, -2.6], [2.2, -2.8], [-.6, -1.6], [0, 6], [6, 2], [-6.2, 4], [2, -7.5]] : [[0, B.l * .3], [0, -B.l * .5], [B.w + 2.2, 0], [-B.w - 2.2, 0], [0, -B.l - 2.4], [B.w + 1.8, B.l + 2.6], [-B.w - 1.8, B.l + 2.6]], q = P[floor(r01() * P.length)];
         [x, z] = toW(r, q[0] + (r01() - .5) * .8, q[1] + (r01() - .5) * .8) }
       A.sx = [x, surf(x, z, ctr[1] + 2), z]; A.spc = g; A.spt = G.t + 6 + r01() * 5;
     }
@@ -405,7 +405,7 @@ function teamFx(ev) {
   const me = G.me, h = ent(ev.id), L = TEAM_LINES[ev.k];
   if (!me || !h || !L || me.mon) return;
   if (ev.to ? ev.to !== me.id : dist(h.pos, me.pos) > 16) return;
-  const where = {barn: 'the barn', cabin: 'the cabin', wreck: 'the old car', camp: ev.k == 'fire' ? 'the campsite' : 'the fire', lamp: 'the lamp'}[ev.r] || 'over there';
+  const where = {barn: 'the barn', cabin: 'the cabin', house: 'the farmhouse', wreck: 'the old car', camp: ev.k == 'fire' ? 'the campsite' : 'the fire', lamp: 'the lamp'}[ev.r] || 'over there';
   let line = L[ev.n % L.length].replace('%', where); line = line[0].toUpperCase() + line.slice(1);
   ASKUI.msg = {id: h.id, s: ': “' + line + '”', until: T0 + 3};
 }

@@ -194,7 +194,7 @@ function farmProps(R, sites, put, free, slope) {
     if (!first.tractor || R() < (farm ? .7 : .4)) { const p = near(r, 'tractor', [[-6.8, 9.6], [6.5, 11.5], [-9.6, 7]], -.6 + R() * 1.2); if (p) { first.tractor++; if (R() < .6) loot(p, 'bar', -1.0, .06, .5) } }
     if (!first.wagon || R() < .5) { const p = near(r, 'wagon', [[7.6, 9.4], [-8.4, 6], [9, 12]], 1.2 + R() * .8); if (p) { first.wagon++; if (R() < .6) loot(p, 'fork', .5, 1.0, .6) } }
   }
-  for (const r of sites) if (r.t == 'cabin' && R() < .4) { const p = near(r, 'pickup', [[6.4, 5.4], [-6.6, 6.2], [6.8, -1]], .4 + R() * 1.2); if (p) loot(p, R() < .5 ? 'axe' : 'flash', .2, .75, -1.5) }
+  for (const r of sites) if (r.t == 'cabin' && R() < .4 || r.t == 'house' && R() < .8) { const p = near(r, 'pickup', r.t == 'house' ? [[8.2, 7.4], [7.6, 1], [8, -4]] : [[6.4, 5.4], [-6.6, 6.2], [6.8, -1]], .4 + R() * 1.2); if (p) loot(p, R() < .5 ? 'axe' : 'flash', .2, .75, -1.5) }
   /* out where someone left them */
   const lone = (k, n, r0) => { for (let i = 0, t = 0; i < n && t < 240; t++) { const a = R() * TAU, d = r0 + sqrt(R()) * (WORLD_R - 180 - r0), x = cos(a) * d, z = sin(a) * d; if (!free(x, z, PT[k].r + 1) || slope(x, z) > 1.3 || !level(x, z, k)) continue; const p = put(k, x, z, R() * TAU); if (k == 'silo') silo(p); i++ } };
   if (!first.silo) lone('silo', 1, 140); lone('tractor', farm ? 4 : 1, 110); lone('wagon', farm ? 3 : 1, 130); lone('pickup', 1, 160); if (farm) lone('silo', 1, 260);

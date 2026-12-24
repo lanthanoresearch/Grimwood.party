@@ -34,7 +34,7 @@ const monAsleep = () => !!(G.setup && G.setup.wake > 0 && G.t < G.setup.wake);
    Never into a win that is already made (lateRuleOK, 55b-mode-rules). */
 function modeLateOK() { const M = modeOf(); if (!M.late && !pubEndT()) return false;   // (the public game always takes people in, 55d-public)
   return lateRuleOK() }
-const PLACE_NM = {barn: 'the barn', cabin: 'the cabin', wreck: 'the old car', lamp: 'the lamp post', camp: 'the campsite'};
+const PLACE_NM = {barn: 'the barn', cabin: 'the cabin', house: 'the farmhouse', wreck: 'the old car', lamp: 'the lamp post', camp: 'the campsite'};
 
 /* ---------- where things are ---------- */
 /* a spot a person or the creature can stand on: not in water, a building, a prop (a hay bale, a fence, a car), a
@@ -80,7 +80,7 @@ function dryLine(x0, z0, x1, z1) {
 }
 /* a task's spot at a place: by the workbench in a barn, the table in a cabin, the driver's door of a car */
 function taskAt(r) {
-  const o = r.t == 'barn' ? [2.6, -3.4, .5] : r.t == 'cabin' ? [-1.5, -1.2, .78] : r.t == 'wreck' ? [1.35, .3, .8] : r.t == 'lamp' ? [1.2, 1.4, .5] : [2.2, 1.2, .4];
+  const o = r.t == 'barn' ? [2.6, -3.4, .5] : r.t == 'house' ? [-2.95, 2.0, .98] : r.t == 'cabin' ? [-1.5, -1.2, .78] : r.t == 'wreck' ? [1.35, .3, .8] : r.t == 'lamp' ? [1.2, 1.4, .5] : [2.2, 1.2, .4];
   const [x, z] = toW(r, o[0], o[1]); return [x, r.h + o[2], z];
 }
 /* an open spot far out (a flare to reach), seeded */
@@ -111,7 +111,7 @@ function modePlan(s) {
     else if (sc == 'radio') {
       const L = take(5), has = L.map((_, i) => i < 3).sort(() => rnd() - .5);
       S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(3, L.length), say: 'The radio needs three fuses. Search the places with a lantern burning: some are empty.', what: 'fuse'});
-      const R = P.find(r => r.t == 'cabin') || take(1)[0] || L[0]; if (P.includes(R)) P.splice(P.indexOf(R), 1);
+      const R = P.find(r => r.t == 'cabin' || r.t == 'house') || take(1)[0] || L[0]; if (P.includes(R)) P.splice(P.indexOf(R), 1);
       S.push({k: 'fix', T: [placeTk('fix', R, {t: 7, w: 'fit the fuses into the radio'})], need: 1, say: 'You have the fuses. Fit them into the radio at ' + PLACE_NM[R.t] + '.'});
       S.push({k: 'call', T: [placeTk('call', R, {t: 5, w: 'call for help', loud: 1})], need: 1, say: 'The radio works. Call for help. It will hear you.'});
       S.push({k: 'wait', w: 75, say: 'Someone answered. They are coming. Hold out.'});
@@ -580,7 +580,7 @@ function lanternMeshes() {
    (off the car's door, the bench, the tent), its arm reaching back over the spot; indoors, on the floor by it */
 function lanternAt(x) {
   if (x.lan) return x.lan;
-  const r = x.ri && reg(x.ri[0], x.ri[1]), inside = r && (r.t == 'barn' || r.t == 'cabin') && x.k != 'fire';
+  const r = x.ri && reg(x.ri[0], x.ri[1]), inside = r && (r.t == 'barn' || r.t == 'cabin' || r.t == 'house') && x.k != 'fire';
   if (inside) { const [u, w] = toW(r, ...(r.t == 'barn' ? [2.6, -2.7] : [-.9, -1.2])); return x.lan = {in: 1, p: [u, r.h + .02, w], q: qY(r.yaw || 0), L: [u, r.h + .15, w]} }
   let dx = 1, dz = 0;
   /* (a campfire is off to one side of the camp's lean-to: out from the middle is away from the tent too) */
