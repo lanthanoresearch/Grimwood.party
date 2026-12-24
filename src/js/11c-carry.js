@@ -45,6 +45,7 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
   } else if (k == 'flare') {
     /* burning (54c): out to the side and ahead, the hot end away from sleeve and face */
     t = [.33 + .04 * fat, -.17 + .06 * run + sw * .02, .30 + sw * (.03 + .05 * run)]; t = [t[0] + X * sg * .07, t[1] + Y * .08 + br * .004 * idle, t[2] - Z * .10];
+    if (e.fpv) t = add(t, [-.09, .25, .24]);   // from their own eyes: held up where they see it burn
     g = [.42 + X * sg * .5, .82 + Y * .3, .42 + sw * .10 - Z * .5]; p = [.8, -.65, -.25];
   } else if (k == 'revolver' || k == 'flaregun') {
     /* at the end of a loose arm, the barrel at the ground */
