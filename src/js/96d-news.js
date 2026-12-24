@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24w', date: '2026-12-24', title: 'Things to find', items: [
+    'Every building has something in it now: a couple of things on a normal night, on the tables, shelves, beds and floors, or leaning on a wall. There is often something under a lamp too.',
+    'Few means hardly anything at all. A lot means houses full of things, and you keep coming upon more out in the forest: at the foot of a tree, beside a path, on a stump.',
+    'Weapons, ammunition, medical, gear and lights each keep their own amount, and more buildings means more to find.'
+  ]},
   {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
     'Fixed: on many phones the map at the end of a night froze the whole page. Play again and Leave answer at once now, while the map is still being drawn.',
     'Keep hurting your own people when it clearly is no accident, and they turn on you and beat you down. One stray blow or shot is forgiven, and so is a lot more while the monster is close.',

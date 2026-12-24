@@ -29,6 +29,12 @@ parts. gear-rules.md has the gear, clear-screen.md the HUD, chat when dead, brig
   It must really happen: write a test that counts for each land and each amount, over several seeds.
 - The land choices (Deep Forest, Woodland, Meadows, Mixed, Farmland) must be what they say: farmland mostly fields and barns,
   meadows mostly open, and so on. Measure cover and buildings for each over several seeds and fix what is off. Look at each.
+- Since owner message 225 (src/js/39c-loot.js, scripts/test-loot.mjs, measure-loot.mjs, shots-loot.mjs) an amount is how much each PLACE holds,
+  not a number for the whole woods. A farmhouse has none, 0 or 1, 2 to 3, about 5 or about 12 things from None to A lot; out in
+  the forest there are 0, 1, 7, 48 or 340 in all. Each group brings its own share, so the groups stay independent. The tables:
+  LOOT_N (how many), LOOT_G (of which group), LOOT_K (of which kind), LSC (the spots, by hand, on the furniture). A new piece of
+  furniture or a new kind of building needs its spots there. The host marks the setup (opt.loot); without the mark
+  the woods are filled as before, and a guest on an older page is told the things once (lootTell).
 - Most weapons and supplies are at buildings, camps, wrecks and fires; now and then something lies out in the forest.
 - Simple first: a new player sees few choices; the fine ones are under Advanced (message 110-112: the UI must not be
   complicated). Everyone in the game sees the same setup before it starts.

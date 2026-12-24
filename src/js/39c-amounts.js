@@ -3,6 +3,8 @@
    4 a lot (opt.nb nw na nm ng nl). A number of things in the whole woods, whatever the land and however many buildings
    there are, so that "many" is many on every map. Most lie at the buildings, camps, wrecks and lamp posts; about one in
    ten somewhere out in the forest, at the foot of a tree.
+   (That was so until owner message 225. Now every place gets its own things, 39c-loot; what is here fills the woods only for a
+   night whose host is on a page from before.)
    The woods are first made as always (20-world, 39b-gear), then this brings every group to its number. Setups from
    before (opt.amt, obj, ammo and no nb) make exactly the woods they always made: amtOn says which it is. */
 const AMTS = [['nb', 'Buildings'], ['nw', 'Weapons'], ['na', 'Ammunition'], ['nm', 'Medical'], ['ng', 'Gear'], ['nl', 'Lights']];
