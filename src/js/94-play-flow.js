@@ -490,7 +490,7 @@ Object.assign(Net.on, {
     }
     /* a night full of bots: in a mode that takes joiners, one of them makes way (94b-modes-ui) */
     /* (someone leaving and joining over and over leaves a body each time: past a few, the oldest one goes) */
-    const rm = back ? 0 : nightFull() || lateBot() ? botToFade() : G.ents.length >= nightMax() + 4 ? (G.ents.find(e => e.left) || {id: 0}).id : 0;
+    const rm = back ? 0 : nightFull() || lateBot() ? botToFade() : G.ents.length >= nightMax() + 24 ?/* (bodies stay as long as the game can carry them: 184) */ (G.ents.find(e => e.left) || {id: 0}).id : 0;
     if (!back && nightFull() && !rm) { Net.send('no', {to: m.from, why: 'full'}); return }
     /* someone from this night back while we are on the results (their page reloaded): in the party again, so the
        next night starts with them (Play again) or they come to the lobby with everyone (Change settings) */

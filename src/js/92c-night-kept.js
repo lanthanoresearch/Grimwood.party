@@ -166,7 +166,7 @@ function keptStand(e, yaw) {
 function keptThings(K) {
   if (Array.isArray(K.B)) G.blood = K.B.filter(b => Array.isArray(b) && b.every(isFinite)).slice(0, 110).map(b => ({p: [b[0], b[1], b[2]], r: b[3], k: 1}));
   if (!Array.isArray(K.P)) return;
-  G.gibs = K.P.slice(0, 48).map(a => {
+  G.gibs = K.P.slice(0, 160).map(a => {
     const k = a[1], L = KEPT_GIB[k], own = G.ents.find(e => e.id == a[0]); if (!L || !own || a.length != 5 + 7 * L.length || !a.slice(2).every(isFinite)) return null;
     const pos = a.slice(2, 5), rig = new Rig(false), B = rig.B, bk = keptK(own) * (k == 'head' ? own.rig.hs || 1 : 1) /* (heads have a size of their own, 39c) */; rig.P = {};
     L.forEach((b, j) => { const q = a.slice(5 + j * 7, 9 + j * 7), l = hypot(...q) || 1, R = keptQM(q.map(v => v / l)), o = b * 16; for (let c = 0; c < 3; c++) { B[o + c * 4] = R[c * 3] * bk; B[o + c * 4 + 1] = R[c * 3 + 1] * bk; B[o + c * 4 + 2] = R[c * 3 + 2] * bk; B[o + 12 + c] = pos[c] + a[9 + j * 7 + c] / 1e3 } B[o + 15] = 1 });
