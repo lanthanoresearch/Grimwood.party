@@ -11,6 +11,7 @@ const NEWS = [
     'Changing weather starts as anything and may turn half way through. Most nights bring rain, fog or a storm.',
     'Fog is real fog now: past a few trees there is nothing. The monster sees less in it too.',
     'After you die you see your own body clearly, without the blur and the swaying.',
+    'With its sight on, only the eyes of the monster glow now, not its claws.',
     'You stand somewhere else in the line every night.',
     'The same chat message again and again stays unsent.'
   ]},
