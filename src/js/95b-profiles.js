@@ -388,7 +388,7 @@ function buildBlock(ap) {
   }
   /* the body behind them, in the character screen's own words (93-customize) */
   for (const f of lookFields()) if (f.body) { const r = el('div', 'pfbr kit'); r.append(el('span', null, f.name), el('b', null, f.fmt(f.get ? f.get(ap) : ap[f.k] || 0))); g.append(r) }
-  const kit = START_KIT[ap.st || 0], c = CARRY[kit];
+  const kit = START_KIT[wornAp(ap).st || 0], c = CARRY[kit];
   const r = el('div', 'pfbr kit'); r.append(el('span', null, 'Starts with'), el('b', null, kit == 'none' ? 'Empty hands' : c ? c.name : kit)); g.append(r);
   return g;
 }

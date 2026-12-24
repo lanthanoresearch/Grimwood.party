@@ -1,6 +1,7 @@
-/* ===== Your stats =====
-   The panel beside your person on the character screen. Nothing on that screen says what a thing does (owner message
-   108): you change it and watch the numbers here. They come from heroStats (39-stats, 39d-kit-stats), the function the
+/* ===== You: your stats =====
+   The panel beside your person on the character screen: what your body, your points and what you wear make of you.
+   What you hold or carry has its own card, with its picture and its name (93c-thing-card), and is never mixed in here.
+   Nothing on that screen says what a thing does (owner messages 108 and 149): you change it and watch the numbers here. They come from heroStats (39-stats, 39d-kit-stats), the function the
    game itself plays by, for the person as they are this moment, so they move while a slider moves.
    Every line that is not average is marked at its end, all the time: a tick for better or a cross for worse, the amount
    with its sign, and the piece of the bar. The marks always count from the same person (BASE_AP: an average body, no
@@ -8,16 +9,17 @@
    message 149). What you hold or carry has no numbers here: they never change, and they are not yours.
    Nothing here changes its height or its place (scripts/test-cust-still.mjs), and every line is always in sight
    (scripts/shots-show-stats.mjs): the lines share the room there is, however many stats there are (--n and --m). */
-/* the person themselves: with what they wear on their head, and nothing in their hands */
-const kitOfYou = ap => ['none', ...(ap.sg == 1 ? ['nvg'] : ap.sg == 2 ? ['helm'] : [])];
+const headKit = ap => headPicks(ap);
+const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...headKit(ap), ...(BELT_KIT[ap.so | 0] ? [BELT_KIT[ap.so | 0]] : [])];
+/* the person themselves: with what they wear on their head, and nothing in their hands to change the numbers. ap here is
+   always a worn look (39e wornAp) */
+const kitOfYou = ap => ['you', ...headKit(ap)];
 /* what every mark counts from: a plain average person */
 const BASE_AP = cleanAp({});
-const NOT_YOU = {hit: 1, far: 1, shot: 1, range: 1, mag: 1, from: 1, glow: 1, lure: 1, ties: 1, tie: 1};
-const yourStats = ap => heroStats(ap, kitOfYou(ap)).list.filter(s => !s.in && !NOT_YOU[s.k]);
-const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...(ap.sg == 1 ? ['nvg'] : ap.sg == 2 ? ['helm'] : []), ...(ap.so == 1 ? ['tq'] : ap.so == 2 ? ['med'] : [])];
+const yourStats = ap => heroStats(ap, kitOfYou(ap)).list.filter(s => !s.in);
 /* the order on the panel: your body, your head, then how you are found. A stat not named here comes last; one that is
-   told by another line (39-stats 'in') is not shown */
-const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard'];
+   told elsewhere (39-stats 'in') is not shown */
+const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'reach', 'hands', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard'];
 const STAT_LOWER_BETTER = {noise: 1, seen: 1, heat: 1};
 /* a full bar, for the stats that do not bring their own (39d): fixed, so a bar only ever moves because you changed */
 const STAT_TOP = {speed: 7.5, noise: 160, seen: 160, heat: 160, hide: 160};
@@ -71,7 +73,7 @@ function statsTidy() {
 }
 function statsUI() {
   const box = $('stats'); if (!box || $('cust').hidden) return;
-  const all = yourStats(custAp()), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
+  const all = yourStats(lookAp()), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
   const L = all.map((s, i) => [s, at(s) + i / 100]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   if (!STP.rows || box.childElementCount != L.length) statsBuild(L);
   const P = {}; for (const s of L) P[s.k] = s;
@@ -90,6 +92,24 @@ function statsUI() {
     if (dv) { o.part.style.left = 100 * min(a, b) + '%'; o.part.style.width = 100 * abs(a - b) + '%'; o.part.classList.toggle('gone', b < a) }
   }
   if (changed) statsLater();
+  statsFit(); thingUI();
+}
+/* the letters are as large as the lines are tall and the longest line is wide: its name, the biggest mark there can be and
+   its number, side by side, at any text size and on any screen. So a mark never touches a name */
+function statsFit() {
+  const box = $('stats'), W = box.clientWidth; if (!W) return;
+  const key = [W, innerWidth, innerHeight, S.txt, S.units, box.childElementCount].join(); if (STP.fit == key) return; STP.fit = key;
+  const cs = getComputedStyle(document.documentElement), cx = (statsFit.c = statsFit.c || document.createElement('canvas').getContext('2d'));
+  const em = (font, t) => { cx.font = '100px ' + font; return cx.measureText(t).width / 100 };
+  const sans = cs.getPropertyValue('--sans'), serif = cs.getPropertyValue('--serif'), row = box.firstElementChild, rs = getComputedStyle(row);
+  let most = 0;
+  for (const k in STP.now) {
+    const s = STP.now[k], [, u] = statVal(s, s.total), big = s.unit == 'm/s' ? '88.8' : '188';
+    most = max(most, em(sans, s.name) + .92 * (em(sans, '+' + (s.unit == 'm/s' ? '8.8' : '88')) + .72) + 1.1 * em(serif, big + u));
+  }
+  const cols = max(1, round(W / row.getBoundingClientRect().width));
+  const room = (W - (cols - 1) * (parseFloat(getComputedStyle(box).columnGap) || 0)) / cols - parseFloat(rs.paddingLeft) - parseFloat(rs.paddingRight) - parseFloat(rs.marginLeft) - parseFloat(rs.marginRight) - 2 * parseFloat(rs.columnGap) - 6;
+  box.style.setProperty('--fit', (floor(room / most * 10) / 10) + 'px');
 }
 /* once nothing has changed for a moment and no finger is on a slider: say what it did */
 function statsLater() {

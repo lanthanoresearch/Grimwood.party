@@ -380,6 +380,8 @@ function buildProps(R, land, sites) {
       ROCKC.push({ x: C.x + cos(a) * rr, z: C.z + sin(a) * rr, r: 3 + R() * 4, n: 2 + (R() * 3 | 0), s: .8 + R() * 1.2, seed: R() * 1e6 | 0 });
     }
   }
+  /* old crates, a long walk from the start (40b) */
+  gunCrates(R, spot, sites, free, slope);
   if (FLD.on) fieldProps(put, free);   /* bales, fences, scarecrows (20b) */
   /* heights, grids */
   for (const p of PROPS) {
@@ -388,6 +390,7 @@ function buildProps(R, land, sites) {
       let lo = 1e9;
       for (const q of T.col) { const pts = Array.isArray(q) ? [[q[0] - q[2], q[1] - q[3]], [q[0] + q[2], q[1] - q[3]], [q[0] - q[2], q[1] + q[3]], [q[0] + q[2], q[1] + q[3]]] : [q.c]; for (const [u, w] of pts) { const [x, z] = pW(p, u, w); lo = min(lo, terrainH(x, z)) } }
       p.y = min(lo, terrainH(p.x, p.z)) - (p.k == 'carFlip' ? -1.42 : .02);
+      if (p.k == 'gcrate') p.y = crateY(p);
     }
     p.q = p.k == 'carFlip' ? m3q(m3m(rotYXZ(p.yaw, 0, 0), rotYXZ(0, 0, PI))) : qY(p.yaw);
     const T = PT[p.k], rr = max(T.r, T.clear || 0) + 1.2;

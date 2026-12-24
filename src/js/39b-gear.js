@@ -7,6 +7,8 @@
      lower is harder to see (ghillie best, dark colours good), higher is easier (hi-vis, bright colours, pale skin);
    - heat: how bright you are in the creature's heat sight and to its AI, per body part [head, torso, limbs];
    - spd, noise, foot: run speed, how far you are heard, sure-footedness;
+   - claw: the share of a claw's blow the cloth takes; feet: how much of thorns and sharp rock the soles keep out; hand:
+     how quick and sure the hands are in these gloves (39h-wear-guard);
    - head: the chance a killing bite to the head is turned aside (biteGuard); lens: how much light dark lenses let in.
    wearOf(ap) gives the totals (cached by look); heatOf(e) is what 35-heat and 53-sense read. */
 
@@ -18,13 +20,13 @@ const OUTCN = ['Olive', 'Forest green', 'Brown', 'Black', 'Navy', 'Grey', 'Tan',
 const WEAR = {
   ol: [
     {see: 1, heat: [1, 1, 1]},
-    {see: .84, col: 1, heat: [1, .82, .9], spd: .985, noise: .14, cover: 1},
-    {see: .5, heat: [.86, .78, .8], spd: .93, noise: .07, cover: 2},
-    {see: .74, heat: [1, .7, .84], spd: .99, noise: .03, cover: 1},
-    {see: 1, col: 1, heat: [1, .9, .95], spd: 1, noise: .08, cover: 1},
-    {see: .97, col: 1, heat: [1, .55, .72], spd: .965, cover: 1},
-    {see: .9, heat: [.78, .26, .56], spd: .955, noise: .22, cover: 1},
-    {see: 1.45, heat: [1, .97, 1], cover: 1},
+    {see: .84, col: 1, heat: [1, .82, .9], spd: .985, noise: .14, claw: .02, cover: 1},
+    {see: .5, heat: [.86, .78, .8], spd: .93, noise: .07, claw: .05, cover: 2},
+    {see: .74, heat: [1, .7, .84], spd: .99, noise: .03, claw: .06, cover: 1},
+    {see: 1, col: 1, heat: [1, .9, .95], spd: 1, noise: .08, claw: .03, cover: 1},
+    {see: .97, col: 1, heat: [1, .55, .72], spd: .965, claw: .12, cover: 1},
+    {see: .9, heat: [.78, .26, .56], spd: .955, noise: .22, claw: .03, cover: 1},
+    {see: 1.45, heat: [1, .97, 1], claw: .04, cover: 1},
   ],
   /* None, Beanie, Cap, Hood, Wide brim, Trapper hat, Hard hat, Bucket hat, Cap backwards */
   hat: [
@@ -51,10 +53,19 @@ const WEAR = {
     {heat: .86, hide: .6, lens: .93},
     {heat: .7, hide: 1, see: .97},
   ],
+  /* Work boots, Trail runners, Hiking boots, Barefoot. feet: how much the sole keeps out (thorns, sharp rock, a hard landing) */
   sh: [
+    {feet: .9, claw: .03},
+    {feet: .6, spd: 1.035, foot: .95, noise: -.05},
+    {feet: 1, claw: .03, spd: .985, foot: 1.08, noise: .02},
+    {feet: 0, foot: 1.14, noise: -.13, limb: 1.05},
+  ],
+  /* Bare hands, Work gloves, Wool gloves, Fingerless gloves. hand: how quick and sure the hands stay in them */
+  gl: [
     {},
-    {spd: 1.035, foot: .95, noise: -.05},
-    {spd: .985, foot: 1.08, noise: .02},
+    {claw: .07, hand: .85, limb: .95},
+    {claw: .02, hand: .88, limb: .88},
+    {claw: .03, hand: .95, limb: .97},
   ],
   sc: [
     {},
@@ -64,12 +75,12 @@ const WEAR = {
 const lumOf = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
 /* how a colour reads at night: dark and dull melts in, pale or saturated stands out */
 function colSee(c) { const l = lumOf(c), s = max(...c) - min(...c); return clamp(.8 + l * 2.1 + s * .6, .8, 1.5) }
-const wearKey = a => [a.ol, a.oc, a.hat, a.f, a.sc, a.sh, a.sk, a.c1, a.top, a.pc, a.tc, a.bc].join();
+const wearKey = a => [a.ol, a.oc, a.hat, a.f, a.sc, a.sh, a.gl, a.sk, a.c1, a.top, a.pc, a.tc, a.bc].join();
 const WEARC = new Map();
 function wearOf(a) {
-  a = a || AP0;
+  a = a || AP0; if (a.op) a = wornAp(a);   // the picks themselves: as they are worn
   const k = wearKey(a); let w = WEARC.get(k); if (w) return w;
-  const L = WEAR.ol[a.ol | 0] || WEAR.ol[0], H = WEAR.hat[a.hat | 0] || {}, F = WEAR.f[a.f | 0] || {}, S = WEAR.sh[a.sh | 0] || {}, C = WEAR.sc[a.sc ? 1 : 0];
+  const L = WEAR.ol[a.ol | 0] || WEAR.ol[0], H = WEAR.hat[a.hat | 0] || {}, F = WEAR.f[a.f | 0] || {}, S = WEAR.sh[a.sh | 0] || {}, C = WEAR.sc[a.sc ? 1 : 0], V = WEAR.gl[a.gl | 0] || {};
   /* the eye: torso (the outer layer if any, else the shirt), legs (trousers; the ghillie covers them), head */
   const shirt = (a.top == 3 ? .82 : 1) * clamp(.84 + lumOf(CLOTH[a.c1] || CLOTH[0]) * 1.4, .84, 1.2);
   const torso = L.cover ? L.see * (L.col ? colSee(OUTC[a.oc | 0] || OUTC[0]) : 1) : shirt;
@@ -80,11 +91,12 @@ function wearOf(a) {
   const head = (H.see || 1) * (F.see || 1) * skin * (a.hat && a.hat != 3 ? clamp(.9 + lumOf(CLOTH[a.tc] || CLOTH[0]) * 1.2, .9, 1.15) : 1);
   const see = (.52 * torso + .3 * legs + .18 * head) * (L.cover == 2 ? .92 : 1) * (a.sc ? clamp(.97 + lumOf(CLOTH[a.bc] || CLOTH[0]) * .6, .97, 1.08) : 1);
   /* heat: [head, torso, limbs] */
-  const hh = (L.heat[0]) * (H.heat || 1) * (F.heat || 1) * (C.heat || 1), ht = L.heat[1] * (a.sc ? .98 : 1), hl = L.heat[2];
+  const hh = (L.heat[0]) * (H.heat || 1) * (F.heat || 1) * (C.heat || 1), ht = L.heat[1] * (a.sc ? .98 : 1), hl = L.heat[2] * (S.limb || 1) * (V.limb || 1);
   w = {
     see, heat: [hh, ht, hl], heatAll: .25 * hh + .5 * ht + .25 * hl,
     spd: (L.spd || 1) * (S.spd || 1), foot: S.foot || 1, noise: (L.noise || 0) + (S.noise || 0),
     head: (H.head || 0) + (F.head || 0), lens: F.lens || 1,
+    claw: [L, H, F, S, V].reduce((s, x) => s + (x.claw || 0), 0), feet: S.feet || 0, hand: V.hand || 1,
   };
   if (WEARC.size > 300) WEARC.clear();
   WEARC.set(k, w); return w;
@@ -98,48 +110,45 @@ const biteGuard = (ap, helm, kv) => max(ap && ap.sc ? MC.scarf : 0, kv == 0 ? mi
 /* the creature's heat sight reads this (35-heat heatVec): [head, torso, limbs]; mud and cold water hide heat for a while */
 function heatOf(e) {
   /* a big body gives off more, a small one less (39-stats BODY_K heat): the same number the character screen shows */
-  const h = wearOf(e.ap).heat, wet = clamp(e.wet || e.mud || 0, 0, 1), k = (1 - .3 * wet) * bodyMul(e.ap).heat;
+  const h = wearOf(apOn(e)).heat, wet = clamp(e.wet || e.mud || 0, 0, 1), k = (1 - .3 * wet) * bodyMul(e.ap).heat;
   return [h[0] * k, h[1] * k, h[2] * k];
 }
 /* one number for the AI's heat sense (53-sense): how bright this person is overall */
 const heatAllOf = e => { const h = heatOf(e); return .25 * h[0] + .5 * h[1] + .25 * h[2] };
 /* how easy this person is to make out by eye: what they wear, their skin, and how big a target they are (53-sense senseCloth) */
-const seeOf = e => e.mon || !e.ap ? 1 : wearOf(e.ap).see * bodyMul(e.ap).seen;
+const seeOf = e => e.mon || !e.ap ? 1 : wearOf(apOn(e)).see * bodyMul(e.ap).seen;
 
 /* ---------- the start kit ----------
-   st: what is in your hands (START_KIT order, 39-stats); sg: head gear (NVG or a helmet); so: on your belt (a
-   tourniquet) or in a pouch (a first-aid kit). Guns start EMPTY: ammo is
-   found in the woods. The host's Advanced options can limit it: kit 0 anything, 1 no guns, 2 the basics only
-   (a torch, nothing, a stick or a rock), 3 everyone starts with nothing but a torch. */
-const KIT_RULES = ['Anything', 'No guns', 'Basics only', 'Torch only'];
-function kitAllowed(st, rule) { const k = START_KIT[st] || 'none'; return rule == 3 ? k == 'torch' : rule == 2 ? ['torch', 'none', 'stick', 'rock'].includes(k) : rule == 1 ? !GUNS[k] : true }
+   What they picked (39e-wear-rules): the power item where the night allows it, else the ordinary thing. Guns start
+   EMPTY: ammo is found in the woods. The host's setup says which power items people may start with (opt.kit); a thing
+   switched off in "Things to find" is not started with either. */
 function giveStartKit(e, opt) {
-  const o = opt || (G.setup && G.setup.opt) || {}, rule = o.kit | 0, its = o.items || {};
-  let st = e.ap.st | 0; if (!kitAllowed(st, rule) || its[CARRY_TO[START_KIT[st]] || START_KIT[st]] === false) st = 0;
-  const k = START_KIT[st] || 'torch', id = 40000 + e.id * 4;
+  const o = opt || (G.setup && G.setup.opt) || {}, its = o.items || {}, A = e.ap = wornAp(e.ap, o);
+  const off = k => its[CARRY_TO[k] || k] === false;
+  let k = START_KIT[A.st | 0] || 'torch'; if (off(k)) k = 'torch';
+  const id = 40000 + e.id * 4;
   e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0}; e.rl = 0; e.back = null;
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 0};
   else if (k == 'flashlight') e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
   else if (k != 'none') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
-  const sg = e.ap.sg | 0, hk = sg == 1 ? 'nvg' : sg == 2 ? 'helm' : null;
-  if (hk && rule < 2 && its[hk] !== false) e[hk] = {id: id + 2, k: hk};
-  const so = e.ap.so | 0, sk = so == 1 ? 'tq' : so == 2 ? 'med' : null;
-  if (sk && rule < 2 && its[sk] !== false) e.pk[sk] = 1;
+  headPicks(A).forEach((hk, i) => e[HEADK[hk]] = {id: id + 2 + i, k: hk});
+  const so = BELT_KIT[A.so | 0]; if (so && !off(so)) e.pk[so] = 1;
   refreshHold(e);
 }
+/* what is on the belt or in a pouch, by APN.so */
+const BELT_KIT = [null, 'tq', 'med'];
 /* sim item kinds by their CARRY name */
 const CARRY_TO = {flashlight: 'flash'};
-/* guns: how many they hold, and what their ammo is called (ammo is found in the woods, below) */
-const GUNS = {revolver: {cap: 6, one: 'round', many: 'rounds'}, shotgun: {cap: 2, one: 'shell', many: 'shells'}};
+/* guns: how many they hold, how long between two shots (s), and what their ammo is called (ammo is found in the woods, below) */
+const GUNS = {revolver: {cap: 6, cd: .75, one: 'round', many: 'rounds'}, shotgun: {cap: 2, cd: 1.1, one: 'shell', many: 'shells'}};
 
 /* ---------- things found in the woods (owner: "ammo for every gun found in the world", "medical kits that treat but
    never refill life", "a heat decoy") ----------
    Ammunition (rounds for the revolver, shells for the shotgun) and first-aid kits go into the pouches on your belt
    (e.pk, drawn on the body), never into your hands. A gun in your hands loads itself from the pouch, one at a time,
    whenever you are not aiming or shooting. A first-aid kit treats every wound (bleeding stops), but life only comes
-   back with rest (43-health). The heat decoy is carried in a hand like a torch; set down (Attack, or dropped), it
-   unfolds into a person-sized foil figure and warms up: to heat sight it is a person standing there, and an AI monster
-   goes for it until it gets close enough to see what it is. It cools after a minute and a half. */
+   back with rest (43-health). The heat decoy is carried in a hand like a torch and set up with some
+   work: 39i-decoy. */
 const AMMO_FOR = {rounds: 'revolver', shells: 'shotgun'}, PK_OF = {revolver: 'rv', shotgun: 'sg', rounds: 'rv', shells: 'sg'};
 const PK_MAX = {med: 2, rv: 24, sg: 12, tq: 2};
 const AMMO_N = {rounds: [0, 3, 6, 12], shells: [0, 2, 4, 8]};   // a box, by the host's Ammunition setting
@@ -172,38 +181,6 @@ function gearStep(e, dt) {
   const A = e.ai;
   if (A && e.back && (e.back.ammo > 0 || p && p.sg > 0) && !(t && GUNS[t.k] && t.ammo > 0) && A.threat && G.t - A.threat.t < 3 && canUse(e) && arms(e) == 2 && !e.act) slingSwap(e);
 }
-/* the decoy: how warm it is (0..1) from when it was set off */
-const DECOY_T = 90;
-function decoyHeat(it) { if (it.on == null) return 0; const a = G.t - it.on; return a < 0 ? 0 : smooth(0, 4, a) * (a < DECOY_T ? 1 : exp(-(a - DECOY_T) / 20)) * (it.cut ? .25 : 1) }
-/* set it down in front of you, standing, and set it off */
-function plantDecoy(e) {
-  const it = e.tool; if (!it || it.k != 'decoy') return;
-  e.tool = null; refreshHold(e);
-  const f = [sin(e.yaw), 0, cos(e.yaw)], x = e.pos[0] + f[0] * .8, z = e.pos[2] + f[2] * .8;
-  Object.assign(it, {p: [x, terrainH(x, z) + .02, z], yaw: e.yaw, fly: 0, lean: 0, q: null, stuck: 0, d: [0, 1, 0], up: 1});
-  if (it.on == null) it.on = G.t;
-  if (!G.items.includes(it)) G.items.push(it);
-  itemDirty(it); emit('snd', {n: 'hiss', p: it.p});
-}
-/* the AI monster with its heat sight on: a warm decoy it can see pulls it in, as if a person stood there; close up it
-   sees what it is, tears it and loses interest (a person close to it still counts as a person) */
-function decoyLure(m, A, H) {
-  A.fk = A.fk || new Set();
-  let best = null, bd = 1e9;
-  for (const it of G.items) {
-    if (it.k != 'decoy' || it.fly || A.fk.has(it.id) || it.on == null) continue;
-    const d = dist(it.p, m.pos);
-    /* close enough to see it is no one (heat sight or not) */
-    if (d < 4.5) { A.fk.add(it.id); if (it.up) { it.cut = 1; it.up = 0; itemDirty(it); emit('snd', {n: 'tear', p: it.p}) } A.tk = 0; continue }
-    if (!(m.pow > 0)) continue;
-    const h = decoyHeat(it); if (h < .3 || d > 62 * h || d > bd) continue;
-    if (!los(add(m.pos, [0, 2.4, 0]), add(it.p, [0, 1.1, 0]))) continue;
-    best = it; bd = d;
-  }
-  if (!best) return;
-  /* whoever it was after and has not actually seen for a moment: it thinks this is them */
-  for (const h of H) { const K = A.know.get(h.id); if (K && !(K.q == 2 && G.t - K.t < .5 && dist(K.p, h.pos) < 2)) { if (dist(h.pos, best.p) > 6) { K.p = [...best.p]; K.v = [0, 0, 0]; K.t = G.t; K.q = 2; K.dc = best.id } } }
-}
 /* the woods' extra things: ammunition, first-aid kits and decoys (after applyOpts in loadWorld), by the host's options */
 function gearItems(o) {
   o = o || {}; const a = ammoOf(o), its = o.items || {}, gunsOff = o.guns === false;
@@ -221,6 +198,12 @@ function gearItems(o) {
     if (r.t == 'camp') { if (inner || q(1) < ch * .8) box(r, 'rounds', .6, .7, .08); if (q(2) < ch * .5) box(r, 'shells', -.7, .9, .08); if (q(3) < .4) put(r, 'med', -.6, .2, .08); if (q(4) < .35) put(r, 'decoy', 2.3, 1.5, .08) }
     if (r.t == 'cabin') { if (q(1) < ch) box(r, 'shells', -1.75, -1.15, .79); if (q(2) < ch * .6) box(r, 'rounds', -1.85, -.45, .79); if (q(3) < .6) put(r, 'med', 1.75, -1.95, .58); if (q(4) < .25) put(r, 'decoy', -1.55, -1.75, .79) }
   }
+  /* one pair of heat vision goggles in the whole woods, a good walk out, never where the night vision goggles are (20-world) */
+  const far = REGL.filter(r => r.S && r.t != 'lamp' && hypot(r.x, r.z) > 200 && hypot(r.x, r.z) < 640).sort((p, q) => hsh(p.i, p.j, 90) - hsh(q.i, q.j, 90));
+  const r = far[far.length > 2 ? 1 + floor(hsh(far.length, SEED & 1023, 91) * (far.length - 1)) : 1];
+  if (r) r.t == 'barn' ? put(r, 'thg', 2.7, -3.6, .54) : r.t == 'wreck' ? put(r, 'thg', -.05, -1.0, .78) : r.t == 'cabin' ? put(r, 'thg', 1.8, -1.2, .6) : put(r, 'thg', .9, -.7, .08);
+  /* and what lies in the old crates (40b) */
+  gunInCrate(o, (k, p, ex) => { if (its[k] !== false) ITEMS.push({id: id++, k, p, yaw: hsh(id, 3, 5) * TAU, ...ex}) });
 }
 
 /* ---------- how the new things look (meshes; built with the other item meshes in 30-render) ---------- */
@@ -231,30 +214,17 @@ function gearMeshes() {
   /* shotgun shells: a bigger carton with a pale label and a row of brass ends showing at the open top */
   const sh = M(); box(sh, [0, .024, 0], [.052, .024, .034], I3, 30); box(sh, [0, .03, .0345], [.04, .01, .001], I3, 25);
   for (let i = 0; i < 4; i++) sh.tube([[-.03 + i * .02, .046, -.012], [-.03 + i * .02, .052, -.012]], [.0085, .0085], 8, 26, {cap: 26});
-  /* first-aid kit: a dark red case with a white cross and a handle */
-  const md = M(); box(md, [0, .035, 0], [.085, .035, .055], I3, 30); box(md, [0, .0705, 0], [.012, .001, .034], I3, 25); box(md, [0, .0705, 0], [.034, .001, .012], I3, 25);
-  md.tube([[-.03, .07, 0], [-.025, .085, 0], [.025, .085, 0], [.03, .07, 0]], [.006, .006, .006, .006], 6, 21);
-  /* the heat decoy, folded: a foil canister with dark end caps and a red band (along z, as it is held) */
-  const dc = M(); dc.tube([[0, 0, -.11], [0, 0, .11]], [.04, .04], 14, 26, {cap: 21, flare: (t, a) => 1 + .05 * sin(a * 9 + t * 40)}); dc.tube([[0, 0, .02], [0, 0, .05]], [.0415, .0415], 14, 30);
-  /* set off: a person-sized figure of crinkled foil sheet (dark, mirror-like: it shines only where a light catches
-     it), pulled over a frame on a stake with three feet: head, shoulders, arms hanging, legs (what heat sight reads as
-     somebody standing there) */
-  const du = M(), prof = (y0, y1, rs) => rs.map((_, i) => [0, y0 + (y1 - y0) * i / (rs.length - 1), 0]);
-  /* crinkled: the sheet bunches into many small folds that each catch a light differently */
-  const foil = (sq, k) => (t, a) => sq * (1 + .07 * sin(a * 7 + t * k) + .05 * sin(a * 13 - t * k * 1.7) + .03 * sin(a * 23 + t * k * 3.1));
-  du.tube([[0, 0, 0], [0, 1.66, 0]], [.011, .011], 6, 21);
-  for (let i = 0; i < 3; i++) { const a = i * TAU / 3; du.tube([[0, .32, 0], [sin(a) * .22, 0, cos(a) * .22]], [.008, .008], 5, 21) }
-  { const rs = [.12, .135, .14, .15, .17, .185, .19, .17, .09, .05]; du.tube(prof(.78, 1.5, rs), rs, 18, 26, {flare: foil(1, 31)}) }
-  { const rs = [.035, .075, .092, .095, .085, .055, .01]; du.tube(prof(1.49, 1.74, rs), rs, 14, 26, {flare: foil(1, 23)}) }
-  for (const sx of [-1, 1]) {
-    du.tube([[sx * .19, 1.41, 0], [sx * .235, 1.15, .015], [sx * .22, .9, .04]], [.05, .042, .035], 10, 26, {cap: 26, flare: foil(1, 19)});
-    du.tube([[sx * .075, .8, 0], [sx * .09, .55, .01], [sx * .1, .3, 0]], [.065, .052, .042], 10, 26, {cap: 26, flare: foil(1, 17)});
-  }
+  /* first-aid kit: a red tin with a lid, a white cross on top and on both long sides (it hangs on edge at a belt), two
+     clasps and a handle */
+  const md = M(), RED = 39; box(md, [0, .0215, 0], [.085, .0215, .055], I3, RED); box(md, [0, .0445, 0], [.083, .0025, .053], I3, 21); box(md, [0, .0575, 0], [.086, .0115, .056], I3, RED);
+  box(md, [0, .0695, 0], [.012, .001, .034], I3, 25); box(md, [0, .0695, 0], [.034, .001, .012], I3, 25);
+  for (const z of [-1, 1]) { box(md, [0, .034, z * .0562], [.0085, .025, .001], I3, 25); box(md, [0, .034, z * .0562], [.025, .0085, .001], I3, 25); for (const x of [-.06, .06]) box(md, [x, .046, z * .0565], [.007, .01, .002], I3, 20) }
+  md.tube([[-.03, .069, 0], [-.025, .084, 0], [.025, .084, 0], [.03, .069, 0]], [.0055, .0055, .0055, .0055], 8, 21);
   /* a tourniquet as it is carried: the strap folded back and forth into a flat bundle, its rod along it and the buckle
      round the middle (lying about it is a loose ring, 02-meshes tqMesh) */
   const tq = M(); for (let i = 0; i < 4; i++) { const y = -.0105 + i * .007; tq.tube([[0, y, -.058 + (i & 1) * .004], [0, y + .001, 0], [0, y, .058 - (i & 1) * .004]], [.0165, .0172, .0165], 8, 24, {cap: 24, ur: 1, flare: (t, a) => .22 + .78 * abs(cos(a))}) }
   tq.tube([[0, .0165, -.045], [0, .0165, .045]], [.0052, .0052], 8, 20, {cap: 20}); box(tq, [0, .001, 0], [.0185, .0165, .011], I3, 21);
-  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), decoy: dc.build(), decoyUp: du.build()};
+  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), ...decoyMeshes()};
 }
 
 /* what you carry, small in a corner while playing: the gun's load, the rounds or shells in your pouch, first-aid kits */
@@ -269,7 +239,6 @@ function gearHud(me, al) {
     if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
     if (p.tq > 0) b.push(p.tq == 1 ? 'Tourniquet on your belt' : p.tq + ' tourniquets on your belt');
     if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back' + (GUNS[me.back.k] ? ' ' + (me.back.ammo | 0) + '/' + GUNS[me.back.k].cap : ''));
-    if (me.tool && me.tool.k == 'decoy') b.push('Heat decoy: Attack to set it down');
     t = b.join('   ');
   }
   if (t === kitrS) return; kitrS = t;

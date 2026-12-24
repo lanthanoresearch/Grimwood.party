@@ -10,9 +10,10 @@ const GRIPS = {
   torch: {r: .0185}, flash: {r: .0235}, stick: {r: .019, c: [.006, 0, 0]}, bar: {r: .013}, fork: {r: .0165, c: [0, .004, 0]}, axe: {r: .0165, c: [0, .006, 0]},
   revolver: {r: .0148, c: [0, -.034, -.050], a: [0, .92, .39], fwd: 1, trig: 1},
   shotgun: {r: .021, c: [0, -.016, -.095], a: [0, .2, .98]},
+  lmg: {r: .0178, c: [0, -.045, -.030], a: [0, .94, .33], fwd: 1, trig: 1},   // (its pistol grip and the wood under its barrel: 40c)
   rock: {r: .0585, ball: 1, s: [.066, .054, .062]}, decoy: {r: .0378, s: [.86, .86, .86]}, tq: {r: .0165}, phone: {r: .012},
 };
-const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0225, z: .25, more: [[0, .030, .023]]}};
+const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0225, z: .25, more: [[0, .030, .023]]}, lmg: {r: .0245, z: .275, more: [[0, .043, .026]]}};
 /* the branch someone is breaking off is held like a shaft of its own thickness (44-branch) */
 const brkGrip = (e, i) => e.brb && e.brb.ph > 0 && ((e.hold || [])[i] || 0).r != 'light' ? {r: clamp(e.brb.th || .02, .014, .034)} : null;
 const gripOf = H => H && (H.r == 'off' ? GRIPOFF[H.k] : GRIPS[H.k]) || null;

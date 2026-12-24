@@ -24,7 +24,7 @@ function senseSky(p) {
    what night-vision goggles make of the light; and the creature's eyes, a little better than a person's */
 const seeReach = L => 3 + 88 * min(1.3, L), nvgLight = (L, moon) => max(L * 2, .45 + .4 * moon), MON_EYES = 1.25;
 /* what a light of their own adds to the light on someone, and how far off it can be seen when it points your way */
-const OWN_LIGHT = {torch: 1.2, flash: .45}, LIGHT_FAR = 115, SEE_MAX = 130, BEAM_R = 32;
+const OWN_LIGHT = {torch: 1.2, flash: .45}, LIGHT_FAR = 115, SEE_MAX = 130, BEAM_R = LIGHT_R.flash;
 /* for the stats (39d-kit-stats), out in the open on an ordinary dark night: how far off you make a person out (a
    flashlight shows them as far as its beam goes), and how far off the creature makes out somebody standing up who
    holds this light, lit (from any side, not only down its beam): the light gives them away, whatever they wear */
@@ -51,10 +51,10 @@ function senseLight(h) {
   for (const o of hunters()) {
     if (o === h || !o.lt || !o.lt.lit || !alive(o)) continue;
     const d = dist(o.pos, p);
-    if (o.lt.k == 'torch') { if (d < 12) L += 1.1 * (1 - d / 12) }
+    if (o.lt.k == 'torch') { if (d < LIGHT_R.torch) L += 1.1 * (1 - d / LIGHT_R.torch) }
     else if (d < BEAM_R && d > .5 && dot(norm(sub(add(p, [0, 1, 0]), add(o.pos, [0, 1.5, 0]))), aimDir(o)) > .93) L += .25 + .85 * (1 - d / BEAM_R);
   }
-  for (const m of monsters()) if (m !== h && m.tool && m.tool.k == 'torch' && m.tool.lit) { const d = dist(m.pos, p); if (d < 12) L += 1.1 * (1 - d / 12) }
+  for (const m of monsters()) if (m !== h && m.tool && m.tool.k == 'torch' && m.tool.lit) { const d = dist(m.pos, p); if (d < LIGHT_R.torch) L += 1.1 * (1 - d / LIGHT_R.torch) }
   for (const i of G.items) if (i.k == 'torch' && i.lit && !i.fly) { const d = dist(i.p, p); if (d < 10) L += .9 * (1 - d / 10) }
   /* lamps and campfires */
   for (const r of LAMPS()) { const d = hypot(r.x - p[0], r.z - p[2]); if (d < 22) L += 1.1 * (1 - d / 22) }
@@ -122,7 +122,7 @@ function senseSee(v, h) {
   const S = senseShape(h), L = senseLight(h), own = h.mon ? h.tool && h.tool.lit : h.lt && h.lt.lit;
   /* how far the eye reaches in that light: a few metres in the dark, ~35 m under a clear moon, far by a lamp */
   let Le = L;
-  if (v.nvg) Le = nvgLight(Le, senseMoon(h.pos));
+  if (gogOn(v) == 'nvg') Le = nvgLight(Le, senseMoon(h.pos));
   Le += .8 * wxAt().fl;/* a flash of lightning shows them for a blink */
   const far = wxSee();/* fog and heavy rain shorten sight, for players on the screen and for AI here (31b) */
   /* a person's own eyesight: the feat, dark lenses, and how much they see over (39-stats) */
@@ -137,7 +137,11 @@ function senseSee(v, h) {
   let visE = d < Rc ? 1 - .8 * d / Rc : 0, visH = 0;
   /* the creature's heat sight: warm living bodies through the dark (bright light close by washes it out); how warm
      they look comes from what they wear (39b-gear heatOf: a thermal cloak all but hides them, a wool coat a lot) */
-  if (v.mon && v.pow > 0 && !h.mon && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = heatAllOf(h), hr = 62 * (.3 + .7 * hk) * wxHeat(); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.35 + .65 * hk) }
+  const th = !v.mon && gogOn(v) == 'thg';
+  /* (and a person's heat vision goggles: the same, but they see nothing by light; only a flame is hot enough to give
+     itself away, 39f) */
+  if (th && !(own && (h.mon ? h.tool.k : h.lt.k) == 'torch')) visE = 0;
+  if ((v.mon ? v.pow > 0 && !h.mon : th) && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = h.mon ? .95 : heatAllOf(h), hr = (th ? THG_R : HEAT_R) * (.1 + .9 * hk) * wxHeat(); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.2 + .8 * hk) }
   if (visE <= 0 && visH <= 0) return 0;
   /* the same bush covers a small person far better than a big one (39-stats hide) */
   const cov = own ? 0 : h.mon ? senseCover(h.pos, S.ht) : max(nookCover(h, S.ht), min(1, senseCover(h.pos, S.ht / sizeOf(h)) * statOf(h, 'hide'))), heat = visH > 0;

@@ -85,7 +85,7 @@ function fallHurt(e, v, body) {
   }
   const h = v * v / 34, h0 = body ? 2.2 : 2.6;
   if (h < h0) return false;
-  const d = pow(h - (body ? 2 : 2.4), 1.35) * 9;
+  const d = pow(h - (body ? 2 : 2.4), 1.35) * 9 * (body ? 1 : landK(e));
   e.life -= d; e.hurtT = G.t; e.lastHow = 'fell'; e.lastMon = null;
   e.dz = max(e.dz || 0, min(1.4, .3 + (h - h0) * .14));
   emit('snd', {n: 'land', p: e.pos, v: 1}); emit('snd', {n: h > 4.5 ? 'scream' : 'hurt', p: e.pos, id: e.id, v: .9});

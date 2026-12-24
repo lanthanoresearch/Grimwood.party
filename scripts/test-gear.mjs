@@ -21,22 +21,22 @@ const sh = J(`[0,1,2].map(sh=>heroStats(cleanAp({...AP0,sh}),["torch"]).by.speed
 check(sh[1] > sh[0], 'trail runners are faster than work boots');
 const prot = J(`[biteGuard(cleanAp({...AP0,sc:1}),null,2),biteGuard(cleanAp({...AP0,hat:6}),null,0),biteGuard(AP0,null,0),biteGuard(AP0,1,0)]`);
 check(prot[0] > 0 && prot[1] > 0 && prot[2] == 0 && prot[3] > prot[1], 'a scarf gives a small chance against a bite at the throat, a hard hat and more so a helmet against one at the head');
-/* the Protection stat shows exactly the chance the creature's finish rolls (owner: show players what really happens) */
-const pg = J(`(()=>{const sc=cleanAp({...AP0,sc:1,hat:0,f:0}),hh=cleanAp({...AP0,sc:1,hat:6,f:0});return [heroStats(sc).by.guard.total,MC.scarf*100,heroStats(hh).by.guard.total,Math.max(MC.scarf,wearOf(hh).head)*100,heroStats(cleanAp({...AP0,sc:0,hat:0,f:0})).by.guard.total]})()`);
+/* the Protection stat adds up claws, feet and exactly the chance the creature's finish rolls (owner: show players what really happens) */
+const pg = J(`(()=>{const sc=cleanAp({...AP0,sc:1,hat:0,f:0}),bite=a=>(heroStats(a).by.guard.total-guardOf(wearOf(a).claw,wearOf(a).feet,0))/GUARD_K.bite,hh=cleanAp({...AP0,sc:1,hat:6,f:0});return [bite(sc),MC.scarf*100,bite(hh),Math.max(MC.scarf,wearOf(hh).head)*100,heroStats(cleanAp({...AP0,sc:0,hat:0,f:0,sh:3})).by.guard.total]})()`);
 console.log('  Protection shown / rolled: scarf ' + pg[0].toFixed(1) + ' / ' + pg[1].toFixed(1) + ', scarf and hard hat ' + pg[2].toFixed(1) + ' / ' + pg[3].toFixed(1) + ', nothing ' + pg[4]);
 check(Math.abs(pg[0] - pg[1]) < .01 && Math.abs(pg[2] - pg[3]) < .01 && pg[4] == 0, 'the Protection stat is the chance the creature\'s finish really rolls (scarf, and scarf with a hard hat)');
 /* the helmet: what the stat shows is what the finish does; it saves once and is knocked off; it is no help when torn in two */
 const hl = J(`(()=>{const h=G.me,m=monsters()[0],ap=h.ap,ap0=cleanAp({...AP0,sc:0,hat:0,f:0});let n=0,off=0,tear=0;const N=3000;
   for(let i=0;i<N*2;i++){const kv=i<N?0:1;h.ap=ap0;h.scarfT=0;h.helm={id:G.nid++,k:'helm'};h.life=100;setState(m,'kill');m.vic=h.id;m.kv=kv;setState(h,'held');h.by=m.id;const s=scarfSave(m,h);if(kv){tear+=s?1:0}else if(s){n++;if(!h.helm&&!h.scarfT&&h.life<100)off++}}
   G.items=G.items.filter(x=>x.k!='helm');h.helm=null;h.scarfT=0;h.ap=ap;h.life=100;setState(h,'ok');setState(m,'ok');
-  return [heroStats(ap0,['helm']).by.guard.total,n/N*100,off==n,tear,heroStats(cleanAp({...ap0,hat:6}),['helm']).by.guard.total]})()`);
+  const bite=a=>(heroStats(a,['helm']).by.guard.total-guardOf(wearOf(a).claw,wearOf(a).feet,0))/GUARD_K.bite;return [bite(ap0),n/N*100,off==n,tear,bite(cleanAp({...ap0,hat:6}))]})()`);
 console.log('  helmet: shown ' + hl[0].toFixed(1) + ', rolled ' + hl[1].toFixed(1) + ', with a hard hat under it ' + hl[4].toFixed(1));
 check(Math.abs(hl[0] - hl[1]) < 4 && hl[2] && hl[3] == 0 && Math.abs(hl[4] - hl[0]) < .01, 'a helmet turns a bite at the head as often as the Protection stat says, and is knocked off by it');
 const skin = J(`[0,AP_SKIN_N-1].map(sk=>wearOf(cleanAp({...AP0,sk})).see)`.replace('AP_SKIN_N', '(APN.sk||[0,0,0,0,0,0]).length'));
 check(skin[0] !== skin[1], 'skin tone changes how easy you are to see at night');
 
 /* --- 2. the AI monster: how far away it can notice you, by eye and by heat --- */
-E(`window.__see=(ol,pow)=>{const m=monsters()[0],h=G.me;h.ap=cleanAp({...h.ap,ol,oc:0});h.lt=null;h.vel=[0,0,0];m.pow=pow;let far=0;
+E(`window.__see=(ol,pow)=>{const m=monsters()[0],h=G.me;h.ap=wornAp(cleanAp({...AP0,ol,oc:0}));h.lt=null;h.vel=[0,0,0];m.pow=pow;let far=0;
   const base=[...h.pos],a=window.__ray;for(let d=6;d<=120;d+=2){const p=[base[0]+Math.sin(a)*d,0,base[2]+Math.cos(a)*d];p[1]=terrainH(p[0],p[2]);m.pos=p;m.look=Math.atan2(base[0]-p[0],base[2]-p[2]);m.state='ok';if(senseSee(m,h)>0)far=d}return far};0`);
 /* a direction with a clear view a long way (the woods would block the line first otherwise) */
 E(`(()=>{const h=G.me,b=add(h.pos,[0,1.2,0]);let best=0,ba=0;for(let k=0;k<72;k++){const a=k/72*TAU;let c=0;for(let d=4;d<=120;d+=4){const p=[h.pos[0]+sin(a)*d,0,h.pos[2]+cos(a)*d];p[1]=terrainH(p[0],p[2])+2.4;if(!los(p,b))break;c=d}if(c>best){best=c;ba=a}}window.__ray=ba;window.__clear=best;return 0})()`);
@@ -49,19 +49,43 @@ check(eye[2] > eye[0], 'the monster notices a hi-vis vest from further');
 check(heat[1] < heat[0] * .75, 'heat sight finds a thermal cloak much closer than a shirt');
 
 /* --- 3. heat brightness on the heat view --- */
-const hv = J(`[0,6,5].map(ol=>{G.me.ap=cleanAp({...G.me.ap,ol});return heatVec(G.me)[1]})`);
+const hv = J(`[0,6,5].map(ol=>{G.me.ap=wornAp(cleanAp({...AP0,ol}));return heatVec(G.me)[1]})`);
 check(hv[1] < hv[0] * .6 && hv[2] < hv[0], 'the heat view draws a cloaked or coated torso cooler');
 
 /* --- 4. start kit: guns start empty; the host's rule can take them away --- */
-const kit = J(`(()=>{const h=G.me,o=[];h.ap=cleanAp({...h.ap,st:5});giveStartKit(h,{});o.push(h.tool&&h.tool.k,h.tool&&h.tool.ammo);giveStartKit(h,{kit:1});o.push(h.tool?h.tool.k:null,h.lt&&h.lt.k);h.ap.st=6;giveStartKit(h,{});o.push(h.tool.k,h.tool.ammo);return o})()`);
+const kit = J(`(()=>{const h=G.me,o=[];h.ap=cleanAp({...h.ap,st:5});giveStartKit(h,{});o.push(h.tool&&h.tool.k,h.tool&&h.tool.ammo);giveStartKit(h,{kit:1});o.push(h.tool?h.tool.k:null,h.lt&&h.lt.k);h.ap=cleanAp({...h.ap,hp:2});giveStartKit(h,{});o.push(h.tool.k,h.tool.ammo);return o})()`);
 check(kit[0] == 'revolver' && kit[1] === 0, 'a starting revolver is empty');
 check(kit[2] == null && kit[3] == 'torch', '"No guns" gives a torch instead');
 check(kit[4] == 'shotgun' && kit[5] === 0, 'a starting shotgun is empty');
 /* the other things you can start with: a heat decoy in hand, a tourniquet on the belt or a first-aid kit in a pouch */
-const kit2 = J(`(()=>{const h=G.me,o=[];h.ap=cleanAp({...h.ap,st:7,so:1});giveStartKit(h,{});o.push(h.tool&&h.tool.k,h.pk.tq,h.pk.med);h.ap.so=2;giveStartKit(h,{});o.push(h.pk.tq,h.pk.med);giveStartKit(h,{kit:2});o.push(h.tool?h.tool.k:null,h.pk.med,h.lt&&h.lt.k);h.ap=cleanAp({...h.ap,st:0,so:0});giveStartKit(h,{});return o})()`);
+const kit2 = J(`(()=>{const h=G.me,o=[];h.ap=cleanAp({...h.ap,st:7,so:1});giveStartKit(h,{});o.push(h.tool&&h.tool.k,h.pk.tq,h.pk.med);h.ap=cleanAp({...h.ap,bp:1});giveStartKit(h,{});o.push(h.pk.tq,h.pk.med);giveStartKit(h,{kit:3});o.push(h.tool?h.tool.k:null,h.pk.med,h.lt&&h.lt.k);h.ap=cleanAp({...h.ap,st:0,so:0,hp:0,bp:0});giveStartKit(h,{});return o})()`);
 check(kit2[0] == 'decoy' && kit2[1] == 1 && kit2[2] == 0, 'you can start with a heat decoy in hand and a tourniquet on the belt');
 check(kit2[3] == 0 && kit2[4] == 1, '... or a first-aid kit in a pouch');
-check(kit2[5] == null && kit2[6] == 0 && kit2[7] == 'torch', '"Basics only" takes the decoy and the first-aid kit away');
+check(kit2[5] == null && kit2[6] == 0 && kit2[7] == 'torch', 'Power items off: the decoy and the first-aid kit stay at home');
+/* both picks of every kind are kept, and the host's setting says which of the two you bring: with power items, without */
+const both = J(`(()=>{const h=G.me,A=cleanAp({...AP0,hat:2,sg:2,ol:5,op:1,st:4,hp:2,so:1,bp:1}),o={};for(const kit of [0,1,2,3,4]){h.ap=A;giveStartKit(h,{kit});const w=apOn(h);o[kit]=[h.tool?h.tool.k:null,h.lt?h.lt.k:null,!!h.helm,w.hat,w.ol,h.pk.med,h.pk.tq].join()}h.ap=cleanAp({...AP0});giveStartKit(h,{});return o})()`);
+console.log('  power items both / no guns / the old basics / neither / guns only:', JSON.stringify(both));
+check(both[0] == 'shotgun,,true,0,2,1,0', 'All: the shotgun, the helmet with no hat under it, the ghillie suit and the first-aid kit');
+check(both[1] == ',flash,true,0,2,1,0', 'No guns: the second choice for the hands, the rest as picked');
+check(both[3] == ',flash,false,2,2,0,1', 'Neither: the cap is back on, the tourniquet is on the belt; the ghillie suit stays, clothes are never up to the host');
+check(both[2] == both[3], 'a game set up before with "Basics" is the same');
+check(both[4] == 'shotgun,,false,2,2,0,1', 'Guns only: the shotgun, and the ordinary picks but for the clothes');
+/* goggles are a face thing, a helmet a head thing (owner message 145): both can be worn at once, each with what does not go
+   with it left at home, and what is found on the way puts what was there in a pocket until it is gone again */
+const hf = J(`(()=>{const h=G.me,o={},w=()=>{const a=apOn(h);return [!!h.helm,h.nvg&&h.nvg.k,a.hat,a.f].join()};
+  h.ap=cleanAp({...AP0,hat:1,f:3,sg:2,fg:2});giveStartKit(h,{});o.both=w();o.ids=h.helm.id!=h.nvg.id;
+  h.ap=cleanAp({...AP0,hat:1,f:3,fg:1});giveStartKit(h,{});o.gog=w();
+  h.ap=cleanAp({...AP0,hat:4,f:2});giveStartKit(h,{});o.plain=w();h.nvg={id:9e5+7,k:'thg'};o.found=w();h.nvg=null;o.lost=w();
+  const old=cleanAp({...AP0,sg:3,hat:1}),old1=cleanAp({...AP0,sg:1});o.old=[old.sg,old.fg,old1.sg,old1.fg].join();
+  h.ap=cleanAp({...AP0});giveStartKit(h,{});return o})()`);
+console.log('  helmet, goggles, hat, face:', JSON.stringify(hf));
+check(hf.both == 'true,thg,0,0' && hf.ids, 'a helmet and heat goggles go together: no hat under the one, no mask under the other');
+check(hf.gog == 'false,nvg,1,0', 'goggles go with a beanie, and take the mask off');
+check(hf.plain == 'false,,4,2' && hf.found == 'false,thg,0,0' && hf.lost == 'false,,4,2', 'goggles found in the woods go on instead of the mask and the wide brim, which come back when they are gone');
+check(hf.old == '0,2,0,1', 'a saved person who had goggles on the head has them on the face now');
+/* saves from before: one list for everything */
+const old = J(`[5,6,7].map(st=>cleanAp({...AP0,st})).concat([2,6].map(ol=>cleanAp({...AP0,ol})),[cleanAp({...AP0,so:2})]).map(a=>[a.st,a.hp,a.ol,a.op,a.so,a.bp].join())`);
+check(old.join('|') == '0,1,0,0,0,0|0,2,0,0,0,0|0,3,0,0,0,0|0,0,0,1,0,0|0,0,0,2,0,0|0,0,0,0,0,1', 'a person saved before has the same things, in the new lists: ' + old.join(' | '));
 
 /* --- 5. ammunition: into the pouch, loads itself, the revolver holds 6 --- */
 E(`(()=>{const h=G.me;h.ap=cleanAp({...h.ap,st:5});giveStartKit(h,{});const it={id:9e5,k:'rounds',n:12,p:[...h.pos]};G.items.push(it);takeItem(h,it);return 0})()`);
@@ -93,7 +117,7 @@ check(car.a3[0] == 0 && car.a3[1] == 0, 'the belt tourniquet is used to stop the
 check(car.sw && car.a4[0] == 'shotgun' && car.a4[1] == null, 'Use swaps the shotgun from your back into your hands');
 
 /* --- 7. the heat decoy pulls the AI monster in --- */
-const dc = J(`(()=>{const h=G.me,m=monsters()[0];h.tool={id:9e5+2,k:'decoy'};refreshHold(h);h.yaw=0;plantDecoy(h);const it=G.items.find(i=>i.id==9e5+2);
+const dc = J(`(()=>{const h=G.me,m=monsters()[0];h.tool={id:9e5+2,k:'decoy'};refreshHold(h);h.yaw=0;h.wound=[0,0,0,0];h.seat=h.act=h.use=null;h.usedE=0;h.ground=true;h.wL=null;setState(h,'ok');G.items=G.items.filter(i=>dist2(i.p,h.pos)>4);for(let i=0;i<330&&(h.tool||h.use);i++){h.dis=0;G.t+=1/30;useStep(h,{...IDLE,use:1},1/30)}const it=G.items.find(i=>i.id==9e5+2);
   G.t+=6;it.on=G.t-6;/* the person walks well away, out of sight; the monster is 30 m from the decoy with its heat sight on */
   h.pos=[it.p[0]+120,0,it.p[2]+120];h.pos[1]=terrainH(h.pos[0],h.pos[2]);
   m.pos=[it.p[0],0,it.p[2]-30];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.look=0;m.yaw=0;m.ai=mkMonAI(0);m.ai.rest=0;m.pow=1;

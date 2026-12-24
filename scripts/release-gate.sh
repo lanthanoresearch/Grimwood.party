@@ -44,10 +44,10 @@ step 600 build node scripts/build.mjs                       # also refuses dupli
 [ -d server/node_modules ] || (cd server && npm ci -s >/dev/null 2>&1)
 for f in server social chat; do [ ! -f server/$f.js ] || node --check server/$f.js || { echo "  FAIL  server/$f.js does not parse"; touch "$log/failed"; }; done
 NODE="test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
-  test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-show-stats test-body-stats test-body-sim test-wildlife test-wildlife-small test-wildlife-senses test-ai-rivers test-ai-logs \
+  test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-gear-use test-belt-gun test-worn-pairs test-cuffs test-thing-pics test-show-stats test-body-stats test-body-sim test-wildlife test-wildlife-small test-wildlife-senses test-ai-rivers test-ai-logs \
   test-outfit-fit test-leave-server test-leave-node test-leave-lie test-death-lie test-settle test-water test-banks test-climb-crooked test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-crossings \
   test-log-cam test-weather test-darkness test-own-hands test-end-night test-shaders-node test-mode-rules test-public-clock test-amounts"
-WEB="smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-char-simple test-leave-ui test-side-setup test-end-ui test-stats-feel test-push-quiet \
+WEB="smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-cust-fit test-char-simple test-leave-ui test-side-setup test-end-ui test-stats-feel test-push-quiet test-gloves \
   shots-hosts test-lobby-host test-join-ways"
 # a test asked for by name (or in MUST) that stands in neither list runs all the same: once it was left out without a word
 for n in $MUST "$@"; do

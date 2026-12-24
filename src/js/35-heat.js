@@ -87,7 +87,7 @@ void main(){
  float h;
  if(uKind==2)h=.5+.08*head;/* the creature: warm-blooded, not as hot as a person */
  else if(uKind==1){int Mk=int(vM.x*255.+.5);/* hats, masks, scarves: warm through; outfits (14b-outfit) hold heat in by kind */
-  h=Mk<16?.42:Mk==21?(gl_FrontFacing?.1:.05):Mk==19?.28:Mk==17?.3:Mk==18?.3:Mk==20?.4:.36;}
+  h=Mk<16?.42:Mk==26?.44:Mk==29?.5:Mk==31?.36:Mk==32?.4:Mk==21?(gl_FrontFacing?.1:.05):Mk==19?.28:Mk==17?.3:Mk==18?.3:Mk==20?.4:.36;}
  else{const float FU=${HUMF.toFixed(4)};float fJ=vA.x*FU,fP=vA.y*FU,fB=vA.z*FU,fS=vA.w*FU,fBe=vB.x*FU,fC=vB.z*FU;int M=int(vM.x*255.+.5);
   h=1.;/* bare skin */
   if(M==1)h=1.;else if(M>1)h=.6;
@@ -119,9 +119,9 @@ function heatVec(e) {
    dims what shows through the gaps, the same cover the AI's heat sight counts (53-sense senseCover). Never below half:
    foliage only slightly blocks heat; trunks, rocks and walls block it fully (depth). */
 function heatCover(e) {
-  if (e.mon || e.gib || typeof senseCover != 'function') return 1;
+  if (e.mon || e.gib || !e.p && !e.pos || typeof senseCover != 'function') return 1;
   const ht = e.prone || e.state == 'crawl' || e.state == 'down' || e.state == 'dead' ? .45 : e.crouch ? 1.1 : 1.75;
-  return 1 - .5 * senseCover(e.pos, ht);
+  return 1 - .5 * senseCover(e.pos || e.p, ht);
 }
 /* warm spots: where someone sat, lay or fell (cools in about a minute) */
 const HEATS = {spots: [], t: 0, blood: new WeakMap()};
@@ -163,7 +163,8 @@ function heatSprites(S, push) {
   /* heat decoys (39b-gear): set off, a person-shaped warmth standing there, at any distance; folded, a small warm lump */
   for (const it of G.items) {
     if (it.k != 'decoy') continue; const h = decoyHeat(it); if (h < .02) continue;
-    if (it.up && !it.fly) { const px = max(1, dist(it.p, cam) / 34); glow(add(it.p, [0, 1.0, 0]), .42 * px, .62 * h, 2.3); glow(add(it.p, [0, 1.6, 0]), .2 * px, .8 * h) }
+    /* (close up its own body is what is warm, heatDecoys; like a person's, the glow only comes in with distance) */
+    if (it.up && !it.fly) { const d = dist(it.p, cam), px = max(1, d / 34), k = smooth(16, 30, d) * h; glow(add(it.p, [0, 1.05, 0]), .42 * px, .62 * k, 2.3); glow(add(it.p, [0, 1.6, 0]), .2 * px, .8 * k) }
     else glow(it.p, .3, .5 * h);
   }
   /* living bodies far off: past 16 m the drawn body gets small, so a glow in the shape of a person keeps it readable
@@ -178,10 +179,34 @@ function heatSprites(S, push) {
     glow(hd, .2 * px, .8 * k * hv[0]);
   }
 }
+/* a heat decoy that is up, as a warm body: its own parts, each as hot as that part of a clothed person (the head like a
+   bare face, the arms and legs cooler), so in heat sight the two are the same thing until you are close enough to see it
+   never moves. Its instances have a buffer of their own: the frame's stream is still in use */
+const HDEC = {b: null, P: null, a: new Float32Array(12)}, HDEC_H = {dcHead: 1, dcBody: .76, dcArmL: .7, dcArmR: .7, dcShin: .4};
+const hdecVS = () => `layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;layout(location=6)in vec4 iS;uniform mat4 uVP;out vec3 vP,vN;
+vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
+void main(){vec3 P=iP.xyz+qr(iQ,(aP+aN*.018)*iS.xyz);vP=P;vN=qr(iQ,aN);gl_Position=uVP*vec4(P,1.);}`;/* (a little fuller than the foil: clothes and flesh, not a dummy) */
+const hdecFS = () => `in vec3 vP,vN;out vec4 o;uniform float uH;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
+float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
+void main(){float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.09+zf*.004)discard;o=vec4(uH*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP)))),0.,0.,1.);}`;
+function heatDecoys(VP, U, cam) {
+  const keep = instB;
+  for (const it of G.items) {
+    if (it.k != 'decoy' || !it.up || it.fly) continue; const h = decoyHeat(it) * wxHeat(); if (h < .02 || dist(it.p, cam) > 160) continue;
+    if (!HDEC.P) { HDEC.P = prog(hdecVS(), hdecFS()); HDEC.b = gl.createBuffer() }
+    const L = []; decoyProps({...it}, L); gl.useProgram(HDEC.P.p); setU(HDEC.P, U); instB = HDEC.b;
+    for (const p of L) {
+      const k = HDEC_H[p.m]; if (!k || !MS[p.m]) continue;
+      HDEC.a.set([p.p[0], p.p[1], p.p[2], 1, ...p.q, p.s[0], p.s[1] * (p.m == 'dcShin' ? 1.58 : 1)/* down to the ground, like a person's */, p.s[2], 0]); gl.bindBuffer(gl.ARRAY_BUFFER, HDEC.b); gl.bufferData(gl.ARRAY_BUFFER, HDEC.a, gl.DYNAMIC_DRAW);
+      setU(HDEC.P, {uH: k * h * heatCover(it)}); drawI(MS[p.m], 0, 1);
+    }
+  }
+  instB = keep;
+}
 /* the heat pass itself: sprites, then bodies, into RTs.mk */
 function heatPass(S, R, VP, hsO, hsN) {
   if (!PR.chH) { PR.chH = prog(charVS(CHNB), heatFS()); furOf(PR.chH) }   // (the creature's fur in it too: made with the rest, not at the first look through heat goggles)
-  if (!(S.post.sense > 0)) return;
+  if (!(S.post.sense > 0) && !(S.post.th > 0)) return;
   const W = R.w >> 1, H = R.h >> 1, cam = S.cam;
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.mkf); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND);
@@ -195,6 +220,7 @@ function heatPass(S, R, VP, hsO, hsN) {
     if (e === CAMV.hide || e === G.me || !e.rig || !e.rig.B || dist(e.pos, cam) > 160) continue;
     HU.uHeat = heatVec(e); HU.uHeat[3] *= heatCover(e); FURP.heat = HU; setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
+  fenced('decoy heat', () => heatDecoys(VP, {uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, cam));
   fenced('wild heat', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110) });
   gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);
 }
@@ -206,10 +232,10 @@ const MSI = {glare: 0, gain: 0, vis: new Map(), t: 0};
 function irBeams(LC, parts, cam) {
   MSI.ir = 0;
   const me = G.me; if (!me || (G.phase != 'play' && G.phase != 'over')) return;
-  const k = !alive(me) ? 0 : me.mon ? (me.eye || 0) : me.nvg ? 1 : 0;
+  const k = !alive(me) ? 0 : me.mon ? (me.eye || 0) : gogOn(me) == 'nvg' ? 1 : 0;
   if (k < .02) return;
   for (const e of hunters()) {
-    const W = e.rig && e.rig.w; if (!e.nvg || !alive(e) || e.headless || !W || !W.hea) continue;
+    const W = e.rig && e.rig.w; if (gogOn(e) != 'nvg' || !alive(e) || e.headless || !W || !W.hea) continue;
     const f = m3v(W.Rh, [0, 0, 1]), p = add(W.hea, m3v(W.Rh, [0, .118, .135])), d = dist(cam, p);
     if (d > 140) continue;
     MSI.ir++;

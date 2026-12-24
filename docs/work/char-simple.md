@@ -37,6 +37,9 @@ just pretty much walk you through the steps like simply. Like just assign you a 
   answered) is a row in `QB_WANT`: `qbPerson` changes the body, the points and the shoes until every promise is kept, and the last
   screen names those first.
 - Better and worse count from the same average person as Your stats (`BASE_AP`, 93b-stats-panel, message 149), so the list and the panel agree.
+- What an answer promises counts from an average person of the same body (`qbAvg`): a woman's body is clearly slower and less strong
+  (gear-rules.md), so "Fast" for a woman is faster than most women. If she is still no faster than the person the marks count from, the
+  list leaves that stat out: never a promise shown as a weakness, never a good mark the panel does not have.
 - A tap within 0.3 s of a new screen is not for it (`QB.t`), so a double tap answers one question.
 - No ready-made people anywhere (message 143). The balance test keeps its own six fixed bodies in scripts/lib-bodies.mjs.
 

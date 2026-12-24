@@ -17,7 +17,15 @@ Baked by `scripts/human/bake_human.py` from these sources (fetched by `scripts/h
 | Near hands (hands.bin, hands.webp): the same base mesh's hand at four times its resolution (Catmull-Clark), its skin map drawn by scripts/human/bake_hands.py | same | CC0 1.0 |
 | UV region masks (lips, eyelids, ears, nails, face) used only to bake region fields | MPFB2, https://github.com/makehumancommunity/mpfb2 (`src/mpfb/data/textures`) | CC0 1.0 (LICENSE.ASSETS.md) |
 
+`assets/models/feet.bin` (bare feet, and the shoes' and gloves' region fields that follow them) is baked by the same script
+from the same base body mesh, weights and shape targets: MakeHuman, CC0 1.0.
+
 The game uses no textures from these sources: skin (the hands' and the face's maps included), eyes, hair and clothing are drawn procedurally
 in the character shader from the baked region fields; fabric weaves and hair strand cards are
 generated on the GPU at load (src/js/18-textures.js). Everything else in the game (monster, kit,
 world) is generated in code.
+
+## assets/ui/things.webp
+
+The pictures on the character screen (`src/js/93d-thing-pics.js`). Drawn by the game itself with
+`scripts/bake-thing-pics.mjs`; no outside assets.

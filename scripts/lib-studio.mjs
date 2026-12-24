@@ -25,7 +25,7 @@ window.__ready=(async()=>{
   MS.rock=[0,1,2].map(i=>[rockMesh(i*7+3,2).build(),rockMesh(i*7+3,2).build()]);
   const tryM=(k,f)=>{try{MS[k]=f()}catch(e){console.warn('no mesh',k,e.message)}};
   tryM('fork',()=>forkMesh().build());tryM('torch',()=>torchMesh().build());tryM('flash',()=>flashMesh().build());tryM('bar',()=>barMesh().build());tryM('stick',()=>clubMesh().build());
-  tryM('revolver',()=>revolverMesh().build());tryM('shotgun',()=>shotgunMesh().build());tryM('axe',()=>axeMesh().build());tryM('tq',()=>tqMesh().build());tryM('nvg',()=>nvgMesh().build());tryM('helm',()=>helmMesh().build());
+  tryM('revolver',()=>revolverMesh().build());tryM('shotgun',()=>shotgunMesh().build());tryM('axe',()=>axeMesh().build());tryM('tq',()=>tqMesh().build());tryM('helm',()=>helmMesh().build());
   try{Object.assign(MS,gearMeshes())}catch(e){}
   MS.rock1=MS.rock[1][1];
   instB=gl.createBuffer();

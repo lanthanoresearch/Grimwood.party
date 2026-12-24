@@ -9,12 +9,14 @@ let fails = 0; const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + w
 const W = nodeWorld(), E = W.ev, NS = +(process.argv[2] || 3), LAND = JSON.parse(E('JSON.stringify(MAP_TYPES.map(m=>m[0]))'));
 E(`gl=document;0`);
 const N = lv => ({nb: lv, nw: lv, na: lv, nm: lv, ng: lv, nl: lv});
+/* what lies in the old crates out in the woods (40b gunInCrate) is above the ground, in a box: that is where it belongs */
+E(`window.__box=i=>GCRATES.some(c=>hypot(c.x-i.p[0],c.z-i.p[2])<.9);0`);
 /* one woods: how many of each group, how many places, where they lie */
 const count = (seed, o) => JSON.parse(E(`(()=>{const o=${JSON.stringify(o)};loadWorld('${seed}',o);const c={};let wild=0,bad=0,home=0;
  for(const g in AMT_G)c[g]=ITEMS.filter(i=>AMT_G[g].k[i.k]).length;
- for(const i of ITEMS){if(i.k=='stick')continue;const s=structAt(i.p[0],i.p[2])||REGL.find(r=>r.S&&hypot(r.x-i.p[0],r.z-i.p[2])<r.R+8);if(s)home++;else{wild++;if(waterAt(i.p[0],i.p[2])!=null||rimDist(i.p[0],i.p[2])>-20||abs(i.p[1]-terrainH(i.p[0],i.p[2]))>.3)bad++;treesNear(i.p[0],i.p[2],t=>{if(hypot(t.x-i.p[0],t.z-i.p[2])<t.r)bad++})}}
+ for(const i of ITEMS){if(i.k=='stick')continue;const s=structAt(i.p[0],i.p[2])||REGL.find(r=>r.S&&hypot(r.x-i.p[0],r.z-i.p[2])<r.R+8);if(s||__box(i))home++;else{wild++;if(waterAt(i.p[0],i.p[2])!=null||rimDist(i.p[0],i.p[2])>-20||abs(i.p[1]-terrainH(i.p[0],i.p[2]))>.3)bad++;treesNear(i.p[0],i.p[2],t=>{if(hypot(t.x-i.p[0],t.z-i.p[2])<t.r)bad++})}}
  const S=REGL.filter(r=>r.S),k={};for(const r of S)k[r.t]=(k[r.t]||0)+1;
- return JSON.stringify({...c,nb:S.length,k,wild,home,bad,ids:new Set(ITEMS.map(i=>i.id)).size==ITEMS.length,sum:ITEMS.reduce((a,i)=>(a*31+i.id*7+round(i.p[0]*10)+round(i.p[2]*10))%1e9,7)})})()`));
+ return JSON.stringify({...c,nb:S.length,k,wild,home,bad,ids:new Set(ITEMS.map(i=>i.id)).size==ITEMS.length,sum:ITEMS.filter(i=>i.k!='thg'&&!__box(i)).reduce((a,i)=>(a*31+i.id*7+round(i.p[0]*10)+round(i.p[2]*10))%1e9,7)})})()`));
 const want = JSON.parse(E(`JSON.stringify(Object.fromEntries(Object.entries(AMT_G).map(([g,d])=>[g,AMT_X.map(x=>round(d.n*x))])))`)), G = Object.keys(want);
 const nbs = LAND.map(() => []);
 for (let m = 0; m < 5; m++) for (let lv = 0; lv < 5; lv++) {
@@ -29,9 +31,10 @@ for (let m = 0; m < 5; m++) ok(nbs[m][0] <= 6 && nbs[m].every((v, i) => !i || v 
 for (const g of G) for (const lv of [0, 4]) { const c = count('ONE', {map: 1, ...N(2), [g]: lv}); ok(G.every(h => Math.abs(c[h] - want[h][h == g ? lv : 2]) <= 1), `only ${g} at ${E('AMT_N')[lv].toLowerCase()}: ${G.map(h => h + ' ' + c[h]).join(', ')}`) }
 { const a = count('ONE', {map: 1, ...N(3), nb: 0}), b = count('ONE', {map: 1, ...N(3), nb: 4}); ok(G.every(h => Math.abs(a[h] - b[h]) <= 1) && a.nb < 6 && b.nb > 30, `as many things without buildings as with a lot of them (${a.nb} and ${b.nb} places)`) }
 { const c = count('OFF', {map: 1, ...N(3), items: {shotgun: false, nvg: false}}); ok(E(`!ITEMS.some(i=>i.k=='shotgun'||i.k=='nvg')`) && Math.abs(c.nw - want.nw[3]) <= 1, 'a kind switched off stays off, and there are as many weapons all the same') }
-ok(E(`loadWorld('AMMO0',{map:1,...${JSON.stringify({...N(2), na: 0})}}),ITEMS.filter(i=>GUNS[i.k]).every(i=>!i.ammo)&&!ITEMS.some(i=>AMMO_FOR[i.k])`), 'no ammunition: also none in the guns');
+ok(E(`loadWorld('AMMO0',{map:1,...${JSON.stringify({...N(2), na: 0})}}),ITEMS.filter(i=>GUNS[i.k]).every(i=>!i.ammo)&&!ITEMS.some(i=>AMMO_FOR[i.k])`), 'no ammunition: also none in the guns, and no night with the great gun');
 
-/* the same woods every time; a setup from before as it always was (fixed numbers from the game before this) */
+/* the same woods every time; a setup from before as it always was (fixed numbers from the game before this;
+   heat vision goggles and the crates came later and are left out of the sum) */
 ok(count('SAME', {map: 3, ...N(3)}).sum == count('SAME', {map: 3, ...N(3)}).sum, 'the same seed and amounts: the same woods');
 const old = {OLD1: [{map: 1, obj: 1, amt: 1, ammo: 2}], OLD2: [{map: 2, obj: 3, amt: 3, ammo: 3}], OLD3: [{map: 4, obj: 0, amt: 0, ammo: 0}]}, OLDSUM = [-798348048, -448695674, -367292214];
 Object.entries(old).forEach(([s, [o]], i) => { const c = count(s, o); ok(c.sum == OLDSUM[i], `a setup from before makes the woods it always made (${s}: ${c.sum})`) });

@@ -35,9 +35,9 @@ const waited = () => E('QB.t=-1e4;0'), card = async n => { await waited(); await
 if (want('people')) {
   console.log('people');
   const r = await J(`(()=>{const bad=[],B=cleanAp({st:3,sg:1,so:2});let n=0,twins=0;
-    const S=ap=>{const s=heroStats(ap,kitOfYou(ap)).by;return{tall:tallOf(ap),pow:s.speed.total,str:s.strength.total,tough:s.health.total,noise:s.noise.total,hear:s.hearing.total,seen:s.seen.total,heat:s.heat.total,guard:s.guard.total}};
+    const S=ap=>{const s=qbStats(ap);return{tall:tallOf(ap),pow:s.speed.total,str:s.strength.total,tough:s.health.total,noise:s.noise.total,hear:s.hearing.total,seen:s.seen.total,heat:s.heat.total,guard:s.guard.total}};
     const say=(w,A)=>{if(bad.length<12)bad.push(w+' '+JSON.stringify(A))};
-    const legal=(ap,A)=>{n++;if(JSON.stringify(cleanAp(ap))!=JSON.stringify(ap))say('not a clean look',A);if(ptsUsed(ap)!=ptsOf(ap))say('points '+ptsUsed(ap)+' of '+ptsOf(ap),A);if(ap.st!=3||ap.sg!=1||ap.so!=2)say('another kit',A);if(A.who!=null&&(ap.sx>.5)!=(A.who==0))say('another body',A)};
+    const legal=(ap,A)=>{n++;if(JSON.stringify(cleanAp(ap))!=JSON.stringify(ap))say('not a clean look',A);if(ptsUsed(ap)!=ptsOf(ap))say('points '+ptsUsed(ap)+' of '+ptsOf(ap),A);if(['st','hp','so','bp','sg'].some(k=>ap[k]!=B[k])||ap.op||ap.fg&&ap.fg!=B.fg)say('another kit',A);if(A.who!=null&&(ap.sx>.5)!=(A.who==0))say('another body',A)};
     const V=[0,1,2,undefined];
     for(const who of[0,1,undefined])for(const tall of V)for(const pow of V)for(const grit of V)for(const wits of V)for(const dress of V){const A={who,tall,pow,grit,wits,dress};legal(qbPerson(A,n*31+7,n*17+3,B),A)}
     /* each question's three answers, everything else the same: the stat it is about goes up or down with them */
@@ -47,12 +47,12 @@ if (want('people')) {
       if(!A.dress){const w=[0,1,2].map(a=>S(qbPerson({...A,dress:a},s,s+1,B)));/* (3: keeping the other promises can make the others a little thinner) */if(!(w[0].seen<w[1].seen+3&&w[0].seen<w[2].seen+3))say('sneaking is not the hardest to see',A);/* (someone fast wears a warm jacket, not the slow coat: much warmer than average, below, but others may wear one too) */if(A.pow&&!(w[1].heat<w[2].heat+3&&w[1].heat<w[0].heat+3))say('the cold is not the warmest dressed',A);if(!(w[2].guard>w[0].guard+20&&w[2].guard>w[1].guard+20))say('danger is not the best protected',A)}
       const a=qbPerson(A,s,s+1,B),c=qbPerson(A,s+5,s+9,B);if(JSON.stringify(a)==JSON.stringify(c)||a.h==c.h&&a.b==c.b)twins++}
     /* what was promised, for every height, dress and kit: the stat is better than an average person's, never listed as a weakness, and named first */
-    let kept=0;for(let i=0;i<486*4;i++){const A={who:i%2,tall:floor(i/2)%3,pow:floor(i/6)%3,grit:floor(i/18)%3,wits:floor(i/54)%3,dress:floor(i/162)%3},K=cleanAp({st:i%8,sg:i%3}),ap=qbPerson(A,i*31+7,i*17+3,K),as=qbAsked(A),T=qbTraits(ap,as),up=T.up.map(x=>x.k),dn=T.down.map(x=>x.k),P=heroStats(ap,kitOfYou(ap)).by,Z=heroStats(BASE_AP,kitOfYou(BASE_AP)).by;
-      for(const k of as){kept++;if(!(qbBetter(P,Z,k)>=.025))say(k+' is '+P[k].total.toFixed(1)+', average '+Z[k].total.toFixed(1),A);if(dn.includes(k)||!up.slice(0,as.length).includes(k))say(k+' is not named first',A)}
+    let kept=0;for(let i=0;i<486*4;i++){const A={who:i%2,tall:floor(i/2)%3,pow:floor(i/6)%3,grit:floor(i/18)%3,wits:floor(i/54)%3,dress:floor(i/162)%3},K=cleanAp({st:i%8,sg:i%3}),ap=qbPerson(A,i*31+7,i*17+3,K),as=qbAsked(A),T=qbTraits(ap,as),up=T.up.map(x=>x.k),dn=T.down.map(x=>x.k),P=qbStats(ap),Z=qbAvg(ap),V=qbStats(BASE_AP);
+      for(const k of as){kept++;if(!(qbBetter(P,Z,k)>=.025))say(k+' is '+P[k].total.toFixed(1)+', average '+Z[k].total.toFixed(1),A);/* (the list counts from the same person as the marks in Your stats: a fast woman may be no faster than he is, and then it is left out) */if(dn.includes(k)||qbBetter(P,V,k)/QB_BIG[k]>.2&&!up.slice(0,as.length).includes(k))say(k+' is not named first',A)}
       if(A.dress==0&&(dn.includes('hide')||dn.includes('noise')))say('dressed for sneaking, but bad at it',A);
       const h=(tallOf(ap)-1)/TALL_SPAN;if(A.tall==0&&h>-.3||A.tall==2&&h<.3||A.tall==1&&abs(h)>.15)say('height '+h.toFixed(2),A)}
-    /* whoever asked for it really is fast, strong, tough: above an average person of that height */
-    for(let i=0;i<300;i++){const a=S(qbPerson({who:i%2,tall:1,pow:0,grit:1,wits:1},i,i,cleanAp({}))),c=S(qbPerson({who:i%2,tall:1,pow:2,grit:2,wits:1},i,i,cleanAp({})));if(a.pow<5.5*1.04)say('fast, but '+a.pow,{i});if(c.str<115||c.tough<115)say('strong and tough, but '+c.str+' '+c.tough,{i})}
+    /* whoever asked for it really is fast, strong, tough: above an average person of that body and height */
+    for(let i=0;i<300;i++){const a=S(qbPerson({who:i%2,tall:1,pow:0,grit:1,wits:1},i,i,cleanAp({}))),c=S(qbPerson({who:i%2,tall:1,pow:2,grit:2,wits:1},i,i,cleanAp({}))),z=S(cleanAp({...BASE_AP,sx:+!(i%2)}));if(a.pow<z.pow*1.04)say('fast, but '+a.pow,{i});if(c.str<z.str*1.15||c.tough<z.tough*1.15)say('strong and tough, but '+c.str+' '+c.tough,{i})}
     const one=qbPerson({who:0,tall:2},5,6,B),two=qbPerson({who:0,tall:2,dress:1},5,6,B);if(one.h!=two.h||one.hair!=two.hair||one.sk!=two.sk)say('the next answer changes the face',{});
     return{n,twins,kept,bad}})()`);
   ok(!r.bad.length, r.n + ' ways to answer: all allowed, every point spent, all lean as asked' + (r.bad.length ? '\n        ' + r.bad.join('\n        ') : ''));
