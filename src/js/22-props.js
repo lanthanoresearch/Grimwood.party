@@ -221,7 +221,7 @@ const PT = {
   lampdead: { mesh: () => lamppostMesh(0), r: 1, clear: 1.4, col: [{ c: [0, 0], r: .14, top: 4.6 }], far: 1 },
   fire:     { mesh: () => fireMesh(1), r: 2, clear: 3.5, col: [[0, 1.58, .95, .22, .44, 1]], seats: [[-.3, .44, 1.58, PI], [.45, .44, 1.6, PI]], fire: [0, .05, 0] },
   fireCold: { mesh: () => fireMesh(0), r: 2, clear: 3.5, col: [[0, 1.58, .95, .22, .44, 1]], seats: [[-.3, .44, 1.58, PI]] },
-  car:      { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, .92, 1], [0, -.28, .7, .95, 1.4, 1]] },
+  car:      { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, .92, 1], [0, -.33, .64, .78, 1.4, 1], [1.13, .60, .2, .1, .95], [1.5, .43, .2, .1, .95]] },
   carFlip:  { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, 1.05, 1]] },
   outhouse: { mesh: outhouseMesh, r: 1.2, clear: 2.4, col: [[0, 0, .66, .66, 2.3, 1]] },
   stand:    { mesh: standMesh, r: 2, clear: 3.5, col: [{ c: [-1, -1], r: .09, top: 4.4 }, { c: [1, -1], r: .09, top: 4.4 }, { c: [-1, 1], r: .09, top: 4.4 }, { c: [1, 1], r: .09, top: 4.4 }, [0, 0, .85, .85, 3.42, 2]], far: 1 },
@@ -404,7 +404,7 @@ function propsAt(x, z) { return PGRID.get(fgk(x, z)) || [] }
 function propCollide(p, rad, n) {
   let hit = 0;
   for (const P of propsAt(p[0], p[2])) {
-    const T = PT[P.k];
+    const T = PT[P.k]; if (carThing && P.k == 'car') continue;
     if (p[1] > P.y + T.r * 4 + 2) continue;
     let [u, w] = pL(P, p[0], p[2]), ch = 0;
     for (const q of T.col) {
@@ -434,6 +434,7 @@ function propSurf(x, z, y, h) {
   let k = null;
   for (const P of propsAt(x, z)) {
     const T = PT[P.k], [u, w] = pL(P, x, z);
+    if (P.k == 'car') { const c = carStand(u, w, carThing && y < P.y + 1.55); if (c != null) { const t = P.y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
     for (const q of T.col) {
       if (!Array.isArray(q) || !q[5]) continue;
       const [cx, cz, hx, hz, top] = q;
@@ -452,6 +453,7 @@ function propHit(p, rad, feet) {
     const T = PT[P.k], y = p[1] - P.y;
     if (y > T.r * 4 + 2 || y < -1) continue;
     const [u, w] = pL(P, p[0], p[2]);
+    if (P.k == 'car' || P.k == 'carFlip') { if (P.k == 'car' ? carIn(u, y, w, rad) : carIn(-u, 1.42 - y, w, rad)) return true; continue }   /* its windows are open (02c) */
     for (const q of T.col) {
       if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;

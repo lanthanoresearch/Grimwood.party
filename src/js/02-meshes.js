@@ -151,23 +151,7 @@ function* netsGen(pr,res){let lo=[9,9,9],hi=[-9,-9,-9];for(const q of pr){if(q.s
  return[vs,ix]}
 function sdN(pr,p){const e=.003;return norm([sdAll(pr,p[0]+e,p[1],p[2])-sdAll(pr,p[0]-e,p[1],p[2]),sdAll(pr,p[0],p[1]+e,p[2])-sdAll(pr,p[0],p[1]-e,p[2]),sdAll(pr,p[0],p[1],p[2]+e)-sdAll(pr,p[0],p[1],p[2]-e)])}
 const CAR={w:.92,l:2.25,h:1.42};
-function carMesh(lo){const m=new Mesh(),B=(a,h,ra,o={})=>({a,box:h.map(v=>v-ra),ra,k:.05,...o});const R=L.RUST;
- const pr=[B([0,.62,0],[.86,.24,2.2],.1),B([0,.83,1.45],[.78,.09,.72],.07,{sh:-.09}),B([0,.82,-1.6],[.78,.09,.55],.07,{sh:.05}),
-  {a:[0,1.12,-.25],box:[.6,.2,.72],ra:.12,k:.06},B([0,1.36,-.28],[.64,.06,.66],.05,{k:.1}),
-  B([0,.44,0],[.6,.1,1.9],.05)];
- for(const s of[-1,1]){for(const z of[1.38,-1.38])pr.push({a:[s*1.0,.36,z],b:[s*.6,.36,z],ra:.41,rb:.41,k:.02,sub:1});pr.push(B([s*.56,.52,2.22],[.17,.07,.04],.02,{k:.02}))}
- pr.push(B([0,.5,2.24],[.84,.07,.06],.03,{k:.01}),B([0,.5,-2.24],[.84,.07,.06],.03,{k:.01}));
- const win=[];const W=(a,h,o={})=>{const q={a,box:h,ra:.015,k:.015,sub:1,...o};pr.push(q);win.push(q)};
- W([0,1.15,.63],[.5,.135,.17],{sh:-.0});W([0,1.15,-1.1],[.48,.125,.15]);for(const s of[-1,1]){W([s*.75,1.15,.08],[.12,.13,.3]);W([s*.75,1.15,-.6],[.12,.13,.24])}
- /* hollow cabin */pr.push({a:[0,1.0,-.25],box:[.56,.28,.72],ra:.04,k:.02,sub:1});
- for(const s of[-1,1])pr.push({a:[s*.885,.62,-.27],box:[.012,.2,.004],ra:.004,k:.008,sub:1},{a:[s*.885,.62,.5],box:[.012,.2,.004],ra:.004,k:.008,sub:1});
- pr.push({a:[0,.86,.6],box:[.6,.004,.01],ra:.004,k:.008,sub:1},{a:[.2,1.0,1.95],b:[.5,.9,2.0],ra:.16,rb:.12,k:.12,sub:1});
- const[v,ix]=nets(pr,lo?.05:.032);v.forEach(p=>{const n=sdN(pr,p);const l=p[2]>2.2&&abs(abs(p[0])-.56)<.16&&abs(p[1]-.52)<.07?25:R;const a=abs(n[0]),b=abs(n[1]),c=abs(n[2]);const uv=b>a&&b>c?[p[0],p[2]]:a>c?[p[2],p[1]]:[p[0],p[1]];m.vt(p,n,uv[0]*.45,uv[1]*.45,clamp(.35+p[1]*.7),0,l)});for(const q of ix)m.i.push(q);
- for(const s of[-1,1])for(const z of[1.38,-1.38]){const flat=s>0&&z>0?.07:0,R0=.33;const y=.34-flat,S=22;const rp=(rr,x)=>{const b=m.n;for(let i=0;i<=S;i++){const a=i/S*TAU;let Y=y+sin(a)*rr;if(rr>.28)Y=max(Y,.02);m.vt([s*x,Y,z+cos(a)*rr],norm([x>.8?s*.4:-s*.4,sin(a),cos(a)]),i/S*4,x,1,0,24)}return b};
-  const r=[rp(.02,.8),rp(.18,.79),rp(.2,.84),rp(.2,.845),rp(.3,.87),rp(R0,.83),rp(R0,.67),rp(.28,.62)];for(let k=0;k<7;k++)for(let i=0;i<S;i++){const a=r[k]+i,b=r[k+1]+i;s>0?m.i.push(a,b,a+1,a+1,b,b+1):m.i.push(a,a+1,b,a+1,b+1,b)}for(let k=0;k<(S+1)*3;k++)m.v[(r[0]+k)*12+10]=12}
- box(m,[0,.62,-.75],[.55,.1,.25],I3,24);box(m,[0,.85,-.98],[.55,.2,.07],rotYXZ(0,-.2,0),24);box(m,[-.28,.64,.05],[.24,.08,.24],I3,24);box(m,[.28,.64,.05],[.24,.08,.24],I3,24);
- /* driver door hanging open */box(m,[1.28,.63,.62],[.03,.25,.4],rotYXZ(1.05,0,-.06),L.RUST,{us:.4});
- return m}
+/* (the car itself: 02c-car.js) */
 function flashMesh(){const m=new Mesh();m.tube([[0,0,-.1],[0,0,.06],[0,0,.075],[0,0,.12]],[.016,.016,.024,.027],12,20,{ur:1,cap:20});/* the lens is at its front only: the disc at its back looked like the beam came out of the wrong end */m.tube([[0,0,.11],[0,0,.1204]],[.0245,.0245],12,20,{ur:1,cap:25});return m}
 function barMesh(){const m=new Mesh();m.tube([[0,0,-.22],[0,0,.36],[0,.012,.42],[0,.045,.455],[0,.075,.44]],[.0105,.0105,.0105,.010,.006],8,20,{ur:1,cap:20});m.tube([[0,0,-.22],[0,-.004,-.26],[0,-.02,-.30]],[.0105,.010,.005],8,20,{ur:1,cap:20});return m}
 function clubMesh(){const r=rng(3),m=new Mesh();m.tube([[0,0,-.22],[.012,0,.1],[-.01,.012,.45],[.02,0,.8],[.01,-.01,.95]],[.019,.021,.026,.033,.026],8,L.OAK,{ur:1,vs:1.2,cap:L.RINGS});m.tube([[0,.01,.5],[.07,.04,.6]],[.015,.007],5,L.OAK,{ur:1});m.tube([[0,0,.72],[-.06,.04,.79]],[.015,.006],5,L.OAK,{ur:1});return m}
