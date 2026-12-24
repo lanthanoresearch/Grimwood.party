@@ -160,7 +160,8 @@ const heapFree = H => { meshFree(H.m); H.m = null; if (H.pc) for (const x of H.p
 function smashFrame(cam, dt) {
   smashList(); let late = 0;
   /* the kinds that stand about are taken apart ahead of time, one a frame, while nobody is near one */
-  if (G.warm || !(dt > 0)) return; if (!PROPS.kinds) PROPS.kinds = [...new Set(PROPS.map(p => p.k))].filter(k => BREAKS[k] && !PIECES.has(k)); else if (PROPS.kinds.length && random() < .2) piecesOf(PROPS.kinds.pop());
+  if (G.warm) { for (const k of new Set(REGL.map(r => r.t))) if (WALL_TOUGH[k]) wallModel(k); return }   /* (behind the loading screen) */
+  if (!(dt > 0)) return; if (!PROPS.kinds) PROPS.kinds = [...new Set(PROPS.map(p => p.k))].filter(k => BREAKS[k] && !PIECES.has(k)); else if (PROPS.kinds.length && random() < .2) piecesOf(PROPS.kinds.pop());
   for (const H of HEAPS) {
     if (H.m) continue; const P = H.P, d = hypot(P.x - cam[0], P.z - cam[2]);
     if (!H.b && H.W) { if (d > (H.old ? 170 : 400) || H.old && late) continue; H.pc = wallPieces(H); if (!H.pc) continue }

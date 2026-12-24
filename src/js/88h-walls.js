@@ -145,13 +145,14 @@ function wallVia(e, T, r, inside) {
 /* the computer's creature and somebody on the other side of a wall: it does not always go round by the door. It backs off a few
    steps from the wall nearest to them, and comes through it */
 function wallHunt(m, A, I, h, face, set) {
-  if (A.mode != 'strike' || !m.ground || m.tool || m.state != 'ok') { A.wl = null; return false }
-  const r = [structAt(h.pos[0], h.pos[2]), structAt(m.pos[0], m.pos[2])].find(r => r && WALL_RUN[r.t]), w = A.wl; if (!r || h.pos[1] > r.h + 1.5 || m.pos[1] > r.h + 1.5) { A.wl = null; return false }
-  const B = HOUSE[r.t], in_ = p => { const [u, v] = toLoc(r, p[0], p[2]); return abs(u) < B.w && abs(v) < B.l }, mi = in_(m.pos), hi = in_(h.pos); if (!w || w.r !== r || w.mi != mi && G.t - w.t > 1) {
-    if (mi == hi && !(r.t == 'house' && mi)) { A.wl = null; return false } if (!wallMet(m.pos, h.pos) || dist2(m.pos, h.pos) > 16) return false;
+  const K = A.know.get(h.id), H = K && K.p;   /* where it last knew them to be, never where they are */
+  if (!H || A.mode != 'strike' || !m.ground || m.tool || m.state != 'ok') { A.wl = null; return false }
+  const r = [structAt(H[0], H[2]), structAt(m.pos[0], m.pos[2])].find(r => r && WALL_RUN[r.t]), w = A.wl; if (!r || H[1] > r.h + 1.5 || m.pos[1] > r.h + 1.5) { A.wl = null; return false }
+  const B = HOUSE[r.t], in_ = p => { const [u, v] = toLoc(r, p[0], p[2]); return abs(u) < B.w && abs(v) < B.l }, mi = in_(m.pos), hi = in_(H); if (!w || w.r !== r || w.mi != mi && G.t - w.t > 1) {
+    if (mi == hi && !(r.t == 'house' && mi)) { A.wl = null; return false } if (!wallMet(m.pos, H) || dist2(m.pos, H) > 16) return false;
     /* made up its mind once for a while */
     if (!w || w.r !== r) { A.wl = {r, mi, t: G.t, n: -1}; if (r01() > (r.t == 'cabin' ? .3 : .6) + .25 * nightQ()) return false }
-    const p = toLoc(r, h.pos[0], h.pos[2]), q = toLoc(r, m.pos[0], m.pos[2]), S = segR(r); let b = null, bd = 1e9;
+    const p = toLoc(r, H[0], H[2]), q = toLoc(r, m.pos[0], m.pos[2]), S = segR(r); let b = null, bd = 1e9;
     WALL_RUN[r.t].forEach(([k, c, t0, t1, out], n) => {
       if (mi != hi && !out) return; const [i, j] = k == 'u' ? [1, 0] : [0, 1]; if ((q[i] - c) * (p[i] - c) >= 0 && !(mi != hi && !mi && (p[i] - c) * out < 0)) return; const [a0, a1] = wallSpan(r, n, clamp(p[j], t0 + .4, t1 - .4)), t = (a0 + a1) / 2; if (!S.some(s => wallOn(s, k, c) && t > min(s[j], s[j + 2]) && t < max(s[j], s[j + 2]))) return;
       const sg = mi != hi ? (mi ? -out : out) : Math.sign(q[i] - c) || 1, F = wallPt(k, c + sg * (mi ? 1.9 : 4.6), t), d = hypot(q[0] - F[0], q[1] - F[1]) + abs(p[i] - c) * .8 + (segBox(q, F, B.w, B.l) && !mi ? 6 : 0); if (d < bd) { bd = d; b = {n, F, C: wallPt(k, c, t), G: wallPt(k, c - sg * 1.5, t), sg, i, c} }
@@ -159,9 +160,9 @@ function wallHunt(m, A, I, h, face, set) {
   }
   const g = A.wl; if (g.n < 0) return false; if (G.t - g.t > (g.st ? 7 : 11) || g.st && !wallMet(m.pos, add([0, m.pos[1], 0], (([x, z]) => [x, 0, z])(toW(r, ...g.G))))) { const late = g.st < 1; A.wl = late ? {...g, n: -1} : null; return false }
   const q = toLoc(r, m.pos[0], m.pos[2]), P = p => { const [x, z] = toW(r, ...p); return [x, r.h, z] }, far = (q[g.i] - g.c) * g.sg, off = abs(q[1 - g.i] - g.C[1 - g.i]); I.jumpHeld = 0;
-  if (!g.st) { if (off < .55 && far > (mi ? 1.2 : 2.6) || hypot(q[0] - g.F[0], q[1] - g.F[1]) < .8) { g.st = 1; g.t = G.t; if (!mi && r01() < .5) I.roar = 1 } else { go(m, I, P(g.F), true, .4); face(h.pos, 1.3); return true } }
+  if (!g.st) { if (off < .55 && far > (mi ? 1.2 : 2.6) || hypot(q[0] - g.F[0], q[1] - g.F[1]) < .8) { g.st = 1; g.t = G.t; if (!mi && r01() < .5) I.roar = 1 } else { go(m, I, P(g.F), true, .4); face(H, 1.3); return true } }
   /* the run at it; what still stands is beaten down */
-  const T = P(g.G), dx = T[0] - m.pos[0], dz = T[2] - m.pos[2], l = hypot(dx, dz) || 1; I.mx = dx / l; I.mz = dz / l; I.run = true; face([T[0], h.pos[1], T[2]], 1.4); m.blocked = 0; if (far < 1.7 && hypot(m.vel[0], m.vel[2]) < 3 && !m.anim && !(m.cd > 0)) { I.atk = 1; A.aim = null } return true;
+  const T = P(g.G), dx = T[0] - m.pos[0], dz = T[2] - m.pos[2], l = hypot(dx, dz) || 1; I.mx = dx / l; I.mz = dz / l; I.run = true; face([T[0], H[1], T[2]], 1.4); m.blocked = 0; if (far < 1.7 && hypot(m.vel[0], m.vel[2]) < 3 && !m.anim && !(m.cd > 0)) { I.atk = 1; A.aim = null } return true;
 }
 
 /* ---------- the picture: the building without those boards, and the boards ---------- */
