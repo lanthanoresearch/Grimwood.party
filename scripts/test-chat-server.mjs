@@ -1,7 +1,7 @@
 // Server tests for chat and voice (owner msg 87), no browser: starts server/server.js on a random port with a fresh
 // data folder and checks:
-//   - the age answer: adults, minors (the day they turn 18 is kept, nothing more), a minor cannot become an adult
-//     early, and an account whose day has come is adult by itself;
+//   - the age answer as pages from before owner msg 183 send it: minors (the day they turn 18 is kept, nothing more), a
+//     minor cannot become an adult early, and an account whose day has come is adult by itself (the rest: test-young);
 //   - game chat reaches the other adults in the same game only, never minors or people who have not answered, never
 //     someone who blocked you (blocking works by friend code too), never another game; personal details are refused
 //     (phone, email, address, link, handle), long lines are cut, a flood is slowed; nothing is kept after the game;
@@ -84,7 +84,7 @@ try {
   const bGot = await B.wait('chat', m => m.from == 'pa');
   ok(bGot && bGot.x == 'Anyone near the barn?' && bGot.k == 'all', 'game chat reaches another adult in the game');
   const ack = await A.wait('chat', m => m.from == 'server' && m.n == 'n1');
-  ok(ack && ack.ok && ack.got == 2, 'the sender hears it went out (to ' + (ack && ack.got) + ': Bo and Grown)');
+  ok(ack && ack.ok && ack.got === 1, 'the sender hears that somebody got it (not how many: that would tell who cannot read it)');
   await sleep(150);
   ok(!C.has('chat', m => m.from == 'pa'), 'a minor never gets game chat');
   ok(!D.has('chat', m => m.from == 'pa'), 'someone who has not answered the age question never gets game chat');
@@ -181,6 +181,7 @@ try {
 
   /* ---- friend messages ---- */
   const X = await device('px', 'Xia'), Y = await device('py', 'Yan'), Z = await device('pz', 'Zed');
+  for (const c of [X, Y, Z]) await c.acct('age', {v: 'a'});   // messages are for adults (test-young.mjs has the rest)
   X.send('fr', {op: 'add', fc: Y.me.fc}); await X.wait('fr', m => m.op == 'add');
   const rq = await Y.wait('fr', m => m.op == 'req'); Y.send('fr', {op: 'ok', id: rq.r.id}); await Y.wait('fr', m => m.op == 'ok');
   const pub = 'B' + 'A'.repeat(86);

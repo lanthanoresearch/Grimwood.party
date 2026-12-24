@@ -16,6 +16,12 @@ const NEWS = [
     'Custom amounts of things: always there as the last choice, set in a pop-up, and never forgotten when you pick another one.',
     'No monster, one, two or three of them. And it never sleeps longer than half the night.'
   ]},
+  {id: '2026-12-24q', date: '2026-12-24', title: 'For every age', items: [
+    'When you first open the game it asks one thing: are you 18 or older?',
+    'Under 18 there is no chat, no voice and no messages, rude words stay hidden, and there is less blood and gore.',
+    'Parents can set the game up for their child, with a code of their own: at the start, or in Settings, Account.',
+    'Prefer less blood yourself? There is a switch in Settings, Accessibility.'
+  ]},
   {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
     'Fixed: on many phones the map at the end of a night froze the whole page. Play again and Leave answer at once now, while the map is still being drawn.',
     'Keep hurting your own people when it clearly is no accident, and they turn on you and beat you down. One stray blow or shot is forgiven, and so is a lot more while the monster is close.',
