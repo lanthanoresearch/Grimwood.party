@@ -41,10 +41,11 @@ const navUi = () => !playing() || paused || !!waiting || uiBlocked();
 const navScrolls = p => p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY);
 /* the lists an element sits in, from the inside out */
 function navScr(e) { const L = []; for (let p = e.parentElement; p && p != document.body; p = p.parentElement) if (navScrolls(p)) L.push(p); return L }
-/* its box, cut to what can be seen of it in the lists that do not hold `from` as well; null: scrolled out of sight there */
+/* its box, cut to what can be seen of it in the lists that do not hold `from` as well; null: scrolled out of sight
+   there, or no more than a strip of it is left */
 function navBox(e, from) {
   const r = e.getBoundingClientRect(); let t = r.top, b = r.bottom;
-  for (const p of navScr(e)) { if (p.contains(from)) break; const q = p.getBoundingClientRect(); t = max(t, q.top); b = min(b, q.bottom); if (b - t < min(8, r.height * .5)) return null }
+  for (const p of navScr(e)) { if (p.contains(from)) break; const q = p.getBoundingClientRect(); t = max(t, q.top); b = min(b, q.bottom); if (b - t < min(40, r.height * .5)) return null }
   return {l: r.left, r: r.right, t, b, w: r.width, h: b - t, x: r.left + r.width / 2, y: (t + b) / 2};
 }
 const navIn = (a, b) => a.l >= b.l - 1 && a.r <= b.r + 1 && a.t >= b.t - 1 && a.b <= b.b + 1;
