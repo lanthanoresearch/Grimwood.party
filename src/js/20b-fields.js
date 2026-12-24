@@ -18,7 +18,7 @@ const fldW = (u, v) => [u * FLD.c - v * FLD.s, u * FLD.s + v * FLD.c];
 /* the nearest barn stands where you see it from where you start: over the first field, as far off as the hill lets you
    (the overlook falls away on most sides), never in the way of the sunset in the west */
 function fieldHome(ring) {
-  const r = ring.find(r => r.t == 'barn') || ring.find(r => r.t == 'cabin'); if (!r) return;
+  const r = ring.find(r => r.t == 'barn') || ring.find(r => r.t == 'cabin' || r.t == 'house'); if (!r) return;
   const a0 = atan2(r.z, r.x), e = hRaw(-4, 0) + 1.7; let best = [0, a0];
   for (const o of [0, .3, -.3, .6, -.6]) {
     const a = a0 + o, c = cos(a), s = sin(a); if (c < -.72) continue;

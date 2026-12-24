@@ -5,3 +5,5 @@ The held things (assets/models/gear.bin, gear_c.webp, gear_n.webp; read by src/j
 
 The tractor and the pickup (farm.bin, farm_c.webp, farm_n.webp) are modelled for this game: `python -I make_farm.py <name>` with
 Blender's Python, then `python3 pack2.py <name> <out>`. The silo and the wagon are made in code (src/js/22e-farm.js).
+The farmhouse's furniture (house.bin, house_c.webp, house_n.webp): `python -I make_house.py <models> <out>` on ten Poly Haven models, then
+`python3 pack2.py house <out>`. The house itself is made in code (src/js/02e-house.js).

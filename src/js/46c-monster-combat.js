@@ -82,7 +82,8 @@ function wallHit(a, b) {
       const top = abs(z0 - z1) < 1e-6 && abs(abs(z0) - B.l) < 1e-6 ? roofY(u) : B.h;
       if (y > -.3 && y < top) take(t, face(x0, z0, x1, z1));
     }
-    const tD = segCross(au, aw, bu, bw, -B.door, B.l, B.door, B.l);
+    if (B.porch) for (const [x0, z0, x1, z1, y0, y1] of FARMH_HOLE) { const t = segCross(au, aw, bu, bw, x0, z0, x1, z1); if (t == null) continue; const y = lerp(ay, by, t); if (y > -.3 && y < y0 || y > y1 && y < B.h) take(t, face(x0, z0, x1, z1)) }
+    const tD = B.porch ? null : segCross(au, aw, bu, bw, -B.door, B.l, B.door, B.l);
     if (tD != null) { const y = lerp(ay, by, tD); if (y > 2.1 && y < roofY(lerp(au, bu, tD))) take(tD, face(-B.door, B.l, B.door, B.l)) }
     /* the roof: one end under it, the other over it (where it crosses: halved down to a few cm) */
     const inA = abs(au) < B.w + .3 && abs(aw) < B.l + .3, inB = abs(bu) < B.w + .3 && abs(bw) < B.l + .3;

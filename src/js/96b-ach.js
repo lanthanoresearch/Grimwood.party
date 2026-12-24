@@ -186,6 +186,7 @@ function achLook(N, me, t) {
 /* the places of the map (barns, cabins, wrecks, campsites, lamps) and their roofs, and the water */
 function achPlace(N, me) {
   const P = me.pos, s = structAt(P[0], P[2]);
+  if (s && s.t == 'house' && achD2([s.x, 0, s.z], P) < 8) achGet('e_house');
   if (s && /^(barn|cabin|wreck|camp|lamp)$/.test(s.t) && achD2([s.x, 0, s.z], P) < (s.t == 'barn' ? 6.5 : 8)) {
     achMark('places', s.t); achGet('e_' + s.t);
     const B = typeof HOUSE != 'undefined' && HOUSE[s.t];

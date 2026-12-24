@@ -328,6 +328,7 @@ function buildProps(R, land, sites) {
     }
     if (r.t == 'camp') { const [x, z] = at(-3.4, -3.2); if (free(x, z, 1.4, r)) put('picnic', x, z, r.yaw + .3) }
   }
+  houseProps(R, sites, put, free, slope);   /* the farmhouses' furniture and yard (22f) */
   farmProps(R, sites, put, free, slope);   /* silos, tractors, wagons, pickups (22e) */
   /* landmarks out in the woods */
   const spot = (r0, r1, rad, tries = 60) => {
