@@ -46,8 +46,8 @@ export const BODIES = [['man', {sx: 0, b: 0}], ['woman', {sx: 1, b: 0}], ['heavy
 export const apOf = (g, B, A = {}) => g.E(`(()=>{const{t,...B}=${JSON.stringify({...A, ...B})},a={...AP0,...B};if(t!=null)a.h=hOfTall(1+TALL_SPAN*t,a);return cleanAp(a)})()`);
 /* the shape drawn for a look (12b-build-shape morphOf: uMorph), as lib-body-raster's skin takes it. blink: uBlink */
 export async function morphW(g, ap, blink = 0) {
-  const [m, bell] = await g.E(`(()=>[morphOf(${JSON.stringify(ap)}),[BELLY.y,BELLY.s,BELLY_TIP]])()`);
-  return {w: [m[0], Math.max(m[1], 0), Math.max(-m[1], 0), m[3], blink], y: m[1], z: m[2], bell: [...bell]};
+  const [m, bell, fem] = await g.E(`(()=>[morphOf(${JSON.stringify(ap)}),[BELLY.y,BELLY.s,BELLY_TIP],FEM_SHAPE])()`);
+  return {w: [m[0], Math.max(m[1], 0), Math.max(-m[1], 0), m[3], blink], y: m[1], z: m[2], bell: [...bell], fem};
 }
 /* a body's captured poses, kept in dir (they take the longest to make; delete them when the rig changes) */
 export async function posesOf(g, bn, B, dir, few = false) {

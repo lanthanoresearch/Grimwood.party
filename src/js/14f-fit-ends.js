@@ -17,9 +17,10 @@ function morOf(o, v) {
 }
 /* the envelopes of the bodies at the ends: 'rest' the trunk without the arms (envRest), 'down' as people stand (envDown),
    'neck' and 'neck2' the neck and the tops of the shoulders at rest and with the arms down (the scarf). Cached on F. A
-   coarser level of the body, in slices of 8 mm, is close enough: it is only compared with itself */
+   coarser level of the body, in slices of 8 mm, is close enough: it is only compared with itself.
+   fem: a woman's jacket or coat is cut for her: from the chest it comes in to the waist a little */
 const FIT_KIND = {
-  rest: {y: [.45, 1.6, .008], hang: .06, sel: F => i => F.arm[i] < .2 && F.hand[i] < .02 && !(F.head[i] > .5 && F.P[i * 3 + 1] > 1.5)},
+  rest: {y: [.45, 1.6, .008], hang: .06, fem: .24, sel: F => i => F.arm[i] < .2 && F.hand[i] < .02 && !(F.head[i] > .5 && F.P[i * 3 + 1] > 1.5)},
   down: {y: [.45, 1.6, .008], hang: .1, down: 1, sel: F => i => garUnder(F, i)},
   neck: {y: [1.38, 1.62, .006], hang: 0, sel: F => i => F.arm[i] < .35 && F.hand[i] < .02 && F.P[i * 3 + 1] < 1.585},
 };
@@ -35,7 +36,7 @@ function* endsOf(F, kind) {
       if (K.down) { const [ww, bb] = bodyWB(F, i); let t = 0; q = [0, 0, 0]; for (let j = 0; j < 4; j++) { if (!ww[j]) continue; const m = M[bb[j]], x = m ? add(m3v(m[0], p), m[1]) : p; for (let c = 0; c < 3; c++) q[c] += x[c] * ww[j]; t += ww[j] } q = q.map(x => x / (t || 1)) }
       P[i * 3] = q[0]; P[i * 3 + 1] = q[1]; P[i * 3 + 2] = q[2];
     }
-    out.push({k, w, E: yield* envBuild(F, P, tris, sel, ...K.y, K.hang, 96, 1)});
+    out.push({k, w, E: yield* envBuild(F, P, tris, sel, ...K.y, w && k == 0 && K.fem || K.hang, 96, 1)});
   }
   return C[kind] = {base: out[0].E, ends: out.slice(1)};
 }

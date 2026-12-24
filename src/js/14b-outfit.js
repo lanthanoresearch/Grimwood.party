@@ -175,6 +175,7 @@ function obBytes(o) {
     u8[q + 20 + top] += 255 - s;   // what rounding left over, to the biggest (a zero would wrap round to 255 and fling the vertex away)
     u8[q + 40] = clamp(o.d[i * 2]) * 255; u8[q + 41] = clamp(o.d[i * 2 + 1]) * 255;
     const hg = o.hg.get(i); if (hg) hangBytes(i8, u8, q, hg);
+    if (o.fn) for (let k = 0; k < 3; k++) i8[q + 32 + k] = clamp(round(o.fn[i * 3 + k] * FEM_N), -127, 127);
     if (o.br.has(i)) u8[q + 39] = clamp(o.br.get(i)) * 255;
     const mx = o.mX.get(i), mb = o.mB && o.mB.get(i);
     if (mx) for (let k = 0; k < 15; k++) m16[i * 15 + k] = round(mx[k]);
@@ -199,6 +200,29 @@ function obNormalsOf(o, tri, verts) {
     for (const v of [a, b, c]) if (on[v / 3]) { acc[v] += fx; acc[v + 1] += fy; acc[v + 2] += fz }
   }
   for (const v of verts) { const x = acc[v * 3], y = acc[v * 3 + 1], z = acc[v * 3 + 2], l = Math.hypot(x, y, z) || 1; o.n[v * 3] = x / l; o.n[v * 3 + 1] = y / l; o.n[v * 3 + 2] = z / l }
+}
+
+/* how each vertex of a garment turns when a woman wears it (o.fn): the chest under a coat is seen by its light, not only by
+   its outline. The light a mesh has comes from its shape on the average man; the difference is worked out here once */
+function* obFem(o) {
+  const n = o.mat.length, P = o.p, I = o.ix, Q = new Float32Array(n * 3), A = new Float32Array(n * 3), B = new Float32Array(n * 3), s = bodyMor(), D = new Float32Array(n * 3);
+  for (let v = 0; v < n; v++) {
+    if ((v & 1023) == 0 && outLate()) yield;
+    const x = o.mX.get(v), b = x ? null : (o.mB && o.mB.get(v)) || (o.m[v] >= 0 ? [o.m[v]] : []);
+    for (let k = 0; k < 3; k++) { let t = 0; if (x) t = x[k]; else if (b.length) { for (const j of b) t += s[j * 15 + k]; t /= b.length } Q[v * 3 + k] = P[v * 3 + k] + t * 1e-4 }
+  }
+  for (const [X, Y] of [[P, A], [Q, B]]) for (let t = 0; t < I.length; t += 3) {
+    if ((t & 6143) == 0 && outLate()) yield;
+    const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], wx = X[c] - X[a], wy = X[c + 1] - X[a + 1], wz = X[c + 2] - X[a + 2];
+    const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx;
+    Y[a] += x; Y[a + 1] += y; Y[a + 2] += z; Y[b] += x; Y[b + 1] += y; Y[b + 2] += z; Y[c] += x; Y[c + 1] += y; Y[c + 2] += z;
+  }
+  for (let v = 0; v < n; v++) {
+    const q = v * 3, y = P[q + 1]; if (y < .85 || y > 1.5) continue; if ((v & 1023) == 0 && outLate()) yield;
+    const la = hypot(A[q], A[q + 1], A[q + 2]), lb = hypot(B[q], B[q + 1], B[q + 2]); if (la < 1e-12 || lb < 1e-12) continue;
+    const k = smooth(.85, .95, y) * smooth(1.5, 1.44, y); for (let j = 0; j < 3; j++) D[q + j] = (B[q + j] / lb - A[q + j] / la) * k;
+  }
+  o.fn = D;
 }
 
 /* ---------- a layer made of the body's own surface ----------
@@ -709,6 +733,7 @@ function* outfitGen(A, fine) {
     const cl = [...o.cv], secs = yield* scarfMesh(o, F, ER, ov); yield* rideOn(o, secs, cl);
   }
   yield;
+  yield* obFem(o);
   const cov = yield* coverGen(F, o.under, fine), r = obPack(o); r.cov = cov; return r;
 }
 /* the outfit to draw: the fine one near the camera once built (asked for here), else the light one */

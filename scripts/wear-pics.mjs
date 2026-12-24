@@ -16,7 +16,7 @@ for (let i = 0; i < L.length; i++) {
   for (let q = 0; q < W * H; q++) {
     if (F.id[q] < 0) continue; const p = S[F.id[q]], t = F.tri[q], u = F.u[q], v = F.v[q], w = 1 - u - v, N = [0, 1, 2].map(k => p.N[p.ix[t] * 3 + k] * u + p.N[p.ix[t + 1] * 3 + k] * v + p.N[p.ix[t + 2] * 3 + k] * w);
     let d = N[0] * Lt[0] + N[1] * Lt[1] + N[2] * Lt[2]; if (N[0] * D[0] + N[1] * D[1] + N[2] * D[2] > .15) d *= -.4; d = .22 + .78 * Math.max(0, d);
-    let c = COL[p.n]; if (p.n == 'body') { const y = p.u8 && new DataView(p.u8.buffer, p.u8.byteOffset).getInt8(p.ix[t] * 44 + 28); if (y > 0) c = [92, 118, 186]; const m = p.u8[p.ix[t] * 44 + 16]; if (m == 1) c = [250, 250, 250] }
+    let c = COL[p.n]; if (p.n == 'body') { const y = p.u8 && new DataView(p.u8.buffer, p.u8.byteOffset).getInt8(p.ix[t] * 44 + 28); if (y > 0) c = [92, 118, 186]; else { const dv = new DataView(p.u8.buffer, p.u8.byteOffset), o = p.ix[t] * 44; if (dv.getInt8(o + 30) > 0) c = [80, 56, 40]; else if (dv.getInt8(o + 29) > 0) c = [104, 92, 74] } const m = p.u8[p.ix[t] * 44 + 16]; if (m == 1) c = [250, 250, 250] }
     const o = ((Y + Math.floor(q / W)) * cols * W + X + q % W) * 3; for (let k = 0; k < 3; k++) out[o + k] = c[k] * d;
   }
 }

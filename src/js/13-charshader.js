@@ -32,6 +32,8 @@ void main(){
  vec3 n=cN.xyz;
  /* a belly turns towards the ground below its middle and up above it (12b-build-shape) */
  if(uMorph.y>0.&&uKind<2&&uFace<.5/* (a near person's own shape brings its own normals, 16b) */){float v=(cP.y-${BELLY.y.toFixed(3)})/${BELLY.s.toFixed(3)};n.y+=uMorph.y*${BELLY_TIP.toFixed(3)}*v*exp(-v*v)*max(n.z,0.)*smoothstep(.215,.05,abs(cP.x))*(uKind==1?cM.w:1.);n=normalize(n);}
+ /* and a woman's chest and waist catch the light as what they are, on the far body and on whatever is worn over it */
+ if(uMorph.x>0.&&uFace<.5){if(uKind==1)n=normalize(n+cB.xyz*(uMorph.x/${FEM_N}.));else if(uKind==0&&cM.x==0.){${femTipGLSL()}}}
  if(uKind==0&&cM.x*255.<4.5){
   /* hair, beards and coverings sit on the skin: push the surface out where they are */
   float FU=${HUMF.toFixed(4)};

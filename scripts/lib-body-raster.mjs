@@ -16,6 +16,11 @@ export function skin(m, B, mw, tuck = null, hang = null) {
     if (mo) for (let k = 0; k < 5; k++) { const w = Wm[k] * (k == 1 || k == 2 ? fk : 1); if (!w) continue; x += mo[i * 15 + k * 3] * 1e-4 * w; y += mo[i * 15 + k * 3 + 1] * 1e-4 * w; z += mo[i * 15 + k * 3 + 2] * 1e-4 * w }
     let nx = i8[i * 44 + 12] / 127, ny = i8[i * 44 + 13] / 127, nz = i8[i * 44 + 14] / 127;
     if (fat > 0 && bell) { const v = (y0 - bell[0]) / bell[1]; ny += fat * bell[2] * v * Math.exp(-v * v) * Math.max(nz, 0) * sm(.215, .05, Math.abs(x0)) * (m.lods ? 1 : u8[i * 44 + 19] / 255); const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l }
+    if (Wm[0] && mw.fem && !m.near) {/* a woman's chest and waist (12b femTipGLSL; on clothes: 14b obFem) */
+      if (!m.lods) { for (const [j, q] of [[0, 32], [1, 33], [2, 34]]) { const d = i8[i * 44 + q] / 64 * Wm[0]; if (j == 0) nx += d; else if (j == 1) ny += d; else nz += d } }
+      else if (!u8[i * 44 + 16]) { const F = mw.fem, s = y0 > F.y ? F.up : F.down, v = (y0 - F.y) / s, ax = Math.abs(x0), t = Math.min(1, Math.max(0, (F.x1 - ax) / (F.x1 - F.x0))), b = F.bust * Math.exp(-v * v) * Math.max(nz, 0), wv = (y0 - F.wy) / F.ws; const ax_ = Math.abs(nx); nx += Wm[0] * Math.sign(x0) * b * 6 * t * (1 - t) / (F.x1 - F.x0); ny += Wm[0] * (b * 2 * v / s * t * t * (3 - 2 * t) - 2 * F.waist / F.ws * wv * Math.exp(-wv * wv) * ax_ * (ax < .24 ? 1 : 0)) }
+      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    }
     if (tuck && tuck[i]) { const t = tuck[i]; x -= nx * t; y -= ny * t; z -= nz * t }
     let px = 0, py = 0, pz = 0, qx = 0, qy = 0, qz = 0;
     for (let k = 0; k < 4; k++) {
