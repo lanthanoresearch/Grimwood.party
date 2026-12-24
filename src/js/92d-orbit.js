@@ -36,7 +36,7 @@ function orbLip(e) {
   return {a: [c * r, q.y + .55, s * r], y: atan2(c, s)};
 }
 function orbSee(S, fly) {
-  const a = S.a, W = S.e && S.e.rig && S.e.rig.w, k = S.e && S.e.mon ? 1.8 : 1, inn = fly && enIn(a[0], a[2]), d = OC.c;
+  const a = S.a, W = S.e && S.e.rig && S.e.rig.w, k = S.e && S.e.mon ? 1.8 : 1, inn = fly && typeof enIn == 'function' && enIn(a[0], a[2]), d = OC.c;
   const lie = S.lying && W && W.pel ? ORB_BODY.map(q => W[q]).filter(Boolean) : null;
   if (lie && S.e.mon) lie.push(mix3(W.pel, W.knL, .5), mix3(W.pel, W.knR, .5), mix3(W.che, W.haL, .5), mix3(W.che, W.haR, .5));
   CAMV.see = {p: [a[0], a[1], a[2], (fly ? lerp(.95, 4.2, smooth(4, 34, d)) : .95) * k], k: [fly ? inn ? 2.6 : .7 : (S.e && S.e.torn ? .9 : .4) * k, fly ? inn ? 2.4 : .9 : 0, terrainH(a[0], a[2]) + .3], lie, meter: 0};
@@ -79,6 +79,7 @@ function orbZoom(f) { OC.dT = clamp(OC.dT * f, OC.d0, OC.d1); OC.turned = 1 }
 /* one frame, looking at S: [camera, direction] */
 function orbStep(dt, S) {
   if (OC.fly) return orbFlight(dt);
+  OC.e = S.e;
   OC.up = S.up ?? ORB_UP; OC.pT = min(OC.pT, OC.up);
   OC.d0 = S.near; OC.d1 = S.far; OC.dT = clamp(OC.dT, OC.d0, OC.d1);
   /* let go in the middle of a turn: it runs out softly */
@@ -86,6 +87,19 @@ function orbStep(dt, S) {
   const f = 1 - exp(-13 * dt); OC.y += (OC.yT - OC.y) * f; OC.p += (OC.pT - OC.p) * f; OC.d *= pow(OC.dT / OC.d, 1 - exp(-9 * dt));
   OC.aim = mix3(OC.aim, S.a, 1 - exp(-10 * dt));
   const v = orbPlace(dt, S.near); if (S.e) orbSee(S); return v;
+}
+/* never inside somebody else (the creature walking up to the person you watch, someone standing behind them): the lens
+   stands in front of them, or behind them when there is no room in front */
+function orbFolk(a, D, c, near) {
+  for (const o of G.ents) {
+    if (o === OC.e || o.out || o.state == 'dead' || !o.pos) continue;
+    const R = o.mon ? 1.55 : .55, x = o.pos[0] - a[0], z = o.pos[2] - a[2], l2 = D[0] * D[0] + D[2] * D[2]; if (x * x + z * z > (c + 3) * (c + 3)) continue;
+    const y = a[1] - D[1] * c - o.pos[1]; if (y < -.3 || y > (o.mon ? 3.6 : 2.1) || l2 < 1e-4) continue;
+    /* where the line back from the person to the lens goes into them and comes out again */
+    const b = -(x * D[0] + z * D[2]) / l2, q = b * b - (x * x + z * z - R * R) / l2; if (q <= 0) continue;
+    const t0 = b - sqrt(q), t1 = b + sqrt(q); if (c > t0 && c < t1) c = t0 > near * .7 ? t0 : t1;
+  }
+  return c;
 }
 /* where it can really stand: pulled in by what is behind it, and over the top of it when there is no room at all */
 function orbPlace(dt, near) {
@@ -97,6 +111,7 @@ function orbPlace(dt, near) {
   /* in at once (it must not go through things), out again without hurry; a look to both sides starts it early */
   for (const s of [-.22, .22]) r = min(r, max(r * .72, orbRoom(OC.aim, orbDir(OC.y + s, max(ORB_DN, OC.p + OC.pp)), OC.d)) + .5);
   OC.c = r < OC.c ? max(damp(OC.c, r, 16, dt || 1), min(OC.c, r)) : damp(OC.c, r, 3.2, dt || 1);
+  OC.c = orbFolk(OC.aim, D, OC.c, near);
   const hard = orbRoom(OC.aim, D, OC.c); if (hard < OC.c) OC.c = max(.5, hard);
   const cam = madd(OC.aim, D, -OC.c), w = waterAt(cam[0], cam[2]), g = max(terrainH(cam[0], cam[2]) + .22, w != null ? w + .12 : -1e9);
   if (cam[1] < g) cam[1] = g;
@@ -130,4 +145,113 @@ function orbFlight(dt) {
   CAMV.hide = null; CAMV.nearR = lerp(2.4, 7, smooth(3, 14, d));   // down through the branches: they part before the lens
   if (F.t >= F.T) { OC.fly = null; OC.yT = OC.y; OC.pT = OC.p = B.p; OC.dT = B.d; OC.pp = 0; const f = F.done; f && f() }
   return [cam, norm(sub(OC.aim, cam))];
+}
+
+/* ---------- watching the others: dead, or out of the woods ----------
+   The same camera, on whoever is watched. The mouse, a drag, the right stick turn it (they move IN.yaw and IN.pitch as in
+   play: 86 look); wheel, pinch and triggers zoom. Two arrows at the edges of the screen (touch), Left and Right or your
+   own keys for them, or the bumpers go to the one before and the next one: always through the same people in the same
+   order, past whoever is gone. A tap anywhere else does nothing. */
+const WTCH = {gone: null, t: 0, sig: '', out: 0, ot: 0, rise: 0, p: 0};
+const watching = () => !!(G.phase == 'play' && G.me && !alive(G.me) && !G.winner && (G.me.out || (G.me.deadT || 0) > 1.2));
+/* everyone there is to watch, in the one order the arrows follow: the people as they came, then the creatures */
+function specAll() {
+  const me = G.me, sm = G.setup && (G.setup.solo || G.setup.opt.specM !== false) || me && me.mon;
+  const V = G.ents.filter(x => x !== me && (!x.mon || sm));
+  return [...V.filter(x => !x.mon), ...V.filter(x => x.mon)];
+}
+/* those still there; nobody left: your own body, if there is one */
+function specList() { const L = specAll().filter(alive); return L.length ? L : G.me && !G.me.out ? [G.me] : [] }
+/* who is watched now. Your own body first; got out: the place you left from (and nothing else if that ends the night:
+   never a jump to the creature far away), then whoever is nearest to it. Someone who dies or gets out
+   is watched a moment longer, then the next one */
+function specOf() {
+  const me = G.me; let e = CAMV.who == null ? null : G.ents.find(x => x.id == CAMV.who);
+  if (me && me.out) {
+    if (WTCH.out !== me.out) { WTCH.out = me.out; WTCH.ot = T0; CAMV.who = me.id; OC.on = 0; OC.who = null; e = me }
+    if (e === me && (G.winner || MADE.on || T0 - WTCH.ot < 2.6)) return me;
+  }
+  if (G.winner && e) return e;
+  if (!e || e === me && me.out) {
+    e = me && !me.out ? me : specList().sort((a, b) => !!a.mon - !!b.mon || dist2(a.pos, me.pos) - dist2(b.pos, me.pos))[0] || me;
+    CAMV.who = e && e.id; WTCH.gone = null;
+  }
+  if (!e || e === me || alive(e)) { WTCH.gone = null; return e }
+  if (WTCH.gone != e.id) { WTCH.gone = e.id; WTCH.t = T0 }
+  else if (T0 - WTCH.t > 3.6) { specGo(1); return G.ents.find(x => x.id == CAMV.who) || e }
+  return e;
+}
+/* n = 1 the next one, -1 the one before */
+function specGo(n) {
+  const A = specAll(), L = specList(), m = A.length; if (!L.length) return;
+  let i = A.findIndex(x => x.id == CAMV.who); if (i < 0) i = n > 0 ? -1 : m;
+  let e = L[0]; for (let k = 0; k < m; k++) { i = (i + n + m) % m; if (alive(A[i])) { e = A[i]; break } }
+  CAMV.who = e.id; CAMV.bp = null; CAMV.y = null; CAMV.h = null; WTCH.gone = null;
+}
+function specCam(e, dt) {
+  /* falling off the edge of the world, or gone over it: that view is its own (21c). Whoever is next is a blink away */
+  if (!e.out && rimOver(e.pos, e.ground || e.state == 'dead' ? 1.5 : .3)) { const v = camFor(e, dt); Object.assign(OC, {on: 1, who: e.id, aim: [...e.pos], fly: null, y: IN.yaw, p: clamp(IN.pitch, ORB_DN, ORB_UP), hold: 0}); return v }
+  /* gone from the woods: the place they left from */
+  const S = e.out ? {e: null, a: OC.on ? OC.aim : [e.pos[0], terrainH(e.pos[0], e.pos[2]) + 1.1, e.pos[2]], near: 1.25, far: 8.5, d: 3.6, p: -.2} : orbSubject(e);
+  if (e.out && OC.who == null) S.a = [e.pos[0], terrainH(e.pos[0], e.pos[2]) + 1.1, e.pos[2]];
+  if (!OC.on || OC.who == null) {   // from where the camera was as you fell
+    const near = dist(CAMV.pos, S.a) < 14, back = OC.on ? OC.d : near ? clamp(dist(CAMV.pos, S.a), S.near, S.d * 1.2) : S.d;
+    if (!near) specFace(e);
+    orbSet(S.a, IN.yaw, clamp(IN.pitch, ORB_DN, ORB_UP), back); OC.dT = S.d; OC.who = e.id; OC.blink = near ? 0 : .35; WTCH.rise = T0 + 1.8; WTCH.p = IN.pitch;
+  }
+  else if (OC.who != e.id) {   // someone else: a glide when they are near, else a blink
+    const far = dist(OC.aim, S.a) > 26 || S_calm(); OC.who = e.id; OC.dT = S.d;
+    if (far) { specFace(e); OC.y = IN.yaw; OC.p = IN.pitch; OC.aim = [...S.a]; OC.blink = .35; OC.c = OC.d = S.d }
+  }
+  /* the first moments: up from the ground, to where it can be seen how they lie (unless you are already looking about) */
+  if (T0 < WTCH.rise) { if (abs(IN.pitch - WTCH.p) > .02) WTCH.rise = 0; else if (IN.pitch > S.p) WTCH.p = IN.pitch = damp(IN.pitch, S.p, 2.4, dt) }
+  OC.yT = OC.y + wrapA(IN.yaw - OC.y); IN.pitch = OC.pT = clamp(IN.pitch, ORB_DN, ORB_UP); OC.vy = OC.vp = 0; OC.hold = 1;
+  OC.blink = max(0, (OC.blink || 0) - dt); CAMV.ai = 0;
+  return orbStep(dt, S);
+}
+/* a first look at somebody: over their shoulder, the way they are looking */
+function specFace(e) { if (e.look != null) IN.yaw = wrapA(e.look); IN.pitch = -.2 }
+const S_calm = () => !!(typeof S != 'undefined' && S.calm);
+/* a fade over the jump to someone far away */
+const specFade = () => 1 - smooth(0, .35, OC.blink || 0) * .9;
+
+/* the arrows at the edges (touch), and the name between them: who it is and which of how many, with the keys or buttons
+   that go to the next one for whatever is being played with */
+{ const mk = (id, n, label) => { const b = el('button', 'edgeb'); b.id = id; b.type = 'button'; b.hidden = true; b.setAttribute('aria-label', label); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (n < 0 ? 'M15 4 7 12l8 8' : 'M9 4l8 8-8 8') + '"/></svg>'; b.onclick = () => { if (watching()) specGo(n) }; document.body.append(b) };
+  mk('spP', -1, 'The one before'); mk('spN', 1, 'The next one');
+  const l = el('div', 'spl'); l.id = 'spL'; l.hidden = true; l.setAttribute('aria-live', 'polite');
+  l.innerHTML = '<small></small><div><kbd></kbd><b></b><kbd></kbd></div><span></span>'; document.body.append(l) }
+function specHud() {
+  const on = watching() && !paused && !DLG.on && $('hud') && !$('hud').hidden && $('phP').hidden && !(CAMV.who == G.me.id && (G.me.out || G.me.deadT < 9 && rimOver(G.me.pos))), tc = DEV == 'touch';   // (nothing over the view down the cliff while it lasts: 21c)
+  for (const id of ['spP', 'spN']) if ($(id).hidden == (on && tc)) $(id).hidden = !(on && tc);
+  const l = $('spL'); if (l.hidden == on) l.hidden = !on; if (!on) return;
+  const w = specOf(), L = specList(), i = L.indexOf(w), own = w === G.me;
+  const nm = !w ? '' : own ? 'You' : w.mon ? w.ai || !w.own ? monsters().length < 2 ? 'The monster' : cleanTitle(w.name) : cleanName(w.name) : cleanName(w.name);
+  const sub = !w ? '' : own ? L.length && L[0] !== w ? 'See the others' : '' : w.out ? 'Got out' : !alive(w) ? 'Dead' : (i + 1) + ' of ' + L.length;
+  const pad = DEV == 'pad', arrow = L.length > 1 || L.length && L[0] !== w, k = tc || !arrow ? ['', ''] : pad ? [padName(4), padName(5)] : [keyName(S.keys.left), keyName(S.keys.right)];
+  const sig = [nm, sub, ...k].join('|'); if (sig == WTCH.sig) return; WTCH.sig = sig;
+  l.querySelector('small').textContent = own ? '' : 'Watching'; l.querySelector('b').textContent = nm; l.querySelector('span').textContent = sub;
+  l.querySelectorAll('kbd').forEach((q, j) => { q.textContent = k[j]; q.hidden = !k[j] });
+}
+addEventListener('keydown', e => {
+  if (!watching() || paused || uiBlocked() || typing(e.target) || e.repeat || e.ctrlKey || e.metaKey) return;
+  const n = e.code == 'ArrowRight' || e.code == S.keys.right ? 1 : e.code == 'ArrowLeft' || e.code == S.keys.left ? -1 : 0;
+  if (n) { e.preventDefault(); specGo(n) }
+});
+/* (the mouse: a click is the next one, 85 useDown; the other button the one before) */
+$('c').addEventListener('mousedown', e => { if (e.button == 2 && watching() && !paused && !TOUCH && (document.pointerLockElement == canvas || navigator.webdriver)) specGo(-1) });
+addEventListener('wheel', e => { if (watching() && !paused && !uiBlocked()) orbZoom(exp(clamp(e.deltaY, -120, 120) * .0016)) }, {passive: true});
+/* two fingers: pinch (one finger turns the view, 86) */
+const orbPinch = {m: new Map(), d: 0,
+  down(e) { if (e.target == $('touch')) { this.m.set(e.pointerId, [e.clientX, e.clientY]); this.d = 0 } },
+  move(e) { const p = this.m.get(e.pointerId); if (!p) return; p[0] = e.clientX; p[1] = e.clientY; if (this.m.size != 2) return; const [a, b] = [...this.m.values()], d = hypot(a[0] - b[0], a[1] - b[1]); if (this.d > 0 && d > 0) orbZoom(clamp(this.d / d, .8, 1.25)); this.d = d },
+  up(e) { this.m.delete(e.pointerId); this.d = 0 }};
+for (const [n, f] of [['pointerdown', 'down'], ['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'up']]) $('touch').addEventListener(n, e => { if (f != 'down' || watching()) orbPinch[f](e) }, true);
+/* the controller, while watching (86 padPoll) */
+function specPad(B, was, g, dt) {
+  if (!watching()) return false;
+  const P = i => B[i] && !was[i], T = i => g.buttons[i] ? max(g.buttons[i].value || 0, g.buttons[i].pressed ? 1 : 0) : 0;
+  if (P(5) || P(15)) specGo(1); else if (P(4) || P(14)) specGo(-1);
+  const z = T(7) - T(6); if (abs(z) > .08) orbZoom(exp(-z * 1.6 * dt));
+  return true;
 }

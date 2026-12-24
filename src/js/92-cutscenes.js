@@ -169,6 +169,7 @@ addEventListener('keydown', e => { if (!$('bSkip').hidden && (e.code == 'Escape'
 const RS = {R: null, f: -1, x: 0, z: 0, hist: false}, clk = v => floor(v / 60) + ':' + String(floor(v % 60)).padStart(2, '0'), km = v => fmtDist(v);
 const fate = (p, R) => {
   if (p.out) return 'Got out at ' + clk(p.out);
+  if (notOut(p, R) && !p.aw) return 'Never got out';   // still in the woods when it ended (55-modes)
   if (p.ok && p.aw) return 'Disconnected, but alive';   // frozen where they stood: they walked out of nothing (94c-leave)
   if (p.ok) {
     const a = 2 - p.lb[0] - p.lb[1], l = 2 - p.lb[2] - p.lb[3], L = [];

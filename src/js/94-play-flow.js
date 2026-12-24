@@ -769,14 +769,17 @@ function askLeave(then = leaveGame) {
   const night = G.phase != 'menu' && G.setup && !G.winner;
   /* leaving a night is for good: your person drops dead where they are (94c-leave) */
   const dies = night && n && G.me && alive(G.me) ? 'Your character dies when you leave. ' : '';
-  const text = alone ? (night ? 'This night ends here.' : 'You go back to the main menu.')
+  const kept = night && G.me && G.me.out ? 'You got out, and that stays yours. ' : '';   // (94f-made-it)
+  const text = kept + (alone ? (night ? 'This night ends here.' : 'You go back to the main menu.')
     : n ? dies + 'The game keeps going for the others.' + (LB.host ? ' Someone else will host it.' : '')
-    : 'This will close the entire game.';
+    : 'This will close the entire game.');
+  /* alone, and out of the woods already: the night ends, with its sunrise and results (94f-made-it) */
+  const done = kept && alone; if (done && then === leaveGame) then = () => { MADE.on = 0; endGame('esc') };
   /* the night goes on while it asks (owner msg 124): you stand still, and Stay gives the mouse back to the game */
   IN.d = {}; IN.mx = IN.my = 0;
   const stay = () => { dlgClose(true); if (night && playing() && !paused) lockPtr() };
   /* keys and controllers start on Stay: a reflex press of Enter or A must not quit the game */
-  dlgOpen({title: 'Leave the game?', text, buttons: [['Stay', 'txt', stay], ['Leave', 'big', () => { then() }]], cancel: stay, cls: 'ask leave', focus: 0});
+  dlgOpen({title: done ? 'End the night?' : 'Leave the game?', text, buttons: [['Stay', 'txt', stay], [done ? 'End the night' : 'Leave', 'big', () => { then() }]], cancel: stay, cls: 'ask leave', focus: 0});
 }
 
 /* the host left and the server picked us: we run the game from here on, from what we already have.

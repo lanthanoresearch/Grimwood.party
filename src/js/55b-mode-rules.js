@@ -84,9 +84,11 @@ function lateRuleOK() {
 
 /* ---------- a night whose people are all done ----------
    Without a length, a night of Escape or Objectives could go on for ever with everyone who is really there out or dead
-   and a bot (or someone disconnected) still wandering about. A minute after the last person is done, it is over. */
+   and a bot (or someone disconnected) still wandering about. While somebody who got out is still here to watch them, it
+   goes on until each of the others is out or dead, for eight minutes at the most (they can end it: 94f-made-it); with
+   nobody here to watch, a minute. */
 function allDone(H) {
   const D = G.md, R = H.filter(h => h.own && !h.away);
   if (!H.some(h => h.out) || !R.length && !H.some(h => h.own) || R.some(h => alive(h) && !h.out)) { D.over = 0; return false }
-  D.over = D.over || G.t; return G.t - D.over > 60;
+  D.over = D.over || G.t; return G.t - D.over > (R.some(h => h.out) ? 480 : 60);
 }

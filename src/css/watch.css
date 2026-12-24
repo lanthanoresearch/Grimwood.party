@@ -1,0 +1,25 @@
+/* ===== watching the others (92d-orbit), and You made it (94f-made-it) ===== */
+.edgeb{position:fixed;z-index:4;top:50%;transform:translateY(-50%);width:64px;height:112px;display:grid;place-items:center;padding:0;border:0;color:var(--ink);opacity:.78;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .15s,background-color .15s}
+.edgeb[hidden]{display:none}
+.edgeb svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #000)}
+#spP{left:0;padding-left:var(--sl);width:calc(64px + var(--sl));border-radius:0 14px 14px 0;background:linear-gradient(90deg,rgba(6,8,7,.6),rgba(6,8,7,.12))}
+#spN{right:0;padding-right:var(--sr);width:calc(64px + var(--sr));border-radius:14px 0 0 14px;background:linear-gradient(270deg,rgba(6,8,7,.6),rgba(6,8,7,.12))}
+.edgeb:active{opacity:1;background-color:rgba(232,105,43,.35)}
+/* who it is, at the bottom between the arrows */
+.spl{position:fixed;left:50%;bottom:calc(26px + var(--sb));transform:translateX(-50%);z-index:3;pointer-events:none;display:grid;justify-items:center;gap:3px;max-width:min(520px,calc(100vw - 150px));text-align:center;text-shadow:0 1px 3px #000,0 0 14px rgba(0,0,0,.8)}
+.spl[hidden],.spl [hidden]{display:none}
+.spl small{font:600 11px/1.1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--em2)}
+.spl small:empty,.spl span:empty{display:none}
+.spl div{display:flex;align-items:center;gap:14px;max-width:100%}
+.spl b{font:400 clamp(21px,3.4vh,30px)/1.1 var(--serif);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spl::before{content:'';position:absolute;z-index:-1;inset:-14px -46px -16px;background:radial-gradient(closest-side,rgba(6,8,7,.62),rgba(6,8,7,0))}
+.spl span{font:600 var(--fs-s)/1.2 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+.spl kbd{flex:none;font:600 var(--fs-xs)/1 var(--sans);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:4px;padding:4px 8px;background:rgba(6,8,7,.45)}
+@media (max-height:500px){.spl{bottom:calc(12px + var(--sb))}}
+/* Hunt: the monster's life is at the bottom; the name stands over it */
+#hud:has(#mlb:not([hidden]))~.spl{bottom:calc(64px + var(--sb))}
+/* got out: the woods stay in sight behind the question */
+.dlgw:has(.made){background:rgba(4,6,5,.42);backdrop-filter:none;-webkit-backdrop-filter:none}
+.dlg.made{border-color:rgba(232,105,43,.5)}
+.dlg.made h2{font:400 clamp(28px,5vh,40px)/1.05 var(--serif)}
+.dlg.made #dlgR{justify-content:flex-start}

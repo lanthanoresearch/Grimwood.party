@@ -203,7 +203,7 @@ function modeStep(dt) {
   let ch = 0;
   if (S.k == 'fire') S.T.forEach((x, i) => { const r = reg(x.ri[0], x.ri[1]); if (!D.d[i] && r && r.lit === G.setup) { D.d[i] = 1; ch = 1; modeSend({e: 'done', i}) } });
   if (S.k == 'reach') for (const h of hunters()) {
-    if (!alive(h) || h.kst || h.state == 'held') continue;
+    if (!alive(h) || h.kst || h.state == 'held' || h.state == 'pinned') continue;   // (not out of its hands, nor from under it)
     S.T.forEach((x, i) => { if (dist2(x.p, h.pos) < 6) { if (S.esc) escape(h); else if (!D.d[i]) { D.d[i] = 1; ch = 1; modeSend({e: 'done', i, by: h.id}) } } });
   }
   if ((S.k == 'wait' || S.k == 'board') && !D.wt) D.wt = G.t + S.w;
@@ -294,7 +294,7 @@ function respawnSpot() {
 function replaceEnt(old, e) {
   const i = G.ents.indexOf(old); if (i >= 0) G.ents[i] = e; else G.ents.push(e);
   if (G.me === old) { G.me = e; IN.yaw = e.look; IN.pitch = 0 }
-  if (CAMV.who == old.id) CAMV.who = null;
+  if (CAMV.who == old.id && G.me === e) CAMV.who = null;   // (somebody you watch who comes back stays the one you watch)
   if (typeof NSY != 'undefined') { NSY.A && NSY.A.delete(e.id); if (G.host) NSY.full = 1 }
 }
 function respawnH(h) {
@@ -652,8 +652,15 @@ function modeHead(R) {
   const id = R.md && R.md.m; if (!id) return null;
   if (R.w == 'last') return R.P.filter(p => p.ok).length > 1 ? 'Last ones standing' : 'Last one standing';
   if (id == 'classic') return null;
-  return ({esc: 'They got out', time: 'The hunt failed', lost: id == 'night' ? 'The night had you all' : 'Nobody got out', people: id == 'hunt' ? 'They hunted it down' : null, dawn: id == 'night' ? 'Morning' : null}[R.w]) || null;
+  return ({esc: outHead(R), time: 'The hunt failed', lost: id == 'night' ? 'The night had you all' : 'Nobody got out', people: id == 'hunt' ? 'They hunted it down' : null, dawn: id == 'night' ? 'Morning' : null}[R.w]) || null;
 }
+/* who got out of Escape or Objectives: you, all of you, some of you */
+function outHead(R) {
+  const o = R.P.filter(p => p.out), me = R.P.find(p => p.id == R.me);
+  return o.length == R.P.length && o.length > 1 ? 'Everyone got out' : me && me.out ? 'You got out' : me ? 'They got out without you' : 'They got out';
+}
+/* did they mean to get out, and did not? (Escape, and Objectives where somebody made it) */
+const notOut = (p, R) => !!(R && R.w != 'people' && R.md && (R.md.m == 'reach' || R.md.m == 'obj') && p.ok && !p.out);
 function modeLine(R) {
   const id = R.md && R.md.m; if (!id) return null;
   if (R.w == 'last') { const W = R.P.filter(p => p.ok).map(p => cleanName(p.n) || 'Someone'), l = W.pop() || 'Someone'; return (W.length ? W.join(', ') + ' and ' + l : l) + ' outlasted everyone, after ' + clk(R.t) + '.' }

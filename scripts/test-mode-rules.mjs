@@ -68,7 +68,9 @@ for (const [n, nb] of [[8, 0], [6, 1], [8, 2]]) {
 night({mode: 'obj', goals: 3, seed: 'late'}); E('G.md.st=G.mp.S.length-1'); ok(!E('modeLateOK()'), 'objectives: nobody comes in for the last one only');
 
 /* ---------- Escape, no length: over when everyone real is done ---------- */
-night({mode: 'reach'}); ok(E('G.inf'), 'escape has no length'); E(`escape(G.me)`); ok(run(30) == '', 'you are out, bots still in the woods: it goes on for a while'); E(`for(const h of hunters())h.life=100`); run(40); ok(E('G.winner') == 'esc', '  and is over a minute later (' + E('G.winner') + ')');
+night({mode: 'reach'}); ok(E('G.inf'), 'escape has no length'); E(`escape(G.me)`); ok(run(30) == '', 'you are out, bots still in the woods: it goes on for a while'); E(`for(const h of hunters())h.life=100`); ok(run(40) == '', '  and longer while you are there to watch them');
+E('G.md.over-=400'); run(20); ok(E('G.winner') == 'esc', '  eight minutes at the most (' + E('G.winner') + ')');
+night({mode: 'reach'}); E(`escape(G.me);G.me.away=1`); run(30); E(`for(const h of hunters())h.life=100`); run(40); ok(E('G.winner') == 'esc', '  with nobody there to watch, a minute (' + E('G.winner') + ')');
 
 /* ---------- the monster's power, on and off ---------- */
 for (const on of [true, false]) {
