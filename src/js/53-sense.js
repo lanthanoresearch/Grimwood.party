@@ -122,8 +122,8 @@ function senseSee(v, h) {
   const S = senseShape(h), L = senseLight(h), own = h.mon ? h.tool && h.tool.lit : h.lt && h.lt.lit;
   /* how far the eye reaches in that light: a few metres in the dark, ~35 m under a clear moon, far by a lamp */
   let Le = L;
-  if (v.nvg) Le = nvgLight(Le, senseMoon(h.pos));
-  Le += .8 * wxAt().fl;/* a flash of lightning shows them for a blink */
+  if (gogOn(v)) Le = nvgLight(Le, senseMoon(h.pos));
+  Le += .8 * wxAt().fg;/* a flash of lightning shows them for a blink */
   const far = wxSee();/* fog and heavy rain shorten sight, for players on the screen and for AI here (31b) */
   /* a person's own eyesight: the feat, dark lenses, and how much they see over (39-stats) */
   let R = seeReach(Le) * (v.mon ? MON_EYES : statOf(v, 'sight')) * far;

@@ -8,7 +8,7 @@
 
 /* older saves, and anything a page could have stored: only what the lobby offers */
 if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
-SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET);
+SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET);
 if (!WAKES.includes(+SET.wake)) SET.wake = 0;
 HOLD.mode = 'This game does not let anyone in once a night is on. You will be in for the next one.';
 HOLD.half = 'It is too late to come into this night. You will be in for the next one.';
@@ -22,8 +22,9 @@ function modesUI(c, al) {
   const id = MODES[c.mode] ? c.mode : 'classic', M = MODES[id];
   pressed('sMode', id); pressed('sWake', c.wake || 0);
   $('modeD').textContent = M.d;
-  /* the one choice that belongs to this mode, always in the same place (Escape has none) */
-  $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals';
+  /* the one choice that belongs to this mode, always in the same place */
+  $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals'; $('flareRow').hidden = M.own != 'flares';
+  for (const b of $('sFlares').querySelectorAll('button')) { const F = FLARES[b.dataset.v], t = fmtDist((F[1] + F[2]) / 2), s = b.querySelector('small'); if (s.textContent != t) s.textContent = t }   // (in the units they like)
   { const b = $('ownBox'); if (b.dataset.m && b.dataset.m != id) { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new') } b.dataset.m = id }   // another mode: what belongs to it lights up
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const lateOff = !M.late, t = $('tLate');
@@ -108,7 +109,7 @@ Net.on.kicked = m => {
 };
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
-const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'wake', 'max', 'mon', 'who', 'fill', 'open', 'late', 'name', 'opt'];
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'max', 'mon', 'who', 'fill', 'open', 'late', 'name', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return s }
 function presetSum(s) {
@@ -132,7 +133,7 @@ function presetLoad(p) {
   const s = p.s || {};
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
-  SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); if (!WAKES.includes(+SET.wake)) SET.wake = 0;
+  SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKES.includes(+SET.wake)) SET.wake = 0;
   SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = clamp(round(+SET.mon || 1), 1, MON_MAX); SET.pick = [];
   if (LB.solo && SET.who == 'pick') SET.who = 'rand';
   SET.opt = {...SET_DEF.opt, ...amtUp({...(SET.opt && typeof SET.opt == 'object' ? SET.opt : {})})};
@@ -178,7 +179,7 @@ const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, 
 function pubOn(n) {
   setKeep();
   const g = pubGame(n); LB.pub = 1; LB.pn = g.n;
-  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, last: g.last, goals: g.goals, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard}});
+  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, last: g.last, goals: g.goals, flares: 2, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard}});
 }
 function pubOff() { setMine(); LB.pub = 0; clearTimeout(pubFind.t) }
 /* Play > The public game: the server says where to go */

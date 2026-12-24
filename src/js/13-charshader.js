@@ -86,7 +86,7 @@ vec3 mapG(vec2 u,vec2 sl,vec3 Ng){vec3 dx=dFdx(vP),dy=dFdy(vP);vec2 ux=dFdx(u),u
  vec3 g=-((r1*ux.x+r2*uy.x)*sl.x+(r1*ux.y+r2*uy.y)*sl.y)/(abs(dt)<1e-14?1e-14:dt);return g*min(1.,1.2/max(.001,length(g)))*smoothstep(.04,.25,dot(Ng,normalize(uCam-vP)));}/* (nothing at the very rim, where one pixel spans the whole fold) */
 /* anisotropic highlight for hair: strands run along T */
 vec3 hairSpec(vec3 P,vec3 T,vec3 A,float sh){vec3 V=normalize(uCam-P);vec3 o=vec3(0);
- {vec3 H=normalize(V+uSunD);float th=dot(T,H);float s=pow(max(0.,sqrt(max(0.,1.-th*th))),70.)*.05+pow(max(0.,sqrt(max(0.,1.-pow(dot(T,normalize(H+T*.25)),2.)))),24.)*.06*length(A)*1.4;if(uSunS>.5)o+=uSunC*s*sh*wxMoon(P)*shSun(P,normalize(vN));/* only as much moon as gets through the clouds and the trees */}
+ {vec3 H=normalize(V+uSunD);float th=dot(T,H);float s=pow(max(0.,sqrt(max(0.,1.-th*th))),70.)*.05+pow(max(0.,sqrt(max(0.,1.-P2(dot(T,normalize(H+T*.25)))))),24.)*.06*length(A)*1.4;if(uSunS>.5)o+=uSunC*s*sh*wxMoon(P)*shSun(P,normalize(vN));/* only as much moon as gets through the clouds and the trees */}
  lKn(P);for(int i=0;i<uNL;i++){if(i>3)break;vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;L=normalize(L);float at=lAt(i,d2,r);vec3 H=normalize(V+L);float th=dot(T,H);float s=pow(max(0.,sqrt(max(0.,1.-th*th))),70.)*.10;o+=uLC[i]*at*s*max(0.,dot(normalize(vN),L)+.3);}
  return o;}
 void main(){
@@ -158,7 +158,7 @@ void main(){
     A*=in_*(ut?mix(.55,1.,smoothstep(11.,3.,h)):mix(.45,1.,smoothstep(7.,1.5,h)));ao*=in_;sp*=in_;}
    else{/* the tongue: soft, a line down its middle, paler towards the tip, dark at the sides and at the root */
     in_=mix(.05,.75,op)*smoothstep(.0185,.0085,abs(p.x))*smoothstep(.078,.128,p.z);
-    A=mix(vec3(.23,.070,.062),vec3(.33,.125,.110),smoothstep(.10,.13,p.z))*(.82+.36*v3(p*1300.))*(1.-.35*exp(-pow(p.x/.0014,2.)));A*=in_;ao*=in_;R=.38;sp=.07*in_;g=nz3(p*1500.)*.5;}}
+    A=mix(vec3(.23,.070,.062),vec3(.33,.125,.110),smoothstep(.10,.13,p.z))*(.82+.36*v3(p*1300.))*(1.-.35*exp(-P2(p.x/.0014)));A*=in_;ao*=in_;R=.38;sp=.07*in_;g=nz3(p*1500.)*.5;}}
   else if(M==4){bool far_=false;/* lashes: vF.x along the lid (a tenth of a metre), vF.y root to tip; single hairs, drawn together in little points */
    if(vF.y+vF.x<=0.)discard;float q=vF.x*(uFem>.5?290.:230.),id=floor(q),h1=v3(vec3(id*3.71,1.5,.5)),h2=v3(vec3(id*5.13,7.5,.5)),y=vF.y;
    bool low=p.y<${HUMEYE.L.c.split(',')[1]}-.001;/* (further off than single hairs can be told apart they are one soft dark line along the lid, or they broke up into dots) */
@@ -257,7 +257,7 @@ void main(){
     vec3 nr=normalize(vNr);float ss=smoothstep(.05,.025,abs(nr.z))*step(.4,nr.x*sign(p.x))*step(p.y,.98);A*=1.-.4*ss;g+=vec3(0.,0.,ss*.6);
     /* cloth, not tights: creases behind and over the knees, folds stacked above the boots, wrinkles fanning from the
        crotch, a cargo pocket with its flap on the outside of each thigh, slanted front pockets, a belt line */
-    float kn=exp(-pow((p.y-.52)/.055,2.)),cr=sin(p.y*230.+fb(p*28.)*7.)*kn;
+    float kn=exp(-P2((p.y-.52)/.055)),cr=sin(p.y*230.+fb(p*28.)*7.)*kn;
     float an=smoothstep(.36,.27,p.y)*smoothstep(.17,.22,p.y),ab=sin(p.y*300.+fb(p*40.)*5.)*an;
     float ct=smoothstep(.9,.8,p.y)*smoothstep(.68,.78,p.y)*smoothstep(.07,.02,abs(abs(p.x)-.05)),cw=sin((p.y-abs(p.x)*1.6)*320.)*ct;
     g+=vec3(0.,cr*.55+ab*.7+cw*.4,0.);A*=1.-.16*max(cr,0.)-.2*max(ab,0.)-.12*max(cw,0.);
@@ -342,6 +342,9 @@ void main(){
    +A*vec3(.38,.26,.22)*(uAmU*ao*2.);
 #endif
  }else c=lit(vP,N,gN,A,R,ao,tr,sp);
- o=vec4(c+xs*ao+em,1.);
+ c+=xs*ao+em;/* whatever goes wrong in here on some graphics card (a number that is not one spreads through the glow and blacks
+    out everyone near), a person is still there to be seen: plain, in the light where they stand (owner msgs 199, 200) */
+ if(badF(c.x+c.y+c.z)){c=vec3(.10,.085,.07)*(uAmU+uAmD)*.5;vec3 q=lit(vP,normalize(uCam-vP+vec3(0.,.001,0.)),vec3(0.,1.,0.),vec3(.10,.085,.07),.9,1.,0.,0.);if(!badF(q.x+q.y+q.z))c=q;}
+ o=vec4(min(c,vec3(200.)),1.);
 #endif
 }`;

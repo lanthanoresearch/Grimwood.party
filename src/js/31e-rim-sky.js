@@ -118,13 +118,13 @@ void main(){vec3 d=rayOf(v);if(d.y>.12)discard;
  c+=st*s.a*smoothstep(.0,.11,-d.y);
  /* a falling star: a bright head and the line it leaves, going down and away */
  if(uShP>0.){vec3 N=normalize(cross(uShA,uShB)),M=cross(N,uShA);float L=acos(dot(uShA,uShB)),hd=smoothstep(0.,.7,uShP)*L,x=atan(dot(d,M),dot(d,uShA)),y=dot(d,N),wd=px*(.8+.5*smoothstep(hd-.05,hd,x));
-  float tl=smoothstep(hd-.34,hd,x)*step(x,hd)+exp(-pow((x-hd)/(px*2.),2.));c+=vec3(.75,.88,1.)*tl*tl*exp(-y*y/(wd*wd))*.6*smoothstep(1.,.62,uShP)*smoothstep(0.,.06,uShP)*s.a;}
+  float tl=smoothstep(hd-.34,hd,x)*step(x,hd)+exp(-P2((x-hd)/(px*2.)));c+=vec3(.75,.88,1.)*tl*tl*exp(-y*y/(wd*wd))*.6*smoothstep(1.,.62,uShP)*smoothstep(0.,.06,uShP)*s.a;}
  /* there is no line where this sky meets the one above: it thins out upward, higher here and lower there, in wisps, with
     its brightest stars still showing through */
  float ab=0.;vec3 hz=vec3(0),hs_=vec3(0);
  if(d.y>-.13){vec2 hq=normalize(d.xz);float hw=texture(uNo,hq*.9+uSd.xy+uT*.0004).r*.62+texture(uNo,hq*3.7+uSd.zw+vec2(0.,d.y*1.6)).g*.38-.5;
  float up=d.y-hw*.17;ab=smoothstep(-.035,.045,up);vec3 gl=(uPa[1]*.8+uPa[2]*.45+uPa[4]*.18)*.085*exp(-max(up+.02,0.)*30.)*(1.+hw*3.);
- float wi=smoothstep(.50,.72,texture(uNo,vec2(dot(hq,vec2(.7,.7)),d.y*2.6)*2.1+uSd.wx).r)*exp(-pow((up-.02)*22.,2.));
+ float wi=smoothstep(.50,.72,texture(uNo,vec2(dot(hq,vec2(.7,.7)),d.y*2.6)*2.1+uSd.wx).r)*exp(-P2((up-.02)*22.));
  hz=gl+uPa[2]*wi*.10;hs_=(far(d,60.,.04,px*1.3)*2.2+far(d.zxy,170.,.08,px)*.8)*smoothstep(.085,.0,up)*smoothstep(-.03,.03,up);}
  float al=em*uK*smoothstep(.12,.085,d.y);
  o=vec4((mix(c,hz,ab)+hs_)*al*uGn,al*(1.-ab));}`;

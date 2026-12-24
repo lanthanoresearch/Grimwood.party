@@ -6,11 +6,42 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-24k', date: '2026-12-24', title: 'For every age', items: [
+  {id: '2026-12-24q', date: '2026-12-24', title: 'For every age', items: [
     'When you first open the game it asks one thing: are you 18 or older?',
     'Under 18 there is no chat, no voice and no messages, rude words stay hidden, and there is less blood and gore.',
     'Parents can set the game up for their child, with a code of their own: at the start, or in Settings, Account.',
     'Prefer less blood yourself? There is a switch in Settings, Accessibility.'
+  ]},
+  {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
+    'Fixed: on many phones the map at the end of a night froze the whole page. Play again and Leave answer at once now, while the map is still being drawn.',
+    'Keep hurting your own people when it clearly is no accident, and they turn on you and beat you down. One stray blow or shot is forgiven, and so is a lot more while the monster is close.',
+    'Hitting with a gun is a real strike with the butt, both hands on it. Nothing you swing goes through your own head any more.',
+    'Click LanTHANZero on the main menu to see more games: Ballpit.Party and VisualSuffering.Party.'
+  ]},
+  {id: '2026-12-24o', date: '2026-12-24', title: 'Hits land right', items: [
+    'Fixed: a teammate you hit could freeze, warp around or vanish. Now they back off, away from you.',
+    'Night vision has no bright spot at all: you see everything evenly, and your own lamp only shows to a monster that sees heat and light.',
+    'Fixed: the view could creep up into a black sky after you were away for a moment.'
+  ]},
+  {id: '2026-12-24n', date: '2026-12-24', title: 'Pick your night', items: [
+    'Escape: choose how far away the flares are, from near to the very edge of the woods.',
+    'Storm and rain are two different nights now: rain falls soft and steady, a storm has close lightning, thunder and gusts that drive the rain sideways.',
+    'Settings, Accessibility: soft lightning, a slow glow in place of the flash.'
+  ]},
+  {id: '2026-12-24m', date: '2026-12-24', title: 'Chairs fly', items: [
+    'The monster knocks the bottom of a silo\'s stairs down, and you come down with them if you stand there. No way up any more, for people.',
+    'It leaps for what is left and comes up after you.',
+    'It picks up chairs, tables, benches and hay bales, clubs with them and throws them. They come apart on whatever they hit.'
+  ]},
+  {id: '2026-12-24l', date: '2026-12-24', title: 'Aim for the dot', items: [
+    'The dot stays in the middle of the screen, for people and for the monster. Attack while you walk toward the camera and you turn around and hit what is under the dot.',
+    'Throws and loaded leaps come down on the dot too. If the dot goes faint, that spot is too far or something is in the way.',
+    'Changed your mind while holding a throw, a leap or a smash? Slide your thumb up and let go, press Tab, or press B on a controller, and nothing happens.'
+  ]},
+  {id: '2026-12-24k', date: '2026-12-24', title: 'Nobody vanishes', items: [
+    'Fixed: people the monster grabbed or killed could disappear on other players\' screens, and watching them showed only black.',
+    'Night vision has no white spot in the middle any more.',
+    'Goggles go on and off: Q, their own button on a touch screen, or a tap of the head button on a controller. They are off once you are dead.'
   ]},
   {id: '2026-12-24j', date: '2026-12-24', title: 'Nothing on wheels is safe', items: [
     'The monster takes old pickups apart: the tailgate, the bumper, the front wings, and the cab caves in.',

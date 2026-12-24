@@ -294,3 +294,12 @@ function slingSwap(e) {
   if (e.lt) dropItem(e, 'lt');
   e.back = null; e.tool = g; refreshHold(e); emit('snd', {n: 'cloth', p: e.pos});
 }
+
+/* goggles: on, or pushed up on the forehead (owner messages 134, 202). The same switch for everybody: the night sight button (Q),
+   Take off goggles on a controller (a tap; held, they come off), a button of their own on a touch screen. They show nothing to the dead */
+const gogOn = e => !!(e.nvg && !e.nvg.up && e.state != 'dead');
+function gogFlip(e) {
+  const g = e.nvg; if (!g) return;
+  if (g.up) delete g.up; else g.up = 1;
+  emit('snd', {n: 'click', p: e.pos, id: e.id});
+}

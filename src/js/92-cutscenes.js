@@ -210,20 +210,21 @@ function resWords(R, n = 0) {
   $('et').textContent = riseHead(R); $('es').textContent = riseLine(R);
 }
 function resScene(R, hist) {
-  RS.R = R; RS.f = -1; RS.hist = hist; RS.T = null;
+  R = nmClean(R && typeof R == 'object' ? R : result(G.winner || 'dawn')); RS.R = R; RS.f = -1; RS.hist = hist; RS.T = null;
   G.phase = 'res'; G.me = null; G.winner = null;
   if (hist || KEPT.guest) {
     const K = KEPT.guest || keptLoad(R), code = R.seed || 'DUSK7';
-    loadWorld(code, R.opt); G.worldCode = code; G.warm = 0;   // (made round the bodies while the map shows: 92e endReady)
+    fenced('night of the results', loadWorld, code, R.opt); G.worldCode = code; G.warm = 0;   // (made round the bodies while the map shows: 92e endReady)
     WIL.g = []; WIL.s = G.setup;           // (the animals of the night played last live in other woods)
-    keptBuild(R, K); KEPT.made = 1; KEPT.laid = 1; KEPT.K = K;
+    try { keptBuild(R, K) } catch (x) { oops('night of the results', x); G.ents = []; G.gibs = []; G.blood = [] }   /* (then the map and the list alone) */ KEPT.made = 1; KEPT.laid = 1; KEPT.K = K;
   } else {
     if (G.R !== R || KEPT.at != R.at) { G.R = R; keptStart() }   // (straight here without a sunrise)
-    for (const e of G.ents) if (!e.out && alive(e) && e.end) { e.pos = [...e.end.p]; keptStand(e, e.end.y) }
+    for (const e of G.ents) fenced('night kept', () => { if (!e.out && alive(e) && e.end) { e.pos = [...e.end.p]; keptStand(e, e.end.y) } });
   }
   /* words */
-  resWords(R);
-  endButtons(hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
+  /* (whatever fails here is left out: the screen itself always comes, with its buttons) */
+  fenced('results', resWords, R);
+  fenced('results', endButtons, hist);   /* Play again / Change settings / Back to the lobby / Leave (94-play-flow) */
   const t = $('tbl'); t.textContent = '';
   const row = (i, n, txt, st, mon, me, ok, aw) => {
     const b = el('button', 'rw' + (ok ? ' ok' : ' gone') + (mon ? ' mon' : '') + (aw ? ' aw' : ''));
@@ -232,15 +233,16 @@ function resScene(R, hist) {
     b.append(a, g); b.style.animationDelay = (.25 + i * .08) + 's';
     b.setAttribute('aria-pressed', 'false'); t.append(b);
   };
-  R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p, R), resStats(p), 0, p.id == R.me, p.ok, p.aw));
-  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), monFate(m), monStats(m), 1, m.id == R.me, m.ok, m.aw));
-  if (typeof frResults == 'function') frResults(R, hist);   /* the profiles of the people you played with (95-friends) */
+  const say = (f, d) => { try { return f() } catch (x) { oops('results', x); return d } };
+  R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', say(() => fate(p, R), ''), say(() => resStats(p), []), 0, p.id == R.me, p.ok, p.aw));
+  R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), say(() => monFate(m), ''), say(() => monStats(m), []), 1, m.id == R.me, m.ok, m.aw));
+  if (typeof frResults == 'function') fenced('results', frResults, R, hist);   /* the profiles of the people you played with (95-friends) */
   $('end').dataset.w = R.w;
-  show('end'); t.scrollTop = 0; endOpen(R, hist);
+  show('end'); t.scrollTop = 0; fenced('results', endOpen, R, hist);
 }
 function resStage(dt) {
-  endLight_();   // full morning (92e): bright enough under the trees to see everyone
-  rimSkySound(0, T0);   // (nothing is drawn under the map: whatever the edge of the world still sang ends here, 31e)
-  keptLive(dt); fenced('birds', endBirds, dt);
+  if (EN.mode != 'map' || EN.peek || !EN.lit) { fenced('results', endLight_); EN.lit = 1 }   // full morning (92e): bright enough under the trees to see everyone
+  fenced('results', rimSkySound, 0, T0);   // (nothing is drawn under the map: whatever the edge of the world still sang ends here, 31e)
+  if (EN.mode != 'map' || EN.peek) fenced('night kept', keptLive, dt); fenced('birds', endBirds, dt);
   return endStage(dt);
 }

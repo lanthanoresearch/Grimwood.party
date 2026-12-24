@@ -1,11 +1,17 @@
 /* ===== The aim dot =====
-   The one piece of play UI the owner asked for: a small crisp dot where your current action will land.
-   Gun: where the shot hits (shotgun: a faint ring for how wide it still counts at that distance).
-   Thrown things: where the throw comes down, from the same physics the item flies with (bodyStep).
-   Melee, claws and clubs: the end of your reach, or the person a blow would lock on to (the creature's aim assist).
-   It turns ember orange when the action would hit someone. Hunters and the creature alike; first and third person;
-   mouse, pad and touch. Drawn as a DOM element over the canvas, positioned each frame from the camera. */
-const AIMD = {el: null, ring: null, x: -1, y: -1, s: 0};
+   The one piece of play UI the owner asked for: a small crisp dot where your current action will land. It sits in the
+   middle of the screen, always, in third and first person, for a person and the creature (owner: "change the dot to
+   where it's always pretty much the center of the screen"). It is honest because the action goes to it, not the other
+   way round: the input carries the point in the world under it (aimUnder, I.at), and every blow, shot and throw is
+   turned and thrown there (40b-aim-turn), whichever way the body was walking. A throw is worked out so that it comes
+   down there (throwDir).
+   - Ember orange: the action would hit someone (the same choice the blow itself makes: meleePick, monTarget).
+   - Fainter: what it covers is out of reach, too far to throw to, or something nearer is in the way.
+   - It leans a little (never more than AIMD.lean of the screen) toward whoever a blow would lock on to beside it, or
+     toward what stops the shot or the throw.
+   - Shotgun: a faint ring for how wide it still counts at that distance.
+   Mouse, pad and touch. Drawn as a DOM element over the canvas. */
+const AIMD = {el: null, ring: null, x: 0, y: 0, s: 0, lean: .055};
 function aimDotEl() {
   if (AIMD.el) return AIMD.el;
   const d = document.createElement('div'), r = document.createElement('div');
@@ -14,8 +20,8 @@ function aimDotEl() {
   r.style.cssText = 'position:fixed;left:0;top:0;border-radius:50%;border:1px solid rgba(236,229,214,.32);box-shadow:0 0 0 1px rgba(13,9,7,.25);pointer-events:none;z-index:5;opacity:0;transition:opacity .15s;will-change:transform';
   document.body.append(r, d); AIMD.el = d; AIMD.ring = r; return d;
 }
-/* Throwing is aim and release: hold Aim (right mouse, the aim trigger, the touch Throw button) and the dot follows the
-   arc to where it will come down; let go to throw. A gun in a hunter's hands still aims down the sights instead. */
+/* Throwing is aim and release: hold Aim (right mouse, the aim trigger, the touch Throw button) and the dot shows
+   where it will come down; let go to throw. A gun in a hunter's hands still aims down the sights instead. */
 function throwAimDown() {
   const m = G.me; IN.thw = !!(m && alive(m) && (m.tool && (m.mon || !(m.tool.ammo > 0)) || m.mon && m.state == 'hold'));
   /* the creature with empty hands: Aim is its grab (46c-monster-combat) */
@@ -23,27 +29,16 @@ function throwAimDown() {
 }
 function throwAimUp() { IN.d.grab = 0; if (IN.thw) { IN.thw = 0; IN.e.thr = 1 } }
 const throwAiming = e => !!(IN.thw && IN.rmb && (e.tool || e.mon && e.state == 'hold'));
-/* The creature walking or running one way while the camera looks another (toward the screen, or off to a side) faces
-   where it goes. Its blows go where it faces then, not behind its back to the middle of the screen, and the dot goes
-   with them (owner message 180). Circling round someone it looks at, it still goes for them. Standing, it turns round
-   to the aim by itself; a throw is always aimed by the camera. A blow keeps the way it was started with.
-   (Two angles, so it does not flicker between the two at the edge.) */
-const MTURN = {on: 0};
-function monTurned(e, aimYaw) {
-  if (!e.mon || S.fp || throwAiming(e) || e.state == 'hold') return MTURN.on = 0;
-  if (e.anim && (e.anim.n == 'claw' || e.anim.n == 'grab' || e.anim.n == 'slam' || e.anim.n == 'bash')) return MTURN.on;
-  if (hypot(e.vel[0], e.vel[2]) < .9) return MTURN.on = 0;
-  const off = abs(wrapA(e.yaw - aimYaw));
-  if (off < (MTURN.on ? .8 : 1.05)) return MTURN.on = 0;
-  return MTURN.on = off < 2.2 && monTarget(e, MA.range, MA.cone, aimYaw) ? 0 : 1;
-}
-/* the aim the next input will carry (same as readInput) */
-function aimNowDir(e) {
-  if (S.fp && !e.mon) return [sin(IN.yaw) * cos(IN.pitch), sin(IN.pitch), cos(IN.yaw) * cos(IN.pitch)];
-  const D = CAMV.D || aimDir(e), O = CAMV.pos, tg = e.mon ? monAimAt(e, O, D) : madd(O, D, 20), eye = add(e.pos, [0, e.mon ? 2.9 : e.state == 'crawl' ? .4 : 1.45, 0]), v = sub(tg, eye);
-  const y = atan2(v[0], v[2]), p = clamp(atan2(v[1], hypot(v[0], v[2])), -1.3, 1.3);
-  if (monTurned(e, y)) return [sin(e.yaw), 0, cos(e.yaw)];
-  return [sin(y) * cos(p), sin(p), cos(y) * cos(p)];
+/* what the middle of the screen covers: the first solid thing or person past the body (in third person the camera is
+   behind it: whatever stands between the two is not aimed at). {p, t (from the camera), who}. Worked out once per
+   camera and moment: the input, the creature's aim and the dot all ask. */
+const UNDER = {k: '', r: null};
+function aimUnder(e, O = CAMV.pos, D = CAMV.D) {
+  const k = O.map(v => v.toFixed(3)).join() + D.map(v => v.toFixed(4)).join() + e.id + '|' + G.t;
+  if (UNDER.k == k) return UNDER.r;
+  const eye = add(e.pos, [0, e.mon ? 2.9 : e.state == 'crawl' ? .4 : eyeY(e, 1.45), 0]);
+  const t0 = S.fp ? 0 : max(0, dot(sub(eye, O), D) + (e.mon ? .9 : .5)), r = aimRay(madd(O, D, t0), D, 70, e, e.mon ? .5 : .35);
+  UNDER.k = k; return UNDER.r = {p: r.p, t: r.t + t0, who: r.who, open: r.t > 69};
 }
 /* distance along a ray to the first solid thing, or null. Trunks are exact (rayTrunks, every piece of the real trunk);
    the ground and props are stepped and refined to a few cm. Shots use it too (40-sim fire), so the dot and the bullet
@@ -109,47 +104,49 @@ function aimArc(p0, v0, rad, by, hitsMon, H = 0, ax = [1, 0, 0], w = 0) {
   }
   return {p: ce(), who: null};
 }
-/* what your current action would hit: {p, ring (metres), who} */
+/* how thick a thrown thing is, as bodyStep has it */
+const flyRad = t => t.k == 'boulder' ? (t.s || .7) * .62 : t.k == 'rock' && t.s ? t.s * .6 : (ROD[t.k] || [0, .05])[1];
+/* what your current action would hit: {p (where it really lands), who, far (not what the dot covers: out of reach, or
+   something in the way), lean (the dot leans toward p), ring (metres)} */
 function aimPoint(e) {
-  const d = aimNowDir(e), t = e.tool, k = t ? t.k : null;
+  const U = aimUnder(e), t = e.tool, k = t ? t.k : null, crawl = e.state == 'crawl'; e.at = U.p;
+  /* a throw: worked out to come down on the dot, then flown the way the item will fly */
+  const thrown = (o, d, v, rad, mon, H, ax, w, ok) => { const r = aimArc(o, v, rad, e.id, mon, H, ax, w); r.far = !ok || dist(r.p, U.p) > max(1.3, .1 * dist(o, U.p)) && !(r.who && r.who === U.who); r.lean = r.far && ok; return r };
   if (e.mon) {
-    const eye = add(e.pos, [0, 2.9, 0]);
-    if (t && throwAiming(e)) {/* aiming a throw */const big = k == 'boulder', o = add(e.pos, [0, 3.1, 0]);
+    if (t && throwAiming(e)) {
+      const {o, sp, up, st} = throwHow(e), {d, ok} = throwAim(e), y = aimYaw(e);
       /* launched as the throw launches it (40-sim): the axis across its path and a spin, a fork point first */
-      return aimArc(madd(o, d, 1), add(mul(d, big ? 20 : 29), [0, big ? 3.5 : 2, 0]), big ? (t.s || .7) * .62 : (ROD[k] || [0, .1])[1], e.id, false, (ROD[k] || [.1])[0], k == 'fork' ? d : [sin(e.look + 1.4), .2, cos(e.look + 1.4)], k == 'fork' ? 0 : 8) }
-    /* someone in its hands: Aim shows where they will come down if it throws them (46c monRelease) */
+      return thrown(madd(o, d, st), d, add(mul(d, sp), [0, up, 0]), flyRad(t), false, (ROD[k] || [.1])[0], k == 'fork' ? d : throwAxis(k, y), k == 'fork' ? 0 : throwSpin(k));
+    }
+    /* someone in its hands: Aim throws them (46c monRelease) */
     if (e.state == 'hold') {
-      const up = clamp(d[1], -.1, .55), h = norm([d[0], 0, d[2]]), s = MC.throwV;
-      if (throwAiming(e)) return aimArc(add(holdPoint(e), mul(h, .4)), [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)], .3, e.id, false);
-      return {p: madd(eye, d, 6), who: null, none: 1};
+      if (!throwAiming(e)) return {p: U.p, who: null, far: 1};
+      const o = holdPoint(e), q = throwDir(add(o, [0, -.25, 0]), U.p, MC.throwV, 3, 0), up = clamp(q.d[1], -.1, .55), h = norm([U.p[0] - o[0], 0, U.p[2] - o[2]]), s = MC.throwV;
+      return thrown(o, h, [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)], .3, false, 0, [1, 0, 0], 0, q.ok);
     }
-    /* claws or a club: the person it would lock on to, else the end of its reach. The lock holds on (a looser
-       range and cone) until someone else is clearly better, so the dot never flickers between two people */
-    let H = monTarget(e, t ? MA.range + .4 : MA.range, MA.cone, atan2(d[0], d[2]));
-    const P = AIMD.lk != null ? G.ents.find(x => x.id == AIMD.lk) : null;
-    if (P && P !== H && alive(P) && P.state != 'held' && P.state != 'pinned') {
-      const v = sub(P.pos, e.pos), r = hypot(v[0], v[2]), c = r < 1.2 ? 1 : (v[0] * d[0] + v[2] * d[2]) / (r * max(.05, hypot(d[0], d[2])));
-      if (r < (t ? MA.range + .4 : MA.range) + .9 && c > MA.cone - .14 && abs(v[1]) < 2.8) H = P;
-    }
-    AIMD.lk = H ? H.id : null;
-    /* the dot sits on the body, not on a joint that bobs with every breath */
-    if (H) return {p: add(H.pos, [0, lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H};
-    const r = aimRay(eye, d, t ? 3.4 : 3.8, e); return r;
+    /* claws or a club: the person it would lock on to, else what is in the middle of the screen */
+    e.aimO = CAMV.pos; e.aimD = CAMV.D;
+    if (e.state == 'tree') return {p: U.p, who: null};   // it leaps off to there
+    const H = !t && e.ground && stompTarget(e) || monTarget(e, t ? MA.range + .4 : MA.range);
+    if (H) return {p: add(H.pos, [0, lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H, lean: H !== U.who};
+    return {p: U.p, who: null, far: dist2(U.p, e.pos) > MC.reach + .8};
   }
-  const crawl = e.state == 'crawl';
   if (t && t.ammo > 0) {/* a gun: where the shot lands; the shotgun counts anything within .95 m of it */
-    const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : eyeY(e, 1.45), 0]), r = aimRay(o, d, sg ? 26 : 70, e, sg ? .95 : .4);
-    const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0; return r;
+    const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : eyeY(e, 1.45), 0]), r = aimRay(o, aimFrom(e, o), sg ? 26 : 70, e, sg ? .95 : .4);
+    const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0;
+    /* (something beside you is in the way of the gun but not of your eyes) */
+    r.far = !r.who && dist(r.p, U.p) > 1; r.lean = r.far && r.t < dist(o, U.p) - 1; return r;
   }
   if (t && (useKind(e) == 'throw' || throwAiming(e))) {
-    const o = add(e.pos, [0, crawl ? .5 : eyeY(e), 0]), sp = (arms(e) < 2 ? 10 : 15) * (1 + (strOf(e) - 1) * .73);
+    const {o, sp, up, st} = throwHow(e), {d, ok} = throwAim(e);
     /* a hunter's throw leaves the hand along the grip (40-sim launch, dropItem) */
     const W = e.rig && e.rig.w, gr = W && W.haR && W[e.hold && e.hold[1] && e.hold[1].r == 'tool' ? 'grR' : 'grL'];
-    return aimArc(madd(o, d, .5), add(mul(d, sp), [0, 2.2, 0]), (ROD[k] || [0, .05])[1], e.id, true, (ROD[k] || [.1])[0], k == 'fork' ? d : norm(gr || [sin(e.yaw), .1, cos(e.yaw)]), k == 'fork' ? 0 : k == 'rock' ? 2 : 11);
+    return thrown(madd(o, d, st), d, add(mul(d, sp), [0, up, 0]), flyRad(t), true, (ROD[k] || [.1])[0], k == 'fork' ? d : norm(gr || [sin(e.yaw), .1, cos(e.yaw)]), k == 'fork' ? 0 : k == 'rock' ? 2 : 11, ok);
   }
-  /* swinging something, or bare hands: the end of your reach */
-  const W = WPN[k || (e.lt ? e.lt.k : 'none')] || WPN.none, o = add(e.pos, [0, crawl ? .4 : eyeY(e, 1.4), 0]);
-  return aimRay(o, d, W.r * reachOf(e), e);
+  /* swinging something, or bare hands */
+  const W = WPN[k || (e.lt ? e.lt.k : 'none')] || WPN.none, H = meleePick(e, W);
+  if (H) return {p: add(H.pos, [0, H.mon ? 1.8 : lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H, lean: H !== U.who};
+  return {p: U.p, who: null, far: dist(U.p, add(e.pos, [0, 1.2, 0])) > W.r * reachOf(e) + .4};
 }
 /* Your own creature in third person stands between the camera and what it goes for: a hunter right in front of it
    would be hidden behind its back, with the dot drawn on its fur. So where its body hides the person a blow is locked
@@ -161,7 +158,7 @@ function seeThrough(dt, me, a) {
   const on = me && me.mon && !S.fp && CAMV.pos && G.phase == 'play' && alive(me) && me.state != 'kill' && me.rig && me.rig.w && me.rig.w.che;
   SEE.e = on ? me : null; if (!on) { SEE.h.length = 0; return }
   const W = me.rig.w, cam = CAMV.pos, cand = [];
-  if (a && a.p && !a.who) cand.push({id: 'dot', p: a.p, r: .4});
+  if (a && a.p && !a.who && !a.far) cand.push({id: 'dot', p: a.p, r: .4});
   for (const h of hunters()) if (alive(h) && h.state != 'held' && h.state != 'pinned' && dist(h.pos, me.pos) < 45)
     cand.push({id: h.id, p: add(h.pos, [0, h.state == 'crawl' || h.state == 'down' || h.prone ? .35 : .95, 0]), r: h === (a && a.who) ? 1.15 : 1});
   const live = new Set();
@@ -187,22 +184,22 @@ function seeU(e) {
 }
 function aimDot(dt) {
   const el = aimDotEl(), me = G.me;
-  /* on a trunk the creature strikes nothing (it can only climb or leap off), so no dot there */
-  const on = me && G.phase == 'play' && !G.winner && alive(me) && !paused && me.state != 'held' && me.state != 'pinned' && me.state != 'kill' && me.state != 'tree' && CAMV.hx && $('how').hidden;
+  const on = me && G.phase == 'play' && !G.winner && alive(me) && !paused && me.state != 'held' && me.state != 'pinned' && me.state != 'kill' && CAMV.hx && $('how').hidden;
   if (!on) { AIMD.a = null; seeThrough(dt, me, null); if (AIMD.s) { AIMD.s = 0; el.style.opacity = 0; AIMD.ring.style.opacity = 0 } return }
   /* phones (low quality) work out the target every other frame; the smoothing below hides it */
   const lo = typeof QUAL == 'object' && Q === QUAL.low, a = lo && (AIMD.n = (AIMD.n || 0) + 1) & 1 && AIMD.a ? AIMD.a : (AIMD.a = aimPoint(me));
   seeThrough(dt, me, a);
-  const v = sub(a.p, CAMV.pos), z = dot(v, CAMV.D);
-  if (z < .2 || a.none) { el.style.opacity = 0; AIMD.ring.style.opacity = 0; AIMD.s = 0; return }
-  const W = canvas.clientWidth, H = canvas.clientHeight;
-  const x = (dot(v, CAMV.rt) / (z * CAMV.hx) * .5 + .5) * W, y = (.5 - dot(v, CAMV.up) / (z * CAMV.hy) * .5) * H;
-  /* a little smoothing so it glides instead of jittering; it snaps across big jumps */
-  const jump = hypot(x - AIMD.x, y - AIMD.y), k = !AIMD.s ? 1 : me.mon ? 1 - exp(-(jump < 60 ? 24 : 16) * dt) : jump < 60 ? 1 - exp(-28 * dt) : 1;
-  AIMD.x = lerp(AIMD.x, x, k); AIMD.y = lerp(AIMD.y, y, k); AIMD.s = 1;
-  el.style.transform = `translate(${AIMD.x.toFixed(1)}px,${AIMD.y.toFixed(1)}px)`; el.style.opacity = .92;
+  /* the middle of the screen; leaning a little toward p when what it hits is not quite what the dot covers */
+  const W = canvas.clientWidth, H = canvas.clientHeight, v = sub(a.p, CAMV.pos), z = dot(v, CAMV.D);
+  let ox = 0, oy = 0;
+  if (a.lean && z > .2) {
+    ox = dot(v, CAMV.rt) / (z * CAMV.hx) * .5 * W; oy = -dot(v, CAMV.up) / (z * CAMV.hy) * .5 * H;
+    const l = hypot(ox, oy), m = AIMD.lean * min(W, H); if (l > m) { ox *= m / l; oy *= m / l }
+  }
+  const q = AIMD.s ? 1 - exp(-9 * dt) : 1; AIMD.x = lerp(AIMD.x, ox, q); AIMD.y = lerp(AIMD.y, oy, q); AIMD.s = 1;
+  el.style.transform = `translate(${(W / 2 + AIMD.x).toFixed(1)}px,${(H / 2 + AIMD.y).toFixed(1)}px)`; el.style.opacity = a.far && !a.who ? .5 : .92;
   const hot = !!a.who && a.who.mon != me.mon; el.style.backgroundColor = hot ? '#e8692b' : '#ece5d6';
-  const rp = a.ring ? a.ring / (z * CAMV.hy) * .5 * H : 0;
+  const rp = a.ring && z > .2 ? a.ring / (z * CAMV.hy) * .5 * H : 0;
   if (rp > 5) { const R = AIMD.ring; R.style.width = R.style.height = (rp * 2).toFixed(1) + 'px'; R.style.marginLeft = R.style.marginTop = (-rp).toFixed(1) + 'px'; R.style.transform = el.style.transform; R.style.opacity = 1 }
   else AIMD.ring.style.opacity = 0;
 }

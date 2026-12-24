@@ -10,7 +10,9 @@ parts. gear-rules.md has the gear, clear-screen.md the HUD, chat when dead, brig
 - Survive the night: you choose how long the night is. It always has a length.
 - Objectives: no length. You choose how many objectives (and see how many are done out of how many).
 - Hunt the monster: a length. When the night is up the hunt has failed; kill it before then to win. Say so in the results.
-- Escape: no length.
+- Escape: no length. How far away the flares are (`setup.flares`, `FLARES` in 55b-mode-rules): Near 200-270 m from the middle, where people
+  start, Normal 400-560 m (as it always was; also when it is missing, and in public games), Far 680-800 m, Very far 920-1040 m. The spot is
+  dry open ground with a straight dry line to it, so the walk is about as long as the number (scripts/test-flares.mjs walks there on a grid).
 - The setup screen shows the choice that belongs to the mode in one place, and only that one. The task line, clock, lobby
   card, open games list, saved setups, rematch, results, statistics and achievements all follow (names too: grep 'Classic').
   Old saved setups and presets load as the nearest sensible thing. Someone on the old page during the update is not broken.

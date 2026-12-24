@@ -1,0 +1,21 @@
+/* ===== More games by LanTHANZero (96i-more-games): the maker's name as a link, and a card for each game ===== */
+.lz{all:unset;cursor:pointer;pointer-events:auto;position:relative;font:inherit;letter-spacing:inherit;color:inherit;border-bottom:1px solid rgba(232,105,43,.65);transition:color .15s}
+.lz::after{content:"";position:absolute;inset:-14px -12px}
+.lz:hover,.lz:focus-visible{color:var(--em)}
+.lz:focus-visible{outline:2px solid var(--em);outline-offset:4px;border-radius:3px}
+#mHome .byline:has(.lz:hover),#mHome .byline:has(.lz:focus-visible){opacity:.95}
+#more{z-index:7;grid-template-rows:100%;grid-template-columns:100%}
+#more>.lzc{justify-self:center;align-self:center;width:min(900px,100%);max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--s4);background:linear-gradient(180deg,rgba(18,19,16,.97),rgba(10,12,10,.97));border:1px solid var(--line)}
+.lzl{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));grid-auto-rows:max-content;align-content:start;gap:var(--s4);padding:4px}
+.lzg{position:relative;display:grid;grid-template-rows:auto 1fr auto;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03);color:var(--ink);text-decoration:none;transition:border-color .18s,transform .18s var(--ease)}
+.lzg:hover,.lzg:focus-visible{border-color:var(--em);transform:translateY(-2px)}
+.lzg:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.lzg img{display:block;width:100%;height:auto;aspect-ratio:800/420;object-fit:cover}
+.lzb{display:grid;gap:8px;align-content:start;padding:14px 16px 10px}
+.lzb b{font:400 var(--fs-l)/1.2 var(--serif)}
+.lzt{font-size:var(--fs-m);line-height:1.4;color:#cfc7b6}
+.lzk{display:flex;flex-wrap:wrap;gap:6px}
+.lzk em{font:600 11px/1 var(--sans);font-style:normal;letter-spacing:.04em;color:var(--dim);padding:5px 8px;border-radius:5px;border:1px solid var(--line2)}
+.lzgo{margin:4px 16px 16px;padding:11px;border-radius:8px;text-align:center;font:600 var(--fs-m)/1 var(--sans);color:#160802;background:var(--em)}
+@media (max-height:480px){.lzl{grid-template-columns:1fr 1fr}.lzg{grid-template-columns:44% 1fr;grid-template-rows:1fr auto;background:linear-gradient(90deg,var(--gc) 44%,rgba(18,19,16,.97) 44%)}.lzg img{grid-row:1/3;align-self:center;object-fit:contain}.lzb{padding:10px 12px 6px;gap:6px}.lzt{font-size:var(--fs-s,13px)}.lzgo{margin:2px 12px 10px;padding:9px}}
+@media (prefers-reduced-motion:reduce){.lzg,.lz{transition:none}}
