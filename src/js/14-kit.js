@@ -136,7 +136,9 @@ function kitFor(A, near) {
    part of the budget, even on a phone. */
 function kitPump(ms) {
   const t0 = performance.now(); KITQ.fr++;
-  outfitPump(ms * .5); coverPump(ms * .3); hairPump(ms * .5); OUTF.dl = t0 + ms;   // (the head layers' builder looks at it: 14b outLate)
+  outfitPump(ms * .5); coverPump(ms * .3);
+  hairPump(max(ms * .2, ms * .8 - (performance.now() - t0)));   // (hair gets what clothes and bodies leave of the same few milliseconds, and always a little)
+  OUTF.dl = t0 + ms;   // (the head layers' builder looks at it: 14b outLate)
   for (const [J, C, res] of [[KITQ.lo, kitCacheC, KIT_RESC], [KITQ.jobs, kitCache, 0]]) for (const [k, j] of J) {
     if (C.has(k)) { J.delete(k); continue }
     if (!j.g) { const pr = kitPrims(j.A); if (!pr.some(q => !q.sub)) { kitPut(C, k, {n: 0}); J.delete(k); continue } j.g = sdfGen(pr, res || kitRes(), kitWarp) }
