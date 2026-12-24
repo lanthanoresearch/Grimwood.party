@@ -13,30 +13,36 @@ const MOREG = [
     q: ['Which ball is a different color?', 'Would you have seen the heart?', 'Which one’s different?']}
 ];
 const MORE_AR = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
-/* the pictures of one game: a strip that scrolls sideways and stops on each picture, so a finger can simply swipe it */
+/* the pictures of one game: a strip that scrolls sideways and stops on each picture, so a finger can simply swipe it. It goes
+   round (235): before the first picture lies the last one once more, and after the last the first; come to rest on one of
+   those, the strip stands on the real one at once, which looks the same */
 function moreShots(g) {
-  const N = g.p.length, box = el('div', 'lzs'), v = el('div', 'lzv'), dots = el('div', 'lzd'), D = [];
-  let at = 0, to = -1, tm = 0;
+  const N = g.p.length, box = el('div', 'lzs'), v = el('div', 'lzv'), dots = el('div', 'lzd'), D = [], pic = (i, own) => { const im = el('img'); im.src = 'assets/games/' + g.i + '-' + (i + 1) + '.webp'; im.alt = own ? g.p[i] : ''; im.width = 960; im.height = 540; im.decoding = 'async'; im.draggable = false; if (!own) im.setAttribute('aria-hidden', 'true'); v.append(im) };
+  let at = 0, to = null, tm = 0, rest = 0;
   v.tabIndex = 0; v.setAttribute('role', 'group');
-  g.p.forEach((t, i) => {
-    const im = el('img'); im.src = 'assets/games/' + g.i + '-' + (i + 1) + '.webp'; im.alt = t; im.width = 960; im.height = 540; im.decoding = 'async'; im.draggable = false; v.append(im);
-    const d = el('button', 'lza'); d.tabIndex = -1; d.onclick = () => go(i); D.push(d); dots.append(d);
-  });
-  const arrow = (c, d, x) => { const b = el('button', 'lza lzn ' + c); b.tabIndex = -1; b.innerHTML = MORE_AR(d); b.onclick = () => go((to < 0 ? at : to) + x); return b };
+  pic(N - 1); g.p.forEach((t, i) => { pic(i, 1); const d = el('button', 'lza'); d.tabIndex = -1; d.onclick = () => go(i); D.push(d); dots.append(d) }); pic(0);
+  const arrow = (c, d, x) => { const b = el('button', 'lza lzn ' + c); b.tabIndex = -1; b.innerHTML = MORE_AR(d); b.onclick = () => turn(x); return b };
   const L = arrow('l', 'M15 5 8 12l7 7', -1), R = arrow('r', 'm9 5 7 7-7 7', 1);
   const ask = g.q && el('div', 'lzq'); if (ask) ask.setAttribute('aria-hidden', 'true');
   dots.setAttribute('aria-hidden', 'true'); L.setAttribute('aria-hidden', 'true'); R.setAttribute('aria-hidden', 'true');
-  const show = i => { at = i; D.forEach((d, j) => d.classList.toggle('on', j == i)); L.disabled = !i; R.disabled = i == N - 1; v.setAttribute('aria-label', 'Pictures of ' + g.n + ', ' + (i + 1) + ' of ' + N + ': ' + g.p[i] + (ask ? '. ' + g.q[i] : '')); if (ask) ask.textContent = g.q[i] };
-  function go(i) { i = clamp(i, 0, N - 1); to = i; show(i); clearTimeout(tm); tm = setTimeout(() => { to = -1 }, 700); v.scrollTo({left: i * v.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}) }
+  const show = i => { at = i; D.forEach((d, j) => d.classList.toggle('on', j == i)); v.setAttribute('aria-label', 'Pictures of ' + g.n + ', ' + (i + 1) + ' of ' + N + ': ' + g.p[i] + (ask ? '. ' + g.q[i] : '')); if (ask) ask.textContent = g.q[i] };
+  const wrap = i => (i + N) % N, jump = x => v.scrollTo({left: x, behavior: 'auto'});
+  /* i: -1 and N are the copies at the two ends */
+  function go(i) { to = i; show(wrap(i)); clearTimeout(tm); tm = setTimeout(() => { to = null }, 2500); v.scrollTo({left: (i + 1) * v.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}) }
+  function turn(x) { const i = to ?? at; if (i < 0 || i >= N) { jump(v.scrollLeft + (i < 0 ? 1 : -1) * N * v.clientWidth); go(wrap(i) + x) } else go(i + x) }
+  for (const k of ['pointerdown', 'wheel']) v.addEventListener(k, () => { to = null }, {passive: true});
   /* a finger moved it: the dots follow (while an arrow's slide is under way they already show where it goes) */
-  v.addEventListener('scroll', () => { const i = clamp(round(v.scrollLeft / max(1, v.clientWidth)), 0, N - 1); if (to >= 0) { if (i == to && abs(v.scrollLeft - i * v.clientWidth) < 2) to = -1 } else if (i != at) show(i) }, {passive: true});
-  addEventListener('resize', () => { if (!$('more').hidden) v.scrollTo({left: at * v.clientWidth, behavior: 'auto'}) });
-  /* Enter or the controller's A on the pictures: the next one, and from the last back to the first */
-  v.onclick = () => go(at == N - 1 ? 0 : at + 1);
+  v.addEventListener('scroll', () => {
+    const w = max(1, v.clientWidth), i = clamp(round(v.scrollLeft / w) - 1, -1, N), still = abs(v.scrollLeft - (i + 1) * w) < 2; if (to != null) { if (i == to && still) to = null } else if (wrap(i) != at) show(wrap(i));
+    clearTimeout(rest); rest = setTimeout(() => { const w = max(1, v.clientWidth), i = round(v.scrollLeft / w) - 1; if (to == null && (i < 0 || i >= N) && abs(v.scrollLeft - (i + 1) * w) < 2) jump((wrap(i) + 1) * w) }, 110);
+  }, {passive: true});
+  addEventListener('resize', () => { if (!$('more').hidden) jump((at + 1) * v.clientWidth) });
+  /* Enter or the controller's A on the pictures: the next one */
+  v.onclick = () => turn(1);
   v.addEventListener('keydown', e => { if ((e.key == 'Enter' || e.key == ' ') && e.target == v) { e.preventDefault(); v.click() } });
-  /* left and right turn the pictures (padNav, 97-ui-input); past the last one the focus moves on to what is beside them */
-  v._arrow = x => { const i = (to < 0 ? at : to) + x; if (i < 0 || i >= N) return false; go(i); return true };
-  box.append(v, L, R, dots); if (ask) box.append(ask); box._first = () => { to = -1; v.scrollTo({left: 0, behavior: 'auto'}); show(0) }; show(0);
+  /* left and right turn the pictures (padNav, 97-ui-input); up and down move on to what is above and below them */
+  v._arrow = x => { turn(x); return true };
+  box.append(v, L, R, dots); if (ask) box.append(ask); box._first = () => { to = null; show(0); jump(v.clientWidth) }; show(0);
   return box;
 }
 let moreFrom = null;
@@ -50,7 +56,7 @@ function moreOpen(from) {
     const b = el('div', 'lzb'), hd = el('div', 'lzh'), ht = el('div'); ht.append(h, k); hd.append(ic, ht); b.append(hd, el('p', 'lzt', g.t), a);
     c.append(moreShots(g), b); L.append(c);
   }
-  moreFrom = from || null; $('more').hidden = false; L.scrollTop = 0; if (!fresh) for (const x of L.querySelectorAll('.lzs')) x._first();
+  moreFrom = from || null; $('more').hidden = false; L.scrollTop = 0; for (const x of L.querySelectorAll('.lzs')) x._first();
   if (DEV != 'touch') setTimeout(() => L.querySelector('.lzv').focus({preventScroll: true}), 30);
 }
 function moreClose() {
