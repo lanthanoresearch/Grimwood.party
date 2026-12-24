@@ -79,6 +79,8 @@ snow in a great green forest and ice and stuff."
   at 2, so nobody has points to take out of it in summer, and characters from before it are unchanged. `scripts/test-warmth.mjs`.
   One rule for hosts, guests and AI people (owner message 286, `coldNext()`): inside (`shelterOf()` 2: a building, the silo, a tent, a car) the cold stops for everybody and stays
   where it is; half out of the wind (1: a house torn open, under a car, behind a wall) it goes at .3; by any fire you get better, whatever the weather, by its size and how near.
+  Work warms (owner message 292, `workStep()`): real jumps are counted by take-off and landing, on the host and on a guest's own page; jumping on the spot brings the cold down to .5 and no
+  further, slower than any fire, and in a blizzard, wet or badly dressed it about holds it.
   Wet clothes (icy water, sleet) cool faster, inside too until they are dry, but nobody dies inside. Only Last man standing without a monster still wins in the end.
   A burning torch is a small fire (owner message 280, `flameAt()`): 3.2 times what an average person loses, all of it for whoever holds it, .4 of it for
   somebody right beside them, .8 by one that lies or stands burning. Half cold to warm: 3 minutes, against 10 seconds at a camp fire. AI people light, take and keep one.

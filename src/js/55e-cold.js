@@ -6,10 +6,11 @@
    Nothing ever says so in words. It shows: breath, shivering, a paler view, frost growing in from the edges, sound going
    dull, legs and breath giving out. Chilled through and still away from any warmth, life runs out over some minutes, and
    they sink down: no blood, no wound, no cry.
-   What stops it: being inside, out of the wind. What warms: any fire, a burning torch (in the hand, beside somebody's, or lying there), and what holds it off: to keep moving, and what they wear, their body and their points (39w). */
+   What stops it: being inside, out of the wind. What warms: any fire, a burning torch (in the hand, beside somebody's, or lying there), and what holds it off: to keep moving (jumping most of all), and what they wear, their body and their points (39w). */
 const COLD = {
   t: 670, hardT: 410,          // seconds from warm to chilled through, standing in still air in a plain shirt (39w coldRate); the second in the modes that are about it
   walk: .62, run: .5,          // moving makes your own heat
+  jump: 3.5, jumpTo: .5,       // jumping: heat at its most, in the measure of coldRate (39w); and how far down it can bring the cold: not warm, but all right
   half: .3,                    // out of the wind, but not inside
   wetIn: .3,                   // wet clothes inside: slowly, until they are dry, and never so far that it kills
   soak: 50,                    // seconds in icy water until it is deep in you (.8)
@@ -84,6 +85,14 @@ function wetNext(h, dt) {
   const S = shelterAt(h), r = S == 2 || wxUnder(h.pos) ? 0 : wxAt().r; if (r > .15 && w < r) return min(r, w + dt * r / 120);
   return w ? max(0, w - dt * (1 / (S == 2 ? 150 : 260) + min(1, heatAt(h) / FIRE.heat) / 45)) : 0;
 }
+/* a body at work, e.wk 0..1 (owner message 292). Real jumps count: off the ground upwards, a time in the air, and down again.
+   One with breath to spare warms the most; without any there is no jump (40-sim). It wears off in some seconds */
+function workStep(h, dt) {
+  const up = !h.ground && h.vel[1] > 2.2 && h.state == 'ok' && !h.wsw && !inIcy(h);
+  if (h.wkG && up) { h.wkA = 1e-6; h.wkE = .4 + .6 * smooth(8, 45, h.en) } else if (h.wkA && !h.ground) h.wkA += dt;
+  if (h.ground && h.wkA) { if (h.wkA > .2 && h.state == 'ok') h.wk = min(1, (h.wk || 0) + .3 * h.wkE); h.wkA = 0 }
+  h.wkG = h.ground; if (h.wk) h.wk = h.wk < .01 ? 0 : h.wk * exp(-dt / 6);
+}
 /* somebody's cold after dt more seconds: the one rule, for the host, everybody's own page and the AI */
 function coldNext(h, dt) {
   const c = h.cold || 0, hard = coldHard(), g = coldG(), own = g ? .92 + .16 * hsh(h.id, 7, 3) : 1, T = hard ? COLD.hardT : COLD.t;
@@ -93,12 +102,16 @@ function coldNext(h, dt) {
   const r = coldRate(insOf(h), (S ? 1 : 1 + .25 * W.sn + .2 * W.w) * (wet ? 1.5 : 1) * (1 + g)), lose = r <= 0 ? r : r * own * (v > 3 ? COLD.run : v > .6 ? COLD.walk : 1);
   if (g > 1 && (f > .3 || S == 2)) return clamp(c + dt * own * (g - 1) / 60, 0, 1.25);
   if (f > .3) return max(0, c - dt / T * max(f - lose, f * FIRE.least));
+  if (h.wk && g <= 1) {   // jumping: a little comes back, down to jumpTo and no further; below that it only holds the cold off
+    const q = (S == 2 ? wet ? lose * COLD.wetIn : min(0, lose) : lose > 0 && S ? lose * COLD.half : lose) - COLD.jump * h.wk, n = c + dt / T * q;
+    return clamp(q < 0 && lose > 0 ? max(min(c, COLD.jumpTo), n) : n, 0, 1.25);
+  }
   if (S == 2) return lose <= 0 ? max(0, c + dt / T * lose) : wet && c < .9 ? min(.9, c + dt / T * lose * COLD.wetIn) : c;
   return clamp(c + dt / T * (lose > 0 && S ? lose * COLD.half : lose), 0, 1.25);
 }
 /* the host, every step (55-modes modeStep) */
 function coldStep(h, dt) {
-  const c0 = h.cold || 0; h.wet = wetNext(h, dt); h.cold = coldNext(h, dt);
+  const c0 = h.cold || 0; h.wet = wetNext(h, dt); workStep(h, dt); h.cold = coldNext(h, dt);
   if (h.cold > .3) { const m = coldCap(h); if (h.en > m) h.en = max(m, h.en - 30 * dt); if (h.cold > .5 && !(h.cdT > G.t)) { h.cdT = G.t + 5 + random() * 9; emit('snd', {n: 'gasp', p: h.pos, id: h.id, v: .12 + .16 * smooth(.5, 1, h.cold)}) } }
   /* (inside, or getting better by a fire, nobody dies of it) */
   if (h.cold >= 1 && h.cold >= c0 && (shelterAt(h) < 2 || coldG() > 1) && h.state != 'dead' && !h.kst) { const grip = h.state == 'held' || h.state == 'pinned'; h.life = max(grip ? .1 : 0, h.life - COLD.die * (1 + coldG()) * dt); if (h.life <= 0) coldDie(h) }   // (whoever is in the creature's hands is the creature's)
@@ -136,7 +149,7 @@ const COLDV = {f: 0, p: 0, q: 0, lp: null, tex: null, asp: 0};
 function coldFx(dt) {
   const me = G.me, on = coldOn() && me && !me.mon && G.phase == 'play';
   if (!on) { if (COLDV.f || COLDV.q) { COLDV.f = COLDV.p = COLDV.q = 0; coldEar() } return }
-  if (!G.host && alive(me) && !G.winner) { me.wet = wetNext(me, dt); me.cold = coldNext(me, dt) }
+  if (!G.host && alive(me) && !G.winner) { me.wet = wetNext(me, dt); workStep(me, dt); me.cold = coldNext(me, dt) }
   for (const e of G.ents) coldSee(e);
   const c = alive(me) ? me.cold || 0 : 0, gone = !alive(me) && me.how == 'cold', dT = me.deadT || 0;
   const f = gone ? 1.35 * smooth(9, 5, dT) : 1.12 * smooth(.3, 1.2, c) * (1 + .04 * smooth(.8, 1.1, c) * sin(T0 * .8)), p = gone ? smooth(9, 5, dT) : smooth(.35, 1.1, c), k = dt ? 1 : 0;

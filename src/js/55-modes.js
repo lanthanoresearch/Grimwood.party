@@ -165,7 +165,7 @@ function modeStart(s) {
   let k = 0; const exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
   for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]) } }
   /* a stage that starts with a timer (none at the start, but the public game's next task) */
-  for (const e of G.ents) e.cold = e.frz = e.wet = 0; coldFx(0);
+  for (const e of G.ents) e.cold = e.frz = e.wet = e.wk = e.wkA = 0; coldFx(0);
 }
 /* the words at the start, when the sunset is over (85: replaces 'Stay alive until dawn.') */
 function modeIntro() {
@@ -356,7 +356,7 @@ function modeAI(e, A, I, face, scan, dt) {
       const w = nearWarm(e.pos, 900); if (w && (!b || hypot(w[0] - e.pos[0], w[2] - e.pos[2]) < hypot(b.x - e.pos[0], b.z - e.pos[2]) - 8)) { A.why = 'warm'; if (dist2(w, e.pos) > 2.8) go(e, I, w, c > .7 && e.en > 25, 2.2); else face(w, .2); return true }
       /* no fire they would live to reach: inside somewhere, and stay there (it gets no worse) */
       const far = b ? hypot(b.x - e.pos[0], b.z - e.pos[2]) : 1e9, q = far / 3.2 > (1 - c) * COLD.hardT ? coldRoof(e.pos, min(far, 500)) : null;
-      if (q) { const p = [q.x, q.h, q.z]; A.why = 'warm'; if (dist2(p, e.pos) > 1.6) go(e, I, p, c > .7 && e.en > 25, 1.2); else face(p, 1); return true }
+      if (q) { const p = [q.x, q.h, q.z]; A.why = 'warm'; if (dist2(p, e.pos) > 1.6) go(e, I, p, c > .7 && e.en > 25, 1.2); else { face(p, 1); coldHop(e, A, I) } return true }
       if (b) {
         const p = fireP(b); A.why = 'warm';
         if (b === dark) { if (dist2(p, e.pos) > 1.9) go(e, I, p, c > .7 && e.en > 25, 1.4); else { face(p, .1); I.use = 1 } return true }

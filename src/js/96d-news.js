@@ -11,6 +11,7 @@ const NEWS = [
     'Everyone leaves tracks in the snow. So do you.',
     'In winter the cold gets into you. Nothing tells you: watch your breath, your hands and the frost.',
     'Inside, out of the wind, you stop getting colder. Any fire warms you up, even a torch. A bigger one does it faster.',
+    'Moving keeps the cold off, and jumping on the spot wins a little back.',
     'New: Warmth. Warm clothes, a heavier body and points in it keep you going longer. Enough of all three and you need no fire.',
     'Spring and autumn have their own colours. Summer is as it was, with no cold at all.'
   ]},

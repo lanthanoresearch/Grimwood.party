@@ -44,9 +44,14 @@ function trkStep(dt) {
       const q = R.w.pel || p, d = hypot(q[0] - S.x, q[2] - S.z), dep = snowQ(q[0], q[2]);
       if (!S.dn && e.ground !== false && trkGrounded(e, q[0], q[1] - .5, q[2])) { S.dn = 1; S.x = q[0]; S.z = q[2]; const h = R.w.hea || q; if (dep > .03) trkAdd((q[0] + h[0]) / 2, (q[2] + h[2]) / 2, atan2(h[0] - q[0], h[2] - q[2]), TK.fall, 1, e.mon ? 1.6 : k, dep * .8, bl) }
       else if (S.dn && d > .42 && trkGrounded(e, q[0], q[1] - .5, q[2])) { if (dep > .02) trkAdd((q[0] + S.x) / 2, (q[2] + S.z) / 2, atan2(q[0] - S.x, q[2] - S.z), TK.drag, ++S.d & 1 ? 1 : -1, e.mon ? 1.7 : k, dep * .7, max(bl, e.state == 'ok' ? 0 : .25 * (e.gore || 0))); S.x = q[0]; S.z = q[2] }
+      /* a body rolls and slides a little before it lies still: its shape is pressed in where it came to rest, too */
+      if (S.dn && lying) {
+        const h = R.w.hea || q, x = (q[0] + h[0]) / 2, z = (q[2] + h[2]) / 2, a = atan2(h[0] - q[0], h[2] - q[2]); S.rt = S.mx != null && hypot(x - S.mx, z - S.mz) < .15 * dt + .002 ? (S.rt || 0) + dt : 0; S.mx = x; S.mz = z;
+        if (S.rt > .5 && !S.rs) { S.rs = 1; const g = snowQ(x, z); if (g > .03 && trkGrounded(e, q[0], q[1] - .5, q[2])) trkAdd(x, z, a, TK.fall, 1, e.mon ? 1.6 : k, g * .8, bl) } else if (S.rt == 0 && S.rs && d > .3) S.rs = 0;
+      }
       continue;
     }
-    S.dn = 0; S.x = p[0]; S.z = p[2]; if (!e.ground || !trkGrounded(e, p[0], p[1], p[2])) { S.f[0] = S.f[1] = S.h[0] = S.h[1] = 0; continue }
+    S.dn = S.rs = 0; S.x = p[0]; S.z = p[2]; if (!e.ground || !trkGrounded(e, p[0], p[1], p[2])) { S.f[0] = S.f[1] = S.h[0] = S.h[1] = 0; continue }
     for (let i = 0; i < 2; i++) {
       /* where the foot really is, from the drawn bones (the rig plans its steps in its own scale) */
       const F = R.ft[i], on = F.s < 0 && !F.air, W = R.w, c = i ? 'R' : 'L', a = W['an' + c], b = W['ba' + c]; if (on && !S.f[i] && a && b) { const x = lerp(a[0], b[0], .5), z = lerp(a[2], b[2], .5), q = hypot(x - p[0], z - p[2]) < 2.5 ? snowQ(x, z) : 0; if (q > .018) trkAdd(x, z, atan2(b[0] - a[0], b[2] - a[2]), trkSole(e), i ? 1 : -1, k, q * (e.mon ? 1 : .86), bl * (i ? 1 : .5)) } S.f[i] = on ? 1 : 0;
