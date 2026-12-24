@@ -16,4 +16,12 @@ ok(T.hunter[4] < T.hunter[0] * .62 && T.creature[4] < T.creature[0] * .62, 'in a
 ok(T.hunter[4] >= 8 && T.heat[4] >= 12, 'near by there is still something to see'); ok(T.hunter[1] > T.hunter[0] * .8, 'a drizzle hardly matters');
 ok(T.torch[4] < T.torch[0] * .5 && T.torch[4] > T.hunter[4], 'a torch shows less far in it, but further than who has none');
 ok(E('wxSee(10)') > .75, 'ten metres off it takes little', E('wxSee(10)'));
+/* water in the eyes (31g): only looking up into it with a bare face, once, and never at a bad moment */
+E(`WXN.force={r:.9,w:.4,f:0,s:0,calm:0,wet:1,fl:0,shut:1,hush:0};WXN.nowT=null;S.fp=1;S.calm=0;globalThis.__eyes=(secs,p,mon,hat)=>{const m=G.me,q=monsters()[0];m.ap={...(m.ap||{}),hat,f:0,ol:0};m.nvg=null;m.helm=null;let b=0,l=0;
+  for(let i=0;i<secs*20;i++){logic(1/20);G.t=300;WXD.open=1;m.pitch=p;m.state='ok';q.pos=[m.pos[0]+mon,m.pos[1],m.pos[2]];rainFeel(m.pos,1/20);if(RAINB.U[0]>.3)b++;if(RAINB.U[1]>.5)l++}return[b/20,l/20]};0`);
+const eyes = (...a) => J(`__eyes(${a})`), none = a => a[0] == 0 && a[1] == 0;
+ok(none(eyes(8, 0, 300, 0)), 'looking ahead: no water in the eyes');
+let r = eyes(8, 1, 300, 0); ok(r[0] > .5 && r[0] < 3.5 && r[1] > 0 && r[1] < .4, 'looking up into heavy rain: soft for a moment, and a blink', r.join(' s, lids ') + ' s');
+ok(none(eyes(20, 1, 300, 0)), 'not again soon'); E('RAINB.next=0;S.calm=1;0'); ok(none(eyes(8, 1, 300, 0)), 'not with Less motion');
+E('S.calm=0;RAINB.next=0;0'); ok(none(eyes(8, 1, 300, 4)), 'not under a brim'); ok(none(eyes(8, 1, 12, 0)), 'not with the creature near');
 process.exit(fails ? 1 : 0);
