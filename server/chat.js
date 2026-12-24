@@ -118,7 +118,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws) && !isMon(r, c)) { send(c, out); got++; }
     if (!recent.has(r.code)) recent.set(r.code, new Map());
     recent.get(r.code).set(ws.id, ws.acc);
-    send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, ok: 1, n: m.n, got});
+    send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, ok: 1, n: m.n, got: got ? 1 : 0});   // (somebody or nobody: a number would tell who cannot read it)
   }
   /* ---------- voice signalling: offers, answers and ICE candidates between two adults in one game ---------- */
   function roomRtc(ws, r, m, raw) {
@@ -193,7 +193,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
   const keysOf = a => Object.entries(a.keys || {}).map(([d, v]) => ({d, k: v.k}));
   function deliver(b, msg) {
     const S = SOC.socksOf(b.id);
-    if (S.size) { for (const c of S) send(c, msg); return true; }
+    if (S.size && SOC.ageOfId(b.id) === 'a') { for (const c of S) send(c, msg); return true; }
     const q = (queue.get(b.id) || []).filter(x => Date.now() - x.at < QUEUE_MS);
     q.push({at: Date.now(), msg}); if (q.length > QUEUE_MAX) q.splice(0, q.length - QUEUE_MAX);
     queue.set(b.id, q); return false;
@@ -212,8 +212,11 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
       SOC.save(); ws.dev = m.dev;
       return reply({ok: 1});
     }
-    /* nobody under 18 writes or gets messages (owner msg 183); what waited for them is dropped */
-    if (SOC.ageOf(ws) === 'm') { queue.delete(a.id); return m.op === 'typing' ? undefined : m.op === 'pull' ? reply({ok: 1, n: 0}) : reply({err: 'minor', n: m.n, id: m.id}); }
+    /* nobody under 18 writes or gets messages (owner msg 183); what waited for them is dropped. Who has not answered
+       the age question yet gets nothing either, but what waits for them goes on waiting */
+    const age = SOC.ageOf(ws);
+    if (age === '') return m.op === 'typing' ? undefined : m.op === 'pull' ? reply({ok: 1, n: 0}) : reply({err: 'age', n: m.n, id: m.id});
+    if (age === 'm') { queue.delete(a.id); return m.op === 'typing' ? undefined : m.op === 'pull' ? reply({ok: 1, n: 0}) : reply({err: 'minor', n: m.n, id: m.id}); }
     // the keys of a friend's devices (and of your own other devices, so they can read what you send)
     if (m.op === 'keys') {
       const b = m.id === a.id ? a : SOC.byId(m.id);
@@ -242,7 +245,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     }
     if (m.op === 'typing') {
       const b = SOC.byId(m.id);
-      if (!b || !SOC.areFriends(a.id, b.id) || SOC.ageOfId(b.id) === 'm' || !allow('t:' + a.id, 20, 10e3)) return;
+      if (!b || !SOC.areFriends(a.id, b.id) || SOC.ageOfId(b.id) !== 'a' || !allow('t:' + a.id, 20, 10e3)) return;
       for (const c of SOC.socksOf(b.id)) send(c, {t: 'dm', from: 'server', op: 'typing', f: a.id});
       return;
     }

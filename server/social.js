@@ -159,38 +159,44 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
      never the birthday itself, not even its day. A minor's account cannot be switched to adult before that day; on
      that day it becomes adult by itself. (An exact day, from an older page or account, is rounded up the same way.)
      Since owner msgs 182-183 no birthday is asked: 'm' without a day stays until a parent's code opens it. The code is
-     set only together with the answer (nobody under 18 can give themselves one later) and kept as a salted hash; it comes
-     here already stretched by the page. n counts how often a code opened this account: the account's other devices
-     then follow it. Without a code, or with it forgotten, only a new account starts over ('forget'). */
+     set only together with the first 'm' (nobody under 18 can give themselves one later). The page never sends the code:
+     it stretches it into a key, sends the key's hash (ver) when the code is set, and the key itself only to open. Here
+     the hash is kept salted, so neither what lies on the child's device nor accounts.json opens anything. Wrong tries are
+     counted in the account (a restart or another device does not start them again). n counts how often it was opened: the
+     account's other devices then follow it. Without a code, or with it forgotten, only a new account starts over ('forget'). */
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const monthOf = at => { const [y, m, d] = at.split('-').map(Number); if (d === 1) return at; const t = new Date(Date.UTC(y, m, 1)); return t.toISOString().slice(0, 7) + '-01'; };
   const today = () => new Date().toISOString().slice(0, 10);
   function ageOfAcc(a) {
     const g = a && a.age; if (!g) return '';
     if (g.v == 'm' && DAY_RE.test(g.at) && monthOf(g.at) !== g.at) { g.at = monthOf(g.at); save(); }
-    if (g.v == 'm' && DAY_RE.test(g.at) && g.at <= today()) { a.age = {v: 'a', set: Date.now(), was: 'm'}; save(); }
+    if (g.v == 'm' && DAY_RE.test(g.at) && g.at <= today()) { a.age = {v: 'a', set: Date.now(), was: 'm', n: (a.age.n || 0) + 1}; save(); }
     return a.age.v == 'a' ? 'a' : 'm';
   }
   const ageView = a => { const v = ageOfAcc(a); return v ? {v, at: v == 'm' ? a.age.at : undefined, pin: v == 'm' && a.age.pin ? 1 : undefined, n: a.age.n || undefined} : null; };
+  const HEX_RE = /^[0-9a-f]{64}$/, PIN_FEW = 5, PIN_MS = 600e3, PIN_DAY = 30;   // tries: five in ten minutes, thirty in a day
+  /* answers {ok, age, kept?} or {err, wrong?, wait?}; kept: nothing changed */
   function setAge(a, m) {
-    const cur = ageOfAcc(a), v = m.v == 'a' ? 'a' : m.v == 'm' ? 'm' : '';
+    const cur = ageOfAcc(a), v = m.v == 'a' ? 'a' : m.v == 'm' ? 'm' : '', now = Date.now();
     if (!v) return {err: 'Unknown answer.'};
-    const n = a.age && a.age.n || undefined, pin = typeof m.pin == 'string' && m.pin.length >= 8 && m.pin.length <= 100 ? m.pin : '';
+    const n = a.age && a.age.n || undefined, kept = () => ({ok: 1, age: ageView(a), kept: 1});
     if (cur == 'm') {
-      if (v == 'm' || !a.age.pin || !pin) return {ok: 1, age: ageView(a), kept: 1};   // it stays as it is
-      if (!allow('pin:' + a.id, 10, 600e3)) return {err: 'Too many tries. Wait ten minutes.', wait: 1};
-      if (H(a.age.salt + pin) !== a.age.pin) return {err: 'That is not the code.', wrong: 1};
-      a.age = {v: 'a', set: Date.now(), n: (n || 0) + 1};
+      if (v == 'm' || !a.age.pin || m.key == null) return kept();   // it stays as it is
+      const T = (Array.isArray(a.age.tries) ? a.age.tries : []).filter(t => now - t < 864e5), few = T.filter(t => now - t < PIN_MS);
+      if (T.length >= PIN_DAY || few.length >= PIN_FEW) return {err: T.length >= PIN_DAY ? 'Too many tries. Try again tomorrow.' : 'Too many tries. Wait ten minutes.', wait: 1};
+      if (!HEX_RE.test(String(m.key)) || H(a.age.salt + H(String(m.key))) !== a.age.pin) { T.push(now); a.age.tries = T; save(); return {err: 'That is not the code.', wrong: 1}; }
+      a.age = {v: 'a', set: now, n: (n || 0) + 1};
     } else if (v == 'm') {
-      const g = {v: 'm', set: Date.now(), n};
-      if (m.at != null) {   // (a page from before)
+      const g = {v: 'm', set: now, n};
+      if (HEX_RE.test(String(m.ver))) { g.salt = randomBytes(12).toString('hex'); g.pin = H(g.salt + m.ver); }
+      else if (m.at != null) {   // (a page from before: it asked for a birthday and sends the month they turn 18 in)
+        if (n) return kept();    // ... and still says 'under 18' after a parent's code opened the account: it is behind, not right
         const at = String(m.at), t = today(), max = (+t.slice(0, 4) + 19) + t.slice(4);
         if (!DAY_RE.test(at) || at <= t || at > max) return {err: 'That date does not look right.'};
         g.at = monthOf(at);
       }
-      if (pin) { g.salt = randomBytes(12).toString('hex'); g.pin = H(g.salt + pin); }
       a.age = g;
-    } else a.age = {v: 'a', set: Date.now(), n};
+    } else { if (cur == 'a') return kept(); a.age = {v: 'a', set: now, n}; }
     save(); return {ok: 1, age: ageView(a)};
   }
   const others = a => Object.keys(a.fr).map(id => ACC.byId[id]).filter(Boolean);
@@ -386,7 +392,11 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     }
     a.toks[H(m.tok)] = Date.now(); bind(ws, a);
     if (op == 'me') return reply({ok: 1, me: meOf(a)});
-    if (op == 'age') { const r = setAge(a, m); for (const c of socks.get(a.id) || []) if (c !== ws) send(c, {t: 'acct', from: 'server', op: 'age', ...r}); return reply(r); }
+    if (op == 'age') {   // the account's other devices follow a change (a wrong try is nobody else's business)
+      const r = setAge(a, m);
+      if (r.ok && !r.kept) for (const c of socks.get(a.id) || []) if (c !== ws) send(c, {t: 'acct', from: 'server', op: 'age', ...r});
+      return reply(r);
+    }
     if (op == 'save') {
       const old = a.name, oldAp = JSON.stringify(a.ap || null);
       if (m.name != null) a.name = txt(m.name, NAME_MAX);
