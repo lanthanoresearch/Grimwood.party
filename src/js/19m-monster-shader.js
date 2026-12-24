@@ -141,7 +141,7 @@ const MON_FS = `
   /* the lids: dark and wet round each eye (a red rim read as glowing eyes with its night sight off); while it sees in the dark the eyes light them red */
   float rd=length(vec3(abs(hq.x)-.05,hq.y-.05,(hq.z-.092)*.9)),rim=smoothstep(.026,.018,rd);
   A=mix(A,vec3(.012,.008,.007),rim*.85);R=mix(R,.38,rim);sp=mix(sp,.12,rim);
-  em+=red*eon*(.3+uEye)*.25*smoothstep(.034,.016,rd);}
+  em+=red*eon*(.3+uEye)*.022*smoothstep(.031,.018,rd);/* (hardly: only the eyes themselves glow, owner msg 168) */}
  else if(M==13){/* drool: thin, dark and wet: a glint here and there, never a glowing ribbon */A=vec3(.03,.024,.02);R=.38;sp=.25;}
  else if(M==11){if(tg==6){/* claws and spurs: black horn, ridged along their length, worn paler at the edges */
    float f=fb(p*60.);A=vec3(.02,.016,.013)*(.7+.6*f);A=mix(A,vec3(.1,.085,.065),smoothstep(.65,.85,fb(p*30.+5.))*.35);

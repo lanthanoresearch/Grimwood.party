@@ -162,8 +162,6 @@ void main(){
 #endif
   return;}
  if(uSh>0.&&M!=0)discard;
- /* the eyes by where they are, not by the ids mixed across the sculpt's triangles: a clean round edge */
- if(uSh<=0.&&M<=2){vec3 eq=(p-vec3(0.,2.02,.16))/${MON_HSG};float er=length(vec3(abs(eq.x)-.05,eq.y-.05,eq.z-.09));if(er<.0195)M=${MON_EYE};else if(M==${MON_EYE})M=0;}
 #ifdef DEPTH
 #elif defined(MASK)
  o=vec4(1);
