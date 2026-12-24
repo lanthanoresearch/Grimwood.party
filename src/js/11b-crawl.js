@@ -68,8 +68,8 @@ Rig.prototype.lowLeg = function (e, i, L, hip, fw, lf, gy, A0, pole0) {
   else { const q = (p - st) / (1 - st); back = lerp(ext[0], drawn[0], smooth(0, 1, q)); side = lerp(.12, .36, smooth(0, 1, q)); lift = .025 * sin(PI * q) }
   /* turning: a planted foot stays where it is while the body comes round over it */
   const ro = L.tw * -.7 * (p < st ? .5 - p / st : smooth(0, 1, (p - st) / (1 - st)) - .5) * L.m * (ok ? 1 : 0), tl = clamp(ro, -.24, .24);
-  /* resting: both legs out behind */
-  back = lerp(-.9 * Ln, back, L.m); side = lerp(.13, side, L.m);
+  /* resting: both legs out behind, all but straight */
+  back = lerp(-.96 * Ln, back, L.m); side = lerp(.13, side, L.m);
   const fl = [hip[0] + fw[0] * back + lf[0] * (sg * side + tl), 0, hip[2] + fw[2] * back + lf[2] * (sg * side + tl)];
   if (ok) this.lowPlant(2 + i, fl, p, L); fl[1] = gy(fl[0], fl[2]) + .07 + lift;
   /* the foot lies on its inner edge when drawn up, toes down when stretched out */
@@ -85,7 +85,19 @@ Rig.prototype.lowLeg = function (e, i, L, hip, fw, lf, gy, A0, pole0) {
     if (L.flat > 0) { const q = L.flat; an = mix3(ka, an, q); ba = mix3(kb, ba, q); pole = norm(mix3(kp, pole, q)) }
     else { const q = L.kneel; an = mix3(A0.an, ka, q); ba = mix3(A0.ba, kb, q); pole = norm(mix3(pole0, kp, q)) }
   }
+  if (L.flat > 0) pole = this.kneeOut(hip, an, pole, mul(lf, sg), gy, L.flat);
   return {an, ba, pole};
+};
+/* the knee lies on the ground, not in it (owner message 247): a leg that would bend down into the floor bends out to the side, just
+   as far round as it must. The knee can be anywhere on a circle about the line from hip to ankle; this picks where on it */
+const KNEE_R = .078;
+Rig.prototype.kneeOut = function (hip, an, pole, out, gy, k) {
+  const a = this.l[2], b = this.l[3], v = sub(an, hip), d = len(v) || 1e-4, n = mul(v, 1 / d); if (d >= a + b - 1e-3) return pole;
+  const s = clamp((a * a - b * b + d * d) / (2 * d), -a, a), r = sqrt(max(0, a * a - s * s)), c = madd(hip, n, s); if (r < .004) return pole;
+  const p = norm(madd(pole, n, -dot(pole, n))), y = q => max(gy(c[0] + q[0] * r, c[2] + q[2] * r), gy(c[0], c[2])) + KNEE_R; if (c[1] + p[1] * r >= y(p)) return p;
+  const U = madd([0, 1, 0], n, -n[1]), ul = len(U); if (ul < .2) return p; const u = mul(U, 1 / ul); let w = cross(n, u); if (dot(w, out) < 0) w = mul(w, -1);
+  let q = w; for (let i = 0; i < 2; i++) { const t = clamp((y(q) - c[1]) / (r * ul), -1, 1); q = add(mul(u, t), mul(w, sqrt(1 - t * t))) }
+  return k < 1 ? norm(mix3(p, q, smooth(0, .5, k))) : q;
 };
 
 /* one arm: where the hand goes and which way the elbow points (out and down onto the ground) */
@@ -103,7 +115,7 @@ Rig.prototype.lowArm = function (e, i, L, sh, fw, lf, gy, t0, pole0) {
   if (ok) this.lowPlant(i, t, p, L);
   /* (a fist round something is thicker than an open hand: without this it is pressed into the ground and only the
      thing it holds can be seen) */
-  const hl = (e.hold || [])[i], fist = ok && hl ? {tool: .055, light: .015}[hl.r] || 0 : 0;
+  const hl = (e.hold || [])[i], fist = ok && hl ? {tool: .055, light: .03}[hl.r] || .04 : 0;
   t[1] = gy(t[0], t[2]) + .045 + fist + lift;
   /* a hurt arm lies along the side */
   if (!ok) { t = [sh[0] - fw[0] * .15 + lf[0] * sg * .2, 0, sh[2] - fw[2] * .15 + lf[2] * sg * .2]; t[1] = gy(t[0], t[2]) + .06 }
