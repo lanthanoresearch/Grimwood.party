@@ -593,6 +593,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **213.** "And then you really need to implement the fix where if I rotate my screen and I want to play sideways, it remembers and it lets me stay sideways. It doesn't switch me back and forth like the fix I wanted done a while ago."
 
+**214.** "make sure the map at the end of the game or whatever shows things that shows players and stuff like that a little bit better. Like that kind of looks like kids drawing and stuff. It should be more like just jet black ink or whatever. And it doesn't need to display players' names. It just needs to show an X where somebody died and stuff. And make sure like it doesn't freeze, because it seems to have frozen when I got there, and I'm not allowed to even scroll through stuff or see things or click on different ones. Like, that was kind of a disappointment."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
