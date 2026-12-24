@@ -595,6 +595,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **214.** "make sure the map at the end of the game or whatever shows things that shows players and stuff like that a little bit better. Like that kind of looks like kids drawing and stuff. It should be more like just jet black ink or whatever. And it doesn't need to display players' names. It just needs to show an X where somebody died and stuff. And make sure like it doesn't freeze, because it seems to have frozen when I got there, and I'm not allowed to even scroll through stuff or see things or click on different ones. Like, that was kind of a disappointment."
 
+**215.** "There was also a strange glitch where after the monster ripped me in half, my torso didn't fall over, it kind of stood upright and stuff. And that also happens with different things and stuff. It happens a lot. And then also my legs, they like curled up into like a ball or whatever. Not very natural. So just make sure you get all the fixes in. So I want the fixes to anything that's critical, anything that's really annoying or irritating, and then after that I want the things that would have the biggest effect on gameplay, like remotes and controls and keyboard and all the controls and stuff like that would be the next biggest thing. And then after that you just figure out which ones would have the biggest effects and get those to it. And then after that you can start getting new content. And then let me know like roughly how long it would take you to do everything and show me the order you're doing it in."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
