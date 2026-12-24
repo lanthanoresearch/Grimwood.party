@@ -10,6 +10,7 @@ const NEWS = [
     'Every building has something in it now: a couple of things on a normal night, on the tables, shelves, beds and floors, or leaning on a wall. There is often something under a lamp too.',
     'Few means hardly anything at all. A lot means houses full of things, and you keep coming upon more out in the forest: at the foot of a tree, beside a path, on a stump.',
     'Weapons, ammunition, medical, gear and lights each keep their own amount, and more buildings means more to find.'
+  ]},
   {id: '2026-12-24u', date: '2026-12-24', title: 'Mind your feet', items: [
     'Running along or down a steep slope can twist your ankle, send you sliding or throw you flat on your face. Walk it, or put points in footing. Uphill you are just slower.',
     'Every point in stamina shows now: with the most you run about twice as long as with the least.',
