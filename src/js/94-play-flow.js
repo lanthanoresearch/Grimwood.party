@@ -792,7 +792,7 @@ function becomeHost(old, who) {
      (setMine), so the next game we create is ours again: our name on it, open or not as we had it */
   const c = LB.cfg || {};
   setKeep(); LB.pub = c.pub ? 1 : 0;   // the public game stays the public game (94e-public)
-  if (c.pub) LB.pn = +c.pn || G.setup && G.setup.pub && +G.setup.pub.n || 0;
+  if (c.pub) LB.pn = max(+c.pn || 0, G.setup && G.setup.pub && +G.setup.pub.n || 0);   /* (what the lobby last heard can be one night behind the night we are in) */
   if (c.mon) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: clamp(+c.mon, 1, MON_MAX), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, last: setLast(c), goals: setGoals(c), mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKES.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...amtUp({...(c.opt || {})})}});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
   /* who each of them is for good (as this night knows them, else as the server says: in a lobby nobody told us before).
