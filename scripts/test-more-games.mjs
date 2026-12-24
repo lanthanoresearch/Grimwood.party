@@ -6,7 +6,7 @@ import {boot} from './lib-gp.mjs';
 const out = process.argv[2] || '.shots-more', bad = [], ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad.push(t) };
 const g = await boot({out, role: 'h', w: 1280, h: 720}), {E, p} = g, J = async s => JSON.parse(await E(`JSON.stringify(${s})`)), w = ms => p.waitForTimeout(ms);
 await E(`document.querySelectorAll('.scr').forEach(x=>x.style.visibility='');G.phase='menu';show('menu');0`);
-const at = n => J(`[...document.querySelectorAll('.lzs')].map(s=>{const v=s.querySelector('.lzv');return[Math.round(v.scrollLeft/v.clientWidth*100)/100,[...s.querySelectorAll('.lzd button')].findIndex(d=>d.classList.contains('on'))]})[${n}]`);
+const at = n => J(`[...document.querySelectorAll('.lzs')].map(s=>{const v=s.querySelector('.lzv');return[((x)=>Math.round(((x+2)%3)*100)/100)(Math.round(v.scrollLeft/v.clientWidth*100)/100),[...s.querySelectorAll('.lzd button')].findIndex(d=>d.classList.contains('on'))]})[${n}]`);
 const settle = async (n, i) => { for (let k = 0; k < 40; k++) { const a = await at(n); if (a[0] == i && a[1] == i) return true; await w(100) } return false };
 const foc = () => E(`(e=>e?(e.id||e.className)+'|'+[...document.querySelectorAll('.lzg')].findIndex(c=>c.contains(e)):'')(document.activeElement)`);
 ok(!await E(`document.querySelector('#moreL img')`), 'no picture is fetched before the page is opened');
@@ -33,9 +33,11 @@ for (const [n, W, H] of [['desktop', 1280, 720], ['upright', 390, 844], ['small'
   if (n == 'desktop') {
     /* the mouse: arrows and dots */
     const S = p.locator('.lzs').first();
-    ok(await S.locator('.lzn.l').isDisabled(), 'mouse: no way back from the first picture');
+    await S.locator('.lzn.l').click(); ok(await settle(0, 2), 'mouse: back from the first picture comes the last');
+    await S.locator('.lzn.r').click(); ok(await settle(0, 0), 'mouse: and on from the last the first'); ok(await S.locator('.lzn:disabled').count() == 0 && await S.locator('.lzn').count() == 2, 'mouse: always an arrow both ways');
+    for (let i = 0; i < 7; i++) await S.locator('.lzn.r').click(); ok(await settle(0, 1), 'mouse: seven quick presses, twice round and one on'); await S.locator('.lzn.l').click(); await settle(0, 0);
     await S.locator('.lzn.r').click(); ok(await settle(0, 1), 'mouse: the arrow slides to the second picture'); await w(400); await g.shot('flip-2');
-    await S.locator('.lzd button').nth(2).click(); ok(await settle(0, 2), 'mouse: a dot goes to the third'); ok(await S.locator('.lzn.r').isDisabled(), 'mouse: the last one is the last');
+    await S.locator('.lzd button').nth(2).click(); ok(await settle(0, 2), 'mouse: a dot goes to the third');
     await S.locator('.lzv').click(); ok(await settle(0, 0), 'a press on the last picture goes back to the first');
     /* the keyboard: left and right turn the pictures, then move on; the arrows reach every control, both ways */
     await p.keyboard.press('Escape'); await w(80); ok(await E(`$('more').hidden`), 'Esc closes it');
@@ -43,8 +45,8 @@ for (const [n, W, H] of [['desktop', 1280, 720], ['upright', 390, 844], ['small'
     await p.keyboard.press('ArrowRight'); ok(await settle(0, 1), 'keys: right turns the picture'); await p.keyboard.press('ArrowLeft'); await settle(0, 0); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); ok(await settle(0, 2), 'keys: two quick presses turn two');
     await w(200); await g.shot('focus-pictures');
     const seen = new Set([await foc()]); const go = async k => { await p.keyboard.press('Arrow' + k); const f = await foc(); seen.add(f); return f };
-    ok(await go('Right') == 'lzv|1', 'keys: past the last picture, on to the other game');
-    ok(await go('Down') == 'lzgo|1', 'keys: down to its button'); ok(await go('Left') == 'lzgo|0', 'keys: left to the other button'); await w(200); await g.shot('focus-button');
+    await p.keyboard.press('ArrowRight'); ok(await settle(0, 0) && await foc() == 'lzv|0', 'keys: past the last picture comes the first');
+    ok(await go('Down') == 'lzgo|0', 'keys: down to its button'); ok(await go('Right') == 'lzgo|1', 'keys: right to the other button'); ok(await go('Up') == 'lzv|1', 'keys: up to the other pictures'); await go('Down'); await go('Left'); await w(200); await g.shot('focus-button');
     ok(await go('Up') == 'lzv|0', 'keys: up to its pictures'); ok(await go('Up') == 'bMoreX|-1', 'keys: up to Back');
     const all = await J(`[...$('more').querySelectorAll('button:not(.lza),a,[tabindex="0"]')].length`); ok(seen.size == all && all == 5, 'keys: every control was reached (' + seen.size + ' of ' + all + ')');
     /* the controller goes the same way (padNav) */
@@ -57,7 +59,7 @@ for (const [n, W, H] of [['desktop', 1280, 720], ['upright', 390, 844], ['small'
     await p.keyboard.press('Escape'); await w(80); ok(await E(`$('news').hidden&&!$('menu').hidden`), 'news: and Esc again to the menu');
     /* less motion wanted: the picture changes at once */
     await p.emulateMedia({reducedMotion: 'reduce'}); await p.click('#mHome [data-lz]'); await w(200);
-    ok(await J(`(()=>{const v=document.querySelector('.lzv');v._arrow(1);return Math.round(v.scrollLeft)==v.clientWidth})()`), 'less motion: the picture changes without sliding'); await p.emulateMedia({reducedMotion: null});
+    ok(await J(`(()=>{const v=document.querySelector('.lzv');v._arrow(1);return Math.round(v.scrollLeft)==2*v.clientWidth})()`), 'less motion: the picture changes without sliding'); await p.emulateMedia({reducedMotion: null});
   }
   if (n == 'upright') {
     /* a finger: across turns the picture, up and down still scrolls the page */
