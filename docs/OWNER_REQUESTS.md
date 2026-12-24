@@ -685,6 +685,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **259.** "And then go ahead and make sure that you can create fires. Make sure that one of the things you can start with on your belt or whatever is a fire kit or whatever. And with that, you can use a branch that you collect and the fire kit and make a fire if you want. Just, a really robust system. It obviously works in summer or whatever if you want to make a fire to be warm around, or if you just want to distract the monster."
 
+**260.** "Also make tripping not like a jump, but like you actually just like fall on your face, not like fling 6 feet."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
