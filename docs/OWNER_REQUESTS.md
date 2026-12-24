@@ -544,6 +544,10 @@ And at the very beginning of the website, when you enter, make sure that it has 
 
 **190.** When you fix this, will this fix the way they carry the weapons and stuff? Because it was weird. He'd be walking and your elbow would be swinging in and out of the rifle, and the way you carry things isn't cool at all. Like, you should be walking with the rifle pretty relaxed. You run with the rifle relaxed, and only when you aim does it come up or whatever and move around with where you're looking and stuff. Same thing with the revolver. It just kind of hangs at your side pointing down until you actually aim it. But it seems like for some reason they don't care to like move or change the angle of the weapon. It's like it's always wanting to point forward, and certain things just feel static. So go ahead and fix that. Just make sure like everything has an effect and can transition and isn't afraid of doing the little things and moving and stuff.
 
+**191.** And I will repeat this, you don't have to be able to see what you're carrying. If you're carrying something in your hand that's like a handgun or something, like something that would just normally be at the side or whatever, you don't have to always carry it in your view. It's like, you have to remember how many bullets you have. I don't care about showing the person what they have in their hand.
+
+**192.** And a clarification, I'm pretty sure you already did this, but I'd like to make sure. The bullets, or whatever, whenever you find ammunition, it's not going to add that to your weapon. You don't have more bullets you're carrying, or whatever. Like, that's just going to refill your weapon. And that's it.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
