@@ -22,7 +22,7 @@ export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters 
   /* one host frame: input for me, the sim, then the rigs (as logic() does) */
   ev(`window.__frame=(dt,I)=>{const me=G.me;T0+=dt;const inp={};if(me)inp[me.id]={...IDLE,yaw:me.look,pitch:me.pitch||0,...I};simStep(dt,inp);
     grips();for(const e of G.ents){if(e.state=='dead'&&e.frozen)continue;if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);
-     if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14)&&!wDrift(e))e.frozen=1}};0`);
+     if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14&&!(e.stir>G.t))&&!wDrift(e))e.frozen=1}};0`);
   return {
     ev, W, rand: W.rand,
     /* n frames of 1/30 s with my input I (world-axis move mx/mz, run, jump, stance...) */
