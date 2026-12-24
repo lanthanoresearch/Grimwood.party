@@ -693,6 +693,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **263.** "Make sure the density of objects scales way higher. Right now it's like what you'd expect for it to be rare. It's putting together maps with very few things. So if you were to have it low, that's about what I expect, to see very few things. And when it goes high, I'm not even sure if it's actually making things more common or easy to find, especially buildings and stuff like that. It's like I'm barely finding anything in the game. And I have everything maxed out. If you want, you can" (the message ends there)
 
+**264.** "make sure that whenever somebody dies, like, or gets hit by the monster or something, maybe the monster does leave them, like, they can crawl around. But right now, it's like it 100% of the time finishes you off. Also, make sure that in hunting mode, there is a toggle to start everyone with guns and ammo, and you can set which guns they start with or whatever. Also, make sure that, like, the whole thing just plays pretty well, and it's not retarded or something. And make sure the monsters are a bit more wary of you when you're hunting them, but they're still like monsters that are just going to try to kill you."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
