@@ -22,7 +22,8 @@ function nahClear(me, e, cam) {
   if (!own && !(ATP.who === e && ATP.a > .5 && d < 2.6)) { const cov = max(nookCover(e, sh.ht), senseCover(e.pos, sh.ht / sizeOf(e))); if (cov > (low ? .25 : .55)) return false }
   /* the light on them, the fog between */
   let L = senseLight(e); if (me.nvg) L = nvgLight(L, senseMoon(e.pos));
-  if (d > 1.6 && !own && d > seeReach(L) * wxSee() * clothSeen(senseCloth(e)) * .8) return false;
+  /* (well short of what an eye could still make out as somebody there, 53 seeReach: this is far enough to know who it is) */
+  if (d > 1.6 && !own && d > (1.2 + 45 * max(0, L - .06)) * wxSee() * clothSeen(senseCloth(e))) return false;
   if (d > LIGHT_FAR * wxSee()) return false;
   const h = headAt(e), q = mix3(cam, h, .5); if (!los(cam, h)) return false;
   /* brush in the way: on the line, half way and just before them */
@@ -134,7 +135,7 @@ function namesHud() {
   const box = [], at = ATP.a > .02 && ATP.sz ? ATP.who : null;
   if (at && !keep.has(at.id)) { const s = wordSpot(at); if (s) box.push([s.x - s.w / 2, s.y - s.h, s.x + s.w / 2, s.y]) }
   for (const [id, n] of [...NAH.L].sort((a, b) => (b[1].e === at) - (a[1].e === at) || a[1].d - b[1].d)) {
-    const live = keep.has(id) && n.want && !(tp && nahBehind(me, n.e, cam)) && now - n.since > (m == 1 ? .18 : .05); let show = live;
+    const live = keep.has(id) && n.want && !(tp && n.e !== at && nahBehind(me, n.e, cam)) && now - n.since > (m == 1 ? .18 : .05); let show = live;
     if (n.e && G.ents.includes(n.e)) {
       const fr = LB && LB.players && n.e.own ? LB.players.find(q => q.id == n.e.own) : null, s = cleanName(n.e.name), f = fr && typeof frRel == 'function' && frRel(fr.fc) == 'friend';
       const z = round(2 * clamp(14.5 * pow(5 / max(3, n.d), .3), 11, 15)) / 2;

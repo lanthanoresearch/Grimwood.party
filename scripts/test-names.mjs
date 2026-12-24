@@ -43,7 +43,7 @@ await at('0', 'a light in the hand, 6 m', true);
 await at(`window.__w=los;los=(a,b)=>dist(a,b)<3`, 'a wall or a trunk between').catch(() => 0);
 await g.E(`try{los=__w}catch(e){}0`).catch(() => 0);
 await at(`__o[0].lt=null;refreshHold(__o[0]);window.__sl=senseLight;senseLight=()=>0`, 'pitch dark'); await g.E('senseLight=__sl;0');
-await at(`__o[0].lt=null;refreshHold(__o[0]);senseLight=()=>.5`, 'without a light, in good moonlight', true);
+await at(`__o[0].lt=null;refreshHold(__o[0]);senseLight=()=>.1`, 'under an overcast sky, hardly to be seen'); await at(`__o[0].lt=null;refreshHold(__o[0]);senseLight=()=>.5`, 'without a light, in good moonlight', true);
 await at(`__o[0].lt=null;refreshHold(__o[0]);__o[0].crouch=1;window.__sc=senseCover;senseCover=()=>.5`, 'low in the brush'); await g.E('senseCover=__sc;0');
 await at(`__o[0].lt=null;refreshHold(__o[0]);senseCover=()=>.8`, 'deep in the brush'); await g.E('senseCover=__sc;senseLight=__sl;0');
 await at(`window.__wx=wxSee;wxSee=()=>.02`, 'thick fog'); await g.E('wxSee=__wx;0');
