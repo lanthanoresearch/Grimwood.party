@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="c94c8168aa4e">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="cb2d4bf8e75f">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -129,6 +129,8 @@ body.cine #hud,body.cine #touch,body.cine #pz{display:none!important}
 #hear{position:absolute;left:50%;top:50%;width:min(62vmin,560px);height:min(62vmin,560px);transform:translate(-50%,-50%);overflow:visible;filter:blur(1.1px) drop-shadow(0 0 5px rgba(0,0,0,.7))}#hear path{fill:none;stroke:rgba(236,226,204,.75);stroke-linecap:round;opacity:0}
 #kitr{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));font-size:var(--fs-s);letter-spacing:.02em;color:rgba(226,214,190,.62);text-shadow:0 1px 3px #000;white-space:pre;pointer-events:none}
 body.tc #kitr{bottom:auto;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
+/* who you are watching */
+#spName{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--sb));z-index:3;pointer-events:none;font-size:var(--fs-l,1.05rem);color:var(--ink);text-shadow:0 1px 4px #000,0 0 12px #000;white-space:nowrap;max-width:70vw;overflow:hidden;text-overflow:ellipsis}
 /* ===== Menus: main menu, character screen, play, lobby, results, cutscene captions ===== */
 :root{--pan2:rgba(9,11,10,.86);--card:rgba(255,248,235,.035);--good:#8fc46a;--bad:#e0604a;--amber:#d9a441;--ease:cubic-bezier(.2,.7,.2,1)}
 .eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--em);margin:0 0 6px}
@@ -3387,7 +3389,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     if (e.only >= 0) { body(); outfit(); continue }
     if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); outfit(); kit(); hair([2, 0, 0, 0]); continue }
     if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); outfit(); continue }
-    if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: -1, uPart: [-1, HUMSPLIT - .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); hair(); continue }
+    if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: -1, uPart: [-1, HUMSPLIT - .01, .05, 0]}); body1(); outfit(); /* (the near hands once, with the chest) */ setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); hair(); continue }
     body(); outfit(); kit(); hair();
   } catch (x) { oops('person draw', x) }/* one figure that fails is skipped, never the rest (00-core) */
 }
@@ -3506,11 +3508,12 @@ void main(){
  /* limbs (for cuts and severed parts) and how much of this is head */
  vec4 L=vec4(0);float hd=0.;mat4 m=mat4(0);
  for(int k=0;k<4;k++){uint b=cI[k];float w=cW[k];
+  /* which limb, by the bone it really hangs on (the halves of a torn body part their arms by this) */
+  if(b==5u||b==6u||b==7u||(b>=18u&&b<33u))L.x+=w;else if(b==8u||b==9u||b==10u||b>=33u)L.y+=w;else if(b>=11u&&b<=13u)L.z+=w;else if(b>=14u&&b<=16u)L.w+=w;
+  if(b==4u||b==17u)hd+=w;else if(b==3u)hd+=.35*w;
   /* torn in two: each half is drawn with its own bones only, right up to the tear (a triangle across it, cloth above all,
      would be stretched from one half to the other) */
   if(uTorn>.5){if(b==0u||(b>=11u&&b<=16u))b=1u;}else if(uTorn<-.5){if(b>0u&&(b<11u||b>16u))b=0u;}
-  if(b==5u||b==6u||b==7u||(b>=18u&&b<33u))L.x+=w;else if(b==8u||b==9u||b==10u||b>=33u)L.y+=w;else if(b>=11u&&b<=13u)L.z+=w;else if(b>=14u&&b<=16u)L.w+=w;
-  if(b==4u||b==17u)hd+=w;else if(b==3u)hd+=.35*w;
   m+=uB[b]*w;}
  vec4 P=m*vec4(p,1.);vN=normalize(mat3(m)*n);
  /* cloth that hangs falls from where it is held (13b-hang) */
@@ -3526,7 +3529,7 @@ void main(){
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL,vF;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;
+uniform float uTorn;uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;
 /* people and monsters catch the glow from under the world (30-render: edgeLit) more than the rock does: it is what they are seen by there */
 #define EDGE_K 2.6
 ${LIT}${GLN}
@@ -3558,6 +3561,9 @@ void main(){
   if(uOnly>-.5){if(vL[int(uOnly)]+j<.5)discard;}
   else for(int i=0;i<4;i++)if(uCut[i]>.5&&vL[i]+j>.5)discard;
   if(uPart.x>1.5){if(vHd+j<.5)discard;}else if(uPart.x<-1.5){if(vHd+j>.5)discard;}
+  /* torn in two: arms and hands go whole with the chest (by height, the fingers that hang below the waist went with
+     the legs: a spare hand lay between the halves) */
+  else if(uTorn!=0.&&vL.x+vL.y>.5){if(uTorn<0.)discard;}
   else if(uPart.x!=0.&&uPart.x*(p.y+uPart.z*(fb(p*40.)-.5)-uPart.y)<0.)discard;
   if(uHide>.5&&vHd>.42)discard;}
  /* ghillie strips fray to ragged ends; the scarf's fringe is a comb of strands (14b-outfit; in shadows too) */
@@ -13307,7 +13313,7 @@ vec3 monSight(vec3 c,vec2 u){
 }
 /* the heat-pass fragment shader: same vertex shader and varyings as the character shader (13-charshader) */
 const heatFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform int uKind;uniform vec4 uCut,uPart,uHeat;uniform float uOnly,uHide;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
+uniform int uKind;uniform vec4 uCut,uPart,uHeat;uniform float uTorn;uniform float uOnly,uHide;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){
  /* behind something solid: not seen (the scene's depth, with room for the body itself) */
@@ -13316,7 +13322,7 @@ void main(){
     body up where they are solid, which is the slight blocking foliage should give */
  if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+(uKind==2?.16:.07)+zf*.004)discard;/* the creature's fur stands off its skin */
  if(uKind!=2){if(uOnly>-.5){if(vL[int(uOnly)]<.5)discard;}else for(int i=0;i<4;i++)if(uCut[i]>.5&&vL[i]>.5)discard;
-  if(uPart.x>1.5){if(vHd<.5)discard;}else if(uPart.x<-1.5){if(vHd>.5)discard;}else if(uPart.x!=0.&&uPart.x*(vR.y-uPart.y)<0.)discard;}
+  if(uPart.x>1.5){if(vHd<.5)discard;}else if(uPart.x<-1.5){if(vHd>.5)discard;}else if(uTorn!=0.&&vL.x+vL.y>.5){if(uTorn<0.)discard;}else if(uPart.x!=0.&&uPart.x*(vR.y-uPart.y)<0.)discard;}
  float limb=clamp(vL.x+vL.y+vL.z+vL.w,0.,1.),leg=clamp(vL.z+vL.w,0.,1.),head=clamp(vHd,0.,1.);
  float zone=mix(mix(uHeat.y,uHeat.z,limb),uHeat.x,head);/* head, torso, limbs */
  float h;
@@ -15232,18 +15238,24 @@ const GUNS = {revolver: {cap: 6, one: 'round', many: 'rounds'}, shotgun: {cap: 2
    unfolds into a person-sized foil figure and warms up: to heat sight it is a person standing there, and an AI monster
    goes for it until it gets close enough to see what it is. It cools after a minute and a half. */
 const AMMO_FOR = {rounds: 'revolver', shells: 'shotgun'}, PK_OF = {revolver: 'rv', shotgun: 'sg', rounds: 'rv', shells: 'sg'};
-const PK_MAX = {med: 2, rv: 24, sg: 12, tq: 2};
+const PK_MAX = {med: 2, rv: 6, sg: 2, tq: 2};
 const AMMO_N = {rounds: [0, 3, 6, 12], shells: [0, 2, 4, 8]};   // a box, by the host's Ammunition setting
 const pkOf = e => e.pk || (e.pk = {med: 0, rv: 0, sg: 0, tq: 0});
 /* (39c amounts: None is none at all, also in the guns that lie about; otherwise a box is a normal one) */
 const ammoOf = o => amtOn(o) ? amtLv(o, 'na') ? 2 : 0 : clamp((o && o.ammo) ?? 2, 0, 3);
+/* the gun of yours that takes these, in your hands or on your back */
+const gunFor = (e, gun) => e.tool && e.tool.k == gun ? e.tool : e.back && e.back.k == gun ? e.back : null;
+/* nobody carries more than one filling of a gun (owner message 178): 6 rounds, 2 shells, in the gun and the pouch together */
+function ammoRoom(e, k) { const gun = k == 'rv' ? 'revolver' : 'shotgun', g = gunFor(e, gun); return max(0, GUNS[gun].cap - (g ? g.ammo | 0 : 0) - pkOf(e)[k]) }
 /* nothing more of it fits (the take is not offered) */
-function beltFull(e, it) { const k = it.k == 'med' ? 'med' : AMMO_FOR[it.k] ? PK_OF[it.k] : null; return !!k && pkOf(e)[k] >= PK_MAX[k] }
+function beltFull(e, it) { if (it.k == 'med') return pkOf(e).med >= PK_MAX.med; return !!AMMO_FOR[it.k] && ammoRoom(e, PK_OF[it.k]) <= 0 }
 function beltTake(e, it) {
   const p = pkOf(e);
   if (it.k == 'med') { p.med = min(PK_MAX.med, p.med + 1); return true }
-  if (AMMO_FOR[it.k]) {/* what does not fit stays where it lies */
-    const k = PK_OF[it.k], n = it.n ?? AMMO_N[it.k][2], t = min(n, max(0, PK_MAX[k] - p[k])); p[k] += t;
+  if (AMMO_FOR[it.k]) {/* straight into the gun if you have it; what does not fit stays where it lies */
+    const k = PK_OF[it.k], n = it.n ?? AMMO_N[it.k][2], t = min(n, ammoRoom(e, k)), g = gunFor(e, AMMO_FOR[it.k]);
+    if (g) g.ammo = (g.ammo | 0) + t; else p[k] += t;
+    if (g && t) emit('snd', {n: 'load', p: e.pos, id: e.id});
     if (n > t) { it.n = n - t; G.items.push(it); G.dirty.set(it.id, it) } return true;
   }
   return false;
@@ -15255,6 +15267,8 @@ const takeTxt = it => AMMO_FOR[it.k] ? 'Take ' + (it.n ?? 0) + ' ' + GUNS[AMMO_F
 /* each step, for a person: a gun in their hands loads itself from the pouch */
 function gearStep(e, dt) {
   const t = e.tool, g = t && GUNS[t.k], p = e.pk;
+  /* a loaded gun picked up with rounds already in the pouch: what is over one filling is not carried */
+  if (p) for (const k of ['rv', 'sg']) if (p[k] > 0) { const gun = k == 'rv' ? 'revolver' : 'shotgun', w = gunFor(e, gun); p[k] = min(p[k], max(0, GUNS[gun].cap - (w ? w.ammo | 0 : 0))) }
   if (g && p && (t.ammo | 0) < g.cap && p[PK_OF[t.k]] > 0 && canUse(e) && !e.act && !e.aim && !(e.anim && e.anim.n == 'shot') && G.t - (e.shotT ?? -9) > 1) {
     e.rl = (e.rl || 0) + dt * handsOf(e);
     if (e.rl >= (t.k == 'shotgun' ? .7 : .45)) { e.rl = 0; t.ammo = (t.ammo | 0) + 1; p[PK_OF[t.k]]--; emit('snd', {n: 'load', p: e.pos, id: e.id}) }
@@ -19929,7 +19943,7 @@ function fuzz(h){const v=h.vel?hypot(h.vel[0],h.vel[2]):0,now=G.t;if(!h.fz){h.fz
  const low=h.crouch||h.prone||h.state=='crawl'||h.state=='down'||!!h.seat,run=v>3.2&&!low,moving=v>.35;
  let tr=run?1.2:moving?(low?26:17):62;
  const shot=G.lastShot&&now-G.lastShot.t<2.5&&dist2(G.lastShot.p,h.pos)<3,splash=h.wL!=null&&v>2.5;if(shot||splash)tr=min(tr,shot?3:6);/* a scream, a shout, a gunshot from them: a couple of seconds where the circle is tight round the truth (46d-screams) */const loud=h.loudT!=null&&now-h.loudT<SCR.loudFor&&now>=h.loudT;if(loud)tr=min(tr,h.loudR||5);
- /* it sharpens quickly (a noise at once), and blurs out again slowly; after a noise it gives them back to the dark within a few seconds (owner: 'a couple seconds') */const aft=h.loudT!=null&&now-h.loudT<SCR.loudFor+5;h.fr=tr<h.fr?damp(h.fr,tr,shot||loud?4.5:run?2.6:.9,dt):min(tr,h.fr+(moving?3:1.4)*(aft&&!loud?3.5:1)*dt);
+ /* it sharpens quickly (a noise at once), and blurs out again slowly; after a noise it gives them back to the dark within a few seconds (owner: 'a couple seconds') */const aft=h.loudT!=null&&now-h.loudT<SCR.loudFor+5;h.fr=tr<h.fr?damp(h.fr,tr,shot||loud?4.5:run?2.6:.9,dt):min(tr,h.fr+(moving?3:7/* lie still and the circle grows wide in a few seconds (178) */)*(aft&&!loud?3.5:1)*dt);
  if(h.fr<4){/* close to a pinpoint: the centre is where they are */h.fz=[lerp(h.fz[0],h.pos[0],1-exp(-6*dt)),lerp(h.fz[1],h.pos[2],1-exp(-6*dt))];h.fzT=null;return h.fz}
  /* the centre heads for a spot picked at random inside the circle, a new one every few seconds (still people too: a
     still person's circle drifts slowly, it never sits centred on them); it glides there, faster when they are outside it */
@@ -22010,9 +22024,12 @@ const packAct=e=>{const a=e.act;return a?{k:a.k,t:r2(a.t),len:a.len,w:a.w,y:a.y&
 function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'?e.how:undefined/* its player left: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,b:e.belt,sv:e.sleeve,pk:e.pk,bs:itWire(e.back),u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir)]:0});return o}
 function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=o.tl;e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:o.ca=='boulder',tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{Object.assign(e,{lt:o.lt,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,belt:o.b,sleeve:o.sv,pk:o.pk,back:o.bs,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
 /* whole match in one object: for someone coming back, or the host reopening the page */
-const fullState=()=>({t:r2(G.t),E:G.ents.map(packEnt),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-40).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),W:wilState(),M:typeof modeWire=='function'?modeWire():null,X:spansPack()/* what has become of the bridges (88-crossings) */});
+const fullState=()=>({t:r2(G.t),E:G.ents.map(e=>{const o=packEnt(e);if(e.state=='dead'){const b=bodyJoints(e,o.p);if(b)o.lj=b}return o}),GB:gibsPack(),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-110).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),W:wilState(),M:typeof modeWire=='function'?modeWire():null,X:spansPack()/* what has become of the bridges (88-crossings) */});
 function putItem(i,v){const x=G.items.findIndex(q=>q.id==i);if(x>=0)G.items.splice(x,1);if(v)G.items.push(v)}
-function applyFull(f){G.t=f.t;f.E.forEach(o=>unpack(o,1));for(const[i,v]of f.D){putItem(i,v);G.chg.set(i,v)}for(const k of f.R){const[x,z]=k.split('_').map(v=>v/20);takeRock(x,z)}G.blood=f.B.map(b=>({p:[b[0],b[1],b[2]],r:b[3],k:1}));spansUnpack(f.X);campsApply(f.C);wilApply(f.W);modeApply(f.M);for(const e of G.ents){e.rig=new Rig(e.mon);if(e.state=='dead')e.deadT=9}}
+function applyFull(f){G.t=f.t;f.E.forEach(o=>unpack(o,1));for(const[i,v]of f.D){putItem(i,v);G.chg.set(i,v)}for(const k of f.R){const[x,z]=k.split('_').map(v=>v/20);takeRock(x,z)}G.blood=f.B.map(b=>({p:[b[0],b[1],b[2]],r:b[3],k:1}));spansUnpack(f.X);campsApply(f.C);wilApply(f.W);modeApply(f.M);for(const e of G.ents){e.rig=new Rig(e.mon);e.frozen=0;/* a new rig is posed afresh */if(e.state=='dead')e.deadT=9}bodiesBack(f)}
+/* the dead lie as they lay: built anew, a body would stand up and fall again (owner msg 178), and cut limbs would be gone */
+function bodiesBack(f){for(const o of f.E){const e=G.ents.find(x=>x.id==o.i);if(e&&e.state=='dead'&&Array.isArray(o.lj)&&o.lj.length==RAGK.length*3)fenced('body laid',()=>{if(e.torn)e.tornG=1;bodyLay(e,o.p,o.lj)})}
+ if(Array.isArray(f.GB))fenced('limbs laid',()=>{for(const a of f.GB){const e=G.ents.find(x=>x.id==a[0]);if(e&&!e.rig.k)e.rig.update(e,.033,surf)}keptThings({P:f.GB})})}
 
 /* ===== Text limits and the family-friendly display filter =====
    limitText(s, n): what any typed text is cut down to before it is sent, shown or stored: no control or
@@ -23036,7 +23053,7 @@ function drawMap(me){const c=mapC,S=392,H=S/2,R=270,k=(H-14)/R;c.clearRect(0,0,S
  c.scale(1,1);if(FLD.on)fieldMap(c,k,me);/* the fields (20b) */for(const r of REGL){const cl=FLD.on&&!r.S?0:clrOf(r);if(!cl)continue;const[x,y]=P([r.x,0,r.z]);if(hypot(x,y)>H+60)continue;c.fillStyle='rgba(120,130,96,.16)';c.beginPath();c.arc(x,y,cl*k,0,TAU);c.fill();if(r.S){c.save();c.translate(x,y);c.rotate(-r.yaw);c.fillStyle=r.t=='lamp'||r.t=='camp'&&campLit(r)?'#d9a24c':'#8b8876';r.t=='barn'?c.fillRect(-6,-9,12,18):r.t=='wreck'?c.fillRect(-3,-6,6,12):(c.beginPath(),c.arc(0,0,5,0,TAU),c.fill());c.restore()}}
  c.strokeStyle='#cfc9b8';c.lineWidth=2;for(const i of G.items)if(/fork|axe|shotgun|revolver|nvg|helm/.test(i.k)){const[x,y]=P(i.p);if(hypot(x,y)<H){c.beginPath();c.moveTo(x-5,y-5);c.lineTo(x+5,y+5);c.moveTo(x+5,y-5);c.lineTo(x-5,y+5);c.stroke()}}
  noiseMap(c,P,k);/* steps, wings, a crash in the brush: 53d-noise */
- for(const h of hunters())if(alive(h)&&!h.kst){const f=fuzz(h);h.mz=h.mz?[lerp(h.mz[0],f[0],.12),lerp(h.mz[1],f[1],.12)]:f;let[x,y]=P([h.mz[0],0,h.mz[1]]);const d=hypot(x,y),lim=H-22;if(d>lim){x*=lim/d;y*=lim/d}h.fv=lerp(h.fv||h.fr,h.fr,.15);/* a pinpoint for someone running, a circle that grows fainter the less it knows */const pin=smooth(5,2,h.fv),R=d>lim?clamp(h.fv*k*.6,8,20):max(9,h.fv*k),fa=lerp(.9,.45,smooth(15,60,h.fv));if(pin<1){c.globalAlpha=1-pin;c.fillStyle='rgba(205,48,28,.22)';c.strokeStyle='rgba(232,84,56,'+fa+')';c.lineWidth=2;c.beginPath();c.arc(x,y,R,0,TAU);c.fill();c.stroke()}if(pin>0){c.globalAlpha=pin;c.fillStyle='#f0583a';c.beginPath();c.arc(x,y,11,0,TAU);c.fill();c.strokeStyle='rgba(13,9,7,.8)';c.lineWidth=2;c.stroke()}c.globalAlpha=1}
+ /* (the dead keep their circle, as anyone lying still has one: the map never says who is alive, 178) */for(const h of hunters())if(!h.out&&!h.left&&!h.kst){const f=fuzz(h);h.mz=h.mz?[lerp(h.mz[0],f[0],.12),lerp(h.mz[1],f[1],.12)]:f;let[x,y]=P([h.mz[0],0,h.mz[1]]);const d=hypot(x,y),lim=H-22;if(d>lim){x*=lim/d;y*=lim/d}h.fv=lerp(h.fv||h.fr,h.fr,.15);/* a pinpoint for someone running, a circle that grows fainter the less it knows */const pin=smooth(5,2,h.fv),R=d>lim?clamp(h.fv*k*.6,8,20):max(9,h.fv*k),fa=lerp(.9,.45,smooth(15,60,h.fv));if(pin<1){c.globalAlpha=1-pin;c.fillStyle='rgba(205,48,28,.22)';c.strokeStyle='rgba(232,84,56,'+fa+')';c.lineWidth=2;c.beginPath();c.arc(x,y,R,0,TAU);c.fill();c.stroke()}if(pin>0){c.globalAlpha=pin;c.fillStyle='#f0583a';c.beginPath();c.arc(x,y,11,0,TAU);c.fill();c.strokeStyle='rgba(13,9,7,.8)';c.lineWidth=2;c.stroke()}c.globalAlpha=1}
  fenced('mode map',()=>modeMap(c,P,H));c.restore();c.fillStyle='#f1ead9';c.beginPath();c.moveTo(H,H-11);c.lineTo(H+7,H+8);c.lineTo(H,H+4);c.lineTo(H-7,H+8);c.fill();c.strokeStyle=me.pow>0?'#e8692b':'rgba(236,229,214,.22)';c.lineWidth=me.pow>0?5:2;c.beginPath();c.arc(H,H,H-4,0,TAU);c.stroke()}
 /* --- input devices --- */
 const TB={},playing=()=>G.phase=='play'||G.phase=='cut';
@@ -24920,13 +24937,28 @@ function keptSink(e) {
 const kMM = v => round(v * 1e3);
 /* bones of a torn-off part that are worth writing down: [bone, bone] */
 const KEPT_GIB = {head: [4, 17], 0: [6, 7], 1: [9, 10], 2: [12, 13], 3: [15, 16]};
+/* a fallen body's 22 joints, in mm from p (in the rig's own scale, as the ragdoll keeps them); 0 for one with none */
+function bodyJoints(e, p) {
+  const r = e.rig && e.rig.rag; if (!r) return 0;
+  const k = e.rig.k || 1, b = [];
+  for (const q of RAGK) for (let i = 0; i < 3; i++) b.push(kMM(r.p[q][i] - p[i] / k));
+  return b;
+}
+/* cut limbs and heads where they lie */
+function gibsPack() {
+  /* (the bones carry the person's height as a scale: taken out here, put back in keptThings) */
+  const quat = (B, b) => { const o = b * 16, l = hypot(B[o], B[o + 1], B[o + 2]) || 1; return m3q([B[o], B[o + 1], B[o + 2], B[o + 4], B[o + 5], B[o + 6], B[o + 8], B[o + 9], B[o + 10]].map(v => v / l)).map(kMM) };
+  return G.gibs.filter(g => g.it && KEPT_GIB[g.gib == 'head' ? 'head' : g.only]).map(g => {
+    const k = g.gib == 'head' ? 'head' : g.only, own = G.ents.find(e => e.ap === g.ap), B = g.rig.B;
+    return [own ? own.id : 0, k, ...v2(g.pos), ...KEPT_GIB[k].flatMap(b => [...quat(B, b), ...[0, 1, 2].map(i => kMM(B[b * 16 + 12 + i] - r2(g.pos[i])))])];
+  });
+}
 function keptPack() {
   const rows = new Set([...(G.R || RS.R || {P: []}).P.map(p => p.id)]);
   const E = G.ents.filter(e => !e.out).map(e => {
     const l = e.end && alive(e) ? e.end : {p: e.pos, y: e.yaw}, o = {i: e.id, s: e.state, p: v2(l.p), y: r2(l.y)}, put = (k, v) => { if (v) o[k] = v };
     const r = e.rig.rag;
-    /* the 22 joints, in mm from where they are (in the rig's own scale, as the ragdoll keeps them) */
-    if (r && e.state != 'ok' && e.state != 'crawl') { const k = e.rig.k || 1, b = o.b = []; for (const q of RAGK) for (let i = 0; i < 3; i++) b.push(kMM(r.p[q][i] - o.p[i] / k)) }
+    if (r && e.state != 'ok' && e.state != 'crawl') o.b = bodyJoints(e, o.p);
     put('go', r2(e.gore || 0)); put('tl', itWire(e.tool));
     if (e.mon) { o.m = 1; put('sk', e.skin); o.f = round(e.life); o.ml = e.maxLife; if (e.state == 'tree') Object.assign(o, {tree: e.tree, tr: e.tr, cl: e.climb, cp: e.cp, ta: e.ta}); return o }
     o.lb = e.limb.map(v => v ? 1 : 0); o.w = e.wound.map(r2); o.bk = e.brk.map(v => v ? 1 : 0); o.f = round(e.life);
@@ -24935,12 +24967,7 @@ function keptPack() {
     if (!rows.has(e.id)) o.x = {n: e.name, ap: e.ap};
     return o;
   });
-  /* (the bones carry the person's height as a scale: taken out here, put back in keptThings) */
-  const quat = (B, b) => { const o = b * 16, l = hypot(B[o], B[o + 1], B[o + 2]) || 1; return m3q([B[o], B[o + 1], B[o + 2], B[o + 4], B[o + 5], B[o + 6], B[o + 8], B[o + 9], B[o + 10]].map(v => v / l)).map(kMM) };
-  const P = G.gibs.filter(g => g.it && KEPT_GIB[g.gib == 'head' ? 'head' : g.only]).map(g => {
-    const k = g.gib == 'head' ? 'head' : g.only, own = G.ents.find(e => e.ap === g.ap), B = g.rig.B;
-    return [own ? own.id : 0, k, ...v2(g.pos), ...KEPT_GIB[k].flatMap(b => [...quat(B, b), ...[0, 1, 2].map(i => kMM(B[b * 16 + 12 + i] - r2(g.pos[i])))])];
-  });
+  const P = gibsPack();
   return {v: 1, at: (G.R || RS.R || {}).at, t: round(G.t), E, P, B: G.blood.map(b => [...v2(b.p), r2(b.r * (1 - .95 * (b.ws || 0)))])/* what the rain has washed away is gone (31b) */.filter(b => b[3] > .02).slice(-90), D: [...(G.chg || [])].map(([i, v]) => [i, v ? (({v: _, ...o}) => o)(itWire(v)) : null]), R: [...GONE], C: campsLit()};
 }
 /* once, to everyone in the game */
@@ -24987,19 +25014,24 @@ function keptLay(e, o) {
   e.pos = [...o.p]; e.vel = [0, 0, 0]; e.gore = o.go || 0; e.anim = null;
   if (o.lb) { e.limb = [...o.lb]; e.brk = [...o.bk]; e.wound = [...o.w]; e.cut = o.lb.map(v => v ? 0 : 1); e.headless = o.hl || 0; e.torn = o.to || null; if (e.torn) e.tornG = 1 }
   if (!o.b) { if (moved) keptStand(e, o.y); return }
-  e.state = o.s; const g = e.rig;
+  e.state = o.s; bodyLay(e, o.p, o.b);
+  e.brA = 0;   // (no breath in it yet: keptBreath)
+  e.kept = 1;
+  /* its place is where it lies: what a camera, a light or a mark on the map goes by */
+  const c = e.rig.w.pel; if (c && e.state == 'dead') e.pos = [c[0], min(c[1], max(o.p[1], surf(c[0], c[2], c[1] + .3))), c[2]];
+}
+/* a body laid exactly as joints say, asleep: nothing falls again */
+function bodyLay(e, p, b) {
+  const st = e.state, g = e.rig;
   /* a rig that has never been posed: stand it up once, the ragdoll needs the scale and the joints to start from */
-  if (!g.P.pel || g.first) { e.state = 'ok'; for (let i = 0; i < 2; i++) g.update(e, .033, surf); e.state = o.s }
+  if (!g.P.pel || g.first) { e.state = 'ok'; for (let i = 0; i < 2; i++) g.update(e, .033, surf); e.state = st }
   const k = g.k || 1;
   if (!g.rag) g.ragStart({pos: mul(e.pos, 1 / k), vel: [0, 0, 0]});
   const r = g.rag; let i = 0;
-  for (const q of RAGK) { const a = [0, 1, 2].map(j => o.p[j] / k + o.b[i++] / 1e3); r.p[q] = a; r.o[q] = [...a]; r.pp[q] = [...a] }
-  e.brA = 0;   // (no breath in it yet: keptBreath)
+  for (const q of RAGK) { const a = [0, 1, 2].map(j => p[j] / k + b[i++] / 1e3); r.p[q] = a; r.o[q] = [...a]; r.pp[q] = [...a] }
   r.sleep = 1; r.still = 9; r.calm = 1; g.mix = 0; g.first = 0; g.clk = 0; g.ws = null;
-  e.deadT = 20; e.frozen = 1; e.kept = 1;
+  e.deadT = 20; e.frozen = 1;
   keptPose(e); for (let n = 0; n < 12; n++) keptPose(e, .1);   // (the fingers ease into their curl)
-  /* its place is where it lies: what a camera, a light or a mark on the map goes by */
-  const c = g.w.pel; if (c && e.state == 'dead') e.pos = [c[0], min(c[1], max(o.p[1], surf(c[0], c[2], c[1] + .3))), c[2]];
 }
 /* the bones from the joints as they are, with no physics in between (41 ragStep would start the water pushing again) */
 function keptPose(e, dt = .033) { const g = e.rig; g.ragStep = g.ragWrite; try { g.update(e, dt, surf) } finally { delete g.ragStep } }
@@ -25014,7 +25046,7 @@ function keptStand(e, yaw) {
 function keptThings(K) {
   if (Array.isArray(K.B)) G.blood = K.B.filter(b => Array.isArray(b) && b.every(isFinite)).slice(0, 110).map(b => ({p: [b[0], b[1], b[2]], r: b[3], k: 1}));
   if (!Array.isArray(K.P)) return;
-  G.gibs = K.P.slice(0, 48).map(a => {
+  G.gibs = K.P.slice(0, 160).map(a => {
     const k = a[1], L = KEPT_GIB[k], own = G.ents.find(e => e.id == a[0]); if (!L || !own || a.length != 5 + 7 * L.length || !a.slice(2).every(isFinite)) return null;
     const pos = a.slice(2, 5), rig = new Rig(false), B = rig.B, bk = keptK(own) * (k == 'head' ? own.rig.hs || 1 : 1) /* (heads have a size of their own, 39c) */; rig.P = {};
     L.forEach((b, j) => { const q = a.slice(5 + j * 7, 9 + j * 7), l = hypot(...q) || 1, R = keptQM(q.map(v => v / l)), o = b * 16; for (let c = 0; c < 3; c++) { B[o + c * 4] = R[c * 3] * bk; B[o + c * 4 + 1] = R[c * 3 + 1] * bk; B[o + c * 4 + 2] = R[c * 3 + 2] * bk; B[o + 12 + c] = pos[c] + a[9 + j * 7 + c] / 1e3 } B[o + 15] = 1 });
@@ -25160,7 +25192,11 @@ function orbStep(dt, S) {
   if (!OC.hold) { OC.yT += OC.vy * dt; OC.pT = clamp(OC.pT + OC.vp * dt, ORB_DN, OC.up); const q = exp(-4.5 * dt); OC.vy *= q; OC.vp *= q } else { const q = exp(-9 * dt); OC.vy *= q; OC.vp *= q }
   const f = 1 - exp(-13 * dt); OC.y += (OC.yT - OC.y) * f; OC.p += (OC.pT - OC.p) * f; OC.d *= pow(OC.dT / OC.d, 1 - exp(-9 * dt));
   OC.aim = mix3(OC.aim, S.a, 1 - exp(-10 * dt));
-  const v = orbPlace(dt, S.near); if (S.e) orbSee(S); return v;
+  const v = orbPlace(dt, S.near);
+  /* nothing is cut away while the night is on: nobody sees through a tent, a wall or a bush, watching or dead (owner
+     message 180). Only the results, when it is over, clear the way to each body */
+  if (S.e && !(G.phase == 'play' && !G.winner)) orbSee(S);
+  return v;
 }
 /* where it can really stand: pulled in by what is behind it, and over the top of it when there is no room at all */
 function orbPlace(dt, near) {
@@ -25175,7 +25211,7 @@ function orbPlace(dt, near) {
   const hard = orbRoom(OC.aim, D, OC.c); if (hard < OC.c) OC.c = max(.5, hard);
   const cam = madd(OC.aim, D, -OC.c), w = waterAt(cam[0], cam[2]), g = max(terrainH(cam[0], cam[2]) + .22, w != null ? w + .12 : -1e9);
   if (cam[1] < g) cam[1] = g;
-  CAMV.hide = null; CAMV.nearR = clamp(OC.c * .72, 1.15, 2.6);
+  CAMV.hide = null; CAMV.nearR = G.phase == 'play' && !G.winner ? 1.15 : clamp(OC.c * .72, 1.15, 2.6);   // (in the night, only leaves at the lens part, as in play)
   return [cam, norm(sub(OC.aim, cam))];
 }
 
@@ -25232,7 +25268,14 @@ const specFade = () => 1 - smooth(0, .35, OC.blink || 0) * .9;
 /* the edges of the screen, on touch */
 { const mk = (id, n, label) => { const b = el('button', 'edgeb'); b.id = id; b.type = 'button'; b.hidden = true; b.setAttribute('aria-label', label); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (n < 0 ? 'M15 4 7 12l8 8' : 'M9 4l8 8-8 8') + '"/></svg>'; b.onclick = () => specGo(n); document.body.append(b) };
   mk('spP', -1, 'The one before'); mk('spN', 1, 'The next one') }
-function specHud() { const on = TOUCH && watching() && !paused && $('phP').hidden && !(CAMV.who == G.me.id && G.me.deadT < 9 && rimOver(G.me.pos))/* (nothing over that view while it lasts: 21c) */; for (const id of ['spP', 'spN']) if ($(id).hidden == on) $(id).hidden = !on }
+/* the name of whoever you are watching, and nothing about how they are (owner message 178: they may be playing dead) */
+{ const n = el('div'); n.id = 'spName'; n.hidden = true; document.body.append(n) }
+function specName() {
+  const e = watching() && !paused && CAMV.who != null && CAMV.who != G.me.id && G.ents.find(x => x.id == CAMV.who);
+  const t = !e ? '' : e.mon && (e.ai || !e.own) ? monName(e.skin || 0, 2) : cleanName(e.name) || 'Someone', n = $('spName');
+  if (n.textContent != t) n.textContent = t; if (n.hidden == !!t) n.hidden = !t;
+}
+function specHud() { specName(); const on = TOUCH && watching() && !paused && $('phP').hidden && !(CAMV.who == G.me.id && G.me.deadT < 9 && rimOver(G.me.pos))/* (nothing over that view while it lasts: 21c) */; for (const id of ['spP', 'spN']) if ($(id).hidden == on) $(id).hidden = !on }
 addEventListener('keydown', e => {
   if (!watching() || paused || uiBlocked() || typing(e.target) || e.repeat || e.ctrlKey || e.metaKey) return;
   const n = e.code == 'ArrowRight' || e.code == S.keys.right ? 1 : e.code == 'ArrowLeft' || e.code == S.keys.left ? -1 : 0;
@@ -26623,7 +26666,7 @@ Object.assign(Net.on, {
     }
     /* a night full of bots: in a mode that takes joiners, one of them makes way (94b-modes-ui) */
     /* (someone leaving and joining over and over leaves a body each time: past a few, the oldest one goes) */
-    const rm = back ? 0 : nightFull() || lateBot() ? botToFade() : G.ents.length >= nightMax() + 4 ? (G.ents.find(e => e.left) || {id: 0}).id : 0;
+    const rm = back ? 0 : nightFull() || lateBot() ? botToFade() : G.ents.length >= nightMax() + 24 ?/* (bodies stay as long as the game can carry them: 184) */ (G.ents.find(e => e.left) || {id: 0}).id : 0;
     if (!back && nightFull() && !rm) { Net.send('no', {to: m.from, why: 'full'}); return }
     /* someone from this night back while we are on the results (their page reloaded): in the party again, so the
        next night starts with them (Play again) or they come to the lobby with everyone (Change settings) */
@@ -29500,16 +29543,14 @@ function aiProf(id, g) {
   /* a night going on: from the person as they are */
   const e = G.ents.find(x => x.id == id); if (!e) return null;
   const T = G.t || 0, km_ = v => fmtDist(v || 0), ck = v => floor(v / 60) + ':' + String(floor(v % 60)).padStart(2, '0');
-  p.ok = alive(e);
+  p.ok = true;   // (never styled as dead while the night is on: 178)
   if (e.mon) {
-    const k = G.ents.filter(h => !h.mon && (!alive(h) || h.kst) && (h.kst ? h.by == e.id : h.lastMon == e.id)).length, ml = maxLife(e), lf = max(0, ceil(e.life));
-    p.fate = !p.ok ? 'Killed' : lf > ml * .8 ? 'Hunting, barely hurt' : lf > ml * .4 ? 'Hunting, wounded' : 'Hunting, nearly dead';
-    p.tiles = [[k, k == 1 ? 'kill' : 'kills'], [e.sl || 0, e.sl == 1 ? 'limb taken' : 'limbs taken'], [round(e.sd || 0), 'damage dealt'], [km_(e.wl), 'covered'], p.ok ? [round(100 * lf / max(1, ml)) + '%', 'life left'] : ['Dead', '']];
+    p.fate = 'In tonight\'s game'; p.tiles = [[e.sl || 0, e.sl == 1 ? 'limb taken' : 'limbs taken'], [round(e.sd || 0), 'damage dealt'], [km_(e.wl), 'covered']];
   } else {
     const lf = round(max(0, e.life)), ml = round(maxLife(e)) || 100;
-    p.fate = !p.ok ? e.how == 'fell' && rimOver(e.pos) ? 'Fell off the world' : dieTxt(e) : e.kst || e.state == 'held' ? 'In the monster\'s grip' : legs(e) < 2 ? 'Crawling, a leg gone' : lf > ml * .85 ? 'Alive, unhurt' : lf > ml * .4 ? 'Alive, hurt' : 'Alive, badly hurt';
-    p.tiles = [[round(e.sd || 0), 'damage dealt'], [e.sh || 0, e.sh == 1 ? 'hit landed' : 'hits landed'], [km_(e.wl), 'on foot'], p.ok ? [lf, 'life left'] : [ck(e.deadAt || T), 'lasted']];
-    const tl = e.tool && CARRY[e.tool.k]; if (p.ok && tl) p.hold = tl.name;
+    /* during the night, nothing says how somebody is, dead or alive (owner message 178) */
+    p.fate = 'In tonight\'s game'; p.tiles = [[round(e.sd || 0), 'damage dealt'], [e.sh || 0, e.sh == 1 ? 'hit landed' : 'hits landed'], [km_(e.wl), 'on foot']];
+    const tl = e.tool && CARRY[e.tool.k]; if (tl) p.hold = tl.name;
   }
   p.t = T;
   return p;
@@ -31195,6 +31236,13 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23p', date: '2026-12-23', title: 'Rejoining, bodies and ammunition', items: [
+    'Coming back to a night leaves everyone who has fallen lying exactly where they were, and cut limbs where they dropped.',
+    'A body torn in two no longer grows a spare hand.',
+    'A revolver takes 6 rounds and a shotgun 2, and you carry no more than that. Found ammunition goes into your gun.',
+    'While you watch others you see their name and nothing else. Someone lying still could be anyone, alive or not: the monster\'s map no longer tells.',
+    'Watching the others, you no longer see through tents, walls, trunks or bushes to them.'
+  ]},
   {id: '2026-12-23o', date: '2026-12-23', title: 'The big furry monster is back', items: [
     'The monster looks the way it used to again: huge, with thick fur.'
   ]},
