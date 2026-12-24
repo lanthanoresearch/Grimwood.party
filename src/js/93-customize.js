@@ -14,7 +14,7 @@ const LOOK_FALLBACK = [
   {k: 'sx', name: 'Body', group: 'body', type: 'choice', opts: ['Male', 'Female'], cam: 'body'},
   {k: 'sk', name: 'Skin tone', group: 'body', type: 'colour', opts: SKINC, cam: 'body'},
   {k: 'f', name: 'On your face', group: 'face', type: 'gear', opts: APN.f, cam: 'face'},
-  {k: 'hair', name: 'Hair', group: 'hair', type: 'choice', opts: APN.hair, cam: 'face'},
+  {k: 'hair', name: 'Hair', group: 'hair', type: 'choice', opts: APN.hair, cam: 'face', ok: (ap, i) => hairOK(ap.sx, i)},
   {k: 'hc', name: 'Hair colour', group: 'hair', type: 'colour', opts: HAIRC, cam: 'face'},
   {k: 'beard', name: 'Facial hair', group: 'hair', type: 'choice', opts: APN.beard, cam: 'face', when: ap => !(ap.sx > .5)},
   /* clothing: the shirt and trousers are the base; every other piece is optional (39b-gear) */
@@ -53,11 +53,11 @@ function openCust(tab) {
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
   $('mHome').hidden = true; $('cust').hidden = false; $('bHot').hidden = true;
   $('menu').classList.add('cz'); gearSync();
-  custUI(); $('cbody').scrollTop = 0; statsReset(); statsUI();
+  custUI(); $('cbody').scrollTop = 0; statsReset(); statsUI(); qbOffer();
   if (DEV == 'pad' || DEV == 'kb') setTimeout(() => { const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }, 50);
 }
 function closeCust() {
-  MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false);
+  MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false); qbFirstOff();
   $('cust').hidden = true; $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
   ME.name = limitText($('nm').value, NAME_MAX); $('nm').value = ME.name; saveAll();
   if (DEV != 'touch') $('bCust').focus();
@@ -75,6 +75,7 @@ function menuSync() {
   const c = menuChar();
   if (c && c.ap !== ME.ap) { const st = c.ap.st; c.ap = ME.ap; if (st != ME.ap.st) menuEquip(c, ME.ap.st, true) }
   if (!$('cust').hidden) { custUI(); statsUI() }
+  qbSync();
 }
 
 /* ---------- changing the look ---------- */
@@ -135,7 +136,6 @@ function custRand() {
   CUST.pushT = 0; setAp(o); custUI();
   if (typeof achGet == 'function') achGet('l_rand');   // achievements (96b-ach)
 }
-function custRandAll() { CUST.pushT = 0; setAp(randAp(random, 1)); custUI(); if (typeof achGet == 'function') achGet('l_rand') }
 function custMore(v) {
   v = v ?? !CUST.more; CUST.more = !!v;
   const m = $('cMore'); m.hidden = !v; $('bMore').setAttribute('aria-expanded', !!v);
@@ -152,7 +152,6 @@ function custAsk(k) {
   const Q = {
     rand: bodyTab() ? ['Randomize body and feats?', 'A new height, build, wits and feats. Your looks and clothes stay. You can undo it.', 'Randomize', custRand] : ['Randomize your ' + t + '?', 'Everything under ' + t + ' gets a new random pick. You can undo it.', 'Randomize', custRand],
     reset: ['Reset ' + (feats ? 'your feats' : 'your ' + t) + '?', 'Everything under ' + t + ' goes back to the start. You can undo it.', 'Reset', custReset],
-    all: ['Randomize the whole person?', 'Looks, clothes, body and feats all get new random picks. You can undo it.', 'Randomize', custRandAll],
   }[k];
   if (!Q) return;
   /* only ever on a yes: if the question cannot be shown, nothing changes */
@@ -161,7 +160,7 @@ function custAsk(k) {
 $('bUndo').onclick = () => { custUndo(); $('bUndo').disabled = !CUST.undo.length; if (!CUST.undo.length) custMore(false) };
 $('bReset').onclick = () => custAsk('reset');
 $('bRand').onclick = () => custAsk('rand');
-$('bDice').onclick = () => custAsk('all');
+$('bDice').onclick = () => qbOpen();   // Quick build: whole people (93d)
 $('bMore').onclick = e => { e.stopPropagation(); custMore() };
 addEventListener('pointerdown', e => { if (CUST.more && !e.target.closest('#cMore,#bMore')) custMore(false) }, true);
 
@@ -185,7 +184,7 @@ function custUI() {
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
   if (bodyTab()) d.append(ptsBar());
-  if (CUST.tab == 'body') d.append(readyUI());
+  if (CUST.tab == 'body') d.append(qbButton());   // the guided way and the dice (93d)
   if (CUST.tab == 'feats') featsUI(d);
   else {
     /* a category with sub-sections (Clothing: Head, Body, Legs...) shows them as small tabs, one at a time,
@@ -258,12 +257,13 @@ function fieldUI(f) {
     const opts = f.opts || [], w = el('div', 'chips'); w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', f.name);
     const B = opts.map((n, i) => { const b = el('button', null, n); b.setAttribute('role', 'radio'); b.onclick = () => set(i); w.append(b); return b });
     r.append(w);
-    UPD.push(() => { const v = ME.ap[f.k]; B.forEach((b, i) => b.setAttribute('aria-checked', i == v)); val.textContent = '' });
+    /* (ok: which of them go with this body; the others are not there to pick) */
+    UPD.push(() => { const v = ME.ap[f.k]; B.forEach((b, i) => { b.setAttribute('aria-checked', i == v); if (f.ok) b.hidden = !f.ok(ME.ap, i) }); val.textContent = '' });
   }
   if (f.when) UPD.push(() => { const off = !visible(f); r.classList.toggle('off', off); r.inert = off; if (off) val.textContent = OFF_WHY[f.k] || '' });
   return r;
 }
-/* ---------- the points, and people to start from ----------
+/* ---------- the points ----------
    The points this body gets to spend on feats (39-stats bodyPts) and how many are left, on one line that stays at the top
    of Body and Feats. When a body gets fewer than you had spent, it says how many were taken back; the feats show which
    ones (the hollow marks), and a body that gets them again brings them back */
@@ -279,21 +279,6 @@ function ptsBar() {
   return box;
 }
 const max0 = v => max(0, v);
-const DICE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg>';
-/* ready-made people (39-stats BUILDS) and the dice: the first thing on Body, the quickest way to be someone */
-function readyUI() {
-  const g = el('div', 'ready'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Ready-made people');
-  const B = BUILDS.map(b => {
-    const c = el('button', null, b.n);
-    c.onclick = () => { CUST.pushT = 0; setAp(apOfBuild(b, ME.ap)) };
-    g.append(c); return {b, c};
-  });
-  const dice = (t, k) => { const b = el('button', 'dice'); b.innerHTML = DICE_IC; b.append(el('span', null, t)); b.setAttribute('aria-label', 'Random ' + t.toLowerCase()); b.onclick = () => custAsk(k); g.append(b) };
-  dice('Body', 'rand'); dice('Person', 'all');
-  /* the one you are right now, if you are one of them */
-  UPD.push(() => B.forEach(({b, c}) => { const a = apOfBuild(b, ME.ap); c.setAttribute('aria-pressed', FEATK.every(k => a[k] == ME.ap[k]) && abs(tallOf(a) - tallOf(ME.ap)) < .004 && abs(a.b - ME.ap.b) < .01 && abs(a.wi - (ME.ap.wi || 0)) < .01) }));
-  return g;
-}
 /* the start kit: a card per choice, its picture and its name */
 function kitField(f) {
   const r = el('div', 'cf kit'); r.append(el('div', 'cfh', f.name));
@@ -388,7 +373,7 @@ function custPadTick(dt) {
   const setWas = CUST.setOpen; CUST.setOpen = !$('set').hidden || !$('how').hidden || !!DLG.on || CUST.more;
   if (!custOpen()) return;
   if (P(1) && !setWas) closeCust();
-  if (P(4)) custTab(-1); if (P(5)) custTab(1);
+  if (P(4) && !DLG.on) custTab(-1); if (P(5) && !DLG.on) custTab(1);
   if (P(3) && !setWas) custAsk('rand');
   const x = g.axes[2] || 0; if (abs(x) > .2) { MENU.spin += x * 2.4 * dt; MENU.spinT = MENU.spin }
 }

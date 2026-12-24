@@ -30,6 +30,8 @@ night({mode: 'classic', last: 1}, 1); E(`killH(G.me,'claw')`); ok(run(.5) == 'mo
 night({mode: 'classic', last: 2}); E(`for(const m of monsters()){m.life=0;m.state='dead'}`); ok(run(.5) == 'people' && E(`G.R.P.every(p=>p.ok)`), 'killing the monster wins it for everyone alive');
 night({mode: 'classic', last: 1}, 3); E(`{const L=hunters().filter(h=>h!==G.me);for(const h of L){h.left=1;killH(h,'left');h.how='left'}}0`); ok(run(.5) != 'last', 'people who leave the game are nobody\'s win');
 night({mode: 'classic', last: 1}); ok(E('modeLateOK()'), 'joining: open at the start'); kill(4); ok(!E('modeLateOK()'), '  closed once half of them are gone (' + E('lastLeft()') + ' left)');
+for(const n of [1,2,3,5]){night({mode:'classic',last:1},n);ok(E('hunters().length')==n&&E('modeLateOK()'),`joining: open at the start with ${n} hunted`)}
+night({mode:'classic',last:1},2);kill(1);ok(!E('modeLateOK()')||E('G.winner'),'  closed once one of two is gone');
 /* the public game is there to be jumped into: late in it somebody new takes over from a bot that is still up */
 night({mode: 'classic', last: 1}); E(`G.setup.pub={n:1,end:800};G.setup.pubT=1`); kill(E('hunters().length') - 3);
 ok(E('modeLateOK()&&lateBot()') && E(`(()=>{const h=G.ents.find(e=>e.id==botToFade());return !!h&&alive(h)&&h.ai&&!h.own})()`), 'the public game, ' + E('lastLeft()') + ' left: open, and a bot that is up makes way');

@@ -278,7 +278,7 @@ function* buildHair(A, B, hs, bd, key) {
     if (S.tail) for (let i = 0; i < 260; i++) {
       if ((i & 7) == 0) yield;   // (260 of these at once were one long frame)
       const a = rnd() * 6.28, r = .016 * sqrt(rnd()), p = add(tie, [cos(a) * r, sin(a) * r * .8, -.005]);
-      const L = S.tail * hl * (.65 + .45 * rnd()), n = norm([cos(a), sin(a) * .5, -.6]);
+      const L = S.tail * (A.sx > .5 ? 1 : .5) * hl * (.65 + .45 * rnd()), n = norm([cos(a), sin(a) * .5, -.6]);
       /* (out of the tie it bends straight down under its own weight: no plank standing out behind) */
       const pts = [p]; let q = [...p], d = norm([cos(a) * .3, -.5, -.75]);
       const seg = 9;

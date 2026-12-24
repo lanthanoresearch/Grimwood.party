@@ -24,6 +24,7 @@ function modesUI(c, al) {
   $('modeD').textContent = M.d;
   /* the one choice that belongs to this mode, always in the same place (Escape has none) */
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals';
+  { const b = $('ownBox'); if (b.dataset.m && b.dataset.m != id) { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new') } b.dataset.m = id }   // another mode: what belongs to it lights up
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const lateOff = !M.late, t = $('tLate');
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
@@ -115,6 +116,17 @@ function presetSum(s) {
   const tg = ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '', mn = (s.mon || 1) == 1 ? 'one monster' : 'two monsters';
   return [M.n, ownTxt(s), map, tg ? mn.replace('monster', tg + ' monster') : mn, (s.max || 8) + ' players'].filter(Boolean).join(' · ');
 }
+/* a setup as a picture: its land under its own moon and weather, its mode's symbol, and how many people and monsters */
+function presetCard(s, name) {
+  const o = s.opt || {}, M = MODES[s.mode] ? s.mode : 'classic', own = ownTxt(s), tg = ['Weak', '', 'Tough', 'Ridiculous'][o.tough ?? 1] || '', nm = s.mon == 2 ? 2 : 1;
+  const c = el('span', 'pcd'), th = el('span', 'pth sky'), t = el('span', 'pct'), m = el('span', 'pcm'), w = el('span', 'pcw');
+  th.dataset.d = o.dark ?? 1; th.dataset.w = o.wx | 0; th.innerHTML = skyArt(o.map ?? 1);
+  m.innerHTML = artSvg(MODE_ART[M], 56, 36, 'ti'); m.append(el('span', null, M == 'obj' ? own : [MODES[M].n, own.replace(/ (?=min\b)/, '\u00a0')].filter(Boolean).join(', ')));
+  const bit = (ic, x, say) => { const b = el('span'); b.innerHTML = ic; b.append(x); b.setAttribute('aria-label', say); w.append(b) };
+  bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(s.max || 8), (s.max || 8) + ' players');
+  bit(artSvg(artMon(), 24, 24, 'pi').repeat(nm), tg, (nm == 1 ? 'one ' : 'two ') + (tg ? tg.toLowerCase() + ' ' : '') + (nm == 1 ? 'monster' : 'monsters'));
+  t.append(el('b', null, name), m, w); c.append(th, t); return c;
+}
 function presetLoad(p) {
   if (!LB.host) return;
   const s = p.s || {};
@@ -141,13 +153,13 @@ function openPresets() {
   const save = () => { if (presetSave(inp.value)) { dlgClose(true); openPresets() } else inp.focus() };
   sv.onclick = save; inp.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); save() } };
   row.append(inp, sv);
-  const cur = el('p', 'dim presum', 'Now: ' + presetSum(SET));
-  body.append(row, cur);
+  const cur = presetCard(SET, 'The setup you have now'); cur.classList.add('now');
+  body.append(cur, row);
   const L = presets(), list = el('ul', 'prelist');
   if (!L.length) list.append(el('li', 'empty', 'Nothing saved yet. Set the game up the way you like it, name it and save it.'));
   for (const p of L) {
     const li = el('li'), a = el('button', 'preld'); a.type = 'button';
-    a.append(el('b', null, limitText(p.n, TITLE_MAX)), el('span', null, presetSum(p.s)));
+    a.append(presetCard(p.s, limitText(p.n, TITLE_MAX))); a.setAttribute('aria-label', 'Load ' + limitText(p.n, TITLE_MAX) + ': ' + presetSum(p.s));
     a.onclick = () => { presetLoad(p); dlgClose(true) };
     const d = el('button', 'kick'); d.type = 'button'; d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>';
     d.setAttribute('aria-label', 'Delete ' + p.n); d.title = 'Delete';

@@ -1,196 +1,94 @@
-/* ===== Setting up a game (join-anytime): the map, who plays, picking the monster, the things to find, the line =====
-   Loaded after menu.css and phone.css, so it can rearrange their lobby and Advanced options. */
-
-/* --- create a game: the map across the top, then Who plays and Your game side by side --- */
-#mapsec{grid-column:1/-1;gap:10px}
-.seg.maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.seg.maps button[data-v]{display:flex;justify-content:center;align-items:center;gap:8px;min-height:56px;padding:0 6px}
-.seg.maps button[data-v] svg{flex:none;width:36px;height:24px;fill:currentColor;opacity:.78}
-.seg.maps svg .ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.seg.maps button span{font-size:15px;line-height:1.1}
-.seg.maps button[aria-pressed=true] svg{opacity:1}
-.mapd{font-size:var(--fs-s);color:var(--dim);line-height:1.3;min-height:1.3em}
-/* the options as rows on wider screens too: the name on the left, the choice on the right */
-#psec .f,#monsec .f{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
-#psec .seg,#monsec .seg{min-width:0}
-#psec,#gsec,#monsec{gap:10px;align-content:start}
-/* the monster's own section stands beside Who plays and Your game */
-#hostOnly>#psec{grid-column:1;grid-row:2}#hostOnly>#gsec{grid-column:1;grid-row:3}#hostOnly>#monsec{grid-column:2;grid-row:2/span 2}
-#monMore:not([hidden]){display:grid;gap:10px}
-.mmb{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:0 12px;text-align:left;font-size:var(--fs-s);color:var(--dim)}.mmb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mmb svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.mmb[aria-expanded=true] svg{transform:rotate(180deg)}
-#monMore .seg>button[data-v]{padding:0 7px;font-size:14px;white-space:nowrap}
-@media (min-width:621px) and (min-height:501px){#monMore .f{grid-template-columns:auto auto;justify-content:space-between;gap:8px}#monMore .seg>button[data-v]{flex:1 0 auto}}
-#toughH{margin:-6px 0 0;text-align:right;font-size:var(--fs-s);color:var(--dim)}
-#psec .seg:not(.num) button,#monsec .seg button{min-height:44px;padding:0 10px}#monsec .seg button small{display:none}#psec .tog,#monsec .tog{min-height:44px}
-#sWho button{flex:0 0 auto;padding:0 12px}
-#hostOnly{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
-.seg.maps button[data-v] span{white-space:nowrap}
-/* Players: the number with arrows either side, on every screen (they stop at 2 and 12) */
-.seg.num{border:0;background:none;border-radius:0;align-items:center;gap:6px;min-width:150px}
-.seg.num>button[data-v]:not([aria-pressed=true]){display:none}
-.seg.num>button[data-v][aria-pressed=true]{flex:1;background:none;color:var(--ink);border:0;font:400 26px/1 var(--serif);min-height:var(--hit);padding:0 6px}
-.seg.num .sa{display:grid;place-items:center;flex:none;width:var(--hit);min-height:var(--hit);border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.35);color:var(--ink)}
-.seg.num .sa:hover:not(:disabled){border-color:var(--em)}
-/* someone who joined sees the host's choices without arrows (they cannot change them), all alike */
-.lopts.ro .seg.num .sa,.lopts.ro .seg.step .sa{display:none}
-
-/* --- alone with AI: one column, the options and then Start (there is no code and nobody to list) --- */
-#lobby.solo .card.wl{width:min(760px,100%);margin-inline:auto}
-/* alone, Who is the monster is what you play as: Hunted, Monster, Either */
-#lobby.solo #sWho>.sa:first-child{order:-3}#lobby.solo #sWho [data-v=ai]{order:-2}#lobby.solo #sWho [data-v=me]{order:-1}
-#lobby.solo .lcols{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start}
-#lobby.solo #hostOnly{order:1}#lobby.solo .lside{order:2}
+/* ===== Setting up a game (join-anytime): the people here, the header, the line, joining, the pause card =====
+   Loaded after menu.css and phone.css. The two columns are in setup3-side.css, the choices in setup4-tiles.css. */
 
 /* --- the people here: with "Pick", the host taps a row to make that person the monster --- */
 #plist li{align-items:center}
 #plist .pm{color:var(--em);font-size:14px}
-#plist .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plist .pn{display:flex;align-items:center;gap:8px;min-width:0}
+#plist .pnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the symbols (94g-setup-art lobMark, lobHost): a crown on the host; a runner, dice or the monster for what somebody wants
+   to be or is, in front of the word for it */
+.pi{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.pi .f{fill:currentColor}
+#plist .hst{flex:none;display:inline-flex;align-items:center;gap:5px;margin:0}#plist .hst .pi{width:16px;height:16px}
+#plist li>.dim,#plist li>.pm{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px}
+#plist .kick:focus-visible,#plist .prow:focus-visible,#plist .pnb:focus-visible{outline-offset:-2px}
 #plist li:has(.prow){padding:0;border-bottom:0}
 #plist .prow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid rgba(236,229,214,.1);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-#plist .pk{flex:none;display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--dim);font-size:13px;transition:background .15s,border-color .15s,color .15s}
+#plist .pk{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px 0 8px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--dim);font-size:13px;transition:background .15s,border-color .15s,color .15s}
 #plist .prow:hover .pk,#plist .prow:focus-visible .pk{border-color:var(--em);color:var(--ink)}
 #plist .prow[aria-pressed=true] .pk{background:var(--em);border-color:var(--em);color:#160802}
 
-/* --- advanced options: The night, Places and Rules on the left, Things to find on the right --- */
-.advc .vh #bAdvR{margin-left:auto}
+/* --- advanced options: the header (its columns: setup4-tiles.css) --- */
+.advc .vh #bAdvR{margin-left:auto}.advc .vh h2{margin-left:6px}   /* (clear of the frame round Done) */
 .advc .vh #bAdvR svg{width:18px;height:18px}
-@media (min-width:621px),(orientation:landscape){
- #advO{grid-template-rows:auto auto}
- #advO>section:nth-child(1){grid-column:1;grid-row:1}
- #advO>section:nth-child(2){grid-column:1;grid-row:2}
- #advO>section:nth-child(3){grid-column:2;grid-row:2}
- #advO>section:nth-child(4){grid-column:2;grid-row:1}
- #advO>section{align-self:stretch;align-content:start}
-}
-/* held sideways: The night and Rules on the left, How much and Things to find on the right */
-@media (max-height:500px) and (min-aspect-ratio:4/5){
- /* a definite row, so the card is exactly the screen's height and only the options scroll, not the whole page */
- #adv{grid-template-rows:minmax(0,1fr)}
- #advO{grid-template-rows:auto auto 1fr}
- #advO>section:nth-child(3){grid-column:1;grid-row:2/span 2}
- #advO>section:nth-child(2){grid-column:2;grid-row:1/span 2}
- #advO>section:nth-child(4){grid-column:2;grid-row:3}
- #advO>section:nth-child(-n+3){align-self:start}
-}
-/* a phone held sideways, short screens: tighter rows and no subtitles, so the left column (The night, Rules)
-   fits without scrolling */
-@media (max-height:420px) and (min-aspect-ratio:4/5){
- #advO .osd{display:none}
- #advO>section{padding:2px 12px 4px}#advO h3{padding:2px 0 0}
- #advO .f,#advO .tog{min-height:32px}
- #advO .seg.step .sa{min-height:30px;width:34px}#advO .seg.step>button[data-v][aria-pressed=true]{min-height:30px}
- .advc .vh{min-height:36px}
-}
-/* the shortest phones (360 px tall) */
-@media (max-height:380px) and (min-aspect-ratio:4/5){
- #advO #opts{gap:7px}#advO #opts h4{margin-bottom:5px}
- #advO #gName{height:30px;min-height:30px;padding-top:0;padding-bottom:0}.advc{gap:4px}
- #advO .tog,#advO .f{min-height:30px}
- #advO .chips .ichip{min-height:30px;padding-top:0;padding-bottom:0}
-}
 /* an upright phone: the header keeps to one line ("Reset", and the title does not wrap) */
 @media (max-width:480px) and (orientation:portrait){
  .advc .vh{gap:8px}.advc .vh h2{white-space:nowrap;font-size:var(--fs-l)}
  .advc .vh #bAdvR .rx{display:none}
 }
-#advO #gName{width:100%;min-width:0}
-/* wide screens: three columns, so the whole sheet fits without scrolling (The night | Places and Rules | Things to find) */
-@media (min-width:1100px) and (min-height:501px){
- .card.advc{width:min(1120px,100%)}
- #advO{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr}
- #advO>section:nth-child(1){grid-column:1;grid-row:1}
- #advO>section:nth-child(2){grid-column:2;grid-row:1/span 2}
- #advO>section:nth-child(3){grid-column:1;grid-row:2}
- #advO>section:nth-child(4){grid-column:3;grid-row:1/span 2}
-}
-/* the things to find: a chip for each, in groups */
-#opts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-#opts h4{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 7px}
-.chips .ichip{display:inline-flex;align-items:center;gap:7px}
-.chips .ichip::before{content:'';width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:translate(0,-2px) rotate(-45deg);opacity:0;transition:opacity .15s}
-.chips .ichip[aria-pressed=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
-.chips .ichip[aria-pressed=true]::before{opacity:1}
-.chips .ichip[aria-pressed=false]{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(236,229,214,.35)}
-/* switched off: a short dash where the check mark was, so the name stays centred */
-.chips .ichip[aria-pressed=false]::before{height:0;border-width:0 0 2px 0;transform:translate(0,0);opacity:.55}
-.lopts.ro .ichip{cursor:default}
-
-/* --- phones: the main options are one flat list of rows (phone.css); the map is a row like the rest.
-   Every value sits between its arrows in a box of the same width, so the arrows line up in two columns. --- */
+/* phones: the rows of people are a little lower */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
- #hostOnly{grid-template-columns:minmax(0,1fr)}
- #mapsec{gap:0}
- .seg.maps.step{display:flex}
- .seg.maps.step>button[data-v][aria-pressed=true]{display:block}
- .seg.maps.step button[data-v] svg{display:none}
- #hostOnly .seg.step,#hostOnly .seg.num{width:184px;min-width:0;flex:none}
- #hostOnly .seg.step>button[data-v][aria-pressed=true]{padding:0 8px;overflow:hidden;text-overflow:ellipsis}
- .mapd{font-size:12px;padding:0 0 6px;margin-top:-2px;border-bottom:1px solid var(--line2)}
- #psec .f,#gsec .f,#monsec .f{gap:10px}
- #psec,#gsec,#monsec,#monMore:not([hidden]){gap:0}
- .mmb{min-height:38px;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;padding:0}
- #hostOnly>#psec,#hostOnly>#gsec,#hostOnly>#monsec{grid-column:1;grid-row:auto}
- #toughH{margin:0 0 4px;font-size:12px}
- /* (the one title in the flat list: "How many" and "Strength" are the monster's) */
- #hostOnly>#monsec>h3{display:block;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);padding:12px 0 4px}
- .seg.num>button[data-v][aria-pressed=true]{font-size:22px;min-height:40px}
- .seg.num .sa{width:40px;min-height:40px}
- #sWho.step>button[data-v]{flex:1}
- #plist .pk{min-height:26px;padding:0 9px;font-size:12px}
- #plist .prow{min-height:36px}
- #opts{gap:8px}#opts h4{margin-bottom:5px;font-size:10px}
- .chips .ichip{min-height:34px;padding:0 11px;font-size:14px}
+ #plist .pk{min-height:26px;padding:0 9px 0 6px;font-size:12px}
+ #plist .prow{min-height:40px}
 }
-@media (max-height:420px) and (min-aspect-ratio:4/5){
- .seg.num>button[data-v][aria-pressed=true]{min-height:36px}.seg.num .sa{width:36px;min-height:36px}
- .chips .ichip{min-height:32px}
-}
-/* held sideways: the whole setup fits the screen, nothing scrolls. The code is one line, the note under the people
-   goes (Who can join says the same), and with more than four people they sit two to a row */
+/* held sideways: the code is one line in the header, the note under the people goes (Who can join says the same), and
+   with more than two people they sit two to a row */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- .lcols{grid-template-columns:minmax(208px,min(34vw,300px)) minmax(0,1fr)}
  /* the code in the header (placeCode): one line, a small CODE in front of the letters */
  .lhead #codeRow{flex:none;margin-right:auto;margin-left:4px;padding:2px 4px 2px 10px;gap:10px}
  .lhead #codeRow>div{display:flex;align-items:baseline;gap:8px}
- .lhead #codeRow .dim{font:600 0/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}.lhead #codeRow .dim::before{content:'Code';font-size:10px}
+ .lhead #codeRow .dim{font:600 0/1 var(--sans);letter-spacing:.1em;text-transform:uppercase}.lhead #codeRow .dim::before{content:'Code';font-size:12px}
  .lhead #code{font-size:24px;letter-spacing:.1em}
- .lhead #bCopy{min-height:30px;padding:0 10px;font-size:13px}
+ .lhead #bCopy{min-height:40px;padding:0 10px;font-size:13px}
  .lhead .ltit{min-width:0;flex:0 1 auto}
- #plist.many li:has(.prow){padding:0}
  .lside:has(#bGo:not([hidden])) #lnote{display:none}
- #hostOnly{overflow:visible}
- #hostOnly .f,#hostOnly .tog{min-height:38px}
- #hostOnly .seg.step .sa,#hostOnly .seg.step>button[data-v]{min-height:34px}#hostOnly .seg.step .sa{width:36px}
- #hostOnly>.advb{min-height:38px;margin-top:4px}
- #roleRow{gap:3px}#roleRow>span{font-size:12px}
- #plist.many{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}
- #plist.many li{padding:2px 0;font-size:13px;line-height:19px;min-width:0}
- #plist.many li>.dim,#plist.many .pn small,#plist.many .pk{display:none}
- #plist.many li>.pm{font-size:0;flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
- #plist.many .prow{min-height:31px;padding:0}
- #plist.many .prow[aria-pressed=true] .pn{color:var(--em)}
- #plist.many .prow[aria-pressed=true]::after{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--em)}
+ #plist.some{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));column-gap:10px}
+ #plist.some li{font-size:13px;line-height:19px}
 }
-/* elsewhere the list goes two to a row from seven people on (the wishes and Make monster give way to a dot) */
+/* an upright phone: the same two to a row from five people on */
+@media (max-width:620px) and (min-height:501px){
+ #plist.many{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+ #plist.many li{font-size:14px}
+}
+/* elsewhere the list goes two to a row from seven people on */
+@media not all and (max-height:500px) and (min-aspect-ratio:4/5){#plist.lots{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}}
+/* two to a row the words give way (they stay for a screen reader), the symbols do not: a crown on the host, what each wants
+   to be, a round button with the monster on it to pick somebody, filled with ember on whoever it is */
+/* (held sideways the column is narrow: the words would leave nothing of the names, so symbols for any number of people) */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #lobby #plist li{min-width:0;min-height:40px;padding:0;gap:6px}#lobby #plist .prow{min-height:40px;padding:0;gap:6px}#lobby #plist .pn{gap:5px}
+ #lobby #plist .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #lobby #plist li>.dim:not(:empty),#lobby #plist li>.pm,#lobby #plist .pk{position:relative;justify-content:center;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%}
+ #lobby #plist li>.pm,#lobby #plist .prow[aria-pressed=true] .pk{background:var(--em);color:#160802}
+ #lobby #plist .prow[aria-pressed=true] .pnm,#lobby #plist li.mon .pnm{color:var(--em)}
+ #lobby #plist .kick{margin-inline:-6px -10px}
+}
+@media (max-width:620px) and (min-height:501px){
+ #plist.many li{min-width:0;min-height:40px;padding:0;gap:6px}#plist.many .prow{min-height:40px;padding:0;gap:6px}#plist.many .pn{gap:5px}
+ #plist.many .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #plist.many li>.dim:not(:empty),#plist.many li>.pm,#plist.many .pk{position:relative;justify-content:center;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%}
+ #plist.many li>.pm,#plist.many .prow[aria-pressed=true] .pk{background:var(--em);color:#160802}
+ #plist.many .prow[aria-pressed=true] .pnm,#plist.many li.mon .pnm{color:var(--em)}
+ #plist.many .kick{margin-inline:-6px -10px}
+}
 @media not all and (max-height:500px) and (min-aspect-ratio:4/5){
- #plist.lots{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
- #plist.lots li{min-width:0;padding:7px 0}
- #plist.lots li>.dim,#plist.lots .pk{display:none}
- #plist.lots li>.pm{font-size:0;flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
- #plist.lots .prow{min-height:40px;padding:0}
- #plist.lots .prow[aria-pressed=true] .pn{color:var(--em)}
- #plist.lots .prow[aria-pressed=true]::after{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--em)}
+ #plist.lots li{min-width:0;min-height:40px;padding:0;gap:6px}#plist.lots .prow{min-height:40px;padding:0;gap:6px}#plist.lots .pn{gap:5px}
+ #plist.lots .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #plist.lots li>.dim:not(:empty),#plist.lots li>.pm,#plist.lots .pk{position:relative;justify-content:center;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%}
+ #plist.lots li>.pm,#plist.lots .prow[aria-pressed=true] .pk{background:var(--em);color:#160802}
+ #plist.lots .prow[aria-pressed=true] .pnm,#plist.lots li.mon .pnm{color:var(--em)}
+ #plist.lots .kick{margin-inline:-6px -10px}
 }
+/* (10px beside the list for the buttons that remove somebody, which stick out that far: without it the list slides sideways) */
+#pbox{overflow-x:hidden;container:pbox/inline-size;padding-right:10px;margin-right:-10px}
+#plist li.me .pnm{font-weight:600}
+/* two to a row in the narrow column of a phone held sideways the name needs the room */
+@media (max-height:500px) and (min-aspect-ratio:4/5){@container pbox (min-width:210px) and (max-width:300px){#lobby #plist.some li,#lobby #plist.some .prow{gap:4px}#lobby #plist.some .kick{margin-left:-9px}}}
 @media (max-height:380px) and (min-aspect-ratio:4/5){
  .lhead{padding-bottom:4px}.lhead h2{font-size:20px}
- #hostOnly .f,#hostOnly .tog{min-height:36px}
- #hostOnly .seg.step,#hostOnly .seg.num{width:172px}
- .mapd{padding-bottom:4px}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- .advc .vh #bAdvR{min-height:36px;padding:0 10px;font-size:var(--fs-s)}
- #advO #gnRow{grid-template-columns:auto minmax(0,1fr)}
+ .advc .vh #bAdvR{min-height:40px;padding:0 10px;font-size:var(--fs-s)}
 }
 
 /* --- the woods are full: your place in line --- */
@@ -216,7 +114,6 @@
 }
 @media (prefers-reduced-motion:reduce){.lnbar i::after{animation:none}}
 .osd{font-size:var(--fs-s);color:var(--dim);line-height:1.3;margin-top:-4px}
-@media (max-height:500px) and (min-aspect-ratio:4/5){.osd{display:none}}
 
 /* --- joining a night that is on: the loading cover with a bar that runs by itself (transform only, so it keeps
    moving while the page builds the woods) --- */
@@ -262,11 +159,3 @@
 #lobby.solo .back span{font-size:inherit}
 #whoL{white-space:nowrap}
 #lnPos{font-family:var(--sans);font-weight:500}
-/* a line under an option saying what it means (Monster toughness: its life in shots and blows) */
-.fhint{font-size:var(--fs-s);color:var(--dim);line-height:1.3;margin:2px 0 6px}
-/* the Weather choice: a symbol over each word */
-.seg .wxi{display:block;width:20px;height:20px;margin:3px auto 1px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#sWx button[data-v]{padding:0 2px;font-size:14px}
-/* on a phone one choice shows at a time: one row, one line */
-@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){#sWx .wxi{display:inline-block;width:15px;height:15px;margin:0 5px 0 0;vertical-align:-3px}#sWx button[data-v]{min-width:0;padding:0;font-size:13.5px;white-space:nowrap}}
-@media (max-height:500px) and (min-aspect-ratio:4/5){#sWx .wxi{width:12px;height:12px;margin-right:3px;vertical-align:-2px}#sWx button[data-v]{font-size:12px}}

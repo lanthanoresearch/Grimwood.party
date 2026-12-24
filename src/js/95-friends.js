@@ -3,7 +3,7 @@
    account gets one (no sign-up). It carries the name, look, settings and a few totals, the friend code and the
    friends. Settings, Account shows it and moves it to another device (a sign-in code, a QR code or a link that
    works once for ten minutes, or the permanent recovery code).
-   Friends: requests by friend code, from a ?friend= link, or with "Add friend" on anyone you play with (the lobby,
+   Friends: requests by friend code, from a ?friend= link, or from anybody's profile (a tap on their name in the lobby,
    the pause screen's Friends panel, the results, recent players). The Friends panel shows who is online and where,
    with Join and Invite. Requests, invites and "is playing" arrive as cards wherever you are in the menus, and as
    push notifications when the game is closed (Settings, Notifications; the service worker shows them).
@@ -15,6 +15,7 @@ Object.assign(IC, {
   phone: '<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M10.5 18h3"/>',
   key: '<circle cx="8" cy="15" r="4.2"/><path d="m11 12 8.5-8.5M16.5 6.5l2.5 2.5M14.5 8.5l2 2"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  frd: '<circle cx="9.5" cy="7.6" r="4.3"/><path d="M1.6 20.4c.6-4.7 3.7-7.2 7.9-7.2 1.5 0 2.9.3 4 1l-1.6 1.7 4.4 4.5z"/><path class="o" d="m14.4 16.3 2.9 2.9 5.1-6"/>',
   addp: '<circle cx="10" cy="8" r="3.4"/><path d="M3.5 19.5c.8-3.6 3.3-5.6 6.5-5.6 1.3 0 2.5.3 3.5.9M18 13.5v6M15 16.5h6"/>',
   mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.8 6.5 8.2 6.5 8.2-6.5"/>',
   tree: '<path d="M12 3 6 11h3l-4 6h14l-4-6h3z"/><path d="M12 17v4"/>',
@@ -236,17 +237,15 @@ function frAddFc(fc, name) {
   FR.pend[fc] = 1; FR.lastAdd = {fc, name}; Net.send('fr', {op: 'add', fc}); frChanged();
 }
 function frAnswer(r, yes) { Net.send('fr', {op: yes ? 'ok' : 'no', id: r.id}); FR.rin = FR.rin.filter(x => x.id != r.id); ncDrop('req' + r.id); frChanged() }
-/* "Add friend" next to someone you met: a button, or where you stand with them already */
-function frAddBtn(fc, name, small) {
-  const rel = frRel(fc);
-  if (rel == 'me' || rel == 'none' && !fc) return null;
-  if (rel == 'friend') return el('span', 'frtag ok', 'Friend');
-  if (rel == 'sent') return el('span', 'frtag', 'Asked');
-  const b = el('button', 'af' + (small ? ' sm1' : ''));
-  b.innerHTML = svg(rel == 'asked' ? 'check' : 'addp'); b.append(el('span', null, rel == 'asked' ? 'Accept' : 'Add friend'));
-  b.setAttribute('aria-label', (rel == 'asked' ? 'Accept ' : 'Add ') + (cleanName(name) || 'them') + (rel == 'asked' ? '\'s friend request' : ' as a friend'));
-  b.onclick = e => { e.stopPropagation(); frAddFc(fc, name) };
-  return b;
+/* in any list of people a friend's name is gold, with a small sign right before it; nobody else's says anything (owner
+   messages 170, 172). It belongs to the name and keeps clear of the game's own signs (hunted, monster, host), which stay
+   in their places at the end of the row. Asking somebody, whether they said yes, taking it back: all in their profile */
+function frName(n, fc) {
+  if (!n || !fc) return n;
+  const is = frRel(fc) == 'friend', m = n.querySelector(':scope>.fmk');
+  n.classList.toggle('frn', is); if (m && !is) m.remove();
+  if (is && !m) { const k = el('i', 'fmk'); k.innerHTML = svg('frd'); k.setAttribute('role', 'img'); k.setAttribute('aria-label', 'Friend'); k.title = 'Your friend'; n.prepend(k) }
+  return n;
 }
 /* the game I am in, if I can bring people into it */
 const myGameCode = () => !LB.solo && LB.code && (LB.host || LB.in) && Net.room == LB.code ? LB.code : '';
@@ -481,7 +480,7 @@ function frMsg(t, k) { FR.msg = t; FR.msgK = k || ''; const m = $('frMsg'); if (
 function frRow(name, line, dot, acts, cls, who) {
   const r = el('div', 'frr' + (cls ? ' ' + cls : '') + (who ? ' pr' : ''));
   const d = el('i', 'dot ' + (dot || 'off'));
-  const t = el(who ? 'button' : 'div', 'frt'); t.append(el('b', null, name)); if (line) t.append(el('span', null, line));
+  const t = el(who ? 'button' : 'div', 'frt'); t.append(who && who.mk ? frName(el('b', null, name), who.fc) : el('b', null, name)); if (line) t.append(el('span', null, line));
   if (who) {
     const av = portEl(who.ap, {w: 38, h: 38, frame: 'bust'}, 'av'); av.append(d);
     const w = el('div', 'frtw'); w.append(...t.childNodes); t.append(av, w);
@@ -529,7 +528,7 @@ function frDraw() {
     if (P.length || AI.length) {
       L.append(sec('In this game', P.length + AI.length));
       /* someone disconnected (or who left) is still themselves: their name, their profile, a quiet note (94c-leave) */
-      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', typeof lvTag == 'function' ? lvTag(p) : p.host ? 'Hosting' : '', p.away ? 'away' : 'here', [frAddBtn(p.fc, p.name), typeof lvKick == 'function' ? lvKick(p) : null], p.away ? 'away' : '', p.fc ? {name: p.name, fc: p.fc, ap: p.ap} : null));
+      for (const p of P) L.append(frRow(cleanName(p.name) || 'Someone', typeof lvTag == 'function' ? lvTag(p) : p.host ? 'Hosting' : '', p.away ? 'away' : 'here', [typeof lvKick == 'function' ? lvKick(p) : null], p.away ? 'away' : '', p.fc ? {name: p.name, fc: p.fc, ap: p.ap, mk: 1} : null));   // (mk: here friends and others stand together, so friends are marked)
       aiRows();
     }
     /* friends who are in this game are listed above, once */
@@ -553,14 +552,14 @@ function frDraw() {
   $('frMsg').textContent = FR.msg || ''; $('frMsg').className = 'frmsg ' + (FR.msgK || '');
   if (on && FR.rout.length) {
     const w = el('div', 'frdyn'); w.append(sec('Asked', FR.rout.length));
-    for (const r of FR.rout) w.append(frRow(cleanName(r.name) || 'Someone', 'Waiting for an answer', 'sent', [frBtn('Cancel', 'sm', () => { Net.send('fr', {op: 'cancel', id: r.id}); FR.rout = FR.rout.filter(x => x !== r); frChanged() })], '', r));
+    for (const r of FR.rout) w.append(frRow(cleanName(r.name) || 'Someone', 'Waiting for an answer', 'sent', [], '', r));
     R.append(w);
   }
   const here = new Set(inGamePeople().map(p => p.fc));   // the people in this game are listed on the left already
   const rec = recentList().filter(r => frRel(r.fc) != 'friend' && !here.has(r.fc)).slice(0, 12);
   if (on && rec.length) {
     const w = el('div', 'frdyn'); w.append(sec('Played with recently'));
-    for (const r of rec) w.append(frRow(cleanName(r.name) || 'Someone', ago(Date.now() - r.at), 'rec', [frAddBtn(r.fc, r.name)], '', {fc: r.fc, name: r.name, ap: r.ap}));
+    for (const r of rec) w.append(frRow(cleanName(r.name) || 'Someone', ago(Date.now() - r.at), 'rec', [], '', {fc: r.fc, name: r.name, ap: r.ap}));
     R.append(w);
   }
   if (fid) { const b = $('fr').querySelector('[data-k="' + fid + '"]'); b && b.focus({preventScroll: true}) }
@@ -630,7 +629,7 @@ function recentNote() {
 }
 setInterval(recentNote, 5000);
 
-/* ---------- the results: Add friend on the row of each person you played with ---------- */
+/* ---------- the results: the profile of each person you played with ---------- */
 function frResults(R, hist) {
   FR.res = null;
   if (hist || !G.setup || !R) return;
@@ -651,10 +650,10 @@ function frResults(R, hist) {
   });
   frResSync();
 }
-/* what each row offers, as things change (Add friend, Asked, Accept, Friend) */
+/* what each row offers, as things change */
 function frResSync() {
   for (const r of FR.res || []) {
-    /* their profile, and Add friend (or where you stand with them) */
+    /* their profile (adding them is in there); a friend's name is gold */
     r.w.querySelector(':scope>.rwfa')?.remove();
     const box = el('div', 'rwfa');
     if (r.ai) {
@@ -664,7 +663,7 @@ function frResSync() {
       box.append(pb);
     } else {
       const pb = frBtn('Profile', 'rwp', e => { e.stopPropagation(); profOpen({fc: r.fc, name: r.name, ap: r.ap}) }, 'user', 'Profile of ' + (cleanName(r.name) || 'this player'));
-      box.append(pb); const b = frAddBtn(r.fc, r.name, 1); if (b) box.append(b);
+      box.append(pb); frName(r.w.querySelector('.ra b'), r.fc);
     }
     r.w.append(box); r.w.classList.add('has'); r.w.classList.toggle('ai', !!r.ai);
   }

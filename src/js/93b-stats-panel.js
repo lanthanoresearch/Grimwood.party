@@ -71,7 +71,7 @@ function statsTidy() {
 }
 function statsUI() {
   const box = $('stats'); if (!box || $('cust').hidden) return;
-  const all = yourStats(ME.ap), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
+  const all = yourStats(custAp()), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
   const L = all.map((s, i) => [s, at(s) + i / 100]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   if (!STP.rows || box.childElementCount != L.length) statsBuild(L);
   const P = {}; for (const s of L) P[s.k] = s;
