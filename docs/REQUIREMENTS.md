@@ -161,7 +161,7 @@ ai (stream/monster-ai), darkness, audio; queued: friends, spectate, strategies, 
 - [x] Prompts match the input device (msg 61) [padName, Tap/Click prompts]
 - [x] Touch controls can be moved and resized (msg 2) [80-settings.js openEdit]
 - [ ] NEW Pause with Esc **or P** without leaving full screen (Keyboard Lock API). Today Esc leaves full screen and P is unbound (msg 2) → docs/work/polish.md
-- [ ] NEW Separate touch layouts for a phone held upright and held sideways. Main stores one S.pos (msg 2) → docs/work/polish.md
+- [x] Separate touch layouts for a phone held upright and held sideways (S.posU, S.pos), and no two buttons ever on each other (msgs 2, 103) [86c-touch-layout.js; scripts/test-touch-overlap.mjs]
 - [ ] NEW Full remapping of clicks (mouse buttons) as well as keys. Only keys can be rebound now (msg 2) → docs/work/polish.md
 - [ ] NEW The same remapping for controllers, per button. Only 4 presets now (msg 2) → docs/work/polish.md
 - [ ] NEW Very good defaults with Simple and Advanced control presets (msg 2) → docs/work/polish.md
@@ -173,7 +173,7 @@ ai (stream/monster-ai), darkness, audio; queued: friends, spectate, strategies, 
 - [ ] (perf) Lower settings so phones don't heat up and the game runs well (msg 55)
 - [ ] (ui-phone) Leaving the app mutes sound and pauses (msg 49)
 - [x] As you hold the phone is how it goes into the game, and it stays that way (sunset, death, results, lobby, next night, next time) until you turn it; Settings, Display can force sideways or upright; menus stay as you hold the phone (msgs 58, 59, 123) [81-screen-turn.js; scripts/test-screen-turn.mjs]
-- [x] After play, restores your own setup (upright, not full screen) (msg 59) [80-settings.js notePre/restorePre]
+- [x] After play, restores your own setup (upright, not full screen) (msg 59) [81-screen-turn.js notePre/restorePre]
 - [x] Tries to go full screen in gameplay (msg 59) [80-settings.js S.full]
 
 ## Multiplayer and lobby
