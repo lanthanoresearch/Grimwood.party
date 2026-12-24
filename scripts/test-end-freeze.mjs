@@ -14,9 +14,8 @@ const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slic
 const [w, h] = arg('size', '390x844').split('x').map(Number), ONLY = arg('only', '1,2,3,4').split(','), wait = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log(c ? 'ok  ' : 'FAIL', t) };
 const g = await boot({out: '.shots-gp/end', role: 'h', w, h, day: false, seed: 4, touch: 1, pre: 'window.__KITLAZY=1;SET.max=7;SET.mon=1'}), {p} = g;
-/* the page not answering is the failure this test is for. (The end of a night is seconds of work in one go: on a machine
-   shared by many tests it took up to 78 s, so the limit is far above that) */
-const E = async (s, ms = 400000) => { let t; const r = await Promise.race([g.E(s), new Promise(r => { t = setTimeout(() => r('DEAD'), ms) })]); clearTimeout(t); if (r === 'DEAD') { console.log('FAIL the page is dead: no answer for ' + ms / 1000 + ' s to ' + s.slice(0, 80)); process.exit(1) } return r };
+/* the page not answering for 90 s is the failure this test is for */
+const E = async (s, ms = 90000) => { let t; const r = await Promise.race([g.E(s), new Promise(r => { t = setTimeout(() => r('DEAD'), ms) })]); clearTimeout(t); if (r === 'DEAD') { console.log('FAIL the page is dead: no answer for ' + ms / 1000 + ' s to ' + s.slice(0, 80)); process.exit(1) } return r };
 const cdp = await p.context().newCDPSession(p), T = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: pts.map(([x, y], id) => ({x, y, id}))});
 const until = async (s, n = 60) => { for (let i = 0; i < n; i++) { if (await E(s)) return true; await wait(100) } return false };
 const mid = async s => JSON.parse(await E(`(()=>{const r=document.querySelector('${s}').getBoundingClientRect();return JSON.stringify([r.x+r.width/2,r.y+r.height/2])})()`));
