@@ -187,8 +187,8 @@ function wxApply(cam, dt) {
   WX.fk = k * lerp(.72, .5, m);
   env.fd *= lerp(1, lerp(1.35, .9, m), k);
   /* ground fog lies in the hollows and over water (a thin layer of its own, 30-render uGf) and thickens the air a
-     little; rain hangs as a haze. Fog is paler than the dark: it holds what light there is */
-  WX.gf = k * (.062 * smooth(0, .6, W.f) + .010 * W.r); WX.gc = smooth(.25, 1, W.f); env.fd *= 1 + k * (.55 * W.f + .45 * W.r);/* the banks: 31d */
+     little. Fog is paler than the dark: it holds what light there is. Rain is in the air by itself: 31f */
+  WX.gf = k * (.062 * smooth(0, .6, W.f));/* on Low a thin mist gives way to the rain in front of it (they would each take looks) */ if (Q === QUAL.low && WX.gf < .012 && W.r > .05) WX.gf = 0; WX.gc = smooth(.25, 1, W.f); env.fd *= 1 + k * (.55 * W.f + .1 * W.r);/* the banks: 31d */
   env.fogC = env.fogC.map(v => v * (1 + k * .9 * W.f));
   /* lightning, far off: the whole wood stands there for a blink (30-render lit() lights it from the moon's side, so the
      shadows are the moon's) */

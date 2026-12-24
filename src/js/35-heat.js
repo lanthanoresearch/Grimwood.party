@@ -110,7 +110,7 @@ function heatVec(e) {
     else if (Array.isArray(r)) [hd, to, li] = [r[0] ?? 1, r[1] ?? r[0] ?? 1, r[2] ?? r[1] ?? 1];
     else if (r) { hd = r.head ?? 1; to = r.torso ?? 1; li = r.limbs ?? 1 }
   }
-  if (e.mon || e.state != 'dead') w *= wxHeat();/* rain and fog hide some of it (31b) */
+  if (e.mon || e.state != 'dead') w *= wxHeat(RAINA.cam && e.pos ? dist(e.pos, RAINA.cam) : 0);/* rain and fog hide some of it, more the further off (31b) */
   const c = x => clamp(+x || 0, 0, 1.6);   // a big, heavy body runs hotter than 1 (39-stats)
   return [c(hd), c(to), c(li), w];
 }
@@ -186,7 +186,7 @@ function heatPass(S, R, VP, hsO, hsN) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, R.mkf); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND);
   if (hsN) { gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(PR.pa.p);
-    setU(PR.pa, {uVP: VP, uCam: cam, uRt: S.right, uUp: S.up, uD: T(R.d, 4), uNo: T(TNoise, 2), uRes: [W, H], uNF: [CAMN, CAMF], uTime: S.time}); drawI(MS.bill, hsO, hsN) }
+    setU(PR.pa, {uVP: VP, uCam: cam, uRt: S.right, uUp: S.up, uD: T(R.d, 4), uNo: T(TNoise, 2), uRes: [W, H], uNF: [CAMN, CAMF], uTime: S.time, uRk: RAINA.n[0]}); drawI(MS.bill, hsO, hsN) }
   gl.blendEquation(gl.MAX);
   const P = PR.chH; gl.useProgram(P.p); setU(P, {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam});
   for (const e of S.ents) {

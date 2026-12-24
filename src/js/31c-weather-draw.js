@@ -35,19 +35,22 @@ float h1(int i,int k){return wxHs(i*7+k*131,i*3+k*17+5);}
 const WXD_VS = () => `uniform mat4 uVP;uniform vec4 uRv/* velocity, streak seconds */,uRo/* how far they have come, pixel size at 1 m */;uniform vec3 uBx;uniform float uMd;out vec2 vU;out vec3 vC;out float vA,vD;
 uniform float uTime;${wxGLSL()}${WXD_LIGHT}
 void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);
- float far=float(i%5>1),h=h1(i,4),fall=.86+.3*h;vec3 B=uBx*mix(1.,2.6,far);
+ /* three depths of it: a few big drops close by, that are there and gone; those within a few steps; and the many, fine and
+    soft, that fade into the air behind them (31f). Big drops fall faster, and each is as wide as it is near */
+ int k=i&15;float nr=uMd>.5?0.:float(k<2),far=uMd>.5?0.:float(k>5),h=h1(i,4),fall=.84+.24*h+.18*nr;vec3 B=uBx*(nr>.5?.62:far>.5?2.7:1.15);
  vec3 P=vec3(h1(i,1),h1(i,2),h1(i,3))*B+uRo.xyz*vec3(1.,fall,1.);vec3 rel=mod(P-uCam+B*.5,B)-B*.5;P=uCam+rel;
- vec3 v=uRv.xyz*vec3(1.,fall,1.),b=P-v*uRv.w*mix(1.,1.5,far),m=mix(P,b,q.y);
- float d=length(m-uCam),px=uRo.w*d,w=max(uMd>.5?.003:.0009+.0004*far,px*.42);
- vA=min(1.,(uMd>.5?.003:.0010)/w+.12)*(1.-smoothstep(.36,.5,max(max(abs(rel.x)/B.x,abs(rel.z)/B.z),abs(rel.y)/B.y)))*smoothstep(.5,1.9,d);
+ vec3 v=uRv.xyz*vec3(1.,fall,1.),b=P-v*uRv.w*(1.+.35*nr+.6*far),m=mix(P,b,q.y);
+ float d=length(m-uCam),px=uRo.w*d,r0=uMd>.5?.0032:nr>.5?.0019+.0013*h:.0011+.0004*far,w=max(r0,px*(.42+.25*far));
+ vA=min(1.,r0/w+.10*(1.-far))*(1.-smoothstep(.36,.5,max(max(abs(rel.x)/B.x,abs(rel.z)/B.z),abs(rel.y)/B.y)))*(nr>.5?.5*smoothstep(.35,.8,d):smoothstep(.7,1.9,d))*(.35+.65*h1(i,11));
+ /* it comes in sheets: thick ones and thin ones, going by with the wind */if(uMd<.5)vA*=.4+1.1*smoothstep(.3,.7,wxN((P.xz-uRo.xz*.85)*.13+P.y*.02));
  vec3 s=normalize(cross(v,m-uCam)+1e-5);P=m+s*(q.x*2.-1.)*w;
  /* no drop under a roof, nor through one: its lower end decides */
  vec4 mc=uVP*vec4(mix(uCam+rel,b,.5),1.);float ml=length(uCam+rel-b)*2.5+.3;/* most of them are behind you or beside the picture: done with those before any light is worked out */
  if(mc.w<-ml||abs(mc.x)>abs(mc.w)+ml||abs(mc.y)>abs(mc.w)+ml||wxRoof(uCam+rel,.32)>.5||wxRoof(b,.32)>.5)vA=0.;
- vC=vA>.003?airLight(m,3.2):vec3(0);vC=mix(vC,vec3(dot(vC,vec3(.3,.5,.2))),.5)/* clear water, not sparks */;vC/=1.+1.9*max(vC.r,vC.b);/* right by a flame a drop glints, it does not blaze */vU=vec2(q.x*2.-1.,q.y);gl_Position=vA>.003?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
+ vC=vA>.003?airLight(m,3.2):vec3(0);vC=mix(vC,vec3(dot(vC,vec3(.3,.5,.2))),.5)/* clear water, not sparks */;vC/=1.+2.6*max(vC.r,vC.b);vC*=.72;/* right by a flame a drop glints, it does not blaze */vU=vec2(q.x*2.-1.,q.y);gl_Position=vA>.003?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
 const WXD_FS = `in vec2 vU;in vec3 vC;in float vA,vD;uniform sampler2D uD;uniform vec2 uRes,uNF;uniform float uK;out vec4 o;
 void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));
- float a=vA*(1.-vU.x*vU.x)*smoothstep(0.,.25,vU.y)*smoothstep(1.,.45,vU.y)*step(vD,z);o=vec4(vC*a*uK,a*.05);}`;
+ float e=1.-vU.x*vU.x,a=vA*e*e*smoothstep(0.,.3,vU.y)*smoothstep(1.,.2,vU.y)*clamp((z-vD)*4.,0.,1.);o=vec4(vC*a*uK,a*.05);}`;
 /* splashes: a crown of droplets and a spreading ring at each spot, over and over */
 const WXS_VS = () => `layout(location=4)in vec4 iP;uniform mat4 uVP;uniform vec3 uRt;uniform float uTime,uK;out vec2 vU;out vec3 vC;flat out float vS,vR,vH;out float vD,vA;${wxGLSL()}${WXD_LIGHT}
 void main(){int i=gl_InstanceID;float T=uTime*(1.5+iP.w)+iP.w*37.,n=floor(T),u=(T-n)*2.6;int m=int(n);bool ring=gl_VertexID>5;int k=gl_VertexID%6;vec2 q=vec2(k==1||k==3||k==4,k==2||k==4||k==5);

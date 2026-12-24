@@ -124,20 +124,20 @@ function senseSee(v, h) {
   let Le = L;
   if (v.nvg) Le = nvgLight(Le, senseMoon(h.pos));
   Le += .8 * wxAt().fl;/* a flash of lightning shows them for a blink */
-  const far = wxSee();/* fog and heavy rain shorten sight, for players on the screen and for AI here (31b) */
+  /* fog and rain shorten sight, by the same numbers for players on the screen and for AI here (31b wxSee) */
   /* a person's own eyesight: the feat, dark lenses, and how much they see over (39-stats) */
-  let R = seeReach(Le) * (v.mon ? MON_EYES : statOf(v, 'sight')) * far;
+  let R = seeReach(Le) * (v.mon ? MON_EYES : statOf(v, 'sight')); R *= wxSee(R);
   /* a light pointed your way can be seen from very far */
-  if (own && !h.mon && (h.lt.k == 'torch' || dot(aimDir(h), norm([-w[0], -w[1], -w[2]])) > .6)) R = max(R, LIGHT_FAR * far);
+  if (own && !h.mon && (h.lt.k == 'torch' || dot(aimDir(h), norm([-w[0], -w[1], -w[2]])) > .6)) R = max(R, LIGHT_FAR * wxSee(LIGHT_FAR * .6)/* (a light comes through more of it) */);
   /* the creature's eyes shine when its sight is on (pin dots far off, but they are there) */
-  if (h.mon && h.eye > .4 && !v.mon) { const back = dot(dirOf(h.look), norm([-w[0], 0, -w[2]])); if (back > .5) R = max(R, 70 * far) }
+  if (h.mon && h.eye > .4 && !v.mon) { const back = dot(dirOf(h.look), norm([-w[0], 0, -w[2]])); if (back > .5) R = max(R, 70 * wxSee(70)) }
   /* by eye: what they wear and their skin count (39b-gear seeOf: a ghillie suit is made out at half the distance,
      a hi-vis vest from further), unless their own light gives them away */
   const Rc = R * (own ? 1 : clothSeen(senseCloth(h)));
   let visE = d < Rc ? 1 - .8 * d / Rc : 0, visH = 0;
   /* the creature's heat sight: warm living bodies through the dark (bright light close by washes it out); how warm
      they look comes from what they wear (39b-gear heatOf: a thermal cloak all but hides them, a wool coat a lot) */
-  if (v.mon && v.pow > 0 && !h.mon && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = heatAllOf(h), hr = 62 * (.3 + .7 * hk) * wxHeat(); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.35 + .65 * hk) }
+  if (v.mon && v.pow > 0 && !h.mon && h.state != 'dead') { const glare = L > .9 && !own ? .45 : 1, hk = heatAllOf(h), h0 = 62 * (.3 + .7 * hk) * wxHeat(), hr = h0 / (1 + h0 * wxRainK(wxAt().r) / WX_GONE); if (d < hr) visH = (1 - .7 * d / hr) * glare * (.35 + .65 * hk) }
   if (visE <= 0 && visH <= 0) return 0;
   /* the same bush covers a small person far better than a big one (39-stats hide) */
   const cov = own ? 0 : h.mon ? senseCover(h.pos, S.ht) : max(nookCover(h, S.ht), min(1, senseCover(h.pos, S.ht / sizeOf(h)) * statOf(h, 'hide'))), heat = visH > 0;
