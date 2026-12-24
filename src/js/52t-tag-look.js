@@ -50,6 +50,7 @@ function tagFx(ev) {
   /* never to a monster, nor to the dead (they know what they saw) */
   if (!me || me.mon || !alive(me)) return;
   const line = 'I found ' + (tagName(b) || 'somebody') + '.', near = a === me || dist(a.pos, me.pos) < TAG_HEAR;
+  if (near && a !== me) atAnswer(a, 'talk');
   if (near && a !== me) ASKUI.msg = {id: a.id, line, until: T0 + 4};
   /* the phone, for those out of earshot (and your own line in it): where chat is allowed at all (96b) */
   if (typeof chatGame == 'function' && chatGame() && ageState() == 'a' && vcs('chat') && !chatMon() && !chatDead() && (a === me || !near)) {

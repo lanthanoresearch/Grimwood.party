@@ -34,7 +34,11 @@ ok(x && x.a == 'tag' && x.b, `at the body (${near.toFixed(1)} m): ${JSON.stringi
 x = await g.E(`(()=>{const f=dirOf(G.me.look),i={id:9e6,k:'flash',p:[G.me.pos[0]-f[0]*0+f[0]*.9,0,G.me.pos[2]+f[2]*.9],d:[1,0,0]};i.p[1]=terrainH(i.p[0],i.p[2])+.05;G.items.push(i);const q=G.me.pitch,y=G.me.look;const e0=[G.me.pos[0],G.me.pos[1]+1.6,G.me.pos[2]],v=sub(i.p,e0);G.me.pitch=atan2(v[1],hypot(v[0],v[2]));const a=interact(G.me);G.me.pitch=q;G.items.pop();return a&&a.a})()`);
 ok(x == 'take' || x == 'tag', 'an item beside a body: ' + x);
 await g.E('IN.d={act:1};0'); await g.logic(20);
-ok(await g.E(`G.me.use&&G.me.use.k=='tag'&&!!G.me.useP`), 'the hand goes to the tag'); await g.logic(40);
+ok(await g.E(`G.me.use&&G.me.use.k=='tag'&&!!G.me.useP`), 'the hand goes to the tag');
+/* the page of a guest: what the host sends is enough to lift the right tag, and after 'tag' the guest may tell */
+ok(await g.E(`(()=>{const me=G.me,keep=me.use,f=me.fnd,o=JSON.parse(JSON.stringify(packEnt(me)));G.host=false;me.use=null;unpack(o);const a=!!me.use&&me.use.k=='tag'&&me.use.b==__sam.id;TAG.look=null;tagLookTick();const l=!!TAG.look&&TAG.look.id==__sam.id;
+  tagFx({type:'tag',a:me.id,b:__sam.id});me.use=null;const t=(interact(me)||{}).a;me.fnd=f;me.use=keep;TAG.look=null;G.host=true;return [a,l,t].join()})()`) == 'true,true,tell', 'an online guest sees the same');
+await g.logic(40);
 let ev = await g.E('__EV'); ok(ev.length == 1 && ev[0].type == 'tag', 'held: read once (' + ev.length + ')');
 await g.E('IN.d={};0'); await g.logic(5);
 ok(await g.E(`(interact(G.me)||{}).a`) == 'tell', 'then: tell the others');

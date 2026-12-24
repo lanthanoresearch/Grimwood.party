@@ -74,7 +74,7 @@ function atHud() {
   if (w && (L || ATP.a > 0)) {
     const q = ATP.at == 'body' ? add(tagBodyPos(w), [0, .34, 0]) : headTop(w), s = askProject(q), [W, H] = ATP.sz || [0, 0];
     if (s || L) {
-      /* (looking straight down at somebody, or past them: it waits at the edge it left by, near enough to be read) */
+      /* (they are out of the picture, such as a body behind you whose name you can still tell: low in the middle) */
       const c = s || [innerWidth / 2, innerHeight * .62]; p = [clamp(c[0], W / 2 + 10, innerWidth - W / 2 - 10), clamp(c[1] - H, 10 + atName(w), innerHeight - H - 10 - (TOUCH ? innerHeight * .12 : 0))];
     }
   }
