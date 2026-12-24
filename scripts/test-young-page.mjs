@@ -6,7 +6,7 @@
 //     without a connection;
 //   - resetting: everything on the device goes, the account too, and the question comes back.
 // Pictures go to .shots-young/ - look at them.
-// Usage: node scripts/build.mjs && node scripts/test-young-page.mjs [only]    only: ask, child, parent, reset (else all)
+// Usage: node scripts/build.mjs && node scripts/test-young-page.mjs [only]    only: ask, child, parent, reset, off (else all)
 import {createRequire} from 'node:module';
 import {mkdtempSync, mkdirSync, readFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
@@ -165,6 +165,21 @@ try {
     ok(await R.E('ME.id') != id && !disk()[id], 'the old account is gone from the server');
     ok(await R.p.evaluate(async () => !(await indexedDB.databases()).some(d => d.name == 'gw-keys')) , 'and the keys from the device');
     await R.ctx.close();
+  }
+  /* an adult who switches messages off: friends hear the same words as from a child, and they come again when it is on */
+  if (!only || only == 'off') {
+    const G1 = await player('Gwen', {width: 900, height: 560}), H1 = await player('Hal', {width: 900, height: 560});
+    for (const X of [G1, H1]) { await X.online(); await X.p.click('#wY'); await X.E(`ME.name='${X.name}';saveAll();S.tut=1;0`); await X.until(`AGE.acc==ME.id&&!AGE.d`, 'the account knows') }
+    await G1.E(`frAddFc('${await H1.E('ME.fc')}','Hal');0`); await H1.until(`FR.rin.length`, 'the request'); await H1.E(`frAnswer(FR.rin[0],true);0`); await G1.until(`FR.fr.length`, 'friends');
+    const hid = await H1.E('ME.id'), gid = await G1.E('ME.id'), flip = () => H1.p.evaluate(() => { const r = [...document.querySelectorAll('#set button, #set label')].find(e => e.offsetParent && /^Messages from friends/.test(e.textContent.trim())); r.click() });
+    await H1.E(`openSet('voice');0`); await sleep(400); await H1.shot('40-messages-switch'); await flip(); ok(await H1.E(`!vcs('dm')`), 'an adult switches messages from friends off'); await sleep(1800);
+    await G1.E(`dmSend('${hid}','are you there');0`); await G1.until(`(DM.T['${hid}']||[]).some(l=>l.st=='err')`, 'the message is answered');
+    const w = await G1.E(`DM.T['${hid}'].map(l=>l.err).join()`); ok(w == 'Not sent: their messages are closed.', 'the friend hears the same as from a child: "' + w + '"');
+    await flip(); await sleep(1800); await G1.E(`dmSend('${hid}','and now');0`); await H1.until(`(DM.T['${gid}']||[]).some(l=>l.x=='and now')`, 'switched on again, the next one comes'); ok(await G1.E(`DM.T['${hid}'].some(l=>l.x=='and now'&&l.st=='ok')`), 'messages come again');
+    /* the switch follows the account to another device */
+    await flip(); await sleep(1800); const H2 = await player('Hal2', {width: 600, height: 500}); await H2.online(); await H2.p.click('#wY');
+    await H2.E(`accSwitch({tok:'${await H1.E('ME.tok')}',rc:null,id:'${hid}',fc:'',name:'Hal'});0`); await H2.until(`ACCT.ready&&ME.id=='${hid}'&&!vcs('dm')`, 'off on their other device too'); ok(await H2.E(`!vcs('dm')&&vcs('chat')===1`), 'only messages follow, the rest of chat is that device\'s own');
+    await G1.ctx.close(); await H1.ctx.close(); await H2.ctx.close();
   }
 } catch (e) { console.error(e); fails++ }
 if (errs.length) { console.log([...new Set(errs)].slice(0, 8).join('\n')); ok(false, 'no page errors') }

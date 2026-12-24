@@ -32,5 +32,6 @@
   question, the parent's code, the rows in Settings > Account, the reset). Server: `setAge` in `server/social.js`, `server/chat.js`.
 - Less blood and gore only changes the drawing: smaller pools and drops, clean clothes, dull cut ends without bone, heads stay
   on. The blood in the game, which the creature smells, is the same for everyone.
-- Someone who writes to a player under 18 is told only that their messages are closed.
+- Someone who writes to a player under 18 is told only that their messages are closed; so is someone who writes to an
+  adult who switched messages from friends off.
 - Tests: `scripts/test-young.mjs`, `scripts/test-young-page.mjs`, `scripts/test-less-gore.mjs`.

@@ -25,21 +25,25 @@ function ageTell() {
   if (AGE.v == 'a') Net.send('acct', {op: 'age', tok: ME.tok, v: 'a', key: AGE.o || undefined});
   else Net.send('acct', {op: 'age', tok: ME.tok, v: 'm', ver: AGE.k || undefined, at: !AGE.k && AGE.at || undefined});
 }
-/* what the account says (g: {v, pin, n}, or null when it has no answer yet) */
-function ageFrom(g) {
+/* what the account says (g: {v, pin, n}, or null when it has no answer yet). said: this is its answer to op 'age', and so
+   the last word: only signing in may make this device say something, or the two would go on answering each other for ever */
+function ageFrom(g, said) {
   /* (no account noted yet: an answer from an older version, given while this account was in use) */
   const was = ageState(), id = ME.id || '', same = !!id && (AGE.acc == id || !AGE.acc);
   if (!g || g.v != 'a' && g.v != 'm') { if (AGE.v) { AGE.d = 1; ageTell() } return ageAfter(was) }
   const n = +g.n || 0;
   if (g.v == 'm') {
-    if (AGE.v == 'a' && AGE.o && same) { ageTell(); return ageAfter(was) }   // opened here with the code while there was no connection
+    if (AGE.v == 'a' && AGE.o && same && !said) { ageTell(); return ageAfter(was) }   // opened here with the code while there was no connection
     if (!AGE.v) { AGE.v = 'm'; AGE.at = typeof g.at == 'string' ? g.at : '' }
     if (AGE.v == 'a') AGE.lk = id; else { AGE.d = 0; AGE.acc = id; AGE.n = n }
+    /* an account that was under 18 before, without a code, takes none now (a child could give it one). So the code set on
+       this device opens nothing: better said now than when it is typed */
+    if (!g.pin && (AGE.k || AGE.o && same)) { AGE.k = ''; toast('This account was set to under 18 without a code. Your code does not open it.', 9) }
     AGE.p = g.pin ? 1 : 0; AGE.o = '';
   } else {
     if (AGE.lk == id) AGE.lk = '';
     if (AGE.v == 'm') {
-      if (AGE.d) { if (AGE.d++ < 4) ageTell() }                              // locked here since: the account hears it now
+      if (AGE.d) { if (!said) ageTell() }                                    // locked here since: the account hears it now
       else if (same && n > AGE.n) Object.assign(AGE, {v: 'a', at: '', k: '', p: 0, n});   // a parent opened it on another device
       /* any other account that is 18 or older: this device stays under 18 (and the account is left as it is) */
     } else Object.assign(AGE, {v: 'a', acc: id, n, d: 0, o: '', p: 0});
@@ -69,7 +73,7 @@ let ageWait = null;                                                          // 
   if (m.op == 'age' && m.err && AGE.o) { const was = ageState(); Object.assign(AGE, {v: 'm', o: '', d: 0, p: 1}); ageSave(); ageAfter(was) }   // (the account has another code by now)
   if (!m.ok) return;
   if ((m.op == 'hello' || m.op == 'me' || m.op == 'login' || m.op == 'signin') && m.me) { ageFrom(m.me.age); ageLeft() }
-  if (m.op == 'age' && m.age) ageFrom(m.age);
+  if (m.op == 'age' && m.age) ageFrom(m.age, 1);
 } }
 
 /* ---------- the parent's code ---------- */
@@ -88,9 +92,10 @@ async function ageOpen(code) {
     if (!r) return 'No answer from the server. Try again.';
     if (r.wrong) return bad();
     if (r.err) return r.err;
-    /* 'kept' with 18 or older: that account was never locked and did not look at the code, so this device does */
+    /* 'kept' with 18 or older: that account was never locked and did not look at the code, so this device does. A server
+       from before the codes says yes to anything: only one that opened the account for a code counts it (n) */
     if (!r.age || r.age.v != 'a') return AGE_NONE;
-    if (r.kept && !here) return AGE.k ? bad() : AGE_NONE;
+    if (!here && (r.kept || !(+r.age.n > 0))) return AGE.k ? bad() : AGE_NONE;
     const was = ageState(); Object.assign(AGE, {v: 'a', at: '', k: '', p: 0, lk: '', o: '', d: 0, n: +r.age.n || AGE.n, acc: ME.id || '', w: []});
     ageSave(); ageAfter(was); return '';
   }

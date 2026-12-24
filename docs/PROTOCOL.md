@@ -236,14 +236,15 @@ Everything here needs a signed-in socket, and game chat and voice need an accoun
 Friend messages (`dm` ops), end-to-end encrypted (`src/js/96c-dm.js`): each device has an ECDH P-256 key pair (the
 private key never leaves the browser); a message is sealed with a fresh AES-GCM key, and that key is sealed for each of
 the friend's devices and the sender's other devices (ECDH + HKDF-SHA256 + AES-GCM). The server routes the box and
-cannot open it. Minors can message their friends.
+cannot open it. Messages are closed to an account under 18 and to an adult who switched them off (`set.vc.dm` in the
+account's settings); the answer is the same for both, so it says nothing about age.
 
 | `dm` op | What |
 |---|---|
 | `key {dev, pub}` | Publish this device's public key (`dev` 6-24 lowercase letters and digits; at most 8 devices per account, the oldest dropped). |
-| `keys {id}` | A friend's device keys: `{op:'keys', ok, id, keys:[{d, k}], mine:[{d, k}]}`. Friends only. |
-| `send {id, n, box}` | `box` `{v, s, k, iv, c, w:{dev:[iv, sealed key]}}`, at most 6000 bytes. Friends only, not blocked; 20 per 10 s, 400 an hour. The friend's sockets and the sender's other sockets get `{op:'msg', f, id, mid, n, at, box}`; the sender `{op:'send', ok, n, mid, at, live}`. A friend who is offline gets it with `pull`: the server keeps at most 100 sealed boxes per account for 3 days, in memory only. |
-| `pull` | The waiting boxes, as `msg`. Sent after signing in. |
+| `keys {id}` | A friend's device keys: `{op:'keys', ok, id, keys:[{d, k}], mine:[{d, k}]}`. Friends only. Closed: `shut:1`, and `keys` holds the asker's own (a page from before `shut` then seals to nobody else and hears `closed`). |
+| `send {id, n, box}` | `box` `{v, s, k, iv, c, w:{dev:[iv, sealed key]}}`, at most 6000 bytes. Friends only, not blocked; 20 per 10 s, 400 an hour. `{op:'send', err:'closed', n}` when closed. The friend's sockets that sent their `key` and the sender's other sockets get `{op:'msg', f, id, mid, n, at, box}`; the sender `{op:'send', ok, n, mid, at, live}`. A friend with no such socket gets it with `pull`: the server keeps at most 100 sealed boxes per account for 3 days, in memory only. |
+| `pull` | The waiting boxes, as `msg`. Sent after signing in, after `key`; a page that takes no messages (under 18, or switched off) sends neither. |
 | `typing {id}` | The friend gets `{op:'typing', f}`. |
 
 ## Links

@@ -45,6 +45,8 @@ function adopt(me) {
   if (me.ap) ME.ap = cleanAp(me.ap);
   if (me.set && typeof me.set == 'object') { for (const k of SET_ACC) if (typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys} }
   if (me.set && me.set.np && typeof me.set.np == 'object') S.np = {...me.set.np};
+  /* messages with friends on or off is the account's too: the server tells friends they are closed (server/chat.js) */
+  if (me.set && me.set.vc && typeof me.set.vc == 'object' && 'dm' in me.set.vc) S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), dm: me.set.vc.dm ? 1 : 0};
   ME.at = me.at || Date.now(); store.set('at', ME.at);
   store.set('set', S); store.set('name', ME.name); store.set('ap', ME.ap);
   if (typeof menuSync == 'function') menuSync();

@@ -161,7 +161,9 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
      Since owner msgs 182-183 no birthday is asked: 'm' without a day stays until a parent's code opens it. The code is
      set only together with the first 'm' (nobody under 18 can give themselves one later). The page never sends the code:
      it stretches it into a key, sends the key's hash (ver) when the code is set, and the key itself only to open. Here
-     the hash is kept salted, so neither what lies on the child's device nor accounts.json opens anything. Wrong tries are
+     the hash is kept salted. Neither that nor the hash on the child's device opens anything as it is, but whoever can run
+     a script over the hash finds a short code (four digits) in minutes: accepted, it is not meant to be high security, and
+     the code has to work without a connection too (docs/work/young-players.md). Wrong tries are
      counted in the account (a restart or another device does not start them again). n counts how often it was opened: the
      account's other devices then follow it. Without a code, or with it forgotten, only a new account starts over ('forget'). */
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -190,7 +192,9 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
       const g = {v: 'm', set: now, n};
       if (HEX_RE.test(String(m.ver))) { g.salt = randomBytes(12).toString('hex'); g.pin = H(g.salt + m.ver); }
       else if (m.at != null) {   // (a page from before: it asked for a birthday and sends the month they turn 18 in)
-        if (n) return kept();    // ... and still says 'under 18' after a parent's code opened the account: it is behind, not right
+        /* ... and still says 'under 18' after the account was opened (a parent's code, or the day came): it is behind, not
+           right. An error, not 'kept': such a page answers every 'ok, 18 or older' with 'under 18' again, without end */
+        if (n) return {err: 'This account is already 18 or older.'};
         const at = String(m.at), t = today(), max = (+t.slice(0, 4) + 19) + t.slice(4);
         if (!DAY_RE.test(at) || at <= t || at > max) return {err: 'That date does not look right.'};
         g.at = monthOf(at);
@@ -302,7 +306,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
   }
   function unbind(ws) {
     const id = ws.acc; if (!id) return;
-    ws.acc = null; const S = socks.get(id);
+    ws.acc = null; ws.dev = null;   // (its key was that account's: 'key' in chat.js)
+    const S = socks.get(id);
     if (S) { S.delete(ws); if (!S.size) socks.delete(id); }
     const a = ACC.byId[id]; if (a) { a.seen = Date.now(); save(); }
     touch(id);

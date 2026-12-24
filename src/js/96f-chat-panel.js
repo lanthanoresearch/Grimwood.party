@@ -360,7 +360,7 @@ function drawVoiceSet(p) {
     togCtl('Show new messages during a night', !!vcs('pop'), sv('pop')),
     togCtl('Show new messages in the lobby', !!vcs('feed'), sv('feed')),
     setRow('Phone key', keyCapBtn('ckey', chatKey), 'Takes out your phone during a night. On a touch screen: the chat button. On a controller: ' + padName(padMap().phone) + '.'));
-  p.append(togCtl('Messages from friends', !!vcs('dm'), sv('dm'), 'End-to-end encrypted conversations with your friends, in or out of a game.'));
+  p.append(togCtl('Messages from friends', !!vcs('dm'), v => { vcSet('dm', v); if (v) dmStart() }, 'End-to-end encrypted conversations with your friends, in or out of a game. When off, friends who write to you are told your messages are closed.'));
   p.append(setHead('Voice chat'));
   if (lock) p.append(setNote('Voice chat waits for the age question.'));
   else {

@@ -156,9 +156,10 @@ Net.on.dm = m => {
   if (m.op == 'typing' && m.f && !ageMinor()) { DM.typing[m.f] = Date.now(); chatChanged(); setTimeout(chatChanged, 4200); return }
 };
 /* publish this device's key, then collect what waited: once signed in, and when a parent's code or the first answer opens
-   messages (96f chatAgeChanged). Nobody else has a key at all */
+   messages (96f chatAgeChanged), or they are switched on again. A device that takes no messages says nothing: the server
+   then lets them wait for one that does */
 function dmStart() {
-  if (ageState() != 'a' || Net.kind != 'online' || !ACCT.ready) return;
+  if (ageState() != 'a' || !vcs('dm') || Net.kind != 'online' || !ACCT.ready) return;
   dmKeyInit().then(kp => { if (kp && Net.kind == 'online' && ageState() == 'a') { Net.send('dm', {op: 'key', dev: DM.dev, pub: DM.pub}); Net.send('dm', {op: 'pull'}) } });
 }
 { const f0 = Net.on.acct; Net.on.acct = m => { f0 && f0(m); if (m.from == 'server' && m.ok && (m.op == 'hello' || m.op == 'login' || m.op == 'signin')) dmStart() } }
