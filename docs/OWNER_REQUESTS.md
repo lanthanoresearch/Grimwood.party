@@ -645,6 +645,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **239.** "The monster is the only exception. The monster keeps his health bar, his jump bar, his radar, his everything. Like, he gets the HUD. He's a monster. He knows what to do. He even gets an indication or an arrow if somebody attacks him. He knows where it's from. He can have HUD elements everywhere. Obviously, keep it pretty simple so that it's not overwhelming or anything, but don't remove anything for the monster. It's not necessarily supposed to be as immersive for the monster as it is tools to be able to kill. Obviously not to an unfair extent, which is why I've had the changes implemented, but it's the players who you want to be immersive."
 
+**240.** "And if somebody forgets what they're doing, even the monster or whatever, like, just have it where it's like, okay, go look up just pause the menu, and it'll tell you right there, like, your objective and stuff like that. It shouldn't tell you how far away it is or anything like that, but it should tell you, hey, this is what you're supposed to do, and stuff like that. And for, like, the monster, it should say, you're trying to avoid the hunters. You're supposed to survive, or whatever. It's like, survive for the monster. And if the monster survives, it shows the monster. It's like, the monster got away."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
