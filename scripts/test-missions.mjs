@@ -10,7 +10,7 @@ const CAP = +process.env.CAP || 150;
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++ };
 const night = (n, seed, o = {}) => nodeSim({seed, land: o.map ?? 1, rand: 3, hunters: o.h || 2, ai: o.ai ? 1 : 0, setup: {mode: 'obj', goals: n, mis: 1, len: 0, opt: {map: o.map ?? 1, nb: 2}, ...o.s}});
 /* put somebody at a job (or at its lamp), looking at it */
-const PUT = `globalThis.put=(e,i,lamp)=>{const x=jobsOf().T[i],p=lamp?x.sg:x.p,q=lamp?x.p:x.sg,d=Math.max(.01,dist2(p,q)),k=Math.min(1.1,d*.4);e.state='ok';e.life=100;e.pos=[p[0]+(q[0]-p[0])/d*k,p[1],p[2]+(q[2]-p[2])/d*k];const y=terrainH(e.pos[0],e.pos[2]);if(Math.abs(y-p[1])<2.5&&!structAt(p[0],p[2]))e.pos[1]=y;e.vel=[0,0,0];e.look=e.yaw=atan2(p[0]-e.pos[0],p[2]-e.pos[2]);e.pitch=-.5;e.usedE=0;e.use=e.act=null};globalThis.H=k=>hunters()[k];
+const PUT = `globalThis.put=(e,i,lamp)=>{const x=jobsOf().T[i],p=lamp?x.sg:x.p,q=lamp?x.p:x.sg,d=Math.max(.01,dist2(p,q)),k=Math.min(1.1,d*.4);e.state='ok';e.life=100;e.pos=[p[0]+(q[0]-p[0])/d*k,p[1],p[2]+(q[2]-p[2])/d*k];const y=terrainH(e.pos[0],e.pos[2]);if(Math.abs(y-p[1])<2.5&&!structAt(p[0],p[2]))e.pos[1]=y;e.vel=[0,0,0];e.look=e.yaw=atan2(p[0]-e.pos[0],p[2]-e.pos[2]);e.pitch=-.5;e.usedE=0;e.use=e.act=null};globalThis.H=k=>hunters()[k];{const f=say;say=(t,s)=>{globalThis.__said=t;f(t,s)}};
 /* two people using at once: their inputs side by side */
 globalThis.both=(n,IA,IB)=>{for(let k=0;k<n;k++){T0+=1/30;simStep(1/30,{1:{...IDLE,yaw:H(0).look,pitch:H(0).pitch,...IA},2:{...IDLE,yaw:H(1).look,pitch:H(1).pitch,...IB}});for(const e of G.ents)e.rig.update(e,1/30,surf)}};0`;
 
@@ -30,7 +30,7 @@ if (want('rules')) {
   /* two at once, at different ones */
   E('put(H(0),2,0);put(H(1),0,0);both(20,{use:1},{use:1})'); ok(E(`!!(H(0).use&&H(1).use)`) && E('jobsDone()') == 0, 'two people at work at once, at different ones');
   E('both(300,{use:1},{use:1})'); ok(E('jobsDone()') == 0 && E('!!(G.md.op[2]&&G.md.op[0]&&!G.md.op[1])') && J('G.md.by')[2] == 1 && J('G.md.by')[0] == 2, 'both done, it is known who did which, and their cases can be taken');
-  E('bring(H(0),2);bring(H(1),0)'); S.step(2); ok(E('jobsDone()') == 2 && !E('G.winner') && J('jobHud()')[0] == 'Sample in. 2 left.', 'brought in, said in words: ' + J('jobHud()')[0]);
+  E('bring(H(0),2);bring(H(1),0)'); S.step(2); ok(E('jobsDone()') == 2 && !E('G.winner') && /brought in a sample case\. Two left\./.test(E('__said')), 'brought in, said in words: ' + E('__said'));
   ok(smoke().every(n => n > 5), 'a finished place goes on smoking');
   /* the signal out: held about three seconds, for good, and nothing else changes */
   E('put(H(0),2,1);G.me=H(0);0'); S.step(60, {use: 1}); ok(!E('sigOut(2)'), 'two seconds at the lamp are not enough'); S.step(70, {use: 1});
@@ -74,8 +74,8 @@ if (want('carry')) {
   const Zs = J(`['a','b','c','d','e','f'].map(s=>{const S=modePlan({seed:s,mode:'obj',goals:8,mis:1}).S[0],Z=S.Z;return [hypot(Z[0],Z[2]),waterAt(Z[0],Z[2])==null,min(...S.T.map(x=>dist2(x.p,Z)))]})`); ok(Zs.every(z => z[0] < 80 && z[1] && z[2] > 20), 'on every night: ' + Zs.map(z => z[0].toFixed(0) + ' m').join(' '));
   /* taking one */
   const c0 = J('jobsOf().T.findIndex(x=>!x.t)'), w0 = J('jobsOf().T.findIndex(x=>x.t)');
-  E(`put(H(0),${c0},0);(()=>{const e=H(0),p=jobsOf().T[${c0}].h;e.look=e.yaw=atan2(p[0]-e.pos[0],p[2]-e.pos[2])})();0`); let q = J('interact(H(0))'); ok(q && q.a == 'smp' && q.i == c0, 'at a case: ' + (q && q.s));
-  S.step(40, {use: 1}); ok(E('loadOf(H(0))') == 1 && J('G.md.br')[c0] == 1, 'held for a moment: they have it');
+  E(`put(H(0),${c0},0);(()=>{const e=H(0),p=jobsOf().T[${c0}].h;e.look=e.yaw=atan2(p[0]-e.pos[0],p[2]-e.pos[2]);e.pitch=lookAt(e,p,.25)[1]})();0`); let q = J('interact(H(0))'); ok(q && q.a == 'smp' && q.i == c0, 'at a case: ' + (q && q.s));
+  E('both(40,{use:1},{})'); ok(E('loadOf(H(0))') == 1 && J('G.md.br')[c0] == 1, 'held for a moment: they have it');
   E(`(()=>{const e=H(0),p=jobsOf().T[${w0}].h;e.pos=[...p];e.look=0})();0`); ok(!E(`smpLies(jobsOf().T[${w0}],${w0})`) && (J('interact(H(0))||{}').a) != 'smp', 'where there is work to do first, the case is shut away');
   /* how fast, with how many */
   const pace = J(`[0,1,2,3,4,8].map(n=>{const e=H(0);cases(e,n);return n+':'+loadWalk(e)})`); const v = {};
@@ -99,7 +99,7 @@ if (want('carry')) {
   ok(lost.every(x => x === true || x == 'no water'), 'over the edge, in deep water, nowhere: it lies where somebody can get it: ' + lost.join(' '));
   E(`flat(H(0));cases(H(0),0);G.md.cr[3]=77;smpStep(jobsOf());0`); ok(E('!G.md.cr[3]&&smpLies(jobsOf().T[3],3)'), 'who had it is not in the game any more: it is back where it came from');
   /* the drop zone: a prompt, all at once; and whoever drops one there without meaning to has brought it in as well */
-  E(`G.md.d=[];G.md.cs=[];flat(H(0));cases(H(0),3);0`); q = J('interact(H(0))'); ok(q && q.a == 'smpin', 'in the drop zone: ' + (q && q.s)); S.step(40, {use: 1}); ok(E('jobsDone()') == 3 && E('loadOf(H(0))') == 0, 'all three are in');
+  E(`G.md.d=[];G.md.cs=[];flat(H(0));cases(H(0),3);0`); q = J('interact(H(0))'); ok(q && q.a == 'smpin', 'in the drop zone: ' + (q && q.s)); E('both(40,{use:1},{})'); ok(E('jobsDone()') == 3 && E('loadOf(H(0))') == 0, 'all three are in');
   const slots = J('G.md.cs.slice(0,3)'); ok(new Set(slots.map(p => p[0].toFixed(1) + p[2].toFixed(1))).size == 3 && slots.every(p => Math.hypot(p[0] - Z.z[0], p[2] - Z.z[2]) > 2.5), '  in a row at the side, the middle stays free');
   E(`flat(H(0));G.md.cr[4]=1;killH(H(0),'claw');smpStep(jobsOf());smpStep(jobsOf());0`); ok(E('!!G.md.d[4]') && !E('G.winner'), 'killed in the drop zone with one on them: it counts');
   /* the full state for a late joiner */

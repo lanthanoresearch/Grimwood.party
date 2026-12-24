@@ -93,12 +93,12 @@ try {
     for (const seed of ['objA', 'objB', 'objC', 'objD']) {
       if (seed != 'objA') await fresh();
       await night('obj', 30, 0, `if(!window.__c0)window.__c0=castNight;castNight=()=>{const r=window.__c0();r.setup.seed='${seed}';return r};`);
-      await E(BRING); const n = await E(`goalsOf()`), sc = await E(`jobsOf().T.map(x=>x.j).join(', ')`), said = await E(`modeTell(1);[modeNote.n.t,modeClock()].join(' / ')`);
+      await E(BRING); const n = await E(`goalsOf()`), sc = await E(`jobsOf().T.map(x=>x.j).join(', ')`), said = await E(`modeIntro();[$('msg').textContent,modeClock()].join(' / ')`);
       ok(n == 4 && /any order/.test(said) && /0 of 4/.test(said), 'objectives: ' + sc + ': ' + said);
       await E(`togglePause(true)`); ok(await E(`$('pjobs').querySelectorAll('li').length==4&&!$('pjobs').hidden`), '  the pause screen has the whole list: ' + await E(`[...$('pjobs').children].map(l=>l.textContent).join(' | ')`));
       let bad = ''; for (let i = n - 1; i >= 0; i--) {
         await E(`bring(G.me,${i})`); if (i == n - 1) ok(await E(`$('pjobs').querySelectorAll('li.dn').length`) == 1, '  and marks what is done');
-        await E(`togglePause(false)`); await run(.5); if (i && await E(`G.winner||jobsLeft()!=${i}`)) bad += i + ' '; if (i == 2) { await E(`modeHud(1)`); ok(/Sample in\. 2 left\./.test(await E(`$('mobj').textContent`)), '  in the corner: ' + await E(`$('mobj').textContent`)) }
+        await E(`togglePause(false)`); await run(.5); if (i && await E(`G.winner||jobsLeft()!=${i}`)) bad += i + ' '; if (i == 2) { await E(`modeHud(1)`); ok(/Two left\./.test(await E(`$('msg').textContent`)) && await E(`!$('mobj')||$('mobj').hidden`), '  said for a moment, nothing in the corner: ' + await E(`$('msg').textContent`)) }
       }
       const w = await E(`G.winner`);
       ok(w == 'jobs' && !bad, 'objectives: the last one done, the night is won (' + w + ')' + bad);

@@ -136,22 +136,14 @@ function jobsStep(S) {
 
 /* ---------- in words ---------- */
 const jobNum = n => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][n] || String(n);
-const jobsSay = n => (n == 1 ? 'One sample case tonight, under the blue smoke. Bring it to the red smoke near here' : jobNum(n) + ' sample cases tonight, in any order, each under blue smoke. Bring them all to the red smoke near here') + '. To see far, find open ground, or climb.';
+const jobsSay = n => (n == 1 ? 'One sample case tonight, under the blue smoke. Bring it to the red smoke near here.' : jobNum(n) + ' sample cases tonight, in any order, each under blue smoke. Bring them all to the red smoke near here.');
 /* one is in: who brought it, and how many are left */
 function jobFx(ev) {
   const S = jobsOf(), me = G.me, x = S && S.T[ev.i], left = jobsLeft(), by = G.ents.find(h => h.id == ev.by), who = by ? by === me ? 'You' : cleanName(by.name) || 'Someone' : 'Someone';
   if (!x) return;
-  jobFx.t = left ? 'Sample in. ' + left + ' left.' : 'That was the last sample.'; jobFx.u = T0 + GOAL_S; jobFx.md = G.md;
+  const t = left ? jobNum(left) + ' left.' : 'That was the last one.';
   modeTone('done');
-  if (me && !me.mon && alive(me)) modeNote(who + ' brought in a sample case.', GOAL_S);
-  else if (me && me.mon) say('They brought a sample in. ' + (left ? left + ' left.' : ''), 4);
-  else toast(who + ' brought in a sample case. ' + (left ? left + ' left.' : ''));
-}
-/* the corner of the screen: the heading and the line under it */
-function jobHud() {
-  const S = jobsOf(), n = S.T.length, left = jobsLeft();
-  if (jobFx.md === G.md && T0 < jobFx.u) return [jobFx.t, ''];
-  return [n == 1 ? 'One sample case' : left == n ? n + ' sample cases' : left + ' of ' + n + ' left', 'Bring ' + (left > 1 ? 'them' : 'it') + ' to the red smoke'];
+  if (me && me.mon) say('They brought a sample in. ' + t, 4); else say(who + ' brought in a sample case. ' + t, 5);
 }
 /* the pause screen: the whole list, what is done and what is not */
 function jobList() {
@@ -159,7 +151,14 @@ function jobList() {
   if (!S || !G.me || G.me.mon) { if (L) L.hidden = true; return }
   if (!L) { L = el('ul'); L.id = 'pjobs'; at.after(L) }
   L.hidden = false; L.textContent = '';
-  S.T.forEach((x, i) => { const D = G.md, d = !!D.d[i], c = !d && D.cr && D.cr[i], h = c && G.ents.find(h => h.id === c), b = el('li', d ? 'dn' : ''); b.append(el('i'), el('span', null, x.n), el('small', null, d ? 'brought in' : c ? h === G.me ? 'you have the case' : (h && cleanName(h.name) || 'somebody') + ' has the case' : D.cs && D.cs[i] ? 'the case was put down on the way' : smpOut(x, i) && x.t ? 'done, the case is still there' : x.in)); L.append(b) });
+  for (const q of jobRows()) { const b = el('li', q.d ? 'dn' : ''); b.append(el('i'), el('span', null, q.n), el('small', null, q.t)); L.append(b) }
+}
+/* one line for every place: n what, t how it stands (never more than the kind of place), d 1 when it is in */
+function jobRows() {
+  return jobsOf().T.map((x, i) => {
+    const D = G.md, d = !!D.d[i], c = !d && D.cr && D.cr[i], h = c && G.ents.find(h => h.id === c);
+    return {n: x.n, d, t: d ? 'brought in' : c ? h === G.me ? 'you have the case' : (h && cleanName(h.name) || 'somebody') + ' has the case' : D.cs && D.cs[i] ? 'the case was put down on the way' : smpOut(x, i) && x.t ? 'done, the case is still there' : x.in};
+  });
 }
 /* the results: who did which */
 const jobsDid = p => { const c = p.sb ? 'brought in ' + (p.sb == 1 ? 'a sample case' : p.sb + ' sample cases') : '', L = (p.jb || []).filter(k => JOBS[k]).map(k => JOBS[k].d), n = {}; for (const d of L) n[d] = (n[d] || 0) + 1; const t = Object.entries(n).map(([d, c]) => c > 1 ? d + ' (' + c + ')' : d).concat(c || []).join(', '); return t ? t[0].toUpperCase() + t.slice(1) : '' };
@@ -249,6 +248,41 @@ function sigMeshes() {
     MS[k] = m.build();
   }
 }
+/* what there is to work on, plain and small; an O at the end: how it looks when the work is done (the lid off, the flap open) */
+function jobMeshes() {
+  if (MS.jgen) return;
+  const mk = (k, f) => { const m = new Mesh(); f(m); MS[k] = m.build() }, tilt = (a, y = 0) => { const c = cos(a), s = sin(a), C = cos(y), S_ = sin(y); return [C, 0, -S_, S_ * s, c, C * s, S_ * c, -s, C * c] };
+  /* a small generator in its frame: engine, tank, silencer, the pull cord */
+  mk('jgen', m => {
+    for (const s of [-1, 1]) { m.tube([[-.34, .02, s * .2], [.34, .02, s * .2]], [.014, .014], 6, 26, {ur: 1}); for (const x of [-.33, .33]) m.tube([[x, .02, s * .2], [x, .5, s * .2]], [.014, .014], 6, 26, {ur: 1}); m.tube([[-.33, .5, s * .2], [.33, .5, s * .2]], [.014, .014], 6, 26, {ur: 1}) }
+    for (const x of [-.33, .33]) m.tube([[x, .5, -.2], [x, .5, .2]], [.014, .014], 6, 26, {ur: 1});
+    box(m, [-.1, .19, 0], [.17, .14, .13], I3, L.RUST, {us: 1.4}); box(m, [.17, .17, 0], [.1, .11, .11], I3, 26); box(m, [0, .43, 0], [.28, .06, .16], I3, L.PAINT, {us: 1.2});
+    m.tube([[.02, .48, .05], [.02, .515, .05]], [.035, .035], 10, 26, {ur: 1, cap: 26}); m.tube([[-.12, .19, .13], [-.12, .19, .165]], [.085, .08], 14, 20, {ur: 1, cap: 20}); m.tube([[.28, .13, .02], [.4, .13, .02]], [.04, .04], 9, L.RUST, {ur: 1, cap: L.RUST});
+  });
+  /* a gas bottle with its tap and a hose that hisses */
+  mk('jvalve', m => {
+    m.tube([[0, 0, 0], [0, .03, 0], [0, .62, 0], [0, .72, 0], [0, .77, 0]], [.13, .14, .14, .1, .04], 16, L.PAINT, {ur: 2, cap: L.PAINT}); m.tube([[0, .76, 0], [0, .86, 0]], [.022, .02], 8, 26, {ur: 1, cap: 26});
+    m.tube([[0, .86, 0], [0, .885, 0]], [.055, .055], 10, 26, {ur: 1, cap: 26}); m.tube([[.02, .81, 0], [.1, .81, .02], [.2, .6, .06], [.24, .2, .1], [.34, .02, .16], [.6, .015, .1]], [.013, .012, .012, .012, .012, .012], 6, 20, {ur: 1});
+  });
+  /* a nailed crate */
+  const crate = (m, open) => {
+    const w = .36, h = .27, d = .27, t = .014;
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const y = .09 + i * .18; box(m, [0, y, s * d], [w, .083, t], I3, L.PLANK, {us: 1, ou: i * .3}); box(m, [s * w, y, 0], [t, .083, d], I3, L.PLANK, {us: 1, ou: i * .3 + .1}) }
+    for (const s of [-1, 1]) for (const q of [-1, 1]) box(m, [s * (w - .03), .27, q * (d + .02)], [.035, .27, .01], I3, L.PLANK, {us: 1, ou: .5});
+    box(m, [0, .02, 0], [w - .01, .012, d - .01], I3, L.PLANK, {us: 1});
+    for (let i = 0; i < 3; i++) open ? box(m, [.62 + i * .1, .03 + .012 * i, -.2 + i * .19], [w, .012, .083], tilt(.06 * i, .5 - i * .55), L.PLANK, {us: 1, ou: i * .2}) : box(m, [0, .55, -.18 + i * .18], [w + .015, .012, .083], I3, L.PLANK, {us: 1, ou: i * .2});
+  };
+  mk('jcrate', m => crate(m, 0)); mk('jcrateO', m => crate(m, 1));
+  /* fresh earth with a corner of a chest in it; then the chest dug free, its lid thrown back */
+  const mound = (m, r, h, x, z) => m.tube([[x, -.1, z], [x, h * .35, z], [x, h * .75, z], [x, h, z]], [r, r * .82, r * .5, r * .12], 13, L.DIRT, {ur: 2, cap: L.DIRT, flare: (t, a) => 1 + .13 * sin(a * 3 + x * 5) + .07 * sin(a * 7)});
+  mk('jbox', m => { mound(m, .62, .2, 0, 0); box(m, [.12, .13, .05], [.24, .12, .16], tilt(.35, .4), L.PLANK, {us: 1}); m.tube([[-.75, .02, .5], [.1, .1, .75]], [.018, .017], 7, L.OAK, {ur: 1, cap: L.RINGS}); box(m, [.24, .11, .79], [.13, .006, .09], tilt(.1, .2), 26) });
+  mk('jboxO', m => { mound(m, .4, .24, -.62, .1); for (const s of [-1, 1]) { box(m, [0, .1, s * .2], [.3, .14, .014], I3, L.PLANK, {us: 1}); box(m, [s * .3, .1, 0], [.014, .14, .2], I3, L.PLANK, {us: 1}) } box(m, [0, .005, 0], [.3, .01, .2], I3, L.PLANK, {us: 1}); box(m, [0, .36, -.27], [.3, .014, .18], tilt(1.25), L.PLANK, {us: 1}); m.tube([[-.2, .02, .6], [.65, .06, .5]], [.018, .017], 7, L.OAK, {ur: 1, cap: L.RINGS}) });
+  /* the telephone line: a short post with a junction box, the wire torn from it */
+  mk('jline', m => { m.tube([[0, -.3, 0], [0, 1.15, 0]], [.055, .05], 9, L.OAK, {ur: 1, vs: .5, cap: L.RINGS}); box(m, [0, .85, .075], [.1, .14, .04], I3, 26); box(m, [.13, .84, .12], [.09, .13, .006], tilt(0, 1.1), 26); m.tube([[0, .72, .08], [.05, .4, .15], [.2, .08, .25], [.5, .02, .3], [.95, .015, .2]], [.008, .008, .008, .008, .008], 5, 20, {ur: 1}); m.tube([[-.03, .72, .08], [-.12, .3, .16], [-.3, .03, .2], [-.8, .015, .4]], [.008, .008, .008, .008], 5, 20, {ur: 1}) });
+  /* the beacon: a radio on a tripod, its aerial, and a red cap that glows once it runs */
+  mk('jbeacon', m => { for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + .3; m.tube([[cos(a) * .3, -.05, sin(a) * .3], [cos(a) * .05, .72, sin(a) * .05]], [.012, .012], 6, 26, {ur: 1}) } box(m, [0, .82, 0], [.15, .11, .09], I3, L.PAINT, {us: 1.3}); box(m, [0, .82, .092], [.12, .08, .004], I3, 20); m.tube([[.11, .93, 0], [.11, 1.75, 0]], [.006, .003], 5, 26, {ur: 1}); m.tube([[-.06, .93, 0], [-.06, .99, 0]], [.035, .03], 10, 21, {ur: 1, cap: 21}) });
+}
+const JOB_MESH = {gen: ['jgen', 'jgen'], valve: ['jvalve', 'jvalve'], crate: ['jcrate', 'jcrateO'], box: ['jbox', 'jboxO'], line: ['jline', 'jline'], beacon: ['jbeacon', 'jbeacon']};
 /* everything at one place that can be seen: the lantern of a job still to do, and its signal */
 const SIGF = {rise: 4.2, gone: 26};   // (how fast the last of the smoke goes up after it is put out: as taskSigns lets it rise, 55g)
 function jobLights(S, cam, LC, parts, props, dt = 0) {
@@ -260,6 +294,13 @@ function jobLights(S, cam, LC, parts, props, dt = 0) {
       if (props && d < 90) { lanternMeshes(); props.push({m: Ln.in ? 'mlanF' : 'mlanS', p: Ln.p, q: Ln.q, ts: 1}) }
       if (d < 120) LC.push({p: add(p, [0, .05, 0]), c: [12 * f, 7.5 * f, 3.4 * f], r: 15, i: id});
       if (d < 260) parts.push({p, s: .05 + d * .0055, t: 0, c: [2.2 * f * (.25 + .75 * g), 1.3 * f * (.25 + .75 * g), .55 * f * (.25 + .75 * g), 1]});
+    }
+    /* the thing to work on; a generator shakes a little once it runs, a beacon blinks red */
+    const M = JOB_MESH[x.j];
+    if (M && props) {
+      const d = dist(x.p, cam), on = smpOut(x, i), y = x.gy ??= surf(x.p[0], x.p[2], x.p[1] + .3), sh = on && x.j == 'gen' ? .004 * sin(T0 * 90) : 0;
+      if (d < 90) { jobMeshes(); props.push({m: M[on ? 1 : 0], p: [x.p[0], y + sh, x.p[2]], q: qY(i * 2.1 + .4), ts: 1}) }
+      if (on && x.j == 'beacon' && frac(T0 * .7) < .3 && d < 120) { const a = i * 2.1 + .4; parts.push({p: [x.p[0] - cos(a) * .06, y + 1, x.p[2] + sin(a) * .06], s: .05 + d * .003, t: 0, c: [3.5, .3, .15, 1]}) }
     }
     if (props && ds < 90) { sigMeshes(); props.push({m: out ? 'sigOff' : 'sigOn', p: x.sg, q: qY(i * 1.7), ts: 1}) }
     if (!out) { taskSigns(x.sg, ds, cam, parts, LC, i, 0); if (ds < 60) parts.push({p: [x.sg[0], x.sg[1] + .27, x.sg[2]], s: .16, t: 0, c: [1.2, 2.6, 5.2, 1]}); return }

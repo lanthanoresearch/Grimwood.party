@@ -43,7 +43,9 @@ function dropSpot(rnd, J) {
 /* where a case stands at its place: on the bench where the job is, or on the ground beside it */
 function caseSpot(k, p, r) {
   const inside = r && /barn|cabin|house/.test(r.t) && k != 'fire';
-  if (inside || k == 'case') return [p[0], surf(p[0], p[2], p[1] + .3), p[2]];
+  if (k == 'case') return [p[0], surf(p[0], p[2], p[1] + .3), p[2]];
+  /* (indoors: beside the thing, toward the middle of the room) */
+  if (inside) { const a0 = atan2(r.x - p[0], r.z - p[2]); for (const R of [.7, .5]) for (let i = 0; i < 7; i++) { const a = a0 + (i % 2 ? -1 : 1) * ceil(i / 2) * .5, x = p[0] + sin(a) * R, z = p[2] + cos(a) * R, y = surf(x, z, p[1] + .3); if (y > r.h - .1 && abs(y - p[1]) < 1.1) return [x, y, z] } return [p[0], surf(p[0], p[2], p[1] + .3), p[2]] }
   for (const R of [1.3, 1.7]) for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + atan2(p[2], p[0]) + PI, x = p[0] + cos(a) * R, z = p[2] + sin(a) * R, y = surf(x, z, p[1] + .3); if (abs(y - p[1]) < .7 && !propHit([x, y + .3, z], .2)) return [x, y, z] }
   return [p[0] + 1.3, surf(p[0] + 1.3, p[2], p[1] + .3), p[2]];
 }
@@ -108,12 +110,12 @@ function smpFx(ev) {
   const mv = D.mv ||= {};
   if (ev.e == 'smpd') for (const i of ev.L || []) mv[i] = {f: ev.f, t: T0};
   if (ev.e == 'smpi') mv[ev.i] = {f: add(S.Z, [0, .6, 0]), t: T0};
-  if (ev.e == 'work' && x) { modeTone('find', ev.i); if (on) modeNote(who + ' ' + x.d + '. The sample case there can be taken now.', GOAL_S) }
+  if (ev.e == 'work' && x) { modeTone('find', ev.i); if (on) say(who + ' ' + x.d + '. The sample case there can be taken now.', 5) }
   if (ev.e == 'smpt') {
     if (mine) { const n = loadOf(me), k = dropKey();
-      if (n == 1) modeNote('Bring it to the red smoke near where you started.', 9);
-      else if (n == 2) modeNote('Both hands are full: no running, no fighting. ' + (k ? k + ' puts it down.' : 'The button for putting things down frees them.'), 9);
-      else if (n == 3) modeNote('Too heavy to get far with. Somebody could help you.', 7) }
+      if (n == 1) say('Bring it to the red smoke near where you started.', 5);
+      else if (n == 2) say('Both hands are full: no running, no fighting. ' + (k ? k + ' puts it down.' : 'The button for putting things down frees them.'), 6);
+      else if (n == 3) say('Too heavy to get far with. Somebody could help you.', 5) }
   }
 }
 
@@ -140,7 +142,7 @@ function smpFollow(e, A, I, face) {
 }
 
 /* ---------- what it looks like ---------- */
-/* the case: a flat hard case with metal edges, a handle and two catches, a white label with a blue stripe */
+/* the case: a flat hard case with metal edges, a handle and two catches, a white label with a red stripe */
 function smpMesh() {
   if (MS.smp) return;
   const m = new Mesh(), Y = .165;
