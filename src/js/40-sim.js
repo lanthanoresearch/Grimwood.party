@@ -211,8 +211,8 @@ function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-
  if(m.state=='hold'){monHoldStep(m,I,dt);monCombatStep(m,I,dt);return}
  let wx=I.mx,wz=I.mz;const wl=hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}const want=wl>.1;
  if(m.state=='tree'){/* along the real trunk: 45-climb.js */climbStep(m,I,dt);
-  if(m.tax<=.25&&(I.fw||0)<0){setState(m,'ok')}else if(I.jump){const d=aimDir(m);setState(m,'ok');m.vel=[d[0]*15,max(1.5,d[1]*13+4.5),d[2]*15];m.yaw=m.look;m.pos[0]+=d[0]*.4;m.pos[2]+=d[2]*.4;m.noLatch=.35;m.leapT=1.6;emit('snd',{n:'leap',p:m.pos,id:m.id})}else if(I.crouch){setState(m,'ok');m.noLatch=.6}return}
- m.leapT=max(0,(m.leapT||0)-dt);m.noLatch=max(0,(m.noLatch||0)-dt);
+  if(m.tax<=.25&&(I.fw||0)<0){setState(m,'ok')}else if(I.jump){const d=aimDir(m);setState(m,'ok');m.vel=[d[0]*15,max(1.5,d[1]*13+4.5),d[2]*15];m.twT=.4;/* its body twists round in the air (it was the other way round from one frame to the next) */m.pos[0]+=d[0]*.4;m.pos[2]+=d[2]*.4;m.noLatch=.35;m.leapT=1.6;emit('snd',{n:'leap',p:m.pos,id:m.id})}else if(I.crouch){setState(m,'ok');m.noLatch=.6}return}
+ if(m.twT>0){m.twT-=dt;m.yaw=wrapA(m.yaw+clamp(wrapA(m.look-m.yaw)*(1-exp(-15*dt)),-13*dt,13*dt))}m.leapT=max(0,(m.leapT||0)-dt);m.noLatch=max(0,(m.noLatch||0)-dt);
  if(m.wsw){swimStep(m,I,dt,wx,wz);/* its arms still strike from the water (46c) */monSwimStrike(m,I,dt);return}
  const sl=m.slow>0?.8:1,run=I.run&&want;let sp=(run?MONSTER_STATS.run:MONSTER_STATS.walk)*MONSTER_STATS.speedMul*sl*wadeMul(m,run)*(1-.45*clamp(m.stag))*(m.tool?(m.carryBig?.5:.82):1)*monAnimMul(m);if(I.crouch)sp=min(sp,1.5);m.crouch=!!I.crouch;
  const mvv=hypot(m.vel[0],m.vel[2]);if(want&&!m.anim)m.yaw=dampA(m.yaw,mvv>1?atan2(m.vel[0],m.vel[2]):atan2(wx,wz),mvv>1?6:3,dt);else monTurn(m,m.look,dt);

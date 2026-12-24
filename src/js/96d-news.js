@@ -10,7 +10,9 @@ const NEWS = [
     'Fixed: signing in on a phone after playing with a controller left the phone with nothing that worked. Touch always works now.',
     'Each device keeps its own controls, screen, sound and pick-up notes. Your name, your person and how you play come along.',
     'Your stats always count from an average person, so you can see at a glance which choice is better.',
-    'Only your own stats are shown, without numbers for guns, lights and bandages.'
+    'Only your own stats are shown, without numbers for guns, lights and bandages.',
+    'Jumping takes energy. Tired legs jump low, and nobody jumps while panting.',
+    'At the end of a night the monster walks off past the camera, not through it.'
   ]},
   {id: '2026-12-23j', date: '2026-12-23', title: 'Every mode has its own rules', items: [
     'Each mode asks for what fits it: how many objectives, how long the hunt is, or nothing at all. No more time limit everywhere.',
