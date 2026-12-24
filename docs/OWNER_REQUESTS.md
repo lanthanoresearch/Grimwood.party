@@ -649,6 +649,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **241.** "Another glitch, don't make it where you can pick up like 2 rifles or whatever. You should trade the rifles you have in your hands. You can put other stuff on your back that you're not going to be actively using, but if there's something you're going to use, like a map or something, that should go in your hands or whatever, and you can trade that for a rifle. It's only going to be special things like med kits and stuff for night vision that get their own button or whatever, and that stay on you and don't get placed in your active slot or whatever. So make sure it all makes sense and roughly fits what I've wanted."
 
+**242.** "Or, more realistically, just have it where you have a certain number of slots on your belt. Like 1 slot for your face, 1 slot for your head, 1 slot for where your arms are, or 2 slots for each hand, and 1 slot for your back, 1 slot for whatever, and like make it where you can fill them up with different things. So you can put like your scroll or your map on your belt, or you can put a rifle in your arms that takes up both slots, or you can put 2 handguns in each hand, or you can put a rifle on your back, and just make sure the whole thing makes sense. And there's a way to maneuver things and stuff for touchscreen, especially like controls for a controller or a mouse and keyboard will not be a problem. There's plenty of keys to map stuff to, but for touchscreen is where it might struggle."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
