@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="ba8bcf987db0">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="2732900d1131">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -2844,7 +2844,7 @@ function barnMesh(){const r=rng(71),m=new Mesh(),gone=new Mesh(),B=BARN,P=L.PLAN
  const sl=hypot(B.w,B.top-B.h),a=atan2(B.top-B.h,B.w);
  for(const s of[-1,1])for(let j=0;j<11;j++){const t=(j+.5)/11.2,x=s*(B.w+.35)*(1-t),y=B.h-.24+(B.top-B.h+.24)*t+.06;for(let k=0;k<5;k++){const z=-B.l-.3+(k+.5)*(2*B.l+.6)/5;if(r()<.13||(s>0&&k==3&&j>3&&j<9))continue;box(m,[x,y+r()*.02,z],[sl/21,.018,(B.l+.3)/5],rotYXZ((r()-.5)*.02,(r()-.5)*.02,-s*a-s*.03),P,{ou:r(),us:.8,ao:.9})}}
  for(const s of[-1,1])for(let i=0;i<7;i++)box(m,[s*(B.door+1.15)-s*.1+(i-3)*.23*.9,1.3,B.l+.35+(s>0?.55-(i*.12):0)],[.11,1.3,.025],rotYXZ(s>0?.5:0,0,(r()-.5)*.02),P,{ou:r(),us:.9});
- for(let i=0;i<7;i++){r();const[x,y,z]=BARN_HAY[i];box(m,[x,y,z],[.52,.27,.4],rotYXZ((r()-.5)*.16,0,0),L.GRASS+20,{us:1})}
+ for(let i=0;i<7;i++){r();const[x,y,z]=BARN_HAY[i];box(m,[x,y,z],[.52,.27,.4],rotYXZ((r()-.5)*.16,0,0),35,{us:1})}
  box(m,[2.9,.45,-3.6],[.8,.04,1.6],I3,P);for(const[x,z]of[[2.2,-5],[3.6,-5],[2.2,-2.2],[3.6,-2.2]])box(m,[x,.2,z],[.05,.26,.05],I3,P);
  for(let i=0;i<9;i++)box(m,[(r()-.5)*7,.03+r()*.05,(r()-.5)*10],[.11,.02,.5+r()*1.1],rotYXZ(r()*6,0,0),P,{ou:r(),us:.9});return m}
 /* signed-distance surface nets: gives organic bodies and the car shell smooth, welded geometry */
@@ -3073,39 +3073,42 @@ function carMesh(lo) {
    scripts/gear (the axe and the crowbar from Poly Haven, CC0; the others modelled there). Two more layers of the texture arrays
    (01-gl-textures) take the pictures; material numbers 36 and 37 (GEARM on) read them. They arrive after the page: until they do, or if
    they never do, the plain ones of 02-meshes are held. Every hold point and muzzle is where it was on those. */
-const GEARM = 36, GEARL = 2, GEARV = 1;
+const GEARM = 36, GEARL = 4, GEARV = 1;
+/* the packs: file name, first of its two texture layers, what its things are called among the meshes; farm is the tractor and the pickup (22e) */
+const GEARP = [{f: 'gear', at: 0, k: k => k}, {f: 'farm', at: 2, k: k => 'p_' + k}];
 let GEARB = null, gearN = 0;
 function gearFetch() {
   if (GEARB) return GEARB;
   const v = location.protocol == 'file:' ? '' : '?v=' + GEARV, pic = b => createImageBitmap(new Blob([b], {type: 'image/webp'}), {colorSpaceConversion: 'none', premultiplyAlpha: 'none'});
-  return GEARB = Promise.all([loadBin('assets/models/gear.bin' + v), loadBin('assets/models/gear_c.webp' + v).then(pic), loadBin('assets/models/gear_n.webp' + v).then(pic)]).catch(x => { GEARB = null; throw x });
+  return GEARB = GEARP.map(P => { const m = 'assets/models/' + P.f, r = Promise.all([loadBin(m + '.bin' + v), loadBin(m + '_c.webp' + v).then(pic), loadBin(m + '_n.webp' + v).then(pic)]); r.catch(() => { GEARB = null }); return r });
 }
 async function gearLoad(S) {
   const me = ++gearN;
-  try { const [bin, c, n] = await gearFetch(); if (me == gearN) { gearPaint(S, c, n); gearParse(bin) } }
-  catch (x) { console.warn('Grimwood.Party: the plain tools are used:', x && x.message) }
+  const F = gearFetch();
+  for (let i = 0; i < GEARP.length; i++) try { const [bin, c, n] = await F[i]; if (me != gearN) return; gearPaint(S, c, n, GEARP[i].at); gearParse(bin, GEARP[i]) }
+  catch (x) { console.warn('Grimwood.Party: plain ' + GEARP[i].f + ' models are used:', x && x.message) }
 }
 /* the two pictures into the last layers, at whatever size this machine keeps its textures */
-function gearPaint(S, c, n) {
+function gearPaint(S, c, n, at) {
   const up = i => { const t = tex2(i.width, i.height, gl.RGBA8, {mips: 4}); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, i); gl.generateMipmap(gl.TEXTURE_2D); return t };
   const C = up(c), G_ = up(n), f = gl.createFramebuffer(), P = PR.gear || (PR.gear = prog(FSV, `in vec2 v;layout(location=0)out vec4 a;layout(location=1)out vec4 n;uniform sampler2D uC,uG;uniform float uP;
   float g(float x,float y){return texture(uG,vec2((uP+(v.x+x)*.5)*.5,(v.y+y)*.5)).r;}
   void main(){a=vec4(texture(uC,vec2(v.x,(v.y+uP)*.5)).rgb,1.);n=vec4(g(0.,0.),g(1.,0.),g(0.,1.),g(1.,1.));}`));
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, S, S); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
-  for (let p = 0; p < GEARL; p++) {
-    gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, TA, 0, L.N + p); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, TN, 0, L.N + p); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  for (let p = 0; p < 2; p++) {
+    gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, TA, 0, L.N + at + p); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, TN, 0, L.N + at + p); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
     fsq(P, {uC: T(C, 0), uG: T(G_, 1), uP: p});
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteTexture(C); gl.deleteTexture(G_);
   for (const t of [TA, TN]) { gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.generateMipmap(gl.TEXTURE_2D_ARRAY) }
 }
-function gearParse(buf) {
+function gearParse(buf, P) {
   const dv = new DataView(buf), hl = dv.getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl))); let o = 8 + hl;
   for (const h of H.things) {
     const m = new Mesh(), n = h.nv, p = new Uint16Array(buf, o, n * 3), u = new Uint16Array(buf, o += n * 6, n * 2), I = new Uint16Array(buf, o += n * 4, h.ni), N = new Int8Array(buf, o += h.ni * 2, n * 3); o += n * 3; o += 3 & -o;
-    for (let i = 0; i < n; i++) m.vt([0, 1, 2].map(k => h.lo[k] + p[i * 3 + k] / 65535 * (h.hi[k] - h.lo[k])), [N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127], u[i * 2] / 65535, u[i * 2 + 1] / 65535, 1, 0, GEARM + h.page);
+    for (let i = 0; i < n; i++) m.vt([0, 1, 2].map(k => h.lo[k] + p[i * 3 + k] / 65535 * (h.hi[k] - h.lo[k])), [N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127], u[i * 2] / 65535, u[i * 2 + 1] / 65535, 1, 0, GEARM + P.at + h.page);
     m.i = Array.from(I); if (h.k == 'flash') m.tube([[0, 0, .1195], [0, 0, .1202]], [.0242, .0242], 20, 25, {ur: 1, cap: 25});
-    MS[h.k] = Object.assign(m.build(), {box: [h.lo, h.hi]});
+    MS[P.k(h.k)] = Object.assign(m.build(), {box: [h.lo, h.hi]});
   }
 }
 /* Characters: sculpted from distance fields, skinned, then driven by foot-planting IK (no canned walk cycle) */
@@ -8046,7 +8049,7 @@ function buildRegions(land=1,map=1,obj=land,nb=null){regs=new Map();REGL=[];cons
   if(r.t=='camp'){it('stick',loc(r,1.5,1.7,.42));it('axe',loc(r,3.9,1.3,.42));if(q(7)<.5)it('tq',loc(r,-.3,.5,.06));if(q(9)<.5)it('torch',loc(r,1.9,2.1,.06),{fuel:300,lit:0});if(inner(r)&&!gun++||q(5)<.15)it('revolver',loc(r,.2,.3,.1),{ammo:6})}
   if(r.t=='lamp'){it('stick',loc(r,1.1,1.1,.06));if(q(6)<.3)it('bar',loc(r,1.6,.95,.48))}
   if(r.t=='cabin'){it('flash',loc(r,-1.7,-1.5,.79));if(q(1)<.65)it('tq',loc(r,-1.9,-.8,.78));if(q(2)<.5)it('bar',loc(r,-1.6,-.6,.79));if(q(3)<.3)it('helm',loc(r,1.7,-1.6,.6));if(q(4)<.28)it('shotgun',loc(r,1.75,-2.3,.56),{ammo:2})}
-  if(edgeD(r.x,r.z)<WR-70)for(let k=0;k<5;k++){const x=r.x+(q(10+k)-.5)*REG,z=r.z+(q(20+k)-.5)*REG;it('stick',[x,terrainH(x,z)+.06,z])}};buildProps(rng((SEED*40503+17)>>>0),land,REGL.filter(r=>r.S));rasterMask()}
+  if(edgeD(r.x,r.z)<WR-70)for(let k=0;k<5;k++){const x=r.x+(q(10+k)-.5)*REG,z=r.z+(q(20+k)-.5)*REG;it('stick',[x,terrainH(x,z)+.06,z])}};buildProps(rng((SEED*40503+17)>>>0),land,REGL.filter(r=>r.S));farmLoot();rasterMask()}
 /* match options: which finds exist, and how many */
 function applyOpts(o){o=o||{};const G_={shotgun:'guns',revolver:'guns',fork:'heavy',axe:'heavy',flash:'flash',tq:'med',nvg:'nvg',helm:'helm',bar:'heavy'};ITEMS=ITEMS.filter(i=>!(G_[i.k]&&o[G_[i.k]]===false));const a=o.amt??1;if(a==0)ITEMS=ITEMS.filter(i=>!G_[i.k]||hsh(i.id,1,91)<.5);
  if(a>=2){const S=REGL.filter(r=>r.S),add_=[];let id=20000;const K=['flash','tq','bar','axe','fork','revolver','helm','shotgun','tq','flash'];for(const r of S){for(let k=0;k<(a==3?5:2);k++){const n=K[floor(hsh(r.i,r.j,95+k)*K.length)];if(o[G_[n]]===false)continue;const[x,z]=toW(r,(hsh(r.i,r.j,97+k)-.5)*3.4,r.t=='barn'?2.5-k*1.6:r.t=='cabin'?-.2+k*.5:r.t=='wreck'?-3.2-k*.5:-2.6-k*.6);add_.push({id:id++,k:n,p:[x,r.h+.07,z],yaw:hsh(id,2,3)*TAU,...(n=='revolver'?{ammo:6}:n=='shotgun'?{ammo:2}:{})})}}ITEMS.push(...add_)}}
@@ -9585,7 +9588,7 @@ function woodpileMesh() {
 }
 function hayMesh() {
   const m = new Mesh();
-  m.tube([[0, .62, -.65], [0, .62, .65]], [.62, .62], 16, 31, { ur: 2, vs: .8, cap: 31 });
+  m.tube([[0, .62, -.65], [0, .62, .65]], [.62, .62], 20, 35, { ur: 3, vs: .8, cap: 35 });
   return m;
 }
 function signMesh() {
@@ -9684,12 +9687,13 @@ function buildProps(R, land, sites) {
         put(R() < .12 ? 'fenceB' : 'fence', x, z, q[2] + PI / 2 + (R() - .5) * .06);
       }
     }
-    for (let k = 0, n = 3 + (R() * 3 | 0); k < n; k++) {
+    for (let k = 0, n = 3 + (R() * 3 | 0), t = 0; k < n && t < n * 5; t++) {
       const q = along(P, 60 + R() * (Lr - 120)); if (!q) continue;
-      const flip = R() < .25, sd = (R() < .5 ? 1 : -1) * (ROAD.w + (flip ? 4.5 : 1.6));
+      const flip = R() < .25, sd = (R() < .5 ? 1 : -1) * (ROAD.w + (flip ? 4.5 : 1.6)), old = !flip && R() < .4;   /* an old pickup now and then (22e) */
       const [x, z] = side(q, sd);
-      if (!free(x, z, 2.6)) continue;
-      put(flip ? 'carFlip' : 'car', x, z, q[2] + (R() < .5 ? PI : 0) + (R() - .5) * .5);
+      /* where it could have come to rest: not in the water, not across a bank */
+      if (!free(x, z, 2.6) || waterAt(x, z) != null || [0, 1, 2, 3].some(i => abs(terrainH(x + [1.4, -1.4, 0, 0][i], z + [0, 0, 1.4, -1.4][i]) - terrainH(x, z)) > (flip ? .8 : .3))) continue;
+      k++; put(flip ? 'carFlip' : old ? 'pickup' : 'car', x, z, q[2] + (R() < .5 ? PI : 0) + (R() - .5) * .5);
     }
   }
   /* around the buildings (free's last word: what belongs to a building may stand by that one) */
@@ -9709,6 +9713,7 @@ function buildProps(R, land, sites) {
     }
     if (r.t == 'camp') { const [x, z] = at(-3.4, -3.2); if (free(x, z, 1.4, r)) put('picnic', x, z, r.yaw + .3) }
   }
+  farmProps(R, sites, put, free, slope);   /* silos, tractors, wagons, pickups (22e) */
   /* landmarks out in the woods */
   const spot = (r0, r1, rad, tries = 60) => {
     for (let i = 0; i < tries; i++) {
@@ -9772,7 +9777,7 @@ function buildProps(R, land, sites) {
   for (const p of PROPS) {
     if (p.y == null) {
       const T = PT[p.k];
-      let lo = 1e9;
+      let lo = 1e9; for (const [u, w] of T.foot || []) { const [x, z] = pW(p, u, w); lo = min(lo, terrainH(x, z)) }
       for (const q of T.col) { const pts = Array.isArray(q) ? [[q[0] - q[2], q[1] - q[3]], [q[0] + q[2], q[1] - q[3]], [q[0] - q[2], q[1] + q[3]], [q[0] + q[2], q[1] + q[3]]] : [q.c]; for (const [u, w] of pts) { const [x, z] = pW(p, u, w); lo = min(lo, terrainH(x, z)) } }
       p.y = min(lo, terrainH(p.x, p.z)) - (p.k == 'carFlip' ? -1.42 : .02);
     }
@@ -9794,6 +9799,7 @@ function propCollide(p, rad, n) {
     const T = PT[P.k]; if (carThing && P.k == 'car') continue;
     if (p[1] > P.y + T.r * 4 + 2) continue;
     let [u, w] = pL(P, p[0], p[2]), ch = 0;
+    if (T.cf) { const q = T.cf(u, w, p[1] - P.y, rad); if (q) { [u, w] = q; ch = 1 } }   /* a shape of its own: 22e */
     for (const q of T.col) {
       if (Array.isArray(q)) {
         const [cx, cz, hx, hz, top, walk, step = .35] = q;
@@ -9823,6 +9829,7 @@ function propSurf(x, z, y, h) {
   for (const P of propsAt(x, z)) {
     const T = PT[P.k], [u, w] = pL(P, x, z);
     if (P.k == 'car') { const c = carStand(u, w, carThing && y < P.y + 1.55); if (c != null) { const t = P.y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
+    if (T.sf) { const c = T.sf(u, w, y - P.y); if (c != null && P.y + c > h) { h = P.y + c; k = T.sk || 'metal' } }
     for (const q of T.col) {
       if (!Array.isArray(q) || !q[5]) continue;
       const [cx, cz, hx, hz, top] = q; if (q[7] && (lowOf() < 1 ? y < P.y + top - .12 : y + lowOf() < P.y + q[7])) continue;   /* lying under it, not on it */
@@ -9842,6 +9849,7 @@ function propHit(p, rad, feet) {
     if (y > T.r * 4 + 2 || y < -1) continue;
     const [u, w] = pL(P, p[0], p[2]);
     if (P.k == 'car' || P.k == 'carFlip') { if (P.k == 'car' ? carIn(u, y, w, rad) : carIn(-u, 1.42 - y, w, rad)) return true; continue }   /* its windows are open (02c) */
+    if (T.hf && T.hf(u, w, y, rad, feet == null ? null : feet - P.y)) return true;
     for (const q of T.col) {
       if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && !(q[7] && y < q[7] - rad * .5) && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;
@@ -9853,7 +9861,7 @@ function propHit(p, rad, feet) {
 function propSeats(p, R_, out) {
   for (const P of propsAt(p[0], p[2])) {
     const T = PT[P.k]; if (!T.seats) continue;
-    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (d < R_) out.push([d, [x, P.y + s[1], z, P.yaw + s[3]]]) }
+    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (d < R_ + (s[4] || 0)/* a seat up between wheels is reached from further off */) out.push([d - (s[4] || 0), [x, P.y + s[1], z, P.yaw + s[3], s[4] || 0]]) }
   }
 }
 
@@ -10596,6 +10604,209 @@ function logMeshes(M) {
     m.vt([sin(a) * r, cos(a) * r, z], [sin(a), cos(a), 0], a * .55, z * 2.2, .55 + .45 * smooth(0, .5, h), 0, L.MOSS) }
     for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = b + i * (k + 1) + j, c = a + k + 1; m.i.push(a, c, a + 1, a + 1, c, c + 1) } });
 }
+/* ===== The farm (owner message 197): grain silos with stairs up the outside, a tractor that broke down for good, old pickups, hay wagons =====
+   The tractor and the pickup are models (scripts/gear/make_farm.py, read by 02d-gear); until they arrive plain ones stand in.
+   A silo is a round wall with a hole rusted through its side (big enough for the creature), a heap of old grain in it, stairs that
+   climb once round it to a landing under the eave, and a tin roof you can walk out on. Angles run from the foot of the stairs (0, on the
+   side of +z) toward +x. Everything about its shape is asked of three functions: siloPush (walls), siloTop (what you stand on), siloHit
+   (sight, camera, thrown things). The creature climbs the same stairs, and so do the computer's people (siloVia). */
+const SILO = {r: 2.4, R: 3.52, H: 10.6, a1: 4.45, a2: TAU - .02, h0: 1.62, h1: 2.42, hh: 2.6, eave: 2.62, slope: .5};
+const siloA = (u, w) => { const a = atan2(u, w); return a < 0 ? a + TAU : a };
+/* the height of the stairs or the landing at an angle; null where there is neither */
+const siloStair = a => a < SILO.a1 ? a / SILO.a1 * SILO.H : a < SILO.a2 ? SILO.H : null;
+const siloRoof = r => SILO.H + .25 + (SILO.eave - r) * SILO.slope;
+const siloGrain = (u, w) => { const m = (SILO.h0 + SILO.h1) / 2, d = hypot(u + sin(m) * .9, w + cos(m) * .9); return max(0, 1.05 - d * .52) };
+const siloHole = (a, m) => a > SILO.h0 + m && a < SILO.h1 - m;
+function siloTop(u, w, y) {
+  const r = hypot(u, w); if (r > SILO.R) return null;
+  if (r > SILO.r - .02) { const t = siloStair(siloA(u, w)); let h = t != null && y > t - .7 ? t : null; if (r < SILO.eave) { const c = siloRoof(r); if (y > c - .7) h = c } return h }
+  const c = siloRoof(r); return y > c - .7 ? c : siloGrain(u, w);
+}
+function siloPush(u, w, y, rad) {
+  let r = hypot(u, w), a = siloA(u, w), ch = 0; const S = SILO, low = lowOf(), k = min(rad, .8);
+  if (r > S.R + k || r < 1e-3) return null;
+  /* the wall, but for its hole */
+  if (y < S.H - .1 && abs(r - S.r) < k + .05 && !(y + min(low, 1.4) < S.hh && siloHole(a, min(k, .6) / S.r))) {
+    if (y < S.hh - .4 && r < S.r + .3 && siloHole(a, -.02)) { const m = min(k, .6) / S.r, b = clamp(a, S.h0 + m, S.h1 - m); if (abs(b - a) * r < .5) { a = b; ch = 1 } else { r = r < S.r ? S.r - k - .05 : S.r + k + .05; ch = 1 } }
+    else { r = r < S.r ? S.r - k - .05 : S.r + k + .05; ch = 1 }
+  }
+  /* the low part of the stairs, from beside or behind: round the outside of them, or back out from under */
+  if (r > S.r) {
+    const t = siloStair(a);
+    if (t != null && y < t - .4 && y + low > t - .14) {
+      const b = min(S.a2, (y + low + .16) / S.H * S.a1), out = S.R + k - r, on = (b - a) * r;
+      if (t < S.H - .01 && on < out && on < .6) a = b; else r = S.R + k; ch = 1;
+    }
+  }
+  return ch ? [sin(a) * r, cos(a) * r] : null;
+}
+function siloHit(u, w, y, rad, feet) {
+  const S = SILO, r = hypot(u, w); if (r > S.R + rad) return false;
+  if (r < S.eave + rad && abs(y - siloRoof(r)) < .07 + rad) return true;
+  if (r < S.r - .4 && y < siloGrain(u, w) + rad * .7) return true;
+  const a = siloA(u, w);
+  if (abs(r - S.r) < .05 + rad && y < S.H + .25 && !(y < S.hh - rad && siloHole(a, rad / S.r))) return true;
+  if (r > S.r) { const t = siloStair(a); if (t != null && abs(y - t + .07) < .1 + rad && !(feet != null && t - feet < .6)) return true }
+  return false;
+}
+const siloIn = p => { for (const P of propsAt(p[0], p[2])) if (P.k == 'silo') { const [u, w] = pL(P, p[0], p[2]), r = hypot(u, w), y = p[1] - P.y; if (r < SILO.r && y < siloRoof(r)) return true } return false };
+
+/* the next step of a way that begins or ends on a silo's stairs, or in it: straight to it, or null when no silo has to do with it */
+function siloVia(e, T) {
+  for (const P of SILOS) {
+    if (hypot(P.x - e.pos[0], P.z - e.pos[2]) > 60 || hypot(P.x - T[0], P.z - T[2]) > 60) continue;
+    const S = SILO, m = (S.h0 + S.h1) / 2, R = e.mon ? 3.24 : 2.98;
+    const at = p => { const [u, w] = pL(P, p[0], p[2]), r = hypot(u, w), y = p[1] - P.y; return {r, y, a: siloA(u, w), on: y > .5 && r < S.R + .3 && (r > S.r || y > S.H - .5), in: r < S.r && y < S.H - .5} };
+    const pt = (a, r, y = 0) => { const [x, z] = pW(P, sin(a) * r, cos(a) * r); return [x, P.y + y, z] }, E = at(e.pos), G_ = at(T), go_ = p => { if (e.ai) e.ai.wst = G.t; return p };
+    if (E.on) {
+      if (G_.on && G_.r < S.r && E.a > S.a1) return null;                          /* both up there, on the roof: straight */
+      if (E.r < S.r) return go_(pt(max(E.a, S.a1 + .3), 3));                       /* off the roof, on to the landing */
+      const to = G_.on ? G_.a : 0, d = to - E.a; if (G_.on && abs(d) < .3) return null;
+      if (!G_.on && E.a < .16) return go_(pt(-.35, 5.3));
+      if (!G_.on && e.mon && E.y < 3) return null;                                 /* it jumps the last of it */
+      const a = E.a + clamp(d, -.34, .34); return go_(pt(a, R, siloStair(clamp(a, 0, S.a2 - .01))));
+    }
+    if (!G_.on && !G_.in && (E.a < .6 || E.a > TAU - .7) && E.y < .7 && E.y > -.5 && E.r > S.r && E.r < S.R + .5) return go_(pt(-.35, 5.3));   /* off the bottom step, and clear of it */
+    /* round it on the ground: from angle E.a to b, by the shorter side */
+    const round = (b, r) => { let d = ((b - E.a) % TAU + TAU * 1.5) % TAU - PI; if (abs(d) < .5 && E.r < r + 2.5) return null; const vis = acos(clamp(4.4 / max(4.5, E.r))); if (abs(d) < vis) return pt(b, r); return pt(E.a + clamp(d, -.6, .6), 5.1) };
+    if (E.in && !G_.in) return E.r > S.r - 1.5 && abs(E.a - m) < .2 ? go_(pt(m, 4.6)) : go_(pt(m, S.r - .9));
+    if (G_.in && !E.in) { if (abs(E.a - m) < .3 && E.r < 5.4) return go_(pt(m, 1)); return round(m, 4.6) || go_(pt(m, 4.4)) }
+    if (G_.on) { const b = TAU - .42; if ((E.a > b - .35 || E.a < .2) && E.r < S.R + .5 && E.r > S.r) return go_(pt(E.a > PI && E.a < TAU - .2 ? .12 : .3, R, .3)); return round(b, R) || pt(b, R) }
+    /* neither up nor in: round it, when it stands in the way */
+    if (!G_.in && E.r < 9 && E.r > S.r) { const [u, w] = pL(P, e.pos[0], e.pos[2]), [p, q] = pL(P, T[0], T[2]), l = hypot(p - u, q - w) || 1, k = clamp(-(u * (p - u) + w * (q - w)) / l / l); if (k > 0 && hypot(u + (p - u) * k, w + (q - w) * k) < S.R + .5) { const o = round(G_.a, 5.1); if (o) return o } }
+  }
+  return null;
+}
+
+/* is p up on a silo (its stairs above a leap, the landing, the roof)? */
+const siloUp = (p, h = 3) => SILOS.find(P => hypot(P.x - p[0], P.z - p[2]) < SILO.R + .3 && p[1] - P.y > h);
+/* The creature, going for somebody up there: no leaping about underneath. It makes for the foot of the stairs and climbs, and once it
+   has begun it does not lose heart because the wall hides them. Close to them it does what it always does. */
+function siloHunt(m, A, I, h, tp, face, set) {
+  const P = siloUp(h.pos); if (!P || !m.ground || m.tool || !/strike|prowl|bluff/.test(A.mode)) { A.sup = 0; return false }
+  if (A.mode == 'strike' && !(A.sup > G.t) && !(A.supN > G.t)) { A.sup = G.t + 40; A.supN = G.t + 75 }
+  if (!(A.sup > G.t)) { if (A.mode == 'strike') set('prowl', {rest: 6 + r01() * 8}); return false }
+  if (dist(h.pos, m.pos) < 3.2) { if (A.mode != 'strike') set('strike', {pl: G.t}); return false }
+  const up = !!siloUp(m.pos, .4); I.jumpHeld = 0; go(m, I, h.pos, !up && hypot(P.x - m.pos[0], P.z - m.pos[2]) > 9, 1); face(up ? madd(m.pos, [I.mx, 0, I.mz], 4) : tp, up ? 1.6 : 1.2); return true;
+}
+
+/* Off a seat that is closed in by the thing it stands on (a tractor's, between its wheels): down over the side they want to go to,
+   or the one with room. wx, wz: which way they press. */
+function seatOff(e, wx, wz) {
+  const s = e.seat; if (!s || !s[4]) return;
+  const c = cos(s[3]), n = sin(s[3]); let best = null, bs = 1e9;
+  for (const side of [1, -1]) for (const f of [.45, .9]) {
+    const x = s[0] + c * side * 1.55 + n * f, z = s[2] - n * side * 1.55 + c * f, y = terrainH(x, z), q = collide([x, y, z], .32), b = hypot(q[0] - x, q[2] - z) * 9 + abs(y - e.pos[1]) - (c * wx - n * wz) * side + f * .1;
+    if (b < bs) { bs = b; best = [q[0], q[2]] }
+  }
+  if (e.state == 'ok') e.offs = {p: best, a: [e.pos[0], e.pos[2]], t: 0}; else { e.pos[0] = best[0]; e.pos[2] = best[1]; e.pos[1] = terrainH(best[0], best[1]) }
+}
+function seatDown(e, dt) {
+  const o = e.offs; if (e.state != 'ok' || e.fl > .5) o.t = 1;
+  o.t = min(1, o.t + dt / .5); const k = o.t * o.t * (3 - 2 * o.t); e.pos[0] = lerp(o.a[0], o.p[0], k); e.pos[2] = lerp(o.a[1], o.p[1], k); e.pos[1] = terrainH(e.pos[0], e.pos[2]); e.vel = [0, 0, 0]; e.ground = true;
+  if (o.t < 1) return true; e.offs = null; return false;
+}
+
+/* --- meshes --- */
+function siloMesh() {
+  const m = new Mesh(), S = SILO, Y = L.RUST, I = 26, r = rng(97), n = 48, P = (a, q, y) => [sin(a) * q, y, cos(a) * q];
+  /* the wall in rolled sheets, each lapped over the one below; both its faces, and the ragged hole */
+  const rag = a => { const t = (a - S.h0) / (S.h1 - S.h0); return t <= 0 || t >= 1 ? 0 : S.hh * (.90 + .10 * sin(t * PI)) + .10 * n2(a * 19, 3) + .05 * n2(a * 61, 9) }, A = [];
+  for (let i = 0; i <= n; i++) A.push(i / n * TAU); for (let i = 0; i <= 26; i++) A.push(lerp(S.h0, S.h1, i / 26)); A.sort((a, b) => a - b); for (let i = A.length - 1; i > 0; i--) if (A[i] - A[i - 1] < .004) A.splice(i, 1);
+  const sheet = 1.06, N_ = ceil(S.H / sheet + .3);
+  for (const s of [1, -1]) for (let k = 0; k < N_; k++) {
+    const y0 = k ? k * sheet - .04 : -.5, y1 = min(S.H + .26, (k + 1) * sheet), b0 = m.n, du = r() * 3, sh = .82 + .18 * r();
+    for (const a of A) for (const q of [0, 1]) {
+      const cut = rag(a), y = max(q ? y1 : y0, min(y1, cut)), R_ = S.r + s * .008 + (q ? 0 : .014) + (cut > 0 && y == cut ? .05 * n2(a * 23, 5) : 0);
+      m.vt(P(a, R_, y), [sin(a) * s, 0, cos(a) * s], a * S.r * .42 + du, y * .42 + k * .13, (s > 0 ? 1 : .55) * sh * (.72 + .28 * smooth(0, 1.2, y)), 0, Y);
+    }
+    for (let i = 0; i < A.length - 1; i++) { const c = rag((A[i] + A[i + 1]) / 2); if (c >= y1) continue; const a = b0 + i * 2; s > 0 ? m.i.push(a, a + 2, a + 1, a + 2, a + 3, a + 1) : m.i.push(a, a + 1, a + 2, a + 2, a + 1, a + 3) }
+  }
+  /* uprights with their bolts, a foundation, the eave */
+  for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * TAU; if (a > S.h0 - .05 && a < S.h1 + .05) { m.tube([P(a, S.r + .03, S.hh + .15), P(a, S.r + .03, S.H + .2)], [.035, .035], 5, I, {ur: 1}); continue } m.tube([P(a, S.r + .03, -.3), P(a, S.r + .03, S.H + .2)], [.035, .035], 5, I, {ur: 1}) }
+  { const c = m.n; for (let i = 0; i <= n; i++) { const a = i / n * TAU; for (const [q, y, ny] of [[S.r + .30, -.5, 0], [S.r + .30, .07, 0], [S.r + .30, .07, 1], [S.r - .02, .07, 1]]) m.vt(P(a, q, y), ny ? [0, 1, 0] : [sin(a), 0, cos(a)], ny ? sin(a) * q * .5 : a * q * .5, ny ? cos(a) * q * .5 : y * .5, .8, 0, L.STONE) } for (let i = 0; i < n; i++) for (const o of [0, 2]) { const a = c + i * 4 + o; m.i.push(a, a + 4, a + 1, a + 4, a + 5, a + 1) } }
+  /* the grain, sunk and grey, run out through the hole */
+  { const c = m.n, K = 9; for (let j = 0; j <= K; j++) for (let i = 0; i <= n; i++) { const a = i / n * TAU, q = j / K * (S.r - .01), u = sin(a) * q, w = cos(a) * q, y = siloGrain(u, w) + .02 + .03 * n2(u * 3, w * 3); const g = (x, z) => siloGrain(x, z), nx = g(u - .1, w) - g(u + .1, w), nz = g(u, w - .1) - g(u, w + .1); m.vt([u, y, w], norm([nx, .2, nz]), u * .35, w * 5, .55, 0, 35) } for (let j = 0; j < K; j++) for (let i = 0; i < n; i++) { const a = c + j * (n + 1) + i, b = a + n + 1; m.i.push(a, b, a + 1, a + 1, b, b + 1) } }
+  /* the roof: tin in twenty sheets, one slipped, round a cap; its underside too */
+  const cap = .42; for (const s of [1, -1]) for (let i = 0; i < 20; i++) {
+    const a0 = i / 20 * TAU, a1 = (i + 1.04) / 20 * TAU, slip = i == 13 ? .22 : 0, b = m.n, nl = norm([0, 1, S.slope]);
+    for (const [a, q] of [[a0, cap], [a1, cap], [a0, S.eave + .06], [a1, S.eave + .06]]) { const y = siloRoof(q + slip) - .015 + (a == a1 ? .012 : 0) - (s < 0 ? .012 : 0); m.vt(P(a, q + slip, y), [sin(a) * nl[2] * s, nl[1] * s, cos(a) * nl[2] * s], (a - a0) * 2.4 + i * .37, q * .4, s > 0 ? .8 + .2 * r() : .5, 0, Y) }
+    s > 0 ? m.i.push(b, b + 2, b + 1, b + 1, b + 2, b + 3) : m.i.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+    if (s > 0) m.tube([P(a0, cap, siloRoof(cap) + .01), P(a0, S.eave + .06, siloRoof(S.eave + .06) + .01)], [.022, .022], 5, I, {ur: 1});
+  }
+  m.tube([[0, siloRoof(cap) - .05, 0], [0, siloRoof(cap) + .16, 0], [0, siloRoof(cap) + .18, 0], [0, siloRoof(cap) + .36, 0]], [cap + .02, cap + .02, cap + .12, .05], 20, Y, {ur: 3, cap: Y});
+  /* the stairs: treads of plank on iron, a bracket under every fourth, a stringer on each side, a rail along the wall */
+  const nt = 50, rm = (S.r + S.R) / 2 + .01, hw = (S.R - S.r) / 2 - .03;
+  for (let i = 0; i < nt; i++) {
+    const a = (i + .5) / nt * S.a1, y = siloStair(a) + .02, R_ = rotYXZ(a, (r() - .5) * .03, (r() - .5) * .03);
+    box(m, P(a, rm, y - .025), [.155, .022, hw], [cos(a), 0, -sin(a), 0, 1, 0, sin(a), 0, cos(a)], L.PLANK, {ou: r(), us: .9, ao: .75 + .25 * r()});
+    if (i % 4 == 2) { m.tube([P(a, S.r + .02, y - .07), P(a, S.R - .02, y - .07)], [.028, .024], 5, I, {ur: 1}); m.tube([P(a, S.R - .12, y - .08), P(a, S.r + .03, max(.02, y - .95))], [.022, .022], 5, I, {ur: 1}) }
+  }
+  const strip = (q, h, y0) => { const c = m.n, K = 64; for (let i = 0; i <= K; i++) { const a = i / K * S.a1, y = siloStair(a) + y0; for (const s of [1, -1]) for (const v of [0, 1]) m.vt(P(a, q + s * .012, y + v * h), [sin(a) * s, 0, cos(a) * s], a * q * .5, v * .2, .9, 0, I) } for (let i = 0; i < K; i++) { const a = c + i * 4; m.i.push(a, a + 4, a + 1, a + 4, a + 5, a + 1, a + 2, a + 3, a + 6, a + 6, a + 3, a + 7) } };
+  strip(S.R - .02, .20, -.17); strip(S.r + .10, .16, -.15);
+  /* the landing: planks on brackets */
+  const nl_ = 20; for (let i = 0; i < nl_; i++) { const a = lerp(S.a1, S.a2, (i + .5) / nl_); if (i == 7) continue; box(m, P(a, rm, S.H - .005 + (r() - .5) * .012), [(S.a2 - S.a1) / nl_ * rm * .5 - .008 + .012, .022, hw + .02], [cos(a), 0, -sin(a), 0, 1, 0, sin(a), 0, cos(a)], L.PLANK, {ou: r(), us: .9, ao: .8 + .2 * r()}); if (i % 5 == 2) { m.tube([P(a, S.r, S.H - .06), P(a, S.R, S.H - .06)], [.032, .03], 5, I, {ur: 1}); m.tube([P(a, S.R - .1, S.H - .08), P(a, S.r + .03, S.H - 1.1)], [.026, .026], 5, I, {ur: 1}) } }
+  { const p = []; for (let i = 0; i <= 60; i++) { const a = lerp(.1, S.a2 - .1, i / 60); p.push(P(a, S.r + .085, siloStair(a) + .92)) } m.tube(p, p.map(() => .017), 6, I, {ur: 1}); for (let i = 3; i <= 60; i += 6) { const a = lerp(.1, S.a2 - .1, i / 60), y = siloStair(a) + .92; m.tube([P(a, S.r, y - .05), P(a, S.r + .085, y)], [.010, .010], 4, I, {ur: 1}) } }
+  return m;
+}
+/* a flat hay wagon on four old wheels, its pole on the ground */
+function wagonMesh() {
+  const m = new Mesh(), r = rng(53), D = L.DEAD, P = L.PLANK, I = 26;
+  for (let i = 0; i < 9; i++) if (i != 6) board(m, [-.94 + i * .235, .95, -1.95 - r() * .06], [-.94 + i * .235, .95, 1.95 + r() * .06], .22, .04, P, [0, 1, 0], {ou: r()});
+  for (const x of [-.55, .55]) board(m, [x, .86, -1.9], [x, .86, 1.9], .09, .13, D, [0, 1, 0], {ou: r()});
+  for (const z of [-1.7, -.6, .6, 1.7]) board(m, [-1.02, .915, z], [1.02, .915, z], .08, .05, D, [0, 1, 0], {ou: r()});
+  for (const s of [-1, 1]) for (const z of [-1.9, 1.9]) if (s < 0 || z < 0) pole(m, [s * .95, .9, z], [s * 1.02, 1.75, z + (z < 0 ? -.1 : .1)], .035, D, 60 + s + z, {n: 2});
+  board(m, [-1.02, 1.45, -1.99], [1.02, 1.48, -1.99], .14, .025, P, [0, 0, 1], {ou: r()});
+  for (const z of [-1.25, 1.2]) {
+    board(m, [-.98, .47, z], [.98, .47, z], .10, .10, D, [0, 1, 0]); board(m, [0, .5, z], [0, .84, z], .5, .10, D, [0, 0, 1]);
+    for (const s of [-1, 1]) {   /* spoked wheels with iron tyres */
+      const x = s * 1.03, R_ = .47, ring = []; for (let i = 0; i <= 22; i++) ring.push([x, R_ + cos(i / 22 * TAU) * (R_ - .03), z + sin(i / 22 * TAU) * (R_ - .03)]);
+      m.tube(ring, ring.map(() => .036), 6, D, {ur: 1, vs: .8}); m.tube(ring.map(q => [q[0], R_ + (q[1] - R_) * 1.075, z + (q[2] - z) * 1.075]), ring.map(() => .017), 5, I, {ur: 1}); m.tube([[x - .10, R_, z], [x + .10, R_, z]], [.075, .065], 10, D, {ur: 1, cap: I});
+      for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + z; m.tube([[x, R_ + cos(a) * .06, z + sin(a) * .06], [x, R_ + cos(a) * .42, z + sin(a) * .42]], [.020, .016], 5, D, {ur: 1}) }
+    }
+  }
+  pole(m, [0, .46, 1.3], [.12, .06, 3.5], .045, D, 66, {n: 4});
+  m.tube([[-.35, 1.44, -1.45], [-.35, 1.44, -.25]], [.47, .47], 18, 35, {ur: 3, vs: .8, cap: 35});   /* one bale left on it */
+  return m;
+}
+/* what stands there until the models come (or if they never do) */
+function plainTractor() {
+  const m = new Mesh(), I = 26; box(m, [0, 1.05, .5], [.27, .3, .65], I3, L.RUST, {}); box(m, [0, .75, -.2], [.18, .2, .9], I3, I, {}); box(m, [0, 1.1, -.95], [.22, .03, .2], I3, I, {});
+  for (const [x, y, z, r, w] of [[-.8, .7, -.8, .7, .16], [.8, .7, -.8, .7, .16], [.7, .36, 1, .36, .09], [-.3, .1, .92, .1, .15]]) m.tube([[x - w, y, z], [x + w, y, z]], [r, r], 18, 21, {ur: 1, cap: 21});
+  m.tube([[0, 1.1, -.1], [0, 1.4, -.42]], [.02, .02], 5, I, {ur: 1}); m.tube([[.19, 1, .55], [.19, 1.95, .55]], [.04, .03], 6, I, {ur: 1}); return m;
+}
+function plainPickup() {
+  const m = new Mesh(); box(m, [0, .85, 1.2], [.6, .33, .75], I3, L.RUST, {}); box(m, [0, 1.12, 0], [.78, .58, .6], I3, L.RUST, {}); box(m, [0, .68, -1.42], [.7, .03, .8], I3, L.PLANK, {}); for (const s of [-1, 1]) box(m, [s * .71, .9, -1.42], [.02, .22, .8], I3, L.RUST, {});
+  for (const [x, z] of [[-.8, -1.42], [.8, -1.42], [.76, 1.4]]) m.tube([[x - .09, .365, z], [x + .09, .365, z]], [.365, .365], 16, 21, {ur: 1, cap: 21}); return m;
+}
+Object.assign(PT, {
+  silo:    {mesh: siloMesh, r: 3.6, clear: 6.5, col: [], cf: siloPush, sf: siloTop, hf: siloHit, far: 2, foot: [[0, 3.4], [3.4, 0], [0, -3.4], [-3.4, 0]]},
+  tractor: {mesh: plainTractor, r: 2, clear: 3.2, col: [[0, .55, .30, .72, 1.34, 1], [0, -.45, .24, .62, .98, 1], [.80, -.80, .19, .72, 1.52, 1], [-.80, -.80, .19, .72, 1.50, 1], [.70, 1.0, .17, .34, .72, 1], [-.36, 1.0, .30, .16, .55, 1], [-1.22, 1.30, .36, .36, .20, 1], [0, 1.08, .29, .14, 1.34, 1]], seats: [[0, 1.12, -.90, 0, .5]], far: 1},
+  pickup:  {mesh: plainPickup, r: 2.6, clear: 3.4, col: [[0, -.01, .80, .62, 1.70, 1, .35, .39], [0, 1.22, .50, .68, 1.20, 1, .35, .39], [.72, 1.42, .23, .62, .98, 1], [-.72, 1.42, .23, .62, .98, 1], [0, -1.42, .72, .82, .71, 1, .35, .39], [.72, -1.42, .03, .82, 1.15, 0, .35, .39], [-.72, -1.42, .03, .82, 1.15, 0, .35, .39], [0, -.63, .72, .03, 1.15, 0, .35, .39], [.83, -1.42, .13, .46, .94, 1], [-.83, -1.42, .13, .46, .94, 1], [0, -2.42, .66, .18, .62, 1, .35, .48], [0, 2.04, .84, .10, .57, 1, .35, .39]], far: 1},
+  wagon:   {mesh: wagonMesh, r: 2.4, clear: 3.2, col: [[0, 0, 1.04, 1.98, .97, 1, .35, .76], ...[-1.25, 1.2].flatMap(z => [[1.03, z, .06, .46, .94, 0], [-1.03, z, .06, .46, .94, 0], [0, z, .95, .05, .52, 0]]), [0, -1.99, 1.0, .03, 1.52, 0, .35, 1.36], [-.35, -.85, .40, .60, 1.88, 1, .35, .97]], sk: 'wood', far: 1},
+});
+let SILOS = [];
+/* round the barns and cabins, on the farm's own ground; and a few that were left where they stopped */
+function farmProps(R, sites, put, free, slope) {
+  SILOS = []; const farm = FLD.on, loot = (p, k, u, y, w, o = {}) => { const [x, z] = pW(p, u, w); p.loot = (p.loot || []).concat([[k, x, y, z, o]]) };
+  /* room to walk all round it: no bank, no drop, no river's edge beside it */
+  const level = (x, z, k) => { const y = terrainH(x, z), n = k == 'silo' ? [[4.6, .9], [7, 1.7], [10, 3.2]] : [[1.3, .2], [3.4, 1.1], [6, 2.4]]; for (const [r, m] of n) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; if (abs(terrainH(x + sin(a) * r, z + cos(a) * r) - y) > m) return false } return true };
+  /* (yaw null, the silo: the foot of its stairs and its hole on the side away from the building) */
+  const near = (r, k, spots, yaw, o) => { for (const [u, w] of spots) { const [x, z] = toW(r, u, w); if (free(x, z, PT[k].r, r) && slope(x, z) < 1.6 && level(x, z, k)) return put(k, x, z, yaw == null ? atan2(r.x - x, r.z - z) - 3.94 : r.yaw + yaw, o) } return null };
+  const barns = sites.filter(s => s.t == 'barn').sort((a, b) => hypot(a.x, a.z) - hypot(b.x, b.z)), first = {silo: 0, tractor: 0, wagon: 0};
+  const silo = p => { if (!p) return; SILOS.push(p); first.silo++; const q = R(), a = lerp(SILO.a1, SILO.a2, .72), k = q < .34 ? 'shotgun' : q < .62 ? 'revolver' : q < .84 ? 'tq' : 'helm'; loot(p, k, sin(a) * 2.95, SILO.H + .06, cos(a) * 2.95, k == 'shotgun' ? {ammo: 2} : k == 'revolver' ? {ammo: 6} : {}); if (R() < .6) loot(p, R() < .5 ? 'fork' : 'bar', -.5, 1.0, .3) };
+  for (const r of barns) {
+    if (!first.silo || R() < (farm ? .75 : .45)) silo(near(r, 'silo', [[-1.5, -13.8], [2.5, -14], [-12.4, -8.4], [12.6, -11.5]], null));
+    if (!first.tractor || R() < (farm ? .7 : .4)) { const p = near(r, 'tractor', [[-6.8, 9.6], [6.5, 11.5], [-9.6, 7]], -.6 + R() * 1.2); if (p) { first.tractor++; if (R() < .6) loot(p, 'bar', -1.0, .06, .5) } }
+    if (!first.wagon || R() < .5) { const p = near(r, 'wagon', [[7.6, 9.4], [-8.4, 6], [9, 12]], 1.2 + R() * .8); if (p) { first.wagon++; if (R() < .6) loot(p, 'fork', .5, 1.0, .6) } }
+  }
+  for (const r of sites) if (r.t == 'cabin' && R() < .4) { const p = near(r, 'pickup', [[6.4, 5.4], [-6.6, 6.2], [6.8, -1]], .4 + R() * 1.2); if (p) loot(p, R() < .5 ? 'axe' : 'flash', .2, .75, -1.5) }
+  /* out where someone left them */
+  const lone = (k, n, r0) => { for (let i = 0, t = 0; i < n && t < 240; t++) { const a = R() * TAU, d = r0 + sqrt(R()) * (WORLD_R - 180 - r0), x = cos(a) * d, z = sin(a) * d; if (!free(x, z, PT[k].r + 1) || slope(x, z) > 1.3 || !level(x, z, k)) continue; const p = put(k, x, z, R() * TAU); if (k == 'silo') silo(p); i++ } };
+  if (!first.silo) lone('silo', 1, 140); lone('tractor', farm ? 4 : 1, 110); lone('wagon', farm ? 3 : 1, 130); lone('pickup', 1, 160); if (farm) lone('silo', 1, 260);
+}
+/* what lies on and in them; called once the heights are known */
+function farmLoot() { let id = 60000; for (const p of PROPS) for (const [k, x, y, z, o] of p.loot || []) ITEMS.push({id: id++, k, p: [x, p.y + y, z], yaw: hsh(id, 3, 5) * TAU, ...o}) }
 /* ===== Low branches: real, visible branches a person can reach, grab and break off =====
    Each tree may carry a few low branches (dead lower limbs on pines, low limbs on bare trees).
    They are drawn as their own instances, so breaking one simply stops drawing it.
@@ -10880,6 +11091,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
  o1=vec4(0);
  #endif
  return;}}
+ else if(l>34.5&&l<35.5){/* hay: straw lying along v, some of it dark and wet, stalks catching the light */float a=texture(uNo,vec2(vU.x*8.+.05*sin(vU.y*5.),vU.y*.55)+vS).r,b=texture(uNo,vec2(vU.x*23.,vU.y*1.7)+.37).g,c=texture(uNo,vU*.45+vS*2.).r;alb=mix(vec3(.085,.052,.018),vec3(.40,.285,.115),smoothstep(.30,.72,a*.55+b*.45));alb*=.62+.7*c;alb=mix(alb,vec3(.055,.040,.022),.6*smoothstep(.55,.72,c));N=normalize(N+(a-.5)*.5*normalize(cross(N,vec3(.1,1.,.2))));R=.9;sp=.05;}
  else if(l>31.5&&l<32.5){/* thin ice on still water (88d): ragged at the edge, white where it is thick or cracked, dark as the water where it is clear */
   float n=texture(uNo,vP.xz*.13+vS).r,m=texture(uNo,vP.xz*.47).r,e=1.-length(vU)+(m-.5)*.7+(n-.5)*.4;if(e<.03)discard;
   float c=smoothstep(.022,.004,abs(texture(uNo,vP.xz*.21+vS*5.).r-.5))+.7*smoothstep(.016,.003,abs(texture(uNo,vP.zx*.38+vS*3.).r-.52)),k=clamp(.12+.5*smoothstep(.1,.8,e)*smoothstep(.3,.7,n)+.42*c+.3*smoothstep(.12,.03,e),0.,1.);
@@ -11051,7 +11263,7 @@ const env={dk:0,dawn:0,sunD:[-1,.05,0],moonD:norm([.52,.62,.42]),sunR:.034,fd:.0
 const CAMN=.07,CAMF=2600;
 function initGL(c){canvas=c;gl=c.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!window.__T});if(!gl)return false;const a=gl.getExtension('EXT_color_buffer_float'),b=gl.getExtension('EXT_color_buffer_half_float');hdrOK=!!(a||b);gl.getExtension('OES_texture_float_linear');ANI=gl.getExtension('EXT_texture_filter_anisotropic');emptyVAO=gl.createVertexArray();return hdrOK}
 async function buildAssets(tick){
- gearFetch().catch(()=>0);await bakeTextures(Q.tex,tick);await tick('Compiling light and fog',0);
+ gearFetch();await bakeTextures(Q.tex,tick);await tick('Compiling light and fog',0);
  const A=Q.ms?'A2C':'';PR={st:prog(SVS,SFS,A),stD:prog(SVS,SFS,'DEPTH'),stB:prog(SVS,SFS,'BAKE'),te:prog(TVS,TFS),teD:prog(TVS,TFS,'DEPTH'),im:prog(IVS,IFS,A),sky:prog(FSV,SKF),cm:prog(FSV,CMF),pa:prog(PVS,PFS),fn:prog(FSV,FNF),bd:prog(FSV,BDF)};
  await tick('Growing trees',.3);
  const O=TREES;/*,w:3.3,a0:-.05,st:.8,stub:20},{H:19,r:.28,lo:.13,w:3.5,a0:-.12,st:.62,stub:8}];
@@ -11688,6 +11900,7 @@ const wxGapsOf = r => r.t == 'cabin' ? CABIN_ROOF : null;
 /* is p under a roof? pad widens it to the eaves. Rain leans with the wind, so it is the spot of the roof the drop would have
    come through that counts: a gap in the boards lets it in (and the wind blows it in under the eaves, but not through a wall) */
 function wxUnder(p, pad = .1) {
+  if (siloIn(p)) return 1;   /* under a silo's roof (22e) */
   const s = structAt(p[0], p[2]); if (!s) return 0; const f = wxRoofOf(s); if (!f) return 0;
   const [u0, w0] = toLoc(s, p[0], p[2]), in0 = abs(u0) < f[0] && abs(w0) < f[1];
   if (abs(u0) >= f[0] + pad || abs(w0) >= f[1] + pad) return 0;
@@ -16176,7 +16389,7 @@ function hunterStep(e,I,dt){e.st+=dt;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask
  if(e.state=='held'||e.state=='pinned'){e.look=I.yaw;e.pitch=I.pitch;struggle(e,I,dt);return}
  e.look=I.yaw;e.pitch=I.pitch;e.aim=false;if(I.th!=null)e.th=I.th;e.fat=e.ap?e.ap.b:0;
  let wx=I.mx,wz=I.mz;let wl=hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}
- if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);e.pos[0]=damp(e.pos[0],e.seat[0]+f[0]*.10,5,dt);e.pos[2]=damp(e.pos[2],e.seat[2]+f[2]*.10,5,dt);e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(I.use&&!e.usedE){e.usedE=1;e.seat=null;e.dis=.45}return}}
+ if(e.offs&&seatDown(e,dt))return;/* climbing down (22e) */if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){seatOff(e,wx,wz);e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);e.pos[0]=damp(e.pos[0],e.seat[0]+f[0]*.10,5,dt);e.pos[2]=damp(e.pos[2],e.seat[2]+f[2]*.10,5,dt);e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(I.use&&!e.usedE){e.usedE=1;seatOff(e,0,0);e.seat=null;e.dis=.45}return}}
  if(e.use&&e.use.k!='none'&&wl>.35&&e.use.k=='self'&&!I.h)cancelAct(e);if(e.use||e.dis>0){wx=wz=0;wl=0}if(e.act){wx*=.35;wz*=.35}
  if(e.state=='down'){downStep(e,I,dt);return}
  if(e.wsw){swimStep(e,I,dt,wx,wz);return}
@@ -20413,7 +20626,7 @@ function lightOf(h){return h.lt&&h.lt.lit?(h.lt.k=='torch'?1:.8):0}
 function los(a,b){return!rayTree(a,b)}
 function steer(e,ang,look){const M=e.mon,rad=M?.9:.45;wPre(e);/* people walk round each other instead of into each other (a shoulder at a jog knocks both down) */const P=M?[]:G.ents.filter(o=>o!==e&&!o.mon&&alive(o)&&dist2(o.pos,e.pos)<4.5);const y0=e.wsw&&e.wL!=null?e.wL+(M?1.2:.6):e.pos[1];/* a bank too steep to take for choice is still the way out of water: up to what legs can climb (42b-ground) */const up=!M&&e.wL!=null&&(e.wd||0)>.45?.95:.6;/* nor is it out of the question on land once the gentle ways got nowhere (A.nogo): a scramble up the ground itself, not up a rock */const scr=!M&&(e.ai.nogo>G.t-12||!!(e.ai.dto&&e.ai.dto.q));const ok=o=>{/* a fence is thinner than the gaps between the probes below: right up against one they all landed behind it, the way looked clear, and people pushed at it for half a minute */if(!M)for(const d of[.55,1.7])if(propHit([e.pos[0]+sin(ang+o)*d,y0+.35,e.pos[2]+cos(ang+o)*d],.2,y0))return false;for(const d of[1.1,2.3,look]){const x=e.pos[0]+sin(ang+o)*d,z=e.pos[2]+cos(ang+o)*d;/* a drop: people stop at 3 m, the creature jumps down 7 m */let h=worldAvoid(x,z,d<3?e.pos[1]-(M?4:0):null)||wAvoid(e,x,z)?1:0;if(!M&&d<3){sapsNear(x,z,q=>{if(hypot(q[1]-x,q[3]-z)<.36)h=1});for(const o of P)if(hypot(o.pos[0]-x,o.pos[2]-z)<.8)h=1}/* the side of a bridge, a fence, a crate: things in the way, not only trees */if(d<3&&!h&&propHit([x,y0+(M?1:.35),z],M?.5:.2,M?null:y0))h=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+rad)h=1});if(h)return false;if(d<3){const y=surf(x,z,y0);const r=(y-y0)/max(1,d/1.2);if(r>(M?1.45:up)&&!(scr&&r<.95&&y-terrainH(x,z)<.1))return false}}return true};const s=e.ai.side||1;
  for(const o of[0,.3*s,-.3*s,.65*s,-.65*s,1.1*s,-1.1*s,1.6*s,-1.6*s,2.2*s,-2.2*s])if(ok(o)){if(abs(o)>.2)e.ai.side=o>0?1:-1;return ang+o}return ang+PI*.8}
-function via(e,T){/* walk through barn and cabin doors, not walls */const s=structAt(e.pos[0],e.pos[2]),q=structAt(T[0],T[2]);const ins=(r,p)=>{const B=r&&HOUSE[r.t];if(!B)return false;const[u,w]=toLoc(r,p[0],p[2]);return abs(u)<B.w&&abs(w)<B.l};const a=ins(s,e.pos),b=ins(q,T);if(!a&&!b){/* both outside: round the corner of a building, a wreck or a camp in the way */const r=structNear(e.pos[0],e.pos[2],18);return r&&!(e.mon&&r.t=='camp')&&footOf(r)?viaRound(r,e.pos,T):T}if(a==b&&(!a||s==q))return T;const r=a?s:q,B=HOUSE[r.t],dq=B.door*.68,dc=B.door*.42;const[u,w]=toLoc(r,e.pos[0],e.pos[2]);const P=(x,z)=>{const p=toW(r,x,z);return[p[0],r.h,p[2]??p[1]]};
+function via(e,T){const sv=siloVia(e,T);if(sv){if(!e.ai||e.ai.wst==G.t)return sv;T=sv}/* up, down and round a silo by its stairs (22e) *//* walk through barn and cabin doors, not walls */const s=structAt(e.pos[0],e.pos[2]),q=structAt(T[0],T[2]);const ins=(r,p)=>{const B=r&&HOUSE[r.t];if(!B)return false;const[u,w]=toLoc(r,p[0],p[2]);return abs(u)<B.w&&abs(w)<B.l};const a=ins(s,e.pos),b=ins(q,T);if(!a&&!b){/* both outside: round the corner of a building, a wreck or a camp in the way */const r=structNear(e.pos[0],e.pos[2],18);return r&&!(e.mon&&r.t=='camp')&&footOf(r)?viaRound(r,e.pos,T):T}if(a==b&&(!a||s==q))return T;const r=a?s:q,B=HOUSE[r.t],dq=B.door*.68,dc=B.door*.42;const[u,w]=toLoc(r,e.pos[0],e.pos[2]);const P=(x,z)=>{const p=toW(r,x,z);return[p[0],r.h,p[2]??p[1]]};
  /* inside, going out: onto the door's centre line first, then straight out (no dithering at the frame) */if(a)return abs(u)<dc&&w>B.l-1.8||abs(u)<dq&&w>B.l-.6?P(0,B.l+2.6):P(0,B.l-1.2);
  /* outside, going in: in front of the door, lined up, then straight in */if(w>B.l-.1&&abs(u)<dc)return P(0,B.l-1.4);const D=P(0,B.l+1.5);return w>B.l+.4?D:viaRound(r,e.pos,D)}
 /* the straight way got nowhere (a bank too steep, a gully, a hollow): somewhere 7-16 m off that can be walked to in a
@@ -20423,6 +20636,7 @@ function aiDetour(e,T){const M=e.mon,up=M?1.15:e.ai&&e.ai.nogo1>G.t-40?.85:.5,a0
   if(!ok)continue;const x=e.pos[0]+sin(a)*R,z=e.pos[2]+cos(a)*R,sc=D0-hypot(T[0]-x,T[2]-z)+r01()*3;if(sc>bs){bs=sc;best=[x,y,z]}}
  return best&&{p:best,T:[...T],t:G.t+8}}
 function go(e,I,T,run,stop=.8){/* round deep or fast water by a ford or a bridge (49-water-ai); 'there' only at the real goal, never at a waypoint on the way */const Tg=T;e.ai.gT=Tg;T=wRoute(e,e.ai,T);/* (no fast crawl on the way over: it costs breath three times as fast) */if(e.ai.wx&&e.ai.wx.in&&(e.wL!=null||e.ai.wx.nar))run=0;
+ /* on a silo's stairs the way winds: no detour off them, and not getting nearer is not being stuck (22e) */if(siloVia(e,Tg)){if(e.ai.wst==G.t)e.ai.dto=null;if(e.ai.wdg)e.ai.wdg.q=null}
  if(e.ai.way)aiWayStep(e,Tg);/* on a detour (below): to its end first, while the goal stays where it was */{const A=e.ai,O=A.dto;if(O){/* (a way round of several points, aiWay: on to the next) */if(O.q&&O.q.length&&dist2(O.p,e.pos)<2.2){O.p=O.q.shift();O.t=G.t+14}if(G.t>O.t||dist2(O.T,Tg)>6||dist2(O.p,e.pos)<1.5)A.dto=null;else T=O.p}}const t=via(e,T),dx=t[0]-e.pos[0],dz=t[2]-e.pos[2],d=hypot(dx,dz);if(d<(T===Tg?stop:.3)&&t===T){I.mx=I.mz=0;return T===Tg}const A=e.ai;
  /* going nowhere (pushing into a wall, a fence, a rock, a slope too steep): try a way round, and after ~4 s tell the caller (A.nogo) so it drops that goal */{const W=A.wdg||(A.wdg={c:-9});if(G.t-W.c>.4){W.t=G.t;W.p=[e.pos[0],e.pos[2]];W.n=0}W.c=G.t;if(G.t-W.t>.8){const mv=hypot(e.pos[0]-W.p[0],e.pos[2]-W.p[1]);W.n=mv<.25?W.n+1:0;W.t=G.t;W.p=[e.pos[0],e.pos[2]];if(W.n==2||W.n==4)e.blocked=1;if(W.n>=5){A.nogo1=A.nogo;A.nogo=G.t;A.nogoP=[...T];W.n=0;A.dto=A.dto?null:aiUnstick(e,Tg)}}
   /* ...or shuffling about without getting any closer (a corner, a doorway, a slope it slides back down) */const dT=dist2(T,e.pos),Q=()=>({T:[...T],p:[e.pos[0],e.pos[2]],t:G.t,c:G.t});/* (a goal that walks, a leader, stays the same goal: progress is my own way made toward it, not the gap, which they change) */if(!W.q||dist2(W.q.T,T)>max(2,dT*.7)||G.t-W.q.c>.4)W.q=Q();W.q.c=G.t;if(G.t-W.q.t>6){const u=norm([T[0]-e.pos[0],0,T[2]-e.pos[2]]),pr=(e.pos[0]-W.q.p[0])*u[0]+(e.pos[2]-W.q.p[1])*u[2];if(pr<1.2&&dT>stop+1){A.nogo1=A.nogo;A.nogo=G.t;A.nogoP=[...T];W.n=0;A.dto=A.dto?null:aiUnstick(e,Tg)}W.q=Q()}}
@@ -20550,6 +20764,7 @@ function monAI(m,A,I,dt){const H=hunters().filter(h=>alive(h)&&!h.kst);if(!H.len
  /* is there any reason not to finish this? Nobody is hurting it, nobody near is armed, and it can see them */
  const armed=al.filter(o=>o.tool&&(o.tool.ammo>0||WPN[o.tool.k].d>20)).length+(h.tool&&h.state=='ok'&&(h.tool.ammo>0||WPN[h.tool.k].d>20)?1:0);const safe=G.t-m.hitT>5&&G.t-(A.rs||-99)>6,seen=K.q>0&&G.t-K.t<2.5;const self=h.tool&&h.state=='ok'&&dot(dirOf(h.look),norm(sub([m.pos[0],0,m.pos[2]],[h.pos[0],0,h.pos[2]])))>.5;const free=safe&&seen&&armed<2&&!self&&!gunner;A.free=free;
  if(free&&d<30&&/prowl|climb|bluff|fetch/.test(A.mode)&&(bold||A.blood>G.t||h.state!='ok'&&d<24&&armed<1&&A.rest<12))set('strike',{pl:G.t});
+ if(siloHunt(m,A,I,h,tp,face,set))return;/* somebody up on a silo: up the stairs after them (22e) */
  switch(A.mode){
  case'lure':{/* carries a torch like a lost person would, and waits for someone to come */const lit=m.tool&&m.tool.k=='torch'&&m.tool.lit;if(!lit){if(m.tool){I.g=1;set('prowl');break}const it=G.items.filter(i=>i.k=='torch'&&i.lit&&!i.fly).sort((a,b)=>dist2(a.p,m.pos)-dist2(b.p,m.pos))[0];if(!it||dist2(it.p,m.pos)>60||A.mt>14){set('prowl');break}if(dist2(it.p,m.pos)<2.3){I.use=1;if(m.usedE)m.usedE=0}else go(m,I,it.p,0,1.6);A.lt0=A.mt;break}
    const nr=H.map(o=>[dist(o.pos,m.pos),o]).sort((a,b)=>a[0]-b[0])[0];if(nr[0]<15){A.tg=nr[1].id;A.sel=G.t+8;I.g=1;A.rest=0;set('strike',{pl:G.t});break}if(A.mt-(A.lt0||0)>70){I.g=1;set('prowl');break}if(!A.pt||dist2(A.pt,m.pos)<3||A.mt>A.pn){A.pn=A.mt+7+r01()*8;const a=atan2(m.pos[0]-tp[0],m.pos[2]-tp[2])+(r01()-.5)*1.1,R=32+r01()*16;A.pt=[tp[0]+sin(a)*R,m.pos[1],tp[2]+cos(a)*R]}go(m,I,A.pt,0,2);A.why='lure';A.wy=atan2(I.mx,I.mz);A.wp=0;I.crouch=1;break}
@@ -32636,6 +32851,12 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24e', date: '2026-12-24', title: 'Old farms', items: [
+    'Tall grain silos stand by the barns. Climb the stairs that wind round the outside, or get in through the rusted hole.',
+    'There may be something worth having at the top. The monster takes the stairs too.',
+    'A broken-down tractor you can sit on, old pickups and hay wagons. Hide under the pickups and wagons.',
+    'Straw bales look like straw.'
+  ]},
   {id: '2026-12-24d', date: '2026-12-24', title: 'Better guns and tools', items: [
     'The shotgun, revolver, axe, crowbar, pitchfork, flashlight and torch all have new, detailed models.',
     'Worn steel, oiled walnut, rust and scratches. Look at them up close by firelight.'
