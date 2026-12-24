@@ -727,6 +727,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **280.** "make sure that if you're in a game and it's like, you're freezing, like a torch counts as fire."
 
+**281.** "roughly how long until something finishes or when these updates can get implemented?" / "Just make sure everything gets implemented very, very well, and the important stuff gets out there first, and we get everything implemented."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
