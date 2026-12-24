@@ -573,6 +573,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **203.** "Use up the most of my usage as you can without maxing it out early. I want as much done, the important things and the needed things put in priority. And not maxing out the usage early"
 
+**204.** "The glitch like made the person warp away. They disappear and spectate then and all you see is black screen"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
