@@ -284,6 +284,9 @@ function tagLookAt(o, by) {
   TAG.look = {id: o.id, by: by.id, t0: t, t1: 0};
 }
 
+/* who has the tag of the dead e in their hand (52t), or null */
+function tagHolder(e) { if (e.state != 'dead') return null; for (const h of G.ents) if (!h.mon && h.use && h.use.k == 'tag' && h.use.b == e.id && h.use.t > .5 && h.rig && h.rig.w) return h; return null }
+
 /* a steel tag on the ground at p, turned by a: {at, p, n, up, side, L: the two ends of its chain} */
 function tagLaid(at, a) {
   const g = (x, z) => surf(at[0] + x, at[2] + z, at[1] + .2), h = .08, n = norm(add(norm([(g(-h, 0) - g(h, 0)) / (2 * h), 1, (g(0, -h) - g(0, h)) / (2 * h)]), [.16 * sin(a * 3), 0, .16 * cos(a * 3)]));
@@ -322,6 +325,15 @@ function tagDraw(VP, LU, cam, ents, see, cx) {
     const R = tagSkin(B, S.pend, bre, tn).slice(), P0 = tagSkin(B, S.piv, bre, tn).slice(0, 3); P0[0] = (P0[0] + tagSkin(B, S.chain[TAG.nk + (TAG.nk >> 1)], bre, tn)[0]) / 2; P0[2] = (P0[2] + tagTmp[2]) / 2; P0[1] = (P0[1] + tagTmp[1]) / 2;
     rest = R.slice(0, 3); Nn = R.slice(3); up = norm(sub(P0, rest)); p = tagSwing(e, P0, rest, Nn, up, G.t);
     up = norm(sub(P0, p)); side = norm(cross(up, Nn)); Nn = cross(side, up);
+    }
+    /* somebody else has it in the hand: the plate hangs from their fingers before their eyes, the chain over them */
+    const Hb = look > 0 && (!G.me || TAG.look.by === G.me.id) ? null : tagHolder(e);
+    if (Hb) {
+      const W = Hb.rig.w, hd = W['ha' + (tagHand(Hb) ? 'R' : 'L')], ey = W.hea || add(Hb.pos, [0, 1.1, 0]);
+      if (hd) {
+        up = [0, 1, 0]; Nn = norm(sub(ey, hd)); side = norm(cross(up, Nn)); Nn = norm(cross(side, up)); p = add(madd(hd, Nn, .015), [0, -.035 - TAG.mw * .42 * sc, 0]);
+        gr = {n: Nn, L: [0, 1].map(s => Array.from({length: TAG.nk}, (_, i) => { const t = i / (TAG.nk - 1), x = (s ? 1 : -1) * (.012 + .016 * sin(min(1, t / .6) * PI)); return add(madd(madd(hd, side, x), Nn, t < .6 ? -.03 : .012), [0, t < .6 ? lerp(-.16, .012, t / .6) : lerp(.012, -.03, (t - .6) / .4), 0]) }))};
+      }
     }
     if (look > 0) {
       /* up in front of whoever looks, turned to them, a little larger the nearer it comes; it settles with a small swing */

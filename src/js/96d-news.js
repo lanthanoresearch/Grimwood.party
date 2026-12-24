@@ -31,6 +31,7 @@ const NEWS = [
   {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [
     'Bodies are real things now: you step up on them and over them, one that is struck moves and bleeds, and if you run into one you can trip.',
     'Name tags on the chest are much bigger, so you can read them from a few steps away.',
+    'To read a tag you go down on one knee and take it in your hand. Move, or do anything else, and you get up and let go of it.',
     'You can look at the tag of anybody dead, however they lie. If the body was torn apart, the steel tag lies near by: look for a glint in the grass.'
   ]},
   {id: '2026-12-24zf', date: '2026-12-24', title: 'Nowhere to hide', items: [
