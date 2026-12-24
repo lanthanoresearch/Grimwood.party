@@ -46,14 +46,14 @@ function tentKeep(e, a, r) {
 }
 /* every box near a place, in its own frame: f(local point of (x,z), its ground, the box as [u, w, half, half, top, under]) */
 function boxesNear(x, z, f) {
-  const s = structAt(x, z); if (s) { const q = toLoc(s, x, z); for (const [t, a, b, X, Z, top, un] of BOXES) if (t == s.t && f(q, s.h, [a, b, X, Z, top, un], (px, pz) => toLoc(s, px, pz))) return true }
+  const s = structAt(x, z); if (s) { const q = toLoc(s, x, z); for (const [t, a, b, X, Z, top, un] of boxR(s)) if (t == s.t && f(q, s.h, [a, b, X, Z, top, un], (px, pz) => toLoc(s, px, pz))) return true }
   for (const P of propsAt(x, z)) { const T = PT[P.k]; for (const c of T.col) if (Array.isArray(c) && c[5] != 2 && f(pL(P, x, z), P.y, [c[0], c[1], c[2], c[3], c[4], c[7]], (px, pz) => pL(P, px, pz))) return true }
   return false;
 }
 function underAt(x, y, z, r = 0) { return boxesNear(x, z, ([u, w], h, b) => b[5] && b[5] < 1.5 && y < h + b[4] - .12 && abs(u - b[0]) < b[2] + r && abs(w - b[1]) < b[3] + r) }
 /* the walls of a barn or a cabin; its doorway and holes are open to the eye */
 function wallsBetween(r, a, b) {
-  const S = SEG[r.t]; if (!S) return false;
+  const S = segR(r); if (!S) return false;
   const A = toLoc(r, a[0], a[2]), B = toLoc(r, b[0], b[2]), dx = B[0] - A[0], dz = B[1] - A[1];
   for (const [x0, z0, x1, z1] of S) {
     const ex = x1 - x0, ez = z1 - z0, D = dx * ez - dz * ex; if (abs(D) < 1e-6) continue;

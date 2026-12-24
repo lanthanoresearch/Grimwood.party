@@ -104,7 +104,7 @@ function sbDrawTile(a, b) {
   for (const k in pp) list(MS['p_' + k], () => { for (const p of pp[k]) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, .4) });
   heapBatch(list, P => inT(P.x, P.y, P.z, 7));
   spanBatch(list, S => inT(S.x, S.y0, S.z, S.hl + 3), undefined, () => 1);
-  for (const r of REGL) if (r.S && inT(r.x, r.h + 3, r.z, 16)) list(MS[r.t], () => push(r.x, r.h, r.z, 1, qY(r.yaw), 1, 1, 1, .2));
+  for (const r of REGL) if (r.S && inT(r.x, r.h + 3, r.z, 16)) list(regMesh(r), () => push(r.x, r.h, r.z, 1, qY(r.yaw), 1, 1, 1, .2));
   if (!iN) return;
   gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, iN * IF), gl.DYNAMIC_DRAW);
   gl.useProgram(PR.stD.p); setU(PR.stD, { uVP: VP, uTime: 0, uFR: 0, uTreeS: 0, uBend: 0, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY) });

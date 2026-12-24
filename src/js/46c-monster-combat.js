@@ -69,7 +69,7 @@ function wallHit(a, b) {
   for (let i = 0; i <= n; i++) {
     const p = mix3(a, b, i / n), s = structAt(p[0], p[2]);
     if (!s || s === last) continue; last = s;
-    const B = HOUSE[s.t], S = SEG[s.t]; if (!B || !S) continue;
+    const B = HOUSE[s.t], S = segR(s); if (!B || !S) continue;
     const [au, aw] = toLoc(s, a[0], a[2]), [bu, bw] = toLoc(s, b[0], b[2]), ay = a[1] - s.h, by = b[1] - s.h;
     const roofY = u => B.top - (B.top - B.h) * min(1, abs(u) / B.w);
     /* a wall's face toward a, back in the world */
@@ -82,9 +82,9 @@ function wallHit(a, b) {
       const top = abs(z0 - z1) < 1e-6 && abs(abs(z0) - B.l) < 1e-6 ? roofY(u) : B.h;
       if (y > -.3 && y < top) take(t, face(x0, z0, x1, z1));
     }
-    if (B.porch) for (const [x0, z0, x1, z1, y0, y1] of FARMH_HOLE) { const t = segCross(au, aw, bu, bw, x0, z0, x1, z1); if (t == null) continue; const y = lerp(ay, by, t); if (y > -.3 && y < y0 || y > y1 && y < B.h) take(t, face(x0, z0, x1, z1)) }
+    for (const [x0, z0, x1, z1, y0, y1] of holR(s)) { const t = segCross(au, aw, bu, bw, x0, z0, x1, z1); if (t == null) continue; const y = lerp(ay, by, t); if (y > -.3 && y < y0 || y > y1 && y < B.h) take(t, face(x0, z0, x1, z1)) }
     const tD = B.porch ? null : segCross(au, aw, bu, bw, -B.door, B.l, B.door, B.l);
-    if (tD != null) { const y = lerp(ay, by, tD); if (y > 2.1 && y < roofY(lerp(au, bu, tD))) take(tD, face(-B.door, B.l, B.door, B.l)) }
+    if (tD != null) { const y = lerp(ay, by, tD); if (y > LINTEL[s.t] && y < roofY(lerp(au, bu, tD))) take(tD, face(-B.door, B.l, B.door, B.l)) }
     /* the roof: one end under it, the other over it (where it crosses: halved down to a few cm) */
     const inA = abs(au) < B.w + .3 && abs(aw) < B.l + .3, inB = abs(bu) < B.w + .3 && abs(bw) < B.l + .3;
     const under = t => lerp(ay, by, t) < roofY(lerp(au, bu, t));
@@ -112,6 +112,7 @@ function monWallBody(m) {
   }
   if (!px && !pz) return;
   const L = hypot(px, pz), k = min(1, .45 / L);/* a little each frame: never a jump */
+  { const v = -(m.vel[0] * px + m.vel[2] * pz) / L; if (v > 4.4 && wallRun(m, [px / L, pz / L], v)) return }   /* at a run it goes through the boards (88h-walls) */
   const p = collide([m.pos[0] + px * k, m.pos[1], m.pos[2] + pz * k], .8); m.pos[0] = p[0]; m.pos[2] = p[2];
   const vn = m.vel[0] * px / L + m.vel[2] * pz / L; if (vn < 0) { m.vel[0] -= px / L * vn; m.vel[2] -= pz / L * vn }
 }
@@ -245,6 +246,8 @@ function swipeStep(m, a) {
   }
   /* furniture, a fence, a bench: it comes apart (88g-smash) */
   if (!a.sm && a.t > .37) { a.sm = 1; smashAt(m, madd(m.pos, fw, 1.5), 1.15, a.v == 3 ? 1.5 : 1, fw[0] * .6 + lf[0] * sg * .8, fw[2] * .6 + lf[2] * sg * .8, a.v == 3 ? 6 : 4.5) }
+  /* a wall takes it after the people do: one blow never goes through the boards and into somebody (88h) */
+  if (!a.wl && a.t > .5) { a.wl = 1; wallBlow(m, 2.3, a.v == 3 ? 1.5 : 1, a.v == 3 ? 5 : 4) }
   /* loose things in the way go flying too */
   for (const it of G.items) {
     if (it.fly || it.stuck || dist(it.p, m.pos) > MC.reach + .4) continue;
@@ -297,6 +300,7 @@ function smashHit(m, a) {
     monHitH(m, H, D * k, dir, lowBody(H) ? .6 : .8 + .7 * k, 'smash', at); n++;
     if (lowBody(H) && alive(H)) emit('stomp', {id: H.id, p: at, f: .7 * k});
   }
+  wallBlow(m, 2.7, 3 + 2 * ch, 5 + 2 * ch);
   for (const it of G.items) if (!it.fly && !it.stuck && dist(it.p, C) < R && !wallCut(add(C, [0, .6, 0]), it.p)) { const v = sub(it.p, C); it.v = add(mul(norm([v[0], 0, v[2]]), 3), [0, 3.5 + 2 * ch, 0]); it.w = 7; it.thr = 0; launchItem(it, m.id) }
   m.hs = .09; if (n) m.ate = G.t;
 }

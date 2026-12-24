@@ -7,3 +7,10 @@
 - Everything solid where it looks solid (message 194), right from outside and from your own eyes (193), AI people and the AI monster
   find their way in, up and out. Nothing walk-through, nobody stuck.
 - Models: made here, or CC0 from polyhaven.com (allowed). Other sites: ask the owner first; they said they will allow it.
+
+## Built so far
+- Silos, tractor, pickup, wagon, farmhouse (live). Things break (88g-smash) and walls break (88h-walls): every furniture kind, fences,
+  outhouses, stands, lampposts; barn and farmhouse walls at a run, cabin logs after a beating; windows and a cabin's door frame too.
+- Next: car doors and roof, tractor and pickup, silo stairs, the creature throwing furniture; then caves, truer lands, more buildings.
+- Found on the way: the creature could not get through a cabin's or a barn's door at all (its head met the lintel, a cabin's door is
+  narrower than it is), and pushed at the barn's middle post for ever. Fixed with the walls.
