@@ -11,6 +11,7 @@
 2b. **More games pop-up like the other pop-ups; clothes on the menu and profile person as good as in the game** (msg 246).
    (part of 2) Slopes: up slower, across risky for poor footing only, down faster and faster with a warning, then a fall (msgs 253, 254, 256);
    a trip is a fall on your face where you are, not a leap (msg 260);
+   points in footing: almost never a trip, an ankle or a slip of any kind (msg 261);
    the cold never kills outside winter and is mild (msgs 255, 256).
 2b. **Months of the year and a real winter** (msgs 138, 255, 257), right after the weapons: a month chosen or by the real date, bare
    trees, snow in places with tracks, ice, cold only then. Built in part on stream seasons.
