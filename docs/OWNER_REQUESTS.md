@@ -655,6 +655,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **244.** "Make sure the Gatling gun is actually overpowered. Like, don't make the bullets do way less damage. It should be comparable or even more powerful than the revolver, and the monster should be absolutely terrified of it. Make sure the monster's smarter too. I got up on a silo and it ended up not being able to get me and stuff, so you need to make sure, like, different things, it can actually accomplish stuff, and make sure that if it stands on the roof caves in and will collapse. Just make sure that it can get you no matter where you go. It's not a stupid AI."
 
+**245.** "make sure the walking animations do work, because the rifle seems to be cutting into his arms and his body and stuff like that. And whenever I give you stuff like this, you can slot it wherever you need to store it. It doesn't have to be done immediately. I want you to keep the priority list, or update the list with the priority needed."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
