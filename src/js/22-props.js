@@ -416,7 +416,7 @@ function propCollide(p, rad, n) {
     if (p[1] > P.y + T.r * 4 + 2) continue;
     let [u, w] = pL(P, p[0], p[2]), ch = 0;
     if (T.cf) { const q = T.cf(u, w, p[1] - P.y, rad); if (q) { [u, w] = q; ch = 1 } }   /* a shape of its own: 22e */
-    for (const q of T.col) {
+    for (const q of P.k == 'car' ? carCol(P) : T.col) {
       if (Array.isArray(q)) {
         const [cx, cz, hx, hz, top, walk, step = .35] = q;
         if (walk && p[1] > P.y + top - step) continue;          /* standing on it */
@@ -444,7 +444,7 @@ function propSurf(x, z, y, h) {
   let k = null;
   for (const P of propsAt(x, z)) {
     const T = PT[P.k], [u, w] = pL(P, x, z);
-    if (P.k == 'car') { const c = carStand(u, w, carThing && y < P.y + 1.55); if (c != null) { const t = P.y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
+    if (P.k == 'car') { const c = carStand(u, w, carThing && y < P.y + 1.55, carG(P)); if (c != null) { const t = P.y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
     if (T.sf) { const c = T.sf(u, w, y - P.y); if (c != null && P.y + c > h) { h = P.y + c; k = T.sk || 'metal' } }
     for (const q of T.col) {
       if (!Array.isArray(q) || !q[5]) continue;
@@ -465,7 +465,7 @@ function propHit(p, rad, feet, thru) {
     const T = PT[P.k], y = p[1] - P.y;
     if (y > T.r * 4 + 2 || y < -1) continue;
     const [u, w] = pL(P, p[0], p[2]);
-    if (P.k == 'car' || P.k == 'carFlip') { if (P.k == 'car' ? carIn(u, y, w, rad) : carIn(-u, 1.42 - y, w, rad)) return true; continue }   /* its windows are open (02c) */
+    if (P.k == 'car' || P.k == 'carFlip') { if (P.k == 'car' ? carIn(u, y, w, rad, carG(P)) : carIn(-u, 1.42 - y, w, rad)) return true; continue }   /* its windows are open (02c) */
     if (T.hf && T.hf(u, w, y, rad, feet == null ? null : feet - P.y)) return true;
     for (const q of T.col) {
       if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && !(q[7] && y < q[7] - rad * .5) && (q[5] != 2 || y > q[4] - .3 - rad)) return true }

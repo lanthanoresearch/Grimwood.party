@@ -18,7 +18,7 @@ const wallKey = r => (r.i + 500) * 1000 + r.j + 500;
 function wallsOf() { if (!PROPS.walls) PROPS.walls = new Map(); return PROPS.walls }
 const wallOf = r => { const W = PROPS.walls; return W && W.size ? W.get(wallKey(r)) : null };
 function segR(r) { const w = wallOf(r); return w && w.seg || SEG[r.t] }
-function boxR(r) { const w = r && wallOf(r); return w && w.box || BOXES }
+function boxR(r) { if (r && r.t == 'wreck' && carG(r) & 1) return CAR_BOX; const w = r && wallOf(r); return w && w.box || BOXES }
 /* openings with something over or under them [u, w, u, w, sill, lintel] */
 function holR(r) { const w = wallOf(r); return w && w.hol || (r.t == 'house' ? FARMH_HOLE : []) }
 const wallPt = (k, c, t) => k == 'u' ? [t, c] : [c, t];
@@ -169,7 +169,7 @@ function wallHunt(m, A, I, h, face, set) {
 const WALL_G = {};
 function wallModel(t) { let g = WALL_G[t]; if (!g) { const m = {barn: barnMesh, cabin: cabinMesh, house: farmhouseMesh}[t](); g = WALL_G[t] = {m, P: meshParts(m, 1)} } return g }
 /* what is drawn for a building */
-function regMesh(r) { const w = wallOf(r); return w && w.g && w.g.m || MS[r.t] }
+function regMesh(r) { if (r.t == 'wreck' && carG(r)) return carDrawn(carG(r)); const w = wallOf(r); return w && w.g && w.g.m || MS[r.t] }
 /* a triangle cut by a line: what lies on its far side (s >= 0) */
 const triSide = (V, s) => { const o = []; for (let i = 0; i < V.length; i++) { const a = V[i], b = V[(i + 1) % V.length], p = s(a), q = s(b); if (p >= 0) o.push(a); if (p >= 0 != q >= 0) { const f = p / (p - q), m = a.map((x, k) => lerp(x, b[k], f)); m[10] = a[10]; o.push(m) } } return o };
 /* one hole, cut: what stays goes back to the building, what comes out is returned as pieces */

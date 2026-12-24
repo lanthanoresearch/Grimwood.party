@@ -45,13 +45,13 @@ function smashGap(P, x, y, z, up = .4) {
 }
 /* everything within r of a point, struck once; never through a wall */
 function smashAt(m, C, r, pow, dx, dz, v) {
-  if (!G.host) return 0; let n = fitHurt(m, C[0], C[2], r * .8, pow, dx, dz, v) ? 1 : 0; const seen = new Set(), eye = add(m.pos, [0, 1.6, 0]);
+  if (!G.host) return 0; let n = (fitHurt(m, C[0], C[2], r * .8, pow, dx, dz, v) ? 1 : 0) + carBlow(m, C, r, pow, dx, dz, v); const seen = new Set(), eye = add(m.pos, [0, 1.6, 0]);
   for (const P of [...propsAt(C[0], C[2]), ...propsAt(m.pos[0], m.pos[2])]) { if (seen.has(P) || !BREAKS[P.k]) continue; seen.add(P); if (smashGap(P, C[0], C[1], C[2], 1.2) > r || wallCut(eye, [P.x, P.y + 1, P.z])) continue; if (smashHurt(P, pow, dx, dz, v, m)) n++ }
   return n;
 }
 /* the host, once a step: the creature's body against what stands in its way, and boulders through the air */
 function smashHost(dt) {
-  if (!G.host || !PROPS.length) return; smashList();
+  if (!G.host || !PROPS.length) return; smashList(); carHost(dt);   /* 88i */
   for (const m of G.ents) {
     if (!m.mon || !alive(m) || m.climb || m.tree) continue; const v = hypot(m.vel[0], m.vel[2]), I = m.wv ? hypot(m.wv[0], m.wv[1]) : v; if (v < .15 && I < .5) { m.dfT = 0; continue }
     doorForce(m, dt); const hx = v > .6 ? m.vel[0] / v : sin(m.yaw), hz = v > .6 ? m.vel[2] / v : cos(m.yaw), x = m.pos[0] + hx * (.25 + v * .1), z = m.pos[2] + hz * (.25 + v * .1);
@@ -164,8 +164,8 @@ function smashFrame(cam, dt) {
   if (!(dt > 0)) return; if (!PROPS.kinds) PROPS.kinds = [...new Set(PROPS.map(p => p.k))].filter(k => BREAKS[k] && !PIECES.has(k)); else if (PROPS.kinds.length && random() < .2) piecesOf(PROPS.kinds.pop());
   for (const H of HEAPS) {
     if (H.m) continue; const P = H.P, d = hypot(P.x - cam[0], P.z - cam[2]);
-    if (!H.b && H.W) { if (d > (H.old ? 170 : 400) || H.old && late) continue; H.pc = wallPieces(H); if (!H.pc) continue }
-    if (!H.b) { if (!H.old && d < 140) { heapStart(H); H.W ? wallPuff(H.o, [H.dx, H.dz], 1.6) : heapDust(H); bakeDirty(P.x, P.z) } else { H.old = 1; if (!H.W && (d > 150 || late)) continue; late = 1; heapStart(H); for (const b of H.b) { b.quiet = 1; for (let i = 0; i < 300 && !b.done; i++) pieceStep(b, 1 / 60) } heapRest(H); continue } }
+    if (!H.b && H.W) { if (d > (H.old ? 170 : 400) || H.old && late) continue; H.pc = H.mk ? H.mk(H) : wallPieces(H); if (!H.pc) continue }
+    if (!H.b) { if (!H.old && d < 140) { heapStart(H); H.mk ? carPuff(H) : H.W ? wallPuff(H.o, [H.dx, H.dz], 1.6) : heapDust(H); bakeDirty(P.x, P.z) } else { H.old = 1; if (!H.W && (d > 150 || late)) continue; late = 1; heapStart(H); for (const b of H.b) { b.quiet = 1; for (let i = 0; i < 300 && !b.done; i++) pieceStep(b, 1 / 60) } heapRest(H); continue } }
     H.t = min(H.t + dt, .06); while (H.t >= 1 / 90) { H.t -= 1 / 90; for (const b of H.b) if (!b.done) pieceStep(b, 1 / 90) }
     if (H.b.every(b => b.done)) heapRest(H);
   }
