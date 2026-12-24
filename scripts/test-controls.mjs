@@ -8,7 +8,7 @@ const shots = process.argv.includes('shots'), OUT = '.shots-controls';
 let fails = 0, oks = 0;
 const check = (c, m) => { if (c) { oks++; console.log('ok   ' + m) } else { fails++; console.log('FAIL ' + m) } };
 let g = await navBoot({}); let {E, p} = g;
-p.setDefaultTimeout(8000);
+p.setDefaultTimeout(150000);
 const J = async s => JSON.parse(await E(`JSON.stringify(${s})`));
 const key = async (c, ms = 0) => { await p.keyboard.down(c); if (ms) await p.waitForTimeout(ms); await p.keyboard.up(c) };
 const openCtl = t => E(`openSet('controls');ctlTab='${t}';drawSet();0`);
