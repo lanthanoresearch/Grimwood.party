@@ -314,7 +314,7 @@ function buildProps(R, land, sites) {
   for (const r of sites) {
     const at = (x, z) => toW(r, x, z);
     if (r.t == 'barn') {
-      for (let i = 0; i < 3 + (R() * 4 | 0); i++) { const [x, z] = at(-6 - R() * 3, -4 + R() * 9); if (free(x, z, .7, r)) put('hay', x, z, R() * TAU) }
+      for (let i = 0; i < 3 + (R() * 4 | 0); i++) { /* (never in front of the gaps in that wall: 20-world barnSeg) */const hx = -6 - R() * 3, u = R() * 4.7, [x, z] = at(hx, u < 2.9 ? u - 3.2 : u + .8); if (free(x, z, .7, r)) put('hay', x, z, R() * TAU) }
       /* a paddock fence off one side, some of it fallen */
       const ox = 8, oz = -6, w = 6 + (R() * 3 | 0), d = 4 + (R() * 2 | 0);
       for (let i = 0; i < w; i++) for (const [x0, z0, yy] of [[ox + 1.5 + i * 3, oz, 0], [ox + 1.5 + i * 3, oz + d * 3, 0]]) { const [x, z] = at(x0, z0); if (R() < .9 && free(x, z, 1.2, r)) put(R() < .15 ? 'fenceB' : 'fence', x, z, r.yaw + yy) }
