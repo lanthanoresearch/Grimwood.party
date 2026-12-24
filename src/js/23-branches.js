@@ -78,7 +78,7 @@ const BRLINE = [];   // the centre line of each kind's mesh (branchMesh)
 /* a point on the middle line of a branch as branchesNear gives it, t of the way out, and how thick it is there */
 function branchPt(b, t) {
   const o = b.of; if (!o) return madd(b.base, b.dir, b.len * t);
-  const f = BRLINE[o.kind], n = f.length - 1, i = min(n - 1, floor(t * n)), v = mul(mix3(f[i], f[i + 1], t * n - i), o.len), u = o.q.slice(0, 3);
+  const f = BRLINE[o.kind], n = f ? f.length - 1 : 1, i = min(n - 1, floor(t * n)), v = mul(f ? mix3(f[i], f[i + 1], t * n - i) : [t - .04, (o.kind == BR_KIND.CON ? -.09 : .05) * t * t, 0], o.len), u = o.q.slice(0, 3);
   return add(add(o.base, v), mul(cross(u, add(cross(u, v), mul(v, o.q[3]))), 2));
 }
 const branchR = (b, t) => (.034 * (1 - t * .82) + .003) * b.len;

@@ -26,7 +26,7 @@ fxHook=e=>{/* loud people show up sharper on the creature's map (46d-screams) */
 /* --- things in hands and on heads --- */
 /* turned so its length lies along g; dirQM the same as a matrix (15g-grip places hands on a thing's own parts with it) */
 const dirQM=(g,up=[0,1,0])=>{let x=cross(up,g);x=len(x)<.05?[1,0,0]:norm(x);return[...x,...cross(g,x),...g]},dirQ=(g,up)=>m3q(dirQM(g,up));
-const IM={rock:'rock1',boulder:'rock1'},ISZ={rock:.075};/* which mesh and size: each stick its own, stones by their size (23b) */const meshOf=it=>it.k=='stick'?'stick'+stickOf(it):IM[it.k]||it.k,sizeIt=it=>it.k=='rock'&&it.vr?it.vr*.0108:ISZ[it.k]||1;
+const IM={rock:'rock1',boulder:'rock1'},ISZ={rock:.075};/* which mesh and size: each stick its own, stones by their size (23b) */const meshOf=it=>it.k=='stick'?'stick'+stickOf(it):IM[it.k]||it.k,sizeIt=it=>it.k=='rock'&&it.s?it.s:it.k=='rock'&&it.vr?it.vr*.0108:ISZ[it.k]||1;
 /* a light held near your own eyes comes straight back out of theirs. Dark lenses stop it */
 function eyeShine(cam,D,parts){const me=G.me,src=[];if(G.phase=='play')for(const h of hunters())if(h.lt&&h.lt.lit&&h.lp){const d=dist(h.lp,cam);if(d<4.5)src.push({p:h.lp,d:h.lt.k=='flash'?h.ld:null,w:(h.lt.k=='flash'?1:.10)*smooth(4.5,1,d)})}fenced('wild eyes',()=>wilEyes(cam,src,parts));const own=me&&me.mon&&alive(me)&&me.eye>.1;
  for(const e of G.ents){const W=e.rig.w;if(!W||!W.hea||e.state=='dead'||e===CAMV.hide||e.headless){e.gl=0;continue}const fwd=m3v(W.Rh,[0,0,1]),to=norm(sub(cam,W.hea)),face=dot(to,fwd),d=dist(cam,W.hea);let v=0;if(d<70&&face>.2){for(const s of src){const L=sub(W.hea,s.p),l=len(L)||1,on=s.d?smooth(.86,.96,dot(mul(L,1/l),s.d)):l<9?1:0;v=max(v,on*s.w*smooth(62,12,l))}if(own&&!e.mon)v=max(v,.55*me.eye*smooth(30,6,d))}

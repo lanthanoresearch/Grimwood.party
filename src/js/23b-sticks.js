@@ -52,4 +52,4 @@ function looseFor(e, r, k) {
 }
 function looseDrop(k, x, z) { const t = tiles.get(floor(x / TL) * 8192 + floor(z / TL)); if (t) t.o = t.o.filter(o => !((o[0] == 4 || o[0] == 3) && rkey({x: o[1], z: o[3]}) == k)) }
 /* how far off from where they look a thing is (radians): of two things within reach, E is for the one looked at */
-const lookOff = (e, p) => acos(clamp(dot(aimDir(e), norm(sub(p, add(e.pos, [0, eyeY(e), 0])))), -1, 1));
+const lookOff = (e, p) => acos(clamp(dot(aimDir(e), norm(sub(p, add(e.pos, [0, e.mon ? 2.9 : eyeY(e), 0])))), -1, 1));

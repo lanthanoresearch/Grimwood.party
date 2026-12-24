@@ -32,7 +32,7 @@ function logUnder(e) {
 }
 /* how much harder this body, on this log, tonight, is to keep up there */
 function logHard(e, b) {
-  const wet = wetNow() * .55 + (b.l && b.l.river ? .1 : 0) + (b.l && b.l.wet || 0) * .4;
+  const wet = wetNow() * .45 + (b.l && b.l.river ? .1 : 0) + (b.l && b.l.wet || 0) * .4;
   return (1 + wet) * (b.r < .3 ? 1.12 : b.r > .45 ? .88 : 1) * (1 + .7 * injuryOf(e)) * (e.tired ? 1.25 : 1 + .12 * smooth(40, 10, e.en)) * (e.tool && TWO[e.tool.k] ? 1.15 : 1) * (1 + .5 * min(1, e.dz || 0)) / (footingOf(e) ** .7);
 }
 /* once a step for whoever is up on one (host) */

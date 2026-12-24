@@ -6,6 +6,13 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24c', date: '2026-12-24', title: 'Sticks and stones', items: [
+    'No two sticks are alike: pine, oak and birch, thick and thin, straight and crooked.',
+    'Every small stone and every stick you see on the ground can be picked up: look at it and press Use.',
+    'Breaking off a branch: take hold where you stand, pull, and it bends, springs back and snaps. A stump stays on the tree.',
+    'The monster can pick up and throw anything lying about, not only the heavy things.',
+    'Rocks no longer lie across a bridge.'
+  ]},
   {id: '2026-12-24b', date: '2026-12-24', title: 'A real car, a real tent, and places to hide', items: [
     'The old cars are cars now: rust over old paint, seats, a wheel, a door hanging open. Shoot or throw through the windows.',
     'The tent is cloth on poles. Run into it and it caves in and takes you down with it. The monster walks it flat.',
