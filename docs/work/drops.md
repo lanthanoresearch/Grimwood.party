@@ -22,7 +22,11 @@ Verbatim words: docs/OWNER_REQUESTS.md, message 227. Goes with rescue.md (159) a
 - Any number may lie anywhere, be thrown a short way, handed over, float or sink. AI people take one each and go with you, or guard who carries.
 - The monster may smash or drag off a package only as far as the night can still be won (a broken one is dropped again later).
 
-## 3. The end: a safe place that opens with what you brought
+## 3a. The end, as decided (message 229)
+The night of Objectives is won the moment the last one is done, by whoever is still alive: no safe place is needed to win. If packages have to be
+brought somewhere, that place is near the start, big and plain to see, with red smoke of its own. The section below is kept as an idea only.
+
+## 3b. (Idea, not now) a safe place that opens with what you brought
 - One place per land, from what fits: a bunker door in a hill, a mine or cave gate, a ranger station's cellar. Closed and dark, strong enough to keep the monster out.
 - Bring the packages there and put them down, get its generator running (fuel, fuse, pull the cord: loud), then the light over the door goes on and it opens slowly.
 - Whoever is inside when it closes is safe; the door can be held for those still running, and closes for good after a while. Then the ending (rescue.md).

@@ -623,6 +623,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **228.** "Make sure with missions you can pretty much do any of them. Like, they all exist. They don't pop up in a certain order. Like, there's smoke everywhere and stuff. And when you get to a mission, you have the option just to take the whatever, but you can also shut off the smoke and light so that you no longer have that distracting smoke, and you don't get to the point where later down the line you have like 6 things of smoke or something. You're like, shoot, I don't know which one it is. But you have to plan for that, and you have to shut them off. Otherwise, if you want to do it fast, you can have your team split up or something, not even worry about shutting anything off, and just get it all done really quick."
 
+**229.** "And the safe zone, the zone that you're trying to fix or whatever, should be like around the start, something that's obvious. Maybe it has its red smoke, or it's big, like it's a big building or something, but it shouldn't be terribly difficult to find. I don't know how to work all that out, but, or maybe even just the game ends whenever you accomplish the last mission. I'm not sure. Maybe that one isn't about making people survive, it's about finishing the accomplishments. So just have it end whenever the person collects the last sample."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
