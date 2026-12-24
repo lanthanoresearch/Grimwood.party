@@ -44,13 +44,13 @@ function keptLong(D) { for (const e of D) e.drT = (e.drT || 0) + 1; return KEPT.
 const KEPT_DEEP = 180, keptGone = e => e.state == 'dead' && rimOver(e.pos, 25) > 0;
 function keptOver(e) {
   const y = rimBy(e.pos[0], e.pos[2]).y - KEPT_DEEP, g = e.rig, r = g.rag, k = g.k || 1; if (e.over) return; e.over = 1; e.pos[1] = y;
-  if (r) { const d = [0, 1, 2].map(i => e.pos[i] / k - r.p.pel[i]); for (const q of RAGK) for (const p of [r.p, r.pp, r.o]) p[q] = add(p[q], d) }
+  if (r) { const d = [0, 1, 2].map(i => e.pos[i] / k - r.p.pel[i]); for (const q of r.K) for (const p of [r.p, r.pp, r.o]) p[q] = add(p[q], d) }
 }
 /* still afloat when time was up: down onto the bed, where the dead end up */
 function keptSink(e) {
   const g = e.rig, r = g.rag; if (!r || e.over) return; const k = g.k || 1; let gap = 9;
   for (const q of RAGK) { const a = r.p[q]; gap = min(gap, a[1] - r.rad[q] - terrainH(a[0] * k, a[2] * k) / k) }
-  if (gap > .02 && gap < 9) for (const q of RAGK) { r.p[q][1] -= gap; r.pp[q][1] -= gap; r.o[q][1] -= gap }
+  if (gap > .02 && gap < 9) for (const q of r.K) { r.p[q][1] -= gap; r.pp[q][1] -= gap; r.o[q][1] -= gap }
 }
 
 /* ---------- the record ---------- */
@@ -63,6 +63,11 @@ function bodyJoints(e, p) {
   const k = e.rig.k || 1, b = [];
   for (const q of RAGK) for (let i = 0; i < 3; i++) b.push(kMM(r.p[q][i] - p[i] / k));
   return b;
+}
+/* torn in two, the hips have a waist of their own (41 ragTear): it goes along by itself, so that a page which knows only
+   the 22 joints still takes the body */
+function bodyCut(e, p) {
+  const r = e.rig && e.rig.rag; return r && r.p.cut ? r.p.cut.map((v, i) => kMM(v - p[i] / (e.rig.k || 1))) : 0;
 }
 /* cut limbs and heads where they lie */
 function gibsPack() {
@@ -78,7 +83,7 @@ function keptPack() {
   const E = G.ents.filter(e => !e.out).map(e => {
     const l = e.end && alive(e) ? e.end : {p: e.pos, y: e.yaw}, o = {i: e.id, s: e.state, p: v2(l.p), y: r2(l.y)}, put = (k, v) => { if (v) o[k] = v };
     const r = e.rig.rag;
-    if (r && e.state != 'ok' && e.state != 'crawl') o.b = bodyJoints(e, o.p);
+    if (r && e.state != 'ok' && e.state != 'crawl') { o.b = bodyJoints(e, o.p); put('bc', bodyCut(e, o.p)) }
     put('go', r2(e.gore || 0)); put('tl', itWire(e.tool));
     if (e.mon) { o.m = 1; put('sk', e.skin); o.f = round(e.life); o.ml = e.maxLife; if (e.state == 'tree') Object.assign(o, {tree: e.tree, tr: e.tr, cl: e.climb, cp: e.cp, ta: e.ta}); return o }
     o.lb = e.limb.map(v => v ? 1 : 0); o.w = e.wound.map(r2); o.bk = e.brk.map(v => v ? 1 : 0); o.f = round(e.life);
@@ -134,14 +139,14 @@ function keptLay(e, o) {
   e.pos = [...o.p]; e.vel = [0, 0, 0]; e.gore = o.go || 0; e.anim = null;
   if (o.lb) { e.limb = [...o.lb]; e.brk = [...o.bk]; e.wound = [...o.w]; e.cut = o.lb.map(v => v ? 0 : 1); e.headless = o.hl || 0; e.torn = o.to || null; if (e.torn) e.tornG = 1 }
   if (!o.b) { if (moved) keptStand(e, o.y); return }
-  e.state = o.s; bodyLay(e, o.p, o.b);
+  e.state = o.s; bodyLay(e, o.p, o.b, o.bc);
   e.brA = 0;   // (no breath in it yet: keptBreath)
   e.kept = 1;
   /* its place is where it lies: what a camera, a light or a mark on the map goes by */
   const c = e.rig.w.pel; if (c && e.state == 'dead') e.pos = [c[0], min(c[1], max(o.p[1], surf(c[0], c[2], c[1] + .3))), c[2]];
 }
 /* a body laid exactly as joints say, asleep: nothing falls again */
-function bodyLay(e, p, b) {
+function bodyLay(e, p, b, c) {
   const st = e.state, g = e.rig;
   /* a rig that has never been posed: stand it up once, the ragdoll needs the scale and the joints to start from */
   if (!g.P.pel || g.first) { e.state = 'ok'; for (let i = 0; i < 2; i++) g.update(e, .033, surf); e.state = st }
@@ -149,6 +154,12 @@ function bodyLay(e, p, b) {
   if (!g.rag) g.ragStart({pos: mul(e.pos, 1 / k), vel: [0, 0, 0]});
   const r = g.rag; let i = 0;
   for (const q of RAGK) { const a = [0, 1, 2].map(j => p[j] / k + b[i++] / 1e3); r.p[q] = a; r.o[q] = [...a]; r.pp[q] = [...a] }
+  if (e.torn) {
+    g.ragTear(); let a = Array.isArray(c) && c.length == 3 && c.every(isFinite) ? c.map((v, j) => p[j] / k + v / 1e3) : null;
+    /* (a night written down before the hips had a waist: straight on from the legs) */
+    if (!a) a = madd(r.p.pel, norm(sub(mix3(r.p.hiL, r.p.hiR, .5), mix3(r.p.knL, r.p.knR, .5))), dist(g.J.pel, g.J.spi));
+    r.p.cut = a; r.o.cut = [...a]; r.pp.cut = [...a];
+  }
   r.sleep = 1; r.still = 9; r.calm = 1; g.mix = 0; g.first = 0; g.clk = 0; g.ws = null;
   e.deadT = 20; e.frozen = 1;
   keptPose(e); for (let n = 0; n < 12; n++) keptPose(e, .1);   // (the fingers ease into their curl)

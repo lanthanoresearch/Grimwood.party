@@ -26,7 +26,7 @@ await E(`{for(const m of G.ents)if(m.mon){m.ai=null;m.pos=[m.pos[0]+60,m.pos[1],
   A.frozen=1}0`);
 for (let i = 0; i < 25; i++) await E(`T0+=.05;logic(.05);0`);
 at('bodies down');
-const look = () => E(`{const A=G.ents.find(e=>e.id==window.__A);JSON.stringify({pel:A.rig.w.pel,che:A.rig.w.che,torn:!!A.torn,state:A.state,gibs:G.gibs.filter(g=>g.it).length})}`).then(JSON.parse);
+const look = () => E(`{const A=G.ents.find(e=>e.id==window.__A);JSON.stringify({pel:A.rig.w.pel,che:A.rig.w.che,cut:A.rig.w.cut||null,torn:!!A.torn,state:A.state,gibs:G.gibs.filter(g=>g.it).length})}`).then(JSON.parse);
 const a = await look();
 ok(a.state == 'dead' && a.torn, 'torn in two and dead');
 ok(a.gibs >= 1, 'a cut arm lies on the ground (' + a.gibs + ')');
@@ -37,6 +37,7 @@ await E(`{const A=G.ents.find(e=>e.id==window.__A);for(let i=0;i<30;i++){T0+=1/3
 const c = await look(), d = (x, y) => !x || !y ? 99 : Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
 ok(c.state == 'dead' && c.torn, 'still dead and still in two after coming back');
 ok(d(a.pel, c.pel) < .06, 'hips where they lay (moved ' + d(a.pel, c.pel).toFixed(3) + ' m)');
+ok(a.cut && d(a.cut, c.cut) < .06, 'the legs turned the way they lay (owner msg 215; moved ' + d(a.cut, c.cut).toFixed(3) + ' m)');
 ok(d(a.che, c.che) < .06, 'chest where it lay (moved ' + d(a.che, c.che).toFixed(3) + ' m)');
 ok(c.gibs == a.gibs, 'cut limbs still there (' + c.gibs + ')');
 /* dead and watching the others: nothing between the camera and them is cut away (owner message 180) */

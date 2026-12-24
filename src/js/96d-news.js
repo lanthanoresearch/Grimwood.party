@@ -6,6 +6,9 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24o', date: '2026-12-24', title: 'Dead weight', items: [
+    'Fixed: a body torn in two could stop half way, the top half standing up and the legs rolled into a ball. Bodies, and halves of them, now go limp, fall over and lie flat, and no longer fold up into themselves.'
+  ]},
   {id: '2026-12-24n', date: '2026-12-24', title: 'Pick your night', items: [
     'Escape: choose how far away the flares are, from near to the very edge of the woods.',
     'Storm and rain are two different nights now: rain falls soft and steady, a storm has close lightning, thunder and gusts that drive the rain sideways.',

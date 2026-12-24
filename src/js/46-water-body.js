@@ -400,7 +400,7 @@ Rig.prototype.ragWaterPrep = function (e) {
   W.sp = 0; W.tb = 0;
   /* someone fighting the water: their scramble and strokes add to the way it carries them (waterDown) */
   W.sx = !dead && e.wsc ? e.wsc[0] / k : 0; W.sz = !dead && e.wsc ? e.wsc[1] / k : 0;
-  for (const q of RAGK) {
+  for (const q of r.K) {
     const o = wQ(p[q][0] * k, p[q][2] * k);
     if (!o) { W.L[q] = null; W.f[q] = 1; continue }
     W.L[q] = o.L / k; W.vx[q] = o.vx / k; W.vz[q] = o.vz / k; W.sp = max(W.sp, o.spd); W.tb = max(W.tb, o.turb);
@@ -414,7 +414,7 @@ Rig.prototype.ragWaterPrep = function (e) {
 const RAG_BUOY = {che: 1.14, spi: 1.04, pel: .98, hea: .96, nec: .96, top: .96};
 Rig.prototype.ragWaterSub = function (W, h) {
   const r = this.rag, p = r.p, o = r.o, k = this.k || 1, g = 9.8 / k * h * h;
-  for (const q of RAGK) {
+  for (const q of r.K) {
     const L = W.L[q]; if (L == null) continue;
     const a = p[q], b = o[q], rad = r.rad[q], s = clamp((L - a[1] + rad) / (2 * rad));
     if (s <= 0) continue;
