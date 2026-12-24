@@ -14,6 +14,8 @@ Glitches the owner found come first (180), grouped so that one update does one t
    the monster may see through things.
 3. **The attack dot** (180): the dot is where the attack goes. In third person, with the monster facing the camera or aside,
    it must still make sense; a monster attacks what is in front of it, and what it can hit is what the dot says.
+3a. **Young players** (182, with the notice of 178; young-players.md): under 18 no chat or voice either way, family
+   friendly and less gore on by themselves, a parent code that locks them; the notice at the entrance. Before the extra gore.
 3b. **Kills and gore** (181, with 164/165): torn in two shows guts and bones; a close shotgun blast bursts a head, not only
    knocks it off; the monster's moves and kills exact and convincing, hands meeting what they hold, no floating, sliding or
    popping. Looked at frame by frame.
