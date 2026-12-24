@@ -38,7 +38,7 @@ for (const t of ['barn', 'cabin']) {
     const m = (o.a + o.b) / 2, wd = o.b - o.a, sg = Math.sign(o.at), P = (d, s) => o.ax ? [s, o.at + sg * d] : [o.at + sg * d, s];
     let n = 0, got = 0, no = [];
     for (const h of [.86, 1, 1.14]) for (const [s0, s1] of [[0, 0], [.7, -.5], [-.7, .5]]) for (const way of [1, -1]) {
-      const a = P(1.7 * way, m + s0), b = P(-1.7 * way, m + s1); n++; if (E(`(()=>{const e=G.me,k=e.ht;const r=__walk(e,${JSON.stringify(a)},${JSON.stringify(b)});return r})()`)) got++; else no.push(`${h} ${s0} ${way}`);
+      /* (behind the one in the barn's left wall lies hay, 1.5 m in: solid since message 194) */ const D = d => d < 0 && t == 'barn' && o.side == 'left' ? -1.1 : d, a = P(D(1.7 * way), m + s0), b = P(D(-1.7 * way), m + s1); n++; if (E(`(()=>{const e=G.me,k=e.ht;const r=__walk(e,${JSON.stringify(a)},${JSON.stringify(b)});return r})()`)) got++; else no.push(`${h} ${s0} ${way}`);
     }
     ok(got == n, `${t} ${o.side}, ${wd.toFixed(2)} m wide: a person gets through ${got} of ${n}${no.length ? ' (not: ' + no.join('; ') + ')' : ''}`);
     if (t == 'barn') { const r = E(`__walk(${mon},${JSON.stringify(P(2.4, m))},${JSON.stringify(P(-2.4, m))})`), want = wd > 1.37; ok(!!r == want, `  the creature ${want ? 'gets through it' : 'does not'}`);
