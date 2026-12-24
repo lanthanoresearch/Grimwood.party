@@ -175,7 +175,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const A = e.ap || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;
-    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: e.gore || 0, uWet: skinState(e), uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
+    if (main) setU(P, {uPal: palOf(A), uTop: A.top, uBlood: (e.gore || 0) * goreK('skin'), uLess: lessGore() ? 1 : 0, uWet: skinState(e), uIris: irisOf(A), uLook: r.look || [0, 0, 1, 0], uFem: fem, uOut: OUTC[A.oc | 0] || OUTC[0]});
     /* hair, beard and brows grown on the head (17-hair) up to some way off; beyond that, and until they are ready, the
        skin's own painted ones */
     faceOf(e, A);
@@ -207,7 +207,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     const hair = part => { if (grown && !hide) withFur(P, K, e, F => drawHair(e, A, grown, F, main, d, HL.hs, HL.bd, HL.brows), part) };
     if (e.only >= 0) { body(); outfit(); continue }
     if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); outfit(); kit(); hair([2, 0, 0, 0]); continue }
-    if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); outfit(); continue }
+    if (e.headless && !lessGore()/* less gore: the head stays on, 80b-age */) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); outfit(); continue }
     if (e.torn) { setU(P, {uTorn: 1, uPart: [1, HUMSPLIT + .01, .05, 0]}); body(); outfit(); setU(P, {uTorn: -1, uPart: [-1, HUMSPLIT - .01, .05, 0]}); body1(); outfit(); /* (the near hands once, with the chest) */ setU(P, {uTorn: 0, uPart: [0, 0, 0, 0]}); kit(); hair(); continue }
     body(); outfit(); kit(); hair();
   } catch (x) { oops('person draw', x) }/* one figure that fails is skipped, never the rest (00-core) */

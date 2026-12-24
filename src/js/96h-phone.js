@@ -57,6 +57,7 @@ function phCan() {
 }
 /* take it out: 'type' (typing at once, or reading first when something new waits), 'up' (held, reading) */
 function phOpen(st) {
+  if (ageMinor()) return;
   const why = chatWhy(); if (why) { toast(why, 4); return }
   if (!phCan()) return;
   audioInit && audioInit();

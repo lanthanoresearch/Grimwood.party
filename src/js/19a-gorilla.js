@@ -31,7 +31,7 @@ void main(){
  if(uSh>0.){/* monster fur shells */float l=.082*smoothstep(.10,.5,cP.y)*(1.-smoothstep(.79,.86,abs(cP.x))*.8);float hd=smoothstep(1.85,1.95,cP.y);/* bare face: muzzle, cheeks, round the eyes; shorter, stiffer fur on the head */l*=1.-smoothstep(.16,.24,cP.z)*hd*(1.-smoothstep(2.13,2.2,cP.y)*.7);l*=1.-.35*hd;P.xyz+=vN*l*uSh*1.1+vec3(sin(uTime*1.7+cP.y*5.)*.006,-l*.75*uSh*uSh*(1.-.6*hd),0.);}
  vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;gl_Position=uVP*P;}`;
 const beastFS = () => `in vec3 vP,vN,vR;in vec4 vM;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16];uniform float uSh,uBlood,uEye,uRw;uniform sampler2D uNo;uniform vec4 uSee[3];
+uniform vec3 uPal[16];uniform float uSh,uBlood,uEye,uRw,uLess;uniform sampler2D uNo;uniform vec4 uSee[3];
 #define EDGE_K 2.6
 ${LIT}${GLN}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
@@ -53,7 +53,7 @@ void main(){
    /* wet: the muzzle and lips glisten, the hide has a greasy sheen in patches */float wet=smoothstep(2.0,2.12,p.y)*smoothstep(.16,.3,p.z);float gr=smoothstep(.55,.8,fb(p*4.+7.));R=mix(R-.14*gr,.1,wet);sp=mix(sp+.08*gr,.4,wet);A*=1.-.25*wet;}
   else if(Mm==11){A=uPal[11]*(.6+.6*v3(p*50.));R=.3;sp=.2;}else if(Mm==12){A=vec3(.028,.008,.007)*(.5+v3(p*70.));R=.22;sp=.2;}else if(Mm==8){/* eyeshine: the light comes back toward whoever looks at it */vec3 V=normalize(uCam-vP);float fa=max(dot(N,V),0.);A=vec3(.018,.012,.008);em=vec3(1.,.09,.035)*uEye*8.*(.3+.7*fa*fa)/* its eyes glow red while its sight is on */+vec3(.9,.8,.5)*pow(fa,40.)*1.5;R=.08;sp=.5;}
   {/* rim: fur edges catch the sky and lamps behind */vec3 V=normalize(uCam-vP);float ri=pow(1.-abs(dot(Ng,V)),3.);em+=vec3(.42,.46,.55)*uAmU*ri*(uSh>0.?.55*uSh:.25)*ao;}}
- if(gore){N=-N;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);A=mix(A,vec3(.34,.27,.2),smoothstep(.026,.018,length(p.xz+vec2(0,.05))));R=.2;sp=.15;g=vec3(f-.5);tr=0.;}
+ if(gore){N=-N;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);A=mix(A,vec3(.34,.27,.2),smoothstep(.026,.018,length(p.xz+vec2(0,.05))));R=.2;sp=.15;g=vec3(f-.5);if(uLess>.5){A=mix(vec3(.030,.017,.015),vec3(.058,.031,.027),f);R=.92;sp=.01;g*=.4;}tr=0.;}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);{A=mix(A,vec3(.040,.0028,.0022)*(.6+.8*v3(p*30.)),bl*.94);R=mix(R,.38,bl);sp=mix(sp,.06,bl);}
  g-=N*dot(g,N);N=normalize(N+g*.6);
  /* soaked by the rain (31c wxBody) */
@@ -91,7 +91,7 @@ function drawBeast(e, P, K, main, d) {
   try {
     if (K.bfr !== F) { K.bfr = F; if (K.LU) setU(F, K.LU); if (K.heat) setU(F, K.heat); setU(F, {uVP: K.vp}) }
     setU(F, {uB: CHNB >= BN ? e.rig.B : e.rig.B.subarray(0, CHNB * 16), uSh: 0});
-    if (main) setU(F, {uPal: PALM[e.skin || 0], uBlood: e.gore || 0, uEye: e.eye || 0, uSee: seeU(e), uRw: wxBody(e)});   // (uSee: see-through where it hides your target, 87-aim-dot)
+    if (main) setU(F, {uPal: PALM[e.skin || 0], uBlood: (e.gore || 0) * goreK('skin'), uLess: lessGore() ? 1 : 0, uEye: e.eye || 0, uSee: seeU(e), uRw: wxBody(e)});   // (uSee: see-through where it hides your target, 87-aim-dot)
     const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t, 0); ST.dc++; ST.tri += m.n / 3 };
     const head = !e.noHead && !(main && e === CAMV.hide), fine = main && d < 14 && MS.beastD;
     part(fine ? MS.beastD : MS.beast); if (head) part(fine ? MS.beastHD : MS.beastH);

@@ -156,13 +156,13 @@ function riseCam(dt) {
   if (t >= RISEL) { capHide(); skipBtn(false); resScene(G.R, false); return endStage(dt) }
   return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
 }
-/* the results' words; with two monsters they speak of both */
+/* the results' words; with more than one monster they speak of them all */
 const riseHead = R => lvHead(R) || modeHead(R) || (R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'The monsters bled out' : 'It bled out') : 'Dawn');
 function riseLine(R) {
   const ml = lvLine(R) || modeLine(R); if (ml) return ml;
   const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
   if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (!R.len ? two ? '. Then they were gone.' : '. Then it was gone.' : two ? '. At first light they left.' : '. At first light it left.');
-  if (R.w == 'people') return (two ? 'They killed both in ' : 'They killed it in ') + clk(R.t) + '. ' + (lvOut(R) == s ? s + (s == 1 ? ' walked out.' : ' walked out together.') : lvOut(R) + ' walked out.');
+  if (R.w == 'people') return (two ? 'They killed ' + (R.M.length > 2 ? 'all ' + (['', '', '', 'three'][R.M.length] || R.M.length) : 'both') + ' in ' : 'They killed it in ') + clk(R.t) + '. ' + (lvOut(R) == s ? s + (s == 1 ? ' walked out.' : ' walked out together.') : lvOut(R) + ' walked out.');
   return s + (s == 1 ? ' person' : ' people') + ' lived to see the sun.';
 }
 /* ground mist that thins as the sun gets up */

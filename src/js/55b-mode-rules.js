@@ -18,6 +18,32 @@ const setGoals = s => GOALS.includes(+(s && s.goals)) ? +s.goals : 4;
 /* the mode's own choice in a few words: '20 min', 'last 2 win', '4 objectives' ('' when it has none) */
 const ownTxt = s => ({len: () => lenTxt(setLen(s)), last: () => setLast(s) == 1 ? 'last one wins' : 'last ' + setLast(s) + ' win', goals: () => setGoals(s) + (setGoals(s) == 1 ? ' objective' : ' objectives'), flares: () => ['', 'flares near', '', 'flares far', 'flares very far'][setFlares(s)]/* (nothing to say when it is the usual) */}[modeOf(s).own] || (() => ''))();
 
+/* ---------- when the monsters wake (setup.wake, seconds) ----------
+   Never after half the night: whatever is asked for, a night of so many seconds plays with the longest of the waits
+   (WAKES) that is at most half of it. A night without a length (len 0) takes any of them; the public game counts to the
+   end it has on the clock. This is the one place that says so: the setup's row, a saved setup, what friends are told,
+   the start of a night, and coming back into one all ask here. */
+const wakesIn = len => WAKES.filter(w => !(len > 0) || w * 2 <= len);
+const wakeIn = (w, len) => { const L = wakesIn(len).filter(x => x <= (+w || 0)); return L.length ? L[L.length - 1] : 0 };
+/* a setup (SET, a preset, a lobby's cfg): its wait as its night will play it. SET.wake keeps what was asked for, so a
+   longer night brings it back */
+const setWake = s => setMon(s) ? wakeIn(s && s.wake, setLen(s) * 60) : 0;
+/* a night about to be played (startMatch): held to it whoever made it, changed in place */
+const wakeHold = s => { const w = s.ents && !s.ents.some(d => d.mon) ? 0 : wakeIn(s.wake, s.pub && +s.pub.end || s.len); if (s.wake !== w) s.wake = w; return s };
+
+/* ---------- how many monsters: none, one, two or three ----------
+   What was asked for (SET.mon, a lobby's cfg.mon) is kept; a mode that needs one (MODES[..].one: the hunt) plays with at
+   least one. Everything asks here. */
+const monNum = v => { v = Math.round(+(v ?? 1)); return v >= 0 ? min(v, MON_MAX) : 1 };
+const setMon = s => max(modeOf(s).one ? 1 : 0, monNum(s && s.mon));
+/* 'no monster', 'two tough monsters' (w: a word for them) */
+const monTxt = (n, w) => (['no', 'one', 'two', 'three'][n] || n) + (w ? ' ' + w : '') + (n > 1 ? ' monsters' : ' monster');
+/* tonight nothing is out there: a night set up without a monster (one that lost its monster is not one) */
+const noMon = () => !!(G.setup && G.setup.ents && !G.setup.ents.some(d => d.mon));
+/* Last man standing without a monster: what there is to outlast is the cold, and it keeps growing (55-modes coldRate), so
+   somebody is always the last. Someone alone from the start has nobody to outlast, and just walks. */
+const lastCold = () => modeId() == 'classic' && noMon() && G.inf && lastN() > 0;
+
 /* how far into the night things are, 0 to 1: an endless night grows as bold as a twenty-minute one, and stays so */
 const nightQ = () => clamp(G.t / (G.inf ? 1200 : G.len || 900));
 

@@ -129,7 +129,7 @@ const ACH = [];
   A('s_thread', 'surv', 'By a Thread', 'Survive a night badly hurt.', 'heart');
   A('s_limb', 'surv', 'Just a Scratch', 'Survive a night after losing a limb.', 'bandage');
   A('s_long', 'surv', 'The Long Night', 'Survive a night of 45 minutes or more.', 'hourglass');
-  A('s_two', 'surv', 'Double Trouble', 'Survive a night with two monsters.', 'claw');
+  A('s_two', 'surv', 'Double Trouble', 'Survive a night with two or more monsters.', 'claw');
   A('s_brutal', 'surv', 'No Mercy', 'Survive a night against a Brutal AI monster.', 'crown');
   A('s_grass', 'surv', 'Blend In', 'Stay hidden in tall grass while the monster passes close by.', 'grass');
   A('s_still', 'surv', 'Statue', 'Lie flat for a whole minute during a night.', 'sleep');
@@ -161,7 +161,7 @@ const ACH = [];
   A('m_climb', 'mon', 'Up a Tree', 'Climb a tree.', 'climb');
   A('m_climb25', 'mon', 'Canopy Dweller', 'Climb 25 trees.', 'climb', {c: 'climbs', n: 25});
   A('m_hide', 'mon', 'Thick Hide', 'See dawn as the monster after taking a beating.', 'heart');
-  A('m_pack', 'mon', 'Pack Hunter', 'Win a night as one of two monsters.', 'claw');
+  A('m_pack', 'mon', 'Pack Hunter', 'Win a night as one of two or more monsters.', 'claw');
 
   /* --- Exploration --- */
   A('e_rim', 'expl', 'The End of the World', 'Reach the rim where the world drops away.', 'rim');

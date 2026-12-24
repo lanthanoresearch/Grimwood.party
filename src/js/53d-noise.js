@@ -73,7 +73,7 @@ function noiseHeard(e, n) {
   if (!e.mon) {
     if (A.gz || A.nzT > T || A.threat && T - A.threat.t < 5) return;
     A.nzT = T + 5 + r01() * 6; if (n.k != 'fright' && r01() < .55) return;
-    A.gz = {p: [n.p[0], n.p[1] + .6, n.p[2]], t: 1.1 + r01() * .9}; if (n.k == 'fright') A.fear = min(1, A.fear + .07 * (1.4 - A.brave)); return;
+    A.gz = {p: [n.p[0], n.p[1] + .6, n.p[2]], t: 1.1 + r01() * .9}; if (n.k == 'fright' && !noMon()) A.fear = min(1, A.fear + .07 * (1.4 - A.brave)); return;
   }
   const W = wildMind(A), k = n.g;
   if (W.known.get(k) > T) return;                                                         // it knows those: only animals

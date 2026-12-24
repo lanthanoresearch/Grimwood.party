@@ -18,6 +18,8 @@ const artTubes = (gl, e) => `<path d="M12 9.200V4.500M8.500 4.500h7M2.300 11.500
 const artMan = (x, y, s, c = 'f') => `<g class="${c}" transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-15" r="3"/><path d="M-2.200 0-3-5.500l-1.500-.3V-10q0-1.700 1.700-1.700h5.600Q4.500-11.700 4.500-10v4.200L3-5.500 2.200 0z"/></g>`;
 /* the thing in the trees: long arms, high shoulders, two lit eyes */
 const artMon = (x = 0, y = 0, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="f" stroke-width="0" d="M12 1.800c2.100 0 3.400 1.600 3.300 3.800-.1 1.300-.5 2.300-1.100 3.100 3.300.4 5.500 1.500 6.300 4.400.7 2.800.4 5.500 1.200 8.700l-1.500-1.500-.3 2-1.200-2-1 1.500c.1-3.400-.2-5.600-1-7.400-.3 2.500-.7 5-.4 8h-2.500l-.7-4.500h-2.200l-.7 4.500H7.700c.3-3-.1-5.500-.4-8-.8 1.800-1.100 4-1 7.400l-1-1.500-1.200 2-.3-2-1.500 1.500c.8-3.200.5-5.900 1.200-8.700.8-2.900 3-4 6.300-4.400-.6-.8-1-1.800-1.100-3.100C8.600 3.400 9.900 1.800 12 1.800z"/><path class="e" stroke="#e8692b" stroke-width="1.700" d="m9.900 4.700 1.200.9M14.100 4.700l-1.200.9"/></g>`;
+/* nothing out there: only where it would stand, struck through */
+const ART_NOMON = `<g opacity=".38">${artMon()}</g><path class="e" stroke-width="2.200" d="M4 4l16 16"/>`;
 /* a pile of crates: how much there is, at a glance (none, 1, 3, 6, 10) */
 const artPile = n => { if (!n) return '<path stroke-dasharray="2.200 2.600" d="M8 13.500h8v7H8z"/>';
   const k = [0, 7, 6.4, 5.8, 5.6][n], h = [0, 7, 6.2, 5.6, 4.9][n]; let d = ''; for (let r = 0; r < n; r++) for (let i = 0; i < n - r; i++) d += `M${(12 - (n - r) * k / 2 + i * k + .4).toFixed(1)} ${(20.5 - r * h - h + .4).toFixed(1)}h${k - .8}v${h - .8}h${-(k - .8)}z`; return `<path class="f" stroke-width="0" d="${d}"/>` };
@@ -64,7 +66,7 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sRole: {h: S(run), e: S(A.dice), m: S(artMon())},
     /* alone the same three say what you play as: Hunted, Monster, Either */
     sWho: {rand: S(A.dice), me: S(A.person).replace('"ti"', '"ti fr"') + S(artMon()).replace('"ti"', '"ti al"'), pick: S('<path d="M9 12.500V5a1.600 1.600 0 0 1 3.200 0v6M12.200 11V9.500a1.500 1.500 0 0 1 3 0v2M15.200 11.500v-1a1.500 1.500 0 0 1 3 0V15c0 3.700-2 6-5.400 6-2.700 0-4-1.200-5.300-3.500l-2.400-4a1.400 1.400 0 0 1 2.300-1.500L9 14"/>'), ai: S('<rect x="6" y="6" width="12" height="12" rx="2.500"/><path d="M9.500 6V3M14.500 6V3M9.500 21v-3M14.500 21v-3M6 9.500H3M6 14.500H3M21 9.500h-3M21 14.500h-3"/><path class="ef" d="M9.200 11h1.300M13.500 11h1.300" stroke-width="2.200"/>').replace('"ti"', '"ti fr"') + S(run).replace('"ti"', '"ti al"')},
-    sMon: [, S(artMon()), wide(artMon(0, 2.500, .88) + artMon(15.500, 2.500, .88))],
+    sMon: [S(ART_NOMON), S(artMon()), wide(artMon(0, 2.500, .88) + artMon(15.500, 2.500, .88)), wide(artMon(0, 3.500, .84) + artMon(14, 3.500, .84) + artMon(28, 3.500, .84), 48)],
     sTough: [claws(1), claws(2), claws(3), S(A.skull)],
     sHard: [S('<path d="M3 11c2.500 3.300 5.500 5 9 5s6.500-1.700 9-5M6 14.500 4.500 17M12 16v2.800M18 14.500l1.500 2.500"/>'), S(A.eye), S('<path d="M2.500 9.500 21.500 9.500"/><path d="M3.500 9.500C5 15 8 17.500 12 17.500s7-2.500 8.500-8"/><path class="ef" d="M12 9.500v5a2.500 2.500 0 0 1 0-5z"/><circle class="e" cx="12" cy="12" r="2.500"/>'), S('<path class="ef" d="M3 7.500l7.800 5.300-5.300 2.700zM21 7.500l-7.800 5.300 5.300 2.700z"/>')],
     sVis: {1: S(A.people), 0: S(A.lock)},
@@ -104,14 +106,14 @@ function tileUp(g, A) {
   }
 }
 function setupArt() {
-  if (setupArt.on) return; setupArt.on = 1;
+  if (setupArt.on) return; setupArt.on = 1; partHeads();   // (94h-setup-parts)
   const L = setupArt.L = setupArtList(), M = setupMarks();
   { const a = $('amts').querySelector('.amtw'); if (!a) $('amts').insertAdjacentHTML('afterbegin', '<div class="f amth" aria-hidden="true"><span></span><div class="amtw">' + AMT_N.map(n => '<span>' + n + '</span>').join('') + '</div></div>') }   // the words of the five amounts once, over their columns
-  for (const g of document.querySelectorAll('#hostOnly .seg,#advO .seg,#roleRow .seg')) {
+  for (const g of document.querySelectorAll('#hostOnly .seg,#advO .seg,#roleRow .seg,#psec .seg')) {
     tileUp(g, L[g.id]);
     const n = g.parentNode.querySelector(':scope>span'); if (n && M[g.id]) n.insertAdjacentHTML('afterbegin', artSvg(M[g.id], 24, 24, 'tm'));
   }
-  for (const t of document.querySelectorAll('#hostOnly .tog,#advO .tog')) if (M[t.id]) t.insertAdjacentHTML('afterbegin', artSvg(M[t.id], 24, 24, 'tm'));
+  for (const t of document.querySelectorAll('#hostOnly .tog,#advO .tog,#psec .tog')) if (M[t.id]) t.insertAdjacentHTML('afterbegin', artSvg(M[t.id], 24, 24, 'tm'));
 }
 /* drawn once, when the page has loaded and before anyone can get here (lobbyUI asks too, for a page that opens in a lobby) */
 setTimeout(setupArt);
@@ -136,8 +138,8 @@ function toniteUI(c, o, max, who) {
     T.dataset.k = k; T.dataset.d = dark; T.dataset.w = wx; T.classList.add('sky');
     T.innerHTML = '<div class="tnp">' + skyArt(map) + '</div><div class="tnt"><b></b><span></span><span></span></div><div class="tnr"></div>';
   }
-  const M = MODES[c.mode] || MODES.classic, n = c.mon || 1, L = T.querySelectorAll('.tnt>*');
-  const say = [M.n, [ownTxt(c), (MAP_TYPES[map] || MAP_TYPES[1])[0]].filter(Boolean).join(' · ').replace(/^./, x => x.toUpperCase()), max + ' players · ' + (n == 1 ? 'one monster' : 'two monsters')];
+  const M = MODES[c.mode] || MODES.classic, n = setMon(c), L = T.querySelectorAll('.tnt>*');
+  const say = [M.n, [ownTxt(c), (MAP_TYPES[map] || MAP_TYPES[1])[0]].filter(Boolean).join(' · ').replace(/^./, x => x.toUpperCase()), max + ' players · ' + monTxt(n)];
   say.forEach((t, i) => { if (L[i].textContent != t) L[i].textContent = t });
   /* the night, the weather, how much there is, the bots: read from the tiles themselves */
   const am = amtAll(amtUp({...o})), R = [['Night', 'sDark', dark], ['Weather', 'sWx', wx], ['Gear', 'sAll', am], ['Bots', 'sComp', o.comp ?? 1]], rk = R.map(r => r[2]).join(), B = T.querySelector('.tnr');

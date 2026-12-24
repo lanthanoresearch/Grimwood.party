@@ -1,0 +1,50 @@
+/* ===== The parts of the setup: a card each, a heading that says what is chosen, a panel for each question (msg 217) =====
+   94h-setup-parts.js fills the headings and folds the cards where LOB_FOLD says so (its media query is the one here). */
+.osh{display:flex;align-items:center;gap:11px;width:100%;min-width:0;color:var(--ink);text-align:left;font:inherit}
+.osh:disabled{opacity:1}
+.osh .f{fill:currentColor}.osh .tm{flex:none;width:22px;height:22px;opacity:1;color:var(--em)}
+.osw{flex:1;min-width:0;display:flex;align-items:baseline;gap:4px 14px}.ost{flex:none}
+.osv{min-width:0;font:400 14px/1.25 var(--sans);color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.osc{display:none}
+/* one question, one panel: a line round it and a shade of its own, its name in full ink */
+.monr>.f,#psec>.f,#psec>.tog,#gsec>.f,#gsec>.tog,.mstr{padding:9px 11px 11px;border:1px solid rgba(236,229,214,.09);border-radius:8px;background:rgba(236,229,214,.045)}
+.lopts .monr>.f>span,.lopts #psec>.f>span,#amtRow>span{color:var(--ink)}
+.lopts #psec>.tog,.lopts #gsec>.tog{margin:0;padding-block:6px}
+.monr{gap:9px}
+.mstr{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding-block:5px;text-align:left;font-size:14px}
+.mstr small{flex:1;min-width:0;text-align:right;color:var(--dim);font-size:14px;line-height:1.2}.mstr svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* where the choices stand beside the name of the card, they say themselves what is chosen */
+@media (min-width:1080px) and (min-height:501px),(min-width:700px) and (max-width:899.98px) and (min-height:501px){
+ #modesec .osv,#mapsec .osv{display:none}#modesec .osh,#mapsec .osh{gap:8px}#modesec .osh .tm,#mapsec .osh .tm{width:20px;height:20px}
+}
+/* a tablet standing up: two cards beside each other have no room for it either */
+@media (min-width:700px) and (max-width:899.98px) and (min-height:501px){.osv{display:none}}
+/* the monsters' card on a wide screen: strength and power in the line of its heading */
+@media (min-width:1080px) and (min-height:501px){
+ #monsec{position:relative}#hostOnly>#monsec>.mstr{position:absolute;right:12px;top:8px;width:auto;min-height:40px;padding:0 12px;gap:8px}.mstr small{flex:none}
+ #hostOnly>#monsec>h3{min-height:30px;display:grid;align-items:center;padding-right:340px}
+ @container osec (max-width:760px){#monsec .osv{display:none}}
+}
+
+@media (min-width:900px) and (min-height:501px) and (max-height:860px){
+ #hostOnly{--land:47px}#hostOnly>section{padding:8px 12px 9px;gap:7px}#hostOnly #sMode>button{padding-block:5px}#hostOnly .monr>.f,#hostOnly>#psec>.f,#hostOnly>#gsec>.f{padding:6px 9px 8px}.monr>.f{gap:4px!important}
+ #hostOnly>#monsec>.mstr{top:2px;right:9px}
+}
+
+/* ---------- phones: the cards fold ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:699.98px){
+ #hostOnly>section>h3{margin:0 -9px}
+ .osh{min-height:52px;padding:6px 12px;border-radius:8px}
+ .osw{display:grid;gap:2px}.ost{font-size:19px;line-height:1.05}.osv{font-size:13px;line-height:1.2}
+ .osc{display:block;flex:none;width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+ .osh[aria-expanded=true] .osc{transform:rotate(180deg)}
+ .osh:active{background:rgba(232,105,43,.12)}.osh:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+ #hostOnly>section:not(.shut)>h3{border-bottom:1px solid rgba(236,229,214,.1)}
+ #hostOnly>section:not(.shut){border-color:rgba(236,229,214,.2)}
+ #hostOnly>section.shut{padding-bottom:0}#hostOnly>section.shut>:not(h3){display:none!important}
+ .monr>.f,#psec>.f,#psec>.tog,#gsec>.f,#gsec>.tog,.mstr{padding:8px 8px 9px}
+ #amtRow{padding-top:9px;border-top:1px solid rgba(236,229,214,.1)}
+ #hostOnly>section>:last-child{margin-bottom:0}
+ @container osec (max-width:345px){#sWake>button{font-size:13.500px}}
+}
+@media (prefers-reduced-motion:reduce){.osc{transition:none!important}}
