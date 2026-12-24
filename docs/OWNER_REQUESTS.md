@@ -723,6 +723,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **278.** "make another option when you're setting up a game where you can pick whether you want" / "to start full ammo or not, is what I meant."
 
+**279.** "The public game seems broken, like it's making me move when I'm not moving and crouching when you're not crouching. And then also go ahead and make the animations for hitting people harder, like more forceful, and they look more blunt instead of like a gentle swing or a like smooth stab. Like they can have some force to them."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

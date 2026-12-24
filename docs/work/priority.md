@@ -7,6 +7,7 @@
    flares; more things to find, by amount; machete, knife, spear, bat; start with any melee weapon.
    With it: **men and women have different stats** (msgs 134, 249): built (39-stats FEM_B), goes out in this release.
 2·. **Glitches of msg 271, first of all**: a person disappears when they pick up a shotgun; ragdolls fold onto themselves (legs on the chest, in the head), no weight in them.
+2··0. **The public game moves and crouches you by itself** (msg 279): found and mended before anything new (S/pub, fix/pub).
 2··a. **Msg 275**: in cutscenes everybody goes on stomping on the spot; the map does not work on phones.
 2··b. **Name tags** (msg 277): read only while kneeling with the tag in the hand; moving or doing anything else gets you up and lets go of it.
 2··. **Msg 274**: crawling people stay out of stumps and other things (the body bends, the clothes warp all over); blood only for hits and rips: none for freezing, little for a fall (that breaks bones).
@@ -32,6 +33,7 @@
 2a''''. **Voices** (msg 268): louder close by, fading with distance, and heard from farther off.
 2a'''''. **Animals** (msg 269): no shimmer or glow on deer and the others; they let you come closer before they run.
 2b'. **Fire burns whoever steps into it** (msg 272; with the fires, S/fires).
+2a'·'. **Hits with force** (msg 279): swings and stabs at people (and the monster) hard and blunt: a wind-up, a fast blow, a stop where it lands, the one hit thrown by it.
 2b. **Months of the year and a real winter** (with a Warmth stat of its own, msg 270: from points, clothes and body mass; warm enough = no fire needed) (msgs 138, 255, 257), right after the weapons: a month chosen or by the real date, bare
    trees, snow in places with tracks, ice, cold only then. Built in part on stream seasons.
    The cold shows itself without words and without blood: frost creeping in, breath, shivering (msg 258). Summer has none of it, ever.
