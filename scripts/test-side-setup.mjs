@@ -107,9 +107,9 @@ for (const [w, h] of [[844, 390], [390, 844], [1280, 720]]) { await p.setViewpor
 await E(`dlgClose(true);store.set('presets',[]);0`);
 /* each mode has its own choice and no other */
 await E(`menuScene();hostGame(1);0`);
-for (const [m, row] of [['classic', 'lastRow'], ['night', 'lenRow'], ['hunt', 'lenRow'], ['reach', ''], ['obj', 'goalRow']]) {
+for (const [m, row] of [['classic', 'lastRow'], ['night', 'lenRow'], ['hunt', 'lenRow,armRow'], ['reach', ''], ['obj', 'goalRow']]) {
   await E(`$('sMode').querySelector('[data-v=${m}]').click()`);
-  ok(await E(`['lenRow','lastRow','goalRow'].filter(i=>$(i).getBoundingClientRect().height).join()`) == row, `${m}: ${row || 'nothing to set'}`);
+  ok(await E(`['lenRow','lastRow','goalRow','armRow'].filter(i=>$(i).getBoundingClientRect().height).join()`) == row, `${m}: ${row || 'nothing to set'}`);
 }
 /* a thing to find, off and on; the picture of tonight follows */
 ok(await E(`openAdv();const b=$('opts').querySelector('[data-k=revolver]');b.click();const a=b.getAttribute('aria-pressed')=='false'&&SET.opt.items.revolver===false;b.click();closeAdv();a&&b.getAttribute('aria-pressed')=='true'`), 'a thing to find is switched off and on again');
@@ -121,9 +121,10 @@ await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');
 ok(await E(`document.activeElement.dataset.v`) == 'hunt', 'arrow keys move along a row', await E(`document.activeElement.outerHTML.slice(0,80)`));
 await p.keyboard.press('Enter'); ok(await E(`SET.mode`) == 'hunt', 'Enter chooses');
 await p.keyboard.press('ArrowDown'); ok(await E(`document.activeElement.parentNode.id`) == 'sLen', 'down goes to the choice that belongs to the mode', await E(`document.activeElement.parentNode.id`));
-await E(`padNav(1,0);0`); await p.keyboard.press('ArrowDown'); ok(await E(`document.activeElement.parentNode.id`) == 'sMap', 'and on to the lands, with a controller too', await E(`document.activeElement.parentNode.id`));
+await E(`padNav(1,0);0`); await p.keyboard.press('ArrowDown'); ok(await E(`document.activeElement.parentNode.id`) == 'sArm', 'in Hunt then to what everyone starts with', await E(`document.activeElement.parentNode.id`));
+await p.keyboard.press('ArrowDown'); ok(await E(`document.activeElement.parentNode.id`) == 'sMap', 'and on to the lands, with a controller too', await E(`document.activeElement.parentNode.id`));
 let seen = await J(`(()=>{const S=new Set();$('sMode').firstElementChild.focus();for(let i=0;i<40;i++){S.add(document.activeElement.parentNode.id);padNav(0,1)}return JSON.stringify([...S])})()`);
-ok(['sMode', 'sLen', 'sMap', 'sAll'].every(i => seen.includes(i)), 'down and down again reaches the rows one after another', seen);
+ok(['sMode', 'sLen', 'sArm', 'sMap', 'sAll'].every(i => seen.includes(i)), 'down and down again reaches the rows one after another', seen);
 /* quick: opening the setup and choosing never hold a frame up (the time in our own code and in laying the page out) */
 const ms = await J(`(()=>{const t=f=>{const a=performance.now();f();$('hostOnly').getBoundingClientRect();return performance.now()-a},L=[];for(let i=0;i<9;i++)L.push(t(()=>$('sMap').querySelector('[data-v="'+i%5+'"]').click()));return JSON.stringify(L.sort((a,b)=>a-b)[0])})()`);
 console.log(`info  a tap on a tile: ${ms.toFixed(1)} ms on this machine`); ok(ms < 40, 'a tap on a tile is quick', ms);
