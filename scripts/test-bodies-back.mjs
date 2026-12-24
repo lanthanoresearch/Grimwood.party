@@ -43,7 +43,11 @@ ok(c.gibs == a.gibs, 'cut limbs still there (' + c.gibs + ')');
 await E(`{const me=G.me;me.lastHow='claw';killH(me,'claw',1);me.deadT=3;CAMV.force=null}0`);
 for (let i = 0; i < 3; i++) await E(`{G.me.deadT=3;T0+=.05;draw(.05)}0`);
 const w = await E(`JSON.stringify({w:watching(),see:!!CAMV.see,near:CAMV.nearR,name:$('spName').textContent,who:CAMV.who!=G.me.id})`).then(JSON.parse);
-ok(w.w && !w.see && w.near < 1.2, 'watching another: nothing is cut away to show them ' + JSON.stringify(w));
+ok(w.w && !w.see && w.near < 1.2, 'watching: nothing is cut away to show them ' + JSON.stringify(w));
+/* the next one: their name, nothing about how they are */
+for (let i = 0; i < 2; i++) await E(`{specGo(1);G.me.deadT=3;T0+=.05;draw(.05)}0`);
+const n = await E(`{const e=G.ents.find(x=>x.id==CAMV.who);JSON.stringify({other:e.id!=G.me.id,shown:!$('spName').hidden,text:$('spName').textContent,see:!!CAMV.see,want:e.mon?monName(e.skin||0,2):cleanName(e.name)})}`).then(JSON.parse);
+ok(n.other && n.shown && n.text == n.want && !n.see, 'another one: only their name is shown ' + JSON.stringify(n));
 ok(!errs.length, 'no page errors ' + errs.slice(0, 3).join(' | '));
 await b.close();
 console.log(bad ? 'bodies back: ' + bad + ' FAILED' : 'bodies back ok'); process.exit(bad ? 1 : 0);
