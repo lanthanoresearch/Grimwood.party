@@ -22,6 +22,9 @@ const NEWS = [
     'Running downhill you get faster and faster. When your arms fly out and the view rocks, slow down, or you go head over heels.',
     'Running along the side of a hill is where you can turn an ankle, but only with poor footing. Uphill is just slower.',
     'People trip much less often, and with points in footing almost never. Whoever does trip falls flat on their face instead of flying through the air.',
+    'Rain stays out of rooms, cars and silos. Where the monster broke a roof open, it pours in.',
+    'Voices are louder close by, fade with distance and carry twice as far.',
+    'Deer and other animals no longer glow or shimmer, and let you come much closer before they run.',
     'Nobody gets cold or freezes to death any more. The cold comes back with the winter woods, and only there.'
   ]},
   {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [
