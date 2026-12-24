@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24x', date: '2026-12-24', title: 'Look up', items: [
+    'Nothing on the screen points the way any more. Flares burn bright red on the ground under a tall column of smoke.',
+    'Every task has a lamp and a column of blue smoke over it. Deep among the trees you see little of it: find open ground, or climb.',
+    'What you are after is said for a few seconds, then the screen is yours.'
+  ]},
   {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
     'Fixed: on many phones the map at the end of a night froze the whole page. Play again and Leave answer at once now, while the map is still being drawn.',
     'Keep hurting your own people when it clearly is no accident, and they turn on you and beat you down. One stray blow or shot is forgiven, and so is a lot more while the monster is close.',
