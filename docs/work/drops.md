@@ -2,6 +2,16 @@
 
 Verbatim words: docs/OWNER_REQUESTS.md, message 227. Goes with rescue.md (159) and hard-find.md (155 to 161). No marker on the screen for any of it.
 
+## 0. As decided in message 230 (goes before everything below)
+- Nothing hangs in the sky by itself: no rocket over the flares, no beam over the tasks. Flares burn on the ground, smoke goes up.
+- Escape: a helicopter round the drop zone (the flares) with a spotlight along the ground. Now and then it leaves, or crosses the whole map fast, and comes back:
+  where it comes from and goes to is the clue.
+- Objectives: only smoke and lights on the ground, no helicopter flying about. Samples are collected and brought to one drop zone, the same kind of place
+  (flares, red smoke, the helicopter standing or hovering there), near the start and easy to find. When the last sample is there, the night is won; people need not be there.
+- Everybody starts with a flare gun: 3 shots, can be filled up to 3 again from flare shells found about. It shoots a big white flare very high that burns some seconds
+  and lights the woods: to find each other, to point, to show a place. Everybody sees it, the monster too.
+- Hand flares: thrown on the ground, burn red and very bright. Start with one, more lie about.
+
 ## 1. The helicopter
 - Flies in from the edge of the woods now and then (first within a few minutes, then every 4 to 7), heard long before it is seen: rotor that grows, chop
   when it banks. Navigation lights, and a searchlight that sweeps the ground under it and lights trees, people and the monster for real.
