@@ -6,6 +6,12 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24u', date: '2026-12-24', title: 'Mind your feet', items: [
+    'Running along or down a steep slope can twist your ankle, send you sliding or throw you flat on your face. Walk it, or put points in footing. Uphill you are just slower.',
+    'Every point in stamina shows now: with the most you run about twice as long as with the least.',
+    'The monster breaks a wall or a chair only when it really hits it, not before it gets there.',
+    'It no longer swings to and fro in front of doors and holes. It comes straight through.'
+  ]},
   {id: '2026-12-24x', date: '2026-12-24', title: 'Look up', items: [
     'Nothing on the screen points the way any more. Flares burn bright red on the ground under a tall column of smoke.',
     'Every task has a lamp and a column of blue smoke over it. Deep among the trees you see little of it: find open ground, or climb.',
@@ -16,7 +22,7 @@ const NEWS = [
     'Custom amounts of things: always there as the last choice, set in a pop-up, and never forgotten when you pick another one.',
     'No monster, one, two or three of them. And it never sleeps longer than half the night.'
   ]},
-  {id: '2026-12-24q', date: '2026-12-24', title: 'For every age', items: [
+  {id: '2026-12-24s', date: '2026-12-24', title: 'For every age', items: [
     'When you first open the game it asks one thing: are you 18 or older?',
     'Under 18 there is no chat, no voice and no messages, rude words stay hidden, and there is less blood and gore.',
     'Parents can set the game up for their child, with a code of their own: at the start, or in Settings, Account.',
