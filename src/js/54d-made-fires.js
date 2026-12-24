@@ -229,6 +229,14 @@ function mfWood(props, p, y, seed, n, k, burnt) {
     props.push({m: 'stick' + (floor(g * 97) + i) % STICKS, p: madd(b, d, l * .2), q: dirQ(d), s: [th, th, l], ts: 1});
   }
 }
+/* no undergrowth in a fire: what grew there is trodden flat while somebody makes one, and burnt away for good (30-render, 53-sense).
+   0 gone .. 1 as it was; o: a plant of the ground (20-world tile) */
+const MFB = {t: null, su: null, L: []};
+function mfPlant(o) {
+  if (MFB.t !== G.t || MFB.su !== G.setup) { MFB.t = G.t; MFB.su = G.setup; MFB.L = mfAll().map(f => [f.p[0], f.p[2], 1]); for (const e of G.ents) if (e.use && e.use.k == 'mkfire' && e.useP) MFB.L.push([e.useP[0], e.useP[2], smooth(0, .2, e.use.t / (e.use.len || 4))]) }
+  let k = 1; if (!MFB.L.length || o[0] == 4) return k; const U = UG_H[o[0]], r = .45 + (U ? U[1] * o[4] * .8 : 0);
+  for (const b of MFB.L) if (abs(b[0] - o[1]) < r && abs(b[1] - o[3]) < r && hypot(b[0] - o[1], b[1] - o[3]) < r) k = min(k, 1 - b[2]); return k;
+}
 /* everything of them in the picture (85 draw; flame: its own drawing of a flame) */
 function mfDraw(cam, LC, parts, dt, props, flame) {
   const low = typeof QUAL == 'object' && Q === QUAL.low;
@@ -279,7 +287,7 @@ function madeFireMeshes() {
   k.tube([[-.020, .0350, -.012], [-.021, .0400, -.004], [-.019, .0405, .005], [-.021, .0355, .013]], [.0030, .0085, .0080, .0025], 5, L.ROCK, {ur: 1, cap: L.ROCK});
   const r = rng(88); for (let i = 0; i < 9; i++) { const x = -.022 + r() * .044, y = .018 + r() * .006, a = (r() - .5) * .9, l = .014 + r() * .020; k.tube([[x, y, .050], [x + a * l * .5, y + .004, .052 + l * .6], [x + a * l, y + .002 - r() * .010, .052 + l]], [.0014, .0012, .0004], 3, 29, {ur: 1}) }
   const m = new Mesh(), R = 16, q = rng(71), V = []; for (let i = 0; i < R; i++) V.push(.33 + q() * .13);
-  m.tube([[0, -.05, 0], [0, .004, 0], [0, .022, 0], [0, .030, 0]], [.46, .40, .24, .05], R, D, {ur: 1, cap: D, flare: (t, a) => .82 + .34 * V[((round(a / TAU * R) % R) + R) % R] / .46});
+  const rim = (j, w) => (t, a) => 1 + w * (V[((round(a / TAU * R) + j) % R + R) % R] - .395) / .065; m.tube([[0, -.05, 0], [0, .003, 0], [0, .012, 0]], [.60, .52, .30], R, L.DIRT, {ur: 1, cap: L.DIRT, flare: rim(5, .20)}); m.tube([[0, -.03, 0], [0, .008, 0], [0, .022, 0], [0, .030, 0]], [.40, .37, .24, .05], R, D, {ur: 1, cap: D, flare: rim(0, .26)});
   for (let i = 0; i < 6; i++) { const a = i * 1.05 + q() * .5, o = .30 + q() * .08, l = .12 + q() * .10; m.tube([[cos(a) * o, .028, sin(a) * o], [cos(a + .2) * (o - l), .045, sin(a + .2) * (o - l)]], [.018 + q() * .008, .012], 6, i % 3 ? D : L.DEAD, {ur: 1, cap: D}) }
   for (let i = 0; i < 14; i++) { const a = q() * TAU, o = q() * .24, z = .012 + q() * .016; box(m, [cos(a) * o, .030, sin(a) * o], [z, z * .7, z * .8], rotYXZ(q() * 3, q(), q()), i % 4 ? D : 24) }
   for (let i = 0; i < 6; i++) { const a = q() * TAU, o = .06 + q() * .22, w = .03 + q() * .03; m.tube([[cos(a) * o, .010, sin(a) * o], [cos(a) * o, .031 - o * .03, sin(a) * o]], [w, w * .5], 7, 20, {ur: 1, cap: 20}) }

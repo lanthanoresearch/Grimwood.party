@@ -75,7 +75,7 @@ function senseCover(p, ht) {
     const X = (tx + i) * TL, Z = (tz + j) * TL;
     if (p[0] < X - 2 || p[0] > X + TL + 2 || p[2] < Z - 2 || p[2] > Z + TL + 2) continue;
     for (const o of tile(tx + i, tz + j).o) {
-      const U = UG_H[o[0]]; if (!U) continue;
+      const U = UG_H[o[0]]; if (!U || mfPlant(o) < .5) continue;
       const r = U[1] * o[4] + .45, d = hypot(o[1] - p[0], o[3] - p[2]);
       if (d < r) { const w = (1 - d / r) * .75; s += w; hs += w * U[0] * o[4] }
     }

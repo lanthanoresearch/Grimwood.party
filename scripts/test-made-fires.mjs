@@ -49,7 +49,7 @@ ok('it warms', J('warmAt(me)') == 2); ok('six metres off too, ten not', J(`[warm
 ev('have(0,0,1);0'); ok('a torch is lit at it', act() == 'relight'); step(70, {use: 1}); ok('and is full', J('[me.lt.lit,me.lt.fuel>300]').join() == '1,true');
 ok('it lights the ground for the eyes of the AI', J('mfLit(me.pos)') > .5 && J('mfLit(add(me.pos,[60,0,0]))') == 0); ok('and is a light of the night', J('nightLights().some(l=>l.r==MKF.R&&dist2(l.p,mfAll()[0].p)<.1)'));
 ok('heals like a campfire', J(`(()=>{const h=p=>{const e={...me,pos:p,life:20,hurtT:-99,wound:[0,0,0,0],state:'ok',regen:0};healthStep(e,1,false);return e.life};return h(add(mfAll()[0].p,[1.5,0,0]))>h(add(mfAll()[0].p,[60,0,0]))})()`) === true);
-ev(`me.life=100;me.pos=[...mfAll()[0].p];have(0,0);0`); step(45); const lf = J('me.life'); ok('standing in it burns', lf < 97 && lf > 60, lf.toFixed(0)); ev('put(P0);me.life=100;0'); step(40); ok('beside it does not', J('me.life') > 99);
+ev(`me.life=100;me.pos=[...mfAll()[0].p];have(0,0);0`); step(45); const lf = J('me.life'); ok('standing in it burns', lf < 97 && lf > 60, lf.toFixed(0)); ev('put(P0);me.life=100;me.brn=me.brx=0;0'); step(40); ok('beside it does not', J('me.life') > 99);
 
 /* ---- where not ---- */
 const why = () => ev('mfNo(me,mfSpot(me))');
@@ -116,4 +116,5 @@ const kept = JSON.stringify(J('mfKeep()')); T.ev(`mfKept(${kept});G.t=5000;0`); 
 clear(); ev('for(let i=0;i<20;i++){mfLight([i*4,0,0],1);if(i<3){mfAll().at(-1).end=G.t-200;mfAll().at(-1).out=G.t-100}}0');
 ok('twelve at most', J('mfAll().length') == 12); ok('the cold ones go first', J('mfAll().every(f=>mfState(f)==2)'));
 ok('a new night begins without any', J('(()=>{const s=G.setup;G.setup={...s};const n=mfAll().length;G.setup=s;return n})()') === 0);
+ev('mfAll().length=0;0'); { const q = J(`(()=>{const P=mfSpot(me),o=[10,P[0]+.3,0,P[2],.6];const o2=[1,P[0]+.2,0,P[2],.5],a=mfPlant(o2);MFB.t=null;const f=mfLight(P,0);MFB.t=null;const b=mfPlant(o2),c=mfPlant([1,P[0]+9,0,P[2],.5]);mfAll().length=0;MFB.t=null;return[a,b,c]})()`); ok('nothing grows in a fire', q.join() == '1,0,1', q.join()) }
 console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);
