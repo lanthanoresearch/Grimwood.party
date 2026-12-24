@@ -85,7 +85,7 @@ async function way(kind) {
     for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', {type, x: 600, y: 260, button: 'back', buttons: type == 'mousePressed' ? 8 : 0, clickCount: 1}); await wait(80); await is(`paused&&!$('pause').hidden`, 'the side button opens the menu'); await press('#bRes', 'Go on');
   }
   /* dead: the others */
-  await E(`(()=>{const h=G.me;h.state='dead';h.hp=0;h.deadT=3;h.how='bled'})();0`); await N(4); await E(`hud(.03);0`); await wait(60); const w0 = await E('CAMV.who');
+  await E(`(()=>{const h=G.me;h.state='dead';h.hp=0;h.deadT=3;h.how='bled'})();0`); await N(4); await E(`hud(.03);specHud();/* (part of drawing, and nothing is drawn here) */0`); await wait(60); const w0 = await E('CAMV.who');
   if (touch) await press('#spN', 'the arrow to the next person'); else await p.mouse.click(700, 300);
   await N(3); ok(await E('CAMV.who') != w0, kind + ': dead, and on to the next person');
   /* the results, and again */

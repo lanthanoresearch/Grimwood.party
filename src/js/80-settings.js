@@ -60,7 +60,7 @@ const setNote=t=>el('p','dim note',t);
 const KEYNM={ShiftLeft:'Left Shift',ShiftRight:'Right Shift',ControlLeft:'Left Ctrl',ControlRight:'Right Ctrl',AltLeft:'Left Alt',AltRight:'Right Alt',MetaLeft:'Left Meta',MetaRight:'Right Meta',CapsLock:'Caps Lock',Slash:'/',Backslash:'\\',Quote:"'",Semicolon:';',Comma:',',Period:'.',BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'=',Backquote:'`',PageUp:'Page up',PageDown:'Page down',NumpadEnter:'Num Enter'};
 const keyName=c=>!c?'Not set':KEYNM[c]||c.replace(/^Key|^Digit/,'').replace(/^Arrow(.*)/,(m,d)=>'Arrow '+d.toLowerCase()).replace(/^Numpad/,'Num ');
 /* full screen, and which way up the game is: 81-screen-turn.js */
-function openSet(tab){setTab=tab||setTab;if(!setTabs().some(t=>t[0]==setTab))setTab='game';$('set').hidden=false;drawSet();gearSync();if(DEV!='touch')setTimeout(()=>{const b=$('tabs').querySelector('[aria-selected=true]');b&&b.focus({preventScroll:true})},30)}
+function openSet(tab){setTab=tab||setTab;if(!setTabs().some(t=>t[0]==setTab))setTab='game';$('set').hidden=false;drawSet();gearSync();/* the focus is on the tab at once; later only if it got lost, never away from where somebody has moved to meanwhile */if(DEV!='touch'){const f=()=>{const b=$('tabs').querySelector('[aria-selected=true]');b&&b.focus({preventScroll:true})};f();setTimeout(()=>{if(!$('set').hidden&&!$('set').contains(document.activeElement))f()},30)}}
 /* which part of the controls is showing: 'gen' (for everything) or one way to play */
 let ctlTab=null;
 /* the categories, each with its icon, and what each one is for (the line under the list until you touch an option) */

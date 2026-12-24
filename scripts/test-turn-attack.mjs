@@ -112,11 +112,12 @@ if (!ONLY || ONLY == 'cancel') {
       /* the pose eases back: the fists come down over a few tenths of a second, no frame throws them */
       const e = await J(g, `(()=>{__clear();const m=G.me;__step(5);useDown();__step(24);const up=m.rig.w.haL[1]-m.pos[1];cancelLoad();let mx=0,p=[...m.rig.w.haL];__step(18,()=>{const q=m.rig.w.haL;mx=max(mx,dist(q,p));p=[...q]});return {up,dn:m.rig.w.haL[1]-m.pos[1],mx,cx:m.anim}})()`);
       ok(e.up > 2.6 && e.dn < 1.8 && e.mx < .75 && !e.cx, `the raised fists come down gently (from ${e.up.toFixed(1)} m to ${e.dn.toFixed(1)} m, at most ${e.mx.toFixed(2)} m a frame)`);
-      /* controller: B calls off a leap and does not crouch; with nothing loading it crouches */
+      /* controller: the right stick pressed in calls off a leap and does not roar; with nothing loading it roars. B is only for how
+         low you are (owner message 284), also while something loads */
       const p = await J(g, `(()=>{__clear();const m=G.me,B=Array.from({length:17},()=>({pressed:false,value:0})),pad={id:'t',connected:true,buttons:B,axes:[0,0,0,0]},f=globalThis.navigator;globalThis.navigator={getGamepads:()=>[pad]};setDev('pad',true);DEV='pad';
-        const press=(i,v)=>{B[i]={pressed:v,value:+v}},go=n=>{for(let i=0;i<n;i++){padPoll(1/30);__step(1)}};go(2);press(0,true);go(20);const ch=m.charge;press(1,true);go(1);press(1,false);go(2);const cr=!!IN.cr;press(0,false);let air=0;for(let i=0;i<20;i++){go(1);if(!m.ground)air=1}
-        press(1,true);go(1);press(1,false);go(1);const cr2=!!IN.cr;globalThis.navigator=f;DEV='kb';IN.cr=0;return {ch,cr,air,cr2}})()`);
-      ok(p.ch > .5 && !p.air && !p.cr && p.cr2, 'controller: B calls off a loaded leap without crouching; with nothing loading it crouches');
+        const press=(i,v)=>{B[i]={pressed:v,value:+v}},go=n=>{for(let i=0;i<n;i++){padPoll(1/30);__step(1)}};go(2);press(0,true);go(20);const ch=m.charge;let rr=0;press(11,true);go(1);rr=m.roarT>0;press(11,false);go(2);rr=rr||m.roarT>0;const cr=!!IN.cr;press(0,false);let air=0;for(let i=0;i<20;i++){go(1);if(!m.ground)air=1}
+        press(1,true);go(1);press(1,false);go(1);const cr2=!!IN.cr;globalThis.navigator=f;DEV='kb';IN.cr=0;return {ch,cr,air,cr2,rr:!!rr}})()`);
+      ok(p.ch > .5 && !p.air && !p.cr && !p.rr && p.cr2, 'controller: the right stick pressed in calls off a loaded leap and does not roar; B crouches');
     }
     const free = await J(g, `(()=>{const o=[],k0=S.kbl;for(const k in KBL){S.kbl=k;for(const t of bindsOf('kb','cancel'))if(t&&bindClash('kb','cancel',t).length)o.push(k)}S.kbl=k0;return {o,named:!!ACT.cancel.n,ptt:bindsOf('kb','talk')[0]}})()`);
     ok(!free.o.length && free.named && free.ptt != 'Tab', 'the cancel key is free in every ready-made layout and has a name in the settings');

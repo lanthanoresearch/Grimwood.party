@@ -6,7 +6,7 @@
    run, crouch, aim: true is a tap on and a tap off (47-input-modes);
    dzm, dzl the dead zones of the walking and the looking stick, trig how far a trigger goes before it counts, swap which
    stick walks (null: as the layout has it) */
-const CTL0 = {s: 1, y: 1, a: .6, i: false, ks: 1, run: false, crouch: false, aim: false, dzm: .17, dzl: .17, trig: .12, swap: null};
+const CTL0 = {s: 1, y: 1, a: .6, i: false, ks: 1, run: false, crouch: false, aim: false, dzm: .25/* a clearer push: a worn one walked by itself */, dzl: .17, trig: .12, swap: null};
 const ctlDef = (k, d) => k == 'crouch' ? d == 'touch' : CTL0[k];
 const ctlOf = (k, d = DEV) => (S.dv && S.dv[d] || {})[k] ?? ctlDef(k, d);
 function ctlSet(k, d, v) { const o = {...(S.dv || {})[d]}; if (v == null || v === ctlDef(k, d)) delete o[k]; else o[k] = v; S.dv = {...S.dv, [d]: o}; saveAll() }

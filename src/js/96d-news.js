@@ -7,6 +7,8 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2026-12-24zg', date: '2026-12-24', title: 'Your controls, your way', items: [
+    'On a controller, one button goes from standing to crouching to crawling and back up. One press, one step.',
+    'A worn stick that does not come back to its middle no longer walks you.',
     'Settings, Controls: put anything on any key, mouse button, wheel turn or controller button. Everything takes two. Keys you had changed before are still yours.',
     'Pick a key that is taken and the game asks: trade places, or use it for both. One arrow puts a row back, one button puts everything back.',
     'Mouse, controller and touch each have their own look speed now, with up and down, aiming, flip, and hold or tap for run, crouch and aim.',
