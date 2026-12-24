@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24k', date: '2026-12-24', title: 'Nobody vanishes', items: [
+    'Fixed: people the monster grabbed or killed could disappear on other players\' screens, and watching them showed only black.',
+    'Night vision has no white spot in the middle any more.',
+    'Goggles go on and off: Q, their own button on a touch screen, or a tap of the head button on a controller. They are off once you are dead.'
+  ]},
   {id: '2026-12-24j', date: '2026-12-24', title: 'Nothing on wheels is safe', items: [
     'The monster takes old pickups apart: the tailgate, the bumper, the front wings, and the cab caves in.',
     'Tractors lose their exhaust and their mudguards.'
