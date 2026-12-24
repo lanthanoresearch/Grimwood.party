@@ -1,9 +1,9 @@
 // Setting up a game, on every screen (owner messages 142 to 145): every choice can be brought into view and really be hit,
 // nothing lies on top of anything, no word runs out of its button, nothing is wider than the screen, no text under 12px and
-// no button under 40px, and there is no stepper: all the values of a choice are there at once. Alone, with friends and as
+// no button under 40px, and there is no stepper: all the values of a choice are there at once. No large empty area is left anywhere. Alone, with friends and as
 // somebody who joined, in the setup and in Advanced options; then taps, arrow keys and a controller change things, and each
 // mode shows only the choice that belongs to it.
-// Usage: node scripts/test-side-setup.mjs [outDir] [sizes=844x390,...]   (after node scripts/build.mjs)
+// Usage: node scripts/test-side-setup.mjs [outDir] [sizes=844x390,... or sizes=holes: only the empty areas, or sizes=holes,1280x720]   (after node scripts/build.mjs)
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -20,7 +20,7 @@ const E = s => p.evaluate(s => window.__E(s), s), J = s => E(s).then(JSON.parse)
 await E(`Net.tr=()=>{};if(!$('warn').hidden)$('warn').hidden=true;0`);
 /* no movement while measuring */
 await p.addStyleTag({content: '*,*::before,*::after{animation:none!important;transition:none!important}'});
-const SIZES = [[844, 390], [844, 340], [740, 300], [667, 331], [568, 270], [932, 430], [390, 844], [360, 640], [820, 1180], [1280, 720], [1920, 1080]].filter(s => !only || only.split(',').includes(s.join('x')));
+const SIZES = [[844, 390], [844, 340], [740, 340], [740, 300], [667, 331], [568, 270], [932, 430], [390, 844], [360, 640], [820, 1180], [1180, 820], [1280, 720], [1920, 1080], [2560, 1440]].filter(s => !only || only.split(',').includes(s.join('x')));
 /* every control inside `root`: scrolled to, is it what a finger lands on, near its top and near its bottom? */
 const AUDIT = root => J(`(() => { const bad = [], R = $('${root}'); let n = 0;
   const see = e => e.getBoundingClientRect().width && !e.closest('[hidden]') && getComputedStyle(e).visibility != 'hidden';
@@ -32,7 +32,7 @@ const AUDIT = root => J(`(() => { const bad = [], R = $('${root}'); let n = 0;
   const T = document.createTreeWalker(R, NodeFilter.SHOW_TEXT), D = document.createRange();
   while (T.nextNode()) { const t = T.currentNode, e = t.parentElement; if (!t.textContent.trim() || !see(e) || e.closest('svg')) continue; const f = parseFloat(getComputedStyle(e).fontSize), s = t.textContent.trim().slice(0, 24);
     if (f && f < 12) bad.push('"' + s + '" is ' + f + 'px'); if (!f) continue;
-    const box = e.closest('.tl>button,.tog,.advb,.f,.mown,.mmb,.big,.sm,.osec'); if (!box || getComputedStyle(e).textOverflow == 'ellipsis' || getComputedStyle(e).webkitLineClamp != 'none') continue;
+    const box = e.closest('.tl>button,.tog,.advb,.f,.mown,.big,.sm,.osec'); if (!box || getComputedStyle(e).textOverflow == 'ellipsis' || getComputedStyle(e).webkitLineClamp != 'none') continue;
     D.selectNodeContents(t); const r = D.getBoundingClientRect(), q = box.getBoundingClientRect(); if (r.left < q.left - .5 || r.right > q.right + .5 || r.top < q.top - 2 || r.bottom > q.bottom + 2) bad.push('"' + s + '" runs out of its box by ' + Math.max(q.left - r.left, r.right - q.right, r.bottom - q.bottom).toFixed(1));
     /* (and clear of the frame of the chosen one, 2px wide: not cramped against it) */
     else if (box.matches('.tl>button') && parseFloat(getComputedStyle(e).opacity) && Math.min(r.left - q.left, q.right - r.right) < (box.closest('.sym,.pic') && !box.closest('#roleRow') ? 5 : 3.4)) bad.push('"' + s + '" is ' + Math.min(r.left - q.left, q.right - r.right).toFixed(1) + 'px from the edge of its button') }
@@ -53,7 +53,7 @@ const SETUP = {
   'who joined': `LB.host=false;LB.cfg={...lobCfg(),name:"Maple's night"}`,
 };
 for (const who of Object.keys(SETUP)) {
-  await E(`menuScene();${SETUP[who]};if($('monMore').hidden)$('bMon').click();lobbyUI();0`);
+  await E(`menuScene();${SETUP[who]};lobbyUI();0`);
   for (const [w, h] of who == 'who joined' ? SIZES.filter(s => [390, 932, 1280].includes(s[0])) : SIZES) {
     await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(150);
     /* the modes whose own choice is widest, then the others: the last one stays for the picture */
@@ -65,7 +65,7 @@ for (const who of Object.keys(SETUP)) {
     if (out) await p.screenshot({path: `${out}/${who.replace(' ', '-')}-${w}x${h}-adv.png`});
     await E(`closeAdv();0`);
   }
-  if (who == 'who joined') { ok(await E(`[...$('hostOnly').querySelectorAll('section button:not(#bMon)'),...$('advO').querySelectorAll('section button')].every(b=>b.disabled)&&!$('roHint').hidden&&$('bGo').hidden`), 'somebody who joined sees it all, changes nothing, and it says whose it is'); break }
+  if (who == 'who joined') { if (only) break; ok(await E(`[...$('hostOnly').querySelectorAll('section button'),...$('advO').querySelectorAll('section button')].every(b=>b.disabled)&&!$('roHint').hidden&&$('bGo').hidden`), 'somebody who joined sees it all, changes nothing, and it says whose it is'); break }
   /* a real finger, sideways and upright: the last choice in the list, and one of the things to find */
   for (const [w, h] of [[844, 390], [390, 844]]) {
     await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(150);
@@ -75,6 +75,36 @@ for (const who of Object.keys(SETUP)) {
     ok(await E(`$('bAdv').parentNode.id`) == (h < 500 ? 'sideBt' : 'hostOnly') && await E(`$('bGo').getBoundingClientRect().bottom <= innerHeight`), `${who}, ${w}x${h}: Advanced options and Start are where they belong`);
   }
 }
+/* Balanced: no large empty area is left between or under the parts (owner message 154: "gaps ... it is not balanced"). The
+   window from under its header to its bottom edge, in cells of 10 px: a cell with a button, a picture or words in it is
+   full. The largest empty rectangle is at most a sixth of the window. And where the choices stand beside the people, the
+   two columns end at about the same height. In every mode, alone and with 2, 5 and 8 people, with none to three monsters. */
+const HOLE = id => J(`(() => { const R = $('${id}'), W = innerWidth, H = innerHeight, C = 10, card = R.querySelector('.card').getBoundingClientRect(), top = R.querySelector('header').getBoundingClientRect().bottom, nx = Math.floor(W / C), ny = Math.floor(H / C), g = Array.from({length: ny}, () => new Uint8Array(nx));
+  const put = r => { if (!r.width || !r.height) return; for (let y = Math.max(0, Math.floor(r.top / C)); y < Math.min(ny, r.bottom / C); y++) for (let x = Math.max(0, Math.floor(r.left / C)); x < Math.min(nx, r.right / C); x++) g[y][x] = 1 };
+  /* (what a list has scrolled out of view does not count) */
+  const box = e => { let r = e.getBoundingClientRect(), a = {left: r.left, right: r.right, top: r.top, bottom: r.bottom}; for (let q = e.parentElement; q && q !== R; q = q.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(q).overflowY) && getComputedStyle(q).display != 'contents') { const c = q.getBoundingClientRect(); a.top = Math.max(a.top, c.top); a.bottom = Math.min(a.bottom, c.bottom) } a.width = a.right - a.left; a.height = Math.max(0, a.bottom - a.top); return a };
+  for (const e of R.querySelectorAll('button,input,svg,.tonite,.fr,#code')) put(box(e));
+  const T = document.createTreeWalker(R, NodeFilter.SHOW_TEXT), D = document.createRange(); while (T.nextNode()) { const t = T.currentNode; if (!t.textContent.trim() || t.parentElement.closest('svg,[hidden]')) continue; D.selectNodeContents(t); const r = D.getBoundingClientRect(), b = box(t.parentElement); if (r.top < b.bottom) put({left: r.left, right: r.right, top: r.top, bottom: Math.min(r.bottom, b.bottom), width: r.width, height: r.height}) }
+  /* the largest empty rectangle inside the card (the usual way: a histogram for every row) */
+  let best = 0, at = null; const h = new Int32Array(nx), x0 = Math.ceil(card.left / C), x1 = Math.floor(card.right / C);
+  for (let y = Math.ceil(top / C); y < ny; y++) { const S = []; for (let x = x0; x <= x1; x++) { h[x] = x < x1 && !g[y][x] ? h[x] + 1 : 0; let s = x; while (S.length && S[S.length - 1][1] >= h[x]) { const [i, v] = S.pop(), a = v * (x - i) * C * C; if (a > best) { best = a; at = [i * C, (y - v + 1) * C, (x - i) * C, v * C] } s = i } S.push([s, h[x]]) } }
+  /* (the choices in full, and the way to start) */
+  const L = $('${id}' == 'lobby' ? 'hostOnly' : 'advO'), l = [...L.children].filter(e => e.getBoundingClientRect().height).map(e => e.getBoundingClientRect().bottom), two = '${id}' == 'lobby' && W >= 900, more = L.scrollHeight > L.clientHeight + 2;
+  return JSON.stringify({part: best / (W * H), at, end: two && !more ? Math.abs(Math.max(...l) - $('bGo').getBoundingClientRect().bottom) : 0, more}) })()`);
+if (!only || only.includes('holes')) for (const [w, h] of [[390, 844], [360, 640], [844, 390], [740, 340], [820, 1180], [1180, 820], [1280, 720], [1920, 1080], [2560, 1440]].filter(s => !/\d/.test(only) || only.includes(s.join('x')))) {
+  await p.setViewportSize({width: w, height: h}); const bad = []; let most = 0, mostAt = '';
+  for (const n of [1, 2, 5, 8]) {
+    await E(`menuScene();hostGame(${n < 2 ? 1 : 0});LB.code='KRTM';for(let i=1;i<${n};i++)LB.players.push({...LB.players[0],id:'q'+i,pid:'z'+i,name:['Maple','Old Tom','Wren','Wilhelmina','Bee','Hollis','Juniper'][i-1]});0`);
+    for (const m of ['classic', 'night', 'hunt', 'reach', 'obj']) for (const mon of m == 'classic' ? [1, 0, 3] : [1]) {
+      await E(`SET.mode='${m}';SET.mon=${mon};$('adv').hidden=true;lobbyUI();0`); const a = await HOLE('lobby');
+      let c = {part: 0, end: 0}; if (m == 'classic' && n < 3) { await E(`openAdv();0`); c = await HOLE('adv'); await E(`closeAdv();0`) }
+      for (const [q, x] of [['setup', a], ['Advanced options', c]]) { if (x.part > most) { most = x.part; mostAt = `${q}, ${n} people, ${m}, ${mon} monsters, ${x.at}` } if (x.part > 1 / 6 || x.end > 40) bad.push(`${q}, ${n} people, ${m}, ${mon} monsters: ${(x.part * 100).toFixed(0)}% empty at ${x.at}, ends ${x.end | 0} px apart`) }
+      if (out && (m == 'classic' && mon == 1 || n == 2 && m == 'night')) await p.screenshot({path: `${out}/balance-${w}x${h}-${n}-${m}.png`});
+    }
+  }
+  ok(!bad.length, `${w}x${h}: nothing large is left empty, alone and with 2, 5 and 8 people (at most ${(most * 100).toFixed(0)}% of the window in one piece: ${mostAt})`, bad.slice(0, 6));
+}
+await E(`SET.mon=1;SET.mode='classic';0`);
 /* the people, however many and on whatever screen: who is host, what each wants to be, and with Pick a button to make somebody
    the monster, all as symbols that show, with names long enough to tell apart */
 const ROWS = () => J(`JSON.stringify([...$('plist').children].map(l=>{const w=e=>e?e.getBoundingClientRect().width:0;const n=l.querySelector('.pnm');return{name:n.scrollWidth<=n.clientWidth+1?99:w(n),crown:w(l.querySelector('.hst .pi')),sym:w(l.querySelector('.dim>.pi,.pm>.pi,.pk>.pi')),mon:l.classList.contains('mon'),bg:getComputedStyle(l.querySelector('.pm,.pk')||l).backgroundColor}}))`);
@@ -91,7 +121,7 @@ await p.setViewportSize({width: 844, height: 390});
 ok(await E(`SET.mode='night';lobbyUI();$('lateWhy').getBoundingClientRect().height>10&&$('tLate').disabled`), 'a switch that cannot be used says why');
 /* the picture of tonight: what stands in each land (its lit windows, its trees) is above the words, not under them */
 await E(`menuScene();hostGame(1);0`);
-for (const [w, h] of [[844, 390], [844, 340], [740, 300], [667, 331], [568, 270], [932, 430], [1280, 720], [1920, 1080]]) {
+for (const [w, h] of [[844, 390], [844, 340], [740, 340], [740, 300], [667, 331], [568, 270], [932, 430], [1280, 720], [1920, 1080]]) {
   await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(80);
   const L = await J(`JSON.stringify([1,3,4].map(m=>{SET.opt={...SET.opt,map:m};lobbyUI();const T=$('tonite').getBoundingClientRect(),b=T.top,t=document.querySelector('.tnt').getBoundingClientRect(),e=[...document.querySelectorAll('#tonite .land .ef')].map(e=>e.getBoundingClientRect());return[Math.min(...e.map(r=>r.top))-b,(t.height?t.top:T.bottom)-Math.max(...e.map(r=>r.bottom))]}))`);
   ok(L.every(x => x[0] >= 0 && x[1] >= -3), `${w}x${h}: the house and the barn show in the picture of tonight`, L);

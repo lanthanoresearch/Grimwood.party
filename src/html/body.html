@@ -116,24 +116,19 @@
     </div>
     <div class="f" id="mapRow"><span>Map</span><div class="seg maps" id="sMap" role="group" aria-label="Map"><button data-v="0">Deep Forest</button><button data-v="1">Woodland</button><button data-v="2">Meadows</button><button data-v="3">Mixed</button><button data-v="4">Farmland</button></div></div>
     <p class="mapd" id="mapD"></p>
-    <!-- one amount for everything; each its own under Advanced options (then: Own mix) -->
-    <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x" hidden>Own mix</button></div></div>
+    <!-- one amount for everything, or Custom: each its own (Advanced options), remembered while another one is chosen -->
+    <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x">Custom</button></div></div>
    </section>
    <section class="osec" id="psec"><h3>Who plays</h3>
     <div class="f"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
     <button class="tog" id="tFill"><span>Fill empty places with bots<small>A game full of bots cannot be joined</small></span><i></i></button>
    </section>
-   <!-- everything about the monster itself, and only here -->
-   <section class="osec" id="monsec"><h3>The monster</h3>
-    <div class="f"><span id="whoL">Who plays it</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
-    <div class="f"><span>How many</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
-    <button class="sm mmb" id="bMon" aria-expanded="false" aria-controls="monMore"><span id="monSum"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div id="monMore" hidden>
-    <div class="f"><span>Strength</span><div class="seg" id="sTough"><button data-v="0">Weak</button><button data-v="1">Normal</button><button data-v="2">Tough</button><button data-v="3">Ridiculous</button></div></div>
-    <p class="fhint" id="toughH"></p>
-    <div class="f"><span>It wakes</span><div class="seg" id="sWake"><button data-v="0">At once</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button></div></div>
-    <div class="f" id="hardRow"><span>Played by AI</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
-    <button class="tog" id="tMnv"><span>Its power<small id="pwN">Heat vision</small></span><i></i></button>
+   <!-- how many monsters there are, who plays them and when they wake; how strong they are is under Advanced options (#advMon) -->
+   <section class="osec" id="monsec"><h3>Monsters</h3>
+    <div class="monr">
+    <div class="f" id="monRow"><span>How many</span><div class="seg" id="sMon" role="group" aria-label="How many monsters"><button data-v="0">None<small></small></button><button data-v="1">One</button><button data-v="2">Two</button><button data-v="3">Three</button></div></div>
+    <div class="f" id="whoRow"><span id="whoL">Who plays it</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
+    <div class="f" id="wakeRow"><span>It wakes<small id="wakeH" hidden>In the first half</small></span><div class="seg" id="sWake" role="group" aria-label="When it wakes"><button data-v="0">At once</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button></div></div>
     </div>
    </section>
    <section class="osec" id="gsec"><h3>Your game</h3>
@@ -180,6 +175,12 @@
    <!-- how much of everything: a row for each amount (94-play-flow, 39c-amounts) -->
    <section class="osec" id="amtsec"><h3>How much of everything</h3>
     <div id="amts"></div>
+   </section>
+   <!-- how strong the monsters are and what they can do (only while there are any) -->
+   <section class="osec" id="advMon"><h3>The monster</h3>
+    <div class="f" id="toughRow"><span>Strength<small id="toughH"></small></span><div class="seg" id="sTough"><button data-v="0">Weak</button><button data-v="1">Normal</button><button data-v="2">Tough</button><button data-v="3">Ridiculous</button></div></div>
+    <div class="f" id="hardRow"><span>When AI plays it</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
+    <button class="tog" id="tMnv"><span>Its power<small id="pwN">Heat vision</small></span><i></i></button>
    </section>
    <section class="osec" id="advRules"><h3>Rules</h3>
     <button class="tog" id="tFF"><span>Friendly fire</span><i></i></button>

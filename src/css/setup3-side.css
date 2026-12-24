@@ -3,7 +3,7 @@
    in reach (who is here, tonight in one picture, Advanced options, Saved setups, Start), on the right every choice in one
    list that scrolls by itself. One column on an upright phone or tablet, with Start pinned to the bottom edge.
    Nothing lies on top of the list: the last row can be scrolled clear of the soft edge that says there is more.
-   (94-play-flow placeCode moves the buttons; its two media queries are the two here.) */
+   (94-play-flow placeCode moves the buttons, and how many play when you are alone; its media queries are the ones here.) */
 #sideBt,.tonite{display:none}
 .lopts{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
 .lopts>section{min-width:0;display:grid;gap:12px;align-content:start;padding:14px 16px 16px;border-radius:8px;border:1px solid rgba(236,229,214,.1);background:var(--card)}
@@ -32,51 +32,90 @@
 }
 /* a computer, or a tablet lying down */
 @media (min-width:900px) and (min-height:501px){
- #lobby .card.wl{width:min(1240px,100%);gap:18px}
+ #lobby .card.wl{width:min(1240px,100%);height:100%;gap:18px}
+ /* (the soft edge under the list is low here, and Start ends where the list does) */
+ #hostOnly{padding-bottom:16px;scroll-padding-bottom:20px;-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}.lside{padding-bottom:21px}
  .lhead{padding-bottom:12px}
  #lobby:not(.solo) .lside #pbox{flex:0 1 auto;min-height:96px;overflow:hidden auto;scrollbar-width:thin}
- #lobby:not(.solo):has(#plist.lots) .tonite .land{aspect-ratio:120/50}   /* (many people: the picture gives them some of its height) */
 }
+/* The two columns end together, and nothing is left empty: what room there is goes into the pictures and the buttons, the
+   lands and tonight's picture most of all. The first card grows (its rows as they are weighted here), the others keep
+   their height. With less room than the choices need they are at their smallest, and the list scrolls. */
+@media (min-width:900px) and (min-height:501px),(min-width:700px) and (max-width:899.98px) and (min-height:900px){
+ #hostOnly{grid-template-rows:minmax(min-content,1fr);align-content:stretch}
+ #hostOnly>#mapsec{display:flex;flex-direction:column}#mapsec>*{flex:none}
+ #mapsec>.f:not([hidden]):nth-child(n){align-items:stretch}#mapsec>.f>span,.mown>.f>span{align-self:center}
+ #mapsec>#modeRow{flex:1.2 1 auto;max-height:150px}#mapsec>#ownBox{flex:.8 1 auto;max-height:164px;align-content:stretch;grid-template-rows:auto minmax(0,1fr)}.mown>.f:not([hidden]){align-items:stretch}
+ #ownBox:not(:has(>.f:not([hidden]))){flex-grow:0}
+ #mapsec>#mapRow{flex:2.6 1 auto;max-height:310px}#mapsec>#amtRow{flex:.9 1 auto;max-height:112px}
+ #sMap>button{grid-template-rows:minmax(var(--land,56px),1fr) auto}#sMap .land,#sMap>button:nth-child(n) .land{height:100%;aspect-ratio:auto;contain:size}
+}
+@media (min-width:900px) and (min-height:660px){
+ .lside>.tonite{flex:1 1 auto;grid-template-rows:minmax(110px,1fr) auto auto}.tonite{display:grid}
+ .lside>.tonite .tnp{min-height:0}.lside>.tonite .tnp .land{height:100%;aspect-ratio:auto;contain:size}
+ /* alone: how many play stands under tonight's picture (94-play-flow placeCode moves it) */
+ .lside>#psec{display:grid;gap:8px;padding:11px 13px 13px;border-radius:8px;border:1px solid rgba(236,229,214,.1);background:var(--card)}
+ .lside>#psec>h3{display:none}.lside>#psec>.f{display:grid;gap:8px}.lside>#psec>.f>span{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:14px}
+}
+/* with people here the picture of tonight takes what room they leave, with fewer words the lower it is, and it goes when
+   that is too little for a picture (its frame goes with it) */
+@media (min-width:900px) and (min-height:501px){
+ #lobby:not(.solo) .lside>.tonite{display:grid;flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr) auto;container:tonite/size;border:0;background:none}
+ /* (the frame is drawn on it, so that it can go: a box cannot ask for its own height) */
+ #lobby:not(.solo) .tonite::before,#lobby:not(.solo) .tonite::after{content:"";position:absolute;inset:0;border-radius:8px;background:#0b110f;z-index:-1}#lobby:not(.solo) .tonite::after{background:none;border:1px solid rgba(236,229,214,.16);z-index:1;pointer-events:none}
+ #lobby:not(.solo) .tonite .tnp{min-height:0}#lobby:not(.solo) .tonite .tnp .land{height:100%;aspect-ratio:auto;contain:size}
+}
+@container tonite (max-height:92px){#lobby:not(.solo) .tnp,#lobby:not(.solo) .tnt,#lobby:not(.solo) .tonite::before,#lobby:not(.solo) .tonite::after{display:none}}
+/* with people here: who plays beside the monsters, and the game itself under them, its two choices side by side */
 @media (min-width:1080px) and (min-height:501px),(min-width:700px) and (max-width:899.98px) and (min-height:501px){
- #hostOnly{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto 1fr}
- #hostOnly>#mapsec,#hostOnly>.advb{grid-column:1/-1}
- #hostOnly>#psec{grid-column:1}#hostOnly>#gsec{grid-column:1}#hostOnly>#monsec{grid-column:2;grid-row:2/span 2}
- #hostOnly>#mapsec{grid-row:1}#hostOnly>#psec{grid-row:2}#hostOnly>#gsec{grid-row:3;align-self:start}#hostOnly>#monsec{align-self:start}
+ #hostOnly{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #hostOnly>#mapsec,#hostOnly>#gsec{grid-column:1/-1}
+ #hostOnly>#gsec{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:center}#hostOnly>#gsec>h3{grid-column:1/-1}
+ #hostOnly>#gsec>#visRow{grid-row:2/span 2}#hostOnly>#gsec>#tLate{align-self:end;margin:0}#hostOnly>#gsec>#tLate:has(+#lateWhy[hidden]){grid-row:2/span 2;align-self:center}#hostOnly>#gsec>#lateWhy{align-self:start;margin:-9px 0 0 34px}
 }
-/* a computer, alone: only one short row says who plays, so it is not a column of its own: one list, the monster's choices in pairs */
+/* a computer, alone: one list, everything of the monsters in one row */
 @media (min-width:1080px) and (min-height:501px){
- #lobby.solo #hostOnly{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
- #lobby.solo #hostOnly>section{grid-column:1;grid-row:auto}#lobby.solo #psec{order:1}
- #lobby.solo #psec{padding-block:12px}#lobby.solo #psec>h3{display:none}#lobby.solo #psec>.f{grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px}
- #lobby.solo #monsec{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:22px}#lobby.solo #monsec>h3,#lobby.solo #monsec>.mmb,#lobby.solo #monMore{grid-column:1/-1}
- #lobby.solo #monMore:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px}
- #lobby.solo #monMore>*{align-self:start}#lobby.solo #monMore>.f,#lobby.solo #toughH{grid-column:1}#lobby.solo #monMore>#hardRow{grid-column:2;grid-row:1}#lobby.solo #tMnv{grid-column:2;grid-row:2/span 2}
+ #lobby.solo #hostOnly{grid-template-columns:minmax(0,1fr)}#lobby.solo #hostOnly>section{grid-column:1}#lobby.solo #hostOnly>#psec{order:1}
+ #lobby.solo #hostOnly>#psec{padding-block:12px}#lobby.solo #hostOnly>#psec>h3{display:none}#lobby.solo #hostOnly>#psec>.f{grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px}
 }
-/* a big screen: wider, the pictures larger, and under the night's picture what is set under Advanced options */
+/* a tablet standing up, alone: who plays is one row, the monsters under it */
+@media (min-width:700px) and (max-width:899.98px) and (min-height:501px){
+ #lobby.solo #hostOnly>#psec,#lobby.solo #hostOnly>#monsec{grid-column:1/-1}#lobby.solo #hostOnly>#psec{order:1;padding-block:12px}#lobby.solo #hostOnly>#psec>h3{display:none}#lobby.solo #hostOnly>#psec>.f{grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px}
+ #lobby.solo #hostOnly>.advb{order:2}
+}
+/* a tablet standing up: one list that fills the screen, the two ways on side by side at its end */
+@media (min-width:700px) and (max-width:899.98px) and (min-height:900px){
+ .lcols>#hostOnly{flex:1 0 auto}#hostOnly{--land:92px}
+}
+/* a taller window: the pictures larger, and under the night's picture what is set under Advanced options */
+@media (min-width:900px) and (min-height:760px){#hostOnly{--land:60px}}
 @media (min-width:900px) and (min-height:960px){
  .solo .tonite .tnr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 10px;margin:0 14px;padding:13px 0 14px;border-top:1px solid rgba(236,229,214,.12)}
  .tnr>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;font-size:15px;line-height:1.15}.tnr .ti{width:26px;height:26px}.tnr small{display:block;font-size:12px;color:var(--dim)}
- .solo .tonite .land{aspect-ratio:120/84}
 }
 @media (min-width:1600px) and (min-height:900px){
- #lobby .card.wl{width:min(1560px,100%)}#adv .card.advc{width:min(1480px,100%)}
- .lcols{grid-template-columns:420px minmax(0,1fr);gap:30px}
+ #lobby .card.wl{width:min(1760px,100%)}#adv .card.advc{width:min(1760px,100%)}
+ .lcols{grid-template-columns:420px minmax(0,1fr);gap:30px}#hostOnly{--land:76px}
  .tonite .tnt b{font-size:28px}.tonite .tnt span,.tonite .tnr>div{font-size:16px}
- #hostOnly .tl.sym>button,#hostOnly .tl.pic>button{font-size:16px}#hostOnly .ti{width:32px;height:32px}#hostOnly .ti.wide{width:48px}#hostOnly .ti.mode{width:78px;height:50px}#hostOnly .tl small{font-size:13px}
- .lopts .f>span,.mapd,.mmb{font-size:15px}
- /* alone: how many play stands under the night's picture (94-play-flow placeCode moves it), and the whole list shows at once */
- #lobby.solo .lside>#psec{order:0;display:grid;gap:8px;padding:12px 14px 14px;border-radius:8px;border:1px solid rgba(236,229,214,.1);background:var(--card)}
- #lobby.solo .lside>#psec>.f{grid-template-columns:minmax(0,1fr);gap:8px}#lobby.solo .lside>#psec>.f>span{display:flex;align-items:center;gap:7px}
- #lobby.solo #monMore:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
- #lobby.solo #monMore>.f:nth-of-type(n){grid-row:1;grid-column:auto}#lobby.solo #monMore>:first-child{order:-1}#lobby.solo #toughH{grid-row:2;grid-column:1}#lobby.solo #tMnv{grid-row:2;grid-column:2/-1}
- #lobby.solo #hostOnly>section{padding:12px 16px;gap:10px}#lobby.solo #hostOnly .land{aspect-ratio:120/58}
- #lobby.solo #sTough>button{font-size:15px}
- #adv .tl>button{min-height:78px}#adv #amts .tl>button{min-height:58px}#adv .tl.sym>button{font-size:16px}#adv #sWx>button{font-size:15px}#adv .tl.find>button{font-size:14px;min-height:88px}#adv .tl .ti{width:34px;height:34px}#adv .lopts .tog{font-size:17px}#adv #amts .f>span{font-size:15px}#adv #amts .f{grid-template-columns:124px minmax(0,1fr)}
+ #hostOnly .tl.sym>button,#hostOnly .tl.pic>button,.lside>#psec .tl>button{font-size:16px}#hostOnly .ti{width:32px;height:32px}#hostOnly .ti.wide{width:48px}#hostOnly .ti.wide[viewBox="0 0 48 24"]{width:64px}#hostOnly .ti.mode{width:78px;height:50px}#hostOnly .tl small{font-size:13px}
+ .lopts .f>span,.lside>#psec>.f>span,.mapd{font-size:15px}
+ #adv .tl>button{min-height:78px}#adv #amts .tl>button{min-height:58px}#adv .tl.sym>button{font-size:16px}#adv #sWx>button{font-size:15px}#adv .tl.find>button{font-size:14px;min-height:88px}#adv .tl .ti{width:44px;height:44px}#adv .tl.find>button .tn::before{width:50px;bottom:calc(100% + 26px)}#adv .lopts .tog{font-size:17px}#adv #amts .f>span{font-size:15px}#adv #amts .f{grid-template-columns:124px minmax(0,1fr)}
 }
-/* a computer with a low window: with people here the picture of tonight gives them its room, and the two buttons share a row */
+/* a very big monitor: the whole window larger, not the same one with more night round it */
+@media (min-width:2200px) and (min-height:1200px){#lobby .card.wl,#adv .card.advc{zoom:1.32}}
+/* a computer with a low window, alone: everything a little lower, so that all of it shows at once */
+@media (min-width:900px) and (min-height:501px) and (max-height:860px){
+ #hostOnly{gap:10px}#hostOnly>section{padding:10px 14px 12px;gap:9px}#hostOnly>section>h3{font-size:19px}
+ #hostOnly .tl>button{gap:3px;padding-block:5px}#hostOnly #sMode>button{padding-block:6px}#hostOnly .ti.mode{height:36px}#hostOnly #sMap>button{padding:0 0 4px}#hostOnly .mown{gap:6px;padding-block:6px 8px}#hostOnly .mapd{line-height:1.2}
+}
+/* (with people here there is more to show: tighter at every height, what is over goes to the pictures) */
+@media (min-width:900px) and (min-height:861px){
+ #lobby:not(.solo) #hostOnly{gap:12px}#lobby:not(.solo) #hostOnly>section{padding:12px 16px 14px;gap:9px}#lobby:not(.solo) #hostOnly .tl>button{padding-block:5px}#lobby:not(.solo) #hostOnly .mown{gap:7px;padding-block:7px 9px}#lobby:not(.solo) #hostOnly #sMap>button{padding:0 0 5px}
+}
+/* a computer with a low window: with people here the two buttons share a row */
 @media (min-width:900px) and (min-height:501px) and (max-height:860px){
  #lobby .card.wl{gap:14px}.lhead{padding-bottom:8px}.lhead h2{font-size:30px}
- #lobby:not(.solo) .tonite,#lobby:not(.solo) #sideBt small{display:none}
+ #lobby:not(.solo) #sideBt small{display:none}
  #lobby:not(.solo) #sideBt{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
  #lobby:not(.solo) #sideBt .advb{grid-template-columns:auto auto;justify-content:center;min-height:46px;padding:4px 6px;gap:8px;font-size:15px}
  #lobby:not(.solo) #sideBt .advb svg,#lobby:not(.solo) #sideBt .advb>span{grid-row:auto;align-self:center;white-space:nowrap}
@@ -104,10 +143,6 @@
  #lobby:not(.solo) #sideBt .advb>span::before{font-size:13px;line-height:1}
  #lobby:not(.solo) #sideBt #bAdv>span::before{content:'Advanced'}
  #lobby:not(.solo) #sideBt #bPre>span::before{content:'Saved'}
-}
-/* (with the width for it, who the monster is and how many stand beside each other) */
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:720px){
- #hostOnly>#monsec{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}#hostOnly>#monsec>h3,#hostOnly>#monsec>.mmb,#hostOnly>#monsec>#monMore{grid-column:1/-1}
 }
 @media (max-height:360px) and (min-aspect-ratio:4/5){
  #lobby .lside #lnote{display:none}
@@ -139,20 +174,34 @@
  .lopts h3{font-size:19px}#advO>section{padding:10px 11px 12px;gap:10px}
 }
 
+/* a low window: Advanced options a little tighter, so that all of them show at once */
+@media (min-width:900px) and (min-height:501px) and (max-height:800px){#adv #advO{gap:10px;padding-bottom:16px}#adv #advO>section{padding:9px 14px 11px;gap:8px}#adv .lopts h3{font-size:19px}#adv .card.advc{gap:12px}}
+
 /* ---------- Advanced options: Done and Reset stay, the options scroll under them ---------- */
 #adv{overflow:hidden;grid-template-rows:minmax(0,1fr)}
 .card.advc{width:min(1240px,100%);height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr);container:adv/inline-size}
 #advO{min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 6px 26px 0;scroll-padding:6px 0 30px;
  scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.4) transparent;
  -webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
+/* cards beside each other in rows, each row as high as its highest: what is over goes into the buttons. A wide card (.rules
+   under everything, when there is no monster to set up) has its switches on the left and its choices beside them */
 @container adv (min-width:720px){
- #advO{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n a" "r f"}
- #advNight{grid-area:n}#amtsec{grid-area:a}#advRules{grid-area:r;align-self:start}#advFind{grid-area:f}
+ #advO{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n a" "m r" "f f";align-content:stretch}#advO:has(#advMon[hidden]){grid-template-areas:"n a" "r r" "f f"}
+ #advNight{grid-area:n}#amtsec{grid-area:a}#advMon{grid-area:m}#advRules{grid-area:r}#advFind{grid-area:f}
+ #advNight,#advMon,#advRules{display:flex;flex-direction:column}#advO>section>h3,#advO>section>.tog,#advNight>#gnRow{flex:none}
+ #advO>section:not(#amtsec)>.f{flex:1 1 auto;grid-template-rows:auto minmax(0,1fr)}
+ #amtsec,#advFind{grid-template-rows:auto minmax(0,1fr)}#amts{grid-template-rows:auto repeat(6,minmax(min-content,1fr))}#amtsec #amts .f{align-items:stretch}#amts .f>span{align-self:center}
+ #opts{grid-auto-rows:minmax(min-content,1fr)}#opts .igrp{grid-template-rows:auto minmax(0,1fr)}
+ #advO:has(#advMon[hidden])>#advRules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-auto-flow:dense;column-gap:26px}
+ #advO:has(#advMon[hidden])>#advRules>h3{grid-column:1/-1}#advO:has(#advMon[hidden])>#advRules>.tog{grid-column:1;margin:0}#advO:has(#advMon[hidden])>#advRules>.f{grid-column:2;grid-row:span 2}
 }
+@container adv (min-width:720px) and (max-width:999.98px){#advO:not(:has(#advMon[hidden])) #sKit{grid-auto-flow:row;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@container adv (min-width:1000px) and (max-width:1200px){#adv #advFind{padding-inline:11px}#adv .tl.find{gap:5px}#adv .tl.find .tn{font-size:12px}}
 @container adv (min-width:1000px){
- #advO{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1.2fr);grid-template-rows:auto 1fr;grid-template-areas:"n a f" "n r r"}
- #advNight,#amtsec,#advFind{align-self:start}
- /* the rules under the other two: the switches on the left, the choices beside them */
- #advRules{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-auto-flow:dense;column-gap:26px}
- #advRules>h3{grid-column:1/-1}#advRules>.tog{grid-column:1;margin:0}#advRules>.f{grid-column:2;grid-row:span 2}
+ #advO,#advO:has(#advMon[hidden]){grid-template-columns:repeat(24,minmax(0,1fr));grid-template-areas:none;align-content:stretch;grid-template-rows:minmax(min-content,2.2fr) minmax(min-content,1fr)}#advO:has(#advMon[hidden]){grid-template-rows:minmax(min-content,1fr) auto}
+ #advNight{grid-area:1/1/auto/span 7}#amtsec{grid-area:1/8/auto/span 8}#advFind{grid-area:1/16/auto/span 9}
+ #advMon{grid-area:2/1/auto/span 15}#advRules{grid-area:2/16/auto/span 9}#advO:has(#advMon[hidden])>#advRules{grid-area:2/1/auto/-1}
+ /* the monster: how strong and how clever beside each other, its power under them */
+ #advMon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:26px}#advMon>h3,#advMon>.tog{grid-column:1/-1}
+ #advMon:has(#hardRow[hidden])>#toughRow{grid-column:1/-1}
 }
