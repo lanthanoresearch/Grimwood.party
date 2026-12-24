@@ -79,7 +79,7 @@ for (const role of ROLES) {
       for (let i = 2; i < E.length - 1; i++) {
         const a = E[i - 2], b = E[i - 1], c = E[i], d = E[i + 1]; if (!a || !b || !c || !d) continue;
         if ([i - 1, i, i + 1].some(placed)) continue;
-        for (const q in c.p) {
+        for (const q in c.p) { if (!a.p[q] || !b.p[q] || !d.p[q]) continue;
           if (c.p[q].some(v => !isFinite(v))) { out.push([999, `nan   ${q} ${at(i)}`]); continue }
           const s1 = len(sub(c.p[q], b.p[q])), s = (s1 - Math.max(len(sub(b.p[q], a.p[q])), len(sub(d.p[q], c.p[q])))) * 100;
           if (s > CM * (mon ? 1.6 : 1)) out.push([s / CM, `jump  ${s.toFixed(0)} cm ${q} ${at(i)}`]);
@@ -92,12 +92,14 @@ for (const role of ROLES) {
         if (tp == 6) out.push([5, `tpose ${at(i)}`]);
       }
     }
+    /* show=bone,from,to (seconds): that bone's two axes and the wrists, frame by frame */
+    if (arg('show')) { const [b, t0, t1] = arg('show').split(',').map(Number); F.forEach((o, i) => { const e = o[+arg('who', 0)]; if (e && i / 60 >= t0 && i / 60 <= t1) console.log((i / 60).toFixed(2), e.s, e.a, e.R.slice(b * 6, b * 6 + 6).map(v => v.toFixed(2)).join(' '), '| el', (e.p[arg('j', 'wrL')] || []).map((v, j) => (v - e.p.pel[j]).toFixed(2)).join(' ')) }) }
     /* one line for each moment: the worst joint in it */
     const best = new Map(); for (const [v, t] of out.sort((a, b) => b[0] - a[0])) { const k = t.match(/\S+ [\d.]+s/)[0] + (t.match(/creature|victim|person/) || [''])[0] + t.slice(0, 5); if (!best.has(k)) best.set(k, [v, t]) }
     bad += best.size; all.push(...[...best.values()].map(v => [v[0], role + ' ' + v[1]]));
     console.log((best.size ? 'FAIL ' : 'ok   ') + role + ' ' + name + (best.size ? ': ' + best.size : ''));
   }
-  if (g.errs.length) { bad++; console.log('FAIL errors: ' + [...new Set(g.errs)].slice(0, 3).join(' | ').slice(0, 400)) }
+  if (g.errs.length) { bad++; all.push([1e3, role + ' ' + g.errs[0].slice(0, 200)]); console.log('FAIL errors: ' + [...new Set(g.errs)].slice(0, 3).join(' | ').slice(0, 400)) }
 }
 all.sort((a, b) => b[0] - a[0]); console.log('\nworst first'); for (const [v, t] of all.slice(0, LIST)) console.log(v.toFixed(1).padStart(6), t);
 console.log(bad ? `pops: ${bad} FAILED` : 'pops ok'); process.exit(bad ? 1 : 0);
