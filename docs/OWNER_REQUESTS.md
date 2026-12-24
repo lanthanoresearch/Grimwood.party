@@ -583,6 +583,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **208.** "If i hit with ff off. They go away and spectate black"
 
+**209.** "As a player, hitting another player with friendly fire turned off, the other player just vanishes and spectating themater shows just black. / fix this and get me all the fixes to things first. Then the changes to thing that exist, then the new stuff. And order things well. Get them out quickly"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
