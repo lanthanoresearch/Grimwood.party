@@ -160,11 +160,11 @@ function heatSprites(S, push) {
   }
   fenced('wild heat', wilHeat, glow, cam); fenced('wild heat', wilSmallHeat, glow);   // wild animals (34c)
   for (const s of HEATS.spots) glow(add(s.p, [0, .05, 0]), .6, .34 * exp(-(T0 - s.t) / 25), .4);
-  /* heat decoys (39b-gear): set off, a person-shaped warmth standing there, at any distance; folded, a small warm lump */
+  /* heat decoys (39i): set off, a tall warmth standing there, at any distance; folded, a small warm lump */
   for (const it of G.items) {
     if (it.k != 'decoy') continue; const h = decoyHeat(it); if (h < .02) continue;
     /* (close up its own body is what is warm, heatDecoys; like a person's, the glow only comes in with distance) */
-    if (it.up && !it.fly) { const d = dist(it.p, cam), px = max(1, d / 34), k = smooth(16, 30, d) * h; glow(add(it.p, [0, 1.05, 0]), .42 * px, .62 * k, 2.3); glow(add(it.p, [0, 1.6, 0]), .2 * px, .8 * k) }
+    if (it.up && !it.fly) { const d = dist(it.p, cam), px = max(1, d / 34), k = smooth(16, 30, d) * h; glow(add(it.p, [0, 1.05, 0]), .42 * px, .62 * k, 2.3); glow(add(it.p, [0, 1.45, 0]), .2 * px, .7 * k) }
     else glow(it.p, .3, .5 * h);
   }
   /* living bodies far off: past 16 m the drawn body gets small, so a glow in the shape of a person keeps it readable
@@ -182,7 +182,7 @@ function heatSprites(S, push) {
 /* a heat decoy that is up, as a warm body: its own parts, each as hot as that part of a clothed person (the head like a
    bare face, the arms and legs cooler), so in heat sight the two are the same thing until you are close enough to see it
    never moves. Its instances have a buffer of their own: the frame's stream is still in use */
-const HDEC = {b: null, P: null, a: new Float32Array(12)}, HDEC_H = {dcHead: 1, dcBody: .76, dcArmL: .7, dcArmR: .7, dcShin: .4};
+const HDEC = {b: null, P: null, a: new Float32Array(12)}, HDEC_H = {dcBody: .86, dcCap: .6};
 const hdecVS = () => `layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;layout(location=6)in vec4 iS;uniform mat4 uVP;out vec3 vP,vN;
 vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void main(){vec3 P=iP.xyz+qr(iQ,(aP+aN*.018)*iS.xyz);vP=P;vN=qr(iQ,aN);gl_Position=uVP*vec4(P,1.);}`;/* (a little fuller than the foil: clothes and flesh, not a dummy) */
@@ -197,7 +197,7 @@ function heatDecoys(VP, U, cam) {
     const L = []; decoyProps({...it}, L); gl.useProgram(HDEC.P.p); setU(HDEC.P, U); instB = HDEC.b;
     for (const p of L) {
       const k = HDEC_H[p.m]; if (!k || !MS[p.m]) continue;
-      HDEC.a.set([p.p[0], p.p[1], p.p[2], 1, ...p.q, p.s[0], p.s[1] * (p.m == 'dcShin' ? 1.58 : 1)/* down to the ground, like a person's */, p.s[2], 0]); gl.bindBuffer(gl.ARRAY_BUFFER, HDEC.b); gl.bufferData(gl.ARRAY_BUFFER, HDEC.a, gl.DYNAMIC_DRAW);
+      HDEC.a.set([p.p[0], p.p[1], p.p[2], 1, ...p.q, p.s[0], p.s[1], p.s[2], 0]); gl.bindBuffer(gl.ARRAY_BUFFER, HDEC.b); gl.bufferData(gl.ARRAY_BUFFER, HDEC.a, gl.DYNAMIC_DRAW);
       setU(HDEC.P, {uH: k * h * heatCover(it)}); drawI(MS[p.m], 0, 1);
     }
   }

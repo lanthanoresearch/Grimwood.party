@@ -1,7 +1,7 @@
-/* ===== The heat decoy (docs/work/gear-rules.md): work to set up, then somebody standing there =====
-   Carried folded in one hand. Holding Use puts it on the ground and sets it up: legs out, pole up, the foil body rolled
-   down over it, arms and legs, the head last. It takes DECOY_SET seconds of quick hands (never under five), crouched
-   over it. Let go and it stays as far as it got for a moment, then folds itself up again; anyone can carry on where it
+/* ===== The heat decoy (docs/work/gear-rules.md): work to set up, then a tall warm thing standing there =====
+   Carried folded in one hand. Holding Use puts it on the ground and sets it up: three legs out, then the foil column is
+   pulled up out of its foot, fold by fold, and capped. Plain, and no likeness of a person (owner message 287): what looks
+   for warmth is taken in, not what looks. It takes DECOY_SET seconds of quick hands (never under five), crouched over it. Let go and it stays as far as it got for a moment, then folds itself up again; anyone can carry on where it
    is. Once up it warms, stands there as warm as a person for DECOY_T seconds, cools, and stays standing, cold, for the
    rest of the night. An AI monster with its heat sight on takes a warm one for a person until it is close, and tears
    it. Setting it up and standing (it.set, 0 to 1; it.up, it.on) are the host's, sent with the item (40-sim itemDirty). */
@@ -77,9 +77,9 @@ function decoyLure(m, A, H) {
 
 /* ---------- what it looks like ----------
    One set of parts for every stage, each made at the point it moves about: the canister it was packed in is its foot,
-   three legs swing out of it, a pole slides up, and a body of crinkled foil sheet (dark, mirror-like: it shines only
-   where a light catches it) is rolled down over the pole: what heat sight reads as somebody standing there. */
-const DCY = {hub: .3, neck: 1.47, hip: .78};
+   three legs swing out of it, and a column of pleated foil sheet (dark, mirror-like: it shines only where a light catches
+   it) is drawn up out of it to about a person's height, with a flat cap that is its handle. */
+const DCY = {hub: .3, top: 1.62};
 function decoyMeshes() {
   const M = () => new Mesh(), o = {}, up = (y0, y1, rs) => rs.map((_, i) => [0, y0 + (y1 - y0) * i / (rs.length - 1), 0]);
   /* crinkled: the sheet bunches into many small folds that each catch a light differently */
@@ -92,13 +92,14 @@ function decoyMeshes() {
   o.dcCan = c;
   /* a leg, hanging from its hinge: a flat strut and a rubber foot */
   const l = M(); l.tube([[0, 0, 0], [0, -.2, 0], [0, -.4, 0]], [.0075, .006, .0055], 6, 20); l.tube([[0, -.385, 0], [0, -.41, 0]], [.011, .012], 8, 22, {cap: 22}); o.dcLeg = l;
-  /* the pole, a metre of it in two sizes; it is stretched to where it has got to */
-  const p = M(); p.tube([[0, 0, 0], [0, .52, 0]], [.012, .012], 8, 20); p.tube([[0, .5, 0], [0, .54, 0]], [.0155, .0155], 8, 21, {cap: 21}); p.tube([[0, .52, 0], [0, 1, 0]], [.0085, .0085], 8, 20); o.dcPole = p;
-  /* the body from the neck down, the head from the neck up, an arm from the shoulder, a leg from the hip */
-  const b = M(), rs = [.12, .135, .14, .15, .17, .185, .19, .17, .09, .05]; b.tube(up(DCY.hip - DCY.neck, .03, rs), rs, 18, 26, {flare: foil(31)}); b.tube([[0, -.005, 0], [0, .02, 0]], [.05, .047], 12, 21); o.dcBody = b;
-  const h = M(), hs = [.035, .075, .092, .095, .085, .055, .01]; h.tube(up(.01, .27, hs), hs, 14, 26, {flare: foil(23)}); o.dcHead = h;
-  for (const s of [-1, 1]) { const a = M(); a.tube([[0, 0, 0], [s * .045, -.26, .015], [s * .03, -.51, .04]], [.05, .042, .035], 10, 26, {cap: 26, flare: foil(19)}); o['dcArm' + (s < 0 ? 'L' : 'R')] = a }
-  const g = M(); g.tube([[0, .02, 0], [0, -.23, .01], [0, -.48, 0]], [.065, .052, .042], 10, 26, {cap: 26, flare: foil(17)}); o.dcShin = g;
+  /* the column, a metre of it (stretched to where it has got to): bellows of foil with a wire in every fold, straight, a little
+     narrower at the top, and a collar at its foot */
+  const b = M(), n = 23, Y = [], W = []; for (let i = 0; i <= n; i++) { Y.push(i / n); W.push((.148 - .026 * i / n) * (i % 2 ? 1 : .89)) }
+  b.tube(Y.map(y => [0, y, 0]), W, 22, 26, {flare: (t, a) => 1 + .012 * sin(a * 5 + t * 9) + .010 * sin(a * 11 - t * 23)}); o.dcBody = b;
+  const r = M(); r.tube([[0, -.02, 0], [0, .035, 0], [0, .035, 0], [0, .05, 0]], [.15, .15, .14, .12], 22, 21, {cap: 21}); o.dcCol = r;
+  /* the cap: a shallow plate with the red band round it and a folding handle on top */
+  const h = M(); h.tube([[0, -.03, 0], [0, .03, 0], [0, .03, 0], [0, .042, 0]], [.132, .132, .126, .06], 22, 21, {cap: 21}); h.tube([[0, -.012, 0], [0, .014, 0]], [.1345, .1345], 22, 30);
+  h.tube([[-.055, .035, 0], [-.05, .072, 0], [-.025, .088, 0], [.025, .088, 0], [.05, .072, 0], [.055, .035, 0]], [.007, .007, .0085, .0085, .007, .007], 7, 20); o.dcCap = h;
   return Object.fromEntries(Object.entries(o).map(([k, m]) => [k, m.build()]));
 }
 /* its parts at stage u, for the picture (85). it.su is where the picture has got to: it follows it.set smoothly */
@@ -108,17 +109,9 @@ function decoyProps(it, props) {
   /* torn: what is left of it lies there */
   const D = it.cut ? rotYXZ(it.yaw || 0, 1.42, 0) : Y, sc = it.cut ? [1.15, 1, .5] : [1, 1, 1];
   const put = (m, o, R, s) => props.push({m, p: add(it.p, m3v(D, o)), q: R ? m3q(m3m(D, R)) : it.cut ? m3q(D) : q0, s: s ? s.map((v, i) => v * sc[i]) : sc, ts: 1});
-  const splay = 1.02 * S(.02, .2), rise = S(.18, .42), top = lerp(DCY.hub - .06, DCY.neck, rise);
+  /* legs out, the collar down on them, then the column in five pulls, a hand's breadth or two each */
+  const splay = 1.02 * S(.02, .2), base = DCY.hub - .02, x = clamp((u - .24) / .7) * 5, k = floor(x), pull = (min(k, 5) + (k < 5 ? smooth(.12, .8, x - k) : 0)) / 5, top = base + lerp(.05, DCY.top - base - .04, pull);
   put('dcCan', [0, .02 + .06 * S(.02, .2), 0], null, [1, 1, 1]);
   for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + .5, d = [sin(a), 0, cos(a)]; put('dcLeg', [d[0] * .035, .245, d[2] * .035], m3m(rotYXZ(a, 0, 0), rotYXZ(0, -splay * .98 - .06 * (1 - splay), 0)), [1, lerp(.52, 1, S(.02, .2)), 1]) }
-  put('dcPole', [0, .2, 0], null, [1, max(.05, top - .2 + .06), 1]);
-  /* the body rides up as a tight roll and is let down */
-  const roll = S(.42, .7), fat = S(.55, .97); if (u > .16) put('dcBody', [0, top, 0], null, [lerp(.33, 1, fat), lerp(.13, 1, roll), lerp(.33, 1, fat)]);
-  const limb = S(.68, .86); if (limb > .02) {
-    for (const s of [-1, 1]) {
-      put(s < 0 ? 'dcArmL' : 'dcArmR', [s * lerp(.06, .19, fat), 1.41, 0], rotYXZ(0, 0, s * 2.6 * (1 - limb)), [lerp(.5, 1, fat), lerp(.4, 1, limb), lerp(.5, 1, fat)]);
-      put('dcShin', [s * lerp(.03, .085, fat), .79, 0], null, [lerp(.5, 1, fat), lerp(.1, 1, limb), lerp(.5, 1, fat)]);
-    }
-  }
-  const head = S(.84, .98); if (head > .02) put('dcHead', [0, top + .01, 0], null, [lerp(.3, 1, head), lerp(.12, 1, head), lerp(.3, 1, head)]);
+  const o_ = S(.16, .26); if (o_ > .02) { const w = lerp(.3, 1, o_); put('dcCol', [0, base, 0], null, [w, 1, w]); put('dcBody', [0, base + .03, 0], null, [w, max(.02, top - base - .03), w]); put('dcCap', [0, top + .03, 0], null, [w, 1, w]) }
 }

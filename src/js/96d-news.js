@@ -13,7 +13,7 @@ const NEWS = [
     'Everybody starts with a hand flare. It burns red for a minute: carry it, drop it or throw it.',
     'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
     'Every building has something in it now, on tables, shelves, beds and floors. Set to A lot, houses are full of things and there is more out in the forest.',
-    'Heat goggles, an old helmet, gloves and boots, and a heat decoy you set up yourself.',
+    'Heat goggles, an old helmet, gloves and boots, and a heat decoy: three legs and a tall column of foil you pull up yourself.',
     'While a gun is loaded, one trigger aims and the other one shoots. Only when it is empty do you throw it or hit with it.',
     'A rifle is carried across the body and no longer cuts through arms or legs.'
   ]},
@@ -26,8 +26,7 @@ const NEWS = [
     'Voices are louder close by, fade with distance and carry twice as far.',
     'The map at the end can be moved, and brought closer with two fingers or the wheel.',
     'Nobody walks on the spot in the cutscenes any more.',
-    'Deer and other animals no longer glow or shimmer, and let you come much closer before they run.',
-    'Nobody gets cold or freezes to death any more. The cold comes back with the winter woods, and only there.'
+    'Deer and other animals no longer glow or shimmer, and let you come much closer before they run.'
   ]},
   {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [
     'Bodies are real things now: you step up on them and over them, one that is struck moves and bleeds, and if you run into one you can trip.',
@@ -43,6 +42,13 @@ const NEWS = [
     'The map after a night is simpler: the ways people went and an X where somebody died. No monster, nobody who lived, nothing to press. Pick a name in the list to light up their way.',
     'Your person looks as good on the main menu, the character screen and profiles as in the woods: no hands or legs through coats and cloaks, however you turn them.',
     'The page with more games looks like the other pages now.'
+  ]},
+  {id: '2026-12-24zo', date: '2026-12-24', title: 'Seen again', items: [
+    'Playing with others, nobody turns invisible any more when they carry a gun on their back.',
+    'You no longer lie down by yourself after a jump or when the next night starts.',
+    'Coming back after you died, you no longer walk off by yourself, and a worn controller stick does not walk you.',
+    'Nobody freezes to death any more. The cold comes back with a real winter.',
+    'The map at the end of the night shows the ground again instead of black.'
   ]},
   {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
     'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
