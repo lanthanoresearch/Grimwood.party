@@ -32,7 +32,7 @@ function logUnder(e) {
 }
 /* how much harder this body, on this log, tonight, is to keep up there */
 function logHard(e, b) {
-  const wet = wetNow() * .55 + (b.l && b.l.river ? .1 : 0) + (b.l && b.l.wet || 0) * .4;
+  const wet = wetNow() * .45 + (b.l && b.l.river ? .1 : 0) + (b.l && b.l.wet || 0) * .4;
   return (1 + wet) * (b.r < .3 ? 1.12 : b.r > .45 ? .88 : 1) * (1 + .7 * injuryOf(e)) * (e.tired ? 1.25 : 1 + .12 * smooth(40, 10, e.en)) * (e.tool && TWO[e.tool.k] ? 1.15 : 1) * (1 + .5 * min(1, e.dz || 0)) / (footingOf(e) ** .7);
 }
 /* once a step for whoever is up on one (host) */
@@ -272,6 +272,7 @@ function bitsStep(dt) {
       const up = d.q, ux = 2 * (up[0] * up[1] - up[2] * up[3]), uz = 2 * (up[1] * up[2] + up[0] * up[3]); d.w[0] -= uz * 6 * dt; d.w[2] += ux * 6 * dt;
     }
     for (let i = 0; i < 3; i++) d.p[i] += d.v[i] * dt; d.q = qSpin(d.q, d.w, dt);
+    if (d.m[0] == 'b' && d.m[2] == 't') branchLies(d, g, dt);
     if (d.p[1] < g) { d.p[1] = g; if (d.v[1] < -2 && !(d.kn > 2)) { d.kn = (d.kn || 0) + 1; sfx('thud', d.p, min(.5, -d.v[1] / 12)) } d.v[1] *= -.18; const f = exp(-7 * dt); d.v[0] *= f; d.v[2] *= f; d.w = d.w.map(x => x * exp(-5 * dt)); if (hypot(...d.v) < .12 && hypot(...d.w) < .25 && !(q && q.L > g + .1)) d.rest = 1 }
     return true;
   });

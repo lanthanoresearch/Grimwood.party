@@ -1,6 +1,6 @@
 /* ===== Drawing the layout: props and branches go into the frame's instance batches ===== */
 function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
-  const pp = {}, pt = {}, ps = {}, brs = [[], [], [], [], [], []], brT = [[], [], []], brS = [[], [], []];
+  const pp = {}, pt = {}, ps = {}, stb = [[], [], []], brs = [[], [], [], [], [], []], brT = [[], [], []], brS = [[], [], []];
   for (const c of vis) {
     for (const p of c.props) {
       const T = PT[p.k], d = hypot(p.x - cam[0], p.z - cam[2]);
@@ -8,6 +8,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
       if (!inFr(fr, p.x, p.y + T.r, p.z, T.r * 2.2)) continue;
       (pp[p.k] || (pp[p.k] = [])).push(p);
     }
+    if (c.d < 60 && c.stb) for (const b of c.stb) if (hypot(b.base[0] - cam[0], b.base[2] - cam[2]) < 45) stb[b.kind].push(b);
     if (c.d < 150) for (const b of c.br) {
       const d = hypot(b.base[0] - cam[0], b.base[2] - cam[2]);
       if (d > 85 || !inFr(fr, b.base[0], b.base[1], b.base[2], b.len)) continue;
@@ -26,7 +27,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
   }
   rimBatches(vis, cam, fr, list);   /* the face of the cliff at the end of the world (21b-rim) */
   const P_ = a => () => { for (const p of a) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, p.k == 'car' || p.k == 'carFlip' ? ((p.x * .37 + p.z * .113) % 1 + 1) % 1 : .4) };   /* (each old car its own colour) */
-  const B_ = a => () => { for (const b of a) push(b.base[0], b.base[1], b.base[2], 1, b.q, b.len, b.len, b.len, b.sd) };
+  const B_ = a => () => { for (const b of a) push(b.base[0], b.base[1], b.base[2], 1, brkBent(b) || b.q, b.len, b.len, b.len, b.sd) };
   for (const k in pp) list(MS['p_' + k], P_(pp[k]));
   for (const k in pt) list(MS['p_' + k], P_(pt[k]), { ts: 1 });
   for (const k in ps) list(MS['p_' + k], P_(ps[k]), { sh: 1 });
@@ -37,6 +38,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
   if (SPDEB.length) { debrisBatch(list, {}); if (tp) debrisBatch(list, { ts: 1 }) }
   if (tp) spanBatch(list, S => hypot(S.x - tp[0], S.z - tp[2]) < S.hl + 24, { ts: 1 }, () => 1);
   if (!bk) spanBatch(list, S => hypot(S.x - sunFoc[0], S.z - sunFoc[2]) < 50, { sh: 1 }, () => 1);
+  stb.forEach((a, k) => a.length && list(MS.brs[k], B_(a)));
   brs.forEach((a, i) => a.length && list(MS.br[i >> 1][i & 1], B_(a)));
   brT.forEach((a, k) => a.length && list(MS.br[k][1], B_(a), { ts: 1 }));
   brS.forEach((a, k) => a.length && list(MS.br[k][1], B_(a), { sh: 1 }));

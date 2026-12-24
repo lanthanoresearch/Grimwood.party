@@ -15,7 +15,9 @@ const GRIPS = {
 const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0218, z: .27, under: 1, more: [[0, .029, .0235]]}};
 /* the branch someone is breaking off is held like a shaft of its own thickness (44-branch) */
 const brkGrip = (e, i) => e.brb && e.brb.ph > 0 && ((e.hold || [])[i] || 0).r != 'light' ? {r: clamp(e.brb.th || .02, .014, .034)} : null;
-const gripOf = H => H && (H.r == 'off' ? GRIPOFF[H.k] : GRIPS[H.k]) || null;
+/* stones come in sizes (vr, in centimetres: 23b): the hand opens wider round a bigger one */
+const STONEG = {}, stoneGrip = v => STONEG[v] || (STONEG[v] = {r: .0585 * v / 6.6, ball: 1, s: [.01 * v, .0082 * v, .0094 * v]});
+const gripOf = H => H && (H.r == 'off' ? GRIPOFF[H.k] : H.k == 'rock' && H.vr ? stoneGrip(H.vr) : GRIPS[H.k]) || null;
 /* how far the middle of a held rod of this thickness is out from where the hand joint is, along the palm's normal.
    (PALMD: from the hand joint back to the skin of the palm) */
 const PALMD = .0118;
