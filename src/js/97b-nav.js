@@ -120,6 +120,7 @@ function navReader(T, cur, y) {
 }
 const navScroll = (p, d) => p.scrollBy({top: d, behavior: S.calm ? 'auto' : 'smooth'});
 /* one step that way; n: how many times it has repeated since it was pressed (0: a fresh press) */
+const padNav = (x, y) => navGo(x, y);   // its old name, in tests and in work that began before this file
 function navGo(x, y, n = 0) {
   const T = navKeep(); if (!T) return;
   const cur = document.activeElement; if (!T.list.includes(cur)) return;
