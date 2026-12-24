@@ -190,8 +190,8 @@ function wxApply(cam, dt) {
   env.fd *= lerp(1, lerp(1.35, .9, m), k);
   /* ground fog lies in the hollows and over water (a thin layer of its own, 30-render uGf) and thickens the air a
      little; rain hangs as a haze. Fog is paler than the dark: it holds what light there is */
-  WX.gf = k * (.15 * smooth(0, .6, W.f) + .010 * W.r); WX.gc = smooth(.25, 1, W.f); env.fd = env.fd * (1 + k * (.55 * W.f + .45 * W.r)) + k * .062 * smooth(.45, 1, W.f);/* a foggy night: the air itself, from the ground past the treetops, trunks at a dozen steps are ghosts and past thirty there is nothing (owner msg 162) *//* the banks: 31d */
-  env.fogC = env.fogC.map(v => v * (1 + k * .9 * W.f));
+  WX.gf = k * (.15 * smooth(0, .6, W.f) + .010 * W.r); WX.gc = smooth(.25, 1, W.f); env.fd = env.fd * (1 + k * (.55 * W.f + 1.1 * W.r/* a veil that hides what is far: without a light it is this, and what it does to the ground, that shows it rains (owner msg 210) */)) + k * .062 * smooth(.45, 1, W.f);/* a foggy night: the air itself, from the ground past the treetops, trunks at a dozen steps are ghosts and past thirty there is nothing (owner msg 162) *//* the banks: 31d */
+  env.fogC = env.fogC.map(v => v * (1 + k * (.9 * W.f + .35 * W.r)));
   /* a storm's rain goes by in curtains: the far trees go pale and come back as each one passes */
   if (W.s > .01) env.fd *= 1 + k * 1.1 * W.s * smooth(.55, 1.5, WXD.g || 0);
   /* lightning: the whole wood stands there for a blink, lit from where it struck (30-render turns the shadow light round to it) */
@@ -234,6 +234,7 @@ function nightLights() {
     const t = e.mon ? e.tool : e.lt;
     if (!t || !t.lit) continue;
     if (t.k == 'torch') L.push({p: held(e), I: 26, r: 29});
+    else if (t.k == 'flash' && mapUp(e)) L.push({p: held(e), I: 3, r: 9});   // (turned on the map they read, 36d)
     else if (t.k == 'flash') L.push({p: held(e), I: 60, r: 62, d: e.ld || dirOf(e.look ?? e.yaw ?? 0)});
   }
   for (const it of G.items) if (it.k == 'torch' && it.lit) L.push({p: add(it.p, [0, .3, 0]), I: 22, r: 29});

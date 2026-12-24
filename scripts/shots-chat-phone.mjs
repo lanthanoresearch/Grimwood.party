@@ -1,5 +1,5 @@
-// Screenshots of the chat and voice pieces on a phone (upright and sideways), without a server: the age question,
-// the birthday, the chat panel (with a pretend game and friends filled in), the mic button and the talking names.
+// Screenshots of the chat and voice pieces on a phone (upright and sideways), without a server: the
+// chat panel (with a pretend game and friends filled in), the mic button and the talking names.
 // Usage: node scripts/build.mjs && node scripts/shots-chat-phone.mjs   -> .shots-chat/phone-*.png
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -26,9 +26,6 @@ for (const [tag, vp] of [['up', {width: 390, height: 844}], ['side', {width: 844
     try { await p.waitForFunction(() => [...document.querySelectorAll('#dlg:not([hidden]), #dlg:not([hidden]) .dlg, #chP:not([hidden])')].every(e => getComputedStyle(e).opacity == '1'), null, {timeout: 20000}) } catch (e) {}
     await p.screenshot({path: join(out, 'phone-' + tag + '-' + n + '.png'), timeout: 240000}); console.log('shot', tag, n);
   };
-  await E(`ageAsk()`); await shot('1-age');
-  await E(`$('dlgR').querySelector('button').click()`); await p.waitForTimeout(200); await shot('2-birthday');
-  await E(`dlgClose(1);AGE.v='a';ageSave();0`);
   /* a pretend game with three others, a few lines, one talking */
   await E(`Net.kind='online';Net.id='me1';Net.room=LB.code='K7QX';LB.in=true;LB.host=false;LB.solo=false;
     LB.players=[{id:'me1',name:ME.name||'You'},{id:'p2',name:'Hollis',fc:'ABCDEF'},{id:'p3',name:'Marrow',fc:'GHJKMN'},{id:'p4',name:'Ash'}];

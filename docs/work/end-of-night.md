@@ -50,7 +50,7 @@ you can kind of hover around them and view them and stuff like that, and it's re
 - It is the same sheet that people carry (owner message 223, docs/work/map-item.md): `inkSheetGen(c, V, u)` in 36c draws land, border, north, scale, folds and wear at their
   place on the sheet, and both the end (92b `nmLand`) and the carried map (36d `mapDraw`) go through it and nothing else. The end shows the part where the night was; zoomed
   out it is the whole sheet. What is jotted on it only at the end: everybody's way, an X in a dried blood stain (`inkStain`: from the person's number and the night, so no two alike;
-  `NM_GORE` turns it down, there is no such setting yet), what happened and when beside the mark (92e `enNote`, `inkWrite` letters, never a name; left out where there is no room), a ring where they set out.
+  smaller and paler with Less blood and gore on, 80b `goreK`), what happened and when beside the mark (92e `enNote`, `inkWrite` letters, never a name; left out where there is no room), a ring where they set out.
 - The map is black ink on old paper (owner messages 214, 216: "more like jet black ink", "hand-drawn, accurate", no colours, no names). `src/js/36c-ink-map.js` draws it:
   `inkMap(V, w, h, u)` gives a canvas of any stretch of woods (`V`: x0, z0, w, h in metres) at any size (`u`: how thick a line is), knowing nothing of the results; `inkGen` is the
   same in slices, `inkPaper` the paper. Contours and hatching from the real ground, groups of small trees where the forest is thick and nothing where it is open, water, roads,

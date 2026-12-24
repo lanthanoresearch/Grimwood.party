@@ -186,7 +186,8 @@ function lvEnd() {
   if (M.length && !Ml.length && M.some(m => m.left) && !(modeOf().monRe && M.some(m => !m.left))) { endGame('mleft'); return true }
   if (re && all.length && !H.length) { endGame('monster'); return true }
   const on = e => !e.away, plays = [...H, ...Ml].some(e => e.own && on(e)), none = !H.some(on) && !H.some(alive);
-  if (!H.length || !Ml.length || (plays || H.some(on) && Ml.some(on)) && !none) { LV.stuck = 0; LV.said = 0; return false }
+  /* (a night without a monster goes on for as long as anyone at all, a bot too, can: the cold, the dawn or the way out ends it) */
+  if (!H.length || (M.length ? !Ml.length || (plays || H.some(on) && Ml.some(on)) && !none : H.some(on))) { LV.stuck = 0; LV.said = 0; return false }
   if (!LV.stuck || LV.stuck > G.t) { LV.stuck = G.t; LV.said = 0; return false }
   const seen = G.ents.some(e => e.own && (e.own == Net.id ? !document.hidden : on(e))), q = G.t - LV.stuck, w = seen ? LV_END : LV_END0;
   if (q > 3 && !LV.said) { LV.said = 1; emit('lvw', {s: round(w - q)}) }
@@ -367,7 +368,7 @@ function lvCred(R) {
     const k = Object.keys(G.pids).find(k => G.pids[k] == d.id && /^-?a/.test(k)); if (!k) continue;
     const p = R.P.find(p => p.id == d.id), m = R.M.find(p => p.id == d.id), q = p || m; if (!q) continue;
     const mp = R.opt && R.opt.map;
-    L.push({k: k.replace('-', ''), d: {n: 1, s: p && p.ok && R.w != 'away' ? 1 : 0, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1}});
+    L.push({k: k.replace('-', ''), d: {n: 1, s: p && p.ok && R.w != 'away' && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1}});
   }
   if (L.length) Net.send('cred', {L});
 }

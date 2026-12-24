@@ -57,7 +57,6 @@ function nmBox(R) {
   if (!n || !isFinite(x0 + x1 + z0 + z1)) return {cx: 0, cz: 0, hw: 260, hh: 260, none: 1};
   return {cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hw: (x1 - x0) / 2 + 26, hh: (z1 - z0) / 2 + 26};
 }
-const NM_GORE = 1;       // how much blood is on it: 0 none, 1 all of it (for a setting to turn down)
 const NM_OVER = .14;   // the picture reaches this much past every edge of the screen: it can be pushed a little, and the camera leaves it sideways as it dives
 /* a view of the map: k px per metre, (wx, wz) under the middle of the screen */
 const nmAt = (F, W, H, k, wx, wz) => ({W, H, F, k, wx, wz, X: x => (x - wx) * k + W / 2, Y: z => (z - wz) * k + H / 2, x0: wx - W * (.5 + NM_OVER) / k, z0: wz - H * (.5 + NM_OVER) / k, w: W * (1 + 2 * NM_OVER) / k, h: H * (1 + 2 * NM_OVER) / k});
@@ -109,7 +108,7 @@ function nmWays(cv, V, R, hi, L, B = []) {
   c.globalAlpha = 1; const one = all.find(q => q.i == hi); if (one) line(one, 2.5);
   if (one && one.e.p0) { const x = (one.e.p0[0] - V.x0) * k, y = (one.e.p0[1] - V.z0) * k; c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, 5.6 * u, 0, TAU); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 3.2 * u, 0, TAU); c.fill() }   // (where they began)
   /* the blood of the dead, over ink and paper alike. L: whose, where (px of the page), what it is */
-  for (const q of L || []) { c.globalAlpha = hi >= 0 && hi != q.i ? .4 : 1; inkStain(c, (q.x + V.W * NM_OVER) * S, (q.y + V.H * NM_OVER) * S, 13 * u, q.sd, NM_GORE) } c.globalAlpha = 1;
+  for (const q of L || []) { c.globalAlpha = hi >= 0 && hi != q.i ? .4 : 1; inkStain(c, (q.x + V.W * NM_OVER) * S, (q.y + V.H * NM_OVER) * S, 13 * u, q.sd, goreK('stain'))/* (less of it with less gore on: 80b) */ } c.globalAlpha = 1;
 }
 const PAPER = '#e6d9bd';
 /* marks that would lie on each other move apart until each can be hit with a thumb (d px between them), as near to

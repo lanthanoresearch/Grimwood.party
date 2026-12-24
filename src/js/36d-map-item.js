@@ -35,10 +35,17 @@ function mapFrame(eye, yaw, pitch, k) {
 function mapChest(che, hea, fw, q) { const c = add(che, [fw[0] * .36 * q, .13 * q, fw[2] * .36 * q]), N = norm(sub(add(hea, [0, .06 * q, 0]), c)), R = norm(cross([0, 1, 0], N)); return {c, R, U: cross(N, R), N, s: .46 * q} }
 /* the hands, from 11-rig (in the rig's own scale): each at its own edge of the sheet. Returns where hand i goes, or null */
 Rig.prototype.mapHand = function (e, i, P, fw) {
-  const k = this.mpK || 0; if (k < .01) return null; const h = (e.hold || [])[i]; if (h && h.r != 'tool') return null;
+  const k = this.mpK || 0; if (k < .01) return null; const h = (e.hold || [])[i], lamp = h && h.r == 'light' && e.lt && e.lt.k == 'flash'; if (h && h.r != 'tool' && !lamp) return null;
   const q = smooth(0, 1, k), z = this.k || 1, own = e.fpv && CAMV.eo, f = own ? mapFrame(add(mul(e.pos, z), CAMV.eo), IN.yaw, IN.pitch, q) : mapChest(P.che, P.hea, fw, 1), m = own ? 1 / z : 1, sg = i ? 1 : -1;
+  if (lamp) { /* a flashlight is held beside the sheet and turned on it */ const t = madd(madd(madd(f.c, f.R, sg * f.s * .54), f.U, -f.s * .27), f.N, .13); return {q, lamp, t: mul(t, m), grip: norm(sub(madd(f.c, f.R, sg * f.s * .1), t)), R: mul(f.R, sg)} }
   return {q, t: madd(madd(mul(f.c, m), f.R, sg * (f.s * .5 + (own ? .012 : .0)) * m), f.U, -f.s * .27 * m), grip: f.U, R: mul(f.R, sg)};
 };
+/* the light of a flashlight turned on the open sheet: a soft patch on the paper instead of a beam into the woods (null: the beam as
+   ever). Everyone sees the paper lit; what is out in the dark is not lit meanwhile */
+function mapLamp(e, b) {
+  if (!mapUp(e) || !e.rig || !((e.rig.mpK || 0) > .5) || !e.lp || !e.ld) return null; const n = e.fpv ? 1 : 1.3;
+  return {p: madd(e.lp, e.ld, .03), c: [.95 * b * n, .9 * b * n, .76 * b * n], r: 5, own: e};
+}
 /* the sheet itself, for heldProps (85): true if it is open (then nothing folded is drawn in the hand) */
 function mapSheet(e, P, props) {
   const k = e.rig.mpK || 0; if (k < .12) return false; const q = smooth(0, 1, k), f = e.fpv && CAMV.pos ? mapFrame(CAMV.pos, IN.yaw, IN.pitch, q) : mapChest(P.che, P.hea, norm([P.fw[0], 0, P.fw[2]]), e.rig.k || 1);

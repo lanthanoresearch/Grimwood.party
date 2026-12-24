@@ -27,7 +27,9 @@ const STAT_DEF=[
 ];
 const DEF=Object.fromEntries(STAT_DEF.map(d=>[d.k,d]));
 /* what one feat point is worth (2 is average, so a feat runs from two below to three above) */
-const FEAT_K={sp:.022,sta:.08,tg:.075,str:.07,ey:.09,ft:.08};
+/* (sta: a table, because the points above average have to be felt: 11 seconds of running for the average person, 14, 18 and 21 with one, two and three points more. Owner message 222) */
+const STA_PT=[.84,.92,1,1.3,1.6,1.9];
+const FEAT_K={sp:.022,tg:.075,str:.07,ey:.09,ft:.08};
 /* what carrying a thing does to you. mass in kg; spd/sta are multipliers; noise adds to how far you are heard */
 const CARRY={
  none:{name:'Nothing',mass:0,spd:1.14,sta:1,noise:0},
@@ -121,7 +123,7 @@ function heroStats(ap,kit=[]){
  /* clothes and shoes (39b-gear wearOf) */
  const W=wearOf(ap||AP0);
  const run0=5.5;out.speed=mk(DEF.speed,run0,run0*(1+f('sp')*FEAT_K.sp),x=>x*load*W.spd);
- const en0=100;out.stamina=mk(DEF.stamina,en0,en0*(1+f('sta')*FEAT_K.sta),x=>x*staK);
+ const en0=100;out.stamina=mk(DEF.stamina,en0,en0*STA_PT[clamp(round(f('sta'))+2,0,5)],x=>x*staK);
  out.health=mk(DEF.health,100,100*(1+f('tg')*FEAT_K.tg),x=>x);
  out.strength=mk(DEF.strength,100,100*(1+f('str')*FEAT_K.str),x=>x);
  out.sight=mk(DEF.sight,100,100*(1+f('ey')*FEAT_K.ey),x=>x*W.lens);

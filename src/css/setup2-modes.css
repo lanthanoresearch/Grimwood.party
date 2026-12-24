@@ -62,8 +62,6 @@
 #mobj small{font:600 11px/1.1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--em)}
 #mobj b{font:400 var(--fs-m)/1.15 var(--serif);color:var(--ink)}
 #mobj span{display:flex;align-items:center;gap:7px;color:var(--dim)}
-#mobj i{display:grid;place-items:center;width:18px;height:18px;transition:transform .2s linear}
-#mobj svg{width:15px;height:15px;fill:var(--em)}
 #mobj em{font-style:normal}
 #mobj.new{animation:mobjIn 1.6s var(--ease)}
 @keyframes mobjIn{0%{opacity:0;transform:translateX(-10px)}15%{opacity:1;transform:none;background-color:rgba(232,105,43,.22)}100%{background-color:transparent}}
