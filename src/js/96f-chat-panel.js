@@ -200,7 +200,7 @@ function chpVoice(B) {
       me.append(row('Your voice', seg('Your voice', [['off', 'No change'], ['m', 'Male'], ['f', 'Female']], vcs('mask'), v => vMaskSet(v))));
       const st = el('p', 'chvst');
       const tap = vcs('mode') == 'tap';
-      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'You are muted, and your microphone is off.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' ? (tap ? 'Tap' : 'Hold') + ' the mic button' : (tap ? 'Press ' : 'Hold ') + keyName(pttKey())) + ' to talk' + (tap ? ', and again to stop.' : '.') + (VC.mic ? '' : ' Your microphone is off until then.');
+      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'You are muted, and your microphone is off.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' ? (tap ? 'Tap' : 'Hold') + ' the mic button' : (tap ? 'Press ' : 'Hold ') + bindLbl('talk')) + ' to talk' + (tap ? ', and again to stop.' : '.') + (VC.mic ? '' : ' Your microphone is off until then.');
       me.append(st);
       if (vcs('mode') == 'open' && VC.live) me.append(frBtn(VC.selfMute ? 'Unmute me' : 'Mute me', 'sm', () => { VC.selfMute = !VC.selfMute; VC.micNo = false; if (!VC.selfMute) vMic(); vMeUI(); chpDraw() }, VC.selfMute ? 'mic' : 'micx'));
     }
@@ -299,7 +299,7 @@ function chatButtons() {
   const play = !chatDead() && G.phase == 'play' && !G.winner && $('load').hidden && !paused && $('pause').hidden;
   /* in a night: always there on a touch screen; with a keyboard or a controller it shows while something new waits,
      with the key that takes the phone out. Never the words themselves (owner msg 116) */
-  const tn = panel || !play || !game || !!chatWhy() ? 0 : n, key = DEV == 'touch' ? '' : DEV == 'pad' ? padName(padMap().phone) : keyName(chatKey());
+  const tn = panel || !play || !game || !!chatWhy() ? 0 : n, key = DEV == 'touch' ? '' : bindLbl('phone');
   T.hidden = panel || !play || !game || !!chatWhy() || DEV != 'touch' && !tn;
   if (T.hidden && !tn && !$('phP').hidden && (panel || !play)) phPop();
   T.classList.toggle('kb', DEV != 'touch'); $('chTk').textContent = key; $('chTk').hidden = !key;
@@ -328,7 +328,7 @@ function vMeUI() {
   /* pressed, but the microphone is still starting: say so, so nobody talks into nothing. The small light on the icon
      is the microphone being on */
   const wait = vWaits(), on = !!VC.mic && !muted && vMicWant();   // kept ready between presses (MIC_TAIL) is not on
-  const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : (tap ? 'Press ' : 'Hold ') + keyName(pttKey());
+  const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : (tap ? 'Press ' : 'Hold ') + bindLbl('talk');
   for (const X of [V, M]) { X.classList.toggle('wait', wait); X.classList.toggle('live', on) }
   M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + say + '</span>';
   M.setAttribute('aria-label', lab);
@@ -375,7 +375,7 @@ function drawVoiceSet(p) {
   else {
     p.append(togCtl('Voice chat', !!vcs('voice'), sv('voice'), 'Hear the people near you in the woods, and talk to them.'));
     if (vcs('voice')) {
-      p.append(segCtl('How you talk', VMODES, vcs('mode'), vModeSet, 'Hold: you are heard while you hold the key or the mic button. Tap: once to start, once more to stop. The microphone is off in between. Open mic: it stays on, and you are heard whenever you speak.'));
+      p.append(segCtl('How you talk', VMODES, vcs('mode'), vModeSet, 'The key or button for it is in Controls. Hold: you are heard while you hold it or the mic button. Tap: once to start, once more to stop. The microphone is off in between. Open mic: it stays on, and you are heard whenever you speak.'));
       p.append(btnCtl('Talk and phone keys', 'Controls', () => { ctlTab = DEV == 'pad' ? 'pad' : 'kb'; openSet('controls') }, 'Every key and button is picked in Controls. On a touch screen, use the mic button.'));
       if (vcs('mode') == 'open') p.append(sldCtl('Open mic sensitivity', 0, 1, .05, vcs('sens'), sv('sens'), null, 'Higher picks up quieter speech; lower ignores more of the room.'));
       p.append(segCtl('Your voice', [['off', 'No change'], ['m', 'Default male'], ['f', 'Default female']], vcs('mask'), v => vMaskSet(v), 'Mask your voice: everyone hears the voice you pick, never your own. It changes the pitch and the tone together, so it still sounds like a person.'),

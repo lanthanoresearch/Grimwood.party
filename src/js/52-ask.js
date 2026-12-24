@@ -149,7 +149,7 @@ function askFx(e) {
   if (e.type == 'ask' && e.b === me.id) emit0snd(me);
 }
 const emit0snd = me => { if (typeof sfx == 'function') sfx('click', null, .5) };
-const keyLbl = a => TOUCH ? (a == 'act' ? 'Use' : 'Drop') : typeof keyName == 'function' ? keyName(S.keys[a]) : a;
+const keyLbl = a => TOUCH ? (a == 'act' ? 'Use' : 'Drop') : a == 'act' || a == 'drop' ? bindLbl(a) : jobLbl(a);
 
 /* place a short line of text over someone's head, or hide it */
 function askHud() {
@@ -171,8 +171,8 @@ function askHud() {
     } else if (me.asking) {
       who = entById(me.asking); s = who ? 'Asking ' + nameOf(who) + '…' : '';
     } else if (S.ctxHints !== false && !me.use && !me.act) {
-      const a = askFor(me), tf = teamFor(me), tap = TOUCH ? 'Tap' : 'Tap <b>' + keyLbl('act') + '</b>';
-      if (a) { who = a.h; s = `${nameOf(a.h)} — ${NAMES[a.k]} · Hold <b>${keyLbl('act')}</b> to ask` + (tf === a.h ? ` · ${tap}: ${teamVerb(me, tf).toLowerCase()}` : '') }
+      const a = askFor(me), tf = teamFor(me), tap = TOUCH ? 'Tap' : 'Tap <b>' + jobLbl('team') + '</b>';
+      if (a) { who = a.h; s = `${nameOf(a.h)} — ${NAMES[a.k]} · Hold <b>${TOUCH ? 'Use' : jobLbl('ask')}</b> to ask` + (tf === a.h ? ` · ${tap}: ${teamVerb(me, tf).toLowerCase()}` : '') }
       /* an AI teammate: Follow me / Go on your own (51-team) */
       else if (tf) { who = tf; s = `${nameOf(tf)} · ${tap}: ${teamVerb(me, tf).toLowerCase()}` }
     } else if (me.use && me.use.k == 'ask') {

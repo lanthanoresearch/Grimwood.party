@@ -6,6 +6,14 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24r', date: '2026-12-24', title: 'Your controls, your way', items: [
+    'Settings, Controls: put anything on any key, mouse button, wheel turn or controller button. Everything takes two. Keys you had changed before are still yours.',
+    'Pick a key that is taken and the game asks: trade places, or use it for both. One arrow puts a row back, one button puts everything back.',
+    'One key does many jobs, like picking up, helping and climbing. Open "Jobs" to see them all, and give any of them a key of its own.',
+    'You can always stop aiming: press Run or Cancel. Opening a menu, falling or being grabbed stops it too, and nothing goes off.',
+    'New to set: lie down at once, ask a teammate, torch lower, talk on a controller, stick dead zone and vibration.',
+    'The keys for your phone and for talking are in Controls now, with all the others.'
+  ]},
   {id: '2026-12-24t', date: '2026-12-24', title: 'Your phone, your way', items: [
     'Play sideways and it stays sideways: through the sunset, dying, the results, the lobby and the next night, and next time too. Turn your phone upright and it remembers that instead. Settings, Display has the choice.',
     'Touch buttons no longer land on each other: whatever you switch on finds its own free place, at every size, upright and sideways, left- and right-handed. The words on the screen keep clear of them too.',

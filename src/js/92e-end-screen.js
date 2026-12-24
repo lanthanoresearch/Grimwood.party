@@ -305,7 +305,7 @@ const endLooking = () => G.phase == 'res' && !$('end').hidden && (EN.mode == 'lo
 const endFree_ = () => !DLG.on && ['fr', 'set', 'ach', 'news', 'more', 'how', 'adv', 'chP'].every(i => !$(i) || $(i).hidden);
 addEventListener('keydown', e => {
   if (!endLooking() || !endFree_() || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
-  const c = e.code, n = c == 'ArrowRight' || c == S.keys.right ? 1 : c == 'ArrowLeft' || c == S.keys.left ? -1 : 0, z = c == 'ArrowUp' || c == S.keys.fwd ? .86 : c == 'ArrowDown' || c == S.keys.back ? 1.16 : 0;
+  const c = e.code, n = c == 'ArrowRight' || bindHas('kb', 'right', c) ? 1 : c == 'ArrowLeft' || bindHas('kb', 'left', c) ? -1 : 0, z = c == 'ArrowUp' || bindHas('kb', 'fwd', c) ? .86 : c == 'ArrowDown' || bindHas('kb', 'back', c) ? 1.16 : 0;
   if (n) { if (!e.repeat) endStep(n) } else if (z) orbZoom(z); else if (c == 'Escape' || c == 'Backspace' || c == 'KeyM') endUp(); else return;
   e.preventDefault(); e.stopImmediatePropagation();
 }, true);

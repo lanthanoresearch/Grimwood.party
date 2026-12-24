@@ -25,7 +25,7 @@ function groundHud(me) {
   groundHudEls();
   /* a crouch or lie-down stance left latched would swallow the first press (85 readInput): getting up is to your feet */
   if (IN.st) IN.st = 0; INM.prone = 0;
-  const key = TOUCH ? '' : DEV == 'pad' ? padName(padMap().jump) : keyName(S.keys.jump);
+  const key = TOUCH ? '' : jobLbl('getup');
   const how = TOUCH ? 'Tap Get up' : 'Press ' + key + ' to get up';
   let t = me.wL != null && me.wd > .25 ? 'In the water' : 'On the ground', s = '', bar = -1, can = 1;
   switch (g.k) {

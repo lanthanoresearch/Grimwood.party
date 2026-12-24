@@ -66,3 +66,20 @@ resets, and separate touch layouts for upright and sideways with a first editor.
    - A warning before a player leaves an essential job without any control. Prompts always name the right key for that job.
    - Defaults stay simple: nothing is separated until the player asks for it.
 4. The same screens work fully with keyboard, mouse, controller and touch, fit every phone size, and text never overflows.
+
+## In the game now (81-binds, 80b-jobs, 81a-jobs-ui, 47b-aim-stop)
+- Any key, mouse button, wheel turn (keyboard and mouse) or button, trigger or stick push (controller) for every action, two
+  for each. `ACTS` in 81-binds.js is the list with its defaults; the ready-made layouts are `KBL` and `PLY` in 80-settings.js.
+  What a player changed is in `S.kb` / `S.pb`; everything else follows the layout. `S.keys` keeps the first key of each action.
+- Two actions clash only if both can be wanted at once (a person, the monster, watching others). A taken input asks: trade
+  places, or both. Cancel shares B with Crouch, and taking the goggles off shares the goggles' button (held), on purpose.
+- Older settings (`S.keys`, `S.vc.key`, `S.vc.ckey`, `S.padk`) are moved over once (`bindMove`, marked by `S.bv`).
+- Jobs: one control often does several things. `JOBS` in 80b-jobs.js is the whole list; any job can get a control of its own
+  (`S.sep`). Jobs of Pick up are decided by the host, so the input says which it may do (`I.jm`).
+- Aiming always ends: Run, Cancel, letting go, a hit, a grab, a change of what you hold, a menu, the window left, a controller
+  gone. Never by firing or throwing.
+- A new action: a line in `ACTS`, what it does in `actOn` / `actOff`, and a line in `JOBS` if it shares a control.
+- Tests: scripts/test-controls.mjs (the screens and every input, in a browser), scripts/test-aim-stop.mjs and
+  scripts/test-binds-node.mjs (in Node), scripts/test-any-input.mjs and scripts/test-mouse-touch.mjs (the whole way through the game with
+  only a controller, only keys, only a mouse, only a finger).
+- Not here: a job of its own on a touch button.

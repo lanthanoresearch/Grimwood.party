@@ -164,7 +164,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   await E(`phPad([1],[]);phPad([0,0,0,1],[]);phPad([0,0,0,0,0,0,0,0,0,0,0,0,0,1],[]);phPad([1],[]);phPad([0,0,0,0,0,0,0,0,0,1],[]);0`);
   ok(/Q a/.test(await E(`JSON.stringify(__sent.filter(x=>x[0]=='chat').map(x=>x[1].x))`)), tag + ': the d-pad and A write, Menu sends');
   ok(/Close$/.test(await E(`$('phK1').textContent`)) && /^(Menu|Options)Send$/.test(await E(`$('phK2').textContent`)), tag + ': the soft keys name the controller\'s buttons');
-  ok(await E(`padMap().phone`) == 8 && await E(`drawSet.toString().includes("'phone','Phone")`), tag + ': the phone is in the controller\'s list');
+  ok(await E(`bindsOf('pad','phone')[0]`) == 'b8' && await E(`!!ACT.phone.n`), tag + ': the phone is in the controller\'s list');
   await shot('5-pad');
   await E(`phPad([0,1],[]);setDev('${mob ? 'touch' : 'kb'}',1);0`); await until(`PH.st=='down'`);
   ok(await E(`PH.st`) == 'down', tag + ': B puts it away');

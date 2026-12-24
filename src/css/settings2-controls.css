@@ -1,0 +1,31 @@
+/* ===== Controls: the binding rows, clashes (81-binds) ===== */
+#pane>.kr2,#pane>.bcon{grid-column:1/-1}
+.kr2{grid-template-columns:minmax(0,1fr) auto auto auto;gap:var(--s3)}
+.kr2 .srl{font-size:var(--fs-s)}
+.kr2 .key{min-width:122px;max-width:178px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.key.none{color:var(--dim);border-style:dashed}
+.key.clash{border-color:rgba(232,105,43,.75);box-shadow:inset 0 0 0 1px rgba(232,105,43,.22)}
+.kz{width:var(--hit-s);height:var(--hit-s);display:grid;place-items:center;border-radius:var(--r);color:var(--dim);flex:none}
+.kz svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kz:disabled{opacity:.22}.kz:not(:disabled):hover{color:var(--ink)}
+.bcon{border:1px solid rgba(232,105,43,.5);background:rgba(232,105,43,.08);border-radius:8px;padding:10px 12px;display:grid;gap:8px;margin:4px 0}
+.bcon p{margin:0;color:#f3b48f;font-size:var(--fs-s)}
+.bcon .row{display:flex;gap:8px;flex-wrap:wrap}.bcon .sm{min-height:var(--hit-s);padding:0 14px;font-size:var(--fs-s)}
+@media (max-width:620px),(max-height:500px){.kr2{gap:6px}.kr2 .key{min-width:86px;max-width:118px;padding:0 6px;font-size:var(--fs-xs)}.kz{width:34px}}
+/* --- a control's name, what it does under it, and the arrow that opens its jobs --- */
+.kr2 .srl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.srl .jnm{min-width:0}.srl>small{grid-column:1;margin-top:1px;min-width:0}
+.jbt{grid-column:2;grid-row:1/span 2;display:inline-flex;align-items:center;gap:2px;min-height:var(--hit-s);padding:0 8px 0 12px;border-radius:999px;color:var(--ink);font-size:var(--fs-xs);white-space:nowrap;background:rgba(236,229,214,.07);transition:background .15s}
+.jbt:hover{background:rgba(236,229,214,.14)}.jbt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s}.jbt[aria-expanded=true] svg{transform:rotate(180deg)}
+#pane>.jobs{grid-column:1/-1}
+.jobs{border-left:2px solid var(--em);margin:2px 0 10px 4px;padding-left:14px;display:grid}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2)}.job:last-child{border-bottom:0}
+.jt{min-width:0;display:grid;gap:2px}.jt b{font-weight:500;font-size:var(--fs-s);line-height:1.3;color:var(--ink)}.jt small{font-size:var(--fs-xs);line-height:1.35;color:var(--dim)}
+.jt .jw{color:var(--ink);opacity:.8}.jt .jw.ok{color:#f3b48f;opacity:1}.jt .jw.no{color:#ff8a70;opacity:1}
+.jb{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:flex-end;max-width:300px}.jb button{min-height:var(--hit-s);font-size:var(--fs-xs);padding:0 12px}
+.kr2.sub{padding-left:16px;position:relative}.kr2.sub::before{content:"";position:absolute;left:2px;top:0;bottom:50%;width:8px;border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line);border-radius:0 0 0 5px}
+@media (max-width:620px),(max-height:500px){.jobs{padding-left:10px;margin-left:2px}.jt small{font-size:12px}.jb{max-width:210px}}
+@media (max-width:480px){
+ .kr2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 6px;padding:8px 0}.kr2>.srl{grid-column:1/-1}.kr2 .key{max-width:none;min-width:0;width:100%}
+ .job{grid-template-columns:minmax(0,1fr)}.jb{justify-content:flex-start;max-width:none}
+}

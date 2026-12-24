@@ -1,5 +1,5 @@
 /* ===== Hold or toggle: run, crouch, aim =====
-   Settings (no screen for them yet; menu can add one): S.runToggle, S.crouchToggle, S.aimToggle.
+   Settings, Controls, General: S.runToggle, S.crouchToggle, S.aimToggle.
    Default is hold for all three on keyboard and mouse. On touch, crouch keeps cycling with a tap unless
    S.crouchToggle is set to false. These only shape the input state (I.run, I.stance, I.aim) the
    simulation receives, so the host, clients and AI all see the same thing.
@@ -29,9 +29,12 @@ function stanceNow() {
 
 /* aiming: held by default, or latched on and off with each press */
 function aimNow(e) {
-  const r = IN.rmb ? 1 : 0;
+  const r = IN.rmb ? 1 : 0, pr = r && !INM.rmb || IN.ap; IN.ap = 0;   // (ap: a press shorter than a frame)
+  /* a loaded gun being thrown is not aimed; the touch button that holds a gun up is never "tapped on" */
+  if (IN.thw && !e.mon && e.tool && e.tool.ammo > 0) { INM.aim = 0; INM.rmb = r; return 0 }
+  if (IN.uk == 'gun' && IN.touchUse) { INM.aim = 0; INM.rmb = r; return 1 }
   if (!S.aimToggle || e.mon) { INM.aim = 0; INM.rmb = r; return r }
-  if (r && !INM.rmb) INM.aim = INM.aim ? 0 : 1;
+  if (pr) INM.aim = INM.aim ? 0 : 1;
   INM.rmb = r;
   const gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun');
   if (!gun || e.state != 'ok') INM.aim = 0;

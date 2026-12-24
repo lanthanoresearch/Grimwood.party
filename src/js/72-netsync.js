@@ -477,7 +477,7 @@ function nsMonMove(m, I, dt) {
 }
 /* the input to the host: at once when something changes (a key, the direction you move in), else every 30 ms.
    Your page started moving you on it this very frame, so the host should start at the same moment of your time. */
-const NS_KEYS = ['run', 'crouch', 'stance', 'use', 'jumpHeld', 'aim', 'fp', 'h', 'gh', 'ah'];
+const NS_KEYS = ['run', 'crouch', 'stance', 'use', 'jumpHeld', 'aim', 'fp', 'h', 'gh', 'ah', 'jm'];
 function nsSendIn(dt, I) {
   const me = G.me; if (!I || !me) return;
   const a = G.acc = G.acc || {}, L = NSY.lastIn;

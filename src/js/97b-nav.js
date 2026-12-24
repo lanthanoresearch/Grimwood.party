@@ -342,6 +342,7 @@ function navPad(B, was, g, dt) {
   const sx = ax(0), sy = ax(1), s = max(abs(sx), abs(sy)) > .55, x = B[15] ? 1 : B[14] ? -1 : s && abs(sx) > abs(sy) ? Math.sign(sx) : 0, y = x ? 0 : B[13] ? 1 : B[12] ? -1 : s ? Math.sign(sy) : 0;
   if (B.some((v, i) => v && !was[i]) || s) navMode('pad');
   if (NV.mode != 'pad') return;
+  /* a stick just set as a button (81 padCaptPoll) comes back to the middle first */ if (NV.wait) { if (x || y) return; NV.wait = 0 }
   const d = x + ',' + y;
   if (!x && !y) { if (NV.rep) { NV.rep = null; navSlid() } }
   else if (NV.rep != d) { NV.rep = d; NV.repT = .36; NV.repN = 0; navGo(x, y, 0) }

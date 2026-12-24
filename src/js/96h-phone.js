@@ -67,9 +67,9 @@ function phOpen(st) {
     if (dm) { phTo(dm); PH.lastDm = dm }
   }
   phPop(); PH.st = st; PH.idleT = 0; if (!PH.thread) CHAT.unread = 0; else dmRead(PH.thread); PH.upAt = performance.now();
-  if (was == 'down') { phBeep('open'); if (typeof IN != 'undefined' && st == 'type') IN.d = {} }
+  if (was == 'down') phBeep('open');
   phWake(); phDraw();   // shown and drawn first: a hidden input cannot take the focus (nor bring up a phone's keyboard)
-  if (st == 'type') { const i = $('phI'); i.focus({preventScroll: true}); IN.d = {}; phDraw() }
+  if (st == 'type') { const i = $('phI'); i.focus({preventScroll: true}); bindFree(); phDraw() }
   else $('phI').blur();
   chatButtons();
 }
@@ -146,7 +146,7 @@ function phDraw() {
   /* the line being typed */
   const typing = PH.st == 'type', v = $('phI').value;
   $('phC').classList.toggle('on', typing);
-  $('phI').placeholder = typing ? 'Write a message' : DEV == 'touch' ? 'Tap to write' : 'Press ' + keyName(chatKey()) + ' to write';
+  $('phI').placeholder = typing ? 'Write a message' : DEV == 'touch' ? 'Tap to write' : 'Press ' + bindLbl('phone') + ' to write';
   if (PH.fitV != v + '|' + typing) { PH.fitV = v + '|' + typing; phFit() }
   /* the soft keys: on a controller, with the buttons that do it */
   const pad = DEV == 'pad' && PH.st != 'down', kt = (b, i, w) => { const k = (pad ? padName(i) : '') + '|' + w; if (b.dataset.k == k) return; b.dataset.k = k; b.textContent = ''; if (pad) b.append(navGlyph(i)); b.append(w) };
@@ -208,7 +208,7 @@ function phFit() {
 }
 /* the system keyboard went away (or a click elsewhere): still held, no longer typing */
 $('phI').addEventListener('blur', () => setTimeout(() => { if (PH.st == 'type' && DEV != 'pad' && document.activeElement != $('phI')) { PH.st = 'up'; phDraw() } }, 120));
-$('phI').addEventListener('focus', () => { if (PH.st != 'type' && phCan()) { PH.st = 'type'; IN.d = {}; phDraw() } });
+$('phI').addEventListener('focus', () => { if (PH.st != 'type' && phCan()) { PH.st = 'type'; bindFree(); phDraw() } });
 $('phK1').onclick = () => { if (PH.thread && PH.st != 'type') phThread(null); else if (PH.st == 'type' && PH.thread) { $('phI').blur(); PH.st = 'up'; phDraw() } else phClose() };
 $('phW').onclick = phSwap;
 /* the friend whose private message waits unread (none: undefined) */
@@ -253,11 +253,11 @@ function phPage(d) {
   const L = phPages(), n = L.length; if (n < 2) { phSwap(); return }
   phBeep('key'); phThread(L[(Math.max(0, L.indexOf(PH.thread)) + d + n) % n]); oskDraw();
 }
-/* the controller: View takes it out or puts it away; while it is up the buttons are the phone's, the sticks still yours */
+/* the controller: View takes it out (81-binds 'phone') and puts it away; while it is up the buttons are the phone's, the sticks still yours */
 function phPad(B, was, g, dt) {
   const P = i => B[i] && !was[i];
-  if (P(padMap().phone)) { if (PH.st == 'down') phOpen('type'); else phClose(); return PH.st != 'down' }
   if (PH.st == 'down') return false;
+  if (padHit('phone', B, was)) { phClose(); return true }
   phKeys(); if (!OSK.ph) return true;
   const n = $('phI').value.length;
   if (P(4) || P(5)) phPage(P(5) ? 1 : -1);

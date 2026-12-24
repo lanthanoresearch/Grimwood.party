@@ -14,7 +14,7 @@ function twoTick() {
 /* another device plays now */
 function twoOut() {
   if (!twoNight() || DEV2.out) return;
-  DEV2.out = true; DEV2.in = DEV2.was = 0; IN.d = {}; IN.pm = null; if (PH.st != 'down') phClose();
+  DEV2.out = true; DEV2.in = DEV2.was = 0; bindFree(); IN.pm = null; if (PH.st != 'down') phClose();
   if (LB.solo && !paused && playing()) { togglePause(true); DEV2.held = true }
   twoAsk();
 }

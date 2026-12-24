@@ -118,7 +118,7 @@ if (!ONLY || ONLY == 'cancel') {
         press(1,true);go(1);press(1,false);go(1);const cr2=!!IN.cr;globalThis.navigator=f;DEV='kb';IN.cr=0;return {ch,cr,air,cr2}})()`);
       ok(p.ch > .5 && !p.air && !p.cr && p.cr2, 'controller: B calls off a loaded leap without crouching; with nothing loading it crouches');
     }
-    const free = await J(g, `(()=>{const o=[];for(const k in KBL){const K={...KEYS0,...KBL[k][1]},n=Object.values(K);if(new Set(n).size!=n.length)o.push(k)}return {o,named:!!KEYN.cancel,ptt:pttKey()}})()`);
+    const free = await J(g, `(()=>{const o=[],k0=S.kbl;for(const k in KBL){S.kbl=k;for(const t of bindsOf('kb','cancel'))if(t&&bindClash('kb','cancel',t).length)o.push(k)}S.kbl=k0;return {o,named:!!ACT.cancel.n,ptt:bindsOf('kb','talk')[0]}})()`);
     ok(!free.o.length && free.named && free.ptt != 'Tab', 'the cancel key is free in every ready-made layout and has a name in the settings');
     await g.close();
   }

@@ -162,8 +162,8 @@ ai (stream/monster-ai), darkness, audio; queued: friends, spectate, strategies, 
 - [x] Touch controls can be moved and resized (msg 2) [80-settings.js openEdit]
 - [ ] NEW Pause with Esc **or P** without leaving full screen (Keyboard Lock API). Today Esc leaves full screen and P is unbound (msg 2) → docs/work/polish.md
 - [x] Separate touch layouts for a phone held upright and held sideways (S.posU, S.pos), and no two buttons ever on each other (msgs 2, 103) [86c-touch-layout.js; scripts/test-touch-overlap.mjs]
-- [ ] NEW Full remapping of clicks (mouse buttons) as well as keys. Only keys can be rebound now (msg 2) → docs/work/polish.md
-- [ ] NEW The same remapping for controllers, per button. Only 4 presets now (msg 2) → docs/work/polish.md
+- [x] Full remapping of clicks (mouse buttons) and the wheel as well as keys, two for every action (msg 2, 70) [81-binds.js]
+- [x] The same remapping for controllers, per button and stick direction (msg 2, 70) [81-binds.js]
 - [ ] NEW Very good defaults with Simple and Advanced control presets (msg 2) → docs/work/polish.md
 - [ ] NEW Hold to run by default on **every** input. Bug: SET0.runT:true makes the gamepad tap-to-toggle by default (msg 17) → docs/work/polish.md
 - [ ] NEW A working hold/tap toggle for run on every input (the visible toggle only reaches the gamepad), plus crouch and aim toggles in Settings (msg 17) → docs/work/polish.md

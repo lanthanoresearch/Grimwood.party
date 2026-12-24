@@ -151,6 +151,14 @@ async function ways(kind) {
   /* a switch in the settings, drawn again under you */
   await press('#gear', 'the settings'); await go('#pane .tog', 'to a switch'); const k0 = await g.at(), pick = await E('S.pick'); await dev.press(); await wait(60); ok(await E('S.pick') != pick && await g.at() == k0, kind + ': a switch turns and keeps the focus'); await dev.press(); await dev.back(); await wait(50);
 
+  /* a control changed, with nothing but itself: a taken one asks, the answer is picked, and the row is put back */
+  const my = kind == 'pad' ? 'pad' : 'kb', of = a => E(`bindsOf('${my}','${a}').join()`);
+  await press('#gear', 'the settings'); await press('#tabs button:nth-child(5)', 'Controls'); await press(`.stabs button:nth-child(${kind == 'pad' ? 4 : 3})`, 'its own list'); await go('.key[data-a=drop][data-s="1"]', 'to the second box of Drop'); const d0 = await of('drop'), l0 = await of('view'); await dev.press(); await wait(90);
+  ok(await E('!!BCAP'), kind + ': it waits for ' + (kind == 'pad' ? 'a button' : 'a key')); if (kind == 'pad') { await g.step(2); await g.pad('Up'); await g.step(2) } else await key('KeyV'); await wait(90);
+  ok(await E(`!!BCON&&!!document.activeElement.closest('.bcon')`), kind + ': a taken one asks, and you are on the question (' + await g.at() + ')'); await dev.press(); await wait(90);
+  ok((await of('drop')).endsWith(kind == 'pad' ? 'b12' : 'KeyV') && await of('view') != l0 && await on('.key[data-a=drop]'), kind + ': it is Drop now, and you are back on its box'); await E(`bindReset('${my}');drawSet();0`); ok(await of('drop') == d0 && await of('view') == l0, kind + ': and back');
+  await dev.back(); await wait(80); if (await vis('set')) { await dev.back(); await wait(80) } ok(!await vis('set'), kind + ': out of the settings');
+
   /* a code, the open games */
   await E(`Net.kind='online';0`); await press('#bPlay', 'Play'); await press('#cJoin', 'Join with a code'); await wait(60); await go('#codeIn', 'to the code');
   if (kind == 'keys') { await p.keyboard.type('wxyz'); await key('Enter') } else { await g.pad('A'); ok(await E(`OSK.on==$('codeIn')`), 'pad: the keyboard for the code'); for (const k of ['A', 'Right', 'A', 'Right', 'A', 'Right', 'A']) await g.pad(k); ok(await E(`$('codeIn').value`) == 'QWER', 'pad: capitals by themselves (' + await E(`$('codeIn').value`) + ')'); await g.pad('Menu') }
