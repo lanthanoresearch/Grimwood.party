@@ -49,3 +49,11 @@ Pictures of every change from outside (the whole body, frame by frame) as well a
 - The tent: cloth on poles, pegged down. Run into it and it caves in and nearly always trips you; the creature tramples it flat; crawl and you are inside it.
 - Every way of holding, setting down, moving, being carried, thrown, torn, mauled and killed looked at from outside.
 - Then the waiting screen (UI) updates, whatever is left to fix, and the whole queue shown to the owner with rough times.
+
+## Message 196 (with the car and the tent, number 3 of the queue)
+- Models and surfaces of every held thing better: shotgun (new one made), revolver, sticks, clubs, axe, bar, fork, torch, light.
+- A stick looks like the branch it came from; every stick on the ground differs. Every small rock you see can be picked up. Rocks and
+  sticks are the common weapons; big rocks are the creature's; it can lift and throw nearly anything.
+- Breaking a branch off: you walk to where you can reach it, turn to it, take hold where the hands really are, pull, it bends, snaps and
+  comes away in your hand. Never a jump to another spot.
+- A branch at a run nearly always wipes you out; only a thin tip whips (in the first update).
