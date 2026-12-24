@@ -492,6 +492,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **166.** all your power weapons will be empty, except if you're playing Hunter, where you're hunting. Then it will be full. I don't know if you should have different loadouts. I almost recommend like you make a couple different loadouts that people can pick from when they're in the game lobby or whatever. Because if you let them build multiple loadouts, then it will prep them for different games. Like if you give everybody 2 loadouts, they can choose between Hunter and Hunted or whatever, but I don't know if that's really good or if you can get around that a different way.
 
+**167.** And there's a really big issue with clashing things. You need to make sure that your stuff doesn't clash with each other and everything works really nice. Like the clothing shouldn't clash. And either way you set up your guy, everything like that, like just make sure it's all good.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
