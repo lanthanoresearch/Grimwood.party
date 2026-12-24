@@ -156,6 +156,7 @@ function phDraw() {
 /* with a controller its own keys are the keyboard, for as long as it is out */
 function phKeys() {
   const on = DEV == 'pad' && PH.st != 'down', i = $('phI');
+  document.body.classList.toggle('phkb', on); document.body.classList.toggle('phkl', on && !!PH.lsd);   // what is said and what you can do is written beside it
   if (on && OSK.on != i) { oskOpen(i, $('phK')); i.placeholder = 'Write a message' } else if (!on && OSK.on == i && OSK.ph) oskClose();
 }
 /* the status bar: the clock of the night, fewer bars deep in the woods */

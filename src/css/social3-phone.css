@@ -74,3 +74,6 @@ html.calm .phpop{animation:none}
 .phk .oskg .fn .pg.w{border-radius:.35em;padding:0 .2em;font-size:.76em}.phk .oskg .fn svg{width:1.35em;height:1.35em}.phk .oskg .fn .pg svg{width:1.05em;height:1.05em;stroke-width:2.6}
 .phk .oskg .set{color:var(--em2)}.phk .oskg .on{background:var(--em);color:#160802;box-shadow:0 0 0 1.5px var(--em2),0 0 calc(var(--u)*10.98) rgba(232,105,43,.55)}
 .phb .phc textarea:focus{outline:0!important;box-shadow:none!important;border:0}.phsk button{white-space:nowrap}.phsk .pg{color:inherit;min-width:1.5em;height:1.5em;font-size:.86em;border-width:.12em;margin-right:.35em;vertical-align:middle}.phsk .pg.w{font-size:.74em}.phsk .pg svg{width:1.1em;height:1.1em}
+/* the line in the middle (what you can do here, what someone says) moves beside it, or above it on an upright phone */
+@media (orientation:landscape){body.phkb :is(#pr,#msg){right:38vw}body.phkl :is(#pr,#msg){right:0;left:38vw}}
+@media (orientation:portrait){body.phkb #pr{bottom:auto;top:13%}}
