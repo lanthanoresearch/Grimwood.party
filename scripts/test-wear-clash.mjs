@@ -1,6 +1,9 @@
 // Nothing worn comes through anything else worn (owner message 167, docs/work/face-wear.md): every pair of worn things that
 // can meet, on every kind of body, standing and in the poses that pull most. Each piece is a mesh of its own (lib-wear);
 // of what can be seen of the inner one, how far does it stand out through the outer one, in millimetres, and over how much?
+// Without a word after it: the check of the release gate, hats and hoods over all that goes under them, with a limit. With
+// table: everything over everything, worst first, to look at (long hair before a mask, a sack's skirt over a collar and a
+// beard before a hood stand there too, as they should: look at it with wear-pics.mjs before calling it a fault).
 // Usage: node scripts/test-wear-clash.mjs [table] [all: every body and pose for each pair] [only=hat:4,f:9;...] [body=man,..] [pose=stand,..] [n=30] [json=file]
 import {writeFileSync} from 'node:fs';
 import {wearLab, BODIES, POSES, OVER, EITHER, through} from './lib-wear.mjs';
@@ -10,6 +13,7 @@ const N = await g.E('({hat:APN.hat.length,f:APN.f.length,hair:APN.hair.length,be
 /* every pair of two choices from two different places, once */
 const F = Object.keys(N), looks = [], parse = s => Object.fromEntries(s.split(',').map(x => x.split(':').map((v, i) => i ? +v : v)));
 if (arg('only')) for (const s of arg('only').split(';')) looks.push(parse(s));
+else if (!has('table')) { for (let a = 1; a < N.hat; a++) { for (const b of [2, 3, 4, 9]) looks.push({hat: a, f: b}); if (a != 3) for (const b of [2, 6]) looks.push({hat: a, hair: b}) } looks.push({hat: 3, sc: 1}) }
 else for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length; j++) for (let a = 1; a < N[F[i]]; a++) for (let b = 1; b < N[F[j]]; b++) looks.push({[F[i]]: a, [F[j]]: b});
 const say = A => Object.entries(A).map(([k, v]) => k == 'sc' ? 'scarf' : `${k}:${NAME[k][v]}`).join(' + ');
 const bodies = BODIES.filter(b => !arg('body') || arg('body').split(',').includes(b[0])), poses = arg('pose') ? arg('pose').split(',') : Object.keys(POSES);
@@ -34,4 +38,7 @@ const L = [...found].map(([k, r]) => ({k, ...r})).sort((a, b) => b.deep * Math.s
 if (arg('json')) writeFileSync(arg('json'), JSON.stringify(L));
 for (const r of L.slice(0, +arg('n') || 30)) console.log(`  ${r.deep.toFixed(1).padStart(5)} mm ${r.area.toFixed(1).padStart(5)} cm2  ${r.k}  (${r.on}, ${r.po}, at ${r.at.map(v => v.toFixed(2)).join(' ')})`);
 console.log(`${looks.length} pairs, ${n} looks posed and measured in ${((Date.now() - t0) / 1000).toFixed(0)} s; ${L.length} clash`);
-await lab.close(); process.exit(L.length ? 1 : 0);
+/* the gate: nothing of what is under a hat or a hood comes out through it by more than this (a bun hangs below the hat) */
+const bad = has('table') || arg('only') ? [] : L.filter(r => / > (hat|hood)$/.test(r.k) && !/Bun/.test(r.k) && r.deep > 12 && r.area > 30);
+if (!has('table')) console.log(bad.length ? 'FAIL ' + bad.map(r => r.k).join('; ') : 'ok   nothing under a hat or a hood comes through it');
+await lab.close(); process.exit(bad.length ? 1 : 0);

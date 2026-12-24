@@ -569,7 +569,7 @@ function* scarfMesh(o, F, E, out) {
       const s = r / (ROWS - 1), y = lerp(lo[k], hi[k], smooth(0, 1, s) * .5 + s * .5), e = pow(sin(PI * clamp(s, .0, 1)), .45);
       const u = s < cr ? s / cr : (s - cr) / (1 - cr), roll = pow(max(0, sin(PI * clamp(u))), .6), low = s < cr ? 1 : 0;
       const th = e * (.007 + roll * (low ? .019 + .012 * bun + .004 * front(a) : .015) + .0022 * sin(s * 21 + a * 2 + 1.5 * sin(a * 3)) + .003 * (n3(a * 3.1, s * 5, 1.7) - .5));
-      const y_ = y - (low ? .006 : .003) * roll, base = max(envAt(EN, y_, a), lerp(nk[k], envAt(EN, y_, a), smooth(.3, .9, s))), rr = min(base, nk[k] + .02) + min(out(y_), .02) * (1 - smooth(.2, .6, s)) + .003 + th, cz = envCz(EN, y_);
+      const y_ = y - (low ? .006 : .003) * roll, yE = min(y_, 1.555)/* (higher up the nape there is no more neck to read: the edge there ran in through the head and came out at a woman's chin) */, base = max(envAt(EN, yE, a), lerp(nk[k], envAt(EN, yE, a), smooth(.3, .9, s))), rr = min(base, nk[k] + .02) + min(out(y_), .02) * (1 - smooth(.2, .6, s)) + .003 + th, cz = envCz(EN, yE);
       const v = obV(o, [sin(a) * rr, y_, cz + cos(a) * rr], [sin(a), 0, cos(a)], [255, 0, 0, 0], [3, 0, 0, 0], -1, 22, 0, .5, s * 1.3, a / TAU + .5, .62 + .38 * roll);
       if (r > 2 && r < ROWS - 2) o.cv.add(v);
     }
@@ -582,7 +582,7 @@ function* scarfMesh(o, F, E, out) {
      finger's width lies between the throat and the chin, single points of the upper edge came up through the skin */
   const near = [], WD = [];
   for (let k = 0; k < SEG; k++) for (let r = 0; r < ROWS; r++) {
-    const v = at(k, r), a = k / SEG * TAU - PI, y = o.p[v * 3 + 1], q = [sin(a) * nk[k], y, envCz(EN, y) + cos(a) * nk[k]], L = nearMs(F, q, 14), D = new Float32Array(5); near.push(L); WD.push(D);   // D: chest, neck, head, back, the rest (to the chest)
+    const v = at(k, r), a = k / SEG * TAU - PI, y = o.p[v * 3 + 1], q = [sin(a) * nk[k], y, envCz(EN, min(y, 1.555)) + cos(a) * nk[k]], L = nearMs(F, q, 14), D = new Float32Array(5); near.push(L); WD.push(D);   // D: chest, neck, head, back, the rest (to the chest)
     for (const i of L) { const [w, b] = bodyWB(F, i); for (let j = 0; j < 4; j++) if (w[j]) D[b[j] == 3 ? 1 : b[j] == 4 || b[j] == 17 ? 2 : b[j] == 1 ? 3 : b[j] == 2 ? 0 : 4] += w[j] / 255 / L.length }
     D[0] += D[4]; D[4] = 0; const h = D[2] * .55; D[2] -= h; D[1] += h;
     if (!L.length) D[1] = 1;

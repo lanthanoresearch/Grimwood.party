@@ -232,7 +232,7 @@ function* bandanaMesh(o, F, C, A, fine, tuck) {
 }
 /* ---------- balaclava ---------- */
 function* balaclavaMesh(o, F, C, A, fine) {
-  const NU = fine ? 96 : 40, NV = fine ? 64 : 26, s1 = FC.y + FC.k * PI / 2, hat = HAT_COVERS[A.hat | 0], hem = a => 1.474 + .024 * (1 - cos(a)) * .5;
+  const NU = fine ? 96 : 40, NV = fine ? 64 : 26, s1 = FC.y + FC.k * PI / 2, hat = HAT_COVERS[A.hat | 0], hem = a => ((A.hat | 0) == 3 ? 1.528 /* (ends inside a hood) */ : 1.474) + .024 * (1 - cos(a)) * .5;
   yield* clothSheet(o, F, C, {NU, NV, round: 1, mat: 26, th: .0026, lipT: 0,
     /* under a hat only as far up as its edge needs */
     cover: (u, v) => !hat || v > .2,

@@ -217,7 +217,7 @@ function* buildHair(A, B, hs, bd, key) {
       if (hatOn && p[1] > rimY(p) - .006) { const [dd, nn] = H.sdf(p); if (dd > .0025 && dd < .5) p = madd(p, nn, .0025 - dd) }
       if (overBand) bandPush(p);
       if (straps.length && underStrap(p)) { const [dd, nn] = H.sdf(p); if (dd > .003 && dd < .5) p = madd(p, nn, .003 - dd) }
-      pts.push([...p]);
+      pts.push([...p]); if (hatOn) pts[k].n = H.sdf(p)[1];   // (under a hat a card lies flat along its whole length: turned on edge it cut through the hat)
       d = norm(sub(pts[k], pts[k - 1]));
     }
     return pts;
@@ -364,7 +364,7 @@ function* hairMesh(strands, key, J) {
     const P = s.pts, m = P.length, rid = floor(hrnd() * 250) - 125;
     for (let k = 0; k < m; k++) {
       const t = k / (m - 1), d = norm(sub(P[min(m - 1, k + 1)], P[max(0, k - 1)]));
-      let side = cross(d, s.n); if (len(side) < 1e-4) side = cross(d, [1, 0, 0]); side = norm(side);
+      let side = cross(d, P[k].n || s.n); if (len(side) < 1e-4) side = cross(d, [1, 0, 0]); side = norm(side);
       /* lit as part of the volume, with a little of the card's own facing for texture */
       const vn = volN(s, P[k], k), cn = norm(cross(side, d)), nrm_ = norm(madd(mul(vn, .8), cn, dot(cn, vn) < 0 ? -.2 : .2)), w = s.w * (1 - (s.pts.length > 9 ? .3 : .55) * t * t);
       for (let e = 0; e < 2; e++) {

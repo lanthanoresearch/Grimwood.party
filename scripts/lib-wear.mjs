@@ -42,7 +42,7 @@ export async function wearLab({quality = 'low'} = {}) {
       const [i0, ni] = (L.c ? L.lods : HU.lods)[far ? 2 : 1]; P.push({n: 'body', u8: HU.u8, mor: HU.mor, ix: Uint32Array.from((L.c ? L.c.ix : HU.idx).subarray(i0, i0 + ni)), cov: L.c && L.c.V, lods: 1});
       if (L.o) split(L.o, (u, v) => { const m = u[v * 44 + 16]; return m == 22 || m == 23 ? 'scarf' : m == 17 && u[v * 44 + 18] > 0 && u[v * 44 + 41] + u[v * 44 + 40] > 0 ? 'strips' : 'coat' });
       if (L.k) split(L.k, (u, v) => { const m = u[v * 44 + 16], y = new DataView(u.buffer, u.byteOffset).getFloat32(v * 44 + 4, true);
-        return m == 1 ? 'hood' : [5, 6].includes(m) || m >= 50 ? 'hat' : m == 25 || m == 26 || m == 27 ? 'cloth' : (m == 11 || m == 12) && [5, 6, 8].includes(ap.f) && y < 1.735 ? 'glasses' : ap.f == 2 || ap.f == 3 || ap.f == 7 ? (ap.hat && y > 1.742 && ![12, 13, 14].includes(m) ? 'hat' : 'mask') : 'hat' });
+        return m == 1 ? 'hood' : [5, 6].includes(m) || m == 9 && ap.hat == 4 || m >= 50 ? 'hat' : m == 25 || m == 26 || m == 27 ? 'cloth' : (m == 11 || m == 12) && [5, 6, 8].includes(ap.f) && y < 1.735 ? 'glasses' : ap.f == 2 || ap.f == 3 || ap.f == 7 ? (ap.hat && y > 1.742 && ![12, 13, 14].includes(m) ? 'hat' : 'mask') : 'hat' });
       if (H) {
         const n = H.b.length / 36, u8 = new Uint8Array(n * 44); for (let v = 0; v < n; v++) { u8.set(H.b.subarray(v * 36, v * 36 + 28), v * 44); u8[v * 44 + 28] = 0; for (let k = 28; k < 44; k++) u8[v * 44 + k] = 0 }
         const M = {u8, mor: null, idx: H.i}; split(M, (u, v) => u[v * 44 + 16] == 21 ? 'beard' : 'hair');
