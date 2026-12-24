@@ -38,6 +38,7 @@ const SCREENS = [
   ...['game', 'graphics', 'display', 'sound', 'access', 'notify', 'account', 'voice'].map(t => ['set-' + t, `Net.kind='online';openSet('${t}')`]),
   ...['gen', 'touch', 'kb', 'pad'].map(t => ['set-controls-' + t, `ctlTab='${t}';openSet('controls')`]),
   ['touch-edit', `openSet('controls');openEdit()`],
+  ['more', `document.querySelector('#menu [data-lz]').click()`],
   ['friends', `${FRIENDS};frOpen()`],
   ['friends-find', `${FRIENDS};frOpen();$('frTD').click();PROF.dir={q:'',L:[{id:'a1',fc:'DEF345',name:'Mara',on:1},{id:'a2',fc:'GHJ456',name:'Tobin'},{id:'a3',fc:'KLM567',name:'Ines',on:1}],n:3,more:1};dirDraw()`],
   ['friends-me', `${FRIENDS};frOpen();$('frTM').click()`],

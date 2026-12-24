@@ -213,15 +213,24 @@ function irBeams(LC, parts, cam) {
     const f = m3v(W.Rh, [0, 0, 1]), p = add(W.hea, m3v(W.Rh, [0, .118, .135])), d = dist(cam, p);
     if (d > 140) continue;
     MSI.ir++;
-    LC.push({p, c: e === me ? [5, 5, 5] : [16 * k, 16 * k, 16 * k], r: 46, d: norm(add(f, [0, -.16, 0])), own: e, ir: 1});
+    /* the wearer sees no lamp at all, only the whole dark wood evenly (owner messages 200, 211): nvFill below */
+    if (e === me) continue;
+    LC.push({p, c: [16 * k, 16 * k, 16 * k], r: 46, d: norm(add(f, [0, -.16, 0])), own: e, ir: 1});
     /* the illuminator itself, a small bright point when it faces you */
     /* the beam in the air: faint, widening, fading out (a light haze only night-vision eyes pick up) */
     const bd = norm(add(f, [0, -.16, 0]));
-    /* (not your own: you look along it, and it stood in the middle of the view as a white hole, owner message 200) */
-    if (e !== me) for (let i = 1; i <= 9; i++) { const t = i * 1.4, q = madd(p, bd, t), a = .011 * k * (1 - t / 14); parts.push({p: q, s: .18 + t * .42, t: 0, c: [a, a, a, 1]}) }
+    for (let i = 1; i <= 9; i++) { const t = i * 1.4, q = madd(p, bd, t), a = .011 * k * (1 - t / 14); parts.push({p: q, s: .18 + t * .42, t: 0, c: [a, a, a, 1]}) }
     if (e !== CAMV.hide) { const fa = smooth(.1, .95, dot(norm(sub(cam, p)), f)) * k; if (fa > .01) parts.push({p, s: .02 + d * .0022, t: 0, c: [3.5 * fa, 3.5 * fa, 3.5 * fa, 1]}) }
   }
 }
+/* what the goggles make of the dark for the one who wears them: a little light from everywhere, more from above, so all of the
+   wood is there and no part of it is lit up. (Only for the picture on that screen; the creature sees the lamp itself.) */
+function nvFill(post) {
+  if (!post.nv) return;
+  const f = NVF / max(env.ex, 1e-3), L = c => .3 * c[0] + .5 * c[1] + .2 * c[2], up = (c, m) => { const k = max(0, m - L(c)); return [c[0] + k, c[1] + k, c[2] + k] };
+  env.amU = up(env.amU, f); env.amD = up(env.amD, f * .38);
+}
+const NVF = .05;
 /* once a frame for the creature's own view: how hard to amplify the dark, and how blinded it is right now */
 function monSightTick(post, cam, D, LC, dt) {
   const me = G.me;
