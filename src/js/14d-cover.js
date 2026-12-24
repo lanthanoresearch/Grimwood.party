@@ -59,8 +59,12 @@ function* coverGen(F, under, fine) {
       /* under a cape an arm comes out from under it as soon as it is raised, elbow first; the cloth is held off the arm
          as it moves (13b-hang), so from a little below the shoulder down the sleeve stays whole and where it is: drawn
          in and counted far back, it looked cut open at the elbow */
-      own = u == 2 && F.arm[i] > .5 ? smooth(.36, .5, F.aT[i]) : 0;
-    tk[i] = 255 * smooth(0, .035, d) * COV_K[u] * thin * (1 - own) / COV_T; bk[i] = 255 * smooth(0, .012, d) * lerp(COV_D[u][F.arm[i] > .5 ? 1 : 0], .012, own) / COV_B; cut[i] = d > COV_M[u] ? 1 : 0;
+      own = u == 2 && F.arm[i] > .5 ? smooth(.36, .5, F.aT[i]) : 0,
+      /* a neck is thin: counted as far back as a chest, its near side went behind its far one, and a slim person
+         showed a black hole beside a cape's collar */
+      nk = smooth(.25, .7, F.neck[i] + F.head[i]);
+    tk[i] = 255 * smooth(0, .035, d) * COV_K[u] * thin * (1 - own) / COV_T;
+    bk[i] = 255 * smooth(0, .012, d) * lerp(lerp(COV_D[u][F.arm[i] > .5 ? 1 : 0], .012, own), .03, u == 2 ? nk : 0) / COV_B; cut[i] = d > COV_M[u] ? 1 : 0;
   }
   return {tk, bk, cut, ...(window.__FIT ? {under: under.slice()} : {})};
 }

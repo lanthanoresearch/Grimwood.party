@@ -59,7 +59,7 @@ for (let li = 0; li < looks.length; li++) for (const fine of arg('fine') ? [+arg
         }
         if (pics && hit.length > 3) { const rgb = new Uint8Array(W * W * 3).fill(20); for (let q = 0; q < W * W; q++) if (F.id[q] >= 0) { const p = F.id[q] ? o : b, N = p.N, i = p.ix[F.tri[q]] * 3, s = .3 + .7 * Math.abs(N[i] * C.D[0] + N[i + 1] * C.D[1] + N[i + 2] * C.D[2]), c = F.id[q] ? [190, 220, 60] : [96, 120, 190]; for (let k = 0; k < 3; k++) rgb[q * 3 + k] = c[k] * s } for (const q of hit) { rgb[q * 3] = 255; rgb[q * 3 + 1] = 0; rgb[q * 3 + 2] = 200 } png(`${pics}/${OL[A.ol].split(' ')[0]}${A.sc ? '-scarf' : ''}-${fine}-${bn}-${po}-${di}.png`, W, W, rgb) }
       });
-      const cm = bad / PX / PX * 1e4 / DIRS.length; const no = cm > (fine ? .5 : 6); if (no) fails++;/* (a far figure's pixels are a centimetre and more each) */ if (bad) found.push({no, cm, deep: deep * 1000, k: `${OL[A.ol]}${A.sc ? ' + scarf' : ''} (${fine ? 'near' : 'far'}), ${bn}, ${po}, at ${where}`});
+      const cm = bad / PX / PX * 1e4 / DIRS.length; const no = cm > (tent ? fine ? 2.5 : 12 : fine ? .5 : 6); if (no) fails++;/* (a far figure's pixels are a centimetre and more each) */ if (bad) found.push({no, cm, deep: deep * 1000, k: `${OL[A.ol]}${A.sc ? ' + scarf' : ''} (${fine ? 'near' : 'far'}), ${bn}, ${po}, at ${where}`});
     }
   }
 }

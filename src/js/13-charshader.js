@@ -260,7 +260,7 @@ void main(){
      if(p.z>.04&&q.x<.16){vec2 b=abs(vec2(q.x-.088,q.y-1.29))-vec2(.040,.046);float bx=abs(max(b.x,b.y));sm=max(sm,smoothstep(.0028,.0008,bx)*step(-.001,q.y-1.235));sm=max(sm,smoothstep(.0028,.0008,abs(q.y-1.315))*step(b.x,0.));}
      A*=1.-.55*sm;A*=1.-.15*smoothstep(.03,.0,fJ)*hm*step(p.y,1.34);}
     if(top_){float nb=smoothstep(.0135,.0125,nk),az=atan(p.x,p.z)*62.;A=mix(A,uPal[1]*(.62+.25*smoothstep(.2,.8,abs(fract(az)-.5)*2.)*FD(700.)),nb);A*=1.-.5*smoothstep(.0016,.0006,abs(nk-.0132))-.35*smoothstep(.002,.0,nk);g+=vec3(0.,nb*.35,0.);}
-    g+=nz3(p*vec3(26.,17.,26.))*.75+vec3(sin(p.y*900.),sin(p.x*900.),0.)*.06*FD(900.);float dt=smoothstep(.5,.7,fb(p*8.+9.));A=mix(A,vec3(.05,.038,.026),dt*.45);R=.85;sp=.03;tr=.12;}
+    g+=nz3(p*vec3(26.,17.,26.))*.75+vec3(sin(p.y*900.),sin(p.x*900.),0.)*.06*FD(900.);float dt=smoothstep(.5,.7,fb(p*8.+9.));A=mix(A,min(vec3(.05,.038,.026),A*1.25+.003),dt*.45);/* (soil darkens; on dark cloth it stood out as orange blotches) */R=.85;sp=.03;tr=.12;}
    else if(surf==2){/* trousers: twill, a side seam, mud low on the legs */A=uPal[2];float tw=sin((p.x+p.y)*1400.)*.5*FD(1980.)+.5;A*=.65+.6*f;A*=.9+.15*tw;g=nz3(p*vec3(22.,13.,22.))*.7;
     vec3 nr=normalize(vNr);float ss=smoothstep(.05,.025,abs(nr.z))*step(.4,nr.x*sign(p.x))*step(p.y,.98);A*=1.-.4*ss;g+=vec3(0.,0.,ss*.6);
     /* cloth, not tights: creases behind and over the knees, folds stacked above the boots, wrinkles fanning from the
