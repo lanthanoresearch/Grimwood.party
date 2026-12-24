@@ -29,7 +29,7 @@ function burnPts(e) {
 function inFlames(e) {
   let k = 0; if (e.mon && e.state == 'tree') return 0;
   for (const f of flamesNow()) {
-    if (abs(f.p[0] - e.pos[0]) > 3 || abs(f.p[2] - e.pos[2]) > 3) continue; const R = f.r + (e.mon ? .3 : .10);
+    if (abs(f.p[0] - e.pos[0]) > 3 || abs(f.p[2] - e.pos[2]) > 3) continue; const R = f.r + (e.mon ? f.big ? .3 : .05 : .10);
     for (const p of burnPts(e)) { const y = p[1] - f.p[1], d = hypot(p[0] - f.p[0], p[2] - f.p[2]); if (y > -.7 && y < (f.big ? .95 : .3) && d < R) k = max(k, f.k * lerp(.35, 1, smooth(R, f.r * .45, d))) }
   }
   return k;
@@ -64,6 +64,8 @@ function burnMon(m, k, dt) {
     m.brx = (m.brx || 0) + dt; m.brn = min(3, max(m.brn || 0, 1.4) + dt); m.life -= BRN.mon * k * dt; m.chr = min(.45, (m.chr || 0) + dt * .06); m.hitT = G.t; m.slow = max(m.slow || 0, .5);
     if (!(m.brT > G.t)) { m.brT = G.t + 1.3; m.stag = max(m.stag || 0, .5); m.pain = (m.pain || 0) + 8; emit('snd', {n: 'growl', p: m.pos, id: m.id}); emit('snd', {n: 'hiss', p: m.pos, v: .6}); if (m.ai) { const f = flamesNow().reduce((a, f) => !a || dist2(f.p, m.pos) < dist2(a.p, m.pos) ? f : a, null); m.ai.dz = G.t + .6; m.ai.dy = atan2(m.pos[0] - f.p[0] + 1e-3, m.pos[2] - f.p[2]) } }
   } else { m.brx = 0; if (m.brn) { m.brn = (m.wd || 0) > .5 || m.wsw ? 0 : max(0, m.brn - dt); m.life -= BRN.mon * .35 * dt } }
+  if (m.life > 0) return; const v = m.vic != null && G.ents.find(x => x.id == m.vic); if (v && m.state == 'kill') releaseVictim(m, v); else if (v && m.state == 'hold') monRelease(m, v, 'free');
+  m.life = 0; setState(m, 'dead'); m.deadDir = 1; m.anim = null; m.ground = true; emit('mdead', {p: m.pos, id: m.id});
 }
 /* somebody dead, thrown or fallen into it: it burns as long as it lies there, for a while, and is black afterwards */
 function burnBody(e, k, dt) {
@@ -73,15 +75,15 @@ function burnBody(e, k, dt) {
 /* ---------- the AI ---------- */
 /* round a fire, not through it, whatever they are after: where the way would pass too near, it bends to run past beside it */
 function burnRound(e, I) {
-  const l = hypot(I.mx, I.mz); if (l < .05) return; const v = hypot(e.vel[0], e.vel[2]), C = e.mon ? 1.35 : .95; let b = null, bd = 1e9;
+  const l = hypot(I.mx, I.mz); if (l < .05) return; const v = hypot(e.vel[0], e.vel[2]); let b = null, bd = 1e9;
   for (const f of flamesNow()) {
-    if (!f.big || abs(f.p[1] - e.pos[1]) > 1.6) continue; const dx = f.p[0] - e.pos[0], dz = f.p[2] - e.pos[2], d = hypot(dx, dz); if (d > C + .5 + v * .55 || d > bd || d < .01) continue;
+    if (abs(f.p[1] - e.pos[1]) > 1.6) continue; const C = f.big ? e.mon ? 1.35 : .95 : .5/* (a torch that lies there) */, dx = f.p[0] - e.pos[0], dz = f.p[2] - e.pos[2], d = hypot(dx, dz); if (d > C + .5 + v * .55 || d > bd || d < .01) continue;
     /* what they want is this side of it, or it is the fire itself */
     const T = e.ai && e.ai.gT; if (d > C && (e.mon && e.ai && e.ai.mfs || T && (dist2(T, e.pos) < d - .2 || !e.mon && dist2(T, f.p) < .7))) continue;
-    const a = (dx * I.mx + dz * I.mz) / l, s = (dx * I.mz - dz * I.mx) / l; if (d > C && a <= 0 || abs(s) > C + .02 || d <= C && a < -d * .5) continue; b = {dx, dz, d, s}; bd = d;
+    const a = (dx * I.mx + dz * I.mz) / l, s = (dx * I.mz - dz * I.mx) / l; if (d > C && a <= 0 || abs(s) > C + .02 || d <= C && a < -d * .5) continue; b = {dx, dz, d, s, C}; bd = d;
   }
   if (!b || !e.ai) return; if (!(e.ai.brU > G.t)) e.ai.brS = b.s >= 0 ? 1 : -1; e.ai.brU = G.t + .6;
-  const t = atan2(b.dx, b.dz) + (b.d > C ? asin(clamp(C / b.d)) * 1.08 : PI / 2 + (1 - b.d / C) * 1.1) * -e.ai.brS; I.mx = sin(t) * l; I.mz = cos(t) * l;
+  const C = b.C, t = atan2(b.dx, b.dz) + (b.d > C ? asin(clamp(C / b.d)) * 1.08 : PI / 2 + (1 - b.d / C) * 1.1) * -e.ai.brS; I.mx = sin(t) * l; I.mz = cos(t) * l;
   if (b.d < C + .6 && !e.mon) I.jump = 0;
 }
 /* on fire: out of it, and down to roll, unless the creature is right there */
