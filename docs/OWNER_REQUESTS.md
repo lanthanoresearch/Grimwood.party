@@ -671,6 +671,16 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **252.** "Make sure with guns and stuff and whatever is realistic, make sure with guns you can use the other trigger on a remote or whatever to like aim and stuff. You can aim instead of just immediately throw it. That makes no sense. Until you're out of ammo, then it should become the throw button, and the other one should just be hit with it, and then it should be treated like a stick or whatever. But until then, all the things should be used like you'd expect."
 
+**253.** "make sure running down hills can have you trip or whatever, but isn't stupid ridiculous."
+
+**254.** "And make sure there's like a warning while you're going down a slope. Like you start running faster and faster, and if you don't stop, then you're gonna just be going too fast and you'll trip and fall. But like make sure that you can run up it and you're running slower, run side, and that's when you really risk falling. And if you run down it, it's just if you get going too fast."
+
+**255.** "and really add like months to it. If you are getting cold, it should only be in the winter. Summer shouldn't have that issue."
+
+**256.** "and make sure it's a lot harder to twist your ankle if you've got points going toward footing or whatever. It should only be like low footing that actually does anything. Oh, I freeze. I just die. And pretty much just make sure like that doesn't happen. Like you start suffering, like it shouldn't be as bad unless it's winter, and then it can."
+
+**257.** "And with winter, you should have like the appropriate scenery. Trees shouldn't have leaves. There might be snow on the ground in some places and stuff that you leave tracks through. Just, you know, appropriate measures."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

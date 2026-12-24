@@ -9,6 +9,10 @@
 2a. ~~Quick fixes, before the weapons go out~~ (msg 247): LIVE Dec 24, 2:40 PM CT: Follow / Unfollow in plain words (touch: the button lights up and says it, no "tap"; controller: Hold …), the board lying in the way in houses, crawling with the knees in the floor.
 2c. **Tags and bodies** (msg 248): worn tags big enough to see; a dead person's tag can always be looked at, and lies in the grass when they were torn apart; bodies are solid: you step over them, never through (on fix/dead, with the blows of msg 226). Holding things naturally: with 3.
 2b. **More games pop-up like the other pop-ups; clothes on the menu and profile person as good as in the game** (msg 246).
+   (part of 2) Slopes: up slower, across risky for poor footing only, down faster and faster with a warning, then a fall (msgs 253, 254, 256);
+   the cold never kills outside winter and is mild (msgs 255, 256).
+2b. **Months of the year and a real winter** (msgs 138, 255, 257), right after the weapons: a month chosen or by the real date, bare
+   trees, snow in places with tracks, ice, cold only then. Built in part on stream seasons.
 3. **Rifle through arms and body while walking** (msgs 171, 190, 245).
 4. **A monster that gets you anywhere** (msgs 222, 226, 244): silo, roofs, houses; does not hang back.
 5. **Bodies can be struck** (msg 226): built.
