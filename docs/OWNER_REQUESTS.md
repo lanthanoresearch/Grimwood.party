@@ -508,6 +508,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **174.** I don't know if this is already a thing, but make sure making women, you cannot have facial hair in women, and make sure that for women you can have shorter hair, but you can't have like buzz cuts or anything like really short, and for men you can't have anything super long.
 
+**175.** and the way you carry certain things, like you need to like double check everything to make sure it actually looks good when you're running and moving and stuff. Like the shotgun, you hold it way high even though you shouldn't be aiming it unless you're going to aim or whatever. It should be held down or whatever, easy to be carried and ran. But right now it's like way high and your arm like warps to side of the handle.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

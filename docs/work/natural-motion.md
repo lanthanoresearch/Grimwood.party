@@ -55,3 +55,11 @@ up, right- and left-handed, man and woman, smallest and biggest build.
 - Jump height, length, noise and energy the same as before to 1 %.
 - test-motion, test-own-hands, test-jump-tired, test-body-sim, test-eyes, test-monster-life, smoke all ok.
 - Picture sheets before and after, looked at, side by side.
+
+## Message 175: every carried thing, looked at while moving
+- The shotgun is held far too high when nobody is aiming, and the arm bends round the side of the grip. Not aiming: held
+  low across the body (or down at the side), easy to walk and run with. It comes up only to aim or shoot, and goes down again.
+- The same check for EVERY thing that can be carried, one by one, in pictures: standing, walking, running, crouching, crawling,
+  jumping, turning; from the front, the side, behind and in your own view; right- and left-handed; thin, average and heavy bodies.
+  For each: does it sit where a person would hold it, does the wrist stay in a natural angle, do the fingers close round the
+  grip, does nothing go through the body or stand in the view.
