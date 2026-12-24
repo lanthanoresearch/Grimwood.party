@@ -21,7 +21,7 @@ if (DO.includes('time')) console.log('ms', await E(`(()=>{const o={},q=EN.L[${WH
 const name = i => E(`EN.L[${i}].name+' '+EN.L[${i}].kind`);
 if (DO.includes('map')) { await wait(900); await g.tick(1); await g.shot(tag + '-map'); await E(`endHi(${WHO[0]});0`); await wait(120); await g.shot(tag + '-map-lit'); await E('endHi(-1);0') }
 if (DO.includes('sheet')) { await E(`endZoom(.001,EN.V0.F.x+EN.V0.F.w/2,EN.V0.F.y+EN.V0.F.h/2);0`); for (let i = 0; i < 200 && await E(`EN.mv||$('enM').inkV!=EN.V?1:0`); i++) await wait(50); await wait(900); await g.shot(tag + '-sheet'); await E(`endWhole();0`); await wait(1500) }
-if (DO.includes('near')) { await E(`{const q=EN.L[${WHO[0]}];endZoom(${arg('z', 4)},q.mx,q.my)}0`); await wait(700); for (let i = 0; i < 200 && await E(`EN.mv||NMAP.job!=(window.__j||(window.__j=NMAP.job))?1:0`); i++) await wait(50); await wait(3500); await g.shot(tag + '-near'); await E('endWhole();0'); await wait(400) }
+if (DO.includes('near')) { await E(`{const q=EN.L[${WHO[0]}];endZoom(${arg('z', 4)},EN.V.X(q.at[0]),EN.V.Y(q.at[1]))}0`); await wait(700); for (let i = 0; i < 200 && await E(`EN.mv||NMAP.job!=(window.__j||(window.__j=NMAP.job))?1:0`); i++) await wait(50); await wait(3500); await g.shot(tag + '-near'); await E('endWhole();0'); await wait(400) }
 let first = 1;
 for (const i of WHO) {
   if (!DO.some(d => /fly|look|next|js|zoom|at/.test(d))) break;

@@ -45,20 +45,20 @@ you can kind of hover around them and view them and stuff like that, and it's re
 - `src/js/92c-night-kept.js`: the night kept. The host writes down how everything lies once it has stopped moving (`keptPack`) and sends it once (`rest`, docs/PROTOCOL.md);
   every page lays its bodies by that record (`keptApply`, a few a frame while the map covers them). About 0.7 KB a body. The latest 14 nights keep their record and paths on
   the device (`kn_<when>`); older ones, and nights saved before this, open as the map only.
-- `src/js/92b-night-map.js`: the map (paths, places, marks that fan out). `src/js/92d-orbit.js`: the one orbit camera (`OC`), also for watching the others after you die.
+- `src/js/92b-night-map.js`: the map (ways and places). `src/js/92d-orbit.js`: the one orbit camera (`OC`), also for watching the others after you die.
 - `src/js/92e-end-screen.js`: the screen (`EN.mode`: map, fly, look), the flight between map and woods, what is made ready behind the map, the morning light, mist and birds.
 - It is the same sheet that people carry (owner message 223, docs/work/map-item.md): `inkSheetGen(c, V, u)` in 36c draws land, border, north, scale, folds and wear at their
   place on the sheet, and both the end (92b `nmLand`) and the carried map (36d `mapDraw`) go through it and nothing else. The end shows the part where the night was; zoomed
-  out it is the whole sheet. What is jotted on it only at the end: everybody's way, an X in a dried blood stain (`inkStain`: from the person's number and the night, so no two alike;
-  smaller and paler with Less blood and gore on, 80b `goreK`), what happened and when beside the mark (92e `enNote`, `inkWrite` letters, never a name; left out where there is no room), a ring where they set out.
+  out it is the whole sheet. What is jotted on it only at the end: every person's way, and an X in a dried blood stain (`inkStain`: from the person's number and the night, so no two alike;
+  smaller and paler with Less blood and gore on, 80b `goreK`) where they died. The places of the night that the carried map shows (36e) are not on it.
 - The map is black ink on old paper (owner messages 214, 216: "more like jet black ink", "hand-drawn, accurate", no colours, no names). `src/js/36c-ink-map.js` draws it:
   `inkMap(V, w, h, u)` gives a canvas of any stretch of woods (`V`: x0, z0, w, h in metres) at any size (`u`: how thick a line is), knowing nothing of the results; `inkGen` is the
   same in slices, `inkPaper` the paper. Contours and hatching from the real ground, groups of small trees where the forest is thick and nothing where it is open, water, roads,
   trails, bridges, cliffs, fields and every building as a small plan where it stands.
 - 92b `nmLand` lets it grow in slices (92e `endTurn`), `nmWays` draws the ways on a sheet of its own (`#enY`), so lighting one up never draws the land again. The marks are drawn with
-  the same pen (92e `enGlyph`): an X, a ring, an arrow, claws. The panel is the sheet's margin, on the same paper (social6-end.css); there with somebody it is light on dark as before.
+  the same pen (92e `enGlyph`): an X on the map; in the list also a ring, an arrow, claws. The panel is the sheet's margin, on the same paper (social6-end.css); there with somebody it is light on dark as before.
 - The map moves (92e `endMove`, `endZoom`): drag, pinch, wheel, + and -, right stick and triggers; double tap or "Back to the night" brings the night back; at rest it is drawn anew for that
-  view. With a finger the first tap on a mark or a row lights it, the second goes there; a mouse and the keys have it lit already. In the air real trees stand at least 60 m out on every
+  view. A row goes to its person with the first tap; the pointer and the keys light it first. In the air real trees stand at least 60 m out on every
   quality (`enTrees`), and the ink gives way to them on the way down.
 - Seeing them: `src/js/92f-end-light.js` measures how light it is round whoever is looked at and sets the exposure from it, with a soft light over them; 92d `orbSee` says what
   fades (30-render `uSee`, `seePlant`): plants between the lens and them, a post, and in flight the roof and walls of their house. Morning water is clear (33-water `uClr`).
@@ -79,4 +79,4 @@ you can kind of hover around them and view them and stuff like that, and it's re
 
 ## The map since owner message 250
 Only the ways of the people and an X for everyone who died, exactly where it was; no monster, nobody who lived, no leader lines, nothing on the map answers a
-click. Choosing somebody in the list lights up their way.
+click. Choosing somebody in the list lights up their way. The marks are pictures (`<i class="enm">`, no pointer events): a drag, a pinch or a double tap that begins on one moves the map.

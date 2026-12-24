@@ -15,8 +15,9 @@
 const MAP_SEARCH = {fuse: 'FUSES?', part: 'PARTS?', sup: 'SUPPLIES?', pack: 'PACK?', keys: 'KEYS?'};
 const MAP_JOB = {case: 'CASE', box: 'BURIED BOX', crate: 'CRATE', gen: 'GENERATOR', valve: 'GAS VALVE', line: 'PHONE LINE', beacon: 'BEACON', fire: 'CAMPFIRE'};
 const MAP_ROAM = 3;   // the public game goes on for ever: its map has the task there is now, and so many of the last ones, struck through
+const MAP_FIX = [[/radio|call for/, 'RADIO'], [/generator/, 'GENERATOR'], [/telephone/, 'PHONE LINE'], [/valve/, 'GAS VALVE'], [/dig/, 'BURIED BOX'], [/beacon/, 'BEACON'], [/\bcar\b/, 'CAR'], [/truck/, 'TRUCK'], [/engine/, 'ENGINE']];   // (by what there is to do there: 55-modes, 55b goalJobs)
 const mapWord = (S, x) => x.j ? MAP_JOB[x.j] || 'CASE' : x.k == 'search' ? MAP_SEARCH[S.what] || 'SEARCH' : x.k == 'fire' ? 'LIGHT FIRE' : x.k == 'reach' ? S.esc ? 'WAY OUT' : 'FLARES' : x.k == 'board' ? S.veh == 'car' ? 'CAR' : 'TRUCK'
-  : /radio|call/.test(x.w || '') ? 'RADIO' : /generator/.test(x.w || '') ? 'GENERATOR' : /car\b/.test(x.w || '') ? 'CAR' : /truck/.test(x.w || '') ? 'TRUCK' : /engine/.test(x.w || '') ? 'ENGINE' : 'FIX';
+  : (MAP_FIX.find(q => q[0].test(x.w || '')) || [0, 'FIX'])[1];
 /* that a place was searched and empty (d 2): only whoever looked knows. Kept on every page, by who it was (modeFx 'empty') */
 function mapEmpty(i, id) { const D = G.md; if (D && id != null) (D.em ||= {})[D.st + '|' + i] = id }
 function nightPlaces(e) {
@@ -66,7 +67,7 @@ function mapPlaces(c, V, u, L, keep = []) {
   c.save(); c.lineJoin = c.lineCap = 'round';
   for (const m of out) {
     const {q, x, y, r} = m, h = MAP_H[q.k] * u, w = inkWide(q.w, h), must = q.k != 'fire', g = 3 * u; let at = null;
-    if (q.w) for (const f of must ? [0, 14, 30, 50] : [0]) { const d = r + g + f * u, t = d * .72;
+    if (q.w) for (const f of must ? [0, 14, 30, 50, 75, 105, 140] : [0]) { const d = r + g + f * u, t = d * .72;
       for (const [a, b] of [[x + d, y - h / 2], [x - d - w, y - h / 2], [x - w / 2, y + d], [x - w / 2, y - d - h], [x + t, y + t], [x - t - w, y + t], [x + t, y - t - h], [x - t - w, y - t - h]]) if (!hit([a - 2 * u, b - 2 * u, w + 4 * u, h + 4 * u])) { at = [a, b, f]; break } if (at) break }
     if (at) B.push([at[0] - 2 * u, at[1] - 2 * u, w + 4 * u, h + 4 * u]);
     const go = () => { c.beginPath(); mapMark(c, q.k, x, y, u); if (at) { inkWrite(c, q.w, at[0], at[1], h, 1.35 * u, x | 0); if (at[2]) { const a = clamp(x, at[0], at[0] + w), b = clamp(y, at[1] - u, at[1] + h + u), l = hypot(a - x, b - y) || 1; inkPen(c, [x + (a - x) / l * r, y + (b - y) / l * r, a, b], 1 * u) } } };

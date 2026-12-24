@@ -9,19 +9,29 @@ await E(`monsters().forEach(m=>{m.pos=[900,terrainH(900,0),0];m.ai=null});hunter
   window.keep=()=>monsters().forEach(m=>{m.pos=[900,terrainH(900,0),0];m.vel=[0,0,0]});window.fwd=n=>{for(let i=0;i<n;i++){T0+=1/30;logic(1/30);keep()}};
   {const r=REGL.filter(r=>r.t=='cabin').sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z))[0],[x,z]=toW(r,0,16),e=G.me;e.pos=[x,terrainH(x,z),z];IN.yaw=atan2(r.x-x,r.z-z);IN.pitch=-.05;e.lt=null;e.tool={id:77001,k:'map'};e.ap.st=8;refreshHold(e);CAMV.bp=null}
   ${touch ? `TOUCH=true;DEV='touch';document.body.classList.add('touch');buildTouch();$('touch').hidden=false;` : ''}0`);
+/* a night of Objectives with several jobs, the first of them done: what stands on the map (36e, owner message 290) */
+await E(`Object.assign(G.setup,{mode:'obj',goals:5,seed:'${arg('night', 'N1')}'});modeStart(G.setup);stageNext();0`);
 await g.tick(3, 1 / 20); await g.shot(tag + '-folded');
 /* the drawing gets ready by itself while it is in the hand */
 let n = 0; for (; n < 400 && await E(`MAPT.wc!==mapKey()`); n++) await E(`for(let i=0;i<4;i++)mapTick();0`); ok(n < 400, 'the sheet is drawn while you carry it'); 
 ok(await E(`(()=>{const it=mapDraw();let m=0,t;do{t=performance.now();var r=it.next();m=Math.max(m,performance.now()-t)}while(!r.done);window.__sl=Math.round(m);return m<250})()`), `in small slices (longest ${await E('window.__sl')} ms on this machine)`);
+/* the sheet by itself, as it goes to the graphics card; and there is land on it, in every part of it, not a blank or black page */
+{ const u = await E(`(()=>{const C=document.createElement('canvas');C.width=C.height=1024;C.getContext('2d').drawImage(MAPT.top,0,0,1024,1024);return C.toDataURL('image/jpeg',.85)})()`); const {writeFileSync} = await import('node:fs'); writeFileSync(g.out + '/' + tag + '-sheet.jpg', Buffer.from(u.split(',')[1], 'base64'));
+  const q = JSON.parse(await E(`(()=>{const C=MAPT.cv,n=C.width,d=C.getContext('2d').getImageData(0,0,n,n).data,o=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++){let k=0,m=0;for(let y=j*n/4|0;y<(j+1)*n/4;y+=2)for(let x=i*n/4|0;x<(i+1)*n/4;x+=2){m++;if(d[(y*n+x)*4]<110)k++}o.push(k/m)}return JSON.stringify(o)})()`)); ok(q.every(v => v > .01 && v < .6), 'there is land in every part of it, ink on paper (' + q.map(v => Math.round(v * 100)).join() + ' % ink)');
+  ok(await E(`nightPlaces(G.me).some(q=>q.done)&&nightPlaces(G.me).some(q=>q.k=='out')&&MAPT.mk==mapMarks()`), 'with tonight\'s places on it') }
+/* how bright the sheet is on the screen, in the middle of the view */
+const lum = async f => await p.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const w = Math.round(i.width * .1), h = Math.round(i.height * .1), d = x.getImageData((i.width >> 1) - w, (i.height >> 1) - h, 2 * w, 2 * h).data; let hi = []; for (let k = 0; k < d.length; k += 16) hi.push(d[k]); hi.sort((a, b) => a - b); return [hi[hi.length * .15 | 0], hi[hi.length * .85 | 0]] }, (await import('node:fs')).readFileSync(f).toString('base64'));
 if (touch) { await E(`{const b=TB.use.getBoundingClientRect(),o=t=>TB.use.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:5,pointerType:'touch',clientX:b.x+b.width/2,clientY:b.y+b.height/2}));o('pointerdown');fwd(1);o('pointerup');fwd(25)}0`); ok(await E('mapUp(G.me)'), 'the touch button opens it') }
 else { await E(`useDown();fwd(1);useUp();fwd(25);0`); ok(await E('mapUp(G.me)'), 'a click opens it') }
-await g.tick(8, 1 / 20); await g.shot(tag + '-open');
+await g.tick(8, 1 / 20); { const f = await g.shot(tag + '-open'), l = await lum(f); ok(l[1] > 90 && l[1] - l[0] > 25, 'by day it can be read (' + l + ')') }
+/* the other three ways round: the paper never goes black because the light is behind it */
+{ const y = await E('IN.yaw'); for (const k of [1, 2, 3]) { await E(`IN.yaw=${y}+${k}*PI/2;fwd(12);0`); await g.tick(4, 1 / 20); const l = await lum(await g.shot(tag + '-open-' + k)); ok(l[1] > 90 && l[1] - l[0] > 25, 'and turned ' + k * 90 + ' degrees (' + l + ')') } await E(`IN.yaw=${y};fwd(12);0`) }
 ok(await E(`!(+aimDotEl().style.opacity>0)`), 'no aiming dot on the sheet');
 await E(`IN.my=1;fwd(30);0`); await g.tick(2, 1 / 20); await g.shot(tag + '-walking'); await E('IN.my=0;0');
 /* look up over it */
 await E(`IN.pitch=.35;0`); await g.tick(4, 1 / 20); await g.shot(tag + '-look-up'); await E(`IN.pitch=-.05;0`);
 /* at night: with nothing, with a torch */
-await E(`window.DAY=0;G.t=G.len*.4;0`); await g.tick(6, 1 / 20); await g.shot(tag + '-night');
+await E(`window.DAY=0;G.t=G.len*.4;0`); await g.tick(6, 1 / 20); { const l = await lum(await g.shot(tag + '-night')); ok(l[1] > 14, 'at night without a light: dim, not black (' + l + ')') }
 await E(`G.me.lt={id:77002,k:'torch',fuel:300,lit:1};refreshHold(G.me);fwd(20);0`); await g.tick(8, 1 / 20); await g.shot(tag + '-night-torch');
 await E(`G.me.lt={id:77003,k:'flash',fuel:300,lit:1};refreshHold(G.me);fwd(20);0`); await g.tick(8, 1 / 20); await g.shot(tag + '-night-flash');
 /* somebody else with one */
