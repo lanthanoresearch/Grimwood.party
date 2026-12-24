@@ -6,7 +6,7 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-24n', date: '2026-12-24', title: 'Down on the floor', items: [
+  {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
     'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
     'If they carry a light you want, a short press asks for it.',
     'Crawling: knees and hands stay on top of the ground, and you crawl out over a doorstep without getting stuck.',
