@@ -32,7 +32,7 @@ window.__ready=(async()=>{
   try{sbInit()}catch(e){}
   if(!MASKTEX)MASKTEX=tex2(4,4,gl.RGBA8,{mips:1});
   SH.sun=tex2(256,256,gl.DEPTH_COMPONENT24,{cmp:1});SH.sunF=fbo([],SH.sun);SH.tor=tex2(512,512,gl.DEPTH_COMPONENT24,{cmp:1});SH.torF=fbo([],SH.tor);
-  if(window.__NOMON){monsterBuild=async()=>{};monsterExtras=()=>{}}/* people only: the sculpt is most of the wait */
+  if(window.__NOMON){try{beastBuild=async()=>{}}catch(x){}monsterBuild=async()=>{};monsterExtras=()=>{}}/* people only: the sculpt is most of the wait */
   TL('meshes');await buildCharacters(tick);
   TL('chars');Object.assign(G,{t:10,ents:[],items:[],dirty:new Map(),nid:100,phase:'menu',setup:null});
   return 1;
