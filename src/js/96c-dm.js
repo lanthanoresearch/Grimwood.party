@@ -113,6 +113,7 @@ async function dmSend(id, text) {
     if (!await dmKeyInit()) return fail(DM.err || 'Could not make a key on this device.'), '';
     const K = await dmKeys(id, true);
     if (!K || !K.keys) return fail('Could not reach the server. Try again.'), '';
+    if (K.shut) return fail('Not sent: their messages are closed.'), '';
     if (!K.keys.length) return fail((cleanName(f.name) || 'They') + ' needs to open the game once on a newer version to get messages.'), '';
     const box = await dmSeal(id, x, [...K.keys, ...(K.mine || [])]);
     l.box = 1; Net.send('dm', {op: 'send', id, n, box});
@@ -144,7 +145,7 @@ async function dmGot(m) {
 }
 Net.on.dm = m => {
   if (m.from != 'server') return;
-  if (m.op == 'keys') { const L = DM.keyWait[m.id] || []; delete DM.keyWait[m.id]; const k = m.ok ? {at: Date.now(), keys: m.keys || [], mine: m.mine || []} : null; if (k) DM.keys[m.id] = k; for (const f of L) f(k); return }
+  if (m.op == 'keys') { const L = DM.keyWait[m.id] || []; delete DM.keyWait[m.id]; const k = m.ok ? {at: Date.now(), keys: m.keys || [], mine: m.mine || [], shut: m.shut} : null; if (k && !k.shut) DM.keys[m.id] = k; for (const f of L) f(k); return }   // (closed is asked again each time)
   if (m.op == 'msg') { dmGot(m); return }
   if (m.op == 'send') {
     for (const id in DM.T) { const l = DM.T[id].find(l => l.n == m.n && l.me); if (!l) continue;

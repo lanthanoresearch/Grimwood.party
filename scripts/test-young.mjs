@@ -77,7 +77,7 @@ try {
   const Pb = await device('par2', 'Pim', P.tok);
   await sleep(800);
   const raw = JSON.stringify(disk()[P.me.id]);
-  ok(!raw.includes('4711') && !raw.includes(keyOf('4711')) && !raw.includes(verOf('4711')), 'the code is on the server\'s disk only as a salted hash');
+  ok(!/(^|[^0-9a-z])4711([^0-9a-z]|$)/i.test(raw)/* (as a value of its own: a hash or a time can hold these digits by chance) */ && !raw.includes(keyOf('4711')) && !raw.includes(verOf('4711')), 'the code is on the server\'s disk only as a salted hash');
   r = await P.acct('age', {v: 'a', key: verOf('4711')}); ok(r.wrong && !r.ok, 'the hash that lies on the child\'s device does not open it');
   r = await P.acct('age', {v: 'a', key: {length: 64}}); ok(r.wrong, 'nor something that is not text');
   ok(!Pb.has('acct', m => m.op == 'age'), 'a wrong try is not told to the other devices');
@@ -114,6 +114,7 @@ try {
   await U.acct('age', {v: 'm'}); U.send('dm', {op: 'pull'}); await sleep(200);
   ok(!U.has('dm', m => m.op == 'msg'), 'under 18: what waited is never handed over');
   r = await say(A, U, 'm3'); ok(r.err == 'closed' && Object.keys(r).sort().join() == 'err,from,n,op,t,to', 'the sender hears only "closed"');
+  A.send('dm', {op: 'keys', id: U.me.id}); r = await A.wait('dm', m => m.op == 'keys' && m.id == U.me.id); ok(r.shut === 1 && !r.keys.length, 'and already when asking where to send it');
   r = await say(U, A, 'm4'); await sleep(100); ok(r.err == 'minor' && !A.has('dm', m => m.op == 'msg'), 'and they cannot write themselves');
   A.send('dm', {op: 'typing', id: U.me.id}); U.send('dm', {op: 'typing', id: A.me.id}); await sleep(150);
   ok(!A.has('dm', m => m.op == 'typing') && !U.has('dm', m => m.op == 'typing'), 'no "typing" either way');

@@ -221,6 +221,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     if (m.op === 'keys') {
       const b = m.id === a.id ? a : SOC.byId(m.id);
       if (!b || b !== a && (!SOC.areFriends(a.id, b.id) || SOC.blocked(a.id, b.id))) return reply({err: 'friend', id: m.id});
+      if (SOC.ageOfId(b.id) === 'm') return reply({ok: 1, id: b.id, keys: [], mine: keysOf(a), shut: 1});   // (says so before anything is sent; nothing about why)
       return reply({ok: 1, id: b.id, keys: keysOf(b), mine: keysOf(a)});
     }
     // messages that waited while this account was away

@@ -118,7 +118,7 @@ try {
     await K.ctx.close(); await A.ctx.close();
   }
   if (!only || only == 'parent') {
-    const P = await player('Pim', {width: 1000, height: 620}); await P.online();
+    let r0 = ''; const P = await player('Pim', {width: 1000, height: 620}); await P.online();
     await P.click('I am a parent setting this up for my child');
     const type = async (a, c) => { const I = await P.p.$$('.agein'); await I[0].fill(a); if (I[1]) await I[1].fill(c) };
     const msg = () => P.p.evaluate(() => [...document.querySelectorAll('.agemsg')].filter(e => e.offsetParent).map(e => e.textContent).join());
@@ -126,7 +126,7 @@ try {
     await type('4711', '4712'); await P.click('Done'); ok(/not the same/.test(await msg()), 'typed twice the same'); await P.shot('20-desk-parent');
     await type('4711', '4711'); await P.click('Done'); await P.until(`ageState()=='m'&&!$('menu').hidden`, 'set up for a child');
     await P.until(`!AGE.d`, 'the account knows'); await sleep(700);
-    const ls = await P.p.evaluate(() => JSON.stringify(localStorage)); ok(!ls.includes('4711'), 'the code itself is not on the device');
+    const ls = await P.p.evaluate(() => JSON.stringify(localStorage)); ok(!/(^|[^0-9a-z])4711([^0-9a-z]|$)/i.test(ls), 'the code itself is not on the device');
     await P.reload(); await P.online(); ok(await P.E(`ageState()=='m'&&AGE.p==1`), 'locked after a reload');
     await P.E(`openSet('account');0`); await P.click('Enter code'); await P.p.fill('.agein', '0000'); await P.click('Open'); await sleep(200); await P.p.waitForFunction(() => { const e = [...document.querySelectorAll('.agemsg')].find(e => e.offsetParent); return e && /not the code/.test(e.textContent) }, null, {timeout: 20000}); ok(await P.E(`ageState()=='m'`), 'a wrong code: "' + await msg() + '"'); await P.shot('21-wrong-code');
     await P.p.fill('.agein', ' 47 11 '); await P.click('Open'); await P.until(`ageState()=='a'`, 'the right code opens it');
@@ -137,6 +137,17 @@ try {
     srv.kill(); await sleep(500); await P.E(`Net.kind='off';0`);
     ok(await P.E(`ageOpen('nope')`) == 'That is not the code.', 'without a connection: a wrong code is refused'); ok(await P.E(`ageOpen('bluedoor')`) === '' && await P.E(`ageState()=='a'&&!!AGE.o`), 'and the right one opens it here');
     await serve(); await P.reload(); await P.online(); await P.until(`!AGE.o&&ageState()=='a'`, 'the account opens too'); await sleep(900); ok(disk()[await P.E('ME.id')].age.v == 'a', 'and the account is open once there is a connection');
+    /* another account on the child's device: a new one (the sign-in cleared by hand) and a grown-up's */
+    await P.E(`openSet('account');0`); await P.click('Set up'); await type('5555', '5555'); await P.click('Done'); await P.until(`ageState()=='m'&&!AGE.d&&!DLG.on`, 'set up again');
+    const id0 = await P.E('ME.id'); await P.p.evaluate(() => localStorage.removeItem('gw_tok')); await P.reload(); await P.online(); await P.until(`!AGE.d`, 'the new account knows'); await sleep(900);
+    const id1 = await P.E('ME.id'); ok(id1 != id0 && await P.E(`ageState()=='m'`) && disk()[id1].age.v == 'm', 'a new account on this device is under 18 from the start');
+    ok(await P.E(`ageOpen('6666')`) == 'That is not the code.' && disk()[id1].age.pin, 'with the same parent\'s code');
+    const Gr = await player('Gwen', {width: 800, height: 500}); await Gr.online(); await Gr.p.click('#wY'); await Gr.until(`AGE.acc==ME.id&&!AGE.d`, 'a grown-up\'s account'); await sleep(900);
+    const gt = await Gr.E('ME.tok'), gi = await Gr.E('ME.id'); await Gr.ctx.close();
+    await P.E(`accSwitch({tok:'${gt}',rc:null,id:'${gi}',fc:'',name:'Gwen'});0`); await P.until(`ACCT.ready&&ME.id=='${gi}'`, 'signed in to it'); await sleep(900);
+    ok(await P.E(`ageState()=='m'&&!vcs('chat')`), 'signing in to a grown-up\'s account does not open the child\'s device'); ok(disk()[gi].age.v == 'a', 'and leaves that account as it was');
+    await P.E(`accSwitch(ACCT.accs.find(a=>a.id=='${id1}'));0`); await P.until(`ACCT.ready&&ME.id=='${id1}'`, 'back'); await sleep(600);
+    r0 = await P.E(`ageOpen('5555')`); ok(r0 === '' && await P.E(`ageState()=='a'`), 'the parent\'s code still opens it' + (r0 ? ': ' + r0 : ''));
     /* the fifth wrong try and what follows */
     await P.E(`openSet('account');0`); await P.click('Set up'); await type('9999', '9999'); await P.click('Done'); await P.until(`ageState()=='m'&&!AGE.d&&!DLG.on`, 'set up once more');
     let r = ''; for (let i = 0; i < 6; i++) r = await P.E(`ageOpen('100${i}')`); ok(/Wait ten minutes/.test(r), 'after five wrong codes: "' + r + '"');
