@@ -54,7 +54,7 @@ function siloHost(dt) {
   if (!G.host || G.phase != 'play') return; for (const m of G.ents) {
     if (!m.mon || m.state != 'ok') continue; const P = SILOS.find(P => abs(P.x - m.pos[0]) < 4 && abs(P.z - m.pos[2]) < 4); if (!P || carG(P) & 4) { m.srT = 0; continue }
     const r = hypot(P.x - m.pos[0], P.z - m.pos[2]), y = m.pos[1] - P.y; if (!m.ground) { m.srV = min(m.srV || 0, m.vel[1]); continue } if (r > SILO.r - .1 || abs(y - siloRoof(r)) > .5) { m.srT = 0; m.srV = 0; continue }
-    const hard = (m.srV || 0) < -5.5; m.srV = 0; m.srT = (m.srT || 0) + dt; const at = [...m.pos]; if (!(m.rfS > G.t)) { m.rfS = G.t + .5; emit('snd', {n: 'crackb', p: at, v: .7}); emit('snd', {n: 'clang', p: at, v: .8}) } if (!hard && m.srT < 1.1) continue; m.srT = 0; siloCave(P, m);
+    const hard = (m.srV || 0) < -5.5; m.srV = 0; m.srT = (m.srT || 0) + dt; const at = [...m.pos]; if (!(m.rfS > G.t)) { m.rfS = G.t + .5; emit('snd', {n: 'crackb', p: at, v: .7}); emit('snd', {n: 'clang', p: at, v: .8}) } if (!hard && m.srT < .8) continue; m.srT = 0; siloCave(P, m);
   }
 }
 function siloCave(P, m) {

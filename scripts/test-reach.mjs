@@ -57,4 +57,12 @@ if (+O.job == 0 && (!O.places || 'cave-in'.includes(O.places))) {
     for(let t=0;t<900&&out<0;t++){const K=m.ai.know.get(h.id);if(K&&t%15==0){K.p=[...h.pos];K.v=[0,0,0];K.t=G.t;K.q=2;K.m=1.6}stp();if(loc(m)[0]>5)out=t/30}return{c,H,M,life,out,back}})()`);
   console.log(JSON.stringify({n: 'cave-in', t: r.c > 0 && r.H[1] < 1.5 && r.M[1] < 1.5 && r.life > 0 && r.life < 95 && r.out > 0 && r.back & 4 ? r.c : -1, how: `the roof gives after ${r.c.toFixed(1)} s, the creature at ${r.M[1].toFixed(1)} m, the person at ${r.H[1].toFixed(1)} m with ${r.life.toFixed(0)} left; out again after ${r.out.toFixed(1)} s; guests told: ${!!(r.back & 4)}`}));
 }
+/* and no hanging back: nothing is told to it here; it is rested out for 40 s yet (as early in a night), somebody alone with a torch stands 40 m off:
+   once it has seen them it stalks for a moment and then comes */
+if (+O.job == Math.min(1, +O.of - 1) && (!O.places || 'hanging back'.includes(O.places))) {
+  const L = []; for (let i = 0; i < 3; i++) L.push(S.json(`(()=>{const h=__h,m=__m;__put('open','open ground','');const a=random()*TAU;m.pos=[h.pos[0]+sin(a)*36,0,h.pos[2]+cos(a)*36];m.pos[1]=terrainH(m.pos[0],m.pos[2]);h.look=h.yaw=a+PI*.7;h.lt={id:G.nid++,k:'torch',lit:1,fuel:999};refreshHold(h);m.ai=mkMonAI(0);m.ai.rest=40;let s0=-1,t=0;
+    for(;t<2700;t++){G.winner=null;G.phase='play';simStep(1/30,{[h.id]:{...IDLE,yaw:h.look,pitch:0}});if(dist(m.pos,h.pos)<14||t%4==0)m.rig.update(m,1/30,surf);if(t%8==0)h.rig.update(h,1/30,surf);const K=m.ai.know.get(h.id);if(s0<0&&K&&K.q==2)s0=t;if(h.state!='ok'||h.life<100)break}h.lt=null;return s0<0?-1:(t-s0)/30})()`));
+  const seen = L.filter(x => x >= 0), mean = seen.reduce((a, b) => a + b, 0) / Math.max(1, seen.length);
+  console.log(JSON.stringify({n: 'hanging back', t: seen.length && mean < 22 ? mean : -1, how: `from seeing somebody to laying hands on them: ${L.map(x => x < 0 ? 'not seen' : x.toFixed(0) + ' s').join(', ')}`}));
+}
 process.exit(0);

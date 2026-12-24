@@ -136,6 +136,7 @@ function heapStart(H) {
   H.b = (H.pc || piecesOf(P.k)).map(k => {
     const t = H.Q && qTurn(H.Q, k.c), [x, z] = t ? [P.x + t[0], P.z + t[2]] : pW(P, k.c[0], k.c[2]), vol = 8 * (k.h[0] + .02) * (k.h[1] + .02) * (k.h[2] + .02), l = 1 / (1 + vol * 14), o = [x - (H.o || [P.x])[0], z - (H.o ? H.o[2] : P.z)], s = (.45 + R() * .75) * v * (.45 + .55 * l), hi = clamp(k.c[1] / 1.4, .25, 1);
     const w = [R() - .5, R() - .5, R() - .5].map(a => a * (3 + v * 1.3) * (.4 + .6 * l)); w[0] += dz * v * .5 * hi; w[2] -= dx * v * .5 * hi;
+    if (H.car == 4) /* a silo's roof goes in and down, not out over the wall (88p) */ return {k, p: [x, propY(P, k.c[0], k.c[2]) + k.c[1], z], q: [...P.q], v: [(P.x - x) * (.25 + R() * .3) + (R() - .5) * .5, -.4 - R() * 1.6, (P.z - z) * (.25 + R() * .3) + (R() - .5) * .5], w: w.map(a => a * .6), r: 0, t: 0};
     return {k, p: [x, (t ? P.y + t[1] : propY(P, k.c[0], k.c[2]) + k.c[1]), z], q: [...P.q], v: [dx * s + o[0] * (.6 + R()) + (R() - .5) * 1.2, (.5 + R() * 1.6) * (.5 + .5 * l) + .12 * v, dz * s + o[1] * (.6 + R()) + (R() - .5) * 1.2], w, r: 0, t: 0};
   });
 }
