@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="afeeaa41f546">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="81a5725bf314">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -2677,6 +2677,8 @@ const BARN={w:4.6,l:6.6,h:3.3,top:6.2,door:1.6};
 /* holes in the side walls where boards have come off, wide enough for a person (not for the creature): [side, from z, to z]. Drawn
    (barnMesh), walked through (20-world SEG), and open to a blow and to voices, all from this one list */
 const BARN_HOLES=[[-1,-5.28,-4.37],[1,1.29,2.21]],inHole=(s,z)=>BARN_HOLES.some(h=>h[0]==s&&z>h[1]&&z<h[2]);
+/* the hay bales [x, height, z]: five on the floor, two on top of them */
+const BARN_HAY=[[-2.55,.27,-4.9],[-1.42,.27,-4.9],[-.29,.27,-4.92],[-2.55,.27,-3.98],[-1.42,.27,-3.98],[-.85,.81,-4.88],[-1.95,.81,-3.98]];
 function barnMesh(){const r=rng(71),m=new Mesh(),gone=new Mesh(),B=BARN,P=L.PLANK;
  const plank=(x,z,y0,y1,ry,w,none)=>{if(y1-y0<.2)return;box(none?gone:m,[x,(y0+y1)/2,z],[w,(y1-y0)/2,.02],rotYXZ(ry+(r()-.5)*.02,(r()-.5)*.02,(r()-.5)*.025),P,{ou:r(),us:.9,ao:.9})};
  const gy=x=>B.h+(B.top-B.h)*(1-abs(x)/B.w);
@@ -2688,7 +2690,7 @@ function barnMesh(){const r=rng(71),m=new Mesh(),gone=new Mesh(),B=BARN,P=L.PLAN
  const sl=hypot(B.w,B.top-B.h),a=atan2(B.top-B.h,B.w);
  for(const s of[-1,1])for(let j=0;j<11;j++){const t=(j+.5)/11.2,x=s*(B.w+.35)*(1-t),y=B.h-.24+(B.top-B.h+.24)*t+.06;for(let k=0;k<5;k++){const z=-B.l-.3+(k+.5)*(2*B.l+.6)/5;if(r()<.13||(s>0&&k==3&&j>3&&j<9))continue;box(m,[x,y+r()*.02,z],[sl/21,.018,(B.l+.3)/5],rotYXZ((r()-.5)*.02,(r()-.5)*.02,-s*a-s*.03),P,{ou:r(),us:.8,ao:.9})}}
  for(const s of[-1,1])for(let i=0;i<7;i++)box(m,[s*(B.door+1.15)-s*.1+(i-3)*.23*.9,1.3,B.l+.35+(s>0?.55-(i*.12):0)],[.11,1.3,.025],rotYXZ(s>0?.5:0,0,(r()-.5)*.02),P,{ou:r(),us:.9});
- for(let i=0;i<7;i++){const x=-2.6+(i%3)*1.15+r()*.2,y=i<4?.3:.85,z=-4.9+floor(i/3)*.95;box(m,[x,y,z],[.52,.27,.4],rotYXZ((r()-.5)*.3,0,0),L.GRASS+20,{us:1})}
+ for(let i=0;i<7;i++){r();const[x,y,z]=BARN_HAY[i];box(m,[x,y,z],[.52,.27,.4],rotYXZ((r()-.5)*.16,0,0),L.GRASS+20,{us:1})}
  box(m,[2.9,.45,-3.6],[.8,.04,1.6],I3,P);for(const[x,z]of[[2.2,-5],[3.6,-5],[2.2,-2.2],[3.6,-2.2]])box(m,[x,.2,z],[.05,.26,.05],I3,P);
  for(let i=0;i<9;i++)box(m,[(r()-.5)*7,.03+r()*.05,(r()-.5)*10],[.11,.02,.5+r()*1.1],rotYXZ(r()*6,0,0),P,{ou:r(),us:.9});return m}
 /* signed-distance surface nets: gives organic bodies and the car shell smooth, welded geometry */
@@ -2739,7 +2741,25 @@ function revolverMesh(){/* a six-shot revolver: a long barrel with an ejector ro
  box(m,[0,.064,.012],[.0075,.0045,.034],I3,M);box(m,[0,.026,-.026],[.0095,.026,.012],I3,M);box(m,[0,.006,.022],[.0085,.008,.03],I3,M);box(m,[0,.066,-.036],[.0042,.012,.009],rotYXZ(0,-.5,0),M);
  const g=[];for(let i=0;i<=10;i++){const a=i/10*PI*1.25-.2;g.push([0,-.002-sin(a)*.022,-.004+cos(a)*.022])}m.tube(g,g.map(()=>.0032),5,M);box(m,[0,-.008,-.004],[.002,.011,.003],rotYXZ(0,.3,0),M);
  const h=[[0,.02,-.03],[0,-.015,-.042],[0,-.05,-.055],[0,-.08,-.072],[0,-.092,-.078]];m.tube(h,[.0135,.0145,.015,.0145,.012],8,L.OAK,{ur:1,cap:L.OAK});return m}
-function shotgunMesh(){const m=new Mesh(),M=26;for(const s of[-1,1])m.tube([[s*.0125,.03,.05],[s*.0125,.03,.72]],[.0125,.0115],8,M,{ur:1,cap:24});box(m,[0,.01,.0],[.02,.028,.07],I3,M);m.tube([[0,.004,.085],[0,.001,.12],[0,0,.22],[0,.002,.32],[0,.007,.352]],[.019,.0225,.0225,.021,.014],12,L.OAK,{ur:1,cap:L.OAK});box(m,[0,-.03,-.2],[.016,.035,.16],rotYXZ(0,-.22,0),L.OAK,{us:2});return m}
+/* a smooth shape along z: sections [z, middle y, half width, half height, how square (2 round .. 5 boxy)], closed at both ends */
+function loft(m,S,layer,o={}){const N=o.n||18,ring=[];
+ S.forEach(([z,y,hx,hy,q],k)=>{const A=S[max(0,k-1)],B=S[min(S.length-1,k+1)],dz=B[0]-A[0]||1e-6,b=m.n;ring.push(b);
+  for(let i=0;i<=N;i++){const a=i/N*TAU,c=cos(a),d=sin(a),f=p=>Math.sign(p)*pow(abs(p),2/q),X=f(c)*hx,Y=f(d)*hy,nx=Math.sign(c)*pow(abs(c),2-2/q)/hx,ny=Math.sign(d)*pow(abs(d),2-2/q)/hy,l=hypot(nx,ny)||1,w=abs(d);
+   const n=norm([nx/l,ny/l,-((B[2]-A[2])*abs(c)+(B[3]-A[3])*w+(B[1]-A[1])*Math.sign(ny)*w)/dz]);m.vt([X,y+Y,z],n,(i/N)*(o.ur||1),z*(o.vs||6),o.ao||1,0,layer)}});
+ const up=S[S.length-1][0]>S[0][0];for(let k=0;k<S.length-1;k++)for(let i=0;i<N;i++){const a=ring[k]+i,b=ring[k+1]+i;up?m.i.push(a,a+1,b,a+1,b+1,b):m.i.push(a,b,a+1,a+1,b,b+1)}
+ for(const e of[0,S.length-1]){const n=[0,0,(e?1:-1)*(up?1:-1)],[z,y]=S[e],c=m.vt([0,y,z],n,.5,z*(o.vs||6),1,0,o.cap??layer),b=m.n;for(let i=0;i<=N;i++){const k=(ring[e]+i)*12;m.vt([m.v[k],m.v[k+1],m.v[k+2]],n,.5+(i/N)*.1,z*(o.vs||6),1,0,o.cap??layer)}for(let i=0;i<N;i++)n[2]>0?m.i.push(c,b+i,b+i+1):m.i.push(c,b+i+1,b+i)}}
+function shotgunMesh(){/* an old side-by-side: two barrels with a rib and a bead, a rounded steel frame with two hammers, a lever and two triggers in
+  their guard, a walnut fore-end, and a walnut stock that narrows to a grip for the hand (GRIPS, 15g-grip) and swells to the butt */
+ const m=new Mesh(),M=26,W=31;
+ for(const s of[-1,1]){m.tube([[s*.0122,.030,.040],[s*.0122,.030,.12],[s*.0119,.030,.72]],[.0132,.0124,.0108],14,M,{ur:1,cap:24});m.tube([[s*.0105,.036,-.020],[s*.0115,.046,-.026],[s*.0122,.050,-.036]],[.0042,.0036,.0024],7,M,{ur:1,cap:M})}
+ box(m,[0,.0405,.38],[.0032,.0016,.335],I3,M);m.tube([[0,.041,.712],[0,.0455,.712]],[.0018,.0016],6,24,{ur:1,cap:24});
+ loft(m,[[-.056,.004,.0150,.0190,2.3],[-.044,.007,.0175,.0235,2.8],[-.020,.010,.0200,.0285,3.4],[.030,.011,.0208,.0300,3.8],[.066,.010,.0205,.0290,3.8],[.074,.010,.0195,.0275,3.4]],M,{n:22});
+ box(m,[0,.0405,-.030],[.0036,.0022,.016],rotYXZ(0,.10,0),M);
+ m.tube([[0,-.017,.026],[0,-.031,.022],[0,-.043,.004],[0,-.045,-.020],[0,-.040,-.044],[0,-.027,-.060],[0,-.021,-.072]],[.0026,.0027,.0028,.0028,.0028,.0027,.0022],7,M,{ur:1,cap:M});
+ for(const z of[-.002,-.026])m.tube([[0,-.016,z],[0,-.027,z+.002],[0,-.036,z-.004]],[.0024,.0022,.0016],6,M,{ur:1,cap:M});
+ loft(m,[[.076,.004,.0205,.0195,2.5],[.095,.002,.0225,.0215,2.3],[.200,.001,.0225,.0215,2.2],[.290,.003,.0205,.0195,2.2],[.335,.009,.0155,.0135,2.1],[.350,.015,.0080,.0070,2]],W,{n:20});
+ loft(m,[[-.050,.003,.0150,.0190,2.2],[-.072,-.002,.0150,.0178,2.1],[-.098,-.013,.0148,.0178,2.1],[-.122,-.025,.0152,.0205,2.1],[-.146,-.032,.0160,.0255,2.2],[-.178,-.0335,.0172,.0320,2.3],[-.230,-.035,.0190,.0400,2.4],[-.290,-.038,.0204,.0490,2.5],[-.345,-.042,.0212,.0580,2.6],[-.362,-.0435,.0210,.0600,2.6]],W,{n:22});
+ loft(m,[[-.361,-.0435,.0206,.0596,2.6],[-.370,-.044,.0200,.0588,2.6]],24,{n:22});return m}
 function lampMesh(){const m=new Mesh(),M=20;m.tube([[0,-.4,0],[0,.25,0],[0,.3,0],[0,2,0],[0,3.6,0],[0,4.1,.12],[0,4.35,.5],[0,4.38,.95]],[.12,.11,.06,.052,.045,.04,.034,.03],10,M,{ur:1});m.tube([[0,4.42,.95],[0,4.36,.95],[0,4.22,.95]],[.03,.14,.22],12,M,{ur:1});m.tube([[0,4.31,.95],[0,4.2,.95],[0,4.14,.95]],[.07,.085,.03],10,27,{ur:1,cap:27});
  box(m,[1.6,.42,.2],[.2,.03,.85],I3,L.PLANK,{us:.8});box(m,[1.6,.2,-.45],[.17,.2,.04],I3,M);box(m,[1.6,.2,.85],[.17,.2,.04],I3,M);box(m,[1.82,.72,.2],[.03,.14,.85],rotYXZ(0,0,-.15),L.PLANK,{us:.8,ou:.3});return m}
 function campMesh(){const m=new Mesh(),r=rng(44);for(const s of[-1,1])box(m,[s*.62,.72,0],[.95,.012,1.25],rotYXZ(0,0,-s*.95),28,{us:1});box(m,[0,.02,0],[1.1,.015,1.2],I3,28);for(const z of[-1.2,1.2])m.tube([[0,0,z],[0,1.5,z]],[.02,.018],6,L.OAK,{ur:1});
@@ -2804,7 +2824,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   const l=(a,b)=>dist(J[a],J[b]);this.l=[l('shL','elL'),l('elL','wrL'),l('hiL','knL'),l('knL','anL')];this.rb={};
   for(const k in LIMB){const[a,b]=LIMB[k];this.rb[k]=m3t(basis(sub(J[b],J[a]),k>=13&&(k-11)%3==2?[0,1,0]:[0,0,1]))}
   this.hb=m3t(basis(mon?[0,0,1]:HGRIP.L,sub(J.haL,J.wrL)));this.hbR=m3t(basis(mon?[0,0,1]:HGRIP.R,sub(J.haR,J.wrR)));this.fc=[.3,.3];this.ah=sub(J.anL,J.baL);this.offU=[0,0,0];this.offL=[0,0,0]}
- set(i,R,j,p){const b=this.B,o=i*16;b[o]=R[0];b[o+1]=R[1];b[o+2]=R[2];b[o+3]=0;b[o+4]=R[3];b[o+5]=R[4];b[o+6]=R[5];b[o+7]=0;b[o+8]=R[6];b[o+9]=R[7];b[o+10]=R[8];b[o+11]=0;const t=m3v(R,j);b[o+12]=p[0]-t[0];b[o+13]=p[1]-t[1];b[o+14]=p[2]-t[2];b[o+15]=1}
+ set(i,R,j,p){const b=this.B,o=i*16;if((i==7||i==10)&&!this.tuR){/* a hand turned by what it holds: the turn is carried on from there when it lets go */const Q=m3m(R,m3t(this.rb[i]));const x=(this.rl||(this.rl=[]))[i]=[Q[0],Q[1],Q[2]];x.y=[Q[3],Q[4],Q[5]]}b[o]=R[0];b[o+1]=R[1];b[o+2]=R[2];b[o+3]=0;b[o+4]=R[3];b[o+5]=R[4];b[o+6]=R[5];b[o+7]=0;b[o+8]=R[6];b[o+9]=R[7];b[o+10]=R[8];b[o+11]=0;const t=m3v(R,j);b[o+12]=p[0]-t[0];b[o+13]=p[1]-t[1];b[o+14]=p[2]-t[2];b[o+15]=1}
  update(e,dt,G){this.gnd=G;/* (cloth that hangs lies on it: 13b-hang) */const k=this.k=this.mon?MK:((e.ap&&e.ap.h)||1)*(e.ap&&e.ap.sx>.5?FEM_K:1);/* a new height: what the rig remembers (planted feet, hip height, hands) is kept in the person's own scale, so carry it over to the new one; otherwise the feet sink or float and the hips sit down, then catch up */if(this.k0!=null&&this.k0!==k)this.rescale(this.k0/k);this.k0=k;if(k==1){this.pose(e,dt,G);this.headS(this.hs=headScale(e),this.P.hea);this.W=this.P;return}const i=1/k;const v=Object.create(e);v.pos=mul(e.pos,i);v.vel=mul(e.vel,i);if(e.tr)v.tr=e.tr*i;if(e.kp)v.kp=mul(e.kp,i);if(e.an){v.an={};for(const q in e.an)v.an[q]=mul(e.an[q],i)}if(e.hd2)v.hd2=mul(e.hd2,i);if(e.useP)v.useP=mul(e.useP,i);/* what the hips and hands go to in the world (unscaled, the hands of anyone not exactly the middle height missed it by metres): the bench, the branch, the thing on the ground */if(e.seat)v.seat=[e.seat[0]*i,e.seat[1]*i,e.seat[2]*i,e.seat[3]];if(e.brb&&e.brb.g)v.brb={...e.brb,g:mul(e.brb.g,i)};if(e.act&&e.act.y!=null)v.act={...e.act,y:e.act.y*i};
   this.pose(v,dt,(x,z,y)=>G(x*k,z*k,y*k)*i);const b=this.B;for(let q=0;q<BN*16;q++)if(q%16!=15)b[q]*=k;this.headS(this.hs=headScale(e),mul(this.P.hea,k));const P=this.P,W={};for(const q in P)W[q]=Array.isArray(P[q])&&P[q].length==3&&!/^(fw|lf|gr|up|fx)/.test(q)?mul(P[q],k):P[q];this.W=W}
  /* last frame's bones back in the rig's own scale (update left them in the world's): what a blend starts from. Without it
@@ -2814,7 +2834,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
  headS(s,c){if(s==1||!c)return;const b=this.B;for(const n of[4,17]){const o=n*16;for(let q=0;q<12;q++)if(q%4!=3)b[o+q]*=s;for(let q=0;q<3;q++)b[o+12+q]=b[o+12+q]*s+c[q]*(1-s)}}
  rescale(r){const m=p=>p&&p.length==3?mul(p,r):p;if(this.hy!=null)this.hy*=r;/* the last ground height the body followed (pose: hyP) is in the same scale; left behind, the next frame took the whole change of scale for a drop or a climb and the feet came off the ground */if(this.hyP!=null)this.hyP*=r;if(this.lx!=null){this.lx*=r;this.lz*=r}for(const F of this.ft){F.p=m(F.p);F.f=m(F.f);F.v=m(F.v);F.ra=m(F.ra);if(F.tg)F.tg=[F.tg[0]*r,F.tg[1]*r];if(F.ty!=null)F.ty*=r;if(F.gs!=null)F.gs*=r}/* and what absorb remembers of each joint (else the change of scale reads as a jump and the feet and knees are flung off their place) */if(this.ab)for(const q in this.ab){const S=this.ab[q];S.p=m(S.p);S.pp=m(S.pp);S.off=m(S.off)}for(const H of this.hd){H.p=m(H.p);H.f=m(H.f)}}
  get w(){return this.W||this.P}
- pose(e,dt,G){/* the creature's big changes of pose (onto a trunk, off it) are crossfaded (45-climb xfade) */const xs=this.mon?this.xfSnap(e):0;this.CF=null;this.pose0(e,dt,G);this.face(e,dt);this.fingers(e,dt);if(this.xfB)this.xfade(dt,xs);this.climbHands(dt)}
+ pose(e,dt,G){this.rdt=this.first||e.id!==this.rid?0:dt;this.rid=e.id;if(this.rag)this.hdR=null;/* the creature's big changes of pose (onto a trunk, off it) are crossfaded (45-climb xfade) */const xs=this.mon?this.xfSnap(e):0;this.CF=null;this.pose0(e,dt,G);this.face(e,dt);this.fingers(e,dt);if(this.xfB)this.xfade(dt,xs);this.climbHands(dt)}
  pose0(e,dt,G){const dnR=e.state=='dead'||e.state=='down'||e.state=='held'||e.state=='pinned';if(dnR&&!this.rag&&this.P.pel&&!this.first)this.ragStart(e);if(this.rag){if(dnR){this.ragStep(e,dt,G);return}/* back on their own muscles: blend out of the fall */this.rag=null;this.mixB=this.unscaled();/* the joint positions blend too (what hands hold, where the eyes are) */this.mixP={};for(const q in this.P){const v=this.P[q];if(Array.isArray(v)&&v.length==3)this.mixP[q]=[...v]}this.mix=1;/* out of a fall onto the feet the body is standing, not lying (only a crawl starts from the ground) */this.down=e.state=='crawl'||e.prone?1:0;this.lowU=this.down;const c=this.P.Rc;e.deadDir=c&&c[7]>.25?-1:1;if(e.real)e.real.deadDir=e.deadDir;this.hy=null}
   this.pose2(e,dt,G);if(this.mix>0){this.mix-=dt/.6;const k=smooth(0,1,max(0,this.mix)),A=this.mixB,B=this.B;for(let i=0;i<BN*16;i++)B[i]=lerp(B[i],A[i],k);const MP=this.mixP;if(MP)for(const q in MP){const v=this.P[q];if(v&&v.length==3)this.P[q]=mix3(v,MP[q],k)}}}
  pose2(e,dt,G){
@@ -2881,6 +2901,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(!M&&e.brb&&e.brb.ph>0){const B=e.brb,q=B.ph==2?smooth(0,.3,B.t):0,up=B.ph==1?smooth(0,.4,B.t):1,hy=clamp(B.g[1]-e.pos[1]-1.75,0,.5);
    cp-=.2*q+.12*hy*up;pel=add(pel,[-fw[0]*.07*q,-.08*q+.06*hy*up*(1-q),-fw[2]*.07*q]);pr+=.04*sin(c*9.5)*q}
   /* off balance: the body leans the way it is going over and the hips chase it; a dazed head wanders */
+  const BK=M?null:this.bonkPose(e);if(BK){/* the head hit a trunk (88e-bonk) */cp+=.34*BK.bend-.40*BK.back;pr+=.10*BK.bend*sin(c*3.3);pel=add(pel,[-fw[0]*.10*BK.back,-.05*BK.bend,-fw[2]*.10*BK.back])}
   let flail=max(stu,oe);/* stepped off into nothing: arms go out, the body pitches to look for the ground */cp+=.22*oe;
   if(!M&&e.state=='ok'){
     /* chilled through: a shiver in the shoulders, in bursts (88d) */if(e.chl>.12&&e.state=='ok'){const s=e.chl*(.35+.65*smooth(-.2,.7,sin(this.clk*1.3)))*.016,q=this.clk*62;pel=add(pel,[sin(q)*s*.4,abs(sin(q*.9))*s*.25,cos(q*1.1)*s*.4]);cp+=.1*e.chl+sin(q*1.07)*s*1.6}
@@ -2915,7 +2936,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(M&&e.state=='kill'){const bt=smooth(1.85,2.3,at)*smooth(3.1,2.7,at);hp=e.kv==2?lerp(.55,1.12,smooth(1.0,1.7,at))+.22*sin(at*14)*smooth(1.7,2.1,at):e.kv==0?.12+.45*bt:.05-.25*smooth(2,2.4,at);hy=e.kv==2?.25*sin(at*9)*smooth(1.7,2.1,at):e.kv==0?.35*sin(at*17)*smooth(2.3,2.45,at)*smooth(3,2.7,at):.15*sin(at*5)}
   if(stg>0)hp-=.6*stg;if(held){hp=-.5+.3*sin(c*19);hy=.5*sin(c*13)}
   if(dw>0){hp=lerp(hp,crawl||e.state=='down'?.35:cp*.9,dw);hy=lerp(hy,crawl||e.state=='down'?.2*sin(c*2.1):.75*(e.seed%2>1?1:-1),dw)}if(LB){/* lying on the forearms the head is held up, looking ahead and where you look */const lp2=clamp(e.pitch||0,-.6,.6);hp=lerp(hp,.42-.55*lp2,LB.flat);hy=lerp(hy,clamp(wrapA((e.look??yaw)-yaw),-.9,.9)*.7,LB.flat)}
-  /* the head turns fast but never in a frame (a flick of the view right round would swing it from one shoulder to the other at once) */{const h0=this.hyS??hy,dh=hy-h0,mx=10*dt;this.hyS=tele?hy:h0+clamp(dh*(1-exp(-22*dt)),-mx,mx);hy=this.hyS}const Rh=rotYXZ(cy+hy*.9,hp,e.state=='dead'?.2:0),Rn=rotYXZ(cy+hy*.45,lerp(cp*.5,hp,.45),0);
+  /* the head turns fast but never in a frame (a flick of the view right round would swing it from one shoulder to the other at once) */{const h0=this.hyS??hy,dh=hy-h0,mx=10*dt;this.hyS=tele?hy:h0+clamp(dh*(1-exp(-22*dt)),-mx,mx);hy=this.hyS}/* the cheek comes down to the stock */const ck=!M&&e.tool&&e.tool.k=='shotgun'&&this.cy?smooth(.3,1,this.cy.k):0;if(ck)hp+=.13*ck;if(BK)hp+=.62*BK.bend-.55*BK.back;const Rh=rotYXZ(cy+hy*.9,hp,e.state=='dead'?.2:ck*.17*((e.hold||[])[1]&&e.hold[1].r=='tool'?1:-1)),Rn=rotYXZ(cy+hy*.45,lerp(cp*.5,hp,.45),0);
   const rel=(o,R,j,k)=>add(o,m3v(R,sub(J[k],J[j])));
   P.pel=pel;P.spi=rel(pel,Rp,'pel','spi');P.che=rel(P.spi,Rs,'spi','che');P.nec=rel(P.che,Rc,'che','nec');P.hea=rel(P.nec,Rn,'nec','hea');P.Rc=Rc;P.Rh=Rh;P.fw=fw;P.lf=lf;
   this.set(0,Rp,J.pel,P.pel);this.set(1,Rs,J.spi,P.spi);this.set(2,Rc,J.che,P.che);this.set(3,Rn,J.nec,P.nec);this.set(4,Rh,J.hea,P.hea);
@@ -2937,10 +2958,11 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
    /* a foot never sweeps round the hip faster than a leg can swing it: a swing that would cross from behind the hip to in front of it in a frame (a gallop after a hard turn, a catch-up step) is spread over the next frames; measured against the hip, so the body's own speed passes */{const AP=this.anP||(this.anP=[null,null]);if((e.state=='ok'||M)&&!tele&&!air&&AP[i]&&F.s>=0){const d=sub(sub(an,hip),AP[i]),l=len(d),cap=(sp*1.5+(M?6:5))*dt;if(l>cap){const c=mul(d,1-cap/l);an=sub(an,c);ba=sub(ba,c);/* held back, it still never goes into the ground */const gA=max(gy(an[0],an[2])+J.anL[1]*.75-an[1],gy(ba[0],ba[2])+J.baL[1]*.9-ba[1]);if(gA>0){an[1]+=gA;ba[1]+=gA}}}AP[i]=sub(an,hip)}/* a leg never pops: a sudden jump of the foot's target (a landing, a step changing its mind) is taken up and let out over a moment */if(e.state=='ok'||M){const a0=an;an=this.absorb('an'+i,an,dt,tele,.06,(x_,z_)=>gy(x_,z_)+J.anL[1]*.8);ba=add(ba,sub(an,a0))}else this.absorb('an'+i,an,dt,1);
    if(M&&a.n=='stomp'&&i==a.leg){/* the stomp: this foot up and down onto the body (46c Rig.stompFoot) */const q=this.stompFoot(e,a,F,an,ba,fw,gy);an=q[0];ba=q[1];pole=mix3(pole,q[2],q[3])}
    /* a foot up in front of the hip (a high step, a climb) bends the knee up, not out to the side */{const L_=this.l[2]+this.l[3],r=sub(an,hip),hi=smooth(-.8,-.4,r[1]/L_),q=clamp(dot(r,fw)/L_*2.5,0,1)*hi,qb=clamp(-dot(r,fw)/L_*2.5,0,1)*hi;/* and a foot kicked up behind (a gallop) keeps the knee pointing down, never flipping through the line of the leg */if(!LB&&(q>0||qb>0))pole=norm(add(pole,[0,2.2*q-1.6*qb,0]))}pole=this.kneeTurn(i,hip,an,pole,dt,tele||!(e.state=='ok'||M));let[kn,a2]=softIk(hip,an,this.l[2],this.l[3],pole,1);/* the knee too (a change of the knee's direction): aimed where it was heading and solved again, so the bones keep their lengths */if(e.state=='ok'||M){const k2=this.absorb('kn'+i,kn,dt,tele);if(dist(k2,kn)>.003){pole=norm(sub(k2,mix3(hip,a2,.5)));[kn,a2]=softIk(hip,an,this.l[2],this.l[3],pole,1)}}else this.absorb('kn'+i,kn,dt,1);if(dist(a2,an)>.01)ba=add(ba,sub(a2,an));this.kneeSet(i,hip,a2,kn);P['kn'+s]=kn;P['an'+s]=a2;P['ba'+s]=ba;F.v=ba;P['up'+s]=up;
-   this.limb(i?14:11,hip,kn,pole);this.limb(i?15:12,kn,a2,pole);this.limb(i?16:13,a2,ba,up)}
+   /* thigh and shin are turned by the plane the knee bends in: the pole itself may lie along the thigh (a knee pulled up in front) */const kp=norm(madd(pole,norm(sub(a2,hip)),-dot(pole,norm(sub(a2,hip)))));this.limb(i?14:11,hip,kn,kp);this.limb(i?15:12,kn,a2,kp);this.limb(i?16:13,a2,ba,up)}
   /* arms */
   const CR=(v)=>add(P.che,m3v(Rc,v));
-  for(let i=1;i>=0;i--){const s=i?'R':'L',sg=i?-1:1;const sh=M?rel(P.che,Rc,'che','sh'+s):this.shoulder(i,Rc,rel(P.che,Rc,'che','sh'+s),dt)/* 16c-breath */;let t,pole=m3v(Rc,[sg*.55,-.3,-.9]),grip=null,hd=null,hdW=null,gmin=0,own=null;
+  if(!M&&e.tool)this.carryStep(e,dt,yaw,tele);else if(!M)this.cy=null;
+  for(let i=1;i>=0;i--){const s=i?'R':'L',sg=i?-1:1;const sh=M?rel(P.che,Rc,'che','sh'+s):this.shoulder(i,Rc,rel(P.che,Rc,'che','sh'+s),dt)/* 16c-breath */;let t,pole=m3v(Rc,[sg*.55,-.3,-.9]),grip=null,hd=null,hdW=null,gmin=0;
    const sw=sin(w2+(i?0:PI))*walk;
    if(M){const reach=this.l[0]+this.l[1];t=CR([sg*(.62-.1*walk),-.74,.34+sw*.3]);hd=[0,-1,.1];
     /* the hand that takes up something small leaves the ground over a moment */const kc=this.kc||(this.kc=[1,1]);kc[i]=damp(kc[i],e.carry&&i==1&&!e.carryBig?0:1,8,dt);const qh=qd*kc[i];if(qh>.02){/* knuckles: the long arms carry half the weight */const H=this.hd[i],p2=frac(ph+lerp(.75-i*.5,.52+i*.16,qr)),d2=lerp(.62,.4,qr),lead=lerp(.16,.42,qr),WH=.17;const hm=[sh[0]+fw[0]*lead+lf[0]*sg*.05,0,sh[2]+fw[2]*lead+lf[2]*sg*.05];const ev=e.vel;
@@ -2959,7 +2981,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
      const fin=(a.len||.9)-.02,back=smooth(.56,fin,at);
      if(i==a.arm){const fwd=(a.dir||1)>0,P0=fwd?CR([sg*1.02,.46,-.34]):CR([-sg*.5,.32,.42]),mid=e.atP&&dist(e.atP,sh)<reach*1.2?e.atP:CR([sg*.18,-.18,1.22]),P2=fwd?CR([-sg*.62,-.52,.62]):CR([sg*1.12,-.22,.48]);const k=smooth(0,.25,at),q1=smooth(.24,.38,at),q2=smooth(.37,.53,at);t=mix3(mix3(mix3(mix3(t,P0,k),mid,q1),P2,q2),t,back);hd=fwd?[-sg*.7,-.2,.8]:[sg*.7,-.15,.8]}
      else t=mix3(t,CR([sg*.62,-.82,.48]),smooth(0,.26,at)*(1-back))}
-    if(a.n=='smash'){/* both fists up over its head, then down onto the ground in front */const R=a.rel??1e9,up=smooth(0,.28,min(at,R)),dn=smooth(R,R+.22,at),rc=a.rel!=null?smooth(a.len-.42,a.len,at):0;const hi=CR([sg*.3,1.08+.03*sin(at*11+i),-.12]),lo=CR([sg*.24,-.98,1.25]);t=mix3(mix3(mix3(t,hi,up),lo,dn),t,rc);hd=[0,dn>.5?-1:.3,1]}
+    if(a.n=='smash'){/* both fists up over its head, then down onto the ground in front */const R=a.rel??1e9,up=smooth(0,.28,min(at,R)),dn=smooth(R,R+.22,at),rc=a.rel!=null?smooth(a.len-.42,a.len,at):0;const hi=CR([sg*.3,1.08+.03*sin(at*11+i),-.12]),lo=CR([sg*.24,-.98,1.25]);/* the fists go up round the outside, not through its own shoulders */const by=sin(PI*up)*(1-dn);t=mix3(mix3(add(mix3(t,hi,up),add(mul(lf,sg*.42*by),mul(fw,.40*by))),lo,dn),t,rc);hd=[0,dn>.5?-1:.3,1]}
     if(a.n=='barge'){/* arms tucked, the lead one braced across the chest */const q=smooth(0,.1,at)*smooth(a.len,.45,at),ld=(a.side||1)==sg;t=mix3(t,ld?CR([-sg*.05,.05,.5]):CR([sg*.55,-.45,-.1]),q)}
     if(a.n=='stomp'){/* the long arms go out for balance while a foot is up */const q=smooth(0,.25,at)*smooth(a.len,.6,at);t=mix3(t,CR([sg*.95,-.25,.35]),q)}
     if(e.state=='hold'||a.n=='slam'&&a.t<.52||a.n=='mthrow'&&a.t<.44){/* someone in its hands: a hand on each side of their chest (40-sim grips anchors them between) */let g=CR([sg*.19,-.02,1.02]);
@@ -2984,13 +3006,14 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
    }else{const H=typeof phMine=='function'&&phMine(e,i)?null:(e.hold||[])[i],role=H&&H.r,k=H&&H.k,fpv=e.fpv?1:0;const atk=a.n=='stab',sl_=a.sl||1,at2=at/sl_;const lk=yaw+clamp(wrapA((e.look??yaw)-yaw),-1.2,1.2),pt_=e.pitch||0,D=norm([sin(lk)*cos(pt_),sin(pt_)+.04,cos(lk)*cos(pt_)]);
     if(role=='light'){const fl=k=='flash';if(fl){t=fpv?this.ownHand(e,sg,'flash',lk,sw,run,bob)/* (15f) */:CR([sg*(.27+.03*(e.fat||0)+.02*sin(c*1.3)),-.14,.36]);grip=D}else{/* a torch is held up and out to the side, its flame clear of your own eyes (48-torch) */const T=torchHold(this,e,sg,run,sw,c,fpv,dt);/* in your own view the torch is placed by where you face, not by the lean of the chest: leaning into a run must not swing a raised torch down in front of your eyes */t=fpv?add(P.che,add(add(mul(lf,T.t[0]),[0,T.t[1],0]),mul(fw,T.t[2]))):CR(T.t);grip=norm(add([0,T.g[1],0],add(mul(fw,T.g[2]),mul(lf,sg*T.g[0]))));gmin=.98;if(fpv)t=torchFpClear(add(P.hea,[0,.1,0]),D,t,grip,mul(lf,sg),smooth(.75,.15,this.thS??1)*(1-run));if(fpv){/* unless it is held high, your fist round the torch is in view at the edge, the shaft leaning out so that the flame is not (15f) */const V=this.ownView(e,lk),q=smooth(1.75,1.1,this.thS??1);t=mix3(t,this.ownHand(e,sg,'torch',lk,sw,run,bob),q);grip=norm(mix3(grip,this.ownLean(V,t,sg),q))}}t[1]+=bob*.6;pole=m3v(Rc,[sg*.8,-.75,-.35]);
      if(atk&&a.w==i){const q=smooth(0,.16,at2)*smooth(.5,.28,at2);t=mix3(t,CR([sg*.05,.06,.62]),q);grip=norm(add(grip,mul(fw,q*1.6)))}}
-    else if(role=='tool'){const big=k=='fork'||k=='axe'||k=='shotgun',gun=(k=='revolver'||k=='shotgun')&&e.aim;
-     if(gun){t=k=='shotgun'?add(P.che,add(mul(D,.16),add(mul(lf,-.13),[0,.1,0]))):add(P.che,add(mul(D,.56),add(mul(lf,sg*.06),[0,.17,0])));const rc=a.n=='shot'?smooth(.25,0,at):0;t=add(t,mul(D,-.09*rc));grip=norm(add(D,[0,rc*.5,0]));pole=m3v(Rc,[sg*.8,-.7,-.3])}
-     else{t=fpv?/* where you see your own hand round it */this.ownHand(e,sg,big?(((e.hold||[])[0]||0).r=='off'?'two':'big'):k=='rock'?'rock':'tool',lk,sw,run,bob)/* (15f) */:big?CR([sg*(.2+.04*(e.fat||0)),-.24+.04*run,.17+.05*(e.fat||0)+sw*.04]):k=='rock'?CR([sg*.3,-.18,.22+sw*.1]):CR([sg*.28,-.34,.16+sw*.14]);t[1]+=bob*.5;pole=m3v(Rc,[sg*.6,-.5,-.8]);/* a two-handed thing is carried across the body, where the other hand reaches it */grip=big?norm(add(mul(fw,fpv?1:.62),add([0,(fpv?(((e.hold||[])[0]||0).r=='off'?.05:.22):.42)+.08*sin(w2*2)*run,0],mul(lf,-sg*(fpv?.42:.72))))):fpv?norm(add(mul(this.ownView(e,lk).F,.8),[0,.5,0])):norm(add(mul(fw,.8),[0,.5,0]))}
+    else if(role=='tool'){const big=k=='fork'||k=='axe'||k=='shotgun';
+     /* carried loose, with weight (11c-carry); a gun comes up to the eye as it is aimed and goes down again */
+     {const CY=this.cy,q=this.carryRest(e,CY,k,big&&((e.hold||[])[1-i]||0).r=='off',sg,CR,Rc,fw,lf,{sw,st:w2,run,walk,bob,c});t=q.t;grip=q.grip;pole=q.pole;const K=k=='revolver'||k=='shotgun'?smooth(0,1,CY.k):0;
+      if(K>0){const rc=a.n=='shot'?smooth(.25,0,at):0,A=add(k=='shotgun'?add(P.che,add(mul(D,.25),add(mul(lf,sg*.135),[0,.195*sizeOf(e),0]))):add(P.che,add(mul(D,.56),add(mul(lf,sg*.06),[0,.17,0]))),mul(D,-.09*rc)),G=norm(add(D,[0,rc*.5,0]));
+       /* out in front on the way up, never through the chest */t=madd(mix3(t,A,K),D,.10*sin(PI*K));grip=norm(mix3(grip,G,K));pole=mix3(pole,m3v(Rc,[sg*.8,-.7,-.3]),K)}}
      if(atk&&a.w==i){if(k=='fork'){const q0=smooth(0,.2,at2)*(1-smooth(.2,.3,at2)),q=smooth(.2,.32,at2)*(1-smooth(.42,.75,at2));t=mix3(mix3(t,CR([sg*.27,-.06,-.2]),q0),CR([sg*.06,-.02,.6]),q);grip=norm(mix3(grip,D,max(q0,q)))}
        else{const q0=smooth(0,.22,at2)*(1-smooth(.24,.36,at2)),q=smooth(.24,.38,at2)*(1-smooth(.46,.8,at2));t=mix3(mix3(t,CR([sg*.36,.3,-.14]),q0),CR([-sg*.16,-.1,.52]),q);grip=norm(add(mul(norm(grip),max(0,1-q0-q)),add(mul(add([0,1,0],mul(fw,-.5)),q0),mul(add(D,mul(lf,-sg*.5)),q))))}}}
-    else{/* (a long coat stands out from the hips, and the hands hang outside it) */t=CR([sg*(.2+(e.ap?[0,0,0,.05,.05,.10][e.ap.ol]||0:0)),-.36+.14*run,.1+.12*run+sw*(.24+.16*run)]);grip=m3v(Rc,[0,-.2,1]);pole=m3v(Rc,[sg*.6,-.5,-.8]);t[1]+=bob*.5;
-     /* nothing in it, in your own view: low in front of you, half open (15f) */if(fpv&&e.state=='ok'&&!e.prone&&!LB){t=this.ownHand(e,sg,'none',lk,sw,run,bob);grip=null;own={t,...this.ownPoint(e,sg,lk)}}}
+    else{/* (a long coat stands out from the hips, and the hands hang outside it) */t=CR([sg*(.2+(e.ap?[0,0,0,.05,.05,.10][e.ap.ol]||0:0)),-.36+.14*run,.1+.12*run+sw*(.24+.16*run)]);grip=m3v(Rc,[0,-.2,1]);pole=m3v(Rc,[sg*.6,-.5,-.8]);t[1]+=bob*.5;}
     if(role=='off'&&P.haR){const g=P.grR||fw;const sl=k=='shotgun'?.3:k=='fork'?.42:.34;{/* the second hand goes to where the thing is held, not beside it: its palm on the shaft (its own turn a frame ago says where that is from the wrist) */const G0=GRIPS[k]||{},G2=GRIPOFF[k]||{},q=dirQM(norm(g)),c0=G0.c||[0,0,0],rc=(this.l[0]+this.l[1])*.95+.06,at_=z=>add(P.haR,m3v(q,sub([0,0,z],c0)));let z=(G2.z??sl)+c0[2];/* no further along it than the arm reaches */while(z>.12+c0[2]&&dist(at_(z),sh)>rc)z-=.02;const ax=at_(z),R0=P['hR'+s];t=R0?sub(ax,m3v(R0,gripAt(sub(J['ha'+s],J['wr'+s]),i,G2.r?G2:{r:.017}))):madd(P.wrR,g,sl)}grip=g;pole=m3v(Rc,[sg*.8,-.8,-.1])}
     if(this.phK>.01&&i==phHand(e)){/* the phone (96h-phone): in front of the chest, its screen turned up to the face */const q=smooth(0,1,this.phK);t=mix3(t,CR([sg*.06,.12+.008*sin(c*1.6),.33]),q);grip=norm(mix3(grip||fw,add([0,1,0],mul(fw,.75)),q));pole=m3v(Rc,[sg*.9,-.7,-.3])}else if(this.phK>.01&&role=='off'){/* the other hand lets go of the two-handed thing that is put away meanwhile */t=mix3(t,CR([sg*.2,-.36,.1]),smooth(0,1,this.phK));grip=null}
     if(a.n=='throw'){const q0=smooth(0,.18,at)*(1-smooth(.2,.3,at)),q=smooth(.2,.3,at)*(1-smooth(.4,.7,at));if(i==(a.w??1)){t=mix3(mix3(t,CR([sg*.34,.34,-.2]),q0),CR([sg*.02,.14,.62]),q)}}
@@ -3007,25 +3030,25 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
      /* open while reaching, then the fingers close hard round the wood */this.fcSet(i,B.ph==1?(B.t<.32?.04:.92):.97,.08)}
     if(e.use&&e.use.k!='self'){const g=e.useP||add(e.pos,add(mul(fw,.5),[0,1,0])),u=smooth(0,.35,e.use.t),wb=sin(c*5.2+i*2.4);const free=role!='light'||e.use.k=='relight'||e.use.k=='lightit'||e.use.k=='kindle';if(e.use.k=='branch'){t=mix3(t,add(g,add(mul(lf,sg*.12),[0,.06*i-.05*abs(sin(c*2.6)),0])),u);grip=null}else if(e.use.k=='relight'||e.use.k=='lightit'||e.use.k=='kindle'){if(role=='light')t=mix3(t,mix3(sh,g,min(1,.52/max(.1,dist(sh,g)))),u)}else if(free||i==1){t=mix3(t,add(g,add(mul(lf,sg*.06+.035*wb),[0,.05+.035*cos(c*5.2+i*2),0])),u);grip=null}}
     if(sit>.02&&e.use){/* hands work the belt round their own stump */const L4=e.use.limb??2;let g;if(L4>=2){const S=L4==2?'L':'R';g=mix3(P['hi'+S],P['kn'+S],.5);g=add(g,[0,.05,0])}else{const S=L4==0?'L':'R',q=L4==0?1:-1;g=add(rel(P.che,Rc,'che','sh'+S),m3v(Rc,[q*.05,-.12,.06]))}if(L4!=i){const ph3=c*3.4,pl=max(0,sin(c*1.15));t=mix3(t,add(g,add(mul(lf,(sg*.05+.06*sin(ph3+i*PI))),add([0,.03+.05*cos(ph3+i*PI)+pl*.07,0],mul(fw,.03)))),sit);grip=null;pole=m3v(Rc,[sg*.9,-.2,-.2])}}
+    if(BK&&BK.hand>0&&i==(!(e.hold||[])[1]?1:!(e.hold||[])[0]?0:-1)){/* a free hand to the forehead */const q=BK.hand;t=mix3(t,add(P.hea,m3v(P.Rh,[sg*.125,.045,.125])),q);if(q>.3){grip=null;hdW=norm(m3v(P.Rh,[-sg*.80,.50,.22]))}pole=mix3(pole,m3v(Rc,[sg*.8,-.7,.1]),q)}
     if(this.air>.01&&!held)t=mix3(t,CR([sg*.45,.12,.25]),smooth(0,1,this.air)*.7);
     if(held){t=CR([sg*.35+.1*sin(c*18+i),.1+.25*sin(c*16+i*2),.42]);grip=norm([sin(c*9),1,cos(c*8)])}
     const t0_=t,p0_=pole;
     if(dw>0){const by=e.deadDir??1,k2=crawl||e.state=='down'?.3+.24*sin(cw+(i?0:PI)):i?.55:.1,g=[sh[0]+fw[0]*by*k2+lf[0]*sg*(crawl?.2:.36),0,sh[2]+fw[2]*by*k2+lf[2]*sg*(crawl?.2:.36)];g[1]=gy(g[0],g[2])+.05+(crawl?.1*max(0,cos(cw+(i?0:PI))):0);t=mix3(t,g,dw);pole=mix3(pole,[lf[0]*sg,.6,lf[2]*sg],dw);if(grip)grip=norm(mix3(grip,fw,dw))}
     if(LB){const q=this.lowArm(e,i,LB,sh,fw,lf,gy,t0_,p0_);t=q.t;pole=q.pole;if(grip)grip=norm(mix3(grip,fw,LB.kneel))}}
    if(WA){const q=WA.arm(this,e,i,sg,sh,t,pole,grip,CR,M?null:(e.hold||[])[i],fw,lf,c),k=!M&&this.rpI==i?this.rpK||0:0;/* (the hand on a rope keeps its hold: 88b) */t=k?mix3(q[0],t,k):q[0];pole=k?mix3(q[1],pole,k):q[1];if(k<.5)grip=q[2]}
-   /* arms have mass: a change of mind never teleports a hand */{const o=sub(t,sh),l=[o[0]*lf[0]+o[2]*lf[2],o[1],o[0]*fw[0]+o[2]*fw[2]];const K=this.ha||(this.ha=[null,null]);const fr=M?1-qd:e.fpv?0:LB?1-LB.kneel:1;if(!K[i]||tele||fr<.02)K[i]=l;else{const r=M?(this.anSw>0?9:this.trSw>0?7:24):a.n?30:17;K[i]=K[i].map((q,j)=>lerp(l[j],damp(q,l[j],r,dt),fr))}const h=K[i];t=add(sh,[lf[0]*h[0]+fw[0]*h[2],h[1],lf[2]*h[0]+fw[2]*h[2]])}
+   /* arms have mass: a change of mind never teleports a hand */{const o=sub(t,sh),l=[o[0]*lf[0]+o[2]*lf[2],o[1],o[0]*fw[0]+o[2]*fw[2]];const K=this.ha||(this.ha=[null,null]);const fr=M?1-qd:e.fpv&&(((e.hold||[])[i]||0).r=='light'||e.act||e.use)?0:e.fpv&&this.cy&&this.cy.k>0?1-smooth(0,1,this.cy.k):LB?1-LB.kneel:1;if(!K[i]||tele||fr<.02)K[i]=l;else{const r=M?(this.anSw>0?9:this.trSw>0?7:24):a.n?30:17;K[i]=K[i].map((q,j)=>lerp(l[j],damp(q,l[j],r,dt),fr))}const h=K[i];t=add(sh,[lf[0]*h[0]+fw[0]*h[2],h[1],lf[2]*h[0]+fw[2]*h[2]])}
    /* and no hand ever jumps (a knuckle hand re-planting, an arm pose switching): only real pops are taken up, a swing keeps its speed */t=this.absorb('ha'+i,t,dt,tele||!(e.state=='ok'||M),.1);
    if(!tree&&!(e.use||e.act)&&!e.fpv){/* the creature's hands stop at the bark along their reach (46c trunkStop), never flick round a trunk */if(M){/* the stop eases in and out over a few frames: a wrist that meets the bark at a gallop does not jerk the arm (clearOf keeps it out of the wood meanwhile) */const C=sub(trunkStop(add(e.pos,[0,1.5/this.k,0]),t,this.k,.10),t),S=this.tsC||(this.tsC=[[0,0,0],[0,0,0]]);S[i]=tele?C:mix3(C,S[i],exp(-30*dt));t=add(t,S[i])}t=clearOf([...t],M?.10:.05,this.k)}/* what the bark did to the reach is taken up the same way: a leap that glances off a trunk at speed moves the hand there over a few frames, never in one (46c monFlop) */if(M&&!tree)t=this.absorb('hs'+i,t,dt,tele||!(e.state=='ok'||e.state=='down'),.08);/* and the creature's hands have weight in the air: out of a blow (and not on a trunk, holding someone or knuckle-walking, where a hand is planted) a hand speeds up and slows down over a few frames instead of starting or stopping dead, so a leap that glances off a trunk never snaps an elbow (a critically damped follow, eased in and out; otherwise it only tracks the hand, keeping its speed for later) */if(M){const SP=this.wsp||(this.wsp=[null,null]),rel=sub(t,sh),fr=!e.ground&&!e.anim&&!tree&&this.trK<.01&&e.state=='ok';if(i==0)this.wspK=damp(this.wspK||0,fr?1:0,fr?14:8,dt);const K=this.wspK;let q=SP[i];if(!q||tele||!(dt>0))q=SP[i]={p:rel,v:[0,0,0]};else if(K<.01){q.v=mul(sub(rel,q.p),1/dt);q.p=rel}else{/* implicit step: steady at any frame rate */const w=28,D=1+2*w*dt+w*w*dt*dt;for(let j=0;j<3;j++){q.v[j]=(q.v[j]+w*w*(rel[j]-q.p[j])*dt)/D;q.p[j]+=q.v[j]*dt}t=add(sh,mix3(rel,q.p,K))}}/* the creature's claws meet a wall, they never pass through it (46c wallStop): last, so nothing eased above carries a hand into the boards */if(M&&!tree)t=wallStop(add(e.pos,[0,1.5/this.k,0]),t,this.k);
-   /* the creature's elbows never flip over in a frame: onto and off a trunk they swing round to their new side at a limited rate (as its knees do); otherwise (taking someone into its hands, a blow) the way an elbow points turns over a moment */if(M){const PL=this.plA||(this.plA=[null,null]);if(tree||this.trK>.01){pole=this.kneeTurn(i+2,sh,t,pole,dt,tele);PL[i]=norm(pole)}else{const pn=norm(pole);if(!PL[i]||tele)PL[i]=pn;else{const q=mix3(pn,PL[i],exp(-24*dt));PL[i]=len(q)>1e-3?norm(q):pn}pole=PL[i]}}
+   /* the creature's elbows never flip over in a frame: onto and off a trunk they swing round to their new side at a limited rate (as its knees do); otherwise (taking someone into its hands, a blow) the way an elbow points turns over a moment */if(M){const PL=this.plA||(this.plA=[null,null]);if(tree||this.trK>.01){pole=this.kneeTurn(i+2,sh,t,pole,dt,tele);PL[i]=norm(pole)}else{/* both fists or a club over its head and down: the elbows stand out to the sides, square to the swing, so they never cross in front of its face */if(a.n=='smash'||a.n=='slam'||a.n=='mthrow'||a.n=='bash'&&(e.carryBig||i==1))pole=[lf[0]*sg,-.3,lf[2]*sg];const pn=norm(pole);if(!PL[i]||tele)PL[i]=pn;else{const q=mix3(pn,PL[i],exp(-24*dt));PL[i]=len(q)>1e-3?norm(q):pn}pole=this.kneeTurn(i+2,sh,t,PL[i],dt,tele)/* (fists going up over its head: the elbow swings round, it does not jump across) */}}
    /* a heavy person's arms hang outside their hips and belly, not in them (12b-build-shape): the hand out to the side, the elbow turned out with it; only for a hand that is down beside the body */
    if(!M&&!tree&&e.ap&&!e.fpv&&!dw){const fat=max(0,shapeOf(e.ap))/SHAPE_END;if(fat>.02){const o=sub(t,P.pel),x=(o[0]*lf[0]+o[2]*lf[2])*sg,z=o[0]*fw[0]+o[2]*fw[2],k=fat*smooth(.42,.24,x)*smooth(.34,.12,abs(z))*smooth(.36,.1,o[1]);t=madd(t,lf,sg*.085*k);pole=madd(pole,lf,sg*.55*k*len(pole))}}
-   let[el,wr]=softIk(sh,t,this.l[0],this.l[1],pole);/* the creature's elbow bends away from a wall beside it, never through it (46c wallElbow) */if(M&&!tree){const pw=wallElbow(e,el,pole,this.k);if(pw){pole=pw;[el,wr]=softIk(sh,t,this.l[0],this.l[1],pole)}}if(M)this.kneeSet(i+2,sh,wr,el);P['sh'+s]=sh;P['el'+s]=el;P['wr'+s]=wr;this.limb(i?8:5,sh,el,m3v(Rc,[0,0,1]));this.limb(i?9:6,el,wr,m3v(Rc,[0,0,1]));
+   if(!M&&e.state=='ok'&&!e.fpv)/* a person's elbow swings round to its other side as well, it does not jump there */pole=this.kneeTurn(i+2,sh,t,pole,dt,tele);let[el,wr]=softIk(sh,t,this.l[0],this.l[1],pole);/* the creature's elbow bends away from a wall beside it, never through it (46c wallElbow) */if(M&&!tree){const pw=wallElbow(e,el,pole,this.k);if(pw){pole=pw;[el,wr]=softIk(sh,t,this.l[0],this.l[1],pole)}}this.kneeSet(i+2,sh,wr,el);P['sh'+s]=sh;P['el'+s]=el;P['wr'+s]=wr;this.limb(i?8:5,sh,el,m3v(Rc,[0,0,1]));if(M)this.limb(i?9:6,el,wr,m3v(Rc,[0,0,1]));/* (a person's forearm is turned with the hand: foreTwist) */
    const fd=norm(sub(wr,el));let rh=sub(J['ha'+s],J['wr'+s]);const GH=!M?brkGrip(e,i)||gripOf((e.hold||[])[i]):null;/* what is held lies against the palm, however thick it is; a handgun is held by its handle, not its barrel (15g-grip) */if(GH)rh=gripAt(rh,i,GH);const g0_=grip;if(GH&&GH.a&&grip&&!(this.phK>.5)){const q=dirQM(norm(grip));grip=m3v(q,GH.a)}
    if(grip&&gmin){/* a fist holds a rod across the palm, so the shaft can only come so close to the line of the forearm: a torch held straight up over a raised forearm would need the hand bent flat back like a waiter's tray (the torch seeming to balance on an open palm). The shaft leans off the forearm instead, the way it does in a real raised fist */const gn=norm(grip),c=dot(gn,fd),cm=cos(gmin);if(c>cm){let ax=madd(gn,fd,-c);if(len(ax)<.05)ax=madd(mul(lf,-sg),fd,-dot(mul(lf,-sg),fd));ax=norm(ax);const sn=sqrt(1-cm*cm);grip=add(mul(fd,cm),mul(ax,sn))}}
-   if(grip&&GH&&GH.fwd&&g0_!==grip){const gn=norm(grip),R=m3m(basis(gn,norm(madd(g0_,gn,-dot(g0_,gn)))),i?this.hbR:this.hb);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh));P['gr'+s]=norm(g0_);P['hR'+s]=R}
-   else if(grip){/* the hand's twist round what it holds follows the forearm, and keeps its last twist when the forearm lines up with the grip (a torch held straight up over a raised arm): there the forearm says nothing about it, and the hand would spin about from frame to frame */const gn=norm(grip),Hg=this.gh||(this.gh=[null,null]),pf=madd(fd,gn,-dot(fd,gn)),ph=Hg[i]&&!tele?madd(Hg[i],gn,-dot(Hg[i],gn)):[0,0,0],hn=add(pf,mul(ph,.25));Hg[i]=len(hn)>1e-4?norm(hn):fd;const R=m3m(basis(grip,Hg[i]),i?this.hbR:this.hb);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,[rh[0],rh[1],rh[2]]));P['gr'+s]=g0_!==grip&&GH?norm(g0_):grip;P['hR'+s]=R}
-   else if(own&&dist(t,own.t)<.2){/* an empty hand in your own view points ahead, its back up (and lets go of that as it reaches for something) */const d=norm(mix3(fd,own.d,.75*smooth(.2,.05,dist(t,own.t)))),R=m3m(basis(d,own.b),this.rb[i?10:7]);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh))}
-   else{const d=hdW?norm(mix3(fd,hdW,.82)):hd?norm(mix3(fd,norm(m3v(Rc,hd)),.45)):fd;const R=m3m(basis(d,m3v(Rc,[0,0,1])),this.rb[i?10:7]);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh))}if(!M)this.foreTwist(i,el,wr,Rc)}
+   if(grip&&GH&&GH.fwd&&g0_!==grip){const gn=norm(grip),R=m3m(basis(gn,norm(madd(g0_,gn,-dot(g0_,gn)))),i?this.hbR:this.hb);this.handTurn(i,R,tele);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh));P['gr'+s]=norm(g0_);P['hR'+s]=R}
+   else if(grip){/* the hand's twist round what it holds follows the forearm, and keeps its last twist when the forearm lines up with the grip (a torch held straight up over a raised arm): there the forearm says nothing about it, and the hand would spin about from frame to frame */const gn=norm(grip),Hg=this.gh||(this.gh=[null,null]),pf=madd(fd,gn,-dot(fd,gn)),ph=Hg[i]&&!tele?madd(Hg[i],gn,-dot(Hg[i],gn)):[0,0,0],hn=add(pf,mul(ph,.25));if(GH&&GH.under){/* under the wood: palm up, the fingers round its far side */const X=dirQM(gn),q=norm([X[3]*.30-X[0]*sg,X[4]*.30-X[1]*sg,X[5]*.30-X[2]*sg]);for(let j=0;j<3;j++)hn[j]=q[j]+pf[j]*.35}Hg[i]=len(hn)>1e-4?norm(hn):fd;const R=m3m(basis(grip,Hg[i]),i?this.hbR:this.hb);this.handTurn(i,R,tele);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,[rh[0],rh[1],rh[2]]));P['gr'+s]=g0_!==grip&&GH?norm(g0_):grip;P['hR'+s]=R}
+   else{let d=hdW?norm(mix3(fd,hdW,.82)):hd?norm(mix3(fd,norm(m3v(Rc,hd)),.45)):fd;if(M){/* the wrist bends into a blow and out of it, it does not click over */const HO=this.hOf||(this.hOf=[null,null]),w=sub(d,fd);HO[i]=HO[i]&&!tele?mix3(w,HO[i],exp(-17*dt)):w;const q=add(fd,HO[i]);if(len(q)>.2)d=norm(q)}let R=m3m(this.turnOf(i?10:7,d,m3v(Rc,[0,0,1])),this.rb[i?10:7]);this.handTurn(i,R,tele);if(M&&!tree)R=wallHand(e,R,rh,wr,this.k);this.set(i?10:7,R,J['wr'+s],wr);P['ha'+s]=add(wr,m3v(R,rh))}if(!M)this.foreTwist(i,el,wr,Rc)}
   if(e.torn&&!this.rag){/* split body: shift lower bones */const o=e.torn,b=this.B;for(const i of[0,11,12,13,14,15,16]){b[i*16+12]+=o[0];b[i*16+13]+=o[1];b[i*16+14]+=o[2]}}
   this.first=0;this.duty=duty;P.mv=mv}
  /* pop absorption for a joint target: motion that keeps its pace passes untouched; a jump bigger than thr (per
@@ -3048,11 +3071,21 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     sharp turn, a foot kicked up) swings the pole through half a turn in a frame or two, and the knee would flip
     across with it. The bend direction is carried from the last frame and turned toward the wanted one */
  kneeTurn(i,hip,an,pole,dt,reset){const KB=this.kb||(this.kb=[null,null]),b=KB[i];if(reset||!b||!(dt>0))return pole;const n=sub(an,hip),nl=len(n);if(nl<1e-3)return pole;const u=mul(n,1/nl);
-  let w=madd(pole,u,-dot(pole,u)),p0=madd(b,u,-dot(b,u));const wl=len(w),pl=len(p0);if(wl<1e-3||pl<1e-3)return pole;w=mul(w,1/wl);p0=mul(p0,1/pl);
+  let w=madd(pole,u,-dot(pole,u)),p0=i>1&&b.u?carryV(b,b.u,u):madd(b,u,-dot(b,u));const wl=len(w),pl=len(p0);if(wl<1e-3||pl<1e-3)return pole;w=mul(w,1/wl);p0=mul(p0,1/pl);
   const c=clamp(dot(p0,w),-1,1),ang=acos(c),mx=(this.mon?11:15)*dt;if(ang<=mx)return pole;
   let side=madd(w,p0,-c);if(len(side)<1e-3)side=cross(u,p0);side=norm(side);return add(mul(p0,cos(mx)),mul(side,sin(mx)))}
- kneeSet(i,hip,an,kn){const KB=this.kb||(this.kb=[null,null]),u=norm(sub(an,hip)),d=sub(kn,hip),p=madd(d,u,-dot(d,u));KB[i]=len(p)>1e-3?norm(p):KB[i]}
- limb(i,a,b,h){const R=m3m(basis(sub(b,a),h),this.rb[i]);this.set(i,R,this.J[LIMB[i][0]],a)}}
+ kneeSet(i,hip,an,kn){const KB=this.kb||(this.kb=[null,null]),u=norm(sub(an,hip)),d=sub(kn,hip),p=madd(d,u,-dot(d,u));KB[i]=len(p)>1e-3?norm(p):KB[i];if(KB[i])KB[i].u=u}
+ limb(i,a,b,h){const R=m3m(this.turnOf(i,sub(b,a),h),this.rb[i]);this.set(i,R,this.J[LIMB[i][0]],a)}
+ /* a wrist never snaps from one hold to another in a frame (something taken, put down, changed over; a handle lining up with the forearm): R is let go only so far from the last frame's */
+ handTurn(i,R,tele){const H=this.hdR||(this.hdR=[null,null]),O=H[i],mx=26*(this.rdt||0);if(O&&!tele&&mx>0){const q=m3q(m3m(R,m3t(O))),an=2*acos(min(1,abs(q[3])));if(an>mx){const g=q[3]<0?-1:1,N=m3m(turnM(norm([q[0]*g,q[1]*g,q[2]*g]),mx),O);for(let j=0;j<9;j++)R[j]=N[j]}}H[i]=[...R]}
+ /* which way round a limb is turned about its own length. The hint says it, and says nothing when the limb points along
+    it (an arm straight ahead of the chest): from one side of that to the other the skin spun half round in one frame.
+    The turn is carried from the last frame and goes to the wanted one at a limited rate, slower the less the hint says */
+ turnOf(i,d,h){const B=basis(d,h),dt=this.rdt||0,Q=this.rl||(this.rl=[]),y=[B[3],B[4],B[5]],q=Q[i];let x=[B[0],B[1],B[2]];
+  if(q&&dt>0){const p0=q.y?carryV(q,q.y,y):madd(q,y,-dot(q,y)),pl=len(p0);if(pl>.2){const p=mul(p0,1/pl),an=atan2(dot(cross(p,x),y),dot(p,x)),sure=len(cross(y,norm(h))),mx=(this.mon?13:17)*dt*(.2+.8*smooth(.08,.45,sure));if(abs(an)>mx){const w=an<0?-mx:mx;x=norm(add(mul(p,cos(w)),mul(cross(y,p),sin(w))))}}}
+  Q[i]=x;x.y=y;return[...x,...y,...cross(x,y)]}}
+/* a direction v square to the line a, taken along as that line turns to b by the shortest way (both of length 1) */
+function carryV(v,a,b){const c=dot(a,b);if(c<-.98)return madd(v,b,-dot(v,b));const k=dot(v,b)/(1+c);return[v[0]-k*(a[0]+b[0]),v[1]-k*(a[1]+b[1]),v[2]-k*(a[2]+b[2])]}
 
 
 /* Soft reach for the limbs. A two-bone chain pulled almost straight is a singularity: the last few
@@ -3178,6 +3211,70 @@ Rig.prototype.lowArm = function (e, i, L, sh, fw, lf, gy, t0, pole0) {
     t = mix3(t, j, q * L.flat);
   }
   return {t, pole};
+};
+/* ===== Carrying a thing: relaxed, with weight =====
+   What is in the hand hangs there until it is used. A long gun is held low across the body, muzzle to the ground on the
+   other side; a revolver hangs at the end of the arm; a bar, a stick, an axe hang from the fist. Aiming brings a gun up
+   to the eye over a moment and letting go lowers it again. The thing has weight: it swings with the steps, stays
+   behind in a turn, dips on a landing, swings on when you stop and settles. Used by Rig.pose2 for people (11-rig).
+
+   rig.cy = {k: aimed 0..1, x: swing to the side, z: swing fore and aft, y: dip} (x, z, y: [value, speed]) */
+const CARRY_UP = .20, CARRY_DN = .42;
+Rig.prototype.carryStep = function (e, dt, yaw, first) {
+  const C = this.cy || (this.cy = {k: e.aim ? 1 : 0, x: [0, 0], z: [0, 0], y: [0, 0]});
+  const v = e.vel || [0, 0, 0], fv = v[0] * sin(yaw) + v[2] * cos(yaw), W = {rock: .5, revolver: .55, stick: .8, bar: 1, axe: 1.15, fork: 1.15, shotgun: 1.1}[C.kd = e.tool && e.tool.k] || .8;
+  if (first || !(dt > 0) || C.yaw == null) { C.yaw = yaw; C.fv = fv; C.vy = v[1]; C.x = [0, 0]; C.z = [0, 0]; C.y = [0, 0]; C.k = e.aim ? 1 : 0; return C }
+  C.k = clamp(C.k + (e.aim ? dt / (e.anim && e.anim.n == 'shot' ? .09 : CARRY_UP) : -dt / CARRY_DN));
+  /* how the body was moved since the last frame, as pushes on a weight that hangs on a loose arm */
+  const h = min(dt, .05), ty = clamp(wrapA(yaw - C.yaw) / h, -9, 9), az = clamp((fv - C.fv) / h, -22, 22), ay = clamp((v[1] - C.vy) / h, -60, 60);
+  C.yaw = yaw; C.fv = fv; C.vy = v[1];
+  const sp = (q, push, w, z) => { const n = ceil(h * w / .3), t = h / n; for (let i = 0; i < n; i++) { q[1] += (push - w * w * q[0] - 2 * z * w * q[1]) * t; q[0] = clamp(q[0] + q[1] * t, -.7, .7) } };
+  sp(C.x, -ty * 5.5 * W, 8.5 / sqrt(W), .34); sp(C.z, -az * 1.5 * W, 8 / sqrt(W), .30); sp(C.y, -ay * .55 * W, 12 / sqrt(W), .42);
+  return C;
+};
+/* where the hand of a carried thing is and which way the thing points: {t, grip, pole}, relaxed (nothing aimed).
+   sw: this arm's swing, st: the stride's phase, two: the other hand is on it as well */
+Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
+  const {sw, st, run, walk, bob, c} = V, fat = e.fat || 0, long = k == 'shotgun', big = long || k == 'fork' || k == 'axe', w = 1 - .55 * C.k;
+  const X = C.x[0] * w, Z = C.z[0] * w, Y = C.y[0] * w, br = sin(c * 1.35), idle = (1 - walk) * w;   // (standing: breath, and the weight shifted now and then)
+  const sh_ = idle * (.5 * sin(c * .41) + .5 * sin(c * .27 + 1.3)), s2 = sin(st * 2), s1 = sin(st);
+  let t, g, p;
+  /* directions here: x to the side the hand is on, y up, z ahead */
+  if (two) {
+    /* low across the body: the muzzle down on the other side, the butt up in front of the shoulder, the elbow under and outside it */
+    const r = run;
+    t = [.165 + .05 * fat, lerp(long ? -.075 : -.10, -.05, r), lerp(long ? .25 : .24, .26, r) + .08 * fat];
+    g = long ? [lerp(-.78, -.84, r), lerp(-.46, -.24, r), lerp(.24, .28, r)] : [lerp(-.76, -.84, r), lerp(-.42, .06, r), lerp(.28, .30, r)];
+    /* at a walk it rocks a little with the hips, at a run it is thrown from side to side with the shoulders */
+    const a = walk * lerp(.045, .085, r);
+    t = [t[0] - sg * s1 * a * .45, t[1] + s2 * a * .32 + br * .004 * idle + sh_ * .012 + Y * .16, t[2] + s2 * a * .15 - Z * .10];
+    g = [g[0] - sg * s1 * a * 1.5 + X * sg * .55 + sh_ * .05, g[1] + s1 * a * 1.3 + s2 * a * .8 + Y * .5 + br * .012 * idle, g[2] + sg * s1 * a * 1.1 + Z * .5];
+    p = [.95, -.62, -.12];
+  } else if (big) {
+    /* one hand: the arm hangs straight and the thing lies in it level, its front a little low (never up through the forearm) */
+    t = [.27 + .05 * fat, -.52 + .06 * run, .05 + .05 * run + sw * .10]; g = [.05, -.24 + .10 * run, .97];
+    t = [t[0] + X * sg * .06, t[1] + Y * .10 + br * .004 * idle, t[2] - Z * .12];
+    g = [g[0] + X * sg * .7 + sh_ * .10 - sg * s1 * walk * .07, g[1] + sw * .16 + s2 * walk * .05 + Y * .7 + sh_ * .05, g[2]];
+    p = [.75, -.2, -.8];
+  } else if (k == 'revolver') {
+    /* at the end of a loose arm, the barrel at the ground */
+    t = [.25 + .05 * fat, -.52 + .13 * run, .03 + .12 * run + sw * (.15 + .13 * run)]; g = [.03, -.96 + .28 * run, .22 + .42 * run];
+    t = [t[0] + X * sg * .08, t[1] + Y * .10 + br * .004 * idle, t[2] - Z * .14];
+    g = [g[0] + X * sg * .8 + sh_ * .10, g[1] + Y * .4, g[2] + sw * (.42 - .1 * run) - Z * 1.0 + sh_ * .12 + s2 * walk * .05];
+    p = [.55, -.35, -.9];
+  } else if (k == 'rock') {
+    t = [.27, -.40 + .14 * run, .10 + .10 * run + sw * (.16 + .1 * run)]; t = [t[0] + X * sg * .06, t[1] + Y * .1, t[2] - Z * .12]; g = [0, .5, .8]; p = [.6, -.5, -.8];
+  } else {
+    /* a bar, a stick: it hangs from the fist, its end ahead and low, and swings there */
+    t = [.27 + .05 * fat, -.47 + .13 * run, .06 + .10 * run + sw * (.17 + .11 * run)]; g = [.08, -.50 + .62 * run, .86];
+    t = [t[0] + X * sg * .08, t[1] + Y * .10 + br * .004 * idle, t[2] - Z * .13];
+    g = [g[0] + X * sg * .9 + sh_ * .12, g[1] + sw * .24 + s2 * walk * .08 + Y * .8 + sh_ * .08, g[2]];
+    p = [.6, -.4, -.85];
+  }
+  const D = v => m3v(Rc, [sg * v[0], v[1], v[2]]);
+  let T = CR([sg * t[0], t[1], t[2]]), G = norm(D(g)); const P = D(p);
+  T[1] += bob * .5;   // (the same in your own view, owner message 191: what hangs at your side is not held up for you to see)
+  return {t: T, grip: G, pole: P};
 };
 /* People: the body is the CC0 MakeHuman base mesh, baked by scripts/human/bake_human.py into
    assets/models/human.bin (skinned to 48 bones, morphs, clothing/hair region fields, 4 levels of detail).
@@ -5526,14 +5623,13 @@ Rig.prototype.setJ = function (J, B) {
     this.hf = hf;
   }
 };
-/* ===== Your own hands in first person =====
-   Eyes at head height do not see hands carried at the belt. In your own view they are carried where you do see them: at the
-   lower corners of the picture, the fingers round what they hold, the forearms coming in from below. Places are given in
+/* ===== Your own light in first person =====
+   What hangs at your side is not held up for you to see (owner message 191): look down and it is there. Only a light is
+   carried where you see it, at a lower corner of the picture, the fingers round it, the forearm coming in from below. Places are given in
    the picture itself (x and y from -1 to 1, z metres from the eye), so they are right on a wide screen and on an upright
    phone alike. The hands go up and down with the eyes, down only part of the way: looking down, you look at your own arms. */
 const OWNH = {                         // x out to the side, y, z; wide screen | upright phone
-  tool: [[.45, -.56, .45], [.66, -.56, .45]], big: [[.42, -.62, .42], [.44, -.62, .42]], two: [[.14, -.76, .31], [.20, -.76, .31]], rock: [[.45, -.56, .45], [.72, -.58, .45]],
-  torch: [[.64, -.60, .47], [.88, -.62, .47]], flash: [[.55, -.56, .46], [.95, -.60, .46]], none: [[.50, -.80, .42], [.76, -.80, .42]],
+  torch: [[.64, -.60, .47], [.88, -.62, .47]], flash: [[.55, -.56, .46], [.95, -.60, .46]],
 };
 /* the frame of your own view in the rig's space: from a place in the picture to a point. Kept once a frame */
 Rig.prototype.ownView = function (e, lk) {
@@ -5544,7 +5640,7 @@ Rig.prototype.ownView = function (e, lk) {
 };
 /* where a hand is carried in your own view (sg: 1 the left one). sw: the arms' swing, run: 0..1, bob: the step's rise */
 Rig.prototype.ownHand = function (e, sg, kind, lk, sw, run, bob) {
-  const V = this.ownView(e, lk), q = OWNH[kind][V.tall ? 1 : 0], c = this.clk || 0, em = kind == 'none';
+  const V = this.ownView(e, lk), q = OWNH[kind][V.tall ? 1 : 0], c = this.clk || 0, em = 0;
   /* they drift a little at rest; at a run they pump, empty ones the most */
   const s = sw * (em ? .55 : .22);
   return add(V.at(-sg * q[0] + .012 * sin(c * 1.3 + sg), q[1] + .02 * sin(c * 1.9 + sg * 2) + s * .9 + (em ? .16 * run : 0), q[2] + s * .16), [0, bob * .5, 0]);
@@ -5554,26 +5650,21 @@ Rig.prototype.ownLean = function (V, t, sg) {
   const o = sub(t, V.at(0, 0, 0)), z = dot(o, V.F) - .05, s = (1.3 * V.hx * z - abs(dot(o, V.R))) / TORCH_FP.len;
   return norm(add(add(mul(V.R, -sg * clamp(s, .22, .62)), mul(V.U, sqrt(1 - clamp(s, .22, .62) ** 2))), mul(V.F, -.1)));
 };
-/* the way an empty hand points: ahead and a little in, the back of the hand up and out */
-Rig.prototype.ownPoint = function (e, sg, lk) {
-  const V = this.ownView(e, lk);
-  return {d: norm(add(add(mul(V.F, 1), mul(V.R, sg * .22)), mul(V.U, .04))), b: norm(add(mul(V.U, .55), mul(V.R, sg * .85))) /* (the thumb's side: in and a little up) */};
-};
 /* ===== What a hand holds, and how the fingers close on it =====
    GRIPS: for each thing, where the hand takes it: c the middle of the fist in the thing's own space (z along it, y up),
    a the direction of the part held there, r how thick it is (metres). `off` is the same for the other hand of a
    two-handed thing, z how far along from the first. ball: it is round, not a rod (r its radius); more: what else is in the
    way of the fingers besides the rod, seen along it ([sideways, away from the palm, radius]: the barrels over a shotgun's
-   wood); s: the size it is drawn at in the hand. A hand is placed so the held part lies against the palm (thick
+   wood); under: the hand is under it, palm up, whatever way the arm comes; s: the size it is drawn at in the hand. A hand is placed so the held part lies against the palm (thick
    things sit further out), and each finger bends joint by joint until its pads meet the surface: no gap, nothing
    through. The bends are worked out once per thickness and kept. */
 const GRIPS = {
   torch: {r: .0185}, flash: {r: .0235}, stick: {r: .019, c: [.006, 0, 0]}, bar: {r: .013}, fork: {r: .0165, c: [0, .004, 0]}, axe: {r: .0165, c: [0, .006, 0]},
   revolver: {r: .0148, c: [0, -.034, -.050], a: [0, .92, .39], fwd: 1, trig: 1},
-  shotgun: {r: .021, c: [0, -.016, -.095], a: [0, .2, .98]},
+  shotgun: {r: .0165, c: [0, -.013, -.099], a: [0, .42, .908], fwd: 1, trig: 1},
   rock: {r: .0585, ball: 1, s: [.066, .054, .062]}, decoy: {r: .0378, s: [.86, .86, .86]}, tq: {r: .0165}, phone: {r: .012},
 };
-const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0225, z: .25, more: [[0, .030, .023]]}};
+const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0218, z: .27, under: 1, more: [[0, .029, .0235]]}};
 /* the branch someone is breaking off is held like a shaft of its own thickness (44-branch) */
 const brkGrip = (e, i) => e.brb && e.brb.ph > 0 && ((e.hold || [])[i] || 0).r != 'light' ? {r: clamp(e.brb.th || .02, .014, .034)} : null;
 const gripOf = H => H && (H.r == 'off' ? GRIPOFF[H.k] : GRIPS[H.k]) || null;
@@ -7665,17 +7756,21 @@ const logGap=(l,x,z,u)=>u>terrainH(x,z)+.1;
 function surf(x,z,y){let h=terrainH(x,z),kind='earth';solids(x,z,4,c=>{for(const r of c.rocks){const dx=x-r.x,dz=z-r.z;if(dx*dx+dz*dz>max(r.k[0],r.k[2])**2)continue;const u=(dx*r.c-dz*r.s)/r.k[0],w=(dx*r.s+dz*r.c)/r.k[2],q=u*u+w*w;if(r.st){if(q<1.1){const t=r.y+r.k[1]*.93;if(t>h){h=t;kind='wood'}}continue}if(q<.93){const t=r.y+r.k[1]*.93*sqrt(1-q/.93*.96);if(t>h){h=t;kind='rock'}}}
   for(const l of c.clogs||c.logs){const dx=l.b[0]-l.a[0],dz=l.b[2]-l.a[2],t=((x-l.a[0])*dx+(z-l.a[2])*dz)/(l.l*l.l);if(t<0||t>1)continue;const d=hypot(x-l.a[0]-dx*t,z-l.a[2]-dz*t),R=l.r*(1-.25*t);if(d<R){const m=lerp(l.a[1],l.b[1],t),q=m+sqrt(R*R-d*d);/* (a body lying under a log is not on it: surf.und, 41-ragdoll logsOver) */if(surf.und!=null&&m>y+surf.und&&logGap(l,x,z,m-R))continue;if(q>h){h=q;kind='wood'}}}});
  const s=structAt(x,z);if(s){const[u,w]=toLoc(s,x,z);if(s.t=='wreck'&&abs(u)<CAR.w&&abs(w)<CAR.l){const t=s.h+(abs(w+.28)<.95?1.4:.92);if(t>h){h=t;kind='metal'}}
-  const H_=HOUSE[s.t];if(H_&&abs(u)<H_.w+.25&&abs(w)<H_.l+.25){const t=s.h+H_.top-(H_.top-H_.h)*abs(u)/H_.w+.08;if(y>t-.7&&t>h){h=t;kind='wood'}if(s.t=='cabin'){if(s.h+.04>h){h=s.h+.04;kind='wood'}if(u>1.02&&w<-1.25&&w>-3.2&&y>s.h+.15&&s.h+.52>h)h=s.h+.52;if(u<-1.25&&u>-2.35&&w<-.35&&w>-2.05&&y>s.h+.4&&s.h+.75>h)h=s.h+.75}else if(u>2.1&&u<3.7&&w<-2&&w>-5.2&&y>s.h+.2){h=max(h,s.h+.5)}}
+  const H_=HOUSE[s.t];if(H_&&abs(u)<H_.w+.25&&abs(w)<H_.l+.25){const t=s.h+H_.top-(H_.top-H_.h)*abs(u)/H_.w+.08;if(y>t-.7&&t>h){h=t;kind='wood'}if(s.t=='cabin'){if(s.h+.04>h){h=s.h+.04;kind='wood'}}for(const[t,x,z,X,Z,top]of BOXES)if(t==s.t&&top<1.3&&abs(u-x)<X+.02&&abs(w-z)<Z+.02&&y>s.h+top-.32&&s.h+top>h){h=s.h+top;kind='wood'}}
   if(s.t=='camp'&&abs(u)<1.15&&abs(w)<1.25){const t=s.h+1.45-abs(u)*1.2;if(t>h){h=t}}}
  h=propSurf(x,z,y,h);if(propSurf.kind)kind=propSurf.kind;else if(kind=='earth'){const wl=waterAt(x,z);if(wl!=null&&wl>h)kind='water'}
  surf.kind=kind;return h}
 /* the walls as lines in the building's own frame; holes: [side, from z, to z] in the side walls. What is open to the eye is open to walk through (test-gaps) */
 const segOf=(B,holes=[])=>{const S=[[-B.w,-B.l,B.w,-B.l],[-B.w,B.l,-B.door,B.l],[B.door,B.l,B.w,B.l]];for(const s of[-1,1]){let z=-B.l;for(const h of holes.filter(h=>h[0]==s).sort((a,b)=>a[1]-b[1])){S.push([s*B.w,z,s*B.w,h[1]]);z=h[2]}S.push([s*B.w,z,s*B.w,B.l])}return S};
-const barnSeg=segOf(BARN,[[-1,1.05,2.45],...BARN_HOLES]),cabinSeg=segOf(CABIN),SEG={barn:barnSeg,cabin:cabinSeg};
+/* (and the leaves of their doors, standing open) */const barnSeg=[...segOf(BARN,[[-1,1.05,2.45],...BARN_HOLES]),[-3.3,6.95,-2.05,6.95],[1.93,7.56,3.3,6.78]],cabinSeg=[...segOf(CABIN),[-.8,3.52,-1.12,3.86]],SEG={barn:barnSeg,cabin:cabinSeg};
 /* horizontal collision: slide around trunks, walls, posts */
 /* young trees in the undergrowth are small, but they are still in the way */
 function sapsNear(x,z,f){const a=floor(x/TL),b=floor(z/TL);for(const i of x-a*TL<.7?[a,a-1]:a*TL+TL-x<.7?[a,a+1]:[a])for(const j of z-b*TL<.7?[b,b-1]:b*TL+TL-z<.7?[b,b+1]:[b]){const t=tile(i,j);if(!t.sap)t.sap=t.o.filter(o=>o[0]==5||o[0]==8);for(const o of t.sap)f(o)}}
-const BOXES=[['wreck',0,0,CAR.w,CAR.l,.92],['lamp',1.65,.2,.24,.85,.85],['camp',0,0,1.05,1.2,1.2]];
+const BOXES=[['wreck',0,0,CAR.w,CAR.l,.92],['lamp',1.65,.2,.24,.85,.85],['camp',0,0,1.05,1.2,1.2],
+ /* what stands in the barn and the cabin (02-meshes draws it): the posts that hold up the roof, table and hay; bed, table, stool, stove
+    and its pipe. [building, x, z, half width, half length, top]. You stop at them; what is low enough can be jumped onto (surf) */
+ ...[-4.48,0,4.48].flatMap(x=>[-6.45,0,6.45].filter(z=>x||z<1).map(z=>['barn',x,z,.11,.11,3.3])),['barn',2.9,-3.6,.8,1.6,.5],...BARN_HAY.map(([x,y,z])=>['barn',x,z,.54,.42,y+.27]),
+ ['cabin',1.75,-2.2,.72,.95,.52],['cabin',-1.8,-1.2,.55,.85,.75],['cabin',-1.2,.4,.18,.18,.42],['cabin',2.2,1.9,.27,.27,1.1],['cabin',2.2,1.9,.1,.1,4]];
 /* the same test for a hand, a foot or a fallen body, in the creature's own scale */
 /* (only a real push is written back: p*k/k is not always p to the last bit, and a ragdoll reads any change as a collision that eats its speed) */
 const clearOf=(p,r,k)=>{const w=collide([p[0]*k,p[1]*k,p[2]*k],r*k),x=w[0]/k,z=w[2]/k;if(abs(x-p[0])>1e-7||abs(z-p[2])>1e-7){p[0]=x;p[2]=z}return p};
@@ -7688,7 +7783,7 @@ function rayTree(a,b,rad=0){/* is the line blocked by a trunk / wall / hill */co
 /* camera sweep: how far can a small ball travel from a to b before it touches anything solid? (sweep.thru: logs do not count) */
 function sweep(a,b,rad){const D=dist(a,b);if(D<.02)return 1;const n=max(2,ceil(D/.14));let pu=null,pw=0,pr=null,py=a[1];for(let i=0;i<=n;i++){const t=i/n,p=mix3(a,b,t);let hit=p[1]<terrainH(p[0],p[2])+rad*.8||propHit(p,rad);if(!hit)treesNear(p[0],p[2],q=>{const h=p[1]-q.y;if(h<q.H*.8&&hypot(p[0]-q.x,p[2]-q.z)<(h<1.2?q.r*(1+.45*(1-h/1.2)):trunkR(max(0,h),q.H,q.r))+rad)hit=true});
   if(!hit)solids(p[0],p[2],3.5,c=>{for(const r of c.rocks){const dx=p[0]-r.x,dz=p[2]-r.z,m=max(r.k[0],r.k[2])+rad;if(dx*dx+dz*dz>m*m)continue;const u=(dx*r.c-dz*r.s)/(r.k[0]+rad),w=(dx*r.s+dz*r.c)/(r.k[2]+rad),v=(p[1]-r.y)/(r.k[1]+rad);if(u*u+w*w+v*v<.96)hit=true}if(!sweep.thru)for(const l of c.clogs||c.logs){const dx=l.b[0]-l.a[0],dy=l.b[1]-l.a[1],dz=l.b[2]-l.a[2],q=clamp(((p[0]-l.a[0])*dx+(p[1]-l.a[1])*dy+(p[2]-l.a[2])*dz)/(dx*dx+dy*dy+dz*dz));if(hypot(p[0]-l.a[0]-dx*q,p[1]-l.a[1]-dy*q,p[2]-l.a[2]-dz*q)<l.r+rad)hit=true}});
-  const r=hit?null:structAt(p[0],p[2]);if(r){const[u,w]=toLoc(r,p[0],p[2]),y=p[1]-r.h,B=HOUSE[r.t];if(B){if(y<B.h+.1)for(const[x0,z0,x1,z1]of SEG[r.t]){const X=x1-x0,Z=z1-z0,q=clamp(((u-x0)*X+(w-z0)*Z)/(X*X+Z*Z));if(hypot(u-x0-X*q,w-z0-Z*q)<rad+(r.t=='cabin'?.16:.06))hit=true}if(y>2.1&&y<B.h+.1&&abs(u)<B.door+.1&&abs(w-B.l)<rad+.1)hit=true;if(abs(u)<B.w+.4&&abs(w)<B.l+.45){const ry=B.top-(B.top-B.h)*abs(u)/B.w;if(abs(y-ry)<rad+.12)hit=true;if(y>B.h&&y<ry&&abs(abs(w)-B.l)<rad+.1)hit=true}}
+  const r=hit?null:structAt(p[0],p[2]);if(r){const[u,w]=toLoc(r,p[0],p[2]),y=p[1]-r.h,B=HOUSE[r.t];if(B){if(y<B.h+.1)for(const[x0,z0,x1,z1]of SEG[r.t]){const X=x1-x0,Z=z1-z0,q=clamp(((u-x0)*X+(w-z0)*Z)/(X*X+Z*Z));if(hypot(u-x0-X*q,w-z0-Z*q)<rad+(r.t=='cabin'?.16:.06))hit=true}for(const[t,x,z,X,Z,top]of BOXES)if(t==r.t&&abs(u-x)<X+rad&&abs(w-z)<Z+rad&&y<top+rad)hit=true;if(y>2.1&&y<B.h+.1&&abs(u)<B.door+.1&&abs(w-B.l)<rad+.1)hit=true;if(abs(u)<B.w+.4&&abs(w)<B.l+.45){const ry=B.top-(B.top-B.h)*abs(u)/B.w;if(abs(y-ry)<rad+.12)hit=true;if(y>B.h&&y<ry&&abs(abs(w)-B.l)<rad+.1)hit=true}}
    if(r.t=='wreck'&&abs(u)<CAR.w+rad&&abs(w)<CAR.l+rad&&y<(abs(w+.28)<.95?1.45:.95)+rad)hit=true;if(r.t=='lamp'&&(hypot(u,w)<.1+rad&&y<4.4||abs(u-1.65)<.25+rad&&abs(w-.2)<.9+rad&&y<.9+rad))hit=true;if(r.t=='camp'&&abs(u)<1.2+rad&&abs(w)<1.3+rad&&y<1.5-abs(u)*1.2+rad)hit=true}
   if(hit)return max(0,(i-1)/n)}return 1}
 /* terrain meshes */
@@ -10362,7 +10457,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5;/* 33 cor
  if(uSee.w>0.){vec3 sa=uSee.xyz-uCam;float t=clamp(dot(vP-uCam,sa)/dot(sa,sa),0.,1.),q=distance(vP,uCam+sa*t),r=fo?uSee.w*(1.-.2*t):uSeeK.x,cut=(1.-smoothstep(r*.72,r+1e-3,q))*(fo?1.:smoothstep(0.,.3,vP.y-uSeeK.z)*step(t,.97));
   cut=max(cut,1.-smoothstep(uSeeK.y*.7,uSeeK.y+1e-3,distance(vP,uCam)));if(cut>0.&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))<cut)discard;}
  #endif
- if(l>19.5&&l<27.9||l>28.5&&l<30.5){sp=.5;R=.42;alb=l>28.5?(l<29.5?vec3(.42,.38,.31):vec3(.20,.09,.045)):l<20.5?vec3(.16,.155,.15):l<21.5?vec3(.022,.018,.016):l<22.5?vec3(.02):l<23.5?vec3(.26,.2,.12):l<24.5?vec3(.018):l<25.5?vec3(.5,.5,.46):l<26.5?vec3(.05,.05,.055):vec3(.9,.8,.6);float n=texture(uNo,vU*.7+vP.xz*.3).r;if(l<20.5)alb=mix(alb,vec3(.14,.06,.03),smoothstep(.45,.6,n));if(l>20.5&&l<24.5){R=.9;sp=.04;}if(l>22.5&&l<23.5)alb*=uMs>0.?.74+.2*sin(vU.y*47.+vU.x*20.)/* (a bracket fungus: soft bands, not a target) */:.5+.5*sin(vU.y*60.+vU.x*20.);if(l>28.5){R=.5;sp=.06;}if(l>25.5&&l<26.5){R=.28;sp=.9;}if(l>26.5&&l<28.){o=vec4(vec3(7.,4.6,2.1)*uFl,1.);
+ if(l>19.5&&l<27.9||l>28.5&&l<31.5){sp=.5;R=.42;alb=l>30.5?vec3(.115,.052,.024):l>28.5?(l<29.5?vec3(.42,.38,.31):vec3(.20,.09,.045)):l<20.5?vec3(.16,.155,.15):l<21.5?vec3(.022,.018,.016):l<22.5?vec3(.02):l<23.5?vec3(.26,.2,.12):l<24.5?vec3(.018):l<25.5?vec3(.5,.5,.46):l<26.5?vec3(.05,.05,.055):vec3(.9,.8,.6);float n=texture(uNo,vU*.7+vP.xz*.3).r;if(l<20.5)alb=mix(alb,vec3(.14,.06,.03),smoothstep(.45,.6,n));if(l>20.5&&l<24.5){R=.9;sp=.04;}if(l>22.5&&l<23.5)alb*=uMs>0.?.74+.2*sin(vU.y*47.+vU.x*20.)/* (a bracket fungus: soft bands, not a target) */:.5+.5*sin(vU.y*60.+vU.x*20.);if(l>28.5){R=.5;sp=.06;}if(l>30.5){/* oiled walnut: dark lines along it, wavy, a worn sheen */float g=texture(uNo,vec2(vU.x*3.1,vU.y*.16)).r,g2=texture(uNo,vec2(vU.x*9.+g*.5,vU.y*.5)).g;alb*=.45+1.1*smoothstep(.28,.72,g)*(.65+.7*g2);R=.38;sp=.22;}if(l>25.5&&l<26.5){R=.28;sp=.9;}if(l>26.5&&l<28.){o=vec4(vec3(7.,4.6,2.1)*uFl,1.);
  #ifdef BAKE
  o1=vec4(0);
  #endif
@@ -15232,9 +15327,9 @@ const GUNS = {revolver: {cap: 6, one: 'round', many: 'rounds'}, shotgun: {cap: 2
 
 /* ---------- things found in the woods (owner: "ammo for every gun found in the world", "medical kits that treat but
    never refill life", "a heat decoy") ----------
-   Ammunition (rounds for the revolver, shells for the shotgun) and first-aid kits go into the pouches on your belt
-   (e.pk, drawn on the body), never into your hands. A gun in your hands loads itself from the pouch, one at a time,
-   whenever you are not aiming or shooting. A first-aid kit treats every wound (bleeding stops), but life only comes
+   Ammunition (rounds for the revolver, shells for the shotgun) only ever refills a gun you have, in your hands or on
+   your back; nobody carries spare bullets (owner message 192). First-aid kits go into the pouches on your belt (e.pk,
+   drawn on the body), never into your hands. A first-aid kit treats every wound (bleeding stops), but life only comes
    back with rest (43-health). The heat decoy is carried in a hand like a torch; set down (Attack, or dropped), it
    unfolds into a person-sized foil figure and warms up: to heat sight it is a person standing there, and an AI monster
    goes for it until it gets close enough to see what it is. It cools after a minute and a half. */
@@ -15246,37 +15341,30 @@ const pkOf = e => e.pk || (e.pk = {med: 0, rv: 0, sg: 0, tq: 0});
 const ammoOf = o => amtOn(o) ? amtLv(o, 'na') ? 2 : 0 : clamp((o && o.ammo) ?? 2, 0, 3);
 /* the gun of yours that takes these, in your hands or on your back */
 const gunFor = (e, gun) => e.tool && e.tool.k == gun ? e.tool : e.back && e.back.k == gun ? e.back : null;
-/* nobody carries more than one filling of a gun (owner message 178): 6 rounds, 2 shells, in the gun and the pouch together */
-function ammoRoom(e, k) { const gun = k == 'rv' ? 'revolver' : 'shotgun', g = gunFor(e, gun); return max(0, GUNS[gun].cap - (g ? g.ammo | 0 : 0) - pkOf(e)[k]) }
+/* what still fits in the gun: nothing without the gun, never more than it holds */
+function ammoRoom(e, k) { const gun = k == 'rv' ? 'revolver' : 'shotgun', g = gunFor(e, gun); return g ? max(0, GUNS[gun].cap - (g.ammo | 0)) : 0 }
 /* nothing more of it fits (the take is not offered) */
 function beltFull(e, it) { if (it.k == 'med') return pkOf(e).med >= PK_MAX.med; return !!AMMO_FOR[it.k] && ammoRoom(e, PK_OF[it.k]) <= 0 }
 function beltTake(e, it) {
   const p = pkOf(e);
   if (it.k == 'med') { p.med = min(PK_MAX.med, p.med + 1); return true }
-  if (AMMO_FOR[it.k]) {/* straight into the gun if you have it; what does not fit stays where it lies */
+  if (AMMO_FOR[it.k]) {/* straight into the gun; what does not fit stays where it lies */
     const k = PK_OF[it.k], n = it.n ?? AMMO_N[it.k][2], t = min(n, ammoRoom(e, k)), g = gunFor(e, AMMO_FOR[it.k]);
-    if (g) g.ammo = (g.ammo | 0) + t; else p[k] += t;
-    if (g && t) emit('snd', {n: 'load', p: e.pos, id: e.id});
+    if (g) g.ammo = (g.ammo | 0) + t;
+    if (t) emit('snd', {n: 'load', p: e.pos, id: e.id});
     if (n > t) { it.n = n - t; G.items.push(it); G.dirty.set(it.id, it) } return true;
   }
   return false;
 }
 const medN = e => e.pk ? e.pk.med | 0 : 0;
 /* what the take prompt says for these */
-const takeTxt = it => AMMO_FOR[it.k] ? 'Take ' + (it.n ?? 0) + ' ' + GUNS[AMMO_FOR[it.k]][(it.n ?? 0) == 1 ? 'one' : 'many'] + ' for the ' + AMMO_FOR[it.k]
+const takeTxt = it => AMMO_FOR[it.k] ? 'Load the ' + AMMO_FOR[it.k]
   : it.k == 'med' ? 'Take first-aid kit' : it.k == 'decoy' ? 'Take heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null;
-/* each step, for a person: a gun in their hands loads itself from the pouch */
 function gearStep(e, dt) {
-  const t = e.tool, g = t && GUNS[t.k], p = e.pk;
-  /* a loaded gun picked up with rounds already in the pouch: what is over one filling is not carried */
-  if (p) for (const k of ['rv', 'sg']) if (p[k] > 0) { const gun = k == 'rv' ? 'revolver' : 'shotgun', w = gunFor(e, gun); p[k] = min(p[k], max(0, GUNS[gun].cap - (w ? w.ammo | 0 : 0))) }
-  if (g && p && (t.ammo | 0) < g.cap && p[PK_OF[t.k]] > 0 && canUse(e) && !e.act && !e.aim && !(e.anim && e.anim.n == 'shot') && G.t - (e.shotT ?? -9) > 1) {
-    e.rl = (e.rl || 0) + dt * handsOf(e);
-    if (e.rl >= (t.k == 'shotgun' ? .7 : .45)) { e.rl = 0; t.ammo = (t.ammo | 0) + 1; p[PK_OF[t.k]]--; emit('snd', {n: 'load', p: e.pos, id: e.id}) }
-  } else e.rl = 0;
+  const t = e.tool;
   /* an AI hunter with a loaded shotgun on its back and the creature about: it takes it in hand */
   const A = e.ai;
-  if (A && e.back && (e.back.ammo > 0 || p && p.sg > 0) && !(t && GUNS[t.k] && t.ammo > 0) && A.threat && G.t - A.threat.t < 3 && canUse(e) && arms(e) == 2 && !e.act) slingSwap(e);
+  if (A && e.back && e.back.ammo > 0 && !(t && GUNS[t.k] && t.ammo > 0) && A.threat && G.t - A.threat.t < 3 && canUse(e) && arms(e) == 2 && !e.act) slingSwap(e);
 }
 /* the decoy: how warm it is (0..1) from when it was set off */
 const DECOY_T = 90;
@@ -15363,18 +15451,16 @@ function gearMeshes() {
   return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), decoy: dc.build(), decoyUp: du.build()};
 }
 
-/* what you carry, small in a corner while playing: the gun's load, the rounds or shells in your pouch, first-aid kits */
+/* what you carry out of sight, small in a corner while playing. Not what is in your hands, and never how many bullets
+   are left: you have to remember that yourself (owner message 191) */
 let kitrS = null;
 function gearHud(me, al) {
   let t = '';
   if (al && me && !me.mon) {
-    const g = me.tool && GUNS[me.tool.k], p = me.pk || {}, b = [];
-    if (g) b.push(NAMES[me.tool.k][0].toUpperCase() + NAMES[me.tool.k].slice(1) + ' ' + (me.tool.ammo | 0) + '/' + g.cap + (me.rl > 0 ? ' · loading' : ''));
-    if (p.rv > 0) b.push(p.rv + (p.rv == 1 ? ' round' : ' rounds'));
-    if (p.sg > 0) b.push(p.sg + (p.sg == 1 ? ' shell' : ' shells'));
+    const p = me.pk || {}, b = [];
     if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
     if (p.tq > 0) b.push(p.tq == 1 ? 'Tourniquet on your belt' : p.tq + ' tourniquets on your belt');
-    if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back' + (GUNS[me.back.k] ? ' ' + (me.back.ammo | 0) + '/' + GUNS[me.back.k].cap : ''));
+    if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back');
     if (me.tool && me.tool.k == 'decoy') b.push('Heat decoy: Attack to set it down');
     t = b.join('   ');
   }
@@ -15618,7 +15704,7 @@ function takeItem(e,it){/* what you carry is what is in your hands */G.items=G.i
 function trySurf(e,step){const s=surf(e.pos[0],e.pos[2],e.pos[1]);return s}
 function moveBody(e,wx,wz,spd,acc,dt){const M=e.mon,step=M?1.5:.62*sizeOf(e)/* long legs step over more */,rad=M?.8:.3;/* the grade underfoot: slower uphill, sliding where it is too steep (42b-ground) */[wx,wz,spd]=slopeMove(e,wx,wz,spd,dt);/* legs push with limited force: speed builds, turns at speed are wide, stopping takes a step or two */
  {/* the water carries you a little (46-water-body) */const tx=wx*spd+(e.wdx||0),tz=wz*spd+(e.wdz||0),kw=1-exp(-(M?7:6.5)*dt);e.wv=e.wv||[0,0];e.wv[0]+=(tx-e.wv[0])*kw;e.wv[1]+=(tz-e.wv[1])*kw;const dx=e.wv[0]-e.vel[0],dz=e.wv[1]-e.vel[2],d=hypot(dx,dz),v=hypot(e.vel[0],e.vel[2]),slow=hypot(tx,tz)<v-.2;const A=e.wsw?(M?3.2:2.4):(!e.ground?(M?2.2:1.2):M?(slow?11:lerp(9,12.5,clamp(v/5))):(slow?7.2:lerp(5.6,3.7,clamp(v/5)))*acc)*(e.wA||1);const m=A*dt;if(d>m){e.vel[0]+=dx/d*m;e.vel[2]+=dz/d*m}else{e.vel[0]+=dx;e.vel[2]+=dz}}
- const n=clamp(ceil(hypot(e.vel[0],e.vel[2])*dt/.35),1,12);for(let i=0;i<n;i++){const p0=[...e.pos],d=dt/n;const yq=max(e.pos[1],e.liftY??-1e9);const tryP=(x,z)=>{const p=collide([x,e.pos[1],z],rad);const s=surf(p[0],p[2],yq);if(s>e.pos[1]+(e.ground?step:.35))return false;if(collide.n&&!collide.thin&&!(e.crT>G.t)){const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(M?!e.ground&&vn>7&&!(e.usedE||e.hg):!e.ground&&vn>2.4)crash(e,n,vn);else if(M&&e.ground&&vn>7.6){e.crT=G.t+1.2;e.blocked=1;/* (an AI creature takes it as a way blocked: 50-ai go() steps round) */e.stag=max(e.stag,.35);e.vel[0]+=n[0]*vn*1.15;e.vel[2]+=n[1]*vn*1.15;emit('snd',{n:'bump',p:e.pos,v:1})}}if(collide.n&&!M){/* shoulder into it: lose that part of the momentum and roll off */const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(vn>0){const th=collide.thin;e.vel[0]+=n[0]*vn;e.vel[2]+=n[1]*vn;if(vn>1.3&&!(e.bmp>0)){e.bmp=1;e.bms=(e.vel[0]*n[1]-e.vel[2]*n[0])>0?1:-1;const k=th?.8:.62;e.vel[0]*=k;e.vel[2]*=k;emit('snd',{n:th?'rustle':'bump',p:e.pos,v:clamp(vn/5,.4,1),id:e.id});if(vn>4.3&&!th){e.fl=1;e.vel[0]+=n[0]*1.2;e.vel[2]+=n[1]*1.2;e.wv=[0,0];e.dis=max(e.dis||0,.35);jolt(e,(vn-3.6)/5,[n[0],0,n[1]],'hit');emit('snd',{n:'grunt',p:e.pos,id:e.id})}}}}e.pos[0]=p[0];e.pos[2]=p[2];e.sf=s;e.kind=surf.kind;return true};
+ const n=clamp(ceil(hypot(e.vel[0],e.vel[2])*dt/.35),1,12);for(let i=0;i<n;i++){const p0=[...e.pos],d=dt/n;const yq=max(e.pos[1],e.liftY??-1e9);const tryP=(x,z)=>{const p=collide([x,e.pos[1],z],rad);const s=surf(p[0],p[2],yq);if(s>e.pos[1]+(e.ground?step:.35))return false;if(collide.n&&!collide.thin&&!(e.crT>G.t)){const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(M?!e.ground&&vn>7&&!(e.usedE||e.hg):!e.ground&&vn>2.4)crash(e,n,vn);else if(M&&e.ground&&vn>7.6){e.crT=G.t+1.2;e.blocked=1;/* (an AI creature takes it as a way blocked: 50-ai go() steps round) */e.stag=max(e.stag,.35);e.vel[0]+=n[0]*vn*1.15;e.vel[2]+=n[1]*vn*1.15;emit('snd',{n:'bump',p:e.pos,v:1})}}if(collide.n&&!M){/* shoulder into it: lose that part of the momentum and roll off */const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(vn>0){const th=collide.thin;e.vel[0]+=n[0]*vn;e.vel[2]+=n[1]*vn;if(vn>1.3&&!(e.bmp>0)){e.bmp=1;e.bms=(e.vel[0]*n[1]-e.vel[2]*n[0])>0?1:-1;const k=th?.8:.62;e.vel[0]*=k;e.vel[2]*=k;emit('snd',{n:th?'rustle':'bump',p:e.pos,v:clamp(vn/5,.4,1),id:e.id});if(!th&&bonk(e,n,vn)){/* head first into a trunk (88e-bonk) */}else if(vn>4.3&&!th){e.fl=1;e.vel[0]+=n[0]*1.2;e.vel[2]+=n[1]*1.2;e.wv=[0,0];e.dis=max(e.dis||0,.35);jolt(e,(vn-3.6)/5,[n[0],0,n[1]],'hit');emit('snd',{n:'grunt',p:e.pos,id:e.id})}}}}e.pos[0]=p[0];e.pos[2]=p[2];e.sf=s;e.kind=surf.kind;return true};
   if(!tryP(p0[0]+e.vel[0]*d,p0[2]+e.vel[2]*d))if(!tryP(p0[0]+e.vel[0]*d,p0[2])){if(!tryP(p0[0],p0[2]+e.vel[2]*d)){e.vel[0]*=.2;e.vel[2]*=.2;e.blocked=(e.blocked||0)+d}else e.vel[0]*=.5}else e.vel[2]*=.5}
  const s=e.sf??surf(e.pos[0],e.pos[2],max(e.pos[1],e.liftY??-1e9));e.sf=undefined;
  if(e.wsw){swimFloat(e,dt);return}
@@ -15695,7 +15781,7 @@ function hunterStep(e,I,dt){e.st+=dt;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask
  /* coming down: a dip, a catch step, a stumble or a fall, in proportion (42-body) */landShock(e,e.landed);e.landed=0;footingStep(e,pk,e.pos[1]-py,dt);
  /* tripping only ever happens at a run */e.tripT=max(0,e.tripT-dt);if(run&&e.ground&&hypot(e.vel[0],e.vel[2])>4&&e.wL==null/* wading slows you instead (46-water-body) */){const dn=-(e.slopeV||0)/5.5;let p=0;if(e.kind!=pk&&(e.kind=='wood'||e.kind=='rock')&&e.pos[1]-py>.07)p=.13;else if(dn>.42)p=dt*(dn-.36)*.5;if(e.tripT<=0&&random()<p/footingOf(e)){e.tripT=14;e.stum=1;emit('snd',{n:'rustle',p:e.pos,id:e.id});emit('snd',{n:'grunt',p:e.pos,id:e.id});/* a stumble: catch yourself, or not */e.bal=(e.bal||0)+(.5+random()*.62)/footingOf(e);e.balA=atan2(e.vel[0],e.vel[2])}else if(p>.05)e.tripT=max(e.tripT,1.2)}
  if(e.willF>0){e.willF-=dt;if(e.willF<=0)fall(e,'trip')}if(e.stum>.3){const k=exp(-1.5*dt);e.vel[0]*=k;e.vel[2]*=k}
- /* a thick branch at head height */if(e.ground&&!(e.lmb>G.t)&&!e.prone){const top=(1.74-.42*e.rig.crouch)*sizeOf(e),b=limbHit(e.pos[0],e.pos[1]+top-.34,e.pos[1]+top+.06,e.pos[2]);if(b){const v=hypot(e.vel[0],e.vel[2]);e.lmb=G.t+1;if(v>3.6){e.vel[0]*=.35;e.vel[2]*=.35;e.dz=max(e.dz,.8);e.life-=4;e.lastHow='limb';e.hurtT=G.t;e.dz=max(e.dz,.5+.6*injuryOf(e));e.fallK=[-sin(e.yaw)*2.2,.2,-cos(e.yaw)*2.2];emit('snd',{n:'knock',p:add(e.pos,[0,1.6,0])});emit('snd',{n:'hurt',p:e.pos,id:e.id});const k=e.fallK;fall(e,'limb');e.fallK=k}else{e.bmp=.7;emit('snd',{n:'rustle',p:e.pos})}}}
+ branchStep(e);/* a branch at head height, thick or thin (88e-bonk) */
  bodies(e,dt);
  footsteps(e,dt);useStep(e,I,dt);gearStep(e,dt);
  e.aimT=e.aim?(e.aimT||0)+dt:0;if(I.atk)e.aq=gun?1.2:.25;e.aq=max(0,(e.aq||0)-dt);if(gun&&e.aq>0&&!e.use&&!e.act&&!(e.dis>0)){e.aim=true;if(e.aimT>.24&&e.cd<=0){e.aq=0;attack(e,I)}}
@@ -16443,6 +16529,15 @@ Rig.prototype.ragWrite = function (e) {
   const Rc = F(sub(p.shL, p.shR), sub(p.nec, p.che)), Rp = F(sub(p.hiL, p.hiR), e.torn ? sub(mix3(p.hiL, p.hiR, .5), mix3(p.knL, p.knR, .5)) : sub(p.spi, p.pel)), Rs = F(add(sub(p.shL, p.shR), sub(p.hiL, p.hiR)), sub(p.che, p.spi));
   const Rh = F([Rc[0], Rc[1], Rc[2]], sub(p.top, p.hea)), Rn = F([Rc[0], Rc[1], Rc[2]], sub(p.hea, p.nec));
   P.Rc = Rc; P.Rh = Rh; P.fw = [Rc[6], Rc[7], Rc[8]]; P.lf = [Rc[0], Rc[1], Rc[2]];
+  /* a trunk, a neck, a head turn as fast as a body can, never half round in one frame (a limp neck folding over) */
+  { const T = this.rgR || (this.rgR = []), mx = 22 * (this.rdt || 0), B = this.B;
+    [Rp, e.torn ? Rc : Rs, Rn, Rh].forEach((R, n) => {
+      const b = n < 2 ? n : n + 1; let O = T[n];
+      /* the first frame of a fall: from how the body stood */
+      if (!r.tn) { O = []; for (let c = 0; c < 3; c++) { const v = [B[b * 16 + c * 4], B[b * 16 + c * 4 + 1], B[b * 16 + c * 4 + 2]], l = len(v) || 1; O.push(v[0] / l, v[1] / l, v[2] / l) } }
+      if (mx > 0 && O) { const D = m3m(R, m3t(O)), q = m3q(D), sg = q[3] < 0 ? -1 : 1, an = 2 * acos(min(1, abs(q[3]))); if (an > mx) { const M3 = m3m(turnM(norm([q[0] * sg, q[1] * sg, q[2] * sg]), mx), O); for (let j = 0; j < 9; j++) R[j] = M3[j] } }
+      T[n] = [...R] });
+    r.tn = 1 }
   this.set(0, Rp, J.pel, p.pel); this.set(1, e.torn ? Rc : Rs, J.spi, p.spi); this.set(2, Rc, J.che, p.che); this.set(3, Rn, J.nec, p.nec); this.set(4, Rh, J.hea, p.hea);
   const JP = J.jaw || [0, J.hea[1] - .025, J.hea[2]], jaw = this.mon ? .28 : .42 * this.mouth(e, this.clk || 0);
   this.set(17, m3m(Rh, rotYXZ(0, jaw, 0)), JP, add(p.hea, m3v(Rh, sub(JP, J.hea))));
@@ -16454,6 +16549,8 @@ Rig.prototype.ragWrite = function (e) {
   }
   P.mv = 0;
 };
+/* a turn by t about the axis a, as a 3x3 (columns) */
+function turnM(a, t) { const m = m4rot([0, 0, 0], a, t); return [m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]] }
 /* ===== Balance, daze, falling down and getting back up =====
    Host-authoritative rules (no DOM, no GL). The visible side of all this is the rig and the active
    ragdoll (11-rig, 41-ragdoll); the screen side is in draw() (85).
@@ -17312,7 +17409,7 @@ Rig.prototype.climbFrame = function (e) {
 const XF_LEN = .26;
 Rig.prototype.xfSnap = function (e) {
   const st = e.state, was = this.xfS; this.xfS = st;
-  if (was == null || was === st || this.first || !(was == 'tree' || st == 'tree')) return 0;
+  if (was == null || was === st || this.first || !(was == 'tree' || st == 'tree' || (was == 'hold' || was == 'kill') && st == 'ok')) return 0;   // (and letting go of someone, or done with them)
   /* this.B still holds last frame's bones, scaled up by the rig's size (Rig.update); P is in rig space */
   const k = this.k || 1, B = this.xfB = Float32Array.from(this.B);
   if (k != 1) for (let q = 0; q < B.length; q++) if (q % 16 != 15) B[q] /= k;
@@ -18128,6 +18225,15 @@ function wallStop(o, t, k) {
   const d = h.t * LE - .4 / max(cs, .35);
   return d >= L ? t : mix3(o, t, max(0, d / L));
 }
+/* the creature's open hand, turned by R at the wrist wr (rh: from the wrist to the palm): where it would go into the
+   boards it flattens against them instead. No more than needed, so it never jumps. */
+function wallHand(e, R, rh, wr, k) {
+  const v = m3v(R, rh), A = add(mul(e.pos, k), [0, 1.5, 0]), B = mul(add(wr, v), k), h = structAt(B[0], B[2]) && wallHit(A, B); if (!h || !h.n[0] && !h.n[2]) return R;
+  const L = len(v), Q = mix3(A, B, h.t), s = ((Q[0] - B[0]) * h.n[0] + (Q[2] - B[2]) * h.n[2]) / k + .05; if (s <= 0 || L < .02) return R;
+  const c = v[0] * h.n[0] + v[2] * h.n[2], a = clamp(c + s, -L, L); let q = madd(v, h.n, -c); q = len(q) > .02 ? norm(q) : [0, -1, 0];
+  const w = norm(madd(mul(q, sqrt(max(0, L * L - a * a))), h.n, a)), u = norm(v), x = cross(u, w), l = len(x); if (l < 1e-4) return R;
+  return m3m(turnM(mul(x, 1 / l), acos(clamp(dot(u, w), -1, 1))), R);
+}
 /* the same for trunks: a wrist (rig space at scale k) reaching from the chest o through a trunk stops where the
    reach meets the bark (radius as collide's, rad for the flesh round the joint). Pushing it straight out of the trunk
    (clearOf) throws the hand from one side to the other in a frame when it reaches across the trunk's middle. Blended
@@ -18450,8 +18556,11 @@ function monRelease(m, v, how) {
   v.by = null; v.grabT = G.t + 2.5; v.esc = 0; v.lastMon = m.id;
   setState(v, 'down'); v.deadDir = 1; v.ground = false; v.st = 0;
   if (how == 'throw') {
-    const d = aimDir(m), up = clamp(d[1], -.1, .55), h = norm([d[0], 0, d[2]]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b);
-    v.vel = [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)]; v.fallK = [0, 0, 0]; v.flyT = 1.5; v.flyBy = m.id; v.flyP = null;
+    const d = aimDir(m), up = clamp(d[1], -.1, .55);
+    /* from the hands to the spot it looks at (the first trunk or wall there), not beside it by as much as the hands are off its middle */
+    const o = [m.pos[0], v.pos[1] + 1, m.pos[2]], h0 = norm([d[0], 0, d[2]]), hit = rayTree(o, madd(o, h0, 16)), D = max(4, hit && !hit.hill ? hit.t * 16 : 16);
+    const h = norm([m.pos[0] + h0[0] * D - v.pos[0], 0, m.pos[2] + h0[2] * D - v.pos[2]]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b);
+    v.vel = [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)]; v.fallK = [0, 0, 0]; v.flyT = 1.5; v.flyBy = m.id; v.flyP = null; v.flyH = h;
     emit('fling', {id: v.id, v: v.vel}); emit('snd', {n: 'scream', p: v.pos, id: v.id, v: 1}); emit('snd', {n: 'whoosh', p: v.pos, v: 1});
     v.life -= MC.throwD; v.hurtT = G.t; v.lastHow = 't_body'; v.dz = min(1.5, (v.dz || 0) + .6);
     if (v.life <= 0) killH(v, 'thrown');
@@ -18476,6 +18585,8 @@ function thrownStep(m, dt) {
     if (!(h.flyT > 0) || h.flyBy != m.id) continue;
     h.flyT -= dt; if (!alive(h)) { h.flyT = 0; continue }
     if (thrownImpact(m, h, dt)) continue;
+    /* it flies where it was thrown: a brush against the creature's own arm on the way out does not send it off to the side */
+    const R = h.rig && h.rig.rag, H = h.flyH; if (R && H) { let u = 0, n = 0; for (const k in R.p) { u += (R.p[k][0] - R.o[k][0]) * H[2] - (R.p[k][2] - R.o[k][2]) * H[0]; n++ } u /= n; for (const k in R.p) { R.o[k][0] += u * H[2]; R.o[k][2] -= u * H[0] } }
     for (const o of hunters()) {
       if (o === h || !alive(o) || o.state != 'ok' || (o.bowl || 0) > G.t) continue;
       if (hypot(o.pos[0] - h.pos[0], o.pos[2] - h.pos[2]) < .8 && abs(o.pos[1] + .9 - h.pos[1] - .3) < 1.2) {
@@ -22988,7 +23099,7 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
  if(G.phase=='menu'||G.phase=='res'||G.phase=='cut'||G.phase=='rise'){const v=stageCam(dt);cam=v.cam;D=v.D;fov=v.fov;foc=v.foc;fade=v.fade??1}/* 92-cutscenes.js */
  else{const q=clamp(G.t/G.len);const dn=smooth(.955,1,q);let e=me;if(!e||!alive(e))e=specOf();foc=e;setEnv(1-dn*.8,lerp(-.12,HZ+.03,dn),dn>0);if(me&&!alive(me)&&(me.deadT||0)>2&&!rimOver(me.pos))env.ex*=1+1.1*smooth(2,4,me.deadT);
   [cam,D]=me&&!alive(me)&&!G.winner?specCam(e,dt)/* 92d-orbit */:(OC.on=0,camFor(e,dt));fov=e.mon?lerp(.72,.82,e.rig.quad):lerp(S.fp?.74:.66,S.fp?.56:.5,CAMV.ai||0)+.05*smooth(3,5.5,e.rig.sp);
-  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=me.eye}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):me.life,low=smooth(48,8,lf);post.hurt=clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));/* dead: whoever looks at their own body sees it clearly, no swaying, no blur, no panting (owner msg 161) */const gone=alive(me)?1:smooth(1.4,.2,me.deadT||0);post.tir=(me.tired?1:smooth(45,5,me.en)*.7)*gone;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz??0,low*.75)*(.25+.75*S.shake)*gone;fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=me.nvg?1:0;if(me.nvg)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */if(alive(me)){const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
+  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=me.eye}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):me.life,low=smooth(48,8,lf);post.hurt=clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));/* dead: whoever looks at their own body sees it clearly, no swaying, no blur, no panting (owner msg 161) */const gone=alive(me)?1:smooth(1.4,.2,me.deadT||0);post.tir=(me.tired?1:smooth(45,5,me.en)*.7)*gone;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz??0,low*.75)*(.25+.75*S.shake)*gone;fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);/* the head hit something (88e-bonk): double and blurred, the ground tips one way and the other */const bk=alive(me)?bonkNow():0;if(bk>0){post.dz=min(1.75,post.dz+bk*1.15);const q=bk*(.2+.8*S.shake),a=T0-BKV.t;roll+=q*(sin(a*3.1)*.20+sin(a*5.3+1)*.06);fov*=1+q*.06*sin(a*4.2)}if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=me.nvg?1:0;if(me.nvg)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */if(alive(me)){const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
   if(G.winner)fade=smooth(6000,3200,performance.now()-G.endAt)*.82+.18;if(G.inAt)fade*=smooth(0,1600,performance.now()-G.inAt);fade*=specFade();
   /* under water: murk, darkness closing in as the breath runs out (48-water-look) */waterView(e,cam,D,post,dt)}
  }catch(x){oops('camera',x);if(!(cam||CAMV.pos)||!(D||CAMV.D))return;cam=cam||CAMV.pos;D=D||CAMV.D}
@@ -24063,6 +24174,87 @@ function iceMeshes(M) {
 { const f = natEv; natEv = e => { if (e.l != null) { if (!G.host) logBreak(LOGID[e.l], e.t); else logBreak(LOGID[e.l], e.t); return } if (e.k) { const N = NATS[e.i]; if (N && N.pl) iceGo(N, e.j); return } return f(e) } }
 { const f = spansPack; spansPack = () => { const o = f(); o.push(LOGID.filter(l => l.brk).map(l => [l.lid, l.brk]), NATS.filter(N => N.k == 'ice' && N.pl.some(p => p[4])).map(N => [N.id, N.pl.map(p => p[4] ? 1 : 0).join('')])); return o } }
 { const f = spansUnpack; spansUnpack = X => { f(X); for (const [i, t] of X && X[2] || []) logBreak(LOGID[i], t, 1); for (const [i, s] of X && X[3] || []) { const N = NATS[i]; if (N && N.pl) N.pl.forEach((p, j) => { if (s[j] == 1 && !p[4]) iceGo(N, j, 1) }) } } }
+/* ===== Running into trees (owner message 189) =====
+   Into a trunk at a run: the head hits it. You reel back a step or two with a hand to your forehead, ears ringing, and for
+   a few seconds everything swims and blurs. Already dazed, you go down. A low branch met at a run puts you on your
+   back (196: nearly always); only its thin tip whips across the face, slows you and snaps off. Ducking under it, or walking, is
+   always fine. The AI watches where it goes: it only sometimes gets caught.
+   The host decides and tells everyone with a 'bonk' event {id, s: how hard 0..1, l: 1 for a branch}. */
+const BONK = {v: 3.7, br: 4.1, thick: .0225, len: 3.2};
+
+/* the head meets a trunk. n: away from it, vn: how fast into it. Returns false when it was only a shoulder */
+function bonk(e, n, vn) {
+  if (e.mon || e.state != 'ok' || vn < (e.dz > .55 ? 2.7 : BONK.v) || !e.ground || (e.bkN || 0) > G.t || e.wsw) return false;
+  let tree = 0; treesNear(e.pos[0], e.pos[2], t => { const x = t.x - e.pos[0], z = t.z - e.pos[2], l = hypot(x, z) || 1; if (l < (t.r || .3) + 1.1 && -(x * n[0] + z * n[1]) / l > .55) tree = 1 });
+  if (!tree) return false;
+  if (e.ai && random() > .2) return false;
+  const s = clamp((vn - BONK.v) / 2), again = (e.dz || 0) > .55;
+  e.bkN = G.t + 1.6; cancelAct(e);
+  e.vel[0] = n[0] * (1.5 + s); e.vel[2] = n[1] * (1.5 + s); e.wv = [0, 0]; e.dis = max(e.dis || 0, .8);
+  e.dz = max(e.dz || 0, .62 + .25 * s); e.fl = 1; e.hurtT = G.t; if (e.life > 12) { e.life -= 2 + 3 * s; e.lastHow = 'limb' }
+  emit('snd', {n: 'knock', p: add(e.pos, [0, 1.6 * sizeOf(e), 0]), v: 1}); emit('snd', {n: 'bump', p: e.pos, v: 1, id: e.id}); emit('snd', {n: 'hurt', p: e.pos, id: e.id});
+  emit('bonk', {id: e.id, s: .55 + .45 * s});
+  if (again) { fall(e, 'limb'); e.fallK = [n[0] * 2, .2, n[1] * 2] }
+  else { e.balA = atan2(n[0], n[1]); e.bal = min(.92, max(e.bal || 0, .66 + .2 * s)) }
+  return true;
+}
+
+/* a branch the world draws (23-branches) across a body between two heights: {b, t: how far out along it} */
+function brHit(x, z, y0, y1) {
+  let h = null;
+  solids(x, z, 2.6, c => {
+    for (const b of c.br) {
+      const dx = b.dir[0] * b.len, dz = b.dir[2] * b.len, L = dx * dx + dz * dz; if (L < .05) continue;
+      const t = ((x - b.base[0]) * dx + (z - b.base[2]) * dz) / L; if (t < .08 || t > .86) continue;
+      const y = b.base[1] + b.dir[1] * b.len * t; if (y < y0 || y > y1 || GONE.has(b.id)) continue;
+      if (hypot(x - b.base[0] - dx * t, z - b.base[2] - dz * t) < .24) h = {b, t};
+    }
+  });
+  return h;
+}
+/* each step of someone on their feet: what is at head height? */
+function branchStep(e) {
+  if (!e.ground || e.lmb > G.t || e.prone || e.state != 'ok') return;
+  const size = sizeOf(e), top = (1.74 - .42 * e.rig.crouch) * size, y = e.pos[1], v = hypot(e.vel[0], e.vel[2]);
+  const big = limbHit(e.pos[0], y + top - .34, y + top + .06, e.pos[2]), br = big || v < 2.6 ? null : brHit(e.pos[0], e.pos[2], y + top - .42, y + top + .04);
+  if (!big && !br) return;
+  e.lmb = G.t + 1;
+  if (e.ai && v > 3.6 && random() > .2) return;   // (it saw it in time)
+  const at = add(e.pos, [0, top - .1, 0]), thick = big ? 1 : br.b.th * (1 - .7 * br.t), fast = v > (big ? 3.6 : BONK.br);
+  if (fast && thick > (big ? 0 : BONK.thick)) {
+    e.vel[0] *= .3; e.vel[2] *= .3; e.wv = [0, 0];
+    if (e.life > 12) e.life -= 4; e.lastHow = 'limb'; e.hurtT = G.t; e.dz = max(e.dz || 0, .7 + .4 * injuryOf(e));
+    emit('snd', {n: 'knock', p: at}); emit('snd', {n: 'hurt', p: e.pos, id: e.id}); emit('bonk', {id: e.id, s: .8, l: 1});
+    /* the head stops, the legs run on: over backwards */
+    fall(e, 'limb'); e.fallK = [-sin(e.yaw) * 2.2, .2, -cos(e.yaw) * 2.2];
+  } else if (br && v > 3.2) {
+    e.vel[0] *= .62; e.vel[2] *= .62; e.bmp = 1; e.bms = random() < .5 ? 1 : -1; e.fl = max(e.fl || 0, .5); e.dz = max(e.dz || 0, .24);
+    emit('snd', {n: 'rustle', p: at, v: 1}); if (G.host && br.b.th < .052) { breakBranch(br.b.id); emit('snd', {n: 'snap', p: at, v: .8}) }
+  } else { e.bmp = max(e.bmp || 0, .7); emit('snd', {n: 'rustle', p: at, v: .6}) }
+}
+
+/* --- how it looks and sounds, on every screen --- */
+const BKV = {t: -99, s: 0};
+{ const f = fxHook; fxHook = e => {
+  if (e.type != 'bonk') return f(e);
+  const h = G.ents.find(q => q.id == e.id); if (!h || h.bkT > G.t - 1) return;
+  h.bkT = G.t; h.bkS = e.s;
+  if (h === G.me) { BKV.t = T0; BKV.s = e.s; FX.shake = max(FX.shake, .55 + .35 * e.s); bonkRing(e.s) }
+} }
+/* 1 as it happens, then down to nothing over about three seconds: the worst of it in the first one and a half */
+const bonkNow = () => { const a = T0 - BKV.t; return a < 0 || a > BONK.len ? 0 : BKV.s * smooth(BONK.len, .9, a) * smooth(0, .05, a) };
+/* the ears ring */
+function bonkRing(s) {
+  const c = AU.ctx; if (!c || c.state != 'running' || !AU.m) return;
+  const t = c.currentTime, g = c.createGain(); g.connect(AU.m);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.028 * s, t + .08); g.gain.exponentialRampToValueAtTime(.0004, t + 3);
+  for (const [f, k] of [[3120, 1], [3163, .6], [4710, .25]]) { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f; q.gain.value = k; o.connect(q); q.connect(g); o.start(t); o.stop(t + 3.05) }
+}
+/* the body: the head snaps back, then it is held, bent over, a hand to the forehead. {back, bend, hand} */
+Rig.prototype.bonkPose = function (e) {
+  const a = G.t - (e.bkT ?? -99); if (!(a >= 0 && a < 3) || e.state != 'ok') return null;
+  return {back: smooth(0, .07, a) * smooth(.42, .12, a) * e.bkS, bend: smooth(.14, .5, a) * smooth(3, 1.7, a) * e.bkS, hand: smooth(.14, .46, a) * smooth(2.7, 1.9, a)};
+};
 /* --- the match, pausing, how to play, coming back, past nights, boot ---
  Menu screens live in 91-menu-scene (the stage), 92-cutscenes (intro, sunrise, results), 93-customize,
  94-play-flow (create, join, open games, lobby). */
@@ -26984,7 +27176,7 @@ function becomeHost(old, who) {
      (setMine), so the next game we create is ours again: our name on it, open or not as we had it */
   const c = LB.cfg || {};
   setKeep(); LB.pub = c.pub ? 1 : 0;   // the public game stays the public game (94e-public)
-  if (c.pub) LB.pn = +c.pn || G.setup && G.setup.pub && +G.setup.pub.n || 0;
+  if (c.pub) LB.pn = max(+c.pn || 0, G.setup && G.setup.pub && +G.setup.pub.n || 0);   /* (what the lobby last heard can be one night behind the night we are in) */
   if (c.mon) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: clamp(+c.mon, 1, MON_MAX), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, last: setLast(c), goals: setGoals(c), mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKES.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...amtUp({...(c.opt || {})})}});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
   /* who each of them is for good (as this night knows them, else as the server says: in a lobby nobody told us before).
@@ -31252,6 +31444,17 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23r', date: '2026-12-23', title: 'Moving and carrying feel real', items: [
+    'Guns are carried low and loose, walking and running, and only come up when you aim. What you carry has weight: it swings, lags and settles.',
+    'What hangs at your side is no longer held up for you to see, and the screen does not count your bullets. Remember them.',
+    'Ammunition only fills a gun you have. Nobody carries spare bullets.',
+    'Arms, legs, hands and necks no longer snap or flip between movements, for people and for the monster.',
+    'Run into a tree and you hit your head: you reel, everything swims and blurs for a few seconds. Do it again while dizzy and you go down.',
+    'Run into a low branch and it puts you on your back. Duck, or walk.',
+    'A new shotgun, held the way one is held, with the butt in the shoulder when you aim.',
+    'The posts that hold up a barn, and beds, tables, stoves and hay are solid now.',
+    'Someone the monster throws goes where it looks.'
+  ]},
   {id: '2026-12-23q', date: '2026-12-23', title: 'Aiming the monster, and more life in the woods', items: [
     'Walk the monster toward the screen or off to a side and its blows land in front of it. The dot goes there too.',
     'Deer and foxes come nearer now and then, to hunters and to the monster.'
