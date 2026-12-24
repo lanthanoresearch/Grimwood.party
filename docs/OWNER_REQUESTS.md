@@ -733,6 +733,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **283.** "The player goes invisible when there's something on his back."
 
+**284.** "Make sure that for controllers, it's like one button to switch between crouching, crawling, standing. Crouching, crawling, standing."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
