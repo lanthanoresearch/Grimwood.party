@@ -747,6 +747,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **290.** "Make sure any maps that anybody starts with do happen to show objectives. Like it'll show missions or the beacon or stuff like that. Things that don't move for that map."
 
+**291.** "make sure every time you finish or you send a chat, it makes the chat empty. Right now it just keeps it there."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
