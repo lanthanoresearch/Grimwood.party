@@ -17,11 +17,11 @@ const ACTS = [
   {id: 'right', g: 'Move', n: 'Right', c: 'a', k: ['KeyD']},
   {id: 'run', g: 'Move', n: 'Run', c: 'a', k: ['ShiftLeft'], p: ['b10']},
   {id: 'jump', g: 'Move', n: 'Jump', c: 'a', k: ['Space'], p: ['b0']},
-  {id: 'crouch', g: 'Move', n: 'Crouch', c: 'a', k: ['KeyC'], p: ['b1']},
+  {id: 'crouch', g: 'Move', n: 'Crouch, crawl, stand', c: 'a', k: ['KeyC'], p: ['b1']},
   {id: 'prone', g: 'Move', n: 'Lie down or get up', c: 'h', k: ['KeyZ']},
   {id: 'use', g: 'Hands', n: 'Use', c: 'a', k: ['M0', 'Slash'], p: ['b7']},
   {id: 'aim', g: 'Hands', n: 'Aim', c: 'a', k: ['M2', 'ShiftRight'], p: ['b6']},
-  {id: 'cancel', g: 'Hands', n: 'Cancel', c: 'a', k: ['Tab'], p: ['b1']},
+  {id: 'cancel', g: 'Hands', n: 'Cancel', c: 'a', k: ['Tab'], p: ['b11']},
   {id: 'act', g: 'Hands', n: 'Pick up, climb, help', c: 'a', k: ['KeyE'], p: ['b2']},
   {id: 'drop', g: 'Hands', n: 'Drop what you hold', c: 'a', k: ['KeyG'], p: ['b4']},
   {id: 'bind', g: 'Hands', n: 'Tie off your wound', c: 'h', k: ['KeyH'], p: ['b5']},
@@ -56,11 +56,11 @@ const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
 /* an action that lived on another one's key in the layouts and in older saves: goggles with the monster's night sight,
    the monster's grab with the light */
 const ACT_OF = {gogg: 'sight', grab: 'light'};
-/* two actions made to share one input. Cancel only takes it while something is held back (85b). And {held: tapped}, with how
+/* two actions made to share one input. Cancel only takes it while something is held back (85b), the monster roars with it the rest of the time. And {held: tapped}, with how
    long to hold: goggles switched or taken off, the view or the flare gun, your light put down or a flare struck (54c) */
 const HOLD_OF = {head: ['gogg', 550], flare: ['view', 380], hflare: ['dropl', 380]};
 const holdPair = (a, b) => !!HOLD_OF[a] && HOLD_OF[a][0] == b;
-const bindPair = (a, b) => [a, b].sort().join() == 'cancel,crouch' || holdPair(a, b) || holdPair(b, a);
+const bindPair = (a, b) => [a, b].sort().join() == 'cancel,roar' || holdPair(a, b) || holdPair(b, a);
 /* is there anything for the held one to do; without it the tapped one happens at once */
 const holdHas = (a, e) => a == 'head' ? !!e.nvg : a == 'flare' ? fgHas(e) || !!e.fh && e.fh.k == 'flaregun' : hfN(e) > 0 || !!e.fh && e.fh.k == 'flare';
 /* is this action held on this input, because the one it is tapped for is on it too */
@@ -181,10 +181,10 @@ function actOn(a, dev, tok) {
     /* getting up can have a control of its own (80b-jobs) */
     case 'jump': if (/down|crawl/.test(me.state) && !jobHere('getup')) break; IN.e.jump = 1; IN.d.jump = 1; break;
     case 'run': runDown(); break;   // stops aiming first (47b)
-    /* the monster on a controller: a press crouches it, the next stands it up */
-    case 'crouch': if (me.mon && dev == 'pad') IN.cr = !IN.cr; else crDown(); break;
+    /* on a controller every press is a step, at once (47, owner message 284); the monster crouches and stands */
+    case 'crouch': if (dev != 'pad') crDown(); else if (me.mon) IN.cr = !IN.cr; else crStep(); break;
     /* straight down to lying flat, or back up */
-    case 'prone': if (crouchToggles()) IN.st = (IN.st || 0) == 2 ? 0 : 2; else INM.prone = INM.prone ? 0 : 1; break;
+    case 'prone': stanceSet(IN.st == 2 ? 0 : 2); break;
     case 'use': IN.touchUse = 0; useDown(); break;
     case 'aim': aimDown(); break;
     /* on a controller a tap with nothing near puts down what you hold */
@@ -218,7 +218,7 @@ function actOff(a, dev) {
   /* let go before it was held long enough: the tap */
   if (IN.hp && a in IN.hp) { const t = IN.hp[a][2]; delete IN.hp[a]; actOn(a, dev, t) }
   switch (a) {
-    case 'crouch': if (!(G.me && G.me.mon && dev == 'pad')) crUp(); break;
+    case 'crouch': if (dev != 'pad') crUp(); break;
     case 'use': useUp(); break;
     case 'aim': aimUp(); break;
     case 'act': actUp(); break;

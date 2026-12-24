@@ -58,7 +58,7 @@ async function way(kind) {
     await T('touchStart', [a2, b]); await T('touchMove', [a2, {...b, x: b.x + 60}]); ok(Math.abs(await E('IN.yaw') - y0) > .1, kind + ': the right one looks, at the same time');
     await T('touchEnd', []); await is(`!IN.mx&&!IN.my`, 'let go: nothing is held');
     const r = await find('#touch .tb[data-k=run]', 'the run button'); if (r) { await T('touchStart', [{x: r.x, y: r.y}]); await is(`IN.d.run||IN.trun`, 'it runs'); await T('touchEnd', []); await E(`IN.trun=false;0`) }
-    await press('#touch .tb[data-k=crouch]', 'crouch'); await N(3); await is(`stance()>0`, 'you crouch'); await press('#pz', 'the menu button');
+    await press('#touch .tb[data-k=crouch]', 'crouch'); await N(3); await is(`stanceNow()>0`, 'you crouch'); await press('#pz', 'the menu button');
   } else {
     const y0 = await E('IN.yaw'); await p.mouse.move(600, 260); await p.mouse.down(); await p.mouse.move(700, 260, {steps: 4}); ok(Math.abs(await E('IN.yaw') - y0) > .05, 'mouse: it looks round'); await p.mouse.up();
     await p.mouse.down({button: 'right'}); await is(`IN.rmb==1`, 'the right button aims'); await p.mouse.up({button: 'right'}); await is(`IN.rmb==0`, 'and lets go');

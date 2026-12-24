@@ -4,27 +4,40 @@
    that is switched off. These only shape the input state (I.run, I.stance, I.aim) the
    simulation receives, so the host, clients and AI all see the same thing.
 
-   Crouch, hold mode: hold to crouch, double-tap to lie down / get up again.
-   Crouch, toggle mode: tap cycles stand, crouch, prone (holding adds one level while held).
+   How low you are is one thing for every way of playing, IN.st: 0 on your feet, 1 crouched, 2 lying down. It stays when you
+   go from a controller to keys and back, and whatever sets it to 0 (Jump, getting up, a new night) has you standing. (It
+   used to count taps too, so a jump after one tap of Crouch laid you down: owner message 279)
+   Crouch, hold mode: hold to crouch, tap twice quickly to lie down / get up again.
+   Crouch, tap mode: tap cycles stand, crouch, lie down (holding adds one level while held).
+   On a controller (owner message 284: "one button to switch between crouching, crawling, standing") every press is one step,
+   at once; holding it and letting go do nothing.
    Aim, toggle mode: press the aim button once to raise the gun, again to lower it. */
-const INM = {st: 0, taps: [], prone: 0, rmb: 0, aim: 0};
+const INM = {tap: 0, rmb: 0, aim: 0, get prone() { return IN.st == 2 ? 1 : 0 }, set prone(v) { IN.st = v ? 2 : 0 }};
 
-const crouchToggles = () => !!ctlOf('crouch', TOUCH ? 'touch' : DEV);
+/* the stance is set by the game, not by the button (a jump, a new night, coming back): 0 stands, 1 crouches, 2 lies. The only
+   place outside the button itself */
+function stanceSet(v) { IN.st = v; INM.tap = 0 }
 
-/* the stance for this frame: 0 stand, 1 crouch, 2 prone */
+/* a controller always steps */
+const crouchToggles = () => !TOUCH && DEV == 'pad' || !!ctlOf('crouch', TOUCH ? 'touch' : DEV);
+/* the next step. Lying down can have a control of its own: then this one only crouches and stands (80b-jobs) */
+const crStep = () => { IN.st = jobHere('lie') ? ((IN.st || 0) + 1) % 3 : IN.st ? 0 : 1 };
+function crDown() { IN.ct = performance.now(); IN.d.crouch = 1 }
+function crUp() {
+  const now = performance.now(), quick = IN.d.crouch && now - IN.ct <= 260; IN.d.crouch = 0; if (!quick) return;
+  if (crouchToggles()) return crStep();
+  if (IN.st == 1) { IN.st = 0; INM.tap = 0 }   // (left crouched by a controller)
+  else if (now - INM.tap < 450) { INM.tap = 0; IN.st = IN.st || !jobHere('lie') ? 0 : 2 }
+  else INM.tap = now;
+}
+
+/* the stance for this frame: 0 stand, 1 crouch, 2 lying down */
 function stanceNow() {
-  if (crouchToggles()) return stance();
-  const now = performance.now();
-  /* crUp counts quick taps in IN.st: two of them close together lie down, or get up */
-  const st = IN.st || 0;
-  if (st != INM.st) {
-    const n = (st - INM.st + 3) % 3 || 3;
-    INM.st = st; INM.taps = INM.taps.filter(t => now - t < 450); for (let i = 0; i < n; i++) INM.taps.push(now);
-    if (INM.taps.length >= 2) { INM.prone = INM.prone ? 0 : 1; INM.taps = [] }
-  }
+  const st = IN.st || 0, held = IN.d.crouch && performance.now() - (IN.ct || 0) > 260;
+  if (crouchToggles()) return min(2, st + (held ? 1 : 0));
   /* holding crouch while lying down gets you up to a crouch */
-  if (INM.prone && IN.d.crouch && now - (IN.ct || 0) > 260) INM.prone = 0;
-  return INM.prone ? 2 : IN.d.crouch ? 1 : 0;
+  if (held && st) IN.st = 0;
+  return IN.d.crouch && IN.st != 2 ? 1 : IN.st || 0;
 }
 
 /* aiming: held by default, or latched on and off with each press */

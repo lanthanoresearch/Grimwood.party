@@ -27,7 +27,7 @@ function groundHud(me) {
   if (!g) { if (GH.el && !GH.el.hidden) { GH.el.hidden = true; GH.btn.hidden = true; GH.s = ''; document.body.classList.remove('onground') } return }
   groundHudEls();
   /* a crouch or lie-down stance left latched would swallow the first press (85 readInput): getting up is to your feet */
-  if (IN.st) IN.st = 0; INM.prone = 0;
+  stanceSet(0);
   const key = TOUCH ? '' : jobLbl('getup');
   const how = TOUCH ? 'Tap Get up' : 'Press ' + key + ' to get up';
   let t = me.wL != null && me.wd > .25 ? 'In the water' : 'On the ground', s = '', bar = -1, can = 1;

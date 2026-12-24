@@ -7,7 +7,8 @@
    - Touch: the thumb slides up from the button by about the button's own height. An X above it lights up; letting go
      there calls it off, sliding back down goes on. Slid any other way the thumb turns the view, as it always did, and
      the bit of view the slide itself turned comes back.
-   - Keyboard: a key of its own (Tab unless changed). Controller: B (which crouches the rest of the time). Run lowers a gun or calls
+   - Keyboard: a key of its own (Tab unless changed). Controller: the right stick pressed in
+     (with which the monster roars the rest of the time). Run lowers a gun or calls
      off a throw as well (47b).
    The press is dropped here, on the page, and I.canc tells the simulation (40b hunCancel, monCancel): for a guest it goes
    to the host with the same input that says the button is up, so the host never sees a leap let go. */
@@ -41,7 +42,7 @@ function cancelLoad() {
   if (LOADS[k]) cancelSeen(2);
   return true;
 }
-/* the controller's button: only something that is really loading, or it crouches as it always does */
+/* the controller's button: only something that is really loading, or it does what else is on it */
 function padCancel() {
   const k = loadKind(G.me);
   return !!(k && (LOADS[k] || k == 'work' || k == 'hit' && performance.now() - IN.ut > 250)) && cancelLoad();

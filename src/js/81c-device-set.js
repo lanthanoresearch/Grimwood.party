@@ -25,7 +25,19 @@ function lookBy(d, aim) {
 /* a controller's button or trigger is down. A trigger says how far it is; some only say yes or no */
 const padDown = (b, i) => (i == 6 || i == 7) && b.value > 0 && b.value < 1 ? b.value >= ctlOf('trig', 'pad') : b.pressed || b.value > .45;
 /* a stick past its dead zone: from nothing at the edge of it to all the way */
-function stickOut(x, y, z0) { const l = hypot(x, y); if (l < z0) return [0, 0]; const k = min(1, (l - z0) / max(.1, .95 - z0)) / l; return [x * k, y * k] }
+const stickOut = (x, y, z0) => { const l = hypot(x, y); if (l < z0) return [0, 0]; const k = min(1, (l - z0) / max(.1, .95 - z0)) / l; return [x * k, y * k] };
+/* where a stick rests (owner message 279: "it's making me move when I'm not moving"): a worn one never comes back to the
+   middle. What it says when the controller is first seen, and whatever small tilt it keeps without the least movement for
+   three seconds (no thumb is that steady), is its middle from then on; nearer to the real one, that one counts at once.
+   s: 0 the left stick, 1 the right one */
+const PREST = [null, null];
+function padRest(g, s) {
+  const x = g.axes[s * 2] || 0, y = g.axes[s * 2 + 1] || 0, k = g.index + ':' + g.id, l = hypot(x, y), t = performance.now(); let r = PREST[s];
+  if (!r || r.k != k) r = PREST[s] = {k, x, y, t, o: l < .35 ? [x, y] : [0, 0]};
+  if (abs(x - r.x) > .012 || abs(y - r.y) > .012) { r.x = x; r.y = y; r.t = t }
+  if (l < hypot(...r.o) || l < .35 && t - r.t > 3000) r.o = [x, y];
+  return [x - r.o[0], y - r.o[1]];
+}
 
 /* ---------- the top of each list in Settings, Controls: the everyday ones, More, and the way back ---------- */
 const CTLM = {open: {}};
@@ -36,7 +48,7 @@ function ctlEvery(d) {
     sldCtl('Look speed', .2, 4, .05, ctlOf('s', d), v => ctlSet('s', d, v), times, `How fast the view turns with ${n}.`),
     t('i', 'Flip up and down', 0, 'Push up to look down, like a flight stick.'),
     t('run', 'Hold to run', 1, 'On: run while you hold the run button. Off: tap it once to run, again to stop.'),
-    t('crouch', 'Tap to crouch', 0, 'On: each tap goes stand, crouch, lie down. Off: hold to crouch, tap twice quickly to lie down.'),
+    /* on a controller every press is a step (47) */ ...(d == 'pad' ? [] : [t('crouch', 'Tap to crouch', 0, 'On: each tap goes stand, crouch, lie down. Off: hold to crouch, tap twice quickly to lie down.')]),
     ...(d == 'touch' ? [] : [t('aim', 'Hold to aim', 1, 'On: aim a gun while you hold aim. Off: tap aim once to raise it, again to lower it.')])];
 }
 /* the rest, folded away. more: what only this device has */
