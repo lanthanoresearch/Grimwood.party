@@ -167,10 +167,10 @@ function hatHairY(B, ht, p) {
   return (y > e ? e + (y - e) * .9 : y) - (ht == 5 ? .075 * smooth(1.05, 1.3, a) * smooth(2.3, 2, a) + .06 * smooth(2.3, 2.6, a) : 0);   // (a trapper hat's flaps cover the ears and the nape)
 }
 /* a mask's or goggles' straps round the back of the head: [from this angle, height in front, height behind, width] */
-const strapsOf = (B, fc, fall) => fc == 1 || fc == 8 ? fall ? [] /* (long hair falls over it) */ : [[1.35, 1.597, 1.600, .040]] /* (a bandana's band, 14g) */ : fc == 2 || fc == 3 || fc == 7 ? [[.8, B.land[2] + .008, B.land[2] + .008, .03]] : [];
+const strapsOf = (B, fc, fall) => fc == 1 || fc == 8 ? fall ? [] /* (long hair falls over it) */ : [[1.35, 1.597, 1.600, .040]] /* (a bandana's band, 14g) */ : fc == 2 || fc == 3 ? [[1.2, B.land[2] + .027, B.land[2] + .027, .024]] /* (over the ears) */ : fc == 7 ? [[.8, B.land[2] + .008, B.land[2] + .008, .03]] : [];
 
 function* buildHair(A, B, hs, bd, key) {
-  const rnd = rng32(hashStr(key)), S = HAIRS[hs], J = B.J, H = headProxy(B), HF = headFacts(), few = Q === QUAL.low ? .55 : 1; let lap = 0;   // few: fewer, wider cards on low quality
+  const rnd = rng32(hashStr(key)), S = HAIRS[hs], mask_ = (A.f | 0) == 2 || (A.f | 0) == 3, J = B.J, H = headProxy(B), HF = headFacts(), few = Q === QUAL.low ? .55 : 1; let lap = 0;   // few: fewer, wider cards on low quality
   yield;
   const hatOn = HAT_COVERS[A.hat | 0], bandana = (A.f | 0) == 1 || (A.f | 0) == 8;
   const strands = [];   // {pts:[], n (card normal at root), w, col, ao, len}
@@ -231,6 +231,7 @@ function* buildHair(A, B, hs, bd, key) {
       if ((++lap & (S.fall ? 3 : 15)) == 0) yield;   // (long hair costs four times as much a strand)
       const {p, n} = R;
       const under = hatOn && p[1] > rimY(p) - .004;
+      if (mask_ && p[1] < browY && abs(atan2(p[0], p[2] - zc)) < 1.42) continue;   // (sideburns stay under a mask)
       if (under && !S.fall && !S.tail && hs != 6) continue;
       const edge = smooth(-.002, .012, R.f);          // thinner and shorter right at the hairline
       const side = smooth(.02, .07, abs(p[0])), low = smooth(J.hea[1] + .16, J.hea[1] + .07, p[1]);

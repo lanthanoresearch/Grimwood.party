@@ -2,6 +2,13 @@
    (hats, hood, hockey and gas masks, glasses, goggles, sack, long hair and ponytail, long beard, scarf),
    plus the distance-field mesher that turns these parts (and the monster) into skinned meshes. */
 
+/* how far a point is from a part, in metres. A part pressed flat (a strap, a brim) reads far too near from its sides
+   (sdPrim is only right in sign there), and a mask's strap gave its colour to the hat over it: so by how fast it changes */
+function primDist(q, p) {
+  const d = sdPrim(q, p[0], p[1], p[2]); if (!q.s || min(q.s[0], q.s[1], q.s[2]) > .3) return d;
+  const e = .002, g = hypot(sdPrim(q, p[0] + e, p[1], p[2]) - d, sdPrim(q, p[0], p[1] + e, p[2]) - d, sdPrim(q, p[0], p[1], p[2] + e) - d) / e;
+  return d / max(g, .04);
+}
 /* distance-field parts -> a skinned mesh in the character vertex layout (HUMV) */
 function sdfMesh(pr, res, warp, A) { const g = sdfGen(pr, res, warp, A); let r; while (!(r = g.next()).done); return r.value }
 /* the same, in slices: kitPump runs it a few milliseconds a frame */
@@ -12,7 +19,7 @@ function* sdfGen(pr, res, warp, A) {   // A: the look, for the cloth over its fa
   for (let i = 0; i < n; i++) {
     if ((i & 31) == 31) yield;
     const p = v[i], N = sdN(pr, p); let best = 9, mat = 0, own = null; w.fill(9);
-    for (const q of add_) { let d = sdPrim(q, p[0], p[1], p[2]); if (q.shell) d = abs(d) + (sdPrim(op, p[0], p[1], p[2]) < .004 ? 1 : 0);   /* (at the rim of a hood's opening anything else near counts first, but the rim is still the hood's: with no bone it hung from the hips) */  if (d < best) { best = d; mat = q.mat; own = q } if (d < w[q.bone]) w[q.bone] = d }
+    for (const q of add_) { let d = primDist(q, p); if (q.shell) d = abs(d) + (sdPrim(op, p[0], p[1], p[2]) < .004 ? .006 : 0);   /* (at the rim of a hood's opening what really lies there counts first, but the rim is the hood's: a mask some way behind it gave it a white fringe) */  if (d < best) { best = d; mat = q.mat; own = q } if (d < w[q.bone]) w[q.bone] = d }
     for (const q of pr) if (q.sub && q.mat == 12 && sdPrim(q, p[0], p[1], p[2]) < .004) mat = 12;
     /* a hat's crown is a ball: what of it lies under the hat's lower edge goes well inside the head (at the back of a
        flatter skull it came out as a patch of felt below the rim) */
@@ -54,10 +61,12 @@ function kitPrims(A) {
   /* hair and beards are not kit: they are grown on the head (17-hair.js) */
   /* faces */
   /* (a bandana, a balaclava and a sack are cloth laid over the head: 14g-face-cloth.js) */
-  if (fc == 2) { c([0, 1.712, .028], [0, 1.645, .034], .083, .062, H, 13, .004, {wr: 0, mask: 1, s: [.93, 1.06, 1.06]}); c([0, 1.69, .103], [0, 1.66, .108], .012, .013, H, 13, .02); m([.0325, 1.7, .125], [.0335, 1.6985, .08], .0155, .0165, H, 12, .003, {sub: 1, s: [1.08, .8, 1]}); c([0, 1.66, -.02], [0, 1.74, -.02], .088, .09, H, 14, .002, {wr: 0, strap: 1, s: [.91, .09, 1.02]}) }
-  if (fc == 3) { c([0, 1.705, .03], [0, 1.64, .04], .081, .066, H, 14, .006, {wr: 0, mask: 1, s: [.93, 1, 1.02]}); m([.0335, 1.702, .098], [.0345, 1.7015, .106], .0265, .0265, H, 14, .004); m([.0335, 1.702, .110], [.0335, 1.702, .110], .0215, .0215, H, 12, .001, {s: [1, 1, .32]}); c([0, 1.645, .09], [0, 1.628, .135], .032, .026, H, 14, .014); m([.046, 1.632, .085], [.092, 1.612, .112], .026, .03, H, 14, .01); m([.085, 1.615, .109], [.105, 1.606, .117], .0335, .0335, H, 15, .002); c([0, 1.70, -.02], [0, 1.70, -.02], .0935, .0935, H, 14, .002, {wr: 0, strap: 1, s: [.91, .12, 1.05]}) }
+  if (fc == 2) { c([0, 1.712, .028], [0, 1.645, .034], .083, .062, H, 13, .004, {wr: 0, mask: 1, s: [.93, 1.06, 1.06]}); c([0, 1.69, .103], [0, 1.66, .108], .012, .013, H, 13, .02); m([.0325, 1.7, .125], [.0335, 1.6985, .08], .0155, .0165, H, 13, .003, {sub: 1, s: [1.08, .8, 1]}); c([0, 1.728, -.02], [0, 1.728, -.02], .0935, .0935, H, 14, .002, {wr: 0, strap: 1, s: [.91, .13, 1.05]})/* (over the ears) */ }
+  if (fc == 3) { c([0, 1.705, .03], [0, 1.64, .04], .081, .066, H, 14, .006, {wr: 0, mask: 1, s: [.93, 1, 1.02]}); m([.0335, 1.702, .098], [.0345, 1.7015, .106], .0265, .0265, H, 14, .004); m([.0335, 1.702, .110], [.0335, 1.702, .110], .0215, .0215, H, 12, .001, {s: [1, 1, .32]}); c([0, 1.645, .09], [0, 1.628, .135], .032, .026, H, 14, .014); m([.046, 1.632, .085], [.092, 1.612, .112], .026, .03, H, 14, .01); m([.085, 1.615, .109], [.105, 1.606, .117], .0335, .0335, H, 15, .002); c([0, 1.73, -.02], [0, 1.73, -.02], .0935, .0935, H, 14, .002, {wr: 0, strap: 1, s: [.91, .12, 1.05]}) }
   if (fc == 5 || fc == 6 || fc == 8) { const r = fc == 5 ? .0215 : .0235; m([.0335, 1.6985, .108], [.0335, 1.6985, .108], r, r, H, 12, .001, {s: [1, .82, .26]}); m([.0145, 1.7155, .108], [.053, 1.7155, .105], .0026, .0026, H, 11, .001); m([.056, 1.706, .104], [.089, 1.704, .002], .0026, .0026, H, 11, .001); m([0, 1.704, .113], [.014, 1.706, .110], .0026, .0026, H, 11, .001) }
   if (fc == 7) { m([.0335, 1.701, .082], [.0345, 1.7, .104], .0275, .0265, H, 14, .004); m([.0335, 1.701, .106], [.0335, 1.701, .106], .0225, .0225, H, 12, .001, {s: [1, 1, .3]}); c([0, 1.703, -.018], [0, 1.703, -.018], .0945, .0945, H, 9, .002, {wr: 0, s: [.9, .12, 1.06]}) }
+  /* (straps run under a hood, where nobody sees them) */
+  if (ht == 3) for (let i = p.length; i--;) if (p[i].strap) p.splice(i, 1);
   /* hats */
   const big = fc == 9 ? 1.12 : 1;
   if (ht == 1) { c([0, 1.742, -.010], [0, 1.770, -.022], .099 * big, .088 * big, H, 5, .004, {wr: 1.722, s: [.9, 1, 1.04]}); c([0, 1.732, -.018], [0, 1.744, -.012], .1045 * big, .1045 * big, H, 5, .006, {wr: 1.722, s: [.9, .35, 1.04]}) }
