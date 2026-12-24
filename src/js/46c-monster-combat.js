@@ -243,6 +243,8 @@ function swipeStep(m, a) {
     monHitH(m, H, dmg, dir, lerp(.5, a.v == 3 ? 1.35 : 1.0, (k - MC.rakeK) / (1 - MC.rakeK)), a.v == 3 ? 'backhand' : 'claw', at);
     if (alive(H) && full && a.v == 3 && random() < .2) breakLimb(H, random() < .5 ? 0 : 1);
   }
+  /* furniture, a fence, a bench: it comes apart (88g-smash) */
+  if (!a.sm && a.t > .37) { a.sm = 1; smashAt(m, madd(m.pos, fw, 1.5), 1.15, a.v == 3 ? 1.5 : 1, fw[0] * .6 + lf[0] * sg * .8, fw[2] * .6 + lf[2] * sg * .8, a.v == 3 ? 6 : 4.5) }
   /* loose things in the way go flying too */
   for (const it of G.items) {
     if (it.fly || it.stuck || dist(it.p, m.pos) > MC.reach + .4) continue;
@@ -283,6 +285,7 @@ function smashHit(m, a) {
   const f = dirOf(m.yaw), C = add(m.pos, [f[0] * 2.05, 0, f[2] * 2.05]); C[1] = surf(C[0], C[2], m.pos[1] + .5);
   const ch = a.ch || 0, D = lerp(MC.smashD[0], MC.smashD[1], ch), R = MC.smashR * (.85 + .25 * ch);
   emit('smash', {p: C, r: R, n: .6 + .6 * ch, id: m.id});
+  smashAt(m, C, R * .7, 3 + 2 * ch, f[0], f[2], 4 + 2 * ch);
   let n = 0;
   for (const H of hunters()) {
     if (!alive(H) || H.kst || H.state == 'held' || H.state == 'pinned') continue;
