@@ -210,7 +210,7 @@ function* buildHair(A, B, hs, bd, key) {
       if (o.fwd) for (let it = 0; it < 3; it++) { const [dd, nn] = H.sdf(p), off = vol * .9 + .0015; if (dd < off) p[2] = min(p[2] + (off - dd) / max(.35, nn[2]), max(p[2], o.zmax ?? 9)) }   // (a beard drapes forward over the neck, never parted round it)
       else H.pushOut(p, vol * (o.fall ? .9 : .7) + .0015);
       /* hair never falls across the face: it parts round it like a curtain (a beard grows there: it was the beard's bow tie) */
-      if (!o.fwd && p[2] > faceZ && p[1] < browY && p[1] > chinY - .06 && abs(p[0]) < faceW) p[0] = (p[0] < 0 ? -1 : 1) * lerp(abs(p[0]), faceW, .7);
+      if (!o.fwd && !o.face && p[2] > faceZ && p[1] < browY && p[1] > chinY - .06 && abs(p[0]) < faceW) p[0] = (p[0] < 0 ? -1 : 1) * lerp(abs(p[0]), faceW, .7);
       /* hair lies on the head: above the ears nothing stands further off the scalp than the style allows */
       if (o.maxOff && (p[1] > J.hea[1] + .07 || !o.fall)) { const [dd, nn] = H.sdf(p); const mo = o.maxOff * (.6 + .4 * t); if (dd > mo && dd < .5) p = madd(p, nn, mo - dd) }
       /* under a hat the hair is pressed flat to the scalp down to the hat's rim, so it never shows through */
