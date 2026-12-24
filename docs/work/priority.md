@@ -11,6 +11,7 @@
 2··a. **Msg 275**: in cutscenes everybody goes on stomping on the spot; the map does not work on phones.
 2··b. **Name tags** (msg 277): read only while kneeling with the tag in the hand; moving or doing anything else gets you up and lets go of it.
 2··'. **The dead never stay sitting upright** (msg 282, with the bodies of 271; S/ragdoll): gravity takes them all the way down.
+2··-. **The heat decoy is a plain, tallish thing that stands in the open** (msg 287), no human figure; setting it up is still an animation. In the things release (S/trip).
 2··. **Msg 274**: crawling people stay out of stumps and other things (the body bends, the clothes warp all over); blood only for hits and rips: none for freezing, little for a fall (that breaks bones).
 2a. ~~Quick fixes, before the weapons go out~~ (msg 247): LIVE Dec 24, 2:40 PM CT: Follow / Unfollow in plain words (touch: the button lights up and says it, no "tap"; controller: Hold …), the board lying in the way in houses, crawling with the knees in the floor.
 2c. **Tags and bodies** (msg 248): worn tags big enough to see; a dead person's tag can always be looked at, and lies in the grass when they were torn apart; bodies are solid: you step over them, never through (on fix/dead, with the blows of msg 226). Holding things naturally: with 3.

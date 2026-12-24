@@ -739,6 +739,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **286.** "And make sure that fire is fire, and in the winter that'll keep you warm. Just make sure everything's good and start getting those fixes out there." / "Make sure that the freezing effect slows way down if you go inside a building, somewhere where there's no wind or whatever. And make sure, like, you actually can survive inside a building. Like, you're not freezing actively inside a building. You're not necessarily getting better, but you're not freezing. Around any fire, you should be getting better. The bigger the fire, the better you can warm back up. And then make sure that when it comes to, like, all that, it should be realistic, but mostly get the seasons out there so we don't even have to deal with this crap."
 
+**287.** "make sure the heat decoy is simpler. It's just kind of like a object, like a taller-ish object shaped or whatever, and it just sits in the open. It doesn't need to have a human figure or anything." / "And there should still be an animation for setting it up. Just make sure everything is out there and just start getting stuff out there as needed."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
