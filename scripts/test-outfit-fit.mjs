@@ -294,8 +294,10 @@ function clothHoles(o) {
   /* the loops: open edges that share a point */
   const lp = pt.map((_, i) => i), lr = i => { while (lp[i] != i) i = lp[i] = lp[lp[i]]; return i }, open = [];
   for (const [k, n] of E) if (n == 1) { const [a, b] = k.split(',').map(Number); if (count.get(root(a)) < 40) continue; lp[lr(a)] = lr(b); open.push([a, b]) }
-  const L = new Map(); for (const [a, b] of open) { const r = lr(a), e = L.get(r) || {l: 0, p: pt[a]}; e.l += Math.hypot(...pt[a].map((v, k) => v - pt[b][k])); L.set(r, e) }
-  return [...L.values()].filter(e => e.l < .15 && e.l > .006);
+  const L = new Map(); for (const [a, b] of open) { const r = lr(a), e = L.get(r) || {l: 0, p: pt[a], n: 0, m: [0, 0, 0]}; e.n++; for (let k = 0; k < 3; k++) e.m[k] += pt[a][k]; e.l += Math.hypot(...pt[a].map((v, k) => v - pt[b][k])); L.set(r, e) }
+  /* (a far sleeve's mouth is one open edge round the wrist, 13 to 15 cm: a loop with the wrist in its middle is no hole) */
+  const cuff = e => e.l > .1 && [HG.J.wrL, HG.J.wrR].some(j => Math.hypot(...e.m.map((v, k) => v / e.n - j[k])) < .03);
+  return [...L.values()].filter(e => e.l < .15 && e.l > .006 && !cuff(e));
 }
 
 if (part != '1') {
