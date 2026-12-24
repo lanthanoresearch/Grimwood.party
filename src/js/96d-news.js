@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24k', date: '2026-12-24', title: 'Aim for the dot', items: [
+    'The dot stays in the middle of the screen, for people and for the monster. Attack while you walk toward the camera and you turn around and hit what is under the dot.',
+    'Throws and loaded leaps come down on the dot too. If the dot goes faint, that spot is too far or something is in the way.',
+    'Changed your mind while holding a throw, a leap or a smash? Slide your thumb up and let go, press Tab, or press B on a controller, and nothing happens.'
+  ]},
   {id: '2026-12-24j', date: '2026-12-24', title: 'Nothing on wheels is safe', items: [
     'The monster takes old pickups apart: the tailgate, the bumper, the front wings, and the cab caves in.',
     'Tractors lose their exhaust and their mudguards.'
