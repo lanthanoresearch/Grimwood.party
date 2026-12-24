@@ -88,6 +88,9 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - While the night goes on nothing says who died: no line, no list, no mark on the map. Close to a body, hold Use: the steel tag is lifted into the
   light and the name can be read. Then one press tells the others ("I found Sam."): said to those near, on the phone of those further off. AI people
   who come upon a body do the same (`52t-tag-look`).
+- Names above heads (Settings, Game): **Off** (as it ships), When you look (within 12 m, the one you look at), Always (everyone in view within 40 m).
+  Only over the living you could make out yourself: not through walls, trunks, thick brush, dark or fog, never over somebody hiding. The monster never
+  sees one and never has one. Small and steady, never over each other or the edge; a friend has a small dot. Saved with the account (`52u-names-above`).
 - Spectating: tap zones on the left and right edges switch people on touch (drag to orbit in 3D); click / keys / bumpers on
   keyboard, mouse and pad.
 - Every text field has a sensible limit, enforced in the UI, when receiving network data, and on the server. Names: 14 characters, trimmed,

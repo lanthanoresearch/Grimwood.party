@@ -1,0 +1,6 @@
+/* ---------- names above heads (52u-names-above): plain, small, steady ---------- */
+#nah{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#nah b{position:absolute;left:0;top:0;font:500 13px/1.15 var(--sans);white-space:nowrap;color:rgba(238,233,222,.94);text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.85);opacity:0;will-change:transform,opacity;letter-spacing:.01em}
+/* a friend: a small ember dot before the name */
+#nah b.fr::before{content:'';display:inline-block;width:.42em;height:.42em;margin-right:.38em;border-radius:50%;background:var(--em2);box-shadow:0 0 2px #000;vertical-align:.12em}
+body:has(#pause:not([hidden])) #nah{display:none}
