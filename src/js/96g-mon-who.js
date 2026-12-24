@@ -31,7 +31,8 @@ function mwEnt(e) {
 const mwNight = () => G.ents ? G.ents.filter(e => e.mon).map(mwEnt) : [];
 /* the lobby: null while it is still to be drawn (Random), else who it will be */
 function mwLobby() {
-  const c = LB.host ? SET : LB.cfg || {}, nm = clamp(+c.mon || 1, 1, typeof MON_MAX != 'undefined' ? MON_MAX : 2);
+  const c = LB.host ? SET : LB.cfg || {}, nm = setMon(c);
+  if (!nm) return [];   // no monster tonight
   if (LB.solo) { const w = SET.soloWho; return w == 'me' ? [{k: 'you', n: myName()}] : w == 'ai' ? Array.from({length: nm}, () => ({k: 'ai'})) : null }
   const who = c.who || 'rand';
   if (who == 'rand') return null;
@@ -46,16 +47,19 @@ function mwLobby() {
 /* one short label, as parts: ['', text] plain, ['b', name] a name, ['i', note] a quiet note (owner msg 110: say what it
    is, never how it works): "Monster: Mara", "Monster: AI", "Monsters: you and Mara", "You are the monster" */
 function mwParts(L) {
-  const two = Array.isArray(L) && L.length > 1, one = !(two || !Array.isArray(L) && (LB.host ? SET : LB.cfg || {}).mon > 1);
+  const two = Array.isArray(L) && L.length > 1, one = !(two || !Array.isArray(L) && setMon(LB.host ? SET : LB.cfg || {}) > 1);
   const H = ['', one ? 'Monster: ' : 'Monsters: '];
   if (L == 'pick') return [H, ['b', LB.host ? 'nobody picked yet' : 'the host picks']];
-  if (!L || !L.length) return [H, ['b', 'random']];
+  if (!L) return [H, ['b', 'random']];
+  if (!L.length) return [['', 'No monster tonight']];
   if (L.every(x => x.k == 'ai')) return [H, ['b', 'AI']];
   if (!two && L[0].k == 'you') return [['', 'You are the monster']];
   const P = [H];
-  L.forEach((x, i) => {
-    if (i) P.push(['', ' and ']);
-    P.push(['b', x.k == 'you' ? 'you' : x.k == 'ai' ? 'AI' : x.n]);
+  /* the AI's are one word at the end, with how many they are ("Mara and 2 AI") */
+  const na = L.filter(x => x.k == 'ai').length, S = [...L.filter(x => x.k != 'ai'), ...na ? [{k: 'ai'}] : []];
+  S.forEach((x, i) => {
+    if (i) P.push(['', i == S.length - 1 ? ' and ' : ', ']);
+    P.push(['b', x.k == 'you' ? 'you' : x.k == 'ai' ? na > 1 ? na + ' AI' : 'AI' : x.n]);
     if (x.away) P.push(['i', ' (away)']);
   });
   return P;
@@ -111,17 +115,17 @@ function mwTick() {
   const inNight = typeof G != 'undefined' && G.setup && G.ents && (G.phase == 'cut' || G.phase == 'play') && !G.winner;
   if (inNight) {
     const L = mwNight();
-    if (L.length) MW.last = L;
+    MW.last = L;
     /* a new night: the card during the sunset; joined mid-night: the card for a few seconds once you are in */
     if (G.setup.mid != MW.mid) { MW.mid = G.setup.mid; MW.card = G.phase == 'cut' ? 1 : 2; MW.cardAt = performance.now() }
     const k = JSON.stringify(L) + mwGame();
-    if (k != MW.ck) { MW.ck = k; if (L.length) mwCardFill(L) }
+    if (k != MW.ck) { MW.ck = k; mwCardFill(L) }
     let show = false;
     if (MW.card == 1) show = G.phase == 'cut' && G.ct > 3 && G.ct < 10.2;
     else if (MW.card == 2) show = !paused && performance.now() - MW.cardAt > 900 && performance.now() - MW.cardAt < 7500;
     if (MW.card == 1 && G.phase == 'play') MW.card = 0;
     if (MW.card == 2 && performance.now() - MW.cardAt > 7500) MW.card = 0;
-    mwCard(show && L.length && $('how').hidden && $('pause').hidden);
+    mwCard(show && $('how').hidden && $('pause').hidden);
   } else { mwCard(false); if (typeof G != 'undefined' && G.phase == 'menu') { MW.mid = ''; MW.card = 0 } }
   /* the pause screen */
   if (!$('pause').hidden) { const E = mwLine('pwho', $('pinfo')); if (E) { E.hidden = !MW.last; if (MW.last) mwWrite(E, MW.last) } }

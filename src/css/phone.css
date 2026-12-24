@@ -112,7 +112,7 @@
  .skip{right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));min-height:40px}
 
  /* warning, waiting */
- #warn .card,#wait .card{width:min(560px,100%);gap:10px}#wP{font-size:var(--fs-m);line-height:1.4}
+ #wait .card{width:min(560px,100%);gap:10px}#warn .agecard{width:min(560px,100%);gap:9px}#warn .agebtns{grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}#warn .agebtns .txt{grid-column:1/-1}#warn .agecard[data-step=parent] .agebtns .txt{grid-column:auto}
 }
 
 /* ---------- held upright ---------- */

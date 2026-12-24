@@ -64,7 +64,7 @@ void main(){
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL,vF;in float vAO,vHd;out vec4 o;
-uniform float uTorn;uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;
+uniform float uTorn;uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem,uRw/* how rain-soaked, 0..1 */,uLess/* less gore (80b-age): no bone, no raw flesh */;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;
 /* people and monsters catch the glow from under the world (30-render: edgeLit) more than the rock does: it is what they are seen by there */
 #define EDGE_K 2.6
 ${LIT}${GLN}
@@ -316,7 +316,7 @@ void main(){
    A=abs(uPal[7])*1.25;float kf=FD(1500.),kn=sin(vD.x*43.98+sin(vD.y*420.)*.9*kf)*.5*FD(420.)+.5,rw=mix(.5,smoothstep(.2,.8,fract(vD.y*140.+vD.x*2.)),kf);
    if(M==23){kn=.5;rw=.5;}A*=(.58+.5*kn)*(.82+.3*rw)*(.8+.4*f);g=vec3(kn-.5,rw-.5,0.)*.55+nz3(p*800.)*.35*FD(5000.);R=.98;sp=.01;tr=.2;}}
  if(lin){A=vec3(.012);R=.95;sp=.01;g=vec3(0);skin=false;tr=0.;xs=vec3(0);}
- if(gore){N=-N;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);A=mix(A,vec3(.34,.27,.2),smoothstep(.026,.018,length(p.xz+vec2(0,.05))));R=.2;sp=.15;g=vec3(f-.5);skin=false;tr=0.;}
+ if(gore){N=-N;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);A=mix(A,vec3(.34,.27,.2),smoothstep(.026,.018,length(p.xz+vec2(0,.05))));R=.2;sp=.15;g=vec3(f-.5);if(uLess>.5){A=mix(vec3(.030,.017,.015),vec3(.058,.031,.027),f);R=.92;sp=.01;g*=.4;}skin=false;tr=0.;}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);if(!(uKind==0&&M==1)){/* fresh blood is bright and wet; it dries from its thin edges in, dark brown, dull and cracked */
   float dr=clamp(uWet.z*1.5-.5*smoothstep(.2,1.,bl),0.,1.),ck=smoothstep(.55,.75,v3(p*620.))*dr*FD(3800.);/* flakes come off where the skin bends */
   A=mix(A,mix(vec3(.052,.0030,.0024),vec3(.026,.0065,.0042),dr)*(.6+.8*v3(p*30.)),bl*(.94-.45*ck-.10*dr));R=mix(R,mix(.26,.78,dr),bl);sp=mix(sp,mix(.07,.02,dr),bl);skin=skin&&bl<.5;}

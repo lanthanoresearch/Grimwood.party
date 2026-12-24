@@ -10,6 +10,27 @@ const NEWS = [
     'Every building has something in it now: a couple of things on a normal night, on the tables, shelves, beds and floors, or leaning on a wall. There is often something under a lamp too.',
     'Few means hardly anything at all. A lot means houses full of things, and you keep coming upon more out in the forest: at the foot of a tree, beside a path, on a stump.',
     'Weapons, ammunition, medical, gear and lights each keep their own amount, and more buildings means more to find.'
+  {id: '2026-12-24u', date: '2026-12-24', title: 'Mind your feet', items: [
+    'Running along or down a steep slope can twist your ankle, send you sliding or throw you flat on your face. Walk it, or put points in footing. Uphill you are just slower.',
+    'Every point in stamina shows now: with the most you run about twice as long as with the least.',
+    'The monster breaks a wall or a chair only when it really hits it, not before it gets there.',
+    'It no longer swings to and fro in front of doors and holes. It comes straight through.'
+  ]},
+  {id: '2026-12-24x', date: '2026-12-24', title: 'Look up', items: [
+    'Nothing on the screen points the way any more. Flares burn bright red on the ground under a tall column of smoke.',
+    'Every task has a lamp and a column of blue smoke over it. Deep among the trees you see little of it: find open ground, or climb.',
+    'What you are after is said for a few seconds, then the screen is yours.'
+  ]},
+  {id: '2026-12-24q', date: '2026-12-24', title: 'Set it up your way', items: [
+    'Setting up a game is easier to read: every part is its own card that says what you chose. On a phone, tap one to open it.',
+    'Custom amounts of things: always there as the last choice, set in a pop-up, and never forgotten when you pick another one.',
+    'No monster, one, two or three of them. And it never sleeps longer than half the night.'
+  ]},
+  {id: '2026-12-24s', date: '2026-12-24', title: 'For every age', items: [
+    'When you first open the game it asks one thing: are you 18 or older?',
+    'Under 18 there is no chat, no voice and no messages, rude words stay hidden, and there is less blood and gore.',
+    'Parents can set the game up for their child, with a code of their own: at the start, or in Settings, Account.',
+    'Prefer less blood yourself? There is a switch in Settings, Accessibility.'
   ]},
   {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
     'Fixed: on many phones the map at the end of a night froze the whole page. Play again and Leave answer at once now, while the map is still being drawn.',
@@ -25,6 +46,7 @@ const NEWS = [
   {id: '2026-12-24n', date: '2026-12-24', title: 'Pick your night', items: [
     'Escape: choose how far away the flares are, from near to the very edge of the woods.',
     'Storm and rain are two different nights now: rain falls soft and steady, a storm has close lightning, thunder and gusts that drive the rain sideways.',
+    'Rain looks like water: fine drops that catch your light and vanish in the dark, splashes on the ground, on heads and shoulders, drips off leaves, roofs and people. No more white lines.',
     'Settings, Accessibility: soft lightning, a slow glow in place of the flash.'
   ]},
   {id: '2026-12-24m', date: '2026-12-24', title: 'Chairs fly', items: [

@@ -107,7 +107,7 @@ const clip = (v, n) => { try { const s = JSON.stringify(v); return s && s.length
 // meta (from the host's 'lob' messages, sent in the lobby and every few seconds during a night) is what the
 // open-games list and a peek show.
 const CODE_CH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const GAME_MAX = 12;                         // people in one game (of whom up to 2 are monsters)
+const GAME_MAX = 12;                         // people in one game (of whom up to 3 are monsters)
 const HOST_GRACE = 6e3;                      // a host whose connection drops gets this long to come back before someone else hosts
 const LOBBY_GRACE = 60e3;                    // in the lobby longer: a phone reloading the page takes its game back (nobody waits on it;
                                              // a slow phone takes 20-30 s to load and build the page again, so 20 s handed its game away)
@@ -438,7 +438,7 @@ wss.on('connection', (ws, req) => {
       // who hosts it, as people see it (the open games list, a peek, friends' cards): the host's own row, else the first
       r.names = new Map(P.filter(p => p && p.id).map(p => [String(p.id), p.name]));
       const hp = P.find(p => p && p.id === ws.id) || P[0];
-      r.meta = {open: !!c.open, name: c.name, host: (hp && hp.name) || 'Someone', hfc: SOC.fcOf(ws), n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: +c.mon || 1, len: +c.len || 0, map: +c.map || 0, ph, late: c.late === false ? 0 : 1, pub: c.pub ? 1 : 0,
+      r.meta = {open: !!c.open, name: c.name, host: (hp && hp.name) || 'Someone', hfc: SOC.fcOf(ws), n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: c.mon == null || !(+c.mon >= 0) ? 1 : Math.min(3, Math.round(+c.mon)) /* 0: a game without a monster */, len: +c.len || 0, map: +c.map || 0, ph, late: c.late === false ? 0 : 1, pub: c.pub ? 1 : 0,
         full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
         mode: typeof c.mode == 'string' && /^\w{1,12}$/.test(c.mode) ? c.mode : undefined, last: +c.last || undefined, goals: +c.goals || undefined, flares: +c.flares || undefined, pn: c.pub && +c.pn >= 0 ? Math.floor(+c.pn) : undefined, left: Math.max(0, Math.min(3600, +c.left || 0)), shut: c.shut ? 1 : undefined, at: Date.now(),   // (what is played, and that mode's own choice)
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};

@@ -45,6 +45,8 @@ function adopt(me) {
   if (me.ap) ME.ap = cleanAp(me.ap);
   if (me.set && typeof me.set == 'object') { for (const k of SET_ACC) if (typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys} }
   if (me.set && me.set.np && typeof me.set.np == 'object') S.np = {...me.set.np};
+  /* messages with friends on or off is the account's too: the server tells friends they are closed (server/chat.js) */
+  if (me.set && me.set.vc && typeof me.set.vc == 'object' && 'dm' in me.set.vc) S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), dm: me.set.vc.dm ? 1 : 0};
   ME.at = me.at || Date.now(); store.set('at', ME.at);
   store.set('set', S); store.set('name', ME.name); store.set('ap', ME.ap);
   if (typeof menuSync == 'function') menuSync();
@@ -63,6 +65,7 @@ Net.on.acct = m => {
   /* signed out from another device ("Sign out the others"): this device gets an account of its own again */
   if (m.out) { if (ME.tok) { for (const k of ['tok', 'rc', 'id', 'fc']) acctSet(k, null); ACCT.ready = false; toast('This device was signed out of that account. It has an account of its own again.', 5); acctHello() } return }
   const op = m.op;
+  if (op == 'age' || op == 'forget') return;   // 96a-age.js, and accounts removed for good
   if (m.err) {
     ACCT.msg = m.err;
     if (op == 'signin' || op == 'login') signinErr(m.err);
@@ -194,6 +197,7 @@ function drawAccount(p) {
       p.append(setRow(cleanName(a.name) || 'No name', b, a.fc ? 'Friend code ' + fmtFc(a.fc) : ''));
     }
   }
+  drawAge(p);   // under 18 or not, the parent's code, resetting (96a-age)
   if (ACCT.msg) p.append(el('p', 'amsg', ACCT.msg));
 }
 
@@ -208,7 +212,7 @@ function frStart() {
   setTimeout(linkRun, 300);
   frChanged();
 }
-function npSay() { Net.send('fr', {op: 'np', np: {inv: np('inv') ? 1 : 0, req: np('req') ? 1 : 0, play: np('play') ? 1 : 0, on: np('on') ? 1 : 0, ff: S.ff !== false ? 1 : 0}}) }
+function npSay() { Net.send('fr', {op: 'np', np: {inv: np('inv') ? 1 : 0, req: np('req') ? 1 : 0, play: np('play') ? 1 : 0, on: np('on') ? 1 : 0, ff: familyOn() ? 1 : 0}}) }
 /* what the server cannot see by itself: a night alone, and whether this page is showing */
 function hereSay(force) {
   const st = G.phase != 'menu' && G.setup && G.setup.solo ? 'solo' : '', vis = document.hidden ? 0 : 1;
@@ -540,7 +544,7 @@ function frDraw() {
       if (joinable(f)) { const b = frBtn(justLeft(f.code) ? 'Go back in' : 'Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
       if (code) { const sent = invOut(f, code), b = sent ? frBtn('Cancel invite', 'sm', () => frUninvite(f), null, 'Take back the invite to ' + cleanName(f.name)) : frBtn('Invite', 'sm', () => frInvite(f), null, 'Invite ' + cleanName(f.name)); b.dataset.k = (sent ? 'u' : 'i') + f.id; acts.push(b) }
       /* a conversation with them (96c-dm, 96f-chat-panel), with what is unread */
-      if (typeof chpShow == 'function') { const u = DM.unread[f.id] || 0, mb = frBtn('', 'ic1' + (u ? ' unread' : ''), () => { frClose(true); chpShow('dm', f.id) }, 'chat', 'Message ' + cleanName(f.name) + (u ? ', ' + u + ' unread' : '')); if (u) mb.append(el('i', 'badge', String(u))); mb.dataset.k = 'c' + f.id; acts.push(mb) }
+      if (typeof chpShow == 'function' && !ageMinor()) { const u = DM.unread[f.id] || 0, mb = frBtn('', 'ic1' + (u ? ' unread' : ''), () => { frClose(true); chpShow('dm', f.id) }, 'chat', 'Message ' + cleanName(f.name) + (u ? ', ' + u + ' unread' : '')); if (u) mb.append(el('i', 'badge', String(u))); mb.dataset.k = 'c' + f.id; acts.push(mb) }
       const mo = frBtn('', 'ic1', () => frMore(f), 'more', 'More for ' + cleanName(f.name)); mo.dataset.k = 'm' + f.id; acts.push(mo);
       L.append(frRow(cleanName(f.name) || 'No name', presTxt(f) + (f.mute ? ' · muted' : ''), f.st, acts, f.st == 'off' ? 'off' : '', f));
     }
@@ -789,7 +793,7 @@ function acctStat(R) {
   const p = R.P.find(p => p.id == R.me), m = R.M.find(p => p.id == R.me);
   if (!p && !m) return;
   const q = p || m, map = R.opt && R.opt.map;
-  const d = {n: 1, s: p && p.ok ? 1 : 0, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: map != null ? +map : 1};
+  const d = {n: 1, s: p && p.ok && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: map != null ? +map : 1};
   const Q = store.get('statq', []).filter(x => x && x.d); Q.push({d, id: ME.id || null, at: Date.now()});
   store.set('statq', Q.slice(-30));
   statFlush();

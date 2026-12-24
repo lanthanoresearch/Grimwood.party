@@ -20,8 +20,8 @@ $('sTough').querySelectorAll('button[data-v]').forEach(b => { const v = MON_TOUG
 /* ---------- the mode, the length, the wake-up ---------- */
 function modesUI(c, al) {
   const id = MODES[c.mode] ? c.mode : 'classic', M = MODES[id];
-  pressed('sMode', id); pressed('sWake', c.wake || 0);
-  $('modeD').textContent = M.d;
+  pressed('sMode', id); wakeUI(c);
+  $('modeD').textContent = !setMon(c) && M.d0 || M.d;
   /* the one choice that belongs to this mode, always in the same place */
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals'; $('flareRow').hidden = M.own != 'flares';
   for (const b of $('sFlares').querySelectorAll('button')) { const F = FLARES[b.dataset.v], t = fmtDist((F[1] + F[2]) / 2), s = b.querySelector('small'); if (s.textContent != t) s.textContent = t }   // (in the units they like)
@@ -35,6 +35,12 @@ function modesUI(c, al) {
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub;
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';
+}
+/* It wakes: only waits up to half of the night's length are there (55b-mode-rules); says so when some are left out */
+function wakeUI(c) {
+  const L = wakesIn(setLen(c) * 60), g = $('sWake');
+  for (const b of g.querySelectorAll('button[data-v]')) b.hidden = !L.includes(+b.dataset.v);
+  $('wakeH').hidden = L.length == WAKES.length; pressed('sWake', setWake(c));
 }
 $('sMode').onclick = e => {
   const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
@@ -114,27 +120,27 @@ const presets = () => { const L = store.get('presets', []); return Array.isArray
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return s }
 function presetSum(s) {
   const M = MODES[s.mode] || MODES.classic, map = (MAP_TYPES[(s.opt || {}).map ?? 1] || [])[0];
-  const tg = ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '', mn = (s.mon || 1) == 1 ? 'one monster' : 'two monsters';
-  return [M.n, ownTxt(s), map, tg ? mn.replace('monster', tg + ' monster') : mn, (s.max || 8) + ' players'].filter(Boolean).join(' · ');
+  const tg = ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '', n = setMon(s);
+  return [M.n, ownTxt(s), map, monTxt(n, n ? tg : ''), (s.max || 8) + ' players'].filter(Boolean).join(' · ');
 }
 /* a setup as a picture: its land under its own moon and weather, its mode's symbol, and how many people and monsters */
 function presetCard(s, name) {
-  const o = s.opt || {}, M = MODES[s.mode] ? s.mode : 'classic', own = ownTxt(s), tg = ['Weak', '', 'Tough', 'Ridiculous'][o.tough ?? 1] || '', nm = s.mon == 2 ? 2 : 1;
+  const o = s.opt || {}, M = MODES[s.mode] ? s.mode : 'classic', own = ownTxt(s), tg = ['Weak', '', 'Tough', 'Ridiculous'][o.tough ?? 1] || '', nm = setMon(s);
   const c = el('span', 'pcd'), th = el('span', 'pth sky'), t = el('span', 'pct'), m = el('span', 'pcm'), w = el('span', 'pcw');
   th.dataset.d = o.dark ?? 1; th.dataset.w = o.wx | 0; th.innerHTML = skyArt(o.map ?? 1);
   m.innerHTML = artSvg(MODE_ART[M], 56, 36, 'ti'); m.append(el('span', null, M == 'obj' ? own : [MODES[M].n, own.replace(/ (?=min\b)/, '\u00a0')].filter(Boolean).join(', ')));
   const bit = (ic, x, say) => { const b = el('span'); b.innerHTML = ic; b.append(x); b.setAttribute('aria-label', say); w.append(b) };
   bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(s.max || 8), (s.max || 8) + ' players');
-  bit(artSvg(artMon(), 24, 24, 'pi').repeat(nm), tg, (nm == 1 ? 'one ' : 'two ') + (tg ? tg.toLowerCase() + ' ' : '') + (nm == 1 ? 'monster' : 'monsters'));
+  bit(nm ? artSvg(artMon(), 24, 24, 'pi').repeat(nm) : artSvg(ART_NOMON, 24, 24, 'pi'), nm ? tg : 'None', monTxt(nm, nm ? tg.toLowerCase() : ''));
   t.append(el('b', null, name), m, w); c.append(th, t); return c;
 }
 function presetLoad(p) {
   if (!LB.host) return;
-  const s = p.s || {};
+  const s = p.s || {}; mixKeep();
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKES.includes(+SET.wake)) SET.wake = 0;
-  SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = clamp(round(+SET.mon || 1), 1, MON_MAX); SET.pick = [];
+  SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.pick = [];
   if (LB.solo && SET.who == 'pick') SET.who = 'rand';
   SET.opt = {...SET_DEF.opt, ...amtUp({...(SET.opt && typeof SET.opt == 'object' ? SET.opt : {})})};
   svL(); toast('Loaded "' + limitText(p.n, TITLE_MAX) + '"');

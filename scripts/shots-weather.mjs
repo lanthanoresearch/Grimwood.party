@@ -14,7 +14,7 @@ p.setDefaultTimeout(600000);
 p.on('pageerror', e => { errs.push(e.message); console.error('pageerror: ' + e.message) });
 p.on('console', m => m.type() == 'error' && (errs.push(m.text()), console.error('console: ' + m.text().slice(0, 600))));
 await p.addInitScript(([seed, q]) => { window.__T = 1; try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} let s = seed | 0; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.random() * 256 | 0; return a } }, [+(process.env.SEED || 7), process.env.Q || 'med']);
-await p.goto('file://' + resolve('index.html'));
+await p.goto('file://' + resolve(process.env.HTML || 'index.html'));/* HTML: an older build, for before and after */
 await p.waitForFunction(() => window.__E, null, {timeout: 600000});
 await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
@@ -47,7 +47,9 @@ const FN = `(()=>{const g=(x,z,h=1.65)=>[x,terrainH(x,z)+h,z],near=f=>REGL.filte
   if(wx.bolt){delete WXN.force.fl;delete WXN.force.fa;WXN.bolts=[{t:t-(wx.bolt[2]??.0),d:wx.bolt[0],a:atan2(D[2],D[0])+wx.bolt[1],k:lerp(1.5,.3,pow(wx.bolt[0]/5200,.5)),n:1,g:.4,s:wx.bolt[3]??.37}]}
   for(const e of G.ents){e.ai=null;if(e!==me&&dist(e.pos,c)<60){e.pos=[c[0]+300,0,c[2]+300];e.pos[1]=terrainH(e.pos[0],e.pos[2])}e.wxw=null}
   const b=mode=='tp'?0:mode=='mon'?3.5:mode=='fp'?0:2.6,fx=c[0]-D[0]*b,fz=c[2]-D[2]*b;me.pos=[fx,mode=='fp'||pl=='roof'||pl=='inside'?c[1]-1.65:surf(fx,fz,c[1]),fz];me.vel=[0,0,0];IN.yaw=atan2(D[0],D[2]);IN.pitch=asin(D[1]);me.yaw=me.look=IN.yaw;Object.assign(CAMV,{bp:null,y:null,h:null,ho:null,dst:3});
-  if(me.mon){me.pow=mode=='mon'?1:0;me.eye=me.pow}else{me.lt={id:7777,k:'torch',fuel:TORCH_T,lit:mode=='tp'||mode=='fp'?1:0};me.tool=null;refreshHold(me)}
+  if(me.mon){me.pow=mode=='mon'?1:0;me.eye=me.pow}else{me.lt={id:7777,k:'torch',fuel:TORCH_T,lit:mode=='tp'||mode=='fp'?1:0};me.tool=null;me.nvg=null;
+   /* light: what they carry instead of the torch */if(wx.light){const k=wx.light;me.lt=k=='flash'||k=='torch'?{id:7778,k,fuel:9999,lit:1}:null;if(k=='nv')me.nvg={up:0}}refreshHold(me)}
+  /* other: somebody seven metres ahead, facing you with a light */if(wx.other){const e=G.ents.find(e=>!e.mon&&e!==me);e.pos=[c[0]+D[0]*7+D[2]*1.4,0,c[2]+D[2]*7-D[0]*1.4];e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.yaw=e.look=atan2(-D[0],-D[2]);e.lt={id:7779,k:wx.other,fuel:9999,lit:1};e.tool=null;refreshHold(e)}
   S.fp=mode=='fp';CAMV.force=mode=='eye'||mode=='mon'?[c,D,.62]:null;const n=WXN.now;Object.assign(n,WXN.force);WXD.g=null;WXD.S=null;WXD.open=canopyAt(c[0],c[2])};return 0})()`;
 let ready = '';
 async function view(n, role, pl, mode, wx, frames = 1, pit = null) {
@@ -67,6 +69,12 @@ if (process.env.PERF) {
   for (const [n, w] of [['dry', {}], ['rain', {r: .64, w: .32, wet: 1, f: .1}], ['storm', {r: 1, w: .95, wet: 1, s: 1, gust: 1}], ['fog', {f: 1, w: .07}], ['dry again', {}]]) {
     await E(`__pose('forest','eye',${JSON.stringify(w)},300);for(let i=0;i<3;i++){logic(1/30);draw(1/30)}0`);
     console.log(n, await E(`(()=>{const px=new Uint8Array(4),L=[];for(let i=0;i<7;i++){const t=performance.now();draw(1/30);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);L.push(performance.now()-t)}L.sort((a,b)=>a-b);return L[0].toFixed(0)+' ms best, '+L[3].toFixed(0)+' ms middle'})()`));
+  }
+  /* the drops and splashes alone (wxDraw), drawn again and again into the same picture; HTML=an older build to compare */
+  await E(`window.__wd=null;{const f=wxDraw;wxDraw=(...a)=>{window.__wd=a;f(...a)};window.__wf=f}0`);
+  for (const [pl, md, l] of [['forest', 'eye', 'none'], ['meadow', 'fp', 'none'], ['meadow', 'fp', 'flash'], ['trail', 'tp', 'torch']]) for (const [n, w] of [['rain', {r: .64, w: .32, wet: 1, f: .1}], ['storm', {r: 1, w: .95, wet: 1, s: 1, gust: 1}]]) {
+    await E(`__pose('${pl}','${md}',${JSON.stringify({...w, light: l})},300);for(let i=0;i<3;i++){logic(1/30);draw(1/30)}0`);
+    console.log('drops', pl, l, n, await E(`(()=>{const px=new Float32Array(4),L=[],R=__wd[1],run=k=>{gl.bindFramebuffer(gl.FRAMEBUFFER,R.f2);gl.viewport(0,0,R.w,R.h);const t=performance.now();for(let i=0;i<k;i++)__wf(...__wd);gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,px);return(performance.now()-t)/k};run(2);for(let i=0;i<15;i++)L.push(run(4));L.sort((a,b)=>a-b);return L[0].toFixed(2)+' ms best, '+L[7].toFixed(2)+' ms middle'})()`));
   }
   await b.close(); process.exit(0);
 }
@@ -116,6 +124,14 @@ await view('wet-after-tp', 'h', 'ground', 'tp', {wet: .9, w: .3, moon: .7});
 await view('seq-rain-tp', 'h', 'forest', 'tp', rain, 5);
 await view('mon-rain', 'm', 'forest', 'mon', rain);
 await view('mon-fog', 'm', 'forest', 'mon', {f: 1, w: .07});
+/* water, not white lines (owner msg 210): the same rain by every light, looking ahead, up, down, from the eyes and from outside */
+const lk = (n, pl, mode, w, pit, frames) => view('look-' + n, 'h', pl, mode, w, frames || 1, pit);
+for (const [wn, w] of [['rain', rain], ['storm', storm]]) for (const l of ['none', 'flash', 'torch', 'nv']) {
+  await lk(`${wn}-${l}-fp`, 'trail', 'fp', {...w, light: l}, -.05); await lk(`${wn}-${l}-open-fp`, 'meadow', 'fp', {...w, light: l}, 0);
+  await lk(`${wn}-${l}-up-fp`, 'meadow', 'fp', {...w, light: l}, 1.2); await lk(`${wn}-${l}-down-fp`, 'ground', 'fp', {...w, light: l}, -.75); await lk(`${wn}-${l}-tp`, 'trail', 'tp', {...w, light: l}, -.1);
+}
+await lk('rain-toward-tp', 'meadow', 'tp', {...rain, light: 'none', other: 'flash'}, 0); await lk('rain-camp-tp', 'meadow', 'tp', {...rain, light: 'none', other: 'torch'}, 0);
+await lk('rain-moon-tp', 'meadow', 'tp', {...rain, light: 'none', moon: .9}, 0); await lk('storm-lightning-fp', 'meadow', 'fp', {...strike, light: 'none'}, .05);
 await view('rain-inside-up-fp', 'h', 'inside', 'fp', rain, 1, .5);
 await view('mist-lake-eye', 'h', 'lake', 'eye', {f: .35, w: .1, moon: .8});
 /* the same spot with no light, a flashlight and a torch: `lights` prints the brightness of the picture and of the ground in

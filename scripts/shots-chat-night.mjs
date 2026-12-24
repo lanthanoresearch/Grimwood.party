@@ -4,7 +4,7 @@
 //   - leaving and coming back: out of focus keeps the audio clock running for voice; hidden stops it; back on the
 //     pause screen voice runs again while the game stays silent (checked, and logged)
 //   - the pause screen with the Chat and mic dock
-//   - the People tab of someone under 18 (Block and Report in plain sight), and a voice connection that failed
+//   - a voice connection that failed; no panel under 18
 // Usage: node scripts/build.mjs && node scripts/shots-chat-night.mjs   -> .shots-chat/night-*.png
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -101,14 +101,8 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['side', 
   ok(/Could not connect/.test(await E(`$('chPB').textContent`)) && /Voice could not reach Hollis/.test(await E(`$('chPB').textContent`)), tag + ': the Voice tab says the connection failed, and why');
   await E(`chpClose();VC.peers.clear();VC.fail={};0`);
 
-  /* ---- someone under 18: People, with Block and Report ---- */
-  await E(`AGE.v='m';AGE.at='2031-04-01';VC.live=false;chatAgeChanged();chpShow('voice');0`);
-  await p.waitForTimeout(400); await shot('4-minor-people');
-  const txt = await E(`$('chP').textContent`);
-  ok(/People/.test(txt) && (await E(`$('chPB').querySelectorAll('.chpr.min').length`)) == 2 && /Report/.test(txt) && /Block/.test(txt), tag + ': a minor sees People with Block and Report for each person');
-  await E(`chpShow('game');0`); await p.waitForTimeout(300); await shot('5-minor-game');
-  ok(/in People/.test(await E(`$('chPB').textContent`)), tag + ': This game points a minor to People');
-  await E(`chpClose();0`);
+  /* ---- under 18 there is no panel at all (more in test-young-page.mjs) ---- */
+  await E(`ageSet('m');VC.live=false;chpShow('voice');0`); ok(await E(`$('chP').hidden&&$('chDock').hidden`), tag + ': no chat panel for someone under 18');
   if (errs.length) { console.log(errs); fails++ }
   await ctx.close();
 }
