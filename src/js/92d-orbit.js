@@ -157,7 +157,14 @@ const specFade = () => 1 - smooth(0, .35, OC.blink || 0) * .9;
 /* the edges of the screen, on touch */
 { const mk = (id, n, label) => { const b = el('button', 'edgeb'); b.id = id; b.type = 'button'; b.hidden = true; b.setAttribute('aria-label', label); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (n < 0 ? 'M15 4 7 12l8 8' : 'M9 4l8 8-8 8') + '"/></svg>'; b.onclick = () => specGo(n); document.body.append(b) };
   mk('spP', -1, 'The one before'); mk('spN', 1, 'The next one') }
-function specHud() { const on = TOUCH && watching() && !paused && $('phP').hidden && !(CAMV.who == G.me.id && G.me.deadT < 9 && rimOver(G.me.pos))/* (nothing over that view while it lasts: 21c) */; for (const id of ['spP', 'spN']) if ($(id).hidden == on) $(id).hidden = !on }
+/* the name of whoever you are watching, and nothing about how they are (owner message 178: they may be playing dead) */
+{ const n = el('div'); n.id = 'spName'; n.hidden = true; document.body.append(n) }
+function specName() {
+  const e = watching() && !paused && CAMV.who != null && CAMV.who != G.me.id && G.ents.find(x => x.id == CAMV.who);
+  const t = !e ? '' : e.mon && (e.ai || !e.own) ? monName(e.skin || 0, 2) : cleanName(e.name) || 'Someone', n = $('spName');
+  if (n.textContent != t) n.textContent = t; if (n.hidden == !!t) n.hidden = !t;
+}
+function specHud() { specName(); const on = TOUCH && watching() && !paused && $('phP').hidden && !(CAMV.who == G.me.id && G.me.deadT < 9 && rimOver(G.me.pos))/* (nothing over that view while it lasts: 21c) */; for (const id of ['spP', 'spN']) if ($(id).hidden == on) $(id).hidden = !on }
 addEventListener('keydown', e => {
   if (!watching() || paused || uiBlocked() || typing(e.target) || e.repeat || e.ctrlKey || e.metaKey) return;
   const n = e.code == 'ArrowRight' || e.code == S.keys.right ? 1 : e.code == 'ArrowLeft' || e.code == S.keys.left ? -1 : 0;

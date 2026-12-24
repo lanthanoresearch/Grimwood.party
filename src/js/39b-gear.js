@@ -141,18 +141,24 @@ const GUNS = {revolver: {cap: 6, one: 'round', many: 'rounds'}, shotgun: {cap: 2
    unfolds into a person-sized foil figure and warms up: to heat sight it is a person standing there, and an AI monster
    goes for it until it gets close enough to see what it is. It cools after a minute and a half. */
 const AMMO_FOR = {rounds: 'revolver', shells: 'shotgun'}, PK_OF = {revolver: 'rv', shotgun: 'sg', rounds: 'rv', shells: 'sg'};
-const PK_MAX = {med: 2, rv: 24, sg: 12, tq: 2};
+const PK_MAX = {med: 2, rv: 6, sg: 2, tq: 2};
 const AMMO_N = {rounds: [0, 3, 6, 12], shells: [0, 2, 4, 8]};   // a box, by the host's Ammunition setting
 const pkOf = e => e.pk || (e.pk = {med: 0, rv: 0, sg: 0, tq: 0});
 /* (39c amounts: None is none at all, also in the guns that lie about; otherwise a box is a normal one) */
 const ammoOf = o => amtOn(o) ? amtLv(o, 'na') ? 2 : 0 : clamp((o && o.ammo) ?? 2, 0, 3);
+/* the gun of yours that takes these, in your hands or on your back */
+const gunFor = (e, gun) => e.tool && e.tool.k == gun ? e.tool : e.back && e.back.k == gun ? e.back : null;
+/* nobody carries more than one filling of a gun (owner message 178): 6 rounds, 2 shells, in the gun and the pouch together */
+function ammoRoom(e, k) { const gun = k == 'rv' ? 'revolver' : 'shotgun', g = gunFor(e, gun); return max(0, GUNS[gun].cap - (g ? g.ammo | 0 : 0) - pkOf(e)[k]) }
 /* nothing more of it fits (the take is not offered) */
-function beltFull(e, it) { const k = it.k == 'med' ? 'med' : AMMO_FOR[it.k] ? PK_OF[it.k] : null; return !!k && pkOf(e)[k] >= PK_MAX[k] }
+function beltFull(e, it) { if (it.k == 'med') return pkOf(e).med >= PK_MAX.med; return !!AMMO_FOR[it.k] && ammoRoom(e, PK_OF[it.k]) <= 0 }
 function beltTake(e, it) {
   const p = pkOf(e);
   if (it.k == 'med') { p.med = min(PK_MAX.med, p.med + 1); return true }
-  if (AMMO_FOR[it.k]) {/* what does not fit stays where it lies */
-    const k = PK_OF[it.k], n = it.n ?? AMMO_N[it.k][2], t = min(n, max(0, PK_MAX[k] - p[k])); p[k] += t;
+  if (AMMO_FOR[it.k]) {/* straight into the gun if you have it; what does not fit stays where it lies */
+    const k = PK_OF[it.k], n = it.n ?? AMMO_N[it.k][2], t = min(n, ammoRoom(e, k)), g = gunFor(e, AMMO_FOR[it.k]);
+    if (g) g.ammo = (g.ammo | 0) + t; else p[k] += t;
+    if (g && t) emit('snd', {n: 'load', p: e.pos, id: e.id});
     if (n > t) { it.n = n - t; G.items.push(it); G.dirty.set(it.id, it) } return true;
   }
   return false;
@@ -164,6 +170,8 @@ const takeTxt = it => AMMO_FOR[it.k] ? 'Take ' + (it.n ?? 0) + ' ' + GUNS[AMMO_F
 /* each step, for a person: a gun in their hands loads itself from the pouch */
 function gearStep(e, dt) {
   const t = e.tool, g = t && GUNS[t.k], p = e.pk;
+  /* a loaded gun picked up with rounds already in the pouch: what is over one filling is not carried */
+  if (p) for (const k of ['rv', 'sg']) if (p[k] > 0) { const gun = k == 'rv' ? 'revolver' : 'shotgun', w = gunFor(e, gun); p[k] = min(p[k], max(0, GUNS[gun].cap - (w ? w.ammo | 0 : 0))) }
   if (g && p && (t.ammo | 0) < g.cap && p[PK_OF[t.k]] > 0 && canUse(e) && !e.act && !e.aim && !(e.anim && e.anim.n == 'shot') && G.t - (e.shotT ?? -9) > 1) {
     e.rl = (e.rl || 0) + dt * handsOf(e);
     if (e.rl >= (t.k == 'shotgun' ? .7 : .45)) { e.rl = 0; t.ammo = (t.ammo | 0) + 1; p[PK_OF[t.k]]--; emit('snd', {n: 'load', p: e.pos, id: e.id}) }

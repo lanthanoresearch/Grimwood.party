@@ -57,13 +57,28 @@ function keptSink(e) {
 const kMM = v => round(v * 1e3);
 /* bones of a torn-off part that are worth writing down: [bone, bone] */
 const KEPT_GIB = {head: [4, 17], 0: [6, 7], 1: [9, 10], 2: [12, 13], 3: [15, 16]};
+/* a fallen body's 22 joints, in mm from p (in the rig's own scale, as the ragdoll keeps them); 0 for one with none */
+function bodyJoints(e, p) {
+  const r = e.rig && e.rig.rag; if (!r) return 0;
+  const k = e.rig.k || 1, b = [];
+  for (const q of RAGK) for (let i = 0; i < 3; i++) b.push(kMM(r.p[q][i] - p[i] / k));
+  return b;
+}
+/* cut limbs and heads where they lie */
+function gibsPack() {
+  /* (the bones carry the person's height as a scale: taken out here, put back in keptThings) */
+  const quat = (B, b) => { const o = b * 16, l = hypot(B[o], B[o + 1], B[o + 2]) || 1; return m3q([B[o], B[o + 1], B[o + 2], B[o + 4], B[o + 5], B[o + 6], B[o + 8], B[o + 9], B[o + 10]].map(v => v / l)).map(kMM) };
+  return G.gibs.filter(g => g.it && KEPT_GIB[g.gib == 'head' ? 'head' : g.only]).map(g => {
+    const k = g.gib == 'head' ? 'head' : g.only, own = G.ents.find(e => e.ap === g.ap), B = g.rig.B;
+    return [own ? own.id : 0, k, ...v2(g.pos), ...KEPT_GIB[k].flatMap(b => [...quat(B, b), ...[0, 1, 2].map(i => kMM(B[b * 16 + 12 + i] - r2(g.pos[i])))])];
+  });
+}
 function keptPack() {
   const rows = new Set([...(G.R || RS.R || {P: []}).P.map(p => p.id)]);
   const E = G.ents.filter(e => !e.out).map(e => {
     const l = e.end && alive(e) ? e.end : {p: e.pos, y: e.yaw}, o = {i: e.id, s: e.state, p: v2(l.p), y: r2(l.y)}, put = (k, v) => { if (v) o[k] = v };
     const r = e.rig.rag;
-    /* the 22 joints, in mm from where they are (in the rig's own scale, as the ragdoll keeps them) */
-    if (r && e.state != 'ok' && e.state != 'crawl') { const k = e.rig.k || 1, b = o.b = []; for (const q of RAGK) for (let i = 0; i < 3; i++) b.push(kMM(r.p[q][i] - o.p[i] / k)) }
+    if (r && e.state != 'ok' && e.state != 'crawl') o.b = bodyJoints(e, o.p);
     put('go', r2(e.gore || 0)); put('tl', itWire(e.tool));
     if (e.mon) { o.m = 1; put('sk', e.skin); o.f = round(e.life); o.ml = e.maxLife; if (e.state == 'tree') Object.assign(o, {tree: e.tree, tr: e.tr, cl: e.climb, cp: e.cp, ta: e.ta}); return o }
     o.lb = e.limb.map(v => v ? 1 : 0); o.w = e.wound.map(r2); o.bk = e.brk.map(v => v ? 1 : 0); o.f = round(e.life);
@@ -72,12 +87,7 @@ function keptPack() {
     if (!rows.has(e.id)) o.x = {n: e.name, ap: e.ap};
     return o;
   });
-  /* (the bones carry the person's height as a scale: taken out here, put back in keptThings) */
-  const quat = (B, b) => { const o = b * 16, l = hypot(B[o], B[o + 1], B[o + 2]) || 1; return m3q([B[o], B[o + 1], B[o + 2], B[o + 4], B[o + 5], B[o + 6], B[o + 8], B[o + 9], B[o + 10]].map(v => v / l)).map(kMM) };
-  const P = G.gibs.filter(g => g.it && KEPT_GIB[g.gib == 'head' ? 'head' : g.only]).map(g => {
-    const k = g.gib == 'head' ? 'head' : g.only, own = G.ents.find(e => e.ap === g.ap), B = g.rig.B;
-    return [own ? own.id : 0, k, ...v2(g.pos), ...KEPT_GIB[k].flatMap(b => [...quat(B, b), ...[0, 1, 2].map(i => kMM(B[b * 16 + 12 + i] - r2(g.pos[i])))])];
-  });
+  const P = gibsPack();
   return {v: 1, at: (G.R || RS.R || {}).at, t: round(G.t), E, P, B: G.blood.map(b => [...v2(b.p), r2(b.r * (1 - .95 * (b.ws || 0)))])/* what the rain has washed away is gone (31b) */.filter(b => b[3] > .02).slice(-90), D: [...(G.chg || [])].map(([i, v]) => [i, v ? (({v: _, ...o}) => o)(itWire(v)) : null]), R: [...GONE], C: campsLit()};
 }
 /* once, to everyone in the game */
@@ -124,19 +134,24 @@ function keptLay(e, o) {
   e.pos = [...o.p]; e.vel = [0, 0, 0]; e.gore = o.go || 0; e.anim = null;
   if (o.lb) { e.limb = [...o.lb]; e.brk = [...o.bk]; e.wound = [...o.w]; e.cut = o.lb.map(v => v ? 0 : 1); e.headless = o.hl || 0; e.torn = o.to || null; if (e.torn) e.tornG = 1 }
   if (!o.b) { if (moved) keptStand(e, o.y); return }
-  e.state = o.s; const g = e.rig;
+  e.state = o.s; bodyLay(e, o.p, o.b);
+  e.brA = 0;   // (no breath in it yet: keptBreath)
+  e.kept = 1;
+  /* its place is where it lies: what a camera, a light or a mark on the map goes by */
+  const c = e.rig.w.pel; if (c && e.state == 'dead') e.pos = [c[0], min(c[1], max(o.p[1], surf(c[0], c[2], c[1] + .3))), c[2]];
+}
+/* a body laid exactly as joints say, asleep: nothing falls again */
+function bodyLay(e, p, b) {
+  const st = e.state, g = e.rig;
   /* a rig that has never been posed: stand it up once, the ragdoll needs the scale and the joints to start from */
-  if (!g.P.pel || g.first) { e.state = 'ok'; for (let i = 0; i < 2; i++) g.update(e, .033, surf); e.state = o.s }
+  if (!g.P.pel || g.first) { e.state = 'ok'; for (let i = 0; i < 2; i++) g.update(e, .033, surf); e.state = st }
   const k = g.k || 1;
   if (!g.rag) g.ragStart({pos: mul(e.pos, 1 / k), vel: [0, 0, 0]});
   const r = g.rag; let i = 0;
-  for (const q of RAGK) { const a = [0, 1, 2].map(j => o.p[j] / k + o.b[i++] / 1e3); r.p[q] = a; r.o[q] = [...a]; r.pp[q] = [...a] }
-  e.brA = 0;   // (no breath in it yet: keptBreath)
+  for (const q of RAGK) { const a = [0, 1, 2].map(j => p[j] / k + b[i++] / 1e3); r.p[q] = a; r.o[q] = [...a]; r.pp[q] = [...a] }
   r.sleep = 1; r.still = 9; r.calm = 1; g.mix = 0; g.first = 0; g.clk = 0; g.ws = null;
-  e.deadT = 20; e.frozen = 1; e.kept = 1;
+  e.deadT = 20; e.frozen = 1;
   keptPose(e); for (let n = 0; n < 12; n++) keptPose(e, .1);   // (the fingers ease into their curl)
-  /* its place is where it lies: what a camera, a light or a mark on the map goes by */
-  const c = g.w.pel; if (c && e.state == 'dead') e.pos = [c[0], min(c[1], max(o.p[1], surf(c[0], c[2], c[1] + .3))), c[2]];
 }
 /* the bones from the joints as they are, with no physics in between (41 ragStep would start the water pushing again) */
 function keptPose(e, dt = .033) { const g = e.rig; g.ragStep = g.ragWrite; try { g.update(e, dt, surf) } finally { delete g.ragStep } }

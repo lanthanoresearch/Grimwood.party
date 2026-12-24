@@ -68,7 +68,7 @@ E(`(()=>{const h=G.me;h.ap=cleanAp({...h.ap,st:5});giveStartKit(h,{});const it={
 const p0 = J(`[G.me.pk.rv,G.me.tool.ammo]`);
 S.step(150);
 const p1 = J(`[G.me.pk.rv,G.me.tool.ammo]`);
-check(p0[0] == 12 && p0[1] == 0, 'rounds go to the belt pouch, not the hands');
+check(p0[0] + p0[1] == 6, 'a box of 12 rounds: only one filling of the revolver is taken ' + JSON.stringify(p0));
 check(p1[1] == 6 && p1[0] == 6, `the revolver loads itself up to 6 and no more (${p1[1]} loaded, ${p1[0]} left)`);
 const shot = J(`(()=>{const h=G.me;fire(h);return h.tool.ammo})()`);
 check(shot == 5, 'a shot uses one round');
@@ -114,9 +114,12 @@ check(world[0].rounds + world[0].shells == 0 && world[0].gun == 0, 'Ammunition: 
 check(world[1].rounds > 0 && world[1].shells > 0 && world[1].med > 0, 'Normal puts rounds, shells and first-aid kits in the woods');
 check(world[2].rounds + world[2].shells > world[1].rounds + world[1].shells, 'Plenty puts more');
 /* a box that does not fit whole: what is over stays where it lies, not one round more or less */
-const over = J(`(()=>{const h=G.me,p=pkOf(h),was=p.sg,I=G.items;p.sg=PK_MAX.sg-3;const it={id:G.nid++,k:'shells',n:8,p:[...h.pos]};G.items=[...I,it];takeItem(h,it);
-  const r={got:p.sg-(PK_MAX.sg-3),left:G.items.includes(it)?it.n:0,sent:G.dirty.get(it.id)===it,full:beltFull(h,it)};p.sg=5;takeItem(h,it);r.then=p.sg;r.gone=!G.items.includes(it)&&G.dirty.get(it.id)===null;G.items=I;p.sg=was;return r})()`);
-check(over.got == 3 && over.left == 5 && over.sent && over.full && over.then == 10 && over.gone, 'a box of 8 shells with room for 3: take 3, the other 5 stay lying there ' + JSON.stringify(over));
+const over = J(`(()=>{const h=G.me,p=pkOf(h),was=p.sg,tool=h.tool,back=h.back,I=G.items;h.tool=h.back=null;p.sg=0;const it={id:G.nid++,k:'shells',n:8,p:[...h.pos]};G.items=[...I,it];takeItem(h,it);
+  const r={got:p.sg,left:G.items.includes(it)?it.n:0,sent:G.dirty.get(it.id)===it,full:beltFull(h,it)};
+  /* with the gun in hand, the shells go straight into it */
+  p.sg=0;h.tool={id:G.nid++,k:'shotgun',ammo:1};takeItem(h,it);r.gun=h.tool.ammo;r.pouch=p.sg;r.rest=G.items.includes(it)?it.n:0;h.tool=tool;h.back=back;G.items=I;p.sg=was;return r})()`);
+check(over.got == 2 && over.left == 6 && over.sent && over.full, 'a box of 8 shells: take 2, the other 6 stay lying there ' + JSON.stringify(over));
+check(over.gun == 2 && over.pouch == 0 && over.rest == 5, 'found shells fill the gun, never above 2 ' + JSON.stringify(over));
 
 /* --- 9. the monster's heat sight can be switched off --- */
 const mnv = J(`(()=>{const m=monsters()[0];m.pow=0;m.ai=null;setState(m,'ok');/* (it may have been knocked down in the tests before) */G.setup.opt={...G.setup.opt,mnv:false};const I={...IDLE,q:1};simStep(1/30,{[m.id]:I});const off=m.pow;G.setup.opt.mnv=true;m.pow=0;setState(m,'ok');simStep(1/30,{[m.id]:{...IDLE,q:1}});return[off,m.pow]})()`);
