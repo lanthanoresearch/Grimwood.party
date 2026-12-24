@@ -6,6 +6,15 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24b', date: '2026-12-24', title: 'A real car, a real tent, and places to hide', items: [
+    'The old cars are cars now: rust over old paint, seats, a wheel, a door hanging open. Shoot or throw through the windows.',
+    'The tent is cloth on poles. Run into it and it caves in and takes you down with it. The monster walks it flat.',
+    'Crawl into a tent at the front and lie low. A tent that only caved in can be put up again: hold Use.',
+    'Hide under more: beds, tables, benches and picnic tables. You need to lie down, and there has to be room.',
+    'Cabins have an outhouse and a wood pile, and some a well; barns have hay and a paddock. The outhouse is open: go in, sit down.',
+    'Lying down, your head and feet no longer go through walls and things, and you no longer see the inside of your own coat.',
+    'What covers you really hides you: the monster cannot see through boards, walls or a tent. It can still hear you.'
+  ]},
   {id: '2026-12-24', date: '2026-12-24', title: 'Setting up a game, and Quick build', items: [
     'Setting up a game is all buttons with pictures now: lands, modes, weather, things to find. No more arrows.',
     'Customize shows your person and the sliders first. One button, Quick build, makes a whole person at once.',

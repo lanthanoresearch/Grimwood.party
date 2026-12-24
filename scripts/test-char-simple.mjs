@@ -85,8 +85,9 @@ if (want('ways')) {
   await p.keyboard.press('Escape'); ok(await T() == 'Quick build', 'Escape goes one step back'); await p.keyboard.press('Escape'); await same(S, 'Escape twice');
   ok(await E(`!$('cust').hidden`), 'and the character screen is still there');
   /* keyboard only */
-  await open(); await waited(); await p.keyboard.press('Enter'); await p.keyboard.press('ArrowRight'); ok(await E(`document.activeElement.textContent=='Man'`), 'arrow keys move between the answers'); await waited(); await p.keyboard.press('Enter');
-  ok(await T() == 'How tall?' && await E(`QB.A.who==1`), 'Enter answers'); await p.keyboard.press('Escape'); ok(await T() == 'Who?' && await E(`document.activeElement.textContent=='Man'`), 'one back, on the answer given before');
+  const focus = () => p.waitForFunction(() => !!(document.activeElement && document.activeElement.closest('.qbc')));   /* (a busy machine takes a moment to put it there) */
+  await open(); await focus(); await waited(); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.activeElement.textContent == 'Woman'); await p.keyboard.press('ArrowRight'); ok(await E(`document.activeElement.textContent=='Man'`), 'arrow keys move between the answers'); await waited(); await p.keyboard.press('Enter');
+  ok(await T() == 'How tall?' && await E(`QB.A.who==1`), 'Enter answers'); await focus(); await p.keyboard.press('Escape'); ok(await T() == 'Who?' && await E(`document.activeElement.textContent=='Man'`), 'one back, on the answer given before');
   await E(`dlgCancel();dlgCancel();0`); await same(S, 'out again');
   /* the browser's Back */
   await open(); await card(0); await card(0); await p.waitForTimeout(400); const back = async () => { await p.waitForFunction(() => window.__E('NAV.on&&!NAV.self')); await p.evaluate(() => history.back()); await p.waitForTimeout(500) };

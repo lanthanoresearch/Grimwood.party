@@ -57,7 +57,7 @@ vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}${WIND}
 void main(){vec3 s=iS.xyz;if(uFR>0.)s*=smoothstep(uFR,uFR*.78,distance(iP.xyz,uCam));vec3 l=aP*s;vec3 P=iP.xyz+qr(iQ,l);vN=qr(iQ,normalize(aN/s));float sw=aE.y;
  if(sw>0.)P=wind(P,sw*(1.+uTreeS*l.y*.06),l.y);if(uTreeS>0.){float g=gust(iP.xz),b=l.y*l.y*.0011*g;P.xz+=uWd.xy*b*(.62+.62*sin(uTime*(.75+iS.w*.3)+iS.w*9.))+vec2(-uWd.y,uWd.x)*b*.35*cos(uTime*(.66+iS.w*.25)+iS.w*7.);}
  if(uBend>0&&sw>0.)for(int i=0;i<8;i++){vec3 d=P-uCh[i].xyz;d.y*=.6;float q=dot(d,d),r=uCh[i].w;if(q<r*r){float k=1.-sqrt(q)/r;P.xz+=normalize(d.xz+1e-3)*k*.5*sw;P.y-=k*k*.45*sw*min(1.,l.y*2.);}}
- vP=P;vU=aU;vE=vec4(aE.z*255.,aE.w,0,0);vA=vec2(aE.x,l.y);vS=iS.w;gl_Position=uVP*vec4(P,1.);}`;
+ vP=P;vU=aU;vE=vec4(floor(aE.z*255.+.5)/* (a card may make 12.000001 of 12) */,aE.w,0,0);vA=vec2(aE.x,l.y);vS=iS.w;gl_Position=uVP*vec4(P,1.);}`;
 const SFS=`${RIM_GLSL}in vec3 vP,vN;in vec2 vU;flat in vec4 vE;in vec2 vA;flat in float vS;uniform sampler2DArray uA,uN;uniform sampler2D uNo;uniform float uMoss,uMs,uFl;uniform vec4 uBl[8],uSee;uniform vec3 uSeeK;uniform int uBlN;
 #ifdef BAKE
 layout(location=0)out vec4 o;layout(location=1)out vec4 o1;
@@ -104,7 +104,11 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5;/* 33 cor
    #endif
  #endif
    alb*=.7+.45*fract(vS*7.3);{float gr=dot(alb,vec3(.3,.5,.2));alb=mix(vec3(gr),alb,l>14.?.8:.62);}R=.62;sp=.05;}
-  else{R=ly==2.?.72:.86;if(ly<1.5)alb*=.62;if(ly==20.)alb*=.62;if(ly==14.)alb*=.24;if(ly==13.)alb*=.8;ao*=n.a;sp=ly==12.?.12:.05;}
+  else{R=ly==2.?.72:.86;if(ly<1.5)alb*=.62;if(ly==20.)alb*=.62;if(ly==14.)alb*=.24;if(ly==13.)alb*=.8;ao*=n.a;sp=ly==12.?.12:.05;
+   if(l<28.5&&l>27.5&&vE.y>.5){/* canvas (the tent, 88f): each its own colour, stained from the ground up, faded on the ridge */float k=texture(uNo,vU*.33+vS*3.).r,h=fract(vS*7.3);vec3 pc=h<.34?vec3(.105,.115,.062):h<.62?vec3(.19,.155,.095):h<.82?vec3(.20,.082,.03):vec3(.075,.10,.12);
+    alb=pc*(.72+.5*k)*(.93+.14*step(.5,fract(vU.x*46.))*step(.5,fract(vU.y*46.)));alb*=mix(.5,1.,smoothstep(0.,.34,vA.y+(k-.5)*.4));n.xy=mix(n.xy,vec2(.5),.75);R=.92;sp=.03;}
+   if(ly==12.&&vE.y>.5){/* old paint over the rust (the car, 02c): each car its own colour, flaking from below and along the edges, chalky from the sun */float k=texture(uNo,vU*.62+vS*3.1).r*.6+texture(uNo,vU*2.3+vS).g*.4,h=fract(vS*5.7);vec3 pc=h<.26?vec3(.135,.17,.165):h<.5?vec3(.20,.185,.145):h<.72?vec3(.16,.052,.036):h<.88?vec3(.072,.098,.135):vec3(.11,.13,.082);
+    float e=k+min(.13,(vA.y-.62)*.3),q=smoothstep(.485,.525,e),ru=dot(alb,vec3(.4,.45,.15));/* bare metal has gone to rust, dark and pitted; lighter where the paint has just let go */alb=vec3(.215,.088,.036)*(.42+2.8*ru)*mix(.62,1.2,smoothstep(.36,.485,e));alb=mix(alb,pc*(.72+.5*texture(uNo,vU*.21+vS*7.).b),q);R=mix(.86,.5,q);sp=mix(.06,.2,q);n.xy=mix(n.xy,vec2(.5),q*.8);}}
   N=pn3(N,vP,u,vec3(n.xy*2.-1.,1.)*vec3(fo?.5:1.1,fo?.5:1.1,1.));
   if(uKp>0.&&l==2.)alb*=vec3(.44,.42,.38);/* a stone to hold: earth on it, not washed white by the rain */
   if(uMs>0.)alb*=l==16.?.56:l==13.?.76:1.;/* (old boards and barkless trunks by the water: grey and damp, not bleached; sawn ones a little: by a torch they were the palest thing in the picture) */
@@ -315,7 +319,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  rk.forEach((a,i)=>a&&list(MS.rock[i>>1][i&1],pr(a)));rs.forEach((a,i)=>a&&list(MS.rock[i][1],pr(a),{sh:1}));rt.forEach((a,i)=>a&&list(MS.rock[i][1],pr(a),{ts:1}));list(MS.log[0],pl(lg));list(MS.log[1],pl(ls),{sh:1});list(MS.log[1],pl(lt),{ts:1});
  const lb=[],lbT=[];for(const c of vis)if(c.d<130)for(const b of c.limbs)if(hypot(b.x-cam[0],b.z-cam[2])<75)lb.push(b);if(tp)for(const c of near)for(const b of c.limbs)if(hypot(b.x-tp[0],b.z-tp[2])<14)lbT.push(b);const pb=a=>()=>{for(const b of a)push(b.x,b.y,b.z,1,qY(b.a-PI/2),b.l,2.1,b.l,frac(b.x))};list(MS.limb,pb(lb));list(MS.limb,pb(lbT),{ts:1});
  /* structures & items */
- for(const r of REGL)if(r.S){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<Q.R&&inFr(fr,r.x,r.h+3,r.z,10))list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2));if(!bk&&hypot(r.x-sunFoc[0],r.z-sunFoc[2])<55)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2),{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2),{ts:1})}
+ tentsFrame(cam,min(.05,max(0,T0-(tentsFrame.t??T0))));tentsFrame.t=T0;for(const r of REGL)if(r.S){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<Q.R&&inFr(fr,r.x,r.h+3,r.z,10))list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)));if(!bk&&hypot(r.x-sunFoc[0],r.z-sunFoc[2])<55)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)),{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)),{ts:1});if(r.ct&&r.ct.m&&d<Q.R){const m=r.ct.m,P=()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7));if(inFr(fr,r.x,r.h+1,r.z,4))list(m,P);if(d<55)list(m,P,{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(m,P,{ts:1})}}
  for(const p of S.props){if(dist2(p.p,S.focus)<30)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{sh:1});if(inFr(fr,p.p[0],p.p[1],p.p[2],1.6)){list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{it:1/* no moss grows on what is carried, and it is lit as people are (uKp) */});if(tp&&p.ts&&dist(p.p,tp)<12)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{ts:1})}}
  try{worldBatches(S,cam,fr,vis,near,list,bk,tp)}catch(x){oops('world batches',x)}
  /* undergrowth */

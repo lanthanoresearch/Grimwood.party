@@ -258,6 +258,8 @@ function fieldUI(f) {
     const B = opts.map((n, i) => { const b = el('button', null, n); b.setAttribute('role', 'radio'); b.onclick = () => set(i); w.append(b); return b });
     r.append(w);
     /* (ok: which of them go with this body; the others are not there to pick) */
+    /* what only a man's or a woman's body has stands in a line of its own at the end, so the rest stays where it is when the body changes */
+    if (f.ok) { const own = el('div', 'chips'); own.style.flexBasis = '100%'; B.forEach((b, i) => { if (!f.ok({sx: 0}, i) || !f.ok({sx: 1}, i)) own.append(b) }); w.append(own) }
     UPD.push(() => { const v = ME.ap[f.k]; B.forEach((b, i) => { b.setAttribute('aria-checked', i == v); if (f.ok) b.hidden = !f.ok(ME.ap, i) }); val.textContent = '' });
   }
   if (f.when) UPD.push(() => { const off = !visible(f); r.classList.toggle('off', off); r.inert = off; if (off) val.textContent = OFF_WHY[f.k] || '' });

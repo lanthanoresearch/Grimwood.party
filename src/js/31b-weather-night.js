@@ -165,7 +165,7 @@ function wxGust(x, z) {
 
 /* ---- roofs: nothing is wet, and no rain falls, under one ---- */
 /* a roof is a ridge: [structure, half width, half length, height at the walls, height at the ridge] */
-function wxRoofOf(r) { const H = HOUSE[r.t]; return H ? [H.w, H.l, r.h + H.h, r.h + H.top] : r.t == 'camp' ? [1.15, 1.25, r.h + .07, r.h + 1.45] : null }
+function wxRoofOf(r) { const H = HOUSE[r.t]; return H ? [H.w, H.l, r.h + H.h, r.h + H.top] : r.t == 'camp' && tentUp(r) ? [1.15, 1.25, r.h + .07, r.h + 1.45] : null }
 /* how far a drop drifts down the wind for each metre it falls (31c draws them so) */
 const wxLean = (x, z) => min(1.6, wxGust(x, z)) * 3.4 / 8.6;
 const wxGapsOf = r => r.t == 'cabin' ? CABIN_ROOF : null;
