@@ -24,6 +24,7 @@
 2a'''. **Dry under a roof** (msg 267): no rain, drops, splashes or wet floor inside a building, tent, car, silo or stand, but through a hole in
    the roof it falls just there.
 2a''''. **Voices** (msg 268): louder close by, fading with distance, and heard from farther off.
+2a'''''. **Animals** (msg 269): no shimmer or glow on deer and the others; they let you come closer before they run.
 2b. **Months of the year and a real winter** (msgs 138, 255, 257), right after the weapons: a month chosen or by the real date, bare
    trees, snow in places with tracks, ice, cold only then. Built in part on stream seasons.
    The cold shows itself without words and without blood: frost creeping in, breath, shivering (msg 258). Summer has none of it, ever.
