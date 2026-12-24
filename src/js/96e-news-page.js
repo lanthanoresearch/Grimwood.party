@@ -49,7 +49,8 @@ function newsOpen(was) {
   $('news').hidden = false;
   $('newsL').scrollTop = 0;
   newsMarkSeen();
-  if (DEV != 'touch') setTimeout(() => $('bNewsX').focus({preventScroll: true}), 30);
+  /* at once, or a quick press lands on something else first; and again if whatever closed just now took it back */
+  if (DEV != 'touch') { const f = () => $('news').hidden || $('news').contains(document.activeElement) || $('bNewsX').focus({preventScroll: true}); f(); setTimeout(f, 30) }
 }
 function newsClose() {
   if ($('news').hidden) return;
