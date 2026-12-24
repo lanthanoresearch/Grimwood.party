@@ -22,12 +22,15 @@ await E(`__end.make({})`); await E(`__end.over('dawn')`); for (let i = 0; i < 60
 for (let i = 0; i < 400 && !await E('!!NMAP.land'); i++) await wait(50);
 await E('$("enM").classList.contains("in")'); await run(40); await wait(1300);
 ok(await mode() == 'map-1', 'the map is first'); ok(await E('endHidden()'), 'nothing is drawn under the map');
-const box = await E(`JSON.stringify([...document.querySelectorAll('.enm')].map(b=>{const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width]}))`).then(JSON.parse);
-ok(box.length == await E('EN.L.length'), 'a mark for everyone'); ok(box.every(b => b[2] >= 40 && b[0] > 0 && b[1] > 0 && b[0] < w && b[1] < h), 'all on the screen, 40 px');
-ok(box.every((a, i) => box.every((b, j) => i == j || Math.hypot(a[0] - b[0], a[1] - b[1]) > 34)), 'none on another');
-await p.mouse.move(box[1][0], box[1][1]); await wait(80); ok(await E('EN.hi') == 1 && await E(`EN.L[1].row.getAttribute('aria-pressed')`) == 'true', 'a mark lights its row');
-await p.hover('#tbl .rw >> nth=3'); await wait(80); ok(await E(`EN.hi==3&&EN.L[3].mk.classList.contains('on')`), 'a row lights its mark');
-await p.mouse.click(box[1][0], box[1][1]); ok(await mode() == 'fly1', 'a click flies'); await run(60); ok(await mode() == 'look1', 'and arrives'); ok(await E('EN.cover') == 0, 'the map is gone');
+const box = await E(`JSON.stringify([...document.querySelectorAll('.enm')].map(b=>{const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}))`).then(JSON.parse);
+ok(box.length > 0 && box.length == await E(`EN.L.filter(q=>!q.mon&&q.kind=='dead'&&q.at).length`), `an X for each of the ${box.length} dead, and for nobody else`);
+ok(await E(`EN.L.every(q=>!q.mk||!q.mon&&q.kind=='dead')`), 'nobody who lived and no monster on the map'); ok(box.every(b => b[0] > 0 && b[1] > 0 && b[0] < w && b[1] < h), 'all on the screen');
+await p.mouse.move(box[0][0], box[0][1]); await wait(80); ok(await E('EN.hi') == -1, 'nothing on the map answers the pointer');
+await p.mouse.click(box[0][0], box[0][1]); await wait(80); ok(await mode() == 'map-1', 'or a click');
+const DEAD = await E(`EN.L.find(q=>q.mk).i`);
+await p.hover('#tbl .rw >> nth=' + DEAD); await wait(80); ok(await E(`EN.hi==${DEAD}&&EN.L[${DEAD}].mk.classList.contains('on')&&$('enK').classList.contains('one')`), 'a row lights its X');
+await p.hover('#tbl .rw >> nth=3'); await wait(80); ok(await E(`EN.hi==3&&EN.L[3].row.getAttribute('aria-pressed')`) == 'true', 'and shows it is the one');
+await p.click('#tbl .rw >> nth=1'); ok(await mode() == 'fly1', 'a click on a row flies'); await run(60); ok(await mode() == 'look1', 'and arrives'); ok(await E('EN.cover') == 0, 'the map is gone');
 const y0 = await E('OC.yT'); await p.mouse.move(w * .5, h * .45); await p.mouse.down(); await p.mouse.move(w * .6, h * .45, {steps: 4}); await p.mouse.up(); ok(Math.abs(await E('OC.yT') - y0) > .3, 'a drag turns it');
 const z0 = await E('OC.dT'); await p.mouse.wheel(0, -200); await wait(150); ok(await E('OC.dT') < z0, 'the wheel zooms in');
 /* every way round, near and far: never in the ground, never through what it looks at */

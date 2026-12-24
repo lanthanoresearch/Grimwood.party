@@ -100,7 +100,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     this.blf=damp(this.blf||0,b*cos(ra),7,dt);this.bls=damp(this.bls||0,b*sin(ra),7,dt);
     cp+=.42*this.blf+dz*.06*sin(c*.9+(e.seed||0));pr-=.34*this.bls-dz*.08*sin(c*.7+1.3);
     pel=add(pel,[sin(ba)*.09*b,-.07*b,cos(ba)*.09*b]);
-    /* (on a log the arms are crossArm's, 88b) */flail=max(flail,e.onl&&!e.strd?0:smooth(.3,.95,WB[0]));/* set against a dead tree: leaning into it, heaving (88b) */const PX=crossLean(this,e,dt);if(PX.k>.01){cp+=PX.k*(.34+.12*PX.h);pel=add(pel,[fw[0]*.13*PX.k,-(.1+.05*PX.h)*PX.k,fw[2]*.13*PX.k])}
+    /* (on a log the arms are crossArm's, 88b) */flail=max(flail,e.onl&&!e.strd?0:smooth(.3,.95,WB[0]),M?0:.85*rushWarn(e));if(!M)cp-=.16*rushWarn(e);/* downhill too fast: arms out, leaning back (42b) *//* set against a dead tree: leaning into it, heaving (88b) */const PX=crossLean(this,e,dt);if(PX.k>.01){cp+=PX.k*(.34+.12*PX.h);pel=add(pel,[fw[0]*.13*PX.k,-(.1+.05*PX.h)*PX.k,fw[2]*.13*PX.k])}
   }
   /* the creature off balance (a drop it did not expect, a hard turn at speed, rough going): the bulk swings the
      way it is going over and sags onto its haunches, the long arms go out to catch it. A landing goes into its legs */

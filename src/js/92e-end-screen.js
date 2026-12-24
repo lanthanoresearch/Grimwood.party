@@ -1,7 +1,8 @@
 /* ===== The end of the night: the map first, then each of them where they are (docs/work/end-of-night.md) =====
-   After the sunrise the results open on the map of the night (92b) with a mark for everyone: their colour, an X where
-   they died, a figure where they lived, claws for a monster. Beside it (below it on an upright phone) is the list.
-   Pick a mark or a row and the camera leaves the map: the drawn woods become the real ones from above, and in one
+   After the sunrise the results open on the map of the night (92b): the ways everybody went, and an X where somebody died,
+   exactly there. Nobody who lived, no monster and no way of a monster is on it, and nothing on it can be pressed (owner
+   message 250). Beside it (below it on an upright phone) is the list: a row under the pointer or the keys lights up that
+   person's way and X. Pick a row and the camera leaves the map: the drawn woods become the real ones from above, and in one
    move it comes down through the trees to them, where and how they really lie (92c). There you can turn round them
    (92d, the same camera as spectating), go to the next one, or back up to the map.
    EN.mode: 'map', 'fly' (up, down or across) or 'look'. EN.at is who it is at or on the way to, EN.hi who is lit up. */
@@ -28,9 +29,8 @@ function endOpen(R, hist) {
   });
   const K = $('enK'); K.textContent = '';
   for (const q of EN.L) {
-    if (!q.at) { q.mk = null; continue }
-    const b = q.mk = el('button', 'enm ' + q.kind + (q.mon ? ' mon' : '')); b.type = 'button'; b.style.setProperty('--c', q.col); b.innerHTML = enGlyph(q); b.append(el('span', null, q.name));
-    b.setAttribute('aria-label', q.name + ', ' + (q.mon ? monFate(q.p) : fate(q.p, R)).toLowerCase()); endLight(b, q.i); b.onclick = () => endPick(q.i); K.append(b);
+    if (!q.at || q.mon || q.kind != 'dead') { q.mk = null; continue }
+    const b = q.mk = el('i', 'enm'); b.setAttribute('aria-hidden', 'true'); b.style.setProperty('--c', q.col); b.innerHTML = enGlyph(q); K.append(b);
   }
   endMode('map'); K.classList.remove('one');
   endLayout(1);
@@ -85,27 +85,18 @@ function endLand(R) {
 }
 function endLayout(first) {
   const R = EN.R; if (!R) return; endDate(R); endLand(R);
-  const V = EN.V, F = V.F, up = enUp(), C = $('enM'), L = EN.L.filter(q => q.mk && q.at);
+  const V = EN.V, F = V.F, C = $('enM'), L = EN.L.filter(q => q.mk && q.at);
   if (C.width != EN.sw || C.height != EN.sh) { C.width = EN.sw; C.height = EN.sh } C.style.width = V.W * (1 + 2 * NM_OVER) + 'px'; C.style.height = V.H * (1 + 2 * NM_OVER) + 'px'; C.classList.toggle('in', !!NMAP.land);
-  for (const q of L) { q.sx = clamp(V.X(q.at[0]), F.x, F.x + F.w); q.sy = clamp(V.Y(q.at[1]), F.y, F.y + F.h) }
-  const d = min(V.W, V.H) < 500 ? 38 : 40; nmFan(L, d, F);
-  for (const q of L) { q.mk.style.left = q.mx + 'px'; q.mk.style.top = q.my + 'px' }
-  /* names where there is room for them, each on the side where it covers nothing */
-  const box = []; for (const q of L) box.push([q.mx - 15, q.my - 15, q.mx + 15, q.my + 15]);
-  const wd = n => n.length * (up ? 6.6 : 7.6) + 6, hit = b => box.some(a => b[0] < a[2] && b[2] > a[0] && b[1] < a[3] && b[3] > a[1]) || b[0] < F.x - 4 || b[2] > F.x + F.w + 4 || b[1] < F.y - 6 || b[3] > F.y + F.h + 6;
-  for (const q of L) {
-    const w = min(150, wd(q.name)); q.mk.dataset.s = '';
-    for (const [s, b] of [['r', [q.mx + 16, q.my - 9, q.mx + 16 + w, q.my + 9]], ['l', [q.mx - 16 - w, q.my - 9, q.mx - 16, q.my + 9]], ['b', [q.mx - w / 2, q.my + 16, q.mx + w / 2, q.my + 33]], ['t', [q.mx - w / 2, q.my - 33, q.mx + w / 2, q.my - 16]]]) if (!hit(b)) { q.mk.dataset.s = s; box.push(b); break }
-  }
+  for (const q of L) { q.mk.style.left = clamp(V.X(q.at[0]), F.x, F.x + F.w) + 'px'; q.mk.style.top = clamp(V.Y(q.at[1]), F.y, F.y + F.h) + 'px' }
   endDraw(); if (EN.mode == 'map' || first) enMapAt(1, null);
 }
-function endDraw() { if (EN.R && EN.V) nmDraw($('enM'), EN.V, EN.R, EN.hi, EN.L.filter(q => q.mk)) }
-/* a mark and its row light up together, whichever of them the pointer, a finger or the keys are on */
+function endDraw() { if (EN.R && EN.V) nmDraw($('enM'), EN.V, EN.R, EN.hi) }
+/* a row under the pointer or the keys lights up, and with it that person's way and X on the map */
 function endLight(b, i) { b.addEventListener('pointerenter', e => { if (e.pointerType != 'touch') endHi(i) }); b.addEventListener('pointerleave', e => { if (e.pointerType != 'touch' && EN.hi == i) endHi(-1) }); b.addEventListener('focus', () => endHi(i)) }
 function endHi(i) {
   if (EN.mode != 'map' || EN.hi == i) return; EN.hi = i;
   for (const q of EN.L) { q.mk && q.mk.classList.toggle('on', q.i == i); q.row && q.row.setAttribute('aria-pressed', q.i == i) }
-  $('enK').classList.toggle('one', i >= 0); cancelAnimationFrame(EN.raf); EN.raf = requestAnimationFrame(endDraw);
+  $('enK').classList.toggle('one', !!EN.L[i] && !EN.L[i].mon); cancelAnimationFrame(EN.raf); EN.raf = requestAnimationFrame(endDraw);
 }
 
 /* ---------- going there ---------- */

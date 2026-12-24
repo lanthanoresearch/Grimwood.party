@@ -66,3 +66,7 @@ you can kind of hover around them and view them and stuff like that, and it's re
   (the sky below, its sound) is for those who stand there while a night runs: the morning shows mist, never that.
 - The morning follows from the weather the night ended in (31b `wxMorning`, `wxMorn`), the same for everyone and in the history: rain dies away within the sunrise and leaves the
   ground, clothes and leaves wet with drips and puddles, fog and rain leave mist, a closed sky a softer sun. Rain has washed blood that lay in it thinner (`keptPack`).
+
+## The map since owner message 250
+Only the ways of the people and an X for everyone who died, exactly where it was; no monster, nobody who lived, no leader lines, nothing on the map answers a
+click. Choosing somebody in the list lights up their way.

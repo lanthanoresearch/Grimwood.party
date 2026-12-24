@@ -4,19 +4,14 @@
 #enM,.enz{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
 #enK{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
 #end.fly #enK,#end.look #enK{opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
-/* a mark: their colour, an X, a figure or claws, with a dark edge so it reads on snow, earth and water alike */
-.enm{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;pointer-events:auto;color:var(--c);transition:opacity .15s,transform .15s var(--ease,ease);display:grid;place-items:center;border-radius:50%}
-.enm svg,.eng svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+/* an X where somebody died: their colour, with a dark edge so it reads on snow, earth and water alike. Only a picture: it takes no
+   press, and several may lie on each other */
+.enm{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;color:var(--c);transition:opacity .15s,transform .15s var(--ease,ease)}
+.enm svg{width:24px;height:24px}
+.enm svg,.eng svg{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .enm .o,.eng .o{stroke:rgba(8,8,6,.92);stroke-width:7}
-.enm.live svg{stroke-width:2.6}.enm.live .o{stroke-width:6}
-.enm.mon svg{width:32px;height:32px}
-.enm.live:not(.mon)::before{content:'';position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,170,.38),rgba(255,226,170,0) 70%)}
-.enm span{position:absolute;font:600 13px/18px var(--sans);color:#f6efe0;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 8px rgba(0,0,0,.9);pointer-events:none;visibility:hidden}
-.enm[data-s=r] span{left:36px;top:11px}.enm[data-s=l] span{right:36px;top:11px}.enm[data-s=b] span{top:35px;left:50%;transform:translateX(-50%)}.enm[data-s=t] span{bottom:35px;left:50%;transform:translateX(-50%)}
-.enm[data-s=r] span,.enm[data-s=l] span,.enm[data-s=b] span,.enm[data-s=t] span{visibility:visible}
-#enK.one .enm:not(.on){opacity:.42}
-.enm.on{z-index:3;transform:scale(1.3)}.enm.on span{visibility:visible;font-size:12px}.enm.on:not([data-s=l],[data-s=b],[data-s=t]) span{left:36px;top:11px}
-.enm:focus-visible{outline-offset:-3px}
+#enK.one .enm:not(.on){opacity:.35}
+.enm.on{z-index:3;transform:scale(1.35)}
 /* the panel: who won, everybody, and the way on */
 #end .rp{position:absolute;right:0;top:0;bottom:0;width:calc(var(--enp,440px) + var(--sr));max-height:none;padding:calc(22px + var(--st)) calc(22px + var(--sr)) calc(20px + var(--sb)) 34px;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;align-content:start;background:linear-gradient(90deg,rgba(9,11,8,0),rgba(9,11,8,.8) 26px,rgba(9,11,8,.93) 90px)}
 #end .rp:has(>#ewho:not([hidden])){grid-template-rows:auto auto auto auto minmax(0,1fr) auto}

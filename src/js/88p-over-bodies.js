@@ -12,7 +12,7 @@
 const BODF = {
   part: {head: .095, torso: .125, 0: .045, 1: .045, 2: .07, 3: .07},   // how thick each part is
   reach: .34, up: .8, most: .3,                                        // the hump under the hips: how far out, how much of it, how high at most
-  slow: .4, trip: 1.5,                                                 // slower on top of it; the chance of a trip, against that of a slope (RISK)
+  slow: .4, trip: 11,                                                 // slower on top of it; the chance of a trip, against that of a slope (RISK)
 };
 /* the bodies there are to step on, and the shape of one: [[A, B, radius], ...], its middle and how far it reaches */
 let bodT = null, bodL = [];

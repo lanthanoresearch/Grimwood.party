@@ -21,13 +21,19 @@ function aimDotEl() {
   document.body.append(r, d); AIMD.el = d; AIMD.ring = r; return d;
 }
 /* Throwing is aim and release: hold Aim (right mouse, the aim trigger, the touch Throw button) and the dot shows
-   where it will come down; let go to throw. A gun in a hunter's hands still aims down the sights instead. */
+   where it will come down; let go to throw. A loaded gun in a hunter's hands aims down the sights instead, on every kind of control;
+   an empty one is thrown like a stick, but never by a mere tap (owner message 252): that is only the dry click of an empty gun. */
 function throwAimDown() {
+  IN.thT = performance.now();
   const m = G.me; IN.thw = !!(m && alive(m) && (m.fh ? m.fh.k == 'flare' : m.tool && (m.mon || !(m.tool.ammo > 0)) || m.mon && m.state == 'hold'));
   /* the creature with empty hands: Aim is its grab (46c-monster-combat) */
   if (m && m.mon && alive(m) && !m.tool && m.state != 'hold' && m.state != 'kill') { IN.e.grab = 1; IN.d.grab = 1 }
 }
-function throwAimUp() { IN.d.grab = 0; if (IN.thw) { IN.thw = 0; IN.e.thr = 1 } }
+function throwAimUp() {
+  IN.d.grab = 0; if (!IN.thw) return; IN.thw = 0;
+  const m = G.me; if (m && !m.mon && !m.fh && m.tool && GUNS[m.tool.k] && performance.now() - (IN.thT || 0) < 260) { sfx('click', null, .6); return }
+  IN.e.thr = 1;
+}
 const throwAiming = e => !!(IN.thw && IN.rmb && (inHand(e) || e.mon && e.state == 'hold'));
 /* what the middle of the screen covers: the first solid thing or person past the body (in third person the camera is
    behind it: whatever stands between the two is not aimed at). {p, t (from the camera), who}. Worked out once per
