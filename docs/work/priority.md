@@ -16,7 +16,8 @@
 2a. **Far more to find** (msg 263), before winter: buildings, places and things. Today's fullest setting is about what "low" should be;
    every step up clearly more, the top one full of buildings and things, easy to come across.
 2a'. **Left for dead, and a good Hunt** (msg 264): the monster often leaves somebody it has struck down, who can crawl off and be
-   helped, instead of always finishing them; Hunt: a switch "Everybody starts with a gun" and which guns, ammunition with it;
+   helped, instead of always finishing them; Lives (msg 266), in Advanced options for ANY game: one, two, three, five, unlimited; one to
+   begin with, in a Hunt too (no coming back for nothing); extra ammunition only by choice, also for any game. Hunt: a switch "Everybody starts with a gun" and which guns, ammunition with it;
    monsters in a Hunt warier of armed people, but still out to kill.
 2a''. **Ladders you can climb** (msgs 226, 265): up the ladder of the hunters' stands onto the platform and down again, for people, AI
    people and the monster; the same for every other ladder.
