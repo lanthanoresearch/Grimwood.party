@@ -27,18 +27,19 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
   let t, g, p;
   /* directions here: x to the side the hand is on, y up, z ahead */
   if (two) {
-    /* low across the body: the muzzle down on the other side, the butt up in front of the shoulder, the elbow under and outside it */
+    /* low across the body, a hand's breadth out from it: the butt outside the elbow, the muzzle down on the other side, the elbow
+       under the stock: the arm that holds it is beside it, never through it (msg 245) */
     const r = run;
-    t = [.165 + .05 * fat, lerp(long ? -.075 : -.10, -.05, r), lerp(long ? .25 : .24, .26, r) + .08 * fat];
-    g = long ? [lerp(-.78, -.84, r), lerp(-.46, -.24, r), lerp(.24, .28, r)] : [lerp(-.76, -.84, r), lerp(-.42, .06, r), lerp(.28, .30, r)];
+    t = long ? [.14 + .02 * max(0, fat), lerp(-.06, .045, r), .30 + .08 * max(0, fat)] : [.165 + .05 * fat, lerp(-.10, -.05, r), lerp(.24, .26, r) + .08 * fat];
+    g = long ? [lerp(-.87, -.90, r), lerp(-.42, -.33, r), 0] : [lerp(-.76, -.84, r), lerp(-.42, .06, r), lerp(.28, .30, r)];
     /* at a walk it rocks a little with the hips, at a run it is thrown from side to side with the shoulders */
     const a = walk * lerp(.045, .085, r);
     t = [t[0] - sg * s1 * a * .45, t[1] + s2 * a * .32 + br * .004 * idle + sh_ * .012 + Y * .16, t[2] + s2 * a * .15 - Z * .10];
     g = [g[0] - sg * s1 * a * 1.5 + X * sg * .55 + sh_ * .05, g[1] + s1 * a * 1.3 + s2 * a * .8 + Y * .5 + br * .012 * idle, g[2] + sg * s1 * a * 1.1 + Z * .5];
-    p = [.95, -.62, -.12];
+    p = long ? [.3, -.89, .1] : [.95, -.62, -.12];
   } else if (big) {
     /* one hand: the arm hangs straight and the thing lies in it level, its front a little low (never up through the forearm) */
-    t = [.27 + .05 * fat, -.52 + .06 * run, .05 + .05 * run + sw * .10]; g = [.05, -.24 + .10 * run, .97];
+    t = [.315 + .05 * fat, -.495 + .05 * run, .05 + .05 * run + sw * .10]; g = [.05, -.24 + .10 * run, .97];
     t = [t[0] + X * sg * .06, t[1] + Y * .10 + br * .004 * idle, t[2] - Z * .12];
     g = [g[0] + X * sg * .7 + sh_ * .10 - sg * s1 * walk * .07, g[1] + sw * .16 + s2 * walk * .05 + Y * .7 + sh_ * .05, g[2]];
     p = [.75, -.2, -.8];
@@ -62,11 +63,40 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
     p = [.6, -.4, -.85];
   }
   const D = v => m3v(Rc, [sg * v[0], v[1], v[2]]);
+  /* walking bent low the knees come up to where it was carried: it is held higher, clear of them */
+  { const c = this.crC = damp(this.crC || 0, e.crouch && e.ground !== false ? .45 + .55 * smooth(.15, .6, hypot(e.vel[0], e.vel[2])) : 0, 7, this.rdt || 0); if (long || big) { t[1] += (two ? .14 : .19) * c; t[2] += (two ? .03 : -.04) * c; if (!two) { t[0] += .09 * c; g[1] += .24 * c; g[0] += .10 * c } } }
   let T = CR([sg * t[0], t[1], t[2]]), G = norm(D(g)); const P = D(p);
+  if (long || POKE[k] || k == 'axe') [T, G] = this.legClear(T, G, two ? 'two' : 'one', k, e);
   T[1] += bob * .5;   // (the same in your own view, owner message 191: what hangs at your side is not held up for you to see)
   return {t: T, grip: G, pole: P};
 };
 
+/* what is long and held low meets the thighs that come up in a run or a crouch (owner messages 171, 190, 245): where it would
+   go through a leg or the belly, that part of it is moved out in front, the far end turned away or the hand itself giving way */
+const HOLDR = {shotgun: .046, axe: .03};   // how thick the thing is
+Rig.prototype.legClear = function (t, g, how, k, e) {
+  const P = this.P, L = SWLEN[k]; if (!L || !P.knR || !P.knL) return [t, g];
+  /* t is the wrist: the thing lies in the fist, a hand's length further (where that was a frame ago) */
+  const s0 = ((e.hold || [])[1] || {}).r == 'tool' ? 'R' : 'L', d0 = P['ha' + s0] && P['wr' + s0] ? sub(P['ha' + s0], P['wr' + s0]) : [0, -.09, 0], o = len(d0) < .16 ? d0 : [0, -.09, 0];
+  const h = HOLDR[k] || .02, f = max(0, e.fat || 0), rh = .112 + .03 * f + h, rk = .092 + .012 * f + h, C = [];
+  for (const s of ['L', 'R']) { C.push([P['hi' + s], P['kn' + s], rh, rk]); if (P['an' + s]) C.push([P['kn' + s], P['an' + s], rk, .056 + h]) }
+  C.push([P.pel, P.che, .15 + .05 * f + h, .13 + .02 * f + h]);
+  /* and the arm that holds it: the butt goes past the elbow, not into it */
+  if (how == 'two' && P['el' + s0]) { const S0 = P['sh' + s0], E0 = P['el' + s0]; C.push([S0, E0, .058 + .012 * f + h, .05 + .01 * f + h], [E0, mix3(E0, P['wr' + s0], .45), .05 + .01 * f + h, .04 + h]) }
+  const q = rodClear(add(t, o), g, L, C); return [sub(q[0], o), q[1]];
+};
+/* a rod (held at t, pointing along g, L[0] behind the hand and L[1] ahead of it) moved clear of round limbs [a, b, ra, rb] */
+function rodClear(t, g, L, C) {
+  for (let n = 0; n < 4; n++) for (const [a, b, ra, rb] of C) {
+    /* the nearest points of the two lines */
+    const u = sub(b, a), w = sub(t, a), uu = max(dot(u, u), 1e-6), ug = dot(u, g), uw = dot(u, w), gw = dot(g, w), den = uu - ug * ug;
+    let s = den > 1e-5 ? clamp((ug * uw - uu * gw) / den, -L[0], L[1]) : 0, q = clamp((uw + s * ug) / uu); s = clamp(dot(sub(madd(a, u, q), t), g), -L[0], L[1]); q = clamp(dot(sub(madd(t, g, s), a), u) / uu);
+    const c = madd(a, u, q), v = sub(madd(t, g, s), c), d = len(v), r = lerp(ra, rb, q); if (d >= r || d < .001) continue;
+    const m = mul(v, (r - d) / d), h = clamp(abs(s) / .45) * .8, z = madd(t, g, s); t = madd(t, m, 1 - h);
+    const E = add(z, m), x = mul(sub(E, t), s < 0 ? -1 : 1); if (abs(s) > .06 && len(x) > .02) g = norm(x); else t = madd(t, m, h);
+  }
+  return [t, g];
+}
 /* how far each thing reaches behind and ahead of the hand that holds it */
 const SWLEN = {shotgun: [.34, .78], axe: [.12, .62], bar: [.12, .62], stick: [.15, .75], fork: [.5, 1], revolver: [.03, .2], flaregun: [.03, .2]};
 /* a swing goes round your own head and chest: where the thing would come too near, that part of it is moved out (the
