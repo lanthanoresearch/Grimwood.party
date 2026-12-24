@@ -82,7 +82,7 @@
 }
 @media (min-width:900px) and (max-aspect-ratio:4/5){#tbl .rw{padding:12px 14px 12px 50px}}
 /* the smallest phones, sideways */
-@media (max-width:720px) and (max-height:500px){#end:not(.look) .rp{padding-left:20px;padding-right:calc(8px + var(--sr))}#end .row,#end:not(.look) .row,#end.look .row{gap:5px}#end .row .big,#end.look .row .big{font-size:16px;padding:0 10px}#end .row .sm{font-size:13px;padding:0 8px}#end .row .txt{font-size:13px;padding:0 3px}#enL{max-width:40vw}}
+@media (max-width:720px) and (max-height:500px){#end:not(.look) .rp{padding-left:20px;padding-right:calc(8px + var(--sr))}#end .row,#end:not(.look) .row,#end.look .row{gap:5px}#end .row .big,#end.look .row .big{font-size:16px;padding:0 10px}#end .row .sm{font-size:13px;padding:0 8px}#end .row .txt{font-size:13px;padding:0 3px}#enL{max-width:40vw}#ek{letter-spacing:.03em;font-size:9.5px}}
 /* how it ended: a death in the red of the night, someone who lived in green, a monster without either */
 #tbl .rw.ok:not(.mon,.aw) .ra span{color:#b4cf8f}#tbl .rw.mon:not(.aw) .ra span{color:#cdbfa9}
 #ek{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -92,6 +92,6 @@ body:has(#end:not([hidden])) #toast{bottom:calc(76px + var(--sb))}
 body:has(#end:not([hidden],.look,.fly)) #achT{top:auto;width:max-content;max-width:calc(100vw - 40px);bottom:calc(var(--enb,300px) + var(--sb) + 10px)}
 body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + var(--sb) + 10px)}
 @media (min-aspect-ratio:4/5){
- body:has(#end:not([hidden],.look,.fly)) :is(#toast,#achT){left:calc(50vw - var(--enp,440px)/2);max-width:min(380px,calc(100vw - var(--enp,440px) - 40px));bottom:calc(12px + var(--sb))}
+ body:has(#end:not([hidden],.look,.fly)) :is(#toast,#achT){left:calc(50vw - var(--enp,440px)/2);max-width:min(380px,calc(100vw - var(--enp,440px) - 40px));right:auto;transform:translateX(-50%);animation-name:toastIn;bottom:calc(12px + var(--sb))}
  body:has(#end:not([hidden],.look,.fly)):has(#achT:not([hidden])) #toast{bottom:calc(74px + var(--sb))}
 }

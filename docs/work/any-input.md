@@ -25,6 +25,14 @@ controllers." FAST: he plays with a controller now. Fix what exists; no new look
    Start / Menu does what it should. A / Enter / Space presses.
 4. Typing with a controller: an on-screen keyboard for names, codes, chat and every text box (letters, numbers, space, delete, done;
    X deletes, Y space, Start done). Small, in the game's style, only for a controller.
+   **The phone in a night (message 160, needed before this goes live):** "When you open your phone with an Xbox controller or whatever controller it detects, it should open up a custom keyboard. It
+   shouldn't take up your whole screen ... or maybe it should just show more of your phone and show you keys you can press, but it should not just give you any custom messages that you can spam send."
+   - The ready-made texts (PH_QUICK, 96h-phone) go, all of them, for everyone. With a controller (any the browser reports, its own button symbols) the phone comes out ready to type: more of the handset
+     shows and its own keypad IS the keyboard (letters in rows on the phone's keys, the same moves and buttons as 97c-osk, one shared set of code), the last messages and the line being typed on its
+     little screen, readable at a TV distance. The rest of the view stays free, on small and sideways screens too; you can still see what is around you.
+   - View opens and closes it; B deletes the word or closes when empty; right stick still looks round and the left still walks, so you are not helpless; d-pad and A type. If the creature takes you it is put away.
+     The pages of the phone (messages, friends' messages, finder when it comes) change with the bumpers. Everything on it can be seen and reached: "Make sure opening your phone works to see things".
+   - No letter counts, no "slow down", no limits shown: the limits are the server's secret (fix/quiet-limits). Merge that branch.
 5. Only a keyboard: the whole way from the page opening through the age question, menu, customizing, setting up and starting a game,
    joining by code and from the list, friends, settings, pause, in the night, being dead, the end map and results, back to the menu.
    Turning and looking without a mouse too if nothing is bound for it (say what you chose). Only a controller: the same way.
