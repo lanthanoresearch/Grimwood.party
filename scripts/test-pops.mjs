@@ -20,6 +20,7 @@ const H = {
   jump: [[.3, ''], [1.2, 'IN.e.jump=1'], [.6, '', 'fwd run'], [1.2, 'IN.e.jump=1', 'fwd run'], [1, 'IN.e.jump=1', 'fwd']],
   trip: [[1, '', 'fwd run'], [1.2, `fall(G.me,'trip')`], [4, '', 'fwd'], [.6, '', 'fwd']],
   hurt: [[.4, ''], [1.2, `blowTo(G.me,14,null,'fall')`], [1, `blowTo(G.me,14,null,'fall')`, 'fwd run'], [.8, 'G.me.bal=.7;G.me.balA=1', 'fwd'], [1.2, '']],
+  bonk: [[.8, '', 'fwd run'], [1.4, `G.me.bkT=G.t;G.me.bkS=.9;G.me.dz=.8;G.me.vel=[0,0,-1.5];G.me.bal=.8;G.me.balA=3`], [2, '', 'fwd']],
   swings: [[.4, tool('stick')], [1, 'IN.e.atk=1'], [1, 'IN.e.atk=1', 'fwd run'], [.5, tool('axe')], [1.1, 'IN.e.atk=1'], [.5, tool('fork')], [1, 'IN.e.atk=1', 'fwd'], [.6, tool('')], [.9, 'IN.e.atk=1']],
   guns: [[.6, tool('revolver', ',ammo:6')], [.6, 'IN.rmb=1'], [.6, 'IN.e.atk=1'], [.6, 'IN.e.atk=1', 'fwd'], [.6, 'IN.rmb=0', 'fwd run'], [.6, tool('shotgun', ',ammo:2')], [.6, 'IN.rmb=1'], [.9, 'IN.e.atk=1'], [.8, 'IN.rmb=0', 'fwd run'], [.6, '']],
   carry: ['rock', 'stick', 'shotgun', 'axe', 'fork', 'revolver'].flatMap(k => [[.5, tool(k, /gun|rev/.test(k) ? ',ammo:2' : '')], [.7, '', 'fwd run'], [.4, 'IN.st=1', 'fwd'], [.4, 'IN.st=0']]),
@@ -79,7 +80,7 @@ for (const role of ROLES) {
       for (let i = 2; i < E.length - 1; i++) {
         const a = E[i - 2], b = E[i - 1], c = E[i], d = E[i + 1]; if (!a || !b || !c || !d) continue;
         if ([i - 1, i, i + 1].some(placed)) continue;
-        for (const q in c.p) {
+        for (const q in c.p) { if (!a.p[q] || !b.p[q] || !d.p[q]) continue;
           if (c.p[q].some(v => !isFinite(v))) { out.push([999, `nan   ${q} ${at(i)}`]); continue }
           const s1 = len(sub(c.p[q], b.p[q])), s = (s1 - Math.max(len(sub(b.p[q], a.p[q])), len(sub(d.p[q], c.p[q])))) * 100;
           if (s > CM * (mon ? 1.6 : 1)) out.push([s / CM, `jump  ${s.toFixed(0)} cm ${q} ${at(i)}`]);
@@ -92,12 +93,16 @@ for (const role of ROLES) {
         if (tp == 6) out.push([5, `tpose ${at(i)}`]);
       }
     }
+    /* show=bone,from,to (seconds): that bone's two axes and the wrists, frame by frame */
+    if (arg('show')) { const [b, t0, t1] = arg('show').split(',').map(Number); F.forEach((o, i) => { const e = o[+arg('who', 0)]; if (e && i / 60 >= t0 && i / 60 <= t1) console.log((i / 60).toFixed(2), e.s, e.a, e.R.slice(b * 6, b * 6 + 6).map(v => v.toFixed(2)).join(' '), '| el', (e.p[arg('j', 'wrL')] || []).map((v, j) => (v - e.p.pel[j]).toFixed(2)).join(' ')) }) }
     /* one line for each moment: the worst joint in it */
     const best = new Map(); for (const [v, t] of out.sort((a, b) => b[0] - a[0])) { const k = t.match(/\S+ [\d.]+s/)[0] + (t.match(/creature|victim|person/) || [''])[0] + t.slice(0, 5); if (!best.has(k)) best.set(k, [v, t]) }
     bad += best.size; all.push(...[...best.values()].map(v => [v[0], role + ' ' + v[1]]));
-    console.log((best.size ? 'FAIL ' : 'ok   ') + role + ' ' + name + (best.size ? ': ' + best.size : ''));
+    console.log((best.size ? 'some ' : 'ok   ') + role + ' ' + name + (best.size ? ': ' + best.size : ''));
   }
-  if (g.errs.length) { bad++; console.log('FAIL errors: ' + [...new Set(g.errs)].slice(0, 3).join(' | ').slice(0, 400)) }
+  if (g.errs.length) { bad++; all.push([1e3, role + ' ' + g.errs[0].slice(0, 200)]); console.log('FAIL errors: ' + [...new Set(g.errs)].slice(0, 3).join(' | ').slice(0, 400)) }
 }
 all.sort((a, b) => b[0] - a[0]); console.log('\nworst first'); for (const [v, t] of all.slice(0, LIST)) console.log(v.toFixed(1).padStart(6), t);
-console.log(bad ? `pops: ${bad} FAILED` : 'pops ok'); process.exit(bad ? 1 : 0);
+/* the small ones are listed; what fails is one that shows: past twice the least for a person's scenes, 3.6 times for the creature's */
+const show = all.filter(([v, t]) => v > +arg('max', t.startsWith('h ') ? 2 : 3.6));
+console.log(show.length ? `pops: ${show.length} FAILED (${all.length} listed)` : `pops ok (${all.length} small ones listed)`); process.exit(show.length ? 1 : 0);

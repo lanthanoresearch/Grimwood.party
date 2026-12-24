@@ -114,6 +114,8 @@ const BARN={w:4.6,l:6.6,h:3.3,top:6.2,door:1.6};
 /* holes in the side walls where boards have come off, wide enough for a person (not for the creature): [side, from z, to z]. Drawn
    (barnMesh), walked through (20-world SEG), and open to a blow and to voices, all from this one list */
 const BARN_HOLES=[[-1,-5.28,-4.37],[1,1.29,2.21]],inHole=(s,z)=>BARN_HOLES.some(h=>h[0]==s&&z>h[1]&&z<h[2]);
+/* the hay bales [x, height, z]: five on the floor, two on top of them */
+const BARN_HAY=[[-2.55,.27,-4.9],[-1.42,.27,-4.9],[-.29,.27,-4.92],[-2.55,.27,-3.98],[-1.42,.27,-3.98],[-.85,.81,-4.88],[-1.95,.81,-3.98]];
 function barnMesh(){const r=rng(71),m=new Mesh(),gone=new Mesh(),B=BARN,P=L.PLANK;
  const plank=(x,z,y0,y1,ry,w,none)=>{if(y1-y0<.2)return;box(none?gone:m,[x,(y0+y1)/2,z],[w,(y1-y0)/2,.02],rotYXZ(ry+(r()-.5)*.02,(r()-.5)*.02,(r()-.5)*.025),P,{ou:r(),us:.9,ao:.9})};
  const gy=x=>B.h+(B.top-B.h)*(1-abs(x)/B.w);
@@ -125,7 +127,7 @@ function barnMesh(){const r=rng(71),m=new Mesh(),gone=new Mesh(),B=BARN,P=L.PLAN
  const sl=hypot(B.w,B.top-B.h),a=atan2(B.top-B.h,B.w);
  for(const s of[-1,1])for(let j=0;j<11;j++){const t=(j+.5)/11.2,x=s*(B.w+.35)*(1-t),y=B.h-.24+(B.top-B.h+.24)*t+.06;for(let k=0;k<5;k++){const z=-B.l-.3+(k+.5)*(2*B.l+.6)/5;if(r()<.13||(s>0&&k==3&&j>3&&j<9))continue;box(m,[x,y+r()*.02,z],[sl/21,.018,(B.l+.3)/5],rotYXZ((r()-.5)*.02,(r()-.5)*.02,-s*a-s*.03),P,{ou:r(),us:.8,ao:.9})}}
  for(const s of[-1,1])for(let i=0;i<7;i++)box(m,[s*(B.door+1.15)-s*.1+(i-3)*.23*.9,1.3,B.l+.35+(s>0?.55-(i*.12):0)],[.11,1.3,.025],rotYXZ(s>0?.5:0,0,(r()-.5)*.02),P,{ou:r(),us:.9});
- for(let i=0;i<7;i++){const x=-2.6+(i%3)*1.15+r()*.2,y=i<4?.3:.85,z=-4.9+floor(i/3)*.95;box(m,[x,y,z],[.52,.27,.4],rotYXZ((r()-.5)*.3,0,0),L.GRASS+20,{us:1})}
+ for(let i=0;i<7;i++){r();const[x,y,z]=BARN_HAY[i];box(m,[x,y,z],[.52,.27,.4],rotYXZ((r()-.5)*.16,0,0),L.GRASS+20,{us:1})}
  box(m,[2.9,.45,-3.6],[.8,.04,1.6],I3,P);for(const[x,z]of[[2.2,-5],[3.6,-5],[2.2,-2.2],[3.6,-2.2]])box(m,[x,.2,z],[.05,.26,.05],I3,P);
  for(let i=0;i<9;i++)box(m,[(r()-.5)*7,.03+r()*.05,(r()-.5)*10],[.11,.02,.5+r()*1.1],rotYXZ(r()*6,0,0),P,{ou:r(),us:.9});return m}
 /* signed-distance surface nets: gives organic bodies and the car shell smooth, welded geometry */
@@ -176,7 +178,25 @@ function revolverMesh(){/* a six-shot revolver: a long barrel with an ejector ro
  box(m,[0,.064,.012],[.0075,.0045,.034],I3,M);box(m,[0,.026,-.026],[.0095,.026,.012],I3,M);box(m,[0,.006,.022],[.0085,.008,.03],I3,M);box(m,[0,.066,-.036],[.0042,.012,.009],rotYXZ(0,-.5,0),M);
  const g=[];for(let i=0;i<=10;i++){const a=i/10*PI*1.25-.2;g.push([0,-.002-sin(a)*.022,-.004+cos(a)*.022])}m.tube(g,g.map(()=>.0032),5,M);box(m,[0,-.008,-.004],[.002,.011,.003],rotYXZ(0,.3,0),M);
  const h=[[0,.02,-.03],[0,-.015,-.042],[0,-.05,-.055],[0,-.08,-.072],[0,-.092,-.078]];m.tube(h,[.0135,.0145,.015,.0145,.012],8,L.OAK,{ur:1,cap:L.OAK});return m}
-function shotgunMesh(){const m=new Mesh(),M=26;for(const s of[-1,1])m.tube([[s*.0125,.03,.05],[s*.0125,.03,.72]],[.0125,.0115],8,M,{ur:1,cap:24});box(m,[0,.01,.0],[.02,.028,.07],I3,M);m.tube([[0,.004,.085],[0,.001,.12],[0,0,.22],[0,.002,.32],[0,.007,.352]],[.019,.0225,.0225,.021,.014],12,L.OAK,{ur:1,cap:L.OAK});box(m,[0,-.03,-.2],[.016,.035,.16],rotYXZ(0,-.22,0),L.OAK,{us:2});return m}
+/* a smooth shape along z: sections [z, middle y, half width, half height, how square (2 round .. 5 boxy)], closed at both ends */
+function loft(m,S,layer,o={}){const N=o.n||18,ring=[];
+ S.forEach(([z,y,hx,hy,q],k)=>{const A=S[max(0,k-1)],B=S[min(S.length-1,k+1)],dz=B[0]-A[0]||1e-6,b=m.n;ring.push(b);
+  for(let i=0;i<=N;i++){const a=i/N*TAU,c=cos(a),d=sin(a),f=p=>Math.sign(p)*pow(abs(p),2/q),X=f(c)*hx,Y=f(d)*hy,nx=Math.sign(c)*pow(abs(c),2-2/q)/hx,ny=Math.sign(d)*pow(abs(d),2-2/q)/hy,l=hypot(nx,ny)||1,w=abs(d);
+   const n=norm([nx/l,ny/l,-((B[2]-A[2])*abs(c)+(B[3]-A[3])*w+(B[1]-A[1])*Math.sign(ny)*w)/dz]);m.vt([X,y+Y,z],n,(i/N)*(o.ur||1),z*(o.vs||6),o.ao||1,0,layer)}});
+ const up=S[S.length-1][0]>S[0][0];for(let k=0;k<S.length-1;k++)for(let i=0;i<N;i++){const a=ring[k]+i,b=ring[k+1]+i;up?m.i.push(a,a+1,b,a+1,b+1,b):m.i.push(a,b,a+1,a+1,b,b+1)}
+ for(const e of[0,S.length-1]){const n=[0,0,(e?1:-1)*(up?1:-1)],[z,y]=S[e],c=m.vt([0,y,z],n,.5,z*(o.vs||6),1,0,o.cap??layer),b=m.n;for(let i=0;i<=N;i++){const k=(ring[e]+i)*12;m.vt([m.v[k],m.v[k+1],m.v[k+2]],n,.5+(i/N)*.1,z*(o.vs||6),1,0,o.cap??layer)}for(let i=0;i<N;i++)n[2]>0?m.i.push(c,b+i,b+i+1):m.i.push(c,b+i+1,b+i)}}
+function shotgunMesh(){/* an old side-by-side: two barrels with a rib and a bead, a rounded steel frame with two hammers, a lever and two triggers in
+  their guard, a walnut fore-end, and a walnut stock that narrows to a grip for the hand (GRIPS, 15g-grip) and swells to the butt */
+ const m=new Mesh(),M=26,W=31;
+ for(const s of[-1,1]){m.tube([[s*.0122,.030,.040],[s*.0122,.030,.12],[s*.0119,.030,.72]],[.0132,.0124,.0108],14,M,{ur:1,cap:24});m.tube([[s*.0105,.036,-.020],[s*.0115,.046,-.026],[s*.0122,.050,-.036]],[.0042,.0036,.0024],7,M,{ur:1,cap:M})}
+ box(m,[0,.0405,.38],[.0032,.0016,.335],I3,M);m.tube([[0,.041,.712],[0,.0455,.712]],[.0018,.0016],6,24,{ur:1,cap:24});
+ loft(m,[[-.056,.004,.0150,.0190,2.3],[-.044,.007,.0175,.0235,2.8],[-.020,.010,.0200,.0285,3.4],[.030,.011,.0208,.0300,3.8],[.066,.010,.0205,.0290,3.8],[.074,.010,.0195,.0275,3.4]],M,{n:22});
+ box(m,[0,.0405,-.030],[.0036,.0022,.016],rotYXZ(0,.10,0),M);
+ m.tube([[0,-.017,.026],[0,-.031,.022],[0,-.043,.004],[0,-.045,-.020],[0,-.040,-.044],[0,-.027,-.060],[0,-.021,-.072]],[.0026,.0027,.0028,.0028,.0028,.0027,.0022],7,M,{ur:1,cap:M});
+ for(const z of[-.002,-.026])m.tube([[0,-.016,z],[0,-.027,z+.002],[0,-.036,z-.004]],[.0024,.0022,.0016],6,M,{ur:1,cap:M});
+ loft(m,[[.076,.004,.0205,.0195,2.5],[.095,.002,.0225,.0215,2.3],[.200,.001,.0225,.0215,2.2],[.290,.003,.0205,.0195,2.2],[.335,.009,.0155,.0135,2.1],[.350,.015,.0080,.0070,2]],W,{n:20});
+ loft(m,[[-.050,.003,.0150,.0190,2.2],[-.072,-.002,.0150,.0178,2.1],[-.098,-.013,.0148,.0178,2.1],[-.122,-.025,.0152,.0205,2.1],[-.146,-.032,.0160,.0255,2.2],[-.178,-.0335,.0172,.0320,2.3],[-.230,-.035,.0190,.0400,2.4],[-.290,-.038,.0204,.0490,2.5],[-.345,-.042,.0212,.0580,2.6],[-.362,-.0435,.0210,.0600,2.6]],W,{n:22});
+ loft(m,[[-.361,-.0435,.0206,.0596,2.6],[-.370,-.044,.0200,.0588,2.6]],24,{n:22});return m}
 function lampMesh(){const m=new Mesh(),M=20;m.tube([[0,-.4,0],[0,.25,0],[0,.3,0],[0,2,0],[0,3.6,0],[0,4.1,.12],[0,4.35,.5],[0,4.38,.95]],[.12,.11,.06,.052,.045,.04,.034,.03],10,M,{ur:1});m.tube([[0,4.42,.95],[0,4.36,.95],[0,4.22,.95]],[.03,.14,.22],12,M,{ur:1});m.tube([[0,4.31,.95],[0,4.2,.95],[0,4.14,.95]],[.07,.085,.03],10,27,{ur:1,cap:27});
  box(m,[1.6,.42,.2],[.2,.03,.85],I3,L.PLANK,{us:.8});box(m,[1.6,.2,-.45],[.17,.2,.04],I3,M);box(m,[1.6,.2,.85],[.17,.2,.04],I3,M);box(m,[1.82,.72,.2],[.03,.14,.85],rotYXZ(0,0,-.15),L.PLANK,{us:.8,ou:.3});return m}
 function campMesh(){const m=new Mesh(),r=rng(44);for(const s of[-1,1])box(m,[s*.62,.72,0],[.95,.012,1.25],rotYXZ(0,0,-s*.95),28,{us:1});box(m,[0,.02,0],[1.1,.015,1.2],I3,28);for(const z of[-1.2,1.2])m.tube([[0,0,z],[0,1.5,z]],[.02,.018],6,L.OAK,{ur:1});

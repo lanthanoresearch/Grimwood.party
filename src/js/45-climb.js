@@ -160,7 +160,7 @@ Rig.prototype.climbFrame = function (e) {
 const XF_LEN = .26;
 Rig.prototype.xfSnap = function (e) {
   const st = e.state, was = this.xfS; this.xfS = st;
-  if (was == null || was === st || this.first || !(was == 'tree' || st == 'tree')) return 0;
+  if (was == null || was === st || this.first || !(was == 'tree' || st == 'tree' || (was == 'hold' || was == 'kill') && st == 'ok')) return 0;   // (and letting go of someone, or done with them)
   /* this.B still holds last frame's bones, scaled up by the rig's size (Rig.update); P is in rig space */
   const k = this.k || 1, B = this.xfB = Float32Array.from(this.B);
   if (k != 1) for (let q = 0; q < B.length; q++) if (q % 16 != 15) B[q] /= k;
