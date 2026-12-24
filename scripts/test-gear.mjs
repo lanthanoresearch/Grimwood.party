@@ -69,7 +69,7 @@ const p0 = J(`[G.me.pk.rv,G.me.tool.ammo]`);
 S.step(150);
 const p1 = J(`[G.me.pk.rv,G.me.tool.ammo]`);
 check(p0[0] + p0[1] == 6, 'a box of 12 rounds: only one filling of the revolver is taken ' + JSON.stringify(p0));
-check(p1[1] == 6 && p1[0] == 6, `the revolver loads itself up to 6 and no more (${p1[1]} loaded, ${p1[0]} left)`);
+check(p1[1] == 6 && p1[0] == 0, `a revolver holds 6 and nothing more is carried (${p1[1]} loaded, ${p1[0]} spare)`);
 const shot = J(`(()=>{const h=G.me;fire(h);return h.tool.ammo})()`);
 check(shot == 5, 'a shot uses one round');
 
