@@ -11,15 +11,20 @@ const WRONG = {need: 85, blows: 3, span: 2.5, kill: 22, mon: .4, monNear: 26, wa
 /* src hurt h by d points (before it is taken off); dead: that was the last of them */
 function wrongDone(src, h, d, dead) {
   if (!src || src === h || src.mon || h.mon || src.ai || d <= 0) return;
-  /* hitting back at those who already came for you is not a new wrong */
+  /* hitting back is no wrong: at one who came for you, at one the others have turned on (you are helping them), or at
+     somebody who hurt you first, for as long as it stays in proportion to what they did */
   if (h.ai && h.ai.mad && h.ai.mad.id == src.id && G.t - h.ai.mad.t < 60) return;
+  if (hunters().some(o => o !== h && alive(o) && madAt(o, h))) return;
+  if (h.wrg && h.wrg.who.has(src.id) && (h.wrg.back = (h.wrg.back || 0) + d) <= h.wrg.v * 1.5 + 30) return;
   const w = src.wrg || (src.wrg = {v: 0, n: 0, k: 0, t0: G.t, t: -99, who: new Set()});
   if (G.t - w.t > .35) { if (!w.n) w.t0 = G.t; w.n++ }
   const near = monsters().some(m => alive(m) && dist(m.pos, src.pos) < WRONG.monNear);
   w.v += (min(d, 100) + (dead ? WRONG.kill * (1 + w.k) : 0)) * (near ? WRONG.mon : 1);
   if (dead && !near) w.k++;
   w.t = G.t; w.who.add(h.id);
-  if (w.v >= WRONG.need && G.t - w.t0 >= WRONG.span && w.n >= (w.k > 1 ? 2 : WRONG.blows)) turnOn(src, near);
+  const T = G.t - w.t0, long = T >= WRONG.span && w.n >= (w.k > 1 ? 2 : WRONG.blows);
+  /* somebody healthy cut down in two or three quick blows is dead before it can have lasted: that was no accident either */
+  if (w.v >= WRONG.need && (long || dead && !near && w.n >= 2 && T >= 1)) turnOn(src, near);
 }
 /* a tally left alone fades (from simStep, a few times a second is enough) */
 function wrongFade(dt) {
@@ -43,8 +48,9 @@ function madAI(e, A, I, H, dt) {
   const M = A.mad; if (!M) return false;
   const f = H.find(h => h.id == M.id), th = A.threat;
   if (!f || !ffOn() || G.t - M.t > WRONG.calm) { A.mad = null; return false }
-  /* the monster comes first, for as long as it is close */
-  if (e.state != 'ok' || th && G.t - th.t < 3 && dist(th.p, e.pos) < 17) return false;
+  /* the monster comes first, just as far off and as long as it always counts (humAI), and so does getting out of deep water */
+  if (e.state != 'ok' || e.wsw && (e.tired || e.en <= 22 || e.drown)) return false;
+  if (th && G.t - th.t < 7 && dist(th.p, e.pos) < (th.see && G.t - th.t < .5 && hypot(th.v[0], th.v[2]) > 4 ? 40 : 27)) return false;
   const d = dist2(f.pos, e.pos), see = d < 6 || d < WRONG.lose && los(add(e.pos, [0, 1.6, 0]), add(f.pos, [0, 1.1, 0]));
   if (see) { M.seen = G.t; M.p = [...f.pos] }
   if (d > WRONG.lose || G.t - M.seen > 12) { A.mad = null; return false }
