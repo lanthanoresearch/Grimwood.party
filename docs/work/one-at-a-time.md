@@ -32,7 +32,7 @@ Glitches the owner found come first (180), grouped so that one update does one t
    branch backup/creepy-monster-look). 12. Saved half done: face-wear, names, monster-setup, hard-find. Then the rest.
 
 ## The order shown to the owner (message 195)
-1 moving and carrying, trees and branches, solid furniture, the shotgun. 2 screens (next10). 3 the car and the tent. 4 young players.
+1 moving and carrying, trees and branches, solid furniture, the shotgun. 2 screens (next10). 3 the car and the tent. 3b places (197, places.md). 4 young players.
 5 the creature's attacks and kills. 6 its looks. 7 things and clothes. 8 woods. 9 sound. 10 next11 (goggles, gloves, boots). 11 any-input.
 12 hunt-chat. 13 tired-rain. 14 the second monster. 15 face-wear, names, monster-setup, hard-find. 16 rescue and endings. 17 helpers and
 kinds of kills. 18 older faults (test-leave-lie, test-death-lie, test-climb-crooked, test-monster-tree fail the same on the live version).
