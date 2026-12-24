@@ -33,6 +33,7 @@
    the roof it falls just there.
 2a''''. **Voices** (msg 268): louder close by, fading with distance, and heard from farther off.
 2a'''''. **Animals** (msg 269): no shimmer or glow on deer and the others; they let you come closer before they run.
+2b'''. **Inside a building nobody gets colder; every fire warms, a bigger one more** (msg 286; S/winter). Until winter is out, nobody freezes in the live game.
 2b''. **A lit torch warms like a fire** (msg 280; S/winter).
 2b'. **Fire burns whoever steps into it** (msg 272; with the fires, S/fires).
 2a'·''. **Chat: only what you type** (msg 285): no ready-made messages offered; on a controller a typing window of our own with good word suggestions; keyboard: opens, you type; phone: a setting whether the keyboard comes up by itself. One controller button for crouch, crawl, stand (msg 284; S/inputs).

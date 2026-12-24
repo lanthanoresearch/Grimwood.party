@@ -737,6 +737,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **285.** "I need you to make sure that no chat messages ever give you a prompt to send. It never does that. It only allows you to send messages. So if you're working on a controller, it makes a custom pop-up where you can type in what you need with predictive text of its own, if it can do that accurately. Another thing for keyboard and mouse is keyboard and mouse. It just opens up the thing and you can type in whatever. For a keyboard or whatever, you type in whatever on your mobile and stuff like that. And then you should have a prompt or a setting on the phone or whatever for when you open up, for like in settings or whatever, like when you open up your phone, do you want the keyboard to automatically open on mobile or not?"
 
+**286.** "And make sure that fire is fire, and in the winter that'll keep you warm. Just make sure everything's good and start getting those fixes out there." / "Make sure that the freezing effect slows way down if you go inside a building, somewhere where there's no wind or whatever. And make sure, like, you actually can survive inside a building. Like, you're not freezing actively inside a building. You're not necessarily getting better, but you're not freezing. Around any fire, you should be getting better. The bigger the fire, the better you can warm back up. And then make sure that when it comes to, like, all that, it should be realistic, but mostly get the seasons out there so we don't even have to deal with this crap."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
