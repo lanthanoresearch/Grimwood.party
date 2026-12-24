@@ -41,3 +41,5 @@
    to throw; sitting and lying on furniture (msg 226). 12. Bodies fall with their weight (msg 226).
 13. Helicopter for Escape and the endings (msgs 159, 227). 14. Body armour and the heat + night vision pair as legendary finds
    (msg 146). 15. Seasons, more kills, second monster, sounds, notifications, dev controls.
+
+Held, not started (msg 273, shooting yourself): told the owner it waits; suggested a plain Give up for whoever crawls hurt; if they still want it: never for under-18s, no close-up.

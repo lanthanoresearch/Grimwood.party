@@ -711,6 +711,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **272.** "make sure that you can burn if you step into a fire."
 
+**273.** "And then make sure that if you do a combo of staring straight up at the sky, aiming, and then pulling backward while you walk, and then maybe hold another button, some kind of combo where you can shoot yourself in the head and then kill yourself."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
