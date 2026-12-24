@@ -30,6 +30,7 @@ const NEWS = [
   {id: '2026-12-24n', date: '2026-12-24', title: 'Pick your night', items: [
     'Escape: choose how far away the flares are, from near to the very edge of the woods.',
     'Storm and rain are two different nights now: rain falls soft and steady, a storm has close lightning, thunder and gusts that drive the rain sideways.',
+    'Rain looks like water: fine drops that catch your light and vanish in the dark, splashes on the ground, on heads and shoulders, drips off leaves, roofs and people. No more white lines.',
     'Settings, Accessibility: soft lightning, a slow glow in place of the flash.'
   ]},
   {id: '2026-12-24m', date: '2026-12-24', title: 'Chairs fly', items: [

@@ -23,43 +23,67 @@ void wxWetten(float W,float up,float soak,inout vec3 A,inout float R,inout float
 /* the uniforms all of it reads: with the clouds' own in wxU() */
 const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfC: WXN.RC, uRl: WXN.uR, uRfN: WXN.uF[0] > .004 || WXN.uF[1] > .004 ? WXN.rn : 0, uWd: WXN.uW, uWl: WXN.uL});
 
-/* --- shared by the drops and the leaves: the lights falling on a point in the air --- */
-const WXD_LIGHT = `${LFALL}uniform vec3 uCam,uAmU,uSunC,uMoC;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];
-vec3 airLight(vec3 P,float fwd){vec3 V=normalize(P-uCam),c=uAmU*1.1+uMoC*.10+uSunC*.5*uWf.z;
+/* --- shared by the drops and the leaves: the lights falling on a point in the air ---
+   back: how much of a lamp's light it throws every way; fwd: how much goes on towards you when you look at the lamp through it;
+   amb: how much of the sky's glow it takes. The moon and lightning (uSunD: from where) shine through drops as lamps do */
+const WXD_LIGHT = `${LFALL}uniform vec3 uCam,uAmU,uSunC,uMoC,uSunD;uniform int uNL;uniform vec4 uLP[8],uLD[8];uniform vec3 uLC[8];
+vec3 airLight(vec3 P,float back,float fwd,float amb){vec3 V=normalize(P-uCam);float m=max(dot(V,uSunD),0.);m*=m;m*=m;vec3 c=uAmU*amb+uMoC*(.10*amb+.12*fwd*m*m*m)+uSunC*uWf.z*(.5*amb+.06*fwd*m);
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-P;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;float a=lfall(d2,uLD[i],r);vec3 l=L/sqrt(d2);
-  if(uLD[i].w>-1.)a*=smoothstep(uLD[i].w,uLD[i].w+.06,dot(-l,uLD[i].xyz));
-  c+=uLC[i]*a*(.35+fwd*pow(max(dot(V,l),0.),6.));}return c;}
+  if(uLD[i].w>-1.)a*=smoothstep(uLD[i].w,uLD[i].w+.06,dot(-l,uLD[i].xyz))*2.3/* a tight beam: what it hits stands out against the dark behind */;
+  float f=max(dot(V,l),0.);f*=f;c+=uLC[i]*a*(back+fwd*f*f*f);}return c;}
 float h1(int i,int k){return wxHs(i*7+k*131,i*3+k*17+5);}
 `;
-/* rain (uMd 0), drips from the branches after it (1) */
-const WXD_VS = () => `uniform mat4 uVP;uniform vec4 uRv/* velocity, streak seconds */,uRo/* how far they have come, pixel size at 1 m */;uniform vec3 uBx;uniform float uMd,uSt/* a storm */;uniform vec4 uWd;out vec2 vU;out vec3 vC;out float vA,vD;flat out float vSh;
+/* rain (uMd 0), and what drips after it and beside it (1): off the branches, off the eaves of the nearest roofs, off people.
+   A falling drop is clear water (owner msg 210: "not like white lines taking up your screen. It's like it's water"). It has no
+   light of its own: all you ever see of it is what a lamp, the moon or lightning sends through it, a good deal when you look
+   towards the light and little with the light behind you, and a trace of the sky. So without a light the drops themselves are
+   nearly nothing; the haze (31-weather), the splashes, the rings and the wet ground say that it rains. A few near ones, many
+   fine ones further off; what is close to your eye is out of focus: wide, soft and faint, never a line */
+const WXD_VS = () => `uniform mat4 uVP;uniform vec4 uRv/* velocity, streak seconds */,uRo/* how far they have come, pixel size at 1 m */;uniform vec3 uBx,uCv/* how the camera moves: run, and the rain comes at you */;uniform float uMd,uSt/* a storm */,uGr/* 1: through goggles, where drops are grains */;uniform vec4 uWd,uCo/* the map of the tree tops: its middle, 1 / its width */,uPd[3]/* wet people near you: the head, how wet */;uniform sampler2D uCn;out vec2 vU;out vec3 vC;out float vA,vD;flat out float vSh,vHw/* four drops in one piece: how wide each is, in quarters of it */;
 uniform float uTime;${wxGLSL()}${WXD_LIGHT}
-/* how much of a storm's rain comes down at a spot: curtains that cross the woods with the gusts (31b wxGust) */
+/* how much of the rain comes down at a spot. A storm: curtains that cross the woods with the gusts (31b wxGust); rain: thinner and thicker drifts */
 float front(vec2 p){float s=dot(p,vec2(-uWd.y,uWd.x)),w=uWd.w,a=sin(dot(p,uWd.xy)*.05-w*1.29+sin(s*.034+w*.32)*1.6),b=.5+.5*sin(w*.21+1.)*sin(w*.108);return smoothstep(-.5,.9,a)*min(1.,.45+b);}
-void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);
- float far=float(i%5>1),h=h1(i,4),fall=.86+.3*h;bool sh=uSt>.03&&i%9==8;/* a sheet: not a drop but a strip of them, further off, blown past */vSh=sh?1.+h*37.:0.;vec3 B=uBx*mix(1.,2.6,far);if(sh){B=uBx*vec3(4.2,2.8,4.2);fall=1.;}
- vec3 P=vec3(h1(i,1),h1(i,2),h1(i,3))*B+uRo.xyz*vec3(1.,fall,1.);vec3 rel=mod(P-uCam+B*.5,B)-B*.5;P=uCam+rel;
- vec3 v=uRv.xyz*vec3(1.,fall,1.),b=P-v*uRv.w*(sh?7.:mix(1.,1.5,far)),m=mix(P,b,q.y);
- float d=length(m-uCam),px=uRo.w*d,w=sh?.13+.2*h:max(uMd>.5?.003:.0009+.0004*far,px*.42),fr=uSt>.03?front(P.xz):1.;
- vA=min(1.,(uMd>.5?.003:.0010)/w+.12)*(1.-smoothstep(.36,.5,max(max(abs(rel.x)/B.x,abs(rel.z)/B.z),abs(rel.y)/B.y)))*smoothstep(.5,1.9,d);
- if(sh)vA=.17*uSt*fr*fr*smoothstep(3.5,8.,d)*(1.-smoothstep(.36,.5,max(max(abs(rel.x)/B.x,abs(rel.z)/B.z),abs(rel.y)/B.y)));else if(uSt>.03){vA*=.55+.75*h1(i,10);if(h1(i,9)>mix(1.,.2+.85*fr,uSt))vA=0.;}
- vec3 s=normalize(cross(v,m-uCam)+1e-5);P=m+s*(q.x*2.-1.)*w;
- /* no drop under a roof, nor through one: its lower end decides */
- vec4 mc=uVP*vec4(mix(uCam+rel,b,.5),1.);float ml=length(uCam+rel-b)*2.5+.3;/* most of them are behind you or beside the picture: done with those before any light is worked out */
- if(mc.w<-ml||abs(mc.x)>abs(mc.w)+ml||abs(mc.y)>abs(mc.w)+ml||wxRoof(uCam+rel,.32)>.5||wxRoof(b,.32)>.5)vA=0.;
- vC=vA>.003?airLight(m,3.2):vec3(0);vC=mix(vC,vec3(dot(vC,vec3(.3,.5,.2))),.5)/* clear water, not sparks */;vC/=1.+1.9*max(vC.r,vC.b);/* right by a flame a drop glints, it does not blaze */vU=vec2(q.x*2.-1.,q.y);gl_Position=vA>.003?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
-const WXD_FS = `in vec2 vU;in vec3 vC;in float vA,vD;flat in float vSh;uniform sampler2D uD;uniform vec2 uRes,uNF;uniform float uK;out vec4 o;
+void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Position=vec4(2.,2.,2.,1.);vU=vec2(q.x*2.-1.,q.y);vC=vec3(0);vA=vD=vSh=vHw=0.;
+ float h=h1(i,4),rad=mix(.0006,.0015,h*h)*(1.+.6*uWf.w)/* the drop's own half width (low quality has fewer, and larger ones) */,k=1.;vec3 P,v;bool sh=false,four=false;
+ if(uMd>.5){rad=.0022;if(h1(i,13)>uSt)return;/* (uSt: how much drips) */
+  int kd=i&7;if(kd<5){/* off the leaves: under the crowns, nowhere else */vec3 B=uBx,C=uCam;P=vec3(h1(i,1),h1(i,2),h1(i,3))*B+uRo.xyz*vec3(0.,.8+.3*h,0.);vec3 r=mod(P-C+B*.5,B)-B*.5;P=C+r;v=vec3(0.,-6.5,0.);
+   k=smoothstep(.5,.36,max(max(abs(r.x),abs(r.z))/B.x,abs(r.y)/B.y))*smoothstep(.85,.4,textureLod(uCn,(P.xz-uCo.xy)*uCo.z+.5,0.).r);}
+  else{/* off an edge: each spot lets go of a drop now and then, and it falls faster and faster */float T=uTime*(.7+.5*h)+h*31.,n=floor(T),t=(T-n)/(.7+.5*h);int m=int(n);if(h1(i+m,9)>.6)return;v=vec3(0.,-9.8*t,0.);
+   if(kd<7){int j=kd-5;if(j>=uRfN)return;vec4 A=uRfA[j],b=uRfB[j];vec2 e=vec2((i&8)==0?b.x+.05:-b.x-.05,(h1(i,1)*2.-1.)*b.y);P=vec3(A.x+e.x*A.z+e.y*A.w,b.z-4.9*t*t,A.y-e.x*A.w+e.y*A.z);}
+   else{vec4 H=uPd[(i>>3)%3];if(h1(i-m,10)>H.w)return;float a=h1(i+m*3,1)*6.283;P=H.xyz+vec3(cos(a)*.15,-4.9*t*t,sin(a)*.15);k=.8;}}
+ }else{
+  int g=i%10;four=g>5&&uWf.w<.5/* the ones far off come four to a piece: many fine drops for the price of a few (low quality has too few dots on the screen to show them: there all are nearer) */;sh=i%(uWf.w>.5?22:11)==10;/* a sheet: not a drop but a strip of them, further off, blown past */
+  vec3 F=normalize(vec3(uVP[0][3],uVP[1][3],uVP[2][3]))/* where you look: most of each box stands in front of you */,B=uBx*(g<1?1.:g<6||uWf.w>.5?1.65:3.3);float fall=.82+.3*h;if(sh){B=uBx*vec3(4.4,2.9,4.4);fall=1.;}
+  vec3 C=uCam+F*B*.4;P=vec3(h1(i,1),h1(i,2),h1(i,3))*B+uRo.xyz*vec3(1.,fall,1.);vec3 r=mod(P-C+B*.5,B)-B*.5;P=C+r;v=uRv.xyz*vec3(1.,fall,1.);
+  k=smoothstep(.5,.36,max(max(abs(r.x)/B.x,abs(r.z)/B.z),abs(r.y)/B.y));}
+ if(k<=0.)return;
+ vec3 b=P-(v-uCv)*uRv.w*(sh?9.:mix(1.,.3,uGr)*(four?2.2:1.)),m=mix(P,b,q.y);
+ /* most of them are beside the picture: done with those before anything else is worked out */
+ vec4 mc=uVP*vec4(mix(P,b,.5),1.);float ml=length(P-b)*2.5+.3;if(mc.w<-ml||abs(mc.x)>abs(mc.w)+ml||abs(mc.y)>abs(mc.w)+ml)return;
+ float d=length(m-uCam),px=uRo.w*d,w=sh?.16+.22*h:max(rad+.006*max(0.,1.-d/6.),px*.5);
+ vA=k*(four?smoothstep(6.,10.,d):smoothstep(.4,2.6,d));
+ if(uMd<.5){/* little under a thick crown (it comes off the leaves as drips), nor under a roof or through one: its lower end decides */
+  float op=smoothstep(.3,.85,textureLod(uCn,(P.xz-uCo.xy)*uCo.z+.5,0.).r),fr=front(P.xz);
+  if(sh)vA*=mix(.11,.17*fr*fr,uSt)*(1.+.35*uWf.w)*op*smoothstep(4.,10.,d);else{vA*=min(1.,rad/w);
+   float n=wxN(P.xz*.12-uWd.xy*uTime*.5+P.y*.05);if(h1(i,9)>mix(.35+.95*n,.2+.85*fr,uSt)*mix(.2,1.,op))vA=0.;}
+ }else vA*=min(1.,rad/w);
+ if(vA<.002||wxRoof(P,uMd>.5?0.:.32)>.5||wxRoof(b,uMd>.5?0.:.32)>.5)return;
+ /* now and then a drop is turned just so and glints */float gt=sh?1.:.8+3.*pow(h1(i,11),8.)*smoothstep(2.,6.,d);
+ vC=airLight(m,.3*gt,3.4,sh?1.3:.95);vC=mix(vC,vec3(dot(vC,vec3(.3,.5,.2))),.2);vC/=1.+3.2*max(vC.r,vC.b);/* right by a flame a drop glints, it does not blaze */
+ vec3 s=normalize(cross(v-uCv,m-uCam)+1e-5);vSh=sh?1.+h*37.:four?-1.-h*37.:0.;if(four&&!sh){float W=max(.11,w*6.7);vHw=w/(W*.5);w=W;}gl_Position=uVP*vec4(m+s*vU.x*w,1.);vD=gl_Position.w;}`;
+const WXD_FS = `in vec2 vU;in vec3 vC;in float vA,vD;flat in float vSh,vHw;uniform sampler2D uD;uniform vec2 uRes,uNF;uniform float uK;out vec4 o;
 void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));
- float a=vA*(1.-vU.x*vU.x)*smoothstep(0.,.25,vU.y)*smoothstep(1.,.45,vU.y)*step(vD,z);
- if(vSh>.5){float s=vU.x*5.+vSh*3.7,k=floor(s),e=fract(sin(k*12.9898+vSh)*43758.5),g=fract(e*57.3);a*=(.25+1.5*e*e)*(1.-abs(fract(s)*2.-1.))*smoothstep(0.,.3,vU.y-g*.4)*smoothstep(1.,.7,vU.y+e*.25);}
- o=vec4(vC*a*uK,a*.05);}`;
+ vec2 q=vU;float g=1.;if(vSh<0.){float s=vU.x*2.+2.,k=floor(s),e=fract(sin(k*12.9898+vSh)*43758.5),f=fract(e*57.3);q=vec2((s-k-.3-.4*f)/vHw,(vU.y-e*.54)/.46);g=.45+1.6*f*f*f;if(abs(q.x)>1.||q.y<0.||q.y>1.)discard;}
+ float x=1.-q.x*q.x,y=4.*q.y*(1.-q.y),a=g*vA*x*x*y*y*(3.-2.*y)*clamp((z-vD)*9.,0.,1.);
+ if(vSh>.5){float s=vU.x*11.+vSh*3.7,k=floor(s),e=fract(sin(k*12.9898+vSh)*43758.5),g=fract(e*57.3);a*=(.2+1.4*e*e)*(1.-abs(fract(s)*2.-1.))*smoothstep(0.,.4,vU.y-g*.4)*smoothstep(1.,.6,vU.y+e*.3);}
+ /* it dims what is behind it a touch and lays the light over that */o=vec4(vC*a*uK,a*.22);}`;
 /* splashes: a crown of droplets and a spreading ring at each spot, over and over */
 const WXS_VS = () => `layout(location=4)in vec4 iP;uniform mat4 uVP;uniform vec3 uRt;uniform float uTime,uK,uSt;out vec2 vU;out vec3 vC;flat out float vS,vR,vH;out float vD,vA;${wxGLSL()}${WXD_LIGHT}
-void main(){int i=gl_InstanceID;float T=uTime*(1.5+iP.w)+iP.w*37.,n=floor(T),u=(T-n)*2.6;int m=int(n);bool ring=gl_VertexID>5;int k=gl_VertexID%6;vec2 q=vec2(k==1||k==3||k==4,k==2||k==4||k==5);
- float d=distance(iP.xyz,uCam);bool off=u>1.||h1(i+m,9)>uK||iP.w<=0.||d>14.||(iP.y>uCam.y&&wxRoof(uCam,0.)>.5)/* on the roof over your head */;vU=ring?q*2.-1.:vec2(q.x*2.-1.,q.y);vS=u;vR=ring?1.:0.;vH=h1(i-m,10);
- vec3 P=iP.xyz+vec3(h1(i-m,6)-.5,0.,h1(i+m,7)-.5)*.22;float s=(.7+.7*h1(i+m,8))*(.85+.75*uSt);
+void main(){int i=gl_InstanceID;float T=uTime*(1.5+fract(iP.w))+iP.w*37.,n=floor(T),u=(T-n)*2.6;int m=int(n);bool ring=gl_VertexID>5,on=iP.w>1.;int k=gl_VertexID%6;vec2 q=vec2(k==1||k==3||k==4,k==2||k==4||k==5);
+ float d=distance(iP.xyz,uCam);if(u>1.){gl_Position=vec4(2.,2.,2.,1.);return;}/* more than half of them are between two drops */bool off=ring&&on||h1(i+m,9)>uK||iP.w<=0.||d>14.||(iP.y>uCam.y&&wxRoof(uCam,0.)>.5)/* on the roof over your head */;vU=ring?q*2.-1.:vec2(q.x*2.-1.,q.y);vS=u;vR=ring?1.:0.;vH=h1(i-m,10);
+ vec3 P=iP.xyz+vec3(h1(i-m,6)-.5,0.,h1(i+m,7)-.5)*(on?.05:.22);float s=(.7+.7*h1(i+m,8))*(1.+.6*uSt)*(on?.55:1.);
  if(ring){float r=(.02+.10*u)*s;P+=vec3(vU.x*r,.012,vU.y*r);}else P+=uRt*vU.x*.062*s+vec3(0.,vU.y*.085*s+.004,0.);
- vA=smoothstep(14.,8.,d)*smoothstep(.3,.7,d);vC=off?vec3(0):airLight(P,1.);vC/=1.+.8*max(vC.r,vC.b);gl_Position=off?vec4(2.,2.,2.,1.):uVP*vec4(P,1.);vD=gl_Position.w;}`;
+ vA=smoothstep(14.,8.,d)*smoothstep(.3,.7,d);vC=off?vec3(0):airLight(P,.35,1.,1.1);vC/=1.+.8*max(vC.r,vC.b);gl_Position=off?vec4(2.,2.,2.,1.):uVP*vec4(P,1.);vD=gl_Position.w;}`;
 const WXS_FS = `in vec2 vU;in vec3 vC;flat in float vS,vR,vH;in float vD,vA;uniform sampler2D uD;uniform vec2 uRes,uNF;out vec4 o;
 void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));if(vD>z+.02)discard;float a=0.;
  if(vR>.5){float r=length(vU);a=smoothstep(1.,.2,r)*(1.-vS)*(1.-vS)*.10;/* a dim flash of spray on the ground, no drawn ring: rings are for standing water */}
@@ -70,7 +94,7 @@ const WXL_VS = () => `uniform mat4 uVP;uniform vec4 uRv,uRo;uniform vec3 uBx;uni
 void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID==1||gl_VertexID==3||gl_VertexID==4,gl_VertexID==2||gl_VertexID==4||gl_VertexID==5)*2.-1.;float h=h1(i,4),t=uTime*(1.6+2.*h)+h*40.;
  vec3 P=vec3(h1(i,1),h1(i,2),h1(i,3))*uBx+uRo.xyz*vec3(.75+.5*h,.12+.2*h,.75+.5*h);P+=vec3(sin(t*.9),sin(t*1.3)*.8,cos(t*.7))*.7;vec3 rel=mod(P-uCam+uBx*.5,uBx)-uBx*.5;P=uCam+rel;
  vec3 a=normalize(vec3(cos(t*2.1),sin(t*1.7)*.8,sin(t*2.1))),b=normalize(cross(a,vec3(sin(t),.6,cos(t*1.4))));float s=(.024+.03*h1(i,5))*(1.+.35*uSt)*(1.-smoothstep(.38,.5,max(max(abs(rel.x)/uBx.x,abs(rel.z)/uBx.z),abs(rel.y)/uBx.y)))*step(h1(i,8),uK)*step(wxRoof(P,.3),.5)*smoothstep(.5,1.2,length(rel));
- P+=a*q.x*s*.62+b*q.y*s;vec3 al=mix(vec3(.10,.075,.03),vec3(.05,.06,.02),h1(i,6));vC=al*airLight(P,.6)*1.5;vU=q;gl_Position=s>.001?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
+ P+=a*q.x*s*.62+b*q.y*s;vec3 al=mix(vec3(.10,.075,.03),vec3(.05,.06,.02),h1(i,6));vC=al*airLight(P,.35,.6,1.1)*1.5;vU=q;gl_Position=s>.001?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
 const WXL_FS = `in vec2 vU;in vec3 vC;in float vD;uniform sampler2D uD;uniform vec2 uRes,uNF;out vec4 o;
 void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));if(vD>z||abs(vU.x)>1.-vU.y*vU.y)discard;o=vec4(vC*(abs(vU.x)<.08?.6:1.),1.);}`;
 
@@ -93,7 +117,7 @@ void main(){if(texture(uD,gl_FragCoord.xy/uRes).r<.99999)discard;float x=abs(vX)
 
 const WXD = {b: null, p: null, s: null, l: null, va: null, vb: null, S: null, n: 0, at: 0, o: [0, 0, 0], lo: [0, 0, 0], open: 1};
 /* what each of the draws sets, filled in again every frame */
-const WXD_U = {rain: {uRv: null, uRo: [0, 0, 0, 0], uBx: [9, 9, 9], uMd: 0, uK: 1, uSt: 0}, drip: {uRv: [0, -7, 0, .02], uRo: [0, 0, 0, 0], uBx: [11, 11, 11], uMd: 1, uK: 1.2, uSt: 0},
+const WXD_U = {rain: {uRv: null, uRo: [0, 0, 0, 0], uBx: [8.5, 8.5, 8.5], uMd: 0, uK: 1, uSt: 0}, drip: {uRv: [0, -7, 0, .018], uRo: [0, 0, 0, 0], uBx: [13, 11, 13], uMd: 1, uK: 1, uSt: 0},
   bolt: {uBo: [1, 0, 400, 0], uCol: [0, 0, 0], uPx: 0},
   leaf: {uRv: null, uRo: [0, 0, 0, 0], uBx: [26, 12, 26], uK: 1, uSt: 0}, spl: {uRt: null, uK: 1, uSt: 0}};
 const wxFill = (o, a, px) => { o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; o[3] = px };
@@ -108,7 +132,7 @@ function wxDrawTick(cam, dt, on) {
   if (W.wet > .004 || W.r > .004 || W.w > .5) wxRoofs(cam);
   /* how far the drops and leaves have travelled: they lean with the gust where you are */
   const g = min(1.6, wxGust(cam[0], cam[2])); WXD.g = damp(WXD.g ?? g, g, .8, dt);
-  const cr = wxCarry(), fa = wxFall(); WXD.v = WXD.v || [0, 0, 0, 0]; WXD.v[0] = d[0] * WXD.g * cr; WXD.v[1] = -fa; WXD.v[2] = d[1] * WXD.g * cr; WXD.v[3] = .021 + .011 * W.s;
+  const cr = wxCarry(), fa = wxFall(); WXD.v = WXD.v || [0, 0, 0, 0]; WXD.v[0] = d[0] * WXD.g * cr; WXD.v[1] = -fa; WXD.v[2] = d[1] * WXD.g * cr; WXD.v[3] = .015 - .001 * W.s;/* (a storm's drops go faster, so their streaks are longer as it is) */
   WXN.uR[0] = WXD.v[0] / fa; WXN.uR[2] = WXD.v[2] / fa; WXD.st = W.s;
   /* where the light of the lightning comes from (30-render): high enough to get in between the trees */
   if (WXN.uF[2] > .004) { WXN.fD[0] = cos(W.fa || 0) * .8; WXN.fD[1] = .6; WXN.fD[2] = sin(W.fa || 0) * .8 } WXN.fOn = WXN.uF[2] > .004;
@@ -117,6 +141,27 @@ function wxDrawTick(cam, dt, on) {
   WXD.lo[0] += d[0] * WXD.g * 6 * dt; WXD.lo[1] -= 1.2 * dt; WXD.lo[2] += d[1] * WXD.g * 6 * dt;
   if (WXD.oc == null || (WXD.ot = (WXD.ot || 0) + dt) > .3) { WXD.ot = 0; WXD.oc = canopyAt(cam[0], cam[2]) }
   WXD.open = damp(WXD.open, WXD.oc, .7, dt);
+}
+/* how open the sky is over each spot near you (canopyAt, for the shader): 32 x 32 spots, 2 m apart. Rain falls where it is open, and it
+   drips from the leaves where it is not. Made again as you move on, and every two seconds (a tree may have come down) */
+const WXC = {n: 32, w: 64, F: new Float32Array(1024), B: new Uint8Array(1024), x: 1e9, z: 0, t: 0, o: [0, 0, 1 / 64, 0], tex: null};
+function wxCrowns(cam) {
+  const C = WXC, n = C.n, st = C.w / n, F = C.F; if (C.tex && hypot(cam[0] - C.x, cam[2] - C.z) < 4 && abs(T0 - C.t) < 2) return;
+  if (!C.tex) C.tex = tex2(n, n, gl.R8);
+  const cx = round(cam[0] / st) * st, cz = round(cam[2] / st) * st, h = C.w / 2, x0 = cx - h + st / 2, z0 = cz - h + st / 2; C.x = cam[0]; C.z = cam[2]; C.t = T0; C.o[0] = cx; C.o[1] = cz; F.fill(0);
+  for (let b = floor((cz - h - 6) / CH); b <= floor((cz + h + 6) / CH); b++) for (let a = floor((cx - h - 6) / CH); a <= floor((cx + h + 6) / CH); a++) for (const t of chunk(a, b).trees) {
+    const k = TREES[t.sp] && TREES[t.sp].dead ? .12 : .5, i0 = max(0, ceil((t.x - 6 - x0) / st)), i1 = min(n - 1, floor((t.x + 6 - x0) / st)), j0 = max(0, ceil((t.z - 6 - z0) / st)), j1 = min(n - 1, floor((t.z + 6 - z0) / st));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = hypot(x0 + i * st - t.x, z0 + j * st - t.z); if (d < 6) F[j * n + i] += k * (1 - d / 6) }
+  }
+  for (let i = 0; i < n * n; i++) C.B[i] = 255 * clamp(1 - F[i], .22, 1);
+  gl.activeTexture(gl.TEXTURE0 + 5); gl.bindTexture(gl.TEXTURE_2D, C.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, n, n, gl.RED, gl.UNSIGNED_BYTE, C.B); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+}
+/* the people near you whom the rain hits: their heads for what drips off them, and spots on head and shoulders for splashes */
+const WXP = {L: [], d: new Float32Array(12)};
+function wxPeople(cam) {
+  const L = WXP.L, D = WXP.d; L.length = 0; D.fill(0);
+  for (const e of G.ents) { if (e === CAMV.hide || e.state == 'dead' || !e.rig || !e.rig.w || !e.rig.w.hea || dist(e.rig.w.hea, cam) > 13 || wxUnder(e.pos)) continue; L.push(e); if (L.length == 3) break }
+  for (let i = 0; i < L.length; i++) { const p = L[i].rig.w.hea; D[i * 4] = p[0]; D[i * 4 + 1] = p[1] + .02; D[i * 4 + 2] = p[2]; D[i * 4 + 3] = L[i].wxw ?? WXN.uF[0] }
 }
 /* a few splash spots looked up again each frame: the oldest first, somewhere within 11 m of the camera, more of them near */
 function wxSpots(cam, N, per) {
@@ -129,26 +174,38 @@ function wxSpots(cam, N, per) {
   }
   const S = WXD.S;
   for (let k = 0; k < per; k++) {
-    const i = WXD.at++ % N, a = random() * TAU, r = .6 + 10.4 * pow(random(), .8), x = cam[0] + cos(a) * r, z = cam[2] + sin(a) * r, s = structAt(x, z), in_ = s && wxGapsOf(s) && !wxUnder([x, s.h + .3, z], 0) && ((q = toLoc(s, x, z)) => abs(q[0]) < HOUSE[s.t].w && abs(q[1]) < HOUSE[s.t].l)(), y = surf(x, z, in_ ? s.h + .3 : 1e4);
+    const i = WXD.at++ % (N - 24), a = random() * TAU, r = .6 + 10.4 * pow(random(), .8), x = cam[0] + cos(a) * r, z = cam[2] + sin(a) * r, s = structAt(x, z), in_ = s && wxGapsOf(s) && !wxUnder([x, s.h + .3, z], 0) && ((q = toLoc(s, x, z)) => abs(q[0]) < HOUSE[s.t].w && abs(q[1]) < HOUSE[s.t].l)(), y = surf(x, z, in_ ? s.h + .3 : 1e4);
     S[i * 4] = x; S[i * 4 + 1] = y; S[i * 4 + 2] = z; S[i * 4 + 3] = surf.kind == 'water' ? 0 : .05 + .9 * random();   // (water has rings of its own: 33-water)
+  }
+  /* the last 24 are on people: they go where the person goes, so these are set again every frame (4th number over 1: a small one, no ring) */
+  for (let k = 0; k < 24; k++) {
+    const i = (N - 24 + k) * 4, e = WXP.L[k % 3]; if (!e) { S[i + 3] = 0; continue }
+    const W = e.rig.w, h = W.hea, c = W.che || h, a = (k * .618 % 1) * TAU, y = e.look ?? e.yaw ?? 0, up = clamp((h[1] - c[1]) * 3.4), g = e.mon ? MK : 1, j = k / 3 | 0;
+    if (j < 3) { S[i] = h[0] + cos(a) * .07 * g; S[i + 1] = h[1] + (.11 + .09 * up) * g; S[i + 2] = h[2] + sin(a) * .07 * g }
+    else { const s = (j & 1 ? 1 : -1) * (.12 + .07 * (k * .37 % 1)) * g, f = lerp(.35, .62, up); S[i] = lerp(c[0], h[0], f) + cos(y) * s; S[i + 1] = lerp(c[1], h[1], f) + .03 * g; S[i + 2] = lerp(c[2], h[2], f) - sin(y) * s }
+    S[i + 3] = 1.05 + .9 * (k * .618 % 1);
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, WXD.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, S);
 }
 /* after the composite, before the bloom: into the lit scene, hidden by what is in front (the depth texture) */
 function wxDraw(S, R, VP, LU) {
   const r = WXN.uF[1], wet = WXN.uF[0], wind = smooth(.6, .95, WXN.uW[2]) * (WXD.g > .5 ? 1 : 0), low = Q === QUAL.low, hi = Q === QUAL.high;
-  const st = WXD.st || 0, drip = r < .12 && wet > .25 ? wet * (1 - WXD.open) : st < .3 ? .7 * wet * (1 - WXD.open)/* it drips from the branches while it rains, too */ : 0;
+  const st = WXD.st || 0, drip = wet > .2 ? wet * (r < .12 ? 1 : .8) * (1 - .5 * st) : 0/* off leaves, eaves and people, while it rains and for a while after; where, the shader knows */;
   if (st > .1 && !WXD.b) WXD.b = prog(WXB_VS(), WXB_FS);/* made as the storm comes up, not in the very frame of the first stroke */
   if (WXN.fOn && wxFlash.b) fenced('lightning', wxBoltDraw, wxFlash.b, S, R, VP);
   if (r < .015 && drip < .05 && wind < .02 || WCAM.under > 0) return;
+  if (r >= .015 || drip >= .05) { wxCrowns(S.cam); wxPeople(S.cam) }
+  /* how the camera moves (smoothed; a jump to somewhere else is not a move) */
+  const cv = WXD.cv || (WXD.cv = [0, 0, 0]), lc = WXD.lc || (WXD.lc = [...S.cam]), cdt = clamp(T0 - (WXD.ct ?? T0), 0, .1); WXD.ct = T0;
+  if (cdt > .004) for (let i = 0; i < 3; i++) { const q = (S.cam[i] - lc[i]) / cdt; cv[i] = damp(cv[i], abs(q) < 14 ? clamp(q, -7, 7) : 0, 9, cdt); lc[i] = S.cam[i] }
   const px = 2 * CAMV.hy / R.h, U = WXD.U || (WXD.U = {uVP: null, uD: T(null, 4), uRes: [0, 0], uNF: [CAMN, CAMF]});
   U.uVP = VP; U.uD.x = R.d; U.uRes[0] = R.w; U.uRes[1] = R.h;
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
   if (r >= .015 || drip >= .05) {
-    const P = WXD.p || (WXD.p = prog(WXD_VS(), WXD_FS)); gl.useProgram(P.p); setU(P, LU); setU(P, U); gl.bindVertexArray(emptyVAO);
+    const P = WXD.p || (WXD.p = prog(WXD_VS(), WXD_FS)); gl.useProgram(P.p); setU(P, LU); setU(P, U); const X = WXD.X || (WXD.X = {uCv: cv, uCo: WXC.o, uCn: T(WXC.tex, 5), uPd: WXP.d, uGr: 0}); X.uGr = S.post.nv ? 1 : 0; setU(P, X); gl.bindVertexArray(emptyVAO);
     if (r >= .015) { const u = WXD_U.rain; u.uRv = WXD.v; u.uSt = st; u.uK = lerp(.82, .8, st) * (1 - .6 * (S.post.sense || 0))/* cold drops hardly show in the creature's red sight */; wxFill(u.uRo, WXD.o, px); setU(P, u);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, (low ? 2600 : hi ? 14000 : 8500) * min(1, .12 + r) * lerp(.55, 1, WXD.open) | 0); ST.dc++ }
-    if (drip >= .05) { const u = WXD_U.drip; u.uRo[1] = WXD.o[1] * .8; u.uRo[3] = px; setU(P, u); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 70 * drip | 0); ST.dc++ }
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, (low ? 2000 : hi ? 15000 : 9500)/* (three in four are out of the picture and cost next to nothing) */ * min(1, .12 + r) * lerp(.55, 1, WXD.open) | 0); ST.dc++ }
+    if (drip >= .05) { const u = WXD_U.drip; u.uRo[1] = WXD.o[1] * .8; u.uRo[3] = px; u.uSt = drip; setU(P, u); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, low ? 96 : 480); ST.dc++ }
   }
   if (r >= .015) {
     wxSpots(S.cam, low ? 320 : hi ? 1500 : 1000, low ? 3 : 10);
