@@ -483,7 +483,7 @@ Object.assign(Net.on, {
       if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
       if (G.winner || G.phase == 'rise' || G.phase == 'res') {
         if (i < 0) LB.players.push(p); else LB.players[i] = p;
-        Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
+        Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); endShare(m.from, 0); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
         return;
       }
       Net.send('hold', {to: m.from, why: SET.late === false ? 'next' : modeOf().late == 'half' ? 'half' : 'mode', ...pubCfg()}); return;
@@ -496,7 +496,7 @@ Object.assign(Net.on, {
        next night starts with them (Play again) or they come to the lobby with everyone (Change settings) */
     if (back && (G.winner || G.phase == 'rise' || G.phase == 'res')) {
       if (i < 0) LB.players.push(p); else LB.players[i] = p;
-      Net.send('ok', {to: m.from, res: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is back');
+      Net.send('ok', {to: m.from, res: 1}); pushLobby(); endShare(m.from, back); if (i < 0) toast(cleanName(p.name) + ' is back');
       return;
     }
     if (G.phase != 'play' || G.winner) { Net.send('hold', {to: m.from, why: G.phase == 'cut' ? 'cut' : 'res'}); return }

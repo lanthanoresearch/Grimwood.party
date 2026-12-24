@@ -48,7 +48,7 @@ void main(){vec2 I=iP.xy+aP;ivec2 st=ivec2(mod(I,uEN));vec4 e1=texelFetch(uE1,st
  vec3 P=vec3(p.x,e2.r+h*fd,p.y);vP=P;vF=vec4(e1.gb,e1.a,e1.r);vE=vec4(e2.b,e2.a,1.,h*fd);gl_Position=uVP*vec4(P,1.);vZ=gl_Position.w;}`;
 
 const WFS = `${RIM_LINE_GL}in vec3 vP;in vec4 vF,vE;in float vZ;out vec4 o;
-uniform sampler2D uSky,uSC,uSD,uNo;uniform mat4 uVP,uIVP;uniform vec2 uRes,uNF;uniform vec4 uWR,uRk[24];uniform int uWRk,uSSRn;uniform float uNear,uHasC,uSSR,uCau,uDbg;${LIT}uniform vec3 uMD;${WCOM}
+uniform sampler2D uSky,uSC,uSD,uNo;uniform mat4 uVP,uIVP;uniform vec2 uRes,uNF;uniform vec4 uWR,uRk[24];uniform int uWRk,uSSRn;uniform float uClr;uniform float uNear,uHasC,uSSR,uCau,uDbg;${LIT}uniform vec3 uMD;${WCOM}
 float lz(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 vec3 skyR(vec3 r,float lod){r.y=max(r.y,0.);return textureLod(uSky,r.xz/(1.+r.y)*.5+.5,lod).rgb;}
 /* the wave map carried downstream: four cells each read the current at their centre, two phases per cell hide the resets */
@@ -109,7 +109,7 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  /* the froth is revealed from its densest clumps down as af grows, with soft edges: thin foam is a translucent lace of
     bubbles the dark water shows through, only thick churned water turns opaque */
  float thr=mix(.9,.1,af),fm=smoothstep(thr-.26,thr+.14,fpt);
- foam=fm*(.25+.7*af)*(.8+.2*lod1); foam=max(foam,rn*.34+uWf.y*.035*(1.-wxRoof(vP,.3)));if(uDbg==3.)foam=0.;
+ foam=fm*(.25+.7*af)*(.8+.2*lod1);if(uClr>0.)foam*=mix(.16,.75,smoothstep(.45,.9,af));/* (the morning after: the thin froth of quiet water is nearly gone, it would lie white in the sun over whoever is down there) */ foam=max(foam,rn*.34+uWf.y*.035*(1.-wxRoof(vP,.3)));if(uDbg==3.)foam=0.;
  vec3 Nf=normalize(N+vec3(fpt-.5,0.,fp-.5)*.6);
  /* --- light at the surface --- */
  float sh=shSun(vP,vec3(0,1,0));
@@ -118,7 +118,7 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  /* --- what is under the surface --- */
  vec2 suv=gl_FragCoord.xy/uRes;float nv=max(dot(N,V),.001);
  /* forest water: tannin-stained, olive-brown in depth, a faint in-scatter (it must stay darker than the land at night) */
- vec3 sig=vec3(.75,.55,.6),scol=vec3(.007,.011,.009),under;float path,alpha=1.;
+ vec3 sig=vec3(.75,.55,.6)*(1.-uClr),scol=vec3(.007,.011,.009),under;float path,alpha=1.;
  if(uHasC>.5){float zs=lz(texture(uSD,suv).r);float k=clamp((zs-vZ)*.6,0.,1.);vec2 ruv=suv+vec2(N.x,N.z)*.06*k/(1.+vZ*.04);
   float zr=lz(texture(uSD,ruv).r);if(zr<vZ)ruv=suv,zr=zs;path=max(0.,(zr-vZ)*dist/vZ);
   under=texture(uSC,ruv).rgb;
@@ -162,10 +162,11 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L);float r=uLP[i].w*1.6;if(d2>r*r)continue;float d1=sqrt(d2);L/=d1;vec3 H=normalize(V+L);float nh=max(dot(N,H),0.),nl=max(dot(N,L),0.);
   float al=max(rough*1.6,.0025)+.06/(d1+1.);al=min(al+.04/(dist*.1+1.)*0.,1.);float a2=al*al,q=nh*nh*(a2-1.)+1.,D=a2/(3.1416*q*q);float fl_=.02+.98*pow(1.-max(dot(H,V),0.),5.);
   float at=1./(d2*.25+1.)*pow(1.-d2/(r*r),2.);if(uLD[i].w>-1.)at*=smoothstep(uLD[i].w-.1,1.,dot(-L,uLD[i].xyz))*.5+.05;sp+=uLC[i]*D*fl_*nl*at*.06*(1.-foam);}
+ if(uClr>0.)sp*=.1;
  vec3 col=mix(under,refl,F)+sp;
  /* ripple rings catch the sky: a facet tilted by a passing ring mirrors more of it than the flat water around
     (Fresnel rises steeply off the flat), so rings read as faint bright lines on dark water even on a moonless night */
- col+=skyR(vec3(0,1,0),4.)*min(length(gs)*3.,.8)*(1.-foam)*(below?0.:1.);
+ col+=skyR(vec3(0,1,0),4.)*min(length(gs)*3.,.8)*(1.-foam)*(uClr>0.?.05:1.)/* (that is for dark nights: under a bright sky every ring would be a white oval) */*(below?0.:1.);
  /* foam is lit like any rough white surface, with the shape of the water it rides on; the pits of the froth are
     darker, the clumps brighter. Under it the water is milky with bubbles (rapids read as white water as a whole,
     not white patches on dark glass) */

@@ -55,7 +55,7 @@ const UPRIGHT = {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: 
 async function player(name, ctxOpt = DESK, path = '', extra = {}) {
   const ctx = await b.newContext(ctxOpt);
   if (extra.perm) await ctx.grantPermissions(['notifications'], {origin: url.slice(0, -1)});
-  const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW);
+  const p = await ctx.newPage(); p.setDefaultTimeout(60000 * SLOW); p.setDefaultNavigationTimeout(180000 * SLOW);
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
   if (SLOW > 1) await p.addInitScript(() => { try { localStorage.setItem('gw_q', '"low"') } catch (e) {} });
@@ -68,6 +68,7 @@ async function player(name, ctxOpt = DESK, path = '', extra = {}) {
   await E(`S.tut=1`);
   /* drive the game logic by hand (no frame loop under __T) */
   await E(`(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`);
+<<<<<<< HEAD
   if (SLOW > 1) await E(`{const c0=ncCard;ncCard=o=>c0(o.ttl<3?o:{...o,ttl:(o.ttl||8)*${SLOW * 4}})}`);   // a card waits for a busy machine's screenshots and taps
   const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,waiting,toasts:[$('toast').textContent],party:store.get('party',null),match:!!store.get('match',null),acct:ACCT.ready,fc:ME.fc,fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.length,nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg','set'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in automatically', 60000);
@@ -75,6 +76,13 @@ async function player(name, ctxOpt = DESK, path = '', extra = {}) {
 }
 const shot = async (P, n) => { if (process.env.SHOTS == '0') return;   /* SHOTS=0: only the checks (a screenshot can hold a page up for a minute on a busy machine) */
   await sleep(500); /* screens slide in */ try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 60000}); log('shot', n) } catch (e) { log('shot failed', n, e.message.split('\n')[0]) } };
+=======
+  const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(expr)) { if (Date.now() - t > 15000) log('     (' + name + ' took ' + Math.round((Date.now() - t) / 1000) + ' s: ' + what + ')'); return true } } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,waiting,toasts:[$('toast').textContent],party:store.get('party',null),match:!!store.get('match',null),acct:ACCT.ready,fc:ME.fc,fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.length,nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg','set'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
+  await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in automatically', 60000);
+  return {p, E, until, name};
+}
+const shot = async (P, n) => { if (process.env.SHOTS == '0') return; /* (a picture drawn in software can stall a page on a loaded machine until the server drops it) */ await sleep(500); /* screens slide in */ try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 60000}); log('shot', n) } catch (e) { log('shot failed', n, e.message.split('\n')[0]) } };
+>>>>>>> next8
 /* a page reloads (or Android throws the tab away): the same helpers again */
 const DRIVE = `(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`;
 const reload = async P => { const t = Date.now(); await P.p.reload(); await P.p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW}); await P.p.evaluate(() => window.__ready); await P.E(`S.tut=1`); await P.E(DRIVE); log('   ' + P.name + '\'s page reloaded in ' + ((Date.now() - t) / 1000).toFixed(1) + ' s') };
@@ -260,7 +268,10 @@ async function part4() {
   for (let i = 0; !sw && i < 50; i++) { await sleep(100); sw = A.p.context().serviceWorkers()[0] }
   ok(!!sw, 'the service worker runs');
   if (!sw) return close(A);
-  const push = d => sw.evaluate(async d => { self.dispatchEvent(new PushEvent('push', {data: JSON.stringify(d)})); await new Promise(r => setTimeout(r, 400)); return (await self.registration.getNotifications()).map(n => ({title: n.title, body: n.body, tag: n.tag, actions: n.actions.map(a => a.title), data: n.data})) }, d);
+  /* with the game open on the screen nothing is shown (the game shows it itself, and nothing rings during a night:
+     test-push-quiet): the page goes elsewhere meanwhile */
+  await A.p.goto('about:blank');
+  const push = d => sw.evaluate(async d => { self.dispatchEvent(new PushEvent('push', {data: JSON.stringify(d)})); const n0 = (await self.registration.getNotifications()).length; for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, i ? 250 : 400)); if ((await self.registration.getNotifications()).length > n0) break } return (await self.registration.getNotifications()).map(n => ({title: n.title, body: n.body, tag: n.tag, actions: n.actions.map(a => a.title), data: n.data})) }, d);
   let N = await push({k: 'inv', n: 'Bram', c: 'ABCD', id: 'u1', ff: true});
   const inv = N.find(n => n.tag == 'invABCD');
   ok(inv && inv.title == 'Bram invited you' && /ABCD/.test(inv.body) && inv.actions[0] == 'Join' && inv.data.url == './?join=ABCD', 'an invite: "Bram invited you", with Join: ' + JSON.stringify(inv));
@@ -281,7 +292,10 @@ async function part4() {
   ok(N.some(n => n.title == 'Dov is online' && n.data.url == './?fr=1'), '"Dov is online", opening the Friends panel');
   ok(await sw.evaluate(async () => (await self.registration.getNotifications()).every(n => /icons\/badge-96\.png/.test(n.badge))), 'every notification has the status-bar badge');
   /* tapping the invite while the game is open: the game asks to join */
-  await sw.evaluate(async () => { const n = (await self.registration.getNotifications()).find(n => n.tag == 'invABCD'); self.dispatchEvent(new NotificationEvent('notificationclick', {notification: n, action: 'join'})) });
+  /* (kept hold of: the game clears old notifications away once it is open) */
+  await sw.evaluate(async () => { self.__inv = (await self.registration.getNotifications()).find(n => n.tag == 'invABCD') });
+  await A.p.goto(url, {timeout: 180000}); await A.p.waitForFunction(() => window.__E, null, {timeout: 180000}); await A.p.evaluate(() => window.__ready); await A.until(`Net.kind=='online'&&ACCT.ready`, 'the game is open again', 60000);
+  await sw.evaluate(async () => { self.dispatchEvent(new NotificationEvent('notificationclick', {notification: self.__inv, action: 'join'})) });
   await A.until(`!$('play').hidden&&LB.joining=='ABCD'||/no game with that code/.test($('jn').textContent)`, 'tapping the invite brings the game into joining that code');
   await close(A);
 }

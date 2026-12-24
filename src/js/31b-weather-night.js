@@ -123,10 +123,36 @@ function wxFlash(t, soft) {
 function wxAt(t = G.t || 0) {
   const N = WXN.now; if (WXN.nowT === t && !WXN.force) return N;
   const on = G.phase == 'play' || G.phase == 'over' || G.phase == 'cut'; if (on) wxKeep(); const live = on && WXN.T;
-  if (!live) { N.w = .42; N.r = N.f = N.s = N.calm = N.shut = N.wet = N.hush = N.fl = 0; N.ph = T0 * .66; WXN.nowT = null }
+  const mor = !on && (G.phase == 'rise' || G.phase == 'res') && wxMorning();
+  if (mor) { wxMorn(N, mor); WXN.nowT = null }
+  else if (!live) { N.w = .42; N.r = N.f = N.s = N.calm = N.shut = N.wet = N.hush = N.fl = 0; N.ph = T0 * .66; WXN.nowT = null }
   else { N.w = wxCh(0, t); N.r = wxCh(1, t); N.f = wxCh(2, t); N.s = wxCh(3, t); N.calm = wxCh(4, t); N.shut = wxCh(5, t); N.wet = wxCh(6, t); N.ph = wxCh(7, t); N.hush = wxCh(8, t); N.fl = wxFlash(t, S.calm); N.fa = wxFlash.a; WXN.nowT = t }
   if (WXN.force) Object.assign(N, WXN.force);
   return N;
+}
+
+/* ---- the morning after (the sunrise and the results, 92, 92e) ----
+   It is the morning of that night: the rain thins out as the sky warms, the wind lies down, what was wet is still wet and
+   drips, mist hangs after rain and fog, and after a closed sky the sun is softer. Worked out from the night's own table, so
+   it is the same on every page and for a night from the history. */
+function wxMorning() {
+  const R = G.phase == 'res' ? RS.R || G.R : G.R; if (!R) return null;
+  if (WXN.mR === R) return WXN.mV;
+  const o = R.opt || {}, c = +o.wx > 0 && +o.wx < 5 ? +o.wx | 0 : 0, L = R.len || G.len || 900;
+  if (R.seed != null && !(WXN.T && WXN.kS === R.seed && WXN.kC === c && WXN.kL === L)) { WXN.kS = R.seed; WXN.kC = c; WXN.kL = L; wxInit(R.seed, L); wxNight(R.seed, L, c) }
+  const t = R.t || 0, h = i => wxCh(i, t);
+  WXN.mR = R; return WXN.mV = {w: h(0), r: h(1), f: max(h(2), .45 * smooth(.1, .8, h(6))), s: h(3), wet: h(6), shut: h(5), ph: h(7)};
+}
+function wxMorn(N, M) {
+  const t = G.phase == 'res' ? 99 : RISE.t, u = smooth(0, 8, t);
+  N.w = lerp(M.w, .12 + .14 * M.w, u); N.r = M.r * (1 - smooth(.5, 5.5, t)); N.f = M.f; N.wet = M.wet * lerp(1, .82, u); N.shut = M.shut;
+  N.s = N.calm = N.fl = 0; N.hush = N.r > .1 ? 1 : 0; N.ph = M.ph + T0 * .5 % 1e4;
+}
+/* after the stage has set its light: 0 changes nothing (a dry, clear night) */
+function wxMorningEnv() {
+  const W = wxAt(), s = W.shut * (G.phase == 'res' ? .7 : 1); if (window.DAY) return;
+  env.lightC = env.lightC.map((v, i) => v * lerp(1, [.62, .70, .82][i], s)); env.fogC = env.fogC.map((v, i) => v * lerp(1, [.86, .93, 1.02][i], s));
+  env.fd *= 1 + .8 * W.f + .5 * W.r;
 }
 
 /* ---- the wind ---- */
