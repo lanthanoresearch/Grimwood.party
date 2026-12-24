@@ -6,6 +6,12 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24zm', date: '2026-12-24', title: 'Left for dead', items: [
+    'The monster does not always finish you. It may leave you there, bleeding, and go for somebody else. Crawl away, tie off the wound, call for help.',
+    'Lives, in any game: one, two, three, five or unlimited, under Advanced options. It is one unless you change it, in Hunt the monster too.',
+    'Everybody can start with a gun, and with extra ammunition if you like. Lower the gun and it is loaded again by itself.',
+    'In Hunt the monster, it watches your guns. It keeps to the trees, comes round behind you and takes whoever stands alone.'
+  ]},
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
     'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
     'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',

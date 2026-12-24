@@ -104,6 +104,8 @@
  .mown>.f>span{min-width:76px;white-space:nowrap}
 }
 @container osec (min-width:780px){#sLen{--n:10;gap:5px}#sLen>button{font-size:14px}}
+/* (five of them, one a long word) */
+@container osec (max-width:375px){#sLives{gap:4px}#sLives>button{font-size:12px;padding-inline:0}}
 /* (a narrow column: three kinds of weather, then two wider ones) */
 @container osec (max-width:375px){#sWx{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}#sWx>button{grid-column:span 2}#sWx>button:nth-child(n+4){grid-column:span 3}}
 #lateWhy{margin:-9px 0 2px 34px}

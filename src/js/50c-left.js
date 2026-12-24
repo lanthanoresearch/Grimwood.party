@@ -104,7 +104,11 @@ function huntWary(m, A, I, H, h, d, face, set, dt) {
   A.why = 'wary';
   if (!A.sp || A.spT < G.t || A.nogo > G.t - .1) { A.sp = huntSpot(m, h, H.filter(gunHot)); A.spT = G.t + 3 }
   if (!A.sp) { A.shy = 0; return false }
-  const there = go(m, I, A.sp, T.length || d > 14 ? 1 : 0, 1.5);
+  /* round them, never through the middle of them: a step along the circle at a time, on the side it is on already */
+  const a0 = atan2(m.pos[0] - h.pos[0], m.pos[2] - h.pos[2]), da = wrapA(atan2(A.sp[0] - h.pos[0], A.sp[2] - h.pos[2]) - a0), far = abs(da) > .7;
+  let P = A.sp;
+  if (far) { const s = abs(da) > 2.6 ? A.dir || 1 : sign(da), R = clamp(T.length ? d + 4 : d, T.length ? 25 : 16, 34), a = a0 + s * .55; P = [h.pos[0] + sin(a) * R, 0, h.pos[2] + cos(a) * R]; P[1] = terrainH(P[0], P[2]) }
+  const there = go(m, I, P, T.length || d > 14 ? 1 : 0, far ? .1 : 1.5) && !far;
   if (T.length) A.wy = atan2(I.mx, I.mz), A.wp = 0; else face(h.pos, 1.2);
   /* behind them, and nobody has it in their sights: now */
   if (!T.length && d < 30 && !isLeft(h) && (there || !looksAt(h, m.pos, .2)) && G.t > A.shy - 6) { A.shy = 0; A.rest = 0; A.hgo = G.t + 5; set('strike', {pl: G.t}); return false }
