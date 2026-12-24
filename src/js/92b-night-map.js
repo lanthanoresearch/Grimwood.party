@@ -170,7 +170,7 @@ function nmLand(V, long, sw, sh, done, own) {   // own: a second picture beside 
   };
   const trees = j => { for (let i = i0; i <= i1; i++) { if (keep < 1 && hsh(i, j0 + j, 78) > keep) continue; const q = treeAt(i, j0 + j); if (q) L.push(q) } if (j % 3 == 2) crowns() };
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-  later(() => nmGround(V, lw, lh, px => { if (!on()) return; A = px || new Uint8Array(lw * lh * 4).map((_, i) => [62, 68, 50, 255][i & 3]); px = A; me = [0, 1, 2].map(i => { let v = 0, n = 0; for (let j = i; j < px.length; j += 388) { v += (px[j] / 255) ** 2; n++ } return v / n }); run(nz + 1, height, () => run(nz + 1, slope, () => run(lh, ground, () => { lc.putImageData(li, 0, 0); c.drawImage(lay, 0, 0, lw * P2, lh * P2); c.imageSmoothingQuality = 'low'; run(MS.tree.length, nmCrown, () => run(ceil((j1 - j0 + 1) / every), trees, () => { crowns(); done(cv) })) }))) }, on));
+  later(() => nmGround(V, lw, lh, px => { if (!on()) return; A = px || new Uint8Array(lw * lh * 4).map((_, i) => [62, 68, 50, 255][i & 3]); px = A; me = [0, 1, 2].map(i => { let v = 0, n = 0; for (let j = i; j < px.length; j += 388) { v += (px[j] / 255) ** 2; n++ } return v / n }); run(nz + 1, height, () => run(nz + 1, slope, () => run(lh, ground, () => { lc.putImageData(li, 0, 0); c.drawImage(lay, 0, 0, lw * P2, lh * P2); c.imageSmoothingQuality = 'low'; run(MS.tree.length, nmCrown, () => run(j1 - j0 + 1, trees, () => { crowns(); done(cv) })) }))) }, on));
 }
 /* can there be water at this point? (the world mask's wet ground: a look into an array, for a million points) */
 const nmWetAt = (x, z) => maskAt(x, z, 1) > .02 || maskAt(x + 3, z, 1) > .02 || maskAt(x, z + 3, 1) > .02;
