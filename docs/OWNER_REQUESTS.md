@@ -579,6 +579,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **206.** "I want you to use up like 90% of my 5 hour usage every 5 hours. So now you have like an hour ajs a half to get as much done and use up the 90% left. Then the next 5 hours only.use up the 90% so that it doesn't run out over 5 hours and continues"
 
+**207.** "Friendly fire is off"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
