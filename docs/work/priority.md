@@ -18,6 +18,8 @@
 2a'. **Left for dead, and a good Hunt** (msg 264): the monster often leaves somebody it has struck down, who can crawl off and be
    helped, instead of always finishing them; Hunt: a switch "Everybody starts with a gun" and which guns, ammunition with it;
    monsters in a Hunt warier of armed people, but still out to kill.
+2a''. **Ladders you can climb** (msgs 226, 265): up the ladder of the hunters' stands onto the platform and down again, for people, AI
+   people and the monster; the same for every other ladder.
 2b. **Months of the year and a real winter** (msgs 138, 255, 257), right after the weapons: a month chosen or by the real date, bare
    trees, snow in places with tracks, ice, cold only then. Built in part on stream seasons.
    The cold shows itself without words and without blood: frost creeping in, breath, shivering (msg 258). Summer has none of it, ever.
