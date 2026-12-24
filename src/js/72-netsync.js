@@ -422,7 +422,7 @@ function nsHunMove(e, I, dt) {
     moveBody(e, wx, wz, sp * wadeMul(e, 0), 1, dt); if (wl > .1) e.yaw = dampA(e.yaw, atan2(wx, wz), 2, dt); return;
   }
   e.getup = max(0, (e.getup || 0) - dt);
-  const stc = I.stance ?? (I.crouch ? 1 : 0), crouch = stc == 1, prone = stc == 2 && e.ground;
+  const stc = I.stance ?? (I.crouch ? 1 : 0), crouch = stc == 1 || !stc && !!(e.crouch || e.prone) && e.ground && woodOver(e), prone = stc == 2 && e.ground;
   if (!prone && e.pr0) e.getup = .55; e.pr0 = prone;
   const want = wl > .1, gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun') && e.tool.ammo > 0;
   const aim = gun && (I.aim || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
@@ -434,8 +434,8 @@ function nsHunMove(e, I, dt) {
   if (I.fp && !e.act) e.yaw = dampA(e.yaw, look, 11, dt);
   else if (want && !aim && !(e.anim && e.anim.n != 'shot') && !e.act) e.yaw = dampA(e.yaw, vv > .5 ? atan2(e.vel[0], e.vel[2]) : mvY, vv > .5 ? 6.5 : 3.6, dt);
   else if (aim || e.anim || abs(wrapA(look - e.yaw)) > 1.05 || e.turn) { e.turn = abs(wrapA(look - e.yaw)) > .15; e.yaw = dampA(e.yaw, look, e.anim || aim ? 9 : 4, dt) }
-  if (I.jump && e.ground && e.en > 12 && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0)) e.jp = .15;
-  if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = 1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0); e.vel[1] = 4.9 * hv * (1 + .35 * (sizeOf(e) - 1)); e.ground = false } }
+  if (I.jump && e.ground && e.en >= JUMP_EN && !e.tired && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0)) e.jp = .15;
+  if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = (1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0)) * jumpHv(e); e.vel[1] = 4.9 * hv * (1 + .35 * (sizeOf(e) - 1)); e.ground = false } }
   moveBody(e, wx, wz, sp, startOf(e), dt);
   if (e.stum > .3) { const q = exp(-1.5 * dt); e.vel[0] *= q; e.vel[2] *= q }
 }
