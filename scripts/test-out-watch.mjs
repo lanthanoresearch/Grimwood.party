@@ -84,4 +84,15 @@ guard(() => {   // the lens never stands inside the creature
   for (let i = 0; i < 200; i++) { const r = ev(`{const m=monsters()[0],a=${i}*.31,e=hunters()[1];m.pos=[e.pos[0]+cos(a)*${(i % 7) * .55 + .6},e.pos[1],e.pos[2]+sin(a)*${(i % 7) * .55 + .6}];IN.yaw=${i}*.17;IN.pitch=-.15;OC.on=${i ? 1 : 0};CAMV.who=e.id;const[c]=specCam(e,.033);hypot(c[0]-m.pos[0],c[2]-m.pos[2])-1.5+(c[1]-m.pos[1]>3.6?9:0)}`); n_++; if (r < -.12) bad++ }
   ok(bad < n_ * .02, 'the view never goes into the monster beside them (' + bad + ' of ' + n_ + ' frames)');
 });
+guard(() => {   // zoom, and through their eyes (message 163)
+  night(1); ev('killH(G.me,"neck",-1);G.me.deadT=5;CAMV.who=null;IN.yaw=1;IN.pitch=-.2;WTCH.rise=0;for(const m of monsters())m.pos[0]+=60;specOf();specGo(1);0');
+  const f = (n = 60) => JSON.parse(ev(`{let v;for(let i=0;i<${n};i++){T0+=.033;logic(.033);const e=specOf();WTCH.rise=0;v=specCam(e,.033);OC.e=e}const e=specOf(),W=e.rig.w,D=v[1],a=wrapA(atan2(D[0],D[2])-(e.look??e.yaw));JSON.stringify({d:OC.dT,h:len(sub(v[0],W.hea)),a:abs(a),fpv:G.ents.filter(q=>q.fpv).map(q=>q.id),id:e.id,mon:!!e.mon,hide:CAMV.hide&&CAMV.hide.id,fov:specFov(),y:IN.yaw,fp:!!S.fp})}`));
+  const a = f(); ev('for(let i=0;i<30;i++)specZoom(.87);0'); const b = f(); ok(b.d < 1.3 && a.d > 2.4, 'zoom: from ' + a.d.toFixed(1) + ' m to ' + b.d.toFixed(2) + ' m from a person');
+  ev('specGo(1);0'); const c = f(); ok(c.id != b.id && c.d < 1.3, 'the next one is as close: ' + c.d.toFixed(2) + ' m'); ev('for(let i=0;i<60;i++)specZoom(1.15);0'); const d = f(); ok(d.d > 8, 'and out again: ' + d.d.toFixed(1) + ' m'); ev('WTCH.z=1;OC.dT=OC.sd;0');
+  ev('for(let i=0;i<9&&!specOf().mon;i++)specGo(1);for(let i=0;i<30;i++)specZoom(.87);0'); const m = f(); ok(m.mon && m.d > 2 && m.d < 2.8, 'the monster: down to ' + m.d.toFixed(2) + ' m'); ev('WTCH.z=1;OC.dT=OC.sd;0');
+  ev('specGo(1);specView();0'); const e = f(); ok(e.h < .45 && e.a < .06 && e.hide == e.id && e.fpv.join() == '' + e.id && !e.fp, 'the view key: through their eyes, their head out of the way, looking where they look (' + e.h.toFixed(2) + ' m, ' + e.a.toFixed(3) + ')');
+  ev('specZoom(.6);0'); const z = f(5); ok(z.fov < e.fov * .7, '  zoomed there it looks closer'); ev('specGo(1);0'); const n = f(); ok(n.id != e.id && n.h < .45 && n.fov == z.fov && n.fpv.join() == '' + n.id, '  the next one: also through their eyes, as close');
+  ev('for(let i=0;i<9&&!specOf().mon;i++)specGo(1);0'); const q = f(); ok(q.mon && q.h < 1.6 && q.a < .06, '  the monster too (' + q.h.toFixed(2) + ' m)'); ev('specGo(1);0'); f();
+  ev('specView();0'); const o = f(); ok(o.h > 1.8 && !o.fpv.length && !o.hide && Math.abs(o.d - a.d) < .6, '  and back outside, as far off as before: ' + o.d.toFixed(1) + ' m');
+});
 await g.close(); console.log(fails ? fails + ' failed' : 'all good'); process.exit(fails ? 1 : process.exitCode || 0);

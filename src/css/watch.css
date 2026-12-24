@@ -5,6 +5,13 @@
 #spP{left:0;padding-left:var(--sl);width:calc(64px + var(--sl));border-radius:0 14px 14px 0;background:linear-gradient(90deg,rgba(6,8,7,.6),rgba(6,8,7,.12))}
 #spN{right:0;padding-right:var(--sr);width:calc(64px + var(--sr));border-radius:14px 0 0 14px;background:linear-gradient(270deg,rgba(6,8,7,.6),rgba(6,8,7,.12))}
 .edgeb:active{opacity:1;background-color:rgba(232,105,43,.35)}
+/* through their eyes and back (touch): under the right arrow */
+.edgev{position:fixed;z-index:4;right:calc(8px + var(--sr));top:calc(50% + 68px);width:52px;height:52px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(6,8,7,.55);color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.edgev[hidden]{display:none}
+.edgev svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.edgev[aria-pressed=true]{border-color:var(--em);color:var(--em2)}
+.spl em{display:flex;align-items:center;gap:8px;margin-top:3px;font:400 var(--fs-xs)/1.2 var(--sans);color:var(--ink);opacity:.85}
+.spl em i{font-style:normal}
 /* who it is, at the bottom between the arrows */
 .spl{position:fixed;left:50%;bottom:calc(26px + var(--sb));transform:translateX(-50%);z-index:3;pointer-events:none;display:grid;justify-items:center;gap:3px;max-width:min(520px,calc(100vw - 150px));text-align:center;text-shadow:0 1px 3px #000,0 0 14px rgba(0,0,0,.8)}
 .spl[hidden],.spl [hidden]{display:none}

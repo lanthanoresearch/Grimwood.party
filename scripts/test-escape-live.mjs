@@ -43,7 +43,7 @@ async function player(name, ctxOpt = DESK) {
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`S.tut=1;${SPY}`); await E(DRIVE);
-  const until = async (expr, what, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,jn:$('jn')&&$('jn').textContent,toasts:(window.__toasts||[]).slice(-4),screens:['menu','play','lobby','end','dlg'].filter(i=>$(i)&&!$(i).hidden)})`)) } catch (e) {} return false };
+  const until = async (expr, what, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,jn:$('jn')&&$('jn').textContent,toasts:(window.__toasts||[]).slice(-4),screens:['menu','play','lobby','end','dlg'].filter(i=>$(i)&&!$(i).hidden)})`)) } catch (e) {} throw new Error('stopped at: ' + what) };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'online and signed in', 60000);
   return {p, E, until, name};
 }
@@ -54,7 +54,7 @@ const close = async (...Ps) => { for (const P of Ps) try { await P.p.context().c
 const by = (name, i, d) => `{const h=hunters().find(h=>h.name=='${name}'),F=curStage().T[${i}].p,r=hypot(F[0],F[2]),k=1-${d}/r;h.pos=[F[0]*k,terrainH(F[0]*k,F[2]*k),F[2]*k];h.vel=[0,0,0];if(h===G.me){IN.yaw=h.yaw=h.look=atan2(F[0],F[2]);CAMV.p=null}}0`;
 try {
   const A = await player('Fay'), B = await player('Gus', PHONE);
-  await A.E(`SET.open=true;SET.max=2;SET.fill=false;SET.who='ai';hostGame(0);modePick('reach');levelPick(2)`);
+  await A.E(`SET.open=true;SET.max=3;SET.fill=false;SET.who='ai';hostGame(0);modePick('reach');levelPick(2)`);
   await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&!$('lobby').hidden`, 'Fay has an Escape game, Difficult'); const code = await A.E('LB.code');
   await B.E(`openPlay();playView('open')`); await B.until(`/Escape · Difficult/.test($('olist').textContent)`, 'Gus sees how hard it is in the open games'); await shot(B, '01-open-list-phone');
   await B.E(`playView('join');joinCode('${code}')`); await B.until(`LB.in&&!$('lobby').hidden&&/Difficult/.test($('lKind').textContent)&&$('sLv').querySelector('[aria-pressed=true],.on').dataset.v==2`, 'and in the game he joined'); await shot(B, '02-lobby-phone');

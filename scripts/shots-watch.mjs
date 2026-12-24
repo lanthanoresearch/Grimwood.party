@@ -31,6 +31,7 @@ await E(`PE('pointerdown',120,200);PE('pointerup',120,200);0`); await step(); ok
 await E(`$('spN').click();0`); await step(12); const w1 = await who(); ok(w1 != w0, 'the right arrow: someone else'); await tick(8);
 ok(/1 of 5/.test(await E(`$('spL').textContent`)), 'who it is and which of how many: ' + await E(`$('spL').textContent`)); await shot('02-touch-watching');
 await E(`$('spN').click();0`); await step(12); const w2 = await who(); await E(`$('spP').click();0`); await step(12); ok(w2 != w1 && await who() == w1, 'and the left one goes back');
+{ const v = await box('spV'), n = await box('spN'); ok(!v[4] && v[2] - v[0] >= 48 && v[1] >= n[3] && v[3] <= 390 && v[2] <= 844, 'a button for their eyes, under the right arrow'); await E(`$('spV').click();0`); await step(10); await tick(3); ok(await E('!!WTCH.on'), '  and it does'); await shot('02b-touch-eyes'); await E(`$('spV').click();0`); await step(12); ok(await who() == w1 && await E('!WTCH.on'), '  and back') }
 const y0 = await E('IN.yaw'); await E(`PE('pointerdown',300,200);PE('pointermove',380,210);PE('pointerup',380,210);0`); await step(); ok(Math.abs(await E('IN.yaw') - y0) > .2 && await who() == w1, 'a drag turns the view, and nothing else');
 const d0 = await E('OC.dT'), y1 = await E('IN.yaw'); await E(`PE('pointerdown',380,200,1);PE('pointerdown',460,200,2);for(let i=1;i<9;i++){PE('pointermove',380-i*8,200,1);PE('pointermove',460+i*8,200,2)}PE('pointerup',300,200,1);PE('pointerup',540,200,2);0`); await step();
 ok(await E('OC.dT') < d0 * .8 && Math.abs(await E('IN.yaw') - y1) < .05, 'two fingers: closer, and the view does not turn');
@@ -41,6 +42,11 @@ await p.setViewportSize({width: 1280, height: 720}); await E(`setDev('kb',1);dis
 const press = async c => { await E(`dispatchEvent(new KeyboardEvent('keydown',{code:'${c}',bubbles:true}));dispatchEvent(new KeyboardEvent('keyup',{code:'${c}',bubbles:true}));0`); await step(3) };
 const k0 = await who(); await press('ArrowRight'); const k1 = await who(); await press('ArrowLeft'); ok(k1 != k0 && await who() == k0, 'Right and Left'); await press('KeyD'); const k2 = await who(); await press('KeyA'); ok(k2 == k1 && await who() == k0, 'D and A');
 ok(await E(`$('spP').hidden&&$('spN').hidden`) && /A.*D/.test(await E(`$('spL').textContent`)), 'only the keys are shown: ' + await E(`$('spL').textContent`)); await step(8); await tick(4); await shot('05-computer');
+/* + and - and the view key */
+const key = async (k, c) => { await E(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'${k}',code:'${c}',bubbles:true,cancelable:true}));0`); await step(2) };
+const z0 = await E('OC.dT'); for (let i = 0; i < 6; i++) await key('+', 'Equal'); const z1 = await E('OC.dT'); await key('-', 'Minus'); ok(z1 < z0 * .6 && await E('OC.dT') > z1, '+ and - come closer and go back'); await step(20); await tick(3); await shot('05b-computer-close');
+const f0 = await E('S.fp'); await key('v', 'KeyV'); await step(10); await tick(3); ok(await E('!!WTCH.on&&CAMV.dst==0') && await E('S.fp') === f0, 'V: through their eyes (and your own view stays as it was)'); ok(/V.*From outside/.test(await E(`$('spL').textContent`)), '  with the way back: ' + await E(`$('spL').textContent`)); await shot('05c-computer-eyes');
+await E(`for(let i=0;i<9&&!specOf().mon;i++)specGo(1);0`); await step(10); await tick(3); await shot('05d-monster-eyes'); await key('v', 'KeyV'); await step(6); ok(await E('!WTCH.on&&!G.ents.some(e=>e.fpv)'), '  V again: outside'); await E('specGo(1);WTCH.z=1;0');
 /* a controller */
 await E(`{const pad={id:'Test pad (STANDARD GAMEPAD)',index:0,connected:true,mapping:'standard',timestamp:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0,touched:false}))};globalThis.PAD=pad;navigator.getGamepads=()=>[pad]}0`);
 const btn = async i => { await E(`PAD.buttons[${i}]={pressed:true,value:1};padPoll(.033);PAD.buttons[${i}]={pressed:false,value:0};padPoll(.033);0`); await step(3) };
