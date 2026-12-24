@@ -253,7 +253,7 @@ function specHud() {
   const vk = eye && !tc ? pad ? padName(padMap().view) : keyName(S.keys.view) : '', vt = WTCH.eyes ? 'From outside' : 'Through their eyes', sig = [nm, sub, ...k, vk, vt].join('|'); if (sig == WTCH.sig) return; WTCH.sig = sig;
   l.querySelector('small').textContent = own ? '' : 'Watching'; l.querySelector('b').textContent = nm; l.querySelector('span').textContent = sub;
   l.querySelector('em').hidden = !vk; l.querySelector('em kbd').textContent = vk; l.querySelector('i').textContent = vt; v.setAttribute('aria-label', vt); v.setAttribute('aria-pressed', !!WTCH.eyes);
-  l.querySelectorAll('div kbd').forEach((q, j) => { q.textContent = k[j]; q.hidden = !k[j] });
+  l.querySelectorAll(':scope>div kbd').forEach((q, j) => { q.textContent = k[j]; q.hidden = !k[j] });
 }
 addEventListener('keydown', e => {
   if (!watching() || paused || uiBlocked() || typing(e.target) || e.repeat || e.ctrlKey || e.metaKey) return;

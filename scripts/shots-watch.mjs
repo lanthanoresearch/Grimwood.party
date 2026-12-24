@@ -44,7 +44,7 @@ const k0 = await who(); await press('ArrowRight'); const k1 = await who(); await
 ok(await E(`$('spP').hidden&&$('spN').hidden`) && /A.*D/.test(await E(`$('spL').textContent`)), 'only the keys are shown: ' + await E(`$('spL').textContent`)); await step(8); await tick(4); await shot('05-computer');
 /* + and - and the view key */
 const key = async (k, c) => { await E(`document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'${k}',code:'${c}',bubbles:true,cancelable:true}));0`); await step(2) };
-const z0 = await E('OC.dT'); for (let i = 0; i < 6; i++) await key('+', 'Equal'); const z1 = await E('OC.dT'); await key('-', 'Minus'); ok(z1 < z0 * .6 && await E('OC.dT') > z1, '+ and - come closer and go back'); await step(20); await tick(3); await shot('05b-computer-close');
+await E('WTCH.z=1;OC.dT=OC.sd;0'); const z0 = await E('OC.dT'); for (let i = 0; i < 6; i++) await key('+', 'Equal'); const z1 = await E('OC.dT'); await key('-', 'Minus'); ok(z1 < z0 * .6 && await E('OC.dT') > z1, '+ and - come closer and go back'); await step(20); await tick(3); await shot('05b-computer-close');
 const f0 = await E('S.fp'); await key('v', 'KeyV'); await step(10); await tick(3); ok(await E('!!WTCH.on&&CAMV.dst==0') && await E('S.fp') === f0, 'V: through their eyes (and your own view stays as it was)'); ok(/V.*From outside/.test(await E(`$('spL').textContent`)), '  with the way back: ' + await E(`$('spL').textContent`)); await shot('05c-computer-eyes');
 await E(`for(let i=0;i<9&&!specOf().mon;i++)specGo(1);0`); await step(10); await tick(3); await shot('05d-monster-eyes'); await key('v', 'KeyV'); await step(6); ok(await E('!WTCH.on&&!G.ents.some(e=>e.fpv)'), '  V again: outside'); await E('specGo(1);WTCH.z=1;0');
 /* a controller */

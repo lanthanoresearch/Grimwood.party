@@ -4,56 +4,30 @@
  background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 52%,rgba(170,200,226,.16) 74%,rgba(214,232,246,.42) 100%);
  mix-blend-mode:screen}
 
-/* --- the mode and the length: main options, across the top like the map --- */
-/* every row says what it is: beside the choice where there is room, above it on narrower screens */
-@media (min-width:900px) and (min-height:501px){#mapsec .f:not([hidden]){grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px}#mapsec .mapd{margin-left:116px}
- .seg.maps button[data-v]{flex-direction:column;gap:3px;padding:5px 2px}}
-#mapsec .mapd{margin-top:-4px}
-.seg.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.seg.modes button[data-v]{min-height:50px;padding:4px 8px;line-height:1.1}
-.seg.modes button small{font-size:12px;margin-top:3px}
-.seg.lens{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
-/* the mode's own choice (one of these rows, or none) */
-.seg.own button[data-v]{min-height:40px;padding:0 6px;white-space:nowrap}
-/* (five levels and Custom: the long name goes on two lines rather than out of its frame) */
-#sLv button[data-v]{white-space:normal;line-height:1.1;overflow-wrap:break-word;padding:0 4px}
-.seg.lens button[data-v]{min-height:40px;padding:0 2px;font-size:14px;white-space:nowrap}
-.seg button[data-v]:disabled:not([aria-pressed=true]){opacity:.32;cursor:not-allowed}
-@media (max-width:1100px) and (min-width:621px) and (min-height:501px){.seg.lens{grid-template-columns:repeat(5,minmax(0,1fr))}.seg.lens button[data-v]{border-bottom:1px solid var(--line)}}
-/* joining mid-night: why it is off in this mode */
-#lateWhy{margin:2px 0 0;font-size:var(--fs-s);color:var(--dim);line-height:1.3}
-.tog.na{opacity:.5}
-/* phones: one row each, the value between arrows (stepify) */
-@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
- .seg.modes.step,.seg.lens.step{display:flex}
- .seg.modes.step>button[data-v]:not([aria-pressed=true]),.seg.lens.step>button[data-v]:not([aria-pressed=true]){display:none}
- .seg.modes.step>button[data-v][aria-pressed=true]{min-height:var(--hit)}
- .seg.modes.step small{display:none}
- /* the longest mode name (Survive the night) fits between the arrows */
- #hostOnly #mapsec .seg.step{width:min(250px,62vw)}   /* (the three rows of The game line up) */
- #mapsec #modeRow,#mapsec #lenRow:not([hidden]),#mapsec #lastRow:not([hidden]),#mapsec #goalRow:not([hidden]),#mapsec #amtRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
- /* Mode and Map say in a line what is chosen: the line belongs to its row, so the divider is under both */
- #mapsec #modeRow,#mapsec #mapRow{border-bottom:0}
- #mapsec .mapd{font-size:12px;line-height:1.3;margin:1px 0 0;padding:0 0 7px;border-bottom:1px solid var(--line2)}
-}
-
 /* --- Saved setups: a second button beside Advanced options --- */
 #bPre small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dlg.presets{width:min(520px,100%)}
 .pre{display:grid;gap:12px}
 .presave{display:flex;gap:8px}.presave input{flex:1;min-width:0;min-height:var(--hit);padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.4);color:var(--ink);font:inherit}
 .presave input:focus{outline:0;border-color:var(--em)}
-.presum{margin:0;font-size:var(--fs-s);line-height:1.3}
 .prelist{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:min(46vh,340px);overflow:auto}
 .prelist li{display:flex;align-items:stretch;gap:6px}
-.prelist li.empty{color:var(--dim);font-size:var(--fs-s);line-height:1.4;padding:8px 2px}
+.prelist li.empty{color:var(--dim);font-size:var(--fs-s);line-height:1.4;padding:16px 14px;justify-content:center;text-align:center;text-wrap:balance}
 .preld{flex:1;min-width:0;display:grid;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:rgba(255,248,235,.03);transition:border-color .15s,background .15s}
 .preld:hover,.preld:focus-visible{border-color:var(--em);background:rgba(232,105,43,.08)}
-.preld b{font:400 19px/1.1 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.preld span{color:var(--dim);font-size:13px;line-height:1.3}
+/* a setup as a picture (94b-modes-ui presetCard): its land under its own night, then its name, its mode, and who is in it */
+.pcd{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;min-width:0;text-align:left}
+.pth{position:relative;display:block;overflow:hidden;border-radius:6px;border:1px solid rgba(236,229,214,.16);background:#0b110f}.pth .land{border-radius:0;aspect-ratio:120/70}.pth i{position:absolute;inset:0}
+.pct{display:grid;gap:4px;min-width:0}.pct b{font:400 19px/1.1 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcm{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;line-height:1.15}.pcm .ti{width:34px;height:22px}
+.pcw{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;color:var(--dim);font-size:13px;line-height:1.2}.pcw>span{display:inline-flex;align-items:center;gap:5px}.pcw .pi{width:16px;height:16px}.pcw .pi+.pi{margin-left:-6px}
+.preld{padding:7px 10px 7px 7px}.pcd.now{padding:0 0 2px}
+@media (max-width:420px){.pcd{grid-template-columns:84px minmax(0,1fr);gap:10px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.pcd.now{display:none}}
 
 /* --- the people here: Remove, and a row that lights up when someone comes in --- */
 .kick{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:999px;border:1px solid transparent;background:none;color:var(--dim);transition:color .15s,border-color .15s,background .15s}
+#plist .kick{width:40px;height:40px;margin-block:-3px}
 .kick svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kick:hover,.kick:focus-visible{color:#e9a27f;border-color:rgba(233,162,127,.4);background:rgba(120,30,10,.25)}
 .kick.sure{color:#fff;background:#8c2a14;border-color:#c2471f}
@@ -66,7 +40,7 @@
 /* --- the public game: its own place on Play and at the top of the open list --- */
 .choice.pub{width:100%;margin-bottom:14px;min-height:0;display:flex;column-gap:18px;align-items:center;padding:16px 20px;
  border-color:rgba(232,105,43,.42);background:radial-gradient(120% 160% at 0% 0%,rgba(232,105,43,.2),transparent 60%),linear-gradient(180deg,rgba(255,248,235,.06),rgba(255,248,235,.02))}
-.pbi{flex:none;display:grid;place-items:center}.choice.pub .pbi svg{width:84px;height:auto;margin:0;fill:var(--em);stroke:none}.pbi svg .ln{fill:none;stroke:var(--em);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pbi{flex:none;display:grid;place-items:center}.choice.pub .pbi svg{width:84px;height:auto;margin:0;stroke:none;stroke-width:1;border-radius:6px}
 .pbt{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline}
 .pbt b{grid-column:1/-1;color:var(--ink)}.pbt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pbt .pb0{color:var(--ink);font-size:17px}.pbt .pb2{grid-column:1/-1;font-size:14px}
 .choice.pub .go{flex:none;font-style:normal;font:400 19px/1 var(--serif);padding:12px 18px;border-radius:999px;background:var(--em);color:#160802;white-space:nowrap;box-shadow:0 0 0 0 rgba(232,105,43,.5);animation:pubPulse 2.6s ease-in-out infinite}
@@ -127,6 +101,3 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 @media (prefers-reduced-motion:reduce){.gobar i{animation-duration:3s}}
 .ogm i.full svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:6px}
 
-/* --- how much of everything: six rows of the same shape --- */
-#amts{display:grid;gap:12px}
-@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){#amts{gap:0}#advO #opts{margin-top:6px}}

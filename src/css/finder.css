@@ -23,3 +23,10 @@
 #fnT.kb kbd{font:600 var(--fs-xs)/1 var(--sans);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:3px;padding:3px 7px}
 /* the goal in the corner: gone a few seconds after it is new, unless the night shows you the way (55e-flares goalShown) */
 #mobj{transition:opacity .5s ease}#mobj.gone{opacity:0;transition-duration:1.4s}
+
+/* in the setup (tiles: setup4-tiles.css): the six levels in one row where there is room, else three and three; the flares two and two on a narrow one */
+#sLv,#sFar,#sWay{grid-auto-flow:row;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+#sLv{--n:3}#sFar{--n:2}#sWay{--n:2}
+@container osec (min-width:480px){#sLv{--n:6;gap:5px}}
+@container osec (min-width:360px){#sFar,#sWay{--n:4}}
+#sFar small{display:block;font-size:12px;color:var(--dim)}
