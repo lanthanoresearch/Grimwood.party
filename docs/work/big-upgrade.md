@@ -39,3 +39,7 @@ machine cannot reach; a copy elsewhere needs the owner's yes. Until then movemen
 
 ## How every step is checked (msg 193)
 Pictures of every change from outside (the whole body, frame by frame) as well as from your own eyes, before it goes live.
+
+## Message 194 (goes with steps 1 and 2)
+- Posts that hold up a roof and all furniture stop you: walk into every one from all sides (test-indoors).
+- Both hands really on the shotgun: the back hand round the grip with the stock under the forearm, the front hand under the fore-end, in every carry and in the change between them; looked at close up from both sides.

@@ -550,6 +550,8 @@ And at the very beginning of the website, when you enter, make sure that it has 
 
 **193.** When you're doing these things, just kind of double check that everything looks right, and not just from first person perspective, but like as a overview of the third person perspective.
 
+**194.** I also remember a post inside the buildings or in the barns or whatever that like held up the roof. And I remember being able to walk right through it, and that really irritated me, along with like the furniture not being collision stuff. That might be fixed now, but I'm not positive. And looking at these images, I'm sure you might be fixing it already, but the hand is not placed on the shotgun correctly, and it's weird. Like the animations just don't seem correct.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
