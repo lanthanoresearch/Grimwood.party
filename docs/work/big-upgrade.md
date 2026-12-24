@@ -1,0 +1,31 @@
+# The big upgrade: how it looks, moves and sounds (owner message 189, with 180, 181, 185-188)
+
+The way the game works stays. Every step only makes it better, goes live by itself once checked, and leaves a whole game.
+It has to fit in about a day of usage: one step at a time, no crowds of helpers, a good version first and the great one after.
+
+## Order
+1. **Nothing pops** (movement). A checker plays every change from one movement to another (people and the creature: stand,
+   walk, run, crouch, crawl, jump, land, swim, climb, carry each thing, aim, swing, throw, get hit, fall, get up; the
+   creature's claw, slam, grab, hold, bite, rip, throw, stomp, roar, leap, tree) and finds every joint that jumps from one
+   frame to the next, every limb in the rest pose (T-pose) and every foot that slides. Then fix the worst first.
+2. **Hitting trees and branches.** Running fast into a trunk: you bonk your head, stagger, and for a few seconds the view
+   sways, doubles and blurs and you walk unsteadily (more than now). Running fast into a low branch: it takes you off your
+   feet. Walking into either does nothing much. "Less motion" keeps the sway small. AI people too, seldom.
+3. **The creature's attacks and kills**, frame by frame: going down to someone on the ground, grab, bite off the head, tear in
+   half. Hands and jaws are where the body is, the body follows the hands, nothing floats or slides or passes through.
+4. **The creature's looks**: the same big furry gorilla, scarier: dead, patchy skin round the face, claws and feet, patchy
+   fur with bare places, no pinch at the wrists and knuckles (178).
+5. **Things**: guns, clubs and sticks, axe, lights, modelled finely; a bandana that covers nose and mouth; clothes and what
+   people wear.
+6. **The woods**: photo-scanned bark, ground, rock (Poly Haven, CC0), kept small for phones; scanned stumps, roots, rocks.
+7. **Sound**: real recordings where a free one (CC0) can be had, mixed with what the game makes; everything sits in the same
+   woods (same echo and distance), nothing cuts off, the creature the creepiest of all.
+Young players (docs/work/young-players.md; the server half is written on fix/young) come before any extra gore.
+
+## Recorded movement
+Carnegie Mellon's library (mocap.cs.cmu.edu), allowed by the owner (188). The site answers only over plain http, which this
+machine cannot reach; a copy elsewhere needs the owner's yes. Until then movement is made by hand, checked by step 1.
+
+## Rules
+- Free things only with a licence that allows use in a game and in a public repository (CC0 best); note source and licence.
+- The download must not grow much: measure the page's size and the load time on a phone-sized screen at every step.
