@@ -221,15 +221,15 @@ function chpPersonRow(id) {
   const w = chatWho(id), P = VC.peers.get(id), vs = VC.vs[id] || {};
   /* no voice or game chat (under 18, or not answered): only what helps, Block and Report, in plain sight */
   if (ageState() != 'a') {
-    const r = el('div', 'chpr min'), n = el('div', 'chprn'), rel = w.fc ? frRel(w.fc) : '';
-    n.append(el('b', null, w.name)); if (rel == 'friend') n.append(el('span', null, 'Friend'));
+    const r = el('div', 'chpr min'), n = el('div', 'chprn');
+    n.append(frName(el('b', null, w.name), w.fc));
     const bl = frBtn('Block', 'sm', () => chpBlock(id), 'block', 'Block ' + w.name), rp = frBtn('Report', 'sm', () => chpReport(id), 'flag', 'Report ' + w.name);
     bl.dataset.k = 'b' + id; rp.dataset.k = 'r' + id;
     r.append(n, bl, rp); return r;
   }
   const r = el('div', 'chpr' + (P && P.talk ? ' talk' : ''));
   const st = !VC.live ? '' : P && P.pc.connectionState == 'connected' ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Out of earshot' : 'Voice connected') : vs.on ? VC.fail[id] ? 'Could not connect, trying again' : 'Connecting...' : 'Voice off';
-  const n = el('div', 'chprn'); n.append(el('b', null, w.name), el('span', null, [st, pplGet(id, 'mc') ? 'chat muted' : ''].filter(Boolean).join(' · ')));
+  const n = el('div', 'chprn'); n.append(frName(el('b', null, w.name), w.fc), el('span', null, [st, pplGet(id, 'mc') ? 'chat muted' : ''].filter(Boolean).join(' · ')));
   const mv = !!pplGet(id, 'mv'), mc = !!pplGet(id, 'mc');
   const vb = frBtn('', 'ic1' + (mv ? ' on' : ''), () => { pplSet(id, 'mv', mv ? 0 : 1); pplSet(id, 'n', w.name); vSendAll(); chpDraw() }, mv ? 'spkx' : 'spk', (mv ? 'Unmute ' : 'Mute ') + w.name + '\'s voice');
   const cb = frBtn('', 'ic1' + (mc ? ' on' : ''), () => { pplSet(id, 'mc', mc ? 0 : 1); pplSet(id, 'n', w.name); chpDraw() }, mc ? 'hush' : 'chat', (mc ? 'Show ' : 'Hide ') + w.name + '\'s chat');

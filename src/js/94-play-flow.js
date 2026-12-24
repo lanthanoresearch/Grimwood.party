@@ -326,8 +326,7 @@ function lobbyUI() {
       b.onclick = () => { const k = p.pid || p.id; let L = SET.pick.filter(x => x != k && LB.players.some(q => (q.pid || q.id) == x)); if (!mon) { L.push(k); L = L.slice(-SET.mon) } SET.pick = L; svL() };
       li.append(b);
     } else li.append(!al && p.id != Net.id && p.fc ? profNameBtn(p, n) : n, mon ? lobMark('m', 'Monster', 'pm') : lobMark(p.role, wish ? ROLE[p.role] || '' : '', 'dim'));   // a name opens their profile (95b-profiles)
-    /* your friends are marked; anybody else is asked from their profile (95-friends) */
-    if (!al && p.id != Net.id) { const a = frMark(p.fc); if (a) li.append(a) }
+    if (!al && p.id != Net.id) frName(n.firstChild, p.fc);   // a friend's name is gold; anybody else is asked from their profile (95-friends)
     /* the host can remove someone (94b-modes-ui); everyone sees who just came in */
     if (LB.host && !al && p.id != Net.id && !LB.pub) li.append(kickBtn(p));
     if (wish && !mon && p.role == 'm') li.title = 'Wants to be the monster';

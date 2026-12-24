@@ -67,12 +67,12 @@ function relNow(p) {
   if (FR.rout.some(r => r.id == p.id || p.fc && r.fc == p.fc) || p.fc && FR.pend[p.fc]) return 'out';
   return '';
 }
-/* what a row says about how you stand: that it is you, blocked, or a friend */
+/* what a row says about how you stand: that it is you, or blocked (a friend shows in the name) */
 function relBtn(p) {
   const r = relNow(p);
   if (r == 'me') return el('span', 'frtag', 'You');
   if (r == 'blk') return el('span', 'frtag bad', 'Blocked');
-  return frMark(p.fc);
+  return null;
 }
 /* in words: what someone is doing, as much as they let you see */
 function prWord(pr) {
@@ -114,7 +114,7 @@ function dirRow(p) {
   if (p.pr && p.pr.st != 'off') av.append(el('i', 'dot ' + prDot(p.pr)));
   const t = el('div', 'frt');
   const line = [prWord(p.pr), p.n ? p.n + (p.n == 1 ? ' night' : ' nights') : 'New', p.ach ? p.ach + (p.ach == 1 ? ' achievement' : ' achievements') : ''].filter(Boolean).join(' · ');
-  t.append(el('b', null, nm || 'No name yet'), el('span', null, line));
+  t.append(frName(el('b', null, nm || 'No name yet'), p.fc), el('span', null, line));
   b.append(av, t); b.onclick = () => profOpen(p);
   const a = el('div', 'fra'); const x = relBtn(p); if (x) a.append(x);
   r.append(b, a);
@@ -146,7 +146,7 @@ function dirDraw() {
   for (const p of want) {
     let r = have.get(p.id);
     if (!r || r.dataset.k != dirKey(p)) { const n = dirRow(p); n.dataset.k = dirKey(p); if (r) r.replaceWith(n); r = n; if (have.has(p.id)) r.style.animation = 'none' }
-    else { const a = r.querySelector('.fra'); a.textContent = ''; const x = relBtn(p); if (x) a.append(x) }
+    else { const a = r.querySelector('.fra'); a.textContent = ''; const x = relBtn(p); if (x) a.append(x); frName(r.querySelector('.frt b'), p.fc) }
     if (prev ? prev.nextSibling !== r : L.firstChild !== r) L.insertBefore(r, prev ? prev.nextSibling : L.firstChild);
     prev = r;
   }

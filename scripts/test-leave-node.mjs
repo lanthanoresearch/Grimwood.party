@@ -20,7 +20,7 @@ E(`{const d0=document;globalThis.document=new Proxy(d0,{get:(t,k)=>k=='hidden'?!
 const night = (o = {}) => {
   E(`paused=false;window.__hid=0;menuScene();LB.host=true;LB.solo=false;LB.code='TKAB';LB.key='k';LB.in=1;LB.pub=0;
   LB.players=[{id:Net.id,pid:'dme',name:'Me',ap:ME.ap,role:'h'},{id:'p2',pid:'a222222',name:'Mara',ap:randAp(),role:'h',fc:'MARA22'},{id:'p4',pid:'a444444',name:'Odd',ap:randAp(),role:'h',fc:'ODDD44'},{id:'p3',pid:'a333333',name:'Rook',ap:randAp(),role:'m',fc:'ROOK33'}];
-  SET.mon=${o.mons || 1};SET.who='pick';SET.pick=['${o.me ? 'dme' : 'a333333'}'];SET.fill=${!!o.fill};SET.max=${o.fill ? 7 : 4};SET.mode='${o.mode || 'classic'}';SET.len=${o.len ?? 30};SET.wake=0;SET.open=false;SET.late=true;SET.opt={...SET.opt,map:1};
+  SET.mon=${o.mons || 1};SET.who='pick';SET.pick=['${o.me ? 'dme' : 'a333333'}'];SET.fill=${!!o.fill};SET.max=${o.fill ? 7 : 4};SET.mode='${o.mode || 'night'}';SET.len=${o.len ?? 30};SET.wake=0;SET.open=false;SET.late=true;SET.opt={...SET.opt,map:1};
   startNight();Net.room='TKAB';${o.sunset ? '' : `for(let i=0;i<80&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}`}paused=false;SENT.length=EVS.length=SAID.length=0;0`);
   /* everyone well apart, the monster far off */
   E(`{let i=0;for(const e of G.ents){if(e.mon){e.pos=[150+i*9,0,150];e.pos[1]=terrainH(e.pos[0],e.pos[2])}i++}}0`);
