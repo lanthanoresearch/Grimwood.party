@@ -75,13 +75,15 @@ function startRise() {
   /* who to show: the survivors around you (or the biggest group), else the monster */
   const live = hunters().filter(e => alive(e) && !e.kst);
   let subj = [], mon = null;
-  if (live.length) {
+  /* (the hunt is over and it is still alive: it is the one who got away, owner message 240) */
+  const off = R.w == 'time' && monsters().find(alive);
+  if (live.length && !off) {
     const me = G.me && live.includes(G.me) ? G.me : null;
     let best = me || live[0], bn = 0;
     if (!me) for (const a of live) { const n = live.filter(b => dist(a.pos, b.pos) < 18).length; if (n > bn) { bn = n; best = a } }
     subj = live.filter(b => dist(best.pos, b.pos) < 18);
   } else {
-    mon = monsters().find(alive) || monsters()[0];
+    mon = off || monsters().find(alive) || monsters()[0];
     if (mon) subj = [mon];
   }
   if (!subj.length) subj = [G.ents[0]];

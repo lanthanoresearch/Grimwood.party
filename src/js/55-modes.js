@@ -165,15 +165,21 @@ function modeStart(s) {
   let k = 0; const exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
   for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]) } }
   /* a stage that starts with a timer (none at the start, but the public game's next task) */
-  coldFx.l = coldFx.f = 0; modeTick.t = 0; coldFx(0); monBar.u = 0; modeNote.n = null;
+  coldFx.l = coldFx.f = 0; coldFx(0);
 }
 /* the words at the start, when the sunset is over (85: replaces 'Stay alive until dawn.') */
 function modeIntro() {
   const me = G.me, id = modeId(); if (!me) return;
   const w = G.setup.wake > 0 ? ' It wakes in ' + (G.setup.wake < 60 ? G.setup.wake + ' seconds.' : G.setup.wake / 60 + (G.setup.wake == 60 ? ' minute.' : ' minutes.')) : '';
   clearTimeout(modeIntro.t); modeIntro.t = setTimeout(() => modeTell(1), 5200);
-  if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : id == 'hunt' ? 'They keep coming back, and every so often you howl: they hear where you are. Keep moving.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : 'Find them.', 4.5); return }
-  say(((noMon() && introAlone(id)) || {classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Get to the flares.', obj: !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.') + w, 5);
+  if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : goalOf(me), 4.5); return }
+  say(goalOf(me) + w, 5);
+}
+/* what this game is about for whoever you are, in one line: said at the start, and always there in the pause screen */
+function goalOf(me) {
+  const id = modeId();
+  if (me.mon) return id == 'hunt' ? 'Survive' + (G.inf ? '' : ' until dawn') + '. The hunters are after you, and every so often you howl: they hear where you are. Keep moving.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : id == 'roam' ? 'Hunt them. They keep coming.' : 'Kill them all before ' + (id == 'night' ? 'morning' : G.inf ? 'they kill you' : 'dawn') + '.';
+  return ((noMon() && introAlone(id)) || {classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Get to the flares.', obj: !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.');
 }
 /* the same in a night without a monster: only where the words speak of it ('' for the rest) */
 const introAlone = id => id == 'classic' && G.inf ? !lastN() ? 'Nothing is out there tonight. The woods are yours.' : (lastN() == 1 ? 'The last one standing wins.' : 'The last ' + lastN() + ' standing win.') + ' It only gets colder, so stay near fire.' : '';
@@ -451,10 +457,8 @@ function modeFx(ev) {
     case 'howl': {
       const m = G.ents.find(x => x.id == ev.id), hk = G.md.hk; if (!me || !hk) break;
       if (me.mon) { if (m === me) say('You howled. They heard where you are.', 3.5); break }
-      const q_ = dist2(hk.p, me.pos); if (alive(me)) modeNote((monsters().length > 1 && m ? cleanTitle(m.name) || 'One of them' : 'It') + ' howled, ' + (q_ < 90 ? 'very close' : q_ < 220 ? 'not far off' : 'far away') + '.', 5);
-      break;
+      break;   /* (the howl itself tells you: 88-hear-cue shows it to those who cannot hear) */
     }
-    case 'mark': if (modeNote.n && /howled/.test(modeNote.n.t)) { modeNote.n = null; modeHud.t = 1 } break;
     case 'stall': if (me && !me.mon) modeNote('Nobody was at the ' + ((curStage() && curStage().veh) || 'truck') + '. The engine died. Start it again.', 9); else if (me) say('They missed their ride. The engine died.', 4); break;
   }
   /* a new task: say so (and how far it is), with a low bell */
@@ -465,94 +469,41 @@ function modeTick(dt) {
   modeHud(dt);
   if (G.phase != 'play' || !G.md) return;
   coldFx(dt);
-  modeTick.t = (modeTick.t || 0) + dt;
-  if (modeTick.t > 45) { modeTick.t = 0; if (G.me && !G.me.mon && curStage() && curStage().k == 'wait') modeTell(0) }
   /* the monster player waiting to wake: a countdown */
   const me = G.me; if (me && me.mon && monAsleep()) { const s = ceil(G.setup.wake - G.t); if (s != modeTick.s) { modeTick.s = s; say('You wake in ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 1.5) } }
 }
-/* a longer line under the task (what to do now, what just happened): in the corner of the screen, never across
-   the middle of the view where the task itself is (a phone held sideways has no room for three lines there) */
-function modeNote(t, s = 8) { modeNote.n = {t, u: T0 + s}; modeHud.t = 1 }
-/* the task in a corner of the screen (the hunted): what to do, how many are done. For a moment only, and
-   never which way or how far (55g-far-signs).
-   Got out: that you made it and how many are still in the woods. Dead in Hunt or the open woods: when you are back. */
+/* what to do now, or what just happened: a line at the bottom for a few seconds, then it is gone */
+function modeNote(t, s = 5) { say(t, min(s, 6)) }
+/* Nothing about the game stays on the screen while you play (owner message 238): what it is about is said at the start, and the
+   pause screen has it all (modePause). Only when you are out of the woods or dead there is a line that says so. */
 function modeHud(dt) {
   let o = $('mobj');
-  const me = G.me, id = modeId(), M = modeOf(), S = curStage(), live = !!(me && !me.mon && G.phase == 'play' && !G.winner && G.md);
-  const st = !live ? '' : me.out ? 'out' : !alive(me) ? (M.re ? 'dead' : '') : id != 'classic' || G.inf || modeNote.n && T0 < modeNote.n.u ? 'play' : '';
-  monBar(dt, live && !me.out);
+  const me = G.me, M = modeOf(), live = !!(me && !me.mon && G.phase == 'play' && !G.winner && G.md), st = !live ? '' : me.out ? 'out' : !alive(me) && M.re ? 'dead' : '';
+  if (paused && G.phase == 'play' && (modeHud.p = (modeHud.p || 0) + dt) > .5) { modeHud.p = 0; pauseInfo() }
   if (!o) {
     if (!st) return;
     o = document.createElement('div'); o.id = 'mobj';
-    o.innerHTML = '<small></small><b></b><span><em></em></span><p></p>';
+    o.innerHTML = '<b></b><span><em></em></span>';
     $('hud').append(o);
   }
-  const on = !!st && goalShown(S, st);
-  if (o.hidden == on) o.hidden = !on;
-  if (!on) return;
-  modeHud.t = (modeHud.t || 0) + dt; if (modeHud.t < .2 && o.dataset.st == G.md.st + st) return; modeHud.t = 0;
-  if (o.dataset.st != G.md.st + st) { o.dataset.st = G.md.st + st; o.classList.remove('new'); void o.offsetWidth; o.classList.add('new') }
-  const n = G.md.d.filter(v => v == 1).length, sec = max(0, ceil((G.md.wt || 0) - G.t)), cap = w => w ? w[0].toUpperCase() + w.slice(1) : '';
-  const note = o.querySelector('p'), nt = modeNote.n && T0 < modeNote.n.u && st == 'play' ? modeNote.n.t : '';
-  if (note.textContent != nt) note.textContent = nt; note.hidden = !nt;
-  let t = '', x = null, sub = '';
-  if (st == 'out') {
-    const left = hunters().filter(h => alive(h) && !h.kst).length;
-    t = 'You got out'; sub = left ? 'Waiting for the others · ' + left + (left == 1 ? ' still in the woods' : ' still in the woods') : 'Everyone is out of the woods';
-  } else if (st == 'dead') {
-    const s = max(1, ceil(M.re - (me.deadT || 0))); t = 'You died'; sub = 'Back in ' + s + ' s, somewhere else';
-  } else if (!S || !S.T && S.k != 'wait') {
-    t = id == 'night' ? 'Until morning · ' + modeClock().replace(' until dawn', '') : id == 'hunt' ? 'Kill it' + (G.inf ? '' : ' · ' + modeClock().replace(' until dawn', '')) : '';
-    /* Last man standing: how many are left, and how many win */
-    if (id == 'classic' && G.inf) { const n = lastN(); t = n ? lastLeft() + ' still standing' : 'Kill it'; sub = n == 1 ? 'The last one wins' : n ? 'The last ' + n + ' win' : 'Or it kills you' }
-  } else {
-    const T0_ = S.T && S.T[0];
-    t = S.k == 'search' ? 'Search for ' + ({fuse: 'fuses', part: 'fuel and a battery', sup: 'the supplies', pack: 'the pack', keys: 'the keys'}[S.what] || 'what is needed') + (S.need > 1 ? ' · ' + n + ' of ' + S.need : '')
-      : S.k == 'fix' ? cap(T0_ && T0_.w) || 'Fix it' : S.k == 'call' ? cap(T0_ && T0_.w) || 'Make the call'
-      : S.k == 'fire' ? 'Light the ' + (S.T.length > 1 ? 'signal fires · ' + n + ' of ' + S.T.length : 'cold campfire')
-      : S.k == 'reach' ? (S.esc ? 'Get to the flares' : 'Check the flares') : S.k == 'wait' ? 'Hold out · ' + sec + ' s' : S.k == 'board' ? 'Get to the ' + (S.veh || 'truck') + ' · it leaves in ' + sec + ' s' : '';
-  }
-  if (!t && nt) t = id == 'classic' ? ('Until dawn · ' + modeClock().replace(' until dawn', '')) : '';
-  if (id == 'roam' && t && st == 'play') t += ' · ' + (G.md.sc || 0) + ' done';
-  if (st == 'play' && S && S.T && S.k != 'wait') { const L = openTasks(S); if (L.length) x = L.map(q => [dist2(q.p, me.pos), q]).sort((a, b) => a[0] - b[0])[0][1] }
-  o.querySelector('b').textContent = t;
-  /* Objectives: which one of how many. The public game without a dawn: how long it still goes on */
-  { const gl = o.querySelector('small'), n_ = id == 'obj' && G.setup.goals && st == 'play' ? goalsOf() : 0, tx = [n_ ? 'Objective ' + min(n_, goalsDone() + 1) + ' of ' + n_ : '', G.inf && pubEndT() && t ? clk(pubLeft()) + ' left' : ''].filter(Boolean).join(' · '); if (gl.textContent != tx) gl.textContent = tx; gl.hidden = !tx }
-  const sp = o.querySelector('span');
-  if (x) {
-    /* the place by its name, never which way or how far: that you find by looking (55g-far-signs) */
-    const cold = x.k == 'fire' && dist2(x.p, me.pos) < 6 && !(me.lt && me.lt.k == 'torch' && me.lt.lit);
-    sub = cold ? 'You need a burning torch' : x.k == 'fire' || x.k == 'reach' ? '' : cap(x.nm);
-  }
-  sp.hidden = !sub;
-  sp.lastChild.textContent = sub;
+  if (o.hidden == !!st) o.hidden = !st;
+  if (!st) return;
+  modeHud.t = (modeHud.t || 0) + dt; if (modeHud.t < .2 && o.dataset.st == st) return; modeHud.t = 0;
+  if (o.dataset.st != st) { o.dataset.st = st; o.classList.remove('new'); void o.offsetWidth; o.classList.add('new') }
+  const left = hunters().filter(h => alive(h) && !h.kst).length;
+  o.querySelector('b').textContent = st == 'out' ? 'You got out' : 'You died';
+  o.querySelector('em').textContent = st == 'out' ? left ? 'Waiting for the others · ' + left + ' still in the woods' : 'Everyone is out of the woods' : 'Back in ' + max(1, ceil(M.re - (me.deadT || 0))) + ' s, somewhere else';
 }
-/* the monster's life, for the hunters: always in Hunt, and for a few seconds after you hit it in any mode, so a hit
-   is felt (the bar flashes and the lost part shows red before it drains) */
+/* the pause screen: which game this is, what it is about and how it stands */
+function pauseInfo() {
+  const a = MODES[modeId()].n, b = modePause() + ' Nothing stops while you are in here.';
+  const g = $('pgoal'), t = G.me ? G.me.out ? 'You got out. Wait for the others.' : goalOf(G.me) : ''; if (g.textContent != t) g.textContent = t;
+  if ($('pt').textContent != a) $('pt').textContent = a; if ($('pinfo').textContent != b) $('pinfo').textContent = b;
+}
+/* (the host) Hunt: a hit tells everyone where it is, now and then */
 function modeHit(ev) {
-  const me = G.me; if (!me || me.mon || !G.md) return;
-  const mine = ev.from && dist(ev.from, me.pos) < 2.5;
-  if (mine || modeId() == 'hunt') { monBar.u = T0 + (mine ? 6 : 3); monBar.hit = T0 }
-  /* (the host) Hunt: a hit tells everyone where it is, now and then */
-  const m = G.ents.find(x => x.id == ev.id);
-  if (G.host && modeOf().howl && m && alive(m) && (!G.md.hk || G.t - G.md.hk.t > 6)) huntHeard(m, 0);
-}
-function monBar(dt, on) {
-  let o = $('mlb');
-  const M = monsters(); on = !!(on && M.length && (modeId() == 'hunt' || T0 < (monBar.u || 0)));
-  if (!o) { if (!on) return; o = document.createElement('div'); o.id = 'mlb'; o.setAttribute('aria-label', 'Its life'); $('hud').append(o) }
-  if (o.hidden != !on) o.hidden = !on;
-  if (!on) return;
-  if (o.childElementCount != M.length) o.innerHTML = M.map(() => '<div><span></span><i><s></s><u></u></i></div>').join('');
-  M.forEach((m, k) => {
-    const r = o.children[k], f = alive(m) ? clamp(m.life / (m.maxLife || 1)) : 0, q = r.querySelector('u'), lag = r.querySelector('s');
-    const nm = M.length > 1 ? (aiIsBot(m.id) ? ['The first one', 'The second one', 'The third one'][k] || 'Another one' : cleanTitle(m.name) || 'It') : 'It';
-    r.firstChild.textContent = alive(m) ? nm : nm + ' · down';
-    q.style.width = (f * 100).toFixed(1) + '%';
-    /* the red part that was just lost drains after a moment */
-    r.lf = r.lf == null ? f : T0 - (monBar.hit || 0) > .7 ? damp(r.lf, f, 3, dt) : max(r.lf, f); lag.style.width = (r.lf * 100).toFixed(1) + '%';
-  });
-  o.classList.toggle('hit', T0 - (monBar.hit || 0) < .25);
+  const me = G.me; hitFrom(ev); if (!me || !G.md) return; const m = G.ents.find(x => x.id == ev.id);
+  if (G.host && !me.mon && modeOf().howl && m && alive(m) && (!G.md.hk || G.t - G.md.hk.t > 6)) huntHeard(m, 0);
 }
 /* ---------- the lanterns at the tasks ----------
    An old storm lantern left at every place to search or fix: outdoors it hangs from a crooked stake knocked into the
@@ -647,9 +598,9 @@ function modeClock() {
 /* the pause screen's line: the time, who is left, and what has to be done */
 function modePause() {
   const id = modeId(), H = hunters(), S = curStage(), alive_ = H.filter(alive).length, out = H.filter(h => h.out).length;
-  let t = G.inf ? (id == 'roam' ? 'The open woods. ' + modeClock() + '.' : id == 'classic' && lastN() ? lastN() == 1 ? 'The last one standing wins.' : 'The last ' + lastN() + ' standing win.' : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' objectives done.' : 'No time limit.') : ceil(max(0, G.len - G.t) / 60) + ' minutes until dawn.';
-  t += ' ' + alive_ + ' of ' + H.length + ' people ' + (MODES[id].re ? 'up' : 'alive') + (out ? ', ' + out + ' got out' : '') + '.';
-  if (S && G.me && !G.me.mon) t += ' Now: ' + (S.say || '').split('. ')[0].replace(/\.$/, '') + '.';
+  let t = G.inf ? (id == 'roam' ? 'The open woods. ' + modeClock() + '.' : id == 'classic' && lastN() ? '' : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' objectives done.' : 'No time limit.') : ceil(max(0, G.len - G.t) / 60) + ' minutes until dawn.';
+  t += (t ? ' ' : '') + alive_ + ' of ' + H.length + ' people ' + (MODES[id].re ? 'up' : 'alive') + (out ? ', ' + out + ' got out' : '') + '.';
+  if (S && G.me && !G.me.mon) { /* what is to be done now, all of it: never which way or how far */ const n = S.need > 1 && S.T ? G.md.d.filter(v => v == 1).length : 0; t = (S.say || '') + (n ? ' ' + n + ' of ' + S.need + ' so far.' : '') + ' ' + t }
   return t;
 }
 /* the results (92-cutscenes): what the night was, in its own words */
@@ -658,7 +609,7 @@ function modeHead(R) {
   const id = R.md && R.md.m; if (!id) return null;
   if (R.w == 'last') return R.P.filter(p => p.ok).length > 1 ? 'Last ones standing' : 'Last one standing';
   if (id == 'classic') return R.w == 'lost' ? 'The night had you all' : null;
-  return ({esc: 'They got out', time: 'The hunt failed', lost: id == 'night' ? 'The night had you all' : 'Nobody got out', people: id == 'hunt' ? 'They hunted it down' : null, dawn: id == 'night' ? 'Morning' : null}[R.w]) || null;
+  return ({esc: 'They got out', time: R.M.length > 1 ? 'The monsters got away' : 'The monster got away', lost: id == 'night' ? 'The night had you all' : 'Nobody got out', people: id == 'hunt' ? 'They hunted it down' : null, dawn: id == 'night' ? 'Morning' : null}[R.w]) || null;
 }
 function modeLine(R) {
   const id = R.md && R.md.m; if (!id) return null;
@@ -668,7 +619,7 @@ function modeLine(R) {
   const o = R.P.filter(p => p.out).length, n = R.P.length, dn = R.P.reduce((a, p) => a + (p.dn || 0), 0);
   if (R.w == 'esc') return (id == 'obj' && R.md.gn > 1 ? (R.md.gn == 2 ? 'Both' : 'All ' + R.md.gn) + ' objectives done. ' : '') + o + ' of ' + n + (o == 1 ? ' made it out in ' : ' made it out in ') + clk(R.t) + '.';
   if (R.w == 'monster' && id == 'obj' && R.md.gn) return R.md.gd + ' of ' + R.md.gn + ' objectives done before it got them all.';
-  if (R.w == 'time') return 'The night was over and it was still alive.' + (dn ? ' They died ' + dn + (dn == 1 ? ' time.' : ' times.') : '');
+  if (R.w == 'time') return (R.M.length > 1 ? 'They lived through the night.' : 'It lived through the night.') + (dn ? ' The hunters died ' + dn + (dn == 1 ? ' time.' : ' times.') : '');
   if (R.w == 'lost') return id == 'night' ? 'Everyone who was really there was dead after ' + clk(R.t) + '.' : R.len ? 'Dawn came and nobody had got out.' : 'Time was up and nobody had got out.';
   if (R.w == 'people' && id == 'hunt') return 'It took ' + clk(R.t) + ' and ' + dn + (dn == 1 ? ' death.' : ' deaths.');
   if (R.w == 'dawn' && id == 'night') { const s = R.P.filter(p => p.ok).length; return s + (s == 1 ? ' person' : ' people') + ' lived through the cold.' }
