@@ -265,6 +265,7 @@ function swipeStep(m, a) {
 /* dmg: life taken; dir: world direction it shoves them; kn: how hard it knocks (.5 a stagger, 1 down, 1.4 flying) */
 function monHitH(m, H, dmg, dir, kn, how, at) {
   if (!alive(H)) { if (canStrike(m, H)) { m.ate = G.t; m.hs = .07; bodyStruck(m, H, dmg, dir, at) } return }
+  if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = .07;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
   m.sd = (m.sd || 0) + min(dmg, max(0, H.life));/* damage dealt, for the results */
@@ -663,7 +664,7 @@ function scarfSave(m, v) {
   /* once a night for what you wear; a helmet on your head works each time, and is knocked off by it */
   const helm = m.kv == 0 && v.helm, used = v.scarfT;
   if (used && !helm) return false;
-  const p = used ? HELM_GUARD : biteGuard(v.ap, v.helm, m.kv), hat = used || p > biteGuard(v.ap, v.helm, 2);
+  const p = used ? HELM_GUARD : biteGuard(apOn(v), v.helm, m.kv), hat = used || p > biteGuard(apOn(v), v.helm, 2);
   if (!(p > 0) || random() >= p) return false;
   if (helm) { const d = dirOf(m.yaw); dropItem(v, 'helm', [d[0] * 3 + rnd(-1, 1), 3.2, d[2] * 3 + rnd(-1, 1)]) } else v.scarfT = 1;
   v.life = max(1, v.life - 18);

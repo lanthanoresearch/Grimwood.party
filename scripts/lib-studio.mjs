@@ -25,9 +25,11 @@ window.__ready=(async()=>{
   MS.rock=[0,1,2].map(i=>[rockMesh(i*7+3,2).build(),rockMesh(i*7+3,2).build()]);
   const tryM=(k,f)=>{try{MS[k]=f()}catch(e){console.warn('no mesh',k,e.message)}};
   tryM('fork',()=>forkMesh().build());tryM('torch',()=>torchMesh().build());tryM('flash',()=>flashMesh().build());tryM('bar',()=>barMesh().build());tryM('stick',()=>clubMesh().build());
-  tryM('revolver',()=>revolverMesh().build());tryM('shotgun',()=>shotgunMesh().build());tryM('axe',()=>axeMesh().build());tryM('tq',()=>tqMesh().build());tryM('nvg',()=>nvgMesh().build());tryM('helm',()=>helmMesh().build());
-  tryM('wreck',()=>carMesh().build());tryM('camp',()=>campMesh().build());
+  tryM('revolver',()=>revolverMesh().build());tryM('shotgun',()=>shotgunMesh().build());tryM('axe',()=>axeMesh().build());tryM('tq',()=>tqMesh().build());tryM('helm',()=>helmMesh().build());
   try{Object.assign(MS,gearMeshes())}catch(e){}
+  for(const k of ['nvg','thg']){tryM(k,()=>gogItem(k).build());tryM(k+'B',()=>gogBody(k).build())}
+  tryM('wreck',()=>carMesh().build());tryM('camp',()=>campMesh().build());
+  try{Object.assign(MS,beltGunMeshes())}catch(e){}
   MS.rock1=MS.rock[1][1];
   instB=gl.createBuffer();
   try{sbInit()}catch(e){}
@@ -86,7 +88,7 @@ window.__SHOT=o=>{
   /* what the hands hold */
   const props=[...(o.props||[])];if(!o.nohold&&!o.only)try{heldProps(e,props)}catch(x){console.warn('held',x.message)}
   if(props.length){gl.useProgram(PR.st.p);setU(PR.st,{...LU,uFR:0,uTreeS:0,uBend:0,uMoss:0});
-    for(const p of props){const m=MS[p.m];if(!m){console.warn('no mesh '+p.m);continue}iN=0;push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),p.sd??.4);gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,IF),gl.DYNAMIC_DRAW);drawI(m,0,1)}}
+    for(const p of props){const m=MS[p.m];if(!m){console.warn('no mesh '+p.m);continue}iN=0;const all=p.many||[[p.p,p.q,p.s]];for(const[c,r,s]of all)push(c[0],c[1],c[2],1,r,...(s||[1,1,1]),p.sd??.4);gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,IF*all.length),gl.DYNAMIC_DRAW);drawI(m,0,all.length)}}
   if(F.ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,F.read);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,F.out);gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);
   PORT.tm=PORT.tm||prog(FSV,PORT_TM);fsq(PORT.tm,{uC:T(F.col,0),uEx:o.ex||1.6});

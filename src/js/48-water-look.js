@@ -141,7 +141,7 @@ const WPOSE = {
 
 /* ---------- ripples, splashes, bubbles: every frame, from the posed bodies and the items ---------- */
 const WFX_K = ['anL', 'anR', 'knL', 'knR', 'haL', 'haR', 'pel', 'che', 'hea'];
-const WFX_M = {rock: 1.2, boulder: 3, axe: 1.3, bar: 1, shotgun: 1.1, fork: 1, revolver: .6, flash: .5, torch: .8, stick: .7, helm: .8, nvg: .5, tq: .3};
+const WFX_M = {rock: 1.2, boulder: 3, axe: 1.3, bar: 1, shotgun: 1.1, fork: 1, revolver: .6, flash: .5, torch: .8, stick: .7, helm: .8, nvg: .5, thg: .6, tq: .3};
 function waterFx(dt) {
   if (!(dt > 0) || !G.ents) return;
   const cam = CAMV.pos || [0, 0, 0];

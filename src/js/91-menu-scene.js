@@ -27,7 +27,7 @@ function menuScene() {
   menuR = REGL.filter(r => r.t == 'lamp').sort((a, b) => hypot(a.x, a.z) - hypot(b.x, b.z))[0];
   const c = mkHunter({id: 98, ap: ME.ap, name: ''});
   c.pos = menuAt(-1.0, 3.0); menuYaw0 = menuR.yaw + .12; c.yaw = c.look = menuYaw0;
-  menuEquip(c, ME.ap.st, true);
+  menuEquip(c, c.ap.st, true);
   const m = mkMonster({id: 99, pos: menuAt(-9, -16), yaw: menuR.yaw});
   m.eye = 0;
   G.ents = [m, c]; G.gibs = [];
@@ -47,7 +47,7 @@ function menuEquip(c, st, now) {
   menuHeadGear(c);
   refreshHold(c);
 }
-function menuHeadGear(c) { const A = c.ap || ME.ap, g = A.sg; c.nvg = g == 1 ? {id: 9003, k: 'nvg'} : null; c.helm = g == 2 ? {id: 9004, k: 'helm'} : null; /* and what is on the belt */c.pk = {...(c.pk || {}), tq: A.so == 1 ? 1 : 0, med: A.so == 2 ? 1 : 0} }
+function menuHeadGear(c) { const A = c.ap || ME.ap, g = A.sg; headGearOf(c, A); /* and what is on the belt */c.pk = {...(c.pk || {}), tq: A.so == 1 ? 1 : 0, med: A.so == 2 ? 1 : 0} }
 const handOf = (c, k) => k == 'torch' || k == 'flashlight' ? 0 : k == 'none' ? -1 : 1;
 /* hand to the hip, let go, take the next thing, bring it up; a torch is lit once it is up */
 function menuSwapKit(st) {
@@ -146,7 +146,9 @@ const FRAMES = {
   near: {y: 1.36, fit: 1.3, yaw: .1, pitch: .03, dof: 1},     // from the waist up (Quick build on an upright phone)
   face: {y: 1.6, fit: .74, yaw: -.32, pitch: .02, dof: 1},
   hands: {y: 1.02, fit: 2.0, yaw: .34, pitch: .07, dof: 1},
+  gloves: {y: .8, fit: .5, yaw: .8, pitch: .12, dof: 1, at: 'haL'},   // close on the free hand, wherever it hangs
   feet: {y: .32, fit: 1.0, yaw: .35, pitch: .3, dof: 1},
+  belt: {y: .93, fit: .95, yaw: -1.95, pitch: .12, dof: 1},   // from behind the hip it hangs at (85 heldProps)
 };
 /* the free part of the screen (not under a panel), in CSS pixels */
 /* where a panel will be once its slide-in has finished: its box without the animated translation, so the camera
@@ -169,9 +171,11 @@ function menuFree() {
   }
   if (MENU.freeT > T0 && MENU.free) return MENU.free;
   let x0 = 0, x1 = W, y0 = 0, y1 = H;
-  const p = restRect(document.querySelector('#cust .cpanel')), s = restRect($('spanel'));
+  const p = restRect(document.querySelector('#cust .cpanel')), s = restRect($('spanel')), t = restRect($('thing'));
   if (p.width && p.height) { if (p.height > H * .7) x0 = max(x0, p.right); else y1 = min(y1, p.top) }
-  if (s.width && s.height && !$('spanel').hidden) { if (s.height > H * .5 && s.left > W * .5) x1 = min(x1, s.left); else if (s.top < H * .3) y0 = max(y0, s.bottom) }
+  if (s.width && s.height && !$('spanel').hidden) { if (s.height > H * .3 && s.left > W * .5) x1 = min(x1, s.left); else if (s.top < H * .3) y0 = max(y0, s.bottom) }
+  /* on an upright phone the card of the thing you picked stands at your person's side */
+  if (t.width && t.right < W * .5 && t.bottom <= y1 + 1) x0 = max(x0, t.right);
   MENU.free = {x0, x1, y0: y0 + 8, y1: y1 - 8}; MENU.freeT = T0 + .4;
   return MENU.free;
 }
@@ -202,7 +206,7 @@ function menuCam(dt) {
   /* the eased framing is kept per unit of the person's height (y and d are multiplied by h below), so changing the
      height moves the camera with the body in the same frame: no lag that lets the hat or the feet leave the free
      part of the screen while the slider moves */
-  const target = {y: fr.y, d: d / h, yaw: fr.yaw, pitch: fr.pitch, cx, cy, fov, dof: fr.dof, hk};
+  const target = {y: fr.y, d: d / h, yaw: fr.yaw, pitch: fr.pitch, cx, cy, fov, dof: fr.dof, hk, at: fr.at ? 1 : 0};
   if (!MENU.F) { MENU.F = {...target}; MENU.V = {} }
   const F = MENU.F, w = MENU.mode == 'cust' ? 4.2 : 3.2;
   for (const k in target) spring(F, k, target[k], w, dt);
@@ -216,7 +220,10 @@ function menuCam(dt) {
   /* camera on its own orbit around the person */
   const a = menuYaw0 + F.yaw, f = [sin(a) * cos(F.pitch), sin(F.pitch), cos(a) * cos(F.pitch)];
   const hF = hOf(F.hk), Fy = F.y * hF, Fd = F.d * hF;
-  const T = add(c.pos, [0, Fy, 0]);
+  let T = add(c.pos, [0, Fy, 0]);
+  /* a close frame on a part that moves (a hand): the camera goes with it, softly */
+  const part = c.rig && c.rig.w && c.rig.w[FRAMES.gloves.at];
+  if (part && F.at > .002) { MENU.at = MENU.at ? MENU.at.map((v, i) => damp(v, part[i], 5, dt)) : [...part]; T = mix3(T, MENU.at, F.at) } else MENU.at = null;
   let cam = madd(T, f, Fd);
   cam[1] += sin(T0 * .45) * .01;
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .25);

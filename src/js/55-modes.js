@@ -345,7 +345,7 @@ const coldRate = (w, dt, h) => {
   return w == 2 ? g > 1 ? dt * own * (g - 1) / 60 : -dt / 18 * (1 - g) : dt * own * (1 + g) / (w ? 900 : 360);
 };
 function coldStep(h, dt) {
-  const w = warmAt(h); h.cold = clamp((h.cold || 0) + coldRate(w, dt, h), 0, 1.25);
+  const w = warmAt(h); h.cold = clamp((h.cold || 0) + coldRate(w, dt, h) * (w == 2 ? 1 : coldK(h)), 0, 1.25);
   if (h.cold >= 1 && h.state != 'dead') { h.life -= .45 * (1 + coldG()) * dt; h.hurtT = G.t; if (h.life <= 0) killH(h, 'cold') }
 }
 /* this page: the frost at the edges of the view, and a word now and then (from your own person, as the host keeps it,
@@ -353,7 +353,7 @@ function coldStep(h, dt) {
 function coldFx(dt) {
   const el_ = document.getElementById('frost'), me = G.me, on = coldOn() && me && !me.mon && alive(me) && G.phase == 'play' && !G.winner;
   if (!on) { if (el_) el_.style.opacity = 0; return }
-  if (!G.host) { const w = warmAt(me); me.cold = clamp((me.cold || 0) + coldRate(w, dt, me), 0, 1.25) }
+  if (!G.host) { const w = warmAt(me); me.cold = clamp((me.cold || 0) + coldRate(w, dt, me) * (w == 2 ? 1 : coldK(me)), 0, 1.25) }
   let f = el_; if (!f) { f = document.createElement('div'); f.id = 'frost'; document.body.append(f) }
   const c = me.cold || 0; f.style.opacity = (smooth(.45, 1.1, c) * .85).toFixed(3);
   const lvl = c >= 1 ? 2 : c > .6 ? 1 : 0;

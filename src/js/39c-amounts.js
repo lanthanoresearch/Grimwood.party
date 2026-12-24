@@ -22,7 +22,7 @@ const AMT_G = {
   nw: {n: 16, k: {bar: 3, axe: 3, fork: 2.5, revolver: 1.6, shotgun: 1.5}},
   na: {n: 12, k: {rounds: 1.2, shells: 1}},
   nm: {n: 13, k: {tq: 1, med: 1}},
-  ng: {n: 6, k: {decoy: 5, helm: 4, nvg: 1}},
+  ng: {n: 6, k: {decoy: 5, helm: 4, nvg: .6, thg: .5}},
   nl: {n: 10, k: {flash: 4, torch: 1}},
 };
 const AMT_X = [0, .5, 1, 2, 3.5];

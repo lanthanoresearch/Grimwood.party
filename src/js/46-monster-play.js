@@ -118,7 +118,7 @@ function monKillSpeed(m, H) {
 }
 
 /* ---- a thing in its hands is a club or a missile, nothing else ---- */
-const BASHD = {boulder: 70, rock: 34, stick: 26, bar: 38, fork: 40, axe: 48, torch: 24, shotgun: 34, revolver: 22, flash: 18, tq: 8, nvg: 12, helm: 20};
+const BASHD = {boulder: 70, rock: 34, stick: 26, bar: 38, fork: 40, axe: 48, torch: 24, shotgun: 34, revolver: 22, flash: 18, tq: 8, nvg: 12, thg: 12, helm: 20};
 function monBash(m) {
   const it = m.tool, big = bigCarry(it.k), H = monTarget(m, MA.range + .4);
   m.anim = {n: 'bash', t: 0, len: big ? 1.15 : .8, tg: H ? H.id : null, hd: H ? atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]) : aimYaw(m)}; m.cd = big ? 1.5 : 1.0;
