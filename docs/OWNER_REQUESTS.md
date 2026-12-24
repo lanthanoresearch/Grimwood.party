@@ -498,6 +498,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **169.** and make sure that players can have like a ton of different things. Like they can have knives, machetes, pitchforks, the ability, the benefit over a torch versus a flashlight. A torch, you can't relight it very easily, but there should be a burn factor, so additional damage when you use it as a weapon compared to the flashlight, which is really just a hard item. Make sure damages are balanced out and everything's really nice.
 
+**170.** When you have people joining your lobby, don't show it, add friend or whatever for everybody. You should only be able to really add friends or see if they've accepted you or cancel your request and stuff like that by going into their profile. Like, you're gonna have a lot of people that aren't your friends. It shouldn't be like a one-tap thing to make a friend. There should still be that icon for your friends, though, so it should still show the people you're friends with.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
