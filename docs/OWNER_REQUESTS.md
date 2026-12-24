@@ -641,6 +641,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **237.** "make sure that you take care of any glitches and issues like that first, and then I want the controls and stuff absolutely nailed in. Like, we have to have good controls and the ability to change pretty much every control. and then just start going into all the details and the nitty-gritty stuff, but focus on the important."
 
+**238.** "In a lot of the screenshots, I'm seeing the objective panel on the HUD display. Are you making it where everything will be fixed and there won't be a HUD display for the missions? Because for the monster, you should know you're just trying to kill the monster because everybody starts with their gun full and they're told at the beginning to hunt it. They don't need a HUD all the time. Same thing for survival or last man standing or whatever like that. Okay, you should be able to see that game mode or whatever when you pause, but when you're playing or whatever, no HUD elements. Unless it's like, pick up a weapon, or this person's name is such and such. You should really work on getting those things finished so that all the missions don't have to have HUD elements."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
