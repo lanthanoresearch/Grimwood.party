@@ -85,7 +85,11 @@ function orbStep(dt, S) {
   if (!OC.hold) { OC.yT += OC.vy * dt; OC.pT = clamp(OC.pT + OC.vp * dt, ORB_DN, OC.up); const q = exp(-4.5 * dt); OC.vy *= q; OC.vp *= q } else { const q = exp(-9 * dt); OC.vy *= q; OC.vp *= q }
   const f = 1 - exp(-13 * dt); OC.y += (OC.yT - OC.y) * f; OC.p += (OC.pT - OC.p) * f; OC.d *= pow(OC.dT / OC.d, 1 - exp(-9 * dt));
   OC.aim = mix3(OC.aim, S.a, 1 - exp(-10 * dt));
-  const v = orbPlace(dt, S.near); if (S.e) orbSee(S); return v;
+  const v = orbPlace(dt, S.near);
+  /* nothing is cut away while the night is on: nobody sees through a tent, a wall or a bush, watching or dead (owner
+     message 180). Only the results, when it is over, clear the way to each body */
+  if (S.e && !(G.phase == 'play' && !G.winner)) orbSee(S);
+  return v;
 }
 /* where it can really stand: pulled in by what is behind it, and over the top of it when there is no room at all */
 function orbPlace(dt, near) {
@@ -100,7 +104,7 @@ function orbPlace(dt, near) {
   const hard = orbRoom(OC.aim, D, OC.c); if (hard < OC.c) OC.c = max(.5, hard);
   const cam = madd(OC.aim, D, -OC.c), w = waterAt(cam[0], cam[2]), g = max(terrainH(cam[0], cam[2]) + .22, w != null ? w + .12 : -1e9);
   if (cam[1] < g) cam[1] = g;
-  CAMV.hide = null; CAMV.nearR = clamp(OC.c * .72, 1.15, 2.6);
+  CAMV.hide = null; CAMV.nearR = G.phase == 'play' && !G.winner ? 1.15 : clamp(OC.c * .72, 1.15, 2.6);   // (in the night, only leaves at the lens part, as in play)
   return [cam, norm(sub(OC.aim, cam))];
 }
 
@@ -157,7 +161,14 @@ const specFade = () => 1 - smooth(0, .35, OC.blink || 0) * .9;
 /* the edges of the screen, on touch */
 { const mk = (id, n, label) => { const b = el('button', 'edgeb'); b.id = id; b.type = 'button'; b.hidden = true; b.setAttribute('aria-label', label); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (n < 0 ? 'M15 4 7 12l8 8' : 'M9 4l8 8-8 8') + '"/></svg>'; b.onclick = () => specGo(n); document.body.append(b) };
   mk('spP', -1, 'The one before'); mk('spN', 1, 'The next one') }
-function specHud() { const on = TOUCH && watching() && !paused && $('phP').hidden && !(CAMV.who == G.me.id && G.me.deadT < 9 && rimOver(G.me.pos))/* (nothing over that view while it lasts: 21c) */; for (const id of ['spP', 'spN']) if ($(id).hidden == on) $(id).hidden = !on }
+/* the name of whoever you are watching, and nothing about how they are (owner message 178: they may be playing dead) */
+{ const n = el('div'); n.id = 'spName'; n.hidden = true; document.body.append(n) }
+function specName() {
+  const e = watching() && !paused && CAMV.who != null && CAMV.who != G.me.id && G.ents.find(x => x.id == CAMV.who);
+  const t = !e ? '' : e.mon && (e.ai || !e.own) ? monName(e.skin || 0, 2) : cleanName(e.name) || 'Someone', n = $('spName');
+  if (n.textContent != t) n.textContent = t; if (n.hidden == !!t) n.hidden = !t;
+}
+function specHud() { specName(); const on = TOUCH && watching() && !paused && $('phP').hidden && !(CAMV.who == G.me.id && G.me.deadT < 9 && rimOver(G.me.pos))/* (nothing over that view while it lasts: 21c) */; for (const id of ['spP', 'spN']) if ($(id).hidden == on) $(id).hidden = !on }
 addEventListener('keydown', e => {
   if (!watching() || paused || uiBlocked() || typing(e.target) || e.repeat || e.ctrlKey || e.metaKey) return;
   const n = e.code == 'ArrowRight' || e.code == S.keys.right ? 1 : e.code == 'ArrowLeft' || e.code == S.keys.left ? -1 : 0;
