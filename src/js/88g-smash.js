@@ -61,7 +61,7 @@ function smashAt(m, C, r, pow, dx, dz, v) {
 function smashHost(dt) {
   if (!G.host || !PROPS.length) return; smashList(); carHost(dt);   /* 88i */
   for (const m of G.ents) {
-    if (!m.mon || !alive(m) || m.climb || m.tree) continue; const v = hypot(m.vel[0], m.vel[2]), I = m.wv ? hypot(m.wv[0], m.wv[1]) : v; if (v < .15 && I < .5) { m.dfT = 0; continue }
+    if (!m.mon || !alive(m) || m.state == 'tree') continue; const v = hypot(m.vel[0], m.vel[2]), I = m.wv ? hypot(m.wv[0], m.wv[1]) : v; if (v < .15 && I < .5) { m.dfT = 0; continue }
     const rv = m.smP ? hypot(m.pos[0] - m.smP[0], m.pos[2] - m.smP[1]) / dt : v;   /* (how fast it really gets on) */ m.smP = [m.pos[0], m.pos[2]];
     doorForce(m, dt); const hx = v > .6 ? m.vel[0] / v : sin(m.yaw), hz = v > .6 ? m.vel[2] / v : cos(m.yaw), x = m.pos[0] + hx * (.25 + v * .1), z = m.pos[2] + hz * (.25 + v * .1);
     if (!(G.t < m.ftT) && fitHurt(m, x, z, .92, v > 6 ? 3 : v > 3.4 ? 1.5 : .5, hx, hz, 1.5 + v * .6)) { m.vel[0] *= .85; m.vel[2] *= .85 } if (!(G.t < m.ftT)) m.ftT = G.t + .25;   /* a table that is part of the building (88h) */
