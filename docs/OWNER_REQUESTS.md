@@ -683,6 +683,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **258.** "And make sure for cold, it doesn't have to tell you you're getting cold. It has no blood. You don't bleed when you die. Instead, you see frost creeping in or whatever. Make it appropriate. Make it really good. Like, the system needs to be robust, and you should be able, if you don't want to deal with the cold or whatever, just do summer and not ever have to worry about that. But if you do winter, then you can completely tell that you are doing winter because of how the scenery is and the cold and the breath and stuff. But that should not be a thing in summer."
 
+**259.** "And then go ahead and make sure that you can create fires. Make sure that one of the things you can start with on your belt or whatever is a fire kit or whatever. And with that, you can use a branch that you collect and the fire kit and make a fire if you want. Just, a really robust system. It obviously works in summer or whatever if you want to make a fire to be warm around, or if you just want to distract the monster."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
