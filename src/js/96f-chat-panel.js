@@ -63,7 +63,7 @@ function chpShow(tab, id) {
   const f = $('chF'); if (f) f.textContent = '';
   chpDraw(true); chatButtons();
 }
-function chpClose() { const p = $('chP'); if (p.hidden) return; p.hidden = true; chatButtons(); const b = $('chB'); if (DEV != 'touch' && !$('chDock').hidden) b.focus({preventScroll: true}) }
+function chpClose() { const p = $('chP'); if (p.hidden) return; p.hidden = true; CHP.draft = {}; CHP.err = ''; p.querySelectorAll('input.chin').forEach(i => i.value = '')/* closed is finished: it opens empty */; chatButtons(); const b = $('chB'); if (DEV != 'touch' && !$('chDock').hidden) b.focus({preventScroll: true}) }
 addEventListener('keydown', e => { if (e.code == 'Escape' && !$('chP').hidden && !DLG.on) { e.preventDefault(); e.stopImmediatePropagation(); if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose() } }, true);
 
 /* ---------- drawing the panel ---------- */
@@ -96,6 +96,8 @@ function chpDraw(focus) {
   if (k) { const t = B.querySelector('[data-k="' + k + '"]'); if (t) { t.focus({preventScroll: true}); if (sel != null && t.setSelectionRange && t.value) try { t.setSelectionRange(sel, sel) } catch (e) {} } }
 }
 const chTime = at => new Date(at).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+/* empties a box that was just sent; a phone's keyboard that was still at a word can put it back a moment later */
+function boxEmpty(i) { const x = i.value; i.value = ''; if (x) for (const t of [0, 60, 200]) setTimeout(() => { if (i.value === x) { i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})) } }, t) }
 /* a line of text to type into, with a Send button */
 function chpComposer(k, ph, max, send, onInput) {
   const f = el('form', 'chcomp'); f.setAttribute('autocomplete', 'off');
@@ -104,7 +106,14 @@ function chpComposer(k, ph, max, send, onInput) {
   const m = el('p', 'cherr'); m.setAttribute('role', 'status'); m.textContent = CHP.err && CHP.errK == k ? CHP.err : '';
   i.oninput = () => { CHP.draft[k] = i.value; if (m.textContent) { m.textContent = ''; CHP.err = '' } onInput && onInput() };
   i.addEventListener('keydown', e => e.stopPropagation());
-  f.onsubmit = async e => { e.preventDefault(); const why = await send(i.value); if (why) { CHP.err = why; CHP.errK = k; m.textContent = why; i.focus() } else { CHP.draft[k] = ''; CHP.err = ''; i.value = ''; chpDraw(); const t = $('chPB').querySelector('[data-k="' + k + '"]'); if (t && DEV != 'touch') t.focus({preventScroll: true}) } };
+  /* the box is empty the moment it is sent (owner message 291): the line that comes into the list draws the panel anew at once,
+     and what stood in the box then was kept as not yet sent. Only what could not be sent comes back into it */
+  f.onsubmit = async e => {
+    e.preventDefault(); const x = i.value; boxEmpty(i); CHP.draft[k] = ''; CHP.err = '';
+    const why = await send(x), now = () => $('chPB').querySelector('input.chin[data-k="' + k + '"]');
+    if (why) { CHP.err = why; CHP.errK = k; const t = now(); if (t && !t.value) t.value = CHP.draft[k] = x; if (t === i) m.textContent = why; else chpDraw(); (now() || i).focus() }
+    else { chpDraw(); const t = now(); if (t && DEV != 'touch') t.focus({preventScroll: true}) }
+  };
   f.append(i, b);
   const w = el('div', 'chcw'); w.append(f, m); return w;
 }
