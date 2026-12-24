@@ -19,6 +19,7 @@
 2a. **Far more to find** (msg 263), before winter: buildings, places and things. Today's fullest setting is about what "low" should be;
    every step up clearly more, the top one full of buildings and things, easy to come across.
 2a'. **Left for dead, and a good Hunt** (msg 264): the monster often leaves somebody it has struck down, who can crawl off and be
+2a'·. **The end map shows the way of every life** (msg 276): all lives of a person together, each its own line (a gap where they came back, no line across), and one can go through them life by life; for people and monsters, in every mode, for old nights too as far as they hold it. After the lives work is merged.
    helped, instead of always finishing them; Lives (msg 266), in Advanced options for ANY game: one, two, three, five, unlimited; one to
    begin with, in a Hunt too (no coming back for nothing); extra ammunition only by choice, also for any game. Hunt: a switch "Everybody starts with a gun" and which guns, ammunition with it;
    monsters in a Hunt warier of armed people, but still out to kill.

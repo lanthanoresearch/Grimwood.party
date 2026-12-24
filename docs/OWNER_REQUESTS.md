@@ -717,6 +717,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **275.** "Also fix the glitch in cutscenes where everybody's still stomping away. and the map still does not work on phones."
 
+**276.** "And whenever you trace the path for somebody at the end of the game, it should show like the paths each of their lives took or whatever combined. So like if they made a path, then it shows that path, and it shows their other paths, like, and it might look like they just warped or whatever, but that is their lives or whatever. You should be able to cycle through the individual lives, and for like it should work for everything."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
