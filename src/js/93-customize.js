@@ -150,7 +150,7 @@ function custSee(k) {
   if (POWER_OF[o] && ME.ap[POWER_OF[o]]) off.add(POWER_OF[o]);
   CUST.peek = off.size ? [...off] : null;
 }
-const FEATK = FEAT.map(f => f[0]), featsOf = ap => Object.fromEntries(FEATK.map(k => [k, clamp(round(ap[k] ?? 2), 0, 5)]));
+const FEATK = FEAT.map(f => f[0]), featsOf = ap => Object.fromEntries(FEATK.map(k => [k, clamp(round(ap[k] ?? featMid(k)), 0, 5)]));
 /* The feats as you chose them. A body that gets fewer points takes some back (39-stats trimFeats); they are remembered
    here, and in the store, so sliding back returns them. They belong to one look only: when the look is replaced from
    outside this page (signing in, a newer one from the server), what was chosen for the old one is forgotten, with its Undo */
@@ -379,7 +379,7 @@ const KIT_IC = {
 function featsUI(d) {
   const rows = FEAT.map(([k, n]) => {
     const r = el('div', 'feat'); r.dataset.k = k;
-    const t = el('div', 'fn'); t.append(el('b', null, n));
+    const t = el('div', 'fn'); t.append(el('b', null, n)); if (k == 'wm') t.append(el('small', null, 'in winter'));
     const pts = el('div', 'pips'); for (let i = 0; i < 5; i++) pts.append(el('i'));
     const v = el('span', 'fv');
     const mk = (s, lab) => { const b = el('button', 'fb', s); b.setAttribute('aria-label', lab + ' ' + n); b.onclick = () => bump(k, lab == 'More' ? 1 : -1); return b };

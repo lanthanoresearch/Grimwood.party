@@ -73,6 +73,10 @@ snow in a great green forest and ice and stuff."
   burning torch, warm clothes, a roof and above all a fire hold it off. Nothing says so in words: breath, shivering (others see it),
   a paler view, frost growing in from the edges (a shader, FROST_GLSL in 20d), dull sound, less breath, slower legs. Who dies of it sinks
   down: no blood, no wound, no cry; frost lies on the body.
+  How warm a person stays is `39w-warmth` (owner message 270): clothes, body and points in Warmth make one number, `ins`, and `coldRate()` turns it
+  into the speed of the cold in the woods and into the minutes on the character screen. An average person in a shirt has 10 minutes,
+  thin and barefoot 5, in a warm coat, hat, scarf and gloves 34; heavy, warmly dressed and with five points it never gets to them. Warmth starts at 0 points and not
+  at 2, so nobody has points to take out of it in summer, and characters from before it are unchanged. `scripts/test-warmth.mjs`.
   What warms is known in one place, `warmAt()`, from the lists in `WARMS`: a new kind of fire is `WARMS.push(() => [[x, y, z], ...])`.
 - **Making winter** (`WIN.jobs`, `winTick` in 30b): about a hundred jobs, the longer ones as generators that stop at every `yield`, so no
   step holds up a frame. `WIN.q` lets 22b and 22c hand over how a bridge or log is made instead of making it. The car is not carved again.

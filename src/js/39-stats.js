@@ -1,7 +1,7 @@
 /* ===== Stats: one place that turns a person's feats and what they carry into numbers =====
    The simulation (40-sim) and the character screen (90-menu-ui) both read from here, so what the
    menu shows is exactly what happens in the woods.
-   Feats are points you ADD on top of a base: ap[k] is 0..5, 2 is "average", so the bonus is ap[k]-2.
+   Feats are points you ADD on top of a base: ap[k] is 0..5, 2 is "average" (0 in Warmth: 10 featMid), so the bonus is ap[k]-2.
    Each stat: {k, name, unit, base, feat, kit, total}. The ones that come from things you carry are in 39d-kit-stats. */
 const STAT_DEF=[
  /* the body and the head. in: a number the woods use that is not on the panel, because another line shows what comes of
@@ -13,6 +13,8 @@ const STAT_DEF=[
  {k:'strength',name:'Strength',unit:'%',feat:'str',fmt:0},
  {k:'sight',name:'Eyesight',unit:'%',feat:'ey',fmt:0,in:'night'},
  {k:'footing',name:'Footing',unit:'%',feat:'ft',fmt:0},
+ /* how long you stand still out in a winter night until you are chilled through (39w, 55e) */
+ {k:'warm',name:'Winter warmth',unit:'min',feat:'wm',fmt:0},
  /* Wits: how far off you hear the creature, how steady you stay when scared, how quick your hands are at careful work */
  {k:'hearing',name:'Hearing',unit:'%',feat:null,fmt:0},
  {k:'calm',name:'Nerve',unit:'%',feat:null,fmt:0},
@@ -59,7 +61,7 @@ const CARRY={
 const CARRY_OF={flash:'flashlight'};
 /* the start-kit choice in the character screen (APN.st order) */
 const START_KIT=['torch','none','stick','rock','flashlight','revolver','shotgun','decoy','knife','bat','machete','bar','spear','fork','axe'];
-const featOf=(ap,k)=>((ap||AP0)[k]??2)-2;
+const featOf=(ap,k)=>((ap||AP0)[k]??featMid(k))-featMid(k);
 /* ---------- the body: height, build and wits (docs/work/body-build.md, owner messages 105-106) ----------
    ap.h  height as the rig's scale; what counts everywhere is the TRUE height, tallOf(ap): 1 is 1.76 m (5'9"), and it
          runs from 4'9" to 6'9" for everybody (a woman's rig is drawn at FEM_K of its size, 12-human, so her ap.h is
@@ -114,7 +116,7 @@ function bodyMul(ap){ap=ap||AP0;let c=BODYC.get(ap);if(c&&c.h===ap.h&&c.b===ap.b
    has one or two fewer. PTS_K: how hard each end of each slider is; the sum is rounded and stays within two. */
 const PTS_K={short:2.3,tall:-1.3,thin:.6,thick:-.8,slow:.8,quick:-.9};
 function bodyPts(ap){const{t,b,w}=bodyOf(ap);return clamp(round((t<0?-t*PTS_K.short:t*PTS_K.tall)+(b<0?-b*PTS_K.thin:b*PTS_K.thick)+(w<0?-w*PTS_K.slow:w*PTS_K.quick)),-2,2)||0}
-const ptsOf=ap=>FPTS+bodyPts(ap),ptsUsed=ap=>FEAT.reduce((s,f)=>s+(ap[f[0]]??2),0);
+const ptsOf=ap=>FPTS+bodyPts(ap),ptsUsed=ap=>FEAT.reduce((s,f)=>s+(ap[f[0]]??featMid(f[0])),0);
 /* more points spent than this body gets: they are taken back one at a time from the highest feat (the last of equals).
    The host does this to whatever it is sent, and the character screen shows it with the same rule. Changes ap itself. */
 function trimFeats(ap,max=ptsOf(ap)){for(let n=ptsUsed(ap);n>max;n--){let k=FEAT[0][0];for(const f of FEAT)if(ap[f[0]]>=ap[k])k=f[0];ap[k]--}return ap}
@@ -136,6 +138,7 @@ function heroStats(ap,kit=[]){
  out.strength=mk(DEF.strength,100,100*(1+f('str')*FEAT_K.str),x=>x);
  out.sight=mk(DEF.sight,100,100*(1+f('ey')*FEAT_K.ey),x=>x*W.lens);
  out.footing=mk(DEF.footing,100,100*(1+f('ft')*FEAT_K.ft),x=>x*W.foot);
+ out.warm=warmStat(DEF.warm,ap);/* 39w */
  out.hands=mk(DEF.hands,100,100,x=>x*W.hand);
  for(const k of['hearing','calm','reach','hide'])out[k]=mk(DEF[k],100,100,x=>x);
  out.noise=mk(DEF.noise,100,100,x=>x*max(.5,1+noiseK+W.noise));

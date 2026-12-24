@@ -19,7 +19,7 @@ const src = f => readFileSync(new URL('../src/js/' + f, import.meta.url), 'utf8'
 const ch = src('10-characters.js'), look = ch.slice(ch.indexOf('const SKINC='), ch.indexOf('const palCache='));
 const femK = src('12-human.js').match(/const FEM_K = [\d.]+;/)[0];
 const gear = src('39b-gear.js'), wear = gear.slice(0, gear.indexOf('/* ---------- the start kit'));
-const code = src('00-core.js') + '\n' + look + '\n' + femK + '\nfunction kitStats(){}\nconst MC={scarf:.09};\n' + src('39-stats.js') + '\n' + wear + '\n' + src('39e-wear-rules.js') + '\n' + src('39h-wear-guard.js') + '\nglobalThis.__x={FEM_B,bodyMul,bodyPts,ptsOf,ptsUsed,trimFeats,tallOf,hOfTall,TALL_SPAN,BODY_K,cleanAp,randAp,randBody,rng,heroStats,heroStatsOf,heatOf,heatAllOf,wearOf,AP0,APN,FEAT};' + BODIES_SRC;
+const code = src('00-core.js') + '\n' + look + '\n' + femK + '\nfunction kitStats(){}\nconst MC={scarf:.09};\n' + src('39-stats.js') + '\n' + wear + '\n' + src('39e-wear-rules.js') + '\n' + src('39h-wear-guard.js') + '\nconst COLD={t:' + src('55e-cold.js').match(/\bt: (\d+)/)[1] + '};\n' + src('39w-warmth.js') + '\nglobalThis.__x={FEM_B,bodyMul,bodyPts,ptsOf,ptsUsed,trimFeats,tallOf,hOfTall,TALL_SPAN,BODY_K,cleanAp,randAp,randBody,rng,heroStats,heroStatsOf,heatOf,heatAllOf,wearOf,AP0,APN,FEAT};' + BODIES_SRC;
 const ctx = {console, Math, performance: {now: () => 0}};
 vm.createContext(ctx); vm.runInContext(code, ctx);
 const X = ctx.__x, {AP0, cleanAp, tallOf, hOfTall, bodyMul, ptsOf, ptsUsed, heroStats, heroStatsOf} = X;
@@ -70,7 +70,7 @@ let lo = 99, hi = 0; for (let t = -1; t <= 1.001; t += .1) for (let b = -1; b <=
 ok(lo == 10 && hi == 14, `points run ${lo} to ${hi}, not 10 to 14`);
 ok(ptsOf(person(-1, 0, 0)) == 14 && ptsOf(person(1, 0, 0)) == 11, 'very short should get 14 and very tall 11');
 { const a = cleanAp({sp: 5, str: 5, ey: 2, tg: 0, sta: 0, ft: 0, h: 1.173}); ok(ptsUsed(a) == 11 && a.sp == 5 && a.str == 4, 'one too many should come off the highest, the later of equals: ' + JSON.stringify(a)) }
-{ const a = cleanAp({sp: 5, str: 5, ey: 5, tg: 5, sta: 5, ft: 5}); ok(ptsUsed(a) == 12 && X.FEAT.every(f => a[f[0]] == 2), 'all fives become all twos') }
+{ const a = cleanAp({sp: 5, str: 5, ey: 5, tg: 5, sta: 5, ft: 5}); ok(ptsUsed(a) == 12 && X.FEAT.every(f => a[f[0]] == (f[0] == 'wm' ? 0 : 2)), 'all fives become all twos (and nothing in Warmth, which a look without it has none of)') }
 
 /* anything sent in */
 const bad = [null, 5, 'x', {}, {h: NaN, b: 'a', wi: Infinity, sp: 99}, {h: -4, b: 40, wi: -40, sx: 7}, {h: '1.1', wi: '0.5'}, {h: null, b: null, wi: null, sx: 1}, {wi: {}, h: []}];
@@ -99,7 +99,7 @@ for (const q of [[1, 1, 0], [-1, -1, 0], [0, .5, 0], [.4, -.7, 1]]) for (const o
 }
 
 /* the six bodies of test-builds: legal, every point spent */
-for (const B of ctx.BODIES) for (const sx of [0, 1]) { const a = ctx.apOfBody(B, {...AP0, sx}); ok(X.FEAT.every(f => a[f[0]] == B.f[f[0]]) && ptsUsed(a) == ptsOf(a), `${B.n}: spends ${Object.values(B.f).reduce((s, v) => s + v, 0)} of ${ptsOf(a)}`) }
+for (const B of ctx.BODIES) for (const sx of [0, 1]) { const a = ctx.apOfBody(B, {...AP0, sx}); ok(X.FEAT.every(f => a[f[0]] == (B.f[f[0]] ?? 0)) && ptsUsed(a) == ptsOf(a), `${B.n}: spends ${Object.values(B.f).reduce((s, v) => s + v, 0)} of ${ptsOf(a)}`) }
 
 /* live */
 const e = {ap: cleanAp({}), tool: null, lt: null}, v = k => heroStatsOf(e)[k].total;

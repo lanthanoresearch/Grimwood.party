@@ -386,7 +386,7 @@ function achMenu() {
       /* a feat raised to the top by the player (the look a new player is dealt can have one there already: that is not theirs) */
       let W = {}; try { W = JSON.parse(was) || {} } catch (e) {}
       const A = ME.ap || {};
-      if (['sp', 'str', 'ey', 'tg', 'sta', 'ft'].some(k => A[k] >= 5 && !(W[k] >= 5))) achGet('l_feat');
+      if (['sp', 'str', 'ey', 'tg', 'sta', 'ft', 'wm'].some(k => A[k] >= 5 && !(W[k] >= 5))) achGet('l_feat');
     }
     if (wasN == null) store.set('achnm', nm); else if (wasN != nm && nm) { achGet('l_name'); store.set('achnm', nm) }
     if (typeof FR != 'undefined' && FR.fr) { const n = FR.fr.length; achBest('friends', n); if (n) achGet('so_friend') }

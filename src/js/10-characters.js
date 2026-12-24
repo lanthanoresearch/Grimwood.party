@@ -13,13 +13,15 @@ const SKINC=[[.46,.31,.23],[.42,.27,.19],[.36,.22,.145],[.30,.175,.11],[.22,.125
 const HAIRC=[[.012,.01,.009],[.045,.028,.018],[.09,.05,.026],[.2,.13,.06],[.12,.045,.018],[.16,.15,.145],[.36,.34,.32],[.03,.07,.09]];
 const CLOTH=[[.17,.030,.022],[.026,.042,.028],[.030,.055,.11],[.022,.030,.048],[.035,.085,.055],[.042,.038,.040],[.12,.075,.03],[.10,.10,.10],[.30,.28,.24],[.13,.05,.02],[.07,.025,.07],[.02,.02,.022]];
 const TROU=[[.035,.05,.085],[.06,.05,.038],[.03,.035,.045],[.055,.047,.036],[.03,.03,.035],[.05,.055,.03],[.10,.085,.06],[.015,.015,.017]];
-/* feats: 12 points over six things, 0 to 5 in each. Every point is a small nudge, never a different class of person */
-const FEAT=[['sp','Speed'],['str','Strength'],['ey','Eyesight'],['tg','Toughness'],['sta','Stamina'],['ft','Footing']],FPTS=12;
+/* feats: 12 points over seven things, 0 to 5 in each. Every point is a small nudge, never a different class of person.
+   Two in each is average, but none in Warmth (39w): it only matters in winter, and if it had points in it to begin with, everyone
+   could take them out in summer. So a look saved before it existed is the same person with the same points as ever */
+const FEAT=[['sp','Speed'],['str','Strength'],['ey','Eyesight'],['tg','Toughness'],['sta','Stamina'],['ft','Footing'],['wm','Warmth']],FPTS=12,featMid=k=>k=='wm'?0:2;
 /* the base outfit is a shirt and trousers; everything else is optional and off to start (owner msgs 83-84, docs/work/gear.md):
    b build, h height, wi wits (what they do and how far they go: 39-stats BODY_K)
    ol outer layer, oc its colour (OUTC), sc scarf, sh shoes; sg, fg, op, hp, bp: the power items picked for the head, the
    face, over the shirt, the hands and the belt (39e-wear-rules) */
-const AP0={sx:0,so:0,sp:2,str:2,ey:2,tg:2,sta:2,ft:2,st:0,b:0,h:1,wi:0,sk:1,hair:2,hc:1,beard:0,f:0,hat:0,tc:5,top:1,c1:0,pc:0,bc:0,ol:0,oc:0,sc:0,sh:0,gl:0,sg:0,fg:0,op:0,hp:0,bp:0};
+const AP0={sx:0,so:0,sp:2,str:2,ey:2,tg:2,sta:2,ft:2,wm:0,st:0,b:0,h:1,wi:0,sk:1,hair:2,hc:1,beard:0,f:0,hat:0,tc:5,top:1,c1:0,pc:0,bc:0,ol:0,oc:0,sc:0,sh:0,gl:0,sg:0,fg:0,op:0,hp:0,bp:0};
 const APN={st:['Torch','Nothing','Stick','Rock','Flashlight','Revolver (empty)','Shotgun (empty)','Heat decoy','Hunting knife','Bat','Machete','Crowbar','Spear','Pitchfork','Axe'],so:['Nothing','Tourniquet','First-aid kit'],ol:['Nothing','Rain poncho','Ghillie suit','Hunting jacket','Rain shell','Wool coat','Thermal cloak','Hi-vis vest'],sc:['No scarf','Scarf'],sh:['Work boots','Trail runners','Hiking boots','Barefoot'],gl:['Bare hands','Work gloves','Wool gloves','Fingerless gloves'],sg:['None','Night vision goggles','Helmet','Heat vision goggles'],fg:['None','Night vision goggles','Heat vision goggles'],op:['None','Ghillie suit','Thermal cloak'],hp:['None','Revolver (empty)','Shotgun (empty)','Heat decoy'],bp:['None','First-aid kit'],hair:['Shaved','Buzz cut','Short','Long','Ponytail','Messy','Bun','Curly','Bob','Swept back'],beard:['None','Moustache','Beard','Long beard'],f:['Bare','Bandana','Hockey mask','Gas mask','Balaclava','Glasses','Sunglasses','Dust goggles','Bandana and shades','Sack'],hat:['None','Beanie','Cap','Hood','Wide brim','Trapper hat','Hard hat','Bucket hat','Cap, backwards'],top:['Work jacket','Flannel','Sweater','Camouflage']};
 const APM={sk:8,hc:8,tc:12,c1:12,pc:8,bc:12,oc:9};
 /* whatever comes in (an old save, another player) becomes a legal person: every value in range, missing ones average,
@@ -29,7 +31,7 @@ const APM={sk:8,hc:8,tc:12,c1:12,pc:8,bc:12,oc:9};
    man (his ponytail is a short one: 17-hair). hairFit: the nearest one that does */
 const HAIR_NOT=[[3],[0,1]],hairOK=(sx,h)=>!HAIR_NOT[sx>.5?1:0].includes(h),hairFit=(sx,h)=>hairOK(sx,h)?h:sx>.5?2:9;
 function cleanAp(a){a=picksOf(a);const o={...AP0};if(a&&typeof a=='object')for(const k in AP0){const v=a[k]==null?NaN:+a[k];if(!isFinite(v)){if(k=='h')o.h=hOfTall(1,o);continue}o[k]=k=='b'||k=='wi'?clamp(v,-1,1):k=='sx'?clamp(v,0,1):k=='h'?clampH(v,o):FEAT.some(f=>f[0]==k)?clamp(round(v),0,5):clamp(floor(v),0,(APN[k]?APN[k].length:APM[k])-1)}if(a&&a.wi==null&&o.b)o.b=oldB(o.b);/* saved before wits: the same shape as it had (39-stats) */if(o.sx>.5)o.beard=0;o.hair=hairFit(o.sx,o.hair);return trimFeats(splitPicks(o))}
-const feat=(e,k)=>((e.ap||AP0)[k]??2)-2;/* -2 .. +3 */
+const feat=(e,k)=>((e.ap||AP0)[k]??featMid(k))-featMid(k);/* -2 .. +3 */
 /* a random body with its feats: people are mostly near average (women a little shorter), far ends are rare and a very
    short person rarest of all; wide: for the character screen's own dice, where unusual people are welcome */
 function randBody(r=random,wide=0,sx=0){
@@ -37,7 +39,7 @@ function randBody(r=random,wide=0,sx=0){
  let t=(sx>.5?-.2:.05)+bell()*(wide?1:.62);if(!wide){if(q<.012)t=-.75-r()*.25;else if(q>.965)t=.6+r()*.4;else t=max(t,-.62)}
  const o={sx,h:hOfTall(1+TALL_SPAN*clamp(t,-1,1),{sx}),b:clamp(bell()*(wide?1.25:.95),-1,1),wi:clamp(bell()*(wide?1.25:.9),-1,1)};
  for(const f of FEAT)o[f[0]]=0;
- for(let n=ptsOf(o);n>0;){const k=FEAT[floor(r()*6)][0];if(o[k]<5){o[k]++;n--}}return o}
+ for(let n=ptsOf(o);n>0;){const k=FEAT[floor(r()*6)][0]/* (warmth is only ever chosen: 39w) */;if(o[k]<5){o[k]++;n--}}return o}
 function randAp(r=random,wide=0){const i=n=>floor(r()*n),pk=a=>a[i(a.length)],sx=r()<.4?1:0;return cleanAp({...randBody(r,wide,sx),st:pk([0,0,0,0,2,1]),sk:i(8),hair:pk(APN.hair.map((_,h)=>h).filter(h=>hairOK(sx,h))),hc:i(7),beard:pk([0,0,1,2,2,3]),f:pk([0,0,0,1,1,2,3,4,5,6,7,8,9]),hat:pk([0,0,0,1,1,2,3,4,5,6,7,8]),tc:i(12),top:i(4),c1:i(12),pc:i(8),bc:i(12),ol:pk([0,0,0,0,1,1,2,3,3,4,5,5,6,7]),oc:pk([0,0,1,2,3,4,5,8,6]),sc:r()<.3?1:0,sh:pk([0,0,1,2,...(wide?[3]:[])]),gl:pk([0,0,0,1,2,3]),...(wide?{sg:pk([0,0,2]),fg:pk([0,0,0,1,2]),hp:pk([0,0,0,1,2,3]),bp:pk([0,0,1])}:{})})}
 const palCache=new Map();function palOf(A){const k=JSON.stringify(A);let p=palCache.get(k);if(p)return p;const t=mul(CLOTH[A.tc],.8);p=new Float32Array([...SKINC[A.sk],...CLOTH[A.c1],...TROU[A.pc],.05,.033,.022,.04,.034,.028,...t,...HAIRC[A.hc],...CLOTH[A.bc].map(v=>v*.75),.6,.6,.6,.03,.024,.02,.30,.11,.09,.5,.45,.35,.02,.01,.01,.42,.40,.36,...(A.f==9?[.17,.13,.08]:[.024,.026,.023]),...(A.hat==6?[.42,.27,.03]:[.12,.125,.11])]);/* one entry per look ever drawn (a slider dragged in the character screen makes dozens): kept to a few hundred */if(palCache.size>=256)palCache.clear();palCache.set(k,p);return p}
 /* warms the kit (hats, masks, hair pieces) for a look; see 14-kit.js */

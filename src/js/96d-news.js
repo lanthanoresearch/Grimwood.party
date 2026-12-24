@@ -6,6 +6,13 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24zj', date: '2026-12-24', title: 'Winter', items: [
+    'Pick the month when you set up a game. December, January and February are winter: snow, bare trees and frozen ponds.',
+    'Everyone leaves tracks in the snow. So do you.',
+    'In winter the cold gets into you. Nothing tells you: watch your breath, your hands and the frost. Fires, cabins and moving help.',
+    'New: Warmth. Warm clothes, a heavier body and points in it keep you going longer. Enough of all three and you need no fire.',
+    'Spring and autumn have their own colours. Summer is as it was, with no cold at all.'
+  ]},
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
     'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
     'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',

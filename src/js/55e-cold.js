@@ -6,9 +6,9 @@
    Nothing ever says so in words. It shows: breath, shivering, a paler view, frost growing in from the edges, sound going
    dull, legs and breath giving out. Chilled through and still away from any warmth, life runs out over some minutes, and
    they sink down: no blood, no wound, no cry.
-   What warms: a fire, a roof, a burning torch, warm clothes, and to keep moving. */
+   What warms: a fire, a roof, a burning torch, to keep moving; and what they wear, their body and their points (39w). */
 const COLD = {
-  t: 620, hardT: 380,          // seconds from warm to chilled through, standing in the open in a plain shirt; the second in the modes that are about it
+  t: 670, hardT: 410,          // seconds from warm to chilled through, standing in still air in a plain shirt (39w coldRate); the second in the modes that are about it
   walk: .62, run: .5,          // moving makes your own heat
   torch: .42,                  // a flame in the hand
   soak: 50,                    // seconds in icy water until it is deep in you (.8)
@@ -48,9 +48,10 @@ function coldNext(h, dt) {
   if (inIcy(h)) d = c < .8 ? dt / COLD.soak * (h.wsw ? 1.6 : .5 + min(1, h.wd * 1.5)) : dt / 200;
   else if (w == 2) d = g > 1 ? dt * own * (g - 1) / 60 : -dt / 18 * (1 - g);
   else {
-    const v = hypot(h.vel[0], h.vel[2]), W = wxAt(), K = coldK(h) * (w ? COLD.torch : 1) * (1 + .25 * W.sn + .2 * W.w) * (h.wet > .3 ? 1.5 : 1);
-    if (wxUnder(h.pos)) { if (!hard) return c > .22 ? max(.22, c - dt / 150) : c; d = dt / COLD.hardT * K * .4 * (1 + g) * own }   // out of the wind: a hut is enough, but not where the cold is what it is about
-    else d = dt / (hard ? COLD.hardT : COLD.t) * K * (v > 3 ? COLD.run : v > .6 ? COLD.walk : 1) * (1 + g) * own;
+    /* what they lose: by the weather, wet clothes, and how warm a person they are. Less than their body makes: it goes again */
+    const v = hypot(h.vel[0], h.vel[2]), W = wxAt(), roof = wxUnder(h.pos), T = hard ? COLD.hardT : COLD.t, r = coldRate(insOf(h), (roof ? 1 : 1 + .25 * W.sn + .2 * W.w) * (h.wet > .3 ? 1.5 : 1) * (1 + g));
+    if (roof && !hard) return c > .22 ? max(.22, c - dt / 150) : c;   // out of the wind: a hut is enough, but not where the cold is what it is about
+    d = r <= 0 ? dt / T * r : dt / T * r * own * (w ? COLD.torch : 1) * (roof ? .4 : v > 3 ? COLD.run : v > .6 ? COLD.walk : 1);
   }
   return clamp(c + d, 0, 1.25);
 }

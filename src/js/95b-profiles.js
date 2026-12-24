@@ -384,7 +384,7 @@ function achBlock(ach, mine) {
 function buildBlock(ap) {
   const g = el('div', 'pfb');
   for (const [k, n] of FEAT) {
-    const v = clamp(round(ap[k] ?? 2), 0, 5), r = el('div', 'pfbr');
+    const v = clamp(round(ap[k] ?? featMid(k)), 0, 5), r = el('div', 'pfbr');
     const pips = el('i', 'pips'); pips.setAttribute('aria-label', v + ' of 5');
     for (let i = 0; i < 5; i++) pips.append(el('u', i < v ? 'on' : ''));
     r.append(el('span', null, n), pips); g.append(r);

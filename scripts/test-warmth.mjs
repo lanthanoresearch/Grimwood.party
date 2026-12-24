@@ -1,0 +1,47 @@
+// Warmth (39w-warmth, owner message 270): how long people last in the winter cold by clothes, body and points. The number on the
+// character screen is the time the woods give; a warm enough person never gets cold; other months know none of it; and
+// characters saved before it existed are who they were. No browser.
+// Usage: node scripts/test-warmth.mjs
+import {nodeSim} from './lib-node-sim.mjs';
+let bad = 0; const check = (ok, what, x) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + what + (x !== undefined && (!ok || typeof x == 'string') ? ': ' + (typeof x == 'string' ? x : JSON.stringify(x)) : '')) };
+const F = {sp: 2, str: 2, ey: 2, tg: 2, sta: 2, ft: 2, wi: 0};
+const WHO = {
+  'thin, short, barefoot': {...F, t: -.8, b: -1, sh: 3},
+  'thin, in a shirt': {...F, b: -1},
+  'average, in a shirt': {...F},
+  'heavy, in a shirt': {...F, b: 1},
+  'average, 4 points': {...F, sp: 1, str: 1, ey: 1, tg: 1, wm: 4},
+  'average, warm clothes': {...F, ol: 5, hat: 5, sc: 1, gl: 2, sh: 2, top: 2},
+  'heavy, warm clothes': {...F, b: 1, ol: 5, hat: 5, sc: 1, gl: 2, sh: 2, top: 2, sp: 1},
+  'heavy, warm clothes, 5 points': {...F, b: 1, ol: 5, hat: 5, sc: 1, gl: 2, sh: 2, top: 2, sp: 1, str: 1, ey: 1, tg: 1, sta: 1, ft: 1, wm: 5},
+};
+const S = nodeSim({seed: 'WARM1', mo: 1, ai: 0, hunters: 1, rand: 3}), J = S.json;
+S.ev(`window.__mk=o=>{const{t=0,...a}=o;return cleanAp({...a,h:hOfTall(1+TALL_SPAN*t,{sx:a.sx||0})})};
+  /* a place in the open, far from any fire */ window.__open=(()=>{for(let k=0;k<4000;k++){const a=k*2.4,d=30+k*.1,x=cos(a)*d,z=sin(a)*d;if(!wxUnder([x,terrainH(x,z),z])&&waterAt(x,z)==null&&warmFires().every(f=>hypot(f[0]-x,f[2]-z)>40))return[x,terrainH(x,z),z]}})();
+  /* minutes standing still until chilled through, and until dead (60: not in an hour) */
+  window.__stand=(o,wx,mode)=>{const h=G.me;h.ap=__mk(o);G.setup={...G.setup,mode:mode||'classic',ents:G.setup.ents};G.t=1;h.state='ok';h.kst=0;h.how=null;h.life=maxLife(h);h.cold=0;h.lt=null;h.wd=h.wsw=h.wet=0;h.vel=[0,0,0];h.pos=[...__open];WXN.force={r:0,w:.4,f:0,s:0,calm:0,wet:0,fl:0,sn:0,...wx};WXN.nowT=null;WXN.rt=-1;
+    let a=0,b=0,mx=0;for(let t=0;t<3600&&!b;t+=.5){coldStep(h,.5);mx=max(mx,h.cold);if(!a&&h.cold>=1)a=t/60;if(h.state=='dead')b=t/60}return[a||60,b||60,mx]};0`);
+const R = {}; for (const k in WHO) { const o = JSON.stringify(WHO[k]); R[k] = {say: J(`heroStats(__mk(${o}),['you']).by.warm.total`), pts: J(`ptsUsed(__mk(${o}))`), calm: J(`__stand(${o},{})`), snow: J(`__stand(${o},{sn:.8,w:.5})`), night: J(`__stand(${o},{},'night')`)} }
+const m1 = v => v >= 60 ? 'never ' : v.toFixed(1).padStart(4) + ' m';
+console.log('     standing still in the open:      screen | chilled, dead: calm night | steady snow | Survive the night');
+for (const k in R) { const r = R[k]; console.log('     ' + k.padEnd(31) + ' ' + (r.say >= 99 ? 'all night' : r.say.toFixed(1) + ' min').padStart(9) + ' | ' + [r.calm, r.snow, r.night].map(x => m1(x[0]) + ' ' + m1(x[1])).join(' | ')) }
+const N = Object.keys(R), V = N.map(k => R[k].say);
+check(V.every((v, i) => !i || v > V[i - 1] || i == 5 && v > V[2]), 'thin and bare < average < warm');
+check(N.every(k => R[k].say >= 60 ? R[k].calm[0] == 60 : Math.abs(R[k].calm[0] - R[k].say) < R[k].say * .03 + .02), 'the screen says what the woods do', N.map(k => [k, R[k].say, R[k].calm[0]]));
+const W = R[N[7]]; check(W.say == 99 && [W.calm, W.snow, W.night].every(x => x[1] == 60 && x[2] < .35), 'warm clothes, a heavy body and points: never cold in an hour, in snow, or in Survive the night', W);
+const T = R[N[0]]; check(T.calm[1] < 12 && T.calm[0] > 3, 'thin and barefoot in a shirt: a fire matters', T);
+check(R[N[2]].calm[0] > 8 && R[N[2]].calm[0] < 12, 'the average person has about ten minutes');
+{ const f = J(`(()=>{const h=G.me;h.ap=__mk(${JSON.stringify(WHO[N[0]])});h.state='ok';h.cold=.9;const q=fireP(FIRES()[0]);h.pos=[q[0]+2,q[1],q[2]];let t=0;for(;t<200&&h.cold>.1;t++)coldStep(h,1);return t})()`); check(f < 40, 'and a fire warms them in under a minute', f + ' s') }
+{ const x = J(`(()=>{const h=G.me,d=(o)=>{h.ap=__mk({b:-.2});h.lt=null;h.wd=h.wsw=0;h.state='ok';h.pos=[...__open];h.vel=[0,0,0];h.wet=0;WXN.force={r:0,w:0,f:0,s:0,calm:0,wet:0,fl:0,sn:0};Object.assign(h,o.h||{});if(o.w)Object.assign(WXN.force,o.w);WXN.nowT=null;WXN.rt=-1;h.cold=.5;return(coldNext(h,1)-.5)*1e4};G.setup={...G.setup,mode:'classic'};return{still:d({}),walk:d({h:{vel:[0,0,1.5]}}),run:d({h:{vel:[0,0,5]}}),wet:d({h:{wet:1}}),wind:d({w:{w:1}}),snow:d({w:{sn:1}})}})()`); check(x.run < x.walk && x.walk < x.still && x.wet > x.still * 1.3 && x.wind > x.still && x.snow > x.still, 'running, walking, wet clothes, wind and snow count as before', x) }
+/* ---- characters from before ---- */
+const old = [{sp: 5, str: 5, ey: 2, tg: 0, sta: 0, ft: 0}, {}, {sp: 4, str: 4, ey: 4, tg: 0, sta: 0, ft: 0, h: 1.08, b: 1}, {sp: 2, str: 2, ey: 2, tg: 2, sta: 2, ft: 2, h: .85, ol: 5}];
+check(J(`${JSON.stringify(old)}.every(a=>{const c=cleanAp(a),f=['sp','str','ey','tg','sta','ft'];return c.wm===0&&ptsUsed(c)==f.reduce((s,k)=>s+c[k],0)&&ptsUsed(c)<=ptsOf(c)&&(ptsUsed({...AP0,...a})>ptsOf({...AP0,...a})||f.every(k=>c[k]==(a[k]??2)))})`), 'a character saved before Warmth, or from an older page, keeps every point and has none in Warmth');
+check(J(`(()=>{const a=cleanAp({sp:2,str:2,ey:2,tg:2,sta:2,ft:2,wm:5});return ptsUsed(a)<=ptsOf(a)&&a.wm<=5})()`), 'points in Warmth come out of the same twelve');
+/* ---- summer ---- */
+{ const Z = nodeSim({seed: 'WARM1', mo: 7, ai: 0, hunters: 1, rand: 3});
+  const r = Z.json(`(()=>{const o=[],P=[cleanAp({sp:0,wm:5}),cleanAp({b:-1,sh:3})],A=heroStats(cleanAp({sp:0,wm:0}),['you']).by,B=heroStats(cleanAp({sp:0,wm:5}),['you']).by;for(const k in MODES)for(const p of P){const h=G.me;h.ap=p;h.cold=0;h.life=60;G.setup={...G.setup,mode:k};modeStep(30);if(h.cold||h.life<60)o.push(k)}return{o,d:Object.keys(A).filter(k=>A[k].total!=B[k].total)}})()`);
+  check(!r.o.length && r.d.join() == 'warm', 'in summer nobody gets cold, and points in Warmth change nothing else', r) }
+/* ---- AI people ---- */
+{ const g = J(`(()=>{const L=[];for(let i=0;i<300;i++)L.push([randAp(),0]);return[L.map(x=>heroStats(wornAp(x[0]),['you']).by.warm.total),L.map(x=>heroStats(wornAp(winterAp(x[0])),['you']).by.warm.total)].map(a=>a.sort((x,y)=>x-y)).map(a=>[a[15],a[150],a[285]])})()`);
+  check(g[1][1] > g[0][1] * 1.4 && g[1][0] < 20, 'AI people dress for a winter night, not all of them well', `minutes, coldest to warmest: ${g[1].map(x => x.toFixed(0)).join(', ')} (in summer clothes ${g[0].map(x => x.toFixed(0)).join(', ')})`) }
+console.log(bad ? bad + ' FAILED' : 'warmth ok'); process.exit(bad ? 1 : 0);

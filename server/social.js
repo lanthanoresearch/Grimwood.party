@@ -241,8 +241,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     const ap = clip(v, 4000); if (!ap || typeof ap != 'object' || Array.isArray(ap)) return ap;
     const o = {...ap}, lim = (k, lo, hi) => { if (o[k] == null) return; const n = +o[k]; if (isFinite(n)) o[k] = Math.min(hi, Math.max(lo, n)); else delete o[k] };
     lim('h', .8, 1.26); lim('b', -1, 1); lim('wi', -1, 1);
-    const F = ['sp', 'str', 'ey', 'tg', 'sta', 'ft']; for (const k of F) lim(k, 0, 5);
-    for (let n = F.reduce((q, k) => q + (o[k] ?? 2), 0); n > 14; n--) { const k = F.reduce((m, f) => (o[f] ?? 2) >= (o[m] ?? 2) ? f : m, F[0]); o[k] = (o[k] ?? 2) - 1 }
+    const F = ['sp', 'str', 'ey', 'tg', 'sta', 'ft', 'wm'], at = k => o[k] ?? (k == 'wm' ? 0 : 2); for (const k of F) lim(k, 0, 5);
+    for (let n = F.reduce((q, k) => q + at(k), 0); n > 14; n--) { const k = F.reduce((m, f) => at(f) >= at(m) ? f : m, F[0]); o[k] = at(k) - 1 }
     return o;
   };
   const apOf = a => apIn(a.ap) || undefined;                // the look, for portraits
