@@ -47,6 +47,7 @@ function navBox(e, from) {
   for (const p of navScr(e)) { if (p.contains(from)) break; const q = p.getBoundingClientRect(); t = max(t, q.top); b = min(b, q.bottom); if (b - t < min(8, r.height * .5)) return null }
   return {l: r.left, r: r.right, t, b, w: r.width, h: b - t, x: r.left + r.width / 2, y: (t + b) / 2};
 }
+const navIn = (a, b) => a.l >= b.l - 1 && a.r <= b.r + 1 && a.t >= b.t - 1 && a.b <= b.b + 1;
 const navGap = (v, a, b) => v < a ? a - v : v > b ? v - b : 0;
 /* the next control that way. Looked for close by first (its own group, its section, its column), then further out:
    down goes to the next row, in it to what is nearest under you; sideways along the row, and with nothing beside it to
@@ -56,6 +57,8 @@ function navFind(cur, list, x, y) {
   for (const e of list) {
     if (e === cur || e.contains(cur) || cur.contains(e)) continue;
     const v = navBox(e, cur), q = v || navBox(e, e);
+    /* a button lying on a wide one (a row of the results and the profile on it): sideways, both ways */
+    if (x && v && (navIn(q, C) || navIn(C, q))) { if ((q.x - C.x) * x > 0) Q.push({e, q, f: 0, side: 0}); continue }
     const tol = y ? min(C.h, q.h) * .4 : min(C.w, q.w) * .3, f = y ? (y > 0 ? q.t - C.b : C.t - q.b) : (x > 0 ? q.l - C.r : C.l - q.r);
     if (f < -tol) continue;
     /* sideways: how far it is from being beside you (0: it is) */
@@ -82,13 +85,29 @@ function navInto(t, cur, y) {
 }
 
 /* ---------- moving ---------- */
+/* how much of a list's foot its pinned button covers (Start the night, on an upright phone) */
+function navPinned(p, e, q) {
+  for (const b of p.querySelectorAll('.big')) {
+    if (b === e || !navShown(b)) continue; const c = getComputedStyle(b); if (c.position != 'sticky') continue;
+    const r = b.getBoundingClientRect(), d = q.bottom - r.bottom - (parseFloat(c.bottom) || 0);
+    if (r.top > q.top + q.height * .5 && d > -3 && d < parseFloat(getComputedStyle(p).paddingBottom) + 3) return q.bottom - r.top;
+  }
+  return 0;
+}
 /* put the focus there, and bring it into sight with some room round it */
 function navFocus(e, quick) {
   if (!e) return; e.focus({preventScroll: true});
+  const how = quick || S.calm ? 'auto' : 'smooth';
   for (const p of navScr(e)) {
-    const r = e.getBoundingClientRect(), q = p.getBoundingClientRect(), m = min(64, max(8, (q.height - r.height) * .3));
-    const d = r.top < q.top + m ? r.top - q.top - m : r.bottom > q.bottom - m ? min(r.bottom - q.bottom + m, r.top - q.top - 8) : 0;
-    if (abs(d) > 1) p.scrollBy({top: d, behavior: quick || S.calm ? 'auto' : 'smooth'});
+    const r = e.getBoundingClientRect(), q = p.getBoundingClientRect(), m = min(64, max(8, (q.height - r.height) * .3)), low = q.bottom - navPinned(p, e, q);
+    const d = r.top < q.top + m ? r.top - q.top - m : r.bottom > low - m ? min(r.bottom - low + m, r.top - q.top - 8) : 0;
+    if (abs(d) > 1) p.scrollBy({top: d, behavior: how});
+  }
+  /* a row that slides sideways (tabs on a narrow screen) */
+  for (let p = e.parentElement; p && p != document.body; p = p.parentElement) {
+    if (p.scrollWidth <= p.clientWidth + 4 || !/auto|scroll/.test(getComputedStyle(p).overflowX)) continue;
+    const r = e.getBoundingClientRect(), q = p.getBoundingClientRect(), m = min(40, max(0, (q.width - r.width) * .3)), d = r.left < q.left + m ? r.left - q.left - m : r.right > q.right - m ? min(r.right - q.right + m, r.left - q.left) : 0;
+    if (abs(d) > 1) p.scrollBy({left: d, behavior: how});
   }
   navRing();
 }
