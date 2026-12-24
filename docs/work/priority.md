@@ -13,6 +13,7 @@
    the cold never kills outside winter and is mild (msgs 255, 256).
 2b. **Months of the year and a real winter** (msgs 138, 255, 257), right after the weapons: a month chosen or by the real date, bare
    trees, snow in places with tracks, ice, cold only then. Built in part on stream seasons.
+   The cold shows itself without words and without blood: frost creeping in, breath, shivering (msg 258). Summer has none of it, ever.
 3. **Rifle through arms and body while walking** (msgs 171, 190, 245).
 4. **A monster that gets you anywhere** (msgs 222, 226, 244): silo, roofs, houses; does not hang back.
 5. **Bodies can be struck** (msg 226): built.

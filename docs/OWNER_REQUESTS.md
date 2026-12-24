@@ -681,6 +681,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **257.** "And with winter, you should have like the appropriate scenery. Trees shouldn't have leaves. There might be snow on the ground in some places and stuff that you leave tracks through. Just, you know, appropriate measures."
 
+**258.** "And make sure for cold, it doesn't have to tell you you're getting cold. It has no blood. You don't bleed when you die. Instead, you see frost creeping in or whatever. Make it appropriate. Make it really good. Like, the system needs to be robust, and you should be able, if you don't want to deal with the cold or whatever, just do summer and not ever have to worry about that. But if you do winter, then you can completely tell that you are doing winter because of how the scenery is and the cold and the breath and stuff. But that should not be a thing in summer."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
