@@ -239,7 +239,7 @@ function* balaclavaMesh(o, F, C, A, fine) {
     at: (u, v) => {
       const a = u * TAU, a_ = a > PI ? a - TAU : a, s = lerp(s1 - .0005, hem(a), v), nk = smooth(1.555, 1.525, s), w = n3(sin(a) * 2.2 + 5, cos(a) * 2.2 + 3, s * 9);
       /* it bunches up a little round the neck, and lies over the collar */
-      return [a_, s, nk * (.0016 + .0022 * sin(s * 420 + w * 9 + sin(a_ * 2) * 1.6)) * smooth(1.474, 1.50, s) + .007 * smooth(1.496, 1.474, s) + .0007 * (w - .5)];
+      return [a_, s, nk * (.0016 + .0022 * sin(s * 420 + w * 9 + sin(a_ * 2) * 1.6)) * smooth(1.474, 1.50, s) + .007 * smooth(1.496, 1.474, s) + .0007 * (w - .5) - ((A.hat | 0) == 3 ? .055 * smooth(1.562, 1.535, s) * smooth(1.6, .6, abs(a_)) : 0)];   // (in under the front of a hood)
     }});
   yield;
   /* the opening's rolled, ribbed edge (the hole itself is left out by the shader: slotOf) */

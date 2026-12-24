@@ -61,6 +61,12 @@ Do these in this order; 1 and 2 may go live alone.
 - **The vest with the shirt showing through it**: it was the light mesh drawn beyond 6 to 9 m. Its coarse triangles were taken whole or not at all, so from there a vest had no straps and a hem like torn teeth, and a jacket had notches.
   Now each coarse triangle at the edge is drawn to the edge the near one has (14b `snapEdge`). Also: with a deep breath the shirt went further to the side than the vest (13-charshader uBr), the vest's hem flicked out over a raised thigh,
   and a slim person's forearms or the hands stood out through a cape and a poncho (13b `sleeve`). `scripts/test-wear-layers.mjs` measures the shirt through every outer layer: near and far, ten bodies, eight poses (`all`), or poses taken from the game (`real=dir`).
+- **Beards**: strands were combed off the face like head hair, and nearly none grew (the face's beard field stops at 4 mm inside). Now dense right in to the lips, none on the ears, a long one tapers and is tucked into a scarf (17b-beard.js).
+- **Hats, hoods, masks, cloth, hair, scarf**: a mask ends under the hat's edge and its strap goes over the ears (under a hood or a low hat there is none); a hood is drawn in by a scarf, its skirt lies on the shoulders and stays there when the head
+  turns (14-kit `hoodFollows`); a sack or a balaclava ends inside a hood; a bun hangs below the hat; hair under a hat lies flat along its whole length. A part of a kit pressed flat no longer gives its colour to what is next to it (`primDist`).
+- **Neck**: a black hole at the nape over every coat's collar (14d `nk`), and a spike of the scarf at every woman's chin (14b scarfMesh `yE`): both gone.
+- `scripts/test-wear-clash.mjs`: without a word, hats and hoods over all that goes under them, with a limit (release gate). `table` measures all 542 pairs, worst first, about 25 minutes; most of what it lists is meant to be seen (long hair before
+  a mask, a sack's skirt over a collar), so look with `wear-pics.mjs` before calling it a fault.
 - **What cannot be worn together**: `ONE_OR_OTHER` in 39j-one-or-other.js, the later choice stays, the other comes off and a line says so ("Hockey mask off"). Old saved people the same. Random people wear colours that go together (`COLOUR_SETS`). Test: test-wear-pairs.mjs.
 
 ### For the merge with stream/gear-rules and stream/char-simple
