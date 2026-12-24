@@ -59,9 +59,4 @@ addEventListener('popstate', () => {
   navSync();
 });
 setInterval(navSync, 150);
-/* Esc in the menus goes back one step too (in a night Esc is pause; 86-hud-touch handles that and the overlays) */
-addEventListener('keydown', e => {
-  if (e.code != 'Escape' || DLG.on || G.phase != 'menu' || e.defaultPrevented) return;
-  if (!$('set').hidden || !$('adv').hidden || !$('hist').hidden || !$('how').hidden || !$('cust').hidden) return;
-  if (!$('play').hidden || !$('lobby').hidden || !$('wait').hidden || !$('line').hidden) { e.preventDefault(); navStep() }
-});
+/* (Esc, Backspace and the controller's B go back one step too: 97b navBack) */

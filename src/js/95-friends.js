@@ -62,6 +62,7 @@ Net.on.acct = m => {
   if (m.op == 'ach') { if (typeof achFromServer == 'function') achFromServer(m); return }   // achievements (96b-ach)
   /* signed out from another device ("Sign out the others"): this device gets an account of its own again */
   if (m.out) { if (ME.tok) { for (const k of ['tok', 'rc', 'id', 'fc']) acctSet(k, null); ACCT.ready = false; toast('This device was signed out of that account. It has an account of its own again.', 5); acctHello() } return }
+  if (m.op == 'play') { if (m.other) twoOut(); return }   // the account plays on another device now (98b)
   const op = m.op;
   if (m.err) {
     ACCT.msg = m.err;
@@ -73,7 +74,7 @@ Net.on.acct = m => {
   if (op == 'hello' || op == 'me') {
     if (m.tok) { acctSet('tok', m.tok); acctSet('rc', m.code || null) }
     meFrom(m.me); if (!m.fresh) syncData(m.me);
-    ACCT.ready = true; frStart(); setTimeout(statFlush, 1500); if (typeof achSync == 'function') setTimeout(achSync, 2500);
+    DEV2.in = 0; ACCT.ready = true; frStart(); setTimeout(statFlush, 1500); if (typeof achSync == 'function') setTimeout(achSync, 2500);
   } else if (op == 'login' || op == 'signin') signedIn(m);
   else if (op == 'link') linkShow(m);
   else if (op == 'newcode') { acctSet('rc', m.code); ACCT.showRC = true; ACCT.msg = 'Here is your new recovery code. The old one no longer works.'; meFrom(m.me) }

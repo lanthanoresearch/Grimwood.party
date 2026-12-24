@@ -6,6 +6,13 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24q', date: '2026-12-24', title: 'Play it with anything', items: [
+    'Every screen works with a controller, or with only a keyboard. A frame shows where you are, and the buttons you need stand at the bottom of the screen.',
+    'Write names, game codes and messages with a controller: a small keyboard comes up.',
+    'Your phone in the night writes on its own keys with a controller, and you can walk and look around while it is out. The ready-made messages are gone.',
+    'No mouse? The arrow keys look around, / uses what is in your hands and the right Shift aims.',
+    'One account plays one night at a time: start on another device and this one tells you, with a button to take the night back.'
+  ]},
   {id: '2026-12-24n', date: '2026-12-24', title: 'Pick your night', items: [
     'Escape: choose how far away the flares are, from near to the very edge of the woods.',
     'Storm and rain are two different nights now: rain falls soft and steady, a storm has close lightning, thunder and gusts that drive the rain sideways.',

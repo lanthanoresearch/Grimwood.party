@@ -39,6 +39,7 @@ const chpOpen = (tab, id, open) => {
   T.onclick = () => { if (chatNight() && typeof phOpen == 'function') { if (PH.st == 'type' || PH.st == 'up') phClose(); else phOpen('type') } else chpShow('game') };
   const V = mk('button', 'vB', 'vb', svg('mic') + '<span id="vBt">Hold to talk</span>'); V.hidden = true; V.setAttribute('aria-label', 'Hold to talk');
   for (const X of [V, M]) {
+    X._hold = [vPttDown, vPttUp];   // held with the controller's A (97b)
     X.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); X.setPointerCapture && X.setPointerCapture(e.pointerId); vPttDown() });
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) X.addEventListener(ev, e => { e.stopPropagation(); vPttUp() });
     X.addEventListener('contextmenu', e => e.preventDefault());

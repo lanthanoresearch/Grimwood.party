@@ -353,8 +353,7 @@ function featsUI(d) {
 const custOpen = () => G.phase == 'menu' && !$('menu').hidden && MENU.mode == 'cust' && $('set').hidden;
 function custTab(n) { const T = CTABS.filter(([v]) => v == 'feats' || fieldsOf(v).length).map(t => t[0]); const i = T.indexOf(CUST.tab); CUST.tab = T[(i + n + T.length) % T.length]; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; custUI(); const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }
 addEventListener('keydown', e => {
-  if (!custOpen()) return;
-  if (DLG.on) return;
+  if (!custOpen() || DLG.on || e.defaultPrevented) return;
   if (e.code == 'Escape') { e.preventDefault(); if (CUST.more) { custMore(false); $('bMore').focus() } else if (document.activeElement == $('nm')) $('nm').blur(); else closeCust() }
   else if (CUST.more && (e.code == 'ArrowDown' || e.code == 'ArrowUp')) {
     /* up and down through the More menu */
@@ -365,8 +364,8 @@ addEventListener('keydown', e => {
   else if (e.target && e.target.getAttribute && e.target.getAttribute('role') == 'tab' && (e.code == 'ArrowRight' || e.code == 'ArrowLeft')) { e.preventDefault(); custTab(e.code == 'ArrowRight' ? 1 : -1) }
   else if ((e.ctrlKey || e.metaKey) && e.code == 'KeyZ') { e.preventDefault(); custUndo() }
 });
-addEventListener('keydown', e => { if (G.phase == 'menu' && MENU.mode == 'home' && !$('menu').hidden && $('set').hidden && e.code == 'KeyC' && document.activeElement.tagName != 'INPUT') openCust() });
-/* controller extras on the character screen: B goes back, the bumpers change category, the right stick turns your person */
+addEventListener('keydown', e => { if (G.phase == 'menu' && MENU.mode == 'home' && !$('menu').hidden && $('set').hidden && e.code == 'KeyC' && !e.repeat && document.activeElement.tagName != 'INPUT' && navTop()?.screen == $('menu')) openCust() });
+/* controller extras on the character screen: Y picks at random, the right stick turns your person */
 let custPad = [];
 function custPadTick(dt) {
   const g = padOf(); if (!g) return;
@@ -374,8 +373,7 @@ function custPadTick(dt) {
   /* B that just closed the settings over this screen should not also close the screen */
   const setWas = CUST.setOpen; CUST.setOpen = !$('set').hidden || !$('how').hidden || !!DLG.on || CUST.more;
   if (!custOpen()) return;
-  if (P(1) && !setWas) closeCust();
-  if (P(4) && !DLG.on) custTab(-1); if (P(5) && !DLG.on) custTab(1);
+  /* (B, the bumpers and the triggers are the same on every screen: 97b navPad) */
   if (P(3) && !setWas) custAsk('rand');
   const x = g.axes[2] || 0; if (abs(x) > .2) { MENU.spin += x * 2.4 * dt; MENU.spinT = MENU.spin }
 }
