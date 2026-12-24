@@ -20,7 +20,7 @@ let fails = 0;
 const ok = (c, what) => { if (c) log('ok  ', what); else { fails++; log('FAIL', what) } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-el-'))}, stdio: ['ignore', 'pipe', 'pipe']});
+const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {GW_HOST_SILENT: 180000, ...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-el-'))}, stdio: ['ignore', 'pipe', 'pipe']});
 let srvLog = ''; srv.stdout.on('data', d => srvLog += d); srv.stderr.on('data', d => srvLog += d);
 for (let i = 0; i < 100 && !srvLog.includes('server on'); i++) await sleep(100);
 if (!srvLog.includes('server on')) { console.error('server did not start:\n' + srvLog); process.exit(1) }

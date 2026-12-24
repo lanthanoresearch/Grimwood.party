@@ -14,12 +14,12 @@ for (let i = 0; i < N; i++) for (const m of modes) for (const l of levels) {
   const lv = g.E('levelOf(SET)'); if (lv != l) { console.log('not that level', k, lv); process.exit(1) }
   g.E(`store.set=()=>{};waterFx=()=>{};0`); g.E(`(()=>{while(G.t<${LIM[m]}&&!G.winner){T0+=1/15;logic(1/15)}return 0})()`);   // (big steps, nothing kept or splashed: twice as fast)
   const r = JSON.parse(g.E(`JSON.stringify((()=>{const H=hunters();return{t:G.t|0,w:G.winner||'',end:(G.md||{}).end||'',n:H.length,out:H.filter(h=>h.out).length,live:H.filter(h=>alive(h)&&!h.kst).length,
-    last:H.reduce((s,h)=>s+(h.state=='dead'?h.deadAt||G.t:G.t),0)/H.length|0,mon:G.ents.filter(e=>e.mon&&e.state=='dead').length,st:(G.md||{}).st,d:H.map(h=>h.out?'+'+(h.out>1?h.out|0:''):h.state=='dead'?h.deadAt|0:'')}})())`));
+    last:H.reduce((s,h)=>s+(h.state=='dead'?h.deadAt||G.t:G.t),0)/H.length|0,mon:G.ents.filter(e=>e.mon&&e.state=='dead').length,st:(G.md||{}).st,dn:Object.values((G.md||{}).dn||{}).reduce((a,b)=>a+(+b||0),0),ml:G.ents.filter(e=>e.mon).reduce((s,m)=>s+max(0,m.life)/maxLife(m),0),d:H.map(h=>h.out?'+'+(h.out>1?h.out|0:''):h.state=='dead'?h.deadAt|0:'')}})())`));
   const all = read(); all[k] = r; writeFileSync(OUT, JSON.stringify(all)); console.log(k, JSON.stringify(r));
 }
 const all = read();
 for (const m of modes) { console.log(m); for (const l of levels) {
   const R = Object.entries(all).filter(([k]) => k.startsWith(`${m} ${l} `)).map(([, r]) => r); if (!R.length) continue;
   const av = f => R.reduce((s, r) => s + f(r), 0) / R.length;
-  console.log(`  ${['Easy', 'Normal', 'Difficult', 'Gut-wrenching', 'Insane'][l].padEnd(14)} ${R.length} nights: ${Math.round(100 * av(r => (r.out + r.live) / r.n))}% of the people lived or got out, ${Math.round(100 * av(r => r.w == 'h' ? 1 : 0))}% of the nights won, the monster dead in ${Math.round(100 * av(r => r.mon ? 1 : 0))}%, a person lasted ${Math.round(av(r => r.last))} s of ${Math.round(av(r => r.t))} s`);
+  console.log(`  ${['Easy', 'Normal', 'Difficult', 'Gut-wrenching', 'Insane'][l].padEnd(14)} ${R.length} nights: ${Math.round(100 * av(r => (r.out + r.live) / r.n))}% of the people lived or got out, ${Math.round(100 * av(r => r.w && r.w != 'monster' ? 1 : 0))}% of the nights won, the monster dead in ${Math.round(100 * av(r => r.mon ? 1 : 0))}%, a person lasted ${Math.round(av(r => r.last))} s of ${Math.round(av(r => r.t))} s${m == 'hunt' ? `, ${av(r => r.dn || 0).toFixed(1)} deaths, the monster has ${Math.round(100 * av(r => r.ml || 0))}% of its life left` : ''}`);
 } }
