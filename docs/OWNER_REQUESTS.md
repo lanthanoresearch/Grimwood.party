@@ -643,6 +643,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **238.** "In a lot of the screenshots, I'm seeing the objective panel on the HUD display. Are you making it where everything will be fixed and there won't be a HUD display for the missions? Because for the monster, you should know you're just trying to kill the monster because everybody starts with their gun full and they're told at the beginning to hunt it. They don't need a HUD all the time. Same thing for survival or last man standing or whatever like that. Okay, you should be able to see that game mode or whatever when you pause, but when you're playing or whatever, no HUD elements. Unless it's like, pick up a weapon, or this person's name is such and such. You should really work on getting those things finished so that all the missions don't have to have HUD elements."
 
+**239.** "The monster is the only exception. The monster keeps his health bar, his jump bar, his radar, his everything. Like, he gets the HUD. He's a monster. He knows what to do. He even gets an indication or an arrow if somebody attacks him. He knows where it's from. He can have HUD elements everywhere. Obviously, keep it pretty simple so that it's not overwhelming or anything, but don't remove anything for the monster. It's not necessarily supposed to be as immersive for the monster as it is tools to be able to kill. Obviously not to an unfair extent, which is why I've had the changes implemented, but it's the players who you want to be immersive."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
