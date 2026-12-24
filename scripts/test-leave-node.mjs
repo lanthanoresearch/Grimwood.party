@@ -111,8 +111,8 @@ E('EVS.length=SAID.length=0');
   ok(J('SAID').filter(s => /Mara/.test(s)).join('|') == 'Mara left the game.', 'one plain line: "Mara left the game."', J('SAID')) }
 ok(E(`lvTag(inGamePeople().find(p=>p.name=='Mara'))`) == 'Left the game', 'lists: "Left the game"');
 { const R = J(`result('dawn')`), p = R.P.find(p => p.n == 'Mara'); ok(!p.ok && p.how == 'left' && !p.kb && E(`fate(${JSON.stringify(p)})`).startsWith('Left the game') && R.M[0].k == 0, 'results: Mara, "Left the game", no kill for the monster', [p, R.M[0]]) }
-/* in again: as anyone new, the old body stays */
-{ const id = E(`${ent('Mara')}.id`); E(`SENT.length=0;Net.on.join({t:'join',from:'p2',pid:'a222222',acc:'222222',name:'Mara',ap:randAp(),fc:'MARA22',code:'TKAB'})`);
+/* in again: as anyone new, the old body stays (in a mode that takes people in halfway: Survive the night does not) */
+{ const id = E(`${ent('Mara')}.id`); E(`SENT.length=0;G.setup.mode='hunt';Net.on.join({t:'join',from:'p2',pid:'a222222',acc:'222222',name:'Mara',ap:randAp(),fc:'MARA22',code:'TKAB'});G.setup.mode='night'`);
   ok(E(`G.ents.filter(e=>e.name=='Mara').length==2&&G.ents.find(e=>e.id==${id}).state=='dead'&&G.ents.some(e=>e.own=='p2'&&e.id!=${id}&&alive(e))&&G.pids.a222222!=${id}`), 'joining again: a new person, the old body stays dead', J(`SENT.map(m=>[m.t,m.why])`));
   const L = J(`inGamePeople().filter(p=>p.name=='Mara')`); ok(L.length == 1 && !L[0].left && !L[0].away, 'listed once, as here', L) }
 /* dead already when leaving: nothing happens to the body, and no second death */
@@ -197,7 +197,7 @@ for (const [w, re] of [['dawn', /2 people|3 people/], ['mleft', /^Rook left.* 2 
 bye('Rook', 1); ok(E(`monFate(result('away').M[0])`) == 'Disconnected', 'the same for a monster');
 /* one row a person: someone who left twice and is back is listed once, with all they did */
 night(); E('LB.kicked=null;0'); live(people, .4);
-{ const again = () => E(`SENT.length=0;Net.on.join({t:'join',from:'p2',pid:'a222222',acc:'222222',name:'Mara',ap:randAp(),fc:'MARA22',code:'TKAB'})`), me_ = `G.ents.filter(e=>e.name=='Mara').pop()`;
+{ const again = () => E(`SENT.length=0;G.setup.mode='hunt';Net.on.join({t:'join',from:'p2',pid:'a222222',acc:'222222',name:'Mara',ap:randAp(),fc:'MARA22',code:'TKAB'});G.setup.mode='night'`), me_ = `G.ents.filter(e=>e.name=='Mara').pop()`;
   E(`${me_}.sd=10;${me_}.sh=1;0`); bye('Mara'); again(); E(`${me_}.sd=20;${me_}.sh=2;0`); live(['Odd', 'Rook'], .5); bye('Mara'); again(); E(`${me_}.sd=5;0`);
   const id = E(`${me_}.id`), R = J(`result('dawn')`), P = R.P.filter(p => p.n == 'Mara');
   ok(E(`G.ents.filter(e=>e.name=='Mara').length`) == 3 && P.length == 1 && P[0].id == id && P[0].ok && P[0].sd == 35 && P[0].sh == 3 && R.P.length == 3, 'left twice and back: one row in the results, with everything they did', P);
