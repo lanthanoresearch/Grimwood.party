@@ -6,7 +6,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
       const T = PT[p.k], d = hypot(p.x - cam[0], p.z - cam[2]);
       if (d > (T.far == 2 ? Q.R + 40 : T.far ? 240 : 160)) continue;
       if (!inFr(fr, p.x, p.y + T.r, p.z, T.r * 2.2)) continue;
-      (pp[p.k] || (pp[p.k] = [])).push(p);
+      (pp[p.mk || p.k] || (pp[p.mk || p.k] = [])).push(p);
     }
     if (c.d < 60 && c.stb) for (const b of c.stb) if (hypot(b.base[0] - cam[0], b.base[2] - cam[2]) < 45) stb[b.kind].push(b);
     if (c.d < 150) for (const b of c.br) {
@@ -17,20 +17,20 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
   }
   for (const c of near) {
     if (tp) {
-      for (const p of c.props) if (hypot(p.x - tp[0], p.z - tp[2]) < 26) (pt[p.k] || (pt[p.k] = [])).push(p);
+      for (const p of c.props) if (hypot(p.x - tp[0], p.z - tp[2]) < 26) (pt[p.mk || p.k] || (pt[p.mk || p.k] = [])).push(p);
       for (const b of c.br) if (hypot(b.base[0] - tp[0], b.base[2] - tp[2]) < 16) brT[b.kind].push(b);
     }
     if (!bk) {   /* while the sun is the light (dusk), static things still go in the per-frame map */
-      for (const p of c.props) if (hypot(p.x - sunFoc[0], p.z - sunFoc[2]) < 45) (ps[p.k] || (ps[p.k] = [])).push(p);
+      for (const p of c.props) if (hypot(p.x - sunFoc[0], p.z - sunFoc[2]) < 45) (ps[p.mk || p.k] || (ps[p.mk || p.k] = [])).push(p);
       for (const b of c.br) if (hypot(b.base[0] - sunFoc[0], b.base[2] - sunFoc[2]) < 40) brS[b.kind].push(b);
     }
   }
   rimBatches(vis, cam, fr, list);   /* the face of the cliff at the end of the world (21b-rim) */
   const P_ = a => () => { for (const p of a) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, p.k == 'car' || p.k == 'carFlip' ? ((p.x * .37 + p.z * .113) % 1 + 1) % 1 : .4) };   /* (each old car its own colour) */
   const B_ = a => () => { for (const b of a) push(b.base[0], b.base[1], b.base[2], 1, brkBent(b) || b.q, b.len, b.len, b.len, b.sd) };
-  for (const k in pp) list(MS['p_' + k], P_(pp[k]));
-  for (const k in pt) list(MS['p_' + k], P_(pt[k]), { ts: 1 });
-  for (const k in ps) list(MS['p_' + k], P_(ps[k]), { sh: 1 });
+  for (const k in pp) list(propMesh(k), P_(pp[k]));
+  for (const k in pt) list(propMesh(k), P_(pt[k]), { ts: 1 });
+  for (const k in ps) list(propMesh(k), P_(ps[k]), { sh: 1 });
   fieldFarBatch(cam, fr, vis, S.warm, list);   /* corn too far off for its plants (20b) */
   /* bridges (22b-spans) */
   const far_ = S => hypot(S.x - cam[0], S.z - cam[2]) > S.hl + 22;

@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24i', date: '2026-12-24', title: 'Cars take a beating', items: [
+    'The monster tears the doors off old cars, and they land where they fly.',
+    'Both fists, a thrown boulder or its own weight cave the roof in. If you were standing on it, you go down with it.'
+  ]},
   {id: '2026-12-24h', date: '2026-12-24', title: 'Through the wall', items: [
     'The monster comes through walls. A run takes it through the boards of a barn or a farmhouse; the logs of a cabin take a real beating. The hole stays, for everybody.',
     'It gets into every building now. It stoops through a barn door and tears the frame out of a cabin.',
