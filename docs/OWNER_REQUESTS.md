@@ -613,6 +613,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **223.** "and then make sure you fix the end of the game map or whatever that shows you where everything is. It should pretty much be the same map that you can carry around, but with X's and stuff, and blood stains for where people died, and different things. It should look more like a map that was on the field that had things jotted down and stuff. Make sure that while you're playing the game, you can use the map as well. But the map in the game isn't going to show you where anybody died or where you are or anything like that. It's just a map of the area. And you should be able to pretty much find where you are based on location clues and stuff."
 
+**224.** "And then I'm pretty serious about making the HUD not have that location marker. Just make sure like the flares leave smoke rising to the sky or something, and they give off more light, something so that they're visible from afar. That's what a flare does. You don't have HUD elements telling you where to go. The only HUD elements that there should be for the player is stuff like a player's name whenever they're close, but that should also be fixed to where it's not all on one line. You should do whatever I wanted you to do for that a while ago. Make sure that pretty much the HUD elements are pretty scarce, except for the ones that I've specifically wanted, and the ones I haven't told you to get rid of."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
