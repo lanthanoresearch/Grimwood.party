@@ -751,6 +751,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **292.** "Also make it where movement, especially jumping, makes you warmer. And if you actually just stand somewhere and jump over and over, you can actually regain a little bit of heat."
 
+**293.** "I need everything I've told you to get updated and stuff. Send everything in pieces if you can, but I'd prefer large updates as long as they can come tidily in time. And then another thing is make sure the public game has unlimited lives for everybody, so it's not like you can die and you can't join the main game anymore. It should pretty much be a game where you join, it shifts through the different game modes or whatever, but you can pretty much play and play and play."
+
+**294.** "And you shouldn't have glitched gameplay either. Like, nothing wrong with the public game. It should play just as well as any private game."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
