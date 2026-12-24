@@ -42,7 +42,7 @@ const ACTS = [
   {id: 'lookU', g: 'Look', n: 'Look up', c: 'a', k: ['ArrowUp']},
   {id: 'lookD', g: 'Look', n: 'Look down', c: 'a', k: ['ArrowDown']},
   {id: 'phone', g: 'Talk', n: 'Phone (text chat in a night)', c: 'h', k: ['Enter'], p: ['b8']},
-  {id: 'talk', g: 'Talk', n: 'Talk (voice chat)', c: 'h', k: ['KeyB'], d: 'Hold it, or tap it: Settings, Voice and chat.'},
+  {id: 'talk', g: 'Talk', n: 'Talk (voice chat)', c: 'h', k: ['KeyB'], d: 'Hold it, or tap it: Settings, Voice and chat. With an open microphone it mutes you.'},
   {id: 'specN', g: 'Watching others, after you die', n: 'The next one', c: 's', k: ['M0', 'ArrowRight'], p: ['b5', 'b15']},
   {id: 'specP', g: 'Watching others, after you die', n: 'The one before', c: 's', k: ['M2', 'ArrowLeft'], p: ['b4', 'b14']},
   {id: 'specIn', g: 'Watching others, after you die', n: 'Closer', c: 's', k: ['WU', 'Equal'], p: ['b7']},
@@ -194,7 +194,7 @@ function actOn(a, dev, tok) {
     case 'map': MMAP.off = !MMAP.off; break;
     case 'specN': case 'specP': if (watching()) specGo(a == 'specN' ? 1 : -1); break;
     case 'phone': phoneKey(); break;
-    case 'talk': if (vcs('mode') != 'open') vPttDown(); break;
+    case 'talk': vPttDown(); if (vcs('mode') == 'open' && VC.live) toast(VC.selfMute ? 'You are muted.' : 'They can hear you again.', 2); break;
     case 'pause': togglePause(); break;
     default: IN.d[a] = 1;   // walking, looking, tying off, closer and further away
   }
@@ -373,19 +373,25 @@ function drawKb(p) {
     if (own()) dlgOpen({title: 'Use the ' + KBL[v][0] + ' layout?', text: 'You changed some keys yourself.', buttons: [['Cancel', 'txt'], ['Keep my keys on top', 'sm', () => go(1)], ['Start clean', 'big', () => go(0)]]}); else go(0);
   };
   p.append(segCtl('Layout', Object.entries(KBL).map(([k, v]) => [k, v[0]]), S.kbl, lay, 'Ready-made key layouts. Pick one, then change anything below.'),
-    btnCtl('All keys and mouse buttons', 'Put back', () => { bindReset('kb'); drawSet(); toast('Every key is back to how this layout has it.', 3) }, 'Every key and mouse button goes back to how the layout above has it.'),
-    setNote('Any key, mouse button or turn of the wheel can do anything. Without a mouse: ' + klkWords() + '.'));
+    ...ctlEvery('kb'));
+  ctlRest(p, 'kb', [sldCtl('Turning with keys', .3, 2.5, .05, ctlOf('ks', 'kb'), v => ctlSet('ks', 'kb', v), times, 'How fast the view turns with the look keys.')]); ctlBack(p, 'kb');
+  p.append(setNote('Any key, mouse button or turn of the wheel can do anything. Without a mouse: ' + klkWords() + '.'));
   drawBinds(p, 'kb');
 }
 function drawPad(p) {
   const g = padOf(), sv = f => v => { f(v); saveAll() }, lay = v => {
-    const go = keep => { const K = S.pb; S.ply = v; S.pb = {}; if (keep) for (const a in K) bindSet_('pad', a, K[a]); bindSync(); saveAll(); drawSet() };
+    const go = keep => { const K = S.pb; S.ply = v; S.pb = {}; if (keep) for (const a in K) bindSet_('pad', a, K[a]); ctlSet('swap', 'pad', null)/* the sticks as this layout has them */; bindSync(); saveAll(); drawSet() };
     if (Object.keys(S.pb).length) dlgOpen({title: 'Use the ' + PLY[v][0] + ' layout?', text: 'You changed some buttons yourself.', buttons: [['Cancel', 'txt'], ['Keep my buttons on top', 'sm', () => go(1)], ['Start clean', 'big', () => go(0)]]}); else go(0);
   };
   p.append(setNote(g ? 'Connected: ' + g.id.replace(/\(.*$/, '').trim().slice(0, 40) : 'Connect a controller and press any button on it.'),
     segCtl('Layout', Object.entries(PLY).map(([k, v]) => [k, v[0]]), S.ply, lay, 'Ready-made button layouts. Pick one, then change anything below.'),
-    sldCtl('Stick dead zone', .05, .4, .01, S.dz, sv(v => S.dz = v), x => round(x * 100) + '%', 'How far a stick moves before it counts. More if your view drifts by itself.'),
-    sldCtl('Vibration', 0, 1, .1, S.vib, sv(v => { S.vib = v; rumble(.7, 160) }), null, 'How hard the controller shakes.'),
-    btnCtl('All buttons', 'Put back', () => { bindReset('pad'); drawSet(); toast('Every button is back to how this layout has it.', 3) }, 'Every button goes back to how the layout above has it.'));
+    ...ctlEvery('pad'),
+    sldCtl('Vibration', 0, 1, .1, S.vib, sv(v => { S.vib = v; rumble(.7, 160) }), null, 'How hard the controller shakes.'));
+  const z = (k, n, h) => sldCtl(n, 0, .5, .01, ctlOf(k, 'pad'), v => ctlSet(k, 'pad', v), pct, h);
+  ctlRest(p, 'pad', [
+    segCtl('Walk with', [[false, 'Left stick'], [true, 'Right stick']], padSwap(), v => ctlSet('swap', 'pad', v), 'The other stick looks around.'),
+    z('dzm', 'Dead zone, walking stick', 'How far it moves before it counts. More if you walk by yourself.'),
+    z('dzl', 'Dead zone, looking stick', 'How far it moves before it counts. More if your view drifts by itself.'),
+    sldCtl('Trigger point', .05, .95, .05, ctlOf('trig', 'pad'), v => ctlSet('trig', 'pad', v), pct, 'How far you pull a trigger before it counts.')]); ctlBack(p, 'pad');
   drawBinds(p, 'pad');
 }

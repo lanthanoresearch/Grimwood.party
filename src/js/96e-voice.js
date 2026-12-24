@@ -531,7 +531,7 @@ async function vPttDown() {
 }
 function vPttUp() { if (vcs('mode') == 'ptt') vPttEnd() }
 function vPttEnd() { if (!VC.ptt) return; VC.ptt = false; vTalkTick(); vRoute(); vMeUI() }
-/* (its key or button: 81-binds 'talk'. It does nothing with an open mic: mute is in the chat panel and on the phone button) */
+/* (its key or button: 81-binds 'talk'. With an open mic it mutes you, and the next press ends that) */
 /* away from the game: never left talking. But the browser's own question about the microphone takes the focus too: a tap
    waits for its answer, and goes on only if the page has the focus back then (vMicTick) */
 addEventListener('blur', () => { if (!VC.ptt) return; if (vcs('mode') == 'tap' && VC.micAsk) VC.askOut = true; else vPttEnd() });

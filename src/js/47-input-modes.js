@@ -1,7 +1,7 @@
 /* ===== Hold or toggle: run, crouch, aim =====
-   Settings, Controls, General: S.runToggle, S.crouchToggle, S.aimToggle.
-   Default is hold for all three on keyboard and mouse. On touch, crouch keeps cycling with a tap unless
-   S.crouchToggle is set to false. These only shape the input state (I.run, I.stance, I.aim) the
+   Settings, Controls: each way of playing has its own (81c ctlOf 'run', 'crouch', 'aim').
+   Default is hold for all three on keyboard and mouse and on a controller. On touch, crouch cycles with a tap unless
+   that is switched off. These only shape the input state (I.run, I.stance, I.aim) the
    simulation receives, so the host, clients and AI all see the same thing.
 
    Crouch, hold mode: hold to crouch, double-tap to lie down / get up again.
@@ -9,7 +9,7 @@
    Aim, toggle mode: press the aim button once to raise the gun, again to lower it. */
 const INM = {st: 0, taps: [], prone: 0, rmb: 0, aim: 0};
 
-const crouchToggles = () => S.crouchToggle ?? !!TOUCH;
+const crouchToggles = () => !!ctlOf('crouch', TOUCH ? 'touch' : DEV);
 
 /* the stance for this frame: 0 stand, 1 crouch, 2 prone */
 function stanceNow() {
@@ -33,7 +33,7 @@ function aimNow(e) {
   /* a loaded gun being thrown is not aimed; the touch button that holds a gun up is never "tapped on" */
   if (IN.thw && !e.mon && e.tool && e.tool.ammo > 0) { INM.aim = 0; INM.rmb = r; return 0 }
   if (IN.uk == 'gun' && IN.touchUse) { INM.aim = 0; INM.rmb = r; return 1 }
-  if (!S.aimToggle || e.mon) { INM.aim = 0; INM.rmb = r; return r }
+  if (!ctlOf('aim') || e.mon) { INM.aim = 0; INM.rmb = r; return r }
   if (pr) INM.aim = INM.aim ? 0 : 1;
   INM.rmb = r;
   const gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun');

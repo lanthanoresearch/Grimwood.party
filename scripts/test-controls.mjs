@@ -48,7 +48,15 @@ await E(`Net.send=()=>{};S.tut=1;0`);
   check(await J(`bindsOf('kb','bind')[0]=='KeyE'&&bindsOf('kb','act')[0]=='KeyH'`), 'Trade places trades them');
   /* the arrow of a row, and all */
   await E(`$('pane').querySelector('.key[data-a=bind]').parentNode.querySelector('.kz').click();0`); check(await J(`bindsOf('kb','bind')[0]=='KeyH'&&/Same key as/.test([...$('pane').querySelectorAll('.kr2')].find(r=>r.querySelector('[data-a=bind]')).textContent)`), 'a row goes back on its own, and says that a key is there twice');
-  await p.locator('.sb button', {hasText: 'Put back'}).click(); check(await J(`!Object.keys(S.kb).length&&S.keys.act=='KeyE'`), 'all keys go back');
+  await p.locator('.sb button', {hasText: 'Back to standard'}).click(); await p.locator('#dlgR button', {hasText: 'Back to standard'}).click(); check(await J(`!Object.keys(S.kb).length&&S.keys.act=='KeyE'`), 'all keys go back');
+  /* the everyday ones on top, the rest under More, each way of playing for itself */
+  for (const [d, more] of [['kb', ['Up and down speed', 'Speed while aiming', 'Turning with keys']], ['pad', ['Up and down speed', 'Speed while aiming', 'Walk with', 'Dead zone, walking stick', 'Dead zone, looking stick', 'Trigger point']], ['touch', ['Up and down speed', 'Speed while aiming', 'Show the thumb stick', 'Button visibility']]]) {
+    await openCtl(d); const see = () => J(`[...$('pane').querySelectorAll('.srl')].map(e=>e.childNodes[0].textContent)`), a = await see();
+    check(['Look speed', 'Flip up and down', 'Hold to run', 'Tap to crouch'].every(n => a.includes(n)) && !more.some(n => a.includes(n)), d + ': the everyday ones are there, the rest is folded away');
+    await p.locator('#pane .cmore').click(); const b = await see(); check(more.every(n => b.includes(n)), d + ': More has the rest ' + more.filter(n => !b.includes(n))); if (shots) await g.shot('more-' + d, OUT);
+    await E(`{const i=[...$('pane').querySelectorAll('input[type=range]')].find(i=>i.getAttribute('aria-label')=='Look speed');i.value=2;i.oninput()}0`); check(await J(`ctlOf('s','${d}')==2&&['kb','pad','touch'].filter(k=>ctlOf('s',k)==2).length==1`), d + ': its look speed is its own');
+    await p.locator('#pane .cmore').click(); await E(`ctlStd('${d}');drawSet();0`) }
+  await openCtl('kb');
   /* with only the keyboard: to the box, Enter, a key */
   await E(`document.querySelector('.key[data-a=jump][data-s="1"]').focus();0`); await key('Enter'); await p.waitForTimeout(80); await key('KeyO');
   check(await J(`bindsOf('kb','jump')[1]=='KeyO'&&document.activeElement.dataset.a=='jump'&&document.activeElement.dataset.s=='1'`), 'with only the keyboard: Enter, the key, and the focus is still on the box');

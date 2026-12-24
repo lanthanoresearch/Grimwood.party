@@ -22,7 +22,13 @@ const clash = () => p.evaluate(() => { const R = [...document.querySelectorAll('
 { const b4 = await mid('jump'); await drag('jump', 60, 300); const a = await mid('jump'); ok(Math.hypot(a[0] - 60, a[1] - 300) < 3, 'dropped on a free place it stays there'); const s = await E(`JSON.stringify([S.posU.jump,S.pos.jump||null])`); ok(!JSON.parse(s)[1], 'upright only: ' + s) }
 await shot('edit-up2'); await E(`$('eM').click();0`); await shot('edit-mon'); ok(!await clash(), 'the monster\'s, too'); await E(`$('eH').click();0`);
 await p.setViewportSize({width: 667, height: 375}); await p.waitForTimeout(200); await shot('edit-side'); ok(!await clash(), 'turned sideways: its own places, none on another');
-await E(`$('eS').value=1.5;$('eS').oninput();0`); await shot('edit-side-big'); ok(!await clash(), 'the biggest size: none on another'); await E(`$('eR').click();$('eD').click();closeSet();0`);
+await E(`$('eS').value=1.5;$('eS').oninput();0`); await shot('edit-side-big'); ok(!await clash(), 'the biggest size: none on another');
+/* one button's own size: tapped, bigger, back again */
+await E(`$('eR').click();0`); { const all = () => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#edit .tb')].map(e => { const r = e.getBoundingClientRect(); return [e.dataset.k, [r.x, r.y, r.width].map(Math.round)] }))), a = await all(), r = await mid('jump');
+  await drag('jump', r[0], r[1]); ok(await E(`$('eSt').textContent`) == 'Jump', 'a tap picks a button for its size'); for (const v of [1.2, 1.5]) await E(`$('eS').value=${v};$('eS').oninput();0`); const c = await all(); await shot('edit-side-one');
+  ok(Math.abs(c.jump[2] / a.jump[2] - 1.5) < .06 && c.use[2] == a.use[2] && !await clash(), 'only that one grows, and none lands on another ' + JSON.stringify([a.jump, c.jump, a.use, c.use]));
+  await E(`$('eS').value=1;$('eS').oninput();0`); const d = await all(); ok(Object.keys(a).every(k => a[k].every((v, i) => Math.abs(v - d[k][i]) < 3)), 'and back at its old size everything is where it was') }
+await E(`$('eR').click();$('eD').click();closeSet();0`);
 /* a real night behind it */
 await E(`{const r=castNight();G.pids=r.pids;startMatch(r.setup);G.me=hunters()[0];for(let i=0;i<3;i++){G.ct=CUTL;T0+=.05;logic(.05)}$('how').hidden=true;$('touch').hidden=false;$('hud').hidden=false;$('pz').hidden=false;$('mwC').hidden=true;G.me.nvg={k:'nvg',id:7};window.DAY=1;0}`);
 await E(`Net.kind='online';LB.solo=false;LB.in=1;LB.code=CHAT.code=Net.room='TEST';VC.live=true;S.grp={on:true,ids:['gog','view','drop','phone']};buildTouch();for(let i=0;i<4;i++)tick(1/30);chatButtons();0`); await shot('night-side');

@@ -10,7 +10,7 @@ const check = (c, m) => { if (c) { oks++; console.log('ok   ' + m) } else { fail
 const J = s => JSON.parse(g.ev(`JSON.stringify(${s})`));
 g.ev(`for(const o of G.ents)if(o!==G.me){o.ai=null;o.pos=[o.pos[0]+160,0,o.pos[2]+160];o.pos[1]=terrainH(o.pos[0],o.pos[2])}
 globalThis.step=(n=1)=>{for(let i=0;i<n;i++){T0+=1/30;bindTick(1/30);logic(1/30)}};
-/* things on the ground near you (someone far off may drop theirs) */globalThis.aimState=()=>{const k=loadKind(G.me);return k=='aim'||k=='gun'?'gun':k=='throw'?'throw':null};globalThis.lying=()=>G.items.filter(i=>i.p&&dist2(i.p,G.me.pos)<30).length;globalThis.P0=[...G.me.pos];globalThis.set=(k,ammo=2)=>{const m=G.me;m.pos=[...P0];m.vel=[0,0,0];letGoAll();BH.clear();IN.e={};INM.rmb=0;setState(m,'ok');m.anim=null;m.cd=0;m.aq=0;m.aimT=0;m.use=null;m.act=null;m.en=100;m.seat=null;m.brb=null;m.wsw=0;m.wnd=[];m.hp=m.maxHp||m.hp;paused=false;S.aimToggle=false;S.runToggle=false;S.sep={};S.x={};m.lt=null;m.tool=k?{id:G.nid++,k,...(k=='shotgun'||k=='revolver'?{ammo}:{})}:null;m.ammo={};refreshHold(m);DEV='kb';step(3);globalThis.N0=lying();globalThis.A0=ammo};0`);
+/* things on the ground near you (someone far off may drop theirs) */globalThis.aimState=()=>{const k=loadKind(G.me);return k=='aim'||k=='gun'?'gun':k=='throw'?'throw':null};globalThis.lying=()=>G.items.filter(i=>i.p&&dist2(i.p,G.me.pos)<30).length;globalThis.P0=[...G.me.pos];globalThis.set=(k,ammo=2)=>{const m=G.me;m.pos=[...P0];m.vel=[0,0,0];letGoAll();BH.clear();IN.e={};INM.rmb=0;setState(m,'ok');m.anim=null;m.cd=0;m.aq=0;m.aimT=0;m.use=null;m.act=null;m.en=100;m.seat=null;m.brb=null;m.wsw=0;m.wnd=[];m.hp=m.maxHp||m.hp;paused=false;S.dv={};S.sep={};S.x={};m.lt=null;m.tool=k?{id:G.nid++,k,...(k=='shotgun'||k=='revolver'?{ammo}:{})}:null;m.ammo={};refreshHold(m);DEV='kb';step(3);globalThis.N0=lying();globalThis.A0=ammo};0`);
 /* what is true after a try: aiming or not, fired or not, thrown or not */
 const st = () => J(`({aim:aimState(),e:!!G.me.aim,rmb:IN.rmb?1:0,held:G.me.tool?G.me.tool.k:null,ammo:G.me.tool?G.me.tool.ammo:null,items:lying()-N0,thr:IN.e.thr||0,atk:IN.e.atk||0,run:readInput(G.me).run})`);
 const clean = (s, k, ammo) => !s.aim && !s.e && s.held === k && (ammo == null || s.ammo === ammo) && s.items === 0 && !s.thr && !s.atk;
@@ -31,7 +31,7 @@ const stops = {
 for (const tap of [0, 1]) for (const [what, k, ammo] of [['a gun', 'shotgun', 2], ['a throw', 'axe', null]]) for (const dev of ['kb', 'pad']) {
   if (what == 'a throw' && tap) continue;/* a throw is always held */
   const t = dev == 'kb' ? 'M2' : 'b6', n = `${dev == 'kb' ? 'mouse' : 'controller'}, ${tap ? 'tapped' : 'held'} ${what}`;
-  const start = `set('${k}',${ammo ?? 0});S.aimToggle=${!!tap};DEV='${dev}';bindTok('${dev}','${t}',1);step(4);${tap ? `bindTok('${dev}','${t}',0);step(3);` : ''}0`;
+  const start = `set('${k}',${ammo ?? 0});DEV='${dev}';ctlSet('aim',DEV,${!!tap});bindTok('${dev}','${t}',1);step(4);${tap ? `bindTok('${dev}','${t}',0);step(3);` : ''}0`;
   g.ev(start); const a = st();
   check(a.aim == (k == 'axe' ? 'throw' : 'gun') && (k == 'axe' || a.e), `${n}: aims (${a.aim})`);
   for (const [s, [f, after]] of Object.entries(stops)) {
@@ -49,13 +49,13 @@ for (const tap of [0, 1]) for (const [what, k, ammo] of [['a gun', 'shotgun', 2]
 /* letting go: a gun comes down, a throw goes; tapping again */
 g.ev(`set('shotgun',2);bindTok('kb','M2',1);step(4);bindTok('kb','M2',0);step(4);0`); check(clean(st(), 'shotgun', 2), 'held: letting Aim go lowers a gun');
 g.ev(`set('axe',0);bindTok('kb','M2',1);step(4);bindTok('kb','M2',0);step(12);0`); check(st().held == null, 'held: letting Aim go throws what you hold');
-g.ev(`set('shotgun',2);S.aimToggle=true;for(let i=0;i<2;i++){bindTok('kb','M2',1);step(2);bindTok('kb','M2',0);step(3)}0`); check(clean(st(), 'shotgun', 2), 'tapped: Aim again lowers a gun');
-g.ev(`set('shotgun',2);S.aimToggle=true;bindTok('kb','M2',1);bindTok('kb','M2',0);step(3);0`); check(st().aim == 'gun', 'tapped: a tap shorter than a frame still aims');
+g.ev(`set('shotgun',2);ctlSet('aim','kb',true);for(let i=0;i<2;i++){bindTok('kb','M2',1);step(2);bindTok('kb','M2',0);step(3)}0`); check(clean(st(), 'shotgun', 2), 'tapped: Aim again lowers a gun');
+g.ev(`set('shotgun',2);ctlSet('aim','kb',true);bindTok('kb','M2',1);bindTok('kb','M2',0);step(3);0`); check(st().aim == 'gun', 'tapped: a tap shorter than a frame still aims');
 /* Run held already: aiming wins (you walk), Run pressed again stops it */
 g.ev(`set('shotgun',2);bindTok('kb','ShiftLeft',1);step(2);bindTok('kb','M2',1);step(4);0`); { const a = st(); check(a.aim == 'gun' && a.e && !a.run, 'aiming while Run is held: you aim and walk') }
 g.ev(`bindTok('kb','ShiftLeft',0);step(1);bindTok('kb','ShiftLeft',1);step(3);0`); { const a = st(); check(!a.aim && a.run == 1, 'Run pressed again: you run') }
 g.ev(`bindTok('kb','ShiftLeft',0);0`);
-g.ev(`set('shotgun',2);S.runToggle=true;S.aimToggle=true;IN.d.fwd=1;bindTok('kb','M2',1);bindTok('kb','M2',0);step(3);bindTok('kb','ShiftLeft',1);bindTok('kb','ShiftLeft',0);step(3);0`); { const a = st(); check(!a.aim && a.run == 1, 'tap to run and tap to aim: one tap of Run stops the aim and runs') }
+g.ev(`set('shotgun',2);ctlSet('run','kb',true);ctlSet('aim','kb',true);IN.d.fwd=1;bindTok('kb','M2',1);bindTok('kb','M2',0);step(3);bindTok('kb','ShiftLeft',1);bindTok('kb','ShiftLeft',0);step(3);0`); { const a = st(); check(!a.aim && a.run == 1, 'tap to run and tap to aim: one tap of Run stops the aim and runs') }
 /* dying */
 g.ev(`set('shotgun',2);bindTok('kb','M2',1);step(4);0`); g.ev(`globalThis.al0=G.me.state;G.me.state='dead';aimGuard();0`); check(!J('!!(IN.rmb||INM.aim||IN.thw)'), 'dying ends it'); g.ev(`G.me.state='ok';0`);
 /* a mouse button let go outside the window: the next move of the mouse says so */

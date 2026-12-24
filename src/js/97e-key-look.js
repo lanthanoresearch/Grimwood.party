@@ -14,5 +14,5 @@ const klkWords = () => {
 function keyLook(dt) {
   const D = IN.d, x = (D.lookR ? 1 : 0) - (D.lookL ? 1 : 0), y = (D.lookD ? 1 : 0) - (D.lookU ? 1 : 0); if (!x && !y || navUi()) { klkT = 0; return }
   klkT += dt; const v = lerp(.7, IN.rmb ? 1.1 : 2.7, smooth(.08, .5, klkT));
-  look(x * v * dt * 1000, y * v * .7 * dt * 1000, .001);
+  look(x * v * dt * 1000, y * v * .7 * dt * 1000, .001, 'keys');
 }

@@ -39,20 +39,22 @@ function tlPlace(o) {
   /* the thumb that walks; and the middle, where the dot is */
   const wx = o.fixed ? max(W * .34, L + 158) : up ? W * .36 : W * .4;
   T.push([0, H * (up ? .6 : .34), wx, H]); T.push([W / 2 - 30, H / 2 - 30, W / 2 + 30, H / 2 + 30]);
-  const main = ['use', 'act', 'jump', 'run', 'crouch', ...(mon ? ['sight', 'throw'] : ['torch']), 'more', 'gog', 'mview', 'throw', 'drop', 'light', 'bind', 'view', 'roar'];
+  const main = ['use', 'act', 'jump', 'run', 'crouch', ...(mon ? ['sight', 'throw'] : ['torch']), 'more', 'gog', 'mview', 'throw', 'drop', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map'];
   const own = o.ids.filter(i => o.pos[i]), ids = [...main.filter(i => own.includes(i)), ...main.filter((i, k) => o.ids.includes(i) && !own.includes(i) && main.indexOf(i) == k)];
+  /* last: a small screen with nearly every button on. Their own sizes and "near enough" do not count any more, and the
+     thumb that walks has a little less room, so that every button is there */
   for (let k = 1; ; k *= .94) {
-    const s = S0 * k, R = {}, D = [...T]; let bad = 0;
+    const s = S0 * k, R = {}, last = k <= .45, D = last ? T.map((t, i) => i == 2 ? [0, H * .5, W * .28, H] : t) : [...T]; let bad = 0;
     for (const id of ids) {
-      const p = o.pos[id] || TBL[id], z = max(TL_MIN, 66 * TBL[id][2] * s), x = W - Rr - p[0] * s - z, y = H - sb - p[1] * s - z, mine = own.includes(id);
+      const p = o.pos[id] || TBL[id], z = max(TL_MIN, 66 * TBL[id][2] * s * (!last && p[2] || 1)), x = W - Rr - p[0] * s - z, y = H - sb - p[1] * s - z, mine = own.includes(id);
       /* the torch button has its little scale on the right */
       const e = id == 'torch' ? 11 : 0;
       /* a button of the player's own may stand anywhere that is free, on the walking side too */
       const r = tlFree(z + e, z, x, y, mine ? D.filter((t, i) => i != 2 && i != 3 || i >= T.length) : D, B, TL_GAP, mine ? null : (a, b) => (a < W * .45 ? (W * .45 - a) * .6 : 0) + (b < H * .34 && up ? 60 : 0));
-      if (!r || !mine && id != 'more' && main.indexOf(id) < 5 && hypot(r[0] - x, r[1] - y) > 110) { bad = 1; break }
+      if (!r || !last && !mine && id != 'more' && main.indexOf(id) < 5 && hypot(r[0] - x, r[1] - y) > 110) { bad = 1; break }
       if (o.swap && e) { r[0] += 0 } R[id] = r; D.push(r);
     }
-    if (bad && k > .45) continue;
+    if (bad && !last) continue;
     for (const id in R) { const r = mir(R[id]); if (id == 'torch') r[2] -= 11; R[id] = r }
     return {k, s, R, T: T.map(mir), B: mir(B), bad};
   }
@@ -78,7 +80,7 @@ function grpOf(mon) { const g = S.grp; return g && g.on ? (g.ids || []).filter(i
 const grpFits = (i, mon) => i == 'phone' ? !mon : i == 'mic' ? !mon && vcs('mode') == 'open' : i == 'sight' ? mon && monSightOn() : i == 'view' ? true : i == 'drop' ? !mon : !mon;
 /* the buttons this side has. all: the ones that come and go too (goggles), so that nothing jumps when they do */
 function tBtns(mon, all) {
-  const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn() ? ['sight'] : []) : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : [])]), ...(mon && S.x.view ? ['mview'] : []), ...['drop', 'throw', 'light', 'bind', 'view', 'roar'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? !/light|bind|view/.test(k) : k != 'roar'))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
+  const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn() ? ['sight'] : []) : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : [])]), ...(mon && S.x.view ? ['mview'] : []), ...['drop', 'throw', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? /^(drop|throw|roar|map)$/.test(k) : !/roar|map/.test(k)))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
   return [...own.filter(k => !g.includes(k == 'mview' ? 'view' : k)), ...(g.length ? ['more'] : [])];
 }
 function tlNow(mon) { return tlPlace({...tlScreen(), mon, swap: S.swap, size: S.size, ids: tBtns(mon, 1), pos: tlPos(), fixed: S.stick == 'fixed'}) }
@@ -175,40 +177,56 @@ function hudPack(force) {
 }
 
 /* ---------- moving them ---------- */
-const TEDIT = {mon: false, L: null};
+const TEDIT = {mon: false, L: null, id: null/* the button the size is for; none: all of them */, base: null/* the places as they were when its size began to change */, hold: 0};
+const tlSized = id => (tlPos()[id] || [])[2] || 1;
 function openEdit() {
   const E = $('edit'); E.hidden = false; $('set').hidden = true; TEDIT.mon = !!(G.me && G.phase != 'menu' && G.me.mon);
-  $('eS').value = S.size; $('eS').oninput = () => { S.size = +$('eS').value; drawEdit() };
-  for (const [i, m] of [['eH', false], ['eM', true]]) $(i).onclick = () => { TEDIT.mon = m; drawEdit() };
-  $('eR').onclick = () => { tlPosSet({}); S.size = 1; $('eS').value = 1; drawEdit() };
+  TEDIT.id = TEDIT.base = null; TEDIT.hold = 0;
+  $('eS').onchange = () => { TEDIT.hold = 0; drawEdit() };
+  $('eS').oninput = () => {
+    TEDIT.hold = 1;
+    const v = +$('eS').value, id = TEDIT.id; if (!id) { S.size = v; drawEdit(); return }
+    /* one button: it gets a place of its own along with its size, and the others stay where they are */
+    if (!TEDIT.base || TEDIT.base.id != id || TEDIT.base.up != tlUp()) { tlKeep(TEDIT.L, tlScreen()); TEDIT.base = {id, up: tlUp(), p: tlPos()} }
+    /* (it grows from its middle, and always from where it was, so that back to the old size is back to the old place) */
+    const p = {...TEDIT.base.p}, q = p[id], c = 33 * TBL[id][2] * (v - (q[2] || 1)); p[id] = [q[0] - c, q[1] - c, v]; tlPosSet(p); drawEdit();
+  };
+  /* beside the buttons: the size is for all of them again */
+  E.onpointerdown = e => { if (e.target == E && TEDIT.id) { TEDIT.id = null; drawEdit() } };
+  for (const [i, m] of [['eH', false], ['eM', true]]) $(i).onclick = () => { TEDIT.mon = m; TEDIT.id = null; drawEdit() };
+  $('eR').onclick = () => { tlPosSet({}); S.size = 1; TEDIT.id = null; drawEdit() };
   $('eD').onclick = () => { E.hidden = true; saveAll(); buildTouch(); $('set').hidden = false; drawSet() };
   drawEdit();
 }
 function drawEdit() {
   const E = $('edit'), mon = TEDIT.mon; if (E.hidden) return; E.querySelectorAll('.tb,.tgh').forEach(b => b.remove());
   $('eH').setAttribute('aria-pressed', !mon); $('eM').setAttribute('aria-pressed', mon); $('eW').textContent = tlUp() ? 'These are the places for upright. Turn your phone for the sideways ones.' : 'These are the places for sideways. Turn your phone for the upright ones.';
+  if (TEDIT.id && !tBtns(mon, 1).includes(TEDIT.id)) TEDIT.id = null;
+  $('eS').value = TEDIT.id ? tlSized(TEDIT.id) : S.size; $('eSt').textContent = TEDIT.id ? TNM[TEDIT.id] : 'All buttons'; $('eS').setAttribute('aria-label', 'Size: ' + $('eSt').textContent);
   const L = TEDIT.L = tlNow(mon), o = tlScreen(), ghost = (r, t) => { const g = el('i', 'tgh', t); g.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2] - r[0]}px;height:${r[3] - r[1]}px`; E.append(g) };
   /* what stays where it is: the menu, chat and mic buttons, the monster's map, the stick */
   for (let k = 0; k < 3; k++) ghost([o.W - o.sr - 14 - k * (o.hit + 10) - o.hit, o.st + 12, o.W - o.sr - 14 - k * (o.hit + 10), o.st + 12 + o.hit], '');
   if (mon) ghost(L.T[1], 'Map'); if (S.stick == 'fixed') { const [x, y] = tlStk(o); ghost([x - 56, y - 56, x + 56, y + 56], 'Stick') }
   for (const id of tBtns(mon, 1)) {
-    const x = el('button', 'tb'); x.innerHTML = svg(TIC[id]); x.setAttribute('aria-label', TNM[id]); x.dataset.k = id; place(x, id, L);
+    const x = el('button', 'tb'); x.innerHTML = svg(TIC[id]); x.setAttribute('aria-label', TNM[id]); x.dataset.k = id; x.classList.toggle('sel', TEDIT.id == id); place(x, id, L);
     let d = null; const others = () => [...Object.keys(L.R).filter(k => k != id).map(k => L.R[k]), L.T[0], ...(mon ? [L.T[1]] : []), ...(S.stick == 'fixed' ? [[...tlStk(o).map(v => v - 56), ...tlStk(o).map(v => v + 56)]] : [])];
-    x.onpointerdown = e => { e.preventDefault(); x.setPointerCapture(e.pointerId); d = {x: e.clientX, y: e.clientY, r: [...L.R[id]]}; E.classList.add('drag'); x.classList.add('mv') };
+    x.onpointerdown = e => { e.preventDefault(); x.setPointerCapture(e.pointerId); d = {x: e.clientX, y: e.clientY, r: [...L.R[id]]}; TEDIT.id = id; TEDIT.base = null; E.classList.add('drag'); x.classList.add('mv') };
     x.onpointermove = e => { if (!d) return; const z = d.r[3] - d.r[1], a = clamp(d.r[0] + e.clientX - d.x, L.B[0], L.B[2] - z), b = clamp(d.r[1] + e.clientY - d.y, L.B[1], L.B[3] - z), r = [a, b, a + z, b + z]; L.R[id] = r; place(x, id, L); x.classList.toggle('no', others().some(t => tlHit(r, t, 2))) };
     x.onpointerup = x.onpointercancel = () => {
-      if (!d) return; const was = d.r; d = null; E.classList.remove('drag'); const r = L.R[id], z = r[3] - r[1];
+      if (!d) return; const was = d.r; d = null; E.classList.remove('drag');
+      /* only tapped: it is the one the size is for */ if (hypot(L.R[id][0] - was[0], L.R[id][1] - was[1]) < 4) { L.R[id] = was; drawEdit(); return }
+      const r = L.R[id], z = r[3] - r[1];
       /* dropped on another: the nearest free place beside it (or back where it was) */
       L.R[id] = tlFree(z, z, r[0], r[1], others(), L.B) || was; tlKeep(L, o); drawEdit();
     };
     E.append(x);
   }
-  edPanel(o, L);
+  if (!TEDIT.hold) edPanel(o, L);   // (the slider under your finger does not run away)
 }
 /* every button stays where it is now, as the player's own places */
 function tlKeep(L, o) {
   const Rr = S.swap ? o.sl : o.sr, p = {...tlPos()};
-  for (const id in L.R) { const r = L.R[id], z = r[3] - r[1]; p[id] = [round(((S.swap ? r[0] : o.W - r[2]) - Rr) / L.s * 10) / 10, round((o.H - o.sb - r[3]) / L.s * 10) / 10] }
+  for (const id in L.R) { const r = L.R[id], z = r[3] - r[1]; p[id] = [...[round(((S.swap ? r[0] : o.W - r[2]) - Rr) / L.s * 10) / 10, round((o.H - o.sb - r[3]) / L.s * 10) / 10], ...(p[id] && p[id][2] ? [p[id][2]] : [])] }
   tlPosSet(p);
 }
 /* the panel goes where no button is; with no such place, over the emptiest one, and it fades while you drag */
@@ -226,10 +244,13 @@ addEventListener('resize', () => { if (!$('edit').hidden) drawEdit() });
 function drawTouchSet(p, sv) {
   const x = (k, n) => togCtl(n, S.x[k], sv(v => { S.x[k] = v; buildTouch() }), 'A button of its own for this. The main buttons already work out what you mean.');
   p.append(segCtl('Layout', Object.entries(TLY).map(([k, v]) => [k, v[0]]), S.tly, sv(v => { S.tly = v; Object.assign(S, JSON.parse(JSON.stringify(TLY[v][1]))); S.posU = {...S.pos}; buildTouch() }), 'Ready-made button layouts. Left-handed puts the stick on the right.'),
-    btnCtl('Buttons', 'Move and resize', () => openEdit(), 'Drag each button where your thumbs want it, and make them bigger or smaller. Upright and sideways each have their own places.'),
+    btnCtl('Buttons', 'Move and resize', () => openEdit(), 'Drag each button where your thumbs want it. Tap one to change only its size. Upright and sideways each have their own places.'),
+    ...ctlEvery('touch'));
+  ctlRest(p, 'touch', [
     togCtl('Show the thumb stick', S.vis, sv(v => { S.vis = v; buildTouch() }), 'The ring under your left thumb. It works the same when hidden.'),
-    sldCtl('Button visibility', .25, 1, .05, S.op, sv(v => { S.op = v; buildTouch() }), null, 'Fainter buttons show more of the woods.'),
-    setHead('Extra buttons'), x('drop', 'Drop'), x('throw', 'Throw'), x('light', 'Torch or flashlight'), x('bind', 'Tie off your wound'), x('view', 'First or third person'), x('roar', 'Roar'));
+    sldCtl('Button visibility', .25, 1, .05, S.op, sv(v => { S.op = v; buildTouch() }), null, 'Fainter buttons show more of the woods.')]); ctlBack(p, 'touch');
+  p.append(setHead('Extra buttons'), x('drop', 'Drop'), x('throw', 'Throw'), x('light', 'Torch or flashlight'), x('bind', 'Tie off your wound'), x('view', 'First or third person'),
+    x('prone', 'Lie down or get up'), x('ask', 'Ask a teammate for a thing'), x('dropl', 'Drop your light'), x('roar', 'Monster: roar'), x('map', 'Monster: show or hide its map'));
   const g = S.grp || {on: false, ids: []}, set = o => { S.grp = {...g, ...o}; saveAll(); buildTouch() };
   p.append(setHead('One button for several'), togCtl('More button', g.on, v => set({on: v, ids: g.ids.length ? g.ids : ['gog', 'view', 'drop', 'sight']}), 'Puts up to four calm buttons behind one. Tap it and they pop up round it. Attack, aim, run, jump and the like always stay out.'));
   if (g.on) for (const i in TL_CALM) p.append(togCtl(TL_CALM[i], g.ids.includes(i), v => {

@@ -40,4 +40,20 @@ for (const [n, js] of [['Run', `bindTok('kb','ShiftLeft',1)`], ['Cancel', `bindT
 }
 /* every input that goes down comes up again, whatever the action */
 ok(J(`(()=>{const o=[];for(const A of ACTS)if(!A.job)for(const d of ['kb','pad'])for(const t of bindsOf(d,A.id))if(t&&A.id!='pause'&&A.id!='phone'){__fresh();bindTok(d,t,1);bindTok(d,t,0);if(BH.size)o.push(A.id+' '+t);for(const k of ['fwd','back','left','right','run','jump','bind','act'])if(IN.d[k])o.push(A.id+' leaves '+k)}return o})()`).length == 0, 'nothing stays held when a key or button comes up');
+
+/* ---------- each way of playing has its own feel (81c) ---------- */
+E(`__fresh();S.sens=1.4;S.inv=true;S.runToggle=true;S.crouchToggle=undefined;S.aimToggle=false;delete S.dv;ctlMove();0`);
+ok(J(`['kb','pad','touch'].every(d=>ctlOf('s',d)==1.4&&ctlOf('i',d)&&ctlOf('run',d)&&!ctlOf('aim',d))&&ctlOf('crouch','touch')&&!ctlOf('crouch','kb')`), 'what was set for all of them before is kept for each');
+E(`S.dv={};G.phase='play';paused=false;window.__turn=(d,aim)=>{CAMV.ai=aim?1:0;IN.yaw=0;IN.pitch=0;look(10,10,.002,d);return[IN.yaw,IN.pitch]};0`);
+const T = (d, a) => J(`__turn('${d}',${a ? 1 : 0})`), near = (a, b) => Math.abs(a - b) < 1e-6; let q = T('kb');
+ok(near(q[0], -.02) && near(q[1], -.02) && near(T('kb', 1)[0], -.012), 'as the game comes: 1, and .6 while aiming');
+E(`ctlSet('s','kb',2);ctlSet('y','kb',.5);ctlSet('a','kb',.25);ctlSet('i','pad',true);ctlSet('ks','kb',.5);0`); q = T('kb');
+ok(near(q[0], -.04) && near(q[1], -.02) && near(T('kb', 1)[0], -.01), 'speed, up and down, and aiming for the mouse');
+ok(near(T('pad')[0], -.02) && near(T('pad')[1], .02) && near(T('touch')[1], -.02), 'the controller is flipped on its own, a finger is as it was'); ok(near(T('keys')[0], -.01), 'and turning with keys has its own');
+ok(J(`(()=>{ctlSet('trig','pad',.5);const a=[padDown({pressed:true,value:.3},7),padDown({pressed:true,value:.6},7),padDown({pressed:true,value:1},0),padDown({pressed:true,value:0},7)];ctlSet('trig','pad',null);return [...a,padDown({pressed:true,value:.2},7)]})()`).join() == 'false,true,true,true,true', 'the trigger point');
+ok(J(`[stickOut(.1,0,.17)[0],stickOut(.1,0,.05)[0]>0,stickOut(1,0,.17)[0]]`).join() == '0,true,1', 'dead zones');
+ok(J(`(()=>{const a=padSwap();S.ply='south';const b=padSwap();ctlSet('swap','pad',false);const c=padSwap();return[a,b,c]})()`).join() == 'false,true,false', 'which stick walks: the layout\'s, until you say so');
+E(`setBind('kb','drop',0,'KeyP');setBind('pad','drop',0,'b3');jobSplit('punch');setBind('pad','oPunch',0,'b16');jobSplit('swing',2);ctlStd('kb');0`);
+ok(J(`[Object.keys(S.dv.kb).length,ctlOf('swap','pad'),bindsOf('kb','drop')[0],bindsOf('pad','drop')[0],JSON.stringify(S.sep)]`).join() == '0,false,KeyG,b3,{"punch":1}' && !J(`jobsDead('kb')`).length, 'back to standard for one leaves the other alone');
+E(`ctlStd('pad');ctlStd('touch');0`); ok(J(`!Object.keys(S.sep).length&&!Object.keys(S.pb).length&&S.ply=='std'&&!padSwap()`), 'and then the other');
 console.log(fails ? fails + ' failed' : 'binds ok'); process.exit(fails ? 1 : 0);

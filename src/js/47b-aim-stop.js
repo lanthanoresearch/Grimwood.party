@@ -24,7 +24,7 @@ const aiming = e => !!e && !e.mon && /^(aim|gun|throw)$/.test(loadKind(e) || '')
 /* Run: stops aiming first, then runs */
 function runDown() {
   const was = aiming(G.me) && cancelLoad();
-  if (S.runToggle) IN.trun = was || !IN.trun; else IN.d.run = 1;
+  if (ctlOf('run')) IN.trun = was || !IN.trun; else IN.d.run = 1;
 }
 /* everything held is let go, and nothing it would have done on letting go happens */
 function letGoAll() {

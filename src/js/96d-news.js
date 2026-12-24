@@ -9,10 +9,12 @@ const NEWS = [
   {id: '2026-12-24r', date: '2026-12-24', title: 'Your controls, your way', items: [
     'Settings, Controls: put anything on any key, mouse button, wheel turn or controller button. Everything takes two. Keys you had changed before are still yours.',
     'Pick a key that is taken and the game asks: trade places, or use it for both. One arrow puts a row back, one button puts everything back.',
+    'Mouse, controller and touch each have their own look speed now, with up and down, aiming, flip, and hold or tap for run, crouch and aim.',
     'One key does many jobs, like picking up, helping and climbing. Open "Jobs" to see them all, and give any of them a key of its own.',
     'You can always stop aiming: press Run or Cancel. Opening a menu, falling or being grabbed stops it too, and nothing goes off.',
-    'New to set: lie down at once, ask a teammate, torch lower, talk on a controller, stick dead zone and vibration.',
-    'The keys for your phone and for talking are in Controls now, with all the others.'
+    'New to set: lie down at once, ask a teammate, torch lower, talk on a controller, which stick walks, dead zones, trigger point and vibration.',
+    'On a touch screen, tap one button in the editor to change only its size. New extra buttons: lie down, ask, drop your light, and the monster\'s map.',
+    'The keys for your phone and for talking are in Controls now, with all the others. With an open microphone, the talk key mutes you.'
   ]},
   {id: '2026-12-24t', date: '2026-12-24', title: 'Your phone, your way', items: [
     'Play sideways and it stays sideways: through the sunset, dying, the results, the lobby and the next night, and next time too. Turn your phone upright and it remembers that instead. Settings, Display has the choice.',

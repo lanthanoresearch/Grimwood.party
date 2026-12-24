@@ -20,13 +20,15 @@ if (only != 'page') {
       if(!e&&o.grp){const q=grpSpots(L.R.more,o.grp,[...L.T.filter((t,i)=>i!=2),...Object.values(L.R)],L.B)||grpSpots(L.R.more,o.grp,[L.T[0],...Object.values(L.R)],L.B);if(!q)e='no room for the shortcuts'}
       if(e)bad.push(nm()+': '+e)}return{n,bad:bad.slice(0,6),b:bad.length,kmin,zmin}};0`);
   const X = {h: ['drop', 'throw', 'light', 'bind', 'view'], m: ['mview', 'drop', 'roar']}, base = {h: ['use', 'act', 'jump', 'run', 'crouch', 'torch', 'gog'], m: ['use', 'act', 'jump', 'run', 'sight', 'throw']};
+  /* the ones added later: none, or all of them, with every set of the others; and buttons of different sizes */
+  const X2 = {h: ['prone', 'ask', 'dropl'], m: ['map']}, SZ = {use: [26, 30, 1.8], jump: [150, 26, .6], run: [172, 112, 1.6], act: [30, 184, 1.4], throw: [250, 60, .6]};
   const TLY = S.json(`Object.fromEntries(Object.entries(TLY).map(([k,v])=>[k,v[1].pos]))`);
   let tot = 0;
   for (const [a, b] of PH) for (const [W, H] of [[a, b], [b, a]]) {
     const list = [];
-    for (const nt of [0, 1]) for (const r of ['h', 'm']) for (const swap of [false, true]) for (const fixed of [false, true]) for (const size of [.7, 1, 1.22, 1.5]) for (let m = 0; m < 1 << X[r].length; m++) for (const grp of [0, 4]) for (const pos of [{}, ...(m % 7 ? [] : [TLY.close, {use: [140, 160], act: [150, 170], jump: [10, 10], run: [300, 300], crouch: [900, 20]}])]) {
+    for (const nt of [0, 1]) for (const r of ['h', 'm']) for (const swap of [false, true]) for (const fixed of [false, true]) for (const size of [.7, 1, 1.22, 1.5]) for (let m = 0; m < 1 << X[r].length; m++) for (const grp of [0, 4]) for (const pos of [{}, ...(m % 7 ? [] : [TLY.close, {use: [140, 160], act: [150, 170], jump: [10, 10], run: [300, 300], crouch: [900, 20]}, SZ])]) for (const more of m % 3 ? [0] : [0, 1]) {
       const up = H > W, n = nt ? up ? {st: 47, sb: 34, sl: 0, sr: 0} : {st: 0, sb: 21, sl: 47, sr: 47} : {st: 0, sb: 0, sl: 0, sr: 0};
-      list.push({W, H, ...n, hit: min500(W, H) ? 40 : 46, txt: 1.2, mon: r == 'm', swap, fixed, size, grp, pos, ids: [...base[r], ...X[r].filter((x, i) => m >> i & 1), ...(grp ? ['more'] : [])]});
+      list.push({W, H, ...n, hit: min500(W, H) ? 40 : 46, txt: 1.2, mon: r == 'm', swap, fixed, size, grp, pos, ids: [...base[r], ...X[r].filter((x, i) => m >> i & 1), ...(more ? X2[r] : []), ...(grp ? ['more'] : [])]});
     }
     const q = JSON.parse(S.ev(`JSON.stringify(__chk(${JSON.stringify(list)}))`)); tot += q.n;
     ok(!q.b, `${W}x${H}: ${q.n} ways to set it up, smallest button ${q.zmin.toFixed(0)}, shrunk to ${(q.kmin * 100).toFixed(0)}% at most` + (q.b ? ' : ' + q.b + ' bad\n         ' + q.bad.join('\n         ') : ''));
@@ -48,9 +50,11 @@ if (only != 'node') {
     const add=(n,e)=>{if(vis(e)){const r=e.getBoundingClientRect();V.push([n,r.left,r.top,r.right,r.bottom])}};for(const k in TB)add(k,TB[k]);for(const e of document.querySelectorAll('.tfb'))add('fly '+e.dataset.id,e);
     for(const i of['pz','chT','vB','map','mst','gup','gnd','mobj','kitr','tip','mlb','toast','stall','phP'])add(i,$(i));if($('prt').textContent)add('pr',$('pr'));if(+$('msg').style.opacity)add('msg',$('msg'));if(S.stick=='fixed'&&S.vis)add('stk',$('stk'));
     const bad=[];for(let i=0;i<V.length;i++){const a=V[i];if(a[1]<-1||a[2]<-1||a[3]>innerWidth+1||a[4]>innerHeight+1)bad.push(a[0]+' off');for(let j=0;j<i;j++){const q=V[j];if(a[1]<q[3]-1&&a[3]>q[1]+1&&a[2]<q[4]-1&&a[4]>q[2]+1&&!(/pz|chT|vB|map|mst/.test(a[0])&&/pz|chT|vB|map|mst/.test(q[0])&&0))bad.push(a[0]+' on '+q[0])}}return{n:V.length,bad}};0`);
+  const SZP = {use: [26, 30, 1.8], jump: [150, 26, .6], run: [172, 112, 1.6]};
   const WAYS = [
     ['person, plain', {}, 'h', ''], ['person, every button, big', {size: 1.5, x: {drop: 1, throw: 1, light: 1, bind: 1, view: 1}}, 'h', ''], ['person, left-handed, words everywhere', {swap: true, x: {drop: 1, view: 1}}, 'h', 'words'],
     ['person, fixed stick, words, large text', {stick: 'fixed', txt: 2, x: {throw: 1, light: 1}}, 'h', 'words'], ['person, on the ground', {x: {drop: 1, bind: 1}}, 'h', 'down'], ['person, More open', {grp: {on: true, ids: ['gog', 'view', 'drop', 'phone']}}, 'h', 'more'],
+    ['person, each and every button', {x: {drop: 1, throw: 1, light: 1, bind: 1, view: 1, prone: 1, ask: 1, dropl: 1}}, 'h', ''], ['person, buttons of their own sizes', {pos: SZP, posU: SZP}, 'h', ''], ['monster, each and every button', {x: {drop: 1, view: 1, roar: 1, map: 1}}, 'm', ''],
     ['monster, plain', {}, 'm', ''], ['monster, everything, big, words', {size: 1.22, x: {drop: 1, view: 1, roar: 1}}, 'm', 'words'], ['monster, left-handed, More open', {swap: true, x: {roar: 1}, grp: {on: true, ids: ['view', 'sight']}}, 'm', 'more']];
   { /* something to take at your feet: the button lights up, and does not move (it used to jump half its height onto the next one) */
     const q = await E(`G.me=hunters()[0];G.me.state='ok';G.me.use=null;buildTouch();const Y0=TB.act.getBoundingClientRect().top;actI='';const I_=G.items.find(i=>i.k=='torch'||i.k=='rock')||G.items[0];G.me.pos=[...I_.p];G.me.look=0;I_.p=[I_.p[0],I_.p[1],I_.p[2]+.6];TB.act.classList.remove('can');hud(.1);const r={lit:TB.act.classList.contains('can')||TB.act.classList.contains('hot'),d:TB.act.getBoundingClientRect().top-Y0};if(!r.lit){TB.act.classList.add('can')};JSON.stringify(r)`), r = JSON.parse(q);

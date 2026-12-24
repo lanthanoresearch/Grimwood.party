@@ -25,7 +25,7 @@ function loadKind(e) {
   }
   if (IN.uk == 'throw') return 'throw';
   if (IN.uk == 'gun' && IN.touchUse) return 'gun';
-  if ((S.aimToggle ? INM.aim : IN.rmb) && e.tool && e.tool.ammo > 0) return 'aim';
+  if ((ctlOf('aim') ? INM.aim : IN.rmb) && e.tool && e.tool.ammo > 0) return 'aim';
   if (e.use && (IN.d.bind || IN.d.act)) return 'work';
   if ((IN.uk == 'hit' && !e.tool || IN.uk == 'bulb') && !IN.uh) return 'hit';
   return null;
@@ -56,9 +56,9 @@ function cxDown(x, e) {
 }
 /* the thumb moved on its button: turns the view (as it always did) as far as the slide up goes, and arms the cancel */
 function cxMove(x, e, lx, ly) {
-  if (x !== CXL.btn || e.pointerId != CXL.id) { look(e.clientX - lx, e.clientY - ly, .0055); return }
+  if (x !== CXL.btn || e.pointerId != CXL.id) { look(e.clientX - lx, e.clientY - ly, .0055, 'touch'); return }
   const load = !!loadKind(G.me), top = load ? CXL.y0 - CXL.z * CXL_UP : -1e9, y = max(e.clientY, top);
-  look(e.clientX - lx, y - CXL.y, .0055); CXL.y = y;
+  look(e.clientX - lx, y - CXL.y, .0055, 'touch'); CXL.y = y;
   const up = CXL.y0 - e.clientY, side = abs(e.clientX - CXL.x0);
   if (up <= 0) CXL.p0 = IN.pitch;
   const was = CXL.armed; CXL.armed = load && up > CXL.z * CXL_UP * (was ? .75 : 1) && side < up * 1.2 ? 1 : 0;

@@ -79,6 +79,11 @@ resets, and separate touch layouts for upright and sideways with a first editor.
 - Aiming always ends: Run, Cancel, letting go, a hit, a grab, a change of what you hold, a menu, the window left, a controller
   gone. Never by firing or throwing.
 - A new action: a line in `ACTS`, what it does in `actOn` / `actOff`, and a line in `JOBS` if it shares a control.
+- Look speed, up and down, speed while aiming, flip, and hold or tap for run, crouch and aim belong to each device
+  (`S.dv`, `ctlOf` in 81c-device-set.js), as do dead zones, the trigger point and which stick walks. The everyday ones stand on
+  top of each list, the rest under More, and "Back to standard" resets one device.
+- Touch buttons: each may have a size of its own (the third number of its place in `S.pos` / `S.posU`), set by tapping it in the
+  editor (86c-touch-layout.js).
 - Tests: scripts/test-controls.mjs (the screens and every input, in a browser), scripts/test-aim-stop.mjs and
   scripts/test-binds-node.mjs (in Node), scripts/test-any-input.mjs and scripts/test-mouse-touch.mjs (the whole way through the game with
   only a controller, only keys, only a mouse, only a finger).

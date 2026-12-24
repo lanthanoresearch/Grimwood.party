@@ -25,7 +25,7 @@ async function open(phone, kept) {
   await box('jump').click(); await wait(); await p.keyboard.press('Enter'); await ask('Trade places'); ok(await of('kb', 'jump') + await of('kb', 'phone') == 'EnterSpace', 'the other way round too');
   await box('jump').click(); await wait(); await p.keyboard.press('Escape'); ok(await lab('jump') == 'Enter' && await p.isVisible('#set'), 'Esc keeps the old one');
   await p.screenshot({path: out + '/keys.png'});
-  await p.getByRole('button', {name: 'Put back', exact: true}).click(); ok(await lab('jump') == 'Space' && await lab('drop') == 'G' && await lab('phone') == 'Enter', 'Put back: all as the layout has them');
+  await p.locator('.sb button', {hasText: 'Back to standard'}).click(); await p.locator('#dlgR button', {hasText: 'Back to standard'}).click(); ok(await lab('jump') == 'Space' && await lab('drop') == 'G' && await lab('phone') == 'Enter', 'Back to standard: all as the game comes');
   for (const l of ['wasd', 'esdf', 'ijkl', 'arrows']) ok(await E(`S.kbl='${l}';S.kb={};bindSync();ACTS.every(A=>A.job||bindsOf('kb',A.id).every(t=>!bindClash('kb',A.id,t).length))`), 'layout ' + l + ': no key does two things');
   /* the controller */
   await E(`S.kbl='wasd';bindSync();window.__pads=[{connected:true,id:'pad',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}];ctlTab='pad';drawSet();0`);
