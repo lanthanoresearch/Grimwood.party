@@ -461,6 +461,7 @@ function castNight() {
   for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : monName(i, nmAll), skin: i, fc: p ? p.fc : undefined, pap: p ? p.ap : undefined}) }
   /* mid names this one night (used inside the page); code is the game's, the same every night */
   const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: setWake(SET), ents, opt: {...SET.opt}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
+  setup.opt.loot = LOOT_V;   // how the woods are filled, the same on every page (39c-loot)
   pubCast(setup);   // the public game: its own woods, and when it ends (94e-public)
   return {setup, pids};
 }

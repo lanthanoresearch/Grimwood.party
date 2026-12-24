@@ -166,6 +166,7 @@ const flareTxt = it => it.k == 'fshell' ? 'Load the flare gun' : it.k == 'flare'
    with numbers of their own, so that everything else lies exactly where it always lay, on every page. {how many at Normal} */
 const FL_AMT = {fshell: ['na', 6], flare: ['nl', 7]};
 function flareItems(o) {
+  if (lootOn(o)) return;   // there they are among the ammunition and the lights of every place (39c-loot)
   if (!amtOn(o) || o.fg == null) return;   // (a host from before the flares: there are none)
   const S = REGL.filter(r => r.S && rimDist(r.x, r.z) < -40); let id = 47000;
   for (const k in FL_AMT) {

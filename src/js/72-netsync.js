@@ -107,6 +107,7 @@ function nsClean(I) {
 }
 function nsInput(e, m, I) {
   nsClean(I);
+  if (!(m.lt >= LOOT_V)) lootTell();   // an older page: it filled the woods its own way (39c-loot)
   e.vt = isFinite(m.vt) ? clamp(+m.vt, G.t - NS_BACK, G.t) : null;
   const c = +m.c;
   if (!isFinite(c)) { nsUseIn(e, I, m.q); return }   // an older page: as it comes
@@ -501,7 +502,7 @@ function nsSendIn(dt, I) {
 function nsTag(msg) {
   msg.q = ++NSY.q; const t = NSY.ct || 0; NSY.sent.set(NSY.q, t); msg.c = round(t * 1000) / 1000;
   if (NSY.sent.size > 200) for (const k of NSY.sent.keys()) { if (k < NSY.q - 150) NSY.sent.delete(k); else break }
-  msg.vt = round(NSY.rt * 1000) / 1000;
+  msg.vt = round(NSY.rt * 1000) / 1000; msg.lt = LOOT_V;
   return msg;
 }
 /* the server picked us to host: everything waiting is played out, and everyone stands where the newest snapshot had them */

@@ -12,6 +12,7 @@ const NEWS = [
     'Everybody has a flare gun: three shots, very bright, high over the trees. The monster sees them too.',
     'Everybody starts with a hand flare. It burns red for a minute: carry it, drop it or throw it.',
     'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
+    'Every building has something in it now, on tables, shelves, beds and floors. Set to A lot, houses are full of things and there is more out in the forest.',
     'Heat goggles, an old helmet, gloves and boots, and a heat decoy you set up yourself.',
     'A rifle is carried across the body and no longer cuts through arms or legs.'
   ]},
