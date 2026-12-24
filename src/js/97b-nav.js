@@ -9,7 +9,8 @@
 const NV = {mode: '', root: null, last: null, ax: null, hist: [], rep: null, repT: 0, repN: 0, ring: null, raf: 0};
 const NAV_SEL = 'button,input:not([type=hidden]):not([type=file]),select,textarea,a[href],summary,[role=button],[tabindex]:not([tabindex="-1"])';
 /* what belongs to playing, never to a menu */
-const NAV_NOT = '#hud,#touch,#c,#navR,#navH,.tb,.sa,script,style';
+/* (.lza: the arrows and dots beside the pictures of More games; left and right on the pictures do the same, _arrow) */
+const NAV_NOT = '#hud,#touch,#c,#navR,#navH,.tb,.sa,.lza,script,style';
 
 /* ---------- what is on the page ---------- */
 const navShown = e => e.checkVisibility ? e.checkVisibility({visibilityProperty: true, checkVisibilityCSS: true}) : e.getClientRects().length > 0 && getComputedStyle(e).visibility != 'hidden';
