@@ -6,9 +6,20 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-24o', date: '2026-12-24', title: 'Set it up your way', items: [
+  {id: '2026-12-24q', date: '2026-12-24', title: 'Set it up your way', items: [
     'Setting up a game is easier to read: every part is its own card that says what you chose. On a phone, tap one to open it.',
     'No monster, one, two or three of them. And it never sleeps longer than half the night.'
+  ]},
+  {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
+    'Fixed: on many phones the map at the end of a night froze the whole page. Play again and Leave answer at once now, while the map is still being drawn.',
+    'Keep hurting your own people when it clearly is no accident, and they turn on you and beat you down. One stray blow or shot is forgiven, and so is a lot more while the monster is close.',
+    'Hitting with a gun is a real strike with the butt, both hands on it. Nothing you swing goes through your own head any more.',
+    'Click LanTHANZero on the main menu to see more games: Ballpit.Party and VisualSuffering.Party.'
+  ]},
+  {id: '2026-12-24o', date: '2026-12-24', title: 'Hits land right', items: [
+    'Fixed: a teammate you hit could freeze, warp around or vanish. Now they back off, away from you.',
+    'Night vision has no bright spot at all: you see everything evenly, and your own lamp only shows to a monster that sees heat and light.',
+    'Fixed: the view could creep up into a black sky after you were away for a moment.'
   ]},
   {id: '2026-12-24n', date: '2026-12-24', title: 'Pick your night', items: [
     'Escape: choose how far away the flares are, from near to the very edge of the woods.',

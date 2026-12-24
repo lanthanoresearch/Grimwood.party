@@ -245,7 +245,9 @@ function lvClient() {
 /* our person given back: we look where they were looking, so nothing turns under us */
 { const n0 = nsSendIn; nsSendIn = (dt, I) => {
   const me = G.me; LV.fr = performance.now();
-  if (I && me && me.away) { IN.yaw = me.look; IN.pitch = clamp(me.pitch || 0, -1.2, 1.2); I.yaw = IN.yaw; I.pitch = IN.pitch; lvClient() }
+  /* (once, and only the way they face: taking it over again every frame, height and all, walked the view up into the black
+     sky and left it there, owner messages 200, 209) */
+  if (I && me && me.away) { if (!LV.took) { LV.took = 1; IN.yaw = I.yaw = me.look } lvClient() } else LV.took = 0;
   return n0(dt, I);
 } }
 

@@ -764,12 +764,15 @@ function playAgain() {
   meFresh(); LB.in = 1; RS.T = null; RS.hist = false;
   startNight();
 }
-$('bAgain').onclick = () => playAgain();
-$('bLobby').onclick = () => nextNight();
-$('bMenu').onclick = () => {
+/* the way on from the results works whatever else on that page has failed (owner message 216): if it throws itself, to
+   the menu, and if even that fails, the page anew */
+const wayOn = f => () => { try { f() } catch (x) { oops('leaving the results', x); try { RS.hist = false; toMenu() } catch (y) { oops('leaving the results', y); location.reload() } } };
+$('bAgain').onclick = wayOn(() => playAgain());
+$('bLobby').onclick = wayOn(() => nextNight());
+$('bMenu').onclick = wayOn(() => {
   if (RS.hist) { RS.hist = false; menuScene(); openHist(); return }
-  if (!LB.solo && LB.code && !LB.gone) askLeave(leaveGame); else toMenu();
-};
+  if (!LB.solo && LB.code && !LB.gone) askLeave(wayOn(leaveGame)); else toMenu();
+});
 
 /* ---------- leaving a game ----------
    Leave (or Back) in a game asks first. With other real people still in it, the game goes on for them (someone

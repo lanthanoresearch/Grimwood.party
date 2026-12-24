@@ -54,6 +54,10 @@ you can kind of hover around them and view them and stuff like that, and it's re
   fades (30-render `uSee`, `seePlant`): plants between the lens and them, a post, and in flight the roof and walls of their house. Morning water is clear (33-water `uClr`).
 - The heading's height is measured (`endHead`), also unseen during the sunrise, and the map keeps out of it; the date takes the longest form that fits its line.
 - Torn in half: 41-ragdoll `ragPart` slides the lower half out from under the chest; the two halves are drawn apart (13-charshader `uTorn`).
+- It never goes dead (owner messages 214, 216): whatever comes into the map is checked first (92b `nmClean`: places that are not numbers or far outside the world once made the
+  land kilometres wide and the page hang); everything made behind the map is made in turns, never while a finger is on the page (92e `ENHAND`, `endTurn`, `endSpent`); nothing under
+  the map is worked out or drawn (`endHidden`, `endStill`, `endQuiet`); an exception gives up the view, not the screen (`endStage`, `endHome`); Play again and Leave work whatever fails
+  (94 `wayOn`); a flight goes by the clock, not by the frame. `scripts/test-end-freeze.mjs` proves it, `scripts/probe-end-freeze.mjs` measures it on a slowed page.
 - Tests: `scripts/test-end-night.mjs` (Node, 20 nights), `scripts/test-end-ui.mjs` (mouse, keys, touch, controller, calm), pictures: `scripts/shots-end-night.mjs`.
 
 ## With the edge of the world and the weather

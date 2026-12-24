@@ -1,5 +1,8 @@
 # Asset credits
 
+## assets/games/*.webp
+Pictures of LanTHANZero's own other games, Ballpit.Party and VisualSuffering.Party, from their own sites.
+
 ## assets/models/wild.bin
 The wild animals. Made for this game by `scripts/wildlife/bake.mjs` (distance fields along our own skeletons); no outside assets.
 
