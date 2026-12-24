@@ -23,7 +23,7 @@ const LOOK_FALLBACK = [
   {k: 'sg', name: 'Power items', group: 'head', type: 'gear', pow: 1, opts: APN.sg, list: [0, 2], cam: 'face'},
   {k: 'tc', name: 'Hat colour', group: 'head', type: 'colour', opts: CLOTH, cam: 'face', when: ap => ap.hat > 0},
   {k: 'f', name: 'On your face', group: 'mask', type: 'gear', opts: APN.f, list: [0, 5, 6, 7, 1, 8, 2, 3, 4, 9], cam: 'face'},
-  {k: 'fg', name: 'Power items: goggles', group: 'mask', type: 'gear', pow: 1, opts: APN.fg, cam: 'face'},
+  {k: 'fg', name: 'Power items', group: 'mask', type: 'gear', pow: 1, opts: APN.fg, cam: 'face'},
   {k: 'sc', name: 'Round your neck', group: 'mask', type: 'gear', opts: APN.sc, cam: 'face'},
   {k: 'bc', name: 'Scarf and bandana colour', group: 'mask', type: 'colour', opts: CLOTH, cam: 'face'},
   {k: 'top', name: 'Shirt', group: 'top', type: 'gear', opts: APN.top, cam: 'body'},
