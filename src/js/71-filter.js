@@ -1,9 +1,9 @@
 /* ===== Text limits and the family-friendly display filter =====
    limitText(s, n): what any typed text is cut down to before it is sent, shown or stored: no control or
    zero-width characters, runs of whitespace collapsed, trimmed, at most n characters.
-   cleanText(s): what other people's text looks like on YOUR screen. With family-friendly mode on (S.ff, on
-   unless turned off) slurs, hate terms and strong profanity are shown as dashes. Nothing is ever blocked
-   from being sent: the filter only changes what the viewer sees.
+   cleanText(s): what other people's names look like on YOUR screen, cleanChat(s) what they write in chat: two switches
+   (S.ff and S.ffc, owner msg 151), both on unless turned off. With one on, strong profanity shows as dashes; slurs and
+   hate terms show as dashes for everybody, always. The filter only changes what the viewer sees, not what is sent.
    Detection sees through letter/number swaps, repeats, separators between letters, Unicode look-alikes,
    accents, full-width letters and zero-width characters, and finds words inside other words, with an
    allowlist of innocent words that contain a blocked fragment (the Scunthorpe problem).
@@ -39,12 +39,14 @@ const FF_LEET = {'0': 'o', '1': 'i', '2': 'z', '3': 'e', '4': 'a', '5': 's', '6'
 const FF_CLS = {i: '[il]', l: '[li]', u: '[uv]', v: '[vu]'};
 const ffPat = w => w.split('').map(c => (FF_CLS[c] || c) + '+').join('');
 const FF_SUFFIX = /^(s|es|z|ed|d|ing|in|er|ers|y|ie|ies|ish|ty|o|os)?$/;
+/* where the slurs and hate terms are in the list (the rest is swearing): those stay hidden with the switches off */
+const FF_HATE = [33, 71, 80];
 let FF_LISTS = null;
 function ffLists() {
   if (FF_LISTS) return FF_LISTS;
   const dec = b => (typeof atob == 'function' ? atob(b) : Buffer.from(b, 'base64').toString()).split(',').filter(Boolean);
   FF_LISTS = {
-    block: dec(FF_BLOCK).map(w => { const word = w.endsWith('='); const k = w.replace('=', ''); return {k, word, re: new RegExp(ffPat(k), 'y')} }),
+    block: dec(FF_BLOCK).map((w, i) => { const word = w.endsWith('='); const k = w.replace('=', ''); return {k, word, hate: i < FF_HATE[0] || i >= FF_HATE[1] && i < FF_HATE[2], re: new RegExp(ffPat(k), 'y')} }),
     allow: dec(FF_ALLOW).map(k => new RegExp(k.split('').map(c => c + '+').join(''), 'g')),
   };
   return FF_LISTS;
@@ -72,13 +74,14 @@ function ffSkeleton(chars) {
   return {sk, at, tok};
 }
 /* the bare filter, always on; returns the text with each offending span replaced by dashes */
-function ffFilter(s) {
+function ffFilter(s, hateOnly) {
   const chars = Array.from(String(s ?? ''));
   if (!chars.length) return '';
   const {sk, at, tok} = ffSkeleton(chars), L = ffLists(), n = sk.length, hit = new Uint8Array(chars.length);
   const tokStart = i => i == 0 || tok[i - 1] != tok[i];
   const mark = (a, b) => { for (let i = at[a]; i <= at[b]; i++) hit[i] = 1 };
   for (const e of L.block) {
+    if (hateOnly && !e.hate) continue;
     for (let i = 0; i < n; i++) {
       e.re.lastIndex = i; const m = e.re.exec(sk); if (!m) continue;
       let b2; const a = i, b = i + m[0].length - 1, one = tok[a] == tok[b];
@@ -109,7 +112,10 @@ function ffFilter(s) {
 }
 /* other people's text as you should see it */
 const familyOn = () => typeof S == 'undefined' || !S || S.ff !== false;
-function cleanText(s, n = 200) { const t = limitText(s, n); return familyOn() ? ffFilter(t) : t }
+function cleanText(s, n = 200) { const t = limitText(s, n); return ffFilter(t, !familyOn()) }
+/* chat has a switch of its own; whoever had the one old switch off keeps both off (80-settings) */
+const chatCleanOn = () => typeof S == 'undefined' || !S || (S.ffc ?? S.ff) !== false;
+function cleanChat(s, n = 200) { const t = limitText(s, n); return ffFilter(t, !chatCleanOn()) }
 const cleanName = s => cleanText(s, NAME_MAX), cleanTitle = s => cleanText(s, TITLE_MAX);
 
 /* ===== Personal details never go out in chat (owner msg 87) =====

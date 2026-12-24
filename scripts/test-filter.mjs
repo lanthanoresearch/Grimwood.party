@@ -83,8 +83,17 @@ for (const w of ['Scunthorpe', 'Cockpit', 'peacock', 'Hancock', 'cocktail', 'Coc
 
 /* --- setting --- */
 const ctx2 = vm.createContext({atob, Buffer, S: {ff: false}});
-const F2 = vm.runInContext(src + '\n;({cleanText})', ctx2);
+const F2 = vm.runInContext(src + '\n;({cleanText, cleanChat, cleanName})', ctx2);
 eq(F2.cleanText(' ' + r('shpx') + '\u200B '), r('shpx'), 'family-friendly off: only limits apply');
+eq(F2.cleanText(r('xvxr') + ' x'), '---- x', 'hate speech stays hidden with the switch off');
+/* names and chat have a switch each (owner msg 151) */
+ctx2.S = {ff: true, ffc: false};
+eq(F2.cleanChat(r('shpx')), r('shpx'), 'Clean up chat off: swearing in chat shows');
+eq(F2.cleanChat(r('xvxr')), '----', 'Clean up chat off: hate speech still does not');
+eq(F2.cleanName(r('shpx')), '----', 'names keep their own switch');
+ctx2.S = {ff: false, ffc: true};
+eq(F2.cleanChat(r('shpx')), '----', 'Clean up chat on: swearing in chat shows as dashes');
+eq(F2.cleanName(r('shpx')), r('shpx'), 'names off: as written');
 eq(F.cleanText(r('shpx')), '----', 'family-friendly on by default');
 
 /* --- personal details are never sent (piiFind: chat and friend messages, page and server) --- */

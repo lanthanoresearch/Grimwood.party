@@ -32,7 +32,7 @@ const chpOpen = (tab, id, open) => {
      game code on the pause screen, with the buttons on the results), never over its controls */
   const D = mk('div', 'chDock', 'chdock'); D.hidden = true;
   const B = el('button', 'sm ico chopen'); B.id = 'chB'; B.innerHTML = svg('chat') + '<span>Chat</span><i class="badge" id="chBn" hidden></i>'; B.setAttribute('aria-label', 'Chat');
-  B.onclick = () => chpShow(chatGame() ? 'game' : 'friends');
+  B.onclick = () => chpShow(!textOn() ? 'voice' : chatGame() ? 'game' : 'friends');
   const M = el('button', 'sm ico vm'); M.id = 'vM'; M.innerHTML = svg('mic') + '<span>Hold to talk</span>'; M.hidden = true;
   D.append(B, M);
   const T = mk('button', 'chT', 'ic cht', svg('chat') + '<kbd id="chTk" hidden></kbd><i class="badge" id="chTn" hidden></i>'); T.hidden = true; T.setAttribute('aria-label', 'Chat');
@@ -70,8 +70,9 @@ function chpTabs() {
   const T = $('chPT'); T.textContent = '';
   const n = {game: CHAT.unread, friends: dmUnreadN(), voice: 0};
   /* out of a game there is only Friends (and the game tab while its last lines are still there) */
-  const tabs = chatGame() || CHAT.L.length ? [['game', 'This game', 'chat'], ['friends', 'Friends', 'friends'], ['voice', ...chpPplTab()]] : [['friends', 'Friends', 'friends']];
-  if (!tabs.some(t => t[0] == CHP.tab)) { CHP.tab = 'friends' }
+  /* with text chat off (96f-chat-off) only the people here, and their voices */
+  const tabs = !textOn() ? [['voice', ...chpPplTab()]] : chatGame() || CHAT.L.length ? [['game', 'This game', 'chat'], ['friends', 'Friends', 'friends'], ['voice', ...chpPplTab()]] : [['friends', 'Friends', 'friends']];
+  if (!tabs.some(t => t[0] == CHP.tab)) { CHP.tab = tabs[0][0] }
   for (const [v, t, ic] of tabs) {
     const b = el('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', CHP.tab == v); b.innerHTML = svg(ic); b.append(el('span', null, t));
     if (n[v]) { const i = el('i', 'badge', String(n[v])); b.append(i) }
@@ -80,8 +81,8 @@ function chpTabs() {
     T.append(b);
   }
 }
-/* the third tab: Voice for adults; People for everyone else (no voice for them, but mute, block and report) */
-const chpPplTab = () => ageState() == 'a' ? ['Voice', 'mic'] : ['People', 'user'];
+/* the third tab: Voice for adults with voices on; People for everyone else (no voice for them, but mute, block and report) */
+const chpPplTab = () => ageState() == 'a' && voicesOn() ? ['Voice', 'mic'] : ['People', 'user'];
 function chpDraw(focus) {
   const B = $('chPB'); if (!B || $('chP').hidden) return;
   chpTabs();
@@ -124,7 +125,7 @@ function chpGame(B) {
     last = l.id;
     r.append(el('p', null, chatText(l)));
     if (l.st == 'err') r.append(el('small', null, l.err || 'Not sent.'));
-    else if (l.me && l.st == 'ok' && l.got === 0) r.append(el('small', 'dim', 'Nobody else here can read game chat right now.'));
+    else if (l.me && l.st == 'ok' && (l.got === 0 || allTextOff() && l === CHAT.L[CHAT.L.length - 1])) r.append(el('small', 'dim', 'Nobody else here can read game chat right now.'));
     if (!l.me) r.oncontextmenu = e => { e.preventDefault(); chpPerson(l.id) };
     log.append(r);
   }
@@ -151,7 +152,7 @@ function chpFriends(B) {
     const last = dmLast(f.id), u = DM.unread[f.id] || 0;
     const r = el('button', 'chfr' + (u ? ' unread' : '')); r.dataset.k = 'f' + f.id;
     const av = portEl(f.ap, {w: 40, h: 40, frame: 'bust'}, 'av'); av.append(el('i', 'dot ' + (f.st || 'off')));
-    const t = el('div', 'chfrt'); t.append(el('b', null, cleanName(f.name) || 'No name'), el('span', null, last ? (last.me ? 'You: ' : '') + (last.me ? last.x : cleanText(last.x, 60)) : presTxt(f)));
+    const t = el('div', 'chfrt'); t.append(el('b', null, cleanName(f.name) || 'No name'), el('span', null, last ? (last.me ? 'You: ' : '') + (last.me ? last.x : cleanChat(last.x, 60)) : presTxt(f)));
     r.append(av, t); if (u) r.append(el('i', 'badge', String(u))); else if (last) r.append(el('time', null, chTime(last.at)));
     r.onclick = () => { CHP.thread = f.id; dmRead(f.id); chpDraw(true) };
     L.append(r);
@@ -174,11 +175,13 @@ function chpThread(B, id) {
   for (const l of T) {
     const d = new Date(l.at).toDateString(); if (d != day) { day = d; log.append(el('p', 'chday', new Date(l.at).toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'}))) }
     const r = el('div', 'chb' + (l.me ? ' me' : '') + (l.bad ? ' badm' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
-    r.append(el('p', null, l.me ? l.x : cleanText(l.x, DM_MAX)));
+    r.append(el('p', null, l.me ? l.x : cleanChat(l.x, DM_MAX)));
     r.append(el('time', null, chTime(l.at) + (l.me ? l.st == 'wait' ? ' · waiting for them' : l.st == 'send' ? ' · sending' : '' : '')));
     if (l.st == 'err') r.append(el('small', null, l.err || 'Not sent.'));
     log.append(r);
   }
+  /* they turned text chat off: said plainly, it is no fault (96f-chat-off) */
+  if (DM.off[id]) log.append(el('p', 'chempty', (cleanName(f && f.name) || 'Your friend') + ' has text chat off right now. They can read this when they turn it on.'));
   B.append(log);
   const why = dmWhy(f);
   if (why) B.append(chpNote(why)); else B.append(chpComposer('d' + id, 'Message ' + (cleanName(f.name) || 'your friend'), DM_MAX, t => dmSend(id, t), () => dmTypingSay(id)));
@@ -193,8 +196,8 @@ function chpVoice(B) {
   else {
     const seg = (label, opts, val, on) => { const s = el('div', 'seg chseg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', label); for (const [v, t] of opts) { const b = el('button', null, t); b.setAttribute('aria-pressed', v === val); b.onclick = () => { on(v); chpDraw() }; s.append(b) } return s };
     const row = (label, c) => { const r = el('div', 'chvr'); r.append(el('span', null, label), c); return r };
-    me.append(row('Voice chat', seg('Voice chat', [[1, 'On'], [0, 'Off']], vcs('voice') ? 1 : 0, v => vcSet('voice', v))));
-    if (vcs('voice')) {
+    me.append(row('Voices', seg('Voices', [[1, 'On'], [0, 'Off']], voicesOn() ? 1 : 0, v => voicesSet(v))));
+    if (voicesOn()) {
       me.append(row('Talk', seg('Talk', VMODES, vcs('mode'), v => { vModeSet(v); if (v == 'open' && VC.live) vMic() })));
       me.append(row('Your voice', seg('Your voice', [['off', 'No change'], ['m', 'Male'], ['f', 'Female']], vcs('mask'), v => vMaskSet(v))));
       const st = el('p', 'chvst');
@@ -215,12 +218,12 @@ function chpVoice(B) {
   /* a connection that would not come up, and why */
   const bad = P.map(p => vFailWhy(p.id)).filter(Boolean);
   if (VC.live && bad.length) B.append(chpNote(bad[0]));
-  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and nobody talks once they are dead. Voice goes straight between players, encrypted.'));
+  if (a == 'a' && voicesOn()) B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and nobody talks once they are dead. Voice goes straight between players, encrypted.'));
 }
 function chpPersonRow(id) {
   const w = chatWho(id), P = VC.peers.get(id), vs = VC.vs[id] || {};
-  /* no voice or game chat (under 18, or not answered): only what helps, Block and Report, in plain sight */
-  if (ageState() != 'a') {
+  /* no voice or game chat (under 18, not answered, or both turned off): only what helps, Block and Report, in plain sight */
+  if (ageState() != 'a' || !voicesOn() && !gameTextOn()) {
     const r = el('div', 'chpr min'), n = el('div', 'chprn'), rel = w.fc ? frRel(w.fc) : '';
     n.append(el('b', null, w.name)); if (rel == 'friend') n.append(el('span', null, 'Friend'));
     const bl = frBtn('Block', 'sm', () => chpBlock(id), 'block', 'Block ' + w.name), rp = frBtn('Report', 'sm', () => chpReport(id), 'flag', 'Report ' + w.name);
@@ -228,7 +231,7 @@ function chpPersonRow(id) {
     r.append(n, bl, rp); return r;
   }
   const r = el('div', 'chpr' + (P && P.talk ? ' talk' : ''));
-  const st = !VC.live ? '' : P && P.pc.connectionState == 'connected' ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Out of earshot' : 'Voice connected') : vs.on ? VC.fail[id] ? 'Could not connect, trying again' : 'Connecting...' : 'Voice off';
+  const st = hasOff(id) ? hasOff(id) : !VC.live ? '' : P && P.pc.connectionState == 'connected' ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Out of earshot' : 'Voice connected') : vs.on ? VC.fail[id] ? 'Could not connect, trying again' : 'Connecting...' : 'Voice off';
   const n = el('div', 'chprn'); n.append(el('b', null, w.name), el('span', null, [st, pplGet(id, 'mc') ? 'chat muted' : ''].filter(Boolean).join(' · ')));
   const mv = !!pplGet(id, 'mv'), mc = !!pplGet(id, 'mc');
   const vb = frBtn('', 'ic1' + (mv ? ' on' : ''), () => { pplSet(id, 'mv', mv ? 0 : 1); pplSet(id, 'n', w.name); vSendAll(); chpDraw() }, mv ? 'spkx' : 'spk', (mv ? 'Unmute ' : 'Mute ') + w.name + '\'s voice');
@@ -237,7 +240,8 @@ function chpPersonRow(id) {
   vb.dataset.k = 'v' + id; cb.dataset.k = 'c' + id; mo.dataset.k = 'm' + id;
   const sl = el('input', 'chvol'); sl.type = 'range'; sl.min = 0; sl.max = 2; sl.step = .05; sl.value = pplGet(id, 'vol') ?? 1; sl.setAttribute('aria-label', w.name + ' volume'); sl.disabled = mv || !VC.live; sl.dataset.k = 's' + id;
   sl.oninput = () => { pplSet(id, 'vol', +sl.value); pplSet(id, 'n', w.name) };
-  r.append(n, sl, vb, cb, mo);
+  /* only what there is something to mute of */
+  r.append(n); if (voicesOn()) r.append(sl, vb); if (gameTextOn()) r.append(cb); r.append(mo);
   return r;
 }
 /* one person's menu: add friend, block, report */
@@ -245,11 +249,11 @@ function chpPerson(id) {
   const w = chatWho(id), rel = w.fc ? frRel(w.fc) : '';
   const btns = [];
   if (w.fc && rel != 'friend' && rel != 'out' && Net.kind == 'online') btns.push(['Add friend', 'sm', () => frAddFc(w.fc, w.name)]);
-  if (w.fc && rel == 'friend') { const f = frByFc(w.fc); if (f) btns.push(['Message', 'sm', () => chpShow('dm', f.id)]) }
+  if (textOn() && w.fc && rel == 'friend') { const f = frByFc(w.fc); if (f) btns.push(['Message', 'sm', () => chpShow('dm', f.id)]) }
   btns.push(['Block', 'sm', () => setTimeout(() => chpBlock(id), 30)]);
   btns.push(['Report', 'sm', () => setTimeout(() => chpReport(id), 30)]);
   btns.push(['Close', 'txt']);
-  dlgOpen({title: w.name, text: 'Mute their voice or their chat with the buttons in the list. Blocking also stops them reaching you in any game, and ends a friendship.', buttons: btns, cls: 'ask frm'});
+  dlgOpen({title: w.name, text: (voicesOn() || gameTextOn() ? 'Mute them with the buttons in the list. ' : '') + 'Blocking also stops them reaching you in any game, and ends a friendship.', buttons: btns, cls: 'ask frm'});
 }
 function chpBlock(id) {
   const w = chatWho(id);
@@ -293,6 +297,9 @@ function chatButtons() {
     D.dataset.at = scr || 'menu';
   }
   $('chBn').textContent = n; $('chBn').hidden = !n;
+  /* with text chat off it is no chat button: it opens the people here (their voices, block, report) */
+  const bt = textOn() ? 'Chat' : 'People';
+  if (B.dataset.t != bt) { B.dataset.t = bt; B.querySelector('svg').outerHTML = svg(textOn() ? 'chat' : 'user'); B.querySelector('span').textContent = bt; B.setAttribute('aria-label', bt) }
   M.hidden = !VC.live || !game; M.classList.toggle('open', vcs('mode') == 'open');
   const play = !chatDead() && typeof playing == 'function' && playing() && !paused && $('pause').hidden;
   /* in a night: always there on a touch screen; with a keyboard or a controller it shows while something new waits,
@@ -351,7 +358,7 @@ function chatAgeChanged() {
 
 /* ---------- Settings > Voice and chat ---------- */
 SETTABS.splice(SETTABS.findIndex(t => t[0] == 'notify'), 0, ['voice', 'Voice and chat', 'mic']);
-SETHINT.voice = 'Text chat, voice chat, how your voice sounds, and who you hear.';
+SETHINT.voice = 'Text chat and voices, for this device. Turn either off and there is nothing at all of it.';
 let vKeyCap = false;
 /* a button that shows a key and takes the next one you press (vKeyCap: which one waits) */
 function keyCapBtn(which, now) {
@@ -360,23 +367,25 @@ function keyCapBtn(which, now) {
 function drawVoiceSet(p) {
   const a = ageState(), sv = (k) => v => { vcSet(k, v) };
   const lock = a != 'a';
+  p.append(bigSwitches());   // off is off, whatever the age (96f-chat-off)
   const ageTxt = a == 'a' ? '18 or older' : a == 'm' ? 'Under 18 until ' + ageDay(AGE.at) : 'Not answered yet';
   const ageRow = setRow('Your age', el('b', 'chage', ageTxt), a == 'm' ? 'Voice chat and chat with people who are not your friends stay off until then. Messages with friends work.' : a == 'a' ? 'You can chat and talk with everyone in your games.' : 'Chat and voice with other players wait for this answer.');
   p.append(setHead('Age'), ageRow);
   if (!a) p.append(btnCtl('Are you 18 or older?', 'Answer', () => ageAsk(() => drawSet()), 'Asked once. Only the answer is kept (for under 18, the day you turn 18).'));
   if (a == 'a') p.append(btnCtl('I am under 18', 'Change', () => ageBirthday(() => drawSet()), 'If you answered wrongly. This can only be undone on your 18th birthday.'));
+  if (textOn()) {
   p.append(setHead('Text chat'));
   if (lock) p.append(setNote(a == 'm' ? 'Game chat is for players 18 and over.' : 'Game chat waits for the age question.'));
   else p.append(togCtl('Game chat', !!vcs('chat'), sv('chat'), 'Chat with everyone in your game. It is never stored, and it is gone when the game ends.'),
     togCtl('Show new messages during a night', !!vcs('pop'), sv('pop')),
     togCtl('Show new messages in the lobby', !!vcs('feed'), sv('feed')),
     setRow('Phone key', keyCapBtn('ckey', chatKey), 'Takes out your phone during a night. On a touch screen: the chat button. On a controller: ' + padName(padMap().phone) + '.'));
-  p.append(togCtl('Messages from friends', !!vcs('dm'), sv('dm'), 'End-to-end encrypted conversations with your friends, in or out of a game.'));
-  p.append(setHead('Voice chat'));
-  if (lock) p.append(setNote(a == 'm' ? 'Voice chat is for players 18 and over.' : 'Voice chat waits for the age question.'));
+  p.append(togCtl('Messages from friends', !!vcs('dm'), sv('dm'), 'End-to-end encrypted conversations with your friends, in or out of a game.'), cleanChatCtl());
+  }
+  if (voicesOn()) p.append(setHead('Voices'));
+  if (!voicesOn()); else if (lock) p.append(setNote(a == 'm' ? 'Voice chat is for players 18 and over.' : 'Voice chat waits for the age question.'));
   else {
-    p.append(togCtl('Voice chat', !!vcs('voice'), sv('voice'), 'Hear the people near you in the woods, and talk to them.'));
-    if (vcs('voice')) {
+    {
       p.append(segCtl('How you talk', VMODES, vcs('mode'), vModeSet, 'Hold: you are heard while you hold the key or the mic button. Tap: once to start, once more to stop. The microphone is off in between. Open mic: it stays on, and you are heard whenever you speak.'));
       p.append(setRow('Talk key', keyCapBtn('key', pttKey), 'On a phone, use the mic button.'));
       if (vcs('mode') == 'open') p.append(sldCtl('Open mic sensitivity', 0, 1, .05, vcs('sens'), sv('sens'), null, 'Higher picks up quieter speech; lower ignores more of the room.'));
@@ -393,7 +402,7 @@ function drawVoiceSet(p) {
     p.append(setHead('Muted'));
     for (const [k, o] of M.slice(0, 30)) p.append(btnCtl(cleanName(o.n || '') || (k[0] == 'f' ? 'Friend code ' + fmtFc(k.slice(1)) : 'Someone'), 'Unmute', () => { delete PPL.m[k]; store.set('ppl', PPL.m); vSendAll(); drawSet() }, [o.mv ? 'voice muted' : '', o.mc ? 'chat hidden' : ''].filter(Boolean).join(', ')));
   }
-  p.append(setNote('Text in game chat and messages never includes phone numbers, emails, addresses or links: they are blocked before sending. Block or report anyone who makes you uncomfortable: open Chat in a game, then tap their name or use the ' + chpPplTab()[0] + ' tab. They are not told.'));
+  p.append(setNote('Text in game chat and messages never includes phone numbers, emails, addresses or links: they are blocked before sending. Block or report anyone who makes you uncomfortable: open ' + (textOn() ? 'Chat' : 'People') + ' in a game, then tap their name or use the ' + chpPplTab()[0] + ' tab. They are not told.'));
 }
 addEventListener('keydown', e => { if (!vKeyCap) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code != 'Escape') { if (Object.values(S.keys).includes(e.code)) toast(keyName(e.code) + ' is already used by the game.', 3); else if (e.code == (vKeyCap == 'key' ? chatKey : pttKey)()) toast(keyName(e.code) + ' is already used for ' + (vKeyCap == 'key' ? 'the phone.' : 'push to talk.'), 3); else vcSet(vKeyCap, e.code) } vKeyCap = false; drawSet() }, true);
 /* speak for three seconds, then hear yourself (masked) as the others will */

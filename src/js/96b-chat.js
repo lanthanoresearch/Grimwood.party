@@ -14,9 +14,12 @@
    - In a night the chat is a worn old phone in your hand (96h-phone); in the menus of a game, the panel (96f).
    - On screen: a few faint lines at the lower left that fade away (no box over the game), the chat panel (96f)
      for the whole conversation, and on a keyboard Enter for a quick line without stopping. */
-const VC0 = {chat: 1, feed: 1, pop: 0, dm: 1, voice: 1, mode: 'ptt', key: '', ckey: '', sens: .5, vol: 1, mask: 'off', lobby: 1, ec: 1};
+const VC0 = {text: 1, chat: 1, feed: 1, pop: 0, dm: 1, voice: 1, mode: 'ptt', key: '', ckey: '', sens: .5, vol: 1, mask: 'off', lobby: 1, ec: 1};
 const vcs = k => (S.vc && typeof S.vc == 'object' && k in S.vc ? S.vc : VC0)[k];
 function vcSet(k, v) { S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), [k]: v}; saveAll() }
+/* the two switches (96f-chat-off): Text chat (chat is the game's part of it, dm the friends') and Voices */
+const textOn = () => !!vcs('text'), voicesOn = () => !!vcs('voice');
+const gameTextOn = () => textOn() && !!vcs('chat'), dmOn = () => textOn() && !!vcs('dm');
 const CHAT = {code: '', L: [], unread: 0, seq: 0, quick: false, err: ''};
 /* the game I am in with other people (not alone, not offline) */
 const chatGame = () => Net.kind == 'online' && !LB.solo && LB.code && (LB.host || LB.in) && Net.room == LB.code ? LB.code : '';
@@ -62,6 +65,7 @@ const CHAT_OUT = 'You can talk again when the night is over.';
 function chatWhy() {
   if (!chatGame()) return 'Chat is for games with other people.';
   if (chatMon()) return 'Monsters do not talk. Your roar is your only voice tonight.';
+  if (!textOn()) return 'Text chat is off in Settings.';
   const a = ageState();
   if (a == 'm') return 'Game chat is for players 18 and over. You can message your friends.';
   if (!a) return 'Answer one question first: are you 18 or older?';
@@ -95,7 +99,7 @@ Net.on.chat = m => {
     if (m.ok) { l.st = 'ok'; l.got = m.got } else { l.st = 'err'; l.err = m.err == 'pii' && m.k ? 'Not sent: that looks like ' + (PII_WHY[m.k] || 'personal details') + '.' : CHAT_ERR[m.err] || 'Not sent.' }
     chatChanged(); return;
   }
-  if (m.code != chatGame() || ageState() != 'a' || !vcs('chat') || chatMon()) return;
+  if (m.code != chatGame() || ageState() != 'a' || !gameTextOn() || chatMon()) return;
   if (pplGet(m.from, 'mc')) return;
   const w = chatWho(m.from);
   chatAdd({id: m.from, name: w.name, fc: w.fc, x: limitText(m.x, CHAT_MAX), k: 'all', at: Date.now()});
@@ -113,8 +117,8 @@ setInterval(() => {
 }, 400);
 /* something changed: redraw what shows it */
 function chatChanged() { if (typeof chpDraw == 'function' && chpOpen()) chpDraw(); if (typeof phDraw == 'function') phDraw(); chatButtons() }
-/* lines as other people see them: their text through your family-friendly filter */
-const chatText = l => l.me ? l.x : cleanText(l.x, CHAT_MAX);
+/* lines as other people see them: their text cleaned up, unless you turned that off (S.ffc) */
+const chatText = l => l.me ? l.x : cleanChat(l.x, CHAT_MAX);
 
 /* ---------- the fading lines at the lower left ---------- */
 {
@@ -156,7 +160,7 @@ const chatKey = () => vcs('ckey') || (Object.values(S.keys).includes('Enter') ? 
 addEventListener('keydown', e => {
   if (e.code != chatKey() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return;
-  if (typeof playing != 'function' || !playing() || paused || uiBlocked() || CHAT.quick || !chatGame()) return;
+  if (typeof playing != 'function' || !playing() || paused || uiBlocked() || CHAT.quick || !chatGame() || !textOn()) return;
   e.preventDefault(); e.stopImmediatePropagation();
   /* in a night: the phone in your hand (96h); a second press while it is held types */
   if (typeof phOpen == 'function' && chatNight()) phOpen('type'); else chatQuick(true);

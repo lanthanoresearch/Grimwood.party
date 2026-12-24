@@ -67,3 +67,14 @@ than in the other modes. With "No guns" its life is the usual one. The guns them
 
 Found while measuring, and fixed on its own: a person hit by a friend's shot froze for the rest of the night (a direction was never set),
 and the monster beside them froze too.
+
+### Chat and voices off (`src/js/96f-chat-off.js`, `scripts/test-chat-off.mjs`)
+- `S.vc.text` and `S.vc.voice` (this device only) are the two switches; everything asks `textOn()`, `gameTextOn()`, `dmOn()`, `voicesOn()` (96b).
+  `S.vc.chat` (game chat) and `S.vc.dm` (messages from friends) stay as finer choices under Text chat.
+- Off is at once: lines on the screen, the phone, the chat window, a card about a message; voice links, the microphone.
+- A friend's message that comes in meanwhile is not lost (the server gives each only once): it is kept, unread and unseen, for the day text
+  chat is on again, and the friend reads "has text chat off right now" in the conversation.
+- In a game the others see "Text chat off", "Voices off" or "Chat and voices off" at your name in the list (`vs` with `xo`, `vo`).
+- With text chat off the button in the lobby and on the pause screen is **People**, not Chat: blocking and reporting stay in reach.
+- `S.ff` is names, `S.ffc` is chat (`cleanChat`); an old `S.ff` off gives both off, once. Slurs and hate terms stay dashes for everybody,
+  with either switch off (`FF_HATE` in 71-filter).

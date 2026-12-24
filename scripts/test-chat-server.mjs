@@ -29,7 +29,7 @@ writeFileSync(join(DATA, 'accounts.json'), JSON.stringify({byId: {ugrown: {id: '
 const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: DATA,
   GW_TURN_SECRET: 'test-secret', GW_TURN_URLS: 'turn:turn.example:3478?transport=udp,turns:turn.example:5349?transport=tcp'}, stdio: ['ignore', 'pipe', 'pipe']});
 let slog = ''; srv.stdout.on('data', d => slog += d); srv.stderr.on('data', d => slog += d);
-for (let i = 0; i < 100 && !slog.includes('server on'); i++) await new Promise(r => setTimeout(r, 100));
+for (let i = 0; i < 400 && !slog.includes('server on'); i++) await new Promise(r => setTimeout(r, 100));
 let fails = 0;
 const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -189,6 +189,9 @@ try {
   r = await Y.wait('dm', m => m.op == 'msg'); ok(r && r.f == X.me.id && JSON.stringify(r.box) == JSON.stringify(box), 'a sealed friend message arrives exactly as sent');
   r = await X.wait('dm', m => m.op == 'send'); ok(r && r.ok && r.live == 1, 'the sender hears it was delivered');
   Z.send('dm', {op: 'send', id: Y.me.id, n: 'z1', box}); r = await Z.wait('dm', m => m.op == 'send'); ok(r && r.err == 'friend', 'messages only between friends');
+  /* text chat turned off on Y's page: the friend who wrote is told; a stranger cannot say so */
+  Y.send('dm', {op: 'off', id: X.me.id}); r = await X.wait('dm', m => m.op == 'off'); ok(r && r.f == Y.me.id, 'a friend with text chat off says so to the one who wrote');
+  Z.send('dm', {op: 'off', id: Y.me.id}); r = await Y.wait('dm', m => m.op == 'off', 500).catch(() => null); ok(!r, 'only friends can say it');
   X.send('dm', {op: 'send', id: Y.me.id, n: 'big', box: {c: 'x'.repeat(7000)}}); r = await X.wait('dm', m => m.op == 'send'); ok(r && r.err == 'big', 'oversized boxes are refused');
   /* Y goes away; the message waits; Y comes back and pulls it */
   const ytok = Y.tok; Y.ws.close(); await sleep(250);

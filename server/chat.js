@@ -228,6 +228,13 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
       for (const c of SOC.socksOf(b.id)) send(c, {t: 'dm', from: 'server', op: 'typing', f: a.id});
       return;
     }
+    // a page that has messages turned off says so to the friend who wrote, so they do not wait for an answer
+    if (m.op === 'off') {
+      const b = SOC.byId(m.id);
+      if (!b || !SOC.areFriends(a.id, b.id) || SOC.blocked(a.id, b.id) || !allow('o:' + a.id, 40, 10e3)) return;
+      for (const c of SOC.socksOf(b.id)) send(c, {t: 'dm', from: 'server', op: 'off', f: a.id});
+      return;
+    }
     return reply({err: 'op'});
   }
 

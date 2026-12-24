@@ -1,0 +1,13 @@
+/* Settings, Voice and chat: the two big switches at the top, text chat and voices (96f-chat-off.js) */
+.offsw{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);grid-column:1/-1;padding:4px 0 10px}
+.offb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:72px;padding:10px 14px;text-align:left;border:1px solid var(--line2);border-radius:10px;background:rgba(255,255,255,.035)}
+.offb:hover{background:rgba(255,255,255,.07)}
+.offb[aria-checked=true]{border-color:rgba(232,105,43,.55);background:rgba(232,105,43,.09)}
+.offi{display:grid;place-items:center;width:28px;height:28px;opacity:.6}.offi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.offb[aria-checked=true] .offi{opacity:1;color:#f0a27a}
+.offt{display:grid;gap:2px;line-height:1.25}.offt b{font-weight:600}.offt small{color:var(--dim,#a9a294);font-size:var(--fs-s)}
+/* the same switch as every other option */
+.offb>i{flex:none;width:44px;height:25px;border-radius:13px;background:rgba(255,255,255,.14);position:relative;transition:background .15s}
+.offb>i::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#cfc9b8;transition:transform .15s}
+.offb[aria-checked=true]>i{background:#d9622a}.offb[aria-checked=true]>i::after{transform:translateX(19px);background:#fff}
+@media (max-width:520px){.offsw{gap:8px}.offb{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px;gap:8px}.offi{display:none}}

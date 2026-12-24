@@ -10,7 +10,7 @@
    - The conversation is kept on this device only (the last 150 messages per friend). */
 const DM_MAX = 500;
 const DM = {dev: store.get('dmdev', '') || (() => { const d = rid(12); store.set('dmdev', d); return d })(), kp: null, pub: '', ready: false,
-  keys: {}, keyWait: {}, wraps: new Map(), T: {}, unread: store.get('dmu', {}), typing: {}, seq: 0, err: ''};
+  off: {} /* friends whose text chat is off (they said so) */, keys: {}, keyWait: {}, wraps: new Map(), T: {}, unread: store.get('dmu', {}), typing: {}, seq: 0, err: ''};
 const b64e = buf => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') };
 const b64d = s => { const t = String(s).replace(/-/g, '+').replace(/_/g, '/'); const b = atob(t + '='.repeat((4 - t.length % 4) % 4)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u };
 const dmCan = () => !!(window.crypto && crypto.subtle && window.isSecureContext !== false);
@@ -90,12 +90,13 @@ function dmPut(id, l) {
   return l;
 }
 function dmSave(id) { const T = dmThread(id); store.set('dm_' + id, T.map(({me, x, at, mid, n, st, bad}) => ({me, x, at, mid, n, st: st == 'send' ? 'err' : st, bad}))) }
-const dmUnreadN = () => Object.entries(DM.unread).reduce((n, [id, v]) => n + (frById(id) ? v : 0), 0);
+const dmUnreadN = () => !dmOn() ? 0 : Object.entries(DM.unread).reduce((n, [id, v]) => n + (frById(id) ? v : 0), 0);
 function dmRead(id) { if (DM.unread[id]) { delete DM.unread[id]; store.set('dmu', DM.unread); chatButtons() } }
 /* can I message this friend, and if not, why */
 function dmWhy(f) {
   if (!f) return 'You can only message friends.';
   if (Net.kind != 'online' || !ACCT.ready) return 'Messages need the game server. Waiting for it...';
+  if (!textOn()) return 'Text chat is off in Settings.';
   if (!vcs('dm')) return 'Messages with friends are off in Settings.';
   if (!dmCan()) return 'This browser cannot encrypt messages.';
   /* dead in the night they are still in: no telling them from beyond (owner msg 132) */
@@ -123,11 +124,13 @@ async function dmSend(id, text) {
 async function dmGot(m) {
   if (!m.f || !m.id) return;
   const mine = m.f == ME.id, who = mine ? m.id : m.f;
-  if (!mine && !vcs('dm')) return;
   let x = '', at = m.at || Date.now(), bad = 0;
   try { if (!await dmKeyInit()) throw 0; const o = await dmOpen(m); x = limitText(o.x, DM_MAX) } catch (e) { x = 'This message could not be opened on this device.'; bad = 1 }
   const l = dmPut(who, {me: mine ? 1 : 0, x, at, mid: m.mid, n: m.n, st: 'ok', bad});
   if (!l) return;
+  /* messages are off here (96f-chat-off): it waits, unread and unseen, and the friend is told so */
+  if (!mine && !dmOn()) { DM.unread[who] = (DM.unread[who] || 0) + 1; store.set('dmu', DM.unread); if (Net.kind == 'online') Net.send('dm', {op: 'off', id: who}); return }
+  delete DM.off[who];
   if (!mine && !chpOpen('dm', who)) {
     DM.unread[who] = (DM.unread[who] || 0) + 1; store.set('dmu', DM.unread);
     /* a monster has no phone in a night (owner msg 94): the message waits, unread, until the night is over */
@@ -135,7 +138,7 @@ async function dmGot(m) {
     /* a hunter in a night: it comes in on the phone (96h), not as a card over the game */
     if (typeof phDm == 'function' && phDm(who)) { delete DM.typing[who]; chatChanged(); return }
     const f = frById(who), nm = cleanName(f && f.name) || 'A friend';
-    if (typeof ncCard == 'function') ncCard({id: 'dm' + who, k: 'msg', title: nm, text: chatNight() ? 'Sent you a message' : bad ? x : cleanText(x, 90), ttl: 8, acts: [['Reply', 'big', () => chpOpen('dm', who, true)]]});
+    if (typeof ncCard == 'function') ncCard({id: 'dm' + who, k: 'msg', title: nm, text: chatNight() ? 'Sent you a message' : bad ? x : cleanChat(x, 90), ttl: 8, acts: [['Reply', 'big', () => chpOpen('dm', who, true)]]});
     if (typeof sfx == 'function' && AU.ctx) sfx('click', null, .3);
   }
   delete DM.typing[who];
@@ -151,7 +154,8 @@ Net.on.dm = m => {
       dmSave(id); }
     chatChanged(); return;
   }
-  if (m.op == 'typing' && m.f) { DM.typing[m.f] = Date.now(); chatChanged(); setTimeout(chatChanged, 4200); return }
+  if (m.op == 'off' && m.f) { DM.off[m.f] = Date.now(); chatChanged(); return }
+  if (m.op == 'typing' && m.f) { delete DM.off[m.f]; DM.typing[m.f] = Date.now(); chatChanged(); setTimeout(chatChanged, 4200); return }
 };
 /* signed in: publish this device's key, then collect what waited */
 { const f0 = Net.on.acct; Net.on.acct = m => { f0 && f0(m); if (m.from == 'server' && m.ok && (m.op == 'hello' || m.op == 'login' || m.op == 'signin')) dmKeyInit().then(kp => { if (kp && Net.kind == 'online') { Net.send('dm', {op: 'key', dev: DM.dev, pub: DM.pub}); Net.send('dm', {op: 'pull'}) } }) } }

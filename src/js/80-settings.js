@@ -19,6 +19,7 @@ const SET0={tut:0,warn:0,pick:true,hear:false,units:'imp',bright:1,input:'auto',
    see, how the camera turns) belongs to the device it was set on (owner msg 149) */
 const SET_ACC=['tut','warn','units','kbl','keys','ply','fp','torch','calm','hear'];
 const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S.pos=S.pos||{};S.x=S.x||{};
+/* names and chat each have their own clean-up now (71-filter): one switch for both, as it was, becomes two */if(S.ffc==null)S.ffc=S.ff!==false;
 /* the feats as they were saved, before the points of the body are checked: what the check takes back is shown on the
    character screen, never lost in silence (93-customize wantFeats) */
 {const a=store.get('ap',null);if(a&&store.get('apw',null)==null)store.set('apw',a)}
@@ -118,7 +119,8 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   setNote('The game goes quiet when you switch to another app or lock your phone.'))}
  if(setTab=='access'){p.append(
   sldCtl('Camera shake',0,1,.1,S.shake,sv(v=>S.shake=v),null,'How much the camera shakes and sways when you run, fall or get hit. Lower it if it makes you dizzy.'),
-  togCtl('Family friendly names',S.ff!==false,sv(v=>S.ff=v),'Hides rude words in other people\'s names and game names.')/* 71-filter.js */,
+  togCtl('Family friendly names',S.ff!==false,sv(v=>S.ff=v),'Rude words in names and game names show as dashes.')/* 71-filter.js */,
+  cleanChatCtl()/* 96f-chat-off.js */,
   segCtl('Text size',[[1,'Normal'],[2,'Large']],S.txt==2?2:1,sv(v=>{S.txt=v;accApply()}),'Bigger words in the menus and on screen.'),
   togCtl('See where sounds come from',!!S.hear,sv(v=>S.hear=v),'A soft arc on the side a noise of the monster came from. For playing without sound, or hard of hearing.')/* 88-hear-cue.js */,
   togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),'Screens and buttons change at once, without sliding or fading.'))}

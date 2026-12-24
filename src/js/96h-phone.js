@@ -57,6 +57,7 @@ function phCan() {
 }
 /* take it out: 'type' (typing at once, or reading first when something new waits), 'up' (held, reading) */
 function phOpen(st) {
+  if (!textOn()) return;   // off is off: the button does nothing (96f-chat-off)
   const why = chatWhy(); if (why) { toast(why, 4); return }
   if (!phCan()) return;
   audioInit && audioInit();
@@ -235,7 +236,7 @@ function phDm(id) {
   if (!phNight() || chatWhy()) return false;
   const on = PH.st != 'down' && PH.thread == id;
   if (on) dmRead(id);
-  phNew(on); if (!on) { const f = frById(id), l = dmLast(id); phPop((cleanName(f && f.name) || 'A friend') + ' (private)', l && !l.bad ? cleanText(l.x, CHAT_MAX) : 'New message') }
+  phNew(on); if (!on) { const f = frById(id), l = dmLast(id); phPop((cleanName(f && f.name) || 'A friend') + ' (private)', l && !l.bad ? cleanChat(l.x, CHAT_MAX) : 'New message') }
   phDraw(); return true;
 }
 $('phK2').onclick = () => { if (DEV == 'pad' && PH.st == 'up') phSend(PH_QUICK[PH.sel]); else if (PH.st == 'type' && $('phI').value.trim()) $('phC').requestSubmit(); else phOpen('type') };

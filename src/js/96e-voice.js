@@ -51,7 +51,7 @@ function voiceWhy() {
   if (a == 'm') return 'Voice chat is for players 18 and over.';
   if (!a) return 'Answer one question first: are you 18 or older?';
   if (VC.banned) return 'Voice chat is closed to you after reports from other players.';
-  if (!vcs('voice')) return 'Voice chat is off.';
+  if (!voicesOn()) return 'Voices are off in Settings.';
   if (!window.RTCPeerConnection) return 'This browser has no voice chat.';
   return '';
 }
@@ -481,7 +481,7 @@ Net.on.rtc = m => {
 function vSay(now) {
   if (!VC.live || Net.kind != 'online') return;
   if (!now && Date.now() - VC.saidAt < 2500) return;
-  VC.saidAt = Date.now(); Net.send('vs', {on: 1, t: VC.talk ? 1 : 0});
+  VC.saidAt = Date.now(); Net.send('vs', {on: 1, t: VC.talk ? 1 : 0, ...offWords()});
 }
 Net.on.vs = m => {
   const was = VC.vs[m.from] || {};
@@ -534,7 +534,7 @@ function vPttEnd() { if (!VC.ptt) return; VC.ptt = false; vTalkTick(); vRoute();
 addEventListener('keydown', e => {
   if (e.code != pttKey() || e.repeat) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) || capt) return;
-  if (!chatGame() || chatMon()) return;
+  if (!chatGame() || chatMon() || !voicesOn()) return;
   if (vcs('mode') == 'open') return;   // the key does nothing with an open mic (mute is in the chat panel and on the phone button)
   vPttDown();
 }, true);
