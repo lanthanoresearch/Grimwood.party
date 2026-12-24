@@ -32,15 +32,17 @@ const JOBS = [
   {id: 'lower', of: 'cancel', fix: 1, r: 'h', s: 'Lower a gun', n: 'Stop aiming a gun', w: 'Run does it too.'},
   /* Pick up */
   {id: 'take', of: 'act', own: 'oTake', r: 'a', need: 1, s: 'Pick up', n: 'Pick up what is in front of you', w: 'Weapons, lights, rounds, rocks; for the monster boulders and furniture too.'},
-  {id: 'help', of: 'act', own: 'oHelp', r: 'h', need: 1, s: 'Help someone', n: 'Tie off a friend\'s wound', w: 'Hold it beside someone who is bleeding.'},
+  {id: 'help', of: 'act', own: 'oHelp', r: 'h', need: 1, s: 'Help someone', n: 'Tie off a friend\'s wound, or help them up', w: 'Hold it beside someone who is bleeding or was knocked down.'},
   {id: 'flame', of: 'act', own: 'oFlame', r: 'h', need: 1, s: 'Light a fire', n: 'Light a torch or a campfire', w: 'Hold it by a flame, or with a lit torch by a cold one.'},
   {id: 'climb', of: 'act', own: 'oClimb', r: 'm', need: 1, s: 'Climb', n: 'Climb the tree in front of you', w: 'With empty hands.'},
   {id: 'finish', of: ['act', 'grab'], own: 'oFinish', r: 'm', s: 'Finish them', n: 'Finish who you hold', w: 'With someone in your hands.'},
-  {id: 'ask', of: 'act', own: 'ask', r: 'h', s: 'Ask for a thing', n: 'Ask a teammate for what they carry', w: 'Hold it in front of them.'},
-  {id: 'team', of: 'act', own: 'oTeam', r: 'h', s: 'Tell a teammate', n: 'Tell a teammate to come with you, or go their own way', w: 'Tap it in front of them.'},
+  {id: 'ask', of: 'act', own: 'ask', r: 'h', s: 'Ask for a thing', n: 'Ask a teammate for what they carry', w: 'Hold it in front of them. A short press does it for the light of a teammate the game plays.'},
+  {id: 'team', of: 'act', own: 'oTeam', r: 'h', s: 'Follow or Unfollow', n: 'Have a teammate the game plays follow you, or not', w: 'Hold it in front of them.'},
+  {id: 'tag', of: 'act', own: 'oTag', r: 'h', s: 'Look at a tag', n: 'Look at the name tag of someone dead, and tell the others', w: 'Hold it beside them.'},
   {id: 'give', of: 'act', fix: 1, r: 'h', s: 'Hand it over', n: 'Give a teammate what they ask you for', w: 'Only while they ask.'},
   {id: 'task', of: 'act', fix: 1, r: 'h', s: 'The night\'s jobs', n: 'Do what the night asks for', w: 'In the ways to play that have things to do.'},
   {id: 'branch', of: 'act', own: 'oBranch', r: 'h', s: 'Break a branch', n: 'Break a branch off a tree', w: 'When nothing else is near.'},
+  {id: 'over', of: 'act', own: 'oOver', r: 'h', s: 'Climb over', n: 'Climb over a fence', w: 'Running into one takes you over it too.'},
   {id: 'sit', of: 'act', own: 'oSit', r: 'h', s: 'Sit down', n: 'Sit down by a fire or on a bench', w: 'When nothing else is near.'},
   {id: 'tent', of: 'act', own: 'oTent', r: 'h', s: 'Put up a tent', n: 'Put a fallen tent back up', w: 'Hold it beside one.'},
   {id: 'sling', of: 'act', own: 'oSling', r: 'h', s: 'Gun on your back', n: 'Take the shotgun off your back', w: 'Hold it when nothing else is near.'},
@@ -89,10 +91,10 @@ const jobLbl = id => bindLbl(jobAct(id));
 
 /* --- jobs of the Pick up control are worked out by whoever runs the night (40-sim interact), so the input says which
    of them it may do: I.jm, one bit each; left out when it may do all of them --- */
-const JBIT = {help: 1, flame: 2, take: 4, ask: 8, team: 16, sit: 32, branch: 64, climb: 128, finish: 256, tent: 512, sling: 1024, task: 2048, push: 4096}, JALL = 8191;
+const JBIT = {help: 1, flame: 2, take: 4, ask: 8, team: 16, sit: 32, branch: 64, climb: 128, finish: 256, tent: 512, sling: 1024, task: 2048, push: 4096, tag: 8192, over: 16384}, JALL = 32767;
 const jOk = (e, id) => e.jm == null || !!(e.jm & JBIT[id]);
 /* which job something interact() offers is */
-const JFOR = {treat: 'help', relight: 'flame', lightit: 'flame', kindle: 'flame', take: 'take', rock: 'take', mtake: 'take', mrock: 'take', mhurl: 'take', push: 'push', ask: 'ask', team: 'team', sit: 'sit', branch: 'branch', pitch: 'tent', sling: 'sling', mode: 'task'};
+const JFOR = {treat: 'help', help: 'help', tag: 'tag', tell: 'tag', over: 'over', relight: 'flame', lightit: 'flame', kindle: 'flame', take: 'take', rock: 'take', mtake: 'take', mrock: 'take', mhurl: 'take', push: 'push', ask: 'ask', team: 'team', sit: 'sit', branch: 'branch', pitch: 'tent', sling: 'sling', mode: 'task'};
 /* what the Pick up controls held down now may do together (IN.jd: 'act' and the jobs' own controls) */
 function jobMask(d = IN.jd) {
   if (!d || !d.size) return JALL;

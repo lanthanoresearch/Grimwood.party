@@ -6,7 +6,7 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-24r', date: '2026-12-24', title: 'Your controls, your way', items: [
+  {id: '2026-12-24zg', date: '2026-12-24', title: 'Your controls, your way', items: [
     'Settings, Controls: put anything on any key, mouse button, wheel turn or controller button. Everything takes two. Keys you had changed before are still yours.',
     'Pick a key that is taken and the game asks: trade places, or use it for both. One arrow puts a row back, one button puts everything back.',
     'Mouse, controller and touch each have their own look speed now, with up and down, aiming, flip, and hold or tap for run, crouch and aim.',
@@ -16,7 +16,7 @@ const NEWS = [
     'On a touch screen, tap one button in the editor to change only its size. New extra buttons: lie down, ask, drop your light, and the monster\'s map.',
     'The keys for your phone and for talking are in Controls now, with all the others. With an open microphone, the talk key mutes you.'
   ]},
-  {id: '2026-12-24t', date: '2026-12-24', title: 'Your phone, your way', items: [
+  {id: '2026-12-24zf', date: '2026-12-24', title: 'Your phone, your way', items: [
     'Play sideways and it stays sideways: through the sunset, dying, the results, the lobby and the next night, and next time too. Turn your phone upright and it remembers that instead. Settings, Display has the choice.',
     'Touch buttons no longer land on each other: whatever you switch on finds its own free place, at every size, upright and sideways, left- and right-handed. The words on the screen keep clear of them too.',
     'The pick up button no longer jumps onto its neighbour when there is something to take.',
@@ -25,12 +25,36 @@ const NEWS = [
     'Every key and controller button is picked in Settings, Controls, the talk and phone keys too, and every controller button can be changed now. A taken one trades places and tells you.',
     'No chat or voice button over the opening film or the end of a night.'
   ]},
-  {id: '2026-12-24w', date: '2026-12-24', title: 'Play it with anything', items: [
+  {id: '2026-12-24ze', date: '2026-12-24', title: 'Play it with anything', items: [
     'Every screen works with a controller, or with only a keyboard. A frame shows where you are, and the buttons you need stand at the bottom of the screen.',
     'Write names, game codes and messages with a controller: a small keyboard comes up.',
     'With a controller you write messages on the keys of your phone in the night, and you can walk and look around while it is out. The ready-made messages are gone.',
     'No mouse? The arrow keys look around, / uses what is in your hands and the right Shift aims.',
     'One account plays one night at a time: start on another device and this one tells you, with a button to take the night back.'
+  ]},
+  {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
+    'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
+    'If they carry a light you want, a short press asks for it.',
+    'Crawling: knees and hands stay on top of the ground, and you crawl out over a doorstep without getting stuck.',
+    'The loose boards in barns lie flat on the floor and no longer stick out of the walls.'
+  ]},
+  {id: '2026-12-24w', date: '2026-12-24', title: 'Just you and the woods', items: [
+    'While you play, nothing about the game stands on your screen any more. Forgot what to do? Pause: it says what this night is about.',
+    'The monster keeps all its tools, and a red arrow shows it where a hit came from.',
+    'If the monster outlives the hunt, you see it get away.'
+  ]},
+  {id: '2026-12-24v', date: '2026-12-24', title: 'Who is who', items: [
+    'Names show by themselves over people close to you, on a line of their own. What you can do with them stands under the name, not at the bottom of the screen.',
+    'A name never lies over a face or another name, and never gives away somebody who hides, or who stands in the dark or behind a wall. Settings, Game: When close, When you look, Always or Off.',
+    'Everybody wears a name tag on the chest and a steel tag round the neck.',
+    'Nobody is told who died any more. Hold Use at a body to read the tag, then press once to tell the others.',
+    'Somebody was knocked down? Hold Use beside them to help them up.'
+  ]},
+  {id: '2026-12-24t', date: '2026-12-24', title: 'Over the fence', items: [
+    'Fences follow the ground, and you can climb over them with Jump. Leap over one at a sprint and it can go wrong.',
+    'A roof caves in under the monster when it stands on it, and only then.',
+    'Lying down, crawling or crouched, people turn hand by hand instead of spinning on the spot.',
+    'Fixed: now and then a friend\'s game stopped right at the start of an online night.'
   ]},
   {id: '2026-12-24u', date: '2026-12-24', title: 'Mind your feet', items: [
     'Running along or down a steep slope can twist your ankle, send you sliding or throw you flat on your face. Walk it, or put points in footing. Uphill you are just slower.',

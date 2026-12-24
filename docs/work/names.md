@@ -3,6 +3,10 @@
 ## Owner's words (message 122, verbatim; also in docs/OWNER_REQUESTS.md)
 "Make sure that people's names just appear above their head, whether you're looking at them directly or not. By default, there should be a setting to have it where it only pops up over their head when you look at them, or not at all. Another option is to add a tag, and this should just be a default. Everybody should get a little name tag on their vest or on their clothing or whatever. So if you look at their chest, you can see the tag. And a necklace around their neck, so you can pick up a corpse body or whatever and see a tag. That's the way it should work. Names should be off by default. As for prompts to like make them follow you or whatever, there should be a pop-up underneath the name with whatever information, like hold X to have them follow you or whatever you need."
 
+**Message 224 changes the default**: "The only HUD elements that there should be for the player is stuff like a player's name whenever they're close, but that
+should also be fixed to where it's not all on one line." So a name shows by itself over somebody close (9 m), and the setting is When close (default) / When
+you look / Always / Off. Where the text below says "Off is the default", this counts instead.
+
 This replaces what docs/work/spectate.md and characters2.md say about names (messages 14 and 61). How it was read: the message says both "By default" and
 "Names should be off by default"; the last word counts. So the name floating above a head is OFF by default, and the tags people wear are the normal way.
 

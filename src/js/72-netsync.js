@@ -371,7 +371,7 @@ function nsCanPredict(e) {
     const a = e.anim; if (a && ((a.n == 'claw' || a.n == 'bash' || a.n == 'grab') && !a.hit && a.tg != null || a.n == 'stomp' || a.n == 'barge')) return false;
     return true;
   }
-  return (e.state == 'ok' || e.state == 'crawl') && !e.seat && !e.brb && !e.ask && !(e.bal > .35);
+  return (e.state == 'ok' || e.state == 'crawl') && !e.seat && !e.ov && !e.brb && !e.ask && !(e.bal > .35);
 }
 function nsOwn(me, I, dt) {
   const w = NSY.W.get(me.id), P = NSY.pr; if (I) me.at = I.at || null;
@@ -439,7 +439,7 @@ function nsHunMove(e, I, dt) {
   if (e.use || e.dis > 0) { wx = wz = 0; wl = 0 } if (e.act) { wx *= .35; wz *= .35 }
   if (e.state == 'crawl') {
     const A = arms(e), Lg = legs(e), sp = A == 0 && Lg == 0 ? .05 : A == 2 ? (Lg ? .95 : .5) : A == 1 ? (Lg ? .6 : .3) : (Lg ? .28 : .05);
-    moveBody(e, wx, wz, sp * wadeMul(e, 0), 1, dt); if (e.anim) turnTo(e, aimYaw(e), TURN.low, TURN.lowMax, dt); else if (wl > .1) e.yaw = dampA(e.yaw, atan2(wx, wz), 2, dt); return;
+    [wx, wz] = lowMove(e, I, wx, wz, dt); moveBody(e, wx, wz, sp * wadeMul(e, 0), 1, dt); return;
   }
   e.getup = max(0, (e.getup || 0) - dt);
   const stc = I.stance ?? (I.crouch ? 1 : 0), crouch = stc == 1, prone = stc == 2 && e.ground;
@@ -450,8 +450,8 @@ function nsHunMove(e, I, dt) {
   const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !(e.ank > 0) && !blowBack(e, wx, wz);
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
   sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * (e.ank > 0 && !prone ? .75 : 1) * wadeMul(e, run);
-  hunYaw(e, I, want, wx, wz, aim, dt);   // 40b-aim-turn, as the host
-  if (I.jump && e.ground && e.en >= JUMP_EN && !e.tired && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0)) e.jp = .15;
+  if (e.prone) [wx, wz] = lowMove(e, I, wx, wz, dt); else hunYaw(e, I, want, wx, wz, aim, dt);   // 40b-aim-turn and 40c-low-turn, as the host
+  if (I.jump && e.ground && e.en >= JUMP_EN && !e.tired && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0) && !overNow(e, wx, wz)) e.jp = .15;
   if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = (1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0)) * jumpHv(e); e.vel[1] = 4.9 * hv * (1 + .35 * (sizeOf(e) - 1)); e.ground = false } }
   moveBody(e, wx, wz, sp, startOf(e), dt);
   if (e.stum > .3) { const q = exp(-1.5 * dt); e.vel[0] *= q; e.vel[2] *= q }

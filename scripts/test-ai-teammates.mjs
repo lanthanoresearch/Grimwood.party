@@ -1,8 +1,8 @@
 // AI teammates with minds of their own (docs/work/ai.md), measured over long solo nights in Node:
 //   default    12 people, the player wandering: how much of the time AIs follow the player (must stay low), how many
 //              groups the AI forms and how far apart they are, groups splitting and merging, what the AIs do, nobody stuck
-//   commands   tap Use at a teammate: "Follow me" starts following within seconds, the follower keeps a respectful
-//              distance and stays out of the way; tap again: "Go on your own" stops it within seconds
+//   commands   hold Use at a teammate: "Follow" starts following within seconds, the follower keeps a respectful
+//              distance and stays out of the way; again: "Unfollow" stops it within seconds
 //   runaway    two told to follow, then the player keeps running off: after ~60-90 s the player is alone
 //   nights     ordinary nights with the creature: low following, several activities, nobody stuck
 // Prints a table per part; exits non-zero on a failure.
@@ -111,8 +111,8 @@ const PARTS = {
     const X = aiIds(g)[0];
     const v1 = tap(g, X);
     let fw = 0; for (let i = 0; i < 6 && !fw; i++) { g.run(.5); fw = g.E(`G.ents.find(x=>x.id==${X}).fw==G.me.id`) }
-    check(v1 == 'Follow me', `the prompt offers "Follow me" (${v1})`);
-    check(fw, '"Follow me": the teammate follows within 3 s');
+    check(v1 == 'Follow', `the prompt offers "Follow" (${v1})`);
+    check(fw, '"Follow": the teammate follows within 3 s');
     /* walk with them: how close, how often in the way */
     g.E(`__AIT.me='walk';__AIT.ra=null;0`);
     const D = [];
@@ -134,8 +134,8 @@ const PARTS = {
     const verb = g.E(`(()=>{const X=G.ents.find(x=>x.id==${X});return teamFor(G.me)===X?teamVerb(G.me,X):'not facing'})()`);
     g.E(`__AIT.tapT=G.t+.12;0`); g.run(.5); g.E(`__AIT.face=null;0`);
     let off = 0; for (let i = 0; i < 6 && !off; i++) { g.run(.5); off = g.E(`!G.ents.find(x=>x.id==${X}).fw`) }
-    check(verb == 'Go on your own', `the prompt then offers "Go on your own" (${verb})`);
-    check(off, '"Go on your own": it stops following within 3 s');
+    check(verb == 'Unfollow', `the prompt then offers "Unfollow" (${verb})`);
+    check(off, '"Unfollow": it stops following within 3 s');
     g.E(`__AIT.me='walk';__AIT.ra=null;0`); g.run(40);
     const d2 = g.E(`dist(G.ents.find(x=>x.id==${X}).pos,G.me.pos)`), again = g.E(`G.ents.find(x=>x.id==${X}).fw==G.me.id`);
     check(!again && d2 > 20, `and it goes its own way (${d2.toFixed(0)} m off after 40 s)`);

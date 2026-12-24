@@ -1,0 +1,19 @@
+# Priority list (owner message 245: every new wish gets its place here)
+
+1. ~~Clear screen, fences, roofs, names~~ (msgs 236, 238-240): LIVE Dec 24, 1:28 PM CT.
+2. **Things and weapons** (msgs 133, 134, 146, 165, 169, 230, 243, 244): Gatling gun that is really overpowered and that the
+   monster is terrified of, heat goggles, gloves, boots, old helmet, better decoy (built, being merged); flare gun and hand
+   flares; more things to find, by amount; machete, knife, spear, bat; start with any melee weapon.
+   With it: **men and women have different stats** (msgs 134, 249): built (39-stats FEM_B), goes out in this release.
+2a. ~~Quick fixes, before the weapons go out~~ (msg 247): LIVE Dec 24, 2:40 PM CT: Follow / Unfollow in plain words (touch: the button lights up and says it, no "tap"; controller: Hold …), the board lying in the way in houses, crawling with the knees in the floor.
+2c. **Tags and bodies** (msg 248): worn tags big enough to see; a dead person's tag can always be looked at, and lies in the grass when they were torn apart; bodies are solid: you step over them, never through (on fix/dead, with the blows of msg 226). Holding things naturally: with 3.
+2b. **More games pop-up like the other pop-ups; clothes on the menu and profile person as good as in the game** (msg 246).
+3. **Rifle through arms and body while walking** (msgs 171, 190, 245).
+4. **A monster that gets you anywhere** (msgs 222, 226, 244): silo, roofs, houses; does not hang back.
+5. **Bodies can be struck** (msg 226): built.
+6. **Controls: every control can be changed** (msgs 210, 217, 237), then **slots** for what you carry (msgs 241, 242): back, belt, both hands.
+7. Create a game, then its lobby, then Start (msgs 173, 209). 8. One paper map (msg 223). 9. Missions in any order, zone near
+   the start (msgs 228, 229). 10. Wells deep, ladders (msgs 222, 226). 11. Animals can be killed; pots, kettles, vases and rocks
+   to throw; sitting and lying on furniture (msg 226). 12. Bodies fall with their weight (msg 226).
+13. Helicopter for Escape and the endings (msgs 159, 227). 14. Body armour and the heat + night vision pair as legendary finds
+   (msg 146). 15. Seasons, more kills, second monster, sounds, notifications, dev controls.

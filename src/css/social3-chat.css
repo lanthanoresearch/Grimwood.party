@@ -148,7 +148,7 @@ html.calm .chl,html.calm .chp,html.calm #chQ{animation:none;transition:none}
 .agedlg #dlgR button{flex:1 1 auto}
 body:has(#chQ:not([hidden])) #chF{bottom:calc(142px + var(--sb))}
 /* a teammate's line over their head (52-ask) is never drawn over the pause screen (it follows the frame loop) */
-body:has(#pause:not([hidden])) #askh{display:none}
+body:has(#pause:not([hidden])) :is(#atp,#atc){display:none}
 /* the pause screen has its own Chat button (with what is unread): the fading lines would run over its text */
 body:has(#pause:not([hidden])) #chF{display:none}
 

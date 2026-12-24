@@ -41,6 +41,7 @@ function wallLeaves(t, n, t0, t1) {
 }
 /* the hole is there from now on (everybody; old: it was there when you came) */
 function wallDo(r, n, t0, t1, dx, dz, v, old) {
+  if (n >= 200) return !!r && roofDo(r, n, t0, t1, dx, dz, v, old);   /* a piece of the roof (88m) */
   if (!r || !WALL_RUN[r.t] || !(n < 100 ? WALL_RUN[r.t][n] : WALL_FIT[r.t][n - 100])) return false; smashList(); const M = wallsOf(), key = wallKey(r); let W = M.get(key); if (!W) M.set(key, W = {r, holes: [], dm: {}, g: null});
   if (n >= 100) { const F = WALL_FIT[r.t][n - 100]; if (W.holes.some(h => h.n == n)) return false; const hole = {n, t0, t1, d: [dx, dz], v, lv: []}; W.holes.push(hole); W.box = boxR(r).filter(b => !(b[0] == r.t && abs(b[1] - F[0]) < .01 && abs(b[2] - F[1]) < .01)); W.seg = segR(r); W.hol = holR(r); wallHeap(W, hole, F[0], F[1], .4, old); return true }
   const [k, c, , , out] = WALL_RUN[r.t][n], [y0, y1] = WALL_Y[r.t], lv = wallLeaves(r.t, n, t0, t1), seg = [];
@@ -174,6 +175,7 @@ function regMesh(r) { if (r.t == 'wreck' && carG(r)) return carDrawn(carG(r)); c
 const triSide = (V, s) => { const o = []; for (let i = 0; i < V.length; i++) { const a = V[i], b = V[(i + 1) % V.length], p = s(a), q = s(b); if (p >= 0) o.push(a); if (p >= 0 != q >= 0) { const f = p / (p - q), m = a.map((x, k) => lerp(x, b[k], f)); m[10] = a[10]; o.push(m) } } return o };
 /* one hole, cut: what stays goes back to the building, what comes out is returned as pieces */
 function wallTear(W, hole) {
+  if (hole.n >= 200) return roofTear(W, hole);
   const r = W.r, t = r.t, F = hole.n >= 100 ? WALL_FIT[t][hole.n - 100] : null, [k, c, , , out] = WALL_RUN[t][F ? 0 : hole.n], a = k == 'u' ? 0 : 2, n = 2 - a, {t0, t1} = hole, [y0, y1] = WALL_Y[t], D = wallModel(t), R = rng(hole.n * 97 + round((t0 + 40) * 100)), g = W.g || (W.g = {dead: new Uint8Array(D.P.length), X: [], m: null}), mids = [];
   const ph = R() * 9, edge = (y, s) => (s ? t1 : t0) + (s ? 1 : -1) * (.05 * sin(y * 3.1 + ph + s * 2) - .16 * smooth(1.5, 2.6, y));   /* a little narrower at the top */
   const leaf = p => hole.lv.some(([u0, w0, u1, w1]) => { const x = (p.lo[0] + p.hi[0]) / 2, z = (p.lo[2] + p.hi[2]) / 2, X = u1 - u0, Z = w1 - w0, q = clamp(((x - u0) * X + (z - w0) * Z) / (X * X + Z * Z)); return hypot(x - u0 - X * q, z - w0 - Z * q) < .2 && p.hi[1] < 2.8 && p.hi[1] - p.lo[1] > .015 && hypot(p.hi[0] - p.lo[0], p.hi[2] - p.lo[2]) < hypot(X, Z) + .3 });
