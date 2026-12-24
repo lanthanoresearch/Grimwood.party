@@ -36,6 +36,19 @@ function trailPack(e, ok) {
 
 /* ---- where it is on the screen ---- */
 const NMAP = {R: null, land: null, V: null, job: 0, wc: null, done: 0};
+/* A place on the map that is no place (a body the physics lost, a hole in what came over the network) or that lies far
+   outside the world once made the land kilometres wide, and drawing it stopped the page for minutes: no button of the
+   results answered (owner message 216). So whatever comes in is looked at once, here, before anything uses it */
+const NM_FAR = 1300, nmNum = v => typeof v == 'number' && v > -1e7 && v < 1e7, nmPt = p => Array.isArray(p) && nmNum(p[0]) && nmNum(p[1]) ? [clamp(p[0], -NM_FAR, NM_FAR), clamp(p[1], -NM_FAR, NM_FAR)] : 0;
+function nmClean(R) {
+  if (!Array.isArray(R.P)) R.P = []; if (!Array.isArray(R.M)) R.M = []; R.P = R.P.filter(p => p && typeof p == 'object').slice(0, 40); R.M = R.M.filter(p => p && typeof p == 'object').slice(0, 8);
+  for (const e of [...R.P, ...R.M]) {
+    e.p0 = nmPt(e.p0); e.dp = nmPt(e.dp); const t = Array.isArray(e.tr) ? e.tr : [], o = [];
+    for (let i = 0; i + 1 < t.length && o.length < 400; i += 2) { const q = nmPt([t[i], t[i + 1]]); if (q) o.push(q[0], q[1]) }
+    e.tr = o.length ? o : 0;
+  }
+  return R;
+}
 /* people's colours: bright and far apart, none near the monsters' red */
 const NM_COL = ['#f1dfae', '#7fc6ea', '#9fdc8c', '#f3a6c8', '#8fe0d0', '#e7c46a', '#ffb98a', '#d0e86a', '#c9b6ff', '#7fe0a0', '#ffd0a0', '#b8e0ff', '#e9e9e9', '#d9a0e8', '#a8c79a', '#f0c0b0'];
 const nmMonCol = i => ['#e3261c', '#ff8a3c', '#d6508a'][i % 3];
@@ -44,13 +57,14 @@ function nmBox(R) {
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, n = 0;
   const take = (x, z) => { x0 = min(x0, x); x1 = max(x1, x); z0 = min(z0, z); z1 = max(z1, z); n++ };
   for (const e of [...R.P, ...R.M]) { if (e.p0) take(e.p0[0], e.p0[1]); if (e.dp) take(e.dp[0], e.dp[1]); const t = e.tr || []; for (let i = 0; i < t.length; i += 2) take(t[i], t[i + 1]) }
-  if (!n) return {cx: 0, cz: 0, hw: 260, hh: 260, none: 1};
+  if (!n || !isFinite(x0 + x1 + z0 + z1)) return {cx: 0, cz: 0, hw: 260, hh: 260, none: 1};
   return {cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hw: (x1 - x0) / 2 + 26, hh: (z1 - z0) / 2 + 26};
 }
 const NM_OVER = .14;   // the picture reaches this much past every edge of the screen: the camera leaves it sideways as it dives
 /* F: the part of the screen that is free for the map (CSS px); the land goes on under everything else */
 function nmView(R, F, W, H) {
-  const b = nmBox(R), k = min(F.w / 2 / b.hw, F.h / 2 / b.hh, min(F.w, F.h) / 180);   // (never closer than 180 m across)
+  F = {x: F.x, y: F.y, w: max(60, F.w), h: max(60, F.h)};   // (a window too small for any map still gets one)
+  const b = nmBox(nmClean(R)), k = min(F.w / 2 / b.hw, F.h / 2 / b.hh, min(F.w, F.h) / 180);   // (never closer than 180 m across)
   const wx = b.cx - (F.x + F.w / 2 - W / 2) / k, wz = b.cz - (F.y + F.h / 2 - H / 2) / k;   // the point under the middle of the screen
   return {W, H, F, k, wx, wz, X: x => (x - wx) * k + W / 2, Y: z => (z - wz) * k + H / 2, x0: wx - W * (.5 + NM_OVER) / k, z0: wz - H * (.5 + NM_OVER) / k, w: W * (1 + 2 * NM_OVER) / k, h: H * (1 + 2 * NM_OVER) / k};
 }
@@ -79,7 +93,8 @@ function nmGround(V, w, h, f, on) {
   const B = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B); gl.bufferData(gl.PIXEL_PACK_BUFFER, w * h * 4, gl.STREAM_READ); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   const S = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
   const end = () => { gl.deleteSync(S); gl.deleteBuffer(B); gl.deleteFramebuffer(F); gl.deleteTexture(t) };
-  const see = () => { if (!on()) return end(); const s = gl.clientWaitSync(S, 0, 0); if (s == gl.TIMEOUT_EXPIRED) return setTimeout(see, 4); const px = new Uint8Array(w * h * 4); if (!gl.isContextLost()) { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null) } end(); f(px) };
+  const t0 = performance.now(), see = () => { if (!on()) return end(); const s = gl.clientWaitSync(S, 0, 0); if (s == gl.TIMEOUT_EXPIRED) { if (performance.now() - t0 < 2500) return setTimeout(see, 16); end(); f(null); return }   // (it never comes: the land without its colours)
+    const px = new Uint8Array(w * h * 4); if (!gl.isContextLost()) { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null) } end(); f(px) };
   setTimeout(see, 4);
 }
 /* one kind of tree from straight above, lit, in four sizes: {R: half its width in metres, c: [128, 64, 32, 16 px]}. Made once */
@@ -106,15 +121,16 @@ function nmLand(V, long, sw, sh, done, own) {   // own: a second picture beside 
   const job = own ? 0 : ++NMAP.job, mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c };
   const cv = mk(sw, sh), c = cv.getContext('2d'), s = max(V.w, V.h) / long, nx = ceil(V.w / s) + 1, nz = ceil(V.h / s) + 1, H = new Float32Array((nx + 1) * (nz + 1)), k = sw / V.w;
   const wc = G.worldCode, ms = () => G.phase == 'rise' ? RISE && RISE.hold ? 14 : 3 : own ? 6 : NMAP.land ? 5 : 9, on = () => (own ? !own.off : job == NMAP.job) && G.worldCode == wc;   // (stops if another night's woods are loaded meanwhile)
-  const later = f => setTimeout(() => { if (on()) f() }, 0);
+  /* between two slices the page gets its turn, and while there are fingers on it the drawing waits (92e endTurn) */
+  const later = f => setTimeout(() => { if (!on()) return; if (endTurn()) f(); else later(f) }, 12);
   let j = 0;
-  const run = (n, row, next) => { const f = () => { const t = performance.now(), m = ms(); while (j < n && performance.now() - t < m) row(j++); if (j < n) later(f); else { j = 0; next() } }; later(f) };
+  const run = (n, row, next) => { const f = () => { const t = performance.now(), m = ms(); try { while (j < n && performance.now() - t < m) row(j++) } catch (x) { oops('night map', x); j = n }   /* (a part that fails is left out, the rest is still drawn) */ endSpent(performance.now() - t); if (j < n) later(f); else { j = 0; next() } }; later(f) };
   const height = j => { for (let i = 0; i <= nx; i++) H[j * (nx + 1) + i] = terrainH(V.x0 + i * s, V.z0 + j * s) };
   /* the slope at every point of the heights, so that the light on the hills runs smoothly from one to the next */
   const GX = new Float32Array(H.length), GZ = new Float32Array(H.length);
   const slope = j => { const w = nx + 1, a = max(0, j - 1), b = min(nz, j + 1); for (let i = 0; i <= nx; i++) { const l = max(0, i - 1), r = min(nx, i + 1); GX[j * w + i] = (H[j * w + r] - H[j * w + l]) / (s * (r - l)); GZ[j * w + i] = (H[b * w + i] - H[a * w + i]) / (s * (b - a)) } };
   /* the ground, a row at a time: its colour, the light on the slope, the water */
-  const P2 = max(own ? 1.7 : 1.35, sw / 1100), lw = ceil(sw / P2), lh = ceil(sh / P2), lay = mk(lw, lh), lc = lay.getContext('2d'), li = lc.createImageData(lw, lh), l4 = li.data, L_ = NM_SUN; let A = null, me = null;
+  const P2 = max(own ? 1.7 : 1.35, sw / 1100, sqrt(sw * sh / 3e5)), lw = ceil(sw / P2), lh = ceil(sh / P2), lay = mk(lw, lh), lc = lay.getContext('2d'), li = lc.createImageData(lw, lh), l4 = li.data, L_ = NM_SUN; let A = null, me = null;
   /* the whole map is calmer than the ground itself (its patches of moss and litter would drown the paths and the marks) and its
      hills a little steeper; close up it is the ground as it is */
   const own_ = own ? .9 : .4, dim = own ? .8 : .66, hill = own ? 1 : 1.2;
@@ -136,21 +152,25 @@ function nmLand(V, long, sw, sh, done, own) {   // own: a second picture beside 
   };
   /* trees, row by row of the world's tree grid (treeAt is the world's own): their long shadow, then the crown, the tall ones over the small */
   const i0 = floor(V.x0 / TS) - 2, i1 = floor((V.x0 + V.w) / TS) + 2, j0 = floor(V.z0 / TS) - 2, j1 = floor((V.z0 + V.h) / TS) + 2;
+  /* a night all over the woods is hundreds of thousands of trees, a few pixels each: then some of
+     them, picked by chance, are drawn larger for the rest, the more of them the bigger the night: no step from one night
+     to the next, and never more work than a middling night */
+  const keep = min(1, 24000 / ((i1 - i0 + 1) * (j1 - j0 + 1))), big = lerp(1, sqrt(1 / keep), .62);
   let L = [];
   const crowns = () => {
     if (!L.length) return; const p = new Path2D();
-    for (const q of L) { const T = TREES[q.sp], R = (T.dead ? .5 : (T.w || 2.6) * .8) * q.s * k, x = (q.x - V.x0) * k, y = (q.z - V.z0) * k, l = q.H * .34 * k; for (let i = 0; i < 3; i++) { const u = i / 2, r = R * (1 - .3 * u), X = x - .76 * l * u, Y = y - .65 * l * u; p.moveTo(X + r, Y); p.arc(X, Y, r, 0, TAU) } }
+    for (const q of L) { const T = TREES[q.sp], R = (T.dead ? .5 : (T.w || 2.6) * .8) * q.s * k * big, x = (q.x - V.x0) * k, y = (q.z - V.z0) * k, l = q.H * .34 * k; for (let i = 0; i < 3; i++) { const u = i / 2, r = R * (1 - .3 * u), X = x - .76 * l * u, Y = y - .65 * l * u; p.moveTo(X + r, Y); p.arc(X, Y, r, 0, TAU) } }
     c.fillStyle = 'rgba(4,8,10,.36)'; c.fill(p);
     for (const q of L) {
-      const C = nmCrown(q.sp), R = C.R * q.s * k, u = R * 2, S = C.c[u > 56 ? 0 : u > 28 ? 1 : u > 13 ? 2 : 3], x = (q.x - V.x0) * k, y = (q.z - V.z0) * k;
+      const C = nmCrown(q.sp), R = C.R * q.s * k * big, u = R * 2, S = C.c[u > 56 ? 0 : u > 28 ? 1 : u > 13 ? 2 : 3], x = (q.x - V.x0) * k, y = (q.z - V.z0) * k;
       if (u < 7) { c.setTransform(1, 0, 0, 1, x, y); c.drawImage(S, -R, -R, u, u); continue }
       const a = cos(q.a), b = sin(q.a); c.setTransform(a, -b, b, a, x, y); c.drawImage(S, -R, -R, u, u);
     }
     c.setTransform(1, 0, 0, 1, 0, 0); L = [];
   };
-  const trees = j => { for (let i = i0; i <= i1; i++) { const q = treeAt(i, j0 + j); if (q) L.push(q) } if (j % 3 == 2) crowns() };
+  const trees = j => { for (let i = i0; i <= i1; i++) { if (keep < 1 && hsh(i, j0 + j, 78) > keep) continue; const q = treeAt(i, j0 + j); if (q) L.push(q) } if (j % 3 == 2) crowns() };
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-  later(() => nmGround(V, lw, lh, px => { if (!on()) return; A = px; me = [0, 1, 2].map(i => { let v = 0, n = 0; for (let j = i; j < px.length; j += 388) { v += (px[j] / 255) ** 2; n++ } return v / n }); run(nz + 1, height, () => run(nz + 1, slope, () => run(lh, ground, () => { lc.putImageData(li, 0, 0); c.drawImage(lay, 0, 0, lw * P2, lh * P2); c.imageSmoothingQuality = 'low'; run(MS.tree.length, nmCrown, () => run(j1 - j0 + 1, trees, () => { crowns(); done(cv) })) }))) }, on));
+  later(() => nmGround(V, lw, lh, px => { if (!on()) return; A = px || new Uint8Array(lw * lh * 4).map((_, i) => [62, 68, 50, 255][i & 3]); px = A; me = [0, 1, 2].map(i => { let v = 0, n = 0; for (let j = i; j < px.length; j += 388) { v += (px[j] / 255) ** 2; n++ } return v / n }); run(nz + 1, height, () => run(nz + 1, slope, () => run(lh, ground, () => { lc.putImageData(li, 0, 0); c.drawImage(lay, 0, 0, lw * P2, lh * P2); c.imageSmoothingQuality = 'low'; run(MS.tree.length, nmCrown, () => run(j1 - j0 + 1, trees, () => { crowns(); done(cv) })) }))) }, on));
 }
 /* can there be water at this point? (the world mask's wet ground: a look into an array, for a million points) */
 const nmWetAt = (x, z) => maskAt(x, z, 1) > .02 || maskAt(x + 3, z, 1) > .02 || maskAt(x, z + 3, 1) > .02;

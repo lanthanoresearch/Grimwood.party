@@ -73,7 +73,7 @@ $('bNews').onclick = () => newsOpen();
 $('bNewsX').onclick = () => newsClose();
 /* Esc closes the page (before anything under it sees the key) */
 addEventListener('keydown', e => {
-  if (e.code != 'Escape' || $('news').hidden || DLG.on) return;
+  if (e.code != 'Escape' || $('news').hidden || !$('more').hidden || DLG.on) return;
   e.preventDefault(); e.stopImmediatePropagation(); newsClose();
 }, true);
 /* a night started under it (an invite accepted, a party leader starting): the page goes */
@@ -89,7 +89,7 @@ const newsReturning = () => NEWSP.ret;
 /* quiet on the main menu: nothing loading, no warning, no dialog or page over it, not customizing */
 function newsCalm() {
   if (G.phase != 'menu' || $('menu').hidden || $('mHome').hidden || !$('load').hidden || !$('warn').hidden || DLG.on) return false;
-  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'fr', 'ach', 'news', 'how', 'edit', 'cust']) { const e = $(id); if (e && !e.hidden) return false }
+  for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'fr', 'ach', 'news', 'more', 'how', 'edit', 'cust']) { const e = $(id); if (e && !e.hidden) return false }
   const u = $('upd'); if (u && !u.hidden) return false;
   return true;
 }

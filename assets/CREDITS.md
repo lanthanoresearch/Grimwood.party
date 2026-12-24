@@ -1,5 +1,9 @@
 # Asset credits
 
+## assets/games/*.webp
+LanTHANZero's own other games. `ballpit-1..4` and `visualsuffering-1..4` are cut from pictures taken while playing on
+https://ballpit.party (a private game, nobody else in it) and https://visualsuffering.party. The two `-icon` files are the games' own icons.
+
 ## assets/models/wild.bin
 The wild animals. Made for this game by `scripts/wildlife/bake.mjs` (distance fields along our own skeletons); no outside assets.
 
