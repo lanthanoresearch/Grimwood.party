@@ -575,6 +575,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **204.** "The glitch like made the person warp away. They disappear and spectate then and all you see is black screen"
 
+**205.** "And change the dot to where its always pretty much the cneyer of the screen and walking toward the camera and attacking makes him (monster or person) turn around attack where the dot is"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
