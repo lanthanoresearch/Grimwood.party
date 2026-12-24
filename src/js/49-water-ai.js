@@ -80,7 +80,7 @@ function wRoute(e, A, T) {
     /* (a rope is taken at its end, never from a few metres beside it: that is the rapid without a rope) */
     if (dist2(X.a, e.pos) < (X.nar || X.rope ? .8 : 2.5) || !X.rope && A.nogo > G.t - .5 && dist2(X.a, e.pos) < 7) {
       /* a swim: get your breath back on the bank first (in with too little, they turned back halfway, again and again) */
-      if (X.sw && e.en < 80 && !e.wsw && G.t - (X.rest ??= G.t) < 25) { X.t = max(X.t, G.t + 30); return e.pos }
+      if (X.sw && e.en < min(80, .8 * enMax(e)) && !e.wsw && G.t - (X.rest ??= G.t) < 25) { X.t = max(X.t, G.t + 30); return e.pos }
       X.in = 1; X.t = G.t + 25 + dist2(X.a, X.b) * 1.5; A.wok = G.t + .6; return X.nar ? wNarrow(e, A, X, T) : wLineAhead(e.pos, X.a, X.b);
     }
     /* a crossing far along a river: along my bank while the straight way to it would go into the river */

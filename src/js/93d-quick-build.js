@@ -95,7 +95,7 @@ function qbLook(sx, dress, look) {
    Named as in "Your stats", read from the same numbers. ap against the average person the marks there count from (BASE_AP). asked: what the answers asked for (qbAsked). Returns
    {up: [stat...], down: [...]}, what was asked for first, then the biggest.
    QB_BIG: how much of a difference is a big one for this stat (a tenth faster is a lot, a tenth louder is not) */
-const QB_BIG = {speed: .1, stamina: .22, health: .25, strength: .28, footing: .22, night: .22, hearing: .25, hide: .28, seen: .22, noise: .18, heat: .3, guard: 30};
+const QB_BIG = {speed: .1, stamina: .5, health: .25, strength: .28, footing: .22, night: .22, hearing: .25, hide: .28, seen: .22, noise: .18, heat: .3, guard: 30};
 const QB_SYM = {
   speed: '<circle cx="15.500" cy="4.200" r="1.900"/><path d="M13.600 8.200 9.600 12l3.800 2.600-1.600 5.600M13.600 8.200l2.600 3 3.400.4M13.600 8.200 9.400 7.400 6.600 10M9.800 14.400 8 17.200H4"/>',
   stamina: '<path d="M13 3 5.500 13.500H11L10 21l8-11h-5.500z"/>',
