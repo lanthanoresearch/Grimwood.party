@@ -531,6 +531,9 @@ And at the very beginning of the website, when you enter, make sure that it has 
 
 **185.** How can I get you better abilities to 3D model and make the game better visually and animation wise and physically and texturing
 
+**186.** go ahead and get the whatever you can, and then give me instructions for whatever you need me to do.
+(Answering: free photo textures from Poly Haven and ambientCG, Blender, and what the owner can bring: Mixamo movement, a rigged monster model, pictures.)
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
