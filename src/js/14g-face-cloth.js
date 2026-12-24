@@ -151,22 +151,26 @@ function* skinPoints(F) {
   for (const q of pts) { for (let a = 0; a < 3; a++) q.p[a] /= q.n; for (let a = 0; a < 15; a++) q.m[a] /= q.n; const t = [...q.w].map(([b, w]) => [b, w / q.n / 255]); q.w = t }
   return F.fcG = {g, key, c};
 }
+/* the bones and shape changes of the skin round a point (G: skinPoints; k: how much it goes with the head alone) */
+function clothSkin({g, key, c}, p, k) {
+  const x0 = floor(p[0] / c), y0 = floor(p[1] / c) - 100, z0 = floor(p[2] / c), L = [];
+  for (let R_ = 1; R_ <= 6 && L.length < 6; R_++) for (let x = x0 - R_; x <= x0 + R_; x++) for (let y = y0 - R_; y <= y0 + R_; y++) for (let z = z0 - R_; z <= z0 + R_; z++) {
+    if (R_ > 1 && max(abs(x - x0), abs(y - y0), abs(z - z0)) < R_) continue;
+    const q = g.get(key(x, y, z)); if (q) L.push([(q.p[0] - p[0]) ** 2 + (q.p[1] - p[1]) ** 2 + (q.p[2] - p[2]) ** 2, q]);
+  }
+  if (!L.length) return null;
+  let near = 9; for (const x of L) near = min(near, x[0]);
+  const W = new Map([[4, k]]), M = new Float64Array(15); let t = 0; for (const x of L) t += x[2] = 1 / (x[0] + near * .5 + 1e-4) ** 2;
+  for (const [, q, w] of L) { const u = w / t; for (const [b, x] of q.w) W.set(b, (W.get(b) || 0) + x * u * (1 - k)); for (let a = 0; a < 15; a++) M[a] += q.m[a] * u }
+  const s = [...W].sort((a, b) => b[1] - a[1]).slice(0, 4); return {s, tw: s.reduce((a, x) => a + x[1], 0) || 1, M};
+}
 function* clothFollows(o, F, v0, head = () => 0) {
-  const {g, key, c} = yield* skinPoints(F);
+  const G_ = yield* skinPoints(F);
   for (let v = v0; v < o.mat.length; v++) {
     if ((v & 15) == 0 && outLate()) yield;
-    const p = [o.p[v * 3], o.p[v * 3 + 1], o.p[v * 3 + 2]], x0 = floor(p[0] / c), y0 = floor(p[1] / c) - 100, z0 = floor(p[2] / c), L = [];
-    for (let R_ = 1; R_ <= 6 && L.length < 6; R_++) for (let x = x0 - R_; x <= x0 + R_; x++) for (let y = y0 - R_; y <= y0 + R_; y++) for (let z = z0 - R_; z <= z0 + R_; z++) {
-      if (R_ > 1 && max(abs(x - x0), abs(y - y0), abs(z - z0)) < R_) continue;
-      const q = g.get(key(x, y, z)); if (q) L.push([(q.p[0] - p[0]) ** 2 + (q.p[1] - p[1]) ** 2 + (q.p[2] - p[2]) ** 2, q]);
-    }
-    if (!L.length) continue;
-    let near = 9; for (const x of L) near = min(near, x[0]);
-    const k = head(p), W = new Map([[4, k]]), M = new Float64Array(15); let t = 0; for (const x of L) t += x[2] = 1 / (x[0] + near * .5 + 1e-4) ** 2;
-    for (const [, q, w] of L) { const u = w / t; for (const [b, x] of q.w) W.set(b, (W.get(b) || 0) + x * u * (1 - k)); for (let a = 0; a < 15; a++) M[a] += q.m[a] * u }
-    const s = [...W].sort((a, b) => b[1] - a[1]).slice(0, 4), tw = s.reduce((a, x) => a + x[1], 0) || 1;
-    for (let a = 0; a < 4; a++) { o.w[v * 4 + a] = s[a] ? s[a][1] / tw * 255 : 0; o.b[v * 4 + a] = s[a] ? s[a][0] : 0 }
-    o.mX.set(v, M);
+    const p = [o.p[v * 3], o.p[v * 3 + 1], o.p[v * 3 + 2]], r = clothSkin(G_, p, head(p)); if (!r) continue;
+    for (let a = 0; a < 4; a++) { o.w[v * 4 + a] = r.s[a] ? r.s[a][1] / r.tw * 255 : 0; o.b[v * 4 + a] = r.s[a] ? r.s[a][0] : 0 }
+    o.mX.set(v, r.M);
   }
 }
 

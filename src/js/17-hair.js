@@ -194,7 +194,7 @@ function* buildHair(A, B, hs, bd, key) {
   const faceZ = eL[2] - .035, faceW = abs(eL[0]) + .04, browY = eL[1] + .035, chinY = HUMLAND.chinY + dh;
   /* grows one strand from a root: dir0 is the starting direction along the scalp */
   const grow = (root, n, dir0, L, seg, lift, vol, o = {}) => {
-    const pts = []; let p = madd(root, n, vol), d = norm(madd(dir0, n, lift));
+    const pts = []; let p = madd(root, n, hatOn && root[1] > rimY(root) - .006 ? min(vol, .002) : vol), d = norm(madd(dir0, n, lift));
     pts.push([...p]);
     const sl = L / seg;
     for (let k = 1; k <= seg; k++) {

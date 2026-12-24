@@ -15,7 +15,7 @@ function sdfMesh(pr, res, warp, A) { const g = sdfGen(pr, res, warp, A); let r; 
 function* sdfGen(pr, res, warp, A) {   // A: the look, for the cloth over its face (14g)
   const [v, ix] = pr.some(q => !q.sub) ? yield* netsGen(pr, res) : [[], []], n = v.length, B = new ArrayBuffer(n * HUMV), f = new Float32Array(B), i8 = new Int8Array(B), u8 = new Uint8Array(B);
   yield;
-  const op = pr.find(q => q.open), add_ = pr.filter(q => !q.sub), w = new Float32Array(BN), FW = HUMV / 4;
+  const ht_ = warp && A && (A.hat | 0) == 3, op = pr.find(q => q.open), add_ = pr.filter(q => !q.sub), w = new Float32Array(BN), FW = HUMV / 4;
   for (let i = 0; i < n; i++) {
     if ((i & 31) == 31) yield;
     const p = v[i], N = sdN(pr, p); let best = 9, mat = 0, own = null; w.fill(9);
@@ -36,6 +36,7 @@ function* sdfGen(pr, res, warp, A) {   // A: the look, for the cloth over its fa
   /* hats and masks: with the layers that fit them to the head (14e-headwrap) */
   const ex = [warp ? yield* headWrap(pr, res < .009, A) : null, A ? yield* faceClothMesh(A, res < .009) : null].filter(x => x), N_ = ex.reduce((s, x) => s + x.n, n), M_ = ex.reduce((s, x) => s + x.ix.length, ix.length);
   let V = u8, mor = null; if (ex.length) { V = new Uint8Array(N_ * HUMV); V.set(u8); mor = new Uint8Array(N_ * 30); let k = n; for (const x of ex) { V.set(x.u8, k * HUMV); mor.set(x.mor, k * 30); k += x.n } }
+  if (ht_ && mor) yield* hoodFollows(f, u8, V, mor, n);
   const big = N_ > 65535, idx = big ? new Uint32Array(M_) : new Uint16Array(M_);
   for (let i = 0; i < ix.length; i++) { idx[i] = ix[i]; if ((i & 65535) == 65535) yield }
   { let k = n, j = ix.length; for (const x of ex) { for (const i of x.ix) idx[j++] = i + k; k += x.n; yield } }
@@ -43,6 +44,19 @@ function* sdfGen(pr, res, warp, A) {   // A: the look, for the cloth over its fa
   return {va: charVAO(V, idx, mor), n: M_, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, ...(window.__FIT ? {cpu: {u8: V, idx, mor}} : {})};
 }
 
+/* a hood's skirt lies on the neck and the shoulders: it stays there when the head turns, and grows and shrinks with them
+   (moving with the head alone, it dipped into the chest and the shirt showed through) */
+function* hoodFollows(f, u8, V, mor, n) {
+  const F = OUTF.F || (yield* humFactsG()); if (!F) return;
+  const G_ = yield* skinPoints(F), m = new Int16Array(mor.buffer), FW = HUMV / 4;
+  for (let i = 0; i < n; i++) {
+    const y = f[i * FW + 1], o = i * HUMV; if (u8[o + 16] != 1 || y > 1.59) continue;
+    if ((i & 15) == 0 && outLate()) yield;
+    const r = clothSkin(G_, [f[i * FW], y, f[i * FW + 2]], smooth(1.50, 1.59, y)); if (!r) continue;
+    let sum = 0; for (let a = 0; a < 4; a++) { const w = r.s[a] ? round(r.s[a][1] / r.tw * 255) : 0; V[o + 20 + a] = w; sum += w; V[o + 24 + a] = r.s[a] ? r.s[a][0] : 0 } V[o + 20] += 255 - sum;
+    const k = smooth(1.59, 1.56, y); for (let a = 0; a < 15; a++) m[i * 15 + a] = round(r.M[a] * k);
+  }
+}
 /* The old sculpted head was built around a head joint 2.65 cm lower and 5 cm further back; these parts
    were shaped for it. Moving them onto the real head keeps their fit. */
 const KIT_D = [0, -.0265, .0497], KIT_ZF = .146, KIT_ZS = .94;
@@ -66,9 +80,9 @@ function kitPrims(A) {
   if (fc == 5 || fc == 6 || fc == 8) { const r = fc == 5 ? .0215 : .0235; m([.0335, 1.6985, .108], [.0335, 1.6985, .108], r, r, H, 12, .001, {s: [1, .82, .26]}); m([.0145, 1.7155, .108], [.053, 1.7155, .105], .0026, .0026, H, 11, .001); m([.056, 1.706, .104], [.089, 1.704, .002], .0026, .0026, H, 11, .001); m([0, 1.704, .113], [.014, 1.706, .110], .0026, .0026, H, 11, .001) }
   if (fc == 7) { m([.0335, 1.701, .082], [.0345, 1.7, .104], .0275, .0265, H, 14, .004); m([.0335, 1.701, .106], [.0335, 1.701, .106], .0225, .0225, H, 12, .001, {s: [1, 1, .3]}); c([0, 1.703, -.018], [0, 1.703, -.018], .0945, .0945, H, 9, .002, {wr: 0, s: [.9, .12, 1.06]}) }
   /* (a mask ends under the hat's edge: it stands further out than the hat does, and came through its front) */
-  if (HAT_WR[ht]) for (const q of p) if (q.mask) q.top = HAT_WR[ht] + .008;
-  /* (straps run under a hood, where nobody sees them) */
-  if (ht == 3) for (let i = p.length; i--;) if (p[i].strap) p.splice(i, 1);
+  if (HAT_WR[ht]) for (const q of p) if (q.mask) q.top = HAT_WR[ht] + .008; else if (q.strap) q.ra = q.rb = .086;   // (and its strap runs inside the hat)
+  /* (straps run under a hood or a low hat, where nobody sees them) */
+  if (ht == 3 || HAT_WR[ht] < 1.74) for (let i = p.length; i--;) if (p[i].strap) p.splice(i, 1);
   /* hats */
   const big = fc == 9 ? 1.12 : 1;
   if (ht == 1) { c([0, 1.742, -.010], [0, 1.770, -.022], .099 * big, .088 * big, H, 5, .004, {wr: 1.722, s: [.9, 1, 1.04]}); c([0, 1.732, -.018], [0, 1.744, -.012], .1045 * big, .1045 * big, H, 5, .006, {wr: 1.722, s: [.9, .35, 1.04]}) }
@@ -77,7 +91,7 @@ function kitPrims(A) {
   if (ht == 5) { c([0, 1.748, -.012], [0, 1.768, -.02], .103 * big, .094 * big, H, 5, .006, {wr: 1.732, s: [.9, 1, 1.04]}); c([-.046, 1.759, .086], [.046, 1.759, .086], .029, .029, H, 6, .012, {s: [1, 1.05, .6]}); /* ear flaps: flat fur-lined slabs lying on the ears, under the crown's rim */m([.094, 1.722, -.024], [.090, 1.652, -.012], .036, .027, H, 6, .014, {s: [.36, 1, 1]}); c([0, 1.71, -.095], [0, 1.66, -.095], .045, .04, H, 6, .02) }
   if (ht == 6) { c([0, 1.765, -.012], [0, 1.772, -.014], .107 * big, .104 * big, H, 15, .004, {wr: 1.742, s: [.9, .92, 1.1]}); c([0, 1.748, .0], [0, 1.748, .0], .122, .122, H, 15, .004, {s: [.9, .07, 1.16]}); c([0, 1.85, -.07], [0, 1.855, .05], .014, .014, H, 15, .01); c([0, 1.79, .098], [0, 1.79, .122], .021, .024, H, 11, .003) }
   if (ht == 7) { c([0, 1.762, -.012], [0, 1.79, -.014], .1 * big, .088 * big, H, 5, .006, {wr: 1.738, s: [.9, .9, 1.05]}); c([0, 1.755, -.01], [0, 1.72, -.008], .108, .135, H, 5, .006, {s: [.93, .4, 1.04]}) }
-  if (ht == 3) { const n = p.length; c([0, 1.72, -.03], [0, 1.70, -.035], .113 * big, .111 * big, H, 1, .004, {wr: 0, shell: 1, s: [.93, 1.06, 1.06]}); A.sc ? c([0, 1.66, -.03], [0, 1.60, -.026], .092, .076, H, 1, .03, {wr: 0, shell: 1}) /* (drawn in by a scarf, and ends inside it) */ : c([0, 1.66, -.03], [0, 1.54, -.03], .092, .11, H, 1, .03, {wr: 0, shell: 1}); c([0, 1.69, .115], [0, 1.59, .115], fc == 3 || fc == 9 ? .092 : .078, .074, H, 1, .012, {sub: 1, open: 1, s: [.97, fc == 2 || fc == 9 ? .8 : .66, 1.5]}); const hd = p.splice(n); p.unshift(...hd) }
+  if (ht == 3) { const n = p.length; c([0, 1.72, -.03], [0, 1.70, -.035], .113 * big, .111 * big, H, 1, .004, {wr: 0, shell: 1, s: [.93, 1.06, 1.06]}); A.sc ? c([0, 1.66, -.03], [0, 1.60, -.026], .092, .076, H, 1, .03, {wr: 0, shell: 1}) /* (drawn in by a scarf, and ends inside it) */ : c([0, 1.66, -.03], [0, 1.54, -.03], .092, .112, H, 1, .03, {wr: 0, shell: 1}); c([0, 1.69, .115], [0, 1.59, .115], fc == 3 || fc == 9 ? .092 : .078, .074, H, 1, .012, {sub: 1, open: 1, s: [.97, fc == 2 || fc == 9 ? .8 : .66, 1.5]}); const hd = p.splice(n); p.unshift(...hd) }
   return p;
 }
 /* Each look's kit is built twice: a coarse mesh (cheap: a few hundredths of a second, about 7,000 triangles) that is
