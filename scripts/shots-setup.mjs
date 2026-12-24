@@ -18,7 +18,7 @@ const SCREENS = [
   ['mode-hunt', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='hunt';SET.len=30;lobbyUI()`],
   ['hunt-arms', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='hunt';SET.opt={...SET.opt,arm:2};lobbyUI();$('armRow').scrollIntoView({block:'center'})`],
   ['hunt-adv', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='hunt';lobbyUI();openAdv();$('sKit').scrollIntoView({block:'center'})`],
-  ['kit', `ME.ap=cleanAp({...ME.ap,st:0,pw:1});openCust('kit');for(let i=0;i<24;i++)tick(.05);const f=[...document.querySelectorAll('#cust [data-k]')].find(e=>/pw/.test(e.dataset.k));f&&f.scrollIntoView({block:'center'})`],
+  ['kit', `ME.ap=cleanAp({...ME.ap,st:0,pw:1});openCust('kit');for(let i=0;i<3;i++)tick(.4);const f=[...document.querySelectorAll('#cust [data-k]')].find(e=>/pw/.test(e.dataset.k));f&&f.scrollIntoView({block:'center'})`],
   ['mode-obj', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='obj';SET.goals=5;SET.who='me';lobbyUI()`],
   ['mode-reach', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='reach';lobbyUI()`],
   ['mix', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='classic';SET.opt={...SET.opt,nw:0,na:4};lobbyUI();$('amtRow').scrollIntoView({block:'center'})`],

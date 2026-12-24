@@ -135,7 +135,7 @@ button:disabled{cursor:default}
 .choice b{font:400 26px/1.05 var(--serif)}.choice span{color:var(--dim);font-size:15px;line-height:1.35}
 .choice:hover:not(:disabled),.choice:focus-visible{border-color:var(--em);transform:translateY(-2px);background:linear-gradient(180deg,rgba(232,105,43,.12),rgba(255,248,235,.02))}
 .choice:disabled>*{opacity:.42}.choice:disabled{border-style:dashed}
-.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.solo .sm{min-height:52px;font:400 20px/1 var(--serif);padding:0 22px}.solo span{font-size:15px}
+div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{min-height:52px;font:400 20px/1 var(--serif);padding:0 22px}div.solo span{font-size:15px}
 #nst{color:var(--dim);font-size:15px}
 #codeIn{font:400 64px/1 var(--serif);letter-spacing:.3em;text-transform:uppercase;text-align:center;height:96px;padding:0 0 0 .3em;max-width:420px;justify-self:center}
 .jn{min-height:28px;display:grid;gap:10px;justify-items:center;text-align:center;font-size:16px}
@@ -157,31 +157,14 @@ button:disabled{cursor:default}
 /* ---------- lobby / create a game ---------- */
 .card.wl{width:min(1080px,100%);gap:22px}
 .lhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px}.lhead h2{font-size:36px}
-.lcols{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:26px;align-items:start}
-.lside{display:grid;gap:18px}
 .codecard{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:8px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07)}
 #code{font:400 60px/1 var(--serif);letter-spacing:.14em;user-select:text;-webkit-user-select:text;color:#fff}
-.seg button small{display:block;font-size:12px;color:var(--dim);margin-top:2px}.seg button[aria-pressed=true] small{color:#3a362f}
-#sVis button{min-height:56px;padding:6px 8px}
 #pbox h3{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
 #plist{display:grid;margin:0;padding:0;list-style:none}#plist li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(236,229,214,.1);animation:up .3s var(--ease) both}
-.pn small{margin-left:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--em)}
+.pn small{margin-left:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--em)}
 #bGo{min-height:62px;font-size:28px}
-.lopts{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-.og,.lopts>section{min-width:0}
-.lopts>section{display:grid;gap:14px;padding:16px 16px 18px;border-radius:8px;border:1px solid rgba(236,229,214,.1);background:var(--card)}
-.lopts h3{font:400 22px/1 var(--serif)}
-.lopts .seg button{font-size:15px}
-#opts{display:grid;grid-template-columns:1fr;gap:0}#opts .tog{min-height:40px;font-size:15px}
-.lopts.ro{opacity:.75}.lopts.ro button{cursor:default}
-/* Create a game: the main options, then a button that opens the rest (#adv) with a summary of them */
-#hostOnly>.advb{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:var(--hit);padding:0 16px}
-.advb span{flex:none}.advb small{flex:1 1 auto;min-width:0;margin-left:auto;padding-left:12px;text-align:right;color:var(--dim);font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.og{min-width:0}
 #adv{z-index:7;background:radial-gradient(ellipse at 50% 30%,#0d110f,#040605) #040605}
-.advc{width:min(900px,100%)}
-/* every section at once: The night with Rules under it on the left, Things to find (the long one) on the right */
-#advO{grid-template-rows:auto auto;align-content:start}
-#advO>section:nth-child(1){grid-column:1;grid-row:1}#advO>section:nth-child(2){grid-column:2;grid-row:1/span 2;align-self:stretch;align-content:start}#advO>section:nth-child(3){grid-column:1;grid-row:2}
 #lnote{font-size:15px}
 
 /* ---------- results ---------- */
@@ -246,10 +229,9 @@ button:disabled{cursor:default}
   .cf.sl input{height:32px}.cf.sl{padding:0}.pbar{padding:3px 18px 2px}}
  #dragHint{display:none}
  .choices{grid-template-columns:1fr}.choice{min-height:0;padding:16px;grid-template-columns:auto 1fr;column-gap:14px}.choice svg{grid-row:span 2;margin:0}.choice b{font-size:22px}
- .lcols,.lopts{grid-template-columns:1fr}.lhead h2{font-size:28px}
+ .lhead h2{font-size:28px}
  #end{background:linear-gradient(0deg,rgba(4,6,5,.94) 52%,transparent 70%);align-items:end;justify-items:stretch}.rp{width:100%}#tbl{max-height:34dvh}
 }
-@media(max-width:900px) and (min-aspect-ratio:4/5) and (min-height:501px){.lcols{grid-template-columns:1fr}.lopts{grid-template-columns:1fr 1fr}}
 /* clothing cards (93-customize gearField): the name only */
 .gear .kitg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .kc.wc{grid-template-columns:1fr;min-height:46px}
