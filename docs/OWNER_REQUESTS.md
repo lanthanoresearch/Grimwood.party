@@ -743,6 +743,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **288.** "Make sure that there are clothing and different options to stay warmer at night, or when there's cold or whatever during the winter."
 
+**289.** "Also, make sure that the AI don't really always know exactly where the missions are or the portals or anything like that, so that you can't just follow them and cheat your way through missions."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
