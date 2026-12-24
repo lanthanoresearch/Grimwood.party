@@ -1,0 +1,49 @@
+/* ===== The lobby of a game that exists (.live): who is here and the way to start on one side, tonight's rules on the other =====
+   (docs/work/create-game.md. Setting a game up is .solo: setup3-side.css. The rules are filled in by 94h-setup-parts rulesUI.) */
+.live #sideBt{display:none}
+.live .tonite{display:block}
+#pfree{display:none;margin:8px 0 0;padding:0;list-style:none}
+.solo #lnote{text-align:center;text-wrap:balance}
+.lrules{min-width:0;display:grid;gap:12px;align-content:start}
+.rul{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.ru{display:flex;align-items:center;gap:11px;min-width:0;min-height:54px;padding:6px 12px;border:1px solid rgba(236,229,214,.1);border-radius:8px;background:var(--card);color:var(--ink)}
+.ru .ti{width:26px;height:26px;color:var(--em)}.ru .ti.wide{width:36px}.ru .e{stroke:currentColor}.ru .ef{fill:currentColor;stroke:currentColor}
+.ruw{min-width:0;font-size:16px;line-height:1.15}.ruw small{display:block;font-size:12.5px;line-height:1.2;color:var(--dim)}
+.rulx{font-size:14px;line-height:1.35;color:var(--dim)}.rulx:empty{display:none}
+
+@media (max-height:500px) and (min-aspect-ratio:4/5),(min-width:900px) and (min-height:501px){
+ .solo .lside>#lnote{order:1}.solo .lside>#bGo{order:2}
+ .live .lcols{grid-template-columns:minmax(280px,36%) minmax(0,1fr)}
+ .live .lside #pbox{flex:0 1 auto;min-height:96px;overflow:hidden auto;scrollbar-width:thin}
+ .live .lside #bGo{margin-top:auto}
+ .live #rules{min-height:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.4) transparent;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+}
+/* a computer, or a tablet lying down: the picture takes the room there is */
+@media (min-width:900px) and (min-height:501px){
+ .live #rules{grid-template-rows:minmax(170px,1fr) auto auto;align-content:stretch;padding-bottom:16px}
+ .live #rules .tonite{display:grid;grid-template-rows:minmax(0,1fr) auto}.live #rules .tnp{min-height:0}.live #rules .tnp .land{height:100%;aspect-ratio:auto;contain:size}
+ .live #rules .tnt b{font-size:30px}.live #rules .tnt span{font-size:16px}
+ .live #pbox h3{font-size:13px}#lobby.live #plist li{font-size:17px}
+}
+@media (min-width:900px) and (min-height:861px){
+ .live #pfree{display:grid;gap:7px}.live #pfree.lots{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #pfree li{display:flex;align-items:center;min-height:42px;padding:0 10px;border:1px dashed rgba(236,229,214,.17);border-radius:8px;color:var(--dim);font-size:15px}
+}
+@media (min-width:1600px) and (min-height:900px){.live .rul{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.ru{min-height:64px}.ruw{font-size:18px}.ruw small{font-size:14px}.ru .ti{width:32px;height:32px}.ru .ti.wide{width:46px}}
+/* a phone held sideways: the picture beside the rules, the people keep the width they need */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .live .lcols{grid-template-columns:clamp(230px,38%,360px) minmax(0,1fr)}
+ .live .lside #pbox{flex:1 1 auto;min-height:0}
+ .live #rules{gap:8px;padding-bottom:4px;align-content:stretch;grid-template-rows:minmax(112px,1fr) auto auto}.live #rules .tonite{display:grid}.live #rules .tnt b{font-size:19px}.live #rules .tnt span{display:block}
+ .rul{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:6px}.ru{min-height:44px;padding:4px 9px;gap:8px}.ru .ti{width:21px;height:21px}.ru .ti.wide{width:29px}
+ .ruw{font-size:13.5px}.ruw small{font-size:12px}.rulx{font-size:13px}
+}
+/* one column: the people first, then the rules */
+@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
+ #rules{order:4}.live #rules .tnp .land{aspect-ratio:120/40}
+}
+@media (min-width:700px) and (max-width:899.98px) and (min-height:901px){.live #rules .tnp .land{aspect-ratio:120/62}}
+@media (max-width:620px){
+ .rul{grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:6px}.ru{display:grid;justify-items:start;gap:4px;align-content:start;padding:8px 9px;min-height:0}.ru .ti{width:22px;height:22px}.ru .ti.wide{width:31px}.ruw{font-size:14.5px}.ruw small{font-size:12px}.rulx{font-size:13px}
+}
+@media (min-width:900px) and (min-height:1000px){.live #pfree li{min-height:64px}#lobby.live #plist li{min-height:52px}}

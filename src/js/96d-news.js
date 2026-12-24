@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24r', date: '2026-12-24', title: 'Your game, then your lobby', items: [
+    'Creating a game: first you choose the rules, just for you. Nobody can see it or join it until you tap Create game.',
+    'Then comes its lobby: the code, the people, chat and the rules in pictures. Tap Start game when you are ready.'
+  ]},
   {id: '2026-12-24q', date: '2026-12-24', title: 'Set it up your way', items: [
     'Setting up a game is easier to read: every part is its own card that says what you chose. On a phone, tap one to open it.',
     'Custom amounts of things: always there as the last choice, set in a pop-up, and never forgotten when you pick another one.',

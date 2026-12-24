@@ -122,8 +122,8 @@
 #advO>.here{animation:mownIn 1.4s var(--ease)}
 #gName{width:100%;min-width:0}
 /* alone, who plays the monster is what you play as: Hunted, Monster, Either (each with its own picture) */
-.solo .fr,#lobby:not(.solo) .al{display:none}
-.solo #sWho [data-v=ai]{order:-2}.solo #sWho [data-v=me]{order:-1}
+.alone .fr,#lobby:not(.alone) .al{display:none}
+.alone #sWho [data-v=ai]{order:-2}.alone #sWho [data-v=me]{order:-1}
 /* the monsters: how many, who plays them, when they wake: under each other, in pairs, or all in one row, by the room there is */
 .monr{display:grid;gap:11px}.monr .f>span small,#toughRow>span small{font-size:12.5px;color:var(--dim)}.monr .f>span,#toughRow>span{flex-wrap:wrap;gap:3px 9px}
 @container osec (min-width:430px){.monr>.f{grid-template-columns:96px minmax(0,1fr);gap:12px}.monr>.f>span{align-self:center}}
@@ -135,19 +135,11 @@
  .monr{grid-template-columns:minmax(0,4fr) minmax(0,3.6fr) minmax(0,5.4fr)}
  .monr>#wakeRow{grid-column:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px}
 }
-@container osec (min-width:520px){#lobby:not(.solo) .monr{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
+@container osec (min-width:520px) and (max-width:779.98px){#lobby:not(.alone) .monr{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
+@container osec (min-width:780px){#lobby:not(.alone) .monr{grid-template-columns:minmax(0,3.850fr) minmax(0,4.850fr) minmax(0,4.700fr)}}
 #sMon small{font-size:12px;white-space:nowrap}
 #monsec.none .monr{grid-template-columns:minmax(0,1fr)}
 #sTough small{white-space:nowrap}
-
-/* ---------- somebody who only looks: the same screen, plainly the host's ---------- */
-.rohint{padding:8px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--dim);font-size:14px;line-height:1.25}
-.vh .rohint{padding:6px 12px}
-.ro button{cursor:default}
-.ro .tl:not(.find)>button:not([aria-pressed=true]){opacity:.5;background:none}
-.ro .tl:not(.find)>button[aria-pressed=true],.ro .tl.num:not(.find)>button[aria-pressed=true]{border-color:rgba(236,229,214,.5);background:rgba(236,229,214,.13);color:var(--ink);box-shadow:none}
-.ro .tl>button[aria-pressed=true]::after{filter:grayscale(1) brightness(1.5)}
-.ro .tog>i{opacity:.55}
 
 /* ---------- tonight in one picture ---------- */
 .tonite{position:relative;overflow:hidden;border-radius:8px;border:1px solid rgba(236,229,214,.16);background:#0b110f}
@@ -181,7 +173,7 @@
  .ti{width:25px;height:25px}.ti.wide{width:38px}.ti.mode{width:54px;height:35px}
  .tl.num>button{min-height:42px;font-size:14.5px}
  .lopts .f>span,#roleRow>span{font-size:13px}.tm{width:16px;height:16px}
- .mapd,.rohint{font-size:13px}.mown{padding:7px 10px 9px;gap:7px}
+ .mapd{font-size:13px}.mown{padding:7px 10px 9px;gap:7px}
  .lopts .tog{min-height:46px;font-size:14px}
  .tl.find>button{font-size:12px;min-height:64px;padding:7px 2px 6px}
  .amtw{font-size:12px}

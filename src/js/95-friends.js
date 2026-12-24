@@ -272,7 +272,7 @@ function frJoin(code, who) {
     openPlay(); if (askFor) codeView(code, who); else joinCode(code);
   };
   const askFor = needsCode(code);   // a private game nobody asked us into: its code first (94d-join-go)
-  const busy = G.phase != 'menu' && G.setup || !$('lobby').hidden && (LB.code || LB.solo);
+  const busy = G.phase != 'menu' && G.setup || !$('lobby').hidden && LB.code;   // (a game only being set up is nobody's yet, and its choices are kept)
   if (busy) dlgOpen({title: 'Join ' + (cleanName(who) || 'them') + '?', text: G.phase != 'menu' && G.setup && G.setup.solo ? 'Your night alone ends here.' : 'You leave the game you are in.' + (othersHere() ? ' It goes on for the others.' : ''), buttons: [['Stay', 'txt'], ['Join', 'big', go]], cls: 'ask', focus: 0});
   else go();
 }

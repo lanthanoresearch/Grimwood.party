@@ -49,8 +49,9 @@ ok(await E(`(()=>{openAdv();const a=$('advMon').getBoundingClientRect().height>0
 /* with friends: picked by hand, up to as many as there are */
 await E(`menuScene();hostGame(0);LB.code='KRTM';for(let i=0;i<4;i++)LB.players.push({...LB.players[0],id:'q'+i,pid:'z'+i,role:'m',name:'P'+i});SET.who='pick';SET.mon=3;SET.pick=[];lobbyUI();for(let i=1;i<5;i++)$('plist').querySelectorAll('.prow')[i].click();0`);
 ok(await E(`SET.pick.join()`) == 'z1,z2,z3' && await E(`$('lwho').textContent`) == 'Monsters: P1, P2 and P3', 'with friends: the last three who were tapped are the three', await J(`[SET.pick,$('lwho').textContent]`));
-await tap('sMon', 0); ok(await E(`!$('plist').querySelector('.prow,.mon')&&$('lwho').textContent=='No monster tonight'`) && !await seen('roleRow'), '  none: nobody can be picked, and the list says so', await E(`$('lwho').textContent`)); await shot('friends-none');
-await tap('sMon', 2); ok(await E(`SET.pick.join()`) == 'z2,z3', '  two: the last two of them');
+await E(`SET.mon=0;lobbyUI();0`); ok(await E(`!$('plist').querySelector('.prow,.mon')&&$('lwho').textContent=='No monster tonight'`) && !await seen('roleRow'), '  none: nobody can be picked, and the list says so', await E(`$('lwho').textContent`)); await shot('friends-none');
+/* setting the next one up: fewer monsters, fewer of those who were picked */
+await E(`SET.mon=3;makeGame();0`); await tap('sMon', 2); ok(await E(`SET.pick.join()`) == 'z2,z3', '  two: the last two of them');
 //@more
 ok(!errs.length, 'no page errors', errs.slice(0, 5));
 await b.close(); console.log(fails ? fails + ' failed' : 'monster setup ok'); process.exit(fails ? 1 : 0);

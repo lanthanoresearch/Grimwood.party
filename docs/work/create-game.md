@@ -1,6 +1,12 @@
-# Create a game, then its lobby (message 173) - BACK BURNER
+# Create a game, then its lobby (messages 173 and 210) - THE TWO SCREENS ARE BUILT, WAITING IS NOT
 
-Not started. The owner said "throw this on the back burner": it comes after the work already promised, and on top of the
+Built (message 210): "Two screens instead of one" below, all in the page, server unchanged: `makeGame`, `making`, `setting`
+and `hostGame` in 94-play-flow.js, `rulesUI` in 94h-setup-parts.js, setup6-lobby.css, scripts/test-create-game.mjs. After a
+night the host's way back is that same lobby, with the same rules.
+Not built: "One lobby at a time, and it waits for you" and "Notifications while you wait" (both need the server to keep the
+lobby), and the server or the guests holding on to the first rules when a changed host page sends others.
+
+Before that: the owner said "throw this on the back burner": it comes after the work already promised, and on top of the
 picture-tile setup screen (setup-tiles), monster-setup, hunt-chat and who hosts (lobby-host). His words are message 173 in
 docs/OWNER_REQUESTS.md; read them first.
 

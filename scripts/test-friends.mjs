@@ -4,7 +4,7 @@
 //      from the Friends panel arrives as a card and Join takes the friend into the lobby; Add friend on someone in
 //      the lobby list.
 //   2. Parties: three people in a game; after a night everyone is on the results with the host; Play again takes
-//      everyone into the next night; Change settings takes everyone back to the lobby; a member leaving on their own;
+//      everyone into the next night; Back to the lobby takes everyone back to the lobby; a member leaving on their own;
 //      the host leaving to the main menu ends the party for the host (the others keep the game, someone else hosts);
 //      a member whose page reloads in the lobby is back in the party by itself.
 //   3. Another device: Use this account on another device shows a code, a QR code (decoded here when jsQR is
@@ -176,7 +176,7 @@ async function part2() {
   await B.until(`[...$('tbl').querySelectorAll('.rwf')].some(w=>/Cleo/.test(w.textContent)&&w.querySelector('.rwp')&&!w.querySelector('.fmk'))`, 'the results open the profile of the people you played with');
   ok(await B.E(`$('tbl').clientHeight>=$('tbl').scrollHeight-2||$('tbl').clientHeight>150`), 'the results list keeps its height on a phone held sideways: ' + await B.E(`$('tbl').clientHeight+' of '+$('tbl').scrollHeight`));
   await shot(B, '08-results-played-with-phone');
-  ok(await B.E(`$('bAgain').textContent=='Back to the lobby'&&!$('bAgain').hidden`) && await A.E(`$('bAgain').textContent=='Play again'&&!$('bLobby').hidden`), 'the host has Play again and Change settings; the others Back to the lobby');
+  ok(await B.E(`$('bAgain').textContent=='Back to the lobby'&&!$('bAgain').hidden`) && await A.E(`$('bAgain').textContent=='Play again'&&!$('bLobby').hidden`), 'the host has Play again and Back to the lobby; the others Back to the lobby');
   /* Play again: everyone, straight into the next night */
   await A.E(`$('bAgain').click()`);
   for (const P of [A, B, C]) await P.until(`G.phase=='play'&&G.setup.code==${JSON.stringify(code)}`, 'night 2 with everyone, same code');
@@ -189,7 +189,7 @@ async function part2() {
     await P.E(`frClose();togglePause(false)`);
   }
   await endNight(A, [A, B, C]);
-  /* Change settings: everyone back to the lobby with the host */
+  /* Back to the lobby: everyone back to the lobby with the host */
   await A.E(`$('bLobby').click()`);
   for (const P of [B, C]) await P.until(`G.phase=='menu'&&!$('lobby').hidden&&LB.in`, 'back in the lobby with the host');
   ok(await A.E(`LB.players.length`) == 3, 'the party is all there: 3 in the lobby');

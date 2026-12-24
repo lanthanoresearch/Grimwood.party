@@ -15,10 +15,10 @@ function mixUI(o) {
   let s = b.querySelector('small'); if (!s) { s = el('small'); b.append(s) }
   const t = own ? mixSay(own, 1) : 'Your own', full = own ? mixSay(own) : ''; if (s.textContent != t) s.textContent = t;
   b.setAttribute('aria-label', 'Custom' + (full ? ': ' + full : ', your own amounts')); b.setAttribute('aria-haspopup', 'dialog');
-  $('mixRow').hidden = !x; $('bMix').hidden = !LB.host; if (x) $('mixS').textContent = full;
+  $('mixRow').hidden = !x; $('bMix').hidden = !setting(); if (x) $('mixS').textContent = full;
 }
 function amtPop() {
-  if (!LB.host) return;
+  if (!setting()) return;
   const now = amtsOf(SET.opt), d = {...(amtAll(now) != 'x' && SET.mix ? amtsOf(SET.mix) : now)};
   const B = el('div', 'ownb'), rows = [], tile = (g, v, html, say) => { const b = el('button'); b.type = 'button'; b.dataset.v = v; b.innerHTML = html; b.setAttribute('aria-label', say); g.append(b); return b };
   const row = (t, mark, c) => { const f = el('div', 'f ' + c), l = el('span'), g = el('div', 'tl'); l.innerHTML = mark ? artSvg(mark, 24, 24, 'tm') : ''; l.append(t); g.setAttribute('role', 'group'); g.setAttribute('aria-label', t); f.append(l, g); return [f, g] };

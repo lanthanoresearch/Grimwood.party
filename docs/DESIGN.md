@@ -52,6 +52,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Everything is laid out professionally, like a shipped console game: consistent spacing, alignment, type scale and icons.
 - **Play** → three clear choices: **Create a game**, **Join with a code**, **Open games** (a list of public games to join with no code).
 - Join with a code: type the code and get an immediate, clear answer (joined / no such game / full; a game in the middle of a night lets you straight in).
+- Create a game is two screens: first only the rules, on the host's own page (the server hears nothing, nobody can see or join it), then with **Create game** its lobby: code, people, chat, and the rules as they are, with **Start game** (message 210).
 - Create a game: every option (monsters, length, people, AI fill, land, difficulty, items, friendly fire, spectating...) laid out
   professionally, plus **Anyone can join** (listed under Open games, no code needed) vs **Code only**.
 - Server protocol: see `docs/PROTOCOL.md`. Server: `server/server.js`.

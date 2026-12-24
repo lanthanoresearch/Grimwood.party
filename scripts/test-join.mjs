@@ -1,7 +1,7 @@
 // Join-anytime test: starts server/server.js on a random port and plays games in several browsers, in four parts:
 //   1. A creates an open game and starts a night; B joins mid-night with the code, C from the open-games list.
 //      Everyone sees everyone, the code stays the same, pause says "open game" and offers the link (no code).
-//   2. After a night: Play again takes everyone into the next night; Change settings takes everyone to the lobby.
+//   2. After a night: Play again takes everyone into the next night; Back to the lobby takes everyone to the lobby.
 //   3. A ?join=CODE link mid-night; then the host leaves (the dialog) and the next host closes the tab: three
 //      browsers in one night, someone else hosts each time, same code, the night goes on; the last one out closes it.
 //   4. A private game is not listed; 'no such game' and 'full' come back at once; solo has no code; two monsters
@@ -176,7 +176,7 @@ async function part1() {
   await close(A, B, C);
 }
 
-/* 2. after a night: Play again with everyone, Change settings takes everyone to the lobby, same code throughout */
+/* 2. after a night: Play again with everyone, Back to the lobby takes everyone to the lobby, same code throughout */
 async function part2() {
   log('--- part 2: after a night');
   const [A, B, C] = await Promise.all([player('Ada'), player('Bram', {ctx: PHONE}), player('Cleo', {ctx: {...PHONE, viewport: {width: 844, height: 390}}})]);
@@ -190,9 +190,9 @@ async function part2() {
   for (const P of [A, B, C]) await P.until(`G.phase=='play'&&!!G.me`, 'first night', 60000);
   const mid1 = await A.E('G.setup.mid');
   live = [A, B, C];
-  /* the night ends; results: the host has Play again (the next night at once) and Change settings, the others Back to the lobby */
+  /* the night ends; results: the host has Play again (the next night at once) and Back to the lobby, the others Back to the lobby */
   await endNight(A);
-  ok(await A.E(`$('bAgain').textContent=='Play again'&&!$('bLobby').hidden`) && await B.E(`$('bAgain').textContent=='Back to the lobby'&&$('bLobby').hidden`), 'results: host has Play again + Change settings, players have Back to the lobby');
+  ok(await A.E(`$('bAgain').textContent=='Play again'&&!$('bLobby').hidden`) && await B.E(`$('bAgain').textContent=='Back to the lobby'&&$('bLobby').hidden`), 'results: host has Play again + Back to the lobby, players have Back to the lobby');
   await A.until(`(()=>{Net.send('list');return (LB.list||[]).some(r=>r.code=='${code}'&&r.ph=='res')})()`, 'listed as between nights', 12000);
   await shot(A, 'results-host');
   await A.E(`$('bAgain').click()`);
@@ -200,7 +200,7 @@ async function part2() {
   ok(await A.E('G.setup.mid') != mid1, 'second night is a new night (new world) under the same code');
   ok(await B.E(`!!G.me&&G.me.name=='Bram'`) && await C.E(`!!G.me&&G.me.name=='Cleo'`), 'B and C are in the second night as themselves');
 
-  /* second night over: Change settings takes the host to the lobby, and everyone on the results follows */
+  /* second night over: Back to the lobby takes the host to the lobby, and everyone on the results follows */
   await endNight(A);
   await A.E(`$('bLobby').click()`);
   ok(await A.E(`LB.code`) == code && await A.E('Net.room') == code && !(await A.E(`$('lobby').hidden`)), 'host back in the lobby with the same code');

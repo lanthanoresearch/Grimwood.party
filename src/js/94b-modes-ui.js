@@ -28,12 +28,10 @@ function modesUI(c, al) {
   { const b = $('ownBox'); if (b.dataset.m && b.dataset.m != id) { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new') } b.dataset.m = id }   // another mode: what belongs to it lights up
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const lateOff = !M.late, t = $('tLate');
-  t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
+  t.disabled = lateOff; t.classList.toggle('na', lateOff);
   if (lateOff) t.setAttribute('aria-pressed', 'false');
   $('lateWhy').textContent = lateOff ? 'Not in ' + M.n + ': nobody joins once a night is on.' : M.lateT || '';
   $('lateWhy').hidden = !$('lateWhy').textContent;
-  /* the public game has nothing to set up; saved setups are the host's */
-  $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub;
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';
 }
 /* It wakes: only waits up to half of the night's length are there (55b-mode-rules); says so when some are left out */
@@ -43,7 +41,7 @@ function wakeUI(c) {
   $('wakeH').hidden = L.length == WAKES.length; pressed('sWake', setWake(c));
 }
 $('sMode').onclick = e => {
-  const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
+  const v = segV(e); if (!v || !setting() || !MODES[v] || MODES[v].pub) return;
   SET.mode = v;   // Late join stays as set, for the modes that allow it
   svL();
 };
@@ -135,7 +133,7 @@ function presetCard(s, name) {
   t.append(el('b', null, name), m, w); c.append(th, t); return c;
 }
 function presetLoad(p) {
-  if (!LB.host) return;
+  if (!setting()) return;
   const s = p.s || {}; mixKeep();
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
@@ -152,7 +150,7 @@ function presetSave(name) {
   toast('Saved "' + n + '"'); return true;
 }
 function openPresets() {
-  if (!LB.host) return;
+  if (!setting()) return;
   const body = el('div', 'pre');
   const row = el('div', 'presave'), inp = el('input'); inp.type = 'text'; inp.maxLength = TITLE_MAX; inp.placeholder = 'Name this setup'; inp.setAttribute('aria-label', 'Name this setup'); inp.autocomplete = 'off'; inp.spellcheck = false;
   inp.value = SET.name || [MODES[SET.mode].n, ownTxt(SET)].filter(Boolean).join(', ');

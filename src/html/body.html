@@ -86,7 +86,7 @@
  </div>
 </div></section>
 
-<!-- a game being set up: create-a-game options for the host, the waiting room for everyone -->
+<!-- two screens in one frame (docs/work/create-game.md): setting a game up (.solo: only the rules, on this page alone, nobody can see or join it), and its lobby once it is created (.live: the code, the people, the rules as they are) -->
 <section id="lobby" class="ui scr" hidden><div class="card wl">
  <header class="lhead"><button class="back" id="bLeave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Leave</span></button><div class="ltit"><p class="eyebrow" id="lKind">Your game</p><h2 id="soloH">Your night</h2></div></header>
  <div class="lcols">
@@ -95,7 +95,7 @@
    <div class="codecard" id="codeRow"><div><p class="dim" id="codeL">Friends join with this code</p><div id="code"></div></div><div class="cbt"><button class="sm" id="bCopy">Copy</button><button class="sm ico" id="bShareG" aria-label="Share a link to this game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div></div>
    <!-- only while the monster is drawn at random: everyone's wish counts in the draw -->
    <div class="f" id="roleRow"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
-   <div id="pbox"><div class="phead"><h3 id="pcount">People here</h3><button class="sm ico inv" id="bInv" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Invite<span class="ix"> friends</span></span></button></div><ul id="plist"></ul></div>
+   <div id="pbox"><div class="phead"><h3 id="pcount">People here</h3><button class="sm ico inv" id="bInv" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Invite<span class="ix"> friends</span></span></button></div><ul id="plist"></ul><ul id="pfree" aria-hidden="true"></ul></div>
    <p class="dim" id="lnote"></p>
    <!-- the night as it is set up now, in one picture (94g-setup-art) -->
    <div class="tonite" id="tonite"></div>
@@ -105,7 +105,6 @@
   <!-- the main options; everything else is under Advanced options (#adv) -->
   <div id="hostOnly" class="lopts">
    <!-- every part is a card of its own: its heading says what is chosen in it, and folds it on a phone (94h-setup-parts; owner message 217) -->
-   <p class="rohint" id="roHint" hidden>The host chooses. You see it as it changes.</p>
    <section class="osec" id="modesec"><h3>Mode</h3>
     <div class="f" id="modeRow"><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Do what it takes</small></button></div></div>
     <!-- what the mode is, and the one choice that belongs to it (94b-modes-ui shows the row that applies) -->
@@ -144,6 +143,8 @@
    <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
    <button class="sm ico advb" id="bPre" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 4v5h6V4M9 20v-6h6v6"/></svg><span>Saved setups</span><small id="preSum"></small></button>
   </div>
+  <!-- the lobby: tonight's rules, to look at (94h-setup-parts rulesUI; the picture of tonight goes in front of them) -->
+  <div id="rules" class="lrules" hidden role="group" aria-label="The rules"><div class="rul" id="rulT"></div><p class="rulx" id="rulX"></p></div>
  </div>
 </div></section>
 
@@ -168,7 +169,7 @@
 </div></section>
 <!-- create a game: the advanced options, over the waiting room -->
 <section id="adv" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="advH"><div class="card w advc">
- <header class="vh"><button class="back" id="bAdvX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2 id="advH">Advanced options</h2><button class="sm ico" id="bAdvR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset<span class="rx"> to defaults</span></span></button><p class="rohint" id="roHint2" hidden>The host chooses.</p></header>
+ <header class="vh"><button class="back" id="bAdvX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2 id="advH">Advanced options</h2><button class="sm ico" id="bAdvR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset<span class="rx"> to defaults</span></span></button></header>
  <div id="advO" class="lopts">
    <section class="osec" id="advNight"><h3>The night</h3>
     <div class="f" id="gnRow"><span>Name of the game</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Name of the game" autocomplete="off" spellcheck="false"></div>

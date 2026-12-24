@@ -297,7 +297,7 @@ try {
     await freeAll(A, B, C, D);
     /* everyone's own setup as a new player has it: no name, only Ada's games open */
     for (const P of [A, B, C]) await P.E(`SET.name='';SET.open=${P == A};SET.max=8;SET.who='ai';SET.fill=true;SET.opt={...SET.opt,map:1};svL()`);
-    await A.E(`openPlay();$('cCreate').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'Ada has a code');
+    await A.E(`openPlay();$('cCreate').click();$('bGo').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'Ada has a code');
     const code = await A.E('LB.code');
     ok(await A.E(`$('soloH').textContent`) == "Ada's night", "Ada's lobby is called Ada's night");
     await joinAll(code, [B, C]); await A.until(`LB.players.length==3`, 'three in the lobby');
@@ -316,13 +316,13 @@ try {
     await A.E(`playView('open');LB.list=null;listAsk()`);
     await A.until(`LB.list&&LB.list.some(r=>r.code=='${code}')&&[...$('olist').children].some(b=>/${H.name}'s night/.test(b.textContent))`, "Ada's list shows it as the new host's night");
     ok(!/Ada's night/.test(await A.E(`$('olist').textContent`)), "nothing in the list is called Ada's night");
-    /* the new host changes something in the game, then leaves and makes a game of their own */
+    /* the new host has the game as it was made (message 210: nobody changes its rules), then leaves and makes one of their own */
     await H.E(`$('sMap').querySelector('[data-v="4"]').click()`);
-    ok(await H.E(`SET.opt.map==4&&store.get('lobby',{}).opt.map==1&&!store.get('lobby',{}).open`), 'what they change in a game they took over is not saved as their own setup');
+    ok(await H.E(`SET.opt.map==1&&SET.open&&!store.get('lobby',{}).open`), 'a game they took over keeps its rules, and those are not saved as their own setup');
     const t = await now(A);
     await A.E(`FR.inv=[{id:FR.fr.find(f=>f.name=='${H.name}').id,name:'${H.name}',code:'${code}',g:{},at:Date.now()}]`); ok(await A.E(`invLive().length==1`), 'an invite into the game its sender is in');
     await H.E(`lobbyLeave()`); await O.until('LB.host', O.name + ' hosts it next');
-    await H.E(`openPlay();$('cCreate').click()`); await H.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, H.name + ' makes a game');
+    await H.E(`openPlay();$('cCreate').click();$('bGo').click()`); await H.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, H.name + ' makes a game');
     const code2 = await H.E('LB.code');
     ok(await H.E(`$('soloH').textContent=="${H.name}'s night"&&!SET.open&&SET.opt.map==1&&$('gName').value==''`), `${H.name}'s own game: ${H.name}'s night, not listed, their own map`);
     await shot(H, '11-own-next-game');
@@ -343,9 +343,8 @@ try {
     await A.E(`FR.inv=[];frClose(true)`);
     /* a page that loads again while it hosts a game it took over goes on with that game, not with its own setup */
     await H.E(`lobbyLeave()`); await sleep(500); await joinAll(code, [H]);
-    await O.E(`$('sMap').querySelector('[data-v="3"]').click()`); await sleep(2500);
     await again(O); await O.until(`LB.host&&LB.code=='${code}'&&!$('lobby').hidden`, O.name + "'s page loaded again: back in the game", 90000);
-    ok(await O.E(`SET.opt.map==3&&SET.open&&store.get('lobby',{}).opt.map==1`), 'the same game as before the reload (its map, still listed), their own setup untouched');
+    ok(await O.E(`SET.open&&!store.get('lobby',{}).open`), 'the same game as before the reload (still listed), their own setup untouched');
     await O.E(`lobbyLeave()`); ok(await O.E(`SET.opt.map==1&&!SET.open`), 'out of it: their own setup');
     await freeAll(A, B, C, D);
   }
@@ -370,7 +369,7 @@ try {
     await B.E(`frJoin('${code}','Ada')`); await B.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, 'and he is in');
     /* removed again; the host makes another game */
     await A.E(`kickDo(LB.players.find(p=>p.name=='Bram'))`); await B.until(`$('lobby').hidden`, 'removed again');
-    await C.E(`lobbyLeave()`); await A.E(`lobbyLeave()`); await A.E(`$('cCreate').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, 'Ada makes another game');
+    await C.E(`lobbyLeave()`); await A.E(`lobbyLeave()`); await A.E(`$('cCreate').click();$('bGo').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, 'Ada makes another game');
     const code2 = await A.E('LB.code');
     await A.E(`for(const k in FR.invSent)delete FR.invSent[k]`); await sleep(21000);   // the server takes one invite to the same friend every 20 s
     await A.E(`frInvite(FR.fr.find(f=>f.name=='Bram'))`); await B.until(`NC.list.some(n=>n.id=='inv${code2}')`, 'an invite into the new game', 40000);
@@ -469,7 +468,7 @@ try {
     await sleep(300); await shot(A, '30-lobby-connection-dropped');
     ok(await A.E(`!$('lobby').hidden`) && await L.E(`!$('lobby').hidden`), 'nobody is thrown out of the lobby by a dropped connection');
     for (const P of [A, L]) await P.until(`Net.kind=='online'&&LB.code=='${code}'&&LB.players.length==2&&!$('lobby').hidden&&(LB.host?!$('bGo').disabled:!LB.lostAt)`, P.name + ' is back in the lobby with the other one', 30000);
-    ok(await A.E(`$('bGo').textContent`) == 'Start the night', 'Start is back');
+    ok(await A.E(`$('bGo').textContent`) == 'Start game', 'Start is back');
     /* the guest is back seconds before the host: it keeps asking, and they end up together (as after a server restart) */
     await A.E(`window.__s0=NET_SERVER;{const W=WebSocket;window.WebSocket=class extends W{constructor(u,p){super(window.__off?u.replace(/\\/ws$/,'/nowhere'):u,p)}}}window.__off=1;Net.sock.close()`); await L.E(`Net.sock.close()`);
     await L.until(`Net.kind=='online'&&LB.lostAt>0`, 'back before the host: asking again', 30000); ok(await L.E(`!$('lobby').hidden`), 'still in the lobby');

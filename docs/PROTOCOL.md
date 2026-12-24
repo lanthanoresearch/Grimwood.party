@@ -99,7 +99,7 @@ The server drops `s`, `go`, `ok`, `resume`, `add`, `hold`, `hello` and `rest` fr
 
 ### After a night
 Everyone stays in the game. The host's results screen has **Play again** (the next night at once, same settings, same
-people: `go` reaches everyone, on the results or in the lobby) and **Change settings** (back to the lobby; everyone on
+people: `go` reaches everyone, on the results or in the lobby) and **Back to the lobby** (its rules stay as they are; everyone on
 the results follows when the host's `lob` says `ph:'lobby'`). Everyone else has **Back to the lobby**.
 
 ### Joining in the middle of a night
@@ -203,7 +203,7 @@ cleans the name with the same filter as the page, and on a tap opens or focuses 
 
 ### Parties
 Everyone who joins a game stays with its host: after a night they are on the results with the host, Play again takes
-everyone into the next night and Change settings takes everyone back to the lobby (see "After a night"). Anyone can
+everyone into the next night and Back to the lobby takes everyone back to the lobby (see "After a night"). Anyone can
 leave on their own. The party ends for the host when the host leaves to the main menu; the game itself goes on for the
 others with a new host and the same code (games live while anyone is in them), and the host's next game starts empty.
 

@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.." || exit 1
 NODE_JOBS=${NODE_JOBS:-3} WEB_JOBS=${WEB_JOBS:-2} WEB_MB=${WEB_MB:-3000}
 MUST="test-server test-net-server test-server-modes test-social test-profiles test-filter test-chat-server test-host-silent-server
  test-leave-server test-store-kinds test-shaders-node test-fenced test-end-fenced test-gl-leaks test-gear test-jump-tired test-end-camera test-mon-tree-leap test-hunt-follow test-weather-plan test-monster-life test-ach-node test-eyes test-pops test-carry test-own-hands test-bonk test-indoors test-car test-tent test-lying test-sticks test-wake-rule test-monster-count
- smoke test-gear-models test-silo test-silo-stairs test-house test-smash test-hurl test-hit-friends test-turn-on-you test-more-games test-turn-attack test-walls test-cars test-net-bodies test-bad-dots test-resume test-back test-dialogs test-modes-live test-leave-ui test-side-setup test-monster-setup test-undef test-no-place test-parts test-own-amounts test-join-ways test-own-device test-bodies-back test-mon-facing test-push-quiet test-share test-cust-points test-voice-idle"
+ smoke test-gear-models test-silo test-silo-stairs test-house test-smash test-hurl test-hit-friends test-turn-on-you test-more-games test-turn-attack test-walls test-cars test-net-bodies test-bad-dots test-resume test-back test-dialogs test-modes-live test-leave-ui test-side-setup test-monster-setup test-undef test-no-place test-parts test-own-amounts test-create-game test-join-ways test-own-device test-bodies-back test-mon-facing test-push-quiet test-share test-cust-points test-voice-idle"
 skip=" "; [ "$1" = must ] && set -- $MUST; [ "$1" = rest ] && { set --; skip=" $(echo $MUST) "; }
 log=$(mktemp -d); only=" $* "
 renice -n -10 -p $$ >/dev/null 2>&1   # ahead of other work on a shared machine, when allowed
@@ -47,7 +47,7 @@ NODE="test-server test-net-server test-social test-profiles test-filter test-wat
   test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-show-stats test-body-stats test-body-sim test-wildlife test-wildlife-small test-wildlife-senses test-ai-rivers test-ai-logs \
   test-outfit-fit test-leave-server test-leave-node test-leave-lie test-death-lie test-settle test-water test-banks test-climb-crooked test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-crossings \
   test-log-cam test-weather test-darkness test-own-hands test-end-night test-shaders-node test-mode-rules test-wake-rule test-monster-count test-public-clock test-amounts"
-WEB="smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-char-simple test-leave-ui test-side-setup test-end-ui test-monster-setup test-parts test-own-amounts test-stats-feel test-push-quiet \
+WEB="smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-char-simple test-leave-ui test-side-setup test-end-ui test-monster-setup test-parts test-own-amounts test-create-game test-stats-feel test-push-quiet \
   shots-hosts test-lobby-host test-join-ways"
 # a test asked for by name (or in MUST) that stands in neither list runs all the same: once it was left out without a word
 for n in $MUST "$@"; do
