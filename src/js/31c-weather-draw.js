@@ -104,7 +104,7 @@ function wxSpots(cam, N, per) {
   }
   const S = WXD.S;
   for (let k = 0; k < per; k++) {
-    const i = WXD.at++ % N, a = random() * TAU, r = .6 + 10.4 * pow(random(), .8), x = cam[0] + cos(a) * r, z = cam[2] + sin(a) * r, s = structAt(x, z), in_ = s && s.t == 'cabin' && !wxUnder([x, s.h + .3, z], 0) && ((q = toLoc(s, x, z)) => abs(q[0]) < HOUSE.cabin.w && abs(q[1]) < HOUSE.cabin.l)(), y = surf(x, z, in_ ? s.h + .3 : 1e4);
+    const i = WXD.at++ % N, a = random() * TAU, r = .6 + 10.4 * pow(random(), .8), x = cam[0] + cos(a) * r, z = cam[2] + sin(a) * r, s = structAt(x, z), in_ = s && wxGapsOf(s) && !wxUnder([x, s.h + .3, z], 0) && ((q = toLoc(s, x, z)) => abs(q[0]) < HOUSE[s.t].w && abs(q[1]) < HOUSE[s.t].l)(), y = surf(x, z, in_ ? s.h + .3 : 1e4);
     S[i * 4] = x; S[i * 4 + 1] = y; S[i * 4 + 2] = z; S[i * 4 + 3] = surf.kind == 'water' ? 0 : .05 + .9 * random();   // (water has rings of its own: 33-water)
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, WXD.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, S);

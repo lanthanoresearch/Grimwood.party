@@ -3,6 +3,20 @@
 ## assets/models/wild.bin
 The wild animals. Made for this game by `scripts/wildlife/bake.mjs` (distance fields along our own skeletons); no outside assets.
 
+## assets/models/farm.bin, farm_c.webp, farm_n.webp
+
+The tractor and the pickup: modelled and painted for this game (scripts/gear/make_farm.py). No outside sources.
+
+## assets/models/house.bin, house_c.webp, house_n.webp
+
+The farmhouse's furniture, thinned out and packed by scripts/gear/make_house.py. All from Poly Haven, https://polyhaven.com, CC0 1.0:
+`old_bed_frame`, `painted_wooden_table`, `painted_wooden_cabinet`, `vintage_day_bed`, `wooden_bookshelf_worn`, `Rockingchair_01`,
+`barrel_stove`, `painted_wooden_chair_01`, `wooden_bucket_01`, `wooden_crate_01`. The bed's mattress and blanket, and the house, are made in code.
+
+## assets/models/gear.bin, gear_c.webp, gear_n.webp
+The things people hold, baked by `scripts/gear`. The axe (`wooden_axe_02`) and the crowbar (`crowbar_01`) are from Poly Haven,
+https://polyhaven.com, CC0 1.0. The shotgun, revolver, flashlight, pitchfork and torch were modelled for this game.
+
 ## assets/models/human.bin, hands.bin, hands.webp, faces.bin and face.webp
 
 Baked by `scripts/human/bake_human.py` from these sources (fetched by `scripts/human/fetch-makehuman.sh`):

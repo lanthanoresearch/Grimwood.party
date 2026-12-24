@@ -6,6 +6,75 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24j', date: '2026-12-24', title: 'Nothing on wheels is safe', items: [
+    'The monster takes old pickups apart: the tailgate, the bumper, the front wings, and the cab caves in.',
+    'Tractors lose their exhaust and their mudguards.'
+  ]},
+  {id: '2026-12-24i', date: '2026-12-24', title: 'Cars take a beating', items: [
+    'The monster tears the doors off old cars, and they land where they fly.',
+    'Both fists, a thrown boulder or its own weight cave the roof in. If you were standing on it, you go down with it.'
+  ]},
+  {id: '2026-12-24h', date: '2026-12-24', title: 'Through the wall', items: [
+    'The monster comes through walls. A run takes it through the boards of a barn or a farmhouse; the logs of a cabin take a real beating. The hole stays, for everybody.',
+    'It gets into every building now. It stoops through a barn door and tears the frame out of a cabin.',
+    'Tables and beds in barns and cabins break as well.'
+  ]},
+  {id: '2026-12-24g', date: '2026-12-24', title: 'It breaks things', items: [
+    'The monster breaks what is in its way: tables, beds, chairs, fences, benches, outhouses, lampposts, wagons. They come apart into real pieces and stay where they fall.',
+    'It runs straight through a fence. Bigger things take a few blows, both fists, or a boulder.',
+    'Up on a hunting stand or an outhouse roof? It brings the whole thing down with you on it.'
+  ]},
+  {id: '2026-12-24f', date: '2026-12-24', title: 'The farmhouse', items: [
+    'Old farmhouses stand in the woods: a porch, a front room with a fireplace, a bedroom and a kitchen, with real furniture in them.',
+    'Go in by the front or the back, or climb through a window with no glass in it. Sit down, look on the tables, crawl under the bed.',
+    'The monster fits through the doors. It bends down to do it.'
+  ]},
+  {id: '2026-12-24e', date: '2026-12-24', title: 'Old farms', items: [
+    'Tall grain silos stand by the barns. Climb the stairs that wind round the outside, or get in through the rusted hole.',
+    'There may be something worth having at the top. The monster takes the stairs too.',
+    'A broken-down tractor you can sit on, old pickups and hay wagons. Hide under the pickups and wagons.',
+    'Straw bales look like straw.'
+  ]},
+  {id: '2026-12-24d', date: '2026-12-24', title: 'Better guns and tools', items: [
+    'The shotgun, revolver, axe, crowbar, pitchfork, flashlight and torch all have new, detailed models.',
+    'Worn steel, oiled walnut, rust and scratches. Look at them up close by firelight.'
+  ]},
+  {id: '2026-12-24c', date: '2026-12-24', title: 'Sticks and stones', items: [
+    'No two sticks are alike: pine, oak and birch, thick and thin, straight and crooked.',
+    'Every small stone and every stick you see on the ground can be picked up: look at it and press Use.',
+    'Breaking off a branch: take hold where you stand, pull, and it bends, springs back and snaps. A stump stays on the tree.',
+    'The monster can pick up and throw anything lying about, not only the heavy things.',
+    'Rocks no longer lie across a bridge.'
+  ]},
+  {id: '2026-12-24b', date: '2026-12-24', title: 'A real car, a real tent, and places to hide', items: [
+    'The old cars are cars now: rust over old paint, seats, a wheel, a door hanging open. Shoot or throw through the windows.',
+    'The tent is cloth on poles. Run into it and it caves in and takes you down with it. The monster walks it flat.',
+    'Crawl into a tent at the front and lie low. A tent that only caved in can be put up again: hold Use.',
+    'Hide under more: beds, tables, benches and picnic tables. You need to lie down, and there has to be room.',
+    'Cabins have an outhouse and a wood pile, and some a well; barns have hay and a paddock. The outhouse is open: go in, sit down.',
+    'Lying down, your head and feet no longer go through walls and things, and you no longer see the inside of your own coat.',
+    'What covers you really hides you: the monster cannot see through boards, walls or a tent. It can still hear you.'
+  ]},
+  {id: '2026-12-24', date: '2026-12-24', title: 'Setting up a game, and Quick build', items: [
+    'Setting up a game is all buttons with pictures now: lands, modes, weather, things to find. No more arrows.',
+    'Customize shows your person and the sliders first. One button, Quick build, makes a whole person at once.',
+    'Build a simple one: six short questions with pictures, and there is your person. Fast is really fast, quiet is really quiet.',
+    'The dice are in there too. Ready-made people are gone, so nobody looks and plays just like somebody else.',
+    'Your friends\' names are gold now, wherever you meet other people. To add somebody, tap their name: it is in their profile.',
+    'Hair goes with the body: no buzz cuts for women, nothing really long for men.',
+    'Fixed: friends could not join a Last man standing game of two people.'
+  ]},
+  {id: '2026-12-23r', date: '2026-12-23', title: 'Moving and carrying feel real', items: [
+    'Guns are carried low and loose, walking and running, and only come up when you aim. What you carry has weight: it swings, lags and settles.',
+    'What hangs at your side is no longer held up for you to see, and the screen does not count your bullets. Remember them.',
+    'Ammunition only fills a gun you have. Nobody carries spare bullets.',
+    'Arms, legs, hands and necks no longer snap or flip between movements, for people and for the monster.',
+    'Run into a tree and you hit your head: you reel, everything swims and blurs for a few seconds. Do it again while dizzy and you go down.',
+    'Run into a low branch and it puts you on your back. Duck, or walk.',
+    'A new shotgun, held the way one is held, with the butt in the shoulder when you aim.',
+    'The posts that hold up a barn, and beds, tables, stoves and hay are solid now.',
+    'Someone the monster throws goes where it looks.'
+  ]},
   {id: '2026-12-23q', date: '2026-12-23', title: 'Aiming the monster, and more life in the woods', items: [
     'Walk the monster toward the screen or off to a side and its blows land in front of it. The dot goes there too.',
     'Deer and foxes come nearer now and then, to hunters and to the monster.'

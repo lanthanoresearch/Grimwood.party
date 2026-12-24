@@ -141,14 +141,17 @@ async function part1() {
   await clickCard(B, 'inv', 'Join');
   await B.until(`G.phase=='menu'&&!$('lobby').hidden&&LB.in&&LB.code==${JSON.stringify(code)}`, 'Join on the invite takes Bram into Ada\'s lobby');
   await A.until(`LB.players.some(p=>p.name=='Bram')`, 'Ada sees Bram in her lobby');
-  /* someone new in the lobby: Add friend on their row */
+  /* someone new in the lobby: no button on their row (owner message 170), their profile has it */
   const D = await player('Dov', PHONE);
   await D.E(`openPlay();playView('join');joinCode('${code}')`);
   await B.until(`LB.players.some(p=>p.name=='Dov'&&p.fc)`, 'Bram sees Dov (with his friend code) in the lobby');
-  await B.until(`[...$('plist').querySelectorAll('li')].some(l=>/Dov/.test(l.textContent)&&l.querySelector('.af'))`, 'Dov\'s row has Add friend');
-  ok(await B.E(`[...$('plist').querySelectorAll('li')].some(l=>/Ada/.test(l.textContent)&&/Friend/.test(l.querySelector('.frtag')?.textContent||''))`), 'Ada\'s row says Friend');
+  ok(await B.E(`(l=>!!l&&!l.querySelector('.fmk')&&!/friend/i.test(l.textContent))([...$('plist').querySelectorAll('li')].find(l=>/Dov/.test(l.textContent)))`), 'Dov is not a friend: his row offers nothing and says nothing about it');
+  ok(await B.E(`[...$('plist').querySelectorAll('li')].some(l=>/Ada/.test(l.textContent)&&l.querySelector('.fmk')?.getBoundingClientRect().width>10)`), 'Ada\'s row has the mark of a friend');
   await shot(B, '07-lobby-add-friend-phone');
-  await B.E(`[...$('plist').querySelectorAll('li')].find(l=>/Dov/.test(l.textContent)).querySelector('.af').click()`);
+  await B.E(`[...$('plist').querySelectorAll('li')].find(l=>/Dov/.test(l.textContent)).querySelector('.pnb').click()`);
+  await B.until(`$('frV3').querySelector('[data-k=add]')&&!$('frV3').querySelector('[data-k=add]').disabled`, 'a tap on Dov\'s name opens his profile, with Add friend');
+  await B.E(`$('frV3').querySelector('[data-k=add]').click()`); await B.until(`$('frV3').querySelector('[data-k=cancel]')`, 'asked: the profile says so and can take it back');
+  await B.E(`frClose(true)`); ok(await B.E(`!/asked/i.test($('plist').textContent)`), 'the lobby itself says nothing about the request');
   await D.until(`NC.list.some(n=>n.id.startsWith('req'))`, 'Dov gets Bram\'s request');
   await clickCard(D, 'req', 'Accept');
   await B.until(`FR.fr.some(f=>f.name=='Dov')`, 'Bram and Dov are friends');
@@ -170,7 +173,7 @@ async function part2() {
   await A.E(`$('bGo').click()`);
   for (const P of [A, B, C]) await P.until(`G.phase=='play'`, 'night 1');
   await endNight(A, [A, B, C]);
-  await B.until(`[...$('tbl').querySelectorAll('.rwf')].some(w=>/Cleo/.test(w.textContent)&&w.querySelector('.af'))`, 'the results offer Add friend on the rows of the people you played with');
+  await B.until(`[...$('tbl').querySelectorAll('.rwf')].some(w=>/Cleo/.test(w.textContent)&&w.querySelector('.rwp')&&!w.querySelector('.fmk'))`, 'the results open the profile of the people you played with');
   ok(await B.E(`$('tbl').clientHeight>=$('tbl').scrollHeight-2||$('tbl').clientHeight>150`), 'the results list keeps its height on a phone held sideways: ' + await B.E(`$('tbl').clientHeight+' of '+$('tbl').scrollHeight`));
   await shot(B, '08-results-played-with-phone');
   ok(await B.E(`$('bAgain').textContent=='Back to the lobby'&&!$('bAgain').hidden`) && await A.E(`$('bAgain').textContent=='Play again'&&!$('bLobby').hidden`), 'the host has Play again and Change settings; the others Back to the lobby');

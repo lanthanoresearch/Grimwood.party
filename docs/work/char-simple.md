@@ -8,10 +8,9 @@ just pretty much walk you through the steps like simply. Like just assign you a 
 - Body shows the person and the sliders and options, nothing else first. The ready-made people and the dice leave the page.
 - One clear button at the top of Body, a symbol and one or two words ("Quick build"), opens the pop-up. It never moves the page.
 
-## The pop-up: three ways, big and plain
+## The pop-up: two ways, big and plain (message 143 took Ready-made out)
 1. **Build a simple one**: the guided way (below). First and biggest: it is for someone new.
-2. **Ready-made**: the people of BUILDS (39-stats) as cards with their picture and what they are good at in the same few symbols as the stats.
-3. **Random**: Body, or the whole person (as the dice do now), and roll again as often as you like while you watch the person change.
+2. **Random**: Body, or the whole person (as the dice do now), and roll again as often as you like while you watch the person change.
 - The person stays in view behind or beside it at every size (phone upright and sideways, desktop), and changes at once. Cancel puts back exactly who it was;
   Done keeps it. Back button, Escape and controller work as in every other dialog (52-ask / 96-dialog).
 
@@ -29,6 +28,17 @@ just pretty much walk you through the steps like simply. Like just assign you a 
 - Nothing on the page moves when a value changes (test-cust-still), points (test-cust-points), achievements for rolling the dice, saved people, what is sent
   to others. simple-ui.md's rule for words and symbols; its symbols where they exist.
 - Speed: opening the pop-up and each answer under 100 ms on a phone; no picture that is built while you wait.
+
+## Built
+- src/js/93d-quick-build.js (the pop-up), 93c-quick-art.js (its pictures: the game's own people, drawn in the portrait studio by
+  scripts/bake-quick-art.mjs), src/css/menu2-quick.css. It is a dialog of 96-dialog, laid over the panel of sliders only.
+- The person is only tried on (`QB.ap`); `ME.ap`, what is saved and what is sent change at Done, Wear it or Change details, as one Undo step.
+- Another question: a row in `QB_Q` and what it does in `qbMake`. What an answer promises (fast is faster than average, whatever else was
+  answered) is a row in `QB_WANT`: `qbPerson` changes the body, the points and the shoes until every promise is kept, and the last
+  screen names those first.
+- Better and worse count from the same average person as Your stats (`BASE_AP`, 93b-stats-panel, message 149), so the list and the panel agree.
+- A tap within 0.3 s of a new screen is not for it (`QB.t`), so a double tap answers one question.
+- No ready-made people anywhere (message 143). The balance test keeps its own six fixed bodies in scripts/lib-bodies.mjs.
 
 ## Proof
 - scripts/test-char-simple.mjs: every way in and out (Done, Cancel, Back, Escape, controller, touch), Cancel restores the person byte for byte, all combinations of

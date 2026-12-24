@@ -50,11 +50,11 @@ if (on('fit')) {
 const pct = v => (v * 100).toFixed(1) + '%';
 if (on('walk')) {
   const S = nodeSim({seed: 'LOG' + (arg('from') || 1), land: 1, rand: 5}), E = S.ev, T = +(arg('n') || 60);
-  E(`window.__log=(l,dir)=>{const me=G.me,a=dir?l.b:l.a,b=dir?l.a:l.b,L=dist2(a,b),ux=(b[0]-a[0])/L,uz=(b[2]-a[2])/L;setState(me,'ok');me.state='ok';me.life=100;me.en=100;me.tired=false;me.dz=0;me.bal=0;me.wb=me.wbv=0;me.brk=[0,0,0,0];me.wound=[0,0,0,0];me.limb=[1,1,1,1];me.wet=0;me.wr=0;me.stum=0;me.dis=0;me.fl=0;me.getup=0;me.seat=null;me.wsw=0;me.tripT=0;
+  E(`window.__log=(l,dir)=>{G.t=30;G.winner=null;G.phase='play';/* (the night, and with it the rain, must not end half way) */wxAt();const me=G.me,a=dir?l.b:l.a,b=dir?l.a:l.b,L=dist2(a,b),ux=(b[0]-a[0])/L,uz=(b[2]-a[2])/L;setState(me,'ok');me.state='ok';me.life=100;me.en=100;me.tired=false;me.dz=0;me.bal=0;me.wb=me.wbv=0;me.brk=[0,0,0,0];me.wound=[0,0,0,0];me.limb=[1,1,1,1];me.wet=0;me.wr=0;me.stum=0;me.dis=0;me.fl=0;me.getup=0;me.seat=null;me.wsw=0;me.tripT=0;
     const x=a[0]+ux*1.2,z=a[2]+uz*1.2;me.pos=[x,surf(x,z,1e4),z];me.vel=[0,0,0];me.wv=[0,0];me.ground=true;me.liftY=null;me.sf=undefined;me.yaw=me.look=atan2(ux,uz);me.kind='wood';me.rig=new Rig(0);return JSON.stringify([ux,uz,L])};0`);
   for (const [name, I, lim, rain = 0] of [['walking', {}, x => x < .05], ['running', {run: 1}, x => x > .35 && x < .8], ['creeping', {stance: 1, crouch: 1}, x => x < .01], ['astride', {stance: 2}, x => x == 0],
-    ['walking, in the rain,', {}, x => x < .12, 1], ['running, in the rain,', {run: 1}, x => x > .5 && x < .98, 1], ['creeping, in the rain,', {stance: 1, crouch: 1}, x => x < .04, 1]]) {
-    E(`Object.assign(WXN.force,{r:${rain?.8:0},wet:${rain?1:0}});0`);
+    ['walking, in the rain,', {}, x => x < .12, 1], ['running, in the rain,', {run: 1}, x => x > .7 && x < .98, 1], ['creeping, in the rain,', {stance: 1, crouch: 1}, x => x < .04, 1]]) {
+    E(`Object.assign(WXN.force,{r:${rain?.8:0},wet:${rain?1:0}});wxAt();if(WXN.now.wet!=${rain?1:0})throw'no rain';0`);
     let falls = 0, runs = 0, warned = 0, wob = 0, secs = 0, stuck = 0; const n = name == 'astride' ? 6 : name.startsWith('creeping') ? T * .6 : T;
     for (let k = 0; k < n; k++) {
       const [ux, uz, L] = JSON.parse(E(`__log(RLOGS[${k}%RLOGS.length],${k >> 3 & 1})`));

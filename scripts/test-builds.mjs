@@ -1,4 +1,4 @@
-// No best build (docs/work/body-build.md item 6): the six ready-made people (39-stats BUILDS) go into the same nights
+// No best build (docs/work/body-build.md item 6): six different bodies (lib-bodies.mjs) go into the same nights
 // together, everyone played by the AI, logic only, no browser. Places at the start, characters and weapons are dealt
 // round so each build gets each of them, and each night has its own seed. Two kinds of night in turn: they start with
 // what most people start with (a torch), or each with the same weapon.
@@ -14,6 +14,7 @@
 // Usage: node scripts/test-builds.mjs [nights=12] [secs=150] [seed=1] [out=file.json] [band=.2] [sum=a.json,b.json: only add up]
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {bootNode} from './lib-node-game.mjs';
+import {BODIES_SRC} from './lib-bodies.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const NIGHTS = +arg('nights', 12), SECS = +arg('secs', 150), SEED = +arg('seed', 1), OUT = arg('out', ''), BAND = +arg('band', .2), SUM = arg('sum', '');
 let R = [], work = null;
@@ -21,23 +22,24 @@ if (SUM) for (const f of SUM.split(',')) { const d = JSON.parse(readFileSync(f, 
 else {
   if (OUT && existsSync(OUT)) ({R, work} = JSON.parse(readFileSync(OUT, 'utf8')));
   const g = await bootNode({role: 'h', seed: SEED, day: false});
-  g.ev(`(()=>{const N=BUILDS.length;for(let i=hunters().length;i<N;i++){const b=hunters()[0],id=G.ents.reduce((a,e)=>Math.max(a,e.id),0)+1;
+  g.ev(BODIES_SRC + '0');
+  g.ev(`(()=>{const N=BODIES.length;for(let i=hunters().length;i<N;i++){const b=hunters()[0],id=G.ents.reduce((a,e)=>Math.max(a,e.id),0)+1;
     const e=mkLate({id,name:'H'+id,ap:cleanAp({})},add(b.pos,[1.6*Math.sin(i*2.1),0,1.6*Math.cos(i*2.1)]),b.yaw);e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.ai=mkHumAI(id);G.ents.push(e)}
     window.__S0=G.ents.map(e=>({id:e.id,pos:[...e.pos],yaw:e.yaw}));{const p=G.ents.find(e=>!e.mon).pos;G.items=G.items.filter(i=>i.p&&dist(i.p,p)<70)}window.__IT0=JSON.stringify(G.items);
     const U=Rig.prototype.update;Rig.prototype.update=function(e,dt,W){if(!e.mon&&e.state=='ok'&&!e.anim&&!monsters().some(m=>dist(m.pos,e.pos)<16)){this.__a=(this.__a||0)+dt;if((this.__n=(this.__n||0)+1)%3)return;dt=this.__a}this.__a=0;return U.call(this,e,dt,W)};return 0})()`);
   /* what a person can do by themselves, measured in the same simulation: running and resting over flat ground for two
      minutes, and a minute of bandaging and lighting */
-  work = JSON.parse(g.ev(`JSON.stringify(BUILDS.map(B=>{const e=mkHunter({id:900,name:'t',ap:apOfBuild(B),pos:[0,0,0],yaw:0});let x=0,en=enMax(e),t=0,tired=0;
+  work = JSON.parse(g.ev(`JSON.stringify(BODIES.map(B=>{const e=mkHunter({id:900,name:'t',ap:apOfBody(B),pos:[0,0,0],yaw:0});let x=0,en=enMax(e),t=0,tired=0;
     const v=heroStatsOf({ap:e.ap,lt:{k:'torch'}}).speed.total,w=2*paceOf(e);for(let i=0;i<1200;i++){const run=!tired;if(run){en-=.1*9;if(en<=0){en=0;tired=1}}else{en=Math.min(enMax(e),en+.1*6*restOf(e));if(en>28)tired=0}x+=.1*(run?v:tired?1.5*paceOf(e):w)}
     return{n:B.n,ground:x,hands:handsOf(e),sense:(statOf(e,'sight')+statOf(e,'hearing'))/2}}))`));
   for (let i = R.length; i < NIGHTS; i++) {
-    const r = JSON.parse(g.ev(`(()=>{__seed(${SEED * 1000 + i});const N=BUILDS.length,i=${i + SEED * 5};let s0;
+    const r = JSON.parse(g.ev(`(()=>{__seed(${SEED * 1000 + i});const N=BODIES.length,i=${i + SEED * 5};let s0;
       G.items=JSON.parse(__IT0);G.winner=null;G.t=0;G.phase='play';G.ev=[];G.blood=[];G.over=null;
       const H=[],kind=i%2?['axe','fork','revolver','bar'][(i>>1)%4]:'torch';
       G.ents=G.ents.filter(e=>e.mon);const m=G.ents[0];const sm=__S0.find(x=>x.id==m.id);
       {const c=__S0.find(x=>x.id!=m.id).pos;let q=null;for(let t=0;t<200&&!q;t++){const a=Math.random()*6.28,x=c[0]+Math.sin(a)*42,z=c[2]+Math.cos(a)*42;if(spotOK(x,z,0,2))q=[x,surf(x,z,500),z]}m.pos=q||[...sm.pos]}m.vel=[0,0,0];m.anim=null;m.cd=0;m.rig=new Rig(true);setState(m,'ok');m.life=m.maxLife=Math.round(monLife()*(1+monBonus(N)));m.vic=null;m.tool=null;m.stag=m.slow=0;m.hitT=-99;m.gang={};m.sd=0;m.ai=mkMonAI(0);
       const S=__S0.filter(x=>x.id!=m.id);
-      for(let q=0;q<N;q++){const B=BUILDS[(q+i)%N],s=S[q%S.length],e=mkHunter({id:s.id,name:B.n,ap:apOfBuild(B,{...AP0,sx:(q+i)%3==0?1:0}),pos:[...s.pos],yaw:s.yaw,look:s.yaw});
+      for(let q=0;q<N;q++){const B=BODIES[(q+i)%N],s=S[q%S.length],e=mkHunter({id:s.id,name:B.n,ap:apOfBody(B,{...AP0,sx:(q+i)%3==0?1:0}),pos:[...s.pos],yaw:s.yaw,look:s.yaw});
         e.pos[1]=surf(e.pos[0],e.pos[2],500);giveStartKit(e,{});e.ai=mkHumAI(q);
         /* the same character for all: only the body differs */
         Object.assign(e.ai,{brave:.55,loyal:.6,care:.55});

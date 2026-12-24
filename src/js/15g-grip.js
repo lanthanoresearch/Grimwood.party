@@ -3,19 +3,21 @@
    a the direction of the part held there, r how thick it is (metres). `off` is the same for the other hand of a
    two-handed thing, z how far along from the first. ball: it is round, not a rod (r its radius); more: what else is in the
    way of the fingers besides the rod, seen along it ([sideways, away from the palm, radius]: the barrels over a shotgun's
-   wood); s: the size it is drawn at in the hand. A hand is placed so the held part lies against the palm (thick
+   wood); under: the hand is under it, palm up, whatever way the arm comes; s: the size it is drawn at in the hand. A hand is placed so the held part lies against the palm (thick
    things sit further out), and each finger bends joint by joint until its pads meet the surface: no gap, nothing
    through. The bends are worked out once per thickness and kept. */
 const GRIPS = {
   torch: {r: .0185}, flash: {r: .0235}, stick: {r: .019, c: [.006, 0, 0]}, bar: {r: .013}, fork: {r: .0165, c: [0, .004, 0]}, axe: {r: .0165, c: [0, .006, 0]},
   revolver: {r: .0148, c: [0, -.034, -.050], a: [0, .92, .39], fwd: 1, trig: 1},
-  shotgun: {r: .021, c: [0, -.016, -.095], a: [0, .2, .98]},
+  shotgun: {r: .0165, c: [0, -.013, -.099], a: [0, .42, .908], fwd: 1, trig: 1},
   rock: {r: .0585, ball: 1, s: [.066, .054, .062]}, decoy: {r: .0378, s: [.86, .86, .86]}, tq: {r: .0165}, phone: {r: .012},
 };
-const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0225, z: .25, more: [[0, .030, .023]]}};
+const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0218, z: .27, under: 1, more: [[0, .029, .0235]]}};
 /* the branch someone is breaking off is held like a shaft of its own thickness (44-branch) */
 const brkGrip = (e, i) => e.brb && e.brb.ph > 0 && ((e.hold || [])[i] || 0).r != 'light' ? {r: clamp(e.brb.th || .02, .014, .034)} : null;
-const gripOf = H => H && (H.r == 'off' ? GRIPOFF[H.k] : GRIPS[H.k]) || null;
+/* stones come in sizes (vr, in centimetres: 23b): the hand opens wider round a bigger one */
+const STONEG = {}, stoneGrip = v => STONEG[v] || (STONEG[v] = {r: .0585 * v / 6.6, ball: 1, s: [.01 * v, .0082 * v, .0094 * v]});
+const gripOf = H => H && (H.r == 'off' ? GRIPOFF[H.k] : H.k == 'rock' && H.vr ? stoneGrip(H.vr) : GRIPS[H.k]) || null;
 /* how far the middle of a held rod of this thickness is out from where the hand joint is, along the palm's normal.
    (PALMD: from the hand joint back to the skin of the palm) */
 const PALMD = .0118;

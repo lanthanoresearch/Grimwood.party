@@ -2,6 +2,8 @@
    One dialog at a time, over everything else. Esc, the controller's B button, or tapping outside it is Cancel. */
 const DLG = {on: null};
 /* o: {title, text, body (a node), buttons: [[label, 'big'|'sm'|'txt', fn]], cancel: fn, cls} -> true if it is showing.
+   For a dialog of several steps: back: fn, asked first by Esc, B and the Back button (true: it went one step back and stays
+   open); outside: fn, instead of Cancel for a tap outside it; closed: fn, whichever way it closes.
    A button's fn may return false to keep the dialog open. */
 function dlgOpen(o) {
   const w = $('dlg'); if (!w) return false;
@@ -27,9 +29,10 @@ function dlgOpen(o) {
 function dlgClose(silent) {
   const w = $('dlg'), on = DLG.on; if (!w || !on) return;
   DLG.on = null; w.hidden = true;
+  if (on.o.closed) on.o.closed();
   if (!silent && on.cancelled && on.o.cancel) on.o.cancel();
   if (on.focus && on.focus.focus && on.focus.isConnected && DEV != 'touch') on.focus.focus({preventScroll: true});
 }
-const dlgCancel = () => { if (DLG.on) { DLG.on.cancelled = 1; dlgClose() } };
-$('dlg').addEventListener('pointerdown', e => { if (e.target == $('dlg')) dlgCancel() });
+const dlgCancel = () => { if (DLG.on && !(DLG.on.o.back && DLG.on.o.back())) { DLG.on.cancelled = 1; dlgClose() } };
+$('dlg').addEventListener('pointerdown', e => { if (e.target == $('dlg')) (DLG.on && DLG.on.o.outside || dlgCancel)() });
 addEventListener('keydown', e => { if (DLG.on && e.code == 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); dlgCancel() } }, true);

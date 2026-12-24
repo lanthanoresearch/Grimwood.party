@@ -55,11 +55,6 @@ button:disabled{cursor:default}
    sits on the very edge of the list (--cpt is the list's own padding), so nothing ever shows above it */
 .pbar{position:sticky;top:calc(-1*var(--cpt,8px));z-index:2;display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:calc(-1*var(--cpt,8px)) -18px 0;padding:11px 18px 9px;background:#090b0a;border-bottom:1px solid rgba(236,229,214,.14);white-space:nowrap;line-height:1.25}
 .pbn{font:400 19px/1.2 var(--serif);font-variant-numeric:tabular-nums;color:var(--ink)}.pbl{flex:1;text-align:right;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}.pbl.some{color:var(--amber)}
-/* ready-made people and the dice (readyUI): two short rows of names */
-.ready{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 0 6px}
-.ready button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 4px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-size:14.5px;line-height:1.1;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
-.ready button:hover{border-color:rgba(232,105,43,.7)}.ready button[aria-pressed=true]{background:var(--ink);color:#0b0d0b;border-color:var(--ink)}
-.ready .dice{border-style:dashed}.ready svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--em);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* a slider is one line: its name, itself, its value. The three that shape a body are in sight together */
 .cf.sl{grid-template-columns:3.4em minmax(0,1fr) 5.4em;align-items:center;gap:12px;padding:7px 0;font-size:15px}.cf.sl .cfh{display:contents}.cf.sl .cfl{color:var(--dim)}.cf.sl input{grid-area:1/2;height:36px;margin:0;min-width:0}.cf.sl .cfv{grid-area:1/3;font-size:1em;white-space:nowrap}
 .cf.off>:not(.cfh),.cf.off .cfl{opacity:.32}.cf.off .cfv{color:var(--dim)}
@@ -135,7 +130,7 @@ button:disabled{cursor:default}
 .choice b{font:400 26px/1.05 var(--serif)}.choice span{color:var(--dim);font-size:15px;line-height:1.35}
 .choice:hover:not(:disabled),.choice:focus-visible{border-color:var(--em);transform:translateY(-2px);background:linear-gradient(180deg,rgba(232,105,43,.12),rgba(255,248,235,.02))}
 .choice:disabled>*{opacity:.42}.choice:disabled{border-style:dashed}
-.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.solo .sm{min-height:52px;font:400 20px/1 var(--serif);padding:0 22px}.solo span{font-size:15px}
+div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{min-height:52px;font:400 20px/1 var(--serif);padding:0 22px}div.solo span{font-size:15px}
 #nst{color:var(--dim);font-size:15px}
 #codeIn{font:400 64px/1 var(--serif);letter-spacing:.3em;text-transform:uppercase;text-align:center;height:96px;padding:0 0 0 .3em;max-width:420px;justify-self:center}
 .jn{min-height:28px;display:grid;gap:10px;justify-items:center;text-align:center;font-size:16px}
@@ -157,31 +152,14 @@ button:disabled{cursor:default}
 /* ---------- lobby / create a game ---------- */
 .card.wl{width:min(1080px,100%);gap:22px}
 .lhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px}.lhead h2{font-size:36px}
-.lcols{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:26px;align-items:start}
-.lside{display:grid;gap:18px}
 .codecard{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:8px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07)}
 #code{font:400 60px/1 var(--serif);letter-spacing:.14em;user-select:text;-webkit-user-select:text;color:#fff}
-.seg button small{display:block;font-size:12px;color:var(--dim);margin-top:2px}.seg button[aria-pressed=true] small{color:#3a362f}
-#sVis button{min-height:56px;padding:6px 8px}
 #pbox h3{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
 #plist{display:grid;margin:0;padding:0;list-style:none}#plist li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(236,229,214,.1);animation:up .3s var(--ease) both}
-.pn small{margin-left:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--em)}
+.pn small{margin-left:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--em)}
 #bGo{min-height:62px;font-size:28px}
-.lopts{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-.og,.lopts>section{min-width:0}
-.lopts>section{display:grid;gap:14px;padding:16px 16px 18px;border-radius:8px;border:1px solid rgba(236,229,214,.1);background:var(--card)}
-.lopts h3{font:400 22px/1 var(--serif)}
-.lopts .seg button{font-size:15px}
-#opts{display:grid;grid-template-columns:1fr;gap:0}#opts .tog{min-height:40px;font-size:15px}
-.lopts.ro{opacity:.75}.lopts.ro button{cursor:default}
-/* Create a game: the main options, then a button that opens the rest (#adv) with a summary of them */
-#hostOnly>.advb{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:var(--hit);padding:0 16px}
-.advb span{flex:none}.advb small{flex:1 1 auto;min-width:0;margin-left:auto;padding-left:12px;text-align:right;color:var(--dim);font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.og{min-width:0}
 #adv{z-index:7;background:radial-gradient(ellipse at 50% 30%,#0d110f,#040605) #040605}
-.advc{width:min(900px,100%)}
-/* every section at once: The night with Rules under it on the left, Things to find (the long one) on the right */
-#advO{grid-template-rows:auto auto;align-content:start}
-#advO>section:nth-child(1){grid-column:1;grid-row:1}#advO>section:nth-child(2){grid-column:2;grid-row:1/span 2;align-self:stretch;align-content:start}#advO>section:nth-child(3){grid-column:1;grid-row:2}
 #lnote{font-size:15px}
 
 /* ---------- results ---------- */
@@ -235,21 +213,19 @@ button:disabled{cursor:default}
  @keyframes slideU{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
  .spanel,:root.tx2 .spanel{--rmax:18px;--sf:13px;top:calc(8px + var(--st));right:calc(8px + var(--sr));left:calc(8px + var(--sl));width:auto;transform:none;padding:6px;border-radius:8px;animation:fade .5s both}:root.tx2 .spanel{--rmax:19px;--sf:13.5px}
  .spanel h3{display:none}#stats{--rh:var(--rmax);grid-template-rows:repeat(var(--m,12),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px}
- .cbody{--cpt:4px}.cf.sl{padding:2px 0}.cf.sl input{height:34px}.pbar{padding:6px 18px 5px}.ready{padding:8px 0 3px}.ready button{min-height:36px}
- @media(max-width:380px){.ready button{font-size:13px;gap:4px}.ready svg{width:15px;height:15px}.std svg{display:none}}
+ .cbody{--cpt:4px}.cf.sl{padding:2px 0}.cf.sl input{height:34px}.pbar{padding:6px 18px 5px}
+ @media(max-width:380px){.std svg{display:none}}
  /* a short phone: closer lines in your stats (all of them, always: lines that come and go would move the panel), a taller
-    list, and the ready-made people in one row that slides, so the three sliders and the person all fit */
+    list, so the three sliders and the person all fit */
  @media(max-height:700px){.cpanel{height:max(46.6dvh,298px);padding-top:4px}.chead{padding-bottom:4px}#nm,.chead .ic{height:40px}.ctabs button{min-height:40px}
   .spanel{--rmax:clamp(12.5px,2.35dvh,15px)}:root.tx2 .spanel{--rmax:clamp(13.5px,2.5dvh,16px);--sf:12.6px}
   .st{font-size:min(var(--sf),calc(var(--rh)*.82))}
-  .ready{display:flex;flex:none;min-height:42px;gap:6px;margin:0 -18px;padding:4px 18px 2px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.ready::-webkit-scrollbar{display:none}.ready button{flex:none;padding:0 11px}
   .cf.sl input{height:32px}.cf.sl{padding:0}.pbar{padding:3px 18px 2px}}
  #dragHint{display:none}
  .choices{grid-template-columns:1fr}.choice{min-height:0;padding:16px;grid-template-columns:auto 1fr;column-gap:14px}.choice svg{grid-row:span 2;margin:0}.choice b{font-size:22px}
- .lcols,.lopts{grid-template-columns:1fr}.lhead h2{font-size:28px}
+ .lhead h2{font-size:28px}
  #end{background:linear-gradient(0deg,rgba(4,6,5,.94) 52%,transparent 70%);align-items:end;justify-items:stretch}.rp{width:100%}#tbl{max-height:34dvh}
 }
-@media(max-width:900px) and (min-aspect-ratio:4/5) and (min-height:501px){.lcols{grid-template-columns:1fr}.lopts{grid-template-columns:1fr 1fr}}
 /* clothing cards (93-customize gearField): the name only */
 .gear .kitg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .kc.wc{grid-template-columns:1fr;min-height:46px}

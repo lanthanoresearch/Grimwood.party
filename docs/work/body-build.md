@@ -36,7 +36,7 @@ src/js/39-stats.js (heroStats, bodyMul: the one place that turns a person into n
    predictable way (never silently), and going back restores them.
 6. **Feats do real things**, noticeable but never overpowering: go through all six, check each changes the game in ways a player feels,
    and that they work together with height, build, wits, clothes and kit. The page shows plainly what the whole person is good and
-   bad at ("Hard to find, slow, weak"), and a few ready-made people to start from (Scout, Tank, Runner, Ghost, Hunter, All-rounder).
+   bad at ("Hard to find, slow, weak"). (There were a few ready-made people to start from; owner message 143 took them out.)
    Opposite specialists and an all-rounder must all be worth playing: no best build. Prove it with simulated nights (many seeds) per
    ready-made person: survival and usefulness within a sensible band of each other, no build above it.
 7. **Randomize stays**: one button for a whole random person (looks, clothes and body, always a legal use of points), and one for only
@@ -51,8 +51,7 @@ no "taller: ...", no "good at / weak at" sentences, no reasons beside the points
 person is a name and, when picked, the stats move. Anything a slider changes must be visible in a stat; if it is not, add the stat.
 
 ## Built (how it works now)
-- Numbers: 39-stats.js only (`BODY_K` what each end of a slider does, `FEAT_K` what a feat point does, `PTS_K` points, `BUILDS` the
-  ready-made people, `TALL_SPAN` the height range). Everything else asks `statOf`, `sizeOf`, `eyeY`, `reachOf`, `handsOf`,
+- Numbers: 39-stats.js only (`BODY_K` what each end of a slider does, `FEAT_K` what a feat point does, `PTS_K` points, `TALL_SPAN` the height range). Everything else asks `statOf`, `sizeOf`, `eyeY`, `reachOf`, `handsOf`,
   `scareK` (39c-body-sim.js).
 - True height is `tallOf(ap)` (1 = 1.76 m). `ap.h` for a woman is stored against a woman's smaller frame, so old looks stay as they were.
 - A look without `wi` was saved before wits: `cleanAp` gives it average wits and the build that draws the same shape (the ends of
@@ -61,8 +60,8 @@ person is a name and, when picked, the stats move. Anything a slider changes mus
   nothing is drawn. The arc on the side a noise came from is a setting (Accessibility, "See where sounds come from", `S.hear`), off
   until someone turns it on. Plus nerve (aim, trembling, screams) and careful work. The woods have no footprints or tracks to notice yet.
 - Hiding: 53-sense (cover against the size of the body, times the hiding stat). Lying under the cabin's table hides small people.
-- Page: names and numbers only (message 108). One line for the points ("11 feat points", "2 left"), then the six ready-made people and
-  the dice, then Height, Build and Wits, one line each: all in sight at once on every screen (scripts/test-cust-points.mjs). What the
+- Page: names and numbers only (message 108). One line for the points ("11 feat points", "2 left"), then Quick build (a guided
+  way and the dice: char-simple.md), then Height, Build and Wits, one line each: all in sight at once on every screen (scripts/test-cust-points.mjs). What the
   choices do is in "Your stats" (93b-stats-panel). Feats belong to the look they were chosen for (`wantFeats`): signing in, a newer
   look from the server or Undo can never bring back or overwrite feats of another look.
 - Thin and heavy: 12b-build-shape.js adds what weight really does to the body model's two shapes when it loads (belly, seat, chest,

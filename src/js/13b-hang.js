@@ -77,6 +77,7 @@ const HANG_OFF = [0, 0, 0, 0];
 function hangGround(r) {
   const W = r.w, p = W && W.pel, G = r.gnd; if (!p || !G) return HANG_OFF;
   const c = r._gr; if (c && abs(c.x - p[0]) + abs(c.z - p[2]) + abs(c.y - p[1]) < .03) return c.v;
-  const at = (x, z) => G(x, z, p[1] + .4), y = at(p[0], p[2]), e = .35, gx = clamp((at(p[0] + e, p[2]) - at(p[0] - e, p[2])) / (2 * e), -.8, .8), gz = clamp((at(p[0], p[2] + e) - at(p[0], p[2] - e)) / (2 * e), -.8, .8);
+  /* (lying under a bed, the cloak lies on the floor with them, not on the mattress: 42d-lying) */
+  const lo = !r.mon && (r.lowU || 0) > .4, at = (x, z) => { collide.low = lo ? LIEH : null; const h = G(x, z, p[1] + (lo ? -.05 : .4)); collide.low = null; return h }, y = at(p[0], p[2]), e = .35, gx = clamp((at(p[0] + e, p[2]) - at(p[0] - e, p[2])) / (2 * e), -.8, .8), gz = clamp((at(p[0], p[2] + e) - at(p[0], p[2] - e)) / (2 * e), -.8, .8);
   r._gr = {x: p[0], y: p[1], z: p[2], v: [gx, 1, gz, y - gx * p[0] - gz * p[2]]}; return r._gr.v;
 }

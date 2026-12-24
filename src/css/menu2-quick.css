@@ -1,0 +1,70 @@
+/* ===== Quick build (93d-quick-build.js): the button at the top of Body, its small first-time note, and the pop-up =====
+   The pop-up lies over the panel of sliders and nothing else (--qx --qy --qw --qh: where that panel is, --qd how wide the pop-up may be, set by qbPlace),
+   so the person and their stats stay in the clear at every size. It keeps one size whatever screen of it is showing. */
+.qbb{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:10px 0 4px;border-radius:8px;border:1px solid rgba(232,105,43,.6);background:rgba(232,105,43,.12);font:400 var(--fs-l)/1 var(--serif);transition:background .15s,border-color .15s}
+.qbb:hover{background:rgba(232,105,43,.24);border-color:var(--em)}.qbb:active{background:rgba(232,105,43,.32)}
+.qbb svg{width:22px;height:22px;fill:none;stroke:var(--em2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* the first time ever: lit up, and it says where to start (inside the button, so nothing moves and nothing is covered) */
+.qbb.first{border-color:var(--em);background:rgba(232,105,43,.3);animation:qbLit 1.6s .6s ease-in-out 3}.qbb i{padding:5px 9px 6px;border-radius:20px;background:var(--em);color:#160c06;font:400 var(--fs-s)/1 var(--serif)}
+@keyframes qbLit{50%{box-shadow:0 0 0 4px rgba(232,105,43,.28),0 0 26px rgba(232,105,43,.45)}}
+
+/* ---------- the pop-up ---------- */
+.dlgw.qbw{display:block;padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+/* the panel under it steps back */
+.dlgw.qbw::before{content:"";position:absolute;left:var(--qx);top:var(--qy);width:var(--qw);height:var(--qh);background:rgba(3,4,4,.74);pointer-events:auto}
+.dlg.quick{--g:12px;--qm:440px;position:absolute;left:calc(var(--qx) + var(--sl) + var(--g));width:calc(var(--qd) - var(--sl) - 2*var(--g));height:min(var(--qm),calc(var(--qh) - var(--st) - var(--sb) - 2*var(--g)));top:calc(var(--qy) + var(--st) + (var(--qh) - var(--st) - var(--sb) - min(var(--qm),calc(var(--qh) - var(--st) - var(--sb) - 2*var(--g))))/2);
+ pointer-events:auto;overflow:hidden;padding:10px 14px 14px;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:var(--hit) minmax(0,1fr) auto;gap:10px 6px;border-color:rgba(236,229,214,.24)}
+.dlg.quick>#dlgT{grid-area:1/2;align-self:center;text-align:center;font-size:var(--fs-xl);white-space:nowrap;outline:0}
+.dlg.quick>#dlgB,.dlg.quick .qb{display:contents}.dlg.quick>#dlgR{display:none}
+/* Cancel on the right, Back on the left as wide, so the title is in the middle of the two */
+.qbb1{grid-area:1/1;padding:0;justify-content:center;align-self:center;width:44px;margin-left:-6px}.qbb1 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qbx{grid-area:1/3;align-self:center}
+.qbm{grid-area:2/1/3/4;display:grid;gap:10px;min-height:0;animation:qbIn .22s var(--ease) both}
+@keyframes qbIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.qbf{grid-area:3/1/4/4;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:var(--hit)}
+.qbf .big{min-height:var(--hit);padding:0 26px;font-size:var(--fs-l)}.qb[data-way=home] .qbf .big,.qb[data-way=random] .qbf .big{flex:1}
+/* a choice: a figure on a bit of lit ground, and its name */
+.qbc{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:7px;min-height:0;padding:10px 6px;border-radius:8px;border:1px solid var(--line);background:radial-gradient(ellipse 85% 60% at 50% 74%,rgba(232,150,80,.15),transparent 72%),rgba(255,248,235,.03);overflow:hidden;transition:border-color .15s,background-color .15s}
+.qbc b{font:400 var(--fs-l)/1.1 var(--serif);text-align:center;white-space:nowrap}
+.qbc:hover{border-color:rgba(232,105,43,.8);background-color:rgba(232,105,43,.09)}.qbc:active{background-color:rgba(232,105,43,.18)}/* where keys and controller are is a white ring: ember means chosen */.qbc:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+.qbc[aria-pressed=true]{border-color:var(--em);background-color:rgba(232,105,43,.15);box-shadow:inset 0 0 0 1px var(--em)}
+.qba{display:block;width:100%;height:100%;min-height:0}
+/* held back a little until it is pointed at or chosen */
+.qba image{filter:brightness(.9)}.qbc:hover .qba image,.qbc[aria-pressed=true] .qba image{filter:brightness(1.12)}.qba .bk{filter:brightness(.62)}.qba ellipse{fill:rgba(0,0,0,.5)}
+.qba.crop{-webkit-mask-image:linear-gradient(#000 72%,transparent 99%);mask-image:linear-gradient(#000 72%,transparent 99%)}
+.qba .ln{fill:none;stroke:var(--em2);stroke-width:1.2;stroke-dasharray:4 5;opacity:.75}
+.qbd{width:min(92px,62%);height:100%;min-height:0;fill:#231d16;stroke:var(--em2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.qbd path{stroke:var(--ink);stroke-width:3.8}
+.qbd.roll{animation:qbRoll .38s var(--ease)}@keyframes qbRoll{from{transform:rotate(-150deg) scale(.8)}to{transform:none}}
+/* the dice beside what they roll */
+.qbc.dc .qbd{position:absolute;right:6px;top:6px;width:44px;height:36px}
+/* the two ways */
+.qb[data-way=home] .qbm{grid-template:minmax(0,1.7fr) minmax(0,1fr)/1fr}
+.qb[data-way=home] .go{border-color:rgba(232,105,43,.65);background-color:rgba(232,105,43,.12)}.qb[data-way=home] .go b{font-size:calc(var(--fs-xl) + 2px)}.qb[data-way=home] .go:hover{background-color:rgba(232,105,43,.2)}
+/* a question */
+.qb[data-way=ask] .qbm{grid-template-columns:repeat(3,minmax(0,1fr))}.qb[data-way=ask] .qbm.two{grid-template-columns:1fr 1fr}
+.qbo{display:flex;gap:8px;margin-right:auto;padding-left:4px}.qbo i{width:9px;height:9px;border-radius:50%;background:rgba(236,229,214,.2)}.qbo .was{background:rgba(232,105,43,.55)}.qbo .on{background:var(--em2);box-shadow:0 0 0 3px rgba(232,105,43,.25)}
+.qbt span>svg{flex:none;width:19px;height:19px;fill:none;stroke:var(--em2);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* the dice */
+.qb[data-way=random] .qbm{grid-template:minmax(0,1fr) auto/1fr 1fr}.qb[data-way=random] .qbt{grid-column:1/-1}
+/* what this person is good and bad at: symbol, name, arrow. Five lines of room, however many there are */
+.qbt{display:grid;grid-auto-rows:minmax(24px,1fr);gap:2px;align-content:start;height:calc(5*30px)}
+.qbt>span{display:flex;align-items:center;gap:11px;padding:0 10px;border-radius:5px;font-size:var(--fs-m);line-height:1;white-space:nowrap;background:rgba(236,229,214,.045)}.qbt b{flex:1;font-weight:400}
+.qbt i{position:relative;width:14px;height:14px}.qbt i svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linejoin:round}.qbt .good i{color:var(--good)}.qbt .bad i{color:#ee7a63}.qbt .good i svg{fill:currentColor}.qbt .bad>svg{stroke:var(--dim)}
+/* the finished person */
+.qb[data-way=end] .qbm{align-content:center;gap:16px}.qb[data-way=end] .qbt{height:calc(5*44px);gap:4px}.qb[data-way=end] .qbt>span{font-size:var(--fs-l)}.qb[data-way=end] .qbm .sm{justify-self:center;min-width:180px}
+.qb[data-way=end] .qbf .big{flex:1}.qb[data-way=end] .qbf .sm{flex:1;padding:0 8px;white-space:nowrap}
+
+@media(max-aspect-ratio:4/5),(max-height:500px){
+ .qbb{min-height:40px;margin:6px 0 2px}
+ .dlg.quick{--g:7px;--qm:500px;padding:4px 10px 9px;gap:6px}.qbb1{width:40px}
+ .qbm{gap:7px}.qbc{padding:6px 4px;gap:4px}.qbf{gap:8px}
+ .qbt{height:calc(5*22px);grid-auto-rows:minmax(18px,1fr)}.qbt>span{font-size:var(--fs-s)}.qbt span>svg{width:16px;height:16px}
+ .qb[data-way=end] .qbm{gap:8px}.qb[data-way=end] .qbt{height:calc(5*30px)}.qb[data-way=end] .qbt>span{font-size:var(--fs-m)}
+}
+/* a big screen: bigger pictures */
+@media(min-width:1600px) and (min-height:860px){.dlg.quick{--qm:600px}}
+/* an upright phone: a sheet over a sheet, down to the edge */
+@media(max-aspect-ratio:4/5){.dlg.quick{border-radius:14px}}
+@media(max-aspect-ratio:4/5) and (max-height:700px){.qb[data-way=home] .qbm{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}.qbb{min-height:38px;margin:4px 0 0}.dlg.quick{grid-template-rows:38px minmax(0,1fr) auto;gap:4px 6px}.qbf{min-height:38px}.qbf .big,.qbf .sm{min-height:38px}
+ .qbt{height:calc(5*20px);grid-auto-rows:18px}
+ .qb[data-way=end] .qbt{height:calc(5*22px)}.qb[data-way=end] .qbt>span{font-size:var(--fs-s)}.qb[data-way=end] .qbm .sm{min-height:36px}}

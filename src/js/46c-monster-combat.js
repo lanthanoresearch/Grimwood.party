@@ -69,7 +69,7 @@ function wallHit(a, b) {
   for (let i = 0; i <= n; i++) {
     const p = mix3(a, b, i / n), s = structAt(p[0], p[2]);
     if (!s || s === last) continue; last = s;
-    const B = HOUSE[s.t], S = SEG[s.t]; if (!B || !S) continue;
+    const B = HOUSE[s.t], S = segR(s); if (!B || !S) continue;
     const [au, aw] = toLoc(s, a[0], a[2]), [bu, bw] = toLoc(s, b[0], b[2]), ay = a[1] - s.h, by = b[1] - s.h;
     const roofY = u => B.top - (B.top - B.h) * min(1, abs(u) / B.w);
     /* a wall's face toward a, back in the world */
@@ -82,8 +82,9 @@ function wallHit(a, b) {
       const top = abs(z0 - z1) < 1e-6 && abs(abs(z0) - B.l) < 1e-6 ? roofY(u) : B.h;
       if (y > -.3 && y < top) take(t, face(x0, z0, x1, z1));
     }
-    const tD = segCross(au, aw, bu, bw, -B.door, B.l, B.door, B.l);
-    if (tD != null) { const y = lerp(ay, by, tD); if (y > 2.1 && y < roofY(lerp(au, bu, tD))) take(tD, face(-B.door, B.l, B.door, B.l)) }
+    for (const [x0, z0, x1, z1, y0, y1] of holR(s)) { const t = segCross(au, aw, bu, bw, x0, z0, x1, z1); if (t == null) continue; const y = lerp(ay, by, t); if (y > -.3 && y < y0 || y > y1 && y < B.h) take(t, face(x0, z0, x1, z1)) }
+    const tD = B.porch ? null : segCross(au, aw, bu, bw, -B.door, B.l, B.door, B.l);
+    if (tD != null) { const y = lerp(ay, by, tD); if (y > LINTEL[s.t] && y < roofY(lerp(au, bu, tD))) take(tD, face(-B.door, B.l, B.door, B.l)) }
     /* the roof: one end under it, the other over it (where it crosses: halved down to a few cm) */
     const inA = abs(au) < B.w + .3 && abs(aw) < B.l + .3, inB = abs(bu) < B.w + .3 && abs(bw) < B.l + .3;
     const under = t => lerp(ay, by, t) < roofY(lerp(au, bu, t));
@@ -111,6 +112,7 @@ function monWallBody(m) {
   }
   if (!px && !pz) return;
   const L = hypot(px, pz), k = min(1, .45 / L);/* a little each frame: never a jump */
+  { const v = -(m.vel[0] * px + m.vel[2] * pz) / L; if (v > 4.4 && wallRun(m, [px / L, pz / L], v)) return }   /* at a run it goes through the boards (88h-walls) */
   const p = collide([m.pos[0] + px * k, m.pos[1], m.pos[2] + pz * k], .8); m.pos[0] = p[0]; m.pos[2] = p[2];
   const vn = m.vel[0] * px / L + m.vel[2] * pz / L; if (vn < 0) { m.vel[0] -= px / L * vn; m.vel[2] -= pz / L * vn }
 }
@@ -132,6 +134,15 @@ function wallStop(o, t, k) {
   const LE = L + .45, cs = h.n[0] || h.n[2] ? abs((E[0] - A[0]) * h.n[0] + (E[2] - A[2]) * h.n[2]) / max(.1, hypot(E[0] - A[0], E[2] - A[2])) : 1;
   const d = h.t * LE - .4 / max(cs, .35);
   return d >= L ? t : mix3(o, t, max(0, d / L));
+}
+/* the creature's open hand, turned by R at the wrist wr (rh: from the wrist to the palm): where it would go into the
+   boards it flattens against them instead. No more than needed, so it never jumps. */
+function wallHand(e, R, rh, wr, k) {
+  const v = m3v(R, rh), A = add(mul(e.pos, k), [0, 1.5, 0]), B = mul(add(wr, v), k), h = structAt(B[0], B[2]) && wallHit(A, B); if (!h || !h.n[0] && !h.n[2]) return R;
+  const L = len(v), Q = mix3(A, B, h.t), s = ((Q[0] - B[0]) * h.n[0] + (Q[2] - B[2]) * h.n[2]) / k + .05; if (s <= 0 || L < .02) return R;
+  const c = v[0] * h.n[0] + v[2] * h.n[2], a = clamp(c + s, -L, L); let q = madd(v, h.n, -c); q = len(q) > .02 ? norm(q) : [0, -1, 0];
+  const w = norm(madd(mul(q, sqrt(max(0, L * L - a * a))), h.n, a)), u = norm(v), x = cross(u, w), l = len(x); if (l < 1e-4) return R;
+  return m3m(turnM(mul(x, 1 / l), acos(clamp(dot(u, w), -1, 1))), R);
 }
 /* the same for trunks: a wrist (rig space at scale k) reaching from the chest o through a trunk stops where the
    reach meets the bark (radius as collide's, rad for the flesh round the joint). Pushing it straight out of the trunk
@@ -233,6 +244,10 @@ function swipeStep(m, a) {
     monHitH(m, H, dmg, dir, lerp(.5, a.v == 3 ? 1.35 : 1.0, (k - MC.rakeK) / (1 - MC.rakeK)), a.v == 3 ? 'backhand' : 'claw', at);
     if (alive(H) && full && a.v == 3 && random() < .2) breakLimb(H, random() < .5 ? 0 : 1);
   }
+  /* furniture, a fence, a bench: it comes apart (88g-smash) */
+  if (!a.sm && a.t > .37) { a.sm = 1; smashAt(m, madd(m.pos, fw, 1.5), 1.15, a.v == 3 ? 1.5 : 1, fw[0] * .6 + lf[0] * sg * .8, fw[2] * .6 + lf[2] * sg * .8, a.v == 3 ? 6 : 4.5) }
+  /* a wall takes it after the people do: one blow never goes through the boards and into somebody (88h) */
+  if (!a.wl && a.t > .5) { a.wl = 1; wallBlow(m, 2.3, a.v == 3 ? 1.5 : 1, a.v == 3 ? 5 : 4) }
   /* loose things in the way go flying too */
   for (const it of G.items) {
     if (it.fly || it.stuck || dist(it.p, m.pos) > MC.reach + .4) continue;
@@ -273,6 +288,7 @@ function smashHit(m, a) {
   const f = dirOf(m.yaw), C = add(m.pos, [f[0] * 2.05, 0, f[2] * 2.05]); C[1] = surf(C[0], C[2], m.pos[1] + .5);
   const ch = a.ch || 0, D = lerp(MC.smashD[0], MC.smashD[1], ch), R = MC.smashR * (.85 + .25 * ch);
   emit('smash', {p: C, r: R, n: .6 + .6 * ch, id: m.id});
+  smashAt(m, C, R * .7, 3 + 2 * ch, f[0], f[2], 4 + 2 * ch);
   let n = 0;
   for (const H of hunters()) {
     if (!alive(H) || H.kst || H.state == 'held' || H.state == 'pinned') continue;
@@ -284,6 +300,7 @@ function smashHit(m, a) {
     monHitH(m, H, D * k, dir, lowBody(H) ? .6 : .8 + .7 * k, 'smash', at); n++;
     if (lowBody(H) && alive(H)) emit('stomp', {id: H.id, p: at, f: .7 * k});
   }
+  wallBlow(m, 2.7, 3 + 2 * ch, 5 + 2 * ch);
   for (const it of G.items) if (!it.fly && !it.stuck && dist(it.p, C) < R && !wallCut(add(C, [0, .6, 0]), it.p)) { const v = sub(it.p, C); it.v = add(mul(norm([v[0], 0, v[2]]), 3), [0, 3.5 + 2 * ch, 0]); it.w = 7; it.thr = 0; launchItem(it, m.id) }
   m.hs = .09; if (n) m.ate = G.t;
 }
@@ -455,8 +472,11 @@ function monRelease(m, v, how) {
   v.by = null; v.grabT = G.t + 2.5; v.esc = 0; v.lastMon = m.id;
   setState(v, 'down'); v.deadDir = 1; v.ground = false; v.st = 0;
   if (how == 'throw') {
-    const d = aimDir(m), up = clamp(d[1], -.1, .55), h = norm([d[0], 0, d[2]]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b);
-    v.vel = [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)]; v.fallK = [0, 0, 0]; v.flyT = 1.5; v.flyBy = m.id; v.flyP = null;
+    const d = aimDir(m), up = clamp(d[1], -.1, .55);
+    /* from the hands to the spot it looks at (the first trunk or wall there), not beside it by as much as the hands are off its middle */
+    const o = [m.pos[0], v.pos[1] + 1, m.pos[2]], h0 = norm([d[0], 0, d[2]]), hit = rayTree(o, madd(o, h0, 16)), D = max(4, hit && !hit.hill ? hit.t * 16 : 16);
+    const h = norm([m.pos[0] + h0[0] * D - v.pos[0], 0, m.pos[2] + h0[2] * D - v.pos[2]]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b);
+    v.vel = [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)]; v.fallK = [0, 0, 0]; v.flyT = 1.5; v.flyBy = m.id; v.flyP = null; v.flyH = h;
     emit('fling', {id: v.id, v: v.vel}); emit('snd', {n: 'scream', p: v.pos, id: v.id, v: 1}); emit('snd', {n: 'whoosh', p: v.pos, v: 1});
     v.life -= MC.throwD; v.hurtT = G.t; v.lastHow = 't_body'; v.dz = min(1.5, (v.dz || 0) + .6);
     if (v.life <= 0) killH(v, 'thrown');
@@ -481,6 +501,8 @@ function thrownStep(m, dt) {
     if (!(h.flyT > 0) || h.flyBy != m.id) continue;
     h.flyT -= dt; if (!alive(h)) { h.flyT = 0; continue }
     if (thrownImpact(m, h, dt)) continue;
+    /* it flies where it was thrown: a brush against the creature's own arm on the way out does not send it off to the side */
+    const R = h.rig && h.rig.rag, H = h.flyH; if (R && H) { let u = 0, n = 0; for (const k in R.p) { u += (R.p[k][0] - R.o[k][0]) * H[2] - (R.p[k][2] - R.o[k][2]) * H[0]; n++ } u /= n; for (const k in R.p) { R.o[k][0] += u * H[2]; R.o[k][2] -= u * H[0] } }
     for (const o of hunters()) {
       if (o === h || !alive(o) || o.state != 'ok' || (o.bowl || 0) > G.t) continue;
       if (hypot(o.pos[0] - h.pos[0], o.pos[2] - h.pos[2]) < .8 && abs(o.pos[1] + .9 - h.pos[1] - .3) < 1.2) {

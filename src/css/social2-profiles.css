@@ -55,7 +55,6 @@
 .drb{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:12px;text-align:left;padding:6px 6px 6px 2px;border-radius:8px;transition:background .15s}
 .drb:hover{background:rgba(236,229,214,.05)}.drb:focus-visible{outline-offset:-2px}
 .drb .port.av{width:46px;height:46px}
-.dr .fra .af{min-height:32px;padding:0 11px 0 8px;font-size:13px}.dr .fra .af svg{width:16px;height:16px}
 .drmore{grid-column:1/-1;justify-self:center;margin:var(--s3) 0;min-height:var(--hit-s);font-size:var(--fs-s)}
 
 /* ---------- a profile: the person on the left, everything about them on the right ---------- */
@@ -122,7 +121,6 @@
 .pnb:hover{background:rgba(236,229,214,.06)}.pnb:hover .pn{text-decoration:underline;text-decoration-color:var(--em);text-underline-offset:4px}
 .pnb .port.av{width:30px;height:30px}
 .rwfa{position:absolute;right:12px;bottom:7px;display:flex;align-items:center;gap:6px}
-.rwfa>.af{min-height:32px;padding:0 12px 0 9px;font-size:13px;background:rgba(14,12,10,.85)}.rwfa>.af svg{width:16px;height:16px}
 
 /* ---------- phones held sideways ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
@@ -142,7 +140,7 @@
  .pfc{padding:4px 6px 4px 12px}.pfc .sm,.pfa .sm,.pfa .txt,.pfa .frtag{min-height:34px}
  .pfonr{grid-template-columns:minmax(0,1fr)}
  .pfturn{bottom:6px}
- .rwfa{right:8px}.rwfa>.af{min-height:28px;padding:0 10px 0 7px;font-size:12px}
+ .rwfa{right:8px}
 }
 /* ---------- phones held upright: one column; a profile scrolls as a whole, the person on top ---------- */
 @media (max-width:600px) and (max-aspect-ratio:4/5){
@@ -168,16 +166,16 @@
 #plist .pnb{flex:0 1 auto;overflow:hidden}
 /* the results: the name and how their night ended keep the whole first line; the buttons sit at the right of the
    numbers line, which leaves them room */
-.rwf.has>.rw{padding-right:14px}.rwf.has>.rw .rs{padding-right:230px}.rwf.has.ai>.rw .rs{padding-right:128px}
-@media (max-height:500px) and (min-aspect-ratio:4/5){.rwf.has>.rw .rs{padding-right:196px}.rwf.has.ai>.rw .rs{padding-right:110px}.rwfa{bottom:3px}}
-@media (max-width:600px) and (max-aspect-ratio:4/5){.rwf.has>.rw .rs{padding-right:146px}.rwf.has.ai>.rw .rs{padding-right:104px}.rwfa{bottom:3px}.rwf:not(.ai) .rwp>span{display:none}.rwp{padding:0 9px}}
+.rwf.has>.rw{padding-right:14px}.rwf.has>.rw .rs{padding-right:140px}.rwf.has.ai>.rw .rs{padding-right:128px}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.rwf.has>.rw .rs{padding-right:128px}.rwf.has.ai>.rw .rs{padding-right:110px}.rwfa{bottom:3px}}
+@media (max-width:600px) and (max-aspect-ratio:4/5){.rwf.has>.rw .rs{padding-right:92px}.rwf.has.ai>.rw .rs{padding-right:104px}.rwfa{bottom:3px}.rwf:not(.ai) .rwp>span{display:none}.rwp{padding:0 9px}}
 
 /* ---------- the lobby's code card (msg 64): a private game's code with Copy and Share; an open game, only Share ---------- */
 .codecard .cbt{display:flex;gap:8px;flex:none}
 .codecard .cbt .sm.ico{gap:7px}.codecard .cbt svg{width:18px;height:18px}
 #codeRow.open>div:first-child{flex:1}
 #codeRow.open .dim{color:var(--ink);font-size:var(--fs-m);line-height:1.35}
-.lhead #codeRow>.cbt{align-items:center}.lhead #bShareG{min-height:30px;padding:0 10px;font-size:13px}.lhead #bShareG svg{width:15px;height:15px}
+.lhead #codeRow>.cbt{align-items:center}.lhead #bShareG{min-height:40px;padding:0 10px;font-size:13px}.lhead #bShareG svg{width:15px;height:15px}
 .lhead #codeRow.open .dim::before{content:'Open game'}
 .lhead #codeRow.open .dim{color:var(--dim)}
 .pcc[hidden]+.pco{flex:1}
@@ -190,7 +188,7 @@
  #codeRow:not(.open) .dim{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #codeRow:not(.open) #code{font-size:clamp(34px,calc((100cqw - 150px) / 4),60px);white-space:nowrap}
  #codeRow:not(.open) .cbt{flex-direction:column;align-items:stretch;gap:6px}
- #codeRow:not(.open) .cbt .sm{min-height:36px;justify-content:center;padding:0 14px}
+ #codeRow:not(.open) .cbt .sm{min-height:40px;justify-content:center;padding:0 14px}
 }
 
 /* ---------- AI people (95c-ai-profiles): a cool blue mark that no person's profile has ---------- */

@@ -39,7 +39,10 @@
 /* upright, Start is pinned to the bottom edge: the line of news shows above it */
 @media (max-width:600px) and (max-aspect-ratio:4/5){ #lobby:not([hidden])~#toast{bottom:calc(78px + var(--sb))} }
 @keyframes toastSide{from{opacity:0;transform:translateY(8px)}}
+/* small phones, sideways: beside Invite, how many are here has no room for "people" */
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:840px){ .phead:has(#bInv:not([hidden])) #pcount span{display:none} }
 /* the smallest phones, sideways: the game's name gets the header's last bit of room to itself */
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:720px){ .lhead:has(#codeRow) #lKind,#pcount span{display:none}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:800px){ .lhead:has(#codeRow) #lKind{display:none}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:720px){ #pcount span{display:none}
  /* and a person's two buttons leave room for "Disconnected" in one piece */
  .frl .frr.pr{gap:6px}.frl .fra{gap:6px}.frl .fra .sm{padding:0 9px} }

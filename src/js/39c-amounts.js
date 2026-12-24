@@ -33,6 +33,7 @@ const NB_RING = [['camp'], ['cabin', 'wreck', 'camp'], ['barn', 'wreck', 'lamp',
 function amtSpot(r, id, k) {
   for (let t = 0; t < 8; t++) {
     const a = hsh(id, t, 71), b = hsh(id, t, 72);
+    if (k < 3 && !t && r.t == 'house') { const [x, z] = toW(r, (a - .5) * 1.2, 3.6 - k * 1.1); return [x, r.h + .23, z] }
     if (k < 3 && !t) { const [x, z] = toW(r, (a - .5) * 3.4, r.t == 'barn' ? 2.5 - k * 1.6 : r.t == 'cabin' ? -.2 + k * .5 : r.t == 'wreck' ? -3.2 - k * .5 : -2.6 - k * .6); return [x, r.h + .07, z] }
     const q = a * TAU, d = r.R + .8 + b * 6, x = r.x + cos(q) * d, z = r.z + sin(q) * d; if (amtFree(x, z)) return [x, terrainH(x, z) + .07, z];
   }

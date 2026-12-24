@@ -3,6 +3,7 @@
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {BODIES_SRC} from './lib-bodies.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const out = resolve(process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-body'), only = arg('only', ''); mkdirSync(out, {recursive: true});
@@ -12,12 +13,13 @@ p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m 
 await p.addInitScript(() => { window.__T = 1; localStorage.setItem('gw_q', JSON.stringify('low')) });
 await p.goto('file://' + resolve('index.html')); await p.waitForFunction(() => window.__E, null, {timeout: 0}); await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s), shot = async n => { await p.screenshot({path: `${out}/${n}.png`, timeout: 0}); console.log('shot', n) };
+await E(BODIES_SRC + '0');
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 if (!only || only == 'ui') {
   for (const [n, w, h, txt] of [['pc', 1280, 720, 1], ['up', 390, 844, 1], ['side', 844, 390, 1], ['up2', 360, 640, 2]]) {
     await p.setViewportSize({width: w, height: h});
     for (const t of ['body', 'feats']) {
-      await E(`S.txt=${txt};S.calm=1;accApply();ME.ap=cleanAp({});menuScene();openCust('${t}');${t == 'body' ? "setAp(apOfBuild(BUILDS.find(b=>b.n=='Tank'),ME.ap))" : "setAp(apOfBuild(BUILDS.find(b=>b.n=='Ghost'),ME.ap))"};if(!window.__w){window.__w=1;for(let i=0;i<6;i++)tick(.1)}MENU.F=null;for(let i=0;i<3;i++)tick(.1);0`);
+      await E(`S.txt=${txt};S.calm=1;accApply();ME.ap=cleanAp({});menuScene();openCust('${t}');${t == 'body' ? "setAp(apOfBody(BODIES[2],ME.ap))" : "setAp(apOfBody(BODIES[4],ME.ap))"};if(!window.__w){window.__w=1;for(let i=0;i<6;i++)tick(.1)}MENU.F=null;for(let i=0;i<3;i++)tick(.1);0`);
       await shot(`ui-${n}-${t}`);
       if (t == 'body') { await E(`$('cbody').scrollTop=9999;0`); await shot(`ui-${n}-${t}-end`) }
     }

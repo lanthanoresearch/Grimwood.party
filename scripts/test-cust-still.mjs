@@ -42,7 +42,7 @@ await E(`window.__still = {
   diff(a, b) {
     const L = [];
     a.page.forEach((v, i) => { if (v != b.page[i]) L.push(['list scroll', 'list height', 'stats scroll', 'stats height'][i] + ' ' + v + ' -> ' + b.page[i]) });
-    for (const [e, r] of b.M) { const q = a.M.get(e); if (!q) { L.push('new: ' + this.name(e)); continue } if (r.some((v, i) => Math.abs(v - q[i]) > .6)) L.push(this.name(e) + ' [' + q.map(v => v.toFixed(1)) + '] -> [' + r.map(v => v.toFixed(1)) + ']') }
+    for (const [e, r] of b.M) { const q = a.M.get(e); if (!q) { L.push('new: ' + this.name(e)); continue } if (!(r[2] || r[3]) != !(q[2] || q[3])) continue; /* (a hair style that does not go with the other body: not there to pick, 93-customize) */ if (r.some((v, i) => Math.abs(v - q[i]) > .6)) L.push(this.name(e) + ' [' + q.map(v => v.toFixed(1)) + '] -> [' + r.map(v => v.toFixed(1)) + ']') }
     for (const e of a.M.keys()) if (!b.M.has(e)) L.push('gone: ' + this.name(e));
     return L;
   },
@@ -56,7 +56,7 @@ await E(`window.__still = {
       const lab = i.getAttribute('aria-label'), lo = +i.min, hi = +i.max;
       for (let q = 0; q <= 40; q++) { i.value = lo + (hi - lo) * (q <= 20 ? q / 20 : (40 - q) / 20); i.dispatchEvent(new Event('input', {bubbles: true})); check('drag ' + lab + ' to ' + i.value) }
     }
-    const B = [...c.querySelectorAll('.ready button[aria-pressed], .cf button, .feat button')];
+    const B = [...c.querySelectorAll('.cf button, .feat button')];
     for (const x of B) { if (x.disabled || x.closest('[inert]')) continue; x.click(); check('press ' + (x.getAttribute('aria-label') || x.textContent).slice(0, 30)) }
     /* the whole look at random, and back */
     for (let k = 0; k < 12; k++) { setAp(randAp()); custUI(); check('randomize') }

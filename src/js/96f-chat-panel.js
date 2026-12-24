@@ -119,7 +119,7 @@ function chpGame(B) {
     const r = el('div', 'chm' + (l.me ? ' me' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
     if (l.id != last) {
       const h = el('div', 'chmh');
-      /* a name opens that person's menu (add friend, block, report) */
+      /* a name opens that person's menu (profile, block, report) */
       if (l.me) h.append(el('b', null, 'You')); else { const nb = el('button', 'chwho', l.name); nb.title = 'Block, report or add ' + l.name; nb.onclick = () => chpPerson(l.id); h.append(nb) } h.append(el('time', null, chTime(l.at))); r.append(h) }
     last = l.id;
     r.append(el('p', null, chatText(l)));
@@ -221,15 +221,15 @@ function chpPersonRow(id) {
   const w = chatWho(id), P = VC.peers.get(id), vs = VC.vs[id] || {};
   /* no voice or game chat (under 18, or not answered): only what helps, Block and Report, in plain sight */
   if (ageState() != 'a') {
-    const r = el('div', 'chpr min'), n = el('div', 'chprn'), rel = w.fc ? frRel(w.fc) : '';
-    n.append(el('b', null, w.name)); if (rel == 'friend') n.append(el('span', null, 'Friend'));
+    const r = el('div', 'chpr min'), n = el('div', 'chprn');
+    n.append(frName(el('b', null, w.name), w.fc));
     const bl = frBtn('Block', 'sm', () => chpBlock(id), 'block', 'Block ' + w.name), rp = frBtn('Report', 'sm', () => chpReport(id), 'flag', 'Report ' + w.name);
     bl.dataset.k = 'b' + id; rp.dataset.k = 'r' + id;
     r.append(n, bl, rp); return r;
   }
   const r = el('div', 'chpr' + (P && P.talk ? ' talk' : ''));
   const st = !VC.live ? '' : P && P.pc.connectionState == 'connected' ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Out of earshot' : 'Voice connected') : vs.on ? VC.fail[id] ? 'Could not connect, trying again' : 'Connecting...' : 'Voice off';
-  const n = el('div', 'chprn'); n.append(el('b', null, w.name), el('span', null, [st, pplGet(id, 'mc') ? 'chat muted' : ''].filter(Boolean).join(' · ')));
+  const n = el('div', 'chprn'); n.append(frName(el('b', null, w.name), w.fc), el('span', null, [st, pplGet(id, 'mc') ? 'chat muted' : ''].filter(Boolean).join(' · ')));
   const mv = !!pplGet(id, 'mv'), mc = !!pplGet(id, 'mc');
   const vb = frBtn('', 'ic1' + (mv ? ' on' : ''), () => { pplSet(id, 'mv', mv ? 0 : 1); pplSet(id, 'n', w.name); vSendAll(); chpDraw() }, mv ? 'spkx' : 'spk', (mv ? 'Unmute ' : 'Mute ') + w.name + '\'s voice');
   const cb = frBtn('', 'ic1' + (mc ? ' on' : ''), () => { pplSet(id, 'mc', mc ? 0 : 1); pplSet(id, 'n', w.name); chpDraw() }, mc ? 'hush' : 'chat', (mc ? 'Show ' : 'Hide ') + w.name + '\'s chat');
@@ -240,11 +240,11 @@ function chpPersonRow(id) {
   r.append(n, sl, vb, cb, mo);
   return r;
 }
-/* one person's menu: add friend, block, report */
+/* one person's menu: their profile (adding a friend is in there), block, report */
 function chpPerson(id) {
   const w = chatWho(id), rel = w.fc ? frRel(w.fc) : '';
   const btns = [];
-  if (w.fc && rel != 'friend' && rel != 'out' && Net.kind == 'online') btns.push(['Add friend', 'sm', () => frAddFc(w.fc, w.name)]);
+  if (w.fc && Net.kind == 'online') btns.push(['Profile', 'sm', () => setTimeout(() => profOpen({fc: w.fc, name: w.name, ap: (LB.players.find(p => p.id == id) || {}).ap}), 30)]);
   if (w.fc && rel == 'friend') { const f = frByFc(w.fc); if (f) btns.push(['Message', 'sm', () => chpShow('dm', f.id)]) }
   btns.push(['Block', 'sm', () => setTimeout(() => chpBlock(id), 30)]);
   btns.push(['Report', 'sm', () => setTimeout(() => chpReport(id), 30)]);

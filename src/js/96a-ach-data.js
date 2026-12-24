@@ -170,6 +170,7 @@ const ACH = [];
   A('e_maps', 'expl', 'Well Travelled', 'Play a night on every kind of map.', 'map', {c: 'maps', n: 5});
   A('e_barn', 'expl', 'Barn Find', 'Step inside a barn.', 'barn');
   A('e_cabin', 'expl', 'Cabin Fever', 'Find a cabin.', 'cabin');
+  A('e_house', 'expl', 'Nobody Home', 'Find a farmhouse.', 'cabin');
   A('e_wreck', 'expl', 'Wreck', 'Find a wrecked car.', 'car');
   A('e_camp', 'expl', 'Campsite', 'Find a campsite.', 'tent');
   A('e_lamp', 'expl', 'Lamplight', 'Find one of the old lamps.', 'lamp');

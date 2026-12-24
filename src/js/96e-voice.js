@@ -556,7 +556,7 @@ function vOcc(a, b) {
     if (!s || seen.has(s) || !HOUSE[s.t] || !SEG[s.t]) continue;
     seen.add(s);
     const [u0, w0] = toLoc(s, a[0], a[2]), [u1, w1] = toLoc(s, b[0], b[2]), B = HOUSE[s.t];
-    for (const [x0, z0, x1, z1] of SEG[s.t]) {
+    for (const [x0, z0, x1, z1] of segR(s)) {
       /* do the two segments cross (in plan), below the roof? */
       const dx = u1 - u0, dz = w1 - w0, ex = x1 - x0, ez = z1 - z0, den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) continue;
       const t1 = ((x0 - u0) * ez - (z0 - w0) * ex) / den, t2 = ((x0 - u0) * dz - (z0 - w0) * dx) / den;

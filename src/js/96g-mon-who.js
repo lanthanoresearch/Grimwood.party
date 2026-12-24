@@ -48,7 +48,7 @@ function mwLobby() {
 function mwParts(L) {
   const two = Array.isArray(L) && L.length > 1, one = !(two || !Array.isArray(L) && (LB.host ? SET : LB.cfg || {}).mon > 1);
   const H = ['', one ? 'Monster: ' : 'Monsters: '];
-  if (L == 'pick') return [H, ['b', 'the host picks']];
+  if (L == 'pick') return [H, ['b', LB.host ? 'nobody picked yet' : 'the host picks']];
   if (!L || !L.length) return [H, ['b', 'random']];
   if (L.every(x => x.k == 'ai')) return [H, ['b', 'AI']];
   if (!two && L[0].k == 'you') return [['', 'You are the monster']];

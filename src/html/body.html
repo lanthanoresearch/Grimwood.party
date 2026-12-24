@@ -30,12 +30,12 @@
    <header class="chead">
     <button class="back" id="bCDone" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button>
     <input type="text" id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off" spellcheck="false">
-    <button class="ic" id="bMore" aria-label="More: undo, randomize, reset" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3.2"/></svg></button>
+    <button class="ic" id="bMore" aria-label="More: undo, randomize, reset, quick build" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3.2"/></svg></button>
     <div class="cmenu" id="cMore" role="menu" hidden>
      <button role="menuitem" id="bUndo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span>Undo</span></button>
      <button role="menuitem" id="bRand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/></svg><span id="bRandT">Randomize</span></button>
      <button role="menuitem" id="bReset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span id="bResetT">Reset</span></button>
-     <button role="menuitem" id="bDice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5c3.5 0 5.5 10 9 10H20M4 17h3.5c1.4 0 2.6-1.6 3.6-3.6M20 7h-3.5c-1.4 0-2.6 1.6-3.6 3.6M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/></svg><span>Randomize everything</span></button>
+     <button role="menuitem" id="bDice" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c.4-4.6 2.6-7.2 6-7.2 1.300 0 2.500.4 3.400 1.100"/><path d="M17.500 10.500l1.400 3.600 3.600 1.400-3.600 1.400-1.400 3.600-1.400-3.600-3.600-1.400 3.600-1.400z"/></svg><span>Quick build</span></button>
     </div>
    </header>
    <div class="ctabs" id="ctabs" role="tablist"></div>
@@ -97,31 +97,30 @@
    <div class="f" id="roleRow"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
    <div id="pbox"><div class="phead"><h3 id="pcount">People here</h3><button class="sm ico inv" id="bInv" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Invite<span class="ix"> friends</span></span></button></div><ul id="plist"></ul></div>
    <p class="dim" id="lnote"></p>
+   <!-- the night as it is set up now, in one picture (94g-setup-art) -->
+   <div class="tonite" id="tonite"></div>
    <div id="sideBt"></div>
    <button class="big" id="bGo">Start the night</button>
   </div>
   <!-- the main options; everything else is under Advanced options (#adv) -->
   <div id="hostOnly" class="lopts">
    <section class="osec" id="mapsec"><h3>The game</h3>
+    <p class="rohint" id="roHint" hidden>The host chooses. You see it as it changes.</p>
     <div class="f" id="modeRow"><span>Mode</span><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Do what it takes</small></button></div></div>
-    <p class="mapd" id="modeD"></p>
+    <!-- what the mode is, and the one choice that belongs to it (94b-modes-ui shows the row that applies) -->
+    <div class="mown" id="ownBox"><p class="mapd" id="modeD"></p>
     <div class="f" id="lenRow"><span>How long</span><div class="seg lens" id="sLen" role="group" aria-label="How long"><button data-v="2">2 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button><button data-v="20">20 min</button><button data-v="25">25 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button></div></div>
     <div class="f" id="lastRow" hidden><span>Ends with</span><div class="seg own" id="sLast" role="group" aria-label="Ends with"><button data-v="1">One left</button><button data-v="2">Two left</button><button data-v="3">Three left</button></div></div>
     <div class="f" id="goalRow" hidden><span>Objectives</span><div class="seg own" id="sGoals" role="group" aria-label="How many objectives"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button></div></div>
-    <div class="f" id="mapRow"><span>Map</span><div class="seg maps" id="sMap" role="group" aria-label="Map">
-     <button data-v="0"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 27 10 9l5 18zM13 27l6-21 6 21zM22 27l5-17 5 17zM30 27l6-20 6 20zM39 27l4-13 4 13z"/></svg><span>Deep Forest</span></button>
-     <button data-v="1"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 27 9 10l5 17zM12 27l5-15 5 15zM36 27l5-17 5 17z"/><path class="ln" d="M23 27v-6l4.5-4 4.5 4v6M2 27.5h44"/></svg><span>Woodland</span></button>
-     <button data-v="2"><svg viewBox="0 0 48 32" aria-hidden="true"><path class="ln" d="M2 27.5h44M6 27c0-4 1-7 2-9M10 27c0-3-1-6-2-8M17 27c0-4 1-6 3-8M21 27c0-3 0-5-1-7M28 27c0-4 1-7 2-9M32 27c0-3-1-6-3-8"/><path d="M36 27l5-15 5 15z"/></svg><span>Meadows</span></button>
-     <button data-v="3"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M3 27 8 9l5 18zM11 27l4-13 4 13z"/><path class="ln" d="M2 27.5h44M23 27c0-3 1-6 2-8M27 27c0-3-1-5-2-7M31 27c0-3 1-5 2-7M36 27v-5l4-3.5 4 3.5v5"/></svg><span>Mixed</span></button>
-     <button data-v="4"><svg viewBox="0 0 48 32" aria-hidden="true"><path class="ln" d="M2 27.5h44M3 22h21M3 17h21M6 14v13M14 14v13M22 14v13M29 27v-9l6.5-5 6.5 5v9M33 27v-5h5v5"/></svg><span>Farmland</span></button>
-    </div></div>
+    </div>
+    <div class="f" id="mapRow"><span>Map</span><div class="seg maps" id="sMap" role="group" aria-label="Map"><button data-v="0">Deep Forest</button><button data-v="1">Woodland</button><button data-v="2">Meadows</button><button data-v="3">Mixed</button><button data-v="4">Farmland</button></div></div>
     <p class="mapd" id="mapD"></p>
     <!-- one amount for everything; each its own under Advanced options (then: Own mix) -->
     <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x" hidden>Own mix</button></div></div>
    </section>
    <section class="osec" id="psec"><h3>Who plays</h3>
     <div class="f"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
-    <button class="tog" id="tFill"><span>Fill empty places with bots<small>Bots take places: a game full of bots cannot be joined</small></span><i></i></button>
+    <button class="tog" id="tFill"><span>Fill empty places with bots<small>A game full of bots cannot be joined</small></span><i></i></button>
    </section>
    <!-- everything about the monster itself, and only here -->
    <section class="osec" id="monsec"><h3>The monster</h3>
@@ -138,7 +137,7 @@
    </section>
    <section class="osec" id="gsec"><h3>Your game</h3>
     <div id="visRow" class="f"><span>Who can join</span><div class="seg" id="sVis"><button data-v="1">Anyone<small>Listed in Open games</small></button><button data-v="0">Code only<small>Only people you tell</small></button></div></div>
-    <button class="tog" id="tLate">Let people join mid-game<i></i></button>
+    <button class="tog" id="tLate"><span>Let people join mid-game</span><i></i></button>
     <p class="osd" id="lateWhy" hidden></p>
    </section>
    <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
@@ -168,24 +167,24 @@
 </div></section>
 <!-- create a game: the advanced options, over the waiting room -->
 <section id="adv" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="advH"><div class="card w advc">
- <header class="vh"><button class="back" id="bAdvX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2 id="advH">Advanced options</h2><button class="sm ico" id="bAdvR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset<span class="rx"> to defaults</span></span></button></header>
+ <header class="vh"><button class="back" id="bAdvX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2 id="advH">Advanced options</h2><button class="sm ico" id="bAdvR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset<span class="rx"> to defaults</span></span></button><p class="rohint" id="roHint2" hidden>The host chooses.</p></header>
  <div id="advO" class="lopts">
-   <section class="osec"><h3>The night</h3>
+   <section class="osec" id="advNight"><h3>The night</h3>
     <div class="f" id="gnRow"><span>Name of the game</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Name of the game" autocomplete="off" spellcheck="false"></div>
     <div class="f"><span>How dark the night is</span><div class="seg" id="sDark"><button data-v="0">Moonlit</button><button data-v="1">Dark</button><button data-v="2">Very dark</button><button data-v="3">Pitch black</button></div></div>
-    <div class="f"><span>Weather</span><div class="seg" id="sWx"><button data-v="0"><svg class="wxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a5 5 0 0 1 9-3M13 2v4H9M20 15a5 5 0 0 1-9 3M11 22v-4h4"/></svg>Changing</button><button data-v="1"><svg class="wxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A8 8 0 0 1 9.5 5 8 8 0 1 0 19 14.5zM17 4v3M15.500 5.500h3"/></svg>Clear</button><button data-v="2"><svg class="wxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 14zM8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/></svg>Rain</button><button data-v="3"><svg class="wxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 13M12.500 11l-3 5h4l-2.500 5"/></svg>Storm</button><button data-v="4"><svg class="wxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h11M18 8h2M4 12h3M10 12h10M4 16h9M16 16h4M7 20h9"/></svg>Fog</button></div></div>
+    <div class="f"><span>Weather</span><div class="seg" id="sWx"><button data-v="0">Changing</button><button data-v="1">Clear</button><button data-v="2">Rain</button><button data-v="3">Storm</button><button data-v="4">Fog</button></div></div>
     <div class="f" id="compRow"><span>Bots</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
    </section>
    <!-- how much of everything: a row for each amount (94-play-flow, 39c-amounts) -->
    <section class="osec" id="amtsec"><h3>How much of everything</h3>
     <div id="amts"></div>
    </section>
-   <section class="osec"><h3>Rules</h3>
-    <button class="tog" id="tFF">Friendly fire<i></i></button>
-    <button class="tog" id="tSpec">The dead can watch the monster<i></i></button>
+   <section class="osec" id="advRules"><h3>Rules</h3>
+    <button class="tog" id="tFF"><span>Friendly fire</span><i></i></button>
+    <button class="tog" id="tSpec"><span>The dead can watch the monster</span><i></i></button>
     <div class="f"><span>What people start with</span><div class="seg" id="sKit"><button data-v="0">Anything</button><button data-v="1">No guns</button><button data-v="2">Basics</button><button data-v="3">Torch only</button></div></div>
    </section>
-   <section class="osec"><h3>Things to find</h3>
+   <section class="osec" id="advFind"><h3>Things to find</h3>
     <div id="opts"></div>
    </section>
   </div>

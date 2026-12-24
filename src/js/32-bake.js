@@ -94,16 +94,17 @@ function sbDrawTile(a, b) {
     for (const l of c.logs) if (inT(l.x, l.a[1], l.z, l.l * .6 + 2)) lg.push(l);
     for (const l of c.limbs) if (inT(l.x, l.y, l.z, 4)) lb.push(l);
     for (const q of c.br) if (inT(q.base[0], q.base[1], q.base[2], 3)) br[q.kind].push(q);
-    for (const p of c.props) if (inT(p.x, p.y, p.z, PT[p.k].r * 3 + 2)) (pp[p.k] || (pp[p.k] = [])).push(p);
+    for (const p of c.props) if (inT(p.x, p.y, p.z, PT[p.k].r * 3 + 2)) (pp[p.mk || p.k] || (pp[p.mk || p.k] = [])).push(p);
   }
   for (let s = 0; s < SP.length; s++) list(MS.tree[s][lod], () => { for (const t of tr[s]) push(t.x, t.y, t.z, 1, qTree(t), t.s, t.s, t.s, frac(t.a * 3.1)) });
   rk.forEach((A, v) => list(MS.rock[v][1], () => { for (const r of A) push(r.x, r.y, r.z, 1, qY(r.yaw), r.k[0], r.k[1], r.k[2], frac(r.x)) }));
   list(MS.log[1], () => { for (const l of lg) push((l.a[0] + l.b[0]) / 2, (l.a[1] + l.b[1]) / 2, (l.a[2] + l.b[2]) / 2, 1, logQ(l), l.r, l.r, l.l, frac(l.x)) });
   list(MS.limb, () => { for (const q of lb) push(q.x, q.y, q.z, 1, qY(q.a - PI / 2), q.l, 2.1, q.l, frac(q.x)) });
   br.forEach((A, k) => list(MS.br[k][1], () => { for (const q of A) push(q.base[0], q.base[1], q.base[2], 1, q.q, q.len, q.len, q.len, q.sd) }));
-  for (const k in pp) list(MS['p_' + k], () => { for (const p of pp[k]) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, .4) });
+  for (const k in pp) list(propMesh(k), () => { for (const p of pp[k]) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, .4) });
+  heapBatch(list, P => inT(P.x, P.y, P.z, 7));
   spanBatch(list, S => inT(S.x, S.y0, S.z, S.hl + 3), undefined, () => 1);
-  for (const r of REGL) if (r.S && inT(r.x, r.h + 3, r.z, 16)) list(MS[r.t], () => push(r.x, r.h, r.z, 1, qY(r.yaw), 1, 1, 1, .2));
+  for (const r of REGL) if (r.S && inT(r.x, r.h + 3, r.z, 16)) list(regMesh(r), () => push(r.x, r.h, r.z, 1, qY(r.yaw), 1, 1, 1, .2));
   if (!iN) return;
   gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, iN * IF), gl.DYNAMIC_DRAW);
   gl.useProgram(PR.stD.p); setU(PR.stD, { uVP: VP, uTime: 0, uFR: 0, uTreeS: 0, uBend: 0, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY) });

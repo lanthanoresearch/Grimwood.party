@@ -234,7 +234,7 @@ function resScene(R, hist) {
   };
   R.P.forEach((p, i) => row(i, cleanName(p.n) || 'Someone', fate(p, R), resStats(p), 0, p.id == R.me, p.ok, p.aw));
   R.M.forEach((m, i) => row(R.P.length + i, cleanName(m.n) || monName(m.sk ?? i, R.M.length), monFate(m), monStats(m), 1, m.id == R.me, m.ok, m.aw));
-  if (typeof frResults == 'function') frResults(R, hist);   /* Add friend on the people you played with (95-friends) */
+  if (typeof frResults == 'function') frResults(R, hist);   /* the profiles of the people you played with (95-friends) */
   $('end').dataset.w = R.w;
   show('end'); t.scrollTop = 0; endOpen(R, hist);
 }
