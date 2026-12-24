@@ -173,7 +173,7 @@ function qbTry(ap) {
 const qbMine = ap => 'lh' in ME.ap ? cleanAp({...ap, lh: ME.ap.lh}) : ap;
 function qbRoll(all) {
   const o = custAp();
-  qbTry(all ? qbMine(randAp(random, 1)) : cleanAp({...o, ...randBody(random, 1, o.sx)}));   // height, build, wits and every point; or all of it
+  qbTry(all ? qbMine(forMonth(randAp(random, 1))) : cleanAp({...o, ...randBody(random, 1, o.sx)}));   // height, build, wits and every point; or all of it
   if (typeof achGet == 'function') achGet('l_rand');   // achievements (96b-ach)
 }
 const qbSimple = () => qbTry(qbPerson(QB.A, QB.seed, QB.look, ME.ap));

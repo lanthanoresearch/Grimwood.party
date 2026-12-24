@@ -84,6 +84,11 @@ check(R[N[2]].calm[0] > 8 && R[N[2]].calm[0] < 12, 'the average person has about
 const old = [{sp: 5, str: 5, ey: 2, tg: 0, sta: 0, ft: 0}, {}, {sp: 4, str: 4, ey: 4, tg: 0, sta: 0, ft: 0, h: 1.08, b: 1}, {sp: 2, str: 2, ey: 2, tg: 2, sta: 2, ft: 2, h: .85, ol: 5}];
 check(J(`${JSON.stringify(old)}.every(a=>{const c=cleanAp(a),f=['sp','str','ey','tg','sta','ft'];return c.wm===0&&ptsUsed(c)==f.reduce((s,k)=>s+c[k],0)&&ptsUsed(c)<=ptsOf(c)&&(ptsUsed({...AP0,...a})>ptsOf({...AP0,...a})||f.every(k=>c[k]==(a[k]??2)))})`), 'a character saved before Warmth, or from an older page, keeps every point and has none in Warmth');
 check(J(`(()=>{const a=cleanAp({sp:2,str:2,ey:2,tg:2,sta:2,ft:2,wm:5});return ptsUsed(a)<=ptsOf(a)&&a.wm<=5})()`), 'points in Warmth come out of the same twelve');
+/* ---- clothes: from thin to very warm in every place, men and women, all sizes (owner message 288) ---- */
+{ const P = {'on the head': ['hat', [0, 2, 3, 1, 5]], 'face': ['f', [0, 1, 4]], 'neck': ['sc', [0, 1]], 'shirt': ['top', [1, 3, 0, 2]], 'over it': ['ol', [0, 1, 4, 3, 5]], 'hands': ['gl', [0, 3, 1, 2]], 'feet': ['sh', [3, 1, 0, 2]]};
+  const x = J(`(()=>{const P=${JSON.stringify(P)},R={};for(const n in P){const[k,L]=P[n];R[n]=[];for(const sx of[0,1])for(const t of[-.9,0,.9])for(const b of[-1,0,1])R[n].push(L.map(i=>heroStats(wornAp(__mk({sx,t,b,wi:0,[k]:i})),['you']).by.warm.total));R[n].names=L.map(i=>APN[k][i])}return Object.fromEntries(Object.keys(P).map(n=>[n,{v:R[n],s:R[n].names}]))})()`);
+  for (const n in x) console.log('     ' + n.padEnd(12) + x[n].s.map((s, i) => s + ' ' + x[n].v[4][i].toFixed(1)).join(', '));
+  check(Object.values(x).every(p => p.v.length == 18 && p.v.every(v => v.every((m, i) => !i || m > v[i - 1]))), 'every place has a choice from thin to warm, for everybody, and the screen shows it') }
 /* ---- summer ---- */
 { const Z = nodeSim({seed: 'WARM1', mo: 7, ai: 0, hunters: 1, rand: 3});
   const r = Z.json(`(()=>{const o=[],P=[cleanAp({sp:0,wm:5}),cleanAp({b:-1,sh:3})],A=heroStats(cleanAp({sp:0,wm:0}),['you']).by,B=heroStats(cleanAp({sp:0,wm:5}),['you']).by;for(const k in MODES)for(const p of P){const h=G.me;h.ap=p;h.cold=0;h.life=60;G.setup={...G.setup,mode:k};modeStep(30);if(h.cold||h.life<60)o.push(k)}return{o,d:Object.keys(A).filter(k=>A[k].total!=B[k].total)}})()`);

@@ -13,8 +13,8 @@ const WARMTH = {
   ol: [0, .1, .28, .3, .14, .5, .45, .04],         // poncho, ghillie suit, hunting jacket, rain shell, wool coat, thermal cloak, vest
   hat: [0, .12, .03, .11, .04, .2, .01, .03, .03], // beanie, cap, hood, wide brim, trapper hat, hard hat, bucket hat, cap
   f: [0, .04, .03, .05, .1, 0, 0, .01, .04, .05],
-  sh: [0, -.04, .05, -.22],                        // trail runners, hiking boots, barefoot
-  gl: [0, .05, .1, .03], sc: [0, .1], top: [.12, 0, .14, .03],
+  sh: [0, -.04, .1, -.22],                         // trail runners, hiking boots, barefoot
+  gl: [0, .05, .1, .03], sc: [0, .1], top: [.12, 0, .24, .03],
   /* a burning torch is a small fire (owner message 280). What it gives, in the same measure as coldRate: 1 is what an average
      person loses. In the hand all of it; to whoever stands right beside the one who holds it, and from one stuck in the ground or lying there, a share */
   torch: 3.2, beside: .4, lying: .8, flare: .5,
@@ -39,7 +39,9 @@ function winterAp(ap, r = random) {
   const o = {...ap}, pk = a => a[floor(r() * a.length)];
   if (![2, 3, 5, 6].includes(o.ol) && r() < .75) o.ol = pk([3, 5, 5]);
   if (![1, 3, 5].includes(o.hat) && r() < .65) o.hat = pk([1, 1, 5]);
-  if (o.gl != 2 && r() < .5) o.gl = 2; if (r() < .4) o.sc = 1; if (o.sh == 3) o.sh = 0;
+  if (o.gl != 2 && r() < .5) o.gl = 2; if (r() < .4) o.sc = 1; if (o.sh == 3) o.sh = 0; if (r() < .45) o.top = 2; if (o.sh == 0 && r() < .4) o.sh = 2;
   for (let n = pk([0, 0, 0, 1, 1, 2]); n > 0; n--) { const k = FEAT.map(f => f[0]).filter(k => k != 'wm').reduce((m, k) => o[k] >= o[m] ? k : m, 'sp'); o[k]--; o.wm = (o.wm || 0) + 1 }
   return cleanAp(o);
 }
+/* anybody made up by chance is dressed for the month that is set up */
+const forMonth = ap => seaOf(SET.opt) == WINTER ? winterAp(ap) : ap;

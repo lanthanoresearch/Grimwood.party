@@ -194,7 +194,7 @@ const bodyTab = () => CUST.tab == 'body';
 const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', '', 'look'])[2];
 function custReset() { const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
 function custRand() {
-  const r = randAp(random, 1), o = {...ME.ap};
+  const r = forMonth(randAp(random, 1)), o = {...ME.ap};
   if (bodyTab()) Object.assign(o, randBody(random, 1, ME.ap.sx));   // height, build, wits and every point; the looks stay
   else for (const k of tabKeys(CUST.tab)) if (k in r) o[k] = r[k];
   CUST.pushT = 0; setAp(o); custUI();
