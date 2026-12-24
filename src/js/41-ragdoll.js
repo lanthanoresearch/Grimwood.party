@@ -668,7 +668,7 @@ Rig.prototype.ragApart = function (p, w, o) {
 
 /* there is flesh on the bones: trunk, head, thighs and shins have their thickness, and what is folded together stops where
    they touch (people sank into themselves as they went down, like folded paper: owner message 226). Each part is a
-   capsule [joint, joint, thickness, from how far along, which leg]; two that overlap are eased apart, not thrown */
+   capsule [joint, joint, thickness, from how far along, which leg]; two that overlap are stopped and eased apart, not thrown */
 const RAG_TRUNK = [['spi', 'che', .13], ['che', 'nec', .13], ['hea', 'top', .1]];
 const RAG_LEG = ['L', 'R'].flatMap((S, i) => [['hi' + S, 'kn' + S, .075, .35, i], ['kn' + S, 'an' + S, .052, 0, i], ['an' + S, 'ba' + S, .04, 0, i]]);
 const RAG_FLESH = [...RAG_TRUNK.flatMap(a => RAG_LEG.map(b => [a, b])), ...RAG_LEG.slice(0, 3).flatMap(a => RAG_LEG.slice(3).map(b => [a, b]))];
@@ -684,6 +684,10 @@ Rig.prototype.ragFlesh = function (e, p, o, w) {
     const a = p[T[0]], b = p[L[0]]; if (abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) > 1.7) continue;
     const {g, s, t, d} = ragInto(p, T, L); if (g <= 0) continue;
     const q = [[T[0], 1 - s, -1], [T[1], s, -1], [L[0], 1 - t, 1], [L[1], t, 1]]; let W = 0; for (const [j, u] of q) W += u * u * w[j];
+    /* what comes together stops where it meets (the fall drove legs and belly through each other faster than they were eased
+       apart): the speed towards each other goes out of both, by weight */
+    let vn = 0; for (const [j, u, sg] of q) for (let i = 0; i < 3; i++) vn += (p[j][i] - o[j][i]) * d[i] * u * sg;
+    if (vn < 0) { const x = -vn / max(W, 1e-4); for (const [j, u, sg] of q) for (let i = 0; i < 3; i++) o[j][i] -= d[i] * x * u * w[j] * sg }
     const m = min(g, .025) * .7 / max(W, 1e-4);
     for (const [j, u, sg] of q) for (let i = 0; i < 3; i++) { const x = d[i] * m * u * w[j] * sg; p[j][i] += x; o[j][i] += x * .9 }
   }
