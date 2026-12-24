@@ -633,6 +633,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **233.** "and then make sure that everything else gets implemented right. This is really just a small part."
 
+**234.** "just show the images for the games or whatever and get that out there. It shouldn't be complicated, it's just some preview images. Maybe one can show an answer, one can show a different game. They each should be a different game. One of them might be showing the answer. I don't know. Just make sure it's good. It's not like a complete boring perspective of the game. And then make sure that the ball pit party has some good pictures. And then finish this, get it out there, and then focus back on what was important."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
