@@ -27,7 +27,7 @@ function* growBeard(A, B, H, HF, bd, {rnd, few, grow, strands}) {
   const U = new Uint8Array(HUM.nv); for (let i = 0; i < HUM.nv; i++) U[i] = HF.beard[i] > -.0004 || HF.mous[i] > .5 || HF.lips[i] > .1 || HF.mat[i] || abs(f[i * W]) < .034 && abs(f[i * W + 1] - HUMLAND.mouthY) < .013 && f[i * W + 2] > .08 ? 1 : 0;
   const D = bd == 1 ? null : yield* covDepth(F, U, .03);
   const field = i => {
-    if (V[i * HUMV + 40] > 24 || under[i]) return -1;
+    if (V[i * HUMV + 40] > 24 || V[i * HUMV + 17] > 12 || under[i]) return -1;
     const m = (HF.mous[i] - .5) * .016; return bd == 1 ? m : HF.beard[i] > -.0004 ? max(D[i], m) : max(HF.beard[i], m);
   };
   /* on the red of the lips nothing grows; below 0 inside it */

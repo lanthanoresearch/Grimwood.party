@@ -129,7 +129,8 @@ function barnMesh(){const r=rng(71),m=new Mesh(),gone=new Mesh(),B=BARN,P=L.PLAN
  box(m,[2.9,.45,-3.6],[.8,.04,1.6],I3,P);for(const[x,z]of[[2.2,-5],[3.6,-5],[2.2,-2.2],[3.6,-2.2]])box(m,[x,.2,z],[.05,.26,.05],I3,P);
  for(let i=0;i<9;i++)box(m,[(r()-.5)*7,.03+r()*.05,(r()-.5)*10],[.11,.02,.5+r()*1.1],rotYXZ(r()*6,0,0),P,{ou:r(),us:.9});return m}
 /* signed-distance surface nets: gives organic bodies and the car shell smooth, welded geometry */
-function sdPrim(q,x,y,z){const s=q.s;if(s){x=q.a[0]+(x-q.a[0])/s[0];y=q.a[1]+(y-q.a[1])/s[1];z=q.a[2]+(z-q.a[2])/s[2]}
+function sdPrim(q,x,y,z){if(q.top!=null){const Y=y-q.top;/* (cut off level at this height) */return max(Y,sdPrim_(q,x,y,z))}return sdPrim_(q,x,y,z)}
+function sdPrim_(q,x,y,z){const s=q.s;if(s){x=q.a[0]+(x-q.a[0])/s[0];y=q.a[1]+(y-q.a[1])/s[1];z=q.a[2]+(z-q.a[2])/s[2]}
  if(q.box){const X=abs(x-q.a[0])-q.box[0],Y=abs(y-q.a[1]-(q.sh||0)*(z-q.a[2]))-q.box[1],Z=abs(z-q.a[2])-q.box[2];return hypot(max(X,0),max(Y,0),max(Z,0))+min(max(X,Y,Z),0)-q.ra}
  const ax=q.a[0],ay=q.a[1],az=q.a[2],bx=q.b[0]-ax,by=q.b[1]-ay,bz=q.b[2]-az,px=x-ax,py=y-ay,pz=z-az,bb=bx*bx+by*by+bz*bz;let t=bb?(px*bx+py*by+pz*bz)/bb:0;t=t<0?0:t>1?1:t;const X=px-bx*t,Y=py-by*t,Z=pz-bz*t;return(sqrt(X*X+Y*Y+Z*Z)-(q.ra+(q.rb-q.ra)*t))*(s?min(s[0],s[1],s[2]):1)}
 function smin(a,b,k){if(k<=0)return min(a,b);const h=max(k-abs(a-b),0)/k;return min(a,b)-h*h*k*.25}
