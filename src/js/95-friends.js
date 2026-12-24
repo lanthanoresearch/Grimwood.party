@@ -42,7 +42,7 @@ function meFrom(me) {
 function adopt(me) {
   if (me.name) ME.name = limitText(me.name, NAME_MAX);
   if (me.ap) ME.ap = cleanAp(me.ap);
-  if (me.set && typeof me.set == 'object') { for (const k in SET0) if (k != 'q' && typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys} }
+  if (me.set && typeof me.set == 'object') { for (const k of SET_ACC) if (typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys} }
   if (me.set && me.set.np && typeof me.set.np == 'object') S.np = {...me.set.np};
   ME.at = me.at || Date.now(); store.set('at', ME.at);
   store.set('set', S); store.set('name', ME.name); store.set('ap', ME.ap);
@@ -134,7 +134,7 @@ function signedIn(m) {
   const nm = cleanName(m.me.name) || 'your account';
   const btns = [['Done', 'big']];
   if (prev && prev.id != m.me.id) btns.unshift(['Remove the other one', 'txt', () => { accForget(prev) }]);
-  dlgOpen({title: 'Signed in as ' + nm, text: 'Your friends, name, look and settings are on this device now.' + (prev && prev.id != m.me.id ? ' The account this device had (' + (cleanName(prev.name) || 'no name') + ') is still here: switch back any time under Settings, Account.' : ''), buttons: btns, cls: 'ask', focus: btns.length - 1});
+  dlgOpen({title: 'Signed in as ' + nm, text: 'Your friends, name and person are on this device now. Screen, sound and controls are this device\'s own.' + (prev && prev.id != m.me.id ? ' The account this device had (' + (cleanName(prev.name) || 'no name') + ') is still here: switch back any time under Settings, Account.' : ''), buttons: btns, cls: 'ask', focus: btns.length - 1});
   accRedraw();
 }
 /* switch to another account this device has used */
@@ -753,7 +753,7 @@ function linkRun() {
   const fc = String(o.friend || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (fc.length == 6) { if (fc == ME.fc) toast('That is your own friend link. Send it to a friend.', 4); else acct('look', {fc}) }
   const sc = String(o.signin || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (sc.length == 8) dlgOpen({title: 'Sign in on this device?', text: 'This link signs this device in to the account from your other device: its friends, name, look and settings. The account this device has now stays here, and you can switch back.', buttons: [['Not now', 'txt'], ['Sign in', 'big', () => { signinAsk.prev = curAcc(); pushMove(false); signinAsk.msg = null; acct('signin', {sc}) }]], cls: 'ask', focus: 1});
+  if (sc.length == 8) dlgOpen({title: 'Sign in on this device?', text: 'This link signs this device in to the account from your other device: its friends, name and person. Screen, sound and controls stay this device\'s own. The account this device has now stays here, and you can switch back.', buttons: [['Not now', 'txt'], ['Sign in', 'big', () => { signinAsk.prev = curAcc(); pushMove(false); signinAsk.msg = null; acct('signin', {sc}) }]], cls: 'ask', focus: 1});
   if (o.facc) { const r = FR.rin.find(r => r.id == o.facc); if (r) frAnswer(r, true); else frOpen() }
   else if (o.fr) frOpen();
 }

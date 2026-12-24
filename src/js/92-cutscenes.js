@@ -93,7 +93,16 @@ function startRise() {
     if (rimDist(p[0], p[2]) > -12) sc -= 5;
     if (sc > bs) { bs = sc; best = p }
   }
-  Object.assign(RISE, {t: 0, subj, C, cam0: best, mon, live: live.length, shown: 0});
+  /* the way the monster goes off: out of the light, close past the camera and never through it (owner msgs 158, 159); the clearest of a few */
+  let go = null, gs = -1e9;
+  if (mon) {
+    const cy = atan2(best[0] - C[0], best[2] - C[2]);
+    for (const k of [-.5, .5, -.62, .62, -1.1, 1.1, -1.75, 1.75, -2.5, 2.5]) {
+      const f = [sin(cy + k), 0, cos(cy + k)], q = madd(C, f, 13), v = 13 * sweep(add(C, [0, 1.2, 0]), [q[0], terrainH(q[0], q[2]) + 1.2, q[2]], .8) - abs(k) * 1.5 - (rimDist(q[0], q[2]) > -4 ? 30 : 0);
+      if (v > gs) { gs = v; go = f }
+    }
+  }
+  Object.assign(RISE, {t: 0, subj, C, cam0: best, mon, go, live: live.length, shown: 0});
   for (const e of subj) { e.vel = [0, 0, 0]; if (!e.mon) { e.anim = null; e.use = null; e.act = null } }
   G.phase = 'rise'; G.ct = 0;
   show(null); $('hud').hidden = true; $('touch').hidden = true; $('pz').hidden = true;
@@ -113,7 +122,7 @@ function riseCam(dt) {
   for (const e of s.subj) {
     if (e.mon) {
       if (t > 3.2 && alive(e)) {
-        const away = norm([-1, 0, -.3]), sp = smooth(3.2, 5, t) * 1.6;
+        const away = s.go || norm([-1, 0, -.3]), sp = smooth(3.2, 5, t) * 1.6 * max(.12, cos(wrapA(e.yaw - atan2(away[0], away[2]))));/* (it turns first, then walks) */
         e.vel = mul(away, sp); e.pos = madd(e.pos, e.vel, dt); e.pos[1] = terrainH(e.pos[0], e.pos[2]);
         e.yaw = dampA(e.yaw, atan2(away[0], away[2]), 2, dt); e.look = e.yaw; e.eye = damp(e.eye || 0, 0, 2, dt);
       } else { e.look = dampA(e.look ?? e.yaw, atan2(1, .25), 1.2, dt); e.vel = [0, 0, 0] }
@@ -130,6 +139,8 @@ function riseCam(dt) {
   const k = smooth(0, RISEL, t);
   let cam = add(C, add(mul(dir, lerp(dist(c0, C) * 1.15, dist(c0, C) * .82, k)), add(mul(side, lerp(-.9, .6, k)), [0, lerp(-.55, .35, k), 0])));
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45);
+  /* and nobody stands in the camera, whoever they are */
+  for (const e of G.ents) { if (!e.pos || e.out) continue; const r = e.mon ? 2.6 : .8, x = cam[0] - e.pos[0], z = cam[2] - e.pos[2], d = hypot(x, z); if (d < r && abs(cam[1] - e.pos[1]) < (e.mon ? 4 : 2.2)) { const q = d > .01 ? 1 / d : 0; cam[0] = e.pos[0] + (q ? x * q : dir[0]) * r; cam[2] = e.pos[2] + (q ? z * q : dir[2]) * r; cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45) } }
   const aim = add(C, [0, lerp(-.05, -.4, k), 0]);   // low aim: they sit high in the frame, the caption below
   const D = norm(sub(aim, cam));
   const fade = smooth(0, 1.6, t) * smooth(RISEL, RISEL - 1.2, t);
@@ -144,7 +155,7 @@ const riseHead = R => lvHead(R) || modeHead(R) || (R.w == 'monster' ? 'Nobody le
 function riseLine(R) {
   const ml = lvLine(R) || modeLine(R); if (ml) return ml;
   const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
-  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (!R.len ? two ? '. Then they went back into the trees.' : '. Then it went back into the trees.' : two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
+  if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (!R.len ? two ? '. Then they were gone.' : '. Then it was gone.' : two ? '. At first light they left.' : '. At first light it left.');
   if (R.w == 'people') return (two ? 'They killed ' + (R.M.length > 2 ? 'all ' + (['', '', '', 'three'][R.M.length] || R.M.length) : 'both') + ' in ' : 'They killed it in ') + clk(R.t) + '. ' + (lvOut(R) == s ? s + (s == 1 ? ' walked out.' : ' walked out together.') : lvOut(R) + ' walked out.');
   return s + (s == 1 ? ' person' : ' people') + ' lived to see the sun.';
 }

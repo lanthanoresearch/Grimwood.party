@@ -38,6 +38,15 @@ keep the pop-up ... it works good for missions and stuff and what you're suppose
 - The signal finder stays as the help for Easy and Normal (weak, points to the nearest one); on the harder levels only eyes, ears and each other. Missions in Objectives keep their corner
   line and their arrow as they are on Easy and Normal. One rule for all modes: the corner line says what; how well you are told where depends on the level.
 
+### Objectives without an arrow on the screen (message 161)
+"for objectives, find some other way to have you get there ... other than like a HUD element. I really want to keep those HUD elements pretty darn rare."
+- The way there is in the world and in your hands, not on the screen: the paper map marks the place (and you, only as well as you would know), the phone's finder points when you take it out, and the
+  place itself shows: a mast's red light above the trees, a lamp left on, smoke, a trail blaze or sign at a fork, a generator you can hear. Each kind of goal has one far sign (seen or heard from about
+  100-150 m) and one near sign (30-40 m).
+- On the screen: the goal in words for a few seconds when it is new or changes, then gone (it is on the map and in the pause screen; a press shows it again). No arrow, no distance, no marker.
+  This replaces "Missions keep their corner line and arrow" above. A setting "Help finding goals" (off by default; on in Easy) may bring the old line back.
+- Test: AI-free walk with only those signs: each goal can be found on every land in a fair time.
+
 ## 3. Reaching the flares
 "Make sure that the game doesn't end when somebody reaches the flares, but everybody has to reach the flares, or you have to reach the flares to be safe. And then
 once you make it there, you win."
@@ -46,6 +55,10 @@ once you make it there, you win."
   the rest AI). Who is out gets a clear "You made it" and can watch the others, or leave with their win kept. The results say who got out and who did not.
 
 ## 4. Watching others, refined
+- **Zoom and view (message 163):** "while you're spectating the monster, you can zoom in and zoom out ... Same thing for all the people, so that whenever you're like swapping back and forth from first
+  person view to third person view, it's not like worthless ... view him from the normal viewing distance or closer." Watching anyone, people and creature: zoom from close (face, about 1.2 m; creature
+  2.5 m) over the usual playing distance (where it starts) to further out, by wheel, pinch, triggers, and + / - keys; the view key (V and its pad and touch buttons) swaps between through
+  their eyes and from outside, does something for everyone (their own head and hands hidden or shown as when they play), and each keeps its zoom. Stays as you set it when you go to the next person.
 "2 arrows on the left and right side of touch screens ... tapping just in the center doesn't do anything, that you can move around and pretty much spectate the person. For
 controller ... right and left ... Make sure that's the same thing on the keyboard".
 - Arrows at both edges, keys, bumpers and D-pad are there (92d-orbit.js). Check each on its device with someone dead and someone who got out: a tap in the middle does nothing at
