@@ -765,6 +765,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **299.** "Make sure that you can't let people join mid-game if you've also selected fill the place with empty bots or whatever."
 
+**300.** "Also, make sure the monsters can contact each other, and they can also hurt each other and stuff like that unless friendly fire is turned off."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
