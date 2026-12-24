@@ -121,8 +121,8 @@ async function ways(kind) {
   await E(`window.__sent=[];Net.send=(t,m)=>{__sent.push([t,m])};0`);
   const on = q => E(`document.activeElement&&document.activeElement.matches(${JSON.stringify(q)})`), vis = id => E(`!$('${id}').hidden`);
   /* go to a control and be on it */
-  const go = async (q, what) => { let n = 0, d; for (; n < 45; n++) { d = await p.evaluate(STEP, q); if (d == '' || d == '?' || d == '!') break; await dev.move(d); await wait(20) } return ok(d === '', `${kind}: ${what || 'goes to ' + q} (${n} moves)` + (d === '' ? '' : ' - stuck at ' + await g.at() + ' ' + d)) };
-  const press = async (q, what) => { if (await go(q, what)) { await dev.press(); await wait(90) } };
+  const go = async (q, what, most = 45) => { let n = 0, d; for (; n < most; n++) { d = await p.evaluate(STEP, q); if (d == '' || d == '?' || d == '!') break; await dev.move(d); await wait(20) } return ok(d === '', `${kind}: ${what || 'goes to ' + q} (${n} moves)` + (d === '' ? '' : ' - stuck at ' + await g.at() + ' ' + d)) };
+  const press = async (q, what, most) => { if (await go(q, what, most)) { await dev.press(); await wait(90) } };
   const N = (n, dt = .033) => E(`for(let i=0;i<${n};i++){T0+=${dt};padPoll(${dt});logic(${dt})}0`);
 
   /* the first start: how old you are */
@@ -154,7 +154,7 @@ async function ways(kind) {
   /* friends, news, achievements, settings: in and out */
   for (const [b, s] of [['#bFr', 'fr'], ['#bAch', 'ach'], ['#bNews', 'news'], ['#gear', 'set']]) { await press(b, 'the button ' + b); ok(await vis(s), kind + ': opens ' + s); await wait(60); if (s != 'news') { await dev.tab(1); await wait(50) } await dev.move('Down'); await dev.back(); await wait(80); ok(!await vis(s), kind + ': and closes'); ok(await on(b), kind + ': the focus is back on ' + b + ' (' + await g.at() + ')') }
   /* the maker's other games, from What's new: both reached, and back closes them first */
-  await press('#bNews', 'What is new'); await press('#news [data-lz]', 'the maker\'s name'); await wait(60); ok(await vis('more'), kind + ': More games opens over it'); await go('#moreL>:last-child a[href]', 'to the last game'); await go('#moreL>:first-child a[href]', 'and to the first');
+  await press('#bNews', 'What is new'); await press('#news [data-lz]', 'the maker\'s name', 400)/* (below all the news: the page is long, and is read on the way) */; await wait(60); ok(await vis('more'), kind + ': More games opens over it'); await go('#moreL>:last-child a[href]', 'to the last game'); await go('#moreL>:first-child a[href]', 'and to the first');
   if (kind == 'keys') await key('Escape'); else await dev.back(); await wait(80); ok(!await vis('more') && await vis('news'), kind + ': back closes More games first'); ok(await on('#news [data-lz]'), kind + ': on the name again (' + await g.at() + ')'); if (kind == 'keys') await key('Escape'); else await dev.back(); await wait(80); ok(!await vis('news') && await vis('menu'), kind + ': then What is new');
   /* a switch in the settings, drawn again under you */
   await press('#gear', 'the settings'); await go('#pane .tog', 'to a switch'); const k0 = await g.at(), pick = await E('S.pick'); await dev.press(); await wait(60); ok(await E('S.pick') != pick && await g.at() == k0, kind + ': a switch turns and keeps the focus'); await dev.press(); await dev.back(); await wait(50);

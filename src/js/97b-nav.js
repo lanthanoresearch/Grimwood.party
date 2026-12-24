@@ -55,6 +55,8 @@ const navGap = (v, a, b) => v < a ? a - v : v > b ? v - b : 0;
    down goes to the next row, in it to what is nearest under you; sideways along the row, and with nothing beside it to
    the nearest thing on that side */
 function navFind(cur, list, x, y) {
+  /* pictures that turn with left and right (More games), with their game's button beside them on a phone sideways: down goes to it */
+  if (y > 0 && cur._arrow) { const g = cur.closest('.lzg'), a = g && g.querySelector('.lzgo'); if (a && list.includes(a)) return a }
   const C = navBox(cur, cur), ax = y ? NV.ax ?? C.x : C.x, Q = [], Z = [];   // Z: scrolled out of sight, only when there is nothing else
   let W = null, wd = 1e9; const ci = list.indexOf(cur);
   for (const [i, e] of list.entries()) {
