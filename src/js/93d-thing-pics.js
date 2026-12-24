@@ -34,10 +34,10 @@ function picEl(key, cls = 'pic') {
   const p = el('span', cls), i = THPIC.of.indexOf(key); p.setAttribute('aria-hidden', 'true');
   if (i < 0) { p.classList.add('non'); p.innerHTML = NONE_IC; return p }
   const c = THPIC.cols, r = ceil(THPIC.of.length / c); picLoad();
-  p.style.backgroundSize = c * 100 + '% ' + r * 100 + '%';
-  p.style.backgroundPosition = (i % c) / (c - 1) * 100 + '% ' + floor(i / c) / (r - 1) * 100 + '%';
+  p.style.backgroundSize = c * 100 + '% ' + r * 100 + '%'; p.style.backgroundPosition = picAt(i);
   return p;
 }
+const picAt = i => { const c = THPIC.cols, r = ceil(THPIC.of.length / c); return (i % c) / (c - 1) * 100 + '% ' + floor(i / c) / (r - 1) * 100 + '%' };
 function picLoad() {
   if (picLoad.on) return; picLoad.on = 1;
   document.documentElement.style.setProperty('--things', `url("assets/ui/things.webp${location.protocol == 'file:' ? '' : '?v=' + THPIC.v}")`);
@@ -45,12 +45,13 @@ function picLoad() {
 /* a choice as a button: its picture and its word, the full name for whoever has the page read out */
 function picBtn(f, i, name) {
   const b = el('button', 'kc pk'), k = picKeyOf(f, i), w = (THWORD[f] || [])[i] || name;
-  b.append(picEl(k), el('b', w.length > 8 ? 'lg' : null, w)); b.title = name; b.setAttribute('aria-label', name); b.dataset.i = i;
+  const bar = picEl(THPIC.of[0], 'bar'); bar.style.visibility = 'hidden';   // (its place is always there: nothing on the page comes and goes)
+  b.append(picEl(k), el('b', w.length > 8 ? 'lg' : null, w), bar); b.title = name; b.setAttribute('aria-label', name); b.dataset.i = i;
   return b;
 }
 /* the small picture in the corner of a greyed choice: what it does not go with ('' takes it away) */
 function picBar(b, key) {
   if ((b.dataset.bar || '') == key) return;
-  b.dataset.bar = key; const o = b.querySelector('.bar'); if (o) o.remove();
-  if (key) b.append(picEl(key, 'bar'));
+  b.dataset.bar = key; const o = b.querySelector('.bar'), i = THPIC.of.indexOf(key);
+  if (i >= 0) o.style.backgroundPosition = picAt(i); o.style.visibility = i >= 0 ? '' : 'hidden';
 }

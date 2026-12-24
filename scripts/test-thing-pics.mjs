@@ -2,9 +2,9 @@
 // every choice has its picture in assets/ui/things.webp or is plainly nothing, its own short word, and stands on the page
 // it belongs to: goggles with the face things, the helmet with the hats. A new hat without a picture fails here:
 // run scripts/bake-thing-pics.mjs. Usage: node scripts/build.mjs && node scripts/test-thing-pics.mjs
-import {boot} from './node-shim.mjs';
+import {bootNode} from './lib-node-game.mjs';
 import {readFileSync} from 'node:fs'; import {createHash} from 'node:crypto'; import {dirname, join} from 'node:path'; import {fileURLToPath} from 'node:url';
-const root = dirname(dirname(fileURLToPath(import.meta.url))), G = await boot(), J = s => JSON.parse(G.E(`JSON.stringify(${s})`));
+const root = dirname(dirname(fileURLToPath(import.meta.url))), G = await bootNode({bare: true}), J = s => JSON.parse(G.ev(`JSON.stringify(${s})`));
 let fails = 0; const check = (c, s) => { console.log((c ? '  ok   ' : '  FAIL ') + s); if (!c) fails++ };
 const F = J(`lookFields().filter(f=>f.type=='gear').map(f=>({k:f.k,g:f.group,pow:!!f.pow,C:(f.list||f.opts.map((_,i)=>i)).map(i=>({i,n:f.opts[i],pic:picKeyOf(f.k,i),w:(THWORD[f.k]||[])[i]||f.opts[i]}))}))`), T = J('THPIC');
 const C = F.flatMap(f => f.C.map(c => ({...c, f: f.k, first: c.i == 0 || /^(None|Nothing)/.test(c.n)})));
