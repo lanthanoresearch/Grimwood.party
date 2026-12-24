@@ -36,6 +36,7 @@ just pretty much walk you through the steps like simply. Like just assign you a 
 - Another question: a row in `QB_Q` and what it does in `qbMake`. What an answer promises (fast is faster than average, whatever else was
   answered) is a row in `QB_WANT`: `qbPerson` changes the body, the points and the shoes until every promise is kept, and the last
   screen names those first.
+- Better and worse count from the same average person as Your stats (`BASE_AP`, 93b-stats-panel, message 149), so the list and the panel agree.
 - A tap within 0.3 s of a new screen is not for it (`QB.t`), so a double tap answers one question.
 - No ready-made people anywhere (message 143). The balance test keeps its own six fixed bodies in scripts/lib-bodies.mjs.
 
