@@ -90,7 +90,7 @@ function wallHit(a, b) {
     /* the roof: one end under it, the other over it (where it crosses: halved down to a few cm) */
     const inA = abs(au) < B.w + .3 && abs(aw) < B.l + .3, inB = abs(bu) < B.w + .3 && abs(bw) < B.l + .3;
     const under = t => lerp(ay, by, t) < roofY(lerp(au, bu, t));
-    if (inA && inB && under(0) != under(1)) { let lo = 0, hi = 1; for (let k = 0; k < 10; k++) { const md = (lo + hi) / 2; if (under(md) == under(0)) lo = md; else hi = md } take(lo, [0, 0, 0]) }
+    if (inA && inB && under(0) != under(1)) { let lo = 0, hi = 1; for (let k = 0; k < 10; k++) { const md = (lo + hi) / 2; if (under(md) == under(0)) lo = md; else hi = md } if (!roofOpen(s, lerp(au, bu, lo), lerp(aw, bw, lo))) take(lo, [0, 0, 0]) }
   }
   return best;
 }

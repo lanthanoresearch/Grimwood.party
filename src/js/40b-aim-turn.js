@@ -32,6 +32,8 @@ function blowBack(e, wx, wz) {
 /* which way the body faces: the way you walk; the look in first person, aiming or turned far from it; the dot in a blow */
 function hunYaw(e, I, want, wx, wz, aim, dt) {
   const vv = hypot(e.vel[0], e.vel[2]), look = I.yaw ?? e.look;
+  /* crouched you shuffle round, foot by foot (owner message 236) */
+  if (e.crouch && !e.act) { const go = want && !I.fp && !aim && !e.anim; if (go || I.fp || aim || e.anim || abs(wrapA(look - e.yaw)) > .85 || e.turn) { const to = go ? atan2(wx, wz) : I.fp ? look : aimYaw(e); e.turn = !go && abs(wrapA(to - e.yaw)) > .15; easeTurn(e, to, LOWT.duck, dt) } else e.tv = 0; return }
   if (I.fp && !e.act) { e.yaw = dampA(e.yaw, look, 11, dt); return }
   if (want && !aim && !(e.anim && e.anim.n != 'shot') && !e.act) { turnTo(e, vv > .5 ? atan2(e.vel[0], e.vel[2]) : atan2(wx, wz), vv > .5 ? 6.5 : 3.6, TURN.hunMax, dt); return }
   if (e.anim || aim) {

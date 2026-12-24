@@ -25,9 +25,12 @@ Rig.prototype.lowBody = function (e, dt, v, x, z, fw, lf, gy, crawl) {
   if (this.mon || !(this.lowU > 0)) { this.cmv = 0; return null }
   const u = this.lowU;
   /* the phase advances with the ground covered, so planted hands and feet stay put */
-  const mvT = crawl && u > .97 ? smooth(.04, .3, v) : 0;
+  /* turning is crawling too (owner message 236): the hands are planted to the side and walk the chest round, the legs the other way */
+  { const y = atan2(fw[0], fw[2]), w = this.lyw == null || !(dt > 0) ? 0 : clamp(wrapA(y - this.lyw) / dt, -4, 4); this.lyw = y; this.low_ = damp(this.low_ || 0, w, 9, dt) }
+  const tn = crawl && u > .97 ? this.low_ : 0, va = v + abs(tn), tf = va > .01 ? v / va : 1, tw = va > .05 ? tn * CRAWL.st * CRAWL.cyc / va : 0;
+  const mvT = crawl && u > .97 ? smooth(.04, .3, va) : 0;
   this.cmv = damp(this.cmv || 0, mvT, mvT > (this.cmv || 0) ? 5 : 3, dt);
-  if (u > .97) this.cph = frac((this.cph || 0) + v * dt / CRAWL.cyc);
+  if (u > .97) this.cph = frac((this.cph || 0) + va * dt / CRAWL.cyc);
   const m = this.cmv, ph = this.cph || 0;
   /* trunk: from upright through a kneel with the hands down to flat on the forearms */
   const g = gy(x, z), kneel = smooth(0, .45, u), flat = smooth(.45, 1, u);
@@ -41,26 +44,34 @@ Rig.prototype.lowBody = function (e, dt, v, x, z, fw, lf, gy, crawl) {
   const roll = flat * m * .11 * s, sway = flat * m * .035 * s, surge = flat * m * .015 * c;
   /* and the hips lift a little as the knee comes up under them */
   const lift = flat * m * .02 * abs(c);
-  return {u, kneel, flat, m, ph, hipY: g + hipH + lift, pitch, roll, d: add(mul(lf, sway), mul(fw, surge))};
+  return {u, kneel, flat, m, ph, tf, tw, hipY: g + hipH + lift, pitch, roll, d: add(mul(lf, sway), mul(fw, surge))};
 };
 
+/* while the body comes round, a hand or a foot that is on the ground stays on that very spot until it is lifted: j 0/1 hands, 2/3 feet */
+Rig.prototype.lowPlant = function (j, q, p, L) {
+  const P = this.lpl || (this.lpl = [null, null, null, null]), st = CRAWL.st, k = smooth(.04, .16, abs(L.tw)) * L.m; let o = P[j]; if (k <= 0 || L.flat < .97) { P[j] = null; return }
+  if (p < st) { if (!o || !o.on) o = P[j] = {x: q[0], z: q[2], on: 1}; const dx = o.x - q[0], dz = o.z - q[2], d = hypot(dx, dz), f = d > .3 ? .3 / d : 1; if (f < 1) { o.x = q[0] + dx * f; o.z = q[2] + dz * f } q[0] += dx * f * k; q[2] += dz * f * k }
+  else if (o) { if (o.on) { o.on = 0; o.dx = o.x - q[0]; o.dz = o.z - q[2] } const e = 1 - smooth(0, .6, (p - st) / (1 - st)); q[0] += o.dx * e * k; q[2] += o.dz * e * k }
+};
 /* one leg (i 0 left, 1 right): where the ankle and the ball of the foot go, and which way the knee points */
 Rig.prototype.lowLeg = function (e, i, L, hip, fw, lf, gy, A0, pole0) {
   const sg = i ? -1 : 1, ok = !e.limb || okL(e, 2 + i), Ln = this.l[2] + this.l[3];
   /* this leg pushes while the opposite arm pulls */
-  const p = frac(L.ph + (i ? 0 : .5)), st = CRAWL.st, travel = st * CRAWL.cyc;
+  const p = frac(L.ph + (i ? 0 : .5)), st = CRAWL.st, travel = st * CRAWL.cyc * lerp(.45, 1, L.tf);
   /* stretched out behind, a little apart, toes in the ground */
-  const ext = [-.92 * Ln, .06 + .02 * i];
+  const el = lerp(.76, .92, L.tf), ext = [-el * Ln, .06 + .02 * i];
   /* drawn up: the knee out to the side at the height of the hip, the inner foot on the ground */
-  const drawn = [-.92 * Ln + travel, .08];
+  const drawn = [-el * Ln + travel, .08];
   let back, side, lift = 0;
   if (!ok) { back = -.95 * Ln; side = .1 }
   else if (p < st) { const q = p / st; back = lerp(drawn[0], ext[0], q); side = lerp(.36, .12, smooth(0, 1, q)) }
   else { const q = (p - st) / (1 - st); back = lerp(ext[0], drawn[0], smooth(0, 1, q)); side = lerp(.12, .36, smooth(0, 1, q)); lift = .025 * sin(PI * q) }
+  /* turning: a planted foot stays where it is while the body comes round over it */
+  const ro = L.tw * -.7 * (p < st ? .5 - p / st : smooth(0, 1, (p - st) / (1 - st)) - .5) * L.m * (ok ? 1 : 0), tl = clamp(ro, -.24, .24);
   /* resting: both legs out behind */
   back = lerp(-.9 * Ln, back, L.m); side = lerp(.13, side, L.m);
-  const fl = [hip[0] + fw[0] * back + lf[0] * sg * side, 0, hip[2] + fw[2] * back + lf[2] * sg * side];
-  fl[1] = gy(fl[0], fl[2]) + .07 + lift;
+  const fl = [hip[0] + fw[0] * back + lf[0] * (sg * side + tl), 0, hip[2] + fw[2] * back + lf[2] * (sg * side + tl)];
+  if (ok) this.lowPlant(2 + i, fl, p, L); fl[1] = gy(fl[0], fl[2]) + .07 + lift;
   /* the foot lies on its inner edge when drawn up, toes down when stretched out */
   let an = fl, ba = add(an, add(mul(fw, -.1), [lf[0] * sg * .03 * side, -.04, lf[2] * sg * .03 * side]));
   ba[1] = max(ba[1], gy(ba[0], ba[2]) + .025);
@@ -82,13 +93,14 @@ Rig.prototype.lowArm = function (e, i, L, sh, fw, lf, gy, t0, pole0) {
   const sg = i ? -1 : 1, ok = !e.limb || okL(e, i), both = !e.limb || (okL(e, 0) && okL(e, 1));
   const p = frac(L.ph + (i ? .5 : 0)), st = CRAWL.st, travel = st * CRAWL.cyc;
   /* one good arm does all the pulling: a longer reach, every cycle */
-  const reach = CRAWL.reach + (both ? 0 : .08), near = reach - travel;
+  const reach = lerp(.25, CRAWL.reach + (both ? 0 : .08), L.tf) /* (a hand set down to the side is nearer: the arm is only so long) */, near = reach - travel * L.tf, tl = clamp(L.tw * .85 * (p < st ? .5 - p / st : smooth(0, 1, (p - st) / (1 - st)) - .5) * L.m, -.27, .27);   /* (turning: planted to the side it goes to, and the chest is walked round it) */
   let fwd, side = .17, lift = 0;
   if (p < st) fwd = lerp(reach, near, p / st);
   else { const q = (p - st) / (1 - st); fwd = lerp(near, reach, smooth(0, 1, q)); lift = .07 * sin(PI * q); side = .17 + .03 * sin(PI * q) }
   /* resting: both forearms on the ground in front, the hands a little in */
-  fwd = lerp(.34, fwd, L.m); side = lerp(.13, side, L.m);
-  let t = [sh[0] + fw[0] * fwd + lf[0] * sg * side, 0, sh[2] + fw[2] * fwd + lf[2] * sg * side];
+  fwd = lerp(.34, fwd, L.m); side = lerp(.13, side * lerp(.55, 1, L.tf), L.m);
+  let t = [sh[0] + fw[0] * fwd + lf[0] * (sg * side + tl), 0, sh[2] + fw[2] * fwd + lf[2] * (sg * side + tl)];
+  if (ok) this.lowPlant(i, t, p, L);
   /* (a fist round something is thicker than an open hand: without this it is pressed into the ground and only the
      thing it holds can be seen) */
   const hl = (e.hold || [])[i], fist = ok && hl ? {tool: .055, light: .015}[hl.r] || 0 : 0;
