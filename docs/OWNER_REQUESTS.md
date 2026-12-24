@@ -502,6 +502,8 @@ And make sure everything works well. Those appear on the actual map, you can't s
 
 **171.** And another thing to examine is that hands don't wrap around objects every time the right way, and when you're carrying things or running with things, they look a little bit surreal. They don't look realistic. Certain animations like crawling and different things, they look good, they look a lot better than what they've been, but they need to be more realistic. More like what you get with a motion tracksuit. Same thing with jumping. Things just need to be a lot more natural if you can.
 
+**172.** And the friend icon should be attached to more like their name, or come right before their name, or something like that. Or their name should be golden. Something. I don't know if one of those is appropriate. Whatever would be most good for a AAA game. Something to show that they are your friend, or you hold them above somebody else, but not getting in the way of like who's the monster, different icons meaning different things. It doesn't have anything to do with the game itself.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
