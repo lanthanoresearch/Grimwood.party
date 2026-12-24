@@ -4,6 +4,7 @@
 2. **Things and weapons** (msgs 133, 134, 146, 165, 169, 230, 243, 244): Gatling gun that is really overpowered and that the
    monster is terrified of, heat goggles, gloves, boots, old helmet, better decoy (built, being merged); flare gun and hand
    flares; more things to find, by amount; machete, knife, spear, bat; start with any melee weapon.
+2a. **Quick fixes, before the weapons go out** (msg 247): Follow / Unfollow in plain words (touch: the button lights up and says it, no "tap"; controller: Hold …), the board lying in the way in houses, crawling with the knees in the floor.
 2b. **More games pop-up like the other pop-ups; clothes on the menu and profile person as good as in the game** (msg 246).
 3. **Rifle through arms and body while walking** (msgs 171, 190, 245).
 4. **A monster that gets you anywhere** (msgs 222, 226, 244): silo, roofs, houses; does not hang back.

@@ -659,6 +659,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **246.** "The pop-up for the more games from that pop-up doesn't match like the other pop-ups. It looks wrong in multiple ways. So just kind of fix that. And also fix the way clothing and stuff looks on the guy. It looks great in game, but when it's on the menu or you're looking at the profile, it looks wrong and it clips through stuff and things like that."
 
+**247.** "make sure that players, it doesn't say tap or whatever. For like a controller, it should say hold this to make them follow you or unfollow you. For touch, it should just say follow or unfollow, and it should light up your button or whatever. Because tap, it's like I was tapping on the screen because that's what it looked like I need to do. So just make sure that's changed. The floors in houses, there's like a random board or something that you can't walk past or something, just laying on the ground or partly in and out. So fix that. Also, the floor seems a bit raised, but I still crawl below the floor so my knees disappear into the ground."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
