@@ -27,27 +27,21 @@
    aim trigger) or BASH with as a club (Use / left mouse). */
 const MA = {hit0: .36, hit1: .75, near: 2.4, hitPer: .14, stop: 1.1, reach: 2.3, steer: .5, set: .15, arc: .94, arcRake: .71, range: 5.2, cone: .62, lunge: 10, mag0: .52, mag1: .27, homeCone: .82, homeR: 10, homeRate: 1.4, grabAir: 2.6, snap: 2.2, kill: 1.4};
 
-/* Where the creature's aim converges: the third-person camera sits behind and beside it, so its aim runs from its
-   eyes to the first solid thing (or person) under the middle of the screen, never nearer than 4 m past its eyes.
-   (A fixed point 9 m along the camera ray swung its aim sideways as soon as a lunge carried it near that point.)
-   Worked out once per camera position (readInput and the aim dot both ask). */
-const MAIM = {k: '', p: null};
-function monAimAt(e, O, D) {
-  const k = O.map(v => v.toFixed(3)).join() + D.map(v => v.toFixed(4)).join() + e.id;
-  if (MAIM.k == k) return MAIM.p;
-  const eye = add(e.pos, [0, 2.9, 0]), near = dist(O, eye) + 4, r = aimRay(O, D, 60, e, .5);
-  MAIM.k = k; MAIM.p = madd(O, D, max(near, r.t)); return MAIM.p;
-}
+/* Where the creature's look converges: the third-person camera sits behind and beside it, so it looks from its eyes to
+   the first solid thing (or person) under the middle of the screen (87-aim-dot aimUnder), never nearer than 4 m past its
+   eyes, so its head does not swing sideways at every trunk the view passes. (Its blows go to the very point: aimYaw.) */
+function monAimAt(e, O, D) { return madd(O, D, max(dist(O, add(e.pos, [0, 2.9, 0])) + 4, aimUnder(e, O, D).t)) }
 /* the hunter its next blow is meant for, or null */
-function monTarget(m, R = MA.range, cone = MA.cone, look = m.look) {
-  const f = dirOf(look); let best = null, bs = 1e9;
+function monTarget(m, R = MA.range, cone = MA.cone, look = aimYaw(m)) {
+  const f = dirOf(look), dotted = look === aimYaw(m) && m.at && m.aimO && m.aimD; let best = null, bs = 1e9;
   for (const h of hunters()) {
     if (!alive(h) || h.state == 'held' || h.state == 'pinned' || h.grabT > G.t) continue;
     const v = sub(h.pos, m.pos), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 2.6) continue;
     const c = r < 1.2 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r; if (c < cone) continue;
     /* nobody behind a wall (46c wallCut) */
     if (!monCanTouch(m, h)) continue;
-    const s = (1 - c) * 6 + r * .35; if (s < bs) { bs = s; best = h }
+    /* whoever is under the player's dot comes first */
+    const s = (1 - c) * 6 + r * .35 - (dotted && raySeg(m.aimO, m.aimD, add(h.pos, [0, .15, 0]), add(h.pos, [0, lowBody(h) ? .45 : 1.75 * sizeOf(h), 0]))[0] < .45 ? 9 : 0); if (s < bs) { bs = s; best = h }
   }
   return best;
 }
@@ -55,7 +49,8 @@ function monTarget(m, R = MA.range, cone = MA.cone, look = m.look) {
 function monLocked(m, R) {
   const a = m.anim, H = a && a.tg != null ? G.ents.find(x => x.id == a.tg) : null;
   if (!H || !alive(H) || H.state == 'held' || H.state == 'pinned') return null;
-  const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), f = dirOf(m.yaw);
+  /* (still turning round to them: its heading, not yet its chest) */
+  const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]), f = dirOf(m.at && a.hd != null ? a.hd : m.yaw);
   return r < R && abs(v[1]) < 2.8 && (r < 1.2 || (v[0] * f[0] + v[2] * f[2]) / r > .2) && monCanTouch(m, H) ? H : null;
 }
 /* pull the aim ray toward the target's chest when it is roughly right */
@@ -86,10 +81,12 @@ function monLunge(m, dt) {
   const left = max(.06, a.th ? a.th - a.rt : (a.n == 'bash' ? .3 : .36) - a.t);
   /* the lunge is committed: it set off for where they were going and turns after them only so fast, and only for
      the first MA.set seconds; after that the blow is set and a change of direction (a sidestep) beats it */
-  const L = monLead(H, left);
+  /* (a player's creature turns to it at the speed of a body: 40b monBlowTurn) */
+  const L = monLead(H, left), y0 = m.yaw;
   if (a.hd == null) a.hd = m.yaw;
   if (a.rt < MA.set) { const want = atan2(L[0] - m.pos[0], L[2] - m.pos[2]); a.hd = wrapA(a.hd + clamp(wrapA(want - a.hd), -MA.steer * dt, MA.steer * dt)); m.yaw = dampA(m.yaw, a.hd, 16, dt) }
   else m.yaw = dampA(m.yaw, a.hd, 20, dt);
+  if (m.at) m.yaw = y0;
   /* run on along the heading until where they will be is within reach */
   const v = sub(L, m.pos), reach = a.n == 'bash' ? 2.1 : a.n == 'claw' ? 1.75 /* a swipe wants room for the arm to come round */ : MA.stop, hx = sin(a.hd), hz = cos(a.hd), ahead = v[0] * hx + v[2] * hz;
   if (ahead <= reach) return [0, 0, 0];
@@ -123,7 +120,7 @@ function monKillSpeed(m, H) {
 const BASHD = {boulder: 70, rock: 34, stick: 26, bar: 38, fork: 40, axe: 48, torch: 24, shotgun: 34, revolver: 22, flash: 18, tq: 8, nvg: 12, helm: 20};
 function monBash(m) {
   const it = m.tool, big = it.k == 'boulder', H = monTarget(m, MA.range + .4);
-  m.anim = {n: 'bash', t: 0, len: big ? 1.15 : .8, tg: H ? H.id : null, hd: H ? atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]) : m.look}; m.cd = big ? 1.5 : 1.0;
+  m.anim = {n: 'bash', t: 0, len: big ? 1.15 : .8, tg: H ? H.id : null, hd: H ? atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]) : aimYaw(m)}; m.cd = big ? 1.5 : 1.0;
   emit('snd', {n: 'mswing', p: m.pos, id: m.id});
 }
 function bashHit(m) {
