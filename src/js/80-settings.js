@@ -14,7 +14,7 @@ const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],sout
 const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,cancel:1/* while something is loading (85b-cancel) */,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9,phone:8};/* phone: View/Share, the phone in your hand in a night (96h) */
 /* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
    was kept with everyone's settings: the new name turns it on for them too */
-const SET0={tut:0,warn:0,pick:true,hear:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
+const SET0={tut:0,warn:0,pick:true,hear:false,units:'imp',bright:1,input:'auto',full:true,ori:'auto'/* which way up in a game: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
 /* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
    see, how the camera turns) belongs to the device it was set on (owner msg 149) */
 const SET_ACC=['tut','warn','units','kbl','keys','ply','fp','torch','calm','hear'];
@@ -55,40 +55,13 @@ function btnCtl(label,text,fn,hint,ic){const b=el('button','sm'+(ic?' ico':''));
 const setHead=t=>el('h3','sh',t);
 const setNote=t=>el('p','dim note',t);
 const keyName=c=>c.replace(/^Key|^Digit/,'').replace('ShiftLeft','Left Shift').replace('ShiftRight','Right Shift').replace('ControlLeft','Left Ctrl').replace(/^Arrow/,'Arrow ');
-const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-/* when the switch is on, every tap or click tries to get back to full screen; when it is off, the game never asks */
-const fsCan=()=>{const d=document.documentElement;return!!(d.requestFullscreen||d.webkitRequestFullscreen)&&document.fullscreenEnabled!==false};let fsFail=0;
-/* Full screen and sideways belong to gameplay only.
-   - Menus, customizing and the lobby are left exactly as the player has the device (upright or sideways, full screen or not).
-   - When the player goes into a night, the game remembers how the device was, then (if the settings are on) goes full screen
-     and, on phones, turns sideways. During play (not while paused) a tap brings full screen back if it was lost.
-   - Back in the menus, the game puts things back the way the player had them before: if they were not in full screen, it
-     leaves full screen; the screen is no longer held sideways, so an upright phone goes upright again. */
-let landLocked=false,fsPre=null;
-const playNow=()=>typeof G!='undefined'&&!!G.setup&&G.phase!='menu';
-const wantLand=()=>S.land!==false&&typeof TOUCH!='undefined'&&TOUCH&&!!(screen.orientation&&screen.orientation.lock);
-function lockLand(){if(!wantLand()||landLocked||!fsOn())return;try{const p=screen.orientation.lock('landscape');landLocked=true;p&&p.catch&&p.catch(()=>{landLocked=false})}catch(x){}}
-function unlockLand(){if(!landLocked)return;landLocked=false;try{screen.orientation.unlock()}catch(x){}}
-/* remember how the player had the device before the game took over */
-function notePre(){if(!fsPre)fsPre={fs:fsOn()}}
-function restorePre(){if(!fsPre)return;const pre=fsPre;fsPre=null;unlockLand();
- if(!pre.fs&&fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(x){}}
-function keepFull(e,force){if(window.__T||capt||e&&e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
- if(!playNow()||(paused&&!force))return;notePre();
- if(fsOn()){lockLand();return}
- if(!S.full||!fsCan()||fsFail>3)return;
- const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});p&&p.then&&p.then(()=>{fsFail=0;lockLand()}).catch(()=>fsFail++)}catch(x){fsFail++}}
-document.addEventListener('fullscreenchange',()=>{if(!fsOn())landLocked=false});
-/* entering play: note the device state; leaving play for the menus: put it back */
-setInterval(()=>{if(playNow())notePre();else restorePre()},500);
-addEventListener('click',keepFull,true);addEventListener('touchend',keepFull,{capture:true,passive:true});
-function goFull(v){if(v){if(!fsCan()){toast('This browser has no full screen. On an iPhone, use Share, then Add to Home Screen.',5);return}if(playNow())keepFull(null,1)}else if(fsOn())try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+/* full screen, and which way up the game is: 81-screen-turn.js */
 function openSet(tab){setTab=tab||setTab;if(!SETTABS.some(t=>t[0]==setTab))setTab='game';$('set').hidden=false;drawSet();gearSync();if(DEV!='touch')setTimeout(()=>{const b=$('tabs').querySelector('[aria-selected=true]');b&&b.focus({preventScroll:true})},30)}
 /* which part of the controls is showing: 'gen' (for everything) or one way to play */
 let ctlTab=null;
 /* the categories, each with its icon, and what each one is for (the line under the list until you touch an option) */
 const SETTABS=[['game','Game','moon'],['graphics','Graphics','gfx'],['display','Display','sun'],['sound','Audio','snd'],['controls','Controls','pad'],['access','Accessibility','acc'],['notify','Notifications','bell'],['account','Account','user']];
-const SETHINT={game:'How the game looks to you and how it measures things.',graphics:'Quality and speed. Lower settings keep a phone cool and the battery full.',display:'Brightness, full screen and turning your phone sideways.',sound:'How loud the woods are, and how sound reaches you.',controls:'Touch, keyboard and mouse, and controllers each keep their own setup.',access:'Make the game easier to watch and kinder to read.',notify:'What friends and achievements tell you, in the game and when it is closed.',account:'Your account, your friend code, and using it on another device.'};
+const SETHINT={game:'How the game looks to you and how it measures things.',graphics:'Quality and speed. Lower settings keep a phone cool and the battery full.',display:'Brightness, full screen, and which way up the game is.',sound:'How loud the woods are, and how sound reaches you.',controls:'Touch, keyboard and mouse, and controllers each keep their own setup.',access:'Make the game easier to watch and kinder to read.',notify:'What friends and achievements tell you, in the game and when it is closed.',account:'Your account, your friend code, and using it on another device.'};
 function setHint(t){const h=$('shint');if(h&&h.textContent!=t)h.textContent=t}
 {const P=$('pane');const pick=e=>{const r=!P.dataset.one&&e.target.closest&&e.target.closest('[data-hint]');setHint(r?r.dataset.hint:SETHINT[setTab]||'')};P.addEventListener('focusin',pick);P.addEventListener('pointerover',pick);P.addEventListener('pointerdown',pick)}
 function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTABS){const b=el('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',v==setTab);b.innerHTML=svg(ic);b.append(el('span',null,n));b.onclick=()=>{if(setTab==v)return;setTab=v;acMsg='';drawSet();$('pane').scrollTop=0};t.append(b)}
@@ -110,7 +83,7 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
  if(setTab=='display'){p.append(
   sldCtl('Brightness',.6,1.8,.05,S.bright||1,sv(v=>S.bright=v),x=>(x>=1?'+':'')+round((x-1)*100)+'%','The night should be dark, but you should still make out the ground and the trees without a light.'),
   togCtl('Full screen when playing',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)},'Menus stay the way you hold your device. Full screen only takes over while you play, and goes back afterwards.'),
-  ...(TOUCH0?[togCtl('Turn sideways when playing',S.land!==false,v=>{S.land=v;saveAll();if(!v)unlockLand();else if(playNow())lockLand()},'A phone turns sideways when a night starts, and is free again in the menus.')]:[]))}
+  ...(TOUCH0?[segCtl('Which way up in a game',[['auto','As I hold it'],['land','Sideways'],['port','Upright']],S.ori,v=>scrSet(v),'As I hold it: turn your phone once and the game stays that way, next time too, until you turn it back. A phone that can not be held sideways by a page (an iPhone) turns as you turn it.')]:[]))}
  if(setTab=='sound'){p.append(
   sldCtl('Volume',0,1,.05,S.vol,sv(v=>{S.vol=v;if(AU.m&&!(typeof LIFE!='undefined'&&LIFE.muted))AU.m.gain.value=v}),null,'Everything you hear: the woods, footsteps, the monster.'),
   togCtl('Mono sound',!!S.mono,sv(v=>{S.mono=v;accApply()}),'Both ears hear everything. For one earbud, or hearing on one side.'),
