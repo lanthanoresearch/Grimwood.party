@@ -3,15 +3,20 @@
    - 'last'   Last man standing: how many are still standing when it ends (setup.last: 1, 2 or 3). No length.
    - 'len'    Survive the night, Hunt the monster: how long the night is (setup.len; it always has one).
    - 'goals'  Objectives: how many there are (setup.goals). No length.
-   A night from before this (no setup.last or setup.goals) plays by its old rules, so a page can come into a night a
+   - 'flares' Escape: how far away the way out is (setup.flares). No length, so the far ones can always be walked to.
+   A night from before this (no setup.last, setup.goals or setup.flares) plays by its old rules, so a page can come into a night a
    host with the older game started. */
 const LASTS = [1, 2, 3], GOALS = [1, 2, 3, 4, 5, 6, 7, 8];
+/* Escape: what it is called, how many metres from the middle, where people start (nearest, farthest), and where the words
+   at the start say they are. Normal is how it always was, down to the spot. The woods end at 1150 m */
+const FLARES = {1: ['Near', 200, 270, 'not far off in the woods'], 2: ['Normal', 400, 560, 'far out in the woods'], 3: ['Far', 680, 800, 'very far out in the woods'], 4: ['Very far', 920, 1040, 'out by the edge of the woods']};
 /* a setup (SET, a preset, a lobby's cfg) in minutes, as its mode really plays it: 0 is no length */
 const setLen = s => modeOf(s).own == 'len' ? +s.len > 0 && LENS.includes(+s.len) ? +s.len : 20 : 0;
 const setLast = s => LASTS.includes(+(s && s.last)) ? +s.last : 1;
+const setFlares = s => FLARES[+(s && s.flares)] ? +s.flares : 2;
 const setGoals = s => GOALS.includes(+(s && s.goals)) ? +s.goals : 4;
 /* the mode's own choice in a few words: '20 min', 'last 2 win', '4 objectives' ('' when it has none) */
-const ownTxt = s => ({len: () => lenTxt(setLen(s)), last: () => setLast(s) == 1 ? 'last one wins' : 'last ' + setLast(s) + ' win', goals: () => setGoals(s) + (setGoals(s) == 1 ? ' objective' : ' objectives')}[modeOf(s).own] || (() => ''))();
+const ownTxt = s => ({len: () => lenTxt(setLen(s)), last: () => setLast(s) == 1 ? 'last one wins' : 'last ' + setLast(s) + ' win', goals: () => setGoals(s) + (setGoals(s) == 1 ? ' objective' : ' objectives'), flares: () => ['', 'flares near', '', 'flares far', 'flares very far'][setFlares(s)]/* (nothing to say when it is the usual) */}[modeOf(s).own] || (() => ''))();
 
 /* how far into the night things are, 0 to 1: an endless night grows as bold as a twenty-minute one, and stays so */
 const nightQ = () => clamp(G.t / (G.inf ? 1200 : G.len || 900));

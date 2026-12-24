@@ -57,7 +57,7 @@ for (const who of Object.keys(SETUP)) {
   for (const [w, h] of who == 'who joined' ? SIZES.filter(s => [390, 932, 1280].includes(s[0])) : SIZES) {
     await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(150);
     /* the modes whose own choice is widest, then the others: the last one stays for the picture */
-    let [n, bad] = [0, []]; for (const m of who == 'who joined' ? ['classic'] : ['night', 'obj', 'classic']) { await E(`SET.mode='${m}';lobbyUI();0`); const a = await AUDIT('lobby'); n = a[0]; bad.push(...a[1].filter(x => !bad.some(y => y.endsWith(x))).map(x => m + ': ' + x)) }
+    let [n, bad] = [0, []]; for (const m of who == 'who joined' ? ['reach', 'classic'] : ['night', 'obj', 'reach', 'classic']) { await E(`SET.mode='${m}';lobbyUI();0`); const a = await AUDIT('lobby'); n = a[0]; bad.push(...a[1].filter(x => !bad.some(y => y.endsWith(x))).map(x => m + ': ' + x)) }
     ok(n > (who == 'alone' ? 30 : 6) && !bad.length, `${who}, ${w}x${h}: all ${n} controls of the setup can be hit and read`, bad);
     if (out) await p.screenshot({path: `${out}/${who.replace(' ', '-')}-${w}x${h}.png`});
     await E(`openAdv();0`); await p.waitForTimeout(100);
@@ -107,9 +107,9 @@ for (const [w, h] of [[844, 390], [390, 844], [1280, 720]]) { await p.setViewpor
 await E(`dlgClose(true);store.set('presets',[]);0`);
 /* each mode has its own choice and no other */
 await E(`menuScene();hostGame(1);0`);
-for (const [m, row] of [['classic', 'lastRow'], ['night', 'lenRow'], ['hunt', 'lenRow'], ['reach', ''], ['obj', 'goalRow']]) {
+for (const [m, row] of [['classic', 'lastRow'], ['night', 'lenRow'], ['hunt', 'lenRow'], ['reach', 'flareRow'], ['obj', 'goalRow']]) {
   await E(`$('sMode').querySelector('[data-v=${m}]').click()`);
-  ok(await E(`['lenRow','lastRow','goalRow'].filter(i=>$(i).getBoundingClientRect().height).join()`) == row, `${m}: ${row || 'nothing to set'}`);
+  ok(await E(`['lenRow','lastRow','goalRow','flareRow'].filter(i=>$(i).getBoundingClientRect().height).join()`) == row, `${m}: ${row || 'nothing to set'}`);
 }
 /* a thing to find, off and on; the picture of tonight follows */
 ok(await E(`openAdv();const b=$('opts').querySelector('[data-k=revolver]');b.click();const a=b.getAttribute('aria-pressed')=='false'&&SET.opt.items.revolver===false;b.click();closeAdv();a&&b.getAttribute('aria-pressed')=='true'`), 'a thing to find is switched off and on again');

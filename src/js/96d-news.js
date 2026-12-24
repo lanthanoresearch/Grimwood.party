@@ -6,6 +6,9 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24k', date: '2026-12-24', title: 'Pick your night', items: [
+    'Escape: choose how far away the flares are, from near to the very edge of the woods.'
+  ]},
   {id: '2026-12-24j', date: '2026-12-24', title: 'Nothing on wheels is safe', items: [
     'The monster takes old pickups apart: the tailgate, the bumper, the front wings, and the cab caves in.',
     'Tractors lose their exhaust and their mudguards.'
