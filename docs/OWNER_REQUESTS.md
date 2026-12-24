@@ -755,6 +755,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **294.** "And you shouldn't have glitched gameplay either. Like, nothing wrong with the public game. It should play just as well as any private game."
 
+**295.** "And when you join the public game, make sure that if there's AI slots open, it goes, hey, would you like to be a player or a monster? And then it tries to get you whatever you want. And if not, then it just sets you wherever. And you can say either human, monster, either. But just make sure that it's pretty solid either way."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
