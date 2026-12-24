@@ -93,7 +93,7 @@ function wordSpot(e, O = null, far = 1e4) {
   const n = NAH.L.get(e.id), nm = n && n.w && (n.a > .02 || n.want) ? n : null, at = ATP.who === e && ATP.sz && ATP.a > .02 ? ATP.sz : null;
   const pr = at ? (at[1] + 4) * smooth(0, .8, ATP.a) : 0, w = max(nm ? nm.w : 0, at ? at[0] : 0), h = max(8, (nm ? nm.h : 0) + pr);
   if (!O) O = facesNow().filter(q => q[0] !== e).map(q => q[1]);
-  const p = nahPix(at && ATP.at == 'body' ? add(tagBodyPos(e), [0, .34, 0]) : headTop(e)); let s = null;
+  const p = nahPix(at && ATP.at == 'body' ? add(tagPos(e), [0, .34, 0]) : headTop(e)); let s = null;
   if (p) {
     const F = [...hudBoxes(), ...O], f = faceBox(e); if (f && f[3] > 0) F.push(f);
     const q = clearSpot(p[0], p[1], w, h, F, far);
@@ -138,7 +138,7 @@ function namesHud() {
     const live = keep.has(id) && n.want && !(tp && n.e !== at && nahBehind(me, n.e, cam)) && now - n.since > (m == 1 ? .18 : .05); let show = live;
     if (n.e && G.ents.includes(n.e)) {
       const fr = LB && LB.players && n.e.own ? LB.players.find(q => q.id == n.e.own) : null, s = cleanName(n.e.name), f = fr && typeof frRel == 'function' && frRel(fr.fc) == 'friend';
-      const z = round(2 * clamp(14.5 * pow(5 / max(3, n.d), .3), 11, 15)) / 2;
+      const z = round(2 * clamp(17 * pow(5 / max(3, n.d), .3), 13, 18)) / 2;   /* (bigger: msg 248) */
       if (n.s != s + f + z) { n.s = s + f + z; n.el.textContent = s; n.el.classList.toggle('fr', !!f); n.el.style.fontSize = z + 'px'; n.w = n.el.offsetWidth; n.h = n.el.offsetHeight }
       const p = live || n.a > .02 ? askProject(headTop(n.e, dt)) || n.e === at : null;
       /* nobody's name over another's or over a face; it is left out if there is no room near its own head */

@@ -36,6 +36,12 @@ This replaces what docs/work/spectate.md and characters2.md say about names (mes
   on by default, one switch turns it off.
 - What they answer is spoken and shown by their body, not by a line on the screen.
 
+## Message 248: bigger, and always to be found
+- The name patch on the chest is 15.6 x 6.2 cm, black on pale canvas, long names on two lines: read at 2.5 to 3 m, on a phone too (14t-tags.js).
+- The tag of anybody dead can be looked at however they lie (nearest part of the body, up to 2.4 m off or up); never of somebody alive.
+- Who lost the head, was torn in two or had the trunk beaten to a pulp: the chain broke, the steel tag lies 0.8 to 2.4 m off, on the ground, glints in a
+  light and is looked at the same way (52w-lost-tag.js: e.tagAt, picked by the host, sent with the person's state). If there is no good place it stays on the body.
+
 ## Proof
 - Look at tags at 1, 2.5 and 5 m, front, side, crouched, lying, dead, carried, in torchlight and moonlight, on every garment and build; 3 long and 3 non-Latin names.
 - Node and page tests: the three settings with walls, brush, darkness, hiding, a dead body, 16 people; nothing for the monster; the prompt under the name for each

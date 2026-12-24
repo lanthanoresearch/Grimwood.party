@@ -119,7 +119,7 @@ function surf(x,z,y){let h=terrainH(x,z),kind='earth';solids(x,z,4,c=>{for(const
   if(s.t=='house'&&abs(u)<3.75&&w>4.85&&w<7.02){const p=s.h+farmPorchY(w)+.02;if(y>p-.5&&p>h){h=p;kind='wood'}else if(y>s.h-.35&&s.h+.16>h){h=s.h+.16;kind='wood'}}else if(s.t=='house'&&w>=7.02&&w<7.32&&abs(u)<.85&&y>s.h-.35&&s.h+.06>h){h=s.h+.06;kind='wood'}
   if(s.t=='camp'&&carThing&&abs(u)<1.12&&abs(w)<1.22&&tentUp(s)){/* what is thrown at the tent slides off its cloth */const t=s.h+tentRoof(u);if(y>t-.3&&t>h)h=t}}
  h=propSurf(x,z,y,h);if(propSurf.kind)kind=propSurf.kind;else if(kind=='earth'){const wl=waterAt(x,z);if(wl!=null&&wl>h)kind='water'}
- surf.kind=kind;return h}
+ surf.kind=kind;/* somebody's feet: over the bodies that lie there (88p) */if(surf.bod)h=bodyTop(x,z,y,h);return h}
 /* the walls as lines in the building's own frame; holes: [side, from z, to z] in the side walls. What is open to the eye is open to walk through (test-gaps) */
 const segOf=(B,holes=[])=>{const S=[[-B.w,-B.l,B.w,-B.l],[-B.w,B.l,-B.door,B.l],[B.door,B.l,B.w,B.l]];for(const s of[-1,1]){let z=-B.l;for(const h of holes.filter(h=>h[0]==s).sort((a,b)=>a[1]-b[1])){S.push([s*B.w,z,s*B.w,h[1]]);z=h[2]}S.push([s*B.w,z,s*B.w,B.l])}return S};
 /* (and the leaves of their doors, standing open) */const barnSeg=[...segOf(BARN,[[-1,1.05,2.45],...BARN_HOLES]),[-3.3,6.95,-2.05,6.95],[1.93,7.56,3.3,6.78]],cabinSeg=[...segOf(CABIN),[-.8,3.52,-1.12,3.86]],SEG={barn:barnSeg,cabin:cabinSeg,house:FARMH_SEG};

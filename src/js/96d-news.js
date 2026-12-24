@@ -16,6 +16,11 @@ const NEWS = [
     'Heat goggles, an old helmet, gloves and boots, and a heat decoy you set up yourself.',
     'A rifle is carried across the body and no longer cuts through arms or legs.'
   ]},
+  {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [
+    'Bodies are real things now: you step up on them and over them, one that is struck moves and bleeds, and if you run into one you can trip.',
+    'Name tags on the chest are much bigger, so you can read them from a few steps away.',
+    'You can look at the tag of anybody dead, however they lie. If the body was torn apart, the steel tag lies near by: look for a glint in the grass.'
+  ]},
   {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
     'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
     'If they carry a light you want, a short press asks for it.',
