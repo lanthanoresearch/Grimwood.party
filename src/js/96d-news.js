@@ -15,9 +15,34 @@ const NEWS = [
     'Hair goes with the body: no buzz cuts for women, nothing really long for men.',
     'Fixed: friends could not join a Last man standing game of two people.'
   ]},
+  {id: '2026-12-23r', date: '2026-12-23', title: 'Moving and carrying feel real', items: [
+    'Guns are carried low and loose, walking and running, and only come up when you aim. What you carry has weight: it swings, lags and settles.',
+    'What hangs at your side is no longer held up for you to see, and the screen does not count your bullets. Remember them.',
+    'Ammunition only fills a gun you have. Nobody carries spare bullets.',
+    'Arms, legs, hands and necks no longer snap or flip between movements, for people and for the monster.',
+    'Run into a tree and you hit your head: you reel, everything swims and blurs for a few seconds. Do it again while dizzy and you go down.',
+    'Run into a low branch and it puts you on your back. Duck, or walk.',
+    'A new shotgun, held the way one is held, with the butt in the shoulder when you aim.',
+    'The posts that hold up a barn, and beds, tables, stoves and hay are solid now.',
+    'Someone the monster throws goes where it looks.'
+  ]},
+  {id: '2026-12-23q', date: '2026-12-23', title: 'Aiming the monster, and more life in the woods', items: [
+    'Walk the monster toward the screen or off to a side and its blows land in front of it. The dot goes there too.',
+    'Deer and foxes come nearer now and then, to hunters and to the monster.'
+  ]},
+  {id: '2026-12-23p', date: '2026-12-23', title: 'Rejoining, bodies and ammunition', items: [
+    'Coming back to a night leaves everyone who has fallen lying exactly where they were, and cut limbs where they dropped.',
+    'A body torn in two no longer grows a spare hand.',
+    'A revolver takes 6 rounds and a shotgun 2, and you carry no more than that. Found ammunition goes into your gun.',
+    'While you watch others you see their name and nothing else. Someone lying still could be anyone, alive or not: the monster\'s map no longer tells.',
+    'Watching the others, you no longer see through tents, walls, trunks or bushes to them.'
+  ]},
+  {id: '2026-12-23o', date: '2026-12-23', title: 'The big furry monster is back', items: [
+    'The monster looks the way it used to again: huge, with thick fur.'
+  ]},
   {id: '2026-12-23n', date: '2026-12-23', title: 'Real faces, your own hands, and the end of the night', items: [
     'People have real faces now. Everyone has their own, and it shows fear and pain, blinks, looks at you and moves when they talk.',
-    'Hair and beards grow strand by strand, and the monster has real fur.',
+    'Hair and beards grow strand by strand.',
     'You see your own hands. Fingers close round your axe, your torch or a rock, and a big tool is held with both.',
     'When the night is over, a map shows where everyone ended up.',
     'Tap a name to fly down there, look around, and see how it went for them.',

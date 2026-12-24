@@ -43,11 +43,12 @@ void main(){
  /* limbs (for cuts and severed parts) and how much of this is head */
  vec4 L=vec4(0);float hd=0.;mat4 m=mat4(0);
  for(int k=0;k<4;k++){uint b=cI[k];float w=cW[k];
+  /* which limb, by the bone it really hangs on (the halves of a torn body part their arms by this) */
+  if(b==5u||b==6u||b==7u||(b>=18u&&b<33u))L.x+=w;else if(b==8u||b==9u||b==10u||b>=33u)L.y+=w;else if(b>=11u&&b<=13u)L.z+=w;else if(b>=14u&&b<=16u)L.w+=w;
+  if(b==4u||b==17u)hd+=w;else if(b==3u)hd+=.35*w;
   /* torn in two: each half is drawn with its own bones only, right up to the tear (a triangle across it, cloth above all,
      would be stretched from one half to the other) */
   if(uTorn>.5){if(b==0u||(b>=11u&&b<=16u))b=1u;}else if(uTorn<-.5){if(b>0u&&(b<11u||b>16u))b=0u;}
-  if(b==5u||b==6u||b==7u||(b>=18u&&b<33u))L.x+=w;else if(b==8u||b==9u||b==10u||b>=33u)L.y+=w;else if(b>=11u&&b<=13u)L.z+=w;else if(b>=14u&&b<=16u)L.w+=w;
-  if(b==4u||b==17u)hd+=w;else if(b==3u)hd+=.35*w;
   m+=uB[b]*w;}
  vec4 P=m*vec4(p,1.);vN=normalize(mat3(m)*n);
  /* cloth that hangs falls from where it is held (13b-hang) */
@@ -63,7 +64,7 @@ void main(){
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL,vF;in float vAO,vHd;out vec4 o;
-uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;
+uniform float uTorn;uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem,uRw/* how rain-soaked, 0..1 */;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;
 /* people and monsters catch the glow from under the world (30-render: edgeLit) more than the rock does: it is what they are seen by there */
 #define EDGE_K 2.6
 ${LIT}${GLN}
@@ -95,6 +96,9 @@ void main(){
   if(uOnly>-.5){if(vL[int(uOnly)]+j<.5)discard;}
   else for(int i=0;i<4;i++)if(uCut[i]>.5&&vL[i]+j>.5)discard;
   if(uPart.x>1.5){if(vHd+j<.5)discard;}else if(uPart.x<-1.5){if(vHd+j>.5)discard;}
+  /* torn in two: arms and hands go whole with the chest (by height, the fingers that hang below the waist went with
+     the legs: a spare hand lay between the halves) */
+  else if(uTorn!=0.&&vL.x+vL.y>.5){if(uTorn<0.)discard;}
   else if(uPart.x!=0.&&uPart.x*(p.y+uPart.z*(fb(p*40.)-.5)-uPart.y)<0.)discard;
   if(uHide>.5&&vHd>.42)discard;}
  /* ghillie strips fray to ragged ends; the scarf's fringe is a comb of strands (14b-outfit; in shadows too) */

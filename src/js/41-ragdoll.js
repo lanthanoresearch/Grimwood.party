@@ -590,6 +590,15 @@ Rig.prototype.ragWrite = function (e) {
   const Rc = F(sub(p.shL, p.shR), sub(p.nec, p.che)), Rp = F(sub(p.hiL, p.hiR), e.torn ? sub(mix3(p.hiL, p.hiR, .5), mix3(p.knL, p.knR, .5)) : sub(p.spi, p.pel)), Rs = F(add(sub(p.shL, p.shR), sub(p.hiL, p.hiR)), sub(p.che, p.spi));
   const Rh = F([Rc[0], Rc[1], Rc[2]], sub(p.top, p.hea)), Rn = F([Rc[0], Rc[1], Rc[2]], sub(p.hea, p.nec));
   P.Rc = Rc; P.Rh = Rh; P.fw = [Rc[6], Rc[7], Rc[8]]; P.lf = [Rc[0], Rc[1], Rc[2]];
+  /* a trunk, a neck, a head turn as fast as a body can, never half round in one frame (a limp neck folding over) */
+  { const T = this.rgR || (this.rgR = []), mx = 22 * (this.rdt || 0), B = this.B;
+    [Rp, e.torn ? Rc : Rs, Rn, Rh].forEach((R, n) => {
+      const b = n < 2 ? n : n + 1; let O = T[n];
+      /* the first frame of a fall: from how the body stood */
+      if (!r.tn) { O = []; for (let c = 0; c < 3; c++) { const v = [B[b * 16 + c * 4], B[b * 16 + c * 4 + 1], B[b * 16 + c * 4 + 2]], l = len(v) || 1; O.push(v[0] / l, v[1] / l, v[2] / l) } }
+      if (mx > 0 && O) { const D = m3m(R, m3t(O)), q = m3q(D), sg = q[3] < 0 ? -1 : 1, an = 2 * acos(min(1, abs(q[3]))); if (an > mx) { const M3 = m3m(turnM(norm([q[0] * sg, q[1] * sg, q[2] * sg]), mx), O); for (let j = 0; j < 9; j++) R[j] = M3[j] } }
+      T[n] = [...R] });
+    r.tn = 1 }
   this.set(0, Rp, J.pel, p.pel); this.set(1, e.torn ? Rc : Rs, J.spi, p.spi); this.set(2, Rc, J.che, p.che); this.set(3, Rn, J.nec, p.nec); this.set(4, Rh, J.hea, p.hea);
   const JP = J.jaw || [0, J.hea[1] - .025, J.hea[2]], jaw = this.mon ? .28 : .42 * this.mouth(e, this.clk || 0);
   this.set(17, m3m(Rh, rotYXZ(0, jaw, 0)), JP, add(p.hea, m3v(Rh, sub(JP, J.hea))));
@@ -601,3 +610,5 @@ Rig.prototype.ragWrite = function (e) {
   }
   P.mv = 0;
 };
+/* a turn by t about the axis a, as a 3x3 (columns) */
+function turnM(a, t) { const m = m4rot([0, 0, 0], a, t); return [m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]] }

@@ -189,7 +189,7 @@ function fuzz(h){const v=h.vel?hypot(h.vel[0],h.vel[2]):0,now=G.t;if(!h.fz){h.fz
  const low=h.crouch||h.prone||h.state=='crawl'||h.state=='down'||!!h.seat,run=v>3.2&&!low,moving=v>.35;
  let tr=run?1.2:moving?(low?26:17):62;
  const shot=G.lastShot&&now-G.lastShot.t<2.5&&dist2(G.lastShot.p,h.pos)<3,splash=h.wL!=null&&v>2.5;if(shot||splash)tr=min(tr,shot?3:6);/* a scream, a shout, a gunshot from them: a couple of seconds where the circle is tight round the truth (46d-screams) */const loud=h.loudT!=null&&now-h.loudT<SCR.loudFor&&now>=h.loudT;if(loud)tr=min(tr,h.loudR||5);
- /* it sharpens quickly (a noise at once), and blurs out again slowly; after a noise it gives them back to the dark within a few seconds (owner: 'a couple seconds') */const aft=h.loudT!=null&&now-h.loudT<SCR.loudFor+5;h.fr=tr<h.fr?damp(h.fr,tr,shot||loud?4.5:run?2.6:.9,dt):min(tr,h.fr+(moving?3:1.4)*(aft&&!loud?3.5:1)*dt);
+ /* it sharpens quickly (a noise at once), and blurs out again slowly; after a noise it gives them back to the dark within a few seconds (owner: 'a couple seconds') */const aft=h.loudT!=null&&now-h.loudT<SCR.loudFor+5;h.fr=tr<h.fr?damp(h.fr,tr,shot||loud?4.5:run?2.6:.9,dt):min(tr,h.fr+(moving?3:7/* lie still and the circle grows wide in a few seconds (178) */)*(aft&&!loud?3.5:1)*dt);
  if(h.fr<4){/* close to a pinpoint: the centre is where they are */h.fz=[lerp(h.fz[0],h.pos[0],1-exp(-6*dt)),lerp(h.fz[1],h.pos[2],1-exp(-6*dt))];h.fzT=null;return h.fz}
  /* the centre heads for a spot picked at random inside the circle, a new one every few seconds (still people too: a
     still person's circle drifts slowly, it never sits centred on them); it glides there, faster when they are outside it */

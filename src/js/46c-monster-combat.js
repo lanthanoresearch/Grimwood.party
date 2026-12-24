@@ -133,6 +133,15 @@ function wallStop(o, t, k) {
   const d = h.t * LE - .4 / max(cs, .35);
   return d >= L ? t : mix3(o, t, max(0, d / L));
 }
+/* the creature's open hand, turned by R at the wrist wr (rh: from the wrist to the palm): where it would go into the
+   boards it flattens against them instead. No more than needed, so it never jumps. */
+function wallHand(e, R, rh, wr, k) {
+  const v = m3v(R, rh), A = add(mul(e.pos, k), [0, 1.5, 0]), B = mul(add(wr, v), k), h = structAt(B[0], B[2]) && wallHit(A, B); if (!h || !h.n[0] && !h.n[2]) return R;
+  const L = len(v), Q = mix3(A, B, h.t), s = ((Q[0] - B[0]) * h.n[0] + (Q[2] - B[2]) * h.n[2]) / k + .05; if (s <= 0 || L < .02) return R;
+  const c = v[0] * h.n[0] + v[2] * h.n[2], a = clamp(c + s, -L, L); let q = madd(v, h.n, -c); q = len(q) > .02 ? norm(q) : [0, -1, 0];
+  const w = norm(madd(mul(q, sqrt(max(0, L * L - a * a))), h.n, a)), u = norm(v), x = cross(u, w), l = len(x); if (l < 1e-4) return R;
+  return m3m(turnM(mul(x, 1 / l), acos(clamp(dot(u, w), -1, 1))), R);
+}
 /* the same for trunks: a wrist (rig space at scale k) reaching from the chest o through a trunk stops where the
    reach meets the bark (radius as collide's, rad for the flesh round the joint). Pushing it straight out of the trunk
    (clearOf) throws the hand from one side to the other in a frame when it reaches across the trunk's middle. Blended
@@ -455,8 +464,11 @@ function monRelease(m, v, how) {
   v.by = null; v.grabT = G.t + 2.5; v.esc = 0; v.lastMon = m.id;
   setState(v, 'down'); v.deadDir = 1; v.ground = false; v.st = 0;
   if (how == 'throw') {
-    const d = aimDir(m), up = clamp(d[1], -.1, .55), h = norm([d[0], 0, d[2]]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b);
-    v.vel = [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)]; v.fallK = [0, 0, 0]; v.flyT = 1.5; v.flyBy = m.id; v.flyP = null;
+    const d = aimDir(m), up = clamp(d[1], -.1, .55);
+    /* from the hands to the spot it looks at (the first trunk or wall there), not beside it by as much as the hands are off its middle */
+    const o = [m.pos[0], v.pos[1] + 1, m.pos[2]], h0 = norm([d[0], 0, d[2]]), hit = rayTree(o, madd(o, h0, 16)), D = max(4, hit && !hit.hill ? hit.t * 16 : 16);
+    const h = norm([m.pos[0] + h0[0] * D - v.pos[0], 0, m.pos[2] + h0[2] * D - v.pos[2]]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b);
+    v.vel = [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)]; v.fallK = [0, 0, 0]; v.flyT = 1.5; v.flyBy = m.id; v.flyP = null; v.flyH = h;
     emit('fling', {id: v.id, v: v.vel}); emit('snd', {n: 'scream', p: v.pos, id: v.id, v: 1}); emit('snd', {n: 'whoosh', p: v.pos, v: 1});
     v.life -= MC.throwD; v.hurtT = G.t; v.lastHow = 't_body'; v.dz = min(1.5, (v.dz || 0) + .6);
     if (v.life <= 0) killH(v, 'thrown');
@@ -481,6 +493,8 @@ function thrownStep(m, dt) {
     if (!(h.flyT > 0) || h.flyBy != m.id) continue;
     h.flyT -= dt; if (!alive(h)) { h.flyT = 0; continue }
     if (thrownImpact(m, h, dt)) continue;
+    /* it flies where it was thrown: a brush against the creature's own arm on the way out does not send it off to the side */
+    const R = h.rig && h.rig.rag, H = h.flyH; if (R && H) { let u = 0, n = 0; for (const k in R.p) { u += (R.p[k][0] - R.o[k][0]) * H[2] - (R.p[k][2] - R.o[k][2]) * H[0]; n++ } u /= n; for (const k in R.p) { R.o[k][0] += u * H[2]; R.o[k][2] -= u * H[0] } }
     for (const o of hunters()) {
       if (o === h || !alive(o) || o.state != 'ok' || (o.bowl || 0) > G.t) continue;
       if (hypot(o.pos[0] - h.pos[0], o.pos[2] - h.pos[2]) < .8 && abs(o.pos[1] + .9 - h.pos[1] - .3) < 1.2) {

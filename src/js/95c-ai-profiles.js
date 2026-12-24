@@ -55,16 +55,14 @@ function aiProf(id, g) {
   /* a night going on: from the person as they are */
   const e = G.ents.find(x => x.id == id); if (!e) return null;
   const T = G.t || 0, km_ = v => fmtDist(v || 0), ck = v => floor(v / 60) + ':' + String(floor(v % 60)).padStart(2, '0');
-  p.ok = alive(e);
+  p.ok = true;   // (never styled as dead while the night is on: 178)
   if (e.mon) {
-    const k = G.ents.filter(h => !h.mon && (!alive(h) || h.kst) && (h.kst ? h.by == e.id : h.lastMon == e.id)).length, ml = maxLife(e), lf = max(0, ceil(e.life));
-    p.fate = !p.ok ? 'Killed' : lf > ml * .8 ? 'Hunting, barely hurt' : lf > ml * .4 ? 'Hunting, wounded' : 'Hunting, nearly dead';
-    p.tiles = [[k, k == 1 ? 'kill' : 'kills'], [e.sl || 0, e.sl == 1 ? 'limb taken' : 'limbs taken'], [round(e.sd || 0), 'damage dealt'], [km_(e.wl), 'covered'], p.ok ? [round(100 * lf / max(1, ml)) + '%', 'life left'] : ['Dead', '']];
+    p.fate = 'In tonight\'s game'; p.tiles = [[e.sl || 0, e.sl == 1 ? 'limb taken' : 'limbs taken'], [round(e.sd || 0), 'damage dealt'], [km_(e.wl), 'covered']];
   } else {
     const lf = round(max(0, e.life)), ml = round(maxLife(e)) || 100;
-    p.fate = !p.ok ? e.how == 'fell' && rimOver(e.pos) ? 'Fell off the world' : dieTxt(e) : e.kst || e.state == 'held' ? 'In the monster\'s grip' : legs(e) < 2 ? 'Crawling, a leg gone' : lf > ml * .85 ? 'Alive, unhurt' : lf > ml * .4 ? 'Alive, hurt' : 'Alive, badly hurt';
-    p.tiles = [[round(e.sd || 0), 'damage dealt'], [e.sh || 0, e.sh == 1 ? 'hit landed' : 'hits landed'], [km_(e.wl), 'on foot'], p.ok ? [lf, 'life left'] : [ck(e.deadAt || T), 'lasted']];
-    const tl = e.tool && CARRY[e.tool.k]; if (p.ok && tl) p.hold = tl.name;
+    /* during the night, nothing says how somebody is, dead or alive (owner message 178) */
+    p.fate = 'In tonight\'s game'; p.tiles = [[round(e.sd || 0), 'damage dealt'], [e.sh || 0, e.sh == 1 ? 'hit landed' : 'hits landed'], [km_(e.wl), 'on foot']];
+    const tl = e.tool && CARRY[e.tool.k]; if (tl) p.hold = tl.name;
   }
   p.t = T;
   return p;

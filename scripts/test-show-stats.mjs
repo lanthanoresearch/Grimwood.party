@@ -39,7 +39,7 @@ window.__measure=(ap,look)=>{const o={},h=__reset(ap),m=monsters()[0];
   const avg=gun=>{let s=0;for(let i=0;i<160;i++)s+=hit(1.8,gun);return s/160},reach=gun=>__far(d=>{for(let i=0;i<(gun?12:1);i++)if(hit(d,gun)>0)return true;return false},min(__clear,90));
   o.hit=avg(0);o.reach=reach(0)-.75;
   /* a gun loads itself from a full pouch, and then it shoots */
-  if(h.tool&&GUNS[h.tool.k]){h.pk.rv=h.pk.sg=12;for(let i=0;i<400;i++){G.t+=.05;gearStep(h,.05)}o.cap=h.tool.ammo}else o.cap=0;
+  if(h.tool&&GUNS[h.tool.k]){beltTake(h,{id:9e6,k:h.tool.k=='shotgun'?'shells':'rounds',n:12,p:[...h.pos]});o.cap=h.tool.ammo}else o.cap=0;
   o.shot=o.cap?avg(1):0;o.range=o.cap?reach(1):0;h.anim=null;h.cd=0;h.pitch=0;m.pos=__at(130);
   /* a bite to the head and one to the neck: how often something turns it aside */
   let n=0;for(let i=0;i<600;i++){h.scarfT=0;const hm=h.helm;setState(m,'kill');m.vic=h.id;m.kv=0;if(scarfSave(m,h))n++;h.helm=hm}o.bite=n/600;
