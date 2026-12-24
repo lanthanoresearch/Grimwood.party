@@ -21,10 +21,12 @@ $('sTough').querySelectorAll('button[data-v]').forEach(b => { const v = MON_TOUG
 function modesUI(c, al) {
   const id = MODES[c.mode] ? c.mode : 'classic', M = MODES[id];
   pressed('sMode', id); pressed('sWake', c.wake || 0);
-  $('modeD').textContent = M.d;
+  $('modeD').textContent = id == 'reach' && !((c.opt || {}).way ?? 1) ? M.d.replace('and nobody knows where', 'and you are shown the way') : M.d;
   /* the one choice that belongs to this mode, always in the same place */
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals'; $('farRow').hidden = M.own != 'far';
   $('sFar').querySelectorAll('button[data-v] small').forEach((s, k) => { const t = farTxt(k); if (s.textContent != t) s.textContent = t });   // (feet or metres, as you have it)
+  /* what only one mode has: how far its tasks are spread, how cold the night is, how often it howls */
+  $('sprRow').hidden = id != 'obj'; $('coldRow').hidden = id != 'night'; $('howlRow').hidden = id != 'hunt'; levelUI(c);
   $('wayRow').hidden = !/^(reach|obj|roam)$/.test(id); $('wayH').hidden = $('wayRow').hidden; $('wayH').textContent = WAY_D[clamp((c.opt || {}).way ?? 1, 0, 3)];
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const lateOff = !M.late, t = $('tLate');
@@ -38,11 +40,34 @@ function modesUI(c, al) {
 }
 /* what each way of being shown the way means */
 const WAY_D = ['An arrow and the distance stay on the screen.', 'Nothing on the screen: the finder on your phone points there, roughly.', 'The finder often loses its way. Climb out of the hollows and stand still.', 'No finder: signs in the woods, a compass, and each other.'];
-$('sMode').onclick = e => {
-  const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
-  SET.mode = v;   // Late join stays as set, for the modes that allow it
+function modePick(v) {
+  const l = levelOf(SET); SET.mode = v;   // Late join stays as set, for the modes that allow it
+  if (l >= 0) lvPut(SET, lvNums(v, l));   // as hard as the mode before it
   svL();
-};
+}
+$('sMode').onclick = e => { const v = segV(e); if (v && LB.host && MODES[v] && !MODES[v].pub) modePick(v) };
+
+/* ---------- how hard it is ----------
+   One row for all five levels (55f-levels) and Custom, with what it means under it. Custom is your own numbers: the last
+   ones of this mode that were no level's (this device). */
+const LVW = {hard: ['an easy monster', '', 'a hard one', 'a brutal one'], tough: ['weak', '', 'tough', 'ridiculously strong'], dark: ['moonlit', 'dark', 'very dark', 'pitch black']};
+function levelUI(c) {
+  const l = LB.host ? levelOf(c) : c.lv ?? levelOf(c), id = modeId(c), o = c.opt || {};
+  pressed('sLv', l < 0 ? 'x' : l);
+  if (LB.host && l < 0) SET.mine = {...SET.mine, [id]: lvPick(SET)};
+  const T = MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1], n = ['nw', 'na', 'nm'].reduce((s, k) => s + amtLv(amtUp({...o}), k), 0) / 3;
+  $('lvD').textContent = [
+    'The monster: ' + ['easy', 'normal', 'hard', 'brutal'][o.hard ?? 1] + ', ' + T + ' life' + (c.wake ? ', wakes after ' + (c.wake < 60 ? c.wake + ' s' : c.wake / 60 + ' min') : ''),
+    (n > 2.6 ? 'plenty' : n > 1.7 ? 'enough' : n > .9 ? 'little' : 'next to nothing') + ' to find', LVW.dark[o.dark ?? 1]].join(' · ');
+}
+function levelPick(v) {
+  const id = modeId(SET), own = (SET.mine || {})[id];
+  if (v != 'x') lvPut(SET, lvNums(id, +v));
+  else if (levelOf(SET) < 0 || !own) { openAdv(); return }   // (nothing of your own yet, or it is on: here is where to change it)
+  else lvPut(SET, own);
+  svL();
+}
+$('sLv').onclick = e => { const v = segV(e); if (v != null && LB.host) levelPick(v) };
 
 /* ---------- who is here: a bell, a word and a lit row when someone comes or goes ---------- */
 const LOBW = {code: '', ids: null, fresh: new Map()};
@@ -117,7 +142,7 @@ function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.par
 function presetSum(s) {
   const M = MODES[s.mode] || MODES.classic, map = (MAP_TYPES[(s.opt || {}).map ?? 1] || [])[0];
   const tg = ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '', mn = (s.mon || 1) == 1 ? 'one monster' : 'two monsters';
-  return [M.n, ownTxt(s), map, tg ? mn.replace('monster', tg + ' monster') : mn, (s.max || 8) + ' players'].filter(Boolean).join(' · ');
+  return [M.n, LV_N[levelOf(s)] || '', ownTxt(s), map, tg ? mn.replace('monster', tg + ' monster') : mn, (s.max || 8) + ' players'].filter(Boolean).join(' · ');
 }
 function presetLoad(p) {
   if (!LB.host) return;

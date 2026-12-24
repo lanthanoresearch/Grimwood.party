@@ -67,11 +67,11 @@ function camClear(x, z) {
 }
 /* the places tasks can be at (houses, barns, old cars, lamps, camps), nearest first, within reach of the start */
 function modePlaces(seed) {
-  const K = modePlaces.k || (modePlaces.k = {}); if (K.seed === seed && K.R === REGL && K.n == REGL.length && K.L) return K.L.slice();
-  const maxR = clamp(WR * .45, 260, 520), rnd = rng(codeSeed(String(seed) + 'pl'));
+  const K = modePlaces.k || (modePlaces.k = {}); const sp = sprK(); if (K.seed === seed && K.R === REGL && K.n == REGL.length && K.sp == sp && K.L) return K.L.slice();
+  const maxR = clamp(WR * .45, 260, 520) * sp, rnd = rng(codeSeed(String(seed) + 'pl'));
   /* the places reached from the start without crossing a river come first (AI and people alike get there) */
   const L = REGL.filter(r => r.S && rimDist(r.x, r.z) < -90 && hypot(r.x, r.z) > 40 && hypot(r.x, r.z) < maxR).map(r => [r, rnd() + (dryLine(0, 0, r.x, r.z) ? 0 : 1)]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
-  Object.assign(K, {seed, L, R: REGL, n: REGL.length}); return L.slice();
+  Object.assign(K, {seed, L, R: REGL, n: REGL.length, sp}); return L.slice();
 }
 /* no water on the straight way from (x0,z0) to (x1,z1), looked at every 3 m */
 function dryLine(x0, z0, x1, z1) {
@@ -86,7 +86,7 @@ function taskAt(r) {
 }
 /* an open spot far out (a flare to reach), seeded */
 function openFar(rnd, minR, from = null) {
-  const maxR = clamp(WR * .5, 280, 560), f = from || [0, 0];
+  const maxR = max(minR * 1.15, clamp(WR * .5, 280, 560) * sprK()), f = from || [0, 0];
   /* the first 150 tries also want a way there that crosses no river, from the start or from where the last task was
      (and, from a task, a walk of 120-380 m: far enough to be a run, not across the whole map) */
   for (let t = 0; t < 200; t++) {
@@ -229,7 +229,7 @@ function huntHowls() {
   for (const m of monsters()) {
     if (!alive(m)) continue;
     if (m.hwN == null) { m.hwN = max(w, G.t) + 25 + random() * 10; (G.md.hn ||= {})[m.id] = round(m.hwN) }
-    if (G.t >= m.hwN) { m.hwN = G.t + 38 + random() * 14; (G.md.hn ||= {})[m.id] = round(m.hwN); huntHeard(m, 1) }
+    if (G.t >= m.hwN) { m.hwN = G.t + (38 + random() * 14) * howlK(); (G.md.hn ||= {})[m.id] = round(m.hwN); huntHeard(m, 1) }
   }
 }
 /* the hunters know where it is now: it howled (1), or it was hit (0, no sound) */
@@ -336,7 +336,7 @@ function nearFire(p, R, lit = 1) {
 }
 /* how fast the cold comes (s from warm to frozen through): six minutes in the open, fifteen with a burning torch;
    by a fire it goes in under twenty seconds */
-const coldRate = (w, dt) => w == 2 ? -dt / 18 : dt / (w ? 900 : 360);
+const coldRate = (w, dt) => w == 2 ? -dt / 18 : dt / (w ? 900 : 360) * coldK();   // (how cold a night: 55f-levels)
 function coldStep(h, dt) {
   const w = warmAt(h); h.cold = clamp((h.cold || 0) + coldRate(w, dt), 0, 1.25);
   if (h.cold >= 1 && h.state != 'dead') { h.life -= .45 * dt; h.hurtT = G.t; if (h.life <= 0) killH(h, 'cold') }

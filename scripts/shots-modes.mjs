@@ -19,6 +19,8 @@ const SCREENS = [
   ['create-night', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='night';SET.len=120;${PEOPLE}lobbyUI()`],
   ['create-escape', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='reach';SET.opt={...SET.opt,far:2};${PEOPLE}lobbyUI();$('farRow').scrollIntoView({block:'center'})`],
   ['adv-way', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='obj';SET.opt={...SET.opt,way:2};lobbyUI();openAdv();$('wayRow').scrollIntoView({block:'center'})`],
+  ['create-level', `Net.kind='online';hostGame(0);LB.code='WXYZ';modePick('hunt');levelPick(3);${PEOPLE}lobbyUI();$('lvRow').scrollIntoView({block:'center'})`],
+  ['joined-level', `Net.kind='online';hostGame(0);LB.code='WXYZ';modePick('obj');levelPick(4);${PEOPLE}LB.cfg=JSON.parse(JSON.stringify(lobCfg()));LB.host=false;LB.hostId='b1';lobbyUI();$('lvRow').scrollIntoView({block:'center'})`],
   ['joined-fresh', `Net.kind='online';hostGame(0);LB.code='WXYZ';lobbyUI();LB.players.push({id:'b9',pid:'pb9',name:'Mara',role:'h'});lobbyUI()`],
   ['adv', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.wake=60;SET.opt={...SET.opt,dark:2};lobbyUI();openAdv()`],
   ['presets', `Net.kind='online';hostGame(0);LB.code='WXYZ';store.set('presets',[{n:'Long hunt',at:1,s:{...presetOf(),mode:'hunt',len:45}},{n:'Quick escape',at:2,s:{...presetOf(),mode:'reach',len:10,mon:2}},{n:'Friday night',at:3,s:{...presetOf(),mode:'night',len:60}}]);lobbyUI();openPresets()`],
