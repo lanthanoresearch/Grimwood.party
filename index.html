@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="2732900d1131">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="aa24d95ad4d6">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -3073,9 +3073,9 @@ function carMesh(lo) {
    scripts/gear (the axe and the crowbar from Poly Haven, CC0; the others modelled there). Two more layers of the texture arrays
    (01-gl-textures) take the pictures; material numbers 36 and 37 (GEARM on) read them. They arrive after the page: until they do, or if
    they never do, the plain ones of 02-meshes are held. Every hold point and muzzle is where it was on those. */
-const GEARM = 36, GEARL = 4, GEARV = 1;
-/* the packs: file name, first of its two texture layers, what its things are called among the meshes; farm is the tractor and the pickup (22e) */
-const GEARP = [{f: 'gear', at: 0, k: k => k}, {f: 'farm', at: 2, k: k => 'p_' + k}];
+const GEARM = 36, GEARL = 6, GEARV = 2;
+/* the packs: file name, first of its two texture layers, what its things are called among the meshes; farm is the tractor and the pickup (22e), house the furniture (22f) */
+const GEARP = [{f: 'gear', at: 0, k: k => k}, {f: 'farm', at: 2, k: k => 'p_' + k}, {f: 'house', at: 4, k: k => 'p_' + k}];
 let GEARB = null, gearN = 0;
 function gearFetch() {
   if (GEARB) return GEARB;
@@ -3106,10 +3106,143 @@ function gearParse(buf, P) {
   const dv = new DataView(buf), hl = dv.getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl))); let o = 8 + hl;
   for (const h of H.things) {
     const m = new Mesh(), n = h.nv, p = new Uint16Array(buf, o, n * 3), u = new Uint16Array(buf, o += n * 6, n * 2), I = new Uint16Array(buf, o += n * 4, h.ni), N = new Int8Array(buf, o += h.ni * 2, n * 3); o += n * 3; o += 3 & -o;
-    for (let i = 0; i < n; i++) m.vt([0, 1, 2].map(k => h.lo[k] + p[i * 3 + k] / 65535 * (h.hi[k] - h.lo[k])), [N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127], u[i * 2] / 65535, u[i * 2 + 1] / 65535, 1, 0, GEARM + P.at + h.page);
-    m.i = Array.from(I); if (h.k == 'flash') m.tube([[0, 0, .1195], [0, 0, .1202]], [.0242, .0242], 20, 25, {ur: 1, cap: 25});
+    for (let i = 0; i < n; i++) m.vt([0, 1, 2].map(k => h.lo[k] + p[i * 3 + k] / 65535 * (h.hi[k] - h.lo[k])), N[i * 3] || N[i * 3 + 1] || N[i * 3 + 2] ? [N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127] : [0, 1, 0]/* (a point that faces nowhere lit up like a hole in the picture) */, u[i * 2] / 65535, u[i * 2 + 1] / 65535, 1, 0, GEARM + P.at + h.page);
+    m.i = Array.from(I); if (h.k == 'flash') m.tube([[0, 0, .1195], [0, 0, .1202]], [.0242, .0242], 20, 25, {ur: 1, cap: 25}); if (h.k == 'bed') bedSoft(m);
     MS[P.k(h.k)] = Object.assign(m.build(), {box: [h.lo, h.hi]});
   }
+}
+/* ===== The farmhouse (owner message 197) =====
+   One storey under a tin roof, a porch in front. Its own frame: x side, z forward (the front door), y from the ground outside.
+   A big front room with a table and a fireplace, a bedroom and a back kitchen: the three are joined in a ring and there is a door at
+   each end, so nobody is ever cornered. One list of walls makes the picture, what stops you, what stops a look or a blow, and the way
+   the computer's people and the creature walk (22f). Holes: [from, to, bottom, top, kind]: d a doorway, o a window with nothing in it
+   (you can climb through), b a window with boards nailed over it. */
+const FARMH = {w: 3.7, l: 4.9, h: 2.9, top: 5.1, door: .95, fl: .16, th: .08,
+  /* [lies across 'u' or 'w', where, from, to, which way is outside (0: inside the house), holes] */
+  walls: [
+    ['u', 4.9, -3.7, 3.7, 1, [[-.95, .95, 0, 2.5, 'd'], [1.8, 2.7, .56, 2.3, 'o'], [-3.0, -2.0, .95, 2.25, 'b']]],
+    ['u', -4.9, -3.7, 3.7, -1, [[1.4, 3.1, 0, 2.5, 'd'], [-2.2, -1.2, .95, 2.25, 'b']]],
+    ['w', -3.7, -4.9, 4.9, -1, [[-2.2, -1.2, .56, 2.3, 'o'], [1.9, 2.9, .95, 2.25, 'b']]],
+    ['w', 3.7, -4.9, 4.9, 1, [[-3.35, -2.35, .56, 2.3, 'o'], [3.2, 4.2, .95, 2.25, 'b']]],
+    ['u', -.4, -3.7, 3.7, 0, [[-2.6, -.9, 0, 2.5, 'd'], [1.2, 3.0, 0, 2.5, 'd']]],
+    ['w', .6, -4.9, -.4, 0, [[-4.2, -2.5, 0, 2.5, 'd']]],
+  ],
+  /* the leaves of the doors, standing open */
+  leaf: [[.95, 4.80, 1.38, 3.96], [-.95, 5.02, -1.84, 5.22], [3.1, -5.0, 3.72, -5.58]],
+  post: [-3.45, -1.25, 1.25, 3.45], porch: 7.0};
+/* the walls that stop you, the openings [u, w, u, w, sill, lintel], and the solid boxes */
+const FARMH_SEG = [], FARMH_HOLE = [], FARMH_BOX = [];
+{ const at = (k, c, t) => k == 'u' ? [t, c] : [c, t];
+  for (const [k, c, a, b, , holes] of FARMH.walls) {
+    let t = a; for (const [h0, h1, y0, y1, kind] of [...holes].sort((p, q) => p[0] - q[0])) {
+      if (kind == 'b') continue; FARMH_SEG.push([...at(k, c, t), ...at(k, c, h0)]); t = h1; FARMH_HOLE.push([...at(k, c, h0), ...at(k, c, h1), y0, y1]);
+      if (kind == 'o') { const q = at(k, c, (h0 + h1) / 2), hl = (h1 - h0) / 2 + .02; FARMH_BOX.push(['house', ...q, k == 'u' ? hl : .1, k == 'u' ? .1 : hl, y0]) }
+    } FARMH_SEG.push([...at(k, c, t), ...at(k, c, b)]) }
+  FARMH_SEG.push(...FARMH.leaf);
+  FARMH_BOX.push(['house', 0, 5.95, 3.75, 1.07, .16], ['house', 3.40, 1.2, .34, .80, 2.7], ['house', 3.98, 1.2, .30, .56, 5.4], ['house', 3.3, -1.2, .08, .08, 3.9], ...FARMH.post.map(u => ['house', u, 6.86, .07, .07, 2.4]),
+    ['house', -2.35, 6.86, 1.04, .05, 1.02], ...[-1, 1].map(s => ['house', s * 3.45, 5.9, .05, .9, 1.02])) }
+/* the porch's low roof, from the wall down to its edge */
+const farmPorchY = w => lerp(2.96, 2.52, (w - 5) / 2.2);
+/* its ceiling: whole over the back rooms, half come down in the front room */
+const farmCeil = (u, w) => w < -.4 || w > 3.35;
+/* sheets of tin gone from the roof, all over the front room (see CABIN_ROOF) */
+const FARMH_ROOF = {n: 17, z0: -FARMH.l - .4, dz: (2 * FARMH.l + .8) / 17, gaps: [1 << 10, 1 << 9 | 1 << 12]};
+const PAINTED = 42, WALLPAPER = 43;
+
+function farmhouseMesh() {
+  const m = new Mesh(), r = rng(219), H = FARMH, P = L.PLANK, D = L.DEAD, W = PAINTED, F = H.fl;
+  const quad = (a, b, c, d, n, uv, ao, lay) => { const k = m.n; [a, b, c, d].forEach((p, i) => m.vt(p, n, uv[i][0], uv[i][1], ao, 0, lay)); const f = cross(sub(b, a), sub(c, a)); dot(f, n) > 0 ? m.i.push(k, k + 1, k + 2, k, k + 2, k + 3) : m.i.push(k, k + 2, k + 1, k, k + 3, k + 2) };
+  const cuts = (a, b, holes, y) => { const o = []; let t = a; for (const h of [...holes].sort((p, q) => p[0] - q[0])) if (y > h[2] && y < h[3]) { if (h[0] > t + .01) o.push([t, h[0]]); t = h[1] } if (b > t + .01) o.push([t, b]); return o };
+  for (const [k, c, a, b, out, holes] of H.walls) {
+    const Q = (t, y, d) => k == 'u' ? [t, y, c + d] : [c + d, y, t], n = s => k == 'u' ? [0, 0, s] : [s, 0, 0];
+    if (out) {
+      /* what is behind the boards, then the boards: each laps the one below; here and there one has slipped or gone */
+      for (const [y0, y1] of [[-.3, .56], [.56, .95], [.95, 2.25], [2.25, 2.3], [2.3, 2.5], [2.5, H.h]]) for (const [p, q] of cuts(a, b, holes, (y0 + y1) / 2)) quad(Q(p, y0, out * .055), Q(q, y0, out * .055), Q(q, y1, out * .055), Q(p, y1, out * .055), n(out), [[p, y0], [q, y0], [q, y1], [p, y1]], .3, D);
+      for (let y = -.06, i = 0; y < H.h; y += .158, i++) for (const [p, q] of cuts(a, b, holes, y + .08)) {
+        const L_ = q - p, nb = L_ > 3 ? 2 + (r() < .4) : L_ > 1.9 && r() < .5 ? 2 : 1; let t = p; const js = [...Array(nb - 1)].map((_, j) => p + L_ * ((j + 1) / nb + (r() - .5) * .22)); js.push(q);
+        for (const e of js) { const bad = r(), sag = bad < .035 ? (r() - .5) * .10 : 0; if (bad > .025) board(m, Q(t + .003, y + .08 + sag, out * .088), Q(e - .003, y + .08 - sag, out * .088), .022, .172, W, [0, 1, 0], {us: .8, ou: r() * 9, ao: (.72 + .28 * smooth(0, 1.1, y)) * (.9 + .1 * r())}); t = e }
+      }
+    }
+    /* inside: boards to the hip, paper above; the kitchen is boards all the way up */
+    for (const s of out ? [-out] : [1, -1]) {
+      const T = new Set([a, b]); for (const h of holes) { T.add(h[0]); T.add(h[1]) } if (k == 'w' && out) T.add(-.4); if (k == 'u' && c < 0) T.add(.6);
+      const ts = [...T].sort((p, q) => p - q);
+      for (let i = 0; i < ts.length - 1; i++) {
+        const p = ts[i], q = ts[i + 1], mid = (p + q) / 2, h = holes.find(h => mid > h[0] && mid < h[1]), at = Q(mid, 0, s * .3), kitchen = at[0] > .6 && at[2] < -.4;
+        for (const [y0, y1, lay] of [[F, 1.05, W], [1.05, H.h, kitchen ? W : WALLPAPER]]) for (const [z0, z1] of h ? [[y0, min(y1, h[2])], [max(y0, h[3]), y1]] : [[y0, y1]]) {
+          if (z1 - z0 < .02) continue; const d = s * .06;
+if (lay == W) { const nb = max(1, round((q - p) / .125)); for (let j = 0; j < nb; j++) { const e = lerp(p, q, j / nb), g = lerp(p, q, (j + 1) / nb), o = r() * 9, x = r() < .02 ? .02 : 0; quad(Q(e + .002, z0, d + s * x), Q(g - .002, z0, d + s * x), Q(g - .002, z1, d + s * x), Q(e + .002, z1, d + s * x), n(s), [[e * .8 + o, z0 * .8 + o], [g * .8 + o, z0 * .8 + o], [g * .8 + o, z1 * .8 + o], [e * .8 + o, z1 * .8 + o]], .52 + .24 * r(), W) } }
+          else quad(Q(p, z0, d), Q(q, z0, d), Q(q, z1, d), Q(p, z1, d), n(s), [[p, z0], [q, z0], [q, z1], [p, z1]], .72, lay);
+        }
+        if (!h || h[4] != 'd') board(m, Q(p, F + .07, s * .072), Q(q, F + .07, s * .072), .024, .14, W, [0, 1, 0], {us: .8, ou: r() * 9, ao: .6});
+        if (!h && !kitchen) board(m, Q(p, 1.05, s * .078), Q(q, 1.05, s * .078), .036, .055, W, [0, 1, 0], {us: .8, ou: r() * 9, ao: .75});
+      }
+    }
+    /* the openings: what they are cased in, on both sides, and what is left of the windows */
+    for (const [h0, h1, y0, y1, kind] of holes) {
+      const y_ = kind == 'd' ? F : y0, o = {us: .8, ao: .8}, dp = out ? [-.085, .115] : [-.085, .085], mid = (h0 + h1) / 2;
+      for (const t of [h0, h1]) { const e = t == h0 ? 1 : -1; board(m, Q(t + e * .012, y_, 0), Q(t + e * .012, y1, 0), k == 'u' ? .026 : .2, k == 'u' ? .2 : .026, W, [0, 0, 1], {...o, ou: r() * 9}); for (const d of dp) board(m, Q(t - e * .045, y_, d), Q(t - e * .045, y1 + .1, d), k == 'u' ? .10 : .026, k == 'u' ? .026 : .10, W, [0, 0, 1], {...o, ou: r() * 9}) }
+      board(m, Q(h0, y1 + .01, 0), Q(h1, y1 + .01, 0), .2, .026, W, [0, 1, 0], {...o, ou: r() * 9}); for (const d of dp) board(m, Q(h0 - .12, y1 + .06, d), Q(h1 + .12, y1 + .06, d), .028, .12, W, [0, 1, 0], {...o, ou: r() * 9});
+      if (kind != 'd') { board(m, Q(h0 - .13, y0 - .02, .02 * out), Q(h1 + .13, y0 - .02, .02 * out), .30, .04, W, [0, 1, 0], {...o, ou: r() * 9});
+        /* rags of a curtain at its sides, on the inside */
+        const cl = (t, w0, w1, len_) => { const K = 6, s = -out, b0 = m.n; for (const sd of [1, -1]) for (let j = 0; j <= K; j++) for (const g of [0, 1, 2, 3]) { const f = j / K, tt = t + lerp(w0, w1, g / 3) + .02 * sin(j * 1.3 + g * 2), y = y1 + .02 - f * len_ * (1 - .05 * (g % 2) * j); m.vt(Q(tt, y, s * (.10 + .025 * sin(g * 2.1 + t * 7))), n(s * sd), g * .11, f * 1.1, .55 - .2 * f * (g % 2), 0, 29) } for (const sd of [0, 1]) for (let j = 0; j < K; j++) for (let g = 0; g < 3; g++) { const q = b0 + sd * (K + 1) * 4 + j * 4 + g, f = (k == 'u') == (s * (sd ? -1 : 1) > 0); f ? m.i.push(q, q + 4, q + 1, q + 1, q + 4, q + 5) : m.i.push(q, q + 1, q + 4, q + 1, q + 5, q + 4) } };
+        m.tube([Q(h0 - .16, y1 + .05, -out * .13), Q(h1 + .16, y1 + .05, -out * .13)], [.011, .011], 6, 26, {ur: 1});
+        cl(h0, -.10, .16, 1.2 + r() * .3); if (r() < .6) cl(h1, .10, -.14, .7 + r() * .6) }
+      if (kind == 'o') { /* a corner of the upper sash still in it */ board(m, Q(h0 + .03, y1 - .03, .01 * out), Q(h1 - .03, y1 - .03, .01 * out), .035, .05, W, [0, 1, 0], {...o, ou: 3}); board(m, Q(mid + .1, y1 - .05, .01 * out), Q(mid + .13, y1 - .33, .01 * out), .03, .03, W, [1, 0, 0], {...o, ou: 4}) }
+      if (kind == 'b') { /* boards nailed over it from the outside, not one of them straight */
+        for (let y = y0 + .02, i = 0; y < y1 + .04; i++) { const w = .19 + r() * .06, t_ = (r() - .5) * .07; board(m, Q(h0 - .16 - r() * .1, y + w / 2 + t_, out * .145), Q(h1 + .16 + r() * .1, y + w / 2 - t_, out * .145), .024, w, i % 3 == 1 ? P : D, [0, 1, 0], {us: .8, ou: r() * 9, ao: .85}); y += w + .012 + r() * .05 }
+      }
+    }
+  }
+  /* the doors, off their latch */
+  for (const [i, [u0, w0, u1, w1]] of H.leaf.entries()) {
+    const d = norm([u1 - u0, 0, w1 - w0]), x = [d[2], 0, -d[0]], len_ = hypot(u1 - u0, w1 - w0), dy = i == 1 ? -.09 : 0;
+    for (let j = 0; j < 5; j++) { const t = (j + .5) / 5 * len_, y = F + .02 + dy * j / 4; board(m, [u0 + d[0] * t, y, w0 + d[2] * t], [u0 + d[0] * t + dy * d[0] * .4, y + 2.06, w0 + d[2] * t + dy * d[2] * .4], len_ / 5 - .006, .034, W, x, {us: .8, ou: r() * 9, ao: .85}) }
+    for (const y of [.45, 1.25, 1.95]) for (const s of [-1, 1]) board(m, [u0 + d[0] * .05 + x[0] * s * .028, F + y, w0 + d[2] * .05 + x[2] * s * .028], [u0 + d[0] * (len_ - .05) + x[0] * s * .028, F + y + dy, w0 + d[2] * (len_ - .05) + x[2] * s * .028], .022, .11, W, [0, 1, 0], {us: .8, ou: r() * 9, ao: .8});
+    m.tube([[u0 + d[0] * (len_ - .1) - x[0] * .075, F + 1.0, w0 + d[2] * (len_ - .1) - x[2] * .075], [u0 + d[0] * (len_ - .1) + x[0] * .075, F + 1.0, w0 + d[2] * (len_ - .1) + x[2] * .075]], [.026, .026], 10, 26, {ur: 1, cap: 26});
+  }
+  /* corners, the gables with a dark little window, the stones it stands on */
+  for (const s of [-1, 1]) for (const z of [-1, 1]) { const x = s * (H.w + .075), q = z * (H.l + .075); board(m, [x, -.1, q - z * .05], [x, H.h, q - z * .05], .05, .13, W, [1, 0, 0], {us: .8, ou: r() * 9}); board(m, [x - s * .05, -.1, q], [x - s * .05, H.h, q], .13, .05, W, [0, 0, 1], {us: .8, ou: r() * 9}) }
+  for (const s of [-1, 1]) {
+    const hw = y => H.w * (H.top - y) / (H.top - H.h);
+    quad([-H.w, H.h, s * (H.l + .05)], [H.w, H.h, s * (H.l + .05)], [0, H.top, s * (H.l + .05)], [0, H.top, s * (H.l + .05)], [0, 0, s], [[0, 0], [7, 0], [3.5, 2], [3.5, 2]], .3, D); quad([-H.w, H.h, s * (H.l + .03)], [H.w, H.h, s * (H.l + .03)], [0, H.top, s * (H.l + .03)], [0, H.top, s * (H.l + .03)], [0, 0, -s], [[0, 0], [7, 0], [3.5, 2], [3.5, 2]], .5, P);
+    for (let y = H.h; y < H.top - .12; y += .158) { const x = hw(y + .10); if (x > .1) board(m, [-x, y + .08, s * (H.l + .088)], [x, y + .08, s * (H.l + .088)], .022, .172, W, [0, 1, 0], {us: .8, ou: r() * 9, ao: .92}) }
+    box(m, [0, 3.72, s * (H.l + .105)], [.27, .36, .012], I3, 22); for (const [c, h] of [[[-.3, 3.72], [.035, .42]], [[.3, 3.72], [.035, .42]], [[0, 4.1], [.36, .035]], [[0, 3.34], [.36, .035]], [[0, 3.72], [.014, .36]], [[0, 3.72], [.27, .014]]]) box(m, [c[0], c[1], s * (H.l + .12)], [h[0], h[1], .02], I3, W, {us: .8, ou: r() * 9});
+  }
+  for (const s of [-1, 1]) { box(m, [s * (H.w + .02), -.18, 0], [.10, .26, H.l + .1], I3, L.STONE, {us: .6, ao: .7}); box(m, [0, -.18, s * (H.l + .02)], [H.w + .1, .26, .10], I3, L.STONE, {us: .6, ao: .7}) }
+  /* floor, ceiling, what holds it up */
+  for (let i = 0; i < 38; i++) { const x = -H.w + .097 + i * .1945; let t = -H.l; for (const e of [-H.l + 2.2 + r() * 5, H.l]) { board(m, [x, F - .015, t + .002], [x, F - .015, e - .002], .19, .03, P, [0, 1, 0], {us: .8, ou: r() * 9, ao: .62 + .16 * r()}); t = e } }
+  for (let z = -H.l + .4; z < H.l; z += .82) board(m, [-H.w, H.h - .01, z], [H.w, H.h - .01, z], .07, .16, P, [0, 1, 0], {us: .8, ou: r() * 9, ao: .6});
+  for (let i = 0; i < 38; i++) { const x = -H.w + .097 + i * .1945; for (const [a, b] of [[-H.l, -.36 + (r() < .4 ? r() * .9 : 0)], [3.35 - (r() < .4 ? r() * .8 : 0), H.l]]) board(m, [x, H.h + .085, a], [x, H.h + .085, b], .19, .02, P, [0, 1, 0], {us: .8, ou: r() * 9, ao: .5}) }
+  /* two boards that hang down out of it */
+  board(m, [-1.2, H.h + .05, 3.2], [-1.05, 2.1, 2.3], .19, .02, P, [0, 1, 0], {us: .8, ou: 2, ao: .6}); board(m, [1.1, H.h + .05, 3.3], [1.0, 2.45, 2.75], .19, .02, P, [0, 1, 0], {us: .8, ou: 5, ao: .6});
+  /* the roof: tin on rafters */
+  const sl = (H.top - H.h) / H.w, ry = u => H.top - sl * abs(u), nl = norm([sl, 1, 0]), eave = H.w + .38;
+  for (let z = -H.l - .3; z < H.l + .35; z += 1.06) for (const s of [-1, 1]) board(m, [0, H.top - .1, z], [s * (eave - .06), ry(eave - .06) - .1, z], .06, .12, P, [0, 1, 0], {us: .8, ou: r() * 9, ao: .6});
+  for (const s of [-1, 1]) for (const u of [.9, 2.0, 3.1]) board(m, [s * u, ry(u) - .025, -H.l - .35], [s * u, ry(u) - .025, H.l + .35], .09, .035, P, [0, 1, 0], {us: .8, ou: r() * 9, ao: .6});
+  for (const s of [-1, 1]) for (let i = 0; i < 17; i++) {
+    if (FARMH_ROOF.gaps[s > 0 ? 1 : 0] >> i & 1) continue;
+    const z0 = FARMH_ROOF.z0 + i * FARMH_ROOF.dz - .02, z1 = z0 + FARMH_ROOF.dz + .04, up = i % 2 * .008 + .01, lift = r() < .16 ? .05 + r() * .08 : 0, du = r() * 3, K = 4;
+    for (const f of [1, -1]) for (let j = 0; j < K; j++) { const q = t => { const u = t / K * eave; return [s * u, ry(u) + up - (f < 0 ? .004 : 0) + lift * (t / K) ** 6, 0] }, A = q(j), B = q(j + 1), pt = (p, z) => [p[0], p[1], z], v = t => t / K * eave * 1.12 * .42; quad(pt(A, z0), pt(A, z1), pt(B, z1), pt(B, z0), [nl[0] * s * f, nl[1] * f, 0], [[z0 * .42 + du, v(j)], [z1 * .42 + du, v(j)], [z1 * .42 + du, v(j + 1)], [z0 * .42 + du, v(j + 1)]], f > 0 ? 1 : .45, L.RUST) }
+    m.tube([[0, H.top + up + .01, z0 + .03], [s * eave, ry(eave) + up + .01, z0 + .03]], [.016, .016], 5, L.RUST, {ur: 1});
+  }
+  m.tube([[0, H.top + .03, -H.l - .42], [0, H.top + .03, 1.0], [0, H.top + .015, H.l + .42]], [.07, .07, .07], 8, L.RUST, {ur: 1});
+  for (const s of [-1, 1]) for (const z of [-1, 1]) board(m, [0, H.top - .06, z * (H.l + .4)], [s * (eave + .02), ry(eave + .02) - .06, z * (H.l + .4)], .028, .16, W, [0, 1, 0], {us: .8, ou: r() * 9});
+  /* the fireplace and its chimney, of field stones */
+  const st = (c, h) => box(m, c, h, I3, L.STONE, {us: .55, ou: r() * 3, ao: .85});
+  st([3.99, 2.5, 1.2], [.29, 2.95, .55]); st([4.0, 5.5, 1.2], [.34, .08, .60]); for (const s of [-1, 1]) st([3.40, .62, 1.2 + s * .62], [.30, .48, .17]); st([3.44, 1.25, 1.2], [.26, .17, .78]); st([3.55, 2.08, 1.2], [.15, .67, .62]);
+  box(m, [3.66, .62, 1.2], [.03, .48, .48], I3, 22); st([3.28, F + .015, 1.2], [.48, .02, .82]); board(m, [3.30, 1.45, .32], [3.30, 1.45, 2.08], .46, .08, D, [0, 1, 0], {us: .8, ou: 1, ao: .9});
+  m.tube([[3.35, F + .09, .95], [3.45, F + .10, 1.45]], [.05, .045], 8, L.DEAD, {ur: 1, cap: L.RINGS}); m.tube([[3.5, F + .09, 1.0], [3.36, F + .19, 1.42]], [.04, .035], 8, 21, {ur: 1, cap: 21});
+  m.tube([[3.3, F + .82, -1.2], [3.3, 3.9, -1.2]], [.075, .075], 12, 20, {ur: 1}); m.tube([[3.3, 3.86, -1.2], [3.3, 3.95, -1.2], [3.3, 4.02, -1.2]], [.14, .13, .02], 12, 20, {ur: 1, cap: 20});
+  /* the porch: a deck, a step, posts, a rail on one side of the steps, a low roof of its own */
+  const pw = H.w + .02, z0 = H.l + .1, z1 = H.porch; for (let i = 0; i < 38; i++) { const x = -pw + .1 + i * .1955; if (i == 30) continue; board(m, [x, F - .02, z0], [x, F - .02, z1 + (r() - .5) * .03], .186, .035, P, [0, 1, 0], {us: .8, ou: r() * 9, ao: .85}) }
+  box(m, [0, -.04, z1 - .05], [pw, .15, .03], I3, W, {us: .8}); for (const s of [-1, 1]) box(m, [s * pw, -.04, (z0 + z1) / 2], [.03, .15, (z1 - z0) / 2], I3, W, {us: .8}); board(m, [-.85, .03, z1 + .16], [.85, .03, z1 + .16], .32, .06, P, [0, 1, 0], {us: .8, ou: 4});
+  const pr = farmPorchY; for (const u of H.post) board(m, [u, F, 6.86], [u + (u > 3 ? .05 : 0), pr(6.86) - .12, 6.86], .115, .115, W, [0, 0, 1], {us: .8, ou: r() * 9});
+  board(m, [-pw - .05, pr(6.86) - .08, 6.86], [pw + .05, pr(6.86) - .08, 6.86], .10, .13, W, [0, 1, 0], {us: .8, ou: 6}); for (let i = 0; i < 8; i++) { const u = lerp(-pw, pw, i / 7); board(m, [u, pr(z0) - .06, z0 - .05], [u, pr(z1 + .15) - .06, z1 + .15], .05, .09, P, [0, 1, 0], {us: .8, ou: r() * 9, ao: .6}) }
+  for (let i = 0; i < 12; i++) { const a = lerp(-pw - .15, pw + .15, i / 12) - .015, b = a + (2 * pw + .3) / 12 + .03, du = r() * 3, up = i % 2 * .008; if (i == 8) continue; for (const f of [1, -1]) quad([a, pr(z0) + up, z0 - .04], [b, pr(z0) + up, z0 - .04], [b, pr(z1 + .2) + up, z1 + .2], [a, pr(z1 + .2) + up, z1 + .2], [0, .986 * f, .166 * f], [[a * .42 + du, 0], [b * .42 + du, 0], [b * .42 + du, .95], [a * .42 + du, .95]], f > 0 ? 1 : .45, L.RUST) }
+  const rail = (a, b) => { for (const y of [.26, .96]) board(m, [a[0], F + y - .1, a[1]], [b[0], F + y - .1, b[1]], .05, .06, W, [0, 1, 0], {us: .8, ou: r() * 9}); const n_ = round(hypot(b[0] - a[0], b[1] - a[1]) / .16); for (let i = 1; i < n_; i++) { if (r() < .10) continue; const t = i / n_, x = lerp(a[0], b[0], t), z = lerp(a[1], b[1], t); board(m, [x, F + .16, z], [x + (r() - .5) * .02, F + .84, z], .035, .035, W, [0, 0, 1], {us: .8, ou: r() * 9}) } };
+  rail([H.post[0], 6.86], [H.post[1], 6.86]); for (const s of [-1, 1]) rail([s * 3.45, 4.98], [s * 3.45, 6.80]);
+  return m;
 }
 /* Characters: sculpted from distance fields, skinned, then driven by foot-planting IK (no canned walk cycle) */
 const BN=48,MK=1.42;/* bones: the 18 below, then 15 finger bones per hand (18..32 left, 33..47 right) *//* monster is sculpted at 2.45 m and lives at 1.42x: about twice a person */
@@ -3184,7 +3317,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   const yaw=e.yaw,fw=[sin(yaw),0,cos(yaw)],lf=[cos(yaw),0,-sin(yaw)];const v=hypot(e.vel[0],e.vel[2]);this.sp=damp(this.sp,v,14,dt);const sp=this.sp;
   /* a brief drop (off a curb, a root, a stair) is walked through; only real airtime takes the legs off the ground */const air0=!e.ground&&e.state!='tree';this.airT=air0?(this.airT||0)+dt:0;const air=air0&&(e.vel[1]>.8||this.airT>(e.offEdge?.13:.05)),tree=e.state=='tree';this.air=damp(this.air||0,air?1:0,12,dt);/* stepped off an edge: the reaction starts as the foot finds nothing, before the legs leave the ground */const oe=this.spr('oe',!M&&air0&&e.offEdge?smooth(.03,.2,this.airT):0,16,dt);
   const crawl=e.state=='crawl'||!!e.prone,dn=e.state=='down'||e.state=='dead'||crawl||e.state=='pinned';this.down=e.state=='dead'?min(1,this.down+dt*1.7):damp(this.down,dn?1:0,dn?5:2.6,dt);/* people getting down onto the ground and up again take their time (11b-crawl) */if(!M&&(crawl||this.lowU>0)&&(e.state=='ok'||e.state=='crawl'))this.down=this.lowStep(e,dt,crawl);else if(!M)this.lowU=0;const dw=smooth(0,1,this.down);
-  this.crouch=damp(this.crouch,e.crouch?1:0,9,dt);this.quad=damp(this.quad,M&&!air&&!tree&&!dn&&e.state!='kill'&&e.state!='hold'&&!(e.anim&&MUP[e.anim.n])&&!(e.roarT>0)&&!e.carryBig?1:0,e.anim?11:5,dt);const qd=this.quad,qr=M?smooth(2.4,5,v):0;
+  this.crouch=damp(this.crouch,e.crouch?1:0,9,dt);/* the creature stoops where the ceiling is low (22f) */this.lowR=damp(this.lowR||0,M&&lowRoof(mul(e.pos,this.k))?1:0,7,dt);this.quad=damp(this.quad,M&&!air&&!tree&&!dn&&e.state!='kill'&&e.state!='hold'&&!(e.anim&&MUP[e.anim.n])&&!(e.roarT>0)&&!e.carryBig?1:0,e.anim?11:5,dt);const qd=this.quad,qr=M?smooth(2.4,5,v):0;
   if(this.hy==null||tele)this.hy=this.hyP=y;{/* the body height follows the ground: steady motion (a fall, a run up a slope) is followed as it goes, with no lag that leaves the body floating above where it is; only a sudden change (a step, a landing) is eased */const dy=y-(this.hyP??y),vm=(air||tree?40:3.2)*dt;this.hyP=y;this.hy+=clamp(dy,-vm,vm);this.hy=air||tree?damp(this.hy,y,30,dt):damp(this.hy,y,11,dt)}
   const held=e.state=='held';this.held=damp(this.held,held?1:0,10,dt);/* wading and swimming (48-water-look) */const WA=dn||held||e.state=='kill'?null:this.water(e,dt);
   /* skidding down ground too steep to stand on (42b-ground e.sv): the feet stop stepping and slide with the body, which sits back into it */const svl=e.sv?hypot(e.sv[0],e.sv[1]):0;this.skd=damp(this.skd||0,!M&&e.state=='ok'&&!air&&!tree&&dw<.3&&!held&&svl>(this.skd>.5?.6:1)?1:0,6,dt);
@@ -3216,6 +3349,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(crawl)this.cw=(this.cw||0)+v*dt*5.5;const cw=this.cw||0;
   let pitch=lerp(this.lean,lerp(.74+.03*sin(w2*2),1.02+.17*sin(w2+1.2),qr),qd),hipH=J.pel[1]-(M?.06:.022)-this.crouch*(M?.2:.33)-run*(M?.1:.05);
   let bob=M?.03*walk*cos(w2*2):walk*(.0115*(1-run)*cos(w2*2)+.026*run*cos(w2*2+2.6))*(1-.35*this.crouch);if(M)bob=lerp(bob,lerp(.022*cos(w2*2)*walk,.12*sin(w2+.6),qr),qd);if(qd)hipH=lerp(hipH,lerp(.97,.93,qr)-this.crouch*.16,qd);
+  if(M&&this.lowR>.01){const k=smooth(0,1,this.lowR);pitch=lerp(pitch,max(pitch,1.2),k);hipH=lerp(hipH,min(hipH,.80),k);bob*=1-.5*k}
   const br=M?sin(c*1.6+(e.seed||0))*.012:this.breathe(e,dt)/* 16c-breath */;let sway=-sin(w2+(M?0:.4))*.028*walk*(1-run*.6);
   if(v<.2)sway+=sin(c*.7)*.008;/* standing still, the weight settles onto one leg and later the other, and other people glance about */this.idl=v<.25&&!air&&!tree&&dw<.1&&!e.anim&&!e.act?(this.idl||0)+dt:0;const idw=!M&&this.idl>1.4;if(idw){if(!(this.wsT>0)){this.wsT=3.5+random()*4.5;this.wsG=this.wsG>0?-1:1}this.wsT-=dt;if(e!==G.me&&!(this.glT>0)){this.glT=2.5+random()*5;this.glA=(random()-.5)*1.9}this.glT-=dt}this.wsh=damp(this.wsh||0,idw?this.wsG:0,1.5,dt);this.gl=damp(this.gl||0,idw&&e!==G.me&&this.glT<1.3?this.glA:0,2.6,dt);sway+=(this.wsh||0)*.032;
   const stg=this.spr('stg',e.stag||0,M?14:18,dt),hurt=M?0:clamp(1-e.life/62),tie=!M&&e.use&&e.use.k=='self'?1:0,kne=!M&&e.use&&e.use.k=='treat'?1:0;this.sit=damp(this.sit||0,tie,tie?4:3.4,dt);this.kn=damp(this.kn||0,kne||(e.act&&(e.act.k=='take'&&(e.act.y??.2)<.75||e.act.k=='snuff'&&e.act.t<.7))?1:0,e.act?9:6,dt);const sit=smooth(0,1,this.sit),kn=smooth(0,1,this.kn),lgk=M?0:this.lgK=damp(this.lgK||0,e.lgt>.35?1:0,e.lgt>.35?16:5,dt),sdk=M?0:this.sdK=damp(this.sdK||0,e.strd?1:0,e.strd?4:5,dt);this.hurt=damp(this.hurt||0,hurt,2,dt);const hu=this.hurt,fl=this.spr('fl',e.fl||0,20,dt),ant=e.jp>0?smooth(.15,0,e.jp):0,bmp=M?0:this.spr('bmp',smooth(0,.8,e.bmp||0),20,dt),stu=M?0:e.stum||0,seat=!M&&e.seat?1:0,bms=e.bms||1;
@@ -8000,7 +8134,7 @@ const edgeD=(x,z)=>hypot(x,z);
 const RT={pine:{d:.5,s:[0,0,1,10,10,14,9,11,2,12,5,4]},old:{d:.44,s:[4,4,0,10,3,9,11,14,2]},dead:{d:.46,s:[2,3,10,14,9,11,12,13,13,2]},
  thicket:{d:.62,s:[1,6,5,10,14,13,9,0]},birch:{d:.52,s:[7,7,13,13,7,2,12,1]},mixed:{d:.5,s:[0,1,7,8,10,13,9,14,2,11]},fir:{d:.58,s:[5,5,1,10,14,11,6]},
  rocks:{d:.3,s:[0,10,9,12,2,11],rk:3},field:{d:.03,s:[3,13,12],clr:50},barn:{d:.4,s:[0,1,10,7,13],clr:36},wreck:{d:.42,s:[0,1,2,10],clr:11},
- lamp:{d:.45,s:[0,10,1,14],clr:10},camp:{d:.45,s:[0,1,7,10],clr:10},cabin:{d:.5,s:[0,1,10,7,14],clr:9},over:{d:.45,s:[0,10,1,14,6],clr:16},
+ lamp:{d:.45,s:[0,10,1,14],clr:10},camp:{d:.45,s:[0,1,7,10],clr:10},cabin:{d:.5,s:[0,1,10,7,14],clr:9},house:{d:.42,s:[4,3,10,7,14],clr:15},over:{d:.45,s:[0,10,1,14,6],clr:16},
  /* open country (Meadows, Mixed, Farmland): wide tall-grass clearings, and thin scrub woods between them */
  meadow:{d:.07,s:[3,13,12,7,0],clr:58},scrub:{d:.17,s:[7,7,13,0,3,12,1]}};
 /* The five maps of game setup (opt.map): which regions the woods are made of, how thick the trees grow (td) and how
@@ -8039,7 +8173,7 @@ function buildRegions(land=1,map=1,obj=land,nb=null){regs=new Map();REGL=[];cons
  /* the first ring always has loot worth walking to; west stays wild for the sunset view */
  const w=ring.filter(r=>r.i>-1||r.j).sort((a,b)=>hsh(a.i,a.j,15)-hsh(b.i,b.j,15));(v2?NB_RING[nb]:land==0?['cabin','wreck','lamp','camp']:land==2?['barn','wreck','lamp','cabin','camp','cabin']:['barn','wreck','lamp','cabin','camp']).forEach((t,k)=>w[k].t=t);const wt=MAPK.w||'pine';reg(-1,0).t=wt;
  /* two rings out there is nothing built: the first walk is through the woods */
- for(const r of REGL){const k=max(abs(r.i),abs(r.j));if(k==2&&RT[r.t].clr&&r.t!='field'&&r.t!='meadow'&&hsh(r.i,r.j,16)<.6)r.t=MAPK.w||(hsh(r.i,r.j,17)<.5?'dead':'pine');if(rimDist(r.x,r.z)>-130&&RT[r.t].clr)r.t=wt;r.S=/barn|wreck|lamp|camp|cabin/.test(r.t);if(r.S)r.R=r.t=='barn'?13:r.t=='cabin'?8:6}
+ for(const r of REGL){const k=max(abs(r.i),abs(r.j));if(k==2&&RT[r.t].clr&&r.t!='field'&&r.t!='meadow'&&hsh(r.i,r.j,16)<.6)r.t=MAPK.w||(hsh(r.i,r.j,17)<.5?'dead':'pine');if(rimDist(r.x,r.z)>-130&&RT[r.t].clr)r.t=wt;r.S=/barn|wreck|lamp|camp|cabin/.test(r.t);if(r.S)r.R=r.t=='barn'?13:r.t=='cabin'?8:6}farmhouses(map);
  const fld=v2&&map==4;if(fld)fieldHome(ring);buildLayout(land);fieldsBuild(fld);/* real fields (20b) */for(const r of REGL)if(r.S)r.h=hFeat(r.x,r.z);
  ITEMS=[];let id=0;const loc=(r,x,z,y)=>{const c=cos(r.yaw),s=sin(r.yaw);return[r.x+x*c+z*s,r.h+y,r.z-x*s+z*c]};const it=(k,p,o={})=>ITEMS.push({id:id++,k,p,yaw:hsh(id,3,5)*TAU,...o});
  const nv=REGL.filter(r=>r.S&&r.t!='lamp'&&hypot(r.x,r.z)>200&&hypot(r.x,r.z)<620).sort((a,b)=>hsh(a.i,a.j,90)-hsh(b.i,b.j,90))[0];if(nv)it('nvg',nv.t=='barn'?loc(nv,-2.4,-5.2,.65):nv.t=='wreck'?loc(nv,.1,-.8,.78):loc(nv,.3,-.4,.08));
@@ -8095,7 +8229,7 @@ function limbHit(x,y0,y1,z){/* branch crossing a body between two heights */let 
 function seatNear(p,R){const c=[],r=structAt(p[0],p[2]);if(r){const S_=r.t=='lamp'?[[1.58,.44,-.15,-PI/2],[1.58,.44,.55,-PI/2]]:r.t=='camp'?[[3.65,.42,1.36,PI],[4.25,.42,1.2,PI]]:[];for(const s of S_){const[x,z]=toW(r,s[0],s[2]);c.push([hypot(x-p[0],z-p[2]),[x,r.h+s[1],z,r.yaw+s[3]]])}}
  propSeats(p,R,c);let b=null,bd=R;for(const[d,s]of c)if(d<bd&&!(typeof G!='undefined'&&G.ents.some(e=>e.seat&&e.seat[0]==s[0]&&e.seat[2]==s[2]))){bd=d;b=s}return b}
 function structAt(x,z){const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S&&hypot(x-r.x,z-r.z)<11)return r}return null}
-const HOUSE={barn:BARN,cabin:CABIN};
+const HOUSE={barn:BARN,cabin:CABIN,house:FARMH};
 const toLoc=(r,x,z)=>{const c=cos(r.yaw),s=sin(r.yaw),X=x-r.x,Z=z-r.z;return[X*c-Z*s,X*s+Z*c]},toW=(r,x,z)=>{const c=cos(r.yaw),s=sin(r.yaw);return[r.x+x*c+z*s,r.z-x*s+z*c]};
 /* is there room under this log here (its underside at u)? */
 const logGap=(l,x,z,u)=>u>terrainH(x,z)+.1;
@@ -8103,13 +8237,14 @@ const logGap=(l,x,z,u)=>u>terrainH(x,z)+.1;
 function surf(x,z,y){let h=terrainH(x,z),kind='earth';solids(x,z,4,c=>{for(const r of c.rocks){const dx=x-r.x,dz=z-r.z;if(dx*dx+dz*dz>max(r.k[0],r.k[2])**2)continue;const u=(dx*r.c-dz*r.s)/r.k[0],w=(dx*r.s+dz*r.c)/r.k[2],q=u*u+w*w;if(r.st){if(q<1.1){const t=r.y+r.k[1]*.93;if(t>h){h=t;kind='wood'}}continue}if(q<.93){const t=r.y+r.k[1]*.93*sqrt(1-q/.93*.96);if(t>h){h=t;kind='rock'}}}
   for(const l of c.clogs||c.logs){const dx=l.b[0]-l.a[0],dz=l.b[2]-l.a[2],t=((x-l.a[0])*dx+(z-l.a[2])*dz)/(l.l*l.l);if(t<0||t>1)continue;const d=hypot(x-l.a[0]-dx*t,z-l.a[2]-dz*t),R=l.r*(1-.25*t);if(d<R){const m=lerp(l.a[1],l.b[1],t),q=m+sqrt(R*R-d*d);/* (a body lying under a log is not on it: surf.und, 41-ragdoll logsOver) */if(surf.und!=null&&m>y+surf.und&&logGap(l,x,z,m-R))continue;if(q>h){h=q;kind='wood'}}}});
  const s=structAt(x,z);if(s){const[u,w]=toLoc(s,x,z);if(s.t=='wreck'){const c=carStand(u,w,carThing&&y<s.h+1.55),t=s.h+c;if(c!=null&&t>h){h=t;kind='metal'}}
-  const H_=HOUSE[s.t];if(H_&&abs(u)<H_.w+.25&&abs(w)<H_.l+.25){const t=s.h+H_.top-(H_.top-H_.h)*abs(u)/H_.w+.08;if(y>t-.7&&t>h){h=t;kind='wood'}if(s.t=='cabin'){if(s.h+.04>h){h=s.h+.04;kind='wood'}}for(const[t,x,z,X,Z,top,un]of BOXES)if(t==s.t&&top<1.3&&!(un&&(lowOf()<1?y<s.h+top-.12:y+lowOf()<s.h+un))&&abs(u-x)<X+.02&&abs(w-z)<Z+.02&&y>s.h+top-.32&&s.h+top>h){h=s.h+top;kind='wood'}}
+  const H_=HOUSE[s.t];if(H_&&abs(u)<H_.w+.25&&abs(w)<H_.l+.25){const t=s.h+H_.top-(H_.top-H_.h)*abs(u)/H_.w+.08;if(y>t-.7&&t>h){h=t;kind='wood'}if(s.t=='cabin'){if(s.h+.04>h){h=s.h+.04;kind='wood'}}else if(H_.fl&&abs(u)<H_.w+.06&&abs(w)<H_.l+.06&&s.h+H_.fl>h){h=s.h+H_.fl;kind='wood'}for(const[t,x,z,X,Z,top,un]of BOXES)if(t==s.t&&top<1.3&&!(un&&(lowOf()<1?y<s.h+top-.12:y+lowOf()<s.h+un))&&abs(u-x)<X+.02&&abs(w-z)<Z+.02&&y>s.h+top-.32&&s.h+top>h){h=s.h+top;kind='wood'}}
+  if(s.t=='house'&&abs(u)<3.75&&w>4.85&&w<7.02){const p=s.h+farmPorchY(w)+.02;if(y>p-.5&&p>h){h=p;kind='wood'}else if(y>s.h-.35&&s.h+.16>h){h=s.h+.16;kind='wood'}}
   if(s.t=='camp'&&carThing&&abs(u)<1.12&&abs(w)<1.22&&tentUp(s)){/* what is thrown at the tent slides off its cloth */const t=s.h+tentRoof(u);if(y>t-.3&&t>h)h=t}}
  h=propSurf(x,z,y,h);if(propSurf.kind)kind=propSurf.kind;else if(kind=='earth'){const wl=waterAt(x,z);if(wl!=null&&wl>h)kind='water'}
  surf.kind=kind;return h}
 /* the walls as lines in the building's own frame; holes: [side, from z, to z] in the side walls. What is open to the eye is open to walk through (test-gaps) */
 const segOf=(B,holes=[])=>{const S=[[-B.w,-B.l,B.w,-B.l],[-B.w,B.l,-B.door,B.l],[B.door,B.l,B.w,B.l]];for(const s of[-1,1]){let z=-B.l;for(const h of holes.filter(h=>h[0]==s).sort((a,b)=>a[1]-b[1])){S.push([s*B.w,z,s*B.w,h[1]]);z=h[2]}S.push([s*B.w,z,s*B.w,B.l])}return S};
-/* (and the leaves of their doors, standing open) */const barnSeg=[...segOf(BARN,[[-1,1.05,2.45],...BARN_HOLES]),[-3.3,6.95,-2.05,6.95],[1.93,7.56,3.3,6.78]],cabinSeg=[...segOf(CABIN),[-.8,3.52,-1.12,3.86]],SEG={barn:barnSeg,cabin:cabinSeg};
+/* (and the leaves of their doors, standing open) */const barnSeg=[...segOf(BARN,[[-1,1.05,2.45],...BARN_HOLES]),[-3.3,6.95,-2.05,6.95],[1.93,7.56,3.3,6.78]],cabinSeg=[...segOf(CABIN),[-.8,3.52,-1.12,3.86]],SEG={barn:barnSeg,cabin:cabinSeg,house:FARMH_SEG};
 /* horizontal collision: slide around trunks, walls, posts */
 /* young trees in the undergrowth are small, but they are still in the way */
 function sapsNear(x,z,f){const a=floor(x/TL),b=floor(z/TL);for(const i of x-a*TL<.7?[a,a-1]:a*TL+TL-x<.7?[a,a+1]:[a])for(const j of z-b*TL<.7?[b,b-1]:b*TL+TL-z<.7?[b,b+1]:[b]){const t=tile(i,j);if(!t.sap)t.sap=t.o.filter(o=>o[0]==5||o[0]==8);for(const o of t.sap)f(o)}}
@@ -8117,12 +8252,12 @@ const BOXES=[['wreck',0,0,CAR.w,CAR.l,.92],['wreck',1.13,.60,.2,.1,.95],['wreck'
  /* what stands in the barn and the cabin (02-meshes draws it): the posts that hold up the roof, table and hay; bed, table, stool, stove
     and its pipe. [building, x, z, half width, half length, top, room under it if any]. You stop at them; what is low enough can be jumped onto (surf) */
  ...[-4.48,0,4.48].flatMap(x=>[-6.45,0,6.45].filter(z=>x||z<1).map(z=>['barn',x,z,.11,.11,3.3])),['barn',2.9,-3.6,.8,1.6,.5,.4],...BARN_HAY.map(([x,y,z])=>['barn',x,z,.54,.42,y+.27]),
- ['cabin',1.75,-2.2,.72,.95,.66,.42],['cabin',-1.8,-1.2,.55,.85,.75,.66],['cabin',-1.2,.4,.18,.18,.42],['cabin',2.2,1.9,.27,.27,1.1],['cabin',2.2,1.9,.1,.1,4]];
+ ['cabin',1.75,-2.2,.72,.95,.66,.42],['cabin',-1.8,-1.2,.55,.85,.75,.66],['cabin',-1.2,.4,.18,.18,.42],['cabin',2.2,1.9,.27,.27,1.1],['cabin',2.2,1.9,.1,.1,4],...FARMH_BOX];
 /* the same test for a hand, a foot or a fallen body, in the creature's own scale */
 /* (only a real push is written back: p*k/k is not always p to the last bit, and a ragdoll reads any change as a collision that eats its speed) */
 const clearOf=(p,r,k)=>{const l0=collide.low;collide.low=r*k;const w=collide([p[0]*k,p[1]*k,p[2]*k],r*k);collide.low=l0;const x=w[0]/k,z=w[2]/k;if(abs(x-p[0])>1e-7||abs(z-p[2])>1e-7){p[0]=x;p[2]=z}return p};
 function collide(p,rad){collide.n=null;if(rad<.5&&rad>.2)sapsNear(p[0],p[2],o=>{const dx=p[0]-o[1],dz=p[2]-o[3],d=hypot(dx,dz),R=.05+o[4]*.2+rad*.6;if(d<R&&d>1e-4&&p[1]<o[2]+2){p[0]=o[1]+dx/d*R;p[2]=o[3]+dz/d*R;collide.n=[dx/d,dz/d];collide.thin=1}});treesNear(p[0],p[2],t=>{if(p[1]>t.y+t.H*.6)return;const dx=p[0]-t.x,dz=p[2]-t.z,d=hypot(dx,dz),R=t.r*1.05+rad;if(d<R&&d>1e-4){p[0]=t.x+dx/d*R;p[2]=t.z+dz/d*R;collide.n=[dx/d,dz/d];collide.thin=t.r<.13}});
- const s=structAt(p[0],p[2]);if(s){let[u,w]=toLoc(s,p[0],p[2]),ch=0;if(SEG[s.t]&&p[1]<s.h+HOUSE[s.t].h-.4)for(const[a,b,c,d]of SEG[s.t]){const X=c-a,Z=d-b,t=clamp(((u-a)*X+(w-b)*Z)/(X*X+Z*Z)),e=u-a-X*t,f=w-b-Z*t,D=hypot(e,f),th=s.t=='cabin'?.15:.06,R=th+(t>0&&t<1||abs(a+X*t)>HOUSE[s.t].w-.01&&abs(b+Z*t)>HOUSE[s.t].l-.01?rad:/* the edge of a doorway or a hole: shoulders turn, and only the body itself has to clear it (a door more than a metre wide let you through in its middle third) */rad>.35?rad*.78:min(rad,.2));if(D<R&&D>1e-4){u+=e/D*(R-D);w+=f/D*(R-D);ch=1}}
+ const s=structAt(p[0],p[2]);if(s){let[u,w]=toLoc(s,p[0],p[2]),ch=0;if(SEG[s.t]&&p[1]<s.h+HOUSE[s.t].h-.4)for(const[a,b,c,d]of SEG[s.t]){const X=c-a,Z=d-b,t=clamp(((u-a)*X+(w-b)*Z)/(X*X+Z*Z)),e=u-a-X*t,f=w-b-Z*t,D=hypot(e,f),th=s.t=='cabin'?.15:s.t=='house'?.10:.06,R=th+(t>0&&t<1||abs(a+X*t)>HOUSE[s.t].w-.01&&abs(b+Z*t)>HOUSE[s.t].l-.01?rad:/* the edge of a doorway or a hole: shoulders turn, and only the body itself has to clear it (a door more than a metre wide let you through in its middle third) */rad>.35?rad*.78:min(rad,.2));if(D<R&&D>1e-4){u+=e/D*(R-D);w+=f/D*(R-D);ch=1}}
   if(s.t=='lamp'){const D=hypot(u,w),R=rad+.12;if(D<R&&D>1e-4){u*=R/D;w*=R/D;ch=1}}/* solid boxes: you stop at their sides unless you are already up on them */for(const[t,x,z,X,Z,top,un]of BOXES)if(t==s.t&&p[1]<s.h+top-.3&&!(carThing&&t=='wreck')&&!(un&&p[1]+lowOf()<s.h+un+(lowOf()<1?.04:0))){const a=u-x,b=w-z,r=min(rad,.45),px=X+r-abs(a),pz=Z+r-abs(b);if(px>0&&pz>0){if(px<pz)u+=(a<0?-1:1)*px;else w+=(b<0?-1:1)*pz;ch=1}}if(ch){const q=toW(s,u,w),x=q[0]-p[0],z=q[1]-p[2],d=hypot(x,z);if(d>1e-4){collide.n=[x/d,z/d];collide.thin=0}p[0]=q[0];p[2]=q[1]}}
  propCollide(p,rad,collide);
  /* past the rim there is only the drop; this bound is far out over the chasm */const D_=hypot(p[0],p[2]),M_=WORLD_R+90;if(D_>M_){p[0]*=M_/D_;p[2]*=M_/D_}return p}
@@ -8130,7 +8265,7 @@ function rayTree(a,b,rad=0){/* is the line blocked by a trunk / wall / hill */co
 /* camera sweep: how far can a small ball travel from a to b before it touches anything solid? (sweep.thru: logs do not count) */
 function sweep(a,b,rad){const D=dist(a,b);if(D<.02)return 1;const n=max(2,ceil(D/.14));let pu=null,pw=0,pr=null,py=a[1];/* (from inside the tent its cloth is no wall to the eye that is in there) */const rA=structAt(a[0],a[2]),inT=sweep.cloth||rA&&rA.t=='camp'&&(q=>abs(q[0])<1.1&&abs(q[1])<1.2&&a[1]-rA.h<tentRoof(q[0]))(toLoc(rA,a[0],a[2]));for(let i=0;i<=n;i++){const t=i/n,p=mix3(a,b,t);let hit=p[1]<terrainH(p[0],p[2])+rad*.8||propHit(p,rad);if(!hit)treesNear(p[0],p[2],q=>{const h=p[1]-q.y;if(h<q.H*.8&&hypot(p[0]-q.x,p[2]-q.z)<(h<1.2?q.r*(1+.45*(1-h/1.2)):trunkR(max(0,h),q.H,q.r))+rad)hit=true});
   if(!hit)solids(p[0],p[2],3.5,c=>{for(const r of c.rocks){const dx=p[0]-r.x,dz=p[2]-r.z,m=max(r.k[0],r.k[2])+rad;if(dx*dx+dz*dz>m*m)continue;const u=(dx*r.c-dz*r.s)/(r.k[0]+rad),w=(dx*r.s+dz*r.c)/(r.k[2]+rad),v=(p[1]-r.y)/(r.k[1]+rad);if(u*u+w*w+v*v<.96)hit=true}if(!sweep.thru)for(const l of c.clogs||c.logs){const dx=l.b[0]-l.a[0],dy=l.b[1]-l.a[1],dz=l.b[2]-l.a[2],q=clamp(((p[0]-l.a[0])*dx+(p[1]-l.a[1])*dy+(p[2]-l.a[2])*dz)/(dx*dx+dy*dy+dz*dz));if(hypot(p[0]-l.a[0]-dx*q,p[1]-l.a[1]-dy*q,p[2]-l.a[2]-dz*q)<l.r+rad)hit=true}});
-  const r=hit?null:structAt(p[0],p[2]);if(r){const[u,w]=toLoc(r,p[0],p[2]),y=p[1]-r.h,B=HOUSE[r.t];if(B){if(y<B.h+.1)for(const[x0,z0,x1,z1]of SEG[r.t]){const X=x1-x0,Z=z1-z0,q=clamp(((u-x0)*X+(w-z0)*Z)/(X*X+Z*Z));if(hypot(u-x0-X*q,w-z0-Z*q)<rad+(r.t=='cabin'?.16:.06))hit=true}for(const[t,x,z,X,Z,top,un]of BOXES)if(t==r.t&&abs(u-x)<X+rad&&abs(w-z)<Z+rad&&y<top+rad&&!(un&&y<un-rad*.5))hit=true;if(y>2.1&&y<B.h+.1&&abs(u)<B.door+.1&&abs(w-B.l)<rad+.1)hit=true;if(abs(u)<B.w+.4&&abs(w)<B.l+.45){const ry=B.top-(B.top-B.h)*abs(u)/B.w;if(abs(y-ry)<rad+.12)hit=true;if(y>B.h&&y<ry&&abs(abs(w)-B.l)<rad+.1)hit=true}}
+  const r=hit?null:structAt(p[0],p[2]);if(r){const[u,w]=toLoc(r,p[0],p[2]),y=p[1]-r.h,B=HOUSE[r.t];if(B){if(y<B.h+.1)for(const[x0,z0,x1,z1]of SEG[r.t]){const X=x1-x0,Z=z1-z0,q=clamp(((u-x0)*X+(w-z0)*Z)/(X*X+Z*Z));if(hypot(u-x0-X*q,w-z0-Z*q)<rad+(r.t=='cabin'?.16:r.t=='house'?.11:.06))hit=true}if(r.t=='house'&&farmSweep(u,w,y,rad))hit=true;for(const[t,x,z,X,Z,top,un]of BOXES)if(t==r.t&&abs(u-x)<X+rad&&abs(w-z)<Z+rad&&y<top+rad&&!(un&&y<un-rad*.5))hit=true;if(r.t!='house'&&y>2.1&&y<B.h+.1&&abs(u)<B.door+.1&&abs(w-B.l)<rad+.1)hit=true;if(abs(u)<B.w+.4&&abs(w)<B.l+.45){const ry=B.top-(B.top-B.h)*abs(u)/B.w;if(abs(y-ry)<rad+.12)hit=true;if(y>B.h&&y<ry&&abs(abs(w)-B.l)<rad+.1)hit=true}}
    if(r.t=='wreck'&&carIn(u,y,w,rad))hit=true;if(r.t=='lamp'&&(hypot(u,w)<.1+rad&&y<4.4||abs(u-1.65)<.25+rad&&abs(w-.2)<.9+rad&&y<.9+rad))hit=true;if(r.t=='camp'&&!inT&&abs(u)<1.15+rad&&abs(w)<1.25+rad&&y<tentRoof(u)+rad&&tentUp(r))hit=true}
   if(hit)return max(0,(i-1)/n)}return 1}
 /* terrain meshes */
@@ -8151,7 +8286,7 @@ function terrainMesh(c,n){const w=n+3,st=CH/n,W=w+2,ox=c.cx*CH,oz=c.cz*CH,H=new 
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ix.b);gl.bindVertexArray(null);c.gl={va,vb,n:ix.n};c.lod=n;c.lo=lo;c.hi=hi}
 /* undergrowth tiles */
 const tiles=new Map(),TL=16;
-function tile(tx,tz){const k=tx*8192+tz;let t=tiles.get(k);if(t){t.use=chunkClock;return t}const r=rng((hsh(tx,tz,60)*4e9)>>>0),o=[];const n=15,c=TL/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=tx*TL+(i+r())*c,z=tz*TL+(j+r())*c,a=r(),b=r(),yw=r()*TAU,d=n2(x/13+7,z/13),e=n2(x/22,z/22+30);let ty=-1,s=1;const[g]=a<.9?regionAt(x,z):[reg(0,0)];const st=structAt(x,z);if(st){const[u,w]=toLoc(st,x,z);if(HOUSE[st.t]&&abs(u)<HOUSE[st.t].w+.4&&abs(w)<HOUSE[st.t].l+.4||st.t=='wreck'&&abs(u)<1.1&&abs(w)<2.4||st.t=='camp'&&hypot(u-1,w)<3)continue}
+function tile(tx,tz){const k=tx*8192+tz;let t=tiles.get(k);if(t){t.use=chunkClock;return t}const r=rng((hsh(tx,tz,60)*4e9)>>>0),o=[];const n=15,c=TL/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=tx*TL+(i+r())*c,z=tz*TL+(j+r())*c,a=r(),b=r(),yw=r()*TAU,d=n2(x/13+7,z/13),e=n2(x/22,z/22+30);let ty=-1,s=1;const[g]=a<.9?regionAt(x,z):[reg(0,0)];const st=structAt(x,z);if(st){const[u,w]=toLoc(st,x,z);if(HOUSE[st.t]&&abs(u)<HOUSE[st.t].w+.4&&abs(w)<HOUSE[st.t].l+.4||st.t=='house'&&abs(u)<4.9&&w>-6.3&&w<8.4||st.t=='wreck'&&abs(u)<1.1&&abs(w)<2.4||st.t=='camp'&&hypot(u-1,w)<3)continue}
   const open=RT[g.t].clr>30&&!FLD.on,fg=FLD.on?fieldGrow(x,z,a,b):undefined;if(fg===0)continue;if(fg){ty=fg[0];s=fg[1]}else if(open){if(a<.85){ty=1;s=.9+b*1.1}}else if(d>.12&&a<.5){ty=0;s=.42+b*.55}else if(e>.05&&a<.62){ty=1;s=.5+b*.6}else if(a<.04){ty=2;s=.6+b*.7}else if(a>.965){ty=3;s=1}else if(a>.945){ty=4;s=.045+b*b*.17}else if(a>.915&&g.t!='dead'){if(r()>.28)continue;/* young spruce are rare now, and kept small */ty=b<.5?5:8;s=b<.5?.05+b*.22:.12+b*.18}else if(a>.90){ty=6;s=.8+b*.8}else if(a>.855||g.t=='thicket'&&a>.80){ty=7;s=.45+b*.5}else if(a<.075){ty=2;s=.5+b*.5}
   if(ty<0)continue;const re=rimDist(x,z);if(re>-2||waterAt(x,z)!=null)continue;/* towards the rim the green gives way to loose stone */if(re>-34&&hsh(round(x*50),round(z*50),170)<smooth(-32,-13,re)){if(b>.34)continue;ty=4;s=.04+b*.7}{const mk=maskAt(x,z,0)+maskAt(x,z,2),cl=maskAt(x,z,3);if(mk>.7||mk>.3&&ty!=1||cl>.55&&ty!=1&&ty!=0&&ty!=3)continue}let cl=0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].clear*(ty==1||ty==0?.6:1))cl=2;if(cl)continue;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.25)cl=1});if(cl&&ty!=0)continue;if((ty==3||ty==4)&&GONE.has(rkey({x,z})))continue;/* somebody took it (23b) */const y=terrainH(x,z);const h=.4,nx=(terrainH(x-h,z)-terrainH(x+h,z))/(2*h),nz=(terrainH(x,z-h)-terrainH(x,z+h))/(2*h);/* nothing grows out of a rock face */if(hypot(nx,nz)>1.25)continue;const R=m3m(basis(ty==5||ty==8?[0,1,0]:[nx,1,nz],[sin(yw),0,cos(yw)]),I3),q=m3q(R);o.push([ty,x,y-(ty==4?s*.2:ty==3?-.016:.02)-(ty==3?0:min(.2,.34*max(0,hypot(nx,nz)-.25)*s))/* on a steep side its foot is in the ground, not over it */,z,s,q,b])}
  if(FLD.on)fieldTile(tx,tz,o);t={o,use:chunkClock};tiles.set(k,t);return t}
@@ -8176,7 +8311,7 @@ const fldW = (u, v) => [u * FLD.c - v * FLD.s, u * FLD.s + v * FLD.c];
 /* the nearest barn stands where you see it from where you start: over the first field, as far off as the hill lets you
    (the overlook falls away on most sides), never in the way of the sunset in the west */
 function fieldHome(ring) {
-  const r = ring.find(r => r.t == 'barn') || ring.find(r => r.t == 'cabin'); if (!r) return;
+  const r = ring.find(r => r.t == 'barn') || ring.find(r => r.t == 'cabin' || r.t == 'house'); if (!r) return;
   const a0 = atan2(r.z, r.x), e = hRaw(-4, 0) + 1.7; let best = [0, a0];
   for (const o of [0, .3, -.3, .6, -.6]) {
     const a = a0 + o, c = cos(a), s = sin(a); if (c < -.72) continue;
@@ -9713,6 +9848,7 @@ function buildProps(R, land, sites) {
     }
     if (r.t == 'camp') { const [x, z] = at(-3.4, -3.2); if (free(x, z, 1.4, r)) put('picnic', x, z, r.yaw + .3) }
   }
+  houseProps(R, sites, put, free, slope);   /* the farmhouses' furniture and yard (22f) */
   farmProps(R, sites, put, free, slope);   /* silos, tractors, wagons, pickups (22e) */
   /* landmarks out in the woods */
   const spot = (r0, r1, rad, tries = 60) => {
@@ -10027,7 +10163,7 @@ const spOpen = S => S.brk != 'posts' && S.brk != 'lean' && S.brk != 'washed' && 
 /* every bridge of the night. taken: what 22-props must keep clear of */
 function spansBuild(R, sites, taken) {
   spansFree(); SPANS = []; SGRID = new Map(); SPDEB = [];
-  const q = rng((SEED * 7919 + 101) >>> 0), home = (x, z) => sites.some(s => (s.t == 'barn' || s.t == 'cabin') && hypot(s.x - x, s.z - z) < 260);
+  const q = rng((SEED * 7919 + 101) >>> 0), home = (x, z) => sites.some(s => (s.t == 'barn' || s.t == 'cabin' || s.t == 'house') && hypot(s.x - x, s.z - z) < 260);
   const HOW = ['gaps', 'lean', 'norail', 'washed', 'posts']; let hk = floor(q() * 5), nk = floor(q() * 3);
   const put = S => { spanAdd(S); taken.push([S.x, S.z, S.hl + 1.5]); return S };
   const turn = (na, dir) => { const d = wrapA(dir - na), e = wrapA(dir + PI - na), a = abs(d) < abs(e) ? d : e; return na + clamp(a, -.42, .42) };
@@ -10800,13 +10936,109 @@ function farmProps(R, sites, put, free, slope) {
     if (!first.tractor || R() < (farm ? .7 : .4)) { const p = near(r, 'tractor', [[-6.8, 9.6], [6.5, 11.5], [-9.6, 7]], -.6 + R() * 1.2); if (p) { first.tractor++; if (R() < .6) loot(p, 'bar', -1.0, .06, .5) } }
     if (!first.wagon || R() < .5) { const p = near(r, 'wagon', [[7.6, 9.4], [-8.4, 6], [9, 12]], 1.2 + R() * .8); if (p) { first.wagon++; if (R() < .6) loot(p, 'fork', .5, 1.0, .6) } }
   }
-  for (const r of sites) if (r.t == 'cabin' && R() < .4) { const p = near(r, 'pickup', [[6.4, 5.4], [-6.6, 6.2], [6.8, -1]], .4 + R() * 1.2); if (p) loot(p, R() < .5 ? 'axe' : 'flash', .2, .75, -1.5) }
+  for (const r of sites) if (r.t == 'cabin' && R() < .4 || r.t == 'house' && R() < .8) { const p = near(r, 'pickup', r.t == 'house' ? [[8.2, 7.4], [7.6, 1], [8, -4]] : [[6.4, 5.4], [-6.6, 6.2], [6.8, -1]], .4 + R() * 1.2); if (p) loot(p, R() < .5 ? 'axe' : 'flash', .2, .75, -1.5) }
   /* out where someone left them */
   const lone = (k, n, r0) => { for (let i = 0, t = 0; i < n && t < 240; t++) { const a = R() * TAU, d = r0 + sqrt(R()) * (WORLD_R - 180 - r0), x = cos(a) * d, z = sin(a) * d; if (!free(x, z, PT[k].r + 1) || slope(x, z) > 1.3 || !level(x, z, k)) continue; const p = put(k, x, z, R() * TAU); if (k == 'silo') silo(p); i++ } };
   if (!first.silo) lone('silo', 1, 140); lone('tractor', farm ? 4 : 1, 110); lone('wagon', farm ? 3 : 1, 130); lone('pickup', 1, 160); if (farm) lone('silo', 1, 260);
 }
 /* what lies on and in them; called once the heights are known */
 function farmLoot() { let id = 60000; for (const p of PROPS) for (const [k, x, y, z, o] of p.loot || []) ITEMS.push({id: id++, k, p: [x, p.y + y, z], yaw: hsh(id, 3, 5) * TAU, ...o}) }
+/* ===== The farmhouse in the world (owner message 197): where one stands, what is in it, and the way through its rooms =====
+   02e-house has its walls and its picture. The furniture is props (22-props), so it is solid, casts a shadow, can be sat on and hidden
+   under like everything else; the shapes are assets/models/house.bin (Poly Haven, CC0), plain ones stand in until they arrive. */
+
+/* some cabins are farmhouses instead, most of them on farmland: at least one wherever there are two places to live, and never the last cabin */
+function farmhouses(land) {
+  const C = REGL.filter(r => r.t == 'cabin').sort((a, b) => hypot(a.x, a.z) - hypot(b.x, b.z)); let left = C.length, n = 0;
+  const turn = r => { r.t = 'house'; r.R = 11; left--; n++ };
+  for (const r of C) if (left > 1 && hsh(r.i, r.j, 18) < (land == 4 ? .72 : .42)) turn(r);
+  if (!n && left > 1) turn(C[0]);
+}
+/* its floors, ceilings, lintels, sills and porch, for a ball of radius rad (the camera, a line of sight): 20-world sweep */
+function farmSweep(u, w, y, rad) {
+  const H = FARMH; if (abs(u) > H.w + 1 || w < -H.l - 1 || w > H.porch + 1) return false;
+  const in_ = abs(u) < H.w && abs(w) < H.l;
+  if (in_ && y < H.fl + rad * .8) return true;
+  if (in_ && farmCeil(u, w) && abs(y - H.h - .09) < rad + .05) return true;
+  if (abs(u) < H.w + .15 && w > H.l && w < H.porch + .2 && abs(y - farmPorchY(w)) < rad + .05) return true;
+  for (const [a, b, c, d, y0, y1] of FARMH_HOLE) { if (y > y0 - rad * .5 && y < y1 + rad * .5 || y > H.h + .1) continue; const X = c - a, Z = d - b, q = clamp(((u - a) * X + (w - b) * Z) / (X * X + Z * Z)); if (hypot(u - a - X * q, w - b - Z * q) < rad + .1) return true }
+  return false;
+}
+
+/* in a farmhouse, in its doors or on its porch: too low for the creature to stand up in */
+function lowRoof(p) { const r = structAt(p[0], p[2]); if (!r || r.t != 'house' || p[1] > r.h + 1.9) return false; const [u, w] = toLoc(r, p[0], p[2]); return abs(u) < FARMH.w + .1 && w > -FARMH.l - 1 && w < FARMH.porch + .4 }
+
+/* ---- the furniture ---- */
+/* a mattress gone grey, its blanket half off, a flat pillow: laid on the iron bed */
+function bedSoft(m) {
+  const r = rng(77), top = (x, z) => .555 + .018 * n2(x * 5, z * 5) - .02 * (abs(x) > .36 ? 1 : 0), sheet = (x0, x1, z0, z1, nx, nz, y, lay, ao) => { const b = m.n; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = lerp(x0, x1, i / nx), z = lerp(z0, z1, j / nz), e = .02, p = y(x, z); m.vt([x, p, z], norm([(y(x - e, z) - y(x + e, z)) / (2 * e), 1, (y(x, z - e) - y(x, z + e)) / (2 * e)]), x * .9 + 3, z * .9, ao, 0, lay) } for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = b + j * (nx + 1) + i; m.i.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2) } };
+  sheet(-.42, .42, -.93, .93, 10, 16, top, 29, .5);
+  for (const [a, b, n] of [[[-.42, -.93], [.42, -.93], [0, 0, -1]], [[.42, -.93], [.42, .93], [1, 0, 0]], [[.42, .93], [-.42, .93], [0, 0, 1]], [[-.42, .93], [-.42, -.93], [-1, 0, 0]]]) { const k = m.n, K = 10; for (let i = 0; i <= K; i++) { const x = lerp(a[0], b[0], i / K), z = lerp(a[1], b[1], i / K); m.vt([x, .42, z], n, i / K, 0, .3, 0, 29); m.vt([x, top(x, z), z], n, i / K, .14, .48, 0, 29) } for (let i = 0; i < K; i++) { const q = k + i * 2; m.i.push(q, q + 1, q + 2, q + 1, q + 3, q + 2) } }
+  sheet(-.27, .25, -.90, -.55, 8, 6, (x, z) => top(x, z) + .085 * sqrt(max(0, 1 - ((x + .01) / .27) ** 4)) * sqrt(max(0, 1 - ((z + .725) / .18) ** 4)) - .004, 29, .7);
+  /* the blanket: over one side, down to the floor boards */
+  const b = m.n, NX = 14, NZ = 10, P = (i, j) => { const x = lerp(-.18, .455, min(i, 6) / 6), d = max(0, i - 6) / 8 * .53, z = lerp(-.12, .90, j / NZ) + .04 * sin(x * 4 + j) + .05 * d * sin(j * 2.3); return d ? [.458 + .022 * sin(z * 17 + d * 6) * min(1, d * 6), .585 - d, z] : [x, top(min(x, .36), z) + .034 + .010 * n2(x * 9, z * 7), z] };
+  for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) { const p = P(i, j), A = sub(P(min(NX, i + 1), j), P(max(0, i - 1), j)), B = sub(P(i, min(NZ, j + 1)), P(i, max(0, j - 1))), n = norm(cross(B, A)); m.vt(p, n, i * .1, j * .1, .7, 0, 30) }
+  for (const s of [0, 1]) { if (s) { const k = m.n; for (let q = 0; q < (NX + 1) * (NZ + 1); q++) { const [i, j] = [q % (NX + 1), q / (NX + 1) | 0], p = P(i, j); m.vt(sub(p, [.006, 0, 0]), [-1, 0, 0], i * .1, j * .1, .3, 0, 30) } for (let j = 0; j < NZ; j++) for (let i = 6; i < NX; i++) { const a = k + j * (NX + 1) + i; m.i.push(a, a + 1, a + NX + 1, a + 1, a + NX + 2, a + NX + 1) } } else for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const a = b + j * (NX + 1) + i; m.i.push(a, a + NX + 1, a + 1, a + 1, a + NX + 1, a + NX + 2) } }
+}
+/* what stands there until the models come (or if they never do): boxes [x, y, z, half sizes, material] */
+const plainOf = (L_, more) => () => { const m = new Mesh(); for (const [x, y, z, a, b, c, l = L.PLANK] of L_) box(m, [x, y, z], [a, b, c], I3, l, {us: .8}); if (more) more(m); return m };
+const legs4 = (x, z, h, w = .025) => [[-x, h / 2, -z, w, h / 2, w], [x, h / 2, -z, w, h / 2, w], [-x, h / 2, z, w, h / 2, w], [x, h / 2, z, w, h / 2, w]];
+Object.assign(PT, {
+  bed:      {mesh: plainOf([...legs4(.43, .98, .5), [0, .8, -.98, .45, .3, .02, 26], [0, .6, .98, .45, .2, .02, 26], [0, .40, 0, .43, .02, .98, 26]], bedSoft), r: 1.3, col: [[0, 0, .46, .98, .56, 1, .35, .38], [0, -.98, .46, .03, 1.2, 0, .35, .38], [0, .98, .46, .03, .82, 0, .35, .38]], seats: [[.48, .54, .1, PI / 2]], sk: 'wood'},
+  daybed:   {mesh: plainOf([[0, .34, 0, .42, .06, .98], [0, .46, 0, .4, .07, .95, 28], [-.39, .75, 0, .03, .36, .98]]), r: 1.2, col: [[0, 0, .43, .99, .50, 1], [-.36, 0, .07, .97, 1.05, 0]], seats: [[.22, .50, .35, PI / 2], [.22, .50, -.45, PI / 2]], sk: 'wood'},
+  table:    {mesh: plainOf([[0, .78, 0, .47, .025, 1], [0, .4, .7, .06, .38, .04], [0, .4, -.7, .06, .38, .04]]), r: 1.3, col: [[0, 0, .47, 1.0, .81, 1, .35, .70], [0, .68, .07, .06, .7, 0], [0, -.68, .07, .06, .7, 0]], sk: 'wood'},
+  chair:    {mesh: plainOf([...legs4(.18, .2, .44), [0, .45, 0, .2, .015, .22], [0, .72, -.24, .2, .24, .015]]), r: .5, col: [[0, .02, .20, .24, .46, 1], [0, -.24, .19, .03, .95, 0]], seats: [[0, .455, .06, 0]], sk: 'wood'},
+  rocker:   {mesh: plainOf([...legs4(.2, .2, .42), [0, .43, 0, .24, .015, .24], [0, .72, -.27, .22, .28, .015]]), r: .6, col: [[0, 0, .31, .30, .44, 1], [0, -.27, .26, .06, .96, 0]], seats: [[0, .435, .08, 0]], sk: 'wood'},
+  cupboard: {mesh: plainOf([[0, .59, 0, .58, .59, .29]]), r: .8, col: [[0, 0, .59, .30, 1.18, 1]], sk: 'wood'},
+  shelf:    {mesh: plainOf([[-.66, 1, 0, .02, 1, .28], [.66, 1, 0, .02, 1, .28], ...[.06, .4, .67, 1.28, 2.04].map(y => [0, y, 0, .66, .015, .28])]), r: .9, col: [[0, 0, .68, .29, 2.06, 0]], sk: 'wood'},
+  stove:    {mesh: plainOf([[0, .44, 0, .28, .42, .28, 26]]), r: .6, col: [[0, 0, .29, .29, .86, 1]], sk: 'metal'},
+  bucket:   {mesh: plainOf([[0, .16, 0, .15, .16, .15]]), r: .4, col: [[0, 0, .15, .15, .33, 1]], sk: 'wood'},
+  crate:    {mesh: plainOf([[0, .17, 0, .4, .17, .2]]), r: .6, col: [[0, 0, .40, .20, .34, 1]], sk: 'wood'},
+});
+/* what is where: [thing, side, forward, turned] in the house's frame, all of it clear of the way through (houseVia) */
+const FARMH_IN = [
+  ['table', -2.95, 2.35, 0], ['chair', -2.18, 3.08, -PI / 2 + .25], ['chair', -2.26, 1.48, -PI / 2 - .3], ['shelf', -3.32, .42, PI / 2],
+  ['daybed', 3.18, 3.60, -PI / 2 * 2], ['rocker', 2.35, 2.30, .85], ['cupboard', .15, .02, 0],
+  ['bed', -3.12, -3.72, 0], ['crate', -3.15, -2.42, .06], ['chair', -.35, -4.45, .5], ['bucket', -3.38, -.75, 0],
+  ['stove', 3.3, -1.2, -PI / 2], ['cupboard', .98, -1.35, PI / 2], ['bucket', 3.35, -4.45, 0], ['crate', .95, -4.60, .1]];
+const farmTable = p => p.k == 'table' ? .815 : p.k == 'bed' ? .60 : p.k == 'crate' ? .36 : p.k == 'cupboard' ? 1.195 : .47;
+function houseProps(R, sites, put, free, slope) {
+  for (const r of sites) {
+    if (r.t != 'house') continue; const inner = max(abs(r.i), abs(r.j)) == 1, y = r.h + FARMH.fl, L_ = {};
+    for (const [k, u, w, a] of FARMH_IN) { const [x, z] = toW(r, u, w), p = put(k, x, z, r.yaw + a, {y, ri: 1}); (L_[k] = L_[k] || []).push(p) }
+    /* what somebody left on them */
+    const on = (p, k, u, w, o = {}) => { const [x, z] = pW(p, u, w); p.loot = (p.loot || []).concat([[k, x, farmTable(p) + .01, z, o]]) }, T = L_.table[0];
+    on(T, 'flash', .1, .5); if (R() < .7) on(T, 'tq', -.12, -.1); if (R() < .75) on(T, 'shells', .16, -.42); if (R() < .4) on(T, 'bar', 0, .82);
+    if (inner || R() < .3) on(L_.bed[0], R() < .5 ? 'shotgun' : 'revolver', -.1, -.2, {}); if (R() < .6) on(L_.crate[0], 'rounds', 0, 0);
+    if (R() < .65) on(L_.cupboard[1], 'med', .1, 0); if (R() < .35) on(L_.cupboard[0], 'decoy', -.25, 0); if (R() < .25) on(L_.cupboard[0], 'helm', .25, 0);
+    /* round the house */
+    const at = (u, w, k, rad, a) => { const [x, z] = toW(r, u, w); if (free(x, z, rad, r) && slope(x, z) < 1.8) return put(k, x, z, r.yaw + a) };
+    at(-4.75, .35, 'woodpile', 1.2, PI / 2); at(5.5 + R() * 3, -9 - R() * 2, 'outhouse', 1.2, PI * (R() < .5 ? .5 : 1)); at(-6.5 - R() * 2, 7.5 + R() * 2, 'well', 1.4, R() * TAU);
+    for (let i = -4; i <= 4; i++) if (i && R() < .88) at(i * 3.03, 12.6, R() < .2 ? 'fenceB' : 'fence', .9, (R() - .5) * .05);
+    for (let i = 0; i < 6; i++) if (R() < .8) at(-13.6, 11.1 - i * 3.03, R() < .2 ? 'fenceB' : 'fence', .9, PI / 2);
+  }
+}
+
+/* ---- the way through its rooms: O outside, P the porch, A the front room, B the bedroom, C the kitchen ---- */
+const FARMH_WAY = [   /* [from, its spot, to, its spot, half the opening] */
+  ['O', [0, 8.3], 'P', [0, 6.0], 1.2], ['P', [0, 6.0], 'A', [0, 3.75], .95], ['O', [2.25, -6.6], 'C', [2.25, -3.7], .85],
+  ['A', [-1.75, .75], 'B', [-1.75, -1.6], .85], ['A', [2.1, .75], 'C', [2.1, -1.6], .9], ['B', [-.55, -3.35], 'C', [1.75, -3.35], .85]];
+const farmRoom = (u, w) => abs(u) < 3.78 && w > 4.88 && w < 7.0 ? 'P' : abs(u) > FARMH.w || abs(w) > FARMH.l ? 'O' : w > -.4 ? 'A' : u < .6 ? 'B' : 'C';
+/* where to walk next from p to T, when one of them is in or at the house: null when the straight way is the way */
+function houseVia(e, T) {
+  const r = [structAt(e.pos[0], e.pos[2]), structAt(T[0], T[2])].find(r => r && r.t == 'house'); if (!r) return null;
+  const a = toLoc(r, e.pos[0], e.pos[2]), b = toLoc(r, T[0], T[2]), ra = farmRoom(...a), rb = farmRoom(...b); if (ra == rb) return null;
+  if (e.pos[1] > r.h + 1.9) return null;   /* up on the roof: down first */
+  /* the shortest chain of openings (at most four of them) */
+  const D = (p, q) => hypot(p[0] - q[0], p[1] - q[1]); let best = null, bd = 1e9;
+  const walk = (room, p, d, first, seen) => { if (d >= bd) return; if (room == rb) { const q = d + D(p, b); if (q < bd) { bd = q; best = first } return } for (const [x, xp, y, yp, half] of FARMH_WAY) for (const [f, fp, g, gp] of [[x, xp, y, yp], [y, yp, x, xp]]) if (f == room && !seen.includes(g)) walk(g, gp, d + (room == 'O' && r_far(p, fp) ? 6 : 0) + D(p, fp) + D(fp, gp), first || [fp, gp, half], seen + g) };
+  const r_far = (p, q) => segBox(p, q, FARMH.w, FARMH.l); walk(ra, a, 0, null, ra); if (!best) return null;
+  const [fp, gp, half] = best, l = D(fp, gp), d = [(gp[0] - fp[0]) / l, (gp[1] - fp[1]) / l], q = [a[0] - fp[0], a[1] - fp[1]], al = q[0] * d[0] + q[1] * d[1], off = abs(q[0] * d[1] - q[1] * d[0]);
+  const W = (p, on) => { const [x, z] = toW(r, ...p); if (on && e.ai) e.ai.wst = G.t; return [x, r.h + .16, z] };
+  /* lined up with the opening: straight through it; else to the spot before it */
+  if (off < half - (e.mon ? .74 : .42) || al > -.25 && off < half * .9) return W([gp[0] + d[0] * .5, gp[1] + d[1] * .5], al > -.3);
+  const F = W(fp); if (ra != 'O') return F; const v = viaRound(r, e.pos, F); return v;
+}
 /* ===== Low branches: real, visible branches a person can reach, grab and break off =====
    Each tree may carry a few low branches (dead lower limbs on pines, low limbs on bare trees).
    They are drawn as their own instances, so breaking one simply stops drawing it.
@@ -11092,6 +11324,18 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
  #endif
  return;}}
  else if(l>34.5&&l<35.5){/* hay: straw lying along v, some of it dark and wet, stalks catching the light */float a=texture(uNo,vec2(vU.x*8.+.05*sin(vU.y*5.),vU.y*.55)+vS).r,b=texture(uNo,vec2(vU.x*23.,vU.y*1.7)+.37).g,c=texture(uNo,vU*.45+vS*2.).r;alb=mix(vec3(.085,.052,.018),vec3(.40,.285,.115),smoothstep(.30,.72,a*.55+b*.45));alb*=.62+.7*c;alb=mix(alb,vec3(.055,.040,.022),.6*smoothstep(.55,.72,c));N=normalize(N+(a-.5)*.5*normalize(cross(N,vec3(.1,1.,.2))));R=.9;sp=.05;}
+ else if(l>42.5){/* old wallpaper (02e), vU in metres: faded stripes with a small flower, brown where water ran, torn off the plaster and the laths */
+  vec2 q=vU;float n=texture(uNo,q*.31).r,n1=texture(uNo,q*vec2(1.7,1.1)+.3).r,n2_=texture(uNo,q*vec2(.62,.12)+.7).g;
+  float st=smoothstep(.40,.46,abs(fract(q.x*4.2)-.5));vec2 c=vec2(q.x*4.2,q.y*3.1);c.y+=.5*mod(floor(c.x),2.);vec2 f=fract(c)-.5;float a=atan(f.y,f.x),fl=smoothstep(.02,-.02,length(f)-.13-.045*cos(a*5.));
+  alb=mix(vec3(.205,.215,.150),vec3(.150,.170,.120),st);alb=mix(alb,vec3(.23,.115,.085),fl*.62);alb=mix(alb,vec3(.10,.13,.075),.6*smoothstep(.02,-.02,abs(f.x+.04*sin(f.y*18.))-.012)*step(.13,abs(f.y)));
+  alb*=.72+.5*n1;float w=smoothstep(.50,.72,n2_*.7+.3*n+.10*smoothstep(1.6,2.8,q.y));alb=mix(alb,vec3(.105,.074,.040),w*.72);
+  float t=n*.72+.28*n1-.05*smoothstep(2.,2.9,q.y),tr=smoothstep(.425,.415,t),lp=smoothstep(.445,.43,t)-tr;alb=mix(alb,vec3(.30,.28,.22),lp*.8);
+  if(tr>0.){float deep=smoothstep(.355,.345,t),lt=smoothstep(.08,.16,abs(fract(q.y*22.)-.5));vec3 pl=vec3(.24,.225,.195)*(.6+.7*n1),la=mix(vec3(.02),vec3(.13,.10,.066),lt)*(.6+.7*texture(uNo,q*vec2(.9,14.)).r);alb=mix(alb,mix(pl,la,deep),tr);N=normalize(N+(n1-.5)*.25*tr);}
+  R=.88;sp=.03;}
+ else if(l>41.5){/* white boards (02e), the grain along v: paint gone chalky, cracked along the grain and flaked off the grey wood */
+  vec3 A_=texture(uA,vec3(vU,13.)).rgb,nm=texture(uN,vec3(vU,13.)).rgb;float g=texture(uNo,vec2(vU.x*2.6,vU.y*.21)).r,g2=texture(uNo,vec2(vU.x*9.,vU.y*.9)+.4).g,b=texture(uNo,vP.xz*.21+vP.y*.17).r;
+  float pk=g*.55+g2*.25+b*.30-.10*(1.-vA.x),wd=smoothstep(.485,.455,pk),ed=smoothstep(.53,.49,pk)*(1.-wd);vec3 pt=vec3(.40,.385,.325)*(.66+.55*g2);pt=mix(pt,vec3(.17,.155,.11),.55*smoothstep(.52,.74,b));pt*=1.-.35*ed;
+  vec3 wood=A_*A_*vec3(1.05,1.05,1.05);wood=mix(wood,vec3(dot(wood,vec3(.33)))*1.15,.6);alb=mix(pt,wood,wd);N=normalize(N+(g2-.5)*.22);R=mix(.62,.9,wd);sp=mix(.10,.03,wd);}
  else if(l>31.5&&l<32.5){/* thin ice on still water (88d): ragged at the edge, white where it is thick or cracked, dark as the water where it is clear */
   float n=texture(uNo,vP.xz*.13+vS).r,m=texture(uNo,vP.xz*.47).r,e=1.-length(vU)+(m-.5)*.7+(n-.5)*.4;if(e<.03)discard;
   float c=smoothstep(.022,.004,abs(texture(uNo,vP.xz*.21+vS*5.).r-.5))+.7*smoothstep(.016,.003,abs(texture(uNo,vP.zx*.38+vS*3.).r-.52)),k=clamp(.12+.5*smoothstep(.1,.8,e)*smoothstep(.3,.7,n)+.42*c+.3*smoothstep(.12,.03,e),0.,1.);
@@ -11273,7 +11517,7 @@ async function buildAssets(tick){
  MS.rock=[0,1,2].map(i=>[rockMesh(i*7+3,Q===QUAL.high?4:3).build(),rockMesh(i*7+3,2).build()]);const s=stumpMesh().build();MS.rock.push([s,s]);MS.log=[logMesh(3,0).build(),logMesh(3,1).build()];
  MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];fieldMeshes();
  MS.barn=barnMesh().build();MS.wreck=carMesh(Q===QUAL.low).build();MS.lamp=lampMesh().build();MS.camp=campMesh().build();
- MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();buildSticks();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();Object.assign(MS,gearMeshes());MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();sbInit();gearLoad(Q.tex);
+ MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();MS.house=farmhouseMesh().build();buildSticks();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();Object.assign(MS,gearMeshes());MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();sbInit();gearLoad(Q.tex);
  await buildCharacters(tick);fenced('wild animals',wilBuild);
  const q=gl.createVertexArray();gl.bindVertexArray(q);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,0,1,0,-1,1,-1,1,1,0,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.quad={va:q,n:6};
  const q2=gl.createVertexArray();gl.bindVertexArray(q2);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.bill={va:q2,n:6};gl.bindVertexArray(null);
@@ -11896,13 +12140,14 @@ function wxGust(x, z) {
 function wxRoofOf(r) { const H = HOUSE[r.t]; return H ? [H.w, H.l, r.h + H.h, r.h + H.top] : r.t == 'camp' && tentUp(r) ? [1.15, 1.25, r.h + .07, r.h + 1.45] : null }
 /* how far a drop drifts down the wind for each metre it falls (31c draws them so) */
 const wxLean = (x, z) => min(1.6, wxGust(x, z)) * 3.4 / 8.6;
-const wxGapsOf = r => r.t == 'cabin' ? CABIN_ROOF : null;
+const wxGapsOf = r => r.t == 'cabin' ? CABIN_ROOF : r.t == 'house' ? FARMH_ROOF : null;
 /* is p under a roof? pad widens it to the eaves. Rain leans with the wind, so it is the spot of the roof the drop would have
    come through that counts: a gap in the boards lets it in (and the wind blows it in under the eaves, but not through a wall) */
 function wxUnder(p, pad = .1) {
   if (siloIn(p)) return 1;   /* under a silo's roof (22e) */
   const s = structAt(p[0], p[2]); if (!s) return 0; const f = wxRoofOf(s); if (!f) return 0;
   const [u0, w0] = toLoc(s, p[0], p[2]), in0 = abs(u0) < f[0] && abs(w0) < f[1];
+  if (s.t == 'house') { if (abs(u0) < FARMH.w + .1 && w0 > FARMH.l && w0 < FARMH.porch + .1) return p[1] < s.h + farmPorchY(w0) ? 1 : 0; if (in0 && farmCeil(u0, w0) && p[1] < s.h + FARMH.h) return 1 }
   if (abs(u0) >= f[0] + pad || abs(w0) >= f[1] + pad) return 0;
   const y = lerp(f[3], f[2], abs(u0) / f[0]); if (p[1] >= y - .05) return 0;
   const H = wxGapsOf(s); if (!H) return 1;
@@ -12052,7 +12297,7 @@ function wxSpots(cam, N, per) {
   }
   const S = WXD.S;
   for (let k = 0; k < per; k++) {
-    const i = WXD.at++ % N, a = random() * TAU, r = .6 + 10.4 * pow(random(), .8), x = cam[0] + cos(a) * r, z = cam[2] + sin(a) * r, s = structAt(x, z), in_ = s && s.t == 'cabin' && !wxUnder([x, s.h + .3, z], 0) && ((q = toLoc(s, x, z)) => abs(q[0]) < HOUSE.cabin.w && abs(q[1]) < HOUSE.cabin.l)(), y = surf(x, z, in_ ? s.h + .3 : 1e4);
+    const i = WXD.at++ % N, a = random() * TAU, r = .6 + 10.4 * pow(random(), .8), x = cam[0] + cos(a) * r, z = cam[2] + sin(a) * r, s = structAt(x, z), in_ = s && wxGapsOf(s) && !wxUnder([x, s.h + .3, z], 0) && ((q = toLoc(s, x, z)) => abs(q[0]) < HOUSE[s.t].w && abs(q[1]) < HOUSE[s.t].l)(), y = surf(x, z, in_ ? s.h + .3 : 1e4);
     S[i * 4] = x; S[i * 4 + 1] = y; S[i * 4 + 2] = z; S[i * 4 + 3] = surf.kind == 'water' ? 0 : .05 + .9 * random();   // (water has rings of its own: 33-water)
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, WXD.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, S);
@@ -16147,6 +16392,7 @@ const NB_RING = [['camp'], ['cabin', 'wreck', 'camp'], ['barn', 'wreck', 'lamp',
 function amtSpot(r, id, k) {
   for (let t = 0; t < 8; t++) {
     const a = hsh(id, t, 71), b = hsh(id, t, 72);
+    if (k < 3 && !t && r.t == 'house') { const [x, z] = toW(r, (a - .5) * 1.2, 3.6 - k * 1.1); return [x, r.h + .23, z] }
     if (k < 3 && !t) { const [x, z] = toW(r, (a - .5) * 3.4, r.t == 'barn' ? 2.5 - k * 1.6 : r.t == 'cabin' ? -.2 + k * .5 : r.t == 'wreck' ? -3.2 - k * .5 : -2.6 - k * .6); return [x, r.h + .07, z] }
     const q = a * TAU, d = r.R + .8 + b * 6, x = r.x + cos(q) * d, z = r.z + sin(q) * d; if (amtFree(x, z)) return [x, terrainH(x, z) + .07, z];
   }
@@ -18928,7 +19174,8 @@ function wallHit(a, b) {
       const top = abs(z0 - z1) < 1e-6 && abs(abs(z0) - B.l) < 1e-6 ? roofY(u) : B.h;
       if (y > -.3 && y < top) take(t, face(x0, z0, x1, z1));
     }
-    const tD = segCross(au, aw, bu, bw, -B.door, B.l, B.door, B.l);
+    if (B.porch) for (const [x0, z0, x1, z1, y0, y1] of FARMH_HOLE) { const t = segCross(au, aw, bu, bw, x0, z0, x1, z1); if (t == null) continue; const y = lerp(ay, by, t); if (y > -.3 && y < y0 || y > y1 && y < B.h) take(t, face(x0, z0, x1, z1)) }
+    const tD = B.porch ? null : segCross(au, aw, bu, bw, -B.door, B.l, B.door, B.l);
     if (tD != null) { const y = lerp(ay, by, tD); if (y > 2.1 && y < roofY(lerp(au, bu, tD))) take(tD, face(-B.door, B.l, B.door, B.l)) }
     /* the roof: one end under it, the other over it (where it crosses: halved down to a few cm) */
     const inA = abs(au) < B.w + .3 && abs(aw) < B.l + .3, inB = abs(bu) < B.w + .3 && abs(bw) < B.l + .3;
@@ -20626,7 +20873,7 @@ function lightOf(h){return h.lt&&h.lt.lit?(h.lt.k=='torch'?1:.8):0}
 function los(a,b){return!rayTree(a,b)}
 function steer(e,ang,look){const M=e.mon,rad=M?.9:.45;wPre(e);/* people walk round each other instead of into each other (a shoulder at a jog knocks both down) */const P=M?[]:G.ents.filter(o=>o!==e&&!o.mon&&alive(o)&&dist2(o.pos,e.pos)<4.5);const y0=e.wsw&&e.wL!=null?e.wL+(M?1.2:.6):e.pos[1];/* a bank too steep to take for choice is still the way out of water: up to what legs can climb (42b-ground) */const up=!M&&e.wL!=null&&(e.wd||0)>.45?.95:.6;/* nor is it out of the question on land once the gentle ways got nowhere (A.nogo): a scramble up the ground itself, not up a rock */const scr=!M&&(e.ai.nogo>G.t-12||!!(e.ai.dto&&e.ai.dto.q));const ok=o=>{/* a fence is thinner than the gaps between the probes below: right up against one they all landed behind it, the way looked clear, and people pushed at it for half a minute */if(!M)for(const d of[.55,1.7])if(propHit([e.pos[0]+sin(ang+o)*d,y0+.35,e.pos[2]+cos(ang+o)*d],.2,y0))return false;for(const d of[1.1,2.3,look]){const x=e.pos[0]+sin(ang+o)*d,z=e.pos[2]+cos(ang+o)*d;/* a drop: people stop at 3 m, the creature jumps down 7 m */let h=worldAvoid(x,z,d<3?e.pos[1]-(M?4:0):null)||wAvoid(e,x,z)?1:0;if(!M&&d<3){sapsNear(x,z,q=>{if(hypot(q[1]-x,q[3]-z)<.36)h=1});for(const o of P)if(hypot(o.pos[0]-x,o.pos[2]-z)<.8)h=1}/* the side of a bridge, a fence, a crate: things in the way, not only trees */if(d<3&&!h&&propHit([x,y0+(M?1:.35),z],M?.5:.2,M?null:y0))h=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+rad)h=1});if(h)return false;if(d<3){const y=surf(x,z,y0);const r=(y-y0)/max(1,d/1.2);if(r>(M?1.45:up)&&!(scr&&r<.95&&y-terrainH(x,z)<.1))return false}}return true};const s=e.ai.side||1;
  for(const o of[0,.3*s,-.3*s,.65*s,-.65*s,1.1*s,-1.1*s,1.6*s,-1.6*s,2.2*s,-2.2*s])if(ok(o)){if(abs(o)>.2)e.ai.side=o>0?1:-1;return ang+o}return ang+PI*.8}
-function via(e,T){const sv=siloVia(e,T);if(sv){if(!e.ai||e.ai.wst==G.t)return sv;T=sv}/* up, down and round a silo by its stairs (22e) *//* walk through barn and cabin doors, not walls */const s=structAt(e.pos[0],e.pos[2]),q=structAt(T[0],T[2]);const ins=(r,p)=>{const B=r&&HOUSE[r.t];if(!B)return false;const[u,w]=toLoc(r,p[0],p[2]);return abs(u)<B.w&&abs(w)<B.l};const a=ins(s,e.pos),b=ins(q,T);if(!a&&!b){/* both outside: round the corner of a building, a wreck or a camp in the way */const r=structNear(e.pos[0],e.pos[2],18);return r&&!(e.mon&&r.t=='camp')&&footOf(r)?viaRound(r,e.pos,T):T}if(a==b&&(!a||s==q))return T;const r=a?s:q,B=HOUSE[r.t],dq=B.door*.68,dc=B.door*.42;const[u,w]=toLoc(r,e.pos[0],e.pos[2]);const P=(x,z)=>{const p=toW(r,x,z);return[p[0],r.h,p[2]??p[1]]};
+function via(e,T){const sv=siloVia(e,T);if(sv){if(!e.ai||e.ai.wst==G.t)return sv;T=sv}/* up, down and round a silo by its stairs (22e) */{const hv=houseVia(e,T);if(hv)return hv}/* walk through barn and cabin doors, not walls */const s=structAt(e.pos[0],e.pos[2]),q=structAt(T[0],T[2]);const ins=(r,p)=>{const B=r&&HOUSE[r.t];if(!B)return false;const[u,w]=toLoc(r,p[0],p[2]);return abs(u)<B.w&&abs(w)<B.l};const a=ins(s,e.pos),b=ins(q,T);if(!a&&!b){/* both outside: round the corner of a building, a wreck or a camp in the way */const r=structNear(e.pos[0],e.pos[2],18);return r&&!(e.mon&&r.t=='camp')&&footOf(r)?viaRound(r,e.pos,T):T}if(a==b&&(!a||s==q))return T;if((a?s:q).t=='house')return T;/* (22f) */const r=a?s:q,B=HOUSE[r.t],dq=B.door*.68,dc=B.door*.42;const[u,w]=toLoc(r,e.pos[0],e.pos[2]);const P=(x,z)=>{const p=toW(r,x,z);return[p[0],r.h,p[2]??p[1]]};
  /* inside, going out: onto the door's centre line first, then straight out (no dithering at the frame) */if(a)return abs(u)<dc&&w>B.l-1.8||abs(u)<dq&&w>B.l-.6?P(0,B.l+2.6):P(0,B.l-1.2);
  /* outside, going in: in front of the door, lined up, then straight in */if(w>B.l-.1&&abs(u)<dc)return P(0,B.l-1.4);const D=P(0,B.l+1.5);return w>B.l+.4?D:viaRound(r,e.pos,D)}
 /* the straight way got nowhere (a bank too steep, a gully, a hollow): somewhere 7-16 m off that can be walked to in a
@@ -20644,7 +20891,7 @@ function go(e,I,T,run,stop=.8){/* round deep or fast water by a ford or a bridge
 /* does the straight line a-b (local coordinates) cross the box |u|<W, |w|<L? (Liang-Barsky clipping) */
 function segBox(a,b,W,L){let t0=0,t1=1;const d=[b[0]-a[0],b[1]-a[1]];for(const[p,q]of[[-d[0],a[0]+W],[d[0],W-a[0]],[-d[1],a[1]+L],[d[1],L-a[1]]]){if(p==0){if(q<0)return false}else{const t=q/p;if(p<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}}return t0<t1}
 /* outside a building, going to the far side of it: via the corner that makes the shortest way round */
-const footOf=r=>{const B=HOUSE[r.t];if(B)return[0,0,B.w,B.l];if(r.t=='camp')return tentUp(r)?[0,0,TENT.w,TENT.l]:null;const X=BOXES.find(b=>b[0]==r.t);return X&&r.t!='lamp'?[X[1],X[2],X[3],X[4]]:null};
+const footOf=r=>{const B=HOUSE[r.t];if(B&&B.porch)return[0,1.05,B.w+.1,B.l+1.05];if(B)return[0,0,B.w,B.l];if(r.t=='camp')return tentUp(r)?[0,0,TENT.w,TENT.l]:null;const X=BOXES.find(b=>b[0]==r.t);return X&&r.t!='lamp'?[X[1],X[2],X[3],X[4]]:null};
 /* the building, wreck or camp within R metres of x,z (there is at most one structure per 150 m region) */
 function structNear(x,z,R){const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S&&hypot(x-r.x,z-r.z)<R)return r}return null}
 /* outside it, going past or to the far side of it: the shortest way round, by one or two of its corners */
@@ -21143,7 +21390,7 @@ function dwell(e, A, I, c, g, face, scan) {
       const a = r01() * TAU, R = (r ? r.R || 8 : 8) * (.5 + r01() * .7), B = r && HOUSE[r.t];
       let x = (r ? r.x : ctr[0]) + sin(a) * R, z = (r ? r.z : ctr[2]) + cos(a) * R;
       /* a building: in through the door to look inside, then round the outside walls (never a spot inside a wall) */
-      if (B) { const P = [[0, B.l * .3], [0, -B.l * .5], [B.w + 2.2, 0], [-B.w - 2.2, 0], [0, -B.l - 2.4], [B.w + 1.8, B.l + 2.6], [-B.w - 1.8, B.l + 2.6]], q = P[floor(r01() * P.length)];
+      if (B) { const P = r.t == 'house' ? [[0, 2.6], [1.2, 1.2], [-1.6, -2.6], [2.2, -2.8], [-.6, -1.6], [0, 6], [6, 2], [-6.2, 4], [2, -7.5]] : [[0, B.l * .3], [0, -B.l * .5], [B.w + 2.2, 0], [-B.w - 2.2, 0], [0, -B.l - 2.4], [B.w + 1.8, B.l + 2.6], [-B.w - 1.8, B.l + 2.6]], q = P[floor(r01() * P.length)];
         [x, z] = toW(r, q[0] + (r01() - .5) * .8, q[1] + (r01() - .5) * .8) }
       A.sx = [x, surf(x, z, ctr[1] + 2), z]; A.spc = g; A.spt = G.t + 6 + r01() * 5;
     }
@@ -21225,7 +21472,7 @@ function teamFx(ev) {
   const me = G.me, h = ent(ev.id), L = TEAM_LINES[ev.k];
   if (!me || !h || !L || me.mon) return;
   if (ev.to ? ev.to !== me.id : dist(h.pos, me.pos) > 16) return;
-  const where = {barn: 'the barn', cabin: 'the cabin', wreck: 'the old car', camp: ev.k == 'fire' ? 'the campsite' : 'the fire', lamp: 'the lamp'}[ev.r] || 'over there';
+  const where = {barn: 'the barn', cabin: 'the cabin', house: 'the farmhouse', wreck: 'the old car', camp: ev.k == 'fire' ? 'the campsite' : 'the fire', lamp: 'the lamp'}[ev.r] || 'over there';
   let line = L[ev.n % L.length].replace('%', where); line = line[0].toUpperCase() + line.slice(1);
   ASKUI.msg = {id: h.id, s: ': “' + line + '”', until: T0 + 3};
 }
@@ -21883,7 +22130,7 @@ const monAsleep = () => !!(G.setup && G.setup.wake > 0 && G.t < G.setup.wake);
    Never into a win that is already made (lateRuleOK, 55b-mode-rules). */
 function modeLateOK() { const M = modeOf(); if (!M.late && !pubEndT()) return false;   // (the public game always takes people in, 55d-public)
   return lateRuleOK() }
-const PLACE_NM = {barn: 'the barn', cabin: 'the cabin', wreck: 'the old car', lamp: 'the lamp post', camp: 'the campsite'};
+const PLACE_NM = {barn: 'the barn', cabin: 'the cabin', house: 'the farmhouse', wreck: 'the old car', lamp: 'the lamp post', camp: 'the campsite'};
 
 /* ---------- where things are ---------- */
 /* a spot a person or the creature can stand on: not in water, a building, a prop (a hay bale, a fence, a car), a
@@ -21929,7 +22176,7 @@ function dryLine(x0, z0, x1, z1) {
 }
 /* a task's spot at a place: by the workbench in a barn, the table in a cabin, the driver's door of a car */
 function taskAt(r) {
-  const o = r.t == 'barn' ? [2.6, -3.4, .5] : r.t == 'cabin' ? [-1.5, -1.2, .78] : r.t == 'wreck' ? [1.35, .3, .8] : r.t == 'lamp' ? [1.2, 1.4, .5] : [2.2, 1.2, .4];
+  const o = r.t == 'barn' ? [2.6, -3.4, .5] : r.t == 'house' ? [-2.95, 2.0, .98] : r.t == 'cabin' ? [-1.5, -1.2, .78] : r.t == 'wreck' ? [1.35, .3, .8] : r.t == 'lamp' ? [1.2, 1.4, .5] : [2.2, 1.2, .4];
   const [x, z] = toW(r, o[0], o[1]); return [x, r.h + o[2], z];
 }
 /* an open spot far out (a flare to reach), seeded */
@@ -21960,7 +22207,7 @@ function modePlan(s) {
     else if (sc == 'radio') {
       const L = take(5), has = L.map((_, i) => i < 3).sort(() => rnd() - .5);
       S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(3, L.length), say: 'The radio needs three fuses. Search the places with a lantern burning: some are empty.', what: 'fuse'});
-      const R = P.find(r => r.t == 'cabin') || take(1)[0] || L[0]; if (P.includes(R)) P.splice(P.indexOf(R), 1);
+      const R = P.find(r => r.t == 'cabin' || r.t == 'house') || take(1)[0] || L[0]; if (P.includes(R)) P.splice(P.indexOf(R), 1);
       S.push({k: 'fix', T: [placeTk('fix', R, {t: 7, w: 'fit the fuses into the radio'})], need: 1, say: 'You have the fuses. Fit them into the radio at ' + PLACE_NM[R.t] + '.'});
       S.push({k: 'call', T: [placeTk('call', R, {t: 5, w: 'call for help', loud: 1})], need: 1, say: 'The radio works. Call for help. It will hear you.'});
       S.push({k: 'wait', w: 75, say: 'Someone answered. They are coming. Hold out.'});
@@ -22429,7 +22676,7 @@ function lanternMeshes() {
    (off the car's door, the bench, the tent), its arm reaching back over the spot; indoors, on the floor by it */
 function lanternAt(x) {
   if (x.lan) return x.lan;
-  const r = x.ri && reg(x.ri[0], x.ri[1]), inside = r && (r.t == 'barn' || r.t == 'cabin') && x.k != 'fire';
+  const r = x.ri && reg(x.ri[0], x.ri[1]), inside = r && (r.t == 'barn' || r.t == 'cabin' || r.t == 'house') && x.k != 'fire';
   if (inside) { const [u, w] = toW(r, ...(r.t == 'barn' ? [2.6, -2.7] : [-.9, -1.2])); return x.lan = {in: 1, p: [u, r.h + .02, w], q: qY(r.yaw || 0), L: [u, r.h + .15, w]} }
   let dx = 1, dz = 0;
   /* (a campfire is off to one side of the camp's lean-to: out from the middle is away from the tent too) */
@@ -31707,6 +31954,7 @@ const ACH = [];
   A('e_maps', 'expl', 'Well Travelled', 'Play a night on every kind of map.', 'map', {c: 'maps', n: 5});
   A('e_barn', 'expl', 'Barn Find', 'Step inside a barn.', 'barn');
   A('e_cabin', 'expl', 'Cabin Fever', 'Find a cabin.', 'cabin');
+  A('e_house', 'expl', 'Nobody Home', 'Find a farmhouse.', 'cabin');
   A('e_wreck', 'expl', 'Wreck', 'Find a wrecked car.', 'car');
   A('e_camp', 'expl', 'Campsite', 'Find a campsite.', 'tent');
   A('e_lamp', 'expl', 'Lamplight', 'Find one of the old lamps.', 'lamp');
@@ -32073,6 +32321,7 @@ function achLook(N, me, t) {
 /* the places of the map (barns, cabins, wrecks, campsites, lamps) and their roofs, and the water */
 function achPlace(N, me) {
   const P = me.pos, s = structAt(P[0], P[2]);
+  if (s && s.t == 'house' && achD2([s.x, 0, s.z], P) < 8) achGet('e_house');
   if (s && /^(barn|cabin|wreck|camp|lamp)$/.test(s.t) && achD2([s.x, 0, s.z], P) < (s.t == 'barn' ? 6.5 : 8)) {
     achMark('places', s.t); achGet('e_' + s.t);
     const B = typeof HOUSE != 'undefined' && HOUSE[s.t];
@@ -32851,6 +33100,11 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24f', date: '2026-12-24', title: 'The farmhouse', items: [
+    'Old farmhouses stand in the woods: a porch, a front room with a fireplace, a bedroom and a kitchen, with real furniture in them.',
+    'Go in by the front or the back, or climb through a window with no glass in it. Sit down, look on the tables, crawl under the bed.',
+    'The monster fits through the doors. It bends down to do it.'
+  ]},
   {id: '2026-12-24e', date: '2026-12-24', title: 'Old farms', items: [
     'Tall grain silos stand by the barns. Climb the stairs that wind round the outside, or get in through the rusted hole.',
     'There may be something worth having at the top. The monster takes the stairs too.',
