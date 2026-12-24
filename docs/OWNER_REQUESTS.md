@@ -759,6 +759,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **296.** "and make sure for the monster radar, whenever there's multiple human circles overlapping in the radar, it doesn't show each individual circle. It just kind of traces the outline and fills the center. So you don't have like a bunch of individual circles. You have like a bubble where it only outlines the very edge of all the circles, and they're kind of like combined into like one shape on the radar. So if somebody dies or whatever, their circle still stays there, and the monster it doesn't necessarily know where the people are unless they move outside of that and it sees a new circle moving or something."
 
+**297.** "For certain public games, make sure it's not unlimited lives, but in general, you want the game to be pretty much no limits. You can just keep coming back and stuff like that. You don't want to ban someone from the public game, so either make it work or avoid games where you might need to keep people dead."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
