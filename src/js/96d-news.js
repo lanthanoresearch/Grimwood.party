@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24g', date: '2026-12-24', title: 'It breaks things', items: [
+    'The monster breaks what is in its way: tables, beds, chairs, fences, benches, outhouses, lampposts, wagons. They come apart into real pieces and stay where they fall.',
+    'It runs straight through a fence. Bigger things take a few blows, both fists, or a boulder.',
+    'Up on a hunting stand or an outhouse roof? It brings the whole thing down with you on it.'
+  ]},
   {id: '2026-12-24f', date: '2026-12-24', title: 'The farmhouse', items: [
     'Old farmhouses stand in the woods: a porch, a front room with a fireplace, a bedroom and a kitchen, with real furniture in them.',
     'Go in by the front or the back, or climb through a window with no glass in it. Sit down, look on the tables, crawl under the bed.',

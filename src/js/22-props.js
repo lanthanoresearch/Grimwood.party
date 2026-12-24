@@ -459,8 +459,9 @@ function propSurf(x, z, y, h) {
 /* does a ball of radius rad at p touch a prop? (camera sweeps, sight lines) */
 /* (feet: where the feet of whoever asks are; a top that can be walked on and stepped up onto from there is no obstacle:
    the AI took the end of a footbridge for a wall and walked round in circles beside it) */
-function propHit(p, rad, feet) {
+function propHit(p, rad, feet, thru) {
   for (const P of propsAt(p[0], p[2])) {
+    if (thru && BREAKS[P.k]) continue;   /* the creature at a run goes through it (88g) */
     const T = PT[P.k], y = p[1] - P.y;
     if (y > T.r * 4 + 2 || y < -1) continue;
     const [u, w] = pL(P, p[0], p[2]);

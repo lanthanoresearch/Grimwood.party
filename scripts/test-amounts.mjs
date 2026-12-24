@@ -12,7 +12,7 @@ const N = lv => ({nb: lv, nw: lv, na: lv, nm: lv, ng: lv, nl: lv});
 /* one woods: how many of each group, how many places, where they lie */
 const count = (seed, o) => JSON.parse(E(`(()=>{const o=${JSON.stringify(o)};loadWorld('${seed}',o);const c={};let wild=0,bad=0,home=0;
  for(const g in AMT_G)c[g]=ITEMS.filter(i=>AMT_G[g].k[i.k]).length;
- for(const i of ITEMS){if(i.k=='stick')continue;const s=structAt(i.p[0],i.p[2])||REGL.find(r=>r.S&&hypot(r.x-i.p[0],r.z-i.p[2])<r.R+8);if(s)home++;else{wild++;if(waterAt(i.p[0],i.p[2])!=null||rimDist(i.p[0],i.p[2])>-20||abs(i.p[1]-terrainH(i.p[0],i.p[2]))>.3)bad++;treesNear(i.p[0],i.p[2],t=>{if(hypot(t.x-i.p[0],t.z-i.p[2])<t.r)bad++})}}
+ for(const i of ITEMS){if(i.k=='stick'||i.id>=60000/* laid on a wagon, a table, a pickup's bed: 22e, 22f */)continue;const s=structAt(i.p[0],i.p[2])||REGL.find(r=>r.S&&hypot(r.x-i.p[0],r.z-i.p[2])<r.R+8);if(s)home++;else{wild++;if(waterAt(i.p[0],i.p[2])!=null||rimDist(i.p[0],i.p[2])>-20||abs(i.p[1]-terrainH(i.p[0],i.p[2]))>.3)bad++;treesNear(i.p[0],i.p[2],t=>{if(hypot(t.x-i.p[0],t.z-i.p[2])<t.r)bad++})}}
  const S=REGL.filter(r=>r.S),k={};for(const r of S)k[r.t]=(k[r.t]||0)+1;
  return JSON.stringify({...c,nb:S.length,k,wild,home,bad,ids:new Set(ITEMS.map(i=>i.id)).size==ITEMS.length,sum:ITEMS.reduce((a,i)=>(a*31+i.id*7+round(i.p[0]*10)+round(i.p[2]*10))%1e9,7)})})()`));
 const want = JSON.parse(E(`JSON.stringify(Object.fromEntries(Object.entries(AMT_G).map(([g,d])=>[g,AMT_X.map(x=>round(d.n*x))])))`)), G = Object.keys(want);
@@ -33,7 +33,8 @@ ok(E(`loadWorld('AMMO0',{map:1,...${JSON.stringify({...N(2), na: 0})}}),ITEMS.fi
 
 /* the same woods every time; a setup from before as it always was (fixed numbers from the game before this) */
 ok(count('SAME', {map: 3, ...N(3)}).sum == count('SAME', {map: 3, ...N(3)}).sum, 'the same seed and amounts: the same woods');
-const old = {OLD1: [{map: 1, obj: 1, amt: 1, ammo: 2}], OLD2: [{map: 2, obj: 3, amt: 3, ammo: 3}], OLD3: [{map: 4, obj: 0, amt: 0, ammo: 0}]}, OLDSUM = [-798348048, -448695674, -367292214];
+/* (the sums move when a release puts something new into every wood: the farms and the farmhouse, 2026-12-24) */
+const old = {OLD1: [{map: 1, obj: 1, amt: 1, ammo: 2}], OLD2: [{map: 2, obj: 3, amt: 3, ammo: 3}], OLD3: [{map: 4, obj: 0, amt: 0, ammo: 0}]}, OLDSUM = [-181363257, -44980878, -963284440];
 Object.entries(old).forEach(([s, [o]], i) => { const c = count(s, o); ok(c.sum == OLDSUM[i], `a setup from before makes the woods it always made (${s}: ${c.sum})`) });
 ok(E(`JSON.stringify(amtUp({map:2,amt:3,obj:0,ammo:1,hard:2}))`) == '{"map":2,"hard":2,"nb":1,"na":1,"nl":4,"ng":4,"nm":4,"nw":4}', 'a saved setup from before in the new amounts: ' + E(`JSON.stringify(amtUp({map:2,amt:3,obj:0,ammo:1,hard:2}))`));
 

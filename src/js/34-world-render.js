@@ -35,6 +35,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
   /* bridges (22b-spans) */
   const far_ = S => hypot(S.x - cam[0], S.z - cam[2]) > S.hl + 22;
   spanBatch(list, S => hypot(S.x - cam[0], S.z - cam[2]) < 190 && inFr(fr, S.x, S.y0, S.z, S.hl + 3), {}, far_);
+  if (HEAPS.length) { heapBatch(list, P => hypot(P.x - cam[0], P.z - cam[2]) < 130 && inFr(fr, P.x, P.y + .5, P.z, 7), {}); if (tp) heapBatch(list, P => hypot(P.x - tp[0], P.z - tp[2]) < 26, { ts: 1 }); if (!bk) heapBatch(list, P => hypot(P.x - sunFoc[0], P.z - sunFoc[2]) < 45, { sh: 1 }) }   /* what the creature broke (88g) */
   if (SPDEB.length) { debrisBatch(list, {}); if (tp) debrisBatch(list, { ts: 1 }) }
   if (tp) spanBatch(list, S => hypot(S.x - tp[0], S.z - tp[2]) < S.hl + 24, { ts: 1 }, () => 1);
   if (!bk) spanBatch(list, S => hypot(S.x - sunFoc[0], S.z - sunFoc[2]) < 50, { sh: 1 }, () => 1);

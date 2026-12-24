@@ -129,6 +129,7 @@ function monBash(m) {
 function bashHit(m) {
   const it = m.tool; if (!it) return;
   const k = it.k, H = monLocked(m, 3.1) || monTarget(m, 3.0, .35, m.yaw), f = dirOf(m.yaw), lf = [f[2], 0, -f[0]];
+  smashAt(m, madd(m.pos, f, 1.7), 1.2, k == 'boulder' ? 3 : 1.6, f[0], f[2], 5);
   /* the club sweeps like the claws (46c swipeStep): everyone standing in its arc in front is hit, the one it aimed at hardest */
   const V = H ? [H] : [];
   for (const o of hunters()) {
