@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="97c8eb03b0fe">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="01d070563dec">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -3564,7 +3564,7 @@ void main(){
   else if(M==22||M==23){/* the scarf: chunky knit in the bandana's colour */
    A=abs(uPal[7])*1.25;float kf=FD(1500.),kn=sin(vD.x*43.98+sin(vD.y*420.)*.9*kf)*.5*FD(420.)+.5,rw=mix(.5,smoothstep(.2,.8,fract(vD.y*140.+vD.x*2.)),kf);
    if(M==23){kn=.5;rw=.5;}A*=(.58+.5*kn)*(.82+.3*rw)*(.8+.4*f);g=vec3(kn-.5,rw-.5,0.)*.55+nz3(p*800.)*.35*FD(5000.);R=.98;sp=.01;tr=.2;}}
- else{/* the monster */int Mm=M;
+ else{/* the monster */int Mm=M;if(Mm==8&&length(vec3(abs(vR.x)-.044,vR.y-2.251,vR.z-.192))>.032)Mm=11;/* only its eyes glow: between a claw or a fang (11) and the skin (0) the numbers run through the eyes' (8), which lit a red band on every one (owner msg 168) */
   if(uSh>0.){vec3 q=vR*vec3(250.,70.,250.);q.x+=sin(vR.y*40.)*1.5;float n=v3(q)*.75+v3(vR*vec3(90.,30.,90.))*.45;if(n<.30+uSh*.62)discard;float cl=fb(vR*9.);A=mix(vec3(.030,.021,.015),vec3(.115,.082,.056),uSh*uSh)*(.5+1.*cl);A=mix(A,vec3(.17,.15,.13),smoothstep(.62,.8,cl)*.35*uSh);R=.55;sp=.06;ao=mix(.25,1.,uSh)*mix(.5,1.,vAO);tr=.35;g=nz3(q)*.9;gore=false;}
   else if(Mm==0){A=uPal[0]*.24;float f=fb(p*9.),f2=fb(p*34.),vn=abs(fb(p*vec3(13.,6.,13.)+2.)-.5);A=mix(A*.55,A*1.25,f);A=mix(A,vec3(.20,.09,.09),smoothstep(.05,.0,vn)*.5);A*=.65+.6*f2;A=mix(A,vec3(.07,.03,.025),smoothstep(.55,.9,1.-vAO)*.8);R=.42+.25*f2;sp=.09;g=nz3(p*60.)*.28+nz3(p*21.)*.35;tr=.15;float lim=smoothstep(.5,.1,p.y)+smoothstep(.7,.85,abs(p.x));A=mix(A,A*vec3(.35,.3,.3),clamp(lim,0.,1.)*.75);
    /* wet: the muzzle and lips glisten, the hide has a greasy sheen in patches */float wet=smoothstep(2.0,2.12,p.y)*smoothstep(.16,.3,p.z);float gr=smoothstep(.55,.8,fb(p*4.+7.));R=mix(R-.14*gr,.1,wet);sp=mix(sp+.08*gr,.4,wet);A*=1.-.25*wet;}
@@ -8177,12 +8177,12 @@ void main(){vec4 cA=texture(uC,v);vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=u
  bool sky=d>=1.;float F=sky?500.:L;
  /* standing water: black, and a mirror of what stands round it (31d) */
  if(cA.a>1.02&&!sky){float pd=min(cA.a-1.,1.);vec2 w=(texture(uNo,P.xz*.9+uTime*vec2(.07,.05)).rg-texture(uNo,P.xz*.9+.37-uTime*vec2(.05,.08)).rg)*(.02+.10*uPud);vec3 q=reflect(r,normalize(vec3(w.x,1.,w.y)));q.y=abs(q.y)+.004;
-  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*uSkM*mix(.22,1.2,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);op=clamp(op,0.,6.);if(sky)op*=.16;
+  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*uSkM*mix(.22,1.2,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);op=clamp(op,0.,6.);if(sky)op*=mix(.16,1.,uGf.y*uGf.y)/* in real fog the sky is gone too (uGf.y: how much of the land it covers) */;
  vec2 np=(uCam+r*min(F,16.)).xz*.02;float no=texture(uNo,np+uTime*.0012).r;op*=.55+.9*no;float T=exp(-op);vec3 fc=sky?uFC:mix(skyG(normalize(vec3(r.x,max(r.y,0.)*.4+.03,r.z))),uFC,.35);
  /* the dark at night (31-weather sets these): dim things fade into blackness past a few tens of metres, while anything a
     light falls on keeps reading from far; the haze over the ground is darker than the sky, so ridges and treetops stand
     out against it as silhouettes */
- if(!sky&&uFd2>0.){float lu=dot(c,vec3(.3,.5,.2));float k2=exp(-F*F*uFd2*(.7+.6*no));c*=mix(k2,1.,smoothstep(uLt.x,uLt.y,lu));fc*=1.-uFk;
+ if(!sky&&uFd2>0.){float lu=dot(c,vec3(.3,.5,.2));float k2=exp(-F*F*uFd2*(.7+.6*no));c*=mix(k2,1.,smoothstep(uLt.x,uLt.y,lu));fc*=(1.-uFk*(1.-uGf.y*uGf.y))*(1.+1.1*uGf.y*uGf.y)/* (fog is pale: it holds what light there is) */;
   /* the eye does not set itself for the whole picture at once: with a light in your hand the dark ground round it still
      shows (31-weather WX.nb). Dim things are lifted, bright ones hardly, and never past each other */
   c*=1.+(uGf.z*exp(-F*F*.0012)+uGf.w*exp(-F*F*.016))/(1.+lu/.0035);}
@@ -8594,14 +8594,14 @@ function wxApply(cam, dt) {
   WX.dim = 1 - (1 - (1 - m) * .62) * min(1, ak);/* the sky darkens with the cloud, and more on the darker settings */
   /* how far the dark lets things show without a light of their own: under a clear moon the forest dissolves past
      about 60 m; overcast, past about a dozen metres there is only black (measured: scripts/measure-dark.mjs) */
-  const R = lerp(lv.R[0], lv.R[1], m) * (1 - .4 * W.f);
+  const R = lerp(lv.R[0], lv.R[1], m) * (1 - .62 * W.f);
   WX.vis = R;
   WX.fd2 = k / (R * R);
   WX.fk = k * lerp(.72, .5, m);
   env.fd *= lerp(1, lerp(1.35, .9, m), k);
   /* ground fog lies in the hollows and over water (a thin layer of its own, 30-render uGf) and thickens the air a
      little; rain hangs as a haze. Fog is paler than the dark: it holds what light there is */
-  WX.gf = k * (.062 * smooth(0, .6, W.f) + .010 * W.r); WX.gc = smooth(.25, 1, W.f); env.fd *= 1 + k * (.55 * W.f + .45 * W.r);/* the banks: 31d */
+  WX.gf = k * (.15 * smooth(0, .6, W.f) + .010 * W.r); WX.gc = smooth(.25, 1, W.f); env.fd = env.fd * (1 + k * (.55 * W.f + .45 * W.r)) + k * .062 * smooth(.45, 1, W.f);/* a foggy night: the air itself, from the ground past the treetops, trunks at a dozen steps are ghosts and past thirty there is nothing (owner msg 162) *//* the banks: 31d */
   env.fogC = env.fogC.map(v => v * (1 + k * .9 * W.f));
   /* lightning, far off: the whole wood stands there for a blink (30-render lit() lights it from the moon's side, so the
      shadows are the moon's) */
@@ -8706,6 +8706,8 @@ const WX_KINDS = {
   over:    [.36, 0, .1, 0, 1],
   windy:   [.86, 0, 0, 0, .2],
   drizzle: [.32, .3, .2, 0, 1],
+  steady:  [.45, .62, .16, 0, 1],
+  haze:    [.12, 0, .84, 0, .55],
   rain:    [.55, .8, .12, 0, 1],
   storm:   [.95, 1, .06, 1, 1],
   fog:     [.07, 0, 1, 0, .55],
@@ -8720,25 +8722,25 @@ const WXN = {
 };
 const wxChoice = () => { const o = G.setup && G.setup.opt, v = o && +o.wx; return v > 0 && v < 5 ? v | 0 : 0 };
 
-/* which weather comes when: [kind, seconds] in order */
+/* which weather comes when: [kind, seconds] in order (owner msg 161). A weather that was chosen is there from the first second to
+   the last, only stronger and weaker. Changing: it starts as anything, and either stays or turns into something else about half
+   way or three quarters through; nine nights in ten bring rain, fog or a storm at some point. */
 function wxPlan(r, choice, len) {
-  const R = (a, b) => a + (b - a) * r(), pick = a => a[floor(r() * a.length)], k = clamp(len / 1200, .6, 1.5), out = [];
-  const quiet = () => [pick(['still', 'broken', 'broken', 'over', 'windy']), R(110, 230) * k];
-  const heavy = q => q == 'storm' ? [['over', 35], ['rain', R(45, 80)], ['storm', R(130, 240) * k], ['rain', R(50, 110)]]
-    : q == 'fog' ? [['still', R(30, 60)], ['fog', R(200, 340) * k]]
-    : [['drizzle', R(50, 100)], ['rain', R(130, 270) * k], ['drizzle', R(40, 90)]];
-  let t = 0; const add_ = L => { for (const s of L) { out.push(s); t += s[1] } };
-  if (choice == 1) while (t < len + 300) add_([[pick(['still', 'broken', 'still']), R(120, 260)]]);
-  else if (choice == 2) { add_([['over', 14]]); while (t < len + 300) add_([...heavy('rain'), [pick(['over', 'broken']), R(35, 75)]]) }
-  else if (choice == 3) { add_([['over', 12]]); while (t < len + 300) add_([['rain', R(30, 60)], ['storm', R(150, 280)], ['rain', R(60, 120)]]) }
-  else if (choice == 4) while (t < len + 300) add_([['fog', R(220, 380)], ['still', R(40, 80)]]);
-  else {
-    /* changing: about half the nights have no heavy weather at all; a storm is rare */
-    const q = r(), H = q < .5 ? null : q < .8 ? 'rain' : q < .92 ? 'fog' : 'storm';
-    if (H && r() < .35) add_([[pick(['over', 'windy', 'broken']), R(45, 90)], ...heavy(H)]);
-    else { add_([quiet()]); if (H) add_(heavy(H)) }
-    while (t < len + 300) { add_([quiet()]); if (H && r() < .3) add_(heavy(r() < .7 ? 'rain' : 'fog')) }
-  }
+  const R = (a, b) => a + (b - a) * r(), pick = a => a[floor(r() * a.length)], out = [], end = len + 300;
+  let t = 0; const add_ = (k, s) => { out.push([k, s]); t += s };
+  const fair = () => pick(['still', 'broken', 'broken', 'over', 'windy']);
+  if (choice) { const K = [0, ['still', 'broken'], ['rain', 'steady'], ['storm'], ['fog', 'haze']][choice]; let i = floor(r() * K.length); while (t < end) add_(K[i++ % K.length], R(110, 260)); return out }
+  /* what comes first, and what it turns into */
+  const heavy = no => { const q = r(), k = q < .56 ? 'rain' : q < .9 ? 'fog' : 'storm'; return k == no ? (k == 'rain' ? 'fog' : 'rain') : k };
+  const none = r() < .1, first = none || r() < .4 ? fair() : heavy(), dry = !/rain|fog|storm/.test(first);
+  const then = none ? fair() : dry ? heavy() : r() < .3 ? first : r() < .45 ? fair() : heavy(first);
+  /* (a turn takes about a minute: the wind and the clouds first, then drops, then rain) */
+  const turn = (a, b) => { if (b == 'storm') { if (a != 'rain') add_('rain', R(50, 80)) } else if (a == 'storm' && b != 'rain') add_('rain', 45); else if (b == 'rain' && a != 'storm' || a == 'rain' && b != 'storm') add_('drizzle', R(35, 60)) };
+  const at = len * pick([R(.42, .56), R(.66, .78)]);
+  if (then == first) { while (t < end) add_(first, 240); return out }
+  add_(first, at); turn(first, then);
+  if (WXN.per) { /* an endless night goes round: back to how it began before the table starts again */ add_(then, max(60, len - 110 - t)); turn(then, first); add_(first, end) }
+  else while (t < end) add_(then, 240);
   return out;
 }
 /* the whole night's table */
@@ -8746,12 +8748,12 @@ function wxNight(seed, len, choice) {
   const r = rng(codeSeed(String(seed) + 'weather')), R = (a, b) => a + (b - a) * r();
   const L = min(isFinite(len) && len > 0 ? len : 900, WX_MAX), n = WXN.n = ceil((L + 300) / WXT) + 1, T = WXN.T = new Float32Array(n * WXK);
   WXN.choice = choice; WXN.nowT = null; WXN.per = len > WX_MAX ? L : 0;
-  const P = wxPlan(r, choice, L), at = []; let t = 0; for (const s of P) { at.push(t); t += s[1] }
+  const P = wxPlan(r, choice, L), wetK = choice == 2 || choice == 3, at = []; let t = 0; for (const s of P) { at.push(t); t += s[1] }
   WXN.seg = P.map((s, i) => ({k: s[0], a: at[i], b: at[i] + s[1]}));
   /* a kind's value at time t, blended over 2h seconds at each change, led by `lead` seconds: the wind picks up and the
      clouds thicken before the first drops */
   const val = (c, t, lead, h) => { let v = WX_KINDS[P[0][0]][c]; for (let i = 1; i < P.length; i++) { const q = at[i] - lead; if (t < q - h) break; v = lerp(v, WX_KINDS[P[i][0]][c], smooth(q - h, q + h, t)) } return v };
-  const s1 = R(0, 99), dawn = t => WXN.per ? 0 : smooth(L * .925, L * .965, t);
+  const s1 = R(0, 99), dawn = t => WXN.per || wetK/* chosen rain rains to the very end */ ? 0 : smooth(L * .925, L * .965, t);
   for (let i = 0; i < n; i++) {
     const t = i * WXT, o = i * WXK, d = dawn(t), slow = noise1(t / 41 + s1), quick = noise1(t / 13 + s1 * 3);
     T[o] = min(1, val(0, t, 28, 22) * (.8 + .4 * slow)) * (1 - .4 * d);
@@ -8761,7 +8763,7 @@ function wxNight(seed, len, choice) {
     T[o + 5] = max(val(4, t, 46, 18), val(4, t, -26, 18));/* the deck closes before the first drops and opens after the last */
   }
   /* the calm spells: once or twice in most nights, 40-120 s, where it is not raining if there is such a place */
-  WXN.calm = []; const k = r(), nc = k < .1 ? 0 : L > 540 && k > .5 ? 2 : 1;
+  WXN.calm = []; const k = r(), nc = k < .1 || wetK/* (a calm spell would stop it) */ ? 0 : L > 540 && k > .5 ? 2 : 1;
   for (let c = 0; c < nc; c++) {
     let best = null, bs = 1e9;
     for (let j = 0; j < 18; j++) {
@@ -8774,7 +8776,7 @@ function wxNight(seed, len, choice) {
   }
   /* and short silences for no reason at all, so nobody can be sure what a silence means */
   WXN.hush = []; for (let t = R(60, 200); t < L; t += R(140, 420)) WXN.hush.push({a: t, b: t + R(12, 28)});
-  let wet = 0, ph = 0;
+  let wet = smooth(0, .55, T[1])/* (rain that was there before you were) */, ph = 0;
   for (let i = 0; i < n; i++) {
     const t = i * WXT, o = i * WXK; let calm = 0, hush = 0;
     for (const c of WXN.calm) { calm = max(calm, smooth(c.a, c.a + 14, t) * (1 - smooth(c.b - 4, c.b + 12, t))); hush = max(hush, smooth(c.a - 12, c.a + 12, t) * (1 - smooth(c.b, c.b + 22, t))) }
@@ -8861,7 +8863,7 @@ function wxEar(p) {
 /* thunder rolling over right now (0..1) */
 function wxThunder(t = G.t || 0) { let v = 0; for (const b of WXN.bolts) { const q = t - b.t - b.d / 340; if (q > 0 && q < 5) v = max(v, b.k * smooth(0, .15, q) * (1 - smooth(1.5, 5, q))) } return v }
 /* how far an eye reaches, times its usual reach: fog, and a little in heavy rain */
-function wxSee() { const W = wxAt(); return (1 - .55 * smooth(.12, 1, W.f)) * (1 - .2 * W.r) }
+function wxSee() { const W = wxAt(); return (1 - .72 * smooth(.12, 1, W.f)) * (1 - .2 * W.r) }
 /* how well heat shows: rain cools and hides it a little, fog too */
 function wxHeat() { const W = wxAt(); return (1 - .28 * W.r) * (1 - .22 * smooth(.2, 1, W.f)) }
 /* insects and frogs near a listener: silent in a hush, in rain, and round a monster (0 singing .. 1 silent) */
@@ -19040,8 +19042,8 @@ function huntAI(e, A, I, face, scan) {
     if (dist2(A.hs_.p, e.pos) < 6 || G.t - A.hs_.at > 40) { const a = random() * TAU, r = 10 + random() * 25; A.hs_ = {t: hk.t, p: [hk.p[0] + cos(a) * r, hk.p[1], hk.p[2] + sin(a) * r], at: G.t} }
     p = A.hs_.p;
   } else {
-    if (!A.sw || dist2(A.sw.p, e.pos) < 8 || G.t - A.sw.at > 70) { const a = random() * TAU, r = 40 + random() * clamp(WR * .3, 120, 260); A.sw = {p: [cos(a) * r, 0, sin(a) * r], at: G.t} }
-    p = A.sw.p; why = 'sweep';
+    if (!A.hw_ || dist2(A.hw_.p, e.pos) < 8 || G.t - A.hw_.at > 70) { const a = random() * TAU, r = 40 + random() * clamp(WR * .3, 120, 260); A.hw_ = {p: [cos(a) * r, 0, sin(a) * r], at: G.t} }
+    p = A.hw_.p; why = 'sweep';
   }
   const d = dist2(p, e.pos), q = d > 12 ? [p[0] + cos(o) * 4, p[1], p[2] + sin(o) * 4] : p;
   A.why = why; go(e, I, [q[0], terrainH(q[0], q[2]), q[2]], d > 35 && e.en > 35, 1.2);
@@ -20623,7 +20625,7 @@ function draw(dt){const me=G.me;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me
  if(G.phase=='menu'||G.phase=='res'||G.phase=='cut'||G.phase=='rise'){const v=stageCam(dt);cam=v.cam;D=v.D;fov=v.fov;foc=v.foc;fade=v.fade??1}/* 92-cutscenes.js */
  else{const q=clamp(G.t/G.len);const dn=smooth(.955,1,q);let e=me;if(!e||!alive(e))e=specOf();foc=e;setEnv(1-dn*.8,lerp(-.12,HZ+.03,dn),dn>0);if(me&&!alive(me)&&(me.deadT||0)>2&&!rimOver(me.pos))env.ex*=1+1.1*smooth(2,4,me.deadT);
   [cam,D]=camFor(e,dt);fov=e.mon?lerp(.72,.82,e.rig.quad):lerp(S.fp?.74:.66,S.fp?.56:.5,CAMV.ai||0)+.05*smooth(3,5.5,e.rig.sp);
-  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=me.eye}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):me.life,low=smooth(48,8,lf);post.hurt=clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));post.tir=me.tired?1:smooth(45,5,me.en)*.7;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz,low*.75)*(.25+.75*S.shake);fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=me.nvg?1:0;if(me.nvg)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */{const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
+  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=me.eye}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):me.life,low=smooth(48,8,lf);post.hurt=clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));/* dead: whoever looks at their own body sees it clearly, no swaying, no blur, no panting (owner msg 161) */const gone=alive(me)?1:smooth(1.4,.2,me.deadT||0);post.tir=(me.tired?1:smooth(45,5,me.en)*.7)*gone;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz??0,low*.75)*(.25+.75*S.shake)*gone;fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=me.nvg?1:0;if(me.nvg)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */{const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
   if(G.winner)fade=smooth(6000,3200,performance.now()-G.endAt)*.82+.18;if(G.inAt)fade*=smooth(0,1600,performance.now()-G.inAt);
   /* under water: murk, darkness closing in as the breath runs out (48-water-look) */waterView(e,cam,D,post,dt)}
  }catch(x){oops('camera',x);if(!(cam||CAMV.pos)||!(D||CAMV.D))return;cam=cam||CAMV.pos;D=D||CAMV.D}
@@ -21735,7 +21737,7 @@ $('ldR').onclick=()=>reloadIn();
 function landOf(o){if(!o)return 1;if(amtOn(o))return[0,0,1,2,2][amtLv(o,'nb')];if(o.land!=null)return clamp(+o.land|0,0,2);return[0,1,2,2][clamp(+(o.obj??1)|0,0,3)]}
 const objOf=o=>!o?1:o.land!=null?[0,1,3][clamp(+o.land|0,0,2)]:clamp(+(o.obj??1)|0,0,3),mapOf=o=>clamp(+((o&&o.map)??1)|0,0,4);
 function loadWorld(code,opt){G.worldCode=code;for(const c of chunks.values())if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(opt),mapOf(opt),objOf(opt),amtOn(opt)?amtLv(opt,'nb'):null);applyOpts(opt);gearItems(opt);/* single things to find switched off in Advanced options */if(opt&&opt.items)ITEMS=ITEMS.filter(i=>opt.items[i.k]!==false);amountItems(opt);/* how much of each (39c) */findHorizon(terrainH(6,1)+2.2);buildFar();G.items=ITEMS;G.blood=[];G.gibs=[];FX.parts=[];G.warm=1;sunC=[0,-1e9,0]}
-function startMatch(s,full){loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host/* bots only: nobody plays a real person but themselves (94c-leave) */;let e;if(d.mon){const a=s.a+(mi++?2.4:0),r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1);else if(!d.ai&&!(s.opt&&s.opt.mnv===false)){/* a player's monster starts the night with its night sight on (owner, message 84: on by default; Q turns it off) */e.pow=1;e.eye=1}}else{const o=(hi-(nh-1)/2);const x=-4.2-abs(o)*.35-(hi%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);headOf(e.ap);giveStartKit(e,s.opt)}e.away=!!d.away;e.left=d.left?1:0;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
+function startMatch(s,full){loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;/* who stands where in the line: shuffled by the night's seed, the same on every device (owner msg 162; whoever played was always at its right end) */const LN=[...Array(nh).keys()],lr=rng(codeSeed(String(s.seed||s.mid)+(s.mid||'')+'line'));for(let i=nh-1;i>0;i--){const j=floor(lr()*(i+1));[LN[i],LN[j]]=[LN[j],LN[i]]}let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host/* bots only: nobody plays a real person but themselves (94c-leave) */;let e;if(d.mon){const a=s.a+(mi++?2.4:0),r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1);else if(!d.ai&&!(s.opt&&s.opt.mnv===false)){/* a player's monster starts the night with its night sight on (owner, message 84: on by default; Q turns it off) */e.pow=1;e.eye=1}}else{const li=LN[hi],o=(li-(nh-1)/2);const x=-4.2-abs(o)*.35-(li%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);headOf(e.ap);giveStartKit(e,s.opt)}e.away=!!d.away;e.left=d.left?1:0;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
  /* the night's mode: the monsters' far start, the plan of tasks (55-modes) */modeStart(s);Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;IN.st=0;IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid,code:s.code});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;nsReset(full);if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
 function togglePause(v){if(!playing())return;paused=v??!paused;$('pause').hidden=!paused;$('set').hidden=true;$('hud').hidden=paused;$('touch').hidden=paused||!TOUCH;$('pz').hidden=paused||!TOUCH;if(paused)$('how').hidden=true;IN.d={};IN.mx=IN.my=0;if(paused){document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();G.hadLock=0;$('pt').textContent='The night goes on';$('pinfo').textContent=modePause()+' Nothing stops while you are in here.';pauseCode()}else{if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}if(paused&&DEV!='touch')setTimeout(()=>$('bRes').focus({preventScroll:true}),30)}
 $('pz').onclick=()=>togglePause();$('bRes').onclick=()=>togglePause(false);$('bSet').onclick=()=>{$('pause').hidden=true;openSet('game')};$('bHowP').onclick=()=>openHow(0);$('bQuit').onclick=()=>askLeave();$('bFrP').onclick=()=>frOpen();
@@ -27461,7 +27463,7 @@ function chatSend(text) {
   return '';
 }
 const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
-  fast: 'Slow down a little.', dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
+  dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
   if (m.from == 'server') {
     const l = CHAT.L.find(l => l.n == m.n && l.me); if (!l) return;
@@ -27921,7 +27923,7 @@ Net.on.dm = m => {
   if (m.op == 'msg') { dmGot(m); return }
   if (m.op == 'send') {
     for (const id in DM.T) { const l = DM.T[id].find(l => l.n == m.n && l.me); if (!l) continue;
-      if (m.ok) { l.st = m.live ? 'ok' : 'wait'; l.mid = m.mid; l.err = '' } else { l.st = 'err'; l.err = m.err == 'friend' ? 'Not sent: you are not friends any more.' : m.err == 'fast' ? 'Slow down a little.' : m.err == 'big' ? 'Too long.' : 'Not sent.' }
+      if (m.ok) { l.st = m.live ? 'ok' : 'wait'; l.mid = m.mid; l.err = '' } else { l.st = 'err'; l.err = m.err == 'friend' ? 'Not sent: you are not friends any more.' : m.err == 'big' ? 'Too long.' : 'Not sent.' }
       dmSave(id); }
     chatChanged(); return;
   }
@@ -27939,6 +27941,16 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23m', date: '2026-12-23', title: 'Weather you can count on', items: [
+    'Pick rain, a storm or fog and it is there from the first second to the last.',
+    'Changing weather starts as anything and may turn half way through. Most nights bring rain, fog or a storm.',
+    'Fog is real fog now: past a few trees there is nothing. The monster sees less in it too.',
+    'After you die you see your own body clearly, without the blur and the swaying.',
+    'With its sight on, only the eyes of the monster glow now, not its claws.',
+    'Fixed: in Hunt the monster, a teammate who had followed you could stand still for the rest of the night.',
+    'You stand somewhere else in the line every night.',
+    'The same chat message again and again stays unsent.'
+  ]},
   {id: '2026-12-23l', date: '2026-12-23', title: 'Your phone and your computer, each their own way', items: [
     'Fixed: signing in on a phone after playing with a controller left the phone with nothing that worked. Touch always works now.',
     'Each device keeps its own controls, screen, sound and pick-up notes. Your name, your person and how you play come along.',
@@ -29782,7 +29794,7 @@ const PH_CRACK = `<svg class="phx" viewBox="0 0 172 192" preserveAspectRatio="no
   R.innerHTML = '<div class="phm" id="phM"><div class="phb" id="phB"><canvas class="phv" id="phV" aria-hidden="true"></canvas><i class="phled"></i>' +
     '<div class="phs" id="phS"><div class="phst"><i class="phsig" id="phSig"><b></b><b></b><b></b><b></b></i><span class="phop">GRIMNET</span><span id="phClk">21:00</span><i class="phbat"><b></b><b></b></i></div>' +
     '<div class="phh" id="phH">Messages</div><button type="button" class="phw" id="phW" hidden></button><div class="phl" id="phL" role="log" aria-live="polite" aria-label="Game chat"></div><ol class="phq" id="phQ" hidden></ol>' +
-    '<form class="phc" id="phC" autocomplete="off"><textarea id="phI" rows="1" maxlength="' + CHAT_MAX + '" enterkeyhint="send" spellcheck="true" aria-label="Write a message to everyone in this game"></textarea><span class="phn" id="phN"></span></form>' +
+    '<form class="phc" id="phC" autocomplete="off"><textarea id="phI" rows="1" maxlength="' + CHAT_MAX + '" enterkeyhint="send" spellcheck="true" aria-label="Write a message to everyone in this game"></textarea></form>' +
     '<div class="phsk"><button type="button" id="phK1">Back</button><button type="button" id="phK2">Write</button></div>' + PH_CRACK + '<i class="phgl"></i></div>' +
     '</div></div>';
   /* just before the touch controls, lifted (z-index) over them (social3-phone.css) */
@@ -29897,7 +29909,6 @@ function phDraw() {
   const typing = PH.st == 'type', v = $('phI').value;
   $('phC').classList.toggle('on', typing);
   $('phI').placeholder = typing ? 'Write a message' : DEV == 'touch' ? 'Tap to write' : 'Press ' + keyName(chatKey()) + ' to write';
-  $('phN').textContent = typing ? Array.from(v).length + '/' + CHAT_MAX : '';
   if (PH.fitV != v + '|' + typing) { PH.fitV = v + '|' + typing; phFit() }
   const pn = DEV == 'pad' ? i => padName(i) + ' ' : () => '';   // on a controller, which button does it
   $('phK1').textContent = pn(1) + (th ? 'Back' : 'Close');

@@ -181,14 +181,16 @@ function wxApply(cam, dt) {
   WX.dim = 1 - (1 - (1 - m) * .62) * min(1, ak);/* the sky darkens with the cloud, and more on the darker settings */
   /* how far the dark lets things show without a light of their own: under a clear moon the forest dissolves past
      about 60 m; overcast, past about a dozen metres there is only black (measured: scripts/measure-dark.mjs) */
-  const R = lerp(lv.R[0], lv.R[1], m) * (1 - .4 * W.f);
+  const R = lerp(lv.R[0], lv.R[1], m) * (1 - .62 * W.f);
   WX.vis = R;
   WX.fd2 = k / (R * R);
   WX.fk = k * lerp(.72, .5, m);
   env.fd *= lerp(1, lerp(1.35, .9, m), k);
   /* ground fog lies in the hollows and over water (a thin layer of its own, 30-render uGf) and thickens the air a
-     little. Fog is paler than the dark: it holds what light there is. Rain is in the air by itself: 31f */
-  WX.gf = k * (.062 * smooth(0, .6, W.f));/* on Low a thin mist gives way to the rain in front of it (they would each take looks) */ if (Q === QUAL.low && WX.gf < .012 && W.r > .05) WX.gf = 0; WX.gc = smooth(.25, 1, W.f); env.fd *= 1 + k * (.55 * W.f + .1 * W.r);/* the banks: 31d */
+     little. Fog is paler than the dark: it holds what light there is. Rain is in the air by itself (31f), and beats a thin
+     mist down */
+  WX.gf = k * .15 * smooth(0, .6, W.f) * (1 - .5 * W.r * (1 - W.f)); if (Q === QUAL.low && WX.gf < .02 && W.r > .25) WX.gf = 0;/* (on Low the two would each take looks) */
+  WX.gc = smooth(.25, 1, W.f); env.fd = env.fd * (1 + k * (.55 * W.f + .1 * W.r)) + k * .062 * smooth(.45, 1, W.f);/* a foggy night: the air itself, from the ground past the treetops, trunks at a dozen steps are ghosts and past thirty there is nothing (owner msg 162) *//* the banks: 31d */
   env.fogC = env.fogC.map(v => v * (1 + k * .9 * W.f));
   /* lightning, far off: the whole wood stands there for a blink (30-render lit() lights it from the moon's side, so the
      shadows are the moon's) */

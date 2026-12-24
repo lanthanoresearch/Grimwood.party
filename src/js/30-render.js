@@ -178,12 +178,12 @@ void main(){vec4 cA=texture(uC,v);vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=u
  bool sky=d>=1.;float F=sky?500.:L;
  /* standing water: black, and a mirror of what stands round it (31d) */
  if(cA.a>1.02&&!sky){float pd=min(cA.a-1.,1.);vec2 w=(texture(uNo,P.xz*.9+uTime*vec2(.07,.05)).rg-texture(uNo,P.xz*.9+.37-uTime*vec2(.05,.08)).rg)*(.02+.10*uPud);vec3 q=reflect(r,normalize(vec3(w.x,1.,w.y)));q.y=abs(q.y)+.004;
-  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*uSkM*mix(.22,1.2,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);op=clamp(op,0.,6.);if(sky)op*=.16;
+  float fr=.03+.97*pow(1.-clamp(-r.y,0.,1.),5.);vec3 sk=skyG(q)*uSkM*mix(.22,1.2,smoothstep(.08,.55,q.y));c+=pd*fr*mirror(P+vec3(0.,.02,0.),normalize(q),jit,sk);}float y0=uCam.y-uFy,hs=16.;float ry=abs(r.y)<1e-3?1e-3:r.y;float op=uFd*exp(-clamp(y0/hs,-2.5,6.))*(1.-exp(-clamp(F*ry/hs,-30.,30.)))/(ry/hs);op=clamp(op,0.,6.);if(sky)op*=mix(.16,1.,uGf.y*uGf.y)/* in real fog the sky is gone too (uGf.y: how much of the land it covers) */;
  vec2 np=(uCam+r*min(F,16.)).xz*.02;float no=texture(uNo,np+uTime*.0012).r;op*=.55+.9*no;float T=exp(-op);vec3 fc=sky?uFC:mix(skyG(normalize(vec3(r.x,max(r.y,0.)*.4+.03,r.z))),uFC,.35);
  /* the dark at night (31-weather sets these): dim things fade into blackness past a few tens of metres, while anything a
     light falls on keeps reading from far; the haze over the ground is darker than the sky, so ridges and treetops stand
     out against it as silhouettes */
- if(!sky&&uFd2>0.){float lu=dot(c,vec3(.3,.5,.2));float k2=exp(-F*F*uFd2*(.7+.6*no));c*=mix(k2,1.,smoothstep(uLt.x,uLt.y,lu));fc*=1.-uFk;
+ if(!sky&&uFd2>0.){float lu=dot(c,vec3(.3,.5,.2));float k2=exp(-F*F*uFd2*(.7+.6*no));c*=mix(k2,1.,smoothstep(uLt.x,uLt.y,lu));fc*=(1.-uFk*(1.-uGf.y*uGf.y))*(1.+1.1*uGf.y*uGf.y)/* (fog is pale: it holds what light there is) */;
   /* the eye does not set itself for the whole picture at once: with a light in your hand the dark ground round it still
      shows (31-weather WX.nb). Dim things are lifted, bright ones hardly, and never past each other */
   c*=1.+(uGf.z*exp(-F*F*.0012)+uGf.w*exp(-F*F*.016))/(1.+lu/.0035);}
