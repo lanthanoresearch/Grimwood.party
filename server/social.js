@@ -373,6 +373,18 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     }
     a.toks[H(m.tok)] = Date.now(); bind(ws, a);
     if (op == 'me') return reply({ok: 1, me: meOf(a)});
+    /* one night at a time (owner msg 149): the device that goes into a night last plays on, the account's other one is told.
+       again: this page only had its connection back, so whoever plays by then stays. The same page's older, dead
+       connection (same page id) is never 'another device'. */
+    if (op == 'play') {
+      if (!m.on) { ws.night = 0; return; }
+      if (!allow('play:' + a.id, 60, 60e3)) return;
+      const L = [...(socks.get(a.id) || [])].filter(c => c !== ws && c.night && c.readyState === 1 && c.id !== ws.id);
+      if (m.again && L.length) { ws.night = 0; return reply({other: 1}); }
+      ws.night = 1;
+      for (const c of L) { c.night = 0; send(c, {t: 'acct', from: 'server', op: 'play', other: 1}); }
+      return;
+    }
     if (op == 'age') { const r = setAge(a, m); for (const c of socks.get(a.id) || []) if (c !== ws) send(c, {t: 'acct', from: 'server', op: 'age', ...r}); return reply(r); }
     if (op == 'save') {
       const old = a.name, oldAp = JSON.stringify(a.ap || null);

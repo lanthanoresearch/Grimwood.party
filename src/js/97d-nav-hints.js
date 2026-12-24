@@ -16,7 +16,7 @@ function navHintList() {
   const T = navTop(), a = document.activeElement; if (!T || !T.list.length) return [];
   const H = [], N = navTabs(), deep = navDeep() || T.screen.id == 'pause' || T.root != T.screen;
   H.push([[0], navText(a) ? 'Write' : a && a.type == 'range' ? '' : 'Select']);
-  if (deep) H.push([[1], 'Back']);
+  if (deep && !DLG.on?.o.two) H.push([[1], 'Back']);
   if (N[0]) H.push([[4, 5], 'Tabs']); if (N[1]) H.push([[6, 7], 'Parts']);
   /* a long page: Start goes to the button it is for */
   const g = T.list.length > 12 && T.list.find(e => e.matches('.big')); if (g && g !== a && g.textContent.length < 24) H.push([[9], g.textContent.trim()]);
