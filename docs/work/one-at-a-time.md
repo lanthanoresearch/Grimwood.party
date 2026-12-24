@@ -14,6 +14,9 @@ Glitches the owner found come first (180), grouped so that one update does one t
    the monster may see through things.
 3. **The attack dot** (180): the dot is where the attack goes. In third person, with the monster facing the camera or aside,
    it must still make sense; a monster attacks what is in front of it, and what it can hit is what the dot says.
+2b. **Nothing despawns** (184): limbs, heads, bodies, blood and dropped things stay for the whole night if the game can carry
+   them (the limbs gone after coming back are fixed in 1). **Animals** (184): check they are really in the game and seen;
+   meetings now and then, a fright, not common or predictable.
 3a. **Young players** (182, 183; young-players.md): at the start only "are you 18 or older?"; under 18 is locked to no chat of
    any kind, family friendly and less gore, with nothing on screen showing what is missing; a parent code; account reset the
    only other way out. Before the extra gore. (The blood-and-gore notice of 178 is dropped: 183.)
