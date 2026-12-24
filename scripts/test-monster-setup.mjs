@@ -29,23 +29,10 @@ await tap('sLen', 2); ok(await E(`!$('wakeH').hidden&&castNight().setup.wake==60
 await tap('sWake', 30); await tap('sLen', 20); ok(await on('sWake') == '30', 'a wait chosen for the short night stays');
 await tap('sMode', 'classic'); ok((await row('sWake')).length == 5 && await E(`$('wakeH').hidden`), 'without a length every wait is there');
 
-/* ---------- the amounts: Custom ---------- */
-const all = '1,2,3,4,x';
-ok((await row('sAll')).join() == all && await on('sAll') == '2', 'Few, Normal, Many, A lot and Custom are there from the start');
-await tap('sAll', 'x'); await p.waitForTimeout(60);
-ok(await E(`!$('adv').hidden&&$('amtsec').getBoundingClientRect().top>=0&&$('amtsec').getBoundingClientRect().top<innerHeight*.5&&$('amtsec').contains(document.activeElement)`), 'with no mix yet Custom opens the amounts', await J(`[$('adv').hidden,$('amtsec').getBoundingClientRect().top,document.activeElement.id]`)); await shot('custom-opens');
-await tap('s_nw', 4); await tap('s_nb', 1); await p.keyboard.press('Escape'); await p.waitForTimeout(50);
-ok(await E(`$('adv').hidden&&document.activeElement.parentNode.id=='sAll'`), 'Escape goes back to the button, and no further', await J(`document.activeElement.outerHTML.slice(0,90)`));
-const mix = await J(`AMTS.map(([k])=>SET.opt[k])`); ok(await on('sAll') == 'x', 'a mix of your own: Custom is chosen (' + mix + ')'); await shot('custom');
-for (const v of [1, 2, 3, 4]) {
-  await tap('sAll', v); ok((await row('sAll')).join() == all && await on('sAll') == v && (await J(`AMTS.map(([k])=>SET.opt[k])`)).every(x => x == v), 'another amount: everything is that much, and Custom is still there');
-  await tap('sAll', 'x'); ok((await J(`AMTS.map(([k])=>SET.opt[k])`)).join() == mix.join() && await E(`$('adv').hidden`), '  and Custom brings the same mix back');
-}
-await tap('sAll', 3); await E(`presetSave('mine');presetLoad(presets()[0]);0`); await E(`Object.assign(SET,JSON.parse(localStorage.getItem('gw_lobby')||'{}'));0`); await tap('sAll', 'x');
-ok((await J(`AMTS.map(([k])=>SET.opt[k])`)).join() == mix.join(), 'also after a saved setup and a fresh page');
+/* (the amounts and Custom: test-own-amounts) */
 /* no tap in a row of choices makes one of that row appear or vanish */
 const rows = await J(`[...document.querySelectorAll('#hostOnly .tl[id]')].map(e=>e.id)`); let odd = [];
-for (const r of rows) for (const v of await row(r)) { const a = (await row(r)).join(); await E(`$('${r}').querySelector('[data-v="${v}"]').click();$('adv').hidden=true;0`); const c = (await row(r)).join(); if (c && a != c) odd.push(r + ' ' + v + ': ' + a + ' > ' + c) }
+for (const r of rows) for (const v of await row(r)) { const a = (await row(r)).join(); await E(`$('${r}').querySelector('[data-v="${v}"]').click();$('adv').hidden=true;dlgClose(true);0`); const c = (await row(r)).join(); if (c && a != c) odd.push(r + ' ' + v + ': ' + a + ' > ' + c) }
 ok(!odd.length, 'no tap in a row makes a choice of that row come or go (' + rows.join(', ') + ')', odd);
 /* ---------- how many monsters ---------- */
 await E(`$('adv').hidden=true;SET.who='rand';SET.pick=[];lobbyUI();0`);

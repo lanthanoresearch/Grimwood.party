@@ -17,8 +17,8 @@ const MAP_TYPES = [['Deep Forest', 'Forest everywhere. Only paths and rivers bre
 /* how much of everything (39c-amounts): a row for each amount under Advanced options, one for all of them beside the map */
 for (const [k, n] of AMTS) { const f = el('div', 'f'), g = el('div', 'seg'); g.id = 's_' + k; g.setAttribute('role', 'group'); g.setAttribute('aria-label', n); AMT_N.forEach((t, v) => { const b = el('button', null, t); b.dataset.v = v; g.append(b) }); f.append(el('span', null, n), g); $('amts').append(f) }
 const amtAll = o => { const v = amtLv(o, 'nb'); return v && AMTS.every(([k]) => amtLv(o, k) == v) ? v : 'x' };
-/* a mix of the player's own (SET.mix) is kept while Few, Normal, Many or A lot is chosen, and Custom brings it back:
-   called before the amounts change */
+/* a mix of the player's own (SET.mix) is kept while Few, Normal, Many or A lot is chosen, and Custom has it again
+   (94i-own-amounts): called before a ready-made amount is taken, and after one of the six has changed */
 function mixKeep() { const o = amtUp({...SET.opt}); if (amtAll(o) == 'x') SET.mix = Object.fromEntries(AMTS.map(([k]) => [k, o[k]])) }
 const GAME_MAX = 12, MON_MAX = 3;                            // people in one game, and monsters among them
 const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, wx: 0, tough: 1, kit: 0}};
@@ -296,7 +296,7 @@ function lobbyUI() {
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = nightOf(myName()) }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
   for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', who], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sKit', o.kit | 0], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sWx', o.wx | 0], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
-  { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); pressed('sAll', v) }
+  { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); pressed('sAll', v) } mixUI(o);
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
@@ -406,12 +406,10 @@ $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if 
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sLast', 'last'], ['sGoals', 'goals'], ['sFlares', 'flares'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !(k == 'mon' && v == '0' && modeOf(SET).one)) { SET[k] = +v; if (k == 'mon' && SET.mon) SET.pick = SET.pick.slice(-SET.mon); svL() } };
 $('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { if (LB.solo) SET.soloWho = v; else SET.who = v; svL() } };
-for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { if (i.startsWith('s_')) mixKeep(); SET.opt = {...SET.opt, [k]: +v}; svL() } };
+for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; if (i.startsWith('s_')) mixKeep(); svL() } };
 $('sAll').onclick = e => {
   const v = segV(e); if (!v || !LB.host) return;
-  const was = amtAll(amtUp({...SET.opt}));
-  /* Custom: the mix there was; with none yet, or on it already, the six amounts themselves */
-  if (v == 'x') { if (was != 'x' && SET.mix) { SET.opt = {...SET.opt, ...Object.fromEntries(AMTS.map(([k]) => [k, amtLv(SET.mix, k)]))}; svL() } else openAdv('amtsec'); return }
+  if (v == 'x') { amtPop(); return }   // Custom: the six amounts in a pop-up (94i-own-amounts)
   mixKeep(); SET.opt = {...SET.opt}; for (const [k] of AMTS) SET.opt[k] = +v; svL();
 };
 $('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host) { SET.open = v == '1'; svL() } };

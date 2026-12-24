@@ -8,6 +8,7 @@
 const NEWS = [
   {id: '2026-12-24q', date: '2026-12-24', title: 'Set it up your way', items: [
     'Setting up a game is easier to read: every part is its own card that says what you chose. On a phone, tap one to open it.',
+    'Custom amounts of things: always there as the last choice, set in a pop-up, and never forgotten when you pick another one.',
     'No monster, one, two or three of them. And it never sleeps longer than half the night.'
   ]},
   {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
