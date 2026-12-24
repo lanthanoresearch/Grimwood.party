@@ -133,6 +133,7 @@ function giveStartKit(e, opt) {
   else if (k != 'none') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
   headPicks(A).forEach((hk, i) => e[HEADK[hk]] = {id: id + 2 + i, k: hk});
   const so = BELT_KIT[A.so | 0]; if (so && !off(so)) e.pk[so] = 1;
+  gunKit(e, o, id);
   flareKit(e, o);   // 54c
   refreshHold(e);
 }
@@ -159,7 +160,7 @@ const ammoOf = o => amtOn(o) ? amtLv(o, 'na') ? 2 : 0 : clamp((o && o.ammo) ?? 2
 /* the gun of yours that takes these, in your hands or on your back */
 const gunFor = (e, gun) => e.tool && e.tool.k == gun ? e.tool : e.back && e.back.k == gun ? e.back : null;
 /* what still fits in the gun: nothing without the gun, never more than it holds */
-function ammoRoom(e, k) { const gun = k == 'rv' ? 'revolver' : 'shotgun', g = gunFor(e, gun); return g ? max(0, GUNS[gun].cap - (g.ammo | 0)) : 0 }
+function ammoRoom(e, k) { const gun = k == 'rv' ? 'revolver' : 'shotgun', g = gunFor(e, gun); return g ? max(0, GUNS[gun].cap - (g.ammo | 0)) + spareRoom(e, k) : 0 }
 /* nothing more of it fits (the take is not offered) */
 function beltFull(e, it) { if (it.k == 'fshell' || it.k == 'flare') return flareFull(e, it); if (it.k == 'med') return pkOf(e).med >= PK_MAX.med; return !!AMMO_FOR[it.k] && ammoRoom(e, PK_OF[it.k]) <= 0 }
 function beltTake(e, it) {
@@ -167,7 +168,7 @@ function beltTake(e, it) {
   if (it.k == 'med') { p.med = min(PK_MAX.med, p.med + 1); return true }
   if (AMMO_FOR[it.k]) {/* straight into the gun; what does not fit stays where it lies */
     const k = PK_OF[it.k], n = it.n ?? AMMO_N[it.k][2], t = min(n, ammoRoom(e, k)), g = gunFor(e, AMMO_FOR[it.k]);
-    if (g) g.ammo = (g.ammo | 0) + t;
+    if (g) { const q = min(t, max(0, GUNS[g.k].cap - (g.ammo | 0))); g.ammo = (g.ammo | 0) + q; if (t > q) p[k] = (p[k] | 0) + t - q /* (a night with extra ammunition) */ }
     if (t) emit('snd', {n: 'load', p: e.pos, id: e.id});
     if (n > t) { it.n = n - t; G.items.push(it); G.dirty.set(it.id, it) } return true;
   }
@@ -177,8 +178,42 @@ const medN = e => e.pk ? e.pk.med | 0 : 0;
 /* what the take prompt says for these */
 const takeTxt = it => flareTxt(it) || (AMMO_FOR[it.k] ? 'Load the ' + AMMO_FOR[it.k]
   : it.k == 'med' ? 'Take first-aid kit' : it.k == 'decoy' ? 'Take heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null);
+/* ---------- everybody starts with a gun (owner messages 264, 266) ----------
+   For any game, under Advanced options, off unless chosen: opt.gun is a gun of GUN_START ('' or missing: nobody is given one) and
+   opt.spare how much extra ammunition there is with it (0 none: only what is in the gun, 1 some, 2 a lot). The gun is
+   given whatever somebody picked for themselves: a first-aid thing goes on the belt, a shotgun of their own on the back,
+   another thing for the hands stays at home. Only such a night has spare bullets to carry (message 192). */
+const GUN_START = {revolver: ['revolver'], shotgun: ['shotgun'], mixed: ['revolver', 'shotgun']};
+const SPARE_N = {rv: [0, 12, 36], sg: [0, 6, 18]};
+const gunStart = o => o && GUN_START[o.gun] ? o.gun : '', spareLv = o => gunStart(o) ? clamp((o.spare | 0), 0, 2) : 0;
+/* 'Revolver, some extra ammunition'; w: for the summary of the setup, 'Everybody starts with a revolver' */
+const GUN_SAY = {revolver: 'a revolver', shotgun: 'a shotgun', mixed: 'a gun'};
+const gunSay = (o, w) => w ? 'Everybody starts with ' + GUN_SAY[gunStart(o)] : {revolver: 'Revolver', shotgun: 'Shotgun', mixed: 'Revolver or shotgun'}[gunStart(o)] + ['', ', some extra ammunition', ', a lot of extra ammunition'][spareLv(o)];
+function gunKit(e, o, id) {
+  const L = GUN_START[gunStart(o)]; if (!L) return;
+  const k = L[e.id % L.length], own = e.tool; e.tool = {id: id + 1, k, ammo: GUNS[k].cap};
+  if (own && own.k == 'tq') e.pk.tq = min(PK_MAX.tq, (e.pk.tq | 0) + 1);
+  else if (own && own.k == 'shotgun' && k != 'shotgun') { e.back = {...own, id: 60000 + e.id} }
+  e.pk[PK_OF[k]] = SPARE_N[PK_OF[k]][spareLv(o)];
+}
+/* the rounds for this gun on their belt, and how many more would go there */
+const spareOf = (e, gun) => e.pk && PK_OF[gun] ? e.pk[PK_OF[gun]] | 0 : 0;
+const spareRoom = (e, k) => { const o = G.setup && G.setup.opt, lv = spareLv(o); return lv ? max(0, SPARE_N[k][lv] - (pkOf(e)[k] | 0)) : 0 };
+/* Loading it again needs no button, so it is the same for touch, a controller and the keys: with the gun empty, or lowered
+   for a moment, the hands put in one round after another from the belt. To shoot, aim or do anything else stops it at once,
+   with what is in by then. One hand is slower at it, a run too. (e.rl: how far along the next round is, s.) */
+const LOAD_T = {revolver: .55, shotgun: .8};
+function loadStep(e, dt) {
+  const t = e.tool, n = t && LOAD_T[t.k] ? spareOf(e, t.k) : 0;
+  if (!n || t.ammo >= GUNS[t.k].cap || arms(e) < 1 || e.fh || e.act || e.use || e.anim || e.wsw || e.aim || !(G.t - (e.shotT ?? -99) > (t.ammo > 0 ? 2 : .5)) || (e.stun || 0) > 0) { e.rl = 0; return }
+  const v = hypot(e.vel[0], e.vel[2]);
+  e.rl = (e.rl || 0) + dt * (arms(e) < 2 ? .5 : 1) * (v > 3.2 ? .5 : 1) * handsOf(e);
+  if (e.rl < LOAD_T[t.k]) return;
+  e.rl = 0; t.ammo = (t.ammo | 0) + 1; e.pk[PK_OF[t.k]] = n - 1;
+  emit('snd', {n: t.ammo >= GUNS[t.k].cap || n < 2 ? 'load' : 'click', p: e.pos, id: e.id});
+}
 function gearStep(e, dt) {
-  const t = e.tool;
+  const t = e.tool; loadStep(e, dt);
   /* an AI hunter with a loaded shotgun on its back and the creature about: it takes it in hand */
   const A = e.ai;
   if (A && e.back && e.back.ammo > 0 && !(t && GUNS[t.k] && t.ammo > 0) && A.threat && G.t - A.threat.t < 3 && canUse(e) && arms(e) == 2 && !e.act) slingSwap(e);
@@ -240,6 +275,7 @@ function gearHud(me, al) {
     if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
     if (p.tq > 0) b.push(p.tq == 1 ? 'Tourniquet on your belt' : p.tq + ' tourniquets on your belt');
     if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back');
+    if (livesTxt(me)) b.push(livesTxt(me));   // (55e; nothing when it is one life)
     t = b.join('   ');
   }
   if (t === kitrS) return; kitrS = t;

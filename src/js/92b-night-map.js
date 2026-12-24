@@ -43,7 +43,8 @@ const NM_FAR = 1300, nmNum = v => typeof v == 'number' && v > -1e7 && v < 1e7, n
 function nmClean(R) {
   if (!Array.isArray(R.P)) R.P = []; if (!Array.isArray(R.M)) R.M = []; R.P = R.P.filter(p => p && typeof p == 'object').slice(0, 40); R.M = R.M.filter(p => p && typeof p == 'object').slice(0, 8);
   for (const e of [...R.P, ...R.M]) {
-    e.p0 = nmPt(e.p0); e.dp = nmPt(e.dp); const t = Array.isArray(e.tr) ? e.tr : [], o = [];
+    e.p0 = nmPt(e.p0); e.dp = nmPt(e.dp); if (e.xs) e.xs = (Array.isArray(e.xs) ? e.xs : []).slice(-30).map(nmPt).filter(Boolean);   // (the lives before the last one: 55e)
+    const t = Array.isArray(e.tr) ? e.tr : [], o = [];
     for (let i = 0; i + 1 < t.length && o.length < 400; i += 2) { const q = nmPt([t[i], t[i + 1]]); if (q) o.push(q[0], q[1]) }
     e.tr = o.length ? o : 0;
   }
@@ -56,7 +57,7 @@ const nmMonCol = i => ['#e3261c', '#ff8a3c', '#d6508a'][i % 3];
 function nmBox(R) {
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, n = 0;
   const take = (x, z) => { x0 = min(x0, x); x1 = max(x1, x); z0 = min(z0, z); z1 = max(z1, z); n++ };
-  for (const e of [...R.P, ...R.M]) { if (e.p0) take(e.p0[0], e.p0[1]); if (e.dp) take(e.dp[0], e.dp[1]); const t = e.tr || []; for (let i = 0; i < t.length; i += 2) take(t[i], t[i + 1]) }
+  for (const e of [...R.P, ...R.M]) { if (e.p0) take(e.p0[0], e.p0[1]); if (e.dp) take(e.dp[0], e.dp[1]); for (const x of e.xs || []) take(x[0], x[1]); const t = e.tr || []; for (let i = 0; i < t.length; i += 2) take(t[i], t[i + 1]) }
   if (!n || !isFinite(x0 + x1 + z0 + z1)) return {cx: 0, cz: 0, hw: 260, hh: 260, none: 1};
   return {cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hw: (x1 - x0) / 2 + 26, hh: (z1 - z0) / 2 + 26};
 }

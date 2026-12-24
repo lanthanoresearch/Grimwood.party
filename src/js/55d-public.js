@@ -42,6 +42,6 @@ const pubLeft = () => max(0, pubEndT() - G.t);
 /* everyone really there is dead or out: half a minute later it is over, and the next one begins */
 function pubDone(H) {
   const D = G.md, R = H.filter(h => h.own && !h.away);
-  if (!pubEndT() || !R.length || modeOf().re || R.some(h => alive(h) && !h.out && !h.kst)) { D.pd = 0; return false }
+  if (!pubEndT() || !R.length || modeId() == 'roam' || R.some(h => inIt(h) && !h.out)) { D.pd = 0; return false }
   D.pd = D.pd || G.t; return G.t - D.pd > 25;
 }

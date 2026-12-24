@@ -21,7 +21,8 @@ $('sTough').querySelectorAll('button[data-v]').forEach(b => { const v = MON_TOUG
 function modesUI(c, al) {
   const id = MODES[c.mode] ? c.mode : 'classic', M = MODES[id];
   pressed('sMode', id); wakeUI(c);
-  $('modeD').textContent = !setMon(c) && M.d0 || M.d;
+  $('modeD').textContent = (!setMon(c) && M.d0 || M.d) + (setLives(c.opt) == 1 ? '' : ' ' + LIVES_SAY[setLives(c.opt)]);   // (55e)
+  $('tStart2').hidden = id != 'hunt';
   /* the one choice that belongs to this mode, always in the same place */
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals'; $('flareRow').hidden = M.own != 'flares';
   for (const b of $('sFlares').querySelectorAll('button')) { const F = FLARES[b.dataset.v], t = fmtDist((F[1] + F[2]) / 2), s = b.querySelector('small'); if (s.textContent != t) s.textContent = t }   // (in the units they like)

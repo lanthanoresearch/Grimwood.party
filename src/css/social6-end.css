@@ -10,6 +10,7 @@
 .enm svg{width:24px;height:24px}
 .enm svg,.eng svg{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .enm .o,.eng .o{stroke:rgba(8,8,6,.92);stroke-width:7}
+/* the lives somebody lost before the last one (55e) */.enx{transform:scale(.7);opacity:.8}
 #enK.one .enm:not(.on){opacity:.35}
 .enm.on{z-index:3;transform:scale(1.35)}
 /* the panel: who won, everybody, and the way on */

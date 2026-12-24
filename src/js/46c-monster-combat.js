@@ -269,6 +269,8 @@ function monHitH(m, H, dmg, dir, kn, how, at) {
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = .07;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
   m.sd = (m.sd || 0) + min(dmg, max(0, H.life));/* damage dealt, for the results */
+  /* (an AI creature does not always kill with it: 50c-left) */
+  if (dmg >= H.life && leftSpare(m, H)) { dmg = max(0, H.life - rnd(12, 26)); kn = max(kn, 1) }
   H.life -= dmg; H.gore = min(1, (H.gore || 0) + dmg / 140);
   emit('mhit', {p: at, d: dir, n: dmg / 30, id: m.id, h: H.id});
   emit('snd', {n: dmg > 34 ? 'crunch' : 'thud', p: at, v: 1});
@@ -586,7 +588,7 @@ function monPounce(m, dt) {
   const L = [m.pos[0] + m.vel[0] * T, 0, m.pos[2] + m.vel[2] * T], f = norm([m.vel[0], 0, m.vel[2]]);
   let best = null, bd = 3.2;
   for (const H of hunters()) {
-    if (!alive(H) || !lowBody(H) || H.state == 'held' || H.state == 'pinned') continue;
+    if (!alive(H) || !lowBody(H) || H.state == 'held' || H.state == 'pinned' || m.ai && isLeft(H)) continue;
     const P = H.rig && H.rig.w, c = P && P.pel ? mix3(P.pel, P.che || P.pel, .5) : H.pos;
     const d = hypot(c[0] - L[0], c[2] - L[2]); if (d > bd) continue;
     /* only someone ahead of the leap, not behind where it took off */

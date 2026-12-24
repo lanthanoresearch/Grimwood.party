@@ -38,8 +38,7 @@ for (const [m, w] of [['classic', 'last'], ['hunt', 'time'], ['reach', 'lost'], 
   E(`G.t=pubEndT()-90`); if (m == 'night') E(`G.t=pubEndT()-230`); ok(!E('modeLateOK()') && run(1) == '', '  not in its last moments');
   E(`G.t=pubEndT()-1`); const r = run(3); ok(r == w, `  over at its time: ${E('riseHead(G.R)')} / ${E('riseLine(G.R)')} (${r})`);
 }
-for (const m of ['classic', 'night', 'obj', 'reach']) { night(m); E(`killH(G.me,'claw')`); ok(run(15) == '', `${m}: the one person really there is dead`); const r = run(15); ok(!!r, `  soon over: ${E('riseHead(G.R)')} / ${E('riseLine(G.R)')} (${r})`) }
-night('hunt'); E(`killH(G.me,'claw')`); ok(run(40) == '' && E('alive(G.me)'), 'hunt: you come back, it goes on');
+for (const m of ['classic', 'night', 'obj', 'reach', 'hunt']) { night(m); E(`killH(G.me,'claw')`); ok(run(15) == '', `${m}: the one person really there is dead`); const r = run(15); ok(!!r, `  soon over: ${E('riseHead(G.R)')} / ${E('riseLine(G.R)')} (${r})`) }
 
 /* ---------- the host casts it ---------- */
 E(`castNight=window.__c0;G.phase='menu';SET.mode='obj';SET.name='Mine';hostGame(0);PB.off=0;0`);

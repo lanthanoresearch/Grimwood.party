@@ -55,7 +55,7 @@ function lastN(H = hunters()) {
   const n = H.filter(h => !h.left && h.how != 'left').length;
   return clamp(setLast(G.setup), 0, max(0, n - 1));
 }
-const lastLeft = () => hunters().filter(h => alive(h) && !h.kst).length;
+const lastLeft = () => hunters().filter(inIt).length;   // (or dead with a life left, 55e)
 
 /* ---------- Objectives: a night of as many as were chosen ----------
    Single jobs all over the woods, then a longer one that ends with the way out (the radio, the car or truck, the signal
@@ -107,7 +107,7 @@ const lateBot = () => pubEndT() > 0 && modeId() == 'classic' && 2 * lastLeft() <
 function lateRuleOK() {
   if (pubEndT() && pubLeft() < (modeId() == 'night' ? PUB_LATE_N : PUB_LATE)) return false;   // the public game: the next one is close (55d-public)
   const id = modeId(), H = hunters().filter(h => !h.left);
-  if (id == 'classic') { const L = H.filter(h => alive(h) && !h.kst), n = L.length; return !G.inf ? G.t < G.len * .5 : n * 2 > H.length && n > lastN() + 1 || pubEndT() > 0 && n > lastN() && L.some(h => h.ai && !h.own && aiIsBot(h.id)) || n == H.length/* nobody is gone yet: a game of two turned everybody away from the first second */ }
+  if (id == 'classic') { const L = H.filter(inIt), n = L.length; return !G.inf ? G.t < G.len * .5 : n * 2 > H.length && n > lastN() + 1 || pubEndT() > 0 && n > lastN() && L.some(h => h.ai && !h.own && aiIsBot(h.id)) || n == H.length/* nobody is gone yet: a game of two turned everybody away from the first second */ }
   if (id == 'obj') return goalsOf() < 2 || goalsDone() < goalsOf() - 1 || pubEndT() > 0 && !H.some(h => h.out);
   if (id == 'hunt') return G.inf || G.len - G.t > min(120, G.len * .15);
   return true;
@@ -118,6 +118,6 @@ function lateRuleOK() {
    and a bot (or someone disconnected) still wandering about. A minute after the last person is done, it is over. */
 function allDone(H) {
   const D = G.md, R = H.filter(h => h.own && !h.away);
-  if (!H.some(h => h.out) || !R.length && !H.some(h => h.own) || R.some(h => alive(h) && !h.out)) { D.over = 0; return false }
+  if (!H.some(h => h.out) || !R.length && !H.some(h => h.own) || R.some(h => inIt(h) && !h.out)) { D.over = 0; return false }
   D.over = D.over || G.t; return G.t - D.over > 60;
 }

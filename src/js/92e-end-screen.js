@@ -29,6 +29,8 @@ function endOpen(R, hist) {
   });
   const K = $('enK'); K.textContent = '';
   for (const q of EN.L) {
+    /* an X for every life they lost before (55e), smaller */
+    q.mx = q.mon ? [] : (q.p.xs || []).map(at => { const b = el('i', 'enm enx'); b.setAttribute('aria-hidden', 'true'); b.style.setProperty('--c', q.col); b.innerHTML = enGlyph({kind: 'dead'}); K.append(b); return {b, at} });
     if (!q.at || q.mon || q.kind != 'dead') { q.mk = null; continue }
     const b = q.mk = el('i', 'enm'); b.setAttribute('aria-hidden', 'true'); b.style.setProperty('--c', q.col); b.innerHTML = enGlyph(q); K.append(b);
   }
@@ -87,6 +89,7 @@ function endLayout(first) {
   const R = EN.R; if (!R) return; endDate(R); endLand(R);
   const V = EN.V, F = V.F, C = $('enM'), L = EN.L.filter(q => q.mk && q.at);
   if (C.width != EN.sw || C.height != EN.sh) { C.width = EN.sw; C.height = EN.sh } C.style.width = V.W * (1 + 2 * NM_OVER) + 'px'; C.style.height = V.H * (1 + 2 * NM_OVER) + 'px'; C.classList.toggle('in', !!NMAP.land);
+  for (const q of EN.L) for (const x of q.mx || []) { x.b.style.left = clamp(V.X(x.at[0]), F.x, F.x + F.w) + 'px'; x.b.style.top = clamp(V.Y(x.at[1]), F.y, F.y + F.h) + 'px' }
   for (const q of L) { q.mk.style.left = clamp(V.X(q.at[0]), F.x, F.x + F.w) + 'px'; q.mk.style.top = clamp(V.Y(q.at[1]), F.y, F.y + F.h) + 'px' }
   endDraw(); if (EN.mode == 'map' || first) enMapAt(1, null);
 }
@@ -95,7 +98,7 @@ function endDraw() { if (EN.R && EN.V) nmDraw($('enM'), EN.V, EN.R, EN.hi) }
 function endLight(b, i) { b.addEventListener('pointerenter', e => { if (e.pointerType != 'touch') endHi(i) }); b.addEventListener('pointerleave', e => { if (e.pointerType != 'touch' && EN.hi == i) endHi(-1) }); b.addEventListener('focus', () => endHi(i)) }
 function endHi(i) {
   if (EN.mode != 'map' || EN.hi == i) return; EN.hi = i;
-  for (const q of EN.L) { q.mk && q.mk.classList.toggle('on', q.i == i); q.row && q.row.setAttribute('aria-pressed', q.i == i) }
+  for (const q of EN.L) { q.mk && q.mk.classList.toggle('on', q.i == i); for (const x of q.mx || []) x.b.classList.toggle('on', q.i == i); q.row && q.row.setAttribute('aria-pressed', q.i == i) }
   $('enK').classList.toggle('one', !!EN.L[i] && !EN.L[i].mon); cancelAnimationFrame(EN.raf); EN.raf = requestAnimationFrame(endDraw);
 }
 

@@ -57,8 +57,8 @@ try {
   if (want('hunt')) {
     await fresh();
     /* ---------- Hunt ---------- */
-    await night('hunt', 10);
-    ok(await E(`modeOf().re>0&&modeLateOK()`), 'hunt: people can join mid-night');
+    await night('hunt', 10, 0, 'SET.opt={...SET.opt,lives:0};');   // (unlimited lives: with one, the usual, the dead stay dead: test-lives)
+    ok(await E(`livesN()==Infinity&&modeLateOK()`), 'hunt: people can join mid-night');
     const hid = await E(`(()=>{const h=hunters().find(h=>h!==G.me);killH(h,'claw');return h.id})()`);
     await run(4); ok(await E(`hunters().find(h=>h.id==${hid}).state=='dead'`), 'hunt: dead for a few seconds');
     await run(7); ok(await E(`alive(hunters().find(h=>h.id==${hid}))&&G.md.dn[${hid}]==1`), 'hunt: back after 9 s, one death counted');

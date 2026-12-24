@@ -181,8 +181,8 @@ Net.on.aw = m => {
    clock). True: the night was ended here. */
 function lvEnd() {
   if (!G.setup || G.setup.solo || modeId() == 'roam') return false;
-  /* the hunted: those alive, and where the dead come back (Hunt) everyone who has not left */
-  const re = modeOf().re, all = hunters(), H = all.filter(h => !h.left && !h.out && (re || alive(h) && !h.kst)), M = monsters(), Ml = M.filter(alive);
+  /* the hunted: those alive, and those who have a life left (55e) */
+  const re = livesOn(), all = hunters(), H = all.filter(h => !h.left && !h.out && inIt(h)), M = monsters(), Ml = M.filter(alive);
   if (M.length && !Ml.length && M.some(m => m.left) && !(modeOf().monRe && M.some(m => !m.left))) { endGame('mleft'); return true }
   if (re && all.length && !H.length) { endGame('monster'); return true }
   const on = e => !e.away, plays = [...H, ...Ml].some(e => e.own && on(e)), none = !H.some(on) && !H.some(alive);
@@ -368,7 +368,7 @@ function lvCred(R) {
     const k = Object.keys(G.pids).find(k => G.pids[k] == d.id && /^-?a/.test(k)); if (!k) continue;
     const p = R.P.find(p => p.id == d.id), m = R.M.find(p => p.id == d.id), q = p || m; if (!q) continue;
     const mp = R.opt && R.opt.map;
-    L.push({k: k.replace('-', ''), d: {n: 1, s: p && p.ok && R.w != 'away' && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1}});
+    L.push({k: k.replace('-', ''), d: {n: 1, s: lived(p) && R.w != 'away' && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1}});
   }
   if (L.length) Net.send('cred', {L});
 }

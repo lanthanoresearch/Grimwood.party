@@ -118,6 +118,8 @@
     <div class="f" id="lastRow" hidden><span>Ends with</span><div class="seg own" id="sLast" role="group" aria-label="Ends with"><button data-v="1">One left</button><button data-v="2">Two left</button><button data-v="3">Three left</button></div></div>
     <div class="f" id="goalRow" hidden><span>Objectives</span><div class="seg own" id="sGoals" role="group" aria-label="How many objectives"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button></div></div>
     <div class="f" id="flareRow" hidden><span>The flares</span><div class="seg own" id="sFlares" role="group" aria-label="How far away the flares are"><button data-v="1">Near<small></small></button><button data-v="2">Normal<small></small></button><button data-v="3">Far<small></small></button><button data-v="4">Very far<small></small></button></div></div>
+    <!-- (the hunt: the same switch as under Advanced options, 55e and 39b) -->
+    <button class="tog" id="tStart2" hidden><span>Everybody starts with a gun<small id="startN"></small></span><i></i></button>
     </div>
    </section>
    <section class="osec" id="mapsec"><h3>Map</h3>
@@ -192,6 +194,7 @@
     <button class="tog" id="tMnv"><span>Its power<small id="pwN">Heat vision</small></span><i></i></button>
    </section>
    <section class="osec" id="advRules"><h3>Rules</h3>
+    <div class="f"><span>Lives</span><div class="seg" id="sLives" role="group" aria-label="Lives"><button data-v="1">One</button><button data-v="2">Two</button><button data-v="3">Three</button><button data-v="5">Five</button><button data-v="0">Unlimited</button></div></div>
     <button class="tog" id="tFF"><span>Friendly fire</span><i></i></button>
     <button class="tog" id="tSpec"><span>The dead can watch the monster</span><i></i></button>
     <button class="tog" id="tFG"><span>A flare gun and a flare for everybody</span><i></i></button>
@@ -200,6 +203,10 @@
    <section class="osec" id="advBring"><h3>People may start with</h3>
     <button class="tog" id="tGun"><span>Guns</span><i></i></button>
     <button class="tog" id="tPow"><span>Other power items</span><i></i></button>
+    <!-- a gun for everybody, whatever they picked (39b gunKit); which, and how much ammunition with it, only while it is on -->
+    <button class="tog" id="tStart"><span>Everybody starts with a gun</span><i></i></button>
+    <div class="f" id="gunRow" hidden><span>Which gun</span><div class="seg" id="sGun" role="group" aria-label="Which gun"><button data-v="revolver">Revolver</button><button data-v="shotgun">Shotgun</button><button data-v="mixed">Mixed</button></div></div>
+    <div class="f" id="spareRow" hidden><span>Extra ammunition</span><div class="seg" id="sSpare" role="group" aria-label="Extra ammunition"><button data-v="0">None</button><button data-v="1">Some</button><button data-v="2">A lot</button></div></div>
    </section>
    <section class="osec" id="advFind"><h3>Things to find</h3>
     <div class="f"><span>Legendary gun</span><div class="seg" id="sLeg"><button data-v="0">Never</button><button data-v="1">Rare</button><button data-v="2">Always</button></div></div>
