@@ -29,3 +29,10 @@ machine cannot reach; a copy elsewhere needs the owner's yes. Until then movemen
 ## Rules
 - Free things only with a licence that allows use in a game and in a public repository (CC0 best); note source and licence.
 - The download must not grow much: measure the page's size and the load time on a phone-sized screen at every step.
+
+## Message 190: carrying (goes with step 1)
+- Not aiming: a long gun is carried low and loose across the body, muzzle down and to the side, walking and running; a revolver hangs at the side pointing at the ground. It never points forward by itself.
+- Aiming brings it up and it follows where you look; letting go lowers it again, both over a moment.
+- The carried thing has weight: it swings with the steps, lags behind a turn, dips on a landing, settles on a stop. The angle changes, nothing is static.
+- The elbow never goes through the gun, and the arms do not swing as if they were empty.
+- Same in your own view (first person) and for the AI. Check: scripts/test-carry.mjs.
