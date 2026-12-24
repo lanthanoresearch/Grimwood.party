@@ -7,7 +7,7 @@
 //     night shows on the phone in your hand
 //   - masking: a 215 Hz voice with "Default male" arrives near 110 Hz at the other page
 //   - friend messages: two friends exchange an end-to-end encrypted message (the server only sees the box)
-// Screenshots go to .shots-chat/ (the chat panel, its tabs, the fading lines, the age question, settings).
+// Screenshots go to .shots-chat/ (the chat panel, its tabs, the fading lines, settings).
 // Usage: node scripts/build.mjs && node scripts/test-chat-voice.mjs   (needs the server's npm install; RT=1 as root on a
 // busy machine)
 import {createRequire} from 'node:module';
@@ -125,7 +125,7 @@ for (const P of [A, B]) await P.E(`vcSet('mode','open');0`);
 for (const P of [A, B]) await P.E(`MIC_TAIL=250;0`);   // kept ready between presses: test-voice-idle looks at that
 await A.until(`VC.live&&!!VC.mic`, 'voice on with the microphone (A)');
 await B.until(`VC.live&&!!VC.mic`, 'voice on with the microphone (B)');
-ok(!(await C.E('VC.live')) && !!(await C.E('voiceWhy()')), 'the minor has no voice chat: "' + (await C.E('voiceWhy()')) + '"');
+ok(!(await C.E('VC.live')) && !!(await C.E('voiceWhy()')) && await C.E(`$('chDock').hidden`), 'the minor has no voice chat, and no button for one');
 await B.until(`(VC.peers.get(${JSON.stringify(ids.A)})||{pc:{}}).pc.connectionState=='connected'`, 'B connected to A', 30000);
 ok(!(await C.E(`VC.peers.size`)) && !(await A.E(`VC.peers.has(${JSON.stringify(ids.C)})`)), 'nobody opens a voice connection with the minor');
 /* a level meter on B for A's voice (after volume and the wall filter), and a long one for the pitch */
@@ -290,13 +290,11 @@ ok(/Not sent/.test(await A.E(`dmSend('${bId}','my number is 0412 555 019')`)), '
 await B.E(`chpShow('dm','${aId}')`); await sleep(400); await shot(B, '06-friend-thread');
 await B.E(`chpShow('friends')`); await sleep(300); await shot(B, '07-friends-list');
 await B.E(`chpClose();openSet('voice')`); await sleep(400); await shot(B, '08-settings-voice');
-await C.E(`openSet('voice')`); await sleep(400); await shot(C, '09-settings-minor');
+await C.E(`openSet('voice')`); ok(await C.E(`setTab!='voice'`), 'the minor has no Voice and chat settings'); await C.E(`$('set').hidden=true`);
 await B.E(`$('set').hidden=true`);
 
-/* a phone: the age question and the panel */
+/* a phone: the panel (the first question: test-young-page.mjs) */
 const D = await player('Moss', null, {width: 390, height: 844}, true);
-await D.E(`ageAsk()`); await sleep(400); await shot(D, '10-phone-age');
-await D.E(`$('dlgR').querySelector('button').click()`); await sleep(400); await shot(D, '11-phone-birthday');
 
 if (errs.length) { console.log(errs.slice(0, 10).join('\n')); ok(false, 'no page errors') }
 console.log(fails ? fails + ' FAILED' : 'chat and voice ok');

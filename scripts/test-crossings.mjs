@@ -49,7 +49,7 @@ if (on('fit')) {
 }
 const pct = v => (v * 100).toFixed(1) + '%';
 if (on('walk')) {
-  const S = nodeSim({seed: 'LOG' + (arg('from') || 1), land: 1, rand: 5}), E = S.ev, T = +(arg('n') || 60);
+  const S = nodeSim({seed: 'LOG' + (arg('from') || 1), land: 1, rand: 5}), E = S.ev, T = +(arg('n') || 60); E('RISK.k=0');
   E(`window.__log=(l,dir)=>{G.t=30;G.winner=null;G.phase='play';/* (the night, and with it the rain, must not end half way) */wxAt();const me=G.me,a=dir?l.b:l.a,b=dir?l.a:l.b,L=dist2(a,b),ux=(b[0]-a[0])/L,uz=(b[2]-a[2])/L;setState(me,'ok');me.state='ok';me.life=100;me.en=100;me.tired=false;me.dz=0;me.bal=0;me.wb=me.wbv=0;me.brk=[0,0,0,0];me.wound=[0,0,0,0];me.limb=[1,1,1,1];me.wet=0;me.wr=0;me.stum=0;me.dis=0;me.fl=0;me.getup=0;me.seat=null;me.wsw=0;me.tripT=0;
     const x=a[0]+ux*1.2,z=a[2]+uz*1.2;me.pos=[x,surf(x,z,1e4),z];me.vel=[0,0,0];me.wv=[0,0];me.ground=true;me.liftY=null;me.sf=undefined;me.yaw=me.look=atan2(ux,uz);me.kind='wood';me.rig=new Rig(0);return JSON.stringify([ux,uz,L])};0`);
   for (const [name, I, lim, rain = 0] of [['walking', {}, x => x < .05], ['running', {run: 1}, x => x > .35 && x < .8], ['creeping', {stance: 1, crouch: 1}, x => x < .01], ['astride', {stance: 2}, x => x == 0],
@@ -74,7 +74,7 @@ const DECK = `window.__on=(S,dir,u=0,w0)=>{const me=G.me;setState(me,'ok');me.li
 if (on('deck')) {
   let n = 0, hitch = [], fell = [], notOver = [], rails = [], nr = 0, jumped = [0, 0], under = [], nu = 0;
   for (const seed of (arg('seeds') ? [...Array(N)].map((_, i) => 'DK' + i) : ['DK0', 'DK1'])) {
-    const S = nodeSim({seed, land: 1, rand: 5}), E = S.ev; E(DECK);
+    const S = nodeSim({seed, land: 1, rand: 5}), E = S.ev; E(DECK); E('RISK.k=0');
     for (let i = 0; i < +E('SPANS.length'); i++) {
       const [k, brk, open, hole] = JSON.parse(E(`JSON.stringify([SPANS[${i}].k,SPANS[${i}].brk,spOpen(SPANS[${i}])?1:0,SPANS[${i}].hole])`)), at = `${seed}#${i} ${k}${brk ? ':' + brk : ''}`;
       if (open) for (const dir of [1, -1]) {
@@ -95,7 +95,7 @@ if (on('deck')) {
   check('no walking under a deck lower than your head', !under.length, `${nu} tried ${under.join(' ')}`);
 }
 if (on('break')) {
-  const S = nodeSim({seed: 'BRK1', land: 1, ai: 0, rand: 3}), E = S.ev; E(DECK);
+  const S = nodeSim({seed: 'BRK1', land: 1, ai: 0, rand: 3}), E = S.ev; E(DECK); E('RISK.k=0');
   E(`for(const k of['sp_p','sp_s0','sp_s1','sp_h','sp_ro'])MS[k]=MS[k]||1;0`);   /* (no meshes in Node: the pieces only ask whether there are any) */
   const r = JSON.parse(E(`(()=>{const o={},m=G.ents.find(e=>e.mon),S=SPANS.find(s=>(s.k=='plank'||s.k=='rope')&&!s.brk),me=G.me;S.rot=.8;S.hp=60;__on(S,1,.2,S.wm-.6);m.state='ok';m.ai=null;const q=spW(S,0,S.wm+.4);m.pos=[q[0],spY(S,S.wm),q[1]];m.vel=[0,0,0];m.ground=true;
     const it={id:99901,k:'axe',p:[...spMid(S,S.wm-.3)],v:[0,0,0]};it.p[1]+=.06;G.items.push(it);CAMV.pos=[S.x,S.y0+2,S.z];SPDEB=[];let t=0;for(;t<60*30&&!S.f;t++){m.pos[0]=q[0];m.pos[2]=q[1];__frame(1/30,{})}o.t=t/30;o.f=S.f;const D=[...SPDEB],P0=D.map(d=>[...d.p]);for(let i=0;i<240;i++)spansFx(1/30);o.deb=D.length;o.drop=D.filter((d,i)=>P0[i][1]-d.p[1]>.3).length;o.bad=D.filter(d=>d.p.some(v=>!isFinite(v))||d.p[1]<terrainH(d.p[0],d.p[2])-.05).length;o.drift=D.filter((d,i)=>hypot(d.p[0]-P0[i][0],d.p[2]-P0[i][2])>1.5).length;for(let i=0;i<60;i++)__frame(1/30,{});
@@ -107,7 +107,7 @@ if (on('break')) {
   check('someone who joins later has the same bridge', r.same, `${r.pk} bytes`); check('and the AI no longer takes it', !r.open && !r.nar);
 }
 if (on('nat')) {
-  const S = nodeSim({seed: 'NAT' + (arg('from') || 1), land: 1, ai: 0, hunters: 3, rand: 4}), E = S.ev; E(DECK);
+  const S = nodeSim({seed: 'NAT' + (arg('from') || 1), land: 1, ai: 0, hunters: 3, rand: 4}), E = S.ev; E(DECK); E('RISK.k=0');
   const R = JSON.parse(E(`(()=>{const o={},add=(k,r)=>{(o[k]=o[k]||[]).push(r)},me=G.me;
     const walk=(a,b,I,secs)=>{__on(SPANS[0],1);const L=hypot(b[0]-a[0],b[1]-a[1]),x=(b[0]-a[0])/L,z=(b[1]-a[1])/L;me.pos=[a[0],surf(a[0],a[1],1e4),a[1]];me.yaw=me.look=atan2(x,z);const y0=me.pos[1];let t=0,y=0,wet=0,hi=0;for(;t<secs*30;t++){const al=(me.pos[0]-a[0])*x+(me.pos[2]-a[1])*z,of=(me.pos[0]-a[0])*z-(me.pos[2]-a[1])*x;if(al>L-.3)break;const s=clamp(-of*.8,-.7,.7);__frame(1/30,{mx:x+z*s,mz:z-x*s,...I});if(me.state!='ok')hi++;if(me.wd>.5&&me.wL!=null)wet++}return{ok:t<secs*30?1:0,t:+(t/30).toFixed(1),y:+(me.pos[1]-y0).toFixed(2),wet:+(wet/30).toFixed(1),down:hi?1:0}};
     for(const N of NATS){if(N.k=='dam'){const e=N.hl+1.6;add('dam',walk([N.x-N.s*e,N.z-N.c*e],[N.x+N.s*e,N.z+N.c*e],{},60))}
@@ -123,7 +123,7 @@ if (on('nat')) {
 }
 if (on('dry')) {
   let n = 0, ways = 0, foot = [0, 0], ai = [0, 0, 0], sec = 0, late = []; for (const seed of arg('dry') ? [arg('dry')] : ['DRY1', 'DRY2']) {
-    const S = nodeSim({seed, land: 1, ai: 0, hunters: 3, rand: 4}), E = S.ev; E(DECK);
+    const S = nodeSim({seed, land: 1, ai: 0, hunters: 3, rand: 4}), E = S.ev; E(DECK); E('RISK.k=0');
     const r = JSON.parse(E(`(()=>{const o={n:GULLIES.length,w:GULLIES.filter(g=>g.ways.length).length,foot:[],ai:[]},me=G.me,h=hunters().find(h=>h!==me);h.ai=mkHumAI(1);let T=null;aiThink=(e,dt)=>{const A=e.ai,I=A.I=A.I||{...IDLE,yaw:e.look};A.stT=(A.stT||0)-dt;A.unst=max(0,(A.unst||0)-dt);A.tk=(A.tk||0)-dt;Object.assign(I,{...IDLE,yaw:I.yaw});if(T){go(e,I,T,0);I.yaw=A.wy??I.yaw}return I};
       for(const m of G.ents)if(m.mon){m.pos=[0,terrainH(0,0),0];m.ai=null}
       const at=(e,p,T)=>{__on(SPANS[0],1);setState(e,'ok');e.life=e.en=100;e.pos=[p[0],surf(p[0],p[1],1e4),p[1]];e.vel=[0,0,0];e.wv=[0,0];e.ground=true;e.bal=e.wb=e.wbv=0;e.yaw=e.look=atan2(T[0]-p[0],T[2]-p[1]);e.rig=new Rig(0)};
@@ -139,7 +139,7 @@ if (on('dry')) {
 }
 if (on('rope')) {
   const o = [0, 0, 0, 0]; let n = 0, hand = [0, 0]; for (const seed of ['R1', 'R2', 'R3', 'R5', 'T7']) {
-    const S = nodeSim({seed, land: 1, ai: 0, hunters: 2, rand: 9}), E = S.ev; E(DECK);
+    const S = nodeSim({seed, land: 1, ai: 0, hunters: 2, rand: 9}), E = S.ev; E(DECK); E('RISK.k=0');
     const r = JSON.parse(E(`(()=>{const o=[0,0,0,0,0,0,0],me=G.me;for(const N of NATS)if(N.k=='rope'){const Rv=N.R,i=N.i;if(wPress(ROPEB,Rv.D[i],Rv.V[i])<1)continue;o[4]++;for(const off of[.45,-.45,3.5])for(const rev of[0,1]){const A=rev?N.b:N.a,B=rev?N.a:N.b,ux=(B[0]-A[0])/N.ln,uz=(B[2]-A[2])/N.ln;__on(SPANS[0],1);me.pos=[A[0]-ux+Rv.TX[i]*off,0,A[2]-uz+Rv.TZ[i]*off];me.pos[1]=surf(me.pos[0],me.pos[2],1e4);me.wL=null;me.yaw=me.look=atan2(ux,uz);let ok=0;
       const q=[...me.pos],off3=off>1;let n3=0;me.rig=new Rig(0);for(let j=0;j<900;j++){__frame(1/30,{mx:ux,mz:uz});if(!off3&&me.rp){me.rig.update(me,1/30,surf);if(++n3>15){const h=me.rig.w['ha'+(me.rig.rpI?'R':'L')];let d=9;for(let t=0;t<=1;t+=.01)d=min(d,dist(ropePt(N,t),h));if(d>.2)o[5]++;o[6]++}}if(me.state!='ok'||me.wsw)break;if((me.pos[0]-q[0])*ux+(me.pos[2]-q[2])*uz>N.ln+1){ok=1;break}}const w=off>1?2:0;o[w]+=ok;o[w+1]++}}return JSON.stringify(o)})()`));
     for (let i = 0; i < 4; i++) o[i] += r[i]; n += r[4]; hand[0] += r[5]; hand[1] += r[6];
@@ -162,7 +162,7 @@ if (on('green')) {   /* no ice in a green wood (owner, message 138) */
   const S = nodeSim({seed: 'ICE1', land: 1, ai: 0, hunters: 2, rand: 6}); check('no ice in a green wood', S.ev(`NATS.length>0&&!NATS.some(n=>n.k=='ice')`));
 }
 if (want.includes('ice')) {   /* by name only, until there is a winter wood to run it in: set ICE.on before the world is made */
-  const S = nodeSim({seed: 'ICE1', land: 1, ai: 0, hunters: 2, rand: 6}), E = S.ev; E(DECK);
+  const S = nodeSim({seed: 'ICE1', land: 1, ai: 0, hunters: 2, rand: 6}), E = S.ev; E(DECK); E('RISK.k=0');
   const r = JSON.parse(E(`(()=>{const o={n:0,at:[0,0]},me=G.me,ice=NATS.filter(n=>n.k=='ice');o.n=ice.length;o.pl=ice.map(n=>n.pl.length);const N=ice[0];
     /* over a plate by the bank, then standing in the shallows */
     const p=N.pl.find(p=>{const d=waterAt(p[0],p[1])-terrainH(p[0],p[1]);return d>.15&&d<.6})||N.pl[0];__on(SPANS[0],1);me.pos=[p[0],surf(p[0],p[1],1e4),p[1]];me.vel=[0,0,0];me.ground=true;me.chl=0;me.en=100;
@@ -172,7 +172,7 @@ if (want.includes('ice')) {   /* by name only, until there is a winter wood to r
   check('every wood has cold shallows with ice', r.n > 0 && r.pl.every(n => n > 6), `${r.n}: ${r.pl} plates`); check('ice breaks underfoot', r.broke == 1); check('the cold comes in while you stand in it', r.chl > .2 && r.wire > .2, `${r.chl.toFixed(2)} after 20 s, stamina ${r.en.toFixed(0)}`); check('  and leaves you again', r.dry < 89, `${r.dry.toFixed(0)} s`); check('someone who joins later has the same ice', r.same);
 }
 if (on('heavy')) {
-  const S = nodeSim({seed: 'T1', land: 1, ai: 0, hunters: 3, rand: 9}), E = S.ev; E(DECK);
+  const S = nodeSim({seed: 'T1', land: 1, ai: 0, hunters: 3, rand: 9}), E = S.ev; E(DECK); E('RISK.k=0');
   const r = JSON.parse(E(`(()=>{const o={thin:[0,0],thick:[0,0]},m=G.ents.find(e=>e.mon);m.ai={};let I=null;const mm=monMinds,at=aiThink;monMinds=(m,I)=>I;aiThink=(e,dt)=>e.mon?{...IDLE,yaw:e.look,...I}:at(e,dt);
     for(const l of LOGID.slice(0,16)){if(l.half||l.l<7||l.r>=LOG_THIN&&l.r<LOG_SOFT)continue;const k=l.r<LOG_THIN?'thin':'thick';setState(m,'ok');m.anim=null;m.life=900;const ux=sin(l.yaw),uz=cos(l.yaw);l.st_=0;m.pos=[l.a[0]-ux*.5,0,l.a[2]-uz*.5];m.pos[1]=surf(m.pos[0],m.pos[2],1e4);m.vel=[0,0,0];m.ground=true;m.yaw=m.look=l.yaw;m.rig=new Rig(1);
       for(let j=0;j<360&&!l.brk;j++){const w=(m.pos[0]-l.a[0])*ux+(m.pos[2]-l.a[2])*uz,u=(m.pos[0]-l.a[0])*uz-(m.pos[2]-l.a[2])*ux;if(w>l.l)break;const c=clamp(-u*1.2,-.5,.5);I={mx:ux+uz*c,mz:uz-ux*c};__frame(1/30,{})}o[k][1]++;o[k][0]+=l.brk?1:0}

@@ -139,8 +139,8 @@ function wallVia(e, T, r, inside) {
   const W = wallOf(r); if (!W || !W.way || !W.way.length) return null; const B = HOUSE[r.t], a = toLoc(r, e.pos[0], e.pos[2]), b = toLoc(r, T[0], T[2]), D = (p, q) => hypot(p[0] - q[0], p[1] - q[1]); let o = null, bd = 1e9;
   for (const q of [{c: [0, B.l], n: [0, 1], h: B.door}, ...W.way.filter(q => !wayShut(r, q))]) { const O = [q.c[0] + q.n[0] * 1.5, q.c[1] + q.n[1] * 1.5], I = [q.c[0] - q.n[0] * 1.2, q.c[1] - q.n[1] * 1.2], [s, g] = inside ? [I, O] : [O, I], d = D(a, s) + D(s, g) + D(g, b) + (segBox(inside ? g : a, inside ? b : s, B.w, B.l) ? 5 : 0); if (d < bd) { bd = d; o = q } }
   const al = (a[0] - o.c[0]) * o.n[0] + (a[1] - o.c[1]) * o.n[1], off = abs((a[0] - o.c[0]) * o.n[1] - (a[1] - o.c[1]) * o.n[0]), P = s => { const [x, z] = toW(r, o.c[0] + o.n[0] * s, o.c[1] + o.n[1] * s); return [x, r.h, z] }, dc = o.h * .42, dq = o.h * .68;
-  if (inside) return off < dc && al > -1.8 || off < dq && al > -.6 ? P(2.6) : P(-1.2);
-  if (al > -.1 && al < 3 && off < dc) return P(-1.4); const F = P(1.5); return al > .4 ? F : viaRound(r, e.pos, F);
+  if (inside) return off < dc && al > -1.8 || off < dq && al > -.6 ? (via.thru = 1, P(2.6)) : (via.turn = 1, P(-1.2));
+  if (al > -.1 && al < 3 && off < dc) { via.thru = al < 2.2; return P(-1.4) } const F = P(1.5); if (al > .4) via.turn = 1; return al > .4 ? F : viaRound(r, e.pos, F);
 }
 /* the computer's creature and somebody on the other side of a wall: it does not always go round by the door. It backs off a few
    steps from the wall nearest to them, and comes through it */

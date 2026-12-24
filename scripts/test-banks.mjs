@@ -63,7 +63,7 @@ for (const code of arg('shape', '1') != '0' ? SEEDS : []) for (const land of [0,
 if (SIM) {
   const NP = +arg('paths', 90), NW = +arg('walkers', 6);
   for (const code of SEEDS.slice(0, +arg('simseeds', 2))) {
-    const S = nodeSim({seed: code, land: 1, hunters: NW, monsters: 1, rand: +arg('rand', '1')}), E = async s => S.ev(s);
+    const S = nodeSim({seed: code, land: 1, hunters: NW, monsters: 1, rand: +arg('rand', '1')}), E = async s => S.ev(s); S.ev('RISK.k=0'); /* (what a slope does to a runner is test-slopes: here it is off) */
     /* paths: from the dry bank down into the water (no deeper than the thigh, slow water only) and back up; and along the waterline */
     const n = await E(`(()=>{const R0=rng(5),paths=[],shore=[];
       for(const P of PONDS)for(let k=0;k<10;k++){const a=R0()*TAU;let r=P.R;for(let q=0;q<40&&pondDist(P,P.x+cos(a)*r,P.z+sin(a)*r)<P.R;q++)r+=.3;shore.push([P.x+cos(a)*r,P.z+sin(a)*r,cos(a),sin(a),'pond'])}

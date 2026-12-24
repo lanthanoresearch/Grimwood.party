@@ -68,7 +68,6 @@ async function player(name, ctxOpt = DESK, path = '', extra = {}) {
   await E(`S.tut=1`);
   /* drive the game logic by hand (no frame loop under __T) */
   await E(`(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`);
-<<<<<<< HEAD
   if (SLOW > 1) await E(`{const c0=ncCard;ncCard=o=>c0(o.ttl<3?o:{...o,ttl:(o.ttl||8)*${SLOW * 4}})}`);   // a card waits for a busy machine's screenshots and taps
   const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,waiting,toasts:[$('toast').textContent],party:store.get('party',null),match:!!store.get('match',null),acct:ACCT.ready,fc:ME.fc,fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.length,nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg','set'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in automatically', 60000);
@@ -76,13 +75,6 @@ async function player(name, ctxOpt = DESK, path = '', extra = {}) {
 }
 const shot = async (P, n) => { if (process.env.SHOTS == '0') return;   /* SHOTS=0: only the checks (a screenshot can hold a page up for a minute on a busy machine) */
   await sleep(500); /* screens slide in */ try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 60000}); log('shot', n) } catch (e) { log('shot failed', n, e.message.split('\n')[0]) } };
-=======
-  const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(expr)) { if (Date.now() - t > 15000) log('     (' + name + ' took ' + Math.round((Date.now() - t) / 1000) + ' s: ' + what + ')'); return true } } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,kind:Net.kind,waiting,toasts:[$('toast').textContent],party:store.get('party',null),match:!!store.get('match',null),acct:ACCT.ready,fc:ME.fc,fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.length,nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg','set'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
-  await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in automatically', 60000);
-  return {p, E, until, name};
-}
-const shot = async (P, n) => { if (process.env.SHOTS == '0') return; /* (a picture drawn in software can stall a page on a loaded machine until the server drops it) */ await sleep(500); /* screens slide in */ try { await P.p.screenshot({path: `${out}/${n}.png`, timeout: 60000}); log('shot', n) } catch (e) { log('shot failed', n, e.message.split('\n')[0]) } };
->>>>>>> next8
 /* a page reloads (or Android throws the tab away): the same helpers again */
 const DRIVE = `(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})()`;
 const reload = async P => { const t = Date.now(); await P.p.reload(); await P.p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW}); await P.p.evaluate(() => window.__ready); await P.E(`S.tut=1`); await P.E(DRIVE); log('   ' + P.name + '\'s page reloaded in ' + ((Date.now() - t) / 1000).toFixed(1) + ' s') };

@@ -2,7 +2,8 @@
    Text chat with everyone in your game: in the lobby, during a night, on the results. It lives only in the pages
    of the people playing (the server passes each line on and forgets it), and when you leave the game, or the game
    closes, its chat is gone.
-   - Adults only (96a-age): a minor never sees game chat and cannot send it; the server enforces the same.
+   - Adults only (96a-age). For a player under 18 there is no chat at all (owner msg 183): chatGame() is no game and
+     vcs() says no, so no button, key, line, sound or word about it ever shows. The server enforces the same.
    - Personal details (phone numbers, emails, addresses, links, handles on other apps) are stopped before sending
      (piiFind, 71-filter) and again by the server. Other people's lines show through the family-friendly filter.
    - Mute and block per person (96f-chat-panel); muted lines never show.
@@ -15,11 +16,15 @@
    - On screen: a few faint lines at the lower left that fade away (no box over the game), the chat panel (96f)
      for the whole conversation, and on a keyboard Enter for a quick line without stopping. */
 const VC0 = {chat: 1, feed: 1, pop: 0, dm: 1, voice: 1, mode: 'ptt', key: '', ckey: '', sens: .5, vol: 1, mask: 'off', lobby: 1, ec: 1};
-const vcs = k => (S.vc && typeof S.vc == 'object' && k in S.vc ? S.vc : VC0)[k];
+/* what a player under 18 does not have, whatever the settings say (they come back as they were with a parent's code) */
+const VC_ADULT = {chat: 1, feed: 1, pop: 1, dm: 1, voice: 1};
+const vcs = k => k in VC_ADULT && ageMinor() ? false : (S.vc && typeof S.vc == 'object' && k in S.vc ? S.vc : VC0)[k];
 function vcSet(k, v) { S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), [k]: v}; saveAll() }
 const CHAT = {code: '', L: [], unread: 0, seq: 0, quick: false, err: ''};
 /* the game I am in with other people (not alone, not offline) */
-const chatGame = () => Net.kind == 'online' && !LB.solo && LB.code && (LB.host || LB.in) && Net.room == LB.code ? LB.code : '';
+const gameCode = () => Net.kind == 'online' && !LB.solo && LB.code && (LB.host || LB.in) && Net.room == LB.code ? LB.code : '';
+/* ... as far as chat and voice go: never under 18 */
+const chatGame = () => ageMinor() ? '' : gameCode();
 /* who a connection is: name and friend code from the lobby list, else from their person in the night */
 function chatWho(id) {
   const p = LB.players.find(p => p.id == id), e = typeof G != 'undefined' && G.ents ? G.ents.find(e => e.own == id) : null;
@@ -53,7 +58,7 @@ function chatMonIds() {
 }
 /* the host says so as soon as it changes, not only every few seconds */
 setInterval(() => {
-  if (!LB.host || LB.solo || !chatGame()) return;
+  if (!LB.host || LB.solo || !gameCode()) return;   // (a host under 18 says it too: the others may chat)
   const k = chatDeadIds().join() + '|' + chatMonIds().join();
   if (k != (CHAT.deadK || '')) { CHAT.deadK = k; if (typeof pushLobby == 'function') pushLobby() }
 }, 400);
@@ -63,8 +68,7 @@ function chatWhy() {
   if (!chatGame()) return 'Chat is for games with other people.';
   if (chatMon()) return 'Monsters do not talk. Your roar is your only voice tonight.';
   const a = ageState();
-  if (a == 'm') return 'Game chat is for players 18 and over. You can message your friends.';
-  if (!a) return 'Answer one question first: are you 18 or older?';
+  if (a != 'a') return 'Answer one question first: are you 18 or older?';
   if (!vcs('chat')) return 'Game chat is off in Settings.';
   if (chatDead()) return CHAT_OUT;
   return '';
@@ -87,7 +91,7 @@ function chatSend(text) {
   setTimeout(() => { const l = CHAT.L.find(l => l.n == n); if (l && l.st == 'send') { l.st = 'err'; l.err = 'Not sent: no answer from the server.'; chatChanged() } }, 8000);
   return '';
 }
-const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
+const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Not sent.', age: 'Answer the age question first.', sign: 'Still signing in. Try again in a moment.',
   dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
   if (m.from == 'server') {
@@ -135,6 +139,7 @@ function chatFeed(l) {
 }
 /* the quick line on a keyboard: Enter during a night, type, Enter sends, Esc cancels. The game keeps running. */
 function chatQuick(on) {
+  if (on && ageMinor()) return;
   const q = $('chQ'), i = $('chQi');
   if (on) {
     const why = chatWhy(); if (why) { toast(why, 4); return }

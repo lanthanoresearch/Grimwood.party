@@ -183,18 +183,10 @@ function modeTell(start) {
   if (me.mon) { if (start && S.say && S.k != 'wait') say(S.k == 'reach' ? 'They are heading for the flares.' : S.k == 'board' ? 'They are leaving in the ' + (S.veh || 'truck') + '.' : 'They are ' + ({search: 'searching the places', fix: 'fixing something', call: 'making noise', fire: 'lighting fires'}[S.k] || 'up to something') + '. Your map shows where.', 4); return }
   if (!alive(me)) return;
   let t = start ? S.say : '';
-  const T = openTasks(S); if (T.length && S.k != 'wait') { const q = T.map(x => [dist2(x.p, me.pos), x]).sort((a, b) => a[0] - b[0])[0][1]; t = (t ? t + ' ' : '') + dirTxt(me, q) }
   if (S.k == 'wait') t = t || 'Hold out. ' + max(0, ceil(G.md.wt - G.t)) + ' seconds.';
   if (t) modeNote(t, start ? 11 : 7);
 }
 const openTasks = S => (S.T || []).filter((x, i) => !G.md.d[i]);
-/* "The lantern at the barn: 180 m ahead and to your left" */
-function dirTxt(me, x) {
-  const d = dist2(x.p, me.pos), a = wrapA(atan2(x.p[0] - me.pos[0], x.p[2] - me.pos[2]) - me.look), s = a > 0 ? 'left' : 'right', b = abs(a);
-  const w = d < 6 ? 'right here' : b < .4 ? 'ahead' : b < 1.2 ? 'ahead, to your ' + s : b < 2.1 ? 'to your ' + s : b < 2.75 ? 'behind you, to your ' + s : 'behind you';
-  return (x.k == 'howl' ? '' : (x.k == 'reach' ? 'The flares' : x.k == 'fire' ? 'The cold campfire' : x.k == 'warm' ? 'The nearest fire' : 'The lantern at ' + x.nm) + ': ') + (d < 6 ? w : fmtDist(d) + ' ' + w) + '.';
-}
-
 /* ---------- the host, every step of the night ---------- */
 function modeStep(dt) {
   const D = G.md, M = modeOf(); if (!D || G.phase != 'play' || G.winner) return;
@@ -360,7 +352,7 @@ function coldFx(dt) {
   const c = me.cold || 0; f.style.opacity = (smooth(.45, 1.1, c) * .85).toFixed(3);
   const lvl = c >= 1 ? 2 : c > .6 ? 1 : 0;
   if (!coldFx.f && coldG() > 1) { coldFx.f = 1; say('The fires do not keep it out any more.', 5) }
-  if (lvl > (coldFx.l || 0)) { const r = nearFire(me.pos, 2000); say((lvl == 2 ? 'You are freezing. Get to a fire.' : 'You are getting cold. Find a fire.') + (r ? ' ' + dirTxt(me, {k: 'warm', p: fireP(r)}) : ''), 5) }
+  if (lvl > (coldFx.l || 0)) { say(lvl == 2 ? 'You are freezing. Get to a fire.' : 'You are getting cold. Find a fire.', 5) }
   coldFx.l = lvl;
 }
 
@@ -459,7 +451,7 @@ function modeFx(ev) {
     case 'howl': {
       const m = G.ents.find(x => x.id == ev.id), hk = G.md.hk; if (!me || !hk) break;
       if (me.mon) { if (m === me) say('You howled. They heard where you are.', 3.5); break }
-      if (alive(me)) modeNote((monsters().length > 1 && m ? cleanTitle(m.name) || 'One of them' : 'It') + ' howled, ' + dirTxt(me, {k: 'howl', p: hk.p}), 6);
+      const q_ = dist2(hk.p, me.pos); if (alive(me)) modeNote((monsters().length > 1 && m ? cleanTitle(m.name) || 'One of them' : 'It') + ' howled, ' + (q_ < 90 ? 'very close' : q_ < 220 ? 'not far off' : 'far away') + '.', 5);
       break;
     }
     case 'mark': if (modeNote.n && /howled/.test(modeNote.n.t)) { modeNote.n = null; modeHud.t = 1 } break;
@@ -474,14 +466,15 @@ function modeTick(dt) {
   if (G.phase != 'play' || !G.md) return;
   coldFx(dt);
   modeTick.t = (modeTick.t || 0) + dt;
-  if (modeTick.t > 45) { modeTick.t = 0; if (G.me && !G.me.mon && curStage()) modeTell(0) }
+  if (modeTick.t > 45) { modeTick.t = 0; if (G.me && !G.me.mon && curStage() && curStage().k == 'wait') modeTell(0) }
   /* the monster player waiting to wake: a countdown */
   const me = G.me; if (me && me.mon && monAsleep()) { const s = ceil(G.setup.wake - G.t); if (s != modeTick.s) { modeTick.s = s; say('You wake in ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 1.5) } }
 }
 /* a longer line under the task (what to do now, what just happened): in the corner of the screen, never across
    the middle of the view where the task itself is (a phone held sideways has no room for three lines there) */
 function modeNote(t, s = 8) { modeNote.n = {t, u: T0 + s}; modeHud.t = 1 }
-/* the task in a corner of the screen (the hunted): what to do, how many are done, and where it is from here.
+/* the task in a corner of the screen (the hunted): what to do, how many are done. For a moment only, and
+   never which way or how far (55g-far-signs).
    Got out: that you made it and how many are still in the woods. Dead in Hunt or the open woods: when you are back. */
 function modeHud(dt) {
   let o = $('mobj');
@@ -491,11 +484,12 @@ function modeHud(dt) {
   if (!o) {
     if (!st) return;
     o = document.createElement('div'); o.id = 'mobj';
-    o.innerHTML = '<small></small><b></b><span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 18.5 19 12 15.2 5.5 19z"/></svg></i><em></em></span><p></p>';
+    o.innerHTML = '<small></small><b></b><span><em></em></span><p></p>';
     $('hud').append(o);
   }
-  if (o.hidden == !!st) o.hidden = !st;
-  if (!st) return;
+  const on = !!st && goalShown(S, st);
+  if (o.hidden == on) o.hidden = !on;
+  if (!on) return;
   modeHud.t = (modeHud.t || 0) + dt; if (modeHud.t < .2 && o.dataset.st == G.md.st + st) return; modeHud.t = 0;
   if (o.dataset.st != G.md.st + st) { o.dataset.st = G.md.st + st; o.classList.remove('new'); void o.offsetWidth; o.classList.add('new') }
   const n = G.md.d.filter(v => v == 1).length, sec = max(0, ceil((G.md.wt || 0) - G.t)), cap = w => w ? w[0].toUpperCase() + w.slice(1) : '';
@@ -511,8 +505,6 @@ function modeHud(dt) {
     t = id == 'night' ? 'Until morning · ' + modeClock().replace(' until dawn', '') : id == 'hunt' ? 'Kill it' + (G.inf ? '' : ' · ' + modeClock().replace(' until dawn', '')) : '';
     /* Last man standing: how many are left, and how many win */
     if (id == 'classic' && G.inf) { const n = lastN(); t = n ? lastLeft() + ' still standing' : 'Kill it'; sub = n == 1 ? 'The last one wins' : n ? 'The last ' + n + ' win' : 'Or it kills you' }
-    /* Hunt: where it last howled (or was last hit) */
-    const hk = G.md.hk; if (id == 'hunt' && hk) x = {k: 'howl', p: hk.p, age: max(0, G.t - hk.t)};
   } else {
     const T0_ = S.T && S.T[0];
     t = S.k == 'search' ? 'Search for ' + ({fuse: 'fuses', part: 'fuel and a battery', sup: 'the supplies', pack: 'the pack', keys: 'the keys'}[S.what] || 'what is needed') + (S.need > 1 ? ' · ' + n + ' of ' + S.need : '')
@@ -523,20 +515,16 @@ function modeHud(dt) {
   if (!t && nt) t = id == 'classic' ? ('Until dawn · ' + modeClock().replace(' until dawn', '')) : '';
   if (id == 'roam' && t && st == 'play') t += ' · ' + (G.md.sc || 0) + ' done';
   if (st == 'play' && S && S.T && S.k != 'wait') { const L = openTasks(S); if (L.length) x = L.map(q => [dist2(q.p, me.pos), q]).sort((a, b) => a[0] - b[0])[0][1] }
-  /* Survive the night, getting cold: the arrow points to the nearest fire */
-  if (st == 'play' && !x && (me.cold || 0) > .3 && coldOn()) { const r = nearFire(me.pos, 2000); if (r) x = {k: 'warm', p: fireP(r)} }
   o.querySelector('b').textContent = t;
   /* Objectives: which one of how many. The public game without a dawn: how long it still goes on */
   { const gl = o.querySelector('small'), n_ = id == 'obj' && G.setup.goals && st == 'play' ? goalsOf() : 0, tx = [n_ ? 'Objective ' + min(n_, goalsDone() + 1) + ' of ' + n_ : '', G.inf && pubEndT() && t ? clk(pubLeft()) + ' left' : ''].filter(Boolean).join(' · '); if (gl.textContent != tx) gl.textContent = tx; gl.hidden = !tx }
-  const sp = o.querySelector('span'), ic = sp.firstChild; sp.hidden = !x && !sub; ic.hidden = !x;
+  const sp = o.querySelector('span');
   if (x) {
-    const d = dist2(x.p, me.pos), a = wrapA(atan2(x.p[0] - me.pos[0], x.p[2] - me.pos[2]) - me.look);
-    ic.style.transform = 'rotate(' + (-a * 180 / PI).toFixed(0) + 'deg)';
-    /* a signal fire needs a flame: say so right there, not only in the words at the start of the stage */
-    const cold = x.k == 'fire' && d < 6 && !(me.lt && me.lt.k == 'torch' && me.lt.lit);
-    sub = x.k == 'howl' ? 'Its howl, ' + (x.age < 10 ? 'just now' : x.age < 60 ? round(x.age) + ' s ago' : floor(x.age / 60) + ' min ago') + ' · ' + fmtDist(d)
-      : (x.k == 'reach' ? 'Flares' : x.k == 'fire' ? 'Campfire' : x.k == 'warm' ? 'Nearest fire' : cap(x.nm)) + ' · ' + (d < 6 ? 'here' : fmtDist(d)) + (cold ? ' · you need a burning torch' : '');
+    /* the place by its name, never which way or how far: that you find by looking (55g-far-signs) */
+    const cold = x.k == 'fire' && dist2(x.p, me.pos) < 6 && !(me.lt && me.lt.k == 'torch' && me.lt.lit);
+    sub = cold ? 'You need a burning torch' : x.k == 'fire' || x.k == 'reach' ? '' : cap(x.nm);
   }
+  sp.hidden = !sub;
   sp.lastChild.textContent = sub;
 }
 /* the monster's life, for the hunters: always in Hunt, and for a few seconds after you hit it in any mode, so a hit
@@ -612,9 +600,10 @@ function modeLights(cam, LC, parts, dt, props) {
     if (G.md.d[i]) return;
     const d = dist(x.p, cam), id = i * 7 + G.md.st * 13;
     if (x.k == 'reach') {
+      flareSigns(x.p, d, cam, parts, LC, i);
       for (let k = 0; k < 2; k++) {
         const p = add(x.p, [k ? 1.6 : -1.2, .18, k ? .9 : -.6]), f = (.75 + .25 * sin(T0 * 23 + k * 3) * sin(T0 * 7.7 + k)) * 1.1;
-        LC.push({p: add(p, [0, .4, 0]), c: [44 * f, 5 * f, 2.2 * f], r: 34, i: id + k});
+        LC.push({p: add(p, [0, .7, 0]), c: [78 * f, 8.5 * f, 3.6 * f], r: 58, i: id + k});
         parts.push({p, s: .16 + d * .009, t: 0, c: [5 * f, .5 * f, .18 * f, 1]});
         parts.push({p, s: .05 + d * .002, t: 0, c: [14 * f, 4 * f, 2 * f, 1]});
         if (d < 70 && random() < dt * 18) part({p: add(p, [0, .05, 0]), v: [(random() - .5) * .8, 1 + random() * 1.4, (random() - .5) * .8], g: 2.4, life: .5 + random() * .5, s: .01 + random() * .01, t: 2, c: [12, 2.2, .6, 1]});
@@ -628,6 +617,9 @@ function modeLights(cam, LC, parts, dt, props) {
     LC.push({p: add(p, [0, .05, 0]), c: [12 * f, 7.5 * f, 3.4 * f], r: 15, i: id});
     const g = smooth(4, 30, d);   // close up the glass itself is the light; the halo is for far away
     parts.push({p, s: .05 + d * .0055, t: 0, c: [2.2 * f * (.25 + .75 * g), 1.3 * f * (.25 + .75 * g), .55 * f * (.25 + .75 * g), 1]});
+    /* (over the place, not inside it: the smoke and the beam stand beside a building's door) */
+    if (!x.sg) { const r = Ln.in && x.ri && reg(x.ri[0], x.ri[1]), a = r ? atan2(-r.z, -r.x) : 0, R = r ? r.R + 2.5 : 0, sx = r ? r.x + cos(a) * R : Ln.p[0], sz = r ? r.z + sin(a) * R : Ln.p[2]; x.sg = [sx, terrainH(sx, sz), sz] }
+    taskSigns(x.sg, dist(x.sg, cam), cam, parts, LC, i, x.k == 'fire');
     if (g > .05) parts.push({p, s: .03 + d * .0012, t: 0, c: [9 * f * g, 6 * f * g, 3 * f * g, 1]});
   });
 }

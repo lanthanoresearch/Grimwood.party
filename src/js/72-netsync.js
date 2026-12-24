@@ -213,6 +213,9 @@ function nsClock(gt, now) {
   if (NSY.off == null) { if (NSY.lastGt) NSY.cj = 1; NSY.off = 1; NSY.rt = gt - NSY.D; NSY.lead = NSY.D; return }
   NSY.lead = lerp(NSY.lead, gt - NSY.rt, .1);
 }
+/* a whole person, not only what changed of one: the first whole snapshot of a night can get lost on the way, and a few
+   changed fields taken for a person stopped the page */
+const nsWhole = d => ['p', 'v', 'y', 'l', 'q', 's', 'f', 'g', 'go'].every(k => k in d) && (d.m ? 1 : 'lb' in d && 'en' in d && 'w' in d) ? 1 : 0;
 /* 's' (90-menu-ui): merge it into the newest state, play your own person's part now, keep the rest for later */
 function nsRecv(m) {
   if (!Array.isArray(m.E)) return;
@@ -224,7 +227,7 @@ function nsRecv(m) {
   for (const d of m.E) {
     if (!d || !(d.i > 0)) continue;
     let w = NSY.W.get(d.i);
-    if (m.k || !w) { if (!m.k && !('p' in d && 's' in d && 'f' in d)) { nsKeyAsk(); continue } w = {...d}; NSY.W.set(d.i, w) }
+    if (m.k || !w) { if (!m.k && !nsWhole(d)) { nsKeyAsk(); continue } w = {...d}; NSY.W.set(d.i, w) }
     else Object.assign(w, d);
     if (me && d.i == me.id) mine.push(d);
   }
@@ -264,6 +267,7 @@ function nsPlay(rt) {
     for (const d of s.E) {
       if (!d || !(d.i > 0)) continue;
       let a = NSY.A.get(d.i);
+      if (!a && !s.k && !nsWhole(d)) continue;   // the whole one is on its way (nsRecv asked)
       if (s.k || !a) { a = {...d}; NSY.A.set(d.i, a) } else Object.assign(a, d);
       if (me && d.i == me.id) continue;
       const e = G.ents.find(x => x.id == d.i); if (!e || !a.p || !a.s) continue;
@@ -443,12 +447,12 @@ function nsHunMove(e, I, dt) {
   const want = wl > .1, gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun') && e.tool.ammo > 0;
   const aim = gun && (I.aim || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
-  const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !blowBack(e, wx, wz);
+  const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !(e.ank > 0) && !blowBack(e, wx, wz);
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
-  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * wadeMul(e, run);
+  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * (e.ank > 0 && !prone ? .75 : 1) * wadeMul(e, run);
   hunYaw(e, I, want, wx, wz, aim, dt);   // 40b-aim-turn, as the host
-  if (I.jump && e.ground && e.en > 12 && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0)) e.jp = .15;
-  if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = 1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0); e.vel[1] = 4.9 * hv * (1 + .35 * (sizeOf(e) - 1)); e.ground = false } }
+  if (I.jump && e.ground && e.en >= JUMP_EN && !e.tired && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0)) e.jp = .15;
+  if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = (1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0)) * jumpHv(e); e.vel[1] = 4.9 * hv * (1 + .35 * (sizeOf(e) - 1)); e.ground = false } }
   moveBody(e, wx, wz, sp, startOf(e), dt);
   if (e.stum > .3) { const q = exp(-1.5 * dt); e.vel[0] *= q; e.vel[2] *= q }
 }

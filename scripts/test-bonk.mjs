@@ -1,6 +1,7 @@
 /* Running into trees and low branches (owner message 189), in Node: what puts you down, what only shakes you, what is safe. */
 import {bootNode} from './lib-node-game.mjs';
 const g = await bootNode({role: 'h', seed: 5}); let bad = 0;
+g.ev('RISK.k=0;0');   /* (what a slope does to a runner has its own test) */
 const need = (ok, s) => { console.log((ok ? 'ok   ' : 'FAIL ') + s); if (!ok) bad++ };
 const J = c => JSON.parse(g.ev(`JSON.stringify(${c})`));
 g.ev(`{const f=fxHook;window.__E_=[];fxHook=e=>{if(e.type=='bonk')__E_.push(e);return f(e)}}

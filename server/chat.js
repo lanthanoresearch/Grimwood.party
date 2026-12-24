@@ -118,7 +118,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws) && !isMon(r, c)) { send(c, out); got++; }
     if (!recent.has(r.code)) recent.set(r.code, new Map());
     recent.get(r.code).set(ws.id, ws.acc);
-    send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, ok: 1, n: m.n, got});
+    send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, ok: 1, n: m.n, got: got ? 1 : 0});   // (somebody or nobody: a number would tell who cannot read it)
   }
   /* ---------- voice signalling: offers, answers and ICE candidates between two adults in one game ---------- */
   function roomRtc(ws, r, m, raw) {
@@ -191,9 +191,14 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
   /* ---------- friend messages (end-to-end encrypted by the pages) ---------- */
   const DEV_RE = /^[a-z0-9]{6,24}$/, B64_RE = /^[A-Za-z0-9_-]{16,200}$/;
   const keysOf = a => Object.entries(a.keys || {}).map(([d, v]) => ({d, k: v.k}));
+  /* closed to messages: under 18, or an adult who switched them off (Settings, Voice and chat). One answer for both, or
+     'closed' would tell every friend who is a child */
+  const shut = b => SOC.ageOfId(b.id) === 'm' || !!(b.set && b.set.vc && typeof b.set.vc == 'object' && 'dm' in b.set.vc && !b.set.vc.dm);
+  /* live only to connections that gave their key (ws.dev). One that did not takes no messages, such as a child's locked
+     device signed in to a grown-up's account: they wait then, for a device that does */
   function deliver(b, msg) {
-    const S = SOC.socksOf(b.id);
-    if (S.size) { for (const c of S) send(c, msg); return true; }
+    const S = [...SOC.socksOf(b.id)].filter(c => c.dev);
+    if (S.length && SOC.ageOfId(b.id) === 'a') { for (const c of S) send(c, msg); return true; }
     const q = (queue.get(b.id) || []).filter(x => Date.now() - x.at < QUEUE_MS);
     q.push({at: Date.now(), msg}); if (q.length > QUEUE_MAX) q.splice(0, q.length - QUEUE_MAX);
     queue.set(b.id, q); return false;
@@ -212,10 +217,18 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
       SOC.save(); ws.dev = m.dev;
       return reply({ok: 1});
     }
+    /* nobody under 18 writes or gets messages (owner msg 183); what waited for them is dropped. Who has not answered
+       the age question yet gets nothing either, but what waits for them goes on waiting */
+    const age = SOC.ageOf(ws);
+    if (age === '') return m.op === 'typing' ? undefined : m.op === 'pull' ? reply({ok: 1, n: 0}) : reply({err: 'age', n: m.n, id: m.id});
+    if (age === 'm') { queue.delete(a.id); return m.op === 'typing' ? undefined : m.op === 'pull' ? reply({ok: 1, n: 0}) : reply({err: 'minor', n: m.n, id: m.id}); }
     // the keys of a friend's devices (and of your own other devices, so they can read what you send)
     if (m.op === 'keys') {
       const b = m.id === a.id ? a : SOC.byId(m.id);
       if (!b || b !== a && (!SOC.areFriends(a.id, b.id) || SOC.blocked(a.id, b.id))) return reply({err: 'friend', id: m.id});
+      /* (says so before anything is sent. A page from before does not know 'shut': with no keys it would ask the friend to
+         update, so it gets the asker's own, seals to nobody else, and hears 'closed' when it sends) */
+      if (b !== a && shut(b)) return reply({ok: 1, id: b.id, keys: keysOf(a), mine: keysOf(a), shut: 1});
       return reply({ok: 1, id: b.id, keys: keysOf(b), mine: keysOf(a)});
     }
     // messages that waited while this account was away
@@ -227,6 +240,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     if (m.op === 'send') {
       const b = SOC.byId(m.id);
       if (!b || !SOC.areFriends(a.id, b.id) || SOC.blocked(a.id, b.id)) return reply({err: 'friend', n: m.n});
+      if (shut(b)) return reply({err: 'closed', n: m.n});
       const box = m.box;
       let size = 0; try { size = JSON.stringify(box).length; } catch (e) {}
       if (!box || typeof box != 'object' || !size || size > BOX_MAX) return reply({err: 'big', n: m.n});
@@ -239,7 +253,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     }
     if (m.op === 'typing') {
       const b = SOC.byId(m.id);
-      if (!b || !SOC.areFriends(a.id, b.id) || !allow('t:' + a.id, 20, 10e3)) return;
+      if (!b || !SOC.areFriends(a.id, b.id) || SOC.ageOfId(b.id) !== 'a' || shut(b) || !allow('t:' + a.id, 20, 10e3)) return;
       for (const c of SOC.socksOf(b.id)) send(c, {t: 'dm', from: 'server', op: 'typing', f: a.id});
       return;
     }

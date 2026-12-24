@@ -222,7 +222,7 @@ Everything here needs a signed-in socket, and game chat and voice need an accoun
 
 | `acct` op | What |
 |---|---|
-| `age {tok, v:'a'}` or `age {tok, v:'m', at}` | The age answer (asked once, `src/js/96a-age.js`). `a` 18 or older; `m` under 18 until `at` (YYYY-MM-01, the 1st of the month after the one they turn 18 in, at most 19 years ahead; an exact day is rounded up the same way). The birthday is never sent, nor its day. A minor cannot become an adult before `at` (the server turns them into an adult on the day). Reply `{op:'age', ok, age}`; the account's other sockets get the same. `me.age` is `{v, at?}` or null. |
+| `age {tok, v:'a'}`, `age {tok, v:'m', ver?}` or `age {tok, v:'a', key}` | The answer to "are you 18 or older?" (the only question, `src/js/96a-age.js`; owner msgs 182-183). `a` 18 or older, `m` under 18. `m` stays: only a parent's code opens it. The code never leaves the page: it is stretched into a key (PBKDF2); `ver` (the key's SHA-256) is set only together with the first `m`, `key` opens. Five wrong tries in ten minutes, thirty in a day, counted in the account. Reply `{op:'age', ok, age, kept?}` (`kept`: nothing changed) or `{op:'age', err, wrong?, wait?}`; after a change the account's other sockets get the age too. `me.age` is `{v, at?, pin?, n?}` or null (`pin` a code is set, `n` how often it was opened: a page follows the higher `n`, `at` only in accounts from when a birthday was asked). Without a code, or with it forgotten: `forget`, a new account. |
 
 | Message | What |
 |---|---|
@@ -236,14 +236,15 @@ Everything here needs a signed-in socket, and game chat and voice need an accoun
 Friend messages (`dm` ops), end-to-end encrypted (`src/js/96c-dm.js`): each device has an ECDH P-256 key pair (the
 private key never leaves the browser); a message is sealed with a fresh AES-GCM key, and that key is sealed for each of
 the friend's devices and the sender's other devices (ECDH + HKDF-SHA256 + AES-GCM). The server routes the box and
-cannot open it. Minors can message their friends.
+cannot open it. Messages are closed to an account under 18 and to an adult who switched them off (`set.vc.dm` in the
+account's settings); the answer is the same for both, so it says nothing about age.
 
 | `dm` op | What |
 |---|---|
 | `key {dev, pub}` | Publish this device's public key (`dev` 6-24 lowercase letters and digits; at most 8 devices per account, the oldest dropped). |
-| `keys {id}` | A friend's device keys: `{op:'keys', ok, id, keys:[{d, k}], mine:[{d, k}]}`. Friends only. |
-| `send {id, n, box}` | `box` `{v, s, k, iv, c, w:{dev:[iv, sealed key]}}`, at most 6000 bytes. Friends only, not blocked; 20 per 10 s, 400 an hour. The friend's sockets and the sender's other sockets get `{op:'msg', f, id, mid, n, at, box}`; the sender `{op:'send', ok, n, mid, at, live}`. A friend who is offline gets it with `pull`: the server keeps at most 100 sealed boxes per account for 3 days, in memory only. |
-| `pull` | The waiting boxes, as `msg`. Sent after signing in. |
+| `keys {id}` | A friend's device keys: `{op:'keys', ok, id, keys:[{d, k}], mine:[{d, k}]}`. Friends only. Closed: `shut:1`, and `keys` holds the asker's own (a page from before `shut` then seals to nobody else and hears `closed`). |
+| `send {id, n, box}` | `box` `{v, s, k, iv, c, w:{dev:[iv, sealed key]}}`, at most 6000 bytes. Friends only, not blocked; 20 per 10 s, 400 an hour. `{op:'send', err:'closed', n}` when closed. The friend's sockets that sent their `key` and the sender's other sockets get `{op:'msg', f, id, mid, n, at, box}`; the sender `{op:'send', ok, n, mid, at, live}`. A friend with no such socket gets it with `pull`: the server keeps at most 100 sealed boxes per account for 3 days, in memory only. |
+| `pull` | The waiting boxes, as `msg`. Sent after signing in, after `key`; a page that takes no messages (under 18, or switched off) sends neither. |
 | `typing {id}` | The friend gets `{op:'typing', f}`. |
 
 ## Links

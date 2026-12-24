@@ -59,7 +59,7 @@ function drawMonster(e, P, main, d) {
   const rate = lerp(.28, 1.1, run), br = .5 + .5 * sin(t * TAU * rate + sd);
   const twL = sin(t * 7.3 + sd) * pow(max(0, sin(t * .9 + sd)), 12), twE = sin(t * 13 + sd * 3) * pow(max(0, sin(t * .53 + sd * 2)), 20);
   /* (uSee: see-through where it hides your target, 87-aim-dot) */
-  if (main) setU(P, {uSee: seeU(e), uPal: PALM[e.skin || 0], uBlood: e.gore || 0, uEye: clamp(e.eye || 0, 0, 1), uMonSelf: e === G.me ? 1 : 0, uMonQ: Q === QUAL.high ? 2 : Q === QUAL.med ? 1 : 0});
+  if (main) setU(P, {uSee: seeU(e), uPal: PALM[e.skin || 0], uBlood: (e.gore || 0) * goreK('skin'), uLess: lessGore() ? 1 : 0, uEye: clamp(e.eye || 0, 0, 1), uMonSelf: e === G.me ? 1 : 0, uMonQ: Q === QUAL.high ? 2 : Q === QUAL.med ? 1 : 0});
   setU(P, {uKind: 2, uBlink: 0, uBreath: [br * (1 - .5 * run), run, twL, twE], uSway: monSway(e)});
   const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t || gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3 };
   const head = !e.noHead && !(main && e === CAMV.hide);

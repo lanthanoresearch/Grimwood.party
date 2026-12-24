@@ -1,5 +1,6 @@
 /* ===== Messages with friends, end-to-end encrypted (owner msg 87) =====
-   Any time, in or out of a game, and for players under 18 too (friends only).
+   Any time, in or out of a game, between grown-ups: nobody under 18 writes or gets messages (owner msg 183; the server
+   holds to it, and tells the other side only that messages are closed).
    - Every device has its own key pair (ECDH P-256, WebCrypto). The private key is made non-extractable and kept in
      this browser's IndexedDB; only the public key goes to the server, which hands it to friends.
    - A message is sealed once with a fresh AES-GCM key, and that key is sealed for each of the friend's devices
@@ -90,7 +91,7 @@ function dmPut(id, l) {
   return l;
 }
 function dmSave(id) { const T = dmThread(id); store.set('dm_' + id, T.map(({me, x, at, mid, n, st, bad}) => ({me, x, at, mid, n, st: st == 'send' ? 'err' : st, bad}))) }
-const dmUnreadN = () => Object.entries(DM.unread).reduce((n, [id, v]) => n + (frById(id) ? v : 0), 0);
+const dmUnreadN = () => ageMinor() ? 0 : Object.entries(DM.unread).reduce((n, [id, v]) => n + (frById(id) ? v : 0), 0);
 function dmRead(id) { if (DM.unread[id]) { delete DM.unread[id]; store.set('dmu', DM.unread); chatButtons() } }
 /* can I message this friend, and if not, why */
 function dmWhy(f) {
@@ -112,6 +113,7 @@ async function dmSend(id, text) {
     if (!await dmKeyInit()) return fail(DM.err || 'Could not make a key on this device.'), '';
     const K = await dmKeys(id, true);
     if (!K || !K.keys) return fail('Could not reach the server. Try again.'), '';
+    if (K.shut) return fail('Not sent: their messages are closed.'), '';
     if (!K.keys.length) return fail((cleanName(f.name) || 'They') + ' needs to open the game once on a newer version to get messages.'), '';
     const box = await dmSeal(id, x, [...K.keys, ...(K.mine || [])]);
     l.box = 1; Net.send('dm', {op: 'send', id, n, box});
@@ -121,7 +123,7 @@ async function dmSend(id, text) {
 }
 /* a sealed message for me (from a friend, or one I sent from another device) */
 async function dmGot(m) {
-  if (!m.f || !m.id) return;
+  if (!m.f || !m.id || ageMinor()) return;
   const mine = m.f == ME.id, who = mine ? m.id : m.f;
   if (!mine && !vcs('dm')) return;
   let x = '', at = m.at || Date.now(), bad = 0;
@@ -143,17 +145,23 @@ async function dmGot(m) {
 }
 Net.on.dm = m => {
   if (m.from != 'server') return;
-  if (m.op == 'keys') { const L = DM.keyWait[m.id] || []; delete DM.keyWait[m.id]; const k = m.ok ? {at: Date.now(), keys: m.keys || [], mine: m.mine || []} : null; if (k) DM.keys[m.id] = k; for (const f of L) f(k); return }
+  if (m.op == 'keys') { const L = DM.keyWait[m.id] || []; delete DM.keyWait[m.id]; const k = m.ok ? {at: Date.now(), keys: m.keys || [], mine: m.mine || [], shut: m.shut} : null; if (k && !k.shut) DM.keys[m.id] = k; for (const f of L) f(k); return }   // (closed is asked again each time)
   if (m.op == 'msg') { dmGot(m); return }
   if (m.op == 'send') {
     for (const id in DM.T) { const l = DM.T[id].find(l => l.n == m.n && l.me); if (!l) continue;
-      if (m.ok) { l.st = m.live ? 'ok' : 'wait'; l.mid = m.mid; l.err = '' } else { l.st = 'err'; l.err = m.err == 'friend' ? 'Not sent: you are not friends any more.' : m.err == 'big' ? 'Too long.' : 'Not sent.' }
+      if (m.ok) { l.st = m.live ? 'ok' : 'wait'; l.mid = m.mid; l.err = '' } else { l.st = 'err'; l.err = m.err == 'friend' ? 'Not sent: you are not friends any more.' : m.err == 'closed' ? 'Not sent: their messages are closed.' : m.err == 'big' ? 'Too long.' : 'Not sent.' }
       dmSave(id); }
     chatChanged(); return;
   }
-  if (m.op == 'typing' && m.f) { DM.typing[m.f] = Date.now(); chatChanged(); setTimeout(chatChanged, 4200); return }
+  if (m.op == 'typing' && m.f && !ageMinor()) { DM.typing[m.f] = Date.now(); chatChanged(); setTimeout(chatChanged, 4200); return }
 };
-/* signed in: publish this device's key, then collect what waited */
-{ const f0 = Net.on.acct; Net.on.acct = m => { f0 && f0(m); if (m.from == 'server' && m.ok && (m.op == 'hello' || m.op == 'login' || m.op == 'signin')) dmKeyInit().then(kp => { if (kp && Net.kind == 'online') { Net.send('dm', {op: 'key', dev: DM.dev, pub: DM.pub}); Net.send('dm', {op: 'pull'}) } }) } }
+/* publish this device's key, then collect what waited: once signed in, and when a parent's code or the first answer opens
+   messages (96f chatAgeChanged), or they are switched on again. A device that takes no messages says nothing: the server
+   then lets them wait for one that does */
+function dmStart() {
+  if (ageState() != 'a' || !vcs('dm') || Net.kind != 'online' || !ACCT.ready) return;
+  dmKeyInit().then(kp => { if (kp && Net.kind == 'online' && ageState() == 'a') { Net.send('dm', {op: 'key', dev: DM.dev, pub: DM.pub}); Net.send('dm', {op: 'pull'}) } });
+}
+{ const f0 = Net.on.acct; Net.on.acct = m => { f0 && f0(m); if (m.from == 'server' && m.ok && (m.op == 'hello' || m.op == 'login' || m.op == 'signin')) dmStart() } }
 let dmTypingAt = 0;
 function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'online') { dmTypingAt = Date.now(); Net.send('dm', {op: 'typing', id}) } }
