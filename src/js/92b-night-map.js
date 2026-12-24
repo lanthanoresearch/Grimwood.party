@@ -152,9 +152,10 @@ function nmLand(V, long, sw, sh, done, own) {   // own: a second picture beside 
   };
   /* trees, row by row of the world's tree grid (treeAt is the world's own): their long shadow, then the crown, the tall ones over the small */
   const i0 = floor(V.x0 / TS) - 2, i1 = floor((V.x0 + V.w) / TS) + 2, j0 = floor(V.z0 / TS) - 2, j1 = floor((V.z0 + V.h) / TS) + 2;
-  /* a night all over the woods is hundreds of thousands of trees, a few pixels each: then only every second, third... one
-     is drawn, larger. It never takes longer than a small night */
-  const every = max(1, ceil(sqrt((i1 - i0 + 1) * (j1 - j0 + 1) / 16000))), big = lerp(1, every, .62);
+  /* a night all over the woods is hundreds of thousands of trees, a few pixels each: then some of
+     them, picked by chance, are drawn larger for the rest, the more of them the bigger the night: no step from one night
+     to the next, and never more work than a middling night */
+  const keep = min(1, 24000 / ((i1 - i0 + 1) * (j1 - j0 + 1))), big = lerp(1, sqrt(1 / keep), .62);
   let L = [];
   const crowns = () => {
     if (!L.length) return; const p = new Path2D();
@@ -167,7 +168,7 @@ function nmLand(V, long, sw, sh, done, own) {   // own: a second picture beside 
     }
     c.setTransform(1, 0, 0, 1, 0, 0); L = [];
   };
-  const trees = j => { for (let i = i0; i <= i1; i += every) { const q = treeAt(i, j0 + j * every); if (q) L.push(q) } if (j % 3 == 2) crowns() };
+  const trees = j => { for (let i = i0; i <= i1; i++) { if (keep < 1 && hsh(i, j0 + j, 78) > keep) continue; const q = treeAt(i, j0 + j); if (q) L.push(q) } if (j % 3 == 2) crowns() };
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   later(() => nmGround(V, lw, lh, px => { if (!on()) return; A = px || new Uint8Array(lw * lh * 4).map((_, i) => [62, 68, 50, 255][i & 3]); px = A; me = [0, 1, 2].map(i => { let v = 0, n = 0; for (let j = i; j < px.length; j += 388) { v += (px[j] / 255) ** 2; n++ } return v / n }); run(nz + 1, height, () => run(nz + 1, slope, () => run(lh, ground, () => { lc.putImageData(li, 0, 0); c.drawImage(lay, 0, 0, lw * P2, lh * P2); c.imageSmoothingQuality = 'low'; run(MS.tree.length, nmCrown, () => run(ceil((j1 - j0 + 1) / every), trees, () => { crowns(); done(cv) })) }))) }, on));
 }
