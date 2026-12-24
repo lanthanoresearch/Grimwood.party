@@ -90,7 +90,7 @@ const ITEM_ART = {
   tq: '<path d="M7.500 2v19h13c0-2.900-2-4.200-6-4.800V2"/><path class="f" stroke-width="0" d="M5.300 5.800h11.400v6.400H5.300z"/><path class="e" stroke-width="2.600" d="M2.500 9h17"/>',
   nvg: artTubes('#9fd873'), thg: artTubes('var(--em)'),
 };
-const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy}[k] || ACH_IC.star);
+const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy, map: KIT_IC.map}[k] || ACH_IC.star);
 
 /* ---------- rows into tiles ---------- */
 /* the name a choice goes by (its picture and the small line under it left out) */

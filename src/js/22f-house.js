@@ -72,6 +72,7 @@ function houseProps(R, sites, put, free, slope) {
     const on = (p, k, u, w, o = {}) => { const [x, z] = pW(p, u, w); p.loot = (p.loot || []).concat([[k, x, farmTable(p) + .01, z, o]]) }, T = L_.table[0];
     on(T, 'flash', .1, .5); if (R() < .7) on(T, 'tq', -.12, -.1); if (R() < .75) on(T, 'shells', .16, -.42); if (R() < .4) on(T, 'bar', 0, .82);
     if (inner || R() < .3) on(L_.bed[0], R() < .5 ? 'shotgun' : 'revolver', -.1, -.2, {}); if (R() < .6) on(L_.crate[0], 'rounds', 0, 0);
+    if (hsh(r.i, r.j, 173) < .5) on(T, 'map', -.22, .28);   // (36d; not from R: what comes after it stays as it was)
     if (R() < .65) on(L_.cupboard[1], 'med', .1, 0); if (R() < .35) on(L_.cupboard[0], 'decoy', -.25, 0); if (R() < .25) on(L_.cupboard[0], 'helm', .25, 0);
     /* round the house */
     const at = (u, w, k, rad, a) => { const [x, z] = toW(r, u, w); if (free(x, z, rad, r) && slope(x, z) < 1.8) return put(k, x, z, r.yaw + a) };

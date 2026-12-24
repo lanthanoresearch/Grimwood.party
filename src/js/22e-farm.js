@@ -217,4 +217,4 @@ function farmProps(R, sites, put, free, slope) {
   if (!first.silo) lone('silo', 1, 140); lone('tractor', farm ? 4 : 1, 110); lone('wagon', farm ? 3 : 1, 130); lone('pickup', 1, 160); if (farm) lone('silo', 1, 260);
 }
 /* what lies on and in them; called once the heights are known */
-function farmLoot() { let id = 60000; for (const p of PROPS) for (const [k, x, y, z, o] of p.loot || []) ITEMS.push({id: id++, k, p: [x, p.y + y, z], yaw: hsh(id, 3, 5) * TAU, ...o}) }
+function farmLoot() { let id = 60000; for (const m of [false, true]) for (const p of PROPS) for (const [k, x, y, z, o] of p.loot || []) if ((k == 'map') == m)/* (maps last: everything else keeps its number) */ ITEMS.push({id: id++, k, p: [x, p.y + y, z], yaw: hsh(id, 3, 5) * TAU, ...o}) }

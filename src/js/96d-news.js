@@ -7,6 +7,7 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2026-12-24q', date: '2026-12-24', title: 'The map', items: [
+    'A map of the area to carry: set out with one (Customize), or find one in a cabin, a farmhouse, a camp or a wrecked car. Use opens it and folds it again. It shows the land, not you: find out where you are from what stands around you.',
     'The end of a night is a real map now: black ink on a worn old sheet, the woods, hills, water, roads and houses where they really are. An X and a blood stain where somebody died, and what happened jotted beside it.',
     'Push the map about and bring it nearer with a drag, a pinch or the wheel. Double tap brings the night back. Tap somebody to see their way through it, tap again to go to them.'
   ]},

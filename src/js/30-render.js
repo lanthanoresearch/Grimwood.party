@@ -62,7 +62,7 @@ const SFS=`${RIM_GLSL}in vec3 vP,vN;in vec2 vU;flat in vec4 vE;in vec2 vA;flat i
 #ifdef BAKE
 layout(location=0)out vec4 o;layout(location=1)out vec4 o1;
 #else
-out vec4 o;
+out vec4 o;uniform sampler2D uPap;
 #endif
 ${LIT}${TBN}
 void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/* 33 corn, 34 dry stalks (20b) */vec2 u=vU+(fo||l>35.5?0.:vS*3.7);vec4 A;
@@ -82,6 +82,9 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
  #endif
  return;}}
  else if(l>34.5&&l<35.5){/* hay: straw lying along v, some of it dark and wet, stalks catching the light */float a=texture(uNo,vec2(vU.x*8.+.05*sin(vU.y*5.),vU.y*.55)+vS).r,b=texture(uNo,vec2(vU.x*23.,vU.y*1.7)+.37).g,c=texture(uNo,vU*.45+vS*2.).r;alb=mix(vec3(.085,.052,.018),vec3(.40,.285,.115),smoothstep(.30,.72,a*.55+b*.45));alb*=.62+.7*c;alb=mix(alb,vec3(.055,.040,.022),.6*smoothstep(.55,.72,c));N=normalize(N+(a-.5)*.5*normalize(cross(N,vec3(.1,1.,.2))));R=.9;sp=.05;}
+ #ifndef BAKE
+ else if(l>43.5){/* the map of the area (36d): its front is the sheet, the back bare paper */vec3 c=vE.y>.5?vec3(.86,.80,.67)*(.90+.18*texture(uNo,vU*1.3).r):texture(uPap,vU).rgb;alb=c*c*.66;R=.93;sp=.02;}
+ #endif
  else if(l>42.5){/* old wallpaper (02e), vU in metres: faded stripes with a small flower, brown where water ran, torn off the plaster and the laths */
   vec2 q=vU;float n=texture(uNo,q*.31).r,n1=texture(uNo,q*vec2(1.7,1.1)+.3).r,n2_=texture(uNo,q*vec2(.62,.12)+.7).g;
   float st=smoothstep(.40,.46,abs(fract(q.x*4.2)-.5));vec2 c=vec2(q.x*4.2,q.y*3.1);c.y+=.5*mod(floor(c.x),2.);vec2 f=fract(c)-.5;float a=atan(f.y,f.x),fl=smoothstep(.02,-.02,length(f)-.13-.045*cos(a*5.));
@@ -276,7 +279,7 @@ async function buildAssets(tick){
  MS.rock=[0,1,2].map(i=>[rockMesh(i*7+3,Q===QUAL.high?4:3).build(),rockMesh(i*7+3,2).build()]);const s=stumpMesh().build();MS.rock.push([s,s]);MS.log=[logMesh(3,0).build(),logMesh(3,1).build()];
  MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];for(const i of[5,8])for(const m of MS.ug[i])m.stf=1;/* the young spruces */fieldMeshes();
  MS.barn=barnMesh().build();MS.wreck=carMeshOf(0).build();MS.lamp=lampMesh().build();MS.camp=campMesh().build();
- MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();MS.house=farmhouseMesh().build();buildSticks();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();Object.assign(MS,gearMeshes());MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();sbInit();gearLoad(Q.tex);
+ MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();MS.house=farmhouseMesh().build();buildSticks();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();Object.assign(MS,gearMeshes(),mapMeshes());MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();sbInit();gearLoad(Q.tex);
  await buildCharacters(tick);fenced('wild animals',wilBuild);
  const q=gl.createVertexArray();gl.bindVertexArray(q);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,0,1,0,-1,1,-1,1,1,0,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.quad={va:q,n:6};
  const q2=gl.createVertexArray();gl.bindVertexArray(q2);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.bill={va:q2,n:6};gl.bindVertexArray(null);
@@ -351,7 +354,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
   if(L_.d){ts_=1;const u=abs(L_.d[1])>.95?[1,0,0]:[0,1,0];uTM=M4.mul(M4.persp(.62,.62,.35,60),M4.look(L_.p,add(L_.p,L_.d),u));pass(uTM)}
   else for(let f=0;f<4;f++){const D=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]][f],o=[[0,0],[1,0],[0,1],[1,1]][f];gl.viewport(o[0]*H,o[1]*H,H,H);pass(M4.mul(M4.persp(1.03,2.4,.2,34),M4.look(L_.p,add(L_.p,D),[0,1,0])))}gl.disable(gl.POLYGON_OFFSET_FILL)}
  /* main */
- const LU={uNR:S.nearR||1.15,uCam:cam,uSunD:sunDir,uSunC:bk?env.lightC.map(v=>v*3):env.lightC,uKn:.45*env.ex*(WX.k||0),uMoC:env.lightC.map(v=>v*(bk?3:1)*WX.mv)/* the moon as it gets through the clouds where you are, for what does not ask per pixel */,uAmU:env.amU,uAmD:env.amD,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uTL:tl_,uTS:ts_,uSM:sunVP||uTM,uTM,uShT:T(SH.sun,3),uToT:T(SH.tor,4),uTime:S.time,uSunS:sunOn?1:0,...sbUniforms(bk),uMk:T(MASKTEX,8),uMW:MASK_W,uA:tA,uN:tN,uNo:tNo,uVP:VP,uFl:S.flick,...wxU()};
+ const LU={uNR:S.nearR||1.15,uCam:cam,uSunD:sunDir,uSunC:bk?env.lightC.map(v=>v*3):env.lightC,uKn:.45*env.ex*(WX.k||0),uMoC:env.lightC.map(v=>v*(bk?3:1)*WX.mv)/* the moon as it gets through the clouds where you are, for what does not ask per pixel */,uAmU:env.amU,uAmD:env.amD,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uTL:tl_,uTS:ts_,uSM:sunVP||uTM,uTM,uShT:T(SH.sun,3),uToT:T(SH.tor,4),uTime:S.time,uSunS:sunOn?1:0,...sbUniforms(bk),uMk:T(MASKTEX,8),uPap:T(mapTex(),14),uMW:MASK_W,uA:tA,uN:tN,uNo:tNo,uVP:VP,uFl:S.flick,...wxU()};
  fenced('edge light',rimSkyLight,LU,S);/* 31e */
  gl.bindFramebuffer(gl.FRAMEBUFFER,Q.ms?R.m:R.f);gl.viewport(0,0,R.w,R.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  chars(PR.ch,VP,e=>inFr(fr,e.pos[0],e.pos[1]+(e.mon?1.6:.9),e.pos[2],e.mon?3.2:2),{...LU,uKp:KNEE*env.ex});

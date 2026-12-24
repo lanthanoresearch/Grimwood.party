@@ -110,9 +110,9 @@ const seeOf = e => e.mon || !e.ap ? 1 : wearOf(e.ap).see * bodyMul(e.ap).seen;
    st: what is in your hands (START_KIT order, 39-stats); sg: head gear (NVG or a helmet); so: on your belt (a
    tourniquet) or in a pouch (a first-aid kit). Guns start EMPTY: ammo is
    found in the woods. The host's Advanced options can limit it: kit 0 anything, 1 no guns, 2 the basics only
-   (a torch, nothing, a stick or a rock), 3 everyone starts with nothing but a torch. */
+   (a torch, nothing, a stick, a rock or a map), 3 everyone starts with nothing but a torch. */
 const KIT_RULES = ['Anything', 'No guns', 'Basics only', 'Torch only'];
-function kitAllowed(st, rule) { const k = START_KIT[st] || 'none'; return rule == 3 ? k == 'torch' : rule == 2 ? ['torch', 'none', 'stick', 'rock'].includes(k) : rule == 1 ? !GUNS[k] : true }
+function kitAllowed(st, rule) { const k = START_KIT[st] || 'none'; return rule == 3 ? k == 'torch' : rule == 2 ? ['torch', 'none', 'stick', 'rock', 'map'].includes(k) : rule == 1 ? !GUNS[k] : true }
 function giveStartKit(e, opt) {
   const o = opt || (G.setup && G.setup.opt) || {}, rule = o.kit | 0, its = o.items || {};
   let st = e.ap.st | 0; if (!kitAllowed(st, rule) || its[CARRY_TO[START_KIT[st]] || START_KIT[st]] === false) st = 0;
@@ -222,6 +222,7 @@ function gearItems(o) {
     if (r.t == 'camp') { if (inner || q(1) < ch * .8) box(r, 'rounds', .6, .7, .08); if (q(2) < ch * .5) box(r, 'shells', -.7, .9, .08); if (q(3) < .4) put(r, 'med', -.6, .2, .08); if (q(4) < .35) put(r, 'decoy', 2.3, 1.5, .08) }
     if (r.t == 'cabin') { if (q(1) < ch) box(r, 'shells', -1.75, -1.15, .79); if (q(2) < ch * .6) box(r, 'rounds', -1.85, -.45, .79); if (q(3) < .6) put(r, 'med', 1.75, -1.95, .58); if (q(4) < .25) put(r, 'decoy', -1.55, -1.75, .79) }
   }
+  mapLoot(put);   // 36d
 }
 
 /* ---------- how the new things look (meshes; built with the other item meshes in 30-render) ---------- */
@@ -270,6 +271,7 @@ function gearHud(me, al) {
     if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back');
     if (me.tool && me.tool.k == 'decoy') b.push('Heat decoy: Attack to set it down');
     t = b.join('   ');
+    if (mapHeld(me) && G.mapSay !== me.tool.id) { G.mapSay = me.tool.id; say((TOUCH ? 'The Use button' : DEV == 'pad' ? padName(padMap().use) : 'Click') + ' opens the map and folds it again', 4) }   // (once: how it works)
   }
   if (t === kitrS) return; kitrS = t;
   let d = $('kitr'); if (!d) { d = el('div'); d.id = 'kitr'; d.setAttribute('aria-live', 'polite'); $('hud').append(d) }

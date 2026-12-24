@@ -184,7 +184,7 @@ function seeU(e) {
 }
 function aimDot(dt) {
   const el = aimDotEl(), me = G.me;
-  const on = me && G.phase == 'play' && !G.winner && alive(me) && !paused && me.state != 'held' && me.state != 'pinned' && me.state != 'kill' && CAMV.hx && $('how').hidden;
+  const on = me && G.phase == 'play' && !G.winner && alive(me) && !paused && me.state != 'held' && me.state != 'pinned' && me.state != 'kill' && CAMV.hx && $('how').hidden && !mapUp(me);
   if (!on) { AIMD.a = null; seeThrough(dt, me, null); if (AIMD.s) { AIMD.s = 0; el.style.opacity = 0; AIMD.ring.style.opacity = 0 } return }
   /* phones (low quality) work out the target every other frame; the smoothing below hides it */
   const lo = typeof QUAL == 'object' && Q === QUAL.low, a = lo && (AIMD.n = (AIMD.n || 0) + 1) & 1 && AIMD.a ? AIMD.a : (AIMD.a = aimPoint(me));

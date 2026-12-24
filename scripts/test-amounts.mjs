@@ -14,7 +14,7 @@ const count = (seed, o) => JSON.parse(E(`(()=>{const o=${JSON.stringify(o)};load
  for(const g in AMT_G)c[g]=ITEMS.filter(i=>AMT_G[g].k[i.k]).length;
  for(const i of ITEMS){if(i.k=='stick'||i.id>=60000/* laid on a wagon, a table, a pickup's bed: 22e, 22f */)continue;const s=structAt(i.p[0],i.p[2])||REGL.find(r=>r.S&&hypot(r.x-i.p[0],r.z-i.p[2])<r.R+8);if(s)home++;else{wild++;if(waterAt(i.p[0],i.p[2])!=null||rimDist(i.p[0],i.p[2])>-20||abs(i.p[1]-terrainH(i.p[0],i.p[2]))>.3)bad++;treesNear(i.p[0],i.p[2],t=>{if(hypot(t.x-i.p[0],t.z-i.p[2])<t.r)bad++})}}
  const S=REGL.filter(r=>r.S),k={};for(const r of S)k[r.t]=(k[r.t]||0)+1;
- return JSON.stringify({...c,nb:S.length,k,wild,home,bad,ids:new Set(ITEMS.map(i=>i.id)).size==ITEMS.length,sum:ITEMS.reduce((a,i)=>(a*31+i.id*7+round(i.p[0]*10)+round(i.p[2]*10))%1e9,7)})})()`));
+ return JSON.stringify({...c,nb:S.length,k,wild,home,bad,ids:new Set(ITEMS.map(i=>i.id)).size==ITEMS.length,sum:ITEMS.filter(i=>i.k!='map').reduce((a,i)=>(a*31+i.id*7+round(i.p[0]*10)+round(i.p[2]*10))%1e9,7)})})()`));
 const want = JSON.parse(E(`JSON.stringify(Object.fromEntries(Object.entries(AMT_G).map(([g,d])=>[g,AMT_X.map(x=>round(d.n*x))])))`)), G = Object.keys(want);
 const nbs = LAND.map(() => []);
 for (let m = 0; m < 5; m++) for (let lv = 0; lv < 5; lv++) {

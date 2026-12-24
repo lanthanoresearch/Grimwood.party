@@ -58,6 +58,7 @@ function amtWild(id) {
 }
 function amountItems(o) {
   if (!amtOn(o)) return;
+  { const v = amtLv(o, 'ng'); if (v < 2) ITEMS = ITEMS.filter(i => i.k != 'map' || v && hsh(i.id, 4, 76) < .5) }   // maps (36d) go with the gear: none, half of them, or all there are
   const off = k => (o.items || {})[k] === false || o.guns === false && (GUNS[k] || AMMO_FOR[k]);
   const S = REGL.filter(r => r.S && rimDist(r.x, r.z) < -40), at = new Map(); let id = 40000;
   const near = p => S.some(r => hypot(r.x - p[0], r.z - p[2]) < 40 && max(abs(r.i), abs(r.j)) == 1);
