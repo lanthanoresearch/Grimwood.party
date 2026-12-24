@@ -19,7 +19,7 @@ const V = {back: [0, -.05, 1], low: [.3, .45, .85], under: [.1, .9, .45], front:
 const kept = bodies.concat(looks.map(l => l.split('@')[1]).filter(Boolean)).every(b => arg('posedir') && existsSync(`${arg('posedir')}/${b}.json`));
 const g = await bootNode(kept ? {bare: true} : {role: 'h', seed: 7}); await g.E('window.__FIT=1;0'); if (!kept) await g.E(POSES_JS); await g.E(LOOK_JS);
 const HU = await g.E(`({u8:HUM.cpu.vtx,mor:HUM.cpu.mor,n:HUM.nv,idx:HUM.cpu.idx,lods:HUM.lods,T:COV_T,B:COV_B,F:HUMF,NECK:HUMNECK})`), bf = new Float32Array(HU.u8.buffer, HU.u8.byteOffset, HU.n * 11), bi = new Int8Array(HU.u8.buffer, HU.u8.byteOffset);
-const HG = await g.E('({H:HANG,J:HJ,hand:[handEnd("L"),handEnd("R")]})');
+const HG = await g.E('({H:HANG,J:HJ,hand:[handEnd("L"),handEnd("R")],thumb:[thumbEnd("L"),thumbEnd("R")]})');
 const surf = i => { const o = i * 44; return HU.u8[o + 16] ? 9 : bi[o + 30] > 0 ? 3 : bi[o + 28] > 0 ? 1 : bi[o + 29] > 0 ? 2 : bf[i * 11 + 1] < HU.NECK - .02 && bf[i * 11 + 1] > .5 && Math.abs(bf[i * 11]) < .38 ? 8 : 0 };
 const COL = {0: [225, 175, 140], 1: [100, 132, 205], 2: [128, 110, 86], 3: [95, 62, 42], 8: [150, 150, 150], 9: [200, 200, 190]};
 const rows = looks.flatMap(l => l.includes('@') ? [l.split('@')] : bodies.map(b => [l, b])), cols = poses.flatMap(p => views.map(v => [p, v]));

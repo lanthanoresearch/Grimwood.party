@@ -51,6 +51,7 @@ const landArt = i => LAND_ART[i] || LAND_ART[1];
 const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), wide = (d, w = 36) => artSvg(d, w, 24, 'ti wide');
   const run = '<circle cx="14.500" cy="4.200" r="2.100"/><path d="M7 10.500l4.300-2.700 3.200 1.700 1.300 3 3.200.8M11.300 8l-1.600 5.300 4 2.700-.4 5.500M9.600 13.500l-1.800 3.700-4.300.6"/>';
   const cloud = '<path d="M7 14a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 14z"/>', no = '<path class="e" d="M4 4l16 16"/>';
+  const star = (x, y) => `<path class="ef" stroke-width=".6" d="M${x} ${y - 3}l.9 2 2.200.2-1.700 1.400.5 2.100-1.900-1.100-1.900 1.100.5-2.100-1.700-1.400 2.200-.2z"/>`;
   const bot = x => `<circle cx="10" cy="8.500" r="3.500"/><path d="M3.500 20.500c.8-3.900 3.300-6 6.500-6s5.700 2.100 6.500 6"/>${x}`;
   const people = n => wide(Array.from({length: n}, (_, i) => artMan(18 + (i - (n - 1) / 2) * 11, 21.500, 1.05)).join(''));
   const claws = n => S(Array.from({length: n}, (_, i) => { const x = 12 + (i - (n - 1) / 2) * 5.500; return `<path class="e" stroke-width="2.400" d="M${x - 1.2} 4c2 4.500 2.600 10 1.400 16"/>` }).join(''));
@@ -75,16 +76,21 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sSea: [S('<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>'), S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>')],
     sWx: [S('<path d="M4 9a5 5 0 0 1 9-3M13 2v4H9M20 15a5 5 0 0 1-9 3M11 22v-4h4"/>'), S('<path d="M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500zM17 3.500v3M15.500 5h3M20.500 9v2M19.500 10h2"/>'), S(cloud + '<path class="e" d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>'), S('<path d="M7 13a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 13"/><path class="e" d="M12.500 11l-3 5h4l-2.500 5"/>'), S('<path d="M4 8h11M18 8h2M4 12h3M10 12h10M4 16h9M16 16h4M7 20h9"/>')],
     sComp: [S(bot('<path class="e" d="M17 4.500a2.200 2.200 0 1 1 3 2c-.7.4-.9.8-.9 1.700M19.100 11h.01"/>')), S(bot('')), S(bot('<path class="ef" d="m19 3 1 2.300 2.500.2-1.900 1.600.6 2.400-2.200-1.300-2.200 1.300.6-2.400-1.900-1.600 2.500-.2z"/>'))],
-    sKit: [S(A.gun), S(A.gun + no), S(K.stick + '<path d="M13 19.500c-.4-1.900.9-3.700 2.800-4.200s4 .4 4.200 2.200-1 2.900-3 3-3.500.4-4-1z"/>'), S(K.torch)],
+    sLeg: [S(A.gun + no), S(A.gun + star(12, 18)), S(A.gun + star(5, 18) + star(12, 18) + star(19, 18))],
   };
   for (const [k] of AMTS) L['s_' + k] = pile;
   return L };
 /* the small symbol in front of a row's name, and in front of a switch; by the id of the row's choice or of the switch */
 const setupMarks = () => ({sLen: ACH_IC.hourglass, sMax: ACH_IC.people, sGoals: ACH_IC.flag, sFlares: ACH_IC.flame, sWake: ACH_IC.moon, s_nb: ACH_IC.cabin, s_nw: ACH_IC.axe, s_na: ITEM_ART.rounds, s_nm: ACH_IC.cross, s_ng: ACH_IC.helmet, s_nl: KIT_IC.flashlight,
-  tFill: '<circle cx="9" cy="8.500" r="3.300"/><path d="M3 20c.7-3.600 3-5.600 6-5.600s5.300 2 6 5.600"/><path class="e" d="M18.500 6v6M15.500 9h6"/>', tLate: ACH_IC.door, tFF: ACH_IC.aim, tSpec: ACH_IC.eye, tMnv: ACH_IC.flame});
+  tFill: '<circle cx="9" cy="8.500" r="3.300"/><path d="M3 20c.7-3.600 3-5.600 6-5.600s5.300 2 6 5.600"/><path class="e" d="M18.500 6v6M15.500 9h6"/>', tLate: ACH_IC.door, tFF: ACH_IC.aim, tGun: ACH_IC.gun, tPow: '<path class="ef" d="M13.500 2 5 13.500h5.500L9 22l9.500-12.500H13z"/>', sLeg: ACH_IC.gun, tFG: '<path d="M4 13h9v-3.500H4zM8 13l-1.500 6h3L11 13"/><path class="ef" d="M18.500 4l.7 2.800 2.800.7-2.800.7-.7 2.800-.7-2.800-2.800-.7 2.800-.7z"/>', tSpec: ACH_IC.eye, tMnv: ACH_IC.flame});
 /* ---------- the things to find ---------- */
 const ITEM_ART = {
+  fshell: '<rect x="6" y="5" width="5" height="11" rx="1"/><path class="f" d="M5.500 16h6v3h-6z"/><rect x="13.500" y="5" width="5" height="11" rx="1"/><path class="f" d="M13 16h6v3h-6z"/>', flare: '<path d="m5 19 8-8 2 2-8 8zM11 13l2 2"/><path class="ef" d="M17.500 3.500l.6 2.400 2.400.6-2.400.6-.6 2.400-.6-2.400-2.400-.6 2.400-.6z"/>',
   fork: '<path d="M5 20.500 13.500 12M10.500 9c-.7 2 0 3.600 1.500 5 1.400.900 2.700.9 4.300.2M10.500 9l4.300-5M13.500 12l4.800-5.200M16.300 14.200l4.700-4.300"/>',
+  knife: '<path d="M3.500 20.500 9 15M7.800 13.700l3 3M9.300 14.700 18.500 5c1.500-1.500 2.500-1.500 2.500-1.500s0 3.500-2.500 6.500l-7.200 6.200z"/>',
+  machete: '<path d="M3 21l5-5M6.800 14.800l2.600 2.600M8.200 15.800 17.500 4c2.800-1.200 4.300 1.500 3 4L10 17.200z"/>',
+  spear: '<path d="M3 21 16 8M14.500 9.500 16 5l5-2-2 5-4.500 1.500zM13.800 11.800l-1.600-1.600"/>',
+  bat: '<path d="M3.200 19.600l1.200 1.200M4 20 9.500 13.800 16.500 4.800c1.200-1.600 3.300-1.400 4 .1.500 1 .2 2.200-.8 3L10.700 15 4 20zM7.700 14.200l2.200 2.200"/>',
   bar: '<path d="M4.500 21 15.500 6.500c1.300-1.700 3.800-1.300 4.200.7l.3 1.600M4.500 21l-1.300-2.400M4.500 21l2.700-.4M17.800 5.400 19 8.700"/>',
   rounds: '<path d="M4 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9zM10 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9zM16 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9z"/><path class="e" d="M4 11.500h4M10 11.500h4M16 11.500h4"/>',
   shells: '<path d="M5 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14zM14 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14z"/><path class="e" d="M5 16h5M14 16h5"/>',
@@ -92,6 +98,7 @@ const ITEM_ART = {
   tq: '<path d="M7.500 2v19h13c0-2.900-2-4.200-6-4.800V2"/><path class="f" stroke-width="0" d="M5.300 5.800h11.400v6.400H5.300z"/><path class="e" stroke-width="2.600" d="M2.500 9h17"/>',
   nvg: artTubes('#9fd873'), thg: artTubes('var(--em)'),
 };
+for (const k of ['knife', 'machete', 'spear', 'bat', 'bar', 'fork']) KIT_IC[k] = ITEM_ART[k];/* (the start list, 93-customize) */ KIT_IC.axe = '<path d="M6 21 15 6M12.500 4.500c2.500-1.500 5.500-.5 7.500 2-1.500.3-3.500 1.500-4.500 3.500l-4.500-2.700z"/>';
 const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy}[k] || ACH_IC.star);
 
 /* ---------- rows into tiles ---------- */

@@ -24,7 +24,7 @@ function frightK(h) {
   if (!hunters().some(o => o !== h && alive(o) && dist(o.pos, h.pos) < 12)) k *= 1.35;   /* alone */
   k *= 1 + .5 * clamp(1 - h.life / max(1, maxLife(h)) - .3);                              /* badly hurt */
   if (h.ai) k *= .8 + .5 * clamp(h.ai.fear || 0);
-  if (h.tool && (h.tool.k == 'shotgun' || h.tool.k == 'revolver')) k *= .85;                   /* a gun in the hands steadies a little */
+  if (h.tool && GUNS[h.tool.k]) k *= .85;                   /* a gun in the hands steadies a little */
   return k;
 }
 /* a scream now, if they can (not twice in a breath, not under water, not dead) */

@@ -12,9 +12,9 @@ const AIMS = {key: null, run: false};
 /* the aim control went down. job: only that part of it, from a control of its own (80b-jobs) */
 function aimDown(job) {
   const e = G.me; if (!e || !alive(e)) return;
-  const j = !e.mon && e.tool && e.tool.ammo > 0 ? 'sight' : e.mon && !e.tool && e.state != 'hold' ? 'mgrab' : 'athrow';
+  const j = !e.mon && gunUp(e) ? 'sight' : e.mon && !e.tool && e.state != 'hold' ? 'mgrab' : 'athrow';
   /* a throw with a control of its own throws a loaded gun too */
-  if (job == 'athrow' && j == 'sight') { IN.rmb = 1; IN.thw = 1; return }
+  if (job == 'athrow' && j == 'sight') { if (e.fh) return; /* (nobody throws the flare gun away) */ IN.rmb = 1; IN.thw = 1; return }
   if (job ? job != j : !jobHere(j)) return;
   IN.rmb = IN.ap = 1; throwAimDown();
 }
@@ -29,10 +29,10 @@ function runDown() {
 /* everything held is let go, and nothing it would have done on letting go happens */
 function letGoAll() {
   if (IN.d.jump || IN.d.atkh || IN.thw || IN.uk) IN.e.canc = 1;
-  IN.d = {}; IN.rmb = IN.ap = IN.thw = IN.ad = IN.aid = IN.hdT = 0; IN.uk = IN.jd = null; IN.trun = false; INM.aim = 0;
+  IN.d = {}; IN.rmb = IN.ap = IN.thw = IN.ad = IN.aid = 0; IN.hp = {}; IN.uk = IN.jd = null; IN.trun = false; INM.aim = 0;
 }
 /* every frame (81 bindTick): aiming never outlives what it was started with */
-const aimKey = e => [e.id, e.state, (e.tool || {}).id, !!e.seat, !!e.brb, !!e.wsw].join('|');
+const aimKey = e => [e.id, e.state, (e.fh || {}).k, (e.tool || {}).id, !!e.seat, !!e.brb, !!e.wsw].join('|');
 function aimGuard() {
   /* on a touch screen the Run button sets these itself: a second thumb on it stops the aim as well */
   if (DEV == 'touch') { const r = !!(IN.d.run || IN.trun); if (r && !AIMS.run && aiming(G.me)) cancelLoad(); AIMS.run = r }

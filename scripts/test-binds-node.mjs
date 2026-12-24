@@ -34,12 +34,28 @@ ok(J(`bindsOf('kb','drop')[0]=='KeyU'&&bindsOf('kb','talk')[0]!='KeyU'`), 'unles
 E(`__fresh();S.bv=1;0`); from({bv: 1, kbl: 'wasd', keys: old({}), kb: {drop: ['KeyP', 'M3']}, pb: {}, sep: {}}); ok(J(`bindsOf('kb','drop')`).join() == 'KeyP,M3', 'a new page\'s account: both keys of an action');
 
 /* ---------- aiming always stops ---------- */
-const gun = `G.me.mon=0;G.me.state='ok';G.me.tool={k:'pistol',id:91,ammo:4};bindFree();IN.e={};AIMS.key=null`;
+const gun = `G.me.mon=0;G.me.state='ok';G.me.tool={k:'revolver',id:91,ammo:4};bindFree();IN.e={};AIMS.key=null`;
 for (const [n, js] of [['Run', `bindTok('kb','ShiftLeft',1)`], ['Cancel', `bindTok('kb','Tab',1)`], ['letting go', `bindTok('kb','M2',0)`], ['the window left', `bindFree()`], ['a menu', `paused=true;aimGuard();paused=false`], ['another thing in your hands', `aimGuard();G.me.tool={k:'axe',id:92};aimGuard()`]]) {
   E(`__fresh();${gun};bindTok('kb','M2',1);window.__on=!!IN.rmb;${js};0`); ok(J(`__on&&!IN.rmb&&!IN.thw&&!IN.uk`), 'a gun held up is lowered by ' + n);
 }
 /* every input that goes down comes up again, whatever the action */
 ok(J(`(()=>{const o=[];for(const A of ACTS)if(!A.job)for(const d of ['kb','pad'])for(const t of bindsOf(d,A.id))if(t&&A.id!='pause'&&A.id!='phone'){__fresh();bindTok(d,t,1);bindTok(d,t,0);if(BH.size)o.push(A.id+' '+t);for(const k of ['fwd','back','left','right','run','jump','bind','act'])if(IN.d[k])o.push(A.id+' leaves '+k)}return o})()`).length == 0, 'nothing stays held when a key or button comes up');
+
+/* ---------- the flares: tapped and held on one button of a controller, keys of their own (54c) ---------- */
+const fl = `__fresh();bindFree();IN.e={};IN.d={};G.phase='play';paused=false;G.me.mon=0;G.me.state='ok';G.me.tool=null;G.me.fh=null;G.me.nvg=null;G.me.pk.fg=3;G.me.pk.hf=1;DEV='pad'`;
+const hold = (t, ms) => J(`(()=>{const o=performance.now;let x=o.call(performance)+1e4;performance.now=()=>x;const fp=S.fp;bindTok('pad','${t}',1);const a={...IN.e},v=S.fp!=fp;x+=${ms};bindTick(.016);bindTok('pad','${t}',0);bindTick(.016);performance.now=o;const r=[a.fk||a.hk||a.x||v?1:0,IN.e.fk||0,IN.e.hk||0,IN.e.x||0,S.fp!=fp];IN.e={};return r})()`).join();
+E(fl + ';0'); ok(hold('b12', 100) == '0,0,0,0,true', 'a tap up on the d-pad is the view'); ok(hold('b12', 500) == '0,1,0,0,false', 'held it is the flare gun, and only that');
+ok(hold('b14', 100) == '0,0,0,1,false', 'a tap left puts the light down'); ok(hold('b14', 500) == '0,0,1,0,false', 'held it strikes a flare');
+E(`G.me.pk.fg=null;G.me.pk.hf=0;0`); ok(hold('b12', 500) == '1,0,0,0,true' && hold('b14', 500) == '1,0,0,1,false', 'with no flares both do their own thing at once');
+E(fl + `;setBind('pad','flare',0,'b16');0`); ok(hold('b16', 10) == '1,1,0,0,false' && hold('b12', 500) == '1,0,0,0,true', 'with a button of its own the flare gun waits for nothing, and nor does the view');
+E(fl + `;DEV='kb';bindTok('kb','Digit1',1);bindTok('kb','Digit1',0);bindTok('kb','Digit2',1);bindTok('kb','Digit2',0);0`); ok(J(`[IN.e.fk,IN.e.hk]`).join() == '1,1', 'keys 1 and 2');
+ok(J(`[bindLbl('flare'),(DEV='pad',bindLbl('flare')),bindTxt('hflare')]`).every((s, i) => i ? s.startsWith('Hold ') : s == '1'), 'and the hints say hold where it is held');
+for (const [n, t] of [['empty hands', 'null'], ['an axe', `{k:'axe',id:92}`], ['the belt gun', `{k:'lmg',id:93,ammo:50}`]]) { E(fl + `;DEV='kb';G.me.tool=${t};G.me.fh={k:'flaregun'};bindTok('kb','M0',1);0`); ok(J(`[IN.e.atk,IN.d.auto||0]`).join() == '1,0', 'the flare gun fires with ' + n + ' at the belt'); E(`bindTok('kb','M0',0);0`) }
+E(fl + `;DEV='kb';G.me.tool=null;G.me.fh={k:'flaregun'};bindTok('kb','M2',1);bindTick(.016);window.__on=!!IN.rmb&&!IN.thw&&loadKind(G.me)=='aim';bindTok('kb','ShiftLeft',1);0`); ok(J(`__on&&!IN.rmb`), 'aimed, and lowered by Run');
+E(fl + `;G.me.tool={k:'lmg',id:93,ammo:50};IN.touchUse=1;useDown();window.__l=loadKind(G.me);window.__a=IN.d.auto;useUp();0`); ok(J(`[__l,__a,IN.d.auto]`).join() == ',1,0', 'the belt gun on a touch screen fires as long as it is held, and stops');
+E(`__fresh();S.keys={...KEYS0,act:'Digit1',flare2:'KeyO'};S.vc={};S.padk={view:16};S.bv=0;bindMove();bindSync();0`);
+ok(J(`[bindsOf('kb','act')[0],bindsOf('kb','flare')[0],bindsOf('kb','hflare')[0],bindsOf('pad','flare')[0]]`).join() == 'Digit1,Digit2,KeyO,b16', 'old keys stay where they were, the flares keep off them ' + J(`[bindsOf('kb','act')[0],bindsOf('kb','flare')[0],bindsOf('kb','hflare')[0]]`));
+E(`S.padk={};S.keys={...KEYS0};__fresh();DEV='kb';bindFree();IN.e={};G.me.fh=G.me.tool=null;0`);
 
 /* ---------- each way of playing has its own feel (81c) ---------- */
 E(`__fresh();S.sens=1.4;S.inv=true;S.runToggle=true;S.crouchToggle=undefined;S.aimToggle=false;delete S.dv;ctlMove();0`);

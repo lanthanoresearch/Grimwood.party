@@ -59,6 +59,8 @@ function kitPrims(A) {
   if (fc == 5 || fc == 6 || fc == 8) { const r = fc == 5 ? .0215 : .0235; m([.0335, 1.6985, .108], [.0335, 1.6985, .108], r, r, H, 12, .001, {s: [1, .82, .26]}); m([.0145, 1.7155, .108], [.053, 1.7155, .105], .0026, .0026, H, 11, .001); m([.056, 1.706, .104], [.089, 1.704, .002], .0026, .0026, H, 11, .001); m([0, 1.704, .113], [.014, 1.706, .110], .0026, .0026, H, 11, .001) }
   if (fc == 7) { m([.0335, 1.701, .082], [.0345, 1.7, .104], .0275, .0265, H, 14, .004); m([.0335, 1.701, .106], [.0335, 1.701, .106], .0225, .0225, H, 12, .001, {s: [1, 1, .3]}); c([0, 1.703, -.018], [0, 1.703, -.018], .0945, .0945, H, 9, .002, {wr: 0, s: [.9, .12, 1.06]}) }
   if (fc == 9) { c([0, 1.735, -.014], [0, 1.63, .004], .108, .094, H, 14, .012, {wr: 0, s: [.95, 1.05, 1.06]}); c([0, 1.60, .0], [0, 1.545, -.005], .085, .07, H, 14, .02, {wr: 0}); c([.03, 1.83, -.02], [.05, 1.85, -.03], .025, .012, H, 14, .02); m([.034, 1.704, .13], [.034, 1.702, .08], .0135, .0145, H, 12, .002, {sub: 1}); c([0, 1.555, -.006], [0, 1.555, -.006], .0745, .0745, H, 9, .002, {wr: 0, s: [1, .13, 1]}) }
+  /* under a helmet a mask ends at the helmet's brow (39k helmRim, just over the eyepieces): the rest would come out through it */
+  if (A.helm && (fc == 2 || fc == 3 || fc == 7)) c([0, 1.7295 + 3, 0], [0, 1.7295 + 3, 0], 3, 3, H, 13, .002, {sub: 1});
   /* hats */
   const big = fc == 9 ? 1.12 : 1;
   if (ht == 1) { c([0, 1.742, -.010], [0, 1.770, -.022], .099 * big, .088 * big, H, 5, .004, {wr: 1.722, s: [.9, 1, 1.04]}); c([0, 1.732, -.018], [0, 1.744, -.012], .1045 * big, .1045 * big, H, 5, .006, {wr: 1.722, s: [.9, .35, 1.04]}) }
@@ -76,9 +78,9 @@ function kitPrims(A) {
    starts stalled the start by seconds on phones, and a person joining mid-night stalled every page; the fine ones
    are now built a few milliseconds a frame (kitPump, from draw) for people near the camera. */
 const kitCache = new Map(), kitCacheC = new Map(), KITQ = {jobs: new Map(), lo: new Map(), now: 0, fr: 0};
-const kitKey = A => [A.f, A.hat, ghHood(A) ? 1 : 0].join();
+const kitKey = A => [A.f, A.hat, ghHood(A) ? 1 : 0, A.helm ? 1 : 0].join();
 /* a ghillie suit without a hat pulls its hood over the head: hair goes under it (14b-outfit) */
-const ghHood = A => (A.ol | 0) == 2 && !(A.hat | 0);
+const ghHood = A => (A.ol | 0) == 2 && !(A.hat | 0) && !A.helm;
 const kitRes = () => Q === QUAL.high ? .0042 : Q === QUAL.med ? .0050 : .0062, KIT_RESC = .0105;
 function kitPut(C, k, m) {
   m.used = KITQ.fr; C.set(k, m);

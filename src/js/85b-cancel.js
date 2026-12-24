@@ -24,8 +24,8 @@ function loadKind(e) {
     return null;
   }
   if (IN.uk == 'throw') return 'throw';
-  if (IN.uk == 'gun' && IN.touchUse) return 'gun';
-  if ((ctlOf('aim') ? INM.aim : IN.rmb) && e.tool && e.tool.ammo > 0) return 'aim';
+  if (IN.uk == 'gun' && IN.touchUse && !IN.d.auto) return 'gun';   // (the belt gun fires as long as it is held: 40b)
+  if ((ctlOf('aim') ? INM.aim : IN.rmb) && gunUp(e)) return 'aim';
   if (e.use && (IN.d.bind || IN.d.act)) return 'work';
   if ((IN.uk == 'hit' && !e.tool || IN.uk == 'bulb') && !IN.uh) return 'hit';
   return null;

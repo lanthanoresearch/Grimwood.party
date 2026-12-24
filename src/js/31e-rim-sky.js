@@ -142,6 +142,7 @@ function rimSkySee(S, cam) {
     if (ec > -20) g = smooth(-10, -6, max(ec, min(rimDist(S.me.pos[0], S.me.pos[2]), ec + 7)));
     g *= smooth(.45, .9, env.dk);                        /* it goes out with the dawn */
     g *= 1 - clamp(S.post.sense || 0);                   /* heat, life and echo sight see what they always saw */
+    if (S.post.th) g *= 1 - S.post.th;
     if (S.post.nv) g *= .35;                             /* night glasses would only glare */
   }
   RSK.q = clamp(RSK.q + (g > .01 ? dt / 3 : -dt / .8));

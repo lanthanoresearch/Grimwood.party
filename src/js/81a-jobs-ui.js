@@ -57,6 +57,8 @@ const jobMany = (a, dev) => jobsOf(a, dev).length > 1;
 /* the name cell of a row, with what it does and the arrow that opens its jobs */
 function jobHead(a, dev, n) {
   const c = el('div', 'srl'), t = jobLine(a, dev), D = ACT[a] && ACT[a].d; c.append(el('span', 'jnm', n)); if (t || D) c.append(el('small', null, t && t != n ? t : D || ''));
+  /* on one input with another, which has the tap (81-binds HOLD_OF) */
+  if (bindsOf(dev, a).some(k => bindHeld(dev, a, k))) c.append(el('small', null, 'Hold it. A tap: ' + ACT[HOLD_OF[a][0]].n.toLowerCase() + '.'));
   if (!jobMany(a, dev)) return c;
   const b = el('button', 'jbt'), on = !!JUI.open[a], k = jobsOf(a, dev).length; b.append(el('span', null, on ? 'Hide' : k + ' jobs')); b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>');
   b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', `${n}: ${on ? 'hide' : 'show'} its ${k} jobs`); b.onclick = () => { JUI.open[a] = !on; drawSet() }; c.append(b); return c;

@@ -42,8 +42,8 @@ const POSES = {
   mind: {ap: MIND, yaw: .15, crop: [.3, 1.06], px: 400},
   alert: {ap: MIND, yaw: .15, look: .7, arms: [null, {t: [.13, .41, .07], p: [.8, -1, -.1]}], fist: .15, crop: [.3, 1.06], px: 400},
   dark: {ap: {ol: 3, hat: 3, tc: 11, f: 4, bc: 11, pc: 2, c1: 11, top: 3, sh: 1, sk: 2}, cr: 1, run: .8, at: 10, yaw: .6, look: 0},
-  warm: {ap: {ol: 5, oc: 2, hat: 5, tc: 6, sc: 1, bc: 0, hair: 2, beard: 2, hc: 2, pc: 1, sk: 1}, yaw: .25, arms: both({t: [.06, .02, .3], p: [1, -.5, 0]}), fist: .6},
-  guard: {ap: {ol: 3, hat: 6, f: 2, bc: 8, top: 0, c1: 5, pc: 5, sh: 2, b: .25}, yaw: .2, arms: HIPS, fist: .9},
+  warm: {ap: {ol: 5, oc: 2, hat: 5, tc: 6, sc: 1, bc: 0, hair: 2, beard: 2, hc: 2, pc: 1, sk: 1, gl: 2}, yaw: .25, arms: both({t: [.06, .02, .3], p: [1, -.5, 0]}), fist: .6},
+  guard: {ap: {ol: 3, hat: 6, f: 2, bc: 8, top: 0, c1: 5, pc: 5, sh: 2, gl: 1, b: .25}, yaw: .2, arms: HIPS, fist: .9},
   thin: {ap: {b: -1, top: 1, c1: 4, pc: 1, hair: 2, hc: 1, sk: 1}, t: .8, yaw: .25, px: 300}, thick: {ap: {b: 1, top: 1, c1: 4, pc: 1, hair: 2, hc: 1, sk: 1}, t: -.6, yaw: -.25, px: 300},
 };
 await E(`window.__P=null;
@@ -59,7 +59,7 @@ drawChars=(P,VP,f,LU,cam,ents)=>{_ch(P,VP,f,LU,cam,ents);if(!LU||!__P)return;con
   for(const q of __P.props||[])L.push({m:q.m,p:add(mix3(W.haL,W.haR,.5),[0,q.up||0,0]),q:[0,.38,0,.92],s:q.s});
   if(!L.length)return;gl.useProgram(PR.st.p);setU(PR.st,LU);setU(PR.st,{uMoss:.25,uCh:[0,0,0,0],uMs:0,uFR:0,uTreeS:0,uBend:0});iN=0;for(const q of L)push(...q.p,1,q.q,...(q.s||[1,1,1]),.4);
   gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,iN*IF),gl.DYNAMIC_DRAW);L.forEach((q,i)=>drawI(q.m=='rock1'?MS.rock[1][0]:MS[q.m],i,1))};
-portPerson=(ap,yaw)=>{const P=__P,e=mkHunter0({id:9990,ap:cleanAp(ap),name:''});e.lt=null;e.nvg=e.helm=null;e.tool=P.tool?{id:9002,k:P.tool,ammo:0}:null;
+portPerson=(ap,yaw=0)=>{const P=__P,e=mkHunter0({id:9990,ap:cleanAp(ap),name:''});e.lt=null;e.nvg=e.helm=null;e.tool=P.tool?{id:9002,k:P.tool,ammo:0}:null;
   e.yaw=yaw;e.look=yaw+(P.look||0);e.pitch=P.pitch??-.02;e.crouch=!!P.cr;e.aim=P.aim?1:0;refreshHold(e);e.seed=1;e.rig.ph=0;
   const v=P.run||0,n=80+(P.at||0);e.vel=[sin(yaw)*v,0,cos(yaw)*v];for(let i=n;i>=0;i--){e.pos=[-e.vel[0]*i/60,0,-e.vel[2]*i/60];e.rig.update(e,1/60,()=>0)}window.__ent=e;return e};0`);
 

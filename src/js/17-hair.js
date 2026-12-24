@@ -21,6 +21,9 @@ const HAIRS = {
 };
 const hairStyleHasCards = s => !!HAIRS[s];
 const HAT_COVERS = {1: 1, 2: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1};
+/* what lies on the hair: a hat's number, 9 a helmet (39k), 0 nothing. And whether a pair of goggles is strapped round it
+   (a helmet carries them itself): both come with the look from 39e apOn */
+const hairHat = A => A.helm ? 9 : HAT_COVERS[A.hat | 0] ? A.hat | 0 : 0, hairGog = A => A.gog && !A.helm ? 1 : 0;
 
 function rng32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0 };
@@ -92,7 +95,7 @@ function* scatter(B, fieldAt, n, rnd, minF = -.001) {
 function hairLook(A) {
   const ht = A.hat | 0, fc = A.f | 0, covered = ht == 3 || fc == 4 || fc == 9 || ghHood(A), masked = fc == 2 || fc == 3 || fc == 4 || fc == 9;
   const hs = covered ? -1 : A.hair | 0, bd = masked ? 0 : A.beard | 0, brows = covered && fc != 0 && ht != 3 || fc == 2 || fc == 3 || fc == 9 ? 0 : 1;
-  return {hs, bd, brows, key: [hs, HAT_COVERS[ht] ? ht : 0, bd, fc == 1 || fc == 8 ? 1 : 0, brows, fc == 2 || fc == 3 || fc == 7 ? fc : 0, shapeKey(A)].join()};
+  return {hs, bd, brows, key: [hs, hairHat(A), hairGog(A), bd, fc == 1 || fc == 8 ? 1 : 0, brows, fc == 2 || fc == 3 || fc == 7 ? fc : 0, shapeKey(A)].join()};
 }
 /* the hair of a look, or null while it is being built (a few milliseconds a frame: hairPump, from kitPump). Kept by
    look and shape, so several people share one. {cards, fur: short hair's own skin, land, eyes} */
@@ -162,6 +165,7 @@ function cardVAO(buf, idx) {
 /* the lower edge of a hat round the head (14-kit kitPrims: each hat shape's wr, wrapHas), where the hair comes out */
 const HAT_WR = {1: 1.722, 2: 1.735, 4: 1.75, 5: 1.732, 6: 1.742, 7: 1.738, 8: 1.735};
 function hatHairY(B, ht, p) {
+  if (ht == 9) return B.J.hea[1] + HELM.at[1] + helmRim(atan2(p[0], p[2] - B.J.hea[2] - HELM.at[2])) - .003;
   const w = HAT_WR[ht]; if (!w) return 9;
   const a = abs(atan2(p[0], p[2] - B.land[3])), y = kitMap([0, w - .014 * smooth(.5, 1.4, a), 0])[1], e = HUMLAND.eyeY;
   return (y > e ? e + (y - e) * .9 : y) - (ht == 5 ? .075 * smooth(1.05, 1.3, a) * smooth(2.3, 2, a) + .06 * smooth(2.3, 2.6, a) : 0);   // (a trapper hat's flaps cover the ears and the nape)
@@ -172,17 +176,21 @@ const strapsOf = (B, fc) => fc == 2 || fc == 3 || fc == 7 ? [[.8, B.land[2] + .0
 function* buildHair(A, B, hs, bd, key) {
   const rnd = rng32(hashStr(key)), S = HAIRS[hs], J = B.J, H = headProxy(B), HF = headFacts(), few = Q === QUAL.low ? .55 : 1; let lap = 0;   // few: fewer, wider cards on low quality
   yield;
-  const hatOn = HAT_COVERS[A.hat | 0], bandana = (A.f | 0) == 1 || (A.f | 0) == 8;
+  const hat_ = hairHat(A), hatOn = !!hat_, bandana = (A.f | 0) == 1 || (A.f | 0) == 8;
   const strands = [];   // {pts:[], n (card normal at root), w, col, ao, len}
   const hl = 1;
   const crown = [0, H.top - .012, J.hea[2] - .045];
   /* the hat's rim round the head (16x-headwear.js): under it hair is pressed flat */
-  const rimY = p => hatOn ? hatHairY(B, A.hat | 0, p) : 9;
+  const rimY = p => hatOn ? hatHairY(B, hat_, p) : 9;
   /* the bands of a mask's or goggles' straps: hair under them lies flat */
   const straps = strapsOf(B, A.f | 0), zc = B.land[3] - .015;
   /* (and under the gas mask harness's pad at the back of the head, which would otherwise be shredded by hair through it) */
   const padY = B.land[2] + .01, gasPad = (A.f | 0) == 3;
   const underStrap = p => { const a = abs(atan2(p[0], p[2] - zc)); for (const [a0, yf, yb, w] of straps) if (a > a0 - .05 && abs(p[1] - lerp(yf, yb, smooth(a0, PI, a))) < w * .5 + .008) return 1; return gasPad && a > PI - .5 && abs(p[1] - padY) < .05 ? 1 : 0 };
+  /* goggles (39g): the band round the head and the one over the crown, and the pair itself turned up on the forehead. The
+     hair under them is pressed down: flat at the temples and in front, where the band lies on the skin, a little deeper behind */
+  const gogH = hairGog(A) && !hatOn ? max(.003, hairOf(A)[0]) : 0, gogY = HUMLAND.eyeY + GOG_HINGE[1] - .01, gogD = p => lerp(.0012, gogH * .6, smooth(1.1, 1.7, abs(atan2(p[0], p[2] - J.hea[2] + .045))));
+  const underGog = p => { const y = p[1] - gogY, a = atan2(p[0], p[2] - J.hea[2] + .045); return abs(y + .015 * (1 - cos(a))) < .03 || y > 0 && abs(p[0]) < .019 || y > -.02 && abs(p[0]) < .066 && abs(a) < 1.1 };
   const grav = [0, -1, 0];
   const eL = B.eyes.L, dh = 0;
   const faceZ = eL[2] - .035, faceW = abs(eL[0]) + .04, browY = eL[1] + .035, chinY = HUMLAND.chinY + dh;
@@ -209,6 +217,7 @@ function* buildHair(A, B, hs, bd, key) {
       if (o.maxOff && (p[1] > J.hea[1] + .07 || !o.fall)) { const [dd, nn] = H.sdf(p); const mo = o.maxOff * (.6 + .4 * t); if (dd > mo && dd < .5) p = madd(p, nn, mo - dd) }
       /* under a hat the hair is pressed flat to the scalp down to the hat's rim, so it never shows through */
       if (hatOn && p[1] > rimY(p) - .006) { const [dd, nn] = H.sdf(p); if (dd > .0025 && dd < .5) p = madd(p, nn, .0025 - dd) }
+      if (gogH && underGog(p)) { const [dd, nn] = H.sdf(p), m = gogD(p); if (dd > m && dd < .5) p = madd(p, nn, m - dd) }
       if (straps.length && underStrap(p)) { const [dd, nn] = H.sdf(p); if (dd > .003 && dd < .5) p = madd(p, nn, .003 - dd) }
       pts.push([...p]);
       d = norm(sub(pts[k], pts[k - 1]));
@@ -220,6 +229,11 @@ function* buildHair(A, B, hs, bd, key) {
     const roots = (yield* scatter(B, i => HF.scalp[i], round(S.n * few), rnd, -.0015))
       .filter(({p}) => !(p[1] < J.hea[1] - .03 || p[1] < J.hea[1] + .03 && hypot(p[0], p[2] - J.nec[2]) < .04));
     const tie = [0, J.hea[1] + .135, H.back + .012], bun = [0, H.top - .052, H.back - .012];   // (up on the back of the crown, sitting on the head, not sunk into it)
+    /* under a hat, a helmet or the straps of goggles it is tied low instead: it stood out through the top of them */
+    if (S.flow == 'bun' && (hatOn || gogH)) {
+      bun[1] = min(bun[1], (hatOn ? rimY([0, 0, -.3]) : gogY - .05) - .036); bun[2] = -.3;
+      for (let i = 0; i < 40; i++) { const dd = H.sdf(bun)[0]; if (dd < .021) break; bun[2] += max(.002, (dd - .02) * .7) }
+    }
     for (const R of roots) {
       if ((++lap & (S.fall ? 3 : 15)) == 0) yield;   // (long hair costs four times as much a strand)
       const {p, n} = R;
@@ -428,8 +442,10 @@ function drawHair(e, A, h, F, main, d, hs, bd, brows) {
     gl.bindVertexArray(c.va); gl.drawElements(gl.TRIANGLES, n, c.t, 0); ST.dc++; ST.tri += n / 3;
     if (a2c) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   }
-  /* lengths (m) of beard, a buzzed scalp, brows and moustache; far off the skin's own painted ones do */
-  const L = [bd >= 2 ? .009 : 0, hs == 1 ? .0045 : 0, brows && !FACES.tx ? .0016 : 0 /* (else they are on the skin map, hair by hair: 16b-face) */, bd >= 1 ? .008 : 0], far = Q === QUAL.low ? 5 : 9;
+  /* lengths (m) of beard, a buzzed scalp, brows and moustache; far off the skin's own painted ones do. A bandana
+     presses the beard flat and hides the moustache: it came through the cloth */
+  const cloth = A.f == 1 || A.f == 8;
+  const L = [bd >= 2 ? cloth ? .003 : .009 : 0, hs == 1 ? .0045 : 0, brows && !FACES.tx ? .0016 : 0 /* (else they are on the skin map, hair by hair: 16b-face) */, bd >= 1 && !cloth ? .008 : 0], far = Q === QUAL.low ? 5 : 9;
   if (!main || d > far || !L.some(x => x)) return;
   const n = (d < 1.5 ? 12 : d < 4 ? 8 : 5) * (Q === QUAL.high ? 1 : Q === QUAL.med ? .7 : .5) | 0;
   setU(F, {uKind: 0, uShL: L, uLand: h.land, uEyeX: h.eyeX, uMth: h.mth});

@@ -16,7 +16,7 @@ const NEWS = [
     'On a touch screen, tap one button in the editor to change only its size. New extra buttons: lie down, ask, drop your light, and the monster\'s map.',
     'The keys for your phone and for talking are in Controls now, with all the others. With an open microphone, the talk key mutes you.'
   ]},
-  {id: '2026-12-24zf', date: '2026-12-24', title: 'Your phone, your way', items: [
+  {id: '2026-12-24zi', date: '2026-12-24', title: 'Your phone, your way', items: [
     'Play sideways and it stays sideways: through the sunset, dying, the results, the lobby and the next night, and next time too. Turn your phone upright and it remembers that instead. Settings, Display has the choice.',
     'Touch buttons no longer land on each other: whatever you switch on finds its own free place, at every size, upright and sideways, left- and right-handed. The words on the screen keep clear of them too.',
     'The pick up button no longer jumps onto its neighbour when there is something to take.',
@@ -25,12 +25,36 @@ const NEWS = [
     'Every key and controller button is picked in Settings, Controls, the talk and phone keys too, and every controller button can be changed now. A taken one trades places and tells you.',
     'No chat or voice button over the opening film or the end of a night.'
   ]},
-  {id: '2026-12-24ze', date: '2026-12-24', title: 'Play it with anything', items: [
+  {id: '2026-12-24zj', date: '2026-12-24', title: 'Play it with anything', items: [
     'Every screen works with a controller, or with only a keyboard. A frame shows where you are, and the buttons you need stand at the bottom of the screen.',
     'Write names, game codes and messages with a controller: a small keyboard comes up.',
     'With a controller you write messages on the keys of your phone in the night, and you can walk and look around while it is out. The ready-made messages are gone.',
     'No mouse? The arrow keys look around, / uses what is in your hands and the right Shift aims.',
     'One account plays one night at a time: start on another device and this one tells you, with a button to take the night back.'
+  ]},
+  {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
+    'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
+    'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',
+    'Everybody has a flare gun: three shots, very bright, high over the trees. The monster sees them too.',
+    'Everybody starts with a hand flare. It burns red for a minute: carry it, drop it or throw it.',
+    'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
+    'Every building has something in it now, on tables, shelves, beds and floors. Set to A lot, houses are full of things and there is more out in the forest.',
+    'Heat goggles, an old helmet, gloves and boots, and a heat decoy you set up yourself.',
+    'A rifle is carried across the body and no longer cuts through arms or legs.'
+  ]},
+  {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [
+    'Bodies are real things now: you step up on them and over them, one that is struck moves and bleeds, and if you run into one you can trip.',
+    'Name tags on the chest are much bigger, so you can read them from a few steps away.',
+    'You can look at the tag of anybody dead, however they lie. If the body was torn apart, the steel tag lies near by: look for a glint in the grass.'
+  ]},
+  {id: '2026-12-24zf', date: '2026-12-24', title: 'Nowhere to hide', items: [
+    'No place is out of the monster\'s reach any more: it climbs barns, cabins and silos to get you, and when one way fails it tries another.',
+    'If it gets up on a silo, the roof caves in and everybody on it goes down with it.',
+    'It no longer hangs about at the edge of the trees when it can see you. Guns and pain still keep it off for a while.'
+  ]},
+  {id: '2026-12-24zd', date: '2026-12-24', title: 'Dressed to be seen', items: [
+    'Your person looks as good on the main menu, the character screen and profiles as in the woods: no hands or legs through coats and cloaks, however you turn them.',
+    'The page with more games looks like the other pages now.'
   ]},
   {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
     'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',

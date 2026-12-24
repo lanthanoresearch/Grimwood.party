@@ -31,12 +31,12 @@ function stanceNow() {
 function aimNow(e) {
   const r = IN.rmb ? 1 : 0, pr = r && !INM.rmb || IN.ap; IN.ap = 0;   // (ap: a press shorter than a frame)
   /* a loaded gun being thrown is not aimed; the touch button that holds a gun up is never "tapped on" */
-  if (IN.thw && !e.mon && e.tool && e.tool.ammo > 0) { INM.aim = 0; INM.rmb = r; return 0 }
+  if (IN.thw && !e.mon && gunUp(e)) { INM.aim = 0; INM.rmb = r; return 0 }
   if (IN.uk == 'gun' && IN.touchUse) { INM.aim = 0; INM.rmb = r; return 1 }
   if (!ctlOf('aim') || e.mon) { INM.aim = 0; INM.rmb = r; return r }
   if (pr) INM.aim = INM.aim ? 0 : 1;
   INM.rmb = r;
-  const gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun');
+  const gun = inHand(e) && (GUNS[inHand(e).k] || inHand(e).k == 'flaregun');
   if (!gun || e.state != 'ok') INM.aim = 0;
   return INM.aim;
 }

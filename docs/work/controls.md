@@ -72,7 +72,8 @@ resets, and separate touch layouts for upright and sideways with a first editor.
   for each. `ACTS` in 81-binds.js is the list with its defaults; the ready-made layouts are `KBL` and `PLY` in 80-settings.js.
   What a player changed is in `S.kb` / `S.pb`; everything else follows the layout. `S.keys` keeps the first key of each action.
 - Two actions clash only if both can be wanted at once (a person, the monster, watching others). A taken input asks: trade
-  places, or both. Cancel shares B with Crouch, and taking the goggles off shares the goggles' button (held), on purpose.
+  places, or both. On purpose, Cancel shares B with Crouch, and some share one input tapped and held (`HOLD_OF`): goggles
+  switched or taken off, on a controller also the view or the flare gun, and your light put down or a flare struck.
 - Older settings (`S.keys`, `S.vc.key`, `S.vc.ckey`, `S.padk`) are moved over once (`bindMove`, marked by `S.bv`).
 - Jobs: one control often does several things. `JOBS` in 80b-jobs.js is the whole list; any job can get a control of its own
   (`S.sep`). Jobs of Pick up are decided by the host, so the input says which it may do (`I.jm`).
