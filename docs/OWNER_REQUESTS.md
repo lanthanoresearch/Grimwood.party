@@ -689,6 +689,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **261.** "Make sure that if you like manage to like give yourself a bunch of points toward footing or whatever, like if you have good footing, you should almost never trip, almost never do anything like that, twist your ankle, etc. It's only when you're not specialized toward that a little bit that it does happen."
 
+**262.** "And it shouldn't happen like all the time, but it definitely does."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
