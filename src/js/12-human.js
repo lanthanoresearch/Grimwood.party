@@ -130,6 +130,7 @@ async function buildCharacters(tick) {
   await Promise.all([handsLoad(low), facesLoad(low)]);   // 15h-near-hands.js, 16b-face.js
   beastPrograms(low);   // 19a-gorilla.js
   furPrograms(low, Q.ms ? 'A2C' : '');   // 19p-fur-shader.js: the monster, hair and beards
+  tagProg();   // 14t-tags.js: the name tags people wear
   hairTexture();
   kitReset();
   await tick('Waking something else', .85);

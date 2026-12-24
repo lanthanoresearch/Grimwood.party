@@ -712,7 +712,8 @@ function admitBack(from, e, m) {
   /* everyone hears it (not for a page that only reconnected without anyone noticing it was gone) */
   if (was || old != from) { const t = backTxt(e); toast(t); Net.send('bk', {id: e.id, own: from}) }
 }
-const backTxt = e => cleanName(e.name) + (alive(e) ? ' is back.' : ' is back, watching.');
+/* (not whether they are alive: nobody is told who died, 52t) */
+const backTxt = e => cleanName(e.name) + ' is back.';
 Net.on.bk = m => {
   if (LB.host || !G.ents) return; const e = G.ents.find(e => e.id == +m.id);
   /* who plays them now (a new connection after a reload): lists match them to the person by it (94c-leave) */
