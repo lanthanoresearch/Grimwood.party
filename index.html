@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="a59d896ed924">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="995192e6772c">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -14554,15 +14554,24 @@ function irBeams(LC, parts, cam) {
     const f = m3v(W.Rh, [0, 0, 1]), p = add(W.hea, m3v(W.Rh, [0, .118, .135])), d = dist(cam, p);
     if (d > 140) continue;
     MSI.ir++;
-    LC.push({p, c: e === me ? [5, 5, 5] : [16 * k, 16 * k, 16 * k], r: 46, d: norm(add(f, [0, -.16, 0])), own: e, ir: 1});
+    /* the wearer sees no lamp at all, only the whole dark wood evenly (owner messages 200, 211): nvFill below */
+    if (e === me) continue;
+    LC.push({p, c: [16 * k, 16 * k, 16 * k], r: 46, d: norm(add(f, [0, -.16, 0])), own: e, ir: 1});
     /* the illuminator itself, a small bright point when it faces you */
     /* the beam in the air: faint, widening, fading out (a light haze only night-vision eyes pick up) */
     const bd = norm(add(f, [0, -.16, 0]));
-    /* (not your own: you look along it, and it stood in the middle of the view as a white hole, owner message 200) */
-    if (e !== me) for (let i = 1; i <= 9; i++) { const t = i * 1.4, q = madd(p, bd, t), a = .011 * k * (1 - t / 14); parts.push({p: q, s: .18 + t * .42, t: 0, c: [a, a, a, 1]}) }
+    for (let i = 1; i <= 9; i++) { const t = i * 1.4, q = madd(p, bd, t), a = .011 * k * (1 - t / 14); parts.push({p: q, s: .18 + t * .42, t: 0, c: [a, a, a, 1]}) }
     if (e !== CAMV.hide) { const fa = smooth(.1, .95, dot(norm(sub(cam, p)), f)) * k; if (fa > .01) parts.push({p, s: .02 + d * .0022, t: 0, c: [3.5 * fa, 3.5 * fa, 3.5 * fa, 1]}) }
   }
 }
+/* what the goggles make of the dark for the one who wears them: a little light from everywhere, more from above, so all of the
+   wood is there and no part of it is lit up. (Only for the picture on that screen; the creature sees the lamp itself.) */
+function nvFill(post) {
+  if (!post.nv) return;
+  const f = NVF / max(env.ex, 1e-3), L = c => .3 * c[0] + .5 * c[1] + .2 * c[2], up = (c, m) => { const k = max(0, m - L(c)); return [c[0] + k, c[1] + k, c[2] + k] };
+  env.amU = up(env.amU, f); env.amD = up(env.amD, f * .38);
+}
+const NVF = .05;
 /* once a frame for the creature's own view: how hard to amplify the dark, and how blinded it is right now */
 function monSightTick(post, cam, D, LC, dt) {
   const me = G.me;
@@ -16809,7 +16818,7 @@ function attack(e,I){const t=e.tool;if(t&&t.ammo>0){fire(e);return}if(t&&t.k=='d
 function shotHit(e,o,d,bt,sg){let b=null,bd=bt;for(const h of hunters()){if(h===e||!alive(h)||h.kst)continue;const P=h.rig.w;if(!P||!P.hea)continue;let in_=0;for(const[n,a,c]of PARTS){if(typeof n=='number'&&!h.limb[n])continue;const C=n=='head'?madd(P[c],sub(P[c],P[a]),1.5):P[c];const[q,t]=raySeg(o,d,n=='head'?P[c]:P[a],C);const r=n=='head'?.125:n=='torso'?.17:.08,m=r+(sg?.05+t*.012:0)-q;/* whichever part the shot passes deepest through */if(m>0&&(b&&b.h===h?m/r>in_:t<bd)){bd=min(bd,t);in_=m/r;b={h,part:n,t}}}}return b}
 function shotPerson(h,part,d,by,close){h.killer=by.id;achNote(by,'sp',{t:h.id});if(part=='head'){emit('burst',{p:[...h.rig.w.hea],n:1.2});if(close)h.headless=1;killH(h,'shot')}else if(part=='torso')blowTo(h,d,by,'shot');else{blowTo(h,d*.34,by,'shot');if(alive(h))breakLimb(h,part)}}
 /* they remember who hurt them */
-function friendly(e,h){if(h.ai&&h.ai.loyal!=null){h.ai.loyal=max(0,h.ai.loyal-.35);h.ai.fear=min(1,(h.ai.fear||0)+.3);h.ai.gone=G.t+12;h.ai.foe=e.id;h.ai.foeT=G.t+25}}
+function friendly(e,h){if(h.ai&&h.ai.loyal!=null){h.ai.loyal=max(0,h.ai.loyal-.35);h.ai.fear=min(1,(h.ai.fear||0)+.3);h.ai.gone=G.t+12;/* away from whoever did it. (Which way was never said: the direction was not a number, and the person froze, warped or could not be seen: owner messages 199 to 218) */h.ai.ga=atan2(h.pos[0]-e.pos[0],h.pos[2]-e.pos[2])+(random()-.5)*.6;h.ai.foe=e.id;h.ai.foeT=G.t+25}}
 function melee(e){const t=e.tool,k=t?t.k:e.lt?e.lt.k:'none',W0=WPN[k],W=e.anim.jab?{...W0,d:W0.d*.3,r:W0.r*.7}:W0;const f=dirOf(aimYaw(e)),bad=e.anim.bad;if(bad&&random()<.45)return;/* who it lands on: 40b-aim-turn */const H=meleePick(e,W);if(!H)return;if(H.mon){const m=H;hurtMon(m,hitMon(k)*strOf(e)*(bad?.45:1)*(W.fire&&!e.lt.lit?.4:1)*(.85+random()*.3),e,k);emit('snd',{n:k=='fork'||k=='axe'?'stab':'thud',p:m.pos});if(k=='stick'){t.use=(t.use||0)+1;if(t.use>=4){e.tool=null;refreshHold(e);emit('snd',{n:'snap',p:e.pos})}}return}
  {friendly(e,H);H.killer=e.id;H.fallK=mul(f,1.6);emit('snd',{n:k=='fork'||k=='axe'?'stab':'thud',p:H.pos});blowTo(H,W.d*1.25*strOf(e)*(bad?.5:1)*(W.fire&&!e.lt.lit?.5:1),e,'m_'+k);if(alive(H)&&(k=='axe'||k=='bar')&&random()<.4)breakLimb(H,floor(random()*4))}}
 function fire(e){const t=e.tool,sg=t.k=='shotgun';t.ammo--;e.shotT=G.t;e.rl=0;e.cd=sg?1.1:.75;e.anim={n:'shot',t:0,len:.5};if(!e.at)e.yaw=e.look;e.aim=true;const bad=TWO[t.k]&&(arms(e)<2||!!e.lt);const o=add(e.pos,[0,e.state=='crawl'?.4:eyeY(e,1.45),0]),base=aimFrom(e,o),sp=(bad?.13:.012)+shakeAim(e)+(hypot(e.vel[0],e.vel[2])>.5?.02:0)+(e.state=='crawl'?.025:0);const d=norm(add(base,[(random()-.5)*sp*2,(random()-.5)*sp*2,(random()-.5)*sp*2]));emit('shot',{p:madd(o,d,.7),d,sg,id:e.id});let best=null,bt=GUN_R[t.k]||70;/* the real trunks, as the aim dot sees them (87-aim-dot.js) */const wall=solidRay(o,d,bt);if(wall!=null)bt=wall;for(const m of monsters()){if(!alive(m))continue;const a=add(m.pos,[0,.5,0]),b=add(m.pos,m.state=='down'?[sin(m.yaw)*2,.4,cos(m.yaw)*2]:[0,3.1,0]);const[q,tt]=raySeg(o,d,a,b);if(q<(sg?.95:.62)&&tt<bt+.2/* not through the trunk it hides behind */){best=m;bt=tt}}const hp=ffOn()?shotHit(e,o,d,bt,sg):null;if(hp){friendly(e,hp.h);shotPerson(hp.h,hp.part,sg?110*clamp(1.3-hp.t/20,.2,1):78,e,sg&&hp.t<6);return}if(best)hurtMon(best,sg?MON_GUN.shotgun*clamp(1.25-bt/24,.25,1):MON_GUN.revolver,e,t.k);G.lastShot={p:[...e.pos],t:G.t}}
@@ -21196,7 +21205,7 @@ function humAI(e,A,I,dt){A.why='';if(!alive(e))return;crewTick();/* Hunt (55-mod
   for(const o of hunters())if(!alive(o)&&!A.seen.has(o.id)&&dist(o.pos,e.pos)<9){A.seen.add(o.id);A.fear=min(1,A.fear+.35*scareK(e));A.gz={p:[...o.pos],t:1.6};emit('snd',{n:'gasp',p:e.pos,id:e.id})}}
  A.fear=max(0,A.fear-dt*[.007,.012,.025][compOf()]);
  /* nerve: the less loyal ones sometimes break and run for themselves */if(!(A.nv>G.t)){A.nv=G.t+3;if(!HU&&A.fear>.45&&A.threat&&G.t-A.threat.t<4&&r01()<(A.fear-.3)*(1.05-A.loyal)*.55&&!(A.gone>G.t)){A.gone=G.t+14+r01()*26;A.ga=atan2(e.pos[0]-A.threat.p[0],e.pos[2]-A.threat.p[2])+(r01()-.5);emit('snd',{n:'shout',p:e.pos,id:e.id})}}
- if(A.gone>G.t&&e.state=='ok'&&!(A.hide>0)){A.fl=G.t;A.ga+=(sin(A.clk*.7))*dt*.3;go(e,I,madd(e.pos,[sin(A.ga),0,cos(A.ga)],12),e.en>4&&!(A.wd>G.t),.5);if(e.tired)A.wd=G.t+5;A.wy=atan2(I.mx,I.mz)+(sin(A.clk*1.9)>.75?1.6:0);A.wp=0;return}const th=A.threat,age=th?G.t-th.t:99;const mm=th&&M.find(m=>m.id==th.id);const tp=th?madd(th.p,th.v,min(age,.8)):null,td=tp?dist(tp,e.pos):99;const downM=mm&&mm.state=='down'&&age<2;
+ if(A.gone>G.t&&e.state=='ok'&&!(A.hide>0)){A.fl=G.t;if(!(A.ga-A.ga===0))A.ga=e.yaw;A.ga+=(sin((A.clk||0)*.7))*dt*.3;go(e,I,madd(e.pos,[sin(A.ga),0,cos(A.ga)],12),e.en>4&&!(A.wd>G.t),.5);if(e.tired)A.wd=G.t+5;A.wy=atan2(I.mx,I.mz)+(sin(A.clk*1.9)>.75?1.6:0);A.wp=0;return}const th=A.threat,age=th?G.t-th.t:99;const mm=th&&M.find(m=>m.id==th.id);const tp=th?madd(th.p,th.v,min(age,.8)):null,td=tp?dist(tp,e.pos):99;const downM=mm&&mm.state=='down'&&age<2;
  /* a heat decoy in hand and the creature coming: set it down and get away from it (39b-gear) */if(e.tool&&e.tool.k=='decoy'&&mm&&age<2&&td<30&&td>4&&canUse(e)&&!e.act){I.atk=1}
  const armed=e.tool?(e.tool.ammo>0?1.2:WPN[e.tool.k].d/40):e.lt?.15:0;const ally=H.filter(o=>o!==e&&dist(o.pos,e.pos)<11);const bleed=bleeding(e);
  /* look around: scan the dark, glance at noises */A.lt=(A.lt||0)-dt;if(A.gz){A.gz.t-=dt;if(A.gz.t<0)A.gz=null}
@@ -24404,7 +24413,7 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
  if(G.phase=='menu'||G.phase=='res'||G.phase=='cut'||G.phase=='rise'){const v=stageCam(dt);cam=v.cam;D=v.D;fov=v.fov;foc=v.foc;fade=v.fade??1}/* 92-cutscenes.js */
  else{const q=clamp(G.t/G.len);const dn=smooth(.955,1,q);let e=me;if(!e||!alive(e))e=specOf();foc=e;setEnv(1-dn*.8,lerp(-.12,HZ+.03,dn),dn>0);if(me&&!alive(me)&&(me.deadT||0)>2&&!rimOver(me.pos))env.ex*=1+1.1*smooth(2,4,me.deadT);
   [cam,D]=me&&!alive(me)&&!G.winner?specCam(e,dt)/* 92d-orbit */:(OC.on=0,camFor(e,dt));fov=e.mon?lerp(.72,.82,e.rig.quad):lerp(S.fp?.74:.66,S.fp?.56:.5,CAMV.ai||0)+.05*smooth(3,5.5,e.rig.sp);
-  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=alive(me)?me.eye:0}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):me.life,low=smooth(48,8,lf);post.hurt=clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));/* dead: whoever looks at their own body sees it clearly, no swaying, no blur, no panting (owner msg 161) */const gone=alive(me)?1:smooth(1.4,.2,me.deadT||0);post.tir=(me.tired?1:smooth(45,5,me.en)*.7)*gone;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz??0,low*.75)*(.25+.75*S.shake)*gone;fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);/* the head hit something (88e-bonk): double and blurred, the ground tips one way and the other */const bk=alive(me)?bonkNow():0;if(bk>0){post.dz=min(1.75,post.dz+bk*1.15);const q=bk*(.2+.8*S.shake),a=T0-BKV.t;roll+=q*(sin(a*3.1)*.20+sin(a*5.3+1)*.06);fov*=1+q*.06*sin(a*4.2)}if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=gogOn(me)?1:0;if(post.nv)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */if(alive(me)){const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
+  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=alive(me)?me.eye:0}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):me.life,low=smooth(48,8,lf);post.hurt=clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));/* dead: whoever looks at their own body sees it clearly, no swaying, no blur, no panting (owner msg 161) */const gone=alive(me)?1:smooth(1.4,.2,me.deadT||0);post.tir=(me.tired?1:smooth(45,5,me.en)*.7)*gone;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz??0,low*.75)*(.25+.75*S.shake)*gone;fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);/* the head hit something (88e-bonk): double and blurred, the ground tips one way and the other */const bk=alive(me)?bonkNow():0;if(bk>0){post.dz=min(1.75,post.dz+bk*1.15);const q=bk*(.2+.8*S.shake),a=T0-BKV.t;roll+=q*(sin(a*3.1)*.20+sin(a*5.3+1)*.06);fov*=1+q*.06*sin(a*4.2)}if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}post.nv=gogOn(me)?1:0;nvFill(post);if(post.nv)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */if(alive(me)){const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
   if(G.winner)fade=smooth(6000,3200,performance.now()-G.endAt)*.82+.18;if(G.inAt)fade*=smooth(0,1600,performance.now()-G.inAt);fade*=specFade();
   /* under water: murk, darkness closing in as the breath runs out (48-water-look) */waterView(e,cam,D,post,dt)}
   if(!mendView(cam,D,fov)){cam=CAMV.pos;D=CAMV.D;fov=.6;if(!cam||!D)return}/* 88j */
@@ -30446,7 +30455,9 @@ function lvClient() {
 /* our person given back: we look where they were looking, so nothing turns under us */
 { const n0 = nsSendIn; nsSendIn = (dt, I) => {
   const me = G.me; LV.fr = performance.now();
-  if (I && me && me.away) { IN.yaw = me.look; IN.pitch = clamp(me.pitch || 0, -1.2, 1.2); I.yaw = IN.yaw; I.pitch = IN.pitch; lvClient() }
+  /* (once, and only the way they face: taking it over again every frame, height and all, walked the view up into the black
+     sky and left it there, owner messages 200, 209) */
+  if (I && me && me.away) { if (!LV.took) { LV.took = 1; IN.yaw = I.yaw = me.look } lvClient() } else LV.took = 0;
   return n0(dt, I);
 } }
 
@@ -34170,6 +34181,11 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24o', date: '2026-12-24', title: 'Hits land right', items: [
+    'Fixed: a teammate you hit could freeze, warp around or vanish. Now they back off, away from you.',
+    'Night vision has no bright spot at all: you see everything evenly, and your own lamp only shows to a monster that sees heat and light.',
+    'Fixed: the view could creep up into a black sky after you were away for a moment.'
+  ]},
   {id: '2026-12-24n', date: '2026-12-24', title: 'Pick your night', items: [
     'Escape: choose how far away the flares are, from near to the very edge of the woods.',
     'Storm and rain are two different nights now: rain falls soft and steady, a storm has close lightning, thunder and gusts that drive the rain sideways.',
