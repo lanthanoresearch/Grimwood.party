@@ -32,10 +32,10 @@ async function way(kind) {
   const find = async (q, what) => { const s = await spot(q); return ok(!s.no, `${kind}: ${what}${s.no ? ' - ' + s.no : ''}`) ? s : null };
   const press = async (q, what, then = 110) => { const s = await find(q, what); if (!s) return false; if (touch) await p.touchscreen.tap(s.x, s.y); else await p.mouse.click(s.x, s.y); await wait(then); return true };
   const is = async (js, what) => ok(await E(`!!(${js})`), `${kind}: ${what}`);
-  const went = async (from, what) => is(`Math.hypot(G.me.pos[0]-${from[0]},G.me.pos[2]-${from[2]})>.3`, what), pos = async () => JSON.parse(await E('JSON.stringify([...G.me.pos])'));
+  const went = async (from, what) => is(`Math.hypot(G.me.pos[0]-(${from[0]}),G.me.pos[2]-(${from[2]}))>.3`, what), pos = async () => JSON.parse(await E('JSON.stringify([...G.me.pos])'));
 
   /* the first start */
-  await is(`!$('warn').hidden`, 'the page opens with the warning'); await press('#wY', 'on with it'); await is(`!$('menu').hidden`, 'into the menu'); await E(`AGE.v='a';0`);
+  await is(`!$('warn').hidden`, 'the page opens with the first question'); await press('#wY', 'on with it'); await is(`!$('menu').hidden`, 'into the menu'); await E(`AGE.v='a';0`);
   /* the character: another tab, and back */
   await press('#bCust', 'Customize', 250); await is(`MENU.mode=='cust'`, 'the character screen'); const t0 = await E('CUST.tab'); await press('#cust [role=tab][aria-selected=false]', 'another tab'); ok(await E('CUST.tab') != t0, kind + ': it opens');
   await press('#bCDone', 'Done', 250); await is(`MENU.mode=='home'`, 'back to the menu');
@@ -43,6 +43,7 @@ async function way(kind) {
   await E(`Net.kind='online';0`); await press('#bPlay', 'Play'); await press('#cCreate', 'Create a game', 250); await is(`!$('lobby').hidden`, 'setting it up');
   await press('#sMode [data-v=night]', 'a mode'); await is(`SET.mode=='night'`, 'it is chosen');
   await press('#bAdv', 'Advanced options'); await is(`!$('adv').hidden`, 'they open'); await press('#adv .back', 'back from them'); await is(`$('adv').hidden&&!$('lobby').hidden`, 'to the game');
+  await E(`LB.code='TEST';lobbyUI();0`);   // (the room the server would have given)
   console.log('     the big button says: ' + await E(`$('bGo').textContent.trim()`)); await find('#bGo', 'the big button is in reach');
   await press('#bLeave', 'and leave again', 200); if (await E('!!DLG.on')) await press('#dlgR .big', 'yes', 200);
   /* a night alone, which needs no server */
@@ -76,16 +77,16 @@ async function way(kind) {
     await press('.stabs button:nth-child(3)', 'Keyboard and mouse'); await press('.key[data-a=fwd][data-s="1"]', 'a second one for walking forward'); await p.mouse.click(640, 300, {button: 'middle'}); await wait(80); await is(`bindsOf('kb','fwd')[1]=='M1'`, 'the wheel button walks now');
     await press('.key[data-a=pause][data-s="1"]', 'and one for the menu');
     /* (the side button: Playwright has no name for it) */
-    for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', {type, x: 640, y: 300, button: 'back', clickCount: 1}); await wait(80); await is(`bindsOf('kb','pause')[1]=='M3'`, 'the side button opens it');
+    for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', {type, x: 640, y: 300, button: 'back', buttons: type == 'mousePressed' ? 8 : 0, clickCount: 1}); await wait(80); await is(`bindsOf('kb','pause')[1]=='M3'`, 'the side button opens it (' + await E(`JSON.stringify([bindsOf('kb','pause'),BCAP,BCON,DEV])`) + ')');
   }
   await press('#bDone', 'Done'); await is(`$('set').hidden&&!$('pause').hidden`, 'back to the menu of the night'); await press('#bRes', 'Go on'); await is(`!paused&&$('pause').hidden`, 'and on');
   if (!touch) {
     const a = await pos(); await p.mouse.move(600, 260); await p.mouse.down({button: 'middle'}); await N(25); await p.mouse.up({button: 'middle'}); await went(a, 'and it does walk'); await is(`!IN.d.fwd`, 'let go: you stand');
-    for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', {type, x: 600, y: 260, button: 'back', clickCount: 1}); await wait(80); await is(`paused&&!$('pause').hidden`, 'the side button opens the menu'); await press('#bRes', 'Go on');
+    for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', {type, x: 600, y: 260, button: 'back', buttons: type == 'mousePressed' ? 8 : 0, clickCount: 1}); await wait(80); await is(`paused&&!$('pause').hidden`, 'the side button opens the menu'); await press('#bRes', 'Go on');
   }
   /* dead: the others */
   await E(`(()=>{const h=G.me;h.state='dead';h.hp=0;h.deadT=3;h.how='bled'})();0`); await N(4); await E(`hud(.03);0`); await wait(60); const w0 = await E('CAMV.who');
-  if (touch) await p.touchscreen.tap(w * .75, h * .45); else await p.mouse.click(700, 300);
+  if (touch) await press('#spN', 'the arrow to the next person'); else await p.mouse.click(700, 300);
   await N(3); ok(await E('CAMV.who') != w0, kind + ': dead, and on to the next person');
   /* the results, and again */
   await E(`resScene(result('people'),false);0`); await wait(200); await is(`!$('end').hidden`, 'the results'); await press('#bAgain', 'Play again', 400);

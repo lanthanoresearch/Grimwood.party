@@ -46,7 +46,7 @@ function tlPlace(o) {
   for (let k = 1; ; k *= .94) {
     const s = S0 * k, R = {}, last = k <= .45, D = last ? T.map((t, i) => i == 2 ? [0, H * .5, W * .28, H] : t) : [...T]; let bad = 0;
     for (const id of ids) {
-      const p = o.pos[id] || TBL[id], z = max(TL_MIN, 66 * TBL[id][2] * s * (!last && p[2] || 1)), x = W - Rr - p[0] * s - z, y = H - sb - p[1] * s - z, mine = own.includes(id);
+      const p = o.pos[id] || TBL[id], z = max(TL_MIN, 66 * TBL[id][2] * s * (!last && (o.pos[id] || [])[2] || 1)), x = W - Rr - p[0] * s - z, y = H - sb - p[1] * s - z, mine = own.includes(id);
       /* the torch button has its little scale on the right */
       const e = id == 'torch' ? 11 : 0;
       /* a button of the player's own may stand anywhere that is free, on the walking side too */

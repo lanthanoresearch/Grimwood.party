@@ -56,7 +56,7 @@ await E(`Net.send=()=>{};S.tut=1;0`);
     await p.locator('#pane .cmore').click(); const b = await see(); check(more.every(n => b.includes(n)), d + ': More has the rest ' + more.filter(n => !b.includes(n))); if (shots) await g.shot('more-' + d, OUT);
     await E(`{const i=[...$('pane').querySelectorAll('input[type=range]')].find(i=>i.getAttribute('aria-label')=='Look speed');i.value=2;i.oninput()}0`); check(await J(`ctlOf('s','${d}')==2&&['kb','pad','touch'].filter(k=>ctlOf('s',k)==2).length==1`), d + ': its look speed is its own');
     await p.locator('#pane .cmore').click(); await E(`ctlStd('${d}');drawSet();0`) }
-  await openCtl('kb');
+  await openCtl('kb'); await p.waitForTimeout(80);   // (opening puts the focus on the tab, a moment later)
   /* with only the keyboard: to the box, Enter, a key */
   await E(`document.querySelector('.key[data-a=jump][data-s="1"]').focus();0`); await key('Enter'); await p.waitForTimeout(80); await key('KeyO');
   check(await J(`bindsOf('kb','jump')[1]=='KeyO'&&document.activeElement.dataset.a=='jump'&&document.activeElement.dataset.s=='1'`), 'with only the keyboard: Enter, the key, and the focus is still on the box');

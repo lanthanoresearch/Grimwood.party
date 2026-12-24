@@ -23,6 +23,9 @@ if (only != 'page') {
   /* the ones added later: none, or all of them, with every set of the others; and buttons of different sizes */
   const X2 = {h: ['prone', 'ask', 'dropl'], m: ['map']}, SZ = {use: [26, 30, 1.8], jump: [150, 26, .6], run: [172, 112, 1.6], act: [30, 184, 1.4], throw: [250, 60, .6]};
   const TLY = S.json(`Object.fromEntries(Object.entries(TLY).map(([k,v])=>[k,v[1].pos]))`);
+  /* as the game comes: Use is the biggest, by as much as its place says (TBL), and a size of its own counts once */
+  { const q = S.json(`(()=>{const o={W:844,H:390,st:0,sb:0,sl:0,sr:0,hit:46,txt:1,mon:false,swap:false,fixed:false,size:1,ids:['use','act','jump','run','crouch','torch'],pos:{}},z=p=>{const R=tlPlace({...o,pos:p}).R;return Object.fromEntries(Object.keys(R).map(k=>[k,R[k][3]-R[k][1]]))};return[z({}),z({use:[26,30,.8]})]})()`);
+    ok(Math.abs(q[0].use / q[0].act - 1.32) < .01 && Math.abs(q[1].use / q[0].use - .8) < .01 && q[1].act == q[0].act, 'the sizes: ' + JSON.stringify(q)) }
   let tot = 0;
   for (const [a, b] of PH) for (const [W, H] of [[a, b], [b, a]]) {
     const list = [];

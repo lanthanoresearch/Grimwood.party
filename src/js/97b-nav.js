@@ -269,6 +269,8 @@ function navBack(how) {
   if (r.id == 'pause') { togglePause(false); return }
   /* its own way back, if it has one; else what the browser's Back does there (98-back) */
   const b = [...r.querySelectorAll('.back')].find(e => !e.disabled && navShown(e)); if (b) { b.click(); queueMicrotask(navKeep); return }
+  /* the first question (96a-age): back from its second step, never past it */
+  if (r.id == 'warn') { const g = r.querySelector('[data-goback]'); if (g) { g.click(); queueMicrotask(navKeep) } return }
   if (navDeep()) navStep();
 }
 /* Esc: skips a scene, steps back on a screen, else the night's menu (86) */

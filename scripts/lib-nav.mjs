@@ -17,7 +17,7 @@ export async function navBoot({w = 1280, h = 720, touch = false, warned = true, 
   p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (process.env.NAV_LOG || m.text().startsWith('[t]')) console.log(m.text().slice(0, 300)) });
   await p.addInitScript(({store, warned, ps}) => {
     window.__T = 1; window.__NOAUDIO = 1;
-    try { if (!localStorage.getItem('gw_q')) { localStorage.setItem('gw_q', '"low"'); if (warned) localStorage.setItem('gw_set', JSON.stringify({warn: 1, tut: 1})); localStorage.setItem('gw_age', '{"v":"a"}'); for (const k in store) localStorage.setItem('gw_' + k, JSON.stringify(store[k])) } } catch (e) {}
+    try { if (!localStorage.getItem('gw_q')) { localStorage.setItem('gw_q', '"low"'); if (warned) localStorage.setItem('gw_set', JSON.stringify({warn: 1, tut: 1})); if (warned) localStorage.setItem('gw_age', '{"v":"a"}'); for (const k in store) localStorage.setItem('gw_' + k, JSON.stringify(store[k])) } } catch (e) {}
     /* WebGL that says yes to everything and draws nothing */
     const num = {MAX_TEXTURE_SIZE: 4096, MAX_SAMPLES: 4, MAX_TEXTURE_MAX_ANISOTROPY_EXT: 4, MAX_VERTEX_UNIFORM_VECTORS: 1024, MAX_FRAGMENT_UNIFORM_VECTORS: 1024};
     const mk = cv => { let n = 1; const C = {}; return new Proxy({canvas: cv}, {get(t, k) {

@@ -31,9 +31,9 @@ async function open(phone, kept) {
   await E(`S.kbl='wasd';bindSync();window.__pads=[{connected:true,id:'pad',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}];ctlTab='pad';drawSet();0`);
   const press = async i => { await wait(); await E(`{const B=window.__pads[0].buttons;padPoll(.1);B[${i}].pressed=true;B[${i}].value=1;padPoll(.1);B[${i}].pressed=false;B[${i}].value=0;padPoll(.1)}0`) };
   ok(!/^(A|B|X|Y|LB|RB|LT|RT|D-pad.*)$/.test(await lab('talk')) || !(await E(`bindClash('pad','talk',bindsOf('pad','talk')[0]).length`)), 'the talk button shares with nothing: ' + await lab('talk'));
-  await box('talk').click(); await press(13); if (await E(`!!BCON`)) await ask('Trade places'); ok(await of('pad', 'talk') == 'b13', 'a button for talking: ' + await lab('talk'));
+  await box('talk').click(); await press(13); if (await E(`!!BCON`)) await ask(/Trade places|Move it here/); ok(await of('pad', 'talk') == 'b13', 'a button for talking: ' + await lab('talk'));
   await box('jump').click(); await press(2); await ask('Trade places'); ok(await of('pad', 'jump') + await of('pad', 'act') == 'b2b0', 'two jobs trade');
-  await box('light').click(); await press(9); if (await E(`!!BCON`)) await ask('Trade places'); ok(await E(`(()=>{const B=Array.from({length:17},(_,i)=>i==9),w=B.map(()=>false);return bindsOf('pad','pause').some(Boolean)||padHit('pause',B,w)||B[9]})()`), 'the menu can always be opened');
+  await box('light').click(); await press(9); if (await E(`!!BCON`)) await ask(/Trade places|Move it here/); ok(await E(`(()=>{const B=Array.from({length:17},(_,i)=>i==9),w=B.map(()=>false);return bindsOf('pad','pause').some(Boolean)||padHit('pause',B,w)||B[9]})()`), 'the menu can always be opened');
   await p.screenshot({path: out + '/pad.png'});
   await E(`openSet('voice')`); ok(await p.locator('#pane .key').count() == 0, 'no key is picked in Voice and chat');
   await c.close(); }

@@ -26,7 +26,7 @@ const SCREENS = [
   ['open-empty', `Net.kind='online';openPlay();playView('open');openList([])`],
   ['solo', `hostGame(1)`],
   ...['classic', 'night', 'hunt', 'reach', 'obj'].map(m => ['lobby-' + m, `${HOSTED};$('sMode').querySelector('[data-v=${m}]').click()`]),
-  ['lobby-monster', `${HOSTED};if($('monMore').hidden)$('bMon').click();$('sWho').querySelector('[data-v=pick]').click()`],
+  ['lobby-monster', `${HOSTED};$('sWho').querySelector('[data-v=pick]').click()`],
   ['lobby-guest', `Net.kind='online';LB.host=false;LB.code='ABCD';LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:4,fill:true,mon:1,len:20,opt:{},open:true,name:'Late night run'};show('lobby');lobbyUI()`],
   ['lobby-person', `${HOSTED};$('plist').querySelector('.prow,button')?.click()`],
   ['adv', `${HOSTED};openAdv()`],
@@ -48,8 +48,10 @@ const SCREENS = [
   ['chat-friends', `${FRIENDS};chpShow('friends')`],
   ['chat-voice', `Net.kind='online';LB.code=Net.room='ABCD';LB.solo=false;LB.in=true;LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:4,fill:true,mon:1,len:20,opt:{},open:true};show('lobby');lobbyUI();chatButtons();chpShow('voice')`],
   ['report', `LB.players=[{id:'x',name:'Mara',role:'m'}];chpReport('x')`],
-  ['age', `ageAsk()`],
-  ['birthday', `ageBirthday()`],
+  ['warn-sure', `show('warn');ageStep('sure')`],
+  ['warn-parent', `show('warn');ageStep('parent')`],
+  ['age-parent', `openSet('account');[...$('pane').querySelectorAll('button')].find(b=>b.textContent=='Set up').click()`],
+  ['own-amounts', `${HOSTED};amtPop()`],
   ['share', `dlgOpen({title:'Share',text:'A link',buttons:[['Close','txt'],['Copy','big']]})`],
   ['hist', `store.set('hist',[1,2,3].map(i=>({at:Date.now()-i*1e6,t:900,len:1200,w:'dawn',me:1,P:[{id:1,n:'You',ok:1,lb:[1,1,1,1],bk:[0,0,0,0],lf:90,wl:1400,at:900}],M:[{id:9,n:'The monster',ok:1,k:2,lf:500,ml:900}]})));openHist()`],
   ['line', `show('line')`],
@@ -123,15 +125,21 @@ async function ways(kind) {
   const press = async (q, what) => { if (await go(q, what)) { await dev.press(); await wait(90) } };
   const N = (n, dt = .033) => E(`for(let i=0;i<${n};i++){T0+=${dt};padPoll(${dt});logic(${dt})}0`);
 
-  /* the first start: the warning, the age, the birthday */
+  /* the first start: how old you are */
   ok(await vis('warn'), kind + ': the page opens with the warning');
   await dev.move('Down'); await wait(60); ok(await on('#wY'), kind + ': the first press shows where you are'); await dev.press(); await wait(90);
   ok(await vis('menu'), kind + ': into the menu');
-  await E(`AGE.v='';ageAsk();0`); await wait(90); await go('#dlgR .sm', 'to "I am under 18"'); await dev.press(); await wait(150);
-  if (kind == 'keys') { await press('.agerow select:nth-child(2)', 'the day of the birthday'); ok(await E(`!!document.querySelector('.navpick')`), kind + ': its days open as a list'); await key('ArrowRight'); await key('Enter'); await wait(60) }
-  else { await press('.agerow select:nth-child(2)', 'the day of the birthday'); ok(await E(`!!document.querySelector('.navpick')`), kind + ': its days open as a list'); await g.pad('Right'); await g.pad('A'); await wait(60) }
-  ok(await E(`+document.querySelector('.agerow select:nth-child(2)').value`) == 2, kind + ': and one is picked');
-  await dev.back(); if (kind == 'keys') await wait(50); ok(await E(`!DLG.on`), kind + ': back closes the question'); await E(`AGE.v='a';0`);
+  /* the parent's part of the question (96a-age): back out of it, then a code typed twice */
+  await E(`AGE.v='';ageStep('ask');show('warn');0`); await wait(90); await press('#wM', 'to "I am under 18"'); ok(await E(`$('warn').querySelector('.card').dataset.step=='sure'&&AGE.v==''`), kind + ': it is asked once more');
+  await dev.back(); await wait(90); ok(await E(`$('warn').querySelector('.card').dataset.step=='ask'&&!$('warn').hidden`), kind + ': back is one step back, not past the question');
+  await press('#wP', 'to the part for parents'); await wait(60);
+  for (const n of [1, 2]) {
+    await go(`#warn .agein:nth-of-type(${n})`, 'to box ' + n);
+    if (kind == 'keys') await p.keyboard.type('qqqqqq'); else { await g.pad('A'); await E(`OSK.up=0;oskDraw();0`); for (let i = 0; i < 6; i++) await g.pad('A'); if (n == 1) await g.pad('B') }
+  }
+  if (kind == 'keys') await key('Enter'); else await g.pad('Menu');
+  for (let i = 0; i < 60 && !await E(`AGE.v`); i++) await wait(100);
+  ok(await E(`AGE.v=='m'&&!!AGE.k&&!$('menu').hidden`), kind + ': the code is typed twice and the menu is there'); await E(`Object.assign(AGE,{v:'a',k:'',p:0,d:0});ageSave();ageAfter('m');0`);
 
   /* customizing: tabs, a slider, a choice, back */
   await press('#bCust', 'Customize'); ok(await E(`MENU.mode=='cust'`), kind + ': the character screen'); await wait(90);

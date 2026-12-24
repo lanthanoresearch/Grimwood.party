@@ -30,3 +30,5 @@
  .kr2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 6px;padding:8px 0}.kr2>.srl{grid-column:1/-1}.kr2 .key{max-width:none;min-width:0;width:100%}
  .job{grid-template-columns:minmax(0,1fr)}.jb{justify-content:flex-start;max-width:none}
 }
+.stabs .kbm{white-space:pre}
+@media (max-width:480px){.stabs .kbm{display:none}}

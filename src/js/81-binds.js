@@ -309,11 +309,14 @@ addEventListener('keydown', e => {
 }, true);
 addEventListener('pointerdown', e => { if (BCAP && e.pointerType == 'touch') bindEnd() }, true);
 addEventListener('mousedown', e => {
-  if (!BCAP || !BCAP.armed || DEV == 'touch') return;
+  /* (a press made after the box was asked, by its own time: on a slow computer it can be read before the timer has run) */
+  if (!BCAP || !BCAP.armed && e.timeStamp < BCAP.t0 || DEV == 'touch') return;
   e.preventDefault(); e.stopImmediatePropagation();
   /* the click this press makes must not press what is under the pointer: only that button's own click */
   const b = e.button, ty = b == 0 ? 'click' : 'auxclick', eat = ev => { if (ev.button != b) return; ev.preventDefault(); ev.stopImmediatePropagation(); removeEventListener(ty, eat, true) };
   addEventListener(ty, eat, true); setTimeout(() => removeEventListener(ty, eat, true), 600);
+  /* the side buttons are the browser's Back and Forward when they come up: not this once, or the settings would close */
+  if (b > 2) { const up = ev => { if (ev.button != b) return; ev.preventDefault(); removeEventListener('mouseup', up, true) }; addEventListener('mouseup', up, true) }
   if (BCAP.dev == 'kb') bindGot('M' + b); else bindEnd();
 }, true);
 addEventListener('wheel', e => { if (!BCAP || BCAP.dev != 'kb' || !BCAP.armed || abs(e.deltaY) < 1) return; e.preventDefault(); e.stopImmediatePropagation(); wheelT = performance.now(); bindGot(e.deltaY < 0 ? 'WU' : 'WD') }, {capture: true, passive: false});
