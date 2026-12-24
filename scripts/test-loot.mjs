@@ -84,8 +84,8 @@ ok(E(`__a==${sig}&&new Set(ITEMS.map(i=>i.id)).size==ITEMS.length`), 'the same s
 
 /* what it costs, at A lot with eight people */
 { const r = JSON.parse(E(`(()=>{__land('COST',{map:4,nb:2});__fill(${JSON.stringify(N(4, {map: 4}))});G.dirty.clear();G.chg=new Map();const E0=G.ents;G.ents=[...E0.filter(e=>!e.mon)];while(G.ents.length<8)G.ents.push({...G.me,id:100+G.ents.length});const full=JSON.stringify(fullState()).length;G.ents=E0;
-  const e=G.me,h=REGL.find(r=>r.t=='house');const[x,z]=toW(h,-1.6,2.6);e.pos=[x,surf(x,z,h.h+.5),z];e.tool=e.lt=null;let t0=performance.now();for(let i=0;i<2000;i++){e.look=i;interact(e)}const it=(performance.now()-t0)/2000;const p0=ITEMS.length;
-  t0=performance.now();for(let i=0;i<300;i++)for(const q of G.items)waterItem(q,1/30);const st=(performance.now()-t0)/300;
+  const e=G.me,h=REGL.find(r=>r.t=='house');const[x,z]=toW(h,-1.6,2.6);e.pos=[x,surf(x,z,h.h+.5),z];e.tool=e.lt=null;/* (the quickest of twenty goes: on a busy machine the others say how busy it is) */const best=(n,f)=>{let b=1e9;for(let k=0;k<20;k++){const t0=performance.now();for(let i=0;i<n;i++)f(i);b=min(b,(performance.now()-t0)/n)}return b};const it=best(50,i=>{e.look=i;interact(e)}),p0=ITEMS.length;
+  /* (a twelfth of them each step, as 40-sim does) */const st=best(24,i=>{for(const q of G.items)if((q.id+i)%12==0)waterItem(q,1/30)});
   let near=0;for(const r of REGL)if(r.S&&r.t!='lamp')near=max(near,ITEMS.filter(i=>hypot(i.p[0]-r.x,i.p[2]-r.z)<60).length);return JSON.stringify({full,it,st,n:p0,near})})()`));
-  ok(r.full < 60000 && r.it < 3 && r.near < 160, `A lot: ${r.n} things (sticks too); the whole night for 8 people ${(r.full / 1024).toFixed(1)} KB; looking for the nearest ${r.it.toFixed(3)} ms, a step over all of them ${r.st.toFixed(3)} ms; at most ${r.near} within sight of one place`) }
+  ok(r.full < 60000 && r.it < 3 && r.st < 3 && r.near < 160, `A lot: ${r.n} things (sticks too); the whole night for 8 people ${(r.full / 1024).toFixed(1)} KB; looking for the nearest ${r.it.toFixed(3)} ms, a step over all of them ${r.st.toFixed(3)} ms; at most ${r.near} within sight of one place`) }
 console.log(fails ? fails + ' failed' : 'loot ok'); process.exit(fails ? 1 : 0);
