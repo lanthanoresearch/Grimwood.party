@@ -40,6 +40,7 @@ const SPINE = [];
 function spineOf(sp) { if (!SPINE[sp]) { const o = TREES[sp]; SPINE[sp] = (o.f || conifer)(o.seed, 0, o).spine } return SPINE[sp] }
 const TRUNKC = new Map();
 function trunkOf(t) {
+  if (t.wl) return wallTrunk(t);   /* a wall it climbs (88p) */
   const key = t.x + ',' + t.z; let T = TRUNKC.get(key); if (T) return T;
   const S = spineOf(t.sp), R = rotYXZ(t.a, t.tl, t.tm), s = t.s, n = S.p.length;
   const p = S.p.map(q => add([t.x, t.y, t.z], m3v(R, mul(q, s)))), r = S.r.map(v => v * s);
@@ -121,7 +122,7 @@ const treeRef = t => ({x: t.x, z: t.z, y: t.y, r: t.r, H: t.H, sp: t.sp, s: t.s,
 /* the creature on a trunk: up and down along the trunk's axis, around it by compass angle */
 const CLIMB_UP = 3.4, CLIMB_ROUND = 1.9;
 function climbStep(m, I, dt) {
-  const T = trunkOf(m.tree), fw = I.fw || 0, sd = I.sd || 0;
+  const T = trunkOf(m.tree), wl = m.tree.wl, fw = (I.fw || 0) * (wl ? wallPull(m, T) : 1), sd = wl ? 0 : I.sd || 0;
   m.climb = damp(m.climb || 0, clamp(abs(fw) + abs(sd)), 8, dt);
   m.tax = clamp((m.tax ?? 1) + fw * CLIMB_UP * dt, .2, T.top);
   m.cp += (fw * CLIMB_UP + abs(sd) * 2) * dt * .5;
@@ -129,6 +130,7 @@ function climbStep(m, I, dt) {
   const k = trunkAt(T, m.tax), n = climbN(k.ax, m.ta), want = madd(k.c, n, k.r + HUG * MK), lk = m.st < .6 ? 10 : 40;
   /* the leap onto the trunk carries through, it does not snap */
   for (let i = 0; i < 3; i++) m.pos[i] = damp(m.pos[i], want[i], lk, dt);
+  if (wl && fw > 0 && m.tax >= T.top - .01) { wallOver(m); return }
   m.tn = [sin(m.ta), cos(m.ta)]; m.tr = k.r; /* it turns to face the bark as the leap carries it on, not in one frame */m.yaw = dampA(m.yaw, atan2(-m.tn[0], -m.tn[1]), lk * 1.2, dt); m.vel = [0, 0, 0]; m.ground = false;
 }
 
@@ -148,7 +150,7 @@ Rig.prototype.climbFrame = function (e) {
   };
   /* the other way round: where p is on the trunk {a, ang, out, and its radius r there} */
   const on = (p, sg) => { const q = trunkNear(T, mul(p, k)), N = climbN(q.ax, ta), d = sub(p, mul(q.c, 1 / k)); return {a: q.a / k, ang: atan2(-dot(d, cross(N, q.ax)) * sg, dot(d, N)), out: len(d) - q.r / k, r: q.r / k} };
-  return {U, ap, grip, on, pit: atan2(dot(U, fw), U[1]), rol: -atan2(dot(U, lf), U[1])};
+  return {U, ap, grip: e.tree.wl ? wallGrip(e.tree, k, grip) : grip, on, pit: atan2(dot(U, fw), U[1]), rol: -atan2(dot(U, lf), U[1])};
 };
 
 /* ===== The creature catching a trunk or letting go of it: a crossfade of the whole body =====

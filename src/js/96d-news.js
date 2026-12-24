@@ -21,6 +21,11 @@ const NEWS = [
     'Name tags on the chest are much bigger, so you can read them from a few steps away.',
     'You can look at the tag of anybody dead, however they lie. If the body was torn apart, the steel tag lies near by: look for a glint in the grass.'
   ]},
+  {id: '2026-12-24zf', date: '2026-12-24', title: 'Nowhere to hide', items: [
+    'No place is out of the monster\'s reach any more: it climbs barns, cabins and silos to get you, and when one way fails it tries another.',
+    'If it gets up on a silo, the roof caves in and everybody on it goes down with it.',
+    'It no longer hangs about at the edge of the trees when it can see you. Guns and pain still keep it off for a while.'
+  ]},
   {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
     'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
     'If they carry a light you want, a short press asks for it.',
