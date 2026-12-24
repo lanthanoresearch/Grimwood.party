@@ -65,7 +65,7 @@ layout(location=0)out vec4 o;layout(location=1)out vec4 o1;
 out vec4 o;
 #endif
 ${LIT}${TBN}
-void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5;/* 33 corn, 34 dry stalks (20b) */vec2 u=vU+(fo?0.:vS*3.7);vec4 A;
+void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/* 33 corn, 34 dry stalks (20b) */vec2 u=vU+(fo||l>35.5?0.:vS*3.7);vec4 A;
 #ifdef DEPTH
  if(fo){if(texture(uA,vec3(u,l>33.5?8.:l>32.5?21.:l)).a<.4)discard;}
 #else
@@ -85,7 +85,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5;/* 33 cor
   float n=texture(uNo,vP.xz*.13+vS).r,m=texture(uNo,vP.xz*.47).r,e=1.-length(vU)+(m-.5)*.7+(n-.5)*.4;if(e<.03)discard;
   float c=smoothstep(.022,.004,abs(texture(uNo,vP.xz*.21+vS*5.).r-.5))+.7*smoothstep(.016,.003,abs(texture(uNo,vP.zx*.38+vS*3.).r-.52)),k=clamp(.12+.5*smoothstep(.1,.8,e)*smoothstep(.3,.7,n)+.42*c+.3*smoothstep(.12,.03,e),0.,1.);
   alb=mix(vec3(.022,.034,.036),vec3(.17,.2,.215),k*k*.6+k*.2);R=.34;sp=.16;/* (for eyes open to the night: at .4 and a mirror's shine it was the brightest thing in the wood, a hole of white under the moon) */N=normalize(N+vec3(m-.5,0.,n-.5)*.12);}
- else{float ly=l;vec3 tint=vec3(1);if(l>32.5){ly=l>33.5?8.:21.;if(l>33.5)tint=vec3(2.05,1.6,1.05);}else if(l>27.9&&l<28.5||l>30.5){if(l<28.5){ly=4.;tint=vec3(1.6,1.5,1.2);}else{ly=3.;tint=vec3(2.6,2.1,1.1);}}
+ else{float ly=l;vec3 tint=vec3(1);if(l>35.5){ly=l-14.;/* the held things (02d) */}else if(l>32.5){ly=l>33.5?8.:21.;if(l>33.5)tint=vec3(2.05,1.6,1.05);}else if(l>27.9&&l<28.5||l>30.5){if(l<28.5){ly=4.;tint=vec3(1.6,1.5,1.2);}else{ly=3.;tint=vec3(2.6,2.1,1.1);}}
   if(ly==2.&&rimStone(vP.xz,.7)>.3)ly=20.;/* broken off the same rock as the rim, and as dark (21b) */
   A=texture(uA,vec3(u,ly));vec4 n=texture(uN,vec3(u,ly));alb=A.rgb*A.rgb*tint;
   #ifndef BAKE
@@ -104,7 +104,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5;/* 33 cor
    #endif
  #endif
    alb*=.7+.45*fract(vS*7.3);{float gr=dot(alb,vec3(.3,.5,.2));alb=mix(vec3(gr),alb,l>14.?.8:.62);}R=.62;sp=.05;}
-  else{R=ly==2.?.72:.86;if(ly<1.5)alb*=.62;if(ly==20.)alb*=.62;if(ly==14.)alb*=.24;if(ly==13.)alb*=.8;ao*=n.a;sp=ly==12.?.12:.05;
+  else{R=ly==2.?.72:.86;if(ly<1.5)alb*=.62;if(ly==20.)alb*=.62;if(ly==14.)alb*=.24;if(ly==13.)alb*=.8;if(ly>21.5){/* their own roughness and metal */R=clamp(n.b,.2,1.);sp=mix(.05,.8,n.a*(1.-.6*n.b));alb*=1.-.3*n.a;}else ao*=n.a;sp=ly>21.5?sp:ly==12.?.12:.05;
    if(l<28.5&&l>27.5&&vE.y>.5){/* canvas (the tent, 88f): each its own colour, stained from the ground up, faded on the ridge */float k=texture(uNo,vU*.33+vS*3.).r,h=fract(vS*7.3);vec3 pc=h<.34?vec3(.105,.115,.062):h<.62?vec3(.19,.155,.095):h<.82?vec3(.20,.082,.03):vec3(.075,.10,.12);
     alb=pc*(.72+.5*k)*(.93+.14*step(.5,fract(vU.x*46.))*step(.5,fract(vU.y*46.)));alb*=mix(.5,1.,smoothstep(0.,.34,vA.y+(k-.5)*.4));n.xy=mix(n.xy,vec2(.5),.75);R=.92;sp=.03;}
    if(ly==12.&&vE.y>.5){/* old paint over the rust (the car, 02c): each car its own colour, flaking from below and along the edges, chalky from the sun */float k=texture(uNo,vU*.62+vS*3.1).r*.6+texture(uNo,vU*2.3+vS).g*.4,h=fract(vS*5.7);vec3 pc=h<.26?vec3(.135,.17,.165):h<.5?vec3(.20,.185,.145):h<.72?vec3(.16,.052,.036):h<.88?vec3(.072,.098,.135):vec3(.11,.13,.082);
@@ -252,7 +252,7 @@ const env={dk:0,dawn:0,sunD:[-1,.05,0],moonD:norm([.52,.62,.42]),sunR:.034,fd:.0
 const CAMN=.07,CAMF=2600;
 function initGL(c){canvas=c;gl=c.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!window.__T});if(!gl)return false;const a=gl.getExtension('EXT_color_buffer_float'),b=gl.getExtension('EXT_color_buffer_half_float');hdrOK=!!(a||b);gl.getExtension('OES_texture_float_linear');ANI=gl.getExtension('EXT_texture_filter_anisotropic');emptyVAO=gl.createVertexArray();return hdrOK}
 async function buildAssets(tick){
- await bakeTextures(Q.tex,tick);await tick('Compiling light and fog',0);
+ gearFetch().catch(()=>0);await bakeTextures(Q.tex,tick);await tick('Compiling light and fog',0);
  const A=Q.ms?'A2C':'';PR={st:prog(SVS,SFS,A),stD:prog(SVS,SFS,'DEPTH'),stB:prog(SVS,SFS,'BAKE'),te:prog(TVS,TFS),teD:prog(TVS,TFS,'DEPTH'),im:prog(IVS,IFS,A),sky:prog(FSV,SKF),cm:prog(FSV,CMF),pa:prog(PVS,PFS),fn:prog(FSV,FNF),bd:prog(FSV,BDF)};
  await tick('Growing trees',.3);
  const O=TREES;/*,w:3.3,a0:-.05,st:.8,stub:20},{H:19,r:.28,lo:.13,w:3.5,a0:-.12,st:.62,stub:8}];
@@ -262,7 +262,7 @@ async function buildAssets(tick){
  MS.rock=[0,1,2].map(i=>[rockMesh(i*7+3,Q===QUAL.high?4:3).build(),rockMesh(i*7+3,2).build()]);const s=stumpMesh().build();MS.rock.push([s,s]);MS.log=[logMesh(3,0).build(),logMesh(3,1).build()];
  MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];fieldMeshes();
  MS.barn=barnMesh().build();MS.wreck=carMesh(Q===QUAL.low).build();MS.lamp=lampMesh().build();MS.camp=campMesh().build();
- MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();buildSticks();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();Object.assign(MS,gearMeshes());MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();sbInit();
+ MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();buildSticks();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();Object.assign(MS,gearMeshes());MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();sbInit();gearLoad(Q.tex);
  await buildCharacters(tick);fenced('wild animals',wilBuild);
  const q=gl.createVertexArray();gl.bindVertexArray(q);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,0,1,0,-1,1,-1,1,1,0,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.quad={va:q,n:6};
  const q2=gl.createVertexArray();gl.bindVertexArray(q2);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.bill={va:q2,n:6};gl.bindVertexArray(null);

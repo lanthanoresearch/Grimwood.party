@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24d', date: '2026-12-24', title: 'Better guns and tools', items: [
+    'The shotgun, revolver, axe, crowbar, pitchfork, flashlight and torch all have new, detailed models.',
+    'Worn steel, oiled walnut, rust and scratches. Look at them up close by firelight.'
+  ]},
   {id: '2026-12-24c', date: '2026-12-24', title: 'Sticks and stones', items: [
     'No two sticks are alike: pine, oak and birch, thick and thin, straight and crooked.',
     'Every small stone and every stick you see on the ground can be picked up: look at it and press Use.',
