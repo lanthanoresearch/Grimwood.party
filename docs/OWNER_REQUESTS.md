@@ -691,6 +691,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **262.** "And it shouldn't happen like all the time, but it definitely does."
 
+**263.** "Make sure the density of objects scales way higher. Right now it's like what you'd expect for it to be rare. It's putting together maps with very few things. So if you were to have it low, that's about what I expect, to see very few things. And when it goes high, I'm not even sure if it's actually making things more common or easy to find, especially buildings and stuff like that. It's like I'm barely finding anything in the game. And I have everything maxed out. If you want, you can" (the message ends there)
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

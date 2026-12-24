@@ -13,6 +13,8 @@
    a trip is a fall on your face where you are, not a leap (msg 260);
    points in footing: almost never a trip, an ankle or a slip of any kind (msg 261);
    the cold never kills outside winter and is mild (msgs 255, 256).
+2a. **Far more to find** (msg 263), before winter: buildings, places and things. Today's fullest setting is about what "low" should be;
+   every step up clearly more, the top one full of buildings and things, easy to come across.
 2b. **Months of the year and a real winter** (msgs 138, 255, 257), right after the weapons: a month chosen or by the real date, bare
    trees, snow in places with tracks, ice, cold only then. Built in part on stream seasons.
    The cold shows itself without words and without blood: frost creeping in, breath, shivering (msg 258). Summer has none of it, ever.
