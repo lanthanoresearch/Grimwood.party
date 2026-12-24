@@ -8,7 +8,7 @@ const g = await boot({out: arg('out', '.shots-gp/map'), role: 'h', w, h, day: tr
 await E(`monsters().forEach(m=>{m.pos=[900,terrainH(900,0),0];m.ai=null});hunters().filter(h=>h!==G.me).forEach(h=>{h.ai=null});
   window.keep=()=>monsters().forEach(m=>{m.pos=[900,terrainH(900,0),0];m.vel=[0,0,0]});window.fwd=n=>{for(let i=0;i<n;i++){T0+=1/30;logic(1/30);keep()}};
   {const r=REGL.filter(r=>r.t=='cabin').sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z))[0],[x,z]=toW(r,0,16),e=G.me;e.pos=[x,terrainH(x,z),z];IN.yaw=atan2(r.x-x,r.z-z);IN.pitch=-.05;e.lt=null;e.tool={id:77001,k:'map'};e.ap.st=8;refreshHold(e);CAMV.bp=null}
-  ${touch ? `TOUCH=true;DEV='touch';document.body.classList.add('touch');buildTouch();` : ''}0`);
+  ${touch ? `TOUCH=true;DEV='touch';document.body.classList.add('touch');buildTouch();$('touch').hidden=false;` : ''}0`);
 await g.tick(3, 1 / 20); await g.shot(tag + '-folded');
 /* the drawing gets ready by itself while it is in the hand */
 let n = 0; for (; n < 400 && await E(`MAPT.wc!==mapKey()`); n++) await E(`for(let i=0;i<4;i++)mapTick();0`); ok(n < 400, 'the sheet is drawn while you carry it'); 
