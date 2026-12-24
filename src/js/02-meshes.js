@@ -126,7 +126,7 @@ function barnMesh(){const r=rng(71),m=new Mesh(),gone=new Mesh(),B=BARN,P=L.PLAN
  const sl=hypot(B.w,B.top-B.h),a=atan2(B.top-B.h,B.w);
  for(const s of[-1,1])for(let j=0;j<11;j++){const t=(j+.5)/11.2,x=s*(B.w+.35)*(1-t),y=B.h-.24+(B.top-B.h+.24)*t+.06;for(let k=0;k<5;k++){const z=-B.l-.3+(k+.5)*(2*B.l+.6)/5;if(r()<.13||(s>0&&k==3&&j>3&&j<9))continue;box(m,[x,y+r()*.02,z],[sl/21,.018,(B.l+.3)/5],rotYXZ((r()-.5)*.02,(r()-.5)*.02,-s*a-s*.03),P,{ou:r(),us:.8,ao:.9})}}
  for(const s of[-1,1])for(let i=0;i<7;i++)box(m,[s*(B.door+1.15)-s*.1+(i-3)*.23*.9,1.3,B.l+.35+(s>0?.55-(i*.12):0)],[.11,1.3,.025],rotYXZ(s>0?.5:0,0,(r()-.5)*.02),P,{ou:r(),us:.9});
- for(let i=0;i<7;i++){r();const[x,y,z]=BARN_HAY[i];box(m,[x,y,z],[.52,.27,.4],rotYXZ((r()-.5)*.16,0,0),L.GRASS+20,{us:1})}
+ for(let i=0;i<7;i++){r();const[x,y,z]=BARN_HAY[i];box(m,[x,y,z],[.52,.27,.4],rotYXZ((r()-.5)*.16,0,0),35,{us:1})}
  box(m,[2.9,.45,-3.6],[.8,.04,1.6],I3,P);for(const[x,z]of[[2.2,-5],[3.6,-5],[2.2,-2.2],[3.6,-2.2]])box(m,[x,.2,z],[.05,.26,.05],I3,P);
  for(let i=0;i<9;i++)box(m,[(r()-.5)*7,.03+r()*.05,(r()-.5)*10],[.11,.02,.5+r()*1.1],rotYXZ(r()*6,0,0),P,{ou:r(),us:.9});return m}
 /* signed-distance surface nets: gives organic bodies and the car shell smooth, welded geometry */
