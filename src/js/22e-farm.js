@@ -84,6 +84,23 @@ function siloHunt(m, A, I, h, tp, face, set) {
   const up = !!siloUp(m.pos, .4); I.jumpHeld = 0; go(m, I, h.pos, !up && hypot(P.x - m.pos[0], P.z - m.pos[2]) > 9, 1); face(up ? madd(m.pos, [I.mx, 0, I.mz], 4) : tp, up ? 1.6 : 1.2); return true;
 }
 
+/* Off a seat that is closed in by the thing it stands on (a tractor's, between its wheels): down over the side they want to go to,
+   or the one with room. wx, wz: which way they press. */
+function seatOff(e, wx, wz) {
+  const s = e.seat; if (!s || !s[4]) return;
+  const c = cos(s[3]), n = sin(s[3]); let best = null, bs = 1e9;
+  for (const side of [1, -1]) for (const f of [.45, .9]) {
+    const x = s[0] + c * side * 1.55 + n * f, z = s[2] - n * side * 1.55 + c * f, y = terrainH(x, z), q = collide([x, y, z], .32), b = hypot(q[0] - x, q[2] - z) * 9 + abs(y - e.pos[1]) - (c * wx - n * wz) * side + f * .1;
+    if (b < bs) { bs = b; best = [q[0], q[2]] }
+  }
+  if (e.state == 'ok') e.offs = {p: best, a: [e.pos[0], e.pos[2]], t: 0}; else { e.pos[0] = best[0]; e.pos[2] = best[1]; e.pos[1] = terrainH(best[0], best[1]) }
+}
+function seatDown(e, dt) {
+  const o = e.offs; if (e.state != 'ok' || e.fl > .5) o.t = 1;
+  o.t = min(1, o.t + dt / .5); const k = o.t * o.t * (3 - 2 * o.t); e.pos[0] = lerp(o.a[0], o.p[0], k); e.pos[2] = lerp(o.a[1], o.p[1], k); e.pos[1] = terrainH(e.pos[0], e.pos[2]); e.vel = [0, 0, 0]; e.ground = true;
+  if (o.t < 1) return true; e.offs = null; return false;
+}
+
 /* --- meshes --- */
 function siloMesh() {
   const m = new Mesh(), S = SILO, Y = L.RUST, I = 26, r = rng(97), n = 48, P = (a, q, y) => [sin(a) * q, y, cos(a) * q];
@@ -158,7 +175,7 @@ function plainPickup() {
 }
 Object.assign(PT, {
   silo:    {mesh: siloMesh, r: 3.6, clear: 6.5, col: [], cf: siloPush, sf: siloTop, hf: siloHit, far: 2, foot: [[0, 3.4], [3.4, 0], [0, -3.4], [-3.4, 0]]},
-  tractor: {mesh: plainTractor, r: 2, clear: 3.2, col: [[0, .55, .30, .72, 1.34, 1], [0, -.45, .24, .62, .98, 1], [.80, -.80, .19, .72, 1.52, 1], [-.80, -.80, .19, .72, 1.50, 1], [.70, 1.0, .17, .34, .72, 1], [-.36, 1.0, .30, .16, .55, 1], [-1.22, 1.30, .36, .36, .20, 1], [0, 1.08, .29, .14, 1.34, 1]], seats: [[0, 1.12, -.90, 0]], far: 1},
+  tractor: {mesh: plainTractor, r: 2, clear: 3.2, col: [[0, .55, .30, .72, 1.34, 1], [0, -.45, .24, .62, .98, 1], [.80, -.80, .19, .72, 1.52, 1], [-.80, -.80, .19, .72, 1.50, 1], [.70, 1.0, .17, .34, .72, 1], [-.36, 1.0, .30, .16, .55, 1], [-1.22, 1.30, .36, .36, .20, 1], [0, 1.08, .29, .14, 1.34, 1]], seats: [[0, 1.12, -.90, 0, .5]], far: 1},
   pickup:  {mesh: plainPickup, r: 2.6, clear: 3.4, col: [[0, -.01, .80, .62, 1.70, 1, .35, .39], [0, 1.22, .50, .68, 1.20, 1, .35, .39], [.72, 1.42, .23, .62, .98, 1], [-.72, 1.42, .23, .62, .98, 1], [0, -1.42, .72, .82, .71, 1, .35, .39], [.72, -1.42, .03, .82, 1.15, 0, .35, .39], [-.72, -1.42, .03, .82, 1.15, 0, .35, .39], [0, -.63, .72, .03, 1.15, 0, .35, .39], [.83, -1.42, .13, .46, .94, 1], [-.83, -1.42, .13, .46, .94, 1], [0, -2.42, .66, .18, .62, 1, .35, .48], [0, 2.04, .84, .10, .57, 1, .35, .39]], far: 1},
   wagon:   {mesh: wagonMesh, r: 2.4, clear: 3.2, col: [[0, 0, 1.04, 1.98, .97, 1, .35, .76], ...[-1.25, 1.2].flatMap(z => [[1.03, z, .06, .46, .94, 0], [-1.03, z, .06, .46, .94, 0], [0, z, .95, .05, .52, 0]]), [0, -1.99, 1.0, .03, 1.52, 0, .35, 1.36], [-.35, -.85, .40, .60, 1.88, 1, .35, .97]], sk: 'wood', far: 1},
 });
@@ -167,7 +184,7 @@ let SILOS = [];
 function farmProps(R, sites, put, free, slope) {
   SILOS = []; const farm = FLD.on, loot = (p, k, u, y, w, o = {}) => { const [x, z] = pW(p, u, w); p.loot = (p.loot || []).concat([[k, x, y, z, o]]) };
   /* room to walk all round it: no bank, no drop, no river's edge beside it */
-  const level = (x, z, k) => { const y = terrainH(x, z), n = k == 'silo' ? [[4.6, .9], [7, 1.7], [10, 3.2]] : [[3.4, 1.1], [6, 2.4]]; for (const [r, m] of n) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; if (abs(terrainH(x + sin(a) * r, z + cos(a) * r) - y) > m) return false } return true };
+  const level = (x, z, k) => { const y = terrainH(x, z), n = k == 'silo' ? [[4.6, .9], [7, 1.7], [10, 3.2]] : [[1.3, .2], [3.4, 1.1], [6, 2.4]]; for (const [r, m] of n) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; if (abs(terrainH(x + sin(a) * r, z + cos(a) * r) - y) > m) return false } return true };
   /* (yaw null, the silo: the foot of its stairs and its hole on the side away from the building) */
   const near = (r, k, spots, yaw, o) => { for (const [u, w] of spots) { const [x, z] = toW(r, u, w); if (free(x, z, PT[k].r, r) && slope(x, z) < 1.6 && level(x, z, k)) return put(k, x, z, yaw == null ? atan2(r.x - x, r.z - z) - 3.94 : r.yaw + yaw, o) } return null };
   const barns = sites.filter(s => s.t == 'barn').sort((a, b) => hypot(a.x, a.z) - hypot(b.x, b.z)), first = {silo: 0, tractor: 0, wagon: 0};

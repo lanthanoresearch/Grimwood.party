@@ -3,6 +3,10 @@
 ## assets/models/wild.bin
 The wild animals. Made for this game by `scripts/wildlife/bake.mjs` (distance fields along our own skeletons); no outside assets.
 
+## assets/models/farm.bin, farm_c.webp, farm_n.webp
+
+The tractor and the pickup: modelled and painted for this game (scripts/gear/make_farm.py). No outside sources.
+
 ## assets/models/gear.bin, gear_c.webp, gear_n.webp
 The things people hold, baked by `scripts/gear`. The axe (`wooden_axe_02`) and the crowbar (`crowbar_01`) are from Poly Haven,
 https://polyhaven.com, CC0 1.0. The shotgun, revolver, flashlight, pitchfork and torch were modelled for this game.

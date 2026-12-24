@@ -109,7 +109,7 @@ function hunterStep(e,I,dt){e.st+=dt;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask
  if(e.state=='held'||e.state=='pinned'){e.look=I.yaw;e.pitch=I.pitch;struggle(e,I,dt);return}
  e.look=I.yaw;e.pitch=I.pitch;e.aim=false;if(I.th!=null)e.th=I.th;e.fat=e.ap?e.ap.b:0;
  let wx=I.mx,wz=I.mz;let wl=hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}
- if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);e.pos[0]=damp(e.pos[0],e.seat[0]+f[0]*.10,5,dt);e.pos[2]=damp(e.pos[2],e.seat[2]+f[2]*.10,5,dt);e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(I.use&&!e.usedE){e.usedE=1;e.seat=null;e.dis=.45}return}}
+ if(e.offs&&seatDown(e,dt))return;/* climbing down (22e) */if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){seatOff(e,wx,wz);e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);e.pos[0]=damp(e.pos[0],e.seat[0]+f[0]*.10,5,dt);e.pos[2]=damp(e.pos[2],e.seat[2]+f[2]*.10,5,dt);e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(I.use&&!e.usedE){e.usedE=1;seatOff(e,0,0);e.seat=null;e.dis=.45}return}}
  if(e.use&&e.use.k!='none'&&wl>.35&&e.use.k=='self'&&!I.h)cancelAct(e);if(e.use||e.dis>0){wx=wz=0;wl=0}if(e.act){wx*=.35;wz*=.35}
  if(e.state=='down'){downStep(e,I,dt);return}
  if(e.wsw){swimStep(e,I,dt,wx,wz);return}

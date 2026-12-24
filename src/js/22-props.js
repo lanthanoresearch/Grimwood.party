@@ -302,12 +302,13 @@ function buildProps(R, land, sites) {
         put(R() < .12 ? 'fenceB' : 'fence', x, z, q[2] + PI / 2 + (R() - .5) * .06);
       }
     }
-    for (let k = 0, n = 3 + (R() * 3 | 0); k < n; k++) {
+    for (let k = 0, n = 3 + (R() * 3 | 0), t = 0; k < n && t < n * 5; t++) {
       const q = along(P, 60 + R() * (Lr - 120)); if (!q) continue;
       const flip = R() < .25, sd = (R() < .5 ? 1 : -1) * (ROAD.w + (flip ? 4.5 : 1.6)), old = !flip && R() < .4;   /* an old pickup now and then (22e) */
       const [x, z] = side(q, sd);
-      if (!free(x, z, 2.6)) continue;
-      put(flip ? 'carFlip' : old ? 'pickup' : 'car', x, z, q[2] + (R() < .5 ? PI : 0) + (R() - .5) * .5);
+      /* where it could have come to rest: not in the water, not across a bank */
+      if (!free(x, z, 2.6) || waterAt(x, z) != null || [0, 1, 2, 3].some(i => abs(terrainH(x + [1.4, -1.4, 0, 0][i], z + [0, 0, 1.4, -1.4][i]) - terrainH(x, z)) > (flip ? .8 : .3))) continue;
+      k++; put(flip ? 'carFlip' : old ? 'pickup' : 'car', x, z, q[2] + (R() < .5 ? PI : 0) + (R() - .5) * .5);
     }
   }
   /* around the buildings (free's last word: what belongs to a building may stand by that one) */
@@ -475,7 +476,7 @@ function propHit(p, rad, feet) {
 function propSeats(p, R_, out) {
   for (const P of propsAt(p[0], p[2])) {
     const T = PT[P.k]; if (!T.seats) continue;
-    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (d < R_) out.push([d, [x, P.y + s[1], z, P.yaw + s[3]]]) }
+    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (d < R_ + (s[4] || 0)/* a seat up between wheels is reached from further off */) out.push([d - (s[4] || 0), [x, P.y + s[1], z, P.yaw + s[3], s[4] || 0]]) }
   }
 }
 
