@@ -21,10 +21,10 @@ const MG = {
   far: 230,          // it is never nearer to the start than this
 };
 GUNS.lmg = {cap: 100, cd: MG.rate, one: 'round', many: 'rounds', auto: 1};
-GUN_R.lmg = 90; MON_GUN.lmg = MG.hit; TWO.lmg = 1; NAMES.lmg = 'machine gun';
+GUN_R.lmg = 90; MON_GUN.lmg = MG.hit; TWO.lmg = 1; NAMES.lmg = 'Gatling gun';
 WPN.lmg = {d: 24, r: 2.2, t: 1.3}; THROWD.lmg = 20; MON_MELEE.lmg = 14; MON_THROW.lmg = 8;
 ROD.lmg = [.55, .055, .2];
-CARRY.lmg = {name: 'Machine gun', mass: 11, spd: .84, sta: .8, noise: .12};
+CARRY.lmg = {name: 'Gatling gun', mass: 11, spd: .84, sta: .8, noise: .12};
 /* it takes two hands, and stays where it is without them */
 const mgHeld = e => !!(e && e.tool && e.tool.k == 'lmg'), mgLive = e => mgHeld(e) && e.tool.ammo > 0;
 const mgNo = (e, it) => it.k == 'lmg' && arms(e) < 2;
@@ -180,6 +180,9 @@ function mgFx(dt) {
     if (e.mon) continue; let L = MGL.get(e.id);
     if (!mgHeld(e) && !L) continue; if (!L) MGL.set(e.id, L = {on: 0, t: 0, n: 0, h: 0, air: 9, w: 0, k: [0, 0]});
     const on = mgFiring(e, L, dt), F = (on || L.air < 3) && mgFrame(e);
+    /* the barrels: they wind up the moment the trigger is pulled and run down after it. (3.2 turns a second: faster, and six of them seem to stand still) */
+    { const go = on || mgLive(e) && L.w > 0 || G.host && e.mgR > 0, w0 = L.sw || 0; L.sw = go ? min(20, w0 + dt * 60) : max(0, w0 - dt * 11); L.sa = ((L.sa || 0) + L.sw * dt) % TAU;
+      if (go && !L.go) sfx('mgspin', e.pos, .5, {mine: e === G.me}); if (!go && L.go) sfx('mgslow', e.pos, .45, {mine: e === G.me}); L.go = go }
     if (on || L.fl) mgGlow(e, L, F, on, dt);
     L.h = clamp(L.h + (on ? dt * .5 : -dt * .35)); if (e === G.me && !G.host) e.mgH = L.h;
     if (!on) {
@@ -200,12 +203,12 @@ function mgFx(dt) {
 function mgGlow(e, L, F, on, dt) {
   const calm = S.calm, lo = calm ? .8 : .52;
   L.fl = max(on && L.n ? lo : 0, (L.fl || 0) * exp(-dt * (on ? 9 : 16))); if (L.fl < .03 || !F) { L.fl = 0; return }
-  const k = L.fl * (calm ? .45 : .85), p = F.at([0, .035, 1.12]);
+  const k = L.fl * (calm ? .45 : .85), p = F.at([0, MGAXIS, 1.12]);
   if (!L.gl || !FX.lights.includes(L.gl)) FX.lights.push(L.gl = {r: 46});
   Object.assign(L.gl, {p, c: [74 * k, 45 * k, 19 * k], t: .05});
 }
 /* how it is held: in both hands, always. The right one has the grip beside the hip, the left one the wood under the
-   barrel, and the body stands turned a little away from it (mgBlade), so that the far arm reaches. Carried, it points
+   barrels, and the body stands turned a little away from it (mgBlade), so that the far arm reaches. Carried, it points
    ahead and a little down across the front; fired from the hip it points where you look; lying down its butt is in the
    shoulder. Through your own eyes it is up in the lower corner of the view (nearer the middle on a narrow screen), always
    in sight. o: from 11-rig, the chest P.che, the way they aim D and face fw, left lf, the side sg, what the walk does sw,
@@ -228,7 +231,7 @@ const mgBlade = e => mgHeld(e) && e.state == 'ok' && !e.prone && !e.fpv && !e.us
 /* one round on this page */
 function mgRound(e, L, F) {
   L.n++; mgFlow.set(e.id, G.t);
-  const mine = e === G.me, mz = F.at([0, .035, .87]), cam = CAMV.pos || mz, D = dist(mz, cam);
+  const mine = e === G.me, mz = F.at([0, MGAXIS + .024, .885]), cam = CAMV.pos || mz, D = dist(mz, cam);
   sfx('mg', mz, 1, {mine});
   if (D > 220) return;
   /* the flash: a star out of the brake's slots, and for a moment the woods round it */
@@ -299,6 +302,7 @@ function mgProps(e, p, g, props) {
   /* the recoil: the whole gun jumps back a finger's breadth */
   const J = on ? -.014 * smooth(.6, 0, u) : 0, at = v => F.at([v[0], v[1], v[2] + J]);
   props.push({m: 'lmgB', p: at([0, 0, 0]), q, ts: 1});
+  props.push({m: 'lmgS', p: at([0, MGAXIS, 0]), q: m3q(m3m([...F.x, ...F.y, ...F.z], rotYXZ(0, 0, L && L.sa || 0))), ts: 1});
   /* the bolt flies back in the first half and home in the second; it stays back when the belt is gone */
   props.push({m: 'lmgK', p: at([0, 0, n ? -.075 * (on ? sin(PI * min(1, u * 1.15)) : 0) : -.075]), q, ts: 1});
   const N = min(MGBELT, n), many = []; for (let i = 0; i < N; i++) { const [c, r] = mgBeltAt(i - (on ? u : 0)); many.push([at(c), m3q(m3m([...F.x, ...F.y, ...F.z], rotYXZ(0, 0, r))), [1, 1, 1]]) }

@@ -107,6 +107,7 @@ function nsClean(I) {
 }
 function nsInput(e, m, I) {
   nsClean(I);
+  if (!(m.lt >= LOOT_V)) lootTell();   // an older page: it filled the woods its own way (39c-loot)
   e.vt = isFinite(m.vt) ? clamp(+m.vt, G.t - NS_BACK, G.t) : null;
   const c = +m.c;
   if (!isFinite(c)) { nsUseIn(e, I, m.q); return }   // an older page: as it comes
@@ -444,7 +445,7 @@ function nsHunMove(e, I, dt) {
   e.getup = max(0, (e.getup || 0) - dt);
   const stc = I.stance ?? (I.crouch ? 1 : 0), crouch = stc == 1, prone = stc == 2 && e.ground;
   if (!prone && e.pr0) e.getup = .55; e.pr0 = prone;
-  const want = wl > .1, gun = e.tool && GUNS[e.tool.k] && e.tool.ammo > 0;
+  const want = wl > .1, gun = gunUp(e);
   const aim = gun && (I.aim || I.hf && mgHeld(e) || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
   const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !(e.ank > 0) && !blowBack(e, wx, wz);
@@ -501,7 +502,7 @@ function nsSendIn(dt, I) {
 function nsTag(msg) {
   msg.q = ++NSY.q; const t = NSY.ct || 0; NSY.sent.set(NSY.q, t); msg.c = round(t * 1000) / 1000;
   if (NSY.sent.size > 200) for (const k of NSY.sent.keys()) { if (k < NSY.q - 150) NSY.sent.delete(k); else break }
-  msg.vt = round(NSY.rt * 1000) / 1000;
+  msg.vt = round(NSY.rt * 1000) / 1000; msg.lt = LOOT_V;
   return msg;
 }
 /* the server picked us to host: everything waiting is played out, and everyone stands where the newest snapshot had them */

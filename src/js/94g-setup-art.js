@@ -82,9 +82,10 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
   return L };
 /* the small symbol in front of a row's name, and in front of a switch; by the id of the row's choice or of the switch */
 const setupMarks = () => ({sLen: ACH_IC.hourglass, sMax: ACH_IC.people, sGoals: ACH_IC.flag, sFlares: ACH_IC.flame, sWake: ACH_IC.moon, s_nb: ACH_IC.cabin, s_nw: ACH_IC.axe, s_na: ITEM_ART.rounds, s_nm: ACH_IC.cross, s_ng: ACH_IC.helmet, s_nl: KIT_IC.flashlight,
-  tFill: '<circle cx="9" cy="8.500" r="3.300"/><path d="M3 20c.7-3.600 3-5.600 6-5.600s5.300 2 6 5.600"/><path class="e" d="M18.500 6v6M15.500 9h6"/>', tLate: ACH_IC.door, tFF: ACH_IC.aim, tGun: ACH_IC.gun, tPow: '<path class="ef" d="M13.500 2 5 13.500h5.500L9 22l9.500-12.500H13z"/>', sLeg: ACH_IC.gun, tSpec: ACH_IC.eye, tMnv: ACH_IC.flame});
+  tFill: '<circle cx="9" cy="8.500" r="3.300"/><path d="M3 20c.7-3.600 3-5.600 6-5.600s5.300 2 6 5.600"/><path class="e" d="M18.500 6v6M15.500 9h6"/>', tLate: ACH_IC.door, tFF: ACH_IC.aim, tGun: ACH_IC.gun, tPow: '<path class="ef" d="M13.500 2 5 13.500h5.500L9 22l9.500-12.500H13z"/>', sLeg: ACH_IC.gun, tFG: '<path d="M4 13h9v-3.500H4zM8 13l-1.500 6h3L11 13"/><path class="ef" d="M18.500 4l.7 2.800 2.800.7-2.800.7-.7 2.800-.7-2.800-2.800-.7 2.800-.7z"/>', tSpec: ACH_IC.eye, tMnv: ACH_IC.flame});
 /* ---------- the things to find ---------- */
 const ITEM_ART = {
+  fshell: '<rect x="6" y="5" width="5" height="11" rx="1"/><path class="f" d="M5.500 16h6v3h-6z"/><rect x="13.500" y="5" width="5" height="11" rx="1"/><path class="f" d="M13 16h6v3h-6z"/>', flare: '<path d="m5 19 8-8 2 2-8 8zM11 13l2 2"/><path class="ef" d="M17.500 3.500l.6 2.400 2.400.6-2.400.6-.6 2.400-.6-2.400-2.400-.6 2.400-.6z"/>',
   fork: '<path d="M5 20.500 13.500 12M10.500 9c-.7 2 0 3.600 1.500 5 1.400.900 2.700.9 4.300.2M10.500 9l4.300-5M13.500 12l4.800-5.200M16.300 14.200l4.700-4.300"/>',
   knife: '<path d="M3.500 20.500 9 15M7.800 13.700l3 3M9.300 14.700 18.500 5c1.500-1.500 2.500-1.500 2.500-1.500s0 3.500-2.500 6.500l-7.200 6.200z"/>',
   machete: '<path d="M3 21l5-5M6.800 14.800l2.600 2.600M8.200 15.800 17.500 4c2.800-1.200 4.300 1.500 3 4L10 17.200z"/>',

@@ -10,6 +10,32 @@ const NEWS = [
     'Your person looks as good on the main menu, the character screen and profiles as in the woods: no hands or legs through coats and cloaks, however you turn them.',
     'The page with more games looks like the other pages now.'
   ]},
+  {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
+    'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
+    'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',
+    'Everybody has a flare gun: three shots, very bright, high over the trees. The monster sees them too.',
+    'Everybody starts with a hand flare. It burns red for a minute: carry it, drop it or throw it.',
+    'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
+    'Every building has something in it now, on tables, shelves, beds and floors. Set to A lot, houses are full of things and there is more out in the forest.',
+    'Heat goggles, an old helmet, gloves and boots, and a heat decoy you set up yourself.',
+    'A rifle is carried across the body and no longer cuts through arms or legs.'
+  ]},
+  {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [
+    'Bodies are real things now: you step up on them and over them, one that is struck moves and bleeds, and if you run into one you can trip.',
+    'Name tags on the chest are much bigger, so you can read them from a few steps away.',
+    'You can look at the tag of anybody dead, however they lie. If the body was torn apart, the steel tag lies near by: look for a glint in the grass.'
+  ]},
+  {id: '2026-12-24zf', date: '2026-12-24', title: 'Nowhere to hide', items: [
+    'No place is out of the monster\'s reach any more: it climbs barns, cabins and silos to get you, and when one way fails it tries another.',
+    'If it gets up on a silo, the roof caves in and everybody on it goes down with it.',
+    'It no longer hangs about at the edge of the trees when it can see you. Guns and pain still keep it off for a while.'
+  ]},
+  {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
+    'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
+    'If they carry a light you want, a short press asks for it.',
+    'Crawling: knees and hands stay on top of the ground, and you crawl out over a doorstep without getting stuck.',
+    'The loose boards in barns lie flat on the floor and no longer stick out of the walls.'
+  ]},
   {id: '2026-12-24w', date: '2026-12-24', title: 'Just you and the woods', items: [
     'While you play, nothing about the game stands on your screen any more. Forgot what to do? Pause: it says what this night is about.',
     'The monster keeps all its tools, and a red arrow shows it where a hit came from.',

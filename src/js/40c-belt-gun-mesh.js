@@ -1,9 +1,9 @@
 /* ===== How the legendary gun looks (40b-belt-gun) =====
-   A design of our own, of no maker: an old heavy gun with a drilled barrel jacket, walnut furniture worn at the edges,
-   folded legs under the barrel and a round drum hung on its left side, from which the brass climbs into the feed.
+   A design of our own, of no maker: a Gatling gun to carry, six barrels that turn round a shaft, driven by a motor under the
+   block, walnut furniture worn at the edges and a round drum hung on its left side, from which the brass climbs into the feed.
    Metres. The grip is the origin, z points where it shoots, x to its left, y up (as the other guns, 02-meshes).
    lmg: the whole gun, for the ground and for its picture; in the hands it is drawn in parts, because the bolt and the
-   belt move: lmgB (without them), lmgK (the bolt with its handle), mgBelt (one round in its link). */
+   belt move: lmgB (without them), lmgS (the six barrels), lmgK (the bolt with its handle), mgBelt (one round in its link). */
 const BRASS = 44, WALNUT = 45;               // layers of their own in the prop shader (30-render)
 const MGBELT = 9;                            // rounds that show between the drum and the feed
 
@@ -47,18 +47,17 @@ function lmgBody(m) {
   /* rear sight: a leaf with a notch between two ears, a drum to set it by */
   rbox(m, [0, .098, .062], [.012, .003, .012], .001, S); for (const s of [-1, 1]) { rbox(m, [s * .0085, .108, .060], [.0016, .009, .006], .001, S); rbox(m, [s * .0032, .107, .064], [.0018, .006, .0012], .0006, S) }
   lathe(m, [-.0125, .101, .060], [[0, .0045], [.004, .0055], [.004, .0055], [.0055, .003], [.0057, .0002]], 12, X, rotYXZ(-PI / 2, 0, 0));
-  /* barrel, its drilled jacket with three rings, the cooling holes in rows of six, one row turned against the next */
-  m.tube([[0, .035, .20], [0, .035, .80]], [.0105, .0098], 12, S, {ur: 1});
-  lathe(m, [0, .035, 0], [[.222, .0225], [.232, .0262], [.232, .0262], [.246, .0262], [.246, .0262], [.249, .0235], [.249, .0235], [.412, .0235], [.412, .0235], [.414, .0255], [.424, .0255], [.424, .0255], [.426, .0235], [.426, .0235], [.590, .0235], [.590, .0235], [.593, .0262], [.606, .0262], [.606, .0262], [.614, .0195], [.614, .0195], [.614, .0112]], 22, S);
-  for (let r = 0; r < 12; r++) { const z = .266 + r * .0275 + (r > 5 ? .008 : 0); for (let i = 0; i < 6; i++) { const a = (i + (r % 2) * .5) / 6 * TAU + .26, n = [cos(a), sin(a), 0]; gunHole(m, add([0, .035, z], mul(n, .0235)), n, .0092, .0058) } }
-  /* the muzzle brake: a cone with slots, and a crowned mouth */
-  lathe(m, [0, .035, 0], [[.785, .0098], [.788, .0145], [.788, .0145], [.800, .0145], [.800, .0145], [.806, .0125], [.866, .0205], [.866, .0205], [.870, .0195], [.870, .0195], [.870, .0085], [.870, .0085], [.858, .0060], [.858, .0002]], 18, S);
-  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .5, n = norm([cos(a), sin(a), -.13]); gunHole(m, [cos(a) * .0168, .035 + sin(a) * .0168, .838], n, .020, .0036) }
-  /* front sight in its ring, on a band round the barrel */
-  lathe(m, [0, .035, 0], [[.700, .0098], [.700, .0135], [.700, .0135], [.722, .0135], [.722, .0135], [.722, .0098]], 14, S); rbox(m, [0, .058, .711], [.004, .014, .008], .001, S); rbox(m, [0, .079, .711], [.0012, .009, .0016], .0006, X);
-  { const P = []; for (let i = 0; i <= 14; i++) { const a = -.45 * PI + i / 14 * 1.9 * PI - .0 * PI; P.push([sin(a + PI / 2) * .0145, .082 - cos(a + PI / 2) * .0145, .711]) } m.tube(P, P.map(() => .0017), 6, S, {ur: 1}) }
-  /* the gas tube under the barrel, with its regulator */
-  m.tube([[0, .006, .24], [0, .006, .655]], [.0088, .0088], 10, S, {ur: 1, cap: S}); rbox(m, [0, .018, .640], [.0075, .016, .014], .002, S); lathe(m, [0, .006, .655], [[0, .0088], [.002, .0115], [.013, .0115], [.013, .0115], [.017, .008], [.0172, .0002]], 12, X);
+  /* the round housing the barrels turn in, a ring with bolts round it, and the steel trough over the front hand: that part stands still */
+  const Y = MGAXIS;
+  lathe(m, [0, Y, 0], [[.170, .0002], [.170, .030], [.176, .040], [.176, .040], [.206, .0435], [.206, .0435], [.206, .0475], [.216, .0475], [.216, .0475], [.216, .0435], [.238, .0425], [.238, .0425], [.238, .0385], [.238, .0385], [.226, .0002]], 24, S);
+  for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; lathe(m, [cos(a) * .0445, Y + sin(a) * .0445, .216], [[0, .0032], [.0022, .0032], [.0022, .0032], [.0024, .0002]], 6, X) }
+  { const n = 12, b = m.n; for (const [z, o] of [[.236, 0], [.402, 0]]) for (let i = 0; i <= n; i++) { const a = PI * (1.08 + .84 * i / n), d = [cos(a), sin(a), 0]; m.vt([d[0] * .0425, Y + d[1] * .0425, z], d, i / n, z * 3, 1, 0, S) }
+    for (let i = 0; i < n; i++) { const k = b + i; m.i.push(k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1, k + 1, k, k + n + 1, k + n + 2, k + 1, k + n + 1) } }
+  /* the motor that turns them, slung under the block, with its cable, and the gear case between the two */
+  lathe(m, [-.010, -.016, 0], [[.104, .0002], [.104, .013], [.108, .0165], [.108, .0165], [.176, .0165], [.176, .0165], [.180, .0145], [.196, .0145], [.196, .0145], [.196, .0002]], 16, K); for (const z of [.118, .166]) lathe(m, [-.010, -.016, z], [[0, .0165], [0, .0178], [0, .0178], [.004, .0178], [.004, .0178], [.004, .0165]], 16, X);
+  rbox(m, [-.008, .006, .188], [.014, .020, .010], .003, S); m.tube([[-.010, -.016, .106], [-.012, -.014, .092], [-.016, -.002, .082], [-.0215, .010, .076]], [.0034, .0034, .0034, .0034], 6, K, {ur: 1});
+  /* the front sight: a post between two ears on top of the housing */
+  rbox(m, [0, Y + .0505, .211], [.007, .005, .005], .0012, S); rbox(m, [0, Y + .062, .211], [.0011, .008, .0016], .0005, X); for (const q of [-1, 1]) rbox(m, [q * .0062, Y + .060, .211], [.0011, .008, .004], .0006, S);
   /* walnut under the front hand, grooved */
   gunLoft(m, [[.212, 0, -.006, .021, .018, .5], [.225, 0, -.008, .0255, .0225, .5], [.30, 0, -.009, .0265, .0235, .45], [.385, 0, -.007, .0245, .021, .5], [.398, 0, -.004, .020, .017, .5]], O, {ur: 1, vs: 3});
   for (let i = 0; i < 5; i++) for (const s of [-1, 1]) rbox(m, [s * .0262, -.010, .262 + i * .022], [.0012, .013, .003], .001, K);
@@ -84,6 +83,16 @@ function lmgBody(m) {
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, c = [cos(a), sin(a), 0]; for (const s of [-1, 1]) rbox(m, add([D[0], D[1], .085 + s * .0502], mul(c, .044)), [.0145, .0034, .0014], .0013, S, rotYXZ(0, 0, a)) }
   rbox(m, [D[0] + .072, D[1], .085], [.0045, .012, .016], .002, X); rbox(m, [D[0] - .004, D[1] + .0735, .085], [.0165, .006, .044], .002, S); rbox(m, [D[0] - .004, D[1] + .0798, .085], [.0125, .0004, .0395], .0003, K);
 }
+/* six barrels round a shaft, held by three plates: the part that spins. Round its own axis, z as the gun's */
+const MGAXIS = .050;                         // how high that axis lies above the grip
+function lmgRotor(m, y = 0) {
+  const S = 26, K = 22, X = 20;
+  lathe(m, [0, y, 0], [[.222, .0002], [.222, .0095], [.222, .0095], [.862, .0095], [.862, .0095], [.868, .006], [.868, .0002]], 10, S);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, c = [cos(a) * .0262, y + sin(a) * .0262, 0];
+    lathe(m, c, [[.228, .0104], [.30, .0104], [.30, .0104], [.303, .0092], [.845, .0086], [.845, .0086], [.848, .0100], [.848, .0100], [.880, .0100], [.880, .0100], [.8825, .0088], [.8825, .0088], [.8825, .0056], [.8825, .0056], [.872, .0050], [.872, .0002]], 10, S); gunHole(m, [c[0], c[1], .8728], [0, .0001, 1], .0048, .0048, K);
+    const b = [cos(a + PI / 6) * .0305, y + sin(a + PI / 6) * .0305, 0]; for (const z of [.4375, .6675, .8425]) lathe(m, [b[0], b[1], z], [[0, .0030], [.0020, .0030], [.0020, .0030], [.0022, .0002]], 6, X) }
+  for (const [z, r] of [[.425, .0385], [.655, .0385], [.830, .0395]]) lathe(m, [0, y, z], [[0, .0002], [0, r - .002], [.002, r], [.002, r], [.0105, r], [.0105, r], [.0125, r - .002], [.0125, .0002]], 24, z > .8 ? X : S);
+}
 const MGDRUM = [.092, -.030];                // the middle of the drum
 /* where round i (0: in the feed) of the belt lies: along an arc out of the drum's mouth and over into the feed */
 function mgBeltAt(i) {
@@ -101,13 +110,13 @@ function lmgBolt(m) {
   rbox(m, [-.0275, .056, .030], [.0042, .0036, .009], .0015, 20); m.tube([[-.030, .056, .030], [-.043, .056, .030]], [.0042, .0036], 8, 20, {ur: 1}); lathe(m, [-.043, .056, .030], [[0, .0036], [.002, .0068], [.012, .0078], [.017, .0060], [.019, .0002]], 12, 22, rotYXZ(-PI / 2, 0, 0));
 }
 function beltGunMeshes() {
-  const M = () => new Mesh(), all = M(), body = M(), bolt = M(), belt = M(), cs = M(), ln = M();
-  lmgBody(all); lmgBolt(all); for (let i = 0; i < MGBELT; i++) { const [c, r] = mgBeltAt(i); mgRoundMesh(all, c, rotYXZ(0, 0, r)) }
+  const M = () => new Mesh(), all = M(), rot = M(), body = M(), bolt = M(), belt = M(), cs = M(), ln = M();
+  lmgBody(all); lmgBolt(all); lmgRotor(all, MGAXIS); lmgRotor(rot); for (let i = 0; i < MGBELT; i++) { const [c, r] = mgBeltAt(i); mgRoundMesh(all, c, rotYXZ(0, 0, r)) }
   lmgBody(body); lmgBolt(bolt); mgRoundMesh(belt);
   /* an empty case, its dark mouth, and a loose link: a little over size, or nobody would see them fall */
   lathe(cs, [0, 0, 0], [[-.030, .0002], [-.030, .0066], [-.030, .0066], [-.028, .0066], [-.0275, .0055], [-.0265, .0066], [.018, .0062], [.025, .0044], [.031, .0043], [.031, .0043], [.031, .0032], [.031, .0032], [.022, .0002]], 9, BRASS);
   for (const x of [0, .012]) lathe(ln, [x, 0, 0], [[-.007, .0055], [-.007, .0068], [-.007, .0068], [.007, .0068], [.007, .0068], [.007, .0055]], 8, 20);
-  return {lmg: all.build(), lmgB: body.build(), lmgK: bolt.build(), mgBelt: belt.build(), mgCase: cs.build(), mgLink: ln.build()};
+  return {lmg: all.build(), lmgB: body.build(), lmgK: bolt.build(), lmgS: rot.build(), mgBelt: belt.build(), mgCase: cs.build(), mgLink: ln.build()};
 }
 
 /* the old crate: long, of grey boards with rusty iron bands and rope handles, its lid slid off and leaning on it, straw in the bottom */

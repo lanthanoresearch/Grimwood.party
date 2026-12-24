@@ -56,6 +56,7 @@ function senseLight(h) {
   }
   for (const m of monsters()) if (m !== h && m.tool && m.tool.k == 'torch' && m.tool.lit) { const d = dist(m.pos, p); if (d < LIGHT_R.torch) L += 1.1 * (1 - d / LIGHT_R.torch) }
   for (const i of G.items) if (i.k == 'torch' && i.lit && !i.fly) { const d = dist(i.p, p); if (d < 10) L += .9 * (1 - d / 10) }
+  L += flareLit(p);   // flares, in the sky, on the ground and in hands (54c)
   /* lamps and campfires */
   for (const r of LAMPS()) { const d = hypot(r.x - p[0], r.z - p[2]); if (d < 22) L += 1.1 * (1 - d / 22) }
   for (const q of PLIGHTS) { const d = hypot(q.x - p[0], q.z - p[2]); if (d < 20) L += (q.fire ? .9 : 1.1) * (1 - d / 20) }
@@ -119,7 +120,7 @@ function senseSee(v, h) {
   /* nobody sees behind them; out of the corner of the eye only what moves */
   const fov = fc > .7 ? 1 : fc > .25 ? .55 : fc > -.15 ? (mv > .4 ? .2 : .05) : 0;
   if (!fov) return 0;
-  const S = senseShape(h), L = senseLight(h), own = h.mon ? h.tool && h.tool.lit : h.lt && h.lt.lit;
+  const S = senseShape(h), L = senseLight(h), own = h.mon ? h.tool && h.tool.lit : h.lt && h.lt.lit || h.fh && h.fh.lit;
   /* how far the eye reaches in that light: a few metres in the dark, ~35 m under a clear moon, far by a lamp */
   let Le = L;
   if (gogOn(v) == 'nvg') Le = nvgLight(Le, senseMoon(h.pos));

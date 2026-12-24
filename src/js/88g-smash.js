@@ -61,7 +61,7 @@ function smashAt(m, C, r, pow, dx, dz, v) {
 function smashHost(dt) {
   if (!G.host || !PROPS.length) return; smashList(); carHost(dt);   /* 88i */
   for (const m of G.ents) {
-    if (!m.mon || !alive(m) || m.climb || m.tree) continue; const v = hypot(m.vel[0], m.vel[2]), I = m.wv ? hypot(m.wv[0], m.wv[1]) : v; if (v < .15 && I < .5) { m.dfT = 0; continue }
+    if (!m.mon || !alive(m) || m.state == 'tree') continue; const v = hypot(m.vel[0], m.vel[2]), I = m.wv ? hypot(m.wv[0], m.wv[1]) : v; if (v < .15 && I < .5) { m.dfT = 0; continue }
     const rv = m.smP ? hypot(m.pos[0] - m.smP[0], m.pos[2] - m.smP[1]) / dt : v;   /* (how fast it really gets on) */ m.smP = [m.pos[0], m.pos[2]];
     doorForce(m, dt); const hx = v > .6 ? m.vel[0] / v : sin(m.yaw), hz = v > .6 ? m.vel[2] / v : cos(m.yaw), x = m.pos[0] + hx * (.25 + v * .1), z = m.pos[2] + hz * (.25 + v * .1);
     if (!(G.t < m.ftT) && fitHurt(m, x, z, .92, v > 6 ? 3 : v > 3.4 ? 1.5 : .5, hx, hz, 1.5 + v * .6)) { m.vel[0] *= .85; m.vel[2] *= .85 } if (!(G.t < m.ftT)) m.ftT = G.t + .25;   /* a table that is part of the building (88h) */
@@ -136,6 +136,7 @@ function heapStart(H) {
   H.b = (H.pc || piecesOf(P.k)).map(k => {
     const t = H.Q && qTurn(H.Q, k.c), [x, z] = t ? [P.x + t[0], P.z + t[2]] : pW(P, k.c[0], k.c[2]), vol = 8 * (k.h[0] + .02) * (k.h[1] + .02) * (k.h[2] + .02), l = 1 / (1 + vol * 14), o = [x - (H.o || [P.x])[0], z - (H.o ? H.o[2] : P.z)], s = (.45 + R() * .75) * v * (.45 + .55 * l), hi = clamp(k.c[1] / 1.4, .25, 1);
     const w = [R() - .5, R() - .5, R() - .5].map(a => a * (3 + v * 1.3) * (.4 + .6 * l)); w[0] += dz * v * .5 * hi; w[2] -= dx * v * .5 * hi;
+    if (H.car == 4) /* a silo's roof goes in and down, not out over the wall (88p) */ return {k, p: [x, propY(P, k.c[0], k.c[2]) + k.c[1], z], q: [...P.q], v: [(P.x - x) * (.25 + R() * .3) + (R() - .5) * .5, -.4 - R() * 1.6, (P.z - z) * (.25 + R() * .3) + (R() - .5) * .5], w: w.map(a => a * .6), r: 0, t: 0};
     return {k, p: [x, (t ? P.y + t[1] : propY(P, k.c[0], k.c[2]) + k.c[1]), z], q: [...P.q], v: [dx * s + o[0] * (.6 + R()) + (R() - .5) * 1.2, (.5 + R() * 1.6) * (.5 + .5 * l) + .12 * v, dz * s + o[1] * (.6 + R()) + (R() - .5) * 1.2], w, r: 0, t: 0};
   });
 }

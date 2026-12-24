@@ -110,7 +110,7 @@ function wallHurt(m, [r, n, t], pow, dx, dz, v) {
 function wallBlow(m, reach, pow, v) { if (!G.host || m.pos[1] > 1e4) return; const f = dirOf(m.yaw), h = wallMet(m.pos, madd(m.pos, f, reach), true); if (h && m.pos[1] < h[0].h + 1.4) { m.hbN = 1; wallHurt(m, h, pow, f[0], f[2], v) } }
 /* running or leaping at one (40-sim moveBody): true when it went through */
 function wallRun(m, n, vn) {
-  if (!G.host || m.climb || m.tree || G.t < (m.wrT || 0) || m.usedE) return false; const h = wallMet(m.pos, [m.pos[0] - n[0] * 2.8, m.pos[1], m.pos[2] - n[1] * 2.8], true); if (!h || m.pos[1] > h[0].h + 1.6) return false; m.wrT = G.t + .5;
+  if (!G.host || m.state == 'tree' || G.t < (m.wrT || 0) || m.usedE) return false; const h = wallMet(m.pos, [m.pos[0] - n[0] * 2.8, m.pos[1], m.pos[2] - n[1] * 2.8], true); if (!h || m.pos[1] > h[0].h + 1.6) return false; m.wrT = G.t + .5;
   const v = hypot(m.vel[0], m.vel[2]); if (!wallHurt(m, h, vn > 6 ? 3 : 1.5, -n[0], -n[1], 2.5 + v * .5)) return false;
   const k = h[0].t == 'barn' ? .8 : .62; m.vel[0] *= k; m.vel[2] *= k; if (m.wv) { m.wv[0] *= k; m.wv[1] *= k } return true;
 }
@@ -152,7 +152,7 @@ function wallHunt(m, A, I, h, face, set) {
   const B = HOUSE[r.t], in_ = p => { const [u, v] = toLoc(r, p[0], p[2]); return abs(u) < B.w && abs(v) < B.l }, mi = in_(m.pos), hi = in_(H); if (!w || w.r !== r || w.mi != mi && G.t - w.t > 1) {
     if (mi == hi && !(r.t == 'house' && mi)) { A.wl = null; return false } if (!wallMet(m.pos, H) || dist2(m.pos, H) > 16) return false;
     /* made up its mind once for a while */
-    if (!w || w.r !== r) { A.wl = {r, mi, t: G.t, n: -1}; if (r01() > (r.t == 'cabin' ? .3 : .6) + .25 * nightQ()) return false }
+    if (!w || w.r !== r) { A.wl = {r, mi, t: G.t, n: -1}; if (!A.wlF && r01() > (r.t == 'cabin' ? .3 : .6) + .25 * nightQ()) return false }
     const p = toLoc(r, H[0], H[2]), q = toLoc(r, m.pos[0], m.pos[2]), S = segR(r); let b = null, bd = 1e9;
     WALL_RUN[r.t].forEach(([k, c, t0, t1, out], n) => {
       if (mi != hi && !out) return; const [i, j] = k == 'u' ? [1, 0] : [0, 1]; if ((q[i] - c) * (p[i] - c) >= 0 && !(mi != hi && !mi && (p[i] - c) * out < 0)) return; const [a0, a1] = wallSpan(r, n, clamp(p[j], t0 + .4, t1 - .4)), t = (a0 + a1) / 2; if (!S.some(s => wallOn(s, k, c) && t > min(s[j], s[j + 2]) && t < max(s[j], s[j + 2]))) return;

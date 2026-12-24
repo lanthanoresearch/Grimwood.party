@@ -45,7 +45,7 @@ function bodyFalls(e, dt) {
   /* it lands: as hard as the way it came down (the tables of 42b-ground count in the gravity people walk under), the water
      softens it */
   const fl = wet ? max(g, min(lo, q.L - .1)) : g, dep = wet ? q.L - g : 0, v = sqrt((e.mon ? 40 : 34) * max(0, e.tbY - (wet ? q.L : g)));
-  e.landed = v * (wet ? 1 - .8 * smooth(.25, 1.2, dep) : 1); e.pos = [B.x, fl, B.z]; e.vel = [0, 0, 0]; e.ground = true; e.tb = 0; e.tbY = null; e.liftY = null; e.sf = undefined;
+  e.landed = v * (wet ? 1 - .8 * smooth(.25, 1.2, dep) : siloSoft([B.x, fl, B.z])); e.pos = [B.x, fl, B.z]; e.vel = [0, 0, 0]; e.ground = true; e.tb = 0; e.tbY = null; e.liftY = null; e.sf = undefined;
   if (e.landed > 1.5) emit('snd', wet ? { n: 'step', p: e.pos, v: 1, s: 'water', id: e.id } : { n: 'fall', p: e.pos, id: e.id });
   return false;
 }

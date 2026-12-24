@@ -357,7 +357,7 @@ function dwell(e, A, I, c, g, face, scan) {
   A.wy = atan2(e.pos[0] - ctr[0], e.pos[2] - ctr[2]) + (A.so || 0); A.wp = A.sp0 || 0;
 }
 
-/* ---------- the command: tap Use at an AI teammate ---------- */
+/* ---------- the command: hold Use at an AI teammate ---------- */
 /* the AI teammate e is looking at, close enough to talk to (any side can ask: host or client, for the prompt) */
 function teamFor(e) {
   if (!e || e.mon || e.ai || e.state != 'ok') return null;
@@ -373,7 +373,10 @@ function teamFor(e) {
   }
   return b;
 }
-const teamVerb = (me, h) => h.fw === me.id ? 'Go on your own' : 'Follow me';
+const teamVerb = (me, h) => h.fw === me.id ? 'Unfollow' : 'Follow';
+/* Use at an AI teammate (msg 247): held a moment they follow you, or stop; where they carry a light you have not got, a short press
+   asks for it instead. A short press beside one who has nothing to ask for does the same as holding: nobody needs to know */
+const TEAM_T = .32;
 /* host: a player told h to follow them, or to go on their own */
 function teamCmd(by, h) {
   if (!h || !h.ai || !alive(h) || by.mon) return;

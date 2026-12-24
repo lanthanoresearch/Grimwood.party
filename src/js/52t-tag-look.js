@@ -17,21 +17,25 @@ function tagFor(e, it) {
   let b = null, bo = 9;
   for (const h of hunters()) {
     if (h === e || !tagHas(h) || e.ai && e.ai.tagG != h.id) continue;
-    const p = tagBodyPos(h), d = dist2(p, e.pos); if (d > 2 * reachOf(e) || abs(p[1] - e.pos[1]) > 1.6) continue;
-    const o = d < .5 ? min(.4, off(p)) : off(p); if (o > .75 || o > bo) continue; b = h; bo = o;
+    /* however they lie (owner message 248): the nearest part of them counts, up in a branch or down a ditch too, and it need
+       not be looked at closely. A tag that lies by itself (52w) comes up as soon as one looks about near it */
+    const p = tagPos(h), W = !h.tagAt && h.rig && h.rig.w, d = W && W.pel ? min(dist2(p, e.pos), dist2(W.pel, e.pos), dist2(W.hea || p, e.pos)) : dist2(p, e.pos);
+    if (d > (h.tagAt ? 2.3 : 2.4) * reachOf(e) || abs(p[1] - e.pos[1]) > 2.4) continue;
+    /* (one whose name is known already waits behind one that is not) */
+    const o = (W && W.pel ? min(off(p), off(W.pel)) : off(p)) * (d < .7 ? .5 : 1) + (h.tagK && h.tagK[e.id] ? .3 : 0); if (o > .95 || o > bo || wallCut(eye, add(p, [0, .15, 0]))) continue; b = h; bo = o;
   }
   if (!b || it && !e.ai && off(it.p) < bo - .002) return null;
-  return {a: 'tag', b, t: TAG_T, p: tagBodyPos(b), s: 'Hold to look at the tag'};
+  return {a: 'tag', b, t: TAG_T, p: tagPos(b), s: 'Hold to look at the tag'};
 }
 /* they have just read a name: one press tells it. now: still at the body, it comes before anything else there */
 function tagTellFor(e, now) {
   const f = e.fnd; if (!f || f.told || e.ai || G.t - f.t > (now ? 7 : TAG_TELL) || G.t < f.t - 1) return null;
   const b = entById(f.id); if (!b || b.state != 'dead') return null;
-  if (now && dist2(b.pos, e.pos) > 3.2) return null;
+  if (now && dist2(tagPos(b), e.pos) > 3.2) return null;
   return {a: 'tell', b, t: 0, s: 'Tell the others who it is'};
 }
 /* host: the name has been read */
-function tagRead(e, b) { if (!b) return; e.fnd = {id: b.id, t: G.t, told: 0}; (b.tagK = b.tagK || {})[e.id] = 1; emit('tag', {a: e.id, b: b.id}); emit('snd', {n: 'cloth', p: tagBodyPos(b)}) }
+function tagRead(e, b) { if (!b) return; e.fnd = {id: b.id, t: G.t, told: 0}; (b.tagK = b.tagK || {})[e.id] = 1; emit('tag', {a: e.id, b: b.id}); emit('snd', {n: 'cloth', p: tagPos(b)}) }
 /* host: and said. Everyone alive knows now, or will have it on their phone */
 function tagTell(e) {
   const f = e.fnd, b = f && entById(f.id); if (!b || f.told) return; f.told = 1;
@@ -69,7 +73,7 @@ function tagLookTick() {
   if (alive(me) && me.use && me.use.k == 'tag') {
     if (me.use.t > .28) { const b = entById(me.use.b); if (b) { tagLookAt(b, me); TAG.till = now + .25 } }
   } else if (l && !l.t1) {
-    const b = entById(l.id), away = !b || b.state != 'dead' || !alive(me) || dist2(tagBodyPos(b), me.pos) > 2.9 || me.state != 'ok' && me.state != 'crawl';
+    const b = entById(l.id), away = !b || b.state != 'dead' || !alive(me) || dist2(tagPos(b), me.pos) > 3.2 || me.state != 'ok' && me.state != 'crawl';
     if (IN.d.act && !away && TAG.till > now - .1) TAG.till = max(TAG.till, now + .1);
     if (away || now > (TAG.till || 0)) tagLookAt(null);
   }
@@ -82,18 +86,18 @@ function tagAI(e, A, I, td, face) {
   if (A.tagS != null && G.t < A.tagS) { A.why = 'tag'; I.mx = I.mz = 0; I.stance = 1; return true }   // a breath, after reading it
   if (e.fnd && !e.fnd.told) { tagTell(e); return false }
   if (A.tagG != null) {
-    const b = entById(A.tagG), d = b ? dist2(tagBodyPos(b), e.pos) : 99, stop = () => { A.tagG = null; if (b && b.tagW == e.id) b.tagW = null };
+    const b = entById(A.tagG), d = b ? dist2(tagPos(b), e.pos) : 99, stop = () => { A.tagG = null; if (b && b.tagW == e.id) b.tagW = null };
     if (!b || !tagHas(b) || td < 26 || G.t - A.tagT > 26 || arms(e) < 1) { if (b) (A.tagN = A.tagN || {})[b.id] = 1; stop(); return false }
     if (b.tagK && b.tagK[e.id]) { stop(); A.tagS = G.t + 1.6; return true }
     A.why = 'tag';
-    if (d > 1.25) { go(e, I, tagBodyPos(b), 0, 1); return true }
-    face(tagBodyPos(b), .3); I.mx = I.mz = 0; I.stance = 1; I.use = !e.usedE || e.use ? 1 : 0; return true;
+    if (d > 1.25) { go(e, I, tagPos(b), 0, 1); return true }
+    face(tagPos(b), .3); I.mx = I.mz = 0; I.stance = 1; I.use = !e.usedE || e.use ? 1 : 0; return true;
   }
   if (G.t < (A.tagC || 0)) return false; A.tagC = G.t + 1 + r01();
   if (td < 40 || e.state != 'ok' || arms(e) < 1 || bleeding(e) || e.fw && dist(e.pos, (entById(e.fw) || e).pos) > 12 || e.lt && e.lt.k == 'torch' && e.lt.lit && e.lt.fuel < 12) return false;
   for (const h of hunters()) {
     if (!tagHas(h) || h.tagK && h.tagK[e.id] || A.tagN && A.tagN[h.id] || h.tagW != null && h.tagW != e.id && alive(entById(h.tagW) || h) || G.t - (h.deadAt || 0) < 6) continue;
-    const p = tagBodyPos(h), d = dist2(p, e.pos); if (d > 13 || abs(p[1] - e.pos[1]) > 2.5 || waterAt(p[0], p[2]) != null && waterAt(p[0], p[2]) > p[1]) continue;
+    const p = tagPos(h), d = dist2(p, e.pos); if (d > 13 || abs(p[1] - e.pos[1]) > 2.5 || waterAt(p[0], p[2]) != null && waterAt(p[0], p[2]) > p[1]) continue;
     A.tagG = h.id; A.tagT = G.t; h.tagW = e.id; return false;
   }
   return false;

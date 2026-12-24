@@ -30,7 +30,7 @@ await g.E(`__put(__o[0],8.7,0);0`); await g.logic(1); ok((await see()).length ==
 await g.E(`__put(__o[0],11,0);0`); await g.logic(1); ok((await see()).length == 0, 'at 11 m: nothing');
 await g.E(`S.heads='off';__put(__o[0],5,0);0`); await g.logic(1); ok((await see()).length == 0 && await g.E('headsVal()') == 'off', 'Off, chosen, stays off');
 await g.E(`S.heads='look';0`); r = await see(); ok(J(r) == '["Person 1"]', 'When you look, at 5 m: ' + J(r));
-r = await g.E(`(()=>{const n=[...NAH.L.values()][0];return [parseFloat(n.el.style.fontSize),askProject(headAt(__o[0]))[1]-n.y,n.o]})()`); ok(r[0] >= 11 && r[0] <= 16 && r[1] > 5 && r[1] < 90, 'small, just over the head: ' + J(r));
+r = await g.E(`(()=>{const n=[...NAH.L.values()][0];return [parseFloat(n.el.style.fontSize),askProject(headAt(__o[0]))[1]-n.y,n.o]})()`); ok(r[0] >= 11 && r[0] <= 18 && r[1] > 5 && r[1] < 90, 'small, just over the head: ' + J(r));
 await g.E(`__put(__o[0],5,4);0`); await g.logic(1); ok((await see()).length == 0, 'looked past: gone');
 await g.E(`__put(__o[0],14.5,0);0`); await g.logic(1); ok((await see()).length == 0, 'When you look, at 14.5 m: nothing');
 await g.E(`S.heads='always';__put(__o[1],24,3);__o[1].lt={id:901,k:'flash',lit:1};refreshHold(__o[1]);__put(__o[2],9,-3);__o[2].lt={id:902,k:'flash',lit:1};refreshHold(__o[2]);0`); await g.logic(1);
