@@ -88,7 +88,7 @@ function keptPack() {
     return o;
   });
   const P = gibsPack();
-  return {v: 1, at: (G.R || RS.R || {}).at, t: round(G.t), E, P, B: G.blood.map(b => [...v2(b.p), r2(b.r * (1 - .95 * (b.ws || 0)))])/* what the rain has washed away is gone (31b) */.filter(b => b[3] > .02).slice(-90), D: [...(G.chg || [])].map(([i, v]) => [i, v ? (({v: _, ...o}) => o)(itWire(v)) : null]), R: [...GONE], C: campsLit()};
+  return {v: 1, at: (G.R || RS.R || {}).at, t: round(G.t), E, P, B: G.blood.map(b => [...v2(b.p), r2(b.r * (1 - .95 * (b.ws || 0)))])/* what the rain has washed away is gone (31b) */.filter(b => b[3] > .02).slice(-90), D: [...(G.chg || [])].map(([i, v]) => [i, v ? (({v: _, ...o}) => o)(itWire(v)) : null]), R: [...GONE], C: campsLit(), MF: mfKeep()};
 }
 /* once, to everyone in the game */
 function keptSend() { if (!solo() && LB.host && KEPT.K) { Net.send('rest', {K: KEPT.K}); for (const w of KEPT.wait || []) endShare(...w); KEPT.wait = null } }
@@ -127,7 +127,7 @@ function keptBuild(R, K) {
   /* the things of that night: what was picked up, put down, thrown or knocked over */
   for (const [i, v] of K.D || []) if (!v || Array.isArray(v.p)) { putItem(i, v); G.chg.set(i, v) }
   for (const k of K.R || []) { const [x, z] = String(k).split('_').map(v => v / 20); if (isFinite(x + z)) takeRock(x, z) }
-  campsApply(K.C); keptThings(K);
+  campsApply(K.C); mfKept(K.MF); keptThings(K);
 }
 function keptLay(e, o) {
   const moved = dist(e.pos, o.p) > .05 || e.rig.first;

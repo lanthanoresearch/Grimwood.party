@@ -329,6 +329,7 @@ function respawnM(m) {
 const COLD = {win: 0}, winterOn = () => COLD.win > 0;
 function warmAt(h) {
   for (const r of REGL) if (r.t == 'camp' && campLit(r) && hypot(r.x - h.pos[0], r.z - h.pos[2]) < 18) { if (dist2(fireP(r), h.pos) < 7) return 2 }
+  if (madeFires(h.pos, MKF.warm)) return 2;   // 54d
   return h.lt && h.lt.k == 'torch' && h.lt.lit ? 1 : 0;
 }
 /* the nearest campfire within R m: burning (lit=1) or dark (lit=0) */

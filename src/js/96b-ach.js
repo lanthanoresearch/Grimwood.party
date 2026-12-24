@@ -109,7 +109,7 @@ const achAlive = e => e && typeof alive == 'function' && alive(e);
 const achD2 = (a, b) => hypot(a[0] - b[0], a[2] - b[2]);
 /* a burning campfire near a place */
 function achCampAt(p, R = 7) {
-  try { const r = structNear(p[0], p[2], 12); if (r && r.t == 'camp' && campLit(r)) { const f = fireP(r); return achD2(f, p) < R } } catch (e) {}
+  try { const r = structNear(p[0], p[2], 12); if (r && r.t == 'camp' && campLit(r)) { const f = fireP(r); return achD2(f, p) < R } if (madeFires(p, R)) return true } catch (e) {}
   return false;
 }
 
@@ -235,7 +235,7 @@ function achMine1(N, me, e) {
   if (e.k == 'u') {
     if (e.a == 'treat' && e.h != null) { achGet('t_treat'); achCount('treats') }
     if (e.a == 'self') achGet('s_selfbind');
-    if (e.a == 'kindle') { achGet('t_kindle'); achCount('kindles') }
+    if (e.a == 'kindle' || e.a == 'mkfire') { achGet('t_kindle'); achCount('kindles') }
     if (e.a == 'lightit') achGet('t_light');
     if (e.a == 'relight' && e.f != null) achGet('t_borrow');
   } else if (e.k == 'hm') {
