@@ -705,6 +705,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **269.** "and stop the deer and animals from having this weird shimmer or glow or whatever. And they can be closer to you before they run. This is really far out there."
 
+**270.** "make another stat for your person, the warmness or whatever, so that they can go longer in the cold, or maybe not even need a fire at all, depending on what they're wearing or their body mass."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
