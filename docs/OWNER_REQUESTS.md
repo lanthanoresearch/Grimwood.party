@@ -637,6 +637,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **235.** "Make sure that when you're flipping through images, it wraps around, so there's always an arrow going left and right. It'll just take the last image or the first image, stuff like that."
 
+**236.** "Also, make sure that the crawling animation, like just moving your camera around, doesn't like swivel your person on a pinpoint. Like the person's crawling, they're not going to be able to turn around on a dime. Make sure that it's more interesting, like they have to actually crawl to move around and stuff. And it's like, you don't have to make it snappy. Like if they can't turn around fast enough or whatever, they can't turn around fast enough. They're not going to be as fast as they are when they're standing on their 2 legs. Same thing for crouching. You'll be a little bit faster than when you are on your belly, but just realistic animations, you're not going to just be swiveling."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
