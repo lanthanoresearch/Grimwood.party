@@ -35,7 +35,7 @@ addEventListener('keydown', e => {
   if (typeof DLG != 'undefined' && DLG.on && top.id != 'dlg') return;
   e.preventDefault(); e.stopPropagation();
   const x = e.code == 'ArrowRight' ? 1 : e.code == 'ArrowLeft' ? -1 : 0, y = e.code == 'ArrowDown' ? 1 : e.code == 'ArrowUp' ? -1 : 0;
-  const L = [...top.querySelectorAll('button,input,a.lzg')].filter(b => b.offsetParent && !b.disabled);
+  const L = [...top.querySelectorAll('button:not(.lza),input,a.lzgo,.lzv')].filter(b => b.offsetParent && !b.disabled);
   if (!L.includes(document.activeElement)) { (top.querySelector('.big:not([hidden])') || L[0])?.focus(); return }
   padNav(x, y);
 }, true);
