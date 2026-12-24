@@ -145,7 +145,7 @@ body:has(#pause:not([hidden])) #askh{display:none}
 body:has(#pause:not([hidden])) #chF{display:none}
 
 /* the opening film: nothing of the chat or the voices over it (owner). The buttons come back with the night (96f chatButtons) */
-body.cine #chT,body.cine #vB,body.cine #vT,body.cine #phP,body.cine #chF{display:none!important}
+#end.fly #chDock,body.cine #chDock,body.cine #chT,body.cine #vB,body.cine #vT,body.cine #phP,body.cine #chF{display:none!important}
 /* a touch screen in a night: menu, chat and mic are three buttons of one size in a row; the mic's light, its line through and its glow say the rest */
 body.tc .vb{right:calc(14px + var(--sr) + 2*(var(--hit) + 10px));width:var(--hit);padding:0;gap:0;justify-content:center}body.tc .vb span{display:none}body.tc #chT[hidden]+.vb,body.tc.gchat #chT+.vb{right:calc(14px + var(--sr) + var(--hit) + 10px)}
 body.tc #chT{right:calc(14px + var(--sr) + var(--hit) + 10px)}body.tc #pz{right:calc(14px + var(--sr));top:calc(12px + var(--st))}
