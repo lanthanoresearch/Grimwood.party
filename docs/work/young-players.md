@@ -26,3 +26,11 @@
 - A browser test: a minor's page shows no chat, voice or gore control anywhere and the server refuses all three kinds of chat;
   family friendly and less gore are on; a reload keeps it; the code opens it; account reset clears it and everything else.
   An adult's page: family friendly on and switchable, gore full, chat and voice on.
+
+## Status (built)
+- Page: `src/js/80b-age.js` (the answer, `ageMinor()` and `lessGore()`, which everything else asks), `src/js/96a-age.js` (the
+  question, the parent's code, the rows in Settings > Account, the reset). Server: `setAge` in `server/social.js`, `server/chat.js`.
+- Less blood and gore only changes the drawing: smaller pools and drops, clean clothes, dull cut ends without bone, heads stay
+  on. The blood in the game, which the creature smells, is the same for everyone.
+- Someone who writes to a player under 18 is told only that their messages are closed.
+- Tests: `scripts/test-young.mjs`, `scripts/test-young-page.mjs`, `scripts/test-less-gore.mjs`.

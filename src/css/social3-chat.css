@@ -132,7 +132,7 @@ html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 #warn .agecard>p:not(.logo){text-wrap:balance;margin:0;color:var(--dim);line-height:1.45}
 #warn .agebox{display:grid;gap:10px;text-align:left}#warn .agebox .agep{margin:0;color:var(--ink);line-height:1.45}#warn .agemsg{margin:0}
 /* a row with several buttons (the recovery code) keeps its words readable on an upright phone */
-@media (max-width:600px){#pane[data-tab=account] .sr:has(.srb){flex-wrap:wrap;gap:8px}#pane[data-tab=account] .sr:has(.srb)>.srl{flex:1 0 100%}}
+@media (max-width:600px){#pane[data-tab=account] .sr:has(.srb){grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 0}}
 #warn .agebtns{display:grid;gap:10px;margin-top:6px}#warn .agebtns button{width:100%;min-height:var(--hit)}#warn .agebtns .sm{min-height:52px;font-size:var(--fs-m)}
 .agedlg #dlgR{flex-wrap:wrap}
 .replist{display:grid;gap:4px}

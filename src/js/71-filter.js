@@ -108,7 +108,7 @@ function ffFilter(s) {
   return chars.map((c, i) => hit[i] && !/\s/.test(c) ? '-' : c).join('');
 }
 /* other people's text as you should see it */
-const familyOn = () => typeof S == 'undefined' || !S || S.ff !== false || ageMinor();   // always for players under 18 (80b-age)
+const familyOn = () => typeof S == 'undefined' || !S || S.ff !== false || typeof ageMinor == 'function' && ageMinor();   // always for players under 18 (80b-age)
 function cleanText(s, n = 200) { const t = limitText(s, n); return familyOn() ? ffFilter(t) : t }
 const cleanName = s => cleanText(s, NAME_MAX), cleanTitle = s => cleanText(s, TITLE_MAX);
 

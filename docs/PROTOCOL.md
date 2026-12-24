@@ -222,7 +222,7 @@ Everything here needs a signed-in socket, and game chat and voice need an accoun
 
 | `acct` op | What |
 |---|---|
-| `age {tok, v:'a'}` or `age {tok, v:'m', at}` | The age answer (asked once, `src/js/96a-age.js`). `a` 18 or older; `m` under 18 until `at` (YYYY-MM-01, the 1st of the month after the one they turn 18 in, at most 19 years ahead; an exact day is rounded up the same way). The birthday is never sent, nor its day. A minor cannot become an adult before `at` (the server turns them into an adult on the day). Reply `{op:'age', ok, age}`; the account's other sockets get the same. `me.age` is `{v, at?}` or null. |
+| `age {tok, v:'a'}`, `age {tok, v:'m', ver?}` or `age {tok, v:'a', key}` | The answer to "are you 18 or older?" (the only question, `src/js/96a-age.js`; owner msgs 182-183). `a` 18 or older, `m` under 18. `m` stays: only a parent's code opens it. The code never leaves the page: it is stretched into a key (PBKDF2); `ver` (the key's SHA-256) is set only together with the first `m`, `key` opens. Five wrong tries in ten minutes, thirty in a day, counted in the account. Reply `{op:'age', ok, age, kept?}` (`kept`: nothing changed) or `{op:'age', err, wrong?, wait?}`; after a change the account's other sockets get the age too. `me.age` is `{v, at?, pin?, n?}` or null (`pin` a code is set, `n` how often it was opened: a page follows the higher `n`, `at` only in accounts from when a birthday was asked). Without a code, or with it forgotten: `forget`, a new account. |
 
 | Message | What |
 |---|---|

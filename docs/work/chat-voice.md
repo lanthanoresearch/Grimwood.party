@@ -2,7 +2,7 @@
 
 Owner message 87 (verbatim in docs/OWNER_REQUESTS.md).
 
-## Age check (first launch, before any chat)
+## Age check (first launch, before any chat) - replaced by docs/work/young-players.md (no birthday; no chat of any kind under 18)
 - Ask "Are you 18 or older?". Yes: chat and voice available. No: ask for the birthday; if under 18, text chat with
   strangers and ALL voice chat are off and cannot be turned on (store only the result needed, e.g. an "adult" flag and
   the date it applies from, not more personal data than needed; re-check when the birthday makes them 18).
@@ -33,9 +33,7 @@ Owner message 87 (verbatim in docs/OWNER_REQUESTS.md).
 
 ## Status (stream/chat-voice)
 Built and tested; see each file's header for the details.
-- Age: `src/js/96a-age.js` (asked once after the warning; minors keep only the month they turn 18 (stored as the 1st of
-  the month after it, so never the birthday or its day); the account keeps the
-  stricter answer; `acct` op `age` in `server/social.js`). Settings > Voice and chat shows it; a minor cannot change it.
+- Age: see `docs/work/young-players.md`.
 - Game chat: `src/js/96b-chat.js` (fading lines at the lower left, Enter for a quick line in a night, nothing from the
   dead until it is over: owner msg 132), `server/chat.js` (adults only, nothing stored, rate limits, personal details refused, blocks respected).
 - Personal details: `piiFind` in `src/js/71-filter.js` (phone numbers incl. spelled-out digits, emails incl. "at/dot",
@@ -58,8 +56,7 @@ Built and tested; see each file's header for the details.
   sets it up on its next installer update; `TURN=0` skips it), `deploy/TURN.md`.
 - Safety on the server: in a night the dead are refused (the host's `lob` lists who is dead); reports
   are read with `node server/reports.mjs`, and `ban <account>` keeps someone out of game chat and voice. Block and
-  Report sit in plain sight: tap a name in the chat, or the People tab (Voice for adults) with Block and Report on
-  each row for anyone under 18.
+  Report sit in plain sight: tap a name in the chat or the Voice tab; for everyone, also someone's profile.
 - Tests: `scripts/test-chat-server.mjs`, `scripts/test-filter.mjs`, `scripts/test-voice-mask.mjs`,
   `scripts/test-chat-voice.mjs` (three real pages with a fake microphone through the real server: chat, minors, PII,
   voice by distance and through a wall, masking heard at the other end, the dead, leaving, friend messages),

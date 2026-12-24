@@ -30,5 +30,5 @@ const ageMinor = () => AGE.v == 'm' || !!AGE.lk && AGE.lk == ME.id;
 const ageState = () => ageMinor() ? 'm' : AGE.v;
 const lessGore = () => ageMinor() || !!S.less;
 /* how much of the blood is drawn */
-const GOREK = {drop: .55, stain: .5, skin: .32};
+const GOREK = {drop: .55, stain: .3, skin: .32};
 const goreK = k => lessGore() ? GOREK[k] : 1;
