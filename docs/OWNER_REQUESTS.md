@@ -577,6 +577,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **205.** "And change the dot to where its always pretty much the cneyer of the screen and walking toward the camera and attacking makes him (monster or person) turn around attack where the dot is"
 
+**206.** "I want you to use up like 90% of my 5 hour usage every 5 hours. So now you have like an hour ajs a half to get as much done and use up the 90% left. Then the next 5 hours only.use up the 90% so that it doesn't run out over 5 hours and continues"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
