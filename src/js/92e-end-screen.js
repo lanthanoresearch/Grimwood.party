@@ -16,6 +16,7 @@ const EN_TREES = 80, enTrees = () => EN.mode == 'fly' && OC.c > Q.l1 * .4 ? max(
 
 /* ---------- opening and closing ---------- */
 function endOpen(R, hist) {
+  EN.t0 = performance.now(); EN.stuck = EN.lit = 0; nmClean(R);
   EN.R = R; EN.hi = EN.at = EN.from = -1; EN.near.forEach(endFar); EN.near = []; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
   EN.L = [...R.P.map((p, i) => ({p, i, mon: 0, col: NM_COL[i % NM_COL.length], name: cleanName(p.n) || 'Someone', kind: p.out ? 'out' : p.ok ? 'live' : 'dead'})),
     ...R.M.map((p, i) => ({p, i: R.P.length + i, mon: 1, col: nmMonCol(i), name: cleanName(p.n) || monName(p.sk ?? i, R.M.length), kind: p.ok ? 'live' : 'dead'}))];
@@ -45,13 +46,14 @@ function endPlaces() {
   for (const q of EN.L) {
     const e = q.e = q.kind == 'out' ? null : G.ents.find(e => e.id == q.p.id && !!e.mon == !!q.mon && !e.out) || null, t = q.p.tr;
     const L = e && orbLip(e);   // (over the edge of the world: the mark is on the edge)
-    q.at = L ? [L.a[0], L.a[2]] : e ? [e.pos[0], e.pos[2]] : q.p.dp || (t && t.length > 1 ? t.slice(-2) : null);
+    q.at = nmPt(L ? [L.a[0], L.a[2]] : e ? [e.pos[0], e.pos[2]] : 0) || nmPt(q.p.dp) || (t && t.length > 1 ? nmPt(t.slice(-2)) : 0) || null;
+    if (e && ![...e.pos].every(nmNum)) q.e = null;   // (its body is nowhere: only its way is shown)
   }
 }
 /* the host's record has just been laid out (92c): whoever a current was still carrying is where it left them */
 function endKept() { if (!EN.R) return; endPlaces(); EN.done.clear(); endLayout() }
 /* the results are gone: nothing of the map stays in memory */
-function endShut() { if (!EN.R) return; EN.R = null; EN.near.forEach(endFar); EN.near = []; EN.L = []; EN.mode = ''; EN.cover = 0; EN.key = EN.hk = EN.at_ = ''; NMAP.job++; NMAP.land = null; $('enM').width = $('enM').height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
+function endShut() { if (!EN.R) return; EN.R = null; NMAP.job++; EN.cut = null; EN.peek = 0; EN.near.forEach(endFar); EN.near = []; EN.L = []; EN.mode = ''; EN.cover = 0; EN.key = EN.hk = EN.at_ = ''; NMAP.job++; NMAP.land = null; $('enM').width = $('enM').height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
 
 /* ---------- laying out the map ---------- */
 /* the free part of the screen, and the sizes the panel gets (menu css: --enp, --enh, --enb) */
@@ -192,10 +194,44 @@ function enMapAt(op, cam) {
   lay(C, k / V.k, V.x0, V.z0);
   for (const q of EN.near) { const n = q.near; if (!n || !n.cv) continue; const o = op * smooth(1.6, 3.2, k / V.k); n.cv.style.opacity = o; n.cv.style.visibility = o > .002 ? '' : 'hidden'; if (o > .002) lay(n.cv, k * EN_NEAR / n.cv.width, n.x, n.z) }
 }
+/* ---------- hands first ----------
+   Everything that is made behind the map (the drawing itself, the woods round the bodies, the clothes) is made in turns:
+   never while a finger or the wheel is on the page or just was, and after each turn the page has at least as long again
+   for itself. Without this it was busy without a pause for as long as a slow phone needed, and the list, the marks and
+   the buttons did not answer (owner messages 214 and 216; scripts/test-end-freeze.mjs) */
+const ENHAND = {n: new Set(), t: -1e9, next: 0};
+const endHands = () => { const d = performance.now() - ENHAND.t; return d < 320 || ENHAND.n.size > 0 && d < 4000 };
+const endTurn = () => G.phase != 'res' || performance.now() >= ENHAND.next && !endHands() && performance.now() - EN.t0 > 250;
+const endSpent = ms => { ENHAND.next = performance.now() + clamp(ms * 1.5, 10, 300) };
+for (const [n, d] of [['pointerdown', 1], ['pointermove', 0], ['pointerup', -1], ['pointercancel', -1], ['wheel', 0], ['scroll', 0], ['keydown', 0]]) $('end').addEventListener(n, e => {
+  if (d > 0) ENHAND.n.add(e.pointerId); else if (d < 0) ENHAND.n.delete(e.pointerId); if (n == 'pointermove' && !e.buttons && e.pointerType == 'mouse') return; ENHAND.t = performance.now();
+}, {capture: true, passive: true});
+/* one frame. If anything in it throws, the map with its list is still there and everything on it can be pressed: the
+   flight or the view that failed is given up */
 function endStage(dt) {
-  if (EN.V && (EN.V.W != innerWidth || EN.V.H != innerHeight)) endLayout();
+  const n = performance.now(), real = EN.ft ? min(.25, (n - EN.ft) / 1000) : dt; EN.ft = n;
+  if (running && dt >= .05) dt = max(dt, real);   // (a slow phone: the frame loop counts no frame as more than .05 s, and a flight of 1.5 s took ten)
+  try {
+    const v = endFrame(dt); if (![...v.cam, ...v.D].every(isFinite)) throw Error('no view of the results');
+    /* on the way with no flight going on: it ended wrong */
+    EN.stuck = EN.mode == 'fly' && !OC.fly && !EN.cut ? (EN.stuck || 0) + 1 : 0; if (EN.stuck > 20) endHome();
+    return v;
+  } catch (x) { oops('results', x); endHome(); return {cam: [0, terrainH(0, 0) + 30, 0], D: norm([0, -1, -.02]), fov: EN_FOV, foc: G.ents[0], fade: 1} }
+}
+function endHome() {
+  if (EN.warm) EN.done.add(EN.warm.q.i); if (EN.at >= 0) EN.done.add(EN.at);
+  OC.fly = null; EN.cut = null; EN.warm = null; EN.stuck = 0; EN.peek = 0; EN.at = EN.from = RS.f = -1; if (!EN.R) return; endMode('map'); if (EN.V) enMapAt(1, null);
+}
+/* nothing under the map is seen: no light, no people, no woods are worked out for it, only the sound goes on */
+function endQuiet(dt, cam, D) {
+  fenced('sound', audioTick, dt, {ear: cam, fwd: D, time: T0, torch: 0, dread: 0, live: false, mons: null}); fenced('hud', hud, dt); fenced('spec hud', specHud); fenced('aim dot', aimDot, dt); fenced('coach', dt => coach.tick(dt), dt);
+  if (endTurn()) { const t = performance.now(); fenced('kit', kitPump, 5); endSpent(performance.now() - t) }
+}
+/* ...and the living only breathe now and then while nobody sees them */
+const endStill = () => G.phase == 'res' && EN.mode == 'map' && !!EN.cover && !EN.peek && !EN.cut && !!KEPT.laid && !!(EN.fr = (EN.fr || 0) + 1 & 7);
+function endFrame(dt) {
   let fade = 1; const X = EN.cut;
-  if (X) { X.t += dt; if (X.t >= .2 && X.f) { X.f(); X.f = null; endWarmNow() } fade = X.t < .2 ? 1 - X.t / .2 : smooth(.24, .5, X.t); if (X.t > .5) EN.cut = null }
+  if (X) { X.t += dt; if (X.t >= .2 && X.f) { const f = X.f; X.f = null; f(); endWarmNow() } fade = X.t < .2 ? 1 - X.t / .2 : smooth(.24, .5, X.t); if (X.t > .5) EN.cut = null }
   const q = EN.L[X && X.f && EN.from >= 0 ? EN.from : EN.at]; let cam, D;   // (fading out: still the one before)
   EN.peek = 0;
   if (EN.mode == 'map') { enMapAt(X ? fade : 1, null); [cam, D] = endWarm(dt) }
@@ -234,10 +270,13 @@ function endWarm() {
   let W = EN.warm; const lit = EN.L[EN.hi];
   if (lit && enCan(lit) && !EN.done.has(lit.i) && (!W || W.q !== lit)) { W = EN.warm = {q: lit, n: 0}; endNear(lit) }
   if (!W || EN.done.has(W.q.i)) { const L = EN.L.filter(enCan), q = EN.done.size < EN_AHEAD && [L.find(q => q.p.id == EN.R.me), ...L].find(q => q && !EN.done.has(q.i)); W = EN.warm = q ? {q, n: 0} : null; if (q && NMAP.land) endNear(q) }
-  if (!W || !NMAP.land) return [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
+  if (!W || !NMAP.land || !endTurn()) return W && W.cam && NMAP.land ? W.cam : [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
+  const t0 = performance.now(), v = endWarm1(W); endSpent(performance.now() - t0); return v;
+}
+function endWarm1(W) {
   if (!W.cam) { if (!endReady(W.q, 7)) return [add(W.q.e.pos, [0, 20, 0]), norm([0, -1, -.02])]; const S = orbSubject(W.q.e), y = orbBest(S, S.lying ? PI : S.lip ? S.face + PI : W.q.e.yaw + PI + .5, S.d, S.p, 1), D = orbDir(y, S.p); W.cam = [madd(S.a, D, -S.d), D]; W.S = S }
   orbSee(W.S); CAMV.see.meter = W.q; MET.f = 1;   // (how light it is where they lie is measured now, 92f)
-  EN.peek = W.n % 3 == 0 ? 1 : 0;
+  EN.peek = W.n % 3 == 0 && performance.now() > (EN.pkt || 0) ? 1 : 0; if (EN.peek) EN.pkt = performance.now() + 160;
   if (++W.n > 90 || W.n > 9 && !KITQ.jobs.size) { EN.done.add(W.q.i); EN.warm = null }
   return W.cam;
 }
