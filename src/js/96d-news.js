@@ -24,6 +24,8 @@ const NEWS = [
     'People trip much less often, and with points in footing almost never. Whoever does trip falls flat on their face instead of flying through the air.',
     'Rain stays out of rooms, cars and silos. Where the monster broke a roof open, it pours in.',
     'Voices are louder close by, fade with distance and carry twice as far.',
+    'The map at the end can be moved, and brought closer with two fingers or the wheel.',
+    'Nobody walks on the spot in the cutscenes any more.',
     'Deer and other animals no longer glow or shimmer, and let you come much closer before they run.',
     'Nobody gets cold or freezes to death any more. The cold comes back with the winter woods, and only there.'
   ]},

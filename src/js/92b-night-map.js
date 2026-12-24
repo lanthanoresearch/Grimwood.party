@@ -35,7 +35,7 @@ function trailPack(e, ok) {
 }
 
 /* ---- where it is on the screen ---- */
-const NMAP = {R: null, land: null, V: null, job: 0, wc: null, done: 0};
+const NMAP = {R: null, base: null/* the whole night's drawing, while land is a part of it drawn finer */, land: null, V: null, job: 0, wc: null, done: 0};
 /* A place on the map that is no place (a body the physics lost, a hole in what came over the network) or that lies far
    outside the world once made the land kilometres wide, and drawing it stopped the page for minutes: no button of the
    results answered (owner message 216). So whatever comes in is looked at once, here, before anything uses it */
@@ -194,7 +194,7 @@ function nmPlaces(c, P, k, u) {
 function nmDraw(cv, V, R, hi) {
   const c = cv.getContext('2d'), S = cv.width / (V.W * (1 + 2 * NM_OVER)), k = V.k * S, u = S * clamp(min(V.W, V.H) / 620, .72, 1.25), P = (x, z) => [(x - V.x0) * k, (z - V.z0) * k];
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
-  if (NMAP.land) { const o = NMAP.lv || V; if (o !== V) { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height) } c.drawImage(NMAP.land, (o.x0 - V.x0) * k, (o.z0 - V.z0) * k, o.w * k, o.h * k) } else { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height) }
+  if (NMAP.land) { const o = NMAP.lv || V, B = NMAP.base; if (B && B.cv !== NMAP.land) { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height); const v = B.lv; c.drawImage(B.cv, (v.x0 - V.x0) * k, (v.z0 - V.z0) * k, v.w * k, v.h * k) } else if (o !== V) { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height) } c.drawImage(NMAP.land, (o.x0 - V.x0) * k, (o.z0 - V.z0) * k, o.w * k, o.h * k) } else { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height) }
   nmPlaces(c, P, k, u);
   /* the way everybody went; never a monster's (owner message 250) */
   c.lineJoin = c.lineCap = 'round';
