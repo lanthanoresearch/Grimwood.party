@@ -88,7 +88,7 @@ if (!arg('only', '')) {
   if (seen.size < 8) bad.push('the numbers do not follow the drag'); if (during) bad.push('it speaks during the drag'); if (after != 1 && after != 2 || !said) bad.push('it does not speak once after the drag (' + after + ')');
   await wait(1500); if (!+await E(`document.querySelectorAll('.st.on').length`)) bad.push('the marks went away');
   /* always from the same person: another choice, then the first again, says the same as before */
-  const one = await E(`setAp(cleanAp({ol:5}));$('stats').textContent`); await E(`setAp(cleanAp({ol:2,hat:4}));0`); if (await E(`setAp(cleanAp({ol:5}));$('stats').textContent`) != one) bad.push('the marks depend on what was picked before');
+  const one = await E(`setAp(cleanAp({ol:5}));[...document.querySelectorAll('.st')].map(r=>r.querySelector('.stv').textContent+(r.matches('.on')?r.querySelector('.std').textContent:'')).join()`); await E(`setAp(cleanAp({ol:2,hat:4}));0`); if (await E(`setAp(cleanAp({ol:5}));[...document.querySelectorAll('.st')].map(r=>r.querySelector('.stv').textContent+(r.matches('.on')?r.querySelector('.std').textContent:'')).join()`) != one) bad.push('the marks depend on what was picked before');
   await E(`setAp(cleanAp({}));0`); await wait(700); if (+await E(`document.querySelectorAll('.st.on,.st.good,.st.bad').length`)) bad.push('an average person has marks');
 }
 await b.close();

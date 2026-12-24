@@ -107,7 +107,12 @@ try {
   await sleep(8100); let n = 0;
   for (let i = 0; i < 10; i++) A.send('chat', {code, x: 'spam ' + i, n: 's' + i});
   await sleep(300); n = B.got.filter(m => m.t == 'chat' && m.from == 'pa').length; B.clear();
-  ok(n == 6 && A.has('chat', m => m.err == 'fast'), 'a flood is slowed: ' + n + ' of 10 went through');
+  ok(n == 6 && A.has('chat', m => m.err == 'no') && !A.has('chat', m => m.err == 'fast'), 'a flood is stopped, and nothing says why: ' + n + ' of 10 went through');
+  /* the same words again and again (owner msg 160) */
+  await sleep(8100); A.clear(); B.clear();
+  for (const [i, x] of ['Over here!', 'over here', 'OVER  HERE!!!', 'Behind you'].entries()) A.send('chat', {code, x, n: 'r' + i});
+  await sleep(300); n = B.got.filter(m => m.t == 'chat' && m.from == 'pa').length; B.clear();
+  ok(n == 3 && A.has('chat', m => m.err == 'no' && m.n == 'r2'), 'the same words a third time stay unsent, something new goes through (' + n + ' of 4)');
   /* the dead say nothing in a night (owner msg 132): the server refuses them (the host's 'lob' says who is dead) */
   await sleep(8100);
   const lobP = [{id: 'pa', name: 'Ada', fc: A.me.fc}];

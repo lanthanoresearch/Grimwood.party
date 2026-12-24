@@ -92,7 +92,7 @@ function chatSend(text) {
   return '';
 }
 const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Game chat is for players 18 and over.', age: 'Answer the age question first (Settings, Voice and chat).', sign: 'Still signing in. Try again in a moment.',
-  fast: 'Slow down a little.', dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
+  dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
   if (m.from == 'server') {
     const l = CHAT.L.find(l => l.n == m.n && l.me); if (!l) return;

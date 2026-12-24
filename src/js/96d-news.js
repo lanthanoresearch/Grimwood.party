@@ -6,11 +6,23 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-23m', date: '2026-12-23', title: 'Weather you can count on', items: [
+    'Pick rain, a storm or fog and it is there from the first second to the last.',
+    'Changing weather starts as anything and may turn half way through. Most nights bring rain, fog or a storm.',
+    'Fog is real fog now: past a few trees there is nothing. The monster sees less in it too.',
+    'After you die you see your own body clearly, without the blur and the swaying.',
+    'With its sight on, only the eyes of the monster glow now, not its claws.',
+    'Fixed: in Hunt the monster, a teammate who had followed you could stand still for the rest of the night.',
+    'You stand somewhere else in the line every night.',
+    'The same chat message again and again stays unsent.'
+  ]},
   {id: '2026-12-23l', date: '2026-12-23', title: 'Your phone and your computer, each their own way', items: [
     'Fixed: signing in on a phone after playing with a controller left the phone with nothing that worked. Touch always works now.',
     'Each device keeps its own controls, screen, sound and pick-up notes. Your name, your person and how you play come along.',
     'Your stats always count from an average person, so you can see at a glance which choice is better.',
-    'Only your own stats are shown, without numbers for guns, lights and bandages.'
+    'Only your own stats are shown, without numbers for guns, lights and bandages.',
+    'Jumping takes energy. Tired legs jump low, and nobody jumps while panting.',
+    'At the end of a night the monster walks off past the camera, not through it.'
   ]},
   {id: '2026-12-23j', date: '2026-12-23', title: 'Every mode has its own rules', items: [
     'Each mode asks for what fits it: how many objectives, how long the hunt is, or nothing at all. No more time limit everywhere.',

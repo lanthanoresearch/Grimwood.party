@@ -78,3 +78,15 @@ and the monster beside them froze too.
 - With text chat off the button in the lobby and on the pause screen is **People**, not Chat: blocking and reporting stay in reach.
 - `S.ff` is names, `S.ffc` is chat (`cleanChat`); an old `S.ff` off gives both off, once. Slurs and hate terms stay dashes for everybody,
   with either switch off (`FF_HATE` in 71-filter).
+
+## Messages 165 and 166: guns, and two kits
+- **Hunt: guns start FULL** ("empty, except if you're playing Hunter, where you're hunting. Then it will be full"). Every other mode: a gun you start with is empty. The host's row "Loaded guns" shows which and can change it.
+- **Two kits per person** ("give everybody 2 loadouts, they can choose between Hunter and Hunted"): what you carry only (weapon, light, belt, medical things), never looks or body. **Hunted** for every mode where the creature hunts you,
+  **Hunter** for Hunt. The game takes the right one by the mode by itself, so nobody has to think of it; both are filled at random for a new person, so everyone is always ready. On the character screen a two-way switch above
+  the things ("Hunted | Hunter"); in the lobby your row shows the kit for this mode as small pictures and a press changes it there. The Hunted kit is what people have saved now; the Hunter kit starts as the power weapon they
+  have or a random one. Both go with the account. The host's rules (what is allowed, everyone the same) still win.
+- Every weapon in the game can be chosen in either (stick, pitchfork, axe, bar, rock, guns; machete when it comes with kills-helpers.md).
+
+## At the merge: a fault found in Hunt
+huntAI (55-modes.js) kept its search in A.sw, which 51-team.js uses for a number while someone follows: the teammate then threw every step and stood still for good. Fixed on fix/view-weather (9b2670a: A.hw_; scripts/test-hunt-follow.mjs).
+Keep that side. New things an AI person remembers get a name nobody else uses: grep first.

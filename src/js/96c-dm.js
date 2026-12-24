@@ -150,7 +150,7 @@ Net.on.dm = m => {
   if (m.op == 'msg') { dmGot(m); return }
   if (m.op == 'send') {
     for (const id in DM.T) { const l = DM.T[id].find(l => l.n == m.n && l.me); if (!l) continue;
-      if (m.ok) { l.st = m.live ? 'ok' : 'wait'; l.mid = m.mid; l.err = '' } else { l.st = 'err'; l.err = m.err == 'friend' ? 'Not sent: you are not friends any more.' : m.err == 'fast' ? 'Slow down a little.' : m.err == 'big' ? 'Too long.' : 'Not sent.' }
+      if (m.ok) { l.st = m.live ? 'ok' : 'wait'; l.mid = m.mid; l.err = '' } else { l.st = 'err'; l.err = m.err == 'friend' ? 'Not sent: you are not friends any more.' : m.err == 'big' ? 'Too long.' : 'Not sent.' }
       dmSave(id); }
     chatChanged(); return;
   }

@@ -83,15 +83,30 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
      They take no part in game chat or voice until the night is over (owner msg 94). */
   const isMon = (r, ws) => !!(r.mons && r.mons.has(ws.id));
 
+  /* The limits against spam (owner msg 160). Nobody is told about them: a line over them just says "Not sent.", the reason is 'no'.
+     Counted for the connection, the account (more tabs give no more) and the address; the same words again and again count as
+     spam too, and who keeps running into them is quiet for two minutes. Nobody who writes by hand meets any of it. */
+  const said = new Map();                    // account id -> [{x, at}] its last lines (words only, for a minute, in memory)
+  const flooding = (ws, x) => {
+    if (hushed.get(ws.acc) > Date.now()) return true;
+    const w = x.toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '').replace(/(.)\1{2,}/gu, '$1') || x, now = Date.now();
+    const L = (said.get(ws.acc) || []).filter(l => now - l.at < 60e3), same = L.filter(l => l.x === w);
+    const over = !allow('c:' + ws.id, 6, 8e3) || !allow('ca:' + ws.acc, 6, 8e3) || !allow('cm:' + ws.acc, 40, 60e3) || !allow('ci:' + ws.ip, 120, 60e3)
+      || same.filter(l => now - l.at < 15e3).length >= 2 || same.length >= 4;
+    if (!over) { L.push({x: w, at: now}); said.set(ws.acc, L); if (said.size > 5000) said.delete(said.keys().next().value); return false; }
+    if (!allow('cs:' + ws.acc, 8, 60e3)) { hushed.set(ws.acc, now + 120e3); if (hushed.size > 5000) hushed.delete(hushed.keys().next().value); log('chat: an account is quiet for two minutes (spam)'); }
+    return true;
+  };
+  const hushed = new Map();                  // account id -> until when
   /* ---------- game chat: {t:'chat', code, x, k} -> everyone else in the game who may read it ---------- */
   function roomChat(ws, r, m) {
     const err = (why, extra) => send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, err: why, n: m.n, ...extra});
     if (!ws.acc) return err('sign');
     if (!adult(ws)) return err(notWhy(ws));
     if (isMon(r, ws)) return err('mon');
-    if (!allow('c:' + ws.id, 6, 8e3) || !allow('cm:' + ws.acc, 40, 60e3)) return err('fast');
     const x = txt(m.x, CHAT_MAX);
     if (!x) return;
+    if (flooding(ws, x)) return err('no');
     if (!piiFind) return err('off');
     const p = piiFind(x);
     if (p) return err('pii', {k: p.k});
@@ -215,7 +230,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
       const box = m.box;
       let size = 0; try { size = JSON.stringify(box).length; } catch (e) {}
       if (!box || typeof box != 'object' || !size || size > BOX_MAX) return reply({err: 'big', n: m.n});
-      if (!allow('d:' + a.id, 20, 10e3) || !allow('dh:' + a.id, 400, 3600e3)) return reply({err: 'fast', n: m.n});
+      if (!allow('d:' + a.id, 20, 10e3) || !allow('dh:' + a.id, 400, 3600e3)) return reply({err: 'no', n: m.n});
       const n = String(m.n || '').slice(0, 24), at = Date.now(), id = 'm' + (++seq).toString(36) + randomBytes(3).toString('hex');
       const msg = {t: 'dm', from: 'server', op: 'msg', f: a.id, id: b.id, mid: id, n, at, box};
       const live = deliver(b, msg);
