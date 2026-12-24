@@ -155,7 +155,7 @@ ${wxWetGLSL()}`;
 /* how bright the lights right around the camera are (last frame's): bright light near you stops your eyes adjusting */
 function wxLightNear(LC, cam) {
   let s = 0, b = 0; const in_ = wxUnder(cam) ? 4 : 1;/* in a room the lit walls fill the view: the eyes close much further */
-  for (const l of LC) { if (l.f) continue; const own = l.tor && G.me && G.me.lp && dist(l.p, G.me.lp) < .3, d = max(dist(l.p, cam), own ? 3.5 : 0)/* you hold your own torch out of your eyes */, q = (l.c[0] + l.c[1] + l.c[2]) / (1 + d * d); if (l.d) b += q; else s += q }
+  for (const l of LC) { if (l.f) continue; const own = l.hnd && G.me && G.me.flp && dist(l.p, G.me.flp) < .4 || l.tor && G.me && G.me.lp && dist(l.p, G.me.lp) < .3, d = max(dist(l.p, cam), own ? 3.5 : 0)/* you hold your own torch out of your eyes */, q = (l.c[0] + l.c[1] + l.c[2]) / (1 + d * d); if (l.d) b += q; else s += q }
   WX.nearB = b;/* flashlights: a beam lights what it points at, it does not shine into the eyes of who holds it */
   WX.near = s * in_;
 }
@@ -237,6 +237,7 @@ function nightLights() {
     else if (t.k == 'flash') L.push({p: held(e), I: 60, r: 62, d: e.ld || dirOf(e.look ?? e.yaw ?? 0)});
   }
   for (const it of G.items) if (it.k == 'torch' && it.lit) L.push({p: add(it.p, [0, .3, 0]), I: 22, r: 29});
+  flareNight(L);   // 54c
   for (const r of REGL) {
     if (r.t == 'lamp') L.push({p: fireP(r), I: 55, r: 42});
     else if (r.t == 'camp' && campLit(r)) L.push({p: add(fireP(r), [0, .5, 0]), I: 33, r: 32});

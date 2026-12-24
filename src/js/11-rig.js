@@ -122,7 +122,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(M&&e.state=='kill'){const bt=smooth(1.85,2.3,at)*smooth(3.1,2.7,at);hp=e.kv==2?lerp(.55,1.12,smooth(1.0,1.7,at))+.22*sin(at*14)*smooth(1.7,2.1,at):e.kv==0?.12+.45*bt:.05-.25*smooth(2,2.4,at);hy=e.kv==2?.25*sin(at*9)*smooth(1.7,2.1,at):e.kv==0?.35*sin(at*17)*smooth(2.3,2.45,at)*smooth(3,2.7,at):.15*sin(at*5)}
   if(stg>0)hp-=.6*stg;if(held){hp=-.5+.3*sin(c*19);hy=.5*sin(c*13)}
   if(dw>0){hp=lerp(hp,crawl||e.state=='down'?.35:cp*.9,dw);hy=lerp(hy,crawl||e.state=='down'?.2*sin(c*2.1):.75*(e.seed%2>1?1:-1),dw)}if(LB){/* lying on the forearms the head is held up, looking ahead and where you look */const lp2=clamp(e.pitch||0,-.6,.6);hp=lerp(hp,.42-.55*lp2,LB.flat);hy=lerp(hy,clamp(wrapA((e.look??yaw)-yaw),-.9,.9)*.7,LB.flat)}
-  /* the head turns fast but never in a frame (a flick of the view right round would swing it from one shoulder to the other at once) */{const h0=this.hyS??hy,dh=hy-h0,mx=10*dt;this.hyS=tele?hy:h0+clamp(dh*(1-exp(-22*dt)),-mx,mx);hy=this.hyS}/* the cheek comes down to the stock */const ck=!M&&e.tool&&e.tool.k=='shotgun'&&this.cy?smooth(.3,1,this.cy.k):0;if(ck)hp+=.13*ck;if(BK)hp+=.62*BK.bend-.55*BK.back;const Rh=rotYXZ(cy+hy*.9,hp,e.state=='dead'?.2:ck*.17*((e.hold||[])[1]&&e.hold[1].r=='tool'?1:-1)),Rn=rotYXZ(cy+hy*.45,lerp(cp*.5,hp,.45),0);
+  /* the head turns fast but never in a frame (a flick of the view right round would swing it from one shoulder to the other at once) */{const h0=this.hyS??hy,dh=hy-h0,mx=10*dt;this.hyS=tele?hy:h0+clamp(dh*(1-exp(-22*dt)),-mx,mx);hy=this.hyS}/* the cheek comes down to the stock */const ck=!M&&inHand(e)&&inHand(e).k=='shotgun'&&this.cy?smooth(.3,1,this.cy.k):0;if(ck)hp+=.13*ck;if(BK)hp+=.62*BK.bend-.55*BK.back;const Rh=rotYXZ(cy+hy*.9,hp,e.state=='dead'?.2:ck*.17*((e.hold||[])[1]&&e.hold[1].r=='tool'?1:-1)),Rn=rotYXZ(cy+hy*.45,lerp(cp*.5,hp,.45),0);
   const rel=(o,R,j,k)=>add(o,m3v(R,sub(J[k],J[j])));
   P.pel=pel;P.spi=rel(pel,Rp,'pel','spi');P.che=rel(P.spi,Rs,'spi','che');P.nec=rel(P.che,Rc,'che','nec');P.hea=rel(P.nec,Rn,'nec','hea');P.Rc=Rc;P.Rh=Rh;P.fw=fw;P.lf=lf;
   this.set(0,Rp,J.pel,P.pel);this.set(1,Rs,J.spi,P.spi);this.set(2,Rc,J.che,P.che);this.set(3,Rn,J.nec,P.nec);this.set(4,Rh,J.hea,P.hea);
@@ -148,7 +148,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
    /* thigh and shin are turned by the plane the knee bends in: the pole itself may lie along the thigh (a knee pulled up in front) */const kp=norm(madd(pole,norm(sub(a2,hip)),-dot(pole,norm(sub(a2,hip)))));this.limb(i?14:11,hip,kn,kp);this.limb(i?15:12,kn,a2,kp);this.limb(i?16:13,a2,ba,up)}
   /* arms */
   const CR=(v)=>add(P.che,m3v(Rc,v));
-  if(!M&&e.tool)this.carryStep(e,dt,yaw,tele);else if(!M)this.cy=null;
+  if(!M&&inHand(e))this.carryStep(e,dt,yaw,tele);else if(!M)this.cy=null;
   for(let i=1;i>=0;i--){const s=i?'R':'L',sg=i?-1:1;const sh=M?rel(P.che,Rc,'che','sh'+s):this.shoulder(i,Rc,rel(P.che,Rc,'che','sh'+s),dt)/* 16c-breath */;let t,pole=m3v(Rc,[sg*.55,-.3,-.9]),grip=null,hd=null,hdW=null,gmin=0;
    const sw=sin(w2+(i?0:PI))*walk;
    if(M){const reach=this.l[0]+this.l[1];t=CR([sg*(.62-.1*walk),-.74,.34+sw*.3]);hd=[0,-1,.1];
@@ -195,7 +195,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
      if(atk&&a.w==i){const q=smooth(0,.16,at2)*smooth(.5,.28,at2);t=mix3(t,CR([sg*.05,.06,.62]),q);grip=norm(add(grip,mul(fw,q*1.6)))}}
     else if(role=='tool'){const lg=k=='shotgun'||k=='lmg',big=POKE[k]||k=='axe'||lg;
      /* carried loose, with weight (11c-carry); a gun comes up to the eye as it is aimed and goes down again */
-     {const CY=this.cy,q=this.carryRest(e,CY,k,big&&((e.hold||[])[1-i]||0).r=='off',sg,CR,Rc,fw,lf,{sw,st:w2,run,walk,bob,c});t=q.t;grip=q.grip;pole=q.pole;const K=k=='revolver'||k=='shotgun'?smooth(0,1,CY.k):0;
+     {const CY=this.cy,q=this.carryRest(e,CY,k,big&&((e.hold||[])[1-i]||0).r=='off',sg,CR,Rc,fw,lf,{sw,st:w2,run,walk,bob,c});t=q.t;grip=q.grip;pole=q.pole;const K=k=='revolver'||k=='flaregun'||k=='shotgun'?smooth(0,1,CY.k):0;
       if(K>0){const rc=a.n=='shot'?smooth(.25,0,at):0,A=add(lg?add(P.che,add(mul(D,.25),add(mul(lf,sg*.135),[0,.195*sizeOf(e),0]))):add(P.che,add(mul(D,.56),add(mul(lf,sg*.06),[0,.17,0]))),mul(D,-.09*rc)),G=norm(add(D,[0,rc*.5,0]));
        /* out in front on the way up, never through the chest */t=madd(mix3(t,A,K),D,.10*sin(PI*K));grip=norm(mix3(grip,G,K));pole=mix3(pole,m3v(Rc,[sg*.8,-.7,-.3]),K)}}
      if(k=='lmg'){/* the legendary gun: at the hip, in sight (40b mgHold) */const q=mgHold(e,{P,D,fw,lf,sg,gun:!!e.aim,fpv,sw,bob,run});t=q.t;grip=q.grip;pole=norm(q.pole)}
