@@ -139,13 +139,13 @@ function riseCam(dt) {
   if (t >= RISEL) { capHide(); skipBtn(false); resScene(G.R, false) }
   return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
 }
-/* the results' words; with two monsters they speak of both */
+/* the results' words; with more than one monster they speak of them all */
 const riseHead = R => lvHead(R) || modeHead(R) || (R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'The monsters bled out' : 'It bled out') : 'Dawn');
 function riseLine(R) {
   const ml = lvLine(R) || modeLine(R); if (ml) return ml;
   const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
   if (R.w == 'monster') return (two ? 'It took them ' : 'It took ') + clk(R.t) + (!R.len ? two ? '. Then they went back into the trees.' : '. Then it went back into the trees.' : two ? '. At first light they went back into the trees.' : '. At first light it went back into the trees.');
-  if (R.w == 'people') return (two ? 'They killed both in ' : 'They killed it in ') + clk(R.t) + '. ' + (lvOut(R) == s ? s + (s == 1 ? ' walked out.' : ' walked out together.') : lvOut(R) + ' walked out.');
+  if (R.w == 'people') return (two ? 'They killed ' + (R.M.length > 2 ? 'all ' + (['', '', '', 'three'][R.M.length] || R.M.length) : 'both') + ' in ' : 'They killed it in ') + clk(R.t) + '. ' + (lvOut(R) == s ? s + (s == 1 ? ' walked out.' : ' walked out together.') : lvOut(R) + ' walked out.');
   return s + (s == 1 ? ' person' : ' people') + ' lived to see the sun.';
 }
 /* ground mist that thins as the sun gets up */
@@ -214,7 +214,7 @@ function resScene(R, hist) {
   /* the dead lie in front, everyone still breathing stands behind them */
   const dead = R.P.filter(p => !p.ok).length, live = n - dead; let di = 0, li = 0;
   const sd_ = min(1.9, 5.4 / max(1, dead)), sl_ = 1.05;
-  RS.W = max(2.6, (dead - 1) * sd_ + 1.9, (live - 1) * sl_ + 1.2, R.M.length > 1 ? 5 : 0);
+  RS.W = max(2.6, (dead - 1) * sd_ + 1.9, (live - 1) * sl_ + 1.2, R.M.length > 1 ? 5 * (R.M.length - 1) : 0);
   G.blood = [];
   R.P.forEach((p, i) => {
     const x = p.ok ? (li++ - (live - 1) / 2) * sl_ : (di++ - (dead - 1) / 2) * sd_, e = mkHunter({id: p.id, ap: cleanAp(p.ap), name: p.n});

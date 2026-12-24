@@ -14,9 +14,12 @@
 .tl .tn{max-width:100%;text-wrap:balance}
 /* (words keep clear of the frame of the chosen one: two words go under each other before they touch it) */
 .tl.sym .tn{padding-inline:2px}.tl.find .tn{padding-inline:1px}
+.tl small:empty{display:none}
+/* a choice this mode does not have: it stays in its place and says why */
+.tl>button.na{border-style:dashed;color:var(--dim);cursor:not-allowed}.tl>button.na .ti{opacity:.4}
 .tl small{display:block;font-size:12px;line-height:1.1;color:var(--dim)}
 .ti,.tm{display:block;flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.ti.wide{width:42px}.ti.mode{width:62px;height:40px}
+.ti.wide{width:42px}.ti.wide[viewBox="0 0 48 24"]{width:56px}.ti.mode{width:62px;height:40px}
 .ti .f{fill:currentColor}.ti .e,.ti .ef,.tm .e{stroke:var(--em)}.ti .ef,.land .ef{fill:var(--em)}
 .ti .gh{opacity:.42}.ti .dm{opacity:.5}
 .ti .f path,.ti .f circle,.ti .ef path,.ti .ef circle{stroke-width:.6}

@@ -123,10 +123,10 @@
     <button class="tog" id="tFill"><span>Fill empty places with bots<small>A game full of bots cannot be joined</small></span><i></i></button>
    </section>
    <!-- everything about the monster itself, and only here -->
-   <section class="osec" id="monsec"><h3>The monster</h3>
-    <div class="f"><span id="whoL">Who plays it</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
-    <div class="f"><span>How many</span><div class="seg" id="sMon"><button data-v="1">One</button><button data-v="2">Two</button></div></div>
-    <button class="sm mmb" id="bMon" aria-expanded="false" aria-controls="monMore"><span id="monSum"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+   <section class="osec" id="monsec"><h3>Monsters</h3>
+    <div class="f" id="monRow"><span>How many</span><div class="seg" id="sMon" role="group" aria-label="How many monsters"><button data-v="0">None<small></small></button><button data-v="1">One</button><button data-v="2">Two</button><button data-v="3">Three</button></div></div>
+    <div class="f" id="whoRow"><span id="whoL">Who plays it</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
+    <div id="monRest"><button class="sm mmb" id="bMon" aria-expanded="false" aria-controls="monMore"><span id="monSum"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div id="monMore" hidden>
     <div class="f"><span>Strength</span><div class="seg" id="sTough"><button data-v="0">Weak</button><button data-v="1">Normal</button><button data-v="2">Tough</button><button data-v="3">Ridiculous</button></div></div>
     <p class="fhint" id="toughH"></p>
@@ -134,7 +134,7 @@
     <p class="fhint" id="wakeH" hidden>At most half of the night.</p>
     <div class="f" id="hardRow"><span>Played by AI</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
     <button class="tog" id="tMnv"><span>Its power<small id="pwN">Heat vision</small></span><i></i></button>
-    </div>
+    </div></div>
    </section>
    <section class="osec" id="gsec"><h3>Your game</h3>
     <div id="visRow" class="f"><span>Who can join</span><div class="seg" id="sVis"><button data-v="1">Anyone<small>Listed in Open games</small></button><button data-v="0">Code only<small>Only people you tell</small></button></div></div>
