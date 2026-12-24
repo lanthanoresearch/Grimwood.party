@@ -212,6 +212,8 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
       SOC.save(); ws.dev = m.dev;
       return reply({ok: 1});
     }
+    /* nobody under 18 writes or gets messages (owner msg 183); what waited for them is dropped */
+    if (SOC.ageOf(ws) === 'm') { queue.delete(a.id); return m.op === 'typing' ? undefined : m.op === 'pull' ? reply({ok: 1, n: 0}) : reply({err: 'minor', n: m.n, id: m.id}); }
     // the keys of a friend's devices (and of your own other devices, so they can read what you send)
     if (m.op === 'keys') {
       const b = m.id === a.id ? a : SOC.byId(m.id);
@@ -227,6 +229,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     if (m.op === 'send') {
       const b = SOC.byId(m.id);
       if (!b || !SOC.areFriends(a.id, b.id) || SOC.blocked(a.id, b.id)) return reply({err: 'friend', n: m.n});
+      if (SOC.ageOfId(b.id) === 'm') return reply({err: 'closed', n: m.n});
       const box = m.box;
       let size = 0; try { size = JSON.stringify(box).length; } catch (e) {}
       if (!box || typeof box != 'object' || !size || size > BOX_MAX) return reply({err: 'big', n: m.n});
@@ -239,7 +242,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     }
     if (m.op === 'typing') {
       const b = SOC.byId(m.id);
-      if (!b || !SOC.areFriends(a.id, b.id) || !allow('t:' + a.id, 20, 10e3)) return;
+      if (!b || !SOC.areFriends(a.id, b.id) || SOC.ageOfId(b.id) === 'm' || !allow('t:' + a.id, 20, 10e3)) return;
       for (const c of SOC.socksOf(b.id)) send(c, {t: 'dm', from: 'server', op: 'typing', f: a.id});
       return;
     }

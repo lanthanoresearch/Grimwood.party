@@ -157,7 +157,11 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
   /* ---------- age (owner msg 87): chat and voice with strangers are for adults only ----------
      Kept minimal: 'a' (18 or older), or 'm' with the 1st of the month after the one they turn 18 in ('YYYY-MM-01'),
      never the birthday itself, not even its day. A minor's account cannot be switched to adult before that day; on
-     that day it becomes adult by itself. (An exact day, from an older page or account, is rounded up the same way.) */
+     that day it becomes adult by itself. (An exact day, from an older page or account, is rounded up the same way.)
+     Since owner msgs 182-183 no birthday is asked: 'm' without a day stays until a parent's code opens it. The code is
+     set only together with the answer (nobody under 18 can give themselves one later) and kept as a salted hash; it comes
+     here already stretched by the page. n counts how often a code opened this account: the account's other devices
+     then follow it. Without a code, or with it forgotten, only a new account starts over ('forget'). */
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const monthOf = at => { const [y, m, d] = at.split('-').map(Number); if (d === 1) return at; const t = new Date(Date.UTC(y, m, 1)); return t.toISOString().slice(0, 7) + '-01'; };
   const today = () => new Date().toISOString().slice(0, 10);
@@ -167,17 +171,26 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     if (g.v == 'm' && DAY_RE.test(g.at) && g.at <= today()) { a.age = {v: 'a', set: Date.now(), was: 'm'}; save(); }
     return a.age.v == 'a' ? 'a' : 'm';
   }
-  const ageView = a => { const v = ageOfAcc(a); return v ? {v, at: v == 'm' ? a.age.at : undefined} : null; };
+  const ageView = a => { const v = ageOfAcc(a); return v ? {v, at: v == 'm' ? a.age.at : undefined, pin: v == 'm' && a.age.pin ? 1 : undefined, n: a.age.n || undefined} : null; };
   function setAge(a, m) {
     const cur = ageOfAcc(a), v = m.v == 'a' ? 'a' : m.v == 'm' ? 'm' : '';
     if (!v) return {err: 'Unknown answer.'};
-    if (cur == 'm' && v == 'a') return {ok: 1, age: ageView(a), kept: 1};   // a minor stays one until the day they turn 18
-    if (v == 'm') {
-      let at = String(m.at || ''); const t = today(), max = (+t.slice(0, 4) + 19) + t.slice(4);
-      if (!DAY_RE.test(at) || at <= t || at > max) return {err: 'That date does not look right.'};
-      at = monthOf(at);
-      a.age = {v: 'm', at, set: Date.now()};
-    } else a.age = {v: 'a', set: Date.now()};
+    const n = a.age && a.age.n || undefined, pin = typeof m.pin == 'string' && m.pin.length >= 8 && m.pin.length <= 100 ? m.pin : '';
+    if (cur == 'm') {
+      if (v == 'm' || !a.age.pin || !pin) return {ok: 1, age: ageView(a), kept: 1};   // it stays as it is
+      if (!allow('pin:' + a.id, 10, 600e3)) return {err: 'Too many tries. Wait ten minutes.', wait: 1};
+      if (H(a.age.salt + pin) !== a.age.pin) return {err: 'That is not the code.', wrong: 1};
+      a.age = {v: 'a', set: Date.now(), n: (n || 0) + 1};
+    } else if (v == 'm') {
+      const g = {v: 'm', set: Date.now(), n};
+      if (m.at != null) {   // (a page from before)
+        const at = String(m.at), t = today(), max = (+t.slice(0, 4) + 19) + t.slice(4);
+        if (!DAY_RE.test(at) || at <= t || at > max) return {err: 'That date does not look right.'};
+        g.at = monthOf(at);
+      }
+      if (pin) { g.salt = randomBytes(12).toString('hex'); g.pin = H(g.salt + pin); }
+      a.age = g;
+    } else a.age = {v: 'a', set: Date.now(), n};
     save(); return {ok: 1, age: ageView(a)};
   }
   const others = a => Object.keys(a.fr).map(id => ACC.byId[id]).filter(Boolean);
@@ -637,6 +650,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     fcOf: ws => { const a = accOf(ws); return a ? a.fc : undefined; },
     /* for chat.js: text chat, friend messages and voice */
     ageOf: ws => ageOfAcc(accOf(ws)),
+    ageOfId: id => ageOfAcc(ACC.byId[id]),
     accOf, byId: id => typeof id == 'string' && ACC.byId[id] || null, byFc: fc => ACC.byId[byFc.get(norm(fc, 6))] || null,
     socksOf: id => socks.get(id) || new Set(),
     areFriends: (x, y) => !!(x && y && ACC.byId[x] && ACC.byId[x].fr[y]),
