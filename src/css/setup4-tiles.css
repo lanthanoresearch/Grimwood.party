@@ -14,9 +14,12 @@
 .tl .tn{max-width:100%;text-wrap:balance}
 /* (words keep clear of the frame of the chosen one: two words go under each other before they touch it) */
 .tl.sym .tn{padding-inline:2px}.tl.find .tn{padding-inline:1px}
+.tl small:empty{display:none}
+/* a choice this mode does not have: it stays in its place and says why */
+.tl>button.na{border-style:dashed;color:var(--dim);cursor:not-allowed}.tl>button.na .ti{opacity:.4}
 .tl small{display:block;font-size:12px;line-height:1.1;color:var(--dim)}
-.ti,.tm{display:block;flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.ti.wide{width:42px}.ti.mode{width:62px;height:40px}
+.ti,.tm{display:block;flex:none;max-width:calc(100% - 2px);width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ti.wide{width:42px}.ti.wide[viewBox="0 0 48 24"]{width:56px}.ti.mode{width:62px;height:40px}
 .ti .f{fill:currentColor}.ti .e,.ti .ef,.tm .e{stroke:var(--em)}.ti .ef,.land .ef{fill:var(--em)}
 .ti .gh{opacity:.42}.ti .dm{opacity:.5}
 .ti .f path,.ti .f circle,.ti .ef path,.ti .ef circle{stroke-width:.6}
@@ -44,14 +47,15 @@
 
 /* things to find: lit when they are out there, crossed out and dark when they are not */
 .tl.find{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
-.tl.find>button{font-size:12.5px;min-height:70px;padding:8px 3px 7px;align-content:start}
+.tl.find>button{font-size:12.5px;min-height:70px;padding:8px 3px 7px}
 .tl.find .tn{text-wrap:wrap}.tl.find .ti{width:30px;height:30px}
 .tl.find>button[aria-pressed=true]{border-color:rgba(236,229,214,.34);background:radial-gradient(110% 90% at 50% 12%,rgba(236,229,214,.17),rgba(236,229,214,.04) 80%)}
 .tl.find>button[aria-pressed=true]::after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 7px var(--em)}
 .tl.find>button[aria-pressed=false]{border-style:dashed;background:none;color:var(--dim)}
 .tl.find>button[aria-pressed=false] .ti{opacity:.4}
 .tl.find>button[aria-pressed=false] .tn{text-decoration:line-through;text-decoration-color:rgba(236,229,214,.45)}
-.tl.find>button[aria-pressed=false]::after{content:"";position:absolute;left:50%;top:22px;width:38px;height:2px;border-radius:1px;background:var(--dim);transform:translateX(-50%) rotate(-38deg)}
+/* (the strike hangs from the name, so it lies over the picture however high the button is) */
+.tl.find .tn{position:relative}.tl.find>button[aria-pressed=false] .tn::before{content:"";position:absolute;left:50%;bottom:calc(100% + 18px);width:38px;height:2px;border-radius:1px;background:var(--dim);transform:translateX(-50%) rotate(-38deg)}
 /* the groups stand beside each other where they fit: the weapons first, then two pairs of groups */
 #opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 7px}#opts .igrp{display:grid;gap:6px;align-content:start;grid-column:1/-1}
 #opts .igrp .find{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -97,9 +101,7 @@
 @container osec (min-width:430px) and (max-width:489px){#sGoals{--n:4}}
 @container osec (min-width:600px){
  #sMode small{display:block}#sMode>button{padding:10px 4px 9px}
- #mapsec>.f:not([hidden]){grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px}
- #mapsec>.mapd{margin:-5px 0 0 108px}
- .mown{margin-left:108px}.mown>.f>span{min-width:76px;white-space:nowrap}
+ .mown>.f>span{min-width:76px;white-space:nowrap}
 }
 @container osec (min-width:780px){#sLen{--n:10;gap:5px}#sLen>button{font-size:14px}}
 /* (a narrow column: three kinds of weather, then two wider ones) */
@@ -111,19 +113,31 @@
 #amts .tl,.amtw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:row;gap:5px}
 #amts .tl>button{padding:3px 1px;min-height:44px}#amts .tl .tn{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;font-size:12px}
 #amts .ti{width:26px;height:26px;margin-top:-5px}
-.amtw{font-size:13px;line-height:1.1;text-align:center;color:var(--dim);white-space:nowrap}.lopts .amth>span:empty{display:none}
+.amtw{font-size:13px;line-height:1.3;text-align:center;color:var(--dim);white-space:nowrap}.lopts .amth>span:empty{display:none}
 #amts .f>span{color:var(--ink)}
 @container osec (min-width:320px){#amts .f{grid-template-columns:91px minmax(0,1fr);align-items:center;gap:6px}#amts .f>span{font-size:13px;gap:5px}.lopts .amth>span:empty{display:block}}
-@container osec (min-width:360px){#amts .f{grid-template-columns:104px minmax(0,1fr)}}@container osec (max-width:380px){.amtw{font-size:12px}}
+@container osec (min-width:340px){#amts .f{grid-template-columns:96px minmax(0,1fr)}}@container osec (min-width:360px){#amts .f{grid-template-columns:104px minmax(0,1fr)}}@container osec (max-width:380px){.amtw{font-size:12px}}
 #amts .tl>button::after{width:14px;height:14px;background-size:10px}
+/* the part of Advanced options somebody came for (openAdv) */
+#advO>.here{animation:mownIn 1.4s var(--ease)}
 #gName{width:100%;min-width:0}
 /* alone, who plays the monster is what you play as: Hunted, Monster, Either (each with its own picture) */
 .solo .fr,#lobby:not(.solo) .al{display:none}
 .solo #sWho [data-v=ai]{order:-2}.solo #sWho [data-v=me]{order:-1}
-/* the monster's strength and the rest, folded in: one line that says what they are */
-.mmb{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:6px 12px;text-align:left;font-size:14px;line-height:1.2;color:var(--dim)}
-.mmb svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.mmb[aria-expanded=true] svg{transform:rotate(180deg)}
-#monMore:not([hidden]){display:grid;gap:11px}
+/* the monsters: how many, who plays them, when they wake: under each other, in pairs, or all in one row, by the room there is */
+.monr{display:grid;gap:11px}.monr .f>span small,#toughRow>span small{font-size:12.5px;color:var(--dim)}.monr .f>span,#toughRow>span{flex-wrap:wrap;gap:3px 9px}
+@container osec (min-width:430px){.monr>.f{grid-template-columns:96px minmax(0,1fr);gap:12px}.monr>.f>span{align-self:center}}
+@container osec (min-width:520px){
+ .monr{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:11px 18px}.monr>.f{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px}
+ .monr>#wakeRow{grid-column:1/-1;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:none;gap:12px}
+}
+@container osec (min-width:780px){
+ .monr{grid-template-columns:minmax(0,4fr) minmax(0,3.6fr) minmax(0,5.4fr)}
+ .monr>#wakeRow{grid-column:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px}
+}
+@container osec (min-width:520px){#lobby:not(.solo) .monr{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
+#sMon small{font-size:12px;white-space:nowrap}
+#monsec.none .monr{grid-template-columns:minmax(0,1fr)}
 #sTough small{white-space:nowrap}
 
 /* ---------- somebody who only looks: the same screen, plainly the host's ---------- */
@@ -167,7 +181,7 @@
  .ti{width:25px;height:25px}.ti.wide{width:38px}.ti.mode{width:54px;height:35px}
  .tl.num>button{min-height:42px;font-size:14.5px}
  .lopts .f>span,#roleRow>span{font-size:13px}.tm{width:16px;height:16px}
- .mapd,.mmb,.rohint{font-size:13px}.mown{padding:7px 10px 9px;gap:7px}
+ .mapd,.rohint{font-size:13px}.mown{padding:7px 10px 9px;gap:7px}
  .lopts .tog{min-height:46px;font-size:14px}
  .tl.find>button{font-size:12px;min-height:64px;padding:7px 2px 6px}
  .amtw{font-size:12px}

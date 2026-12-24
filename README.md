@@ -53,7 +53,7 @@ node scripts/shots-phone-hand.mjs # the phone in your hand in a night (desktop, 
 node scripts/shots-mon-who.mjs  # who plays the monster: the lobby line, the sunset card, a late joiner, the pause screen, the results
 node scripts/load-test.mjs      # how many players one CPU core can relay (CPU, memory, event-loop delay, bandwidth)
 node scripts/shots-setup.mjs    # screenshots: game setup, Advanced options, the line, leave questions, results buttons
-node scripts/shots-setup-tiles.mjs out sizes=844x390,390x844 who=alone,friends,guest modes=classic,obj adv=1 # screenshots: the game setup with its tiles, any size, mode and side; mon=1 opens the monster, full=1 scrolls on
+node scripts/shots-setup-tiles.mjs out sizes=844x390,390x844 who=alone,friends,guest modes=classic,obj adv=1 # screenshots: the game setup with its tiles, any size, mode and side; mon=0-3 how many monsters, people=5 with friends, full=1 scrolls on
 node scripts/test-side-setup.mjs # setting up a game on eleven screen sizes: every choice in reach, readable and big enough to tap, no steppers, arrow keys and a pad, each mode its own choice
 node scripts/shots-menu.mjs     # screenshots: main menu, customize, play flow (add w=390 h=844 touch for a phone)
 node scripts/shots-cutscenes.mjs # screenshots: seeded sunsets, the sunrise, results

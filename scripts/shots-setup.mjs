@@ -19,7 +19,7 @@ const SCREENS = [
   ['mode-obj', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='obj';SET.goals=5;SET.who='me';lobbyUI()`],
   ['mode-reach', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='reach';lobbyUI()`],
   ['mix', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='classic';SET.opt={...SET.opt,nw:0,na:4};lobbyUI();$('amtRow').scrollIntoView({block:'center'})`],
-  ['mon', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='classic';lobbyUI();if($('monMore').hidden)$('bMon').click();$('monsec').scrollIntoView()`],
+  ['mon', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.mode='classic';lobbyUI();$('monsec').scrollIntoView()`],
   ['play', `Net.kind='online';Net.who={n:14,g:3,open:4,pub:3};openPlay()`],
   ['create-pick', `Net.kind='online';hostGame(0);LB.code='WXYZ';${PEOPLE}SET.who='pick';SET.mon=2;SET.pick=['pb1'];SET.opt={...SET.opt,map:4};lobbyUI()`],
   ['create-many', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.max=12;${MANY}SET.who='pick';SET.mon=2;SET.pick=['p3','p7'];lobbyUI()`],
@@ -59,7 +59,7 @@ for (const mobile of [1, 0]) {
     await p.setViewportSize({width: w, height: h});
     for (const [sn, js] of SCREENS) {
       if (only.length && !only.includes(sn)) continue;
-      const res = await E(`try{if(DLG.on)dlgClose(true);$('adv').hidden=true;LB.line=null;if(G.phase!='menu'){paused=false;menuScene()}LB.host=false;LB.players=[];if(!$('monMore').hidden)$('bMon').click();document.querySelectorAll('.scr,.lopts').forEach(e=>e.scrollTop=0);SET.who='rand';SET.mon=1;SET.pick=[];show('menu');${js.replace('GAME', GAME).replace('END', END)};for(let i=0;i<3;i++)tick(1/15);'ok'}catch(e){'ERR '+e.message}`);
+      const res = await E(`try{if(DLG.on)dlgClose(true);$('adv').hidden=true;LB.line=null;if(G.phase!='menu'){paused=false;menuScene()}LB.host=false;LB.players=[];document.querySelectorAll('.scr,.lopts').forEach(e=>e.scrollTop=0);SET.who='rand';SET.mon=1;SET.pick=[];show('menu');${js.replace('GAME', GAME).replace('END', END)};for(let i=0;i<3;i++)tick(1/15);'ok'}catch(e){'ERR '+e.message}`);
       if (res != 'ok') { console.log(vn, sn, res); bad.push(vn + ' ' + sn + ' ' + res); continue }
       await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => { for (const a of document.getAnimations()) if (a.effect && a.effect.getTiming().iterations != Infinity) a.finish(); r() }))));
       await p.waitForTimeout(80);

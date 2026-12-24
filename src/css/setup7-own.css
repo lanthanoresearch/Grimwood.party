@@ -1,0 +1,40 @@
+/* ===== Your own amounts (94i-own-amounts.js): the line under the row, and the pop-up ===== */
+.mixr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:4px 4px 4px 12px;border:1px solid rgba(232,105,43,.32);border-radius:8px;background:rgba(232,105,43,.07);font-size:14px;line-height:1.25}
+.mixr[hidden]{display:none}
+.mixr .sm{flex:none;min-height:40px;padding:0 16px;font-size:14px}
+#sAll small{display:none}
+@media (min-width:1080px) and (min-height:501px){#sAll small{display:block}}
+@media (min-width:1080px) and (min-height:501px),(min-width:700px) and (max-width:899.98px) and (min-height:501px){#amtRow>.mixr{grid-column:2;grid-row:4}#hostOnly>#mapsec:has(.mixr:not([hidden])){grid-template-rows:auto min-content min-content min-content}}
+
+.dlg.ownd{width:min(560px,100%);padding:18px 20px;gap:12px}
+#dlgB:has(.ownb){min-width:0}
+.ownb{container:own/inline-size;display:grid;gap:7px;min-width:0}
+.ownc,.ownp{display:grid;gap:7px;min-width:0}
+.ownb .f{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+.ownb .f>span{display:flex;align-items:center;gap:7px;min-width:0;font-size:14px;color:var(--ink)}
+.ownb .tm{width:20px;height:20px;color:var(--dim)}
+.ownb .tl{grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.ownb .tl>button{min-height:44px;padding:3px 1px}.ownb .tl>button::after{width:14px;height:14px;background-size:10px}
+.ownb .ti{width:27px;height:27px}
+.ownn{align-self:center;text-align:center;font:inherit;font-size:14px;color:var(--dim)}
+.ownw{display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-left:112px;font-size:12px;line-height:1.1;text-align:center;color:var(--dim)}
+.owna{padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.ownd #dlgR .txt{min-height:44px}
+/* a small phone: the words need the room the marks take */
+@container own (max-width:360px){
+ .ownb .f{grid-template-columns:74px minmax(0,1fr);gap:4px}.ownb .f>span{font-size:13px}.ownb .f .tm{display:none}.ownb .tl{gap:3px}.ownn,.ownb .tl .tn{font-size:12.500px}
+}
+@container own (max-width:300px){.ownb .f{grid-template-columns:66px minmax(0,1fr);gap:3px}.ownb .f>span,.ownn,.ownb .tl .tn{font-size:12px}}
+@media (max-width:360px){.dlg.ownd{padding:12px 9px;gap:9px}.dlgw:has(.ownd){padding-inline:6px}.ownd h2{font-size:21px}}
+/* a phone held sideways: the six in two columns, each with the words over it, and Done beside the question */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .dlgw:has(.ownd){padding-block:6px}
+ .dlg.ownd{width:min(820px,100%);padding:8px 14px 10px;gap:6px 12px;grid-template-columns:minmax(0,1fr) auto}.ownd h2{font-size:20px;align-self:center}
+ .ownd>#dlgB{grid-column:1/-1;grid-row:2}.ownd>#dlgR{grid-column:2;grid-row:1;margin:0}.ownd #dlgR .big{min-height:40px;padding:0 18px}.ownd #dlgR .txt{min-height:40px}
+ .ownb,.ownc,.ownp{gap:5px}.ownc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.ownw{display:grid}.ownn{display:none}.owna{padding-bottom:6px}
+ .ownb .owna .tl{grid-template-columns:repeat(4,minmax(0,1fr))}.owna .tl>button{min-height:40px}
+ .ownb .ownr{grid-template-columns:96px minmax(0,1fr)}.ownw{margin-left:104px}.ownb .f>span{font-size:13px;gap:5px}.ownr .tm{width:16px;height:16px}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:779.98px){
+ .ownb .ownr{grid-template-columns:minmax(0,1fr);gap:1px}.ownr .tm{display:none}.ownw{margin-left:0}.ownp{gap:3px}.ownb .ownr .tl>button{min-height:40px}.ownd h2{font-size:18px}
+}

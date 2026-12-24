@@ -11,6 +11,11 @@ const NEWS = [
     'Every task has a lamp and a column of blue smoke over it. Deep among the trees you see little of it: find open ground, or climb.',
     'What you are after is said for a few seconds, then the screen is yours.'
   ]},
+  {id: '2026-12-24q', date: '2026-12-24', title: 'Set it up your way', items: [
+    'Setting up a game is easier to read: every part is its own card that says what you chose. On a phone, tap one to open it.',
+    'Custom amounts of things: always there as the last choice, set in a pop-up, and never forgotten when you pick another one.',
+    'No monster, one, two or three of them. And it never sleeps longer than half the night.'
+  ]},
   {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
     'Fixed: on many phones the map at the end of a night froze the whole page. Play again and Leave answer at once now, while the map is still being drawn.',
     'Keep hurting your own people when it clearly is no accident, and they turn on you and beat you down. One stray blow or shot is forgiven, and so is a lot more while the monster is close.',
