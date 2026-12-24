@@ -171,13 +171,18 @@ function carMeshOf(g) {
   for (let i = 0; i < M.i.length; i += 3) {
     if (cut.some(t => i >= t[1] && i < t[2])) continue; if (g & 4 && M.v[M.i[i] * 12 + 10] == 22) continue;   /* (all the glass is out) */
     for (let k = 0; k < 3; k++) { const j = M.i[i + k]; let n = at.get(j); if (n == null) { const v = M.v.slice(j * 12, j * 12 + 12); if (F && carCrush(v)) F.add(o.n); n = o.vt([v[0], v[1], v[2]], [v[3], v[4], v[5]], v[6], v[7], v[8], v[9], v[10], v[11]); at.set(j, n) } o.i.push(n) } }
-  /* what was bent gets its light from how it lies now */
-  if (F) { const N = new Map(); for (let i = 0; i < o.i.length; i += 3) { const T = [o.i[i], o.i[i + 1], o.i[i + 2]]; if (!T.some(t => F.has(t))) continue; const p = T.map(t => o.v.slice(t * 12, t * 12 + 3)), n = cross(sub(p[1], p[0]), sub(p[2], p[0])); for (const t of T) if (F.has(t)) N.set(t, add(N.get(t) || [0, 0, 0], n)) }
-    for (const [t, n] of N) { const l = len(n); if (l > 1e-9) for (let k = 0; k < 3; k++) o.v[t * 12 + 3 + k] = n[k] / l } }
+  if (F) relight(o, F);
   return o;
 }
-function carCrush(v) {
-  const [x, y, z] = v, a = abs(x); if (y < .935 || a > .86 || z < CARB.cab0 - .03 || z > CARB.cab1 + .02) return false;
-  const t = min(1, (y - .93) / .44), top = .985 + .035 * sin(x * 7 + 1) * cos(z * 6) - .045 * exp(-((x * x + (z + .3) ** 2) * 5)) + .02 * sin(z * 17 + x * 11) + max(0, y - 1.35) * .9;   /* (the roof stays above its lining) */
-  v[1] = .93 + (top - .93) * t; const k = 1 + .16 * t; v[0] = x * k + Math.sign(x) * sin(t * PI) * .05 + .012 * sin(z * 13); v[2] = z + .05 * t * sin(x * 5) + sin(t * PI) * .06 * Math.sign(z + .3); return true;
+/* a point of a roof that was caved in. y0: from where up it bends, h: how high it was, top: how high it is now, w: half its width, z0, z1: its ends, zc: where the blow fell, li: under what the lining is */
+const CRUSH_CAR = {y0: .93, h: .44, top: .985, w: .86, z0: CARB.cab0 - .03, z1: CARB.cab1 + .02, zc: -.3, li: 1.35, lk: .9};
+function carCrush(v, C = CRUSH_CAR) {
+  const [x, y, z] = v, a = abs(x); if (y < C.y0 + .005 || a > C.w || z < C.z0 || z > C.z1) return false;
+  const t = min(1, (y - C.y0) / C.h), top = C.top + .035 * sin(x * 7 + 1) * cos(z * 6) - .045 * exp(-((x * x + (z - C.zc) ** 2) * 5)) + .02 * sin(z * 17 + x * 11) + max(0, y - C.li) * C.lk;   /* (the roof stays above its lining) */
+  v[1] = C.y0 + (top - C.y0) * t; const k = 1 + .16 * t; v[0] = x * k + Math.sign(x) * sin(t * PI) * .05 + .012 * sin(z * 13); v[2] = z + .05 * t * sin(x * 5) + sin(t * PI) * .06 * Math.sign(z - C.zc); return true;
+}
+/* what was bent gets its light from how it lies now (F: the points that moved) */
+function relight(o, F) {
+  const N = new Map(); for (let i = 0; i < o.i.length; i += 3) { const T = [o.i[i], o.i[i + 1], o.i[i + 2]]; if (!T.some(t => F.has(t))) continue; const p = T.map(t => o.v.slice(t * 12, t * 12 + 3)), n = cross(sub(p[1], p[0]), sub(p[2], p[0])); for (const t of T) if (F.has(t)) N.set(t, add(N.get(t) || [0, 0, 0], n)) }
+  for (const [t, n] of N) { const l = len(n); if (l > 1e-9) for (let k = 0; k < 3; k++) o.v[t * 12 + 3 + k] = n[k] / l }
 }

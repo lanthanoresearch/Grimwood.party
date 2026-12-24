@@ -160,11 +160,11 @@ const heapFree = H => { meshFree(H.m); H.m = null; if (H.pc) for (const x of H.p
 function smashFrame(cam, dt) {
   smashList(); let late = 0;
   /* the kinds that stand about are taken apart ahead of time, one a frame, while nobody is near one */
-  if (G.warm) { for (const k of new Set(REGL.map(r => r.t))) if (WALL_TOUGH[k]) wallModel(k); return }   /* (behind the loading screen) */
+  if (G.warm) { for (const k of new Set(REGL.map(r => r.t))) if (WALL_TOUGH[k]) wallModel(k); for (const k in VEH) vehParts(k); return }   /* (behind the loading screen) */
   if (!(dt > 0)) return; if (!PROPS.kinds) PROPS.kinds = [...new Set(PROPS.map(p => p.k))].filter(k => BREAKS[k] && !PIECES.has(k)); else if (PROPS.kinds.length && random() < .2) piecesOf(PROPS.kinds.pop());
   for (const H of HEAPS) {
-    if (H.m) continue; const P = H.P, d = hypot(P.x - cam[0], P.z - cam[2]);
-    if (!H.b && H.W) { if (d > (H.old ? 170 : 400) || H.old && late) continue; H.pc = H.mk ? H.mk(H) : wallPieces(H); if (!H.pc) continue }
+    if (H.m || H.nil) continue; const P = H.P, d = hypot(P.x - cam[0], P.z - cam[2]);
+    if (!H.b && H.W) { if (d > (H.old ? 170 : 400) || H.old && late) continue; H.pc = H.mk ? H.mk(H) : wallPieces(H); if (!H.pc) { if (H.mk) H.nil = 1; continue } }
     if (!H.b) { if (!H.old && d < 140) { heapStart(H); H.mk ? carPuff(H) : H.W ? wallPuff(H.o, [H.dx, H.dz], 1.6) : heapDust(H); bakeDirty(P.x, P.z) } else { H.old = 1; if (!H.W && (d > 150 || late)) continue; late = 1; heapStart(H); for (const b of H.b) { b.quiet = 1; for (let i = 0; i < 300 && !b.done; i++) pieceStep(b, 1 / 60) } heapRest(H); continue } }
     H.t = min(H.t + dt, .06); while (H.t >= 1 / 90) { H.t -= 1 / 90; for (const b of H.b) if (!b.done) pieceStep(b, 1 / 90) }
     if (H.b.every(b => b.done)) heapRest(H);

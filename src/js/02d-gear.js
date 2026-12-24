@@ -38,7 +38,7 @@ function gearParse(buf, P) {
     const m = new Mesh(), n = h.nv, p = new Uint16Array(buf, o, n * 3), u = new Uint16Array(buf, o += n * 6, n * 2), I = new Uint16Array(buf, o += n * 4, h.ni), N = new Int8Array(buf, o += h.ni * 2, n * 3); o += n * 3; o += 3 & -o;
     for (let i = 0; i < n; i++) m.vt([0, 1, 2].map(k => h.lo[k] + p[i * 3 + k] / 65535 * (h.hi[k] - h.lo[k])), N[i * 3] || N[i * 3 + 1] || N[i * 3 + 2] ? [N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127] : [0, 1, 0]/* (a point that faces nowhere lit up like a hole in the picture) */, u[i * 2] / 65535, u[i * 2 + 1] / 65535, 1, 0, GEARM + P.at + h.page);
     m.i = Array.from(I); if (h.k == 'flash') m.tube([[0, 0, .1195], [0, 0, .1202]], [.0242, .0242], 20, 25, {ur: 1, cap: 25}); if (h.k == 'bed') bedSoft(m);
-    if (P.f == 'house') { GEARC.set(h.k, m); PIECES.delete(h.k) }   /* (what the creature takes apart: 88g) */
+    if (P.f == 'house' || P.f == 'farm') { GEARC.set(h.k, m); PIECES.delete(h.k); vehNew(h.k) }   /* (what the creature takes apart: 88g) */
     MS[P.k(h.k)] = Object.assign(m.build(), {box: [h.lo, h.hi]});
   }
 }

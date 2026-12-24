@@ -12,6 +12,7 @@
 - Silos, tractor, pickup, wagon, farmhouse (live). Things break (88g-smash) and walls break (88h-walls): every furniture kind, fences,
   outhouses, stands, lampposts; barn and farmhouse walls at a run, cabin logs after a beating; windows and a cabin's door frame too.
 - Cars (88i-cars, 02c carMeshOf): both doors come off, the roof caves in; one number per car, sent and kept for who joins late.
-- Next: the pickup and the tractor, silo stairs, the creature throwing furniture; then caves, truer lands, more buildings.
+- Pickup and tractor (88i VEH): tailgate, bumper, wings and cab; exhaust and mudguards.
+- Next: silo stairs, the creature throwing furniture; then caves, truer lands, more buildings.
 - Found on the way: the creature could not get through a cabin's or a barn's door at all (its head met the lintel, a cabin's door is
   narrower than it is), and pushed at the barn's middle post for ever. Fixed with the walls.
