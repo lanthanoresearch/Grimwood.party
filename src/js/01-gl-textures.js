@@ -66,7 +66,7 @@ function paintMaple(S){const[a,g]=cv(S),r=rng(57),k=S/1024;g.lineCap='round';con
 let TA,TN,TNoise,ANI;
 async function bakeTextures(S,tick){
  const src=tex2(S,S,gl.RGBA16F,{rep:1}),sf=fbo([src]);const mips=floor(Math.log2(S))+1;
- const arr=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,mips,gl.RGBA8,S,S,L.N);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(ANI)gl.texParameterf(gl.TEXTURE_2D_ARRAY,ANI.TEXTURE_MAX_ANISOTROPY_EXT,4);return t};
+ const arr=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,mips,gl.RGBA8,S,S,L.N+GEARL/* (the held things' own: 02d) */);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(ANI)gl.texParameterf(gl.TEXTURE_2D_ARRAY,ANI.TEXTURE_MAX_ANISOTROPY_EXT,4);return t};
  TA=arr();TN=arr();
  const P1=prog(FSV,`in vec2 v;out vec4 o;uniform int uL;uniform sampler2D uC,uH;uniform vec3 uAvg;${GLN}
  void main(){vec2 u=v;vec3 c=vec3(.5);float h=.5;float f1=pf(u,8.,6),f2=pf(u+.37,24.,5),f3=pf(u+.71,90.,3);
