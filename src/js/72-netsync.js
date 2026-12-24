@@ -443,12 +443,12 @@ function nsHunMove(e, I, dt) {
   const want = wl > .1, gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun') && e.tool.ammo > 0;
   const aim = gun && (I.aim || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
-  const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !blowBack(e, wx, wz);
+  const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !(e.ank > 0) && !blowBack(e, wx, wz);
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
-  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * wadeMul(e, run);
+  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * (e.ank > 0 && !prone ? .75 : 1) * wadeMul(e, run);
   hunYaw(e, I, want, wx, wz, aim, dt);   // 40b-aim-turn, as the host
-  if (I.jump && e.ground && e.en > 12 && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0)) e.jp = .15;
-  if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = 1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0); e.vel[1] = 4.9 * hv * (1 + .35 * (sizeOf(e) - 1)); e.ground = false } }
+  if (I.jump && e.ground && e.en >= JUMP_EN && !e.tired && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0)) e.jp = .15;
+  if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = (1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0)) * jumpHv(e); e.vel[1] = 4.9 * hv * (1 + .35 * (sizeOf(e) - 1)); e.ground = false } }
   moveBody(e, wx, wz, sp, startOf(e), dt);
   if (e.stum > .3) { const q = exp(-1.5 * dt); e.vel[0] *= q; e.vel[2] *= q }
 }

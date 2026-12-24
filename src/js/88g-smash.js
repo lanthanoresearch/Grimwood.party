@@ -45,6 +45,12 @@ function smashGap(P, x, y, z, up = .4) {
   for (const c of PT[P.k].col) { const top = Array.isArray(c) ? c[4] : c.top; if (y > P.y + top + up || y < P.y - 2.5) continue; d = min(d, Array.isArray(c) ? hypot(max(0, abs(u - c[0]) - c[2]), max(0, abs(w - c[1]) - c[3])) : max(0, hypot(u - c.c[0], w - c.c[1]) - c.r)) }
   return d;
 }
+/* the point of what it is made of that is nearest to p, in the world (at breast height): what a wall can stand in front of */
+function smashNear(P, p) {
+  const [u, w] = pL(P, p[0], p[2]); let d = 1e9, b = [0, 0];
+  for (const c of PT[P.k].col) { let a; if (Array.isArray(c)) a = [clamp(u, c[0] - c[2], c[0] + c[2]), clamp(w, c[1] - c[3], c[1] + c[3])]; else { const x = u - c.c[0], z = w - c.c[1], l = hypot(x, z) || 1, r = min(l, c.r); a = [c.c[0] + x / l * r, c.c[1] + z / l * r] } const q = hypot(a[0] - u, a[1] - w); if (q < d) { d = q; b = a } }
+  const [x, z] = pW(P, b[0], b[1]); return [x, p[1] + 1.2, z];
+}
 /* everything within r of a point, struck once; never through a wall */
 function smashAt(m, C, r, pow, dx, dz, v) {
   if (!G.host) return 0; let n = (fitHurt(m, C[0], C[2], r * .8, pow, dx, dz, v) ? 1 : 0) + carBlow(m, C, r, pow, dx, dz, v); const seen = new Set(), eye = add(m.pos, [0, 1.6, 0]);
@@ -56,12 +62,14 @@ function smashHost(dt) {
   if (!G.host || !PROPS.length) return; smashList(); carHost(dt);   /* 88i */
   for (const m of G.ents) {
     if (!m.mon || !alive(m) || m.climb || m.tree) continue; const v = hypot(m.vel[0], m.vel[2]), I = m.wv ? hypot(m.wv[0], m.wv[1]) : v; if (v < .15 && I < .5) { m.dfT = 0; continue }
+    const rv = m.smP ? hypot(m.pos[0] - m.smP[0], m.pos[2] - m.smP[1]) / dt : v;   /* (how fast it really gets on) */ m.smP = [m.pos[0], m.pos[2]];
     doorForce(m, dt); const hx = v > .6 ? m.vel[0] / v : sin(m.yaw), hz = v > .6 ? m.vel[2] / v : cos(m.yaw), x = m.pos[0] + hx * (.25 + v * .1), z = m.pos[2] + hz * (.25 + v * .1);
     if (!(G.t < m.ftT) && fitHurt(m, x, z, .92, v > 6 ? 3 : v > 3.4 ? 1.5 : .5, hx, hz, 1.5 + v * .6)) { m.vel[0] *= .85; m.vel[2] *= .85 } if (!(G.t < m.ftT)) m.ftT = G.t + .25;   /* a table that is part of the building (88h) */
     const L = propsAt(m.pos[0], m.pos[2]); if (!L.length) continue;
-    for (const P of [...L]) { const K = BREAKS[P.k]; if (!K) continue; const top = m.ground ? 1.2 : .3, g = smashGap(P, x, m.pos[1], z, top); if (g > .92) { if (P.lean) P.lean = max(0, P.lean - dt * .5); continue }
+    for (const P of [...L]) { const K = BREAKS[P.k]; if (!K) continue; const top = m.ground ? 1.2 : .3, g = smashGap(P, x, m.pos[1], z, top); /* only what the body really meets (owner message 222: furniture broke while it was still outside): at a run, what it is up against in the next twentieth of a second, and never through a wall */
+      if (g > .92 || v > 3.4 && smashGap(P, m.pos[0] + hx * v * .05, m.pos[1], m.pos[2] + hz * v * .05, top) > .78 || wallCut([m.pos[0], m.pos[1] + 1.2, m.pos[2]], smashNear(P, m.pos))) { if (P.lean) P.lean = max(0, P.lean - dt * .5); continue }
       /* at a run it goes through; at a walk what is light gives way, and against the rest it leans until it does */
-      let pow = v > 6 ? 3 : v > 3.4 ? 1.5 : v > .8 && g < .5 ? .5 : 0; if (!pow || pow < K[0] - (P.dm || 0)) { P.lean = (P.lean || 0) + dt * (G.t - (m.smT ?? -9) < .3 ? 0 : 1); if (v > 3.4 ? P.lean > .06 : P.lean > .5) { P.lean = 0; pow = max(pow, 1) } else continue }
+      let pow = v > 6 ? 3 : v > 3.4 ? 1.5 : v > .8 && g < .5 ? .5 : 0; if (!pow || pow < K[0] - (P.dm || 0)) { /* leaning is pushing and getting nowhere, not walking past */ if (v <= 3.4 && !(I > 1 && rv < I * .5 && smashGap(P, m.pos[0], m.pos[1], m.pos[2], top) < .87)) { P.lean = max(0, (P.lean || 0) - dt * .5); continue } P.lean = (P.lean || 0) + dt * (G.t - (m.smT ?? -9) < .3 ? 0 : 1); if (v > 3.4 ? P.lean > .06 : P.lean > .5) { P.lean = 0; pow = max(pow, 1) } else continue }
       m.smT = G.t; if (smashHurt(P, pow, hx, hz, 1.5 + v * .6, m)) { P.lean = 0; const k = 1 - K[2]; m.vel[0] *= k; m.vel[2] *= k; if (m.wv) { m.wv[0] *= k; m.wv[1] *= k } } }
   }
   for (const it of G.items) if (it.fly && it.v && it.thr && (it.k == 'boulder' || it.thr == 2)) for (const P of [...propsAt(it.p[0], it.p[2])]) { if (it.lastP === P.id || !BREAKS[P.k] || smashGap(P, it.p[0] + it.v[0] * dt, it.p[1], it.p[2] + it.v[2] * dt, .3) > (bigCarry(it.k) ? .5 : .15)) continue; it.lastP = P.id; const big = bigCarry(it.k), s = hypot(...it.v); if (s < 5) continue; smashHurt(P, big ? 4 : 1, it.v[0], it.v[2], big ? s * .35 : s * .15, src_(it)); const k = big ? .8 : .4; it.v[0] *= k; it.v[2] *= k }

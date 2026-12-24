@@ -9,7 +9,7 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {nodeSim} from './lib-node-sim.mjs';
 let fails = 0;
 const check = (ok, what) => { if (!ok) fails++; if (!ok || !what.startsWith(' ')) console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${what.trim()}`) };
-const S = nodeSim({seed: 'GEAR', land: 1, ai: 0}), E = S.ev, J = S.json;
+const S = nodeSim({seed: 'GEAR', land: 1, ai: 0}), E = S.ev, J = S.json; E('RISK.k=0'); /* (what a slope does to a runner is test-slopes: here it is off) */
 
 /* the direction from where I stand with the longest clear view (nothing in the way of being seen or of a shot) */
 E(`window.__t0=G.t=G.len*.5;window.__p0=[...G.me.pos];(()=>{const h=G.me,b=add(h.pos,[0,1.2,0]);let best=0,ba=0;for(let k=0;k<72;k++){const a=k/72*TAU;let c=0;for(let d=4;d<=140;d+=4){const p=[h.pos[0]+sin(a)*d,0,h.pos[2]+cos(a)*d];p[1]=terrainH(p[0],p[2])+2.4;if(!los(p,b))break;c=d}if(c>best){best=c;ba=a}}window.__ray=ba;window.__clear=best})();0`);

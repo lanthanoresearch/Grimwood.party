@@ -114,6 +114,42 @@ function slopeAt(x, z) {
   const d = .6, gx = (terrainH(x + d, z) - terrainH(x - d, z)) / (2 * d), gz = (terrainH(x, z + d) - terrainH(x, z - d)) / (2 * d);
   return [gx, gz];
 }
+/* the host, every step of a person on their feet: running over a slope (owner message 222). Side on to it the ankle turns or the feet go
+   and you slide down it; straight down you are faster (slopeMove), and may go head over heels. Up it only costs speed.
+   The chance goes by the metre run, so it is the same at any speed of the page; nobody is at risk at a walk. Footing (shoes, feats, build)
+   counts by its cube: good boots and sure feet are the way out. */
+const RISK = {k: .06, wait: 2.5};
+const slopeRisk = (down, side, v, ft) => { const s = RISK.k * smooth(3, 5, v) / (ft * ft * ft); return [s * smooth(.2, .55, down), s * smooth(.22, .55, side)] };
+function slopeFoot(e, dt) {
+  if (e.ank > 0) {
+    e.ank = max(0, e.ank - dt);
+    /* a limp: every other step the knee gives */
+    if (e.ground && hypot(e.vel[0], e.vel[2]) > .5 && e.rig && frac(e.rig.ph) < .5) e.land = max(e.land || 0, .27 * smooth(0, 4, e.ank));
+  }
+  e.sfT = max(0, (e.sfT || 0) - dt);
+  const v = hypot(e.vel[0], e.vel[2]), on = e.state == 'ok' && e.ground && e.wL == null && v > 3 && !e.seat && e.pos[1] - terrainH(e.pos[0], e.pos[2]) < .3;
+  if (!on) { e.sfg = null; return }
+  const [gx, gz] = slopeAt(e.pos[0], e.pos[2]), ux = e.vel[0] / v, uz = e.vel[2] / v, q = e.sfg || (e.sfg = [0, 0]);
+  q[0] = damp(q[0], -(gx * ux + gz * uz), 5, dt); q[1] = damp(q[1], abs(gx * uz - gz * ux), 5, dt);
+  if (e.sfT > 0) return; const ft = footingOf(e), [hd, hs] = slopeRisk(q[0], q[1], v, ft), r = random(); if (r > (hd + hs) * v * dt) return;
+  const g = hypot(gx, gz) || 1, dn = [-gx / g, -gz / g]; e.sfT = RISK.wait; e.tripT = max(e.tripT || 0, 2); e.sfg = null;
+  const hurt = d => { e.life -= d; e.hurtT = G.t; e.lastHow = 'fell'; e.lastMon = null; emit('snd', {n: 'hurt', p: e.pos, id: e.id, v: .8}) }, stumble = () => { e.stum = 1; e.bal = min(.9, (e.bal || 0) + .55); e.balA = atan2(e.vel[0], e.vel[2]); emit('snd', {n: 'grunt', p: e.pos, id: e.id}) };
+  emit('snd', {n: 'rustle', p: e.pos, id: e.id});
+  if (r < hd * v * dt) {
+    /* down it: headlong, or caught in time */
+    if (random() < min(.9, .7 / ft)) { hurt(4 + random() * 8); e.dz = max(e.dz || 0, .5); fall(e, 'trip'); const k = 1.2 + .2 * v; e.fallK = [ux * k, .1, uz * k]; e.sld = {t: .8, x: dn[0], z: dn[1], a: 7 * g / hypot(1, g)} } else stumble(); return;
+  }
+  const c = random();
+  if (c < .5) { const down = random() < .5 / ft; e.ank = max(e.ank || 0, 25 + random() * 20); hurt(8 + random() * 6); if (down) { fall(e, 'trip'); e.fallK = [ux * .9 + dn[0] * .8, .05, uz * .9 + dn[1] * .8] } else stumble() }
+  else if (c < .85) { emit('snd', {n: 'grunt', p: e.pos, id: e.id}); hurt(1 + random() * 3); fall(e, 'trip'); e.fallK = [ux * .7 + dn[0] * 1.3, -.05, uz * .7 + dn[1] * 1.3]; e.sld = {t: 1.3, x: dn[0], z: dn[1], a: 12 * g / hypot(1, g)} }
+  else stumble();
+}
+/* the slide itself: the body is pushed down the slope, not the person (they go where the body goes); never faster than 4 m/s */
+function slideStep(e, dt) {
+  const L = e.sld, R = e.rig && e.rig.rag; if (!L) return; L.t -= dt; if (L.t <= 0 || e.state != 'down') { e.sld = null; return } if (!R) return;
+  const k = e.rig.k || 1, u = R.p.pel, o = R.o.pel, v = ((u[0] - o[0]) * L.x + (u[2] - o[2]) * L.z) * 90 * k; R.still = 0; if (v > 4) return;
+  const d = L.a * dt / 90 / k; for (const j of RAGK) { R.o[j][0] -= L.x * d; R.o[j][2] -= L.z * d }
+}
 /* moveBody (40-sim) calls this before the legs push: returns [wx, wz, spd] for the grade, and lets the body
    slide where it is too steep to stand */
 function slopeMove(e, wx, wz, spd, dt) {
@@ -129,6 +165,8 @@ function slopeMove(e, wx, wz, spd, dt) {
     up = (gx * wx + gz * wz) / wl;
     /* and the grade a stride ahead, so a bank is met as a bank, not run halfway up at full speed */
     { const ax = e.pos[0] + wx / wl * .7, az = e.pos[2] + wz / wl * .7, [hx, hz] = slopeAt(ax, az), u2 = (hx * wx + hz * wz) / wl; if (u2 > up) { up = u2; ux = hx; uz = hz } }
+    /* downhill at a run: the slope takes you along, up to a quarter faster */
+    if (up < 0 && !e.mon && spd > 3) spd *= 1 + .45 * clamp(-up - .08, 0, .55);
     if (up > 0) {
       /* uphill: each step lifts you, so you go slower; past the scramble you are on hands and feet */
       const k = clamp(1 - up * L.slow / (e.mon ? 1 : footingOf(e)) - smooth(L.scram, L.climb, up) * .35, .12, 1);
