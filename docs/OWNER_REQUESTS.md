@@ -560,6 +560,15 @@ And at the very beginning of the website, when you enter, make sure that it has 
 
 **198.** fix any of the player clipping through tents or anything they're hiding in or under, and make sure that the player can't just hide under anything or inside anything, but make sure that he can hide under as much as you can. Keep on getting things and pump them out. I really appreciate it.
 
+**199.** "Hitting or hurting other playsrs makes them glitch and completely disappear."
+
+**200.** "For escape, make sure you can chose how far away the flares are.
+Make sure theres a difference between storm and rain. If not, just have 1 or the other.
+The night vision has a completely white hole in the middle of your vision. It makes it kinda unusable.
+The players thay get hit go completely black. And stay that way to the end of the game, for people who spectate them too"
+
+**201.** "Make sure that when you start loading on touchscreen, you can like slide up to cancel. And on keyboard another key cancels and same for controller."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
