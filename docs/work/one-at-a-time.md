@@ -9,13 +9,14 @@ Glitches the owner found come first (180), grouped so that one update does one t
 1. **Bodies and coming back** (178): coming back never brings a corpse to life, in one piece or in halves; a torn body has its
    hands once; dismemberment works; a body that is down stays down; the spectator line is only a name, never dead or alive;
    pools of blood much bigger, so lying still among them fools people. Along with it: a revolver never above 6, a shotgun never
-   above 2, found ammo goes into the gun; the notice at the entrance (some content may be disturbing, no block).
+   above 2, found ammo goes into the gun.
 2. **People see through nothing** (180): not tents, walls, trunks or rocks, not while playing, watching others or dead. Only
    the monster may see through things.
 3. **The attack dot** (180): the dot is where the attack goes. In third person, with the monster facing the camera or aside,
    it must still make sense; a monster attacks what is in front of it, and what it can hit is what the dot says.
-3a. **Young players** (182, with the notice of 178; young-players.md): under 18 no chat or voice either way, family
-   friendly and less gore on by themselves, a parent code that locks them; the notice at the entrance. Before the extra gore.
+3a. **Young players** (182, 183; young-players.md): at the start only "are you 18 or older?"; under 18 is locked to no chat of
+   any kind, family friendly and less gore, with nothing on screen showing what is missing; a parent code; account reset the
+   only other way out. Before the extra gore. (The blood-and-gore notice of 178 is dropped: 183.)
 3b. **Kills and gore** (181, with 164/165): torn in two shows guts and bones; a close shotgun blast bursts a head, not only
    knocks it off; the monster's moves and kills exact and convincing, hands meeting what they hold, no floating, sliding or
    popping. Looked at frame by frame.

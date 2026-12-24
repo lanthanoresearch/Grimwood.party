@@ -1,25 +1,28 @@
-# Young players, family friendly, the parent code, the notice (owner messages 178, 182; with 151)
+# Young players, family friendly, the parent code (owner messages 182, 183; 183 wins over 178's notice and over 182)
 
-## Under 18 (by the age answered)
-- No chat and no voice, neither sending nor receiving. Not switchable.
-- **Family friendly** on by itself: chat words and names are censored.
-- **Less blood and gore** on by itself: no bones, no guts, less blood and smaller pools, heads are not burst; arms and legs still
-  come off and bodies still tear, toned down. They may turn it off after an "Are you sure?" question, unless a parent code locks it.
+## The start
+- The only question: **are you 18 or older?** No warning about blood and gore, no notice. No birthday question.
+- There is also a button "I am a parent setting up for my child": it locks the page as under 18 with a short code (4 digits or
+  a simple password, typed twice).
+
+## Under 18 (answered so, or set up by a parent): locked
+- **No chat of any kind**: no game chat, no voice either way, no messages with friends. The server refuses it too.
+- **Family friendly** (chat words and names censored) locked on.
+- **Less blood and gore** locked on: no bones, no guts, less blood, smaller pools, heads do not burst; arms still come off and
+  bodies still tear, toned down.
+- **Nothing on screen shows what is missing**: no chat buttons, no greyed switches, no "for players 18 and over" notes, no gore
+  setting. They just play.
 
 ## 18 and over
-- Chat and voice as they choose; bad words in chat are still bleeped. Full gore.
+- Family friendly **on by default**, can be switched off. Full blood and gore by default. Chat and voice on by default.
 
-## Parent code
-- On first signing in: a button "I am a parent setting up for my child", then a 4-digit code (typed twice).
-- While it is set, nothing protected can be switched without it: chat, voice, family friendly, less gore, the age answer,
-  the code itself. It must hold on another page load, in settings, in the profile and in every place these can be switched,
-  and survive signing in to the account on another device if the server keeps the account.
-- Wrong codes are slowed down. Say plainly how a parent who forgot the code gets back in.
-
-## The notice at the entrance
-- Before anything else on a first visit: some content may be disturbing (violence, blood, gore, frightening scenes), in the
-  manner of a parental advisory. Anyone may continue; it blocks nobody.
+## The lock
+- The age is locked in. A parent's code opens it. Without a code, or with the code forgotten, the only way is to reset the
+  whole account, which loses everything: say so plainly before doing it.
+- It holds after a reload, in settings, profile and every panel, and on the account on the server.
+- Not meant to be high security: it has to be there and work every time.
 
 ## Test
-- A browser test for: a minor's page cannot switch chat or voice on by any route; family friendly and less gore start on;
-  turning gore up asks first; with a parent code nothing switches without it, also after a reload.
+- A browser test: a minor's page shows no chat, voice or gore control anywhere and the server refuses all three kinds of chat;
+  family friendly and less gore are on; a reload keeps it; the code opens it; account reset clears it and everything else.
+  An adult's page: family friendly on and switchable, gore full, chat and voice on.
