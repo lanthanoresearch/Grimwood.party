@@ -14,7 +14,7 @@ const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],sout
 const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9,phone:8};/* phone: View/Share, the phone in your hand in a night (96h) */
 /* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
    was kept with everyone's settings: the new name turns it on for them too */
-const SET0={tut:0,warn:0,pick:true,hear:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
+const SET0={tut:0,warn:0,pick:true,hear:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
 /* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
    see, how the camera turns) belongs to the device it was set on (owner msg 149) */
 const SET_ACC=['tut','warn','units','kbl','keys','ply','fp','torch','calm','hear'];
@@ -121,7 +121,8 @@ function drawSet(){const t=$('tabs');t.textContent='';for(const[v,n,ic]of SETTAB
   togCtl('Family friendly names',S.ff!==false,sv(v=>S.ff=v),'Hides rude words in other people\'s names and game names.')/* 71-filter.js */,
   segCtl('Text size',[[1,'Normal'],[2,'Large']],S.txt==2?2:1,sv(v=>{S.txt=v;accApply()}),'Bigger words in the menus and on screen.'),
   togCtl('See where sounds come from',!!S.hear,sv(v=>S.hear=v),'A soft arc on the side a noise of the monster came from. For playing without sound, or hard of hearing.')/* 88-hear-cue.js */,
-  togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),'Screens and buttons change at once, without sliding or fading.'))}
+  togCtl('Less motion',!!S.calm,sv(v=>{S.calm=v;accApply()}),'Screens and buttons change at once, without sliding or fading. Lightning is soft, too.'),
+  togCtl('Soft lightning',!!S.softl,sv(v=>{S.softl=v}),'Lightning in a storm is a slow, dim glow, never a flash.'))}
  /* the short tabs: one column, each option with what it does under its name */
  if(/^(game|display|sound|access|notify|account|voice)$/.test(setTab)){p.dataset.one=1;for(const r of p.querySelectorAll('.sr[data-hint]')){const l=r.querySelector('.srl');if(l&&!l.querySelector('small'))l.append(el('small',null,r.dataset.hint))}}
  if(setTab=='controls'){const dev=inputNow()=='auto'?DEV:S.input,c=ctlTab||dev;

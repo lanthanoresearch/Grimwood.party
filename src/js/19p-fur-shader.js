@@ -59,7 +59,7 @@ ${MON_FS_FN}
 /* (the diffuse term leans only a little on the strand's direction: hair cards running different ways must not
    light as a patchwork of light and dark cards) */
 vec3 hairLit(vec3 P,vec3 T,vec3 Nn,vec3 A,float ao,float shd/* the white glint's strength */){vec3 V=normalize(uCam-P);vec3 o=A*mix(uAmD,uAmU,.5+.5*Nn.y)*ao*.9;
- vec3 Ls[2];vec3 Cs[2];float Ss[2];Ls[0]=uSunD;Cs[0]=uSunC*uSunS*(wxMoon(P)+4.5*uWf.z);/* only as much moon as gets through the clouds; lightning */Ss[0]=Cs[0].x+Cs[0].y+Cs[0].z>0.?shSun(P,Nn):0.;
+ vec3 Ls[2];vec3 Cs[2];float Ss[2];Ls[0]=uSunD;Cs[0]=uSunC*uSunS*(wxMoon(P)+7.*uWf.z);/* only as much moon as gets through the clouds; lightning */Ss[0]=Cs[0].x+Cs[0].y+Cs[0].z>0.?shSun(P,Nn):0.;
  for(int i=0;i<1;i++){vec3 L=Ls[i];float tl=dot(T,L),tv=dot(T,V);float sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));
   /* the light falls off round the head of hair to almost nothing at the side away from it, so where the head's own
      shadow begins there is no line (it cut each head into a lit half and a dark half); highlights only on the lit side */

@@ -15,19 +15,22 @@ const WX_KINDS = {
   over:    [.36, 0, .1, 0, 1],
   windy:   [.86, 0, 0, 0, .2],
   drizzle: [.32, .3, .2, 0, 1],
-  steady:  [.45, .62, .16, 0, 1],
+  steady:  [.24, .6, .16, 0, 1],
   haze:    [.12, 0, .84, 0, .55],
-  rain:    [.55, .8, .12, 0, 1],
+  rain:    [.32, .72, .12, 0, 1],   // rain is calm: it falls straight and steady. What drives it sideways is a storm
   storm:   [.95, 1, .06, 1, 1],
   fog:     [.07, 0, 1, 0, .55],
 };
 const WX_NAMES = ['Changing', 'Clear', 'Rain', 'Storm', 'Fog'];   // the setup's Weather choice, G.setup.opt.wx
+/* what each is like, in a line under the choice (94-play-flow) */
+const WX_SAY = ['It can turn during the night: clear, rain, fog or a storm.', 'Dry, with some moon between the clouds.', 'Soft, steady rain without thunder. It hides quiet sounds.',
+  'Lightning, thunder and hard gusts that drive the rain sideways. A torch goes out after two to four minutes in the open.', 'Thick fog. Nobody sees far.'];
 const WXN = {
   T: null, n: 0, seg: [], calm: [], hush: [], bolts: [], choice: 0,
   force: null,                         // tests: {w, r, f, s, calm, wet, fl, ...} over the schedule
-  now: {w: .42, r: 0, f: 0, s: 0, calm: 0, shut: 0, wet: 0, ph: 0, hush: 0, fl: 0, fa: 0}, nowT: null,
+  now: {w: .42, r: 0, f: 0, s: 0, calm: 0, shut: 0, wet: 0, ph: 0, hush: 0, fl: 0, fg: 0, fa: 0}, nowT: null,
   /* uniforms: wind direction, strength, gust phase; wet, rain, flash, low quality; the flash's place in the sky; the roofs near you */
-  uW: [1, 0, .42, 0], uF: [0, 0, 0, 0], uL: [0, 1, 0, 0], uG: [0, 0], uR: [0, 0, 0], RA: new Float32Array(16), RB: new Float32Array(16), RC: new Float32Array(16), rn: 0, rt: -1,
+  uW: [1, 0, .42, 0], uF: [0, 0, 0, 0], uL: [0, 1, 0, 0], fD: [0, 1, 0]/* the lightning's light: from where */, fOn: false, uG: [0, 0], uR: [0, 0, 0], RA: new Float32Array(16), RB: new Float32Array(16), RC: new Float32Array(16), rn: 0, rt: -1,
 };
 const wxChoice = () => { const o = G.setup && G.setup.opt, v = o && +o.wx; return v > 0 && v < 5 ? v | 0 : 0 };
 
@@ -88,6 +91,8 @@ function wxNight(seed, len, choice) {
   let wet = smooth(0, .55, T[1])/* (rain that was there before you were) */, ph = 0;
   for (let i = 0; i < n; i++) {
     const t = i * WXT, o = i * WXK; let calm = 0, hush = 0;
+    /* a storm comes in squalls: it lets up for a moment, and then the next one hits */
+    if (T[o + 3] > .01) { const k = T[o + 3] * (1 - smooth(.25, .7, noise1(t / 17 + s1 * 7))) * (WXN.per ? smooth(0, 24, t) * smooth(0, 24, L - t) : 1)/* an endless night goes round: no step there */; T[o] *= 1 - .22 * k; T[o + 1] *= 1 - .38 * k }
     for (const c of WXN.calm) { calm = max(calm, smooth(c.a, c.a + 14, t) * (1 - smooth(c.b - 4, c.b + 12, t))); hush = max(hush, smooth(c.a - 12, c.a + 12, t) * (1 - smooth(c.b, c.b + 22, t))) }
     for (const c of WXN.hush) hush = max(hush, .97 * smooth(c.a, c.a + 5, t) * (1 - smooth(c.b, c.b + 9, t)));
     T[o] *= 1 - .98 * calm; T[o + 1] *= 1 - calm; T[o + 3] *= 1 - calm; T[o + 2] = max(T[o + 2], .34 * calm);
@@ -95,10 +100,12 @@ function wxNight(seed, len, choice) {
     const tg = smooth(0, .55, T[o + 1]); wet = wet < tg ? min(tg, wet + .017 * WXT) : max(tg, wet - .0042 * (.6 + T[o]) * WXT);
     T[o + 6] = wet; T[o + 7] = ph; ph += (.3 + .85 * T[o]) * WXT;
   }
-  /* lightning: far off, some seconds apart while the storm is over the woods; one to three strokes each */
+  /* lightning while the storm is over the woods: most of it far off, a glow behind the clouds; one in three strikes close by.
+     k: how bright (1.5 close, .3 far off). One stroke, or a second, weaker one a good third of a second later: never a
+     flicker (nothing here may flash more than three times in a second), and at least six seconds until the next */
   WXN.bolts = [];
-  for (let t = 5; t < L; t += R(7, 30)) { const s = T[(t / WXT | 0) * WXK + 3]; if (s < .35 || r() > s) continue;
-    const d = R(700, 5200), a = R(0, TAU); WXN.bolts.push({t, d, a, k: lerp(1, .3, d / 5200), n: 1 + floor(r() * 3), g: R(.09, .2)}) }
+  for (let t = R(4, 9); t < L; t += R(6.5, 24)) { const s = T[(t / WXT | 0) * WXK + 3]; if (s < .35 || r() > s) continue;
+    const d = r() < .36 ? R(320, 1300) : R(1300, 5200), a = R(0, TAU); WXN.bolts.push({t, d, a, k: lerp(1.5, .3, pow(d / 5200, .5)), n: r() < .45 ? 2 : 1, g: R(.38, .6), s: r()}) }
 }
 /* smooth value noise in one dimension, 0..1 */
 function noise1(x) { const i = floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(wxHash(i, 7), wxHash(i + 1, 7), u) }
@@ -108,16 +115,17 @@ function wxCh(c, t) {
   if (WXN.per && t > WXN.per) t %= WXN.per;
   const f = clamp(t / WXT, 0, WXN.n - 1.001), i = f | 0, u = f - i; return lerp(T[i * WXK + c], T[(i + 1) * WXK + c], u);
 }
-/* the light of the lightning at time t: quick flickers; with Less motion on, one soft swell */
+/* the light of the lightning at time t: a stroke that dies away; with Soft lightning or Less motion on, one soft swell */
+const wxSoft = () => !!(S.softl || S.calm);
 function wxFlash(t, soft) {
-  let v = 0, a = 0;
+  let v = 0, a = 0, B = null;
   for (const b of WXN.bolts) {
-    const q = t - b.t; if (q < 0 || q > 1.3) continue; let s = 0;
-    if (soft) s = .4 * sin(PI * clamp(q / 1.2)) ** 2;
-    else for (let i = 0; i < b.n; i++) { const u = q - i * b.g; if (u > 0) s = max(s, (i ? .75 : 1) * min(1, u * 40) * exp(-u * (i == b.n - 1 ? 6 : 14))) }
-    s *= b.k; if (s > v) { v = s; a = b.a }
+    const q = t - b.t; if (q < 0 || q > 1.5) continue; let s = 0;
+    if (soft) s = .3 * sin(PI * clamp(q / 1.4)) ** 2;
+    else for (let i = 0; i < b.n; i++) { const u = q - i * b.g; if (u > 0) s = max(s, (i ? .5 : 1) * min(1, u * 18) * exp(-u * 5.5) * (1 - smooth(.7, .95, u))) }
+    s *= b.k; if (s > v) { v = s; a = b.a; B = b }
   }
-  wxFlash.a = a; return v;
+  wxFlash.a = a; wxFlash.b = B; return v;
 }
 /* the weather at match time t (default: now). The same object every call: read it, do not keep it */
 function wxAt(t = G.t || 0) {
@@ -125,9 +133,9 @@ function wxAt(t = G.t || 0) {
   const on = G.phase == 'play' || G.phase == 'over' || G.phase == 'cut'; if (on) wxKeep(); const live = on && WXN.T;
   const mor = !on && (G.phase == 'rise' || G.phase == 'res') && wxMorning();
   if (mor) { wxMorn(N, mor); WXN.nowT = null }
-  else if (!live) { N.w = .42; N.r = N.f = N.s = N.calm = N.shut = N.wet = N.hush = N.fl = 0; N.ph = T0 * .66; WXN.nowT = null }
-  else { N.w = wxCh(0, t); N.r = wxCh(1, t); N.f = wxCh(2, t); N.s = wxCh(3, t); N.calm = wxCh(4, t); N.shut = wxCh(5, t); N.wet = wxCh(6, t); N.ph = wxCh(7, t); N.hush = wxCh(8, t); N.fl = wxFlash(t, S.calm); N.fa = wxFlash.a; WXN.nowT = t }
-  if (WXN.force) Object.assign(N, WXN.force);
+  else if (!live) { N.w = .42; N.r = N.f = N.s = N.calm = N.shut = N.wet = N.hush = N.fl = N.fg = 0; N.ph = T0 * .66; WXN.nowT = null }
+  else { N.w = wxCh(0, t); N.r = wxCh(1, t); N.f = wxCh(2, t); N.s = wxCh(3, t); N.calm = wxCh(4, t); N.shut = wxCh(5, t); N.wet = wxCh(6, t); N.ph = wxCh(7, t); N.hush = wxCh(8, t); N.fg = min(1, wxFlash(t))/* as it lights the woods for everybody, whatever this page draws: what the AI sees by (53-sense) */; N.fl = wxFlash(t, wxSoft()); N.fa = wxFlash.a; WXN.nowT = t }
+  if (WXN.force) { Object.assign(N, WXN.force); if (WXN.force.fl != null) N.fg = min(1, WXN.force.fl) }
   return N;
 }
 
@@ -146,7 +154,7 @@ function wxMorning() {
 function wxMorn(N, M) {
   const t = G.phase == 'res' ? 99 : RISE.t, u = smooth(0, 8, t);
   N.w = lerp(M.w, .12 + .14 * M.w, u); N.r = M.r * (1 - smooth(.5, 5.5, t)); N.f = M.f; N.wet = M.wet * lerp(1, .82, u); N.shut = M.shut;
-  N.s = N.calm = N.fl = 0; N.hush = N.r > .1 ? 1 : 0; N.ph = M.ph + T0 * .5 % 1e4;
+  N.s = N.calm = N.fl = N.fg = 0; N.hush = N.r > .1 ? 1 : 0; N.ph = M.ph + T0 * .5 % 1e4;
 }
 /* after the stage has set its light: 0 changes nothing (a dry, clear night) */
 function wxMorningEnv() {
@@ -166,8 +174,11 @@ function wxGust(x, z) {
 /* ---- roofs: nothing is wet, and no rain falls, under one ---- */
 /* a roof is a ridge: [structure, half width, half length, height at the walls, height at the ridge] */
 function wxRoofOf(r) { const H = HOUSE[r.t]; return H ? [H.w, H.l, r.h + H.h, r.h + H.top] : r.t == 'camp' && tentUp(r) ? [1.15, 1.25, r.h + .07, r.h + 1.45] : null }
+/* how fast a drop is carried along by the wind at full strength, and how fast it falls (m/s): a storm's drops are heavy
+   and flung sideways, plain rain comes down nearly straight */
+const wxCarry = () => 3 + 4.4 * wxAt().s, wxFall = () => 8.2 + 1.6 * wxAt().s;
 /* how far a drop drifts down the wind for each metre it falls (31c draws them so) */
-const wxLean = (x, z) => min(1.6, wxGust(x, z)) * 3.4 / 8.6;
+const wxLean = (x, z) => min(1.6, wxGust(x, z)) * wxCarry() / wxFall();
 const wxGapsOf = r => r.t == 'cabin' ? CABIN_ROOF : r.t == 'house' ? FARMH_ROOF : null;
 /* is p under a roof? pad widens it to the eaves. Rain leans with the wind, so it is the spot of the roof the drop would have
    come through that counts: a gap in the boards lets it in (and the wind blows it in under the eaves, but not through a wall) */
@@ -198,7 +209,7 @@ function wxEar(p) {
   return k * (1 - .5 * wxThunder());
 }
 /* thunder rolling over right now (0..1) */
-function wxThunder(t = G.t || 0) { let v = 0; for (const b of WXN.bolts) { const q = t - b.t - b.d / 340; if (q > 0 && q < 5) v = max(v, b.k * smooth(0, .15, q) * (1 - smooth(1.5, 5, q))) } return v }
+function wxThunder(t = G.t || 0) { let v = 0; for (const b of WXN.bolts) { const q = t - b.t - b.d / 340; if (q > 0 && q < 5) v = max(v, min(1, b.k) * smooth(0, .15, q) * (1 - smooth(1.5, 5, q))) } return v }
 /* how far an eye reaches, times its usual reach: fog, and a little in heavy rain */
 function wxSee() { const W = wxAt(); return (1 - .72 * smooth(.12, 1, W.f)) * (1 - .2 * W.r) }
 /* how well heat shows: rain cools and hides it a little, fog too */

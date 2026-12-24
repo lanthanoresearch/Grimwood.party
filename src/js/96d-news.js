@@ -7,7 +7,9 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2026-12-24k', date: '2026-12-24', title: 'Pick your night', items: [
-    'Escape: choose how far away the flares are, from near to the very edge of the woods.'
+    'Escape: choose how far away the flares are, from near to the very edge of the woods.',
+    'Storm and rain are two different nights now: rain falls soft and steady, a storm has close lightning, thunder and gusts that drive the rain sideways.',
+    'Settings, Accessibility: soft lightning, a slow glow in place of the flash.'
   ]},
   {id: '2026-12-24j', date: '2026-12-24', title: 'Nothing on wheels is safe', items: [
     'The monster takes old pickups apart: the tailgate, the bumper, the front wings, and the cab caves in.',

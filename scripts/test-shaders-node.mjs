@@ -10,7 +10,7 @@ const W = nodeWorld(), dir = mkdtempSync(join(tmpdir(), 'glsl-'));
 const H = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;\n';
 const L = [['st', 'SVS', 'SFS', ['', 'A2C', 'DEPTH', 'BAKE']], ['te', 'TVS', 'TFS', ['', 'DEPTH']], ['im', 'IVS', 'IFS', ['', 'A2C']], ['cm', 'FSV', 'CMF', ['']], ['pa', 'PVS', 'PFS', ['']], ['fn', 'FSV', 'FNF', ['']],
   ['sky', 'FSV', 'SKF2', ['']], ['ch', 'charVS(41)', 'charFS()', ['', 'LOWQ', 'DEPTH']], ['wat', 'WVS_NEAR', 'WFS', ['']], ['fall', 'WFALLV', 'WFALLF', ['']],
-  ['rain', 'WXD_VS()', 'WXD_FS', ['']], ['splash', 'WXS_VS()', 'WXS_FS', ['']], ['leaf', 'WXL_VS()', 'WXL_FS', ['']]];
+  ['rain', 'WXD_VS()', 'WXD_FS', ['']], ['splash', 'WXS_VS()', 'WXS_FS', ['']], ['leaf', 'WXL_VS()', 'WXL_FS', ['']], ['bolt', 'WXB_VS()', 'WXB_FS', ['']]];
 /* stand-ins for what the baked people bring along */
 W.ev(`HUMLAND=new Proxy({},{get:()=>1.5});HUMEYE={L:{c:'0.,1.,0.',ax:'0.,0.,1.'},R:{c:'0.,1.,0.',ax:'0.,0.,1.'}};0`);
 let bad = 0;
