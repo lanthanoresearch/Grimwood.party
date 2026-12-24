@@ -53,8 +53,8 @@ function smashAt(m, C, r, pow, dx, dz, v) {
 function smashHost(dt) {
   if (!G.host || !PROPS.length) return; smashList();
   for (const m of G.ents) {
-    if (!m.mon || !alive(m) || m.climb || m.tree) continue; const v = hypot(m.vel[0], m.vel[2]), I = m.wv ? hypot(m.wv[0], m.wv[1]) : v; if (v < .15 && I < .5) continue;
-    const hx = v > .6 ? m.vel[0] / v : sin(m.yaw), hz = v > .6 ? m.vel[2] / v : cos(m.yaw), x = m.pos[0] + hx * (.25 + v * .1), z = m.pos[2] + hz * (.25 + v * .1);
+    if (!m.mon || !alive(m) || m.climb || m.tree) continue; const v = hypot(m.vel[0], m.vel[2]), I = m.wv ? hypot(m.wv[0], m.wv[1]) : v; if (v < .15 && I < .5) { m.dfT = 0; continue }
+    doorForce(m, dt); const hx = v > .6 ? m.vel[0] / v : sin(m.yaw), hz = v > .6 ? m.vel[2] / v : cos(m.yaw), x = m.pos[0] + hx * (.25 + v * .1), z = m.pos[2] + hz * (.25 + v * .1);
     if (!(G.t < m.ftT) && fitHurt(m, x, z, .92, v > 6 ? 3 : v > 3.4 ? 1.5 : .5, hx, hz, 1.5 + v * .6)) { m.vel[0] *= .85; m.vel[2] *= .85 } if (!(G.t < m.ftT)) m.ftT = G.t + .25;   /* a table that is part of the building (88h) */
     const L = propsAt(m.pos[0], m.pos[2]); if (!L.length) continue;
     for (const P of [...L]) { const K = BREAKS[P.k]; if (!K) continue; const top = m.ground ? 1.2 : .3, g = smashGap(P, x, m.pos[1], z, top); if (g > .92) { if (P.lean) P.lean = max(0, P.lean - dt * .5); continue }

@@ -62,6 +62,14 @@ function wallHeap(W, hole, u, w, y, old) {
   const r = W.r, P = {id: 91000 + hole.n * 40 + W.holes.length + r.i * 7 + r.j * 13, k: 'wall', x: r.x, y: r.h, z: r.z, yaw: r.yaw, c: cos(r.yaw), s: sin(r.yaw), q: qY(r.yaw)}, [ox, oz] = pW(P, u, w);
   HEAPS.push({P, dx: hole.d[0], dz: hole.d[1], v: hole.v, old, t: 0, b: null, m: null, W, hole, o: [ox, r.h + y, oz]});
 }
+/* posts, a stove, a chimney, a table that is part of a building: in the way of a walker there? (50-ai steer) */
+function fitAt(x, y, z, rad, M) { const r = structAt(x, z); if (!r || !HOUSE[r.t] || y > r.h + 2.5) return false; const [u, w] = toLoc(r, x, z); for (const [t, a, b, X, Z, top] of boxR(r)) if (t == r.t && y < r.h + top - .3 && abs(u - a) < X + rad && abs(w - b) < Z + rad && !(M && WALL_FIT[t].some(F => F[0] == a && F[1] == b))) return true; return false }
+/* a cabin's door is narrower than the creature: it forces its way, and the frame comes out with part of the wall */
+function doorForce(m, dt) {
+  const r = structAt(m.pos[0], m.pos[2]); if (!r || r.t != 'cabin' || !m.ground || m.state != 'ok' || m.pos[1] > r.h + 1.2 || !m.wv) { m.dfT = 0; return } const [u, w] = toLoc(r, m.pos[0], m.pos[2]), al = w - CABIN.l; if (abs(u) > .75 || abs(al) > 1.9) { m.dfT = 0; return }
+  const [X, Z] = toW(r, 0, CABIN.l - Math.sign(al) * 2), dx = X - m.pos[0], dz = Z - m.pos[2], l = hypot(dx, dz) || 1, push_ = m.wv[0] * dx / l + m.wv[1] * dz / l; if (push_ < .5 || !segR(r).some(s => wallOn(s, 'u', CABIN.l) && min(abs(abs(s[0]) - CABIN.door), abs(abs(s[2]) - CABIN.door)) < .01 && max(s[0], s[2]) < 0) || !segR(r).some(s => wallOn(s, 'u', CABIN.l) && min(s[0], s[2]) > 0 && abs(min(s[0], s[2]) - CABIN.door) < .01)) { m.dfT = 0; return }
+  m.dfT = (m.dfT || 0) + dt * (push_ > 4 ? 6 : 1); if (m.dfT < .55) { if (!(m.dfS > G.t)) { m.dfS = G.t + 1; emit('snd', {n: 'crackb', p: [X, r.h + 1.5, Z], v: .7}) } return } m.dfT = 0; wallHurt(m, [r, 1, u < 0 ? -.8 : .8], 99, dx / l, dz / l, 3.5 + push_ * .3);
+}
 /* the host: the creature's body or a blow (at x, z, within d) on what is built in */
 function fitHurt(m, x, z, d, pow, dx, dz, v) {
   const r = structAt(x, z), L = r && WALL_FIT[r.t]; if (!L || m.pos[1] > r.h + 1.6) return false; const [u, w] = toLoc(r, x, z); let hit = false;
@@ -76,11 +84,12 @@ function fitHurt(m, x, z, d, pow, dx, dz, v) {
 }
 const wallPack = () => [...wallsOf().values()].flatMap(W => W.holes.map(h => [W.r.i, W.r.j, h.n, r2(h.t0), r2(h.t1), r2(h.d[0]), r2(h.d[1]), r2(h.v)]));
 function wallUnpack(L) { for (const [i, j, n, a, b, x, z, v] of L || []) { const r = REGL.find(r => r.i == i && r.j == j), W = r && wallOf(r); if (r && !(W && W.holes.some(h => h.n == n && abs(h.t0 - a) < .02))) wallDo(r, n, a, b, x, z, v, 1) } }
-/* the first standing wall between two places: [building, which wall, where along it, how far (0..1)] */
-function wallMet(a, b) {
+/* the first standing wall between two places: [building, which wall, where along it, how far (0..1)].
+   body: a window or a gap too narrow for the creature is a wall to it as well */
+function wallMet(a, b, body) {
   let best = null; for (const p of [a, b]) {
     const r = structAt(p[0], p[2]); if (!r || !WALL_RUN[r.t] || best && best[0] === r) continue; const A = toLoc(r, a[0], a[2]), B = toLoc(r, b[0], b[2]), S = segR(r);
-    WALL_RUN[r.t].forEach(([k, c, t0, t1], n) => { const [i, j] = k == 'u' ? [1, 0] : [0, 1], d = B[i] - A[i]; if (abs(d) < 1e-6) return; const q = (c - A[i]) / d; if (q < 0 || q > 1 || best && best[3] <= q) return; const t = lerp(A[j], B[j], q); if (t < t0 || t > t1 || !S.some(s => wallOn(s, k, c) && t >= min(s[j], s[j + 2]) && t <= max(s[j], s[j + 2]))) return; best = [r, n, t, q] });
+    WALL_RUN[r.t].forEach(([k, c, t0, t1], n) => { const [i, j] = k == 'u' ? [1, 0] : [0, 1], d = B[i] - A[i]; if (abs(d) < 1e-6) return; const q = (c - A[i]) / d; if (q < 0 || q > 1 || best && best[3] <= q) return; const t = lerp(A[j], B[j], q); if (t < t0 || t > t1) return; let l = -99, h = 99, on = false; for (const s of S) if (wallOn(s, k, c)) { const x = min(s[j], s[j + 2]), y = max(s[j], s[j + 2]); if (t >= x && t <= y) on = true; else if (y < t) l = max(l, y); else h = min(h, x) } if (!on && !(body && h - l < 1.45)) return; best = [r, n, t, q] });
   } return best;
 }
 /* the host: a blow of so much on that wall. True when it gives */
@@ -97,10 +106,10 @@ function wallHurt(m, [r, n, t], pow, dx, dz, v) {
   return true;
 }
 /* a swing or a pair of fists that reaches so far in front of it */
-function wallBlow(m, reach, pow, v) { if (!G.host || m.pos[1] > 1e4) return; const f = dirOf(m.yaw), h = wallMet(m.pos, madd(m.pos, f, reach)); if (h && m.pos[1] < h[0].h + 1.4) wallHurt(m, h, pow, f[0], f[2], v) }
+function wallBlow(m, reach, pow, v) { if (!G.host || m.pos[1] > 1e4) return; const f = dirOf(m.yaw), h = wallMet(m.pos, madd(m.pos, f, reach), true); if (h && m.pos[1] < h[0].h + 1.4) wallHurt(m, h, pow, f[0], f[2], v) }
 /* running or leaping at one (40-sim moveBody): true when it went through */
 function wallRun(m, n, vn) {
-  if (!G.host || m.climb || m.tree || G.t < (m.wrT || 0) || m.usedE) return false; const h = wallMet(m.pos, [m.pos[0] - n[0] * 2.8, m.pos[1], m.pos[2] - n[1] * 2.8]); if (!h || m.pos[1] > h[0].h + 1.6) return false; m.wrT = G.t + .5;
+  if (!G.host || m.climb || m.tree || G.t < (m.wrT || 0) || m.usedE) return false; const h = wallMet(m.pos, [m.pos[0] - n[0] * 2.8, m.pos[1], m.pos[2] - n[1] * 2.8], true); if (!h || m.pos[1] > h[0].h + 1.6) return false; m.wrT = G.t + .5;
   const v = hypot(m.vel[0], m.vel[2]); if (!wallHurt(m, h, vn > 6 ? 3 : 1.5, -n[0], -n[1], 2.5 + v * .5)) return false;
   const k = h[0].t == 'barn' ? .8 : .62; m.vel[0] *= k; m.vel[2] *= k; if (m.wv) { m.wv[0] *= k; m.wv[1] *= k } return true;
 }

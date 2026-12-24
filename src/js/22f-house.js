@@ -24,8 +24,11 @@ function farmSweep(u, w, y, rad, r) {
   return holeSweep(r, u, w, y, rad);
 }
 
-/* in a farmhouse, in its doors or on its porch: too low for the creature to stand up in */
-function lowRoof(p) { const r = structAt(p[0], p[2]); if (!r || r.t != 'house' || p[1] > r.h + 1.9) return false; const [u, w] = toLoc(r, p[0], p[2]); return abs(u) < FARMH.w + .1 && w > -FARMH.l - 1 && w < FARMH.porch + .4 }
+/* in a cabin or a farmhouse, or in the door of anything: too low for the creature to stand up in */
+const LINTEL = {barn: 2.7, cabin: 2.1};
+function lowRoof(p) { const r = structAt(p[0], p[2]); if (!r || !HOUSE[r.t] || p[1] > r.h + 1.9) return false; const [u, w] = toLoc(r, p[0], p[2]);
+  if (r.t != 'house') { const B = HOUSE[r.t], W = wallOf(r); return r.t == 'cabin' && abs(u) < B.w && abs(w) < B.l || abs(u) < B.door + .7 && abs(w - B.l) < 2.4 || !!(W && W.way && W.way.some(q => abs((u - q.c[0]) * q.n[0] + (w - q.c[1]) * q.n[1]) < 2.4 && abs((u - q.c[0]) * q.n[1] - (w - q.c[1]) * q.n[0]) < q.h + .5)) }
+  return abs(u) < FARMH.w + .1 && w > -FARMH.l - 1 && w < FARMH.porch + .4 }
 
 /* ---- the furniture ---- */
 /* a mattress gone grey, its blanket half off, a flat pillow: laid on the iron bed */
