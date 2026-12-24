@@ -26,7 +26,7 @@ function segBox(a,b,W,L){let t0=0,t1=1;const d=[b[0]-a[0],b[1]-a[1]];for(const[p
 /* outside a building, going to the far side of it: via the corner that makes the shortest way round */
 const footOf=r=>{const B=HOUSE[r.t];if(B&&B.porch)return[0,1.05,B.w+.1,B.l+1.05];if(B)return[0,0,B.w,B.l];if(r.t=='camp')return tentUp(r)?[0,0,TENT.w,TENT.l]:null;const X=BOXES.find(b=>b[0]==r.t);return X&&r.t!='lamp'?[X[1],X[2],X[3],X[4]]:null};
 /* the building, wreck or camp within R metres of x,z (there is at most one structure per 150 m region) */
-function structNear(x,z,R){const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S&&hypot(x-r.x,z-r.z)<R)return r}return null}
+function structNear(x,z,R){if(nowhere(x,z))return null;const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S&&hypot(x-r.x,z-r.z)<R)return r}return null}
 /* outside it, going past or to the far side of it: the shortest way round, by one or two of its corners */
 function viaRound(r,p,T){const F=footOf(r),W=F[2]+.45,L=F[3]+.45,o=q=>{const l=toLoc(r,q[0],q[2]);return[l[0]-F[0],l[1]-F[1]]},b=o(T);let a=o(p);if(!segBox(a,b,W,L))return T;
  /* hugging the wall: count from just outside the margin */if(abs(a[0])<W&&abs(a[1])<L){if(W-abs(a[0])<L-abs(a[1]))a=[Math.sign(a[0]||1)*(W+.02),a[1]];else a=[a[0],Math.sign(a[1]||1)*(L+.02)]}

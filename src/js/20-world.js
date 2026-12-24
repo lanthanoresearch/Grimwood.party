@@ -61,8 +61,12 @@ function buildRegions(land=1,map=1,obj=land,nb=null){regs=new Map();REGL=[];cons
 /* match options: which finds exist, and how many */
 function applyOpts(o){o=o||{};const G_={shotgun:'guns',revolver:'guns',fork:'heavy',axe:'heavy',flash:'flash',tq:'med',nvg:'nvg',helm:'helm',bar:'heavy'};ITEMS=ITEMS.filter(i=>!(G_[i.k]&&o[G_[i.k]]===false));const a=o.amt??1;if(a==0)ITEMS=ITEMS.filter(i=>!G_[i.k]||hsh(i.id,1,91)<.5);
  if(a>=2){const S=REGL.filter(r=>r.S),add_=[];let id=20000;const K=['flash','tq','bar','axe','fork','revolver','helm','shotgun','tq','flash'];for(const r of S){for(let k=0;k<(a==3?5:2);k++){const n=K[floor(hsh(r.i,r.j,95+k)*K.length)];if(o[G_[n]]===false)continue;const[x,z]=toW(r,(hsh(r.i,r.j,97+k)-.5)*3.4,r.t=='barn'?2.5-k*1.6:r.t=='cabin'?-.2+k*.5:r.t=='wreck'?-3.2-k*.5:-2.6-k*.6);add_.push({id:id++,k:n,p:[x,r.h+.07,z],yaw:hsh(id,2,3)*TAU,...(n=='revolver'?{ammo:6}:n=='shotgun'?{ammo:2}:{})})}}ITEMS.push(...add_)}}
-function terrainH(x,z){let h=baseH(x,z);const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S){const d=hypot(x-r.x,z-r.z);if(d<r.R+16)h=lerp(h,r.h,1-smooth(r.R,r.R+16,d))}}return h}
-function regionAt(x,z){const wx=x+26*n2(x/48,z/48+50),wz=z+26*n2(x/48+50,z/48);const i=round(wx/REG),j=round(wz/REG);let b=null,D=1e9;for(let q=j-1;q<=j+1;q++)for(let p=i-1;p<=i+1;p++){const r=reg(p,q);if(!r)continue;const d=hypot(wx-r.x,wz-r.z);if(d<D){D=d;b=r}}return[b||reg(0,0),D]}
+/* a place that is not in any world (Infinity, or so far off that a whole number and the next are the same): the lookups below count
+   from cell to cell round it and would never come to an end, and the page with them (owner messages 214, 216). There is
+   nothing there; whoever is there is brought back (88j mendEnt) */
+const NOWHERE=1e6,nowhere=(x,z)=>!(abs(x)+abs(z)<NOWHERE);
+function terrainH(x,z){if(nowhere(x,z))return 0;let h=baseH(x,z);const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S){const d=hypot(x-r.x,z-r.z);if(d<r.R+16)h=lerp(h,r.h,1-smooth(r.R,r.R+16,d))}}return h}
+function regionAt(x,z){if(nowhere(x,z))return[reg(0,0),1e9];const wx=x+26*n2(x/48,z/48+50),wz=z+26*n2(x/48+50,z/48);const i=round(wx/REG),j=round(wz/REG);let b=null,D=1e9;for(let q=j-1;q<=j+1;q++)for(let p=i-1;p<=i+1;p++){const r=reg(p,q);if(!r)continue;const d=hypot(wx-r.x,wz-r.z);if(d<D){D=d;b=r}}return[b||reg(0,0),D]}
 const SP=TREES;
 function treeAt(i,j){const x=(i+.5+(hsh(i,j,1)-.5)*.82)*TS,z=(j+.5+(hsh(i,j,2)-.5)*.82)*TS;const d0=hypot(x,z);if(d0<17)return null;
  const e=rimDist(x,z),ln=rimLean(i,j,x,z,e);/* a few dead ones lean out over the drop (21b) */if(e>-12&&!ln)return null;/* nothing tall blocks the sky at the rim */
@@ -96,13 +100,13 @@ const GONE=new Set(),rkey=r=>round(r.x*20)+'_'+round(r.z*20);
 /* removes a rock, or a branch (branch ids are keys of the same form), here and in every client: see breakBranch */
 function takeRock(x,z){const k=rkey({x,z});GONE.add(k);const c=cAt(x,z);c.rocks=c.rocks.filter(q=>rkey(q)!=k);looseDrop(k,x,z);dropBranch(k,x,z);bakeDirty(x,z)}
 const cAt=(x,z)=>chunk(floor(x/CH),floor(z/CH));
-function treesNear(x,z,f){const i=floor(x/TS),j=floor(z/TS);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const cx=floor(a/TC),cz=floor(b/TC),t=chunk(cx,cz).tc[(b-cz*TC)*TC+a-cx*TC];if(t)f(t)}}
-function solids(x,z,R,f){const a=floor((x-R)/CH),b=floor((x+R)/CH),c=floor((z-R)/CH),d=floor((z+R)/CH);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)f(chunk(i,j))}
+function treesNear(x,z,f){if(nowhere(x,z))return;const i=floor(x/TS),j=floor(z/TS);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const cx=floor(a/TC),cz=floor(b/TC),t=chunk(cx,cz).tc[(b-cz*TC)*TC+a-cx*TC];if(t)f(t)}}
+function solids(x,z,R,f){if(nowhere(x,z)||!(R<1e4))return;const a=floor((x-R)/CH),b=floor((x+R)/CH),c=floor((z-R)/CH),d=floor((z+R)/CH);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)f(chunk(i,j))}
 function limbHit(x,y0,y1,z){/* branch crossing a body between two heights */let h=null;solids(x,z,3.2,c=>{for(const b of c.limbs){if(b.y<y0||b.y>y1)continue;const dx=b.ex-b.x,dz=b.ez-b.z,t=((x-b.x)*dx+(z-b.z)*dz)/(b.l*b.l);if(t<.04||t>.92)continue;if(hypot(x-b.x-dx*t,z-b.z-dz*t)<.27){h=b;h.t=t}}});return h}
 /* places to sit: [x, y, z, facing] */
 function seatNear(p,R){const c=[],r=structAt(p[0],p[2]);if(r){const S_=r.t=='lamp'?[[1.58,.44,-.15,-PI/2],[1.58,.44,.55,-PI/2]]:r.t=='camp'?[[3.65,.42,1.36,PI],[4.25,.42,1.2,PI]]:[];for(const s of S_){const[x,z]=toW(r,s[0],s[2]);c.push([hypot(x-p[0],z-p[2]),[x,r.h+s[1],z,r.yaw+s[3]]])}}
  propSeats(p,R,c);let b=null,bd=R;for(const[d,s]of c)if(d<bd&&!(typeof G!='undefined'&&G.ents.some(e=>e.seat&&e.seat[0]==s[0]&&e.seat[2]==s[2]))){bd=d;b=s}return b}
-function structAt(x,z){const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S&&hypot(x-r.x,z-r.z)<11)return r}return null}
+function structAt(x,z){if(nowhere(x,z))return null;const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S&&hypot(x-r.x,z-r.z)<11)return r}return null}
 const HOUSE={barn:BARN,cabin:CABIN,house:FARMH};
 const toLoc=(r,x,z)=>{const c=cos(r.yaw),s=sin(r.yaw),X=x-r.x,Z=z-r.z;return[X*c-Z*s,X*s+Z*c]},toW=(r,x,z)=>{const c=cos(r.yaw),s=sin(r.yaw);return[r.x+x*c+z*s,r.z-x*s+z*c]};
 /* is there room under this log here (its underside at u)? */

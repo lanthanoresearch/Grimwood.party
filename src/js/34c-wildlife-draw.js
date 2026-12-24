@@ -72,7 +72,7 @@ function wilRigs(dt) {
   for (const g of WIL.g) {
     if (!g) continue; const stare = g.awake && g.D > 0 && t > g.tf && t < g.tf + g.D;
     for (const q of g.an) {
-      const o = q.o, d = q.ok ? hypot(o.x - cam[0], o.z - cam[2]) : 1e9; q.d = d; if (d > far + 15) { q.rig = null; continue }
+      const o = q.o, d = q.ok ? hypot(o.x - cam[0], o.z - cam[2]) : 1e9; q.d = d; if (!(d <= far + 15)) {/* (nor one whose place is no number) */ q.rig = null; continue }
       const K = WILD_SP[q.c.k]; let first = 0;
       if (!q.rig) { q.rig = new WildRig(q.c.k, {sc: q.c.sc, big: {...(WILD_BIG[q.c.sex] || {})}, leg: q.c.sex == 'fawn' ? 1.1 : 1, seed: g.i * 7 + q.a}); q.vy = o.yaw; first = 1; q.sk = 0 }
       /* far ones, and those behind the camera, less often; never more than a tenth of a second at once */
