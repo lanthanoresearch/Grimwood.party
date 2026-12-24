@@ -719,6 +719,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **276.** "And whenever you trace the path for somebody at the end of the game, it should show like the paths each of their lives took or whatever combined. So like if they made a path, then it shows that path, and it shows their other paths, like, and it might look like they just warped or whatever, but that is their lives or whatever. You should be able to cycle through the individual lives, and for like it should work for everything."
 
+**277.** "Okay, when it comes to looking at tags, you can only see the tags while you're knelt down and actually holding the tag in your hand. And then if you move or anything else, then you get up and you lose the tag and stuff like that. Bro,"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
