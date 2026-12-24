@@ -11,7 +11,7 @@ await E(`monsters().forEach(m=>{m.pos=[900,terrainH(900,0),0];m.ai=null});hunter
   ${touch ? `TOUCH=true;DEV='touch';document.body.classList.add('touch');buildTouch();` : ''}0`);
 await g.tick(3, 1 / 20); await g.shot(tag + '-folded');
 /* the drawing gets ready by itself while it is in the hand */
-let n = 0; for (; n < 400 && await E(`MAPT.wc!==G.worldCode`); n++) await E(`for(let i=0;i<4;i++)mapTick();0`); ok(n < 400, 'the sheet is drawn while you carry it'); 
+let n = 0; for (; n < 400 && await E(`MAPT.wc!==mapKey()`); n++) await E(`for(let i=0;i<4;i++)mapTick();0`); ok(n < 400, 'the sheet is drawn while you carry it'); 
 ok(await E(`(()=>{const it=mapDraw();let m=0,t;do{t=performance.now();var r=it.next();m=Math.max(m,performance.now()-t)}while(!r.done);window.__sl=Math.round(m);return m<250})()`), `in small slices (longest ${await E('window.__sl')} ms on this machine)`);
 if (touch) { await E(`{const b=TB.use.getBoundingClientRect(),o=t=>TB.use.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:5,pointerType:'touch',clientX:b.x+b.width/2,clientY:b.y+b.height/2}));o('pointerdown');fwd(1);o('pointerup');fwd(25)}0`); ok(await E('mapUp(G.me)'), 'the touch button opens it') }
 else { await E(`useDown();fwd(1);useUp();fwd(25);0`); ok(await E('mapUp(G.me)'), 'a click opens it') }

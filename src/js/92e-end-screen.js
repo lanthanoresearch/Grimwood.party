@@ -26,7 +26,7 @@ function endOpen(R, hist) {
   const rows = $('tbl').querySelectorAll('.rw');
   EN.L.forEach((q, i) => {
     const b = rows[i]; if (!b) return; q.row = b; b.insertAdjacentHTML('afterbegin', '<i class="eng">' + enGlyph(q) + '</i>');
-    endLight(b, i); b.onclick = () => endTap(i);
+    endLight(b, i); b.onclick = () => endPick(i);   // (a row goes there at once, with a finger too)
   });
   const K = $('enK'); K.textContent = ''; EN.lead = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); EN.lead.setAttribute('class', 'enj'); EN.lead.append(document.createElementNS('http://www.w3.org/2000/svg', 'path')); K.append(EN.lead);
   for (const q of EN.L) {
