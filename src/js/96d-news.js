@@ -6,12 +6,14 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-24z', date: '2026-12-24', title: 'Flares', items: [
-    'Everybody has a flare gun, beside whatever else they carry: three shots, white and very bright, high over the trees. Show your friends where you are, or where to go. The monster sees it too.',
-    'Everybody starts with a hand flare. Strike it and it burns red for a minute: carry it, drop it or throw it.',
-    'Flare gun shells and more flares lie in the woods. Shells fill the gun up to three.',
-    'Keys 1 and 2, a button of their own on a touch screen, or hold d-pad up or left on a controller.',
-    'Setting up a game: the flare gun can be left out.'
+  {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
+    'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
+    'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',
+    'Everybody has a flare gun: three shots, very bright, high over the trees. The monster sees them too.',
+    'Everybody starts with a hand flare. It burns red for a minute: carry it, drop it or throw it.',
+    'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
+    'Heat goggles, an old helmet, gloves and boots, and a heat decoy you set up yourself.',
+    'A rifle is carried across the body and no longer cuts through arms or legs.'
   ]},
   {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
     'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
