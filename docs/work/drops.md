@@ -10,6 +10,11 @@ Verbatim words: docs/OWNER_REQUESTS.md, message 227. Goes with rescue.md (159) a
 - Its wash bends the trees and drives smoke, rain and leaves. The host decides its path from the seed and the clock, so every page sees the same.
 - The monster hears and sees it as well: a drop draws both sides. It cannot be brought down.
 
+## 1b. All of them at once, in any order (message 228)
+- Every job of the night stands there from the start, each with its own smoke and light. No order, nothing that appears only after another.
+- Taking what is there does not put its signal out. Putting it out is a thing of its own (a few seconds at the lamp): then smoke and beam stop for
+  everybody. Leave them all burning and you no longer know which place is done; or split up, forget the signals and be quick.
+
 ## 2. Packages are carried
 - A drop is a real case (fuel, generator parts, fuses, radio, medical), taken up with both hands or on the shoulder. Somebody has to carry it.
 - One slows a person a little. Each more slows them much: about 0.9, 0.7, 0.5, 0.35 of the speed, no sprint from two on, louder steps, less breath. With hands
