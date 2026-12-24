@@ -342,25 +342,26 @@ function wilRun(g, an, from, w, hot) {
 }
 /* when nobody has seen a kind for a while it wanders in again, out of sight, near where people are */
 function wilArrive(E, dt) {
-  const T = G.t, H = E.filter(e => !e.mon); if (!H.length) return;
+  /* near somebody who is really playing, the creature too (it startles them); near a helper only when nobody else is out */
+  const T = G.t, P = E.filter(e => !e.ai), H = P.length ? P : E.filter(e => !e.mon); if (!H.length) return;
   const i = WIL.ev++ % WILS.length, k = WILS[i].k, g = WIL.g[i]; if (T < WIL.arr[i]) return;
-  if (g) { let d = 1e9; const S = wilStop(g, wilClock(g, T)); for (const h of H) d = min(d, hypot(h.pos[0] - S.x, h.pos[2] - S.z)); if (d < (k == 'deer' ? 150 : 90) || T - g.t < 30) return }
+  if (g) { let d = 1e9; const S = wilStop(g, wilClock(g, T)); for (const h of H) d = min(d, hypot(h.pos[0] - S.x, h.pos[2] - S.z)); if (d < (k == 'deer' ? 105 : 75) || T - g.t < 30) return }
   const h = H[floor(random() * H.length)], v = hypot(h.vel[0], h.vel[2]), a0 = v > .5 ? atan2(h.vel[0], h.vel[2]) : random() * TAU, C = wilCast(i);
-  const [r0, r1, keep] = k == 'deer' ? [78, 118, 66] : k == 'fox' ? [42, 60, 38] : k == 'rabbit' ? [20, 38, 17] : [26, 70, 25];
+  const [r0, r1, keep] = k == 'deer' ? [46, 82, 42] : k == 'fox' ? [32, 52, 29] : k == 'rabbit' ? [20, 38, 17] : [26, 70, 25];
   WIL.arr[i] = T + 3;
   for (let q = 0; q < 6; q++) {
     let x, z;
     if (k == 'coon') { let b = null, bd = 1e9; for (const r of REGL) if (r.S || r.t == 'camp') { const d = hypot(r.x - h.pos[0], r.z - h.pos[2]); if (d < bd) { bd = d; b = r } } if (!b || bd > 130) return; const a = random() * TAU, l = 10 + random() * 5; x = b.x + sin(a) * l; z = b.z + cos(a) * l }
-    else { const a = a0 + (random() - .5) * (v > .5 ? 2.2 : 6.2), l = lerp(r0, r1, random()); x = h.pos[0] + sin(a) * l; z = h.pos[2] + cos(a) * l }
+    else { const a = a0 + (random() - .5) * (v > .5 ? 2.2 : 6.2), l = lerp(r0, r1, random()) + (h.mon ? 14 : 0); x = h.pos[0] + sin(a) * l; z = h.pos[2] + cos(a) * l }
     x = wilQ(x); z = wilQ(z);
     if (!wilOk(x, z, .7) || rimDist(x, z) > -40) continue;
     let ok = true; const y = terrainH(x, z) + .6;
-    for (const e of E) { const d = hypot(e.pos[0] - x, e.pos[2] - z); if (d < (e.mon ? 60 : keep) || (!e.mon && k != 'rabbit' && d < 100 && los([e.pos[0], e.pos[1] + 1.6, e.pos[2]], [x, y, z]))) { ok = false; break } }
+    for (const e of E) { const d = hypot(e.pos[0] - x, e.pos[2] - z); if (d < (e.mon ? e.ai ? 60 : max(48, keep) : keep) || (!(e.mon && e.ai) && k != 'rabbit' && d < 100 && los([e.pos[0], e.pos[1] + 1.6, e.pos[2]], [x, y, z]))) { ok = false; break } }
     if (!ok) continue;
     const X = []; C.forEach((c, b) => { for (let m = 0; m < 14; m++) { const e = b * 2.4 + m * .9, l = b ? 2.6 + m * .35 : 0, u = x + sin(e) * l, w = z + cos(e) * l; if (wilOk(u, w, .5) && !X.some((p, j) => !(j & 1) && hypot(p / 10 - u, X[j + 1] / 10 - w) < 1.9)) { X.push(round(u * 10), round(w * 10)); return } } });
     /* the fox crosses in front of them; deer drift past, not straight at them */
     const to = atan2(h.pos[0] - x, h.pos[2] - z), d = to + (k == 'fox' ? .62 : k == 'deer' ? .75 : 1.2) * (random() < .5 ? 1 : -1);
-    WIL.arr[i] = T + (k == 'deer' ? 80 + random() * 80 : k == 'fox' ? 110 + random() * 120 : k == 'rabbit' ? 45 + random() * 70 : 60 + random() * 60);
+    WIL.arr[i] = T + (k == 'deer' ? 60 + random() * 80 : k == 'fox' ? 70 + random() * 100 : k == 'rabbit' ? 45 + random() * 70 : 60 + random() * 60);
     return wilSay(i, {n: (g ? g.n : 0) + 1, t: r2(T), x: X, d: round(wrapA(d) * 100), m: k == 'deer' || k == 'fox' ? 2 : 0, dl: 0, tf: 0, D: 0, w: -1});
   }
 }
