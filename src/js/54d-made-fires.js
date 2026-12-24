@@ -286,8 +286,11 @@ function madeFireMeshes() {
   const c = []; for (let i = 0; i <= 12; i++) { const a = -2.2 + i / 12 * 4.4; c.push([.012 + cos(a) * .0155 - .008, .0385, sin(a) * .019]) } k.tube(c, c.map((_, i) => i == 0 || i == 12 ? .0022 : .0034), 6, D, {ur: 1, cap: D});
   k.tube([[-.020, .0350, -.012], [-.021, .0400, -.004], [-.019, .0405, .005], [-.021, .0355, .013]], [.0030, .0085, .0080, .0025], 5, L.ROCK, {ur: 1, cap: L.ROCK});
   const r = rng(88); for (let i = 0; i < 9; i++) { const x = -.022 + r() * .044, y = .018 + r() * .006, a = (r() - .5) * .9, l = .014 + r() * .020; k.tube([[x, y, .050], [x + a * l * .5, y + .004, .052 + l * .6], [x + a * l, y + .002 - r() * .010, .052 + l]], [.0014, .0012, .0004], 3, 29, {ur: 1}) }
-  const m = new Mesh(), R = 16, q = rng(71), V = []; for (let i = 0; i < R; i++) V.push(.33 + q() * .13);
-  const rim = (j, w) => (t, a) => 1 + w * (V[((round(a / TAU * R) + j) % R + R) % R] - .395) / .065; m.tube([[0, -.05, 0], [0, .003, 0], [0, .012, 0]], [.60, .52, .30], R, L.DIRT, {ur: 1, cap: L.DIRT, flare: rim(5, .20)}); m.tube([[0, -.03, 0], [0, .008, 0], [0, .022, 0], [0, .030, 0]], [.40, .37, .24, .05], R, D, {ur: 1, cap: D, flare: rim(0, .26)});
+  const m = new Mesh(), R = 40, q = rng(71), V = []; for (let i = 0; i < 6; i++) V.push(q() * TAU);
+  const rim = w => (t, a) => 1 + w * (sin(a * 2 + V[0]) * .5 + sin(a * 3 + V[1]) * .45 + sin(a * 5 + V[2]) * .4 + sin(a * 9 + V[3]) * .28 + sin(a * 14 + V[4]) * .2);
+  m.tube([[0, -.03, 0], [0, .004, 0], [0, .012, 0], [0, .024, 0], [0, .030, 0]], [.42, .40, .34, .22, .05], R, D, {ur: 1, cap: D, flare: rim(.20)});
+  /* its edge is not a line: crumbs of coal and clods of black earth lie round it */
+  for (let i = 0; i < 34; i++) { const a = q() * TAU, o = .34 + q() * q() * .28, z = .010 + q() * .024; box(m, [cos(a) * o, .004, sin(a) * o], [z, .006 + q() * .006, z * (.5 + q() * .5)], rotYXZ(q() * 3, (q() - .5) * .3, (q() - .5) * .3), D) }
   for (let i = 0; i < 6; i++) { const a = i * 1.05 + q() * .5, o = .30 + q() * .08, l = .12 + q() * .10; m.tube([[cos(a) * o, .028, sin(a) * o], [cos(a + .2) * (o - l), .045, sin(a + .2) * (o - l)]], [.018 + q() * .008, .012], 6, i % 3 ? D : L.DEAD, {ur: 1, cap: D}) }
   for (let i = 0; i < 14; i++) { const a = q() * TAU, o = q() * .24, z = .012 + q() * .016; box(m, [cos(a) * o, .030, sin(a) * o], [z, z * .7, z * .8], rotYXZ(q() * 3, q(), q()), i % 4 ? D : 24) }
   for (let i = 0; i < 6; i++) { const a = q() * TAU, o = .06 + q() * .22, w = .03 + q() * .03; m.tube([[cos(a) * o, .010, sin(a) * o], [cos(a) * o, .031 - o * .03, sin(a) * o]], [w, w * .5], 7, 20, {ur: 1, cap: 20}) }

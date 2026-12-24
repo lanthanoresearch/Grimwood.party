@@ -61,7 +61,7 @@ function burnStep(dt) {
 /* the creature: it flinches, turns away and roars, and its fur smoulders on for a moment */
 function burnMon(m, k, dt) {
   if (k) {
-    m.brx = (m.brx || 0) + dt; m.brn = min(3, max(m.brn || 0, 1.4) + dt); m.life -= BRN.mon * k * dt; m.hitT = G.t; m.slow = max(m.slow || 0, .5);
+    m.brx = (m.brx || 0) + dt; m.brn = min(3, max(m.brn || 0, 1.4) + dt); m.life -= BRN.mon * k * dt; m.chr = min(.45, (m.chr || 0) + dt * .06); m.hitT = G.t; m.slow = max(m.slow || 0, .5);
     if (!(m.brT > G.t)) { m.brT = G.t + 1.3; m.stag = max(m.stag || 0, .5); m.pain = (m.pain || 0) + 8; emit('snd', {n: 'growl', p: m.pos, id: m.id}); emit('snd', {n: 'hiss', p: m.pos, v: .6}); if (m.ai) { const f = flamesNow().reduce((a, f) => !a || dist2(f.p, m.pos) < dist2(a.p, m.pos) ? f : a, null); m.ai.dz = G.t + .6; m.ai.dy = atan2(m.pos[0] - f.p[0] + 1e-3, m.pos[2] - f.p[2]) } }
   } else { m.brx = 0; if (m.brn) { m.brn = (m.wd || 0) > .5 || m.wsw ? 0 : max(0, m.brn - dt); m.life -= BRN.mon * .35 * dt } }
 }
@@ -100,9 +100,11 @@ function burnDraw(cam, LC, parts, dt, flame) {
     const d = dist(e.pos, cam); if (d > 160) continue; const own = e === CAMV.hide, Z = e.mon ? 1.9 : 1, k = e.brk_ = damp(e.brk_ || 0, on ? smooth(0, 1.2, e.brn) : 0, 6, dt);
     const P = [[W.pel, .30], [W.knL, .23], [W.knR, .22], [W.che && mix3(W.pel, W.che, .7), .30], [W.elL, .18], [W.elR, .19], [W.shL, .18], [W.shR, .16]].filter(q => q[0]);
     if (k > .03) {
-      P.forEach(([p, s], i) => { if (own && i > 2 && i != 4 && i != 5 || d > 40 && i > 3) return; const j = .7 + .3 * sin(T0 * (3 + i * .7) + e.id * 2 + i * 1.9), n = norm([cam[0] - p[0], 0, cam[2] - p[2]]); flame(madd(p, n, e.mon ? .36 : own ? 0 : i < 4 ? .14 : .07), s * Z * k * j * (own ? .5 : 1), e.id * 13 + i + 700) });
+      P.forEach(([p, s], i) => { if (own && i > 2 && i != 4 && i != 5 || d > 40 && i > 3) return; const j = .7 + .3 * sin(T0 * (3 + i * .7) + e.id * 2 + i * 1.9), n = norm([cam[0] - p[0], 0, cam[2] - p[2]]); const q = madd(p, n, e.mon ? .52 : own ? 0 : i < 4 ? .14 : .07), z = s * Z * k * j * (own ? .5 : 1); q[1] -= z * .25; flame(q, z, e.id * 13 + i + 700);
+        /* two more tongues beside it, so that cloth burns along its length and not like a candle */
+        if (d < 25 && !own) { const l = [n[2], 0, -n[0]]; for (const g of [-1, 1]) flame(add(madd(q, l, g * z * .33), [0, g * z * .22, 0]), z * (.62 + .16 * sin(T0 * 4 + g * 2 + i)), e.id * 13 + i * 2 + 760 + g) } });
       /* through your own eyes: they lick up at the lower edge of the view */
-      if (own) for (const s of [-1, 1, .2]) { const r = CAMV.rt, u = CAMV.up, f = cross(u, r); flame(add(madd(cam, f, .62), add(mul(r, s * (.34 + .05 * sin(T0 * 2.3 + s))), mul(u, -.37 + .04 * sin(T0 * 5 + s * 4)))), .16 * k, 731 + s * 10) }
+      if (own) for (const s of [-1, 1, .25]) { const r = CAMV.rt, u = CAMV.up, f = cross(u, r); flame(add(madd(cam, f, .62), add(mul(r, s * (.36 + .05 * sin(T0 * 2.3 + s))), mul(u, -.60 + .05 * sin(T0 * 5 + s * 4)))), .27 * k, 731 + s * 10) }
       const F = flick(e.id + 700) * k * Z; LC.push({p: add(W.pel, [0, .5, 0]), c: [9 * F, 3.5 * F, F], r: 18, i: e.id * 13 + 699});
     }
     if (d < 60 && random() < dt * (on ? 16 : 7 * smooth(0, 7, e.brS_ - T0))) { const p = P[floor(random() * P.length)][0]; if (!(own && p[1] > W.pel[1] + .2)) part({p: add(p, [random() * .16 - .08, .12, random() * .16 - .08]), v: [WX.wd[0] * .4, .8 + random() * .5, WX.wd[1] * .4], life: 2.2, s: .09 * Z, gr: .4, t: 3, c: [.03, .028, .027, on ? .42 : .24]}) }

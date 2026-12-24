@@ -40,7 +40,7 @@ void main(){
 
 const furFS = () => `in vec3 vP,vN,vR,vNr;in vec4 vQ,vM,vA,vL,vU;in vec2 vE;out vec4 o;
 uniform vec3 uPal[16];uniform int uKind;uniform vec4 uShL,uCut,uPart,uLand,uSee[3];uniform vec2 uMth;/* the lips' height and half their width */
-uniform float uOnly,uSh,uBlood,uEye,uHide,uFem,uAge,uBeard,uUnder,uEyeX,uRw,uLess;/* (uRw: how rain-soaked) */uniform sampler2D uHairT;
+uniform float uOnly,uSh,uBlood,uEye,uHide,uFem,uAge,uBeard,uUnder,uEyeX,uRw,uLess,uChr/* singed (54e) */;/* (uRw: how rain-soaked) */uniform sampler2D uHairT;
 #define EDGE_K 2.6/* (as in the people's shader) */
 ${LIT}${GLN}
  const float PI=3.14159265;
@@ -115,7 +115,7 @@ void main(){
       polished band right round the head */
    if(M!=30)T=normalize(T+Nn*((rid-.5)*.62+(t.r-.6)*.5));}/* (each card's own run shaded it as a block of its own: the stair-steps on a bob or a ponytail) */
   /* (the monster's matted locks: a dull sheen tinted by the hair, 19m-monster-shader.js; a clean head of hair's white glint lit them into tan shavings under a torch) */
-  if(uRw>.004){/* soaked by the rain: strands stick together, dark, with a wet gleam */A*=1.-.5*uRw;}
+  A*=1.-.93*smoothstep(.12,.8,uChr);if(uRw>.004){/* soaked by the rain: strands stick together, dark, with a wet gleam */A*=1.-.5*uRw;}
   vec3 c=M==30?lit(vP,normalize(Nn+normalize(uCam-vP)*.7),Nn,A,.75,occ,.3,.02)+mSheen(vP,T,Nn,A,occ):hairLit(vP,T,Nn,A,occ,(M==21?.12:.62)*(1.+1.2*uRw));/* (locks lit half toward the eye: thin hair lets light through, a lock turned from a torch went black as a hole) */
   o=vec4(c,hairA);
 #elif defined(MASK)
@@ -150,7 +150,7 @@ void main(){
 #endif
   vec3 hc=brw?uPal[6]*.8:uPal[6];vec3 A=hc*(bea?(.8+.2*n)*(.72+.56*cl):.5+.7*n)*mix(bea?.84:.45,1.05,h)*(.9+.2*v3(a*.13+3.));
   A=mix(A,vec3(.33,.32,.31)*(.6+.6*n),step(1.-smoothstep(.35,1.,uAge)*.85,fract(ln*31.)));
-  A*=1.-.45*uRw;
+  A*=(1.-.45*uRw)*(1.-.93*smoothstep(.12,.8,uChr));
   vec3 Nn=normalize(vN);vec3 T=normalize(qrot(vQ,g));T=normalize(T-Nn*dot(T,Nn)*.6);
   /* every hair a little its own way: one shared direction lit a whole half moustache in one flat band of a lamp's colour */
   T=normalize(T+qrot(vQ,(vec3(v3(a*.5),v3(a*.5+4.),v3(a*.5+9.))-.5)*.9*smoothstep(.0013,.0004,px)));
@@ -220,6 +220,6 @@ function withFur(P, K, e, body, part = e.part || [0, 0, 0, 0]) {
   if (K && K.fr !== F) { K.fr = F; if (K.LU) setU(F, K.LU); if (K.heat) setU(F, K.heat); setU(F, {uVP: K.vp, uSh: 0, uHairT: T(HAIRT, 11)}) }
   gl.vertexAttrib4f(5, 0, 0, 0, 0); gl.vertexAttrib4f(9, 0, 0, 0, 0);
   const k = dqOf(e.rig.B, min(BN, e.rig.B.length >> 4));
-  setU(F, {uQ: _dq, uK: k, uHide: K.hide || 0, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uPart: part, uHs: e.rig.hs || 1, uRw: K.LU ? wxBody(e) : 0});
+  setU(F, {uQ: _dq, uK: k, uHide: K.hide || 0, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uPart: part, uHs: e.rig.hs || 1, uRw: K.LU ? wxBody(e) : 0, uChr: e.chr || 0});
   try { body(F) } finally { gl.useProgram(P.p) }
 }

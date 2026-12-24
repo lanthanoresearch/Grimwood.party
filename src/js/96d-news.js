@@ -8,7 +8,8 @@
 const NEWS = [
   {id: '2026-12-24zk', date: '2026-12-24', title: 'Make your own fire', items: [
     'New on the belt: a fire kit, good for three fires. Take a branch in your hand, hold Use, and you have a fire to warm up at and light torches with. More branches keep it burning.',
-    'The monster sees a new fire from far away and comes to look. Light one and be somewhere else.'
+    'The monster sees a new fire from far away and comes to look. Light one and be somewhere else.',
+    'Step into a fire and you burn. Lie down and roll to put it out.'
   ]},
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
     'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
