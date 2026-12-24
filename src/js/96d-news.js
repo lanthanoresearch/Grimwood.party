@@ -7,6 +7,7 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
+    'Fixed: on many phones the map at the end of a night froze the whole page. Play again and Leave answer at once now, while the map is still being drawn.',
     'Keep hurting your own people when it clearly is no accident, and they turn on you and beat you down. One stray blow or shot is forgiven, and so is a lot more while the monster is close.',
     'Hitting with a gun is a real strike with the butt, both hands on it. Nothing you swing goes through your own head any more.',
     'Click LanTHANZero on the main menu to see more games: Ballpit.Party and VisualSuffering.Party.'
