@@ -45,7 +45,7 @@ step 600 build node scripts/build.mjs                       # also refuses dupli
 for f in server social chat; do [ ! -f server/$f.js ] || node --check server/$f.js || { echo "  FAIL  server/$f.js does not parse"; touch "$log/failed"; }; done
 NODE="test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
   test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-show-stats test-body-stats test-body-sim test-wildlife test-wildlife-small test-wildlife-senses test-ai-rivers test-ai-logs \
-  test-outfit-fit test-leave-server test-leave-node test-leave-lie test-death-lie test-settle test-water test-banks test-climb-crooked test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-crossings \
+  test-outfit-fit test-wear-layers test-wear-pairs test-leave-server test-leave-node test-leave-lie test-death-lie test-settle test-water test-banks test-climb-crooked test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-crossings \
   test-log-cam test-weather test-darkness test-own-hands test-end-night test-shaders-node test-mode-rules test-public-clock test-amounts"
 WEB="smoke test-sounds test-resume test-back test-share test-dialogs test-away-back test-pad-pause test-modes test-modes-live test-cust-still test-cust-points test-leave-ui test-side-setup test-end-ui test-stats-feel test-push-quiet \
   shots-hosts test-lobby-host test-join-ways"

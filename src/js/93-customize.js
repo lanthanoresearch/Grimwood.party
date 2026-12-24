@@ -102,6 +102,8 @@ function setAp(next, keys) {
   /* the body changed and the feats did not: start again from the feats you chose, and take back only what this body does not get */
   let want = wantFeats();
   if (FEATK.some(k => next[k] !== old[k])) want = featsOf(next); else Object.assign(next, want);
+  /* what cannot be worn with the thing just picked comes off, and says so (39j) */
+  const off = wearSettle(next, Object.keys(next).filter(k => next[k] !== old[k])); if (off.length) toast(wearOffSay(off));
   if (performance.now() - CUST.pushT > 650) { CUST.undo.push(was); if (CUST.undo.length > 60) CUST.undo.shift() }
   CUST.pushT = performance.now();
   ownAp(next, want);

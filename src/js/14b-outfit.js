@@ -225,6 +225,29 @@ function* obFem(o) {
   o.fn = D;
 }
 
+/* A garment's light, far mesh is made on a coarse level of the body, whose triangles are a hand wide. Taken whole or not at
+   all they left a vest without its straps and with a hem like torn teeth, and notches in a jacket: the shirt showed in all of
+   them from some way off (owner message 168). So every coarse triangle that reaches into the garment is taken, and each of
+   its corners outside goes to the nearest point of the edge the fine garment has. T: thickness per body vertex (0: not
+   covered); the corners stay vertices of the body, with its bones and shapes */
+function snapEdge(F, tris, T) {
+  const {at, to} = covEdges(F), P = F.P, N = F.N, E = [], go = new Map(), out = [];
+  for (let i = 0; i < F.nv; i++) if (T[i] > 0) for (let q = at[i]; q < at[i + 1]; q++) if (!(T[to[q]] > 0)) { E.push(i); break }
+  const edge = i => {
+    let b = go.get(i); if (b != null) return b; let w = 1e9; b = -1;
+    for (const j of E) { const d = ((P[j * 3] - P[i * 3]) ** 2 + (P[j * 3 + 1] - P[i * 3 + 1]) ** 2 + (P[j * 3 + 2] - P[i * 3 + 2]) ** 2) * (3 - 2 * (N[j * 3] * N[i * 3] + N[j * 3 + 1] * N[i * 3 + 1] + N[j * 3 + 2] * N[i * 3 + 2])); if (d < w) { w = d; b = j } }
+    go.set(i, b); return b;
+  };
+  /* is the cloth there, by the body point nearest? (a triangle right across a neckline or an arm hole is not taken) */
+  const g = garGrid(F, P, i => F.head[i] < .6 || P[i * 3 + 1] < 1.55, .03), there = (a, b, c) => { const L = garNear(g, [0, 1, 2].map(k => (P[a * 3 + k] + P[b * 3 + k] + P[c * 3 + k]) / 3), 1)[0]; return !!L && T[L[1]] > 0 };
+  for (let t = 0; t < tris.length; t += 3) {
+    let a = tris[t], b = tris[t + 1], c = tris[t + 2]; const n = (T[a] > 0) + (T[b] > 0) + (T[c] > 0); if (!n) continue;
+    if (n < 3) { if (!(T[a] > 0)) a = edge(a); if (!(T[b] > 0)) b = edge(b); if (!(T[c] > 0)) c = edge(c); if (a < 0 || b < 0 || c < 0 || a == b || b == c || a == c || !there(a, b, c)) continue }
+    out.push(a, b, c);
+  }
+  return out;
+}
+
 /* ---------- a layer made of the body's own surface ----------
    sel(i): the cloth's thickness over body vertex i (0 = not covered). opt: mat, fold (drape amplitude), hem (a
    skirt: test(i) picks the bottom edge, len, flare), open (hangs loose all round: 14d-cover),  tip(i) (how loose: sways), rim (thickness of open edges) */
@@ -241,6 +264,7 @@ function* bodyLayer(o, F, tris, sel, opt) {
     map[i] = obV(o, madd(p, n, T[i]), n, w, b, i, mat, opt.tip ? opt.tip(i) : 0, opt.vr ? opt.vr(i) : 0, 0, 0, F.u8[i * 44 + 15] / 127); o.cv.add(map[i]); return map[i];
   };
   for (let i = 0; i < nv; i++) { if ((i & 2047) == 0 && outLate()) yield; T[i] = sel(i) }
+  if (opt.far) { tris = snapEdge(F, tris, T); if (outLate()) yield }
   /* what it covers: the body it is made on, and what its hanging hem hangs over */
   const hm = opt.hem; let y0 = 9; if (hm) for (let i = 0; i < nv; i++) if (T[i] > 0 && hm.test(i)) y0 = min(y0, FP[i * 3 + 1]);
   for (let i = 0; i < nv; i++) {
@@ -407,7 +431,8 @@ function* bodyLayer(o, F, tris, sel, opt) {
       }
       { const mb = o.mB && o.mB.get(map[i]), mx = o.mX.get(map[i]); if (mb) o.mB.set(o.mat.length, mb); if (mx) o.mX.set(o.mat.length, mx) }   // the shape changes of the edge it is sewn to, all the way down
       /* it goes with the edge it is sewn to, and falls from there over the thighs, as one piece of cloth (13b-hang) */
-      o.hg.set(o.mat.length, [...sub(q, p), f]); o.bl.set(o.mat.length, 0);
+      if (hem.len > .04) o.hg.set(o.mat.length, [...sub(q, p), f]);   // (a vest's turned-up edge is too short to hang: a raised thigh flicked it out)
+      o.bl.set(o.mat.length, 0);
       c.push(obV(o, q, norm([h[0], hem.flare * .7, h[2]]), w, b, i, mat, min(1, (opt.tip ? opt.tip(i) : 0) + f * (hem.loose ?? .5)), 0, 0, f)); if (j < R) o.cv.add(c[c.length - 1]);
     }
     cols.set(i, c); return c;
@@ -656,13 +681,15 @@ function boxOf(F, E) {
   if (E.box) return E.box;
   const R = Float32Array.from(E.R), NA = E.NA, top = min(E.NY - 2, round((1.33 - E.y0) / E.dy));
   for (let j = top; j >= 0; j--) for (let q = 0; q < NA; q++) { const a = q / NA * TAU, lean = (E.cz[j + 1] - E.cz[j]) * cos(a); R[j * NA + q] = max(R[j * NA + q], R[(j + 1) * NA + q] + lean - .02 * E.dy) }
+  /* and up from the hips it comes in slowly too: a hem at the widest of the hips, on cloth that followed the waist, stood out like a lip */
+  for (let j = max(1, round((.915 - E.y0) / E.dy)); j <= top; j++) for (let q = 0; q < NA; q++) { const lean = (E.cz[j - 1] - E.cz[j]) * cos(q / NA * TAU); R[j * NA + q] = max(R[j * NA + q], R[(j - 1) * NA + q] + lean - .22 * E.dy) }
   return E.box = {...E, R};
 }
 
 /* ---------- a whole outfit ---------- */
 function* outfitGen(A, fine) {
   const F = OUTF.F || (yield* humFactsG()); if (!F) return {n: 0};
-  const L = HUM.lods[fine ? 0 : 2], tris = HUM.cpu.idx.subarray(L[0], L[0] + L[1]), o = obNew(), ol = A.ol | 0;
+  const ol = A.ol | 0, L = HUM.lods[fine ? 0 : ol == 7 ? 1 : 2]/* (a vest's straps are narrower than the coarse level's triangles) */, tris = HUM.cpu.idx.subarray(L[0], L[0] + L[1]), o = obNew(), far = !fine;
   const torso = i => F.hand[i] < .05 && F.head[i] < .5;
   const sleeve = (i, to) => F.arm[i] < .5 || F.aT[i] < to;
   /* the jacket painted on the body, and all of the neck's foot (its own open collar left holes at the collarbones) */
@@ -695,13 +722,13 @@ function* outfitGen(A, fine) {
     const face = i => y(i) > 1.54 && y(i) < 1.745 && abs(F.P[i * 3]) < .066 && (nz(i) > .2 || F.P[i * 3 + 2] > .03);
     const crown = i => !(A.hat | 0) && (F.head[i] > .5 || F.neck[i] > .3) && y(i) > 1.5 && !face(i) && F.hand[i] < .1;
     const cov = i => (jac(i) || (A.hat | 0) && y(i) > 1.4 && y(i) < 1.535 || F.fJ[i] > -.006 || F.fP[i] > -.006 || F.neck[i] > .5) && F.hand[i] < (F.fJ[i] > -.004 ? .6 : .1) && (F.head[i] < .3 || y(i) < 1.535) && F.fB[i] < .004;
-    yield* bodyLayer(o, F, tris, i => cov(i) ? .008 : crown(i) ? .014 : 0, {mat: 17, smooth: 4, rim: .3});
+    yield* bodyLayer(o, F, tris, i => cov(i) ? .008 : crown(i) ? .014 : 0, {mat: 17, smooth: 4, rim: .3, far});
     yield* ghillieStrips(o, F, tris, i => cov(i) || crown(i), fine ? 1500 : 420, 9137,
       !A.sc ? null : p => { const a = atan2(p[0], p[2]); return p[1] > 1.41 && p[1] < 1.64 && hypot(p[0], p[2]) < .23 || p[1] > 1.06 && p[1] < 1.5 && (abs(a - .46) < .33 || abs(a + PI - .46) < .33) });
   } else if (ol == 3 || ol == 4 || ol == 5) {/* hunting jacket, rain shell, wool coat: sleeves, the body hanging off the envelope, down over the seat */
     const t = ol == 5 ? .015 : ol == 3 ? .012 : .013, mat = ol == 3 ? 18 : ol == 4 ? 16 : 19, cut = ol == 5 ? .9 : .925;
     yield* bodyLayer(o, F, tris, i => (jac(i) && y(i) > cut - .01 || seat(cut)(i)) && F.hand[i] < .6 && F.head[i] < .5 ? t + .003 * F.arm[i] : 0,
-      {mat, smooth: ol == 5 ? 8 : 6, fold: ol == 4 ? .004 : .0025, rim: .25, vr: cuff, env: ER, envK: coatK,
+      {mat, far, smooth: ol == 5 ? 8 : 6, fold: ol == 4 ? .004 : .0025, rim: .25, vr: cuff, env: ER, envK: coatK,
         hem: {test: bottom(cut + .06), y: cut, len: ol == 5 ? .27 : ol == 3 ? .075 : .065, flare: ol == 5 ? .1 : .04, rows: ol == 5 ? 6 : 2, loose: ol == 5 ? .3 : .08, ease: t + .002}});
     yield;
     if (!A.sc) col(mat, ol == 5 ? .036 : .024, ol == 5 ? .045 : .02, t + .003, ol == 5 ? .008 : .006);
@@ -714,7 +741,7 @@ function* outfitGen(A, fine) {
   } else if (ol == 7) {/* hi-vis vest: straps over the shoulders, deep arm holes, a V neck, hanging loose off the chest */
     const zz = i => F.P[i * 3 + 2], ax = i => abs(F.P[i * 3]), vneck = i => zz(i) > .0 ? y(i) > 1.335 + ax(i) * 2 : y(i) > 1.455 && ax(i) < .075;
     yield* bodyLayer(o, F, tris, i => (F.arm[i] < .26 || y(i) > 1.28 && ax(i) < .165 && F.arm[i] < .8) && F.hand[i] < .01 && F.head[i] < .3 && F.neck[i] < .5 && y(i) > .945 && !vneck(i) ? .01 : 0,
-      {mat: 20, smooth: 8, rim: .4, open: 1, kind: i => y(i) > 1.4 ? 5 : 0, env: boxOf(F, ER), box: 1, envK: i => smooth(1.46, 1.36, y(i)) * (1 - smooth(.12, .26, F.arm[i])) * smooth(.175, .15, ax(i) - (y(i) < 1.28 ? 9 : 0)), envT: 1.3,
+      {mat: 20, far, smooth: 8, rim: .4, open: 1, kind: i => y(i) > 1.4 ? 5 : 6, env: boxOf(F, ER), box: 1, envK: i => smooth(1.46, 1.36, y(i)) * (1 - smooth(.12, .26, F.arm[i])) * smooth(.175, .15, ax(i) - (y(i) < 1.28 ? 9 : 0)), envT: 1.3,
         hem: {test: bottom(1.0), y: .95, len: .03, flare: .02, rows: 1, loose: .06, ease: .015}});
   }
   yield;

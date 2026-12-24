@@ -55,3 +55,16 @@ Do these in this order; 1 and 2 may go live alone.
 4. **No grey choices with a riddle.** Things are in lists, one thing picked in each list; picking another one in the list takes the first one off, and that is plain to see. Where two lists meet (mask and goggles) the later pick takes the
    other off, its picture goes back to None at once and a short line says so ("Hockey mask off"). Nothing is ever greyed out without the reason next to it; better: nothing is greyed out. This replaces "greyed" in gear-rules.md.
 5. Every hat is in Head, every face thing in Face, and so on: one place for each kind, nothing twice, nothing in the wrong list.
+
+## Where it stands (stream/face-wear)
+- **Woman's shape**: `FEM_SHAPE` in 12b-build-shape.js (chest, waist, hips, shoulders, arms), added to the woman's morph when the body is loaded, so every garment is fitted to it. Contact sheets: `scripts/wear-pics.mjs`.
+- **The vest with the shirt showing through it**: it was the light mesh drawn beyond 6 to 9 m. Its coarse triangles were taken whole or not at all, so from there a vest had no straps and a hem like torn teeth, and a jacket had notches.
+  Now each coarse triangle at the edge is drawn to the edge the near one has (14b `snapEdge`). Also: with a deep breath the shirt went further to the side than the vest (13-charshader uBr), the vest's hem flicked out over a raised thigh,
+  and a slim person's forearms or the hands stood out through a cape and a poncho (13b `sleeve`). `scripts/test-wear-layers.mjs` measures the shirt through every outer layer: near and far, ten bodies, eight poses (`all`), or poses taken from the game (`real=dir`).
+- **What cannot be worn together**: `ONE_OR_OTHER` in 39j-one-or-other.js, the later choice stays, the other comes off and a line says so ("Hockey mask off"). Old saved people the same. Random people wear colours that go together (`COLOUR_SETS`). Test: test-wear-pairs.mjs.
+
+### For the merge with stream/gear-rules and stream/char-simple
+- gear-rules keeps both picks of a kind (ordinary and power item) and lets the night choose (39e `wornAp`). That fits message 168, so the lines about goggles and helmets in `ONE_OR_OTHER` switch themselves off once `AP0` has `fg`; only pairs of two ordinary things are then its business.
+- One line in 93-customize `setAp` calls `wearSettle` and shows the line; keep it when that file is replaced. `whyNot` and anything greyed out in the character screen go (message 168, point 4).
+- cleanAp calls `wearSettle`, randAp takes its five colours from `randColours`: keep both in the merged 10-characters.js.
+- The sections are gear-rules' own (Head: hats and the helmet; Mask: glasses, masks, goggles, scarf). On this branch goggles and the helmet are still under Kit.

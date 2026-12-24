@@ -44,11 +44,12 @@ function* covDepth(F, under, far) {
 /* a garment's cover: per vertex how far to draw the body in (tk), how far back it counts (bk), and whether it is gone
    (cut). The coarse garments are made of big triangles whose edges end a little before the fine ones': more margin */
 /* by kind (1 close-fitting, 2 hanging loose from the shoulders, 3 a coat's skirt or a loose vest, 4 the neck in a
-   scarf, 5 a vest's straps, lying flat on the shoulders): the margin inside an opening, the
+   scarf, 5 a vest's straps, lying flat on the shoulders, 6 the rest of a vest: the shirt under it goes on a hand's breadth in from the arm
+   holes and the hem, and what is further in is gone): the margin inside an opening, the
    tuck, and how far back it counts (the body, the arms). The loose ones can be looked up into as far as they go, so
    nothing is cut there: but an arm flung up under a poncho moves far from where the cloth hangs, so it counts far back (a
    coat's skirt lies on the thighs whatever they do, 13b-hang) */
-const COV_M = [0, .16, 9, 9, 9, 9], COV_K = [0, .022, .03, .022, .01, .002], COV_D = [[0, 0], [.075, .04], [.18, .18], [.1, .1], [.05, .04], [.05, .04]];
+const COV_M = [0, .16, 9, 9, 9, 9, .1], COV_K = [0, .022, .03, .022, .01, .002, .022], COV_D = [[0, 0], [.075, .04], [.18, .18], [.1, .1], [.05, .04], [.05, .04], [.1, .1]];
 function* coverGen(F, under, fine) {
   const D = yield* covDepth(F, under, .3), nv = F.nv, tk = new Uint8Array(nv), bk = new Uint8Array(nv), cut = new Uint8Array(nv), s = fine ? 0 : .03;
   for (let i = 0; i < nv; i++) {

@@ -24,7 +24,7 @@ export async function wearLab({quality = 'low'} = {}) {
     window.__hair=A=>{const L=hairLook(A);if(L.hs<2&&!L.bd)return null;window.__card=null;HAIRC_.done.delete(L.key);const o=furSkin;furSkin=()=>({va:null,n:0});try{hairFor(A)}finally{furSkin=o}return window.__card};
     window.__keep={};
     /* the coat, the hat and the cut body of one look are the same for many looks */
-    window.__lookK=ap=>{const k=[outfitKey(ap),kitKey(ap),hasHeadKit(ap)?1:0].join('|');let L=__keep[k];if(!L)L=__keep[k]=__look(ap,1);return L};0`);
+    window.__lookK=(ap,fine=1)=>{const k=[outfitKey(ap),kitKey(ap),hasHeadKit(ap)?1:0,fine].join('|');let L=__keep[k];if(!L)L=__keep[k]=__look(ap,fine);return L};0`);
   const HU = await g.E('({u8:HUM.cpu.vtx,mor:HUM.cpu.mor,n:HUM.nv,idx:HUM.cpu.idx,lods:HUM.lods,FCz:FC.z,FCy:FC.y,F:HUMF,NECK:HUMNECK})'), HG = await g.E('({H:HANG,J:HJ,hand:[handEnd("L"),handEnd("R")]})');
   const poseC = new Map();
   const lab = {
@@ -35,11 +35,11 @@ export async function wearLab({quality = 'low'} = {}) {
       const k = name + [ap.h, ap.b, ap.sx, ap.str].join(); if (poseC.has(k)) return poseC.get(k);
       const [pre, each, n] = POSES[name], B = await g.E(`__pose(${JSON.stringify(ap)},${JSON.stringify(pre)},${JSON.stringify(each)},${n})`); poseC.set(k, B); return B;
     },
-    /* the pieces of a look at rest: [{n: which, u8, mor, ix, two: sheet seen from both sides}] */
-    async pieces(ap, {raw = false} = {}) {
-      const J = JSON.stringify(ap), L = await g.E(`__lookK(${J})`), H = await g.E(`__hair(${J})`), P = [];
+    /* the pieces of a look at rest (far: as drawn beyond a few metres): [{n: which, u8, mor, ix, two: sheet seen from both sides}] */
+    async pieces(ap, {raw = false, far = false} = {}) {
+      const J = JSON.stringify(ap), L = await g.E(`__lookK(${J},${far ? 0 : 1})`), H = await g.E(`__hair(${J})`), P = [];
       const split = (m, what) => { const by = {}; for (let t = 0; t < m.idx.length; t += 3) { const w = what(m.u8, m.idx[t]); (by[w] = by[w] || []).push(m.idx[t], m.idx[t + 1], m.idx[t + 2]) } for (const w in by) P.push({n: w, u8: m.u8, mor: m.mor, ix: Uint32Array.from(by[w])}) };
-      const [i0, ni] = L.c ? L.lods[1] : HU.lods[1]; P.push({n: 'body', u8: HU.u8, mor: HU.mor, ix: Uint32Array.from((L.c ? L.c.ix : HU.idx).subarray(i0, i0 + ni)), cov: L.c && L.c.V, lods: 1});
+      const [i0, ni] = (L.c ? L.lods : HU.lods)[far ? 2 : 1]; P.push({n: 'body', u8: HU.u8, mor: HU.mor, ix: Uint32Array.from((L.c ? L.c.ix : HU.idx).subarray(i0, i0 + ni)), cov: L.c && L.c.V, lods: 1});
       if (L.o) split(L.o, (u, v) => { const m = u[v * 44 + 16]; return m == 22 || m == 23 ? 'scarf' : m == 17 && u[v * 44 + 18] > 0 && u[v * 44 + 41] + u[v * 44 + 40] > 0 ? 'strips' : 'coat' });
       if (L.k) split(L.k, (u, v) => { const m = u[v * 44 + 16], y = new DataView(u.buffer, u.byteOffset).getFloat32(v * 44 + 4, true);
         return m == 1 ? 'hood' : [5, 6].includes(m) || m >= 50 ? 'hat' : m == 25 || m == 26 || m == 27 ? 'cloth' : (m == 11 || m == 12) && [5, 6, 8].includes(ap.f) && y < 1.735 ? 'glasses' : ap.f == 2 || ap.f == 3 || ap.f == 7 ? (ap.hat && y > 1.742 && ![12, 13, 14].includes(m) ? 'hat' : 'mask') : 'hat' });
@@ -68,8 +68,8 @@ export async function wearLab({quality = 'low'} = {}) {
       return p.out = u8;
     },
     /* a piece in a pose: P positions, N the way it faces, O the way out */
-    async posed(ps, B, ap) {
-      const mw = await morphW(g, ap), W0 = {w: [0, 0, 0, 0, 0]}, hang = hangOf(HG, null);
+    async posed(ps, B, ap, bre = 0) {
+      const mw = {...await morphW(g, ap), bre}, W0 = {w: [0, 0, 0, 0, 0]}, hang = hangOf(HG, null);
       return ps.map(p => {
         const n = p.u8.length / 44, m = {u8: p.u8, mor: p.mor, n, lods: p.lods}, w = p.n == 'hair' || p.n == 'beard' ? W0 : mw; let tuck = null;
         if (p.cov) { tuck = new Float32Array(n); for (let i = 0; i < n; i++) tuck[i] = p.cov[i * 4] / 255 * .04 }

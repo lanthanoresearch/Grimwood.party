@@ -28,7 +28,9 @@ void main(){
  if(uKind==0){float Me=cM.x*255.;if(Me>.5&&Me<1.5)p.z-=.0022*smoothstep(.15,.8,max(uBlink*.8,uFace>.5?uEx.y:0.));
   else if(Me>3.5&&Me<4.5)p.z+=(.0006+.0055*clamp(cF.y,0.,1.))*smoothstep(.55,1.,uBlink);}
  /* a breath: the ribs widen and rise, under everything worn alike (16c-breath) */
- if(uBr>0.){float bw=smoothstep(1.02,1.2,cP.y)*smoothstep(1.46,1.33,cP.y)*smoothstep(.23,.16,abs(cP.x))*uBr;p+=vec3(cP.x*5.,.3,.25+.75*smoothstep(-.03,.09,cP.z))*bw;}
+ /* (as much as the trunk carries of a point, not by how far out it is: cloth lies further out than the shirt under it, went
+    less far to the side, and the shirt came up through a vest's flanks with every deep breath) */
+ if(uBr>0.){float bw=smoothstep(1.02,1.2,cP.y)*smoothstep(1.46,1.33,cP.y)*dot(cW,vec4(lessThan(cI,uvec4(5u))))*uBr;p+=vec3(clamp(cP.x*5.,-.8,.8),.3,.25+.75*smoothstep(-.03,.09,cP.z))*bw;}
  vec3 n=cN.xyz;
  /* a belly turns towards the ground below its middle and up above it (12b-build-shape) */
  if(uMorph.y>0.&&uKind<2&&uFace<.5/* (a near person's own shape brings its own normals, 16b) */){float v=(cP.y-${BELLY.y.toFixed(3)})/${BELLY.s.toFixed(3)};n.y+=uMorph.y*${BELLY_TIP.toFixed(3)}*v*exp(-v*v)*max(n.z,0.)*smoothstep(.215,.05,abs(cP.x))*(uKind==1?cM.w:1.);n=normalize(n);}

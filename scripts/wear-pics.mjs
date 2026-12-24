@@ -1,6 +1,6 @@
 // Quick pictures of what people wear, without a browser: a contact sheet drawn by the software renderer, each piece in its own
 // plain colour, so an edge that is not clean or a piece that comes through another is seen at once.
-// Usage: node scripts/wear-pics.mjs out.png "hat:4,f:9@man@stand@35;..." [cols=4] [w=300] [h=300] [y=1.62] [px=900] [q=low]
+// Usage: node scripts/wear-pics.mjs out.png "hat:4,f:9@man@stand@35;..." [cols=4] [w=300] [h=300] [y=1.62] [px=900] [q=low] [far=1: as drawn beyond a few metres]
 //   each: look @ body (lib-cloth BODIES) @ pose (lib-wear POSES) @ which side (degrees: 0 front, 90 their left) [@ from above, degrees] [@ height looked at] [@ pixels a metre]
 import {wearLab, BODIES} from './lib-wear.mjs';
 import {camera, frame, draw, png} from './lib-body-raster.mjs';
@@ -9,7 +9,7 @@ const lab = await wearLab({quality: arg('q', 'low')}), L = process.argv[3].split
 const COL = {body: [214, 170, 140], coat: [96, 140, 82], strips: [120, 110, 60], scarf: [190, 58, 50], hat: [84, 96, 150], hood: [170, 110, 60], cloth: [196, 180, 140], mask: [150, 150, 160], glasses: [40, 40, 44], hair: [110, 72, 44], beard: [70, 46, 30]};
 for (let i = 0; i < L.length; i++) {
   const [look, bn = 'man', pose = 'stand', yaw = 35, up = 5, cy = arg('y', 1.62), px = arg('px', 900)] = L[i].split('@').map(s => s === '' ? undefined : s), B = BODIES.find(b => b[0] == bn)[1];
-  const ap = await lab.ap(B, Object.fromEntries(look.split(',').filter(Boolean).map(x => x.split(':').map((v, i) => i ? +v : v)))), ps = await lab.pieces(ap), M = await lab.pose(pose, ap), S = await lab.posed(ps, M, ap);
+  const ap = await lab.ap(B, Object.fromEntries(look.split(',').filter(Boolean).map(x => x.split(':').map((v, i) => i ? +v : v)))), ps = await lab.pieces(ap, {far: !!arg('far', 0)}), M = await lab.pose(pose, ap), S = await lab.posed(ps, M, ap);
   const a = yaw * Math.PI / 180, e = up * Math.PI / 180, D = [-Math.sin(a) * Math.cos(e), -Math.sin(e), -Math.cos(a) * Math.cos(e)], at = [0, 1, 2].map(k => M[4 * 16 + k] * 0 + M[4 * 16 + 4 + k] * +cy + M[4 * 16 + 8 + k] * .02 + M[4 * 16 + 12 + k]), C = camera(D, at, W, H, +px), F = frame(W, H);
   S.forEach((p, n) => { const cov = p.cov, bias = cov ? new Float32Array(p.P.length / 3).map((_, i) => cov[i * 4 + 1] / 255 * .2) : p.n == 'scarf' ? new Float32Array(p.P.length / 3).fill(-.03) : null; draw(F, C, p.P, p.ix, n, {bias}) });
   const X = i % cols * W, Y = Math.floor(i / cols) * H, Lt = [0, 1, 2].map(k => -.55 * C.R[k] + .5 * C.U[k] - .67 * D[k]);
