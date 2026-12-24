@@ -18,13 +18,15 @@ await p.addInitScript(() => { window.__T = 1; window.__NOAUDIO = 1; try { localS
 await p.goto('file://' + resolve('index.html')); await p.waitForFunction(() => window.__E, null, {timeout: 600000}); await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s), J = s => E(s).then(JSON.parse);
 await E(`Net.tr=()=>{};if(!$('warn').hidden)$('warn').hidden=true;0`);
+/* (on a phone the parts of the setup fold: test-parts looks at that; here they are all open) */
+await E(`setupArt();for(const k of PART_ORDER)partOpen[k]=1;partFold();0`);
 /* no movement while measuring */
 await p.addStyleTag({content: '*,*::before,*::after{animation:none!important;transition:none!important}'});
 const SIZES = [[844, 390], [844, 340], [740, 340], [740, 300], [667, 331], [568, 270], [932, 430], [390, 844], [360, 640], [820, 1180], [1180, 820], [1280, 720], [1920, 1080], [2560, 1440]].filter(s => !only || only.split(',').includes(s.join('x')));
 /* every control inside `root`: scrolled to, is it what a finger lands on, near its top and near its bottom? */
 const AUDIT = root => J(`(() => { const bad = [], R = $('${root}'); let n = 0;
   const see = e => e.getBoundingClientRect().width && !e.closest('[hidden]') && getComputedStyle(e).visibility != 'hidden';
-  for (const e of R.querySelectorAll('button,input,select')) { if (!see(e)) continue; n++;
+  for (const e of R.querySelectorAll('button:not(.osh:disabled),input,select')) { if (!see(e)) continue; n++;
     e.scrollIntoView({block: 'nearest', inline: 'nearest'}); const r = e.getBoundingClientRect(), w = e.id || (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 24);
     for (const k of [.2, .8]) { const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * k); if (!t || !(t === e || e.contains(t) || t.contains(e))) { bad.push(w + ' ' + [r.left | 0, r.top | 0, r.width | 0, r.height | 0] + ' under ' + (t ? t.id || t.className : 'nothing')); break } }
     if (r.right > innerWidth + 1 || r.left < -1) bad.push(w + ' off the side'); if (r.height < 39.5 || r.width < 39.5) bad.push(w + ' too small to hit: ' + (r.width | 0) + 'x' + (r.height | 0)) }
@@ -32,7 +34,7 @@ const AUDIT = root => J(`(() => { const bad = [], R = $('${root}'); let n = 0;
   const T = document.createTreeWalker(R, NodeFilter.SHOW_TEXT), D = document.createRange();
   while (T.nextNode()) { const t = T.currentNode, e = t.parentElement; if (!t.textContent.trim() || !see(e) || e.closest('svg')) continue; const f = parseFloat(getComputedStyle(e).fontSize), s = t.textContent.trim().slice(0, 24);
     if (f && f < 12) bad.push('"' + s + '" is ' + f + 'px'); if (!f) continue;
-    const box = e.closest('.tl>button,.tog,.advb,.f,.mown,.big,.sm,.osec'); if (!box || getComputedStyle(e).textOverflow == 'ellipsis' || getComputedStyle(e).webkitLineClamp != 'none') continue;
+    const box = e.closest('.tl>button,.tog,.advb,.f,.mown,.big,.sm,.osec'); if (!box || getComputedStyle(box).display == 'contents' || getComputedStyle(e).textOverflow == 'ellipsis' || getComputedStyle(e).webkitLineClamp != 'none') continue;
     D.selectNodeContents(t); const r = D.getBoundingClientRect(), q = box.getBoundingClientRect(); if (r.left < q.left - .5 || r.right > q.right + .5 || r.top < q.top - 2 || r.bottom > q.bottom + 2) bad.push('"' + s + '" runs out of its box by ' + Math.max(q.left - r.left, r.right - q.right, r.bottom - q.bottom).toFixed(1));
     /* (and clear of the frame of the chosen one, 2px wide: not cramped against it) */
     else if (box.matches('.tl>button') && parseFloat(getComputedStyle(e).opacity) && Math.min(r.left - q.left, q.right - r.right) < (box.closest('.sym,.pic') && !box.closest('#roleRow') ? 5 : 3.4)) bad.push('"' + s + '" is ' + Math.min(r.left - q.left, q.right - r.right).toFixed(1) + 'px from the edge of its button') }

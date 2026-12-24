@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24o', date: '2026-12-24', title: 'Set it up your way', items: [
+    'Setting up a game is easier to read: every part is its own card that says what you chose. On a phone, tap one to open it.',
+    'No monster, one, two or three of them. And it never sleeps longer than half the night.'
+  ]},
   {id: '2026-12-24n', date: '2026-12-24', title: 'Pick your night', items: [
     'Escape: choose how far away the flares are, from near to the very edge of the woods.',
     'Storm and rain are two different nights now: rain falls soft and steady, a storm has close lightning, thunder and gusts that drive the rain sideways.',

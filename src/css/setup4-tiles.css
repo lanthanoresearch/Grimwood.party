@@ -101,9 +101,7 @@
 @container osec (min-width:430px) and (max-width:489px){#sGoals{--n:4}}
 @container osec (min-width:600px){
  #sMode small{display:block}#sMode>button{padding:10px 4px 9px}
- #mapsec>.f:not([hidden]){grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px}
- #mapsec>.mapd{margin:-5px 0 0 108px}
- .mown{margin-left:108px}.mown>.f>span{min-width:76px;white-space:nowrap}
+ .mown>.f>span{min-width:76px;white-space:nowrap}
 }
 @container osec (min-width:780px){#sLen{--n:10;gap:5px}#sLen>button{font-size:14px}}
 /* (a narrow column: three kinds of weather, then two wider ones) */
@@ -134,7 +132,7 @@
  .monr>#wakeRow{grid-column:1/-1;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:none;gap:12px}
 }
 @container osec (min-width:780px){
- .monr{grid-template-columns:minmax(0,4fr) minmax(0,3.6fr) minmax(0,5fr)}
+ .monr{grid-template-columns:minmax(0,4fr) minmax(0,3.6fr) minmax(0,5.4fr)}
  .monr>#wakeRow{grid-column:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px}
 }
 @container osec (min-width:520px){#lobby:not(.solo) .monr{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}

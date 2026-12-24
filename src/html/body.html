@@ -104,9 +104,10 @@
   </div>
   <!-- the main options; everything else is under Advanced options (#adv) -->
   <div id="hostOnly" class="lopts">
-   <section class="osec" id="mapsec"><h3>The game</h3>
-    <p class="rohint" id="roHint" hidden>The host chooses. You see it as it changes.</p>
-    <div class="f" id="modeRow"><span>Mode</span><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Do what it takes</small></button></div></div>
+   <!-- every part is a card of its own: its heading says what is chosen in it, and folds it on a phone (94h-setup-parts; owner message 217) -->
+   <p class="rohint" id="roHint" hidden>The host chooses. You see it as it changes.</p>
+   <section class="osec" id="modesec"><h3>Mode</h3>
+    <div class="f" id="modeRow"><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Do what it takes</small></button></div></div>
     <!-- what the mode is, and the one choice that belongs to it (94b-modes-ui shows the row that applies) -->
     <div class="mown" id="ownBox"><p class="mapd" id="modeD"></p>
     <div class="f" id="lenRow"><span>How long</span><div class="seg lens" id="sLen" role="group" aria-label="How long"><button data-v="2">2 min</button><button data-v="5">5 min</button><button data-v="10">10 min</button><button data-v="15">15 min</button><button data-v="20">20 min</button><button data-v="25">25 min</button><button data-v="30">30 min</button><button data-v="45">45 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button></div></div>
@@ -114,13 +115,15 @@
     <div class="f" id="goalRow" hidden><span>Objectives</span><div class="seg own" id="sGoals" role="group" aria-label="How many objectives"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button></div></div>
     <div class="f" id="flareRow" hidden><span>The flares</span><div class="seg own" id="sFlares" role="group" aria-label="How far away the flares are"><button data-v="1">Near<small></small></button><button data-v="2">Normal<small></small></button><button data-v="3">Far<small></small></button><button data-v="4">Very far<small></small></button></div></div>
     </div>
-    <div class="f" id="mapRow"><span>Map</span><div class="seg maps" id="sMap" role="group" aria-label="Map"><button data-v="0">Deep Forest</button><button data-v="1">Woodland</button><button data-v="2">Meadows</button><button data-v="3">Mixed</button><button data-v="4">Farmland</button></div></div>
+   </section>
+   <section class="osec" id="mapsec"><h3>Map</h3>
+    <div class="f" id="mapRow"><div class="seg maps" id="sMap" role="group" aria-label="Map"><button data-v="0">Deep Forest</button><button data-v="1">Woodland</button><button data-v="2">Meadows</button><button data-v="3">Mixed</button><button data-v="4">Farmland</button></div></div>
     <p class="mapd" id="mapD"></p>
     <!-- one amount for everything, or Custom: each its own (Advanced options), remembered while another one is chosen -->
     <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x">Custom</button></div></div>
    </section>
-   <section class="osec" id="psec"><h3>Who plays</h3>
-    <div class="f"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
+   <section class="osec" id="psec"><h3>People</h3>
+    <div class="f" id="maxRow"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
     <button class="tog" id="tFill"><span>Fill empty places with bots<small>A game full of bots cannot be joined</small></span><i></i></button>
    </section>
    <!-- how many monsters there are, who plays them and when they wake; how strong they are is under Advanced options (#advMon) -->
@@ -130,9 +133,11 @@
     <div class="f" id="whoRow"><span id="whoL">Who plays it</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
     <div class="f" id="wakeRow"><span>It wakes<small id="wakeH" hidden>In the first half</small></span><div class="seg" id="sWake" role="group" aria-label="When it wakes"><button data-v="0">At once</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button></div></div>
     </div>
+    <!-- its strength and its power: what they are now, and the way to them -->
+    <button class="sm mstr" id="bMonAdv" aria-haspopup="dialog"><span>Strength and power</span><small id="monStr"></small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button>
    </section>
-   <section class="osec" id="gsec"><h3>Your game</h3>
-    <div id="visRow" class="f"><span>Who can join</span><div class="seg" id="sVis"><button data-v="1">Anyone<small>Listed in Open games</small></button><button data-v="0">Code only<small>Only people you tell</small></button></div></div>
+   <section class="osec" id="gsec"><h3>Who can join</h3>
+    <div id="visRow" class="f"><div class="seg" id="sVis" role="group" aria-label="Who can join"><button data-v="1">Anyone<small>Listed in Open games</small></button><button data-v="0">Code only<small>Only people you tell</small></button></div></div>
     <button class="tog" id="tLate"><span>Let people join mid-game</span><i></i></button>
     <p class="osd" id="lateWhy" hidden></p>
    </section>

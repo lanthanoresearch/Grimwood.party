@@ -106,7 +106,7 @@ function tileUp(g, A) {
   }
 }
 function setupArt() {
-  if (setupArt.on) return; setupArt.on = 1;
+  if (setupArt.on) return; setupArt.on = 1; partHeads();   // (94h-setup-parts)
   const L = setupArt.L = setupArtList(), M = setupMarks();
   { const a = $('amts').querySelector('.amtw'); if (!a) $('amts').insertAdjacentHTML('afterbegin', '<div class="f amth" aria-hidden="true"><span></span><div class="amtw">' + AMT_N.map(n => '<span>' + n + '</span>').join('') + '</div></div>') }   // the words of the five amounts once, over their columns
   for (const g of document.querySelectorAll('#hostOnly .seg,#advO .seg,#roleRow .seg,#psec .seg')) {
