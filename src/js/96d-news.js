@@ -26,6 +26,10 @@ const NEWS = [
     'If it gets up on a silo, the roof caves in and everybody on it goes down with it.',
     'It no longer hangs about at the edge of the trees when it can see you. Guns and pain still keep it off for a while.'
   ]},
+  {id: '2026-12-24zd', date: '2026-12-24', title: 'Dressed to be seen', items: [
+    'Your person looks as good on the main menu, the character screen and profiles as in the woods: no hands or legs through coats and cloaks, however you turn them.',
+    'The page with more games looks like the other pages now.'
+  ]},
   {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
     'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
     'If they carry a light you want, a short press asks for it.',

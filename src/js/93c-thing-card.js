@@ -61,7 +61,7 @@ function wornOnly(f) {
   return cleanAp(a);
 }
 function clothPic(f, ap) {
-  if (!kitHas(wornAp(ap))) { kitPump(6); return null }
+  if (!dressed(wornAp(ap))) { kitPump(6); return null }
   return portDraw(ap, {close: f, w: 88, h: 66, ex: 2.4});
 }
 /* o: w, h, dpr: another size (scripts/bake-thing-pics.mjs) */

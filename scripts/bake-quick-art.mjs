@@ -59,7 +59,7 @@ drawChars=(P,VP,f,LU,cam,ents)=>{_ch(P,VP,f,LU,cam,ents);if(!LU||!__P)return;con
   for(const q of __P.props||[])L.push({m:q.m,p:add(mix3(W.haL,W.haR,.5),[0,q.up||0,0]),q:[0,.38,0,.92],s:q.s});
   if(!L.length)return;gl.useProgram(PR.st.p);setU(PR.st,LU);setU(PR.st,{uMoss:.25,uCh:[0,0,0,0],uMs:0,uFR:0,uTreeS:0,uBend:0});iN=0;for(const q of L)push(...q.p,1,q.q,...(q.s||[1,1,1]),.4);
   gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,iN*IF),gl.DYNAMIC_DRAW);L.forEach((q,i)=>drawI(q.m=='rock1'?MS.rock[1][0]:MS[q.m],i,1))};
-portPerson=(ap,yaw)=>{const P=__P,e=mkHunter0({id:9990,ap:cleanAp(ap),name:''});e.lt=null;e.nvg=e.helm=null;e.tool=P.tool?{id:9002,k:P.tool,ammo:0}:null;
+portPerson=(ap,yaw=0)=>{const P=__P,e=mkHunter0({id:9990,ap:cleanAp(ap),name:''});e.lt=null;e.nvg=e.helm=null;e.tool=P.tool?{id:9002,k:P.tool,ammo:0}:null;
   e.yaw=yaw;e.look=yaw+(P.look||0);e.pitch=P.pitch??-.02;e.crouch=!!P.cr;e.aim=P.aim?1:0;refreshHold(e);e.seed=1;e.rig.ph=0;
   const v=P.run||0,n=80+(P.at||0);e.vel=[sin(yaw)*v,0,cos(yaw)*v];for(let i=n;i>=0;i--){e.pos=[-e.vel[0]*i/60,0,-e.vel[2]*i/60];e.rig.update(e,1/60,()=>0)}window.__ent=e;return e};0`);
 

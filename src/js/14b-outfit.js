@@ -646,7 +646,9 @@ function* outfitGen(A, fine) {
   const nape = i => A.sc && F.P[i * 3 + 1] > 1.515 && F.P[i * 3 + 2] < -.015 && abs(F.P[i * 3]) < .075;
   const jac = i => !nape(i) && (F.fJ[i] > -.004 || F.P[i * 3 + 1] > 1.36 && F.P[i * 3 + 1] < (hypot(F.P[i * 3], F.P[i * 3 + 2] - .01) > .08 ? 1.56 : 1.5));
   const y = i => F.P[i * 3 + 1], nz = i => F.N[i * 3 + 2];
-  const bottom = (yy) => i => y(i) < yy && F.arm[i] < .3;
+  /* (the coarse body's triangles are three times as long: their open edge ends higher up in places, and where it was not
+     taken for the hem the coat had no skirt there, a slit up the back and the side, seen on everyone some way off) */
+  const bottom = yy => { const to = yy + (fine ? 0 : .08); return i => y(i) < to && F.arm[i] < .3 };
   /* (with a scarf on there is no collar or bound neckline: the scarf lies there, and in a bent neck they came up through it) */
   const col = (mat, hh, back, off, th) => neckBand(o, F, {E: ER, yAt: a => lerp(topC(a), min(topC(a), 1.5) + back * .6, (1 - cos(a)) * .5), hh, th: th || .006, off, mat, from: .55, to: TAU - .55, puff: a => .06 * sin(a * 5), nb: yy => clamp((yy - 1.44) / .1) * .8, seg: 48});
   const cuff = i => F.arm[i] > .5 ? .5 + .5 * F.aT[i] : 0;   // vr: where along the sleeve (the shader's cuffs)
@@ -711,7 +713,7 @@ function* outfitGen(A, fine) {
   yield;
   const cov = yield* coverGen(F, o.under, fine), r = obPack(o); r.cov = cov; return r;
 }
-/* the outfit to draw: the fine one near the camera once built (asked for here), else the light one */
+/* the outfit to draw: the fine one near the camera once built (asked for here), else the light one (near 2: the fine one or none) */
 function outfitFor(A, near) {
   if (!hasOutfit(A) || !HUM || !HUM.cpu) return null;
   const k = outfitKey(A), sync = KITQ.now || window.__T && !window.__KITLAZY;
@@ -721,6 +723,7 @@ function outfitFor(A, near) {
     if (m) return m;
     if (sync) return build(OUTF.near, 1);
     if (!OUTF.jobs.has(k + 'n')) OUTF.jobs.set(k + 'n', {A: {...A}, k, fine: 1});
+    if (near == 2) return null;
   }
   const f = OUTF.far.get(k);
   if (f) return f;
@@ -745,7 +748,8 @@ function outfitPump(ms) {
     const i = OUTF.pre++, A = OUT_ALL[i >> 1], fine = i & 1, k = outfitKey(A);
     if (!(fine ? OUTF.near : OUTF.far).has(k)) OUTF.jobs.set(k + (fine ? 'n' : 'f'), {A, k, fine});
   }
-  const order = [...OUTF.jobs].sort((a, b) => (b[1].first | 0) - (a[1].first | 0));
+  /* first of all the one somebody waits for to be shown in it (14d dressed) */
+  const pr = j => j.fine && j.k === OUTF.ask && KITQ.fr - OUTF.askT < 3 ? 2 : j.first | 0, order = [...OUTF.jobs].sort((a, b) => pr(b[1]) - pr(a[1]));
   for (const [jk, j] of order) {
     const C = j.fine ? OUTF.near : OUTF.far;
     if (C.has(j.k)) { OUTF.jobs.delete(jk); continue }
