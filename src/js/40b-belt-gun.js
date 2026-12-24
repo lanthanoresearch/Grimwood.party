@@ -104,7 +104,9 @@ function mgDread(m, A, H, set) {
     if (fresh) { emit('snd', {n: 'mhurt', p: m.pos, id: m.id}); A.sel = 0 }
     if (A.mode != 'flee' || fresh) set('flee', {hurt: 0, fa: atan2(m.pos[0] - o.pos[0], m.pos[2] - o.pos[2]), pt: null});
     A.rest = max(A.rest, loud ? 34 : 18);
-  } else if (A.dread > G.t && A.mode == 'flee' && A.mt > 8 && dist2(A.dreadP, m.pos) < DREAD.keep * 2) A.mt = 1; /* not far enough yet */
+  } else if (A.dread > G.t && dist2(A.dreadP, m.pos) < DREAD.keep * 2) {/* not far enough yet */
+    if (A.mode != 'flee') set('flee', {fa: atan2(m.pos[0] - A.dreadP[0], m.pos[2] - A.dreadP[2]), pt: null}); else if (A.mt > 8) A.mt = 1;
+  }
   /* those who stand beside the gun are as good as out of reach */
   if (A.dread > G.t) for (const h of H) if (dist2(h.pos, A.dreadP) < 22) aiBad(A, 'h' + h.id, 4);
   return A.dread > G.t;

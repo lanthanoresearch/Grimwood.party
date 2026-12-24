@@ -11,6 +11,7 @@ const THPIC = {v: '0eb11e', w: 144, h: 108, cols: 8, of: [
   'gl0', 'gl1', 'gl2', 'gl3', 'sh0', 'sh1', 'sh2', 'sh3',
   'torch', 'flashlight', 'stick', 'rock', 'revolver', 'shotgun', 'decoy', 'tq', 'med',
   'hair0', 'hair1', 'hair2', 'hair3', 'hair4', 'hair5', 'hair6', 'hair7', 'hair8', 'hair9', 'beard0', 'beard1', 'beard2', 'beard3',
+  'knife', 'bat', 'machete', 'bar', 'spear', 'fork', 'axe',
 ]};
 /* which of them shows choice i of field f ('' for none at all: a plain sign) */
 function picKeyOf(f, i) {
@@ -25,7 +26,7 @@ const THWORD = {
   hat: ['None', 'Beanie', 'Cap', 'Hood', 'Wide brim', 'Trapper', 'Hard hat', 'Bucket', 'Backwards'], sg: ['None', '', 'Helmet', ''],
   f: ['Bare', 'Bandana', 'Hockey', 'Gas mask', 'Balaclava', 'Glasses', 'Shades', 'Dust', 'Outlaw', 'Sack'], fg: ['None', 'Night', 'Heat'], sc: ['None', 'Scarf'],
   top: ['Work', 'Flannel', 'Sweater', 'Camo'], ol: ['Nothing', 'Poncho', 'Ghillie', 'Hunting', 'Rain shell', 'Wool coat', 'Cloak', 'Hi-vis'], op: ['None', 'Ghillie', 'Cloak'],
-  gl: ['Bare', 'Work', 'Wool', 'Fingerless'], sh: ['Work', 'Runners', 'Hiking', 'Barefoot'], st: ['Torch', 'Nothing', 'Stick', 'Rock', 'Flashlight', 'Revolver', 'Shotgun', 'Decoy'],
+  gl: ['Bare', 'Work', 'Wool', 'Fingerless'], sh: ['Work', 'Runners', 'Hiking', 'Barefoot'], st: ['Torch', 'Nothing', 'Stick', 'Rock', 'Flashlight', 'Revolver', 'Shotgun', 'Decoy', 'Knife', 'Bat', 'Machete', 'Crowbar', 'Spear', 'Pitchfork', 'Axe'],
   hp: ['None', 'Revolver', 'Shotgun', 'Decoy'], so: ['Nothing', 'Tourniquet', 'First aid'], bp: ['None', 'First aid'], beard: ['None', 'Moustache', 'Beard', 'Long'],
 };
 const NONE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M6.7 17.3 17.3 6.7"/></svg>';

@@ -19,7 +19,7 @@ function amtUp(o) {
 /* the groups: which kinds are in each, how many of the group are in the woods at Normal, and what more of it is made of
    (weights). A kind that is not here is nobody's: it stays as it was put */
 const AMT_G = {
-  nw: {n: 16, k: {bar: 3, axe: 3, fork: 2.5, revolver: 1.6, shotgun: 1.5}},
+  nw: {n: 19, k: {bar: 2.4, axe: 2.6, fork: 1.8, knife: 2.2, machete: 1.8, bat: 2, spear: 1.2, revolver: 1.6, shotgun: 1.5}},
   na: {n: 12, k: {rounds: 1.2, shells: 1}},
   nm: {n: 13, k: {tq: 1, med: 1}},
   ng: {n: 6, k: {decoy: 5, helm: 4, nvg: .6, thg: .5}},

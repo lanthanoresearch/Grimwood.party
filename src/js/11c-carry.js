@@ -8,7 +8,7 @@
 const CARRY_UP = .20, CARRY_DN = .42;
 Rig.prototype.carryStep = function (e, dt, yaw, first) {
   const C = this.cy || (this.cy = {k: e.aim ? 1 : 0, x: [0, 0], z: [0, 0], y: [0, 0]});
-  const v = e.vel || [0, 0, 0], fv = v[0] * sin(yaw) + v[2] * cos(yaw), W = {rock: .5, revolver: .55, stick: .8, bar: 1, axe: 1.15, fork: 1.15, shotgun: 1.1}[C.kd = e.tool && e.tool.k] || .8;
+  const v = e.vel || [0, 0, 0], fv = v[0] * sin(yaw) + v[2] * cos(yaw), W = {rock: .5, revolver: .55, stick: .8, bar: 1, axe: 1.15, fork: 1.15, spear: 1.15, machete: .9, knife: .55, bat: 1, shotgun: 1.1}[C.kd = e.tool && e.tool.k] || .8;
   if (first || !(dt > 0) || C.yaw == null) { C.yaw = yaw; C.fv = fv; C.vy = v[1]; C.x = [0, 0]; C.z = [0, 0]; C.y = [0, 0]; C.k = e.aim ? 1 : 0; return C }
   C.k = clamp(C.k + (e.aim ? dt / (e.anim && e.anim.n == 'shot' ? .09 : CARRY_UP) : -dt / CARRY_DN));
   /* how the body was moved since the last frame, as pushes on a weight that hangs on a loose arm */
@@ -21,7 +21,7 @@ Rig.prototype.carryStep = function (e, dt, yaw, first) {
 /* where the hand of a carried thing is and which way the thing points: {t, grip, pole}, relaxed (nothing aimed).
    sw: this arm's swing, st: the stride's phase, two: the other hand is on it as well */
 Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
-  const {sw, st, run, walk, bob, c} = V, fat = e.fat || 0, long = k == 'shotgun', big = long || k == 'fork' || k == 'axe', w = 1 - .55 * C.k;
+  const {sw, st, run, walk, bob, c} = V, fat = e.fat || 0, long = k == 'shotgun', big = long || POKE[k] || k == 'axe', w = 1 - .55 * C.k;
   const X = C.x[0] * w, Z = C.z[0] * w, Y = C.y[0] * w, br = sin(c * 1.35), idle = (1 - walk) * w;   // (standing: breath, and the weight shifted now and then)
   const sh_ = idle * (.5 * sin(c * .41) + .5 * sin(c * .27 + 1.3)), s2 = sin(st * 2), s1 = sin(st);
   let t, g, p;
@@ -42,7 +42,7 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
     t = [t[0] + X * sg * .06, t[1] + Y * .10 + br * .004 * idle, t[2] - Z * .12];
     g = [g[0] + X * sg * .7 + sh_ * .10 - sg * s1 * walk * .07, g[1] + sw * .16 + s2 * walk * .05 + Y * .7 + sh_ * .05, g[2]];
     p = [.75, -.2, -.8];
-  } else if (k == 'revolver') {
+  } else if (k == 'revolver' || k == 'knife') {
     /* at the end of a loose arm, the barrel at the ground */
     t = [.25 + .05 * fat, -.52 + .13 * run, .03 + .12 * run + sw * (.15 + .13 * run)]; g = [.03, -.96 + .28 * run, .22 + .42 * run];
     t = [t[0] + X * sg * .08, t[1] + Y * .10 + br * .004 * idle, t[2] - Z * .14];

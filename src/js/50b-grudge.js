@@ -62,7 +62,7 @@ function madAI(e, A, I, H, dt) {
   if (!M.cry) { M.cry = 1; emit('snd', {n: 'shout', p: e.pos, id: e.id}) }
   /* empty hands: whatever lies close by and hits harder than a fist */
   if (!e.tool && !(M.no > G.t)) {
-    let b = null, bd = min(8, d); for (const i of G.items) { const q = dist2(i.p, e.pos); if (!i.fly && ['axe', 'fork', 'bar', 'stick'].includes(i.k) && q < bd) { bd = q; b = i } }
+    let b = null, bd = min(8, d); for (const i of G.items) { const q = dist2(i.p, e.pos); if (!i.fly && ['axe', 'fork', 'spear', 'machete', 'bat', 'bar', 'knife', 'stick'].includes(i.k) && q < bd) { bd = q; b = i } }
     if (b) { if (M.it != b.id) { M.it = b.id; M.itT = G.t } if (G.t - M.itT > 5) M.no = G.t + 20; else if (bd < 1.2) { A.wy = atan2(b.p[0] - e.pos[0], b.p[2] - e.pos[2]); A.wp = -.8; if (interact(e)) I.use = 1; return true } else { go(e, I, b.p, 1, .8); return true } }
   }
   const t = e.tool, gun = t && t.ammo > 0, W = WPN[t ? t.k : e.lt ? e.lt.k : 'none'], R = W.r * reachOf(e) * .82 - .12, off = abs(wrapA(A.wy - I.yaw));

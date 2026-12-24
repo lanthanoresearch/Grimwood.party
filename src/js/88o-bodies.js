@@ -66,7 +66,7 @@ function bodyPick(e, W) {
   if (!meleePick(e, W)) { const h = bodyPick(e, W); if (h) { const d = dirOf(aimYaw(e)), c = bodyMid(h), P = h.rig && h.rig.w; let at = c;
     /* where along the body it comes down: the part nearest whoever strikes */
     if (P && P.hea) { let bd = 9; const a = madd(e.pos, d, min(W.r, dist2(c, e.pos) + .1)); for (const [n, A, B] of PARTS) { if (typeof n == 'number' && !h.limb[n]) continue; const p = mix3(P[A], P[B], .6), q = dist2(p, a); if (q < bd) { bd = q; at = p } } }
-    bodyStruck(e, h, W.d * strOf(e), norm([d[0], -.4, d[2]]), [...at], k == 'axe' || k == 'fork' ? 1 : .35); return } }
+    bodyStruck(e, h, W.d * strOf(e), norm([d[0], -.4, d[2]]), [...at], EDGED[k] ? 1 : .35); return } }
   return f(e) } }
 /* a shot that meets a body on its way */
 { const f = shotPerson; shotPerson = (h, part, d, by, close) => { if (!alive(h)) { const P = h.rig.w, c = part == 'head' ? P.hea : bodyMid(h); bodyStruck(by, h, d * .6, norm(sub(c, by.pos)), [...c], 1); return } return f(h, part, d, by, close) } }

@@ -7,7 +7,7 @@
    full), a peek at a code before joining, and the list of open games. Without a server the game still
    works alone, and windows of the same browser can find each other (for testing). */
 /* the things to find, each one on or off (SET.opt.items[k] === false leaves it out of the night), in groups */
-const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolvers'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars']]],
+const ITEM_GROUPS = [['Weapons', [['shotgun', 'Shotguns'], ['revolver', 'Revolvers'], ['fork', 'Pitchforks'], ['axe', 'Axes'], ['bar', 'Crowbars'], ['machete', 'Machetes'], ['spear', 'Spears'], ['bat', 'Bats'], ['knife', 'Knives']]],
   ['Ammunition', [['rounds', 'Revolver rounds'], ['shells', 'Shotgun shells']]], ['Light', [['flash', 'Flashlights'], ['torch', 'Torches']]],
   ['Medical', [['tq', 'Tourniquets'], ['med', 'First-aid kits']]], ['Power items', [['helm', 'Helmets'], ['nvg', 'Night vision goggles'], ['thg', 'Heat vision goggles'], ['decoy', 'Heat decoys']]]];
 /* the five maps (the world is made from opt.map and opt.obj; see loadWorld in 90-menu-ui) */
@@ -32,7 +32,7 @@ const SET = (() => {
   s.opt = s.opt && typeof s.opt == 'object' ? s.opt : {};
   if (s.opt.land != null) { s.opt.obj = [0, 1, 3][s.opt.land] ?? 1; delete s.opt.land }
   s.opt = {...SET_DEF.opt, ...amtUp({...s.opt})};   // (the amounts as they were before 39c)
-  for (const [g, ks] of [['guns', ['shotgun', 'revolver']], ['heavy', ['fork', 'axe', 'bar']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
+  for (const [g, ks] of [['guns', ['shotgun', 'revolver']], ['heavy', ['fork', 'axe', 'bar', 'machete', 'spear', 'bat', 'knife']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
     if (s.opt[g] === false) { s.opt.items = {...s.opt.items}; for (const k of ks) s.opt.items[k] = false; delete s.opt[g] }
   if (!Array.isArray(s.pick)) s.pick = [];
   /* once: taking over an unnamed game used to leave "<old host>'s night" behind as this player's own typed name */

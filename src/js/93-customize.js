@@ -34,7 +34,7 @@ const LOOK_FALLBACK = [
   {k: 'pc', name: 'Trousers', group: 'legs', type: 'colour', opts: TROU, cam: 'feet'},
   {k: 'gl', name: 'Gloves', group: 'hands', type: 'gear', opts: APN.gl},
   {k: 'sh', name: 'Shoes', group: 'feet', type: 'gear', opts: APN.sh, list: [3, 0, 1, 2], cam: 'feet'},
-  {k: 'st', name: 'In your hands', group: 'held', type: 'gear', opts: APN.st, list: [1, 0, 4, 2, 3], cam: 'hands'},
+  {k: 'st', name: 'In your hands', group: 'held', type: 'gear', opts: APN.st, list: [1, 0, 4, 2, 3, 8, 9, 10, 11, 12, 13, 14], cam: 'hands'},
   {k: 'hp', name: 'Power items', group: 'held', type: 'gear', pow: 1, opts: APN.hp, cam: 'hands'},
   {k: 'so', name: 'On your belt', group: 'belt', type: 'gear', opts: APN.so, list: [0, 1], cam: 'belt'},
   {k: 'bp', name: 'Power items', group: 'belt', type: 'gear', pow: 1, opts: APN.bp, cam: 'belt'},

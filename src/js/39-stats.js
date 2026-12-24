@@ -58,7 +58,7 @@ const CARRY={
 /* item kinds in the simulation that go by another name here */
 const CARRY_OF={flash:'flashlight'};
 /* the start-kit choice in the character screen (APN.st order) */
-const START_KIT=['torch','none','stick','rock','flashlight','revolver','shotgun','decoy'];
+const START_KIT=['torch','none','stick','rock','flashlight','revolver','shotgun','decoy','knife','bat','machete','bar','spear','fork','axe'];
 const featOf=(ap,k)=>((ap||AP0)[k]??2)-2;
 /* ---------- the body: height, build and wits (docs/work/body-build.md, owner messages 105-106) ----------
    ap.h  height as the rig's scale; what counts everywhere is the TRUE height, tallOf(ap): 1 is 1.76 m (5'9"), and it

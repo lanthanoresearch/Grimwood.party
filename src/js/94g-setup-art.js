@@ -86,6 +86,10 @@ const setupMarks = () => ({sLen: ACH_IC.hourglass, sMax: ACH_IC.people, sGoals: 
 /* ---------- the things to find ---------- */
 const ITEM_ART = {
   fork: '<path d="M5 20.500 13.500 12M10.500 9c-.7 2 0 3.600 1.500 5 1.400.900 2.700.9 4.300.2M10.500 9l4.300-5M13.500 12l4.800-5.200M16.300 14.200l4.700-4.300"/>',
+  knife: '<path d="M3.500 20.500 9 15M7.800 13.700l3 3M9.300 14.700 18.500 5c1.500-1.500 2.500-1.500 2.500-1.500s0 3.500-2.500 6.500l-7.200 6.200z"/>',
+  machete: '<path d="M3 21l5-5M6.800 14.800l2.600 2.600M8.200 15.800 17.500 4c2.800-1.200 4.300 1.500 3 4L10 17.200z"/>',
+  spear: '<path d="M3 21 16 8M14.500 9.500 16 5l5-2-2 5-4.500 1.500zM13.800 11.800l-1.600-1.600"/>',
+  bat: '<path d="M3.200 19.600l1.200 1.200M4 20 9.500 13.800 16.500 4.800c1.200-1.600 3.300-1.400 4 .1.500 1 .2 2.200-.8 3L10.700 15 4 20zM7.700 14.200l2.200 2.200"/>',
   bar: '<path d="M4.500 21 15.500 6.500c1.300-1.700 3.800-1.300 4.200.7l.3 1.600M4.500 21l-1.300-2.400M4.500 21l2.700-.4M17.800 5.400 19 8.700"/>',
   rounds: '<path d="M4 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9zM10 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9zM16 20.500v-9c0-2.500.8-4.200 2-5.500 1.200 1.300 2 3 2 5.500v9z"/><path class="e" d="M4 11.500h4M10 11.500h4M16 11.500h4"/>',
   shells: '<path d="M5 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14zM14 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14z"/><path class="e" d="M5 16h5M14 16h5"/>',
@@ -93,6 +97,7 @@ const ITEM_ART = {
   tq: '<path d="M7.500 2v19h13c0-2.900-2-4.200-6-4.800V2"/><path class="f" stroke-width="0" d="M5.300 5.800h11.400v6.400H5.300z"/><path class="e" stroke-width="2.600" d="M2.500 9h17"/>',
   nvg: artTubes('#9fd873'), thg: artTubes('var(--em)'),
 };
+for (const k of ['knife', 'machete', 'spear', 'bat', 'bar', 'fork']) KIT_IC[k] = ITEM_ART[k];/* (the start list, 93-customize) */ KIT_IC.axe = '<path d="M6 21 15 6M12.500 4.500c2.500-1.500 5.500-.5 7.500 2-1.500.3-3.500 1.500-4.500 3.500l-4.500-2.700z"/>';
 const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy}[k] || ACH_IC.star);
 
 /* ---------- rows into tiles ---------- */

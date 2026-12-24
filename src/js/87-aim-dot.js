@@ -116,7 +116,7 @@ function aimPoint(e) {
     if (t && throwAiming(e)) {
       const {o, sp, up, st} = throwHow(e), {d, ok} = throwAim(e), y = aimYaw(e);
       /* launched as the throw launches it (40-sim): the axis across its path and a spin, a fork point first */
-      return thrown(madd(o, d, st), d, add(mul(d, sp), [0, up, 0]), flyRad(t), false, (ROD[k] || [.1])[0], k == 'fork' ? d : throwAxis(k, y), k == 'fork' ? 0 : throwSpin(k));
+      return thrown(madd(o, d, st), d, add(mul(d, sp), [0, up, 0]), flyRad(t), false, (ROD[k] || [.1])[0], POKE[k] ? d : throwAxis(k, y), POKE[k] ? 0 : throwSpin(k));
     }
     /* someone in its hands: Aim throws them (46c monRelease) */
     if (e.state == 'hold') {
@@ -141,7 +141,7 @@ function aimPoint(e) {
     const {o, sp, up, st} = throwHow(e), {d, ok} = throwAim(e);
     /* a hunter's throw leaves the hand along the grip (40-sim launch, dropItem) */
     const W = e.rig && e.rig.w, gr = W && W.haR && W[e.hold && e.hold[1] && e.hold[1].r == 'tool' ? 'grR' : 'grL'];
-    return thrown(madd(o, d, st), d, add(mul(d, sp), [0, up, 0]), flyRad(t), true, (ROD[k] || [.1])[0], k == 'fork' ? d : norm(gr || [sin(e.yaw), .1, cos(e.yaw)]), k == 'fork' ? 0 : k == 'rock' ? 2 : 11, ok);
+    return thrown(madd(o, d, st), d, add(mul(d, sp), [0, up, 0]), flyRad(t), true, (ROD[k] || [.1])[0], POKE[k] ? d : norm(gr || [sin(e.yaw), .1, cos(e.yaw)]), POKE[k] ? 0 : k == 'rock' ? 2 : 11, ok);
   }
   /* swinging something, or bare hands */
   const W = WPN[k || (e.lt ? e.lt.k : 'none')] || WPN.none, H = meleePick(e, W);
