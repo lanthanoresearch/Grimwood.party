@@ -21,6 +21,7 @@ const NEWS = [
     'The difficulties mean something now. On Brutal it comes straight for you as soon as it knows where you are, and goes from one of you to the next. On Easy it takes its time.',
     'Running downhill you get faster and faster. When your arms fly out and the view rocks, slow down, or you go head over heels.',
     'Running along the side of a hill is where you can turn an ankle, but only with poor footing. Uphill is just slower.',
+    'People trip much less often, and with points in footing almost never. Whoever does trip falls flat on their face instead of flying through the air.',
     'Nobody gets cold or freezes to death any more. The cold comes back with the winter woods, and only there.'
   ]},
   {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [

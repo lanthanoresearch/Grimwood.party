@@ -30,7 +30,7 @@ function overStart(e, o, k) {
   else {
     const v = hypot(e.vel[0], e.vel[2]), D = hypot(o.b[0] - e.pos[0], o.b[2] - e.pos[2]); T = max(.4, D / max(4, v * .92)); e.en = max(0, e.en - JUMP_EN); if (e.en <= 0) e.tired = true; sn('jump');
     /* cleared, or a foot caught on the top rail: sure feet and fresh legs, and the right moment */
-    if (random() < clamp(.4 / footingOf(e) + .3 * (1 - e.en / enMax(e)) + (o.d < .9 || o.d > 2 ? .25 : 0), .15, .85)) k = 2;
+    if (random() < clamp(.08 + .7 * slipK(e) + .3 * (1 - e.en / enMax(e)) + (o.d < .9 || o.d > 2 ? .25 : 0), .04, .85)) k = 2;
   }
   e.crouch = false; e.jp = 0; e.ov = {k, t: 0, T, q: 0, P: o.P, i: o.P.id, sd: o.sd, u: o.u0, r: o.r, n: o.n, a: [...e.pos], b: o.b, v: hypot(e.vel[0], e.vel[2])};
 }
