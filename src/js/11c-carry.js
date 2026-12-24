@@ -65,7 +65,7 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
   }
   const D = v => m3v(Rc, [sg * v[0], v[1], v[2]]);
   /* walking bent low the knees come up to where it was carried: it is held higher, clear of them */
-  { const c = this.crC = damp(this.crC || 0, e.crouch && e.ground !== false ? .45 + .55 * smooth(.15, .6, hypot(e.vel[0], e.vel[2])) : 0, 7, this.rdt || 0); if (long || big) { t[1] += (two ? .14 : .19) * c; t[2] += (two ? .03 : -.04) * c; if (!two) { t[0] += .09 * c; g[1] += .24 * c; g[0] += .10 * c } } }
+  { const c = this.crC = damp(this.crC || 0, e.crouch && e.ground !== false ? .45 + .55 * smooth(.15, .6, hypot(e.vel[0], e.vel[2])) : 0, 7, this.rdt || 0); if (long || big) { t[1] += (two ? .14 : .19) * c; t[2] += (two ? .045 : -.04) * c; if (!two) { t[0] += .09 * c; g[1] += .24 * c; g[0] += .10 * c } } }
   let T = CR([sg * t[0], t[1], t[2]]), G = norm(D(g)); const P = D(p);
   if (long || POKE[k] || k == 'axe') [T, G] = this.legClear(T, G, two ? 'two' : 'one', k, e);
   T[1] += bob * .5;   // (the same in your own view, owner message 191: what hangs at your side is not held up for you to see)
