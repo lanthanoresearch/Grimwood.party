@@ -77,7 +77,7 @@ function phOpen(st) {
 }
 function phClose() {
   if (PH.st == 'down') return;
-  PH.st = 'down'; phTo(null); $('phI').blur(); phBeep('close'); phWake(); chatButtons();
+  PH.st = 'down'; phTo(null); PH.drafts = {}; $('phI').value = ''; $('phI').blur(); phBeep('close'); phWake(); chatButtons();
 }
 /* whom you write to: a friend's id, or null for everyone in the game. What is written and not sent stays with the one it
    was for (words meant for a friend must never sit ready to go to everyone) */
@@ -187,7 +187,7 @@ $('phC').onsubmit = e => {
   e.preventDefault();
   const i = $('phI');
   if (!i.value.trim()) { phOpen('up'); return }
-  if (phSend(i.value)) { i.value = ''; phOpen(DEV == 'touch' ? 'type' : 'up') }   // on a phone the keyboard stays for the next line
+  if (phSend(i.value)) { boxEmpty(i); phOpen(DEV == 'touch' ? 'type' : 'up') }   // on a phone the keyboard stays for the next line
 };
 $('phI').addEventListener('keydown', e => {
   if (e.code == 'Escape') { e.preventDefault(); e.stopPropagation(); phClose(); return }
