@@ -119,7 +119,7 @@ function chpGame(B) {
     const r = el('div', 'chm' + (l.me ? ' me' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
     if (l.id != last) {
       const h = el('div', 'chmh');
-      /* a name opens that person's menu (add friend, block, report) */
+      /* a name opens that person's menu (profile, block, report) */
       if (l.me) h.append(el('b', null, 'You')); else { const nb = el('button', 'chwho', l.name); nb.title = 'Block, report or add ' + l.name; nb.onclick = () => chpPerson(l.id); h.append(nb) } h.append(el('time', null, chTime(l.at))); r.append(h) }
     last = l.id;
     r.append(el('p', null, chatText(l)));
@@ -240,11 +240,11 @@ function chpPersonRow(id) {
   r.append(n, sl, vb, cb, mo);
   return r;
 }
-/* one person's menu: add friend, block, report */
+/* one person's menu: their profile (adding a friend is in there), block, report */
 function chpPerson(id) {
   const w = chatWho(id), rel = w.fc ? frRel(w.fc) : '';
   const btns = [];
-  if (w.fc && rel != 'friend' && rel != 'out' && Net.kind == 'online') btns.push(['Add friend', 'sm', () => frAddFc(w.fc, w.name)]);
+  if (w.fc && Net.kind == 'online') btns.push(['Profile', 'sm', () => setTimeout(() => profOpen({fc: w.fc, name: w.name, ap: (LB.players.find(p => p.id == id) || {}).ap}), 30)]);
   if (w.fc && rel == 'friend') { const f = frByFc(w.fc); if (f) btns.push(['Message', 'sm', () => chpShow('dm', f.id)]) }
   btns.push(['Block', 'sm', () => setTimeout(() => chpBlock(id), 30)]);
   btns.push(['Report', 'sm', () => setTimeout(() => chpReport(id), 30)]);

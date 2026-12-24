@@ -2,7 +2,7 @@
    The Friends panel (95-friends) has three views, as tabs: Friends, Find players and Your profile.
    - Find players: everyone who plays, online people first (or the newest), a page at a time, and a search that finds
      people by any part of their name or by their friend code. Each row: their look (95a-portrait), name, whether they
-     are on (if they show it), and Add friend / Asked / Accept / Friend.
+     are on (if they show it), and a mark on your friends.
    - A profile: anyone's, opened from a row here, the Friends list, the lobby's people or the results. Their look, lit
      and turnable, the name and friend code, where you stand with them (Add friend, Accept or Decline, Cancel, Join,
      Invite, Mute, Remove, Block), their totals from play, achievements, the build (feats and starting kit), and the
@@ -67,12 +67,12 @@ function relNow(p) {
   if (FR.rout.some(r => r.id == p.id || p.fc && r.fc == p.fc) || p.fc && FR.pend[p.fc]) return 'out';
   return '';
 }
-/* the one thing a row offers: Add friend, Accept, or a word for how you stand */
+/* what a row says about how you stand: that it is you, blocked, or a friend */
 function relBtn(p) {
   const r = relNow(p);
   if (r == 'me') return el('span', 'frtag', 'You');
   if (r == 'blk') return el('span', 'frtag bad', 'Blocked');
-  return frAddBtn(p.fc, p.name, 1);
+  return frMark(p.fc);
 }
 /* in words: what someone is doing, as much as they let you see */
 function prWord(pr) {

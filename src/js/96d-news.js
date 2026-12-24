@@ -11,6 +11,7 @@ const NEWS = [
     'Customize shows your person and the sliders first. One button, Quick build, makes a whole person at once.',
     'Build a simple one: six short questions with pictures, and there is your person. Fast is really fast, quiet is really quiet.',
     'The dice are in there too. Ready-made people are gone, so nobody looks and plays just like somebody else.',
+    'In a lobby your friends have a small green mark. To add somebody, tap their name: it is in their profile.',
     'Fixed: friends could not join a Last man standing game of two people.'
   ]},
   {id: '2026-12-23n', date: '2026-12-23', title: 'Real faces, your own hands, and the end of the night', items: [

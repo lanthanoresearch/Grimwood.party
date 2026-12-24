@@ -326,8 +326,8 @@ function lobbyUI() {
       b.onclick = () => { const k = p.pid || p.id; let L = SET.pick.filter(x => x != k && LB.players.some(q => (q.pid || q.id) == x)); if (!mon) { L.push(k); L = L.slice(-SET.mon) } SET.pick = L; svL() };
       li.append(b);
     } else li.append(!al && p.id != Net.id && p.fc ? profNameBtn(p, n) : n, mon ? lobMark('m', 'Monster', 'pm') : lobMark(p.role, wish ? ROLE[p.role] || '' : '', 'dim'));   // a name opens their profile (95b-profiles)
-    /* anyone you meet here: Add friend (95-friends), or that they are one already */
-    if (!al && p.id != Net.id) { const a = frAddBtn(p.fc, p.name, 1); if (a) li.append(a) }
+    /* your friends are marked; anybody else is asked from their profile (95-friends) */
+    if (!al && p.id != Net.id) { const a = frMark(p.fc); if (a) li.append(a) }
     /* the host can remove someone (94b-modes-ui); everyone sees who just came in */
     if (LB.host && !al && p.id != Net.id && !LB.pub) li.append(kickBtn(p));
     if (wish && !mon && p.role == 'm') li.title = 'Wants to be the monster';
@@ -707,7 +707,7 @@ function admitBack(from, e, m) {
   e.own = from; e.left = 0; e.leaving = 0; if (was && alive(e) && !e.out && !G.winner) lvFreeze(e, 1); else lvBack(e);
   if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
   const d = G.setup.ents.find(d => d.id == e.id); if (d) { d.own = from; d.away = 0; d.left = 0 }
-  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h', fc: d && d.fc || undefined});   // (with their friend code: Add friend, their profile)
+  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h', fc: d && d.fc || undefined});   // (with their friend code: their profile)
   Net.send('resume', {to: from, setup: G.setup, full: fullState(), eid: e.id, back: 1});
   pushLobby();
   /* everyone hears it (not for a page that only reconnected without anyone noticing it was gone) */

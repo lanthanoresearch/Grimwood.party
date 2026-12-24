@@ -62,7 +62,6 @@
  #lobby #plist li>.pm,#lobby #plist .prow[aria-pressed=true] .pk{background:var(--em);color:#160802}
  #lobby #plist .prow[aria-pressed=true] .pnm,#lobby #plist li.mon .pnm{color:var(--em)}
  #lobby #plist .kick{margin-inline:-6px -10px}
- #lobby #plist .af{padding:0;width:28px;justify-content:center}#lobby #plist .af span{display:none}
 }
 @media (max-width:620px) and (min-height:501px){
  #plist.many li{min-width:0;min-height:40px;padding:0;gap:6px}#plist.many .prow{min-height:40px;padding:0;gap:6px}#plist.many .pn{gap:5px}
@@ -83,9 +82,8 @@
 /* (10px beside the list for the buttons that remove somebody, which stick out that far: without it the list slides sideways) */
 #pbox{overflow-x:hidden;container:pbox/inline-size;padding-right:10px;margin-right:-10px}
 #plist li.me .pnm{font-weight:600}
-/* two to a row in the narrow column of a phone held sideways the name needs the room: adding somebody as a friend is in
-   their profile, which opens with a tap on the name (an answer to their asking stays) */
-@media (max-height:500px) and (min-aspect-ratio:4/5){@container pbox (min-width:210px) and (max-width:300px){#plist.some .af:not([aria-label^=Accept]),#plist.some .frtag{display:none}#lobby #plist.some li,#lobby #plist.some .prow{gap:4px}#lobby #plist.some .kick{margin-left:-9px}}}
+/* two to a row in the narrow column of a phone held sideways the name needs the room */
+@media (max-height:500px) and (min-aspect-ratio:4/5){@container pbox (min-width:210px) and (max-width:300px){#lobby #plist.some li,#lobby #plist.some .prow{gap:4px}#lobby #plist.some .kick{margin-left:-9px}}}
 @media (max-height:380px) and (min-aspect-ratio:4/5){
  .lhead{padding-bottom:4px}.lhead h2{font-size:20px}
 }
