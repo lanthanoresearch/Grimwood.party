@@ -77,7 +77,7 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   teammates "Follow me" or "Go on your own" with a quick, discoverable command on every input (keyboard, pad, touch).
 - AI teammates are cooperative. When they are not in danger, they stop and hold still for you, for example while you light your torch
   from theirs. They don't wander off or make it difficult. In danger they still look after themselves.
-- Walk up to someone (AI or player) and see what they carry (for example "Mara has a flashlight"). Prompt: **Hold E to ask for it**.
+- Walk up to someone (AI or player) who carries what you have not got. The prompt stands at them: **Hold E  Ask for the flashlight**.
   The other person sees that you are asking (a clear prompt for a player; an AI weighs it up). They may hand it over or say no.
   They are never forced to. If they give it, it passes hand to hand (or they drop it for you) and you have it.
   Works the same in multiplayer.
@@ -91,6 +91,10 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
 - Names above heads (Settings, Game): **Off** (as it ships), When you look (within 12 m, the one you look at), Always (everyone in view within 40 m).
   Only over the living you could make out yourself: not through walls, trunks, thick brush, dark or fog, never over somebody hiding. The monster never
   sees one and never has one. Small and steady, never over each other or the edge; a friend has a small dot. Saved with the account (`52u-names-above`).
+- What you can do with somebody (follow me, go on your own, ask for a thing, bandage, help up, look at the tag, tell the others) stands at them, right
+  under the place of their name: the key, then two or three words; two lines if a tap and a hold differ; the ring round the key fills while it is held.
+  Part of 'Show what you can pick up'. No name is in it. What they answer is a nod or a shake of the head and a voice, written only with 'See where
+  sounds come from' on. Anybody can give somebody who was knocked down a hand up: hold Use beside them (`52v-at-person`).
 - Spectating: tap zones on the left and right edges switch people on touch (drag to orbit in 3D); click / keys / bumpers on
   keyboard, mouse and pad.
 - Every text field has a sensible limit, enforced in the UI, when receiving network data, and on the server. Names: 14 characters, trimmed,

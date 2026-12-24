@@ -33,4 +33,25 @@ if (only.includes('look')) {
   }
   await V(1280, 720);
 }
+/* what the page itself measures: inside the screen, under the place of the name (or over somebody on the ground), and nothing at the bottom */
+const place = () => g.E(`(()=>{const q=$('atp'),r=q.getBoundingClientRect(),w=ATP.who&&askProject(headTop(ATP.who));return JSON.stringify({o:q.style.opacity,t:q.innerText.replace(/\\n/g,' '),r:[r.left,r.top,r.right,r.bottom].map(round),head:w&&w.map(round),low:$('prt').textContent,bar:!$('use').hidden,W:innerWidth,H:innerHeight})})()`);
+const see = async n => { await g.tick(1, .02); await new Promise(r => setTimeout(r, 200)); for (let i = 0; i < 4; i++) await g.E('ATP.t-=.09;atHud();0'); const q = JSON.parse(await place()); const ok = +q.o > .9 && q.r[0] >= 0 && q.r[1] >= 0 && q.r[2] <= q.W && q.r[3] <= q.H && !q.low && !q.bar; if (!ok) process.exitCode = 1; console.log(ok ? 'ok  ' : 'BAD ', n, JSON.stringify(q)); await g.shot(n) };
+if (only.includes('heads')) {
+  await g.E(`(()=>{S.heads='always';S.pick=false;S.fp=false;IN.pitch=-.05;const A=G.ents.filter(h=>!h.mon&&h!==G.me&&alive(h)&&!h.out);A.forEach((h,i)=>{__put(h,3.5+i*2.6,(i%2?1:-1)*(.5+i*.35));h.lt={id:950+i,k:i%2?'flash':'torch',lit:1,fuel:200};refreshHold(h);h.crouch=i==2});return 0})()`);
+  await g.logic(3); await g.tick(2);
+  for (let i = 0; i < 24; i++) await g.E(`NAH.t-=.08;for(const n of NAH.L.values()){n.at-=.2;n.since-=.2}namesHud();0`);
+  await g.shot('heads-always'); console.log('names', await g.E(`JSON.stringify([...NAH.L.values()].map(n=>[n.el.textContent,n.o,n.el.style.fontSize]))`)); await g.E(`S.heads='off';S.pick=true;0`);
+}
+if (only.includes('prompt')) {
+  await g.E(`(()=>{const A=G.ents.filter(h=>!h.mon&&h!==G.me);A.forEach((h,i)=>{h.lt=h.tool=null;h.crouch=0;refreshHold(h);if(h!==__bo){h.pos=[G.me.pos[0]-90-i*3,0,G.me.pos[2]-60];h.pos[1]=terrainH(h.pos[0],h.pos[2])}});G.me.lt={id:779,k:'torch',lit:1,fuel:300};refreshHold(G.me);IN.pitch=-.12;return 0})()`);
+  const dev = d => g.E(`DEV='${d}';if(TOUCH!=${d == 'touch'}){TOUCH=${d == 'touch'};buildTouch()}0`);
+  for (const [d, w, h] of [['kb', 1280, 720], ['pad', 1280, 720], ['touch', 844, 390], ['touch', 390, 844]]) {
+    await V(w, h); await dev(d); const n = d + '-' + w;
+    await g.E(`S.fp=false;IN.d={};__bo.fw=null;__bo.state='ok';__bo.wound=[0,0,0,0];__bo.lt=null;refreshHold(__bo);__put(__bo,1.8,.25);0`); await g.logic(2); await see('prompt-follow-' + n);
+    await g.E(`__bo.tool={id:801,k:'axe'};refreshHold(__bo);__put(__bo,1.6,.2);0`); await g.logic(2); await see('prompt-ask-' + n);
+    if (d != 'pad') { await g.E(`IN.d.act=1;0`); await g.logic(12); await see('prompt-hold-' + n); await g.E('IN.d={};G.me.use=null;0'); await g.logic(8) }
+    await g.E(`__bo.tool=null;refreshHold(__bo);__put(__bo,1.6,.2);askStart(__bo,G.me,'lt');0`); await see('prompt-asked-' + n); await g.E('askEnd(G.me,0);G.items=G.items.filter(i=>dist2(i.p,G.me.pos)>4);0');
+    if (d == 'kb' || w == 844) { await g.E(`setState(__bo,'ok');fall(__bo,'');0`); await g.logic(24); await g.E(`{const p=tagBodyPos(__bo),f=dirOf(IN.yaw);G.me.pos=[p[0]-f[0]*1.2,0,p[2]-f[2]*1.2];G.me.pos[1]=terrainH(G.me.pos[0],G.me.pos[2]);__bo.gwait=9}0`); await g.logic(2); await see('prompt-down-' + n) }
+  }
+}
 await g.close();
