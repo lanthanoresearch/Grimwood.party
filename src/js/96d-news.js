@@ -7,7 +7,9 @@
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
   {id: '2026-12-24t', date: '2026-12-24', title: 'Your phone, your way', items: [
-    'Play sideways and it stays sideways: through the sunset, dying, the results, the lobby and the next night, and next time too. Turn your phone upright and it remembers that instead. Settings, Display has the choice.'
+    'Play sideways and it stays sideways: through the sunset, dying, the results, the lobby and the next night, and next time too. Turn your phone upright and it remembers that instead. Settings, Display has the choice.',
+    'Every key and controller button is picked in Settings, Controls, the talk and phone keys too, and every controller button can be changed now. A taken one trades places and tells you.',
+    'No chat or voice button over the opening film or the end of a night.'
   ]},
   {id: '2026-12-24n', date: '2026-12-24', title: 'Pick your night', items: [
     'Escape: choose how far away the flares are, from near to the very edge of the woods.',

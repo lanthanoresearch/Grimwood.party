@@ -143,3 +143,6 @@ body:has(#chQ:not([hidden])) #chF{bottom:calc(142px + var(--sb))}
 body:has(#pause:not([hidden])) #askh{display:none}
 /* the pause screen has its own Chat button (with what is unread): the fading lines would run over its text */
 body:has(#pause:not([hidden])) #chF{display:none}
+
+/* the opening film: nothing of the chat or the voices over it (owner). The buttons come back with the night (96f chatButtons) */
+body.cine #chT,body.cine #vB,body.cine #vT,body.cine #phP,body.cine #chF{display:none!important}

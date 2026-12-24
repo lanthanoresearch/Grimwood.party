@@ -62,7 +62,7 @@ function torchTouchHud(x, me) {
 function torchInput(e) {
   if (e.mon) return undefined;
   /* D-pad right steps the torch up, wrapping round to low */
-  if (typeof padOf == 'function' && DEV == 'pad') { const g = padOf(), b = !!(g && g.buttons[15] && g.buttons[15].pressed); if (b && !TQ.pad) torchNudge(1, 1); TQ.pad = b }
+  if (typeof padOf == 'function' && DEV == 'pad') { const g = padOf(), tb = g && g.buttons[padMap().torch], b = !!(tb && tb.pressed); if (b && !TQ.pad) torchNudge(1, 1); TQ.pad = b }
   return torchLevel();
 }
 

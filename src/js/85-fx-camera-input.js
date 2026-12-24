@@ -91,7 +91,7 @@ function grips(){for(const m of G.ents){if(m.mon&&m.anim&&(m.anim.n=='claw'||m.a
   else if(m.kv==1)v.an=t<.5?{che:mix3(W.haL,W.haR,.4)}:{che:[...W.haL],pel:[...W.haR]};
   else{const g=surf(m.kp[0],m.kp[2],m.kp[1]+.4);v.an={che:[m.kp[0],g+.16,m.kp[2]]}}}}
 function logic(dt){
- /* the sunset is a film: no HUD, no touch buttons on top of it (ui-phone CSS: body.cine) */if(document.body.classList.contains('cine')!=(G.phase=='cut'))document.body.classList.toggle('cine',G.phase=='cut');
+ /* the sunset is a film: no HUD, no touch buttons on top of it (ui-phone CSS: body.cine) */if(document.body.classList.contains('cine')!=(G.phase=='cut')){document.body.classList.toggle('cine',G.phase=='cut');chatButtons()/* no chat or voice button in the film (96f) */}
  if(G.phase=='cut'){G.ct+=dt;if(G.ct>=CUTL){G.phase='play';fenced('mode intro',modeIntro);/* first night: how to play, now that the sunset is over (90-menu-ui) */if(G.howNext){G.howNext=0;openHow(1)}}}
  if(G.me&&alive(G.me))fenced('hold',holdTick,G.me);if(G.me&&G.me.mon){const p=G.me.pow>0;if(p&&!G.pw0&&!(G.pwN>T0)){G.pwN=T0+60;say('They can see your eyes.',3.2)}G.pw0=p}if(G.phase=='play'||G.phase=='over'){const n=dt>.034?2:1;const me=G.me;let I=null;if(me&&alive(me)&&!paused)I=fenced('read input',readInput,me)||null;/* asleep at the start: only looking about (55-modes) */if(I&&me.mon&&monAsleep())I={...IDLE,yaw:I.yaw,pitch:I.pitch,ao:I.ao,ad:I.ad};fenced('mode tick',modeTick,dt);if(waiting)return;
   if(G.host){for(const q in G.rin){const r=G.rin[q];G.inp[q]=r}if(me&&I)G.inp[me.id]=I;else if(me)G.inp[me.id]=stillOf(me);for(let i=0;i<n;i++){simStep(dt/n,G.inp);for(const q in G.inp)for(const k of EDGE)G.inp[q][k]=0}
