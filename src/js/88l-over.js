@@ -87,4 +87,4 @@ function overLeg(rg, i, sg, lf, gy) {
 /* a hand on the top rail: [where, how much] */
 function overHand(rg, sg, lf) { const V = rg.ovS, q = V.q, d = .27 * sg; return [[V.r[0] + lf[0] * d, V.r[1] + .055, V.r[2] + lf[2] * d], rg.ovK * smooth(0, .1, q) * smooth(.88, .7, q)] }
 
-{ const f = noiseOf; noiseOf = e => e.ov ? max(f(e), .45) : f(e) }
+{ const f = noiseOf; noiseOf = e => e.ov ? max(f(e), e.ov.k == 2 ? 24 : 14) : f(e) }

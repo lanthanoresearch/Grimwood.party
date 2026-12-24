@@ -188,6 +188,7 @@ function wxUnder(p, pad = .1) {
   const [u0, w0] = toLoc(s, p[0], p[2]), in0 = abs(u0) < f[0] && abs(w0) < f[1];
   if (s.t == 'house') { if (abs(u0) < FARMH.w + .1 && w0 > FARMH.l && w0 < FARMH.porch + .1) return p[1] < s.h + farmPorchY(w0) ? 1 : 0; if (in0 && farmCeil(u0, w0) && p[1] < s.h + FARMH.h) return 1 }
   if (abs(u0) >= f[0] + pad || abs(w0) >= f[1] + pad) return 0;
+  if (HOUSE[s.t] && roofOpen(s, u0, w0)) return 0;   /* where it caved in (88m) */
   const y = lerp(f[3], f[2], abs(u0) / f[0]); if (p[1] >= y - .05) return 0;
   const H = wxGapsOf(s); if (!H) return 1;
   const k = (y - p[1]) * wxLean(p[0], p[2]), [u, w] = toLoc(s, p[0] - WX.wd[0] * k, p[2] - WX.wd[1] * k);
