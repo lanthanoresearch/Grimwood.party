@@ -6,9 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-24l', date: '2026-12-24', title: 'Up the silo', items: [
+  {id: '2026-12-24l', date: '2026-12-24', title: 'Chairs fly', items: [
     'The monster knocks the bottom of a silo\'s stairs down, and you come down with them if you stand there. No way up any more, for people.',
-    'It leaps for what is left and comes up after you.'
+    'It leaps for what is left and comes up after you.',
+    'It picks up chairs, tables, benches and hay bales, clubs with them and throws them. They come apart on whatever they hit.'
   ]},
   {id: '2026-12-24k', date: '2026-12-24', title: 'Nobody vanishes', items: [
     'Fixed: people the monster grabbed or killed could disappear on other players\' screens, and watching them showed only black.',

@@ -106,7 +106,7 @@ function wallHurt(m, [r, n, t], pow, dx, dz, v) {
   return true;
 }
 /* a swing or a pair of fists that reaches so far in front of it */
-function wallBlow(m, reach, pow, v) { if (!G.host || m.pos[1] > 1e4) return; const f = dirOf(m.yaw), h = wallMet(m.pos, madd(m.pos, f, reach), true); if (h && m.pos[1] < h[0].h + 1.4) wallHurt(m, h, pow, f[0], f[2], v) }
+function wallBlow(m, reach, pow, v) { if (!G.host || m.pos[1] > 1e4) return; const f = dirOf(m.yaw), h = wallMet(m.pos, madd(m.pos, f, reach), true); if (h && m.pos[1] < h[0].h + 1.4) { m.hbN = 1; wallHurt(m, h, pow, f[0], f[2], v) } }
 /* running or leaping at one (40-sim moveBody): true when it went through */
 function wallRun(m, n, vn) {
   if (!G.host || m.climb || m.tree || G.t < (m.wrT || 0) || m.usedE) return false; const h = wallMet(m.pos, [m.pos[0] - n[0] * 2.8, m.pos[1], m.pos[2] - n[1] * 2.8], true); if (!h || m.pos[1] > h[0].h + 1.6) return false; m.wrT = G.t + .5;

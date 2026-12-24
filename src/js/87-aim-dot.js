@@ -114,9 +114,9 @@ function aimPoint(e) {
   const d = aimNowDir(e), t = e.tool, k = t ? t.k : null;
   if (e.mon) {
     const eye = add(e.pos, [0, 2.9, 0]);
-    if (t && throwAiming(e)) {/* aiming a throw */const big = k == 'boulder', o = add(e.pos, [0, 3.1, 0]);
+    if (t && throwAiming(e)) {/* aiming a throw */const big = k == 'boulder', tv = thrownV(k), o = add(e.pos, [0, 3.1, 0]);
       /* launched as the throw launches it (40-sim): the axis across its path and a spin, a fork point first */
-      return aimArc(madd(o, d, 1), add(mul(d, big ? 20 : 29), [0, big ? 3.5 : 2, 0]), big ? (t.s || .7) * .62 : (ROD[k] || [0, .1])[1], e.id, false, (ROD[k] || [.1])[0], k == 'fork' ? d : [sin(e.look + 1.4), .2, cos(e.look + 1.4)], k == 'fork' ? 0 : 8) }
+      return aimArc(madd(o, d, 1), add(mul(d, tv[0]), [0, tv[1], 0]), big ? (t.s || .7) * .62 : (ROD[k] || [0, .1])[1], e.id, false, (ROD[k] || [.1])[0], k == 'fork' ? d : throwAxis(k, e.look), k == 'fork' ? 0 : throwSpin(k)) }
     /* someone in its hands: Aim shows where they will come down if it throws them (46c monRelease) */
     if (e.state == 'hold') {
       const up = clamp(d[1], -.1, .55), h = norm([d[0], 0, d[2]]), s = MC.throwV;

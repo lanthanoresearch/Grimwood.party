@@ -21,7 +21,7 @@ function smashDo(P, dx, dz, v, old) {
   const B = smashList(); if (!P || B.has(P.id)) return false;
   B.set(P.id, [dx, dz, v]); const out = a => { const i = a ? a.indexOf(P) : -1; if (i >= 0) a.splice(i, 1) };
   for (const a of PGRID.values()) out(a); out(PCH.get(floor(P.x / CH) * 4096 + floor(P.z / CH))); out(PLIGHTS);
-  HEAPS.push({P, dx, dz, v, old, t: 0, b: null, m: null}); return true;
+  /* (taken whole, 88k: nothing is left behind, only its shadow has to go) */ if (v < 0) (PROPS.bare || (PROPS.bare = [])).push(P); else HEAPS.push({P, dx, dz, v, old, t: 0, b: null, m: null}); return true;
 }
 /* the host: a blow of so much on it, from the way (dx, dz) */
 function smashHurt(P, pow, dx, dz, v, m) {
@@ -31,11 +31,13 @@ function smashHurt(P, pow, dx, dz, v, m) {
   const l = hypot(dx, dz) || 1; dx /= l; dz /= l; if (!smashDo(P, dx, dz, v)) return false;
   emit('brk', {i: P.id, d: [r2(dx), r2(dz)], v: r2(v)});
   emit('snd', {n: K[1] == 'm' ? 'clang' : K[1] == 's' ? 'crunch' : K[1] == 'h' ? 'rustle' : 'crackb', p: at, v: 1}); if (K[1] != 'h' && PT[P.k].r > .7) emit('snd', {n: 'crunch', p: at, v: .8});
-  /* what lay on it is thrown off, who sat or stood on it goes down with it */
+  smashSpill(P, dx, dz, m); return true;
+}
+/* what lay on it is thrown off, who sat or stood on it goes down with it */
+function smashSpill(P, dx, dz, m) {
   const R = PT[P.k].r + .15, over = p => { const [u, w] = pL(P, p[0], p[2]); return p[1] > P.y + .15 && p[1] < P.y + 5 && PT[P.k].col.some(c => Array.isArray(c) ? abs(u - c[0]) < c[2] + .12 && abs(w - c[1]) < c[3] + .12 : hypot(u - c.c[0], w - c.c[1]) < c.r + .12) };
   for (const it of G.items) if (!it.fly && !it.stuck && it.p && hypot(it.p[0] - P.x, it.p[2] - P.z) < R && over(it.p)) { it.v = [dx * (1 + random() * 2) + random() - .5, 1.4 + random() * 1.6, dz * (1 + random() * 2) + random() - .5]; it.w = 6; it.thr = 0; launchItem(it, m ? m.id : 0) }
   for (const e of G.ents) if (!e.mon && e.state == 'ok' && hypot(e.pos[0] - P.x, e.pos[2] - P.z) < R + .3 && over([e.pos[0], e.pos[1] + .2, e.pos[2]])) { e.vel[0] += dx * 2; e.vel[2] += dz * 2; fall(e, 'trip') }
-  return true;
 }
 /* how far a point is from what it is made of, in its own frame (0: inside its boxes); tops: up to so high over it still counts */
 function smashGap(P, x, y, z, up = .4) {
@@ -62,7 +64,7 @@ function smashHost(dt) {
       let pow = v > 6 ? 3 : v > 3.4 ? 1.5 : v > .8 && g < .5 ? .5 : 0; if (!pow || pow < K[0] - (P.dm || 0)) { P.lean = (P.lean || 0) + dt * (G.t - (m.smT ?? -9) < .3 ? 0 : 1); if (v > 3.4 ? P.lean > .06 : P.lean > .5) { P.lean = 0; pow = max(pow, 1) } else continue }
       m.smT = G.t; if (smashHurt(P, pow, hx, hz, 1.5 + v * .6, m)) { P.lean = 0; const k = 1 - K[2]; m.vel[0] *= k; m.vel[2] *= k; if (m.wv) { m.wv[0] *= k; m.wv[1] *= k } } }
   }
-  for (const it of G.items) if (it.fly && it.v && it.thr && (it.k == 'boulder' || it.thr == 2)) for (const P of [...propsAt(it.p[0], it.p[2])]) { if (it.lastP === P.id || !BREAKS[P.k] || smashGap(P, it.p[0] + it.v[0] * dt, it.p[1], it.p[2] + it.v[2] * dt, .3) > (it.k == 'boulder' ? .5 : .15)) continue; it.lastP = P.id; const big = it.k == 'boulder', s = hypot(...it.v); if (s < 5) continue; smashHurt(P, big ? 4 : 1, it.v[0], it.v[2], big ? s * .35 : s * .15, src_(it)); const k = big ? .8 : .4; it.v[0] *= k; it.v[2] *= k }
+  for (const it of G.items) if (it.fly && it.v && it.thr && (it.k == 'boulder' || it.thr == 2)) for (const P of [...propsAt(it.p[0], it.p[2])]) { if (it.lastP === P.id || !BREAKS[P.k] || smashGap(P, it.p[0] + it.v[0] * dt, it.p[1], it.p[2] + it.v[2] * dt, .3) > (bigCarry(it.k) ? .5 : .15)) continue; it.lastP = P.id; const big = bigCarry(it.k), s = hypot(...it.v); if (s < 5) continue; smashHurt(P, big ? 4 : 1, it.v[0], it.v[2], big ? s * .35 : s * .15, src_(it)); const k = big ? .8 : .4; it.v[0] *= k; it.v[2] *= k }
 }
 { const f = fxHook; fxHook = e => { if (e.type == 'brk' && !G.host) smashDo(PROPS[e.i], e.d[0], e.d[1], e.v); return f(e) } }
 
@@ -124,9 +126,9 @@ const qMul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a
 function heapStart(H) {
   const {P, dx, dz} = H, R = rng(P.id * 7919 + 13), v = min(H.v, 7);
   H.b = (H.pc || piecesOf(P.k)).map(k => {
-    const [x, z] = pW(P, k.c[0], k.c[2]), vol = 8 * (k.h[0] + .02) * (k.h[1] + .02) * (k.h[2] + .02), l = 1 / (1 + vol * 14), o = [x - (H.o || [P.x])[0], z - (H.o ? H.o[2] : P.z)], s = (.45 + R() * .75) * v * (.45 + .55 * l), hi = clamp(k.c[1] / 1.4, .25, 1);
+    const t = H.Q && qTurn(H.Q, k.c), [x, z] = t ? [P.x + t[0], P.z + t[2]] : pW(P, k.c[0], k.c[2]), vol = 8 * (k.h[0] + .02) * (k.h[1] + .02) * (k.h[2] + .02), l = 1 / (1 + vol * 14), o = [x - (H.o || [P.x])[0], z - (H.o ? H.o[2] : P.z)], s = (.45 + R() * .75) * v * (.45 + .55 * l), hi = clamp(k.c[1] / 1.4, .25, 1);
     const w = [R() - .5, R() - .5, R() - .5].map(a => a * (3 + v * 1.3) * (.4 + .6 * l)); w[0] += dz * v * .5 * hi; w[2] -= dx * v * .5 * hi;
-    return {k, p: [x, P.y + k.c[1], z], q: [...P.q], v: [dx * s + o[0] * (.6 + R()) + (R() - .5) * 1.2, (.5 + R() * 1.6) * (.5 + .5 * l) + .12 * v, dz * s + o[1] * (.6 + R()) + (R() - .5) * 1.2], w, r: 0, t: 0};
+    return {k, p: [x, P.y + (t ? t[1] : k.c[1]), z], q: [...P.q], v: [dx * s + o[0] * (.6 + R()) + (R() - .5) * 1.2, (.5 + R() * 1.6) * (.5 + .5 * l) + .12 * v, dz * s + o[1] * (.6 + R()) + (R() - .5) * 1.2], w, r: 0, t: 0};
   });
 }
 /* one small step of a piece: a box that meets the ground with its corners */
@@ -161,6 +163,7 @@ function smashFrame(cam, dt) {
   smashList(); let late = 0;
   /* the kinds that stand about are taken apart ahead of time, one a frame, while nobody is near one */
   if (G.warm) { for (const k of new Set(REGL.map(r => r.t))) if (WALL_TOUGH[k]) wallModel(k); for (const k in VEH) vehParts(k); return }   /* (behind the loading screen) */
+  if (PROPS.bare) { for (const P of PROPS.bare) bakeDirty(P.x, P.z); PROPS.bare = null }
   if (!(dt > 0)) return; if (!PROPS.kinds) PROPS.kinds = [...new Set(PROPS.map(p => p.k))].filter(k => BREAKS[k] && !PIECES.has(k)); else if (PROPS.kinds.length && random() < .2) piecesOf(PROPS.kinds.pop());
   for (const H of HEAPS) {
     if (H.m || H.nil) continue; const P = H.P, d = hypot(P.x - cam[0], P.z - cam[2]);

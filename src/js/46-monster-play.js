@@ -122,14 +122,14 @@ function monKillSpeed(m, H) {
 /* ---- a thing in its hands is a club or a missile, nothing else ---- */
 const BASHD = {boulder: 70, rock: 34, stick: 26, bar: 38, fork: 40, axe: 48, torch: 24, shotgun: 34, revolver: 22, flash: 18, tq: 8, nvg: 12, helm: 20};
 function monBash(m) {
-  const it = m.tool, big = it.k == 'boulder', H = monTarget(m, MA.range + .4);
+  const it = m.tool, big = bigCarry(it.k), H = monTarget(m, MA.range + .4);
   m.anim = {n: 'bash', t: 0, len: big ? 1.15 : .8, tg: H ? H.id : null, hd: H ? atan2(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]) : m.look}; m.cd = big ? 1.5 : 1.0;
   emit('snd', {n: 'mswing', p: m.pos, id: m.id});
 }
 function bashHit(m) {
   const it = m.tool; if (!it) return;
   const k = it.k, H = monLocked(m, 3.1) || monTarget(m, 3.0, .35, m.yaw), f = dirOf(m.yaw), lf = [f[2], 0, -f[0]];
-  smashAt(m, madd(m.pos, f, 1.7), 1.2, k == 'boulder' ? 3 : 1.6, f[0], f[2], 5);
+  m.hbN = smashAt(m, madd(m.pos, f, 1.7), 1.2, bigCarry(k) ? 3 : 1.6, f[0], f[2], 5);
   /* the club sweeps like the claws (46c swipeStep): everyone standing in its arc in front is hit, the one it aimed at hardest */
   const V = H ? [H] : [];
   for (const o of hunters()) {
@@ -141,7 +141,7 @@ function bashHit(m) {
   if (!V.length) { emit('snd', {n: 'whoosh', p: m.pos}); return }
   for (const o of V) {
     const v = sub(o.pos, m.pos), sd = v[0] * lf[0] + v[2] * lf[2], dir = norm(add(mul(f, .7), mul(lf, (sd >= 0 ? 1 : -1) * .5))), P = o.rig && o.rig.w;
-    emit('snd', {n: k == 'boulder' || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' ? 'clang' : 'thud', p: o.pos});
+    emit('snd', {n: bigCarry(k) || k == 'rock' ? 'crunch' : k == 'bar' || k == 'shotgun' || k == 'axe' ? 'clang' : 'thud', p: o.pos});
     monHitH(m, o, (BASHD[k] || 20) * (.85 + random() * .3) * (o === H ? 1 : .8), dir, k == 'boulder' ? 1.4 : o === H ? 1.05 : .9, 'mb_' + k, P && P.che ? [...P.che] : add(o.pos, [0, 1.2, 0]));
     if (alive(o) && random() < (k == 'boulder' ? .5 : k == 'bar' || k == 'axe' ? .2 : .1)) breakLimb(o, floor(random() * 4));
   }
