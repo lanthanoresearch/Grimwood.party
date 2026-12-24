@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="6ec8386fdae0">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="f98e8c01b9ae">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -2820,7 +2820,6 @@ function stumpMesh(){const r=rng(8),m=new Mesh(),pts=[],rad=[];for(let i=0;i<=8;
 function fernMesh(lod){const r=rng(4),m=new Mesh(),n=lod?5:9;for(let i=0;i<n;i++){const a=i/n*TAU+r()*.5,l=.75+r()*.45,d=norm([cos(a),1.15+r()*.5,sin(a)]);m.card([cos(a)*.03,0,sin(a)*.03],d,[-sin(a),(r()-.5)*.5,cos(a)],l,l*.23,L.FERN,{seg:lod?2:4,g:1.9,sw:.7,ao:.25,nb:[0,1,0]})}return m}
 function grassMesh(lod){const r=rng(6),m=new Mesh(),n=lod?2:4;for(let i=0;i<n;i++){const a=i/n*PI+r()*.4,o=[(r()-.5)*.3,-.03,(r()-.5)*.3];m.card(o,norm([(r()-.5)*.4,1,(r()-.5)*.4]),[cos(a),0,sin(a)],.5+r()*.2,.38,L.GRASS,{seg:2,g:.15,sw:.8,ao:.3,nb:[0,1.5,0]})}return m}
 function bushMesh(lod){const r=rng(7),m=new Mesh(),n=lod?8:20;for(let i=0;i<n;i++){const a=i/n*TAU*2.6,e=.5+r()*1.2,l=.7+r()*.6;m.card([cos(a)*.08,-.05,sin(a)*.08],norm([cos(a),e,sin(a)]),norm([-sin(a),(r()-.5)*.9,cos(a)]),l,l*.48,L.BUSH,{seg:2,g:.35,sw:.6,ao:.25,nb:[cos(a)*.5,.8,sin(a)*.5]})}return m}
-function stickMesh(){const r=rng(17),m=new Mesh();const p=[[-.8,.03,0],[-.3,.06,.06],[.2,.05,-.02],[.8,.03,.07]];m.tube(p,[.035,.032,.024,.008],5,L.OAK,{ur:1,vs:1});m.tube([p[1],[-.1,.12,.3],[.1,.06,.55]],[.02,.015,.004],4,L.OAK,{ur:1,vs:1});m.tube([p[2],[.4,.12,-.22],[.55,.04,-.42]],[.016,.011,.003],4,L.OAK,{ur:1,vs:1});m.card([.1,.04,0],[.9,.06,.35],[-.3,.05,.9],.8,.3,L.TWIG,{seg:1});return m}
 function forkMesh(){const m=new Mesh();m.tube([[0,0,-.75],[0,.004,0],[0,0,.78]],[.018,.0185,.017],8,L.OAK,{ur:1,vs:1.5,cap:L.RINGS});const M=20;m.tube([[0,0,.7],[0,0,.83]],[.023,.02],8,M,{ur:1});m.tube([[-.115,0,.86],[0,0,.85],[.115,0,.86]],[.011,.013,.011],6,M,{ur:1});
  for(let i=0;i<4;i++){const x=-.115+i*.0767;m.tube([[x,0,.855],[x*1.04,-.012,.95],[x*1.02,-.012,1.07],[x,.004,1.22]],[.0085,.0078,.0065,.0012],6,M,{ur:1})}return m}
 function torchMesh(){const m=new Mesh();m.tube([[0,-.24,0],[.004,.1,0],[0,.36,0]],[.017,.02,.023],7,L.OAK,{ur:1,vs:2,cap:L.RINGS});m.tube([[0,.28,0],[0,.31,0],[0,.36,0],[0,.43,0],[0,.46,0]],[.026,.037,.042,.038,.012],9,21,{ur:1,cap:21});return m}
@@ -2872,7 +2871,6 @@ const CAR={w:.92,l:2.25,h:1.42};
 /* (the car itself: 02c-car.js) */
 function flashMesh(){const m=new Mesh();m.tube([[0,0,-.1],[0,0,.06],[0,0,.075],[0,0,.12]],[.016,.016,.024,.027],12,20,{ur:1,cap:20});/* the lens is at its front only: the disc at its back looked like the beam came out of the wrong end */m.tube([[0,0,.11],[0,0,.1204]],[.0245,.0245],12,20,{ur:1,cap:25});return m}
 function barMesh(){const m=new Mesh();m.tube([[0,0,-.22],[0,0,.36],[0,.012,.42],[0,.045,.455],[0,.075,.44]],[.0105,.0105,.0105,.010,.006],8,20,{ur:1,cap:20});m.tube([[0,0,-.22],[0,-.004,-.26],[0,-.02,-.30]],[.0105,.010,.005],8,20,{ur:1,cap:20});return m}
-function clubMesh(){const r=rng(3),m=new Mesh();m.tube([[0,0,-.22],[.012,0,.1],[-.01,.012,.45],[.02,0,.8],[.01,-.01,.95]],[.019,.021,.026,.033,.026],8,L.OAK,{ur:1,vs:1.2,cap:L.RINGS});m.tube([[0,.01,.5],[.07,.04,.6]],[.015,.007],5,L.OAK,{ur:1});m.tube([[0,0,.72],[-.06,.04,.79]],[.015,.006],5,L.OAK,{ur:1});return m}
 function revolverMesh(){/* a six-shot revolver: a long barrel with an ejector rod under it and a front sight, a fat fluted cylinder, the
   frame round it with a top strap, a hammer, a trigger in its guard, and a curved wooden grip */
  const m=new Mesh(),M=26;m.tube([[0,.047,.035],[0,.047,.215]],[.0085,.0078],10,M,{ur:1,cap:24});m.tube([[0,.033,.04],[0,.033,.15]],[.0042,.0042],6,M,{cap:M});box(m,[0,.058,.205],[.0018,.005,.008],I3,M);
@@ -5971,7 +5969,9 @@ const GRIPS = {
 const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0218, z: .27, under: 1, more: [[0, .029, .0235]]}};
 /* the branch someone is breaking off is held like a shaft of its own thickness (44-branch) */
 const brkGrip = (e, i) => e.brb && e.brb.ph > 0 && ((e.hold || [])[i] || 0).r != 'light' ? {r: clamp(e.brb.th || .02, .014, .034)} : null;
-const gripOf = H => H && (H.r == 'off' ? GRIPOFF[H.k] : GRIPS[H.k]) || null;
+/* stones come in sizes (vr, in centimetres: 23b): the hand opens wider round a bigger one */
+const STONEG = {}, stoneGrip = v => STONEG[v] || (STONEG[v] = {r: .0585 * v / 6.6, ball: 1, s: [.01 * v, .0082 * v, .0094 * v]});
+const gripOf = H => H && (H.r == 'off' ? GRIPOFF[H.k] : H.k == 'rock' && H.vr ? stoneGrip(H.vr) : GRIPS[H.k]) || null;
 /* how far the middle of a held rod of this thickness is out from where the hand joint is, along the palm's normal.
    (PALMD: from the hand joint back to the skin of the palm) */
 const PALMD = .0118;
@@ -8033,7 +8033,7 @@ function chunk(cx,cz){const k=cx*4096+cz;let c=chunks.get(k);if(c){c.use=chunkCl
  const ok=(x,z,m)=>{if(rimDist(x,z)>-4-m||FLD.on&&fieldAt(x,z).k)return 0;if(hypot(x,z)<14||x<0&&x>-30&&abs(z)<9)return 0;if(maskAt(x,z,0)>.2||maskAt(x,z,2)>.2||waterAt(x,z)!=null||spNear(x,z,m)||natNear(x,z,m))return 0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].r+m+.5)return 0;const[g]=regionAt(x,z);return!(g.S&&hypot(x-g.x,z-g.z)<g.R+3+m)};
  const nr=floor((RT[rg.t].rk||1)*(4+r()*6));for(let i=0;i<nr;i++){const x=ox+r()*CH,z=oz+r()*CH,big=r();const s=big<.14?1.5+r()*1.7:big<.45?.7+r()*.8:.22+r()*.45;const k=[s*(.8+.5*r()),s*(.6+.4*r()),s*(.8+.5*r())],yw=r()*TAU,v=floor(r()*3);if(!ok(x,z,s))continue;c.rocks.push({x,z,y:terrainH(x,z)-k[1]*(.12+.25*r()),k,yaw:yw,v,c:cos(yw),s:sin(yw)})}
  /* outcrops and the rubble under cliffs: big boulders in clusters */
- for(const C of ROCKC){if(C.x+C.r+8<ox||C.x-C.r-8>ox+CH||C.z+C.r+8<oz||C.z-C.r-8>oz+CH)continue;const q=rng(C.seed);for(let i=0;i<C.n;i++){const a=q()*TAU,d=sqrt(q())*C.r,x=C.x+cos(a)*d,z=C.z+sin(a)*d,s=C.s*(i?.6+q()*1.1:1.4+q()*.8);const k=[s*(.9+.5*q()),s*(.55+.45*q()),s*(.9+.5*q())],yw=q()*TAU,v=floor(q()*3);if(floor(x/CH)!=cx||floor(z/CH)!=cz||rimDist(x,z)>-6||waterAt(x,z)!=null)continue;c.rocks.push({x,z,y:terrainH(x,z)-k[1]*(.22+.2*q()),k,yaw:yw,v,c:cos(yw),s:sin(yw),big:1});c.ymax=max(c.ymax,terrainH(x,z)+k[1])}}
+ for(const C of ROCKC){if(C.x+C.r+8<ox||C.x-C.r-8>ox+CH||C.z+C.r+8<oz||C.z-C.r-8>oz+CH)continue;const q=rng(C.seed);for(let i=0;i<C.n;i++){const a=q()*TAU,d=sqrt(q())*C.r,x=C.x+cos(a)*d,z=C.z+sin(a)*d,s=C.s*(i?.6+q()*1.1:1.4+q()*.8);const k=[s*(.9+.5*q()),s*(.55+.45*q()),s*(.9+.5*q())],yw=q()*TAU,v=floor(q()*3);if(floor(x/CH)!=cx||floor(z/CH)!=cz||rimDist(x,z)>-6||waterAt(x,z)!=null||spNear(x,z,max(k[0],k[2])))continue;c.rocks.push({x,z,y:terrainH(x,z)-k[1]*(.22+.2*q()),k,yaw:yw,v,c:cos(yw),s:sin(yw),big:1});c.ymax=max(c.ymax,terrainH(x,z)+k[1])}}
  const nl=r()*4+(rg.t=='dead'?4:1)|0;for(let i=0;i<nl;i++){const x=ox+r()*CH,z=oz+r()*CH,l=4+r()*8,rd=.16+r()*.34*(l/10),yw=r()*TAU;if(!ok(x,z,l/2)||RT[rg.t].clr>30)continue;const dx=sin(yw)*l/2,dz=cos(yw)*l/2,ya=terrainH(x-dx,z-dz)+rd*.62,yb=terrainH(x+dx,z+dz)+rd*.62,ym=terrainH(x,z)+rd*.4;const lift=max(0,ym-(ya+yb)/2);if(abs(ya-yb)>l*.5)continue;c.logs.push({x,z,l,r:rd,yaw:yw,a:[x-dx,ya+lift,z-dz],b:[x+dx,yb+lift,z+dz]})}
  const ns=r()*3|0;for(let i=0;i<ns;i++){const x=ox+r()*CH,z=oz+r()*CH,s=.5+r()*.55,h=.5+r()*.6;if(ok(x,z,1)&&RT[rg.t].d>.1)c.rocks.push({x,z,y:terrainH(x,z),k:[s,h,s],yaw:r()*6,v:3,c:1,s:0,st:1})}
  /* some trees keep a thick branch at head height: duck, or it will put you on your back */c.limbs=[];for(const t of c.trees){if(t.r<.22||t.sp==1||t.sp==5||t.sp==12||hsh(t.i,t.j,61)>.13)continue;const a=hsh(t.i,t.j,62)*TAU,l=1.5+hsh(t.i,t.j,63)*1.5,h=1.42+hsh(t.i,t.j,64)*.35,TK=trunkOf(t),tq=trunkAt(TK,trunkAtY(TK,t.y+h))/* on the real trunk, however it leans and bends (45-climb) */,x=tq.c[0]+sin(a)*tq.r*.7,z=tq.c[2]+cos(a)*tq.r*.7,ex=x+sin(a)*l,ez=z+cos(a)*l;const y=max(terrainH(x,z),terrainH(ex,ez))+h;if(y-min(terrainH(x,z),terrainH(ex,ez))>2.3)continue;const b={x,y,z,a,l,ex,ez,tree:t};b.id=rkey({x:(x+ex)/2,z:(z+ez)/2});if(!GONE.has(b.id))c.limbs.push(b)}
@@ -8043,7 +8043,7 @@ function chunk(cx,cz){const k=cx*4096+cz;let c=chunks.get(k);if(c){c.use=chunkCl
  c.rocks=c.rocks.filter(q=>!GONE.has(rkey(q)));chunks.set(k,c);return c}
 const GONE=new Set(),rkey=r=>round(r.x*20)+'_'+round(r.z*20);
 /* removes a rock, or a branch (branch ids are keys of the same form), here and in every client: see breakBranch */
-function takeRock(x,z){const k=rkey({x,z});GONE.add(k);const c=cAt(x,z);c.rocks=c.rocks.filter(q=>rkey(q)!=k);dropBranch(k,x,z);bakeDirty(x,z)}
+function takeRock(x,z){const k=rkey({x,z});GONE.add(k);const c=cAt(x,z);c.rocks=c.rocks.filter(q=>rkey(q)!=k);looseDrop(k,x,z);dropBranch(k,x,z);bakeDirty(x,z)}
 const cAt=(x,z)=>chunk(floor(x/CH),floor(z/CH));
 function treesNear(x,z,f){const i=floor(x/TS),j=floor(z/TS);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const cx=floor(a/TC),cz=floor(b/TC),t=chunk(cx,cz).tc[(b-cz*TC)*TC+a-cx*TC];if(t)f(t)}}
 function solids(x,z,R,f){const a=floor((x-R)/CH),b=floor((x+R)/CH),c=floor((z-R)/CH),d=floor((z+R)/CH);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)f(chunk(i,j))}
@@ -8109,8 +8109,8 @@ function terrainMesh(c,n){const w=n+3,st=CH/n,W=w+2,ox=c.cx*CH,oz=c.cz*CH,H=new 
 /* undergrowth tiles */
 const tiles=new Map(),TL=16;
 function tile(tx,tz){const k=tx*8192+tz;let t=tiles.get(k);if(t){t.use=chunkClock;return t}const r=rng((hsh(tx,tz,60)*4e9)>>>0),o=[];const n=15,c=TL/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=tx*TL+(i+r())*c,z=tz*TL+(j+r())*c,a=r(),b=r(),yw=r()*TAU,d=n2(x/13+7,z/13),e=n2(x/22,z/22+30);let ty=-1,s=1;const[g]=a<.9?regionAt(x,z):[reg(0,0)];const st=structAt(x,z);if(st){const[u,w]=toLoc(st,x,z);if(HOUSE[st.t]&&abs(u)<HOUSE[st.t].w+.4&&abs(w)<HOUSE[st.t].l+.4||st.t=='wreck'&&abs(u)<1.1&&abs(w)<2.4||st.t=='camp'&&hypot(u-1,w)<3)continue}
-  const open=RT[g.t].clr>30&&!FLD.on,fg=FLD.on?fieldGrow(x,z,a,b):undefined;if(fg===0)continue;if(fg){ty=fg[0];s=fg[1]}else if(open){if(a<.85){ty=1;s=.9+b*1.1}}else if(d>.12&&a<.5){ty=0;s=.42+b*.55}else if(e>.05&&a<.62){ty=1;s=.5+b*.6}else if(a<.04){ty=2;s=.6+b*.7}else if(a>.965){ty=3;s=.7+b*.8}else if(a>.945){ty=4;s=.06+b*.16}else if(a>.915&&g.t!='dead'){if(r()>.28)continue;/* young spruce are rare now, and kept small */ty=b<.5?5:8;s=b<.5?.05+b*.22:.12+b*.18}else if(a>.90){ty=6;s=.8+b*.8}else if(a>.855||g.t=='thicket'&&a>.80){ty=7;s=.45+b*.5}else if(a<.075){ty=2;s=.5+b*.5}
-  if(ty<0)continue;const re=rimDist(x,z);if(re>-2||waterAt(x,z)!=null)continue;/* towards the rim the green gives way to loose stone */if(re>-34&&hsh(round(x*50),round(z*50),170)<smooth(-32,-13,re)){if(b>.34)continue;ty=4;s=.04+b*.7}{const mk=maskAt(x,z,0)+maskAt(x,z,2),cl=maskAt(x,z,3);if(mk>.7||mk>.3&&ty!=1||cl>.55&&ty!=1&&ty!=0&&ty!=3)continue}let cl=0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].clear*(ty==1||ty==0?.6:1))cl=2;if(cl)continue;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.25)cl=1});if(cl&&ty!=0)continue;const y=terrainH(x,z);const h=.4,nx=(terrainH(x-h,z)-terrainH(x+h,z))/(2*h),nz=(terrainH(x,z-h)-terrainH(x,z+h))/(2*h);/* nothing grows out of a rock face */if(hypot(nx,nz)>1.25)continue;const R=m3m(basis(ty==5||ty==8?[0,1,0]:[nx,1,nz],[sin(yw),0,cos(yw)]),I3),q=m3q(R);o.push([ty,x,y-(ty==4?s*.2:ty==3?.0:.02)-(ty==3?0:min(.2,.34*max(0,hypot(nx,nz)-.25)*s))/* on a steep side its foot is in the ground, not over it */,z,s,q,b])}
+  const open=RT[g.t].clr>30&&!FLD.on,fg=FLD.on?fieldGrow(x,z,a,b):undefined;if(fg===0)continue;if(fg){ty=fg[0];s=fg[1]}else if(open){if(a<.85){ty=1;s=.9+b*1.1}}else if(d>.12&&a<.5){ty=0;s=.42+b*.55}else if(e>.05&&a<.62){ty=1;s=.5+b*.6}else if(a<.04){ty=2;s=.6+b*.7}else if(a>.965){ty=3;s=1}else if(a>.945){ty=4;s=.045+b*b*.17}else if(a>.915&&g.t!='dead'){if(r()>.28)continue;/* young spruce are rare now, and kept small */ty=b<.5?5:8;s=b<.5?.05+b*.22:.12+b*.18}else if(a>.90){ty=6;s=.8+b*.8}else if(a>.855||g.t=='thicket'&&a>.80){ty=7;s=.45+b*.5}else if(a<.075){ty=2;s=.5+b*.5}
+  if(ty<0)continue;const re=rimDist(x,z);if(re>-2||waterAt(x,z)!=null)continue;/* towards the rim the green gives way to loose stone */if(re>-34&&hsh(round(x*50),round(z*50),170)<smooth(-32,-13,re)){if(b>.34)continue;ty=4;s=.04+b*.7}{const mk=maskAt(x,z,0)+maskAt(x,z,2),cl=maskAt(x,z,3);if(mk>.7||mk>.3&&ty!=1||cl>.55&&ty!=1&&ty!=0&&ty!=3)continue}let cl=0;for(const p of propsAt(x,z))if(hypot(p.x-x,p.z-z)<PT[p.k].clear*(ty==1||ty==0?.6:1))cl=2;if(cl)continue;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+.25)cl=1});if(cl&&ty!=0)continue;if((ty==3||ty==4)&&GONE.has(rkey({x,z})))continue;/* somebody took it (23b) */const y=terrainH(x,z);const h=.4,nx=(terrainH(x-h,z)-terrainH(x+h,z))/(2*h),nz=(terrainH(x,z-h)-terrainH(x,z+h))/(2*h);/* nothing grows out of a rock face */if(hypot(nx,nz)>1.25)continue;const R=m3m(basis(ty==5||ty==8?[0,1,0]:[nx,1,nz],[sin(yw),0,cos(yw)]),I3),q=m3q(R);o.push([ty,x,y-(ty==4?s*.2:ty==3?-.016:.02)-(ty==3?0:min(.2,.34*max(0,hypot(nx,nz)-.25)*s))/* on a steep side its foot is in the ground, not over it */,z,s,q,b])}
  if(FLD.on)fieldTile(tx,tz,o);t={o,use:chunkClock};tiles.set(k,t);return t}
 
 /* ===== Farmland: real fields (docs/work/mode-rules.md: "farmland mostly fields and barns") =====
@@ -10577,7 +10577,7 @@ function brPlan(sp, h) {
 
 /* the branches of every tree in a chunk (only those within reach of the ground) */
 function treeBranches(c) {
-  const out = [];
+  const out = []; c.stb = [];   // (stb: the stumps of those already broken off)
   for (const t of c.trees) {
     if (t.r < .12) continue;
     const [n, kind] = brPlan(t.sp, hsh(t.i, t.j, 81));
@@ -10599,11 +10599,10 @@ function treeBranches(c) {
       if (h < 1.2 || h > 2.3) continue;
       if (out.some(b => b.tree === t && abs(wrapA(b.phi - phi)) < .7)) continue;
       const id = rkey({ x: grab[0], z: grab[2] });
-      if (GONE.has(id)) continue;
       /* orientation: +X along the branch, a random roll so they do not all look alike */
       const X = d, Zh = norm(cross(X, [0, 1, 0])), Yh = cross(Zh, X), ro = (q(4) - .5) * 1.4;
       const Y = add(mul(Yh, cos(ro)), mul(Zh, sin(ro))), Z = cross(X, Y);
-      out.push({ id, tree: t, kind, base, grab, dir: d, len, h, phi, th: .03 * len + .01, q: m3q([...X, ...Y, ...Z]), sd: q(5) });
+      (GONE.has(id) ? c.stb : out).push({ id, tree: t, kind, base, grab, dir: d, len, h, phi, th: .03 * len + .01, q: m3q([...X, ...Y, ...Z]), sd: q(5) });
     }
   }
   return out;
@@ -10634,6 +10633,14 @@ function branchTop(b, t) {
 }
 const BRLINE = [];   // the centre line of each kind's mesh (branchMesh)
 
+/* a point on the middle line of a branch as branchesNear gives it, t of the way out, and how thick it is there */
+function branchPt(b, t) {
+  const o = b.of; if (!o) return madd(b.base, b.dir, b.len * t);
+  const f = BRLINE[o.kind], n = f ? f.length - 1 : 1, i = min(n - 1, floor(t * n)), v = mul(f ? mix3(f[i], f[i + 1], t * n - i) : [t - .04, (o.kind == BR_KIND.CON ? -.09 : .05) * t * t, 0], o.len), u = o.q.slice(0, 3);
+  return add(add(o.base, v), mul(cross(u, add(cross(u, v), mul(v, o.q[3]))), 2));
+}
+const branchR = (b, t) => (.034 * (1 - t * .82) + .003) * b.len;
+
 /* Break a branch off its tree. On the host this also tells every client (the same 'rk' event rocks use).
    Returns the branch as branchesNear describes it, or null if it is already gone. */
 function breakBranch(id) {
@@ -10649,7 +10656,7 @@ function dropBranch(k, x, z) {
   for (let i = floor((x - 4) / CH); i <= floor((x + 4) / CH); i++) for (let j = floor((z - 4) / CH); j <= floor((z + 4) / CH); j++) {
     const c = chunks.get(i * 4096 + j);
     if (!c) continue;
-    if (c.br) c.br = c.br.filter(b => b.id != k);
+    if (c.br) c.br = c.br.filter(b => { if (b.id != k) return true; (c.stb || (c.stb = [])).push(b); return false });
     if (c.limbs) c.limbs = c.limbs.filter(b => b.id != k);
   }
 }
@@ -10690,7 +10697,66 @@ function branchMesh(kind, lod) {
 }
 function buildBranchMeshes() {
   MS.br = [0, 1, 2].map(k => [branchMesh(k, 0).build(), branchMesh(k, 1).build()]);
+  /* what stays on the trunk: a hand's length of it with a torn, pale end */
+  MS.brs = [0, 1, 2].map(k => { const m = new Mesh(), r = rng(77 + k), f = BRLINE[k], a = f[0], b = mix3(f[0], f[1], .95), R = [.036, .033]; m.tube([a, mix3(a, b, .5), b], [R[0], .034, R[1]], 7, [L.DEAD, L.OAK, L.BIRCH][k], { ur: 1, vs: 1.4, cap: L.RINGS });
+    for (let i = 0; i < 7; i++) { const q = i / 7 * TAU, u = [0, cos(q) * .021, sin(q) * .021], l = .015 + r() * .055, p = add(b, u); m.tube([add(p, [-.01, 0, 0]), add(p, [l * .5, 0, 0]), add(add(b, mul(u, .75)), [l, 0, 0])], [.013, .008, .0012], 4, L.RINGS, { ur: 1 }) } return m.build() });
+  MS.brt0 = MS.br[0][0]; MS.brt1 = MS.br[1][0]; MS.brt2 = MS.br[2][0];   // (the outer end of it, falling: branchFalls)
 }
+/* ===== Sticks: no two alike =====
+   A stick is a piece of a branch: STICKS of them, of three woods (dead pine, oak, birch), each with its own bends, thickness,
+   stumps of twigs and a splintered end where it broke. `vr` on a stick says which one it is, so what lies on the ground, what
+   you break off a tree and what you hold is the same piece. On a stone `vr` is its size in centimetres.
+   Along z like every other shaft: the hand at 0, the thick, broken end far out. */
+const STICKS = 12, STICKW = 3;
+const stickOf = it => it.vr != null ? ((it.vr | 0) % STICKS + STICKS) % STICKS : ((it.id | 0) * 7 + 5) % STICKS;
+/* the wood a branch of a tree is made of (BR_KIND, 23-branches), and which stick it makes */
+const stickFrom = b => { const o = b.of || {}, w = o.kind == null ? 1 : [0, 1, 2][o.kind], h = o.sd ?? frac(b.pos[0] * 3.7 + b.pos[2] * 1.9); return w * (STICKS / STICKW) + floor(h * .999 * (STICKS / STICKW)) };
+
+function stickPiece(v, lo) {
+  const r = rng(4021 + v * 97), m = new Mesh(), w = floor(v / (STICKS / STICKW)), bark = [L.DEAD, L.OAK, L.BIRCH][w];
+  const L1 = .74 + r() * .36, R1 = [.026, .031, .027][w] + r() * .007, n = 9, P = [], R = [];
+  let x = 0, y = 0, dx = (r() - .5) * .05, dy = (r() - .5) * .05; const kink = .35 + r() * .4;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, z = -.2 + t * (L1 + .2);
+    /* straight through the hand, wandering beyond it, with one real kink where a side branch once was */
+    if (z > .12) { dx += (r() - .5) * .030; dy += (r() - .5) * .030; if (abs(t - kink) < .5 / n) { dx += (r() < .5 ? -1 : 1) * (.02 + r() * .022); dy += (r() - .5) * .03 } x += dx * .16; y += dy * .16 }
+    P.push([x, y, z]); const h = smooth(.10, .5, z); R.push((z < -.12 ? .0150 : .0188) * (1 - h) + R1 * h * (.93 + r() * .14));
+  }
+  m.tube(P, R, lo ? 4 : 9, bark, {ur: 1, vs: 1.6, cap: L.RINGS});
+  const at = z => { const f = clamp((z + .2) / (L1 + .2) * n, 0, n - .001), i = floor(f); return [mix3(P[i], P[i + 1], f - i), lerp(R[i], R[i + 1], f - i)] };
+  /* the torn end: a crown of splinters of pale wood */
+  if (!lo) { const e = P[n], q = R[n], d = norm(sub(P[n], P[n - 1])), N = 6 + floor(r() * 3), o = r() * TAU, hi = r() * TAU;
+    for (let i = 0; i < N; i++) { const a = o + i / N * TAU, u = [cos(a), sin(a), 0], l = .018 + .06 * pow(.5 + .5 * cos(a - hi), 2) * (.6 + r() * .6), b = add(e, mul(u, q * .66)); m.tube([madd(b, d, -.012), madd(add(b, mul(u, -.001)), d, l * .55), madd(add(b, mul(u, -q * .25)), d, l)], [q * .40, q * .27, .0012], 4, L.RINGS, {ur: 1}) } }
+  /* stumps and twigs: pine keeps many thin ones, oak a fork, birch a few */
+  const K = w == 0 ? 4 + floor(r() * 4) : w == 1 ? 2 + floor(r() * 2) : 1 + floor(r() * 3); let a = r() * TAU;
+  for (let i = 0; i < K; i++) {
+    const z = .2 + (i + r() * .7) / K * (L1 - .28), [c, q] = at(z); a += 1.9 + r() * 1.1;
+    const u = [cos(a), sin(a), 0], long = w == 1 && i == 0 || r() < .28, l = long ? .10 + r() * .13 : .02 + r() * .035, f = .35 + r() * .5, d = norm([u[0], u[1], f]), k = q * (long ? .46 : .4);
+    const p0 = madd(c, u, q * .5), p1 = madd(p0, d, q * .5 + l * .5), p2 = madd(add(p1, [(r() - .5) * .02, (r() - .5) * .02, 0]), d, l * .5);
+    m.tube([p0, p1, p2], [k * 1.15, k * .8, long ? k * .35 : k * .62], lo ? 3 : 5, bark, {ur: 1, cap: long ? undefined : L.RINGS});
+    if (long && r() < .7) { const s = norm([d[0] + (r() - .5) * 1.2, d[1] + (r() - .5) * 1.2, d[2] + .3]); m.tube([p1, madd(p1, s, l * .5)], [k * .5, k * .12], 4, bark, {ur: 1}) }
+  }
+  return m;
+}
+function buildSticks() { MS.sticks = []; for (let v = 0; v < STICKS; v++) { MS['stick' + v] = MS.sticks[v] = stickPiece(v).build(); MS.ug[40 + v] = [MS.sticks[v], stickPiece(v, 1).build()] } MS.stick = MS.stick4 }
+
+/* ---- what lies loose on the ground: every small stone and every stick you see can be picked up ----
+   They are the undergrowth's own (tile, 20-world): the same on every machine, and gone for everybody once taken (GONE). */
+const STONE_HAND = .155;   // the biggest stone a person takes in one hand; bigger ones are for the creature
+const looseR = o => ({x: o[1], y: o[2], z: o[3], k: [o[4], o[4] * .7, o[4]], loose: o[0], vr: o[0] == 3 ? stickLie(o) : clamp(round(o[4] * 62), 5, 9)});
+const stickLie = o => floor(frac(o[6] * 31.7) * STICKS);
+function looseNear(p, r, f) {
+  const a = floor((p[0] - r) / TL), b = floor((p[0] + r) / TL), c = floor((p[2] - r) / TL), d = floor((p[2] + r) / TL);
+  for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) for (const o of tile(i, j).o) if ((o[0] == 4 || o[0] == 3) && hypot(o[1] - p[0], o[3] - p[2]) < r) f(o);
+}
+/* the nearest one this person would take now: k 4 a stone, 3 a stick, null either */
+function looseFor(e, r, k) {
+  let b = null, bd = r; looseNear(e.pos, r, o => { if (k != null && o[0] != k || o[0] == 4 && o[4] > STONE_HAND || abs(o[2] - e.pos[1]) > 1.1) return; const d = hypot(o[1] - e.pos[0], o[3] - e.pos[2]); if (d < bd) { bd = d; b = o } });
+  return b && looseR(b);
+}
+function looseDrop(k, x, z) { const t = tiles.get(floor(x / TL) * 8192 + floor(z / TL)); if (t) t.o = t.o.filter(o => !((o[0] == 4 || o[0] == 3) && rkey({x: o[1], z: o[3]}) == k)) }
+/* how far off from where they look a thing is (radians): of two things within reach, E is for the one looked at */
+const lookOff = (e, p) => acos(clamp(dot(aimDir(e), norm(sub(p, add(e.pos, [0, e.mon ? 2.9 : eyeY(e), 0])))), -1, 1));
 /* how a light falls off with distance (D.w > -1: a flashlight, whose lens throws the light far instead of burning what is right
    in front of it). Softer than the bare inverse square, as eyes used to the dark see it: a torch lights a room of forest
    round you, not one bright patch at your feet. lightFall in 31-weather is the same on the CPU */
@@ -10953,9 +11019,9 @@ async function buildAssets(tick){
  MS.tree=O.map((o,i)=>[0,1].map(q=>{const m=(o.f||conifer)(o.seed,q,o);if(!q)SPINE[i]=m.spine;return m.build()}));MS.tree0=[/*[conifer(11,0,O[0]).build(),conifer(11,1,O[0]).build()],[conifer(23,0,O[1]).build(),conifer(23,1,O[1]).build()],[bareTree(5,0,{H:15,r:.33}).build(),bareTree(5,1,{H:15,r:.33}).build()],[bareTree(88,0,{H:18,r:.42}).build(),*/];
  await tick('Breaking rocks',.45);
  MS.rock=[0,1,2].map(i=>[rockMesh(i*7+3,Q===QUAL.high?4:3).build(),rockMesh(i*7+3,2).build()]);const s=stumpMesh().build();MS.rock.push([s,s]);MS.log=[logMesh(3,0).build(),logMesh(3,1).build()];
- MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[stickMesh().build()],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];fieldMeshes();
+ MS.ug=[[fernMesh(0).build(),fernMesh(1).build()],[grassMesh(0).build(),grassMesh(1).build()],[bushMesh(0).build(),bushMesh(1).build()],[],[MS.rock[0][1]],[conifer(SAPS[0].seed,0,SAPS[0]).build(),conifer(SAPS[0].seed,1,SAPS[0]).build()]];MS.ug.push([mushMesh().build()],[brambleMesh(0).build(),brambleMesh(1).build()],[conifer(SAPS[1].seed,0,SAPS[1]).build(),conifer(SAPS[1].seed,1,SAPS[1]).build()]);MS.ug[6][1]=MS.ug[6][0];MS.ug[3][1]=MS.ug[3][0];MS.ug[4][1]=MS.ug[4][0];fieldMeshes();
  MS.barn=barnMesh().build();MS.wreck=carMesh(Q===QUAL.low).build();MS.lamp=lampMesh().build();MS.camp=campMesh().build();
- MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();MS.stick=clubMesh().build();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();Object.assign(MS,gearMeshes());MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();sbInit();
+ MS.fork=forkMesh().build();MS.torch=torchMesh().build();MS.flash=flashMesh().build();MS.bar=barMesh().build();MS.cabin=cabinMesh().build();buildSticks();MS.revolver=revolverMesh().build();MS.shotgun=shotgunMesh().build();MS.axe=axeMesh().build();MS.tq=tqMesh().build();Object.assign(MS,gearMeshes());MS.nvg=nvgMesh().build();MS.helm=helmMesh().build();MS.rock1=MS.rock[1][1];MS.limb=limbMesh().build();buildPropMeshes();buildBranchMeshes();sbInit();
  await buildCharacters(tick);fenced('wild animals',wilBuild);
  const q=gl.createVertexArray();gl.bindVertexArray(q);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,0,1,0,-1,1,-1,1,1,0,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.quad={va:q,n:6};
  const q2=gl.createVertexArray();gl.bindVertexArray(q2);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);for(let k=4;k<7;k++){gl.enableVertexAttribArray(k);gl.vertexAttribDivisor(k,1)}MS.bill={va:q2,n:6};gl.bindVertexArray(null);
@@ -11016,7 +11082,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  for(const p of S.props){if(dist2(p.p,S.focus)<30)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{sh:1});if(inFr(fr,p.p[0],p.p[1],p.p[2],1.6)){list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{it:1/* no moss grows on what is carried, and it is lit as people are (uKp) */});if(tp&&p.ts&&dist(p.p,tp)<12)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{ts:1})}}
  try{worldBatches(S,cam,fr,vis,near,list,bk,tp)}catch(x){oops('world batches',x)}
  /* undergrowth */
- const ub=[];const tl=ceil(Q.ug/TL),tx=floor(cam[0]/TL),tz=floor(cam[2]/TL);let tb=S.warm?999:3;for(let j=-tl;j<=tl;j++)for(let i=-tl;i<=tl;i++){const X=(tx+i+.5)*TL,Z=(tz+j+.5)*TL,d=hypot(X-cam[0],Z-cam[2]);if(d>Q.ug+12)continue;if(!tiles.has((tx+i)*8192+tz+j)){if(tb--<=0&&d>14)continue}const t=tile(tx+i,tz+j);if(!t.o.length||!inFr(fr,X,t.o[0][2],Z,15))continue;for(const o of t.o){const e=hypot(o[1]-cam[0],o[3]-cam[2]);if(e>Q.ug||!inFr(fr,o[1],o[2]+.4,o[3],1.1)||S.see&&S.see.lie&&seePlant(S.see.lie,o)==0)continue;const k=o[0]*2+(e>(Q===QUAL.high?18:Q===QUAL.med?11:5)?1:0);(ub[k]||(ub[k]=[])).push(o)}}
+ const ub=[];const tl=ceil(Q.ug/TL),tx=floor(cam[0]/TL),tz=floor(cam[2]/TL);let tb=S.warm?999:3;for(let j=-tl;j<=tl;j++)for(let i=-tl;i<=tl;i++){const X=(tx+i+.5)*TL,Z=(tz+j+.5)*TL,d=hypot(X-cam[0],Z-cam[2]);if(d>Q.ug+12)continue;if(!tiles.has((tx+i)*8192+tz+j)){if(tb--<=0&&d>14)continue}const t=tile(tx+i,tz+j);if(!t.o.length||!inFr(fr,X,t.o[0][2],Z,15))continue;for(const o of t.o){const e=hypot(o[1]-cam[0],o[3]-cam[2]);if(e>Q.ug||!inFr(fr,o[1],o[2]+.4,o[3],1.1)||S.see&&S.see.lie&&seePlant(S.see.lie,o)==0)continue;const k=(o[0]==3?40+stickLie(o):o[0])*2+(e>(Q===QUAL.high?18:Q===QUAL.med?11:5)?1:0);(ub[k]||(ub[k]=[])).push(o)}}
  ub.forEach((a,k)=>a&&list(MS.ug[k>>1][k&1],()=>{const l=S.see&&S.see.lie;for(const o of a)push(o[1],o[2],o[3],1,o[5],o[4],o[4]*(l?seePlant(l,o):1),o[4],o[6])},{ug:1}));
  const imO=iN;for(const t of im)push(t.x,t.y-.1,t.z,t.s,[t.sp,frac(t.a),1,0],0,0,0,0);const imN=iN-imO;const paO=iN;for(const p of S.parts)push(p.p[0],p.p[1],p.p[2],p.s,p.c,p.t,p.a||1,p.r||0,p.sd||0);const paN=iN-paO;/* heat sources for the creature's sight (35-heat.js) */const hsO=iN;if(S.post&&S.post.sense>0)fenced('heat sprites',heatSprites,S,push);const hsN=iN-hsO;
  gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,iN*IF),gl.DYNAMIC_DRAW);
@@ -12781,7 +12847,7 @@ function wilHear(e) {
 }
 /* ===== Drawing the layout: props and branches go into the frame's instance batches ===== */
 function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
-  const pp = {}, pt = {}, ps = {}, brs = [[], [], [], [], [], []], brT = [[], [], []], brS = [[], [], []];
+  const pp = {}, pt = {}, ps = {}, stb = [[], [], []], brs = [[], [], [], [], [], []], brT = [[], [], []], brS = [[], [], []];
   for (const c of vis) {
     for (const p of c.props) {
       const T = PT[p.k], d = hypot(p.x - cam[0], p.z - cam[2]);
@@ -12789,6 +12855,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
       if (!inFr(fr, p.x, p.y + T.r, p.z, T.r * 2.2)) continue;
       (pp[p.k] || (pp[p.k] = [])).push(p);
     }
+    if (c.d < 60 && c.stb) for (const b of c.stb) if (hypot(b.base[0] - cam[0], b.base[2] - cam[2]) < 45) stb[b.kind].push(b);
     if (c.d < 150) for (const b of c.br) {
       const d = hypot(b.base[0] - cam[0], b.base[2] - cam[2]);
       if (d > 85 || !inFr(fr, b.base[0], b.base[1], b.base[2], b.len)) continue;
@@ -12807,7 +12874,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
   }
   rimBatches(vis, cam, fr, list);   /* the face of the cliff at the end of the world (21b-rim) */
   const P_ = a => () => { for (const p of a) push(p.x, p.y, p.z, 1, p.q, 1, 1, 1, p.k == 'car' || p.k == 'carFlip' ? ((p.x * .37 + p.z * .113) % 1 + 1) % 1 : .4) };   /* (each old car its own colour) */
-  const B_ = a => () => { for (const b of a) push(b.base[0], b.base[1], b.base[2], 1, b.q, b.len, b.len, b.len, b.sd) };
+  const B_ = a => () => { for (const b of a) push(b.base[0], b.base[1], b.base[2], 1, brkBent(b) || b.q, b.len, b.len, b.len, b.sd) };
   for (const k in pp) list(MS['p_' + k], P_(pp[k]));
   for (const k in pt) list(MS['p_' + k], P_(pt[k]), { ts: 1 });
   for (const k in ps) list(MS['p_' + k], P_(ps[k]), { sh: 1 });
@@ -12818,6 +12885,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
   if (SPDEB.length) { debrisBatch(list, {}); if (tp) debrisBatch(list, { ts: 1 }) }
   if (tp) spanBatch(list, S => hypot(S.x - tp[0], S.z - tp[2]) < S.hl + 24, { ts: 1 }, () => 1);
   if (!bk) spanBatch(list, S => hypot(S.x - sunFoc[0], S.z - sunFoc[2]) < 50, { sh: 1 }, () => 1);
+  stb.forEach((a, k) => a.length && list(MS.brs[k], B_(a)));
   brs.forEach((a, i) => a.length && list(MS.br[i >> 1][i & 1], B_(a)));
   brT.forEach((a, k) => a.length && list(MS.br[k][1], B_(a), { ts: 1 }));
   brS.forEach((a, k) => a.length && list(MS.br[k][1], B_(a), { sh: 1 }));
@@ -15993,7 +16061,7 @@ const MON_GUN={revolver:140,shotgun:260};
 function mkMonster(o){const L=monLife();return{mon:true,pos:[0,0,0],vel:[0,0,0],yaw:0,look:0,pitch:0,ground:true,state:'ok',st:0,anim:null,life:L,maxLife:L,en:100,tool:null,stag:0,slow:0,blood:0,pain:0,hitT:-99,pow:0,powCd:0,eye:0,skin:0,seed:random()*9,cd:0,rig:new Rig(true),charge:0,...o}}
 const okL=(e,i)=>e.limb[i]&&!(e.brk&&e.brk[i])?1:0,arms=e=>okL(e,0)+okL(e,1),legs=e=>okL(e,2)+okL(e,3);
 const canStand=e=>legs(e)==2,canUse=e=>arms(e)>0&&legs(e)>0&&(e.state=='ok'||e.state=='crawl');
-function refreshHold(e){if(e.mon)return;const h=[null,null];const L=okL(e,0),R_=okL(e,1);if(e.tool){const i=R_?1:0;h[i]={r:'tool',k:e.tool.k};if(TWO[e.tool.k]&&L&&R_&&!e.lt)h[0]={r:'off',k:e.tool.k}}if(e.lt){const i=h[0]||!L?1:0;if(!h[i])h[i]={r:'light',k:e.lt.k}}e.hold=h}
+function refreshHold(e){if(e.mon)return;const h=[null,null];const L=okL(e,0),R_=okL(e,1);if(e.tool){const i=R_?1:0;h[i]={r:'tool',k:e.tool.k,vr:e.tool.vr};if(TWO[e.tool.k]&&L&&R_&&!e.lt)h[0]={r:'off',k:e.tool.k}}if(e.lt){const i=h[0]||!L?1:0;if(!h[i])h[i]={r:'light',k:e.lt.k}}e.hold=h}
 const itemDirty=i=>G.dirty.set(i.id,i);
 function dropItem(e,slot,v){const it=e[slot];if(!it)return null;const W=e.rig.w,i=slot=='lt'?(e.hold[0]&&e.hold[0].r=='light'?0:1):(e.mon||e.hold[1]&&e.hold[1].r=='tool'?1:0);e[slot]=null;const has=W&&W.haR,S=i?'R':'L';let p=has?[...W['ha'+S]]:add(e.pos,[0,1,0]);const g=has&&W['gr'+S]?[...W['gr'+S]]:slot=='lt'?[.05,1,.05]:[sin(e.yaw),.1,cos(e.yaw)];
  if(HEADK[it.k]&&W&&W.hea)p=add(W.hea,[0,.12,0]);it.d=norm(g);it.p=madd(p,it.d,(ROD[it.k]||[0,0,0])[2]);it.lean=0;it.v=v||[e.vel[0]*.8+sin(e.yaw)*.7+(random()-.5)*.6,.35+e.vel[1]*.5,e.vel[2]*.8+cos(e.yaw)*.7+(random()-.5)*.6];it.w=v?3:1.6;launchItem(it,e.id);refreshHold(e);return it}
@@ -16126,20 +16194,20 @@ function interact(e){/* what would E do right now? */if(e.mon)return monInteract
  if(e.lt&&e.lt.k=='torch'&&(!e.lt.lit||e.lt.fuel<TORCH_T*.6)){/* the fire itself before a friend's torch that happens to be nearer */const f=fireNear(e,2.5,1)||!e.lt.lit&&fireNear(e,2.5);if(f)return{a:'relight',t:1.5,s:'Hold to light your torch',p:f.p,full:f.full,from:f.h}}
  if(e.lt&&e.lt.k=='torch'&&e.lt.lit)for(const i of G.items)if(i.k=='torch'&&!i.lit&&!i.fly&&i.fuel>5&&dist2(i.p,e.pos)<1.6&&near(i.p,1.6)&&e.lt.fuel>i.fuel*.2)return{a:'lightit',it:i,t:1.2,s:'Hold to light the torch on the ground',p:i.p};
  /* a cold campfire (54-fires) */{const k=kindleFor(e);if(k)return k}/* a tent that caved in (88f-tent) */{const k=pitchFor(e);if(k)return k}
- let it=null,bd=R;for(const i of G.items){if(i.fly||i.k=='boulder'||e.state=='crawl'&&GROUND_NOHOLD[i.k])continue;if(abs(i.p[0]-e.pos[0])>3||abs(i.p[2]-e.pos[2])>3||BELTK[i.k]&&beltFull(e,i))continue;const d=dist2(i.p,e.pos)-(i.k=='stick'?0:.4);if(d<bd&&near(i.p,R+.2)){bd=d;it=i}}if(it){let s=takeTxt(it)||'Take '+NAMES[it.k]+(it.ammo>0?' ('+it.ammo+')':it.ammo===0?' (empty)':'');if(TWO[it.k]&&e.lt)s+=' and drop your light';return{a:'take',it,t:0,s}}
- if(e.state=='ok'){/* a teammate carrying something you have not got (52-ask) */const ak=askFor(e);const tf=teamFor(e);if(ak)return{a:'ask',tm:ak.h,sl:ak.sl,t:.6,s:nameOf(ak.h)+' — '+NAMES[ak.k]+' · Hold to ask for it'+(tf===ak.h?' · Tap: '+teamVerb(e,tf).toLowerCase():'')};if(tf)return{a:'team',tm:tf,t:0,s:nameOf(tf)+' · '+teamVerb(e,tf)};let rk=null;solids(e.pos[0],e.pos[2],2,c=>{for(const r of c.rocks)if(!r.st&&max(...r.k)<.42&&near([r.x,r.y,r.z],1.4))rk=r});if(rk)return{a:'rock',r:rk,t:0,s:'Take rock'};
+ let it=null,bd=R;for(const i of G.items){if(i.fly||i.k=='boulder'||i.s||e.state=='crawl'&&GROUND_NOHOLD[i.k])continue;if(abs(i.p[0]-e.pos[0])>3||abs(i.p[2]-e.pos[2])>3||BELTK[i.k]&&beltFull(e,i))continue;const d=dist2(i.p,e.pos)-(i.k=='stick'?0:.4);if(d<bd&&near(i.p,R+.2)){bd=d;it=i}}if(it){let s=takeTxt(it)||'Take '+NAMES[it.k]+(it.ammo>0?' ('+it.ammo+')':it.ammo===0?' (empty)':'');if(TWO[it.k]&&e.lt)s+=' and drop your light';return{a:'take',it,t:0,s}}
+ if(e.state=='ok'){/* a teammate carrying something you have not got (52-ask) */const ak=askFor(e);const tf=teamFor(e);if(ak)return{a:'ask',tm:ak.h,sl:ak.sl,t:.6,s:nameOf(ak.h)+' — '+NAMES[ak.k]+' · Hold to ask for it'+(tf===ak.h?' · Tap: '+teamVerb(e,tf).toLowerCase():'')};if(tf)return{a:'team',tm:tf,t:0,s:nameOf(tf)+' · '+teamVerb(e,tf)};let rk=null;/* the small stones and sticks that lie about (23b); a big stone is not lifted in one hand */const lo=looseFor(e,1.15),br_=!e.brb&&lo&&branchFor(e);if(br_&&(e.ai&&!e.human||lookOff(e,br_.pos)<lookOff(e,[lo.x,lo.y,lo.z])))return{a:'branch',b:br_,t:0,s:'Break off branch'};if(lo)rk=lo;else solids(e.pos[0],e.pos[2],2,c=>{for(const r of c.rocks)if(!r.st&&max(...r.k)<STONE_HAND&&near([r.x,r.y,r.z],1.4))rk=r});if(rk)return{a:'rock',r:rk,t:0,s:rk.loose==3?'Take stick':'Take rock'};
   const st=!e.seat&&seatNear(e.pos,1.3);if(st)return{a:'sit',seat:st,t:.15,s:'Sit down'};
   /* only real branches on the trees can be broken off (44-branch) */const b=!e.brb&&branchFor(e);if(b)return{a:'branch',b,t:0,s:'Break off branch'};
   /* the shotgun on your back (39b-gear) */const sw=slingFor(e);if(sw)return sw}
  return null}
 function useStep(e,I,dt){const self=I.h&&arms(e)>0&&bleeding(e)&&(e.belt||e.sleeve||e.tool&&e.tool.k=='tq'||medN(e)||pkTq(e))&&e.state!='down';const x=self?{a:'self',med:!(e.tool&&e.tool.k=='tq')&&medN(e)>0,t:(e.tool&&e.tool.k=='tq'||pkTq(e)&&!medN(e)?TIE_T.tq:medN(e)?TIE_T.med:TIE_T.own)*(arms(e)<2?2.35:1)}:I.use?interact(e):null;const key=x?x.a+(x.h?x.h.id:x.it?x.it.id:''):null;
- if(e.act){const A=e.act,t0=A.t;A.t+=dt;e.useP=A.p||null;if(A.p)e.yaw=dampA(e.yaw,atan2(A.p[0]-e.pos[0],A.p[2]-e.pos[2]),7,dt);if(t0<A.len*.45&&A.t>=A.len*.45){if(A.k=='snuff'){if(e.lt){e.lt.lit=0;emit('snd',{n:'snuff',p:e.pos})}}else if(A.k=='drop')e[A.sl]&&(e[A.sl].k=='decoy'?plantDecoy(e):dropItem(e,A.sl));else if(A.k=='give')askHand(e,A);else if(A.x&&(A.x.r?cAt(A.x.r.x,A.x.r.z).rocks.includes(A.x.r):G.items.includes(A.x.it)&&!A.x.it.fly))doUse(e,A.x)}if(A.t>=A.len){e.act=null;e.useP=null}return}
+ if(e.act){const A=e.act,t0=A.t;A.t+=dt;e.useP=A.p||null;if(A.p)e.yaw=dampA(e.yaw,atan2(A.p[0]-e.pos[0],A.p[2]-e.pos[2]),7,dt);if(t0<A.len*.45&&A.t>=A.len*.45){if(A.k=='snuff'){if(e.lt){e.lt.lit=0;emit('snd',{n:'snuff',p:e.pos})}}else if(A.k=='drop')e[A.sl]&&(e[A.sl].k=='decoy'?plantDecoy(e):dropItem(e,A.sl));else if(A.k=='give')askHand(e,A);else if(A.x&&(A.x.r?A.x.r.loose?!GONE.has(rkey(A.x.r)):cAt(A.x.r.x,A.x.r.z).rocks.includes(A.x.r):G.items.includes(A.x.it)&&!A.x.it.fly))doUse(e,A.x)}if(A.t>=A.len){e.act=null;e.useP=null}return}
  if(!x){/* a quick tap at an AI teammate who carries something: the command, not the asking (51-team) */if(e.use&&e.use.k=='ask'&&e.use.t<.3&&!I.use){const tf=teamFor(e);if(tf)teamCmd(e,tf)}if(e.use){e.dis=max(e.dis||0,{self:.7,treat:.42,relight:.2}[e.use.k]||.2)}e.use=null;if(!e.act)e.useP=null;return}if(e.dis>0)return;if(x.a=='branch'){if(!e.usedE&&!e.act&&!e.brb){e.usedE=1;brkStart(e,x.b)}return}if(x.a=='team'){if(!e.usedE){e.usedE=1;teamCmd(e,x.tm)}return}if(x.t==0){if(!e.usedE&&!e.act&&!(e.dis>0)){e.usedE=1;const P=x.it?x.it.p:[x.r.x,x.r.y+x.r.k[1],x.r.z];const lt=x.it&&LIGHTK[x.it.k];e.act={k:'take',x,t:0,len:.62,y:P[1]-e.pos[1],p:[...P],w:lt?(okL(e,0)?0:1):(okL(e,1)?1:0)}}return}
  if(!e.use||e.use.key!=key){if(e.usedE&&!self)return;const wi=h=>h.wound.findIndex(w=>w==max(...h.wound));e.use={key,k:x.a,t:0,len:x.t,h:x.h&&x.h.id,limb:x.a=='self'?wi(e):x.h?wi(x.h):0};if(x.a=='self')emit('snd',{n:'grunt',p:e.pos,id:e.id});if(x.a=='treat'||x.a=='self')emit('snd',{n:'cloth',p:e.pos})}
  /* quick, careful hands get it done sooner (39c-body-sim) */const du=dt*handsOf(e,x.a);e.use.t+=du;if(e.use.k=='self'&&floor(e.use.t/2.6)!=floor((e.use.t-du)/2.6))emit('snd',{n:random()<.5?'grunt':'cloth',p:e.pos,id:e.id});e.useP=x.h?woundP(x.h,e.use.limb):x.a=='relight'||x.a=='lightit'||x.a=='kindle'||x.a=='mode'?x.p:null;const tg=x.h?x.h.pos:x.p;if(tg&&!self)e.yaw=dampA(e.yaw,atan2(tg[0]-e.pos[0],tg[2]-e.pos[2]),8,dt);if(e.use.t>=x.t){doUse(e,x);e.use=null;e.usedE=1}}
 function woundP(h,i){const P=h.rig.w;if(!P||!P.hiL)return add(h.pos,[0,.3,0]);return i<2?mix3(P[i?'shR':'shL'],P[i?'elR':'elL'],.4):mix3(P[i==3?'hiR':'hiL'],P[i==3?'knR':'knL'],.5)}
-function doUse(e,x){achNote(e,'u',{a:x.a,it:x.it?x.it.k:x.r&&x.a=='rock'?'rock':undefined,h:x.h&&x.h!==e?x.h.id:undefined,f:x.from?x.from.id:undefined});if(x.a=='take')takeItem(e,x.it);if(x.a=='sling')slingSwap(e);if(x.a=='sit'){e.seat=x.seat;emit('snd',{n:'cloth',p:e.pos})}if(x.a=='ask')askStart(e,x.tm,x.sl);
- if(x.a=='rock'){takeRock(x.r.x,x.r.z);emit('rk',{x:x.r.x,z:x.r.z});if(e.tool)dropItem(e,'tool');if(e.lt&&arms(e)<2)dropItem(e,'lt');e.tool={id:G.nid++,k:'rock'};refreshHold(e);emit('snd',{n:'pick',p:e.pos})}
+function doUse(e,x){achNote(e,'u',{a:x.a,it:x.it?x.it.k:x.r&&x.a=='rock'?x.r.loose==3?'stick':'rock':undefined,h:x.h&&x.h!==e?x.h.id:undefined,f:x.from?x.from.id:undefined});if(x.a=='take')takeItem(e,x.it);if(x.a=='sling')slingSwap(e);if(x.a=='sit'){e.seat=x.seat;emit('snd',{n:'cloth',p:e.pos})}if(x.a=='ask')askStart(e,x.tm,x.sl);
+ if(x.a=='rock'){takeRock(x.r.x,x.r.z);emit('rk',{x:x.r.x,z:x.r.z});if(e.tool)dropItem(e,'tool');if(e.lt&&arms(e)<2)dropItem(e,'lt');e.tool={id:G.nid++,k:x.r.loose==3?'stick':'rock',vr:x.r.vr??clamp(round(max(...x.r.k)*62),5,9)};refreshHold(e);emit('snd',{n:'pick',p:e.pos})}
  if(x.a=='kindle')kindle(e,x);if(x.a=='pitch')pitch(e,x);if(x.a=='mode')modeDo(e,x);if(x.a=='lightit'){x.it.lit=1;itemDirty(x.it);emit('snd',{n:'ignite',p:x.it.p})}
  if(x.a=='relight'){e.lt.fuel=x.full?TORCH_T:max(e.lt.fuel,90);e.lt.lit=1;emit('snd',{n:'ignite',p:e.pos})}
  if(x.a=='treat'||x.a=='self'){const h=x.h||e;const tq=e.tool&&e.tool.k=='tq'||!x.med&&pkTq(e)>0;/* a first-aid kit: every wound dressed, bleeding stopped; no life back (39b-gear) */if(x.med&&!tq&&medN(e)){e.pk.med--;h.wound=h.wound.map(()=>0);h.hurtT=G.t;emit('snd',{n:'cloth',p:h.pos});return}if(tq){if(e.tool&&e.tool.k=='tq'){e.tool=null;refreshHold(e)}else e.pk.tq--;const i=h.wound.findIndex(w=>w==max(...h.wound));h.wound[i]=0;h.wound=h.wound.map(w=>w>.2?w:w*.5)}else{const s=h.belt?[h,'belt']:e.belt?[e,'belt']:h.sleeve?[h,'sleeve']:[e,'sleeve'];s[0][s[1]]=0;const i=h.wound.findIndex(w=>w==max(...h.wound));h.wound[i]=s[1]=='belt'?.12:.17}h.hurtT=G.t;emit('snd',{n:'cloth',p:h.pos})}}
@@ -16148,8 +16216,8 @@ const treeTop=t=>t.H*.84;
 /* the trunk nearest the creature's body, measured to the real (leaning, curving) trunk at its own height */
 function findTree(m,r){let b=null,bd=r;const q=add(m.pos,[0,.85,0]);treesNear(m.pos[0],m.pos[2],t=>{if(t.sp==null)return;const T=trunkOf(t),k=trunkNear(T,q),d=k.d-k.r;if(d<bd&&k.a<T.top+.6&&k.a>-1){bd=d;b=t}});return b}
 function latch(m,t){setState(m,'tree');m.tree=treeRef(t);const T=trunkOf(m.tree),k=trunkNear(T,add(m.pos,[0,.85,0]));m.tax=clamp(k.a-.85,.2,T.top);m.ta=atan2(m.pos[0]-k.c[0],m.pos[2]-k.c[2]);m.tn=[sin(m.ta),cos(m.ta)];m.tr=k.r;m.vel=[0,0,0];m.ground=false;m.cp=0;emit('snd',{n:'latch',p:m.pos,id:m.id})}
-function monInteract(m){if(m.state!='ok')return null;/* it uses nothing as a tool: holding something, E has nothing to do (46-monster-play.js) */if(m.tool)return null;let rk=null,b=0;solids(m.pos[0],m.pos[2],3,c=>{for(const r of c.rocks){const s=max(...r.k);if(!r.st&&s<1.05&&s>.28&&hypot(r.x-m.pos[0],r.z-m.pos[2])<2.2+s&&s>b){rk=r;b=s}}});let it=null;for(const i of G.items)if(!i.fly&&dist(i.p,m.pos)<2.6&&(THROWD[i.k]>10||i.k=='tq'||i.k=='flash'||i.k=='nvg'||i.k=='helm'))it=i;
- if(it)return{a:'mtake',it,t:0,s:'Pick up '+NAMES[it.k]};if(rk)return{a:'mrock',r:rk,t:0,s:b>.45?'Lift boulder':'Pick up rock'};return null}
+function monInteract(m){if(m.state!='ok')return null;/* it uses nothing as a tool: holding something, E has nothing to do (46-monster-play.js) */if(m.tool)return null;let rk=null,b=0;solids(m.pos[0],m.pos[2],3,c=>{for(const r of c.rocks){const s=max(...r.k);if(!r.st&&s<1.05&&s>.28&&hypot(r.x-m.pos[0],r.z-m.pos[2])<2.2+s&&s>b){rk=r;b=s}}});/* it can take hold of anything that lies about (message 196); the worst thing to be hit with first */let it=null,iw=-1;for(const i of G.items)if(!i.fly&&dist(i.p,m.pos)<2.6&&NAMES[i.k]&&(!m.ai||THROWD[i.k]>10)&&(THROWD[i.k]||1)>iw){it=i;iw=THROWD[i.k]||1}
+ if(it)return{a:'mtake',it,t:0,s:'Pick up '+NAMES[it.k]};if(rk)return{a:'mrock',r:rk,t:0,s:b>.45?'Lift boulder':'Pick up rock'};/* a loose stone or stick: only one it looks at, and never in place of the tree in front of it */if(!m.ai&&!findTree(m,1.3)){let q=null,qd=.4;looseNear(m.pos,3,o=>{const d=lookOff(m,[o[1],o[2],o[3]]);if(d<qd){qd=d;q=o}});if(q){const r=looseR(q);return{a:'mrock',r,t:0,s:r.loose==3?'Pick up stick':'Pick up stone'}}}return null}
 function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-dt*.16);m.slow=max(0,m.slow-dt);m.stag=max(0,m.stag-dt*3);m.pain=max(0,m.pain-dt*11);m.jaw=damp(m.jaw||0,m.roarT>0?.9:m.anim&&m.anim.n=='claw'?.7:0,9,dt);m.roarT=max(0,(m.roarT||0)-dt);if(m.state=='dead'){if(rimGoneOver(m,dt))return;/* (dead up a tree or in a leap: down to the ground, as people do) */const s=surf(m.pos[0],m.pos[2],m.pos[1]);m.pos[1]=max(s,m.pos[1]-dt*(m.wL!=null?.7:6));waterDead(m,dt);return}
  /* heals to full when left alone (46c-monster-combat) */monRegen(m,dt);/* people it frightens scream (46d-screams) */monFright(m,dt);
  if(I.q&&m.state!='down'&&monSightOn()){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);
@@ -16170,7 +16238,7 @@ function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-
  /* hold jump to load a bigger leap, let go to fly */
  if(m.ground){if(I.jumpHeld)m.charge=min(1,m.charge+dt*1.7);else if(m.charge>0){const c=max(.35,m.charge)*(m.slow>0?.6:1);m.charge=0;const d=aimDir(m);const f=want?norm([wx,0,wz]):norm([d[0],0,d[2]]);m.vel=[f[0]*(5+11*c),6.5+8.5*c+max(0,d[1])*4,f[2]*(5+11*c)];m.ground=false;m.leapT=2;m.noLatch=.25;emit('snd',{n:'leap',p:m.pos,id:m.id})}}
  m.hg=I.jumpHeld||I.use;/* a blow at someone carries it to them; a leap bends toward them (46-monster-play.js) */const LG=monLunge(m,dt);if(LG){wx=LG[0];wz=LG[1];sp=LG[2]}monHome(m,dt);/* a leap at someone on the ground lands on them (46c) */monPounce(m,dt);const v0=[...m.vel];moveBody(m,wx,wz,sp,m.ground?(run?5:7):.8,dt);if(m.landed>19.5&&m.state=='ok'){m.downT=1.6;m.fallK=[m.vel[0]*.2,0,m.vel[2]*.2];setState(m,'down');m.deadDir=1;m.life=max(1,m.life-(m.landed-19)*4)}else landShock(m,m.landed);/* (a leap landing on someone: 46c trample) */if(m.landed>0){m.landV=m.landed;m.landT=G.t}m.landed=0;if(m.state=='down')return;monBumble(m,dt,run);if(m.state=='down')return;
- if(!m.ground){/* catches the trunk at a good angle, flops off it at a bad one (46c-monster-combat) */monTreeCatch(m,I,v0);if(m.state!='ok')return}else if(m.ground&&I.use&&!m.usedE){const x=monInteract(m);if(x){m.usedE=1;if(x.a=='mtake'){G.items=G.items.filter(y=>y!==x.it);G.dirty.set(x.it.id,null);m.tool=x.it;/* a burning torch dies in its fist */if(m.tool.lit){m.tool.lit=0;emit('snd',{n:'snuff',p:m.pos})}}else{takeRock(x.r.x,x.r.z);emit('rk',{x:x.r.x,z:x.r.z});const s=max(...x.r.k);m.tool={id:G.nid++,k:s>.45?'boulder':'rock',s}}emit('snd',{n:'pick',p:m.pos})}else{const t=findTree(m,1.3);if(t){m.usedE=1;latch(m,t);m.tax=min(m.tax+.6,trunkOf(m.tree).top)}}}
+ if(!m.ground){/* catches the trunk at a good angle, flops off it at a bad one (46c-monster-combat) */monTreeCatch(m,I,v0);if(m.state!='ok')return}else if(m.ground&&I.use&&!m.usedE){const x=monInteract(m);if(x){m.usedE=1;if(x.a=='mtake'){G.items=G.items.filter(y=>y!==x.it);G.dirty.set(x.it.id,null);m.tool=x.it;/* a burning torch dies in its fist */if(m.tool.lit){m.tool.lit=0;emit('snd',{n:'snuff',p:m.pos})}}else{takeRock(x.r.x,x.r.z);emit('rk',{x:x.r.x,z:x.r.z});const s=max(...x.r.k);m.tool=x.r.loose==3?{id:G.nid++,k:'stick',vr:x.r.vr}:x.r.loose?{id:G.nid++,k:'rock',vr:x.r.vr}:{id:G.nid++,k:s>.45?'boulder':'rock',s}}emit('snd',{n:'pick',p:m.pos})}else{const t=findTree(m,1.3);if(t){m.usedE=1;latch(m,t);m.tax=min(m.tax+.6,trunkOf(m.tree).top)}}}
  /* head, shoulders and feet stay on its side of a wall (46c) */monWallBody(m);footsteps(m,dt);
  if(I.thr&&m.tool&&m.cd<=0){m.anim={n:'throw',t:0,len:.85};m.cd=1.2;m.yaw=m.look}if(I.g&&m.tool)dropItem(m,'tool');
  if(m.anim&&m.anim.n=='throw'&&!m.anim.hit&&m.anim.t>.31){m.anim.hit=1;const it=m.tool;if(it){const d=aimDir(m),o=add(m.pos,[0,3.1,0]);m.tool=null;it.p=madd(o,d,1);it.v=add(mul(d,it.k=='boulder'?20:29),[0,it.k=='boulder'?3.5:2,0]);it.thr=2;it.d=it.k=='fork'?[...d]:[sin(m.look+1.4),.2,cos(m.look+1.4)];it.w=it.k=='fork'?0:8;launchItem(it,m.id);emit('snd',{n:'whoosh',p:m.pos,v:1})}}
@@ -16181,7 +16249,7 @@ function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-
  if(I.roar&&m.roarT<=0){m.roarT=1.6;emit('snd',{n:'roar',p:m.pos,id:m.id});monRoar(m)}}
 /* --- flying things --- */
 function bodyStep(it,dt,hit){const c=carThing;carThing=it.k=='boulder'?0:1;try{return bodyStep_(it,dt,hit)}finally{carThing=c}}
-function bodyStep_(it,dt,hit){/* a rod made of two weighted ends: it topples, bounces, rolls downhill and settles on its side */const[H,r0]=ROD[it.k]||[.1,.05],r=it.k=='boulder'?(it.s||.7)*.62:r0;if(!it.q){const d=itAxis(it),sd=norm(cross(d,[.3,.2,.9])),w=it.w??1.5,h=1/120;const a=madd(it.p,d,H),b=madd(it.p,d,-H);it.q={a,b,pa:madd(madd(a,it.v,-h),sd,-w*H*h),pb:madd(madd(b,it.v,-h),sd,w*H*h),s:0,t:0,acc:0,bn:0}}const q=it.q,h=1/120;q.acc=min(q.acc+dt,.1);q.t+=dt;
+function bodyStep_(it,dt,hit){/* a rod made of two weighted ends: it topples, bounces, rolls downhill and settles on its side */const[H,r0]=ROD[it.k]||[.1,.05],r=it.k=='boulder'?(it.s||.7)*.62:it.k=='rock'&&it.s?it.s*.6:r0;if(!it.q){const d=itAxis(it),sd=norm(cross(d,[.3,.2,.9])),w=it.w??1.5,h=1/120;const a=madd(it.p,d,H),b=madd(it.p,d,-H);it.q={a,b,pa:madd(madd(a,it.v,-h),sd,-w*H*h),pb:madd(madd(b,it.v,-h),sd,w*H*h),s:0,t:0,acc:0,bn:0}}const q=it.q,h=1/120;q.acc=min(q.acc+dt,.1);q.t+=dt;
  while(q.acc>=h&&it.fly){q.acc-=h;let mv=0;for(const[p,o]of[[q.a,q.pa],[q.b,q.pb]]){for(let i=0;i<3;i++){const v=(p[i]-o[i])*.9985;o[i]=p[i];p[i]+=v}p[1]-=10.5*h*h}
   const ce=mix3(q.a,q.b,.5);if(it.thr&&it.k=='fork'){/* flies point first */const v=sub(q.a,q.pa),d=norm(v);for(const[p,o,s]of[[q.a,q.pa,1],[q.b,q.pb,-1]]){const n=madd(ce,norm(mix3(it.d,d,.06)),H*s),m=sub(n,p);for(let i=0;i<3;i++){p[i]+=m[i];o[i]+=m[i]}}}
   for(let k=0;k<3;k++){const x=sub(q.b,q.a),d=len(x)||1e-4,f=(d-2*H)/d*.5;q.a=madd(q.a,x,f);q.b=madd(q.b,x,-f);}
@@ -17187,7 +17255,7 @@ function unpackGame(e, o) {
   e.ask = o.ak ? {by: o.ak[0], k: o.ak[1], t: o.ak[2]} : null;
   e.asking = o.as || null;
   e.th = o.th; e.offEdge = o.oe || 0;
-  const b = o.bb; e.brb = b ? {ph: b[0], t: b[1], g: [b[2], b[3], b[4]], dir: [b[5], b[6], b[7]]} : null;
+  const b = o.bb; e.brb = b ? {ph: b[0], t: b[1], g: [b[2], b[3], b[4]], dir: [b[5], b[6], b[7]], id: b[8], bd: b[9] || 0, ax: [b[10] || 0, b[11] || 0, b[12] ?? 1], th: b[13] || .03} : null;
 }
 /* ===== On the ground, falling and steep ground (owner messages 73 and 74) =====
    Host-side rules. 42-body.js has the balance, the knock-down and the struggle up; this file adds:
@@ -17576,20 +17644,63 @@ function branchFor(e) {
   return null;
 }
 
-/* where to stand: beside the grab point, on our side of the branch, about an arm's length off */
-function brkStandPoint(e, b) {
-  const d = norm([b.dir[0], 0, b.dir[2]]), n = [-d[2], 0, d[0]];
-  const side = (e.pos[0] - b.pos[0]) * n[0] + (e.pos[2] - b.pos[2]) * n[2] >= 0 ? 1 : -1;
-  const off = .34 * sizeOf(e);
-  return [b.pos[0] + n[0] * side * off - d[0] * .08, b.pos[2] + n[2] * side * off - d[2] * .08];
+/* where along it to take hold: the part nearest to this person that their hands reach, not some fixed place */
+function brkGrab(e, b) {
+  let g = null, bc = 1e9;
+  for (let t = .26; t < .8; t += .04) {
+    const p = branchPt(b, t), h = (p[1] - e.pos[1]) / sizeOf(e); if (h < .9 || h > 2.05) continue;
+    const c = hypot(p[0] - e.pos[0], p[2] - e.pos[2]) + abs(t - .5) * .5 + abs(h - 1.35) * .35; if (c < bc) { bc = c; g = {p, t} }
+  }
+  return g || {p: branchPt(b, .45), t: .45};
+}
+/* where to stand: straight in from where one is, an arm's bend off; only somebody right at its tip or against the trunk goes a
+   little to the side */
+function brkStandPoint(e, b, g) {
+  const d = norm([b.dir[0], 0, b.dir[2]]); let u = [e.pos[0] - g[0], 0, e.pos[2] - g[2]]; const l = hypot(u[0], u[2]); u = l > .05 ? mul(u, 1 / l) : [-d[2], 0, d[0]];
+  const al = u[0] * d[0] + u[2] * d[2]; let sd = u[0] * -d[2] + u[2] * d[0]; if (abs(al) > .75) { sd = sd >= 0 ? 1 : -1; const a = al > 0 ? .6 : -.45; u = norm([-d[2] * sd * .8 + d[0] * a, 0, d[0] * sd * .8 + d[2] * a]) }
+  const off = clamp(l, .34, .46) * sizeOf(e), p = collide([g[0] + u[0] * off, e.pos[1], g[2] + u[2] * off], .3);
+  return [p[0], p[2]];
 }
 
 function brkStart(e, b) {
-  const th = b.thick || .04;
+  const G_ = brkGrab(e, b), th = b.of ? branchR(b, G_.t) : b.thick || .04;
   /* thicker wood takes longer; strength and two hands help */
-  const len = (1.0 + th * 22) / strOf(e) * (arms(e) < 2 ? 1.6 : 1) * (1 + .5 * injuryOf(e));
-  e.brb = {id: b.id, g: [...b.pos], dir: [...b.dir], th, ph: 0, t: 0, sp: brkStandPoint(e, b), len};
+  const len = (1.0 + (b.thick || .04) * 22) / strOf(e) * (arms(e) < 2 ? 1.6 : 1) * (1 + .5 * injuryOf(e));
+  const g = [...G_.p], d = [...b.dir];
+  e.brb = {id: b.id, g, dir: d, g0: [...g], d0: [...d], base: [...b.base], th, ph: 0, t: 0, sp: brkStandPoint(e, b, g), len, vr: stickFrom(b), bd: 0, ax: [0, 0, 1]};
   e.use = null;
+}
+const brr = a => (random() - .5) * 2 * a;
+/* v turned by a round the axis u */
+const turnV = (v, u, a) => { const c = cos(a), s = sin(a), k = dot(u, v) * (1 - c); return add(add(mul(v, c), mul(cross(u, v), s)), mul(u, k)) };
+/* pulled down and towards whoever pulls, it gives a little, springs, and gives more until it goes. The hands hold it all the
+   while, so the place they hold moves with it; everybody's screen bends the drawn branch by the same turn (brkBent) */
+function brkBend(e, B) {
+  const k = clamp(B.t / B.len), w = B.t * 2 * PI / .75, u = norm([e.pos[0] - B.g0[0], 0, e.pos[2] - B.g0[2]]);
+  B.ax = norm(cross(B.d0, norm([u[0] * .55, -.85, u[2] * .55])));
+  B.bd = smooth(0, .3, B.t) * (.05 + .13 * k * k + (.018 + .03 * k) * (1 - cos(w)) * .5);
+  B.g = add(B.base, turnV(sub(B.g0, B.base), B.ax, B.bd)); B.dir = turnV(B.d0, B.ax, B.bd);
+}
+/* the turn of a branch somebody is pulling at, for drawing it; null if nobody is */
+function brkBent(b) {
+  for (const e of G.ents) { const B = e.brb; if (B && B.ph == 2 && B.bd && B.id == b.id) { const h = B.bd / 2, s = sin(h), [x, y, z] = B.ax, a = [x * s, y * s, z * s, cos(h)], q = b.q;
+    return [a[3] * q[0] + a[0] * q[3] + a[1] * q[2] - a[2] * q[1], a[3] * q[1] - a[0] * q[2] + a[1] * q[3] + a[2] * q[0], a[3] * q[2] + a[0] * q[1] - a[1] * q[0] + a[2] * q[3], a[3] * q[3] - a[0] * q[0] - a[1] * q[1] - a[2] * q[2]] } }
+  return null;
+}
+/* the fallen end comes to lie along the ground: whichever end is down first stops, the other goes on over */
+function branchLies(d, g, dt) {
+  const [x, y, z, w] = d.q, X = [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)], l = d.s[0], ex = d.p[0] + X[0] * l, ez = d.p[2] + X[2] * l, ge = terrainH(ex, ez) + .04, ey = d.p[1] + X[1] * l;
+  if (d.p[1] > g + .02 && ey > ge) return;
+  const want = norm([ex - d.p[0] || .01, ge - g, ez - d.p[2]]), ax = cross(X, want), k = min(1, dt * 14);
+  d.w = add(mul(d.w, 1 - k), mul(ax, 9 * k + 4 * dt)); if (ey < ge) d.p[1] += min(ge - ey, 3 * dt);
+  if (len(ax) > .06 && d.t < 4) { d.v[0] += .004; d.rest = 0 }
+}
+/* it has come off (the 'rk' event, for everyone): the outer end drops where it was, with bits of bark; its stump stays (23) */
+function branchFalls(ev) {
+  const k = rkey(ev); let b = null; solids(ev.x, ev.z, 4, c => { for (const q of [...(c.br || []), ...(c.stb || [])]) if (q.id == k) b = q }); if (!b) return;
+  const p = branchPt({of: b}, .55), l = b.len * .5;
+  bit('brt' + b.kind, p, [...b.q], [l, l, l], [b.dir[0] * .5 + brr(.3), -.3, b.dir[2] * .5 + brr(.3)], [brr(1.2), brr(.8), brr(1.6)], 60);
+  for (let i = 0; i < 9; i++) part({p: add(branchPt({of: b}, .1 + random() * .3), [brr(.06), brr(.06), brr(.06)]), v: [brr(1), .3 + random() * .9, brr(1)], g: 5, life: .7 + random() * .5, s: .012 + random() * .016, gr: 0, t: 3, c: [.20, .15, .10, .9]});
 }
 
 function brkStop(e) { e.brb = null }
@@ -17613,7 +17724,7 @@ function brkStep(e, I, dt) {
       B.ph = 1; B.t = 0;
       return [0, 0];
     }
-    if (d < .5) face();
+    if (d < .9) face();
     const s = min(1, d * 2.2) / max(d, 1e-3);
     return [dx * s, dz * s];
   }
@@ -17626,9 +17737,10 @@ function brkStep(e, I, dt) {
   /* pull: effort sounds, the wood creaks, then it goes */
   const k0 = floor((B.t - dt) / .75), k1 = floor(B.t / .75);
   if (k1 != k0) emit('snd', {n: random() < .6 ? 'grunt' : 'creak', p: random() < .6 ? e.pos : B.g, id: e.id, v: .55});
+  brkBend(e, B);
   if (B.t >= B.len) {
     breakBranch(B.id);
-    e.tool = {id: G.nid++, k: 'stick'}; refreshHold(e);
+    e.tool = {id: G.nid++, k: 'stick', vr: B.vr}; refreshHold(e);
     emit('snd', {n: 'snap', p: B.g, v: 1});
     /* it gives all at once: a step back */
     e.balA = e.yaw + PI; e.bal = (e.bal || 0) + .28 + .25 * min(1, B.th * 12);
@@ -22523,7 +22635,7 @@ const codeSeed=c=>{let h=2166136261;for(const x of String(c))h=Math.imul(h^x.cha
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[floor(random()*31)]).join('');
 const r2=v=>round(v*100)/100,v2=a=>a.map(r2);
 const packAct=e=>{const a=e.act;return a?{k:a.k,t:r2(a.t),len:a.len,w:a.w,y:a.y&&r2(a.y),p:a.p&&v2(a.p)}:0},packUse=e=>{const u=e.use;return u?{k:u.k,t:r2(u.t),len:u.len,limb:u.limb,h:u.h}:0};
-function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'?e.how:undefined/* its player left: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,b:e.belt,sv:e.sleeve,pk:e.pk,bs:itWire(e.back),u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir)]:0});return o}
+function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'?e.how:undefined/* its player left: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,b:e.belt,sv:e.sleeve,pk:e.pk,bs:itWire(e.back),u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir),e.brb.id,round((e.brb.bd||0)*1e3)/1e3,...v2(e.brb.ax||[0,0,1]),r2(e.brb.th||.03)]:0});return o}
 function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=o.tl;e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:o.ca=='boulder',tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{Object.assign(e,{lt:o.lt,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,belt:o.b,sleeve:o.sv,pk:o.pk,back:o.bs,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
 /* whole match in one object: for someone coming back, or the host reopening the page */
 const fullState=()=>({t:r2(G.t),E:G.ents.map(e=>{const o=packEnt(e);if(e.state=='dead'){const b=bodyJoints(e,o.p);if(b)o.lj=b}return o}),GB:gibsPack(),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-110).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),TN:tentsPack(),W:wilState(),M:typeof modeWire=='function'?modeWire():null,X:spansPack()/* what has become of the bridges (88-crossings) */});
@@ -23396,21 +23508,21 @@ fxHook=e=>{/* loud people show up sharper on the creature's map (46d-screams) */
  case'fling':{/* slammed or thrown: the whole body takes that speed (41-ragdoll) */const v=G.ents.find(x=>x.id==e.id),R=v&&v.rig&&v.rig.rag;if(R){const k=v.rig.k||1;for(const n in R.p)for(let i=0;i<3;i++)R.o[n][i]=R.p[n][i]-e.v[i]/k/90;/* the hold is over: its let-go damping (41-ragdoll) must not eat the throw */R.anS=R.anT=R.anP=null;/* in free flight until it lands (41-ragdoll) */R.fly=1}break}
  case'hitm':bloodFx(e.p,.4+e.d/60,e.from?norm(sub(e.p,e.from)):null);if(G.me&&G.me.id==e.id)FX.shake=max(FX.shake,.35);fenced('mode hit',modeHit,e);/* its life bar (55-modes) */break;case'burst':bloodFx(e.p,e.n);break;case'blood':pool(e.p,e.r);break;case'gib':addGib(e);break;
  case'shot':sfx('shot',e.p,1,{sg:e.sg,mine:G.me&&e.id==G.me.id});FX.lights.push({p:e.p,c:[60,38,16],r:40,t:.07});for(let i=0;i<9;i++)part({p:madd(e.p,e.d,.2),v:madd([(random()-.5)*.8,random()*.5,(random()-.5)*.8],e.d,2*random()),life:1.1,s:.12,gr:.5,t:3,c:[.05,.05,.052,.35]});part({p:madd(e.p,e.d,.25),life:.05,s:.4,t:0,c:[14,8,3,1]});if(G.me&&e.id==G.me.id){FX.shake=max(FX.shake,e.sg?.5:.25);rumble(e.sg?1:.6,180)}break;
- case'rk':if(!G.host)takeRock(e.x,e.z);break;
+ case'rk':branchFalls(e);if(!G.host)takeRock(e.x,e.z);break;
  case'dead':{const d=G.ents.find(x=>x.id==e.id);if(d===G.me)say(e.how=='bled'?'You bled out.':e.how=='fell'&&rimOver(d.pos)?'You fell off the world.':'You are dead.',4);break}
  case'mdead':{/* with two monsters, say which this was */const M=monsters(),left=M.filter(m=>alive(m)&&m.id!=e.id).length;say(M.length<2?'It stopped moving.':left?'One of them stopped moving. The other is still out there.':'The other one stopped moving too.',5);break}case'end':G.winner=e.w;G.R=e.R;G.endAt=performance.now();break}};
 /* --- things in hands and on heads --- */
 /* turned so its length lies along g; dirQM the same as a matrix (15g-grip places hands on a thing's own parts with it) */
 const dirQM=(g,up=[0,1,0])=>{let x=cross(up,g);x=len(x)<.05?[1,0,0]:norm(x);return[...x,...cross(g,x),...g]},dirQ=(g,up)=>m3q(dirQM(g,up));
-const IM={rock:'rock1',boulder:'rock1'},ISZ={rock:.085};
+const IM={rock:'rock1',boulder:'rock1'},ISZ={rock:.075};/* which mesh and size: each stick its own, stones by their size (23b) */const meshOf=it=>it.k=='stick'?'stick'+stickOf(it):IM[it.k]||it.k,sizeIt=it=>it.k=='rock'&&it.s?it.s:it.k=='rock'&&it.vr?it.vr*.0108:ISZ[it.k]||1;
 /* a light held near your own eyes comes straight back out of theirs. Dark lenses stop it */
 function eyeShine(cam,D,parts){const me=G.me,src=[];if(G.phase=='play')for(const h of hunters())if(h.lt&&h.lt.lit&&h.lp){const d=dist(h.lp,cam);if(d<4.5)src.push({p:h.lp,d:h.lt.k=='flash'?h.ld:null,w:(h.lt.k=='flash'?1:.10)*smooth(4.5,1,d)})}fenced('wild eyes',()=>wilEyes(cam,src,parts));const own=me&&me.mon&&alive(me)&&me.eye>.1;
  for(const e of G.ents){const W=e.rig.w;if(!W||!W.hea||e.state=='dead'||e===CAMV.hide||e.headless){e.gl=0;continue}const fwd=m3v(W.Rh,[0,0,1]),to=norm(sub(cam,W.hea)),face=dot(to,fwd),d=dist(cam,W.hea);let v=0;if(d<70&&face>.2){for(const s of src){const L=sub(W.hea,s.p),l=len(L)||1,on=s.d?smooth(.86,.96,dot(mul(L,1/l),s.d)):l<9?1:0;v=max(v,on*s.w*smooth(62,12,l))}if(own&&!e.mon)v=max(v,.55*me.eye*smooth(30,6,d))}
   if(e.mon){e.gl=v*smooth(.45,.9,face)*.75;continue}if(v<.02||e.ap&&COVER.includes(e.ap.f)||e.nvg)continue;v*=smooth(.62,.93,face)*(frac(T0*.21+e.seed)<.03?0:1);if(v<.02)continue;const h=sizeOf(e);for(const sg of[-1,1])parts.push({p:add(W.hea,m3v(W.Rh,mul([sg*.031,.130,.094],h))),s:.010+d*.0016,t:0,c:[6.2*v,2.5*v,1.5*v,1]})}}
-function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.tool){if(e.tool.k=='torch'){const g=norm(add([0,1,0],mul(P.fw,.35)));props.push({m:'torch',p:P.haR,q:m3q(basis(g,P.fw)),s:[1.1,1.1,1.1],ts:0});e.lp=madd(P.haR,g,.5);return}const b=e.tool.k=='boulder',s=b?(e.tool.s||.7):ISZ[e.tool.k]||1;const p=b?add(mix3(P.haL,P.haR,.5),[0,.1,0]):P.haR;props.push({m:IM[e.tool.k]||e.tool.k,p,q:b?[0,0,0,1]:dirQ(norm(add(P.fw,[0,.5,0]))),s:[s,s*.85,s],ts:1})}return}
+function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.tool){if(e.tool.k=='torch'){const g=norm(add([0,1,0],mul(P.fw,.35)));props.push({m:'torch',p:P.haR,q:m3q(basis(g,P.fw)),s:[1.1,1.1,1.1],ts:0});e.lp=madd(P.haR,g,.5);return}const b=e.tool.k=='boulder',s=b?(e.tool.s||.7):sizeIt(e.tool);const p=b?add(mix3(P.haL,P.haR,.5),[0,.1,0]):P.haR;props.push({m:meshOf(e.tool),p,q:b?[0,0,0,1]:dirQ(norm(add(P.fw,[0,.5,0]))),s:[s,s*.85,s],ts:1})}return}
  const ids=['L','R'],phU=e.rig.phK>.5;for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;/* the phone is out (96h): what that hand held hangs at the belt meanwhile */if(phU&&h.r=='tool'&&i==phHand(e)){phBelt(e,i,P,props);continue}if(typeof phMine=='function'&&phMine(e,i))continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:e.tool;if(!it||!H)continue;const gc=GRIPS[it.k]&&GRIPS[it.k].c,Hc=gc?sub(H,mul(m3v(dirQM(norm(g)),gc),e.rig.k||1)):H;
   if(it.k=='torch'){props.push({m:'torch',p:H,q:m3q(basis(g,P.fw)),ts:0});e.lp=madd(H,g,.47)}else if(it.k=='flash'){props.push({m:'flash',p:H,q:dirQ(g),ts:0});e.lp=madd(H,g,.16);e.ld=g}
-  else props.push({m:it.k=='tq'?'tqr':IM[it.k]||it.k,p:Hc,q:dirQ(g),s:GRIPS[it.k]&&GRIPS[it.k].s,ts:1})}
+  else props.push({m:it.k=='tq'?'tqr':meshOf(it),p:Hc,q:dirQ(g),s:it.k=='rock'&&it.vr?stoneGrip(it.vr).s:GRIPS[it.k]&&GRIPS[it.k].s,ts:1})}
  /* the belt: first-aid kit and ammunition in pouches at the hips (39b-gear) */if(e.pk&&P.pel&&!(e===CAMV.hide)){const sd=norm(cross([0,1,0],P.fw||[0,0,1])),q=qY(atan2((P.fw||[0,0,1])[0],(P.fw||[0,0,1])[2]));if(e.pk.med>0)props.push({m:'med',p:add(madd(madd(P.pel,sd,-.19),P.fw||[0,0,1],-.04),[0,-.06,0]),q:dirQ(sd,[0,1,0]),s:[.8,.8,.8],ts:1});if(e.pk.tq>0)props.push({m:'tqr',p:add(madd(madd(P.pel,sd,-.13),P.fw||[0,0,1],-.13),[0,-.02,0]),q:dirQ(norm(add(sd,[0,.4,0])),P.fw||[0,0,1]),s:[.9,.9,.9],ts:1});if(e.pk.rv>0||e.pk.sg>0)props.push({m:e.pk.sg>0?'shells':'rounds',p:add(madd(madd(P.pel,sd,.18),P.fw||[0,0,1],.03),[0,-.03,0]),q,s:[.9,.9,.9],ts:1})}
  /* a shotgun slung across the back, muzzle up over the left shoulder (39b-gear) */if(e.back&&P.che&&!(e===CAMV.hide)){const fw=P.fw||[0,0,1],sd=norm(cross([0,1,0],fw)),g=norm(add([0,1,0],mul(sd,-.55)));props.push({m:IM[e.back.k]||e.back.k,p:add(madd(P.che,fw,-.16),[0,-.12,0]),q:dirQ(g,mul(fw,-1)),ts:1})}
  if(typeof phProp=='function')phProp(e,props,P);/* the phone in their hand (96h) */
@@ -23514,9 +23626,9 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
    if(on<(e.gl||0)*.5){/* its night sight off: only a dim yellow-green shine back toward a light */parts.push({p:qe,s:max(.012,px*1.7),t:0,c:[.9*gk,.85*gk,.35*gk,1]});continue}
    if(d<12){const h=gk*fall*smooth(12,3,d);parts.push({p:qe,s:max(.04,px*3),t:0,c:[2.6*h,.2*h,.06*h,1]})}parts.push({p:qe,s:max(.012,px*1.7),t:0,c:[5.5*gk,.6*gk,.25*gk,1]})}}}catch(x){oops('lights and held things',x)}}
  fenced('eye shine',()=>eyeShine(cam,D,parts));
- for(const it of G.items){try{const d=hypot(it.p[0]-cam[0],it.p[2]-cam[2]);if(d>130)continue;if(d<60||it.k=='torch'&&it.lit){const k=it.k,s=k=='boulder'?it.s||.7:ISZ[k]||1,ax=itAxis(it),of=(ROD[k]||[0,0,0])[2];const p=madd(it.p,ax,-of);if(k=='torch'){props.push({m:'torch',p,q:m3q(basis(ax,[.3,.2,.9])),ts:1});if(it.lit)torchL(madd(p,ax,.45),it.id,it.fuel,.85)}
+ for(const it of G.items){try{const d=hypot(it.p[0]-cam[0],it.p[2]-cam[2]);if(d>130)continue;if(d<60||it.k=='torch'&&it.lit){const k=it.k,s=k=='boulder'?it.s||.7:sizeIt(it),ax=itAxis(it),of=(ROD[k]||[0,0,0])[2];const p=madd(it.p,ax,-of);if(k=='torch'){props.push({m:'torch',p,q:m3q(basis(ax,[.3,.2,.9])),ts:1});if(it.lit)torchL(madd(p,ax,.45),it.id,it.fuel,.85)}
    else if(k=='decoy'&&it.up&&!it.fly)props.push({m:'decoyUp',p:it.p,q:qY(it.yaw||0),ts:1});
-   else {const flat=k=='tq'||k=='helm'||BELTK[k];props.push({m:IM[k]||k,p:flat?add(it.p,[0,k=='helm'?-.06:BELTK[k]?-.05:-.03,0]):p,q:flat&&!it.fly?qY(it.yaw||0):dirQ(ax),s:[s,s*.9,s],ts:1})}
+   else {const flat=k=='tq'||k=='helm'||BELTK[k];props.push({m:meshOf(it),p:flat?add(it.p,[0,k=='helm'?-.06:BELTK[k]?-.05:-.03,0]):p,q:flat&&!it.fly?qY(it.yaw||0):dirQ(ax),s:[s,s*.9,s],ts:1})}
    if(d<9&&k!='stick'&&!it.lit&&!it.fly&&!(me&&me.mon)){const g=pow(max(0,sin(T0*1.6+it.id)),14);if(g>.02)parts.push({p:add(it.p,[0,.06,0]),s:.10,t:0,c:[.7*g,.66*g,.55*g,1]})}}}catch(x){oops('item draw',x)}}
  try{for(const r of REGL){if(!r.S)continue;const d=hypot(r.x-cam[0],r.z-cam[2]);if(d>240)continue;if(r.t=='lamp'){const p=fireP(r),n=G.phase=='menu'&&MF.off?.02:sin(T0*31+r.i)*sin(T0*7.3+r.j)>.93?.35:1,f=n*(.94+.06*sin(T0*47));LC.push({p,c:[30*f,18*f,7.5*f],r:42,i:r.i});parts.push({p,s:1.1+d*.02,t:0,c:[.9*f,.5*f,.18*f,1]})}if(r.t=='camp'&&campLit(r)){const p=fireP(r),f=flick(r.i)*1.3;LC.push({p:add(p,[0,.5,0]),c:[17*f,6.4*f,1.8*f],r:32,i:r.i});flame(p,.42,r.i);flame(add(p,[.13,-.06,.1]),.3,r.i+5);flame(add(p,[-.12,-.06,-.08]),.28,r.i+9)}
   if(r.t=='wreck'&&frac(T0*.7+r.yaw)<.45){for(const s of[-1,1]){const[x,z]=toW(r,s*.72,2.28);if(s>0)LC.push({p:[x,r.h+.6,z],c:[2.6,1.15,.12],r:13});parts.push({p:[x,r.h+.55,z],s:.22+d*.012,t:0,c:[1.3,.55,.05,1]})}}}}catch(x){oops('camp and lamp lights',x)}
@@ -23907,7 +24019,7 @@ function logUnder(e) {
 }
 /* how much harder this body, on this log, tonight, is to keep up there */
 function logHard(e, b) {
-  const wet = wetNow() * .55 + (b.l && b.l.river ? .1 : 0) + (b.l && b.l.wet || 0) * .4;
+  const wet = wetNow() * .45 + (b.l && b.l.river ? .1 : 0) + (b.l && b.l.wet || 0) * .4;
   return (1 + wet) * (b.r < .3 ? 1.12 : b.r > .45 ? .88 : 1) * (1 + .7 * injuryOf(e)) * (e.tired ? 1.25 : 1 + .12 * smooth(40, 10, e.en)) * (e.tool && TWO[e.tool.k] ? 1.15 : 1) * (1 + .5 * min(1, e.dz || 0)) / (footingOf(e) ** .7);
 }
 /* once a step for whoever is up on one (host) */
@@ -24147,6 +24259,7 @@ function bitsStep(dt) {
       const up = d.q, ux = 2 * (up[0] * up[1] - up[2] * up[3]), uz = 2 * (up[1] * up[2] + up[0] * up[3]); d.w[0] -= uz * 6 * dt; d.w[2] += ux * 6 * dt;
     }
     for (let i = 0; i < 3; i++) d.p[i] += d.v[i] * dt; d.q = qSpin(d.q, d.w, dt);
+    if (d.m[0] == 'b' && d.m[2] == 't') branchLies(d, g, dt);
     if (d.p[1] < g) { d.p[1] = g; if (d.v[1] < -2 && !(d.kn > 2)) { d.kn = (d.kn || 0) + 1; sfx('thud', d.p, min(.5, -d.v[1] / 12)) } d.v[1] *= -.18; const f = exp(-7 * dt); d.v[0] *= f; d.v[2] *= f; d.w = d.w.map(x => x * exp(-5 * dt)); if (hypot(...d.v) < .12 && hypot(...d.w) < .25 && !(q && q.L > g + .1)) d.rest = 1 }
     return true;
   });
@@ -32483,6 +32596,13 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24c', date: '2026-12-24', title: 'Sticks and stones', items: [
+    'No two sticks are alike: pine, oak and birch, thick and thin, straight and crooked.',
+    'Every small stone and every stick you see on the ground can be picked up: look at it and press Use.',
+    'Breaking off a branch: take hold where you stand, pull, and it bends, springs back and snaps. A stump stays on the tree.',
+    'The monster can pick up and throw anything lying about, not only the heavy things.',
+    'Rocks no longer lie across a bridge.'
+  ]},
   {id: '2026-12-24b', date: '2026-12-24', title: 'A real car, a real tent, and places to hide', items: [
     'The old cars are cars now: rust over old paint, seats, a wheel, a door hanging open. Shoot or throw through the windows.',
     'The tent is cloth on poles. Run into it and it caves in and takes you down with it. The monster walks it flat.',
