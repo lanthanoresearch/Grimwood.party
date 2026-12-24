@@ -1,5 +1,6 @@
 // Pictures of the night's weather (docs/work/weather.md): one solo night, posed views under a forced kind of weather.
 // Usage: node scripts/shots-weather.mjs [outDir] [filter,filter]   env: Q=low|med|high (med), W, H (640x360), SEED
+// `deep`: rain with distance and rain on people (ONLY=row,up,eyes,walk,close picks among them).
 // Views: rain, storm (the blink of a flash), fog, calm, wind, wet (after the rain) in the woods, the open, by a torch in
 // first and third person, `lights` (no light, flashlight, torch at the same spot), `person` (soaked and dry), from inside a cabin, on its roof, at a lake, in the creature's sight. `seq` draws 6 frames in a row.
 import {createRequire} from 'node:module';
@@ -121,6 +122,20 @@ if (want('person')) {
     const u = await E(`(()=>{const e=G.me,f=dirOf(e.look);CAMV.force=[add(e.pos,add(mul(f,1.9),[.4,1.5,0])),norm([-f[0]*1.9-.4,-.12,-f[2]*1.9]),.5];WXN.force={...WXN.force,r:${wet ? .8 : 0},wet:${wet}};e.wxw=${wet};for(let i=0;i<2;i++){G.t=300;logic(1/30)}draw(1/30);return canvas.toDataURL('image/png')})()`);
     writeFileSync(`${out}/person-${wet ? 'wet' : 'dry'}.png`, Buffer.from(u.split(',')[1], 'base64'));
   }
+}
+/* `deep` (owner messages 156, 157): how rain hides what is far, and what it does to people. Four people stand 6, 14, 24 and 38 m off
+   in the open with a lit torch each, dry, in rain and in a storm; the same without lights under a moonless sky; straight up; a
+   walk of three frames; somebody close up; water in the eyes and the blink that clears it */
+if (want('deep')) {
+  const snap = async (n, js, png = 0) => { const u = await E(`(()=>{${js};draw(1/30);return canvas.toDataURL('image/${png ? 'png' : 'jpeg'}',.93)})()`); writeFileSync(`${out}/${n}.${png ? 'png' : 'jpg'}`, Buffer.from(u.split(',')[1], 'base64')); console.log('shot', n, await E('JSON.stringify(__lm())')) };
+  const on = n => !process.env.ONLY || process.env.ONLY.split(',').some(x => n.includes(x));
+  await view('deep', 'h', 'meadow', 'eye', rain);
+  await E(`globalThis.__row=(lit)=>{const F=CAMV.force,c=F[0],D=F[1],l=[D[2],0,-D[0]];let k=0;for(const e of G.ents){if(e===G.me||k>3)continue;const d=[6,14,24,38][k],o=[-1.2,1.2,-2.2,2.6][k];e.pos=[c[0]+D[0]*d+l[0]*o,0,c[2]+D[2]*d+l[2]*o];e.pos[1]=surf(e.pos[0],e.pos[2],1e4);e.vel=[0,0,0];e.yaw=e.look=atan2(-D[0],-D[2]);if(!e.mon){e.lt={id:7000+k,k:'torch',fuel:TORCH_T,lit};refreshHold(e)}k++}for(let i=0;i<4;i++){G.t=300;for(const e of G.ents)e.ai=null;logic(1/30)}};0`);
+  for (const [n, w] of [['dry', {}], ['rain', rain], ['storm', storm]]) for (const lit of [1, 0]) if (on(`row-${n}`)) { await E(`__pose('meadow','eye',${JSON.stringify(w)},300);__row(${lit});draw(.4);0`); await snap(`deep-row-${n}-${lit ? 'torches' : 'dark'}`, '') }
+  if (on('up')) { await E(`__pose('road','fp',${JSON.stringify(rain)},300);IN.pitch=1.2;S.calm=0;for(let i=0;i<4;i++){G.t=300;logic(1/30)}0`); await snap('deep-up', 'draw(.3)') }
+  if (on('eyes')) { await E(`G.me.lt={id:7778,k:'flash',fuel:9999,lit:1};refreshHold(G.me);IN.pitch=.7;for(let i=0;i<4;i++){G.t=300;logic(1/30)}RAINB.wet=0;0`); await snap('deep-eyes-before', ''); await snap('deep-eyes-soft', 'RAINB.next=0;RAINB.wet=1.6;monsters().forEach(m=>m.pos=[m.pos[0]+400,0,m.pos[2]])'); await snap('deep-eyes-blink', 'RAINB.wet=2.5'); await E('RAINB.wet=0;RAINB.blur=0;0') }
+  if (on('walk')) { await E(`__pose('road','fp',${JSON.stringify(rain)},300);G.me.lt={id:7778,k:'flash',fuel:9999,lit:1};refreshHold(G.me);0`); for (let k = 0; k < 3; k++) await snap('deep-walk-' + k, `for(let i=0;i<2;i++){G.t=300+${k}*.1;IN.yaw+=.03;logic(1/20)}`) }
+  if (on('close')) for (const h of [4, 3, 0]) { await E(`__pose('road','tp',${JSON.stringify(rain)},300);G.me.ap={...G.me.ap,hat:${h}};0`); await snap('deep-close-' + h, `for(let i=0;i<6;i++){G.t=300;logic(1/30)}{const h=G.me.rig.w.hea,f=dirOf(G.me.yaw+.5);CAMV.force=[add(h,[f[0]*1.3,.25,f[2]*1.3]),norm([-f[0],-.32,-f[2]]),.5]}draw(.2)`) }
 }
 await b.close();
 if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].slice(0, 12).join('\n').slice(0, 3000)); process.exit(1) }
