@@ -281,9 +281,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* a body already lying on the ground when it dies (pinned, down, crawling) has nothing left to slump:
        pulling it toward the standing slump would lever the hips up off the ground */
     if (r.lyD == null) r.lyD = r.hit > .15 && p.pel[1] - G(p.pel[0], p.pel[2], p.pel[1] + .35) < .3 ? 1 : 0;
-    /* left the game (94c-leave): nobody struck them, they sink down and end laid out, not folded up in a heap: the
+    /* left the game (94c-leave), or the cold took them (55e): nobody struck them, they sink down and end laid out, not folded up in a heap: the
        limbs ease straight on the way down and go slack a moment later than after a killing blow */
-    const gone = e.how == 'left' && !r.lyD;
+    const gone = /^(left|cold)$/.test(e.how) && !r.lyD;
     if (gone && !r.lay) { const D = (a, b) => dist(this.J[a], this.J[b]); r.lay = [['che', 'knL'], ['che', 'knR'], ['hiL', 'anL'], ['hiR', 'anR'], ['hea', 'pel']].map(([a, b]) => [a, b, D(a, b)]) }
     /* killed, and out of the creature's hands: they fall any which way, but once down the weight of the limbs opens the body
        again (a dead body has nothing to hold it folded shut, face on the shins). How far differs from one to the next */

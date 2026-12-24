@@ -130,7 +130,7 @@ function presetCard(s, name) {
   th.dataset.d = o.dark ?? 1; th.dataset.w = o.wx | 0; th.innerHTML = skyArt(o.map ?? 1);
   m.innerHTML = artSvg(MODE_ART[M], 56, 36, 'ti'); m.append(el('span', null, M == 'obj' ? own : [MODES[M].n, own.replace(/ (?=min\b)/, '\u00a0')].filter(Boolean).join(', ')));
   const bit = (ic, x, say) => { const b = el('span'); b.innerHTML = ic; b.append(x); b.setAttribute('aria-label', say); w.append(b) };
-  bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(s.max || 8), (s.max || 8) + ' players');
+  bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); if (moSay(o)) bit('', moPick(o) ? moSay(o) : 'Real date', ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(s.max || 8), (s.max || 8) + ' players');
   bit(nm ? artSvg(artMon(), 24, 24, 'pi').repeat(nm) : artSvg(ART_NOMON, 24, 24, 'pi'), nm ? tg : 'None', monTxt(nm, nm ? tg.toLowerCase() : ''));
   t.append(el('b', null, name), m, w); c.append(th, t); return c;
 }

@@ -54,3 +54,18 @@ snow in a great green forest and ice and stuff."
   mesh and texture with green in it, each checked in winter. A critic who hunts for one leftover green thing.
 - Tests: seasons and weather lists; same world and tracks on two pages and for a late joiner; ice only in winter
   (test-crossings green and ice); budgets of tracks; shaders; all older tests in summer unchanged.
+
+## How it is built
+- `19-season` the switch: `season()`, `SEA.n`, `seaSet()` at the start of every world. Everything asks it; in summer every winter
+  piece leaves at its first line, and the summer shaders do not contain winter's lines (`#ifdef WINTER`).
+- `30b-winter` builds the winter meshes and shaders, a few milliseconds a frame once somebody picks Winter in the setup (at once if the
+  night starts first), and swaps them in (`seaUse`). `20c-snow` how deep the snow lies (from the world and seed), `20d` its shader, `20e` ice.
+- `34e-winter-life` breath, colder skin, snow on shoulders, the falling snow, hollows under who lies in it. `88e` pond ice and sounds.
+- `20f-tracks` footprints: a ring of 12000 marks, drawn into a 3 cm picture round the camera and a coarse one for afar; the ground reads
+  them as dents. Falling snow fills them, by the weather table. Late joiners get the newest 2500.
+- `88f-winter-play` slower and louder in deep snow, the cold, AI that warms itself, follows tracks and stays off pond ice.
+- The open woods (public game) change season every two hours.
+- **Making winter** (`winJobs`, `winTick` in 30b): about a hundred jobs, the longer ones as generators that stop at every `yield`, so no
+  step holds up a frame. `WIN.q` lets 22b and 22c hand over how a bridge or log is made instead of making it. The car is not carved again.
+- **Measured** (busy machine, software renderer): low quality 844x390, winter frame against summer 5 to 12 % more processor time over four
+  places; ten AI nights in each season: 40 % of people lost in both, the first after 169 s in summer and 163 s in winter.

@@ -19,9 +19,11 @@ function wqual() {
     : { N: 192, dx: .25, M: 256, W: 48, copy: 1, ssr: 1, cau: 1, wq: 1, sky: 512 };
 }
 
+/* the water's surface in this season (winter's is made with the rest of winter: 30b) */
+function waterProgs() { if (SEA.n == WINTER && WIN.P.wf) { PR.wf = WIN.P.wf; PR.wn = WIN.P.wn } else { PR.wf = prog(WVS_FAR, WFS); PR.wn = prog(WVS_NEAR, WFS); if ('wf' in WIN.S.P) { WIN.S.P.wf = PR.wf; WIN.S.P.wn = PR.wn } } }
 function waterGLInit() {
   const q = wqual();
-  PR.wf = prog(WVS_FAR, WFS); PR.wn = prog(WVS_NEAR, WFS); PR.wsim = prog(FSV, WSIM);
+  waterProgs(); PR.wsim = prog(FSV, WSIM);
   const sk = skyHemiFS(); PR.wsky = sk ? prog(FSV, sk) : null;
   /* the programs drawn only now and then (under water, spray, waterfalls and their mist) are made here too, while
      the night loads: made on first use, each one stalled the frame of the first dive, splash or waterfall in view

@@ -95,7 +95,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   const BK=M?null:this.bonkPose(e);if(BK){/* the head hit a trunk (88e-bonk) */cp+=.34*BK.bend-.40*BK.back;pr+=.10*BK.bend*sin(c*3.3);pel=add(pel,[-fw[0]*.10*BK.back,-.05*BK.bend,-fw[2]*.10*BK.back])}
   let flail=max(stu,oe);/* stepped off into nothing: arms go out, the body pitches to look for the ground */cp+=.22*oe;
   if(!M&&e.state=='ok'){
-    /* chilled through: a shiver in the shoulders, in bursts (88d) */if(e.chl>.12&&e.state=='ok'){const s=e.chl*(.35+.65*smooth(-.2,.7,sin(this.clk*1.3)))*.016,q=this.clk*62;pel=add(pel,[sin(q)*s*.4,abs(sin(q*.9))*s*.25,cos(q*1.1)*s*.4]);cp+=.1*e.chl+sin(q*1.07)*s*1.6}
+    /* chilled through: a shiver in the shoulders, in bursts, that dies down at the very end (55e) */if(e.cold>.35&&e.state=='ok'){const ch=smooth(.3,1,e.cold)*(1-.6*smooth(1.05,1.22,e.cold)),s=ch*(.35+.65*smooth(-.2,.7,sin(this.clk*1.3)))*.016,q=this.clk*62;pel=add(pel,[sin(q)*s*.4,abs(sin(q*.9))*s*.25,cos(q*1.1)*s*.4]);cp+=.16*smooth(.35,1.1,e.cold)+sin(q*1.07)*s*1.6}
     const WB=wobOf(e),b=this.spr('bal',smooth(.05,1,WB[0]),16,dt),ba=WB[1]??yaw,ra=wrapA(ba-yaw),dz=min(1,e.daze||0);
     this.blf=damp(this.blf||0,b*cos(ra),7,dt);this.bls=damp(this.bls||0,b*sin(ra),7,dt);
     cp+=.42*this.blf+dz*.06*sin(c*.9+(e.seed||0));pr-=.34*this.bls-dz*.08*sin(c*.7+1.3);

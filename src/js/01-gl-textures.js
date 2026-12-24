@@ -5,10 +5,13 @@ let gl;
    below nothing, squares by multiplying (P2), and badF: is this number none, or endless? (asked of its bits: a card told
    to hurry may skip isnan) */
 const SAFE='float P2(float x){return x*x;}bool badF(float x){return(floatBitsToUint(x)&0x7f800000u)==0x7f800000u;}\n#define pow(a,b) pow(max(a,1e-20),b)\n';
-function prog(vs,fs,defs=''){const h='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;\n'+defs.split(',').filter(Boolean).map(d=>'#define '+d+'\n').join('')+SAFE;
+/* progStart hands a program to the driver, progDone waits for it (30b-winter lets some frames pass between the two) */
+const prog=(vs,fs,defs)=>progDone(progStart(vs,fs,defs));
+function progStart(vs,fs,defs=''){const h='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;\n'+defs.split(',').filter(Boolean).map(d=>'#define '+d+'\n').join('')+SAFE;
  const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,h+s);gl.compileShader(o);gl.attachShader(p,o);p['s'+t]=o}
  ['aP','aN','aU','aE','iP','iQ','iS','aW','aI','aR'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));
- gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)+gl.getShaderInfoLog(p['s'+gl.VERTEX_SHADER])+gl.getShaderInfoLog(p['s'+gl.FRAGMENT_SHADER]));
+ gl.linkProgram(p);return p}
+function progDone(p){if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)+gl.getShaderInfoLog(p['s'+gl.VERTEX_SHADER])+gl.getShaderInfoLog(p['s'+gl.FRAGMENT_SHADER]));
  const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i),k=a.name.replace('[0]','');u[k]={l:gl.getUniformLocation(p,a.name),t:a.type,n:a.size}}
  return{p,u}}
 function setU(P,o){for(const k in o){const u=P.u[k];if(!u)continue;const v=o[k];switch(u.t){

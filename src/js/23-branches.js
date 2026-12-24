@@ -130,7 +130,7 @@ function branchMesh(kind, lod) {
       const e = madd(p0, d, l), mid = add(mix3(p0, e, .5), [(r() - .5) * .04, .02, (r() - .5) * .04]);
       m.tube([p0, mid, e], [w, w * .7, w * .15], lod ? 3 : 4, bark, { ur: 1 });
       if (dep < 1) for (const s of [-1, 1]) fork(mix3(p0, e, .6), norm([d[0], d[1] + .2, d[2] + s * .7]), l * .55, w * .6, dep + 1);
-      else if (kind == BR_KIND.LEAF) for (let j = 0; j < (lod ? 1 : 3); j++) m.card(e, norm([d[0], .3 + r() * .4, d[2] + (r() - .5)]), [0, 1, 0], .35, .16, L.BUSH, { seg: 1, sw: .6, ao: .5 });
+      else if (kind == BR_KIND.LEAF && !WIN.bare/* no leaves in winter (30b) */) for (let j = 0; j < (lod ? 1 : 3); j++) m.card(e, norm([d[0], .3 + r() * .4, d[2] + (r() - .5)]), [0, 1, 0], .35, .16, L.BUSH, { seg: 1, sw: .6, ao: .5 });
       else m.card(mix3(p0, e, .5), d, norm([r() - .5, 1, r() - .5]), l * .9, l * .35, L.TWIG, { seg: 1, sw: .4 });
     };
     for (const [t, s] of [[.35, 1], [.6, -1], [.8, 1]]) fork(at(t), norm([.7, .25, s * .7]), .28 - t * .12, .011, kind == BR_KIND.LEAF ? 0 : 1);

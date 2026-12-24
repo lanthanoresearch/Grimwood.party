@@ -338,6 +338,7 @@ void main(){
   /* threads of water running down it, and drops standing on it */
   /* (drops too small for the screen even out into a duller shine: kept sharp they made a grid of sparks across a chest) */
   float df=FD(1050.),bd=smoothstep(.72,.82,v3(p*170.))*k*df;dr=max(dr*.8*(skin?1.:.35+.65*df),bd);if(!skin){R=mix(R,max(R,.66),k*(1.-df));sp=mix(sp,min(sp,.07),k*(1.-df));}R=mix(R,.17+.1*(1.-df),dr);sp=mix(sp,.6,dr);N=normalize(N+(nz3(p*170.)*.7*df+vec3(wv-.5)*.8)*k*(skin?.12:.4));}
+ if(uRw<-.004&&!(uKind==0&&M==1)){/* snow lying on hat, hair and shoulders (34e snowOn) */float k=smoothstep(.62,.86,N.y*.62+fb(p*7.+3.)*.5+(-uRw-.5)*.42)*smoothstep(0.,.25,-uRw)*(skin?.35:1.);A=mix(A,vec3(.24,.26,.29),k);R=mix(R,.8,k);sp=mix(sp,.05,k);tr*=1.-k;xs*=1.-k;ao=mix(ao,max(ao,.8),k);skin=skin&&k<.3;}
  vec3 c;
  if(skin){/* skin: light scatters under the surface, so red light wraps further and ignores pores */
   c=lit(vP,N,gN,A*vec3(.62,.74,.78),R,ao,.18,sp)

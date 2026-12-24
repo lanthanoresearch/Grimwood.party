@@ -48,7 +48,7 @@ void main(){vec2 I=iP.xy+aP;ivec2 st=ivec2(mod(I,uEN));vec4 e1=texelFetch(uE1,st
  vec3 P=vec3(p.x,e2.r+h*fd,p.y);vP=P;vF=vec4(e1.gb,e1.a,e1.r);vE=vec4(e2.b,e2.a,1.,h*fd);gl_Position=uVP*vec4(P,1.);vZ=gl_Position.w;}`;
 
 const WFS = `${RIM_LINE_GL}in vec3 vP;in vec4 vF,vE;in float vZ;out vec4 o;
-uniform sampler2D uSky,uSC,uSD,uNo;uniform mat4 uVP,uIVP;uniform vec2 uRes,uNF;uniform vec4 uWR,uRk[24];uniform int uWRk,uSSRn;uniform float uClr;uniform float uNear,uHasC,uSSR,uCau,uDbg;${LIT}uniform vec3 uMD;${WCOM}
+uniform sampler2D uSky,uSC,uSD,uNo;uniform mat4 uVP,uIVP;uniform vec2 uRes,uNF;uniform vec4 uWR,uRk[24];uniform int uWRk,uSSRn;uniform float uClr;uniform float uNear,uHasC,uSSR,uCau,uDbg;${LIT}uniform vec3 uMD;${WCOM}${ICE_COVER}
 float lz(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 vec3 skyR(vec3 r,float lod){r.y=max(r.y,0.);return textureLod(uSky,r.xz/(1.+r.y)*.5+.5,lod).rgb;}
 /* the wave map carried downstream: four cells each read the current at their centre, two phases per cell hide the resets */
@@ -95,6 +95,9 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  /* rain on it: rings, and a haze of small ones farther off */
  float rn=0.;/* ring crests and the spray over them, lit like froth */
  if(uWf.y>.01){float rk=uWf.y*(1.-wxRoof(vP,.3)),rl=smoothstep(24.,9.,dist);if(rl>0.){vec2 g=wxRings(p,uTime,uWf.y);sl+=g*.42*rl*rk;rn=smoothstep(.12,.8,length(g))*rl*rk;}sl+=(texture(uWN,p*1.9+uTime*vec2(.9,-.7)).rg*2.-1.)*.05*rk*smoothstep(60.,8.,dist);}
+#ifdef WINTER
+ float lip,ic=iceCover(p,spd,tu,shore,lip);if(below)ic=0.;/* (20e-ice) */sl*=1.-.985*ic;tu*=1.-ic;rf*=1.-ic;sf*=1.-ic;rn*=1.-ic;
+#endif
  float rough=.012+.05*uWf.y+.05*smoothstep(10.,160.,dist)+tu*.05;
  vec3 N=normalize(vec3(-sl.x,1.,-sl.y));
  /* --- foam: churned water, rocks, splashes, slack water at the banks --- */
@@ -110,6 +113,10 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
     bubbles the dark water shows through, only thick churned water turns opaque */
  float thr=mix(.9,.1,af),fm=smoothstep(thr-.26,thr+.14,fpt);
  foam=fm*(.25+.7*af)*(.8+.2*lod1);if(uClr>0.)foam*=mix(.16,.75,smoothstep(.45,.9,af));/* (the morning after: the thin froth of quiet water is nearly gone, it would lie white in the sun over whoever is down there) */ foam=max(foam,rn*.34+uWf.y*.035*(1.-wxRoof(vP,.3)));if(uDbg==3.)foam=0.;
+#ifdef WINTER
+ foam*=1.-ic;
+#endif
+
  vec3 Nf=normalize(N+vec3(fpt-.5,0.,fp-.5)*.6);
  /* --- light at the surface --- */
  float sh=shSun(vP,vec3(0,1,0));
@@ -118,7 +125,11 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  /* --- what is under the surface --- */
  vec2 suv=gl_FragCoord.xy/uRes;float nv=max(dot(N,V),.001);
  /* forest water: tannin-stained, olive-brown in depth, a faint in-scatter (it must stay darker than the land at night) */
- vec3 sig=vec3(.75,.55,.6)*(1.-uClr),scol=vec3(.007,.011,.009),under;float path,alpha=1.;
+ vec3 sig=vec3(.75,.55,.6)*(1.-uClr),scol=vec3(.007,.011,.009),under;
+#ifdef WINTER
+ sig=vec3(.8,.66,.6);scol=vec3(.0065,.0085,.0105);/* cold and clear: nothing green in it */
+#endif
+float path,alpha=1.;
  if(uHasC>.5){float zs=lz(texture(uSD,suv).r);float k=clamp((zs-vZ)*.6,0.,1.);vec2 ruv=suv+vec2(N.x,N.z)*.06*k/(1.+vZ*.04);
   float zr=lz(texture(uSD,ruv).r);if(zr<vZ)ruv=suv,zr=zs;path=max(0.,(zr-vZ)*dist/vZ);
   under=texture(uSC,ruv).rgb;
@@ -173,7 +184,7 @@ void main(){vec2 p=vP.xz;/* no water past the lip of the world: there it falls (
  vec3 fc=lit(vP+vec3(0,.01,0),Nf,vec3(0,1,0),vec3(.5,.54,.55)*(.55+.45*fpt),.85,1.,.4,.1);
  vec3 milk=vec3(.2,.24,.23)*Li*.8;
  col=mix(col,milk,clamp(af*.4,0.,.35)*(1.-F));
- col=mix(col,fc,foam);alpha=max(alpha,foam);
+ col=mix(col,fc,foam);alpha=max(alpha,foam);${ICE_LOOK}
  /* soft shorelines */
  float sfade=smoothstep(0.,.07,uHasC>.5?path*nv+.004:dep);
  if(uDbg==4.)col=vec3(foam*.3,sf*.3,clamp(tu,0.,1.)*.3);
