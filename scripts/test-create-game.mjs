@@ -95,6 +95,7 @@ try {
   ok(await A.E(`$('bLobby').textContent`) == 'Back to the lobby' && await A.E(`!$('bLobby').hidden&&!$('bAgain').hidden`), 'after it: Play again, or Back to the lobby');
   await A.E(`$('bLobby').click()`); for (const P of [A, B]) await P.until(`!$('lobby').hidden&&LB.code=='${c}'&&G.phase=='menu'&&LB.players.length==2`, 'back in the same lobby');
   ok(!(await vis(A, ['hostOnly'])).length && await A.E(`$('bGo').textContent`) == 'Start game', 'and it is the lobby, not the setup');
+  ok(await A.E(`$('how').hidden&&!paused`) && await B.E(`$('how').hidden&&!paused`), 'the card of the first night does not lie over it');
   await B.E(`lobbyLeave()`); await A.until(`LB.players.length==1`, 'Bram left'); await A.E(`lobbyLeave()`);
 
   console.log('--- 5. gone before the answer');
