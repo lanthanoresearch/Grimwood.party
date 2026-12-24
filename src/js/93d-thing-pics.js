@@ -31,7 +31,7 @@ const THWORD = {
 };
 const NONE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M6.7 17.3 17.3 6.7"/></svg>';
 /* the picture as an element; a sign when there is no such thing. All pictures share one background (--things) */
-function picEl(key, cls = 'pic') {
+function picEl(key, cls = 'tpc') {
   const p = el('span', cls), i = THPIC.of.indexOf(key); p.setAttribute('aria-hidden', 'true');
   if (i < 0) { p.classList.add('non'); p.innerHTML = NONE_IC; return p }
   const c = THPIC.cols, r = ceil(THPIC.of.length / c); picLoad();
