@@ -52,11 +52,14 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
   const bot = x => `<circle cx="10" cy="8.500" r="3.500"/><path d="M3.500 20.500c.8-3.900 3.300-6 6.500-6s5.700 2.100 6.500 6"/>${x}`;
   const people = n => wide(Array.from({length: n}, (_, i) => artMan(18 + (i - (n - 1) / 2) * 11, 21.500, 1.05)).join(''));
   const claws = n => S(Array.from({length: n}, (_, i) => { const x = 12 + (i - (n - 1) / 2) * 5.500; return `<path class="e" stroke-width="2.400" d="M${x - 1.2} 4c2 4.500 2.600 10 1.400 16"/>` }).join(''));
+  const flare = (x, s, T) => wide((T.length ? `<path class="f dm" stroke-width="0" d="${artFirs(18, T)}"/>` : '') + `<path stroke-width="1.900" stroke-dasharray=".1 3.200" d="M9 21.500H${x}"/>${artMan(4.800, 22, .95)}<g class="e" transform="translate(${x} 22) scale(${s})"><path class="ef" d="M0-10.500c.6 2.600 3.400 4 3.400 7.100a3.400 3.400 0 0 1-6.800 0c0-1.700 1.300-2.700 1.900-4z"/><path d="M0-15.500v-2.300M-5.200-13l-1.600-1.700M5.200-13l1.600-1.700"/></g>`);
   const pile = [0, 1, 2, 3, 4].map(n => S(artPile(n)));
   const L = {
     sMode: Object.fromEntries(Object.entries(MODE_ART).map(([k, d]) => [k, artSvg(d, 56, 36, 'ti mode')])),
     sMap: LAND_ART,
     sLast: [, people(1), people(2), people(3)],
+    /* somebody, the way, and the flare at its end: further and smaller, with more woods in between */
+    sFlares: [, flare(16.500, 1.15, []), flare(22.500, .95, [[13.500, 8]]), flare(27.500, .8, [[12, 9], [18.500, 7]]), flare(32, .62, [[11, 10], [17, 8.500], [22.500, 7], [27, 5.500]])],
     sAll: {...pile, x: S(A.gear || '<path d="M5 7h14M5 12h14M5 17h14"/><circle class="ef" cx="9" cy="7" r="2"/><circle class="ef" cx="15" cy="12" r="2"/><circle class="ef" cx="8" cy="17" r="2"/>')},
     sRole: {h: S(run), e: S(A.dice), m: S(artMon())},
     /* alone the same three say what you play as: Hunted, Monster, Either */
@@ -75,7 +78,7 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
   for (const [k] of AMTS) L['s_' + k] = pile;
   return L };
 /* the small symbol in front of a row's name, and in front of a switch; by the id of the row's choice or of the switch */
-const setupMarks = () => ({sLen: ACH_IC.hourglass, sMax: ACH_IC.people, sGoals: ACH_IC.flag, sWake: ACH_IC.moon, s_nb: ACH_IC.cabin, s_nw: ACH_IC.axe, s_na: ITEM_ART.rounds, s_nm: ACH_IC.cross, s_ng: ACH_IC.helmet, s_nl: KIT_IC.flashlight,
+const setupMarks = () => ({sLen: ACH_IC.hourglass, sMax: ACH_IC.people, sGoals: ACH_IC.flag, sFlares: ACH_IC.flame, sWake: ACH_IC.moon, s_nb: ACH_IC.cabin, s_nw: ACH_IC.axe, s_na: ITEM_ART.rounds, s_nm: ACH_IC.cross, s_ng: ACH_IC.helmet, s_nl: KIT_IC.flashlight,
   tFill: '<circle cx="9" cy="8.500" r="3.300"/><path d="M3 20c.7-3.600 3-5.600 6-5.600s5.300 2 6 5.600"/><path class="e" d="M18.500 6v6M15.500 9h6"/>', tLate: ACH_IC.door, tFF: ACH_IC.aim, tSpec: ACH_IC.eye, tMnv: ACH_IC.flame});
 /* ---------- the things to find ---------- */
 const ITEM_ART = {

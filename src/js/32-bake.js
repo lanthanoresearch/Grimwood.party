@@ -107,7 +107,7 @@ function sbDrawTile(a, b) {
   for (const r of REGL) if (r.S && inT(r.x, r.h + 3, r.z, 16)) list(regMesh(r), () => push(r.x, r.h, r.z, 1, qY(r.yaw), 1, 1, 1, .2));
   if (!iN) return;
   gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, iN * IF), gl.DYNAMIC_DRAW);
-  gl.useProgram(PR.stD.p); setU(PR.stD, { uVP: VP, uTime: 0, uFR: 0, uTreeS: 0, uBend: 0, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY) });
+  gl.useProgram(PR.stD.p); setU(PR.stD, { uStf: 0, uVP: VP, uTime: 0, uFR: 0, uTreeS: 0, uBend: 0, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY) });
   for (const [mm, o, n] of B) drawI(mm, o, n);
 }
 /* the log's rotation, cached on the log */
