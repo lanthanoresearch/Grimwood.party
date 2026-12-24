@@ -6,10 +6,12 @@
    Nothing ever says so in words. It shows: breath, shivering, a paler view, frost growing in from the edges, sound going
    dull, legs and breath giving out. Chilled through and still away from any warmth, life runs out over some minutes, and
    they sink down: no blood, no wound, no cry.
-   What warms: a fire, a roof, a burning torch (in the hand, beside somebody's, or lying there), to keep moving; and what they wear, their body and their points (39w). */
+   What stops it: being inside, out of the wind. What warms: any fire, a burning torch (in the hand, beside somebody's, or lying there), and what holds it off: to keep moving, and what they wear, their body and their points (39w). */
 const COLD = {
   t: 670, hardT: 410,          // seconds from warm to chilled through, standing in still air in a plain shirt (39w coldRate); the second in the modes that are about it
   walk: .62, run: .5,          // moving makes your own heat
+  half: .3,                    // out of the wind, but not inside
+  wetIn: .3,                   // wet clothes inside: slowly, until they are dry, and never so far that it kills
   soak: 50,                    // seconds in icy water until it is deep in you (.8)
   die: .4,                     // life a second once chilled through
 };
@@ -18,24 +20,26 @@ const coldOn = () => winterOn();
 /* the modes that are about it: Survive the night, and Last man standing without a monster (55b lastCold) */
 const coldHard = () => !!modeOf().cold || lastCold();
 
-/* ---------- what warms you: the one place that knows ---------- */
-/* everything that burns and gives warmth, as lists of its places [x, y, z]. More kinds of fire: WARMS.push(() => [...]) */
-const WARMS = [() => FIRES().map(fireP)];
+/* ---------- what warms you: the one place that knows (owner messages 280, 286) ---------- */
+/* Around any fire you get better, never worse; the bigger it is and the nearer you are, the faster. Everything that burns, as lists
+   of [x, y, z, size]: size 1 (or none) is a camp fire, .5 a small one, 2 a big one. More kinds of fire: WARMS.push(() => [...]).
+   A storm lantern at a place to search is a very small one */
+const FIRE = {heat: 18, R: 3, more: 4, least: .35};   // heat: right by a camp fire, in the measure of coldRate (39w: 1 is what an average person loses); how far it reaches: R + more * size; least: the part of a fire's warmth that gets through whatever the weather
+const WARMS = [() => FIRES().map(fireP), () => { const S = G.md && curStage(); return S && S.T ? S.T.filter((x, i) => !G.md.d[i] && x.k != 'reach' && x.k != 'board').map(x => [...lanternAt(x).L, .08]) : [] }];
 const warmFires = () => WARMS.flatMap(f => f());
-/* 2 by a fire, 1 with a burning torch in the hand, 0 */
-function warmAt(h) {
-  for (const p of warmFires()) if (abs(p[0] - h.pos[0]) < 3 && dist2(p, h.pos) < 7) return 2;
-  return isLit(h.lt) ? 1 : 0;
-}
-/* what burning torches give somebody, in the measure of coldRate (39w): their own, somebody's beside them, one that lies or
-   stands burning close by. Out, burnt out or a flashlight: nothing */
-const isLit = t => !!t && t.k == 'torch' && !!t.lit && t.fuel !== 0;
-function flameAt(h) {
-  let s = isLit(h.lt) ? 1 : 0; const W = WARMTH, by = (p, k) => { const x = p[0] - h.pos[0], z = p[2] - h.pos[2]; if (abs(x) < 2.4 && abs(z) < 2.4 && abs(p[1] - h.pos[1]) < 2.2) s += k * (1 - smooth(1.2, 2.4, hypot(x, z))) };
+const isLit = t => !!t && (t.k == 'torch' || t.k == 'flare') && !!t.lit && t.fuel !== 0;
+/* what all of it gives somebody here, in the measure of coldRate: fires, and burning torches and hand flares: their own, somebody's
+   beside them, one that lies or stands burning. Out, burnt out or a flashlight: nothing */
+function heatAt(h) {
+  const P = h.pos, W = WARMTH; let f = 0, s = isLit(h.lt) ? 1 : isLit(h.fh) ? W.flare : 0;
+  for (const p of warmFires()) { const k = p[3] ?? 1, R = FIRE.R + FIRE.more * k, x = p[0] - P[0], z = p[2] - P[2]; if (abs(x) < R && abs(z) < R && abs(p[1] - P[1]) < 3) f += FIRE.heat * k * (1 - smooth(R * .3, R, hypot(x, z))) }
+  const by = (p, k) => { const x = p[0] - P[0], z = p[2] - P[2]; if (abs(x) < 2.4 && abs(z) < 2.4 && abs(p[1] - P[1]) < 2.2) s += k * (1 - smooth(1.2, 2.4, hypot(x, z))) };
   for (const o of G.ents) if (o !== h && !o.mon && isLit(o.lt)) by(o.pos, W.beside);
-  for (const i of G.items) if (i.lit && !i.fly && isLit(i)) by(i.p, W.lying);
-  return W.torch * min(1.3, s);
+  for (const i of G.items) if (i.lit && !i.fly && isLit(i)) by(i.p, W.lying * (i.k == 'flare' ? W.flare : 1));
+  return f + W.torch * min(1.3, s);
 }
+/* 2 by a fire, 1 with a burning torch, 0 */
+const warmAt = h => { const q = heatAt(h); return q > WARMTH.torch * 1.31 ? 2 : q > .3 ? 1 : 0 };
 /* somebody whom the cold can get to does not give a flame away */
 const needFlame = e => coldOn() && coldRate(insOf(e), WARMTH.snow) > 0;
 /* the nearest campfire within R m: burning (lit=1) or dark (lit=0) */
@@ -43,35 +47,61 @@ function nearFire(p, R, lit = 1) {
   let b = null, bd = R; for (const r of REGL) if (r.t == 'camp' && !!campLit(r) == !!lit) { const d = hypot(r.x - p[0], r.z - p[2]); if (d < bd) { bd = d; b = r } }
   return b;
 }
-/* the nearest thing that burns within R m, whatever it is: its place */
-function nearWarm(p, R) { let b = null, bd = R; for (const q of warmFires()) { const d = hypot(q[0] - p[0], q[2] - p[2]); if (d < bd) { bd = d; b = q } } return b }
+/* the nearest thing that burns within R m, whatever it is (not a mere lantern): its place */
+function nearWarm(p, R) { let b = null, bd = R; for (const q of warmFires()) { if ((q[3] ?? 1) < .3) continue; const d = hypot(q[0] - p[0], q[2] - p[2]); if (d < bd) { bd = d; b = q } } return b }
+
+/* ---------- out of the wind ----------
+   2 inside: a building, the silo, the tent, a car; the cold stops there for everybody. 1 half: under a roof with open sides, in a
+   house that has been torn open, under a car, behind a wall that takes the wind; it slows down a lot. 0 in the open */
+function shelterOf(p) {
+  if (siloIn(p)) return 2;
+  for (const P of propsAt(p[0], p[2])) if (P.k == 'car' || P.k == 'pickup') { const [u, w] = pL(P, p[0], p[2]); if (abs(u) < .85 && abs(w) < 1.9) { const c = carShel(u, p[1] - P.y, w, P); if (c) return c } }
+  const s = structAt(p[0], p[2]); if (!s) return 0; const [u, w] = toLoc(s, p[0], p[2]), y = p[1] - s.h, H = HOUSE[s.t];
+  if (s.t == 'wreck') return carShel(u, y, w, s);
+  if (s.t == 'camp') return tentUp(s) && abs(u) < TENT.w && abs(w) < TENT.l && y < tentRoof(u) ? 2 : 0;
+  if (!H) return 0;
+  if (abs(u) < H.w && abs(w) < H.l && y < lerp(H.top, H.h, abs(u) / H.w)) { const W = wallOf(s); return W && (W.rf && W.rf.length || W.holes && W.holes.filter(h => h.n < 100).length > 1) ? 1 : 2 }
+  if (wxUnder(p)) return 1;
+  /* a wall between them and the wind, close by */
+  const d = WX.wd, [a, b] = toLoc(s, p[0] - d[0] * 3.5, p[2] - d[1] * 3.5); if (y > 2 || !segR(s)) return 0;
+  for (const [x0, z0, x1, z1] of segR(s)) { const rx = a - u, rz = b - w, sx = x1 - x0, sz = z1 - z0, k = rx * sz - rz * sx; if (abs(k) < 1e-6) continue; const t = ((x0 - u) * sz - (z0 - w) * sx) / k, q = ((x0 - u) * rz - (z0 - w) * rx) / k; if (t > 0 && t < 1 && q >= 0 && q <= 1) return 1 }
+  return 0;
+}
+/* in a car (the seats, between the doors), or on the ground under one */
+const carShel = (u, y, w, P) => abs(u) > .85 || abs(w) > 1.9 ? 0 : y < .22 ? 1 : w > -1.25 && w < .75 && abs(u) < .7 && y < 1.4 ? carG(P) & 4 ? 1 : 2 : 0;
+/* (looked up again when they have moved, and now and then) */
+function shelterAt(h) { const c = h.shl, p = h.pos; if (c && abs(c[1] - p[0]) + abs(c[2] - p[2]) + abs(c[3] - p[1]) < .25 && c[4] > T0 && c[4] < T0 + 2) return c[0]; const s = shelterOf(p); h.shl = [s, p[0], p[2], p[1], T0 + .8]; return s }
 
 /* ---------- how fast it comes and goes ---------- */
-/* Last man standing without a monster (55b lastCold): it grows all night. After ten minutes no fire warms you any more, only
-   slows it, and by about a quarter of an hour the last of them give in, each at a time of their own (never two at once) */
+/* Last man standing without a monster (55b lastCold) is the one place where the cold always wins in the end, or it would never be
+   over: it grows all night, and after ten minutes fires and roofs only slow it. By about a quarter of an hour the last of
+   them give in, each at a time of their own (never two at once) */
 const coldG = () => lastCold() ? G.t / 600 : 0;
 const inIcy = h => (h.wd || 0) > .1 || h.wsw;
-/* somebody's cold after dt more seconds */
+/* wet clothes, 0..1: from icy water at once, from sleet slowly; dry again in some minutes, sooner inside, soon by a fire */
+function wetNext(h, dt) {
+  const w = h.wet || 0; if (h.wsw || (h.wd || 0) > .5) return min(1, w + dt / 4); if (inIcy(h)) return max(w, min(.5, w + dt / 12));
+  const S = shelterAt(h), r = S == 2 || wxUnder(h.pos) ? 0 : wxAt().r; if (r > .15 && w < r) return min(r, w + dt * r / 120);
+  return w ? max(0, w - dt * (1 / (S == 2 ? 150 : 260) + min(1, heatAt(h) / FIRE.heat) / 45)) : 0;
+}
+/* somebody's cold after dt more seconds: the one rule, for the host, everybody's own page and the AI */
 function coldNext(h, dt) {
-  const c = h.cold || 0, w = warmAt(h), hard = coldHard(), g = coldG(), own = g ? .92 + .16 * hsh(h.id, 7, 3) : 1;
-  let d;
-  if (inIcy(h)) d = c < .8 ? dt / COLD.soak * (h.wsw ? 1.6 : .5 + min(1, h.wd * 1.5)) : dt / 200;
-  else if (w == 2) d = g > 1 ? dt * own * (g - 1) / 60 : -dt / 18 * (1 - g);
-  else {
-    /* what they lose: by the weather, wet clothes, and how warm a person they are. Less than their body makes: it goes again */
-    const v = hypot(h.vel[0], h.vel[2]), W = wxAt(), roof = wxUnder(h.pos), T = hard ? COLD.hardT : COLD.t, r = coldRate(insOf(h), (roof ? 1 : 1 + .25 * W.sn + .2 * W.w) * (h.wet > .3 ? 1.5 : 1) * (1 + g));
-    const f = flameAt(h) * max(0, 1 - g);
-    if (roof && !hard && !f) return c > .22 ? max(.22, c - dt / 150) : c;   // out of the wind: a hut is enough, but not where the cold is what it is about
-    d = roof && !hard ? (c > .22 ? -dt / 150 : 0) : r <= 0 ? dt / T * r : dt / T * r * own * (roof ? .4 : v > 3 ? COLD.run : v > .6 ? COLD.walk : 1);
-    d -= dt / T * f;
-  }
-  return clamp(c + d, 0, 1.25);
+  const c = h.cold || 0, hard = coldHard(), g = coldG(), own = g ? .92 + .16 * hsh(h.id, 7, 3) : 1, T = hard ? COLD.hardT : COLD.t;
+  if (inIcy(h)) return min(1.25, c + (c < .8 ? dt / COLD.soak * (h.wsw ? 1.6 : .5 + min(1, h.wd * 1.5)) : dt / 200));
+  /* what they lose: by the weather, wet clothes, and how warm a person they are (39w). Less than their body makes: it goes again */
+  const v = hypot(h.vel[0], h.vel[2]), W = wxAt(), S = shelterAt(h), wet = (h.wet || 0) > .3, f = heatAt(h);
+  const r = coldRate(insOf(h), (S ? 1 : 1 + .25 * W.sn + .2 * W.w) * (wet ? 1.5 : 1) * (1 + g)), lose = r <= 0 ? r : r * own * (v > 3 ? COLD.run : v > .6 ? COLD.walk : 1);
+  if (g > 1 && (f > .3 || S == 2)) return clamp(c + dt * own * (g - 1) / 60, 0, 1.25);
+  if (f > .3) return max(0, c - dt / T * max(f - lose, f * FIRE.least));
+  if (S == 2) return lose <= 0 ? max(0, c + dt / T * lose) : wet && c < .9 ? min(.9, c + dt / T * lose * COLD.wetIn) : c;
+  return clamp(c + dt / T * (lose > 0 && S ? lose * COLD.half : lose), 0, 1.25);
 }
 /* the host, every step (55-modes modeStep) */
 function coldStep(h, dt) {
-  h.cold = coldNext(h, dt);
+  const c0 = h.cold || 0; h.wet = wetNext(h, dt); h.cold = coldNext(h, dt);
   if (h.cold > .3) { const m = coldCap(h); if (h.en > m) h.en = max(m, h.en - 30 * dt); if (h.cold > .5 && !(h.cdT > G.t)) { h.cdT = G.t + 5 + random() * 9; emit('snd', {n: 'gasp', p: h.pos, id: h.id, v: .12 + .16 * smooth(.5, 1, h.cold)}) } }
-  if (h.cold >= 1 && h.state != 'dead' && !h.kst) { const grip = h.state == 'held' || h.state == 'pinned'; h.life = max(grip ? .1 : 0, h.life - COLD.die * (1 + coldG()) * dt); if (h.life <= 0) coldDie(h) }   // (whoever is in the creature's hands is the creature's)
+  /* (inside, or getting better by a fire, nobody dies of it) */
+  if (h.cold >= 1 && h.cold >= c0 && (shelterAt(h) < 2 || coldG() > 1) && h.state != 'dead' && !h.kst) { const grip = h.state == 'held' || h.state == 'pinned'; h.life = max(grip ? .1 : 0, h.life - COLD.die * (1 + coldG()) * dt); if (h.life <= 0) coldDie(h) }   // (whoever is in the creature's hands is the creature's)
 }
 /* cold deep in somebody, 0..1, from k up */
 const coldIn = (e, k = .45) => e.cold > k && !e.mon ? smooth(k, 1.05, e.cold) : 0;
@@ -106,7 +136,7 @@ const COLDV = {f: 0, p: 0, q: 0, lp: null, tex: null, asp: 0};
 function coldFx(dt) {
   const me = G.me, on = coldOn() && me && !me.mon && G.phase == 'play';
   if (!on) { if (COLDV.f || COLDV.q) { COLDV.f = COLDV.p = COLDV.q = 0; coldEar() } return }
-  if (!G.host && alive(me) && !G.winner) me.cold = coldNext(me, dt);
+  if (!G.host && alive(me) && !G.winner) { me.wet = wetNext(me, dt); me.cold = coldNext(me, dt) }
   for (const e of G.ents) coldSee(e);
   const c = alive(me) ? me.cold || 0 : 0, gone = !alive(me) && me.how == 'cold', dT = me.deadT || 0;
   const f = gone ? 1.35 * smooth(9, 5, dT) : 1.12 * smooth(.3, 1.2, c) * (1 + .04 * smooth(.8, 1.1, c) * sin(T0 * .8)), p = gone ? smooth(9, 5, dT) : smooth(.35, 1.1, c), k = dt ? 1 : 0;

@@ -18,14 +18,15 @@ const onSnow = e => SEA.n == WINTER && e.ground !== false && !(e.wd > .1) && !e.
 { const f = hunterStep; hunterStep = (e, I, dt) => { f(e, I, dt); if (SEA.n == WINTER && !e.out && alive(e)) crumbStep(e) } }
 
 /* ---------- AI people keep warm (the cold itself: 55e) ---------- */
-/* half cold, with nothing better to do, they go to a fire near enough or under a roof, and stay until they are warm. In the
+/* half cold, with nothing better to do, they go to a fire near enough and stay until they are warm; with no fire near, into a
+   house that is still whole, where it gets no worse (55e shelterOf), for as long as they can afford. In the
    modes that are about the cold 55-modes modeAI does this, and goes further for it */
-const coldRoof = (p, R) => { let b = null, bd = R; for (const r of REGL) if (HOUSE[r.t]) { const d = hypot(r.x - p[0], r.z - p[2]); if (d < bd) { bd = d; b = r } } return b };
+const coldRoof = (p, R) => { let b = null, bd = R; for (const r of REGL) if (HOUSE[r.t] && shelterOf([r.x, r.h + .2, r.z]) == 2) { const d = hypot(r.x - p[0], r.z - p[2]); if (d < bd) { bd = d; b = r } } return b };
 { const f = crewMove; crewMove = (e, A, I, face, scan, dt) => {
   if (SEA.n == WINTER && !e.fw && !coldHard()) {
     const c = e.cold || 0;
-    if (c > (isLit(e.lt) && e.lt.fuel > 40 ? .8 : .5) && !A.wrm && !(A.wrT > G.t)) { const R = c > .8 ? 420 : 160, p = nearWarm(e.pos, R), r = p ? null : coldRoof(e.pos, R); A.wrT = G.t + 20; if (p || r) A.wrm = {p: p || [r.x, r.h, r.z], in: !p, t: G.t + (c > .8 ? 260 : 130)} }
-    if (A.wrm) { const {p, in: in_} = A.wrm; if (c < (in_ ? .26 : .1) || G.t > A.wrm.t || !in_ && !nearWarm(p, 1)) A.wrm = null; else { A.why = 'warm'; if (dist2(p, e.pos) > (in_ ? 1.6 : 3.2)) { scan(); go(e, I, p, c > .9 && e.en > 25, in_ ? 1.2 : 2.6) } else face(p, 1); return } }
+    if (c > (isLit(e.lt) && e.lt.fuel > 40 ? .8 : .5) && !A.wrm && !(A.wrT > G.t && c < .9)) { const R = c > .8 ? 420 : 160, p = nearWarm(e.pos, R), r = p ? null : coldRoof(e.pos, R); A.wrT = G.t + 20; if (p || r) A.wrm = {p: p || [r.x, r.h, r.z], in: !p, t: G.t + (c > .8 ? 260 : 130)} }
+    if (A.wrm) { const {p, in: in_} = A.wrm; if (c < .1 || G.t > A.wrm.t || !in_ && !nearWarm(p, 1)) { A.wrm = null; if (in_) A.wrT = G.t + 40 } else { A.why = 'warm'; if (dist2(p, e.pos) > (in_ ? 1.6 : 3.2)) { scan(); go(e, I, p, c > .9 && e.en > 25, in_ ? 1.2 : 2.6) } else face(p, 1); return } }
   }
   f(e, A, I, face, scan, dt);
 } }

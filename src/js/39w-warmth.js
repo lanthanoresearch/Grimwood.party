@@ -17,7 +17,7 @@ const WARMTH = {
   gl: [0, .05, .1, .03], sc: [0, .1], top: [.12, 0, .14, .03],
   /* a burning torch is a small fire (owner message 280). What it gives, in the same measure as coldRate: 1 is what an average
      person loses. In the hand all of it; to whoever stands right beside the one who holds it, and from one stuck in the ground or lying there, a share */
-  torch: 3.2, beside: .4, lying: .8,
+  torch: 3.2, beside: .4, lying: .8, flare: .5,
   calm: 1.08, snow: 1.3,                           // the weather of an ordinary winter night, and one with steady snow and wind
 };
 const warmWear = a => 1 + ['ol', 'hat', 'f', 'sh', 'gl', 'sc', 'top'].reduce((s, k) => s + (WARMTH[k][a[k] | 0] || 0), 0);
