@@ -731,6 +731,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **282.** "make sure that when people die or whatever, they die realistically and there's actual like gravity to these things and they don't die like sitting upright and stuff, but they also don't die folding in on themselves."
 
+**283.** "The player goes invisible when there's something on his back."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
