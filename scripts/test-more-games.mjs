@@ -15,7 +15,7 @@ for (const [n, W, H] of [['desktop', 1280, 720], ['upright', 390, 844], ['small'
   await p.click('#mHome [data-lz]'); await p.waitForFunction(() => [...document.querySelectorAll('#moreL img')].every(i => i.complete)); await w(400);
   const q = await J(`(()=>{const A=[...document.querySelectorAll('.lzg')],R=e=>e.getBoundingClientRect(),L=R($('moreL')),vis=e=>{const r=R(e);return r.top>=L.top-1&&r.bottom<=Math.min(L.bottom,innerHeight)+1};return{open:!$('more').hidden,title:$('moreH').textContent,
     l:A.map(a=>{const x=a.querySelector('a');return[x.href,x.target,x.rel,x.textContent]}),
-    pics:A.map(a=>[...a.querySelectorAll('.lzv img')].filter(i=>i.naturalWidth==960&&i.naturalHeight==540&&i.alt).length),
+    ask:A.flatMap(a=>[...a.querySelectorAll('.lzq')].map(x=>x.textContent)),pics:A.map(a=>[...a.querySelectorAll('.lzv img')].filter(i=>i.naturalWidth==960&&i.naturalHeight==540&&i.alt).length),
     icons:A.every(a=>a.querySelector('.lzi').naturalWidth>0),
     first:['.lzv','h3','.lzgo'].every(s=>vis(A[0].querySelector(s))),
     wide:A.every(a=>R(a).left>=0&&R(a).right<=innerWidth+1),
@@ -25,7 +25,7 @@ for (const [n, W, H] of [['desktop', 1280, 720], ['upright', 390, 844], ['small'
     flash:A[1].textContent.includes('Flashing images')}})()`);
   ok(q.open && q.title == 'More games by LanTHANZero', n + ': the name opens the page');
   ok(q.l.length == 2 && q.l[0][0] == 'https://ballpit.party/' && q.l[1][0] == 'https://visualsuffering.party/' && q.l[0][3] == 'Play Ballpit.Party' && q.l[1][3] == 'Play VisualSuffering.Party' && q.l.every(x => x[1] == '_blank' && x[2] == 'noopener'), n + ': a button for both games, in a new tab');
-  ok(q.pics.every(x => x == 4) && q.icons, n + ': four pictures of each game, and its icon'); ok(q.flash, n + ': the note about flashing images');
+  ok(q.pics.every(x => x == 3) && q.icons, n + ': three pictures of each game, and its icon'); ok(q.flash, n + ': the note about flashing images'); ok(q.ask.length == 1 && q.ask[0] == 'Which ball is a different color?', n + ': the puzzle asks its question');
   ok(q.first, n + ': the first game\'s picture, name and button are in sight at once');
   ok(q.wide && q.ratio && !q.cut.length && !q.over, n + ': nothing is cut off or overlaps ' + q.cut);
   await g.shot('more-' + n);
@@ -35,12 +35,12 @@ for (const [n, W, H] of [['desktop', 1280, 720], ['upright', 390, 844], ['small'
     const S = p.locator('.lzs').first();
     ok(await S.locator('.lzn.l').isDisabled(), 'mouse: no way back from the first picture');
     await S.locator('.lzn.r').click(); ok(await settle(0, 1), 'mouse: the arrow slides to the second picture'); await w(400); await g.shot('flip-2');
-    await S.locator('.lzd button').nth(3).click(); ok(await settle(0, 3), 'mouse: a dot goes to the fourth'); ok(await S.locator('.lzn.r').isDisabled(), 'mouse: the last one is the last');
+    await S.locator('.lzd button').nth(2).click(); ok(await settle(0, 2), 'mouse: a dot goes to the third'); ok(await S.locator('.lzn.r').isDisabled(), 'mouse: the last one is the last');
     await S.locator('.lzv').click(); ok(await settle(0, 0), 'a press on the last picture goes back to the first');
     /* the keyboard: left and right turn the pictures, then move on; the arrows reach every control, both ways */
     await p.keyboard.press('Escape'); await w(80); ok(await E(`$('more').hidden`), 'Esc closes it');
     await p.click('#mHome [data-lz]'); await w(200); ok(await foc() == 'lzv|0', 'keys: starts on the first pictures');
-    await p.keyboard.press('ArrowRight'); ok(await settle(0, 1), 'keys: right turns the picture'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); ok(await settle(0, 3), 'keys: two quick presses turn two');
+    await p.keyboard.press('ArrowRight'); ok(await settle(0, 1), 'keys: right turns the picture'); await p.keyboard.press('ArrowLeft'); await settle(0, 0); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); ok(await settle(0, 2), 'keys: two quick presses turn two');
     await w(200); await g.shot('focus-pictures');
     const seen = new Set([await foc()]); const go = async k => { await p.keyboard.press('Arrow' + k); const f = await foc(); seen.add(f); return f };
     ok(await go('Right') == 'lzv|1', 'keys: past the last picture, on to the other game');

@@ -23,6 +23,7 @@
 .lzd button{width:18px;height:20px;display:grid;place-items:center}
 .lzd button::after{content:"";width:7px;height:7px;border-radius:50%;background:rgba(236,229,214,.45);transition:background .2s,transform .2s}
 .lzd button.on::after{background:#fff;transform:scale(1.25)}
+.lzq{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);padding:6px 10px;border-radius:8px;background:rgba(6,8,7,.86);color:#fff;font:600 13px/1.2 var(--sans);pointer-events:none}
 .lzb{display:grid;gap:12px;align-content:start;grid-template-rows:auto 1fr auto;padding:14px 16px 16px}
 .lzh{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}.lzh>div{display:grid;gap:7px}
 .lzi{display:block;width:56px;height:56px}
