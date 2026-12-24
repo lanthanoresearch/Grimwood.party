@@ -14,7 +14,7 @@
    ground. Its way is a few pieces of plain ballistics (S: [kind, since when, place, speed, pull]): 0 in the air, 1 sinking,
    2 lying still. Only the host decides where a new piece begins; every page works out the rest by the clock of the night, so
    everybody sees the same light in the same place. */
-const FLG = {n: 3, max: 3, v: 100, g: 33.3, burst: 26, hang: 8.2, low: 9, sink: 3, smoke: 9, cd: 1.35, dmg: 6, hurt: 18, r: 400};
+const FLG = {n: 3, max: 3, v: 100, g: 33.3, burst: 26, hang: 8.2, low: 9, sink: 3, smoke: 12, cd: 1.35, dmg: 6, hurt: 18, r: 400};
 const HFL = {n: 1, max: 3, T: 60, r: 42};
 /* what the hand they work with holds right now */
 const inHand = e => e.fh || e.tool;
@@ -263,36 +263,37 @@ function flareNight(L) {
 /* a hand flare burning at p: a white-red point, its glare, sparks, a real light, and a thin column of red smoke */
 function flareBurns(p, i, fuel, cam, LC, parts, dt, hand) {
   const d = dist(p, cam), fu = .35 + .65 * smooth(0, 5, fuel), fl = fu * (.9 + .07 * sin(T0 * 27 + i) * sin(T0 * 11.3 + i * 3) + .05 * sin(T0 * 61 + i)), wq = wQ(p[0], p[2]), wet = wq && p[1] < wq.L;
-  if (d < 170) LC.push({p: add(p, [sin(T0 * 19 + i) * .015, hand ? .05 : .16, cos(T0 * 23 + i) * .015]), c: [44 * fl, 7.2 * fl, 4.4 * fl], r: HFL.r, i, hnd: hand});
+  if (d < 170) LC.push({p: add(p, [sin(T0 * 19 + i) * .015, hand ? .05 : .16, cos(T0 * 23 + i) * .015]), c: [44 * fl, 7.2 * fl, 4.4 * fl], r: HFL.r, i, hnd: hand, fl: 1});   // fl: no moths round it (34d)
   const k = farClear(d, 900, 120); if (k < .01) return; const q = k * fl, near = hand ? .55 : 1;
   parts.push({p, s: .05 + d * .0022, t: 0, c: [22 * q, 9 * q, 7 * q, 1]}); parts.push({p, s: (.34 + d * .012) * near, t: 0, c: [3.2 * q, .32 * q, .2 * q, 1]}); if (d > 12) parts.push({p: add(p, [0, .5, 0]), s: 1.4 + d * .02, t: 0, c: [.5 * q, .035 * q, .02 * q, 1]});
-  if (d < 40 && random() < dt * (wet ? 26 : 34)) part(wet ? {p: madd(p, [random() - .5, 0, random() - .5], .1), v: [0, .7 + random() * .5, 0], life: max(.1, (wq.L - p[1]) / .9), s: .01 + random() * .02, t: 3, c: [.5, .2, .18, .5]} : {p: [...p], v: [(random() - .5) * 1.6, .5 + random() * 1.7, (random() - .5) * 1.6], g: 6, life: .3 + random() * .5, s: .004 + random() * .006, t: 2, c: [9, 3.4, 1.8, 1]});
+  if (d < 40 && random() < dt * (wet ? 26 : 34)) part(wet ? {p: madd(p, [random() - .5, 0, random() - .5], .1), v: [0, .7 + random() * .5, 0], life: max(.1, (wq.L - p[1]) / .9), s: .01 + random() * .02, t: 3, c: [.5, .2, .18, .5]} : {p: [...p], v: [(random() - .5) * 1.6, .5 + random() * 1.7, (random() - .5) * 1.6], g: 6, life: .3 + random() * .5, s: hand > 1 ? .0008 + random() * .0012 : .004 + random() * .006, t: 2, c: [9, 3.4, 1.8, 1]});
   if (wet) return;
-  const W = wxAt(), wd = WX.wd, lean = .15 + .6 * clamp(W.w), in_ = wxUnder(p), N = hand || in_ ? 7 : 20, top = in_ ? 2.4 : hand ? 5 : 26, rise = hand || in_ ? 1.5 : 2.4;
-  for (let n = 0; n < N; n++) {
-    const u = frac(G.t * rise / top + n / N + i * .37), y = u * top, a = smooth(0, .08, u) * (1 - smooth(.45, 1, u)), g = hsh(n, i, 95), h = hsh(n, i, 96), x = lean * y * (.6 + .4 * u) + (g - .5) * 1.1 * u, z = (h - .5) * 1.1 * u + sin(y * .3 + G.t * .4) * .35 * u, b = exp(-y / 6) * fl;
-    parts.push({p: [p[0] + wd[0] * x - wd[1] * z, p[1] + .12 + y, p[2] + wd[1] * x + wd[0] * z], s: .1 + (hand ? .5 : 1.5) * u ** .8, t: 3, r: 1.2, a: (g - .5) * 1.4, sd: h, c: [.03 + .75 * b, .012 + .055 * b, .012 + .04 * b, (hand ? .3 : .62) * a * k]});
+  const W = wxAt(), wd = WX.wd, lean = .15 + .6 * clamp(W.w), in_ = wxUnder(p), N = hand || in_ ? 12 : 28, top = in_ ? 2.4 : hand ? 5 : 26, rise = hand || in_ ? 1.5 : 2.4;
+  for (let n = 0; n < N; n++) {   /* close together at the foot, where it is thin */
+    const u = frac(G.t * rise / top + n / N + i * .37), y = u ** 1.7 * top, a = smooth(0, .05, u) * (1 - smooth(.55, 1, u)), g = hsh(n, i, 95), h = hsh(n, i, 96), x = lean * y * (.6 + .4 * u) + (g - .5) * 1.1 * u, z = (h - .5) * 1.1 * u + sin(y * .3 + G.t * .4) * .35 * u, b = exp(-y / 6) * fl;
+    parts.push({p: [p[0] + wd[0] * x - wd[1] * z, p[1] + .12 + y, p[2] + wd[1] * x + wd[0] * z], s: .1 + (hand ? .5 : 1.5) * u ** .8, t: 3, r: 1.2, a: (g - .5) * 1.4, sd: h, c: [.07 + .6 * b, .016 + .05 * b, .014 + .036 * b, (hand ? .22 : .5) * a * k * (hand > 1 ? .5 * smooth(.5, 2, y) : 1)]});
   }
 }
 /* everything of it in the picture (85 draw), after things in hands have been placed */
 function flareLights(cam, LC, parts, dt, props) {
-  for (const e of G.ents) if (e.fh && e.fh.lit && e.state != 'dead' && !e.out && dist(e.pos, cam) < 700) { if (!(e.flp && dist(e.flp, e.pos) < 2.6)) e.flp = add(e.pos, [0, 1.2, 0]); flareBurns(e.flp, e.id, e.fh.fuel, cam, LC, parts, dt, 1) }
+  for (const e of G.ents) if (e.fh && e.fh.lit && e.state != 'dead' && !e.out && dist(e.pos, cam) < 700) { if (!(e.flp && dist(e.flp, e.pos) < 2.6)) e.flp = add(e.pos, [0, 1.2, 0]); flareBurns(e.flp, e.id, e.fh.fuel, cam, LC, parts, dt, e === CAMV.hide ? 2 : 1) }
   for (const it of G.items) if (it.k == 'flare' && it.lit) flareBurns(madd(it.p, itAxis(it), .1), it.id, it.fuel, cam, LC, parts, dt, 0);
   FLS.sky = null; const t = G.t, W = wxAt(); let best = 0;
   for (const f of skyFlares()) {
     const lum = flareLum(f, t), s = f.S[f.S.length - 1], sky = s[0] == 1;
     const p = flareAt(f, t), d = dist(p, cam), k = farClear(d, 2200, 260);
     if (lum > .01) {
-      const h = max(4, p[1] - terrainH(p[0], p[2])), c = sky ? lerp(60, flSkyC(h), smooth(0, .25, t - s[1])) * lum : 95 * lum;
-      LC.push({p: sky ? p : add(p, [0, .12, 0]), c: [1.08 * c, c, .88 * c], r: sky ? FLG.r : 46, sky: sky ? 1 : 0, i: f.u}); if (sky && c > best) { best = c; FLS.sky = f.u }
-      const q = lum * k, z = .08 + d * .0048; parts.push({p, s: z, t: 0, c: [30 * q, 28 * q, 24 * q, 1]}, {p, s: z * 4.5, t: 0, c: [2.6 * q, 2.4 * q, 2 * q, 1]}); if (sky) parts.push({p, s: 7 + d * .10, t: 0, c: [.15 * q, .146 * q, .135 * q, 1]});
+      const h = max(4, p[1] - terrainH(p[0], p[2])), up = f.S.length == 1 && s[3][1] > 45, c = sky || up ? lerp(up ? 60 : flSkyC(h) * .4, flSkyC(h), up ? smooth(0, .5, t - f.t) : smooth(0, .25, t - s[1])) * lum : 95 * lum;   /* on its way up it lights the ground already */
+      LC.push({p: sky ? p : add(p, [0, .12, 0]), c: [1.08 * c, c, .88 * c], r: sky || up ? FLG.r : 46, sky: sky || up && h > 20 ? 1 : 0, i: f.u, fl: 1}); if ((sky || up && h > 20) && c > best) { best = c; FLS.sky = f.u }
+      const q = lum * k, z = .08 + d * .0048; parts.push({p, s: z, t: 0, c: [30 * q, 28 * q, 24 * q, 1]}, {p, s: z * 4.5, t: 0, c: [2.6 * q, 2.4 * q, 2 * q, 1]}); if (sky) parts.push({p, s: 3 + d * .045, t: 0, c: [.5 * q, .48 * q, .44 * q, 1]}, {p, s: 9 + d * .15, t: 0, c: [.20 * q, .195 * q, .18 * q, 1]});
       if (d < 260 && random() < dt * (sky ? 40 : 60)) part({p: [...p], v: [(random() - .5) * 3, sky ? -1 - random() * 3 : random() * 2, (random() - .5) * 3], g: 5, life: .5 + random() * .9, s: .01 + d * .0009, t: 2, c: [10, 8, 5, 1]});
     }
     /* the smoke it leaves, each puff where the flare was then, lit by it and drifting off */
-    const end = min(t, f.end || t), n1 = floor((end - f.t) / .12);
-    for (let n = max(0, n1 - 78); n <= n1; n++) {
-      const tk = f.t + n * .12, a = t - tk; if (a < 0 || a > FLG.smoke) continue; const o = flareAt(f, tk), g = hsh(n, f.u, 97), v = hsh(n, f.u, 98), b = lum * clamp(1.4 - dist(o, p) / 80);
-      const low = tk - f.t < .5 ? .5 : 1; parts.push({p: [o[0] + f.w[0] * a + (g - .5) * .5 * a, o[1] + .35 * a, o[2] + f.w[1] * a + (v - .5) * .5 * a], s: .55 + .45 * a, t: 3, r: 1.25, a: g * 3, sd: v, c: [.05 + .8 * b, .05 + .78 * b, .054 + .73 * b, .62 * low * smooth(0, .15, a) * (1 - a / FLG.smoke) ** 1.4 * farClear(d, 1200, 200)]});
+    /* close together on the way up, where it is fast, wider apart as it sinks: one line of smoke, not beads */
+    const end = min(t, f.end || t), up = f.S.length > 1 ? f.S[1][1] - f.t : 3, N1 = 60, n1 = end - f.t < up ? N1 : N1 + floor((end - f.t - up) / .28);
+    for (let n = 0; n <= n1; n++) {
+      const w1 = min(1, n / N1), tk = f.t + (n <= N1 ? up * w1 * (.55 + .45 * w1) : up + (n - N1) * .28), a = t - tk; if (a < 0 || tk > end || a > FLG.smoke) continue; const o = flareAt(f, tk), g = hsh(n, f.u, 97), v = hsh(n, f.u, 98), b = lum * clamp(1.4 - dist(o, p) / 80);
+      const low = tk - f.t < .5 ? .5 : 1; parts.push({p: [o[0] + f.w[0] * a + (g - .5) * .5 * a, o[1] + .35 * a, o[2] + f.w[1] * a + (v - .5) * .5 * a], s: (n < N1 ? .9 : .5) + .5 * a, t: 3, r: 1.25, a: g * 3, sd: v, c: [.05 + .8 * b, .05 + .78 * b, .054 + .73 * b, .62 * low * smooth(0, .15, a) * (1 - a / FLG.smoke) ** 1.4 * farClear(d, 1200, 200)]});
     }
   }
   flareDrop(); flareSound(cam);
@@ -314,6 +315,7 @@ function flareSound(cam) {
 /* in its holster at the hip, and the flares stuck in the belt beside it (85 heldProps) */
 function flareBelt(e, P, props) {
   if (e.mon || !e.pk || !P.pel || e === CAMV.hide) return;
+  if (e.ap && (e.ap.ol == 1 || e.ap.ol == 6)) return;   // under a poncho or a cloak: out of sight, not poking through it
   const f = norm([P.fw[0], 0, P.fw[2]]), r = norm(cross([0, 1, 0], f)), w = (e.ap && e.ap.h || 1) * .17;
   if (fgHas(e)) { const g = norm([f[0] * .10, -1, f[2] * .10]), p = add(P.pel, add(mul(r, -w - .012), add(mul(f, .03), [0, -.02, 0]))), q = dirQ(g, f), s = [.92, .92, .92]; props.push({m: 'fholster', p, q, s, ts: 1}); if (!(e.fh && e.fh.k == 'flaregun')) { props.push({m: 'flaregun', p, q, s, ts: 1}); if (fgN(e)) props.push({m: 'fgs' + min(3, fgN(e)), p, q, s, ts: 1}) } }
   for (let i = 0; i < min(3, hfN(e)); i++) props.push({m: 'flare', p: add(P.pel, add(mul(r, w * .8 - i * .036), add(mul(f, -.092 - .006 * i), [0, .02, 0]))), q: dirQ(norm([r[0] * .12, 1, r[2] * .12])), s: [.9, .9, .9], ts: 1});
