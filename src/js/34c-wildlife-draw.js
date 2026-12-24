@@ -128,7 +128,7 @@ function wilEyes(cam, src, parts) {
       const p = R.w.eyes[i], fw = R.w.fw, to = norm(sub(cam, p)), s = i ? -1 : 1, X = cross([0, 1, 0], fw), ax = norm(add(mul(fw, .72), mul(X, s * .69))), f = dot(to, ax); if (f < .25) continue;   // eyes look half sideways
       let v = 0; for (const l of src) { const L = sub(p, l.p), n = len(L) || 1, on = l.d ? smooth(.90, .985, dot(mul(L, 1 / n), l.d)) : n < 14 ? .5 : 0; v = max(v, on * l.w * smooth(85, 12, n)) }
       v *= smooth(.25, .75, f) * (frac(T0 * .13 + q.a * .37 + g.i * .21) < .025 ? 0 : 1); if (v < .02) continue;
-      const d = dist(p, cam); parts.push({p: madd(p, to, .02), s: (.010 + d * .0015) * (q.c.k == 'deer' ? 1.15 : .8), t: 0, c: [4.4 * v * c[0], 4.4 * v * c[1], 4.4 * v * c[2], 1]});
+      const d = dist(p, cam), K = lerp(1.1, 2.2, smooth(6, 30, d)); parts.push({p: madd(p, to, .02), s: (.009 + d * .0009) * (q.c.k == 'deer' ? 1.1 : .8), t: 0, c: [K * v * c[0], K * v * c[1], K * v * c[2], 1]});   // (two small points that give the light back, not two lamps: owner message 269)
     }
   }
 }
