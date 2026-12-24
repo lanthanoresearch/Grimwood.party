@@ -35,6 +35,7 @@
 2a'''''. **Animals** (msg 269): no shimmer or glow on deer and the others; they let you come closer before they run.
 2b''. **A lit torch warms like a fire** (msg 280; S/winter).
 2b'. **Fire burns whoever steps into it** (msg 272; with the fires, S/fires).
+2a'·''. **Chat: only what you type** (msg 285): no ready-made messages offered; on a controller a typing window of our own with good word suggestions; keyboard: opens, you type; phone: a setting whether the keyboard comes up by itself. One controller button for crouch, crawl, stand (msg 284; S/inputs).
 2a'·'. **Hits with force** (msg 279): swings and stabs at people (and the monster) hard and blunt: a wind-up, a fast blow, a stop where it lands, the one hit thrown by it.
 2b. **Months of the year and a real winter** (with a Warmth stat of its own, msg 270: from points, clothes and body mass; warm enough = no fire needed) (msgs 138, 255, 257), right after the weapons: a month chosen or by the real date, bare
    trees, snow in places with tracks, ice, cold only then. Built in part on stream seasons.

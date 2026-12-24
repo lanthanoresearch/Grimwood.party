@@ -735,6 +735,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **284.** "Make sure that for controllers, it's like one button to switch between crouching, crawling, standing. Crouching, crawling, standing."
 
+**285.** "I need you to make sure that no chat messages ever give you a prompt to send. It never does that. It only allows you to send messages. So if you're working on a controller, it makes a custom pop-up where you can type in what you need with predictive text of its own, if it can do that accurately. Another thing for keyboard and mouse is keyboard and mouse. It just opens up the thing and you can type in whatever. For a keyboard or whatever, you type in whatever on your mobile and stuff like that. And then you should have a prompt or a setting on the phone or whatever for when you open up, for like in settings or whatever, like when you open up your phone, do you want the keyboard to automatically open on mobile or not?"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
