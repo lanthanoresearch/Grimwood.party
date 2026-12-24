@@ -70,3 +70,11 @@ Merge stream/monsters with next2 first (its darkness parts: see the merge notes:
 part 2 (choice), which can go live with the Pale One by itself. Then the Shrike: flight feel first with a rough body, then the sight, then
 the body and animation, then the AI. The owner is not fully sure about this one: build it so it can be played and judged early, and keep
 "Shrike" out of Random until it is as good as the others.
+
+## Message 168: the powers, settled (replaces what is said above where they differ)
+- **The Beast**: sees heat. With its sight on ONLY ITS EYES glow red: no claws, teeth or lids that glow.
+- **The Shrike: flying is its power.** No outline sight and no second button. While it flies it sees heartbeats, always, by itself: a soft beat for every living thing below, and **life is life**: a person, a deer and a rabbit look
+  alike (same size, same brightness; only near the ground, by plain eyes, does it learn what it is). So it can come down on a rabbit; that is its disadvantage, it needs no other. On the ground: plain night eyes. Eyes glowing WHITE.
+- **The Pale One is white**, and its eyes too. Sees sound. **Without its sight it has normal night vision like the Beast**, no longer nearly blind. With its sight on it is already half blind to everything silent: no further
+  disadvantage. Its own steps and noise no longer blur or tear the picture (2b's price is gone; keep the look of the waves).
+- Each of the three is told apart at a glance in the dark by the eyes: red, white and high up, white on a white body.

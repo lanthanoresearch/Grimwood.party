@@ -430,8 +430,8 @@ function huntAI(e, A, I, face, scan) {
     if (dist2(A.hs_.p, e.pos) < 6 || G.t - A.hs_.at > 40) { const a = random() * TAU, r = 10 + random() * 25; A.hs_ = {t: hk.t, p: [hk.p[0] + cos(a) * r, hk.p[1], hk.p[2] + sin(a) * r], at: G.t} }
     p = A.hs_.p;
   } else {
-    if (!A.sw || dist2(A.sw.p, e.pos) < 8 || G.t - A.sw.at > 70) { const a = random() * TAU, r = 40 + random() * clamp(WR * .3, 120, 260); A.sw = {p: [cos(a) * r, 0, sin(a) * r], at: G.t} }
-    p = A.sw.p; why = 'sweep';
+    if (!A.hw_ || dist2(A.hw_.p, e.pos) < 8 || G.t - A.hw_.at > 70) { const a = random() * TAU, r = 40 + random() * clamp(WR * .3, 120, 260); A.hw_ = {p: [cos(a) * r, 0, sin(a) * r], at: G.t} }
+    p = A.hw_.p; why = 'sweep';
   }
   const d = dist2(p, e.pos), q = d > 12 ? [p[0] + cos(o) * 4, p[1], p[2] + sin(o) * 4] : p;
   A.why = why; go(e, I, [q[0], terrainH(q[0], q[2]), q[2]], d > 35 && e.en > 35, 1.2);
