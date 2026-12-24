@@ -665,6 +665,12 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **249.** "And whenever you're getting these updates in, go ahead and get the update where the man and woman have different stats with each other. Right now, it doesn't matter if you're a man or a woman."
 
+**250.** "Stop showing people on the map if they didn't die, and don't show the monster. You can show the paths everybody made or whatever, and you can have it highlighted in the side thing, but the map should show things. You shouldn't be able to click on things from the map, so it can just show X's for where people died, and it could be a cluster or whatever, but you don't have to make everything clickable and spread things out or anything like that."
+
+**251.** "And the monster for the difficulties makes no sense. The monster like on brutal is like what you'd expect on easy. Like it barely kills people. Brutal should just be insane. It should be a beeline to different people and just absolute massacre. But still obviously a bit of like it has to realistically know where you are. And it's not just automatic everything."
+
+**252.** "Make sure with guns and stuff and whatever is realistic, make sure with guns you can use the other trigger on a remote or whatever to like aim and stuff. You can aim instead of just immediately throw it. That makes no sense. Until you're out of ammo, then it should become the throw button, and the other one should just be hit with it, and then it should be treated like a stick or whatever. But until then, all the things should be used like you'd expect."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

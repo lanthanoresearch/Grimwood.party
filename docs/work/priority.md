@@ -1,6 +1,7 @@
 # Priority list (owner message 245: every new wish gets its place here)
 
 1. ~~Clear screen, fences, roofs, names~~ (msgs 236, 238-240): LIVE Dec 24, 1:28 PM CT.
+   (part of 2, before it goes live) End map only paths and an X for the dead (msg 250); the difficulties: Brutal a massacre, by what it really knows (msg 251). Controller and all: a loaded gun aims with the other trigger, an empty one throws with it and hits with the first (msg 252).
 2. **Things and weapons** (msgs 133, 134, 146, 165, 169, 230, 243, 244): Gatling gun that is really overpowered and that the
    monster is terrified of, heat goggles, gloves, boots, old helmet, better decoy (built, being merged); flare gun and hand
    flares; more things to find, by amount; machete, knife, spear, bat; start with any melee weapon.
