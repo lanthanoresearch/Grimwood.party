@@ -22,8 +22,10 @@ function modesUI(c, al) {
   const id = MODES[c.mode] ? c.mode : 'classic', M = MODES[id];
   pressed('sMode', id); pressed('sWake', c.wake || 0);
   $('modeD').textContent = M.d;
-  /* the one choice that belongs to this mode, always in the same place (Escape has none) */
-  $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals';
+  /* the one choice that belongs to this mode, always in the same place */
+  $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals'; $('farRow').hidden = M.own != 'far';
+  $('sFar').querySelectorAll('button[data-v] small').forEach((s, k) => { const t = farTxt(k); if (s.textContent != t) s.textContent = t });   // (feet or metres, as you have it)
+  $('wayRow').hidden = !/^(reach|obj|roam)$/.test(id); $('wayH').hidden = $('wayRow').hidden; $('wayH').textContent = WAY_D[clamp((c.opt || {}).way ?? 1, 0, 3)];
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
   const lateOff = !M.late, t = $('tLate');
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
@@ -34,6 +36,8 @@ function modesUI(c, al) {
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub;
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';
 }
+/* what each way of being shown the way means */
+const WAY_D = ['An arrow and the distance stay on the screen.', 'Nothing on the screen: the finder on your phone points there, roughly.', 'The finder often loses its way. Climb out of the hollows and stand still.', 'No finder: signs in the woods, a compass, and each other.'];
 $('sMode').onclick = e => {
   const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
   SET.mode = v;   // Late join stays as set, for the modes that allow it

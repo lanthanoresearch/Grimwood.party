@@ -12,7 +12,7 @@ const run = s => E(`(()=>{for(let i=0;i<${s}*10&&!G.winner;i++){T0+=.1;logic(.1)
 const kill = n => E(`(()=>{let k=${n};for(const h of hunters())if(k&&h!==G.me&&alive(h)){killH(h,'claw');k--}return hunters().filter(alive).length})()`);
 
 /* ---------- what can be chosen ---------- */
-ok(E(`MODE_LIST.map(m=>MODES[m].n+':'+(MODES[m].own||'-')).join()`) == 'Last man standing:last,Survive the night:len,Hunt the monster:len,Escape:-,Objectives:goals', 'each mode has its own choice: ' + E(`MODE_LIST.map(m=>MODES[m].n+' ('+(MODES[m].own||'none')+')').join(', ')`));
+ok(E(`MODE_LIST.map(m=>MODES[m].n+':'+(MODES[m].own||'-')).join()`) == 'Last man standing:last,Survive the night:len,Hunt the monster:len,Escape:far,Objectives:goals', 'each mode has its own choice: ' + E(`MODE_LIST.map(m=>MODES[m].n+' ('+(MODES[m].own||'none')+')').join(', ')`));
 for (const [m, len, want] of [['classic', 20, 0], ['classic', 0, 0], ['reach', 30, 0], ['obj', 20, 0], ['night', 0, 1200], ['night', 45, 2700], ['hunt', 0, 1200], ['hunt', 10, 600]]) ok(E(`SET.mode='${m}';SET.len=${len};castNight().setup.len`) == want, `${m} set to ${len || 'no limit'} (also from an old setup): the night is ${want ? want / 60 + ' min' : 'without a length'}`);
 ok(E(`ownTxt({mode:'classic',last:2})+'|'+ownTxt({mode:'obj',goals:5})+'|'+ownTxt({mode:'hunt',len:30})+'|'+ownTxt({mode:'reach'})`) == 'last 2 win|5 objectives|30 min|', 'in a few words: ' + E(`ownTxt({mode:'classic',last:2})+', '+ownTxt({mode:'obj',goals:5})+', '+ownTxt({mode:'hunt',len:30})`));
 

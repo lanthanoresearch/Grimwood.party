@@ -1,0 +1,25 @@
+/* the signal finder: the phone's second app and its button (src/js/96i-finder.js) */
+.phf{flex:1;min-height:0;display:flex;flex-direction:column;padding:.25em .4em .2em;gap:.1em}
+.phf[hidden]{display:none}.phs.find .phl,.phs.find .phh{display:none}
+.phf canvas{flex:1;min-height:0;width:100%;display:block}
+.fnd{margin:0;text-align:center;font-size:1.12em;line-height:1.05;font-variant-numeric:tabular-nums}
+.fnm{margin:0;font-size:.76em;line-height:1.18;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.phsk button.fntell{background:#2a1505;color:#f6d690}
+/* where the chat button stands, or beside it (then the microphone moves along) */
+#fnT{position:fixed;right:calc(24px + var(--sr) + 56px + var(--hit));top:calc(12px + var(--st));z-index:3;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#fnT.lone{right:calc(14px + var(--sr) + 56px)}
+#fnT[hidden]{display:none}
+#fnT svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#fnT svg .nd{fill:currentColor;stroke:none}
+#fnT .badge{top:-7px;right:-7px}
+#fnT.tell{border-color:var(--em);box-shadow:0 0 0 3px rgba(232,105,43,.2),0 0 22px rgba(232,105,43,.4)}
+#fnT:not([hidden]):not(.kb):not(.lone)~.vb:not(.kb){right:calc(34px + var(--sr) + 56px + 2*var(--hit))}
+#fnT:not([hidden]):not(.kb).lone~.vb:not(.kb){right:calc(24px + var(--sr) + 56px + var(--hit))}
+/* a narrow upright phone: under the pause button, the row above is full */
+@media (max-width:560px) and (orientation:portrait){#fnT:not(.kb),#fnT.lone:not(.kb){right:calc(14px + var(--sr));top:calc(22px + var(--hit) + var(--st))}#fnT:not([hidden]):not(.kb):not(.lone)~.vb:not(.kb){right:calc(14px + var(--sr) + 66px + var(--hit))}#fnT:not([hidden]):not(.kb).lone~.vb:not(.kb){right:calc(14px + var(--sr) + 56px)}}
+#fnT.kb{right:calc(16px + var(--sr));top:calc(100px + var(--st));width:auto;height:38px;padding:0 12px;display:flex;align-items:center;gap:9px;pointer-events:none}
+#fnT.kb.lone{top:calc(12px + var(--st))}
+#fnT.kb[hidden]{display:none}
+#fnT.kb kbd{font:600 var(--fs-xs)/1 var(--sans);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:3px;padding:3px 7px}
+/* the goal in the corner: gone a few seconds after it is new, unless the night shows you the way (55e-flares goalShown) */
+#mobj{transition:opacity .5s ease}#mobj.gone{opacity:0;transition-duration:1.4s}
