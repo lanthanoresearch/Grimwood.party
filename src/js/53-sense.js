@@ -207,7 +207,7 @@ function monSearch(m, A, I, h, K, press) {
   A.why = 'search';
   const D = dist2(P, m.pos);
   if (D > 2.5 && !(A.nogo > G.t - .1)) {
-    go(m, I, P, D > 30 || press > .6 && D > 12, 2);
+    go(m, I, P, D > temper('run') || press > .6 && D > 12, 2);
     I.crouch = D < 20 ? 1 : 0;
     /* looks ahead and to the sides as it goes */
     A.wy = atan2(I.mx, I.mz) + sin(A.mt * .9 + A.idx) * .7; A.wp = -.05;
@@ -218,7 +218,7 @@ function monSearch(m, A, I, h, K, press) {
   if (S.w0 == null) S.w0 = G.t;
   I.mx = I.mz = 0; I.crouch = 1;
   A.wy = (A.sy ??= m.look) + sin((G.t - S.w0) * 1.6) * 1.3; A.wp = -.1;
-  if (G.t - S.w0 > lerp(2.6, 1.1, press) || A.nogo > G.t - .1) {
+  if (G.t - S.w0 > (hardOf() > 2 ? .7 : lerp(2.6, 1.1, press)) || A.nogo > G.t - .1) {
     (A.looked ||= []).push([...m.pos]); if (A.looked.length > 40) A.looked.shift();
     S.i++; S.w0 = null; A.sy = null;
   }

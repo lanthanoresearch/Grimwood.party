@@ -35,7 +35,7 @@
 .sside .spanel,:root.tx2 .sside .spanel{position:static;transform:none;width:auto;animation:none;--room:calc(100dvh - 86px - var(--card) - var(--st) - var(--sb))}
 .st{font-size:min(var(--sf),calc(var(--rh)*.66),var(--fit,99px))}
 .tcard{pointer-events:auto;height:var(--card);display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:0 14px;padding:0 16px;border-radius:10px;background:linear-gradient(180deg,rgba(26,17,11,.92),rgba(12,11,9,.9));border:1px solid rgba(232,105,43,.36);box-shadow:0 20px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px);overflow:hidden}
-.tcard h3{margin:0;font:400 19px/1.15 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink);min-width:0}
+.tcard h3{margin:0;height:2.3em;display:flex;align-items:center;/* (room for two lines: a longer name moves nothing) */font:400 19px/1.15 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink);min-width:0}
 .tpic{display:grid;place-items:center;width:88px;height:66px}.tpic canvas{width:100%;height:100%;object-fit:contain}.tpic svg{width:54px;height:54px;fill:none;stroke:var(--dim);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- phones ---------- */

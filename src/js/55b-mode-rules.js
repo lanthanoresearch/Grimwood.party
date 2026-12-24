@@ -40,7 +40,7 @@ const setMon = s => max(modeOf(s).one ? 1 : 0, monNum(s && s.mon));
 const monTxt = (n, w) => (['no', 'one', 'two', 'three'][n] || n) + (w ? ' ' + w : '') + (n > 1 ? ' monsters' : ' monster');
 /* tonight nothing is out there: a night set up without a monster (one that lost its monster is not one) */
 const noMon = () => !!(G.setup && G.setup.ents && !G.setup.ents.some(d => d.mon));
-/* Last man standing without a monster: what there is to outlast is the cold, and it keeps growing (55-modes coldRate), so
+/* Last man standing without a monster, in winter: what there is to outlast is the cold, and it keeps growing (55-modes coldRate), so
    somebody is always the last. Someone alone from the start has nobody to outlast, and just walks. */
 const lastCold = () => modeId() == 'classic' && noMon() && G.inf && lastN() > 0;
 

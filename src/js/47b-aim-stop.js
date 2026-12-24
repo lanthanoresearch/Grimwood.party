@@ -14,7 +14,7 @@ function aimDown(job) {
   const e = G.me; if (!e || !alive(e)) return;
   const j = !e.mon && gunUp(e) ? 'sight' : e.mon && !e.tool && e.state != 'hold' ? 'mgrab' : 'athrow';
   /* a throw with a control of its own throws a loaded gun too */
-  if (job == 'athrow' && j == 'sight') { if (e.fh) return; /* (nobody throws the flare gun away) */ IN.rmb = 1; IN.thw = 1; return }
+  if (job == 'athrow' && j == 'sight') { if (e.fh) return; /* (nobody throws the flare gun away) */ IN.rmb = 1; IN.thw = 1; IN.thT = performance.now(); return }
   if (job ? job != j : !jobHere(j)) return;
   IN.rmb = IN.ap = 1; throwAimDown();
 }

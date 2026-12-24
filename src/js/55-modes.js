@@ -2,7 +2,7 @@
    Every night is played in one mode, set up in the lobby (setup.mode):
    - classic  Last man standing (called Classic once): no dawn. When only so many are left (setup.last), they have won;
               killing the monster wins it for everyone alive.
-   - night    Survive the night: only dawn ends it. Away from fire the cold gets into you, and the monster cannot be
+   - night    Survive the night: only dawn ends it. In winter the cold gets into you away from fire, and the monster cannot be
               killed for good (it comes back a minute later, far away). Nobody can join once the night is on.
    - hunt     Hunt the monster: hunters come back every time they die, somewhere else in the woods. Dawn: they failed.
    - reach    Escape: red flares burn out in the woods, as far away as the host chose (setup.flares); reach them and you
@@ -17,8 +17,8 @@
    asleep for a while (setup.wake, in seconds). */
 /* (d0: the same in a night without a monster; one: the mode needs one: 55b setMon) */
 const MODES = {
-  classic: {n: 'Last man standing', t: 'Outlast them', d: 'No dawn is coming. Outlast the others, or kill it together.', d0: 'No dawn is coming, and it only gets colder. Outlast the others.', own: 'last', late: 'half', lateT: 'Until half of them are gone.'},
-  night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it. Away from fire the cold gets into you, and it cannot be killed for good. Nobody joins once it starts.', d0: 'Only dawn ends it. Away from fire the cold gets into you. Nobody joins once it starts.', own: 'len', late: 0, cold: 1, monRe: 60},
+  classic: {n: 'Last man standing', t: 'Outlast them', d: 'No dawn is coming. Outlast the others, or kill it together.', d0: 'No dawn is coming, and nothing hunts you. Walk the woods as long as you like.', own: 'last', late: 'half', lateT: 'Until half of them are gone.'},
+  night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it, and it cannot be killed for good. Nobody joins once it starts.', d0: 'Only dawn ends it. Nobody joins once it starts.', own: 'len', late: 0, cold: 1, monRe: 60},
   hunt: {n: 'Hunt the monster', t: 'Kill it', d: 'Kill it before the night is over. Every time you die you come back somewhere else in the woods. Every so often it howls, and you hear where it is.', own: 'len', late: 1, re: 9, howl: 1, one: 1},
   reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn out in the woods. Reach them and you are out. Nobody joins once it starts.', own: 'flares', late: 0},
   obj: {n: 'Objectives', t: 'Do what it takes', d: 'Find what is needed, fix it, call for help, get out. Different every night.', own: 'goals', late: 1, lateT: 'Until the last objective.'},
@@ -182,7 +182,7 @@ function goalOf(me) {
   return ((noMon() && introAlone(id)) || {classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Get to the flares.', obj: !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.');
 }
 /* the same in a night without a monster: only where the words speak of it ('' for the rest) */
-const introAlone = id => id == 'classic' && G.inf ? !lastN() ? 'Nothing is out there tonight. The woods are yours.' : (lastN() == 1 ? 'The last one standing wins.' : 'The last ' + lastN() + ' standing win.') + ' It only gets colder, so stay near fire.' : '';
+const introAlone = id => id == 'classic' && G.inf ? !lastN() ? 'Nothing is out there tonight. The woods are yours.' : (lastN() == 1 ? 'The last one standing wins.' : 'The last ' + lastN() + ' standing win.') + (coldOn() ? ' It only gets colder, so stay near fire.' : ' Nothing is out there tonight.') : '';
 /* say what the current task is: at its start (1), or as a reminder with where it is from here */
 function modeTell(start) {
   const S = curStage(), me = G.me; if (!S || !me || G.winner || G.phase != 'play') return;
@@ -324,7 +324,9 @@ function respawnM(m) {
 
 /* ---------- the cold (Survive the night, and Last man standing without a monster) ----------
    Away from a fire the cold creeps in over about six minutes (a burning torch slows it, running does not stop it);
-   by a lit campfire it goes in seconds. Frozen through, you slowly lose life. */
+   by a lit campfire it goes in seconds. Frozen through, you slowly lose life.
+   Only in winter (owner messages 255, 256): on any other night nobody gets cold, and nobody freezes to death. */
+const COLD = {win: 0}, winterOn = () => COLD.win > 0;
 function warmAt(h) {
   for (const r of REGL) if (r.t == 'camp' && campLit(r) && hypot(r.x - h.pos[0], r.z - h.pos[2]) < 18) { if (dist2(fireP(r), h.pos) < 7) return 2 }
   return h.lt && h.lt.k == 'torch' && h.lt.lit ? 1 : 0;
@@ -336,7 +338,7 @@ function nearFire(p, R, lit = 1) {
 }
 /* how fast the cold comes (s from warm to frozen through): six minutes in the open, fifteen with a burning torch;
    by a fire it goes in under twenty seconds */
-const coldOn = () => !!modeOf().cold || lastCold();
+const coldOn = () => winterOn() && (!!modeOf().cold || lastCold());
 /* Last man standing without a monster (55b lastCold): it grows all night. After ten minutes no fire warms you any more, only
    slows it, and by about a quarter of an hour the last of them give in, each at a time of their own (never two at once) */
 const coldG = () => lastCold() ? G.t / 600 : 0;
@@ -622,7 +624,7 @@ function modeLine(R) {
   if (R.w == 'time') return (R.M.length > 1 ? 'They lived through the night.' : 'It lived through the night.') + (dn ? ' The hunters died ' + dn + (dn == 1 ? ' time.' : ' times.') : '');
   if (R.w == 'lost') return id == 'night' ? 'Everyone who was really there was dead after ' + clk(R.t) + '.' : R.len ? 'Dawn came and nobody had got out.' : 'Time was up and nobody had got out.';
   if (R.w == 'people' && id == 'hunt') return 'It took ' + clk(R.t) + ' and ' + dn + (dn == 1 ? ' death.' : ' deaths.');
-  if (R.w == 'dawn' && id == 'night') { const s = R.P.filter(p => p.ok).length; return s + (s == 1 ? ' person' : ' people') + ' lived through the cold.' }
+  if (R.w == 'dawn' && id == 'night') { const s = R.P.filter(p => p.ok).length; return s + (s == 1 ? ' person' : ' people') + ' lived to see the morning.' }
   return null;
 }
 /* added to the night's result (40-sim) */

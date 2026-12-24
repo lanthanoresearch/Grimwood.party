@@ -16,7 +16,7 @@ const NEWS = [
     'On a touch screen, tap one button in the editor to change only its size. New extra buttons: lie down, ask, drop your light, and the monster\'s map.',
     'The keys for your phone and for talking are in Controls now, with all the others. With an open microphone, the talk key mutes you.'
   ]},
-  {id: '2026-12-24zi', date: '2026-12-24', title: 'Your phone, your way', items: [
+  {id: '2026-12-24zk', date: '2026-12-24', title: 'Your phone, your way', items: [
     'Play sideways and it stays sideways: through the sunset, dying, the results, the lobby and the next night, and next time too. Turn your phone upright and it remembers that instead. Settings, Display has the choice.',
     'Touch buttons no longer land on each other: whatever you switch on finds its own free place, at every size, upright and sideways, left- and right-handed. The words on the screen keep clear of them too.',
     'The pick up button no longer jumps onto its neighbour when there is something to take.',
@@ -40,7 +40,14 @@ const NEWS = [
     'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
     'Every building has something in it now, on tables, shelves, beds and floors. Set to A lot, houses are full of things and there is more out in the forest.',
     'Heat goggles, an old helmet, gloves and boots, and a heat decoy you set up yourself.',
+    'While a gun is loaded, one trigger aims and the other one shoots. Only when it is empty do you throw it or hit with it.',
     'A rifle is carried across the body and no longer cuts through arms or legs.'
+  ]},
+  {id: '2026-12-24zi', date: '2026-12-24', title: 'Watch your step', items: [
+    'The difficulties mean something now. On Brutal it comes straight for you as soon as it knows where you are, and goes from one of you to the next. On Easy it takes its time.',
+    'Running downhill you get faster and faster. When your arms fly out and the view rocks, slow down, or you go head over heels.',
+    'Running along the side of a hill is where you can turn an ankle, but only with poor footing. Uphill is just slower.',
+    'Nobody gets cold or freezes to death any more. The cold comes back with the winter woods, and only there.'
   ]},
   {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [
     'Bodies are real things now: you step up on them and over them, one that is struck moves and bleeds, and if you run into one you can trip.',
@@ -53,6 +60,7 @@ const NEWS = [
     'It no longer hangs about at the edge of the trees when it can see you. Guns and pain still keep it off for a while.'
   ]},
   {id: '2026-12-24zd', date: '2026-12-24', title: 'Dressed to be seen', items: [
+    'The map after a night is simpler: the ways people went and an X where somebody died. No monster, nobody who lived, nothing to press. Pick a name in the list to light up their way.',
     'Your person looks as good on the main menu, the character screen and profiles as in the woods: no hands or legs through coats and cloaks, however you turn them.',
     'The page with more games looks like the other pages now.'
   ]},

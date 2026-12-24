@@ -52,6 +52,7 @@ if (ONLY.includes('hunt')) {
 }
 if (ONLY.includes('night')) {
   ok(night('night', 'm') == 'play', 'survive the night: as the monster, AI hunters');
+  E('COLD.win=1;0'); /* (a winter night) */
   /* six minutes from warm to frozen in the open: half cold they set out for a fire, and sit by it until warm */
   let warmed = 0;
   run(420, 10, () => { warmed = Math.max(warmed, E(`hunters().filter(h=>alive(h)&&warmAt(h)==2).length`)) });

@@ -25,7 +25,7 @@ const JOBS = [
   {id: 'wriggle', of: 'use', fix: 1, r: 'h', s: 'Fight back', n: 'Fight back while the monster has you', w: 'Other buttons do it too, and moving helps.'},
   /* Aim */
   {id: 'sight', of: 'aim', own: 'oSight', r: 'h', need: 1, s: 'Aim a gun', n: 'Aim the gun in your hands', w: 'Run or Cancel lowers it.'},
-  {id: 'athrow', of: 'aim', own: 'oThrow', r: 'a', need: 1, s: 'Throw', n: 'Aim a throw, let go to throw', w: 'Anything you can hold; the monster throws people too. With a control of its own you can throw a loaded gun.'},
+  {id: 'athrow', of: 'aim', own: 'oThrow', r: 'a', need: 1, s: 'Throw', n: 'Aim a throw, let go to throw', w: 'Anything you can hold, a gun only when it is empty. The monster throws people too. With a control of its own you can throw a loaded gun.'},
   {id: 'mgrab', of: 'aim', own: 'grab', r: 'm', s: 'Grab', n: 'Grab someone, with empty hands', w: 'Grab does this at once.'},
   /* Cancel */
   {id: 'callof', of: 'cancel', fix: 1, r: 'a', s: 'Call it off', n: 'Call off what you are holding back', w: 'A throw, a leap or a smash. Nothing goes off, nothing is used up.'},
