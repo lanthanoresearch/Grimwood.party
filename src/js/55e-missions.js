@@ -5,14 +5,16 @@
    A place that is done keeps its smoke until somebody puts the signal out at the lamp (a few seconds held). That is a
    thing of its own: before or after, it never does or undoes the job, and it is out for everybody and for good. Leave
    them all burning and you no longer know which is which; or split up, forget the signals and be quick.
-   The night is one stage of the kind 'jobs' (55-modes): S.T is the list, G.md.d[i] is 1 when job i is done, G.md.by[i] who
-   did it, G.md.sg[i] 1 when its signal is out.
+   The night is one stage of the kind 'jobs' (55-modes): S.T is the list, G.md.d[i] is 1 when it is finished, G.md.by[i] who
+   did the work, G.md.sg[i] 1 when its signal is out.
+   What each of them holds is a sample case, some of them shut away until the work there is done, and all of them have to be
+   carried to the drop zone: 55f-samples. There d[i] is 1 when the case is in, and op[i] when the work is done.
    setup.mis says that the host plays by these rules. A host with the page from before has no such thing in its setup: then
    the old chain of stages is played (modePlan), on every page alike. The list itself goes with every 'mode' event and in the
    full state (modeWire: J), so pages of different versions never disagree about what is where. */
 const JOBS = {
   /* n: in the list, w: after 'Hold to', d: who did what, t: seconds, at: at which kind of place ('' is out in the woods) */
-  case: {n: 'Take the sample case', w: 'take the sample case', d: 'took a sample case', t: 2, at: /./},
+  case: {n: 'Take the sample case', w: 'take the sample case', d: 'took the sample case', t: 0, at: /./},
   box: {n: 'Dig up the box', w: 'dig up the box', d: 'dug up the box', t: 8, at: /^$|camp/},
   crate: {n: 'Break open the crate', w: 'break open the crate', d: 'broke open the crate', t: 6, loud: 1, at: /^$|barn|wreck/},
   gen: {n: 'Fix the generator', w: 'fix the generator', d: 'fixed the generator', t: 8, loud: 1, at: /barn|cabin|house/},
@@ -75,32 +77,33 @@ function jobPlan(s, rnd, P) {
     if (r && bs < -400) r = null;
     if (!r && !open) k = 'box';   // (no such building in these woods, or all taken: something out in the open instead)
     const p = r ? k == 'fire' ? fireP(r) : taskAt(r) : jobOpen(rnd, J);
-    J.push({k, r, p, s: sigSpot(p, r)});
+    J.push({k, r, p, s: sigSpot(p, r), h: caseSpot(k, p, r)});
   }
   /* (in the list they stand in no order that would tell where they are) */
   return J.map(j => [rnd(), j]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
 }
 /* the list as it goes over the network, and back */
-const jobRow = j => [j.k, ...v2(j.p), ...v2(j.s), j.r ? j.r.i : null, j.r ? j.r.j : null];
+const jobRow = j => [j.k, ...v2(j.p), ...v2(j.s), j.r ? j.r.i : null, j.r ? j.r.j : null, ...v2(j.h)];
 function jobStage(J) {
   const T = J.map(a => {
     const k = JOBS[a[0]] ? a[0] : 'case', r = a[7] != null ? reg(a[7], a[8]) : null; if (k == 'fire' && r) r.cold = 1;
-    return {...JOBS[k], k: 'job', j: k, p: [a[1], a[2], a[3]], sg: [a[4], a[5], a[6]], ri: r ? [r.i, r.j] : null, nm: r && PLACE_NM[r.t] || 'the clearing', in: r && JOB_IN[r.t] || 'out in the woods'};
+    return {...JOBS[k], k: 'job', j: k, p: [a[1], a[2], a[3]], sg: [a[4], a[5], a[6]], h: [9, 10, 11].every(k => Number.isFinite(a[k])) ? [a[9], a[10], a[11]] : [a[1], a[2], a[3]], ri: r ? [r.i, r.j] : null, nm: r && PLACE_NM[r.t] || 'the clearing', in: r && JOB_IN[r.t] || 'out in the woods'};
   });
   return {k: 'jobs', T, J, need: T.length};
 }
-const jobsPlan = (s, rnd, P) => jobStage(jobPlan(s, rnd, P).map(jobRow));
+const jobsPlan = (s, rnd, P) => { const J = jobPlan(s, rnd, P); return {...jobStage(J.map(jobRow)), Z: v2(dropSpot(rnd, J))} };
 /* a page whose own list is not the host's (another version of the game): the host's it is */
-function jobsTake(J) {
+function jobsTake(J, Z) {
   if (!Array.isArray(J) || !G.mp || !J.every(a => Array.isArray(a) && typeof a[0] == 'string' && a.slice(1, 7).every(Number.isFinite))) return;
-  const S = jobsOf(); if (S && JSON.stringify(S.J) == JSON.stringify(J)) return;
-  G.mp.S = [jobStage(J)];
+  const S = jobsOf(); if (!Array.isArray(Z) || !Z.every(Number.isFinite)) Z = S && S.Z || [-14, terrainH(-14, 0), 0];
+  if (S && JSON.stringify(S.J) == JSON.stringify(J) && JSON.stringify(S.Z) == JSON.stringify(Z)) return;
+  G.mp.S = [{...jobStage(J), Z}];
 }
 
 /* ---------- doing them (host; the prompts on every page) ---------- */
 function jobAct(e, S) {
-  let b = null, bd = 2.3;
-  S.T.forEach((x, i) => { const d = dist2(x.p, e.pos); if (!G.md.d[i] && d < bd && abs(x.p[1] - e.pos[1]) < 2.2) { bd = d; b = {a: 'mode', i, st: G.md.st, t: x.j == 'fire' && e.lt && e.lt.k == 'torch' && e.lt.lit ? 2.4 : x.t, s: 'Hold to ' + x.w, p: x.p} } });
+  let b = smpAct(e, S), bd = 2.3; if (b) return b;
+  S.T.forEach((x, i) => { const d = dist2(x.p, e.pos); if (!G.md.d[i] && !smpOut(x, i) && d < bd && abs(x.p[1] - e.pos[1]) < 2.2) { bd = d; b = {a: 'mode', i, st: G.md.st, t: x.j == 'fire' && e.lt && e.lt.k == 'torch' && e.lt.lit ? 2.4 : x.t, s: 'Hold to ' + x.w, p: x.p} } });
   return b;
 }
 /* the lamp: only when there is no job to do right here (interact in 40-sim asks for the jobs first), and never in the way of
@@ -121,35 +124,34 @@ function sigDo(e, x) {
   (D.sg ||= [])[x.i] = 1; emit('snd', {n: 'snuff', p: S.T[x.i].sg}); modeSend({e: 'sig', i: x.i, by: e.id});
 }
 function jobDo(e, i) {
-  const S = jobsOf(), D = G.md, x = S && S.T[i]; if (!x || D.d[i] || G.winner) return;
-  D.d[i] = 1; (D.by ||= [])[i] = e ? e.id : 0;
+  const S = jobsOf(), D = G.md, x = S && S.T[i]; if (!x || smpOut(x, i) || D.d[i] || G.winner || !workDone(e, i)) return;
   if (x.j == 'fire') { const r = x.ri && reg(x.ri[0], x.ri[1]); if (campCold(r)) { campSet(r); emit('camp', {i: r.i, j: r.j}); emit('snd', {n: 'ignite', p: x.p}) } }
   if (x.loud && e) { emit('snd', {n: 'shout', p: e.pos, id: e.id}); e.fr = min(e.fr || 40, 5); e.fz = [e.pos[0], e.pos[2]] }   // it hears it: the circle on its map closes in
-  modeSend({e: 'done', i, by: e ? e.id : 0});
 }
 /* the host, every step: a campfire lit with a torch counts as well */
 function jobsStep(S) {
-  S.T.forEach((x, i) => { if (x.j != 'fire' || G.md.d[i] || !x.ri) return; const r = reg(x.ri[0], x.ri[1]); if (r && r.lit === G.setup) jobDo(G.ents.find(h => h.id == r.litBy), i) });
+  S.T.forEach((x, i) => { if (x.j != 'fire' || smpOut(x, i) || !x.ri) return; const r = reg(x.ri[0], x.ri[1]); if (r && r.lit === G.setup) jobDo(G.ents.find(h => h.id == r.litBy), i) });
+  smpStep(S);
 }
 
 /* ---------- in words ---------- */
 const jobNum = n => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][n] || String(n);
-const jobsSay = n => (n == 1 ? 'One thing to do tonight. It stands under blue smoke' : jobNum(n) + ' things to do tonight, in any order. Each stands under blue smoke') + ': find open ground, or climb.';
-/* one is done: who did it, and how many are left */
+const jobsSay = n => (n == 1 ? 'One sample case tonight, under the blue smoke. Bring it to the red smoke near here' : jobNum(n) + ' sample cases tonight, in any order, each under blue smoke. Bring them all to the red smoke near here') + '. To see far, find open ground, or climb.';
+/* one is in: who brought it, and how many are left */
 function jobFx(ev) {
   const S = jobsOf(), me = G.me, x = S && S.T[ev.i], left = jobsLeft(), by = G.ents.find(h => h.id == ev.by), who = by ? by === me ? 'You' : cleanName(by.name) || 'Someone' : 'Someone';
   if (!x) return;
-  jobFx.t = left ? 'Done. ' + left + ' left.' : 'Done. That was the last one.'; jobFx.u = T0 + GOAL_S; jobFx.md = G.md;
+  jobFx.t = left ? 'Sample in. ' + left + ' left.' : 'That was the last sample.'; jobFx.u = T0 + GOAL_S; jobFx.md = G.md;
   modeTone('done');
-  if (me && !me.mon && alive(me)) modeNote(who + ' ' + x.d + '.', GOAL_S);
-  else if (me && me.mon) say('They got something done. ' + (left ? left + ' left.' : ''), 4);
-  else toast(who + ' ' + x.d + '. ' + (left ? left + ' left.' : ''));
+  if (me && !me.mon && alive(me)) modeNote(who + ' brought in a sample case.', GOAL_S);
+  else if (me && me.mon) say('They brought a sample in. ' + (left ? left + ' left.' : ''), 4);
+  else toast(who + ' brought in a sample case. ' + (left ? left + ' left.' : ''));
 }
 /* the corner of the screen: the heading and the line under it */
 function jobHud() {
   const S = jobsOf(), n = S.T.length, left = jobsLeft();
   if (jobFx.md === G.md && T0 < jobFx.u) return [jobFx.t, ''];
-  return [n == 1 ? 'One thing to do' : left == n ? n + ' things to do' : left + ' of ' + n + ' left', n > 1 && left > 1 ? 'In any order' : ''];
+  return [n == 1 ? 'One sample case' : left == n ? n + ' sample cases' : left + ' of ' + n + ' left', 'Bring ' + (left > 1 ? 'them' : 'it') + ' to the red smoke'];
 }
 /* the pause screen: the whole list, what is done and what is not */
 function jobList() {
@@ -157,10 +159,10 @@ function jobList() {
   if (!S || !G.me || G.me.mon) { if (L) L.hidden = true; return }
   if (!L) { L = el('ul'); L.id = 'pjobs'; at.after(L) }
   L.hidden = false; L.textContent = '';
-  S.T.forEach((x, i) => { const d = !!G.md.d[i], b = el('li', d ? 'dn' : ''); b.append(el('i'), el('span', null, x.n), el('small', null, d ? 'done' : x.in)); L.append(b) });
+  S.T.forEach((x, i) => { const D = G.md, d = !!D.d[i], c = !d && D.cr && D.cr[i], h = c && G.ents.find(h => h.id === c), b = el('li', d ? 'dn' : ''); b.append(el('i'), el('span', null, x.n), el('small', null, d ? 'brought in' : c ? h === G.me ? 'you have the case' : (h && cleanName(h.name) || 'somebody') + ' has the case' : D.cs && D.cs[i] ? 'the case was put down on the way' : smpOut(x, i) && x.t ? 'done, the case is still there' : x.in)); L.append(b) });
 }
 /* the results: who did which */
-const jobsDid = p => { const L = (p.jb || []).filter(k => JOBS[k]).map(k => JOBS[k].d), n = {}; for (const d of L) n[d] = (n[d] || 0) + 1; const t = Object.entries(n).map(([d, c]) => c > 1 ? d + ' (' + c + ')' : d).join(', '); return t ? t[0].toUpperCase() + t.slice(1) : '' };
+const jobsDid = p => { const c = p.sb ? 'brought in ' + (p.sb == 1 ? 'a sample case' : p.sb + ' sample cases') : '', L = (p.jb || []).filter(k => JOBS[k]).map(k => JOBS[k].d), n = {}; for (const d of L) n[d] = (n[d] || 0) + 1; const t = Object.entries(n).map(([d, c]) => c > 1 ? d + ' (' + c + ')' : d).concat(c || []).join(', '); return t ? t[0].toUpperCase() + t.slice(1) : '' };
 
 /* ---------- AI people ----------
    Everyone who can goes for a job of their own: the nearest one nobody has yet; a second one joins only when every job
@@ -169,32 +171,43 @@ let JOB_CREW = null;
 function jobFor(e, S) {
   let C = JOB_CREW; if (!C || C.md !== G.md) C = JOB_CREW = {md: G.md, by: new Map(), bad: new Map()};
   const able = h => h && h.ai && alive(h) && !h.out && !h.fw && !h.kst && (h.state == 'ok' || G.t - (h.ai.mcd || G.t) < 20);
-  for (const [id, q] of C.by) { const h = G.ents.find(h => h.id == id); if (h && h.state == 'ok' && h.ai) h.ai.mcd = G.t; if (!able(h) || G.md.d[q.i]) C.by.delete(id) }
+  for (const [id, q] of C.by) { const h = G.ents.find(h => h.id == id); if (h && h.state == 'ok' && h.ai) h.ai.mcd = G.t; if (!able(h) || G.md.d[q.i] || G.md.cr && G.md.cr[q.i]) C.by.delete(id) }
   const c = C.by.get(e.id);
+  /* (it finds no way there, time and again: another one) */
+  if (c && e.ai.nogo !== c.ng) { c.ng = e.ai.nogo; if (e.ai.nogo > G.t - 1 && ++c.nn > 6) c.u = 0 }
   if (c) { if (G.t < c.u) return c.i; C.bad.set(e.id + '_' + c.i, G.t + 150); C.by.delete(e.id) }
   let b = -1, bs = 1e9;
   S.T.forEach((x, i) => {
-    if (G.md.d[i]) return; const n = [...C.by.values()].filter(q => q.i == i).length; if (n > 1) return;
+    if (G.md.d[i] || G.md.cr && G.md.cr[i]) return; const at = smpOut(x, i) ? smpPos(x, i) : x.p, n = [...C.by.values()].filter(q => q.i == i).length; if (n > 1) return;
     /* (somebody real is at it already) */
-    if (hunters().some(h => h.own && !h.ai && alive(h) && dist2(h.pos, x.p) < 8)) return;
-    const v = dist2(x.p, e.pos) + n * 400 + (C.bad.get(e.id + '_' + i) > G.t ? 900 : 0); if (v < bs) { bs = v; b = i }
+    if (hunters().some(h => h.own && !h.ai && alive(h) && dist2(h.pos, at) < 8)) return;
+    const v = dist2(at, e.pos) + n * 400 + (C.bad.get(e.id + '_' + i) > G.t ? 900 : 0); if (v < bs) { bs = v; b = i }
   });
-  if (b >= 0) C.by.set(e.id, {i: b, u: G.t + 60 + dist2(S.T[b].p, e.pos) * 1.4});
+  if (b >= 0) C.by.set(e.id, {ng: e.ai.nogo, nn: 0, i: b, u: G.t + 60 + dist2(smpOut(S.T[b], b) ? smpPos(S.T[b], b) : S.T[b].p, e.pos) * 1.4});
   return b;
 }
+/* Use, let go of for a moment after the last thing it did: a new one only begins with a new press */
+const useOn = (e, I) => { if (e.use || !e.usedE) I.use = 1 };
 function jobsAI(e, S, A, I, face) {
-  /* theirs is done and nobody is about: the signal can go out on the way */
+  /* they have the case and nobody is about: the signal can go out on the way */
   const s = A.sgo;
   if (s) {
     const x = S.T[s.i];
     if (s.md !== G.md || !x || sigOut(s.i) || G.t > s.u || !jobQuiet(e, x)) A.sgo = null;
-    else if (G.md.d[s.i]) { A.why = 'signal'; if (dist2(x.sg, e.pos) > 1.25) go(e, I, x.sg, 0, 1); else { face(x.sg, .2); const q = interact(e); if (q && q.a == 'sig') I.use = 1; else if ((s.n = (s.n || 0) + 1) > 90) A.sgo = null } return true }
+    else if (G.md.cr && G.md.cr[s.i] === e.id) { A.why = 'signal'; if (dist2(x.sg, e.pos) > 1.25) go(e, I, x.sg, 0, 1); else { face(x.sg, .2); const q = interact(e); if (q && q.a == 'sig') useOn(e, I); else if ((s.n = (s.n || 0) + 1) > 90) A.sgo = null } return true }
   }
+  if (loadOf(e)) return smpCarry(e, S, A, I, face);
   if (!arms(e)) return false;
-  const i = jobFor(e, S); if (i < 0) return false;
-  const x = S.T[i], d = dist2(x.p, e.pos); A.why = 'task';
+  const i = jobFor(e, S); if (i < 0) return smpGuard(e, I);
+  const x = S.T[i], out = smpOut(x, i), at = out ? smpPos(x, i) : x.p, d = dist2(at, e.pos); A.why = 'task';
+  if (out) {
+    /* (as soon as it is in reach: what it lies beside may keep them a step away) */
+    if (d < 1.85) { face(at, .3); const q = interact(e); if (q && q.a == 'smp') { useOn(e, I); if (!G.md.cs[i] && e.use && e.use.k == 'smp' && e.use.t > e.use.len - .3) A.sgo = {i, md: G.md, u: G.t + 25}; return true } }
+    if (d > .7) go(e, I, at, d > 30 && e.en > 30, .6);
+    return true;
+  }
   if (d > (x.j == 'fire' ? 1.9 : 1.6)) { go(e, I, x.p, d > 30 && e.en > 30, x.j == 'fire' ? 1.4 : 1.1); return true }
-  face(x.p, .3); const q = interact(e); if (q && (q.a == 'mode' || q.a == 'kindle')) { I.use = 1; if (e.use && e.use.k == 'mode' && e.use.t > e.use.len - .4) A.sgo = {i, md: G.md, u: G.t + 25} }
+  face(x.p, .3); const q = interact(e); if (q && (q.a == 'mode' || q.a == 'kindle')) useOn(e, I);
   return true;
 }
 /* nobody near who might want it burning, and no reason to hurry off */
@@ -238,9 +251,10 @@ function sigMeshes() {
 }
 /* everything at one place that can be seen: the lantern of a job still to do, and its signal */
 const SIGF = {rise: 4.2, gone: 26};   // (how fast the last of the smoke goes up after it is put out: as taskSigns lets it rise, 55g)
-function jobLights(S, cam, LC, parts, props) {
+function jobLights(S, cam, LC, parts, props, dt = 0) {
+  if (S.Z) { dropLights(S, cam, LC, parts, dt); smpLights(S, cam, parts, props) }
   S.T.forEach((x, i) => {
-    const D = G.md, done = D.d[i], out = sigOut(i), ds = dist(x.sg, cam), id = i * 7;
+    const D = G.md, done = D.d[i] || (x.t ? smpOut(x, i) : D.cr && D.cr[i] || D.cs && D.cs[i]), out = sigOut(i), ds = dist(x.sg, cam), id = i * 7;
     if (!done && x.j != 'fire') {
       const Ln = lanternAt(x), d = dist(x.p, cam), f = .82 + .18 * sin(T0 * 3.1 + i * 2) * sin(T0 * 11 + i), p = Ln.L, g = smooth(4, 30, d);
       if (props && d < 90) { lanternMeshes(); props.push({m: Ln.in ? 'mlanF' : 'mlanS', p: Ln.p, q: Ln.q, ts: 1}) }

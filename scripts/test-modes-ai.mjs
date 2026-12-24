@@ -26,7 +26,7 @@ if (ONLY.includes('obj')) {
   ok(night('obj', 'm') == 'play', 'objectives: a night as the monster, AI hunters');
   const n = E('goalsOf()'); let apart = 0;
   let best = 0;
-  const w = run(14 * 60, 30, t => { apart = Math.max(apart, E('JOB_CREW?new Set([...JOB_CREW.by.values()].map(q=>q.i)).size:0')); const s = E('goalsDone()'); if (s > best) { best = s; console.log(`      ${Math.round(t)} s: ${s} of ${n} done`) } });
+  const w = run(14 * 60, 30, t => { apart = Math.max(apart, E('JOB_CREW?new Set([...JOB_CREW.by.values()].map(q=>q.i)).size:0')); const s = E('goalsDone()'); if (s > best) { best = s; console.log(`      ${Math.round(t)} s: ${s} of ${n} in, ${E('G.md.op.filter(Boolean).length')} opened, ${E('G.md.cr.filter(Boolean).length')} on the way`) } });
   best = Math.max(best, E('goalsDone()'));
   ok(best >= 2, `objectives: the AI hunters get them done by themselves (${best} of ${n} done, ${w || 'still on'})`);
   ok(w == 'jobs' && best == n, 'objectives: all of them done, the night is won: ' + (w || 'on'));

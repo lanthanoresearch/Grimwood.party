@@ -6,6 +6,14 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24y', date: '2026-12-24', title: 'Bring in the samples', items: [
+    'Objectives is about sample cases now. All of them are out there from the start, each under its own blue smoke. Do them in any order, or split up.',
+    'Some lie open. For others there is work first: dig up a box, fix a generator, break open a crate.',
+    'You carry them yourself, to the red smoke near where you started. One slows you a little. Two fill your hands: no running, no fighting. With more you hardly get along, so share.',
+    'Go down or get grabbed and everything you carry falls.',
+    'The blue smoke goes on until somebody puts out the lamp. Do that and you know which places are left, or leave it and be quick.',
+    'The night is won when the last case is in.'
+  ]},
   {id: '2026-12-24x', date: '2026-12-24', title: 'Look up', items: [
     'Nothing on the screen points the way any more. Flares burn bright red on the ground under a tall column of smoke.',
     'Every task has a lamp and a column of blue smoke over it. Deep among the trees you see little of it: find open ground, or climb.',

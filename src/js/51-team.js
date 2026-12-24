@@ -243,7 +243,7 @@ function tagAlong(AI) {
 }
 /* behind and to one side of where they are going, 3.5-5 m off; out of their way; never racing ahead */
 function followMove(e, A, I, P, face, scan, dt) {
-  A.why = 'follow';
+  A.why = 'follow'; if (smpFollow(e, A, I, face)) return;   // a sample case right there (55f)
   const d = dist2(P.pos, e.pos), pv = hypot(P.vel[0], P.vel[2]);
   const away = pv > .5 ? (P.vel[0] * (P.pos[0] - e.pos[0]) + P.vel[2] * (P.pos[2] - e.pos[2])) / (pv * max(d, .1)) : 0;
   /* are they trying to lose me? Keeping up with someone who runs is fine; the gap growing and growing is not:

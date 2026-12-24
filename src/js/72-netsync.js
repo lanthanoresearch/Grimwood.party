@@ -431,6 +431,7 @@ function nsReconcile(me, w) {
 }
 /* the legs of a person (hunterStep in 40-sim, the walking part only) */
 function nsHunMove(e, I, dt) {
+  if (handsFull(e)) I = fullHands(e, I);   // (55f-samples)
   let wx = I.mx || 0, wz = I.mz || 0, wl = hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl; wl = 1 }
   if (e.use || e.dis > 0) { wx = wz = 0; wl = 0 } if (e.act) { wx *= .35; wz *= .35 }
   if (e.state == 'crawl') {
@@ -445,7 +446,7 @@ function nsHunMove(e, I, dt) {
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
   const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !blowBack(e, wx, wz);
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
-  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * wadeMul(e, run);
+  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * wadeMul(e, run) * loadWalk(e);
   hunYaw(e, I, want, wx, wz, aim, dt);   // 40b-aim-turn, as the host
   if (I.jump && e.ground && e.en > 12 && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0)) e.jp = .15;
   if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = 1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0); e.vel[1] = 4.9 * hv * (1 + .35 * (sizeOf(e) - 1)); e.ground = false } }

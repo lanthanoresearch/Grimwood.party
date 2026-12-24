@@ -8,7 +8,7 @@
    - reach    Escape: red flares burn out in the woods, as far away as the host chose (setup.flares); reach them and you
               are out. Nobody joins mid-night (it is a race).
    - obj      Objectives: as many as were chosen, different every night, all of them there from the start, done in any order
-              (55e-missions). Won when the last one is done. (A host with the page from before plays them one after the
+              (55e-missions), each with a sample case to carry to the drop zone (55f-samples). Won when the last one is in. (A host with the page from before plays them one after the
               other, the last a longer job: modePlan still knows how.)
    - roam     The public game (never chosen in the lobby): tasks keep coming, you come back when you die, the night
               never ends, people come and go.
@@ -20,7 +20,7 @@ const MODES = {
   night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it. Away from fire the cold gets into you, and it cannot be killed for good. Nobody joins once it starts.', own: 'len', late: 0, cold: 1, monRe: 60},
   hunt: {n: 'Hunt the monster', t: 'Kill it', d: 'Kill it before the night is over. Every time you die you come back somewhere else in the woods. Every so often it howls, and you hear where it is.', own: 'len', late: 1, re: 9, howl: 1},
   reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn out in the woods. Reach them and you are out. Nobody joins once it starts.', own: 'flares', late: 0},
-  obj: {n: 'Objectives', t: 'Do what it takes', d: 'Blue smoke stands over every objective. Do them all, in any order. The last one done wins the night.', own: 'goals', late: 1, lateT: 'Until the last objective.'},
+  obj: {n: 'Objectives', t: 'Do what it takes', d: 'A sample case waits under every blue smoke. Carry them all to the red smoke near the start, in any order. The last one in wins the night.', own: 'goals', late: 1, lateT: 'Until the last sample.'},
   roam: {n: 'Open woods', t: 'Always on', d: 'Tasks keep coming. Die and you come back. Join any time.', late: 1, re: 10, monRe: 40, pub: 1},
 };
 const MODE_LIST = ['classic', 'night', 'hunt', 'reach', 'obj'];
@@ -171,8 +171,8 @@ function modeIntro() {
   const me = G.me, id = modeId(); if (!me) return;
   const w = G.setup.wake > 0 ? ' It wakes in ' + (G.setup.wake < 60 ? G.setup.wake + ' seconds.' : G.setup.wake / 60 + (G.setup.wake == 60 ? ' minute.' : ' minutes.')) : '';
   clearTimeout(modeIntro.t); modeIntro.t = setTimeout(() => modeTell(1), 5200);
-  if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : id == 'hunt' ? 'They keep coming back, and every so often you howl: they hear where you are. Keep moving.' : jobsOf() ? 'Blue smoke shows where they have things to do. Stop them.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : 'Find them.', 4.5); return }
-  say(({classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Get to the flares.', obj: jobsOf() ? 'Get everything done, or kill it.' : !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.') + w, 5);
+  if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : id == 'hunt' ? 'They keep coming back, and every so often you howl: they hear where you are. Keep moving.' : jobsOf() ? 'They fetch sample cases from under the blue smoke and carry them to the red. Stop them.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : 'Find them.', 4.5); return }
+  say(({classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Get to the flares.', obj: jobsOf() ? 'Bring every sample case in, or kill it.' : !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.') + w, 5);
 }
 /* say what the current task is: at its start (1), or as a reminder with where it is from here */
 function modeTell(start) {
@@ -235,12 +235,12 @@ function stageNext() { const D = G.md; D.st++; D.d = []; D.wt = 0; if (modeId() 
 /* the host tells everyone (and itself, through fxHook) */
 function modeSend(o) { emit('mode', {...o, m: modeWire()}) }
 /* (Objectives, all at once: a page from before knows only stages. Past the last one it shows nothing rather than something wrong) */
-const modeWire = () => { const D = G.md || {}, S = jobsOf(); return {...(S ? {J: S.J, sg: [...(D.sg || [])], by: [...(D.by || [])]} : {}), st: S ? 99 : D.st, d: [...(D.d || [])], wt: round((D.wt || 0) * 10) / 10, out: {...D.out}, dn: {...D.dn}, sc: D.sc, wk: D.wk, hk: D.hk || null, hn: D.hn || null} };
+const modeWire = () => { const D = G.md || {}, S = jobsOf(); return {...(S ? {J: S.J, Z: S.Z, ...Object.fromEntries(['sg', 'by', 'op', 'cr', 'cs', 'br'].map(k => [k, [...(D[k] || [])]]))} : {}), st: S ? 99 : D.st, d: [...(D.d || [])], wt: round((D.wt || 0) * 10) / 10, out: {...D.out}, dn: {...D.dn}, sc: D.sc, wk: D.wk, hk: D.hk || null, hn: D.hn || null} };
 function modeApply(w) {
   if (!w || typeof w != 'object') return;
   const D = G.md || (G.md = {}), ar = a => Array.isArray(a) ? a : [];
-  if (w.J) jobsTake(w.J);
-  Object.assign(D, {st: w.J ? 0 : +w.st || 0, sg: ar(w.sg), by: ar(w.by), d: Array.isArray(w.d) ? w.d : [], wt: +w.wt || 0, out: w.out || {}, dn: w.dn || {}, sc: +w.sc || 0, wk: +w.wk || 0, hk: w.hk && Array.isArray(w.hk.p) ? w.hk : null, hn: w.hn && typeof w.hn == 'object' ? w.hn : null});
+  if (w.J) jobsTake(w.J, w.Z);
+  Object.assign(D, {st: w.J ? 0 : +w.st || 0, sg: ar(w.sg), by: ar(w.by), op: ar(w.op), cr: ar(w.cr), cs: ar(w.cs).map(a => Array.isArray(a) && a.slice(0, 3).every(Number.isFinite) ? a : null), br: ar(w.br), d: Array.isArray(w.d) ? w.d : [], wt: +w.wt || 0, out: w.out || {}, dn: w.dn || {}, sc: +w.sc || 0, wk: +w.wk || 0, hk: w.hk && Array.isArray(w.hk.p) ? w.hk : null, hn: w.hn && typeof w.hn == 'object' ? w.hn : null});
   for (const e of G.ents) if (D.out[e.id] && !e.out) { e.out = +D.out[e.id] || 1 }
 }
 
@@ -438,8 +438,9 @@ function modeFx(ev) {
     case 'wake': if (me) say(me.mon ? 'You are awake. Hunt.' : 'Something woke up out there.', 4); break;
     case 'found': { const S = curStage(), n = G.md.d.filter(v => v == 1).length; modeTone('find', ev.i); if (S && S.k == 'search') say(byN + ' found ' + ({fuse: 'a fuse', part: n == 1 ? 'a can of fuel' : 'a battery', sup: 'the supplies', pack: 'the pack', keys: 'the keys'}[S.what] || 'something') + '.' + (S.need > 1 ? ' ' + n + ' of ' + S.need + '.' : ''), 3.5); break }
     case 'empty': if (by === me) say('Nothing here.', 2.5); break;
-    case 'sig': (G.md.sgT ||= {})[ev.i] = G.t; if (by === me && me) say('The signal is out.' + (G.md.d[ev.i] ? '' : ' The work here is still to do.'), 3); break;
-    case 'done': if (jobsOf()) { jobFx(ev); if (paused && !$('pause').hidden) pauseWords(); break } modeTone('done'); if (by && by !== me) toast(byN + ' did it'); break;
+    case 'sig': (G.md.sgT ||= {})[ev.i] = G.t; if (by === me && me) say('The signal is out.' + (G.md.d[ev.i] || G.md.cr && G.md.cr[ev.i] || G.md.cs && G.md.cs[ev.i] ? '' : ' The sample case is still here.'), 3); break;
+    case 'work': case 'smpt': case 'smpd': case 'smpi': if (!jobsOf()) break; smpFx(ev); if (ev.e == 'smpi') jobFx(ev); if (paused && !$('pause').hidden) pauseWords(); break;
+    case 'done': modeTone('done'); if (by && by !== me) toast(byN + ' did it'); break;
     case 'esc': { const h = G.ents.find(x => x.id == ev.id); if (h) h.out = h.out || 1; modeTone('out'); if (h === me) say('You got out.', 5); else if (h) toast(cleanName(h.name) + ' got out'); break }
     case 'resp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkLate(ev.d, ev.o.p, +ev.o.y || 0); e.late = 0; if (old) replaceEnt(old, e); else G.ents.push(e); unpack(ev.o, 1) }
       { const e = G.ents.find(x => x.id == ev.id); if (e && e === G.me) say('You are back, somewhere else.', 3.5) } break;
@@ -591,23 +592,25 @@ function lanternAt(x) {
   return x.lan = {p: [sx, y, sz], q: qY(a), L: loc(.4, 1.36, .03)};
 }
 /* lights at the tasks: the lanterns, and red flares where the way out is (seen from far off) */
+/* one red flare burning on the ground at p, d metres away */
+function groundFlare(p, d, k, LC, parts, dt, id) {
+  const f = (.75 + .25 * sin(T0 * 23 + k * 3) * sin(T0 * 7.7 + k)) * 1.1;
+  if (LC) LC.push({p: add(p, [0, .7, 0]), c: [78 * f, 8.5 * f, 3.6 * f], r: 58, i: id});
+  parts.push({p, s: .16 + d * .009, t: 0, c: [5 * f, .5 * f, .18 * f, 1]});
+  parts.push({p, s: .05 + d * .002, t: 0, c: [14 * f, 4 * f, 2 * f, 1]});
+  if (d < 70 && random() < dt * 18) part({p: add(p, [0, .05, 0]), v: [(random() - .5) * .8, 1 + random() * 1.4, (random() - .5) * .8], g: 2.4, life: .5 + random() * .5, s: .01 + random() * .01, t: 2, c: [12, 2.2, .6, 1]});
+  if (d < 120 && random() < dt * 3) part({p: add(p, [0, .3, 0]), v: [.15, .8 + random() * .4, .08], life: 3.5, s: .35, gr: .5, t: 3, c: [.06, .012, .01, .28]});
+}
 function modeLights(cam, LC, parts, dt, props) {
   if (G.phase != 'play' || !G.md) return;
   const S = curStage(); if (!S || !S.T) return;
-  if (S.k == 'jobs') return jobLights(S, cam, LC, parts, props);
+  if (S.k == 'jobs') return jobLights(S, cam, LC, parts, props, dt);
   S.T.forEach((x, i) => {
     if (G.md.d[i]) return;
     const d = dist(x.p, cam), id = i * 7 + G.md.st * 13;
     if (x.k == 'reach') {
       flareSigns(x.p, d, cam, parts, LC, i);
-      for (let k = 0; k < 2; k++) {
-        const p = add(x.p, [k ? 1.6 : -1.2, .18, k ? .9 : -.6]), f = (.75 + .25 * sin(T0 * 23 + k * 3) * sin(T0 * 7.7 + k)) * 1.1;
-        LC.push({p: add(p, [0, .7, 0]), c: [78 * f, 8.5 * f, 3.6 * f], r: 58, i: id + k});
-        parts.push({p, s: .16 + d * .009, t: 0, c: [5 * f, .5 * f, .18 * f, 1]});
-        parts.push({p, s: .05 + d * .002, t: 0, c: [14 * f, 4 * f, 2 * f, 1]});
-        if (d < 70 && random() < dt * 18) part({p: add(p, [0, .05, 0]), v: [(random() - .5) * .8, 1 + random() * 1.4, (random() - .5) * .8], g: 2.4, life: .5 + random() * .5, s: .01 + random() * .01, t: 2, c: [12, 2.2, .6, 1]});
-        if (d < 120 && random() < dt * 3) part({p: add(p, [0, .3, 0]), v: [.15, .8 + random() * .4, .08], life: 3.5, s: .35, gr: .5, t: 3, c: [.06, .012, .01, .28]});
-      }
+      for (let k = 0; k < 2; k++) groundFlare(add(x.p, [k ? 1.6 : -1.2, .18, k ? .9 : -.6]), d, k, LC, parts, dt, id + k);
       return;
     }
     /* the lantern: its mesh near enough to be seen, its warm light, and a soft glow that carries far through the trees */
@@ -631,6 +634,7 @@ function modeMap(c, P, H) {
     if (x.k == 'reach' || x.k == 'board') { c.strokeStyle = 'rgba(255,70,40,.95)'; c.lineWidth = 3; c.beginPath(); c.arc(u, v, 9, 0, TAU); c.stroke(); c.fillStyle = 'rgba(255,70,40,.9)'; c.beginPath(); c.arc(u, v, 3.5, 0, TAU); c.fill() }
     else { c.fillStyle = S.k == 'jobs' ? 'rgba(110,170,255,.9)' : 'rgba(240,190,90,.9)'; c.strokeStyle = 'rgba(20,14,8,.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(u, v - 8); c.lineTo(u + 7, v); c.lineTo(u, v + 8); c.lineTo(u - 7, v); c.closePath(); c.fill(); c.stroke() }
   });
+  if (S.k == 'jobs' && S.Z) { let [u, v] = P(S.Z); const d = hypot(u, v), lim = H - 16; if (d > lim) { u *= lim / d; v *= lim / d } c.strokeStyle = 'rgba(255,70,40,.95)'; c.lineWidth = 3; c.beginPath(); c.arc(u, v, 9, 0, TAU); c.stroke() }
 }
 /* the clock line on the monster's HUD and in the pause screen */
 function modeClock() {
@@ -655,8 +659,8 @@ function modePause() {
 const monWon = R => /^(monster|time|lost)$/.test(R.w);
 function modeHead(R) {
   const id = R.md && R.md.m; if (!id) return null;
-  if (R.w == 'jobs') return R.md.gn == 1 ? 'It is done' : 'Everything is done';
-  if (R.w == 'lost' && R.md.mis) return 'Not everything got done';
+  if (R.w == 'jobs') return R.md.gn == 1 ? 'The sample is in' : 'Every sample is in';
+  if (R.w == 'lost' && R.md.mis) return 'Not every sample got in';
   if (R.w == 'last') return R.P.filter(p => p.ok).length > 1 ? 'Last ones standing' : 'Last one standing';
   if (id == 'classic') return null;
   return ({esc: 'They got out', time: 'The hunt failed', lost: id == 'night' ? 'The night had you all' : 'Nobody got out', people: id == 'hunt' ? 'They hunted it down' : null, dawn: id == 'night' ? 'Morning' : null}[R.w]) || null;
@@ -664,7 +668,7 @@ function modeHead(R) {
 function modeLine(R) {
   const id = R.md && R.md.m; if (!id) return null;
   if (R.w == 'last') { const W = R.P.filter(p => p.ok).map(p => cleanName(p.n) || 'Someone'), l = W.pop() || 'Someone'; return (W.length ? W.join(', ') + ' and ' + l : l) + ' outlasted everyone, after ' + clk(R.t) + '.' }
-  if (R.md.mis && /^(jobs|lost)$/.test(R.w)) { const s = R.P.filter(p => p.ok).length; return R.w == 'lost' ? 'Time was up with ' + R.md.gd + ' of ' + R.md.gn + ' done.' : (R.md.gn == 1 ? 'Done' : 'All ' + R.md.gn + ' done') + ' in ' + clk(R.t) + '. ' + s + ' of ' + R.P.length + ' lived to see it.' }
+  if (R.md.mis && /^(jobs|lost)$/.test(R.w)) { const s = R.P.filter(p => p.ok).length; return R.w == 'lost' ? 'Time was up with ' + R.md.gd + ' of ' + R.md.gn + ' in.' : (R.md.gn == 1 ? 'In' : 'All ' + R.md.gn + ' in') + ' after ' + clk(R.t) + '. ' + s + ' of ' + R.P.length + ' lived to see it.' }
   if (id == 'classic') return null;
   const o = R.P.filter(p => p.out).length, n = R.P.length, dn = R.P.reduce((a, p) => a + (p.dn || 0), 0);
   if (R.w == 'esc') return (id == 'obj' && R.md.gn > 1 ? (R.md.gn == 2 ? 'Both' : 'All ' + R.md.gn) + ' objectives done. ' : '') + o + ' of ' + n + (o == 1 ? ' made it out in ' : ' made it out in ') + clk(R.t) + '.';
@@ -678,7 +682,7 @@ function modeLine(R) {
 /* added to the night's result (40-sim) */
 function modeResult(out) {
   const D = G.md || {}; out.md = {m: modeId(), sc: D.sc || 0, st: D.st || 0, len: G.inf ? 0 : G.len, last: G.setup && G.setup.last, gn: G.setup && G.setup.goals ? goalsOf() : 0, gd: goalsDone(), mis: jobsOf() ? 1 : undefined};
-  { const S = jobsOf(); if (S) S.T.forEach((x, i) => { const p = D.d[i] && out.P.find(p => p.id == (D.by || [])[i]); if (p) (p.jb ||= []).push(x.j) }) }
+  { const S = jobsOf(); if (S) S.T.forEach((x, i) => { const at = id => id && out.P.find(p => p.id == id), p = x.t && at((D.by || [])[i]), q = D.d[i] && at((D.br || [])[i]); if (p) (p.jb ||= []).push(x.j); if (q) q.sb = (q.sb || 0) + 1 }) }
   if (G.inf) out.len = 0;
   for (const p of out.P) {
     const h = G.ents.find(x => x.id == p.id); if (!h) continue;
@@ -694,7 +698,7 @@ function modeEnd() {
   if (id == 'roam') return true;
   if (id == 'night') { if (!live.length) endGame('monster'); else if (up) endGame('dawn'); else if (over) endGame('lost'); return true }
   if (id == 'hunt') { if (!M.some(alive)) endGame('people'); else if (up) endGame('time'); return true }
-  /* Objectives: won the moment the last one is done, by everybody still alive (owner message 229) */
+  /* Objectives: won the moment the last sample lies in the drop zone, by everybody still alive (owner messages 229, 230) */
   if (jobsOf()) {
     if (live.length && !jobsLeft()) endGame('jobs'); else if (!M.some(alive)) endGame('people');
     else if (!live.length) endGame('monster'); else if (up || over) endGame('lost');
