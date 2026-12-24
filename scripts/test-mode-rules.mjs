@@ -41,7 +41,7 @@ ok(E(`(()=>{G.t=1200;const a=nightQ();G.t=0;return a})()`) == 1, 'an endless nig
 
 /* ---------- Hunt the monster ---------- */
 night({mode: 'hunt', len: 5}); ok(E('!G.inf&&G.len') == 300 && E('modeLateOK()'), 'hunt: five minutes, open to joiners');
-E('G.t=G.len-20'); ok(!E('modeLateOK()'), '  not in its last moments'); E('G.t=G.len-.2'); ok(run(1) == 'time' && E('modeHead(G.R)') == 'The hunt failed' && E('monWon(G.R)'), '  the night is up: ' + E('modeHead(G.R)') + ' / ' + E('modeLine(G.R)'));
+E('G.t=G.len-20'); ok(!E('modeLateOK()'), '  not in its last moments'); E('G.t=G.len-.2'); ok(run(1) == 'time' && E('modeHead(G.R)') == 'The monster got away' && E('monWon(G.R)'), '  the night is up: ' + E('modeHead(G.R)') + ' / ' + E('modeLine(G.R)'));
 night({mode: 'hunt', len: 5}); E(`for(const m of monsters()){m.life=0;m.state='dead'}`); ok(run(.5) == 'people', '  killed before then: ' + E('modeHead(G.R)'));
 
 /* ---------- Objectives: as many as chosen, and every one can be done ---------- */

@@ -77,18 +77,27 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   teammates "Follow me" or "Go on your own" with a quick, discoverable command on every input (keyboard, pad, touch).
 - AI teammates are cooperative. When they are not in danger, they stop and hold still for you, for example while you light your torch
   from theirs. They don't wander off or make it difficult. In danger they still look after themselves.
-- Walk up to someone (AI or player) and see what they carry (for example "Mara has a flashlight"). Prompt: **Hold E to ask for it**.
+- Walk up to someone (AI or player) who carries what you have not got. The prompt stands at them: **Hold E  Ask for the flashlight**.
   The other person sees that you are asking (a clear prompt for a player; an AI weighs it up). They may hand it over or say no.
   They are never forced to. If they give it, it passes hand to hand (or they drop it for you) and you have it.
   Works the same in multiplayer.
 
 ### Names and family-friendly mode
-- Up close (about 4-5 m, in view, calm moments) other players' names appear above their heads; never during fights or sprints.
+- Everybody wears their name (owner msgs 122, 168): a woven tag on the chest of whatever is outermost, about 10 x 3 cm, read at 2-3 m by light,
+  and a steel tag on a chain round the neck, which stays with the body whatever is torn off it. Monsters wear none (`14t-tags`).
+- While the night goes on nothing says who died: no line, no list, no mark on the map. Close to a body, hold Use: the steel tag is lifted into the
+  light and the name can be read. Then one press tells the others ("I found Sam."): said to those near, on the phone of those further off. AI people
+  who come upon a body do the same (`52t-tag-look`).
+- Names above heads (Settings, Game): **When close** (as it ships since msg 224: everyone in view within 9 m, looked at or not), When you look (within
+  12 m, the one you look at), Always (everyone in view within 40 m), Off.
+  Only over the living you could make out yourself: not through walls, trunks, thick brush, dark or fog, never over somebody hiding. The monster never
+  sees one and never has one. Small and steady, never over each other, a face, the edge or a touch button; a friend has a small dot. Saved with the account (`52u-names-above`).
+- What you can do with somebody (follow me, go on your own, ask for a thing, bandage, help up, look at the tag, tell the others) stands at them, right
+  under their name, never on one line with it: the key, then two or three words; two lines if a tap and a hold differ; the ring round the key fills while it is held.
+  Part of 'Show what you can pick up'. No name is in it. What they answer is a nod or a shake of the head and a voice, written only with 'See where
+  sounds come from' on. Anybody can give somebody who was knocked down a hand up: hold Use beside them (`52v-at-person`).
 - Spectating: tap zones on the left and right edges switch people on touch (drag to orbit in 3D); click / keys / bumpers on
   keyboard, mouse and pad.
-- The owner changed this (msg 61 overrides msg 14): the name shown up close is the one **above the head** (rule above).
-  The embroidered chest name tag (part of the 3D model, lit by the scene, about 6 m) may stay as a physical detail, but the same
-  name never shows twice at once. The spectate stream decides and records the result here.
 - Every text field has a sensible limit, enforced in the UI, when receiving network data, and on the server. Names: 14 characters, trimmed,
   no control or zero-width characters, collapsed whitespace. Lobby and game names: 24 characters.
 - **Family-friendly mode**, ON by default (Settings → Accessibility/Content). People can type anything; nothing is blocked from being sent.
