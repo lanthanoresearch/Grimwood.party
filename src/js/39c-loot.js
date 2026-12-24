@@ -19,6 +19,15 @@ const LOOT_N = {
   lamppost: [.02, .62, 1.1, 1.9], fire: [.03, .5, 1.1, 2], car: [.04, .55, 1.4, 2.6], silo: [.1, 1, 1.4, 2], farm: [.02, .35, 1, 2], picnic: [.02, .3, 1, 2], bench: [0, .04, .25, .7], spot: [0, .1, .45, 1],
   wild: [1, 7, 48, 340],
 };
+/* the same for a night with many more places (opt.dens, 20c): Few and Normal are kinder ("I'm barely finding anything"), and with Many and
+   A lot there is something wherever you look, also at the small places and out in the wild */
+const LOOT_N2 = {
+  house: [1.6, 4.2, 7, 11.5], cabin: [1.2, 3.4, 5.4, 8], barn: [1.4, 3.8, 6.2, 9.5],
+  camp: [.8, 1.9, 3, 4.5], wreck: [.7, 1.8, 2.8, 4], lamp: [.5, 1.4, 2.2, 3],
+  lamppost: [.1, .8, 1.3, 1.9], fire: [.25, .9, 1.4, 2], car: [.35, 1.1, 1.8, 2.6], silo: [.6, 1.2, 1.6, 2], farm: [.25, .8, 1.4, 2], picnic: [.15, .7, 1.3, 2], bench: [0, .08, .3, .7], spot: [.12, .4, .8, 1.2],
+  wild: [12, 45, 130, 380],
+};
+let LOOT_T = LOOT_N;
 /* what a place's things are: weapons, ammunition, medical, gear, lights (each row adds up to 1) */
 const LOOT_G = {
   house: [.21, .19, .23, .13, .24], cabin: [.21, .19, .23, .13, .24], barn: [.41, .18, .12, .10, .19],
@@ -104,13 +113,13 @@ function lootLay(k, x, z, yaw) {
 }
 
 function lootItems(o) {
-  LOOTG = new Map(); LOOT_B = ITEMS;
+  LOOTG = new Map(); LOOT_B = ITEMS; LOOT_T = o.dens >= DENS_V ? LOOT_N2 : LOOT_N;
   const its = o.items || {}, off = k => its[k] === false || (k == 'flare' || k == 'fshell') && (o.fg == null || k == 'fshell' && !fgOn(o)) || o.guns === false && (GUNS[k] || AMMO_FOR[k]), KS = LGK.map(g => Object.keys(LOOT_K[g]).filter(k => !off(k))), LV = LGK.map((g, i) => KS[i].length ? amtLv(o, g) : 0), full = amtLv(o, 'na') > 0;
   /* (the old gun crates keep what 40b laid in them: all of it, or at Few now and then something) */
   const crate = i => LGK.some((g, j) => LOOT_K[g][i.k] && LV[j] && (LV[j] > 1 || hsh(i.id, 5, 889) < .3)) && GCRATES.some(c => hypot(c.x - i.p[0], c.z - i.p[2]) < .8);
   ITEMS = ITEMS.filter(i => !LGK.some(g => LOOT_K[g][i.k]) || crate(i)); let id = LOOT_ID;
   const put = (k, q, on) => { id++; ITEMS.push({id, k, ...q, ...(k == 'torch' ? {fuel: 300, lit: 0} : k == 'flare' ? {fuel: HFL.T, lit: 0} : k == 'fshell' ? {n: 1} : AMMO_FOR[k] ? {n: AMMO_N[k][2]} : GUNS[k] ? {ammo: full ? GUNS[k].cap : 0} : {})}); lootMark(q.p[0], q.p[2], on) };
-  const want = (t, G_ = LOOT_G[t] || LOOT_G[0]) => LV.map((lv, g) => lv ? G_[g] * LOOT_N[t][lv - 1] : 0);
+  const want = (t, G_ = LOOT_G[t] || LOOT_G[0]) => LV.map((lv, g) => lv ? G_[g] * LOOT_T[t][lv - 1] : 0);
 
   /* every place: [kind of place (how much), spots, its own frame (to the world, turned, height), a number of its own] */
   const L_ = {};
@@ -129,7 +138,7 @@ function lootItems(o) {
     const K = KS[g], s = K.reduce((a, k) => a + LOOT_K[LGK[g]][k], 0); for (const k of K) dK[k] += LOOT_K[LGK[g]][k] / s;
     return K.map(k => [dK[k] + (like[k] || 0) + .5 * hsh(n, j * 13 + g, k.charCodeAt(0) * 31 + k.length) - (have[k] ? .7 : 0), k]).sort((a, b) => b[0] - a[0]).map(q => q[1]);
   };
-  for (const t in LOOT_N) {
+  for (const t in LOOT_T) {
     const A = L_[t]; if (!A) continue; const E = want(t), m = E.reduce((a, b) => a + b, 0); if (!m) continue;
     const like = LOOT_LIKE[t] || {}, dP = LV.map(() => 0), sp = m < 1 ? 1 : clamp(m * .8, 1, 4);
     A.sort((a, b) => a.h - b.h);
@@ -174,7 +183,7 @@ function lootSet(P, s, k, h, n) {
 
 /* ---- out in the woods ---- */
 function lootWild(o, LV, KS, put) {
-  const N = LV.map((lv, g) => lv ? floor(LOOT_G.wild[g] * LOOT_N.wild[lv - 1] + hsh(g, lv, 891)) : 0), all = []; N.forEach((n, g) => { for (let j = 0; j < n; j++) all.push([hsh(g, j, 892), g]) }); all.sort((a, b) => a[0] - b[0]);
+  const N = LV.map((lv, g) => lv ? floor(LOOT_G.wild[g] * LOOT_T.wild[lv - 1] + hsh(g, lv, 891)) : 0), all = []; N.forEach((n, g) => { for (let j = 0; j < n; j++) all.push([hsh(g, j, 892), g]) }); all.sort((a, b) => a[0] - b[0]);
   if (!all.length) return;
   const pick = (g, n) => { const D = LOOT_K[LGK[g]], w = k => D[k] * (GUNS[k] ? .45 : k == 'nvg' ? .4 : 1), s = KS[g].reduce((a, k) => a + w(k), 0); let v = hsh(n, 9, 893) * s; for (const k of KS[g]) if ((v -= w(k)) <= 0) return k; return KS[g][0] };
   const ok = (x, z) => !structAt(x, z) && lootFree(x, z) && !lootAt(x, z, 5) && !spNear(x, z, .4) && !natNear(x, z, .4) && !ROCKC.some(C => hypot(C.x - x, C.z - z) < C.r + 3), Tr = TRAILS.filter(T => T.pts.length > 1), late = [];

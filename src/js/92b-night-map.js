@@ -177,6 +177,7 @@ const nmWetAt = (x, z) => maskAt(x, z, 1) > .02 || maskAt(x + 3, z, 1) > .02 || 
 
 /* the places: houses at their true size, lamps and camps with their light, wrecks (P: world to picture, k: its px per metre, u: the size of a symbol) */
 function nmPlaces(c, P, k, u) {
+  if (XS.on && XS.lv > 2) u *= .7;   /* (hundreds of them, 20c: smaller) */
   for (const r of REGL) {
     if (!r.S) continue; const [x, y] = P(r.x, r.z); if (x < -30 || y < -30 || x > c.canvas.width + 30 || y > c.canvas.height + 30) continue;
     const lit = r.t == 'lamp' || r.t == 'camp' && campLit(r);

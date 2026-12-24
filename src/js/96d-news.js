@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24zl', date: '2026-12-24', title: 'So much more to find', items: [
+    'The woods are full of places now: houses, huts, barns, silos, farmyards and small hamlets, with paths to their doors, lamps you can see through the trees and far more to pick up.',
+    'Every step up is plainly more: Few is what A lot was before, with Many you reach a building every minute or two, and with A lot there is always one close by.'
+  ]},
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
     'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
     'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',
