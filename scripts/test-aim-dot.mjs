@@ -50,7 +50,7 @@ for (const role of ['h', 'm'].filter(r => !ONLY || r == ONLY)) {
     await g.E(place('shotgun'));
     for (const pitch of [-.1, .08]) {
       await g.E(`IN.pitch=${pitch};IN.rmb=1;0`); await logic(g, 4);
-      const r = await g.E(`(()=>{const m=G.me,a=aimPoint(m),o=add(m.pos,[0,1.45,0]),d=norm(sub(a.p,o));const I=readInput(m);T0+=1/30;logic(1/30);const s=aimDir(m);return {ang:acos(clamp(dot(d,s),-1,1))*57.3,dist:a.t,ring:a.ring}})()`);
+      const r = await g.E(`(()=>{const m=G.me,a=aimPoint(m),o=add(m.pos,[0,1.45,0]),d=norm(sub(a.p,o));const I=readInput(m);T0+=1/30;logic(1/30);const s=aimFrom(m,o);/* the way the shot really goes */return {ang:acos(clamp(dot(d,s),-1,1))*57.3,dist:a.t,ring:a.ring}})()`);
       check(r.ang < 2.5, `shotgun pitch ${pitch}: dot vs shot direction ${r.ang.toFixed(2)} deg (dot at ${(+r.dist).toFixed(1)} m, ring ${(+r.ring).toFixed(2)} m)`);
     }
     await g.E(`IN.rmb=0;0`);
