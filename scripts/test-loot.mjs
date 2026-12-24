@@ -82,6 +82,12 @@ ok(E(`__a==${sig}&&new Set(ITEMS.map(i=>i.id)).size==ITEMS.length`), 'the same s
   __fill({...o,loot:undefined});const was=JSON.stringify(G.items.map(i=>[i.id,i.k,itWire(i).p]).sort());for(const[i,v]of D)putItem(i,v);const now=JSON.stringify(G.items.map(i=>[i.id,i.k,itWire(i).p]).sort());return JSON.stringify({same:now==h,diff:was!=h,bytes,again})})()`));
   ok(r.same && r.diff && !r.again, `a guest on an older page is told once (${(r.bytes / 1024).toFixed(0)} KB) and then has exactly the host's things`) }
 
+/* a table full of things: the one you look at is offered, and a torch on the floor to the side does not come before it */
+{ const r = JSON.parse(E(`(()=>{const e=G.me,q=e.pos,I0=G.items,y=e.pos[1];e.look=0;e.tool=null;e.lt={id:9,k:'torch',lit:1,fuel:200};const at=(id,k,a,d,o)=>({id:LOOT_ID+id,k,p:[q[0]+sin(a)*d,y+.7,q[2]+cos(a)*d],yaw:0,...o});
+  const got=its=>{G.items=its;const x=interact(e);return x&&x.a+' '+(x.it?x.it.k:'')};const tq=at(1,'tq',0,1.4),nv=at(2,'nvg',.9,1.1),t=at(3,'torch',1.1,1,{fuel:200,lit:0}),t0=at(3,'torch',0,1,{fuel:200,lit:0});
+  const o=[got([tq,nv]),got([tq,t]),got([t0,nv]),got([t])];G.items=I0;e.lt=null;return JSON.stringify(o)})()`));
+  ok(r[0] == 'take tq' && r[1] == 'take tq' && r[2] == 'lightit torch' && r[3] == 'lightit torch', `what you look at is offered, not what is a little nearer beside it (${r.join(', ')})`) }
+
 /* what it costs, at A lot with eight people */
 { const r = JSON.parse(E(`(()=>{__land('COST',{map:4,nb:2});__fill(${JSON.stringify(N(4, {map: 4}))});G.dirty.clear();G.chg=new Map();const E0=G.ents;G.ents=[...E0.filter(e=>!e.mon)];while(G.ents.length<8)G.ents.push({...G.me,id:100+G.ents.length});const full=JSON.stringify(fullState()).length;G.ents=E0;
   const e=G.me,h=REGL.find(r=>r.t=='house');const[x,z]=toW(h,-1.6,2.6);e.pos=[x,surf(x,z,h.h+.5),z];e.tool=e.lt=null;/* (the quickest of twenty goes: on a busy machine the others say how busy it is) */const best=(n,f)=>{let b=1e9;for(let k=0;k<20;k++){const t0=performance.now();for(let i=0;i<n;i++)f(i);b=min(b,(performance.now()-t0)/n)}return b};const it=best(50,i=>{e.look=i;interact(e)}),p0=ITEMS.length;
