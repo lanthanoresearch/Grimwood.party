@@ -143,6 +143,7 @@ function monTick(m, cam, dt) {
 const FRAMES = {
   home: {y: 1.0, fit: 3.3, yaw: 0, pitch: .02, dof: .35},
   body: {y: 1.0, fit: 2.6, yaw: .16, pitch: .04, dof: 1},     // hat to feet with room above and below (scripts/test-framing.mjs)
+  near: {y: 1.36, fit: 1.3, yaw: .1, pitch: .03, dof: 1},     // from the waist up (Quick build on an upright phone)
   face: {y: 1.6, fit: .74, yaw: -.32, pitch: .02, dof: 1},
   hands: {y: 1.02, fit: 2.0, yaw: .34, pitch: .07, dof: 1},
   feet: {y: .32, fit: 1.0, yaw: .35, pitch: .3, dof: 1},

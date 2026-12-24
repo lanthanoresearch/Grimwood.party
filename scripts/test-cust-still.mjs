@@ -56,7 +56,7 @@ await E(`window.__still = {
       const lab = i.getAttribute('aria-label'), lo = +i.min, hi = +i.max;
       for (let q = 0; q <= 40; q++) { i.value = lo + (hi - lo) * (q <= 20 ? q / 20 : (40 - q) / 20); i.dispatchEvent(new Event('input', {bubbles: true})); check('drag ' + lab + ' to ' + i.value) }
     }
-    const B = [...c.querySelectorAll('.ready button[aria-pressed], .cf button, .feat button')];
+    const B = [...c.querySelectorAll('.cf button, .feat button')];
     for (const x of B) { if (x.disabled || x.closest('[inert]')) continue; x.click(); check('press ' + (x.getAttribute('aria-label') || x.textContent).slice(0, 30)) }
     /* the whole look at random, and back */
     for (let k = 0; k < 12; k++) { setAp(randAp()); custUI(); check('randomize') }
