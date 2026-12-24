@@ -348,7 +348,7 @@ function modeAI(e, A, I, face, scan, dt) {
   /* the cold: to a lit campfire in good time (a fire can be 400 m off: they set out at half cold), and stay until warm;
      with a burning torch, a dark campfire much nearer is lit instead */
   if (coldOn() && coldHard()) {
-    const c = e.cold || 0; if (c > .45) A.warm = 1; else if (c < .06) A.warm = 0;
+    const c = e.cold || 0; if (c > .45) A.warm = 1; else if (c < .06 || c < .35 && isLit(e.lt) && e.lt.fuel > 40) A.warm = 0;
     if (A.warm) {
       const lit = nearFire(e.pos, 900), dark = e.lt && e.lt.k == 'torch' && e.lt.lit ? nearFire(e.pos, 260, 0) : null;
       const dl = lit ? hypot(lit.x - e.pos[0], lit.z - e.pos[2]) : 1e9, b = dark && hypot(dark.x - e.pos[0], dark.z - e.pos[2]) < dl - 100 ? dark : lit;

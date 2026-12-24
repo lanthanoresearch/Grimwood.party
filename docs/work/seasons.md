@@ -77,6 +77,8 @@ snow in a great green forest and ice and stuff."
   into the speed of the cold in the woods and into the minutes on the character screen. An average person in a shirt has 10 minutes,
   thin and barefoot 5, in a warm coat, hat, scarf and gloves 34; heavy, warmly dressed and with five points it never gets to them. Warmth starts at 0 points and not
   at 2, so nobody has points to take out of it in summer, and characters from before it are unchanged. `scripts/test-warmth.mjs`.
+  A burning torch is a small fire (owner message 280, `flameAt()`): 3.2 times what an average person loses, all of it for whoever holds it, .4 of it for
+  somebody right beside them, .8 by one that lies or stands burning. Half cold to warm: 3 minutes, against 10 seconds at a camp fire. AI people light, take and keep one.
   What warms is known in one place, `warmAt()`, from the lists in `WARMS`: a new kind of fire is `WARMS.push(() => [[x, y, z], ...])`.
 - **Making winter** (`WIN.jobs`, `winTick` in 30b): about a hundred jobs, the longer ones as generators that stop at every `yield`, so no
   step holds up a frame. `WIN.q` lets 22b and 22c hand over how a bridge or log is made instead of making it. The car is not carved again.

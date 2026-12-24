@@ -6,11 +6,10 @@
    Nothing ever says so in words. It shows: breath, shivering, a paler view, frost growing in from the edges, sound going
    dull, legs and breath giving out. Chilled through and still away from any warmth, life runs out over some minutes, and
    they sink down: no blood, no wound, no cry.
-   What warms: a fire, a roof, a burning torch, to keep moving; and what they wear, their body and their points (39w). */
+   What warms: a fire, a roof, a burning torch (in the hand, beside somebody's, or lying there), to keep moving; and what they wear, their body and their points (39w). */
 const COLD = {
   t: 670, hardT: 410,          // seconds from warm to chilled through, standing in still air in a plain shirt (39w coldRate); the second in the modes that are about it
   walk: .62, run: .5,          // moving makes your own heat
-  torch: .42,                  // a flame in the hand
   soak: 50,                    // seconds in icy water until it is deep in you (.8)
   die: .4,                     // life a second once chilled through
 };
@@ -26,8 +25,19 @@ const warmFires = () => WARMS.flatMap(f => f());
 /* 2 by a fire, 1 with a burning torch in the hand, 0 */
 function warmAt(h) {
   for (const p of warmFires()) if (abs(p[0] - h.pos[0]) < 3 && dist2(p, h.pos) < 7) return 2;
-  return h.lt && h.lt.k == 'torch' && h.lt.lit ? 1 : 0;
+  return isLit(h.lt) ? 1 : 0;
 }
+/* what burning torches give somebody, in the measure of coldRate (39w): their own, somebody's beside them, one that lies or
+   stands burning close by. Out, burnt out or a flashlight: nothing */
+const isLit = t => !!t && t.k == 'torch' && !!t.lit && t.fuel !== 0;
+function flameAt(h) {
+  let s = isLit(h.lt) ? 1 : 0; const W = WARMTH, by = (p, k) => { const x = p[0] - h.pos[0], z = p[2] - h.pos[2]; if (abs(x) < 2.4 && abs(z) < 2.4 && abs(p[1] - h.pos[1]) < 2.2) s += k * (1 - smooth(1.2, 2.4, hypot(x, z))) };
+  for (const o of G.ents) if (o !== h && !o.mon && isLit(o.lt)) by(o.pos, W.beside);
+  for (const i of G.items) if (i.lit && !i.fly && isLit(i)) by(i.p, W.lying);
+  return W.torch * min(1.3, s);
+}
+/* somebody whom the cold can get to does not give a flame away */
+const needFlame = e => coldOn() && coldRate(insOf(e), WARMTH.snow) > 0;
 /* the nearest campfire within R m: burning (lit=1) or dark (lit=0) */
 function nearFire(p, R, lit = 1) {
   let b = null, bd = R; for (const r of REGL) if (r.t == 'camp' && !!campLit(r) == !!lit) { const d = hypot(r.x - p[0], r.z - p[2]); if (d < bd) { bd = d; b = r } }
@@ -50,8 +60,10 @@ function coldNext(h, dt) {
   else {
     /* what they lose: by the weather, wet clothes, and how warm a person they are. Less than their body makes: it goes again */
     const v = hypot(h.vel[0], h.vel[2]), W = wxAt(), roof = wxUnder(h.pos), T = hard ? COLD.hardT : COLD.t, r = coldRate(insOf(h), (roof ? 1 : 1 + .25 * W.sn + .2 * W.w) * (h.wet > .3 ? 1.5 : 1) * (1 + g));
-    if (roof && !hard) return c > .22 ? max(.22, c - dt / 150) : c;   // out of the wind: a hut is enough, but not where the cold is what it is about
-    d = r <= 0 ? dt / T * r : dt / T * r * own * (w ? COLD.torch : 1) * (roof ? .4 : v > 3 ? COLD.run : v > .6 ? COLD.walk : 1);
+    const f = flameAt(h) * max(0, 1 - g);
+    if (roof && !hard && !f) return c > .22 ? max(.22, c - dt / 150) : c;   // out of the wind: a hut is enough, but not where the cold is what it is about
+    d = roof && !hard ? (c > .22 ? -dt / 150 : 0) : r <= 0 ? dt / T * r : dt / T * r * own * (roof ? .4 : v > 3 ? COLD.run : v > .6 ? COLD.walk : 1);
+    d -= dt / T * f;
   }
   return clamp(c + d, 0, 1.25);
 }

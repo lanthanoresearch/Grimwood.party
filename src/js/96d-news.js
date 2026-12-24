@@ -9,7 +9,7 @@ const NEWS = [
   {id: '2026-12-24zj', date: '2026-12-24', title: 'Winter', items: [
     'Pick the month when you set up a game. December, January and February are winter: snow, bare trees and frozen ponds.',
     'Everyone leaves tracks in the snow. So do you.',
-    'In winter the cold gets into you. Nothing tells you: watch your breath, your hands and the frost. Fires, cabins and moving help.',
+    'In winter the cold gets into you. Nothing tells you: watch your breath, your hands and the frost. Fires, cabins and moving help. So does a burning torch.',
     'New: Warmth. Warm clothes, a heavier body and points in it keep you going longer. Enough of all three and you need no fire.',
     'Spring and autumn have their own colours. Summer is as it was, with no cold at all.'
   ]},
