@@ -9,11 +9,17 @@ Glitches the owner found come first (180), grouped so that one update does one t
 1. **Bodies and coming back** (178): coming back never brings a corpse to life, in one piece or in halves; a torn body has its
    hands once; dismemberment works; a body that is down stays down; the spectator line is only a name, never dead or alive;
    pools of blood much bigger, so lying still among them fools people. Along with it: a revolver never above 6, a shotgun never
-   above 2, found ammo goes into the gun; the notice at the entrance (some content may be disturbing, no block).
+   above 2, found ammo goes into the gun.
 2. **People see through nothing** (180): not tents, walls, trunks or rocks, not while playing, watching others or dead. Only
    the monster may see through things.
 3. **The attack dot** (180): the dot is where the attack goes. In third person, with the monster facing the camera or aside,
    it must still make sense; a monster attacks what is in front of it, and what it can hit is what the dot says.
+2b. **Nothing despawns** (184): limbs, heads, bodies, blood and dropped things stay for the whole night if the game can carry
+   them (the limbs gone after coming back are fixed in 1). **Animals** (184): check they are really in the game and seen;
+   meetings now and then, a fright, not common or predictable.
+3a. **Young players** (182, 183; young-players.md): at the start only "are you 18 or older?"; under 18 is locked to no chat of
+   any kind, family friendly and less gore, with nothing on screen showing what is missing; a parent code; account reset the
+   only other way out. Before the extra gore. (The blood-and-gore notice of 178 is dropped: 183.)
 3b. **Kills and gore** (181, with 164/165): torn in two shows guts and bones; a close shotgun blast bursts a head, not only
    knocks it off; the monster's moves and kills exact and convincing, hands meeting what they hold, no floating, sliding or
    popping. Looked at frame by frame.
@@ -24,3 +30,10 @@ Glitches the owner found come first (180), grouped so that one update does one t
 7. Goggles, gloves, boots (next11). 8. Controller and keyboard in every menu (any-input, built). 9. Armed in Hunt, chat off
    (hunt-chat, built). 10. Rain and leaning trees (tired-rain, 4 faults). 11. The second monster, thin and creepy (177;
    branch backup/creepy-monster-look). 12. Saved half done: face-wear, names, monster-setup, hard-find. Then the rest.
+
+## The order shown to the owner (message 195)
+1 moving and carrying, trees and branches, solid furniture, the shotgun. 2 screens (next10). 3 the car and the tent. 3b places (197, places.md). 4 young players.
+5 the creature's attacks and kills. 6 its looks. 7 things and clothes. 8 woods. 9 sound. 10 next11 (goggles, gloves, boots). 11 any-input.
+12 hunt-chat. 13 tired-rain. 14 the second monster. 15 face-wear, names, monster-setup, hard-find. 16 rescue and endings. 17 helpers and
+kinds of kills. 18 older faults (test-leave-lie, test-death-lie, test-climb-crooked, test-monster-tree fail the same on the live version).
+19 dev controls, legendary finds, notifications, seasons, controls. Back burner: create-game.

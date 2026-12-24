@@ -1,0 +1,28 @@
+# Young players, family friendly, the parent code (owner messages 182, 183; 183 wins over 178's notice and over 182)
+
+## The start
+- The only question: **are you 18 or older?** No warning about blood and gore, no notice. No birthday question.
+- There is also a button "I am a parent setting up for my child": it locks the page as under 18 with a short code (4 digits or
+  a simple password, typed twice).
+
+## Under 18 (answered so, or set up by a parent): locked
+- **No chat of any kind**: no game chat, no voice either way, no messages with friends. The server refuses it too.
+- **Family friendly** (chat words and names censored) locked on.
+- **Less blood and gore** locked on: no bones, no guts, less blood, smaller pools, heads do not burst; arms still come off and
+  bodies still tear, toned down.
+- **Nothing on screen shows what is missing**: no chat buttons, no greyed switches, no "for players 18 and over" notes, no gore
+  setting. They just play.
+
+## 18 and over
+- Family friendly **on by default**, can be switched off. Full blood and gore by default. Chat and voice on by default.
+
+## The lock
+- The age is locked in. A parent's code opens it. Without a code, or with the code forgotten, the only way is to reset the
+  whole account, which loses everything: say so plainly before doing it.
+- It holds after a reload, in settings, profile and every panel, and on the account on the server.
+- Not meant to be high security: it has to be there and work every time.
+
+## Test
+- A browser test: a minor's page shows no chat, voice or gore control anywhere and the server refuses all three kinds of chat;
+  family friendly and less gore are on; a reload keeps it; the code opens it; account reset clears it and everything else.
+  An adult's page: family friendly on and switchable, gore full, chat and voice on.

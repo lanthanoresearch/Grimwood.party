@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="0976e9af3411">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="f086ffce3d91">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -2143,8 +2143,7 @@ html.calm .phpop{animation:none}
 /* small phones, sideways: beside Invite, how many are here has no room for "people" */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:840px){ .phead:has(#bInv:not([hidden])) #pcount span{display:none} }
 /* the smallest phones, sideways: the game's name gets the header's last bit of room to itself */
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:800px){ .lhead:has(#codeRow) #lKind{display:none}}
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:720px){ #pcount span{display:none}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:720px){ .lhead:has(#codeRow) #lKind,#pcount span{display:none}
  /* and a person's two buttons leave room for "Disconnected" in one piece */
  .frl .frr.pr{gap:6px}.frl .fra{gap:6px}.frl .fra .sm{padding:0 9px} }
 /* someone disconnected or gone from the night: still listed as themselves, a little quieter (94c-leave) */
@@ -2803,7 +2802,7 @@ function cabinMesh(){const r=rng(133),m=new Mesh(),C=CABIN,R_=.135,n=9;const lg=
  for(const s of[-1,1])for(let i=0;i<5;i++){const t=i/5,y=C.h+.1+t*(C.top-C.h),x=C.w*(1-t)*.98;lg([-x,y,s*C.l],[x,y,s*C.l],.12)}
  const sl=hypot(C.w+.4,C.top-C.h+.2),a=atan2(C.top-C.h,C.w);for(const s of[-1,1])for(let i=0;i<19;i++){r();if(CABIN_ROOF.gaps[s>0?1:0]>>i&1)continue;const z=-C.l-.4+(i+.5)*(2*C.l+.8)/19;box(m,[s*(C.w+.35)/2,(C.h+C.top)/2+.02+r()*.02,z],[sl/2,.018,(C.l+.4)/19-.006],rotYXZ((r()-.5)*.015,0,-s*a),L.PLANK,{ou:r(),us:.8})}
  for(const s of[-1,1])box(m,[s*(C.door+.06),1.0,C.l+.02],[.05,1.05,.16],I3,L.PLANK);box(m,[0,2.08,C.l+.02],[C.door+.12,.05,.16],I3,L.PLANK);for(let i=0;i<5;i++)box(m,[-C.door+.05-.13+sin(.9)*-.12*i-.05,1.0,C.l+.14+.12*i*.8+.06],[.012,1.0,.07],rotYXZ(.9,0,0),L.PLANK,{ou:r(),us:.8});
- box(m,[0,.015,0],[C.w,.02,C.l],I3,L.PLANK,{us:.7});box(m,[1.75,.475,-2.2],[.72,.055,.95],I3,L.PLANK);for(const x of[1.08,2.42])for(const z of[-3.1,-1.3])box(m,[x,.21,z],[.045,.22,.045],I3,L.PLANK);/* (there is room to lie under it: 42d-lying) */{/* a mattress of ticking, a pillow (canvas: the flag of 28 in the shader) */const n0=m.v.length;box(m,[1.75,.585,-2.2],[.7,.06,.93],I3,28);box(m,[1.75,.68,-2.85],[.4,.06,.2],rotYXZ(.1,0,0),28);for(let i=n0+11;i<m.v.length;i+=12)m.v[i]=1}box(m,[-1.8,.72,-1.2],[.55,.03,.85],I3,L.PLANK,{us:.8});for(const[x,z]of[[-2.2,-1.9],[-1.4,-1.9],[-2.2,-.5],[-1.4,-.5]])box(m,[x,.36,z],[.04,.35,.04],I3,L.PLANK);box(m,[-1.2,.25,.4],[.2,.02,.2],rotYXZ(.4,0,.9),L.PLANK);m.tube([[2.2,.0,1.9],[2.2,1.1,1.9]],[.28,.26],12,20,{ur:1,cap:20});m.tube([[2.2,1.1,1.9],[2.2,4.2,1.9]],[.09,.09],8,20,{ur:1});return m}
+ box(m,[0,.015,0],[C.w,.02,C.l],I3,L.PLANK,{us:.7});box(m,[1.75,.30,-2.2],[.72,.1,.95],I3,L.PLANK);box(m,[1.75,.45,-2.2],[.7,.07,.93],I3,28);box(m,[1.75,.55,-2.85],[.4,.06,.2],rotYXZ(.1,0,0),28);box(m,[-1.8,.72,-1.2],[.55,.03,.85],I3,L.PLANK,{us:.8});for(const[x,z]of[[-2.2,-1.9],[-1.4,-1.9],[-2.2,-.5],[-1.4,-.5]])box(m,[x,.36,z],[.04,.35,.04],I3,L.PLANK);box(m,[-1.2,.25,.4],[.2,.02,.2],rotYXZ(.4,0,.9),L.PLANK);m.tube([[2.2,.0,1.9],[2.2,1.1,1.9]],[.28,.26],12,20,{ur:1,cap:20});m.tube([[2.2,1.1,1.9],[2.2,4.2,1.9]],[.09,.09],8,20,{ur:1});return m}
 function mushMesh(){const r=rng(19),m=new Mesh();for(let i=0;i<7;i++){const x=(r()-.5)*.36,z=(r()-.5)*.36,h=.06+r()*.09,R_=.03+r()*.045;m.tube([[x,-.02,z],[x+.005,h,z]],[.011,.009],5,29,{ur:1});const p=[],q=[];for(let k=0;k<=4;k++){const t=k/4;p.push([x+.005,h+R_*.75*sin(t*PI/2),z]);q.push(R_*cos(t*PI/2)+.001)}m.tube(p,q,8,30,{ur:1})}return m}
 function brambleMesh(lod){const r=rng(37),m=new Mesh();for(let i=0;i<(lod?4:9);i++){const a=r()*TAU,l=.8+r()*.9,h=.35+r()*.5,p=[];for(let k=0;k<=5;k++){const t=k/5;p.push([cos(a)*l*t+(r()-.5)*.08,h*sin(t*PI*.95)*1.1+.01,sin(a)*l*t+(r()-.5)*.08])}m.tube(p,[.0065,.006,.0055,.005,.004,.002],3,L.OAK,{ur:1,sw:.2});for(let k=1;k<5;k++)if(!lod||k%2)m.card(p[k],norm([r()-.5,.6,r()-.5]),norm([r()-.5,.2,r()-.5]),.34,.17,L.BUSH,{seg:1,sw:.5,ao:.5})}return m}
 function icosphere(n){const t=(1+sqrt(5))/2;let v=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(norm),f=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
@@ -2869,7 +2868,23 @@ function* netsGen(pr,res){let lo=[9,9,9],hi=[-9,-9,-9];for(const q of pr){if(q.s
  return[vs,ix]}
 function sdN(pr,p){const e=.003;return norm([sdAll(pr,p[0]+e,p[1],p[2])-sdAll(pr,p[0]-e,p[1],p[2]),sdAll(pr,p[0],p[1]+e,p[2])-sdAll(pr,p[0],p[1]-e,p[2]),sdAll(pr,p[0],p[1],p[2]+e)-sdAll(pr,p[0],p[1],p[2]-e)])}
 const CAR={w:.92,l:2.25,h:1.42};
-/* (the car itself: 02c-car.js) */
+function carMesh(lo){const m=new Mesh(),B=(a,h,ra,o={})=>({a,box:h.map(v=>v-ra),ra,k:.05,...o});const R=L.RUST;
+ const pr=[B([0,.62,0],[.86,.24,2.2],.1),B([0,.83,1.45],[.78,.09,.72],.07,{sh:-.09}),B([0,.82,-1.6],[.78,.09,.55],.07,{sh:.05}),
+  {a:[0,1.12,-.25],box:[.6,.2,.72],ra:.12,k:.06},B([0,1.36,-.28],[.64,.06,.66],.05,{k:.1}),
+  B([0,.44,0],[.6,.1,1.9],.05)];
+ for(const s of[-1,1]){for(const z of[1.38,-1.38])pr.push({a:[s*1.0,.36,z],b:[s*.6,.36,z],ra:.41,rb:.41,k:.02,sub:1});pr.push(B([s*.56,.52,2.22],[.17,.07,.04],.02,{k:.02}))}
+ pr.push(B([0,.5,2.24],[.84,.07,.06],.03,{k:.01}),B([0,.5,-2.24],[.84,.07,.06],.03,{k:.01}));
+ const win=[];const W=(a,h,o={})=>{const q={a,box:h,ra:.015,k:.015,sub:1,...o};pr.push(q);win.push(q)};
+ W([0,1.15,.63],[.5,.135,.17],{sh:-.0});W([0,1.15,-1.1],[.48,.125,.15]);for(const s of[-1,1]){W([s*.75,1.15,.08],[.12,.13,.3]);W([s*.75,1.15,-.6],[.12,.13,.24])}
+ /* hollow cabin */pr.push({a:[0,1.0,-.25],box:[.56,.28,.72],ra:.04,k:.02,sub:1});
+ for(const s of[-1,1])pr.push({a:[s*.885,.62,-.27],box:[.012,.2,.004],ra:.004,k:.008,sub:1},{a:[s*.885,.62,.5],box:[.012,.2,.004],ra:.004,k:.008,sub:1});
+ pr.push({a:[0,.86,.6],box:[.6,.004,.01],ra:.004,k:.008,sub:1},{a:[.2,1.0,1.95],b:[.5,.9,2.0],ra:.16,rb:.12,k:.12,sub:1});
+ const[v,ix]=nets(pr,lo?.05:.032);v.forEach(p=>{const n=sdN(pr,p);const l=p[2]>2.2&&abs(abs(p[0])-.56)<.16&&abs(p[1]-.52)<.07?25:R;const a=abs(n[0]),b=abs(n[1]),c=abs(n[2]);const uv=b>a&&b>c?[p[0],p[2]]:a>c?[p[2],p[1]]:[p[0],p[1]];m.vt(p,n,uv[0]*.45,uv[1]*.45,clamp(.35+p[1]*.7),0,l)});for(const q of ix)m.i.push(q);
+ for(const s of[-1,1])for(const z of[1.38,-1.38]){const flat=s>0&&z>0?.07:0,R0=.33;const y=.34-flat,S=22;const rp=(rr,x)=>{const b=m.n;for(let i=0;i<=S;i++){const a=i/S*TAU;let Y=y+sin(a)*rr;if(rr>.28)Y=max(Y,.02);m.vt([s*x,Y,z+cos(a)*rr],norm([x>.8?s*.4:-s*.4,sin(a),cos(a)]),i/S*4,x,1,0,24)}return b};
+  const r=[rp(.02,.8),rp(.18,.79),rp(.2,.84),rp(.2,.845),rp(.3,.87),rp(R0,.83),rp(R0,.67),rp(.28,.62)];for(let k=0;k<7;k++)for(let i=0;i<S;i++){const a=r[k]+i,b=r[k+1]+i;s>0?m.i.push(a,b,a+1,a+1,b,b+1):m.i.push(a,a+1,b,a+1,b+1,b)}for(let k=0;k<(S+1)*3;k++)m.v[(r[0]+k)*12+10]=12}
+ box(m,[0,.62,-.75],[.55,.1,.25],I3,24);box(m,[0,.85,-.98],[.55,.2,.07],rotYXZ(0,-.2,0),24);box(m,[-.28,.64,.05],[.24,.08,.24],I3,24);box(m,[.28,.64,.05],[.24,.08,.24],I3,24);
+ /* driver door hanging open */box(m,[1.28,.63,.62],[.03,.25,.4],rotYXZ(1.05,0,-.06),L.RUST,{us:.4});
+ return m}
 function flashMesh(){const m=new Mesh();m.tube([[0,0,-.1],[0,0,.06],[0,0,.075],[0,0,.12]],[.016,.016,.024,.027],12,20,{ur:1,cap:20});/* the lens is at its front only: the disc at its back looked like the beam came out of the wrong end */m.tube([[0,0,.11],[0,0,.1204]],[.0245,.0245],12,20,{ur:1,cap:25});return m}
 function barMesh(){const m=new Mesh();m.tube([[0,0,-.22],[0,0,.36],[0,.012,.42],[0,.045,.455],[0,.075,.44]],[.0105,.0105,.0105,.010,.006],8,20,{ur:1,cap:20});m.tube([[0,0,-.22],[0,-.004,-.26],[0,-.02,-.30]],[.0105,.010,.005],8,20,{ur:1,cap:20});return m}
 function clubMesh(){const r=rng(3),m=new Mesh();m.tube([[0,0,-.22],[.012,0,.1],[-.01,.012,.45],[.02,0,.8],[.01,-.01,.95]],[.019,.021,.026,.033,.026],8,L.OAK,{ur:1,vs:1.2,cap:L.RINGS});m.tube([[0,.01,.5],[.07,.04,.6]],[.015,.007],5,L.OAK,{ur:1});m.tube([[0,0,.72],[-.06,.04,.79]],[.015,.006],5,L.OAK,{ur:1});return m}
@@ -2901,7 +2916,7 @@ function shotgunMesh(){/* an old side-by-side: two barrels with a rib and a bead
  loft(m,[[-.361,-.0435,.0206,.0596,2.6],[-.370,-.044,.0200,.0588,2.6]],24,{n:22});return m}
 function lampMesh(){const m=new Mesh(),M=20;m.tube([[0,-.4,0],[0,.25,0],[0,.3,0],[0,2,0],[0,3.6,0],[0,4.1,.12],[0,4.35,.5],[0,4.38,.95]],[.12,.11,.06,.052,.045,.04,.034,.03],10,M,{ur:1});m.tube([[0,4.42,.95],[0,4.36,.95],[0,4.22,.95]],[.03,.14,.22],12,M,{ur:1});m.tube([[0,4.31,.95],[0,4.2,.95],[0,4.14,.95]],[.07,.085,.03],10,27,{ur:1,cap:27});
  box(m,[1.6,.42,.2],[.2,.03,.85],I3,L.PLANK,{us:.8});box(m,[1.6,.2,-.45],[.17,.2,.04],I3,M);box(m,[1.6,.2,.85],[.17,.2,.04],I3,M);box(m,[1.82,.72,.2],[.03,.14,.85],rotYXZ(0,0,-.15),L.PLANK,{us:.8,ou:.3});return m}
-function campMesh(){const m=new Mesh(),r=rng(44);/* the tent itself is cloth (88f-tent); here only its groundsheet, and a bedroll on it */box(m,[0,.012,0],[1.05,.01,1.15],I3,24);box(m,[-.55,.05,-.1],[.3,.03,.85],I3,28);m.tube([[-.8,.11,-.98],[-.3,.11,-.98]],[.09,.09],9,28,{ur:1,cap:28});
+function campMesh(){const m=new Mesh(),r=rng(44);for(const s of[-1,1])box(m,[s*.62,.72,0],[.95,.012,1.25],rotYXZ(0,0,-s*.95),28,{us:1});box(m,[0,.02,0],[1.1,.015,1.2],I3,28);for(const z of[-1.2,1.2])m.tube([[0,0,z],[0,1.5,z]],[.02,.018],6,L.OAK,{ur:1});
  for(let i=0;i<11;i++){const a=i/11*TAU,[v,f]=icosphere(1),b=m.n,k=.13+r()*.06;v.forEach(p=>m.vt([2.9+cos(a)*.6+p[0]*k,.06+p[1]*k*.8,.2+sin(a)*.6+p[2]*k],p,p[0],p[2],.8,0,L.ROCK));f.forEach(t=>m.i.push(t[0]+b,t[1]+b,t[2]+b))}
  for(let i=0;i<5;i++){const a=i*1.3;m.tube([[2.9+cos(a)*.4,.05,.2+sin(a)*.4],[2.9-cos(a)*.12,.16,.2-sin(a)*.12]],[.05,.04],6,21,{ur:1,cap:21})}
  box(m,[1.5,.2,1.7],[.35,.2,.25],rotYXZ(.4,0,0),L.PLANK,{us:1});m.tube([[3.2,.2,1.5],[4.6,.2,1.1]],[.2,.19],10,L.PINE,{ur:2,cap:L.RINGS});return m}
@@ -2911,165 +2926,6 @@ function tqMesh(){const m=new Mesh();const p=[];for(let i=0;i<=24;i++){const a=i
 function nvgMesh(){const m=new Mesh();for(const s of[-1,1])m.tube([[s*.032,0,.03],[s*.032,0,.085],[s*.032,0,.12]],[.019,.019,.024],10,21,{ur:1,cap:26});box(m,[0,.015,.03],[.05,.022,.016],I3,21);box(m,[0,.06,.03],[.014,.035,.01],I3,26);const p=[];for(let i=0;i<=20;i++){const a=i/20*TAU;p.push([sin(a)*.088,.02+.02*cos(a)*-1,-.075+cos(a)*.1])}m.tube(p,p.map(()=>.009),5,24,{ur:1});return m}
 function helmMesh(){const m=new Mesh(),N=20,K=9;const b=m.n;for(let k=0;k<=K;k++)for(let i=0;i<=N;i++){const a=i/N*TAU,e=k/K*PI*.53;const r=.113+(k==K?.016:0);const n=[sin(e)*cos(a),cos(e),sin(e)*sin(a)];m.vt([n[0]*r*.92,n[1]*r-.0+(k>K-2&&n[2]<0?-.012:0),n[2]*r*1.1],n,i/N*2,k/K,1,0,12)}for(let k=0;k<K;k++)for(let i=0;i<N;i++){const q=b+k*(N+1)+i;m.i.push(q,q+1,q+N+1,q+1,q+N+2,q+N+1)}return m}
 
-/* ===== The old car (owner message 195): a sedan from the seventies, left to rust =====
-   Not a block: a pressed body with a crease along its side, wheel arches cut into it, a hollow cabin with seats, a dash
-   and a wheel, a roof on thin posts and no glass but shards. The driver's door hangs open.
-   The same shape stops things (carIn): what flies through a window opening flies through it, what meets metal does not.
-   Its own frame: +z is the front, +x the driver's side, y from the ground. */
-const CARB = {sill: .27, belt: .925, floor: .3, z0: -2.22, z1: 2.22, cab0: -1.22, cab1: .8, roof: 1.385, rz0: -.96, rz1: .27, rw: .6, wz: 1.38, wr: .405, wy: .335, door: [-.24, .72]};
-/* half the width at z, and how much of it is left at height y (sill tucked in, widest at the crease, rolled shoulder) */
-const carW = z => { const a = abs(z), t = smooth(.7, 2.25, a); return .92 - .055 * t * t - (a > 2.0 ? .13 * (1 - sqrt(max(0, 1 - ((a - 2) / .225) ** 2))) : 0) };
-const carTop = z => z > CARB.cab1 ? lerp(.945, .80, smooth(.6, 2.35, z) * .85) : z < CARB.cab0 ? lerp(.93, .865, smooth(-1.2, -2.3, z)) : CARB.belt;
-const carX = (y, z) => { const T = carTop(z), h = clamp((y - CARB.sill) / (T - CARB.sill)); return carW(z) * (.935 + .065 * smooth(0, .3, h)) - .05 * smooth(.68, 1, h) + (h > .6 && h < .72 ? .006 * sin((h - .6) / .12 * PI) : 0) };
-const carArch = z => { let y = CARB.sill + .09 * smooth(1.9, 2.2, abs(z)); for (const s of [-1, 1]) { const d = abs(z - s * CARB.wz); if (d < CARB.wr) y = max(y, CARB.wy + sqrt(CARB.wr * CARB.wr - d * d)) } return y };
-/* one end of each roof post and the other (x for the driver's side; the far side is its mirror), half thickness along and across */
-const CARP = [[[.755, .92, .80], [.575, 1.365, .28], .026, .022], [[.835, .91, -.25], [.615, 1.375, -.29], .030, .016], [[.785, .915, -1.17], [.575, 1.36, -.90], .085, .020]];
-/* is this spot (car's frame) metal, within rad of it? The windows are open; big things (a person, a camera) find the cabin closed */
-function carIn(u, y, w, rad = 0) {
-  const a = abs(u); if (a > .94 + rad || w < CARB.z0 - .06 - rad || w > CARB.z1 + .06 + rad || y > 1.43 + rad || y < -.4) return false;
-  const cab = w > CARB.cab0 - rad && w < CARB.cab1 + rad;
-  if (rad > .22) return y < (w > -1.15 - rad && w < .5 + rad && a < .66 + rad ? 1.42 : carTop(w)) + rad;
-  if (y > 1.33 - rad && a < CARB.rw + .03 + rad && w > CARB.rz0 - .03 - rad && w < CARB.rz1 + .03 + rad) return true;
-  if (y < carTop(clamp(w, -2.2, 2.2)) + .02 + rad) {
-    if (!cab || w > CARB.cab1 - .04 - rad || w < CARB.cab0 + .03 + rad) return a < carW(w) + rad;
-    if (y < CARB.floor + .02 + rad) return a < .9 + rad;
-    if (a > .80 - rad) return !(u > 0 && w > CARB.door[0] + rad && w < CARB.door[1] - rad);          /* the doors; the open one is not there */
-    if (a < .56 + rad && y < .72 + rad && (abs(w - .05) < .25 + rad || abs(w + .75) < .25 + rad)) return true; /* seats */
-    if (y > .68 - rad && w > .62 - rad) return true;                                                  /* dash */
-  }
-  if (a < .56 + rad && y < 1.05 + rad && y > .6 && (abs(w + .28) < .08 + rad && a > .05 - rad || abs(w + 1.0) < .07 + rad)) return true; /* their backs */
-  if (y > .88 && y < 1.38) for (const [p, q, l, t] of CARP) { const k = clamp((y - p[1]) / (q[1] - p[1])); if (abs(a - lerp(p[0], q[0], k)) < t + rad && abs(w - lerp(p[2], q[2], k)) < l + rad) return true }
-  return false;
-}
-/* how high you stand on it at u, w (null: beside it); inside: for a thing that came in through a window */
-function carStand(u, w, inside) {
-  const a = abs(u); if (a > carW(clamp(w, -2.2, 2.2)) || w < CARB.z0 || w > CARB.z1) return null;
-  if (w > CARB.cab1 || w < CARB.cab0) return carTop(w) + .02;
-  if (inside) return a < .56 && (abs(w - .05) < .25 || abs(w + .75) < .25) ? .72 : CARB.floor + .02;
-  return a < .66 && w > -1.12 && w < .45 ? 1.41 : .93;
-}
-/* a small thing in flight meets a car: put it back outside the metal, and say which way it bounces (null: nothing in the way) */
-function carBounce(L, L0, r) {
-  if (!carIn(L[0], L[1], L[2], r)) return null;
-  for (const [n, k] of [[[1, 0, 0], 0], [[0, 0, 1], 2], [[0, 1, 0], 1]]) { const q = [...L]; q[k] = L0[k]; if (!carIn(q[0], q[1], q[2], r)) return {p: q, n: mul(n, Math.sign(L0[k] - L[k]) || 1)} }
-  return carIn(L0[0], L0[1], L0[2], r) ? null : {p: [...L0], n: norm(sub(L0, L))};
-}
-
-/* the cars within R of a spot, wrecks and those by the road: [to its own frame, back out of it] */
-let carThing = 0;   /* 1 while a thrown or dropped thing moves: to it the windows are open and there is a floor inside */
-function carsNear(p, R = 3.4) {
-  let L = null; const add_ = (to, fro) => (L || (L = [])).push([to, fro]);
-  const s = structAt(p[0], p[2]); if (s && s.t == 'wreck' && hypot(p[0] - s.x, p[2] - s.z) < R) add_(q => { const [u, w] = toLoc(s, q[0], q[2]); return [u, q[1] - s.h, w] }, q => { const [x, z] = toW(s, q[0], q[2]); return [x, q[1] + s.h, z] });
-  for (const P of propsAt(p[0], p[2])) if (P.k == 'car') add_(q => { const [u, w] = pL(P, q[0], q[2]); return [u, q[1] - P.y, w] }, q => { const [x, z] = pW(P, q[0], q[2]); return [x, q[1] + P.y, z] });
-  return L;
-}
-/* one end of a flying thing at p (o: where it was, which holds its speed) against the cars: it bounces off metal. True if it hit */
-function carMeet(p, o, r) {
-  const C = carsNear(p); if (!C) return false; let hit = false;
-  for (const [to, fro] of C) {
-    const A = to(p), B = to(o), M = mix3(B, A, .5), q = carBounce(M, B, r) || carBounce(A, B, r); if (!q) continue;
-    const v = sub(A, B), vn = dot(v, q.n), w = sub(v, mul(q.n, vn)), P = fro(q.p), O = fro(sub(q.p, madd(mul(w, .7), q.n, abs(vn) * .28)));
-    for (let i = 0; i < 3; i++) { p[i] = P[i]; o[i] = O[i] } hit = abs(vn) || 1e-6;
-  }
-  return hit;
-}
-const inCar = p => { const C = carsNear(p); return !!C && C.some(([to]) => carIn(...to(p))) };
-
-/* ---------- drawing ---------- */
-/* triangles into a mesh, rounded where they meet softly and creased where they do not. V: points, T: triangles */
-function creased(m, V, T, layer, o = {}) {
-  const cs = o.cos ?? .72, key = p => (p[0] * 5000 | 0) + ',' + (p[1] * 5000 | 0) + ',' + (p[2] * 5000 | 0), at = new Map(), F = [];
-  for (const t of T) { const n = cross(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]])), l = len(n); if (l < 1e-9) continue; if (o.out) { const c = mul(add(add(V[t[0]], V[t[1]]), V[t[2]]), 1 / 3), z = clamp(c[2], -1.6, 1.6); if ((n[0] * c[0] + n[1] * (c[1] - (o.cy ?? .5)) + n[2] * (c[2] - z)) * o.out < 0) for (let i = 0; i < 3; i++) n[i] = -n[i] } const f = {t, n, u: mul(n, 1 / l)}; F.push(f); for (const i of t) { const k = key(V[i]); at.get(k)?.push(f) || at.set(k, [f]) } }
-  const made = new Map();
-  for (const f of F) { const id = f.t.map(i => {
-      let n = [0, 0, 0]; const k = key(V[i]); for (const g of at.get(k)) if (dot(g.u, f.u) > cs) n = add(n, g.n); if (o.out && abs(V[i][0]) < 1e-4) n[0] = 0; n = norm(n);
-      const K = k + '|' + n.map(q => (q * 24 | 0)).join(); let v = made.get(K);
-      if (v == null) { const p = V[i], a = abs(n[0]), b = abs(n[1]), c = abs(n[2]), s = o.us || .45, uv = b > a && b > c ? [p[0], p[2]] : a > c ? [p[2], p[1]] : [p[0], p[1]]; v = m.vt(p, n, uv[0] * s, uv[1] * s, o.ao ? o.ao(p, n) : 1, 0, layer, o.tr || 0); made.set(K, v) }
-      return v }); m.i.push(...id) }
-}
-/* a sheet of points R x C as triangles */
-function sheet(G, V = [], T = [], flip) { for (let r = 0; r < G.length; r++) { const b = V.length; V.push(...G[r]); if (r) { const a = b - G[r - 1].length, n = min(G[r].length, G[r - 1].length); for (let c = 0; c < n - 1; c++) flip ? T.push([a + c, a + c + 1, b + c], [a + c + 1, b + c + 1, b + c]) : T.push([a + c, b + c, a + c + 1], [a + c + 1, b + c, b + c + 1]) } } return [V, T] }
-/* a flat bar from a to b, half thickness l along z and t across, rounded edges */
-function post(m, a, b, l, t, layer, o) { const S = 8, V = [], T = [], G = [a, b].map(c => { const r = []; for (let i = 0; i <= S; i++) { const q = (i % S) / S * TAU + PI / 8; r.push([c[0] + clamp(cos(q) * 1.2, -1, 1) * t, c[1], c[2] + clamp(sin(q) * 1.2, -1, 1) * l]) } return r }); sheet(G, V, T); creased(m, V, T, layer, {cos: .5, ...o}) }
-
-function carMesh(lo) {
-  const m = new Mesh(), C = CARB, R = L.RUST, P = {tr: 1, out: 1, ao: p => clamp(.42 + p[1] * .7)}, r = rng(77), zs = [];
-  /* stations along the car: even ones, and exactly at every edge there is */
-  { const add_ = (a, b, n) => { for (let i = 0; i <= n; i++) zs.push(lerp(a, b, i / n)) }, q = lo ? .55 : 1, N = n => max(2, round(n * q));
-    for (const s of [-1, 1]) for (let i = 0; i <= N(12); i++) zs.push(s * C.wz - cos(i / N(12) * PI) * C.wr);
-    add_(1.8, 2.0, N(3)); for (let i = 0; i <= N(6); i++) { zs.push(2 + sin(i / N(6) * PI / 2) * .22, -2 - sin(i / N(6) * PI / 2) * .22) }
-    add_(-.97, .97, N(12)); zs.push(C.cab0, C.cab1, C.door[0], C.door[1], -1.79, 1.79); zs.sort((a, b) => a - b); for (let i = zs.length - 1; i > 0; i--) if (zs[i] - zs[i - 1] < .012) zs.splice([C.cab0, C.cab1, ...C.door].includes(zs[i]) ? i - 1 : i, 1) }
-  const NS = lo ? 7 : 12, side = (z, y0 = carArch(z), y1 = carTop(z)) => { const a = []; for (let i = 0; i <= NS; i++) { const y = lerp(y0, y1 - .02, i / NS); a.push([carX(y, z), y, z]) } return a };
-  const cap = (z, s) => { const T = carTop(z), W = carW(z) - .05, a = [], N = lo ? 4 : 7; for (let i = 0; i <= N; i++) { const x = (W - .02) * (1 - i / N), k = x / W; a.push([s * x, T + .035 * (1 - k * k) * (z > C.cab1 ? 1 : .6) + (z > C.cab1 ? .016 * smooth(.42, .3, abs(x)) : 0), z]) } return a };
-  const mir = (a, s) => a.map(p => [p[0] * s, p[1], p[2]]);
-  for (const s of [-1, 1]) {
-    const inD = z => s > 0 && z >= C.door[0] - 1e-6 && z <= C.door[1] + 1e-6;
-    /* the outer skin: in one piece from front to back but for the open door */
-    let run = []; const flush = () => { if (run.length > 1) { const [V, T] = sheet(run); creased(m, V, T, R, P) } run = [] };
-    for (const z of zs) { run.push(mir(side(z), s)); if (s > 0 && abs(z - C.door[0]) < 1e-6) flush(); if (s > 0 && z > C.door[0] + 1e-6 && z < C.door[1] - 1e-6) run = []; if (s > 0 && abs(z - C.door[1]) < 1e-6) run = [mir(side(z), s)] } flush();
-    /* bonnet and boot */
-    for (const [a, b] of [[C.cab1, 9], [-9, C.cab0]]) { const Z = zs.filter(z => z >= a - 1e-6 && z <= b + 1e-6), G = Z.map(z => [mir([side(z)[NS]], s)[0], ...cap(z, s)]), [V, T] = sheet(G); creased(m, V, T, R, P) }
-    /* the inside of the cabin: ledge, door panel, floor */
-    { const Z = zs.filter(z => z >= C.cab0 - 1e-6 && z <= C.cab1 + 1e-6); let g = [];
-      const fl = () => { if (g.length > 1) { const [V, T] = sheet(g); creased(m, V, T, 24, {ao: () => .8, cos: .4, out: -1}) } g = [] };
-      for (const z of Z) { const t = [s * (carX(.9, z) - .005), C.belt - .02, z], row = [t, [s * .80, C.belt + .005, z], [s * .80, .6, z], [s * .79, C.floor, z]]; if (inD(z)) { g.push(row); fl.call(); g = [] ; if (abs(z - C.door[1]) < 1e-6) g = [row] } else g.push(row) } fl();
-      const [V, T] = sheet(Z.map(z => [[s * .90, C.floor - (inD(z) ? .0 : 0), z], [0, C.floor, z]])); creased(m, V, T, 24, {ao: () => .6}) }
-    /* the walls of the cabin to the engine and to the boot */
-    for (const z of [C.cab0, C.cab1]) { const [V, T] = sheet([[[s * .86, C.belt + .01, z], [0, C.belt + .03, z]], [[s * .86, C.floor, z], [0, C.floor, z]]]); creased(m, V, T, 24, {ao: () => .6}) }
-    /* nose and tail */
-    for (const e of [-1, 1]) { const z = e * 2.22, Q = [...side(z), ...cap(z, 1)], [V, T] = sheet([mir(Q, s), Q.map(p => [0, clamp(p[1], .36, 9), z])]); creased(m, V, T, R, P) }
-    /* the lip of each arch and the well behind it, and the edge of the sill */
-    for (const w of [-1, 1]) { const G = [], N = lo ? 8 : 16; for (let i = 0; i <= N; i++) { const a = i / N * PI, z = w * C.wz - cos(a) * C.wr, y = max(C.sill, C.wy + sin(a) * C.wr), x = carX(y, z); G.push([[s * (x + .008), y + .012, z], [s * (x + .006), y - .006, z], [s * (x - .05), y - .002, z]]) }
-      { const [V, T] = sheet(G); creased(m, V, T, R, P) } { const [V, T] = sheet(G.map(g => [g[2], [s * .52, g[2][1], g[2][2]]])); creased(m, V, T, 24, {ao: () => .5}) }
-      { const V = [[s * .52, C.wy, w * C.wz]], T = []; G.forEach((g, i) => { V.push([s * .52, g[2][1], g[2][2]]); if (i) T.push([0, i, i + 1]) }); creased(m, V, T, 24, {ao: () => .4}) } }
-    { const [V, T] = sheet(zs.filter(z => carArch(z) < .4).map(z => [mir([side(z)[0]], s)[0], [s * .55, C.sill + .02, z], [0, C.sill + .02, z]])); for (let i = T.length - 1; i >= 0; i--) if (T[i].some(a => T[i].some(b => abs(V[a][2] - V[b][2]) > .3))) T.splice(i, 1); creased(m, V, T, 24, {ao: () => .5}) }
-    /* posts, roof rail */
-    for (const [a, b, l, t] of CARP) post(m, mir([a], s)[0], mir([b], s)[0], l, t, R, P);
-    m.tube([[s * .575, 1.362, .30], [s * .612, 1.372, .05], [s * .618, 1.375, -.35], [s * .60, 1.372, -.7], [s * .575, 1.355, -.97]], [.016, .016, .016, .016, .016], 6, R, {ur: .3});
-    /* what is left of the glass: shards in the corners of the frames */
-    const shard = (a, b, c) => { const n = norm(cross(sub(b, a), sub(c, a))), k = m.n; for (const p of [a, b, c]) m.vt(p, n, p[0], p[1], 1, 0, 22); m.i.push(k, k + 1, k + 2) };
-    if (!lo) for (const [A, B, Z0, Z1] of [[[.79, .925], [.70, 1.15], -1.05, -.32], [[.82, .925], [.74, 1.12], -.2, .66]]) if (s < 0 || Z0 < -1) for (let i = 0; i < 9; i++) { const z = lerp(Z0, Z1, i / 9), d = (Z1 - Z0) / 9, k = r() < .3 ? .03 : .06 + r() * r() * .9; shard([s * A[0], A[1], z], [s * A[0], A[1], z + d], [s * lerp(A[0], B[0], k), lerp(A[1], B[1], k), z + d * r()]) }
-    if (!lo) for (let i = 0; i < 8; i++) { const x = i / 8 * .74, d = .74 / 8, k = r() < .35 ? .02 : .04 + r() * r() * .6; shard([s * x, .955, .775], [s * (x + d), .95, .775], [s * (x + d * r()) * .92, lerp(.955, 1.33, k), lerp(.775, .32, k)]) }
-    /* seams of doors, bonnet and boot: thin dark lines pressed into the skin */
-    const line = (pts, w = .0045) => { const G = pts.map((p, i) => { const d = norm(sub(pts[min(pts.length - 1, i + 1)], pts[max(0, i - 1)])), n = abs(p[1] - carTop(p[2])) < .05 && p[3] ? [0, 1, 0] : [s, 0, 0], c = norm(cross(d, n)), q = madd(p, n, .0025); return [madd(q, c, w), madd(q, c, -w)] }), [V, T] = sheet(G); creased(m, V, T, 24, {}) };
-    const down = z => { const a = []; for (let i = 0; i <= 10; i++) { const y = lerp(.32, C.belt - .01, i / 10); a.push([s * carX(y, z), y, z]) } return a };
-    if (!lo) { for (const z of [C.door[1], C.door[0], -1.0]) if (s < 0 || z < C.door[0]) line(down(z)); line(zs.filter(z => z <= C.door[1] + .001 && z > -.97 && !(inD(z) && z > C.door[0])).map(z => [s * carX(.315, z), .315, z]));
-      for (const [a, b] of [[C.cab1 + .02, 2.12], [-2.14, C.cab0 - .06]]) line(zs.filter(z => z >= a && z <= b).map(z => [s * .70, carTop(z) + .035 * (1 - (.70 / (carW(z) - .05)) ** 2) * (z > 0 ? 1 : .6), z, 1])) }
-    /* handles, a strip of chrome along the crease, the mirror on the driver's side */
-    for (const z of s < 0 ? [-.12, -.9] : [-.9]) box(m, [s * (carX(.78, z) + .012), .78, z], [.009, .011, .06], I3, 20);
-    { const Z = zs.filter(z => abs(z) < 2.05 && !(inD(z) && z > C.door[0] + .001 && z < C.door[1] - .001) && carArch(z) < .6); let g = []; const go = () => { if (g.length > 1) { const [V, T] = sheet(g); creased(m, V, T, 20, {out: 1}) } g = [] }; let pz = null; for (const z of Z) { if (pz != null && (z - pz > .3)) go(); pz = z; const x = s * (carX(.62, z) + .006); g.push([[x, .632, z], [x, .608, z]]) } go() }
-    /* lamps: round ones in front in a bezel (one is broken), an orange light under each, red ones behind */
-    m.tube([[s * .66, .665, 2.12], [s * .66, .665, 2.245]], [.105, .098], 18, 20, {ur: 1}); { const S = lo ? 10 : 18, k = m.n, br = s < 0; m.vt([s * .66, .665, br ? 2.17 : 2.262], [0, 0, 1], .5, .5, 1, 0, br ? 24 : 25); for (let i = 0; i <= S; i++) { const a = i / S * TAU; m.vt([s * .66 + cos(a) * .092, .665 + sin(a) * .092, br ? 2.18 : 2.238], norm([cos(a) * .4, sin(a) * .4, 1]), cos(a), sin(a), 1, 0, br ? 24 : 25); if (i) m.i.push(k, k + i, k + i + 1) } }
-    box(m, [s * .70, .535, 2.225], [.09, .024, .012], I3, 30); box(m, [s * .66, .66, -2.222], [.13, .055, .014], I3, 30); box(m, [s * .66, .66, -2.226], [.14, .065, .01], I3, 20);
-  }
-  /* the roof, crowned, with its lining */
-  for (const [dy, lay, o] of [[0, R, P], [-.03, 24, {ao: () => .7, out: -1}]]) { const G = [], N = lo ? 5 : 9, K = lo ? 6 : 12; for (let i = 0; i <= N; i++) { const t = i / N, z = lerp(C.rz0 - .03, C.rz1 + .04, t), W = C.rw + .02 * sin(t * PI); G.push(Array.from({length: K + 1}, (_, k) => { const x = (k / K * 2 - 1), e = max(abs(x) ** 6, abs(t * 2 - 1) ** 8); return [x * W, C.roof + dy + .03 * (1 - x * x) * sin(clamp(t, .08, .92) * PI) - .028 * e, z] })) } const [V, T] = sheet(G); creased(m, V, T, lay, {...o, cos: .5}) }
-  for (const [z, y] of [[.30, 1.362], [-.97, 1.355]]) m.tube([[-.575, y, z], [0, y + .022, z + (z > 0 ? .02 : -.02)], [.575, y, z]], [.016, .016, .016], 6, R, {ur: .3});
-  /* grille, number plates, bumpers (the front one has come down on one side) */
-  box(m, [0, .665, 2.214], [.52, .085, .012], I3, 24); for (let i = 0; i < 6; i++) box(m, [0, .60 + i * .026, 2.232], [.52, .004, .008], I3, 20); for (const x of [-.52, 0, .52]) box(m, [x, .665, 2.234], [.006, .088, .01], I3, 20);
-  box(m, [.05, .43, 2.325], [.15, .05, .004], rotYXZ(0, 0, .12), 23); box(m, [0, .63, -2.232], [.15, .05, .004], I3, 23);
-  for (const e of [-1, 1]) { const G = []; for (let i = 0; i <= 18; i++) { const t = i / 18 * 2 - 1, x = t * .93, q = abs(t) > .86 ? (abs(t) - .86) / .14 : 0, z = e * (2.31 - .19 * q * q), y = .455 - (e > 0 ? .055 * (t + 1) * .5 : 0); G.push([[x, y + .055, z - e * .05], [x, y + .05, z], [x, y + .012, z + e * .018], [x, y - .012, z + e * .018], [x, y - .05, z], [x, y - .055, z - e * .05]]) } const [V, T] = sheet(G); creased(m, V, T, 20, {cos: .8, out: 1}) }
-  /* inside: two seats in front, a bench behind, the dash with its wheel */
-  const cloth = (S, lay = 30) => loft(m, S.map(q => q), lay, {n: lo ? 10 : 16, us: 1});
-  const seat = (x, hw, z, bk) => { const a = m.n; cloth([[z - .22, .61, hw * .9, .05, 4], [z - .18, .62, hw, .09, 4], [z + .12, .63, hw, .09, 4], [z + .23, .625, hw * .94, .06, 4]]);
-    for (let i = a; i < m.n; i++) m.v[i * 12] += x; const b = m.n; cloth([[0, 0, hw * .92, .05, 4], [.04, 0, hw, .065, 4], [.36, .0, hw * .96, .06, 4], [.42, 0, hw * .8, .035, 3]]);
-    /* the back: the same cushion stood up and leaned */ for (let i = b; i < m.n; i++) { const v = m.v, o = i * 12, Y = v[o + 1], Z = v[o + 2], ny = v[o + 4], nz = v[o + 5], l = .17; v[o] += x; v[o + 1] = .64 + Z * cos(l) + Y * sin(l); v[o + 2] = bk - Z * sin(l) + Y; v[o + 4] = nz; v[o + 5] = ny } };
-  seat(-.33, .23, .05, -.22); seat(.33, .23, .05, -.22); seat(0, .60, -.76, -1.0);
-  loft(m, [[.60, .84, .74, .035, 4], [.64, .84, .76, .075, 4], [.79, .86, .78, .075, 4]], 24, {n: 16});
-  { const c = [.34, .87, .47], q = [], N = lo ? 12 : 22; for (let i = 0; i <= N; i++) { const a = i / N * TAU; q.push([c[0] + cos(a) * .185, c[1] + sin(a) * .185 * .9, c[2] + sin(a) * .185 * .43]) } m.tube(q, q.map(() => .0115), 6, 24, {ur: 1}); m.tube([c, [.34, .78, .66]], [.022, .026], 7, 24, {ur: 1}); for (const s of [-1, 1]) m.tube([c, [c[0] + s * .18, c[1], c[2]]], [.012, .009], 5, 24, {ur: 1}) }
-  /* the driver's door, hanging open on its hinges, a little down at the end */
-  { const h = [carX(.6, C.door[1]), C.door[1]], A = 1.12, ca = cos(A), sa = sin(A), put = p => { const x = p[0] - h[0], z = p[2] - h[1]; return [h[0] + .02 + x * ca - z * sa, p[1] - .02 * (-z), h[1] + x * sa + z * ca] };
-    const Z = zs.filter(z => z >= C.door[0] - 1e-6 && z <= C.door[1] + 1e-6), G = Z.map(z => side(z, .31, C.belt)), IN = Z.map(z => [[carX(.9, z) - .012, .905, z], [carX(.9, z) - .07, .90, z], [.835, .6, z], [.835, .315, z], [carX(.31, z) - .004, .31, z]]);
-    { const [V, T] = sheet(G.map(q => q.map(put))); creased(m, V, T, R, {...P, out: 0}) } { const [V, T] = sheet(IN.map(q => q.map(put))); creased(m, V, T, 24, {ao: () => .8}) }
-    for (const k of [0, Z.length - 1]) { const [V, T] = sheet([G[k].map(put), G[k].map(p => put([.835, p[1], p[2]]))]); creased(m, V, T, R, P) }
-    const a = [.835, .91, C.door[0] + .02], b = [.63, 1.35, C.door[0] - .0], c = [.60, 1.345, .30], d = [.77, .915, .70]; m.tube([a, b, c, d].map(put), [.013, .013, .013, .013], 6, R, {ur: .3});
-    box(m, put([carX(.78, -.12) + .012, .78, -.12]), [.009, .011, .06], rotYXZ(-A, 0, 0), 20); const M = put([.90, .99, .56]); m.tube([put([.84, .93, .58]), M], [.008, .008], 5, 20); box(m, M, [.012, .045, .075], rotYXZ(-A + 1.4, 0, 0), 20) }
-  /* wheels: worn tyres (the right front one is flat) on steel rims with a cap */
-  for (const s of [-1, 1]) for (const z of [C.wz, -C.wz]) { const flat = s > 0 && z > 0 ? .055 : 0, y = .33 - flat, S = lo ? 14 : 26, ring = (rr, x, lay) => { const b = m.n; for (let i = 0; i <= S; i++) { const a = i / S * TAU; let Y = y + sin(a) * rr; if (rr > .28 && Y < .02) Y = .02; m.vt([s * x, Y, z + cos(a) * rr], norm([x > .8 ? s * .5 : -s * .5, sin(a), cos(a)]), i / S * 4, x * 4, 1, 0, lay) } return b },
-      Q = [[.0, .848, 20], [.05, .846, 20], [.075, .825, 20], [.11, .822, 20], [.15, .80, 20], [.185, .81, 20], [.20, .846, 20], [.212, .848, 20], [.215, .84, 24], [.25, .868, 24], [.30, .868, 24], [.325, .845, 24], [.332, .82, 24], [.332, .70, 24], [.30, .66, 24]], K = Q.map(q => ring(...q));
-    for (let k = 0; k < K.length - 1; k++) for (let i = 0; i < S; i++) { const a = K[k] + i, b = K[k + 1] + i; m.i.push(a, b, a + 1, a + 1, b, b + 1) } }
-  return m;
-}
 /* Characters: sculpted from distance fields, skinned, then driven by foot-planting IK (no canned walk cycle) */
 const BN=48,MK=1.42;/* bones: the 18 below, then 15 finger bones per hand (18..32 left, 33..47 right) *//* monster is sculpted at 2.45 m and lives at 1.42x: about twice a person */
 /* people's joints: placeholders until the baked body (assets/models/human.bin) replaces them at boot */
@@ -3149,7 +3005,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   /* skidding down ground too steep to stand on (42b-ground e.sv): the feet stop stepping and slide with the body, which sits back into it */const svl=e.sv?hypot(e.sv[0],e.sv[1]):0;this.skd=damp(this.skd||0,!M&&e.state=='ok'&&!air&&!tree&&dw<.3&&!held&&svl>(this.skd>.5?.6:1)?1:0,6,dt);
   /* gait */
   const f=(M?.72*pow(max(sp,.5)/1.8,sp>1.8?.65:.5):1.07*pow(max(sp,.5)/1.4,.36)),duty=M?lerp(.6,.33,smooth(3,7,sp)):lerp(.63,.35,smooth(2.2,4.6,sp)),mv=v>.2&&!air&&!tree&&dw<.3&&!held&&!(this.skd>.5);if(mv){/* a planted foot the body has carried past the reach of the leg (setting off at a run, speeding up) brings the next step on sooner: the stride quickens rather than the leg being pulled out straight and the foot then whipped forward in a frame or two */let bo=0;if(v>.5){for(let i=0;i<2;i++){const F=this.ft[i],ph2=frac(this.ph+i*(M?lerp(.5,.14,qr):.5));if(F.s>=0||F.air||ph2>=duty)continue;bo=max(bo,smooth(.7,1.05,this.behind(F,e,x,y,z,v)))}}this.ph=frac(this.ph+dt*f*(1+2.2*bo))}const ph=this.ph;
-  const side=(M?.25:.095)*(1-.45*smooth(1,5,sp));const lyg=!M&&(e.prone||e.state=='crawl');const gy=(a,b)=>{if(!lyg)return G(a,b,y+.5);/* (lying under a table the ground is under it, not its top: 42d-lying) */collide.low=LIEH;const h=G(a,b,y+.1);collide.low=null;return h};
+  const side=(M?.25:.095)*(1-.45*smooth(1,5,sp));const gy=(a,b)=>G(a,b,y+.5);
   const lift=(M?.22:.075)+(M?.28:.2)*smooth(2,6,sp)+(WA?WA.lift:0);let minHip=9;
   for(let i=0;i<2;i++){const F=this.ft[i],sg=i?-1:1,ph2=frac(ph+i*(M?lerp(.5,.14,qr):.5));const home=[x+lf[0]*side*sg+fw[0]*(M?.02:.03),0,z+lf[2]*side*sg+fw[2]*(M?.02:.03)];F.pit0=F.pit;
    /* in the air the legs take their own pose (below); the feet are not teleported, and on landing each foot is planted where it came down */
@@ -3338,7 +3194,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     if(dw>0){const by=e.deadDir??1,k2=crawl||e.state=='down'?.3+.24*sin(cw+(i?0:PI)):i?.55:.1,g=[sh[0]+fw[0]*by*k2+lf[0]*sg*(crawl?.2:.36),0,sh[2]+fw[2]*by*k2+lf[2]*sg*(crawl?.2:.36)];g[1]=gy(g[0],g[2])+.05+(crawl?.1*max(0,cos(cw+(i?0:PI))):0);t=mix3(t,g,dw);pole=mix3(pole,[lf[0]*sg,.6,lf[2]*sg],dw);if(grip)grip=norm(mix3(grip,fw,dw))}
     if(LB){const q=this.lowArm(e,i,LB,sh,fw,lf,gy,t0_,p0_);t=q.t;pole=q.pole;if(grip)grip=norm(mix3(grip,fw,LB.kneel))}}
    if(WA){const q=WA.arm(this,e,i,sg,sh,t,pole,grip,CR,M?null:(e.hold||[])[i],fw,lf,c),k=!M&&this.rpI==i?this.rpK||0:0;/* (the hand on a rope keeps its hold: 88b) */t=k?mix3(q[0],t,k):q[0];pole=k?mix3(q[1],pole,k):q[1];if(k<.5)grip=q[2]}
-   /* arms have mass: a change of mind never teleports a hand */{const o=sub(t,sh),l=[o[0]*lf[0]+o[2]*lf[2],o[1],o[0]*fw[0]+o[2]*fw[2]];const K=this.ha||(this.ha=[null,null]);const fr=M?1-qd:e.fpv&&(((e.hold||[])[i]||0).r=='light'||e.act||e.use)?0:e.fpv&&this.cy&&this.cy.k>0?1-smooth(0,1,this.cy.k):LB?1-LB.kneel:1-(!M&&this.rpI==i?smooth(.4,.9,this.rpK||0):0)/* (a hand on a rope stays where it holds, it does not trail behind) */;if(!K[i]||tele||fr<.02)K[i]=l;else{const r=M?(this.anSw>0?9:this.trSw>0?7:24):a.n?30:17;K[i]=K[i].map((q,j)=>lerp(l[j],damp(q,l[j],r,dt),fr))}const h=K[i];t=add(sh,[lf[0]*h[0]+fw[0]*h[2],h[1],lf[2]*h[0]+fw[2]*h[2]])}
+   /* arms have mass: a change of mind never teleports a hand */{const o=sub(t,sh),l=[o[0]*lf[0]+o[2]*lf[2],o[1],o[0]*fw[0]+o[2]*fw[2]];const K=this.ha||(this.ha=[null,null]);const fr=M?1-qd:e.fpv&&(((e.hold||[])[i]||0).r=='light'||e.act||e.use)?0:e.fpv&&this.cy&&this.cy.k>0?1-smooth(0,1,this.cy.k):LB?1-LB.kneel:1;if(!K[i]||tele||fr<.02)K[i]=l;else{const r=M?(this.anSw>0?9:this.trSw>0?7:24):a.n?30:17;K[i]=K[i].map((q,j)=>lerp(l[j],damp(q,l[j],r,dt),fr))}const h=K[i];t=add(sh,[lf[0]*h[0]+fw[0]*h[2],h[1],lf[2]*h[0]+fw[2]*h[2]])}
    /* and no hand ever jumps (a knuckle hand re-planting, an arm pose switching): only real pops are taken up, a swing keeps its speed */t=this.absorb('ha'+i,t,dt,tele||!(e.state=='ok'||M),.1);
    if(!tree&&!(e.use||e.act)&&!e.fpv){/* the creature's hands stop at the bark along their reach (46c trunkStop), never flick round a trunk */if(M){/* the stop eases in and out over a few frames: a wrist that meets the bark at a gallop does not jerk the arm (clearOf keeps it out of the wood meanwhile) */const C=sub(trunkStop(add(e.pos,[0,1.5/this.k,0]),t,this.k,.10),t),S=this.tsC||(this.tsC=[[0,0,0],[0,0,0]]);S[i]=tele?C:mix3(C,S[i],exp(-30*dt));t=add(t,S[i])}t=clearOf([...t],M?.10:.05,this.k)}/* what the bark did to the reach is taken up the same way: a leap that glances off a trunk at speed moves the hand there over a few frames, never in one (46c monFlop) */if(M&&!tree)t=this.absorb('hs'+i,t,dt,tele||!(e.state=='ok'||e.state=='down'),.08);/* and the creature's hands have weight in the air: out of a blow (and not on a trunk, holding someone or knuckle-walking, where a hand is planted) a hand speeds up and slows down over a few frames instead of starting or stopping dead, so a leap that glances off a trunk never snaps an elbow (a critically damped follow, eased in and out; otherwise it only tracks the hand, keeping its speed for later) */if(M){const SP=this.wsp||(this.wsp=[null,null]),rel=sub(t,sh),fr=!e.ground&&!e.anim&&!tree&&this.trK<.01&&e.state=='ok';if(i==0)this.wspK=damp(this.wspK||0,fr?1:0,fr?14:8,dt);const K=this.wspK;let q=SP[i];if(!q||tele||!(dt>0))q=SP[i]={p:rel,v:[0,0,0]};else if(K<.01){q.v=mul(sub(rel,q.p),1/dt);q.p=rel}else{/* implicit step: steady at any frame rate */const w=28,D=1+2*w*dt+w*w*dt*dt;for(let j=0;j<3;j++){q.v[j]=(q.v[j]+w*w*(rel[j]-q.p[j])*dt)/D;q.p[j]+=q.v[j]*dt}t=add(sh,mix3(rel,q.p,K))}}/* the creature's claws meet a wall, they never pass through it (46c wallStop): last, so nothing eased above carries a hand into the boards */if(M&&!tree)t=wallStop(add(e.pos,[0,1.5/this.k,0]),t,this.k);
    /* the creature's elbows never flip over in a frame: onto and off a trunk they swing round to their new side at a limited rate (as its knees do); otherwise (taking someone into its hands, a blow) the way an elbow points turns over a moment */if(M){const PL=this.plA||(this.plA=[null,null]);if(tree||this.trK>.01){pole=this.kneeTurn(i+2,sh,t,pole,dt,tele);PL[i]=norm(pole)}else{/* both fists or a club over its head and down: the elbows stand out to the sides, square to the swing, so they never cross in front of its face */if(a.n=='smash'||a.n=='slam'||a.n=='mthrow'||a.n=='bash'&&(e.carryBig||i==1))pole=[lf[0]*sg,-.3,lf[2]*sg];const pn=norm(pole);if(!PL[i]||tele)PL[i]=pn;else{const q=mix3(pn,PL[i],exp(-24*dt));PL[i]=len(q)>1e-3?norm(q):pn}pole=this.kneeTurn(i+2,sh,t,PL[i],dt,tele)/* (fists going up over its head: the elbow swings round, it does not jump across) */}}
@@ -3435,9 +3291,7 @@ Rig.prototype.lowBody = function (e, dt, v, x, z, fw, lf, gy, crawl) {
   const g = gy(x, z), kneel = smooth(0, .45, u), flat = smooth(.45, 1, u);
   const hipH = lerp(lerp(this.J.pel[1] * .98, .54, kneel), .14, flat);
   /* a body on its forearms: the chest is propped a little above the hips */
-  /* (under a bed or a table: pressed flat, the head down) */
-  { const K = this.k || 1 /* (the pose is reckoned in the person's own size) */, f = q => underAt((x + fw[0] * q) * K, e.pos[1] * K, (z + fw[2] * q) * K, .2); this.ndK = damp(this.ndK || 0, flat > .6 && (f(.95) || f(.5) || f(0)) ? 1 : 0, 6, dt) }
-  const pitch = lerp(lerp(0, .55, kneel), PI / 2 - lerp(.2, .04, this.ndK), flat);
+  const pitch = lerp(lerp(0, .55, kneel), PI / 2 - .2, flat);
   /* the pull: weight rolls onto the side whose arm is pulling, the hips shift toward the leg that pushes */
   const s = sin(ph * TAU), c = cos(ph * TAU);
   const roll = flat * m * .11 * s, sway = flat * m * .035 * s, surge = flat * m * .015 * c;
@@ -4289,8 +4143,7 @@ const HANG_OFF = [0, 0, 0, 0];
 function hangGround(r) {
   const W = r.w, p = W && W.pel, G = r.gnd; if (!p || !G) return HANG_OFF;
   const c = r._gr; if (c && abs(c.x - p[0]) + abs(c.z - p[2]) + abs(c.y - p[1]) < .03) return c.v;
-  /* (lying under a bed, the cloak lies on the floor with them, not on the mattress: 42d-lying) */
-  const lo = !r.mon && (r.lowU || 0) > .4, at = (x, z) => { collide.low = lo ? LIEH : null; const h = G(x, z, p[1] + (lo ? -.05 : .4)); collide.low = null; return h }, y = at(p[0], p[2]), e = .35, gx = clamp((at(p[0] + e, p[2]) - at(p[0] - e, p[2])) / (2 * e), -.8, .8), gz = clamp((at(p[0], p[2] + e) - at(p[0], p[2] - e)) / (2 * e), -.8, .8);
+  const at = (x, z) => G(x, z, p[1] + .4), y = at(p[0], p[2]), e = .35, gx = clamp((at(p[0] + e, p[2]) - at(p[0] - e, p[2])) / (2 * e), -.8, .8), gz = clamp((at(p[0], p[2] + e) - at(p[0], p[2] - e)) / (2 * e), -.8, .8);
   r._gr = {x: p[0], y: p[1], z: p[2], v: [gx, 1, gz, y - gx * p[0] - gz * p[2]]}; return r._gr.v;
 }
 /* Kit: everything a person wears on the head and neck that is not painted on the body by the shader
@@ -8059,9 +7912,9 @@ const logGap=(l,x,z,u)=>u>terrainH(x,z)+.1;
 /* highest walkable surface; y = feet height (roofs and tops only count when you are above them) */
 function surf(x,z,y){let h=terrainH(x,z),kind='earth';solids(x,z,4,c=>{for(const r of c.rocks){const dx=x-r.x,dz=z-r.z;if(dx*dx+dz*dz>max(r.k[0],r.k[2])**2)continue;const u=(dx*r.c-dz*r.s)/r.k[0],w=(dx*r.s+dz*r.c)/r.k[2],q=u*u+w*w;if(r.st){if(q<1.1){const t=r.y+r.k[1]*.93;if(t>h){h=t;kind='wood'}}continue}if(q<.93){const t=r.y+r.k[1]*.93*sqrt(1-q/.93*.96);if(t>h){h=t;kind='rock'}}}
   for(const l of c.clogs||c.logs){const dx=l.b[0]-l.a[0],dz=l.b[2]-l.a[2],t=((x-l.a[0])*dx+(z-l.a[2])*dz)/(l.l*l.l);if(t<0||t>1)continue;const d=hypot(x-l.a[0]-dx*t,z-l.a[2]-dz*t),R=l.r*(1-.25*t);if(d<R){const m=lerp(l.a[1],l.b[1],t),q=m+sqrt(R*R-d*d);/* (a body lying under a log is not on it: surf.und, 41-ragdoll logsOver) */if(surf.und!=null&&m>y+surf.und&&logGap(l,x,z,m-R))continue;if(q>h){h=q;kind='wood'}}}});
- const s=structAt(x,z);if(s){const[u,w]=toLoc(s,x,z);if(s.t=='wreck'){const c=carStand(u,w,carThing&&y<s.h+1.55),t=s.h+c;if(c!=null&&t>h){h=t;kind='metal'}}
-  const H_=HOUSE[s.t];if(H_&&abs(u)<H_.w+.25&&abs(w)<H_.l+.25){const t=s.h+H_.top-(H_.top-H_.h)*abs(u)/H_.w+.08;if(y>t-.7&&t>h){h=t;kind='wood'}if(s.t=='cabin'){if(s.h+.04>h){h=s.h+.04;kind='wood'}}for(const[t,x,z,X,Z,top,un]of BOXES)if(t==s.t&&top<1.3&&!(un&&(lowOf()<1?y<s.h+top-.12:y+lowOf()<s.h+un))&&abs(u-x)<X+.02&&abs(w-z)<Z+.02&&y>s.h+top-.32&&s.h+top>h){h=s.h+top;kind='wood'}}
-  if(s.t=='camp'&&carThing&&abs(u)<1.12&&abs(w)<1.22&&tentUp(s)){/* what is thrown at the tent slides off its cloth */const t=s.h+tentRoof(u);if(y>t-.3&&t>h)h=t}}
+ const s=structAt(x,z);if(s){const[u,w]=toLoc(s,x,z);if(s.t=='wreck'&&abs(u)<CAR.w&&abs(w)<CAR.l){const t=s.h+(abs(w+.28)<.95?1.4:.92);if(t>h){h=t;kind='metal'}}
+  const H_=HOUSE[s.t];if(H_&&abs(u)<H_.w+.25&&abs(w)<H_.l+.25){const t=s.h+H_.top-(H_.top-H_.h)*abs(u)/H_.w+.08;if(y>t-.7&&t>h){h=t;kind='wood'}if(s.t=='cabin'){if(s.h+.04>h){h=s.h+.04;kind='wood'}}for(const[t,x,z,X,Z,top]of BOXES)if(t==s.t&&top<1.3&&abs(u-x)<X+.02&&abs(w-z)<Z+.02&&y>s.h+top-.32&&s.h+top>h){h=s.h+top;kind='wood'}}
+  if(s.t=='camp'&&abs(u)<1.15&&abs(w)<1.25){const t=s.h+1.45-abs(u)*1.2;if(t>h){h=t}}}
  h=propSurf(x,z,y,h);if(propSurf.kind)kind=propSurf.kind;else if(kind=='earth'){const wl=waterAt(x,z);if(wl!=null&&wl>h)kind='water'}
  surf.kind=kind;return h}
 /* the walls as lines in the building's own frame; holes: [side, from z, to z] in the side walls. What is open to the eye is open to walk through (test-gaps) */
@@ -8070,25 +7923,25 @@ const segOf=(B,holes=[])=>{const S=[[-B.w,-B.l,B.w,-B.l],[-B.w,B.l,-B.door,B.l],
 /* horizontal collision: slide around trunks, walls, posts */
 /* young trees in the undergrowth are small, but they are still in the way */
 function sapsNear(x,z,f){const a=floor(x/TL),b=floor(z/TL);for(const i of x-a*TL<.7?[a,a-1]:a*TL+TL-x<.7?[a,a+1]:[a])for(const j of z-b*TL<.7?[b,b-1]:b*TL+TL-z<.7?[b,b+1]:[b]){const t=tile(i,j);if(!t.sap)t.sap=t.o.filter(o=>o[0]==5||o[0]==8);for(const o of t.sap)f(o)}}
-const BOXES=[['wreck',0,0,CAR.w,CAR.l,.92],['wreck',1.13,.60,.2,.1,.95],['wreck',1.5,.43,.2,.1,.95],/* (its open door) */['lamp',1.65,.2,.24,.85,.85],
+const BOXES=[['wreck',0,0,CAR.w,CAR.l,.92],['lamp',1.65,.2,.24,.85,.85],['camp',0,0,1.05,1.2,1.2],
  /* what stands in the barn and the cabin (02-meshes draws it): the posts that hold up the roof, table and hay; bed, table, stool, stove
-    and its pipe. [building, x, z, half width, half length, top, room under it if any]. You stop at them; what is low enough can be jumped onto (surf) */
- ...[-4.48,0,4.48].flatMap(x=>[-6.45,0,6.45].filter(z=>x||z<1).map(z=>['barn',x,z,.11,.11,3.3])),['barn',2.9,-3.6,.8,1.6,.5,.4],...BARN_HAY.map(([x,y,z])=>['barn',x,z,.54,.42,y+.27]),
- ['cabin',1.75,-2.2,.72,.95,.66,.42],['cabin',-1.8,-1.2,.55,.85,.75,.66],['cabin',-1.2,.4,.18,.18,.42],['cabin',2.2,1.9,.27,.27,1.1],['cabin',2.2,1.9,.1,.1,4]];
+    and its pipe. [building, x, z, half width, half length, top]. You stop at them; what is low enough can be jumped onto (surf) */
+ ...[-4.48,0,4.48].flatMap(x=>[-6.45,0,6.45].filter(z=>x||z<1).map(z=>['barn',x,z,.11,.11,3.3])),['barn',2.9,-3.6,.8,1.6,.5],...BARN_HAY.map(([x,y,z])=>['barn',x,z,.54,.42,y+.27]),
+ ['cabin',1.75,-2.2,.72,.95,.52],['cabin',-1.8,-1.2,.55,.85,.75],['cabin',-1.2,.4,.18,.18,.42],['cabin',2.2,1.9,.27,.27,1.1],['cabin',2.2,1.9,.1,.1,4]];
 /* the same test for a hand, a foot or a fallen body, in the creature's own scale */
 /* (only a real push is written back: p*k/k is not always p to the last bit, and a ragdoll reads any change as a collision that eats its speed) */
-const clearOf=(p,r,k)=>{const l0=collide.low;collide.low=r*k;const w=collide([p[0]*k,p[1]*k,p[2]*k],r*k);collide.low=l0;const x=w[0]/k,z=w[2]/k;if(abs(x-p[0])>1e-7||abs(z-p[2])>1e-7){p[0]=x;p[2]=z}return p};
+const clearOf=(p,r,k)=>{const w=collide([p[0]*k,p[1]*k,p[2]*k],r*k),x=w[0]/k,z=w[2]/k;if(abs(x-p[0])>1e-7||abs(z-p[2])>1e-7){p[0]=x;p[2]=z}return p};
 function collide(p,rad){collide.n=null;if(rad<.5&&rad>.2)sapsNear(p[0],p[2],o=>{const dx=p[0]-o[1],dz=p[2]-o[3],d=hypot(dx,dz),R=.05+o[4]*.2+rad*.6;if(d<R&&d>1e-4&&p[1]<o[2]+2){p[0]=o[1]+dx/d*R;p[2]=o[3]+dz/d*R;collide.n=[dx/d,dz/d];collide.thin=1}});treesNear(p[0],p[2],t=>{if(p[1]>t.y+t.H*.6)return;const dx=p[0]-t.x,dz=p[2]-t.z,d=hypot(dx,dz),R=t.r*1.05+rad;if(d<R&&d>1e-4){p[0]=t.x+dx/d*R;p[2]=t.z+dz/d*R;collide.n=[dx/d,dz/d];collide.thin=t.r<.13}});
  const s=structAt(p[0],p[2]);if(s){let[u,w]=toLoc(s,p[0],p[2]),ch=0;if(SEG[s.t]&&p[1]<s.h+HOUSE[s.t].h-.4)for(const[a,b,c,d]of SEG[s.t]){const X=c-a,Z=d-b,t=clamp(((u-a)*X+(w-b)*Z)/(X*X+Z*Z)),e=u-a-X*t,f=w-b-Z*t,D=hypot(e,f),th=s.t=='cabin'?.15:.06,R=th+(t>0&&t<1||abs(a+X*t)>HOUSE[s.t].w-.01&&abs(b+Z*t)>HOUSE[s.t].l-.01?rad:/* the edge of a doorway or a hole: shoulders turn, and only the body itself has to clear it (a door more than a metre wide let you through in its middle third) */rad>.35?rad*.78:min(rad,.2));if(D<R&&D>1e-4){u+=e/D*(R-D);w+=f/D*(R-D);ch=1}}
-  if(s.t=='lamp'){const D=hypot(u,w),R=rad+.12;if(D<R&&D>1e-4){u*=R/D;w*=R/D;ch=1}}/* solid boxes: you stop at their sides unless you are already up on them */for(const[t,x,z,X,Z,top,un]of BOXES)if(t==s.t&&p[1]<s.h+top-.3&&!(carThing&&t=='wreck')&&!(un&&p[1]+lowOf()<s.h+un+(lowOf()<1?.04:0))){const a=u-x,b=w-z,r=min(rad,.45),px=X+r-abs(a),pz=Z+r-abs(b);if(px>0&&pz>0){if(px<pz)u+=(a<0?-1:1)*px;else w+=(b<0?-1:1)*pz;ch=1}}if(ch){const q=toW(s,u,w),x=q[0]-p[0],z=q[1]-p[2],d=hypot(x,z);if(d>1e-4){collide.n=[x/d,z/d];collide.thin=0}p[0]=q[0];p[2]=q[1]}}
+  if(s.t=='lamp'){const D=hypot(u,w),R=rad+.12;if(D<R&&D>1e-4){u*=R/D;w*=R/D;ch=1}}/* solid boxes: you stop at their sides unless you are already up on them */for(const[t,x,z,X,Z,top]of BOXES)if(t==s.t&&p[1]<s.h+top-.3){const a=u-x,b=w-z,r=min(rad,.45),px=X+r-abs(a),pz=Z+r-abs(b);if(px>0&&pz>0){if(px<pz)u+=(a<0?-1:1)*px;else w+=(b<0?-1:1)*pz;ch=1}}if(ch){const q=toW(s,u,w),x=q[0]-p[0],z=q[1]-p[2],d=hypot(x,z);if(d>1e-4){collide.n=[x/d,z/d];collide.thin=0}p[0]=q[0];p[2]=q[1]}}
  propCollide(p,rad,collide);
  /* past the rim there is only the drop; this bound is far out over the chasm */const D_=hypot(p[0],p[2]),M_=WORLD_R+90;if(D_>M_){p[0]*=M_/D_;p[2]*=M_/D_}return p}
 function rayTree(a,b,rad=0){/* is the line blocked by a trunk / wall / hill */const D=dist(a,b),n=ceil(D/2.6);let hit=null,ht=1;for(let i=0;i<=n;i++){const t=i/n,p=mix3(a,b,t);if(terrainH(p[0],p[2])>p[1]+.1)return{t,hill:1};if(i&&i<n&&propHit(p,0))return{t,prop:1};treesNear(p[0],p[2],q=>{const dx=b[0]-a[0],dz=b[2]-a[2],L2=dx*dx+dz*dz||1,u=clamp(((q.x-a[0])*dx+(q.z-a[2])*dz)/L2);if(hypot(a[0]+dx*u-q.x,a[2]+dz*u-q.z)<q.r+rad&&u<ht&&u>.02&&u<.98){ht=u;hit={t:u,tree:q}}});if(hit)return hit}return null}
 /* camera sweep: how far can a small ball travel from a to b before it touches anything solid? (sweep.thru: logs do not count) */
-function sweep(a,b,rad){const D=dist(a,b);if(D<.02)return 1;const n=max(2,ceil(D/.14));let pu=null,pw=0,pr=null,py=a[1];/* (from inside the tent its cloth is no wall to the eye that is in there) */const rA=structAt(a[0],a[2]),inT=sweep.cloth||rA&&rA.t=='camp'&&(q=>abs(q[0])<1.1&&abs(q[1])<1.2&&a[1]-rA.h<tentRoof(q[0]))(toLoc(rA,a[0],a[2]));for(let i=0;i<=n;i++){const t=i/n,p=mix3(a,b,t);let hit=p[1]<terrainH(p[0],p[2])+rad*.8||propHit(p,rad);if(!hit)treesNear(p[0],p[2],q=>{const h=p[1]-q.y;if(h<q.H*.8&&hypot(p[0]-q.x,p[2]-q.z)<(h<1.2?q.r*(1+.45*(1-h/1.2)):trunkR(max(0,h),q.H,q.r))+rad)hit=true});
+function sweep(a,b,rad){const D=dist(a,b);if(D<.02)return 1;const n=max(2,ceil(D/.14));let pu=null,pw=0,pr=null,py=a[1];for(let i=0;i<=n;i++){const t=i/n,p=mix3(a,b,t);let hit=p[1]<terrainH(p[0],p[2])+rad*.8||propHit(p,rad);if(!hit)treesNear(p[0],p[2],q=>{const h=p[1]-q.y;if(h<q.H*.8&&hypot(p[0]-q.x,p[2]-q.z)<(h<1.2?q.r*(1+.45*(1-h/1.2)):trunkR(max(0,h),q.H,q.r))+rad)hit=true});
   if(!hit)solids(p[0],p[2],3.5,c=>{for(const r of c.rocks){const dx=p[0]-r.x,dz=p[2]-r.z,m=max(r.k[0],r.k[2])+rad;if(dx*dx+dz*dz>m*m)continue;const u=(dx*r.c-dz*r.s)/(r.k[0]+rad),w=(dx*r.s+dz*r.c)/(r.k[2]+rad),v=(p[1]-r.y)/(r.k[1]+rad);if(u*u+w*w+v*v<.96)hit=true}if(!sweep.thru)for(const l of c.clogs||c.logs){const dx=l.b[0]-l.a[0],dy=l.b[1]-l.a[1],dz=l.b[2]-l.a[2],q=clamp(((p[0]-l.a[0])*dx+(p[1]-l.a[1])*dy+(p[2]-l.a[2])*dz)/(dx*dx+dy*dy+dz*dz));if(hypot(p[0]-l.a[0]-dx*q,p[1]-l.a[1]-dy*q,p[2]-l.a[2]-dz*q)<l.r+rad)hit=true}});
-  const r=hit?null:structAt(p[0],p[2]);if(r){const[u,w]=toLoc(r,p[0],p[2]),y=p[1]-r.h,B=HOUSE[r.t];if(B){if(y<B.h+.1)for(const[x0,z0,x1,z1]of SEG[r.t]){const X=x1-x0,Z=z1-z0,q=clamp(((u-x0)*X+(w-z0)*Z)/(X*X+Z*Z));if(hypot(u-x0-X*q,w-z0-Z*q)<rad+(r.t=='cabin'?.16:.06))hit=true}for(const[t,x,z,X,Z,top,un]of BOXES)if(t==r.t&&abs(u-x)<X+rad&&abs(w-z)<Z+rad&&y<top+rad&&!(un&&y<un-rad*.5))hit=true;if(y>2.1&&y<B.h+.1&&abs(u)<B.door+.1&&abs(w-B.l)<rad+.1)hit=true;if(abs(u)<B.w+.4&&abs(w)<B.l+.45){const ry=B.top-(B.top-B.h)*abs(u)/B.w;if(abs(y-ry)<rad+.12)hit=true;if(y>B.h&&y<ry&&abs(abs(w)-B.l)<rad+.1)hit=true}}
-   if(r.t=='wreck'&&carIn(u,y,w,rad))hit=true;if(r.t=='lamp'&&(hypot(u,w)<.1+rad&&y<4.4||abs(u-1.65)<.25+rad&&abs(w-.2)<.9+rad&&y<.9+rad))hit=true;if(r.t=='camp'&&!inT&&abs(u)<1.15+rad&&abs(w)<1.25+rad&&y<tentRoof(u)+rad&&tentUp(r))hit=true}
+  const r=hit?null:structAt(p[0],p[2]);if(r){const[u,w]=toLoc(r,p[0],p[2]),y=p[1]-r.h,B=HOUSE[r.t];if(B){if(y<B.h+.1)for(const[x0,z0,x1,z1]of SEG[r.t]){const X=x1-x0,Z=z1-z0,q=clamp(((u-x0)*X+(w-z0)*Z)/(X*X+Z*Z));if(hypot(u-x0-X*q,w-z0-Z*q)<rad+(r.t=='cabin'?.16:.06))hit=true}for(const[t,x,z,X,Z,top]of BOXES)if(t==r.t&&abs(u-x)<X+rad&&abs(w-z)<Z+rad&&y<top+rad)hit=true;if(y>2.1&&y<B.h+.1&&abs(u)<B.door+.1&&abs(w-B.l)<rad+.1)hit=true;if(abs(u)<B.w+.4&&abs(w)<B.l+.45){const ry=B.top-(B.top-B.h)*abs(u)/B.w;if(abs(y-ry)<rad+.12)hit=true;if(y>B.h&&y<ry&&abs(abs(w)-B.l)<rad+.1)hit=true}}
+   if(r.t=='wreck'&&abs(u)<CAR.w+rad&&abs(w)<CAR.l+rad&&y<(abs(w+.28)<.95?1.45:.95)+rad)hit=true;if(r.t=='lamp'&&(hypot(u,w)<.1+rad&&y<4.4||abs(u-1.65)<.25+rad&&abs(w-.2)<.9+rad&&y<.9+rad))hit=true;if(r.t=='camp'&&abs(u)<1.2+rad&&abs(w)<1.3+rad&&y<1.5-abs(u)*1.2+rad)hit=true}
   if(hit)return max(0,(i-1)/n)}return 1}
 /* terrain meshes */
 const GI={};function gridIndex(n){if(GI[n])return GI[n];const a=[],w=n+3;for(let z=0;z<n+2;z++)for(let x=0;x<n+2;x++){const i=z*w+x;a.push(i,i+w,i+1,i+1,i+w,i+w+1)}const b=gl.createBuffer();gl.bindVertexArray(null);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(a),gl.STATIC_DRAW);return GI[n]={b,n:a.length}}
@@ -9408,8 +9261,8 @@ function picnicMesh() {
       board(m, [x, .02, s * .72], [x, .74, s * .05], .12, .05, P, [s, 0, 0], { ou: R() });    /* A-frame legs */
     }
   }
-  for (const x of [-.62, .62]) board(m, [x, .425, -.78], [x, .425, .78], .07, .05, P, [1, 0, 0], { ou: R() });
-  board(m, [-.62, .66, 0], [.62, .66, 0], .08, .05, P, [0, 0, 1]);
+  for (const x of [-.62, .62]) board(m, [x, .41, -.78], [x, .41, .78], .1, .05, P, [1, 0, 0], { ou: R() });
+  board(m, [-.62, .3, 0], [.62, .3, 0], .08, .05, P, [0, 0, 1]);
   return m;
 }
 function fenceMesh(broken) {
@@ -9449,18 +9302,13 @@ function fireMesh(lit) {
 function outhouseMesh() {
   const m = new Mesh(), R = rng(21), W = .62, D = .62, H = 2.25, P = L.PLANK;
   for (const s of [-1, 1]) {
-    for (let x = -W + .06; x < W; x += .125) if (s < 0 || abs(x) > .42) board(m, [x, 0, s * D], [x, H - (s > 0 ? 0 : .22) - (R() < .1 ? .1 : 0), s * D], .12, .022, P, [0, 0, s], { ou: R() });
+    for (let x = -W + .06; x < W; x += .125) board(m, [s * D * 0 + x, 0, s * D], [x, H - (s > 0 ? 0 : .22) - (R() < .1 ? .1 : 0), s * D], .12, .022, P, [0, 0, s], { ou: R() });
     for (let z = -D + .06; z < D; z += .125) board(m, [s * W, 0, z], [s * W, H - .11 - z * .18, z], .12, .022, P, [s, 0, 0], { ou: R() });
   }
-  /* the door stands open (go in, sit down), with its crescent moon; over it a lintel, inside the bench with its hole */
-  const dr = (x, y, z) => [-.44 - (z || 0) - x * .27, y, D + .03 + x * .96];
-  board(m, dr(.42, .05), dr(.42, 1.95), .06, .03, L.DEAD, [1, 0, .27]);
-  for (let i = 0; i < 7; i++) board(m, dr(.05 + i * .115, .06, .02), dr(.05 + i * .115, 1.92, .02), .11, .022, L.PAINT, [1, 0, .27], { ou: R() });
-  for (let i = 0; i < 9; i++) { const q = -1.1 + i * .27, b = q + .27; board(m, dr(.42 + cos(q) * .09, 1.62 + sin(q) * .09, .036), dr(.42 + cos(b) * .09, 1.62 + sin(b) * .09, .036), .035, .01, 22, [-1, 0, -.27]) }
-  board(m, [-.44, 2.05, D], [.44, 2.05, D], .22, .024, P, [0, 0, 1], { ou: R() });
-  for (let i = 0; i < 3; i++) board(m, [-W, .44, -.54 + i * .14], [W, .44, -.54 + i * .14], .135, .03, P, [0, 1, 0], { ou: R() });
-  for (let i = 0; i < 3; i++) board(m, [-W, .08 + i * .14, -.2], [W, .08 + i * .14, -.2], .135, .022, P, [0, 0, 1], { ou: R() });
-  { const n = 14; for (let i = 0; i < n; i++) { const q = i / n * TAU, b = (i + 1) / n * TAU; board(m, [cos(q) * .06, .458, -.4 + sin(q) * .06], [cos(b) * .06, .458, -.4 + sin(b) * .06], .11, .004, 24, [0, 1, 0]) } }
+  /* door with a crescent moon */
+  board(m, [-.42, .05, D + .03], [-.42, 1.95, D + .03], .06, .03, L.DEAD, [0, 0, 1]);
+  for (let i = 0; i < 7; i++) board(m, [-.4 + i * .115, .06, D + .05], [-.4 + i * .115, 1.92, D + .05], .11, .022, L.PAINT, [0, 0, 1], { ou: R() });
+  for (let i = 0; i < 9; i++) { const a = -1.1 + i * .27, b = a + .27; board(m, [cos(a) * .09, 1.62 + sin(a) * .09, D + .07], [cos(b) * .09, 1.62 + sin(b) * .09, D + .07], .035, .01, 22, [0, 0, 1]) }
   /* tin roof */
   board(m, [0, H + .03, D + .18], [0, H - .24, -D - .18], W * 2 + .3, .02, L.RUST, [0, 1, 0]);
   return m;
@@ -9560,17 +9408,17 @@ function signMesh() {
    stands up to .55 over the lower bank and was a wall to walk into)] and circles {c:[x,z], r, top}, in the prop's own frame.
    clear: ground kept free of trees and brush. far: drawn from further away. */
 const PT = {
-  bench:    { mesh: benchMesh, r: 1.2, clear: 2.2, col: [[0, 0, .95, .3, .47, 1, .35, .4], [-.92, 0, .03, .27, .42, 0], [.92, 0, .03, .27, .42, 0]], seats: [[0, .45, .08, PI]] },
-  picnic:   { mesh: picnicMesh, r: 1.4, clear: 3, col: [[0, 0, .95, .42, .78, 1, .35, .39], [0, .62, .95, .14, .47, 1, .35, .39], [0, -.62, .95, .14, .47, 1, .35, .39], ...[-1, 1].flatMap(s => [-.62, .62].map(x => [x, s * .58, .04, .14, .42, 0]))], seats: [[-.4, .45, .62, PI], [.4, .45, -.62, 0]] },
+  bench:    { mesh: benchMesh, r: 1.2, clear: 2.2, col: [[0, 0, .95, .3, .47, 1]], seats: [[0, .45, .08, PI]] },
+  picnic:   { mesh: picnicMesh, r: 1.4, clear: 3, col: [[0, 0, .95, .42, .78, 1], [0, .62, .95, .14, .47, 1], [0, -.62, .95, .14, .47, 1]], seats: [[-.4, .45, .62, PI], [.4, .45, -.62, 0]] },
   fence:    { mesh: () => fenceMesh(0), r: 1.7, clear: 1.6, col: [[0, 0, 1.55, .07, 1.1, 0]] },
   fenceB:   { mesh: () => fenceMesh(1), r: 1.7, clear: 1.6, col: [[-1.5, 0, .08, .08, 1.1, 0], [1.5, 0, .08, .08, 1.1, 0]] },
   lamppost: { mesh: () => lamppostMesh(1), r: 1, clear: 1.4, col: [{ c: [0, 0], r: .14, top: 4.6 }], light: [0, 3.98, .78], far: 1 },
   lampdead: { mesh: () => lamppostMesh(0), r: 1, clear: 1.4, col: [{ c: [0, 0], r: .14, top: 4.6 }], far: 1 },
   fire:     { mesh: () => fireMesh(1), r: 2, clear: 3.5, col: [[0, 1.58, .95, .22, .44, 1]], seats: [[-.3, .44, 1.58, PI], [.45, .44, 1.6, PI]], fire: [0, .05, 0] },
   fireCold: { mesh: () => fireMesh(0), r: 2, clear: 3.5, col: [[0, 1.58, .95, .22, .44, 1]], seats: [[-.3, .44, 1.58, PI]] },
-  car:      { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, .92, 1], [0, -.33, .64, .78, 1.4, 1], [1.13, .60, .2, .1, .95], [1.5, .43, .2, .1, .95]] },
+  car:      { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, .92, 1], [0, -.28, .7, .95, 1.4, 1]] },
   carFlip:  { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, 1.05, 1]] },
-  outhouse: { mesh: outhouseMesh, r: 1.2, clear: 2.4, col: [[-.63, 0, .03, .65, 2.3, 0], [.63, 0, .03, .65, 2.3, 0], [0, -.63, .66, .03, 2.3, 0], [-.53, .63, .11, .03, 2.3, 0], [.53, .63, .11, .03, 2.3, 0], [-.68, 1.03, .03, .4, 1.95, 0], [0, -.4, .6, .2, .45, 1], [0, 0, .7, .75, 2.4, 1, .35, 2]], seats: [[0, .45, -.34, 0]] },
+  outhouse: { mesh: outhouseMesh, r: 1.2, clear: 2.4, col: [[0, 0, .66, .66, 2.3, 1]] },
   stand:    { mesh: standMesh, r: 2, clear: 3.5, col: [{ c: [-1, -1], r: .09, top: 4.4 }, { c: [1, -1], r: .09, top: 4.4 }, { c: [-1, 1], r: .09, top: 4.4 }, { c: [1, 1], r: .09, top: 4.4 }, [0, 0, .85, .85, 3.42, 2]], far: 1 },
   tower:    { mesh: towerMesh, r: 4, clear: 7, col: [{ c: [-2.5, -2.5], r: .16, top: 9.6 }, { c: [2.5, -2.5], r: .16, top: 9.6 }, { c: [-2.5, 2.5], r: .16, top: 9.6 }, { c: [2.5, 2.5], r: .16, top: 9.6 }], far: 2 },
   well:     { mesh: wellMesh, r: 1.3, clear: 2.5, col: [{ c: [0, 0], r: .95, top: .8 }] },
@@ -9598,8 +9446,8 @@ const pL = (p, x, z) => { const X = x - p.x, Z = z - p.z; return [X * p.c - Z * 
 function buildProps(R, land, sites) {
   PROPS = []; PGRID = new Map(); PCH = new Map(); PLIGHTS = []; ROCKC = [];
   const taken = [];          /* circles already used by something */
-  const free = (x, z, r, own) => hypot(x, z) > 20 && rimDist(x, z) < -30 && waterAt(x, z) == null &&
-    taken.every(t => hypot(t[0] - x, t[1] - z) > t[2] + r) && sites.every(s => s === own || hypot(s.x - x, s.z - z) > (s.R || 8) + r + 4) &&
+  const free = (x, z, r) => hypot(x, z) > 20 && rimDist(x, z) < -30 && waterAt(x, z) == null &&
+    taken.every(t => hypot(t[0] - x, t[1] - z) > t[2] + r) && sites.every(s => hypot(s.x - x, s.z - z) > (s.R || 8) + r + 4) &&
     !CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 9 + r);
   const slope = (x, z) => abs(hPre(x + 2, z) - hPre(x - 2, z)) + abs(hPre(x, z + 2) - hPre(x, z - 2));
   const put = (k, x, z, yaw, o) => { const p = addProp(k, x, z, yaw, o); taken.push([x, z, PT[k].r]); return p };
@@ -9652,22 +9500,22 @@ function buildProps(R, land, sites) {
       put(flip ? 'carFlip' : 'car', x, z, q[2] + (R() < .5 ? PI : 0) + (R() - .5) * .5);
     }
   }
-  /* around the buildings (free's last word: what belongs to a building may stand by that one) */
+  /* around the buildings */
   for (const r of sites) {
     const at = (x, z) => toW(r, x, z);
     if (r.t == 'barn') {
-      for (let i = 0; i < 3 + (R() * 4 | 0); i++) { const [x, z] = at(-6 - R() * 3, -4 + R() * 9); if (free(x, z, .7, r)) put('hay', x, z, R() * TAU) }
+      for (let i = 0; i < 3 + (R() * 4 | 0); i++) { const [x, z] = at(-6 - R() * 3, -4 + R() * 9); if (free(x, z, .7)) put('hay', x, z, R() * TAU) }
       /* a paddock fence off one side, some of it fallen */
       const ox = 8, oz = -6, w = 6 + (R() * 3 | 0), d = 4 + (R() * 2 | 0);
-      for (let i = 0; i < w; i++) for (const [x0, z0, yy] of [[ox + 1.5 + i * 3, oz, 0], [ox + 1.5 + i * 3, oz + d * 3, 0]]) { const [x, z] = at(x0, z0); if (R() < .9 && free(x, z, 1.2, r)) put(R() < .15 ? 'fenceB' : 'fence', x, z, r.yaw + yy) }
-      for (let i = 0; i < d; i++) { const [x, z] = at(ox + w * 3, oz + 1.5 + i * 3); if (free(x, z, 1.2, r)) put('fence', x, z, r.yaw + PI / 2) }
+      for (let i = 0; i < w; i++) for (const [x0, z0, yy] of [[ox + 1.5 + i * 3, oz, 0], [ox + 1.5 + i * 3, oz + d * 3, 0]]) { const [x, z] = at(x0, z0); if (R() < .9 && free(x, z, 1.2)) put(R() < .15 ? 'fenceB' : 'fence', x, z, r.yaw + yy) }
+      for (let i = 0; i < d; i++) { const [x, z] = at(ox + w * 3, oz + 1.5 + i * 3); if (free(x, z, 1.2)) put('fence', x, z, r.yaw + PI / 2) }
     }
     if (r.t == 'cabin') {
-      { const [x, z] = at(-4.4, -1); if (free(x, z, 1.2, r)) put('woodpile', x, z, r.yaw + PI / 2) }
-      { const [x, z] = at(5 + R() * 3, -6 - R() * 3); if (free(x, z, 1.2, r) && slope(x, z) < 1.6) put('outhouse', x, z, r.yaw + PI * (R() < .5 ? .5 : 1)) }
-      if (R() < .5) { const [x, z] = at(-3 - R() * 3, 7); if (free(x, z, 1.4, r)) put('well', x, z, R() * TAU) }
+      { const [x, z] = at(-4.4, -1); if (free(x, z, 1.2)) put('woodpile', x, z, r.yaw + PI / 2) }
+      { const [x, z] = at(5 + R() * 3, -6 - R() * 3); if (free(x, z, 1.2)) put('outhouse', x, z, r.yaw + PI * (R() < .5 ? .5 : 1)) }
+      if (R() < .5) { const [x, z] = at(-3 - R() * 3, 7); if (free(x, z, 1.4)) put('well', x, z, R() * TAU) }
     }
-    if (r.t == 'camp') { const [x, z] = at(-3.4, -3.2); if (free(x, z, 1.4, r)) put('picnic', x, z, r.yaw + .3) }
+    if (r.t == 'camp') { const [x, z] = at(-3.4, -3.2); if (free(x, z, 1.4)) put('picnic', x, z, r.yaw + .3) }
   }
   /* landmarks out in the woods */
   const spot = (r0, r1, rad, tries = 60) => {
@@ -9751,7 +9599,7 @@ function propsAt(x, z) { return PGRID.get(fgk(x, z)) || [] }
 function propCollide(p, rad, n) {
   let hit = 0;
   for (const P of propsAt(p[0], p[2])) {
-    const T = PT[P.k]; if (carThing && P.k == 'car') continue;
+    const T = PT[P.k];
     if (p[1] > P.y + T.r * 4 + 2) continue;
     let [u, w] = pL(P, p[0], p[2]), ch = 0;
     for (const q of T.col) {
@@ -9759,7 +9607,6 @@ function propCollide(p, rad, n) {
         const [cx, cz, hx, hz, top, walk, step = .35] = q;
         if (walk && p[1] > P.y + top - step) continue;          /* standing on it */
         if (walk == 2 && p[1] < P.y + top - 2.2) continue;      /* under a raised platform */
-        if (q[7] && p[1] + lowOf() < P.y + q[7] + (lowOf() < 1 ? .04 : 0)) continue;      /* under it (42d-lying) */
         const a = u - cx, b = w - cz, r = min(rad, .45), px = hx + r - abs(a), pz = hz + r - abs(b);
         if (px > 0 && pz > 0) { if (px < pz) u += (a < 0 ? -1 : 1) * px; else w += (b < 0 ? -1 : 1) * pz; ch = 1 }
       } else {
@@ -9782,10 +9629,9 @@ function propSurf(x, z, y, h) {
   let k = null;
   for (const P of propsAt(x, z)) {
     const T = PT[P.k], [u, w] = pL(P, x, z);
-    if (P.k == 'car') { const c = carStand(u, w, carThing && y < P.y + 1.55); if (c != null) { const t = P.y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
     for (const q of T.col) {
       if (!Array.isArray(q) || !q[5]) continue;
-      const [cx, cz, hx, hz, top] = q; if (q[7] && (lowOf() < 1 ? y < P.y + top - .12 : y + lowOf() < P.y + q[7])) continue;   /* lying under it, not on it */
+      const [cx, cz, hx, hz, top] = q;
       if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = P.y + top; if (y > t - .7 && t > h) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
     }
   }
@@ -9801,9 +9647,8 @@ function propHit(p, rad, feet) {
     const T = PT[P.k], y = p[1] - P.y;
     if (y > T.r * 4 + 2 || y < -1) continue;
     const [u, w] = pL(P, p[0], p[2]);
-    if (P.k == 'car' || P.k == 'carFlip') { if (P.k == 'car' ? carIn(u, y, w, rad) : carIn(-u, 1.42 - y, w, rad)) return true; continue }   /* its windows are open (02c) */
     for (const q of T.col) {
-      if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && !(q[7] && y < q[7] - rad * .5) && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
+      if (Array.isArray(q)) { if (feet != null && q[5] == 1 && P.y + q[4] - feet < (q[6] || .5)) continue; if (abs(u - q[0]) < q[2] + rad && abs(w - q[1]) < q[3] + rad && y < q[4] + rad && (q[5] != 2 || y > q[4] - .3 - rad)) return true }
       else if (hypot(u - q.c[0], w - q.c[1]) < q.r + rad && y < q.top) return true;
     }
   }
@@ -10797,11 +10642,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5;/* 33 cor
    #endif
  #endif
    alb*=.7+.45*fract(vS*7.3);{float gr=dot(alb,vec3(.3,.5,.2));alb=mix(vec3(gr),alb,l>14.?.8:.62);}R=.62;sp=.05;}
-  else{R=ly==2.?.72:.86;if(ly<1.5)alb*=.62;if(ly==20.)alb*=.62;if(ly==14.)alb*=.24;if(ly==13.)alb*=.8;ao*=n.a;sp=ly==12.?.12:.05;
-   if(l<28.5&&l>27.5&&vE.y>.5){/* canvas (the tent, 88f): each its own colour, stained from the ground up, faded on the ridge */float k=texture(uNo,vU*.33+vS*3.).r,h=fract(vS*7.3);vec3 pc=h<.34?vec3(.105,.115,.062):h<.62?vec3(.19,.155,.095):h<.82?vec3(.20,.082,.03):vec3(.075,.10,.12);
-    alb=pc*(.72+.5*k)*(.93+.14*step(.5,fract(vU.x*46.))*step(.5,fract(vU.y*46.)));alb*=mix(.5,1.,smoothstep(0.,.34,vA.y+(k-.5)*.4));n.xy=mix(n.xy,vec2(.5),.75);R=.92;sp=.03;}
-   if(ly==12.&&vE.y>.5){/* old paint over the rust (the car, 02c): each car its own colour, flaking from below and along the edges, chalky from the sun */float k=texture(uNo,vU*.62+vS*3.1).r*.6+texture(uNo,vU*2.3+vS).g*.4,h=fract(vS*5.7);vec3 pc=h<.26?vec3(.135,.17,.165):h<.5?vec3(.20,.185,.145):h<.72?vec3(.16,.052,.036):h<.88?vec3(.072,.098,.135):vec3(.11,.13,.082);
-    float q=smoothstep(.40,.47,k+min(.16,(vA.y-.52)*.34));alb=mix(alb*.8,pc*(.72+.5*texture(uNo,vU*.21+vS*7.).b),q);R=mix(.86,.5,q);sp=mix(.06,.2,q);n.xy=mix(n.xy,vec2(.5),q*.8);}}
+  else{R=ly==2.?.72:.86;if(ly<1.5)alb*=.62;if(ly==20.)alb*=.62;if(ly==14.)alb*=.24;if(ly==13.)alb*=.8;ao*=n.a;sp=ly==12.?.12:.05;}
   N=pn3(N,vP,u,vec3(n.xy*2.-1.,1.)*vec3(fo?.5:1.1,fo?.5:1.1,1.));
   if(uKp>0.&&l==2.)alb*=vec3(.44,.42,.38);/* a stone to hold: earth on it, not washed white by the rain */
   if(uMs>0.)alb*=l==16.?.56:l==13.?.76:1.;/* (old boards and barkless trunks by the water: grey and damp, not bleached; sawn ones a little: by a torch they were the palest thing in the picture) */
@@ -11012,7 +10853,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  rk.forEach((a,i)=>a&&list(MS.rock[i>>1][i&1],pr(a)));rs.forEach((a,i)=>a&&list(MS.rock[i][1],pr(a),{sh:1}));rt.forEach((a,i)=>a&&list(MS.rock[i][1],pr(a),{ts:1}));list(MS.log[0],pl(lg));list(MS.log[1],pl(ls),{sh:1});list(MS.log[1],pl(lt),{ts:1});
  const lb=[],lbT=[];for(const c of vis)if(c.d<130)for(const b of c.limbs)if(hypot(b.x-cam[0],b.z-cam[2])<75)lb.push(b);if(tp)for(const c of near)for(const b of c.limbs)if(hypot(b.x-tp[0],b.z-tp[2])<14)lbT.push(b);const pb=a=>()=>{for(const b of a)push(b.x,b.y,b.z,1,qY(b.a-PI/2),b.l,2.1,b.l,frac(b.x))};list(MS.limb,pb(lb));list(MS.limb,pb(lbT),{ts:1});
  /* structures & items */
- tentsFrame(cam,min(.05,max(0,T0-(tentsFrame.t??T0))));tentsFrame.t=T0;for(const r of REGL)if(r.S){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<Q.R&&inFr(fr,r.x,r.h+3,r.z,10))list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)));if(!bk&&hypot(r.x-sunFoc[0],r.z-sunFoc[2])<55)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)),{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7)),{ts:1});if(r.ct&&r.ct.m&&d<Q.R){const m=r.ct.m,P=()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,hsh(r.i,r.j,7));if(inFr(fr,r.x,r.h+1,r.z,4))list(m,P);if(d<55)list(m,P,{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(m,P,{ts:1})}}
+ for(const r of REGL)if(r.S){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<Q.R&&inFr(fr,r.x,r.h+3,r.z,10))list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2));if(!bk&&hypot(r.x-sunFoc[0],r.z-sunFoc[2])<55)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2),{sh:1});if(tp&&hypot(r.x-tp[0],r.z-tp[2])<36)list(MS[r.t],()=>push(r.x,r.h,r.z,1,qY(r.yaw),1,1,1,.2),{ts:1})}
  for(const p of S.props){if(dist2(p.p,S.focus)<30)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{sh:1});if(inFr(fr,p.p[0],p.p[1],p.p[2],1.6)){list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{it:1/* no moss grows on what is carried, and it is lit as people are (uKp) */});if(tp&&p.ts&&dist(p.p,tp)<12)list(MS[p.m],()=>push(p.p[0],p.p[1],p.p[2],1,p.q,...(p.s||[1,1,1]),.4),{ts:1})}}
  try{worldBatches(S,cam,fr,vis,near,list,bk,tp)}catch(x){oops('world batches',x)}
  /* undergrowth */
@@ -11575,7 +11416,7 @@ function wxGust(x, z) {
 
 /* ---- roofs: nothing is wet, and no rain falls, under one ---- */
 /* a roof is a ridge: [structure, half width, half length, height at the walls, height at the ridge] */
-function wxRoofOf(r) { const H = HOUSE[r.t]; return H ? [H.w, H.l, r.h + H.h, r.h + H.top] : r.t == 'camp' && tentUp(r) ? [1.15, 1.25, r.h + .07, r.h + 1.45] : null }
+function wxRoofOf(r) { const H = HOUSE[r.t]; return H ? [H.w, H.l, r.h + H.h, r.h + H.top] : r.t == 'camp' ? [1.15, 1.25, r.h + .07, r.h + 1.45] : null }
 /* how far a drop drifts down the wind for each metre it falls (31c draws them so) */
 const wxLean = (x, z) => min(1.6, wxGust(x, z)) * 3.4 / 8.6;
 const wxGapsOf = r => r.t == 'cabin' ? CABIN_ROOF : null;
@@ -16008,12 +15849,12 @@ function takeItem(e,it){/* what you carry is what is in your hands */G.items=G.i
 function trySurf(e,step){const s=surf(e.pos[0],e.pos[2],e.pos[1]);return s}
 function moveBody(e,wx,wz,spd,acc,dt){const M=e.mon,step=M?1.5:.62*sizeOf(e)/* long legs step over more */,rad=M?.8:.3;/* the grade underfoot: slower uphill, sliding where it is too steep (42b-ground) */[wx,wz,spd]=slopeMove(e,wx,wz,spd,dt);/* legs push with limited force: speed builds, turns at speed are wide, stopping takes a step or two */
  {/* the water carries you a little (46-water-body) */const tx=wx*spd+(e.wdx||0),tz=wz*spd+(e.wdz||0),kw=1-exp(-(M?7:6.5)*dt);e.wv=e.wv||[0,0];e.wv[0]+=(tx-e.wv[0])*kw;e.wv[1]+=(tz-e.wv[1])*kw;const dx=e.wv[0]-e.vel[0],dz=e.wv[1]-e.vel[2],d=hypot(dx,dz),v=hypot(e.vel[0],e.vel[2]),slow=hypot(tx,tz)<v-.2;const A=e.wsw?(M?3.2:2.4):(!e.ground?(M?2.2:1.2):M?(slow?11:lerp(9,12.5,clamp(v/5))):(slow?7.2:lerp(5.6,3.7,clamp(v/5)))*acc)*(e.wA||1);const m=A*dt;if(d>m){e.vel[0]+=dx/d*m;e.vel[2]+=dz/d*m}else{e.vel[0]+=dx;e.vel[2]+=dz}}
- const n=clamp(ceil(hypot(e.vel[0],e.vel[2])*dt/.35),1,12);for(let i=0;i<n;i++){const p0=[...e.pos],d=dt/n;const yq=max(e.pos[1],e.liftY??-1e9);const tryP=(x,z)=>{collide.low=isLow(e)?LIEH:M?2.9:1.9;const p=collide([x,e.pos[1],z],rad),s=surf(p[0],p[2],yq);collide.low=null;if(s>e.pos[1]+(e.ground?step:.35))return false;if(collide.n&&!collide.thin&&!(e.crT>G.t)){const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(M?!e.ground&&vn>7&&!(e.usedE||e.hg):!e.ground&&vn>2.4)crash(e,n,vn);else if(M&&e.ground&&vn>7.6){e.crT=G.t+1.2;e.blocked=1;/* (an AI creature takes it as a way blocked: 50-ai go() steps round) */e.stag=max(e.stag,.35);e.vel[0]+=n[0]*vn*1.15;e.vel[2]+=n[1]*vn*1.15;emit('snd',{n:'bump',p:e.pos,v:1})}}if(collide.n&&!M){/* shoulder into it: lose that part of the momentum and roll off */const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(vn>0){const th=collide.thin;e.vel[0]+=n[0]*vn;e.vel[2]+=n[1]*vn;if(vn>1.3&&!(e.bmp>0)){e.bmp=1;e.bms=(e.vel[0]*n[1]-e.vel[2]*n[0])>0?1:-1;const k=th?.8:.62;e.vel[0]*=k;e.vel[2]*=k;emit('snd',{n:th?'rustle':'bump',p:e.pos,v:clamp(vn/5,.4,1),id:e.id});if(!th&&bonk(e,n,vn)){/* head first into a trunk (88e-bonk) */}else if(vn>4.3&&!th){e.fl=1;e.vel[0]+=n[0]*1.2;e.vel[2]+=n[1]*1.2;e.wv=[0,0];e.dis=max(e.dis||0,.35);jolt(e,(vn-3.6)/5,[n[0],0,n[1]],'hit');emit('snd',{n:'grunt',p:e.pos,id:e.id})}}}}e.pos[0]=p[0];e.pos[2]=p[2];e.sf=s;e.kind=surf.kind;return true};
+ const n=clamp(ceil(hypot(e.vel[0],e.vel[2])*dt/.35),1,12);for(let i=0;i<n;i++){const p0=[...e.pos],d=dt/n;const yq=max(e.pos[1],e.liftY??-1e9);const tryP=(x,z)=>{const p=collide([x,e.pos[1],z],rad);const s=surf(p[0],p[2],yq);if(s>e.pos[1]+(e.ground?step:.35))return false;if(collide.n&&!collide.thin&&!(e.crT>G.t)){const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(M?!e.ground&&vn>7&&!(e.usedE||e.hg):!e.ground&&vn>2.4)crash(e,n,vn);else if(M&&e.ground&&vn>7.6){e.crT=G.t+1.2;e.blocked=1;/* (an AI creature takes it as a way blocked: 50-ai go() steps round) */e.stag=max(e.stag,.35);e.vel[0]+=n[0]*vn*1.15;e.vel[2]+=n[1]*vn*1.15;emit('snd',{n:'bump',p:e.pos,v:1})}}if(collide.n&&!M){/* shoulder into it: lose that part of the momentum and roll off */const n=collide.n,vn=-(e.vel[0]*n[0]+e.vel[2]*n[1]);if(vn>0){const th=collide.thin;e.vel[0]+=n[0]*vn;e.vel[2]+=n[1]*vn;if(vn>1.3&&!(e.bmp>0)){e.bmp=1;e.bms=(e.vel[0]*n[1]-e.vel[2]*n[0])>0?1:-1;const k=th?.8:.62;e.vel[0]*=k;e.vel[2]*=k;emit('snd',{n:th?'rustle':'bump',p:e.pos,v:clamp(vn/5,.4,1),id:e.id});if(!th&&bonk(e,n,vn)){/* head first into a trunk (88e-bonk) */}else if(vn>4.3&&!th){e.fl=1;e.vel[0]+=n[0]*1.2;e.vel[2]+=n[1]*1.2;e.wv=[0,0];e.dis=max(e.dis||0,.35);jolt(e,(vn-3.6)/5,[n[0],0,n[1]],'hit');emit('snd',{n:'grunt',p:e.pos,id:e.id})}}}}e.pos[0]=p[0];e.pos[2]=p[2];e.sf=s;e.kind=surf.kind;return true};
   if(!tryP(p0[0]+e.vel[0]*d,p0[2]+e.vel[2]*d))if(!tryP(p0[0]+e.vel[0]*d,p0[2])){if(!tryP(p0[0],p0[2]+e.vel[2]*d)){e.vel[0]*=.2;e.vel[2]*=.2;e.blocked=(e.blocked||0)+d}else e.vel[0]*=.5}else e.vel[2]*=.5}
- collide.low=isLow(e)?LIEH:null;const s=e.sf??surf(e.pos[0],e.pos[2],max(e.pos[1],e.liftY??-1e9));collide.low=null;e.sf=undefined;
+ const s=e.sf??surf(e.pos[0],e.pos[2],max(e.pos[1],e.liftY??-1e9));e.sf=undefined;
  if(e.wsw){swimFloat(e,dt);return}
  /* the ground falling away faster than a slope would is a drop: step off it and fall, never snap down (42-body) */if(e.ground){const drop=e.pos[1]-s;if(drop>stepDownMax(e,dt)){e.ground=false;e.fallY=e.pos[1];e.offEdge=1;e.vel[1]=min(e.vel[1],0)}else{const rise=s-e.pos[1];/* a step or a ledge is climbed onto over a moment, never popped onto (42-body) */if(rise>stepDownMax(e,dt)||e.liftY!=null)liftOnto(e,s,dt);else{e.slopeV=rise/dt;e.pos[1]=s}e.vel[1]=0}}
- if(!e.ground){e.liftY=null;e.upV=0;e.vel[1]-=(M?20:17)*dt;e.pos[1]+=e.vel[1]*dt;if(wCatch(e))return;if(e.pos[1]<=s&&e.vel[1]<=0){const v=-e.vel[1];e.pos[1]=s;e.ground=true;e.vel[1]=0;emit('snd',{n:M?'land':'step',p:e.pos,v:clamp(v/12,.3,1),id:e.id});e.landed=v*wCush(e)}}tentMove(e);lieFit(e,dt)}
+ if(!e.ground){e.liftY=null;e.upV=0;e.vel[1]-=(M?20:17)*dt;e.pos[1]+=e.vel[1]*dt;if(wCatch(e))return;if(e.pos[1]<=s&&e.vel[1]<=0){const v=-e.vel[1];e.pos[1]=s;e.ground=true;e.vel[1]=0;emit('snd',{n:M?'land':'step',p:e.pos,v:clamp(v/12,.3,1),id:e.id});e.landed=v*wCush(e)}}}
 /* flying into something solid: people fold up, the creature drops and has to find its feet */
 function crash(e,n,vn){e.crT=G.t+1.5;if(e.mon){/* the creature flops off what it flew into (46c-monster-combat) */const s=hypot(e.vel[0],e.vel[2]);monFlop(e,[-n[0],0,-n[1]],s,vn/max(.1,s));return}const vx=e.vel[0],vz=e.vel[2];e.vel[0]=(vx+n[0]*vn)*.4+n[0]*min(3,vn*.3);e.vel[2]=(vz+n[1]*vn)*.4+n[1]*min(3,vn*.3);e.wv=[0,0];emit('snd',{n:'bump',p:e.pos,v:1,id:e.id});
  if(e.mon){if(e.state!='ok')return;e.anim=null;e.charge=0;e.fallK=[n[0]*2.2,.2,n[1]*2.2];e.downT=1.5+min(1.1,(vn-7)*.11);setState(e,'down');e.deadDir=-1;e.life=max(1,e.life-vn*.8);emit('snd',{n:'land',p:e.pos,v:1});emit('snd',{n:'growl',p:e.pos,id:e.id});return}
@@ -16075,7 +15916,7 @@ function hunterStep(e,I,dt){e.st+=dt;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask
  if(e.state=='crawl'){groundStep(e,I,dt);const A=arms(e),Lg=legs(e);const sp=A==0&&Lg==0?0.05:A==2?(Lg?.95:.5):A==1?(Lg?.6:.3):(Lg?.28:.05);moveBody(e,wx,wz,(e.gtf?.15:1)*sp*wadeMul(e,0),1,dt);if(wl>.1)e.yaw=dampA(e.yaw,atan2(wx,wz),2,dt);useStep(e,I,dt);/* on the ground: guns still fire (less steadily), anything else only jabs (42b-ground) */if(canUse(e)&&e.tool&&(e.tool.k=='revolver'||e.tool.k=='shotgun')&&e.tool.ammo>0&&I.atk&&e.cd<=0)fire(e);else if(canUse(e)&&I.atk&&e.cd<=0&&!e.anim)groundJab(e);if(e.anim&&e.anim.n=='stab'&&!e.anim.hit&&e.anim.t>.3*e.anim.sl){e.anim.hit=1;melee(e)}if(canUse(e)&&I.thr&&e.tool&&e.cd<=0)throwTool(e);miscKeys(e,I);return}
  /* off balance, dazed: the legs do not quite go where you send them */{[wx,wz]=balanceStep(e,wx,wz,dt);wl=hypot(wx,wz);if(e.state!='ok')return}
  /* breaking a branch off a tree walks you to it and holds you there (44-branch) */if(e.brb){const w=brkStep(e,I,dt);if(w){[wx,wz]=w;wl=hypot(wx,wz)}}
- e.getup=max(0,(e.getup||0)-dt);const stc=e.inT||e.und?2/* no standing up in a tent (88f) or under a table (42d) */:I.stance??(I.crouch?1:0);e.crouch=stc==1;e.prone=stc==2&&e.ground;/* getting down onto the ground and up off it take about a second, and you do not travel meanwhile (11b-crawl) */if(e.prone&&!e.pr0){e.deadDir=1;e.gdn=.85}if(!e.prone&&e.pr0)e.getup=.9;e.pr0=e.prone;e.gdn=max(0,(e.gdn||0)-dt);
+ e.getup=max(0,(e.getup||0)-dt);const stc=I.stance??(I.crouch?1:0);e.crouch=stc==1;e.prone=stc==2&&e.ground;/* getting down onto the ground and up off it take about a second, and you do not travel meanwhile (11b-crawl) */if(e.prone&&!e.pr0){e.deadDir=1;e.gdn=.85}if(!e.prone&&e.pr0)e.getup=.9;e.pr0=e.prone;e.gdn=max(0,(e.gdn||0)-dt);
  const want=wl>.1,gun=e.tool&&(e.tool.k=='revolver'||e.tool.k=='shotgun')&&e.tool.ammo>0;e.aim=gun&&(I.aim||e.aq>0||e.anim&&e.anim.n=='shot')&&arms(e)>0&&!e.act;
  const fwdM=!I.fp||(wx*sin(e.look)+wz*cos(e.look))>.1;let run=I.run&&want&&fwdM&&!e.crouch&&!e.tired&&!e.use&&!e.aim&&!e.prone&&!(e.stum>.2)&&!(e.bal>.35);if(run){e.en-=dt*(9+(e.tool&&TWO[e.tool.k]?2.5:0)+9*smooth(.15,.75,e.wr||0));if(e.en<=0){e.en=0;e.tired=true;emit('snd',{n:'pant',p:e.pos,id:e.id})}}else e.en=min(enMax(e),e.en+dt*(e.seat?22:want?6:11)*restOf(e));if(e.en>28)e.tired=false;
  let sp=run?heroStatsOf(e).speed.total:(e.prone?.8:e.crouch?1.05:e.aim?1.2:e.tired?1.5:2.0)*paceOf(e);sp*=(e.getup>.35?0:e.getup>0?.5:1)*(e.gdn>0?.08:1)*(1-.6*clamp((e.land||0)-.3,0,1))*(1-.42*clamp(1-e.life/65))*(e.jp>0?.6:1)*wadeMul(e,run);
@@ -16125,7 +15966,7 @@ function interact(e){/* what would E do right now? */if(e.mon)return monInteract
  /* a task of the night's mode (55-modes) */{const q=modeAct(e);if(q)return q}
  if(e.lt&&e.lt.k=='torch'&&(!e.lt.lit||e.lt.fuel<TORCH_T*.6)){/* the fire itself before a friend's torch that happens to be nearer */const f=fireNear(e,2.5,1)||!e.lt.lit&&fireNear(e,2.5);if(f)return{a:'relight',t:1.5,s:'Hold to light your torch',p:f.p,full:f.full,from:f.h}}
  if(e.lt&&e.lt.k=='torch'&&e.lt.lit)for(const i of G.items)if(i.k=='torch'&&!i.lit&&!i.fly&&i.fuel>5&&dist2(i.p,e.pos)<1.6&&near(i.p,1.6)&&e.lt.fuel>i.fuel*.2)return{a:'lightit',it:i,t:1.2,s:'Hold to light the torch on the ground',p:i.p};
- /* a cold campfire (54-fires) */{const k=kindleFor(e);if(k)return k}/* a tent that caved in (88f-tent) */{const k=pitchFor(e);if(k)return k}
+ /* a cold campfire (54-fires) */{const k=kindleFor(e);if(k)return k}
  let it=null,bd=R;for(const i of G.items){if(i.fly||i.k=='boulder'||e.state=='crawl'&&GROUND_NOHOLD[i.k])continue;if(abs(i.p[0]-e.pos[0])>3||abs(i.p[2]-e.pos[2])>3||BELTK[i.k]&&beltFull(e,i))continue;const d=dist2(i.p,e.pos)-(i.k=='stick'?0:.4);if(d<bd&&near(i.p,R+.2)){bd=d;it=i}}if(it){let s=takeTxt(it)||'Take '+NAMES[it.k]+(it.ammo>0?' ('+it.ammo+')':it.ammo===0?' (empty)':'');if(TWO[it.k]&&e.lt)s+=' and drop your light';return{a:'take',it,t:0,s}}
  if(e.state=='ok'){/* a teammate carrying something you have not got (52-ask) */const ak=askFor(e);const tf=teamFor(e);if(ak)return{a:'ask',tm:ak.h,sl:ak.sl,t:.6,s:nameOf(ak.h)+' — '+NAMES[ak.k]+' · Hold to ask for it'+(tf===ak.h?' · Tap: '+teamVerb(e,tf).toLowerCase():'')};if(tf)return{a:'team',tm:tf,t:0,s:nameOf(tf)+' · '+teamVerb(e,tf)};let rk=null;solids(e.pos[0],e.pos[2],2,c=>{for(const r of c.rocks)if(!r.st&&max(...r.k)<.42&&near([r.x,r.y,r.z],1.4))rk=r});if(rk)return{a:'rock',r:rk,t:0,s:'Take rock'};
   const st=!e.seat&&seatNear(e.pos,1.3);if(st)return{a:'sit',seat:st,t:.15,s:'Sit down'};
@@ -16140,7 +15981,7 @@ function useStep(e,I,dt){const self=I.h&&arms(e)>0&&bleeding(e)&&(e.belt||e.slee
 function woundP(h,i){const P=h.rig.w;if(!P||!P.hiL)return add(h.pos,[0,.3,0]);return i<2?mix3(P[i?'shR':'shL'],P[i?'elR':'elL'],.4):mix3(P[i==3?'hiR':'hiL'],P[i==3?'knR':'knL'],.5)}
 function doUse(e,x){achNote(e,'u',{a:x.a,it:x.it?x.it.k:x.r&&x.a=='rock'?'rock':undefined,h:x.h&&x.h!==e?x.h.id:undefined,f:x.from?x.from.id:undefined});if(x.a=='take')takeItem(e,x.it);if(x.a=='sling')slingSwap(e);if(x.a=='sit'){e.seat=x.seat;emit('snd',{n:'cloth',p:e.pos})}if(x.a=='ask')askStart(e,x.tm,x.sl);
  if(x.a=='rock'){takeRock(x.r.x,x.r.z);emit('rk',{x:x.r.x,z:x.r.z});if(e.tool)dropItem(e,'tool');if(e.lt&&arms(e)<2)dropItem(e,'lt');e.tool={id:G.nid++,k:'rock'};refreshHold(e);emit('snd',{n:'pick',p:e.pos})}
- if(x.a=='kindle')kindle(e,x);if(x.a=='pitch')pitch(e,x);if(x.a=='mode')modeDo(e,x);if(x.a=='lightit'){x.it.lit=1;itemDirty(x.it);emit('snd',{n:'ignite',p:x.it.p})}
+ if(x.a=='kindle')kindle(e,x);if(x.a=='mode')modeDo(e,x);if(x.a=='lightit'){x.it.lit=1;itemDirty(x.it);emit('snd',{n:'ignite',p:x.it.p})}
  if(x.a=='relight'){e.lt.fuel=x.full?TORCH_T:max(e.lt.fuel,90);e.lt.lit=1;emit('snd',{n:'ignite',p:e.pos})}
  if(x.a=='treat'||x.a=='self'){const h=x.h||e;const tq=e.tool&&e.tool.k=='tq'||!x.med&&pkTq(e)>0;/* a first-aid kit: every wound dressed, bleeding stopped; no life back (39b-gear) */if(x.med&&!tq&&medN(e)){e.pk.med--;h.wound=h.wound.map(()=>0);h.hurtT=G.t;emit('snd',{n:'cloth',p:h.pos});return}if(tq){if(e.tool&&e.tool.k=='tq'){e.tool=null;refreshHold(e)}else e.pk.tq--;const i=h.wound.findIndex(w=>w==max(...h.wound));h.wound[i]=0;h.wound=h.wound.map(w=>w>.2?w:w*.5)}else{const s=h.belt?[h,'belt']:e.belt?[e,'belt']:h.sleeve?[h,'sleeve']:[e,'sleeve'];s[0][s[1]]=0;const i=h.wound.findIndex(w=>w==max(...h.wound));h.wound[i]=s[1]=='belt'?.12:.17}h.hurtT=G.t;emit('snd',{n:'cloth',p:h.pos})}}
 /* --- monster body --- */
@@ -16180,21 +16021,19 @@ function monsterStep(m,I,dt){m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-
  monCombatStep(m,I,dt);
  if(I.roar&&m.roarT<=0){m.roarT=1.6;emit('snd',{n:'roar',p:m.pos,id:m.id});monRoar(m)}}
 /* --- flying things --- */
-function bodyStep(it,dt,hit){const c=carThing;carThing=it.k=='boulder'?0:1;try{return bodyStep_(it,dt,hit)}finally{carThing=c}}
-function bodyStep_(it,dt,hit){/* a rod made of two weighted ends: it topples, bounces, rolls downhill and settles on its side */const[H,r0]=ROD[it.k]||[.1,.05],r=it.k=='boulder'?(it.s||.7)*.62:r0;if(!it.q){const d=itAxis(it),sd=norm(cross(d,[.3,.2,.9])),w=it.w??1.5,h=1/120;const a=madd(it.p,d,H),b=madd(it.p,d,-H);it.q={a,b,pa:madd(madd(a,it.v,-h),sd,-w*H*h),pb:madd(madd(b,it.v,-h),sd,w*H*h),s:0,t:0,acc:0,bn:0}}const q=it.q,h=1/120;q.acc=min(q.acc+dt,.1);q.t+=dt;
+function bodyStep(it,dt,hit){/* a rod made of two weighted ends: it topples, bounces, rolls downhill and settles on its side */const[H,r0]=ROD[it.k]||[.1,.05],r=it.k=='boulder'?(it.s||.7)*.62:r0;if(!it.q){const d=itAxis(it),sd=norm(cross(d,[.3,.2,.9])),w=it.w??1.5,h=1/120;const a=madd(it.p,d,H),b=madd(it.p,d,-H);it.q={a,b,pa:madd(madd(a,it.v,-h),sd,-w*H*h),pb:madd(madd(b,it.v,-h),sd,w*H*h),s:0,t:0,acc:0,bn:0}}const q=it.q,h=1/120;q.acc=min(q.acc+dt,.1);q.t+=dt;
  while(q.acc>=h&&it.fly){q.acc-=h;let mv=0;for(const[p,o]of[[q.a,q.pa],[q.b,q.pb]]){for(let i=0;i<3;i++){const v=(p[i]-o[i])*.9985;o[i]=p[i];p[i]+=v}p[1]-=10.5*h*h}
   const ce=mix3(q.a,q.b,.5);if(it.thr&&it.k=='fork'){/* flies point first */const v=sub(q.a,q.pa),d=norm(v);for(const[p,o,s]of[[q.a,q.pa,1],[q.b,q.pb,-1]]){const n=madd(ce,norm(mix3(it.d,d,.06)),H*s),m=sub(n,p);for(let i=0;i<3;i++){p[i]+=m[i];o[i]+=m[i]}}}
   for(let k=0;k<3;k++){const x=sub(q.b,q.a),d=len(x)||1e-4,f=(d-2*H)/d*.5;q.a=madd(q.a,x,f);q.b=madd(q.b,x,-f);}
   let con=0;for(const[p,o]of[[q.a,q.pa],[q.b,q.pb]]){const g=surf(p[0],p[2],p[1]+.25)+r;if(p[1]<g){const v=sub(p,o);if(it.thr&&it.k=='fork'&&len(v)/h>8&&p===q.a&&surf.kind!='rock'){it.fly=0;it.stuck=1;emit('snd',{n:'stab',p});break}if(v[1]/h<-2.2&&q.bn++<7)emit('snd',{n:it.k=='boulder'?'land':'thud',p,v:min(1,-v[1]/h/9)});p[1]=g;const bo=it.k=='boulder',rk=it.k=='rock',e=bo?.14:rk?.2:.30;o[1]=g+v[1]*e;/* forest floor: soft litter takes a hard landing's speed (a rock thuds and skids a few metres, a boulder rolls a little further); resting contact drags, and slow things settle instead of creeping downhill */const hv=hypot(v[0],v[2])/h,imp=v[1]/h<-1.5,fr=imp?min(bo?.55:.7,(bo?.25:rk?.35:.3)-v[1]/h*(bo?.03:.035))/* the harder it lands, the deeper it digs in */:(bo?.09:rk?.12:.16)+(hv<1.2?.3:0);o[0]+=(p[0]-o[0])*fr;o[2]+=(p[2]-o[2])*fr;con++;it.thr=q.t>.15?0:it.thr}else if((it.k=='rock'||it.k=='boulder')&&p[1]<g+.03){/* skipping along the litter still drags */o[0]+=(p[0]-o[0])*.06;o[2]+=(p[2]-o[2])*.06}
    /* trunks as they really are (leaning, curving): trunkSlice in 45-climb */treesNear(p[0],p[2],t=>{const k=trunkSlice(t,p,r);if(!k)return;const X=p[0]-k.c[0],Z=p[2]-k.c[2],D=hypot(X,Z),R=k.r+r;if(D<R&&D>.01){const v=sub(p,o);if(it.thr&&(it.k=='fork'||it.k=='axe')&&len(v)/h>9){it.fly=0;it.stuck=1;emit('snd',{n:'stab',p});return}const nx=X/D,nz=Z/D,vn=v[0]*nx+v[2]*nz;p[0]=k.c[0]+nx*R;p[2]=k.c[2]+nz*R;o[0]=p[0]-(v[0]-1.4*vn*nx)*.7;o[2]=p[2]-(v[2]-1.4*vn*nz)*.7;if(vn/h<-2)emit('snd',{n:'knock',p});it.thr=0}});
-   if(carThing){/* a car: in through a window, off the metal (02c) */const k=carMeet(p,o,min(r,.09));if(k){if(k/h>2)emit('snd',{n:'clang',p,v:min(1,k/h/14)});if(k/h>3)it.thr=0}}
    const c=[p[0],p[1],p[2]];const st=structAt(p[0],p[2]);if(st){collide(c,r);if(c[0]!=p[0]||c[2]!=p[2]){p[0]=c[0];p[2]=c[2];o[0]=p[0]+(p[0]-o[0])*.2;o[2]=p[2]+(p[2]-o[2])*.2;it.thr=0}}mv=max(mv,dist(p,o))}
   it.p=mix3(q.a,q.b,.5);it.d=norm(sub(q.a,q.b));it.v=mul(sub(it.p,mix3(q.pa,q.pb,.5)),1/h);if(hit&&hit()){it.q=null;return}
   if(con&&abs(it.d[1])>.93&&H>.05){/* nothing balances on its end: the way it already leans, or any way */const id=it.id||0/* (a torn-off arm has no number) */,lx=it.d[0]+.01*sin(id*7),lz=it.d[2]+.01*cos(id*7),l=hypot(lx,lz)*(it.d[1]<0?-1:1);q.a[0]+=.0032*lx/l;q.a[2]+=.0032*lz/l}
   q.s=con&&mv<.0022?q.s+h:0;if(q.s>.35||q.t>14){it.fly=0}}
  if(!it.fly){it.q=null;it.thr=0;it.v=null;return true}}
 const itWire=it=>{if(!it)return it;const{q,...o}=it;if(o.p)o.p=v3r(o.p);if(o.d)o.d=v3r(o.d);if(o.v)o.v=v3r(o.v);return o},v3r=a=>a.map(v=>round(v*1e3)/1e3);
-function itemsStep(dt){tentsHost(dt);for(const it of G.items){if(it.k=='torch'&&it.lit){it.fuel-=dt;if(it.fuel<=0){it.fuel=0;it.lit=0;itemDirty(it)}}waterItem(it,dt);if(!it.fly)continue;
+function itemsStep(dt){for(const it of G.items){if(it.k=='torch'&&it.lit){it.fuel-=dt;if(it.fuel<=0){it.fuel=0;it.lit=0;itemDirty(it)}}waterItem(it,dt);if(!it.fly)continue;
   const done=bodyStep(it,dt,()=>{if(!it.thr)return false;for(const e of G.ents){if(e.id==it.by||!alive(e))continue;if(it.thr==2&&e.mon||it.thr!=2&&!e.mon&&(!ffOn()||src_(it)&&src_(it).ai))continue;const h=e.mon?3.2:e.state=='crawl'||e.state=='down'?.6:1.8*sizeOf(e),rd=(e.mon?.9:.42)+(it.k=='boulder'?.45:0);if(it.p[1]>e.pos[1]-.1&&it.p[1]<e.pos[1]+h+.1&&hypot(it.p[0]-e.pos[0],it.p[2]-e.pos[2])<rd){const src=G.ents.find(x=>x.id==it.by);const iv=it.v;if(e.mon)hurtMon(e,(MON_THROW[it.k]??5)*(.85+random()*.3),src,'throw');else{if(it.thr!=2&&src){friendly(src,e);e.killer=src.id}e.fallK=mul(norm(iv),2.4);blowTo(e,THROWD[it.k]*(.8+random()*.4),src,'t_'+it.k)}achNote(src,'th',{it:it.k,t:e.id});it.thr=0;it.v=mul(iv,-.14);it.v[1]=1.4;it.w=5;emit('snd',{n:it.k=='fork'||it.k=='axe'?'stab':'thud',p:it.p});itemDirty(it);return true}}return false});if(done)itemDirty(it)}}
 /* in its hands you still have yours: hit it, burn it, kick. Enough of that and it lets go */
 const src_=it=>G.ents.find(x=>x.id==it.by);
@@ -17449,89 +17288,6 @@ Rig.prototype.ragClutch = function (e, dt) {
   const s = .2 * smooth(.02, .12, r.t) * smooth(.62, .4, r.t);
   for (const q of ['wr', 'ha']) { const a = p[q + S], b = r.o[q + S]; for (let i = 0; i < 3; i++) { const d = (T[i] - a[i]) * s; a[i] += d; b[i] += d * .8 } }
 };
-/* ===== Lying in and under things (owner message 198) =====
-   A lying person is a metre and a half long: the head, the shoulders, the hips and the feet are each kept out of walls, trunks
-   and things, not only the middle. What has room under it (a bed, a table, a bench) stops only what is higher than that room
-   (the last number of a box: BOXES, PT.col), so you can lie under it; while any part of you is under something, or in a tent,
-   you stay lying. No room, no going in. The creature's sight meets the same shapes (covered). */
-/* (y + how high they lie, a little over: a table on a slope is still a table you are under) */
-const LIEP = [[.6, .17], [.25, .2], [-.3, .17], [-.8, .13]], LIEH = .29;   /* [how far in front of the middle, half width]; how high, pressed flat with the head down (the ground under a table is never quite level) */
-/* how high the body is that is being tried against things (from its place): people standing, unless said */
-const lowOf = () => collide.low ?? 1.9;
-const isLow = e => !e.mon && (e.prone || e.state == 'crawl');
-function lieFit(e, dt) {
-  if (!isLow(e) || e.wsw) { e.lieU = 0; e.und = 0; e.lieP = null; return }
-  if (!e.ground) return;
-  e.lieU = min(1, (e.lieU || 0) + dt * 1.4);
-  const ht = sizeOf(e) * e.lieU, P = [...e.pos], t0 = collide.low; let left = 0, yaw = e.yaw;
-  collide.low = LIEH;
-  const fit = y => {
-    const s = sin(y), c = cos(y), p = [...e.pos]; let m = 0;
-    for (let k = 0; k < 5; k++) {
-      m = 0; let X = 0, Z = 0;
-      for (const [f, r] of LIEP) {
-        const a = [p[0] + s * f * ht, p[1], p[2] + c * f * ht], x0 = a[0], z0 = a[2]; a[1] = clamp(terrainH(x0, z0), p[1], p[1] + .4);   /* (uphill the room under a table runs out) */
-        collide(a, r); if (e.inT) tentKeep(e, a, r);
-        const d = hypot(a[0] - x0, a[2] - z0); if (d > m) { m = d; X = a[0] - x0; Z = a[2] - z0 }
-      }
-      if (m < .012) break; p[0] += X; p[2] += Z;
-    }
-    return [m, p];
-  };
-  let [m, p] = fit(yaw);
-  if (m > .03 || hypot(p[0] - P[0], p[2] - P[2]) > .5) {
-    /* wedged. Back to where, and how, you last fitted; if you never did (lying down in a narrow place), the nearest way round that fits */
-    if (e.lieP) { p = [e.lieP[0], P[1], e.lieP[1]]; yaw = e.lieP[2]; left = 1 }
-    else for (let k = 1; k < 9; k++) { const s = (k & 1 ? 1 : -1) * ceil(k / 2) * .39, q = fit(yaw + s); if (q[0] < .03) { p = q[1]; yaw += s; break } }
-  } else if (e.lieU >= 1) e.lieP = [p[0], p[2], yaw];
-  collide.low = t0;
-  if (hypot(p[0] - P[0], p[2] - P[2]) > 1e-4) { if (left) { e.vel[0] *= .2; e.vel[2] *= .2 } e.pos[0] = p[0]; e.pos[2] = p[2] }
-  e.yaw = yaw;
-  /* anything over you? */
-  e.und = 0; for (let f = -.85; f < .75; f += .16) if (underAt(e.pos[0] + sin(yaw) * f * ht, e.pos[1], e.pos[2] + cos(yaw) * f * ht, .12)) { e.und = 1; break }
-}
-/* in the tent: the walls slope, so a lying body keeps to the middle; the front is open */
-function tentKeep(e, a, r) {
-  const R = e.inT, [u, w] = toLoc(R, a[0], a[2]), M = TENT.w * (1 - LIEH / TENT.h) - r, U = w > TENT.l + .1 ? u : clamp(u, -M, M), V = max(w, -TENT.l + r + .04);
-  if (U != u || V != w) { const [x, z] = toW(R, U, V); a[0] = x; a[2] = z }
-}
-/* every box near a place, in its own frame: f(local point of (x,z), its ground, the box as [u, w, half, half, top, under]) */
-function boxesNear(x, z, f) {
-  const s = structAt(x, z); if (s) { const q = toLoc(s, x, z); for (const [t, a, b, X, Z, top, un] of BOXES) if (t == s.t && f(q, s.h, [a, b, X, Z, top, un], (px, pz) => toLoc(s, px, pz))) return true }
-  for (const P of propsAt(x, z)) { const T = PT[P.k]; for (const c of T.col) if (Array.isArray(c) && c[5] != 2 && f(pL(P, x, z), P.y, [c[0], c[1], c[2], c[3], c[4], c[7]], (px, pz) => pL(P, px, pz))) return true }
-  return false;
-}
-function underAt(x, y, z, r = 0) { return boxesNear(x, z, ([u, w], h, b) => b[5] && b[5] < 1.5 && y < h + b[4] - .12 && abs(u - b[0]) < b[2] + r && abs(w - b[1]) < b[3] + r) }
-/* the walls of a barn or a cabin; its doorway and holes are open to the eye */
-function wallsBetween(r, a, b) {
-  const S = SEG[r.t]; if (!S) return false;
-  const A = toLoc(r, a[0], a[2]), B = toLoc(r, b[0], b[2]), dx = B[0] - A[0], dz = B[1] - A[1];
-  for (const [x0, z0, x1, z1] of S) {
-    const ex = x1 - x0, ez = z1 - z0, D = dx * ez - dz * ex; if (abs(D) < 1e-6) continue;
-    const t = ((x0 - A[0]) * ez - (z0 - A[1]) * ex) / D, q = ((x0 - A[0]) * dz - (z0 - A[1]) * dx) / D;
-    if (t > 0 && t < 1 && q >= 0 && q <= 1 && lerp(a[1], b[1], t) < r.h + HOUSE[r.t].h) return true;
-  }
-  return false;
-}
-/* does the line from an eye to a body part meet something it is behind or under? (boards of a bed, the side of a car, the cloth of a tent) */
-function covered(a, b) {
-  const slab = (A, B, c, y0, y1) => {   /* where the line runs through the box: [in, out] or null */
-    let t0 = 0, t1 = 1;
-    for (const [p, q, lo, hi] of [[A[0], B[0], c[0] - c[2], c[0] + c[2]], [A[1], B[1], c[1] - c[3], c[1] + c[3]], [A[2], B[2], y0, y1]]) {
-      const d = q - p; if (abs(d) < 1e-6) { if (p < lo || p > hi) return null; continue }
-      let s = (lo - p) / d, e = (hi - p) / d; if (s > e) [s, e] = [e, s]; t0 = max(t0, s); t1 = min(t1, e); if (t0 >= t1) return null;
-    }
-    return [t0, t1];
-  };
-  if (boxesNear(b[0], b[2], (q, h, c, L) => { const s = slab([...L(a[0], a[2]), a[1] - h], [...q, b[1] - h], c, c[5] || 0, c[4]); return s && s[1] < .999 })) return true;
-  const r = structAt(b[0], b[2]), r2_ = structAt(a[0], a[2]);
-  if (r && wallsBetween(r, a, b) || r2_ && r2_ !== r && wallsBetween(r2_, a, b)) return true;
-  if (r && tentUp(r)) {
-    const A = [...toLoc(r, a[0], a[2]), a[1] - r.h], B = [...toLoc(r, b[0], b[2]), b[1] - r.h], c = [0, 0, TENT.w * .8, TENT.l], s = slab(A, B, c, 0, 1);
-    if (s) { if (s[1] < .999) return true; const t = s[0], u = lerp(A[0], B[0], t), w = lerp(A[1], B[1], t), y = lerp(A[2], B[2], t); if (t > 0 && !(w > TENT.l - .02 && abs(u) < TENT.door && y < 1.1)) return true }
-  }
-  return false;
-}
 /* ===== Health that comes back, a little =====
    After about 8 s without new damage, health creeps back on its own, but only up to a floor of about
    40% of the most you can have: from near death to that floor takes two to three minutes. Bleeding
@@ -20261,7 +20017,7 @@ function lightOf(h){return h.lt&&h.lt.lit?(h.lt.k=='torch'?1:.8):0}
 function los(a,b){return!rayTree(a,b)}
 function steer(e,ang,look){const M=e.mon,rad=M?.9:.45;wPre(e);/* people walk round each other instead of into each other (a shoulder at a jog knocks both down) */const P=M?[]:G.ents.filter(o=>o!==e&&!o.mon&&alive(o)&&dist2(o.pos,e.pos)<4.5);const y0=e.wsw&&e.wL!=null?e.wL+(M?1.2:.6):e.pos[1];/* a bank too steep to take for choice is still the way out of water: up to what legs can climb (42b-ground) */const up=!M&&e.wL!=null&&(e.wd||0)>.45?.95:.6;/* nor is it out of the question on land once the gentle ways got nowhere (A.nogo): a scramble up the ground itself, not up a rock */const scr=!M&&(e.ai.nogo>G.t-12||!!(e.ai.dto&&e.ai.dto.q));const ok=o=>{/* a fence is thinner than the gaps between the probes below: right up against one they all landed behind it, the way looked clear, and people pushed at it for half a minute */if(!M)for(const d of[.55,1.7])if(propHit([e.pos[0]+sin(ang+o)*d,y0+.35,e.pos[2]+cos(ang+o)*d],.2,y0))return false;for(const d of[1.1,2.3,look]){const x=e.pos[0]+sin(ang+o)*d,z=e.pos[2]+cos(ang+o)*d;/* a drop: people stop at 3 m, the creature jumps down 7 m */let h=worldAvoid(x,z,d<3?e.pos[1]-(M?4:0):null)||wAvoid(e,x,z)?1:0;if(!M&&d<3){sapsNear(x,z,q=>{if(hypot(q[1]-x,q[3]-z)<.36)h=1});for(const o of P)if(hypot(o.pos[0]-x,o.pos[2]-z)<.8)h=1}/* the side of a bridge, a fence, a crate: things in the way, not only trees */if(d<3&&!h&&propHit([x,y0+(M?1:.35),z],M?.5:.2,M?null:y0))h=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<t.r+rad)h=1});if(h)return false;if(d<3){const y=surf(x,z,y0);const r=(y-y0)/max(1,d/1.2);if(r>(M?1.45:up)&&!(scr&&r<.95&&y-terrainH(x,z)<.1))return false}}return true};const s=e.ai.side||1;
  for(const o of[0,.3*s,-.3*s,.65*s,-.65*s,1.1*s,-1.1*s,1.6*s,-1.6*s,2.2*s,-2.2*s])if(ok(o)){if(abs(o)>.2)e.ai.side=o>0?1:-1;return ang+o}return ang+PI*.8}
-function via(e,T){/* walk through barn and cabin doors, not walls */const s=structAt(e.pos[0],e.pos[2]),q=structAt(T[0],T[2]);const ins=(r,p)=>{const B=r&&HOUSE[r.t];if(!B)return false;const[u,w]=toLoc(r,p[0],p[2]);return abs(u)<B.w&&abs(w)<B.l};const a=ins(s,e.pos),b=ins(q,T);if(!a&&!b){/* both outside: round the corner of a building, a wreck or a camp in the way */const r=structNear(e.pos[0],e.pos[2],18);return r&&!(e.mon&&r.t=='camp')&&footOf(r)?viaRound(r,e.pos,T):T}if(a==b&&(!a||s==q))return T;const r=a?s:q,B=HOUSE[r.t],dq=B.door*.68,dc=B.door*.42;const[u,w]=toLoc(r,e.pos[0],e.pos[2]);const P=(x,z)=>{const p=toW(r,x,z);return[p[0],r.h,p[2]??p[1]]};
+function via(e,T){/* walk through barn and cabin doors, not walls */const s=structAt(e.pos[0],e.pos[2]),q=structAt(T[0],T[2]);const ins=(r,p)=>{const B=r&&HOUSE[r.t];if(!B)return false;const[u,w]=toLoc(r,p[0],p[2]);return abs(u)<B.w&&abs(w)<B.l};const a=ins(s,e.pos),b=ins(q,T);if(!a&&!b){/* both outside: round the corner of a building, a wreck or a camp in the way */const r=structNear(e.pos[0],e.pos[2],18);return r&&footOf(r)?viaRound(r,e.pos,T):T}if(a==b&&(!a||s==q))return T;const r=a?s:q,B=HOUSE[r.t],dq=B.door*.68,dc=B.door*.42;const[u,w]=toLoc(r,e.pos[0],e.pos[2]);const P=(x,z)=>{const p=toW(r,x,z);return[p[0],r.h,p[2]??p[1]]};
  /* inside, going out: onto the door's centre line first, then straight out (no dithering at the frame) */if(a)return abs(u)<dc&&w>B.l-1.8||abs(u)<dq&&w>B.l-.6?P(0,B.l+2.6):P(0,B.l-1.2);
  /* outside, going in: in front of the door, lined up, then straight in */if(w>B.l-.1&&abs(u)<dc)return P(0,B.l-1.4);const D=P(0,B.l+1.5);return w>B.l+.4?D:viaRound(r,e.pos,D)}
 /* the straight way got nowhere (a bank too steep, a gully, a hollow): somewhere 7-16 m off that can be walked to in a
@@ -20278,7 +20034,7 @@ function go(e,I,T,run,stop=.8){/* round deep or fast water by a ford or a bridge
 /* does the straight line a-b (local coordinates) cross the box |u|<W, |w|<L? (Liang-Barsky clipping) */
 function segBox(a,b,W,L){let t0=0,t1=1;const d=[b[0]-a[0],b[1]-a[1]];for(const[p,q]of[[-d[0],a[0]+W],[d[0],W-a[0]],[-d[1],a[1]+L],[d[1],L-a[1]]]){if(p==0){if(q<0)return false}else{const t=q/p;if(p<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}}return t0<t1}
 /* outside a building, going to the far side of it: via the corner that makes the shortest way round */
-const footOf=r=>{const B=HOUSE[r.t];if(B)return[0,0,B.w,B.l];if(r.t=='camp')return tentUp(r)?[0,0,TENT.w,TENT.l]:null;const X=BOXES.find(b=>b[0]==r.t);return X&&r.t!='lamp'?[X[1],X[2],X[3],X[4]]:null};
+const footOf=r=>{const B=HOUSE[r.t];if(B)return[0,0,B.w,B.l];const X=BOXES.find(b=>b[0]==r.t);return X&&r.t!='lamp'?[X[1],X[2],X[3],X[4]]:null};
 /* the building, wreck or camp within R metres of x,z (there is at most one structure per 150 m region) */
 function structNear(x,z,R){const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S&&hypot(x-r.x,z-r.z)<R)return r}return null}
 /* outside it, going past or to the far side of it: the shortest way round, by one or two of its corners */
@@ -21224,8 +20980,7 @@ function senseSee(v, h) {
   if (vis < .1) return 0;
   /* a clear line from the eyes to them */
   const eye = add(v.pos, [0, v.mon ? (v.crouch ? 2 : 2.6) : (v.crouch ? 1.1 : 1.6) * sizeOf(v), 0]);
-  const at_ = add(h.pos, [0, S.ht * .75, 0]);
-  if (!los(eye, at_) || covered(eye, at_)) return 0;   /* (under a bed, in a tent, behind a wall: 42d-lying) */
+  if (!los(eye, add(h.pos, [0, S.ht * .75, 0]))) return 0;
   return vis;
 }
 /* how close the creature has to be to smell someone: a few metres, further as its hunger grows over the night, much
@@ -22526,9 +22281,9 @@ const packAct=e=>{const a=e.act;return a?{k:a.k,t:r2(a.t),len:a.len,w:a.w,y:a.y&
 function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'?e.how:undefined/* its player left: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,b:e.belt,sv:e.sleeve,pk:e.pk,bs:itWire(e.back),u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir)]:0});return o}
 function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=o.tl;e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:o.ca=='boulder',tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{Object.assign(e,{lt:o.lt,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,belt:o.b,sleeve:o.sv,pk:o.pk,back:o.bs,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
 /* whole match in one object: for someone coming back, or the host reopening the page */
-const fullState=()=>({t:r2(G.t),E:G.ents.map(e=>{const o=packEnt(e);if(e.state=='dead'){const b=bodyJoints(e,o.p);if(b)o.lj=b}return o}),GB:gibsPack(),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-110).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),TN:tentsPack(),W:wilState(),M:typeof modeWire=='function'?modeWire():null,X:spansPack()/* what has become of the bridges (88-crossings) */});
+const fullState=()=>({t:r2(G.t),E:G.ents.map(e=>{const o=packEnt(e);if(e.state=='dead'){const b=bodyJoints(e,o.p);if(b)o.lj=b}return o}),GB:gibsPack(),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-110).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),W:wilState(),M:typeof modeWire=='function'?modeWire():null,X:spansPack()/* what has become of the bridges (88-crossings) */});
 function putItem(i,v){const x=G.items.findIndex(q=>q.id==i);if(x>=0)G.items.splice(x,1);if(v)G.items.push(v)}
-function applyFull(f){G.t=f.t;f.E.forEach(o=>unpack(o,1));for(const[i,v]of f.D){putItem(i,v);G.chg.set(i,v)}for(const k of f.R){const[x,z]=k.split('_').map(v=>v/20);takeRock(x,z)}G.blood=f.B.map(b=>({p:[b[0],b[1],b[2]],r:b[3],k:1}));spansUnpack(f.X);campsApply(f.C);tentsUnpack(f.TN);wilApply(f.W);modeApply(f.M);for(const e of G.ents){e.rig=new Rig(e.mon);e.frozen=0;/* a new rig is posed afresh */if(e.state=='dead')e.deadT=9}bodiesBack(f)}
+function applyFull(f){G.t=f.t;f.E.forEach(o=>unpack(o,1));for(const[i,v]of f.D){putItem(i,v);G.chg.set(i,v)}for(const k of f.R){const[x,z]=k.split('_').map(v=>v/20);takeRock(x,z)}G.blood=f.B.map(b=>({p:[b[0],b[1],b[2]],r:b[3],k:1}));spansUnpack(f.X);campsApply(f.C);wilApply(f.W);modeApply(f.M);for(const e of G.ents){e.rig=new Rig(e.mon);e.frozen=0;/* a new rig is posed afresh */if(e.state=='dead')e.deadT=9}bodiesBack(f)}
 /* the dead lie as they lay: built anew, a body would stand up and fall again (owner msg 178), and cut limbs would be gone */
 function bodiesBack(f){for(const o of f.E){const e=G.ents.find(x=>x.id==o.i);if(e&&e.state=='dead'&&Array.isArray(o.lj)&&o.lj.length==RAGK.length*3)fenced('body laid',()=>{if(e.torn)e.tornG=1;bodyLay(e,o.p,o.lj)})}
  if(Array.isArray(f.GB))fenced('limbs laid',()=>{for(const a of f.GB){const e=G.ents.find(x=>x.id==a[0]);if(e&&!e.rig.k)e.rig.update(e,.033,surf)}keptThings({P:f.GB})})}
@@ -23428,7 +23183,7 @@ function camFor(e,dt){const m=e.mon,y=IN.yaw,p=IN.pitch;const D=norm([sin(y)*cos
  const held=e.state=='held'||e.state=='pinned',lowd=e.state=='crawl'||e.state=='down'||e.state=='pinned';CAMV.hide=null;CAMV.nearR=1.15;for(const q of G.ents)q.fpv=0;const over=rimOver(e.pos,e.ground||!alive(e)?1.5:.3);if(over&&e.state=='dead')return rimFallCam(e,dt);/* over the edge of the world (21c) */const P=e.rig.w,own=e===G.me,ht=sizeOf(e)/* a tall person sees over the grass, a short one does not */;
  /* the camera has its own weight: it trails the body a little and dips when it lands */
  const ey0=camBase(e),jy=abs((CAMV.y??ey0)-ey0)>4,jx=!CAMV.bp||hypot(CAMV.bp[0]-e.pos[0],CAMV.bp[1]-e.pos[2])>5;CAMV.y=damp(jy?ey0:CAMV.y??ey0,ey0,e.ground?13:e.wsw?6:30,dt);if(jx)CAMV.bp=[e.pos[0],e.pos[2]];const rg=e.rig.rag&&P.pel?P.pel:null;CAMV.bp=[damp(CAMV.bp[0],rg?rg[0]:e.pos[0],S.fp&&own?60:13,dt),damp(CAMV.bp[1],rg?rg[2]:e.pos[2],S.fp&&own?60:13,dt)];if(rg&&held)CAMV.y=damp(CAMV.y,rg[1]-.9,12,dt);
- if(S.fp&&own&&e.state!='dead'&&P.hea&&!(m&&e.state=='kill')){CAMV.hide=e;e.fpv=1;/* the creature's eyes are high and its shoulders wide: clear more leaves from in front of them */CAMV.nearR=m?3.1:1.15;const hp=add(P.hea,m3v(P.Rh,m?[0,.2*MK,.62*MK]:[0,.125*ht,.085*ht]));const fw=[sin(y),0,cos(y)];const sit=(e.rig.sit||0)>.1||lowd||held||e.rig.mix>0;/* the eyes go down and up with the body (11b-crawl lowU), and onto a seat in a moment (a new person, or a new place, starts there) */const nw=jx||CAMV.lyId!==e.id;CAMV.lyId=e.id;CAMV.ly=smooth(.05,1,e.rig.lowU||0);CAMV.se=nw?+!!e.seat:damp(CAMV.se,+!!e.seat,6,dt);const ey=m?lerp(2.75,2.2,e.rig.quad):lerp(lerp((1.665-.40*e.rig.crouch-.95*(e.rig.kn||0))*ht-.12*(e.land||0)-.05*(e.rig.hurt||0),.42+.78*ht,CAMV.se),.32*ht,CAMV.ly);/* looking down, the head goes forward over the chest (else you look down your own collar) */const ff=m?1:.10+.15*ht*smooth(.5,1.1,-p)*(1-CAMV.ly);const st=[CAMV.bp[0]+fw[0]*ff,CAMV.y+ey,CAMV.bp[1]+fw[2]*ff];CAMV.fk=damp(CAMV.fk??0,sit?1:m?.35:.22*S.shake,6,dt);/* eyes steady themselves: only the slow part of the head's movement gets through */const ho=sub(hp,st);CAMV.ho=sit||!CAMV.ho||len(sub(ho,CAMV.ho))>1?ho:CAMV.ho.map((q,i)=>damp(q,ho[i],16,dt));const o=madd(st,CAMV.ho,CAMV.fk);if(!m&&CAMV.ly>.01){/* lying down, the head is well in front of the feet's place: the eyes are with it, not in the back of the shirt */const f=max(CAMV.fk,CAMV.ly)-CAMV.fk,q=[CAMV.ho[0]*f,0,CAMV.ho[2]*f],k=(sweep.cloth=1,sweep(o,add(o,q),.04));sweep.cloth=0;o[0]+=q[0]*k;o[2]+=q[2]*k}
+ if(S.fp&&own&&e.state!='dead'&&P.hea&&!(m&&e.state=='kill')){CAMV.hide=e;e.fpv=1;/* the creature's eyes are high and its shoulders wide: clear more leaves from in front of them */CAMV.nearR=m?3.1:1.15;const hp=add(P.hea,m3v(P.Rh,m?[0,.2*MK,.62*MK]:[0,.125*ht,.085*ht]));const fw=[sin(y),0,cos(y)];const sit=(e.rig.sit||0)>.1||lowd||held||e.rig.mix>0;/* the eyes go down and up with the body (11b-crawl lowU), and onto a seat in a moment (a new person, or a new place, starts there) */const nw=jx||CAMV.lyId!==e.id;CAMV.lyId=e.id;CAMV.ly=smooth(.05,1,e.rig.lowU||0);CAMV.se=nw?+!!e.seat:damp(CAMV.se,+!!e.seat,6,dt);const ey=m?lerp(2.75,2.2,e.rig.quad):lerp(lerp((1.665-.40*e.rig.crouch-.95*(e.rig.kn||0))*ht-.12*(e.land||0)-.05*(e.rig.hurt||0),.42+.78*ht,CAMV.se),.32*ht,CAMV.ly);/* looking down, the head goes forward over the chest (else you look down your own collar) */const ff=m?1:.10+.15*ht*smooth(.5,1.1,-p)*(1-CAMV.ly);const st=[CAMV.bp[0]+fw[0]*ff,CAMV.y+ey,CAMV.bp[1]+fw[2]*ff];CAMV.fk=damp(CAMV.fk??0,sit?1:m?.35:.22*S.shake,6,dt);/* eyes steady themselves: only the slow part of the head's movement gets through */const ho=sub(hp,st);CAMV.ho=sit||!CAMV.ho||len(sub(ho,CAMV.ho))>1?ho:CAMV.ho.map((q,i)=>damp(q,ho[i],16,dt));const o=madd(st,CAMV.ho,CAMV.fk);if(!m&&CAMV.ly>.01){/* lying down, the head is well in front of the feet's place: the eyes are with it, not in the back of the shirt */const f=max(CAMV.fk,CAMV.ly)-CAMV.fk,q=[CAMV.ho[0]*f,0,CAMV.ho[2]*f],k=sweep(o,add(o,q),.1);o[0]+=q[0]*k;o[2]+=q[2]*k}
   /* a person leans into a walk, a run or a crouch and the neck comes forward with it: looking down, the eyes stay in front of it (they were right over the open collar, and you looked into your own neck) */
   if(!m){const a=(o[0]-P.hea[0])*fw[0]+(o[2]-P.hea[2])*fw[2],w=held?0:clamp(.225*ht-a,0,.34)*smooth(.35,1,-p)*(1-CAMV.ly);CAMV.nf=nw?w:damp(CAMV.nf||0,w,9,dt);if(CAMV.nf>.003){const q=[fw[0]*CAMV.nf,0,fw[2]*CAMV.nf],k=sweep(o,add(o,q),.1);o[0]+=q[0]*k;o[2]+=q[2]*k}}
   if(over)rimEye(o,dt,e.id);else if(!rimClear(o,.5)){const g=terrainH(o[0],o[2])+.12;o[1]=max(o[1],g)}CAMV.dst=0;CAMV.eo=sub(o,e.pos);/* the eye from the feet: where your own hands are carried (15f) */
@@ -23502,8 +23257,8 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
  CAMV.pos=cam;CAMV.D=D;post.fade=fade;const asp=canvas.clientWidth/max(1,canvas.clientHeight);let hx=fov*asp,hy=fov;if(asp<1){hy=fov*1.18;hx=hy*asp}const R0=norm(cross(D,[0,1,0])),U0=cross(R0,D);up=add(mul(U0,cos(roll)),mul(R0,sin(roll)));const right=norm(cross(D,up));CAMV.hx=hx;CAMV.hy=hy;CAMV.up=up;CAMV.rt=right;fenced('ask hud',askHud);
  /* lights, flames, props */const props=[],parts=[],LC=[];const fpos=foc&&foc.pos||cam;
  const flame=(p,s,i,fu=1)=>{const f=flick(i)*fu,d=dist(p,cam);if(d<150){/* a flame right by your eyes (your own torch, looking down) is drawn a little smaller and softer so it never fills the view */const nf=.62+.38*smooth(.35,1.4,d);/* the flame stands on its wick along the view's own up: a billboard lifted along world up drifts off a torch seen close and from above */const U=CAMV.up||[0,1,0],wg=d<60&&!wxUnder(p)?wxGust(p[0],p[2]):0/* the wind leans it over and carries its smoke (31b) */,lw=min(.45,wg*.2),uo=k=>add(p,[(U[0]+WX.wd[0]*lw)*s*k,U[1]*s*k,(U[2]+WX.wd[1]*lw)*s*k]);parts.push({p:uo(.80),s:s*.82*nf,r:1.75,a:0,t:1,c:[1,1,1,min(1,fu*1.2)*nf],sd:frac(i*.37)});parts.push({p:add(uo(.66),[s*.06,0,s*.05]),s:s*.66*nf,r:1.6,a:0,t:1,c:[1,1,1,min(1,fu)*.8*nf],sd:frac(i*.37+.43)});/* the glow round a flame shrinks right in front of the eyes: your own torch never becomes a blob over the view */const nk=(.3+.7*smooth(.5,1.8,d))*1.4/max(1.4,WX.adapt||1)/* nor a pale disc round it for eyes open to the dark */;parts.push({p:uo(.4),s:s*(2.4+d*.05)*nk,t:0,c:[.55*f*nk,.20*f*nk,.05*f*nk,.5]});if(random()<dt*7&&d<30)part({p:add(p,[(random()-.5)*s*.5,s*.5,(random()-.5)*s*.5]),v:[(random()-.5)*.5+WX.wd[0]*wg*1.6,.7+random()*1.2,(random()-.5)*.5+WX.wd[1]*wg*1.6],g:-.3,life:.6+random()*1.3,s:.006+random()*.008,t:2,c:[8,2.6,.5,1]});if(random()<dt*2.2&&d<25)part({p:add(p,[0,s*1.5,0]),v:[.05+WX.wd[0]*wg*1.1,.7,.03+WX.wd[1]*wg*1.1],life:2.2,s:s*.5,gr:.28,t:3,c:[.012,.011,.011,.22]})}};
- const torchL=(p,i,fuel,s=1)=>{const wr=wxAt().r,wk=wr>.1&&!wxUnder(p)?1-.3*wr*(.6+.4*sin(T0*7.7+i)*sin(T0*3.1)):1/* rain beats the flame down: it spits and burns low */;if(wk<1&&random()<dt*.5*wr)sfx('hiss',p,.22);const fu=(smooth(0,45,fuel)*.62+.38)*wk,f=flick(i)*fu*s;LC.push({p:add(p,[sin(T0*9+i)*.02,s<.5?.03:.12,cos(T0*11+i)*.02]),c:[19*f,9.2*f,3.3*f],r:29,i,tor:1});flame(p,.21*s,i,fu)};
- for(const e of G.ents){try{if(dist(e.pos,cam)<130&&e.state!='dead')heldProps(e,props);if(e.lt&&e.lt.lit&&e.lp){if(e.lt.k=='torch')torchL(e.lp,e.id,e.lt.fuel,/* under a bed or a table it burns low, beneath the boards (42d-lying) */!e.mon&&(e.prone||e.state=='crawl')&&(e.inT||underAt(e.lp[0],e.pos[1],e.lp[2],.1))?.45:1);else{/* the beam's direction comes from the hand item when it was drawn; a flashlight not drawn this frame (out of a hand pose, just switched from a torch) aims where the person faces, never undefined (that threw every frame and froze the screen) */const ld=e.ld||[sin(e.yaw||0),0,cos(e.yaw||0)];const b=smooth(0,40,e.lt.fuel??300)*.85+.15,w=b<.6&&sin(T0*17)>.6?.35:1;LC.push({p:e.lp,c:[21*b*w,19.8*b*w,16.6*b*w],r:62,d:ld,own:e});const gf=smooth(-.15,.9,dot(norm(sub(cam,e.lp)),ld)),gd=dist(cam,e.lp);if(gf>.01)parts.push({p:madd(e.lp,ld,.03),s:.05+.10*gf+gd*.004*gf,t:0,c:[(3+9*gf*gf)*gf*b*w,(2.8+8.5*gf*gf)*gf*b*w,(2.3+7*gf*gf)*gf*b*w,1]})}}
+ const torchL=(p,i,fuel,s=1)=>{const wr=wxAt().r,wk=wr>.1&&!wxUnder(p)?1-.3*wr*(.6+.4*sin(T0*7.7+i)*sin(T0*3.1)):1/* rain beats the flame down: it spits and burns low */;if(wk<1&&random()<dt*.5*wr)sfx('hiss',p,.22);const fu=(smooth(0,45,fuel)*.62+.38)*wk,f=flick(i)*fu*s;LC.push({p:add(p,[sin(T0*9+i)*.02,.12,cos(T0*11+i)*.02]),c:[19*f,9.2*f,3.3*f],r:29,i,tor:1});flame(p,.21*s,i,fu)};
+ for(const e of G.ents){try{if(dist(e.pos,cam)<130&&e.state!='dead')heldProps(e,props);if(e.lt&&e.lt.lit&&e.lp){if(e.lt.k=='torch')torchL(e.lp,e.id,e.lt.fuel);else{/* the beam's direction comes from the hand item when it was drawn; a flashlight not drawn this frame (out of a hand pose, just switched from a torch) aims where the person faces, never undefined (that threw every frame and froze the screen) */const ld=e.ld||[sin(e.yaw||0),0,cos(e.yaw||0)];const b=smooth(0,40,e.lt.fuel??300)*.85+.15,w=b<.6&&sin(T0*17)>.6?.35:1;LC.push({p:e.lp,c:[21*b*w,19.8*b*w,16.6*b*w],r:62,d:ld,own:e});const gf=smooth(-.15,.9,dot(norm(sub(cam,e.lp)),ld)),gd=dist(cam,e.lp);if(gf>.01)parts.push({p:madd(e.lp,ld,.03),s:.05+.10*gf+gd*.004*gf,t:0,c:[(3+9*gf*gf)*gf*b*w,(2.8+8.5*gf*gf)*gf*b*w,(2.3+7*gf*gf)*gf*b*w,1]})}}
   if(e.mon&&e.tool&&e.tool.k=='torch'&&e.tool.lit&&e.lp&&e.state!='dead')torchL(e.lp,e.id,e.tool.fuel);
   if(e.mon&&max(e.eye||0,e.gl||0)>.03&&e.rig.w.hea&&e.state!='dead'){const P=e.rig.w,R=P.Rh;for(const s of[-1,1]){const q=add(P.hea,m3v(R,mul([s*.058,.06,.132],MK)));const f=dot(norm(sub(cam,q)),m3v(R,[0,0,1]));const on=e.eye||0,v=max(on,e.gl||0)*smooth(-.1,.4,f),d=dist(q,cam);const bk=me&&me.nvg?4:1;
    /* small and subtle: up close a glow round each eye; farther off it never grows past a pin dot (about a pixel), and it
@@ -23715,7 +23470,7 @@ function aimNowDir(e) {
 /* distance along a ray to the first solid thing, or null. Trunks are exact (rayTrunks, every piece of the real trunk);
    the ground and props are stepped and refined to a few cm. Shots use it too (40-sim fire), so the dot and the bullet
    stop at the same trunk */
-const groundAt = p => p[1] < terrainH(p[0], p[2]) || propHit(p, 0) || inCar(p);
+const groundAt = p => p[1] < terrainH(p[0], p[2]) || propHit(p, 0);
 function solidRay(o, d, maxT) {
   const tr = rayTrunks(o, d, maxT); if (tr != null) maxT = tr;
   /* steps: fine near props (a cell with none has none within 1.2 m of it), longer high above open ground */
@@ -23723,11 +23478,10 @@ function solidRay(o, d, maxT) {
   let prev = 0;
   for (let t = .4; ; ) {
     const p = madd(o, d, t), above = p[1] - terrainH(p[0], p[2]);
-    const car = above < 2.6 && carsNear(p, 4);
-    if (above < 0 || propHit(p, 0) || car && inCar(p)) { let a = prev, b = t; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (groundAt(madd(o, d, m))) b = m; else a = m } return b }
+    if (above < 0 || propHit(p, 0)) { let a = prev, b = t; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (groundAt(madd(o, d, m))) b = m; else a = m } return b }
     if (t >= maxT) break;
     prev = t;
-    t = min(maxT, t + (car ? .09 : propsAt(p[0], p[2]).length ? .22 : min(1.1 / hl, max(.3, above * .6))));
+    t = min(maxT, t + (propsAt(p[0], p[2]).length ? .22 : min(1.1 / hl, max(.3, above * .6))));
   }
   return tr;
 }
@@ -24646,171 +24400,6 @@ Rig.prototype.bonkPose = function (e) {
   const a = G.t - (e.bkT ?? -99); if (!(a >= 0 && a < 3) || e.state != 'ok') return null;
   return {back: smooth(0, .07, a) * smooth(.42, .12, a) * e.bkS, bend: smooth(.14, .5, a) * smooth(3, 1.7, a) * e.bkS, hand: smooth(.14, .46, a) * smooth(2.7, 1.9, a)};
 };
-/* ===== The tent (owner message 195): cloth on two poles, pegged to the ground =====
-   Run into it and it caves in, takes your legs away and comes down over you. The creature walks it flat and rips it.
-   Crawl in at the front, which is open, and lie low. One that only caved in can be put up again (hold Use).
-   The host says how each tent stands: r.tn = {s: this night, k: 0 up, 1 caved in, 2 trampled flat, d: which way, t: since when};
-   the others hear it as a 'tent' event, and a full state carries them (70-net). The cloth itself is reckoned by everyone on their
-   own, only near the eye, from the bodies that push it: it is for looking at, what counts is k.
-   Its own frame: x across, z along, the open front at +z, y from the ground. */
-const TENT = {w: 1.12, l: 1.22, h: 1.5, NU: 16, NV: 12, NE: 5, door: .62};
-const tentK = r => r.tn && r.tn.s === (G.setup || 1) ? r.tn.k : 0, tentUp = r => r.t == 'camp' && !tentK(r);
-const tentRoof = u => TENT.h - abs(u) / TENT.w * (TENT.h - .04);
-function tentSet(r, k, d, u, w) { r.tn = {s: G.setup || 1, k, d: d || [0, 1], u: u || 0, w: w || 0, t: G.t}; if (r.ct) tentHit(r.ct, r.tn) }
-function tentDown(r, k, e, u, w) {
-  if (tentK(r) >= k) return;
-  const v = e && e.vel || [0, 0, 1], l = hypot(v[0], v[2]) || 1, a = toLoc(r, r.x + v[0] / l, r.z + v[2] / l), p = [r.x, r.h + .5, r.z];
-  tentSet(r, k, a, u, w); emit('tent', {i: r.i, j: r.j, k, d: a, u, w}); emit('snd', {n: 'cloth', p, v: 1}); emit('snd', {n: 'snap', p, v: .8}); if (k > 1) emit('snd', {n: 'rip', p, v: 1});
-}
-const tentsPack = () => REGL.filter(r => r.t == 'camp' && tentK(r)).map(r => [r.i, r.j, r.tn.k, r2(r.tn.d[0]), r2(r.tn.d[1])]);
-function tentsUnpack(L) { for (const [i, j, k, a, b] of L || []) { const r = reg(i, j); if (r) { tentSet(r, k, [a, b]); r.tn.t = -99; r.ct = null } } }
-
-/* --- people and the creature --- */
-/* after a step (moveBody, everyone's own prediction too): the walls keep out who walks; in by the front only crawling, and there is no standing up in there */
-function tentMove(e) {
-  if (e.mon || e.state != 'ok' && e.state != 'crawl') { e.inT = null; return }
-  const r = structAt(e.pos[0], e.pos[2]); if (!r || !tentUp(r)) { e.inT = null; return }
-  const [u, w] = toLoc(r, e.pos[0], e.pos[2]), y = e.pos[1] - r.h, W = TENT.w, L = TENT.l, m = .24; let U = u, V = w;
-  if (y > 1.2 || y < -.6) return;
-  const low = e.state == 'crawl' || e.prone, door = abs(u) < TENT.door;
-  if (e.inT === r) {
-    U = clamp(u, -W + .34, W - .34); if (w < -L + .3) V = -L + .3; if (w > L - .3 && !door) V = L - .3;
-    if (w > L + .3) { e.inT = null; return }
-  } else if (abs(u) < W + m && abs(w) < L + m) {
-    if (door && low && w > L - .5) { if (w < L - .05) e.inT = r; return }
-    const px = W + m - abs(u), pz = L + m - abs(w); if (px < pz) U = Math.sign(u || 1) * (W + m); else V = Math.sign(w) * (L + m);
-  }
-  if (U == u && V == w) return;
-  const [x, z] = toW(r, U, V), nx = x - e.pos[0], nz = z - e.pos[2], l = hypot(nx, nz) || 1, vn = -(e.vel[0] * nx + e.vel[2] * nz) / l;
-  if (vn > 0 && !(G.host && vn > 2.5)) { e.vel[0] += nx / l * vn; e.vel[2] += nz / l * vn }
-  if (!(G.host && vn > 2.5)) { e.pos[0] = x; e.pos[2] = z }
-}
-/* the host, once a step: who runs, falls, is thrown or walks as a giant into it */
-function tentsHost(dt) {
-  if (!G.host) return;
-  for (const e of G.ents) {
-    if (e.state == 'held' || e.state == 'pinned') continue;
-    const r = structAt(e.pos[0], e.pos[2]); if (!r || r.t != 'camp') continue;
-    const k = tentK(r); if (k > 1) continue;
-    const [u, w] = toLoc(r, e.pos[0], e.pos[2]), y = e.pos[1] - r.h, a = abs(u), b = abs(w), v = hypot(e.vel[0], e.vel[2]); if (y > 1.35) continue;
-    if (e.mon) {
-      if (!alive(e) || a > TENT.w + .5 || b > TENT.l + .5 || !e.ground && y > .9) continue;
-      if (a < TENT.w * .75 && b < TENT.l * .85) tentDown(r, 2, e, u, w); else if (!k) tentDown(r, 1, e, u, w);
-      continue;
-    }
-    if (a > TENT.w + .3 || b > TENT.l + .3) continue;
-    if (!k && e.inT !== r) {
-      if (e.state == 'ok' && (v > 2.7 && !(e.prone && abs(u) < TENT.door && w > TENT.l - .5) || !e.ground && y > .25)) { tentDown(r, 1, e, u, w); e.tnT = G.t + 1.6; if (!(e.ai && random() < .25) && random() < .95) { e.vel[0] *= .55; e.vel[2] *= .55; fall(e, 'trip') } else { e.stum = 1; e.vel[0] *= .5; e.vel[2] *= .5 } }
-      else if (e.state != 'ok' && e.state != 'crawl' && (e.flyT > 0 || v > 3) && a < TENT.w && b < TENT.l) tentDown(r, 1, e, u, w);
-    } else if (k == 1 && e.state == 'ok' && v > 3.4 && a < TENT.w && b < TENT.l && !(e.tnT > G.t)) { /* across the heap: the cloth catches a foot now and then */ e.tnT = G.t + 1.5; if (random() < (e.ai ? .15 : .45)) { emit('snd', {n: 'cloth', p: e.pos, v: .8}); fall(e, 'trip') } }
-  }
-  for (const it of G.items) if (it.fly && it.k == 'boulder') { const r = structAt(it.p[0], it.p[2]); if (r && r.t == 'camp' && tentK(r) < 2) { const [u, w] = toLoc(r, it.p[0], it.p[2]); if (abs(u) < TENT.w && abs(w) < TENT.l && it.p[1] - r.h < tentRoof(u) + .3) tentDown(r, 2, {vel: it.v || [0, 0, 1]}, u, w) } }
-}
-/* putting a caved-in one up again */
-function pitchFor(e) {
-  const r = structNear(e.pos[0], e.pos[2], 5); if (!r || r.t != 'camp' || tentK(r) != 1 || e.mon || e.state != 'ok') return null;
-  const [u, w] = toLoc(r, e.pos[0], e.pos[2]); if (abs(u) > TENT.w + 1 || abs(w) > TENT.l + 1 || abs(u) < TENT.w - .2 && abs(w) < TENT.l - .2) return null;
-  return {a: 'pitch', r, t: 4.5, s: 'Hold to put the tent up', p: [r.x, r.h + .4, r.z]};
-}
-function pitch(e, x) { if (tentK(x.r) != 1) return; tentSet(x.r, 0); emit('tent', {i: x.r.i, j: x.r.j, k: 0}); emit('snd', {n: 'cloth', p: x.p, v: 1}) }
-{ const f = fxHook; fxHook = e => { if (e.type == 'tent' && !G.host) { const r = reg(e.i, e.j); if (r) tentSet(r, e.k, e.d, e.u, e.w) } return f(e) } }
-
-/* --- the cloth --- */
-/* one sheet over the ridge, a back wall and two front flaps drawn aside. The sheet has two seams that can rip. */
-function tentCloth() {
-  const {w: W, l: L, h: H, NU, NV, NE} = TENT, P = [], C = [], T = [], pin = new Set(), stitch = [], UV = [];
-  const pt = (x, y, z, u, v) => { P.push([x, y, z]); UV.push([u, v]); return P.length - 1 };
-  const link = (a, b, k = 1) => C.push([a, b, dist(P[a], P[b]), k]);
-  const quad = (a, b, c, d) => T.push([a, b, c], [b, d, c]);
-  const xs = i => (i / NU * 2 - 1) * W, seams = [3, NU - 4], cols = []; for (let i = 0; i <= NU; i++) { cols.push(i); if (seams.includes(i)) cols.push(i) }
-  const roof = [], sag = v => .045 * sin(v * PI);
-  for (let j = 0; j <= NV; j++) { const v = j / NV, z = lerp(-L, L, v), row = cols.map((i, c) => { const x = xs(i), q = 1 - abs(x) / W; return pt(x, .04 + q * (H - .04) - sag(v) * sin(q * PI * .5) - .03 * sin(q * PI) * sin(v * PI), z, i / NU * 2.6, v * 1.9) }); roof.push(row) }
-  const n = cols.length;
-  for (let j = 0; j <= NV; j++) for (let c = 0; c < n; c++) {
-    const seam = c && cols[c] == cols[c - 1];
-    if (c) { if (seam) { stitch.push(C.length); C.push([roof[j][c - 1], roof[j][c], 0, 1]) } else { link(roof[j][c - 1], roof[j][c]); if (j) { quad(roof[j - 1][c - 1], roof[j - 1][c], roof[j][c - 1], roof[j][c]); link(roof[j - 1][c - 1], roof[j][c], .35); link(roof[j - 1][c], roof[j][c - 1], .35) } } }
-    if (j) link(roof[j - 1][c], roof[j][c]); if (j > 1) link(roof[j - 2][c], roof[j][c], .12); if (c > 1 && !seam && cols[c - 1] != cols[c - 2]) link(roof[j][c - 2], roof[j][c], .12);
-  }
-  for (let j = 0; j <= NV; j += 3) { pin.add(roof[j][0]); pin.add(roof[j][n - 1]) }
-  /* the ends: from the edge of the roof straight down to the ground; the front in two halves, drawn aside at the bottom */
-  for (const e of [-1, 1]) for (const half of e < 0 ? [0] : [-1, 1]) {
-    const edge = roof[e < 0 ? 0 : NV], idx = cols.map((_, c) => c).filter(c => !(c && cols[c] == cols[c - 1])).filter(c => !half || (half < 0 ? cols[c] <= NU / 2 : cols[c] >= NU / 2)); let up = idx.map(c => edge[c]);
-    for (let j = 1; j <= NE; j++) { const t = j / NE, row = idx.map(c => { const [x, y] = P[edge[c]], q = 1 - abs(x) / W; return pt(half ? x + half * .74 * t * q : x, .03 + (y - .03) * (1 - t), e * L + e * (half ? .05 * sin(t * 3) * q : .02 * t), x * 1.2, y * (1 - t) * 1.2) });
-      for (let i = 0; i < row.length; i++) { link(up[i], row[i]); if (i) { link(row[i - 1], row[i]); quad(up[i - 1], up[i], row[i - 1], row[i]); link(up[i - 1], row[i], .35); link(up[i], row[i - 1], .35) } }
-      if (j == NE) for (const i of half ? [half < 0 ? row.length - 2 : 1, half < 0 ? 0 : row.length - 1] : [0, row.length >> 1, row.length - 1]) pin.add(row[i]); up = row }
-  }
-  const mid = cols.indexOf(NU / 2);
-  return {P, C: C.filter(c => c[2] > 1e-5 || c[3] == 1), T, UV, pin: [...pin], stitch: C.filter((c, i) => stitch.includes(i)), top: [roof[0][mid], roof[NV][mid]], n: P.length};
-}
-let TENTC = null;
-function tentNew(r) {
-  const K = TENTC || (TENTC = tentCloth()), t = {r, p: new Float32Array(K.n * 3), o: new Float32Array(K.n * 3), w: new Float32Array(K.n).fill(1), torn: 0, k: 0, acc: 0, awake: 1, rise: 0};
-  K.P.forEach((q, i) => { for (let a = 0; a < 3; a++) t.p[i * 3 + a] = t.o[i * 3 + a] = q[a] }); for (const i of [...K.pin, ...K.top]) t.w[i] = 0;
-  if (r.tn && tentK(r)) { tentHit(t, r.tn); for (let i = 0; i < 150; i++) tentStep(t, 1 / 60, []) } else for (let i = 0; i < 40; i++) tentStep(t, 1 / 60, []);
-  t.awake = 0; t.dirty = 1; return t;
-}
-function tentHit(t, s) {
-  const K = TENTC; t.awake = 5; t.dirty = 1;
-  if (!s.k) { t.rise = 1; t.k = 0; t.torn = 0; for (const i of K.pin) t.w[i] = 0; for (const i of K.top) t.w[i] = 0; return }
-  t.k = s.k; t.rise = 0;
-  K.top.forEach((i, n) => { t.w[i] = 1; const v = [s.d[0] * 1.6, -.4, s.d[1] * 1.6 + (n ? -1.5 : 1.5)]; for (let a = 0; a < 3; a++) t.o[i * 3 + a] = t.p[i * 3 + a] - v[a] / 120 });
-  /* the pegs on the side it was hit from come out of the ground, and those that hold its two ends */
-  if (s.k == 1) for (const i of K.pin) { const [x, , z] = K.P[i]; if (x * (s.u || -s.d[0] || 1) > .2 || abs(x) < .9 && abs(z) > TENT.l - .1) t.w[i] = 1 }
-  if (s.k > 1) { t.torn = 1; K.pin.forEach((i, n) => { if (n % 4) t.w[i] = 1 }); for (let i = 0; i < K.n; i++) if (t.w[i]) { const q = exp(-(((t.p[i * 3] - s.u) ** 2 + (t.p[i * 3 + 2] - s.w) ** 2) * 1.4)); t.o[i * 3] -= s.d[0] * q * 2.4 / 120; t.o[i * 3 + 2] -= s.d[1] * q * 2.4 / 120 } }
-}
-/* one step of the cloth. B: what pushes it, balls [x, y, z, radius, 1 for a trunk standing up] in its own frame */
-function tentStep(t, dt, B) {
-  const K = TENTC, {p, o, w} = t, N = K.n, sub_ = 2, h = dt / sub_, g = 9 * h * h, wind = tentUp(t.r) ? .5 * sin(G.t * 1.3 + t.r.i) * h * h : 0;
-  for (let s = 0; s < sub_; s++) {
-    for (let i = 0; i < N; i++) { const j = i * 3; if (!w[i]) { if (t.rise || p[j + 1] != K.P[i][1]) { for (let a = 0; a < 3; a++) { p[j + a] += clamp(K.P[i][a] - p[j + a], -h * 2.6, h * 2.6); o[j + a] = p[j + a] } } continue }
-      const gr = p[j + 1] < .09 && t.k ? .72 : .985; for (let a = 0; a < 3; a++) { let v = clamp((p[j + a] - o[j + a]) * gr, -.09, .09); o[j + a] = p[j + a]; p[j + a] += v } p[j + 1] -= t.k && p[j + 1] > .35 && K.top.includes(i) ? g * 3.5 : g; p[j] += wind * (1 + sin(p[j + 2] * 3 + G.t * 4)) }
-    for (let q = 0; q < 7; q++) {
-      for (const c of K.C) { if (t.torn && c[2] == 0) continue; const a = c[0] * 3, b = c[1] * 3, wa = w[c[0]], wb = w[c[1]], W = wa + wb; if (!W) continue; const x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], d = sqrt(x * x + y * y + z * z) || 1e-6; if (d < c[2] && c[3] == 1 && c[2] > 0 && t.k) continue; const f = (d - c[2]) / d * c[3] / W; p[a] += x * f * wa; p[a + 1] += y * f * wa; p[a + 2] += z * f * wa; p[b] -= x * f * wb; p[b + 1] -= y * f * wb; p[b + 2] -= z * f * wb }
-      /* the poles: as long as they are, their feet where they stood */
-      if (t.k) K.top.forEach((i, n) => { const j = i * 3, z0 = n ? TENT.l : -TENT.l, x = p[j], y = p[j + 1], z = p[j + 2] - z0, d = sqrt(x * x + y * y + z * z) || 1e-6, f = TENT.h / d; p[j] = x * f; p[j + 1] = max(.05, y * f); p[j + 2] = z0 + z * f });
-      if (q % 3 == 0 || q == 6) for (let i = 0; i < N; i++) { if (!w[i]) continue; const j = i * 3;
-        for (const b of B) { let x = p[j] - b[0], y = p[j + 1] - b[1], z = p[j + 2] - b[2]; if (b[4]) { if (y > .1 || y < -1.8) continue; y = 0 } const d = x * x + y * y + z * z, R = b[3] + .02; if (d < R * R) { const l = sqrt(d) || 1e-5, f = (R - l) / l; p[j] += x * f; p[j + 1] += y * f; p[j + 2] += z * f } }
-        const y0 = .03 + .022 * ((i * 7 % 5) / 5); if (p[j + 1] < y0) p[j + 1] = y0; if (t.k > 1 && p[j + 1] > .16) p[j + 1] -= (p[j + 1] - .16) * .05 }
-    }
-  }
-  if (t.rise) t.rise = max(0, t.rise - dt * .8);
-}
-/* the bodies near it, as balls in its frame */
-function tentBalls(r) {
-  const B = [], put = (q, R, up) => { if (!q) return; const [u, w] = toLoc(r, q[0], q[2]); if (abs(u) < 2.4 && abs(w) < 2.6) B.push([u, q[1] - r.h, w, R, up]) };
-  for (const e of G.ents) { if (hypot(e.pos[0] - r.x, e.pos[2] - r.z) > (e.mon ? 5 : 3.4)) continue; const P = e.rig && e.rig.w; if (!P || !P.pel) continue; const k = e.mon ? 2.3 : 1;
-    if (!e.mon && tentK(r) && e.state == 'ok' && !e.crouch) { put([P.pel[0], P.hea ? P.hea[1] : P.pel[1] + .7, P.pel[2]], .27, 1); continue }
-    for (const [n, R] of [['hea', .14], ['che', .21], ['pel', .2], ['knL', .1], ['knR', .1], ['anL', .1], ['anR', .1], ['wrL', .08], ['wrR', .08], ['elL', .08], ['elR', .08]]) put(P[n], R * k) }
-  return B;
-}
-/* once a drawn frame: the tents near the eye move while something pushes them, and a little in the wind when you stand by them */
-function tentsFrame(cam, dt) {
-  for (const r of REGL) { if (r.t != 'camp') continue; const d = hypot(r.x - cam[0], r.z - cam[2]);
-    if (d > 80) { if (r.ct && d > 110) { tentFree(r.ct); r.ct = null } continue }
-    const t = r.ct || (r.ct = tentNew(r)); if (r.tn && !tentK(r) && t.k) { tentFree(t); r.ct = null; continue }
-    const B = d < 70 ? tentBalls(r) : []; if (B.length) t.awake = max(t.awake, 1.2); if (d < 13 && !t.k && Q !== QUAL.low) t.awake = max(t.awake, .1);
-    if (t.awake > 0) { t.awake -= dt; t.acc = min(t.acc + dt, .05); while (t.acc >= 1 / 60) { t.acc -= 1 / 60; tentStep(t, 1 / 60, B); t.dirty = 1 } }
-    if (t.dirty) { t.dirty = 0; tentDraw(t) } }
-}
-const tentFree = t => { if (t.m) { gl.deleteVertexArray(t.m.va); gl.deleteBuffer(t.vb); gl.deleteBuffer(t.ib); t.m = null } };
-/* the drawn tent: both faces of the cloth, the poles, ropes and pegs */
-function tentDraw(t) {
-  const K = TENTC, N = K.n, p = t.p, nr = new Float32Array(N * 3);
-  for (const [a, b, c] of K.T) { const A = a * 3, B = b * 3, C = c * 3, x1 = p[B] - p[A], y1 = p[B + 1] - p[A + 1], z1 = p[B + 2] - p[A + 2], x2 = p[C] - p[A], y2 = p[C + 1] - p[A + 1], z2 = p[C + 2] - p[A + 2], X = y1 * z2 - z1 * y2, Y = z1 * x2 - x1 * z2, Z = x1 * y2 - y1 * x2; for (const i of [A, B, C]) { nr[i] += X; nr[i + 1] += Y; nr[i + 2] += Z } }
-  if (!t.torn) for (const c of K.stitch) { const a = c[0] * 3, b = c[1] * 3; for (let i = 0; i < 3; i++) nr[a + i] = nr[b + i] = nr[a + i] + nr[b + i] }
-  const m = new Mesh(); for (const s of [1, -1]) for (let i = 0; i < N; i++) { const j = i * 3, l = -s / (hypot(nr[j], nr[j + 1], nr[j + 2]) || 1), n = [nr[j] * l, nr[j + 1] * l, nr[j + 2] * l]; m.vt([p[j] + n[0] * .004, p[j + 1] + n[1] * .004, p[j + 2] + n[2] * .004], n, K.UV[i][0], K.UV[i][1], s > 0 || n[1] > .5 ? 1 : .62, 0, 28, 1) }
-  for (const [a, b, c] of K.T) m.i.push(a, b, c, a + N, c + N, b + N);
-  K.top.forEach((i, n) => { const s = n ? 1 : -1, A = [0, 0, s * TENT.l], j = i * 3, B = [p[j], p[j + 1] + .03, p[j + 2]], G_ = [0, .05, s * (TENT.l + 1.15)], slack = clamp((TENT.h - B[1]) / .3); m.tube([A, B], [.017, .015], 6, L.OAK, {ur: 1, cap: L.OAK});
-    if (!(t.k > 1 && n)) { m.tube([B, mix3(B, G_, .5).map((v, a) => a == 1 ? max(.03, v - .04 - slack * .8) : v), G_], [.005, .005, .005], 4, 23); m.tube([[0, -.05, G_[2] - s * .03], [0, .1, G_[2] + s * .03]], [.009, .009], 5, 20) } });
-  for (const i of K.pin) { const [x, , z] = K.P[i], out = abs(x) > .5 ? Math.sign(x) : 0, e = abs(z) > TENT.l - .02 ? Math.sign(z) : 0; if (t.w[i]) continue; m.tube([[x + out * .02, -.05, z + e * .02], [x + out * .06, .075, z + e * .06]], [.008, .008], 5, 20, {cap: 20}) }
-  tentUpload(t, m);
-}
-function tentUpload(t, m) {
-  const n = m.n, buf = new ArrayBuffer(n * 28), f = new Float32Array(buf), b = new Int8Array(buf), ub = new Uint8Array(buf), v = m.v;
-  for (let i = 0; i < n; i++) { const o = i * 12, q = i * 7; f[q] = v[o]; f[q + 1] = v[o + 1]; f[q + 2] = v[o + 2]; for (let k = 0; k < 3; k++) b[i * 28 + 12 + k] = v[o + 3 + k] * 127; f[q + 4] = v[o + 6]; f[q + 5] = v[o + 7]; ub[i * 28 + 24] = clamp(v[o + 8]) * 255; ub[i * 28 + 25] = clamp(v[o + 9]) * 255; ub[i * 28 + 26] = v[o + 10]; ub[i * 28 + 27] = v[o + 11] * 255 }
-  if (!t.m) { t.vb = gl.createBuffer(); t.ib = gl.createBuffer(); const va = gl.createVertexArray(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, t.vb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 28, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 28, 16); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 28, 24); for (let k = 4; k < 7; k++) { gl.enableVertexAttribArray(k); gl.vertexAttribDivisor(k, 1) } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, t.ib); t.m = {va, t: gl.UNSIGNED_SHORT, r: 3, ymin: 0, ymax: 1.6} }
-  gl.bindVertexArray(t.m.va); gl.bindBuffer(gl.ARRAY_BUFFER, t.vb); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, t.ib); if (t.in != m.i.length) gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.i), gl.DYNAMIC_DRAW); else gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, new Uint16Array(m.i)); t.in = t.m.n = m.i.length; gl.bindVertexArray(null);
-}
 /* --- the match, pausing, how to play, coming back, past nights, boot ---
  Menu screens live in 91-menu-scene (the stage), 92-cutscenes (intro, sunrise, results), 93-customize,
  94-play-flow (create, join, open games, lobby). */
@@ -26687,8 +26276,6 @@ function fieldUI(f) {
     const B = opts.map((n, i) => { const b = el('button', null, n); b.setAttribute('role', 'radio'); b.onclick = () => set(i); w.append(b); return b });
     r.append(w);
     /* (ok: which of them go with this body; the others are not there to pick) */
-    /* what only a man's or a woman's body has stands in a line of its own at the end, so the rest stays where it is when the body changes */
-    if (f.ok) { const own = el('div', 'chips'); own.style.flexBasis = '100%'; B.forEach((b, i) => { if (!f.ok({sx: 0}, i) || !f.ok({sx: 1}, i)) own.append(b) }); w.append(own) }
     UPD.push(() => { const v = ME.ap[f.k]; B.forEach((b, i) => { b.setAttribute('aria-checked', i == v); if (f.ok) b.hidden = !f.ok(ME.ap, i) }); val.textContent = '' });
   }
   if (f.when) UPD.push(() => { const off = !visible(f); r.classList.toggle('off', off); r.inert = off; if (off) val.textContent = OFF_WHY[f.k] || '' });
@@ -28062,7 +27649,7 @@ function becomeHost(old, who) {
      (setMine), so the next game we create is ours again: our name on it, open or not as we had it */
   const c = LB.cfg || {};
   setKeep(); LB.pub = c.pub ? 1 : 0;   // the public game stays the public game (94e-public)
-  if (c.pub) LB.pn = +c.pn || G.setup && G.setup.pub && +G.setup.pub.n || 0;
+  if (c.pub) LB.pn = max(+c.pn || 0, G.setup && G.setup.pub && +G.setup.pub.n || 0);   /* (what the lobby last heard can be one night behind the night we are in) */
   if (c.mon) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: clamp(+c.mon, 1, MON_MAX), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, last: setLast(c), goals: setGoals(c), mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKES.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...amtUp({...(c.opt || {})})}});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
   /* who each of them is for good (as this night knows them, else as the server says: in a lobby nobody told us before).
@@ -32483,15 +32070,6 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-24b', date: '2026-12-24', title: 'A real car, a real tent, and places to hide', items: [
-    'The old cars are cars now: rust over old paint, seats, a wheel, a door hanging open. Shoot or throw through the windows.',
-    'The tent is cloth on poles. Run into it and it caves in and takes you down with it. The monster walks it flat.',
-    'Crawl into a tent at the front and lie low. A tent that only caved in can be put up again: hold Use.',
-    'Hide under more: beds, tables, benches and picnic tables. You need to lie down, and there has to be room.',
-    'The old outhouse is open. Go in, sit down.',
-    'Lying down, your head and feet no longer go through walls and things, and you no longer see the inside of your own coat.',
-    'What covers you really hides you: the monster cannot see through boards, walls or a tent. It can still hear you.'
-  ]},
   {id: '2026-12-24', date: '2026-12-24', title: 'Setting up a game, and Quick build', items: [
     'Setting up a game is all buttons with pictures now: lands, modes, weather, things to find. No more arrows.',
     'Customize shows your person and the sliders first. One button, Quick build, makes a whole person at once.',
