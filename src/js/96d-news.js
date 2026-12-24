@@ -6,10 +6,12 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-24', date: '2026-12-24', title: 'Quick build', items: [
+  {id: '2026-12-24', date: '2026-12-24', title: 'Setting up a game, and Quick build', items: [
+    'Setting up a game is all buttons with pictures now: lands, modes, weather, things to find. No more arrows.',
     'Customize shows your person and the sliders first. One button, Quick build, makes a whole person at once.',
     'Build a simple one: six short questions with pictures, and there is your person. Fast is really fast, quiet is really quiet.',
-    'The dice are in there too. Ready-made people are gone, so nobody looks and plays just like somebody else.'
+    'The dice are in there too. Ready-made people are gone, so nobody looks and plays just like somebody else.',
+    'Fixed: friends could not join a Last man standing game of two people.'
   ]},
   {id: '2026-12-23n', date: '2026-12-23', title: 'Real faces, your own hands, and the end of the night', items: [
     'People have real faces now. Everyone has their own, and it shows fear and pain, blinks, looks at you and moves when they talk.',
