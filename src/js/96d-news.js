@@ -6,6 +6,13 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24v', date: '2026-12-24', title: 'Who is who', items: [
+    'Names show by themselves over people close to you, on a line of their own. What you can do with them stands under the name, not at the bottom of the screen.',
+    'A name never lies over a face or another name, and never gives away somebody who hides, or who stands in the dark or behind a wall. Settings, Game: When close, When you look, Always or Off.',
+    'Everybody wears a name tag on the chest and a steel tag round the neck.',
+    'Nobody is told who died any more. Hold Use at a body to read the tag, then press once to tell the others.',
+    'Somebody was knocked down? Hold Use beside them to help them up.'
+  ]},
   {id: '2026-12-24p', date: '2026-12-24', title: 'Watch who you hit', items: [
     'Fixed: on many phones the map at the end of a night froze the whole page. Play again and Leave answer at once now, while the map is still being drawn.',
     'Keep hurting your own people when it clearly is no accident, and they turn on you and beat you down. One stray blow or shot is forgiven, and so is a lot more while the monster is close.',

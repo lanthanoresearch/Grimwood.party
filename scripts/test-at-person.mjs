@@ -49,9 +49,11 @@ await g.E(`__o.wound=[0,0,0,0];__o.limb[0]=0;G.me.pk={};G.me.belt=0;0`);
 /* 3: knocked down, with and without a hand */
 const down = async help => {
   await g.E(`__seed(5);IN.d={};__o.ai=__o.ai||null;__put(1.2);downStart0()`);
-  let t = 0, seen = null; for (; t < 400; t++) { await g.E(`if(__o.state=='down'){const p=tagBodyPos(__o);IN.yaw=atan2(p[0]-G.me.pos[0],p[2]-G.me.pos[2]);const f=dirOf(IN.yaw);if(dist2(p,G.me.pos)>1.3||${t}==0){G.me.pos=[p[0]-f[0]*.9,0,p[2]-f[2]*.9];G.me.pos[1]=terrainH(G.me.pos[0],G.me.pos[2])}}0`); await g.logic(1);
+  let t = 0, seen = null, t0 = null; for (; t < 400; t++) { await g.E(`if(__o.state=='down'){const p=tagBodyPos(__o);IN.yaw=atan2(p[0]-G.me.pos[0],p[2]-G.me.pos[2]);const f=dirOf(IN.yaw);if(dist2(p,G.me.pos)>1.3||${t}==0){G.me.pos=[p[0]-f[0]*.9,0,p[2]-f[2]*.9];G.me.pos[1]=terrainH(G.me.pos[0],G.me.pos[2])}}0`); await g.logic(1);
     if (!seen && (await g.E(`(interact(G.me)||{}).a`)) == 'help') { seen = 1; if (help) await lines('knocked down', ['Hold E Help up']); if (help) await g.E('IN.d.act=1;0') }
-    if (await g.E(`__o.state!='down'`)) break } await g.E('IN.d.act=0;0'); await g.logic(5); return {t, seen, by: await g.E('__o.helpBy')};
+    /* (each fall ends its own way: from where they start to get up, both begin alike) */
+    if (t0 == null && await g.E(`__o.state=='down'&&__o.lie!=null&&__o.gwait<=.05`)) { t0 = t; await g.E(`window.__lie=window.__lie||__o.lie;__o.lie=__lie;__o.dz=.4;__o.gp=0;__o.gtry=0;__o.gmk=-1;__seed(9);0`) }
+    if (await g.E(`__o.state!='down'`)) break } await g.E('IN.d.act=0;0'); await g.logic(5); return {t: t - (t0 || 0), seen, by: await g.E('__o.helpBy')};
 };
 await g.E(`window.downStart0=()=>{const h=__o;h.life=100;h.dz=.8;h.stun=0;setState(h,'ok');fall(h,'');return h.state}`);
 const st = await g.E('downStart0()'); if (st != 'down') ok(false, 'could not knock them down: ' + st);

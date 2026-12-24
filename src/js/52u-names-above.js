@@ -17,8 +17,9 @@ const headsMode = () => S.realistic ? 0 : {off: 0, look: 1, always: 2, close: 3}
 function nahClear(me, e, cam) {
   if (!alive(e) || e.kst || e.out) return false;
   const d = dist(me.pos, e.pos), sh = senseShape(e), own = !!(e.lt && e.lt.lit), low = e.crouch || e.prone || e.state == 'crawl' || e.state == 'down';
-  /* hiding, or half in the brush: their name would give them away */
-  if (!own) { const cov = max(nookCover(e, sh.ht), senseCover(e.pos, sh.ht / sizeOf(e))); if (cov > (low ? .25 : .55)) return false }
+  /* hiding, or half in the brush: their name would give them away (not to somebody right beside them, who can already help
+     them up or talk to them: 52v) */
+  if (!own && !(ATP.who === e && ATP.a > .5 && d < 2.6)) { const cov = max(nookCover(e, sh.ht), senseCover(e.pos, sh.ht / sizeOf(e))); if (cov > (low ? .25 : .55)) return false }
   /* the light on them, the fog between */
   let L = senseLight(e); if (me.nvg) L = nvgLight(L, senseMoon(e.pos));
   if (d > 1.6 && !own && d > seeReach(L) * wxSee() * clothSeen(senseCloth(e)) * .8) return false;
@@ -66,7 +67,7 @@ const boxHit = (a, b, g = 0) => a[0] < b[2] + g && b[0] < a[2] + g && a[1] < b[3
 /* what is in the way whoever stands there: the buttons of a touch screen, the list of who is talking (measured now and then) */
 function hudBoxes() {
   const now = performance.now() / 1000; if (NAH.bx && now - NAH.bt < .5) return NAH.bx; NAH.bt = now; const L = [];
-  if (document.querySelectorAll) for (const x of document.querySelectorAll('#touch .tb,button.ic,#vT>*,#kitr,#chB')) { if (x.hidden || !x.offsetParent && getComputedStyle(x).position != 'fixed') continue; const r = x.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) }
+  if (document.querySelectorAll) for (const x of document.querySelectorAll('#touch .tb,button.ic,#vT>*,#kitr,#chB,#prt')) { if (x.hidden || !x.offsetParent && getComputedStyle(x).position != 'fixed') continue; const r = x.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) }
   return NAH.bx = L;
 }
 /* a block of w by h whose bottom edge would have its middle at x, y: the nearest place on the screen where it lies on nothing
