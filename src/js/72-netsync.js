@@ -138,6 +138,8 @@ function nsUseIn(e, I, q) {
   /* a leap: as strong as on the player's screen (how long jump was held there; the host's own count is off by the
      jitter), within reason */
   if (e.mon && !I.jumpHeld && isFinite(I.lc) && e.charge > 0 && e.ground) e.charge = clamp(+I.lc, max(0, e.charge - .25), min(1, e.charge + .25));
+  /* the point under their dot: a real one, or none */
+  if (!(Array.isArray(I.at) && I.at.length == 3 && I.at.every(Number.isFinite))) I.at = null;
   G.rin[e.id] = I;
   if (isFinite(q)) { e.iq = q | 0; e.iqT = G.t }
 }

@@ -13,7 +13,7 @@ let fails = 0;
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) fails++ };
 
 /* a flat open spot near the start, with the other people moved out of the way */
-const OPEN = `(()=>{const m=G.me;let best=null,bs=1e9;for(let i=0;i<400;i++){const x=m.pos[0]+(i%20-10)*6,z=m.pos[2]+(floor(i/20)-10)*6;let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<16)c++});const sl=abs(terrainH(x+8,z)-terrainH(x-8,z))+abs(terrainH(x,z+8)-terrainH(x,z-8));const s=c*3+sl*2+(propHit([x,terrainH(x,z)+1,z],10)?20:0)+(structAt(x,z)?50:0)/* not under a roof */;if(s<bs){bs=s;best=[x,z]}}window.__O=best;
+const OPEN = `(()=>{const m=G.me;let best=null,bs=1e9;for(let i=0;i<400;i++){const x=m.pos[0]+(i%20-10)*6,z=m.pos[2]+(floor(i/20)-10)*6;if(waterAt(x,z)!=null)continue;/* a lake is flat and open too */let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<16)c++});const sl=abs(terrainH(x+8,z)-terrainH(x-8,z))+abs(terrainH(x,z+8)-terrainH(x,z-8));const s=c*3+sl*2+(propHit([x,terrainH(x,z)+1,z],10)?20:0)+(structAt(x,z)?50:0)/* not under a roof */;if(s<bs){bs=s;best=[x,z]}}window.__O=best;
  for(const o of G.ents)if(o!==m){o.ai=null;o.pos=[best[0]+60+o.id*3,0,best[1]+60];o.pos[1]=terrainH(o.pos[0],o.pos[2]);o.vel=[0,0,0]}return best})()`;
 /* put me at the open spot, facing +z, with a fresh item in my hands */
 const place = (k, extra = '') => `(()=>{const m=G.me;setState(m,'ok');m.anim=null;m.cd=0;m.use=null;m.act=null;m.vel=[0,0,0];m.pos=[__O[0],0,__O[1]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.yaw=m.look=0;IN.yaw=0;IN.d={};IN.e={};IN.rmb=0;IN.thw=0;
