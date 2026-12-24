@@ -80,13 +80,19 @@ const huntAimers = (m, H) => H.filter(o => gunHot(o) && dist(o.pos, m.pos) < (o.
 function huntSpot(m, h, G_) {
   const back = h.look + PI; let b = null, bs = 1e9;
   for (let i = 0; i < 12; i++) {
-    const a = back + (r01() - .5) * 3.4, r = 15 + r01() * 14, p = [h.pos[0] + sin(a) * r, 0, h.pos[2] + cos(a) * r]; if (rimDist(p[0], p[2]) > -8 || waterAt(p[0], p[2]) != null) continue;
+    const a = back + (r01() - .5) * 3.4, r = (G_.length > 1 ? 28 : 15) + r01() * 12, p = [h.pos[0] + sin(a) * r, 0, h.pos[2] + cos(a) * r]; if (rimDist(p[0], p[2]) > -8 || waterAt(p[0], p[2]) != null) continue;
     p[1] = terrainH(p[0], p[2]);
     let s = dist2(p, m.pos) * .5 + abs(wrapA(a - back)) * 5;
     for (const o of G_) if (los(add(o.pos, [0, 1.5, 0]), add(p, [0, 1.6, 0]))) s += 9;
     if (s < bs) { bs = s; b = p }
   }
   return b;
+}
+/* away from all the guns near it, the nearest one most; ang when there are none */
+function huntAway(m, H, ang, r, but) {
+  let x = 0, z = 0;
+  for (const o of H) { if (o === but || !gunHot(o)) continue; const a = m.pos[0] - o.pos[0], b = m.pos[2] - o.pos[2], q = max(1, hypot(a, b)); if (q < r) { x += a / q * (r - q); z += b / q * (r - q) } }
+  return hypot(x, z) > .5 ? atan2(x, z) : ang;
 }
 /* true: this step is decided */
 function huntWary(m, A, I, H, h, d, face, set, dt) {
@@ -95,9 +101,10 @@ function huntWary(m, A, I, H, h, d, face, set, dt) {
   A.hwT = (A.hwT || 0) + (d < 65 ? dt : 0);
   if (A.hgo > G.t) return false;
   if (A.hwT > WARY.wait[hardOf()] * (A.hwR || (A.hwR = .7 + r01() * .6)) && d < 45 && !isLeft(h)) { A.hwT = 0; A.hwR = 0; A.shy = 0; A.rest = 0; A.hgo = G.t + 9; set('strike', {pl: G.t}); return false }
-  const T = huntAimers(m, H), pack = H.filter(o => gunHot(o) && dist(o.pos, h.pos) < 9).length;
+  const T = huntAimers(m, H), P0 = H.filter(o => gunHot(o) && dist(o.pos, h.pos) < 16), pack = P0.length, wide = T.length || pack > 1;
   if (!(A.shy > G.t)) {
-    if (A.mode != 'strike' && !T.length || !(T.length && d > 6 || pack > 1 && d > 9)) return false;
+    /* several with guns together: it does not even come near in the open */
+    if (!(T.length && d > 6 || pack > 1 && d > 9 && d < 40)) return false;
     if (hardOf() > 2 && r01() < .6) { A.hgo = G.t + 4; return false }
     A.shy = G.t + 4 + r01() * 4; A.sp = null; set('prowl');
   }
@@ -107,11 +114,14 @@ function huntWary(m, A, I, H, h, d, face, set, dt) {
   /* round them, never through the middle of them: a step along the circle at a time, on the side it is on already */
   const a0 = atan2(m.pos[0] - h.pos[0], m.pos[2] - h.pos[2]), da = wrapA(atan2(A.sp[0] - h.pos[0], A.sp[2] - h.pos[2]) - a0), far = abs(da) > .7;
   let P = A.sp;
-  if (far) { const s = abs(da) > 2.6 ? A.dir || 1 : sign(da), R = clamp(T.length ? d + 4 : d, T.length ? 25 : 16, 34), a = a0 + s * .55; P = [h.pos[0] + sin(a) * R, 0, h.pos[2] + cos(a) * R]; P[1] = terrainH(P[0], P[2]) }
-  const there = go(m, I, P, T.length || d > 14 ? 1 : 0, far ? .1 : 1.5) && !far;
+  if (far) { const s = abs(da) > 2.6 ? A.dir || 1 : sign(da), R = clamp(T.length ? d + 4 : d, wide ? 31 : 16, 40), a = a0 + s * .55; P = [h.pos[0] + sin(a) * R, 0, h.pos[2] + cos(a) * R]; P[1] = terrainH(P[0], P[2]) }
+  /* and wide of the others with guns on the way */
+  const b0 = atan2(P[0] - m.pos[0], P[2] - m.pos[2]), aw = huntAway(m, H, null, 21, h), off = aw != null && abs(wrapA(aw - b0)) > 1.3;
+  if (off) { const s = sign(wrapA(b0 - aw)) || 1; P = [m.pos[0] + sin(aw + s * .9) * 12, 0, m.pos[2] + cos(aw + s * .9) * 12]; P[1] = terrainH(P[0], P[2]) }
+  const there = go(m, I, P, T.length || d > 14 && (pack < 2 || d < 26) ? 1 : 0, far || off ? .1 : 1.5) && !far && !off;
   if (T.length) A.wy = atan2(I.mx, I.mz), A.wp = 0; else face(h.pos, 1.2);
   /* behind them, and nobody has it in their sights: now */
-  if (!T.length && d < 30 && !isLeft(h) && (there || !looksAt(h, m.pos, .2)) && G.t > A.shy - 6) { A.shy = 0; A.rest = 0; A.hgo = G.t + 5; set('strike', {pl: G.t}); return false }
+  if (!T.length && d < (pack > 1 ? 42 : 30) && !isLeft(h) && (there && pack < 2 || !looksAt(h, m.pos, .2)) && P0.every(o => !looksAt(o, m.pos, .35)) && G.t > A.shy - 6) { A.shy = 0; A.rest = 0; A.hgo = G.t + 5; set('strike', {pl: G.t}); return false }
   if (there) { A.sp = null; I.crouch = 1 }
   return true;
 }

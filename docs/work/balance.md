@@ -56,3 +56,12 @@ heavily loaded (6-15 minutes of real time per night), so the sample is small: ru
 before it breaks off, how well it sees and aims, how much it plays games. It never knows more than it has seen, heard or smelled: on Brutal it only
 wastes no time with what it knows. `node scripts/test-difficulty.mjs n=6 secs=420 seeds=1,2,3 hard=0,1,2,3 check=1` plays whole AI nights.
 First measurement, six people, seven minutes, woods 1: Easy 3 dead, Normal 5, Hard 6 (the last after 6 min), Brutal 6 (all within 83 s). Before: Normal 1, Brutal 4.
+
+## Left for dead, lives, and a warier monster in Hunt (owner messages 264, 266)
+**Left for dead** (`LEFT` in 50c-left.js): each time somebody goes down it is decided once whether the AI monster leaves them: about 70 / 60 / 45 / 25 in a
+hundred (Easy / Normal / Hard / Brutal). It goes for somebody else, or on the easier nights often back into the dark, and it may come back later for
+one nobody helped. A deadly blow only brings them down in about 80 / 65 / 40 / 15 in a hundred. Shooting or stabbing it from the ground draws it back. A
+person playing the monster is not touched. `node scripts/test-left.mjs` checks the shares, `node scripts/measure-left.mjs` plays scenes.
+**Lives** (55e-lives.js) are one in every mode, Hunt too, unless Advanced options says otherwise; the same goes for a starting gun and spare ammunition.
+**Hunt** (`WARY` in 50c-left.js): the AI monster does not walk into guns that point at it or into several armed people together. It circles, keeps to cover and
+picks who is alone, looks away or has an empty gun, but never waits longer than about 36 / 26 / 17 / 7 s for that. `node scripts/measure-hunt.mjs` plays whole hunts.

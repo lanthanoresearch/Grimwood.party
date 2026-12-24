@@ -684,7 +684,9 @@ function lateJoin(p, rm = 0) {
 }
 /* a monster's life grows a little with more hunters (2.5% for each beyond the first, at most 15%), so a big group does
    not face a weaker monster, but its life stays in range (owner msg 93: Normal around 600-800) */
-const monBonus = nh => clamp((nh - 1) * .025, 0, .15);
+/* (a hunt where everybody starts with a gun: each gun makes it harder to bring down, and the setup says how many shots) */
+const huntTough = (s, nh) => s && s.mode == 'hunt' && s.opt && s.opt.gun ? clamp(nh * .15, 0, 1.2) : 0;
+const monBonus = nh => clamp((nh - 1) * .025, 0, .15) + huntTough(G.setup, nh);
 /* ---------- who may come into a night ----------
    The Players number is the most people a night holds, monsters and AI included. Every person in the night takes a
    place whatever happens to them: bots (Fill with bots), AI monsters, the dead (they watch), and people who are
@@ -1030,7 +1032,7 @@ function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return tileName(b) };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
   /* what that much life (40-sim MON_TOUGH; the tile says how much) means in shots (MON_GUN) */
-  $('toughH').textContent = `About ${ceil((MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1]) / MON_GUN.revolver)} revolver shots to kill it`;
+  $('toughH').textContent = `About ${ceil((MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1]) * (1 + huntTough({mode: c.mode, opt: o}, max(1, (c.max | 0) - setMon(c)))) / MON_GUN.revolver)} revolver shots to kill it`;
   $('wxD').textContent = WX_SAY[o.wx | 0] || WX_SAY[0];
   /* how well the AI plays it counts only when it can be the AI */
   $('hardRow').hidden = (LB.host && LB.solo ? SET.soloWho : c.who) == 'me' && setMon(c) < 2;

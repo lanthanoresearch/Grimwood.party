@@ -754,7 +754,8 @@ function monGang(m, src) {
   if (!src || src.mon) return 1;
   const R = m.gang || (m.gang = {}); R[src.id] = G.t;
   let n = 0; for (const k in R) if (G.t - R[k] < 5) n++;
-  return 1 + .2 * min(3, max(0, n - 1));
+  /* (everybody has a gun from the start: its life is counted for that already, 94 huntTough) */
+  return 1 + (huntTough(G.setup, 1) ? .05 : .2) * min(3, max(0, n - 1));
 }
 
 /* ---------- the stomp, as the rig draws it (rig space: the creature is posed at 1/k scale) ----------
