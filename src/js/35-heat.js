@@ -20,7 +20,7 @@
 /* GLSL used by the final pass (30-render FNF). A function so it can be read before this file has run. */
 function heatGLSL() {
   return `
-uniform sampler2D uD,uBa;uniform vec2 uNF;uniform float uNvG,uGlare;
+uniform sampler2D uD,uBa;uniform vec2 uNF,uAir;/* rain and fog in the air (31f) */uniform float uNvG,uGlare;
 /* the palette: 0..~.48 the cold world from black through deep red to red; above that heat, orange, yellow, white */
 vec3 redSight(float t){t=clamp(t,0.,1.);
  vec3 c=mix(vec3(0.),vec3(.055,.002,.001),smoothstep(.0,.1,t));
@@ -44,7 +44,9 @@ vec3 monSight(vec3 c,vec2 u){
  for(int i=0;i<4;i++){vec2 o=vec2(i==0?1.5:i==1?-1.5:0.,i==2?1.5:i==3?-1.5:0.)*px;e=max(e,abs(sLz(texture(uD,u+o).r)-z));}
  float edge=smoothstep(.2,.6,e/z)*smoothstep(40.,10.,z);
  float T=.03+.37*pow(det,.75)+edge*.04*(1.-det);
- if(zr>=1.)T*=.36;
+ /* the sky is held down so that the world stands out; and rain and fog hide what is far from these eyes too: far trees and the
+    sky behind them sink into the same dull red, instead of the haze shining and the wood standing in it as a bright cut-out */
+ float za=min(z,110.),air=1.-exp(-uAir.x*1.22*za*za/(za+7.));T*=mix(zr>=1.?.36:1.,.4,air);T=mix(T,.135,(1.-exp(-uAir.y*za))*.94);
  /* heat: red = warm bodies, blood, warm spots and the hot core of a flame; green = the warm air round a fire.
     The buffer is half resolution, so a small tent filter keeps silhouettes soft */
  vec2 hp=1./vec2(textureSize(uM,0));

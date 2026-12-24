@@ -19,9 +19,9 @@ function rainSpots(S, N, M, cam, t) {
       const w = W.fw || dirOf(e.yaw), a = brim == 2 ? h(1) * TAU : (h(1) - .5) * 1.5 + (brim == 3 ? PI : 0), r = brim == 2 ? .175 : .165, c = cos(a), s = sin(a);
       S[o] = W.hea[0] + (w[0] * c + w[2] * s) * r * z; S[o + 1] = W.hea[1] + .11 * z; S[o + 2] = W.hea[2] + (w[2] * c - w[0] * s) * r * z; S[o + 3] = 2 + f; continue;
     }
-    const P = RB_PARTS[own ? 6 + floor(h(2) * 4) : floor(h(2) * 10)], A = W[P[0]], B = P[1] && W[P[1]]; if (!A) continue;
-    const u = B ? h(3) : 0, j = (P[0] == 'hea' ? .075 : .03) * z;
-    S[o] = (B ? lerp(A[0], B[0], u) : A[0]) + (h(4) - .5) * 2 * j; S[o + 1] = (B ? lerp(A[1], B[1], u) : A[1]) + P[2] * z; S[o + 2] = (B ? lerp(A[2], B[2], u) : A[2]) + (h(5) - .5) * 2 * j; S[o + 3] = 1 + f;
+    const own_ = own ? .35 : 1, P = RB_PARTS[own ? 6 + floor(h(2) * 4) : floor(h(2) * 10)], A = W[P[0]], B = P[1] && W[P[1]]; if (!A) continue;
+    const u = B ? h(3) : 0, j = (P[0] == 'hea' ? .075 : .03) * z * own_;
+    S[o] = (B ? lerp(A[0], B[0], u) : A[0]) + (h(4) - .5) * 2 * j; S[o + 1] = (B ? lerp(A[1], B[1], u) : A[1]) + P[2] * z * (own ? .8 : 1); S[o + 2] = (B ? lerp(A[2], B[2], u) : A[2]) + (h(5) - .5) * 2 * j; S[o + 3] = 1 + f;
   }
 }
 /* what is over the face or stands out over it: a hood, a brim or a peak in front, a mask that covers the eyes, goggles, a helmet */
@@ -38,6 +38,8 @@ function rainFeel(cam, dt) {
      with Less motion on, and never while anything is going on */
   const calm = me && alive(me) && !me.mon && me.state == 'ok' && !me.aim && !me.anim && !(G.t - (me.hurtT ?? -99) < 8) && !monsters().some(m => alive(m) && dist2(m.pos, me.pos) < 32);
   const up = calm && S.fp && !S.calm && r > .6 && (me.pitch || 0) > .55 && t > B.next && !wxUnder(me.pos) && WXD.open > .45 && faceOpen(me);
+  /* the outside view, a hat put on, a roof, Less motion: nothing of it is left at once */
+  if (B.wet > 0 && !(me && me.fpv && CAMV.hide === me && !S.calm && faceOpen(me) && !wxUnder(me.pos))) { B.wet = B.blur = B.lid = B.t = 0; B.next = t + 20 }
   if (B.wet > 0) {
     B.wet += dt; if (!calm) B.wet = max(B.wet, 2.6);
     B.blur = B.wet < 2.6 ? .8 * smooth(0, .9, B.wet) : B.blur * exp(-14 * dt);
@@ -48,5 +50,5 @@ function rainFeel(cam, dt) {
 }
 /* GLSL for the last pass: the soft sight, and the lids that clear it. (uC: the picture; only the difference is added, so bloom and the rest stay) */
 function eyeWaterGLSL() {
-  return `if(uEye.x>.002){vec2 w=vec2(.011,.016)*uEye.x*(.7+.5*sin(v.x*5.+v.y*4.+uTime*.9));float j=fract(sin(dot(v,vec2(91.7,47.3))+uTime)*4375.5);vec3 s=vec3(0);/* (turned by a grain of its own at each point, or eight ghosts would show) */for(int i=0;i<8;i++){float a=(float(i)+j)*2.4,k=sqrt((float(i)+j)*.125);s+=texture(uC,u+vec2(cos(a),sin(a))*w*k).rgb;}c=max(vec3(0),c+(s*.125-texture(uC,u).rgb)*min(1.,uEye.x*1.6));}`;
+  return `if(uEye.x>.002){vec2 w=vec2(.011,.016)*uEye.x*(.7+.5*sin(v.x*5.+v.y*4.+uTime*.9));vec3 s=vec3(0);/* twenty looks, bright points held down: a drop in the light goes soft, it does not become sand */for(int i=0;i<20;i++){float a=float(i)*2.4,k=sqrt((float(i)+.5)*.05);vec3 t=texture(uC,u+vec2(cos(a),sin(a))*w*k).rgb;s+=t/(1.+.35*uEx*max(t.r,max(t.g,t.b)));}s*=.05;s/=max(.2,1.-.35*uEx*max(s.r,max(s.g,s.b)));c=max(vec3(0),c+(s-texture(uC,u).rgb)*min(1.,uEye.x*1.6));}`;
 }

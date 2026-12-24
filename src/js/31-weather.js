@@ -206,7 +206,7 @@ function wxApply(cam, dt) {
      they are lifted by what the eyes gave up for the light (30-render composite: dim things only). Without a light it
      is a little help for what is within a few steps */
   const lit = max(fl, bm), up = dark / max(1, WX.adapt);
-  WX.nb = k * clamp((1 + lv.nb * .5) * up * lerp(lerp(1, 1.25, bm), .8, fl) - 1 + lv.nb * (.5 + W.wet/* soaked ground is darker ground: you still have to see where you walk */) * (1 - lit), 0, 9);
+  WX.nb = k * clamp((1 + lv.nb * .5) * up * lerp(lerp(1, 1.25, bm), .8, fl) - 1 + lv.nb * (.5 + 1.7 * W.wet/* soaked ground is darker ground: you still have to see where you walk */) * (1 - lit), 0, 9);
   WX.nf = k * clamp(up * .55 - 1, 0, 3) * lit;
   /* what counts as lit by a lamp or a beam, and so shows from far: less under clouds than under the moon */
   WX.lt[0] = lerp(.006, .04, m); WX.lt[1] = lerp(.09, .6, m);

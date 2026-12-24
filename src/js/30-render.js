@@ -191,7 +191,7 @@ void main(){vec4 cA=texture(uC,v);vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=u
  /* mist lying in the hollows and over the water: 31d */
  if(uGf.x>0.){/* (grain that changes from frame to frame: a fixed pattern showed as a weave on small screens) */vec4 g=fogWalk(r,F,fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5),fogCol(r));c=c*g.a+g.rgb;}
  /* rain: the air itself, thicker with distance (31f). What a light shows has the rain to get through on the way there too */
- if(uRn.x>0.){vec4 g=rainWalk(r,F,jit);c*=mix(1.,g.a,.45*smoothstep(uLt.x,uLt.y,dot(c,vec3(.3,.5,.2))));c=c*g.a+g.rgb;}
+ if(uRn.x>0.){vec4 g=rainWalk(r,F,fract(sin(dot(gl_FragCoord.xy+fract(uTime)*43.,vec2(39.346,11.135)))*43758.5));/* (changing grain, as for the mist) */c*=mix(1.,g.a,.45*smoothstep(uLt.x,uLt.y,dot(c,vec3(.3,.5,.2))));c=c*g.a+g.rgb;}
  /* mist banks drifting far below the rim, over the chasm */
  for(int k=1;k>=0;k--){float yp=uRim.y-float(k)*48.;if(r.y<-.0005){float t=(yp-uCam.y)/r.y;if(t>0.&&t<(sky?1e5:L)){vec3 H=uCam+r*t;float rr=length(H.xz)-uRim.x;if(rr>-8.){
   float n=texture(uNo,H.xz*.0019+uTime*vec2(.0009,.0006)+float(k)*.37).r*.62+texture(uNo,H.xz*.0071-uTime*vec2(.0013,.0004)).g*.38;
@@ -199,13 +199,13 @@ void main(){vec4 cA=texture(uC,v);vec3 c=cA.rgb;float d=texture(uD,v).r;vec4 a=u
  /* light in the air: a halo round a flame, a beam from a flashlight; far stronger where there is mist to light, and then in
     the shape of its banks. A light in your own hand (within a step of your eyes) does not veil what you look at */
  vec3 s=vec3(0);float clr=.0011+.013*uFd;for(int i=0;i<uNL;i++){vec3 q=uCam-uLP[i].xyz;float b=dot(r,q),m=dot(q,q)-b*b,h=sqrt(max(m,.0)+.22),qa=atan(b/h),qb=atan((F+b)/h),own=smoothstep(.6,2.4,length(q)),I=0.;
-  float fg=uGf.x>0.?uGf.x*.030*(.12+1.3*fogD(uCam+r*clamp(-b,min(1.5,F),F))):0.;float rv=1.;if(uRn.x>0.){fg+=uRn.x*.008;rv=exp(-uRn.x*clamp(-b,0.,F));}/* rain glows round a light, and hides one that is far off */
+  float fg=uGf.x>0.?uGf.x*.030*(.12+1.3*fogD(uCam+r*clamp(-b,min(1.5,F),F))):0.;float rv=1.;if(uRn.x>0.){fg+=uRn.x*.008;rv=exp(-uRn.x*rainG(clamp(-b,0.,F)));}/* rain glows round a light, and hides one that is far off */
   if(uLD[i].w>-1.){/* steps evenly spread in angle round the lens: no grain, no dots */for(int j=0;j<7;j++){float th=mix(qa,qb,(float(j)+.35+.3*jit)/7.);vec3 w=q+r*(h*tan(th)-b);float cs=dot(w,uLD[i].xyz)/max(length(w),.05);cs=smoothstep(uLD[i].w-.01,1.,cs);I+=cs*cs*(.35+.65*cs);}I*=(qb-qa)/h/7.*exp(-h*.05)*rv;s+=uLC[i]*I*(clr*mix(.25,1.,own)+fg*mix(.45,1.,own));}
   else{I=(qb-qa)/h*rv;s+=uLC[i]*I*(clr*exp(-h*.42)*mix(.02,.28,own)/* clear air hardly glows: more than this lay over the ground and the trees as a brown haze */+fg*exp(-h*.2)*mix(.3,1.,own));}}
  vec3 sc=s*(.7+.6*no);c+=sc/(1.+14.*dot(sc,vec3(.4,.5,.1)));
  o=vec4(min(c,vec3(60.)),1.);}`;
 const PVS=`layout(location=0)in vec2 aP;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;layout(location=6)in vec4 iS;uniform mat4 uVP;uniform vec3 uCam,uRt,uUp;uniform float uRk;out vec2 vU;out vec4 vC;flat out float vT,vSd;out float vD;
-void main(){vec2 p=aP;float a=iS.z;p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;vec3 P=iP.xyz+(uRt*p.x*iP.w+uUp*p.y*iP.w*iS.y);vU=aP;vC=iQ;vT=iS.x;vSd=iS.w;gl_Position=uVP*vec4(P,1.);vD=gl_Position.w;vC.a*=exp(-uRk*max(vD,0.));/* seen through rain (31f) */}`;
+void main(){vec2 p=aP;float a=iS.z;p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;vec3 P=iP.xyz+(uRt*p.x*iP.w+uUp*p.y*iP.w*iS.y);vU=aP;vC=iQ;vT=iS.x;vSd=iS.w;gl_Position=uVP*vec4(P,1.);vD=gl_Position.w;vC.a*=exp(-uRk*1.22*vD*vD/(max(vD,0.)+7.));/* seen through rain (31f) */}`;
 const PFS=`in vec2 vU;in vec4 vC;flat in float vT,vSd;in float vD;uniform sampler2D uD,uNo;uniform vec2 uRes,uNF;uniform float uTime;out vec4 o;
 void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r;float z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));float r=length(vU);float so=clamp((z-vD)/(vT>2.5&&vT<3.5?1.2:.12),0.,1.);
  if(vT<.5){float a=pow(max(0.,1.-r),2.2);o=vec4(vC.rgb*a*vC.a,0.)*so;}
@@ -226,7 +226,7 @@ void main(){vec2 u=v;vec2 q=v-.5;float r=length(q*vec2(1.,.82));vec2 ca=q*r*r*(.
  /* firelight keeps its colour: a hot red channel does not run out into yellow */if(uTm>0.){float m=max(max(c.r,c.g),max(c.b,1e-5)),t=aces(vec3(m)).r;c=mix(aces(c),c*(t/m),.7*uTm);}else c=aces(c);c=pow(c,vec3(1./2.2));float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5)-.5;c+=g*(.035+.02*uDk)*(1.-.6*dot(c,vec3(.33)));c=mix(c,c*c*(3.-2.*c),.25);c*=1.-smoothstep(.32,.85,r)*.62;if(uTir>0.){float b=.5+.5*sin(uTime*5.2);c*=1.-uTir*smoothstep(.22,.75,r)*(.35+.4*b);float l=dot(c,vec3(.33));c=mix(c,vec3(l),uTir*.3);}if(uHurt>0.){float l=dot(c,vec3(.33,.45,.22));c=mix(c,vec3(l),uHurt*.55);}if(uNv>0.)c*=1.-uNv*smoothstep(.36,.47,r);
  if(uSense>0.){vec2 e=1.5/uRes;float m=texture(uM,v).r,k=0.;for(int i=0;i<8;i++){float a=float(i)*.785;k=max(k,texture(uM,v+vec2(cos(a),sin(a))*e*2.2).r);}float gl=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;gl+=texture(uM,v+vec2(cos(a),sin(a))*e*8.).r;}c+=vec3(1.,.06,.03)*((k-m)*1.3+gl*.04+m*.10)*uSense;}
  if(uBld>0.||uHurt>0.){float b=max(uBld,uHurt*.75);float n=texture(uNo,v*vec2(1.5,1.)+vec2(0,uTime*.012)).r,n2=texture(uNo,v*4.+.3).g;float k=smoothstep(1.02-b*.75,1.3-b*.55,r*1.15+n*.62+n2*.16);c=mix(c,vec3(.30,.008,.006)*(.4+n2),clamp(k,0.,1.)*.94);c=mix(c,c*vec3(1.3,.5,.45),b*.6);}
- if(uEye.y>0.){float e=abs(v.y-.42)*1.7+.12*q.x*q.x;c*=1.-smoothstep(1.02-uEye.y*1.25,1.16-uEye.y*1.05,e);}
+ if(uEye.y>0.){/* the lids: an almond that closes, its corners first, the upper one coming down further than the lower comes up */float w=1.-smoothstep(.0,1.25,abs(q.x)*2.)*.75,y=v.y-.40,h=(y>0.?.95:.62)*w*(1.35-1.38*uEye.y);c*=smoothstep(h+.05,h-.16,abs(y));}
  o=vec4(c*uFade,1.);}`;
 const BDF=`in vec2 v;out vec4 o;uniform sampler2D uC;uniform vec2 uPx;uniform float uK;void main(){vec3 s=vec3(0);s+=texture(uC,v+uPx*vec2(-1,-1)).rgb+texture(uC,v+uPx*vec2(1,-1)).rgb+texture(uC,v+uPx*vec2(-1,1)).rgb+texture(uC,v+uPx*vec2(1,1)).rgb;s+=4.*texture(uC,v).rgb+texture(uC,v+uPx*vec2(2,0)).rgb+texture(uC,v-uPx*vec2(2,0)).rgb+texture(uC,v+uPx*vec2(0,2)).rgb+texture(uC,v-uPx*vec2(0,2)).rgb;o=vec4(min(s/12.,vec3(30.))*uK,1.);}`;
 
@@ -341,7 +341,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  let src=R.c2,pw=R.w,ph=R.h;for(const b of R.bl){gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(src,3),uPx:[1/pw,1/ph],uK:1});src=b.x;pw=b.w;ph=b.h}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=3;i>=0;i--){const b=R.bl[i],s=R.bl[i+1];gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(s.x,3),uPx:[1/s.w,1/s.h],uK:.9})}gl.disable(gl.BLEND);
  try{heatPass(S,R,VP,hsO,hsN)}catch(x){oops('heat sight',x)}/* the creature's heat vision: 35-heat.js */
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);fsq(PR.fn,{uC:T(R.c2,3),uB:T(R.bl[0].x,4),uM:T(R.mk,5),uNo:tNo,uTime:S.time%100,uEx:env.ex,uMon:S.post.mon,uBld:S.post.blood,uSense:0,uHurt:S.post.hurt,uDz:S.post.dz,uTir:S.post.tir||0,uNv:S.post.nv,uPow:S.post.sense,uD:T(R.d,6),uBa:T(R.bl[4].x,7),uNF:[CAMN,CAMF],uNvG:S.post.nvG||60,uGlare:S.post.glare||0,uFade:S.post.fade,uEye:S.post.dz>.05?[0,0]:RAINB.U,uTm:(WX.k||0)*(1-clamp(S.post.sense||0))*(S.post.nv?0:1),uDk:env.dk,uRes:[R.w,R.h]});
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);fsq(PR.fn,{uC:T(R.c2,3),uB:T(R.bl[0].x,4),uM:T(R.mk,5),uNo:tNo,uTime:S.time%100,uEx:env.ex,uMon:S.post.mon,uBld:S.post.blood,uSense:0,uHurt:S.post.hurt,uDz:S.post.dz,uTir:S.post.tir||0,uNv:S.post.nv,uPow:S.post.sense,uAir:airU(),uD:T(R.d,6),uBa:T(R.bl[4].x,7),uNF:[CAMN,CAMF],uNvG:S.post.nvG||60,uGlare:S.post.glare||0,uFade:S.post.fade,uEye:S.post.dz>.05?[0,0]:RAINB.U,uTm:(WX.k||0)*(1-clamp(S.post.sense||0))*(S.post.nv?0:1),uDk:env.dk,uRes:[R.w,R.h]});
  /* the depth and bloom the final pass read must not stay bound while the next frame renders into them */for(const u of[6,7]){gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,null)}
  gl.activeTexture(gl.TEXTURE0);}
 let SKYP=null,sunFoc=[0,0,0];

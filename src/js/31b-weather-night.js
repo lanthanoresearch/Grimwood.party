@@ -174,10 +174,13 @@ function wxThunder(t = G.t || 0) { let v = 0; for (const b of WXN.bolts) { const
 /* how thick rain makes the air: the share of what you see lost per metre (31f draws exactly this). A drizzle hardly; in
    steady rain things are gone at about 45 m, in a storm at 30 */
 const wxRainK = r => r > .004 ? .1 * pow(r, 1.8) : 0, WX_GONE = 3.2;
+/* and how much of it lies between the eye and something d metres off (what comes through is exp(-this)). What is within a few
+   steps stays clear: the rain right in front of you is single drops, further off they run together into a grey */
+const wxRainOD = (d, r) => wxRainK(r) * 1.22 * d * d / (d + 7);
 /* how far an eye that would reach R metres reaches now, as a share of R: fog, and the rain between */
 function wxSee(R = 40) { const W = wxAt(); return (1 - .72 * smooth(.12, 1, W.f)) / (1 + R * wxRainK(W.r) / WX_GONE) }
 /* how well heat shows (d metres off): rain cools things and is in the way, fog hides a little of it too */
-function wxHeat(d = 0) { const W = wxAt(); return (1 - .28 * W.r) * (1 - .22 * smooth(.2, 1, W.f)) * exp(-d * wxRainK(W.r)) }
+function wxHeat(d = 0) { const W = wxAt(); return (1 - .28 * W.r) * (1 - .22 * smooth(.2, 1, W.f)) * exp(-wxRainOD(d, W.r)) }
 /* insects and frogs near a listener: silent in a hush, in rain, and round a monster (0 singing .. 1 silent) */
 function wxHush(p) {
   const W = wxAt(); let h = max(W.hush, .7 * smooth(.6, .95, W.w));

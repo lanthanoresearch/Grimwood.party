@@ -4,8 +4,9 @@
    Rain is in the air between you and everything: each metre of it takes a share of what comes through and gives back a little of
    the light that is about. The composite (30-render CMF) walks along the line of sight through sheets of it that drift with
    the wind, so near things are clear, farther ones greyer and softer, and then they are gone; a light reaches less far and
-   glows round itself. One number says how thick it is, wxRainK (31b, a share per metre): the picture, on every quality, and
-   what people, AI people and the creature can see (wxSee, wxHeat: 53-sense) all read that one.
+   glows round itself. One number says how thick it is, wxRainK (31b, a share per metre; wxRainOD: how much lies between here
+   and there): the picture, on every quality, and what people, AI people and the creature can see (wxSee, wxHeat: 53-sense) all
+   read that one.
    Uniforms: uRn  how thick, how rain leans (x, z), steps to take; uRo2 how far the sheets have come; uRc the light in it. */
 const RAINA = {cam: null, n: [0, 0, 0, 0], o: [0, 0], c: [0, 0, 0]};
 /* GLSL for the composite; after fogGLSL (uNo, uCam) */
@@ -13,9 +14,11 @@ function rainGLSL() {
   return `uniform vec4 uRn;uniform vec2 uRo2;uniform vec3 uRc;
 /* how thick it is here next to the average: curtains some tens of metres apart with finer ones in them, leaning as the rain does */
 float rainD(vec3 P){vec2 q=P.xz-uRn.yz*P.y-uRo2;float n=textureLod(uNo,q*.0125,0.).r*.62+textureLod(uNo,q*.047+.31,0.).g*.38;return .28+1.5*smoothstep(.34,.68,n);}
+/* how much rain lies on the way to something t metres off, in metres of full rain (31b wxRainOD) */
+float rainG(float t){return 1.22*t*t/(t+7.);}
 /* rgb: the light of the rain between here and F metres on; a: how much of what is behind it comes through */
-vec4 rainWalk(vec3 r,float F,float jit){float T=1.,far=min(F,110.),t0=0.;vec3 o=vec3(0),C=uRc*(1.+.45*max(r.y,0.));
- for(int i=0;i<8;i++){if(float(i)>=uRn.w)break;float x=(float(i)+1.)/uRn.w,t1=far*x*(.3+.7*x),D=rainD(uCam+r*mix(t0,t1,.15+.7*jit)),a=1.-exp(-uRn.x*D*(t1-t0));o+=T*a*C*(.8+.22*D);T*=1.-a;t0=t1;}
+vec4 rainWalk(vec3 r,float F,float jit){float T=1.,far=min(F,110.),t0=0.;vec3 o=vec3(0),C=uRc*mix(.62,1.3,smoothstep(-.4,.5,r.y));/* lighter toward the sky than toward the ground: never one flat sheet */
+ for(int i=0;i<8;i++){if(float(i)>=uRn.w)break;float x=(float(i)+1.)/uRn.w,t1=far*x*(.3+.7*x),D=rainD(uCam+r*mix(t0,t1,.15+.7*jit)),a=1.-exp(-uRn.x*D*(rainG(t1)-rainG(t0)));o+=T*a*C*(.62+.4*D)*(.4+.6*smoothstep(3.,20.,t1));/* close by it is dark: what is at your feet keeps its blacks */T*=1.-a;t0=t1;}
  return vec4(o,T);}
 `;
 }
@@ -30,3 +33,5 @@ function rainU(S) {
   return {uRn: N.n, uRo2: N.o, uRc: N.c};
 }
 let RAIN_GAIN = .95;
+/* the same air for the creature's red sight (35-heat): how thick rain and fog are, per metre */
+const airU = () => [RAINA.n[0], WX.k ? env.fd * WX.gc * WX.gc : 0];

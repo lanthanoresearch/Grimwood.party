@@ -42,12 +42,12 @@ void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);
  vec3 v=uRv.xyz*vec3(1.,fall,1.),b=P-v*uRv.w*(1.+.35*nr+.6*far),m=mix(P,b,q.y);
  float d=length(m-uCam),px=uRo.w*d,r0=uMd>.5?.0032:nr>.5?.0019+.0013*h:.0011+.0004*far,w=max(r0,px*(.42+.25*far));
  vA=min(1.,r0/w+.10*(1.-far))*(1.-smoothstep(.36,.5,max(max(abs(rel.x)/B.x,abs(rel.z)/B.z),abs(rel.y)/B.y)))*(nr>.5?.5*smoothstep(.35,.8,d):smoothstep(.7,1.9,d))*(.35+.65*h1(i,11));
- /* it comes in sheets: thick ones and thin ones, going by with the wind */if(uMd<.5)vA*=.4+1.1*smoothstep(.3,.7,wxN((P.xz-uRo.xz*.85)*.13+P.y*.02));
+ /* looking up into it they come at you end on, short: bigger and brighter, or on a small screen there would be nothing */float up=smoothstep(.45,.85,(m.y-uCam.y)/max(d,.01));w*=1.+(uWf.w>.5?.7:.25)*up;vA*=1.+(uWf.w>.5?1.1:.4)*up;/* it comes in sheets: thick ones and thin ones, going by with the wind */if(uMd<.5)vA*=.4+1.1*smoothstep(.3,.7,wxN((P.xz-uRo.xz*.85)*.13+P.y*.02));
  vec3 s=normalize(cross(v,m-uCam)+1e-5);P=m+s*(q.x*2.-1.)*w;
  /* no drop under a roof, nor through one: its lower end decides */
  vec4 mc=uVP*vec4(mix(uCam+rel,b,.5),1.);float ml=length(uCam+rel-b)*2.5+.3;/* most of them are behind you or beside the picture: done with those before any light is worked out */
  if(mc.w<-ml||abs(mc.x)>abs(mc.w)+ml||abs(mc.y)>abs(mc.w)+ml||wxRoof(uCam+rel,.32)>.5||wxRoof(b,.32)>.5)vA=0.;
- vC=vA>.003?airLight(m,3.2):vec3(0);vC=mix(vC,vec3(dot(vC,vec3(.3,.5,.2))),.5)/* clear water, not sparks */;vC/=1.+2.6*max(vC.r,vC.b);vC*=.72;/* right by a flame a drop glints, it does not blaze */vU=vec2(q.x*2.-1.,q.y);gl_Position=vA>.003?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
+ vC=vA>.003?airLight(m,3.2)+uAmU*(uMd<.5?1.7:.3)/* clear water shows the whole sky, upside down */:vec3(0);vC=mix(vC,vec3(dot(vC,vec3(.3,.5,.2))),.5)/* clear water, not sparks */;vC/=1.+2.6*max(vC.r,vC.b);vC*=.72;/* right by a flame a drop glints, it does not blaze */vU=vec2(q.x*2.-1.,q.y);gl_Position=vA>.003?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
 const WXD_FS = `in vec2 vU;in vec3 vC;in float vA,vD;uniform sampler2D uD;uniform vec2 uRes,uNF;uniform float uK;out vec4 o;
 void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));
  float e=1.-vU.x*vU.x,a=vA*e*e*smoothstep(0.,.3,vU.y)*smoothstep(1.,.2,vU.y)*clamp((z-vD)*4.,0.,1.);o=vec4(vC*a*uK,a*.05);}`;
@@ -55,14 +55,14 @@ void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+u
 const WXS_VS = () => `layout(location=4)in vec4 iP;uniform mat4 uVP;uniform vec3 uRt;uniform float uTime,uK;out vec2 vU;out vec3 vC;flat out float vS,vR,vH;out float vD,vA;${wxGLSL()}${WXD_LIGHT}
 void main(){int i=gl_InstanceID;float kd=floor(iP.w),wf=iP.w-kd/* 1: on a body, 2: falling from a brim (31g) */,T=uTime*(1.5+wf)+wf*37.,n=floor(T),u=(T-n)*(kd>1.5?1.7:2.6);int m=int(n);bool ring=gl_VertexID>5;int k=gl_VertexID%6;vec2 q=vec2(k==1||k==3||k==4,k==2||k==4||k==5);
  float d=distance(iP.xyz,uCam);bool off=u>1.||kd>.5&&ring||h1(i+m,9)>uK||iP.w<=0.||d>14.||(iP.y>uCam.y&&wxRoof(uCam,0.)>.5)/* on the roof over your head */;vU=ring?q*2.-1.:vec2(q.x*2.-1.,q.y);vS=u;vR=ring?1.:0.;vH=h1(i-m,10);
- vec3 P=iP.xyz+(kd>.5?vec3(0):vec3(h1(i-m,6)-.5,0.,h1(i+m,7)-.5)*.22);float s=(.7+.7*h1(i+m,8))*(kd>.5?.62:1.);
+ vec3 P=iP.xyz+(kd>.5?vec3(0):vec3(h1(i-m,6)-.5,0.,h1(i+m,7)-.5)*.22);float nr=kd>.5?smoothstep(.35,2.6,d):1./* on your own hands, right by your eyes, it is a fine spray of a few millimetres */,s=(.7+.7*h1(i+m,8))*(kd>.5?mix(.18,.62,nr):1.);
  if(kd>1.5){vR=2.;P+=uRt*vU.x*.0028+vec3(0.,vU.y*(.018+.09*u)-2.6*u*u,0.);}else if(ring){float r=(.02+.10*u)*s;P+=vec3(vU.x*r,.012,vU.y*r);}else P+=uRt*vU.x*.062*s+vec3(0.,vU.y*.085*s+.004,0.);
- vA=smoothstep(14.,8.,d)*smoothstep(.3,.7,d);vC=off?vec3(0):airLight(P,1.);vC/=1.+.8*max(vC.r,vC.b);gl_Position=off?vec4(2.,2.,2.,1.):uVP*vec4(P,1.);vD=gl_Position.w;}`;
+ vA=smoothstep(14.,8.,d)*(kd>.5?mix(.5,1.,nr)*smoothstep(.12,.3,d):smoothstep(.3,.7,d));vC=off?vec3(0):airLight(P,1.);vC/=1.+.8*max(vC.r,vC.b);gl_Position=off?vec4(2.,2.,2.,1.):uVP*vec4(P,1.);vD=gl_Position.w;}`;
 const WXS_FS = `in vec2 vU;in vec3 vC;flat in float vS,vR,vH;in float vD,vA;uniform sampler2D uD;uniform vec2 uRes,uNF;out vec4 o;
 void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));if(vD>z+.02)discard;float a=0.;
  if(vR>1.5)a=(1.-vU.x*vU.x)*smoothstep(0.,.2,vU.y)*smoothstep(1.,.3,vU.y)*.5;
- else if(vR>.5){float r=length(vU);a=smoothstep(1.,.2,r)*(1.-vS)*(1.-vS)*.10;/* a dim flash of spray on the ground, no drawn ring: rings are for standing water */}
- else{/* a few droplets thrown up at random, no two splashes alike, over a short thin column */for(int j=0;j<6;j++){float f=float(j),h=fract(vH*(7.3+f*3.1)),g=fract(vH*(13.7+f*5.3));float x=(h-.5)*1.7*(.25+vS),y=(1.3+1.6*g)*vS*(1.-vS*(.8+.3*h));vec2 e=(vU-vec2(x,y))*vec2(1.5,1.);e.x-=e.y*(h-.5)*1.2;a+=smoothstep(.06+.09*g,.0,length(e))*(.35+.8*h);}a+=smoothstep(.2,.0,abs(vU.x))*smoothstep(.45,.0,vU.y)*(1.-vS)*(1.-vS)*.7;a*=(1.-vS*vS);}
+ else if(vR>.5){float r=length(vU);a=max(0.,1.-r);a*=a*(1.-vS)*(1.-vS)*.13;/* a dim flash of spray on the ground, no drawn ring: rings are for standing water */}
+ else{/* a few droplets thrown up at random, no two splashes alike, over a short thin column */for(int j=0;j<6;j++){float f=float(j),h=fract(vH*(7.3+f*3.1)),g=fract(vH*(13.7+f*5.3));float x=(h-.5)*1.7*(.25+vS),y=(1.3+1.6*g)*vS*(1.-vS*(.8+.3*h));vec2 e=(vU-vec2(x,y))*vec2(1.5,1.);e.x-=e.y*(h-.5)*1.2;a+=smoothstep(.06+.09*g,.0,length(e))*(.35+.8*h);}a+=smoothstep(.2,.0,abs(vU.x))*smoothstep(.45,.0,vU.y)*(1.-vS)*(1.-vS)*.7;a*=(1.-vS*vS)*smoothstep(0.,.16,vU.y)*smoothstep(1.,.8,vU.y)*smoothstep(1.,.75,abs(vU.x));/* (soft at the card's own edges) */}
  o=vec4(vC*a*vA*1.5,a*vA*.12);}`;
 /* leaves torn loose by a strong wind: tumbling, lit like anything else in the air */
 const WXL_VS = () => `uniform mat4 uVP;uniform vec4 uRv,uRo;uniform vec3 uBx;uniform float uTime,uK;out vec2 vU;out vec3 vC;out float vD;${wxGLSL()}${WXD_LIGHT}
@@ -125,7 +125,7 @@ function wxDraw(S, R, VP, LU) {
   if (r >= .015 || drip >= .05) {
     const P = WXD.p || (WXD.p = prog(WXD_VS(), WXD_FS)); gl.useProgram(P.p); setU(P, LU); setU(P, U); gl.bindVertexArray(emptyVAO);
     if (r >= .015) { const u = WXD_U.rain; u.uRv = WXD.v; u.uK = 1 - .6 * (S.post.sense || 0)/* cold drops hardly show in the creature's red sight */; wxFill(u.uRo, WXD.o, px); setU(P, u);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, (low ? 2600 : hi ? 14000 : 8500) * min(1, .12 + r) * lerp(.3, 1, WXD.open) | 0); ST.dc++ }
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, (low ? 2600 : hi ? 14000 : 8500) * min(1, .12 + r) * lerp(.3, 1, WXD.open) * (low ? 1 + .8 * smooth(.45, .9, cross(S.up, S.right)[1]) : 1) | 0); ST.dc++ }
     if (drip >= .05) { const u = WXD_U.drip; u.uRo[1] = WXD.o[1] * .8; u.uRo[3] = px; setU(P, u); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 70 * drip | 0); ST.dc++ }
   }
   if (r >= .015) {

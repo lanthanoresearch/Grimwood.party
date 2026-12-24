@@ -4,7 +4,9 @@
    of the real wood there, wherever the rig has them just now, so a crouched body passes under where there is room.
    woodPush(e, p)     p, where the feet of e want to go, moved clear of the wood: {n: [x, z] out of the wood, head} or null
    woodOver(e, x, z)  would a body of its size, standing there, be in the wood? (standing up from a crouch, 40-sim)
-   woodAhead(M,x,y,z) the same for a way somebody might walk (steer, 50-ai) */
+   woodAhead(M,x,y,z) the same for a way somebody might walk (steer, 50-ai)
+   woodBody(R, e, h)  the last word, in the rig itself (11-rig): the pose of this very frame leans out of the wood
+   woodHold(R, ...)   what a hand holds out (a torch) is drawn in rather than put through the trunk (11-rig) */
 const WOOD_OFF = .05;   // how far a trunk has to come outside the circle its foot already keeps clear before it is looked at
 /* does this tree lean or bend at the height of a body, and how far? (once per tree; from .8 m up: the root flare is not a lean) */
 function treeOff(t) {
@@ -31,7 +33,8 @@ function woodBalls(e) {
   const D = WOODB[e.mon ? 'm' : 'h'], s = e.mon ? 1 : sizeOf(e), W = e.rig && e.rig.w;
   return D.map((b, i) => {
     const q = W && W[i ? 'hea' : 'che'], y = i ? .09 * (e.mon ? MK : s) : 0;
-    if (q) { const x = q[0] - e.pos[0], z = q[2] - e.pos[2], h = q[1] + y - e.pos[1]; if (hypot(x, z) < (e.mon ? 1.6 : .75) && h > .2 && h < 3.4) return [x, h, z, b[3] * s] }
+    /* (the creature runs with its head far out in front, low and swinging: the faster, the wider the berth) */
+    if (q) { const far = e.mon ? min(.16, hypot(e.vel[0], e.vel[2]) * .022) : 0, x = q[0] - e.pos[0], z = q[2] - e.pos[2], h = q[1] + y - e.pos[1]; if (hypot(x, z) < (e.mon ? 1.6 : .75) && h > .2 && h < 3.4) return [x, h, z, b[3] * s + far] }
     return [0, b[1] * s, 0, b[3] * s];
   });
 }
@@ -66,6 +69,46 @@ function woodPush(e, p, rad) {
     const n = collide.n, th = collide.thin, x1 = p[0], z1 = p[2]; collide(p, rad); collide.n = n; collide.thin = th;
     const dp = woodDeep(B, p[0], p[1] + up(), p[2]); hit.stop = (dp > .02 || hypot(p[0] - x1, p[2] - z1) > .03) && dp >= woodDeep(B, ...e.pos) - .001 }
   return hit;
+}
+/* woodPush goes by where the head was a frame ago. Then the rig works out the next pose, in which it nods, reaches forward or
+   comes down out of a jump: so the finished pose is looked at once more, and the body leans away as far as the head would be in
+   the wood (at once; back again over a moment). h: the head's joint in the rig's own scale. Returns the lean in that scale, or null */
+function woodBody(R, e, h, dt, on) {
+  const k = R.k || 1, M = e.mon, O = R.wdO || (R.wdO = [0, 0]), q = R.first ? 0 : exp(-7 * dt); O[0] *= q; O[1] *= q;
+  if (on) {
+    const rad = M ? .235 : .116 * k, x = h[0] * k, y = (h[1] + .09) * k, z = h[2] * k, L = [];
+    woodNear(x, z, y - 1.2, y + rad, (...w) => L.push(w));
+    for (let i = 0; i < 4 && L.length; i++) {
+      let b = null; for (const w of L) { const p = woodIn([x + O[0], y, z + O[1]], rad, ...w); if (p && p[0] > .001 && (!b || p[0] > b[0])) b = p }
+      if (!b || !b[1] && !b[2]) break; const s = min(.3, b[0] / max(.4, b[3]) + .002); O[0] += b[1] * s; O[1] += b[2] * s;
+    }
+    const l = hypot(O[0], O[1]), m = M ? .45 : .28; if (l > m) { O[0] *= m / l; O[1] *= m / l }
+  }
+  return O[0] * O[0] + O[1] * O[1] > 1e-6 ? [O[0] / k, 0, O[1] / k] : null;
+}
+/* how far the line a-b (a rod of radius rad) goes into any of the pieces L, looked at in a few steps */
+function woodCuts(a, b, rad, L) { let m = 0; for (let i = 0; i <= 5; i++) { const p = mix3(a, b, i / 5); for (const w of L) { const q = woodIn(p, rad, ...w); if (q && q[0] > m) m = q[0] } } return m }
+/* A hand t holding something out along g (len to its end), from the shoulder sh; all in the rig's own scale. If the arm or the
+   thing would go through leaning wood, it is held another way until there is room again: drawn in, back beside the shoulder,
+   up across the chest, or low. The ways: where the hand goes from the shoulder and which way the thing points, each as
+   [out to the hand's side, up, forward]. v: where the body is going (looked a moment ahead). Returns [t, g] */
+const WOOD_WAYS = [[[.2, -.12, .12], [.25, .9, -.3]], [[.2, -.1, -.1], [.45, .8, -.6]], [[-.12, -.2, .2], [-.5, .8, .1]], [[-.1, -.3, .16], [-.35, .75, -.5]], [[.12, -.42, .12], [.3, -.1, -.95]], [[-.05, -.42, .2], [.1, -.35, .9]], [[-.1, -.42, .2], [-.95, .1, .1]]];
+function woodHold(R, i, sh, t, g, len, sd, fw, v, dt, tele) {
+  const k = R.k || 1, H = (R.wdH || (R.wdH = []))[i] || (R.wdH[i] = {o: [0, 0, 0], g: [0, 1, 0], w: 0, c: -1}), S = mul(sh, k), L = [];
+  woodNear(S[0], S[2], S[1] - 1, S[1] + 1.3, (...w) => L.push(w));
+  const n = norm(g), W = a => add(add(mul(sd, a[0]), [0, a[1], 0]), mul(fw, a[2])), loc = a => [dot(a, sd), a[1], dot(a, fw)];
+  /* how much of it is in the wood, held at T along N */
+  const deep = (T, N, r) => { let m = 0; for (const f of [.03, .13]) { const o = mul(v, f * k), a = add(mul(T, k), o), b = madd(a, N, len * k); m = max(m, woodCuts(mix3(add(S, o), a, .3), a, .05 + r, L), woodCuts(a, b, .07 + r, L)) } return m };
+  let c = -1;
+  if (L.length) {
+    const j = H.c, way = q => [add(sh, W(WOOD_WAYS[q][0])), norm(W(WOOD_WAYS[q][1]))];
+    /* the way it is held now is kept while it does; back to the usual one only with a little room to spare */
+    if (deep(t, n, j < 0 ? 0 : .05) > 0) { let b = 9; for (let q = -1; q < WOOD_WAYS.length; q++) { const u = q < 0 ? j : q; if (u < 0) continue; const d = deep(...way(u), 0); if (d < b - .005) { b = d; c = u } if (!d) break } }
+  }
+  H.c = c;
+  const to = c < 0 ? [0, 0, 0] : loc(sub(add(sh, W(WOOD_WAYS[c][0])), t)), q = tele ? 1 : 1 - exp(-(c < 0 ? 5 : 17) * dt);
+  H.o = mix3(H.o, to, q); H.w = lerp(H.w, c < 0 ? 0 : 1, q); if (c >= 0) H.g = H.w < .05 ? WOOD_WAYS[c][1] : mix3(H.g, WOOD_WAYS[c][1], q);
+  return H.w > .004 ? [add(t, W(H.o)), norm(mix3(n, norm(W(H.g)), H.w))] : [t, g];
 }
 const woodStand = M => WOODB[M ? 'm' : 'h'];
 function woodOver(e) { const s = sizeOf(e); return woodDeep(woodStand(e.mon).map(b => e.mon ? b : [0, b[1] * s, 0, b[3] * s]), ...e.pos) > .02 }
