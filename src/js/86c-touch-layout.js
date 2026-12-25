@@ -138,11 +138,15 @@ function grpHud() {
    Each has a place it belongs, and moves to the nearest free one: never on a button, never on another line.
    [id, across (0 left, .5 middle, 1 right), where it belongs from the top (how high it is, the screen)] */
 const HUDT = [
-  ['gup', .5, (h, o) => o.H * .76 - o.sb - h], ['gnd', .5, (h, o) => o.H * .57 - o.sb - h], ['pr', .5, (h, o) => o.H * (o.H <= 500 ? .66 : .7) - h],
-  ['mobj', 0, (h, o) => o.st + 14], ['toast', .5, (h, o) => o.H - o.sb - 20 - h], ['phP', 1, (h, o) => o.st + 20 + o.hit], ['mlb', .5, (h, o) => o.H - o.sb - 16 - h], ['stall', .5, (h, o) => o.st + 14], ['tip', .5, (h, o) => o.st + 14],
-  ['msg', .5, (h, o) => o.H * .22], ['spName', .5, (h, o) => o.H - o.sb - 18 - h], ['kitr', .5, (h, o) => o.st + 10]];
+  ['gup', .5, (h, o) => o.H * .76 - o.sb - h], ['turnB', .5, (h, o) => o.H * .3 + o.st - h / 2], ['gnd', .5, (h, o) => o.H * .57 - o.sb - h], ['pr', .5, (h, o) => o.H * (o.H <= 500 ? .66 : .7) - h],
+  ['mobj', 0, (h, o) => o.st + 14], ['vT', 0, (h, o) => o.H * .34 + o.st], ['toast', .5, (h, o) => o.H - o.sb - 20 - h], ['phP', 1, (h, o) => o.st + 20 + o.hit], ['mlb', .5, (h, o) => o.H - o.sb - 16 - h], ['stall', .5, (h, o) => o.st + 14], ['tip', .5, (h, o) => o.st + 14],
+  ['msg', .5, (h, o) => o.H * .22], ['spName', .5, (h, o) => o.H - o.sb - 18 - h], ['kitr', .5, (h, o) => o.st + 10],
+  /* the card of an achievement; what the game is, for somebody who joined in the middle of it (322) */
+  ['achT', .5, (h, o) => o.st + 12], ['mwC', .5, (h, o) => o.H * .94 - o.sb - h]];
+/* the ones you press: there is always a place for them */
+const HUDB = {gup: 1, turnB: 1};
 const HUDP = {s: '', on: 0};
-const hudSeen = e => !!e && !e.hidden && (e.id != 'msg' || +e.style.opacity > 0 && !!e.textContent) && (e.id != 'pr' || !!$('prt').textContent || !$('use').hidden);
+const hudSeen = e => !!e && !e.hidden && (e.id != 'vT' || e.childElementCount > 0) && (e.id != 'mwC' || e.classList.contains('on')) && (e.id != 'msg' || +e.style.opacity > 0 && !!e.textContent) && (e.id != 'pr' || !!$('prt').textContent || !$('use').hidden);
 function hudUnpack() {
   if (!HUDP.on) return; HUDP.on = 0; HUDP.s = '';
   for (const [id] of HUDT) { const e = $(id); if (e) for (const k of ['left', 'top', 'right', 'bottom', 'width', 'maxWidth', 'padding', 'visibility']) e.style[k] = '' }
@@ -151,28 +155,31 @@ function hudPack(force) {
   if (!TOUCH || !TLAY.L || $('hud').hidden || G.phase != 'play') { if (HUDP.on) hudUnpack(); return }
   let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + ' ';
   /* the row at the top right can fill up while words are already standing there */
-  for (const i of ['pz', 'chT', 'vB']) s += $(i).offsetWidth + ',';
+  for (const i of ['pz', 'chT', 'vB', 'spP']) s += $(i).offsetWidth + ',';
   for (const [id] of HUDT) { const e = $(id); if (hudSeen(e)) s += '|' + id + e.textContent + (id == 'mobj' || id == 'pr' ? e.querySelectorAll('[hidden]').length : '') }
   if (s == HUDP.s && !force) return; HUDP.s = s; HUDP.on = 1;
+  NAH.bx = null; askPlace.k = '';   // (the words over people look again at what is in their way)
   const o = tlScreen(), L = TLAY.L, B = [o.sl + 8, o.st + 6, o.W - o.sr - 8, o.H - o.sb - 6], mid = [o.W / 2 - 24, o.H / 2 - 24, o.W / 2 + 24, o.H / 2 + 24], T = [];
   const box = e => { const r = e.getBoundingClientRect(); return r.width ? [r.left, r.top, r.right, r.bottom] : null }, put = e => { const r = e && !e.hidden && box(e); if (r) T.push(r) };
-  put($('pz')); put($('chT')); put($('vB')); if (!$('map').hidden) { put($('map')); put($('mst')) }
+  for (const i of ['pz', 'chT', 'vB', 'spP', 'spN']) put($(i)); if (!$('map').hidden) { put($('map')); put($('mst')) }
   for (const k in TB) put(TB[k]); if (TLAY.fr) T.push(...TLAY.fr); if (S.stick == 'fixed' && S.vis) put($('stk')); T.push(mid);
   for (const [id, ax, hy] of HUDT) {
     const e = $(id); if (!hudSeen(e)) continue; const st = e.style;
     st.left = '0'; st.top = '0'; st.right = st.bottom = 'auto'; st.width = 'max-content'; st.padding = id == 'pr' ? '0' : ''; const own = id == 'mlb' ? min(320, o.W * .34) : 0;
     let best = null, bc = 1e9, h0 = 0;
+    /* gap 1: a button with no room left takes a tighter place, over the dot in the middle if need be */
+    for (const gap of HUDB[id] ? [5, 1] : [5]) { if (best) break; const D = gap == 1 ? T.filter(t => t !== mid) : T;
     for (const mw of own ? [own, 120] : id == 'gup' ? [240] : [min(o.W * .84, 420), o.W * .62, o.W * .46, o.W * .34]) {
       st.maxWidth = max(118, mw) + 'px'; if (own) st.width = max(110, mw) + 'px'; const w = Math.ceil(e.offsetWidth) + 1, h = e.offsetHeight; h0 = h0 || h;
-      const hx = ax ? ax == 1 ? B[2] - w : o.W / 2 - w / 2 : B[0] + 6, r = tlFree(w, h, hx, hy(h, o), T, B, 5); if (!r) continue;
+      const hx = ax ? ax == 1 ? B[2] - w : o.W / 2 - w / 2 : B[0] + 6, r = tlFree(w, h, hx, hy(h, o), D, B, gap); if (!r) continue;
       /* a line much narrower than it would like is only better when the wide one has to go far */
       const c = hypot(r[0] - hx, (r[1] - hy(h, o)) * 1.2) + max(0, h - h0) * .9 + (best ? 20 : 0); if (c < bc) { bc = c; best = [r, st.maxWidth, st.width] } if (bc < 14) break;
-    }
+    } }
     /* no room at all just now (a small screen with a lot to say): it waits, and comes when something else has gone */
     st.visibility = best ? '' : 'hidden'; if (!best) continue;
     const r = best[0]; st.maxWidth = best[1]; st.width = best[2];
     /* these are drawn from their middle (their own CSS) */
-    st.left = (/^(pr|mobj|msg|phP)$/.test(id) ? r[0] : (r[0] + r[2]) / 2) + 'px'; st.top = r[1] + 'px'; T.push(r);
+    st.left = (/^(pr|mobj|msg|phP|vT|mwC)$/.test(id) ? r[0] : (r[0] + r[2]) / 2) + 'px'; st.top = r[1] + 'px'; T.push(r);
   }
 }
 

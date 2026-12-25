@@ -82,10 +82,17 @@ function atHud() {
      behind you whose name you can still tell, in the middle */
   const w = ATP.who; ATP.a = clamp(ATP.a + (L ? dt / .14 : -dt / .12)); const o = ATP.a.toFixed(2); if (ATP.o != o) { ATP.o = o; ATP.el.style.opacity = o }
   if (w && ATP.sz && ATP.a > 0) {
-    const s = wordSpot(w), p = s ? [s.x, s.y - ATP.sz[1]] : [innerWidth / 2, innerHeight * .6];
-    ATP.el.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,0)';
+    const s = wordSpot(w), p = s ? [s.x, s.y - ATP.sz[1]] : atRoom(); ATP.off = !p; const v = p ? '' : 'hidden'; if (ATP.el.style.visibility != v) ATP.el.style.visibility = v;
+    if (p) ATP.el.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,0)';
   }
   capHud(on); atHeld(me);
+}
+/* no room anywhere near them, or they are not in the picture: the free place nearest to the middle, never on a button (322).
+   With none at all (a tiny screen with everything on) the lit button still does it */
+function atRoom() {
+  const W = innerWidth, H = innerHeight, [w, h] = ATP.sz; if (!TOUCH || !TLAY.L) return [W / 2, H * .6];
+  const O = hudBoxes(); if (ATP.rf !== O || ATP.rw != w) { ATP.rf = O; ATP.rw = w; ATP.rr = tlFree(w, h, W / 2 - w / 2, H * .6, O, TLAY.L.B, 3) }
+  return ATP.rr && [ATP.rr[0] + w / 2, ATP.rr[1]];
 }
 /* on a touch screen a finger on the words does what they say, and one short touch of the lit button is enough for Follow: the
    game keeps the button down for as long as it takes. h: {t0, ask: a short press is what is meant} */
@@ -97,7 +104,7 @@ function atHeld(me) {
 /* the act button let go of: on somebody who can follow it stays down until it is done */
 const atRelease = () => ATP.h ? 0 : ATP.x && ATP.x.a == 'team' && ATP.a > .2 && IN.d.act ? atLatch(0) : actUp();
 { let d = null;
-  addEventListener('pointerdown', e => { d = e.pointerType == 'mouse' || !TOUCH ? null : {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: ATP.el && ATP.a > .5 && !(e.target && e.target.closest && e.target.closest('.tb,button')) ? atRow(e.clientX, e.clientY) : null}; if (d && ATP.h && ATP.h.long) { ATP.h = null; actUp() } }, true);
+  addEventListener('pointerdown', e => { d = e.pointerType == 'mouse' || !TOUCH ? null : {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: ATP.el && ATP.a > .5 && !ATP.off && !(e.target && e.target.closest && e.target.closest('.tb,button')) ? atRow(e.clientX, e.clientY) : null}; if (d && ATP.h && ATP.h.long) { ATP.h = null; actUp() } }, true);
   addEventListener('pointerup', e => { const q = d; d = null; if (!q || q.on == null || e.pointerId != q.id || performance.now() - q.t > 450 || hypot(e.clientX - q.x, e.clientY - q.y) > 14) return; const r = ATP.now && ATP.now[q.on]; if (!r || !playing() || paused) return;
     if (r.act == 'drop') IN.e.g = 1; else if (r.act && !ATP.h) { atLatch(!r.hold); ATP.h.long = r.hold && !r.quick } }, true);
 }

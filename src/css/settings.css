@@ -120,7 +120,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 #pane[data-one] .srl small{font-size:var(--fs-xs);margin-top:3px}
 
 /* 'Turn the game sideways' (81-screen-turn.js): offered for a few seconds on a phone that does not turn pages by itself */
-#turnB{position:fixed;left:50%;top:calc(30% + var(--st));transform:translate(-50%,-50%);z-index:4;display:flex;align-items:center;gap:12px;min-height:54px;padding:0 20px 0 14px;border-radius:27px;background:rgba(10,12,10,.86);border:1px solid var(--em);color:var(--ink);font-size:var(--fs-m);white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toastIn .2s ease both}
+#turnB{position:fixed;left:50%;top:calc(24% + var(--st));transform:translateX(-50%);width:max-content;max-width:90vw;z-index:4;display:flex;align-items:center;gap:12px;min-height:54px;padding:0 20px 0 14px;border-radius:27px;background:rgba(10,12,10,.86);border:1px solid var(--em);color:var(--ink);font-size:var(--fs-m);line-height:1.2;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toastIn .2s ease both}
 #turnB[hidden]{display:none}#turnB svg{width:30px;height:30px;fill:none;stroke:var(--em);stroke-width:1.7;transform:rotate(-90deg)}#turnB.up svg{transform:none}
 
 /* a key that two jobs share, or a job without a button (81b-keys.js) */

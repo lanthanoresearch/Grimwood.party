@@ -450,6 +450,8 @@ function ncPlace() {
 function ncTick() {
   const now = performance.now(), dt = min(1000, now - (ncTick.t || now)); ncTick.t = now;
   if (NC.later.length && !ncBusy()) { const L = NC.later; NC.later = []; for (const o of L) if (o.k != 'inv' || Date.now() - o.at < 9e5) ncCard(o) }
+  /* a card still up when the night goes on would lie over the buttons of a touch screen: it waits again (322) */
+  if (TOUCH && ncBusy()) for (const n of [...NC.list]) { ncDrop(n.id); ncCard(n.o) }
   if (!NC.list.length) return;
   ncPlace();
   for (const n of [...NC.list]) {

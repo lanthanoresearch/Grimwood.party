@@ -15,6 +15,8 @@ const NEWS = [
     'You can always stop aiming: press Run or Cancel. Opening a menu, falling or being grabbed stops it too, and nothing goes off.',
     'New to set: lie down at once, ask a teammate, torch lower, talk on a controller, which stick walks, dead zones, trigger point and vibration.',
     'On a touch screen, tap one button in the editor to change only its size. New extra buttons: lie down, ask, drop your light, and the monster\'s map.',
+    'When a new touch button comes up, or somebody asks you for something, it finds a free place and covers nothing. A button under your thumb stays put, so nothing keeps running by itself.',
+    'The first window with the controls is short now, and its buttons are always in view.',
     'The keys for your phone and for talking are in Controls now, with all the others. With an open microphone, the talk key mutes you.'
   ]},
   {id: '2026-12-24zk', date: '2026-12-24', title: 'Your phone, your way', items: [
