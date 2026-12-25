@@ -152,14 +152,18 @@ const frostOn = e => e.how == 'cold' && e.state == 'dead' ? .3 + .35 * smooth(3,
 
 /* ---------- this page: what you see and hear of your own cold ---------- */
 /* f: how far the frost has grown in, 0..1.3; p: how pale the view is; q: how dull it sounds */
-const COLDV = {f: 0, p: 0, q: 0, lp: null, tex: null, asp: 0};
+const COLDV = {f: 0, p: 0, q: 0, lp: null, tex: null, asp: 0, w: 0, wt: 0};
+/* how far in it is for somebody this cold: a breath at the very edge at first, a narrow rim (a tenth of the picture) at .9, and it
+   closes in only past 1, where the cold takes life. A flame melts it at once, long before they are warm again: w, the heat they get */
+const frostFor = (c, w) => (.42 * smooth(.35, .9, c) + .62 * smooth(.92, 1.22, c)) * lerp(1, .4, smooth(.8, 3, w)) * lerp(1, .4, smooth(3, 9, w));
 function coldFx(dt) {
   const me = G.me, on = coldOn() && me && !me.mon && G.phase == 'play';
-  if (!on) { if (COLDV.f || COLDV.q) { COLDV.f = COLDV.p = COLDV.q = 0; coldEar() } return }
+  if (!on) { if (COLDV.f || COLDV.q) { COLDV.f = COLDV.p = COLDV.q = COLDV.w = COLDV.wt = 0; coldEar() } return }
   if (!G.host && alive(me) && !G.winner) { me.wet = wetNext(me, dt); workStep(me, dt); me.cold = coldNext(me, dt) }
   for (const e of G.ents) coldSee(e);
+  if (alive(me) && (COLDV.wt -= dt) <= 0) { COLDV.wt = .3; COLDV.w = heatAt(me) }
   const c = alive(me) ? me.cold || 0 : 0, gone = !alive(me) && me.how == 'cold', dT = me.deadT || 0;
-  const f = gone ? 1.35 * smooth(9, 5, dT) : 1.12 * smooth(.3, 1.2, c) * (1 + .04 * smooth(.8, 1.1, c) * sin(T0 * .8)), p = gone ? smooth(9, 5, dT) : smooth(.35, 1.1, c), k = dt ? 1 : 0;
+  const f = gone ? 1.35 * smooth(9, 5, dT) : frostFor(c, COLDV.w) * (1 + .04 * smooth(.8, 1.1, c) * sin(T0 * .8)), p = gone ? smooth(9, 5, dT) : smooth(.35, 1.1, c), k = dt ? 1 : 0;
   COLDV.f = k ? damp(COLDV.f, f, gone ? .5 : f < COLDV.f ? .35 : .9, dt) : f; COLDV.p = k ? damp(COLDV.p, p, .6, dt) : p; COLDV.q = k ? damp(COLDV.q, gone ? smooth(9, 5, dT) : smooth(.6, 1.15, c), .6, dt) : 0;
   coldEar();
 }

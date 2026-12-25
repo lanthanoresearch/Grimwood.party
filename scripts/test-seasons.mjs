@@ -68,6 +68,9 @@ const world = s => J(`(()=>{loadWorld('SAMEWOODS',{map:1,obj:1,sea:${s}});let h=
    WARMS.push(()=>[[s[0]+1,terrainH(...s),s[1]]]);m.pos=[s[0],terrainH(...s),s[1]];o.mine=[warmAt(m),!!nearWarm(m.pos,5)];WARMS.pop();o.no=warmAt(m);return o})()`);
   check(c.r > 0 && c.w < c.r * .8 && c.walk < c.r * .7 && c.torch < c.r * .5 && c.icy > c.r * 5, 'the cold creeps in; warm clothes, walking and a torch hold it off; icy water is far worse', c);
   check(c.f < -20 && c.hut === 0, '  a fire drives it out, inside a hut it stops', c); check(c.mine[0] == 2 && c.mine[1] && c.no == 0, '  another fire on the list of warm things warms as well', c);
+  /* the frost at the edge of the view: hardly there at first, never far in before it is dangerous, and a flame melts it */
+  const fr = j(`[frostFor(.3,0),frostFor(.5,0),frostFor(.75,0),frostFor(.9,0),frostFor(1,0),frostFor(1.2,0),frostFor(.9,3.2),frostFor(.9,18)].map(v=>+v.toFixed(3))`);
+  check(fr[0] == 0 && fr[1] < .12 && fr[3] < .45 && fr[4] < .65 && fr[5] > .9 && fr[6] < fr[3] * .45 && fr[7] < fr[3] * .2, '  the frost is a breath at the edge first, closes in only when it is dangerous, and a torch or a fire melts it', fr);
   /* what it does, how long it takes, and how it ends */
   const z = j(`(()=>{const m=G.me,s=__deep(),o={ev:[],say:[]},E0=emit,S0=say;m.ap=wornAp(cleanAp({...AP0}));m.lt=null;m.wd=m.wsw=m.wet=0;m.wound=[0,0,0,0];m.gore=0;m.state='ok';m.life=maxLife(m);m.en=enMax(m);m.vel=[0,0,0];m.cold=0;m.pos=[s[0],terrainH(...s),s[1]];o.w0=wadeMul(m,1);o.cap0=coldCap(m);
     const b0=G.blood.length;emit=(k,a)=>{o.ev.push(k+(a&&a.n?':'+a.n:''));};say=t=>{o.say.push(t)};let t=0;try{for(;t<3000&&m.state!='dead';t+=.25){G.t+=.25;const c0=m.cold;coldStep(m,.25);coldFx(.25);if(c0<.35&&m.cold>=.35)o.shiver=t;if(c0<1&&m.cold>=1){o.one=t;o.w1=wadeMul(m,1);o.cap1=coldCap(m);o.foot=1;o.see=[COLDV.f,COLDV.p,COLDV.q]}if(m.cold>=1&&m.life<20&&!o.red){o.red=[m.life,lifeSeen(m),m.frz]}}}finally{emit=E0;say=S0}
