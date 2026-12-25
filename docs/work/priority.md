@@ -2,6 +2,8 @@
 
 **Live since 8:00 PM Central, Dec 24: the second update** (weapons, loot, climbing monster, headshots; build 18c723015d29, commit 3f80f5d; before it: backup/live-before-weapons).
 **Live since 9:4x PM Central, Dec 24: the controls with all their settings** (fix/inputs 0be16a7; published 724a093, build a47bc26ffc98; before it: backup/live-before-controls).
+**Published 11:31 PM Central, Dec 24: the paper map and the square on the phone** (fix/map-release 11a4eb8, d906dba, build 157375cadac0; before it: backup/live-before-map).
+
 **ONLY THESE for now (330): the paper map, summer and winter, and how picking and carrying work. The voices are finished because they are nearly done. Everything else is paused (bodies, crawling, person/monster/either, public game, chat), to spend the owner's credits on these alone.**
 
 **FIRST, before everything else (329): what you pick and carry (317 to 324, 327), louder voices with the sliders (326), the paper map with grid squares matching the phone (314). Each goes out as soon as it is safe; everything else waits for the machine.**
