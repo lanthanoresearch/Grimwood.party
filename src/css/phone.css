@@ -60,7 +60,7 @@
  .fn{min-width:0}.fn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pips i{width:7px;height:14px}.fv{font-size:17px}
  .spanel{width:min(220px,25vw);right:calc(10px + var(--sr));padding:10px 12px;max-height:calc(100% - 20px);border-radius:8px}
  .spanel h3{margin-bottom:6px;font-size:11px}#stats{gap:5px}.st{gap:2px}.stn{font-size:12.5px}.stv{font-size:14px}.sbar{height:4px}
- .stb,#sNote,.drag{display:none}
+ .stb,#sNote,#dragHint{display:none}
 
  /* play: Create / Join / Open in one row, compact */
  #play{padding-top:calc(10px + var(--st));padding-bottom:calc(10px + var(--sb))}

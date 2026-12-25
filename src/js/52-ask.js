@@ -127,7 +127,8 @@ function coopAI(e, A, I, H, td, face) {
     .sort((a, b) => dist(a.pos, e.pos) - dist(b.pos, e.pos))[0];
   if (dn) {
     const d = dist(dn.pos, e.pos);
-    if (d > 1.1) { go(e, I, dn.pos, d > 6, .9); if (d < 3) dn.helpBy = e.id; return true }
+    /* kneel beside them, an arm's length off (within reach: 42-body counts a helper up to 1.6 m), not on top of them */
+    if (d > 1.4) { go(e, I, dn.pos, d > 6, 1.2); if (d < 3) dn.helpBy = e.id; return true }
     dn.helpBy = e.id; face(add(dn.pos, [0, .5, 0]), .3); I.mx = I.mz = 0; I.stance = 1;
     return true;
   }

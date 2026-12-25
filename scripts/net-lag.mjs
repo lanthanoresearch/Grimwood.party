@@ -10,7 +10,8 @@
 //   - snapshot arrival: gaps between state packets at the player (p50, p95, max ms)
 // Pages run their game logic (not the drawing) on timers at about 60 per second, as phones without a GPU would.
 // Usage: node scripts/net-lag.mjs [clientProfile=phone4g] [hostProfile=wifi] [seconds=24]
-//        (profiles: lan wifi phone4g phone3g; needs node scripts/build.mjs and the server's npm install)
+//        (profiles: lan wifi phone4g phone150 phone3g; needs node scripts/build.mjs and the server's npm install)
+//        CPU=4 slows the player's page down four times (Chrome's CPU throttling), like a cheap phone
 import {createRequire} from 'node:module';
 import {mkdtempSync} from 'node:fs';
 import {join, resolve} from 'node:path';
@@ -57,6 +58,7 @@ async function player(name, px) {
   return {p, E, until, name};
 }
 const [A, B] = await Promise.all([player('Host', pxA), player('Phone', pxB)]);
+if (+process.env.CPU > 1) { const cdp = await B.p.context().newCDPSession(B.p); await cdp.send('Emulation.setCPUThrottlingRate', {rate: +process.env.CPU}); log('player page CPU slowed', process.env.CPU, 'times') }
 await A.until(`Net.kind=='online'`, 'online'); await B.until(`Net.kind=='online'`, 'online');
 await A.E(`SET.open=false;SET.fill=true;SET.max=5;SET.mon=1;SET.who='ai';SET.len=20;hostGame(0)`);
 await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&Net.room==LB.code`, 'code');
@@ -150,7 +152,7 @@ const oth = others.map(id => ({id, mon: id == monId, ...fit(id, [0, 700])})).fil
 const own = fit(String(bid), [-400, 700]);
 const gaps = arr.slice(1).map((t, i) => t - arr[i]);
 const R = {
-  profile: {player: cpName, host: hpName}, seconds: +dur.toFixed(1),
+  profile: {player: cpName, host: hpName, cpu: +process.env.CPU || 1}, seconds: +dur.toFixed(1),
   bandwidth: {playerDownKBs: +(pxB.stats.down / dur / 1024).toFixed(1), playerUpKBs: +(pxB.stats.up / dur / 1024).toFixed(1), hostUpKBs: +(pxA.stats.up / dur / 1024).toFixed(1)},
   inputToScreenMs: {floorOnHost: Math.round(pct(floor, .5)), n: lat.length, p50: Math.round(pct(lat, .5)), p95: Math.round(pct(lat, .95)), max: Math.round(Math.max(...lat))},
   snapshotGapMs: {n: arr.length, p50: Math.round(pct(gaps, .5)), p95: Math.round(pct(gaps, .95)), max: Math.round(Math.max(...gaps))},

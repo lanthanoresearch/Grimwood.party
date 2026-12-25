@@ -96,3 +96,6 @@ Report the exact API and any render hooks.
     not be completed: the shared machine's memory limit kills every headless browser at game start (the build from
     before this round dies the same way, the renderer at 2-3.5 GB under SwiftShader). Run smoke and
     `test-water only=f,g` on a quiet machine before merging.
+
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- Water is simulated, not 'giant pits of water'. The ripples are 'extreme right now': calm them to a natural scale (small rings that spread and fade, gentle current lines), keep the dramatic look only where the water really is rough (rapids, falls).

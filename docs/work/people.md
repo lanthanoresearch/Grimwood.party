@@ -46,3 +46,7 @@ completely blended in. Different things that reduce how much your thermal gives 
   per body region (head, torso, limbs) computed from the outfit (and wet/mud state if available) for the heat-vision renderer
   (stream monster-play reads it with a typeof guard). Balance in 39-stats (CARRY/kit/outfit stats: e.g. ghillie is noisy and
   slower, thermal cloak is bulky) and show these effects in the customize stats panel.
+
+## Added later (owner messages 83-86; verbatim in docs/OWNER_REQUESTS.md)
+- The SCARF must look like a scarf (owner: 'that horrible thing that looks gross, like an inappropriate thing'): rebuild it; scarf ON or OFF in the character screen.
+- Base outfit is only shirt and trousers; every other clothing piece and accessory optional, with many options per slot (gear.md).

@@ -73,7 +73,7 @@ async function buildCharacters(tick) {
   parseHuman(buf);
   const low = Q === QUAL.low ? 'LOWQ' : '';
   PR.ch = prog(charVS(CHNB), charFS(), low); PR.chD = prog(charVS(CHNB), charFS(), 'DEPTH'); PR.chM = prog(charVS(CHNB), charFS(), 'MASK');
-  kitCache.clear();
+  kitReset();
   await tick('Waking something else', .85);
   MS.mon = sdfMesh(monsterBody(), Q.res * 1.5); MS.monH = sdfMesh(monsterHead(), Q === QUAL.high ? .0085 : .0105);
   /* a finer sculpt for close up (the coarse one carries the fur shells, shadows and distance) */
@@ -116,7 +116,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     let lod = main ? (d < (hq ? 6 : 3.5) ? 0 : d < 15 ? 1 : d < 38 ? 2 : 3) : (d < 9 ? 2 : 3);
     if (main && Q === QUAL.low) lod = max(lod, 1);
     const body = () => { const L = HUM.lods[lod]; gl.bindVertexArray(HUM.va); gl.drawElements(gl.TRIANGLES, L[1], gl.UNSIGNED_SHORT, L[0] * 2); ST.dc++; ST.tri += L[1] / 3 };
-    const kit = () => { if (!main && d > 14) return; const k = kitOf(A); if (!k.n) return; setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) };
+    const kit = () => { if (!main && d > 14) return; const k = kitFor(A, d < (hq ? 8 : 5)); if (!k.n) return; setU(P, {uKind: 1}); gl.bindVertexArray(k.va); gl.drawElements(gl.TRIANGLES, k.n, k.t, 0); ST.dc++; ST.tri += k.n / 3; setU(P, {uKind: 0}) };
     if (e.only >= 0) { body(); continue }
     if (e.gib == 'head') { setU(P, {uPart: [2, 0, 0, 0]}); body(); kit(); continue }
     if (e.headless) { setU(P, {uPart: [-2, 0, 0, 0]}); body(); continue }

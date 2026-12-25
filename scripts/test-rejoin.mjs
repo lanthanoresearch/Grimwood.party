@@ -7,7 +7,7 @@
 //      them; nobody new was made.
 //   4. Dead, leaves the game on purpose, joins again with the code: back as the same person, still dead (watching).
 //      Never a second person for the same player.
-// Usage: [NET=phone4g] node scripts/test-rejoin.mjs [outDir]   (needs node scripts/build.mjs and the server's npm install)
+// Usage: [NET=phone4g] [CPU=4] node scripts/test-rejoin.mjs [outDir]   (needs node scripts/build.mjs and the server's npm install)
 //        NET puts the second player behind a shaped link (scripts/lib-netem.mjs: delay, jitter, loss) once loaded.
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync} from 'node:fs';
@@ -58,6 +58,8 @@ const shot = async (P, n) => { try { await P.p.screenshot({path: `${out}/${n}.pn
 
 const [A, B] = await Promise.all([player('Ada'), player('Bram', PHONE, px.port)]);
 px.on = true; if (process.env.NET) log('Bram plays over', process.env.NET);
+/* CPU=n: Bram's page runs n times slower (Chrome's CPU throttling, kept across his reloads), like a cheap phone */
+if (+process.env.CPU > 1) { await (await B.p.context().newCDPSession(B.p)).send('Emulation.setCPUThrottlingRate', {rate: +process.env.CPU}); log('Bram\'s page slowed', process.env.CPU, 'times') }
 await A.until(`Net.kind=='online'`, 'online'); await B.until(`Net.kind=='online'&&!!ME.id`, 'online with an account');
 const night = async (fill, max) => {
   await A.E(`SET.open=true;SET.fill=${fill};SET.max=${max};SET.mon=1;SET.who='ai';SET.len=20;SET.name='Full Moon';hostGame(0)`);
