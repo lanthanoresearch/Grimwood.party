@@ -67,7 +67,9 @@ await E(`(()=>{
  return of.length})()`);
 const add = process.env.ADD, n = await E('THPIC.of.length'), only = add ? null : process.env.ONLY ? process.env.ONLY.split(',') : null, keys = await E('THPIC.of'), of = add ? add.split(',') : only;
 if (add) await p.evaluate(async u => { const i = new Image(); i.src = u; await i.decode(); window.__sheet.getContext('2d').drawImage(i, 0, 0) }, 'data:image/webp;base64,' + readFileSync(join(root, 'assets/ui/things.webp')).toString('base64'));
-for (let i = 0; i < n; i++) { if (of && !of.some(o => add ? keys[i] == o : keys[i].startsWith(o))) continue; await p.evaluate(i => window.__one(i), i); process.stdout.write(keys[i] + ' ') }
+for (let i = 0; i < n; i++) { if (of && !of.some(o => add ? keys[i] == o : keys[i].startsWith(o))) continue; await p.evaluate(i => window.__one(i), i); process.stdout.write(keys[i] + ' ');
+  /* (a thing whose surface is made only in the woods comes out as nothing at all: say so) */
+  if (await p.evaluate(`(()=>{const w=${await E('THPIC.w')},h=${await E('THPIC.h')},c=${await E('THPIC.cols')},d=window.__sheet.getContext('2d').getImageData(${i}%c*w,Math.floor(${i}/c)*h,w,h).data;let n=0;for(let q=3;q<d.length;q+=4)n+=d[q]>40;return n<60})()`)) { console.error('\nnothing to be seen: ' + keys[i]); process.exit(1) } }
 console.log();
 const [webp, png] = await p.evaluate(() => [window.__sheet.toDataURL('image/webp', .86), window.__sheet.toDataURL('image/png')]);
 await b.close();
