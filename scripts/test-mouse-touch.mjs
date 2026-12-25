@@ -55,7 +55,7 @@ async function way(kind) {
   if (touch) {
     const a = {x: w * .2, y: h * .7, id: 1}, a2 = {...a, y: a.y - 50}, b = {x: w * .55, y: h * .35, id: 2}, P0 = await pos(), y0 = await E('IN.yaw');
     await T('touchStart', [a]); await T('touchMove', [a2]); await N(20); await went(P0, 'the left thumb walks');
-    await T('touchStart', [a2, b]); await T('touchMove', [a2, {...b, x: b.x + 60}]); ok(Math.abs(await E('IN.yaw') - y0) > .1, kind + ': the right one looks, at the same time');
+    await T('touchStart', [a2, b]); await T('touchMove', [a2, {...b, x: b.x + 60}]); await wait(200)/* (a page hears of a moving finger with its next frame) */; ok(Math.abs(await E('IN.yaw') - y0) > .1, kind + ': the right one looks, at the same time');
     await T('touchEnd', []); await is(`!IN.mx&&!IN.my`, 'let go: nothing is held');
     const r = await find('#touch .tb[data-k=run]', 'the run button'); if (r) { await T('touchStart', [{x: r.x, y: r.y}]); await is(`IN.d.run||IN.trun`, 'it runs'); await T('touchEnd', []); await E(`IN.trun=false;0`) }
     await press('#touch .tb[data-k=crouch]', 'crouch'); await N(3); await is(`stanceNow()>0`, 'you crouch'); await press('#pz', 'the menu button');
@@ -71,7 +71,7 @@ async function way(kind) {
     await press('.stabs button:nth-child(2)', 'Touch'); await E(`{const f=[...$('pane').querySelectorAll('button')].find(b=>/Move and resize/.test(b.textContent));if(f)f.id='__mv'}0`);
     await press('#__mv', 'Move and resize'); await is(`!$('edit').hidden`, 'the editor');
     const r = await find('#edit .tb', 'a button to drag');
-    if (r) { const s0 = await E('JSON.stringify(S)'); await T('touchStart', [{x: r.x, y: r.y}]); for (let i = 1; i < 6; i++) await T('touchMove', [{x: r.x - i * 8, y: r.y - i * 8}]); await T('touchEnd', []); await wait(80); ok(await E('JSON.stringify(S)') != s0, kind + ': it moves with the finger') }
+    if (r) { const s0 = await E('JSON.stringify(S)'); await T('touchStart', [{x: r.x, y: r.y}]); for (let i = 1; i < 6; i++) await T('touchMove', [{x: r.x - i * 8, y: r.y - i * 8}]); await T('touchEnd', []); await wait(400)/* (a tap within a tenth of a second of a swipe counts as part of the swipe in Chrome; nobody's thumb is that quick) */; ok(await E('JSON.stringify(S)') != s0, kind + ': it moves with the finger') }
     await press('#eD', 'Done'); await is(`$('edit').hidden&&!$('set').hidden`, 'back in the settings');
   } else {
     await press('.stabs button:nth-child(3)', 'Keyboard and mouse'); await press('.key[data-a=fwd][data-s="1"]', 'a second one for walking forward'); await p.mouse.click(640, 300, {button: 'middle'}); await wait(80); await is(`bindsOf('kb','fwd')[1]=='M1'`, 'the wheel button walks now');
