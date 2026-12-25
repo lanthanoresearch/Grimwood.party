@@ -25,7 +25,7 @@ const ACTS = [
   {id: 'act', g: 'Hands', n: 'Pick up, climb, help', c: 'a', k: ['KeyE'], p: ['b2']},
   {id: 'drop', g: 'Hands', n: 'Drop what you hold', c: 'a', k: ['KeyG'], p: ['b4']},
   {id: 'sback', g: 'Hands', n: 'Back', c: 'h', k: ['KeyY', 'M3'], p: ['b14'], d: 'Swap what you hold with what is on your back.'},
-  {id: 'flare', g: 'Hands', n: 'Belt', c: 'h', k: ['KeyR', 'M1'], p: ['b15'], d: 'Take out what you used last, or put it away. Hold it to choose. 1 to 5 take one too.'},
+  {id: 'flare', g: 'Hands', n: 'Belt', c: 'h', k: ['KeyR'], p: ['b15'], d: 'Take out what you used last, or put it away. Hold it to choose. 1 to 5 take one too.'},
   {id: 'bind', g: 'Hands', n: 'Tie off your wound', c: 'h', k: ['KeyH'], p: ['b5']},
   {id: 'ask', g: 'Hands', n: 'Ask a teammate for what they carry', c: 'h', k: []},
   {id: 'light', g: 'Light and gear', n: 'Light', c: 'h', k: ['KeyF'], p: ['b3']},

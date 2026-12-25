@@ -48,10 +48,10 @@ check(one.e == 0 && one.re == 0, 'when the belt is through it is through: no oth
 console.log('In the hands');
 const hd = J(`(()=>{const w=k=>{const h=G.me;h.tool=k?{id:1,k}:null;return heroStatsOf(h).speed.total};__set();const h=G.me,r={s:w('lmg'),g:w('shotgun'),n:w(null)};
  __set();h.lt={id:7,k:'torch',lit:1,fuel:300};refreshHold(h);for(let k=0;k<60;k++)simStep(1/30,{[h.id]:{...IDLE,yaw:h.look,hf:1}});r.lt=h.tool.ammo;
- __set();h.brk[0]=1;for(let k=0;k<3;k++)simStep(1/30,{[h.id]:{...IDLE,yaw:h.look,hf:1}});r.one=h.tool?1:0;const it=G.items.find(i=>i.id==9e5);if(it){it.fly=0;it.p=add(h.pos,[Math.sin(h.yaw)*.6,.1,Math.cos(h.yaw)*.6]);const x=interact(h);r.take=!!(x&&x.it===it);h.brk[0]=0;const y=interact(h);r.take2=!!(y&&y.it===it);G.items.splice(G.items.indexOf(it),1)}
+ __set();h.brk[0]=1;for(let k=0;k<3;k++)simStep(1/30,{[h.id]:{...IDLE,yaw:h.look,hf:1}});r.one=h.tool?1:0;/* it hangs on the back now, and one arm does not bring it forward (39m-slots) */r.sl=!!h.back&&h.back.k=='lmg'&&!backPlan(h);const it=h.back;if(it){h.back=null;it.d=[0,0,1];it.v=[0,0,0];G.items.push(it);it.fly=0;it.p=add(h.pos,[Math.sin(h.yaw)*.6,.1,Math.cos(h.yaw)*.6]);const x=interact(h);r.take=!!(x&&x.it===it);h.brk[0]=0;const y=interact(h);r.take2=!!(y&&y.it===it);G.items.splice(G.items.indexOf(it),1)}
  __set();r.turn=mgTurn(h);h.tool={id:2,k:'revolver',ammo:6};r.turn0=mgTurn(h);return r})()`);
 check(hd.s < hd.g * .95 && hd.g < hd.n, `slower to carry than the shotgun (${hd.s.toFixed(1)}, ${hd.g.toFixed(1)}, empty hands ${hd.n.toFixed(1)} m/s) and slower to turn (${hd.turn})`);
-check(hd.lt == 100 && !hd.one && !hd.take && hd.take2, 'it needs both hands: not with a torch, not with a broken arm');
+check(hd.lt == 100 && !hd.one && hd.sl && !hd.take && hd.take2, 'it needs both hands: not with a torch, not with a broken arm, on the back or on the ground');
 check(hd.turn < .75 && hd.turn0 == 1, 'only this gun slows the turn');
 
 console.log('What everybody else notices');
