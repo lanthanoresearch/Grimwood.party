@@ -785,6 +785,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **309.** "Make sure the monsters can't dodge your guns. Like they can run and stuff, but not this insta-dodge the second you shoot."
 
+**310.** "Make sure headshots do more, and you can't even hardly kill a person or a monster by leg shots unless it comes to bleeding out."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
