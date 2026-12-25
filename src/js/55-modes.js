@@ -157,15 +157,15 @@ function modeStart(s) {
   G.inf = !(s.len > 0); if (G.inf) G.len = 1e7;
   G.md = {st: 0, d: [], wt: 0, out: {}, dn: {}, sc: 0, wk: 0, gn: 0};
   G.mp = modePlan(s);
-  /* Survive the night: every campsite has its fire going (the night is spent going from one to the next) */
-  if (coldOn()) for (const r of REGL) if (r.t == 'camp') campSet(r);
+  /* Survive the night in winter: every campsite has its fire going (the night is spent going from one to the next) */
+  if (coldOn() && coldHard()) for (const r of REGL) if (r.t == 'camp') campSet(r);
   /* nobody is listening for the noise you make */
   if (noMon()) for (const x of G.mp.S) if (x.say) x.say = x.say.replace(/ It will hear (it|you)\./, '');
   /* the monsters start plenty far away (owner msg 88), each somewhere else */
   let k = 0; const exits = G.mp.S.filter(x => x.k == 'reach' || x.k == 'board').flatMap(x => x.T.map(t => t.p));
   for (const m of G.ents) if (m.mon) { const q = farSpot(s.seed, k++, exits); if (q) { m.pos = [q[0], terrainH(q[0], q[1]), q[1]]; m.yaw = m.look = atan2(-q[0], -q[1]) } }
   /* a stage that starts with a timer (none at the start, but the public game's next task) */
-  coldFx.l = coldFx.f = 0; coldFx(0);
+  for (const e of G.ents) e.cold = e.frz = e.wet = e.wk = e.wkA = 0; coldFx(0);
 }
 /* the words at the start, when the sunset is over (85: replaces 'Stay alive until dawn.') */
 function modeIntro() {
@@ -327,48 +327,6 @@ function respawnM(m) {
   emit('snd', {n: 'roar', p: e.pos, id: e.id});
 }
 
-/* ---------- the cold (Survive the night, and Last man standing without a monster) ----------
-   Away from a fire the cold creeps in over about six minutes (a burning torch slows it, running does not stop it);
-   by a lit campfire it goes in seconds. Frozen through, you slowly lose life.
-   Only in winter (owner messages 255, 256): on any other night nobody gets cold, and nobody freezes to death. */
-const COLD = {win: 0}, winterOn = () => COLD.win > 0;
-function warmAt(h) {
-  for (const r of REGL) if (r.t == 'camp' && campLit(r) && hypot(r.x - h.pos[0], r.z - h.pos[2]) < 18) { if (dist2(fireP(r), h.pos) < 7) return 2 }
-  return h.lt && h.lt.k == 'torch' && h.lt.lit ? 1 : 0;
-}
-/* the nearest campfire within R m: burning (lit=1) or dark (lit=0) */
-function nearFire(p, R, lit = 1) {
-  let b = null, bd = R; for (const r of REGL) if (r.t == 'camp' && !!campLit(r) == !!lit) { const d = hypot(r.x - p[0], r.z - p[2]); if (d < bd) { bd = d; b = r } }
-  return b;
-}
-/* how fast the cold comes (s from warm to frozen through): six minutes in the open, fifteen with a burning torch;
-   by a fire it goes in under twenty seconds */
-const coldOn = () => winterOn() && (!!modeOf().cold || lastCold());
-/* Last man standing without a monster (55b lastCold): it grows all night. After ten minutes no fire warms you any more, only
-   slows it, and by about a quarter of an hour the last of them give in, each at a time of their own (never two at once) */
-const coldG = () => lastCold() ? G.t / 600 : 0;
-const coldRate = (w, dt, h) => {
-  const g = coldG(), own = g ? .92 + .16 * hsh(h.id, 7, 3) : 1;
-  return w == 2 ? g > 1 ? dt * own * (g - 1) / 60 : -dt / 18 * (1 - g) : dt * own * (1 + g) / (w ? 900 : 360);
-};
-function coldStep(h, dt) {
-  const w = warmAt(h); h.cold = clamp((h.cold || 0) + coldRate(w, dt, h) * (w == 2 ? 1 : coldK(h)), 0, 1.25);
-  if (h.cold >= 1 && h.state != 'dead') { h.life -= .45 * (1 + coldG()) * dt; h.hurtT = G.t; if (h.life <= 0) killH(h, 'cold') }
-}
-/* this page: the frost at the edges of the view, and a word now and then (from your own person, as the host keeps it,
-   or estimated here on a player's page: the same rule) */
-function coldFx(dt) {
-  const el_ = document.getElementById('frost'), me = G.me, on = coldOn() && me && !me.mon && alive(me) && G.phase == 'play' && !G.winner;
-  if (!on) { if (el_) el_.style.opacity = 0; return }
-  if (!G.host) { const w = warmAt(me); me.cold = clamp((me.cold || 0) + coldRate(w, dt, me) * (w == 2 ? 1 : coldK(me)), 0, 1.25) }
-  let f = el_; if (!f) { f = document.createElement('div'); f.id = 'frost'; document.body.append(f) }
-  const c = me.cold || 0; f.style.opacity = (smooth(.45, 1.1, c) * .85).toFixed(3);
-  const lvl = c >= 1 ? 2 : c > .6 ? 1 : 0;
-  if (!coldFx.f && coldG() > 1) { coldFx.f = 1; say('The fires do not keep it out any more.', 5) }
-  if (lvl > (coldFx.l || 0)) { say(lvl == 2 ? 'You are freezing. Get to a fire.' : 'You are getting cold. Find a fire.', 5) }
-  coldFx.l = lvl;
-}
-
 /* ---------- AI hunters help (50-ai: after gear, before their crew) ---------- */
 /* the two who go for each of this stage's tasks: chosen once, nearest first, and kept until one can no longer go (dead,
    gone, down for 20 s, following a friend), then the next nearest takes that place; each goes to the nearest task it
@@ -394,11 +352,16 @@ function modeAI(e, A, I, face, scan, dt) {
   const S = curStage(), M = modeOf(); if (!G.md || G.winner) return false;
   /* the cold: to a lit campfire in good time (a fire can be 400 m off: they set out at half cold), and stay until warm;
      with a burning torch, a dark campfire much nearer is lit instead */
-  if (coldOn()) {
-    const c = e.cold || 0; if (c > .45) A.warm = 1; else if (c < .06) A.warm = 0;
+  if (coldOn() && coldHard()) {
+    const c = e.cold || 0; if (c > .45) A.warm = 1; else if (c < .06 || c < .35 && isLit(e.lt) && e.lt.fuel > 40) A.warm = 0;
     if (A.warm) {
       const lit = nearFire(e.pos, 900), dark = e.lt && e.lt.k == 'torch' && e.lt.lit ? nearFire(e.pos, 260, 0) : null;
       const dl = lit ? hypot(lit.x - e.pos[0], lit.z - e.pos[2]) : 1e9, b = dark && hypot(dark.x - e.pos[0], dark.z - e.pos[2]) < dl - 100 ? dark : lit;
+      /* any other fire that is nearer (55e WARMS) */
+      const w = nearWarm(e.pos, 900); if (w && (!b || hypot(w[0] - e.pos[0], w[2] - e.pos[2]) < hypot(b.x - e.pos[0], b.z - e.pos[2]) - 8)) { A.why = 'warm'; if (dist2(w, e.pos) > 2.8) go(e, I, w, c > .7 && e.en > 25, 2.2); else face(w, .2); return true }
+      /* no fire they would live to reach: inside somewhere, and stay there (it gets no worse) */
+      const far = b ? hypot(b.x - e.pos[0], b.z - e.pos[2]) : 1e9, q = far / 3.2 > (1 - c) * COLD.hardT ? coldRoof(e.pos, min(far, 500)) : null;
+      if (q) { const p = [q.x, q.h, q.z]; A.why = 'warm'; if (dist2(p, e.pos) > 1.6) go(e, I, p, c > .7 && e.en > 25, 1.2); else { face(p, 1); coldHop(e, A, I) } return true }
       if (b) {
         const p = fireP(b); A.why = 'warm';
         if (b === dark) { if (dist2(p, e.pos) > 1.9) go(e, I, p, c > .7 && e.en > 25, 1.4); else { face(p, .1); I.use = 1 } return true }
@@ -454,7 +417,7 @@ function modeFx(ev) {
   switch (ev.e) {
     case 'wake': if (me) say(me.mon ? 'You are awake. Hunt.' : 'Something woke up out there.', 4); break;
     case 'found': { const S = curStage(), n = G.md.d.filter(v => v == 1).length; modeTone('find', ev.i); if (S && S.k == 'search') say(byN + ' found ' + ({fuse: 'a fuse', part: n == 1 ? 'a can of fuel' : 'a battery', sup: 'the supplies', pack: 'the pack', keys: 'the keys'}[S.what] || 'something') + '.' + (S.need > 1 ? ' ' + n + ' of ' + S.need + '.' : ''), 3.5); break }
-    case 'empty': if (by === me) say('Nothing here.', 2.5); break;
+    case 'empty': mapEmpty(ev.i, ev.by); if (by === me) say('Nothing here.', 2.5); break;
     case 'done': modeTone('done'); if (by && by !== me) toast(byN + ' did it'); break;
     case 'esc': { const h = G.ents.find(x => x.id == ev.id); if (h) h.out = h.out || 1; modeTone('out'); if (h === me) say('You got out.', 5); else if (h) toast(cleanName(h.name) + ' got out'); break }
     case 'resp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkLate(ev.d, ev.o.p, +ev.o.y || 0); e.late = 0; if (old) replaceEnt(old, e); else G.ents.push(e); unpack(ev.o, 1) }
@@ -474,9 +437,8 @@ function modeFx(ev) {
 }
 /* reminders now and then (where the current task is from here); the cold on this page */
 function modeTick(dt) {
-  modeHud(dt);
+  modeHud(dt); coldFx(dt);
   if (G.phase != 'play' || !G.md) return;
-  coldFx(dt);
   /* the monster player waiting to wake: a countdown */
   const me = G.me; if (me && me.mon && monAsleep()) { const s = ceil(G.setup.wake - G.t); if (s != modeTick.s) { modeTick.s = s; say('You wake in ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 1.5) } }
 }

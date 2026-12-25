@@ -179,6 +179,7 @@ function monAttack(m, I) {
   if (m.ground && I.run && v > MC.bargeV && (!m.at || abs(wrapA(aimYaw(m) - atan2(m.vel[0], m.vel[2]))) < .9)) { monBarge(m, v); return }
   const D = m.ground ? stompTarget(m) : null;
   if (D) { monStomp(m, D); return }
+  { const f = m.ground && mfAtFeet(m); if (f) { mfStomp(m, f); return } }   // a fire at its feet (54d)
   monSwipe(m);
 }
 const lowBody = h => h.state == 'down' || h.state == 'dead' || h.state == 'crawl' || !!h.prone;
@@ -358,7 +359,7 @@ function stompHit(m, a) {
   /* the foot only comes down where the leg reaches (it could not step in far enough: the stomp lands short, on the ground) */
   const f0 = dirOf(m.yaw), fr = (sp[0] - m.pos[0]) * f0[0] + (sp[2] - m.pos[2]) * f0[2];
   if (hypot(sp[0] - m.pos[0], sp[2] - m.pos[2]) > 2.05 || fr < .2) { const g = madd(m.pos, f0, 1.1); g[1] = surf(g[0], g[2], m.pos[1] + .5); emit('stomp', {id: -1, p: g, f: 1, m: m.id}); emit('snd', {n: 'land', p: g, v: .8}); return }
-  emit('stomp', {id: H ? H.id : -1, p: sp, f: 1, m: m.id});
+  emit('stomp', {id: H ? H.id : -1, p: sp, f: 1, m: m.id}); mfStamped(sp);
   if (!H || !canStrike(m, H) || H.state == 'held' || H.state == 'pinned' || !monCanTouch(m, H)) return;
   /* what is under the sole: the head, the trunk, a limb, or nothing (they rolled clear) */
   const P = H.rig && H.rig.w; let part = 'torso', bd = 9;
@@ -453,7 +454,7 @@ function monHoldStep(m, I, dt) {
   if (free && m.ht > .3) {
     if (I.atk) { m.anim = {n: 'slam', t: 0, len: 1.1}; emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
     else if (I.thr) { m.anim = {n: 'mthrow', t: 0, len: 1.0}; emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
-    else if (I.grab || I.use && !m.usedE) { m.usedE = 1; monFinish(m, v); return }
+    else if (I.grab || I.use && !m.usedE && jOk(m, 'finish')) { m.usedE = 1; monFinish(m, v); return }
     else if (I.g) { monRelease(m, v, 'drop'); return }
   }
   /* it walks (slowly) with them; a slam or throw roots it */

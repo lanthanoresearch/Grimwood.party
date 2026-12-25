@@ -56,6 +56,8 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
   const people = n => wide(Array.from({length: n}, (_, i) => artMan(18 + (i - (n - 1) / 2) * 11, 21.500, 1.05)).join(''));
   const claws = n => S(Array.from({length: n}, (_, i) => { const x = 12 + (i - (n - 1) / 2) * 5.500; return `<path class="e" stroke-width="2.400" d="M${x - 1.2} 4c2 4.500 2.600 10 1.400 16"/>` }).join(''));
   const flare = (x, s, T) => wide((T.length ? `<path class="f dm" stroke-width="0" d="${artFirs(18, T)}"/>` : '') + `<path stroke-width="1.900" stroke-dasharray=".1 3.200" d="M9 21.500H${x}"/>${artMan(4.800, 22, .95)}<g class="e" transform="translate(${x} 22) scale(${s})"><path class="ef" d="M0-10.500c.6 2.600 3.400 4 3.400 7.100a3.400 3.400 0 0 1-6.800 0c0-1.700 1.300-2.700 1.900-4z"/><path d="M0-15.500v-2.300M-5.200-13l-1.600-1.700M5.200-13l1.600-1.700"/></g>`);
+  /* the two seasons: the sun, a snowflake */
+  const seaArt = [S('<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>'), S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>')];
   const pile = [0, 1, 2, 3, 4].map(n => S(artPile(n)));
   const L = {
     sMode: Object.fromEntries(Object.entries(MODE_ART).map(([k, d]) => [k, artSvg(d, 56, 36, 'ti mode')])),
@@ -73,8 +75,8 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sVis: {1: S(A.people), 0: S(A.lock)},
     /* less and less moon */
     sDark: [S(artFullMoon), S('<path class="f" d="M18.500 14.200A7.300 7.300 0 1 1 9.600 5a6 6 0 0 0 8.900 9.200z"/>'), S('<path class="f" stroke-width=".6" d="M14 4.800a7.500 7.500 0 1 0 0 14.400 7.220 7.220 0 1 1 0-14.400z"/>'), S('<circle cx="12" cy="12" r="7.500" fill="#000" stroke-dasharray="2 3.200" opacity=".75"/>')],
-    sSea: [S('<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>'), S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>')],
-    sWx: [S('<path d="M4 9a5 5 0 0 1 9-3M13 2v4H9M20 15a5 5 0 0 1-9 3M11 22v-4h4"/>'), S('<path d="M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500zM17 3.500v3M15.500 5h3M20.500 9v2M19.500 10h2"/>'), S(cloud + '<path class="e" d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>'), S('<path d="M7 13a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 13"/><path class="e" d="M12.500 11l-3 5h4l-2.500 5"/>'), S('<path d="M4 8h11M18 8h2M4 12h3M10 12h10M4 16h9M16 16h4M7 20h9"/>')],
+    sSea: seaArt,
+    sWx: [S('<path d="M4 9a5 5 0 0 1 9-3M13 2v4H9M20 15a5 5 0 0 1-9 3M11 22v-4h4"/>'), S('<path d="M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500zM17 3.500v3M15.500 5h3M20.500 9v2M19.500 10h2"/>'), S(cloud + '<path class="e" d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>'), S('<path d="M7 13a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 13"/><path class="e" d="M12.500 11l-3 5h4l-2.500 5"/>'), S('<path d="M4 8h11M18 8h2M4 12h3M10 12h10M4 16h9M16 16h4M7 20h9"/>'), S(cloud + '<path class="e" stroke-width="2.200" d="M8 17.500v.01M12.500 17v.01M17 17.500v.01M10 21v.01M15 21v.01"/>'), S('<path d="M3 8h10.500a2.500 2.500 0 1 0-2.400-3.200M3 12h15.500a2.700 2.700 0 1 1-2.600 3.500"/><path class="e" stroke-width="2.200" d="M4 16.500v.01M9 16v.01M6.500 20v.01M12 19.500v.01M20 7v.01M17.500 20.500v.01"/>')],
     sComp: [S(bot('<path class="e" d="M17 4.500a2.200 2.200 0 1 1 3 2c-.7.4-.9.8-.9 1.700M19.100 11h.01"/>')), S(bot('')), S(bot('<path class="ef" d="m19 3 1 2.300 2.500.2-1.900 1.600.6 2.400-2.200-1.300-2.200 1.300.6-2.400-1.900-1.600 2.500-.2z"/>'))],
     sLeg: [S(A.gun + no), S(A.gun + star(12, 18)), S(A.gun + star(5, 18) + star(12, 18) + star(19, 18))],
   };
@@ -96,10 +98,12 @@ const ITEM_ART = {
   shells: '<path d="M5 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14zM14 20.500V6.500c0-1 .7-1.500 1.500-1.500h2c.8 0 1.500.5 1.500 1.500v14z"/><path class="e" d="M5 16h5M14 16h5"/>',
   /* a leg with a strap round it, and the rod that twists the strap tight */
   tq: '<path d="M7.500 2v19h13c0-2.900-2-4.200-6-4.800V2"/><path class="f" stroke-width="0" d="M5.300 5.800h11.400v6.400H5.300z"/><path class="e" stroke-width="2.600" d="M2.500 9h17"/>',
+  /* a small fire on two logs */
+  fkit: '<path d="M4 21 20 17.500M4 17.500 20 21"/><path class="f" d="M12 3c.6 3 4.500 4.800 4.500 8.700a4.500 4.500 0 0 1-9 0c0-1.700.9-2.700 1.700-3.700.3 1.200.8 1.800 1.500 2C10.300 7.500 10.500 5 12 3z"/>',
   nvg: artTubes('#9fd873'), thg: artTubes('var(--em)'),
 };
 for (const k of ['knife', 'machete', 'spear', 'bat', 'bar', 'fork']) KIT_IC[k] = ITEM_ART[k];/* (the start list, 93-customize) */ KIT_IC.axe = '<path d="M6 21 15 6M12.500 4.500c2.500-1.500 5.500-.5 7.500 2-1.500.3-3.500 1.500-4.500 3.500l-4.500-2.700z"/>';
-const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy}[k] || ACH_IC.star);
+const itemArt = k => artSvg(ITEM_ART[k] || {shotgun: KIT_IC.shotgun, revolver: KIT_IC.revolver, axe: ACH_IC.axe, flash: KIT_IC.flashlight, torch: KIT_IC.torch, med: ACH_IC.cross, helm: ACH_IC.helmet, decoy: KIT_IC.decoy, map: KIT_IC.map}[k] || ACH_IC.star);
 
 /* ---------- rows into tiles ---------- */
 /* the name a choice goes by (its picture and the small line under it left out) */
@@ -140,15 +144,15 @@ function lobHost() { const h = el('small', 'hst'); h.innerHTML = artSvg(ACH_IC.c
 /* a land under a night's moon and weather: .sky with data-d and data-w round it (setup4-tiles.css) */
 const skyArt = map => landArt(map) + '<i></i>';
 function toniteUI(c, o, max, who) {
-  const T = $('tonite'), map = o.map ?? 1, dark = o.dark ?? 1, wx = o.wx | 0, k = [map, dark, wx].join(), A = setupArt.L;
+  const T = $('tonite'), map = o.map ?? 1, dark = o.dark ?? 1, wx = o.wx | 0, sea = seaOf(o), k = [map, dark, wx, sea].join(), A = setupArt.L;
   if (T.dataset.k != k) {
-    T.dataset.k = k; T.dataset.d = dark; T.dataset.w = wx; T.classList.add('sky');
+    T.dataset.k = k; T.dataset.d = dark; T.dataset.w = wx; T.dataset.s = sea ? 'w' : ''; T.classList.add('sky');
     T.innerHTML = '<div class="tnp">' + skyArt(map) + '</div><div class="tnt"><b></b><span></span><span></span></div><div class="tnr"></div>';
   }
   const M = MODES[c.mode] || MODES.classic, n = setMon(c), L = T.querySelectorAll('.tnt>*');
   const say = [M.n, [ownTxt(c), (MAP_TYPES[map] || MAP_TYPES[1])[0]].filter(Boolean).join(' · ').replace(/^./, x => x.toUpperCase()), max + ' players · ' + monTxt(n)];
   say.forEach((t, i) => { if (L[i].textContent != t) L[i].textContent = t });
   /* the night, the weather, how much there is, the bots: read from the tiles themselves */
-  const am = amtAll(amtUp({...o})), R = [['Night', 'sDark', dark], ['Weather', 'sWx', wx], ['Gear', 'sAll', am], ['Bots', 'sComp', o.comp ?? 1]], rk = R.map(r => r[2]).join(), B = T.querySelector('.tnr');
+  const am = amtAll(amtUp({...o})), R = [['Night', 'sDark', dark], ['Season', 'sSea', sea], ['Weather', 'sWx', wx], ['Gear', 'sAll', am], ['Bots', 'sComp', o.comp ?? 1]], rk = R.map(r => r[2]).join(), B = T.querySelector('.tnr');
   if (B.dataset.k != rk) { B.dataset.k = rk; B.innerHTML = ''; for (const [t, id, v] of R) { const d = el('div'); d.innerHTML = (A[id] || {})[v] || ''; const w = el('span', null, tileName($(id).querySelector(`[data-v="${v}"]`))); w.prepend(el('small', null, t)); d.append(w); B.append(d) } }
 }

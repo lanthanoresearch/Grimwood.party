@@ -44,7 +44,7 @@
 @media (min-width:900px) and (min-height:501px),(min-width:700px) and (max-width:899.98px) and (min-height:900px){
  #hostOnly{grid-template-rows:auto auto;grid-auto-rows:min-content;align-content:stretch}   /* (only an auto row takes what is over) */
  #hostOnly>#modesec,#hostOnly>#mapsec{align-content:stretch}
- #hostOnly>#modesec{grid-template-rows:min-content auto auto}#hostOnly>#mapsec{grid-template-rows:min-content auto min-content min-content}
+ #hostOnly>#modesec{grid-template-rows:min-content auto auto}#hostOnly>#mapsec{grid-template-rows:min-content auto min-content min-content min-content}
  #modeRow,#mapRow{grid-template-rows:minmax(min-content,1fr)}.mown{align-content:stretch;grid-template-rows:auto minmax(min-content,1fr)}.mown>.f:not([hidden]){align-items:stretch}.mown>.f>span{align-self:center}
  #sMap>button{grid-template-rows:minmax(var(--land,56px),1fr) auto}#sMap .land,#sMap>button:nth-child(n) .land{height:100%;aspect-ratio:auto;contain:size}
 }
@@ -71,9 +71,9 @@
  #hostOnly>#gsec>#lateWhy{grid-column:2;margin:-2px 0 0 14px}#hostOnly>#gsec:not(:has(#lateWhy[hidden]))>#visRow{grid-row:2/span 2}
  /* what a card is about stands on its left, its choices beside it */
  #hostOnly>#modesec,#hostOnly>#mapsec{grid-template-columns:104px minmax(0,1fr);column-gap:14px}#modesec>h3,#mapsec>h3{grid-column:1;grid-row:1}#modesec>*,#mapsec>*{grid-column:2}
- #hostOnly>#modesec{grid-template-rows:auto auto}#hostOnly>#mapsec{grid-template-rows:auto min-content min-content}
+ #hostOnly>#modesec{grid-template-rows:auto auto}#hostOnly>#mapsec{grid-template-rows:auto min-content min-content min-content}
  #hostOnly>#psec{align-content:stretch;grid-template-rows:min-content auto min-content}#hostOnly>#psec>.f{grid-template-rows:auto minmax(min-content,1fr)}
- #mapsec>#amtRow{display:contents}#amtRow>span{grid-column:1;grid-row:3;align-self:center}#amtRow>.tl{grid-column:2;grid-row:3}
+ #mapsec>#seaRow,#mapsec>#amtRow{display:contents}#seaRow>span,#amtRow>span{grid-column:1;grid-row:3;align-self:center}#seaRow>.tl,#amtRow>.tl{grid-column:2;grid-row:3}#amtRow>span,#amtRow>.tl{grid-row:4}
 }
 /* a computer, alone: one list, everything of the monsters in one row */
 @media (min-width:1080px) and (min-height:501px){

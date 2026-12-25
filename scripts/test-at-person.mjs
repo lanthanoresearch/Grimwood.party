@@ -39,7 +39,11 @@ await g.E(`__o.lt={id:777,k:'flash',lit:1};refreshHold(__o);__o.fw=null;0`); awa
 await g.E('__put(1.5);IN.d.act=1;0'); await g.logic(5); let k = await g.E('__L()'); ok(k && k.k > .1 && k.k < 1 && k.rows.length == 1, 'the ring fills while it is held: ' + J(k)); await g.logic(8); await g.E('IN.d.act=0;0'); await g.logic(12);
 ok(await g.E('__o.fw===G.me.id&&!__o.ask'), 'held: they follow, and nothing was asked for'); await g.E('letGo(__o,0);__o.fw=null;__put(1.5);IN.d.act=1;0'); await g.logic(3); await g.E('IN.d.act=0;0'); await g.logic(2);
 ok(await g.E('!!(__o.ask&&__o.ask.by===G.me.id)&&!__o.fw'), 'a short press: asked for the light they carry');
-await g.E(`G.me.asking=null;__o.ask=null;G.me.use=null;__put(1.5);askStart(G.me,__o,'lt');__S.length=0;ASKUI.msg=null;askEnd(__o,0);0`); await g.logic(1);
+/* asking with a key of its own (80b-jobs): the words name it, and the short press on the shared key is no question any more */
+await g.E(`G.me.asking=null;__o.ask=null;__o.fw=null;G.me.use=null;jobSplit('ask');setBind('kb','ask',0,'KeyO');__put(1.5);0`);
+{ const a = await g.E('__L()'); ok(a && J(a.rows) == J(['Hold E Follow', 'O Ask for the flashlight']), 'asking on O: ' + J(a && a.rows)) }
+await g.logic(12); await g.E('__put(1.5);IN.jd=null;actDown(1);0'); await g.logic(3); await g.E('actUp();0'); await g.logic(2); ok(await g.E('__o.fw===G.me.id&&!__o.ask'), 'a short press on E: they follow'); await g.E(`__o.fw=null;__put(1.5);jobOn('ask');0`); await g.logic(24); await g.E(`jobOff('ask');0`); ok(await g.E('!!(__o.ask&&__o.ask.by===G.me.id)&&!__o.fw'), 'O asks');
+await g.E(`jobMerge('ask');setBind('kb','ask',0,null);IN.jd=null;G.me.asking=null;__o.ask=null;G.me.use=null;__put(1.5);askStart(G.me,__o,'lt');__S.length=0;ASKUI.msg=null;askEnd(__o,0);0`); await g.logic(1);
 ok(await g.E(`__o.nod&&__o.nod.k=='no'&&__S.includes('no')`), 'a no: a shake of the head and a voice'); ok(await g.E('!ASKUI.msg||ASKUI.msg.id!==__o.id||ASKUI.msg.until<T0'), 'no words');
 await g.E(`S.hear=true;askStart(G.me,__o,'lt');askEnd(__o,0);0`); await g.logic(1); ok(await g.E(`ASKUI.msg&&ASKUI.msg.line=='I need that.'`), 'with the sounds shown: the words too'); await g.E('S.hear=false;ASKUI.msg=null;0');
 const own = h => g.E(`(()=>{S.hear=${h};ASKUI.msg=null;teamFx({type:'team',id:__o.id,to:0,k:'scout',n:1});const m=ASKUI.msg;S.hear=false;ASKUI.msg=null;return m&&m.line})()`);

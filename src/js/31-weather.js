@@ -234,10 +234,11 @@ function nightLights() {
     const t = e.mon ? e.tool : e.lt;
     if (!t || !t.lit) continue;
     if (t.k == 'torch') L.push({p: held(e), I: 26, r: 29});
+    else if (t.k == 'flash' && mapUp(e)) L.push({p: held(e), I: 3, r: 9});   // (turned on the map they read, 36d)
     else if (t.k == 'flash') L.push({p: held(e), I: 60, r: 62, d: e.ld || dirOf(e.look ?? e.yaw ?? 0)});
   }
   for (const it of G.items) if (it.k == 'torch' && it.lit) L.push({p: add(it.p, [0, .3, 0]), I: 22, r: 29});
-  flareNight(L);   // 54c
+  flareNight(L); mfNight(L);   // 54c, 54d
   for (const r of REGL) {
     if (r.t == 'lamp') L.push({p: fireP(r), I: 55, r: 42});
     else if (r.t == 'camp' && campLit(r)) L.push({p: add(fireP(r), [0, .5, 0]), I: 33, r: 32});
@@ -251,10 +252,10 @@ function nightLights() {
 }
 /* how much of the open sky a point under the trees still gets (1 in the open, about .25 in a thick wood) */
 function canopyAt(x, z) {
-  let c = 0; const cx = floor(x / CH), cz = floor(z / CH);
+  let c = 0; const cx = floor(x / CH), F_ = SEA.n ? .32 : .5/* (bare crowns let more of the sky through: 19-season) */, cz = floor(z / CH);
   for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
     const k = chunk(cx + i, cz + j); if (!k) continue;
-    for (const t of k.trees) { const d = hypot(t.x - x, t.z - z); if (d < 6) c += (TREES[t.sp] && TREES[t.sp].dead ? .12 : .5) * (1 - d / 6) }
+    for (const t of k.trees) { const d = hypot(t.x - x, t.z - z); if (d < 6) c += (TREES[t.sp] && TREES[t.sp].dead ? .12 : F_) * (1 - d / 6) }
   }
   return clamp(1 - c, .22, 1);
 }

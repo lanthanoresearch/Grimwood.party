@@ -102,7 +102,7 @@ function orbPlace(dt, near) {
   for (const s of [-.22, .22]) r = min(r, max(r * .72, orbRoom(OC.aim, orbDir(OC.y + s, max(ORB_DN, OC.p + OC.pp)), OC.d)) + .5);
   OC.c = r < OC.c ? max(damp(OC.c, r, 16, dt || 1), min(OC.c, r)) : damp(OC.c, r, 3.2, dt || 1);
   const hard = orbRoom(OC.aim, D, OC.c); if (hard < OC.c) OC.c = max(.5, hard);
-  const cam = madd(OC.aim, D, -OC.c), w = waterAt(cam[0], cam[2]), g = max(terrainH(cam[0], cam[2]) + .22, w != null ? w + .12 : -1e9);
+  const cam = madd(OC.aim, D, -OC.c), w = waterAt(cam[0], cam[2]), g = max(terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .22, w != null ? w + .12 : -1e9);
   if (cam[1] < g) cam[1] = g;
   CAMV.hide = null; CAMV.nearR = G.phase == 'play' && !G.winner ? 1.15 : clamp(OC.c * .72, 1.15, 2.6);   // (in the night, only leaves at the lens part, as in play)
   return [cam, norm(sub(OC.aim, cam))];
@@ -130,7 +130,7 @@ function orbFlight(dt) {
   const low = lerp(F.p, B.p, hump ? smooth(.35, .65, u) : u);
   OC.p = lerp(low, -1.553, h); OC.y = F.y + wrapA(B.y - F.y) * (hump ? smooth(.1, .9, u) : F.d > B.d ? smooth(.2, 1, u) : smooth(0, .8, u));
   OC.d = OC.c = d; OC.high = h;
-  const D = orbDir(OC.y, OC.p), cam = madd(OC.aim, D, -d), g = terrainH(cam[0], cam[2]) + .3; if (cam[1] < g) cam[1] = g;
+  const D = orbDir(OC.y, OC.p), cam = madd(OC.aim, D, -d), g = terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .3; if (cam[1] < g) cam[1] = g;
   CAMV.hide = null; CAMV.nearR = lerp(2.4, 7, smooth(3, 14, d));   // down through the branches: they part before the lens
   if (F.t >= F.T) { OC.fly = null; OC.yT = OC.y; OC.pT = OC.p = B.p; OC.dT = B.d; OC.pp = 0; const f = F.done; f && f() }
   return [cam, norm(sub(OC.aim, cam))];
@@ -169,13 +169,7 @@ function specName() {
   if (n.textContent != t) n.textContent = t; if (n.hidden == !!t) n.hidden = !t;
 }
 function specHud() { specName(); const on = TOUCH && watching() && !paused && $('phP').hidden && !(CAMV.who == G.me.id && G.me.deadT < 9 && rimOver(G.me.pos))/* (nothing over that view while it lasts: 21c) */; for (const id of ['spP', 'spN']) if ($(id).hidden == on) $(id).hidden = !on }
-addEventListener('keydown', e => {
-  if (!watching() || paused || uiBlocked() || typing(e.target) || e.repeat || e.ctrlKey || e.metaKey) return;
-  const n = e.code == 'ArrowRight' || e.code == S.keys.right ? 1 : e.code == 'ArrowLeft' || e.code == S.keys.left ? -1 : 0;
-  if (n) { e.preventDefault(); specGo(n) }
-});
-$('c').addEventListener('mousedown', e => { if (e.button == 2 && watching() && !paused && !TOUCH && (document.pointerLockElement == canvas || navigator.webdriver)) specGo(-1) });
-addEventListener('wheel', e => { if (watching() && !paused && !uiBlocked()) orbZoom(exp(clamp(e.deltaY, -120, 120) * .0016)) }, {passive: true});
+/* (the keys, mouse buttons and wheel: 81-binds specN, specP, specIn, specOut) */
 /* a second finger: pinch (the first one is already turning the view) */
 const orbPinch = {m: new Map(), d: 0,
   down(e) { this.m.set(e.pointerId, [e.clientX, e.clientY]); this.d = 0 },
@@ -183,10 +177,9 @@ const orbPinch = {m: new Map(), d: 0,
   up(e) { this.m.delete(e.pointerId); this.d = 0 }};
 for (const [n, f] of [['pointerdown', 'down'], ['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'up']]) $('touch').addEventListener(n, e => { if (f != 'down' || watching()) orbPinch[f](e) }, true);
 /* the controller, while watching (86 padPoll) */
-function specPad(B, was, g, dt) {
-  if (!watching()) return false;
-  const P = i => B[i] && !was[i], T = i => g.buttons[i] ? max(g.buttons[i].value || 0, g.buttons[i].pressed ? 1 : 0) : 0;
-  if (P(5) || P(15)) specGo(1); else if (P(4) || P(14)) specGo(-1);
-  const z = T(7) - T(6); if (abs(z) > .08) orbZoom(exp(-z * 1.6 * dt));
-  return P(5) || P(4) || abs(z) > .08 || B[6] || B[7];
+/* closer and further away while the key or button is down; a trigger as far as it is pressed (81-binds) */
+function specZoom(g, dt) {
+  if (!watching() || navUi()) return;
+  const T = a => max(IN.d[a] ? 1 : 0, ...bindsOf('pad', a).map(t => { const b = g && t && t[0] == 'b' && g.buttons[+t.slice(1)]; return b ? b.value || 0 : 0 }));
+  const z = T('specIn') - T('specOut'); if (abs(z) > .08) orbZoom(exp(-z * 1.6 * dt));
 }

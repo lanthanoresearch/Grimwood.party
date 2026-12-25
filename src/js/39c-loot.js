@@ -10,7 +10,7 @@
    All of it comes from the seed, the same on every page, so nothing of it is ever sent. The host marks the night's setup
    (opt.loot, castNight): a night of a host on an older page has no mark and is filled the way that page fills it. A guest on an
    older page is told the things once (lootTell). */
-const LOOT_V = 1, LOOT_ID = 300000, lootOn = o => amtOn(o) && o.loot >= LOOT_V;
+const LOOT_V = 2/* 2: maps too (36d mapLoot) */, LOOT_ID = 300000, lootOn = o => amtOn(o) && o.loot >= 1;
 const LGK = ['nw', 'na', 'nm', 'ng', 'nl'];
 /* things at a place of this kind, at Few, Normal, Many and A lot. wild: in the whole of the woods */
 const LOOT_N = {
@@ -34,7 +34,7 @@ const LOOT_K = {
 const LOOT_LIKE = {barn: {fork: .7, machete: .4, axe: .3, shells: .3, knife: -.4, bat: -.4}, house: {knife: .7, bat: .5, shotgun: .4, med: .2, flash: .2, fork: -1.2, spear: -1.2}, cabin: {axe: .5, knife: .4, machete: .3, shells: .2, fork: -.8, spear: -.4}, wreck: {bat: .5, bar: .5, flare: .5, revolver: .3, flash: .4, fork: -2, spear: -2}, car: {bar: .6, bat: .4, flare: .5, flash: .4, fork: -2, spear: -2},
   camp: {torch: .5, axe: .4, knife: .4, machete: .3, flare: .3, fshell: .3}, fire: {torch: .8, axe: .4}, silo: {shotgun: 1, revolver: 1}, lamppost: {torch: .3, tq: .2}};
 /* half its length (what lies flat only fits where there is room for it), and how far its middle is over what it lies on */
-const LOOT_H = {torch: .36, bar: .38, axe: .44, shotgun: .55, fork: 1, bat: .40, machete: .31, spear: .98}, LOOT_UP = {tq: .03, med: .05, rounds: .05, shells: .05, helm: .06, nvg: .04, decoy: .04, flash: .027, revolver: .024, torch: .04, bar: .022, axe: .022, bat: .03, machete: .018, knife: .016, spear: .026, thg: .04, flare: .018, fshell: .05, fork: .04, shotgun: .026};
+const LOOT_H = {torch: .36, bar: .38, axe: .44, shotgun: .55, fork: 1, bat: .40, machete: .31, spear: .98}, LOOT_UP = {map: .012, tq: .03, med: .05, rounds: .05, shells: .05, helm: .06, nvg: .04, decoy: .04, flash: .027, revolver: .024, torch: .04, bar: .022, axe: .022, bat: .03, machete: .018, knife: .016, spear: .026, thg: .04, flare: .018, fshell: .05, fork: .04, shotgun: .026};
 
 /* ---- the spots of each place ----
    [side, forward, height (null: the ground), room, turned, corner of the house]
@@ -157,6 +157,7 @@ function lootItems(o) {
     });
   }
   lootWild(o, LV, KS, put);
+  if (o.loot >= 2 && its.map !== false) mapLoot(LV[3], L_, put);   // (last, so that everything else lies where it always did)
 }
 /* a spot of a place for a thing of kind k: where exactly, and how it is turned (null: it does not go there) */
 function lootSet(P, s, k, h, n) {

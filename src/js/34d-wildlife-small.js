@@ -120,7 +120,7 @@ function wilLife(dt) {
     }
   }
   /* --- bats over the open places, once it is dark --- */
-  if (env.dk > .45 && dawn < .5) {
+  if (!SEA.n && env.dk > .45 && dawn < .5) {
     let n = low ? 2 : 5; for (const r of WLF.air || (WLF.air = [])) { if (n <= 0) break; const d = hypot(r.x - cam[0], r.z - cam[2]); if (d > 85) continue;
       for (let i = 0; i < 2 && n > 0; i++, n--) { const q = k => h3(r.i, i * 7 + k, WIL.seed & 4095), w = t * .62 + q(1) * 50, R_ = min(r.R, 14), at = w => [r.x + R_ * (sin(w * 1.1 + q(2) * 6) * .7 + .4 * sin(w * 2.7 + q(3) * 6)), 0, r.z + R_ * (cos(w * .9 + q(4) * 6) * .7 + .4 * sin(w * 3.1 + q(5) * 6))]; const p = at(w), a = at(w + .05), h = terrainH(r.x, r.z) + 5 + 2.2 * sin(w * 1.9 + i) + .7 * sin(w * 7.1); p[1] = h; wlfPut('bat', p, 1.15, wlfQ(atan2(a[0] - p[0], a[2] - p[2]), .1 + .3 * cos(w * 1.9), .5 * sin(w * 3.3)), 1.0 * sin(t * TAU * 8.5 + i * 2) + .15, .12, 0, 1) } }
   }
@@ -136,7 +136,7 @@ function wlfPlaces() {
 }
 /* fish in the clear shallows, frogs on the bank */
 function wlfWater(dt, cam, t, low) {
-  if (!WLF.frogs) wlfPlaces();
+  if (!WLF.frogs) wlfPlaces(); if (SEA.n) return;   // (winter: under the ice, asleep in the mud)
   const me = G.me, lights = []; for (const h of hunters()) if (h.lt && h.lt.lit && h.lp && dist(h.lp, cam) < 45) lights.push(h);
   if ((WLF.fc -= dt) <= 0) {/* which fish are near enough to matter: one place looked at per cell of 7 m */
     WLF.fc = .7; const C = 7, R = low ? 2 : 3, cx = floor(cam[0] / C), cz = floor(cam[2] / C), keep = new Map(WLF.fish.map(f => [f.id, f])), out = [];
@@ -195,11 +195,11 @@ function wlfVoices(dt, cam, t, dawn) {
     if (c.k == 'owl') { const O = WLF.owl; if (O && t > O.t + O.T && !wilHush(O.b) && !wlfNear(O.b[0], O.b[2], 12)) { sfx('owl', O.b, 1.15); noiseMade(O.b, 60, 'call', {g: 'owl'}) } continue }
     const g = WIL.g[2], q = c.k == 'fox' && g && g.awake && g.an[0].ok ? g.an[0].o : null, p = q ? [q.x, terrainH(q.x, q.z), q.z] : [cam[0] + sin(c.a) * c.n, cam[1] + 6, cam[2] + cos(c.a) * c.n]; sfx(c.k, p, 1); if (q) noiseMade(p, 70, 'call', {g: 2});
   }
-  const song = G.phase == 'cut' ? 1 - smooth(2, 9, G.ct || 0) : G.phase == 'over' ? 0 : dawn; if (song > .1 && hush < .3 && random() < dt * .52 * song) sfx('song', [cam[0] + (random() - .5) * 60, cam[1] + 8 + random() * 6, cam[2] + (random() - .5) * 60], .5 + .5 * song);
+  const song = G.phase == 'cut' ? 1 - smooth(2, 9, G.ct || 0) : G.phase == 'over' ? 0 : dawn; if (song > .1 && hush < .3 && random() < dt * (SEA.n ? .1 : .52) * song) sfx('song', [cam[0] + (random() - .5) * 60, cam[1] + 8 + random() * 6, cam[2] + (random() - .5) * 60], .5 + .5 * song);
 }
 /* fireflies over the wet grass by ponds, moths that circle a lit lamp: points of light, nothing else (called with the frame's lights) */
 function wilSparks(cam, parts, LC) {
-  if (!wilOn() || !WIL.s || env.dk < .4) return; const t = G.t, n = Q === QUAL.low ? 5 : 12;
+  if (SEA.n || !wilOn() || !WIL.s || env.dk < .4) return; const t = G.t, n = Q === QUAL.low ? 5 : 12;
   PONDS.forEach((P, k) => { if (hypot(P.x - cam[0], P.z - cam[2]) > 60 + P.R) return; for (let i = 0; i < n; i++) { const r = q => h3(i, q, 60 + k), a = r(1) * TAU, R = P.R * (.95 + r(2) * .9), x = P.x + sin(a + sin(t * .05 + i) * .25) * R + sin(t * .4 + i * 2) * 1.2, z = P.z + cos(a + sin(t * .05 + i) * .25) * R + cos(t * .33 + i) * 1.2, u = frac(t * (.16 + r(3) * .08) + r(4)), g = smooth(0, .06, u) * smooth(.24, .10, u); if (g < .02) continue; const p = [x, max(terrainH(x, z), P.L || -99) + .5 + r(5) * 1.4 + u * 1.2, z], d = dist(p, cam); parts.push({p, s: .035 + d * .0032, t: 0, c: [.75 * g, 1.15 * g, .16 * g, 1]}) } });
   let m = Q === QUAL.low ? 3 : 8; for (const L of LC) { if (m <= 0) break; if (L.fl || L.d || L.c[0] < 12 || L.r < 30 || dist(L.p, cam) > 26) continue; for (let i = 0; i < 4 && m > 0; i++, m--) { const w = T0 * (2.1 + i * .37) + i * 9, R = .28 + .22 * sin(w * .37 + i), p = add(L.p, [sin(w) * R + .1 * sin(w * 3.7), .1 + .25 * sin(w * 1.31 + i), cos(w * 1.13) * R]); parts.push({p, s: .016 + .006 * sin(T0 * 60 + i), t: 2, c: [.8, .62, .4, .9]}) } }
 }

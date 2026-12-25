@@ -67,7 +67,7 @@ async function run(kind) {
     await A.until('LB.players.length>=2', 'both in the lobby');
     const id = JSON.stringify(await A.E('Net.id'));
     /* with push to talk the microphone is on only while the key is held: a first press, let go below */
-    if (kind == 'phone') { await B.until('VC.live', 'voice on'); await B.E(`dispatchEvent(new KeyboardEvent('keydown',{code:pttKey()}));0`) }
+    if (kind == 'phone') { await B.until('VC.live', 'voice on'); await B.E(`dispatchEvent(new KeyboardEvent('keydown',{code:bindsOf("kb","talk")[0]}));0`) }
     await A.until('!!VC.mic&&!!window.__say', 'the generator'); await B.until(`!!VC.mic&&(VC.peers.get(${id})||{pc:{}}).pc.connectionState=='connected'`, 'connected with the room microphone');
     audioRT(); await sleep(1500);
     await A.E('window.__say.gain.value=1;0');
@@ -94,9 +94,9 @@ async function run(kind) {
     } else {
       await B.until(`VC.loop&&VC.loop.a.connectionState=='connected'`, 'the loop is ready');
       /* (the meter listens where the microphone enters the voice chain, which stays when it is closed) */
-      await listen(200); await B.E(`dispatchEvent(new KeyboardEvent('keyup',{code:pttKey()}));0`); await B.until('!VC.mic&&!VC.loop.on', 'key up: the microphone is off, the voices go straight out', 15000);
+      await listen(200); await B.E(`dispatchEvent(new KeyboardEvent('keyup',{code:bindsOf("kb","talk")[0]}));0`); await B.until('!VC.mic&&!VC.loop.on', 'key up: the microphone is off, the voices go straight out', 15000);
       let r = await listen(1500); ok(r.loop && !r.on && !r.ecAll, 'push to talk, key up: the loop is ready, the voices go straight out (' + show(r) + ')');
-      const key = d => B.E(`dispatchEvent(new KeyboardEvent('${d}',{code:pttKey()}));0`);
+      const key = d => B.E(`dispatchEvent(new KeyboardEvent('${d}',{code:bindsOf("kb","talk")[0]}));0`);
       await key('keydown'); ok(await B.E('VC.loop.on'), 'the key goes down: through the loop at once');
       /* (a busy machine can tear the sound, and the canceller loses it for seconds: up to four presses, each a new microphone) */
       for (let i = 0; i < 4; i++) { if (i) { await key('keyup'); await B.until('!VC.mic', 'let go'); await key('keydown') } await sleep(1000); r = await listen(3000); if (r.on && r.mic < .006) break; log('press', i + 1, show(r)) }

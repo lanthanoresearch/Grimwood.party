@@ -106,6 +106,9 @@
 @container osec (min-width:780px){#sLen{--n:10;gap:5px}#sLen>button{font-size:14px}}
 /* (a narrow column: three kinds of weather, then two wider ones) */
 @container osec (max-width:375px){#sWx{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}#sWx>button{grid-column:span 2}#sWx>button:nth-child(n+4){grid-column:span 3}}
+/* (six kinds in winter: two rows of three while there is no room for one) */
+#sWx.six{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}#sWx.six>button:nth-child(n){grid-column:auto}
+@container osec (min-width:600px){#sWx.six{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #lateWhy{margin:-9px 0 2px 34px}
 /* how much of everything: the five words once, over their columns; then a row for each kind: its name with its symbol,
    and five piles. (Every button keeps its word for a screen reader.) */
@@ -161,6 +164,10 @@
 .sky[data-w="2"] .land+i{background:repeating-linear-gradient(96deg,transparent 0 8px,rgba(200,220,226,.17) 8px 9px,transparent 9px 15px)}
 .sky[data-w="3"] .land+i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Cpath d='M22 0 12 22l8 1-9 20 5 1-7 16 18-24-6-1 9-15-8-1L30 0z' fill='%23eaf2ff'/%3E%3Cpath d='m13 40-6 6-1 8' fill='none' stroke='%23eaf2ff' stroke-width='1.200'/%3E%3C/svg%3E") 22% 0/auto 58% no-repeat,radial-gradient(60% 70% at 26% 0,rgba(170,196,240,.42),transparent),repeating-linear-gradient(121deg,transparent 0 5px,rgba(210,226,236,.3) 5px 6.5px,transparent 6.5px 10px),linear-gradient(rgba(8,12,24,.45),rgba(8,12,24,.1))}
 .sky[data-w="4"] .land+i{background:linear-gradient(transparent 20%,rgba(190,205,202,.42) 62%,rgba(190,205,202,.2))}
+/* snow falls in dots, a blizzard drives it; the land lies white in winter */
+.sky[data-w="5"] .land+i{background:radial-gradient(circle,rgba(240,246,250,.75) 0 1px,transparent 1.6px) 0 0/17px 19px,radial-gradient(circle,rgba(240,246,250,.5) 0 .8px,transparent 1.4px) 7px 5px/13px 23px}
+.sky[data-w="6"] .land+i{background:repeating-linear-gradient(158deg,transparent 0 5px,rgba(236,243,248,.4) 5px 6.5px,transparent 6.5px 13px),linear-gradient(rgba(214,224,230,.12),rgba(214,224,230,.42))}
+.sky[data-s=w] .land{filter:grayscale(.85) brightness(1.55) contrast(.92)}.sky[data-s=w][data-d="2"] .land{filter:grayscale(.85) brightness(1.1)}.sky[data-s=w][data-d="3"] .land{filter:grayscale(.85) brightness(.68)}
 /* on a big screen also what is set under Advanced options, as symbols */
 .tnr{display:none}
 /* a phone held sideways: the picture gets all the height there is, and the words stand under it, not on it; the lower the

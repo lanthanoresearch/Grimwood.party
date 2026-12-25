@@ -144,7 +144,7 @@ function chatQuick(on) {
   if (on) {
     const why = chatWhy(); if (why) { toast(why, 4); return }
     CHAT.quick = true; q.hidden = false; i.value = ''; $('chQh').textContent = 'Enter to send, Esc to cancel';
-    if (typeof IN != 'undefined') IN.d = {};
+    bindFree();
     setTimeout(() => i.focus({preventScroll: true}), 0);
   } else { CHAT.quick = false; q.hidden = true; i.value = ''; i.blur(); $('chQh').textContent = '' }
 }
@@ -156,13 +156,9 @@ $('chQ').onsubmit = e => {
 };
 $('chQi').addEventListener('keydown', e => { if (e.code == 'Escape') { e.preventDefault(); e.stopPropagation(); chatQuick(false) } e.stopPropagation() });
 $('chQi').addEventListener('blur', () => setTimeout(() => { if (CHAT.quick && document.activeElement != $('chQi')) chatQuick(false) }, 120));
-/* the chat key (Enter, unless the keyboard layout uses it: then Y) */
-const chatKey = () => vcs('ckey') || (Object.values(S.keys).includes('Enter') ? 'KeyY' : 'Enter');
-addEventListener('keydown', e => {
-  if (e.code != chatKey() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
-  const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return;
-  if (typeof playing != 'function' || !playing() || paused || uiBlocked() || CHAT.quick || !chatGame()) return;
-  e.preventDefault(); e.stopImmediatePropagation();
+/* the phone's key or button (Enter, View; Settings, Controls: 81-binds) */
+function phoneKey() {
+  if (CHAT.quick || !chatGame() && (!chatNight() || chatMon())) return;   // (in a night it also comes out with nobody to write to: 96h)
   /* in a night: the phone in your hand (96h); a second press while it is held types */
   if (typeof phOpen == 'function' && chatNight()) phOpen('type'); else chatQuick(true);
-}, true);
+}

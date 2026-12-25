@@ -47,7 +47,7 @@ function menuEquip(c, st, now) {
   menuHeadGear(c);
   refreshHold(c);
 }
-function menuHeadGear(c) { const A = c.ap || ME.ap, g = A.sg; headGearOf(c, A); /* and what is on the belt */c.pk = {...(c.pk || {}), tq: A.so == 1 ? 1 : 0, med: A.so == 2 ? 1 : 0} }
+function menuHeadGear(c) { const A = c.ap || ME.ap, g = A.sg; headGearOf(c, A); /* and what is on the belt */c.pk = {...(c.pk || {}), tq: A.so == 1 ? 1 : 0, med: A.so == 2 ? 1 : 0, fkit: A.so == 3 ? MKF.kit : 0} }
 const handOf = (c, k) => k == 'torch' || k == 'flashlight' ? 0 : k == 'none' ? -1 : 1;
 /* hand to the hip, let go, take the next thing, bring it up; a torch is lit once it is up */
 function menuSwapKit(st) {
@@ -228,7 +228,7 @@ function menuCam(dt) {
   if (part && F.at > .002) { MENU.at = MENU.at ? MENU.at.map((v, i) => damp(v, part[i], 5, dt)) : [...part]; T = mix3(T, MENU.at, F.at) } else MENU.at = null;
   let cam = madd(T, f, Fd);
   cam[1] += sin(T0 * .45) * .01;
-  cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .25);
+  cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .25);
   const D0 = norm(sub(T, cam)), R0 = norm(cross(D0, [0, 1, 0])), U0 = cross(R0, D0);
   let fhx = F.fov * asp, fhy = F.fov; if (asp < 1) { fhy = F.fov * 1.18; fhx = fhy * asp }
   const aim = sub(T, add(mul(R0, F.cx * fhx * Fd), mul(U0, F.cy * fhy * Fd)));

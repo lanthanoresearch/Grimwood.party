@@ -45,7 +45,7 @@ for (const b of $('frTabs').children) b.onclick = () => {
 /* arrow keys move along the tabs (the usual tab-list keys) */
 $('frTabs').onkeydown = e => {
   const T = [...$('frTabs').children], i = T.indexOf(document.activeElement); if (i < 0) return;
-  if (e.key == 'ArrowUp' || e.key == 'ArrowDown') { e.preventDefault(); padNav(0, e.key == 'ArrowUp' ? -1 : 1); return }
+  if (e.key == 'ArrowUp' || e.key == 'ArrowDown') { e.preventDefault(); navGo(0, e.key == 'ArrowUp' ? -1 : 1); return }
   if (e.key != 'ArrowLeft' && e.key != 'ArrowRight') return;
   e.preventDefault(); const n = T[(i + (e.key == 'ArrowRight' ? 1 : T.length - 1)) % T.length]; n.focus(); n.click();
 };
@@ -384,7 +384,7 @@ function achBlock(ach, mine) {
 function buildBlock(ap) {
   const g = el('div', 'pfb');
   for (const [k, n] of FEAT) {
-    const v = clamp(round(ap[k] ?? 2), 0, 5), r = el('div', 'pfbr');
+    const v = clamp(round(ap[k] ?? featMid(k)), 0, 5), r = el('div', 'pfbr');
     const pips = el('i', 'pips'); pips.setAttribute('aria-label', v + ' of 5');
     for (let i = 0; i < 5; i++) pips.append(el('u', i < v ? 'on' : ''));
     r.append(el('span', null, n), pips); g.append(r);

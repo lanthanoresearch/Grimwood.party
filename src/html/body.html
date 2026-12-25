@@ -123,6 +123,7 @@
    <section class="osec" id="mapsec"><h3>Map</h3>
     <div class="f" id="mapRow"><div class="seg maps" id="sMap" role="group" aria-label="Map"><button data-v="0">Deep Forest</button><button data-v="1">Woodland</button><button data-v="2">Meadows</button><button data-v="3">Mixed</button><button data-v="4">Farmland</button></div></div>
     <p class="mapd" id="mapD"></p>
+    <div class="f" id="seaRow"><span>Season</span><div class="seg" id="sSea" role="group" aria-label="Season"><button data-v="0">Summer</button><button data-v="1">Winter</button></div></div>
     <!-- one amount for everything, or Custom: each its own, in a pop-up (94i-own-amounts), remembered while another one is chosen -->
     <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x">Custom</button></div><div class="mixr" id="mixRow" hidden><span id="mixS"></span><button class="sm" id="bMix" aria-haspopup="dialog" aria-label="Edit your own amounts">Edit</button></div></div>
    </section>
@@ -177,7 +178,7 @@
    <section class="osec" id="advNight"><h3>The night</h3>
     <div class="f" id="gnRow"><span>Name of the game</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Name of the game" autocomplete="off" spellcheck="false"></div>
     <div class="f"><span>How dark the night is</span><div class="seg" id="sDark"><button data-v="0">Moonlit</button><button data-v="1">Dark</button><button data-v="2">Very dark</button><button data-v="3">Pitch black</button></div></div>
-    <div class="f"><span>Weather</span><div class="seg" id="sWx"><button data-v="0">Changing</button><button data-v="1">Clear</button><button data-v="2">Rain</button><button data-v="3">Storm</button><button data-v="4">Fog</button></div></div>
+    <div class="f"><span>Weather</span><div class="seg" id="sWx"><button data-v="0">Changing</button><button data-v="1">Clear</button><button data-v="2">Rain</button><button data-v="3">Storm</button><button data-v="4">Fog</button><button data-v="5">Snow</button><button data-v="6">Blizzard</button></div></div>
     <p class="fhint" id="wxD"></p>
     <div class="f" id="compRow"><span>Bots</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
    </section>
@@ -218,7 +219,7 @@
  <div class="row"><button class="sm" id="lnSolo">Play alone with AI instead</button><button class="txt" id="lnX">Leave the line</button></div>
 </div></section>
 <section id="wait" class="ui scr" hidden><div class="card"><h2 id="wt"></h2><p class="dim" id="wi"></p><button class="txt" id="bWL">Leave</button></div></section>
-<section id="end" class="ui" hidden><canvas id="enM" width="1" height="1" aria-hidden="true"></canvas><div id="enK" role="group" aria-label="Map of the night"></div><div class="rp"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="sm" id="bLobby">Change settings</button><button class="txt" id="bMenu">Main menu</button></div></div>
+<section id="end" class="ui" hidden><div id="enS" aria-hidden="true"><div id="enI"><canvas id="enM" width="1" height="1"></canvas><canvas id="enY" width="1" height="1"></canvas></div></div><div id="enF" aria-hidden="true"><svg class="enn" viewBox="0 0 40 60"><path d="M20 3 28 34 20 29 12 34z"/><path class="w" d="M20 6 20 28.500 13.500 32z"/><path class="l" d="M20 34V57M13 44H27"/></svg><div id="enG"></div><div id="enU"><i></i><span></span></div></div><div id="enK" role="group" aria-label="Map of the night"></div><button id="enZ" class="sm" hidden>Back to the night</button><div class="rp"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="sm" id="bLobby">Change settings</button><button class="txt" id="bMenu">Main menu</button></div></div>
 <div id="enL" hidden><button id="enW" class="enw"></button><p id="enT"></p></div><button id="enB" class="sm" hidden aria-label="Back to the map"></button>
 <button id="enP" class="edgeb" hidden aria-label="The one before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><button id="enN" class="edgeb" hidden aria-label="The next one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></section>
 <section id="hist" class="ui scr" hidden><div class="card hcard"><h2>Past nights</h2><p id="ht" class="dim"></p><div id="hl"></div><div class="row"><button class="big" id="hb">Back</button><button class="txt" id="hc">Forget all of them</button></div></div></section>
@@ -228,7 +229,7 @@
  <header class="shead"><button class="back" id="bDone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2><svg viewBox="0 0 24 24" aria-hidden="true"></svg>Settings</h2><p id="shint" aria-live="polite"></p></header>
  <div class="sbody"><nav id="tabs" role="tablist" aria-label="Settings"></nav><div id="pane" role="tabpanel"></div></div>
 </div></section>
-<div id="edit" hidden><div class="top"><p>Drag the buttons where you want them.</p><div class="f" style="width:100%"><span>Size</span><input type="range" id="eS" min=".7" max="1.5" step=".05" aria-label="Button size"></div><div class="row"><button class="sm" id="eD">Done</button><button class="txt" id="eR">Reset</button></div></div></div>
+<div id="edit" hidden><div class="top"><p>Drag a button to move it. Tap one to change its size.</p><p class="dim" id="eW"></p><div class="ered"><div class="seg" role="group" aria-label="Whose buttons"><button id="eH" aria-pressed="true">Person</button><button id="eM" aria-pressed="false">Monster</button></div><label class="esz"><span id="eSt">All buttons</span><input type="range" id="eS" min=".6" max="1.8" step=".05" aria-label="Button size"></label></div><div class="row"><button class="sm" id="eD">Done</button><button class="txt" id="eR">Reset</button></div></div></div>
 <div id="dlg" class="dlgw" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP" class="dim"></p><div id="dlgB"></div><div class="row" id="dlgR"></div></div></div>
 <!-- friends: requests, the people you know, adding by code, recent players (95-friends) -->
 <section id="fr" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="frH"><div class="card w frc">

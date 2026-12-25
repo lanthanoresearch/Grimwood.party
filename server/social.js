@@ -241,8 +241,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     const ap = clip(v, 4000); if (!ap || typeof ap != 'object' || Array.isArray(ap)) return ap;
     const o = {...ap}, lim = (k, lo, hi) => { if (o[k] == null) return; const n = +o[k]; if (isFinite(n)) o[k] = Math.min(hi, Math.max(lo, n)); else delete o[k] };
     lim('h', .8, 1.26); lim('b', -1, 1); lim('wi', -1, 1);
-    const F = ['sp', 'str', 'ey', 'tg', 'sta', 'ft']; for (const k of F) lim(k, 0, 5);
-    for (let n = F.reduce((q, k) => q + (o[k] ?? 2), 0); n > 14; n--) { const k = F.reduce((m, f) => (o[f] ?? 2) >= (o[m] ?? 2) ? f : m, F[0]); o[k] = (o[k] ?? 2) - 1 }
+    const F = ['sp', 'str', 'ey', 'tg', 'sta', 'ft', 'wm'], at = k => o[k] ?? (k == 'wm' ? 0 : 2); for (const k of F) lim(k, 0, 5);
+    for (let n = F.reduce((q, k) => q + at(k), 0); n > 14; n--) { const k = F.reduce((m, f) => at(f) >= at(m) ? f : m, F[0]); o[k] = at(k) - 1 }
     return o;
   };
   const apOf = a => apIn(a.ap) || undefined;                // the look, for portraits
@@ -397,6 +397,18 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     }
     a.toks[H(m.tok)] = Date.now(); bind(ws, a);
     if (op == 'me') return reply({ok: 1, me: meOf(a)});
+    /* one night at a time (owner msg 149): the device that goes into a night last plays on, the account's other one is told.
+       again: this page only had its connection back, so whoever plays by then stays. The same page's older, dead
+       connection (same page id) is never 'another device'. */
+    if (op == 'play') {
+      if (!m.on) { ws.night = 0; return; }
+      if (!allow('play:' + a.id, 60, 60e3)) return;
+      const L = [...(socks.get(a.id) || [])].filter(c => c !== ws && c.night && c.readyState === 1 && c.id !== ws.id);
+      if (m.again && L.length) { ws.night = 0; return reply({other: 1}); }
+      ws.night = 1;
+      for (const c of L) { c.night = 0; send(c, {t: 'acct', from: 'server', op: 'play', other: 1}); }
+      return;
+    }
     if (op == 'age') {   // the account's other devices follow a change (a wrong try is nobody else's business)
       const r = setAge(a, m);
       if (r.ok && !r.kept) for (const c of socks.get(a.id) || []) if (c !== ws) send(c, {t: 'acct', from: 'server', op: 'age', ...r});

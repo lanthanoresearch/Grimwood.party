@@ -13,13 +13,15 @@ if (arg('at', '')) await E(`G.t=G.len*${arg('at', '')};0`);   // (part of the ni
 await E(`__end.over(${arg('w', "'dawn'")})`);
 /* the sunrise, not drawn; its slices of work run in between, as they do between frames */
 const t0 = Date.now(); for (let i = 0; i < 60 && await E(`G.phase`) == 'rise'; i++) { await E(`__end.rise(8);0`); await wait(30) }
-for (let i = 0; i < 400 && !await E(`!!NMAP.land`); i++) await wait(50);
+for (let i = 0; i < 400 && await E(`NMAP.land`) != 2; i++) await wait(50);
 console.log('phase', await E('G.phase'), 'land ready', await E('!!NMAP.land'), 'after', Date.now() - t0, 'ms');
 /* the frames behind the map: how long each takes (in software here: only the logic part counts) */
 const warm = await E(`(()=>{const L=[];for(let i=0;i<260&&(EN.warm||i<4);i++){const t=performance.now();T0+=1/30;stageCam(1/30);L.push(+(performance.now()-t).toFixed(1));if(EN.peek&&i%6==0)tick(.001)}return JSON.stringify([L.length,Math.max(...L),EN.done.size])})()`); console.log('making ready [frames, longest ms, bodies]', warm);
 if (DO.includes('time')) console.log('ms', await E(`(()=>{const o={},q=EN.L[${WHO[0]}],T=(k,f)=>{const t=performance.now();const r=f();o[k]=+(performance.now()-t).toFixed(1);return r};const S=T('subject',()=>orbSubject(q.e));T('best view',()=>orbBest(S,1,S.d,S.p,1));T('one step',()=>{orbSet(S.a,1,S.p,S.d);orbStep(.016,S)});OC.on=0;const x=q.e.pos[0]+400,z=q.e.pos[2];const c=T('chunk',()=>chunk(floor(x/CH),floor(z/CH)));T('its ground',()=>terrainMesh(c,Q.tgrid));T('tile',()=>tile(floor(x/TL),floor(z/TL)));T('map marks',endDraw);T('layout',endLayout);return JSON.stringify(o)})()`));
 const name = i => E(`EN.L[${i}].name+' '+EN.L[${i}].kind`);
 if (DO.includes('map')) { await wait(900); await g.tick(1); await g.shot(tag + '-map'); await E(`endHi(${WHO[0]});0`); await wait(120); await g.shot(tag + '-map-lit'); await E('endHi(-1);0') }
+if (DO.includes('sheet')) { await E(`endZoom(.001,EN.V0.F.x+EN.V0.F.w/2,EN.V0.F.y+EN.V0.F.h/2);0`); for (let i = 0; i < 200 && await E(`EN.mv||$('enM').inkV!=EN.V?1:0`); i++) await wait(50); await wait(900); await g.shot(tag + '-sheet'); await E(`endWhole();0`); await wait(1500) }
+if (DO.includes('near')) { await E(`{const q=EN.L[${WHO[0]}];endZoom(${arg('z', 4)},EN.V.X(q.at[0]),EN.V.Y(q.at[1]))}0`); await wait(700); for (let i = 0; i < 200 && await E(`EN.mv||NMAP.job!=(window.__j||(window.__j=NMAP.job))?1:0`); i++) await wait(50); await wait(3500); await g.shot(tag + '-near'); await E('endWhole();0'); await wait(400) }
 let first = 1;
 for (const i of WHO) {
   if (!DO.some(d => /fly|look|next|js|zoom|at/.test(d))) break;
@@ -37,7 +39,7 @@ for (const i of WHO) {
 }
 if (DO.includes('back')) { await E('endUp();0'); for (let k = 0; k < 40 && await E('EN.mode') != 'map'; k++) { await g.tick(1, 1 / 15); if (k % 3 == 0) await g.shot(`${tag}-back-${k}`) } await wait(400); await g.shot(tag + '-back-map') }
 if (DO.includes('hist')) {
-  await E(`menuScene();openHist&&0;resScene(store.get('hist',[])[0],true);0`); for (let i = 0; i < 400 && !await E(`!!NMAP.land`); i++) await wait(50); await wait(600);
+  await E(`menuScene();openHist&&0;resScene(store.get('hist',[])[0],true);0`); for (let i = 0; i < 400 && await E(`NMAP.land`) != 2; i++) await wait(50); await wait(600);
   for (let i = 0; i < 200; i++) await E('T0+=.03;stageCam(.03);0'); await g.tick(1); await g.shot(tag + '-hist-map');
   await E(`endPick(${WHO[0]});0`); for (let k = 0; k < 6; k++) await E(`for(let i=0;i<20;i++){T0+=1/30;stageCam(1/30)}0`); await g.tick(2); await wait(600); await g.shot(tag + '-hist-at');
 }

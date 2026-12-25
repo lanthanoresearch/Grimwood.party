@@ -57,7 +57,7 @@ function moreOpen(from) {
     c.append(moreShots(g), b); L.append(c);
   }
   moreFrom = from || null; $('more').hidden = false; L.scrollTop = 0; for (const x of L.querySelectorAll('.lzs')) x._first();
-  if (DEV != 'touch') setTimeout(() => L.querySelector('.lzv').focus({preventScroll: true}), 30);
+  if (DEV != 'touch') { const f = () => $('more').hidden || $('more').contains(document.activeElement) || L.querySelector('.lzv').focus({preventScroll: true}); f(); setTimeout(f, 30) }   // (at once: 96e newsOpen)
 }
 function moreClose() {
   if ($('more').hidden) return;

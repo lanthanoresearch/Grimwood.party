@@ -34,9 +34,9 @@ const LOOK_FALLBACK = [
   {k: 'pc', name: 'Trousers', group: 'legs', type: 'colour', opts: TROU, cam: 'feet'},
   {k: 'gl', name: 'Gloves', group: 'hands', type: 'gear', opts: APN.gl},
   {k: 'sh', name: 'Shoes', group: 'feet', type: 'gear', opts: APN.sh, list: [3, 0, 1, 2], cam: 'feet'},
-  {k: 'st', name: 'In your hands', group: 'held', type: 'gear', opts: APN.st, list: [1, 0, 4, 2, 3, 8, 9, 10, 11, 12, 13, 14], cam: 'hands'},
+  {k: 'st', name: 'In your hands', group: 'held', type: 'gear', opts: APN.st, list: [1, 0, 4, 15, 2, 3, 8, 9, 10, 11, 12, 13, 14], cam: 'hands'},
   {k: 'hp', name: 'Power items', group: 'held', type: 'gear', pow: 1, opts: APN.hp, cam: 'hands'},
-  {k: 'so', name: 'On your belt', group: 'belt', type: 'gear', opts: APN.so, list: [0, 1], cam: 'belt'},
+  {k: 'so', name: 'On your belt', group: 'belt', type: 'gear', opts: APN.so, list: [0, 1, 3], cam: 'belt'},
   {k: 'bp', name: 'Power items', group: 'belt', type: 'gear', pow: 1, opts: APN.bp, cam: 'belt'},
 ];
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
@@ -150,7 +150,7 @@ function custSee(k) {
   if (POWER_OF[o] && ME.ap[POWER_OF[o]]) off.add(POWER_OF[o]);
   CUST.peek = off.size ? [...off] : null;
 }
-const FEATK = FEAT.map(f => f[0]), featsOf = ap => Object.fromEntries(FEATK.map(k => [k, clamp(round(ap[k] ?? 2), 0, 5)]));
+const FEATK = FEAT.map(f => f[0]), featsOf = ap => Object.fromEntries(FEATK.map(k => [k, clamp(round(ap[k] ?? featMid(k)), 0, 5)]));
 /* The feats as you chose them. A body that gets fewer points takes some back (39-stats trimFeats); they are remembered
    here, and in the store, so sliding back returns them. They belong to one look only: when the look is replaced from
    outside this page (signing in, a newer one from the server), what was chosen for the old one is forgotten, with its Undo */
@@ -194,7 +194,7 @@ const bodyTab = () => CUST.tab == 'body';
 const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', '', 'look'])[2];
 function custReset() { const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
 function custRand() {
-  const r = randAp(random, 1), o = {...ME.ap};
+  const r = forSeason(randAp(random, 1)), o = {...ME.ap};
   if (bodyTab()) Object.assign(o, randBody(random, 1, ME.ap.sx));   // height, build, wits and every point; the looks stay
   else for (const k of tabKeys(CUST.tab)) if (k in r) o[k] = r[k];
   CUST.pushT = 0; setAp(o); custUI();
@@ -373,13 +373,14 @@ const KIT_IC = {
   flashlight: '<path d="M9 3h6v4l-1.5 2.5V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V9.5L9 7zM9 7h6M12 13v2"/>',
   revolver: '<path d="M3 9h12l1-2h3v3l-2 1v1H9l-1 2-1 4H4l1-5H3zM9 12v2.5h2.5L12 12M17 8h4"/>',
   shotgun: '<path d="M2 11h15l2-1h3v2h-3l-1 1H9l-2 1-3 4H2l2-5H2z"/>',
+  map: '<path d="M3 6.5 9 4l6 2.5L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/><path d="M5.500 14.500c1.500-2 2.500.5 3.500-1.500M11 9l2.500 2.500M13.500 9 11 11.500"/>',
   decoy: '<path d="M12 3a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 12 3zM8.5 9h7l1 6h-1.6l-.4 6h-5l-.4-6H7.5zM12 21v1.5M9 22.5h6"/>',
 };
 /* feats: points added on top of the base, five at most in one thing */
 function featsUI(d) {
   const rows = FEAT.map(([k, n]) => {
     const r = el('div', 'feat'); r.dataset.k = k;
-    const t = el('div', 'fn'); t.append(el('b', null, n));
+    const t = el('div', 'fn'); t.append(el('b', null, n)); if (k == 'wm') t.append(el('small', null, 'only in winter'));
     const pts = el('div', 'pips'); for (let i = 0; i < 5; i++) pts.append(el('i'));
     const v = el('span', 'fv');
     const mk = (s, lab) => { const b = el('button', 'fb', s); b.setAttribute('aria-label', lab + ' ' + n); b.onclick = () => bump(k, lab == 'More' ? 1 : -1); return b };
@@ -406,8 +407,7 @@ function featsUI(d) {
 const custOpen = () => G.phase == 'menu' && !$('menu').hidden && MENU.mode == 'cust' && $('set').hidden;
 function custTab(n) { const T = CTABS.filter(([v]) => fieldsOf(v).length).map(t => t[0]), i = T.indexOf(CUST.tab); custGo(T[(i + n + T.length) % T.length]); const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }
 addEventListener('keydown', e => {
-  if (!custOpen()) return;
-  if (DLG.on) return;
+  if (!custOpen() || DLG.on || e.defaultPrevented) return;
   if (e.code == 'Escape') { e.preventDefault(); if (CUST.more) { custMore(false); $('bMore').focus() } else if (document.activeElement == $('nm')) $('nm').blur(); else closeCust() }
   else if (CUST.more && (e.code == 'ArrowDown' || e.code == 'ArrowUp')) {
     /* up and down through the More menu */
@@ -418,8 +418,8 @@ addEventListener('keydown', e => {
   else if (e.target && e.target.getAttribute && e.target.getAttribute('role') == 'tab' && /^Arrow/.test(e.code)) { e.preventDefault(); custTab(/Right|Down/.test(e.code) ? 1 : -1) }
   else if ((e.ctrlKey || e.metaKey) && e.code == 'KeyZ') { e.preventDefault(); custUndo() }
 });
-addEventListener('keydown', e => { if (G.phase == 'menu' && MENU.mode == 'home' && !$('menu').hidden && $('set').hidden && e.code == 'KeyC' && document.activeElement.tagName != 'INPUT') openCust() });
-/* controller extras on the character screen: B goes back, the bumpers change category, the right stick turns your person */
+addEventListener('keydown', e => { if (G.phase == 'menu' && MENU.mode == 'home' && !$('menu').hidden && $('set').hidden && e.code == 'KeyC' && !e.repeat && document.activeElement.tagName != 'INPUT' && navTop()?.screen == $('menu')) openCust() });
+/* controller extras on the character screen: Y picks at random, the right stick turns your person */
 let custPad = [];
 function custPadTick(dt) {
   const g = padOf(); if (!g) return;
@@ -427,8 +427,7 @@ function custPadTick(dt) {
   /* B that just closed the settings over this screen should not also close the screen */
   const setWas = CUST.setOpen; CUST.setOpen = !$('set').hidden || !$('how').hidden || !!DLG.on || CUST.more;
   if (!custOpen()) return;
-  if (P(1) && !setWas) closeCust();
-  if (P(4) && !DLG.on) custTab(-1); if (P(5) && !DLG.on) custTab(1);
+  /* (B, the bumpers and the triggers are the same on every screen: 97b navPad) */
   if (P(3) && !setWas) custAsk('rand');
   const x = g.axes[2] || 0; if (abs(x) > .2) { MENU.spin += x * 2.4 * dt; MENU.spinT = MENU.spin }
 }

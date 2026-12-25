@@ -19,15 +19,16 @@ const BASE_AP = cleanAp({});
 const yourStats = ap => heroStats(ap, kitOfYou(ap)).list.filter(s => !s.in);
 /* the order on the panel: your body, your head, then how you are found. A stat not named here comes last; one that is
    told elsewhere (39-stats 'in') is not shown */
-const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'reach', 'hands', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard'];
+const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'warm', 'reach', 'hands', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard'];
 const STAT_LOWER_BETTER = {noise: 1, seen: 1, heat: 1};
 /* a full bar, for the stats that do not bring their own (39d): fixed, so a bar only ever moves because you changed */
-const STAT_TOP = {speed: 7.5, stamina: 220, noise: 160, seen: 160, heat: 160, hide: 160};
+const STAT_TOP = {speed: 7.5, stamina: 220, noise: 160, seen: 160, heat: 160, hide: 160, warm: 60};
 const statTop = s => s.top || STAT_TOP[s.k] || (s.k == 'guard' ? 60 : 140);
 const statLower = s => !!(s.lo || STAT_LOWER_BETTER[s.k]);
 const statShare = (s, v) => clamp(v / statTop(s), 0, 1);
 /* a stat as it is shown: the number, rounded as it is written, and its unit */
 function statShown(s, v) {
+  if (s.k == 'warm' && round(v) >= WARM_ALL) return {n: WARM_ALL, u: '', t: 'all night'};
   const [x, u] = statVal(s, v), t = statNum(s, x);
   return {n: +t, u, t};
 }
@@ -105,7 +106,7 @@ function statsFit() {
   let most = 0;
   for (const k in STP.now) {
     const s = STP.now[k], [, u] = statVal(s, s.total), big = s.unit == 'm/s' ? '88.8' : '188';
-    most = max(most, em(sans, s.name) + .92 * (em(sans, '+' + (s.unit == 'm/s' ? '8.8' : '88')) + .72) + 1.1 * em(serif, big + u));
+    most = max(most, em(sans, s.name) + .92 * (em(sans, '+' + (s.unit == 'm/s' ? '8.8' : '88')) + .72) + 1.1 * em(serif, s.k == 'warm' ? 'all night' : big + u));
   }
   const cols = max(1, round(W / row.getBoundingClientRect().width));
   const room = (W - (cols - 1) * (parseFloat(getComputedStyle(box).columnGap) || 0)) / cols - parseFloat(rs.paddingLeft) - parseFloat(rs.paddingRight) - parseFloat(rs.marginLeft) - parseFloat(rs.marginRight) - 2 * parseFloat(rs.columnGap) - 6;

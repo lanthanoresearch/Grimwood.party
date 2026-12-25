@@ -11,6 +11,56 @@ const NEWS = [
     'While somebody near you talks, the wind and the music step back a little.',
     'Settings, Audio: sliders for everything, voices, game sounds, the woods and the music. 100% is normal, and one button puts them all back.',
   ]},
+  {id: '2026-12-24zs', date: '2026-12-24', title: 'Summer or winter', items: [
+    'Choose summer or winter when you set up a game. Winter has snow, bare trees and frozen ponds.',
+    'Everyone leaves tracks in the snow. So do you.',
+    'In winter the cold gets into you. In summer you are always warm.',
+    'Nothing tells you how cold you are: watch your breath, your hands and the frost.',
+    'Inside, out of the wind, you stop getting colder. Any fire warms you up, even a torch. A bigger one does it faster.',
+    'Moving keeps the cold off, and jumping on the spot wins a little back.',
+    'New: Warmth. Warm clothes, a heavier body and points in it keep you going longer. Enough of all three and you need no fire.'
+  ]},
+  {id: '2026-12-24zt', date: '2026-12-24', title: 'Make your own fire', items: [
+    'New on the belt: a fire kit, good for three fires. Take a branch in your hand, hold the pick up button, and you have a fire to warm up at and light torches with. More branches keep it burning.',
+    'The monster sees a new fire from far away and comes to look. Light one and be somewhere else.',
+    'Step into a fire and you burn. Lie down and roll to put it out.',
+    'Making a fire can have a key, a controller button or a touch button of its own: Settings, Controls.'
+  ]},
+  {id: '2026-12-24zm', date: '2026-12-24', title: 'The map', items: [
+    'A map of the area to carry: set out with one (Customize), or find one in a house, a cabin, a car or a camp. Use opens it and folds it again.',
+    'It has everything of the night that stays in its place: the tasks, the ways out, the fires, where you set out. What is done is struck through. It never shows where you are: find that out from what stands around you.',
+    'Your phone says which square you are in, like H7. Every map has the same squares: letters along the top, numbers down the side. Alone in the woods you can take it out too.',
+    'The end of a night is the same sheet: black ink on worn old paper, the way everybody went, and an X on a blood stain where somebody died.'
+  ]},
+  {id: '2026-12-24zg', date: '2026-12-24', title: 'Your controls, your way', items: [
+    'On a controller, one button goes from standing to crouching to crawling and back up. One press, one step.',
+    'Settings, Controls: put anything on any key, mouse button, wheel turn or controller button. Everything takes two. Keys you had changed before are still yours.',
+    'Pick a key that is taken and the game asks: trade places, or use it for both. One arrow puts a row back, one button puts everything back.',
+    'Mouse, controller and touch each have their own look speed now, with up and down, aiming, flip, and hold or tap for run, crouch and aim.',
+    'One key does many jobs, like picking up, helping and climbing. Open "Jobs" to see them all, and give any of them a key of its own.',
+    'You can always stop aiming: press Run or Cancel. Opening a menu, falling or being grabbed stops it too, and nothing goes off.',
+    'New to set: lie down at once, ask a teammate, torch lower, talk on a controller, which stick walks, dead zones, trigger point and vibration.',
+    'On a touch screen, tap one button in the editor to change only its size. New extra buttons: lie down, ask, drop your light, and the monster\'s map.',
+    'When a new touch button comes up, or somebody asks you for something, it finds a free place and covers nothing.',
+    'The first window with the controls is short now, and its buttons are always in view.',
+    'The keys for your phone and for talking are in Controls now, with all the others. With an open microphone, the talk key mutes you.'
+  ]},
+  {id: '2026-12-24zk', date: '2026-12-24', title: 'Your phone, your way', items: [
+    'Play sideways and it stays sideways: through the sunset, dying, the results, the lobby and the next night, and next time too. Turn your phone upright and it remembers that instead. Settings, Display has the choice.',
+    'Touch buttons no longer land on each other: whatever you switch on finds its own free place, at every size, upright and sideways, left- and right-handed. The words on the screen keep clear of them too.',
+    'The pick up button no longer jumps onto its neighbour when there is something to take.',
+    'Move your buttons: upright and sideways each keep their own places, for people and for the monster, and one never lands on another.',
+    'New, if you want it: the More button. Pick up to four calm buttons (goggles, view, drop, chat...) and tap once to see them. Settings, Controls, Touch.',
+    'Every key and controller button is picked in Settings, Controls, the talk and phone keys too, and every controller button can be changed now. A taken one trades places and tells you.',
+    'No chat or voice button over the opening film or the end of a night.'
+  ]},
+  {id: '2026-12-24zj', date: '2026-12-24', title: 'Play it with anything', items: [
+    'Every screen works with a controller, or with only a keyboard. A frame shows where you are, and the buttons you need stand at the bottom of the screen.',
+    'Write names, game codes and messages with a controller: a small keyboard comes up.',
+    'With a controller you write messages on the keys of your phone in the night, and you can walk and look around while it is out. The ready-made messages are gone.',
+    'No mouse? The arrow keys look around, / uses what is in your hands and the right Shift aims.',
+    'One account plays one night at a time: start on another device and this one tells you, with a button to take the night back.'
+  ]},
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
     'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
     'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',
