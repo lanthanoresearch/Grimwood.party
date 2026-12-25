@@ -35,4 +35,4 @@ function dlgClose(silent) {
 }
 const dlgCancel = () => { if (DLG.on && !(DLG.on.o.back && DLG.on.o.back())) { DLG.on.cancelled = 1; dlgClose() } };
 $('dlg').addEventListener('pointerdown', e => { if (e.target == $('dlg')) (DLG.on && DLG.on.o.outside || dlgCancel)() });
-addEventListener('keydown', e => { if (DLG.on && e.code == 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); dlgCancel() } }, true);
+addEventListener('keydown', e => { if (DLG.on && e.code == 'Escape' && !document.querySelector('.navpick')/* a list over it: 97c */) { e.preventDefault(); e.stopImmediatePropagation(); dlgCancel() } }, true);

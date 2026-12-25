@@ -89,20 +89,25 @@ async function hands() {
     await E(`window.__me=G.me;respawnH(G.me);0`).catch(e => ok(false, 'respawn: ' + e.message)); await E(`__home=[...G.me.pos];0`);
     await still('dead crouched, back as somebody who stands (Hunt, the public game)');
   });
+  const btn = async a => +(await E(`bindsOf('pad','${a}')[0]`)).slice(1);
   await test('taps', async () => {
-    /* hold to crouch (a keyboard, a controller): one quick tap of crouch, and a jump much later */
-    const tap = async i => { await E(`__pads=[pad({b:[${i}]})];padPoll(.03);__pads=[pad()];0`); await E(`padPoll(.03);0`) };
-    await E(`__pads=[pad()];setDev('pad',1);0`); const M = await J('padMap()');
-    await tap(M.crouch); await does(1); await still('controller: one quick tap of crouch, a second later he stands');
-    await E(`window.__up=0;0`); await tap(M.jump); await does(1.2); await still('controller: then a jump: he does not lie down');
+    /* a controller (owner message 284): every press of crouch is one step, and nothing else takes a step */
+    const tap = async a => { const i = await btn(a); await E(`__pads=[pad({b:[${i}]})];padPoll(.03);__pads=[pad()];0`); await E(`padPoll(.03);0`) };
+    await E(`__pads=[pad()];setDev('pad',1);0`);
+    await tap('crouch'); await does(1); await still('controller: one press of crouch, a second later he is crouched, no more', {c: 1});
+    await tap('jump'); await does(1.2); await still('controller: then a jump: he stands, and does not lie down');
+    /* keys, crouch on hold: one quick tap, and a jump much later */
+    await fresh('kb'); const key = (a, on) => E(`bindTok('kb',bindsOf('kb','${a}')[0],${on});0`), tapK = async a => { await key(a, 1); await key(a, 0) };
+    await tapK('crouch'); await does(1); await still('keys: one quick tap of crouch on hold, a second later he stands'); await tapK('jump'); await does(1.2); await still('keys: then a jump: he does not lie down');
+    await key('fwd', 1); await key('crouch', 1); await does(.6); await E(`dispatchEvent(new Event('blur'));0`); await still('keys: walking crouched as the page lost the focus: he stands');
   }, 'pad');
 
   /* ---- a controller ---- */
   await test('padhold', async () => {
-    const M = await J('padMap()'), hold = (...b) => E(`__pads=[pad({b:[${b}],ax:[0,-1,0,0]})];for(let i=0;i<20;i++){T0+=.033;padPoll(.033);logic(.033)}0`), rest = `__pads=[pad()];`;
+    const hold = (...b) => E(`__pads=[pad({b:[${b}],ax:[0,-1,0,0]})];for(let i=0;i<20;i++){T0+=.033;padPoll(.033);logic(.033)}0`), run = await btn('run');
     await E(`setDev('pad',1);0`);
-    await hold(M.run, M.crouch); await down(1, 600, 120); await does(.2); await E(`${rest}0`); await does(.2); await up(1); await still('controller: run and crouch held while a finger touches the screen, then let go: he stands');
-    await fresh('pad'); await hold(M.crouch); await E(`__pads=[];dispatchEvent(new Event('gamepaddisconnected'));0`); await still('controller: unplugged with crouch held: he stands');
+    await hold(run); await down(1, 600, 120); await does(.2); await E(`__pads=[pad()];0`); await does(.2); await up(1); await still('controller: running while a finger touches the screen, then let go: he stands');
+    await fresh('pad'); await hold(run); await E(`__pads=[];dispatchEvent(new Event('gamepaddisconnected'));0`); await still('controller: unplugged while running: he stands');
   }, 'pad');
 
   /* ---- the next night (last: it builds one) ---- */
@@ -110,7 +115,7 @@ async function hands() {
     await stick(1); await press(2, 'run'); await does(.6);
     await E(`IN.st=1;G.setup.mid+='x';startMatch(G.setup);0`); await up(2); await up(1); await E(`G.ct=CUTL;T0+=.05;logic(.05);if(!$('how').hidden)$('hwS').click();for(const m of monsters()){m.ai=null;m.pos=[170,terrainH(170,0),0]}__home=[...G.me.pos];0`);
     await still('touch: the next night begins with a thumb on the stick, on run, and a crouch from before: he stands');
-    await E(`S.crouchToggle=false;IN.st=1;startMatch(G.setup);G.ct=CUTL;T0+=.05;logic(.05);for(const m of monsters()){m.ai=null;m.pos=[170,terrainH(170,0),0]}0`); await still('hold to crouch: a new night after an odd number of taps does not begin lying down'); await E(`delete S.crouchToggle;0`);
+    await E(`for(const d of ['kb','pad','touch'])ctlSet('crouch',d,false);IN.st=1;startMatch(G.setup);G.ct=CUTL;T0+=.05;logic(.05);for(const m of monsters()){m.ai=null;m.pos=[170,terrainH(170,0),0]}0`); await still('hold to crouch: a new night after an odd number of taps does not begin lying down'); await E(`for(const d of ['kb','pad','touch'])ctlSet('crouch',d,null);0`);
   });
   await g.close();
 }
@@ -126,7 +131,7 @@ async function net() {
     const Q = {n, g, E, J: s => JSON.parse(E(`JSON.stringify(${s})??'null'`)), on: 1, hid: 0};
     E(`{const d0=document;globalThis.document=new Proxy(d0,{get:(t,k)=>k=='hidden'?!!window.__hid:d0[k]})}performance.now=()=>globalThis.__vt();0`);
     E('globalThis').__vt = () => vt.t; E('globalThis').__tx = m => { if (Q.on) bus.push([Q, JSON.parse(JSON.stringify(m))]) };
-    E(`toMenu();Net.tr=m=>__tx(m);Net.kind='tabs';Net.id='p${P.length + 1}';ME.name='${n}';S.tut=1;S.crouchToggle=true;0`); P.push(Q);
+    E(`toMenu();Net.tr=m=>__tx(m);Net.kind='tabs';Net.id='p${P.length + 1}';ME.name='${n}';S.tut=1;for(const d of ['kb','pad','touch'])ctlSet('crouch',d,true);0`); P.push(Q);
   }
   const [A, B, C] = P, HOST_ONLY = ['s', 'go', 'ok', 'resume', 'add', 'hold', 'hello', 'taken', 'bk'];
   const deliver = () => { while (bus.length) { const [f, m] = bus.shift(); if (HOST_ONLY.includes(m.t) && f !== host) continue; for (const q of P) if (q !== f && q.on) { q.E('globalThis').__m = m; q.E(`Net.rx(__m)`) } } };

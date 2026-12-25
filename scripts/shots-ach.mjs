@@ -101,9 +101,9 @@ for (const sz of SIZES) {
     ok(await E(`document.activeElement==$('achF').children[2]`), sz + ' arrows step along the filter');
     await p.keyboard.press('Enter'); await sleep(80);
     ok(await E(`ACHP.f=='todo'&&!$('achL').querySelector('.acht.on')`), sz + ' Enter picks Not yet');
-    await E(`$('achCats').querySelector('[data-v=all]').focus();for(let i=0;i<4;i++)padNav(0,-1);0`);
+    await E(`$('achCats').querySelector('[data-v=all]').focus();for(let i=0;i<4;i++)navGo(0,-1);0`);
     ok(await E(`$('ach').contains(document.activeElement)`), sz + ' the D-pad stays inside the page');
-    await E(`$('achF').children[0].focus();padNav(1,0);0`);
+    await E(`$('achF').children[0].focus();navGo(1,0);0`);
     ok(await E(`document.activeElement==$('achF').children[1]`), sz + ' the D-pad steps along the filter');
     await E(`document.activeElement.click();0`); await sleep(60);
     ok(await E(`ACHP.f=='done'`), sz + ' A picks Done');

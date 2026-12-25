@@ -326,7 +326,7 @@ if (window.ResizeObserver) { const o = new ResizeObserver(() => { if (!EN.R || !
   E.addEventListener('pointermove', e => {
     if (ENZ.p.size) { endMapMove(e); return }
     const two = orbPinch.move(e), d = EN.drag; if (!d || e.pointerId != d.id) return; const n = performance.now(), dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY;
-    if (two || EN.mode != 'look') return; const s = .0058 * S.sens; orbTurn(-dx * s, -dy * s * (S.inv ? -1 : 1), max(.008, (n - d.t) / 1000)); d.t = n;
+    if (two || EN.mode != 'look') return; const [u, v] = lookBy(e.pointerType == 'mouse' ? 'kb' : 'touch').map(k => k * .0058); orbTurn(-dx * u, -dy * v, max(.008, (n - d.t) / 1000)); d.t = n;
   });
   const up = e => { endMapUp(e); orbPinch.up(e); if (EN.drag && e.pointerId == EN.drag.id) { if (performance.now() - EN.drag.t > 90) OC.vy = OC.vp = 0; EN.drag = null; OC.hold = 0 } };
   E.addEventListener('pointerup', up); E.addEventListener('pointercancel', up);
@@ -338,7 +338,7 @@ const endLooking = () => G.phase == 'res' && !$('end').hidden && (EN.mode == 'lo
 const endFree_ = () => !DLG.on && ['fr', 'set', 'ach', 'news', 'more', 'how', 'adv', 'chP'].every(i => !$(i) || $(i).hidden);
 addEventListener('keydown', e => {
   if (!endLooking() || !endFree_() || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
-  const c = e.code, n = c == 'ArrowRight' || c == S.keys.right ? 1 : c == 'ArrowLeft' || c == S.keys.left ? -1 : 0, z = c == 'ArrowUp' || c == S.keys.fwd ? .86 : c == 'ArrowDown' || c == S.keys.back ? 1.16 : 0;
+  const c = e.code, n = c == 'ArrowRight' || bindHas('kb', 'right', c) ? 1 : c == 'ArrowLeft' || bindHas('kb', 'left', c) ? -1 : 0, z = c == 'ArrowUp' || bindHas('kb', 'fwd', c) ? .86 : c == 'ArrowDown' || bindHas('kb', 'back', c) ? 1.16 : 0;
   if (n) { if (!e.repeat) endStep(n) } else if (z) orbZoom(z); else if (c == 'Escape' || c == 'Backspace' || c == 'KeyM') endUp(); else return;
   e.preventDefault(); e.stopImmediatePropagation();
 }, true);
@@ -348,7 +348,7 @@ function endBack() { if (!endLooking() || !endFree_()) return false; endUp(); re
 function endPad(B, was, g, a, b, dt) {
   if (!endLooking() || !endFree_()) return false;
   const P = i => B[i] && !was[i], T = i => g.buttons[i] ? max(g.buttons[i].value || 0, g.buttons[i].pressed ? 1 : 0) : 0, c = v => v * (.35 + .65 * abs(v));
-  if (b[0] || b[1]) orbTurn(-c(b[0]) * 3 * dt * S.sens, -c(b[1]) * 2.1 * dt * S.sens * (S.inv ? -1 : 1), dt);
+  if (b[0] || b[1]) { const [u, v] = lookBy('pad'); orbTurn(-c(b[0]) * 3 * dt * u, -c(b[1]) * 2.1 * dt * v, dt) }
   const z = T(7) - T(6); if (abs(z) > .08) orbZoom(exp(-z * 1.6 * dt));
   if (P(5) || P(15)) endStep(1); else if (P(4) || P(14)) endStep(-1); else if (P(1)) endUp(); else if (P(3) && !$('enW').disabled) $('enW').click();
   return true;

@@ -224,7 +224,7 @@ function portStage(box, ap, o) {
   box._arrow = x => { S.turn(x * .4); return true };
   box.onkeydown = e => {
     if (e.key == 'ArrowLeft' || e.key == 'ArrowRight') { e.preventDefault(); S.turn(e.key == 'ArrowLeft' ? -.4 : .4) }
-    else if ((e.key == 'ArrowUp' || e.key == 'ArrowDown') && typeof padNav == 'function') { e.preventDefault(); padNav(0, e.key == 'ArrowUp' ? -1 : 1) }
+    else if ((e.key == 'ArrowUp' || e.key == 'ArrowDown')) { e.preventDefault(); navGo(0, e.key == 'ArrowUp' ? -1 : 1) }
   };
   box.tabIndex = 0; box.dataset.arrows = ''; box.setAttribute('role', 'img');
   /* the first picture once the box has its size (fonts and layout settle first) */

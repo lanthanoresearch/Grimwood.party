@@ -6,6 +6,35 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24zg', date: '2026-12-24', title: 'Your controls, your way', items: [
+    'On a controller, one button goes from standing to crouching to crawling and back up. One press, one step.',
+    'Settings, Controls: put anything on any key, mouse button, wheel turn or controller button. Everything takes two. Keys you had changed before are still yours.',
+    'Pick a key that is taken and the game asks: trade places, or use it for both. One arrow puts a row back, one button puts everything back.',
+    'Mouse, controller and touch each have their own look speed now, with up and down, aiming, flip, and hold or tap for run, crouch and aim.',
+    'One key does many jobs, like picking up, helping and climbing. Open "Jobs" to see them all, and give any of them a key of its own.',
+    'You can always stop aiming: press Run or Cancel. Opening a menu, falling or being grabbed stops it too, and nothing goes off.',
+    'New to set: lie down at once, ask a teammate, torch lower, talk on a controller, which stick walks, dead zones, trigger point and vibration.',
+    'On a touch screen, tap one button in the editor to change only its size. New extra buttons: lie down, ask, drop your light, and the monster\'s map.',
+    'When a new touch button comes up, or somebody asks you for something, it finds a free place and covers nothing.',
+    'The first window with the controls is short now, and its buttons are always in view.',
+    'The keys for your phone and for talking are in Controls now, with all the others. With an open microphone, the talk key mutes you.'
+  ]},
+  {id: '2026-12-24zk', date: '2026-12-24', title: 'Your phone, your way', items: [
+    'Play sideways and it stays sideways: through the sunset, dying, the results, the lobby and the next night, and next time too. Turn your phone upright and it remembers that instead. Settings, Display has the choice.',
+    'Touch buttons no longer land on each other: whatever you switch on finds its own free place, at every size, upright and sideways, left- and right-handed. The words on the screen keep clear of them too.',
+    'The pick up button no longer jumps onto its neighbour when there is something to take.',
+    'Move your buttons: upright and sideways each keep their own places, for people and for the monster, and one never lands on another.',
+    'New, if you want it: the More button. Pick up to four calm buttons (goggles, view, drop, chat...) and tap once to see them. Settings, Controls, Touch.',
+    'Every key and controller button is picked in Settings, Controls, the talk and phone keys too, and every controller button can be changed now. A taken one trades places and tells you.',
+    'No chat or voice button over the opening film or the end of a night.'
+  ]},
+  {id: '2026-12-24zj', date: '2026-12-24', title: 'Play it with anything', items: [
+    'Every screen works with a controller, or with only a keyboard. A frame shows where you are, and the buttons you need stand at the bottom of the screen.',
+    'Write names, game codes and messages with a controller: a small keyboard comes up.',
+    'With a controller you write messages on the keys of your phone in the night, and you can walk and look around while it is out. The ready-made messages are gone.',
+    'No mouse? The arrow keys look around, / uses what is in your hands and the right Shift aims.',
+    'One account plays one night at a time: start on another device and this one tells you, with a button to take the night back.'
+  ]},
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
     'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
     'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',

@@ -268,6 +268,18 @@ try {
   a5.ws.close(); await sleep(150); const a6 = await device('a6', 'Ada', a.tok);
   ok(!(await waitPush('dave', 1200)), 'and nothing when she reloads the game a moment later');
   a6.ws.close(); await sleep(200);
+  /* ---- one night at a time (owner msg 149): the newest device plays, the other is told, and can take it back ---- */
+  {
+    const n1 = await device('n1', 'Nora'), n2 = await device('n2', 'Nora', n1.tok), other = m => m.op == 'play' && m.other;
+    const told = (x, ms = 1500) => x.wait('acct', other, ms).catch(() => null), quiet = async (x, ms = 500) => { await sleep(ms); return !x.got.some(m => m.t == 'acct' && other(m)) };
+    n1.send('acct', {op: 'play', tok: n1.tok, on: 1}); ok(await quiet(n1) && await quiet(n2, 0), 'a night on one device: nobody is told anything');
+    n2.send('acct', {op: 'play', tok: n1.tok, on: 1}); ok(!!(await told(n1)) && await quiet(n2), 'a night on a second device: the first is told, the newest plays on');
+    n1.send('acct', {op: 'play', tok: n1.tok, on: 1}); ok(!!(await told(n2)) && await quiet(n1), 'taking it back: now the second one is told');
+    const n3 = await device('n1', 'Nora', n1.tok); n3.send('acct', {op: 'play', tok: n1.tok, on: 1, again: 1}); ok(await quiet(n3) && await quiet(n1, 0), 'the same page with a new connection is not another device');
+    n1.ws.close(); await sleep(200); n2.send('acct', {op: 'play', tok: n1.tok, on: 1, again: 1}); ok(!!(await told(n2)) && await quiet(n3), 'a lost connection that comes back never takes the night from the one playing');
+    n3.send('acct', {op: 'play', tok: n1.tok, on: 0}); await sleep(100); n2.send('acct', {op: 'play', tok: n1.tok, on: 1}); ok(await quiet(n2) && await quiet(n3, 0), 'that night over: the other device plays, and nobody is asked');
+    n2.ws.close(); n3.ws.close(); await sleep(200);
+  }
   /* remove */
   b.fr('rm', {id: c.me.id}); ok(!!(await c.wait('fr', m => m.op == 'gone' && m.id == b.me.id)), 'Bram removes Cleo: she hears it');
 } catch (e) { console.error(e); fails++ }

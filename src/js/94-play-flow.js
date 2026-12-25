@@ -84,7 +84,7 @@ function playView(v) {
   if (v == 'open') { listAsk(); playView.t = setInterval(() => { if (!$('play').hidden && pView == 'open') listAsk(); else clearInterval(playView.t) }, 6000) }
   if (v == 'join') { joinMsg(''); setTimeout(() => $('codeIn').focus(), 30) }
   netUI();
-  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : v == 'go' ? 'pGo' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : 'input,button.og,button');
+  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : v == 'go' ? 'pGo' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : v == 'open' ? '#olist button,#bOCreate' : 'input,button.og,button');
   if (f && DEV != 'touch' && v != 'join') f.focus();
 }
 function openPlay() { audioInit(); show('play'); netUI(); playView('choose'); $('bBack2').hidden = !resumable(); if (!$('bBack2').hidden && DEV != 'touch') $('bBack2').focus() }
@@ -1080,7 +1080,7 @@ function openAdv(at) {
   const from = at && document.activeElement, s = at && $(at); $('adv').hidden = false; openAdv.from = from && $('hostOnly').contains(from) ? from : null;
   $('advO').scrollTop = 0; for (const x of $('advO').querySelectorAll('.here')) x.classList.remove('here');
   if (s) { s.scrollIntoView({block: 'start'}); s.classList.add('here') }
-  if (DEV != 'touch') setTimeout(() => (s && s.querySelector('button[aria-pressed=true],button') || $('bAdvX')).focus({preventScroll: true}), 30);
+  if (DEV != 'touch') setTimeout(() => (s && s.querySelector('button[aria-pressed=true],button') || NV.mode && navList($('advO')).find(e => e.getAttribute('aria-pressed') == 'true') || $('bAdvX')).focus({preventScroll: true}), 30);
 }
 function closeAdv() { $('adv').hidden = true; if (DEV != 'touch' && !$('lobby').hidden) (openAdv.from || $('bAdv')).focus({preventScroll: true}) }
 $('bAdv').onclick = () => openAdv();
