@@ -14,7 +14,7 @@ const STAT_DEF=[
  {k:'sight',name:'Eyesight',unit:'%',feat:'ey',fmt:0,in:'night'},
  {k:'footing',name:'Footing',unit:'%',feat:'ft',fmt:0},
  /* how long you stand still out in a winter night until you are chilled through (39w, 55e) */
- {k:'warm',name:'Winter warmth',unit:'min',feat:'wm',fmt:0},
+ {k:'warm',name:'Winter warmth',unit:'min',feat:null,fmt:0},
  /* Wits: how far off you hear the creature, how steady you stay when scared, how quick your hands are at careful work */
  {k:'hearing',name:'Hearing',unit:'%',feat:null,fmt:0},
  {k:'calm',name:'Nerve',unit:'%',feat:null,fmt:0},

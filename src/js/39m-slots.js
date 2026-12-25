@@ -11,18 +11,18 @@
    Only the host decides (hunterStep); the wire carries hp (e.hip) and wt beside what it always did (70-net). */
 const BELT_N = 5;
 /* what goes across the back, and what hangs in a loop of the belt. Two rifles are never carried (GUN1) */
-const LONGT = {shotgun: 1, axe: 1, fork: 1, spear: 1, bar: 1, bat: 1, machete: 1, lmg: 1}, SMALLT = {revolver: 1, knife: 1, flash: 1, decoy: 1}, GUN1 = {shotgun: 1, lmg: 1};
+const LONGT = {shotgun: 1, axe: 1, fork: 1, spear: 1, bar: 1, bat: 1, machete: 1, lmg: 1}, SMALLT = {revolver: 1, knife: 1, flash: 1, decoy: 1, map: 1}, GUN1 = {shotgun: 1, lmg: 1};
 /* a stick or a stone: no weapon to keep a place for. Picked up beside a main weapon it is for the moment (.o), and that hangs meanwhile; with
    nothing better it is what they have, and waits like one while something off the belt is out */
 const JUNKT = {stick: 1, rock: 1};
 /* the things to pull out, in the order they are always shown. On the wire (I.sh) a number: 1 is a plain press of Belt, 2 the first of these */
-const OUTK = ['revolver', 'flash', 'flaregun', 'knife', 'decoy', 'flare'];
+const OUTK = ['revolver', 'flash', 'flaregun', 'knife', 'decoy', 'flare', 'map'];
 const beltCode = k => OUTK.indexOf(k) + 2;
 const hipOf = e => e.hip || (e.hip = []);
 const hipAt = (e, k) => hipOf(e).findIndex(t => t.k == k);
 /* how many loops are taken */
 function loopsOf(e) {
-  const p = pkOf(e); return (p.med > 0) + (p.tq > 0) + fgHas(e) + (hfN(e) > 0) + hipOf(e).length + (e.tool && e.tool.o && SMALLT[e.tool.k] ? 1 : 0) + (e.lt && e.lt.o ? 1 : 0);
+  const p = pkOf(e); return (p.med > 0) + (p.tq > 0) + (p.fkit > 0) + fgHas(e) + (hfN(e) > 0) + hipOf(e).length + (e.tool && e.tool.o && SMALLT[e.tool.k] ? 1 : 0) + (e.lt && e.lt.o ? 1 : 0);
 }
 /* the main weapon, in the hands or waiting; a stick or a stone is none, and nor is what came off the belt */
 const mainOf = e => [e.wt, e.tool].find(t => t && !t.o && !JUNKT[t.k]) || null;
@@ -204,7 +204,7 @@ function takePlan(e, it) {
   if (k == 'flare') return !(it.fuel > 0) || hfN(e) >= HFL.max ? null : belt(hfN(e) > 0);
   if (k == 'flaregun') return fgHas(e) ? it.ammo > 0 && fgN(e) < FLG.max ? {to: 'load', out: []} : null : belt(0);
   const w = whereIs(e, GUN1[k] ? GUN1 : k), mine = w == null ? null : atPlace(e, w);
-  if (k == 'decoy') return mine ? null : belt(0);
+  if (k == 'decoy' || k == 'map') return mine ? null : belt(0);
   if (k == 'flash') {
     if (mine) return it.fuel > (mine.fuel ?? 0) + 30 ? {to: w, out: [w], same: 1} : null;
     /* a free hand takes it, and it is light at once; else it goes to its loop */

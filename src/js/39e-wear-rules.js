@@ -66,6 +66,7 @@ function apNow(a) {
   if (old) o.pg = gun ? 1 : 0;
   if (st == 5 || st == 6) { if (!(old && gun)) o.hp = st - 4; o.pg = 1; o.st = 0 }
   if (hp == 3 || st == 7) { if (!n('bo')) o.bo = 3; if (st == 7) o.st = 0 }
+  if (st == 15) { if (!n('bo')) o.bo = 4; o.st = 1 }   // (a map that was carried in the hands now hangs on the belt)
   if (hp == 3) { o.hp = 1; o.pg = 0 }
   else if (!(st == 5 || st == 6)) o.hp = max(1, hp);
   return o;

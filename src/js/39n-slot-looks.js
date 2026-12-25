@@ -13,10 +13,12 @@ const HANGS = {
   tq: {a: -28, y: .985, g: [1, 0, 0], out: .016, m: 'tqr', at: [0, 0, 0]},
   decoy: {a: -56, y: .985, g: [0, 1, 0], out: .034, m: 'decoy', at: [0, 0, 0]},
   ammo: {a: 48, y: .985, g: [1, 0, 0], out: .026, m: 'rounds', at: [0, 0, 0]},
+  map: {a: 8, y: .985, g: [0, 1, 0], out: .018, m: 'map', at: [0, 0, 0]},
+  fkit: {a: 20, y: .985, g: [0, 1, 0], out: .030, m: 'fkit', at: [0, 0, 0]},
 };
 /* the hips at the belt as they are drawn, every 15 degrees from the belly to the back (measured: scripts/shots-slots.mjs says when a
    thing goes into them), and the back; HIPOL, BACKOL: what each coat adds */
-const HIPR = [.150, .152, .162, .180, .195, .201, .194, .180, .162, .140, .115, .105, .102], HIPOL = [0, 0, .010, .008, .008, .010, 0, .012], BACKZ = .100, BACKOL = [0, .088, .026, .014, .014, .015, .088, .012];
+const HIPR = [.150, .152, .162, .180, .195, .201, .194, .180, .162, .140, .115, .105, .102], HIPOL = [0, 0, .010, .008, .008, .010, 0, .012, .014], BACKZ = .100, BACKOL = [0, .088, .026, .014, .014, .015, .088, .012, .030];
 const buildOf = ap => morphOf(ap)[1] || 0;
 const hipR = (a, b, ol) => { const q = min(11.99, abs(wrapA(a)) / PI * 12), i = floor(q); return lerp(HIPR[i], HIPR[i + 1], q - i) + HIPOL[ol] + (b > 0 ? b * (.066 + .02 * cos(a)) : b * .028) };
 /* a thing on bone b: p and g on the resting body, up the way its own top looks */
@@ -37,6 +39,7 @@ function beltProps(e, P, props) {
   const w = waitsOn(e); if (w && SMALLT[w.k]) hang(w.k);
   if (fgHas(e)) { hang('flaregun', {m: 'fholster', s: .92}); if (!(e.fh && e.fh.k == 'flaregun')) { hang('flaregun', {s: .92}); if (fgN(e)) hang('flaregun', {m: 'fgs' + min(3, fgN(e)), s: .92}) } }
   for (let i = 0; i < min(3, hfN(e)); i++) hang('flare', {da: i * 13, s: .9});
+  if (p.fkit > 0) hang('fkit', {s: .82});
   if (p.med > 0) hang('med', {s: .8});
   if (pkTq(e) > 0) hang('tq', {s: .9});
   if (p.rv > 0 || p.sg > 0) hang('ammo', {m: p.sg > 0 ? 'shells' : 'rounds', s: .9});

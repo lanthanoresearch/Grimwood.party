@@ -27,6 +27,8 @@ const WEAR = {
     {see: .97, col: 1, heat: [1, .55, .72], spd: .965, claw: .12, cover: 1},
     {see: .9, heat: [.78, .26, .56], spd: .955, noise: .22, claw: .03, cover: 1},
     {see: 1.45, heat: [1, .97, 1], claw: .04, cover: 1},
+    /* Giant coat: the warmest thing to wear, and it traps a little of your heat in (never as well as the thermal cloak) */
+    {see: .96, col: 1, heat: [1, .82, .9], spd: .95, noise: .05, claw: .15, cover: 1},
   ],
   /* None, Beanie, Cap, Hood, Wide brim, Trapper hat, Hard hat, Bucket hat, Cap backwards */
   hat: [
@@ -126,7 +128,7 @@ const seeOf = e => e.mon || !e.ap ? 1 : wearOf(apOn(e)).see * bodyMul(e.ap).seen
 function giveStartKit(e, opt) {
   const o = opt || (G.setup && G.setup.opt) || {}, A = e.ap = wornAp(e.ap, o), k = START_KIT[A.st | 0] || 'torch';
   const id = 40000 + e.id * 4;
-  e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0}; e.rl = 0; e.back = e.wt = null; e.hip = [];
+  e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0, fkit: 0}; e.rl = 0; e.back = e.wt = null; e.hip = [];
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 0};
   else if (k == 'flashlight') e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
   else if (k != 'none' && k != 'decoy') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
@@ -135,6 +137,7 @@ function giveStartKit(e, opt) {
   /* some AI people carry a fire kit of their own (54d) */ if (!so && e.ai && !e.human && hsh(e.id, SEED & 1023, 61) < .2) e.pk.fkit = MKF.kit;
   flareKit(e, o);   // 54c
   if (A.bo == 3 || k == 'decoy') e.hip.push({id: 46000 + e.id, k: 'decoy'});
+  if (A.bo == 4) e.hip.push({id: 46100 + e.id, k: 'map'});
   refreshHold(e);
 }
 /* what is on the belt or in a pouch, by APN.so */

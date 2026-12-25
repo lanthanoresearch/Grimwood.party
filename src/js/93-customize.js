@@ -27,7 +27,7 @@ const LOOK_FALLBACK = [
   {k: 'bc', name: 'Scarf and bandana colour', group: 'mask', type: 'colour', opts: CLOTH, cam: 'face'},
   {k: 'top', name: 'Shirt', group: 'top', type: 'gear', opts: APN.top, cam: 'body'},
   {k: 'c1', name: 'Shirt colour', group: 'top', type: 'colour', opts: CLOTH, cam: 'body'},
-  {k: 'ol', name: 'Over your shirt', group: 'top', type: 'gear', opts: APN.ol, list: [0, 1, 4, 3, 5, 7, 2, 6], cam: 'body'},
+  {k: 'ol', name: 'Over your shirt', group: 'top', type: 'gear', opts: APN.ol, list: [0, 1, 4, 3, 5, 8, 7, 2, 6], cam: 'body'},
   {k: 'oc', name: 'Its colour', group: 'top', type: 'colour', opts: OUTC, names: OUTCN, cam: 'body', when: ap => !!(WEAR.ol[ap.ol] || {}).col},
   {k: 'pc', name: 'Trousers', group: 'legs', type: 'colour', opts: TROU, cam: 'feet'},
   {k: 'gl', name: 'Gloves', group: 'hands', type: 'gear', opts: APN.gl},
@@ -36,12 +36,12 @@ const LOOK_FALLBACK = [
   {k: 'pg', name: 'You start with', group: 'held', type: 'pref', opts: APN.pg, cam: 'hands'},
   {k: 'hp', name: 'Your gun', group: 'held', type: 'gear', opts: APN.hp, list: [1, 2], cam: 'hands'},
   {k: 'st', name: 'Something else', group: 'held', type: 'gear', opts: APN.st, list: [1, 0, 4, 2, 3, 8, 9, 10, 11, 12, 13, 14], cam: 'hands'},
-  {k: 'so', name: 'For when you are hurt', group: 'belt', type: 'gear', opts: APN.so, cam: 'belt'},
+  {k: 'so', name: 'For when you need it', group: 'belt', type: 'gear', opts: APN.so, cam: 'belt'},
   {k: 'bo', name: 'To pull out', group: 'belt', type: 'gear', opts: APN.bo, cam: 'belt'},
 ];
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
 /* the kinds: the name on its button, and in a sentence ("Randomize your hat?") */
-const CTABS = [['body', 'Body', 'body'], ['points', 'Points', 'points'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Top', 'shirt and coat'],
+const CTABS = [['body', 'Body', 'body'], ['points', 'Points', 'points'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Clothing', 'shirt and coat'],
   ['hands', 'Hands', 'gloves'], ['legs', 'Legs', 'trousers'], ['feet', 'Feet', 'shoes'], ['held', 'In your hands', 'things in hand'], ['belt', 'Belt', 'belt']];
 const TAB_CAM = {body: 'body', points: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
 const TAB_IC = {
@@ -389,7 +389,7 @@ const KIT_IC = {
 function featsUI(d) {
   const rows = FEAT.map(([k, n]) => {
     const r = el('div', 'feat'); r.dataset.k = k;
-    const t = el('div', 'fn'); t.append(el('b', null, n)); if (k == 'wm') t.append(el('small', null, 'only in winter'));
+    const t = el('div', 'fn'); t.append(el('b', null, n));
     const pts = el('div', 'pips'); for (let i = 0; i < 5; i++) pts.append(el('i'));
     const v = el('span', 'fv');
     const mk = (s, lab) => { const b = el('button', 'fb', s); b.setAttribute('aria-label', lab + ' ' + n); b.onclick = () => bump(k, lab == 'More' ? 1 : -1); return b };

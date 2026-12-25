@@ -34,6 +34,7 @@ const NEWS = [
     'Points have a page of their own, right next to Body.',
     'Setting up a game: people start with anything they picked, with no guns, or with nothing at all. Clothes always stay on.',
     'The Gatling gun has its own row: off, very rare, rare, often or always.'
+  ]},
   {id: '2026-12-24zm', date: '2026-12-24', title: 'The map', items: [
     'A map of the area to carry: set out with one (Customize), or find one in a house, a cabin, a car or a camp. Use opens it and folds it again.',
     'It has everything of the night that stays in its place: the tasks, the ways out, the fires, where you set out. What is done is struck through. It never shows where you are: find that out from what stands around you.',
