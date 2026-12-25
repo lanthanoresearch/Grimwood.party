@@ -22,7 +22,8 @@ const NEWS = [
     'Running downhill you get faster and faster. When your arms fly out and the view rocks, slow down, or you go head over heels.',
     'Running along the side of a hill is where you can turn an ankle, but only with poor footing. Uphill is just slower.',
     'People trip much less often, and with points in footing almost never. Whoever does trip falls flat on their face instead of flying through the air.',
-    'Nobody gets cold or freezes to death any more. The cold comes back with the winter woods, and only there.'
+    'Nobody gets cold or freezes to death any more. The cold comes back with the winter woods, and only there.',
+    'On a phone, a finger that is off the screen no longer keeps you walking or crouching.'
   ]},
   {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [
     'Bodies are real things now: you step up on them and over them, one that is struck moves and bleeds, and if you run into one you can trip.',
@@ -38,6 +39,18 @@ const NEWS = [
     'The map after a night is simpler: the ways people went and an X where somebody died. No monster, nobody who lived, nothing to press. Pick a name in the list to light up their way.',
     'Your person looks as good on the main menu, the character screen and profiles as in the woods: no hands or legs through coats and cloaks, however you turn them.',
     'The page with more games looks like the other pages now.'
+  ]},
+  {id: '2026-12-24zo', date: '2026-12-24', title: 'Seen again', items: [
+    'The public game never keeps you dead: in every mode you are back after a few seconds, for as long as it goes on. You can come in almost until the end.',
+    'Two people who join at the same moment no longer share one body, where one of them moved the other.',
+    'Whoever left the public game can go straight back in.',
+    'On the monster\'s radar, circles that overlap are one shape with one outline. Somebody running inside it does not show until they come out.',
+    'The chat box is empty again as soon as you send or close it.',
+    'Playing with others, nobody turns invisible any more when they carry a gun on their back.',
+    'You no longer lie down by yourself after a jump or when the next night starts.',
+    'Coming back after you died, you no longer walk off by yourself, and a worn controller stick does not walk you.',
+    'Nobody freezes to death any more. The cold comes back with a real winter.',
+    'The map at the end of the night shows the ground again instead of black.'
   ]},
   {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
     'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',

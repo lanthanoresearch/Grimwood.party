@@ -13,8 +13,8 @@ function groundHudEls() {
   /* the touch button: pressing it is the jump/get-up input, held for as long as the finger stays */
   const b = document.createElement('button'); b.id = 'gup'; b.className = 'gup'; b.hidden = true; b.textContent = 'Get up';
   b.setAttribute('aria-label', 'Get up');
-  const up = ev => { ev.stopPropagation(); IN.d.jump = 0; b.classList.remove('on') };
-  b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); try { b.setPointerCapture(ev.pointerId) } catch (_) {} IN.e.jump = 1; IN.d.jump = 1; b.classList.add('on') });
+  const up = ev => { ev.stopPropagation(); thumbUp(ev) };
+  b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); try { b.setPointerCapture(ev.pointerId) } catch (_) {} FINGERS.set(ev.pointerId, {x: b, t: performance.now(), touch: ev.pointerType == 'touch', up() { IN.d.jump = 0 }}); IN.e.jump = 1; IN.d.jump = 1; b.classList.add('on') });
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
   $('touch').append(b); GH.btn = b;
 }
@@ -27,7 +27,7 @@ function groundHud(me) {
   if (!g) { if (GH.el && !GH.el.hidden) { GH.el.hidden = true; GH.btn.hidden = true; GH.s = ''; document.body.classList.remove('onground') } return }
   groundHudEls();
   /* a crouch or lie-down stance left latched would swallow the first press (85 readInput): getting up is to your feet */
-  if (IN.st) IN.st = 0; INM.prone = 0;
+  stanceSet(0);
   const key = TOUCH ? '' : DEV == 'pad' ? padName(padMap().jump) : keyName(S.keys.jump);
   const how = TOUCH ? 'Tap Get up' : 'Press ' + key + ' to get up';
   let t = me.wL != null && me.wd > .25 ? 'In the water' : 'On the ground', s = '', bar = -1, can = 1;

@@ -146,7 +146,7 @@ function chatQuick(on) {
     CHAT.quick = true; q.hidden = false; i.value = ''; $('chQh').textContent = 'Enter to send, Esc to cancel';
     if (typeof IN != 'undefined') IN.d = {};
     setTimeout(() => i.focus({preventScroll: true}), 0);
-  } else { CHAT.quick = false; q.hidden = true; i.blur(); $('chQh').textContent = '' }
+  } else { CHAT.quick = false; q.hidden = true; i.value = ''; i.blur(); $('chQh').textContent = '' }
 }
 $('chQ').onsubmit = e => {
   e.preventDefault();

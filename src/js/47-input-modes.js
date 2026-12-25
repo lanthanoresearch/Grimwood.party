@@ -8,6 +8,9 @@
    Crouch, toggle mode: tap cycles stand, crouch, prone (holding adds one level while held).
    Aim, toggle mode: press the aim button once to raise the gun, again to lower it. */
 const INM = {st: 0, taps: [], prone: 0, rmb: 0, aim: 0};
+/* the stance is set by the game, not by the button (a jump, a new night, coming back): 0 stands, 1 crouches, 2 lies. Setting IN.st
+   alone looked like two quick taps to stanceNow, and people lay down by themselves (owner message 279) */
+function stanceSet(v) { IN.st = v; INM.st = v; INM.prone = v == 2 ? 1 : 0; INM.taps = [] }
 
 const crouchToggles = () => S.crouchToggle ?? !!TOUCH;
 
