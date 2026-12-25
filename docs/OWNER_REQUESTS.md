@@ -807,6 +807,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **320.** "And flare guns, they work just like normal guns, but obviously it's a standard gun. It's not like a power gun, an actual gun. So you can't start an actual, like, hunt with a flare gun. You can pick one up or whatever, but you can't start, because obviously if you're hunting, you don't want a flare or flare gun"
 
+**321.** "make sure that it all makes sense and it works with, like, just go ahead and make the flare gun like a side thing you can use, just like the heat decoy is a side thing that you can use, and flares are a side thing you can use, and different things, and put them in a category of their own or whatever, not as a item, but more like with the medical things that you can put on your belt and pull out at some time. Not something that goes in your arms or as the main. It's something you can use at some point and switch to it. Just make sure everything makes sense and there's no collisions or conflicts."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
