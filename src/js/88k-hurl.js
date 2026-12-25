@@ -48,7 +48,7 @@ function hurlNear(m) {
   return b;
 }
 { const f = monInteract; monInteract = m => {
-  const x = f(m); if (m.state != 'ok' || m.tool || !m.ground && !m.ai) return x; if (x && x.a == 'mrock' && m.ai && max(...x.r.k) > .45) return x;
+  const x = f(m); if (m.state != 'ok' || m.tool || !m.ground && !m.ai || !jOk(m, 'take')) return x; if (x && x.a == 'mrock' && m.ai && max(...x.r.k) > .45) return x;
   const h = hurlNear(m); if (!h) return x;
   /* something else within reach: the one it looks at more */
   if (x) { const p = x.it ? x.it.p : [x.r.x, x.r.y, x.r.z]; if (m.ai ? x.it && THROWD[x.it.k] > 30 : lookOff(m, p) < h.l) return x }

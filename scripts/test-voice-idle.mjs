@@ -57,7 +57,7 @@ async function player(name) {
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`ME.name=${JSON.stringify(name)};S.tut=1;audioInit();AU.ctx.resume();window.__AU=AU;0`);
   const until = async (x, what, ms = 60000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(x)) return true; await sleep(100) } ok(false, name + ': ' + what); log('  ', name, await E(DUMP)); return false };
-  const key = d => E(`dispatchEvent(new KeyboardEvent('key${d}',{code:pttKey()}));0`);
+  const key = d => E(`dispatchEvent(new KeyboardEvent('key${d}',{code:bindsOf("kb","talk")[0]}));0`);
   return {name, p, E, until, down: () => key('down'), up: () => key('up'), say: v => E(`if(window.__g)__g.gain.value=${v ? .3 : 0};0`), mics: () => p.evaluate(() => window.__mics())};
 }
 /* what one person's voice connections send, over ms: packets and kb a second for each connection (with everything WebRTC

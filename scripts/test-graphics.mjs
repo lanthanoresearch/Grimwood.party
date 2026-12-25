@@ -45,9 +45,9 @@ for (const mobile of [true, false]) {
   ok(await E(`Q.sc==1&&GFX.dof&&Q.ao>0`), `${dev}: High brings everything back`);
   await E(`gfxSet('auto');0`);
   /* hold or tap to run: every run button follows the switch */
-  ok(await E(`S.runToggle`) === false, `${dev}: run is hold by default`);
-  await E(`ctlTab='gen';openSet('controls');[...$('pane').querySelectorAll('.tog')].find(t=>t.firstChild.textContent=='Hold to run').click();0`);
-  ok(await E(`S.runToggle`) === true, `${dev}: switching Hold to run off makes run a tap`);
+  ok(await E(`ctlOf('run')`) === false, `${dev}: run is hold by default`);
+  await E(`ctlTab=DEV;openSet('controls');[...$('pane').querySelectorAll('.tog')].find(t=>t.firstChild.textContent=='Hold to run').click();0`);
+  ok(await E(`ctlOf('run')`) === true, `${dev}: switching Hold to run off makes run a tap`);
   await E(`ctlTab=null;closeSet();0`);
 }
 await b.close();

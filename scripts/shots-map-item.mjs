@@ -46,6 +46,6 @@ await E(`window.DAY=1;G.me.lt=null;G.me.tool=null;refreshHold(G.me);{const o=hun
 await E(`dropItem(oth,'tool');fwd(40);IN.pitch=-.5;0`); await g.tick(6, 1 / 20); await g.shot(tag + '-ground');
 /* a controller */
 if (!touch) { await E(`G.me.tool={id:77011,k:'map'};refreshHold(G.me);DEV='pad';fwd(10);window.__pb=Array.from({length:17},()=>({pressed:false,value:0}));navigator.getGamepads=()=>[{connected:true,mapping:'standard',id:'x',index:0,axes:[0,0,0,0],buttons:__pb}];0`);
-  await E(`{const b=padMap().use;for(let i=0;i<4;i++){padPoll(.03);fwd(1)}__pb[b]={pressed:true,value:1};for(let i=0;i<2;i++){padPoll(.03);fwd(1)}__pb[b]={pressed:false,value:0};padPoll(.03);fwd(20)}0`); ok(await E('mapUp(G.me)'), 'the controller opens it') }
+  await E(`{const b=+bindsOf('pad','use')[0].slice(1);for(let i=0;i<4;i++){padPoll(.03);fwd(1)}__pb[b]={pressed:true,value:1};for(let i=0;i<2;i++){padPoll(.03);fwd(1)}__pb[b]={pressed:false,value:0};padPoll(.03);fwd(20)}0`); ok(await E('mapUp(G.me)'), 'the controller opens it') }
 await E(`G.me.tool={id:77013,k:'map',open:1};refreshHold(G.me);IN.pitch=-.05;fwd(25);0`); await g.tick(3, 1 / 20); ok(await E(`document.body.classList.contains('mapup')&&['pr','atp','nah'].every(i=>!$(i)||getComputedStyle($(i)).visibility=='hidden')`), 'no names and no offers over the drawing'); await page(tag + '-page').catch(e => console.log('no picture of the page: ' + e.message.split('\n')[0]));
 console.log(bad ? bad + ' failed' : 'the map in your hands: ok'); await g.close(); process.exit(bad || process.exitCode ? 1 : 0);
