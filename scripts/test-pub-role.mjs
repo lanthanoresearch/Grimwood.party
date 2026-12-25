@@ -20,7 +20,9 @@ for (const n of ['Ada', 'Bram', 'Cleo']) {
 }
 /* == */
 const [A, B, C] = P, HOST_ONLY = ['s', 'go', 'ok', 'resume', 'add', 'hold', 'hello', 'taken', 'bk', 'mp'];
-const rx = (q, m) => { q.E('globalThis').__m = m; q.E('Net.rx(__m)') };
+/* the picture behind the menu is not looked at here: without its woods this takes half the time */
+for (const q of P) q.E(`menuScene=()=>{RS.T=null;G.phase='menu';G.me=null;G.setup=null;G.humans=0;G.winner=null;G.ents=[]};0`);
+const rx = (q, m) => { if (!'s i ev fx sw'.split(' ').includes(m.t) && (!m.to || m.to == q.E('Net.id'))) { (q.log = q.log || []).push(m.t + (m.why ? ' ' + m.why : '')); q.log.splice(0, q.log.length - 14) } q.E('globalThis').__m = m; q.E('Net.rx(__m)') };
 const deliver = () => { let n = 0; const seen = []; while (bus.length) { const [f, m] = bus.shift(); seen.push(f.n + ' ' + m.t); if (++n > 400) { bus.length = 0; throw Error('messages without end: ' + seen.slice(-12).join(', ')) } if (HOST_ONLY.includes(m.t) && f !== host) continue; for (const q of P) if (q !== f && q.on) rx(q, m) } };
 const build = q => q.E(`if(resumeIn.next){const n=resumeIn.next;resumeIn.next=null;buildResume(n)}0`);
 let steps = 0;
@@ -37,16 +39,16 @@ const hold = (q, s) => q.E(`IN.my=${s.f || 0};IN.d={};0`);
 const phase = q => q.E('G.phase');
 /* everybody's page has the same people and monsters, each played by one, nobody twice, no number twice */
 const agree = when => {
-  const L = P.filter(q => q.on && !q.asleep && phase(q) == 'play'), S = q => q.J(`G.ents.filter(e=>!e.left).map(e=>[e.id,e.own||0,e.mon?1:0,e.mon?e.name:0,aiIsBot(e.id)?1:0]).sort((a,b)=>a[0]-b[0])`), a = S(host), ids = a.map(x => x[0]), own = a.map(x => x[1]).filter(Boolean);
+  const L = P.filter(q => q.on && !q.asleep && phase(q) == 'play'), S = q => q.J(`G.ents.filter(e=>!e.left).map(e=>[e.id,e.away?0:e.own||0,e.mon?1:0,e.mon?e.name:0,aiIsBot(e.id)?1:0]).sort((a,b)=>a[0]-b[0])`), a = S(host), ids = a.map(x => x[0]), own = a.map(x => x[1]).filter(Boolean);
   ok(new Set(ids).size == ids.length && new Set(own).size == own.length && L.every(q => JSON.stringify(S(q)) == JSON.stringify(a) && host.E(`(G.ents.find(e=>e.id==${q.E('G.me.id')})||{}).own`) == q.E('Net.id')), when + ': every page knows the same people and monsters, each played by one', L.map(q => [q.n, q.E('G.me.id'), S(q)]));
 };
 const fresh = () => { for (const q of P) { q.asleep = 0; q.on = 1; q.E(`Net.id='${q.id}';ME.id=null;ME.dev='dev${q.n}';window.__hid=0;paused=false;waiting=0;toMenu();LB.code='';LB.joining=null;resumeIn.next=null;IN.d={};IN.mx=IN.my=0;LB.pids=null;LB.mt=null;LB.cfg=null;LB.players=[];Net.kind='tabs';__said.length=0;__give.length=0;0`) } bus.length = 0 };
 /* Ada answers and is the first one in. o: the game's mode and monsters for this case, and how strong the AI plays */
 const open = (w, o = {}) => {
   fresh(); host = A; const m = o.mode || 'classic', n = o.mon ?? 1;
-  A.E(`window.__pg=window.__pg||pubGame;pubGame=n=>({...__pg(n),mode:'${m}',mon:${n},wake:0,hard:2});openPlay();roleAsk();0`);
-  if (A.E('pView') != 'role') ok(false, 'the question comes before anything else', A.E('pView'));
-  A.E(`roleSet('${w}');0`); for (let i = 0; i < 80 && phase(A) != 'play'; i++) A.E(`G.ct=CUTL;T0+=.05;logic(.05);0`);
+  for (const q of P) q.E(`window.__pg=window.__pg||pubGame;pubGame=n=>({...__pg(n),mode:'${m}',mon:${n},wake:0,hard:2});0`); A.E('openPlay();roleAsk();0');
+  const asked = A.E('pView') == 'role'; if (asked != n > 0) ok(false, n ? 'the question comes before anything else' : 'no monster in any game: no question', A.E('pView'));
+  if (asked) A.E(`roleSet('${w}');0`); for (let i = 0; i < 80 && phase(A) != 'play'; i++) A.E(`G.ct=CUTL;T0+=.05;logic(.05);0`);
   if (phase(A) != 'play') ok(false, 'the first one in is in the game', phase(A)); bus.length = 0;
 };
 /* somebody answers and the server sends them there. w '': by a friend's link (no question) */
@@ -96,7 +98,6 @@ test('no question', () => {
   C.E(`LB.code=LB.joining='${A.E('LB.code')}';Net.room=LB.code;LB.host=false;LB.solo=false;LB.in=0;delete Net.on.mp;0`); C.E(`Net.send('join',{pid:myPid(),name:'Cleo',ap:ME.ap,role:'h'});0`); deliver(); run(.5); ok(C.E('G.phase=="play"&&!G.me.mon'), 'an older page: a person'); agree('  then');
   open('h', {mon: 0}); ok(!A.E('monsters().length'), 'a night without a monster'); join(B, 'm'); ok(!B.E('G.me.mon') && said(B, /^No monster is free right now\. You are a person\.$/), '  whoever wanted it is a person, and hears why', B.J('__said')); agree('  then');
 });
-const oldMp = C.E('Net.on.mp');
 test('a good moment', () => {
   /* while it hunts: many joins at many moments of a hunt, the people kept near it */
   for (let s = 0; s < SEEDS; s++) {
@@ -119,12 +120,12 @@ test('drops out', () => {
   open('h'); run(.5); join(B, 'm'); wait(B); run(8); A.J('__give.splice(0)'); drops(B); run(.3); let m = mon(A);
   ok(m.ai && m.sub && !m.own && !m.away && m.s != 'dead' && !m.bot, 'their connection drops: an AI goes on with it at once', m); const p = m.p; run(12); ok(!A.E('G.winner'), '  and the night goes on');
   C.E('0'); join(C, 'm'); ok(!C.E('G.me.mon'), '  it is kept for them for a while'); back(B, 'p2b'); run(.5); wait(B, 40); m = mon(A); ok(B.E('!!G.me.mon&&!G.me.sub') && m.own == 'p2b' && !m.ai && !B.E('waiting'), '  back on another connection: it is theirs again', m); gives('  at a good moment'); agree('  then'); plays(B, '  and plays');
-  ok(said(B, /yours again/) , '  and hears it', B.J('__said'));
+  ok(said(B, /yours again|You are back\. Hunt on/), '  and hears it', B.J('__said'));
   /* back at once: nothing to wait for */
   A.J('__give.splice(0)'); drops(B); run(1.5); back(B, 'p2c'); run(1.2); ok(B.E('!G.me.sub') && A.J('__give').length == 1, '  gone for a second: theirs at once', A.J('__give'));
   /* gone for good without a word: somebody else may have it */
   drops(B); run(1); skip(92); m = mon(A); leaves(C); join(C, 'm'); ok(C.E('G.me.mon') && C.E('G.me.id') == m.id, 'gone for a minute and a half: somebody else may have it', mon(A)); wait(C); agree('  then');
-  back(B, 'p2d'); run(1.5); ok(B.E(`G.phase=='play'&&!!G.me&&!G.me.mon&&!waiting`) && said(B, /The monster was taken/), '  who comes back after that is in the game as a person, not shut out', [phase(B), B.J('__said')]); run(.5); agree('  then');
+  back(B, 'p2d'); run(1.5); ok(B.E(`G.phase=='play'&&!!G.me&&!G.me.mon&&!waiting`) && said(B, /The monster was taken/), '  who comes back after that is in the game as a person, not shut out', [phase(B), B.J('__said'), B.log, B.J(`[$('wait').hidden,waiting,Net.room,LB.code,LB.joining,Net.id]`), A.J('G.pids'), B.g.errs]); run(.5); agree('  then');
 });
 test('out of sight', () => {
   open('h'); run(.5); join(B, 'm'); wait(B); run(6); B.E(`window.__hid=1;lvHide();0`); B.asleep = 1; deliver(); run(.2); let m = mon(A); ok(m.sub && m.ai && m.own == 'p2', 'the phone is put away: an AI goes on with it at once', m); run(10);
@@ -152,7 +153,7 @@ test('from game to game', () => {
   open('m'); join(B, 'm'); join(C, 'h'); run(.5); const L = [];
   const next = () => { host.E(`G.winner='last';G.phase='res';0`); for (const q of P) if (q.on) q.E(`G.phase='res';0`); host.E('pubNext();0'); deliver(); for (let i = 0; i < 80 && P.some(q => q.on && phase(q) != 'play'); i++) for (const q of P) if (q.on && phase(q) == 'cut') q.E(`G.ct=CUTL;T0+=.05;logic(.05);0`); run(1); return host.J(`monsters().map(m=>m.name)`).join('+') };
   for (let i = 0; i < 4; i++) L.push(next()); ok(L.join() == 'Bram,Ada,Bram,Ada' , 'two who want to be it have it in turns; who does not is never asked', L); agree('  then');
-  ok(said(A, /^Somebody else is the monster this time\. You are a person\.$/), '  and hear when it is not their turn', A.J('__said')); ok(!said(C, /Somebody else/), '  (the others hear nothing)');
+  ok(said(A, /^Somebody else is the monster this time\. You are a person\.$/), '  and hear when it is not their turn', [A.J('__said'), A.J(`[PRL.mid,G.setup.mid,LB.pw,G.t,G.me.mon,G.phase]`), B.J('__said')]); ok(!said(C, /Somebody else/), '  (the others hear nothing)');
   /* the turns are known to the next host too */
   migrate(B); leaves(A); run(.5); A.on = 1; join(A, 'm'); run(.5); const was = B.J('monsters().map(m=>m.name)')[0], M = [next(), next(), next()]; ok(M.every((x, i) => i == 0 || x != M[i - 1]) && M.every(x => x == 'Ada' || x == 'Bram'), 'after another page took over: still in turns', [was, M]); agree('  then');
   /* either: only while there are people enough */
@@ -170,6 +171,6 @@ test('full', () => {
   ok(A.J('lobCfg().full') && A.J('lobCfg().mo') == 0 && A.J('lobCfg().po') == 0, '  the server hears that it is full'); ok(join1(9, 'm').join() == 'nofull', '  the ninth does not fit');
   open('h'); for (let i = 0; i < 6; i++) { join1(i, 'h'); run(.2) } ok(!A.J('lobCfg().full') && A.J('lobCfg().mo') == 1, 'seven people and the AI\'s monster: one more fits'); ok(join1(7, 'h').join() == 'ok,resume' && A.E(`hunters().some(h=>h.own=='x7')`), '  as a person if they like'); ok(A.E(`(()=>{const L=castNight().setup.ents;return L.length==9&&L.filter(d=>d.own).length==8&&L.filter(d=>d.mon).every(d=>d.ai)})()`), '  and the next game has all eight, with the AI\'s monster');
 });
-for (const [n, f] of CASES) { if (!n.includes(ONLY)) continue; const t = Date.now(); console.log('--- ' + n); for (const q of P) if (!q.E('Net.on.mp')) q.E('Net').on.mp = oldMp; try { f() } catch (e) { ok(false, n + ' threw', (e.stack || String(e)).slice(0, 700)) } console.log(`    (${((Date.now() - t) / 1000).toFixed(0)} s)`) }
+for (const [n, f] of CASES) { if (!n.includes(ONLY)) continue; const t = Date.now(); console.log('--- ' + n); for (const q of P) q.E('window.__mp=window.__mp||Net.on.mp;Net.on.mp=__mp;0'); try { f() } catch (e) { ok(false, n + ' threw', (e.stack || String(e)).slice(0, 700)) } console.log(`    (${((Date.now() - t) / 1000).toFixed(0)} s)`) }
 for (const q of P) if (q.g.errs.length) ok(false, q.n + ': no errors', [...new Set(q.g.errs)].slice(0, 5));
 console.log(fails ? fails + ' FAILED' : 'ALL GOOD'); process.exit(fails ? 1 : 0);

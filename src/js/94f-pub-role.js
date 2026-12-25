@@ -227,9 +227,10 @@ function roleAgain(c) {
   PRL.lost = ''; store.del('match'); if (waiting) { waiting = 0; clearInterval(waitFor.t) }
   LB.code = ''; Net.room = null; PRL.code = c; menuScene(); openPlay(); joinCode(c); GOV.title = 'The public game'; goHead();
 }
+/* (the night's next snapshot may get here before the host's no: then we wait no more, but we are not in it) */
 { const n0 = Net.on.no; Net.on.no = m => {
   const c = m.code || Net.room;
-  if (m.why == 'full' && m.from != 'server' && !LB.host && c && !$('wait').hidden && (pubNight() || c == PRL.code) && G.phase != 'res') { roleAgain(c); return }
+  if (m.why == 'full' && m.from != 'server' && !LB.host && c && (waiting || G.phase == 'play') && (pubNight() || c == PRL.code) && G.phase != 'res') { roleAgain(c); return }
   n0(m);
 } }
 
