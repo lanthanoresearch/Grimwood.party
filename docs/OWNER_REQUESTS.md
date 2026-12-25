@@ -783,6 +783,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **308.** "make sure that it's showing inventory items that you have on your belt and stuff in the corner with text is an option in settings. That is off by default. And make sure when you're not aiming the gun, the shotgun does not show a scatter radius."
 
+**309.** "Make sure the monsters can't dodge your guns. Like they can run and stuff, but not this insta-dodge the second you shoot."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

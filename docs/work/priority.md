@@ -50,6 +50,7 @@ With the winter: **moving warms you, jumping most; jumping on the spot over and 
 1c. **Benches** (306): nobody sits on a bench the wrong way round (back to the backrest, face out). A fault, goes with the second update.
 1d. **Coming back as you came** (307): every new life starts with what that person started the night with: their own clothes and worn things whole again, and the things the game gives at the start. Goes with the first update if it is small (the public game has endless lives in it).
 1e. **Words in the corner, the shotgun's circle** (308): what is on your belt written in the corner of the screen is a setting, off by default; the shotgun's scatter circle only while aiming.
+1f. **No dodging bullets** (309): the creature runs, weaves and takes cover as it likes, but never jumps aside the moment somebody shoots or aims. Goes with the first update.
 2a'·''''''. **Axes cut down trees**, also with the monster up in it: it comes down with the tree (298). Goes after hits with force (same swings).
 2a'·''''. **The map people start with shows the objectives of that night** (msg 290): missions, the beacon, ways out, everything that stays in its place; never what moves (people, the monster, things carried). Goes with the paper map (223, S/inkmap); AI people know such a place only from a map or from seeing it (289).
 2a'·'. **Hits with force** (msg 279): swings and stabs at people (and the monster) hard and blunt: a wind-up, a fast blow, a stop where it lands, the one hit thrown by it.
