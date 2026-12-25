@@ -204,7 +204,8 @@ function takePlan(e, it) {
   if (k == 'flare') return !(it.fuel > 0) || hfN(e) >= HFL.max ? null : belt(hfN(e) > 0);
   if (k == 'flaregun') return fgHas(e) ? it.ammo > 0 && fgN(e) < FLG.max ? {to: 'load', out: []} : null : belt(0);
   const w = whereIs(e, GUN1[k] ? GUN1 : k), mine = w == null ? null : atPlace(e, w);
-  if (k == 'decoy' || k == 'map') return mine ? null : belt(0);
+  if (k == 'map') return mine ? null : !M && !(one && e.lt) ? {to: 'tool', out: []} : belt(0);
+  if (k == 'decoy') return mine ? null : belt(0);
   if (k == 'flash') {
     if (mine) return it.fuel > (mine.fuel ?? 0) + 30 ? {to: w, out: [w], same: 1} : null;
     /* a free hand takes it, and it is light at once; else it goes to its loop */

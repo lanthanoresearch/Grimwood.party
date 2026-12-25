@@ -69,7 +69,22 @@ const MAP_NOTE = {classic: ['STAY ALIVE', 'OUTLAST IT'], night: ['LAST UNTIL', '
 const mapNote = () => { const S = G.mp && G.mp.S[0]; return S && S.k == 'jobs' ? ['CASES TO', 'DROP ZONE'] : MAP_NOTE[modeId()] || [] };
 /* cv: the land on its paper; top: the same with tonight's places on it, which goes to the graphics card (n: how often); wc: whose woods it is, mk: what is marked */
 const mapKey = () => G.worldCode + '|' + modeId() + (S.units == 'met' ? 'm' : '');
-const MAPT = {tex: null, wc: null, it: null, cv: null, top: null, blank: null, mk: '', at: 0, n: 0};
+const MAPT = {tex: null, wc: null, it: null, cv: null, top: null, blank: null, mk: '', at: 0, n: 0, wu: 0, t: null};
+/* wet paper (owner): out in rain or snow an open map soaks and its ink runs; inside or by a fire it dries again */
+function mapWetAt(e, dt) {
+  const t = e.tool; if (!t || t.k != 'map') return; let w = t.wet || 0; const S = shelterAt(e), wx = wxAt(), rain = (wx.r || 0) + .55 * (wx.sn || 0), fire = heatAt(e) > .3;
+  if (S == 2) w = max(0, w - dt * (fire ? .2 : .015));
+  else { const exp = rain * (S == 1 ? .45 : 1); if (exp > .05) w = min(1, w + dt * (.03 + .15 * exp) * (mapUp(e) ? 1 : .12)); else w = max(0, w - dt * (fire ? .12 : .004)) }
+  t.wet = w;
+}
+const mapWetLevel = me => { let w = me && me.tool && me.tool.k == 'map' ? me.tool.wet || 0 : 0; if (me) for (const e of G.ents) if (e !== me && !e.mon && mapUp(e) && e.tool && e.tool.k == 'map') w = max(w, e.tool.wet || 0); return w };
+/* the ink runs when the sheet is wet: soft copies dragged down and sideways, and grey damp paper */
+function mapSmear(T, w) {
+  if (!(w > .02)) return; const n = T.width, c = T.getContext('2d'), S = document.createElement('canvas'); S.width = S.height = n; const sc = S.getContext('2d'); try { sc.filter = 'blur(' + (1.5 + 13 * w).toFixed(1) + 'px)' } catch (e) {}
+  sc.drawImage(T, 0, 0); c.save(); c.globalAlpha = .22 + .5 * w; for (let i = 0; i < 6; i++) c.drawImage(S, (i - 2.5) * (2 + 9 * w), (i - 1) * (1 + 5 * w)); c.restore();
+  c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .25 + .45 * w; c.fillStyle = 'rgb(' + round(210 - 60 * w) + ',' + round(204 - 58 * w) + ',' + round(186 - 48 * w) + ')'; c.fillRect(0, 0, n, n); c.restore();
+  c.save(); c.globalAlpha = .12 + .3 * w; c.drawImage(S, 0, 0); c.restore();
+}
 function mapTex() {
   if (MAPT.tex && MAPT.wc == mapKey()) return MAPT.tex;
   if (!MAPT.blank) { MAPT.blank = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, MAPT.blank); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([222, 208, 178, 255])) }
@@ -78,6 +93,7 @@ function mapTex() {
 function mapUpload() {
   const t = MAPT.tex || (MAPT.tex = gl.createTexture()), n = MAPT.cv.width; let T = MAPT.top; if (!T || T.width != n) { T = MAPT.top = document.createElement('canvas'); T.width = T.height = n }
   const c = T.getContext('2d'); c.globalAlpha = 1; c.drawImage(MAPT.cv, 0, 0); mapJot(c, nightPlaces(G.me));
+  const wet = mapWetLevel(G.me); mapSmear(T, wet); MAPT.wu = wet;
   gl.activeTexture(gl.TEXTURE0 + 14); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, T);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); MAPT.wc = MAPT.for; MAPT.mk = mapMarks(); MAPT.n++;
 }
@@ -102,8 +118,9 @@ function mapTick() {
   if (MAPT.wc !== null && MAPT.wc != mapKey() && !MAPT.it) { gl.deleteTexture(MAPT.tex); MAPT.tex = MAPT.cv = MAPT.top = MAPT.wc = null }
   if (MAPT.it && MAPT.for != mapKey()) { MAPT.it = MAPT.cv = null }
   const me = G.me; if (!me || G.phase != 'play' && G.phase != 'cut') return;
+  if (G.phase == 'play') { const dt = MAPT.t == null ? 0 : clamp(T0 - MAPT.t, 0, .1); MAPT.t = T0; if (dt > 0) for (const e of G.ents) if (!e.mon && e.tool && e.tool.k == 'map') mapWetAt(e, dt) }
   const need = mapHeld(me) || G.ents.some(e => mapUp(e) && dist(e.pos, me.pos) < 25);
-  if (MAPT.wc == mapKey()) { /* something was finished, or there is a new task: marked at once if the sheet is in sight */ if (need && MAPT.cv && !(abs(T0 - MAPT.at) < .4)) { MAPT.at = T0; if (MAPT.mk != mapMarks()) mapUpload() } return }
+  if (MAPT.wc == mapKey()) { /* something was finished, or a new task or a wet sheet: marked at once if the sheet is in sight */ if (need && MAPT.cv) { const w = mapWetLevel(me); if (abs(w - (MAPT.wu || 0)) > .04) { MAPT.at = T0; mapUpload() } else if (!(abs(T0 - MAPT.at) < .4) && MAPT.mk != mapMarks()) { MAPT.at = T0; mapUpload() } } return }
   if (!MAPT.it) { if (!need) return; MAPT.it = mapDraw(); MAPT.for = mapKey() }
   const t = performance.now(), ms = mapUp(me) ? 5 : 2; let end = false; do end = MAPT.it.next().done; while (!end && performance.now() - t < ms);
   if (end) { MAPT.it = null; mapUpload() }

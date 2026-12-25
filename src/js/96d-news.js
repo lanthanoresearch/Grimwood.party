@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-25d', date: '2026-12-25', title: 'The map in your hands', items: [
+    'Picking up a map now puts it in your empty hands, ready to open with Use. With your hands full it goes on your belt; Belt takes it out.',
+    'A map left open in rain or snow gets wet and the ink runs until you can hardly read it. Step inside or by a fire and it dries again.'
+  ]},
   {id: '2026-12-25c', date: '2026-12-25', title: 'What you start with, and winter', items: [
     'The host no longer chooses whether you get your gun or not. Only "No guns" is a rule; otherwise you start with what you picked.',
     'The host can also give everybody one basic thing instead: a torch, a flashlight, a flare gun, or nothing.',
