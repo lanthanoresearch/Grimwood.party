@@ -147,6 +147,11 @@ const HUDT = [
 const HUDB = {gup: 1, turnB: 1};
 const HUDP = {s: '', on: 0};
 const hudSeen = e => !!e && !e.hidden && (e.id != 'vT' || e.childElementCount > 0) && (e.id != 'mwC' || e.classList.contains('on')) && (e.id != 'msg' || +e.style.opacity > 0 && !!e.textContent) && (e.id != 'pr' || !!$('prt').textContent || !$('use').hidden);
+/* how wide its words are; the ones cut off with dots, or a list that is cut, stay as they are */
+function hudWords(e) {
+  if (e.id == 'spName' || e.id == 'phP' || !document.createRange) return 0;
+  const g = document.createRange(), s = getComputedStyle(e); g.selectNodeContents(e); return g.getBoundingClientRect().width + (parseFloat(s.paddingLeft) || 0) + (parseFloat(s.paddingRight) || 0);
+}
 function hudUnpack() {
   if (!HUDP.on) return; HUDP.on = 0; HUDP.s = '';
   for (const [id] of HUDT) { const e = $(id); if (e) for (const k of ['left', 'top', 'right', 'bottom', 'width', 'maxWidth', 'padding', 'visibility']) e.style[k] = '' }
@@ -170,10 +175,13 @@ function hudPack(force) {
     /* gap 1: a button with no room left takes a tighter place, over the dot in the middle if need be */
     for (const gap of HUDB[id] ? [5, 1] : [5]) { if (best) break; const D = gap == 1 ? T.filter(t => t !== mid) : T;
     for (const mw of own ? [own, 120] : id == 'gup' ? [240] : [min(o.W * .84, 420), o.W * .62, o.W * .46, o.W * .34]) {
-      st.maxWidth = max(118, mw) + 'px'; if (own) st.width = max(110, mw) + 'px'; const w = Math.ceil(e.offsetWidth) + 1, h = e.offsetHeight; h0 = h0 || h;
+      st.maxWidth = max(118, mw) + 'px'; st.width = own ? max(110, mw) + 'px' : 'max-content';
+      /* one long word can be wider than that and would stick out over the button beside it: the box is never narrower than its words */
+      const ww = hudWords(e); if (ww > e.offsetWidth + 1) st.width = st.maxWidth = Math.ceil(ww + e.offsetWidth - e.clientWidth) + 'px';
+      const w = Math.ceil(e.offsetWidth) + 1, h = e.offsetHeight; h0 = h0 || h;
       const hx = ax ? ax == 1 ? B[2] - w : o.W / 2 - w / 2 : B[0] + 6, r = tlFree(w, h, hx, hy(h, o), D, B, gap); if (!r) continue;
       /* a line much narrower than it would like is only better when the wide one has to go far */
-      const c = hypot(r[0] - hx, (r[1] - hy(h, o)) * 1.2) + max(0, h - h0) * .9 + (best ? 20 : 0); if (c < bc) { bc = c; best = [r, st.maxWidth, st.width] } if (bc < 14) break;
+      const c = hypot(r[0] - hx, (r[1] - hy(h, o)) * 1.2) + max(0, h - h0) * .9 + (best ? 20 : 0); if (c < bc) { bc = c; best = [r, st.maxWidth, st.width] } if (bc < 14 || id == 'mwC' && best/* (a title: in one line where there is room for it, though that is further off) */) break;
     } }
     /* no room at all just now (a small screen with a lot to say): it waits, and comes when something else has gone */
     st.visibility = best ? '' : 'hidden'; if (!best) continue;
