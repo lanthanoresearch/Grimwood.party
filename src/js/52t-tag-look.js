@@ -1,6 +1,7 @@
 /* ===== Who was it? Looking at the tag of the dead (docs/work/names.md, owner msg 168) =====
-   Nothing says who died. Close to a body, hold Use: a hand lifts the steel tag from its neck into the light and the name
-   on it can be read (14t-tags draws it). Then one press tells the others: "I found Sam." Whoever is near hears it, the
+   Nothing says who died. Close to a body, hold Use: they go down on one knee, a hand takes the steel tag from its neck and
+   holds it into the light, and the name on it can be read (14t-tags draws it) for as long as they stay like that. A step,
+   a jump, a blow, anything else at all: they get up and let go of it (owner message 277). One press of Use tells the others: "I found Sam." Whoever is near hears it, the
    phone carries it to the rest; until somebody looks, nobody knows. AI people do the same when they come upon someone.
    Runs on the host, like every use of the hands. Events: 'tag' {a: who looked, b: the dead}, 'found' {a, b}.
      e.fnd   on whoever looked: {id, t: when, told}
@@ -10,6 +11,7 @@ const TAG_T = 1.1, TAG_TELL = 25, TAG_HEAR = 20;
 const tagBodyPos = h => h.rig && h.rig.w && h.rig.w.che ? h.rig.w.che : h.pos;
 const tagHas = h => !h.mon && h.state == 'dead' && !h.out && !h.gib && !(h.rig && !h.rig.w);
 function tagFor(e, it) {
+  if (e.use && e.use.k == 'tag' && e.use.t >= TAG_T) return null;   // (it is in their hand already)
   if (e.mon || arms(e) < 1 || e.ai && e.ai.tagG == null) return null;
   const eye = [e.pos[0], e.pos[1] + (e.state == 'crawl' || e.prone ? .35 : e.crouch ? 1.05 : 1.6), e.pos[2]], q = clamp(e.pitch || 0, -1.4, 1.2), D = [sin(e.look) * cos(q), sin(q), cos(e.look) * cos(q)];
   /* how far off the middle of the view something is */
@@ -29,16 +31,33 @@ function tagFor(e, it) {
 }
 /* they have just read a name: one press tells it. now: still at the body, it comes before anything else there */
 function tagTellFor(e, now) {
-  const f = e.fnd; if (!f || f.told || e.ai || G.t - f.t > (now ? 7 : TAG_TELL) || G.t < f.t - 1) return null;
+  const f = e.fnd; if (!f || f.told || e.ai || G.t - f.t > (now && !(e.use && e.use.k == 'tag') ? 7 : TAG_TELL) || G.t < f.t - 1) return null;
   const b = entById(f.id); if (!b || b.state != 'dead') return null;
   if (now && dist2(tagPos(b), e.pos) > 3.2) return null;
   return {a: 'tell', b, t: 0, s: 'Tell the others who it is'};
+}
+/* the hand that takes it: the right one, unless only the left is empty */
+const tagHand = e => { const h = e.hold || []; return h[1] && !h[0] && okL(e, 0) || !okL(e, 1) ? 0 : 1 };
+/* where that hand is t seconds after they began: at the neck of the body, then up before their eyes */
+function tagHandP(e, b, t) {
+  const p = tagPos(b), a = e.look ?? e.yaw, f = [sin(a), 0, cos(a)], s = tagHand(e) ? -1 : 1, low = e.state == 'crawl' || e.prone, q = smooth(.42, .95, t);
+  return mix3(p, [e.pos[0] + f[0] * .60 + f[2] * .05 * s, e.pos[1] + (low ? .40 : .90) * sizeOf(e), e.pos[2] + f[2] * .60 - f[0] * .05 * s], q);
+}
+/* host, first thing in every step of the hands. x: what Use would do now. True: they stay as they are */
+function tagHold(e, I, dt, x) {
+  const u = e.use; if (!u || u.k != 'tag') return false;
+  const b = entById(u.b), done = u.t >= TAG_T, st = I.stance || 0; if (u.st == null) u.st = st;
+  const off = !b || !tagHas(b) || dist2(tagPos(b), e.pos) > 3 || hypot(I.mx || 0, I.mz || 0) > .2 || I.jump || I.atk || I.thr || I.aim || I.f || I.h || st != u.st || e.state != 'ok' && e.state != 'crawl' || (e.stum || 0) > 0 || !e.ground;
+  if (off || done && I.use && !e.usedE && !(x && x.a == 'tell')) { e.use = null; e.useP = null; e.dis = max(e.dis || 0, .35); if (I.use) e.usedE = 1; return true }
+  if (!done) return false;
+  if (I.use && !e.usedE) return false;   // (tell the others)
+  u.t = min(u.t + dt, 60); e.useP = tagHandP(e, b, u.t); return true;
 }
 /* host: the name has been read */
 function tagRead(e, b) { if (!b) return; e.fnd = {id: b.id, t: G.t, told: 0}; (b.tagK = b.tagK || {})[e.id] = 1; emit('tag', {a: e.id, b: b.id}); emit('snd', {n: 'cloth', p: tagPos(b)}) }
 /* host: and said. Everyone alive knows now, or will have it on their phone */
 function tagTell(e) {
-  const f = e.fnd, b = f && entById(f.id); if (!b || f.told) return; f.told = 1;
+  const f = e.fnd, b = f && entById(f.id); if (!b || f.told) return; f.told = 1; if (e.use && e.use.k == 'tag') { e.use = null; e.useP = null; e.dis = max(e.dis || 0, .3) }
   b.tagK = b.tagK || {}; for (const h of hunters()) if (alive(h)) b.tagK[h.id] = 1;
   emit('found', {a: e.id, b: b.id});
 }
@@ -47,7 +66,7 @@ function tagFx(ev) {
   const me = G.me, a = entById(ev.a), b = entById(ev.b); if (!a || !b) return;
   if (ev.type == 'tag') {
     if (!G.host) a.fnd = {id: b.id, t: G.t, told: 0};
-    if (a === me && tagName(b)) { tagSaid(tagName(b)); TAG.till = performance.now() / 1000 + 3.2 }
+    if (a === me && tagName(b)) tagSaid(tagName(b))
     return;
   }
   if (a.fnd) a.fnd.told = 1;
@@ -65,17 +84,13 @@ function tagFx(ev) {
 /* for a screen reader: what the tag says (the picture shows it to everyone else) */
 function tagSaid(n) { let d = $('tagsay'); if (!d) { d = el('div'); d.id = 'tagsay'; d.setAttribute('aria-live', 'polite'); d.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; document.body.append(d) } d.textContent = 'The tag says ' + n }
 
-/* each frame, for the one who plays: the tag comes up while they hold Use, and stays a moment to be read (longer while they
-   keep holding); a step away and it slips back */
+/* each frame, for the one who plays: the tag is up to be read while it is in their hand, and only then */
 function tagLookTick() {
   const me = G.me, l = TAG.look; if (!me || G.phase != 'play') { if (l) TAG.look = null; return }
-  const now = performance.now() / 1000;
   if (alive(me) && me.use && me.use.k == 'tag') {
-    if (me.use.t > .28) { const b = entById(me.use.b); if (b) { tagLookAt(b, me); TAG.till = now + .25 } }
+    if (me.use.t > .5) { const b = entById(me.use.b); if (b) tagLookAt(b, me) }
   } else if (l && !l.t1) {
-    const b = entById(l.id), away = !b || b.state != 'dead' || !alive(me) || dist2(tagPos(b), me.pos) > 3.2 || me.state != 'ok' && me.state != 'crawl';
-    if (IN.d.act && !away && TAG.till > now - .1) TAG.till = max(TAG.till, now + .1);
-    if (away || now > (TAG.till || 0)) tagLookAt(null);
+    tagLookAt(null);
   }
 }
 

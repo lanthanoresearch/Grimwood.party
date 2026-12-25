@@ -13,7 +13,8 @@ const NEWS = [
     'Everybody starts with a hand flare. It burns red for a minute: carry it, drop it or throw it.',
     'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
     'Every building has something in it now, on tables, shelves, beds and floors. Set to A lot, houses are full of things and there is more out in the forest.',
-    'Heat goggles, an old helmet, gloves and boots, and a heat decoy you set up yourself.',
+    'Heat goggles, an old helmet, gloves and boots, and a heat decoy: three legs and a tall column of foil you pull up yourself.',
+    'It matters where you hit. A shot in the head does far more, to people and to the monster. Legs and arms hardly take any life, but they bleed.',
     'While a gun is loaded, one trigger aims and the other one shoots. Only when it is empty do you throw it or hit with it.',
     'A rifle is carried across the body and no longer cuts through arms or legs.'
   ]},
@@ -22,12 +23,18 @@ const NEWS = [
     'Running downhill you get faster and faster. When your arms fly out and the view rocks, slow down, or you go head over heels.',
     'Running along the side of a hill is where you can turn an ankle, but only with poor footing. Uphill is just slower.',
     'People trip much less often, and with points in footing almost never. Whoever does trip falls flat on their face instead of flying through the air.',
-    'Nobody gets cold or freezes to death any more. The cold comes back with the winter woods, and only there.',
+    'Rain stays out of rooms, cars and silos. Where the monster broke a roof open, it pours in.',
+    'Voices are louder close by, fade with distance and carry twice as far.',
+    'The map at the end can be moved, and brought closer with two fingers or the wheel.',
+    'With bots filling the empty places, nobody can join in the middle of a game. The public game stays open.',
+    'Nobody walks on the spot in the cutscenes any more.',
+    'Deer and other animals no longer glow or shimmer, and let you come much closer before they run.',
     'On a phone, a finger that is off the screen no longer keeps you walking or crouching.'
   ]},
   {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [
     'Bodies are real things now: you step up on them and over them, one that is struck moves and bleeds, and if you run into one you can trip.',
     'Name tags on the chest are much bigger, so you can read them from a few steps away.',
+    'To read a tag you go down on one knee and take it in your hand. Move, or do anything else, and you get up and let go of it.',
     'You can look at the tag of anybody dead, however they lie. If the body was torn apart, the steel tag lies near by: look for a glint in the grass.'
   ]},
   {id: '2026-12-24zf', date: '2026-12-24', title: 'Nowhere to hide', items: [

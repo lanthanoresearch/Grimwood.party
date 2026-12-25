@@ -72,7 +72,7 @@ function aimRay(o, d, maxT, skip, wide = .35) {
     if (e === skip || !alive(e) || e.state == 'held') continue;
     const top = e.mon ? (e.state == 'down' ? .8 : 3.1) : e.state == 'crawl' || e.state == 'down' || e.prone ? .45 : 1.75 * sizeOf(e);
     const [q, t] = raySeg(o, d, add(e.pos, [0, .15, 0]), add(e.pos, [0, top, 0]));
-    if (q < (e.mon ? .75 : wide) && t > .3 && t < bt) { bt = t; who = e }
+    if (q < (e.mon ? .75 : wide) && t > .3 && t < bt) { bt = t; who = e } else if (e.mon) { const [h, k] = monRay(e, o, d, 0); if (h && k > .3 && k < bt) { bt = k; who = e } }
   }
   const t = solidRay(o, d, bt);
   if (t != null) return {p: madd(o, d, t), t, who: null};

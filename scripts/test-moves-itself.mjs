@@ -65,6 +65,8 @@ async function hands() {
     await fresh(); await stick(1); await press(2, 'run'); await does(.6); await E(`document.body.classList.add('cine')`); await up(2); await up(1); await E(`document.body.classList.remove('cine')`); await still('touch: fingers lifted during a cutscene: he stands');
     await fresh(); await stick(1); await does(.6); await E(`togglePause(true)`); await move(1, 150, 180); await E(`togglePause(false)`); await up(1); await still('touch: a thumb that moves on under the pause screen: he stands');
   });
+  /* (the page's own timers have had their turn: on a busy machine a wait out here says nothing about that) */
+  const turn = () => E(`new Promise(r=>setTimeout(()=>setTimeout(r,120),0)).then(()=>0)`);
   await test('lost', async () => {
     /* the end of a touch never reaches the page (the system took the finger: a gesture, a call, the app switched) */
     await E(`{const s=e=>{if(window.__eat){e.stopImmediatePropagation()}};for(const t of ['pointerup','pointercancel','lostpointercapture','touchend','touchcancel'])window.addEventListener(t,s,{capture:true});}0`);
@@ -73,8 +75,8 @@ async function hands() {
     await E(`window.__lose=()=>{for(const id of [901,902]){}};0`);
     await E(`{const T=$('touch'),ev=(t,o)=>T.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerType:'touch',pressure:t=='pointerup'?0:.5,...o}));ev('pointerdown',{pointerId:901,isPrimary:true,clientX:150,clientY:250});ev('pointermove',{pointerId:901,isPrimary:true,clientX:150,clientY:190})}0`);
     const r = await does(.6); ok(r.v > 1, 'touch: a stick held (its end will never come)', r);
-    await E(`window.__eat=0;0`); await down(3, 600, 120); await sleep(150); await still('touch: the next touch is the only finger there is, so the lost one holds nothing'); await up(3);
-    await stick(4); await sleep(150); const q = await does(.8); ok(q.v > 1, 'touch: and the stick works again', q); await up(4); await still('touch: and lets go again');
+    await E(`window.__eat=0;0`); await down(3, 600, 120); await turn(); await still('touch: the next touch is the only finger there is, so the lost one holds nothing'); await up(3);
+    await stick(4); await turn(); const q = await does(.8); ok(q.v > 1, 'touch: and the stick works again', q); await up(4); await still('touch: and lets go again');
   });
   await test('away', async () => {
     await stick(1); await press(2, 'run'); await does(.6); await E(`Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'));if(G.me.away)lvBack(G.me);0`);

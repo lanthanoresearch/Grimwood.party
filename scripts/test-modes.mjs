@@ -133,7 +133,6 @@ try {
     const c0 = await E(`(()=>{const h=hunters().find(h=>h!==G.me&&alive(h));return h.cold||0})()`); await run(25);
     ok(await E(`!hunters().some(h=>h.cold)&&!COLD.win`), 'night: outside winter nobody gets cold (owner messages 255, 256)'); await E('COLD.win=1;0'); await run(25);
     ok(await E(`hunters().some(h=>alive(h)&&(h.cold||0)>0.05)`), 'night: in winter the cold gets into people away from fire');
-    await E('COLD.win=0;0');
     ok(await E(`!!document.getElementById('frost')`), 'night: the frost overlay is there');
     await E('COLD.win=0;0');
     await E(`G.t=G.len-1`); const wn = await run(3); ok(wn == 'dawn' || wn == 'monster', 'night: ends only at dawn or when everyone is dead (' + wn + ')');

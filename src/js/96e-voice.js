@@ -31,7 +31,10 @@
      scripts/test-voice-latency.mjs measures it end to end. */
 const VC = {live: false, peers: new Map(), mic: null, micAsk: null, micGen: 0, usedAt: 0, chain: null, talk: false, ptt: false, selfMute: false, level: 0, floor: .004,
   ice: null, iceAt: 0, err: '', fail: {}, ctx: null, bus: null, wetIn: null, conv: null, env: 'none', vs: {}, saidAt: 0, worklet: null, loop: null};
-const VOICE_R = 40;                       // metres: beyond this you hear nobody
+const VOICE_R = 90;                       // metres: beyond this you hear nobody
+/* how loud a voice is at d metres (owner message 268: louder close by, fading off, and farther): right beside you stronger than
+   you hear yourself, half of that nine metres off, a call from fifty still made out, then it sinks away to nothing at VOICE_R */
+const voiceNear = d => d >= VOICE_R ? 0 : 1.35 / (1 + max(0, d - 1.5) / 7.5) * (1 - smooth(VOICE_R * .45, VOICE_R, d));
 const vEnt = id => id == Net.id ? (G.me || null) : (G.ents ? G.ents.find(e => e.own == id) || null : null);
 /* may speaker s be heard by listener l right now: 'flat' (lobby, results), 'near' (in the woods) or '' */
 function vRule(s, l) {
@@ -619,13 +622,12 @@ function vTick() {
         const h = vHead(e), d = dist(ear, h);
         if (P.pan.positionX) { P.pan.positionX.setTargetAtTime(h[0], now, .04); P.pan.positionY.setTargetAtTime(h[1], now, .04); P.pan.positionZ.setTargetAtTime(h[2], now, .04) } else P.pan.setPosition(...h);
         /* louder near, quieter far (like a real voice), gone past the range */
-        g = d < 1.5 ? 1 : 1.5 / (1.5 + .85 * (d - 1.5));
-        g *= d > VOICE_R ? 0 : d > VOICE_R * .7 ? 1 - smooth(VOICE_R * .7, VOICE_R, d) : 1;
+        g = voiceNear(d);
         /* air and leaves take the highs away with distance; walls, a hill and trunks muffle */
         if (occNow || !P.occ) P.occ = vOcc(ear, h);
         const o = P.occ;
         g *= Math.pow(.42, o.walls) * (o.hill ? .45 : 1) * (1 - Math.min(.35, o.trees * .035));
-        fc = clamp(16000 * Math.exp(-d / 40), 2200, 16000) * Math.pow(.2, o.walls) * (o.hill ? .25 : 1) * (1 - Math.min(.5, o.trees * .05));
+        fc = clamp(16000 * Math.exp(-d / 55), 2400, 16000) * Math.pow(.2, o.walls) * (o.hill ? .25 : 1) * (1 - Math.min(.5, o.trees * .05));
         fc = Math.max(260, fc);
         wet = (place == 'room' ? .42 : place == 'cave' ? .6 : .14 + .3 * Math.min(1, d / 30)) * (1 + .4 * o.walls);
         sp = 1;

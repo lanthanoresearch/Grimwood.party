@@ -13,7 +13,7 @@
 const MG = {
   rate: .1,          // seconds from round to round
   hit: 150,          // what one round does to the creature: more than a revolver's (owner message 244)
-  man: 85, limb: 30, // and to a person: the body, an arm or a leg (the head kills)
+  man: 85,           // and to a person's body (the head kills; an arm or a leg: 40e)
   raise: .3,         // how long the hands need before the first round
   climb: .0085, wander: .0075, // how far the view goes with each round, radians
   spread: .011, hot: .034,     // how far rounds stray: the first, and this much more in a long burst
@@ -54,14 +54,14 @@ function mgFire(e, t) {
   let best = null, bt = solidRay(o, d, R) ?? R;
   for (const m of monsters()) {
     if (!alive(m)) continue;
-    const [q, k] = raySeg(o, d, add(m.pos, [0, .5, 0]), add(m.pos, m.state == 'down' ? [sin(m.yaw) * 2, .4, cos(m.yaw) * 2] : [0, 3.1, 0]));
-    if (q < .55 && k < bt + .2) { best = m; bt = k }
+    const [q, k] = monRay(m, o, d, .55);
+    if (q && k < bt + .2) { best = m; bt = k }
   }
   const hp = ffOn() ? shotHit(e, o, d, bt, false) : null;
   if (hp) mgPerson(e, hp, d);
   else if (best) {
     if (e.mgV !== best.id) mgPay(e);
-    e.mgV = best.id; e.mgD = (e.mgD || 0) + MG.hit; e.mgN = (e.mgN || 0) + 1; if (e.mgN >= 3) mgPay(e);
+    e.mgV = best.id; { const pt = monPart(best, o, d); e.mgD = (e.mgD || 0) + monShotD(best, MG.hit, pt); e.mgF = (e.mgF || 0) | (pt == 'head' || pt == 'torso' ? 1 : 0) } e.mgN = (e.mgN || 0) + 1; if (e.mgN >= 3) mgPay(e);
   }
   /* how loud it is: animals, the AI's ears and the creature's map, once a second */
   if (G.t - (e.mgL ?? -9) > 1) { e.mgL = G.t; emit('shot', {p: add(e.pos, [0, 1.3, 0]), id: e.id, bg: 1}) }
@@ -69,14 +69,13 @@ function mgFire(e, t) {
 }
 /* its harm goes to the creature three rounds at a time: ten flinches a second would be ten events a second */
 function mgPay(e) {
-  const m = G.ents.find(x => x.id == e.mgV), d = e.mgD; e.mgD = e.mgN = 0; e.mgV = null;
+  const m = G.ents.find(x => x.id == e.mgV), f = e.mgF, d0 = e.mgD, d = m && !f ? min(d0, max(0, m.life - 1)) : d0; e.mgD = e.mgN = e.mgF = 0; e.mgV = null;/* (arms and legs alone never take the last of it: 40e) */
   if (m && d) hurtMon(m, d, e, 'lmg');
 }
 function mgPerson(e, hp, d) {
   const h = hp.h; friendly(e, h); h.killer = e.id; h.fallK = mul(d, 1.2);
   if (hp.part == 'head') { shotPerson(h, 'head', 0, e, false); return }
-  achNote(e, 'sp', {t: h.id}); blowTo(h, hp.part == 'torso' ? MG.man : MG.limb, e, 'shot');
-  if (hp.part != 'torso' && alive(h) && random() < .2) breakLimb(h, hp.part);
+  achNote(e, 'sp', {t: h.id}); if (hp.part == 'torso') blowTo(h, MG.man, e, 'shot'); else shotLimb(h, hp.part, MG.man, e, false);
 }
 /* where a round goes: straighter lying down or crouched, wilder on the move and in a long burst */
 function mgDir(e, base, rnd) {
