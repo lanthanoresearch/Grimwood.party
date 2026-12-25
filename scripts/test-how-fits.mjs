@@ -33,5 +33,6 @@ for (const [w, h] of [[1280, 720], [960, 540], [932, 430], [844, 390], [740, 360
   }
   console.log(`  ${w}x${h}` + (scr.length ? ': the list scrolls for ' + scr.join('; ') : ': all of it fits'));
 }
+{ const o = JSON.parse(await E('JSON.stringify([...OOPS.values()].map(o=>o.k+": "+o.msg))')); if (o.length) bad('caught', o.slice(0, 4).join(' | ')) }
 if (g.errs.length) bad('page', g.errs.slice(0, 3).join(' | '));
 console.log(fails ? fails + ' faults' : `how-fits ok (${n} ways)`); await g.close(); process.exit(fails ? 1 : 0);

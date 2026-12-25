@@ -88,7 +88,7 @@ if (only != 'node') {
       await E(`if(TB.act){TB.act.classList.add('on')}hudPack(1);0`); const q = await E(`__see()`); n += q.n; if (/all/.test(act) && (!q.ids.includes('turnB') || /down/.test(act) && !q.ids.includes('gup') || /dead/.test(act) && !q.ids.includes('spN'))) bad.push(name + ': not everything showed: ' + q.ids.join(' '));
       /* somebody asking, wherever they stand in the picture, and out of it */
       if (who == 'h' && !/dead|more/.test(act)) for (const [x, y] of [[0, .2], [.7, -.5], [-.7, .3], [3, 0]]) { if (await E(`__ask(${x},${y})`) != 'there') far++; const z = await E(`__see(1)`); n += z.n; if (z.bad.length) bad.push(name + ', asked for your torch: ' + [...new Set(z.bad)].join(', ')) }
-      await E(`G.me.ask=null;ATP.a=0;0`); if (q.bad.length) bad.push(name + ': ' + [...new Set(q.bad)].join(', '));
+      await E(`G.me.ask=null;ATP.a=0;if(ATP.el){ATP.o=0;ATP.el.style.opacity=0}0`); if (q.bad.length) bad.push(name + ': ' + [...new Set(q.bad)].join(', '));
       /* the host falls silent: its box comes between two frames, so it is looked at before the next one places anything; then
          the mic comes to the top row while the box stands there */
       if (!act) {
@@ -102,6 +102,8 @@ if (only != 'node') {
     }
     ok(!bad.length, `${W}x${H}: ${n} things on the screen in ${WAYS.length} set-ups` + (far ? ` (${far} times no room for the words over somebody)` : '') + (bad.length ? '\n         ' + bad.join('\n         ') : ''));
   }
+  { const o = JSON.parse(await E('JSON.stringify([...OOPS.values()].map(o=>o.k+": "+o.msg))')); ok(!o.length, 'nothing threw and was caught' + o.map(x => '\n         ' + x).join('')) }
+  ok(!g.errs.length, 'no errors on the page ' + [...new Set(g.errs)].slice(0, 3).join(' | '));
   await g.close();
 }
 console.log(fails ? fails + ' faults' : 'touch-overlap ok'); process.exit(fails ? 1 : 0);

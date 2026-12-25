@@ -118,6 +118,9 @@ const hit = async (code, js) => { await E(`IN.e={};0`); await p.keyboard.down(co
   await night(1); check(await J('G.me.mon'), 'a night as the monster');
   for (const [k, js, n] of [['KeyQ', 'IN.e.q', 'Q is night sight'], ['KeyF', 'IN.e.grab', 'F grabs'], ['KeyR', 'IN.e.roar', 'R roars'], ['Space', 'IN.d.jump', 'Space loads a leap']]) check(!!(await hit(k, js + '||0')), 'monster: ' + n);
   await key('KeyM'); check(await J('MONMAP.off'), 'monster: M puts its map away'); await key('KeyM');
+  /* what it hears still comes as a ring on that map (the key's own switch once had the name the rings asked for) */
+  await E(`{const m=G.me;NOISE.rings=[];noiseMade([m.pos[0]+12,m.pos[1],m.pos[2]],60,'fright');drawMap(m)}0`); check((await J('NOISE.rings.length')) == 1, 'monster: a noise in earshot is a ring on its map');
+  { const o = JSON.parse(await E('JSON.stringify([...OOPS.values()].map(o=>o.k+": "+o.msg))')); check(!o.length, 'nothing threw and was caught ' + o.slice(0, 4).join(' | ')) }
   await E('toMenu(1);0');
 }
 check(!g.errs.length, 'no page errors ' + [...new Set(g.errs)].slice(0, 4).join(' | '));
