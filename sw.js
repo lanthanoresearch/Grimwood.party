@@ -1,6 +1,6 @@
 /* Grimwood.Party service worker: makes the game installable, loads it fast and lets single player work offline.
    The page itself is fetched network-first (so updates arrive at once); assets are cache-first. */
-const VERSION = 'f086ffce3d91', CACHE = 'grimwood-' + VERSION;
+const VERSION = 'a47bc26ffc98', CACHE = 'grimwood-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png?v=a271196e', 'icons/icon-512.png?v=a271196e', 'icons/favicon-32.png?v=a271196e', 'icons/badge-96.png?v=a271196e', 'favicon.ico'];
 self.addEventListener('install', e => {
   // cache: 'reload' so a new version never copies stale files out of the browser's own cache
@@ -33,7 +33,7 @@ self.addEventListener('fetch', e => {
    limitText(s, n): what any typed text is cut down to before it is sent, shown or stored: no control or
    zero-width characters, runs of whitespace collapsed, trimmed, at most n characters.
    cleanText(s): what other people's text looks like on YOUR screen. With family-friendly mode on (S.ff, on
-   unless turned off) slurs, hate terms and strong profanity are shown as dashes. Nothing is ever blocked
+   unless turned off; always on under 18) slurs, hate terms and strong profanity are shown as dashes. Nothing is ever blocked
    from being sent: the filter only changes what the viewer sees.
    Detection sees through letter/number swaps, repeats, separators between letters, Unicode look-alikes,
    accents, full-width letters and zero-width characters, and finds words inside other words, with an
@@ -139,7 +139,7 @@ function ffFilter(s) {
   return chars.map((c, i) => hit[i] && !/\s/.test(c) ? '-' : c).join('');
 }
 /* other people's text as you should see it */
-const familyOn = () => typeof S == 'undefined' || !S || S.ff !== false;
+const familyOn = () => typeof S == 'undefined' || !S || S.ff !== false || typeof ageMinor == 'function' && ageMinor();   // always for players under 18 (80b-age)
 function cleanText(s, n = 200) { const t = limitText(s, n); return familyOn() ? ffFilter(t) : t }
 const cleanName = s => cleanText(s, NAME_MAX), cleanTitle = s => cleanText(s, TITLE_MAX);
 
