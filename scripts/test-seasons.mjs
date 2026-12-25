@@ -6,17 +6,21 @@ let bad = 0; const check = (c, what, x) => { console.log((c ? 'ok   ' : 'FAIL ')
 const S = nodeSim({seed: 'SEA1', wx: 1, ai: 0, hunters: 2}), J = S.json, E = S.ev;
 
 /* ---- the switch ---- */
-check(J(`season()==SUMMER&&seaOf(null)==0&&seaOf({})==0&&seaOf({mo:1})==1&&seaOf({mo:'12'})==1&&seaOf({mo:13})==0&&seaOf({mo:-1})==0&&seaOf({mo:'x'})==0`), 'summer unless a winter month is asked for');
-check(J(`[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>seaOf({mo:m})).join('')`) == '110000000001', 'December, January and February are winter, no other month is');
-check(J(`[6,7,8].every(m=>!BETW[m]&&!lookOf(m))&&[3,4,5,9,10,11].every(m=>BETW[m]&&lookOf(m)&&lookOf(m)!==WIN)&&[12,1,2].every(m=>lookOf(m)===WIN)`), 'June to August run summer\'s own shaders and meshes, the months between their own colours');
-check(J(`(()=>{const d=new Date().getMonth()+1,s=moStamp({mo:0,wx:2});return moOf({mo:0})==d&&s.md==d&&moOf({mo:0,md:2})==2&&moSet({mo:0,md:2,wx:1},5).md===undefined&&moStamp({mo:4}).md===undefined})()`), 'the real date is this month, and stays the month the night was made in');
+check(J(`season()==SUMMER&&[null,{},{sea:0},{sea:2},{sea:-1},{sea:'x'},{sea:null},{sea:[]}].every(o=>seaOf(o)==0)&&seaOf({sea:1})==1&&seaOf({sea:'1'})==1`), 'summer unless winter is asked for, and nothing else can be asked for');
+check(J(`SEA.names.join()`) == 'Summer,Winter' && J(`[lookOf(0),lookOf(1)===WIN]`).join() == ',true' && J(`[0,1,2,7,-1].map(n=>(seaSet(n),SEA.n)).join('')`) == '01000' && J(`(seaSet(0),1)`), 'there are only the two');
+check((await import('node:fs')).readFileSync(new URL('../src/html/body.html', import.meta.url), 'utf8').match(/id="sSea".*?<\/div>/)[0].match(/data-v/g).length == 2, 'the setup offers two, and no month');
+/* setups, nights and codes saved while there were months */
+check(J(`[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>seaOf({mo:m})).join('')`) == '110000000001' && J(`[{mo:0,md:1},{mo:0,md:7},{mo:0},{mo:'12'},{mo:13},{mo:'x'},{sea:0,mo:1}].map(seaOf).join('')`) == '1001001', 'an old month: December, January and February are winter, everything else summer');
+check(J(`(()=>{const a=seaPick({sea:0,mo:1,md:3,wx:5,map:2},seaOf({mo:1}));return a.sea==1&&!('mo' in a)&&!('md' in a)&&a.wx==5&&a.map==2})()`), '  and it is saved as a season from then on');
+check(J(`(()=>{const D=Date,L=[];try{for(const m of[0,6,11]){Date=class extends D{getMonth(){return m}};L.push(seaOf({}),seaOf({sea:1}),seaOf({mo:0}))}}finally{Date=D}return L.join('')})()`) == '010010010', 'the date of the day changes nothing');
+check(J(`(()=>{const g=pubGame(5),o={...SET_DEF.opt};return seaOf(o)==0&&seaOf({...o,...g})==0})()`), 'the public game is summer');
 check(J(`SEA.wx[0].join()`) == '0,1,2,3,4', 'summer has today\'s five weathers');
 check(J(`SEA.wx[1].map(i=>seaWxName(1,i))`).join() == 'Changing,Clear,Snow,Blizzard,Sleet,Icy fog', 'winter has its own six', J(`SEA.wx[1].map(i=>seaWxName(1,i))`));
-check(J(`[moSet({wx:3,map:2},1),moSet({wx:4},12),moSet({wx:6,mo:1},7),moSet({wx:1,mo:1},10)]`).map(o => o.mo + '/' + o.wx).join() == '1/0,12/4,7/0,10/1', 'a weather the other season lacks becomes Changing, the others stay');
-check(J(`(()=>{const L=[];for(const s of[7,1])for(const w of[0,1,2,3,4,5,6,9,'x',null]){seaSet(s);G.setup.opt.wx=w;L.push(wxChoice())}seaSet(7);delete G.setup.opt.wx;return L})()`).join() == '0,1,2,3,4,0,0,0,0,0,0,1,2,0,4,5,6,0,0,0', 'an old or odd setup never brings a weather the season lacks');
+check(J(`[seaPick({wx:3,map:2},1),seaPick({wx:4},1),seaPick({wx:6,sea:1},0),seaPick({wx:1,sea:1},0)]`).map(o => o.sea + '/' + o.wx).join() == '1/0,1/4,0/0,0/1', 'a weather the other season lacks becomes Changing, the others stay');
+check(J(`(()=>{const L=[];for(const s of[0,1])for(const w of[0,1,2,3,4,5,6,9,'x',null]){seaSet(s);G.setup.opt.wx=w;L.push(wxChoice())}seaSet(0);delete G.setup.opt.wx;return L})()`).join() == '0,1,2,3,4,0,0,0,0,0,0,1,2,0,4,5,6,0,0,0', 'an old or odd setup never brings a weather the season lacks');
 
 /* ---- winter weather: snow falls, no thunder, and the same for everyone ---- */
-const wx = c => J(`(()=>{seaSet(1);const o={sn:0,r:0,st:0,b:0,f:0,w:0,t:0,n:0};for(let k=0;k<30;k++){wxNight('w'+k,900,${c});for(let t=0;t<830;t+=4){o.n++;o.sn=max(o.sn,wxCh(9,t));o.r=max(o.r,wxCh(1,t));o.st=max(o.st,wxCh(3,t));o.f=max(o.f,wxCh(2,t));if(wxCh(9,t)>.15)o.t++;if(wxCh(9,t)>.85&&wxCh(0,t)>.8)o.b++}o.b0=(o.b0||0)+WXN.bolts.length}seaSet(7);o.t/=o.n;o.b/=o.n;return o})()`);
+const wx = c => J(`(()=>{seaSet(1);const o={sn:0,r:0,st:0,b:0,f:0,w:0,t:0,n:0};for(let k=0;k<30;k++){wxNight('w'+k,900,${c});for(let t=0;t<830;t+=4){o.n++;o.sn=max(o.sn,wxCh(9,t));o.r=max(o.r,wxCh(1,t));o.st=max(o.st,wxCh(3,t));o.f=max(o.f,wxCh(2,t));if(wxCh(9,t)>.15)o.t++;if(wxCh(9,t)>.85&&wxCh(0,t)>.8)o.b++}o.b0=(o.b0||0)+WXN.bolts.length}seaSet(0);o.t/=o.n;o.b/=o.n;return o})()`);
 { const a = wx(5), b = wx(6), c = wx(1), d = wx(2), e = wx(4), f = wx(0);
   check(a.sn > .6 && a.t > .75 && a.r == 0, 'Snow: it snows most of the night, and never rains', a);
   check(b.b > .4 && b.r == 0, 'Blizzard: thick snow in a hard wind', b);
@@ -28,11 +32,11 @@ const wx = c => J(`(()=>{seaSet(1);const o={sn:0,r:0,st:0,b:0,f:0,w:0,t:0,n:0};f
 check(J(`(()=>{let m=0;for(let k=0;k<30;k++){wxNight('w'+k,900,k%5);for(let t=0;t<900;t+=9)m=max(m,wxCh(9,t))}return m})()`) == 0, 'no snow in summer');
 
 /* ---- the same woods in both seasons ---- */
-const world = s => J(`(()=>{loadWorld('SAMEWOODS',{map:1,obj:1,mo:${s}});let h=0;const mix=v=>{h=(h*31+Math.round(v*1000))|0};for(let x=-300;x<=300;x+=37)for(let z=-300;z<=300;z+=41){mix(terrainH(x,z));treesNear(x,z,t=>{mix(t.x);mix(t.z);mix(t.r);mix(t.h||0)});mix(surf(x,z,500))}for(const r of REGL)mix(r.x+r.z);for(const i of ITEMS)mix(i.pos?i.pos[0]:i.x||0);return[season(),h]})()`);
-{ const a = world(7), b = world(1), c = world(7); check(a[0] == 0 && b[0] == 1 && a[1] == b[1] && a[1] == c[1], 'trunks, ground, houses and things lie in the same places in both seasons', [a, b, c]) }
+const world = s => J(`(()=>{loadWorld('SAMEWOODS',{map:1,obj:1,sea:${s}});let h=0;const mix=v=>{h=(h*31+Math.round(v*1000))|0};for(let x=-300;x<=300;x+=37)for(let z=-300;z<=300;z+=41){mix(terrainH(x,z));treesNear(x,z,t=>{mix(t.x);mix(t.z);mix(t.r);mix(t.h||0)});mix(surf(x,z,500))}for(const r of REGL)mix(r.x+r.z);for(const i of ITEMS)mix(i.pos?i.pos[0]:i.x||0);return[season(),h]})()`);
+{ const a = world(0), b = world(1), c = world(0); check(a[0] == 0 && b[0] == 1 && a[1] == b[1] && a[1] == c[1], 'trunks, ground, houses and things lie in the same places in both seasons', [a, b, c]) }
 
 /* ---- a winter night, played ---- */
-{ const W = nodeSim({seed: 'WIN1', mo: 1, ai: 0, hunters: 3, rand: 4}), j = W.json, e = W.ev;
+{ const W = nodeSim({seed: 'WIN1', sea: 1, ai: 0, hunters: 3, rand: 4}), j = W.json, e = W.ev;
   check(j(`season()==1&&ICE.on==1&&WILS[4].k=='fox'`), 'a winter night is winter: ice on, no raccoons');
   /* somewhere open with deep snow, and a trail */
   e(`window.__deep=()=>{for(let k=0;k<6000;k++){const a=k*2.4,d=30+k*.03,x=cos(a)*d,z=sin(a)*d;let ok=waterAt(x,z)==null&&!structAt(x,z);for(let i=0;ok&&i<=12;i++){const Z=z+i;if(snowAt(x,Z)<.11||surf(x,Z,1e4)-terrainH(x,Z)>.01||waterAt(x,Z)!=null)ok=0;treesNear(x,Z,t=>{if(hypot(t.x-x,t.z-Z)<1.4)ok=0})}if(ok)return[x,z]}return null};
@@ -73,16 +77,16 @@ const world = s => J(`(()=>{loadWorld('SAMEWOODS',{map:1,obj:1,mo:${s}});let h=0
   check(z.say.length == 0, '  and nothing is ever said about it', z); check(z.red && z.red[0] < 20 && z.red[1] > 60, '  the view does not go red', z);
   check(z.how == 'cold' && !z.blood && z.gore == 0 && !z.ev.some(e => /blood|grunt|scream|die|hit/.test(e)) && z.ev.includes('dead') && z.pack == 'cold' && z.frost > .5, '  they die without blood, wound or cry, and frost lies on them', z);
 }
-{ const o = J(`(()=>{seaSet(7);trkReset();return{q:snowQ(10,10),s:snowAt(10,10),i:ICE.on,k:WILS[4].k,p:trkPack()}})()`); check(o.q == 0 && o.s == 0 && o.i == 0 && o.k == 'coon' && o.p == 0, 'summer has no snow, no ice and no tracks', o) }
+{ const o = J(`(()=>{seaSet(0);trkReset();return{q:snowQ(10,10),s:snowAt(10,10),i:ICE.on,k:WILS[4].k,p:trkPack()}})()`); check(o.q == 0 && o.s == 0 && o.i == 0 && o.k == 'coon' && o.p == 0, 'summer has no snow, no ice and no tracks', o) }
 
-/* ---- in no other month is there any of it, in any mode ---- */
-for (const mo of [1, 3, 7, 10, 11]) {
-  const W = nodeSim({seed: 'SUM' + mo, mo, ai: 0, hunters: 3, rand: 4});
+/* ---- in summer there is none of it, in any mode ---- */
+for (const sea of [1, 0]) {
+  const W = nodeSim({seed: 'SUM' + sea, sea, ai: 0, hunters: 3, rand: 4});
   const r = W.json(`(()=>{const o={};for(const k in MODES)for(const mon of[1,0]){G.setup={...G.setup,mode:k,len:0,last:1,ents:G.setup.ents.filter(e=>mon||!e.mon)};G.inf=1;G.t=2000;let c=0;for(const h of hunters()){h.cold=0;h.life=60}try{modeStep(5)}catch(e){o['error '+k+mon]=e.message}coldFx(5);for(const h of hunters())c=max(c,h.cold||0,60-h.life,h.state=='dead'?1:0);if(c||coldOn()||COLDV.f||COLDV.p)o[k+mon]=c}
     G.t=5;const e=G.me;e.state='ok';e.life=100;e.cold=0;env.amU=env.amU||[.1,.1,.1];FX.parts.length=0;const n=0;for(let i=0;i<300;i++){__frame(1/30,{});CAMV.pos=[e.pos[0],e.pos[1]+1.5,e.pos[2]+3];winterBreath(1/30,[])}
     return{o,on:coldOn(),br:FX.parts.length-n,snow:snowAt(20,20)+snowQ(20,20),ice:ICE.on,sn:wxAt().sn||0,h:Object.keys(MODES).length}})()`);
-  if (mo == 1) { check(Object.keys(r.o).filter(k => /^\w+$/.test(k)).length == r.h * 2 && r.on && r.br > 0 && r.ice, 'January: cold in every mode, breath and ice (the same check, turned round)', r); continue }
-  check(!Object.keys(r.o).length && !r.on && r.br == 0 && !r.snow && !r.ice && !r.sn && r.h >= 5, W.json('SEA.mo[SEA.m-1]') + ': no cold, no breath, no snow, no ice, in every mode', r);
+  if (sea) { check(Object.keys(r.o).filter(k => /^\w+$/.test(k)).length == r.h * 2 && r.on && r.br > 0 && r.ice, 'winter: cold in every mode, breath and ice (the same check, turned round)', r); continue }
+  check(!Object.keys(r.o).length && !r.on && r.br == 0 && !r.snow && !r.ice && !r.sn && r.h >= 5, 'summer: no cold, no breath, no snow, no ice, in every mode', r);
 }
 
 console.log(bad ? bad + ' FAILED' : 'seasons ok'); process.exit(bad ? 1 : 0);

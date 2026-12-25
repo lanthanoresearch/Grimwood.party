@@ -3,13 +3,11 @@
    winter as they are built: bare boughs and a few brown needles for the crowns, dead canes and straw for the brush, snow
    lying on everything that looks at the sky. Made in small pieces between frames once winter is chosen (winWant), finished
    at once if a winter night starts before that. seaUse swaps the season's things into PR and MS; a player who never meets
-   winter never builds any of it. The months between (19b) are two more such sets: autumn's and spring's colours are only
-   other programs (BTL), and in March and November the leafy trees and the brush stand bare as well (BTB). */
+   winter never builds any of it. */
 const mkLook = (pr, on) => ({want: 0, L: null, i: 0, g: null, M: {}, P: pr.P, pr, on, jobs: null, progs: null});
 const WIN = Object.assign(mkLook({P: {}, pend: null, t0: 0}, WINTER), {A: '', busy: 0, S: {M: {}, P: {}}, cur: null, bk: 'n0', q: null, car: null, rim: [null, null], hol: new Float32Array(32)});
-const BTL = mkLook({P: {}, pend: null, t0: 0}), BTB = mkLook(BTL.pr);
-/* the look of a month: null is summer's own */
-const lookOf = m => moSea(m) == WINTER ? WIN : !BETW[m] ? null : BETW[m].bare ? BTB : BTL;
+/* the look of a season: null is summer's own */
+const lookOf = n => n ? WIN : null;
 /* summer's own mesh, whatever stands in MS now */
 const sumMesh = k => k in WIN.S.M ? WIN.S.M[k] : MS[k];
 
@@ -158,45 +156,37 @@ WIN.jobs = () => {
   WIN.q = []; try { spanMeshes(); natMeshes() } finally { for (const [k, f] of WIN.q) { const b = /^sp_[brcsw]\d?$/.test(k); if (b || /^nt_l/.test(k)) J.push(function* () { const m = new Mesh(); f(m); yield; if (b) yield* snowCapG(m, .05, k[3] == 'w' ? .1 : .066); else snowCoat(m, .2); yield; M[k] = m.build() }) } WIN.q = null }
   return J;
 };
-BTL.jobs = () => [];
-BTB.jobs = () => {
-  const J = [], M = BTB.M, mk = (f, put) => J.push(function* () { const m = f(); yield; put(m.build()) });
-  M.tree = sumMesh('tree').slice(); TREES.forEach((o, i) => { if (!o.leaf) return; M.tree[i] = []; for (const q of [0, 1]) mk(() => o.f(o.seed, q, {...o, win: 1}), m => M.tree[i][q] = m) });
-  M.ug = sumMesh('ug').slice(); for (const [i, f] of [[2, winterBush], [7, winterBramble]]) { M.ug[i] = [null, null]; for (const q of [0, 1]) mk(() => f(q), m => M.ug[i][q] = m) }
-  return J;
-};
 /* the car takes most of a second to carve: winter dresses the one made at the start (30 buildAssets hands it over) */
 function winKeep(m) { WIN.car = {v: new Float32Array(m.v), i: new Uint32Array(m.i), n: m.n}; return m }
 function winCar() { const m = new Mesh(), c = WIN.car; m.v = Array.from(c.v); m.i = Array.from(c.i); m.n = c.n; return m }
 /* the programs: handed over all at once, taken when the driver is done with them */
 WIN.progs = () => ({st: [SVS, SFS, WIN.A + ',WINTER'], stB: [SVS, SFS, 'BAKE,WINTER'], te: [TVS, TFS, 'WINTER'], wf: [WVS_FAR, WFS, 'WINTER'], wn: [WVS_NEAR, WFS, 'WINTER'], fall: [WFALLV, WFALLF, 'WINTER'], fn: [FSV, FNF, 'WINTER']});
-BTL.progs = BTB.progs = () => ({st: [SVS, SFS, WIN.A + ',BETW'], stB: [SVS, SFS, 'BAKE,BETW'], te: [TVS, TFS, 'BETW']});
-/* a month is chosen somewhere (the setup, a lobby, a game about to start): begin */
-function winWant(m) { if (!gl || !MS.tree) return; const K = lookOf(m); if (!K) return; if (K === WIN) winSounds(); if (K.want) return; K.want = 1; K.L = K.jobs(); K.i = 0; WIN.busy = 1 }
+/* winter is chosen somewhere (the setup, a lobby, a game about to start): begin */
+function winWant(n) { if (!gl || !MS.tree) return; const K = lookOf(n); if (!K) return; winSounds(); if (K.want) return; K.want = 1; K.L = K.jobs(); K.i = 0; WIN.busy = 1 }
 const winSounds = () => { if (!WIN.snd) { WIN.snd = 1; labStart(1) } };   // (footsteps in snow: 60-audio)
 /* one small piece of the work; false when there is none left */
 function winStep1(K) { if (K.g) { if (K.g.next().done) K.g = null; return true } if (K.i >= K.L.length) return false; const r = K.L[K.i++](); if (r && r.next) K.g = r; return true }
 const winProgs = K => { const R = K.pr; if (R.pend) return; R.pend = {}; R.t0 = performance.now(); const P = K.progs(); for (const k in P) R.pend[k] = progStart(...P[k]) };
 /* once a frame, about 5 ms of it, until it is all there */
 function winTick() {
-  const K = [WIN, BTL, BTB].find(K => K.want == 1); if (!K) { WIN.busy = 0; return } const t0 = performance.now(), R = K.pr;
+  const K = WIN; if (K.want != 1) { WIN.busy = 0; return } const t0 = performance.now(), R = K.pr;
   if (!R.pend) { WIN.ext = gl.getExtension('KHR_parallel_shader_compile'); winProgs(K); return }
   while (winStep1(K)) if (performance.now() - t0 > 4) return;
   for (const k in R.pend) { const p = R.pend[k]; if (WIN.ext ? !gl.getProgramParameter(p, WIN.ext.COMPLETION_STATUS_KHR) : t0 - R.t0 < 4000) return; R.P[k] = progDone(p); delete R.pend[k]; return }
   K.want = 2;
 }
 /* all of it now: such a night begins */
-function winNow(m) {
-  const K = lookOf(m); winWant(m); if (K.want > 1) return K;
+function winNow() {
+  const K = WIN; winWant(1); if (K.want > 1) return K;
   winProgs(K); while (winStep1(K));
   for (const k in K.pr.pend) { K.P[k] = progDone(K.pr.pend[k]); delete K.pr.pend[k] } K.want = 2; return K;
 }
 /* the season of the world about to be made (loadWorld): its meshes and shaders in place of the other's */
 function seaUse() {
   if (!gl || !MS.tree || !gl.createVertexArray) return;   // (tests without a renderer have none of this)
-  const K = lookOf(SEA.m), bk = K ? K === WIN ? 'w' : 'b' + SEA.m : 'n0', S = WIN.S; if (bk == WIN.bk) return;
+  const K = lookOf(SEA.n), bk = K ? 'w' : 'n0', S = WIN.S; if (bk == WIN.bk) return;
   if (K === WIN) winSounds(); if (K !== WIN.cur) {
-    if (K) winNow(SEA.m);
+    if (K) winNow();
     if (WIN.cur) { for (const k in WIN.cur.M) MS[k] = S.M[k]; for (const k in WIN.cur.P) PR[k] = S.P[k] }   // back to summer's first
     if (K) { for (const k in K.M) if (!(k in S.M)) S.M[k] = MS[k]; for (const k in K.P) if (!(k in S.P)) S.P[k] = PR[k]; Object.assign(MS, K.M); Object.assign(PR, K.P) }
     const a = WIN.cur === WIN ? 1 : 0, b = K === WIN ? 1 : 0; if (a != b) { WIN.rim[a] = RIMP; RIMP = WIN.rim[b] }

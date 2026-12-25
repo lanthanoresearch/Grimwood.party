@@ -8,7 +8,7 @@ const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slic
 const N = +arg('nights', 4), TEAM = +arg('team', 4), SECS = +arg('secs', 300), DT = +arg('dt', .05), WX = +arg('wx', 0), OUT = arg('out', ''), R = OUT && existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
 for (let i = 0; i < N; i++) for (const sea of arg('seas', '01')) {
   const key = `${sea}/${i}`; if (R[key]) continue;
-  const g = await bootNode({role: 'h', seed: 100 + i, pre: `SET.max=${TEAM};SET.mon=1;SET.opt={...moSet(SET.opt,${+sea ? 1 : 7}),wx:${WX},map:2}`});
+  const g = await bootNode({role: 'h', seed: 100 + i, pre: `SET.max=${TEAM};SET.mon=1;SET.opt={...seaPick(SET.opt,${+sea ? 1 : 0}),wx:${WX},map:2}`});
   const r = await g.E(`(()=>{const me=G.me;me.ai=mkHumAI(me.id);const lost=[],H0=hunters().length;let cold=0,trk=0,run=0,n=0;while(!G.winner&&G.t<${SECS}){T0+=${DT};logic(${DT});n++;for(const h of hunters()){if((!alive(h)||h.kst)&&!lost.find(x=>x[0]==h.id))lost.push([h.id,G.t|0]);if(alive(h)){cold=max(cold,h.cold||0);run+=hypot(h.vel[0],h.vel[2])>3?1:0}}const m=monsters()[0];if(m&&m.ai)for(const K of m.ai.know.values())if(K.trk>G.t-.1){trk++;break}}
    const m=monsters()[0];return{H0,w:G.winner||'on',t:G.t|0,lost:lost.map(x=>x[1]),ml:+(m.life/m.maxLife).toFixed(2),cold:+cold.toFixed(2),trk,sea:season()}})()`);
   R[key] = r; if (OUT) writeFileSync(OUT, JSON.stringify(R)); console.log(key, JSON.stringify(r)); await g.close(); if (g.errs.length) { console.error(g.errs.slice(0, 3).join('\n')); process.exit(1) }

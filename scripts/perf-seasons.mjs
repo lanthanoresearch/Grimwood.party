@@ -18,7 +18,7 @@ const build = JSON.parse(await E(`(()=>{winWant(1);const L=[];for(let i=0;i<4000
 console.log(`building winter: ${build.n} pieces, the longest ${build.L.map(x => x[0] + ' ms (job ' + x[1] + ')').join(', ')}`);
 const R = {};
 for (const sea of [0, 1]) {
-  await E(`SET.role='h';SET.soloWho='ai';SET.opt={...moSet(SET.opt,${sea ? 1 : 7}),map:1};hostGame(1)`); await p.waitForTimeout(300); await E(`$('bGo').click()`);
+  await E(`SET.role='h';SET.soloWho='ai';SET.opt={...seaPick(SET.opt,${sea ? 1 : 0}),map:1};hostGame(1)`); await p.waitForTimeout(300); await E(`$('bGo').click()`);
   for (let i = 0; i < 80 && await E('G.phase') != 'play'; i++) { await E(`if(!$('hwS').hidden&&$('hwS').offsetParent)$('hwS').click();if(G.phase=='cut')G.ct=CUTL;logic(.05);0`); await p.waitForTimeout(100) }
   for (const [name, spot, wx] of [['forest', 'fir', 0], ['field', 'field', 0], ['camp', 'camp', 0], ['falling', 'field', 1]]) {
     await E(`(()=>{const r=REGL.filter(r=>r.t=='${spot}').sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z))[0]||REGL[3];for(const e of G.ents)e.ai=null;const me=G.me,x=r.x+4,z=r.z+3;me.pos=[x,surf(x,z,1e4),z];me.vel=[0,0,0];IN.yaw=me.yaw=1;IN.pitch=-.1;CAMV.force=[[x,terrainH(x,z)+1.7,z],norm([sin(1),-.08,cos(1)]),.62];WX.force=.8;WXN.force={r:${wx && !sea ? .7 : 0},sn:${wx && sea ? .8 : 0},w:.4,f:0,s:0,calm:0,wet:0,fl:0,fa:1,hush:0};G.t=200;for(let i=0;i<3;i++){logic(1/30);draw(1/30)}

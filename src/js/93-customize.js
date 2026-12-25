@@ -194,7 +194,7 @@ const bodyTab = () => CUST.tab == 'body';
 const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', '', 'look'])[2];
 function custReset() { const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
 function custRand() {
-  const r = forMonth(randAp(random, 1)), o = {...ME.ap};
+  const r = forSeason(randAp(random, 1)), o = {...ME.ap};
   if (bodyTab()) Object.assign(o, randBody(random, 1, ME.ap.sx));   // height, build, wits and every point; the looks stay
   else for (const k of tabKeys(CUST.tab)) if (k in r) o[k] = r[k];
   CUST.pushT = 0; setAp(o); custUI();
@@ -379,7 +379,7 @@ const KIT_IC = {
 function featsUI(d) {
   const rows = FEAT.map(([k, n]) => {
     const r = el('div', 'feat'); r.dataset.k = k;
-    const t = el('div', 'fn'); t.append(el('b', null, n)); if (k == 'wm') t.append(el('small', null, 'in winter'));
+    const t = el('div', 'fn'); t.append(el('b', null, n)); if (k == 'wm') t.append(el('small', null, 'only in winter'));
     const pts = el('div', 'pips'); for (let i = 0; i < 5; i++) pts.append(el('i'));
     const v = el('span', 'fv');
     const mk = (s, lab) => { const b = el('button', 'fb', s); b.setAttribute('aria-label', lab + ' ' + n); b.onclick = () => bump(k, lab == 'More' ? 1 : -1); return b };

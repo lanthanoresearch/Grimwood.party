@@ -22,7 +22,7 @@ void wxWetten(float W,float up,float soak,inout vec3 A,inout float R,inout float
 `;
 }
 /* the uniforms all of it reads: with the clouds' own in wxU() */
-const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfC: WXN.RC, uRfD: WXN.RD, uRfH: WXN.RH, uRl: WXN.uR, uRfN: WXN.uF[0] > .004 || WXN.uF[1] > .004 || SEA.n == WINTER ? WXN.rn : 0, uSnD: SNOW.wd, uSnK: SNOW.k, uWd: WXN.uW, uWl: WXN.uL, uBt: SEA.b ? SEA.b.u : 0});
+const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfC: WXN.RC, uRfD: WXN.RD, uRfH: WXN.RH, uRl: WXN.uR, uRfN: WXN.uF[0] > .004 || WXN.uF[1] > .004 || SEA.n == WINTER ? WXN.rn : 0, uSnD: SNOW.wd, uSnK: SNOW.k, uWd: WXN.uW, uWl: WXN.uL});
 
 /* --- shared by the drops and the leaves: the lights falling on a point in the air ---
    back: how much of a lamp's light it throws every way; fwd: how much goes on towards you when you look at the lamp through it;
@@ -91,11 +91,11 @@ void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+u
  else{/* a few droplets thrown up at random, no two splashes alike, over a short thin column */for(int j=0;j<6;j++){float f=float(j),h=fract(vH*(7.3+f*3.1)),g=fract(vH*(13.7+f*5.3));float x=(h-.5)*1.7*(.25+vS),y=(1.3+1.6*g)*vS*(1.-vS*(.8+.3*h));vec2 e=(vU-vec2(x,y))*vec2(1.5,1.);e.x-=e.y*(h-.5)*1.2;a+=smoothstep(.06+.09*g,.0,length(e))*(.35+.8*h);}a+=smoothstep(.2,.0,abs(vU.x))*smoothstep(.45,.0,vU.y)*(1.-vS)*(1.-vS)*.7;a*=(1.-vS*vS);}
  o=vec4(vC*a*vA*1.5,a*vA*.12);}`;
 /* leaves torn loose by a strong wind: tumbling, lit like anything else in the air */
-const WXL_VS = () => `uniform mat4 uVP;uniform vec4 uRv,uRo;uniform vec3 uBx;uniform float uTime,uK,uSt,uAu;out vec2 vU;out vec3 vC;out float vD;${wxGLSL()}${WXD_LIGHT}
+const WXL_VS = () => `uniform mat4 uVP;uniform vec4 uRv,uRo;uniform vec3 uBx;uniform float uTime,uK,uSt;out vec2 vU;out vec3 vC;out float vD;${wxGLSL()}${WXD_LIGHT}
 void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID==1||gl_VertexID==3||gl_VertexID==4,gl_VertexID==2||gl_VertexID==4||gl_VertexID==5)*2.-1.;float h=h1(i,4),t=uTime*(1.6+2.*h)+h*40.;
  vec3 P=vec3(h1(i,1),h1(i,2),h1(i,3))*uBx+uRo.xyz*vec3(.75+.5*h,.12+.2*h,.75+.5*h);P+=vec3(sin(t*.9),sin(t*1.3)*.8,cos(t*.7))*.7;vec3 rel=mod(P-uCam+uBx*.5,uBx)-uBx*.5;P=uCam+rel;
  vec3 a=normalize(vec3(cos(t*2.1),sin(t*1.7)*.8,sin(t*2.1))),b=normalize(cross(a,vec3(sin(t),.6,cos(t*1.4))));float s=(.024+.03*h1(i,5))*(1.+.35*uSt)*(1.-smoothstep(.38,.5,max(max(abs(rel.x)/uBx.x,abs(rel.z)/uBx.z),abs(rel.y)/uBx.y)))*step(h1(i,8),uK)*step(wxRoof(P,.3),.5)*smoothstep(.5,1.2,length(rel));
- P+=a*q.x*s*.62+b*q.y*s;vec3 al=mix(vec3(.10,.075,.03),vec3(.05,.06,.02),h1(i,6));if(uAu>0.)al=mix(al,mix(vec3(.17,.075,.02),vec3(.13,.04,.016),h1(i,7)),uAu);vC=al*airLight(P,.35,.6,1.1)*1.5;vU=q;gl_Position=s>.001?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
+ P+=a*q.x*s*.62+b*q.y*s;vec3 al=mix(vec3(.10,.075,.03),vec3(.05,.06,.02),h1(i,6));vC=al*airLight(P,.35,.6,1.1)*1.5;vU=q;gl_Position=s>.001?uVP*vec4(P,1.):vec4(2.,2.,2.,1.);vD=gl_Position.w;}`;
 const WXL_FS = `in vec2 vU;in vec3 vC;in float vD;uniform sampler2D uD;uniform vec2 uRes,uNF;out vec4 o;
 void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r,z=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));if(vD>z||abs(vU.x)>1.-vU.y*vU.y)discard;o=vec4(vC*(abs(vU.x)<.08?.6:1.),1.);}`;
 
@@ -120,7 +120,7 @@ const WXD = {b: null, p: null, s: null, l: null, va: null, vb: null, S: null, n:
 /* what each of the draws sets, filled in again every frame */
 const WXD_U = {rain: {uRv: null, uRo: [0, 0, 0, 0], uBx: [8.5, 8.5, 8.5], uMd: 0, uK: 1, uSt: 0}, drip: {uRv: [0, -7, 0, .018], uRo: [0, 0, 0, 0], uBx: [13, 11, 13], uMd: 1, uK: 1, uSt: 0},
   bolt: {uBo: [1, 0, 400, 0], uCol: [0, 0, 0], uPx: 0},
-  leaf: {uRv: null, uRo: [0, 0, 0, 0], uBx: [26, 12, 26], uK: 1, uSt: 0, uAu: 0}, spl: {uRt: null, uK: 1, uSt: 0}};
+  leaf: {uRv: null, uRo: [0, 0, 0, 0], uBx: [26, 12, 26], uK: 1, uSt: 0}, spl: {uRt: null, uK: 1, uSt: 0}};
 const wxFill = (o, a, px) => { o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; o[3] = px };
 /* the lightning as the eye takes it: eyes used to the dark are not blinded by it */
 const wxFl = () => wxAt().fl * min(1, 2.2 / (WX.adapt || 1));
@@ -190,7 +190,7 @@ function wxSpots(cam, N, per) {
 }
 /* after the composite, before the bloom: into the lit scene, hidden by what is in front (the depth texture) */
 function wxDraw(S, R, VP, LU) {
-  const r = WXN.uF[1], wet = WXN.uF[0], fly = SEA.n ? 0 : SEA.b ? SEA.b.fly : 1/* leaves on the wind: none in winter, most in October (19b) */, wind = min(1, smooth(fly > 1 ? .35 : .6, .95, WXN.uW[2]) * (WXD.g > .5 ? 1 : 0) * fly), low = Q === QUAL.low, hi = Q === QUAL.high;
+  const r = WXN.uF[1], wet = WXN.uF[0], wind = !SEA.n/* no leaves on the wind in winter */ && WXD.g > .5 ? smooth(.6, .95, WXN.uW[2]) : 0, low = Q === QUAL.low, hi = Q === QUAL.high;
   const st = WXD.st || 0, drip = wet > .2 ? wet * (r < .12 ? 1 : .8) * (1 - .5 * st) : 0/* off leaves, eaves and people, while it rains and for a while after; where, the shader knows */;
   if (st > .1 && !WXD.b) WXD.b = prog(WXB_VS(), WXB_FS);/* made as the storm comes up, not in the very frame of the first stroke */
   if (WXN.fOn && wxFlash.b) fenced('lightning', wxBoltDraw, wxFlash.b, S, R, VP);
@@ -214,8 +214,8 @@ function wxDraw(S, R, VP, LU) {
     gl.bindVertexArray(WXD.va); gl.drawArraysInstanced(gl.TRIANGLES, 0, 12, WXD.n); ST.dc++;
   }
   if (wind >= .02) {
-    const P = WXD.l || (WXD.l = prog(WXL_VS(), WXL_FS)); gl.useProgram(P.p); setU(P, LU); setU(P, U); WXD_U.leaf.uRv = WXD.v; wxFill(WXD_U.leaf.uRo, WXD.lo, px); WXD_U.leaf.uK = wind; WXD_U.leaf.uSt = st; WXD_U.leaf.uAu = SEA.b ? max(0, SEA.b.u[0]) : 0; setU(P, WXD_U.leaf); gl.bindVertexArray(emptyVAO);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, (low ? 80 : 220) * (1 + 1.6 * st) * max(1, fly) | 0); ST.dc++;
+    const P = WXD.l || (WXD.l = prog(WXL_VS(), WXL_FS)); gl.useProgram(P.p); setU(P, LU); setU(P, U); WXD_U.leaf.uRv = WXD.v; wxFill(WXD_U.leaf.uRo, WXD.lo, px); WXD_U.leaf.uK = wind; WXD_U.leaf.uSt = st; setU(P, WXD_U.leaf); gl.bindVertexArray(emptyVAO);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, (low ? 80 : 220) * (1 + 1.6 * st) | 0); ST.dc++;
   }
   gl.disable(gl.BLEND); gl.bindVertexArray(null);
 }

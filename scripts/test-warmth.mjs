@@ -1,5 +1,5 @@
 // Warmth (39w-warmth, owner message 270): how long people last in the winter cold by clothes, body and points. The number on the
-// character screen is the time the woods give; a warm enough person never gets cold; other months know none of it; and
+// character screen is the time the woods give; a warm enough person never gets cold; summer knows none of it; and
 // characters saved before it existed are who they were. No browser.
 // Usage: node scripts/test-warmth.mjs
 import {nodeSim} from './lib-node-sim.mjs';
@@ -15,7 +15,7 @@ const WHO = {
   'heavy, warm clothes': {...F, b: 1, ol: 5, hat: 5, sc: 1, gl: 2, sh: 2, top: 2, sp: 1},
   'heavy, warm clothes, 5 points': {...F, b: 1, ol: 5, hat: 5, sc: 1, gl: 2, sh: 2, top: 2, sp: 1, str: 1, ey: 1, tg: 1, sta: 1, ft: 1, wm: 5},
 };
-const S = nodeSim({seed: 'WARM1', mo: 1, ai: 0, hunters: 1, rand: 3}), J = S.json;
+const S = nodeSim({seed: 'WARM1', sea: 1, ai: 0, hunters: 1, rand: 3}), J = S.json;
 S.ev(`window.__mk=o=>{const{t=0,...a}=o;return cleanAp({...a,h:hOfTall(1+TALL_SPAN*t,{sx:a.sx||0})})};
   /* a place in the open, far from any fire */ window.__open=(()=>{for(let k=0;k<4000;k++){const a=k*2.4,d=30+k*.1,x=cos(a)*d,z=sin(a)*d;if(!wxUnder([x,terrainH(x,z),z])&&waterAt(x,z)==null&&warmFires().every(f=>hypot(f[0]-x,f[2]-z)>40))return[x,terrainH(x,z),z]}})();
   /* minutes standing still until chilled through, and until dead (60: not in an hour) */
@@ -107,24 +107,25 @@ check(J(`(()=>{const a=cleanAp({sp:2,str:2,ey:2,tg:2,sta:2,ft:2,wm:5});return pt
   for (const n in x) console.log('     ' + n.padEnd(12) + x[n].s.map((s, i) => s + ' ' + x[n].v[4][i].toFixed(1)).join(', '));
   check(Object.values(x).every(p => p.v.length == 18 && p.v.every(v => v.every((m, i) => !i || m > v[i - 1]))), 'every place has a choice from thin to warm, for everybody, and the screen shows it') }
 /* ---- summer ---- */
-{ const Z = nodeSim({seed: 'WARM1', mo: 7, ai: 0, hunters: 1, rand: 3});
+{ const Z = nodeSim({seed: 'WARM1', sea: 0, ai: 0, hunters: 1, rand: 3});
   const r = Z.json(`(()=>{const o=[],P=[cleanAp({sp:0,wm:5}),cleanAp({b:-1,sh:3})],A=heroStats(cleanAp({sp:0,wm:0}),['you']).by,B=heroStats(cleanAp({sp:0,wm:5}),['you']).by;for(const k in MODES)for(const p of P){const h=G.me;h.ap=p;h.cold=0;h.life=60;G.setup={...G.setup,mode:k};modeStep(30);if(h.cold||h.life<60)o.push(k)}return{o,d:Object.keys(A).filter(k=>A[k].total!=B[k].total)}})()`);
   check(!r.o.length && r.d.join() == 'warm', 'in summer nobody gets cold, and points in Warmth change nothing else', r) }
 /* ---- AI people ---- */
 { const g = J(`(()=>{const L=[];for(let i=0;i<300;i++)L.push([randAp(),0]);return[L.map(x=>heroStats(wornAp(x[0]),['you']).by.warm.total),L.map(x=>heroStats(wornAp(winterAp(x[0])),['you']).by.warm.total)].map(a=>a.sort((x,y)=>x-y)).map(a=>[a[15],a[150],a[285]])})()`);
   check(g[1][1] > g[0][1] * 1.4 && g[1][0] < 20, 'AI people dress for a winter night, not all of them well', `minutes, coldest to warmest: ${g[1].map(x => x.toFixed(0)).join(', ')} (in summer clothes ${g[0].map(x => x.toFixed(0)).join(', ')})`) }
 { /* a cold one with a torch that is out, by a fire; one with a flashlight and a burning torch lying near; one with a burning torch and a flashlight lying near */
-  const A = nodeSim({seed: 'WARM2', mo: 1, ai: 1, hunters: 2, rand: 5});
+  const A = nodeSim({seed: 'WARM2', sea: 1, ai: 1, hunters: 2, rand: 5});
   const r = A.json(`(()=>{const out={},open=(()=>{for(let k=0;k<4000;k++){const a=k*2.4,d=60+k*.1,x=cos(a)*d,z=sin(a)*d;if(!wxUnder([x,terrainH(x,z),z])&&waterAt(x,z)==null&&warmFires().every(f=>hypot(f[0]-x,f[2]-z)>60))return[x,z]}})();
     const e=hunters().find(h=>h.ai);window.__I=window.__I||{};
-    const go=(name,p,lt,it,want)=>{for(const h of G.ents){h.vel=[0,0,0];if(h===e)continue;h.pos=[p[0]+330,0,p[1]+200];h.pos[1]=terrainH(h.pos[0],h.pos[2]);if(!h.mon){h.lt=null;refreshHold(h)}}
-      e.ap=__mkA({sp:2,str:2,ey:2,tg:2,sta:2,ft:2,wi:0});e._hsk=null;e.state='ok';e.life=maxLife(e);e.cold=.5;e.tool=null;e.lt=lt&&{id:G.nid++,...lt};refreshHold(e);e.pos=[p[0],terrainH(...p),p[1]];e.fw=0;if(e.ai){e.ai.goal=null;e.ai.gt=0;e.ai.warm=0;e.ai.wrm=null}
+    const go=(name,p,lt,it,kit)=>{for(const h of G.ents){h.vel=[0,0,0];if(h===e)continue;h.pos=[p[0]+330,0,p[1]+200];h.pos[1]=terrainH(h.pos[0],h.pos[2]);if(!h.mon){h.lt=null;refreshHold(h)}}
+      e.ap=__mkA({sp:2,str:2,ey:2,tg:2,sta:2,ft:2,wi:0});e._hsk=null;e.state='ok';e.life=maxLife(e);e.cold=.5;e.tool=null;e.lt=lt&&{id:G.nid++,...lt};refreshHold(e);e.pos=[p[0],terrainH(...p),p[1]];e.fw=0;if(e.ai){e.ai.goal=null;e.ai.gt=0;e.ai.warm=0;e.ai.wrm=e.ai.mfg=null}e.pk=e.pk||{};e.pk.fkit=kit|0;G.mfAI=0;
       G.items=it?[{id:G.nid++,p:[p[0]+7,terrainH(p[0]+7,p[1])+.05,p[1]],q:[0,0,0,1],...it}]:[];let t=0,min=1,lit=0,n=0,wt=0;for(;t<100&&e.state!='dead';t+=1/30){for(const m of monsters()){m.pos=[p[0]+330,terrainH(p[0]+330,p[1]+200),p[1]+200]}__frame(1/30,{});n++;if(isLit(e.lt)){lit++;if(!wt)wt=t}min=Math.min(min,e.cold)}
       out[name]={from:+wt.toFixed(0),share:+(lit/n).toFixed(2),cold:+e.cold.toFixed(2),has:e.lt&&e.lt.k}};
     window.__mkA=o=>cleanAp(o);const f=fireP(FIRES()[0]);
-    go('light',[f[0]+9,f[2]],{k:'torch',fuel:300,lit:0},null);go('take',open,{k:'flash',fuel:200,lit:1},{k:'torch',fuel:300,lit:1});go('keep',open,{k:'torch',fuel:300,lit:1},{k:'flash',fuel:200,lit:0});return out})()`);
+    go('light',[f[0]+9,f[2]],{k:'torch',fuel:300,lit:0},null);go('take',open,{k:'flash',fuel:200,lit:1},{k:'torch',fuel:300,lit:1});go('keep',open,{k:'torch',fuel:300,lit:1},{k:'flash',fuel:200,lit:0});
+    /* with a fire kit and nothing else about: they make a fire, and stay at it */const n0=mfAll().length;go('kit',open,{k:'flash',fuel:200,lit:1},null,2);out.kit.made=mfAll().length-n0;return out})()`);
   const hop = A.json(`(()=>{const e=hunters().find(h=>h.ai),J=th=>{const I={},a={threat:th&&{t:G.t-5,p:[0,0,0]}};e.cold=.8;e.en=90;coldHop(e,a,I);return I.jump|0};return[J(0),J(1)]})()`);
   check(hop[0] == 1 && hop[1] == 0, 'an AI person jumps on the spot when badly cold with no fire, but not with the monster about', hop);
   console.log('     AI people, half cold (.5), after 100 s: ' + JSON.stringify(r));
-  check(r.light.share > .6, 'an AI person lights a torch that is out at a fire', r.light); check(r.take.share > .5 && r.take.has == 'torch', 'takes a burning torch rather than a flashlight', r.take); check(r.keep.share > .95, 'and keeps it, whatever else lies there', r.keep) }
+  check(r.light.share > .6, 'an AI person lights a torch that is out at a fire', r.light); check(r.take.share > .5 && r.take.has == 'torch', 'takes a burning torch rather than a flashlight', r.take); check(r.keep.share > .95, 'and keeps it, whatever else lies there', r.keep); check(r.kit.made > 0 && r.kit.cold < .3, 'one with a fire kit makes a fire and gets warm at it', r.kit) }
 console.log(bad ? bad + ' FAILED' : 'warmth ok'); process.exit(bad ? 1 : 0);

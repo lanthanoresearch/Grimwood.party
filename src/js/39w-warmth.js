@@ -4,7 +4,7 @@
    still out in an ordinary winter night until they are chilled through, from the same function (coldRate).
    A body makes some heat of its own: someone who loses less than that never gets cold, and needs no fire. It takes warm
    clothes, a heavy body and points together, or nearly; in a shirt nobody has it.
-   Cold is only in winter, so in all other months none of this does anything. */
+   Cold is only in winter, so in summer none of this does anything. */
 const WARMTH = {
   own: .28,                                        // what the body makes up for, as a share of what an average person loses
   pt: .16,                                         // a point in Warmth
@@ -43,5 +43,5 @@ function winterAp(ap, r = random) {
   for (let n = pk([0, 0, 0, 1, 1, 2]); n > 0; n--) { const k = FEAT.map(f => f[0]).filter(k => k != 'wm').reduce((m, k) => o[k] >= o[m] ? k : m, 'sp'); o[k]--; o.wm = (o.wm || 0) + 1 }
   return cleanAp(o);
 }
-/* anybody made up by chance is dressed for the month that is set up */
-const forMonth = ap => seaOf(SET.opt) == WINTER ? winterAp(ap) : ap;
+/* anybody made up by chance is dressed for the season that is set up */
+const forSeason = ap => seaOf(SET.opt) == WINTER ? winterAp(ap) : ap;

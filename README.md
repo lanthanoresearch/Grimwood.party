@@ -70,7 +70,7 @@ node scripts/test-weather.mjs    # no browser: 200 nights of weather from their 
 node scripts/test-seasons.mjs    # no browser: the season switch, each season's weathers, the same woods in both, tracks, pond ice, the cold
 node scripts/test-warmth.mjs     # no browser: how long people last in the winter cold by clothes, body and points, and that the screen says the same
 node scripts/test-winter-nights.mjs   # no browser: whole AI nights in summer and winter side by side, is winter as fair
-node scripts/shots-seasons.mjs   # pictures of the same places in both seasons: MO=1,7,10 (months), Q=low|med|high, W, H; views as a filter
+node scripts/shots-seasons.mjs   # pictures of the same places in both seasons: SEA=1,0 (winter, summer), Q=low|med|high, W, H; views as a filter
 node scripts/shots-weather.mjs   # pictures of rain, storm, fog, wind and calm in the woods, indoors, on a roof, at a lake and in the creature's sight
 node scripts/test-shaders-node.mjs # no browser: the big shaders compile (needs glslangValidator)
 node scripts/test-show-stats.mjs # Node: plays every option of the character screen and fails when one changes the woods and no stat shows it

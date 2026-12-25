@@ -162,7 +162,7 @@ if (on('green')) {   /* no ice in a green wood (owner, message 138) */
   const S = nodeSim({seed: 'ICE1', land: 1, ai: 0, hunters: 2, rand: 6}); check('no ice in a green wood', S.ev(`NATS.length>0&&!NATS.some(n=>n.k=='ice')`));
 }
 if (on('ice')) {   /* the winter wood (docs/work/seasons.md) */
-  const S = nodeSim({mo: 1, seed: 'ICE1', land: 1, ai: 0, hunters: 2, rand: 6}), E = S.ev; E(DECK); E('RISK.k=0');
+  const S = nodeSim({sea: 1, seed: 'ICE1', land: 1, ai: 0, hunters: 2, rand: 6}), E = S.ev; E(DECK); E('RISK.k=0');
   const r = JSON.parse(E(`(()=>{const o={n:0,at:[0,0]},me=G.me,ice=NATS.filter(n=>n.k=='ice');o.n=ice.length;o.pl=ice.map(n=>n.pl.length);const N=ice[0];
     /* over a plate by the bank, then standing in the shallows */
     const p=N.pl.find(p=>{const d=waterAt(p[0],p[1])-terrainH(p[0],p[1]);return d>.15&&d<.6})||N.pl[0];__on(SPANS[0],1);me.pos=[p[0],surf(p[0],p[1],1e4),p[1]];me.vel=[0,0,0];me.ground=true;me.cold=0;me.en=100;

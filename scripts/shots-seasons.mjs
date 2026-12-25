@@ -1,5 +1,5 @@
 // The same places in summer and in winter (docs/work/seasons.md, Proof): one solo night a season, posed views.
-// Usage: node scripts/shots-seasons.mjs [outDir] [filter,filter]   env: MO=1 (January, default), or 7, or a list 1,7,10, Q=low|med|high (med), W, H, SEED, MAP
+// Usage: node scripts/shots-seasons.mjs [outDir] [filter,filter]   env: SEA=1 (winter, default), or 0, or 1,0, Q=low|med|high (med), W, H, SEED, MAP
 // Places: forest field trail camp cabin inside barn river rapids pond bridge log cliff rim wreck far edge thicket birch road.
 // After the place: what the sky does (moon, dark, snow, blizzard, fog, sleet) and the light in hand (torch, flash); all in VIEWS.
 import {createRequire} from 'node:module';
@@ -60,8 +60,8 @@ const SKY = {moon: {moon: 1}, dark: {}, snow: {sn: .8, w: .4, moon: 0}, blizzard
 const VIEWS = ['forest-moon', 'forest-torch', 'forest-dark', 'thicket-moon', 'birch-moon', 'field-moon', 'field-dark', 'field-torch', 'trail-moon', 'trail-torch', 'road-moon', 'camp-dark', 'cabin-moon', 'cabin-torch', 'inside-torch', 'barn-moon', 'barn-torch', 'wreck-torch', 'wreck-moon', 'lamp-dark',
   'river-moon', 'river-torch', 'rapids-moon', 'pond-moon', 'pond-torch', 'bridge-moon', 'bridge-torch', 'log-moon', 'log-torch', 'cliff-moon', 'rim-moon', 'far-moon', 'ground-torch', 'ground-moon', 'forestfloor-torch', 'forestfloor-flash', 'forest-flash',
   'forest-snow', 'forest-snow-torch', 'field-snow', 'field-snow-torch', 'field-blizzard', 'forest-blizzard-torch', 'forest-fog', 'trail-fog-torch', 'trail-sleet-torch', 'forest-torch-tp', 'field-snow-torch-tp', 'trail-moon-tp', 'tracks-moon', 'tracks-torch', 'tracks-flash', 'walked-moon', 'walked-torch', 'walked-snow-torch'];
-for (const mo of (process.env.MO ?? '1').split(',')) { const sea = mo == 12 || mo < 3 ? 1 : 0, nm = {1: 'winter', 7: 'summer'}[mo] || 'month' + mo;
-  await E(`SET.role='h';SET.soloWho='ai';SET.opt={...moSet(SET.opt,${mo}),map:${process.env.MAP ?? 1}};hostGame(1)`); await p.waitForTimeout(300); await E(`$('bGo').click()`);
+for (const sea of (process.env.SEA ?? '1').split(',')) { const nm = sea == 1 ? 'winter' : 'summer';
+  await E(`SET.role='h';SET.soloWho='ai';SET.opt={...seaPick(SET.opt,${sea}),map:${process.env.MAP ?? 1}};hostGame(1)`); await p.waitForTimeout(300); await E(`$('bGo').click()`);
   for (let i = 0; i < 80 && await E('G.phase') != 'play'; i++) { if (await p.isVisible('#hwS')) await E(`$('hwS').click()`); await E(`if(G.phase=='cut')G.ct=CUTL;logic(.05);0`); await p.waitForTimeout(150) }
   await E(`document.querySelectorAll('#warn,.scr').forEach(x=>x.style.visibility='hidden');$('hud').hidden=true;0`); await E(FN);
   for (const v of VIEWS) {

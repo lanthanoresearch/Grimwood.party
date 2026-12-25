@@ -64,7 +64,7 @@ layout(location=0)out vec4 o;layout(location=1)out vec4 o1;
 #else
 out vec4 o;
 #endif
-${LIT}${TBN}${SNOW_GLSL}${BETW_GLSL}
+${LIT}${TBN}${SNOW_GLSL}
 void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/* 33 corn, 34 dry stalks (20b); from 36 on the things and houses with their own pictures (02d, 02e), from 44 on things without one: 44 polished brass, 45 walnut (40c), 46 army paint (39k), 47 red enamel (39b), 48 blades (40d) */vec2 u=vU+(fo||l>35.5?0.:vS*3.7);vec4 A;
 #ifdef DEPTH
  if(fo){if(texture(uA,vec3(u,l>33.5?8.:l>32.5?21.:l)).a<.4)discard;}
@@ -126,9 +126,6 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
    #endif
  #endif
    alb*=.7+.45*fract(vS*7.3);{float gr=dot(alb,vec3(.3,.5,.2));alb=mix(vec3(gr),alb,l>14.?.8:.62);}R=.62;sp=.05;
- #ifdef BETW
-   betwLeaf(l,vS,u,alb,al);if(al<=0.)discard;
- #endif
   }
   else{R=ly==2.?.72:.86;if(ly<1.5)alb*=.62;if(ly==20.)alb*=.62;if(ly==14.)alb*=.24;if(ly==13.)alb*=.8;if(ly>21.5){/* their own roughness and metal */R=clamp(n.b,.2,1.);sp=mix(.05,.8,n.a*(1.-.6*n.b));alb*=1.-.3*n.a;}else ao*=n.a;sp=ly>21.5?sp:ly==12.?.12:.05;
    if(l<28.5&&l>27.5&&vE.y>.5){/* canvas (the tent, 88f): each its own colour, stained from the ground up, faded on the ridge */float k=texture(uNo,vU*.33+vS*3.).r,h=fract(vS*7.3);vec3 pc=h<.34?vec3(.105,.115,.062):h<.62?vec3(.19,.155,.095):h<.82?vec3(.20,.082,.03):vec3(.075,.10,.12);
@@ -176,7 +173,7 @@ uniform mat4 uVP;uniform vec3 uCam;uniform float uFar;out vec3 vP,vN;out float v
  vSn=uFar>0.?.13:aS*.6375;/* metres (20c) */if(uFar<=0.)for(int i=0;i<8;i++){vec4 h=uHol[i];if(h.w>0.){float k=smoothstep(h.w,h.w*.4,distance(P.xz,h.xz))*step(abs(P.y-h.y),2.);P.y-=vSn*.75*k;}}
 #endif
  vAO=uFar>0.?1.:aE.x;if(uFar>0.){float d=distance(P.xz,uCam.xz);P.y-=1.5+26.*(1.-smoothstep(uFar,uFar+60.,d));}vP=P;vN=aN;gl_Position=uVP*vec4(P,1.);}`;
-const TFS=`in vec3 vP,vN;in float vAO;out vec4 o;uniform sampler2DArray uA,uN;uniform sampler2D uNo,uMk;uniform float uMW,uFlat;uniform vec4 uBl[8];uniform vec4 uPth[12];${RIM_GLSL}${LIT}${RIM_ROCK}${SNOW_GROUND}${BETW_GLSL}
+const TFS=`in vec3 vP,vN;in float vAO;out vec4 o;uniform sampler2DArray uA,uN;uniform sampler2D uNo,uMk;uniform float uMW,uFlat;uniform vec4 uBl[8];uniform vec4 uPth[12];${RIM_GLSL}${LIT}${RIM_ROCK}${SNOW_GROUND}
 #ifndef DEPTH
 ${FLD_GLSL}
 #endif
@@ -195,9 +192,6 @@ void main(){
  vec3 A=l0.rgb*l0.rgb*w.x+l1.rgb*l1.rgb*w.y+l2.rgb*l2.rgb*w.z+l3.rgb*l3.rgb*w.w;vec4 n=n0*w.x+n1*w.y+n2*w.z+n3*w.w;A*=(.5+.75*a.b)*mix(1.,.5,smoothstep(.7,.4,G.y));{float gr=dot(A,vec3(.35,.45,.2));A=mix(vec3(gr),A,.68)*.8;}vec3 t=vec3(n.xy*2.-1.,0.)*mix(1.25,.5,smoothstep(8.,60.,D));vec3 N=normalize(G+vec3(t.x,0.,t.y)*.95);float R=.88,sp=.045;float ao=n.a;
  float wet=smoothstep(.58,.7,a.b*.7+b.r*.35);R=mix(R,.5,wet*.6);A*=mix(1.,.72,wet);
  if(uFld.z>0.)fldPaint(p,G,b,l2.rgb*l2.rgb,l1.rgb*l1.rgb,l0.rgb*l0.rgb*vec3(2.3,1.9,1.05),wr,A,N,R);/* ploughed, sown, cut (20b) */
-#ifdef BETW
- betwGround(p,l0.rgb*l0.rgb,a,b,w.y,wr,A);
-#endif
  /* trails, the road and creek banks from the world mask */
  float low=0.;/* trodden ground: water stands there */
  {vec4 mk=texture(uMk,vP.xz/uMW+.5);float tr=smoothstep(.2,.75,mk.r+(b.r-.5)*.35)*(1.-wr),rd=smoothstep(.2,.7,mk.b+(b.g-.5)*.3)*(1.-wr),wv=min(mk.g*2.,1.),bd=clamp(mk.g*2.-1.,0.,1.),wt=smoothstep(.1,.8,wv+(b.b-.5)*.3);
@@ -352,7 +346,7 @@ const ST={tri:0,dc:0};
 function push(x,y,z,s,q,sx,sy,sz,sd){const o=iN*IF;if(o+IF>iA.length){const n=new Float32Array(iA.length*2);n.set(iA);iA=n}iA[o]=x;iA[o+1]=y;iA[o+2]=z;iA[o+3]=s;iA[o+4]=q[0];iA[o+5]=q[1];iA[o+6]=q[2];iA[o+7]=q[3];iA[o+8]=sx;iA[o+9]=sy;iA[o+10]=sz;iA[o+11]=sd;return iN++}
 function bakeImpostors(){if(IMP){gl.deleteTexture(IMP.A);gl.deleteTexture(IMP.B)}/* the other season's (30b) */const W=Q.tex>600?512:320,H=W*2,N=MS.tree.length,C=8;IMP={};const A=tex2(W*C,H*2,gl.RGBA8,{mips:8}),B=tex2(W*C,H*2,gl.RGBA8,{mips:8});const D=tex2(W*C,H*2,gl.DEPTH_COMPONENT24,{near:1}),F=fbo([A,B],D);gl.viewport(0,0,W*C,H*2);gl.clearColor(0,0,0,0);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);
  iN=0;push(0,0,0,1,[0,0,0,1],1,1,1,.3);gl.bindBuffer(gl.ARRAY_BUFFER,instB);gl.bufferData(gl.ARRAY_BUFFER,iA.subarray(0,12),gl.DYNAMIC_DRAW);IMP.m=[];gl.useProgram(PR.stB.p);
- MS.tree.forEach((t,i)=>{const m=t[0],hw=m.r*1.02,y0=0,y1=m.ymax*1.01;gl.viewport(W*(i%C),H*floor(i/C),W,H);const P=M4.ortho(hw,(y1-y0)/2,.1,200),V=M4.look([0,(y0+y1)/2,80],[0,(y0+y1)/2,0],[0,1,0]);setU(PR.stB,{uVP:M4.mul(P,V),uTime:0,uFR:0,uTreeS:0,uBend:0,uMoss:.6,uSnw:1,uSnD:[0,0],uSnK:SNOW.k,uBt:SEA.b?SEA.b.u:0,uA:T(TA,0,gl.TEXTURE_2D_ARRAY),uN:T(TN,1,gl.TEXTURE_2D_ARRAY),uNo:T(TNoise,2),uFl:1});drawI(m,0,1);IMP.m.push(hw,y0,y1,1)});
+ MS.tree.forEach((t,i)=>{const m=t[0],hw=m.r*1.02,y0=0,y1=m.ymax*1.01;gl.viewport(W*(i%C),H*floor(i/C),W,H);const P=M4.ortho(hw,(y1-y0)/2,.1,200),V=M4.look([0,(y0+y1)/2,80],[0,(y0+y1)/2,0],[0,1,0]);setU(PR.stB,{uVP:M4.mul(P,V),uTime:0,uFR:0,uTreeS:0,uBend:0,uMoss:.6,uSnw:1,uSnD:[0,0],uSnK:SNOW.k,uA:T(TA,0,gl.TEXTURE_2D_ARRAY),uN:T(TN,1,gl.TEXTURE_2D_ARRAY),uNo:T(TNoise,2),uFl:1});drawI(m,0,1);IMP.m.push(hw,y0,y1,1)});
  for(const t of[A,B]){gl.bindTexture(gl.TEXTURE_2D,t);gl.generateMipmap(gl.TEXTURE_2D)}IMP.A=A;IMP.B=B;gl.bindFramebuffer(gl.FRAMEBUFFER,null);/* the depth of the baking is not needed again (12 MB, 32 MB on high) */gl.deleteFramebuffer(F);gl.deleteTexture(D)}
 function buildFar(){/* distant hills for the sunset */const n=96,S=2900,w=n+1,f=new Float32Array(w*w*4),b=new Int8Array(f.buffer),st=S/n;for(let j=0;j<w;j++)for(let i=0;i<w;i++){const x=(i-n/2)*st,z=(j-n/2)*st,k=j*w+i,y=baseH(x,z);f[k*4]=x;f[k*4+1]=y;f[k*4+2]=z;const N=norm([baseH(x-9,z)-baseH(x+9,z),18,baseH(x,z-9)-baseH(x,z+9)]);for(let q=0;q<3;q++)b[k*16+12+q]=N[q]*127}const ix=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*w+i;ix.push(k,k+w,k+1,k+1,k+w,k+w+1)}
  /* a new world each night: the old hills' buffers go with their VAO (they used to stay behind, one pair a night) */if(FARM){gl.deleteVertexArray(FARM.va);gl.deleteBuffer(FARM.vb);gl.deleteBuffer(FARM.ib)}const va=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,16,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);gl.bindVertexArray(null);FARM={va,vb,ib,n:ix.length};

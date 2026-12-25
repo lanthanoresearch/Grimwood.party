@@ -45,7 +45,7 @@ ok('that is two minutes more, without the kit', near(left() - l0, 120, 5) && J('
 ev('for(let i=0;i<8;i++){have(3,1);const x=mfFor(me);if(x)mfFeed(me,x)}0'); ok('never more than eight minutes', left() <= 480.01, left().toFixed(0) + ' s'); ok('then it takes no more', act() != 'feed');
 
 /* ---- what it does ---- */
-ok('it warms', J('warmAt(me)') == 2); ok('six metres off too, ten not', J(`[warmAt({pos:add(mfAll()[0].p,[6,0,0])}),warmAt({pos:add(mfAll()[0].p,[11,0,0])})]`).join() == '2,0');
+ok('it warms', J('warmAt(me)') == 2); ok('three metres off too, ten not', J(`[warmAt({pos:add(mfAll()[0].p,[3,0,0])}),warmAt({pos:add(mfAll()[0].p,[11,0,0])})]`).join() == '2,0');
 ev('have(0,0,1);0'); ok('a torch is lit at it', act() == 'relight'); step(70, {use: 1}); ok('and is full', J('[me.lt.lit,me.lt.fuel>300]').join() == '1,true');
 ok('it lights the ground for the eyes of the AI', J('mfLit(me.pos)') > .5 && J('mfLit(add(me.pos,[60,0,0]))') == 0); ok('and is a light of the night', J('nightLights().some(l=>l.r==MKF.R&&dist2(l.p,mfAll()[0].p)<.1)'));
 ok('heals like a campfire', J(`(()=>{const h=p=>{const e={...me,pos:p,life:20,hurtT:-99,wound:[0,0,0,0],state:'ok',regen:0};healthStep(e,1,false);return e.life};return h(add(mfAll()[0].p,[1.5,0,0]))>h(add(mfAll()[0].p,[60,0,0]))})()`) === true);

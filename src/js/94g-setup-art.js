@@ -56,10 +56,8 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
   const people = n => wide(Array.from({length: n}, (_, i) => artMan(18 + (i - (n - 1) / 2) * 11, 21.500, 1.05)).join(''));
   const claws = n => S(Array.from({length: n}, (_, i) => { const x = 12 + (i - (n - 1) / 2) * 5.500; return `<path class="e" stroke-width="2.400" d="M${x - 1.2} 4c2 4.500 2.600 10 1.400 16"/>` }).join(''));
   const flare = (x, s, T) => wide((T.length ? `<path class="f dm" stroke-width="0" d="${artFirs(18, T)}"/>` : '') + `<path stroke-width="1.900" stroke-dasharray=".1 3.200" d="M9 21.500H${x}"/>${artMan(4.800, 22, .95)}<g class="e" transform="translate(${x} 22) scale(${s})"><path class="ef" d="M0-10.500c.6 2.600 3.400 4 3.400 7.100a3.400 3.400 0 0 1-6.800 0c0-1.700 1.300-2.700 1.900-4z"/><path d="M0-15.500v-2.300M-5.200-13l-1.600-1.700M5.200-13l1.600-1.700"/></g>`);
-  /* the months, by their season: a snowflake, a shoot coming up, the sun, a leaf coming down; the real date: a calendar */
-  const flake = '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>', moArt = (() => { const W = S(flake), P = S('<path d="M12 21V11"/><path class="f" d="M12 12.500C12 8 9 5.500 4.500 5.500 4.500 10 7.500 12.500 12 12.500z"/><path d="M12 15c0-3.600 2.600-6 7-6 0 4-2.700 6-7 6zM7 21h10"/>'),
-    U = S('<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>'), F = S('<path class="f" d="M18.500 4.500c1.200 7.500-2 12.500-9.500 12.500C5.500 11 10 5 18.500 4.500z"/><path d="M15 8 5 20.500"/>'), D = S('<path d="M4 6h16v14.500H4zM4 10.500h16M8 3.500V8M16 3.500V8"/><path class="ef" stroke-width="0" d="M13 13.500h4v4h-4z"/>');
-    return [D, W, W, P, P, P, U, U, U, F, F, F, W] })();
+  /* the two seasons: the sun, a snowflake */
+  const seaArt = [S('<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>'), S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>')];
   const pile = [0, 1, 2, 3, 4].map(n => S(artPile(n)));
   const L = {
     sMode: Object.fromEntries(Object.entries(MODE_ART).map(([k, d]) => [k, artSvg(d, 56, 36, 'ti mode')])),
@@ -77,7 +75,7 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sVis: {1: S(A.people), 0: S(A.lock)},
     /* less and less moon */
     sDark: [S(artFullMoon), S('<path class="f" d="M18.500 14.200A7.300 7.300 0 1 1 9.600 5a6 6 0 0 0 8.900 9.200z"/>'), S('<path class="f" stroke-width=".6" d="M14 4.800a7.500 7.500 0 1 0 0 14.400 7.220 7.220 0 1 1 0-14.400z"/>'), S('<circle cx="12" cy="12" r="7.500" fill="#000" stroke-dasharray="2 3.200" opacity=".75"/>')],
-    sMo: moArt,
+    sSea: seaArt,
     sWx: [S('<path d="M4 9a5 5 0 0 1 9-3M13 2v4H9M20 15a5 5 0 0 1-9 3M11 22v-4h4"/>'), S('<path d="M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500zM17 3.500v3M15.500 5h3M20.500 9v2M19.500 10h2"/>'), S(cloud + '<path class="e" d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>'), S('<path d="M7 13a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 13"/><path class="e" d="M12.500 11l-3 5h4l-2.500 5"/>'), S('<path d="M4 8h11M18 8h2M4 12h3M10 12h10M4 16h9M16 16h4M7 20h9"/>'), S(cloud + '<path class="e" stroke-width="2.200" d="M8 17.500v.01M12.500 17v.01M17 17.500v.01M10 21v.01M15 21v.01"/>'), S('<path d="M3 8h10.500a2.500 2.500 0 1 0-2.400-3.200M3 12h15.500a2.700 2.700 0 1 1-2.600 3.500"/><path class="e" stroke-width="2.200" d="M4 16.500v.01M9 16v.01M6.500 20v.01M12 19.500v.01M20 7v.01M17.500 20.500v.01"/>')],
     sComp: [S(bot('<path class="e" d="M17 4.500a2.200 2.200 0 1 1 3 2c-.7.4-.9.8-.9 1.700M19.100 11h.01"/>')), S(bot('')), S(bot('<path class="ef" d="m19 3 1 2.300 2.500.2-1.900 1.600.6 2.400-2.200-1.300-2.200 1.300.6-2.400-1.900-1.600 2.500-.2z"/>'))],
     sLeg: [S(A.gun + no), S(A.gun + star(12, 18)), S(A.gun + star(5, 18) + star(12, 18) + star(19, 18))],
@@ -144,18 +142,17 @@ function lobHost() { const h = el('small', 'hst'); h.innerHTML = artSvg(ACH_IC.c
    The land under tonight's moon and weather, the mode, and the few numbers that matter; on a big screen also what is set
    under Advanced options (.tnr), as symbols. */
 /* a land under a night's moon and weather: .sky with data-d and data-w round it (setup4-tiles.css) */
-const skyMo = mo => moSea(mo) == WINTER ? 'w' : BETW[mo] && mo > 8 ? 'a' : BETW[mo] ? 'p' : '';   // data-s: winter, autumn, spring, summer
 const skyArt = map => landArt(map) + '<i></i>';
 function toniteUI(c, o, max, who) {
-  const T = $('tonite'), map = o.map ?? 1, dark = o.dark ?? 1, wx = o.wx | 0, mo = moOf(o), k = [map, dark, wx, mo].join(), A = setupArt.L;
+  const T = $('tonite'), map = o.map ?? 1, dark = o.dark ?? 1, wx = o.wx | 0, sea = seaOf(o), k = [map, dark, wx, sea].join(), A = setupArt.L;
   if (T.dataset.k != k) {
-    T.dataset.k = k; T.dataset.d = dark; T.dataset.w = wx; T.dataset.s = skyMo(mo); T.classList.add('sky');
+    T.dataset.k = k; T.dataset.d = dark; T.dataset.w = wx; T.dataset.s = sea ? 'w' : ''; T.classList.add('sky');
     T.innerHTML = '<div class="tnp">' + skyArt(map) + '</div><div class="tnt"><b></b><span></span><span></span></div><div class="tnr"></div>';
   }
   const M = MODES[c.mode] || MODES.classic, n = setMon(c), L = T.querySelectorAll('.tnt>*');
   const say = [M.n, [ownTxt(c), (MAP_TYPES[map] || MAP_TYPES[1])[0]].filter(Boolean).join(' · ').replace(/^./, x => x.toUpperCase()), max + ' players · ' + monTxt(n)];
   say.forEach((t, i) => { if (L[i].textContent != t) L[i].textContent = t });
   /* the night, the weather, how much there is, the bots: read from the tiles themselves */
-  const am = amtAll(amtUp({...o})), R = [['Night', 'sDark', dark], ['Month', 'sMo', moPick(o)], ['Weather', 'sWx', wx], ['Gear', 'sAll', am], ['Bots', 'sComp', o.comp ?? 1]], rk = R.map(r => r[2]).join(), B = T.querySelector('.tnr');
-  if (B.dataset.k != rk) { B.dataset.k = rk; B.innerHTML = ''; for (const [t, id, v] of R) { const d = el('div'); d.innerHTML = (A[id] || {})[v] || ''; const w = el('span', null, id == 'sMo' ? SEA.mo[mo - 1] : tileName($(id).querySelector(`[data-v="${v}"]`))); w.prepend(el('small', null, t)); d.append(w); B.append(d) } }
+  const am = amtAll(amtUp({...o})), R = [['Night', 'sDark', dark], ['Season', 'sSea', sea], ['Weather', 'sWx', wx], ['Gear', 'sAll', am], ['Bots', 'sComp', o.comp ?? 1]], rk = R.map(r => r[2]).join(), B = T.querySelector('.tnr');
+  if (B.dataset.k != rk) { B.dataset.k = rk; B.innerHTML = ''; for (const [t, id, v] of R) { const d = el('div'); d.innerHTML = (A[id] || {})[v] || ''; const w = el('span', null, tileName($(id).querySelector(`[data-v="${v}"]`))); w.prepend(el('small', null, t)); d.append(w); B.append(d) } }
 }

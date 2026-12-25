@@ -27,7 +27,7 @@ const WHO_SAY = {rand: 'random', me: 'you play it', pick: 'you pick who', ai: 'A
 function partSay(id, c, o, max, who, al) {
   const nm = setMon(c), up = s => s.replace(/^./, x => x.toUpperCase());
   if (id == 'modesec') return [MODES[c.mode] ? MODES[c.mode].n : MODES.classic.n, ownTxt(c)];
-  if (id == 'mapsec') { const v = amtAll(amtUp({...o})); return [(MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], v == 'x' ? mixSay(o, 2).replace(/^./, x => x.toLowerCase()) : v == 2 ? 'normal amount of things' : AMT_N[v].toLowerCase() + ' things'] }
+  if (id == 'mapsec') { const v = amtAll(amtUp({...o})); return [(MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], seaOf(o) ? 'winter' : 'summer', v == 'x' ? mixSay(o, 2).replace(/^./, x => x.toLowerCase()) : v == 2 ? 'normal amount of things' : AMT_N[v].toLowerCase() + ' things'] }
   if (id == 'psec') return [max + ' players', al || c.fill ? 'bots fill empty places' : 'no bots'];
   if (id == 'monsec') return nm ? [up(monTxt(nm)), (al ? WHO_ALONE : WHO_SAY)[who], setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'] : ['No monster'];
   return [c.open ? 'Anyone' : 'Only with the code', !lateOn(c) || !modeOf(c).late ? 'before the night' : 'also mid-game'];

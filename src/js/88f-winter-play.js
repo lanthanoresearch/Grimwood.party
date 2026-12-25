@@ -28,6 +28,8 @@ const coldHop = (e, A, I) => { const c = e.cold || 0; if (c < .55 || e.en < 45) 
   if (SEA.n == WINTER && !e.fw && !coldHard()) {
     const c = e.cold || 0;
     if (c > (isLit(e.lt) && e.lt.fuel > 40 ? .8 : .5) && !A.wrm && !(A.wrT > G.t && c < .9)) { const R = c > .8 ? 420 : 160, p = nearWarm(e.pos, R), r = p ? null : coldRoof(e.pos, R); A.wrT = G.t + 20; if (p || r) A.wrm = {p: p || [r.x, r.h, r.z], in: !p, t: G.t + (c > .8 ? 260 : 130)} }
+    /* on the way to a roof, or under one, and there is a fire close by now (their own, 54d): that is better */
+    if (A.wrm && A.wrm.in) { const p = nearWarm(e.pos, 45); if (p) A.wrm = {p, in: false, t: G.t + 130} }
     if (A.wrm) { const {p, in: in_} = A.wrm; if (c < .1 || G.t > A.wrm.t || !in_ && !nearWarm(p, 1)) { A.wrm = null; if (in_) A.wrT = G.t + 40 } else { A.why = 'warm'; if (dist2(p, e.pos) > (in_ ? 1.6 : 3.2)) { scan(); go(e, I, p, c > .9 && e.en > 25, in_ ? 1.2 : 2.6) } else { face(p, 1); if (in_) coldHop(e, A, I) } return } }
     else if (c > .75 && hypot(e.vel[0], e.vel[2]) < 1) coldHop(e, A, I);
   }

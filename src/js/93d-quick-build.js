@@ -20,7 +20,7 @@ const QB_Q = [
   {k: 'pow', t: 'Fast or strong?', a: [['Fast', 'fast'], ['Both', 'runlift'], ['Strong', 'strong']]},
   {k: 'grit', t: 'Quiet or tough?', a: [['Quiet', 'quiet'], ['Both', 'hushed'], ['Tough', 'tough']]},
   {k: 'wits', t: 'How alert?', a: [['Carefree', 'calm'], ['Average', 'mind'], ['Alert', 'alert']]},
-  {k: 'dress', t: 'Dressed for?', a: [['Sneaking', 'dark'], ['The cold', 'warm'], ['Danger', 'guard']]},
+  {k: 'dress', t: 'Dressed for?', a: [['Sneaking', 'dark'], ['Winter', 'warm'], ['Danger', 'guard']]},
 ];
 /* What an answer promises: [question, answer, the stat it is about, how much better than an average person
    of that body (qbAvg) that is at the least]. A share (protection: points); below 0: only not much worse. qbPerson keeps every one of them, whatever else was answered, and the last screen names them first */
@@ -173,7 +173,7 @@ function qbTry(ap) {
 const qbMine = ap => 'lh' in ME.ap ? cleanAp({...ap, lh: ME.ap.lh}) : ap;
 function qbRoll(all) {
   const o = custAp();
-  qbTry(all ? qbMine(forMonth(randAp(random, 1))) : cleanAp({...o, ...randBody(random, 1, o.sx)}));   // height, build, wits and every point; or all of it
+  qbTry(all ? qbMine(forSeason(randAp(random, 1))) : cleanAp({...o, ...randBody(random, 1, o.sx)}));   // height, build, wits and every point; or all of it
   if (typeof achGet == 'function') achGet('l_rand');   // achievements (96b-ach)
 }
 const qbSimple = () => qbTry(qbPerson(QB.A, QB.seed, QB.look, ME.ap));

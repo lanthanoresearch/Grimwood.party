@@ -27,7 +27,7 @@ const SCREENS = [
   ['solo', `hostGame(1)`],
   ['presets', `Net.kind='online';hostGame(0);LB.code='WXYZ';store.set('presets',[]);SET.mode='obj';SET.goals=3;presetSave('Three jobs');SET.mode='hunt';SET.len=45;presetSave('Long hunt');openPresets()`],
   ['adv', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.opt={...SET.opt,items:{revolver:false,nvg:false}};lobbyUI();openAdv()`],
-  ['adv-winter', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.opt={...moSet(SET.opt,1),wx:4};lobbyUI();openAdv()`],
+  ['adv-winter', `Net.kind='online';hostGame(0);LB.code='WXYZ';SET.opt={...seaPick(SET.opt,1),wx:4};lobbyUI();openAdv()`],
   ['joined', `Net.kind='online';LB.host=false;LB.solo=false;LB.code='ABCD';LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:8,max:8,fill:true,mon:2,who:'pick',pickIds:['x'],len:30,opt:{map:2,amt:2,obj:1},open:true,name:'Late night run'};show('lobby');lobbyUI()`],
   ['line', `Net.kind='online';LB.line={pos:3,n:7,est:150,want:{t:'join',code:'ABCD'}};showLine()`],
   ['line-first', `Net.kind='online';LB.line={pos:1,n:1,est:1200,rough:true,want:{t:'host'}};showLine()`],

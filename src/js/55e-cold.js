@@ -1,5 +1,5 @@
 /* ===== The cold =====
-   Only in winter (19-season: December, January, February), in every mode, and nowhere else: in all other months nobody
+   Only in winter (19-season), in every mode, and nowhere else: in summer nobody
    has any cold in them (owner messages 255 to 258). One number per person, e.cold: 0 warm, about .35 the first
    shivers, 1 chilled through, 1.25 the most. The host keeps it (coldStep); a player's own page works out its own the same way
    (coldFx) and takes the host's once it shows (88 packCross), so that everyone sees who is cold.

@@ -6,14 +6,14 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-24zj', date: '2026-12-24', title: 'Winter', items: [
-    'Pick the month when you set up a game. December, January and February are winter: snow, bare trees and frozen ponds.',
+  {id: '2026-12-24zj', date: '2026-12-24', title: 'Summer or winter', items: [
+    'Choose summer or winter when you set up a game. Winter has snow, bare trees and frozen ponds.',
     'Everyone leaves tracks in the snow. So do you.',
-    'In winter the cold gets into you. Nothing tells you: watch your breath, your hands and the frost.',
+    'In winter the cold gets into you. In summer you are always warm.',
+    'Nothing tells you how cold you are: watch your breath, your hands and the frost.',
     'Inside, out of the wind, you stop getting colder. Any fire warms you up, even a torch. A bigger one does it faster.',
     'Moving keeps the cold off, and jumping on the spot wins a little back.',
-    'New: Warmth. Warm clothes, a heavier body and points in it keep you going longer. Enough of all three and you need no fire.',
-    'Spring and autumn have their own colours. Summer is as it was, with no cold at all.'
+    'New: Warmth. Warm clothes, a heavier body and points in it keep you going longer. Enough of all three and you need no fire.'
   ]},
   {id: '2026-12-24zk', date: '2026-12-24', title: 'Make your own fire', items: [
     'New on the belt: a fire kit, good for three fires. Take a branch in your hand, hold Use, and you have a fire to warm up at and light torches with. More branches keep it burning.',

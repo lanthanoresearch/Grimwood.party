@@ -10,7 +10,7 @@ const W = nodeWorld(), dir = mkdtempSync(join(tmpdir(), 'glsl-'));
 const H = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2DShadow;\n';
 /* what 01-gl-textures puts before every shader */
 const SAFE = W.ev('SAFE');
-const L = [['st', 'SVS', 'SFS', ['', 'A2C', 'DEPTH', 'BAKE', 'WINTER', 'A2C,WINTER', 'BAKE,WINTER', 'BETW', 'A2C,BETW', 'BAKE,BETW']], ['te', 'TVS', 'TFS', ['', 'DEPTH', 'WINTER', 'BETW']], ['cliff', 'RIMC_V', 'RIMC_F()', ['', 'WINTER']], ['im', 'IVS', 'IFS', ['', 'A2C']], ['cm', 'FSV', 'CMF', ['']], ['pa', 'PVS', 'PFS', ['']], ['fn', 'FSV', 'FNF', ['', 'WINTER']],
+const L = [['st', 'SVS', 'SFS', ['', 'A2C', 'DEPTH', 'BAKE', 'WINTER', 'A2C,WINTER', 'BAKE,WINTER']], ['te', 'TVS', 'TFS', ['', 'DEPTH', 'WINTER']], ['cliff', 'RIMC_V', 'RIMC_F()', ['', 'WINTER']], ['im', 'IVS', 'IFS', ['', 'A2C']], ['cm', 'FSV', 'CMF', ['']], ['pa', 'PVS', 'PFS', ['']], ['fn', 'FSV', 'FNF', ['', 'WINTER']],
   ['sky', 'FSV', 'SKF2', ['']], ['ch', 'charVS(41)', 'charFS()', ['', 'LOWQ', 'DEPTH']], ['wat', 'WVS_NEAR', 'WFS', ['', 'WINTER']], ['fall', 'WFALLV', 'WFALLF', ['', 'WINTER']], ['wfar', 'WVS_FAR', 'WFS', ['', 'WINTER']],
   ['rain', 'WXD_VS()', 'WXD_FS', ['']], ['splash', 'WXS_VS()', 'WXS_FS', ['']], ['tracks', 'TRK_VS', 'TRK_FS', ['']], ['flake', 'WXN_VS()', 'WXN_FS', ['']], ['leaf', 'WXL_VS()', 'WXL_FS', ['']], ['bolt', 'WXB_VS()', 'WXB_FS', ['']]];
 /* stand-ins for what the baked people bring along */

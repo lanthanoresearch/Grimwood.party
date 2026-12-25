@@ -4,12 +4,10 @@ A switch for the season when a game is set up, and a world that is consistent wi
 snow in a great green forest and ice and stuff."
 
 ## The switch
-- **Month** in the game's setup, above Weather: January to December, or the real date (owner messages 255 to 259). `setup.opt.mo`: 1..12, or 0
-  for the real date, which the host writes into `opt.md` when the game starts. Default July: the woods as they always were.
-  December, January and February are winter. June, July and August are summer. The six months between are summer in everything that plays
-  (no cold, no snow, no ice, no tracks) and only look different: leaves turn or come out, some have fallen, grass is brown, and in March
-  and November the leafy trees and the brush stand bare (`19b-between`).
-- The public game, the menu's picture and a player who never touches the month always have summer.
+- **Season** in the game's setup, in the Map part: Summer or Winter, nothing else (owner message 313: "a simple summer or winter setting").
+  `setup.opt.sea`: 0 or 1, default summer. For a while there were months (messages 255 to 259); a setup or a night saved then still
+  opens: `opt.mo` 12, 1 or 2 (or 0 with one of these in `opt.md`) is winter, everything else summer (`seaOf()`). Nothing asks the date.
+- The public game, the menu's picture and a player who never touches it always have summer.
 - The weather choices belong to the season. Summer: what there is today (clear, rain, storm, fog, changing). Winter: clear and
   cold, snow, blizzard, sleet or cold rain, freezing fog, changing. Switching the season swaps the list; a choice the other
   season lacks falls back to Changing. Shown to everyone in the lobby and in the open games list, saved with the game's setup.
