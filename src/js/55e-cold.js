@@ -180,37 +180,47 @@ function coldSway(D, me) {
 }
 
 /* ---------- the frost on the view ---------- */
-/* ice ferns growing in from the edges, drawn once (in small pieces, with the rest of winter: 30b). Red: how thick the ice
-   is; green: how early it gets there (1 the edge itself). The last pass shows what the cold has reached so far, so the frost
-   grows along its own branches, never like a picture faded in */
-function* frostDraw(asp) {
-  const W = asp >= 1 ? 768 : max(256, round(768 * asp)), H = asp >= 1 ? max(256, round(768 / asp)) : 768, a = document.createElement('canvas'); a.width = W; a.height = H;
-  const g = a.getContext('2d'), r = rng(83), S_ = min(W, H); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.lineCap = 'round'; g.globalCompositeOperation = 'lighten';
-  const deep = (x, y) => { const ex = min(x, W - x) / (W * .5), ey = min(y, H - y) / (H * .5); return clamp(1 - hypot(max(0, 1 - ex) ** 2.2, max(0, 1 - ey) ** 2.2)) };   // 0 at the edge, 1 in the middle
-  const seg = (x, y, X, Y, w, b) => { const e = 1 - clamp(deep((x + X) / 2, (y + Y) / 2) * 1.02); g.strokeStyle = `rgb(${b * 255 | 0},${e * 255 | 0},0)`; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke() };
-  /* a feather of ice: a stem that bends, with straight barbs at the same angle on both sides, and barbs on those */
-  const fern = (x, y, t, l, w, b, dep) => {
-    const n = max(4, l / (dep ? 5 : 7) | 0), bend = (r() - .5) * (dep ? .25 : .9), ang = .82 + .25 * r();
-    for (let i = 0; i < n; i++) {
-      const s = l / n, X = x + cos(t) * s, Y = y + sin(t) * s, q = 1 - i / n; seg(x, y, X, Y, w * (.35 + .65 * q), b * (.6 + .4 * q));
-      if (i > 0 && (dep < 1 || i % 2 && dep < 2 && l > 26)) for (const k of [-1, 1]) if (r() < .92) { const L = l * (dep ? .26 : .30) * (.35 + .65 * sin(PI * min(1, .15 + q))) * (.75 + .5 * r()); if (dep || L < 14) seg(X, Y, X + cos(t + k * ang) * L, Y + sin(t + k * ang) * L, max(.7, w * .45), b * .75); else fern(X, Y, t + k * ang, L, w * .5, b * .85, dep + 1) }
-      x = X; y = Y; t += bend / n + (r() - .5) * .06;
-    }
+/* ice on the view, the way it sits on a cold window: many small crystals side by side, each a fan of hair-fine needles round its
+   own seed, a grainy rime between them, milky at the edge. Red: how thick the ice is; green: how early it gets there (1 the edge itself) */
+function* frostPix(W, H, r, out) {
+  const S_ = min(W, H), R = new Float32Array(4096), sm = new Float32Array(257); for (let i = 0; i < 4096; i++) R[i] = r(); for (let i = 0; i <= 256; i++) { const a = i / 256; sm[i] = a * a * (3 - 2 * a) }
+  const at = (i, j) => R[i * 57 + j * 131 + (i * j & 63) * 7 & 4095];
+  const ns = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = sm[(x - i) * 256 | 0], v = sm[(y - j) * 256 | 0], p = at(i, j), q = at(i + 1, j), s = at(i, j + 1), t = at(i + 1, j + 1); return p + (q - p) * u + (s - p + (p - q - s + t) * u) * v };
+  /* the seeds stand on a jittered grid: k cells to the short side */
+  const grid = k => { const s = S_ / k, w = Math.ceil(W / s) + 6, h = Math.ceil(H / s) + 6, n = w * h, X = new Float32Array(n), Y = new Float32Array(n), I = new Float32Array(n); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = j * w + i; X[q] = i + .08 + .84 * r(); Y[q] = j + .08 + .84 * r(); I[q] = r() } return {s, w, h, X, Y, I} };
+  const cell = (G, px, py, o) => {
+    const x = px / G.s + 3, y = py / G.s + 3, i = clamp(x | 0, 1, G.w - 2), j = clamp(y | 0, 1, G.h - 2); let d1 = 99, d2 = 99, b1 = 0;
+    for (let b = -1; b <= 1; b++) for (let a = -1, q = (j + b) * G.w + i - 1; a <= 1; a++, q++) { const X = G.X[q] - x, Y = G.Y[q] - y, d = X * X + Y * Y; if (d < d1) { d2 = d1; d1 = d; b1 = q } else if (d < d2) d2 = d }
+    o[0] = Math.sqrt(d1); o[1] = Math.sqrt(d2) - o[0]; o[2] = G.I[b1]; o[3] = Math.atan2(G.Y[b1] - y, G.X[b1] - x);
   };
-  /* a milky skin of ice under them, thickest at the edge */
-  for (let i = 0; i < 260; i++) { if (i % 40 == 0) yield; const s = r() < W / (W + H), x = s ? r() * W : r() < .5 ? 0 : W, y = s ? r() < .5 ? 0 : H : r() * H, R = S_ * (.05 + .16 * r()), q = g.createRadialGradient(x, y, 0, x, y, R); q.addColorStop(0, `rgb(${70 + 60 * r() | 0},235,0)`); q.addColorStop(.6, `rgb(${30 + 30 * r() | 0},190,0)`); q.addColorStop(1, 'rgb(0,130,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill() }
-  const N = 74; for (let i = 0; i < N; i++) {
-    if (i % 2 == 0) yield; const u = (i + r() * .8) / N * 2 * (W + H), e = u < W ? [u, 0, PI / 2] : u < W + H ? [W, u - W, PI] : u < 2 * W + H ? [u - W - H, H, -PI / 2] : [0, u - 2 * W - H, 0], c = atan2(H / 2 - e[1], W / 2 - e[0]);
-    fern(e[0], e[1], lerp(e[2], c, .25) + (r() - .5) * 1.1, S_ * (.16 + .34 * r() ** 1.6), 2.4 + 1.8 * r(), .7 + .3 * r(), 0);
+  /* needles: rays round the seed, a little bent, a finer set over them */
+  const ray = (C, n, s) => { const c = C[2], t = C[3] + 4 + c * 3 + C[0] * (c - .5) * 1.8, q = 1 - abs(2 * ns(t * n + c * 90, C[0] * s + c * 50) - 1), e = 1 - abs(2 * ns(t * n * 2.6 + c * 31, C[0] * s * 2 + 9) - 1); return .6 * q * q * q + .4 * e * e * e };
+  const A = [0, 0, 0, 0], B = [0, 0, 0, 0], GA = grid(9), GB = grid(27);
+  for (let y = 0; y < H; y++) {
+    if (y % 2 == 0) yield;
+    const ey = 1 - min(y, H - y) / (H * .5), ey2 = ey ** 2.4;
+    for (let x = 0; x < W; x++) {
+      const ex = 1 - min(x, W - x) / (W * .5), exx = ex ** 2.4, deep = max(0, 1 - Math.sqrt(exx * exx + ey2 * ey2)), k = 432 / S_;
+      const wx = (ns(x * .035 * k, y * .035 * k) - .5) * 9 / k, wy = (ns(x * .035 * k + 40, y * .035 * k) - .5) * 9 / k, cl = ns(x * .012 * k + 5, y * .012 * k) - .5;
+      cell(GA, x + wx, y + wy, A); cell(GB, x + wx * .4, y + wy * .4, B);
+      const nA = ray(A, 7, 2.2), nB = ray(B, 3.4, 1.7), g = r();
+      let t = .10 + .44 * nA + .34 * nB + .10 * g + (A[1] < .09 ? .16 * (1 - A[1] / .09) : 0); t *= .5 + .75 * clamp(1.15 - deep * 1.5 + cl * .5); if (g > .99) t += .45;   // (a grain that glints)
+      /* from the edge in, each crystal in its own time, along its needles first */
+      const i = (y * W + x) * 4; out[i] = 255 * clamp(t); out[i + 1] = 255 * clamp(1 - deep * 1.02 + (A[2] - .5) * .17 + (B[2] - .5) * .10 + (nA - .35) * .16 + cl * .14); out[i + 2] = 0; out[i + 3] = 255;
+    }
   }
-  /* small stars of it, further in: the last to come */
-  for (let i = 0; i < 90; i++) { if (i % 15 == 0) yield; const x = r() * W, y = r() * H, l = S_ * (.012 + .03 * r()), t = r() * TAU; if (deep(x, y) > .8) continue; for (let k = 0; k < 6; k++) seg(x, y, x + cos(t + k * PI / 3) * l, y + sin(t + k * PI / 3) * l, 1, .5) }
-  yield; COLDV.asp = asp; if (COLDV.tex) gl.deleteTexture(COLDV.tex); const t = COLDV.tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, a); gl.generateMipmap(gl.TEXTURE_2D);
+}
+/* drawn once, a few rows at a time, with the rest of winter (30b); the last pass shows what the cold has reached so far, so it grows
+   crystal by crystal, never like a picture faded in */
+function* frostDraw(asp) {
+  const W = asp >= 1 ? 768 : max(256, round(768 * asp)), H = asp >= 1 ? max(256, round(768 / asp)) : 768, out = new Uint8ClampedArray(W * H * 4);
+  yield* frostPix(W, H, rng(83), out);
+  COLDV.asp = asp; if (COLDV.tex) gl.deleteTexture(COLDV.tex); const t = COLDV.tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, out); gl.generateMipmap(gl.TEXTURE_2D);
   for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v);
 }
 const scrAsp = () => { const w = canvas.clientWidth || 16, h = canvas.clientHeight || 9; return clamp(w / h, .4, 2.6) };
 /* for the last pass (30-render FNF, its winter build; FROST_GLSL is in 20d). A screen turned on its side gets a new picture, a piece a frame */
 function frostU() {
-  const a = scrAsp(); if (COLDV.f > .02 && abs(a / (COLDV.asp || a) - 1) > .25 && !COLDV.g) COLDV.g = frostDraw(a); if (COLDV.g && COLDV.g.next().done) COLDV.g = null;
+  const a = scrAsp(); if (COLDV.f > .02 && abs(a / (COLDV.asp || a) - 1) > .25 && !COLDV.g) COLDV.g = frostDraw(a); const t = performance.now(); while (COLDV.g && performance.now() - t < 3) if (COLDV.g.next().done) COLDV.g = null;
   return {uFrs: [COLDV.tex ? COLDV.f : 0, COLDV.p], uFrT: T(COLDV.tex || TNoise, 8)};
 }

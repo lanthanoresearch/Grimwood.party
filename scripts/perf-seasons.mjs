@@ -10,7 +10,7 @@ const s = await chromium.launchServer({args: ['--use-gl=angle', '--use-angle=swi
 const cpu = () => { const P = {}; for (const d of readdirSync('/proc')) if (/^\d+$/.test(d)) try { const a = readFileSync(`/proc/${d}/stat`, 'utf8'), f = a.slice(a.lastIndexOf(')') + 2).split(' '); P[d] = [+f[1], +f[11] + +f[12]] } catch (e) {} let t = 0; for (const d in P) { let x = d; while (x && x != root && P[x]) x = String(P[x][0]); if (x == root) t += P[d][1] } return t * 10 };
 const b = await chromium.connect(s.wsEndpoint()), p = await b.newPage({viewport: {width: +(env.W || 844), height: +(env.H || 390)}}); p.setDefaultTimeout(900000);
 const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() == 'error' && errs.push(m.text()));
-await p.addInitScript(q => { window.__T = 1; window.__NOAUDIO = 1; try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} let s = 7; window.__seed = () => { s = 7 }; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.random() * 256 | 0; return a } }, q);
+await p.addInitScript(q => { window.__T = 1; window.__NOAUDIO = 1; try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} let s = 7; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.random() * 256 | 0; return a } }, q);
 await p.goto('file://' + resolve(env.PAGE || 'index.html')); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s); await E(`Q=QUAL['${q}'];WX.settle=1;if(!$('warn').hidden)$('wY').click();0`);
 /* how long the longest piece of building winter takes, once somebody picks it */
@@ -18,7 +18,7 @@ const build = JSON.parse(await E(`(()=>{winWant(1);const L=[];for(let i=0;i<4000
 console.log(`building winter: ${build.n} pieces, the longest ${build.L.map(x => x[0] + ' ms (job ' + x[1] + ')').join(', ')}`);
 const R = {};
 for (const sea of [0, 1]) {
-  await p.evaluate(() => window.__seed());   // the same woods both times
+  await E(`if(!window.__lw){window.__lw=loadWorld;loadWorld=(c,o)=>__lw('PERFSEASONS',o)}0`);   // the same woods both times
   await E(`SET.role='h';SET.soloWho='ai';SET.opt={...seaPick(SET.opt,${sea ? 1 : 0}),map:1};hostGame(1)`); await p.waitForTimeout(300); await E(`$('bGo').click()`);
   for (let i = 0; i < 80 && await E('G.phase') != 'play'; i++) { await E(`if(!$('hwS').hidden&&$('hwS').offsetParent)$('hwS').click();if(G.phase=='cut')G.ct=CUTL;logic(.05);0`); await p.waitForTimeout(100) }
   for (const [name, spot, wx] of [['forest', 'fir', 0], ['field', 'field', 0], ['camp', 'camp', 0], ['falling', 'field', 1]]) {

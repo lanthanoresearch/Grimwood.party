@@ -80,13 +80,13 @@ uniform vec2 uFrs;uniform sampler2D uFrT;
 vec3 frost(vec3 c,vec2 v,float r){
  float l=dot(c,vec3(.33,.45,.22));c=mix(c,vec3(l)*vec3(.95,1.,1.06),.62*uFrs.y);
  if(uFrs.x<=0.)return c;
- vec2 e=vec2(1.5)/vec2(textureSize(uFrT,0));vec4 t=texture(uFrT,v);float n=texture(uNo,v*1.7).r-.5,got=smoothstep(.0,.16,t.g-(1.-uFrs.x*.86)+n*.10);
+ vec2 e=vec2(1.5)/vec2(textureSize(uFrT,0));vec4 t=texture(uFrT,v);float n=texture(uNo,v*1.7).r-.5,got=smoothstep(.0,.12,t.g-(1.-uFrs.x*.86)+n*.08);got*=mix(.3,1.,smoothstep(.04,.45,uFrs.x));/* a breath at first */
  float hx=texture(uFrT,v+vec2(e.x,0.)).r-texture(uFrT,v-vec2(e.x,0.)).r,hy=texture(uFrT,v+vec2(0.,e.y)).r-texture(uFrT,v-vec2(0.,e.y)).r;
  float k=t.r*got;
  /* what is behind it blurs, and the light there gets into the ice */
  vec3 b=texture(uB,v+vec2(hx,hy)*.02).rgb*uEx;b=b/(1.+b);b=pow(max(b,0.),vec3(1./2.2));float bl=dot(b,vec3(.33,.45,.22));
- c=mix(c,mix(vec3(bl),b,.35),clamp(.75*got*smoothstep(.05,.5,t.r),0.,1.));
- float li=.035+.62*bl+.10*l;c+=vec3(.80,.92,1.05)*k*li*(.75+.9*clamp(hx*.8-hy*.9,-.5,1.));
+ c=mix(c,mix(vec3(bl),b,.35),clamp(.80*got*smoothstep(.03,.45,t.r),0.,1.));
+ float li=.055+.85*min(bl,.55)+.10*l;c+=vec3(.80,.92,1.05)*k*li*(.8+1.5*clamp(hx*.8-hy*.9,-.4,.9));
  return c;}
 #endif
 `;
