@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="6186f8490ee9">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="50e086afb6bc">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -3624,7 +3624,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   if(M&&this.lowR>.01){const k=smooth(0,1,this.lowR);pitch=lerp(pitch,max(pitch,1.2),k);hipH=lerp(hipH,min(hipH,.80),k);bob*=1-.5*k}
   const br=M?sin(c*1.6+(e.seed||0))*.012:this.breathe(e,dt)/* 16c-breath */;let sway=-sin(w2+(M?0:.4))*.028*walk*(1-run*.6);
   if(v<.2)sway+=sin(c*.7)*.008;/* standing still, the weight settles onto one leg and later the other, and other people glance about */this.idl=v<.25&&!air&&!tree&&dw<.1&&!e.anim&&!e.act?(this.idl||0)+dt:0;const idw=!M&&this.idl>1.4;if(idw){if(!(this.wsT>0)){this.wsT=3.5+random()*4.5;this.wsG=this.wsG>0?-1:1}this.wsT-=dt;if(e!==G.me&&!(this.glT>0)){this.glT=2.5+random()*5;this.glA=(random()-.5)*1.9}this.glT-=dt}this.wsh=damp(this.wsh||0,idw?this.wsG:0,1.5,dt);this.gl=damp(this.gl||0,idw&&e!==G.me&&this.glT<1.3?this.glA:0,2.6,dt);sway+=(this.wsh||0)*.032;
-  const stg=this.spr('stg',e.stag||0,M?14:18,dt),hurt=M?0:clamp(1-e.life/62),tie=!M&&e.use&&e.use.k=='self'?1:0,kne=!M&&e.use&&e.use.k=='treat'?1:0;this.sit=damp(this.sit||0,tie,tie?4:3.4,dt);this.kn=damp(this.kn||0,kne||(e.act&&(e.act.k=='take'&&(e.act.y??.2)<.75||e.act.k=='snuff'&&e.act.t<.7))?1:0,e.act?9:6,dt);const sit=smooth(0,1,this.sit),kn=smooth(0,1,this.kn),lgk=M?0:this.lgK=damp(this.lgK||0,e.lgt>.35?1:0,e.lgt>.35?16:5,dt),ovk=M?0:overPose(this,e,dt),sdk=M?0:this.sdK=damp(this.sdK||0,e.strd?1:0,e.strd?4:5,dt);this.hurt=damp(this.hurt||0,hurt,2,dt);const hu=this.hurt,fl=this.spr('fl',e.fl||0,20,dt),ant=e.jp>0?smooth(.15,0,e.jp):0,bmp=M?0:this.spr('bmp',smooth(0,.8,e.bmp||0),20,dt),stu=M?0:e.stum||0,seat=!M&&e.seat?1:0,bms=e.bms||1;
+  const stg=this.spr('stg',e.stag||0,M?14:18,dt),hurt=M?0:clamp(1-e.life/62),tie=!M&&e.use&&e.use.k=='self'?1:0,kne=!M&&e.use&&e.use.k=='treat'?1:0;this.sit=damp(this.sit||0,tie,tie?4:3.4,dt);this.kn=damp(this.kn||0,kne||(e.act&&(e.act.k=='take'&&(e.act.y??.2)<.75||e.act.k=='snuff'&&e.act.t<.7))?1:0,e.act?9:6,dt);const sit=smooth(0,1,this.sit),kn=smooth(0,1,this.kn),lgk=M?0:this.lgK=damp(this.lgK||0,e.lgt>.35?1:0,e.lgt>.35?16:5,dt),ovk=M?0:overPose(this,e,dt),sdk=M?0:this.sdK=damp(this.sdK||0,e.strd?1:0,e.strd?4:5,dt);this.hurt=damp(this.hurt||0,hurt,2,dt);const hu=this.hurt,fl=this.spr('fl',e.fl||0,20,dt),ant=e.jp>0?smooth(.15,0,e.jp):0,bmp=M?0:this.spr('bmp',smooth(0,.8,e.bmp||0),20,dt),stu=M?0:e.stum||0,seat=!M&&e.seat?1:0,bms=e.bms<0?-1:1;
   this.seatK=damp(this.seatK||0,seat,seat?5:6,dt);const sk=smooth(0,1,this.seatK);if(!M&&sk>0){hipH=lerp(hipH,.10+(e.seat?e.seat[1]-e.pos[1]:.44),sk);pitch=lerp(pitch,.10+.02*sin(c*.6),sk);bob*=1-sk;sway*=1-sk}
   if(!M&&stu>0){pitch+=.62*sin(PI*min(1,stu*1.1));hipH-=.10*stu;sway+=.07*sin(c*13)*stu}
   if(!M){pitch+=hu*.24+fl*-.35+ant*.35+(e.land||0)*.3;hipH-=ant*.16+hu*.045+(e.land||0)*.36;hipH=lerp(hipH,.52,kn);pitch=lerp(pitch,.62,kn);/* a leg through a bridge up to the thigh; sitting astride a log (88-crossings) */hipH=lerp(hipH,.44,lgk);pitch=lerp(pitch,.62,lgk);hipH=lerp(hipH,.1,sdk);pitch=lerp(pitch,.4,sdk);/* over a fence (88l-over) */if(ovk>.01){const u=overUp(this.ovS.q);hipH=lerp(hipH,this.ovS.r[1]-y+.27,u*ovk);pitch+=.5*u*ovk;bob*=1-ovk;sway*=1-ovk}bob*=1-sdk;sway*=1-sdk;hipH=lerp(hipH,.17,sit);pitch=lerp(pitch,e.use&&e.use.limb<2?.28:.62,sit);bob*=1-sit;sway=sway*(1-sit)+hu*.03*sin(w2);}
@@ -10409,7 +10409,7 @@ function signMesh() {
    stands up to .55 over the lower bank and was a wall to walk into)] and circles {c:[x,z], r, top}, in the prop's own frame.
    clear: ground kept free of trees and brush. far: drawn from further away. */
 const PT = {
-  bench:    { mesh: benchMesh, r: 1.2, clear: 2.2, col: [[0, 0, .95, .3, .47, 1, .35, .4], [-.92, 0, .03, .27, .42, 0], [.92, 0, .03, .27, .42, 0]], seats: [[0, .45, .08, PI]] },
+  bench:    { mesh: benchMesh, r: 1.2, clear: 2.2, col: [[0, 0, .95, .3, .47, 1, .35, .4], [-.92, 0, .03, .27, .42, 0], [.92, 0, .03, .27, .42, 0]], seats: [[0, .45, .08, 0]] },   /* (its back is at -z) */
   picnic:   { mesh: picnicMesh, r: 1.4, clear: 3, col: [[0, 0, .95, .42, .78, 1, .35, .39], [0, .62, .95, .14, .47, 1, .35, .39], [0, -.62, .95, .14, .47, 1, .35, .39], ...[-1, 1].flatMap(s => [-.62, .62].map(x => [x, s * .58, .04, .14, .42, 0]))], seats: [[-.4, .45, .62, PI], [.4, .45, -.62, 0]] },
   fence:    { mesh: () => fenceMesh(0), r: 1.7, clear: 1.6, col: [[0, 0, 1.55, .07, 1.1, 0]] },
   fenceB:   { mesh: () => fenceMesh(1), r: 1.7, clear: 1.6, col: [[-1.5, 0, .08, .08, 1.1, 0], [1.5, 0, .08, .08, 1.1, 0]] },
@@ -10584,7 +10584,7 @@ function buildProps(R, land, sites) {
       const q = along(T.pts, d); if (!q) break;
       const sd = (R() < .5 ? 1 : -1) * (T.w + 1.4), [x, z] = side(q, sd);
       if (!free(x, z, 1.2) || slope(x, z) > 1.6) continue;
-      put(R() < .7 ? 'bench' : 'sign', x, z, q[2] + (sd > 0 ? PI / 2 : -PI / 2));
+      const k = R() < .7 ? 'bench' : 'sign'; put(k, x, z, q[2] + (sd > 0 == (k == 'sign') ? PI / 2 : -PI / 2));   /* (a bench faces the trail) */
     }
   }
   /* bridges, each fitted to its own gap: 22b-spans */
@@ -10683,11 +10683,12 @@ function propHit(p, rad, feet, thru) {
   }
   return spanHit(p, rad, feet);
 }
-/* seats on props near p: [x, y, z, facing] */
+/* seats on props near p: [x, y, z, facing]. One with a back is not sat on from behind it, through the back */
+const BACKED = new Set(['bench', 'chair', 'rocker', 'daybed']);
 function propSeats(p, R_, out) {
   for (const P of propsAt(p[0], p[2])) {
     const T = PT[P.k]; if (!T.seats) continue;
-    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (d < R_ + (s[4] || 0)/* a seat up between wheels is reached from further off */) out.push([d - (s[4] || 0), [x, propY(P, s[0], s[2]) + s[1], z, P.yaw + s[3], s[4] || 0]]) }
+    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (BACKED.has(P.k) && (p[0] - x) * sin(P.yaw + s[3]) + (p[2] - z) * cos(P.yaw + s[3]) < -.35) continue; if (d < R_ + (s[4] || 0)/* a seat up between wheels is reached from further off */) out.push([d - (s[4] || 0), [x, propY(P, s[0], s[2]) + s[1], z, P.yaw + s[3], s[4] || 0]]) }
   }
 }
 
@@ -13765,13 +13766,19 @@ void main(){vec2 ij=floor(gl_FragCoord.xy);vec2 w=(uO+ij+.5)*uDs;vec4 e=texture(
  vec2 p=w-e.gb*uDt;vec4 c=S(p),n=S(p+vec2(0,uDs)),s=S(p-vec2(0,uDs)),a=S(p+vec2(uDs,0)),b=S(p-vec2(uDs,0));
  float cw=min(1.15,sqrt(9.81*max(dep,.0005))),k=cw*uDt/uDs;k*=k;
  float damp=.9965-.012*e.a-.05*smoothstep(.06,.0,dep);
- float h=c.r,hn=h+(h-c.g)*damp+k*(n.r+s.r+a.r+b.r-4.*h);hn*=.9995;
+ float h=c.r,hn=h+(h-c.g)*damp+k*(n.r+s.r+a.r+b.r-4.*h);hn*=.999;
  /* foam only where something actually broke the surface: splashes (strong sources) and waves steep enough to break.
     It drifts with the current and thins out within a couple of seconds (sooner in churning water, where the surface
     shader already draws the white water); ordinary ripples and wakes never whiten the water */
  float fo=c.b*(.988-.01*e.a);
- /* a source narrower than the grid can hold is spread over at least about a texel and a half, keeping its volume */
- for(int i=0;i<48;i++){if(i>=uNS)break;vec4 q=uSrc[i];float rw=max(q.w,uDs*1.4),d=length(w-q.xy)/rw;if(d<2.2){float g=exp(-d*d*2.2);hn-=q.z*.032*g*(1.-.6*d*d)*min(1.,q.w/rw+.35);fo+=smoothstep(.4,1.4,q.z)*g*.5;}}
+ /* a source narrower than the grid can hold is spread over at least about a texel and a half, keeping its volume.
+    Two kinds: a blow on the surface (a splash, a foot coming down), once; and a body that stays in it (radius below zero), which
+    presses a dent of a few centimetres that the water flows round and closes behind it. (As blows, frame after frame, the
+    bodies dug holes metres deep and threw waves as high: owner message 304) */
+ for(int i=0;i<48;i++){if(i>=uNS)break;vec4 q=uSrc[i];float r=abs(q.w),rw=max(r,uDs*1.4),d=length(w-q.xy)/rw;if(d<2.2){float g=exp(-d*d*2.2),z=q.z*g*min(1.,r/rw+.35);
+   if(q.w<0.)hn-=k*uDs*uDs/(rw*rw)*8.8*(1.-2.2*d*d)*z*.11;else{hn-=z*.032*(1.-1.6*d*d);fo+=smoothstep(.4,1.4,q.z)*g*.5;}}}
+ /* never higher or deeper than this, whatever happens in it, and never down to the bottom */
+ hn=clamp(hn,-min(.3,max(dep,0.)*.5),.3);
  float sl=length(vec2(a.r-b.r,n.r-s.r))/(2.*uDs);fo+=smoothstep(.5,.95,sl)*.04;
  vec2 eg=min(ij,uM-1.-ij);float edge=smoothstep(0.,10.,min(eg.x,eg.y));
  if(dep<=.0){hn=0.;fo*=.9;}
@@ -15993,10 +16000,11 @@ const WATER_EV = [];
 function waterEv(t, x, y, z, s) { if (WATER_EV.length > 96) WATER_EV.splice(0, 32); WATER_EV.push({ t, x, y, z, s }) }
 /* ripple sources waiting for the next simulation step: x, z, strength, radius */
 const WDQ = [];
-function waterDisturb(x, z, s, r) {
+/* stay: a body in the water, told anew every frame (33-water WSIM); without it a single blow */
+function waterDisturb(x, z, s, r, stay) {
   if (!(s > 0)) return;
   if (WDQ.length >= 4 * 96) return;
-  WDQ.push(x, z, min(s, 2), clamp(r || .3, .08, 3));
+  WDQ.push(x, z, min(s, 2), clamp(r || .3, .08, 3) * (stay ? -1 : 1));
 }
 function waterSplash(x, y, z, s, vx = 0, vz = 0) {
   s = clamp(s, 0, 3);
@@ -16168,16 +16176,17 @@ function wsimStep(cam, time) {
   ambientRings(cam, time);
   while (WW.acc >= dt && n < 3) {
     WW.acc -= dt; n++;
-    /* the sources queued since the last step (the first step of a frame takes them all) */
+    /* the sources queued since the last step: blows once, in the first step of a frame; bodies in every one of them */
     let ns = 0;
-    if (n == 1) { for (let i = 0; i < WDQ.length && ns < 48; i += 4, ns++) WW.src.set([WDQ[i], WDQ[i + 1], WDQ[i + 2], WDQ[i + 3]], ns * 4); WDQ.length = 0 }
+    for (let i = 0; i < WDQ.length && ns < 48; i += 4) if (n == 1 || WDQ[i + 3] < 0) { WW.src.set([WDQ[i], WDQ[i + 1], WDQ[i + 2], WDQ[i + 3]], ns * 4); ns++ }
     gl.bindFramebuffer(gl.FRAMEBUFFER, WW.fB);
     const pk = WW.K0, pl = WW.L0; WW.K0 = K0; WW.L0 = L0;
     fsq(PR.wsim, { uS: T(WW.sA, 9), uE: T(WW.t1, 10), uO: [K0, L0], uPO: [pk, pl], uM: M, uDs: ds, uEW: WW.N * WW.dx, uDt: dt, uT: time, uSrc: WW.src, uNS: ns });
     { const t = WW.sA; WW.sA = WW.sB; WW.sB = t; const f = WW.fA; WW.fA = WW.fB; WW.fB = f }
   }
   if (WW.acc > dt * 3) WW.acc = 0;
-  WDQ.length = 0;
+  /* (a frame too short for a step: its blows wait for the next, its bodies are told again then) */
+  if (n) WDQ.length = 0; else for (let i = WDQ.length - 4; i >= 0; i -= 4) if (WDQ[i + 3] < 0) WDQ.splice(i, 4);
 }
 /* life on calm water at night: now and then a fish rises or an insect lands */
 function ambientRings(cam, time) {
@@ -17164,7 +17173,7 @@ function gearMeshes() {
 let kitrS = null;
 function gearHud(me, al) {
   let t = '';
-  if (al && me && !me.mon) {
+  if (al && me && !me.mon && S.kitw && !S.realistic) {
     const p = me.pk || {}, b = [];
     if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
     if (p.tq > 0) b.push(p.tq == 1 ? 'Tourniquet on your belt' : p.tq + ' tourniquets on your belt');
@@ -21032,6 +21041,9 @@ function noteLoud(e) {
    Crouch, toggle mode: tap cycles stand, crouch, prone (holding adds one level while held).
    Aim, toggle mode: press the aim button once to raise the gun, again to lower it. */
 const INM = {st: 0, taps: [], prone: 0, rmb: 0, aim: 0};
+/* the stance is set by the game, not by the button (a jump, a new night, coming back): 0 stands, 1 crouches, 2 lies. Setting IN.st
+   alone looked like two quick taps to stanceNow, and people lay down by themselves (owner message 279) */
+function stanceSet(v) { IN.st = v; INM.st = v; INM.prone = v == 2 ? 1 : 0; INM.taps = [] }
 
 const crouchToggles = () => S.crouchToggle ?? !!TOUCH;
 
@@ -21370,7 +21382,7 @@ function waterFx(dt) {
         wSplash(P[0], L, P[2], clamp(vy * .05 * mk * big, .04, .5), vx * .4, vz * .4); F.cd[n] = .2;
       } else if (abs(P[1] - L) < (n >= 6 ? .4 : .22) * mk && vh > .2) {
         /* moving through the surface: a wake */
-        wDisturb(P[0], P[2], min(1, vh * .1 * mk * big), .16 * mk * big);
+        wDisturb(P[0], P[2], min(1, vh * .1 * mk * big), .16 * mk * big, 1);
       }
     }
     /* footfalls in the water: a step you can hear, a ring where it lands */
@@ -21386,7 +21398,7 @@ function waterFx(dt) {
       F.ft[i] = s;
     }
     /* swimming: the bow wave at the chest */
-    if (e.wsw && W.che) wDisturb(W.che[0], W.che[2], min(1, .12 + sp * .25), .4 * mk);
+    if (e.wsw && W.che) wDisturb(W.che[0], W.che[2], min(1, .12 + sp * .25), .4 * mk, 1);
     /* under: bubbles from the mouth; up again: a gasp */
     const un = e.under || 0;
     if (un > .5 && e.state != 'dead' && W.hea) {
@@ -22082,7 +22094,7 @@ function monAI(m,A,I,dt){const H=hunters().filter(h=>alive(h)&&!h.kst);if(!H.len
  /* --- throwing from the dark --- */
  if(m.tool&&A.mode!='lure'){face(tp,1.0+d*.035);if(d<34&&d>6&&K.q==2&&los(add(m.pos,[0,3,0]),add(h.pos,[0,1.1,0]))){const tt=d/24;const q=madd(h.pos,h.vel,tt);face(q,1.0+d*d*.0062);if(abs(wrapA(A.wy-I.yaw))<.05&&m.cd<=0&&A.mt>.5){I.thr=1;set('prowl',{rest:(4+r01()*7)*sc,nt:G.t+35})}}else if(d>=34)go(m,I,tp,0,20);else if(d<3.6&&m.cd<=0&&K.q==2){I.atk=1}else if(d<6&&r01()<dt*.6){I.g=1;set('strike')}else if(K.q<2){/* it has lost sight of them: no circling round a guess (in and out across 34 m, for ever); it goes to look, and puts the thing down to search with its hands free */if(go(m,I,tp,0,8)||d<12)I.g=1}else{/* sees them: round them, side on, waiting for a clear throw */const v=norm([tp[0]-m.pos[0],0,tp[2]-m.pos[2]]);I.mx=v[2]*A.dir;I.mz=-v[0]*A.dir}if(A.mt>14)I.g=1;return}
  /* reads a wind-up or a raised gun and gets out of the way */
- if(m.ground&&!(A.dc>G.t)&&m.slow<3)for(const o of H){const v=sub(m.pos,o.pos),q=hypot(v[0],v[2]),on=dot(norm([v[0],0,v[2]]),dirOf(o.look));const sw=o.anim&&o.anim.n=='stab'&&o.anim.t<.2&&q<5.2&&on>.7,gn=o.aim&&o.tool&&o.tool.ammo>0&&q<32&&on>.985;if(sw||gn){A.dc=G.t+(gn?1.1:1.7);if(r01()<(gn?.42:.5+.15*press)){const n=norm([v[0],0,v[2]]),s=r01()<.5?1:-1;I.dodge=norm([n[0]*(sw?.8:.1)+n[2]*s,0,n[2]*(sw?.8:.1)-n[0]*s]);if(A.mode=='strike'&&sw&&r01()<.45)set('flee',{rest:(3+r01()*6)*sc,fa:atan2(n[0]+n[2]*s,n[2]-n[0]*s)});break}}}
+ if(m.ground&&!(A.dc>G.t)&&m.slow<3)for(const o of H){const v=sub(m.pos,o.pos),q=hypot(v[0],v[2]),on=dot(norm([v[0],0,v[2]]),dirOf(o.look));const sw=o.anim&&o.anim.n=='stab'&&o.anim.t<.2&&q<5.2&&on>.7/* (a blade swung at it, never a gun: nobody jumps out of the way of a bullet, owner msg 309) */;if(sw){A.dc=G.t+1.7;if(r01()<.5+.15*press){const n=norm([v[0],0,v[2]]),s=r01()<.5?1:-1;I.dodge=norm([n[0]*.8+n[2]*s,0,n[2]*.8-n[0]*s]);if(A.mode=='strike'&&r01()<.45)set('flee',{rest:(3+r01()*6)*sc,fa:atan2(n[0]+n[2]*s,n[2]-n[0]*s)});break}}}
  const resist=(G.t-m.hitT<9||H.some(o=>o.anim&&o.anim.n=='stab'&&dist(o.pos,m.pos)<6));if(resist)A.rs=G.t;
  /* is there any reason not to finish this? Nobody is hurting it, nobody near is armed, and it can see them */
  const armed=al.filter(o=>o.tool&&(o.tool.ammo>0||WPN[o.tool.k].d>20)).length+(h.tool&&h.state=='ok'&&(h.tool.ammo>0||WPN[h.tool.k].d>20)?1:0);const safe=G.t-m.hitT>5&&G.t-(A.rs||-99)>6,seen=K.q>0&&G.t-K.t<2.5;const self=h.tool&&h.state=='ok'&&dot(dirOf(h.look),norm(sub([m.pos[0],0,m.pos[2]],[h.pos[0],0,h.pos[2]])))>.5;const free=safe&&seen&&armed<2&&!self&&!gunner;A.free=free;
@@ -23631,8 +23643,8 @@ function campsApply(C) { for (const [i, j] of C || []) campSet(reg(i, j)) }
    asleep for a while (setup.wake, in seconds). */
 /* (d0: the same in a night without a monster; one: the mode needs one: 55b setMon) */
 const MODES = {
-  classic: {n: 'Last man standing', t: 'Outlast them', d: 'No dawn is coming. Outlast the others, or kill it together.', d0: 'No dawn is coming, and it only gets colder. Outlast the others.', own: 'last', late: 'half', lateT: 'Until half of them are gone.'},
-  night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it. Away from fire the cold gets into you, and it cannot be killed for good. Nobody joins once it starts.', d0: 'Only dawn ends it. Away from fire the cold gets into you. Nobody joins once it starts.', own: 'len', late: 0, cold: 1, monRe: 60},
+  classic: {n: 'Last man standing', t: 'Outlast them', d: 'No dawn is coming. Outlast the others, or kill it together.', d0: 'No dawn is coming, and nothing hunts you. Walk the woods as long as you like.', own: 'last', late: 'half', lateT: 'Until half of them are gone.'},
+  night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it, and it cannot be killed for good. Nobody joins once it starts.', d0: 'Only dawn ends it. Nobody joins once it starts.', own: 'len', late: 0, cold: 1, monRe: 60},
   hunt: {n: 'Hunt the monster', t: 'Kill it', d: 'Kill it before the night is over. Every time you die you come back somewhere else in the woods. Every so often it howls, and you hear where it is.', own: 'len', late: 1, re: 9, howl: 1, one: 1},
   reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn out in the woods. Reach them and you are out. Nobody joins once it starts.', own: 'flares', late: 0},
   obj: {n: 'Objectives', t: 'Do what it takes', d: 'Find what is needed, fix it, call for help, get out. Different every night.', own: 'goals', late: 1, lateT: 'Until the last objective.'},
@@ -23793,10 +23805,11 @@ function modeIntro() {
 function goalOf(me) {
   const id = modeId();
   if (me.mon) return id == 'hunt' ? 'Survive' + (G.inf ? '' : ' until dawn') + '. The hunters are after you, and every so often you howl: they hear where you are. Keep moving.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : id == 'roam' ? 'Hunt them. They keep coming.' : 'Kill them all before ' + (id == 'night' ? 'morning' : G.inf ? 'they kill you' : 'dawn') + '.';
+  if (id == 'classic' && pubEndT()) return noMon() ? 'Stay alive until the time is up.' : 'Stay alive until the time is up, or kill it together. Die and you come back.';
   return ((noMon() && introAlone(id)) || {classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning. Stay near fire.', hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Get to the flares.', obj: !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.');
 }
 /* the same in a night without a monster: only where the words speak of it ('' for the rest) */
-const introAlone = id => id == 'classic' && G.inf ? !lastN() ? 'Nothing is out there tonight. The woods are yours.' : (lastN() == 1 ? 'The last one standing wins.' : 'The last ' + lastN() + ' standing win.') + ' It only gets colder, so stay near fire.' : '';
+const introAlone = id => id == 'classic' && G.inf ? !lastN() ? 'Nothing is out there tonight. The woods are yours.' : (lastN() == 1 ? 'The last one standing wins.' : 'The last ' + lastN() + ' standing win.') + (coldOn() ? ' It only gets colder, so stay near fire.' : ' Nothing is out there tonight.') : '';
 /* say what the current task is: at its start (1), or as a reminder with where it is from here */
 function modeTell(start) {
   const S = curStage(), me = G.me; if (!S || !me || G.winner || G.phase != 'play') return;
@@ -23814,7 +23827,8 @@ function modeStep(dt) {
   if (coldOn()) for (const h of hunters()) if (alive(h)) coldStep(h, dt);
   /* the dead come back (Hunt, the public game), somewhere else: not those who left the game, and someone disconnected
      when they are here again (94c-leave) */
-  if (M.re) for (const h of hunters()) if (h.state == 'dead' && !h.left && !h.away && G.t - (h.deadAt ?? G.t) > M.re) respawnH(h);
+  if (livesOn()) for (const h of hunters()) if (h.state == 'dead' && !h.away && comingBack(h) && G.t - (h.deadAt ?? G.t) > livesWait()) respawnH(h);
+  pubHurry(hunters());
   if (M.monRe) for (const m of monsters()) if (m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > M.monRe) respawnM(m) }
   if (M.howl) huntHowls();
   const S = curStage(); if (!S) return;
@@ -23910,8 +23924,11 @@ function respawnSpot() {
   return lateSpot();
 }
 function replaceEnt(old, e) {
+  radarKeep(old, e);
   const i = G.ents.indexOf(old); if (i >= 0) G.ents[i] = e; else G.ents.push(e);
-  if (G.me === old) { G.me = e; IN.yaw = e.look; IN.pitch = 0 }
+  /* a new body starts with free hands: what the old one held down (a stick, a crouch) would walk this one off by itself */
+  if (G.me === old) { G.me = e; IN.yaw = e.look; IN.pitch = 0; IN.d = {}; IN.mx = IN.my = 0; IN.trun = false; stanceSet(0) }
+  if (G.host) { if (G.rin) delete G.rin[e.id]; if (G.inp) delete G.inp[e.id]; NSI.delete(e.id) }
   if (CAMV.who == old.id) CAMV.who = null;
   if (typeof NSY != 'undefined') { NSY.A && NSY.A.delete(e.id); if (G.host) NSY.full = 1 }
 }
@@ -23950,7 +23967,8 @@ function nearFire(p, R, lit = 1) {
 }
 /* how fast the cold comes (s from warm to frozen through): six minutes in the open, fifteen with a burning torch;
    by a fire it goes in under twenty seconds */
-const coldOn = () => !!modeOf().cold || lastCold();
+const COLD = {win: 0}, winterOn = () => COLD.win > 0;
+const coldOn = () => winterOn() && (!!modeOf().cold || lastCold());
 /* Last man standing without a monster (55b lastCold): it grows all night. After ten minutes no fire warms you any more, only
    slows it, and by about a quarter of an hour the last of them give in, each at a time of their own (never two at once) */
 const coldG = () => lastCold() ? G.t / 600 : 0;
@@ -24073,6 +24091,7 @@ function modeFx(ev) {
       if (me.mon) { if (m === me) say('You howled. They heard where you are.', 3.5); break }
       break;   /* (the howl itself tells you: 88-hear-cue shows it to those who cannot hear) */
     }
+    case 'hurry': if (G.setup && G.setup.pub && +ev.end > 0) G.setup.pub.end = +ev.end; say('Somebody got out. The next game starts in ' + ceil(pubLeft() / 60) + ' minutes.', 6); break;
     case 'stall': if (me && !me.mon) modeNote('Nobody was at the ' + ((curStage() && curStage().veh) || 'truck') + '. The engine died. Start it again.', 9); else if (me) say('They missed their ride. The engine died.', 4); break;
   }
   /* a new task: say so (and how far it is), with a low bell */
@@ -24092,7 +24111,7 @@ function modeNote(t, s = 5) { say(t, min(s, 6)) }
    pause screen has it all (modePause). Only when you are out of the woods or dead there is a line that says so. */
 function modeHud(dt) {
   let o = $('mobj');
-  const me = G.me, M = modeOf(), live = !!(me && !me.mon && G.phase == 'play' && !G.winner && G.md), st = !live ? '' : me.out ? 'out' : !alive(me) && M.re ? 'dead' : '';
+  const me = G.me, M = modeOf(), live = !!(me && !me.mon && G.phase == 'play' && !G.winner && G.md), st = !live ? '' : me.out ? 'out' : !alive(me) && comingBack(me) ? 'dead' : '';
   if (paused && G.phase == 'play' && (modeHud.p = (modeHud.p || 0) + dt) > .5) { modeHud.p = 0; pauseInfo() }
   if (!o) {
     if (!st) return;
@@ -24106,7 +24125,7 @@ function modeHud(dt) {
   if (o.dataset.st != st) { o.dataset.st = st; o.classList.remove('new'); void o.offsetWidth; o.classList.add('new') }
   const left = hunters().filter(h => alive(h) && !h.kst).length;
   o.querySelector('b').textContent = st == 'out' ? 'You got out' : 'You died';
-  o.querySelector('em').textContent = st == 'out' ? left ? 'Waiting for the others · ' + left + ' still in the woods' : 'Everyone is out of the woods' : 'Back in ' + max(1, ceil(M.re - (me.deadT || 0))) + ' s, somewhere else';
+  o.querySelector('em').textContent = st == 'out' ? left ? 'Waiting for the others · ' + left + ' still in the woods' : 'Everyone is out of the woods' : 'Back in ' + max(1, ceil(livesWait() - (me.deadT || 0))) + ' s, somewhere else';
 }
 /* the pause screen: which game this is, what it is about and how it stands */
 function pauseInfo() {
@@ -24205,7 +24224,7 @@ function modeClock() {
   if (S && (S.k == 'wait' || S.k == 'board') && G.md.wt) return max(0, ceil(G.md.wt - G.t)) + ' s until ' + (S.k == 'board' ? 'the ' + (S.veh || 'truck') + ' leaves' : 'help comes');
   /* Hunt, the monster's own HUD: when it howls next (they will hear where it is) */
   const me = G.me, hn = id == 'hunt' && me && me.mon && G.md.hn && G.md.hn[me.id], hw = hn && hn > G.t ? 'Howl in ' + ceil(hn - G.t) + ' s · ' : '';
-  if (G.inf) { const p = pubEndT() ? clk(pubLeft()) + ' left' : ''; return hw + (id == 'classic' ? lastLeft() + ' still standing' : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' done' : p ? '' : 'No time limit') + (p && id != 'reach' ? ' · ' : '') + p }
+  if (G.inf) { const p = pubEndT() ? clk(pubLeft()) + ' left' : ''; return hw + (id == 'classic' ? pubEndT() ? '' : lastLeft() + ' still standing' : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' done' : p ? '' : 'No time limit') + (p && id != 'reach' && !(id == 'classic' && pubEndT()) ? ' · ' : '') + p }
   const t = max(0, G.len - G.t), h = floor(t / 3600);
   return hw + (h ? h + ':' + String(floor(t % 3600 / 60)).padStart(2, '0') : floor(t / 60)) + ':' + String(floor(t % 60)).padStart(2, '0') + (hw ? '' : ' until dawn');
 }
@@ -24213,7 +24232,7 @@ function modeClock() {
 function modePause() {
   const id = modeId(), H = hunters(), S = curStage(), alive_ = H.filter(alive).length, out = H.filter(h => h.out).length;
   let t = G.inf ? (id == 'roam' ? 'The open woods. ' + modeClock() + '.' : id == 'classic' && lastN() ? '' : id == 'obj' && G.setup.goals ? goalsDone() + ' of ' + goalsOf() + ' objectives done.' : 'No time limit.') : ceil(max(0, G.len - G.t) / 60) + ' minutes until dawn.';
-  t += (t ? ' ' : '') + alive_ + ' of ' + H.length + ' people ' + (MODES[id].re ? 'up' : 'alive') + (out ? ', ' + out + ' got out' : '') + '.';
+  t += (t ? ' ' : '') + alive_ + ' of ' + H.length + ' people ' + (livesOn() ? 'up' : 'alive') + (out ? ', ' + out + ' got out' : '') + '.';
   if (S && G.me && !G.me.mon) { /* what is to be done now, all of it: never which way or how far */ const n = S.need > 1 && S.T ? G.md.d.filter(v => v == 1).length : 0; t = (S.say || '') + (n ? ' ' + n + ' of ' + S.need + ' so far.' : '') + ' ' + t }
   return t;
 }
@@ -24236,7 +24255,7 @@ function modeLine(R) {
   if (R.w == 'time') return (R.M.length > 1 ? 'They lived through the night.' : 'It lived through the night.') + (dn ? ' The hunters died ' + dn + (dn == 1 ? ' time.' : ' times.') : '');
   if (R.w == 'lost') return id == 'night' ? 'Everyone who was really there was dead after ' + clk(R.t) + '.' : R.len ? 'Dawn came and nobody had got out.' : 'Time was up and nobody had got out.';
   if (R.w == 'people' && id == 'hunt') return 'It took ' + clk(R.t) + ' and ' + dn + (dn == 1 ? ' death.' : ' deaths.');
-  if (R.w == 'dawn' && id == 'night') { const s = R.P.filter(p => p.ok).length; return s + (s == 1 ? ' person' : ' people') + ' lived through the cold.' }
+  if (R.w == 'dawn' && id == 'night') { const s = R.P.filter(p => p.ok).length; return s + (s == 1 ? ' person' : ' people') + ' lived through the night.' }
   return null;
 }
 /* added to the night's result (40-sim) */
@@ -24246,14 +24265,15 @@ function modeResult(out) {
   for (const p of out.P) {
     const h = G.ents.find(x => x.id == p.id); if (!h) continue;
     if (h.out) { p.out = max(1, round(h.out)); p.ok = 1; p.how = ''; p.lf = max(1, round(h.life)) }
-    const dn = (D.dn && D.dn[h.id] || 0) + (h.state == 'dead' && MODES[out.md.m].re ? 1 : 0); if (dn) p.dn = dn;
+    if (out.w == 'last' && comingBack(h)) { p.ok = 1; p.how = ''; p.at = 0; p.lf = 1 }   // (dead for the moment when the time was up)
+    const dn = (D.dn && D.dn[h.id] || 0) + ((h.state == 'dead' || h.kst) && livesOn() ? 1 : 0); if (dn) p.dn = dn;
   }
 }
 /* the host decides whether the night is over (40-sim, after every step); false: the usual rules */
 function modeEnd() {
-  const id = modeId(), H = hunters(), M = monsters(), dead = M.length && !M.some(alive), bad = M.length ? 'monster' : 'lost' /* a night without a monster is won by none */, live = H.filter(h => alive(h) && !h.kst), out = H.filter(h => h.out).length, up = !G.inf && G.t >= G.len || pubUp(), over = pubDone(H);   // (over: the public game, everyone really there is done)
+  const id = modeId(), H = hunters(), M = monsters(), dead = M.length && !M.some(alive), bad = M.length ? 'monster' : 'lost' /* a night without a monster is won by none */, live = H.filter(inIt), out = H.filter(h => h.out).length, up = !G.inf && G.t >= G.len || pubUp(), over = pubDone(H);   // (over: the public game, everyone really there is done)
   /* Last man standing: no more than so many are left (55b lastN), and they have won */
-  if (id == 'classic') { const n = G.inf ? lastN(H) : 0; if (live.length && !dead && (n && live.length <= n || up && G.inf || over)) { endGame('last'); return true } if (M.length) return false; if (!live.length) endGame('lost'); else if (up) endGame('dawn'); return true }
+  if (id == 'classic') { const n = G.inf && !pubEndT() ? lastN(H) : 0;/* (the public game: the clock ends it, and everybody plays till then) */ if (live.length && !dead && (n && live.length <= n || up && G.inf || over)) { endGame('last'); return true } if (M.length) { if (!pubEndT()) return false; if (dead) endGame('people'); return true/* (everybody dead at once: they come back) */ } if (!live.length) endGame('lost'); else if (up) endGame('dawn'); return true }
   if (id == 'roam') return true;
   if (id == 'night') { if (!live.length) endGame(bad); else if (up) endGame('dawn'); else if (over) endGame('lost'); return true }
   if (id == 'hunt') { if (dead) endGame('people'); else if (up) endGame('time'); return true }
@@ -24336,7 +24356,7 @@ function lastN(H = hunters()) {
   const n = H.filter(h => !h.left && h.how != 'left').length;
   return clamp(setLast(G.setup), 0, max(0, n - 1));
 }
-const lastLeft = () => hunters().filter(h => alive(h) && !h.kst).length;
+const lastLeft = () => hunters().filter(inIt).length;
 
 /* ---------- Objectives: a night of as many as were chosen ----------
    Single jobs all over the woods, then a longer one that ends with the way out (the radio, the car or truck, the signal
@@ -24386,7 +24406,7 @@ function goalJobs(n, rnd, P, S) {
    before), and in Objectives until somebody has got out. */
 const lateBot = () => pubEndT() > 0 && modeId() == 'classic' && 2 * lastLeft() <= hunters().filter(h => !h.left).length;
 function lateRuleOK() {
-  if (pubEndT() && pubLeft() < (modeId() == 'night' ? PUB_LATE_N : PUB_LATE)) return false;   // the public game: the next one is close (55d-public)
+  if (pubEndT()) return pubLeft() >= PUB_LATE;   // the public game takes people in until the next one is close (55d-public)
   const id = modeId(), H = hunters().filter(h => !h.left);
   if (id == 'classic') { const L = H.filter(h => alive(h) && !h.kst), n = L.length; return !G.inf ? G.t < G.len * .5 : n * 2 > H.length && n > lastN() + 1 || pubEndT() > 0 && n > lastN() && L.some(h => h.ai && !h.own && aiIsBot(h.id)) || n == H.length/* nobody is gone yet: a game of two turned everybody away from the first second */ }
   if (id == 'obj') return goalsOf() < 2 || goalsDone() < goalsOf() - 1 || pubEndT() > 0 && !H.some(h => h.out);
@@ -24399,7 +24419,7 @@ function lateRuleOK() {
    and a bot (or someone disconnected) still wandering about. A minute after the last person is done, it is over. */
 function allDone(H) {
   const D = G.md, R = H.filter(h => h.own && !h.away);
-  if (!H.some(h => h.out) || !R.length && !H.some(h => h.own) || R.some(h => alive(h) && !h.out)) { D.over = 0; return false }
+  if (!H.some(h => h.out) || !R.length && !H.some(h => h.own) || R.some(h => inIt(h) && !h.out)) { D.over = 0; return false }
   D.over = D.over || G.t; return G.t - D.over > 60;
 }
 /* ===== The monster's power (docs/work/mode-rules.md; more monsters: docs/work/three-monsters.md) =====
@@ -24423,7 +24443,8 @@ const powerKey = k => { const P = Object.values(POWERS).find(p => p.key == k); r
    hour is one game: its night, then the sunrise and the results. No drawing and no page in here (Node tests use it). */
 const PUB_SLOT = 900, PUB_REST = 45,        // seconds: a game with its results, and how much of that is results
   PUB_MIN = 300,                            // nobody starts a game with less than this left of it: the next one starts
-  PUB_LATE = 100, PUB_LATE_N = 240;         // a night that is on takes nobody new in its last seconds (Survive the night: sooner)
+  PUB_LATE = 40,                            // a night that is on takes nobody new in its last seconds: the next one is there as soon
+  PUB_OUT = 120;                            // once somebody has got out, it goes on for so long, and then the next one begins
 const PUB_MODES = ['classic', 'hunt', 'reach', 'night', 'obj'];
 /* game n is a mode on a land: five modes in an order drawn anew every five games, each round on other lands, so that
    twenty-five games go by before a mode is on the same land again, and neither is ever the same twice running */
@@ -24457,10 +24478,24 @@ function pubStartAt(t, k) {
 const pubEndT = () => G.setup && G.setup.pub && +G.setup.pub.end || 0;
 const pubUp = () => { const e = pubEndT(); return e > 0 && G.t >= e };
 const pubLeft = () => max(0, pubEndT() - G.t);
-/* everyone really there is dead or out: half a minute later it is over, and the next one begins */
+/* Unlimited lives (owner messages 293, 294): whatever the mode, whoever dies in the public game comes back after a few
+   seconds somewhere else, as in the hunt, for as long as the game lasts. */
+const livesOn = () => !!modeOf().re || pubEndT() > 0, livesWait = () => modeOf().re || 9;
+const comingBack = h => livesOn() && !h.mon && !h.left && !h.out && (!alive(h) || !!h.kst);
+/* still in it: on their feet, or dead and coming back. Every mode's end asks this */
+const inIt = h => alive(h) && !h.kst || comingBack(h);
+/* how a night's result counts for somebody: only a night lived through on one life was survived */
+const lived = p => !!p && !!p.ok && !p.dn;
+/* somebody really there got out: nobody waits for the next game longer than two minutes (host) */
+function pubHurry(H) {
+  const D = G.md; if (!pubEndT() || D.hu || !H.some(h => h.own && h.out)) return;
+  D.hu = 1; if (pubLeft() <= PUB_OUT) return;
+  G.setup.pub.end = round(G.t + PUB_OUT); modeSend({e: 'hurry', end: G.setup.pub.end});
+}
+/* everyone really there is out: half a minute later it is over, and the next one begins */
 function pubDone(H) {
   const D = G.md, R = H.filter(h => h.own && !h.away);
-  if (!pubEndT() || !R.length || modeOf().re || R.some(h => alive(h) && !h.out && !h.kst)) { D.pd = 0; return false }
+  if (!pubEndT() || !R.length || modeOf().re || R.some(h => inIt(h) && !h.out)) { D.pd = 0; return false }
   D.pd = D.pd || G.t; return G.t - D.pd > 25;
 }
 /* ===== What shows from far off (owner messages 155 to 161 and 224) =====
@@ -24691,8 +24726,8 @@ const codeSeed=c=>{let h=2166136261;for(const x of String(c))h=Math.imul(h^x.cha
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[floor(random()*31)]).join('');
 const r2=v=>round(v*100)/100,v2=a=>a.map(r2);
 const packAct=e=>{const a=e.act;return a?{k:a.k,t:r2(a.t),len:a.len,w:a.w,y:a.y&&r2(a.y),p:a.p&&v2(a.p)}:0},packUse=e=>{const u=e.use;return u?{k:u.k,t:r2(u.t),len:u.len,limb:u.limb,h:u.h,b:u.b}:0};
-function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'?e.how:undefined/* its player left: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,b:e.belt,sv:e.sleeve,pk:e.pk,bs:itWire(e.back),u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,...(e.ank>0?{an:r2(e.ank)}:{}),bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir),e.brb.id,round((e.brb.bd||0)*1e3)/1e3,...v2(e.brb.ax||[0,0,1]),r2(e.brb.th||.03)]:0});return o}
-function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=o.tl;e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:bigCarry(o.ca),tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{Object.assign(e,{lt:o.lt,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,belt:o.b,sleeve:o.sv,pk:o.pk,back:o.bs,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
+function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'?e.how:undefined/* its player left: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,b:e.belt,sv:e.sleeve,pk:e.pk,ob:itWire(e.back),u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,...(e.ank>0?{an:r2(e.ank)}:{}),bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir),e.brb.id,round((e.brb.bd||0)*1e3)/1e3,...v2(e.brb.ax||[0,0,1]),r2(e.brb.th||.03)]:0});return o}
+function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=o.tl;e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:bigCarry(o.ca),tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{Object.assign(e,{lt:o.lt,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,belt:o.b,sleeve:o.sv,pk:o.pk,back:o.ob,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
 /* whole match in one object: for someone coming back, or the host reopening the page */
 const fullState=()=>({t:r2(G.t),E:G.ents.map(e=>{const o=packEnt(e);if(e.state=='dead'){const b=bodyJoints(e,o.p);if(b)o.lj=b}return o}),GB:gibsPack(),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-110).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),TN:tentsPack(),BR:smashPack(),HL:hurlPack(),WL:wallPack(),CR:carPack(),W:wilState(),M:typeof modeWire=='function'?modeWire():null,X:spansPack()/* what has become of the bridges (88-crossings) */});
 function putItem(i,v){const x=G.items.findIndex(q=>q.id==i);if(x>=0)G.items.splice(x,1);if(v)G.items.push(v)}
@@ -25408,7 +25443,7 @@ const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],sout
 const PAD0={use:7,aim:6,jump:0,crouch:1,act:2,light:3,cancel:1/* while something is loading (85b-cancel) */,drop:4,bind:5,run:10,roar:11,view:12,head:13,dropl:14,menu:9,phone:8};/* phone: View/Share, the phone in your hand in a night (96h) */
 /* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
    was kept with everyone's settings: the new name turns it on for them too */
-const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,heads:'close',hear:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
+const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,kitw:false/* what is on the belt and the back, in words in a corner (owner msg 308) */,heads:'close',hear:false,units:'imp',bright:1,input:'auto',full:true,land:true,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},keys:{...KEYS0},torch:'side',vc:{}};
 /* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
    see, how the camera turns) belongs to the device it was set on (owner msg 149) */
 const SET_ACC=['tut','less','units','kbl','keys','ply','fp','torch','calm','hear','heads'];
@@ -25497,6 +25532,7 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()}),'Heights and distances: 5\'10" and 300 ft, or 1.78 m and 90 m.'),
   /* names over people (52u); everybody wears theirs on a tag anyway */segCtl('Names above heads',[['close','When close'],['look','When you look'],['always','Always'],['off','Off']],headsVal(),sv(v=>S.heads=v),'Only over somebody you can see, never over somebody hiding. The monster never sees names. Everybody wears a name tag too.'),
   togCtl('Show what you can pick up',S.pick,sv(v=>S.pick=v),'Shows when you can pick up, climb or use something.'),
+  togCtl('Show what is on your belt',S.kitw,sv(v=>S.kitw=v),'In words in a corner: what you carry on your belt and your back. Off, you look down at yourself.'),
   segCtl('Torch position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null}),'How high you carry a torch. T, the mouse wheel or the D-pad change it in a night.'),
   btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'))}
  if(setTab=='graphics'){const o=gfxCur(),pr=gfxPre();
@@ -25662,7 +25698,7 @@ function camFor(e,dt){const m=e.mon,y=IN.yaw,p=IN.pitch;const D=norm([sin(y)*cos
 /* crouch button: tap goes standing, crouched, crawling, standing. Held, it goes one lower until you let go */
 const stance=()=>{const h=IN.d.crouch&&performance.now()-(IN.ct||0)>260;return min(2,(IN.st||0)+(h?1:0))};
 function crDown(){IN.ct=performance.now();IN.d.crouch=1}function crUp(){if(IN.d.crouch&&performance.now()-IN.ct<=260)IN.st=((IN.st||0)+1)%3;IN.d.crouch=0}
-function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back?1:0)+IN.my,s=(k.right?1:0)-(k.left?1:0)+IN.mx;f=clamp(f,-1,1);s=clamp(s,-1,1);if(S.fp)IN.yaw=lookHold(e,IN.yaw);/* (40c) */const y=IN.yaw;I.mx=sin(y)*f-cos(y)*s;I.mz=cos(y)*f+sin(y)*s;I.fw=f;I.sd=s;if(hypot(f,s)<.1&&!(IN.pm&&hypot(...IN.pm)>.1))IN.trun=false;I.run=k.run||IN.trun?1:0;const ste=stanceNow();I.stance=e.mon?undefined:ste;I.crouch=e.mon&&(k.crouch||IN.cr)?1:0;if(I.jump&&IN.st&&!e.mon){IN.st=0;I.jump=0}I.use=k.act?1:0;if(IN.pm){const a=IN.pm;I.fw=clamp(f+a[1],-1,1);I.sd=clamp(s+a[0],-1,1);I.mx=sin(y)*I.fw-cos(y)*I.sd;I.mz=cos(y)*I.fw+sin(y)*I.sd}I.h=k.bind||k.act&&!IN.an&&performance.now()-IN.at>380&&!e.mon&&bleeding(e)?1:0;I.jumpHeld=k.jump?1:0;I.aim=aimNow(e);I.th=torchInput(e);I.fp=S.fp&&!e.mon?1:0;
+function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back?1:0)+IN.my,s=(k.right?1:0)-(k.left?1:0)+IN.mx;f=clamp(f,-1,1);s=clamp(s,-1,1);if(S.fp)IN.yaw=lookHold(e,IN.yaw);/* (40c) */const y=IN.yaw;I.mx=sin(y)*f-cos(y)*s;I.mz=cos(y)*f+sin(y)*s;I.fw=f;I.sd=s;if(hypot(f,s)<.1&&!(IN.pm&&hypot(...IN.pm)>.1))IN.trun=false;I.run=k.run||IN.trun?1:0;const ste=stanceNow();I.stance=e.mon?undefined:ste;I.crouch=e.mon&&(k.crouch||IN.cr)?1:0;if(I.jump&&(IN.st||INM.prone)&&!e.mon){const low=crouchToggles()?IN.st:INM.prone;stanceSet(0);if(low)I.jump=0/* (it gets you up) */}I.use=k.act?1:0;if(IN.pm){const a=IN.pm;I.fw=clamp(f+a[1],-1,1);I.sd=clamp(s+a[0],-1,1);I.mx=sin(y)*I.fw-cos(y)*I.sd;I.mz=cos(y)*I.fw+sin(y)*I.sd}I.h=k.bind||k.act&&!IN.an&&performance.now()-IN.at>380&&!e.mon&&bleeding(e)?1:0;I.jumpHeld=k.jump?1:0;I.aim=aimNow(e);I.th=torchInput(e);I.fp=S.fp&&!e.mon?1:0;
  const D=CAMV.D||aimDir(e),O=CAMV.pos,tg=e.mon?monAimAt(e,O,D)/* 46-monster-play */:madd(O,D,20),eye=add(e.pos,[0,e.mon?2.9:e.state=='crawl'?.4:eyeY(e,1.45),0]),v=sub(tg,eye);I.yaw=atan2(v[0],v[2]);I.pitch=clamp(atan2(v[1],hypot(v[0],v[2])),-1.3,1.3);if(S.fp&&!e.mon){I.yaw=IN.yaw;I.pitch=IN.pitch}if(e.mon){I.ao=[...O];I.ad=D;/* its second button: grab (F, Aim with empty hands, the touch Grab button); attack held winds up the smash (46c) */if(I.f){I.grab=1;I.f=0}I.gh=IN.d.grab||k.light?1:0;I.ah=IN.d.atkh?1:0}
  /* where the dot is in the world: every blow, shot and throw goes there (87-aim-dot, 40b-aim-turn) */if(CAMV.pos&&CAMV.D)I.at=aimUnder(e).p.map(v=>round(v*100)/100);
  return I}
@@ -25884,7 +25920,7 @@ function drawMap(me){const c=mapC,S=392,H=S/2,R=270,k=(H-14)/R;c.clearRect(0,0,S
  c.scale(1,1);if(FLD.on)fieldMap(c,k,me);/* the fields (20b) */for(const r of REGL){const cl=FLD.on&&!r.S?0:clrOf(r);if(!cl)continue;const[x,y]=P([r.x,0,r.z]);if(hypot(x,y)>H+60)continue;c.fillStyle='rgba(120,130,96,.16)';c.beginPath();c.arc(x,y,cl*k,0,TAU);c.fill();if(r.S){c.save();c.translate(x,y);c.rotate(-r.yaw);c.fillStyle=r.t=='lamp'||r.t=='camp'&&campLit(r)?'#d9a24c':'#8b8876';r.t=='barn'?c.fillRect(-6,-9,12,18):r.t=='wreck'?c.fillRect(-3,-6,6,12):(c.beginPath(),c.arc(0,0,5,0,TAU),c.fill());c.restore()}}
  c.strokeStyle='#cfc9b8';c.lineWidth=2;for(const i of G.items)if(/fork|axe|shotgun|revolver|nvg|helm/.test(i.k)){const[x,y]=P(i.p);if(hypot(x,y)<H){c.beginPath();c.moveTo(x-5,y-5);c.lineTo(x+5,y+5);c.moveTo(x+5,y-5);c.lineTo(x-5,y+5);c.stroke()}}
  noiseMap(c,P,k);/* steps, wings, a crash in the brush: 53d-noise */
- /* (the dead keep their circle, as anyone lying still has one: the map never says who is alive, 178) */for(const h of hunters())if(!h.out&&!h.left&&!h.kst){const f=fuzz(h);h.mz=h.mz?[lerp(h.mz[0],f[0],.12),lerp(h.mz[1],f[1],.12)]:f;let[x,y]=P([h.mz[0],0,h.mz[1]]);const d=hypot(x,y),lim=H-22;if(d>lim){x*=lim/d;y*=lim/d}h.fv=lerp(h.fv||h.fr,h.fr,.15);/* a pinpoint for someone running, a circle that grows fainter the less it knows */const pin=smooth(5,2,h.fv),R=d>lim?clamp(h.fv*k*.6,8,20):max(9,h.fv*k),fa=lerp(.9,.45,smooth(15,60,h.fv));if(pin<1){c.globalAlpha=1-pin;c.fillStyle='rgba(205,48,28,.22)';c.strokeStyle='rgba(232,84,56,'+fa+')';c.lineWidth=2;c.beginPath();c.arc(x,y,R,0,TAU);c.fill();c.stroke()}if(pin>0){c.globalAlpha=pin;c.fillStyle='#f0583a';c.beginPath();c.arc(x,y,11,0,TAU);c.fill();c.strokeStyle='rgba(13,9,7,.8)';c.lineWidth=2;c.stroke()}c.globalAlpha=1}
+ radarPeople(c,P,k,H);/* the hunted: one shape where their circles overlap (86e-radar) */
  fenced('mode map',()=>modeMap(c,P,H));c.restore();c.fillStyle='#f1ead9';c.beginPath();c.moveTo(H,H-11);c.lineTo(H+7,H+8);c.lineTo(H,H+4);c.lineTo(H-7,H+8);c.fill();c.strokeStyle=me.pow>0?'#e8692b':'rgba(236,229,214,.22)';c.lineWidth=me.pow>0?5:2;c.beginPath();c.arc(H,H,H-4,0,TAU);c.stroke()}
 /* --- input devices --- */
 const TB={},playing=()=>G.phase=='play'||G.phase=='cut';
@@ -25927,7 +25963,7 @@ addEventListener('resize',()=>{if(TOUCH&&G.me&&G.phase!='menu')buildTouch();$('r
 function rotHint(){if(!TOUCH||innerWidth>innerHeight)return;const r=$('rot');r.hidden=false;r.style.opacity=1;setTimeout(()=>r.style.opacity=0,3000);setTimeout(()=>r.hidden=true,3700)}
 /* controller: plays the game and drives the menus */
 let padB=[],navT=0;
-function padPoll(dt){const g=padOf();IN.pm=null;if(!g)return;const M=padMap(),B=g.buttons.map(b=>b.pressed||b.value>.45),was=padB,P=i=>B[i]&&!was[i],U=i=>!B[i]&&was[i];padB=B;const dz=(x,y)=>{const l=hypot(x,y);if(l<.17)return[0,0];const k=min(1,(l-.17)/.78)/l;return[x*k,y*k]};let a=dz(g.axes[0]||0,g.axes[1]||0),b=dz(g.axes[2]||0,g.axes[3]||0);if(M.swap)[a,b]=[b,a];
+function padPoll(dt){const g=padOf();IN.pm=null;if(!g)return;const M=padMap(),B=g.buttons.map(b=>b.pressed||b.value>.45),was=padB,P=i=>B[i]&&!was[i],U=i=>!B[i]&&was[i];padB=B;/* (the stick that walks needs a clearer push: a worn one rests off its middle and walked by itself) */const dz=(x,y,d)=>{const l=hypot(x,y);if(l<d)return[0,0];const k=min(1,(l-d)/(.95-d))/l;return[x*k,y*k]};let a=dz(g.axes[0]||0,g.axes[1]||0,M.swap?.17:.25),b=dz(g.axes[2]||0,g.axes[3]||0,M.swap?.25:.17);if(M.swap)[a,b]=[b,a];
  if(B.some((v,i)=>v&&!was[i])||hypot(...a)>.5||hypot(...b)>.5)setDev('pad');if(DEV!='pad')return;
  if(P(M.menu)){if(DLG.on)dlgCancel();else if(!$('how').hidden)closeHow(0);else if(!$('set').hidden)closeSet();else if(playing())togglePause()}
  const ui=!playing()||paused||waiting;if(ui&&endPad(B,was,g,a,b,dt))return;if(ui){navT-=dt;const x=B[15]?1:B[14]?-1:abs(a[0])>.6?Math.sign(a[0]):0,y=B[13]?1:B[12]?-1:abs(a[1])>.6?Math.sign(a[1]):0;if(!x&&!y)navT=0;else if(navT<=0){navT=.2;padNav(x,y)}if(P(0)){const e=document.activeElement;audioInit();if(e&&e!=document.body&&e.click)e.click();else padNav(0,1)}if(P(1)){if(DLG.on)dlgCancel();else if(!$('ach').hidden)achClose();else if(!$('more').hidden)moreClose();else if(!$('news').hidden)newsClose();else if(!$('fr').hidden)frClose();else if(CUST.more)custMore(false);else if(!$('how').hidden)closeHow(0);else if(!$('adv').hidden)$('adv').hidden=true;else if(!$('hist').hidden)$('hb').click();else if(!$('set').hidden)closeSet();else if(!$('pause').hidden)togglePause(false);else if(!$('play').hidden)$('bPB').click();else if(!$('lobby').hidden)$('bLeave').click()}return}
@@ -25971,7 +26007,7 @@ function groundHud(me) {
   if (!g) { if (GH.el && !GH.el.hidden) { GH.el.hidden = true; GH.btn.hidden = true; GH.s = ''; document.body.classList.remove('onground') } return }
   groundHudEls();
   /* a crouch or lie-down stance left latched would swallow the first press (85 readInput): getting up is to your feet */
-  if (IN.st) IN.st = 0; INM.prone = 0;
+  stanceSet(0);
   const key = TOUCH ? '' : DEV == 'pad' ? padName(padMap().jump) : keyName(S.keys.jump);
   const how = TOUCH ? 'Tap Get up' : 'Press ' + key + ' to get up';
   let t = me.wL != null && me.wd > .25 ? 'In the water' : 'On the ground', s = '', bar = -1, can = 1;
@@ -25996,6 +26032,46 @@ function groundHud(me) {
   const i = GH.el.querySelector('i'); i.hidden = bar < 0; if (bar >= 0) i.firstChild.style.width = (clamp(bar) * 100).toFixed(1) + '%';
   /* the button stays for a try at any time: a try that cannot work shows you why */
   const sb = !TOUCH || g.k == 'fall'; if (GH.btn.hidden != sb) GH.btn.hidden = sb;
+}
+/* ===== The people on the monster's radar (owner messages 178, 296) =====
+   Circles that overlap are one shape: filled once, with a line only round the very edge of all of them together, so it
+   never says how many are in there or which of them is the one that moves. Somebody shows again when they come out of it. The
+   dead keep their circle like anyone lying still; whoever comes back somewhere else (55-modes respawnH) leaves the one where
+   they died behind for a while, or its going would tell. */
+const RDR = {c: null, keep: 90};
+/* the circle of the life that is over, kept with the new one (replaceEnt) */
+function radarKeep(old, e) { if (old && e && !old.mon && !e.mon && !alive(old)) e.mg = {p: old.mz || [old.pos[0], old.pos[2]], r: old.fv || old.fr || 40, t: G.t} }
+function radarPeople(c, P, k, H) {
+  const L = [], lim = H - 22;
+  const add_ = (h, p, fv) => {
+    let [x, y] = P([p[0], 0, p[1]]); const d = hypot(x, y); if (d > lim) { x *= lim / d; y *= lim / d }
+    /* a pinpoint for someone running, a circle that grows fainter the less it knows */
+    L.push({h, x, y, pin: smooth(5, 2, fv), R: d > lim ? clamp(fv * k * .6, 8, 20) : max(9, fv * k), a: lerp(.9, .45, smooth(15, 60, fv))});
+  };
+  for (const h of hunters()) {
+    if (h.mg) { if (G.t - h.mg.t < RDR.keep) add_(null, h.mg.p, max(h.mg.r, 6)); else h.mg = null }
+    if (h.out || h.left || h.kst) continue;
+    const f = fuzz(h); h.mz = h.mz ? [lerp(h.mz[0], f[0], .12), lerp(h.mz[1], f[1], .12)] : f; h.fv = lerp(h.fv || h.fr, h.fr, .15);
+    add_(h, h.mz, h.fv);
+  }
+  const C = L.filter(q => q.pin < .5), round_ = (g, q, r) => { g.moveTo(q.x + r, q.y); g.arc(q.x, q.y, r, 0, TAU) };
+  if (C.length) {
+    /* one path for all of them: where they overlap it is filled once */
+    c.fillStyle = 'rgba(205,48,28,.24)'; c.beginPath(); for (const q of C) round_(c, q, q.R); c.fill();
+    /* the edge: every ring, and then the inside of every circle taken out again */
+    if (!RDR.c) { const e = document.createElement('canvas'); e.width = e.height = H * 2; RDR.c = e.getContext('2d') }
+    const g = RDR.c; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, H * 2, H * 2); g.setTransform(c.getTransform());
+    for (const q of C) { g.fillStyle = 'rgba(232,84,56,' + q.a + ')'; g.beginPath(); round_(g, q, q.R + 1.2); g.fill() }
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); for (const q of C) round_(g, q, max(1, q.R - 1.2)); g.fill();
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(g.canvas, 0, 0); c.restore();
+  }
+  for (const q of L) {
+    if (!q.h) continue;
+    /* running inside somebody else's circle: it cannot be told apart in there */
+    const hid = C.some(o => o !== q && hypot(o.x - q.x, o.y - q.y) < o.R); q.h.pv = lerp(q.h.pv ?? (hid ? 0 : 1), hid ? 0 : 1, .3);
+    const a = q.pin * q.h.pv; if (a < .02) continue;
+    c.globalAlpha = a; c.fillStyle = '#f0583a'; c.beginPath(); c.arc(q.x, q.y, 11, 0, TAU); c.fill(); c.strokeStyle = 'rgba(13,9,7,.8)'; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1;
+  }
 }
 /* ===== The aim dot =====
    The one piece of play UI the owner asked for: a small crisp dot where your current action will land. It sits in the
@@ -26133,6 +26209,7 @@ function aimPoint(e) {
   if (t && t.ammo > 0) {/* a gun: where the shot lands; the shotgun counts anything within .95 m of it */
     const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : eyeY(e, 1.45), 0]), r = aimRay(o, aimFrom(e, o), sg ? 26 : 70, e, sg ? .95 : .4);
     const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0;
+    if (!e.aim) r.ring = 0;   // (the circle of where it may go only while aiming: owner msg 308)
     /* (something beside you is in the way of the gun but not of your eyes) */
     r.far = !r.who && dist(r.p, U.p) > 1; r.lean = r.far && r.t < dist(o, U.p) - 1; return r;
   }
@@ -28038,7 +28115,7 @@ function landOf(o){if(!o)return 1;if(amtOn(o))return[0,0,1,2,2][amtLv(o,'nb')];i
 const objOf=o=>!o?1:o.land!=null?[0,1,3][clamp(+o.land|0,0,2)]:clamp(+(o.obj??1)|0,0,3),mapOf=o=>clamp(+((o&&o.map)??1)|0,0,4);
 function loadWorld(code,opt){G.worldCode=code;fenced('results',endShut);/* 92e */for(const c of chunks.values())if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(opt),mapOf(opt),objOf(opt),amtOn(opt)?amtLv(opt,'nb'):null);applyOpts(opt);gearItems(opt);/* single things to find switched off in Advanced options */if(opt&&opt.items)ITEMS=ITEMS.filter(i=>opt.items[i.k]!==false);amountItems(opt);/* how much of each (39c) */findHorizon(terrainH(6,1)+2.2);buildFar();G.items=ITEMS;G.blood=[];G.gibs=[];FX.parts=[];G.warm=1;sunC=[0,-1e9,0]}
 function startMatch(s,full){wakeHold(s);/* never awake after half the night (55b-mode-rules) */loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;/* who stands where in the line: shuffled by the night's seed, the same on every device (owner msg 162; whoever played was always at its right end) */const LN=[...Array(nh).keys()],lr=rng(codeSeed(String(s.seed||s.mid)+(s.mid||'')+'line'));for(let i=nh-1;i>0;i--){const j=floor(lr()*(i+1));[LN[i],LN[j]]=[LN[j],LN[i]]}let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host/* bots only: nobody plays a real person but themselves (94c-leave) */;let e;if(d.mon){const a=s.a+2.4*mi++,r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1);else if(!d.ai&&!(s.opt&&s.opt.mnv===false)){/* a player's monster starts the night with its night sight on (owner, message 84: on by default; Q turns it off) */e.pow=1;e.eye=1}}else{const li=LN[hi],o=(li-(nh-1)/2);const x=-4.2-abs(o)*.35-(li%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);headOf(e.ap);giveStartKit(e,s.opt)}e.away=!!d.away;e.left=d.left?1:0;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
- /* the night's mode: the monsters' far start, the plan of tasks (55-modes) */modeStart(s);Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;IN.st=0;IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid,code:s.code});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;nsReset(full);if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
+ /* the night's mode: the monsters' far start, the plan of tasks (55-modes) */modeStart(s);Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;stanceSet(0);IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid,code:s.code});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;nsReset(full);if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
 function togglePause(v){if(!playing())return;paused=v??!paused;$('pause').hidden=!paused;$('set').hidden=true;$('hud').hidden=paused;$('touch').hidden=paused||!TOUCH;$('pz').hidden=paused||!TOUCH;if(paused)$('how').hidden=true;IN.d={};IN.mx=IN.my=0;if(paused){document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();G.hadLock=0;pauseInfo();pauseCode()}else{if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}if(paused&&DEV!='touch')setTimeout(()=>$('bRes').focus({preventScroll:true}),30)}
 $('pz').onclick=()=>togglePause();$('bRes').onclick=()=>togglePause(false);$('bSet').onclick=()=>{$('pause').hidden=true;openSet('game')};$('bHowP').onclick=()=>openHow(0);$('bQuit').onclick=()=>askLeave();$('bFrP').onclick=()=>frOpen();
 const DIE={head:'Head bitten off',half:'Torn in half',neck:'Throat chewed out',bled:'Bled to death',bledA:'Lost an arm and bled out',bledL:'Lost a leg and bled out',left:'Left the game',claw:'Clawed to pieces',ram:'Trampled',stomp:'Head crushed underfoot',crush:'Crushed under its weight',fell:'Fell and broke their neck',limb:'Ran into a branch, of all things',t_boulder:'Flattened by a boulder',t_fork:'Run through with a pitchfork',t_axe:'Killed by a thrown axe',t_rock:'Killed by a thrown rock',t_stick:'Speared with a branch',t_bar:'Killed by a thrown crowbar',t_torch:'Killed by a thrown torch'};
@@ -28696,7 +28773,7 @@ function nmGround(V, w, h, f, on) {
   const VP = new Float32Array(16); VP[0] = 2 / V.w; VP[9] = 2 / V.h; VP[12] = -1 - 2 * x0 / V.w; VP[13] = -1 - 2 * z0 / V.h; VP[15] = 1;
   const cx = x0 + V.w / 2, cz = z0 + V.h / 2, op = new Float32Array(48), O = REGL.filter(r => RT[r.t].clr > 30 && abs(r.x - cx) < V.w / 2 + 70 && abs(r.z - cz) < V.h / 2 + 70).sort((a, b) => hypot(a.x - cx, a.z - cz) - hypot(b.x - cx, b.z - cz)).slice(0, 12); O.forEach((r, i) => op.set([r.x, r.z, RT[r.t].clr, 1], i * 4));
   const RU = {}; rimUniforms(RU, [cx, 300, cz]);   // (bare stone along the world's edge)
-  setU(P, {...RU, uVP: VP, uFlat: 1, uFar: 0, uCam: [cx, 300, cz], uA: T(TA, 0, gl.TEXTURE_2D_ARRAY), uN: T(TN, 1, gl.TEXTURE_2D_ARRAY), uNo: T(TNoise, 2), uShT: T(SH.sun, 3), uToT: T(SH.tor, 4), uSB: T(sbUniforms(false).uSB.x, 7), uMk: T(MASKTEX, 8), uMW: MASK_W, uBl: new Float32Array(32), uPth: op, uNL: 0});
+  setU(P, {...RU, ...fieldU()/* (without its place on the card the whole ground was refused, and the map black) */, uVP: VP, uFlat: 1, uFar: 0, uCam: [cx, 300, cz], uA: T(TA, 0, gl.TEXTURE_2D_ARRAY), uN: T(TN, 1, gl.TEXTURE_2D_ARRAY), uNo: T(TNoise, 2), uShT: T(SH.sun, 3), uToT: T(SH.tor, 4), uSB: T(sbUniforms(false).uSB.x, 7), uMk: T(MASKTEX, 8), uMW: MASK_W, uBl: new Float32Array(32), uPth: op, uNL: 0});
   gl.bindVertexArray(M.va); gl.bindBuffer(gl.ARRAY_BUFFER, M.vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x0, 0, z0, x1, 0, z0, x0, 0, z1, x0, 0, z1, x1, 0, z0, x1, 0, z1]), gl.STREAM_DRAW);
   gl.vertexAttrib3f(1, 0, 1, 0); gl.vertexAttrib4f(3, 1, 1, 1, 1); gl.drawArrays(gl.TRIANGLES, 0, 6); setU(P, {uFlat: 0}); gl.bindVertexArray(null);
   const B = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B); gl.bufferData(gl.PIXEL_PACK_BUFFER, w * h * 4, gl.STREAM_READ); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -30980,7 +31057,7 @@ Object.assign(Net.on, {
   code(m) { if (m.from != 'server' || !LB.host || LB.solo || LB.code || !/^[A-Z0-9]{4}$/.test(String(m.code))) return; clearTimeout(askCode.t); useCode(m.code) },
   join(m) {
     if (!LB.host || LB.solo || !LB.code) return;
-    const pid = pidFrom(m), i = LB.players.findIndex(p => p.id == m.from || p.pid == pid);
+    const pid = joinPid(m), i = LB.players.findIndex(p => p.id == m.from || p.pid == pid);
     const p = {id: m.from, pid, name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role), fc: /^[A-Z0-9]{6}$/.test(String(m.fc)) ? m.fc : undefined};   // fc: their friend code, from the server
     if (G.phase == 'menu') {
       if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
@@ -31146,10 +31223,21 @@ Object.assign(Net.on, {
   },
   /* someone joined in the middle of the night: everyone else makes their person too */
   add(m) {
-    if (LB.host || !G.setup || G.phase == 'menu' || !m.d || !m.o) return;
-    const d = {id: +m.d.id, own: String(m.d.own || ''), name: nOK(m.d.name), ap: cleanAp(m.d.ap)};
-    if (!(d.id > 0) || G.ents.some(e => e.id == d.id)) return;
-    if (+m.rm > 0) unEnt(+m.rm);
+    if (LB.host || !m.d || !m.o) return;
+    const d = {id: +m.d.id, own: String(m.d.own || ''), name: nOK(m.d.name), ap: cleanAp(m.d.ap)}, rm = +m.rm || 0;
+    if (!(d.id > 0)) return;
+    /* the woods of this night are still to be built here: they are in it from the start (left out, they were missing on this
+       page for good, and once it hosted, the next to come in got their number: two people in one person, 279) */
+    const N = resumeIn.next;
+    if (N && !N.setup.ents.some(x => x.id == d.id && x.own == d.own)) {
+      N.setup.ents = [...N.setup.ents.filter(x => x.id != rm && x.id != d.id), {...m.d, ...d}]; N.setup.top = max(+N.setup.top || 0, rm, d.id);
+      N.full.E = [...N.full.E.filter(o => o.i != rm && o.i != d.id), m.o];
+    }
+    if (!G.setup || G.phase == 'menu') return;
+    /* (who makes way goes first: they may have had the same number) */
+    if (rm > 0) unEnt(rm);
+    if (G.ents.some(e => e.id == d.id)) return;
+    G.setup.top = max(+G.setup.top || 0, d.id);
     if (+m.ml > 0) for (const q of monsters()) { q.maxLife += +m.ml }   // life itself comes with the next snapshot
     G.setup.ents.push(d);
     if (G.phase == 'rise' || G.phase == 'res') return;
@@ -31162,7 +31250,7 @@ Object.assign(Net.on, {
 function lateJoin(p, rm = 0) {
   /* the public game: an AI makes way for them, out of everyone's sight (94b-modes-ui) */
   if (rm) unEnt(rm);
-  const id = G.ents.reduce((a, e) => max(a, e.id), 0) + 1, S_ = lateSpot();
+  const id = newId(), S_ = lateSpot();
   /* what one more hunter at the start would have given (none when they take an AI's place: as many as before) */
   const nh = hunters().length, ml = rm ? 0 : round(monLife() * (monBonus(nh + 1) - monBonus(nh)));
   for (const m of monsters()) { m.maxLife += ml; m.life += ml }
@@ -31187,12 +31275,20 @@ const monBonus = nh => clamp((nh - 1) * .025, 0, .15);
    94b-modes-ui); nobody else ever does. Someone coming back to the night they were in always gets their own person back: alive they
    play on, dead they stay dead (and watch). Someone who left the game for good dropped dead as they went (94c-leave):
    their place is free, and they can only come back in as anyone new would. */
+/* a number nobody in this night has, or ever had: not one of somebody who made way, nor one this page only heard of (G.pids).
+   A number used again put two people in one person: what one of them did moved the other (owner message 279) */
+const newId = () => G.setup.top = max(+G.setup.top || 0, ...G.ents.map(e => e.id), ...G.setup.ents.map(d => +d.id || 0), ...Object.values(G.pids || {}).map(v => +v || 0)) + 1;
+/* host: nothing this person's page sent counts any more */
+function inDrop(id) { if (G.rin) delete G.rin[id]; if (G.inp) delete G.inp[id]; NSI.delete(id) }
 const nightMax = () => clamp(+(G.setup && G.setup.max) || CAP(), 2, GAME_MAX);
 const nightTaken = () => G.ents ? G.ents.filter(e => !e.left).length : 0;
 const nightFull = () => nightTaken() >= nightMax();
 /* who someone is: their account (the server stamps it on 'join' and 'back', a page cannot make it up), else the
    page's own lasting id */
 const pidFrom = m => /^[a-z0-9]{6,40}$/i.test(String(m.acc || '')) ? 'a' + m.acc : String(m.pid || m.from).slice(0, 60);
+/* the same player on a second device while this page of theirs hosts: a player of their own. (Given the person the host is
+   playing, both devices moved it, and it did what neither hand did: 279.) */
+const joinPid = m => { const k = pidFrom(m); return m.from != Net.id && LB.players.some(p => p.id == Net.id && p.pid == k) ? k + '+' : k };
 /* their person in this night, if they were in it (by account, by the page's id, or by this connection) */
 function backKeys(m) {
   /* the page's own id counts only when it is a device id, or the account the server stamped: an account id typed into
@@ -31202,12 +31298,14 @@ function backKeys(m) {
 }
 function whoseBack(m) {
   if (!G.pids || !G.ents) return null;
-  for (const k of backKeys(m)) { if (k[0] == '-') continue; const id = G.pids[k]; if (id != null) { const e = G.ents.find(e => e.id == id); if (e) return e } }
+  /* (not the person this page itself is playing: see joinPid) */
+  for (const k0 of backKeys(m)) for (const k of [k0, k0 + '+']) { if (k[0] == '-') continue; const id = G.pids[k]; if (id != null) { const e = G.ents.find(e => e.id == id); if (e && !(LB.host && e.own == Net.id && m.from != Net.id)) return e } }
   return G.ents.find(e => e.own && e.own == m.from) || null;
 }
 function unEnt(id) {
+  if (G.setup) G.setup.top = max(+G.setup.top || 0, id);
   G.ents = G.ents.filter(x => x.id != id); if (G.setup) G.setup.ents = G.setup.ents.filter(d => d.id != id);
-  if (G.rin) delete G.rin[id]; if (G.inp) delete G.inp[id];
+  inDrop(id); NSY.W.delete(id); NSY.A.delete(id); NSY.smp.delete(id); NSY.last.delete(id);
   if (CAMV.who == id) CAMV.who = null;
 }
 /* host: someone who was in this night is back (by 'back' after a reload, or by the code) */
@@ -31217,6 +31315,7 @@ function admitBack(from, e, m) {
   const old = e.own, was = e.away || e.left;
   if (old && old != from && old != Net.id) Net.send('taken', {to: old});
   /* they stay frozen until their page is ready and plays (its first input wakes them, 94c-leave) */
+  if (old != from) inDrop(e.id);   // what the other page held
   e.own = from; e.left = 0; e.leaving = 0; if (was && alive(e) && !e.out && !G.winner) lvFreeze(e, 1); else lvBack(e);
   if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
   const d = G.setup.ents.find(d => d.id == e.id); if (d) { d.own = from; d.away = 0; d.left = 0 }
@@ -31285,7 +31384,7 @@ function othersHere() {
   ids.delete(Net.id); ids.delete(''); ids.delete(undefined);
   return ids.size;
 }
-function leaveGame() { const t = leaveLine(), code = LB.code, h = LB.host; store.del('match'); LB.line = null; toMenu(); leaveSay(code, h, t) }   // one plain line (95d-hosts)
+function leaveGame() { const t = leaveLine(), code = LB.code, h = LB.host; store.del('match'); LB.line = null; toMenu(); LB.in = 0; LB.code = ''; leaveSay(code, h, t) }   // one plain line (95d-hosts). (With the code kept, the public game could not be gone into again: the server's answer was for somebody already in a game)
 function askLeave(then = leaveGame) {
   const alone = LB.solo || G.setup && G.setup.solo && G.phase != 'menu', n = othersHere();
   const night = G.phase != 'menu' && G.setup && !G.winner;
@@ -31317,6 +31416,8 @@ function becomeHost(old, who) {
   if (c.pub) LB.pn = max(+c.pn || 0, G.setup && G.setup.pub && +G.setup.pub.n || 0);   /* (what the lobby last heard can be one night behind the night we are in) */
   if (c.mon != null) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: monNum(c.mon), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, last: setLast(c), goals: setGoals(c), flares: setFlares(c), mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKES.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...amtUp({...(c.opt || {})})}});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
+  /* (we were the second device of the one who hosted, joinPid: here the person we play is the one we come back to) */
+  if (G.me && G.phase != 'menu') { const k = Object.keys(G.pids).find(k => G.pids[k] == G.me.id && k.endsWith('+')); if (k) { delete G.pids[k]; G.pids[myPid()] = G.me.id } }
   /* who each of them is for good (as this night knows them, else as the server says: in a lobby nobody told us before).
      Known only by their connection, someone who lost it in our night could never have come back to their person */
   who = who && typeof who == 'object' ? who : {};
@@ -31406,13 +31507,15 @@ function buildResume(m) {
     G.setup = m.setup; G.host = false; applyFull(m.full); nsReset(m.full);
     if (paused) togglePause(false);
   } else startMatch(m.setup, m.full);
-  /* back exactly as they are: lying or crouched, they stay so until the player says otherwise */
-  if (m.back && G.me && !G.me.mon) IN.st = G.me.prone ? 2 : G.me.crouch ? 1 : 0;
+  /* back exactly as they are: lying or crouched, they stay so until the player says otherwise. (On a page that never went
+     away the stance is the player's own: taking it from what the night last saw made a held crouch, or lying in a tent,
+     one that stayed, 279. And where crouch is held, nobody holds it now) */
+  if (m.back && !same && G.me && !G.me.mon) stanceSet(G.me.prone ? 2 : G.me.crouch && crouchToggles() ? 1 : 0);
   unwait();
   if (lateCover.on) lateCover(0);
   /* someone coming back hears where they stand; someone new is told to find the others */
   const me = G.me;
-  if (m.back && me) { G.inAt = performance.now(); say(alive(me) ? 'You are back. ' + (me.mon ? 'Hunt on.' : 'Stay with the others.') : 'You died tonight. You are watching the others.', 4) }
+  if (m.back && me) { G.inAt = performance.now(); say(alive(me) ? 'You are back. ' + (me.mon ? 'Hunt on.' : 'Stay with the others.') : comingBack(me) ? 'You are back in a moment.' : 'You died tonight. You are watching the others.', 4) }
   else if (m.late) { G.inAt = performance.now(); say('You joined the night. Find the others.', 4) }
 }
 function lineLeave(then) { Net.send('unline'); LB.line = null; LB.host = false; LB.joining = null; LB.code = ''; Net.room = null; then ? then() : openPlay() }
@@ -31748,6 +31851,7 @@ function pubFind() {
   audioInit();
   if (Net.kind != 'online') { if (Net.kind == 'tabs') { pubHost(); return } toast('The public game needs the game server, and it cannot be reached right now.', 4); return }
   if ($('play').hidden) openPlay();
+  if (G.phase == 'menu' && !LB.host && !LB.joining) LB.code = '';   // (of a game that was left or closed)
   goView('The public game'); joinMsg('On the way...', 'wait');
   pubFind.at = pubFind.at || Date.now();
   Net.send('pub', {pid: myPid()});
@@ -31933,7 +32037,10 @@ function lvHost() {
     if (heard >= e.lvFrom) {
       const q = G.t - heard;
       if (q > LV_IDLE) lvFreeze(e, 1); else if (q > LV_LOST && G.rin && G.rin[e.id]) { delete G.rin[e.id]; delete G.inp[e.id] }
-    } else if (G.t - e.lvFrom > LV_NEW) lvFreeze(e, 1);
+    } else {
+      if (G.t - e.lvFrom > LV_LOST && G.rin && G.rin[e.id]) { delete G.rin[e.id]; if (G.inp) delete G.inp[e.id]; NSI.delete(e.id) }   // (nothing heard yet: nobody holds anything)
+      if (G.t - e.lvFrom > LV_NEW) lvFreeze(e, 1);
+    }
   }
   const me = G.me;
   if (me && me.own == Net.id) {
@@ -31965,7 +32072,7 @@ Net.on.aw = m => {
 function lvEnd() {
   if (!G.setup || G.setup.solo || modeId() == 'roam') return false;
   /* the hunted: those alive, and where the dead come back (Hunt) everyone who has not left */
-  const re = modeOf().re, all = hunters(), H = all.filter(h => !h.left && !h.out && (re || alive(h) && !h.kst)), M = monsters(), Ml = M.filter(alive);
+  const re = livesOn(), all = hunters(), H = all.filter(h => !h.left && !h.out && inIt(h)), M = monsters(), Ml = M.filter(alive);
   if (M.length && !Ml.length && M.some(m => m.left) && !(modeOf().monRe && M.some(m => !m.left))) { endGame('mleft'); return true }
   if (re && all.length && !H.length) { endGame('monster'); return true }
   const on = e => !e.away, plays = [...H, ...Ml].some(e => e.own && on(e)), none = !H.some(on) && !H.some(alive);
@@ -32151,7 +32258,7 @@ function lvCred(R) {
     const k = Object.keys(G.pids).find(k => G.pids[k] == d.id && /^-?a/.test(k)); if (!k) continue;
     const p = R.P.find(p => p.id == d.id), m = R.M.find(p => p.id == d.id), q = p || m; if (!q) continue;
     const mp = R.opt && R.opt.map;
-    L.push({k: k.replace('-', ''), d: {n: 1, s: p && p.ok && R.w != 'away' && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1}});
+    L.push({k: k.replace('-', ''), d: {n: 1, s: lived(p) && R.w != 'away' && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1}});
   }
   if (L.length) Net.send('cred', {L});
 }
@@ -33432,7 +33539,7 @@ function acctStat(R) {
   const p = R.P.find(p => p.id == R.me), m = R.M.find(p => p.id == R.me);
   if (!p && !m) return;
   const q = p || m, map = R.opt && R.opt.map;
-  const d = {n: 1, s: p && p.ok && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: map != null ? +map : 1};
+  const d = {n: 1, s: lived(p) && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: map != null ? +map : 1};
   const Q = store.get('statq', []).filter(x => x && x.d); Q.push({d, id: ME.id || null, at: Date.now()});
   store.set('statq', Q.slice(-30));
   statFlush();
@@ -35359,13 +35466,13 @@ function achEnd(N, me, R) {
     return;
   }
   if (R.w == 'people' && N.dmg) { achGet('t_mob'); if (opt.tough == 3) achGet('t_ridic') }
-  if (!p.ok || !M.length) return;   // (nothing was out there: nothing survived)
+  if (!lived(p) || !M.length) return;   // (nothing was out there: nothing survived)
   /* you saw the morning */
   achGet('s_1'); achCount('surv');
   const others = P.filter(x => x !== p);
   const L = others.filter(x => x.how != 'left');
   if (L.length >= 2 && L.every(x => !x.ok)) achGet('s_last');
-  if (P.length >= 3 && P.every(x => x.ok)) achGet('s_all');
+  if (P.length >= 3 && P.every(lived)) achGet('s_all');
   if (!N.lit) achGet('s_dark');
   if (!N.held) achGet('x_empty');
   if (N.low || p.lf < 30) achGet('s_thread');
@@ -35552,7 +35659,7 @@ function chatQuick(on) {
     CHAT.quick = true; q.hidden = false; i.value = ''; $('chQh').textContent = 'Enter to send, Esc to cancel';
     if (typeof IN != 'undefined') IN.d = {};
     setTimeout(() => i.focus({preventScroll: true}), 0);
-  } else { CHAT.quick = false; q.hidden = true; i.blur(); $('chQh').textContent = '' }
+  } else { CHAT.quick = false; q.hidden = true; i.value = ''; i.blur(); $('chQh').textContent = '' }
 }
 $('chQ').onsubmit = e => {
   e.preventDefault();
@@ -35986,6 +36093,23 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24zo', date: '2026-12-24', title: 'Seen again', items: [
+    'The public game never keeps you dead: in every mode you are back after a few seconds, for as long as it goes on. You can come in almost until the end.',
+    'Two people who join at the same moment no longer share one body, where one of them moved the other.',
+    'Whoever left the public game can go straight back in.',
+    'On the monster\'s radar, circles that overlap are one shape with one outline. Somebody running inside it does not show until they come out.',
+    'The chat box is empty again as soon as you send or close it.',
+    'Nobody sits on a bench the wrong way round any more, or sits down through its backrest. Benches by a trail face the trail.',
+    'What is on your belt and your back is no longer written in the corner of the screen. Settings can bring it back: Show what is on your belt.',
+    'The circle that shows where a shotgun scatters is there only while you aim.',
+    'The monster no longer leaps aside the moment you aim or shoot at it. It can still run.',
+    'Water moves the way water does: small waves and rings round whoever walks or swims in it, instead of deep holes and waves taller than a house.',
+    'Playing with others, nobody turns invisible any more when they carry a gun on their back.',
+    'You no longer lie down by yourself after a jump or when the next night starts.',
+    'Coming back after you died, you no longer walk off by yourself, and a worn controller stick does not walk you.',
+    'Nobody freezes to death any more. The cold comes back with a real winter.',
+    'The map at the end of the night shows the ground again instead of black.'
+  ]},
   {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
     'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
     'If they carry a light you want, a short press asks for it.',
@@ -37487,7 +37611,7 @@ function chpShow(tab, id) {
   const f = $('chF'); if (f) f.textContent = '';
   chpDraw(true); chatButtons();
 }
-function chpClose() { const p = $('chP'); if (p.hidden) return; p.hidden = true; chatButtons(); const b = $('chB'); if (DEV != 'touch' && !$('chDock').hidden) b.focus({preventScroll: true}) }
+function chpClose() { const p = $('chP'); if (p.hidden) return; p.hidden = true; CHP.draft = {}; CHP.err = ''; p.querySelectorAll('input.chin').forEach(i => i.value = '')/* closed is finished: it opens empty */; chatButtons(); const b = $('chB'); if (DEV != 'touch' && !$('chDock').hidden) b.focus({preventScroll: true}) }
 addEventListener('keydown', e => { if (e.code == 'Escape' && !$('chP').hidden && !DLG.on) { e.preventDefault(); e.stopImmediatePropagation(); if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose() } }, true);
 
 /* ---------- drawing the panel ---------- */
@@ -37520,6 +37644,8 @@ function chpDraw(focus) {
   if (k) { const t = B.querySelector('[data-k="' + k + '"]'); if (t) { t.focus({preventScroll: true}); if (sel != null && t.setSelectionRange && t.value) try { t.setSelectionRange(sel, sel) } catch (e) {} } }
 }
 const chTime = at => new Date(at).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+/* empties a box that was just sent; a phone's keyboard that was still at a word can put it back a moment later */
+function boxEmpty(i) { const x = i.value; i.value = ''; i._back = 0; if (x) for (const t of [0, 60, 200]) setTimeout(() => { if (i.value === x && !i._back) { i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})) } }, t) }
 /* a line of text to type into, with a Send button */
 function chpComposer(k, ph, max, send, onInput) {
   const f = el('form', 'chcomp'); f.setAttribute('autocomplete', 'off');
@@ -37528,7 +37654,14 @@ function chpComposer(k, ph, max, send, onInput) {
   const m = el('p', 'cherr'); m.setAttribute('role', 'status'); m.textContent = CHP.err && CHP.errK == k ? CHP.err : '';
   i.oninput = () => { CHP.draft[k] = i.value; if (m.textContent) { m.textContent = ''; CHP.err = '' } onInput && onInput() };
   i.addEventListener('keydown', e => e.stopPropagation());
-  f.onsubmit = async e => { e.preventDefault(); const why = await send(i.value); if (why) { CHP.err = why; CHP.errK = k; m.textContent = why; i.focus() } else { CHP.draft[k] = ''; CHP.err = ''; i.value = ''; chpDraw(); const t = $('chPB').querySelector('[data-k="' + k + '"]'); if (t && DEV != 'touch') t.focus({preventScroll: true}) } };
+  /* the box is empty the moment it is sent (owner message 291): the line that comes into the list draws the panel anew at once,
+     and what stood in the box then was kept as not yet sent. Only what could not be sent comes back into it */
+  f.onsubmit = async e => {
+    e.preventDefault(); const x = i.value; boxEmpty(i); CHP.draft[k] = ''; CHP.err = '';
+    const why = await send(x), now = () => $('chPB').querySelector('input.chin[data-k="' + k + '"]');
+    if (why) { CHP.err = why; CHP.errK = k; const t = now(); if (t && !t.value) { t.value = CHP.draft[k] = x; t._back = 1/* (put back by us) */ } if (t === i) m.textContent = why; else chpDraw(); (now() || i).focus() }
+    else { chpDraw(); const t = now(); if (t && DEV != 'touch') t.focus({preventScroll: true}) }
+  };
   f.append(i, b);
   const w = el('div', 'chcw'); w.append(f, m); return w;
 }
@@ -38046,7 +38179,7 @@ function phOpen(st) {
 }
 function phClose() {
   if (PH.st == 'down') return;
-  PH.st = 'down'; phTo(null); $('phI').blur(); phBeep('close'); phWake(); chatButtons();
+  PH.st = 'down'; phTo(null); PH.drafts = {}; $('phI').value = ''; $('phI').blur(); phBeep('close'); phWake(); chatButtons();
 }
 /* whom you write to: a friend's id, or null for everyone in the game. What is written and not sent stays with the one it
    was for (words meant for a friend must never sit ready to go to everyone) */
@@ -38156,7 +38289,7 @@ $('phC').onsubmit = e => {
   e.preventDefault();
   const i = $('phI');
   if (!i.value.trim()) { phOpen('up'); return }
-  if (phSend(i.value)) { i.value = ''; phOpen(DEV == 'touch' ? 'type' : 'up') }   // on a phone the keyboard stays for the next line
+  if (phSend(i.value)) { boxEmpty(i); phOpen(DEV == 'touch' ? 'type' : 'up') }   // on a phone the keyboard stays for the next line
 };
 $('phI').addEventListener('keydown', e => {
   if (e.code == 'Escape') { e.preventDefault(); e.stopPropagation(); phClose(); return }
