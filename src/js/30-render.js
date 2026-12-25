@@ -141,7 +141,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
  #ifdef BAKE
  o=vec4(sqrt(alb*mix(.55,1.,ao)),1.);o1=vec4(normalize(vN)*.5+.5,1.);
  #else
- vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:l>50.5?.7:0.,sp);if(l>50.5)L_+=alb*max(uAmU*1.3,vec3(.072,.082,.102)*smoothstep(1.2,.7,distance(vP,uCam)));/* (paper: a light behind it comes through, and what little there is lies on all of it. Right before your own eyes it never gets so dark that it cannot be made out at all: eyes get used to a pale sheet) */if(sh_>0.)L_+=wxSheen(sh_,N,vP,uWf.w>.5?texture(uNo,vP.xz*1.4+vP.y*.5).r:texture(uNo,vP.xz*.9+vP.y*.4).r*.6+texture(uNo,vP.xz*2.7+vP.y).g*.4)*ao;o=vec4(L_,al);
+ vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:l>50.5?.7:0.,sp);if(l>50.5)L_+=alb*max(uAmU*1.3,vec3(.125,.138,.162)*smoothstep(1.2,.7,distance(vP,uCam)));/* (paper: a light behind it comes through, and what little there is lies on all of it. Right before your own eyes it can always be read, dimly: eyes get used to a pale sheet) */if(sh_>0.)L_+=wxSheen(sh_,N,vP,uWf.w>.5?texture(uNo,vP.xz*1.4+vP.y*.5).r:texture(uNo,vP.xz*.9+vP.y*.4).r*.6+texture(uNo,vP.xz*2.7+vP.y).g*.4)*ao;o=vec4(L_,al);
  #endif
 #endif
 }`;

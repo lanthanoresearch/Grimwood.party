@@ -275,5 +275,5 @@ function* inkSheetGen(c, V, u = 1) {
   const ft = S.units != 'met', M = ft ? 1000 : 300, L = M / (ft ? 3.28084 : 1) * k, t = M + (ft ? ' FT' : ' M'), h = 9 * u, a = X + m + 10 * u + gl_, b = Y + W - m - 10 * u - gl_;
   inkCut(c, () => c.fillRect(a - 3 * u, b - 21 * u, max(L, inkWide(t, h)) + 6 * u, 25 * u));
   c.fillRect(a, b, L, 1.3 * u); c.fillRect(a, b - 2.4 * u, L / 2, 3 * u); for (const q of [0, .5, 1]) c.fillRect(a + L * q - .6 * u, b - 5 * u, 1.2 * u, 6 * u); inkFill(c, () => inkWrite(c, t, a + max(0, (L - inkWide(t, h)) / 2), b - 18 * u, h, 1.25 * u)); yield;
-  c.globalCompositeOperation = 'destination-over'; inkWear(c, X, Y, W, W, u, [4, 4]); c.restore();
+  c.globalCompositeOperation = 'destination-over'; inkWear(c, X, Y, W, W, u, [4, 4]); c.restore(); yield;
 }

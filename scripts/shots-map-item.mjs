@@ -18,7 +18,7 @@ await E(`Object.assign(G.setup,{mode:'obj',goals:5,seed:'${arg('night', 'N1')}'}
 await g.tick(3, 1 / 20); await g.shot(tag + '-folded');
 /* the drawing gets ready by itself while it is in the hand */
 let n = 0; for (; n < 400 && await E(`MAPT.wc!==mapKey()`); n++) await E(`for(let i=0;i<4;i++)mapTick();0`); ok(n < 400, 'the sheet is drawn while you carry it'); 
-ok(await E(`(()=>{const it=mapDraw();let m=0,t;do{t=performance.now();var r=it.next();m=Math.max(m,performance.now()-t)}while(!r.done);window.__sl=Math.round(m);return m<600})()`), `in slices, not in one go (longest ${await E('window.__sl')} ms on this machine)`);
+ok(await E(`(()=>{const it=mapDraw();let a=[],t;do{t=performance.now();var r=it.next();a.push([Math.round(performance.now()-t),a.length])}while(!r.done);const all=a.reduce((s,q)=>s+q[0],0);a.sort((x,y)=>y[0]-x[0]);window.__sl=a.slice(0,5).map(q=>q[0]+' ms at '+q[1]).join(', ')+'; '+a.length+' slices, '+all+' ms in all';return a[0][0]<all*.15})()`), `in slices, none of them a big part of it (${await E('window.__sl')}; this machine is loaded)`);
 /* the sheet by itself, as it goes to the graphics card; and there is land on it, in every part of it, not a blank or black page */
 { const u = await E(`(()=>{const C=document.createElement('canvas');C.width=C.height=1024;C.getContext('2d').drawImage(MAPT.top,0,0,1024,1024);return C.toDataURL('image/jpeg',.85)})()`); writeFileSync(g.out + '/' + tag + '-sheet.jpg', Buffer.from(u.split(',')[1], 'base64'));
   const q = JSON.parse(await E(`(()=>{const C=MAPT.cv,n=C.width,d=C.getContext('2d').getImageData(0,0,n,n).data,o=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++){let k=0,m=0;for(let y=j*n/4|0;y<(j+1)*n/4;y+=2)for(let x=i*n/4|0;x<(i+1)*n/4;x+=2){m++;if(d[(y*n+x)*4]<110)k++}o.push(k/m)}return JSON.stringify(o)})()`)); ok(q.every(v => v > .01 && v < .6), 'there is land in every part of it, ink on paper (' + q.map(v => Math.round(v * 100)).join() + ' % ink)');
@@ -29,15 +29,15 @@ const lum = async f => await p.evaluate(async b => { const i = new Image(); i.sr
 const cdp = touch && await p.context().newCDPSession(p), tap = async () => { const [x, y, top] = JSON.parse(await E(`(()=>{const b=TB.use.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,t=document.elementFromPoint(x,y);return JSON.stringify([x,y,t===TB.use||TB.use.contains(t)])})()`)); ok(top, 'the button is there to be pressed'); await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y, id: 1}]}); await E(`fwd(2);0`); await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await E(`fwd(25);0`) };
 if (touch) { await tap(); ok(await E('mapUp(G.me)'), 'a finger on the button opens it'); await tap(); ok(!await E('mapUp(G.me)'), 'and folds it'); await tap(); ok(await E('mapUp(G.me)'), 'and opens it again') }
 else { await E(`useDown();fwd(1);useUp();fwd(25);0`); ok(await E('mapUp(G.me)'), 'a click opens it') }
-await g.tick(8, 1 / 20); { const f = await g.shot(tag + '-open'), l = await lum(f); ok(l[1] > 36 && l[1] - l[0] > 13, 'on a clear night without a light it can just be read (' + l + ')') }
+await g.tick(8, 1 / 20); { const f = await g.shot(tag + '-open'), l = await lum(f); ok(l[1] > 60 && l[1] - l[0] > 25, 'on a clear night without a light it can be read (' + l + ')') }
 /* the other three ways round: the paper never goes black because the light is behind it */
-{ const y = await E('IN.yaw'); for (const k of [1, 2, 3]) { await E(`IN.yaw=${y}+${k}*PI/2;fwd(12);0`); await g.tick(4, 1 / 20); const l = await lum(await g.shot(tag + '-open-' + k)); ok(l[1] > 36 && l[1] - l[0] > 13, 'and turned ' + k * 90 + ' degrees (' + l + ')') } await E(`IN.yaw=${y};fwd(12);0`) }
+{ const y = await E('IN.yaw'); for (const k of [1, 2, 3]) { await E(`IN.yaw=${y}+${k}*PI/2;fwd(12);0`); await g.tick(4, 1 / 20); const l = await lum(await g.shot(tag + '-open-' + k)); ok(l[1] > 60 && l[1] - l[0] > 25, 'and turned ' + k * 90 + ' degrees (' + l + ')') } await E(`IN.yaw=${y};fwd(12);0`) }
 ok(await E(`!(+aimDotEl().style.opacity>0)`), 'no aiming dot on the sheet');
 await E(`IN.my=1;fwd(30);0`); await g.tick(2, 1 / 20); await g.shot(tag + '-walking'); await E('IN.my=0;0');
 /* look up over it */
 await E(`IN.pitch=.35;0`); await g.tick(4, 1 / 20); await g.shot(tag + '-look-up'); await E(`IN.pitch=-.05;0`);
 /* at night: with nothing, with a torch */
-await E(`window.DAY=0;G.t=G.len*.4;0`); await g.tick(6, 1 / 20); { const l = await lum(await g.shot(tag + '-night')); ok(l[1] > 14, 'at night without a light: dim, not black (' + l + ')') }
+await E(`window.DAY=0;G.t=G.len*.4;0`); await g.tick(6, 1 / 20); { const l = await lum(await g.shot(tag + '-night')); ok(l[1] > 60 && l[1] - l[0] > 20, 'at night without a light: dim, but it can be read (' + l + ')') }
 await E(`G.me.lt={id:77002,k:'torch',fuel:300,lit:1};refreshHold(G.me);fwd(20);0`); await g.tick(8, 1 / 20); await g.shot(tag + '-night-torch');
 await E(`G.me.lt={id:77003,k:'flash',fuel:300,lit:1};refreshHold(G.me);fwd(20);0`); await g.tick(8, 1 / 20); await g.shot(tag + '-night-flash');
 /* somebody else with one */
