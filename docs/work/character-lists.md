@@ -1,4 +1,4 @@
-# The character screen: one list per kind, and guns the only power items (owner messages 317, 318 and 319)
+# The character screen: one list per kind, and guns the only power items (owner messages 317 to 320)
 
 What the owner asked, in his order (word for word in docs/OWNER_REQUESTS.md, 317), and what it means here.
 
@@ -35,6 +35,11 @@ What the owner asked, in his order (word for word in docs/OWNER_REQUESTS.md, 317
      Buttons: the flare gun is worked like every other weapon. A button for striking a flare shows only for somebody who has flares.
      The names of the actions (flare, flare2) stay in the settings' data, because fix/inputs builds on them; one that has no use left is hidden.
    - AI people: some pick it, some have flares, most have neither.
+   - **It works just like a normal gun** (message 320): drawn, aimed, fired and reloaded with the very same buttons, the same way of holding it up to the eye, the same
+     dot; no key or way of its own.
+   - **Nobody starts a hunt with a flare gun, flares or the heat decoy.** They can be found there. In Hunt the monster everybody starts with their real gun; if the host
+     says no guns, whoever picked one of those three starts with a hunting knife instead, and everybody else with the ordinary weapon they picked.
+     What they picked stays picked for other games.
 
 **Nobody loses anything.** A look saved before keeps what it wore on an ordinary night (all allowed): helmet over hat, goggles over mask, ghillie suit
 over coat, kit over belt. With a gun picked: gun preferred. With the decoy picked: the decoy is the ordinary thing, that preferred, revolver as the gun.

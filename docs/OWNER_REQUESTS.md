@@ -805,6 +805,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **319.** "pretty much there's no power items that you can stop people from starting with other than guns. That's the only toggle that you should have when creating your game. And unless there's another toggle and it pretty much says start with nothing. So you can do no guns or literally nothing. And make sure that it strips you of items, not your clothing or anything. And make sure you can turn on the Gatling gun, turn it on and off or whatever, and set its rarity too."
 
+**320.** "And flare guns, they work just like normal guns, but obviously it's a standard gun. It's not like a power gun, an actual gun. So you can't start an actual, like, hunt with a flare gun. You can pick one up or whatever, but you can't start, because obviously if you're hunting, you don't want a flare or flare gun"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
