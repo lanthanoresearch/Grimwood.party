@@ -33,6 +33,8 @@ The owner's words are in docs/OWNER_REQUESTS.md, 317 to 321. Where they differ t
    - **One button brings them out**: a press takes out the side thing you have; with more than one, each press goes on to the next, and after the last it is put away. The two
      actions there are today (flare, flare2 in the settings' data) become that one; the other name stays in the data because fix/inputs builds on it, hidden if it
      has no use. The touch button is there only for somebody who has a side thing to bring out, and shows which.
+   - **A button that shows up on a touch screen works and never lies over another one** (322): it takes its place by the one rule for all touch buttons (86c tlPlace in the new
+     controls), on every phone size, upright and sideways, left-handed, with buttons the player moved or enlarged, together with everything else that can be there at that moment.
    - No collisions: with one arm, with a light in the other hand, with the phone or the map out, while bleeding, climbing, crawling, swimming, held by the monster,
      knocked down, reloading, setting up, dying: each has one clear outcome, and nothing is ever lost, doubled or stuck in the hand.
 7. **Nobody gets a flare gun or flares for nothing** (318; what 230 was taken to mean was wrong). The setup's switch "A flare gun and a flare for everybody" goes, with whatever
