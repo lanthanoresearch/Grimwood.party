@@ -274,7 +274,9 @@ LOB_SIDE.addEventListener?.('change', placeCode); placeCode();
 /* for the open-games list and the server's instant 'full': places taken in the night (AI too), or people in the lobby */
 function placesNow() {
   const night = G.phase != 'menu' && G.setup && G.setup.code == LB.code && G.ents;
-  const taken = night ? nightTaken() : LB.players.length, room = night ? nightMax() : ROOM();
+  /* with "Let people join mid-game" off, newcomers wait for the next night: what counts is the room in the party */
+  const byNight = night && SET.late !== false;
+  const taken = byNight ? nightTaken() : LB.players.length, room = byNight ? nightMax() : ROOM();
   return {taken, full: taken >= room};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
@@ -369,6 +371,19 @@ Object.assign(Net.on, {
     /* a night, a sunset or the results */
     if (!G.setup || G.setup.code != LB.code) return;
     const back = whoseBack(m);
+    /* "Let people join mid-game" off: someone new waits for the next night, which is cast afresh, so how full this one
+       is does not matter, only whether the party has room for them. On the results they join the party now, so the
+       next night (Play again) or the lobby (Change settings) comes with them. */
+    const late = SET.late !== false;
+    if (!late && !back) {
+      if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
+      if (G.winner || G.phase == 'rise' || G.phase == 'res') {
+        if (i < 0) LB.players.push(p); else LB.players[i] = p;
+        Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
+        return;
+      }
+      Net.send('hold', {to: m.from, why: 'next'}); return;
+    }
     /* every place counts, AI ones too: a night filled with bots has no room for anyone new (they come back for their own) */
     if (!back && nightFull()) { Net.send('no', {to: m.from, why: 'full'}); return }
     /* someone from this night back while we are on the results (their page reloaded): in the party again, so the
@@ -378,15 +393,6 @@ Object.assign(Net.on, {
       Net.send('ok', {to: m.from, res: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is back');
       return;
     }
-    /* "Let people join mid-game" off: someone new waits for the next night. On the results they join the party now,
-       so the next night (Play again) or the lobby (Change settings) comes with them. */
-    const late = SET.late !== false;
-    if (!late && !back && (G.winner || G.phase == 'rise' || G.phase == 'res')) {
-      if (i < 0) LB.players.push(p); else LB.players[i] = p;
-      Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
-      return;
-    }
-    if (!late && !back) { Net.send('hold', {to: m.from, why: 'next'}); return }
     if (G.phase != 'play' || G.winner) { Net.send('hold', {to: m.from, why: G.phase == 'cut' ? 'cut' : 'res'}); return }
     if (i < 0) LB.players.push(p); else LB.players[i] = p;
     if (back) { admitBack(m.from, back, m); return }
@@ -680,10 +686,14 @@ function lateCover(on) {
   lateCover.on = !!on; $('load').hidden = !on; $('load').classList.toggle('join', !!on);
   if (on) { $('lt').textContent = 'Going into the woods. Finding the others.'; $('bar').firstChild.style.width = '' }
   clearTimeout(lateCover.t);
-  /* never left up: the night never came (the host vanished in between: back to the join screen with a word),
-     or it came by another way and is running underneath (then the cover just goes) */
+  /* never left up: the night never came (lost on a link that dropped, or the host vanished in between). The host
+     already has us in the night by our lasting id, so asking again brings it as ours; a slow phone keeps asking for
+     two minutes (five while it has no connection at all) before going back to the join screen with a word. If the
+     night came by another way and is running underneath, the cover just goes. */
   if (on) lateCover.t = setTimeout(() => {
     if (!lateCover.on) return;
+    const c = LB.joining;
+    if (G.phase == 'menu' && c && !LB.host && Date.now() - (LB.jt0 || 0) < (Net.kind == 'offline' ? 300e3 : 120e3)) { lateCover(1); if (Net.kind != 'offline') joinAsk(c); return }
     lateCover(0);
     if (G.phase == 'menu') { resumeIn.next = null; joinMsg(WHY.slow, 'bad'); joinStop() }
   }, 30e3);
@@ -708,7 +718,16 @@ function buildResume(m) {
   LB.hostId = m.from; clearTimeout(joinCode.t); clearTimeout(joinCode.r);
   LB.in = 1; LB.joining = null; LB.hold = null; LB.gone = 0; LB.code = m.setup.code || LB.code;
   m.setup.ents.forEach(d => { if (d.id == m.eid) d.own = Net.id });
-  startMatch(m.setup, m.full); unwait();
+  /* back after a dropped connection to the night this page is still showing, as the same person, with the same
+     people in it: the woods are already built, so the night is only brought up to date (rebuilding them froze a
+     phone for seconds every time its signal dropped). Anything else (another night, someone new in it) builds it. */
+  const same = G.phase == 'play' && !G.winner && G.setup && G.setup.mid == m.setup.mid && G.me && G.me.id == m.eid && G.ents &&
+    G.ents.length == m.setup.ents.length && m.setup.ents.every(d => G.ents.some(e => e.id == d.id && !e.mon == !d.mon));
+  if (same) {
+    G.setup = m.setup; G.host = false; applyFull(m.full); nsReset(m.full);
+    if (paused) togglePause(false);
+  } else startMatch(m.setup, m.full);
+  unwait();
   if (lateCover.on) lateCover(0);
   /* someone coming back hears where they stand; someone new is told to find the others */
   const me = G.me;
@@ -779,12 +798,13 @@ function partyHostBack(r) {
   toast('Back in your game');
 }
 if (PARTY0 && !JOIN_LINK) {
-  /* the minute for the game server counts from the end of loading (a slow phone can take longer than that to load) */
+  /* the time for the game server counts from the end of loading (a slow phone can take longer than that to load), and
+     is three minutes: a phone on a weak signal can take a while to connect, and its night is still there */
   let t0 = Date.now(); const iv = setInterval(() => {
     if (!$('load').hidden) t0 = Date.now();
-    if (Date.now() - t0 > 60e3 || waiting || G.phase != 'menu' || LB.code || LB.joining) { clearInterval(iv); return }
+    if (Date.now() - t0 > 180e3 || waiting || G.phase != 'menu' || LB.code || LB.joining) { clearInterval(iv); return }
     if (!$('load').hidden || $('menu').hidden || DLG.on) return;
-    if (Net.kind != 'online' && Net.kind != 'tabs') return;   // the game server first (given up after a minute)
+    if (Net.kind != 'online' && Net.kind != 'tabs') return;   // the game server first (given up after three minutes)
     clearInterval(iv);
     const r = PARTY0, m = resumable();
     if (m && (m.host ? m.setup && m.setup.code == r.code : m.code == r.code)) { $('bBack2').onclick(); return }

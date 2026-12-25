@@ -12,6 +12,8 @@ export const PROFILES = {
   wifi: {down: {ms: 8, jit: 6, loss: 0, kbps: 30000}, up: {ms: 8, jit: 6, loss: 0, kbps: 15000}},
   // a phone on 4G: 80-150 ms round trips, jitter, 1% loss, a few Mbit/s down and about one up
   phone4g: {down: {ms: 45, jit: 35, loss: .01, kbps: 4000}, up: {ms: 45, jit: 35, loss: .01, kbps: 1000}},
+  // a phone on a middling link: about 150 ms round trips, 1.5 Mbit down
+  phone150: {down: {ms: 75, jit: 25, loss: .005, kbps: 1500}, up: {ms: 75, jit: 25, loss: .005, kbps: 750}},
   // a poor connection: 3G-like
   phone3g: {down: {ms: 110, jit: 70, loss: .02, kbps: 1600}, up: {ms: 110, jit: 70, loss: .02, kbps: 750}},
 };
