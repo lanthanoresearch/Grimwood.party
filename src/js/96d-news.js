@@ -22,7 +22,8 @@ const NEWS = [
     'Running downhill you get faster and faster. When your arms fly out and the view rocks, slow down, or you go head over heels.',
     'Running along the side of a hill is where you can turn an ankle, but only with poor footing. Uphill is just slower.',
     'People trip much less often, and with points in footing almost never. Whoever does trip falls flat on their face instead of flying through the air.',
-    'Nobody gets cold or freezes to death any more. The cold comes back with the winter woods, and only there.'
+    'Nobody gets cold or freezes to death any more. The cold comes back with the winter woods, and only there.',
+    'Whoever falls now drops like a real body and lies like one. No more legs through a chest or a head.'
   ]},
   {id: '2026-12-24ze', date: '2026-12-24', title: 'The fallen', items: [
     'Bodies are real things now: you step up on them and over them, one that is struck moves and bleeds, and if you run into one you can trip.',
