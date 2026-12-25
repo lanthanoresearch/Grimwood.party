@@ -777,6 +777,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **305.** "make sure the monster can also climb onto stuff whenever you're close to it. For people or whatever, you should be able to climb up on top of cars, climb over fences, and the animation should match and look good for those things. Same thing for the monster. It should be able to climb on top of stuff. If you're right next to a house, it should climb on top of the house, and probably the roof cave in under it. But everything should be really good like that. It should know when you want to jump and when you actually want to climb. If you walk up to the side of a silo, it should assume you want to climb to the top of the silo. Stuff like that."
 
+**306.** "Make sure people can't sit on a bench the wrong way."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
