@@ -79,7 +79,7 @@ function wilRigs(dt) {
       q.sk += dt; const sees = d < 6 || (o.x - cam[0]) * cx + (o.z - cam[2]) * cz > -2;
       if (!first && q.sk + dt < .1 && (frameNo + q.a) % wilStride(d, sees)) continue; const h = min(q.sk || dt, .1); q.sk = 0;
       const flee = o.act == 'flee' && o.v > .3, dy = wrapA(o.yaw - q.vy), mx = (flee ? 7.5 : o.v > .05 ? 2.4 : 1.2) * h, oy = q.vy; q.vy += clamp(dy * (1 - exp(-(flee ? 12 : 5) * h)), -mx, mx);
-      const late = h3(q.a, g.tf * 4 | 0, 3) * .6, up = stare && t > g.tf + late, R = q.rig, I = q.I = q.I || {gy: (x, z) => terrainH(x, z)};
+      const late = h3(q.a, g.tf * 4 | 0, 3) * .6, up = stare && t > g.tf + late, R = q.rig, I = q.I = q.I || {gy: (x, z) => terrainH(x, z) + .6 * snowQ(x, z)};
       I.x = o.x; I.z = o.z; I.yaw = q.vy; I.v = o.v; I.flee = o.act == 'flee' && o.leg && o.leg.t1 - g.c > .8; I.yr = clamp((q.vy - oy) / max(h, .001), -4, 4);
       I.alert = up || o.act == 'back' ? 1 : flee ? .6 : o.act == 'look' ? .75 : 0; I.feed = up || o.v > .15 ? 0 : o.act == 'graze' ? 1 : 0;
       I.chew = up ? 0 : o.act == 'graze' ? .8 : o.act == 'chew' ? 1 : 0; I.flag = q.c.k == 'deer' ? (flee ? 1 : up ? .12 : o.act == 'back' && t - g.t < 24 ? .35 * smooth(.6, .9, sin(t * 1.3 + q.a)) : 0) : 0;

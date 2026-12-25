@@ -232,7 +232,7 @@ function achChime() {
         const o = c.createOscillator(), e = c.createGain();
         o.type = 'sine'; o.frequency.value = f * k;
         e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(v * g, t + .006); e.gain.exponentialRampToValueAtTime(.0001, t + d);
-        o.connect(e); e.connect(AU.m); o.start(t); o.stop(t + d + .05);
+        o.connect(e); e.connect(AU.x.sfx); o.start(t); o.stop(t + d + .05);
       }
     };
     ring(t0, 392, .07); ring(t0 + .14, 523.25, .055);

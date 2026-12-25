@@ -72,7 +72,7 @@ function* wilWarm(X, Z, R) {
 }
 /* what stands within reach of (x, z), at most WILR away: f(x, z, radius) */
 function wilSolids(x, z, R, f) { const c = wilCell(x, z); for (let i = 0; i < c.length; i += 3) f(c[i], c[i + 1], c[i + 2]) }
-function wilWet(x, z) { const w = waterInfo(x, z); return w ? w.d : 0 }
+function wilWet(x, z) { if (SEA.n && waterAt(x, z) != null) return 9; /* (never out on the ice) */ const w = waterInfo(x, z); return w ? w.d : 0 }
 /* may an animal of radius r be here? (wet: how deep it may wade) */
 function wilOk(x, z, r, wet = .06) {
   if (worldAvoid(x, z)) return false;

@@ -22,7 +22,7 @@ void wxWetten(float W,float up,float soak,inout vec3 A,inout float R,inout float
 `;
 }
 /* the uniforms all of it reads: with the clouds' own in wxU() */
-const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfC: WXN.RC, uRfD: WXN.RD, uRfH: WXN.RH, uRl: WXN.uR, uRfN: WXN.uF[0] > .004 || WXN.uF[1] > .004 ? WXN.rn : 0, uWd: WXN.uW, uWl: WXN.uL});
+const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfC: WXN.RC, uRfD: WXN.RD, uRfH: WXN.RH, uRl: WXN.uR, uRfN: WXN.uF[0] > .004 || WXN.uF[1] > .004 || SEA.n == WINTER ? WXN.rn : 0, uSnD: SNOW.wd, uSnK: SNOW.k, uWd: WXN.uW, uWl: WXN.uL});
 
 /* --- shared by the drops and the leaves: the lights falling on a point in the air ---
    back: how much of a lamp's light it throws every way; fwd: how much goes on towards you when you look at the lamp through it;
@@ -130,7 +130,7 @@ function wxDrawTick(cam, dt, on) {
   WXN.uW[0] = d[0]; WXN.uW[1] = d[1]; WXN.uW[2] = W.w * (1 + .3 * W.s)/* the trees thrash */; WXN.uW[3] = W.ph;
   WXN.uF[0] = W.wet * k; WXN.uF[1] = W.r * k; WXN.uF[2] = wxFl() * k; WXN.uF[3] = Q.ms ? 0 : 1;
   WXN.uL[0] = cos(W.fa || 0) * .97; WXN.uL[1] = .22; WXN.uL[2] = sin(W.fa || 0) * .97; WXN.uL[3] = WXN.uF[2];
-  if (W.wet > .004 || W.r > .004 || W.w > .5) wxRoofs(cam);
+  if (W.wet > .004 || W.r > .004 || W.w > .5 || SEA.n == WINTER) wxRoofs(cam);
   /* how far the drops and leaves have travelled: they lean with the gust where you are */
   const g = min(1.6, wxGust(cam[0], cam[2])); WXD.g = damp(WXD.g ?? g, g, .8, dt);
   const cr = wxCarry(), fa = wxFall(); WXD.v = WXD.v || [0, 0, 0, 0]; WXD.v[0] = d[0] * WXD.g * cr; WXD.v[1] = -fa; WXD.v[2] = d[1] * WXD.g * cr; WXD.v[3] = .015 - .001 * W.s;/* (a storm's drops go faster, so their streaks are longer as it is) */
@@ -190,7 +190,7 @@ function wxSpots(cam, N, per) {
 }
 /* after the composite, before the bloom: into the lit scene, hidden by what is in front (the depth texture) */
 function wxDraw(S, R, VP, LU) {
-  const r = WXN.uF[1], wet = WXN.uF[0], wind = smooth(.6, .95, WXN.uW[2]) * (WXD.g > .5 ? 1 : 0), low = Q === QUAL.low, hi = Q === QUAL.high;
+  const r = WXN.uF[1], wet = WXN.uF[0], wind = !SEA.n/* no leaves on the wind in winter */ && WXD.g > .5 ? smooth(.6, .95, WXN.uW[2]) : 0, low = Q === QUAL.low, hi = Q === QUAL.high;
   const st = WXD.st || 0, drip = wet > .2 ? wet * (r < .12 ? 1 : .8) * (1 - .5 * st) : 0/* off leaves, eaves and people, while it rains and for a while after; where, the shader knows */;
   if (st > .1 && !WXD.b) WXD.b = prog(WXB_VS(), WXB_FS);/* made as the storm comes up, not in the very frame of the first stroke */
   if (WXN.fOn && wxFlash.b) fenced('lightning', wxBoltDraw, wxFlash.b, S, R, VP);

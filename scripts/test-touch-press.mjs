@@ -26,7 +26,8 @@ const H = {
   crouch: ['', '', 'stanceNow()==1'], torch: ['window.__l=torchLevel()', '', 'torchLevel()!=__l'], gog: ['', '', '!!(G.me.nvg&&G.me.nvg.up)'],
   flare: ['', '', `!!G.me.fh&&G.me.fh.k=='flaregun'`], hflare: ['', '', `!!G.me.fh&&G.me.fh.k=='flare'`], drop: ['', '', '!G.me.tool', 30], throw: [`G.me.tool={id:773,k:'rock'};refreshHold(G.me)`, '!!(IN.thw&&IN.rmb)', '!G.me.tool', 30, 8],
   light: ['', '', `!G.me.lt||!G.me.lt.lit||!!G.me.act&&G.me.act.k=='snuff'`], bind: ['G.me.wound=[.8,0,0,0];G.me.limb[0]=1', 'IN.d.bind==1', '!!window.__use', 4, 14], view: ['window.__fp=S.fp', '', 'S.fp!=__fp'],
-  prone: ['', '', 'stanceNow()==2'], ask: [`{const f=dirOf(0);O.pos=[P0[0]+f[0]*1.5,0,P0[2]+f[2]*1.5];O.pos[1]=terrainH(O.pos[0],O.pos[2]);O.yaw=O.look=PI;O.state='ok';O.fw=null;O.lt={id:774,k:'flash',lit:1};refreshHold(O);G.me.lt=null;refreshHold(G.me)}`, '', '!!(O.ask&&O.ask.by===G.me.id)||!!window.__ask', 3, 12], dropl: ['', '', '!G.me.lt', 30]};
+  prone: ['', '', 'stanceNow()==2'], ask: [`{const f=dirOf(0);O.pos=[P0[0]+f[0]*1.5,0,P0[2]+f[2]*1.5];O.pos[1]=terrainH(O.pos[0],O.pos[2]);O.yaw=O.look=PI;O.state='ok';O.fw=null;O.lt={id:774,k:'flash',lit:1};refreshHold(O);G.me.lt=null;refreshHold(G.me)}`, '', '!!(O.ask&&O.ask.by===G.me.id)||!!window.__ask', 3, 12], dropl: ['', '', '!G.me.lt', 30],
+  mkfire: [`G.me.tool={id:776,k:'stick'};G.me.pk={...G.me.pk,fkit:3};refreshHold(G.me)`, 'IN.d.act==1', `!!window.__use&&__use.k=='mkfire'`, 4, 14]};
 const M = {use: ['', '', '!!window.__anim', 3, 4], act: [`G.items.push({id:9002,k:'boulder',p:[P0[0],P0[1],P0[2]+1.6],v:[0,0,0],r:0})`, 'IN.d.act==1', '1'], jump: ['', 'IN.d.jump==1', 'window.__up>.05', 6, 10], run: ['', '!!(IN.d.run||IN.trun)', '1'], sight: ['', '', 'G.me.pow>0'], throw: ['', 'IN.d.grab==1', '!!window.__anim||!IN.d.grab'], mview: ['window.__fp=S.fp', '', 'S.fp!=__fp'], drop: [`G.me.tool={id:775,k:'axe'};refreshHold(G.me)`, '', '!G.me.tool', 30], roar: ['', '', 'G.me.roarT>0'], map: ['window.__m=MONMAP.off', '', 'MONMAP.off!=__m']};
 const press = async (name, q, during, after, steps = 6, hold = 2) => {
   const s = await E(`__at(${JSON.stringify(q)})`); if (!ok(!s.no, `${name} ${s.no}`)) return;
@@ -40,7 +41,7 @@ const DOWN = `{const e=G.me;fall(e,'trip');for(let i=0;i<240&&!(e.state=='down'&
 const MOVED = {use: [150, 170, 1.7], act: [20, 20, 1.3], jump: [320, 200, 1], run: [30, 260, 1.4]};
 const LAY = {'as it comes': {}, 'left-handed': {swap: true}, 'moved and enlarged': {pos: MOVED, posU: MOVED}};
 const setUp = (set, x, who) => E(`{Object.assign(S,{swap:false,stick:'float',size:1,txt:1,x:{},pos:{},posU:undefined,grp:{on:false,ids:[]},pick:true},${JSON.stringify(set)},{x:${JSON.stringify(x)}});accApply();__fresh(${who});buildTouch();chatButtons();hud(.03);0}`);
-const XH = {drop: 1, throw: 1, light: 1, bind: 1, view: 1, prone: 1, ask: 1, dropl: 1, hflare: 1}, XM = {drop: 1, view: 1, roar: 1, map: 1};
+const XH = {drop: 1, throw: 1, light: 1, bind: 1, view: 1, prone: 1, ask: 1, dropl: 1, hflare: 1, mkfire: 1}, XM = {drop: 1, view: 1, roar: 1, map: 1};
 for (const [w, h] of SZ.length ? SZ : [[640, 360], [844, 390], [360, 640], [390, 844]]) for (const [ln, set] of Object.entries(LAY)) {
   if (ln != 'as it comes' && !SZ.length && w != 640 && w != 360) continue;
   await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(60); const at = `${w}x${h}, ${ln}, `, f0 = fails, n0 = n;

@@ -36,7 +36,7 @@ const LOOK_FALLBACK = [
   {k: 'sh', name: 'Shoes', group: 'feet', type: 'gear', opts: APN.sh, list: [3, 0, 1, 2], cam: 'feet'},
   {k: 'st', name: 'In your hands', group: 'held', type: 'gear', opts: APN.st, list: [1, 0, 4, 15, 2, 3, 8, 9, 10, 11, 12, 13, 14], cam: 'hands'},
   {k: 'hp', name: 'Power items', group: 'held', type: 'gear', pow: 1, opts: APN.hp, cam: 'hands'},
-  {k: 'so', name: 'On your belt', group: 'belt', type: 'gear', opts: APN.so, list: [0, 1], cam: 'belt'},
+  {k: 'so', name: 'On your belt', group: 'belt', type: 'gear', opts: APN.so, list: [0, 1, 3], cam: 'belt'},
   {k: 'bp', name: 'Power items', group: 'belt', type: 'gear', pow: 1, opts: APN.bp, cam: 'belt'},
 ];
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
@@ -150,7 +150,7 @@ function custSee(k) {
   if (POWER_OF[o] && ME.ap[POWER_OF[o]]) off.add(POWER_OF[o]);
   CUST.peek = off.size ? [...off] : null;
 }
-const FEATK = FEAT.map(f => f[0]), featsOf = ap => Object.fromEntries(FEATK.map(k => [k, clamp(round(ap[k] ?? 2), 0, 5)]));
+const FEATK = FEAT.map(f => f[0]), featsOf = ap => Object.fromEntries(FEATK.map(k => [k, clamp(round(ap[k] ?? featMid(k)), 0, 5)]));
 /* The feats as you chose them. A body that gets fewer points takes some back (39-stats trimFeats); they are remembered
    here, and in the store, so sliding back returns them. They belong to one look only: when the look is replaced from
    outside this page (signing in, a newer one from the server), what was chosen for the old one is forgotten, with its Undo */
@@ -194,7 +194,7 @@ const bodyTab = () => CUST.tab == 'body';
 const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', '', 'look'])[2];
 function custReset() { const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
 function custRand() {
-  const r = randAp(random, 1), o = {...ME.ap};
+  const r = forSeason(randAp(random, 1)), o = {...ME.ap};
   if (bodyTab()) Object.assign(o, randBody(random, 1, ME.ap.sx));   // height, build, wits and every point; the looks stay
   else for (const k of tabKeys(CUST.tab)) if (k in r) o[k] = r[k];
   CUST.pushT = 0; setAp(o); custUI();
@@ -380,7 +380,7 @@ const KIT_IC = {
 function featsUI(d) {
   const rows = FEAT.map(([k, n]) => {
     const r = el('div', 'feat'); r.dataset.k = k;
-    const t = el('div', 'fn'); t.append(el('b', null, n));
+    const t = el('div', 'fn'); t.append(el('b', null, n)); if (k == 'wm') t.append(el('small', null, 'only in winter'));
     const pts = el('div', 'pips'); for (let i = 0; i < 5; i++) pts.append(el('i'));
     const v = el('span', 'fv');
     const mk = (s, lab) => { const b = el('button', 'fb', s); b.setAttribute('aria-label', lab + ' ' + n); b.onclick = () => bump(k, lab == 'More' ? 1 : -1); return b };

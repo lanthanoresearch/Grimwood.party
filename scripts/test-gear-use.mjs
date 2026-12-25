@@ -52,6 +52,6 @@ const claw = o => J(`(()=>{__set(${JSON.stringify(o)});const h=G.me,m=monsters()
 const c0 = claw({sh: 3}), c1 = claw({ol: 5, gl: 1, sh: 0});
 console.log(`  a rake of the claws for 30: shirt and bare feet ${c0[0].toFixed(1)}, coat, work gloves and boots ${c1[0].toFixed(1)}`);
 check(c0[0] == 30 && c1[0] < 26 && c1[1] == 30, 'cloth and leather take the edge off claws, and do nothing against its weight');
-const cold = J(`[coldK({ap:wornAp(cleanAp({...AP0}))}),coldK({ap:wornAp(cleanAp({...AP0,ol:5,hat:5,gl:2,sc:1}))}),coldK({ap:wornAp(cleanAp({...AP0,sh:3}))})]`);
+const cold = J(`[{},{ol:5,hat:5,gl:2,sc:1},{sh:3}].map(o=>coldRate(heroStats(wornAp(cleanAp({...AP0,...o})),['you']).by.warm.ins))`);
 check(cold[1] < .75 && cold[0] == 1 && cold[2] >= 1, `warm clothes keep the cold out (${cold.map(v => v.toFixed(2)).join(', ')})`);
 console.log(fails ? `FAILED (${fails})` : 'all ok'); process.exit(fails ? 1 : 0);

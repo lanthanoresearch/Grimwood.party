@@ -79,7 +79,7 @@ function keptPack() {
     const l = e.end && alive(e) ? e.end : {p: e.pos, y: e.yaw}, o = {i: e.id, s: e.state, p: v2(l.p), y: r2(l.y)}, put = (k, v) => { if (v) o[k] = v };
     const r = e.rig.rag;
     if (r && e.state != 'ok' && e.state != 'crawl') o.b = bodyJoints(e, o.p);
-    put('go', r2(e.gore || 0)); put('tl', itWire(e.tool));
+    put('go', r2(e.gore || 0)); put('cx', r2(e.chr || 0)); put('tl', itWire(e.tool));
     if (e.mon) { o.m = 1; put('sk', e.skin); o.f = round(e.life); o.ml = e.maxLife; if (e.state == 'tree') Object.assign(o, {tree: e.tree, tr: e.tr, cl: e.climb, cp: e.cp, ta: e.ta}); return o }
     o.lb = e.limb.map(v => v ? 1 : 0); o.w = e.wound.map(r2); o.bk = e.brk.map(v => v ? 1 : 0); o.f = round(e.life);
     put('lt', itWire(e.lt)); put('nv', itWire(e.nvg)); put('hm', itWire(e.helm)); put('bs', itWire(e.back)); put('be', e.belt); put('sv', e.sleeve); put('hl', e.headless ? 1 : 0); put('to', e.torn); put('tg', e.tagAt && [...e.tagAt, e.tagA || 0]); put('c', e.crouch ? 1 : 0); put('pn', e.prone ? 1 : 0); put('se', e.seat); put('aw', e.away ? 1 : 0); put('hw', e.how);
@@ -88,7 +88,7 @@ function keptPack() {
     return o;
   });
   const P = gibsPack();
-  return {v: 1, at: (G.R || RS.R || {}).at, t: round(G.t), E, P, B: G.blood.map(b => [...v2(b.p), r2(b.r * (1 - .95 * (b.ws || 0)))])/* what the rain has washed away is gone (31b) */.filter(b => b[3] > .02).slice(-90), D: [...(G.chg || [])].map(([i, v]) => [i, v ? (({v: _, ...o}) => o)(itWire(v)) : null]), R: [...GONE], C: campsLit()};
+  return {v: 1, at: (G.R || RS.R || {}).at, t: round(G.t), E, P, B: G.blood.map(b => [...v2(b.p), r2(b.r * (1 - .95 * (b.ws || 0)))])/* what the rain has washed away is gone (31b) */.filter(b => b[3] > .02).slice(-90), D: [...(G.chg || [])].map(([i, v]) => [i, v ? (({v: _, ...o}) => o)(itWire(v)) : null]), R: [...GONE], C: campsLit(), MF: mfKeep()};
 }
 /* once, to everyone in the game */
 function keptSend() { if (!solo() && LB.host && KEPT.K) { Net.send('rest', {K: KEPT.K}); for (const w of KEPT.wait || []) endShare(...w); KEPT.wait = null } }
@@ -127,11 +127,11 @@ function keptBuild(R, K) {
   /* the things of that night: what was picked up, put down, thrown or knocked over */
   for (const [i, v] of K.D || []) if (!v || Array.isArray(v.p)) { putItem(i, v); G.chg.set(i, v) }
   for (const k of K.R || []) { const [x, z] = String(k).split('_').map(v => v / 20); if (isFinite(x + z)) takeRock(x, z) }
-  campsApply(K.C); keptThings(K);
+  campsApply(K.C); mfKept(K.MF); keptThings(K);
 }
 function keptLay(e, o) {
   const moved = dist(e.pos, o.p) > .05 || e.rig.first;
-  e.pos = [...o.p]; e.vel = [0, 0, 0]; e.gore = o.go || 0; e.anim = null;
+  e.pos = [...o.p]; e.vel = [0, 0, 0]; e.gore = o.go || 0; e.chr = o.cx || 0; e.brn = 0; e.anim = null;
   if (o.lb) { e.limb = [...o.lb]; e.brk = [...o.bk]; e.wound = [...o.w]; e.cut = o.lb.map(v => v ? 0 : 1); e.headless = o.hl || 0; e.torn = o.to || null; if (e.torn) e.tornG = 1; e.tagAt = Array.isArray(o.tg) && o.tg.length == 4 && o.tg.every(isFinite) ? o.tg.slice(0, 3) : null; e.tagA = o.tg ? o.tg[3] : 0 }
   if (!o.b) { if (moved) keptStand(e, o.y); return }
   e.state = o.s; bodyLay(e, o.p, o.b);

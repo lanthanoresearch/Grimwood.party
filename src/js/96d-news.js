@@ -6,6 +6,26 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-25zr', date: '2026-12-25', title: 'You can hear each other', items: [
+    'Voices are much louder and clearer, and everybody is about equally loud, whatever microphone they have.',
+    'While somebody near you talks, the wind and the music step back a little.',
+    'Settings, Audio: sliders for everything, voices, game sounds, the woods and the music. 100% is normal, and one button puts them all back.',
+  ]},
+  {id: '2026-12-24zs', date: '2026-12-24', title: 'Summer or winter', items: [
+    'Choose summer or winter when you set up a game. Winter has snow, bare trees and frozen ponds.',
+    'Everyone leaves tracks in the snow. So do you.',
+    'In winter the cold gets into you. In summer you are always warm.',
+    'Nothing tells you how cold you are: watch your breath, your hands and the frost.',
+    'Inside, out of the wind, you stop getting colder. Any fire warms you up, even a torch. A bigger one does it faster.',
+    'Moving keeps the cold off, and jumping on the spot wins a little back.',
+    'New: Warmth. Warm clothes, a heavier body and points in it keep you going longer. Enough of all three and you need no fire.'
+  ]},
+  {id: '2026-12-24zt', date: '2026-12-24', title: 'Make your own fire', items: [
+    'New on the belt: a fire kit, good for three fires. Take a branch in your hand, hold the pick up button, and you have a fire to warm up at and light torches with. More branches keep it burning.',
+    'The monster sees a new fire from far away and comes to look. Light one and be somewhere else.',
+    'Step into a fire and you burn. Lie down and roll to put it out.',
+    'Making a fire can have a key, a controller button or a touch button of its own: Settings, Controls.'
+  ]},
   {id: '2026-12-24zm', date: '2026-12-24', title: 'The map', items: [
     'A map of the area to carry: set out with one (Customize), or find one in a house, a cabin, a car or a camp. Use opens it and folds it again.',
     'It has everything of the night that stays in its place: the tasks, the ways out, the fires, where you set out. What is done is struck through. It never shows where you are: find that out from what stands around you.',

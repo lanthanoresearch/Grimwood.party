@@ -10,7 +10,7 @@ const check = (name, ok, d) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'F
 for (const [who, h] of [['short', .827], ['tall', 1.173]]) {
   const S = nodeSim({ seed: 'R1', land: 1, ai: 0, rand: 5 }), E = S.ev;
   E(`canvas={clientWidth:1280,clientHeight:720,style:{}};paused=false;S.shake=1;G.me.ap={...AP0,h:${h}};G.me.rig=new Rig(0);
-    window.__set=(x,z,yaw)=>{const e=G.me;setState(e,'ok');e.life=e.en=100;e.tired=false;e.dz=e.bal=e.wb=e.wbv=e.stum=e.dis=e.fl=e.getup=e.lgt=e.wsw=e.wr=e.chl=0;e.tb=0;e.tbY=null;e.limb=[1,1,1,1];e.brk=[0,0,0,0];e.wound=[0,0,0,0];e.wL=null;
+    window.__set=(x,z,yaw)=>{const e=G.me;setState(e,'ok');e.life=e.en=100;e.tired=false;e.dz=e.bal=e.wb=e.wbv=e.stum=e.dis=e.fl=e.getup=e.lgt=e.wsw=e.wr=e.cold=0;e.tb=0;e.tbY=null;e.limb=[1,1,1,1];e.brk=[0,0,0,0];e.wound=[0,0,0,0];e.wL=null;
       e.pos=[x,surf(x,z,1e4),z];e.vel=[0,0,0];e.wv=[0,0];e.ground=true;e.liftY=null;e.sf=undefined;e.yaw=e.look=yaw;e.rig=new Rig(0);CAMV.bp=CAMV.y=CAMV.ho=null;CAMV.dst=2.6;IN.yaw=yaw;IN.pitch=-.2};0`);
   for (const fp of [1, 0]) {
     const R = JSON.parse(E(`(()=>{const out=[],dt=1/30,e=G.me;S.fp=${!!fp};const L=RLOGS.filter(l=>{const w=waterAt(l.x,l.z);return l.a[1]+l.r-(w??terrainH(l.x,l.z))>.7}).slice(0,${n});

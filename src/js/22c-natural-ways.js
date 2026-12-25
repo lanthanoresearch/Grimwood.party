@@ -149,7 +149,7 @@ const natLines = () => [...NLOGS.map(l => [[l.a[0], l.a[2]], [l.b[0], l.b[2]]]),
 
 /* ---------- looks ---------- */
 function natMeshes() {
-  const M = (k, f) => { const m = new Mesh(); f(m); MS[k] = m.build() };
+  const M = (k, f) => { if (WIN.q) { WIN.q.push([k, f]); return }/* winter makes its own later (30b) */ const m = new Mesh(); f(m); MS[k] = m.build() };
   logMeshes(M); iceMeshes(M);
   /* a dead limb, forked and bare, two metres long */
   M('nt_br', m => { const R = rng(51), limb = (p, d, l, r, g) => { const pts = [p], rad = [r]; let q = p, e = d; for (let i = 1; i <= 4; i++) { e = norm(add(e, [(R() - .5) * .5, (R() - .35) * .4, (R() - .5) * .5])); q = madd(q, e, l / 4); pts.push(q); rad.push(r * (1 - .23 * i)); if (g && i < 4 && (g > 1 || R() < .7)) limb(q, norm(add(e, [(R() - .5) * 1.7, (R() - .4) * .9, (R() - .5) * 1.7])), l * (.35 + .25 * R()), r * .5, g - 1) } m.tube(pts, rad, g ? 6 : 4, L.DEAD, { ur: 1, vs: .5 }) }; limb([0, -.05, 0], [0, 1, 0], 2, .075, 2) });
