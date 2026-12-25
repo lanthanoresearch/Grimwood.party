@@ -120,18 +120,25 @@ function slopeAt(x, z) {
    on it shows: the arms go out, the view rocks, you hear it. Ease off or level ground takes it away again; whoever keeps running goes
    past 1, and head over heels.
    Side on to it: that is the risky one. An ankle turns or the feet go, by chance, by the metre run. Good boots and sure feet help with
-   both, and nobody is at risk at a walk. It is a matter of footing (owner message 256): poor footing (.8) has all of the risk, average
-   (1) a quarter of it, a couple of points of it or good boots none; and an ankle twists only below average. */
+   both, and nobody is at risk at a walk. It is a matter of footing (42-body slipK), and an ankle only twists when it is poor. */
 const RUSH = {from: .12, gain: .62, fast: .4, warn: .5, ease: .8, walk: 1.8};
 const RISK = {k: .012, wait: 12};
-const slopeRisk = (side, v, ft) => RISK.k * smooth(3, 5, v) * smooth(1.1, .8, ft) * smooth(.2, .5, side);
+const slopeRisk = (side, v, sk) => RISK.k * smooth(3, 5, v) * sk * smooth(.2, .5, side);
 /* what downhill running does to the pace: called for everybody's legs, also ahead of the host on your own page */
 function slopeRush(e, down, running, dt) {
   const r = e.rush || 0, up = running && down > RUSH.from;
-  e.rush = clamp(r + dt * (up ? RUSH.gain * (down - .08) / footingOf(e) : running ? -RUSH.ease : -RUSH.walk), 0, 1.35);
+  e.rush = clamp(r + dt * (up ? RUSH.gain * (down - .08) * (.45 + .55 * min(1, slipK(e) * 1.6)) : running ? -RUSH.ease : -RUSH.walk), 0, slipK(e) < .06 ? .95 /* sure feet hold any pace */ : 1.35);
   return 1 + RUSH.fast * min(1, e.rush);
 }
 const rushWarn = e => smooth(RUSH.warn, 1, e.rush || 0);
+/* The foot is caught and the rest goes on: down on your face where you are, not a leap (owner message 260). Most of the speed stays with
+   the foot; what is left tips you over it, the head fastest (41-ragdoll ragStart gives the kick to the top of the body), and down, never
+   up. Off the ground already (a roof gave way) nothing holds you back. -> the kick; the speed is taken off the person here */
+const TRIP = {keep: .08, over: 1.1, down: -.6};
+function tripK(e) {
+  const v = hypot(e.vel[0], e.vel[2]), d = v > .8 ? [e.vel[0] / v, e.vel[2] / v] : [sin(e.yaw), cos(e.yaw)]; if (!e.ground) return [d[0] * 1.1, 0, d[1] * 1.1];
+  e.vel = [e.vel[0] * TRIP.keep, min(0, e.vel[1]), e.vel[2] * TRIP.keep]; const k = TRIP.over * (.7 + .3 * smooth(1, 5, v)); return [d[0] * k, TRIP.down, d[1] * k];
+}
 function slopeFoot(e, dt) {
   if (e.ank > 0) {
     e.ank = max(0, e.ank - dt);
@@ -143,19 +150,19 @@ function slopeFoot(e, dt) {
   if (!on) { e.sfg = null; return }
   /* down it, much too fast: head over heels */
   if ((e.rush || 0) > 1 && random() < dt * 14 * (e.rush - 1)) {
-    const [gx, gz] = slopeAt(e.pos[0], e.pos[2]), g = hypot(gx, gz) || 1e-3, k = 1.3 + .22 * v; e.rush = 0; e.sfT = RISK.wait; e.sfg = null; e.tripT = max(e.tripT || 0, 2);
+    const [gx, gz] = slopeAt(e.pos[0], e.pos[2]), g = hypot(gx, gz) || 1e-3, ux = e.vel[0] / v, uz = e.vel[2] / v; e.rush = 0; e.sfT = RISK.wait; e.sfg = null; e.tripT = max(e.tripT || 0, 2);
     e.life -= 5 + random() * 8; e.hurtT = G.t; e.lastHow = 'fell'; e.lastMon = null; emit('snd', {n: 'hurt', p: e.pos, id: e.id, v: .9}); emit('snd', {n: 'rustle', p: e.pos, id: e.id});
-    e.dz = max(e.dz || 0, .5); fall(e, 'trip'); e.fallK = [e.vel[0] / v * k, .1, e.vel[2] / v * k]; e.sld = {t: 1, x: -gx / g, z: -gz / g, a: 8 * g / hypot(1, g)}; return;
+    e.dz = max(e.dz || 0, .5); fall(e, 'trip'); e.fallK = [ux * 1.6, TRIP.down, uz * 1.6]; e.sld = {t: .6, x: -gx / g, z: -gz / g, a: 4 * g / hypot(1, g)}; return;
   }
   const [gx, gz] = slopeAt(e.pos[0], e.pos[2]), ux = e.vel[0] / v, uz = e.vel[2] / v, q = e.sfg || (e.sfg = [0]);
   q[0] = damp(q[0], abs(gx * uz - gz * ux), 5, dt);
-  if (e.sfT > 0) return; const ft = footingOf(e); if (random() > slopeRisk(q[0], v, ft) * v * dt) return;
+  if (e.sfT > 0) return; const ft = footingOf(e); const sk = slipK(e); if (random() > slopeRisk(q[0], v, sk) * v * dt) return;
   const g = hypot(gx, gz) || 1, dn = [-gx / g, -gz / g]; e.sfT = RISK.wait; e.tripT = max(e.tripT || 0, 2); e.sfg = null;
   const hurt = d => { e.life -= d; e.hurtT = G.t; e.lastHow = 'fell'; e.lastMon = null; emit('snd', {n: 'hurt', p: e.pos, id: e.id, v: .8}) }, stumble = () => { e.stum = 1; e.bal = min(.9, (e.bal || 0) + .55); e.balA = atan2(e.vel[0], e.vel[2]); emit('snd', {n: 'grunt', p: e.pos, id: e.id}) };
   emit('snd', {n: 'rustle', p: e.pos, id: e.id});
   const c = random();
-  if (c < .5 && ft < .97) { const down = random() < .5 / ft; e.ank = max(e.ank || 0, 25 + random() * 20); hurt(8 + random() * 6); if (down) { fall(e, 'trip'); e.fallK = [ux * .9 + dn[0] * .8, .05, uz * .9 + dn[1] * .8] } else stumble() }
-  else if (c < .6) { emit('snd', {n: 'grunt', p: e.pos, id: e.id}); hurt(1 + random() * 3); fall(e, 'trip'); e.fallK = [ux * .7 + dn[0] * 1.3, -.05, uz * .7 + dn[1] * 1.3]; e.sld = {t: 1.3, x: dn[0], z: dn[1], a: 12 * g / hypot(1, g)} }
+  if (c < .5 && sk > .3) { const down = random() < .5 / ft; e.ank = max(e.ank || 0, 25 + random() * 20); hurt(8 + random() * 6); if (down) fall(e, 'trip'); else stumble() }
+  else if (c < .6) { emit('snd', {n: 'grunt', p: e.pos, id: e.id}); hurt(1 + random() * 3); fall(e, 'trip'); e.fallK = [ux * .5 + dn[0] * 1.1, TRIP.down, uz * .5 + dn[1] * 1.1]; e.sld = {t: 1.3, x: dn[0], z: dn[1], a: 12 * g / hypot(1, g)} }
   else stumble();
 }
 /* the slide itself: the body is pushed down the slope, not the person (they go where the body goes); never faster than 4 m/s */
@@ -201,7 +208,7 @@ function slopeMove(e, wx, wz, spd, dt) {
     sv[0] += ux * a * dt; sv[1] += uz * a * dt;
     e.slid = (e.slid || 0) + dt * sl;
     /* people lose their footing on it (a slither, maybe a fall); the creature digs in */
-    if (!e.mon && e.state == 'ok' && random() < dt * 2.5 * sl / footingOf(e)) {
+    if (!e.mon && e.state == 'ok' && random() < dt * 2.5 * sl * (.3 + .9 * slipK(e))) {
       const s = .06 + .12 * sl, x = sin(e.balA ?? 0) * (e.bal || 0) + ux * s, z = cos(e.balA ?? 0) * (e.bal || 0) + uz * s;
       e.bal = hypot(x, z); e.balA = atan2(x, z);
     }

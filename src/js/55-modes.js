@@ -331,6 +331,7 @@ function respawnM(m) {
    Away from a fire the cold creeps in over about six minutes (a burning torch slows it, running does not stop it);
    by a lit campfire it goes in seconds. Frozen through, you slowly lose life.
    Only in winter (owner messages 255, 256): on any other night nobody gets cold, and nobody freezes to death. */
+const COLD = {win: 0}, winterOn = () => COLD.win > 0;
 function warmAt(h) {
   for (const r of REGL) if (r.t == 'camp' && campLit(r) && hypot(r.x - h.pos[0], r.z - h.pos[2]) < 18) { if (dist2(fireP(r), h.pos) < 7) return 2 }
   return h.lt && h.lt.k == 'torch' && h.lt.lit ? 1 : 0;
@@ -342,7 +343,6 @@ function nearFire(p, R, lit = 1) {
 }
 /* how fast the cold comes (s from warm to frozen through): six minutes in the open, fifteen with a burning torch;
    by a fire it goes in under twenty seconds */
-const COLD = {win: 0}, winterOn = () => COLD.win > 0;
 const coldOn = () => winterOn() && (!!modeOf().cold || lastCold());
 /* Last man standing without a monster (55b lastCold): it grows all night. After ten minutes no fire warms you any more, only
    slows it, and by about a quarter of an hour the last of them give in, each at a time of their own (never two at once) */

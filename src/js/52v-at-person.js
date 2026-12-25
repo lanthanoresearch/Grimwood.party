@@ -32,7 +32,7 @@ function atLines(me, x) {
     if (u.k == 'ask') { const a = askFor(me); return a ? {who: a.h, at: 'head', rows: [{act: 'act', j: 'ask', hold: 1, t: 'Ask for the ' + thingOf(a.k), k}]} : null }
     if (u.k == 'team') { const tf = teamFor(me); return tf ? {who: tf, at: 'head', rows: teamRows(me, tf, null, k)} : null }
     if (u.k == 'help') { const h = entById(u.b); return h ? {who: h, at: 'body', rows: [{act: 'act', j: 'help', hold: 1, t: 'Help up', k: clamp(h.gp || 0)}]} : null }
-    if (u.k == 'tag') { const h = entById(u.b); return h && u.t < .3 ? {who: h, at: 'body', rows: [{act: 'act', j: 'tag', hold: 1, t: 'Look at the tag', k}]} : null }
+    if (u.k == 'tag') { const h = entById(u.b); if (h && u.t >= TAG_T) return me.fnd && me.fnd.id === h.id && !me.fnd.told ? {who: h, at: 'body', rows: [{act: 'act', j: 'tag', t: 'Tell the others'}]} : null; return h && u.t < .3 ? {who: h, at: 'body', rows: [{act: 'act', j: 'tag', hold: 1, t: 'Look at the tag', k}]} : null }
     return null;
   }
   /* somebody whose connection is gone, frozen close by: why they do not answer (94c-leave) */
