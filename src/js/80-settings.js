@@ -44,7 +44,7 @@ syncSavedSnap();
 function lookDirty(){return snapLook()!=ME.savedSnap}
 function lookSave(){const sp=splitAp(ME.ap);ME.person=sp.p;const lo=ME.loadouts.find(l=>l.id==ME.cur);if(lo)lo.ap=sp.l;ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));syncSavedSnap();clearTimeout(svT);saveAll();return true}
 function lookRestore(){const L=JSON.parse(JSON.stringify(ME.savedLo||ME.loadouts));const sp=splitAp(ME.saved||ME.ap);ME.loadouts=L;ME.cur=(L.find(l=>l.id==ME.savedCur)||L[0]).id;ME.person=sp.p;ME.ap=joinAp(sp.p,(L.find(l=>l.id==ME.cur)||L[0]).ap);ME.name=ME.savedName||ME.name;syncSavedSnap()}
-function lookAdopt(){const sp=splitAp(ME.ap);ME.person=sp.p;const lo=ME.loadouts.find(l=>l.id==ME.cur);if(lo)lo.ap=sp.l;ME.saved=cleanAp(ME.ap);ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));syncSavedSnap()}
+function lookAdopt(){const sp=splitAp(ME.ap);ME.person=sp.p;const lo=ME.loadouts.find(l=>l.id==ME.cur);if(lo)lo.ap=sp.l;ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));syncSavedSnap()}
 /* the lobby and the join flow use these: one entry per loadout, and pick the one for the next match */
 function myLoadouts(){const sp=splitAp(ME.saved||ME.ap),L=ME.savedLo||ME.loadouts;return L.map(l=>({id:l.id,name:l.name,ap:joinAp(sp.p,l.ap)}))}
 function loadoutUse(id){const L=ME.savedLo||ME.loadouts,l=L.find(x=>x.id==id);if(!l)return false;const sp=splitAp(ME.saved||ME.ap);ME.loadouts=JSON.parse(JSON.stringify(L));ME.cur=id;ME.person=sp.p;ME.ap=joinAp(sp.p,l.ap);ME.saved=cleanAp(ME.ap);ME.savedCur=id;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));syncSavedSnap();saveAll();return true}

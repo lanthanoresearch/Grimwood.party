@@ -42,7 +42,7 @@ function meFrom(me) {
 /* the account's name, look and settings, when they are newer than this device's (or after switching accounts) */
 function adopt(me) {
   if (me.name) ME.name = limitText(me.name, NAME_MAX);
-  if (me.ap) ME.ap = cleanAp(me.ap);
+  if (me.ap) { ME.ap = cleanAp(me.ap); if (typeof lookAdopt == 'function') lookAdopt() }
   const mine = a => bindMine('kb', a) && bindsOf('kb', a)[0] || '', talk = mine('talk'), phone = mine('phone');   // as this device has them now
   if (me.set && typeof me.set == 'object') { for (const k of SET_ACC) if (typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys};
     /* saved by a device that still had one key for each action: moved over again (81-binds) */ if (!me.set.bv) { S.bv = 0; S.padk = me.set.padk; const v = me.set.vc || {}, free = t => Object.values(S.keys).includes(t) ? '' : t;

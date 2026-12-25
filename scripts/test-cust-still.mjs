@@ -2,6 +2,8 @@
 // section, on a computer, a phone upright and a phone sideways, at both text sizes and in feet and metres, this drags
 // each slider end to end and presses every choice, and fails if any row, card, line of text or button changes its
 // place or its size, or if the page's height or scroll place changes.
+// Also checks the loadout bar and Save flow: changes are drafts until Save, New adds a loadout, switching with unsaved
+// changes asks first, and Save persists the named loadouts.
 // Usage: node scripts/test-cust-still.mjs [outDir] [only=<part of a screen's name>] [tab=body,feats] [shots=0]
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -12,6 +14,7 @@ const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slic
 const out = resolve(process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-cust-still'); mkdirSync(out, {recursive: true});
 const SCREENS = [['computer', 1280, 720, 1], ['big-computer', 1920, 1080, 1], ['phone-up', 390, 844, 1], ['small-phone-up', 360, 640, 2], ['phone-side', 844, 390, 1], ['small-phone-side', 667, 375, 2]].filter(s => s[0].includes(arg('only', '')));
 const errs = [], bad = [];
+let fails = 0; const ok = (v, what) => { console.log(v ? '  ok  ' : '  FAIL', what); if (!v) { fails++; bad.push(what) } };
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files']});
 const p = await b.newPage({viewport: {width: 1280, height: 720}});
 p.on('pageerror', e => errs.push('pageerror: ' + e.message));
@@ -21,6 +24,28 @@ await p.waitForFunction(() => window.__E, null, {timeout: 0});
 await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
+/* ---------- loadout bar and Save: drafts, naming, adding, switching and saving ---------- */
+await E(`S.txt=1;S.units='imp';S.calm=1;accApply();dlgClose();if(!$('cust').hidden)closeCustNow();const a=cleanAp({}),sp=splitAp(a);ME.ap=a;ME.name='';ME.person=sp.p;ME.loadouts=[{id:'l1',name:'Loadout 1',ap:sp.l}];ME.cur='l1';lookSave();openCust('body');0`);
+ok(await E(`!!$('loBar')&&document.querySelectorAll('#loBar button[data-lo]').length==1&&$('loName').value=='Loadout 1'&&$('bCSave').disabled`), 'a saved player starts with one loadout and nothing to save');
+await E(`const n=$('loName');n.focus();n.value='Winter';n.dispatchEvent(new Event('input',{bubbles:true}));n.blur();0`);
+ok(await E(`document.querySelector('#loBar button[data-lo]').textContent=='Winter'&&!$('bCSave').disabled&&!JSON.parse(localStorage.getItem('gw_loadouts')).some(l=>l.name=='Winter')`), 'a new loadout name is a draft until Save');
+await E(`$('bCSave').click();0`);
+ok(await E(`JSON.parse(localStorage.getItem('gw_loadouts')).some(l=>l.name=='Winter')&&$('bCSave').disabled`), 'Save keeps the loadout name');
+await E(`$('loNew').click();0`);
+ok(await E(`ME.loadouts.length==2&&document.querySelectorAll('#loBar button[data-lo]').length==2&&!$('bCSave').disabled`), 'New adds a second loadout as a draft');
+await E(`$('bCSave').click();0`);
+ok(await E(`JSON.parse(localStorage.getItem('gw_loadouts')).length==2&&$('bCSave').disabled`), 'Save keeps the second loadout');
+await E(`document.querySelector('#loBar button[data-lo]').click();const v=(ME.ap.hat|0)==1?2:1;setAp({...ME.ap,hat:v});0`);
+await E(`document.querySelectorAll('#loBar button[data-lo]')[1].click();0`);
+ok(await E(`DLG.on&&$('dlgT').textContent=='Unsaved changes'&&ME.cur=='l1'`), 'switching loadout with unsaved changes asks first');
+await E(`[...$('dlgR').children].find(b=>b.textContent=='Cancel').click();0`);
+ok(await E(`!DLG.on&&ME.cur=='l1'&&lookDirty()`), 'Cancel stays on the draft');
+await E(`document.querySelectorAll('#loBar button[data-lo]')[1].click();0`);
+await E(`[...$('dlgR').children].find(b=>b.textContent=='Discard').click();0`);
+ok(await E(`!DLG.on&&ME.cur=='l2'&&!lookDirty()`), 'Discard throws the draft away and switches');
+/* one clean loadout again for the stillness runs */
+await E(`const a=cleanAp({}),sp=splitAp(a);ME.ap=a;ME.name='';ME.person=sp.p;ME.loadouts=[{id:'l1',name:'Loadout 1',ap:sp.l}];ME.cur='l1';lookSave();openCust('body');0`);
+
 /* runs in the page: where everything is, and what changed since */
 await E(`window.__still = {
   /* the parts whose job is to move: the filled bars, the mark of what a change did (between the name and the number,
@@ -61,6 +86,8 @@ await E(`window.__still = {
     /* the whole look at random, and back */
     for (let k = 0; k < 12; k++) { setAp(randAp()); custUI(); check('randomize') }
     custUndo(); check('undo');
+    /* Save turns the draft into the saved one and the button goes quiet, without moving anything */
+    const sv = $('bCSave'); if (sv && !sv.disabled) { sv.click(); check('press Save') }
     return {n, res};
   }};0`);
 for (const [name, w, h, txt] of SCREENS) {
@@ -78,10 +105,10 @@ for (const [name, w, h, txt] of SCREENS) {
         if (arg('shots', '1') != '0' && units == 'imp' && (t == 'body' || t == 'head' || t == 'held')) { await E(`G.ents=window.__me;setAp(cleanAp({}));tick(.05);G.ents=[];0`); await p.screenshot({path: `${out}/${name}-${t}.png`, timeout: 0}) }
       }
     }
-    await E(`closeCust();0`);
+    await E(`dlgCancel();if(!$('cust').hidden)closeCustNow();0`);
   }
 }
 await b.close();
 if (errs.length) { console.error([...new Set(errs)].join('\n')); process.exit(1) }
-if (bad.length) { console.error(bad.length + ' movements'); process.exit(1) }
+if (bad.length) { console.error(fails + ' failed checks, ' + bad.length + ' problems'); process.exit(1) }
 console.log('the page holds still');

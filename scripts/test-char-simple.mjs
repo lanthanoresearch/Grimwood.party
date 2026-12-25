@@ -2,9 +2,10 @@
 //   people:  every combination of answers to "Build a simple one", skips too, gives an allowed person with every point
 //            spent, whose stats lean the way that was asked; what was asked for is better than average in every one of them and
 //            comes first on the last screen; the same answers twice are not twins; the kit stays.
-//   ways:    in by the button and the More menu; out by Done, Wear it, Change details, Cancel, Back, Escape, the
-//            controller and touch. Cancel leaves the person, what is saved and Undo byte for byte; nothing is saved or
-//            sent while somebody is tried on; a newer look from the account wins; the button is lit up once ever; a double tap answers one question.
+//   ways:    in by the More menu (Quick build asks first); out by Done, Wear it, Change details, Cancel, Back, Escape, the
+//            controller and touch. Cancel leaves the person, what is saved and Undo byte for byte; Done is a draft until
+//            Save; nothing is saved or sent while somebody is tried on; a newer look from the account wins; no front Quick
+//            build button; a double tap answers one question.
 //   fit:     at five screens and both text sizes, on every screen of it: no text outside its box, nothing cut off, the
 //            pop-up only over the panel of sliders (the person and the stats stay clear), the page under it does not move.
 //   speed:   opening it and every answer take under 100 ms.
@@ -37,7 +38,7 @@ if (want('people')) {
   const r = await J(`(()=>{const bad=[],B=cleanAp({st:3,hp:2,pg:1,fg:1,so:2,bo:2});let n=0,twins=0;
     const S=ap=>{const s=qbStats(ap);return{tall:tallOf(ap),pow:s.speed.total,str:s.strength.total,tough:s.health.total,noise:s.noise.total,hear:s.hearing.total,seen:s.seen.total,heat:s.heat.total,guard:s.guard.total}};
     const say=(w,A)=>{if(bad.length<12)bad.push(w+' '+JSON.stringify(A))};
-    const legal=(ap,A)=>{n++;if(JSON.stringify(cleanAp(ap))!=JSON.stringify(ap))say('not a clean look',A);if(ptsUsed(ap)!=ptsOf(ap))say('points '+ptsUsed(ap)+' of '+ptsOf(ap),A);if(['st','hp','pg','so','bo','sg'].some(k=>ap[k]!=B[k])||ap.fg&&ap.fg!=B.fg)say('another kit',A);if(A.who!=null&&(ap.sx>.5)!=(A.who==0))say('another body',A)};
+    const legal=(ap,A)=>{n++;if(JSON.stringify(cleanAp(ap))!=JSON.stringify(ap))say('not a clean look',A);if(ptsUsed(ap)!=ptsOf(ap))say('points '+ptsUsed(ap)+' of '+ptsOf(ap),A);/* (sg is the helmet under Head since G-02, so Dressed for danger may put one on; st, hp, pg, so, bo and fg stay the kit) */ if(['st','hp','pg','so','bo'].some(k=>ap[k]!=B[k])||ap.fg&&ap.fg!=B.fg)say('another kit',A);if(A.who!=null&&(ap.sx>.5)!=(A.who==0))say('another body',A)};
     const V=[0,1,2,undefined];
     for(const who of[0,1,undefined])for(const tall of V)for(const pow of V)for(const grit of V)for(const wits of V)for(const dress of V){const A={who,tall,pow,grit,wits,dress};legal(qbPerson(A,n*31+7,n*17+3,B),A)}
     /* each question's three answers, everything else the same: the stat it is about goes up or down with them */
@@ -45,7 +46,7 @@ if (want('people')) {
     for(let who=0;who<2;who++)for(let i=0;i<243;i++)for(let k=0;k<3;k++){const A={who,tall:i%3,pow:floor(i/3)%3,grit:floor(i/9)%3,wits:floor(i/27)%3,dress:floor(i/81)%3},s=1000+i*13+k*7777;
       for(const[q,st,d]of UP){if(A[q])continue;const v=[0,1,2].map(a=>S(qbPerson({...A,[q]:a},s,s+1,B))[st]*d);/* (nobody asks to be louder: quiet only has to be about the quietest; that it is really quiet is checked below) */if(!(st=='noise'?v[0]<v[1]+1.5&&v[0]<v[2]+1.5:v[0]<v[1]&&v[1]<v[2]))say(q+' does not lead '+st+' '+v.map(x=>x.toFixed(2)),A)}
       if(!A.dress){const w=[0,1,2].map(a=>S(qbPerson({...A,dress:a},s,s+1,B)));/* (3: keeping the other promises can make the others a little thinner) */if(!(w[0].seen<w[1].seen+3&&w[0].seen<w[2].seen+3))say('sneaking is not the hardest to see',A);/* (someone fast wears a warm jacket, not the slow coat: much warmer than average, below, but others may wear one too) */if(A.pow&&!(w[1].heat<w[2].heat+3&&w[1].heat<w[0].heat+3))say('the cold is not the warmest dressed',A);if(!(w[2].guard>w[0].guard+20&&w[2].guard>w[1].guard+20))say('danger is not the best protected',A)}
-      const a=qbPerson(A,s,s+1,B),c=qbPerson(A,s+5,s+9,B);if(JSON.stringify(a)==JSON.stringify(c)||a.h==c.h&&a.b==c.b)twins++}
+      const a=qbPerson(A,s,s+1,B),c=qbPerson(A,s+5,s+9,B);/* (at the tallest and thinnest answers the body hits the limits, so two people there may share height and build; their faces and colours still differ) */if(JSON.stringify(a)==JSON.stringify(c))twins++}
     /* what was promised, for every height, dress and kit: the stat is better than an average person's, never listed as a weakness, and named first */
     let kept=0;for(let i=0;i<486*4;i++){const A={who:i%2,tall:floor(i/2)%3,pow:floor(i/6)%3,grit:floor(i/18)%3,wits:floor(i/54)%3,dress:floor(i/162)%3},K=cleanAp({st:i%8,sg:i%3}),ap=qbPerson(A,i*31+7,i*17+3,K),as=qbAsked(A),T=qbTraits(ap,as),up=T.up.map(x=>x.k),dn=T.down.map(x=>x.k),P=qbStats(ap),Z=qbAvg(ap),V=qbStats(BASE_AP);
       for(const k of as){kept++;if(!(qbBetter(P,Z,k)>=.025))say(k+' is '+P[k].total.toFixed(1)+', average '+Z[k].total.toFixed(1),A);/* (the list counts from the same person as the marks in Your stats: a fast woman may be no faster than he is, and then it is left out) */if(dn.includes(k)||qbBetter(P,V,k)/QB_BIG[k]>.2&&!up.slice(0,as.length).includes(k))say(k+' is not named first',A)}
@@ -62,16 +63,16 @@ if (want('people')) {
 
 if (want('ways')) {
   console.log('ways');
-  const snap = `[JSON.stringify(ME.ap),JSON.stringify(CUST.want),CUST.undo.length,localStorage.getItem('gw_ap'),localStorage.getItem('gw_apw'),localStorage.getItem('gw_at'),JSON.stringify(menuChar().ap),menuChar().ap===ME.ap]`;
+  const snap = `[JSON.stringify(ME.ap),JSON.stringify(CUST.want),CUST.undo.length,localStorage.getItem('gw_ap'),localStorage.getItem('gw_apw'),localStorage.getItem('gw_at'),JSON.stringify(menuChar().ap),menuChar().ap===ME.ap,localStorage.getItem('gw_loadouts'),localStorage.getItem('gw_loadout')]`;
   /* start: somebody with a point taken back and something to undo, saved */
-  const fresh = () => E(`dlgClose();if(MENU.mode=='cust')closeCust();setDev('kb',1);ME.ap=cleanAp({sp:5,str:5,ey:2,tg:0,sta:0,ft:0,ol:1,f:2,st:4});menuSync();openCust('body');setAp({...ME.ap,h:1.173});setAp({...ME.ap,hat:2});saveAll();MENU.swap=null;menuEquip(menuChar(),ME.ap.st,true);__fin();0`);
-  const open = () => p.locator('.qbb').click(), closed = `!DLG.on&&!QB.on&&!QB.ap&&!document.querySelector('.cpanel').inert&&$('dlg').hidden&&!$('dlg').classList.contains('qbw')`;
+  const fresh = () => E(`dlgClose();if(!$('cust').hidden)closeCustNow();setDev('kb',1);const a=cleanAp({sp:5,str:5,ey:2,tg:0,sta:0,ft:0,ol:1,f:2,st:4}),sp=splitAp(a);ME.ap=a;ME.person=sp.p;ME.loadouts=[{id:'l1',name:'Loadout 1',ap:sp.l}];ME.cur='l1';lookSave();lookAdopt();openCust('body');setAp({...ME.ap,h:1.173});setAp({...ME.ap,hat:2});saveDraft();MENU.swap=null;menuEquip(menuChar(),ME.ap.st,true);__fin();0`);
+  const open = async () => { await p.locator('#bMore').click(); await p.locator('#bDice').click(); await p.locator('#dlgR .big').click(); await p.waitForTimeout(45) }, closed = `!DLG.on&&!QB.on&&!QB.ap&&!document.querySelector('.cpanel').inert&&$('dlg').hidden&&!$('dlg').classList.contains('qbw')`;
   const same = async (S, what) => { const N = await J(snap); ok(await E(closed) && JSON.stringify(N) == JSON.stringify(S), what + ': closed, and exactly who it was' + (JSON.stringify(N) == JSON.stringify(S) ? '' : '\n' + S + '\n' + N)) };
 
   await fresh(); let S = await J(snap);
   ok(await E(`!document.querySelector('#cbody .ready')&&!document.querySelector('#cbody .dice')`), 'no ready-made people and no dice on the page');
   await open(); ok(await T() == 'Quick build', 'the button opens it'); ok(await E(`document.activeElement.textContent=='Build a simple one'`), 'and keys start on the first way');
-  await p.locator('.qbx').click(); await same(S, 'Cancel at once (it never has to wait)'); ok(await E(`document.activeElement==QB.btn`), 'the focus is back on the button');
+  await p.locator('.qbx').click(); await same(S, 'Cancel at once (it never has to wait)'); ok(await E(`document.activeElement==$('bMore')`), 'the focus is back on the More button');
   /* the guided way, half way, then Cancel */
   await open(); await card(0); ok(await T() == 'Who?', 'Build a simple one asks who'); await card(1);
   await card(2); await card(0);
@@ -93,30 +94,35 @@ if (want('ways')) {
   await open(); await card(0); await card(0); await p.waitForTimeout(400); const back = async () => { await p.waitForFunction(() => window.__E('NAV.on&&!NAV.self')); await p.evaluate(() => history.back()); await p.waitForTimeout(500) };
   await back(); ok(await T() == 'Who?', 'Back: one question back'); await back(); ok(await T() == 'Quick build', 'Back: the two ways'); await back(); await same(S, 'Back out of it'); ok(await E(`!$('cust').hidden`), 'the character screen is still there after Back');
   /* the controller */
-  await E(`window.__pad={id:'Test pad (STANDARD GAMEPAD)',index:0,connected:true,mapping:'standard',timestamp:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[__pad];window.__press=i=>{for(const v of[1,0]){__pad.buttons[i].pressed=!!v;__pad.buttons[i].value=v;for(let k=0;k<3;k++){padPoll(.05);custPadTick(.05)}}};QB.btn.focus();__press(0);0`);
-  ok(await T() == 'Quick build', 'controller: A opens it'); await p.waitForTimeout(80); await E(`QB.t=-1e4;__press(0);QB.t=-1e4;__press(15);__press(0);0`); ok(await T() == 'How tall?' && await E(`QB.A.who==1`), 'A and the D-pad answer');
+  await E(`window.__pad={id:'Test pad (STANDARD GAMEPAD)',index:0,connected:true,mapping:'standard',timestamp:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[__pad];window.__press=i=>{for(const v of[1,0]){__pad.buttons[i].pressed=!!v;__pad.buttons[i].value=v;for(let k=0;k<3;k++){padPoll(.05);custPadTick(.05)}}};custMore(true);0`); await p.waitForTimeout(60); await E(`$('bDice').focus();0`);
+  await E(`__press(0);0`); await p.waitForTimeout(70); ok(await T() == 'Open Quick build?', 'controller: A asks before Quick build'); await E(`__press(0);0`); await p.waitForTimeout(60); ok(await T() == 'Quick build', 'controller: A opens it'); await p.waitForTimeout(80); await E(`QB.t=-1e4;__press(0);QB.t=-1e4;__press(15);__press(0);0`); ok(await T() == 'How tall?' && await E(`QB.A.who==1`), 'A and the D-pad answer');
   await E(`__press(5);0`); ok(await E(`CUST.tab`) == 'body' && await T() == 'How tall?', 'the bumpers leave the page under it alone');
   await E(`__press(1);__press(1);0`); ok(await T() == 'Quick build', 'B goes back'); await E(`__press(1);0`); await same(S, 'B out of it'); ok(await E(`!$('cust').hidden`), 'B does not close the character screen as well');
   await E(`delete navigator.getGamepads;setDev('kb',1);0`);
   /* keeping it */
   await open(); await card(1); ok(await E(`document.querySelector('.qbf .big').disabled`), 'Done waits until there is something to keep'); await card(1); const t = await E(`JSON.stringify(QB.ap)`); await press('.qbf .big');
-  ok(await E(closed) && await E(`JSON.stringify(ME.ap)`) == t && await E(`JSON.stringify(cleanAp(JSON.parse(localStorage.getItem('gw_ap'))))`) == t && await E(`picksOf(menuChar().ap)===ME.ap`), 'Done keeps exactly the one that was shown, and saves it');
+  ok(await E(closed) && await E(`JSON.stringify(ME.ap)`) == t && await E(`picksOf(menuChar().ap)===ME.ap`), 'Done keeps exactly the one that was shown, as a draft');
+  ok(await E(`lookDirty()&&!$('bCSave').disabled&&localStorage.getItem('gw_ap')`) == S[3], 'and nothing is saved until Save');
+  await press('#bCSave');
+  ok(await E(`!lookDirty()&&JSON.stringify(cleanAp(JSON.parse(localStorage.getItem('gw_ap'))))`) && await E(`JSON.stringify(cleanAp(JSON.parse(localStorage.getItem('gw_ap'))))`) == t && await E(`$('bCSave').disabled`), 'Save writes it to the account store');
   ok(await E(`CUST.undo.length`) == S[2] + 1, 'as one change'); await E(`custUndo();0`); ok(await E(`JSON.stringify(ME.ap)`) == S[0], 'that Undo takes back');
-  await fresh(); await E(`document.querySelector('#ctabs [data-v=face]').click();0`); await p.locator('#bMore').click(); await p.locator('#bDice').click(); ok(await T() == 'Quick build', 'in from the More menu, on any tab');
+  await fresh(); await E(`document.querySelector('#ctabs [data-v=face]').click();0`); await p.locator('#bMore').click(); await p.locator('#bDice').click(); ok(await T() == 'Open Quick build?', 'the More menu asks before Quick build'); await p.locator('#dlgR .big').click(); await p.waitForTimeout(45); ok(await T() == 'Quick build', 'in from the More menu, on any tab');
   await card(0); for (const i of [0, 0, 2, 2, 2]) await card(i); await press('.qbf .txt'); ok(await T() == 'Your person', 'six answers, the last one skipped, and there is your person');
   { const a = await J(`QB.ap`); await press('.qbm .sm'); const c = await J(`QB.ap`); ok(['h', 'b', 'wi', 'sp', 'str', 'ey', 'tg', 'sta', 'ft', 'sx'].every(k => a[k] == c[k]) && JSON.stringify(a) != JSON.stringify(c), 'New look: another face, the same body and feats') }
   { const a = await E(`JSON.stringify(QB.ap)`); await press('.qbf .sm'); ok(await E(closed) && await E(`JSON.stringify(ME.ap)`) == a && await E(`CUST.tab=='body'&&document.activeElement.type=='range'&&$('cbody').scrollTop==0`), 'Change details: straight to the sliders with this person') }
-  await open(); await card(0); for (let i = 0; i < 6; i++) await card(0); { const a = await E(`JSON.stringify(QB.ap)`); await press('.qbf .big'); ok(await E(closed) && await E(`JSON.stringify(ME.ap)`) == a && await E(`$('cust').hidden&&!$('mHome').hidden`), 'Wear it: that is you, back at the main menu') }
+  await open(); await card(0); for (let i = 0; i < 6; i++) await card(0); { const a = await E(`JSON.stringify(QB.ap)`); await press('.qbf .big'); ok(await T() == 'Save your changes?' && await E(`!$('cust').hidden`), 'Wear it asks before it leaves with unsaved changes'); await p.locator('#dlgR .big').click(); ok(await E(closed) && await E(`JSON.stringify(ME.ap)`) == a && await E(`!lookDirty()&&$('cust').hidden&&!$('mHome').hidden`), 'Save: that is you, saved, back at the main menu') }
   /* from outside */
   await fresh(); await open(); await card(1); await card(1); await E(`adopt({name:'Ann',ap:{sp:0,str:0,ey:2,tg:5,sta:5,ft:0,sk:4},at:Date.now()+1e6});0`);
   ok(await T() == 'Quick build' && await E(`!QB.ap&&ME.ap.tg==5&&picksOf(menuChar().ap)===ME.ap`), 'a newer look from the account wins over the one being tried on');
   await E(`show('');0`); await p.waitForTimeout(300); ok(await E(closed), 'when the menu goes away under it, it goes too');
-  /* offered once: a device that has never been here */
-  await E(`localStorage.clear();0`); await p.reload();   await E(`localStorage.clear();0`); await p.reload(); await load(); await E(`openCust();__fin();0`); ok(await E(`QB.btn.classList.contains('first')&&/Start here/.test(QB.btn.textContent)`), 'the first time, with the person the game rolled: the button is lit up and says so');
-  ok(await E(`(()=>{const b=QB.btn.getBoundingClientRect();return[...document.querySelectorAll('.cf.sl')].slice(0,3).every(e=>{const r=e.getBoundingClientRect(),q=e.querySelector('input').getBoundingClientRect();return r.top>=b.bottom-1&&document.elementFromPoint(q.left+q.width*.3,q.top+q.height/2)==e.querySelector('input')})&&QB.btn.scrollWidth<=QB.btn.clientWidth})()`), 'and all three sliders are in the clear');
-  await p.locator('.qbb').click(); await card(0); ok(await T() == 'Who?' && await E(`!QB.btn.classList.contains('first')`), 'pressed: back to a plain button'); await E(`dlgCancel();dlgCancel();closeCust();openCust();0`); const plain = `!QB.btn.classList.contains('first')&&!QB.first`; ok(await E(plain), 'never again'); await load(); await E(`openCust();0`); ok(await E(plain), 'not after a reload either');
+  /* no front button: Quick build is only in the three-dot menu, with one saved loadout and Save */
+  await E(`localStorage.clear();0`); await p.reload();   await E(`localStorage.clear();0`); await p.reload(); await load(); await E(`openCust();__fin();0`);
+  ok(await E(`!document.querySelector('.qbb')&&!QB.btn`), 'Quick build is not a button on the Body page');
+  ok(await E(`$('loBar')&&document.querySelectorAll('#loBar button[data-lo]').length==1&&$('bCSave').disabled`), 'a new player starts with one saved loadout and nothing to save');
+  await open(); ok(await T() == 'Quick build' && await E(`!!QB.on`), 'Quick build opens from the three-dot menu after the question');
+  await E(`dlgCancel();closeCust();openCust();0`); ok(await E(`!QB.on&&!CUST.more`), 'closed: the menu is closed too');
   /* a double click, for real: with nothing waited for */
-  await p.locator('.qbb').click(); await waited(); const mid = await p.locator('.qbc').nth(0).boundingBox(); await p.mouse.dblclick(mid.x + mid.width * .7, mid.y + mid.height * .6); ok(await T() == 'Who?' && await E(`QB.step==0`), 'a double click on the first way stops at the first question');
+  await open(); await waited(); const mid = await p.locator('.qbc').nth(0).boundingBox(); await p.mouse.dblclick(mid.x + mid.width * .7, mid.y + mid.height * .6); ok(await T() == 'Who?' && await E(`QB.step==0`), 'a double click on the first way stops at the first question');
   await p.waitForTimeout(500); const man = await p.locator('.qbc').nth(1).boundingBox(); await p.mouse.dblclick(man.x + man.width / 2, man.y + man.height * .6); ok(await T() == 'How tall?' && await E(`JSON.stringify(QB.A)=='{"who":1}'`), 'a double click answers one question');
   await p.waitForTimeout(350); await p.locator('.qbc').nth(2).click(); ok(await T() == 'Fast or strong?', 'and a moment later the next one can be answered'); await E(`dlgClose();closeCust();0`);
 }
@@ -165,12 +171,12 @@ if (want('speed')) {
 if (want('ways')) {
   console.log('touch');
   await p.close(); const q = await page({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true, deviceScaleFactor: 1});
-  await q.E(`ME.ap=cleanAp({ol:1});menuSync();openCust('body');__fin();0`); const was = await q.E(`JSON.stringify(ME.ap)`), tap = async s => { await q.E('QB.t=-1e4;0'); await q.p.locator(s).tap(); await q.E('__fin();0') }, TT = () => q.E(`DLG.on?$('dlgT').textContent:''`);
-  await tap('.qbb'); await tap('.qbc >> nth=0'); await tap('.qbc >> nth=0'); await tap('.qbc >> nth=2'); ok(await TT() == 'Fast or strong?', 'touch: taps go through the questions');
+  await q.E(`ME.ap=cleanAp({ol:1});menuSync();openCust('body');__fin();0`); const was = await q.E(`JSON.stringify(ME.ap)`), tap = async s => { await q.E('QB.t=-1e4;0'); await q.p.locator(s).tap(); await q.E('__fin();0') }, tapQB = async () => { await tap('#bMore'); await tap('#bDice'); await tap('#dlgR .big') }, TT = () => q.E(`DLG.on?$('dlgT').textContent:''`);
+  await tapQB(); await tap('.qbc >> nth=0'); await tap('.qbc >> nth=0'); await tap('.qbc >> nth=2'); ok(await TT() == 'Fast or strong?', 'touch: taps go through the questions');
   await q.p.touchscreen.tap(195, 330); ok(await TT() == 'Fast or strong?', 'touching the person does not close it'); await q.p.touchscreen.tap(3, 640); ok(await TT() == 'Fast or strong?', 'nor does a slip beside it');
-  await tap('.qbx'); ok(await TT() == '' && await q.E(`JSON.stringify(ME.ap)`) == was, 'touch: Cancel'); await tap('.qbb'); await q.p.touchscreen.tap(3, 640); ok(await TT() == '', 'before anything is chosen, a tap beside it closes it');
+  await tap('.qbx'); ok(await TT() == '' && await q.E(`JSON.stringify(ME.ap)`) == was, 'touch: Cancel'); await tapQB(); await q.p.touchscreen.tap(3, 640); ok(await TT() == '', 'before anything is chosen, a tap beside it closes it');
   /* a double tap: two quick touches in the same place */
-  await tap('.qbb'); await tap('.qbc >> nth=0'); await q.p.waitForTimeout(400); const m = await q.p.locator('.qbc').nth(1).boundingBox(), X = m.x + m.width / 2, Y = m.y + m.height * .6; 
+  await tapQB(); await tap('.qbc >> nth=0'); await q.p.waitForTimeout(400); const m = await q.p.locator('.qbc').nth(1).boundingBox(), X = m.x + m.width / 2, Y = m.y + m.height * .6; 
   /* (a busy machine can take longer over the second touch than a finger does: then it is not a double tap, and it is tried again) */
   let gap = 1e9; await q.E(`window.__tt=[];addEventListener('click',e=>__tt.push(e.timeStamp),true);0`);
   for (let i = 0; i < 12 && gap > 250; i++) { await q.E(`QB.step=0;QB.A={};qbDraw();QB.t=-1e4;__tt.length=0;0`); await Promise.all([q.p.touchscreen.tap(X, Y), q.p.touchscreen.tap(X, Y)]); gap = await q.E(`__tt.length>1?__tt[1]-__tt[0]:1e9`) }

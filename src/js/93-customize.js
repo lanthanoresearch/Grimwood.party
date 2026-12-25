@@ -96,8 +96,17 @@ function updateSaveBtn() {
   const b = $('bCSave'); if (!b) return; const d = lookDirty();
   b.disabled = !d; b.classList.toggle('on', d); b.setAttribute('aria-label', d ? 'Save changes' : 'No unsaved changes');
 }
+let LO_BAR_KEY = '';
 function buildLoadouts() {
-  ensureCabUI(); const bar = $('loBar'); if (!bar) return; bar.textContent = '';
+  ensureCabUI(); const bar = $('loBar'); if (!bar) return;
+  const key = JSON.stringify([ME.cur, ME.loadouts.map(l => [l.id, l.name])]);
+  const had = $('loName');
+  if (key == LO_BAR_KEY && had && bar.contains(had)) {
+    const l = ME.loadouts.find(x => x.id == ME.cur);
+    if (document.activeElement != had) had.value = l ? l.name : '';
+    updateSaveBtn(); return;
+  }
+  LO_BAR_KEY = key; bar.textContent = '';
   const lab = el('span', null, 'Loadout'); lab.style.cssText = 'font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7';
   bar.append(lab);
   for (const l of ME.loadouts) {
@@ -306,7 +315,7 @@ function custAsk(k) {
 $('bUndo').onclick = () => { custUndo(); $('bUndo').disabled = !CUST.undo.length; if (!CUST.undo.length) custMore(false) };
 $('bReset').onclick = () => custAsk('reset');
 $('bRand').onclick = () => custAsk('rand');
-$('bDice').onclick = () => { custMore(false); dlgOpen({ title: 'Open Quick build?', text: 'Quick build can replace your saved person and loadout when you press Save. Your current person is kept until then.', buttons: [['Cancel', 'txt'], ['Open', 'big', () => qbOpen()]] }) };   // Quick build: whole people (93d)
+$('bDice').onclick = () => { custMore(false); dlgOpen({ title: 'Open Quick build?', text: 'Quick build can replace your saved person and loadout when you press Save. Your current person is kept until then.', buttons: [['Cancel', 'txt'], ['Open', 'big', () => { qbOpen(); return false }]] }) };   // Quick build: whole people (93d)
 $('bMore').onclick = e => { e.stopPropagation(); custMore() };
 addEventListener('pointerdown', e => { if (CUST.more && !e.target.closest('#cMore,#bMore')) custMore(false) }, true);
 

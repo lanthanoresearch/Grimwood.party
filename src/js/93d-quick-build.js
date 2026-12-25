@@ -67,6 +67,7 @@ function qbMake(A, s, sx, dice, off, look, base) {
   const f = Object.fromEntries(FEAT.map(q => [q[0], featMid(q[0])])), up = [], down = [], r = dice(5), more = () => r() < .5 ? 3 : 2;
   if (pw < 0) { f.sp += 3; f.sta++; f.str = 0; up.push('sp'); down.push('str') }
   if (pw > 0) { f.str += more() + s.x.str; f.sp = 0; up.push('str'); down.push('sp') }
+  else if (A.pow === 1) { f.str += 1; f.sp += 1 }   // Both: a fair share of fast and strong
   if (gr < 0) { f.ft++; f.ey++; f.tg = 0; down.push('tg') }
   if (gr > 0) { f.tg += more() + s.x.tg; f.ft--; up.push('tg') }
   if (wi > 0) f.ey++; if (wi < 0) f.sta++;
@@ -78,8 +79,9 @@ function qbMake(A, s, sx, dice, off, look, base) {
   while (sum() < max) f[least(free)]++;
   Object.assign(o, f, qbLook(sx, A.dress, look));
   if (s.sh) o.sh = 1;
-  if (A.dress == 1 && pw < 0) o.ol = 3;                 // a warm jacket, which does not slow you as the long coat does
+  if (A.dress == 1 && pw < 0 && !s.bare) o.ol = 3;      // a warm jacket, which does not slow you as the long coat does
   else if (s.bare && o.ol == 3) o.ol = 0;
+  if (A.dress == 2 && A.pow === 0 && !s.bare) o.ol = 3;  // fast and protected: a lighter jacket, still with the helmet
   /* it dresses you: goggles would keep a mask or a hat with a brim off. A helmet stays on, over whatever is on the face */
   if (NOT_WITH.some(r => r.by == 'fg' && clash(r, o))) o.fg = 0;
   return cleanAp(o);
@@ -93,7 +95,7 @@ function qbLook(sx, dress, look) {
   const col = {c1: of(0, any(CLOTH.length)), pc: of(1, any(TROU.length)), tc: of(2, any(CLOTH.length)), bc: of(3, any(CLOTH.length)), oc: of(4, [0, 1, 2, 3, 4, 5, 6])};
   const wear = dress == 0 ? {c1: of(0, [1, 3, 11]), pc: of(1, [2, 4, 7]), tc: of(2, [1, 3, 11]), bc: of(3, [1, 3, 11]), top: 3, ol: of(5, [3, 3, 0]), hat: of(6, [3, 3, 1]), f: of(7, [0, 1, 4]), sc: 0, sh: 1, gl: 0}
     : dress == 1 ? {top: of(5, [1, 2]), ol: 5, hat: of(6, [5, 5, 1]), f: of(7, [0, 0, 1]), sc: 1, sh: of(5, [0, 2]), gl: 2}
-    : dress == 2 ? {top: 0, ol: 3, hat: 6, f: of(6, [2, 2, 3]), sc: 0, sh: 2, gl: 1}
+    : dress == 2 ? {top: 0, ol: 5, hat: 0, sg: 2, f: 2, sc: 0, sh: 1, gl: 1}
     : {top: of(5, any(APN.top.length)), ol: 0, hat: of(6, [0, 0, 0, 1, 2, 8]), f: of(7, [0, 0, 0, 5]), sc: 0, sh: of(5, [0, 2]), gl: 0};
   return {...o, ...col, ...wear};
 }
@@ -195,6 +197,7 @@ function qbOpen(way = '') {
   const w = $('dlg'); w.classList.add('qbw'); qbPlace(); document.querySelector('#cust .cpanel').inert = true;
   MENU.spinT = 0; qbDraw(true);
   if (!dlgOpen({title: qbTitle(), body: QB.box, buttons: [], cls: 'quick', focus: DEV == 'touch' ? null : qbFirst(), back: qbBack, outside: () => { if (!QB.ap && !QB.way) dlgCancel() }, closed: qbClosed})) qbClosed();
+  else if (DLG.on && $('bMore')) DLG.on.focus = $('bMore');   // (Cancel goes back to the menu button that opened it)
 }
 const qbSeeds = () => { QB.seed = floor(random() * 1e9); QB.look = floor(random() * 1e9) };
 /* closed by anything but Done or Wear it: your own person again */
@@ -204,6 +207,12 @@ function qbClosed() {
   $('dlg').classList.remove('qbw'); document.querySelector('#cust .cpanel').inert = false;
   MENU.view = MENU.mode == 'cust' ? TAB_CAM[CUST.tab] : 'home'; QB.box = null;
 }
+/* if the menu goes away under Quick build or the character screen, both go with it */
+if (typeof MutationObserver != 'undefined') new MutationObserver(() => {
+  if (!$('menu').hidden) return;
+  if (QB.on && typeof DLG != 'undefined' && DLG.on) dlgClose();
+  if (!$('cust').hidden) closeCustNow();
+}).observe($('menu'), {attributes: true, attributeFilter: ['hidden']});
 /* Done: the one tried on is yours, as one change that Undo takes back */
 function qbKeep() {
   const ap = QB.ap; QB.ap = null;
@@ -230,7 +239,7 @@ function qbBack() {
 /* your look changed from outside while this was open (signing in, a newer one from the server): start again from that one */
 function qbSync() {
   if (!QB.on) return;
-  if (ME.ap !== QB.base) { QB.base = ME.ap; QB.ap = null; QB.way = ''; QB.A = {}; qbDraw(); statsUI() }
+  if (ME.ap !== QB.base) { QB.base = ME.ap; QB.ap = null; QB.way = ''; QB.A = {}; qbDraw(); showAp(); statsUI() }
   else if (QB.ap) { const ap = QB.ap; QB.ap = null; qbTry(ap) }
 }
 /* over the panel of sliders, wherever that is (at the side, or a sheet at the foot of an upright phone); if the character
