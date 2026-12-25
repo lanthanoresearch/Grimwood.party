@@ -197,7 +197,11 @@ void main(){
  vec4 w=vec4(1.-max(wm,wd),wm,wd*(1.-wm*.6),0.);w*=(1.-wr);w.w=wr;vec4 h=vec4(n0.b,n1.b,n2.b,n3.b)+w*1.4;float m=max(max(h.x,h.y),max(h.z,h.w))-.28;w=max(h-m,0.)*step(.01,w);w/=dot(w,vec4(1));
  vec3 A=l0.rgb*l0.rgb*w.x+l1.rgb*l1.rgb*w.y+l2.rgb*l2.rgb*w.z+l3.rgb*l3.rgb*w.w;vec4 n=n0*w.x+n1*w.y+n2*w.z+n3*w.w;A*=(.5+.75*a.b)*mix(1.,.5,smoothstep(.7,.4,G.y));{float gr=dot(A,vec3(.35,.45,.2));A=mix(vec3(gr),A,.68)*.8;}vec3 t=vec3(n.xy*2.-1.,0.)*mix(1.25,.5,smoothstep(8.,60.,D));vec3 N=normalize(G+vec3(t.x,0.,t.y)*.95);float R=.88,sp=.045;float ao=n.a;
  float wet=smoothstep(.58,.7,a.b*.7+b.r*.35);R=mix(R,.5,wet*.6);A*=mix(1.,.72,wet);
- if(uFld.z>0.)fldPaint(p,G,b,l2.rgb*l2.rgb,l1.rgb*l1.rgb,l0.rgb*l0.rgb*vec3(2.3,1.9,1.05),wr,A,N,R);/* ploughed, sown, cut (20b) */
+ if(
+#ifdef WINTER
+  sK<1.&&
+#endif
+  uFld.z>0.)fldPaint(p,G,b,l2.rgb*l2.rgb,l1.rgb*l1.rgb,l0.rgb*l0.rgb*vec3(2.3,1.9,1.05),wr,A,N,R);/* ploughed, sown, cut (20b) */
  /* trails, the road and creek banks from the world mask */
  float low=0.;/* trodden ground: water stands there */
  {vec4 mk=texture(uMk,vP.xz/uMW+.5);float tr=smoothstep(.2,.75,mk.r+(b.r-.5)*.35)*(1.-wr),rd=smoothstep(.2,.7,mk.b+(b.g-.5)*.3)*(1.-wr),wv=min(mk.g*2.,1.),bd=clamp(mk.g*2.-1.,0.,1.),wt=smoothstep(.1,.8,wv+(b.b-.5)*.3);
@@ -211,7 +215,11 @@ void main(){
   low=max(tr,rd);A=mix(A,dg.rgb*dg.rgb*vec3(1.25,1.15,1.05)*(.8+.4*b.r),tr*.85);A=mix(A,gv.rgb*gv.rgb*.85,rd);N=normalize(mix(N,normalize(G+vec3(gn.x*2.-1.,0.,gn.y*2.-1.)*.8),rd));R=mix(R,.8,max(tr,rd));ao=mix(ao,gn.a,rd);
   /* river beds and gravel bars (mask G above .5: 35-rivers) */float gk=smoothstep(.15,.55,bd+(b.g-.5)*.45+(gn.b-.5)*.3)*(1.-wr);A=mix(A,gv.rgb*gv.rgb*vec3(.95,.9,.82)*(.75+.5*a.r),gk);N=normalize(mix(N,normalize(G+vec3(gn.x*2.-1.,0.,gn.y*2.-1.)),gk));ao=mix(ao,gn.a,gk);
   A*=mix(1.,.5,wt);R=mix(R,.22,wt);sp=mix(sp,.2,wt);}
- if(uRimA.y>0.){vec3 q,M=G;float oa=1.;q=rimRock(p,G,oa,M);float k=smoothstep(.12,.75,rs+(h.x-h.w)*.18-.1*step(rs,.01));A=mix(A,q,k);N=normalize(mix(N,M,k));ao=mix(ao,oa,k);R=mix(R,.9,k);sp=mix(sp,.045,k);}
+ if(
+#ifdef WINTER
+  sK<1.&&
+#endif
+  uRimA.y>0.){vec3 q,M=G;float oa=1.;q=rimRock(p,G,oa,M);float k=smoothstep(.12,.75,rs+(h.x-h.w)*.18-.1*step(rs,.01));A=mix(A,q,k);N=normalize(mix(N,M,k));ao=mix(ao,oa,k);R=mix(R,.9,k);sp=mix(sp,.045,k);}
 
 #ifdef WINTER
  float sc=snowGround(sK,tkS,tgS,qS,pS,G,D,wr,low,a,b,A,N,R,sp,ao);

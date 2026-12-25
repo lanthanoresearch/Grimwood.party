@@ -50,9 +50,9 @@ vec4 tkAt(vec2 p){vec4 t=texture(uTk,(p-uTw.xy)/uTw.z+.5);return vec4(t.g*.028*(
 float snowCover(inout vec2 p,vec3 G,float D,vec3 b,out vec4 tk,out vec2 tg,out float q){
  tk=vec4(0);tg=vec2(0);
  if(uTw.w>.5){vec2 w=abs(p-uTw.xy)/uTw.z;float e=uTv.w*1.2,nr=smoothstep(.49,.44,max(w.x,w.y));
-  if(nr>0.){tk=tkAt(p);if(tk.w>0.||tk.y>0.){/* you look down into it: the far wall shows sooner than the near one */vec3 V=(vP-uCam)/max(D,.01);p+=V.xz/max(-V.y,.35)*tk.y*.55;tk=max(tkAt(p),tk*vec4(0,.35,.5,.3));}
+  vec4 f=texture(uTf,(p-uTv.xy)/uTv.z+.5);if(nr>0.&&f.g>0.){tk=tkAt(p);if(tk.w>0.||tk.y>0.){/* you look down into it: the far wall shows sooner than the near one */vec3 V=(vP-uCam)/max(D,.01);p+=V.xz/max(-V.y,.35)*tk.y*.55;tk=max(tkAt(p),tk*vec4(0,.35,.5,.3));}
    vec4 a_=tkAt(p+vec2(e,0.)),b_=tkAt(p+vec2(0.,e));tg=clamp(vec2(tk.x-a_.x,tk.x-b_.x)/e,-1.9,1.9)*nr;tk*=nr;}
-  vec2 v=abs(p-uTv.xy)/uTv.z;if(nr<1.&&max(v.x,v.y)<.49){vec4 f=texture(uTf,(p-uTv.xy)/uTv.z+.5);float s=(.55+.9*texture(uNo,p*1.3).g)*(1.-nr);tk=max(tk,vec4(0.,f.r*.16,f.b*.8,f.a*.55)*s);tg+=(texture(uNo,p*.9).rg-.5)*f.a*1.3*(1.-nr);}}
+  vec2 v=abs(p-uTv.xy)/uTv.z;if(nr<1.&&f.g>0.&&max(v.x,v.y)<.49){float s=(.55+.9*texture(uNo,p*1.3).g)*(1.-nr);tk=max(tk,vec4(0.,f.r*.16,f.b*.8,f.a*.55)*s);tg+=(texture(uNo,p*.9).rg-.5)*f.a*1.3*(1.-nr);}}
  q=texture(uNo,p*.83).g*.5+texture(uNo,p*2.9).r*.32+b.r*.18;float d=vSn-(q-.36)*.085-tk.y*.96;
  float k=smoothstep(.008,.042,d)*smoothstep(.60,.80,G.y+(b.b-.5)*.22)*(1.-wxRoof(vP,.02));return k>.995?1.:k;}
 float snowGround(float k,vec4 tk,vec2 tg,float q,vec2 p,vec3 G,float D,float wr,float low,vec3 a,vec3 b,inout vec3 A,inout vec3 N,inout float R,inout float sp,inout float ao){
@@ -60,12 +60,12 @@ float snowGround(float k,vec4 tk,vec2 tg,float q,vec2 p,vec3 G,float D,float wr,
  if(k<=0.)return 0.;
  vec3 S=snowC(vP);
  /* its skin: soft lumps, and in the open small waves across the wind */
- vec2 t=(texture(uNo,p*.29).rg-.5)*.55+(texture(uNo,p*1.07).gb-.5)*.34;float f=smoothstep(60.,8.,D),o=smoothstep(.07,.14,vSn);
+ vec3 n1=texture(uNo,p*.29).rgb,n2=texture(uNo,p*1.07).rgb;vec2 t=(n1.rg-.5)*.55+(n2.gb-.5)*.34;float f=smoothstep(60.,8.,D),o=smoothstep(.07,.14,vSn);
  float w=dot(p,uSnD)*4.2+(a.g+b.g)*7.;t+=uSnD*cos(w)*.13*o*f*smoothstep(.45,.6,a.b);
- S*=.87+.25*smoothstep(.30,.70,texture(uNo,p*.41).g*.6+texture(uNo,p*1.6).b*.4);vec3 M=normalize(G+vec3(t.x,0.,t.y)*mix(.45,1.35,f));
+ S*=.87+.25*smoothstep(.30,.70,n1.b*.6+n2.r*.4);vec3 M=normalize(G+vec3(t.x,0.,t.y)*mix(.45,1.35,f));
  /* trodden and dirty where people walked, needles and bark fallen on it under the trees */
  S=mix(S,vec3(.135,.115,.095)*(.7+.6*b.g),low*.62*smoothstep(.62,.38,q));
- if(D<26.)S*=1.-.62*smoothstep(.66,.74,texture(uNo,p*4.3).b*.6+texture(uNo,p*1.3).r*.4)*smoothstep(1.,.45,vAO)*smoothstep(26.,12.,D);
+ if(D<26.&&vAO<.98)S*=1.-.62*smoothstep(.66,.74,texture(uNo,p*4.3).b*.6+texture(uNo,p*1.3).r*.4)*smoothstep(1.,.45,vAO)*smoothstep(26.,12.,D);
  /* pressed snow: denser, bluer, darker down in the hole; blood soaks in and spreads pink */
  M=normalize(M+vec3(tg.x,0.,tg.y)*.85);S*=(1.-.52*smoothstep(.01,.11,tk.y))*(1.-.16*tk.w);
  if(tk.z>.01){float z=tk.z*smoothstep(.22,.66,texture(uNo,p*1.9).g*.6+texture(uNo,p*.6).r*.4)*1.7;S=mix(S,mix(vec3(.17,.020,.018),vec3(.060,.004,.004),smoothstep(.25,.8,z)),.94*smoothstep(.03,.5,z));}

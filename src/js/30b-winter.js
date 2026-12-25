@@ -25,7 +25,8 @@ function winterBoughs(m, r, lod, o, cx) {
       const a = a0 + i / n * TAU + (r() - .5) * .7, l = L0 * (.55 + .55 * r()), up = low ? -.28 + r() * .3 : lerp(o.a0 - .1, .62, t * t) + (r() - .5) * .24;
       const d = norm([cos(a), up, sin(a)]), p = cx(h + (r() - .5) * step * .6), side = norm([-sin(a), 0, cos(a)]), q = [p]; let e = d, c = p;
       for (let j = 0; j < 3; j++) { c = madd(c, e, l * .33); e = norm([e[0] + (r() - .5) * .16, e[1] - .15, e[2] + (r() - .5) * .16]); q.push(c) }
-      m.tube(q, [.026 + l * .013, .02 + l * .008, .012, .004], lod ? 3 : 4, low ? L.DEAD : L.PINE, {ur: 1, sw: .2});
+      if (lod) m.tube([q[0], q[3]], [.024 + l * .012, .007], 3, low ? L.DEAD : L.PINE, {ur: 1, sw: .2})/* (from 18 m on a straight stick will do: the curved one made a far tree five times as dear as in summer) */;
+      else m.tube(q, [.026 + l * .013, .02 + l * .008, .012, .004], 4, low ? L.DEAD : L.PINE, {ur: 1, sw: .2});
       const nb = [cos(a) * .4, .8, sin(a) * .4];
       for (const k of lod ? [2] : [1, 2]) m.card(q[k], norm(add(d, [0, -.12, 0])), norm(add(side, [0, (r() - .5) * 1.1, 0])), l * (k == 2 ? .62 : .7), l * .3, L.TWIG, {seg: 1, sw: .5, sw0: .2, nb});
       if (!low && r() < keep * (.45 + 1.1 * t)) m.card(madd(p, d, l * (.3 + .2 * r())), norm(add(d, [0, -.08, 0])), norm(add(side, [0, .3 + .3 * r(), 0])), l * .72, l * .3, L.FROND, {seg: lod ? 1 : 2, g: .45, sw: .7, sw0: .25, nb, ao: .5 + .3 * t});

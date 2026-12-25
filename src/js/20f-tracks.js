@@ -85,15 +85,15 @@ function trkUnpack(s) {
 /* r how deep (0.4 m = 1), g the raised edge, b blood, a how trodden. MAX blending: the order never matters */
 const TRK_VS = `layout(location=0)in vec4 a0;layout(location=1)in vec4 a1;uniform vec4 uW;uniform float uNow,uC;out vec2 q;flat out vec4 k;flat out float gK;
 const vec2 SZ[10]=vec2[](vec2(.12,.23),vec2(.12,.22),vec2(.27,.38),vec2(.27,.34),vec2(.52,.52),vec2(.62,1.15),vec2(.09,.10),vec2(.08,.09),vec2(.16,.18),vec2(.10,.10));
-void main(){float kd=floor(a0.w*.5+.01),sd=a0.w-kd*2.>.5?-1.:1.,left=max(0.,a1.y-.9*max(0.,uNow-a1.z));vec2 s=SZ[int(kd)]*a1.x;if(uC>.5)s=max(s*1.15,vec2(.42));
- vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c*(uC>.5?vec2(1.):s/a1.x);vec2 l=c*s;float C=cos(a0.z),S=sin(a0.z);vec2 p=a0.xy+vec2(l.x*C+l.y*S,-l.x*S+l.y*C);q.x*=sd;k=vec4(left/.4,a1.w,a0.x,a0.y);gK=kd;
+void main(){float kd=floor(a0.w*.5+.01),sd=a0.w-kd*2.>.5?-1.:1.,left=max(0.,a1.y-.9*max(0.,uNow-a1.z));vec2 s=SZ[int(kd)]*a1.x;float g=1.;if(uC>0.){s=max(s*1.15,vec2(.42));g=1.+(uC*.75+.3)/min(s.x,s.y);}
+ vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c*(uC>0.?vec2(g):s/a1.x);vec2 l=c*s*g;float C=cos(a0.z),S=sin(a0.z);vec2 p=a0.xy+vec2(l.x*C+l.y*S,-l.x*S+l.y*C);q.x*=sd;k=vec4(left/.4,a1.w,a0.x,a0.y);gK=kd;
  vec2 n=(p-uW.xy)/uW.z*2.;gl_Position=left>.004||a1.w>.02&&left>.001?vec4(n,0.,1.):vec4(2.,2.,2.,1.);}`;
 /* every kind as a distance to its outline (metres, below 0 inside) and how deep each part of it goes */
 const TRK_FS = `in vec2 q;flat in vec4 k;flat in float gK;uniform float uC;uniform sampler2D uNo;out vec4 o;
 float el(vec2 p,vec2 c,vec2 r){vec2 d=(p-c)/r;return(length(d)-1.)*min(r.x,r.y);}
 float cp(vec2 p,vec2 a,vec2 b,float r){vec2 u=p-a,v=b-a;return length(u-v*clamp(dot(u,v)/dot(v,v),0.,1.))-r;}
 void main(){
- if(uC>.5){float r=smoothstep(1.,.25,length(q));o=vec4(k.x*r*.6,0.,k.y*r,r*min(1.,k.x*4.));return;}
+ if(uC>0.){float r=smoothstep(1.,.25,length(q));/* green: something is near here. Where it is not, the ground does not look at the fine picture at all */o=vec4(k.x*r*.6,1.,k.y*r,r*min(1.,k.x*4.));return;}
  vec2 p=q;float n=texture(uNo,(p+k.zw)*3.1).g-.5,n2=texture(uNo,(p+k.zw)*.9).r-.5,d=9.,h=1.;p+=n*.012;int K=int(gK);
  if(K==0){d=min(el(p,vec2(.004,.055),vec2(.052,.105)),el(p,vec2(-.002,-.10),vec2(.038,.045)));d=min(d,cp(p,vec2(0.,-.08),vec2(0.,.02),.030));float t=abs(fract(p.y*42.+.2*sin(p.x*90.))-.5)*2.;h=.86+.14*smoothstep(.25,.6,t)*step(-.055,p.y)+.05*step(p.y,-.055);}
  else if(K==1){d=min(el(p,vec2(.006,.045),vec2(.044,.062)),el(p,vec2(0.,-.095),vec2(.030,.036)));d=min(d,cp(p,vec2(.014,-.08),vec2(.018,.02),.022));h=.92;for(int i=0;i<5;i++){float f=float(i);float t=el(p,vec2(-.030+f*.0165,.128-.0052*f*f*.55+(i==0?-.004:0.)),vec2(.0125-.0014*f,.016-.0014*f));d=min(d,t);}}
@@ -122,7 +122,7 @@ function trkDraw(cam) {
     const x = round(cam[0] / m.step) * m.step, z = round(cam[2] / m.step) * m.step, all = !m.c || m.c[0] != x || m.c[1] != z || abs(fell - m.fl) > .003 || TRK.n - m.n > N; if (!all && m.n == TRK.n) continue;
     if (!on) { on = 1; gl.useProgram(TRK.P.p); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.blendEquation(gl.MAX); gl.bindVertexArray(TRK.va); gl.bindBuffer(gl.ARRAY_BUFFER, TRK.b) }
     gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.viewport(0, 0, m.N, m.N); if (all) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); m.c = [x, z]; m.fl = fell; m.n = max(0, TRK.n - N) }
-    setU(TRK.P, {uW: [x, z, m.W, 0], uNow: m.fl, uC: m === TRK.far ? 1 : 0, uNo: T(TNoise, 2)});
+    setU(TRK.P, {uW: [x, z, m.W, 0], uNow: m.fl, uC: m === TRK.far ? m.W / m.N : 0/* how big a pixel of the coarse one is, m */, uNo: T(TNoise, 2)});
     while (m.n < TRK.n) { const i = m.n % N, c = min(N - i, TRK.n - m.n); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, i * 32); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, i * 32 + 16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, c); m.n += c; ST.dc++ }
   }
   if (on) { gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(null) }

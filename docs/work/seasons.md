@@ -85,5 +85,29 @@ snow in a great green forest and ice and stuff."
   What warms is known in one place, `warmAt()`, from the lists in `WARMS`: a new kind of fire is `WARMS.push(() => [[x, y, z], ...])`.
 - **Making winter** (`WIN.jobs`, `winTick` in 30b): about a hundred jobs, the longer ones as generators that stop at every `yield`, so no
   step holds up a frame. `WIN.q` lets 22b and 22c hand over how a bridge or log is made instead of making it. The car is not carved again.
-- **Measured** (busy machine, software renderer): low quality 844x390, winter frame against summer 5 to 12 % more processor time over four
-  places; ten AI nights in each season: 40 % of people lost in both, the first after 169 s in summer and 163 s in winter.
+- **Frame time: not known yet.** Every older figure (5 to 12 %, 20 %) was wrong: `scripts/perf-seasons.mjs` had its camera inside a person's back,
+  who filled the screen. It now stands the player four metres ahead, fails when a body is within 2.5 m of the camera, and keeps its pictures (PICS=folder).
+- Ten AI nights in each season: 67 % of people lost in both, the first after 137 s in summer and 118 s in winter.
+
+## Where the counting stands (25 December) and what comes next
+The limit is 10 % on low quality, by the counts if times stay noisy. `scripts/count-seasons.mjs` counts triangles by mesh and texture reads by program.
+Counted with the right camera on 534b657, low quality, only what is visible (no overdraw, no water, weather or full-screen passes):
+
+| texture reads a pixel | summer | winter | |
+|---|---|---|---|
+| forest | 9.7 | 11.5 | +19 % |
+| field | 9.8 | 13.5 | +38 % |
+| camp | 9.4 | 13.1 | +40 % |
+
+- Why: less brush, so more ground is seen (field: 6 % of the picture in summer, 31 % in winter), and a pixel of ground costs about 19 to 23 reads, a pixel
+  of brush or tree 7 to 15. The snow on trees itself costs next to nothing. The full-screen passes are the same in both seasons and are not in these figures, so
+  the whole frame is up by less.
+- Triangles in the forest: 317k in summer, 447k in winter (+41 %). Far bare conifers had 4 to 5 times their summer triangles.
+- Done in the WIP commit, NOT measured and NOT looked at: far bare boughs as straight sticks (a far conifer 1270-1900 triangles before, 580-830 now, 280-430 in summer);
+  the ground skips the fine track picture where the coarse one says nothing is near, and the field, rock and summer ground reads under full
+  snow; two noise reads fewer in the snow's skin.
+- Next: 1. run count-seasons on this branch in both seasons and on the live page (SEA=0) with overdraw counted; 2. look at footprints near and far (the coarse picture's
+  green channel is new), trails, fields, the rim, and far trees from 18 to 46 m; 3. if still over 10 %, cheaper ground on low quality; 4. milliseconds on a quiet machine;
+  5. test-touch-press and the page part of test-touch-overlap; 6. merge what is live by then, and the full gate.
+- In the forest one ordinary summer frame reports a GL error (1282) in the counting page. Not looked into: it may be the counting itself or older than winter.
+- Later: 18 steps of making winter take over 8 ms (the longest 65 ms of processor time), in the menu, when winter is chosen.
