@@ -6,7 +6,7 @@
      1 Side    up and out beside the head: the default
      2 Raised  high overhead: throws the light farther
    Running, the arm comes forward and low (unless you are deliberately holding it raised).
-   The resting height is a setting (S.torch); the mouse wheel, the torch key (S.keys.torch, T) and the
+   The resting height is a setting (S.torch); the mouse wheel, the torch key (T, bindings torch and torchDn: 81-binds) and the
    D-pad right raise and lower it in play, and looking well down or up moves it too. On a touch screen a small
    torch button (shown while you carry a torch) steps it up on a tap, or raises / lowers it with a swipe up or
    down. The level travels to the host in the input (I.th) and on to
@@ -61,22 +61,10 @@ function torchTouchHud(x, me) {
 /* called by readInput (85): the level the player wants this frame */
 function torchInput(e) {
   if (e.mon) return undefined;
-  /* D-pad right steps the torch up, wrapping round to low */
-  if (typeof padOf == 'function' && DEV == 'pad') { const g = padOf(), b = !!(g && g.buttons[15] && g.buttons[15].pressed); if (b && !TQ.pad) torchNudge(1, 1); TQ.pad = b }
   return torchLevel();
 }
 
-addEventListener('wheel', ev => {
-  if (!playing() || paused || !G.me || G.phase != 'play' || !$('set').hidden) return;
-  if (abs(ev.deltaY) < 1) return;
-  /* one notch per gesture: trackpads send a stream of small deltas */
-  const now = performance.now(); if (now - (TQ.wt || 0) < 180) return; TQ.wt = now;
-  torchNudge(ev.deltaY < 0 ? 1 : -1);
-}, {passive: true});
-addEventListener('keydown', ev => {
-  if (ev.repeat || !S.keys.torch || ev.code != S.keys.torch || typing(ev.target) || capt) return;
-  if (playing() && G.phase == 'play') torchNudge(1, 1);
-});
+/* (the wheel, the torch key and the controller's button come through 81-binds) */
 
 /* the rig asks where the torch hand goes (11-rig, role 'light'). R is the rig, sg the side (+1 left),
    run 0..1, sw the walking arm swing, c the rig clock */

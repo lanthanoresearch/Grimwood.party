@@ -180,7 +180,7 @@ if (process.env.REPL) {
 /* one case: run the speech on Wren, collect onsets on both pages, pair each "in" with the first onset after it */
 const STAGES = ['sent', 'recv', 'ear', 'loop', 'tap'];
 /* a key press, timed on the audio clock like the probes (the gate acts from the next block the audio thread renders) */
-const PRESS = `(()=>{const t=__wall(AU.ctx.currentTime);dispatchEvent(new KeyboardEvent('keydown',{code:pttKey()}));return t})()`;
+const PRESS = `(()=>{const t=__wall(AU.ctx.currentTime);dispatchEvent(new KeyboardEvent('keydown',{code:bindsOf("kb","talk")[0]}));return t})()`;
 async function measure(kind, run) {
   setRT(true, true);                       // threads started since (a new microphone, a new connection) too
   await A.E(PROBES_A); await B.E(PROBES_B);   // (Hollis may have made the connection again since: a hiccup of this machine, vJb)
@@ -227,7 +227,7 @@ for (const mask of MASKS) {
     const presses = [];
     for (let k = 0; k < REPS; k++) {
       presses.push(await A.E(PRESS));
-      await sleep(500); await A.E(`dispatchEvent(new KeyboardEvent('keyup',{code:pttKey()}));0`); await sleep(900);
+      await sleep(500); await A.E(`dispatchEvent(new KeyboardEvent('keyup',{code:bindsOf("kb","talk")[0]}));0`); await sleep(900);
     }
     return presses;
   }))});
@@ -238,15 +238,15 @@ for (const mask of MASKS) {
       await A.E(`vMicStop();VC.ptt=false;0`); await sleep(1500);
       await A.E(`__burst(1500,0,1)`); await sleep(300);
       presses.push(await A.E(PRESS));
-      await sleep(700); await A.E(`dispatchEvent(new KeyboardEvent('keyup',{code:pttKey()}));0`); await sleep(900);
+      await sleep(700); await A.E(`dispatchEvent(new KeyboardEvent('keyup',{code:bindsOf("kb","talk")[0]}));0`); await sleep(900);
     }
     return presses;
   }))});
   /* push to talk held, then a word (also shows whether the jitter buffer is still swollen from the cases above) */
   rows.push({mask, ...(await measure('ptt-speak', async () => {
-    await A.E(`dispatchEvent(new KeyboardEvent('keydown',{code:pttKey()}));0`); await sleep(300);
+    await A.E(`dispatchEvent(new KeyboardEvent('keydown',{code:bindsOf("kb","talk")[0]}));0`); await sleep(300);
     for (let k = 0; k < REPS; k++) { await A.E(`__burst(250,0,1)`); await sleep(900) }
-    await A.E(`dispatchEvent(new KeyboardEvent('keyup',{code:pttKey()}));0`);
+    await A.E(`dispatchEvent(new KeyboardEvent('keyup',{code:bindsOf("kb","talk")[0]}));0`);
     return null;
   }))});
   const st = await stats();

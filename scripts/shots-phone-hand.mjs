@@ -56,7 +56,7 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   await p.keyboard.type('where is everyone? the light by the barn went out and i cannot see the path back', {delay: 5});
   await E(`chatAdd({id:'p2',name:'Hollis',x:'I hear something behind the cabin',k:'all'});chatAdd({id:'p3',name:'Marrow',x:'stay low, it went north',k:'all'});0`);
   await p.waitForTimeout(600);
-  ok(/^where is everyone\? the light/.test(await E(`$('phI').value`)) && /80\/160/.test(await E(`$('phN').textContent`)), tag + ': what you type shows on the phone, with the count');
+  ok(/^where is everyone\? the light/.test(await E(`$('phI').value`)) && !/[0-9] ?[/] ?[0-9]/.test(await E(`$("phC").textContent`)), tag + ": what you type shows on the phone, without a count");
   const lines = await E(`(()=>{const i=$('phI');return Math.round(i.clientHeight/parseFloat(getComputedStyle(i).lineHeight))})()`);
   ok(lines >= 2 && lines <= 4, tag + ': a long line wraps over several lines, like an old phone (' + lines + ' lines)');
   await shot('1-typing');
@@ -160,11 +160,11 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   await E(`G.me.state='ok';G.me.life=G.me.maxLife||100;phClose();0`); await until(`$('ph').hidden`);
   /* the controller */
   await E(`setDev('pad',1);phOpen('up');0`); await until(`PH.slide<.2`, 20000);
-  ok(!(await E(`$('phQ').hidden`)) && await E(`$('phQ').children.length`) > 5, tag + ': with a controller, ready-made texts');
-  await E(`phPad([0,0,0,0,0,0,0,0,0,0,0,0,0,1],[]);phPad([1],[]);0`);
-  ok(/Help me!/.test(await E(`JSON.stringify(__sent.filter(x=>x[0]=='chat').map(x=>x[1].x))`)), tag + ': the d-pad picks and A sends');
-  ok(/^(B|Circle) Close$/.test(await E(`$('phK1').textContent`)) && /^(A|Cross) Send$/.test(await E(`$('phK2').textContent`)), tag + ': the soft keys name the controller\'s buttons');
-  ok(await E(`padMap().phone`) == 8 && await E(`drawSet.toString().includes("'phone','Phone")`), tag + ': the phone is in the controller\'s list');
+  ok(!(await E(`$('phK').hidden`)) && await E(`PH.st=='type'&&OSK.on==$('phI')`), tag + ': with a controller its keys are the keyboard, ready to write');
+  await E(`phPad([1],[]);phPad([0,0,0,1],[]);phPad([0,0,0,0,0,0,0,0,0,0,0,0,0,1],[]);phPad([1],[]);phPad([0,0,0,0,0,0,0,0,0,1],[]);0`);
+  ok(/Q a/.test(await E(`JSON.stringify(__sent.filter(x=>x[0]=='chat').map(x=>x[1].x))`)), tag + ': the d-pad and A write, Menu sends');
+  ok(/Close$/.test(await E(`$('phK1').textContent`)) && /^(Menu|Options)Send$/.test(await E(`$('phK2').textContent`)), tag + ': the soft keys name the controller\'s buttons');
+  ok(await E(`bindsOf('pad','phone')[0]`) == 'b8' && await E(`!!ACT.phone.n`), tag + ': the phone is in the controller\'s list');
   await shot('5-pad');
   await E(`phPad([0,1],[]);setDev('${mob ? 'touch' : 'kb'}',1);0`); await until(`PH.st=='down'`);
   ok(await E(`PH.st`) == 'down', tag + ': B puts it away');

@@ -56,7 +56,6 @@ function voiceWhy() {
   if (!window.RTCPeerConnection) return 'This browser has no voice chat.';
   return '';
 }
-const pttKey = () => vcs('key') || ['KeyB', 'KeyZ', 'CapsLock', 'Backquote'].find(k => !Object.values(S.keys).includes(k)) || 'KeyB';
 
 /* ---------- Opus as live as it goes (applied to the other side's description: it sets how we encode) ----------
    10 ms packets (ptime; half the default's wait per packet and a shorter encoder look-ahead), in-band FEC for lost
@@ -534,14 +533,7 @@ async function vPttDown() {
 }
 function vPttUp() { if (vcs('mode') == 'ptt') vPttEnd() }
 function vPttEnd() { if (!VC.ptt) return; VC.ptt = false; vTalkTick(); vRoute(); vMeUI() }
-addEventListener('keydown', e => {
-  if (e.code != pttKey() || e.repeat) return;
-  const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) || capt) return;
-  if (!chatGame() || chatMon()) return;
-  if (vcs('mode') == 'open') return;   // the key does nothing with an open mic (mute is in the chat panel and on the phone button)
-  vPttDown();
-}, true);
-addEventListener('keyup', e => { if (e.code == pttKey()) vPttUp() }, true);
+/* (its key or button: 81-binds 'talk'. With an open mic it mutes you, and the next press ends that) */
 /* away from the game: never left talking. But the browser's own question about the microphone takes the focus too: a tap
    waits for its answer, and goes on only if the page has the focus back then (vMicTick) */
 addEventListener('blur', () => { if (!VC.ptt) return; if (vcs('mode') == 'tap' && VC.micAsk) VC.askOut = true; else vPttEnd() });

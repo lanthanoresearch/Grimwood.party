@@ -45,7 +45,7 @@ for (const b of $('frTabs').children) b.onclick = () => {
 /* arrow keys move along the tabs (the usual tab-list keys) */
 $('frTabs').onkeydown = e => {
   const T = [...$('frTabs').children], i = T.indexOf(document.activeElement); if (i < 0) return;
-  if (e.key == 'ArrowUp' || e.key == 'ArrowDown') { e.preventDefault(); padNav(0, e.key == 'ArrowUp' ? -1 : 1); return }
+  if (e.key == 'ArrowUp' || e.key == 'ArrowDown') { e.preventDefault(); navGo(0, e.key == 'ArrowUp' ? -1 : 1); return }
   if (e.key != 'ArrowLeft' && e.key != 'ArrowRight') return;
   e.preventDefault(); const n = T[(i + (e.key == 'ArrowRight' ? 1 : T.length - 1)) % T.length]; n.focus(); n.click();
 };

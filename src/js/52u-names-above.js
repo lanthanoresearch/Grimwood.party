@@ -68,13 +68,15 @@ const boxHit = (a, b, g = 0) => a[0] < b[2] + g && b[0] < a[2] + g && a[1] < b[3
 /* what is in the way whoever stands there: the buttons of a touch screen, the list of who is talking (measured now and then) */
 function hudBoxes() {
   const now = performance.now() / 1000; if (NAH.bx && now - NAH.bt < .5) return NAH.bx; NAH.bt = now; const L = [];
-  if (document.querySelectorAll) for (const x of document.querySelectorAll('#touch .tb,button.ic,#vT>*,#kitr,#chB,#prt')) { if (x.hidden || !x.offsetParent && getComputedStyle(x).position != 'fixed') continue; const r = x.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) }
+  /* every line and button that has a place of its own there (86c), so a new one is never forgotten (322) */
+  if (TOUCH && HUDP.on) for (const [id] of HUDT) { const e = $(id); if (hudSeen(e) && e.style.visibility != 'hidden') { const r = e.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) } }
+  if (document.querySelectorAll) for (const x of document.querySelectorAll('#touch .tb,#touch .tfb,#vB,button.ic,#vT>*,#kitr,#chB,#prt' + (S.stick == 'fixed' ? ',#stk' : ''))) { if (x.hidden || !x.offsetParent && getComputedStyle(x).position != 'fixed') continue; const r = x.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) }
   return NAH.bx = L;
 }
 /* a block of w by h whose bottom edge would have its middle at x, y: the nearest place on the screen where it lies on nothing
    in O. Returns [x, y], or null if that is further off than far */
 function clearSpot(x, y, w, h, O, far) {
-  const W = innerWidth, H = innerHeight, bx = (x, y) => [x - w / 2, y - h, x + w / 2, y], fit = (x, y) => [w + 12 > W ? W / 2 : clamp(x, w / 2 + 6, W - w / 2 - 6), clamp(y, h + 6, H * .8)];
+  const W = innerWidth, H = innerHeight, l = TOUCH && TLAY.L ? TLAY.L.B : [6, 6, W - 6]/* (clear of the notch) */, bx = (x, y) => [x - w / 2, y - h, x + w / 2, y], fit = (x, y) => [w + l[0] + W - l[2] > W ? W / 2 : clamp(x, w / 2 + l[0], l[2] - w / 2), clamp(y, h + l[1], H * .8)];
   const T = [fit(x, y)], free = ([x, y]) => { const b = bx(x, y); return !O.some(o => boxHit(b, o, 2)) }; if (free(T[0])) return T[0];
   let best = null, bd = far + .01;
   /* over, beside or under each thing in the way, and once more from there */

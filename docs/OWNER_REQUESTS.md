@@ -663,6 +663,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **248.** "make sure the name tags or whatever that you see on people is big enough that you can actually like see it, and then make sure that whenever the person's dead or they're on the ground, you can look at their name tag if they are actually dead. And that way, if you can't see the name tag or whatever, and they were just a bloodied, mangled whatever, you can find the name tag, and maybe it's in the grass or something, different stuff. And make sure that they become physical objects, so like if you step over them, you actually step over them, and you're not just passing right through them. and make sure you hold and handle things naturally, and it's all very good. I know the update did a lot, and I'm not positive about what's changed yet."
 
+**249.** "And whenever you're getting these updates in, go ahead and get the update where the man and woman have different stats with each other. Right now, it doesn't matter if you're a man or a woman."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

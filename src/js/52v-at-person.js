@@ -16,7 +16,7 @@ const thingOf = k => THING[k] || (typeof CARRY != 'undefined' && CARRY[k] && CAR
 const treatWord = x => x.tq ? 'Put on the tourniquet' : x.med ? 'Bandage them' : 'Tie off the wound';
 
 /* Follow or Unfollow, held; and the light they carry, asked for with a short press (51-team) */
-const teamRows = (me, h, ak, k) => [{act: 'act', hold: 1, quick: 1, t: teamVerb(me, h), k}, ...(ak ? [{act: 'act', ask: 1, t: 'Ask for the ' + thingOf(ak.k)}] : [])];
+const teamRows = (me, h, ak, k) => [{act: 'act', j: 'team', hold: 1, quick: 1, t: teamVerb(me, h), k}, ...(ak ? [{act: 'act', j: 'ask', ask: 1, t: 'Ask for the ' + thingOf(ak.k)}] : [])];
 /* the lines for the one who plays, from what Use would do now (x: 40-sim interact; null while it is being done):
    {who, at: 'head'|'body', rows: [{act, hold, t, k: how far (0..1)}]} or null */
 function atLines(me, x) {
@@ -28,27 +28,28 @@ function atLines(me, x) {
   const u = me.use;
   if (u && !me.act) {
     const k = clamp(u.t / (u.len || 1));
-    if (u.k == 'treat') { const h = entById(u.h); return h && h !== me ? {who: h, at: h.state == 'ok' ? 'head' : 'body', rows: [{act: 'act', hold: 1, t: treatWord({tq: me.tool && me.tool.k == 'tq' || !medN(me) && pkTq(me) > 0, med: medN(me) > 0}), k}]} : null }
-    if (u.k == 'ask') { const a = askFor(me); return a ? {who: a.h, at: 'head', rows: [{act: 'act', hold: 1, t: 'Ask for the ' + thingOf(a.k), k}]} : null }
+    if (u.k == 'treat') { const h = entById(u.h); return h && h !== me ? {who: h, at: h.state == 'ok' ? 'head' : 'body', rows: [{act: 'act', j: 'help', hold: 1, t: treatWord({tq: me.tool && me.tool.k == 'tq' || !medN(me) && pkTq(me) > 0, med: medN(me) > 0}), k}]} : null }
+    if (u.k == 'ask') { const a = askFor(me); return a ? {who: a.h, at: 'head', rows: [{act: 'act', j: 'ask', hold: 1, t: 'Ask for the ' + thingOf(a.k), k}]} : null }
     if (u.k == 'team') { const tf = teamFor(me); return tf ? {who: tf, at: 'head', rows: teamRows(me, tf, null, k)} : null }
-    if (u.k == 'help') { const h = entById(u.b); return h ? {who: h, at: 'body', rows: [{act: 'act', hold: 1, t: 'Help up', k: clamp(h.gp || 0)}]} : null }
-    if (u.k == 'tag') { const h = entById(u.b); if (h && u.t >= TAG_T) return me.fnd && me.fnd.id === h.id && !me.fnd.told ? {who: h, at: 'body', rows: [{act: 'act', t: 'Tell the others'}]} : null; return h && u.t < .3 ? {who: h, at: 'body', rows: [{act: 'act', hold: 1, t: 'Look at the tag', k}]} : null }
+    if (u.k == 'help') { const h = entById(u.b); return h ? {who: h, at: 'body', rows: [{act: 'act', j: 'help', hold: 1, t: 'Help up', k: clamp(h.gp || 0)}]} : null }
+    if (u.k == 'tag') { const h = entById(u.b); if (h && u.t >= TAG_T) return me.fnd && me.fnd.id === h.id && !me.fnd.told ? {who: h, at: 'body', rows: [{act: 'act', j: 'tag', t: 'Tell the others'}]} : null; return h && u.t < .3 ? {who: h, at: 'body', rows: [{act: 'act', j: 'tag', hold: 1, t: 'Look at the tag', k}]} : null }
     return null;
   }
   /* somebody whose connection is gone, frozen close by: why they do not answer (94c-leave) */
   if (!x && !me.act) { const h = lvSee(me); if (h) return {who: h, at: 'head', note: 1, rows: [{t: 'Disconnected'}]} }
   if (!atDo(x) || me.act) return null;
-  if (x.a == 'treat') return {who: x.h, at: x.h.state == 'ok' ? 'head' : 'body', rows: [{act: 'act', hold: 1, t: treatWord(x), k: 0}]};
-  if (x.a == 'help') return {who: x.b, at: 'body', rows: [{act: 'act', hold: 1, t: 'Help up', k: 0}]};
-  if (x.a == 'tag') return {who: x.b, at: 'body', rows: [{act: 'act', hold: 1, t: 'Look at the tag', k: 0}]};
-  if (x.a == 'tell') return {who: x.b, at: 'body', rows: [{act: 'act', t: 'Tell the others'}]};
+  if (x.a == 'treat') return {who: x.h, at: x.h.state == 'ok' ? 'head' : 'body', rows: [{act: 'act', j: 'help', hold: 1, t: treatWord(x), k: 0}]};
+  if (x.a == 'help') return {who: x.b, at: 'body', rows: [{act: 'act', j: 'help', hold: 1, t: 'Help up', k: 0}]};
+  if (x.a == 'tag') return {who: x.b, at: 'body', rows: [{act: 'act', j: 'tag', hold: 1, t: 'Look at the tag', k: 0}]};
+  if (x.a == 'tell') return {who: x.b, at: 'body', rows: [{act: 'act', j: 'tag', t: 'Tell the others'}]};
   if (x.a == 'team') return {who: x.tm, at: 'head', rows: teamRows(me, x.tm, x.ak, 0)};
-  return {who: x.tm, at: 'head', rows: [{act: 'act', hold: 1, t: 'Ask for the ' + thingOf((x.tm[x.sl] || {}).k), k: 0}]};
+  return {who: x.tm, at: 'head', rows: [{act: 'act', j: 'ask', hold: 1, t: 'Ask for the ' + thingOf((x.tm[x.sl] || {}).k), k: 0}]};
 }
 /* the key as this player has it: their own key, the controller's button; on touch no key (the button lights up), only Hold where it takes a while */
 function atKey(r) {
   if (TOUCH && DEV != 'pad') return {touch: 1, s: r.act == 'drop' ? 'Drop' : r.hold && !r.quick ? 'Hold' : ''};
-  return {s: DEV == 'pad' ? padName(padMap()[r.act == 'drop' ? 'drop' : 'act']) : keyName(S.keys[r.act])};
+  /* (a job can have a control of its own: 80b-jobs) */
+  return {s: r.j ? jobLbl(r.j) : bindLbl(r.act)};
 }
 const AT_RING = 2 * Math.PI * 15;
 /* each frame, once the camera stands (85 draw) */
@@ -81,10 +82,17 @@ function atHud() {
      behind you whose name you can still tell, in the middle */
   const w = ATP.who; ATP.a = clamp(ATP.a + (L ? dt / .14 : -dt / .12)); const o = ATP.a.toFixed(2); if (ATP.o != o) { ATP.o = o; ATP.el.style.opacity = o }
   if (w && ATP.sz && ATP.a > 0) {
-    const s = wordSpot(w), p = s ? [s.x, s.y - ATP.sz[1]] : [innerWidth / 2, innerHeight * .6];
-    ATP.el.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,0)';
+    const s = wordSpot(w), p = s ? [s.x, s.y - ATP.sz[1]] : atRoom(); ATP.off = !p; const v = p ? '' : 'hidden'; if (ATP.el.style.visibility != v) ATP.el.style.visibility = v;
+    if (p) ATP.el.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,0)';
   }
   capHud(on); atHeld(me);
+}
+/* no room anywhere near them, or they are not in the picture: the free place nearest to the middle, never on a button (322).
+   With none at all (a tiny screen with everything on) the lit button still does it */
+function atRoom() {
+  const W = innerWidth, H = innerHeight, [w, h] = ATP.sz; if (!TOUCH || !TLAY.L) return [W / 2, H * .6];
+  const O = hudBoxes(); if (ATP.rf !== O || ATP.rw != w) { ATP.rf = O; ATP.rw = w; ATP.rr = tlFree(w, h, W / 2 - w / 2, H * .6, O, TLAY.L.B, 3) }
+  return ATP.rr && [ATP.rr[0] + w / 2, ATP.rr[1]];
 }
 /* on a touch screen a finger on the words does what they say, and one short touch of the lit button is enough for Follow: the
    game keeps the button down for as long as it takes. h: {t0, ask: a short press is what is meant} */
@@ -96,7 +104,7 @@ function atHeld(me) {
 /* the act button let go of: on somebody who can follow it stays down until it is done */
 const atRelease = () => ATP.h ? 0 : ATP.x && ATP.x.a == 'team' && ATP.a > .2 && IN.d.act ? atLatch(0) : actUp();
 { let d = null;
-  addEventListener('pointerdown', e => { d = e.pointerType == 'mouse' || !TOUCH ? null : {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: ATP.el && ATP.a > .5 && !(e.target && e.target.closest && e.target.closest('.tb,button')) ? atRow(e.clientX, e.clientY) : null}; if (d && ATP.h && ATP.h.long) { ATP.h = null; actUp() } }, true);
+  addEventListener('pointerdown', e => { d = e.pointerType == 'mouse' || !TOUCH ? null : {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: ATP.el && ATP.a > .5 && !ATP.off && !(e.target && e.target.closest && e.target.closest('.tb,button')) ? atRow(e.clientX, e.clientY) : null}; if (d && ATP.h && ATP.h.long) { ATP.h = null; actUp() } }, true);
   addEventListener('pointerup', e => { const q = d; d = null; if (!q || q.on == null || e.pointerId != q.id || performance.now() - q.t > 450 || hypot(e.clientX - q.x, e.clientY - q.y) > 14) return; const r = ATP.now && ATP.now[q.on]; if (!r || !playing() || paused) return;
     if (r.act == 'drop') IN.e.g = 1; else if (r.act && !ATP.h) { atLatch(!r.hold); ATP.h.long = r.hold && !r.quick } }, true);
 }

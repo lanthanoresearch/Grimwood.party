@@ -30,6 +30,7 @@ ev('globalThis.P0=open_(0);put(P0);0');
 ev('have(3,0);0'); ok('a kit alone: no', act() != 'mkfire', act()); ev('have(0,1);0'); ok('a branch alone: no', act() != 'mkfire', act());
 ev('have(0,1,1);0'); ok('a torch that is out does not do', act() != 'mkfire'); ev('have(0,1,2);0'); ok('a burning one does', act() == 'mkfire');
 ev('have(3,1);0'); ok('a branch and a kit: yes', act() == 'mkfire', ev('interact(me)&&interact(me).s'));
+ok('it is a job of its own (80b-jobs): only the control that may do it does', J(`(()=>{DEV='kb';const r=[],q=m=>{const x=interactAs(me,m);r.push(!!x&&x.a=='mkfire')};q(JALL);q(JALL&~JBIT.mkfire);q(JBIT.mkfire);return[...r,JFOR.mkfire,JFOR.feed,jobAct('mkfire'),(jobSplit('mkfire',2),jobAct('mkfire')),(jobMerge('mkfire'),jobAct('mkfire'))]})()`).join() == 'true,false,true,mkfire,mkfire,act,oMkfire,act');
 ev('me.prone=true;0'); ok('not lying down', act() != 'mkfire'); ev('me.prone=false;me.vel=[4,0,0];0'); ok('not while running', act() != 'mkfire'); ev('me.vel=[0,0,0];0');
 let n = 0; while (n < 300 && !J('mfAll().length')) { step(1, {use: 1}); n++ }
 ok('a few seconds of work', n > 80 && n < 240, (n / 30).toFixed(1) + ' s');
