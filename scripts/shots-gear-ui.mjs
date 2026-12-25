@@ -23,7 +23,7 @@ const tick = (n, dt = 1 / 15) => E(`for(let i=0;i<${n};i++)tick(${dt});0`);
 const shot = async n => { await p.waitForTimeout(300); await p.screenshot({path: `${out}/${n}.png`, timeout: 0}); console.log('shot', n); };
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 /* over your shirt, with a coat on; then the head, your hands and the belt */
-await E(`ME.ap=cleanAp({...ME.ap,ol:5,oc:2,sc:1});menuScene();openCust('over')`); await tick(30); await shot('1-over');
+await E(`ME.ap=cleanAp({...ME.ap,ol:5,oc:2,sc:1});menuScene();openCust('top');custSee('ol');showAp()`); await tick(30); await shot('1-top');
 await E(`setAp({...ME.ap,hat:1});custGo('head');0`); await tick(20); await shot('3-hats');
 await E(`custGo('held');setAp({...ME.ap,hp:2});0`); await tick(20); await shot('4-held');
 await E(`custGo('belt');0`); await tick(20); await shot('4b-belt');

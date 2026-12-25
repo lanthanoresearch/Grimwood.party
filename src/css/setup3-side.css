@@ -190,10 +190,9 @@
  #advNight{grid-area:n}#amtsec{grid-area:a}#advMon{grid-area:m}#advRules{grid-area:r}#advBring{grid-area:b}#advFind{grid-area:f}
  #advNight,#advMon,#advRules,#advBring{display:flex;flex-direction:column}#advO>section>h3,#advO>section>.tog,#advNight>#gnRow{flex:none}
  #advO>section:not(#amtsec)>.f{flex:1 1 auto;grid-template-rows:auto minmax(0,1fr)}
- #amtsec{grid-template-rows:auto minmax(0,1fr)}#advFind{grid-template-rows:auto auto minmax(0,1fr)}#amts{grid-template-rows:auto repeat(6,minmax(min-content,1fr))}#amtsec #amts .f{align-items:stretch}#amts .f>span{align-self:center}
+ #amtsec{grid-template-rows:auto minmax(0,1fr) auto}#advFind{grid-template-rows:auto minmax(0,1fr)}#advBring>.tl{flex:1 1 auto}#amts{grid-template-rows:auto repeat(6,minmax(min-content,1fr))}#amtsec #amts .f{align-items:stretch}#amts .f>span{align-self:center}
  #opts{grid-auto-rows:minmax(min-content,1fr)}#opts .igrp{grid-template-rows:auto minmax(0,1fr)}
 }
-@container adv (min-width:720px) and (max-width:999.98px){#advO:not(:has(#advMon[hidden])) #sKit{grid-auto-flow:row;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @container adv (min-width:1000px) and (max-width:1200px){#adv #advFind{padding-inline:11px}#adv .tl.find{gap:5px}#adv .tl.find .tn{font-size:12px}}
 @container adv (min-width:1000px){
  #advO,#advO:has(#advMon[hidden]){grid-template-columns:repeat(24,minmax(0,1fr));grid-template-areas:none;align-content:stretch;grid-template-rows:minmax(min-content,2.2fr) minmax(min-content,.5fr) minmax(min-content,.5fr)}#advO:has(#advMon[hidden]){grid-template-rows:minmax(min-content,1fr) auto}

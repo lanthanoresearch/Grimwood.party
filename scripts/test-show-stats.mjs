@@ -52,7 +52,7 @@ window.__measure=(ap,look)=>{const o={},h=__reset(ap),m=monsters()[0];
 window.__run2=()=>{const h=G.me,I={[h.id]:{...IDLE,yaw:__ray,mx:sin(__ray),mz:cos(__ray),run:1}},go=()=>{for(let i=0;i<30;i++)simStep(1/30,I)};go();const q=[...h.pos];go();return dist2(h.pos,q)};
 window.__bind=()=>{const h=G.me;h.wound=[.5,.5,.5,.5];let t=0,first=0,n=0;const bad=()=>h.wound.filter(w=>w>.2).length;let b=bad();for(let i=0;i<30*45&&bad();i++){h.dz=h.dis=0;G.t+=1/30;useStep(h,{...IDLE,h:1},1/30);t+=1/30;if(bad()<b){b=bad();n++;if(!first)first=t;/* the limb it saved can bleed again: what is left to bandage with is what counts */h.wound=[.5,.5,.5,.5];b=4}if(n>8||!(h.belt||h.sleeve||h.pk.tq||h.pk.med))break}return{first,n}};0`);
 
-const FIELDS = J(`lookFields().filter(f=>f.type!='slider').map(f=>({k:f.k,name:f.name,tab:f.group,look:f.type=='colour'||f.type=='choice',list:f.list||(f.opts||[]).map((_,i)=>i),opts:(f.opts||[]).map(o=>typeof o=='string'?o:'')}))`);
+const FIELDS = J(`lookFields().filter(f=>f.type!='slider'&&f.type!='pref').flatMap(f=>f.also?[f,{...f,k:f.also[0],list:[0,...f.also[1]],opts:APN[f.also[0]]}]:[f]).map(f=>({k:f.k,name:f.name,tab:f.group,look:f.type=='colour'||f.type=='choice',list:f.list||(f.opts||[]).map((_,i)=>i),opts:(f.opts||[]).map(o=>typeof o=='string'?o:'')}))`);
 /* a colour that needs something worn to show */
 const WITH = {tc: {hat: 1}, bc: {sc: 1}, oc: {ol: 1}};
 /* what was measured, and the stats that must show it when it changes */
@@ -69,7 +69,8 @@ const abs = Math.abs, same = (k, a, b) => Math.abs(a - b) <= (NOISE[k] ?? .008) 
 const plain = J('AP0'), M0 = played(plain), P0 = shown(plain);
 let options = 0, quiet = [], moved = [];
 for (const f of FIELDS) {
-  const base = {...plain, ...WITH[f.k]}, m0 = WITH[f.k] ? played({...base, [f.k]: 0}) : f.k == 'st' ? played({...base, st: 1}) : M0, s0 = seen({...base, [f.k]: f.k == 'st' ? 1 : 0}), carried = ['st', 'hp', 'so', 'bp'].includes(f.k), held = f.k == 'st' || f.k == 'hp';
+  /* (a gun is played as the thing you prefer to start with) */
+  const base = {...plain, ...WITH[f.k], ...(f.k == 'hp' ? {pg: 1} : {})}, m0 = WITH[f.k] ? played({...base, [f.k]: 0}) : f.k == 'st' || f.k == 'hp' ? played({...plain, st: 1}) : M0, s0 = f.k == 'st' || f.k == 'hp' ? seen({...plain, st: 1}) : seen({...base, [f.k]: 0}), carried = ['st', 'hp', 'so', 'bo'].includes(f.k), held = f.k == 'st' || f.k == 'hp';
   for (const i of f.list) {
     const ap = {...base, [f.k]: i}, m = played(ap, f.look), s = shown(ap), v = seen(ap), what = `${f.name}: ${f.opts[i] || 'colour ' + (i + 1)}`; options++;
     /* (a gun or a decoy is not picked to be swung: what it does as a club is left for the woods) */
@@ -85,7 +86,7 @@ for (const f of FIELDS) {
     says('mag', m.cap, 0, 'Gun holds'); says('glow', m.fuel / 60, .001, 'Light lasts');
     says('hit', m.hit, s.hit.v * .06, 'Hit'); says('far', m.reach, .12, 'Reach'); says('shot', m.shot, s.shot.v * .06, 'Gun hit'); says('range', m.range, s.range.v * .05 + (s.range.v ? 1 : 0), 'Gun reach');
     if (held) says('from', s.from.v ? m.from : 0, 1.5, 'Light shows'); says('guard', J(`guardOf(${m.claw},${m.feet},${m.bite})`), 4, 'Protection');
-    says('ties', m.bindN + (f.k == 'bp' && i == 1 ? 3 : 0), 0, 'Bandages'); says('tie', m.bindT, .15, 'Bandage time'); says('lure', m.decoy / 60, .05, 'Decoy lasts');
+    says('ties', m.bindN + (f.k == 'so' && i == 2 ? 3 : 0), 0, 'Bandages'); says('tie', m.bindT, .15, 'Bandage time'); says('lure', m.decoy / 60, .05, 'Decoy lasts');
   }
 }
 console.log(`  ${options} options played; these change nothing in the woods and move no stat: ${quiet.join(', ')}`);
@@ -101,7 +102,7 @@ for (const [what, o] of [['shortest', {h: .827}], ['tallest', {h: 1.173}], ['thi
 }
 
 /* every look field the game's own files read (not the drawing of people) is one this test plays */
-const KNOWN = new Set([...FIELDS.map(f => f.k), ...J('FEAT').map(f => f[0]), 'h', 'b', 'wi', 'op']), strange = [];
+const KNOWN = new Set([...FIELDS.map(f => f.k), ...J('FEAT').map(f => f[0]), 'h', 'b', 'wi', 'pg']), strange = [];
 for (const f of readdirSync('src/js').filter(f => /^(3[5-9]|4\d|5\d|8[5-7])/.test(f))) for (const x of readFileSync('src/js/' + f, 'utf8').matchAll(/\bap\.([a-zA-Z]\w*)/g)) if (!KNOWN.has(x[1]) && x[1] != 'name') strange.push(f + ': ap.' + x[1]);
 /* the card of a thing is its picture and its name, no number in it (owner message 149) */
 for (const f of FIELDS.filter(f => !f.look)) for (const i of f.list) { const c = J(`thingShown(wornAp(cleanAp(${JSON.stringify({...plain, [f.k]: i})})),'${f.tab}','${f.k}')`); check(c.n && !/\d|%/.test(c.n) && !c.rows && !c.o, ` the card of ${f.name} ${i} is a name and nothing more: ${c.n}`) }

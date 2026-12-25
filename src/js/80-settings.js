@@ -22,11 +22,11 @@ const S=Object.assign({},SET0,store.get('set',{}));S.keys={...KEYS0,...S.keys};S
 /* the feats as they were saved, before the points of the body are checked: what the check takes back is shown on the
    character screen, never lost in silence (93-customize wantFeats) */
 {const a=store.get('ap',null);if(a&&store.get('apw',null)==null)store.set('apw',a)}
-const ME={name:store.get('name',''),ap:cleanAp(store.get('ap',null)||randAp()),tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0};store.set('dev',ME.dev);store.set('ap',ME.ap);
+const ME={name:store.get('name',''),ap:cleanAp(store.get('ap',null)||randAp()),tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0};store.set('dev',ME.dev);store.set('ap',outAp(ME.ap));
 /* stays the same for one player on every device, so a match can recognise them when they return */
 const myPid=()=>ME.id?'a'+ME.id:'d'+ME.dev;
 /* ME.at: when the name, look or settings last changed here, so a device that was away a while takes the account's newer ones (95-friends) */
-let svT=0;function saveAll(){ME.at=Date.now();store.set('at',ME.at);store.set('set',S);store.set('name',ME.name);store.set('ap',ME.ap);clearTimeout(svT);svT=setTimeout(()=>{if(ME.tok)acct('save',{name:ME.name,ap:ME.ap,set:S,at:ME.at})},900)}
+let svT=0;function saveAll(){ME.at=Date.now();store.set('at',ME.at);store.set('set',S);store.set('name',ME.name);store.set('ap',outAp(ME.ap));clearTimeout(svT);svT=setTimeout(()=>{if(ME.tok)acct('save',{name:ME.name,ap:outAp(ME.ap),set:S,at:ME.at})},900)}
 function acct(op,d={}){Net.send('acct',{op,tok:ME.tok||undefined,...d})}
 function toast(t,s=3){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,s*1000)}
 /* the account (made automatically for every device), friends and notifications: 95-friends.js */

@@ -1,44 +1,28 @@
-/* ===== What goes with what: ordinary things, power items, and what can be worn together (docs/work/gear-rules.md) =====
-   For every kind of thing (head, over your shirt, in your hands, belt) a person picks an ordinary one and, if they like,
-   a power item: one that does a lot (a gun, a helmet, a ghillie suit). Both are kept in their look (ap):
-     kind          ordinary   power item
-     head          hat        sg   helmet
-     face          f          fg   night vision goggles, heat vision goggles (owner message 145: they are face things)
-     over          ol         op   ghillie suit, thermal cloak
-     in your hands st         hp   revolver, shotgun, heat decoy
-     belt          so         bp   first-aid kit
-   A night that allows the power item uses it, any other uses the ordinary one. wornAp(ap, opt) is that answer: a look
-   whose hat, ol, st and so are what this person really wears and carries tonight. Everything that draws people or
-   plays by their clothes reads a worn look (mkHunter0 and giveStartKit make it); the picks themselves stay on
-   G.setup and in the player's own look.
-   The one table of what cannot be worn together is NOT_WITH, used by the character screen, the start kit, random and AI
-   people, and whatever arrives over the network. */
+/* ===== What people pick and what they start with: one list per kind of thing (docs/work/character-lists.md) =====
+   What somebody picked is their look (ap), and one thing of a kind is picked at a time:
+     head   hat, or sg 2 the helmet            face   f, or fg the goggles (1 night vision, 2 heat vision)
+     top    top the shirt, ol over it          belt   so for when you are hurt, bo to pull out
+     hands  st the ordinary thing AND hp the gun: 1 revolver, 2 shotgun, always one of them; pg 1: the gun rather than the
+            ordinary thing. The guns are the only power items there are.
+   A game says what people start with, in three ways and no more (opt.kit, startRule): anything they picked, no guns, or
+   nothing. wornAp(ap, opt) is the answer for one night: a look whose st is the one thing in this person's hands and whose
+   so, bo and fg are what comes along. Everything that draws people or plays by their clothes reads a worn look
+   (mkHunter0 and giveStartKit make it); the picks themselves stay on G.setup and in the player's own look.
+   The one table of what cannot be worn together is NOT_WITH, used by the character screen, random and AI people, and
+   whatever arrives from a save or over the network. */
 
-/* by field: which ordinary field it stands in for, what each choice is there (0: no power item), and the CARRY names */
-const POWER = {
-  /* (1 and 3 were the goggles before they had a field of their own: splitPicks moves them) */
-  sg: {of: 'hat', keys: [null, null, 'helm', null]},
-  fg: {of: 'f', keys: [null, 'nvg', 'thg']},
-  op: {of: 'ol', as: [0, 2, 6], keys: [null, 'ghillie', 'cloak'], cloth: 1},
-  hp: {of: 'st', as: [0, 5, 6, 7], keys: [null, 'revolver', 'shotgun', 'decoy']},
-  bp: {of: 'so', as: [0, 2], keys: [null, 'med']},
-};
-/* the other way round: the power field of an ordinary one */
-const POWER_OF = Object.fromEntries(Object.entries(POWER).map(([k, p]) => [p.of, k]));
-/* What a game says about people's own power items (opt.kit; owner message 168): guns, yes or no, and the other ones, yes or
-   no. Never clothes: a ghillie suit or a cloak is always allowed. 0 both, 1 no guns, 4 guns only, 3 neither (and 2,
-   from games set up before: basics) */
-const kitGuns = o => { const k = (o && o.kit) | 0; return !k || k == 4 }, kitOthers = o => { const k = (o && o.kit) | 0; return k < 2 };
-const kitRule = (guns, others) => guns ? others ? 0 : 4 : others ? 1 : 3;
-function powerOk(f, i, opt) {
-  const k = POWER[f] && POWER[f].keys[i], its = (opt && opt.items) || {};
-  if (!k || its[k] === false) return false;
-  return !!POWER[f].cloth || (GUNS[k] ? kitGuns(opt) : kitOthers(opt));
-}
+/* the head gear that is a thing of its own (CARRY names), by field and choice */
+const GEAR_ON = {sg: [null, null, 'helm', null], fg: [null, 'nvg', 'thg']};
+/* fields that are one kind: picking from one puts the other away */
+const KIND_OF = {hat: ['hat', 'sg'], sg: ['hat', 'sg'], f: ['f', 'fg'], fg: ['f', 'fg']};
+/* opt.kit: 0 anything they picked, 1 no guns, 5 nothing. Games set up before had other power items as well: 4 (guns, not
+   the others) is anything, 2 and 3 (neither) are no guns */
+const START_ANY = 0, START_NOGUN = 1, START_NONE = 5;
+const startRule = o => { const k = (o && o.kit) | 0; return k == 5 ? START_NONE : k > 0 && k < 4 ? START_NOGUN : START_ANY };
 /* what cannot be worn together: by: the field of the thing that stays, on: whether it is worn, off: the field it takes
-   off, of: which of its choices (all when left out), why: a few words for the screen. One thing on the head and one on the
-   face at a time; goggles and a hat or a helmet go together, but for a brim. Everything else goes together: scripts/test-worn-pairs.mjs measures
-   every pair of head things on several heads */
+   off, of: which of its choices (all when left out), why: a few words, read out. One thing on the head and one on the
+   face at a time; goggles and a hat or a helmet go together, but for a brim. Everything else goes together:
+   scripts/test-worn-pairs.mjs measures every pair of head things on several heads */
 const gogOnAp = a => a.fg > 0;
 const NOT_WITH = [
   {by: 'sg', on: a => a.sg == 2, off: 'hat', why: 'Not under a helmet'},
@@ -49,30 +33,61 @@ const NOT_WITH = [
   {by: 'fg', on: gogOnAp, off: 'hat', of: [2, 4, 6, 7], why: 'Not with goggles'},
 ];
 const clash = (r, a) => a[r.off] > 0 && (!r.of || r.of.includes(a[r.off])) && r.on(a);
-/* why choice i of this field cannot be worn with the rest of the look, or '' */
-const notWith = (a, k, i) => { const b = {...a, [k]: i}; return NOT_WITH.find(r => r.off == k && clash(r, b)) };
-const whyNot = (a, k, i) => { const r = notWith(a, k, i); return r ? r.why : '' };
-/* why this field is taken off by something else that is worn, or '' */
-const takenOff = (a, k) => whyNot(a, k, a[k] | 0);
-
-/* a look with the power picks an old save kept among the ordinary ones moved to their own fields (a gun was a choice
-   of st, the ghillie suit one of ol): the same person with the same kit as before. Changes o */
-function splitPicks(o) {
-  if (o.sg == 1 || o.sg == 3) { if (!o.fg) o.fg = o.sg == 1 ? 1 : 2; o.sg = 0 }
-  for (const f in POWER) { const p = POWER[f]; if (!p.as) continue; const i = p.as.indexOf(o[p.of]); if (i > 0) { if (!o[f]) o[f] = i; o[p.of] = 0 } }
+/* the look with choice i of field k put on: the other things of its kind go away, and so does what cannot be worn with it */
+function putOn(ap, k, i) {
+  const a = {...ap}; for (const q of KIND_OF[k] || []) a[q] = 0; a[k] = i;
+  for (const r of NOT_WITH) if (r.off == k && clash(r, a)) a[r.by] = 0; else if (r.by == k && clash(r, a)) a[r.off] = 0;
+  return a;
+}
+/* what choice i of field k would take off that is of another kind: [field, its choice], or null */
+function takesOff(ap, k, i) {
+  const K = KIND_OF[k] || [k], a = {...ap}; for (const q of K) a[q] = 0; a[k] = i;
+  for (const r of NOT_WITH) if (clash(r, a)) { const o = r.off == k ? r.by : r.by == k ? r.off : ''; if (o && !K.includes(o)) return [o, a[o]] }
+  return null;
+}
+/* of what was worn together before the lists were joined (or comes from a page that has them apart) only what was in sight
+   stays: the helmet over the hat, the goggles over the mask. Changes o */
+function onePerKind(o) {
+  if (o.sg != 2) o.sg = 0; if (!o.hp) o.hp = 1;
+  for (const r of NOT_WITH) if (clash(r, o)) o[r.off] = 0;
   return o;
 }
+/* A look as it is kept now, from one of any age: what they wore and had in their hands on an ordinary night stays. Before
+   there was a "which do you prefer" (pg) there were lists of power items beside the ordinary ones:
+   op over the coat, bp over the belt, hp over the hands (3: the heat decoy, now a thing to pull out), and before that
+   the guns and the decoy stood among the ordinary things (st 5, 6, 7) and the goggles beside the helmet (sg 1, 3).
+   No gun picked: the revolver, and the ordinary thing rather than it */
+function apNow(a) {
+  if (!a || typeof a != 'object') return a;
+  const o = {...a}, n = k => floor(+a[k]) || 0, old = a.pg == null, hp = n('gn') || n('hp'), st = n('st'), gun = hp == 1 || hp == 2;
+  if (n('sg') == 1 || n('sg') == 3) { if (!n('fg')) o.fg = n('sg') == 1 ? 1 : 2; o.sg = 0 }
+  if (n('op') == 1 || n('op') == 2) o.ol = n('op') == 1 ? 2 : 6;
+  if (n('bp') > 0) o.so = 2;
+  if (old) o.pg = gun ? 1 : 0;
+  if (st == 5 || st == 6) { if (!(old && gun)) o.hp = st - 4; o.pg = 1; o.st = 0 }
+  if (hp == 3 || st == 7) { if (!n('bo')) o.bo = 3; if (st == 7) o.st = 0 }
+  if (hp == 3) { o.hp = 1; o.pg = 0 }
+  else if (!(st == 5 || st == 6)) o.hp = max(1, hp);
+  return o;
+}
+/* a look as it is saved and sent. A page from before starts everybody who has an hp with it: it hears of the gun only where
+   it is the thing they prefer, and gn is which gun it is for all others */
+const outAp = a => a && a.hp ? {...a, hp: a.pg ? a.hp : 0, gn: a.hp} : a;
 /* the picks behind a worn look */
 const picksOf = a => a && a._p || a;
-/* a worn look made for one opt is asked for again and again (every frame of the menu): kept per look */
+/* a worn look made for one rule is asked for again and again (every frame of the menu): kept per look */
 const WORNC = new WeakMap();
+/* what this person wears and starts with tonight: at most one thing in the hands (st). Clothes are always theirs, a helmet
+   too. In a hunt (opt.hunt, set when the night starts) everybody has their gun unless guns are not allowed */
 function wornAp(ap, opt) {
-  const p = picksOf(ap || AP0), its = opt && opt.items, key = ((opt && opt.kit) | 0) + (its ? JSON.stringify(its) : '');
+  const p = picksOf(ap || AP0), rule = startRule(opt), key = rule + (opt && opt.hunt ? 'h' : '');
   let c = WORNC.get(p); if (!c) WORNC.set(p, c = {});
   /* the character screen makes a new look for every step of a slider, so nothing here is ever stale */
   if (c[key]) return c[key];
-  const a = {...p};
-  for (const f in POWER) { const P = POWER[f]; if (!a[f]) continue; if (!powerOk(f, a[f], opt)) { a[f] = 0; continue } if (P.as) { a[P.of] = P.as[a[f]]; a[f] = 0 } }
+  const a = {...p}, gun = rule == START_ANY && !!(p.pg || opt && opt.hunt);
+  if (gun) a.st = p.hp == 2 ? 6 : 5;
+  a.pg = gun ? 1 : 0;
+  if (rule == START_NONE) { a.st = 1; a.so = a.bo = a.fg = 0 }
   for (const r of NOT_WITH) if (clash(r, a)) a[r.off] = 0;
   Object.defineProperty(a, '_p', {value: p});   // not copied along by {...a}, nor sent
   return c[key] = a;

@@ -26,7 +26,7 @@ const SCREENS = [
   ['cust-body', `openCust('body')`, 8],
   ['cust-face', `openCust('face')`, 8],
   ['cust-head', `openCust('head')`, 6],
-  ['cust-over', `openCust('over')`, 6],
+  ['cust-points', `openCust('points')`, 6],
   ['cust-held', `openCust('held')`, 6],
   ['cust-more', `openCust('body');custMore(true)`, 4],
   ['cust-confirm', `openCust('body');custAsk('rand')`, 4],

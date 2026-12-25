@@ -21,10 +21,10 @@ const inHand = e => e.fh || e.tool;
 /* something in the hand that is brought up to the eye to aim (with the flare gun empty too: it only clicks) */
 const gunUp = e => { const t = inHand(e); return !!t && (t.k == 'flaregun' || GUNS[t.k] && t.ammo > 0) };
 const fgHas = e => !e.mon && !!e.pk && e.pk.fg != null, fgN = e => fgHas(e) ? e.pk.fg | 0 : 0, hfN = e => e.pk && !e.mon ? e.pk.hf | 0 : 0;
-/* What everybody starts with (setup: "A flare gun and a flare for everybody", on unless the host says no; setups from
-   before it was there have it too) */
+/* What somebody starts with: only what they picked to have on their belt (their look's bo, 39e-wear-rules). (opt.fg is from
+   when everybody had both: it still says that flares and flare shells lie in the woods, 39c-loot) */
 const fgOn = o => !(o && o.fg === false);
-function flareKit(e, o) { e.fh = null; if (e.mon || !e.pk) return; if (fgOn(o)) { e.pk.fg = FLG.n; e.pk.hf = HFL.n } else { delete e.pk.fg; e.pk.hf = 0 } }
+function flareKit(e) { e.fh = null; if (e.mon || !e.pk) return; const bo = (e.ap || AP0).bo | 0; if (bo == 1) e.pk.fg = FLG.n; else delete e.pk.fg; e.pk.hf = bo == 2 ? HFL.max : 0 }
 
 /* ---------- in the hand ---------- */
 function fhAway(e) { if (!e.fh) return; e.fh = null; e.fgT = 0; refreshHold(e) }

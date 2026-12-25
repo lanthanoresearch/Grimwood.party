@@ -1,4 +1,4 @@
-// The body page: what matters is in reach, and nobody's feats are ever lost (docs/work/body-build.md).
+// The body page and the points page: what matters is in reach, and nobody's feats are ever lost (docs/work/body-build.md).
 // At six screens and both text sizes: the Quick build button and all three body sliders are in sight as Customize
 // opens; nothing shows above the points line while the list scrolls under it; the page opens at the top every time.
 // Then the feats: a body with fewer points takes some back and gives them back, after a reload too; a look that comes from
@@ -30,11 +30,13 @@ for (const [n, w, h] of SCREENS) for (const txt of [1, 2]) {
   ok(!hid.length, at + ': Quick build and all three sliders are in sight' + (hid.length ? ', except ' + hid.join(', ') : ''));
   if (pics) { await E(`setAp(apOfBody(BODIES[2],ME.ap));MENU.F=null;for(let i=0;i<4;i++)tick(.1);__fin();0`); await p.screenshot({path: `${out}/${n}-t${txt}.png`}) }
   /* scrolled to every place: whatever is at the top edge of the list is the points line */
-  for (const t of ['body']) {
+  for (const t of ['body', 'points']) {
     const r = await J(`(()=>{document.querySelector('#ctabs [data-v=${t}]').click();__fin();const c=$('cbody'),q=c.getBoundingClientRect(),L=[];for(let y=0;y<=c.scrollHeight-c.clientHeight+3;y+=3){c.scrollTop=y;const b=c.querySelector('.pbar').getBoundingClientRect();if(b.top>q.top+.5||b.top<q.top-.5)L.push(y+': '+(b.top-q.top).toFixed(1))}return L})()`);
     ok(!r.length, `${at} ${t}: nothing shows above the points line` + (r.length ? ' (' + r.slice(0, 3) + ')' : ''));
     if (pics && txt == 1) await p.screenshot({path: `${out}/${n}-t${txt}-${t}-end.png`});
   }
+  /* the points: every plus and minus on the page can be got at, and its page stands next to Body */
+  ok(await E(`(()=>{document.querySelector('#ctabs [data-v=points]').click();__fin();const c=$('cbody'),q=c.getBoundingClientRect(),P=c.querySelector('.pbar').getBoundingClientRect(),B=[...c.querySelectorAll('.feat button')];return $('ctabs').children[1].dataset.v=='points'&&B.length>=12&&B.every(b=>{b.scrollIntoView({block:'nearest'});let r=b.getBoundingClientRect();if(r.top<P.bottom){c.scrollTop-=P.bottom-r.top+2;r=b.getBoundingClientRect()}const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.top>=P.bottom-.5&&r.bottom<=q.bottom+.5&&(e===b||b.contains(e))})})()`), at + ': Points is the second page, and every plus and minus can be pressed');
   await E(`document.querySelector('#ctabs [data-v=body]').click();$('cbody').scrollTop=400;closeCust();openCust();0`);
   ok(await E(`$('cbody').scrollTop`) == 0, at + ': opens at the top again'); await E(`closeCust();0`);
 }
@@ -43,8 +45,8 @@ if (!only || only == 'feats') {
   await E(`S.txt=1;accApply();ME.ap=cleanAp({sp:5,str:5,ey:2,tg:0,sta:0,ft:0});menuSync();openCust('body');0`);
   const slide = v => E(`{const i=document.querySelector('.cf[data-k=h] input');i.value=${v};i.dispatchEvent(new Event('input',{bubbles:true}))}0`);
   await slide(1.173); ok(await E(say) == '1 taken back' && eq(await J(F), {sp: 5, str: 4}), 'the tallest gets a point less, and the page says it was taken back');
-  ok(await E(`document.querySelectorAll('.pips i.was').length`) == 1, 'the feats show which one'); if (pics) await p.locator('.cpanel').screenshot({path: out + '/taken-back.png'});
-  await load(); await E(`openCust('body');0`); ok(await E(say) == '1 taken back', 'after a reload it still knows');
+  await E(`custGo('points');0`); ok(await E(say) == '1 taken back' && await E(`document.querySelectorAll('.pips i.was').length`) == 1, 'and Points shows which one'); if (pics) await p.locator('.cpanel').screenshot({path: out + '/taken-back.png'});
+  await E(`custGo('body');0`); await load(); await E(`openCust('body');0`); ok(await E(say) == '1 taken back', 'after a reload it still knows');
   await slide(1); ok(eq(await J(F), {sp: 5, str: 5, ey: 2}), 'back at the middle the point is back');
   /* an old save with more points than its body gets now */
   await E(`localStorage.removeItem('gw_apw');localStorage.setItem('gw_ap',JSON.stringify({sp:4,str:4,ey:4,tg:0,sta:0,ft:0,h:1.08,b:1}));0`); await load(); await E(`openCust('body');0`);

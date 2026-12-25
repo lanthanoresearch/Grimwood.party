@@ -13,14 +13,15 @@ const look = (y, p) => ev(`me.look=me.yaw=${y};me.pitch=${p};0`);
 const I = o => ({...o});
 const frames = (n, o = {}, y = 0, p = 0) => S.step(n, {yaw: y, pitch: p, ...o});
 
-/* ---- everybody has one, beside what they chose ---- */
-ok('everybody starts with three shots and a flare', J('hunters().map(h=>[h.pk.fg,h.pk.hf])').every(q => q[0] == 3 && q[1] == 1));
+/* ---- who picked one has it, beside what is in their hands (owner messages 318 and 321) ---- */
+const start = (bo, o = {}) => J(`(()=>{const e={...me,ap:cleanAp({...AP0,st:2,bo:${bo}}),pk:{},rig:me.rig};giveStartKit(e,${JSON.stringify(o)});return [e.tool&&e.tool.k,fgHas(e)?e.pk.fg:-1,hfN(e)]})()`).join();
+ok('nobody has one for nothing', J('hunters().every(h=>h.ap.bo==1==fgHas(h)&&(h.ap.bo==2)==hfN(h)>0)') && start(0) == 'stick,-1,0', start(0));
+ok('the flare gun has three shots', start(1) == 'stick,3,0', start(1)); ok('or three flares', start(2) == 'stick,-1,3', start(2)); ok('and the decoy is neither', start(3) == 'stick,-1,0');
 ok('the monster has neither', !J('monsters().some(m=>fgHas(m))'));
-ev(`me.ap.st=START_KIT.indexOf('stick');giveStartKit(me,{});0`);
+ev(`me.ap=cleanAp({...AP0,st:START_KIT.indexOf('stick'),bo:1});giveStartKit(me,{});for(const h of hunters())if(h!==me){h.ap=cleanAp({...AP0,bo:1});giveStartKit(h,{})}me.pk.hf=1;0`);
 ok('it takes nothing away from the start kit', J('[me.tool.k,me.pk.fg,me.pk.hf]').join() == 'stick,3,1', ev('me.tool.k'));
-ok('off in the setup: none', J(`(()=>{const e={...me,ap:me.ap,pk:{},rig:me.rig};giveStartKit(e,{fg:false});return [fgHas(e),hfN(e)]})()`).join() == 'false,0');
-ok('a setup from before it was there: everybody has it', J(`(()=>{const e={...me,ap:me.ap,pk:{}};giveStartKit(e,{kit:3});return e.pk.fg})()`) == 3);
-ok('with "No guns" too', J(`(()=>{const e={...me,ap:me.ap,pk:{}};giveStartKit(e,{kit:1});return e.pk.fg})()`) == 3);
+ok('an old setup that says no flare guns changes nothing', start(1, {fg: false}) == 'stick,3,0');
+ok('"No guns" is not about it', start(1, {kit: 1}) == 'stick,3,0'); ok('"Nothing" is', start(1, {kit: 5}) == ',-1,0');
 
 /* ---- taking it out, shooting it up ---- */
 /* an open place, so that no trunk is in the way */

@@ -16,7 +16,7 @@ await p.waitForFunction(() => window.__E, null, {timeout: 0});
 await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s);
 await E(`for(const c of SKINC){c[0]=.9;c[1]=0;c[2]=.9}palCache.clear();
-window.__skin=(o,yaw)=>{const c=portDraw(cleanAp({...AP0,hat:0,f:0,sg:0,op:0,st:1,...o}),{close:'gl',w:180,h:180,dpr:1,yaw}),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0,all=0;
+window.__skin=(o,yaw)=>{const c=portDraw(cleanAp({...AP0,hat:0,f:0,sg:0,st:1,...o}),{close:'gl',w:180,h:180,dpr:1,yaw}),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0,all=0;
   for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;all++;if(Math.min(d[i],d[i+2])>40&&d[i+1]<.45*Math.min(d[i],d[i+2]))n++}return{n,all,url:c.toDataURL()}};0`);
 let fails = 0; const ok = (c, s) => { console.log((c ? '  ok ' : '  FAIL ') + s); if (!c) fails++ };
 const NAMES = JSON.parse(await E('JSON.stringify(APN.gl)')), YAWS = [0, 1.57, 3.14, -1.57];

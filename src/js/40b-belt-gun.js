@@ -17,7 +17,7 @@ const MG = {
   raise: .3,         // how long the hands need before the first round
   climb: .0085, wander: .0075, // how far the view goes with each round, radians
   spread: .011, hot: .034,     // how far rounds stray: the first, and this much more in a long burst
-  chance: 1 / 12,    // of a night with one, when the host leaves it at Rare
+  chance: 1 / 12,    // of a night with one, when the host leaves it at Rare (MG_ODDS)
   far: 230,          // it is never nearer to the start than this
 };
 GUNS.lmg = {cap: 100, cd: MG.rate, one: 'round', many: 'rounds', auto: 1};
@@ -140,13 +140,19 @@ function gunCrates(R, spot, sites, free, slope) {
 /* it stands on the highest ground under it, so that no grass comes up through its floor; its lowest boards reach down
    into the slope (40c) */
 const crateY = p => { let y = -1e9; for (const x of [-.3, 0, .3]) for (const z of [-.66, -.33, 0, .33, .66]) { const q = pW(p, x, z); y = max(y, terrainH(q[0], q[1])) } return y - .012 };
+/* how often it is there: the host's choice (opt.leg) in the order it is shown, with the share of nights. 1 is as it always
+   was and what a game has unless its host says otherwise; 0, 1 and 2 are what pages from before know (legNow) */
+const MG_ODDS = [[0, 0, 'Off'], [3, 1 / 36, 'Very rare'], [1, MG.chance, 'Rare'], [4, 1 / 2, 'Often'], [2, 1, 'Always']];
+const mgOdds = o => (MG_ODDS.find(x => x[0] == (o.leg ?? 1)) || MG_ODDS[2])[1];
 /* is this a night with the gun? By the world's own number, so everybody's page says the same. Never by luck in a game
-   without guns or without ammunition; the host who picks Always has it all the same */
+   without guns or without ammunition out there; a host who picked Often or Always has it all the same */
 function mgLuck(o) {
-  const leg = o.leg ?? 1, its = o.items || {}, noGuns = its.shotgun === false && its.revolver === false || o.guns === false || !ammoOf(o);
-  return leg == 2 || leg == 1 && !noGuns && hsh(SEED & 4095, (SEED >> 12) & 4095, 77) < MG.chance;
+  const p = mgOdds(o), its = o.items || {}, noGuns = its.shotgun === false && its.revolver === false || o.guns === false || !ammoOf(o);
+  return p >= 1 || p > 0 && !(noGuns && p < .4) && hsh(SEED & 4095, (SEED >> 12) & 4095, 77) < p;
 }
-/* what lies in them this night: once in a great while the gun (o.leg: 0 never, 1 rare, 2 always), else something small */
+/* for the night's setup as it is sent: yes (2) or no (0), which every page knows how to read, one from before too */
+function legNow(o, code) { const s = SEED; SEED = codeSeed(code); try { return mgLuck(o) ? 2 : 0 } finally { SEED = s } }
+/* what lies in them this night: once in a great while the gun (mgLuck), else something small */
 function gunInCrate(o, put) {
   if (!GCRATES.length) return;
   const n = mgLuck(o) ? floor(hsh(SEED & 4095, 5, 78) * GCRATES.length) : -1;

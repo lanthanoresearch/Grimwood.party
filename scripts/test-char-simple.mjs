@@ -34,10 +34,10 @@ const waited = () => E('QB.t=-1e4;0'), card = async n => { await waited(); await
 
 if (want('people')) {
   console.log('people');
-  const r = await J(`(()=>{const bad=[],B=cleanAp({st:3,sg:1,so:2});let n=0,twins=0;
+  const r = await J(`(()=>{const bad=[],B=cleanAp({st:3,hp:2,pg:1,fg:1,so:2,bo:2});let n=0,twins=0;
     const S=ap=>{const s=qbStats(ap);return{tall:tallOf(ap),pow:s.speed.total,str:s.strength.total,tough:s.health.total,noise:s.noise.total,hear:s.hearing.total,seen:s.seen.total,heat:s.heat.total,guard:s.guard.total}};
     const say=(w,A)=>{if(bad.length<12)bad.push(w+' '+JSON.stringify(A))};
-    const legal=(ap,A)=>{n++;if(JSON.stringify(cleanAp(ap))!=JSON.stringify(ap))say('not a clean look',A);if(ptsUsed(ap)!=ptsOf(ap))say('points '+ptsUsed(ap)+' of '+ptsOf(ap),A);if(['st','hp','so','bp','sg'].some(k=>ap[k]!=B[k])||ap.op||ap.fg&&ap.fg!=B.fg)say('another kit',A);if(A.who!=null&&(ap.sx>.5)!=(A.who==0))say('another body',A)};
+    const legal=(ap,A)=>{n++;if(JSON.stringify(cleanAp(ap))!=JSON.stringify(ap))say('not a clean look',A);if(ptsUsed(ap)!=ptsOf(ap))say('points '+ptsUsed(ap)+' of '+ptsOf(ap),A);if(['st','hp','pg','so','bo','sg'].some(k=>ap[k]!=B[k])||ap.fg&&ap.fg!=B.fg)say('another kit',A);if(A.who!=null&&(ap.sx>.5)!=(A.who==0))say('another body',A)};
     const V=[0,1,2,undefined];
     for(const who of[0,1,undefined])for(const tall of V)for(const pow of V)for(const grit of V)for(const wits of V)for(const dress of V){const A={who,tall,pow,grit,wits,dress};legal(qbPerson(A,n*31+7,n*17+3,B),A)}
     /* each question's three answers, everything else the same: the stat it is about goes up or down with them */
@@ -75,7 +75,7 @@ if (want('ways')) {
   /* the guided way, half way, then Cancel */
   await open(); await card(0); ok(await T() == 'Who?', 'Build a simple one asks who'); await card(1);
   await card(2); await card(0);
-  ok(await T() == 'Quiet or tough?' && await E(`QB.ap&&tallOf(QB.ap)>1.05&&menuChar().ap===QB.ap`), 'an answer goes on to the next, and the person in the scene is the one described');
+  ok(await T() == 'Quiet or tough?' && await E(`QB.ap&&tallOf(QB.ap)>1.05&&picksOf(menuChar().ap)===QB.ap`), 'an answer goes on to the next, and the person in the scene is the one described');
   { const N = await J(snap); ok(N.slice(0, 6).join() == S.slice(0, 6).join(), 'while somebody is tried on nothing is yours or saved yet') }
   ok(await E(`document.querySelectorAll('#stats .st.on').length>0&&document.querySelectorAll('#stats .st.on .std svg').length>0`), 'the stats mark how they differ from an average person');
   await p.locator('.qbx').click(); await same(S, 'Cancel half way');
@@ -100,16 +100,16 @@ if (want('ways')) {
   await E(`delete navigator.getGamepads;setDev('kb',1);0`);
   /* keeping it */
   await open(); await card(1); ok(await E(`document.querySelector('.qbf .big').disabled`), 'Done waits until there is something to keep'); await card(1); const t = await E(`JSON.stringify(QB.ap)`); await press('.qbf .big');
-  ok(await E(closed) && await E(`JSON.stringify(ME.ap)`) == t && await E(`localStorage.getItem('gw_ap')`) == t && await E(`menuChar().ap===ME.ap`), 'Done keeps exactly the one that was shown, and saves it');
+  ok(await E(closed) && await E(`JSON.stringify(ME.ap)`) == t && await E(`JSON.stringify(cleanAp(JSON.parse(localStorage.getItem('gw_ap'))))`) == t && await E(`picksOf(menuChar().ap)===ME.ap`), 'Done keeps exactly the one that was shown, and saves it');
   ok(await E(`CUST.undo.length`) == S[2] + 1, 'as one change'); await E(`custUndo();0`); ok(await E(`JSON.stringify(ME.ap)`) == S[0], 'that Undo takes back');
-  await fresh(); await E(`document.querySelector('#ctabs [data-v=hair]').click();0`); await p.locator('#bMore').click(); await p.locator('#bDice').click(); ok(await T() == 'Quick build', 'in from the More menu, on any tab');
+  await fresh(); await E(`document.querySelector('#ctabs [data-v=face]').click();0`); await p.locator('#bMore').click(); await p.locator('#bDice').click(); ok(await T() == 'Quick build', 'in from the More menu, on any tab');
   await card(0); for (const i of [0, 0, 2, 2, 2]) await card(i); await press('.qbf .txt'); ok(await T() == 'Your person', 'six answers, the last one skipped, and there is your person');
   { const a = await J(`QB.ap`); await press('.qbm .sm'); const c = await J(`QB.ap`); ok(['h', 'b', 'wi', 'sp', 'str', 'ey', 'tg', 'sta', 'ft', 'sx'].every(k => a[k] == c[k]) && JSON.stringify(a) != JSON.stringify(c), 'New look: another face, the same body and feats') }
   { const a = await E(`JSON.stringify(QB.ap)`); await press('.qbf .sm'); ok(await E(closed) && await E(`JSON.stringify(ME.ap)`) == a && await E(`CUST.tab=='body'&&document.activeElement.type=='range'&&$('cbody').scrollTop==0`), 'Change details: straight to the sliders with this person') }
   await open(); await card(0); for (let i = 0; i < 6; i++) await card(0); { const a = await E(`JSON.stringify(QB.ap)`); await press('.qbf .big'); ok(await E(closed) && await E(`JSON.stringify(ME.ap)`) == a && await E(`$('cust').hidden&&!$('mHome').hidden`), 'Wear it: that is you, back at the main menu') }
   /* from outside */
   await fresh(); await open(); await card(1); await card(1); await E(`adopt({name:'Ann',ap:{sp:0,str:0,ey:2,tg:5,sta:5,ft:0,sk:4},at:Date.now()+1e6});0`);
-  ok(await T() == 'Quick build' && await E(`!QB.ap&&ME.ap.tg==5&&menuChar().ap===ME.ap`), 'a newer look from the account wins over the one being tried on');
+  ok(await T() == 'Quick build' && await E(`!QB.ap&&ME.ap.tg==5&&picksOf(menuChar().ap)===ME.ap`), 'a newer look from the account wins over the one being tried on');
   await E(`show('');0`); await p.waitForTimeout(300); ok(await E(closed), 'when the menu goes away under it, it goes too');
   /* offered once: a device that has never been here */
   await E(`localStorage.clear();0`); await p.reload();   await E(`localStorage.clear();0`); await p.reload(); await load(); await E(`openCust();__fin();0`); ok(await E(`QB.btn.classList.contains('first')&&/Start here/.test(QB.btn.textContent)`), 'the first time, with the person the game rolled: the button is lit up and says so');

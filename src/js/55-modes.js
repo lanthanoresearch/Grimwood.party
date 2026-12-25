@@ -313,7 +313,7 @@ function respawnH(h) {
   if (h.ai) e.ai = mkHumAI(e.id);
   G.md.dn[h.id] = (G.md.dn[h.id] || 0) + 1;
   replaceEnt(h, e);
-  modeSend({e: 'resp', id: e.id, d, o: packEnt(e)});
+  modeSend({e: 'resp', id: e.id, d: {...d, ap: outAp(d.ap)}, o: packEnt(e)});
 }
 function respawnM(m) {
   const H = hunters().filter(h => alive(h) && !h.out);
