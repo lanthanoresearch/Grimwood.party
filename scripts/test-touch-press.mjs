@@ -14,8 +14,9 @@ await E(`{const r=castNight();G.pids=r.pids;startMatch(r.setup);G.setup.solo=tru
   for(const e of G.ents)e.ai=null;window.H0=hunters()[0];window.M0=monsters()[0];window.O=hunters()[1];
   /* an open, flat place, with the others far away */
   let b=null,bd=-1;for(let i=0;i<500;i++){const a=i*2.4,r=20+i*.7,x=cos(a)*r,z=sin(a)*r;if(waterAt(x,z)!=null||structAt(x,z))continue;const s=abs(terrainH(x+1.5,z)-terrainH(x-1.5,z))+abs(terrainH(x,z+1.5)-terrainH(x,z-1.5)),c=min(canopyAt(x,z),6)-s*4;if(c>bd){bd=c;b=[x,z]}}window.P0=[b[0],terrainH(...b),b[1]];
+  /* everybody whole again, and nothing burning on the ground: whoever stands parked in a dropped torch burns to death (54e), and every check after that fails */
   window.__fresh=(e)=>{for(const h of G.ents)if(h!==e){h.pos=[P0[0]+150,0,P0[2]+G.ents.indexOf(h)*4];h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.vel=[0,0,0];h.ask=null}
-    letGoAll();stanceSet(0);IN.e={};IN.trun=false;IN.mx=IN.my=0;ATP.h=null;G.items=G.items.filter(i=>dist2(i.p,P0)>6);G.me=e;Object.assign(e,{pos:[...P0],vel:[0,0,0],state:'ok',life:e.maxLife||e.life,use:null,act:null,anim:null,cd:0,ask:null,asking:null,tb:null,ground:1,prone:0,crouch:0,deadT:0});if(e.wound)e.wound=[0,0,0,0];if(e.limb)e.limb=[1,1,1,1];IN.yaw=e.yaw=e.look=0;IN.pitch=0;
+    letGoAll();stanceSet(0);IN.e={};IN.trun=false;IN.mx=IN.my=0;ATP.h=null;G.items=G.items.filter(i=>dist2(i.p,P0)>6&&!(i.lit&&!i.fly));G.me=e;Object.assign(e,{pos:[...P0],vel:[0,0,0],state:'ok',life:e.mon?e.maxLife||e.life:maxLife(e),brn:0,brx:0,use:null,act:null,anim:null,cd:0,ask:null,asking:null,tb:null,ground:1,prone:0,crouch:0,deadT:0});if(e.wound)e.wound=[0,0,0,0];if(e.limb)e.limb=[1,1,1,1];IN.yaw=e.yaw=e.look=0;IN.pitch=0;
     if(!e.mon){e.nvg={k:'nvg',id:7};e.lt={id:771,k:'torch',lit:1,fuel:200};e.tool={id:772,k:'axe'};e.fh=null;e.pk={fg:3,hf:2};e.belt=1;refreshHold(e)}else{e.tool=null;e.pow=0;e.roarT=0}
     document.body.classList.remove('gone','onground');$('map').hidden=$('mst').hidden=!e.mon}}0`);
 await E(`globalThis.__at=(q,r=0)=>{let e=typeof q=='string'?[...document.querySelectorAll(q)].find(e=>e.getClientRects().length):q;if(!e)return{no:'is not there'};const b=e.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,t=document.elementFromPoint(x,y);return t&&(t===e||e.contains(t))||r?{x,y}:{no:'lies under '+(t?t.id||t.className||t.tagName:'nothing')}};0`);
@@ -51,7 +52,8 @@ for (const [w, h] of SZ.length ? SZ : [[640, 360], [844, 390], [360, 640], [390,
   }
   /* on the ground: Get up; asked for your torch: both lines over them, with everything else on */
   await setUp(set, XH, 'H0');
-  await E(DOWN); await press(at + 'Get up', '#gup', 'IN.d.jump==1&&IN.e.jump==1', `G.me.state=='ok'`, 60, 60);
+  /* (a try may fail and go back down, by the game's dice, and then the time here is not enough: after nine tries the next one always holds, 42-body pf) */
+  await E(DOWN); await E('G.me.gtry=9;0'); await press(at + 'Get up', '#gup', 'IN.d.jump==1&&IN.e.jump==1', `G.me.state=='ok'`, 60, 60);
   for (const [i, k, what] of [[0, `!G.me.lt&&!G.me.ask`, 'Give'], [1, `!!G.me.lt&&!G.me.ask`, 'Keep it']]) {
     await E(`__fresh(H0);{const o=O,me=G.me;o.lt=null;refreshHold(o);const f=dirOf(0);o.pos=[P0[0]+f[0]*1.5,0,P0[2]+f[2]*1.5];o.pos[1]=terrainH(o.pos[0],o.pos[2]);o.yaw=o.look=PI;o.state='ok';askStart(o,me,'lt');logic(.033);window.__cam=()=>{const h=headTop(o),D=[0,0,1];Object.assign(CAMV,{D,rt:[-1,0,0],up:[0,1,0],hy:.6,hx:.6*innerWidth/innerHeight,pos:[h[0]-.2,h[1],h[2]-3]});for(let i=0;i<3;i++){frameNo++;o._ws=null;ATP.t=0;ATP.a=1;o._wo=null;atHud()}};hud(.03);__cam()}0`);
     const s = await E(`(()=>{if(!ATP.now||ATP.now.length<2)return{no:'does not show its two lines'};if(ATP.off)return{none:1};const b=ATP.el.children[${i}].getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,t=document.elementFromPoint(x,y);return t&&t.closest('.tb,button')?{no:'lies under '+(t.id||t.className)}:{x,y}})()`);
