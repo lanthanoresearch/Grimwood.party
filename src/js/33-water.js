@@ -202,13 +202,19 @@ void main(){vec2 ij=floor(gl_FragCoord.xy);vec2 w=(uO+ij+.5)*uDs;vec4 e=texture(
  vec2 p=w-e.gb*uDt;vec4 c=S(p),n=S(p+vec2(0,uDs)),s=S(p-vec2(0,uDs)),a=S(p+vec2(uDs,0)),b=S(p-vec2(uDs,0));
  float cw=min(1.15,sqrt(9.81*max(dep,.0005))),k=cw*uDt/uDs;k*=k;
  float damp=.9965-.012*e.a-.05*smoothstep(.06,.0,dep);
- float h=c.r,hn=h+(h-c.g)*damp+k*(n.r+s.r+a.r+b.r-4.*h);hn*=.9995;
+ float h=c.r,hn=h+(h-c.g)*damp+k*(n.r+s.r+a.r+b.r-4.*h);hn*=.999;
  /* foam only where something actually broke the surface: splashes (strong sources) and waves steep enough to break.
     It drifts with the current and thins out within a couple of seconds (sooner in churning water, where the surface
     shader already draws the white water); ordinary ripples and wakes never whiten the water */
  float fo=c.b*(.988-.01*e.a);
- /* a source narrower than the grid can hold is spread over at least about a texel and a half, keeping its volume */
- for(int i=0;i<48;i++){if(i>=uNS)break;vec4 q=uSrc[i];float rw=max(q.w,uDs*1.4),d=length(w-q.xy)/rw;if(d<2.2){float g=exp(-d*d*2.2);hn-=q.z*.032*g*(1.-.6*d*d)*min(1.,q.w/rw+.35);fo+=smoothstep(.4,1.4,q.z)*g*.5;}}
+ /* a source narrower than the grid can hold is spread over at least about a texel and a half, keeping its volume.
+    Two kinds: a blow on the surface (a splash, a foot coming down), once; and a body that stays in it (radius below zero), which
+    presses a dent of a few centimetres that the water flows round and closes behind it. (As blows, frame after frame, the
+    bodies dug holes metres deep and threw waves as high: owner message 304) */
+ for(int i=0;i<48;i++){if(i>=uNS)break;vec4 q=uSrc[i];float r=abs(q.w),rw=max(r,uDs*1.4),d=length(w-q.xy)/rw;if(d<2.2){float g=exp(-d*d*2.2),z=q.z*g*min(1.,r/rw+.35);
+   if(q.w<0.)hn-=k*uDs*uDs/(rw*rw)*8.8*(1.-2.2*d*d)*z*.11;else{hn-=z*.032*(1.-1.6*d*d);fo+=smoothstep(.4,1.4,q.z)*g*.5;}}}
+ /* never higher or deeper than this, whatever happens in it, and never down to the bottom */
+ hn=clamp(hn,-min(.3,max(dep,0.)*.5),.3);
  float sl=length(vec2(a.r-b.r,n.r-s.r))/(2.*uDs);fo+=smoothstep(.5,.95,sl)*.04;
  vec2 eg=min(ij,uM-1.-ij);float edge=smoothstep(0.,10.,min(eg.x,eg.y));
  if(dep<=.0){hn=0.;fo*=.9;}

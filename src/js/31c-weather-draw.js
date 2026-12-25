@@ -7,9 +7,10 @@
 /* GLSL for anything that can be wet (LIT in 30-render has it): uWf = how wet, how hard it rains, lightning, low quality */
 function wxWetGLSL() {
   return `
-uniform vec4 uWf,uRfA[4],uRfB[4],uRfC[4]/* missing boards: bits left, right, where they start, their width */;uniform vec3 uRl;/* how rain leans */uniform int uRfN;
+uniform vec4 uWf,uRfA[6],uRfB[6],uRfD[6]/* a ceiling: its height, where it stops; holes: how many */,uRfH[12]/* the holes */,uRfC[6]/* missing boards: bits left, right, where they start, their width */;uniform vec3 uRl;/* how rain leans */uniform int uRfN;
 /* 1 under a roof (31b wxUnder is the same test); pad: how far past the walls */
-float wxRoof(vec3 P,float pad){for(int i=0;i<uRfN;i++){vec4 A=uRfA[i],b=uRfB[i],g=uRfC[i];vec2 d=P.xz-A.xy,q=vec2(d.x*A.z-d.y*A.w,d.x*A.w+d.y*A.z),a=abs(q);float y=mix(b.w,b.z,a.x/b.x);if(a.x>=b.x+pad||a.y>=b.y+pad||P.y>=y-.03)continue;if(g.w<=0.)return 1.;
+float wxRoof(vec3 P,float pad){for(int i=0;i<uRfN;i++){vec4 A=uRfA[i],b=uRfB[i],g=uRfC[i];vec2 d=P.xz-A.xy,q=vec2(d.x*A.z-d.y*A.w,d.x*A.w+d.y*A.z),a=abs(q);float y=mix(b.w,b.z,a.x/b.x);if(b.y<0.){/* round */float r=length(q);if(r<b.x&&P.y<mix(b.w,b.z,r/b.x))return 1.;continue;}if(a.x>=b.x+pad||a.y>=b.y+pad||P.y>=y-.03)continue;vec4 e=uRfD[i];if(P.y<e.x&&a.x<b.x&&a.y<b.y&&(q.y<e.y||q.y>e.z))return 1.;
+ if(e.w>0.){/* caved in: it comes straight through there, blown aslant like all of it */vec2 D=d-uRl.xz*(y-P.y),h=vec2(D.x*A.z-D.y*A.w,D.x*A.w+D.y*A.z);bool op=false;for(int j=0;j<2;j++){if(float(j)>=e.w)break;vec4 H=uRfH[i*2+j];if(h.x>H.x&&h.x<H.y&&h.y>H.z&&h.y<H.w)op=true;}if(op)return 0.;}if(g.w<=0.)return 1.;
  bool in_=a.x<b.x&&a.y<b.y;d-=uRl.xz*(y-P.y);q=vec2(d.x*A.z-d.y*A.w,d.x*A.w+d.y*A.z);a=abs(q);if(a.x>=b.x||a.y>=b.y){if(in_||a.x<b.x+pad&&a.y<b.y+pad)return 1.;continue;}
  /* half in, half out at a gap's edges: drops scatter */float t=(q.y-g.z)/g.w;int m=int(q.x>0.?g.y:g.x);vec3 k3=floor(vec3(t-.35,t,t+.35));float o=0.;for(int j=0;j<3;j++){int k=int(k3[j]);if(k<0||((m>>k)&1)==0)o+=.3333;}return o>.99?1.:o;}return 0.;}
 /* rings where drops land on standing water: the slope they give the surface */
@@ -21,7 +22,7 @@ void wxWetten(float W,float up,float soak,inout vec3 A,inout float R,inout float
 `;
 }
 /* the uniforms all of it reads: with the clouds' own in wxU() */
-const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfC: WXN.RC, uRl: WXN.uR, uRfN: WXN.uF[0] > .004 || WXN.uF[1] > .004 || SEA.n == WINTER ? WXN.rn : 0, uSnD: SNOW.wd, uSnK: SNOW.k, uWd: WXN.uW, uWl: WXN.uL, uBt: SEA.b ? SEA.b.u : 0});
+const wxWetU = () => ({uWf: WXN.uF, uRfA: WXN.RA, uRfB: WXN.RB, uRfC: WXN.RC, uRfD: WXN.RD, uRfH: WXN.RH, uRl: WXN.uR, uRfN: WXN.uF[0] > .004 || WXN.uF[1] > .004 || SEA.n == WINTER ? WXN.rn : 0, uSnD: SNOW.wd, uSnK: SNOW.k, uWd: WXN.uW, uWl: WXN.uL, uBt: SEA.b ? SEA.b.u : 0});
 
 /* --- shared by the drops and the leaves: the lights falling on a point in the air ---
    back: how much of a lamp's light it throws every way; fwd: how much goes on towards you when you look at the lamp through it;
@@ -49,7 +50,7 @@ void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Pos
   int kd=i&7;if(kd<5){/* off the leaves: under the crowns, nowhere else */vec3 B=uBx,C=uCam;P=vec3(h1(i,1),h1(i,2),h1(i,3))*B+uRo.xyz*vec3(0.,.8+.3*h,0.);vec3 r=mod(P-C+B*.5,B)-B*.5;P=C+r;v=vec3(0.,-6.5,0.);
    k=smoothstep(.5,.36,max(max(abs(r.x),abs(r.z))/B.x,abs(r.y)/B.y))*smoothstep(.85,.4,textureLod(uCn,(P.xz-uCo.xy)*uCo.z+.5,0.).r);}
   else{/* off an edge: each spot lets go of a drop now and then, and it falls faster and faster */float T=uTime*(.7+.5*h)+h*31.,n=floor(T),t=(T-n)/(.7+.5*h);int m=int(n);if(h1(i+m,9)>.6)return;v=vec3(0.,-9.8*t,0.);
-   if(kd<7){int j=kd-5;if(j>=uRfN)return;vec4 A=uRfA[j],b=uRfB[j];vec2 e=vec2((i&8)==0?b.x+.05:-b.x-.05,(h1(i,1)*2.-1.)*b.y);P=vec3(A.x+e.x*A.z+e.y*A.w,b.z-4.9*t*t,A.y-e.x*A.w+e.y*A.z);}
+   if(kd<7){int j=kd-5;if(j>=uRfN)return;vec4 A=uRfA[j],b=uRfB[j];if(b.y<0.)return;vec2 e=vec2((i&8)==0?b.x+.05:-b.x-.05,(h1(i,1)*2.-1.)*b.y);P=vec3(A.x+e.x*A.z+e.y*A.w,b.z-4.9*t*t,A.y-e.x*A.w+e.y*A.z);}
    else{vec4 H=uPd[(i>>3)%3];if(h1(i-m,10)>H.w)return;float a=h1(i+m*3,1)*6.283;P=H.xyz+vec3(cos(a)*.15,-4.9*t*t,sin(a)*.15);k=.8;}}
  }else{
   int g=i%10;four=g>5&&uWf.w<.5/* the ones far off come four to a piece: many fine drops for the price of a few (low quality has too few dots on the screen to show them: there all are nearer) */;sh=i%(uWf.w>.5?22:11)==10;/* a sheet: not a drop but a strip of them, further off, blown past */

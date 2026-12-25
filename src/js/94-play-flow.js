@@ -301,7 +301,7 @@ function lobbyUI() {
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
-  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); tog('tFG', o.fg !== false); tog('tGun', kitGuns(o)); tog('tPow', kitOthers(o)); tog('tLate', c.late !== false);
+  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); tog('tFG', o.fg !== false); tog('tGun', kitGuns(o)); tog('tPow', kitOthers(o)); tog('tLate', lateOn(c));
   /* the things to find, grouped */
   const op = $('opts');
   if (!op.childElementCount) for (const [g, L] of ITEM_GROUPS) {
@@ -382,7 +382,7 @@ for (const q of [LOB_SIDE, LOB_WIDE, LOB_TALL]) q.addEventListener?.('change', p
 function placesNow() {
   const night = G.phase != 'menu' && G.setup && G.setup.code == LB.code && G.ents;
   /* with "Let people join mid-game" off, newcomers wait for the next night: what counts is the room in the party */
-  const byNight = night && SET.late !== false;
+  const byNight = night && lateSet();
   /* where bots make way for people, a bot's place is as good as free. A disconnected person's place stays theirs; the
      place of someone who left is free (94c-leave). The open woods say how many people are in them */
   const held = byNight ? G.ents.filter(e => !e.left && (e.mon || !aiIsBot(e.id))).length : 0;
@@ -390,7 +390,10 @@ function placesNow() {
   return {taken, full: (byNight && LB.pub ? held : taken) >= room};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
-const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: setMon(SET), who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), pub: LB.pub ? 1 : 0, ...pubCfg(), opt: SET.opt, open: !!SET.open, late: SET.late !== false && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1, mo: moOf(SET.opt)});
+/* may people come in while the night is on: only if the host lets them, and never into places that bots have taken (owner message
+   299). The public game is there to be jumped into: a bot always makes way (94b) */
+const lateOn = c => !!c.pub || c.late !== false && !c.fill, lateSet = () => !!LB.pub || lateOn({late: SET.late, fill: SET.fill});
+const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: setMon(SET), who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), pub: LB.pub ? 1 : 0, ...pubCfg(), opt: SET.opt, open: !!SET.open, late: lateSet() && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1, mo: moOf(SET.opt)});
 function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
@@ -432,7 +435,8 @@ $('tPow').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, kit: kitRule(k
 $('tSpec').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
 $('tMnv').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, mnv: SET.opt.mnv === false}; svL() } };
 $('tFill').onclick = () => { if (LB.host) { SET.fill = !SET.fill; svL() } };
-$('tLate').onclick = () => { if (LB.host) { SET.late = SET.late === false; svL() } };
+function lateFlip() { if (LB.host && !SET.fill) { SET.late = SET.late === false; svL() } }
+$('tLate').onclick = lateFlip;
 $('bShareG').onclick = () => { if (LB.code) shareCode(LB.code, (LB.host ? SET : LB.cfg || {}).open && Net.kind == 'online') };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
@@ -494,7 +498,7 @@ Object.assign(Net.on, {
   code(m) { if (m.from != 'server' || !LB.host || LB.solo || LB.code || !/^[A-Z0-9]{4}$/.test(String(m.code))) return; clearTimeout(askCode.t); useCode(m.code) },
   join(m) {
     if (!LB.host || LB.solo || !LB.code) return;
-    const pid = pidFrom(m), i = LB.players.findIndex(p => p.id == m.from || p.pid == pid);
+    const pid = joinPid(m), i = LB.players.findIndex(p => p.id == m.from || p.pid == pid);
     const p = {id: m.from, pid, name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role), fc: /^[A-Z0-9]{6}$/.test(String(m.fc)) ? m.fc : undefined};   // fc: their friend code, from the server
     if (G.phase == 'menu') {
       if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
@@ -510,7 +514,7 @@ Object.assign(Net.on, {
        is does not matter, only whether the party has room for them. On the results they join the party now, so the
        next night (Play again) or the lobby (Change settings) comes with them. */
     /* (the public game is never stopped by its results: whoever comes then is in for the next one) */
-    const late = SET.late !== false && modeLateOK() && !(LB.pub && (G.winner || G.phase == 'rise' || G.phase == 'res'));
+    const late = lateSet() && modeLateOK() && !(LB.pub && (G.winner || G.phase == 'rise' || G.phase == 'res'));
     if (!late && !back) {
       if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
       if (G.winner || G.phase == 'rise' || G.phase == 'res') {
@@ -518,7 +522,7 @@ Object.assign(Net.on, {
         Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); endShare(m.from, 0); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
         return;
       }
-      Net.send('hold', {to: m.from, why: SET.late === false ? 'next' : modeOf().late == 'half' ? 'half' : 'mode', ...pubCfg()}); return;
+      Net.send('hold', {to: m.from, why: !lateSet() ? 'next' : modeOf().late == 'half' ? 'half' : 'mode', ...pubCfg()}); return;
     }
     /* a night full of bots: in a mode that takes joiners, one of them makes way (94b-modes-ui) */
     /* (someone leaving and joining over and over leaves a body each time: past a few, the oldest one goes) */
@@ -660,10 +664,21 @@ Object.assign(Net.on, {
   },
   /* someone joined in the middle of the night: everyone else makes their person too */
   add(m) {
-    if (LB.host || !G.setup || G.phase == 'menu' || !m.d || !m.o) return;
-    const d = {id: +m.d.id, own: String(m.d.own || ''), name: nOK(m.d.name), ap: cleanAp(m.d.ap)};
-    if (!(d.id > 0) || G.ents.some(e => e.id == d.id)) return;
-    if (+m.rm > 0) unEnt(+m.rm);
+    if (LB.host || !m.d || !m.o) return;
+    const d = {id: +m.d.id, own: String(m.d.own || ''), name: nOK(m.d.name), ap: cleanAp(m.d.ap)}, rm = +m.rm || 0;
+    if (!(d.id > 0)) return;
+    /* the woods of this night are still to be built here: they are in it from the start (left out, they were missing on this
+       page for good, and once it hosted, the next to come in got their number: two people in one person, 279) */
+    const N = resumeIn.next;
+    if (N && !N.setup.ents.some(x => x.id == d.id && x.own == d.own)) {
+      N.setup.ents = [...N.setup.ents.filter(x => x.id != rm && x.id != d.id), {...m.d, ...d}]; N.setup.top = max(+N.setup.top || 0, rm, d.id);
+      N.full.E = [...N.full.E.filter(o => o.i != rm && o.i != d.id), m.o];
+    }
+    if (!G.setup || G.phase == 'menu') return;
+    /* (who makes way goes first: they may have had the same number) */
+    if (rm > 0) unEnt(rm);
+    if (G.ents.some(e => e.id == d.id)) return;
+    G.setup.top = max(+G.setup.top || 0, d.id);
     if (+m.ml > 0) for (const q of monsters()) { q.maxLife += +m.ml }   // life itself comes with the next snapshot
     G.setup.ents.push(d);
     if (G.phase == 'rise' || G.phase == 'res') return;
@@ -676,7 +691,7 @@ Object.assign(Net.on, {
 function lateJoin(p, rm = 0) {
   /* the public game: an AI makes way for them, out of everyone's sight (94b-modes-ui) */
   if (rm) unEnt(rm);
-  const id = G.ents.reduce((a, e) => max(a, e.id), 0) + 1, S_ = lateSpot();
+  const id = newId(), S_ = lateSpot();
   /* what one more hunter at the start would have given (none when they take an AI's place: as many as before) */
   const nh = hunters().length, ml = rm ? 0 : round(monLife() * (monBonus(nh + 1) - monBonus(nh)));
   for (const m of monsters()) { m.maxLife += ml; m.life += ml }
@@ -701,12 +716,20 @@ const monBonus = nh => clamp((nh - 1) * .025, 0, .15);
    94b-modes-ui); nobody else ever does. Someone coming back to the night they were in always gets their own person back: alive they
    play on, dead they stay dead (and watch). Someone who left the game for good dropped dead as they went (94c-leave):
    their place is free, and they can only come back in as anyone new would. */
+/* a number nobody in this night has, or ever had: not one of somebody who made way, nor one this page only heard of (G.pids).
+   A number used again put two people in one person: what one of them did moved the other (owner message 279) */
+const newId = () => G.setup.top = max(+G.setup.top || 0, ...G.ents.map(e => e.id), ...G.setup.ents.map(d => +d.id || 0), ...Object.values(G.pids || {}).map(v => +v || 0)) + 1;
+/* host: nothing this person's page sent counts any more */
+function inDrop(id) { if (G.rin) delete G.rin[id]; if (G.inp) delete G.inp[id]; NSI.delete(id) }
 const nightMax = () => clamp(+(G.setup && G.setup.max) || CAP(), 2, GAME_MAX);
 const nightTaken = () => G.ents ? G.ents.filter(e => !e.left).length : 0;
 const nightFull = () => nightTaken() >= nightMax();
 /* who someone is: their account (the server stamps it on 'join' and 'back', a page cannot make it up), else the
    page's own lasting id */
 const pidFrom = m => /^[a-z0-9]{6,40}$/i.test(String(m.acc || '')) ? 'a' + m.acc : String(m.pid || m.from).slice(0, 60);
+/* the same player on a second device while this page of theirs hosts: a player of their own. (Given the person the host is
+   playing, both devices moved it, and it did what neither hand did: 279.) */
+const joinPid = m => { const k = pidFrom(m); return m.from != Net.id && LB.players.some(p => p.id == Net.id && p.pid == k) ? k + '+' : k };
 /* their person in this night, if they were in it (by account, by the page's id, or by this connection) */
 function backKeys(m) {
   /* the page's own id counts only when it is a device id, or the account the server stamped: an account id typed into
@@ -716,12 +739,14 @@ function backKeys(m) {
 }
 function whoseBack(m) {
   if (!G.pids || !G.ents) return null;
-  for (const k of backKeys(m)) { if (k[0] == '-') continue; const id = G.pids[k]; if (id != null) { const e = G.ents.find(e => e.id == id); if (e) return e } }
+  /* (not the person this page itself is playing: see joinPid) */
+  for (const k0 of backKeys(m)) for (const k of [k0, k0 + '+']) { if (k[0] == '-') continue; const id = G.pids[k]; if (id != null) { const e = G.ents.find(e => e.id == id); if (e && !(LB.host && e.own == Net.id && m.from != Net.id)) return e } }
   return G.ents.find(e => e.own && e.own == m.from) || null;
 }
 function unEnt(id) {
+  if (G.setup) G.setup.top = max(+G.setup.top || 0, id);
   G.ents = G.ents.filter(x => x.id != id); if (G.setup) G.setup.ents = G.setup.ents.filter(d => d.id != id);
-  if (G.rin) delete G.rin[id]; if (G.inp) delete G.inp[id];
+  inDrop(id); NSY.W.delete(id); NSY.A.delete(id); NSY.smp.delete(id); NSY.last.delete(id);
   if (CAMV.who == id) CAMV.who = null;
 }
 /* host: someone who was in this night is back (by 'back' after a reload, or by the code) */
@@ -731,6 +756,7 @@ function admitBack(from, e, m) {
   const old = e.own, was = e.away || e.left;
   if (old && old != from && old != Net.id) Net.send('taken', {to: old});
   /* they stay frozen until their page is ready and plays (its first input wakes them, 94c-leave) */
+  if (old != from) inDrop(e.id);   // what the other page held
   e.own = from; e.left = 0; e.leaving = 0; if (was && alive(e) && !e.out && !G.winner) lvFreeze(e, 1); else lvBack(e);
   if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
   const d = G.setup.ents.find(d => d.id == e.id); if (d) { d.own = from; d.away = 0; d.left = 0 }
@@ -799,7 +825,7 @@ function othersHere() {
   ids.delete(Net.id); ids.delete(''); ids.delete(undefined);
   return ids.size;
 }
-function leaveGame() { const t = leaveLine(), code = LB.code, h = LB.host; store.del('match'); LB.line = null; toMenu(); leaveSay(code, h, t) }   // one plain line (95d-hosts)
+function leaveGame() { const t = leaveLine(), code = LB.code, h = LB.host; store.del('match'); LB.line = null; toMenu(); LB.in = 0; LB.code = ''; leaveSay(code, h, t) }   // one plain line (95d-hosts). (With the code kept, the public game could not be gone into again: the server's answer was for somebody already in a game)
 function askLeave(then = leaveGame) {
   const alone = LB.solo || G.setup && G.setup.solo && G.phase != 'menu', n = othersHere();
   const night = G.phase != 'menu' && G.setup && !G.winner;
@@ -831,6 +857,8 @@ function becomeHost(old, who) {
   if (c.pub) LB.pn = max(+c.pn || 0, G.setup && G.setup.pub && +G.setup.pub.n || 0);   /* (what the lobby last heard can be one night behind the night we are in) */
   if (c.mon != null) Object.assign(SET, {max: clamp(+c.max || +c.ppl || SET.max, 2, GAME_MAX), mon: monNum(c.mon), who: ['rand', 'me', 'pick', 'ai'].includes(c.who) ? c.who : 'rand', pick: [], len: c.len != null && LENS.includes(+c.len) ? +c.len : SET.len, last: setLast(c), goals: setGoals(c), flares: setFlares(c), mode: MODES[c.mode] ? c.mode : 'classic', wake: WAKES.includes(+c.wake) ? +c.wake : 0, fill: !!c.fill, open: !!c.open, late: c.late !== false, name: limitText(c.name, TITLE_MAX), opt: {...SET_DEF.opt, ...amtUp({...(c.opt || {})})}});
   if (LB.pids) G.pids = {...LB.pids}; G.pids = G.pids || {};
+  /* (we were the second device of the one who hosted, joinPid: here the person we play is the one we come back to) */
+  if (G.me && G.phase != 'menu') { const k = Object.keys(G.pids).find(k => G.pids[k] == G.me.id && k.endsWith('+')); if (k) { delete G.pids[k]; G.pids[myPid()] = G.me.id } }
   /* who each of them is for good (as this night knows them, else as the server says: in a lobby nobody told us before).
      Known only by their connection, someone who lost it in our night could never have come back to their person */
   who = who && typeof who == 'object' ? who : {};
@@ -920,13 +948,15 @@ function buildResume(m) {
     G.setup = m.setup; G.host = false; applyFull(m.full); nsReset(m.full);
     if (paused) togglePause(false);
   } else startMatch(m.setup, m.full);
-  /* back exactly as they are: lying or crouched, they stay so until the player says otherwise */
-  if (m.back && G.me && !G.me.mon) IN.st = G.me.prone ? 2 : G.me.crouch ? 1 : 0;
+  /* back exactly as they are: lying or crouched, they stay so until the player says otherwise. (On a page that never went
+     away the stance is the player's own: taking it from what the night last saw made a held crouch, or lying in a tent,
+     one that stayed, 279. And where crouch is held, nobody holds it now) */
+  if (m.back && !same && G.me && !G.me.mon) stanceSet(G.me.prone ? 2 : G.me.crouch && crouchToggles() ? 1 : 0);
   unwait();
   if (lateCover.on) lateCover(0);
   /* someone coming back hears where they stand; someone new is told to find the others */
   const me = G.me;
-  if (m.back && me) { G.inAt = performance.now(); say(alive(me) ? 'You are back. ' + (me.mon ? 'Hunt on.' : 'Stay with the others.') : 'You died tonight. You are watching the others.', 4) }
+  if (m.back && me) { G.inAt = performance.now(); say(alive(me) ? 'You are back. ' + (me.mon ? 'Hunt on.' : 'Stay with the others.') : comingBack(me) ? 'You are back in a moment.' : 'You died tonight. You are watching the others.', 4) }
   else if (m.late) { G.inAt = performance.now(); say('You joined the night. Find the others.', 4) }
 }
 function lineLeave(then) { Net.send('unline'); LB.line = null; LB.host = false; LB.joining = null; LB.code = ''; Net.room = null; then ? then() : openPlay() }

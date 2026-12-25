@@ -163,7 +163,7 @@ function natStepE(e, I, dt) {
   let on = null; solids(e.pos[0], e.pos[2], 4, c => { if (e.kind == 'rock') { for (const r of c.rocks) if (r.stone && hypot(e.pos[0] - r.x, e.pos[2] - r.z) < max(r.k[0], r.k[2])) on = r } else if (e.kind == 'wood') for (const l of c.clogs || []) if (l.jam && spSeg(l, e.pos[0], e.pos[2]) < l.r) on = l });
   if (on && on !== e.nsl && !e.mon) {
     /* stepping stones are wet: a stride from one to the next is easy, at a run you may slide off */
-    if (on.stone) { if (random() < (low ? 0 : v > 3 ? .15 : .02) * wet / footingOf(e)) { const a = e.yaw + (random() < .5 ? 1 : -1) * (.9 + random() * .6); e.bal = (e.bal || 0) + .7 + random() * .5; e.balA = a; e.vel[0] += sin(a) * 1.5; e.vel[2] += cos(a) * 1.5; emit('snd', { n: 'gasp', p: e.pos, id: e.id, v: .6 }) } }
+    if (on.stone) { if (random() < (low ? 0 : v > 3 ? .15 : .02) * wet * (.1 + 1.6 * slipK(e))) { const a = e.yaw + (random() < .5 ? 1 : -1) * (.9 + random() * .6); e.bal = (e.bal || 0) + .7 + random() * .5; e.balA = a; e.vel[0] += sin(a) * 1.5; e.vel[2] += cos(a) * 1.5; emit('snd', { n: 'gasp', p: e.pos, id: e.id, v: .6 }) } }
     /* a jam gives when weight comes onto the next trunk */
     else { emit('snag', { i: on.jam.id, j: on.jam.ls.indexOf(on), v: r2(min(1, .3 + v * .15)) }); if (!low && random() < (v > 3 ? .5 : .16)) e.wbv = (e.wbv || 0) + (random() < .5 ? -1 : 1) * (v > 3 ? 1.9 : 1.1) }
   }

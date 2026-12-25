@@ -65,7 +65,7 @@ Rig.prototype.carryRest = function (e, C, k, two, sg, CR, Rc, fw, lf, V) {
   }
   const D = v => m3v(Rc, [sg * v[0], v[1], v[2]]);
   /* walking bent low the knees come up to where it was carried: it is held higher, clear of them */
-  { const c = this.crC = damp(this.crC || 0, e.crouch && e.ground !== false ? .45 + .55 * smooth(.15, .6, hypot(e.vel[0], e.vel[2])) : 0, 7, this.rdt || 0); if (long || big) { t[1] += (two ? .14 : .19) * c; t[2] += (two ? .045 : -.04) * c; if (!two) { t[0] += .09 * c; g[1] += .24 * c; g[0] += .10 * c } } }
+  { const c = this.crC = damp(this.crC || 0, e.crouch && e.ground !== false ? .45 + .55 * smooth(.15, .6, hypot(e.vel[0], e.vel[2])) : 0, 7, this.rdt || 0); if (long || big) { t[1] += (two ? .18 : .19) * c; t[2] += (two ? .045 : -.04) * c; if (two && long) g[1] += .20 * c;   /* (level, over the knee that comes up) */ if (!two) { t[0] += .09 * c; g[1] += .24 * c; g[0] += .10 * c } } }
   let T = CR([sg * t[0], t[1], t[2]]), G = norm(D(g)); const P = D(p);
   if (long || POKE[k] || k == 'axe') [T, G] = this.legClear(T, G, two ? 'two' : 'one', k, e);
   T[1] += bob * .5;   // (the same in your own view, owner message 191: what hangs at your side is not held up for you to see)
@@ -83,19 +83,19 @@ Rig.prototype.legClear = function (t, g, how, k, e) {
   for (const s of ['L', 'R']) { C.push([P['hi' + s], P['kn' + s], rh, rk]); if (P['an' + s]) C.push([P['kn' + s], P['an' + s], rk, .056 + h]) }
   C.push([P.pel, P.che, .15 + .05 * f + h, .13 + .02 * f + h]);
   /* and the arm that holds it: the butt goes past the elbow, not into it */
-  if (how == 'two' && P['el' + s0]) { const S0 = P['sh' + s0], E0 = P['el' + s0]; C.push([S0, E0, .058 + .012 * f + h, .05 + .01 * f + h], [E0, mix3(E0, P['wr' + s0], .45), .05 + .01 * f + h, .04 + h]) }
-  const q = rodClear(add(t, o), g, L, C); return [sub(q[0], o), q[1]];
+  if (how == 'two' && P['el' + s0]) { const S0 = P['sh' + s0], E0 = P['el' + s0]; C.push([S0, E0, .058 + .012 * f + h, .05 + .01 * f + h, 1], [E0, mix3(E0, P['wr' + s0], .45), .05 + .01 * f + h, .04 + h, 1]) }
+  const w = P.fw || [0, 0, 0], q = rodClear(add(t, o), g, L, C, [w[0] * .75, .66, w[2] * .75]); return [sub(q[0], o), q[1]];
 };
 /* a rod (held at t, pointing along g, L[0] behind the hand and L[1] ahead of it) moved clear of round limbs [a, b, ra, rb] */
-function rodClear(t, g, L, C) {
-  for (let n = 0; n < 4; n++) for (const [a, b, ra, rb] of C) {
+function rodClear(t, g, L, C, out) {
+  for (let n = 0; n < 9; n++) { let hit = 0; for (const [a, b, ra, rb, arm] of C) { if (arm && n > 4) continue;   /* (the arm gives way itself, next frame; a knee does not) */
     /* the nearest points of the two lines */
     const u = sub(b, a), w = sub(t, a), uu = max(dot(u, u), 1e-6), ug = dot(u, g), uw = dot(u, w), gw = dot(g, w), den = uu - ug * ug;
     let s = den > 1e-5 ? clamp((ug * uw - uu * gw) / den, -L[0], L[1]) : 0, q = clamp((uw + s * ug) / uu); s = clamp(dot(sub(madd(a, u, q), t), g), -L[0], L[1]); q = clamp(dot(sub(madd(t, g, s), a), u) / uu);
     const c = madd(a, u, q), v = sub(madd(t, g, s), c), d = len(v), r = lerp(ra, rb, q); if (d >= r || d < .001) continue;
     const m = mul(v, (r - d) / d), h = clamp(abs(s) / .45) * .8, z = madd(t, g, s); t = madd(t, m, 1 - h);
-    const E = add(z, m), x = mul(sub(E, t), s < 0 ? -1 : 1); if (abs(s) > .06 && len(x) > .02) g = norm(x); else t = madd(t, m, h);
-  }
+    const E = add(z, m), x = mul(sub(E, t), s < 0 ? -1 : 1); if (abs(s) > .06 && len(x) > .02) g = norm(x); else t = madd(t, m, h); hit = 1;
+  } if (!hit) break; if (n > 2 && out) t = madd(t, out, .022) }   /* (out of one limb and into the next, squeezed between them: up and away from the body, where there is room) */
   return [t, g];
 }
 /* how far each thing reaches behind and ahead of the hand that holds it */

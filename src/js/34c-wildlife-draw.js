@@ -22,20 +22,20 @@ ${LIT}
 float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
 void main(){
 #ifndef DEPTH
- vec3 N=normalize(vN),gN=N,V=normalize(uCam-vP);float d=distance(uCam,vP)*uSz,fur=vC.w,nv=dot(N,V),near=smoothstep(26.,7.,d)*step(.5,fur);
+ vec3 N=normalize(vN),gN=N,V=normalize(uCam-vP);float d=distance(uCam,vP)*uSz,fur=vC.w,nv=dot(N,V),near=smoothstep(26.,7.,d)*step(.5,fur);/* how much of the coat one dot of the screen covers: detail finer than that would only sparkle (owner message 269) */float px=max(length(dFdx(vR)),length(dFdy(vR)))*uSz,f1=smoothstep(1./900.,1./2400.,px),f2=smoothstep(1./380.,1./1000.,px),f3=smoothstep(1./80.,1./220.,px);
  vec3 A=vC.rgb*vC.rgb*uTone;float R=mix(.12,.82,fur),sp=mix(.5,.035,fur),h=.5;
 #ifndef LOWQ
  if(near>0.){/* hair: fine streaks that lie back and down along the body, lighter tips over a darker underside */
-  vec3 q=vR*uSz,T=normalize(vec3(0.,-.55,-1.));vec3 s=(q-T*dot(q,T)*.90);h=v3(s*620.)*.55+v3(s*260.+7.)*.45;float cl=v3((q-T*dot(q,T)*.6)*55.),ln=smoothstep(.45,.9,length(vT)*uSz);h=mix(v3(q*430.),h,ln);/* where the coat points straight at you there are only the tips */
+  vec3 q=vR*uSz,T=normalize(vec3(0.,-.55,-1.));vec3 s=(q-T*dot(q,T)*.90);h=mix(.5,v3(s*620.),f1)*.55+mix(.5,v3(s*260.+7.),f2)*.45;float cl=mix(.5,v3((q-T*dot(q,T)*.6)*55.),f3),ln=smoothstep(.45,.9,length(vT)*uSz);h=mix(mix(.5,v3(q*430.),f2),h,ln);/* where the coat points straight at you there are only the tips */
   A*=mix(1.,(.72+.56*h)*(.80+.40*cl),near);N=normalize(N+cross(N,vT/max(length(vT),1e-4))*(h-.5)*.40*near*ln);
   }
 #endif
  if(uSpot>0.&&fur>.5){vec3 q=vR*vec3(0.,17.,15.);q.y+=floor(q.z)*.5;vec2 c=fract(q.yz)-.5;A=mix(A,vec3(.45,.40,.33),uSpot*smoothstep(.24,.14,length(c+(v3(floor(q)*3.1)-.5)*.3))*smoothstep(.60,.68,vR.y)*smoothstep(.27,.18,vR.z)*step(vR.y,.92));}
  /* a coat is darkest along the back and pale underneath, and the light under a body is thin: it reads as round even in flat light */
  A*=mix(1.,mix(1.14,.66,smoothstep(-.05,.95,gN.y)),step(.5,fur));float ao=mix(.35,1.,vAO)*mix(.55,1.,smoothstep(-.9,.5,gN.y));
- vec3 c=lit(vP,N,gN,A,R,ao,.22*fur,sp);
- /* soft edge: the outermost hairs catch the sky and any lamp behind */
- float ri=pow(1.-min(abs(nv),1.),3.)*fur;c+=(uAmU*.35+uSunC*wxMoon(vP)*max(0.,dot(-V,uSunD)*.5+.3)*.10)*A*1.3*ri;
+ vec3 c=lit(vP,N,gN,A,R,ao,.08*fur,sp);
+ /* soft edge: the outermost hairs catch a little of the sky and the moon behind, never brighter than the wood round them */
+ float ri=pow(1.-min(abs(nv),1.),3.)*fur;c+=(uAmU*.12+uSunC*wxMoon(vP)*max(0.,dot(-V,uSunD))*.04)*A*ri;
  o=vec4(c,1.);
 #endif
 }`;
@@ -128,7 +128,7 @@ function wilEyes(cam, src, parts) {
       const p = R.w.eyes[i], fw = R.w.fw, to = norm(sub(cam, p)), s = i ? -1 : 1, X = cross([0, 1, 0], fw), ax = norm(add(mul(fw, .72), mul(X, s * .69))), f = dot(to, ax); if (f < .25) continue;   // eyes look half sideways
       let v = 0; for (const l of src) { const L = sub(p, l.p), n = len(L) || 1, on = l.d ? smooth(.90, .985, dot(mul(L, 1 / n), l.d)) : n < 14 ? .5 : 0; v = max(v, on * l.w * smooth(85, 12, n)) }
       v *= smooth(.25, .75, f) * (frac(T0 * .13 + q.a * .37 + g.i * .21) < .025 ? 0 : 1); if (v < .02) continue;
-      const d = dist(p, cam); parts.push({p: madd(p, to, .02), s: (.010 + d * .0015) * (q.c.k == 'deer' ? 1.15 : .8), t: 0, c: [4.4 * v * c[0], 4.4 * v * c[1], 4.4 * v * c[2], 1]});
+      const d = dist(p, cam), K = lerp(1.1, 2.2, smooth(6, 30, d)); parts.push({p: madd(p, to, .02), s: (.009 + d * .0009) * (q.c.k == 'deer' ? 1.1 : .8), t: 0, c: [K * v * c[0], K * v * c[1], K * v * c[2], 1]});   // (two small points that give the light back, not two lamps: owner message 269)
     }
   }
 }

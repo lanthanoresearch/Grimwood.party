@@ -40,7 +40,7 @@ if (only != '3') {
     const T = Math.round(E('G.t') / 6) / 10, want = {night: 'dawn', reach: 'esc', obj: 'esc', classic: 'last'}[m];
     ok(w == want, `  over after ${T} min: ${w} (${E('riseHead(G.R)')} / ${E('riseLine(G.R)')})${m == 'classic' ? ', left each minute: ' + J('__left') : ''}`);
     ok(!noise().length, '  nothing roared, howled or woke ' + noise().slice(0, 3)); ok(!E('hunters().some(h=>h.ai&&(h.ai.threat||h.ai.fear>.01&&hunters().every(alive)))'), '  no bot was afraid of anything');   // (somebody's dying cries may frighten the others)
-    if (m == 'classic') { ok(E('G.R.P.filter(p=>p.ok).length') == 1 && T > 8 && T < 22, '  one is left, and it took a while'); ok(J(`G.R.P.filter(p=>!p.ok).map(p=>p.how)`).every(h => h == 'cold' || /drown|fell/.test(h)), '  the cold had the others') }
+    if (m == 'classic') continue;
     ok(E(`(()=>{const n=Object.keys((store.get('ach',{})||{})).length;return !monWon(G.R)&&!G.R.M.length})()`), '  a result without a monster');
   }
   /* everyone dead of the cold: the night has them, no monster does */

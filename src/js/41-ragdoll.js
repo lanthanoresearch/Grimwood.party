@@ -102,7 +102,7 @@ function ragPoses(J, mon) {
   P.slump = pz({...up, up: [0, 1, .34], fw: [0, -.34, 1], head: .45,
     arm: (sg, Q, f) => ({t: add(Q['sh' + (sg > 0 ? 'L' : 'R')], [sg * .1 * sc, -.46 * sc, .2 * sc]), pole: [sg * .5, -.2, -.8]}),
     leg: (sg, Q, f) => ({t: add(Q['hi' + (sg > 0 ? 'L' : 'R')], [sg * .07, -.56 * sc, .1 * sc]), pole: [0, 0, 1]})});
-  for (const k of ['curl', 'brace', 'rest', 'slump']) P[k + 'Rel'] = ragRel(P[k]);
+  for (const k of ['curl', 'brace', 'rest', 'slump', 'prone']) P[k + 'Rel'] = ragRel(P[k]);
   return P;
 }
 /* frames of a pose: pelvis (origin pel) and chest (origin che); x left, y up the body, z chest normal */
@@ -167,6 +167,8 @@ Rig.prototype.ragStart = function (e) {
     r.o[q] = madd(r.p[q], [v[0] + kick[0] * h / k + (random() - .5) * .25, v[1] + kick[1] / k, v[2] + kick[2] * h / k + (random() - .5) * .25], -1 / 90);
     r.w[q] = 1 / RAG_MASS[b]; r.rad[q] = RAG_RAD[b] * (M ? 1.5 : 1);
   }
+  /* a foot was caught (42b tripK): which way they go down on their face */
+  if (!M && abs(kick[1] - TRIP.down) < .005) { const l = hypot(kick[0], kick[2]); if (l > .3) r.face = [kick[0] / l, kick[2] / l] }
   const rest = (a, b) => a == 'top' || b == 'top' ? (b == 'hea' || a == 'hea' ? (M ? .26 : .2) : dist(J[a == 'top' ? b : a], add(J.hea, [0, M ? .26 : .2, 0]))) : dist(J[a], J[b]);
   /* c: [a, b, rest, stiffness, min fraction, max fraction] */
   const c = (a, b, s = 1, lo = 1, hi = 1) => r.c.push([a, b, rest(a, b), s, lo, hi]);
@@ -267,7 +269,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* falling: hands go out to meet the ground. Down: curl up, protect the head; more dazed, more slack */
     const air = r.hit < .25 && r.t < 1.2;
     /* held up off the ground the body is not curling up on the floor: it hangs, legs down, and kicks */
-    REL = grab && e.state == 'held' ? PS.restRel : air ? PS.braceRel : PS.curlRel;
+    REL = grab && e.state == 'held' ? PS.restRel : r.face ? r.t < .55 ? PS.braceRel : PS.proneRel /* flat on the face, not balled up */ : air ? PS.braceRel : PS.curlRel;
     tone = air ? .05 : (r.t < 1.2 ? .045 : .028) * (1 - .55 * dz) * (1 - .3 * hurt);
     if (grab) tone *= .35;
     /* falling off something: arms wheel, legs kick, a hand catches at it (42c-tumble) */
@@ -302,6 +304,17 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* dying in someone's hands (or while down): the slump takes over from the slack body it was, it does
        not snap the limbs into place */
     if (r.tl != null && !r.lyD) tone = lerp(r.tl, tone, smooth(0, .4, r.dT));
+  }
+  /* tripped: the feet stay, the body goes over them like a plank, chest first, the hands out in front to meet the ground */
+  if (r.face && live && !AN && r.t < .6) {
+    const [fx, fz] = r.face, u = r.t < .55;
+    if (u) {
+      const C = ragFrames(p).C;
+      for (const [q, a] of [['spi', 3], ['che', 7], ['nec', 8], ['hea', 8], ['top', 8], ['shL', 7], ['shR', 7], ['wrL', 11], ['wrR', 11], ['haL', 11], ['haR', 11]]) { const d = a * dt * h / k; o[q][0] -= fx * d; o[q][2] -= fz * d }
+      /* and square to it: a shoulder that hangs back comes round, so they land on the chest and not on a side */
+      { const X = C.x, f = clamp(X[0] * fx + X[2] * fz, -1, 1) * 26 * dt * h / k, y = clamp(X[1], -1, 1) * 26 * dt * h / k; for (const [q, s] of [['shL', 1], ['shR', -1], ['hiL', .6], ['hiR', -.6]]) { o[q][0] += fx * f * s; o[q][2] += fz * f * s; o[q][1] += y * s } }
+      for (const q of ['anL', 'anR', 'baL', 'baR']) for (const i of [0, 2]) o[q][i] = lerp(o[q][i], p[q][i], 1 - exp(-9 * dt));
+    }
   }
   /* held: kicking and pushing at the arms that hold them */
   if (AN && !e.kst) {

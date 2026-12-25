@@ -125,10 +125,11 @@ const WATER_EV = [];
 function waterEv(t, x, y, z, s) { if (WATER_EV.length > 96) WATER_EV.splice(0, 32); WATER_EV.push({ t, x, y, z, s }) }
 /* ripple sources waiting for the next simulation step: x, z, strength, radius */
 const WDQ = [];
-function waterDisturb(x, z, s, r) {
+/* stay: a body in the water, told anew every frame (33-water WSIM); without it a single blow */
+function waterDisturb(x, z, s, r, stay) {
   if (!(s > 0)) return;
   if (WDQ.length >= 4 * 96) return;
-  WDQ.push(x, z, min(s, 2), clamp(r || .3, .08, 3));
+  WDQ.push(x, z, min(s, 2), clamp(r || .3, .08, 3) * (stay ? -1 : 1));
 }
 function waterSplash(x, y, z, s, vx = 0, vz = 0) {
   s = clamp(s, 0, 3);

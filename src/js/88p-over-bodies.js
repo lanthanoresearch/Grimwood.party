@@ -72,9 +72,9 @@ const bodWith = (L, m, f) => { const b = surf.bod, q = surf.bodM; surf.bod = L; 
 { const f = slopeFoot;
   slopeFoot = (e, dt) => {
     f(e, dt); if (!(e.onB > .4) || e.sfT > 0 || e.state != 'ok' || !e.ground || e.mon) return;
-    const v = hypot(e.vel[0], e.vel[2]), ft = footingOf(e); if (random() > RISK.k * BODF.trip * smooth(3, 5, v) / (ft * ft * ft) * v * dt) return;
+    const v = hypot(e.vel[0], e.vel[2]), ft = footingOf(e); if (random() > RISK.k * BODF.trip * smooth(3, 5, v) * slipK(e) * v * dt) return;
     e.sfT = RISK.wait; e.tripT = max(e.tripT || 0, 2); emit('snd', {n: 'grunt', p: e.pos, id: e.id});
-    if (random() < .3 / ft) { const x = e.vel[0] / v, z = e.vel[2] / v; fall(e, 'trip'); e.fallK = [x * 1.4, .05, z * 1.4] }
+    if (random() < .3 / ft) fall(e, 'trip');
     else { e.stum = 1; e.bal = min(.9, (e.bal || 0) + .5); e.balA = atan2(e.vel[0], e.vel[2]) }
   } }
 

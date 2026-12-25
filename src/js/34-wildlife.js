@@ -19,13 +19,14 @@ const WILS = [
   {k: 'deer', n: s => 2 + (s * 3 | 0)}, {k: 'deer', n: s => 1 + (s * 3 | 0), buck: 1},
   {k: 'fox'}, {k: 'rabbit'}, {k: 'coon'}, {k: 'rabbit'},
 ];
-/* how each kind moves (m/s, m/s^2, seconds, metres) and how easily it is scared: near = always runs from someone this close,
+/* how each kind moves (m/s, m/s^2, seconds, metres) and how easily it is scared (owner message 269: you may come close; who walks
+   gets to about 8 m from a deer, who creeps up on it to 5 or 6, who runs scares it from twenty): near = always runs from someone this close,
    nerve = how much of a sudden noise's reach (wilHear) makes it run */
 const WILM = {
-  deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 8, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 11, nerve: 1, ear: .60, eye: 1, mon: 42},
-  fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 9, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 12, nerve: 1, ear: .5, eye: .8, mon: 34},
-  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 14, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 7.5, nerve: .6, ear: .16, eye: .28, mon: 16},
-  coon:   {r: .25, walk: .8, amble: .5, flee: 5.2, acc: 6, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 10.5, nerve: .8, ear: .38, eye: .6, mon: 30},
+  deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 8, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 5.5, nerve: 1, ear: .30, eye: 1, mon: 42},
+  fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 9, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 5.5, nerve: 1, ear: .27, eye: .85, mon: 34},
+  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 14, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 3.2, nerve: .6, ear: .10, eye: .4, mon: 16},
+  coon:   {r: .25, walk: .8, amble: .5, flee: 5.2, acc: 6, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 4.5, nerve: .8, ear: .20, eye: .6, mon: 30},
 };
 const wilR = (g, a, n, k) => h3((g.t * 8 | 0) + g.n * 131 + a * 17, n * 7 + k, (WIL.seed & 4095) + g.i * 61);
 const wilQ = v => round(v * 16) / 16;
@@ -284,7 +285,7 @@ function wilTick(dt) {
 function wilFear(M, e, noise, light) {
   if (e.mon) return M.mon;
   const v = hypot(e.vel[0], e.vel[2]), low = e.prone || e.state == 'crawl' ? .5 : e.crouch ? .66 : 1;
-  return max(noise * M.ear, lerp(12, 36, clamp(light)) * low * (v > .4 ? 1 : .6) * M.eye, M.near);
+  return max(noise * M.ear, lerp(7, 15, clamp(light)) * low * (v > .4 ? 1 : .6) * M.eye, M.near);
 }
 function wilHost(dt) {
   const T = G.t, E = G.ents.filter(e => e.mon ? e.state != 'dead' : alive(e) || e.state == 'crawl');
@@ -303,7 +304,7 @@ function wilHost(dt) {
       /* behind trunks or a hill it goes by ear and nose only */
       if (d < R * 1.8 && d > 4 && !los([e.pos[0], e.pos[1] + 1.4, e.pos[2]], [n.o.x, terrainH(n.o.x, n.o.z) + (k == 'deer' ? 1 : .3), n.o.z])) R = max(nz * M.ear, e.mon ? R * .8 : M.near * .7);
       /* a beam held on them */
-      if (!e.mon && e.lt && e.lt.lit && e.lt.k == 'flash' && e.ld && d < 55) { const D = norm([n.o.x - e.pos[0], 0, n.o.z - e.pos[2]]); if (D[0] * e.ld[0] + D[2] * e.ld[2] > .97) R = max(R, 30 * M.eye) }
+      if (!e.mon && e.lt && e.lt.lit && e.lt.k == 'flash' && e.ld && d < 55) { const D = norm([n.o.x - e.pos[0], 0, n.o.z - e.pos[2]]); if (D[0] * e.ld[0] + D[2] * e.ld[2] > .97) R = max(R, 13 * M.eye) }
       const w = 1 / max(d * d, 4); if (d < R * 1.6) { from[0] += (n.o.x - e.pos[0]) * w; from[1] += (n.o.z - e.pos[2]) * w }
       if (d < R) { al = max(al, 0) + dt * (.5 + 5 * (R - d) / R); if (d < M.near * .8) flee = 1; if (d < .7 + M.r) hot = e }
       if (d < R * 1.7 && d / R < wd) { wd = d / R; look = e }
