@@ -78,8 +78,8 @@ function iceStep(e, dt) {
   if (I_) { for (const [j, p] of I_.pl.entries()) if (!p[4] && hypot(p[0] - e.pos[0], p[1] - e.pos[2]) < p[2] * .85) { p[4] = 1; emit('snag', { i: I_.id, j, k: 1 }); if (!e.mon && random() < .35) { e.bal = max(e.bal || 0, .4 + .3 * random()); e.balA = random() * TAU } } }
   if (e.mon) return;
   if (!N) { if (e.icy) e.icy = 0; return }
-  if (!e.icy) emit('snd', { n: 'gasp', p: e.pos, id: e.id, v: .9 }); e.icy = 1;
-  const c = e.cold || 0; if (c > .15) { e.en = max(0, e.en - dt * 2.6 * min(1, c)); if (!(e.chT > G.t)) { e.chT = G.t + 3 + random() * 5; if (c > .45) emit('snd', { n: 'gasp', p: e.pos, id: e.id, v: .35 + .3 * min(1, c) }) } }
+  if (!e.icy) emit('snd', { n: 'shiv', p: e.pos, id: e.id, v: .9 }); e.icy = 1;
+  const c = e.cold || 0; if (c > .15) { e.en = max(0, e.en - dt * 2.6 * min(1, c)); if (!(e.chT > G.t)) { e.chT = G.t + 3 + random() * 5; if (c > .45) emit('snd', { n: 'shiv', p: e.pos, id: e.id, v: .35 + .3 * min(1, c) }) } }
 }
 /* the plate goes: a crack, a little water, and the pieces drift apart (every page) */
 function iceGo(N, j, quiet) { const p = N.pl[j]; if (!p) return; p[4] = 1; iceBreak(p[0], p[1], p[2] * .95); if (quiet) { p[5] = -99; return } p[5] = T0; const y = waterAt(p[0], p[1]); if (y == null) return; if (typeof sfx == 'function') { sfx('icec', [p[0], y, p[1]], .5 + .4 * p[2]); waterSplash(p[0], y, p[1], .16, 0, 0) } }

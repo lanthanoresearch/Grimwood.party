@@ -122,7 +122,7 @@ function coldNext(h, dt) {
 /* the host, every step (55-modes modeStep) */
 function coldStep(h, dt) {
   const c0 = h.cold || 0; h.wet = wetNext(h, dt); workStep(h, dt); h.cold = coldNext(h, dt);
-  if (h.cold > .3) { const m = coldCap(h); if (h.en > m) h.en = max(m, h.en - 30 * dt); if (h.cold > .5 && !(h.cdT > G.t)) { h.cdT = G.t + 5 + random() * 9; emit('snd', {n: 'gasp', p: h.pos, id: h.id, v: .12 + .16 * smooth(.5, 1, h.cold)}) } }
+  if (h.cold > .3) { const m = coldCap(h); if (h.en > m) h.en = max(m, h.en - 30 * dt); if (h.cold > .5 && !(h.cdT > G.t)) { h.cdT = G.t + 4 + random() * 8; emit('snd', {n: 'shiv', p: h.pos, id: h.id, v: .18 + .22 * smooth(.5, 1, h.cold)}) } }
   /* (inside, or getting better by a fire, nobody dies of it) */
   if (h.cold >= 1 && h.cold >= c0 && (shelterAt(h) < 2 || coldG() > 1) && h.state != 'dead' && !h.kst) { const grip = h.state == 'held' || h.state == 'pinned'; h.life = max(grip ? .1 : 0, h.life - COLD.die * (1 + coldG()) * dt); if (h.life <= 0) coldDie(h) }   // (whoever is in the creature's hands is the creature's)
 }

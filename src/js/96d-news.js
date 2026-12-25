@@ -16,7 +16,7 @@ const NEWS = [
     'The end of the night is dark like the rest of the game now. Only the map has the old paper look.',
     'Winter: fire keeps you warm, running and jumping warm you up, and standing still is what makes you cold.',
     'Freezing shows frost coming in at the edges of your sight, not blood. Cold and small hurts like a twisted ankle no longer put red in your view.',
-    'People who freeze sink down quietly: no wound, no blood, no scream.'
+    'People who freeze sink down quietly: no wound, no blood, no scream. Someone getting cold shivers instead of crying out.'
   ]},
   {id: '2026-12-25b', date: '2026-12-25', title: 'What you pick and carry', items: [
     'Your clothes are in one place: pick your shirt, scroll down, and pick what you put over it.',
