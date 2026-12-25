@@ -323,8 +323,8 @@ sees it kick out and spring away; nothing happens to either. Every night has its
 - The whole game can be played with only a controller, only keyboard and mouse, or only touch. Input "Auto" follows whatever
   device was used last, switching prompts and controls instantly.
 - Outside gameplay (menus, customizing, lobby) the game leaves the device exactly as the player has it (upright or sideways,
-  full screen or not). Entering a night, it goes full screen and turns sideways on phones (settings "Full screen when playing"
-  and "Turn sideways when playing", both on by default) and keeps full screen during play. Back in the menus it restores how
+  full screen or not). Entering a night, it goes full screen and keeps the way the player last turned the phone (settings "Full screen when playing"
+  and "Which way up in a game": As I hold it, Sideways, Upright) and keeps full screen during play. Back in the menus it restores how
   the player had the device before the night (e.g. leaves full screen if they were not in it).
 - Settings are organized into clear tabs, with Graphics as its own tab (quality presets including Auto and Battery saver, and
   individual options). Phones run cool and smooth: auto quality, 30 fps cap and low settings by default on phones.

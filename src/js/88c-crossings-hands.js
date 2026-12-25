@@ -43,7 +43,7 @@ function pushForce(N) {
   return f;
 }
 { const f = interact; interact = e => {
-  const a = f(e); if (a && !(a.a == 'rock' || a.a == 'mrock' || a.a == 'branch' || a.a == 'sit')) return a; const N = e.ground && !e.anim && (e.mon || arms(e)) && pushTree(e); if (!N) return a;
+  const a = f(e); if (a && !(a.a == 'rock' || a.a == 'mrock' || a.a == 'branch' || a.a == 'sit')) return a; const N = jOk(e, 'push') && e.ground && !e.anim && (e.mon || arms(e)) && pushTree(e); if (!N) return a;
   const n = pushers(N).filter(o => !o.mon).length; if (n > 1 && !e.psh) return a;
   return { a: 'push', it: null, r: null, t: 99, p: [N.x, N.y + 1.2, N.z], s: (e.psh ? 'Pushing' : 'Hold to push the dead tree over') + (e.mon ? '' : ' · ' + n + ' of 2') };
 } }

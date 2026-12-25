@@ -44,21 +44,17 @@
 @keyframes phIn{from{opacity:0;transform:translateY(.4em)}}
 .phe,.pherr{margin:auto 0 0;font-size:.82em;text-align:center;opacity:.6}
 .pherr{margin:0;opacity:1;color:#6e1a05;text-align:left;font-size:.78em;border-left:.2em solid #6e1a05;padding-left:.35em}
-.phq{list-style:none;margin:0;padding:.25em .35em;flex:0 0 auto;max-height:52%;overflow:hidden;border-top:.1em solid rgba(42,21,5,.45)}
-.phq li{padding:.06em .4em;font-size:.9em;border-radius:.2em}.phq li.on{background:#2a1505;color:#f6d690}
 /* what you write wraps over up to four lines, like an old phone's message box */
 .phc{display:flex;align-items:flex-end;gap:.3em;margin:0;padding:.2em .4em;border-top:.1em solid rgba(42,21,5,.45);flex:0 0 auto}
 .phc textarea{flex:1;min-width:0;height:1.3em;min-height:1.3em;padding:0;border:0;background:none;outline:0;font:inherit;line-height:1.3;color:inherit;caret-color:#2a1505;resize:none;overflow-x:hidden;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:none;display:block}
 .phc textarea::-webkit-scrollbar{display:none}
 .phc textarea::placeholder{color:rgba(42,21,5,.55)}
 .phc:not(.on) textarea::placeholder{font-size:.86em}
-.phn{font-size:.7em;opacity:.7;line-height:1.9}
 .phsk{display:flex;justify-content:space-between;border-top:.1em solid rgba(42,21,5,.45)}
 .phsk button{all:unset;cursor:pointer;font:700 .82em/1 var(--mono);color:#2a1505;padding:.36em .55em .34em;letter-spacing:.04em;text-transform:uppercase}
 .phsk button:focus-visible{background:#2a1505;color:#f6d690}
 body.tc .phsk button{padding:.55em .7em}
 .phb.no{animation:shake .3s}
-.phb.pad .phl{flex:1 1 40%}
 html.calm .phm1{animation:none}
 .tb.phoff{opacity:0!important;pointer-events:none}
 /* what came in, shown by itself (off unless turned on in Settings): the phone's little screen under the chat button */
@@ -68,3 +64,16 @@ html.calm .phm1{animation:none}
 @keyframes phPop{from{opacity:0;transform:translateY(-10px)}}
 html.calm .phpop{animation:none}
 @media (max-height:420px){.phpop{font-size:12px;max-width:min(250px,36vw)}}
+/* with a controller its own keys are the keyboard (phKeys): a plate of rubber keys over the handset's number keys */
+.phk{position:absolute;left:18.9%;top:45.3%;width:62.2%;height:40%;border-radius:calc(var(--u)*4.88);background:linear-gradient(180deg,#1f2224,#191b1d 30%,#17191a);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);padding:calc(var(--u)*5.49) calc(var(--u)*2.44)}
+.phk[hidden]{display:none}
+.phk .oskg{gap:calc(var(--u)*2.44)}
+.phk .oskg b{height:calc(var(--u)*29.036);border-radius:calc(var(--u)*5.124);font:600 calc(var(--u)*16.348)/1 Helvetica,Arial,sans-serif;color:#efe7d6;background:linear-gradient(180deg,#3a3f41,#26292b 45%,#1d2021);box-shadow:0 0 0 1px #050606,inset 0 1px 0 rgba(255,255,255,.12)}
+.phk .oskg .fn{display:flex;align-items:center;justify-content:center;gap:.28em;white-space:nowrap;font-size:calc(var(--u)*9.4);color:#cfc6b2;background:linear-gradient(180deg,#2c3032,#1e2122)}
+.phk .oskg .fn .pg{all:unset;display:inline-grid;place-content:center;box-sizing:border-box;min-width:1.55em;height:1.55em;border-radius:50%;border:1.5px solid;font:700 .88em/1 var(--sans)}
+.phk .oskg .fn .pg.w{border-radius:.35em;padding:0 .2em;font-size:.76em}.phk .oskg .fn svg{width:1.35em;height:1.35em}.phk .oskg .fn .pg svg{width:1.05em;height:1.05em;stroke-width:2.6}
+.phk .oskg .set{color:var(--em2)}.phk .oskg .on{background:var(--em);color:#160802;box-shadow:0 0 0 1.5px var(--em2),0 0 calc(var(--u)*10.98) rgba(232,105,43,.55)}
+.phb .phc textarea:focus{outline:0!important;box-shadow:none!important;border:0}.phsk button{white-space:nowrap}.phsk .pg{color:inherit;min-width:1.5em;height:1.5em;font-size:.86em;border-width:.12em;margin-right:.35em;vertical-align:middle}.phsk .pg.w{font-size:.74em}.phsk .pg svg{width:1.1em;height:1.1em}
+/* the line in the middle (what you can do here, what someone says) moves beside it, or above it on an upright phone */
+@media (orientation:landscape){body.phkb :is(#pr,#msg){right:38vw}body.phkl :is(#pr,#msg){right:0;left:38vw}}
+@media (orientation:portrait){body.phkb #pr{bottom:auto;top:13%}}
