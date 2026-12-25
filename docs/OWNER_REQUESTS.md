@@ -827,6 +827,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **330.** "All I really care about is getting the map out there, and summer and winter, along with the way things work. You don't need to worry about much else for now. Just make sure that those fixes are in for the next, and they work with the extra credits I've bought."
 
+**331.** "How close is this to finished, and is it going to work with the credits I have left?"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
