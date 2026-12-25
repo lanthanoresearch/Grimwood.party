@@ -104,7 +104,7 @@ for (const [what, o] of [['shortest', {h: .827}], ['tallest', {h: 1.173}], ['thi
 const KNOWN = new Set([...FIELDS.map(f => f.k), ...J('FEAT').map(f => f[0]), 'h', 'b', 'wi', 'op']), strange = [];
 for (const f of readdirSync('src/js').filter(f => /^(3[5-9]|4\d|5\d|8[5-7])/.test(f))) for (const x of readFileSync('src/js/' + f, 'utf8').matchAll(/\bap\.([a-zA-Z]\w*)/g)) if (!KNOWN.has(x[1]) && x[1] != 'name') strange.push(f + ': ap.' + x[1]);
 /* the card of a thing is its picture and its name, no number in it (owner message 149) */
-for (const f of FIELDS.filter(f => !f.look)) for (const i of f.list) { const c = J(`thingOf(wornAp(cleanAp(${JSON.stringify({...plain, [f.k]: i})})),'${f.tab}','${f.k}')`); check(c.n && !/\d|%/.test(c.n) && !c.rows && !c.o, ` the card of ${f.name} ${i} is a name and nothing more: ${c.n}`) }
+for (const f of FIELDS.filter(f => !f.look)) for (const i of f.list) { const c = J(`thingShown(wornAp(cleanAp(${JSON.stringify({...plain, [f.k]: i})})),'${f.tab}','${f.k}')`); check(c.n && !/\d|%/.test(c.n) && !c.rows && !c.o, ` the card of ${f.name} ${i} is a name and nothing more: ${c.n}`) }
 check(!strange.length, 'every look field the game reads is played here' + (strange.length ? ': ' + [...new Set(strange)].join(', ') : ''));
 
 /* names only: no number, percent or sentence in the name of an option or a stat */
