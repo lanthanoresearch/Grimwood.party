@@ -663,6 +663,162 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **248.** "make sure the name tags or whatever that you see on people is big enough that you can actually like see it, and then make sure that whenever the person's dead or they're on the ground, you can look at their name tag if they are actually dead. And that way, if you can't see the name tag or whatever, and they were just a bloodied, mangled whatever, you can find the name tag, and maybe it's in the grass or something, different stuff. And make sure that they become physical objects, so like if you step over them, you actually step over them, and you're not just passing right through them. and make sure you hold and handle things naturally, and it's all very good. I know the update did a lot, and I'm not positive about what's changed yet."
 
+**249.** "And whenever you're getting these updates in, go ahead and get the update where the man and woman have different stats with each other. Right now, it doesn't matter if you're a man or a woman."
+
+**250.** "Stop showing people on the map if they didn't die, and don't show the monster. You can show the paths everybody made or whatever, and you can have it highlighted in the side thing, but the map should show things. You shouldn't be able to click on things from the map, so it can just show X's for where people died, and it could be a cluster or whatever, but you don't have to make everything clickable and spread things out or anything like that."
+
+**251.** "And the monster for the difficulties makes no sense. The monster like on brutal is like what you'd expect on easy. Like it barely kills people. Brutal should just be insane. It should be a beeline to different people and just absolute massacre. But still obviously a bit of like it has to realistically know where you are. And it's not just automatic everything."
+
+**252.** "Make sure with guns and stuff and whatever is realistic, make sure with guns you can use the other trigger on a remote or whatever to like aim and stuff. You can aim instead of just immediately throw it. That makes no sense. Until you're out of ammo, then it should become the throw button, and the other one should just be hit with it, and then it should be treated like a stick or whatever. But until then, all the things should be used like you'd expect."
+
+**253.** "make sure running down hills can have you trip or whatever, but isn't stupid ridiculous."
+
+**254.** "And make sure there's like a warning while you're going down a slope. Like you start running faster and faster, and if you don't stop, then you're gonna just be going too fast and you'll trip and fall. But like make sure that you can run up it and you're running slower, run side, and that's when you really risk falling. And if you run down it, it's just if you get going too fast."
+
+**255.** "and really add like months to it. If you are getting cold, it should only be in the winter. Summer shouldn't have that issue."
+
+**256.** "and make sure it's a lot harder to twist your ankle if you've got points going toward footing or whatever. It should only be like low footing that actually does anything. Oh, I freeze. I just die. And pretty much just make sure like that doesn't happen. Like you start suffering, like it shouldn't be as bad unless it's winter, and then it can."
+
+**257.** "And with winter, you should have like the appropriate scenery. Trees shouldn't have leaves. There might be snow on the ground in some places and stuff that you leave tracks through. Just, you know, appropriate measures."
+
+**258.** "And make sure for cold, it doesn't have to tell you you're getting cold. It has no blood. You don't bleed when you die. Instead, you see frost creeping in or whatever. Make it appropriate. Make it really good. Like, the system needs to be robust, and you should be able, if you don't want to deal with the cold or whatever, just do summer and not ever have to worry about that. But if you do winter, then you can completely tell that you are doing winter because of how the scenery is and the cold and the breath and stuff. But that should not be a thing in summer."
+
+**259.** "And then go ahead and make sure that you can create fires. Make sure that one of the things you can start with on your belt or whatever is a fire kit or whatever. And with that, you can use a branch that you collect and the fire kit and make a fire if you want. Just, a really robust system. It obviously works in summer or whatever if you want to make a fire to be warm around, or if you just want to distract the monster."
+
+**260.** "Also make tripping not like a jump, but like you actually just like fall on your face, not like fling 6 feet."
+
+**261.** "Make sure that if you like manage to like give yourself a bunch of points toward footing or whatever, like if you have good footing, you should almost never trip, almost never do anything like that, twist your ankle, etc. It's only when you're not specialized toward that a little bit that it does happen."
+
+**262.** "And it shouldn't happen like all the time, but it definitely does."
+
+**263.** "Make sure the density of objects scales way higher. Right now it's like what you'd expect for it to be rare. It's putting together maps with very few things. So if you were to have it low, that's about what I expect, to see very few things. And when it goes high, I'm not even sure if it's actually making things more common or easy to find, especially buildings and stuff like that. It's like I'm barely finding anything in the game. And I have everything maxed out. If you want, you can" (the message ends there)
+
+**264.** "make sure that whenever somebody dies, like, or gets hit by the monster or something, maybe the monster does leave them, like, they can crawl around. But right now, it's like it 100% of the time finishes you off. Also, make sure that in hunting mode, there is a toggle to start everyone with guns and ammo, and you can set which guns they start with or whatever. Also, make sure that, like, the whole thing just plays pretty well, and it's not retarded or something. And make sure the monsters are a bit more wary of you when you're hunting them, but they're still like monsters that are just going to try to kill you."
+
+**265.** "make sure with the little stands or whatever with the ladder that you can climb up them like I described."
+
+**266.** "make sure hunters or whatever don't get extra life, don't get multiple lives or whatever, or start out with extra ammo. That's like an extra options in advanced options or whatever for any game. So like for any game, you can pick the number of lives everybody has, or just give them unlimited."
+
+**267.** "make sure that in building" / "What I meant to say was make sure that in buildings or whatever, the rain doesn't come through unless there's holes in the ceiling or whatever, and it comes through in the appropriate places and stuff like that."
+
+**268.** "make sure voices are louder when they're close and they fade off, and they can go for farther."
+
+**269.** "and stop the deer and animals from having this weird shimmer or glow or whatever. And they can be closer to you before they run. This is really far out there."
+
+**270.** "make another stat for your person, the warmness or whatever, so that they can go longer in the cold, or maybe not even need a fire at all, depending on what they're wearing or their body mass."
+
+**271.** "also a glitch where the person disappears when they pick up a shotgun, and whenever people ragdoll, they're still folding onto themselves and acting like there's no mass or whatever, and their legs can rest on their chest and in their head and weird stuff."
+
+**272.** "make sure that you can burn if you step into a fire."
+
+**273.** "And then make sure that if you do a combo of staring straight up at the sky, aiming, and then pulling backward while you walk, and then maybe hold another button, some kind of combo where you can shoot yourself in the head and then kill yourself."
+
+**274.** "Yeah, give up, whatever. Just get rid of that option. Don't do a kill yourself thing. That's not needed. But focus on making it where as you're crawling around, you can't like glitch into tree stumps or different objects or whatever. It's like his body distorts and his clothes like warp all over the place. It's pretty weird. And make sure there's only blood for things that actually deserve blood, like hits and rips and stuff like that. Make sure for like freezing, you're just freezing. If you fall, maybe there's a little bit of blood, but mostly you just broke stuff."
+
+**275.** "Also fix the glitch in cutscenes where everybody's still stomping away. and the map still does not work on phones."
+
+**276.** "And whenever you trace the path for somebody at the end of the game, it should show like the paths each of their lives took or whatever combined. So like if they made a path, then it shows that path, and it shows their other paths, like, and it might look like they just warped or whatever, but that is their lives or whatever. You should be able to cycle through the individual lives, and for like it should work for everything."
+
+**277.** "Okay, when it comes to looking at tags, you can only see the tags while you're knelt down and actually holding the tag in your hand. And then if you move or anything else, then you get up and you lose the tag and stuff like that. Bro,"
+
+**278.** "make another option when you're setting up a game where you can pick whether you want" / "to start full ammo or not, is what I meant."
+
+**279.** "The public game seems broken, like it's making me move when I'm not moving and crouching when you're not crouching. And then also go ahead and make the animations for hitting people harder, like more forceful, and they look more blunt instead of like a gentle swing or a like smooth stab. Like they can have some force to them."
+
+**280.** "make sure that if you're in a game and it's like, you're freezing, like a torch counts as fire."
+
+**281.** "roughly how long until something finishes or when these updates can get implemented?" / "Just make sure everything gets implemented very, very well, and the important stuff gets out there first, and we get everything implemented."
+
+**282.** "make sure that when people die or whatever, they die realistically and there's actual like gravity to these things and they don't die like sitting upright and stuff, but they also don't die folding in on themselves."
+
+**283.** "The player goes invisible when there's something on his back."
+
+**284.** "Make sure that for controllers, it's like one button to switch between crouching, crawling, standing. Crouching, crawling, standing."
+
+**285.** "I need you to make sure that no chat messages ever give you a prompt to send. It never does that. It only allows you to send messages. So if you're working on a controller, it makes a custom pop-up where you can type in what you need with predictive text of its own, if it can do that accurately. Another thing for keyboard and mouse is keyboard and mouse. It just opens up the thing and you can type in whatever. For a keyboard or whatever, you type in whatever on your mobile and stuff like that. And then you should have a prompt or a setting on the phone or whatever for when you open up, for like in settings or whatever, like when you open up your phone, do you want the keyboard to automatically open on mobile or not?"
+
+**286.** "And make sure that fire is fire, and in the winter that'll keep you warm. Just make sure everything's good and start getting those fixes out there." / "Make sure that the freezing effect slows way down if you go inside a building, somewhere where there's no wind or whatever. And make sure, like, you actually can survive inside a building. Like, you're not freezing actively inside a building. You're not necessarily getting better, but you're not freezing. Around any fire, you should be getting better. The bigger the fire, the better you can warm back up. And then make sure that when it comes to, like, all that, it should be realistic, but mostly get the seasons out there so we don't even have to deal with this crap."
+
+**287.** "make sure the heat decoy is simpler. It's just kind of like a object, like a taller-ish object shaped or whatever, and it just sits in the open. It doesn't need to have a human figure or anything." / "And there should still be an animation for setting it up. Just make sure everything is out there and just start getting stuff out there as needed."
+
+**288.** "Make sure that there are clothing and different options to stay warmer at night, or when there's cold or whatever during the winter."
+
+**289.** "Also, make sure that the AI don't really always know exactly where the missions are or the portals or anything like that, so that you can't just follow them and cheat your way through missions."
+
+**290.** "Make sure any maps that anybody starts with do happen to show objectives. Like it'll show missions or the beacon or stuff like that. Things that don't move for that map."
+
+**291.** "make sure every time you finish or you send a chat, it makes the chat empty. Right now it just keeps it there."
+
+**292.** "Also make it where movement, especially jumping, makes you warmer. And if you actually just stand somewhere and jump over and over, you can actually regain a little bit of heat."
+
+**293.** "I need everything I've told you to get updated and stuff. Send everything in pieces if you can, but I'd prefer large updates as long as they can come tidily in time. And then another thing is make sure the public game has unlimited lives for everybody, so it's not like you can die and you can't join the main game anymore. It should pretty much be a game where you join, it shifts through the different game modes or whatever, but you can pretty much play and play and play."
+
+**294.** "And you shouldn't have glitched gameplay either. Like, nothing wrong with the public game. It should play just as well as any private game."
+
+**295.** "And when you join the public game, make sure that if there's AI slots open, it goes, hey, would you like to be a player or a monster? And then it tries to get you whatever you want. And if not, then it just sets you wherever. And you can say either human, monster, either. But just make sure that it's pretty solid either way."
+
+**296.** "and make sure for the monster radar, whenever there's multiple human circles overlapping in the radar, it doesn't show each individual circle. It just kind of traces the outline and fills the center. So you don't have like a bunch of individual circles. You have like a bubble where it only outlines the very edge of all the circles, and they're kind of like combined into like one shape on the radar. So if somebody dies or whatever, their circle still stays there, and the monster it doesn't necessarily know where the people are unless they move outside of that and it sees a new circle moving or something."
+
+**297.** "For certain public games, make sure it's not unlimited lives, but in general, you want the game to be pretty much no limits. You can just keep coming back and stuff like that. You don't want to ban someone from the public game, so either make it work or avoid games where you might need to keep people dead."
+
+**298.** "Make sure that if people have axes, they can cut down trees. And that includes if a monster's in it. Ooh,"
+
+**299.** "Make sure that you can't let people join mid-game if you've also selected fill the place with empty bots or whatever."
+
+**300.** "Also, make sure the monsters can contact each other, and they can also hurt each other and stuff like that unless friendly fire is turned off."
+
+**301.** "make sure the places where you'd expect to be able to break through or fall through in the ceilings and stuff would actually work. And that you can fully destroy the houses, literally knock down every wall, and then have the whole thing fall down on itself. There should be structural destruction, just like there would be in reality. Make sure that the monster doesn't ever ragdoll and get hurt from a jump just from falling too far, but you have to jump into a tree. make sure that there is a huge amount of destruction. Pretty much monsters can, if they want, spend their time bashing a tree, and they can knock it over if they want. The tree should fall realistically. It should fall, anything under it gets killed, or at least highly, highly injured. If it falls, it doesn't glitch through trees, but it will fall and pretty much nicely interact with things. Make sure that people can cut down any tree they want if they have an axe, and make it where instead of being able to push down any tree near a riverbank or whatever, you have to cut it down, and that is the only way to do it."
+
+**302.** "buildings and stuff have to be realistic. Like, if you have a hole, that's an actual hole."
+
+**303.** "make sure that the monster can kill people by picking, or make sure the monster can continue interacting with a corpse. Oh. A person can't just stop working when they die. Make sure that, like, you can do specific things, and there's no technical difference between a live thing and a dead thing. And make sure that the monster can really tell. Like, for the monster, it doesn't really ever see when the person dies. They see the circle grow at the speed of something that isn't moving, but nothing that really says it's dead. Nothing that says, okay, you can't interact with this anymore. And you can still throw them around, even as people. You can still hit them, and their body will barely move, a little bit like a corpse, like hitting a corpse and stuff."
+
+**304.** "Water physics look pretty good, but they need toned or fixed in some way because waves are like 20 feet high, and when somebody walks through water, there's not like ripples around them and physics or whatever. It's like the water completely clears from around them."
+
+**305.** "make sure the monster can also climb onto stuff whenever you're close to it. For people or whatever, you should be able to climb up on top of cars, climb over fences, and the animation should match and look good for those things. Same thing for the monster. It should be able to climb on top of stuff. If you're right next to a house, it should climb on top of the house, and probably the roof cave in under it. But everything should be really good like that. It should know when you want to jump and when you actually want to climb. If you walk up to the side of a silo, it should assume you want to climb to the top of the silo. Stuff like that."
+
+**306.** "Make sure people can't sit on a bench the wrong way."
+
+**307.** "every time you die and have lives or a way to reset in the game, make sure you reset with your default attire. Or whatever the game has overridden it to be. And not just nothing. Unless you literally came with nothing."
+
+**308.** "make sure that it's showing inventory items that you have on your belt and stuff in the corner with text is an option in settings. That is off by default. And make sure when you're not aiming the gun, the shotgun does not show a scatter radius."
+
+**309.** "Make sure the monsters can't dodge your guns. Like they can run and stuff, but not this insta-dodge the second you shoot."
+
+**310.** "Make sure headshots do more, and you can't even hardly kill a person or a monster by leg shots unless it comes to bleeding out."
+
+**311.** "and then make sure that headshots do extra damage. For like a person, it should be like an insta-kill. For monsters, it's still a lot, but you're not going to like insta-kill it."
+
+**312.** "Does this next update have the full implementation of seasons and stuff like that?"
+
+**313.** "No, I just want the game to have a simple summer or winter setting, where during the summer you don't have any issue with cold, you're just always warm and stuff, and during the winter you do have the cold and stuff like that. And that's only seasons you're able to play in."
+
+**314.** "Make sure the phone shows like some kind of GPS units, like H1 or H7 or A9 or something, and then like the maps you have or whatever that show the whole map, they show like coordinates or whatever, and the game can match it up, and you can look at your phone and then look at the map, and it tells you like a pretty wide area you're in. It shouldn't be like precise or anything, but it tells you the rough place you're at by looking at the numbers and following stuff, but it's not like a map that shows you exactly where you're at. And try to get the seasons and different items out there faster if you can, and not wait for different things."
+
+**315.** "This includes all the controller and all the settings for controls update."
+
+**316.** "Make sure the frost looks a little bit more like frost and less like white tree branches."
+
+**317.** "Make sure that top and over it are combined into one section, and make sure that you can still access like the extra sliders and stuff, like to add points to different things, like to make your speed faster, or just pretty much the area where you can just add to certain aspects of your person. and I would combine all of the different power items together in the list or whatever, except for like shirts, where it's like you pick your undergarment, you pick your overgarment, and I'd combine the overgarment and the power items together into one list and just have it all together, and you can just tell which ones are which better and stuff by how they affect your stats. But I'd make sure the only one that does have a power section is the handgun. So like put the poncho, or not the poncho, the heat decoy in with the normal weapons or whatever you can start with, and then make sure that the extra thing. The 2 handguns are the only power items, so that's all you can end up. That's all you have there, and so whenever somebody says power items only in something, they can only use the handguns or whatever, or they can't use the handguns or whatever. And then make sure that whenever you look through everything, it makes sense and stuff. The handguns are the only ones that really need it, to where you select a normal one and a handgun. That way, if somebody says no handgun, you still have another weapon selected. And that way, if they do hunting, you have a gun selected. But you can't pick the heat decoy, because otherwise that kind of counteracts it. You're going to use one or the other, preferably your power weapon, but if they don't allow the power weapon, then do the other. And then have like a which one do you prefer. So like you can toggle, you prefer your power weapon or you prefer your normal weapon, so that you can use whichever one you prefer unless it's not allowed. Pretty much make sure it all makes sense."
+
+**318.** "And I think you misunderstood exactly what I want the flare gun and flares to be. I wanted the flare gun to be another standard weapon you can use or start with. And I wanted flares to be a thing you could start with too. So not something that everybody gets to start with."
+
+**319.** "pretty much there's no power items that you can stop people from starting with other than guns. That's the only toggle that you should have when creating your game. And unless there's another toggle and it pretty much says start with nothing. So you can do no guns or literally nothing. And make sure that it strips you of items, not your clothing or anything. And make sure you can turn on the Gatling gun, turn it on and off or whatever, and set its rarity too."
+
+**320.** "And flare guns, they work just like normal guns, but obviously it's a standard gun. It's not like a power gun, an actual gun. So you can't start an actual, like, hunt with a flare gun. You can pick one up or whatever, but you can't start, because obviously if you're hunting, you don't want a flare or flare gun"
+
+**321.** "make sure that it all makes sense and it works with, like, just go ahead and make the flare gun like a side thing you can use, just like the heat decoy is a side thing that you can use, and flares are a side thing you can use, and different things, and put them in a category of their own or whatever, not as a item, but more like with the medical things that you can put on your belt and pull out at some time. Not something that goes in your arms or as the main. It's something you can use at some point and switch to it. Just make sure everything makes sense and there's no collisions or conflicts."
+
+**322.** "and make sure that when a new button shows up on touch controls or something, it actually works and doesn't just completely overlap new controls and stuff. You really need to get that control update out there."
+
+**323.** "make sure everything fits together and makes sense. It's got to be consistent across all devices and play well on everything. And I'm not talking about like speed-wise, that's obvious. I'm saying like control-wise and the way people access everything. There should be your back, which is where you can swap out weapons or whatever, where you can hold different things. It's like your rifle, or you get an axe, or something like that. So you can technically carry two things. You can carry a bunch of stuff on your belt, like 4 or 5 different things. And you can start with like one, or I don't know, and then you can have things in your hands. Just make sure everything makes sense. And then that's what you're going through and adding when it comes to equipment and stuff."
+
+**324.** "And the things that go on your belt can be two different categories. The passive stuff that just kind of sits there waiting until you're injured or something and you need it at a certain point. Or things like flares or flare gun stuff that you can pull out and use at any time. And that doesn't necessarily wait for a specific time. Just different things like that."
+
+**325.** "try to push out updates as needed and get things efficiently."
+
+**326.** "make sure that voices are louder, and you can have that background music and audio gets updated, and you can then have like sliders to adjust like the ambient noise, gameplay noise, and voice noise and stuff, like pretty much control over everything and set it to where everything's normal. Right now, voices in game are really, really quiet coming from players."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
