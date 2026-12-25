@@ -771,6 +771,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **302.** "buildings and stuff have to be realistic. Like, if you have a hole, that's an actual hole."
 
+**303.** "make sure that the monster can kill people by picking, or make sure the monster can continue interacting with a corpse. Oh. A person can't just stop working when they die. Make sure that, like, you can do specific things, and there's no technical difference between a live thing and a dead thing. And make sure that the monster can really tell. Like, for the monster, it doesn't really ever see when the person dies. They see the circle grow at the speed of something that isn't moving, but nothing that really says it's dead. Nothing that says, okay, you can't interact with this anymore. And you can still throw them around, even as people. You can still hit them, and their body will barely move, a little bit like a corpse, like hitting a corpse and stuff."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
