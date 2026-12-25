@@ -10,7 +10,7 @@
    All of it comes from the seed, the same on every page, so nothing of it is ever sent. The host marks the night's setup
    (opt.loot, castNight): a night of a host on an older page has no mark and is filled the way that page fills it. A guest on an
    older page is told the things once (lootTell). */
-const LOOT_V = 1, LOOT_ID = 300000, lootOn = o => amtOn(o) && o.loot >= LOOT_V;
+const LOOT_V = 2, LOOT_ID = 300000, lootOn = o => amtOn(o) && o.loot >= 1;   /* (2: things may lie up on a hunters' stand, 88q) */
 const LGK = ['nw', 'na', 'nm', 'ng', 'nl'];
 /* things at a place of this kind, at Few, Normal, Many and A lot. wild: in the whole of the woods */
 const LOOT_N = {
@@ -62,6 +62,7 @@ const Pi2 = PI / 2, LSC = {
   pickup: [[.25, -1.1, .71, 1], [-.2, -1.65, .71, 2, 0], [1.35, .3, null, 1], [-1.4, .5, null, 2], [.2, -3.0, null, 1]],
   wagon: [[.55, .7, .97, 3, 0], [.5, -.7, .97, 1], [-.4, 1.2, .97, 1], [1.6, .4, null, 1]],
   tractor: [[-1.35, .1, null, 2], [1.4, .2, null, 1], [.2, 1.9, null, 1]],
+  stand: [[-.45, -.5, 3.42, 1], [.35, -.56, 3.42, 2, Pi2], [.5, .15, 3.42, 1], [1.35, .35, null, 1], [-1.3, .7, null, 2], [-.4, -1.55, null, 1]],
   spot: [[1.35, .35, null, 1], [-1.3, .7, null, 2], [.5, 1.5, null, 1], [-.4, -1.55, null, 1]],
 };
 /* the farmhouse: what stands on its furniture (FARMH_IN, 22f), its mantel, floors, walls and porch; the last one says which room */
@@ -120,7 +121,7 @@ function lootItems(o) {
   for (const p of PROPS) {
     const lit = PLIGHTS.includes(p), k = p.k, t = k == 'lamppost' ? lit && k : k == 'fire' || k == 'fireCold' ? 'fire' : k == 'car' || k == 'carFlip' || k == 'pickup' ? 'car' : k == 'wagon' || k == 'tractor' ? 'farm' : k == 'silo' || k == 'picnic' || k == 'bench' ? k : ['well', 'tower', 'stand', 'grave', 'outhouse', 'sign'].includes(k) ? 'spot' : null;
     if (!t || p.ri) continue; const far = k == 'tower' ? 1.6 : k == 'outhouse' ? 1.25 : 1;
-    add_(t, t == 'silo' ? [[sin(lerp(SILO.a1, SILO.a2, .72)) * 2.95, cos(lerp(SILO.a1, SILO.a2, .72)) * 2.95, SILO.H + .02, 1], [-.5, .3, 'g', 1], [.6, .5, 'g', 1]] : k == 'car' ? LSC.wreck : (LSC[k] || (t == 'fire' ? LSC.fire : LSC.spot)).map(s => far != 1 ? [s[0] * far, s[1] * far, ...s.slice(2)] : s), (u, w) => pW(p, u, w), p.yaw, p.y, 1000 + p.id, p.gu || 0, p.gw || 0);
+    add_(t, t == 'silo' ? [[sin(lerp(SILO.a1, SILO.a2, .72)) * 2.95, cos(lerp(SILO.a1, SILO.a2, .72)) * 2.95, SILO.H + .02, 1], [-.5, .3, 'g', 1], [.6, .5, 'g', 1]] : k == 'car' ? LSC.wreck : (k != 'stand' && LSC[k] || (k == 'stand' && o.loot >= 2 && LSC.stand) || (t == 'fire' ? LSC.fire : LSC.spot)).map(s => far != 1 ? [s[0] * far, s[1] * far, ...s.slice(2)] : s), (u, w) => pW(p, u, w), p.yaw, p.y, 1000 + p.id, p.gu || 0, p.gw || 0);
   }
   /* how many of each group and kind there should be by now, less how many there are: the next one is what is most wanting. So the numbers
      come out even over the woods, and two houses are still not alike */
@@ -222,5 +223,6 @@ function lootTell() {
   if (!LOOT_B || !G.setup || G.lootT === G.setup) return; G.lootT = G.setup;
   const now = ITEMS, o = G.setup.opt; ITEMS = [...LOOT_B]; amountItems(o); flareItems({...o, loot: 0}); const was = ITEMS; ITEMS = now;
   const here = new Set(G.items.map(i => i.id)); for (const i of was) if (!here.has(i.id)) G.dirty.set(i.id, null);
+  /* (and a page that fills them as before 88q made a few more or less of its own) */ let n = LOOT_ID; for (const i of ITEMS) if (i.id < LOOT_ID + 1e4) n = max(n, i.id); for (let i = 1; i < 40; i++) if (!here.has(n + i)) G.dirty.set(n + i, null);
   for (const i of G.items) if (i.id > LOOT_ID && i.id < LOOT_ID + 1e4) G.dirty.set(i.id, i);
 }

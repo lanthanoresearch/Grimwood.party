@@ -50,6 +50,8 @@ function crossArm(rg, e, i, sg, sh, t, pole, grip, role, CR, fw, lf, c, dt) {
   }
   /* both hands on the top rail of a fence, but for one that holds something (88l-over) */
   if (!rg.mon && rg.ovS && rg.ovK > .02 && !role) { const [h, m] = overHand(rg, sg, lf); if (m > .02) { t = mix3(t, h, m); pole = mix3(pole, [lf[0] * sg * .8, -.3, lf[2] * sg * .8], m); grip = null } }
+  /* on the rungs of a ladder (88q) */
+  if (!rg.mon && rg.ldS) { if (!role) [t, pole, grip] = ladArm(rg, e, i, sg, t, pole, grip, lf, fw); else if (rg.ldH) rg.ldH[i] = rg.ldG[i] = 0 }
   /* the free hand on the rope */
   const rp = rg.rpK || 0; if (!i) rg.rpK = damp(rp, e.rp ? 1 : 0, 6, dt);
   if (rp > .02 && !rg.mon) {

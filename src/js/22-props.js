@@ -127,16 +127,18 @@ function outhouseMesh() {
 }
 function standMesh() {
   const m = new Mesh(), D = L.DEAD, H = 3.4, r = rng(31);
-  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) pole(m, [x * 1.05, -.3, z * 1.05], [x * .72, H + 1.0, z * .72], .075, D, 40 + x * 3 + z);
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { pole(m, [x * 1.05, -.3, z * 1.05], [x * .72, H + 1.0, z * .72], .075, D, 40 + x * 3 + z); pole(m, [x * 1.05, -1.8, z * 1.05], [x * 1.048, -.24, z * 1.048], .078, D, 44 + x * 3 + z) }
   for (const s of [-1, 1]) { board(m, [-.82, 1.6, s * .82], [.82, 1.6, s * .82], .1, .05, D, [0, 0, s]); board(m, [s * .82, 1.2, -.82], [s * .82, 2.0, .82], .1, .05, D, [s, 0, 0]) }
   for (let i = 0; i < 8; i++) board(m, [-.85, H, -.8 + i * .228], [.85, H, -.8 + i * .228], .21, .04, L.PLANK, [0, 1, 0], { ou: r() });
-  for (const s of [-1, 1]) { board(m, [-.78, H + .95, s * .78], [.78, H + .95, s * .78], .09, .05, D, [0, 0, s]); board(m, [s * .78, H + .95, -.78], [s * .78, H + .95, .78], .09, .05, D, [s, 0, 0]) }
+  board(m, [-.78, H + .95, -.78], [.78, H + .95, -.78], .09, .05, D, [0, 0, -1]); for (const s of [-1, 1]) { board(m, [s * .78, H + .95, -.78], [s * .78, H + .95, .78], .09, .05, D, [s, 0, 0]);
+    /* in front it leaves a gap to come through, up the ladder */ board(m, [s * .78, H + .95, .78], [s * .3, H + .95, .8], .09, .05, D, [0, 0, 1]) }
   board(m, [-.78, H + .5, -.78], [.78, H + .5, -.78], .09, .05, D, [0, 0, -1]);
   /* ladder */
-  for (const s of [-1, 1]) pole(m, [s * .24, -.2, 1.9], [s * .22, H + .1, .86], .04, D, 50 + s);
-  for (let i = 0; i < 10; i++) { const t = (i + .5) / 10; m.tube([[-.24, lerp(-.2, H, t), lerp(1.9, .86, t)], [.24, lerp(-.2, H, t), lerp(1.9, .86, t)]], [.025, .025], 5, D, { ur: 1 }) }
+  { const K = LADS.stand[0], z = y => K.w + K.lean * (K.H - y);   /* along the line one climbs (88q): its poles go on over the edge to hold on to, its foot goes down into the ground on a slope */
+    for (const s of [-1, 1]) { pole(m, [s * K.hw, -K.deep, z(-K.deep)], [s * K.hw, K.H, z(K.H)], .036, D, 50 + s); pole(m, [s * K.hw, K.H - .02, z(K.H - .02)], [s * (K.hw + .06), K.H + K.over, K.w - .16], .034, D, 53 + s) }
+    for (let y = K.H - .3; y > -K.deep; y -= .3) m.tube([[-K.hw - .03, y, z(y)], [K.hw + .03, y, z(y)]], [.025, .025], 7, D, { ur: 1, cap: D }) }
   /* camo cloth wrapped on the rail */
-  for (const s of [-1, 1]) board(m, [-.76, H + .48, s * .8], [.76, H + .48, s * .8], .9, .01, 28, [0, 0, s]);
+  board(m, [-.76, H + .48, -.8], [.76, H + .48, -.8], .9, .01, 28, [0, 0, -1]); for (const s of [-1, 1]) board(m, [s * .76, H + .48, .8], [s * .32, H + .48, .82], .9, .01, 28, [0, 0, 1]);
   return m;
 }
 function towerMesh() {
@@ -231,7 +233,7 @@ const PT = {
   car:      { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, .92, 1], [0, -.33, .64, .78, 1.4, 1], [1.13, .60, .2, .1, .95], [1.5, .43, .2, .1, .95]] },
   carFlip:  { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, 1.05, 1]] },
   outhouse: { mesh: outhouseMesh, r: 1.2, clear: 2.4, col: [[-.63, 0, .03, .65, 2.3, 0], [.63, 0, .03, .65, 2.3, 0], [0, -.63, .66, .03, 2.3, 0], [-.53, .63, .11, .03, 2.3, 0], [.53, .63, .11, .03, 2.3, 0], [-.68, 1.03, .03, .4, 1.95, 0], [0, -.4, .6, .2, .45, 1], [0, 0, .7, .75, 2.4, 1, .35, 2]], seats: [[0, .45, -.34, 0]] },
-  stand:    { mesh: standMesh, r: 2, clear: 3.5, col: [{ c: [-1, -1], r: .09, top: 4.4 }, { c: [1, -1], r: .09, top: 4.4 }, { c: [-1, 1], r: .09, top: 4.4 }, { c: [1, 1], r: .09, top: 4.4 }, [0, 0, .85, .85, 3.42, 2]], far: 1 },
+  stand:    { mesh: standMesh, cf: (u, w, y, r) => standRail(u, w, y, r), r: 2, clear: 3.5, col: [{ c: [-1, -1], r: .09, top: 4.4 }, { c: [1, -1], r: .09, top: 4.4 }, { c: [-1, 1], r: .09, top: 4.4 }, { c: [1, 1], r: .09, top: 4.4 }, [0, 0, .85, .85, 3.42, 2]], far: 1 },
   tower:    { mesh: towerMesh, r: 4, clear: 7, col: [{ c: [-2.5, -2.5], r: .16, top: 9.6 }, { c: [2.5, -2.5], r: .16, top: 9.6 }, { c: [-2.5, 2.5], r: .16, top: 9.6 }, { c: [2.5, 2.5], r: .16, top: 9.6 }], far: 2 },
   well:     { mesh: wellMesh, r: 1.3, clear: 2.5, col: [{ c: [0, 0], r: .95, top: .8 }] },
   grave:    { mesh: () => graveMesh(0), r: .6, clear: 1.2, col: [[0, 0, .3, .1, .82, 0]] },

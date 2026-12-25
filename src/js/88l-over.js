@@ -54,7 +54,7 @@ function overStep(e, dt) {
     const p = q < .2 ? m([a[0], a[2]], A, smooth(0, .2, q)) : q < .72 ? m(A, B, smooth(.2, .72, q)) : m(B, [b[0], b[2]], smooth(.72, 1, q));
     e.pos[0] = p[0]; e.pos[2] = p[1]; e.pos[1] = lerp(a[1], b[1], smooth(.3, .85, q)); e.vel = [0, 0, 0]; e.wv = [0, 0]; e.ground = true; e.yaw = dampA(e.yaw, yw, 9, dt);
     if (q > .45 && !o.s) { o.s = 1; emit('snd', {n: 'cloth', p: e.pos}) }
-    if (q >= 1) { e.pos = [b[0], surf(b[0], b[2], b[1] + .3), b[2]]; e.ov = null; e.land = max(e.land || 0, .25); emit('snd', {n: 'rustle', p: e.pos, id: e.id, v: .7}) }
+    if (q >= 1) { const y = surf(b[0], b[2], b[1] + .3); e.ov = null; if (b[1] - y > .6) {/* over the rail of something high: there is only air on the other side (88q) */ e.pos = [...b]; e.vel = [n[0] * .9, 0, n[2] * .9]; e.wv = [e.vel[0], e.vel[2]]; e.ground = false; e.fallY = b[1]; e.offEdge = 1; return true } e.pos = [b[0], y, b[2]]; e.land = max(e.land || 0, .25); emit('snd', {n: 'rustle', p: e.pos, id: e.id, v: .7}) }
     return true;
   }
   const D = hypot(b[0] - a[0], b[2] - a[2]), f = clamp(((r[0] - a[0]) * (b[0] - a[0]) + (r[2] - a[2]) * (b[2] - a[2])) / (D * D), .25, .75), y0 = lerp(a[1], b[1], f), h = max(.35, (r[1] + (o.k == 2 ? -.12 : .16) - y0) / (4 * f * (1 - f)));

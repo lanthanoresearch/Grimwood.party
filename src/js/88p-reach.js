@@ -10,11 +10,11 @@
    very thick trunk), the height H of its upper edge over the foot and ov, how far the eave stands out. All of it goes over the wire as it is. */
 const WALLR = 12, WALLUP = 1.2;
 const WALLT = new WeakMap();
-function wallTrunk(t) { let T = WALLT.get(t); if (!T) WALLT.set(t, T = {p: [[t.x, t.y - 1, t.z], [t.x, t.y + t.H + 1, t.z]], r: [t.r, t.r], a: [-1, t.H + 1], u: [[0, 1, 0], [0, 1, 0]], top: max(.3, t.H - WALLUP), key: 'w' + t.x + ',' + t.z, reach: t.r}); return T }
+function wallTrunk(t) { let T = WALLT.get(t); if (!T) { /* (lx, lz: it leans, as a ladder does; dy: its line lies that much lower, so that its face comes out where it should) */ const lx = t.lx || 0, lz = t.lz || 0, dy = t.dy || 0, h = t.H + 1, u = norm([lx, 1, lz]); T = {p: [[t.x - lx, t.y - dy - 1, t.z - lz], [t.x + lx * h, t.y - dy + h, t.z + lz * h]], r: [t.r, t.r], a: [-1, h], u: [u, u], top: max(.3, t.H - WALLUP), key: 'w' + t.x + ',' + t.z, reach: t.r + hypot(lx, lz) * h}; WALLT.set(t, T) } return T }
 /* the last of it is a pull-up: slower, its whole weight on its arms */
 const wallPull = (m, T) => lerp(1, .5, smooth(T.top - 1.3, T.top - .2, m.tax || 0)) * (m.st < .25 ? .3 : 1);
 /* its holds: a shoulder's width apart on the flat, and at the top the edge itself, out where the eave is */
-const wallGrip = (t, k, grip) => (a, ang, sg, out) => { const E = t.H / k, q = smooth(E - .55, E - .05, a); return grip(min(a, E + .03), (.2 + .22 * ang) * k / t.r, sg, out + q * (t.ov || 0) / k) };
+const wallGrip = (t, k, grip) => t.wl == 3 ? /* the poles of a ladder (88q) */(a, ang, sg, out) => grip(min(a, (t.H + .9) / k), .25 / t.r, sg, out * .6) : (a, ang, sg, out) => { const E = t.H / k, q = smooth(E - .55, E - .05, a); return grip(min(a, E + .03), (.2 + .22 * ang) * k / t.r, sg, out + q * (t.ov || 0) / k) };
 const wallFace = (r, k, c, t, sg, H) => {   /* the wall k (u or w) = c of a building at t along it, seen from the side sg */
   const [x, z] = toW(r, ...(k == 'u' ? [c, t] : [t, c])), [ax, az] = toW(r, ...(k == 'u' ? [c + sg, t] : [t, c + sg])), n = [ax - x, az - z], [ox, oz] = toW(r, ...(k == 'u' ? [c + sg * 1.35, t] : [t, c + sg * 1.35])), y = terrainH(ox, oz);
   return {r, n, at: [ox, y, oz], t: {x: x - n[0] * WALLR, z: z - n[1] * WALLR, y, r: WALLR, H: r.h + H - y, ov: .22, wl: 1, sp: -1}, in: toW(r, ...(k == 'u' ? [c - sg * 1.1, t] : [t, c - sg * 1.1])), Y: r.h + H};

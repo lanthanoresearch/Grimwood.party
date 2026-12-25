@@ -372,18 +372,20 @@ function nsCanPredict(e) {
     const a = e.anim; if (a && ((a.n == 'claw' || a.n == 'bash' || a.n == 'grab') && !a.hit && a.tg != null || a.n == 'stomp' || a.n == 'barge')) return false;
     return true;
   }
-  return (e.state == 'ok' || e.state == 'crawl') && !e.seat && !e.ov && !e.brb && !e.ask && !(e.bal > .35);
+  return (e.state == 'ok' || e.state == 'crawl') && !e.seat && !e.ov && !(e.lad && (e.lad.k == 0 || e.lad.k == 3)) && !e.brb && !e.ask && !(e.bal > .35);
 }
 function nsOwn(me, I, dt) {
   const w = NSY.W.get(me.id), P = NSY.pr; if (I) me.at = I.at || null;
   const can = !!w && !!I && nsCanPredict(me) && !paused;
   if (!can) {
-    if (P && P.on) P.on = false;
+    const was = P && P.on; if (was) P.on = false;
     /* followed, with no delay: the newest word from the host, carried on by its speed for a moment */
     if (w && w.p) {
       const s = NSY.smp.get(me.id), z = s && s[s.length - 1];
       const age = z ? clamp(nsNow() - NSY.lastNow + NSY.lastGt - z.t, 0, .15) : 0;
       const q = z ? {p: madd(z.p, z.v, age), y: z.y, v: z.v} : {p: w.p, y: w.y, v: w.v || [0, 0, 0]};
+      /* from where one's own legs had one: that lead is let go over a moment, never in one frame */
+      if (was && !me.nsT) { const o = sub(me.pos, q.p); me.nsO = len(o) < 1.5 ? o : [0, 0, 0] }
       nsGlide(me, q, dt);
     }
     return;
@@ -391,16 +393,18 @@ function nsOwn(me, I, dt) {
   me.nsT = null;
   if (!P || !P.on) {
     /* start from where you are drawn (no jump), with the host's speed */
-    NSY.pr = {on: true, pos: [...me.pos], vel: [...(w.v || me.vel)], wv: [me.vel[0], me.vel[2]], ground: !!w.g, yaw: me.yaw, jp: 0, getup: 0, pr0: !!me.prone, charge: 0, leapT: 0, noLatch: 0, turn: 0, hist: []};
+    NSY.pr = {on: true, pos: [...me.pos], vel: [...(w.v || me.vel)], wv: [me.vel[0], me.vel[2]], ground: !!w.g, yaw: me.yaw, jp: 0, getup: 0, pr0: !!me.prone, charge: 0, leapT: 0, noLatch: 0, turn: 0, hist: [], lad: me.lad ? {...me.lad} : null, ue: 1, lm: 0};
   }
   /* moved by your own clock (nsFrame): after a hitch your legs catch up in small steps */
   const R = NSY.pr, now = NSY.ct, real = NSY.dct;
   if (!(real > 0)) return;
   const p = Object.create(me);
-  Object.assign(p, {pos: [...R.pos], vel: [...R.vel], wv: [...R.wv], ground: R.ground, yaw: R.yaw, jp: R.jp, getup: R.getup, pr0: R.pr0, charge: R.charge, leapT: R.leapT, noLatch: R.noLatch, turn: R.turn, landed: 0, sf: undefined, fa: me.fa});
+  Object.assign(p, {pos: [...R.pos], vel: [...R.vel], wv: [...R.wv], ground: R.ground, yaw: R.yaw, jp: R.jp, getup: R.getup, pr0: R.pr0, charge: R.charge, leapT: R.leapT, noLatch: R.noLatch, turn: R.turn, landed: 0, sf: undefined, fa: me.fa, lad: R.lad, usedE: R.ue});
   NSY.mute = 1;
   try { for (let n = ceil(real / .034 - 1e-6), i = 0; i < n; i++) me.mon ? nsMonMove(p, I, real / n) : nsHunMove(p, I, real / n) } catch (x) { oops('own prediction', x) } finally { NSY.mute = 0 }
-  Object.assign(R, {pos: p.pos, vel: p.vel, wv: p.wv, ground: p.ground, yaw: p.yaw, jp: p.jp, getup: p.getup, pr0: p.pr0, charge: p.charge, leapT: p.leapT, noLatch: p.noLatch, turn: p.turn});
+  Object.assign(R, {pos: p.pos, vel: p.vel, wv: p.wv, ground: p.ground, yaw: p.yaw, jp: p.jp, getup: p.getup, pr0: p.pr0, charge: p.charge, leapT: p.leapT, noLatch: p.noLatch, turn: p.turn, lad: p.lad, ue: p.usedE});
+  /* on a ladder (88q): this page's own word, unless the host goes on saying something else */
+  if (!me.mon) { R.lm = !w.lad == !R.lad ? 0 : R.lm + real; if (R.lm > .6) { R.lm = 0; R.lad = ladIn(w.lad) } if (!me.lad != !R.lad) { me.lad = R.lad; refreshHold(me) } else me.lad = R.lad }
   R.hist.push({t: now, p: [...R.pos], v: [...R.vel], g: R.ground}); while (R.hist.length > 2 && R.hist[0].t < now - 2) R.hist.shift();
   /* a correction is never seen as a jump: it is eased away, never faster than a small part of your own speed (a
      galloping monster's view does not lurch), small ones within about a tenth of a second */
@@ -436,6 +440,7 @@ function nsReconcile(me, w) {
 }
 /* the legs of a person (hunterStep in 40-sim, the walking part only) */
 function nsHunMove(e, I, dt) {
+  if (!I.use) e.usedE = 0; if (e.lad) { if (!ladPred(e, I, dt)) ladMove(e, I, dt); return }
   let wx = I.mx || 0, wz = I.mz || 0, wl = hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl; wl = 1 }
   if (e.use || e.dis > 0) { wx = wz = 0; wl = 0 } if (e.act) { wx *= .35; wz *= .35 }
   if (e.state == 'crawl') {

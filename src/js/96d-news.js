@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24zn', date: '2026-12-24', title: 'Up the ladder', items: [
+    'The hunters\' stands can be climbed. Go to the ladder, press Climb, then push forward to go up and pull back to go down. Now and then something good lies up there.',
+    'Crouch behind the cloth and you are hard to see. But the monster knows how to climb too.',
+  ]},
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
     'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
     'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',
