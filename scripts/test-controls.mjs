@@ -117,7 +117,7 @@ const hit = async (code, js) => { await E(`IN.e={};0`); await p.keyboard.down(co
   } else check(false, 'dead: watching');
   await night(1); check(await J('G.me.mon'), 'a night as the monster');
   for (const [k, js, n] of [['KeyQ', 'IN.e.q', 'Q is night sight'], ['KeyF', 'IN.e.grab', 'F grabs'], ['KeyR', 'IN.e.roar', 'R roars'], ['Space', 'IN.d.jump', 'Space loads a leap']]) check(!!(await hit(k, js + '||0')), 'monster: ' + n);
-  await key('KeyM'); check(await J('MMAP.off'), 'monster: M puts its map away'); await key('KeyM');
+  await key('KeyM'); check(await J('MONMAP.off'), 'monster: M puts its map away'); await key('KeyM');
   await E('toMenu(1);0');
 }
 check(!g.errs.length, 'no page errors ' + [...new Set(g.errs)].slice(0, 4).join(' | '));

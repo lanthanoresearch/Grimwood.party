@@ -204,7 +204,7 @@ function actOn(a, dev, tok) {
     /* the wheel steps the torch without going round; a key or button goes from high back to low */
     case 'torch': if (G.phase == 'play') torchNudge(1, !/^W/.test(tok)); break;
     case 'torchDn': if (G.phase == 'play') torchNudge(-1); break;
-    case 'map': MMAP.off = !MMAP.off; break;
+    case 'map': MONMAP.off = !MONMAP.off; break;
     case 'specN': case 'specP': if (watching()) specGo(a == 'specN' ? 1 : -1); break;
     case 'phone': phoneKey(); break;
     case 'talk': vPttDown(); if (vcs('mode') == 'open' && VC.live) toast(VC.selfMute ? 'You are muted.' : 'They can hear you again.', 2); break;
@@ -228,7 +228,7 @@ function actOff(a, dev) {
   }
 }
 /* the monster's map, put away with its key (86 hud) */
-const MMAP = {off: false};
+const MONMAP = {off: false};
 /* every frame, in menus too (86 padPoll) */
 function bindTick(dt) {
   aimGuard();   // aiming never outlives what it was started with (47b)
