@@ -1,4 +1,4 @@
-# The character screen: one list per kind; a main weapon, a gun, and a side thing on your belt (owner messages 317 to 323)
+# The character screen: one list per kind; a main weapon, a gun, and two kinds of things on your belt (owner messages 317 to 324)
 
 The owner's words are in docs/OWNER_REQUESTS.md, 317 to 323. Where they differ the LATER one goes. This page is the sum of them.
 
