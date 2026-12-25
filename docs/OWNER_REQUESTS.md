@@ -823,6 +823,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **328.** "How's it going? When can you get it out and what's going out in this update?"
 
+**329.** "Can you work on what you pick and carry? Everyone's voice is louder. And then paper map with grid and squares matching the phone and stuff. Those are the main ones I want to get out pretty soon."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

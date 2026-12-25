@@ -2,6 +2,8 @@
 
 **Live since 8:00 PM Central, Dec 24: the second update** (weapons, loot, climbing monster, headshots; build 18c723015d29, commit 3f80f5d; before it: backup/live-before-weapons).
 **Live since 9:4x PM Central, Dec 24: the controls with all their settings** (fix/inputs 0be16a7; published 724a093, build a47bc26ffc98; before it: backup/live-before-controls).
+**FIRST, before everything else (329): what you pick and carry (317 to 324, 327), louder voices with the sliders (326), the paper map with grid squares matching the phone (314). Each goes out as soon as it is safe; everything else waits for the machine.**
+
 **Next, each by itself as soon as it is safe:** voices and sliders (326), Summer/Winter with fires and frost (313, 316), the paper map and grid squares (314), the public game moving you by itself (279).
 **Beside the controls, out by itself as soon as it is safe (msg 326):** voices from other players much louder and all equally loud, a slider for each kind of sound, Back to normal (docs/work/sound-mix.md, fix/voice). Then the better sounds and music (stream/audio) on top.
 **Right after the controls (msgs 317 to 324):** what you pick (one list per kind, a page for the points, a gun and an ordinary weapon and which you prefer, belt things) and how you carry it (hands, one long thing on the back, five loops on the belt), the same on every device; no guns / nothing at the start; the Gatling gun's own choice. docs/work/character-lists.md, slots.md; fix/pick, fix/kit. Takes the place of the old slots item (241, 242).
