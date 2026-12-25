@@ -779,6 +779,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **306.** "Make sure people can't sit on a bench the wrong way."
 
+**307.** "every time you die and have lives or a way to reset in the game, make sure you reset with your default attire. Or whatever the game has overridden it to be. And not just nothing. Unless you literally came with nothing."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
