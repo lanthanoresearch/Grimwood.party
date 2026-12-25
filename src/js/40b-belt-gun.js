@@ -54,8 +54,8 @@ function mgFire(e, t) {
   let best = null, bt = solidRay(o, d, R) ?? R;
   for (const m of monsters()) {
     if (!alive(m)) continue;
-    const [q, k] = raySeg(o, d, add(m.pos, [0, .5, 0]), add(m.pos, m.state == 'down' ? [sin(m.yaw) * 2, .4, cos(m.yaw) * 2] : [0, 3.1, 0]));
-    if (q < .55 && k < bt + .2) { best = m; bt = k }
+    const [q, k] = monRay(m, o, d, .55);
+    if (q && k < bt + .2) { best = m; bt = k }
   }
   const hp = ffOn() ? shotHit(e, o, d, bt, false) : null;
   if (hp) mgPerson(e, hp, d);
