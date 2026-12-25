@@ -176,7 +176,7 @@ uniform mat4 uVP;uniform vec3 uCam;uniform float uFar;out vec3 vP,vN;out float v
  vSn=uFar>0.?.13:aS*.6375;/* metres (20c) */if(uFar<=0.)for(int i=0;i<8;i++){vec4 h=uHol[i];if(h.w>0.){float k=smoothstep(h.w,h.w*.4,distance(P.xz,h.xz))*step(abs(P.y-h.y),2.);P.y-=vSn*.75*k;}}
 #endif
  vAO=uFar>0.?1.:aE.x;if(uFar>0.){float d=distance(P.xz,uCam.xz);P.y-=1.5+26.*(1.-smoothstep(uFar,uFar+60.,d));}vP=P;vN=aN;gl_Position=uVP*vec4(P,1.);}`;
-const TFS=`in vec3 vP,vN;in float vAO;out vec4 o;uniform sampler2DArray uA,uN;uniform sampler2D uNo,uMk;uniform float uMW,uFlat;uniform vec4 uBl[8];uniform vec4 uPth[12];${RIM_GLSL}${LIT}${RIM_ROCK}${SNOW_GROUND}
+const TFS=`in vec3 vP,vN;in float vAO;out vec4 o;uniform sampler2DArray uA,uN;uniform sampler2D uNo,uMk;uniform float uMW;uniform vec4 uBl[8];uniform vec4 uPth[12];${RIM_GLSL}${LIT}${RIM_ROCK}${SNOW_GROUND}
 #ifndef DEPTH
 ${FLD_GLSL}
 #endif
@@ -234,7 +234,6 @@ vec4 w=vec4(1.-max(wm,wd),wm,wd*(1.-wm*.6),0.);w*=(1.-wr);w.w=wr;
 #ifdef WINTER
  float sc=snowGround(sK,tkS,tgS,qS,pS,G,D,wr,low,a,b,A,N,R,sp,ao);
 #endif
- if(uFlat>.5){o=vec4(sqrt(A),1.);return;}/* only its colour: the map of the night (92b) */
  ao*=vAO;
  for(int i=0;i<8;i++){if(uBl[i].w<=0.)continue;vec3 d=vP-uBl[i].xyz;float q=length(d.xz)+(b.r-.5)*.9+(n.b-.5)*.5;float k=smoothstep(uBl[i].w,uBl[i].w*.6,q)*step(abs(d.y),2.);A=mix(A,
 #ifdef WINTER

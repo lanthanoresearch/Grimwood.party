@@ -3,7 +3,7 @@
 // screen (everything solid and the sky; not the water, weather and full-screen passes, which come after). It rewrites each
 // shader so that it gives out its count instead of a colour, waits until the place is finished and leaves the shadow maps out.
 // Usage: SEA=0,1 W=422 H=195 PAGE=<built page> TAG=<name before the pictures> PICS=<folder> node scripts/count-seasons.mjs   (env)
-// An older page (without seasons) works with SEA=0. Not yet run to its end since additive counting was made to hold in every pass.
+// An older page (without seasons) works with SEA=0.
 import {createRequire} from 'node:module';
 import {readFileSync, readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -37,7 +37,7 @@ for (const sea of (process.env.SEA||"0,1").split(",").map(Number)) {
     { const u = await E(`(()=>{for(let i=0;i<3;i++)draw(1/30);return canvas.toDataURL('image/jpeg',.9)})()`); (await import('node:fs')).writeFileSync((process.env.PICS||'.')+'/'+(process.env.TAG||'')+'perf-'+(sea?'winter':'summer')+'-'+name+'.jpg', Buffer.from(u.split(',')[1],'base64')); console.log(sea,name,await E(`JSON.stringify([CAMV.pos,CAMV.force,G.me.pos,terrainH(CAMV.force[0][0],CAMV.force[0][2])])`)) }
     if(sea)await E(`trkDraw(CAMV.pos);trkDraw=()=>{};0`);
     const T = JSON.parse(await E(`(()=>{const nm=new Map();const w=(o,n,d)=>{if(!o||typeof o!='object'||d>5)return;if(o.va||o.vao){if(!nm.has(o))nm.set(o,n);return}for(const k in o)w(o[k],n+'.'+k,d+1)};w(MS,'',0);const C={},D=drawI;drawI=(m,o,n,...a)=>{const t0=ST.tri;D(m,o,n,...a);const k=(nm.get(m)||'?').replace(/^\\.(tree|ug)\\.(\\d+)\\..*/,'$1$2');C[k]=C[k]||[0,0];C[k][0]+=(ST.tri-t0)/1e3;C[k][1]+=n};frameNo=2999;draw(0);drawI=D;return JSON.stringify(Object.entries(C).sort((a,b)=>b[1][0]-a[1][0]).slice(0,14).map(([k,v])=>k+' '+v[0].toFixed(0)+'k/'+v[1]))})()`)); console.log(sea?'winter':'summer',name,'triangles by mesh (thousands / pieces):',T.join(', '));
-    console.log(sea?'winter':'summer',name,'light',await E(`JSON.stringify({sun:env.lightI,moon:env.lightD===env.moonD,ex:env.ex,NL:G.S0,fogD:env.fd,far:Q.R})`));
+    console.log(sea?'winter':'summer',name,'with the shadow maps:',await E(`frameNo=3000;draw(0);ST.dc+' draws, '+(ST.tri/1e3|0)+'k triangles'`));
     const P=JSON.parse(await E(`(()=>{const N=new Map([[PR.te.p,'ground'],[PR.st.p,'things'],[PR.im.p,'far trees'],[PR.ch&&PR.ch.p,'people'],[SKYP&&SKYP.p,'sky'],[RIMP&&RIMP.p,'cliff']]);window.__used=new Set();__count();const U=[...__used];window.__used=null;const o=[];for(const p of [null,...U]){window.__only=p;const r=__count();if(!p||r[1]>.002)o.push([p?N.get(p)||(gl.getShaderSource(gl.getAttachedShaders(p).find(x=>gl.getShaderParameter(x,gl.SHADER_TYPE)==gl.FRAGMENT_SHADER)).split('return textureLod(s,p,b);}').pop().trim().slice(0,150).replace(/\\s+/g,' ')):'all',+r[0].toFixed(2),+r[1].toFixed(3)])}window.__only=null;return JSON.stringify(o)})()`));
     console.log(sea?'winter':'summer',name,'reads a pixel / times shaded:',P.map(x=>x.join(' ')).join(' | '));
   }
