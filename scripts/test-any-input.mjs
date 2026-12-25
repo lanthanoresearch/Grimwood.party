@@ -121,7 +121,7 @@ async function ways(kind) {
   await E(`window.__sent=[];Net.send=(t,m)=>{__sent.push([t,m])};0`);
   const on = q => E(`document.activeElement&&document.activeElement.matches(${JSON.stringify(q)})`), vis = id => E(`!$('${id}').hidden`);
   /* go to a control and be on it */
-  const go = async (q, what, most = 45) => { let n = 0, d; for (; n < most; n++) { d = await p.evaluate(STEP, q); if (d == '' || d == '?' || d == '!') break; await dev.move(d); await wait(20) } return ok(d === '', `${kind}: ${what || 'goes to ' + q} (${n} moves)` + (d === '' ? '' : ' - stuck at ' + await g.at() + ' ' + d)) };
+  const go = async (q, what, most = 45) => { let n = 0, d; for (; n < most; n++) { d = await p.evaluate(STEP, q); if (d == '' || d == '?' || d == '!') break; await dev.move(d); await wait(most > 100 ? 90 : 20)/* (a long page is read at a person's pace: it scrolls smoothly, in its own time) */ } return ok(d === '', `${kind}: ${what || 'goes to ' + q} (${n} moves)` + (d === '' ? '' : ' - stuck at ' + await g.at() + ' ' + d)) };
   const press = async (q, what, most) => { if (await go(q, what, most)) { await dev.press(); await wait(90) } };
   const N = (n, dt = .033) => E(`for(let i=0;i<${n};i++){T0+=${dt};padPoll(${dt});logic(${dt})}0`);
 
