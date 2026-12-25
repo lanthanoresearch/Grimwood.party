@@ -11,14 +11,16 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + 
 const PH = [[320, 568], [360, 640], [360, 740], [375, 667], [390, 844], [430, 932], [768, 1024], [820, 1180]], only = process.argv[2];
 if (only != 'page') {
   const {nodeSim} = await import('./lib-node-sim.mjs'), S = nodeSim({seed: 'GEAR', land: 1, ai: 0});
-  S.ev(`globalThis.__chk=(list)=>{let n=0,bad=[],kmin=9,zmin=999,far=[0,''];const hit=(a,b)=>a[0]<b[2]-.6&&a[2]>b[0]+.6&&a[1]<b[3]-.6&&a[3]>b[1]+.6;
+  S.ev(`globalThis.__chk=(list)=>{let n=0,bad=[],kmin=9,zmin=999,tmin=999,far=[0,''];const hit=(a,b)=>a[0]<b[2]-.6&&a[2]>b[0]+.6&&a[1]<b[3]-.6&&a[3]>b[1]+.6;
     for(const o of list){const L=tlPlace(o),I=Object.keys(L.R),nm=()=>[o.W+'x'+o.H,o.mon?'monster':'person',o.swap?'left':'',o.fixed?'fixed':'',o.size,o.ids.join(' '),Object.keys(o.pos).length?'moved':''].join(' ');n++;kmin=Math.min(kmin,L.k);let e='';
       if(I.length!=o.ids.length)e='missing '+o.ids.filter(i=>!L.R[i]);
       for(let i=0;i<I.length&&!e;i++){const r=L.R[I[i]];zmin=Math.min(zmin,r[3]-r[1]);if(r[0]<L.B[0]-.6&&r[0]<o.sl||r[1]<o.st||r[2]>o.W-o.sr+.6||r[3]>o.H-o.sb+.6)e=I[i]+' off the screen';if(r[3]-r[1]<43.9)e=I[i]+' too small';
         for(let j=0;j<i;j++)if(hit(r,L.R[I[j]]))e=I[i]+' on '+I[j];if(hit(r,L.T[0]))e=I[i]+' on the menu';if(o.mon&&hit(r,L.T[1]))e=I[i]+' on the map'}
       if(!e&&o.grp){const q=grpSpots(L.R.more,o.grp,[...L.T.filter((t,i)=>i!=2),...Object.values(L.R)],L.B)||grpSpots(L.R.more,o.grp,[L.T[0],...Object.values(L.R)],L.B);if(!q)e='no room for the shortcuts'}
-      if(e)bad.push(nm()+': '+e)}return{n,bad:bad.slice(0,6),b:bad.length,kmin,zmin}};0`);
-  const X = {h: ['drop', 'throw', 'light', 'bind', 'view'], m: ['mview', 'drop', 'roar']}, base = {h: ['use', 'act', 'jump', 'run', 'crouch', 'torch', 'gog', 'flare'], m: ['use', 'act', 'jump', 'run', 'sight', 'throw']};
+      /* the things on the belt, held up to choose from (86d): big enough, clear of the walking thumb, the attack button, the middle, the menu, their own button and each other */
+      if(!e&&L.R.flare&&n%5==0)for(const c of[2,6]){const q=beltSpots(c,L,()=>true),D=[L.T[0],L.T[2],L.T[3],L.R.flare,L.R.use];if(q.length!=c)e='belt: '+q.length+' of '+c;q.forEach((r,i)=>{tmin=Math.min(tmin,r[3]-r[1]);if(r[3]-r[1]<49||r[2]-r[0]<49)e='a belt thing too small';if(r[0]<0||r[1]<0||r[2]>o.W||r[3]>o.H)e='a belt thing off the screen';D.forEach((t,j)=>{if(hit(r,t))e='a belt thing on '+['the menu','the walking thumb','the middle','Belt','the attack button'][j]});for(let j=0;j<i;j++)if(hit(r,q[j]))e='belt things on each other'})}
+      if(e)bad.push(nm()+': '+e)}return{n,bad:bad.slice(0,6),b:bad.length,kmin,zmin,tmin}};0`);
+  const X = {h: ['drop', 'throw', 'light', 'bind', 'view'], m: ['mview', 'drop', 'roar']}, base = {h: ['use', 'act', 'jump', 'run', 'crouch', 'torch', 'gog', 'flare', 'sback'], m: ['use', 'act', 'jump', 'run', 'sight', 'throw']};
   /* the ones added later: none, or all of them, with every set of the others; and buttons of different sizes */
   const X2 = {h: ['prone', 'ask', 'dropl', 'hflare', 'mkfire'], m: ['map']}, SZ = {use: [26, 30, 1.8], jump: [150, 26, .6], run: [172, 112, 1.6], act: [30, 184, 1.4], throw: [250, 60, .6]};
   const TLY = S.json(`Object.fromEntries(Object.entries(TLY).map(([k,v])=>[k,v[1].pos]))`);
@@ -33,7 +35,7 @@ if (only != 'page') {
       list.push({W, H, ...n, hit: min500(W, H) ? 40 : 46, txt: 1.2, mon: r == 'm', swap, fixed, size, grp, pos, ids: [...base[r], ...X[r].filter((x, i) => m >> i & 1), ...(more ? X2[r] : []), ...(grp ? ['more'] : [])]});
     }
     const q = JSON.parse(S.ev(`JSON.stringify(__chk(${JSON.stringify(list)}))`)); tot += q.n;
-    ok(!q.b, `${W}x${H}: ${q.n} ways to set it up, smallest button ${q.zmin.toFixed(0)}, shrunk to ${(q.kmin * 100).toFixed(0)}% at most` + (q.b ? ' : ' + q.b + ' bad\n         ' + q.bad.join('\n         ') : ''));
+    ok(!q.b, `${W}x${H}: ${q.n} ways to set it up, smallest button ${q.zmin.toFixed(0)}, belt things ${q.tmin.toFixed(0)}, shrunk to ${(q.kmin * 100).toFixed(0)}% at most` + (q.b ? ' : ' + q.b + ' bad\n         ' + q.bad.join('\n         ') : ''));
   }
   console.log('  ' + tot + ' layouts');
 }

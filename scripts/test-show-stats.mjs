@@ -46,7 +46,7 @@ window.__measure=(ap,look)=>{const o={},h=__reset(ap),m=monsters()[0];
   /* the same rake of the claws on them and on bare skin; and what rough ground does to the feet */
   setState(m,'ok');setState(h,'ok');h.life=1000;monHitH(m,h,20,[0,0,1],.2,'claw',h.pos);o.claw=1-(1000-h.life)/20;o.feet=1-(landK(h)-.96)/.16;h.life=100;h.bal=0;setState(h,'ok');
   /* the decoy: minutes at full warmth */
-  o.decoy=0;if(h.tool&&h.tool.k=='decoy'){const it={k:'decoy',on:G.t},t0=G.t;while(decoyHeat(it)>.99||G.t-t0<5)G.t+=.25;o.decoy=G.t-t0;G.t=t0}
+  o.decoy=0;if(beltList(h).includes('decoy')){const it={k:'decoy',on:G.t},t0=G.t;while(decoyHeat(it)>.99||G.t-t0<5)G.t+=.25;o.decoy=G.t-t0;G.t=t0}
   return o};
 /* played with the keys: a run of two seconds, then four bad wounds bandaged with everything there is */
 window.__run2=()=>{const h=G.me,I={[h.id]:{...IDLE,yaw:__ray,mx:sin(__ray),mz:cos(__ray),run:1}},go=()=>{for(let i=0;i<30;i++)simStep(1/30,I)};go();const q=[...h.pos];go();return dist2(h.pos,q)};

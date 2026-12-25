@@ -121,18 +121,20 @@ const seeOf = e => e.mon || !e.ap ? 1 : wearOf(apOn(e)).see * bodyMul(e.ap).seen
 /* ---------- the start kit ----------
    What they picked, as far as the game lets them bring it (39e-wear-rules wornAp: anything, no guns, or nothing). Guns
    start EMPTY: ammo is found in the woods. What lies out there ("Things to find") is another matter and takes nothing
-   away from anybody. */
+   away from anybody. It goes where it is carried (39m-slots): the main weapon in the hands, on the belt one thing for when
+   they are hurt (so) and one to pull out (bo), nothing on the back */
 function giveStartKit(e, opt) {
   const o = opt || (G.setup && G.setup.opt) || {}, A = e.ap = wornAp(e.ap, o), k = START_KIT[A.st | 0] || 'torch';
   const id = 40000 + e.id * 4;
-  e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0}; e.rl = 0; e.back = null;
+  e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0}; e.rl = 0; e.back = e.wt = null; e.hip = [];
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 0};
   else if (k == 'flashlight') e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
-  else if (k != 'none') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
+  else if (k != 'none' && k != 'decoy') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
   headPicks(A).forEach((hk, i) => e[HEADK[hk]] = {id: id + 2 + i, k: hk});
   const so = BELT_KIT[A.so | 0]; if (so) e.pk[so] = so == 'fkit' ? MKF.kit : 1;
   /* some AI people carry a fire kit of their own (54d) */ if (!so && e.ai && !e.human && hsh(e.id, SEED & 1023, 61) < .2) e.pk.fkit = MKF.kit;
   flareKit(e, o);   // 54c
+  if (A.bo == 3 || k == 'decoy') e.hip.push({id: 46000 + e.id, k: 'decoy'});
   refreshHold(e);
 }
 /* what is on the belt or in a pouch, by APN.so */
@@ -155,8 +157,8 @@ const AMMO_N = {rounds: [0, 3, 6, 12], shells: [0, 2, 4, 8]};   // a box, by the
 const pkOf = e => e.pk || (e.pk = {med: 0, rv: 0, sg: 0, tq: 0});
 /* (39c amounts: None is none at all, also in the guns that lie about; otherwise a box is a normal one) */
 const ammoOf = o => amtOn(o) ? amtLv(o, 'na') ? 2 : 0 : clamp((o && o.ammo) ?? 2, 0, 3);
-/* the gun of yours that takes these, in your hands or on your back */
-const gunFor = (e, gun) => e.tool && e.tool.k == gun ? e.tool : e.back && e.back.k == gun ? e.back : null;
+/* the gun of yours that takes these, wherever you carry it */
+const gunFor = (e, gun) => { const w = whereIs(e, gun); return w == null ? null : atPlace(e, w) };
 /* what still fits in the gun: nothing without the gun, never more than it holds */
 function ammoRoom(e, k) { const gun = k == 'rv' ? 'revolver' : 'shotgun', g = gunFor(e, gun); return g ? max(0, GUNS[gun].cap - (g.ammo | 0)) : 0 }
 /* nothing more of it fits (the take is not offered) */
@@ -177,12 +179,6 @@ const medN = e => e.pk ? e.pk.med | 0 : 0;
 /* what the take prompt says for these */
 const takeTxt = it => flareTxt(it) || (AMMO_FOR[it.k] ? 'Load the ' + AMMO_FOR[it.k]
   : it.k == 'med' ? 'Take first-aid kit' : it.k == 'fkit' ? 'Take fire kit' : it.k == 'decoy' ? 'Take heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null);
-function gearStep(e, dt) {
-  const t = e.tool;
-  /* an AI hunter with a loaded shotgun on its back and the creature about: it takes it in hand */
-  const A = e.ai;
-  if (A && e.back && e.back.ammo > 0 && !(t && GUNS[t.k] && t.ammo > 0) && A.threat && G.t - A.threat.t < 3 && canUse(e) && arms(e) == 2 && !e.act) slingSwap(e);
-}
 /* the woods' extra things: ammunition, first-aid kits and decoys (after applyOpts in loadWorld), by the host's options */
 function gearItems(o) {
   o = o || {}; const a = ammoOf(o), its = o.items || {}, gunsOff = o.guns === false;
@@ -236,12 +232,7 @@ let kitrS = null;
 function gearHud(me, al) {
   let t = '';
   if (al && me && !me.mon && S.kitw && !S.realistic) {
-    const p = me.pk || {}, b = [];
-    if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
-    if (p.tq > 0) b.push(p.tq == 1 ? 'Tourniquet on your belt' : p.tq + ' tourniquets on your belt');
-    if (p.fkit > 0) b.push('Fire kit (' + p.fkit + ')');
-    if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back');
-    t = b.join('   ');
+    t = carryList(me).filter(q => q[0] != 'Hands').map(([w, L]) => w + ': ' + L.map(([k, n]) => NAMES[k] + (n > 1 ? ' (' + n + ')' : '')).join(', ')).join('   ');   // (86d)
     if (mapHeld(me) && G.mapSay !== me.tool.id) { G.mapSay = me.tool.id; say((TOUCH ? 'The Use button' : bindLbl('use')) + ' opens the map and folds it again', 4) }   // (once: how it works)
   }
   if (t === kitrS) return; kitrS = t;
@@ -249,22 +240,5 @@ function gearHud(me, al) {
   d.textContent = t; d.hidden = !t;
 }
 
-/* ---------- the belt's tourniquet and the shotgun slung on your back ----------
-   A tourniquet picked up while your hands are full goes on the belt (two at most) and is used from there. A shotgun
-   in your hands goes over your back when you pick up something else (instead of being dropped), and with nothing
-   else to do, Use swaps it back into your hands. Both show on the body (85 heldProps). */
+/* the tourniquets on the belt */
 const pkTq = e => e.pk ? e.pk.tq | 0 : 0;
-function stowTq(e, it) { if (it.k != 'tq' || !e.tool || e.tool.k == 'tq') return false; const p = pkOf(e); if ((p.tq | 0) >= PK_MAX.tq) return false; p.tq = (p.tq | 0) + 1; return true }
-function sling(e) { if (!e.tool || e.tool.k != 'shotgun' || e.back) return false; e.back = e.tool; e.tool = null; return true }
-function slingFor(e) {
-  if (!e.back || arms(e) < 2 || e.state != 'ok') return null;
-  const t = e.tool, lt = e.lt;
-  return {a: 'sling', t: .5, s: 'Hold to take the shotgun off your back' + (t && t.k != 'shotgun' ? ' and drop the ' + NAMES[t.k] : '') + (lt ? ' and drop your light' : '')};
-}
-function slingSwap(e) {
-  const g = e.back; if (!g) return;
-  if (e.tool) dropItem(e, 'tool');
-  if (e.lt) dropItem(e, 'lt');
-  e.back = null; e.tool = g; refreshHold(e); emit('snd', {n: 'cloth', p: e.pos});
-}
-

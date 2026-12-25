@@ -82,7 +82,7 @@ function lvDropHum(e) {
   if (m) { setState(m, 'ok'); m.anim = null; m.vic = null; m.ht = 0; m.cd = .8 }
   e.by = null; e.use = e.act = null; e.useP = null; e.seat = null; e.brb = null; e.ask = null; e.asking = 0; e.wclb = null;
   /* what they held slips out of their hands and falls beside them */
-  for (const s of ['tool', 'lt']) if (e[s]) { const it = dropItem(e, s, [e.vel[0] * .5, 0, e.vel[2] * .5]); if (it) it.w = .8 }
+  slotsLeave(e);/* and what was on their back and belt with it (39m) */
   e.crouch = false; e.prone = false; e.aim = false; e.state = 'dead'; e.wsw = 0; e.deadDir = 1;
   lvLimp(e); e.vel = e.vel.map(v => v * .4);
   emit('snd', {n: 'cloth', p: e.pos, v: .5});

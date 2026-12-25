@@ -46,7 +46,7 @@ function adopt(me) {
   const mine = a => bindMine('kb', a) && bindsOf('kb', a)[0] || '', talk = mine('talk'), phone = mine('phone');   // as this device has them now
   if (me.set && typeof me.set == 'object') { for (const k of SET_ACC) if (typeof me.set[k] == typeof SET0[k]) S[k] = me.set[k]; S.keys = {...KEYS0, ...S.keys};
     /* saved by a device that still had one key for each action: moved over again (81-binds) */ if (!me.set.bv) { S.bv = 0; S.padk = me.set.padk; const v = me.set.vc || {}, free = t => Object.values(S.keys).includes(t) ? '' : t;
-      /* the talk and phone keys were each device's own then: the account's if it has them, else the ones here stay */ S.vc = {...S.vc, key: v.key || free(talk), ckey: v.ckey || free(phone)} } bindMove(); bindSync() }
+      /* the talk and phone keys were each device's own then: the account's if it has them, else the ones here stay */ S.vc = {...S.vc, key: v.key || free(talk), ckey: v.ckey || free(phone)} } else S.bv = min(S.bv || 0, me.set.bv); bindMove(); bindSync() }
   if (me.set && me.set.np && typeof me.set.np == 'object') S.np = {...me.set.np};
   /* messages with friends on or off is the account's too: the server tells friends they are closed (server/chat.js) */
   if (me.set && me.set.vc && typeof me.set.vc == 'object' && 'dm' in me.set.vc) S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), dm: me.set.vc.dm ? 1 : 0};

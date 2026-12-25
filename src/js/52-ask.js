@@ -16,7 +16,7 @@ const nameOf = e => e.name || (e.ap && e.ap.name) || 'Them';
 /* what h carries that e has no equivalent of */
 function askable(e, h) {
   if (h.lt && !e.lt && okL(e, 0) + okL(e, 1) > (e.tool && TWO[e.tool.k] ? 1 : 0)) return {sl: 'lt', k: h.lt.k};
-  if (h.tool && !e.tool && h.tool.k != 'rock' && arms(e)) return {sl: 'tool', k: h.tool.k};
+  if (h.tool && !h.tool.o && !e.tool && !e.wt && h.tool.k != 'rock' && arms(e) > (TWO[h.tool.k] ? 1 : 0)) return {sl: 'tool', k: h.tool.k};
   return null;
 }
 
@@ -101,10 +101,10 @@ function askGive(h, r, sl) {
 function askHand(g, A) {
   const r = entById(A.to), it = g[A.sl];
   if (!it) return;
-  const room = r && alive(r) && dist(r.pos, g.pos) < 3.2 && !r[A.sl] && (A.sl == 'lt' ? okL(r, 0) || okL(r, 1) : arms(r) > 0);
+  const room = r && alive(r) && dist(r.pos, g.pos) < 3.2 && !r[A.sl] && !(A.sl == 'tool' && r.wt) && (A.sl == 'lt' ? okL(r, 0) || okL(r, 1) : arms(r) > 0);
   if (room) {
-    g[A.sl] = null; r[A.sl] = it; refreshHold(g); refreshHold(r);
-    if (A.sl == 'tool' && TWO[it.k] && r.lt && arms(r) < 2) dropItem(r, 'lt');
+    g[A.sl] = null; delete it.o; r[A.sl] = it; settle(g); settle(r);
+    if (A.sl == 'tool' && r.lt && (TWO[it.k] || arms(r) < 2)) ltAway(r);
     emit('snd', {n: 'pick', p: r.pos});
   } else {
     const d = r ? norm(sub(r.pos, g.pos)) : dirOf(g.yaw);

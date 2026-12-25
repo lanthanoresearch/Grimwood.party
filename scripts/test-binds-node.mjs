@@ -28,7 +28,7 @@ ok(J(`[bindsOf('kb','act')[0],bindsOf('kb','light')[0],bindsOf('kb','grab')[0],b
 /* the account's settings, saved by a page from before: its keys, but this device's own talk key, which was never the account's */
 const from = set => E(`adopt(${JSON.stringify({name: 'Ash', at: 9, set})});0`), old = k => J(`({...KEYS0,...${JSON.stringify(k)}})`);
 E(`__fresh();S.bv=1;S.vc={};setBind('kb','talk',0,'KeyU');0`); from({kbl: 'wasd', keys: old({drop: 'KeyP'})});
-ok(J(`[bindsOf('kb','drop')[0],bindsOf('kb','talk')[0],S.bv]`).join() == 'KeyP,KeyU,1', 'an older page\'s account: its keys, and the talk key here stays ' + J(`[bindsOf('kb','drop')[0],bindsOf('kb','talk')[0]]`));
+ok(J(`[bindsOf('kb','drop')[0],bindsOf('kb','talk')[0],S.bv]`).join() == 'KeyP,KeyU,2', 'an older page\'s account: its keys, and the talk key here stays ' + J(`[bindsOf('kb','drop')[0],bindsOf('kb','talk')[0]]`));
 E(`__fresh();S.bv=1;S.vc={};setBind('kb','talk',0,'KeyU');0`); from({kbl: 'wasd', keys: old({drop: 'KeyU'})});
 ok(J(`bindsOf('kb','drop')[0]=='KeyU'&&bindsOf('kb','talk')[0]!='KeyU'`), 'unless that key does something else now');
 E(`__fresh();S.bv=1;0`); from({bv: 1, kbl: 'wasd', keys: old({}), kb: {drop: ['KeyP', 'M3']}, pb: {}, sep: {}}); ok(J(`bindsOf('kb','drop')`).join() == 'KeyP,M3', 'a new page\'s account: both keys of an action');
@@ -41,20 +41,33 @@ for (const [n, js] of [['Run', `bindTok('kb','ShiftLeft',1)`], ['Cancel', `bindT
 /* every input that goes down comes up again, whatever the action */
 ok(J(`(()=>{const o=[];for(const A of ACTS)if(!A.job)for(const d of ['kb','pad'])for(const t of bindsOf(d,A.id))if(t&&A.id!='pause'&&A.id!='phone'){__fresh();bindTok(d,t,1);bindTok(d,t,0);if(BH.size)o.push(A.id+' '+t);for(const k of ['fwd','back','left','right','run','jump','bind','act'])if(IN.d[k])o.push(A.id+' leaves '+k)}return o})()`).length == 0, 'nothing stays held when a key or button comes up');
 
-/* ---------- the flares: tapped and held on one button of a controller, keys of their own (54c) ---------- */
-const fl = `__fresh();bindFree();IN.e={};IN.d={};G.phase='play';paused=false;G.me.mon=0;G.me.state='ok';G.me.tool=null;G.me.fh=null;G.me.nvg=null;G.me.pk.fg=3;G.me.pk.hf=1;DEV='pad'`;
-const hold = (t, ms) => J(`(()=>{const o=performance.now;let x=o.call(performance)+1e4;performance.now=()=>x;const fp=S.fp;bindTok('pad','${t}',1);const a={...IN.e},v=S.fp!=fp;x+=${ms};bindTick(.016);bindTok('pad','${t}',0);bindTick(.016);performance.now=o;const r=[a.fk||a.hk||a.x||v?1:0,IN.e.fk||0,IN.e.hk||0,IN.e.x||0,S.fp!=fp];IN.e={};return r})()`).join();
-E(fl + ';0'); ok(hold('b12', 100) == '0,0,0,0,true', 'a tap up on the d-pad is the view'); ok(hold('b12', 500) == '0,1,0,0,false', 'held it is the flare gun, and only that');
-ok(hold('b14', 100) == '0,0,0,1,false', 'a tap left puts the light down'); ok(hold('b14', 500) == '0,0,1,0,false', 'held it strikes a flare');
-E(`G.me.pk.fg=null;G.me.pk.hf=0;0`); ok(hold('b12', 500) == '1,0,0,0,true' && hold('b14', 500) == '1,0,0,1,false', 'with no flares both do their own thing at once');
-E(fl + `;setBind('pad','flare',0,'b16');0`); ok(hold('b16', 10) == '1,1,0,0,false' && hold('b12', 500) == '1,0,0,0,true', 'with a button of its own the flare gun waits for nothing, and nor does the view');
-E(fl + `;DEV='kb';bindTok('kb','Digit1',1);bindTok('kb','Digit1',0);bindTok('kb','Digit2',1);bindTok('kb','Digit2',0);0`); ok(J(`[IN.e.fk,IN.e.hk]`).join() == '1,1', 'keys 1 and 2');
-ok(J(`[bindLbl('flare'),(DEV='pad',bindLbl('flare')),bindTxt('hflare')]`).every((s, i) => i ? s.startsWith('Hold ') : s == '1'), 'and the hints say hold where it is held');
+/* ---------- Belt and Back (86d-belt-pick): pressed, held, pointed at; and what shares a button of the controller with them ---------- */
+const fl = `__fresh();bindFree();IN.e={};IN.d={};G.phase='play';paused=false;G.me.mon=0;G.me.state='ok';G.me.tool=null;G.me.fh=null;G.me.nvg=null;G.me.lt=null;G.me.hip=[{k:'knife',id:81},{k:'decoy',id:82}];G.me.pk.fg=3;G.me.pk.hf=1;DEV='pad'`;
+/* pressed for ms, with something done in between; what came of it: Back, Belt's number, the light put down, the view turned over, the torch */
+const hold = (t, ms, mid = '', dev = 'pad') => J(`(()=>{const o=performance.now,tn=torchNudge;let x=o.call(performance)+1e4,tq=0;torchNudge=()=>{tq=1};performance.now=()=>x;const fp=S.fp;bindTok('${dev}','${t}',1);const a={...IN.e},v=S.fp!=fp;x+=${ms};bindTick(.016);${mid};bindTok('${dev}','${t}',0);bindTick(.016);performance.now=o;torchNudge=tn;const r=[a.sb||a.x||v?1:0,IN.e.sb||0,IN.e.sh||0,IN.e.x||0,S.fp!=fp,tq,BLT.on];IN.e={};return r})()`).join();
+const L5 = J(`(()=>{${fl};return beltList(G.me)})()`), code = k => J(`beltCode('${k}')`); ok(L5.join() == 'flaregun,knife,decoy,flare', 'on the belt, in their order: ' + L5);
+E(fl + ';0'); ok(hold('b15', 100) == '0,0,1,0,false,0,0', 'right on the d-pad is Belt: pressed, the thing used last'); ok(hold('b15', 600) == `0,0,${code('flaregun')},0,false,0,0`, 'held and let go, the same thing, which was lit');
+for (const [x, k] of [[-1, 'flaregun'], [1, 'flare'], [-.35, 'knife'], [.35, 'decoy']]) ok(hold('b15', 600, `beltAim(${x},${Math.abs(x) == 1 ? 0 : -.9})`) == `0,0,${code(k)},0,false,0,0`, `held, the stick towards ${k}`);
+ok(hold('KeyR', 600, 'beltStep(1);beltStep(1)', 'kb') == `0,0,${code('decoy')},0,false,0,0`, 'R held and the wheel turned'); ok(hold('KeyR', 600, 'for(let i=0;i<9;i++)look(12,0,.002,"kb")', 'kb') == `0,0,${code('flare')},0,false,0,0`, 'or the mouse moved');
+ok(J(`(()=>{const y=IN.yaw;look(30,0,.002,'kb');return IN.yaw!=y})()`), 'and after it the mouse turns you again');
+ok(hold('KeyR', 600, `bindTok('kb','Tab',1);bindTok('kb','Tab',0)`, 'kb') == '0,0,0,0,false,0,0', 'Cancel: nothing');
+ok(J(`(()=>{IN.e={};const r=[];for(const c of ['Digit1','Digit3','Digit5']){r.push(beltDigit(c),IN.e.sh||0);IN.e={}}setBind('kb','drop',0,'Digit1');r.push(beltDigit('Digit1'));__fresh();return r})()`).join() == `true,${code('flaregun')},true,${code('decoy')},true,0,false`, '1 to 5 take one at once, unless a number is something else of yours');
+E(fl + ';0'); ok(hold('b14', 100) == '1,1,0,0,false,0,0', 'left on the d-pad is Back, at once'); ok(hold('KeyY', 50, '', 'kb') == '1,1,0,0,false,0,0', 'and Y');
+E(`G.me.lt={k:'torch',id:83,lit:1,fuel:99};0`); ok(hold('b14', 100) == '0,1,0,0,false,0,0' && hold('b14', 600) == '0,0,0,1,false,0,0', 'with a light, held it puts the light down');
+ok(hold('b12', 100) == '0,0,0,0,true,0,0' && hold('b12', 600) == '0,0,0,0,false,1,0', 'up on the d-pad: tapped the view, held the torch higher');
+E(`G.me.lt=null;0`); ok(hold('b12', 600) == '1,0,0,0,true,0,0', 'without a torch the view does not wait');
+ok(J(`(()=>{G.me.pk.fg=null;G.me.pk.hf=0;G.me.hip=[];return beltList(G.me).length})()`) == 0 && hold('b15', 600) == '0,0,1,0,false,0,0', 'nothing on the belt: nothing is shown');
+ok(J(`[bindLbl('flare'),bindLbl('sback'),(DEV='pad',bindLbl('dropl')),bindTxt('torch')]`).every((s, i) => i > 1 ? s.startsWith('Hold ') : s == 'RY'[i]) || J(`(DEV='kb',[bindLbl('flare'),bindLbl('sback')])`).join() == 'R,Y', 'and the hints say hold where it is held');
 for (const [n, t] of [['empty hands', 'null'], ['an axe', `{k:'axe',id:92}`], ['the belt gun', `{k:'lmg',id:93,ammo:50}`]]) { E(fl + `;DEV='kb';G.me.tool=${t};G.me.fh={k:'flaregun'};bindTok('kb','M0',1);0`); ok(J(`[IN.e.atk,IN.d.auto||0]`).join() == '1,0', 'the flare gun fires with ' + n + ' at the belt'); E(`bindTok('kb','M0',0);0`) }
 E(fl + `;DEV='kb';G.me.tool=null;G.me.fh={k:'flaregun'};bindTok('kb','M2',1);bindTick(.016);window.__on=!!IN.rmb&&!IN.thw&&loadKind(G.me)=='aim';bindTok('kb','ShiftLeft',1);0`); ok(J(`__on&&!IN.rmb`), 'aimed, and lowered by Run');
 E(fl + `;G.me.tool={k:'lmg',id:93,ammo:50};IN.touchUse=1;useDown();window.__l=loadKind(G.me);window.__a=IN.d.auto;useUp();0`); ok(J(`[__l,__a,IN.d.auto]`).join() == ',1,0', 'the belt gun on a touch screen fires as long as it is held, and stops');
 E(`__fresh();S.keys={...KEYS0,act:'Digit1',flare2:'KeyO'};S.vc={};S.padk={view:16};S.bv=0;bindMove();bindSync();0`);
-ok(J(`[bindsOf('kb','act')[0],bindsOf('kb','flare')[0],bindsOf('kb','hflare')[0],bindsOf('pad','flare')[0]]`).join() == 'Digit1,Digit2,KeyO,b16', 'old keys stay where they were, the flares keep off them ' + J(`[bindsOf('kb','act')[0],bindsOf('kb','flare')[0],bindsOf('kb','hflare')[0]]`));
+ok(J(`[bindsOf('kb','act')[0],bindsOf('kb','flare')[0],bindsOf('pad','view')[0]]`).join() == 'Digit1,KeyR,b16', 'old keys stay where they were');
+/* a page from before Belt and Back (S.bv 1): whatever had been picked stays, and the two new ones keep off it */
+const mv = o => J(`(()=>{__fresh();Object.assign(S,${JSON.stringify(o)});S.bv=1;bindMove();bindSync();const r=[bindsOf('kb','flare')[0],bindsOf('kb','sback')[0],bindsOf('pad','flare')[0],bindsOf('pad','sback')[0],S.bv,ACTS.filter(A=>!A.job&&['kb','pad'].some(d=>bindsOf(d,A.id).some(t=>bindClash(d,A.id,t).length))).map(A=>A.id).join('+')];__fresh();return r})()`).join();
+ok(mv({}) == 'KeyR,KeyY,b15,b14,2,', 'Belt and Back come to R and Y, right and left'); ok(mv({kb: {drop: ['KeyR', null], talk: ['KeyY', null]}}).startsWith('KeyU,KeyO,b15,b14,2,'), 'not onto keys you had given to something else');
+ok(mv({kb: {flare: ['KeyU', null], hflare: ['KeyO', null]}}).startsWith('KeyU,KeyY'), 'your own key for the flare gun is Belt now'); ok(/^KeyR,KeyY,b1[^5],b14,2,$/.test(mv({pb: {view: ['b15', null]}})), 'the same on a controller: ' + mv({pb: {view: ['b15', null]}}));
+ok(J(`(()=>{__fresh();S.sep={sling:1,tq:2};S.bv=1;bindMove();return [Object.keys(S.sep).length,jobHere('sling')]})()`).join() == '0,true', 'jobs that are no more do no harm');
 E(`S.padk={};S.keys={...KEYS0};__fresh();DEV='kb';bindFree();IN.e={};G.me.fh=G.me.tool=null;0`);
 
 /* ---------- each way of playing has its own feel (81c) ---------- */

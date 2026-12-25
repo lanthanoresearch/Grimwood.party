@@ -11,7 +11,7 @@ const BRK_REACH = 2.6;
 
 /* the nearest branch this person could break off right now, or null */
 function branchFor(e) {
-  if (e.mon || e.state != 'ok' || e.tool || arms(e) == 0 || e.carry || e.seat) return null;
+  if (e.mon || e.state != 'ok' || e.tool || e.wt || arms(e) == 0 || e.carry || e.seat) return null;
   const L = branchesNear(add(e.pos, [0, 1.5, 0]), BRK_REACH);
   for (const b of L) {
     const dy = b.pos[1] - e.pos[1];
