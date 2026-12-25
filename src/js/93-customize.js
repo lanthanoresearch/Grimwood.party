@@ -247,7 +247,6 @@ function custUI() {
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
   if (bodyTab() || CUST.tab == 'points') d.append(ptsBar());
-  if (bodyTab()) d.append(qbButton());   // the guided way and the dice (93d)
   if (CUST.tab == 'points') featsUI(d);
   for (const f of fieldsOf(CUST.tab)) d.append(f.type == 'gear' ? gearField(f) : f.type == 'pref' ? prefField(f) : fieldUI(f));
   CUST.page = CUST.tab;
