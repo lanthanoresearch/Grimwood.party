@@ -8,7 +8,7 @@
    Fingers: the buttons and the stick (86) and Get up (86b) hear their own finger lifted. Some phones never say so (a gesture
    of the phone's own, a call): then the next touch that is the only one on the glass says that every earlier finger is gone,
    and they are told what the phone should have told them. */
-const DOWN = new Map();   // pointer id -> {t, touch, on: the button it is on, or #touch (the stick, the view)}
+const DOWN = new Map();   // pointer id -> {touch, on: the button it is on, or #touch (the stick, the view)}
 
 function fingerGone(id) {
   const h = DOWN.get(id); if (!h) return;
@@ -28,20 +28,27 @@ function handsWatch() {
   if (me !== handsOff.me || handsOff.al && !al) handsOff(1);
   handsOff.me = me; handsOff.al = al;
 }
+/* (and before a new press counts: what is pressed first thing in a new body is meant for it) */
+{ const t0 = bindTick; bindTick = dt => { handsWatch(); t0(dt) } }
+addEventListener('keydown', handsWatch, true);
 addEventListener('blur', () => handsOff());
 
-const touchIds = t0 => [...DOWN].filter(([, h]) => h.touch && h.t < t0).map(q => q[0]);
+let newest = null;   // the finger that came down last, wherever
+const touchIds = () => [...DOWN].filter(([, h]) => h.touch).map(q => q[0]);
 const fingersGone = (ids, wait) => { if (ids.length) setTimeout(() => ids.forEach(fingerGone), wait) };
 addEventListener('pointerdown', e => {
+  handsWatch();
   /* the first finger on the glass, says the phone: whatever is still down here was lifted unheard */
-  if (e.pointerType == 'touch' && e.isPrimary) for (const id of touchIds(1e12)) fingerGone(id);
+  if (e.pointerType == 'touch' && e.isPrimary) touchIds().forEach(fingerGone);
   const on = e.target?.closest?.('#touch .tb,#touch .gup') || (e.target === $('touch') ? e.target : null);
-  if (on) DOWN.set(e.pointerId, {t: performance.now(), touch: e.pointerType == 'touch', on});
+  if (e.pointerType == 'touch') newest = e.pointerId;
+  if (on) DOWN.set(e.pointerId, {touch: e.pointerType == 'touch', on});
 }, true);
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { DOWN.delete(e.pointerId) }, true);
-/* the same by the other kind of event, where the first kind is wrong about it. (Looked at a moment later: which of the two
-   comes first is not the same on every phone) */
-addEventListener('touchstart', e => { if (e.touches.length == e.changedTouches.length) fingersGone(touchIds(performance.now() - 60), 0) }, {capture: true, passive: true});
-for (const t of ['touchend', 'touchcancel']) addEventListener(t, e => { if (!e.touches.length) fingersGone(touchIds(1e12), 80) }, {capture: true, passive: true});
+/* the same by the other kind of event, where the first kind is wrong about it: one finger on the glass, so all but the
+   newest are gone. (Never by the clock: a page busy for a moment between the two events let go of the finger that had
+   just come down) */
+addEventListener('touchstart', e => { if (e.touches.length == 1) fingersGone(touchIds().filter(id => id != newest), 0) }, {capture: true, passive: true});
+for (const t of ['touchend', 'touchcancel']) addEventListener(t, e => { if (!e.touches.length) fingersGone(touchIds(), 80) }, {capture: true, passive: true});
 /* a Mac tells nobody about a key let go of while Command is down */
 addEventListener('keyup', e => { if (e.key == 'Meta' || e.key == 'OS') bindFree() });

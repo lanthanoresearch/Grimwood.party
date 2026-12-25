@@ -45,6 +45,7 @@ async function hands() {
       TB.use&&$('touch').querySelectorAll('.on').forEach(b=>b.classList.remove('on'));0`);
     await does(1.5);
   };
+  const btn = async a => +(await E(`bindsOf('pad','${a}')[0]`)).slice(1);
   const only = arg('case', '').split(',').filter(Boolean);
   const test = async (n, f, dev) => { if (only.length && !only.includes(n)) return; await fresh(dev); await f() };
 
@@ -78,6 +79,16 @@ async function hands() {
     await E(`window.__eat=0;0`); await down(3, 600, 120); await turn(); await still('touch: the next touch is the only finger there is, so the lost one holds nothing'); await up(3);
     await stick(4); await turn(); const q = await does(.8); ok(q.v > 1, 'touch: and the stick works again', q); await up(4); await still('touch: and lets go again');
   });
+  await test('busy', async () => {
+    /* the other way round: nothing that is really held is let go of */
+    await E(`window.__slow=e=>{const t=performance.now();while(performance.now()-t<160);};$('touch').addEventListener('pointerdown',__slow,true);0`);
+    for (const k of ['run', 'jump']) { await fresh(); await press(1, k); await turn(); ok(await E(`!!IN.d.${k}`), `touch: the page is busy for a moment just as the thumb comes down on ${k}: it is held all the same`, await J('IN.d')); await up(1) }
+    await fresh(); await stick(1); await turn(); const r = await does(.8); ok(r.v > 1, 'touch: and so is the stick', r); await up(1); await E(`$('touch').removeEventListener('pointerdown',__slow,true);0`);
+    /* another body, and a press before the game has gone on by one step */
+    await fresh(); await press(1, 'run'); await E(`handsOff.me=null;0`); await press(2, 'jump'); await does(.1); ok(await E('!IN.d.run&&!!IN.d.jump'), 'touch: a new body: what the last one held is let go of, what is pressed now counts', await J('IN.d')); await up(2); await up(1);
+    await fresh('kb'); await E(`handsOff.me=null;{const c=bindsOf('kb','fwd')[0];dispatchEvent(new KeyboardEvent('keydown',{code:c,bubbles:true}))}0`); const q = await does(.8); ok(q.v > 1, 'keys: walking pressed first thing in a new body counts', q); await E(`dispatchEvent(new KeyboardEvent('keyup',{code:bindsOf('kb','fwd')[0]}));0`); await still('keys: and lets go');
+    await fresh('pad'); await E(`__pads=[pad()];padPoll(.03);handsOff.me=null;__pads=[pad({b:[${await btn('run')}]})];padPoll(.03);logic(.03);0`); ok(await E('!!IN.d.run||!!IN.trun'), 'controller: a button pressed first thing in a new body counts', await J('IN.d')); await E(`__pads=[];padPoll(.03);0`);
+  });
   await test('away', async () => {
     await stick(1); await press(2, 'run'); await does(.6); await E(`Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'));if(G.me.away)lvBack(G.me);0`);
     F.clear(); await still('touch: the phone was locked with the thumb on the stick: he stands'); await cdp.send('Input.dispatchTouchEvent', {type: 'touchCancel', touchPoints: []}).catch(() => {});
@@ -89,7 +100,6 @@ async function hands() {
     await E(`window.__me=G.me;respawnH(G.me);0`).catch(e => ok(false, 'respawn: ' + e.message)); await E(`__home=[...G.me.pos];0`);
     await still('dead crouched, back as somebody who stands (Hunt, the public game)');
   });
-  const btn = async a => +(await E(`bindsOf('pad','${a}')[0]`)).slice(1);
   await test('taps', async () => {
     /* a controller (owner message 284): every press of crouch is one step, and nothing else takes a step */
     const tap = async a => { const i = await btn(a); await E(`__pads=[pad({b:[${i}]})];padPoll(.03);__pads=[pad()];0`); await E(`padPoll(.03);0`) };
