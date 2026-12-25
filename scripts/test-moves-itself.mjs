@@ -9,7 +9,7 @@
 //   live: three pages against server/server.js in the public game, nobody touching anything: people join in the middle,
 //      a connection drops and comes back, the host leaves, the next night begins. No person anybody plays ever walks or
 //      crouches.
-// Usage: node scripts/test-moves-itself.mjs [part=hands,net,live] [outDir]   (after node scripts/build.mjs)
+// Usage: node scripts/test-moves-itself.mjs [part=hands,net,live] [live=1,2,3,4] [outDir]   (after node scripts/build.mjs)
 import {createRequire} from 'node:module';
 import {mkdtempSync} from 'node:fs';
 import {resolve, join} from 'node:path';
@@ -245,27 +245,31 @@ async function live() {
     for (const q of all) { const m = await q.J(`({c:G.me.prone?2:G.me.crouch?1:0,s:G.me.state})`); if (m.s == 'ok') ok(!m.c, '  ' + q.name + ' stands, on their own page too', m) }
   };
   try {
-    const D = await player('Dov', DESK), E = await player('Eve', PHONE), H = await player('Hal', DESK);
+    const D = await player('Dov', DESK), E = await player('Eve', PHONE), LV = arg('live', '1,2,3,4').split(','), H = LV.includes('1') ? await player('Hal', DESK) : null;   // (a piece by itself makes do with two pages)
     log('--- live 1: two come into the public game together'); await jumpIn(D); await inNight(D); await sleep(1500);
-    await Promise.all([jumpIn(E), jumpIn(H)]); await inNight(E); await inNight(H); await agree('two at once'); await quiet('two at once');
+    await Promise.all([E, H].filter(q => q).map(jumpIn)); await inNight(E); if (H) await inNight(H); await agree('two at once'); await quiet('two at once');
 
-    log('--- live 2: Eve walks, crouches, and her line drops with the thumb down');
     const cdp = await E.p.context().newCDPSession(E.p), touch = (type, ...t) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: t.map(([x, y], id) => ({x, y, id}))}), crouch = await E.J(`(r=>[r.left+r.width/2,r.top+r.height/2])(TB.crouch.getBoundingClientRect())`);
+    if (LV.includes('2')) {
+    log('--- live 2: Eve walks, crouches, and her line drops with the thumb down');
     await D.E(`__hands=['Eve'];0`); await touch('touchStart', [150, 250]); await touch('touchMove', [150, 190]);
     const eid = await E.E('G.me.id'), on = `G.ents.find(e=>e.id==${eid})`; await D.until(`hypot(${on}.vel[0],${on}.vel[2])>1`, 'Eve walks by her stick');
     await touch('touchStart', [150, 190], crouch); await sleep(700); await D.until(`${on}.crouch`, 'and crouches while she holds the button');
     await E.E(`Net.sock.close();0`); await sleep(400); await touch('touchEnd'); await E.until(`Net.kind=='online'&&!waiting&&G.phase=='play'`, 'back by herself'); await D.until(`!${on}.away`, 'Eve is back'); await quiet('back after a dropped line, the thumbs lifted meanwhile');
-
+    }
+    if (LV.includes('3')) {
     log('--- live 3: the host leaves, somebody new comes in'); D.on = 0; await D.E(`leaveGame();0`);
-    for (let i = 0; i < 300 && !(await E.E('LB.host') || await H.E('LB.host')); i++) await sleep(200);
+    for (let i = 0; i < 300 && !(await E.E('LB.host') || H && await H.E('LB.host')); i++) await sleep(200);
     await quiet('another host'); await D.E(`ME.name='Dov';0`); D.on = 1; await jumpIn(D); await inNight(D); await agree('somebody new'); await quiet('somebody new');
-
-    log('--- live 4: the next night begins with a thumb on the stick'); const X = await E.E('LB.host') ? E : H; const n0 = await X.E('G.setup.mid');
+    }
+    if (LV.includes('4')) {
+    log('--- live 4: the next night begins with a thumb on the stick'); let X = E; for (const q of P) if (await q.E('LB.host')) X = q; const n0 = await X.E('G.setup.mid');
     await X.E(`__hands=['Eve'];0`); await touch('touchStart', [150, 250]); await touch('touchMove', [150, 190]); await E.E(`IN.st=1;0`); await sleep(800);
     await X.E(`endGame('dawn');0`); await sleep(1500); await touch('touchEnd');
     /* (the results of the public game stand for 45 s: shorter here) */
     for (const q of P) await q.until(`G.phase=='res'||(G.phase=='rise'&&(PB.at=performance.now()-4000,1)&&0)||G.setup&&G.setup.mid!='${n0}'`, 'the results'); await X.E(`PB.at=performance.now()+1500;0`); for (const q of P) if (q != X) await q.E(`PB.at=performance.now()+1e6;0`);
     for (const q of P) await q.until(`G.setup&&G.setup.mid!='${n0}'&&G.phase=='play'&&!!G.me`, 'in the next one'); await agree('the next night'); await quiet('the next night');
+    }
     ok(!errs.length, 'no page errors', errs.slice(0, 5));
   } catch (e) { ok(false, 'live ran to the end', String(e.stack || e).slice(0, 600)) } finally { await b.close().catch(() => {}); srv.kill() }
 }
