@@ -96,7 +96,7 @@ function huntAway(m, H, ang, r, but) {
 }
 /* true: this step is decided */
 function huntWary(m, A, I, H, h, d, face, set, dt) {
-  if (!isHunted() || m.state != 'ok' || A.mode == 'flee') { A.shy = 0; return false }
+  if (!isHunted() || m.state != 'ok' || A.mode == 'flee') { A.shy = 0; if (A.mode == 'flee') A.hwT = 0; return false }
   if (A.mode == 'strike' && d < 6) { A.hwT = 0; A.shy = 0; return false }
   A.hwT = (A.hwT || 0) + (d < 65 ? dt : 0);
   if (A.hgo > G.t) return false;

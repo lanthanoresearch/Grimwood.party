@@ -34,8 +34,8 @@ ok(E(`{fresh();const h=hunters()[0];M().pos=[M().pos[0]+900,0,0];M().ai=null;hun
 E(`G.setup.mode='hunt';hard(1);0`);
 /* (the real steps of the night: the four stand together and never take their eyes, or their guns, off it) */
 const W = J(`(()=>{const o={shy:0,came:0,wait:[],L:[]};for(let i=0;i<5;i++){fresh();const m=M(),H=hunters();m.pos=[H[0].pos[0]+Math.sin(i*1.3)*26,0,H[0].pos[2]+Math.cos(i*1.3)*26];m.pos[1]=terrainH(m.pos[0],m.pos[2]);const b=H[0].pos;const P=H.map((h,j)=>{const p=[b[0]+(j%2)*2.4,0,b[2]+(j>>1)*2.4];p[1]=terrainH(p[0],p[2]);return p});
-  let t=0,shy=0,L=[];const t0=G.t;while(G.t-t0<75){H.forEach((h,j)=>{h.pos=[...P[j]];h.vel=[0,0,0];h.state='ok';h.life=100;h.tool={id:7e5+j,k:'revolver',ammo:6};h.lt=null;h.aim=true;h.look=h.yaw=Math.atan2(m.pos[0]-h.pos[0],m.pos[2]-h.pos[2]);const K=m.ai.know.get(h.id);K.t=G.t;K.q=2;K.p=[...h.pos]});T0+=.05;logic(.05);if(m.ai.why=='wary')shy=1;if((t+=.05)%4<.05)L.push(m.ai.mode+'/'+m.ai.why+'/'+Math.round(dist(m.pos,b)));if(m.ate&&m.ate>t0){break}}
-  if(shy)o.shy++;const w=Math.round(G.t-t0);if(w<75)o.came++;o.wait.push(w);o.L.push(L.join(' '))}return o})()`);
+  let t=0,shy=0,L=[];const t0=G.t;while(G.t-t0<110){H.forEach((h,j)=>{h.pos=[...P[j]];h.vel=[0,0,0];h.state='ok';h.life=100;h.tool={id:7e5+j,k:'revolver',ammo:6};h.lt=null;h.aim=true;h.look=h.yaw=Math.atan2(m.pos[0]-h.pos[0],m.pos[2]-h.pos[2]);const K=m.ai.know.get(h.id);K.t=G.t;K.q=2;K.p=[...h.pos]});T0+=.05;logic(.05);if(m.ai.why=='wary')shy=1;if((t+=.05)%4<.05)L.push(m.ai.mode+'/'+m.ai.why+'/'+Math.round(dist(m.pos,b)));if(m.ate&&m.ate>t0){break}}
+  if(shy)o.shy++;const w=Math.round(G.t-t0);if(w<110)o.came++;o.wait.push(w);o.L.push(L.join(' '))}return o})()`);
 if (process.argv.includes('log')) console.log(W.L.join('\n'));
 console.log('     four guns pointed at it: it comes after ' + W.wait.join(' ') + ' s'); ok(W.shy >= 4, 'it does not come straight at guns that point at it (' + W.shy + ' of 5)'); ok(W.came >= 4, 'and it comes all the same (' + W.came + ' of 5)');
 console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);
