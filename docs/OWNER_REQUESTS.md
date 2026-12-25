@@ -821,6 +821,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **327.** "Make sure you get all the different things I wanted implemented, but mainly the customization menu and the way that works, and the flares and stuff like that, and the way holding belts back, carry, stuff like that works. And I've decided I only really want you to be able to put a shotgun on your back. I can't really think of anything else that really fits on your back. Maybe an axe can go in your belt or something, or maybe you can carry more than one weapon. But multiple things should severely slow you down. Not terrible, but like obviously slow you down the more you try to carry. And you should only have a limited amount of area to carry. Of course, the amount of stuff will slow you down less if you're stronger. But then if you're stronger, you can put less points toward being fast, so you won't be as fast to begin with. Pretty much just make it a whole catch-22. Like you can pick and choose and customize your character however you want, and it all makes sense the way I've described it."
 
+**328.** "How's it going? When can you get it out and what's going out in this update?"
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
