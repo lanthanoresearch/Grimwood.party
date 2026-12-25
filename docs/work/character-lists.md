@@ -1,4 +1,4 @@
-# The character screen: one list per kind, and guns the only power items (owner message 317)
+# The character screen: one list per kind, and guns the only power items (owner messages 317 and 318)
 
 What the owner asked, in his order (word for word in docs/OWNER_REQUESTS.md, 317), and what it means here.
 
@@ -18,6 +18,18 @@ What the owner asked, in his order (word for word in docs/OWNER_REQUESTS.md, 317
    Hunt the monster: everybody has a gun, unless the host says no guns.
 7. **Everything else follows**: Quick build, Random, AI people, profiles, the lobby, the stats beside your person, the pictures, the news, the
    help, the amounts in the woods (the group called "Power items" there needs a true name). Nothing says "power item" of a helmet.
+
+8. **The flare gun and flares are things you pick or find, and nobody gets them for nothing** (message 318; what 230 was taken to mean, "everybody has one", was wrong).
+   - **Flare gun**: one more ordinary weapon in the list In your hands, beside the bat and the machete, like any of them: in the hand, held,
+     aimed, carried, dropped, thrown away, taken up by somebody else, lying in the woods and in buildings. It starts with its three shells and holds
+     three; more shells are found. It is not one of the two guns, so a game without guns allows it and a hunt with only guns does not give it.
+   - **Flares**: another choice in the same list: you start with a few hand flares (three) and nothing else in your hands. They are found in the woods too, by anybody.
+   - The setup's switch "A flare gun and a flare for everybody" goes, with whatever says so (setup, news, help, touch button, keys list).
+     An old setup or an old page that still sends it changes nothing.
+   - What a flare gun and a flare DO stays as it is (the white light high up, the red minute, dazing the monster, friends seeing it).
+     Buttons: the flare gun is worked like every other weapon. A button for striking a flare shows only for somebody who has flares.
+     The names of the actions (flare, flare2) stay in the settings' data, because fix/inputs builds on them; one that has no use left is hidden.
+   - AI people: some pick it, some have flares, most have neither.
 
 **Nobody loses anything.** A look saved before keeps what it wore on an ordinary night (all allowed): helmet over hat, goggles over mask, ghillie suit
 over coat, kit over belt. With a gun picked: gun preferred. With the decoy picked: the decoy is the ordinary thing, that preferred, revolver as the gun.
