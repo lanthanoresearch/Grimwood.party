@@ -129,7 +129,14 @@ function navReader(T, cur, y) {
   const own = cur && navScr(cur).find(can); if (own) return own;
   return [T.root, ...T.root.querySelectorAll('*')].filter(p => p.scrollHeight > p.clientHeight + 4 && p.clientHeight > 60 && navScrolls(p) && navShown(p) && can(p)).sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth)[0];
 }
-const navScroll = (p, d) => p.scrollBy({top: d, behavior: S.calm ? 'auto' : 'smooth'});
+/* a press glides on; pressed again at once, or held, it moves on straight away: a glide that is started over and over never gets going */
+function navScroll(p, d) {
+  const now = performance.now(), L = NV.sc, on = L && L.p == p && now - L.t < 260 && L.d * d > 0;
+  if (!on) { NV.sc = {p, d, t: now, to: p.scrollTop + d}; p.scrollBy({top: d, behavior: S.calm ? 'auto' : 'smooth'}); return }
+  L.t = now; L.d = d;
+  /* the rest of the glide first (a little of it with each step), then on */
+  const go = d * .3, left = L.to - p.scrollTop; p.scrollTo({top: p.scrollTop + (left * d > 0 && abs(left) > abs(go) ? left * .5 : go), behavior: 'auto'}); L.to = p.scrollTop;
+}
 /* one step that way; n: how many times it has repeated since it was pressed (0: a fresh press) */
 const padNav = (x, y) => navGo(x, y);   // its old name, in tests and in work that began before this file
 function navGo(x, y, n = 0) {
