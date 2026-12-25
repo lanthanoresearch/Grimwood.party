@@ -147,7 +147,7 @@ function heroStats(ap,kit=[]){
  return{list:STAT_DEF.map(d=>out[d.k]),by:out};
 }
 /* what a person in the woods is carrying, as CARRY keys */
-const kitOfEnt=e=>{const k=e.tool||e.lt?[]:['none'];for(const s of['tool','lt','nvg','helm','back'])if(e[s]&&e[s].k)k.push(CARRY_OF[e[s].k]||e[s].k);return k};
+const kitOfEnt=e=>{const k=e.tool||e.lt?[]:['none'];for(const s of['tool','lt','nvg','helm','back','hip'])if(e[s]&&e[s].k)k.push(CARRY_OF[e[s].k]||e[s].k);return k};
 /* the stats of a person as they are right now (cached until their feats or kit change) */
 function heroStatsOf(e){const kit=kitOfEnt(e),key=kit.join()+'|'+(e.ap?FEAT.map(f=>e.ap[f[0]]).join()+'|'+e.ap.h+'|'+e.ap.b+'|'+e.ap.wi+'|'+e.ap.sx+'|'+wearKey(apOn(e)):'');if(e._hsk!==key){e._hsk=key;e._hs=heroStats(apOn(e),kit).by}return e._hs}
 /* the monster has every stat at the top, without limits: endless stamina and night sight, the fastest and the strongest */
