@@ -235,7 +235,7 @@ function gearMeshes() {
 let kitrS = null;
 function gearHud(me, al) {
   let t = '';
-  if (al && me && !me.mon) {
+  if (al && me && !me.mon && S.kitw && !S.realistic) {
     const p = me.pk || {}, b = [];
     if (p.med > 0) b.push(p.med == 1 ? 'First-aid kit' : p.med + ' first-aid kits');
     if (p.tq > 0) b.push(p.tq == 1 ? 'Tourniquet on your belt' : p.tq + ' tourniquets on your belt');

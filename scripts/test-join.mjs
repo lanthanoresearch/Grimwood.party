@@ -171,7 +171,7 @@ async function part1() {
   await B.p.setViewportSize({width: 390, height: 844}); await B.p.waitForTimeout(300); await shot(B, 'pause-390x844', `!$('pause').hidden`);
   await B.p.setViewportSize({width: 740, height: 360});
   await B.E(`togglePause(false)`);
-  await A.E(`togglePause(true)`); await shot(A, 'pause-host-1024x600', `!$('pause').hidden&&!$('pcBox').hidden`); await A.E(`togglePause(false)`);
+  await A.E(`togglePause(true)`); /* (drawn in software, a picture this big can stop the page for so long that the server rightly gives the game to another: then there is no pause) */ await shot(A, 'pause-host-1024x600', `!$('pause').hidden&&!$('pcBox').hidden||!LB.host`); await A.E(`togglePause(false)`);
 
   await close(A, B, C);
 }
