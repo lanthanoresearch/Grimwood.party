@@ -797,6 +797,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **315.** "This includes all the controller and all the settings for controls update."
 
+**316.** "Make sure the frost looks a little bit more like frost and less like white tree branches."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
