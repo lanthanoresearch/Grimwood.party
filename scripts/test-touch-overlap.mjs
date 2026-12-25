@@ -110,6 +110,28 @@ if (only != 'node') {
     { const s = await strip(); if (s) bad.push('the late-join title: ' + s) }
     ok(!bad.length, `${W}x${H}: ${n} things on the screen in ${WAYS.length} set-ups` + (far ? ` (${far} times no room for the words over somebody)` : '') + (bad.length ? '\n         ' + bad.join('\n         ') : ''));
   }
+  /* with the game's own frames running, 30 a second by a clock of the test's own (this machine may manage four), and nothing cleared by
+     hand: somebody at several places before you asks for your torch, the host falls silent, a finger opens More. Words slide to a new
+     place, so a quarter of a second on something is allowed; longer is a fault, and so is anything still there at the end */
+  /* (not finished: only asked for by name, ways=running, until it has passed on every size) */
+  const RUNS = process.argv.includes('ways=running');
+  if (RUNS) await E(`renderScene=()=>{};heldProps=()=>{};window.__now=performance.now();performance.now=()=>__now;
+    globalThis.__run=k=>{const R={n:0,seen:0,box:0,fly:0,worst:0,what:'',end:''};let m=0;for(let i=0;i<k;i++){__now+=1000/30;tick(1/30);hostWatch();const z=__see(1),b=[...new Set(z.bad.filter(x=>/atp|stall/.test(x)))].join(', ');R.n++;R.seen+=z.ids.includes('atp');R.box+=z.ids.includes('stall');R.fly+=z.ids.some(q=>/^fly/.test(q));m=b?m+1:0;if(m>R.worst){R.worst=m;R.what=b}R.end=b}return R};0`);
+  for (const [W, H] of [[640, 360], [667, 375], [390, 844]]) { if (SZS.length && !SZS.includes(W + 'x' + H) || !RUNS) continue;
+    await p.setViewportSize({width: W, height: H}); await p.waitForTimeout(80);
+    await E(`Object.assign(S,{swap:false,stick:'float',size:1,txt:1,calm:true,x:{},pos:{},posU:undefined,grp:{on:true,ids:['gog','view','drop','phone']},pick:true});G.me=hunters()[0];Object.assign(G.me,{state:'ok',use:null,ai:null,nvg:{k:'nvg',id:7}});$('mwC').classList.remove('on');$('mwC').hidden=true;$('stall').hidden=true;buildTouch();chatButtons();window.__was=[G.setup.solo,G.host,LB.host];G.setup.solo=false;G.host=false;LB.host=false;0`);
+    const r = [];
+    for (const [ang, far] of [[0, 2], [.35, 2.5], [-.35, 2.5], [.6, 4], [-.6, 4], [0, 8]]) {
+      const a = await E(`grpClose();G.rxAt=__now;$('stall').hidden=true;{const me=G.me,o=hunters().find(h=>h!==me&&alive(h)),a=(me.look||0)+${ang};o.pos=[me.pos[0]+Math.sin(a)*${far},me.pos[1],me.pos[2]+Math.cos(a)*${far}];o.ai=null;me.ask={by:o.id,sl:'lt',k:'torch',t:0}}__run(20);G.rxAt=__now-13000;__run(40)`);
+      const m = await p.evaluate(() => { const r = document.querySelector('.tb[data-k=more]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] });
+      await p.touchscreen.tap(...m); const b = await E(`clearTimeout(TLAY.t);__run(40)`);
+      if (far == 2) await p.screenshot({path: `${out}/${W}x${H}-running.png`});
+      r.push(...[['the host silent', a], ['then More', b]].map(([w, q]) => ({at: ang + '/' + far + ' ' + w, ...q})));
+    }
+    await E(`G.me.ask=null;[G.setup.solo,G.host,LB.host]=__was;window.__was=null;G.rxAt=0;$('stall').hidden=true;grpClose();0`);
+    const bad = r.filter(x => x.worst > 8 || x.end || !x.box || /More/.test(x.at) && !x.fly);
+    ok(!bad.length && r.filter(x => x.seen).length > r.length / 2, `${W}x${H}, running: asked for your torch in ${r.length} ways, the words seen in ${r.filter(x => x.seen).length}, on something for ${Math.max(...r.map(x => x.worst))} frames at most` + bad.map(x => '\n         ' + JSON.stringify(x)).join(''));
+  }
   { const o = JSON.parse(await E('JSON.stringify([...OOPS.values()].map(o=>o.k+": "+o.msg))')); ok(!o.length, 'nothing threw and was caught' + o.map(x => '\n         ' + x).join('')) }
   ok(!g.errs.length, 'no errors on the page ' + [...new Set(g.errs)].slice(0, 3).join(' | '));
   await g.close();
