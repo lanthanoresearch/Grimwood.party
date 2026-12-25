@@ -92,8 +92,9 @@ function mapJot(c, L) {
 /* the sheet on its paper, in slices */
 function* mapDraw() {
   const css = min(innerWidth * .97, innerHeight * .93), n = Q === QUAL.high ? 2048 : css * (devicePixelRatio || 1) > 900 && Q !== QUAL.low ? 1536 : 1024, u = clamp(n / css * 1.12, n / 760, n / 430), C = MAPT.cv = document.createElement('canvas'); C.width = C.height = n;   // (u: a line as thick on a small phone as on a big screen)
-  const I = document.createElement('canvas'), c = C.getContext('2d'); I.width = I.height = n; const w = ceil(n / 2), it = inkPaperGen(w, w); let r; do { r = it.next(); yield } while (!r.done); c.imageSmoothingEnabled = true; c.drawImage(r.value, 0, 0, n, n);
-  for (const _ of inkSheetGen(I.getContext('2d'), MAP_V, u)) yield; c.drawImage(I, 0, 0); I.width = I.height = 1; MAPT.u = u;
+  const I = document.createElement('canvas'), rd = {willReadFrequently: true}, c = C.getContext('2d', rd); I.width = I.height = n; const w = ceil(n / 2), it = inkPaperGen(w, w); let r; do { r = it.next(); yield } while (!r.done); c.imageSmoothingEnabled = true; c.drawImage(r.value, 0, 0, n, n);
+  /* (a canvas only notes down what is drawn on it and does it all when it is looked at, which would be one long stop at the end: so it is looked at now and then) */
+  const i = I.getContext('2d', rd); let k = 0; for (const _ of inkSheetGen(i, MAP_V, u)) { if (++k % 12 == 0) i.getImageData(0, 0, 1, 1); yield } i.getImageData(0, 0, 1, 1); yield; c.drawImage(I, 0, 0); I.width = I.height = 1; MAPT.u = u;
 }
 function mapTick() {
   /* behind your own open map you see no names, and nothing to pick up is offered over the drawing (main.css) */
