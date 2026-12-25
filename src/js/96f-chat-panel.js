@@ -97,7 +97,7 @@ function chpDraw(focus) {
 }
 const chTime = at => new Date(at).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
 /* empties a box that was just sent; a phone's keyboard that was still at a word can put it back a moment later */
-function boxEmpty(i) { const x = i.value; i.value = ''; if (x) for (const t of [0, 60, 200]) setTimeout(() => { if (i.value === x) { i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})) } }, t) }
+function boxEmpty(i) { const x = i.value; i.value = ''; i._back = 0; if (x) for (const t of [0, 60, 200]) setTimeout(() => { if (i.value === x && !i._back) { i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})) } }, t) }
 /* a line of text to type into, with a Send button */
 function chpComposer(k, ph, max, send, onInput) {
   const f = el('form', 'chcomp'); f.setAttribute('autocomplete', 'off');
@@ -111,7 +111,7 @@ function chpComposer(k, ph, max, send, onInput) {
   f.onsubmit = async e => {
     e.preventDefault(); const x = i.value; boxEmpty(i); CHP.draft[k] = ''; CHP.err = '';
     const why = await send(x), now = () => $('chPB').querySelector('input.chin[data-k="' + k + '"]');
-    if (why) { CHP.err = why; CHP.errK = k; const t = now(); if (t && !t.value) t.value = CHP.draft[k] = x; if (t === i) m.textContent = why; else chpDraw(); (now() || i).focus() }
+    if (why) { CHP.err = why; CHP.errK = k; const t = now(); if (t && !t.value) { t.value = CHP.draft[k] = x; t._back = 1/* (put back by us) */ } if (t === i) m.textContent = why; else chpDraw(); (now() || i).focus() }
     else { chpDraw(); const t = now(); if (t && DEV != 'touch') t.focus({preventScroll: true}) }
   };
   f.append(i, b);
