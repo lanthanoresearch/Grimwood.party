@@ -41,6 +41,7 @@ function sbMatrix(a, b) {
 
 /* Bake what the camera needs. Call at the start of a frame (it uses the instance buffer). */
 function bakeTick(cam, warm) {
+  caveReady();
   if (!SB.tex) return;
   if (!SB.k[0] && !SB.k[1]) sbReset();
   const gy = terrainH(cam[0], cam[2]), [uc, vc] = sbU(cam[0], gy, cam[2]), T = SB.T, N = SB.N;

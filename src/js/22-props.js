@@ -330,6 +330,7 @@ function buildProps(R, land, sites) {
   }
   houseProps(R, sites, put, free, slope);   /* the farmhouses' furniture and yard (22f) */
   farmProps(R, sites, put, free, slope);   /* silos, tractors, wagons, pickups (22e) */
+  caveProps(rng((SEED * 5449 + 19) >>> 0), put, free);   /* a cave now and then (22g) */
   /* landmarks out in the woods */
   const spot = (r0, r1, rad, tries = 60) => {
     for (let i = 0; i < tries; i++) {

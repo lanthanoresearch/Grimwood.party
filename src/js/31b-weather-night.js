@@ -172,7 +172,7 @@ const wxGapsOf = r => r.t == 'cabin' ? CABIN_ROOF : r.t == 'house' ? FARMH_ROOF 
 /* is p under a roof? pad widens it to the eaves. Rain leans with the wind, so it is the spot of the roof the drop would have
    come through that counts: a gap in the boards lets it in (and the wind blows it in under the eaves, but not through a wall) */
 function wxUnder(p, pad = .1) {
-  if (siloIn(p)) return 1;   /* under a silo's roof (22e) */
+  if (siloIn(p) || caveIn(p)) return 1;   /* under a silo's roof (22e) */
   const s = structAt(p[0], p[2]); if (!s) return 0; const f = wxRoofOf(s); if (!f) return 0;
   const [u0, w0] = toLoc(s, p[0], p[2]), in0 = abs(u0) < f[0] && abs(w0) < f[1];
   if (s.t == 'house') { if (abs(u0) < FARMH.w + .1 && w0 > FARMH.l && w0 < FARMH.porch + .1) return p[1] < s.h + farmPorchY(w0) ? 1 : 0; if (in0 && farmCeil(u0, w0) && p[1] < s.h + FARMH.h) return 1 }
