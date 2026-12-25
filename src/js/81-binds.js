@@ -24,16 +24,16 @@ const ACTS = [
   {id: 'cancel', g: 'Hands', n: 'Cancel', c: 'a', k: ['Tab'], p: ['b11']},
   {id: 'act', g: 'Hands', n: 'Pick up, climb, help', c: 'a', k: ['KeyE'], p: ['b2']},
   {id: 'drop', g: 'Hands', n: 'Drop what you hold', c: 'a', k: ['KeyG'], p: ['b4']},
+  {id: 'sback', g: 'Hands', n: 'Back', c: 'h', k: ['KeyY', 'M3'], p: ['b14'], d: 'Swap what you hold with what is on your back.'},
+  {id: 'flare', g: 'Hands', n: 'Belt', c: 'h', k: ['KeyR', 'M1'], p: ['b15'], d: 'Take out what you used last, or put it away. Hold it to choose. 1 to 5 take one too.'},
   {id: 'bind', g: 'Hands', n: 'Tie off your wound', c: 'h', k: ['KeyH'], p: ['b5']},
   {id: 'ask', g: 'Hands', n: 'Ask a teammate for what they carry', c: 'h', k: []},
   {id: 'light', g: 'Light and gear', n: 'Light', c: 'h', k: ['KeyF'], p: ['b3']},
   {id: 'dropl', g: 'Light and gear', n: 'Drop your light', c: 'h', k: ['KeyX'], p: ['b14']},
-  {id: 'torch', g: 'Light and gear', n: 'Torch higher', c: 'h', k: ['KeyT', 'WU'], p: ['b15'], d: 'From high it goes round to low again (not with the wheel).'},
+  {id: 'torch', g: 'Light and gear', n: 'Torch higher', c: 'h', k: ['KeyT', 'WU'], p: ['b12'], d: 'From high it goes round to low again (not with the wheel).'},
   {id: 'torchDn', g: 'Light and gear', n: 'Torch lower', c: 'h', k: ['WD']},
   {id: 'gogg', g: 'Light and gear', n: 'Goggles on or off', c: 'h', k: ['KeyQ'], p: ['b13']},
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
-  {id: 'flare', g: 'Light and gear', n: 'Flare gun: take it out or put it away', c: 'h', k: ['Digit1'], p: ['b12']},
-  {id: 'hflare', g: 'Light and gear', n: 'Strike a flare, again to throw it', c: 'h', k: ['Digit2'], p: ['b14']},
   {id: 'sight', g: 'The monster', n: 'Night sight', c: 'm', k: ['KeyQ'], p: ['b3']},
   {id: 'grab', g: 'The monster', n: 'Grab', c: 'm', k: ['KeyF'], d: 'Aim with empty hands grabs too.'},
   {id: 'roar', g: 'The monster', n: 'Roar', c: 'm', k: ['KeyR'], p: ['b11']},
@@ -56,13 +56,13 @@ const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
 /* an action that lived on another one's key in the layouts and in older saves: goggles with the monster's night sight,
    the monster's grab with the light */
 const ACT_OF = {gogg: 'sight', grab: 'light'};
-/* two actions made to share one input. Cancel only takes it while something is held back (85b), the monster roars with it the rest of the time. And {held: tapped}, with how
-   long to hold: goggles switched or taken off, the view or the flare gun, your light put down or a flare struck (54c) */
-const HOLD_OF = {head: ['gogg', 550], flare: ['view', 380], hflare: ['dropl', 380]};
+/* two actions made to share one input. Cancel only takes it while something is held back (85b), the monster roars with it the rest of the time, and Belt or Back can have it. And {held: tapped}, with how
+   long to hold: goggles switched or taken off, the view or the torch higher, Back or your light put down */
+const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450]};
 const holdPair = (a, b) => !!HOLD_OF[a] && HOLD_OF[a][0] == b;
-const bindPair = (a, b) => [a, b].sort().join() == 'cancel,roar' || holdPair(a, b) || holdPair(b, a);
+const bindPair = (a, b) => /^cancel,(roar|flare|sback)$/.test([a, b].sort().join()) || holdPair(a, b) || holdPair(b, a);
 /* is there anything for the held one to do; without it the tapped one happens at once */
-const holdHas = (a, e) => a == 'head' ? !!e.nvg : a == 'flare' ? fgHas(e) || !!e.fh && e.fh.k == 'flaregun' : hfN(e) > 0 || !!e.fh && e.fh.k == 'flare';
+const holdHas = (a, e) => a == 'head' ? !!e.nvg : a == 'torch' ? !!e.lt && e.lt.k == 'torch' : !!e.lt;
 /* is this action held on this input, because the one it is tapped for is on it too */
 const bindHeld = (dev, a, t) => !!t && !!HOLD_OF[a] && bindHas(dev, HOLD_OF[a][0], t);
 
@@ -90,10 +90,12 @@ function bindSync() { const K = {}; for (const a in KEYS0) { const b = bindsOf('
    added since then keeps off the keys they had picked */
 function bindMove() {
   S.kb = S.kb && typeof S.kb == 'object' ? S.kb : {}; S.pb = S.pb && typeof S.pb == 'object' ? S.pb : {}; S.sep = S.sep && typeof S.sep == 'object' ? S.sep : {};
-  if (S.bv) return; S.bv = 1; S.kb = {}; S.pb = {}; S.vib = S.shake ?? 1;   // (the shaking of a controller was the camera's setting)
-  const K = {...KEYS0, ...(KBL[S.kbl] || KBL.wasd)[1], ...S.keys, ...(S.keys.flare2 ? {hflare: S.keys.flare2} : {})}, V = S.vc || {}, had = Object.keys(KEYS0), old = new Set(had.map(a => K[a])), mine = new Set;
-  /* the flares came later than many of these keys: they keep off a key you had picked yourself */
-  for (const a of ['flare', 'hflare']) if (had.some(b => b != a && K[b] == K[a])) K[a] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => 'Digit' + n).find(k => !had.some(b => K[b] == k)) || null;
+  if (S.bv >= 1) { bindMove2(); return } S.bv = 2; S.kb = {}; S.pb = {}; S.vib = S.shake ?? 1;   // (the shaking of a controller was the camera's setting)
+  const K = {...KEYS0, ...(KBL[S.kbl] || KBL.wasd)[1], ...S.keys}, V = S.vc || {}, had = Object.keys(KEYS0), old = new Set(had.map(a => K[a])), mine = new Set;
+  /* Belt and Back came later than many of these keys: they keep off a key you had picked yourself */
+  if (/^Digit/.test(K.flare) && !/^(ijkl|arrows)$/.test(S.kbl)) K.flare = KEYS0.flare;
+  const tk = [V.key, V.ckey || (had.some(b => K[b] == 'Enter') ? 'KeyY' : 'Enter')];
+  for (const a of ['flare', 'sback']) if (!K[a] || tk.includes(K[a]) || had.some(b => b != a && b != 'roar' && K[b] == K[a])) K[a] = SLOT_KEYS.find(k => !tk.includes(k) && !had.some(b => K[b] == k)) || null;
   const put = (a, t) => { mine.add(a); bindSet_('kb', a, [t, bindDef('kb', a)[1]]) };
   for (const a of had) put(a, K[a]); for (const a in ACT_OF) put(a, K[ACT_OF[a]]);
   put('phone', V.ckey || (old.has('Enter') ? 'KeyY' : 'Enter')); old.add(bindsOf('kb', 'phone')[0]);
@@ -104,9 +106,19 @@ function bindMove() {
   for (const [a, q] of [['use', ['Slash', 'KeyE', 'NumpadEnter']], ['aim', ['ShiftRight', 'Quote', 'KeyQ']]]) { const c = q.find(c => !old.has(c)); bindSet_('kb', a, [bindDef('kb', a)[0], c]); old.add(c); mine.add(a) }
   for (const A of ACTS) if (!A.job && !mine.has(A.id) && A.c != 's' && !/^look/.test(A.id)) { const b = bindsOf('kb', A.id), n = b.map(t => old.has(t) ? null : t); if (n[0] != b[0] || n[1] != b[1]) bindSet_('kb', A.id, n) }
   /* a controller's buttons changed one by one, with the first list of them (S.padk: action -> number, -1 none) */
-  const P = S.padk || {}; for (const a in P) for (const b of a == 'menu' ? ['pause'] : a == 'light' ? ['light', 'sight'] : a == 'head' ? ['head', 'gogg'] : a == 'view' ? ['view', 'flare'] : a == 'dropl' ? ['dropl', 'hflare'] : a == 'gog' ? ['gogg'] : [a]) if (ACT[b]) bindSet_('pad', b, [P[a] >= 0 ? 'b' + P[a] : null, bindDef('pad', b)[1]]);
+  const P = S.padk || {}; for (const a in P) for (const b of a == 'menu' ? ['pause'] : a == 'light' ? ['light', 'sight'] : a == 'head' ? ['head', 'gogg'] : a == 'view' ? ['view'] : a == 'dropl' ? ['dropl'] : a == 'gog' ? ['gogg'] : [a]) if (ACT[b]) bindSet_('pad', b, [P[a] >= 0 ? 'b' + P[a] : null, bindDef('pad', b)[1]]);
 }
-bindMove(); bindSync();
+/* later still (S.bv 2): Belt and Back where the two flare keys were. Belt has the flare gun's, where you had picked one yourself; else the
+   new ones keep off everything you had changed */
+const SLOT_KEYS = ['KeyR', 'KeyY', 'KeyU', 'KeyO', 'KeyJ', 'KeyK', 'KeyL', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'];
+function bindMove2() {
+  if (S.bv >= 2) return; S.bv = 2; delete S.kb.hflare; delete S.pb.hflare;
+  for (const j of ['sling', 'tq']) { if (S.sep[j]) { S.sep = {...S.sep}; delete S.sep[j] } const o = j == 'tq' ? 'oTq' : 'oSling'; delete S.kb[o]; delete S.pb[o] }
+  for (const [dev, F] of [['kb', SLOT_KEYS], ['pad', ['b15', 'b14', 'b13', 'b12', 'b11']]]) for (const a of ['flare', 'sback']) {
+    const b = bindsOf(dev, a), n = b.map(t => t && bindClash(dev, a, t).length ? null : t); if (n[0] == b[0] && n[1] == b[1]) continue;
+    if (!n[0]) n[0] = F.find(t => !bindClash(dev, a, t).length) || null; bindSet_(dev, a, n);
+  }
+}
 
 /* ---------- names ---------- */
 const MOUSE_N = ['Left click', 'Middle click', 'Right click', 'Mouse back', 'Mouse forward'];
@@ -132,6 +144,8 @@ function bindClash(dev, a, tok) {
   return o;
 }
 
+bindMove(); bindSync();
+
 /* ---------- from an input to the action ---------- */
 const BH = new Map();     // action -> the inputs holding it down right now ('kb:KeyW', 'pad:b7', ...)
 /* is the action wanted right now: in a night, alive or watching, the monster's or a person's */
@@ -156,7 +170,7 @@ function bindTok(dev, tok, on) {
   if (!on) { for (const [a, h] of BH) if (h.delete(key)) { any = true; if (!h.size) { BH.delete(a); actOff(a, dev) } } return any }
   const L = ACTS.filter(A => jobShown(A) && bindHas(dev, A.id, tok) && actLive(A.id)).map(A => A.id), spec = L.some(a => ACT[a].c == 's');
   /* something being held back is called off, and that is all this press does (85b) */
-  if (L.includes('cancel')) { const alone = L.length < 2; if ((alone ? cancelLoad : padCancel)()) return true }
+  if (L.includes('cancel')) { if (BLT.on) { beltShut(); return true } const alone = L.length < 2; if ((alone ? cancelLoad : padCancel)()) return true }
   for (const a of L) {
     if (a == 'cancel' || spec && ACT[a].c != 's') continue;
     /* two on one input, one tapped and one held (HOLD_OF): the held one waits for bindTick, the tapped one for letting go.
@@ -173,7 +187,7 @@ function bindTok(dev, tok, on) {
 }
 /* everything held is let go, and nothing it would have done on letting go happens (the window lost, a menu, the phone, a
    controller unplugged): no shot, no throw, no leap (47b) */
-function bindFree() { letGoAll(); if (BH.has('talk')) vPttUp(); BH.clear() }
+function bindFree() { beltShut(); letGoAll(); if (BH.has('talk')) vPttUp(); BH.clear() }
 /* what each action does when its input goes down */
 function actOn(a, dev, tok) {
   const me = G.me, j = ACT[a].job; if (j) { jobOn(j); return }
@@ -195,8 +209,8 @@ function actOn(a, dev, tok) {
     case 'light': if (!me.lt || jobHere(me.lt.k == 'flash' ? 'flash' : 'snuff')) IN.e.f = 1; break;
     case 'head': if (me.nvg || jobHere('helm')) IN.e.n = 1; break;
     case 'gogg': IN.e.q = 1; break;
-    case 'flare': IN.e.fk = 1; break;
-    case 'hflare': IN.e.hk = 1; break;
+    case 'flare': beltDown(dev); break;
+    case 'sback': IN.e.sb = 1; break;
     case 'sight': IN.e.q = 1; break;
     case 'grab': if (me.state == 'hold' && !jobHere('finish')) break; IN.e.grab = 1; IN.d.grab = 1; break;
     case 'roar': IN.e.roar = 1; break;
@@ -220,6 +234,7 @@ function actOff(a, dev) {
   switch (a) {
     case 'crouch': if (dev != 'pad') crUp(); break;
     case 'use': useUp(); break;
+    case 'flare': beltUp(); break;
     case 'aim': aimUp(); break;
     case 'act': actUp(); break;
     case 'ask': actUp('ask'); break;
@@ -232,6 +247,7 @@ const MMAP = {off: false};
 /* every frame, in menus too (86 padPoll) */
 function bindTick(dt) {
   aimGuard();   // aiming never outlives what it was started with (47b)
+  beltTick();   // the row of things on the belt (86d)
   keyLook(dt);  // turning with keys or buttons (97e)
   for (const a in IN.hp) { const [h, t, tok] = IN.hp[a]; if (performance.now() - t > HOLD_OF[h][1]) { delete IN.hp[a]; actOn(h, DEV, tok) } }
 }
@@ -243,6 +259,7 @@ addEventListener('keydown', e => {
   /* (in a night no key is the browser's: Ctrl with a walking key would close the page) */
   if (night && (/Space|Tab|Arrow|Slash|Quote/.test(e.code) || e.ctrlKey || ACTS.some(A => bindHas('kb', A.id, e.code) && /^(F\d|Alt|Context|Backspace|Enter|Page|Home|End)/.test(e.code)))) e.preventDefault();
   if (e.repeat || !night && (e.ctrlKey || e.metaKey || e.altKey)) return;
+  if (night && beltDigit(e.code)) return;
   if (night) audioInit(); bindTok('kb', e.code, 1);
 });
 addEventListener('keyup', e => bindTok('kb', e.code, 0));
@@ -254,6 +271,7 @@ let wheelT = 0;
 addEventListener('wheel', e => {
   if (!playing() || navUi() || abs(e.deltaY) < 1 || capt) return;
   const t = e.deltaY < 0 ? 'WU' : 'WD';
+  if (BLT.open) { const now = performance.now(); if (now - wheelT > 90) { wheelT = now; beltStep(t == 'WU' ? -1 : 1) } return }
   /* watching others: as far as you turn it */
   const z = watching() ? bindHas('kb', 'specIn', t) ? -1 : bindHas('kb', 'specOut', t) ? 1 : 0 : 0; if (z) { orbZoom(exp(z * min(120, abs(e.deltaY)) * .0016)); return }
   /* one step per turn: a trackpad sends a stream of small ones */

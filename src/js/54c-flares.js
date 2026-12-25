@@ -21,10 +21,10 @@ const inHand = e => e.fh || e.tool;
 /* something in the hand that is brought up to the eye to aim (with the flare gun empty too: it only clicks) */
 const gunUp = e => { const t = inHand(e); return !!t && (t.k == 'flaregun' || GUNS[t.k] && t.ammo > 0) };
 const fgHas = e => !e.mon && !!e.pk && e.pk.fg != null, fgN = e => fgHas(e) ? e.pk.fg | 0 : 0, hfN = e => e.pk && !e.mon ? e.pk.hf | 0 : 0;
-/* What everybody starts with (setup: "A flare gun and a flare for everybody", on unless the host says no; setups from
-   before it was there have it too) */
+/* What somebody starts with: only what they picked to have on their belt (their look's bo, 39e-wear-rules). (opt.fg is from
+   when everybody had both: it still says that flares and flare shells lie in the woods, 39c-loot) */
 const fgOn = o => !(o && o.fg === false);
-function flareKit(e, o) { e.fh = null; if (e.mon || !e.pk) return; if (fgOn(o)) { e.pk.fg = FLG.n; e.pk.hf = HFL.n } else { delete e.pk.fg; e.pk.hf = 0 } }
+function flareKit(e) { e.fh = null; if (e.mon || !e.pk) return; const bo = (e.ap || AP0).bo | 0; if (bo == 1) e.pk.fg = FLG.n; else delete e.pk.fg; e.pk.hf = bo == 2 ? HFL.max : 0 }
 
 /* ---------- in the hand ---------- */
 function fhAway(e) { if (!e.fh) return; e.fh = null; e.fgT = 0; refreshHold(e) }
@@ -34,14 +34,8 @@ function fhTake(e, it) {
   if (e.lt && arms(e) < 2) dropItem(e, 'lt');
   e.fh = it; e.fgT = 0; refreshHold(e);
 }
-const fhFree = e => arms(e) > 0 && !e.use && !e.act && !e.anim && (e.state == 'ok' || e.state == 'crawl');
-/* the two keys, and Drop while one of them is in the hand (40-sim miscKeys) */
-function flareKeys(e, I) {
-  if (e.mon) return;
-  if (I.g && e.fh) { I.g = 0; if (e.fh.k == 'flare') dropItem(e, 'fh'); else { fhAway(e); emit('snd', {n: 'cloth', p: e.pos}) } }
-  if (I.fk) { I.fk = 0; if (e.fh && e.fh.k == 'flaregun') { fhAway(e); emit('snd', {n: 'cloth', p: e.pos}) } else if (fgHas(e) && fhFree(e)) { fhTake(e, {k: 'flaregun'}); e.cd = max(e.cd, .25); emit('snd', {n: 'pick', p: e.pos}) } }
-  if (I.hk) { I.hk = 0; if (e.fh && e.fh.k == 'flare') { if (e.cd <= 0 && !e.anim && !e.use && !e.act) throwTool(e) } else if (hfN(e) > 0 && fhFree(e)) flareStrike(e) }
-}
+/* Drop while one of them is in the hand (40-sim miscKeys); taking them out and putting them away is Belt's: 39m-slots */
+function flareKeys(e, I) { if (e.mon || !I.g || !e.fh) return; I.g = 0; if (e.fh.k == 'flare') dropItem(e, 'fh'); else { fhAway(e); emit('snd', {n: 'cloth', p: e.pos}) } }
 function flareStrike(e) {
   e.pk.hf--; fhTake(e, {id: G.nid++, k: 'flare', fuel: HFL.T, lit: 1}); e.cd = max(e.cd, .45);
   emit('fstr', {id: e.id, p: [...e.pos]}); flareNews(e.pos, 'flare', 60);
@@ -155,9 +149,8 @@ function flareDazed(m, A, I) { if (!(A.dz > G.t)) return; I.atk = I.grab = I.ah 
 
 /* ---------- found in the woods ----------
    Shells go straight into the gun, hand flares into the pocket; one that is burning is picked up in the hand. */
-const flareFull = (e, it) => it.k == 'fshell' ? !fgHas(e) || fgN(e) >= FLG.max : it.lit ? false : !(it.fuel > 0) || hfN(e) >= HFL.max;
+const flareFull = e => !fgHas(e) || fgN(e) >= FLG.max;
 function flareTakes(e, it) {
-  if (it.k == 'flare') { if (it.lit) fhTake(e, it); else e.pk.hf = hfN(e) + 1; return true }
   const n = it.n ?? 1, t = min(n, FLG.max - fgN(e)); e.pk.fg = fgN(e) + t; if (t) emit('snd', {n: 'load', p: e.pos, id: e.id});
   if (n > t) { it.n = n - t; G.items.push(it); G.dirty.set(it.id, it) } return true;
 }
@@ -177,14 +170,20 @@ function flareItems(o) {
     }
   }
 }
+/* (the host, as a new night begins) Nobody has a flare gun for nothing, so some lie where the woods would have had only its shells: about one
+   place in three, and one for certain where there are any. Told to the guests like any thing that changed (G.dirty) */
+function flareLay(o) {
+  if (!fgOn(o) || (o && o.items || {}).flaregun === false) return; const S = G.items.filter(i => i.k == 'fshell').sort((a, b) => hsh(a.id, 5, 79) - hsh(b.id, 5, 79));
+  S.slice(0, ceil(S.length * .3)).forEach((i, n) => { i.k = 'flaregun'; i.ammo = 1 + n % 2; delete i.n; G.dirty.set(i.id, i) });
+}
 /* lying about (40-sim itemsStep): a minute, then out. Under water it burns on, with bubbles */
 function flareLies(it, dt) { if (it.k == 'flare' && it.lit) { it.fuel -= dt; if (it.fuel <= 0) { it.fuel = 0; it.lit = 0; emit('snd', {n: 'snuff', p: it.p, v: .7}); itemDirty(it) } } }
 
 /* ---------- the wire ----------
    A page from before the flares gets things it knows: a hand flare as a torch, a flare shell as shotgun shells, each with a
    mark by which a page of today turns it back (70-net itWire, putItem). */
-function flareOut(o) { if (o.k == 'flare') { o.k = 'torch'; o.hf = 1; o.fuel = ceil(o.fuel || 0) } else if (o.k == 'fshell') { o.k = 'shells'; o.fs = 1 } return o }
-function flareIn(v) { if (v && v.hf && v.k == 'torch') { v.k = 'flare'; delete v.hf } else if (v && v.fs && v.k == 'shells') { v.k = 'fshell'; delete v.fs } return v }
+function flareOut(o) { if (o.k == 'flaregun' && o.p) { o.k = 'revolver'; o.fg = 1 } else if (o.k == 'flare') { o.k = 'torch'; o.hf = 1; o.fuel = ceil(o.fuel || 0) } else if (o.k == 'fshell') { o.k = 'shells'; o.fs = 1 } return o }
+function flareIn(v) { if (v && v.fg && v.k == 'revolver') { v.k = 'flaregun'; delete v.fg } else if (v && v.hf && v.k == 'torch') { v.k = 'flare'; delete v.hf } else if (v && v.fs && v.k == 'shells') { v.k = 'fshell'; delete v.fs } return v }
 const flarePack = () => skyFlares().map(f => [f.u, f.id, f.t, f.w, f.end, f.S]);
 function flareUnpack(L) { skyFlares().length = 0; if (Array.isArray(L)) for (const a of L) if (Array.isArray(a) && Array.isArray(a[5]) && a[5].length) skyFlares().push({u: a[0], id: a[1], t: a[2], w: a[3] || [0, 0], end: a[4] || 0, S: a[5], nb: 5, roof: 0}) }
 /* the events: one shot, one turning somewhere, one struck (85 fxHook). Your own come at once, a moment before the clock of
@@ -312,15 +311,6 @@ function flareSound(cam) {
   for (const f of skyFlares()) if (f.S[f.S.length - 1][0] == 2 && flareLum(f, G.t) > .1) { const p = flareAt(f, G.t), d = dist(p, cam); if (d < bd) { bd = d; b = p } }
   if (b) { FLS.snd = T0 + 1.15; sfx('fburn', b, .5) }
 }
-/* in its holster at the hip, and the flares stuck in the belt beside it (85 heldProps) */
-function flareBelt(e, P, props) {
-  if (e.mon || !e.pk || !P.pel || e === CAMV.hide) return;
-  if (e.ap && (e.ap.ol == 1 || e.ap.ol == 6)) return;   // under a poncho or a cloak: out of sight, not poking through it
-  const f = norm([P.fw[0], 0, P.fw[2]]), r = norm(cross([0, 1, 0], f)), w = (e.ap && e.ap.h || 1) * .17;
-  if (fgHas(e)) { const g = norm([f[0] * .10, -1, f[2] * .10]), p = add(P.pel, add(mul(r, -w - .012), add(mul(f, .03), [0, -.02, 0]))), q = dirQ(g, f), s = [.92, .92, .92]; props.push({m: 'fholster', p, q, s, ts: 1}); if (!(e.fh && e.fh.k == 'flaregun')) { props.push({m: 'flaregun', p, q, s, ts: 1}); if (fgN(e)) props.push({m: 'fgs' + min(3, fgN(e)), p, q, s, ts: 1}) } }
-  for (let i = 0; i < min(3, hfN(e)); i++) props.push({m: 'flare', p: add(P.pel, add(mul(r, w * .8 - i * .036), add(mul(f, -.092 - .006 * i), [0, .02, 0]))), q: dirQ(norm([r[0] * .12, 1, r[2] * .12])), s: [.9, .9, .9], ts: 1});
-}
-
 /* ---------- the models ----------
    A break-open signal pistol, along z like the revolver: a short fat barrel of orange plastic with a dark ring at the mouth, a
    worn steel frame with its latch and hammer, a trigger in its guard and a ribbed dark grip. The hand flare: a stick of red

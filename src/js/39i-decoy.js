@@ -1,5 +1,5 @@
 /* ===== The heat decoy (docs/work/gear-rules.md): work to set up, then a tall warm thing standing there =====
-   Carried folded in one hand. Holding Use puts it on the ground and sets it up: three legs out, then the foil column is
+   Carried folded on the belt (39m-slots) and taken in one hand for it. Holding Use puts it on the ground and sets it up: three legs out, then the foil column is
    pulled up out of its foot, fold by fold, and capped. Plain, and no likeness of a person (owner message 287): what looks
    for warmth is taken in, not what looks. It takes DECOY_SET seconds of quick hands (never under five), crouched over it. Let go and it stays as far as it got for a moment, then folds itself up again; anyone can carry on where it
    is. Once up it warms, stands there as warm as a person for DECOY_T seconds, cools, and stays standing, cold, for the
@@ -22,7 +22,7 @@ function decoySpot(e) { const a = (e.look ?? e.yaw) - .62, x = e.pos[0] + sin(a)
 /* the first moment of holding Use: out of the hand and onto the ground (40-sim useStep) */
 function decoyBegin(e, it) {
   if (it === e.tool) {
-    const p = decoySpot(e); e.tool = null; refreshHold(e);
+    const p = decoySpot(e); e.tool = null; delete it.o; refreshHold(e);
     Object.assign(it, {p, yaw: e.yaw + PI, fly: 0, lean: 0, q: null, stuck: 0, d: [0, 1, 0], set: .01, wk: G.t});
     if (!G.items.includes(it)) G.items.push(it);
     itemDirty(it); emit('snd', {n: 'cloth', p: it.p});
@@ -46,11 +46,13 @@ function decoyFold(dt) {
 /* an AI person with one in hand: it is work for a quiet moment. Set up when the creature is known to be about but not
    close, away from where they mean to be; dropped at once when it comes. True: they are busy with it */
 function aiDecoy(e, I, A, th, age, td) {
-  const mine = e.tool && e.tool.k == 'decoy', half = !mine && e.use && e.use.k == 'setup';
-  if (!mine && !half) return false;
+  const mine = e.tool && e.tool.k == 'decoy', belt = !mine && hipAt(e, 'decoy') >= 0, half = !mine && e.use && e.use.k == 'setup';
+  if (!mine && !half && !belt) return false;
   if (e.state != 'ok' || !e.ground || e.act || A.hide > 0 || bleeding(e)) return false;
   const near = th && age < 6 ? td : 99;
   if (near < (half ? 14 : 26) || !half && !(th && age < 40) && !(A.dcy > 0 && G.t > A.dcy)) { if (!A.dcy) A.dcy = G.t + 50 + r01() * 120; return false }
+  /* off the belt with it first (39m-slots) */
+  if (!half && belt) { if (!slotStart(e, beltCode('decoy'))) return false; I.mx = I.mz = 0; A.why = 'decoy'; return true }
   const x = interact(e); if (!x || x.a != 'setup') return false;
   I.use = 1; I.mx = I.mz = 0; I.run = I.crouch = 0; A.why = 'decoy'; return true;
 }

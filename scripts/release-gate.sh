@@ -11,7 +11,7 @@
 # side by side: NODE_JOBS tests without a browser, WEB_JOBS with one; a browser waits until there is memory for it.
 cd "$(dirname "$0")/.." || exit 1
 NODE_JOBS=${NODE_JOBS:-3} WEB_JOBS=${WEB_JOBS:-2} WEB_MB=${WEB_MB:-3000}
-MUST="test-radar test-public-clock test-shot-parts test-bench test-new-life test-corner-words test-no-dodge test-fill-late test-chat-empty test-tag-kneel test-stance-self test-pad-stance test-net-names test-cut-still test-end-touch test-server test-net-server test-server-modes test-social test-profiles test-filter test-chat-server test-host-silent-server
+MUST="test-slots test-radar test-public-clock test-shot-parts test-bench test-new-life test-corner-words test-no-dodge test-fill-late test-chat-empty test-tag-kneel test-stance-self test-pad-stance test-net-names test-cut-still test-end-touch test-server test-net-server test-server-modes test-social test-profiles test-filter test-chat-server test-host-silent-server
  test-leave-server test-store-kinds test-shaders-node test-fenced test-end-fenced test-gl-leaks test-gear test-jump-tired test-end-camera test-mon-tree-leap test-hunt-follow test-weather-plan test-monster-life test-ach-node test-eyes test-pops test-carry test-rifle-clear test-arms test-own-hands test-bonk test-indoors test-car test-tent test-lying test-sticks test-binds-node test-wake-rule test-monster-count
  test-gear-use test-belt-gun test-worn-pairs test-pad-guns test-slopes test-trip test-cuffs test-thing-pics test-body-stats test-flare-gun test-loot test-reach test-bodies-struck test-over-bodies test-dressed test-tags test-crawl-floor test-at-person
  test-gear-use test-belt-gun test-worn-pairs test-pad-guns test-slopes test-cuffs test-thing-pics test-body-stats test-flare-gun test-loot test-reach test-bodies-struck test-over-bodies test-dressed test-tags test-crawl-floor test-at-person
@@ -45,7 +45,7 @@ step 600 build node scripts/build.mjs                       # also refuses dupli
 [ -f "$log/failed" ] && { echo "GATE FAILED"; exit 1; }
 [ -d server/node_modules ] || (cd server && npm ci -s >/dev/null 2>&1)
 for f in server social chat; do [ ! -f server/$f.js ] || node --check server/$f.js || { echo "  FAIL  server/$f.js does not parse"; touch "$log/failed"; }; done
-NODE="test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
+NODE="test-slots test-server test-net-server test-social test-profiles test-filter test-water-escape test-ai-sight test-monster-life test-ach-node test-chat-server test-voice-mask test-gl-leaks test-fenced test-store-kinds \
   test-end-fenced test-monster-walls test-server-modes test-host-silent-server test-gear test-gear-use test-belt-gun test-worn-pairs test-pad-guns test-slopes test-cuffs test-thing-pics test-show-stats test-body-stats test-body-sim test-wildlife test-wildlife-small test-wildlife-senses test-ai-rivers test-ai-logs \
   test-outfit-fit test-leave-server test-leave-node test-leave-lie test-death-lie test-settle test-water test-banks test-climb-crooked test-edge test-edge-fall test-edge-ai test-edge-cam test-eyes test-gaps test-crossings \
   test-log-cam test-weather test-darkness test-own-hands test-end-night test-shaders-node test-mode-rules test-wake-rule test-monster-count test-public-clock test-amounts test-loot test-tags test-tag-look test-names test-at-person test-crawl-floor test-roof test-low-turn test-over test-far-signs test-bodies-struck test-over-bodies"

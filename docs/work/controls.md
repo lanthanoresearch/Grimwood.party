@@ -73,8 +73,10 @@ resets, and separate touch layouts for upright and sideways with a first editor.
   What a player changed is in `S.kb` / `S.pb`; everything else follows the layout. `S.keys` keeps the first key of each action.
 - Two actions clash only if both can be wanted at once (a person, the monster, watching others). A taken input asks: trade
   places, or both. On purpose, Cancel shares the pressed right stick with the monster's Roar, and some share one input tapped and held (`HOLD_OF`): goggles
-  switched or taken off, on a controller also the view or the flare gun, and your light put down or a flare struck.
-- Older settings (`S.keys`, `S.vc.key`, `S.vc.ckey`, `S.padk`) are moved over once (`bindMove`, marked by `S.bv`).
+  switched or taken off, on a controller also the torch or the view, and Back or your light put down.
+- Belt and Back (slots.md): Belt is the action `flare` in what people have saved (their flare key became it), Back is `sback`. Held, Belt
+  shows the things on the belt (86d-belt-pick.js); the numbers 1 to 5 take one at any time unless one of them is bound to something.
+- Older settings (`S.keys`, `S.vc.key`, `S.vc.ckey`, `S.padk`) are moved over once (`bindMove`, marked by `S.bv`; 2 since Belt and Back, which keep off every key somebody had picked).
 - Jobs: one control often does several things. `JOBS` in 80b-jobs.js is the whole list; any job can get a control of its own
   (`S.sep`). Jobs of Pick up are decided by the host, so the input says which it may do (`I.jm`).
 - Aiming always ends: Run, Cancel, letting go, a hit, a grab, a change of what you hold, a menu, the window left, a controller

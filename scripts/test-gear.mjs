@@ -57,9 +57,9 @@ const kit = J(`(()=>{const h=G.me,o=[];h.ap=cleanAp({...h.ap,st:5});giveStartKit
 check(kit[0] == 'revolver' && kit[1] === 0, 'a starting revolver is empty');
 check(kit[2] == null && kit[3] == 'torch', '"No guns" gives a torch instead');
 check(kit[4] == 'shotgun' && kit[5] === 0, 'a starting shotgun is empty');
-/* the other things you can start with: a heat decoy in hand, a tourniquet on the belt or a first-aid kit in a pouch */
-const kit2 = J(`(()=>{const h=G.me,o=[];h.ap=cleanAp({...h.ap,st:7,so:1});giveStartKit(h,{});o.push(h.tool&&h.tool.k,h.pk.tq,h.pk.med);h.ap=cleanAp({...h.ap,bp:1});giveStartKit(h,{});o.push(h.pk.tq,h.pk.med);giveStartKit(h,{kit:3});o.push(h.tool?h.tool.k:null,h.pk.med,h.lt&&h.lt.k);h.ap=cleanAp({...h.ap,st:0,so:0,hp:0,bp:0});giveStartKit(h,{});return o})()`);
-check(kit2[0] == 'decoy' && kit2[1] == 1 && kit2[2] == 0, 'you can start with a heat decoy in hand and a tourniquet on the belt');
+/* the other things you can start with: a heat decoy or a tourniquet on the belt or a first-aid kit in a pouch */
+const kit2 = J(`(()=>{const h=G.me,o=[];h.ap=cleanAp({...h.ap,st:7,so:1});giveStartKit(h,{});o.push(h.tool?h.tool.k:beltList(h).join(),h.pk.tq,h.pk.med);h.ap=cleanAp({...h.ap,bp:1});giveStartKit(h,{});o.push(h.pk.tq,h.pk.med);giveStartKit(h,{kit:3});o.push(h.tool?h.tool.k:beltList(h).join()||null,h.pk.med,h.lt&&h.lt.k);h.ap=cleanAp({...h.ap,st:0,so:0,hp:0,bp:0});giveStartKit(h,{});return o})()`);
+check(kit2[0] == 'decoy' && kit2[1] == 1 && kit2[2] == 0, 'you can start with a heat decoy and a tourniquet on the belt');
 check(kit2[3] == 0 && kit2[4] == 1, '... or a first-aid kit in a pouch');
 check(kit2[5] == null && kit2[6] == 0 && kit2[7] == 'torch', 'Power items off: the decoy and the first-aid kit stay at home');
 /* both picks of every kind are kept, and the host's setting says which of the two you bring: with power items, without */
@@ -107,17 +107,17 @@ check(Math.abs(rest.a - rest.mx * .6) < .01, 'above 40% nothing comes back on it
 check(rest.b > rest.a + rest.mx * .1, 'resting (sitting) brings life back above that');
 
 /* --- 6b. the belt's tourniquet and the shotgun on your back --- */
-const car = J(`(()=>{const h=G.me;h.pk={med:0,rv:0,sg:0,tq:0};h.back=null;h.lt=null;h.tool={id:9e5+5,k:'shotgun',ammo:2};refreshHold(h);
+const car = J(`(()=>{const h=G.me;h.pk={med:0,rv:0,sg:0,tq:0};h.back=h.wt=null;h.hip=[];h.lt=null;h.act=h.anim=h.use=null;h.dis=0;h.tool={id:9e5+5,k:'shotgun',ammo:2};refreshHold(h);
   const tq={id:9e5+6,k:'tq',p:[...h.pos]};G.items.push(tq);const ax={id:9e5+7,k:'axe',p:[...h.pos]};G.items.push(ax);takeItem(h,ax);const a1=[h.tool&&h.tool.k,h.back&&h.back.k];
   takeItem(h,tq);const a2=[h.tool&&h.tool.k,h.pk.tq];h.wound=[.7,0,0,0];h.life=maxLife(h)*.5;doUse(h,{a:'self'});const a3=[h.wound[0],h.pk.tq];
-  const sw=slingFor(h);slingSwap(h);return{a1,a2,a3,sw:sw&&sw.s,a4:[h.tool&&h.tool.k,h.back,kitOfEnt(h)]}})()`);
-check(car.a1[0] == 'axe' && car.a1[1] == 'shotgun', 'picking up an axe puts the shotgun over your back');
-check(car.a2[0] == 'axe' && car.a2[1] == 1, 'a tourniquet picked up with full hands goes on the belt');
+  backDo(h);return{a1,a2,a3,a4:[h.tool&&h.tool.k,h.back&&h.back.k,kitOfEnt(h)]}})()`);
+check(car.a1[0] == 'shotgun' && car.a1[1] == 'axe', 'picking up an axe with the shotgun in your hands puts the axe on your back');
+check(car.a2[0] == 'shotgun' && car.a2[1] == 1, 'a tourniquet picked up with full hands goes on the belt');
 check(car.a3[0] == 0 && car.a3[1] == 0, 'the belt tourniquet is used to stop the bleeding');
-check(car.sw && car.a4[0] == 'shotgun' && car.a4[1] == null, 'Use swaps the shotgun from your back into your hands');
+check(car.a4[0] == 'axe' && car.a4[1] == 'shotgun', 'Back swaps the two');
 
 /* --- 7. the heat decoy pulls the AI monster in --- */
-const dc = J(`(()=>{const h=G.me,m=monsters()[0];h.tool={id:9e5+2,k:'decoy'};refreshHold(h);h.yaw=0;h.wound=[0,0,0,0];h.seat=h.act=h.use=null;h.usedE=0;h.ground=true;h.wL=null;setState(h,'ok');G.items=G.items.filter(i=>dist2(i.p,h.pos)>4);for(let i=0;i<330&&(h.tool||h.use);i++){h.dis=0;G.t+=1/30;useStep(h,{...IDLE,use:1},1/30)}const it=G.items.find(i=>i.id==9e5+2);
+const dc = J(`(()=>{const h=G.me,m=monsters()[0];h.back=h.wt=null;h.hip=[];h.tool={id:9e5+2,k:'decoy',o:1};refreshHold(h);h.yaw=0;h.wound=[0,0,0,0];h.seat=h.act=h.use=null;h.usedE=0;h.ground=true;h.wL=null;setState(h,'ok');G.items=G.items.filter(i=>dist2(i.p,h.pos)>4);for(let i=0;i<330&&(h.tool||h.use);i++){h.dis=0;G.t+=1/30;useStep(h,{...IDLE,use:1},1/30)}const it=G.items.find(i=>i.id==9e5+2);
   G.t+=6;it.on=G.t-6;/* the person walks well away, out of sight; the monster is 30 m from the decoy with its heat sight on */
   h.pos=[it.p[0]+120,0,it.p[2]+120];h.pos[1]=terrainH(h.pos[0],h.pos[2]);
   m.pos=[it.p[0],0,it.p[2]-30];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.look=0;m.yaw=0;m.ai=mkMonAI(0);m.ai.rest=0;m.pow=1;
@@ -138,7 +138,7 @@ check(world[0].rounds + world[0].shells == 0 && world[0].gun == 0, 'Ammunition: 
 check(world[1].rounds > 0 && world[1].shells > 0 && world[1].med > 0, 'Normal puts rounds, shells and first-aid kits in the woods');
 check(world[2].rounds + world[2].shells > world[1].rounds + world[1].shells, 'Plenty puts more');
 /* a box that does not fit whole: what is over stays where it lies, not one round more or less */
-const over = J(`(()=>{const h=G.me,p=pkOf(h),was=p.sg,tool=h.tool,back=h.back,I=G.items;h.tool=h.back=null;p.sg=0;const it={id:G.nid++,k:'shells',n:8,p:[...h.pos]};G.items=[...I,it];takeItem(h,it);
+const over = J(`(()=>{const h=G.me,p=pkOf(h),was=p.sg,tool=h.tool,back=h.back,I=G.items;h.tool=h.back=h.wt=null;h.hip=[];p.sg=0;const it={id:G.nid++,k:'shells',n:8,p:[...h.pos]};G.items=[...I,it];takeItem(h,it);
   const r={got:p.sg,left:G.items.includes(it)?it.n:0,full:beltFull(h,it)};
   /* with the gun in hand, the shells go straight into it */
   p.sg=0;h.tool={id:G.nid++,k:'shotgun',ammo:1};takeItem(h,it);r.gun=h.tool.ammo;r.pouch=p.sg;r.sent=G.dirty.get(it.id)===it;r.rest=G.items.includes(it)?it.n:0;h.tool=tool;h.back=back;G.items=I;p.sg=was;return r})()`);

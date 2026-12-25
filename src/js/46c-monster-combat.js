@@ -244,6 +244,7 @@ function swipeStep(m, a) {
     const dir = norm(add(mul(tan, .8), mul(rad, .55)));
     const P = H.rig && H.rig.w, at = P && P.che ? [...P.che] : add(H.pos, [0, 1.25, 0]);
     if (H.helm && full && random() < .25) { dropItem(H, 'helm', [dir[0] * 4, 3.5, dir[2] * 4]); emit('snd', {n: 'clang', p: H.pos}) }
+    if (full) slotTorn(H, dir);   // (what hangs on the back or the belt: 39m-slots)
     monHitH(m, H, dmg, dir, lerp(.5, a.v == 3 ? 1.35 : 1.0, (k - MC.rakeK) / (1 - MC.rakeK)), a.v == 3 ? 'backhand' : 'claw', at);
     if (alive(H) && full && a.v == 3 && random() < .2) breakLimb(H, random() < .5 ? 0 : 1);
   }

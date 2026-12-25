@@ -10,7 +10,7 @@
    Lengths are in pixels from the top left; a left-handed layout is the same one, mirrored. */
 const TL_MIN = 44, TL_GAP = 7;
 /* the calm ones: they may go behind the More button (never what you need at once: attack, aim, run, jump, crouch, take) */
-const TL_CALM = {gog: 'Goggles on or off', sight: 'Monster: night sight', view: 'First or third person', torch: 'Torch higher or lower', light: 'Light', drop: 'Drop', flare: 'Flare gun', hflare: 'Strike a flare', phone: 'Chat', mic: 'Mute your microphone'};
+const TL_CALM = {gog: 'Goggles on or off', sight: 'Monster: night sight', view: 'First or third person', torch: 'Torch higher or lower', light: 'Light', drop: 'Drop', flare: 'Belt', sback: 'Back', phone: 'Chat', mic: 'Mute your microphone'};
 const tlHit = (a, b, g = 0) => a[0] < b[2] + g && a[2] > b[0] - g && a[1] < b[3] + g && a[3] > b[1] - g;
 /* the free spot for a w by h box nearest to (x, y), inside B, clear of every box in T; null when there is none. pen: what a
    spot costs besides its distance */
@@ -39,7 +39,7 @@ function tlPlace(o) {
   /* the thumb that walks; and the middle, where the dot is */
   const wx = o.fixed ? max(W * .34, L + 158) : up ? W * .36 : W * .4;
   T.push([0, H * (up ? .6 : .34), wx, H]); T.push([W / 2 - 30, H / 2 - 30, W / 2 + 30, H / 2 + 30]);
-  const main = ['use', 'act', 'jump', 'run', 'crouch', ...(mon ? ['sight', 'throw'] : ['torch']), 'more', 'gog', 'mview', 'flare', 'throw', 'drop', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'hflare'];
+  const main = ['use', 'act', 'jump', 'run', 'crouch', ...(mon ? ['sight', 'throw'] : ['torch']), 'more', 'gog', 'mview', 'flare', 'sback', 'throw', 'drop', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map'];
   const own = o.ids.filter(i => o.pos[i]), ids = [...main.filter(i => own.includes(i)), ...main.filter((i, k) => o.ids.includes(i) && !own.includes(i) && main.indexOf(i) == k)];
   /* last: a small screen with nearly every button on. Their own sizes and "near enough" do not count any more, and the
      thumb that walks has a little less room, so that every button is there */
@@ -80,7 +80,7 @@ function grpOf(mon) { const g = S.grp; return g && g.on ? (g.ids || []).filter(i
 const grpFits = (i, mon) => ageMinor() && /^(phone|mic)$/.test(i) ? false : i == 'phone' ? !mon : i == 'mic' ? !mon && vcs('mode') == 'open' : i == 'sight' ? mon && monSightOn() : i == 'view' ? true : i == 'drop' ? !mon : !mon;
 /* the buttons this side has. all: the ones that come and go too (goggles), so that nothing jumps when they do */
 function tBtns(mon, all) {
-  const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn() ? ['sight'] : []) : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : []), ...(all || flareBtn() ? ['flare'] : [])]), ...(mon && S.x.view ? ['mview'] : []), ...['drop', 'throw', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'hflare'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? /^(drop|throw|roar|map)$/.test(k) : !/roar|map/.test(k)))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
+  const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn() ? ['sight'] : []) : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : []), 'flare', 'sback']), ...(mon && S.x.view ? ['mview'] : []), ...['drop', 'throw', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? /^(drop|throw|roar|map)$/.test(k) : !/roar|map/.test(k)))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
   return [...own.filter(k => !g.includes(k == 'mview' ? 'view' : k)), ...(g.length ? ['more'] : [])];
 }
 function tlNow(mon) { return tlPlace({...tlScreen(), mon, swap: S.swap, size: S.size, ids: tBtns(mon, 1), pos: tlPos(), fixed: S.stick == 'fixed'}) }
@@ -90,14 +90,14 @@ function place(x, id, L = TLAY.L) { const r = L.R[id]; if (!r) return; x.style.w
 /* ---------- a few calm buttons behind one ----------
    Off unless the player turns it on. A tap opens them round the button, each with its word; a tap on one does it and
    closes; a tap anywhere else, or four seconds, closes. */
-const GRPW = {gog: 'Goggles', sight: 'Sight', view: 'View', torch: 'Torch', light: 'Light', drop: 'Drop', flare: 'Flare gun', hflare: 'Flare', phone: 'Chat', mic: 'Mute'};
+const GRPW = {gog: 'Goggles', sight: 'Sight', view: 'View', torch: 'Torch', light: 'Light', drop: 'Drop', flare: 'Belt', sback: 'Back', phone: 'Chat', mic: 'Mute'};
 function grpDo(i) {
-  if (i == 'gog' || i == 'sight') IN.e.q = 1; else if (i == 'light') IN.e.f = 1; else if (i == 'drop') IN.e.g = 1; else if (i == 'flare') flarePick(0); else if (i == 'hflare') IN.e.hk = 1;
+  if (i == 'gog' || i == 'sight') IN.e.q = 1; else if (i == 'light') IN.e.f = 1; else if (i == 'drop') IN.e.g = 1; else if (i == 'flare') IN.e.sh = 1; else if (i == 'sback') IN.e.sb = 1;
   else if (i == 'view') { S.fp = !S.fp; saveAll() } else if (i == 'torch') torchNudge(1, 1);
   else if (i == 'phone') $('chT').onclick(); else if (i == 'mic') vPttDown();
 }
 /* what there is to do with it right now */
-const grpReady = (i, me) => i == 'gog' ? !!me.nvg : i == 'torch' ? !!(me.lt && me.lt.k == 'torch') : i == 'light' ? !!me.lt || !!me.nvg : i == 'drop' ? !!(me.tool || me.lt) : i == 'flare' ? flareBtn() : i == 'hflare' ? hfN(me) > 0 || !!me.fh && me.fh.k == 'flare' : i == 'phone' ? !chatWhy() && !!chatGame() : i == 'mic' ? VC.live : true;
+const grpReady = (i, me) => i == 'gog' ? !!me.nvg : i == 'torch' ? !!(me.lt && me.lt.k == 'torch') : i == 'light' ? !!me.lt || !!me.nvg : i == 'drop' ? !!(me.tool || me.lt) : i == 'flare' ? !!beltPlan(me) : i == 'sback' ? !!backPlan(me) : i == 'phone' ? !chatWhy() && !!chatGame() : i == 'mic' ? VC.live : true;
 function grpClose() { if (!TLAY.fly) return; clearTimeout(TLAY.t); TLAY.fly.remove(); TLAY.fly = null; TLAY.fr = null; if (TB.more) { TB.more.classList.remove('on'); TB.more.setAttribute('aria-expanded', 'false') } }
 /* where the shortcuts go round the button at r: free of everything on the screen */
 function grpSpots(r, n, T, B, up) {
@@ -117,7 +117,7 @@ function grpOpen() {
   const F = TLAY.fly = el('div', 'tfly'); F.setAttribute('role', 'menu'); TLAY.fr = q;
   ids.forEach((i, k) => {
     const x = el('button', 'tfb'), r = q[k], rdy = grpReady(i, me); x.setAttribute('role', 'menuitem'); x.setAttribute('aria-label', TL_CALM[i]); x.dataset.id = i;
-    x.innerHTML = svg({gog: 'goggles', sight: 'eye', view: 'view', torch: 'torchlv', light: 'flame', drop: 'drop', flare: 'signal', hflare: 'hflare', phone: 'chat', mic: VC.selfMute ? 'micx' : 'mic'}[i]) + (r[3] - r[1] > 50 ? '<span>' + (i == 'mic' && VC.selfMute ? 'Unmute' : GRPW[i]) + '</span>' : '');
+    x.innerHTML = svg({gog: 'goggles', sight: 'eye', view: 'view', torch: 'torchlv', light: 'flame', drop: 'drop', flare: 'belt', sback: 'sback', phone: 'chat', mic: VC.selfMute ? 'micx' : 'mic'}[i]) + (r[3] - r[1] > 50 ? '<span>' + (i == 'mic' && VC.selfMute ? 'Unmute' : GRPW[i]) + '</span>' : '');
     if (!rdy) x.classList.add('off');
     x.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2] - r[0]}px;height:${r[3] - r[1]}px`;
     x.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); x.classList.add('on') });
@@ -149,13 +149,14 @@ function hudUnpack() {
 }
 function hudPack(force) {
   if (!TOUCH || !TLAY.L || $('hud').hidden || G.phase != 'play') { if (HUDP.on) hudUnpack(); return }
-  let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + ' ';
+  let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + BLT.open + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + ' ';
   /* the row at the top right can fill up while words are already standing there */
   for (const i of ['pz', 'chT', 'vB']) s += $(i).offsetWidth + ',';
   for (const [id] of HUDT) { const e = $(id); if (hudSeen(e)) s += '|' + id + e.textContent + (id == 'mobj' || id == 'pr' ? e.querySelectorAll('[hidden]').length : '') }
   if (s == HUDP.s && !force) return; HUDP.s = s; HUDP.on = 1;
   const o = tlScreen(), L = TLAY.L, B = [o.sl + 8, o.st + 6, o.W - o.sr - 8, o.H - o.sb - 6], mid = [o.W / 2 - 24, o.H / 2 - 24, o.W / 2 + 24, o.H / 2 + 24], T = [];
   const box = e => { const r = e.getBoundingClientRect(); return r.width ? [r.left, r.top, r.right, r.bottom] : null }, put = e => { const r = e && !e.hidden && box(e); if (r) T.push(r) };
+  if (BLT.open && BLT.dev == 'touch') T.push(...BLT.R);
   put($('pz')); put($('chT')); put($('vB')); if (!$('map').hidden) { put($('map')); put($('mst')) }
   for (const k in TB) put(TB[k]); if (TLAY.fr) T.push(...TLAY.fr); if (S.stick == 'fixed' && S.vis) put($('stk')); T.push(mid);
   for (const [id, ax, hy] of HUDT) {
@@ -250,7 +251,7 @@ function drawTouchSet(p, sv) {
     togCtl('Show the thumb stick', S.vis, sv(v => { S.vis = v; buildTouch() }), 'The ring under your left thumb. It works the same when hidden.'),
     sldCtl('Button visibility', .25, 1, .05, S.op, sv(v => { S.op = v; buildTouch() }), null, 'Fainter buttons show more of the woods.')]); ctlBack(p, 'touch');
   p.append(setHead('Extra buttons'), x('drop', 'Drop'), x('throw', 'Throw'), x('light', 'Torch or flashlight'), x('bind', 'Tie off your wound'), x('view', 'First or third person'),
-    x('prone', 'Lie down or get up'), x('ask', 'Ask a teammate for a thing'), x('dropl', 'Drop your light'), x('hflare', 'Strike a flare'), x('roar', 'Monster: roar'), x('map', 'Monster: show or hide its map'));
+    x('prone', 'Lie down or get up'), x('ask', 'Ask a teammate for a thing'), x('dropl', 'Drop your light'), x('roar', 'Monster: roar'), x('map', 'Monster: show or hide its map'));
   const g = S.grp || {on: false, ids: []}, set = o => { S.grp = {...g, ...o}; saveAll(); buildTouch() };
   p.append(setHead('One button for several'), togCtl('More button', g.on, v => set({on: v, ids: g.ids.length ? g.ids : ['gog', 'view', 'drop', 'sight']}), 'Puts up to four calm buttons behind one. Tap it and they pop up round it. Attack, aim, run, jump and the like always stay out.'));
   if (g.on) for (const i in TL_CALM) if (!ageMinor() || !/^(phone|mic)$/.test(i)) p.append(togCtl(TL_CALM[i], g.ids.includes(i), v => {

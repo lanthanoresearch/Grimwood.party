@@ -35,3 +35,13 @@ One way of carrying for everybody: every device, AI people, guests. Where the ow
    clear outcome. Nothing is ever lost, doubled or stuck, also not through saving, leaving, coming back, another host.
 10. AI people follow the same rules, choose sensibly (the gun with rounds, the axe when it is empty), and never swap back and forth.
 11. Nothing of this stands on the screen as text; the pause screen lists what you carry, by place (238).
+
+## How it was built
+- Code: 39m-slots.js (the truth and every move), 39n-slot-looks.js (where things hang), 86d-belt-pick.js (the two buttons, the row to choose from, the pause list).
+  State: `e.tool`, `e.lt`, `e.back`, `e.hip[]`, `e.pk` (kits, tourniquets, the flare gun's shells, flares), `e.wt` (the main weapon while something else is out).
+- Defaults: keyboard R (Belt) and Y (Back), also the middle mouse button and the first side button; 1 to 5 take a belt thing straight. Controller: right and left on the cross; the
+  torch higher or lower went to up (tapped: the view, held: the torch), a light is put down by holding left. Touch: two buttons with the picture of what they would bring.
+- On the wire: `I.sb` (Back), `I.sh` (Belt: 1 for a press, else the number of a thing), `hp` and `wt` in a person's state. An older page's flare keys still work.
+- While a belt thing or a stone is in the hands the main weapon hangs on the back, crossed over what is there already.
+- A flashlight found with a free hand is lit in it at once (it goes to the belt when that hand is needed). There is no map to carry in the game yet, so none is on the belt.
+- Under a poncho or a long cloak the belt is not seen; the back is.

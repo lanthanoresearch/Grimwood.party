@@ -17,7 +17,6 @@ const JOBS = [
   {id: 'swing', of: 'use', own: 'oSwing', r: 'h', need: 1, s: 'Swing or bash', n: 'Swing or bash with what you hold', w: 'Every weapon, tool, stick and empty gun.'},
   {id: 'toss', of: 'use', own: 'oToss', r: 'h', s: 'Throw a rock or flare', n: 'Throw the rock or the burning flare you hold', w: 'Aim throws it too.'},
   {id: 'punch', of: 'use', own: 'oPunch', r: 'h', s: 'Punch', n: 'Punch, or jab with your torch or flashlight', w: 'With nothing else in your hands.'},
-  {id: 'tq', of: 'use', own: 'oTq', r: 'h', s: 'Use a tourniquet', n: 'Put on the tourniquet you hold', w: 'Hold it: on a bleeding friend beside you, or on yourself.'},
   {id: 'hlight', of: 'use', own: 'light', r: 'h', s: 'Light (hold)', n: 'Held down with only a light: flashlight on or off, torch out', w: 'Light does this at once.'},
   {id: 'claw', of: 'use', own: 'oClaw', r: 'm', need: 1, s: 'Claws', n: 'Strike with your claws', w: 'Again for a combo, hold to smash, at a gallop a barge, a stomp on someone on the ground.'},
   {id: 'club', of: 'use', own: 'oClub', r: 'm', s: 'Club', n: 'Club with what you hold', w: 'With anything in your fist.'},
@@ -45,8 +44,7 @@ const JOBS = [
   {id: 'over', of: 'act', own: 'oOver', r: 'h', s: 'Climb over', n: 'Climb over a fence', w: 'Running into one takes you over it too.'},
   {id: 'sit', of: 'act', own: 'oSit', r: 'h', s: 'Sit down', n: 'Sit down by a fire or on a bench', w: 'When nothing else is near.'},
   {id: 'tent', of: 'act', own: 'oTent', r: 'h', s: 'Put up a tent', n: 'Put a fallen tent back up', w: 'Hold it beside one.'},
-  {id: 'decoy', of: 'act', own: 'oDecoy', r: 'h', s: 'Set up a decoy', n: 'Set up a heat decoy', w: 'Hold it with one in your hands, or beside one that is half done.'},
-  {id: 'sling', of: 'act', own: 'oSling', r: 'h', s: 'Gun on your back', n: 'Take the shotgun off your back', w: 'Hold it when nothing else is near.'},
+  {id: 'decoy', of: 'act', own: 'oDecoy', r: 'h', s: 'Set up a decoy', n: 'Set up a heat decoy', w: 'Hold it with one off your belt in your hands, or beside one that is half done.'},
   {id: 'push', of: 'act', own: 'oPush', r: 'a', s: 'Push a dead tree', n: 'Push a dead tree over', w: 'Hold it with both hands on the trunk.'},
   {id: 'self', of: 'act', own: 'bind', r: 'h', need: 1, s: 'Tie your wound (hold)', n: 'Held with nothing near: tie off your own wound', w: 'Tie off your wound does this at once.'},
   {id: 'tapdrop', of: 'act', own: 'drop', r: 'a', dev: ['pad'], s: 'Put it down (tap)', n: 'Tapped with nothing near: put down what you hold', w: 'Drop does this at once.'},
@@ -68,6 +66,9 @@ const JOBS = [
   /* Light */
   {id: 'flash', of: 'light', own: 'oFlash', r: 'h', s: 'Flashlight', n: 'Flashlight on or off', w: ''},
   {id: 'snuff', of: 'light', own: 'oSnuff', r: 'h', s: 'Put a torch out', n: 'Put your torch out', w: 'You need another flame to light it again.'},
+  /* Belt and Back (39m-slots, 86d-belt-pick). Belt is the action 'flare' in what people have saved: their flare key became it */
+  {id: 'belt', of: 'flare', fix: 1, r: 'h', s: 'Take it off your belt', n: 'Take out what you used last, or put it away', w: 'Hold it to choose: the flare gun, flares, a decoy, a flashlight, a handgun or a knife.'},
+  {id: 'back', of: 'sback', fix: 1, r: 'h', s: 'Swap', n: 'Swap what you hold with what is on your back', w: 'With empty hands it comes into them; with nothing on your back, what you hold goes there.'},
   /* Goggles and helmet */
   {id: 'nvg', of: 'head', fix: 1, r: 'h', s: 'Take off goggles', n: 'Take off night goggles', w: 'Switching them on and off has a control of its own.'},
   {id: 'helm', of: 'head', own: 'oHelm', r: 'h', s: 'Take off a helmet', n: 'Take off a helmet', w: 'Once the goggles are off.'},
@@ -83,7 +84,7 @@ const jobsOf = (a, dev) => JOBS.filter(j => (!j.dev || j.dev.includes(dev)) && j
 const jobOwn = (j, dev) => !!j.own && dev != 'touch' && bindsOf(dev, j.own).some(Boolean);
 /* does the shared control do this job right now, on this device (the one in use if not said) */
 function jobHere(id, dev = DEV) {
-  const m = S.sep && S.sep[id]; if (!m || dev == 'touch') return true;
+  const m = S.sep && S.sep[id]; if (!m || !JOB[id] || dev == 'touch') return true;/* (a job of before that is no more: sling, tq) */
   return m != 2 && !jobOwn(JOB[id], dev);
 }
 /* the control that does a job, by name, for prompts */
@@ -95,7 +96,7 @@ const jobLbl = id => bindLbl(jobAct(id));
 const JBIT = {help: 1, flame: 2, take: 4, ask: 8, team: 16, sit: 32, branch: 64, climb: 128, finish: 256, tent: 512, sling: 1024, task: 2048, push: 4096, tag: 8192, over: 16384, decoy: 32768}, JALL = 65535;
 const jOk = (e, id) => e.jm == null || !!(e.jm & JBIT[id]);
 /* which job something interact() offers is */
-const JFOR = {treat: 'help', help: 'help', tag: 'tag', tell: 'tag', over: 'over', relight: 'flame', lightit: 'flame', kindle: 'flame', take: 'take', rock: 'take', mtake: 'take', mrock: 'take', mhurl: 'take', push: 'push', ask: 'ask', team: 'team', sit: 'sit', branch: 'branch', pitch: 'tent', setup: 'decoy', sling: 'sling', mode: 'task'};
+const JFOR = {treat: 'help', help: 'help', tag: 'tag', tell: 'tag', over: 'over', relight: 'flame', lightit: 'flame', kindle: 'flame', take: 'take', rock: 'take', mtake: 'take', mrock: 'take', mhurl: 'take', push: 'push', ask: 'ask', team: 'team', sit: 'sit', branch: 'branch', pitch: 'tent', setup: 'decoy', mode: 'task'};
 /* what the Pick up controls held down now may do together (IN.jd: 'act' and the jobs' own controls) */
 function jobMask(d = IN.jd) {
   if (!d || !d.size) return JALL;
@@ -113,7 +114,7 @@ const useJob = (e, K) => e.mon ? (e.state == 'hold' ? 'slam' : e.tool ? 'club' :
 function jobOn(id) {
   const e = G.me;
   switch (id) {
-    case 'fire': case 'swing': case 'toss': case 'punch': case 'tq': case 'claw': case 'club': case 'slam': IN.touchUse = 0; useDown(id); return true;
+    case 'fire': case 'swing': case 'toss': case 'punch': case 'claw': case 'club': case 'slam': IN.touchUse = 0; useDown(id); return true;
     case 'sight': case 'athrow': aimDown(id); return true;
     case 'getup': if (e && /down|crawl/.test(e.state)) { IN.e.jump = 1; IN.d.jump = 1 } return true;
     case 'letgo': if (e && e.state == 'tree') IN.d.letgo = 1; return true;

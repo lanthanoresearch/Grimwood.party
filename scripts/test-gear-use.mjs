@@ -8,11 +8,12 @@ const S = nodeSim({seed: 'USE', land: 1, ai: 0}), E = S.ev, J = S.json;
 /* one person on open ground, the monster far off and asleep; I: what they hold down for t seconds */
 E(`window.__set=o=>{const h=G.me,m=monsters()[0];let p=null;for(let i=0;i<400&&!p;i++){const a=i*2.4,r=20+i*.5,q=[Math.sin(a)*r,0,Math.cos(a)*r];q[1]=terrainH(q[0],q[2]);if(maskAt(q[0],q[2],2)<.2&&maskAt(q[0],q[2],0)<.2&&!collideHit(q))p=q}
  h.pos=p;h.vel=[0,0,0];h.ground=true;h.wound=[0,0,0,0];h.brk=[0,0,0,0];h.life=100;h.en=100;h.seat=null;h.sore=0;h.bal=0;h.tool=null;h.lt=null;h.nvg=h.helm=null;h.act=h.use=null;h.dis=0;h.usedE=0;h.stum=0;h.wL=null;h.ap=wornAp(cleanAp({...AP0,...o}));setState(h,'ok');m.pos=[p[0]+300,0,p[2]];m.ai=null;m.pow=0;return 0};
+/* one on the belt, taken out with Belt (39m-slots) */window.__dec=(h,id)=>{h.tool=null;h.hip=[{id,k:'decoy'}];__hold({},.5);__hold({sh:1},1/30);__hold({},.6);if(!h.tool||h.tool.k!='decoy')throw Error('no decoy in the hand')};
 window.collideHit=p=>{const q=collide([p[0],p[1],p[2]],.6);if(Math.hypot(q[0]-p[0],q[2]-p[2])>.01)return true;let near=0;solids(p[0],p[2],3,c=>{for(const r of c.rocks)if(Math.hypot(r.x-p[0],r.z-p[2])<2.5)near=1});for(const i of G.items)if(dist2(i.p,p)<4)near=1;treesNear(p[0],p[2],t=>{if(Math.hypot(t.x-p[0],t.z-p[2])<4)near=1});return!!near||structAt(p[0],p[2])};
 window.__hold=(I,t,f)=>{const h=G.me,n=Math.round(t*30);let k=0;for(let i=0;i<n;i++){k=i;simStep(1/30,{[h.id]:{...IDLE,yaw:h.look,...I}});if(f&&f(h))break}return(k+1)/30};0`);
 
 console.log('The heat decoy');
-const dc = o => J(`(()=>{__set(${JSON.stringify(o || {})});const h=G.me;h.tool={id:9e5,k:'decoy'};refreshHold(h);const pr=interact(h);const t=__hold({use:1},20,()=>{const i=G.items.find(i=>i.id==9e5);return i&&i.up});const it=G.items.find(i=>i.id==9e5);const r={say:pr&&pr.s,t,up:!!it.up,held:!!h.tool,h0:decoyHeat(it)};h.usedE=0;__hold({},6);r.h1=decoyHeat(it);r.take=(interact(h)||{}).it===it;G.t+=DECOY_T-10;r.h2=decoyHeat(it);G.t+=14;r.h3=decoyHeat(it);G.t+=60;r.h4=decoyHeat(it);r.up2=!!it.up;r.take2=(interact(h)||{}).it===it;G.items.splice(G.items.indexOf(it),1);return r})()`);
+const dc = o => J(`(()=>{__set(${JSON.stringify(o || {})});const h=G.me;__dec(h,9e5);const pr=interact(h);const t=__hold({use:1},20,()=>{const i=G.items.find(i=>i.id==9e5);return i&&i.up});const it=G.items.find(i=>i.id==9e5);const r={say:pr&&pr.s,t,up:!!it.up,held:!!h.tool||h.hip.length>0,h0:decoyHeat(it)};h.usedE=0;__hold({},6);r.h1=decoyHeat(it);r.take=(interact(h)||{}).it===it;G.t+=DECOY_T-10;r.h2=decoyHeat(it);G.t+=14;r.h3=decoyHeat(it);G.t+=60;r.h4=decoyHeat(it);r.up2=!!it.up;r.take2=(interact(h)||{}).it===it;G.items.splice(G.items.indexOf(it),1);return r})()`);
 const a = dc(), q = dc({wi: 1}), sl = dc({wi: -1, gl: 1});
 console.log(`  set up in ${a.t.toFixed(1)} s, sharp hands ${q.t.toFixed(1)} s, slow hands in gloves ${sl.t.toFixed(1)} s; warmth ${[a.h0, a.h1, a.h2, a.h3, a.h4].map(v => v.toFixed(2)).join(' ')}`);
 check(/Hold/.test(a.say || ''), 'the prompt says to hold');
@@ -21,9 +22,9 @@ check(sl.t > a.t && a.t > q.t, 'slow and gloved hands take longer');
 check(a.h0 < .05 && a.h1 > .9 && a.h2 > .9, 'then it warms, and stays warm for its time');
 check(a.h3 < .9 && a.h3 > .1 && a.h4 < .02 && a.up2, 'it cools over some seconds and goes on standing, cold');
 check(!a.take && !a.take2, 'nobody picks it up again once it stands');
-const lg = J(`(()=>{__set({});const h=G.me;h.tool={id:9e5+1,k:'decoy'};refreshHold(h);__hold({use:1},3);const it=G.items.find(i=>i.id==9e5+1),s=it.set,cr=h.use&&h.use.k;__hold({},2);const kept=it.set,x=interact(h);const t=__hold({use:1},20,()=>it.up);
- /* another one, left for good */G.items.splice(G.items.indexOf(it),1);h.usedE=0;h.tool={id:9e5+2,k:'decoy'};refreshHold(h);__hold({use:1},3);const i2=G.items.find(i=>i.id==9e5+2);__hold({},30);h.usedE=0;const y=interact(h),r={s,cr,kept,a:x&&x.a,say:x&&x.s,t,up:!!it.up,folded:i2.set==null,take:y&&y.a=='take'&&y.it===i2};
- /* and one lost to a blow */G.items.splice(G.items.indexOf(i2),1);h.tool={id:9e5+3,k:'decoy'};refreshHold(h);h.usedE=0;__hold({use:1},3);const i3=G.items.find(i=>i.id==9e5+3);cancelAct(h);__hold({},.2);r.hit=!i3.up&&i3.set>.3;G.items.splice(G.items.indexOf(i3),1);return r})()`);
+const lg = J(`(()=>{__set({});const h=G.me;__dec(h,9e5+1);__hold({use:1},3);const it=G.items.find(i=>i.id==9e5+1),s=it.set,cr=h.use&&h.use.k;__hold({},2);const kept=it.set,x=interact(h);const t=__hold({use:1},20,()=>it.up);
+ /* another one, left for good */G.items.splice(G.items.indexOf(it),1);h.usedE=0;__dec(h,9e5+2);__hold({use:1},3);const i2=G.items.find(i=>i.id==9e5+2);__hold({},30);h.usedE=0;const y=interact(h),r={s,cr,kept,a:x&&x.a,say:x&&x.s,t,up:!!it.up,folded:i2.set==null,take:y&&y.a=='take'&&y.it===i2};
+ /* and one lost to a blow */G.items.splice(G.items.indexOf(i2),1);__dec(h,9e5+3);h.usedE=0;__hold({use:1},3);const i3=G.items.find(i=>i.id==9e5+3);cancelAct(h);__hold({},.2);r.hit=!i3.up&&i3.set>.3;G.items.splice(G.items.indexOf(i3),1);return r})()`);
 check(lg.cr == 'setup' && lg.s > .3 && lg.s < .7 && lg.kept == lg.s, 'letting go keeps how far it was');
 check(lg.a == 'setup' && lg.up && lg.t < 5, 'holding Use again finishes it');
 check(lg.folded && lg.take, 'left alone it folds up and can be taken again');

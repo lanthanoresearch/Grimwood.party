@@ -148,3 +148,15 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
 - Pictures of things: `node scripts/bake-thing-pics.mjs` after any change to how a thing looks (assets/ui/things.webp).
 - Numbers of materials in 30-render: 33 corn, 34 dry stalks, 36 brass, 37 walnut, 38 army paint, 39 red enamel. A new one
   takes the next free number; two things sharing one is not an error anybody reports.
+
+## Hands, back and belt (owner messages 241, 242, 318 to 324; newest wins, slots.md has the rules)
+- What you carry has one place each: `39m-slots.js` is the only code that moves things between hands, back and belt; `39n-slot-looks.js`
+  draws them there. Hands: what is in use. Back: one long thing. Belt: five loops, one kind of thing to a loop.
+- On the belt are two kinds. To pull out whenever you like: revolver, flashlight, flare gun, knife, heat decoy, flares. For when somebody is
+  hurt: first-aid kits and tourniquets; they wait and are never among the things to pull out.
+- The heat decoy and the flare gun are belt things now, never the main weapon. A decoy is taken out with Belt and set up with Use, as before.
+- Two rifles are never carried: the better loaded one is traded for the one you have. Nothing is dropped unasked: the prompt says "Trade".
+- Nobody has a flare gun or flares for nothing. Those who did not pick one find them: some flare guns lie where the woods had only shells
+  (54c flareLay), as many as the Ammunition amount gives.
+- Tests: scripts/test-slots.mjs (every rule by name, then thousands of random moves), scripts/shots-slots.mjs (pictures, and how deep
+  anything goes into the body), scripts/play-slots.mjs (on the real page by touch, keys and controller).

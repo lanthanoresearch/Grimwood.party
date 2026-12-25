@@ -441,14 +441,6 @@ function phProp(e, props, P) {
   props.push({m: 'phone', p, q: m3q([...x, ...g, ...z]), s: [1.15, 1.15, 1.15], ts: 1});   // a touch large, to read at a distance
   e.phP = p;   // where its glow is (below)
 }
-/* both hands were full: the tool the phone took the place of hangs at the belt on that side, its head up at the hip and
-   the handle down the thigh; a handgun points down as in a holster; a rock goes in the pocket */
-function phBelt(e, i, P, props) {
-  const t = e.tool; if (!t || !P.pel || e.state != 'ok' || /rock|boulder/.test(t.k)) return;
-  const f = norm([P.fw[0], 0, P.fw[2]]), sd = i ? 1 : -1, r = [-f[2] * sd, 0, f[0] * sd], gun = t.k == 'revolver', w = (e.ap && e.ap.h || 1) * .19;
-  const g = norm(gun ? [f[0] * .12, -1, f[2] * .12] : add([0, 1, 0], add(mul(f, .22), mul(r, .1))));
-  props.push({m: t.k, p: add(P.pel, add(mul(r, w), gun ? mul(f, .02) : mul(g, -.5))), q: dirQ(g), ts: 1});
-}
 function phMesh() {
   const m = new Mesh();
   box(m, [0, 0, 0], [.024, .055, .0095], I3, 26);                // the graphite shell

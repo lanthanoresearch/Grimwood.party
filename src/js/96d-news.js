@@ -36,8 +36,8 @@ const NEWS = [
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
     'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
     'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',
-    'Everybody has a flare gun: three shots, very bright, high over the trees. The monster sees them too.',
-    'Everybody starts with a hand flare. It burns red for a minute: carry it, drop it or throw it.',
+    'A flare gun: three shots, very bright, high over the trees. The monster sees them too.',
+    'Hand flares burn red for a minute: carry one, drop it or throw it.',
     'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
     'Every building has something in it now, on tables, shelves, beds and floors. Set to A lot, houses are full of things and there is more out in the forest.',
     'Heat goggles, an old helmet, gloves and boots, and a heat decoy: three legs and a tall column of foil you pull up yourself.',
