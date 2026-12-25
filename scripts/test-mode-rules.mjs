@@ -32,10 +32,10 @@ night({mode: 'classic', last: 1}, 3); E(`{const L=hunters().filter(h=>h!==G.me);
 night({mode: 'classic', last: 1}); ok(E('modeLateOK()'), 'joining: open at the start'); kill(4); ok(!E('modeLateOK()'), '  closed once half of them are gone (' + E('lastLeft()') + ' left)');
 for(const n of [1,2,3,5]){night({mode:'classic',last:1},n);ok(E('hunters().length')==n&&E('modeLateOK()'),`joining: open at the start with ${n} hunted`)}
 night({mode:'classic',last:1},2);kill(1);ok(!E('modeLateOK()')||E('G.winner'),'  closed once one of two is gone');
-/* the public game is there to be jumped into: late in it somebody new takes over from a bot that is still up */
+/* the public game is there to be jumped into, till the clock is nearly up; whoever dies in it comes back (293) */
 night({mode: 'classic', last: 1}); E(`G.setup.pub={n:1,end:800};G.setup.pubT=1`); kill(E('hunters().length') - 3);
-ok(E('modeLateOK()&&lateBot()') && E(`(()=>{const h=G.ents.find(e=>e.id==botToFade());return !!h&&alive(h)&&h.ai&&!h.own})()`), 'the public game, ' + E('lastLeft()') + ' left: open, and a bot that is up makes way');
-E(`for(const h of hunters())if(alive(h)&&h!==G.me){h.ai=null;h.own='x'+h.id}0`); ok(!E('modeLateOK()'), '  no bot left up: closed, until the next one');
+ok(E('modeLateOK()') && E(`(()=>{const h=G.ents.find(e=>e.id==botToFade());return !!h&&h.ai&&!h.own})()`), 'the public game, ' + E('hunters().filter(alive).length') + ' up: open, and a bot makes way');
+E(`for(const h of hunters())if(alive(h)&&h!==G.me){h.ai=null;h.own='x'+h.id}0`); ok(E('modeLateOK()'), '  no bot left up: still open');
 E(`for(const h of hunters())if(h!==G.me)h.ai={};endGame('monster')`); ok(!/first light|dawn/i.test(E('riseLine(G.R)')), 'the monster wins a night without a dawn: ' + E('riseLine(G.R)'));
 ok(E(`(()=>{G.t=1200;const a=nightQ();G.t=0;return a})()`) == 1, 'an endless night grows as bold as a twenty-minute one');
 

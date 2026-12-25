@@ -351,13 +351,13 @@ function achEnd(N, me, R) {
     return;
   }
   if (R.w == 'people' && N.dmg) { achGet('t_mob'); if (opt.tough == 3) achGet('t_ridic') }
-  if (!p.ok || !M.length) return;   // (nothing was out there: nothing survived)
+  if (!lived(p) || !M.length) return;   // (nothing was out there: nothing survived)
   /* you saw the morning */
   achGet('s_1'); achCount('surv');
   const others = P.filter(x => x !== p);
   const L = others.filter(x => x.how != 'left');
   if (L.length >= 2 && L.every(x => !x.ok)) achGet('s_last');
-  if (P.length >= 3 && P.every(x => x.ok)) achGet('s_all');
+  if (P.length >= 3 && P.every(lived)) achGet('s_all');
   if (!N.lit) achGet('s_dark');
   if (!N.held) achGet('x_empty');
   if (N.low || p.lf < 30) achGet('s_thread');

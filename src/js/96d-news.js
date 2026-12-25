@@ -8,7 +8,6 @@
 const NEWS = [
   {id: '2026-12-24zg', date: '2026-12-24', title: 'Your controls, your way', items: [
     'On a controller, one button goes from standing to crouching to crawling and back up. One press, one step.',
-    'A worn stick that does not come back to its middle no longer walks you.',
     'Settings, Controls: put anything on any key, mouse button, wheel turn or controller button. Everything takes two. Keys you had changed before are still yours.',
     'Pick a key that is taken and the game asks: trade places, or use it for both. One arrow puts a row back, one button puts everything back.',
     'Mouse, controller and touch each have their own look speed now, with up and down, aiming, flip, and hold or tap for run, crouch and aim.',
@@ -65,6 +64,19 @@ const NEWS = [
     'The map after a night is simpler: the ways people went and an X where somebody died. No monster, nobody who lived, nothing to press. Pick a name in the list to light up their way.',
     'Your person looks as good on the main menu, the character screen and profiles as in the woods: no hands or legs through coats and cloaks, however you turn them.',
     'The page with more games looks like the other pages now.'
+  ]},
+  {id: '2026-12-24zo', date: '2026-12-24', title: 'Seen again', items: [
+    'The public game never keeps you dead: in every mode you are back after a few seconds, for as long as it goes on. You can come in almost until the end.',
+    'Two people who join at the same moment no longer share one body, where one of them moved the other.',
+    'Whoever left the public game can go straight back in.',
+    'On the monster\'s radar, circles that overlap are one shape with one outline. Somebody running inside it does not show until they come out.',
+    'The chat box is empty again as soon as you send or close it.',
+    'Water moves the way water does: small waves and rings round whoever walks or swims in it, instead of deep holes and waves taller than a house.',
+    'Playing with others, nobody turns invisible any more when they carry a gun on their back.',
+    'You no longer lie down by yourself after a jump or when the next night starts.',
+    'Coming back after you died, you no longer walk off by yourself, and a worn controller stick does not walk you.',
+    'Nobody freezes to death any more. The cold comes back with a real winter.',
+    'The map at the end of the night shows the ground again instead of black.'
   ]},
   {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
     'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',

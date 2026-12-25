@@ -5,7 +5,8 @@
    hour is one game: its night, then the sunrise and the results. No drawing and no page in here (Node tests use it). */
 const PUB_SLOT = 900, PUB_REST = 45,        // seconds: a game with its results, and how much of that is results
   PUB_MIN = 300,                            // nobody starts a game with less than this left of it: the next one starts
-  PUB_LATE = 100, PUB_LATE_N = 240;         // a night that is on takes nobody new in its last seconds (Survive the night: sooner)
+  PUB_LATE = 40,                            // a night that is on takes nobody new in its last seconds: the next one is there as soon
+  PUB_OUT = 120;                            // once somebody has got out, it goes on for so long, and then the next one begins
 const PUB_MODES = ['classic', 'hunt', 'reach', 'night', 'obj'];
 /* game n is a mode on a land: five modes in an order drawn anew every five games, each round on other lands, so that
    twenty-five games go by before a mode is on the same land again, and neither is ever the same twice running */
@@ -39,9 +40,23 @@ function pubStartAt(t, k) {
 const pubEndT = () => G.setup && G.setup.pub && +G.setup.pub.end || 0;
 const pubUp = () => { const e = pubEndT(); return e > 0 && G.t >= e };
 const pubLeft = () => max(0, pubEndT() - G.t);
-/* everyone really there is dead or out: half a minute later it is over, and the next one begins */
+/* Unlimited lives (owner messages 293, 294): whatever the mode, whoever dies in the public game comes back after a few
+   seconds somewhere else, as in the hunt, for as long as the game lasts. */
+const livesOn = () => !!modeOf().re || pubEndT() > 0, livesWait = () => modeOf().re || 9;
+const comingBack = h => livesOn() && !h.mon && !h.left && !h.out && (!alive(h) || !!h.kst);
+/* still in it: on their feet, or dead and coming back. Every mode's end asks this */
+const inIt = h => alive(h) && !h.kst || comingBack(h);
+/* how a night's result counts for somebody: only a night lived through on one life was survived */
+const lived = p => !!p && !!p.ok && !p.dn;
+/* somebody really there got out: nobody waits for the next game longer than two minutes (host) */
+function pubHurry(H) {
+  const D = G.md; if (!pubEndT() || D.hu || !H.some(h => h.own && h.out)) return;
+  D.hu = 1; if (pubLeft() <= PUB_OUT) return;
+  G.setup.pub.end = round(G.t + PUB_OUT); modeSend({e: 'hurry', end: G.setup.pub.end});
+}
+/* everyone really there is out: half a minute later it is over, and the next one begins */
 function pubDone(H) {
   const D = G.md, R = H.filter(h => h.own && !h.away);
-  if (!pubEndT() || !R.length || modeOf().re || R.some(h => alive(h) && !h.out && !h.kst)) { D.pd = 0; return false }
+  if (!pubEndT() || !R.length || modeOf().re || R.some(h => inIt(h) && !h.out)) { D.pd = 0; return false }
   D.pd = D.pd || G.t; return G.t - D.pd > 25;
 }

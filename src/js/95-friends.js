@@ -797,7 +797,7 @@ function acctStat(R) {
   const p = R.P.find(p => p.id == R.me), m = R.M.find(p => p.id == R.me);
   if (!p && !m) return;
   const q = p || m, map = R.opt && R.opt.map;
-  const d = {n: 1, s: p && p.ok && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: map != null ? +map : 1};
+  const d = {n: 1, s: lived(p) && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: map != null ? +map : 1};
   const Q = store.get('statq', []).filter(x => x && x.d); Q.push({d, id: ME.id || null, at: Date.now()});
   store.set('statq', Q.slice(-30));
   statFlush();
