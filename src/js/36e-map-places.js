@@ -52,28 +52,44 @@ const mapShows = e => mapOn(e) ? nightPlaces(e) : [];
    [x, y, w, h] where nothing may be written */
 function mapMark(c, k, x, y, u) {
   const pen = (P, w) => inkPen(c, P, w * u, 0, 0, x + P[0]), ring = (r, w) => { const P = []; for (let i = 0; i <= 18; i++) { const a = -2 + i / 18 * (TAU + .35), q = r * u * (1 + .03 * sin(a * 3 + x)); P.push(x + cos(a) * q, y + sin(a) * q) } inkPen(c, inkCurve(P, 3), w * u, 4 * u, 6 * u, 3) }, at = L => L.map((v, i) => (i & 1 ? y : x) + v * u);
-  if (k == 'task') ring(9.5, 1.9);
+  if (k == 'task') ring(8.6, 1.7);
   else if (k == 'drop') { for (const P of [[-7.5, -7.5, 7.5, -7.2], [7.5, -7.5, 7.2, 7.5], [7.5, 7.5, -7.5, 7.2], [-7.5, 7.5, -7.2, -7.5]]) pen(at(P), 1.9); pen(at([-4, -4, 4, 4]), 1.5); pen(at([4, -4, -4, 4]), 1.5) }
-  else if (k == 'out') { ring(9.5, 1.9); pen(at([-5, 0, 5.4, 0]), 1.9); pen(at([1, -4.2, 5.6, 0, 1, 4.2]), 1.9) }
+  else if (k == 'out') { ring(8.6, 1.7); pen(at([-5, 0, 5.4, 0]), 1.9); pen(at([1, -4.2, 5.6, 0, 1, 4.2]), 1.9) }
   else if (k == 'start') { pen(at([-3, 7, -3, -7.5]), 1.7); c.moveTo(...at([-3, -7.5])); c.lineTo(...at([6.5, -4.2])); c.lineTo(...at([-3, -1])); c.closePath() }
   else if (k == 'fire') { const P = inkCurve(at([0, 4, -3.4, 2, -3, -1.4, -.6, -3.4, -.4, -7, 2.6, -3.6, 3.6, -.2, 3, 2.6, 0, 4]), 4); pen(P, 1.3); pen(at([-4.4, 5.6, 4.4, 5]), 1.4) }
 }
-const MAP_R = {task: 10.5, out: 10.5, drop: 9.5, start: 8.5, fire: 7.5}, MAP_H = {task: 9.6, out: 9.6, drop: 9.6, start: 8.4, fire: 7};
+const MAP_R = {task: 9.5, out: 9.5, drop: 9.5, start: 8.5, fire: 7}, MAP_H = {task: 9, out: 9, drop: 9, start: 8.2, fire: 6.8};
 function mapPlaces(c, V, u, L, keep = []) {
-  const s = c.canvas.width / V.w, B = keep.map(b => [...b]), hit = b => b[0] < 12 * u || b[1] < 12 * u || b[0] + b[2] > c.canvas.width - 12 * u || b[1] + b[3] > c.canvas.height - 12 * u || B.some(q => b[0] < q[0] + q[2] && q[0] < b[0] + b[2] && b[1] < q[1] + q[3] && q[1] < b[1] + b[3]);
+  const n = c.canvas.width, s = n / V.w, B = keep.map(b => [...b]), e_ = 12 * u, over = (b, q) => b[0] < q[0] + q[2] && q[0] < b[0] + b[2] && b[1] < q[1] + q[3] && q[1] < b[1] + b[3], hit = b => b[0] < e_ || b[1] < e_ || b[0] + b[2] > n - e_ || b[1] + b[3] > n - e_ || B.some(q => over(b, q));
   /* tasks first: theirs is the place and the word that must be there */
   const o = ['task', 'out', 'drop', 'start', 'fire'], M = L.map(q => ({q, x: (q.p[0] - V.x0) * s, y: (q.p[2] - V.z0) * s, r: MAP_R[q.k] * u})).filter(m => isFinite(m.x + m.y)).sort((a, b) => o.indexOf(a.q.k) - o.indexOf(b.q.k)), out = [];
-  for (const m of M) { const small = m.q.k == 'fire', b = [m.x - m.r, m.y - m.r, 2 * m.r, 2 * m.r]; if (small && hit(b)) continue; B.push(b); out.push(m) }
-  c.save(); c.lineJoin = c.lineCap = 'round';
+  for (const m of M) { const b = [m.x - m.r, m.y - m.r, 2 * m.r, 2 * m.r]; if (m.q.k == 'fire' && hit(b)) continue; B.push(b); out.push(m) }
+  /* the words: right beside their sign where there is room, else further off with a line to it. No word on another, none on a sign, and no
+     line through a word. Who has the least room round them chooses first, what is
+     done last. If nothing is free, the line may go over a sign */
+  const W = [], room = m => out.filter(a => a.q.k != 'fire' && hypot(a.x - m.x, a.y - m.y) < 60 * u).length;
+  for (const m of [...out].sort((a, b) => (a.q.k == 'fire') - (b.q.k == 'fire') || a.q.done - b.q.done || room(b) - room(a))) {
+    const {q, x, y, r} = m, h = m.h = MAP_H[q.k] * u, w = m.w = inkWide(q.w, h); m.at = null; if (!q.w) continue;
+    for (const f of q.k == 'fire' ? [0] : [0, 10, 20, 32, 46, 62, 80, 100, 125, 150, -20, -46, -80, -125, -170]) {
+      const f_ = abs(f), no = f < 0 ? W : B;
+      for (let i = 0; i < 24 && !m.at; i++) {
+        const a = (i & 1 ? -1 : 1) * ((i + 1) >> 1) * PI / 12, C = cos(a), S_ = sin(a), d = r + (3 + f_) * u, X = x + C * d + (C - 1) / 2 * w, Y = y + S_ * d + (S_ - 1) / 2 * h, b = [X - 2 * u, Y - 2 * u, w + 4 * u, h + 4 * u]; if (hit(b)) continue;
+        /* the line to it, a little box at every few steps */
+        const T = [], x1 = clamp(x, X, X + w), y1 = clamp(y, Y - u, Y + h + u), l = hypot(x1 - x, y1 - y) || 1; if (f) for (let t = r; t < l; t += 2.5 * u) T.push([x + (x1 - x) / l * t - u, y + (y1 - y) / l * t - u, 2 * u, 2 * u]);
+        if (T.some(t => no.some(k => !(x > k[0] && x < k[0] + k[2] && y > k[1] && y < k[1] + k[3]) && over(t, k)))) continue;
+        m.at = [X, Y]; if (f) m.li = [x + (x1 - x) / l * r, y + (y1 - y) / l * r, x1, y1]; B.push(b, ...T); W.push(b);
+      }
+      if (m.at) break;
+    }
+  }
+  /* clean paper round all of it first, then the ink, so that no sign wipes out part of the next */
+  c.save(); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = PAPER; c.fillStyle = INK;
+  const go = m => { const {q, x, y} = m; c.beginPath(); mapMark(c, q.k, x, y, u); if (m.at) inkWrite(c, q.w, m.at[0], m.at[1], m.h, 1.3 * u, x | 0); if (m.li) inkPen(c, m.li, u) };
+  c.lineWidth = 3.4 * u; c.globalAlpha = .9; for (const m of out) { go(m); c.stroke() } c.globalAlpha = 1;
   for (const m of out) {
-    const {q, x, y, r} = m, h = MAP_H[q.k] * u, w = inkWide(q.w, h), must = q.k != 'fire', g = 3 * u; let at = null;
-    if (q.w) for (const f of must ? [0, 14, 30, 50, 75, 105, 140] : [0]) { const d = r + g + f * u, t = d * .72;
-      for (const [a, b] of [[x + d, y - h / 2], [x - d - w, y - h / 2], [x - w / 2, y + d], [x - w / 2, y - d - h], [x + t, y + t], [x - t - w, y + t], [x + t, y - t - h], [x - t - w, y - t - h]]) if (!hit([a - 2 * u, b - 2 * u, w + 4 * u, h + 4 * u])) { at = [a, b, f]; break } if (at) break }
-    if (at) B.push([at[0] - 2 * u, at[1] - 2 * u, w + 4 * u, h + 4 * u]);
-    const go = () => { c.beginPath(); mapMark(c, q.k, x, y, u); if (at) { inkWrite(c, q.w, at[0], at[1], h, 1.35 * u, x | 0); if (at[2]) { const a = clamp(x, at[0], at[0] + w), b = clamp(y, at[1] - u, at[1] + h + u), l = hypot(a - x, b - y) || 1; inkPen(c, [x + (a - x) / l * r, y + (b - y) / l * r, a, b], 1 * u) } } };
-    c.strokeStyle = PAPER; c.fillStyle = INK; go(); c.lineWidth = 3.6 * u; c.globalAlpha = .9; c.stroke(); c.globalAlpha = 1; go(); c.fill();
-    if (q.done) { c.beginPath(); inkPen(c, [x - r * .95, y + r * .8, x + r * .1, y, x + r * .95, y - r * .85], 2.1 * u, 2 * u, 5 * u, 1); inkPen(c, [x - r * .9, y - r * .8, x, y + r * .05, x + r * .9, y + r * .8], 2 * u, 3 * u, 4 * u, 2); if (at) inkPen(c, [at[0] - 3 * u, at[1] + h * .62, at[0] + w * .5, at[1] + h * .45, at[0] + w + 3 * u, at[1] + h * .5], 1.7 * u, 3 * u, 6 * u, 4); c.fill() }
-    m.at = at;
+    go(m); c.fill(); if (!m.q.done) continue; const {x, y, r, h, w, at} = m;
+    c.beginPath(); inkPen(c, [x - r * .95, y + r * .8, x + r * .1, y, x + r * .95, y - r * .85], 1.9 * u, 2 * u, 5 * u, 1); inkPen(c, [x - r * .9, y - r * .8, x, y + r * .05, x + r * .9, y + r * .8], 1.8 * u, 3 * u, 4 * u, 2);
+    if (at) inkPen(c, [at[0] - 3 * u, at[1] + h * .62, at[0] + w * .5, at[1] + h * .45, at[0] + w + 3 * u, at[1] + h * .5], 1.6 * u, 3 * u, 6 * u, 4); c.fill();
   }
   c.restore(); return out;
 }

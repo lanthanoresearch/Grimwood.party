@@ -85,7 +85,7 @@ const mapMarks = () => nightPlaces(G.me).map(q => q.k + q.w + round(q.p[0]) + ',
 /* by hand on the sheet: tonight's places, and in the corner what the night is about. Bigger than the land's own signs, so that it can be
    read off a sheet no wider than a phone */
 function mapJot(c, L) {
-  const n = c.canvas.width, css = min(innerWidth * .97, innerHeight * .93), u = clamp(n / css * 1.25, n / 760, n / 300), v = MAPT.u, N = mapNote(), h = clamp(9.5 * u, .018 * n, .030 * n), m = 12 * v + h * .6, w = max(0, ...N.map(l => inkWide(l, h)));
+  const n = c.canvas.width, css = min(innerWidth * .97, innerHeight * .93), u = clamp(n / css, n / 760, n / 330), v = MAPT.u, N = mapNote(), h = clamp(8.4 * u, .018 * n, .025 * n), m = 12 * v + h * .6, w = max(0, ...N.map(l => inkWide(l, h)));
   const O = mapPlaces(c, MAP_V, u, L, [[0, 0, m + w + 4 * u, m + N.length * h * 1.45], [n - 48 * v, 0, 48 * v, 66 * v], [0, n - 52 * v, .125 * n + 40 * v, 52 * v]]);
   c.fillStyle = INK; inkFill(c, () => N.forEach((l, i) => inkWrite(c, l, m, m + i * h * 1.45, h, h * .14, 31 + i))); return O;
 }
