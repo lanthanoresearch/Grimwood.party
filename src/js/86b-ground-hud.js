@@ -13,9 +13,10 @@ function groundHudEls() {
   /* the touch button: pressing it is the jump/get-up input, held for as long as the finger stays */
   const b = document.createElement('button'); b.id = 'gup'; b.className = 'gup'; b.hidden = true; b.textContent = 'Get up';
   b.setAttribute('aria-label', 'Get up');
-  const up = ev => { ev.stopPropagation(); IN.d.jump = 0; b.classList.remove('on') };
-  b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); try { b.setPointerCapture(ev.pointerId) } catch (_) {} IN.e.jump = 1; IN.d.jump = 1; b.classList.add('on') });
-  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  /* (also when the button goes while the finger is still on it, or the jump stayed held: 322) */
+  const up = ev => { if (ev) ev.stopPropagation(); if (b._pid == null || ev && ev.pointerId != b._pid) return; b._pid = null; IN.d.jump = 0; b.classList.remove('on') }; b._off = up;
+  b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); try { b.setPointerCapture(ev.pointerId) } catch (_) {} b._pid = ev.pointerId; IN.e.jump = 1; IN.d.jump = 1; b.classList.add('on') });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, up);
   $('touch').append(b); GH.btn = b;
 }
 
@@ -24,11 +25,11 @@ function groundHud(me) {
   /* a twisted ankle: said once, for a few seconds */
   const an = me && G.phase == 'play' && me.state == 'ok' && me.ank > 0; if (!an) GH.an = null; else if (GH.an == null) GH.an = G.t;
   if (!g && an && G.t - GH.an < 5) { groundHudEls(); if (GH.s != 'ank') { GH.s = 'ank'; GH.el.hidden = false; GH.el.classList.remove('no'); GH.btn.hidden = true; GH.el.querySelector('b').textContent = 'Twisted ankle'; GH.el.querySelector('span').textContent = 'You cannot run on it for a while'; GH.el.querySelector('i').hidden = true } return }
-  if (!g) { if (GH.el && !GH.el.hidden) { GH.el.hidden = true; GH.btn.hidden = true; GH.s = ''; document.body.classList.remove('onground') } return }
+  if (!g) { if (GH.el && !GH.el.hidden) { GH.el.hidden = true; GH.btn.hidden = true; GH.btn._off(); GH.s = ''; document.body.classList.remove('onground') } return }
   groundHudEls();
   /* a crouch or lie-down stance left latched would swallow the first press (85 readInput): getting up is to your feet */
   stanceSet(0);
-  const key = TOUCH ? '' : DEV == 'pad' ? padName(padMap().jump) : keyName(S.keys.jump);
+  const key = TOUCH ? '' : jobLbl('getup');
   const how = TOUCH ? 'Tap Get up' : 'Press ' + key + ' to get up';
   let t = me.wL != null && me.wd > .25 ? 'In the water' : 'On the ground', s = '', bar = -1, can = 1;
   switch (g.k) {
@@ -51,5 +52,5 @@ function groundHud(me) {
   }
   const i = GH.el.querySelector('i'); i.hidden = bar < 0; if (bar >= 0) i.firstChild.style.width = (clamp(bar) * 100).toFixed(1) + '%';
   /* the button stays for a try at any time: a try that cannot work shows you why */
-  const sb = !TOUCH || g.k == 'fall'; if (GH.btn.hidden != sb) GH.btn.hidden = sb;
+  const sb = !TOUCH || g.k == 'fall'; if (GH.btn.hidden != sb) { GH.btn.hidden = sb; if (sb) GH.btn._off() }
 }

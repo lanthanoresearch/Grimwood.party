@@ -134,7 +134,7 @@ function ageForm() {
 const AGE_SURE = 'It cannot be changed later.';
 function ageStep(step) {
   const C = $('warn').querySelector('.card'); C.textContent = ''; C.dataset.step = step;
-  const row = L => { const r = el('div', 'agebtns'); for (const [t, cls, fn, id] of L) { const b = el('button', cls, t); if (id) b.id = id; b.onclick = fn; r.append(b) } return r };
+  const row = L => { const r = el('div', 'agebtns'); for (const [t, cls, fn, id] of L) { const b = el('button', cls, t); if (id) b.id = id; b.onclick = fn; if (t == 'Go back') b.dataset.goback = 1; r.append(b) } return r };
   let first = null;
   const logo = el('p', 'logo lsm', 'Grimwood'); logo.append(el('em', null, 'Party')); logo.setAttribute('aria-hidden', 'true'); C.append(logo);
   if (step == 'sure') C.append(el('h2', null, 'You are under 18. Is that right?'), el('p', null, AGE_SURE), row([['Yes, that is right', 'sm', () => ageSet('m')], ['Go back', 'txt', () => ageStep('ask')]]));

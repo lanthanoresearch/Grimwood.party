@@ -169,13 +169,7 @@ function specName() {
   if (n.textContent != t) n.textContent = t; if (n.hidden == !!t) n.hidden = !t;
 }
 function specHud() { specName(); const on = TOUCH && watching() && !paused && $('phP').hidden && !(CAMV.who == G.me.id && G.me.deadT < 9 && rimOver(G.me.pos))/* (nothing over that view while it lasts: 21c) */; for (const id of ['spP', 'spN']) if ($(id).hidden == on) $(id).hidden = !on }
-addEventListener('keydown', e => {
-  if (!watching() || paused || uiBlocked() || typing(e.target) || e.repeat || e.ctrlKey || e.metaKey) return;
-  const n = e.code == 'ArrowRight' || e.code == S.keys.right ? 1 : e.code == 'ArrowLeft' || e.code == S.keys.left ? -1 : 0;
-  if (n) { e.preventDefault(); specGo(n) }
-});
-$('c').addEventListener('mousedown', e => { if (e.button == 2 && watching() && !paused && !TOUCH && (document.pointerLockElement == canvas || navigator.webdriver)) specGo(-1) });
-addEventListener('wheel', e => { if (watching() && !paused && !uiBlocked()) orbZoom(exp(clamp(e.deltaY, -120, 120) * .0016)) }, {passive: true});
+/* (the keys, mouse buttons and wheel: 81-binds specN, specP, specIn, specOut) */
 /* a second finger: pinch (the first one is already turning the view) */
 const orbPinch = {m: new Map(), d: 0,
   down(e) { this.m.set(e.pointerId, [e.clientX, e.clientY]); this.d = 0 },
@@ -183,10 +177,9 @@ const orbPinch = {m: new Map(), d: 0,
   up(e) { this.m.delete(e.pointerId); this.d = 0 }};
 for (const [n, f] of [['pointerdown', 'down'], ['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'up']]) $('touch').addEventListener(n, e => { if (f != 'down' || watching()) orbPinch[f](e) }, true);
 /* the controller, while watching (86 padPoll) */
-function specPad(B, was, g, dt) {
-  if (!watching()) return false;
-  const P = i => B[i] && !was[i], T = i => g.buttons[i] ? max(g.buttons[i].value || 0, g.buttons[i].pressed ? 1 : 0) : 0;
-  if (P(5) || P(15)) specGo(1); else if (P(4) || P(14)) specGo(-1);
-  const z = T(7) - T(6); if (abs(z) > .08) orbZoom(exp(-z * 1.6 * dt));
-  return P(5) || P(4) || abs(z) > .08 || B[6] || B[7];
+/* closer and further away while the key or button is down; a trigger as far as it is pressed (81-binds) */
+function specZoom(g, dt) {
+  if (!watching() || navUi()) return;
+  const T = a => max(IN.d[a] ? 1 : 0, ...bindsOf('pad', a).map(t => { const b = g && t && t[0] == 'b' && g.buttons[+t.slice(1)]; return b ? b.value || 0 : 0 }));
+  const z = T('specIn') - T('specOut'); if (abs(z) > .08) orbZoom(exp(-z * 1.6 * dt));
 }

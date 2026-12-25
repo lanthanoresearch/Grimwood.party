@@ -93,12 +93,12 @@ if (!ONLY || ONLY == 'cancel') {
   for (const role of ['h', 'm']) {
     const g = await bootNode({role, seed: 5}); await g.E(LIB);
     /* start it, hold it, call it off with the key (or not: it must go off then), let go; what happened; then do it again */
-    const C = (tool, down, up, hold = 20) => J(g, `(()=>{const m=G.me,out=[];for(const cancel of [1,0]){__clear();m.lt=null;m.tool=${tool ? `{id:G.nid++,k:'${tool}',s:.6${/gun|revol/.test(tool) ? ',ammo:2' : ''}}` : 'null'};if(!m.mon)refreshHold(m);__step(3);let sm=0,sh=0;const f=emit;const seen=[];emit=(t,d)=>{seen.push(t+(d&&d.n?':'+d.n:''));return f(t,d)};
-      const L=[];if(cancel){${down};__step(${hold});const k=loadKind(m);const c=cancelLoad();__step(3);${up};L.push(k,c)}else{${down};__step(${hold});${up}}
+    const C = (tool, down, up, hold = 20) => J(g, `(()=>{/* the press is as old as the frames since it, however long this computer took over them (loadKind goes by the real clock) */const ripe=n=>{IN.ut=max(IN.ut||0,performance.now()-n*1000/30)};const m=G.me,out=[];for(const cancel of [1,0]){__clear();m.lt=null;m.tool=${tool ? `{id:G.nid++,k:'${tool}',s:.6${/gun|revol/.test(tool) ? ',ammo:2' : ''}}` : 'null'};if(!m.mon)refreshHold(m);__step(3);let sm=0,sh=0;const f=emit;const seen=[];emit=(t,d)=>{seen.push(t+(d&&d.n?':'+d.n:''));return f(t,d)};
+      const L=[];if(cancel){${down};__step(${hold});ripe(${hold});const k=loadKind(m);const c=cancelLoad();__step(3);${up};L.push(k,c)}else{${down};__step(${hold});${up}}
       let an=[],air=0;__step(30,()=>{if(m.anim&&m.anim.cx==null)an.push(m.anim.n);if(!m.ground)air=1});emit=f;
       out.push({k:L[0]||null,c:L[1]||false,fired:seen.some(x=>/^shot|^smash/.test(x))||an.length>0||!!air||G.items.some(i=>i.fly||i.by==m.id),an:[...new Set(an)],tool:m.tool&&m.tool.k,ammo:m.tool&&m.tool.ammo,charge:m.charge||0})}
       /* cancelled, then again at once: it works */
-      __clear();m.tool=${tool ? `{id:G.nid++,k:'${tool}',s:.6${/gun|revol/.test(tool) ? ',ammo:2' : ''}}` : 'null'};if(!m.mon)refreshHold(m);__step(3);${down};__step(${hold});cancelLoad();${up};__step(1);${down};__step(${hold});const k2=loadKind(m);${up};let went=0;__step(20,()=>{if(m.anim||!m.ground||m.tool==null&&${tool ? 1 : 0})went=1});out.push({k2,went});return out})()`);
+      __clear();m.tool=${tool ? `{id:G.nid++,k:'${tool}',s:.6${/gun|revol/.test(tool) ? ',ammo:2' : ''}}` : 'null'};if(!m.mon)refreshHold(m);__step(3);${down};__step(${hold});ripe(${hold});cancelLoad();${up};__step(1);${down};__step(${hold});ripe(${hold});const k2=loadKind(m);${up};let went=0;__step(20,()=>{if(m.anim||!m.ground||m.tool==null&&${tool ? 1 : 0})went=1});out.push({k2,went});return out})()`);
     const T = role == 'h'
       ? [['a held rock', 'rock', 'useDown()', 'useUp()'], ['an aimed throw', 'axe', 'IN.rmb=1;throwAimDown()', 'IN.rmb=0;throwAimUp()'], ['a gun on the touch button', 'revolver', 'IN.touchUse=1;useDown()', 'useUp();IN.touchUse=0']]
       : [['the loaded leap', null, 'IN.e.jump=1;IN.d.jump=1', 'IN.d.jump=0'], ['the smash', null, 'useDown()', 'useUp()'], ['an aimed throw', 'rock', 'IN.rmb=1;throwAimDown()', 'IN.rmb=0;throwAimUp()'], ['the claw going back', null, 'useDown()', 'useUp()', 4], ['the club going back', 'bar', 'useDown()', 'useUp()', 4]];
@@ -112,13 +112,14 @@ if (!ONLY || ONLY == 'cancel') {
       /* the pose eases back: the fists come down over a few tenths of a second, no frame throws them */
       const e = await J(g, `(()=>{__clear();const m=G.me;__step(5);useDown();__step(24);const up=m.rig.w.haL[1]-m.pos[1];cancelLoad();let mx=0,p=[...m.rig.w.haL];__step(18,()=>{const q=m.rig.w.haL;mx=max(mx,dist(q,p));p=[...q]});return {up,dn:m.rig.w.haL[1]-m.pos[1],mx,cx:m.anim}})()`);
       ok(e.up > 2.6 && e.dn < 1.8 && e.mx < .75 && !e.cx, `the raised fists come down gently (from ${e.up.toFixed(1)} m to ${e.dn.toFixed(1)} m, at most ${e.mx.toFixed(2)} m a frame)`);
-      /* controller: B calls off a leap and does not crouch; with nothing loading it crouches */
+      /* controller: the right stick pressed in calls off a leap and does not roar; with nothing loading it roars. B is only for how
+         low you are (owner message 284), also while something loads */
       const p = await J(g, `(()=>{__clear();const m=G.me,B=Array.from({length:17},()=>({pressed:false,value:0})),pad={id:'t',connected:true,buttons:B,axes:[0,0,0,0]},f=globalThis.navigator;globalThis.navigator={getGamepads:()=>[pad]};setDev('pad',true);DEV='pad';
-        const press=(i,v)=>{B[i]={pressed:v,value:+v}},go=n=>{for(let i=0;i<n;i++){padPoll(1/30);__step(1)}};go(2);press(0,true);go(20);const ch=m.charge;press(1,true);go(1);press(1,false);go(2);const cr=!!IN.cr;press(0,false);let air=0;for(let i=0;i<20;i++){go(1);if(!m.ground)air=1}
-        press(1,true);go(1);press(1,false);go(1);const cr2=!!IN.cr;globalThis.navigator=f;DEV='kb';IN.cr=0;return {ch,cr,air,cr2}})()`);
-      ok(p.ch > .5 && !p.air && !p.cr && p.cr2, 'controller: B calls off a loaded leap without crouching; with nothing loading it crouches');
+        const press=(i,v)=>{B[i]={pressed:v,value:+v}},go=n=>{for(let i=0;i<n;i++){padPoll(1/30);__step(1)}};go(2);press(0,true);go(20);const ch=m.charge;let rr=0;press(11,true);go(1);rr=m.roarT>0;press(11,false);go(2);rr=rr||m.roarT>0;const cr=!!IN.cr;press(0,false);let air=0;for(let i=0;i<20;i++){go(1);if(!m.ground)air=1}
+        press(1,true);go(1);press(1,false);go(1);const cr2=!!IN.cr;globalThis.navigator=f;DEV='kb';IN.cr=0;return {ch,cr,air,cr2,rr:!!rr}})()`);
+      ok(p.ch > .5 && !p.air && !p.cr && !p.rr && p.cr2, 'controller: the right stick pressed in calls off a loaded leap and does not roar; B crouches');
     }
-    const free = await J(g, `(()=>{const o=[];for(const k in KBL){const K={...KEYS0,...KBL[k][1]},n=Object.values(K);if(new Set(n).size!=n.length)o.push(k)}return {o,named:!!KEYN.cancel,ptt:pttKey()}})()`);
+    const free = await J(g, `(()=>{const o=[],k0=S.kbl;for(const k in KBL){S.kbl=k;for(const t of bindsOf('kb','cancel'))if(t&&bindClash('kb','cancel',t).length)o.push(k)}S.kbl=k0;return {o,named:!!ACT.cancel.n,ptt:bindsOf('kb','talk')[0]}})()`);
     ok(!free.o.length && free.named && free.ptt != 'Tab', 'the cancel key is free in every ready-made layout and has a name in the settings');
     await g.close();
   }

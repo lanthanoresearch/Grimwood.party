@@ -41,7 +41,7 @@ function appLeave() {
   LIFE.away = 1;
   lifeMute();
   /* let go of everything held down and of the mouse */
-  try { IN.d = {}; IN.mx = IN.my = 0; IN.rmb = 0 } catch (e) {}
+  try { bindFree(); IN.mx = IN.my = 0 } catch (e) {}
   try { if (document.pointerLockElement) document.exitPointerLock(); if (typeof G != 'undefined') G.hadLock = 0 } catch (e) {}
 }
 function appBack() {
