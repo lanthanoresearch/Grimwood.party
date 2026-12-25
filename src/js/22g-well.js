@@ -107,7 +107,7 @@ function wellMesh() {
   { const b = m.n; for (let i = 0; i <= N; i++) { const a = i / N * TAU; m.vt([cos(a) * WELL_R, WELL_H, sin(a) * WELL_R], [0, 1, 0], cos(a) * .3, sin(a) * .3, 1, 0, S); m.vt([cos(a) * WELL_O, WELL_H, sin(a) * WELL_O], [0, 1, 0], cos(a) * .45, sin(a) * .45, 1, 0, S) } for (let i = 0; i < N; i++) { const k = b + i * 2; m.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } }
   /* the water, black and still, from above and from under it; and the bottom */
   const disc = (y, r, s, lay, ao) => { const c = m.vt([0, y, 0], [0, s, 0], .5, .5, ao, 0, lay), b = m.n; for (let i = 0; i <= N; i++) { const a = i / N * TAU; m.vt([cos(a) * r, y, sin(a) * r], [0, s, 0], .5 + cos(a) * .48, .5 + sin(a) * .48, ao, 0, lay) } for (let i = 0; i < N; i++) s > 0 ? m.i.push(c, b + i + 1, b + i) : m.i.push(c, b + i, b + i + 1) };
-  disc(-WELL_L, WELL_W + .02, 1, 22, 1); disc(-WELL_L - .012, WELL_W + .02, -1, 22, 1); disc(-WELL_B, WELL_W, 1, L.GRAVEL, .25);
+  disc(-WELL_L, WELL_W + .02, 1, 26, 1); disc(-WELL_L - .012, WELL_W + .02, -1, 26, .5); disc(-WELL_B, WELL_W, 1, L.GRAVEL, .25);
   return m;
 }
 /* two posts, the bar with the rope wound on it, a small roof; high enough to climb in under. The bucket stands on the rim by a post */
@@ -115,7 +115,9 @@ function wellTopMesh() {
   const m = new Mesh();
   for (const s of [-1, 1]) { pole(m, [s * .87, -1.4, 0], [s * .85, 2.62, 0], .07, L.DEAD, 70 + s); pole(m, [s * .85, 2.2, 0], [s * .5, 2.62, 0], .035, L.DEAD, 76 + s) }
   pole(m, [-1.02, 2.12, 0], [1.02, 2.12, 0], .05, L.DEAD, 72);
-  for (const s of [-1, 1]) board(m, [0, 2.95, 0], [0, 2.32, s * .85], 2.15, .03, L.PLANK, [0, 1, 0]);
+  board(m, [0, 2.95, 0], [0, 2.32, -.85], 2.15, .03, L.PLANK, [0, 1, 0]);
+  /* most of the boards on the other side are gone: from the water one sees the sky through it, small and far up */
+  for (const [x, w, k] of [[-.95, .24, 1], [-.66, .2, .62], [.96, .22, 1]]) board(m, [x, 2.95, 0], [x, lerp(2.95, 2.32, k), .85 * k], w, .03, L.PLANK, [0, 1, 0]); pole(m, [-1.07, 2.31, .85], [1.07, 2.3, .85], .028, L.DEAD, 79);
   m.tube([[-.2, 2.12, 0], [.2, 2.12, 0]], [.085, .085], 10, 21, {ur: 1, vs: 14, cap: 21});
   { const c = [.63, 0, .46]; m.tube([[c[0], WELL_H + .005, c[2]], [c[0], WELL_H + .25, c[2]]], [.095, .115], 10, L.PLANK, {ur: 1, cap: L.PLANK}); m.tube([[.2, 2.06, 0], [.38, 1.4, .24], [c[0] + .02, WELL_H + .33, c[2]]], [.007, .007, .007], 3, 21, {ur: 1}); m.tube([[c[0] - .11, WELL_H + .24, c[2]], [c[0], WELL_H + .35, c[2]], [c[0] + .11, WELL_H + .24, c[2]]], [.006, .006, .006], 3, 21, {ur: 1}) }
   return m;

@@ -41,10 +41,10 @@ function wellMind(e, I) { const t = G.t * .5 + e.id; I.mx = sin(t) * .3; I.mz = 
   const X = n[0] * in_, Z = n[1] * in_; it.p[0] += X; it.p[2] += Z; if (Q) for (const [p, o] of [[Q.a, Q.pa], [Q.b, Q.pb]]) { const v = [p[0] - o[0], p[2] - o[2]], s = min(0, v[0] * n[0] + v[1] * n[1]); p[0] += X; p[2] += Z; o[0] = p[0] - (v[0] - 1.25 * s * n[0]) * .7; o[2] = p[2] - (v[1] - 1.25 * s * n[1]) * .7 }
   it.thr = 0; return r;
 } }
-/* a body in a well comes up again and floats, face down, just under the surface: that is where it is found */
-{ const f = Rig.prototype.ragWaterPrep; Rig.prototype.ragWaterPrep = function (e) { const W = f.call(this, e); if (W) { const h = W.dead && wellHips(e), w = h && wellIn(h, .1); W.well = w ? 1 : 0; if (w) for (const q in W.L) if (W.L[q] != null) W.L[q] -= .1 / (this.k || 1) } return W } }
-/* (still on its way down the shaft it is not to be stopped in the air) */
-{ const f = wDrift; wDrift = e => { const h = wellHips(e); return h && wellIn(h, .1) ? h[1] > wellAt(h[0], h[2]).L + .5 : f(e) } }
+/* a body in a well comes up again and floats with its back out of the black water: that is where it is found */
+{ const f = Rig.prototype.ragWaterPrep; Rig.prototype.ragWaterPrep = function (e) { const W = f.call(this, e); if (W) { const h = W.dead && wellHips(e), w = h && wellIn(h, .1); W.well = w ? 1 : 0; if (w) for (const q in W.L) if (W.L[q] != null) W.L[q] += (RAG_BUOY[q] ? .1 : -.06) / (this.k || 1) } return W } }
+/* (still on its way down the shaft, or up through the water, it is not to be stopped) */
+{ const f = wDrift; wDrift = e => { const h = wellHips(e); return h && wellIn(h, .1) ? abs(h[1] - wellAt(h[0], h[2]).L) > .5 : f(e) } }
 /* friends do not drown at the edge of somebody who cannot be reached: they leave them (49-water-ai) */
 { const f = wHelpAI; wHelpAI = (e, A, I, H, face) => WELLK.size && H.some(o => wellIn(o.pos)) ? f(e, A, I, H.filter(o => !wellIn(o.pos)), face) : f(e, A, I, H, face) }
 
