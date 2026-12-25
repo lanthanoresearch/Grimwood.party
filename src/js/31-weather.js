@@ -237,7 +237,7 @@ function nightLights() {
     else if (t.k == 'flash') L.push({p: held(e), I: 60, r: 62, d: e.ld || dirOf(e.look ?? e.yaw ?? 0)});
   }
   for (const it of G.items) if (it.k == 'torch' && it.lit) L.push({p: add(it.p, [0, .3, 0]), I: 22, r: 29});
-  flareNight(L);   // 54c
+  flareNight(L); mfNight(L);   // 54c, 54d
   for (const r of REGL) {
     if (r.t == 'lamp') L.push({p: fireP(r), I: 55, r: 42});
     else if (r.t == 'camp' && campLit(r)) L.push({p: add(fireP(r), [0, .5, 0]), I: 33, r: 32});

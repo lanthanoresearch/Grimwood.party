@@ -15,6 +15,11 @@ const NEWS = [
     'New: Warmth. Warm clothes, a heavier body and points in it keep you going longer. Enough of all three and you need no fire.',
     'Spring and autumn have their own colours. Summer is as it was, with no cold at all.'
   ]},
+  {id: '2026-12-24zk', date: '2026-12-24', title: 'Make your own fire', items: [
+    'New on the belt: a fire kit, good for three fires. Take a branch in your hand, hold Use, and you have a fire to warm up at and light torches with. More branches keep it burning.',
+    'The monster sees a new fire from far away and comes to look. Light one and be somewhere else.',
+    'Step into a fire and you burn. Lie down and roll to put it out.'
+  ]},
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
     'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
     'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',

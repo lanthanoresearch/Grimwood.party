@@ -56,6 +56,7 @@ function senseLight(h) {
   }
   for (const m of monsters()) if (m !== h && m.tool && m.tool.k == 'torch' && m.tool.lit) { const d = dist(m.pos, p); if (d < LIGHT_R.torch) L += 1.1 * (1 - d / LIGHT_R.torch) }
   for (const i of G.items) if (i.k == 'torch' && i.lit && !i.fly) { const d = dist(i.p, p); if (d < 10) L += .9 * (1 - d / 10) }
+  L += mfLit(p);   // fires people made (54d)
   L += flareLit(p);   // flares, in the sky, on the ground and in hands (54c)
   /* lamps and campfires */
   for (const r of LAMPS()) { const d = hypot(r.x - p[0], r.z - p[2]); if (d < 22) L += 1.1 * (1 - d / 22) }
@@ -74,7 +75,7 @@ function senseCover(p, ht) {
     const X = (tx + i) * TL, Z = (tz + j) * TL;
     if (p[0] < X - 2 || p[0] > X + TL + 2 || p[2] < Z - 2 || p[2] > Z + TL + 2) continue;
     for (const o of tile(tx + i, tz + j).o) {
-      const U = UG_H[o[0]]; if (!U) continue;
+      const U = UG_H[o[0]]; if (!U || mfPlant(o) < .5) continue;
       const r = U[1] * o[4] + .45, d = hypot(o[1] - p[0], o[3] - p[2]);
       if (d < r) { const w = (1 - d / r) * .75; s += w; hs += w * U[0] * o[4] }
     }

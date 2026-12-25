@@ -52,6 +52,7 @@ const CARRY={
  bar:{name:'Crowbar',mass:1.5,spd:.99,sta:.98,noise:0},
  tq:{name:'Tourniquet',mass:.1,spd:1,sta:1,noise:0},
  med:{name:'First-aid kit',mass:.5,spd:1,sta:1,noise:0},
+ fkit:{name:'Fire kit',mass:.2,spd:1,sta:1,noise:0},
  decoy:{name:'Heat decoy',mass:.7,spd:1,sta:1,noise:0},
  nvg:{name:'Night vision goggles',mass:.6,spd:1,sta:1,noise:0},
  thg:{name:'Heat vision goggles',mass:.8,spd:1,sta:1,noise:0},

@@ -26,21 +26,28 @@ const coldHard = () => !!modeOf().cold || lastCold();
    of [x, y, z, size]: size 1 (or none) is a camp fire, .5 a small one, 2 a big one. More kinds of fire: WARMS.push(() => [...]).
    A storm lantern at a place to search is a very small one */
 const FIRE = {heat: 18, R: 3, more: 4, least: .35};   // heat: right by a camp fire, in the measure of coldRate (39w: 1 is what an average person loses); how far it reaches: R + more * size; least: the part of a fire's warmth that gets through whatever the weather
-const WARMS = [() => FIRES().map(fireP), () => { const S = G.md && curStage(); return S && S.T ? S.T.filter((x, i) => !G.md.d[i] && x.k != 'reach' && x.k != 'board').map(x => [...lanternAt(x).L, .08]) : [] }];
+const WARMS = [() => FIRES().map(fireP), () => { const S = G.md && curStage(); return S && S.T ? S.T.filter((x, i) => !G.md.d[i] && x.k != 'reach' && x.k != 'board').map(x => [...lanternAt(x).L, .08]) : [] },
+  /* the ones somebody made (54d): as big as they burn; what only glows warms who is right by it */
+  () => mfAll().filter(f => mfState(f) > 0).map(f => [...f.p, mfState(f) == 2 ? .3 + .35 * mfSize(f) : .12])];
 const warmFires = () => WARMS.flatMap(f => f());
 const isLit = t => !!t && (t.k == 'torch' || t.k == 'flare') && !!t.lit && t.fuel !== 0;
 /* what all of it gives somebody here, in the measure of coldRate: fires, and burning torches and hand flares: their own, somebody's
    beside them, one that lies or stands burning. Out, burnt out or a flashlight: nothing */
-function heatAt(h) {
-  const P = h.pos, W = WARMTH; let f = 0, s = isLit(h.lt) ? 1 : isLit(h.fh) ? W.flare : 0;
+const heatAt = h => fireHeat(h) + flameHeat(h);
+function fireHeat(h) {
+  const P = h.pos; let f = 0;
   for (const p of warmFires()) { const k = p[3] ?? 1, R = FIRE.R + FIRE.more * k, x = p[0] - P[0], z = p[2] - P[2]; if (abs(x) < R && abs(z) < R && abs(p[1] - P[1]) < 3) f += FIRE.heat * k * (1 - smooth(R * .3, R, hypot(x, z))) }
+  return f;
+}
+function flameHeat(h) {
+  const P = h.pos, W = WARMTH; let s = isLit(h.lt) ? 1 : isLit(h.fh) ? W.flare : 0;
   const by = (p, k) => { const x = p[0] - P[0], z = p[2] - P[2]; if (abs(x) < 2.4 && abs(z) < 2.4 && abs(p[1] - P[1]) < 2.2) s += k * (1 - smooth(1.2, 2.4, hypot(x, z))) };
   for (const o of G.ents) if (o !== h && !o.mon && isLit(o.lt)) by(o.pos, W.beside);
   for (const i of G.items) if (i.lit && !i.fly && isLit(i)) by(i.p, W.lying * (i.k == 'flare' ? W.flare : 1));
-  return f + W.torch * min(1.3, s);
+  return W.torch * min(1.3, s);
 }
 /* 2 by a fire, 1 with a burning torch, 0 */
-const warmAt = h => { const q = heatAt(h); return q > WARMTH.torch * 1.31 ? 2 : q > .3 ? 1 : 0 };
+const warmAt = h => fireHeat(h) > 1.6 ? 2 : heatAt(h) > .3 ? 1 : 0;
 /* somebody whom the cold can get to does not give a flame away */
 const needFlame = e => coldOn() && coldRate(insOf(e), WARMTH.snow) > 0;
 /* the nearest campfire within R m: burning (lit=1) or dark (lit=0) */

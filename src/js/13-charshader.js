@@ -64,7 +64,7 @@ void main(){
  if(back!=0.&&gl_Position.w>.15){vec4 Q=uVP*vec4(P.xyz+vec3(uVP[0][3],uVP[1][3],uVP[2][3])*back,1.);gl_Position.z=Q.z/Q.w*gl_Position.w;}}`;
 
 const charFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL,vF;in float vAO,vHd;out vec4 o;
-uniform float uTorn;uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem,uRw/* how rain-soaked, 0..1 */,uLess/* less gore (80b-age): no bone, no raw flesh */;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;uniform int uGlv;/* the gloves worn (14h) */uniform vec2 uEnds;/* x 1: the body's own boots are left off, the leg ends at the height y (14g-feet) */
+uniform float uTorn,uChr/* scorched (54e) */;uniform vec3 uPal[16],uOut;uniform int uKind,uTop;uniform vec4 uCut,uPart,uHair,uCover,uLook,uEx;uniform vec4 uBrw;uniform vec3 uWet;/* 15k: wet up to this height, how wet, how dry the blood is */uniform float uBlink,uAged,uCov,uOnly,uBlood,uHide,uFem,uRw/* how rain-soaked, 0..1 */,uLess/* less gore (80b-age): no bone, no raw flesh */;uniform vec3 uIris;uniform sampler2D uNo,uHandT,uFaceT;uniform float uHnd;uniform int uGlv;/* the gloves worn (14h) */uniform vec2 uEnds;/* x 1: the body's own boots are left off, the leg ends at the height y (14g-feet) */
 /* people and monsters catch the glow from under the world (30-render: edgeLit) more than the rock does: it is what they are seen by there */
 #define EDGE_K 2.6
 ${LIT}${GLN}
@@ -339,6 +339,10 @@ void main(){
   /* (drops too small for the screen even out into a duller shine: kept sharp they made a grid of sparks across a chest) */
   float df=FD(1050.),bd=smoothstep(.72,.82,v3(p*170.))*k*df;dr=max(dr*.8*(skin?1.:.35+.65*df),bd);if(!skin){R=mix(R,max(R,.66),k*(1.-df));sp=mix(sp,min(sp,.07),k*(1.-df));}R=mix(R,.17+.1*(1.-df),dr);sp=mix(sp,.6,dr);N=normalize(N+(nz3(p*170.)*.7*df+vec3(wv-.5)*.8)*k*(skin?.12:.4));}
  if(uRw<-.004&&!(uKind==0&&M==1)){/* snow lying on hat, hair and shoulders (34e snowOn) */float k=smoothstep(.62,.86,N.y*.62+fb(p*7.+3.)*.5+(-uRw-.5)*.42)*smoothstep(0.,.25,-uRw)*(skin?.35:1.);A=mix(A,vec3(.24,.26,.29),k);R=mix(R,.8,k);sp=mix(sp,.05,k);tr*=1.-k;xs*=1.-k;ao=mix(ao,max(ao,.8),k);skin=skin&&k<.3;}
+ 
+ /* burnt: soot and charred cloth in patches from the legs up, skin red and black */
+ if(uChr>.01&&!gore&&!(uKind==0&&M==1)){float n=fb(p*9.+5.)*.75+fb(p*37.)*.3,k=smoothstep(1.02-uChr*1.05,1.22-uChr*.95,n+.26*(1.1-p.y)*.6);
+  if(skin){A=mix(A,mix(vec3(.20,.035,.022),vec3(.020,.012,.010),smoothstep(.35,.9,k)),k*.92);R=mix(R,.72,k);skin=skin&&k<.6;}else{A=mix(A,vec3(.010,.0085,.0075)*(.7+.9*v3(p*90.)),k*.95);R=mix(R,.97,k);}sp=mix(sp,.01,k);A*=1.-.3*uChr;}
  vec3 c;
  if(skin){/* skin: light scatters under the surface, so red light wraps further and ignores pores */
   c=lit(vP,N,gN,A*vec3(.62,.74,.78),R,ao,.18,sp)
