@@ -183,8 +183,8 @@ function flareLies(it, dt) { if (it.k == 'flare' && it.lit) { it.fuel -= dt; if 
 /* ---------- the wire ----------
    A page from before the flares gets things it knows: a hand flare as a torch, a flare shell as shotgun shells, each with a
    mark by which a page of today turns it back (70-net itWire, putItem). */
-function flareOut(o) { if (o.k == 'flare') { o.k = 'torch'; o.hf = 1; o.fuel = ceil(o.fuel || 0) } else if (o.k == 'fshell') { o.k = 'shells'; o.fs = 1 } return o }
-function flareIn(v) { if (v && v.hf && v.k == 'torch') { v.k = 'flare'; delete v.hf } else if (v && v.fs && v.k == 'shells') { v.k = 'fshell'; delete v.fs } return v }
+function flareOut(o) { if (o.k == 'flare') { o.k = 'torch'; o.hf = 1; o.fuel = ceil(o.fuel || 0) } else if (o.k == 'fshell') { o.k = 'shells'; o.fs = 1 } else if (o.k == 'fkit') { o.k = 'tq'; o.fk = 1 } return o }
+function flareIn(v) { if (v && v.hf && v.k == 'torch') { v.k = 'flare'; delete v.hf } else if (v && v.fs && v.k == 'shells') { v.k = 'fshell'; delete v.fs } else if (v && v.fk && v.k == 'tq') { v.k = 'fkit'; delete v.fk } return v }
 const flarePack = () => skyFlares().map(f => [f.u, f.id, f.t, f.w, f.end, f.S]);
 function flareUnpack(L) { skyFlares().length = 0; if (Array.isArray(L)) for (const a of L) if (Array.isArray(a) && Array.isArray(a[5]) && a[5].length) skyFlares().push({u: a[0], id: a[1], t: a[2], w: a[3] || [0, 0], end: a[4] || 0, S: a[5], nb: 5, roof: 0}) }
 /* the events: one shot, one turning somewhere, one struck (85 fxHook). Your own come at once, a moment before the clock of

@@ -216,6 +216,7 @@ function chpVoice(B) {
   const P = LB.players.filter(p => p.id != Net.id);
   ppl.append(el('h3', 'frh', 'In this game'));
   if (!chatGame() || !P.length) ppl.append(el('p', 'chempty', 'Nobody else is here.'));
+  if (VC.live && P.length) { const v = volBar('Voices', 2, vcs('vol'), v => { vcSet('vol', v); mixApply() }), r = el('div', 'chvr'); v.querySelector('input').dataset.k = 'vol'; r.append(el('span', null, 'Voices'), v); ppl.append(r) }
   for (const p of P) ppl.append(chpPersonRow(p.id));
   B.append(ppl);
   /* a connection that would not come up, and why */
@@ -233,9 +234,8 @@ function chpPersonRow(id) {
   const cb = frBtn('', 'ic1' + (mc ? ' on' : ''), () => { pplSet(id, 'mc', mc ? 0 : 1); pplSet(id, 'n', w.name); chpDraw() }, mc ? 'hush' : 'chat', (mc ? 'Show ' : 'Hide ') + w.name + '\'s chat');
   const mo = frBtn('', 'ic1', () => chpPerson(id), 'more', 'More for ' + w.name);
   vb.dataset.k = 'v' + id; cb.dataset.k = 'c' + id; mo.dataset.k = 'm' + id;
-  const sl = el('input', 'chvol'); sl.type = 'range'; sl.min = 0; sl.max = 2; sl.step = .05; sl.value = pplGet(id, 'vol') ?? 1; sl.setAttribute('aria-label', w.name + ' volume'); sl.disabled = mv || !VC.live; sl.dataset.k = 's' + id;
-  sl.oninput = () => { pplSet(id, 'vol', +sl.value); pplSet(id, 'n', w.name) };
-  r.append(n, sl, vb, cb, mo);
+  const vl = volBar(w.name + ' volume', 2, pplGet(id, 'vol') ?? 1, v => { pplSet(id, 'vol', v); pplSet(id, 'n', w.name) }), sl = vl.querySelector('input'); vl.classList.add('chvol'); sl.disabled = mv || !VC.live; sl.dataset.k = 's' + id;
+  r.append(n, vl, vb, cb, mo);
   return r;
 }
 /* one person's menu: their profile (adding a friend is in there), block, report */
@@ -379,7 +379,7 @@ function drawVoiceSet(p) {
       if (vcs('mode') == 'open') p.append(sldCtl('Open mic sensitivity', 0, 1, .05, vcs('sens'), sv('sens'), null, 'Higher picks up quieter speech; lower ignores more of the room.'));
       p.append(segCtl('Your voice', [['off', 'No change'], ['m', 'Default male'], ['f', 'Default female']], vcs('mask'), v => vMaskSet(v), 'Mask your voice: everyone hears the voice you pick, never your own. It changes the pitch and the tone together, so it still sounds like a person.'),
         btnCtl('Hear how you sound', VC.test ? 'Listening...' : 'Test', () => vTest(), 'Speak for three seconds, then hear yourself as the others will.', svg('mic')),
-        sldCtl('Voice volume', 0, 2, .05, vcs('vol'), sv('vol'), x => round(x * 100) + '%', 'How loud other players are.'),
+        mixRow('voice'),
         togCtl('Voices in the lobby', !!vcs('lobby'), sv('lobby'), 'In the lobby and between nights everyone hears everyone. In the woods it always depends on where you are.'),
         togCtl('Echo cancelling for speakers', !!vcs('ec'), v => { vcSet('ec', v); vOut() }, 'Keeps voices from your speakers out of your microphone. Turn it off only with headphones, for the best sound.'));
     }
@@ -399,13 +399,15 @@ async function vTest() {
   let st; try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}) } catch (e) { toast('The microphone is blocked. Allow it for this site, then try again.', 5); return }
   VC.test = true; drawSet();
   const src = c.createMediaStreamSource(st), dst = c.createMediaStreamDestination();
-  let m = null;
-  try { await vWorklet(c); m = new AudioWorkletNode(c, 'gw-mask', {processorOptions: {mode: vcs('mask')}}); src.connect(m); m.connect(dst) } catch (e) { src.connect(dst) }
+  let m = null, l = null;
+  try { await vWorklet(c); m = new AudioWorkletNode(c, 'gw-mask', {processorOptions: {mode: vcs('mask')}}); src.connect(m);
+    /* (as loud as the others get it: 96d-voice-level) */
+    l = new AudioWorkletNode(c, 'gw-level', {outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: {to: VLEV.to, guess: VLEV.guess}}); m.connect(l); l.connect(dst) } catch (e) { src.connect(dst) }
   const rec = new MediaRecorder(dst.stream), parts = [];
   rec.ondataavailable = e => parts.push(e.data);
   rec.onstop = () => {
-    for (const t of st.getTracks()) t.stop(); try { src.disconnect(); m && m.disconnect() } catch (e) {}
-    const a = new Audio(URL.createObjectURL(new Blob(parts, {type: rec.mimeType}))); a.volume = Math.min(1, vcs('vol')); a.play().catch(() => {});
+    for (const t of st.getTracks()) t.stop(); try { src.disconnect(); m && m.disconnect(); if (l) { l.disconnect(); l.port.postMessage({end: 1}) } } catch (e) {}
+    const a = new Audio(URL.createObjectURL(new Blob(parts, {type: rec.mimeType}))); a.volume = Math.min(1, vVol()); a.play().catch(() => {});
     a.onended = () => { VC.test = false; if (!$('set').hidden) drawSet() };
     setTimeout(() => { VC.test = false; if (!$('set').hidden) drawSet() }, 4500);
   };

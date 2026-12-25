@@ -150,7 +150,7 @@ function riseCam(dt) {
   const dir = norm(sub(c0, C)), side = norm(cross(dir, [0, 1, 0]));
   const k = smooth(0, RISEL, t);
   let cam = add(C, add(mul(dir, lerp(dist(c0, C) * 1.15, dist(c0, C) * .82, k)), add(mul(side, lerp(-.9, .6, k)), [0, lerp(-.55, .35, k), 0])));
-  cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45);
+  cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .45);
   /* and nobody stands in the camera, whoever they are */
   for (const e of G.ents) { if (!e.pos || e.out) continue; const r = e.mon ? 2.6 : .8, x = cam[0] - e.pos[0], z = cam[2] - e.pos[2], d = hypot(x, z); if (d < r && abs(cam[1] - e.pos[1]) < (e.mon ? 4 : 2.2)) { const q = d > .01 ? 1 / d : 0; cam[0] = e.pos[0] + (q ? x * q : dir[0]) * r; cam[2] = e.pos[2] + (q ? z * q : dir[2]) * r; cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45) } }
   const aim = add(C, [0, lerp(-.05, -.4, k), 0]);   // low aim: they sit high in the frame, the caption below

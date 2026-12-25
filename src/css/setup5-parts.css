@@ -8,7 +8,7 @@
 .osc{display:none}
 /* one question, one panel: a line round it and a shade of its own, its name in full ink */
 .monr>.f,#psec>.f,#psec>.tog,#gsec>.f,#gsec>.tog,.mstr{padding:9px 11px 11px;border:1px solid rgba(236,229,214,.09);border-radius:8px;background:rgba(236,229,214,.045)}
-.lopts .monr>.f>span,.lopts #psec>.f>span,#amtRow>span{color:var(--ink)}
+.lopts .monr>.f>span,.lopts #psec>.f>span,#seaRow>span,#amtRow>span{color:var(--ink)}
 .lopts #psec>.tog,.lopts #gsec>.tog{margin:0;padding-block:6px}
 .monr{gap:9px}
 .mstr{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding-block:5px;text-align:left;font-size:14px}

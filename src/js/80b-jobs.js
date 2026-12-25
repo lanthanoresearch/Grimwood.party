@@ -35,6 +35,7 @@ const JOBS = [
   {id: 'take', of: 'act', own: 'oTake', r: 'a', need: 1, s: 'Pick up', n: 'Pick up what is in front of you', w: 'Weapons, lights, rounds, rocks; for the monster boulders and furniture too.'},
   {id: 'help', of: 'act', own: 'oHelp', r: 'h', need: 1, s: 'Help someone', n: 'Tie off a friend\'s wound, or help them up', w: 'Hold it beside someone who is bleeding or was knocked down.'},
   {id: 'flame', of: 'act', own: 'oFlame', r: 'h', need: 1, s: 'Light a fire', n: 'Light a torch or a campfire', w: 'Hold it by a flame, or with a lit torch by a cold one.'},
+  {id: 'mkfire', of: 'act', own: 'oMkfire', r: 'h', s: 'Make a fire', n: 'Make a fire of your own, or feed it', w: 'Hold it with a branch in your hands and a fire kit or a lit torch.'},
   {id: 'climb', of: 'act', own: 'oClimb', r: 'm', need: 1, s: 'Climb', n: 'Climb the tree in front of you', w: 'With empty hands.'},
   {id: 'finish', of: ['act', 'grab'], own: 'oFinish', r: 'm', s: 'Finish them', n: 'Finish who you hold', w: 'With someone in your hands.'},
   {id: 'ask', of: 'act', own: 'ask', r: 'h', s: 'Ask for a thing', n: 'Ask a teammate for what they carry', w: 'Hold it in front of them. A short press does it for the light of a teammate the game plays.'},
@@ -93,10 +94,10 @@ const jobLbl = id => bindLbl(jobAct(id));
 
 /* --- jobs of the Pick up control are worked out by whoever runs the night (40-sim interact), so the input says which
    of them it may do: I.jm, one bit each; left out when it may do all of them --- */
-const JBIT = {help: 1, flame: 2, take: 4, ask: 8, team: 16, sit: 32, branch: 64, climb: 128, finish: 256, tent: 512, sling: 1024, task: 2048, push: 4096, tag: 8192, over: 16384, decoy: 32768}, JALL = 65535;
+const JBIT = {help: 1, flame: 2, take: 4, ask: 8, team: 16, sit: 32, branch: 64, climb: 128, finish: 256, tent: 512, sling: 1024, task: 2048, push: 4096, tag: 8192, over: 16384, decoy: 32768, mkfire: 65536}, JALL = 131071;
 const jOk = (e, id) => e.jm == null || !!(e.jm & JBIT[id]);
 /* which job something interact() offers is */
-const JFOR = {treat: 'help', help: 'help', tag: 'tag', tell: 'tag', over: 'over', relight: 'flame', lightit: 'flame', kindle: 'flame', take: 'take', rock: 'take', mtake: 'take', mrock: 'take', mhurl: 'take', push: 'push', ask: 'ask', team: 'team', sit: 'sit', branch: 'branch', pitch: 'tent', setup: 'decoy', sling: 'sling', mode: 'task'};
+const JFOR = {treat: 'help', help: 'help', tag: 'tag', tell: 'tag', over: 'over', relight: 'flame', lightit: 'flame', kindle: 'flame', take: 'take', rock: 'take', mtake: 'take', mrock: 'take', mhurl: 'take', push: 'push', ask: 'ask', team: 'team', sit: 'sit', branch: 'branch', pitch: 'tent', setup: 'decoy', mkfire: 'mkfire', feed: 'mkfire', sling: 'sling', mode: 'task'};
 /* what the Pick up controls held down now may do together (IN.jd: 'act' and the jobs' own controls) */
 function jobMask(d = IN.jd) {
   if (!d || !d.size) return JALL;

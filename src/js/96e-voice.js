@@ -23,6 +23,9 @@
      a hidden page say, makes the connection again, vJb). Opus goes out in 10 ms packets while you talk and
      skips silence (about 5 tiny packets a second then, so a full game of quiet players costs next to nothing);
      the listener asks for the smallest jitter buffer; push to talk acts within 3 ms.
+   - Everybody is equally loud, whatever their microphone (96d-voice-level): a leveller for each voice as it comes in, a
+     limiter for all of them together. The distance, walls and sliders work between the two. While somebody near you talks
+     the wind and the music step back a little (60-audio auDuck).
    - The microphone is open only while you talk (vMicWant, vMicTick): from the press to letting go (or to the second
      tap), or all the time with an open mic that is not muted. Never by itself, never when dead, away or out of the
      game. An open microphone shows the recording light, and on a phone (or a Bluetooth headset) it turns all sound
@@ -30,7 +33,7 @@
      The echo-cancel loop (vOut), which costs the listener 65-100 ms, runs only where and while it is needed.
      scripts/test-voice-latency.mjs measures it end to end. */
 const VC = {live: false, peers: new Map(), mic: null, micAsk: null, micGen: 0, usedAt: 0, chain: null, talk: false, ptt: false, selfMute: false, level: 0, floor: .004,
-  ice: null, iceAt: 0, err: '', fail: {}, ctx: null, bus: null, wetIn: null, conv: null, env: 'none', vs: {}, saidAt: 0, worklet: null, loop: null};
+  ice: null, iceAt: 0, err: '', fail: {}, ctx: null, bus: null, wetIn: null, conv: null, env: 'none', vs: {}, saidAt: 0, worklet: null, loop: null, out: null, lim: null, wOk: false, lev: {}};
 const VOICE_R = 90;                       // metres: beyond this you hear nobody
 /* how loud a voice is at d metres (owner message 268: louder close by, fading off, and farther): right beside you stronger than
    you hear yourself, half of that nine metres off, a call from fifty still made out, then it sinks away to nothing at VOICE_R */
@@ -89,10 +92,37 @@ function vIR(c, sec, early, damp, bright) {
   }
   return b;
 }
+/* all the voices' volume: their slider and the one for everything (1: normal) */
+const vVol = () => clamp(+vcs('vol') || 0, 0, 2) * S.vol / VOL_ALL;
+/* the last step before the speakers: no sample too loud. The worklet as soon as it is there; until then, and where there is
+   none, the browser's own compressor (what it adds by itself is taken off again) with a hard stop behind it */
+function vLimSet() {
+  const c = VC.ctx, old = VC.lim; let a, z;
+  if (VC.wOk) try { a = z = new AudioWorkletNode(c, 'gw-lim', {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: {top: VLEV.top}}) } catch (e) { VC.wOk = false }
+  if (!a) {
+    a = c.createDynamicsCompressor(); a.threshold.value = -8; a.knee.value = 0; a.ratio.value = 20; a.attack.value = .002; a.release.value = .12;
+    const g = c.createGain(); g.gain.value = Math.pow(10, -.6 * 7.6 / 20); a.connect(g); g.connect(z = c.createWaveShaper());
+    z.curve = new Float32Array(201).map((_, i) => clamp(i / 100 - 1, -VLEV.top, VLEV.top));
+  }
+  VC.bus.connect(a); z.connect(VC.out); VC.lim = {a, z}; if (old) try { VC.bus.disconnect(old.a); old.z.disconnect() } catch (e) {}
+}
+/* the leveller of one voice, in front of everything else in its chain. How loud they talk is remembered (VC.lev) */
+function vLevSet(P) {
+  const c = VC.ctx, old = P.lev, k = pplKey(P.id), o = {to: VLEV.to, guess: VLEV.guess, known: VC.lev[k] ?? null}; P.lc = null; P.lev = null;
+  if (VC.wOk) try {
+    P.lev = new AudioWorkletNode(c, 'gw-level', {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: o});
+    P.lev.port.onmessage = e => { VC.lev[k] = e.data.L };
+  } catch (e) { P.lev = null }
+  if (!P.lev) { P.lc = new (vLevelCore())(c.sampleRate, o.to, o.guess, o.known); P.lev = c.createGain(); P.lev.gain.value = P.lc.out }
+  P.an.fftSize = P.lc ? 2048 : 512; P.buf = new Float32Array(P.an.fftSize);
+  P.lev.connect(P.lp); if (P.src) P.src.connect(P.lev); vLevEnd(P, old);
+}
+function vLevEnd(P, n) { if (!n) return; if (P.src) try { P.src.disconnect(n) } catch (e) {} try { n.disconnect(); n.port && n.port.postMessage({end: 1}) } catch (e) {} }
 function vBus() {
   if (VC.bus || !AU.ctx) return VC.bus;
   const c = VC.ctx = AU.ctx;
-  VC.bus = c.createGain(); VC.bus.gain.value = vcs('vol');
+  VC.bus = c.createGain(); VC.bus.gain.value = vVol(); VC.out = c.createGain(); VC.lim = null; VC.wOk = false; vLimSet();
+  try { vWorklet(c).then(() => { if (VC.ctx !== c) return; VC.wOk = true; vLimSet(); if (VC.wOk) for (const P of VC.peers.values()) vLevSet(P) }, () => {}) } catch (e) {}
   /* your voice on its way out (the gate feeds it; every connection takes it through its own gain, vSendOne) */
   VC.sendBus = c.createGain();
   /* a source that never stops, so the connections keep running (on silence) while no microphone is open: a pause
@@ -107,7 +137,7 @@ function vBus() {
     cave: [vIR(c, 2.9, R(22, .01, .08, .5), 1.2, .4), 0]};
   for (const k in VC.conv) { const cv = c.createConvolver(); cv.buffer = VC.conv[k][0]; const g = c.createGain(); g.gain.value = 0; VC.wetIn.connect(g); g.connect(cv); cv.connect(VC.bus); VC.conv[k] = {cv, g} }
   /* the way out: straight to the speakers unless the echo-cancel loop takes over (vRoute) */
-  VC.direct = c.createGain(); VC.bus.connect(VC.direct); VC.direct.connect(c.destination);
+  VC.direct = c.createGain(); VC.out.connect(VC.direct); VC.direct.connect(c.destination);
   vOut();
   return VC.bus;
 }
@@ -129,7 +159,7 @@ function vOut() {
   if (need == !!VC.loop) { vRoute(); return }
   if (!need) { vLoopOff(); return }
   const L = VC.loop = {a: new RTCPeerConnection(), b: new RTCPeerConnection(), dst: c.createMediaStreamDestination(), inn: c.createGain(), el: new Audio(), on: false};
-  L.el.autoplay = true; L.inn.gain.value = 0; VC.bus.connect(L.inn); L.inn.connect(L.dst); if (VC.keep) VC.keep.connect(L.dst);
+  L.el.autoplay = true; L.inn.gain.value = 0; VC.out.connect(L.inn); L.inn.connect(L.dst); if (VC.keep) VC.keep.connect(L.dst);
   L.a.onicecandidate = e => e.candidate && L.b.addIceCandidate(e.candidate).catch(() => {});
   L.b.onicecandidate = e => e.candidate && L.a.addIceCandidate(e.candidate).catch(() => {});
   L.a.onconnectionstatechange = () => { if (VC.loop === L) { if (L.a.connectionState == 'failed') { L.dead = true; vRoute(true) } else vRoute() } };
@@ -142,7 +172,7 @@ function vOut() {
 function vLoopOff() {
   const L = VC.loop; if (!L) return;
   VC.loop = null; VC.direct.gain.setTargetAtTime(1, VC.ctx.currentTime, .004);
-  try { VC.bus.disconnect(L.inn); if (VC.keep) VC.keep.disconnect(L.dst) } catch (e) {}
+  try { VC.out.disconnect(L.inn); if (VC.keep) VC.keep.disconnect(L.dst) } catch (e) {}
   L.a.close(); L.b.close(); L.el.srcObject = null;
 }
 /* straight out, or through the loop, right now. Into the loop at once (what was said up to now has been heard, the
@@ -205,7 +235,7 @@ async function vChainMake() {
     /* masking runs on your own voice before anything is sent */
     C.mask = node('gw-mask', 1, {mode: vcs('mask')}); C.mask.connect(C.hp);
     /* the gate: on the audio thread, listening to the raw microphone (ahead of the mask), and to what is played */
-    C.gate = node('gw-gate', 3, vGateSet()); C.hp.connect(C.gate, 0, 0); C.hpD.connect(C.gate, 0, 1); VC.bus.connect(C.gate, 0, 2);
+    C.gate = node('gw-gate', 3, vGateSet()); C.hp.connect(C.gate, 0, 0); C.hpD.connect(C.gate, 0, 1); VC.out.connect(C.gate, 0, 2);
     C.gate.port.onmessage = e => vGateMsg(e.data); C.gw = true;
   } catch (e) {   // no AudioWorklet: no mask, and the old way (a check every 50 ms)
     if (C.mask) try { C.mask.disconnect() } catch (_) {}
@@ -323,7 +353,7 @@ function vTalkTick() {
    voice just connecting) stays: the voice is late by that much from then on (measured: 10-40 ms). A new source node
    starts with an empty queue, so one is made once a connection has settled, and again after the audio clock was held
    up (vStall: a hiccup, a page that was hidden), in a quiet moment so nobody hears it. */
-function vSrcIn(P) { const n = VC.ctx.createMediaStreamSource(P.st), old = P.src; n.connect(P.lp); P.src = n; if (old) try { old.disconnect() } catch (e) {} }
+function vSrcIn(P) { const n = VC.ctx.createMediaStreamSource(P.st), old = P.src; n.connect(P.lev); n.connect(P.an); P.src = n; if (old) try { old.disconnect() } catch (e) {} }
 function vMicSrc() {
   const m = VC.mic, n = m.gate.context.createMediaStreamSource(m.st), old = m.src;
   n.connect(m.head || m.hp); n.connect(m.hpD); m.src = n; try { old.disconnect() } catch (e) {}
@@ -347,13 +377,13 @@ function vPeer(id, asked) {
   const pc = new RTCPeerConnection({iceServers: VC.ice || [{urls: 'stun:stun.l.google.com:19302'}]});
   P = {id, pc, sid: rid(6), rsid: '', polite: Net.id > id, making: false, ignore: false, at: Date.now(), up: 0, talk: false, g: 0, rule: '', send: null};
   VC.peers.set(id, P);
-  /* sound in: the voice, its filter (distance and walls), its volume, then flat or from where they stand, plus echo */
+  /* sound in: the voice, its leveller, its filter (distance and walls), its volume, then flat or from where they stand, plus echo */
   P.lp = c.createBiquadFilter(); P.lp.type = 'lowpass'; P.lp.frequency.value = 16000; P.lp.Q.value = .5;
   P.vol = c.createGain(); P.vol.gain.value = 0;
   P.pan = c.createPanner(); P.pan.panningModel = 'HRTF'; P.pan.distanceModel = 'linear'; P.pan.rolloffFactor = 0; P.pan.refDistance = 1; P.pan.maxDistance = 1e4;
   P.spat = c.createGain(); P.spat.gain.value = 0; P.flat = c.createGain(); P.flat.gain.value = 0; P.wet = c.createGain(); P.wet.gain.value = 0;
   P.lp.connect(P.vol); P.vol.connect(P.pan); P.pan.connect(P.spat); P.spat.connect(VC.bus); P.vol.connect(P.flat); P.flat.connect(VC.bus); P.vol.connect(P.wet); P.wet.connect(VC.wetIn);
-  P.an = c.createAnalyser(); P.an.fftSize = 512; P.vol.connect(P.an); P.buf = new Float32Array(512);
+  P.an = c.createAnalyser(); P.an.fftSize = 512; vLevSet(P);   // (P.an hears them as they come in: the talking light and vStall do not go by how loud they are played)
   /* sound out: this connection's own track for its whole life, your voice through its gain (0: they get silence) */
   P.sg = c.createGain(); P.sg.gain.value = 0; P.sd = c.createMediaStreamDestination(); VC.sendBus.connect(P.sg); P.sg.connect(P.sd);
   P.trk = P.sd.stream.getAudioTracks()[0];
@@ -412,6 +442,7 @@ function vDrop(id, why) {
   /* the last few hang-ups and why, for looking into a voice that would not stay up */
   (VC.drops = VC.drops || []).push([id, why || '', Math.round((Date.now() - P.at) / 1e3)]); if (VC.drops.length > 12) VC.drops.shift();
   try { P.pc.close() } catch (e) {}
+  vLevEnd(P, P.lev);
   for (const n of [P.src, P.lp, P.vol, P.pan, P.spat, P.flat, P.wet, P.an, P.sg]) if (n) try { n.disconnect() } catch (e) {}
   try { VC.sendBus.disconnect(P.sg); P.trk.stop() } catch (e) {}
   if (P.el) { P.el.srcObject = null; P.el = null }
@@ -584,10 +615,11 @@ function vTick() {
   /* on when it may be, off when it may not */
   const why = voiceWhy();
   if (!why && !VC.live) voiceStart(); else if (why && VC.live) voiceStop();
-  if (!VC.live) return;
+  if (!VC.live) { auDuck(0); return }
   vMicTick(); vTalkTick(); vSay(false); vRoute(); vStall();
   const c = VC.ctx, now = c.currentTime, ear = vEar(), night = chatNight();
-  if (VC.bus) VC.bus.gain.setTargetAtTime(vcs('vol'), now, .1);
+  if (VC.bus) VC.bus.gain.setTargetAtTime(vVol(), now, .1);
+  let near = 0;
   /* the echo of the place */
   const place = night ? vPlace(ear) : 'none';
   if (place != VC.env) { VC.env = place; for (const k in VC.conv) VC.conv[k].g.gain.setTargetAtTime(k == place ? 1 : 0, now, .4) }
@@ -632,14 +664,17 @@ function vTick() {
     P.wet.gain.setTargetAtTime(sp ? wet : 0, now, .1);
     vSendOne(P);
     if (VC.ticks % 20 == 0) vJb(P);
-    /* talking light: what actually comes through */
-    P.an.getFloatTimeDomainData(P.buf); let s = 0; for (let i = 0; i < P.buf.length; i += 4) s += P.buf[i] * P.buf[i];
-    const lv = Math.sqrt(s / (P.buf.length / 4)), talk = lv > .006 && P.g > .03;
+    /* talking light: what actually comes in */
+    P.an.getFloatTimeDomainData(P.buf);
+    if (P.lc) { P.lc.z.fill(0); P.lev.gain.setTargetAtTime(P.lc.step(P.lc.weigh(P.buf), clamp(now - (P.lcAt ?? now - .05), .01, .2)), now, .012); P.lcAt = now; if (P.lc.n > .3) VC.lev[pplKey(P.id)] = P.lc.L } let s = 0; for (let i = 0; i < P.buf.length; i += 4) s += P.buf[i] * P.buf[i];
+    const lv = Math.sqrt(s / (P.buf.length / 4)), talk = lv > .003 && P.g > .03;
     if (talk) P.talkAt = Date.now();
     if (lv < .002 && P.src && P.stalls != vLag.stalls && P.up && Date.now() - Math.max(P.up, vLag.at) > 3000) { P.stalls = vLag.stalls; vSrcIn(P) }
     const t2 = Date.now() - (P.talkAt || 0) < 350;
     if (t2 != P.talk) { P.talk = t2; vListUI() }
-    if (night) { const e = vEnt(P.id); if (e && e.rig) e.rig.vo = t2 ? lv : 0 }   // their mouth moves with it (15-hands-face mouth)
+    if (t2) near = Math.max(near, Math.min(1, P.g / .6));
+    if (night) { const e = vEnt(P.id); if (e && e.rig) e.rig.vo = t2 ? lv * Math.pow(10, (VLEV.guess - (VC.lev[pplKey(P.id)] ?? VLEV.guess)) / 20) : 0 }   // their mouth moves with it (15-hands-face mouth)
   }
+  auDuck(vVol() > 0 ? near : 0);
 }
 setInterval(() => { try { vTick() } catch (e) { console.warn('voice tick', e) } }, 50);

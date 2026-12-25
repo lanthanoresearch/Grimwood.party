@@ -15,6 +15,7 @@ function healthStep(e, dt, bleed) {
   /* a lit fire close by, sitting or not, warms you back faster */
   let fire = 0;
   for (const r of FIRES()) { const p = fireP(r), d = hypot(p[0] - e.pos[0], p[2] - e.pos[2]); if (d < 6) fire = max(fire, smooth(6, 2.5, d)) }
+  { const f = madeFires(e.pos, 6); if (f) fire = max(fire, smooth(6, 2.5, dist2(f.p, e.pos))) }   // 54d
   const rate = floor * .92 / REGEN_TIME * (1 + 1.6 * fire) * (e.seat ? 1.25 : 1) * (e.state == 'down' ? .5 : 1);
   if (e.life >= floor) { e.life = min(mx, e.life + mx * (1 - REGEN_FLOOR) / REST_TIME * (1 + fire) * dt); e.regen = 1 + fire; return }
   e.life = min(floor, e.life + rate * dt);

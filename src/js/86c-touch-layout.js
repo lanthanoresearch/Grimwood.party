@@ -39,7 +39,7 @@ function tlPlace(o) {
   /* the thumb that walks; and the middle, where the dot is */
   const wx = o.fixed ? max(W * .34, L + 158) : up ? W * .36 : W * .4;
   T.push([0, H * (up ? .6 : .34), wx, H]); T.push([W / 2 - 30, H / 2 - 30, W / 2 + 30, H / 2 + 30]);
-  const main = ['use', 'act', 'jump', 'run', 'crouch', ...(mon ? ['sight', 'throw'] : ['torch']), 'more', 'gog', 'mview', 'flare', 'throw', 'drop', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'hflare'];
+  const main = ['use', 'act', 'jump', 'run', 'crouch', ...(mon ? ['sight', 'throw'] : ['torch']), 'more', 'gog', 'mview', 'flare', 'throw', 'drop', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'hflare', 'mkfire'];
   const own = o.ids.filter(i => o.pos[i]), ids = [...main.filter(i => own.includes(i)), ...main.filter((i, k) => o.ids.includes(i) && !own.includes(i) && main.indexOf(i) == k)];
   /* last: a small screen with nearly every button on. Their own sizes and "near enough" do not count any more, and the
      thumb that walks has a little less room, so that every button is there */
@@ -80,7 +80,7 @@ function grpOf(mon) { const g = S.grp; return g && g.on ? (g.ids || []).filter(i
 const grpFits = (i, mon) => ageMinor() && i == 'mic' ? false : i == 'phone' ? !mon : i == 'mic' ? !mon && vcs('mode') == 'open' : i == 'sight' ? mon && monSightOn() : i == 'view' ? true : i == 'drop' ? !mon : !mon;
 /* the buttons this side has. all: the ones that come and go too (goggles), so that nothing jumps when they do */
 function tBtns(mon, all) {
-  const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn() ? ['sight'] : []) : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : []), ...(all || flareBtn() ? ['flare'] : [])]), ...(mon && S.x.view ? ['mview'] : []), ...['drop', 'throw', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'hflare'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? /^(drop|throw|roar|map)$/.test(k) : !/roar|map/.test(k)))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
+  const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn() ? ['sight'] : []) : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : []), ...(all || flareBtn() ? ['flare'] : [])]), ...(mon && S.x.view ? ['mview'] : []), ...['drop', 'throw', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'hflare', 'mkfire'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? /^(drop|throw|roar|map)$/.test(k) : !/roar|map/.test(k)))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
   return [...own.filter(k => !g.includes(k == 'mview' ? 'view' : k)), ...(g.length ? ['more'] : [])];
 }
 function tlNow(mon) { return tlPlace({...tlScreen(), mon, swap: S.swap, size: S.size, ids: tBtns(mon, 1), pos: tlPos(), fixed: S.stick == 'fixed'}) }
@@ -265,7 +265,7 @@ function drawTouchSet(p, sv) {
     togCtl('Show the thumb stick', S.vis, sv(v => { S.vis = v; buildTouch() }), 'The ring under your left thumb. It works the same when hidden.'),
     sldCtl('Button visibility', .25, 1, .05, S.op, sv(v => { S.op = v; buildTouch() }), null, 'Fainter buttons show more of the woods.')]); ctlBack(p, 'touch');
   p.append(setHead('Extra buttons'), x('drop', 'Drop'), x('throw', 'Throw'), x('light', 'Torch or flashlight'), x('bind', 'Tie off your wound'), x('view', 'First or third person'),
-    x('prone', 'Lie down or get up'), x('ask', 'Ask a teammate for a thing'), x('dropl', 'Drop your light'), x('hflare', 'Strike a flare'), x('roar', 'Monster: roar'), x('map', 'Monster: show or hide its map'));
+    x('prone', 'Lie down or get up'), x('ask', 'Ask a teammate for a thing'), x('dropl', 'Drop your light'), x('hflare', 'Strike a flare'), x('mkfire', 'Make a fire'), x('roar', 'Monster: roar'), x('map', 'Monster: show or hide its map'));
   const g = S.grp || {on: false, ids: []}, set = o => { S.grp = {...g, ...o}; saveAll(); buildTouch() };
   p.append(setHead('One button for several'), togCtl('More button', g.on, v => set({on: v, ids: g.ids.length ? g.ids : ['gog', 'view', 'drop', 'sight']}), 'Puts up to four calm buttons behind one. Tap it and they pop up round it. Attack, aim, run, jump and the like always stay out.'));
   if (g.on) for (const i in TL_CALM) if (!ageMinor() || i != 'mic') p.append(togCtl(i == 'phone' && ageMinor() ? 'Your phone' : TL_CALM[i], g.ids.includes(i), v => {

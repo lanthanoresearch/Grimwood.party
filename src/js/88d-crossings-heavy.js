@@ -58,7 +58,9 @@ function logsAt(x, z) { const o = []; solids(x, z, 2, c => { for (const l of c.c
 
 /* ---------- the cold shallows ---------- */
 /* plates of ice along both banks of a slow reach (natBuild, 22c). N.pl: [x, z, r, turn, broken] */
-/* only in a winter wood (docs/work/seasons.md): never ice beside green trees (owner, message 138). No winter yet, so none */
+/* only in a winter wood (docs/work/seasons.md): never ice beside green trees (owner, message 138). seaSet (19) switches it.
+   Whole plates are part of the shelf of ice along the banks, which the water's shader draws (20e); one that breaks is a hole
+   in that shelf with its pieces adrift in it */
 const ICE = { on: 0 };
 function iceBuild(add, seek_, busy, across, q) {
   if (!ICE.on) return;
@@ -70,20 +72,21 @@ function iceBuild(add, seek_, busy, across, q) {
 }
 /* is (x, z) in water like that? */
 function iceAt(x, z) { for (const N of NATS) if (N.k == 'ice' && abs(N.x - x) < 34 && abs(N.z - z) < 34) { const Rv = N.R; for (let j = N.i0; j <= N.i1; j++) if (hypot(Rv.X[j] - x, Rv.Z[j] - z) < max(Rv.WL[j], Rv.WR[j]) + 3) return N } return null }
-/* host: plates break underfoot, the cold comes in and goes (e.chl 0..1) */
+/* host: plates break underfoot; the water takes your breath, and its cold goes into you (55e coldNext) */
 function iceStep(e, dt) {
-  const inW = e.wL != null && (e.wd > .1 || e.wsw), N = inW && !e.out ? iceAt(e.pos[0], e.pos[2]) : null;
-  if (N) { for (const [j, p] of N.pl.entries()) if (!p[4] && hypot(p[0] - e.pos[0], p[1] - e.pos[2]) < p[2] * .85) { p[4] = 1; emit('snag', { i: N.id, j, k: 1 }); if (!e.mon && random() < .35) { e.bal = max(e.bal || 0, .4 + .3 * random()); e.balA = random() * TAU } } }
-  if (e.mon) return; const was = e.chl || 0;
-  if (N) { if (!was) emit('snd', { n: 'gasp', p: e.pos, id: e.id, v: .9 }); e.chl = min(1, was + dt / 22 * (e.wsw || e.state != 'ok' ? 2.4 : .5 + e.wd)) } else if (was) e.chl = max(0, was - dt / (warmAt(e) == 2 ? 9 : warmAt(e) ? 38 : 60));
-  if (e.chl > .15) { e.en = max(0, e.en - dt * 2.6 * e.chl); if (!(e.chT > G.t)) { e.chT = G.t + 3 + random() * 5; if (e.chl > .45) emit('snd', { n: 'gasp', p: e.pos, id: e.id, v: .35 + .3 * e.chl }) } }
+  const inW = e.wL != null && (e.wd > .1 || e.wsw), I_ = inW && !e.out ? iceAt(e.pos[0], e.pos[2]) : null, N = I_ || inW && !e.out && SEA.n == WINTER;   // (all water is that cold in winter)
+  if (I_) { for (const [j, p] of I_.pl.entries()) if (!p[4] && hypot(p[0] - e.pos[0], p[1] - e.pos[2]) < p[2] * .85) { p[4] = 1; emit('snag', { i: I_.id, j, k: 1 }); if (!e.mon && random() < .35) { e.bal = max(e.bal || 0, .4 + .3 * random()); e.balA = random() * TAU } } }
+  if (e.mon) return;
+  if (!N) { if (e.icy) e.icy = 0; return }
+  if (!e.icy) emit('snd', { n: 'gasp', p: e.pos, id: e.id, v: .9 }); e.icy = 1;
+  const c = e.cold || 0; if (c > .15) { e.en = max(0, e.en - dt * 2.6 * min(1, c)); if (!(e.chT > G.t)) { e.chT = G.t + 3 + random() * 5; if (c > .45) emit('snd', { n: 'gasp', p: e.pos, id: e.id, v: .35 + .3 * min(1, c) }) } }
 }
 /* the plate goes: a crack, a little water, and the pieces drift apart (every page) */
-function iceGo(N, j, quiet) { const p = N.pl[j]; if (!p) return; p[4] = 1; if (quiet) { p[5] = -99; return } p[5] = T0; const y = waterAt(p[0], p[1]); if (y == null) return; if (typeof sfx == 'function') { sfx('icec', [p[0], y, p[1]], .5 + .4 * p[2]); waterSplash(p[0], y, p[1], .16, 0, 0) } }
+function iceGo(N, j, quiet) { const p = N.pl[j]; if (!p) return; p[4] = 1; iceBreak(p[0], p[1], p[2] * .95); if (quiet) { p[5] = -99; return } p[5] = T0; const y = waterAt(p[0], p[1]); if (y == null) return; if (typeof sfx == 'function') { sfx('icec', [p[0], y, p[1]], .5 + .4 * p[2]); waterSplash(p[0], y, p[1], .16, 0, 0) } }
 /* drawn by natBatch: whole plates, or three pieces that tilt and drift off */
 function iceDraw(N, P) {
   for (const [x, z, r, a, b, t0] of N.pl) {
-    const y = p => (waterAt(...p) ?? N.R.L[N.i]); if (!b) { const Y = y([x, z]); P('nt_ic0', [x, Y + .01 + .008 * frac(x * 13.7), z], qY(a), [r, 1, r], frac(x)); continue }
+    const y = p => (waterAt(...p) ?? N.R.L[N.i]); if (!b) { continue }
     const t = min(1, (T0 - t0) / 6); if (t0 < -50 || t >= 1) { if (frac(x * 7.3) < .5) P('nt_ic1', [x + sin(a) * r * .5, y([x, z]) + .004, z + cos(a) * r * .5], qY(a), [r * .4, 1, r * .45], .4); continue }
     for (let k = 0; k < 3; k++) { const c = a + k * 2.09, d = r * (.42 + .5 * t), X = x + sin(c) * d, Z = z + cos(c) * d, tl = .32 * exp(-t * 5) * sin((T0 - t0) * 7 + k); P('nt_ic1', [X, y([x, z]) + .004 - .05 * t * (k ? 1 : 0), Z], _nqTilt(c, tl), [r * .5, 1, r * .56], frac(x + k * .3)) }
   }
@@ -93,8 +96,6 @@ const _nqTilt = (a, t) => { const f = [sin(a), t, cos(a)], z = norm(f), x = norm
 function iceMeshes(M) {
   for (const v of [0, 1]) M('nt_ic' + v, m => { const n = 12, b = m.vt([0, 0, 0], [0, 1, 0], 0, 0, 1, 0, 32); for (let i = 0; i <= n; i++) { const a = i / n * TAU; m.vt([cos(a) * 1.2, 0, sin(a) * 1.2], [0, 1, 0], cos(a) * 1.2, sin(a) * 1.2, 1, 0, 32) } for (let i = 0; i < n; i++) m.i.push(b, b + i + 2, b + i + 1) });
 }
-/* the way it feels: slower to get your breath, less sure on your feet, shivering (the rig reads e.chl) */
-{ const f = wadeMul; wadeMul = (e, run) => f(e, run) * (e.chl > .3 && run ? 1 - .22 * smooth(.3, 1, e.chl) : 1) }
 { const f = hunterStep; hunterStep = (e, I, dt) => { f(e, I, dt); iceStep(e, dt) } }
 { const f = monsterStep; monsterStep = (m, I, dt) => { m.lgv = m.vel[1]; f(m, I, dt); monOnLog(m, I, dt); if (m.wL != null) iceStep(m, dt) } }
 { const f = spansFx; spansFx = dt => { f(dt); if (dt > 0 && G.ents) logsFx(dt) } }

@@ -21,7 +21,7 @@ const restOf=e=>e.mon?1:statOf(e,'stamina');
 const bleedOf=e=>e.mon?1:1/(1+.06*featOf(e.ap,'tg'));
 /* careful work (bandages, lighting a torch or a fire, repairs, loading a gun): how much faster than average the hands
    are. CAREFUL: the kinds of holding Use that count as such (sitting down or unslinging a gun does not) */
-const CAREFUL=new Set(['treat','self','relight','lightit','kindle','mode','setup']);
+const CAREFUL=new Set(['treat','self','relight','lightit','kindle','mode','setup','mkfire']);
 const handsOf=(e,k)=>e.mon||k&&!CAREFUL.has(k)?1:statOf(e,'hands');
 /* how much of a fright sticks: the calm take less of it */
 const scareK=e=>e.mon?1:1/statOf(e,'calm');

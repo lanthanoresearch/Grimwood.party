@@ -36,7 +36,9 @@ const farmCeil = (u, w) => w < -.4 || w > 3.35;
 const FARMH_ROOF = {n: 17, z0: -FARMH.l - .4, dz: (2 * FARMH.l + .8) / 17, gaps: [1 << 10, 1 << 9 | 1 << 12]};
 const PAINTED = 42, WALLPAPER = 43;
 
-function farmhouseMesh() {
+/* made a wall at a time: winter dresses one while the menu is open (30b), and no finger should wait for all of it */
+function farmhouseMesh() { const g = farmhouseG(); let s; while (!(s = g.next()).done); return s.value }
+function* farmhouseG() {
   const m = new Mesh(), r = rng(219), H = FARMH, P = L.PLANK, D = L.DEAD, W = PAINTED, F = H.fl;
   const quad = (a, b, c, d, n, uv, ao, lay) => { const k = m.n; [a, b, c, d].forEach((p, i) => m.vt(p, n, uv[i][0], uv[i][1], ao, 0, lay)); const f = cross(sub(b, a), sub(c, a)); dot(f, n) > 0 ? m.i.push(k, k + 1, k + 2, k, k + 2, k + 3) : m.i.push(k, k + 2, k + 1, k, k + 3, k + 2) };
   const cuts = (a, b, holes, y) => { const o = []; let t = a; for (const h of [...holes].sort((p, q) => p[0] - q[0])) if (y > h[2] && y < h[3]) { if (h[0] > t + .01) o.push([t, h[0]]); t = h[1] } if (b > t + .01) o.push([t, b]); return o };
@@ -51,6 +53,7 @@ function farmhouseMesh() {
       }
     }
     /* inside: boards to the hip, paper above; the kitchen is boards all the way up */
+    yield;
     for (const s of out ? [-out] : [1, -1]) {
       const T = new Set([a, b]); for (const h of holes) { T.add(h[0]); T.add(h[1]) } if (k == 'w' && out) T.add(-.4); if (k == 'u' && c < 0) T.add(.6);
       const ts = [...T].sort((p, q) => p - q);
@@ -80,6 +83,7 @@ if (lay == W) { const nb = max(1, round((q - p) / .125)); for (let j = 0; j < nb
         for (let y = y0 + .02, i = 0; y < y1 + .04; i++) { const w = .19 + r() * .06, t_ = (r() - .5) * .07; board(m, Q(h0 - .16 - r() * .1, y + w / 2 + t_, out * .145), Q(h1 + .16 + r() * .1, y + w / 2 - t_, out * .145), .024, w, i % 3 == 1 ? P : D, [0, 1, 0], {us: .8, ou: r() * 9, ao: .85}); y += w + .012 + r() * .05 }
       }
     }
+    yield;
   }
   /* the doors, off their latch */
   for (const [i, [u0, w0, u1, w1]] of H.leaf.entries()) {
@@ -88,6 +92,7 @@ if (lay == W) { const nb = max(1, round((q - p) / .125)); for (let j = 0; j < nb
     for (const y of [.45, 1.25, 1.95]) for (const s of [-1, 1]) board(m, [u0 + d[0] * .05 + x[0] * s * .028, F + y, w0 + d[2] * .05 + x[2] * s * .028], [u0 + d[0] * (len_ - .05) + x[0] * s * .028, F + y + dy, w0 + d[2] * (len_ - .05) + x[2] * s * .028], .022, .11, W, [0, 1, 0], {us: .8, ou: r() * 9, ao: .8});
     m.tube([[u0 + d[0] * (len_ - .1) - x[0] * .075, F + 1.0, w0 + d[2] * (len_ - .1) - x[2] * .075], [u0 + d[0] * (len_ - .1) + x[0] * .075, F + 1.0, w0 + d[2] * (len_ - .1) + x[2] * .075]], [.026, .026], 10, 26, {ur: 1, cap: 26});
   }
+  yield;
   /* corners, the gables with a dark little window, the stones it stands on */
   for (const s of [-1, 1]) for (const z of [-1, 1]) { const x = s * (H.w + .075), q = z * (H.l + .075); board(m, [x, -.1, q - z * .05], [x, H.h, q - z * .05], .05, .13, W, [1, 0, 0], {us: .8, ou: r() * 9}); board(m, [x - s * .05, -.1, q], [x - s * .05, H.h, q], .13, .05, W, [0, 0, 1], {us: .8, ou: r() * 9}) }
   for (const s of [-1, 1]) {

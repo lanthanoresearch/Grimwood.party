@@ -38,5 +38,3 @@ function soreStep(e, dt) {
 const soreK = e => e.sore ? 1 - SORE.slow * smooth(.1, 1, e.sore) : 1;
 /* landing on bare soles: a drop hurts a little more, stiff boots take a little of it (42b fallHurt) */
 const landK = e => e.mon || !e.ap ? 1 : 1.12 - .16 * wearOf(apOn(e)).feet;
-/* how fast the cold comes through what they wear (55-modes): a plain shirt is 1, a coat, a trapper hat and wool gloves about .7 */
-const coldK = e => clamp(.3 + .7 * wearOf(apOn(e)).heatAll, .55, 1.1);

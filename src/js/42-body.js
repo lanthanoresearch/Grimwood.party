@@ -9,7 +9,7 @@
             ground to get up in), e.gp 0..1 (how far up), e.gf (a failed try, seconds), e.gtr (a trunk to lean on). */
 
 const injuryOf = e => e.mon ? clamp(1 - e.life / (e.maxLife || 900)) : clamp(1 - e.life / maxLife(e));
-const footingOf = e => e.mon ? 1.1 : heroStatsOf(e).footing.total / 100 * (e.chl ? 1 - .28 * e.chl : 1)/* cold through: 88d */;
+const footingOf = e => e.mon ? 1.1 : heroStatsOf(e).footing.total / 100 * (e.cold > .4 ? 1 - .28 * min(1, (e.cold - .4) / .6) : 1)/* cold through: 55e */;
 /* How easily they trip, slip or turn an ankle: every such rule asks here (owner messages 256, 261). 1: poor footing; about .25 for an average
    man in ordinary shoes; and each point put into footing takes two thirds of what is left, so two points make it something that almost
    never happens. Bare or good shoes, build and a chilled body count through footingOf. */

@@ -1,9 +1,4 @@
 /* ===== game modes (55-modes, 94b-modes-ui) ===== */
-/* the cold creeping in at the edges of the view (Survive the night) */
-#frost{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.2s;
- background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 52%,rgba(170,200,226,.16) 74%,rgba(214,232,246,.42) 100%);
- mix-blend-mode:screen}
-
 /* --- Saved setups: a second button beside Advanced options --- */
 #bPre small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dlg.presets{width:min(520px,100%)}

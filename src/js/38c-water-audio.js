@@ -118,11 +118,10 @@ function wauSetPos(p, x, y, z, c) {
 }
 function wauInit(c) {
   for (const k in WAU.buf) WAU.buf[k] = Array.isArray(WAU.buf[k]) ? WAU.buf[k].map(x => wauToBuf(c, x)) : wauToBuf(c, WAU.buf[k]);
-  /* the water's bus goes through the master volume (S.vol, 60-audio); a low-pass muffles it while the listener's head
-     is under water */
-  WAU.bus = c.createGain(); WAU.bus.gain.value = 1;
-  WAU.lp = c.createBiquadFilter(); WAU.lp.type = 'lowpass'; WAU.lp.frequency.value = 20000; WAU.lp.Q.value = .5;
-  WAU.bus.connect(WAU.lp); WAU.lp.connect(AU.m);
+  /* two ways out (60-audio auMix): the water itself belongs to the woods; somebody wading, swimming or falling in is a
+     sound of the game. A low-pass muffles both while the listener's head is under water */
+  const way = to => { const g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = .5; g.connect(lp); lp.connect(to); return {g, lp} };
+  WAU.ways = [way(AU.x.bed), way(AU.x.sfx)]; WAU.bus = WAU.ways[0].g; WAU.ev = WAU.ways[1].g;
   /* loop voices: two for rushing water, two for running water, one for lapping */
   for (const kind of ['rapids', 'rapids', 'flow', 'flow', 'lap']) {
     const s = c.createBufferSource(); s.buffer = WAU.buf[kind]; s.loop = true; s.loopStart = 0;
@@ -140,7 +139,7 @@ function wauOne(c, name, x, y, z, vol, ref = 2, d = 0) {
   const s = c.createBufferSource(); s.buffer = L[floor(random() * L.length)]; s.playbackRate.value = .88 + random() * .26;
   const g = c.createGain(); g.gain.value = vol;
   const p = wauPanner(c, ref, 1.2, d < 20); wauSetPos(p, x, y, z, c);
-  s.connect(g); g.connect(p); p.connect(WAU.bus); s.start(); sfxKeep(s, p);
+  s.connect(g); g.connect(p); p.connect(WAU.ev); s.start(); sfxKeep(s, p);
 }
 function waterAudioTick(ear) {
   const c = typeof AU != 'undefined' && AU.ctx;
@@ -152,11 +151,11 @@ function waterAudioTick(ear) {
     return;
   }
   if (WAU.ready < 0) return;
-  /* (the master volume applies through the bus: there are no separate ambience and effects volumes) */
+  /* (the volumes apply on the two ways out) */
   const amb = 1, sfxv = 1, now = c.currentTime;
   /* head under water: everything heard through the water is muffled and dull */
   const un = max(typeof waterCamUnder == 'function' && waterCamUnder() > .05 ? 1 : 0, typeof G != 'undefined' && G.me ? G.me.under || 0 : 0);
-  if (WAU.lp && abs((WAU.un ?? 0) - un) > .01) { WAU.un = un; WAU.lp.frequency.setTargetAtTime(un > .5 ? 380 : 20000, now, .08); WAU.bus.gain.setTargetAtTime(un > .5 ? .7 : 1, now, .08) }
+  if (WAU.ways && abs((WAU.un ?? 0) - un) > .01) { WAU.un = un; for (const w of WAU.ways) { w.lp.frequency.setTargetAtTime(un > .5 ? 380 : 20000, now, .08); w.g.gain.setTargetAtTime(un > .5 ? .7 : 1, now, .08) } }
   /* the loops follow the nearest audible water of their kind (refreshed a few times a second) */
   if (now - WAU.t > .25) {
     WAU.t = now;

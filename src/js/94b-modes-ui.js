@@ -127,10 +127,10 @@ function presetSum(s) {
 function presetCard(s, name) {
   const o = s.opt || {}, M = MODES[s.mode] ? s.mode : 'classic', own = ownTxt(s), tg = ['Weak', '', 'Tough', 'Ridiculous'][o.tough ?? 1] || '', nm = setMon(s);
   const c = el('span', 'pcd'), th = el('span', 'pth sky'), t = el('span', 'pct'), m = el('span', 'pcm'), w = el('span', 'pcw');
-  th.dataset.d = o.dark ?? 1; th.dataset.w = o.wx | 0; th.innerHTML = skyArt(o.map ?? 1);
+  th.dataset.d = o.dark ?? 1; th.dataset.w = o.wx | 0; th.dataset.s = seaOf(o) ? 'w' : ''; th.innerHTML = skyArt(o.map ?? 1);
   m.innerHTML = artSvg(MODE_ART[M], 56, 36, 'ti'); m.append(el('span', null, M == 'obj' ? own : [MODES[M].n, own.replace(/ (?=min\b)/, '\u00a0')].filter(Boolean).join(', ')));
   const bit = (ic, x, say) => { const b = el('span'); b.innerHTML = ic; b.append(x); b.setAttribute('aria-label', say); w.append(b) };
-  bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(s.max || 8), (s.max || 8) + ' players');
+  bit('', (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], ''); if (seaOf(o)) bit('', 'Winter', ''); bit(artSvg(ACH_IC.people, 24, 24, 'pi'), String(s.max || 8), (s.max || 8) + ' players');
   bit(nm ? artSvg(artMon(), 24, 24, 'pi').repeat(nm) : artSvg(ART_NOMON, 24, 24, 'pi'), nm ? tg : 'None', monTxt(nm, nm ? tg.toLowerCase() : ''));
   t.append(el('b', null, name), m, w); c.append(th, t); return c;
 }
@@ -142,7 +142,7 @@ function presetLoad(p) {
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKES.includes(+SET.wake)) SET.wake = 0;
   SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.pick = [];
   if (LB.solo && SET.who == 'pick') SET.who = 'rand';
-  SET.opt = {...SET_DEF.opt, ...amtUp({...(SET.opt && typeof SET.opt == 'object' ? SET.opt : {})})};
+  SET.opt = {...SET_DEF.opt, ...amtUp({...(SET.opt && typeof SET.opt == 'object' ? SET.opt : {})})}; SET.opt = seaPick(SET.opt, seaOf(SET.opt));
   svL(); toast('Loaded "' + limitText(p.n, TITLE_MAX) + '"');
 }
 function presetSave(name) {

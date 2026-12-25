@@ -28,9 +28,20 @@ const over = (S, who, a, I, n) => { S.ev(`__put(${who},${a},1.7);0`); const o = 
   /* struck while somebody stands on it */
   S.ev('__put(U_,0,0);0'); S.step(20); const p0 = S.json('U_.pos'); S.ev('bodyStruck(M_,V_,60,[1,.2,0],bodyMid(V_));0'); let mj = 0, y = p0[1]; for (let i = 0; i < 60; i++) { S.step(1); const q = S.json('U_.pos'); mj = Math.max(mj, Math.abs(q[1] - y)); y = q[1] } const p1 = S.json('U_.pos');
   ok(Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) < .05 && mj < .12, `struck, it does not push whoever stands on it (${Math.hypot(p1[0] - p0[0], p1[2] - p0[2]).toFixed(3)} m, ${mj.toFixed(3)} up or down in a step)`);
-  /* a second one falls on the first */
-  S.ev("{const c=bodyShape(V_).c;U_.pos=[c[0],0,c[2]];U_.pos[1]=surf(c[0],c[2],V_.pos[1]+.5);U_.state='ok'}0"); S.step(5); dead(S, 'U_'); S.step(120);
-  const q = S.json(`(()=>{const a=bodyShape(U_),b=bodyShape(V_);let m=0;for(const[p,q,r]of a.C)for(const[s,t,u]of b.C)for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const x=mix3(p,q,i/4),y=mix3(s,t,j/4);m=max(m,r+u-dist(x,y))}return{m,z:!!U_.rig.rag.sleep,up:a.y1-b.y1}})()`); ok(q.z && q.up > .03, `a second one comes to rest on it (${q.up.toFixed(2)} m higher, ${q.m.toFixed(2)} m pressed together)`);
+  /* a second one falls on the first: dropped squarely on another body it may come to rest on it or slip off it to the
+     ground; where it ends up hangs on the dice of the fall (how the first lies, which way the fall leans), so this is
+     judged over six falls from six headings (G-60): each must come to rest, none may pass through the other, and some
+     must end up resting on it */
+  const falls = [];
+  for (let k = 0; k < 6; k++) {
+    S.ev(`{const c=bodyShape(V_).c;Object.assign(U_,{state:'ok',st:0,life:100,vel:[0,0,0],deadT:0,frozen:0,how:null,headless:0,maul:null,fallK:null,ground:true});U_.rig.rag=null;U_.rig.first=1;U_.yaw=U_.look=${k}*1.05;U_.pos=[c[0],0,c[2]];U_.pos[1]=surf(c[0],c[2],V_.pos[1]+.5)}0`);
+    S.step(5); dead(S, 'U_'); S.step(120);
+    falls.push(S.json(`(()=>{const a=bodyShape(U_),b=bodyShape(V_);let m=0;for(const[p,q,r]of a.C)for(const[s,t,u]of b.C)for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const x=mix3(p,q,i/4),y=mix3(s,t,j/4);m=max(m,r+u-dist(x,y))}return{m,z:!!U_.rig.rag.sleep,up:a.y1-b.y1}})()`));
+  }
+  console.log('     falls: ' + falls.map(q => `${q.up >= 0 ? '+' : ''}${q.up.toFixed(2)} m, ${q.m.toFixed(2)} pressed, ${q.z ? 'still' : 'MOVING'}`).join('; '));
+  const on = falls.filter(q => q.z && q.up > .03).length, worst = Math.max(...falls.map(q => q.m));
+  ok(falls.every(q => q.z && q.m < .2), `a second one comes to rest on it or beside it (all ${falls.length} lie still; pressed together at most ${worst.toFixed(2)} m)`);
+  ok(on >= 2, `some of them come to rest on it (${on} of ${falls.length})`);
   S.ev('G.me=G.ents[0];0'); const L = [0, 1.5, 3].map(a => over(S, 'G.ents[0]', a, {run: 1}, 60)); ok(L.every(o => o.end > .9 && !o.air && o.jump < .16), `and both are stepped over (${L.map(o => o.rise.toFixed(2)).join(', ')} m up)`) }
 { /* a doorway */ const S = world(); const h = S.json(`(()=>{const r=REGL.find(r=>r.t=='cabin'||r.t=='barn');if(!r)return null;const D=toW(r,0,HOUSE[r.t].l),I_=toW(r,0,HOUSE[r.t].l-2);globalThis.HS=r;return{t:r.t,D,a:atan2(I_[0]-D[0],I_[1]-D[1])}})()`);
   if (h) { S.ev(`V_.pos=[${h.D[0]},0,${h.D[1]}];V_.pos[1]=surf(${h.D[0]},${h.D[1]},HS.h+.4);V_.yaw=${h.a}+PI/2;0`); S.step(3); dead(S); const r = [];

@@ -20,7 +20,7 @@ const QB_Q = [
   {k: 'pow', t: 'Fast or strong?', a: [['Fast', 'fast'], ['Both', 'runlift'], ['Strong', 'strong']]},
   {k: 'grit', t: 'Quiet or tough?', a: [['Quiet', 'quiet'], ['Both', 'hushed'], ['Tough', 'tough']]},
   {k: 'wits', t: 'How alert?', a: [['Carefree', 'calm'], ['Average', 'mind'], ['Alert', 'alert']]},
-  {k: 'dress', t: 'Dressed for?', a: [['Sneaking', 'dark'], ['The cold', 'warm'], ['Danger', 'guard']]},
+  {k: 'dress', t: 'Dressed for?', a: [['Sneaking', 'dark'], ['Winter', 'warm'], ['Danger', 'guard']]},
 ];
 /* What an answer promises: [question, answer, the stat it is about, how much better than an average person
    of that body (qbAvg) that is at the least]. A share (protection: points); below 0: only not much worse. qbPerson keeps every one of them, whatever else was answered, and the last screen names them first */
@@ -64,13 +64,14 @@ function qbMake(A, s, sx, dice, off, look, base) {
   const lean = k => (A[k] ?? 1) - 1, pw = lean('pow'), gr = lean('grit'), wi = lean('wits'), o = {...base, sx};
   o.h = hOfTall(1 + TALL_SPAN * s.t, o); o.b = clamp(s.b, -1, 1); o.wi = wi * .6 + off(4, .1);
   /* feats: from two in each, towards what was asked for and away from its opposite; the rest of the points fill the others */
-  const f = Object.fromEntries(FEAT.map(q => [q[0], 2])), up = [], down = [], r = dice(5), more = () => r() < .5 ? 3 : 2;
+  const f = Object.fromEntries(FEAT.map(q => [q[0], featMid(q[0])])), up = [], down = [], r = dice(5), more = () => r() < .5 ? 3 : 2;
   if (pw < 0) { f.sp += 3; f.sta++; f.str = 0; up.push('sp'); down.push('str') }
   if (pw > 0) { f.str += more() + s.x.str; f.sp = 0; up.push('str'); down.push('sp') }
   if (gr < 0) { f.ft++; f.ey++; f.tg = 0; down.push('tg') }
   if (gr > 0) { f.tg += more() + s.x.tg; f.ft--; up.push('tg') }
   if (wi > 0) f.ey++; if (wi < 0) f.sta++;
-  const K = FEAT.map(q => q[0]).filter(k => !up.includes(k)), free = K.filter(k => !down.includes(k));
+  if (A.dress == 1) f.wm = 2;   // dressed for the cold: the body too
+  const K = FEAT.map(q => q[0]).filter(k => k != 'wm' && !up.includes(k)), free = K.filter(k => !down.includes(k));
   const a = free[floor(r() * free.length)], b = free[floor(r() * free.length)]; f[a]++; f[b]--;
   const sum = () => FEAT.reduce((s, q) => s + f[q[0]], 0), max = ptsOf(o), best = L => L.reduce((x, k) => f[k] > f[x] ? k : x), least = L => L.reduce((x, k) => f[k] < f[x] ? k : x);
   for (const k in f) f[k] = clamp(f[k], 0, 5);
@@ -104,7 +105,7 @@ function qbLook(sx, dress, look) {
    it is no weakness of theirs when it only comes with the body they chose. Returns
    {up: [stat...], down: [...]}, what was asked for first, then the biggest.
    QB_BIG: how much of a difference is a big one for this stat (a tenth faster is a lot, a tenth louder is not) */
-const QB_BIG = {speed: .1, stamina: .5, health: .25, strength: .28, footing: .22, night: .22, hearing: .25, hide: .28, seen: .22, noise: .18, heat: .3, guard: 30};
+const QB_BIG = {speed: .1, stamina: .5, health: .25, strength: .28, footing: .22, night: .22, hearing: .25, hide: .28, seen: .22, noise: .18, heat: .3, guard: 30, warm: 1.5};
 const QB_SYM = {
   speed: '<circle cx="15.500" cy="4.200" r="1.900"/><path d="M13.600 8.200 9.600 12l3.800 2.600-1.600 5.600M13.600 8.200l2.600 3 3.400.4M13.600 8.200 9.400 7.400 6.600 10M9.800 14.400 8 17.200H4"/>',
   stamina: '<path d="M13 3 5.500 13.500H11L10 21l8-11h-5.500z"/>',
@@ -117,6 +118,7 @@ const QB_SYM = {
   seen: '<path d="M9.500 6A9.500 9.500 0 0 1 12 5.500C18 5.500 21.500 12 21.500 12a16 16 0 0 1-3 3.900M6 7.500A15.500 15.500 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 3.800-.9M3.500 3.500l17 17"/>',
   noise: '<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"/><path d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.700a7.500 7.500 0 0 1 0 10.600"/>',
   heat: '<path d="M7 20c-2.500-2.700 2-4.300 0-8s1-5 0-8M12 20c-2.500-2.700 2-4.300 0-8s1-5 0-8M17 20c-2.500-2.700 2-4.300 0-8s1-5 0-8"/>',
+  warm: '<path d="M12 3.500c.6 3 4.500 4.800 4.500 9a4.500 4.500 0 0 1-9 0c0-2 1.200-3 1.800-4.500.9.7 1.300 1.500 1.500 2.500.9-1.700 1.400-4 1.200-7zM6 20.500h12"/>',
   guard: '<path d="M12 3.500 5 6v5.500c0 4.300 2.800 7.300 7 9 4.200-1.700 7-4.700 7-9V6z"/>',
   even: '<path d="M5 9.500h14M5 14.500h14"/>',
 };
@@ -171,7 +173,7 @@ function qbTry(ap) {
 const qbMine = ap => 'lh' in ME.ap ? cleanAp({...ap, lh: ME.ap.lh}) : ap;
 function qbRoll(all) {
   const o = custAp();
-  qbTry(all ? qbMine(randAp(random, 1)) : cleanAp({...o, ...randBody(random, 1, o.sx)}));   // height, build, wits and every point; or all of it
+  qbTry(all ? qbMine(forSeason(randAp(random, 1))) : cleanAp({...o, ...randBody(random, 1, o.sx)}));   // height, build, wits and every point; or all of it
   if (typeof achGet == 'function') achGet('l_rand');   // achievements (96b-ach)
 }
 const qbSimple = () => qbTry(qbPerson(QB.A, QB.seed, QB.look, ME.ap));
