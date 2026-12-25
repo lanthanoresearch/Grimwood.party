@@ -811,6 +811,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **322.** "and make sure that when a new button shows up on touch controls or something, it actually works and doesn't just completely overlap new controls and stuff. You really need to get that control update out there."
 
+**323.** "make sure everything fits together and makes sense. It's got to be consistent across all devices and play well on everything. And I'm not talking about like speed-wise, that's obvious. I'm saying like control-wise and the way people access everything. There should be your back, which is where you can swap out weapons or whatever, where you can hold different things. It's like your rifle, or you get an axe, or something like that. So you can technically carry two things. You can carry a bunch of stuff on your belt, like 4 or 5 different things. And you can start with like one, or I don't know, and then you can have things in your hands. Just make sure everything makes sense. And then that's what you're going through and adding when it comes to equipment and stuff."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
