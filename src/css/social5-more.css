@@ -4,16 +4,19 @@
 .lz:hover,.lz:focus-visible{color:var(--em)}
 .lz:focus-visible{outline:2px solid var(--em);outline-offset:4px;border-radius:3px}
 #mHome .byline:has(.lz:hover),#mHome .byline:has(.lz:focus-visible){opacity:.95}
+/* the page is the news page's own frame (.nwc, social4-news: edge, corners, shadow, room inside, the line under its name, and
+   what a phone makes of them), so the two can never look unlike; only as wide as the achievements, so that it covers the
+   news it is opened from (owner message 246) */
 #more{z-index:7;grid-template-rows:100%;grid-template-columns:100%}
-#more>.lzc{justify-self:center;align-self:center;width:min(980px,100%);max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--s4);background:linear-gradient(180deg,rgba(18,19,16,.97),rgba(10,12,10,.97));border:1px solid var(--line)}
-.lzl{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));grid-auto-rows:max-content;align-content:start;gap:var(--s4);padding:4px}
-.lzg{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03)}
+#more>.lzc{justify-self:center;align-self:center;width:min(1060px,100%);grid-template-rows:auto minmax(0,1fr);gap:var(--s4);padding-bottom:var(--s5)}
+.lzl{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));grid-auto-rows:minmax(max-content,1fr);gap:var(--s4)}
+.lzg{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.03)}
 /* the pictures: a strip that stops on each one; the ring of the focus is drawn over them */
 .lzs{position:relative;overflow:hidden;background:#07090a}
 .lzv{display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;outline:none;cursor:pointer}
 .lzv::-webkit-scrollbar{display:none}
 .lzv img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;-webkit-user-drag:none}
-.lzs:has(.lzv:focus-visible)::after{content:"";position:absolute;inset:0;border:3px solid var(--em);box-shadow:inset 0 0 0 2px #0a0c0a;border-radius:11px 11px 0 0;pointer-events:none}
+.lzs:has(.lzv:focus-visible)::after{content:"";position:absolute;inset:0;border:3px solid var(--em);box-shadow:inset 0 0 0 2px #0a0c0a;border-radius:9px 9px 0 0;pointer-events:none}
 .lzn{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;display:grid;place-items:center;border-radius:50%;background:rgba(6,8,7,.72);border:1px solid rgba(236,229,214,.28);color:var(--ink);opacity:0;transition:opacity .18s,background .18s}
 .lzn.l{left:10px}.lzn.r{right:10px}.lzn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .lzn:hover{background:var(--em);color:#160802}.lzn:disabled{visibility:hidden}
@@ -24,7 +27,7 @@
 .lzd button::after{content:"";width:7px;height:7px;border-radius:50%;background:rgba(236,229,214,.45);transition:background .2s,transform .2s}
 .lzd button.on::after{background:#fff;transform:scale(1.25)}
 .lzq{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);padding:6px 10px;border-radius:8px;background:rgba(6,8,7,.86);color:#fff;font:600 13px/1.2 var(--sans);pointer-events:none}
-.lzb{display:grid;gap:12px;align-content:start;grid-template-rows:auto 1fr auto;padding:14px 16px 16px}
+.lzb{display:grid;gap:12px;grid-template-rows:auto 1fr auto;padding:14px 16px 16px}
 .lzh{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}.lzh>div{display:grid;gap:7px}
 .lzi{display:block;width:56px;height:56px}
 .lzh h3{font:400 var(--fs-l)/1.15 var(--serif);overflow-wrap:anywhere}
@@ -32,12 +35,18 @@
 .lzk{display:flex;flex-wrap:wrap;gap:6px}
 .lzk em{font:600 11px/1 var(--sans);font-style:normal;letter-spacing:.04em;color:var(--dim);padding:5px 8px;border-radius:5px;border:1px solid var(--line2)}
 .lzk em.w{color:#f0b98f;border-color:rgba(232,105,43,.5)}
-.lzgo{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:8px 12px;border-radius:8px;text-align:center;text-decoration:none;font:600 var(--fs-m)/1.1 var(--sans);color:#160802;background:var(--em);transition:background .15s}
+/* (the game's own orange button, .big, as high as in a dialog) */
+.lzgo{display:flex;align-items:center;justify-content:center;gap:9px;min-height:var(--hit);padding:6px 12px;text-align:center;text-decoration:none;font-size:var(--fs-l)}
 .lzgo svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.lzgo:hover,.lzgo:focus-visible{background:var(--em2)}
 .lzgo:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* a big screen: the words as big as the room beside them asks for */
+@media (min-width:900px) and (min-height:640px){.lzb{padding:18px 20px 20px;gap:14px}.lzi{width:72px;height:72px}.lzh{gap:16px}.lzh>div{gap:9px}.lzh h3{font-size:var(--fs-xl)}.lzt{font-size:18px}.lzk em{font-size:12px}}
 /* a phone held sideways: the pictures beside the words, one game under the other */
-@media (max-height:480px){.lzl{grid-template-columns:1fr}.lzg{grid-template-columns:min(48%,calc((100vh - 100px)*16/9)) 1fr;grid-template-rows:auto}.lzs{align-self:center}.lzb{padding:10px 14px;gap:8px}.lzi{width:46px;height:46px}.lzs:has(.lzv:focus-visible)::after{border-radius:0}}
-@media (max-width:500px){#more .vh h2{font-size:18px}.lzb{padding:12px 14px 14px;gap:10px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #more{padding:calc(6px + var(--st)) calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl))}
+ #more>.lzc{gap:8px;padding-bottom:10px}
+}
+@media (max-height:500px){.lzl{grid-template-columns:1fr}.lzg{grid-template-columns:min(48%,calc((100vh - 100px)*16/9)) 1fr;grid-template-rows:auto}.lzs{align-self:center}.lzb{padding:10px 14px;gap:8px}.lzi{width:46px;height:46px}.lzs:has(.lzv:focus-visible)::after{border-radius:0}}
+@media (max-width:620px) and (orientation:portrait){#more>.lzc{gap:12px;padding-bottom:12px}#more .vh{gap:var(--s2)}#more .vh h2{font-size:clamp(14px,4.4vw,24px)}.lzb{padding:12px 14px 14px;gap:10px}}
 @media (max-width:359px){.lzb{padding:10px 12px 12px;gap:9px}.lzi{width:48px;height:48px}}
-@media (prefers-reduced-motion:reduce){.lz,.lzn,.lzgo,.lzd button::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.lz,.lzn,.lzd button::after{transition:none}}

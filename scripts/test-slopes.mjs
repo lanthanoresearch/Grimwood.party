@@ -13,6 +13,8 @@ window.__trial=(g,dir,ap,secs,run,seedless)=>{const h=G.me;__g=g;h.ap={...h.ap,.
   dist_+=(h.pos[0]-p[0])*mx+(h.pos[2]-p[2])*mz;drift+=(h.pos[0]-p[0])*mz-(h.pos[2]-p[2])*mx;p=[...h.pos];if((h.stum||0)>s0+.5)st++;maxb=max(maxb,h.bal||0);
   if(h.state!='ok'){falls++;life+=maxLife(h)-h.life;reset();h.vel=[mx*4,0,mz*4]}}
  return{v:dist_/secs,st:st/secs,fall:falls/secs,falls,per10:falls/(dist_/10),drift:drift/secs,life,maxb,ft:footingOf(h),sp:heroStatsOf(h).speed.total}};return o.join(', ')})()`);
+const ODDS = S.json('[.2,.3,.45,.55].map(g=>[slopeRisk(g,5.5,.25)*10,slopeRisk(g,5.5,.93)*10,slopeRisk(g,5.5,.01)*10])');
+S.ev('RISK.k=.2;RISK.wait=1;0');   /* what the mishaps are like: tried far more often than they happen */
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++ };
 /* (the trial counts states other than ok; which mishap it was is read from the person) */
 S.ev(`window.__run=(g,dir,ft,metres,run)=>{const h=G.me;let ank=0,head=0,slide=0,stum=0,v=0,n=0,m=0;const f0=fall;const F=slopeFoot;
@@ -21,15 +23,23 @@ S.ev(`window.__run=(g,dir,ft,metres,run)=>{const h=G.me;let ank=0,head=0,slide=0
  slopeFoot=F;return {ank,head,slide,stum,m,v,per:(ank+head+slide+stum)/(m/10)}};0`);
 const show = (n, r) => console.log('     ' + n + ': ' + Math.round(r.m) + ' m, ankle ' + r.ank + ', headlong ' + r.head + ', slide ' + r.slide + ', stumble ' + r.stum + ', ' + (r.per * 100).toFixed(0) + '% per 10 m, best ' + r.v.toFixed(2) + ' m/s');
 const go = (g, dir, ft, m, run = 1) => S.json(`__run(${g},${dir},${ft},${m},${run})`);
+console.log('     side on at a sprint, a mishap per 10 m (average, poor, good footing), grade .2 .3 .45 .55: ' + ODDS.map(o => o.map(v => (v * 100).toFixed(1) + '%').join(' ')).join(' | '));
+ok(ODDS[3][0] > .01 && ODDS[3][0] < .05 && ODDS[3][1] > .06 && ODDS[3][1] < .14 && ODDS.every(o => o[2] < .002), 'side on it is a real risk for poor footing, a small one for average, none for good (owner messages 253, 254, 256)');
+/* straight down: faster and faster, a warning, then the fall; nobody falls who eases off when it shows */
+const down = (g, ft, ease, secs = 25) => S.json(`(()=>{const h=G.me;__trial(${g},PI,{},.1,1);__g=${g};h.state='ok';h.rush=0;h.ez=0;h.sfT=0;h.life=maxLife(h);h.pos=[0,terrainH(0,0),0];h.vel=[0,0,0];h.wv=[0,0];let warn=0,fell=0,v0=0,vw=0,vm=0,low=0;const dt=1/30;
+  for(let i=0;i<${secs}*30&&!fell;i++){h.en=enMax(h);h.tired=false;h.ank=0;h.chl=0;h.chl=(1-${ft}/footingOf(h))/.28;const m=G.ents.find(e=>e.mon);m.pos=[h.pos[0]+400,0,h.pos[2]];m.ai=null;const run=!(${ease}&&(h.ez=rushWarn(h)>.35?1:h.rush<.2?0:h.ez));if(!run)low=1;T0+=dt;simStep(dt,{[h.id]:{...IDLE,yaw:PI,pitch:0,mx:0,mz:-1,run}});const v=hypot(h.vel[0],h.vel[2]);if(i==45)v0=v;vm=max(vm,v);if(!warn&&rushWarn(h)>.05){warn=(i+1)*dt;vw=v}if(h.state!='ok')fell=(i+1)*dt}
+  h.chl=0;h.state='ok';return {warn,fell,v0,vw,vm,low}})()`);
+for (const g of [.2, .3, .45]) { const r = down(g, 1, 0); console.log(`     straight down a grade of ${g}: ${r.v0.toFixed(1)} m/s after 1.5 s, the warning after ${r.warn.toFixed(1)} s at ${r.vw.toFixed(1)}, down after ${r.fell.toFixed(1)} s at ${r.vm.toFixed(1)} m/s`); ok(r.warn > 1.5 && r.fell - r.warn > 1.5 && r.vm > r.v0 * 1.15, 'faster and faster, a warning in good time, and only then the fall') }
+{ const r = down(.3, 1, 1, 40); ok(!r.fell && r.low, 'easing off when it shows keeps you up') } { const r = down(.09, 1, 0); ok(!r.fell && !r.warn, 'a gentle slope never does it') }
+{ const a = down(.3, .8, 0), b = down(.3, 1, 0), c = down(.3, 1.4, 0); ok(a.fell < b.fell && !c.fell, `average feet stay up longer than poor ones (${a.fell.toFixed(0)}, ${b.fell.toFixed(0)} s), sure ones hold any pace`) }
 const D = Math.PI, U = 0, X = Math.PI / 2;
-const fl = go(0, X, 1, 60), up = go(.45, U, 1, 60), dn2 = go(.25, D, 1.47, 40), dn = go(.45, D, 1, 160), ac = go(.45, X, 1, 160), acB = go(.45, X, 1.47, 160), wk = go(.45, X, .8, 60, 0);
-for (const [n, r] of [['flat', fl], ['up', up], ['gently down, sure feet', dn2], ['down', dn], ['across', ac], ['across, the best footing', acB], ['walking across', wk]]) show(n, r);
+const fl = go(0, X, 1, 60), up = go(.45, U, 1, 60), dn2 = go(.25, D, 1.47, 40), ac = go(.45, X, .85, 160), acM = go(.45, X, 1, 160), acB = go(.45, X, 1.47, 160), wk = go(.45, X, .8, 60, 0);
+for (const [n, r] of [['flat', fl], ['up', up], ['gently down, sure feet', dn2], ['across, poor footing', ac], ['across', acM], ['across, the best footing', acB], ['walking across', wk]]) show(n, r);
 ok(fl.per == 0 && up.per == 0, 'flat ground and uphill: never anything');
 ok(up.v < fl.v * .9 && up.v > fl.v * .55, 'uphill only slower');
 ok(dn2.v > fl.v * 1.04, 'downhill faster');
-ok(dn.head >= 2 && dn.per > .15 && dn.per < .7, 'down a steep slope at a sprint: a good chance to go headlong');
-ok(ac.ank >= 1 && ac.slide >= 1 && ac.per > .15 && ac.per < .7, 'along the side of one: ankles turn, feet go');
-ok(acB.per < ac.per * .6, 'good footing helps a lot');
+ok(ac.ank >= 1 && ac.slide >= 1 && ac.per > .3 && ac.per < 3, 'along the side of one: ankles turn, feet go');
+ok(!acM.ank && acM.per < ac.per * .7, 'average footing: no twisted ankle'); ok(!acB.per, 'good footing: nothing');
 ok(wk.per == 0, 'at a walk nothing happens');
 /* a turned ankle: no running, it heals by itself */
 const A = S.json(`(()=>{const h=G.me;__run(0,0,1,10,1);h.ank=3;const o=[];for(let i=0;i<150;i++){h.en=100;simStep(1/30,{[h.id]:{...IDLE,yaw:0,pitch:0,mx:0,mz:1,run:1}});o.push([h.ank,hypot(h.vel[0],h.vel[2])])}return {hurt:o[60],well:o[149]}})()`);

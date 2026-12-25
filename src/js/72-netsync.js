@@ -107,6 +107,7 @@ function nsClean(I) {
 }
 function nsInput(e, m, I) {
   nsClean(I);
+  if (!(m.lt >= LOOT_V)) lootTell();   // an older page: it filled the woods its own way (39c-loot)
   e.vt = isFinite(m.vt) ? clamp(+m.vt, G.t - NS_BACK, G.t) : null;
   const c = +m.c;
   if (!isFinite(c)) { nsUseIn(e, I, m.q); return }   // an older page: as it comes
@@ -444,12 +445,12 @@ function nsHunMove(e, I, dt) {
   e.getup = max(0, (e.getup || 0) - dt);
   const stc = I.stance ?? (I.crouch ? 1 : 0), crouch = stc == 1, prone = stc == 2 && e.ground;
   if (!prone && e.pr0) e.getup = .55; e.pr0 = prone;
-  const want = wl > .1, gun = e.tool && (e.tool.k == 'revolver' || e.tool.k == 'shotgun') && e.tool.ammo > 0;
-  const aim = gun && (I.aim || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
+  const want = wl > .1, gun = gunUp(e);
+  const aim = gun && (I.aim || I.hf && mgHeld(e) || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
   const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !(e.ank > 0) && !blowBack(e, wx, wz);
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
-  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * (e.ank > 0 && !prone ? .75 : 1) * wadeMul(e, run);
+  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * (e.ank > 0 && !prone ? .75 : 1) * wadeMul(e, run) * soreK(e);
   if (e.prone) [wx, wz] = lowMove(e, I, wx, wz, dt); else hunYaw(e, I, want, wx, wz, aim, dt);   // 40b-aim-turn and 40c-low-turn, as the host
   if (I.jump && e.ground && e.en >= JUMP_EN && !e.tired && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0) && !overNow(e, wx, wz)) e.jp = .15;
   if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = (1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0)) * jumpHv(e); e.vel[1] = 4.9 * hv * (1 + .35 * (sizeOf(e) - 1)); e.ground = false } }
@@ -481,7 +482,7 @@ function nsMonMove(m, I, dt) {
 }
 /* the input to the host: at once when something changes (a key, the direction you move in), else every 30 ms.
    Your page started moving you on it this very frame, so the host should start at the same moment of your time. */
-const NS_KEYS = ['run', 'crouch', 'stance', 'use', 'jumpHeld', 'aim', 'fp', 'h', 'gh', 'ah'];
+const NS_KEYS = ['run', 'crouch', 'stance', 'use', 'jumpHeld', 'aim', 'fp', 'h', 'gh', 'ah', 'hf'];
 function nsSendIn(dt, I) {
   const me = G.me; if (!I || !me) return;
   const a = G.acc = G.acc || {}, L = NSY.lastIn;
@@ -501,7 +502,7 @@ function nsSendIn(dt, I) {
 function nsTag(msg) {
   msg.q = ++NSY.q; const t = NSY.ct || 0; NSY.sent.set(NSY.q, t); msg.c = round(t * 1000) / 1000;
   if (NSY.sent.size > 200) for (const k of NSY.sent.keys()) { if (k < NSY.q - 150) NSY.sent.delete(k); else break }
-  msg.vt = round(NSY.rt * 1000) / 1000;
+  msg.vt = round(NSY.rt * 1000) / 1000; msg.lt = LOOT_V;
   return msg;
 }
 /* the server picked us to host: everything waiting is played out, and everyone stands where the newest snapshot had them */

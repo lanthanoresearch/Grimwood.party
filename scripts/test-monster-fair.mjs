@@ -23,7 +23,8 @@ const boot = process.argv.includes('node=1') ? bootNode : bootB;
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'stand,dodge,cut,led').split(','), P = k => PART.includes(k);
 const g = await boot({out: '.shots-gp/fair', role: 'm', w: 320, h: 200});
-await g.E(`window.__NOPOST=1;for(const h of hunters())h.ai=null;0`);
+/* everybody a plain person in plain clothes: a random one is faster or slower, and a thick coat takes something from a claw */
+await g.E(`window.__NOPOST=1;for(const h of hunters()){h.ai=null;h.ap=wornAp(cleanAp({...AP0}));h.life=100}0`);
 /* a flat open spot, away from trees, props, buildings and water (a creature swimming in a lake is not this test) */
 await g.E(`(()=>{const m=G.me;const wet=(x,z)=>{for(let a=0;a<12;a++)for(const r of [0,4,9])if(waterAt(x+Math.sin(a*.52)*r,z+Math.cos(a*.52)*r)!=null)return true;return false};let best=null,bs=1e9;for(let i=0;i<900;i++){const x=m.pos[0]+(i%30-15)*6,z=m.pos[2]+(floor(i/30)-15)*6;let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<10)c++});const sl=abs(terrainH(x+5,z)-terrainH(x-5,z))+abs(terrainH(x,z+5)-terrainH(x,z-5));const s=c*3+sl*2+(propHit([x,terrainH(x,z)+1,z],8)?20:0)+(structAt(x,z)?50:0)+(wet(x,z)?99:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;return best})()`);
 /* record where the hunter was when the blow fell */

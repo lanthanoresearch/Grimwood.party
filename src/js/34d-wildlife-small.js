@@ -201,7 +201,7 @@ function wlfVoices(dt, cam, t, dawn) {
 function wilSparks(cam, parts, LC) {
   if (!wilOn() || !WIL.s || env.dk < .4) return; const t = G.t, n = Q === QUAL.low ? 5 : 12;
   PONDS.forEach((P, k) => { if (hypot(P.x - cam[0], P.z - cam[2]) > 60 + P.R) return; for (let i = 0; i < n; i++) { const r = q => h3(i, q, 60 + k), a = r(1) * TAU, R = P.R * (.95 + r(2) * .9), x = P.x + sin(a + sin(t * .05 + i) * .25) * R + sin(t * .4 + i * 2) * 1.2, z = P.z + cos(a + sin(t * .05 + i) * .25) * R + cos(t * .33 + i) * 1.2, u = frac(t * (.16 + r(3) * .08) + r(4)), g = smooth(0, .06, u) * smooth(.24, .10, u); if (g < .02) continue; const p = [x, max(terrainH(x, z), P.L || -99) + .5 + r(5) * 1.4 + u * 1.2, z], d = dist(p, cam); parts.push({p, s: .035 + d * .0032, t: 0, c: [.75 * g, 1.15 * g, .16 * g, 1]}) } });
-  let m = Q === QUAL.low ? 3 : 8; for (const L of LC) { if (m <= 0) break; if (L.d || L.c[0] < 12 || L.r < 30 || dist(L.p, cam) > 26) continue; for (let i = 0; i < 4 && m > 0; i++, m--) { const w = T0 * (2.1 + i * .37) + i * 9, R = .28 + .22 * sin(w * .37 + i), p = add(L.p, [sin(w) * R + .1 * sin(w * 3.7), .1 + .25 * sin(w * 1.31 + i), cos(w * 1.13) * R]); parts.push({p, s: .016 + .006 * sin(T0 * 60 + i), t: 2, c: [.8, .62, .4, .9]}) } }
+  let m = Q === QUAL.low ? 3 : 8; for (const L of LC) { if (m <= 0) break; if (L.fl || L.d || L.c[0] < 12 || L.r < 30 || dist(L.p, cam) > 26) continue; for (let i = 0; i < 4 && m > 0; i++, m--) { const w = T0 * (2.1 + i * .37) + i * 9, R = .28 + .22 * sin(w * .37 + i), p = add(L.p, [sin(w) * R + .1 * sin(w * 3.7), .1 + .25 * sin(w * 1.31 + i), cos(w * 1.13) * R]); parts.push({p, s: .016 + .006 * sin(T0 * 60 + i), t: 2, c: [.8, .62, .4, .9]}) } }
 }
 
 /* --- drawing --- */

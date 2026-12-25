@@ -18,8 +18,8 @@ if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 if (!only || only == 'ui') {
   for (const [n, w, h, txt] of [['pc', 1280, 720, 1], ['up', 390, 844, 1], ['side', 844, 390, 1], ['up2', 360, 640, 2]]) {
     await p.setViewportSize({width: w, height: h});
-    for (const t of ['body', 'feats']) {
-      await E(`S.txt=${txt};S.calm=1;accApply();ME.ap=cleanAp({});menuScene();openCust('${t}');${t == 'body' ? "setAp(apOfBody(BODIES[2],ME.ap))" : "setAp(apOfBody(BODIES[4],ME.ap))"};if(!window.__w){window.__w=1;for(let i=0;i<6;i++)tick(.1)}MENU.F=null;for(let i=0;i<3;i++)tick(.1);0`);
+    for (const t of ['body']) {
+      await E(`S.txt=${txt};S.calm=1;accApply();ME.ap=cleanAp({});menuScene();openCust('${t}');setAp(apOfBody(BODIES[2],ME.ap));if(!window.__w){window.__w=1;for(let i=0;i<6;i++)tick(.1)}MENU.F=null;for(let i=0;i<3;i++)tick(.1);0`);
       await shot(`ui-${n}-${t}`);
       if (t == 'body') { await E(`$('cbody').scrollTop=9999;0`); await shot(`ui-${n}-${t}-end`) }
     }

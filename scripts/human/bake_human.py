@@ -2,6 +2,7 @@
 
     sh scripts/human/fetch-makehuman.sh            # once: sparse clone of the source data
     python3 scripts/human/bake_human.py [mhdir]    # writes assets/models/human.bin
+    FEET=1 python3 scripts/human/bake_human.py ... # only the bare foot (assets/models/feet.bin)
     node scripts/human/modest.mjs                  # always: lays the torso, hips and thighs as plain draped clothes
 
 What comes out (see the loader in src/js/12-human.js for the exact byte layout):
@@ -498,6 +499,47 @@ for sd, sg in (('L', 1), ('R', -1)):
     P[sel] = P[sel] * (1 - w) + Q * w
 cloth_disp = np.linalg.norm(P - P0, axis=1)
 log('clothes fitted')
+
+# ---------------------------------------------------------------- the bare left foot, on its own (feet.bin)
+# What a boot is made on, and what is there without one (src/js/14g-feet.js mirrors it for the right). It stands on the
+# ground: the leg above it is a boot sole longer, taken up between the ankle and the calf.
+def bake_foot():
+    keep = isbody & (P0[:, 0] > 0) & (legW > .5) & (P0[:, 1] < .34)
+    f = F[np.isin(FM, [MAT_BODY]) & keep[F].all(1)]
+    ids = np.unique(f)
+    inv = -np.ones(NV, np.int64)
+    inv[ids] = np.arange(len(ids))
+    B = P0.copy()
+    B[:, 1] -= SOLE * smoothstep(.30, .10, B[:, 1])
+    n_ = vnormals(B, F)
+    # creases between the toes, under the arch: how much of the sky each point sees within two centimetres
+    pts, nn = B[ids], n_[ids]
+    d = pts[None] - pts[:, None]
+    L = np.linalg.norm(d, axis=2) + 1e-9
+    c = np.clip((d * nn[:, None]).sum(2) / L, 0, 1) * np.exp(-(L / .012) ** 2)
+    c /= np.exp(-(L / .012) ** 2).sum(1)[:, None]
+    ao_ = np.clip(1 - 5.5 * c.sum(1), .25, 1)
+    o4 = np.argsort(-Wv, axis=1)[ids, :4]
+    w = np.take_along_axis(Wv[ids], o4, 1)
+    w = np.round(w / w.sum(1, keepdims=True) * 255).astype(np.int64)
+    w[:, 0] += 255 - w.sum(1)
+    out = np.zeros((len(ids), 26), np.uint8)
+    out[:, 0:12] = pts.astype('<f4').view(np.uint8).reshape(-1, 12)
+    out[:, 12:15] = np.clip(np.round(nn * 127), -127, 127).astype(np.int8).view(np.uint8)
+    out[:, 15] = np.round(ao_ * 127).astype(np.uint8)
+    out[:, 16] = np.clip(np.round(nail_m[ids] * 255), 0, 255).astype(np.uint8)
+    out[:, 18:22] = w
+    out[:, 22:26] = o4
+    ix = inv[f].ravel().astype('<u2')
+    dst = os.path.join(os.path.dirname(OUT), 'feet.bin')
+    with open(dst, 'wb') as h:
+        h.write(b'GWF1' + struct.pack('<II', len(ids), ix.size) + out.tobytes() + ix.tobytes())
+    log('wrote', dst, len(ids), 'points', ix.size // 3, 'triangles', os.path.getsize(dst), 'bytes')
+
+
+bake_foot()
+if os.environ.get('FEET'):
+    sys.exit(0)
 
 # morph deltas follow the smoothing: smooth them the same way where cloth is
 def morph(d_base):

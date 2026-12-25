@@ -1,8 +1,9 @@
 /* ===== Character screen =====
-   Built only from LOOK_FIELDS (every appearance field, described for the UI), FEAT (feats) and
-   START_KIT (kit), so new fields appear here by themselves.
-   Categories: Body, Face, Hair, Clothing, Kit, Feats. The camera frames what you are changing, you can
-   drag to turn your person. Every choice is a name and nothing more (owner message 108): what it does shows in
+   Built only from LOOK_FIELDS (every appearance field, described for the UI) and FEAT (feats), so new fields appear
+   here by themselves.
+   One list per kind of thing (owner message 134): whoever looks for a hat goes to Head, and every hat is there, the
+   ordinary ones and then the power items (39e-wear-rules): you pick one of each. The camera frames what you are
+   changing, your person wears what you are looking at (lookAp), and you can drag to turn them. Every choice is a name and nothing more (owner message 108): what it does shows in
    your stats beside them, as it changes (93b-stats-panel). */
 
 /* until the appearance data ships its own LOOK_FIELDS, the same description built from APN/APM */
@@ -13,30 +14,53 @@ const LOOK_FALLBACK = [
   {k: 'wi', name: 'Wits', group: 'body', type: 'slider', min: -1, max: 1, step: .05, cam: 'body', mid: 0, fmt: v => wordOf(v, ['Very unwary', 'Unwary', 'Carefree', 'Average', 'Alert', 'Sharp', 'Very sharp'])},
   {k: 'sx', name: 'Body', group: 'body', type: 'choice', opts: ['Male', 'Female'], cam: 'body'},
   {k: 'sk', name: 'Skin tone', group: 'body', type: 'colour', opts: SKINC, cam: 'body'},
-  {k: 'f', name: 'On your face', group: 'face', type: 'gear', opts: APN.f, cam: 'face'},
-  {k: 'hair', name: 'Hair', group: 'hair', type: 'choice', opts: APN.hair, cam: 'face', ok: (ap, i) => hairOK(ap.sx, i)},
-  {k: 'hc', name: 'Hair colour', group: 'hair', type: 'colour', opts: HAIRC, cam: 'face'},
-  {k: 'beard', name: 'Facial hair', group: 'hair', type: 'choice', opts: APN.beard, cam: 'face', when: ap => !(ap.sx > .5)},
-  /* clothing: the shirt and trousers are the base; every other piece is optional (39b-gear) */
-  {k: 'top', name: 'Shirt', group: 'clothing', type: 'choice', opts: APN.top, cam: 'body', sub: 'Body'},
-  {k: 'c1', name: 'Shirt colour', group: 'clothing', type: 'colour', opts: CLOTH, cam: 'body', sub: 'Body'},
-  {k: 'ol', name: 'Over your shirt', group: 'clothing', type: 'gear', opts: APN.ol, cam: 'body', sub: 'Body'},
-  {k: 'oc', name: 'Its colour', group: 'clothing', type: 'colour', opts: OUTC, names: OUTCN, cam: 'body', sub: 'Body', when: ap => !!(WEAR.ol[ap.ol] || {}).col},
-  {k: 'hat', name: 'Hat', group: 'clothing', type: 'gear', opts: APN.hat, cam: 'face', sub: 'Head'},
-  {k: 'tc', name: 'Hat colour', group: 'clothing', type: 'colour', opts: CLOTH, cam: 'face', sub: 'Head', when: ap => ap.hat > 0},
-  {k: 'sc', name: 'Scarf', group: 'clothing', type: 'gear', opts: APN.sc, cam: 'face', sub: 'Neck'},
-  {k: 'bc', name: 'Scarf and bandana colour', group: 'clothing', type: 'colour', opts: CLOTH, cam: 'face', sub: 'Neck'},
-  {k: 'pc', name: 'Trousers', group: 'clothing', type: 'colour', opts: TROU, cam: 'feet', sub: 'Legs'},
-  {k: 'sh', name: 'Shoes', group: 'clothing', type: 'gear', opts: APN.sh, cam: 'feet', sub: 'Legs'},
-  {k: 'st', name: 'In your hands', group: 'kit', type: 'choice', opts: APN.st, cam: 'hands'},
-  {k: 'sg', name: 'On your head', group: 'kit', type: 'gear', opts: APN.sg, cam: 'face'},
-  {k: 'so', name: 'On your belt', group: 'kit', type: 'gear', opts: APN.so, cam: 'body'},
+  {k: 'hair', name: 'Hair', group: 'face', type: 'gear', opts: APN.hair, cam: 'face', ok: (ap, i) => hairOK(ap.sx, i)},
+  {k: 'hc', name: 'Hair colour', group: 'face', type: 'colour', opts: HAIRC, cam: 'face'},
+  {k: 'beard', name: 'Facial hair', group: 'face', type: 'gear', opts: APN.beard, cam: 'face', when: ap => !(ap.sx > .5)},
+  /* what is worn and carried, a list per kind. list: the choices shown, in order (the others are power items and have a
+     list of their own, marked pow, after the ordinary things) */
+  {k: 'hat', name: 'Hats', group: 'head', type: 'gear', opts: APN.hat, cam: 'face'},
+  {k: 'sg', name: 'Power items', group: 'head', type: 'gear', pow: 1, opts: APN.sg, list: [0, 2], cam: 'face'},
+  {k: 'tc', name: 'Hat colour', group: 'head', type: 'colour', opts: CLOTH, cam: 'face', when: ap => ap.hat > 0},
+  {k: 'f', name: 'On your face', group: 'mask', type: 'gear', opts: APN.f, list: [0, 5, 6, 7, 1, 8, 2, 3, 4, 9], cam: 'face'},
+  {k: 'fg', name: 'Power items', group: 'mask', type: 'gear', pow: 1, opts: APN.fg, cam: 'face'},
+  {k: 'sc', name: 'Round your neck', group: 'mask', type: 'gear', opts: APN.sc, cam: 'face'},
+  {k: 'bc', name: 'Scarf and bandana colour', group: 'mask', type: 'colour', opts: CLOTH, cam: 'face'},
+  {k: 'top', name: 'Shirt', group: 'top', type: 'gear', opts: APN.top, cam: 'body'},
+  {k: 'c1', name: 'Shirt colour', group: 'top', type: 'colour', opts: CLOTH, cam: 'body'},
+  {k: 'ol', name: 'Over your shirt', group: 'over', type: 'gear', opts: APN.ol, list: [0, 1, 3, 4, 5, 7], cam: 'body'},
+  {k: 'op', name: 'Power items', group: 'over', type: 'gear', pow: 1, opts: APN.op, cam: 'body'},
+  {k: 'oc', name: 'Its colour', group: 'over', type: 'colour', opts: OUTC, names: OUTCN, cam: 'body', when: ap => !!(WEAR.ol[ap.ol] || {}).col},
+  {k: 'pc', name: 'Trousers', group: 'legs', type: 'colour', opts: TROU, cam: 'feet'},
+  {k: 'gl', name: 'Gloves', group: 'hands', type: 'gear', opts: APN.gl},
+  {k: 'sh', name: 'Shoes', group: 'feet', type: 'gear', opts: APN.sh, list: [3, 0, 1, 2], cam: 'feet'},
+  {k: 'st', name: 'In your hands', group: 'held', type: 'gear', opts: APN.st, list: [1, 0, 4, 2, 3, 8, 9, 10, 11, 12, 13, 14], cam: 'hands'},
+  {k: 'hp', name: 'Power items', group: 'held', type: 'gear', pow: 1, opts: APN.hp, cam: 'hands'},
+  {k: 'so', name: 'On your belt', group: 'belt', type: 'gear', opts: APN.so, list: [0, 1], cam: 'belt'},
+  {k: 'bp', name: 'Power items', group: 'belt', type: 'gear', pow: 1, opts: APN.bp, cam: 'belt'},
 ];
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
-const CTABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['clothing', 'Clothing'], ['kit', 'Kit'], ['feats', 'Feats']];
-const TAB_CAM = {body: 'body', face: 'face', hair: 'face', clothing: 'body', kit: 'hands', feats: 'body'};
+/* the kinds: the name on its button, and in a sentence ("Randomize your hat?") */
+const CTABS = [['body', 'Body', 'body and feats'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Top', 'shirt'], ['over', 'Over it', 'coat'],
+  ['hands', 'Hands', 'gloves'], ['legs', 'Legs', 'trousers'], ['feet', 'Feet', 'shoes'], ['held', 'In your hands', 'things in hand'], ['belt', 'Belt', 'belt']];
+const TAB_CAM = {body: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', over: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
+const TAB_IC = {
+  body: '<circle cx="12" cy="4.700" r="2.200"/><path d="M12 8c-2.600 0-4 1-4.400 3L7 15M12 8c2.600 0 4 1 4.400 3l.6 4M9.500 8.700V14L9 21M14.500 8.700V14l.5 7M12 14.500V16"/>',
+  face: '<path d="M6.500 11c0-4.500 2.300-7 5.500-7s5.500 2.500 5.500 7c0 5-2.700 9-5.500 9s-5.500-4-5.500-9z"/><path d="M6.500 10c3.500-.3 6-1.600 7.200-3.600.7 1.900 2 3.100 3.800 3.600M9.700 12.500h.01M14.300 12.500h.01M10.300 16c1.100.8 2.300.8 3.400 0"/>',
+  head: '<path d="M5.500 14.500c-.3-6 2.600-9 6.500-9s6.800 3 6.500 9"/><path d="M2.500 15.500c3.200-1.200 6.300-1.700 9.500-1.700s6.300.5 9.500 1.700c-1.500 2-5 2.700-9.500 2.700s-8-.7-9.500-2.700z"/>',
+  mask: '<path d="M5 8.500c2.300-1.700 4.600-2.500 7-2.500s4.700.8 7 2.500c.4 6-2.600 10-7 10s-7.400-4-7-10z"/><path d="M8 11.300c1.100-.8 2.100-.8 3 0M13 11.300c.9-.8 1.900-.8 3 0M9.500 15h5"/>',
+  top: '<path d="M8.500 4 4 6.500 2.500 11l3 1L7 10.500V20h10v-9.500l1.500 1.500 3-1L20 6.500 15.500 4c-.7 1.500-2 2.200-3.500 2.200S9.200 5.500 8.500 4z"/>',
+  over: '<path d="M9 3.500 5 6 3 19h3.500l1-6v8h9v-8l1 6H21L19 6l-4-2.500M9 3.500 12 8l3-4.500M12 8v13"/>',
+  hands: '<path d="M8 12V6.500a1.500 1.500 0 0 1 3 0V11M11 10.500V5a1.500 1.500 0 0 1 3 0v5.500M14 10.500V6.500a1.500 1.500 0 0 1 3 0V14c0 4-2.200 6.500-5.500 6.500-2.800 0-4.200-1.300-5.500-3.700L4.200 13.500a1.400 1.400 0 0 1 2.400-1.400L8 14"/>',
+  legs: '<path d="M7 3.500h10l1.500 17h-4.700L12 10.500l-1.800 10H5.500zM7 6.500h10"/>',
+  feet: '<path d="M7 3.500h5.500v8c2.500 1.500 5 2 7 3.300 1 .7 1.300 1.700 1.300 3.200H7zM4.500 20.500h16.300M9.500 7H12M9.500 10H12.300"/>',
+  held: '<path d="M12 2.500c2.200 2.500 3.300 4 3.300 6a3.300 3.300 0 0 1-6.600 0c0-1.300.8-2.300 1.500-3.400.6.600.9 1.200.9 1.800.8-1.300 1.200-2.600.9-4.400zM10.500 13h3l-.6 8.500h-1.800z"/>',
+  belt: '<path d="M2.500 9h6M15.500 9h6M2.500 14.500h6M15.500 14.500h6M8.500 7.500h7V16h-7zM12 11.800h3.500"/><path d="M4.500 14.500v5h4v-5"/>',
+};
+const BOLT = '<svg class="bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 2 5 13.500h5.500L9 22l9.500-12.500H13z"/></svg>';
 /* want: the feats as you chose them, for the look in mine (see wantFeats) */
-const CUST = {want: null, mine: null, tab: 'body', undo: [], pushT: 0, built: '', more: false};
+/* peek: the power fields left off for the moment, because the ordinary things they stand in for are being looked at */
+const CUST = {peek: null, last: null, lk: null, sk: null, want: null, mine: null, tab: 'body', undo: [], pushT: 0, more: false};
 /* a person at height 1 is this tall, in metres (shown in feet and inches or metres, see 97-units.js) */
 const HUMAN_H = 1.76;
 /* a slider's place in words: seven of them, the middle one only right at the middle */
@@ -49,16 +73,18 @@ const visible = f => !f.when || f.when(ME.ap);
 function openCust(tab) {
   if (G.phase != 'menu') return;
   audioInit();
-  if (tab) CUST.tab = tab;
+  if (tab && TAB_CAM[tab]) CUST.tab = tab;
+  CUST.peek = CUST.last = null;
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
   $('mHome').hidden = true; $('cust').hidden = false; $('bHot').hidden = true;
   $('menu').classList.add('cz'); gearSync();
-  custUI(); $('cbody').scrollTop = 0; statsReset(); statsUI(); qbOffer();
+  showAp(); custUI(); $('cbody').scrollTop = 0; statsReset(); statsUI(); qbOffer();
   if (DEV == 'pad' || DEV == 'kb') setTimeout(() => { const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }, 50);
 }
 function closeCust() {
   MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false); qbFirstOff();
-  $('cust').hidden = true; $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
+  CUST.peek = null; $('cust').hidden = true; showAp();
+  $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
   ME.name = limitText($('nm').value, NAME_MAX); $('nm').value = ME.name; saveAll();
   if (DEV != 'touch') $('bCust').focus();
 }
@@ -72,14 +98,58 @@ $('nm').onfocus = () => { MENU.view = 'face' };
 function menuSync() {
   wantFeats();   // a look from outside: its own feats, not the ones chosen for the last one
   if ($('nm').value != ME.name && document.activeElement != $('nm')) $('nm').value = ME.name;
-  const c = menuChar();
-  if (c && c.ap !== ME.ap) { const st = c.ap.st; c.ap = ME.ap; if (st != ME.ap.st) menuEquip(c, ME.ap.st, true) }
+  CUST.peek = null; showAp(1);
   if (!$('cust').hidden) { custUI(); statsUI() }
   qbSync();
 }
 
 /* ---------- changing the look ---------- */
-const WIPE_GROUPS = ['clothing', 'hair', 'face'];
+/* the look in the picture and in the numbers: what your person wears in a night with power items, or, while you are
+   looking at the ordinary things of a kind, with that kind's power item left off */
+function lookAp() {
+  /* (or whoever is being tried on in Quick build, 93d) */
+  const M = custAp(), P = M === ME.ap ? CUST.peek : null, L = CUST.lk; if (L && L.of === M && L.peek === P) return L.ap;
+  const a = P ? {...M} : M; for (const f of P || []) a[f] = 0; const ap = wornAp(a);
+  CUST.lk = {of: M, peek: P, ap}; return ap;
+}
+/* what hides the things on a page: your person takes it off while you are on it, so that a shirt under a ghillie suit or
+   hair under a hat is always in the picture. Only in the picture: your numbers are still those of all you wear */
+const LONG_OVER = [1, 2, 5, 6];
+const PEEL = {
+  /* (a ghillie suit has a hood of its own that covers the hair) */
+  face: a => ({hat: 0, sg: 0, f: 0, fg: 0, sc: 0, ...(a.ol == 2 ? {ol: 0} : {})}),
+  top: a => ({ol: 0}),
+  legs: a => LONG_OVER.includes(a.ol) ? {ol: 0} : null,
+  feet: a => LONG_OVER.includes(a.ol) ? {ol: 0} : null,
+  /* (the hands empty: a gun held low hangs across the belt) */
+  belt: a => ({ol: 0, st: 1}),
+};
+function seenAp() {
+  const w = lookAp(), off = PEEL[CUST.tab] && !QB.on && !$('cust').hidden && PEEL[CUST.tab](w), L = CUST.sk;
+  if (!off || Object.keys(off).every(k => (w[k] | 0) == off[k])) return w;
+  if (L && L.w === w && L.tab == CUST.tab) return L.ap;
+  const ap = {...w, ...off}; Object.defineProperty(ap, '_p', {value: ap});
+  CUST.sk = {w, tab: CUST.tab, ap}; return ap;
+}
+/* the person in the picture takes on the look: clothes change with a wipe, things in the hands by the hands. now: at once */
+const WIPE_KEYS = ['gl', 'hat', 'tc', 'f', 'sc', 'bc', 'top', 'c1', 'ol', 'oc', 'pc', 'sh', 'hair', 'hc', 'beard'];
+function showAp(now) {
+  const c = menuChar(), a = seenAp(), old = c && c.ap; if (!c || old === a) return;
+  /* (picked again before the hands are done: they turn back half way) */
+  if ((MENU.swap ? MENU.swap.st : old.st) != a.st) { if (MENU.swap) { MENU.swap = null; c.act = c.useP = null } now ? (c.ap = a, menuEquip(c, a.st, true)) : menuSwapKit(a.st) }
+  if (!now && !MENU.wipe && WIPE_KEYS.some(k => old[k] !== a[k])) menuWipe(old);
+  c.ap = a; menuHeadGear(c);
+}
+/* something of this field was picked: it is what you are looking at now */
+function custSee(k) {
+  const f = lookFields().find(f => f.k == k); if (!f || f.group != CUST.tab) return;
+  CUST.last = k;
+  if (f.pow) { CUST.peek = null; return }
+  /* its own power item, and whatever else would keep it off (goggles, for a hat with a brim) */
+  const o = k == 'tc' ? 'hat' : k == 'oc' ? 'ol' : k, off = new Set(NOT_WITH.filter(r => r.off == o && clash(r, ME.ap)).map(r => r.by));
+  if (POWER_OF[o] && ME.ap[POWER_OF[o]]) off.add(POWER_OF[o]);
+  CUST.peek = off.size ? [...off] : null;
+}
 const FEATK = FEAT.map(f => f[0]), featsOf = ap => Object.fromEntries(FEATK.map(k => [k, clamp(round(ap[k] ?? 2), 0, 5)]));
 /* The feats as you chose them. A body that gets fewer points takes some back (39-stats trimFeats); they are remembered
    here, and in the store, so sliding back returns them. They belong to one look only: when the look is replaced from
@@ -106,32 +176,26 @@ function setAp(next, keys) {
   if (performance.now() - CUST.pushT > 650) { CUST.undo.push(was); if (CUST.undo.length > 60) CUST.undo.shift() }
   CUST.pushT = performance.now();
   ownAp(next, want);
-  const c = menuChar();
-  if (c) {
-    const ch = Object.keys(ME.ap).filter(k => ME.ap[k] !== old[k]);
-    const F = lookFields(), wipe = ch.some(k => { const f = F.find(x => x.k == k); return f && WIPE_GROUPS.includes(f.group) && f.type != 'slider' });
-    if (ch.includes('st')) menuSwapKit(ME.ap.st);
-    if (wipe && !MENU.wipe) menuWipe(c.ap);
-    c.ap = ME.ap;
-    if (ch.includes('sg')) menuHeadGear(c);
-  }
+  for (const k of keys || Object.keys(ME.ap).filter(k => ME.ap[k] !== old[k])) custSee(k);
+  showAp();
   $('bUndo').disabled = !CUST.undo.length;
   custValues(); statsUI();
 }
 function custUndo() {
   const a = CUST.undo.pop(); if (!a) return;
   CUST.pushT = performance.now(); const old = ME.ap; ownAp(a, a.want);
-  const c = menuChar(); if (c) { if (old.st != ME.ap.st) menuSwapKit(ME.ap.st); c.ap = ME.ap; menuHeadGear(c) }
+  CUST.peek = null; for (const k in ME.ap) if (ME.ap[k] !== old[k]) custSee(k);
+  showAp();
   $('bUndo').disabled = !CUST.undo.length; custUI(); statsUI();
 }
-const tabKeys = t => t == 'feats' ? FEAT.map(f => f[0]) : fieldsOf(t).map(f => f.k);
+const tabKeys = t => [...fieldsOf(t).map(f => f.k), ...(t == 'body' ? FEATK : [])];
 /* Undo, Randomize and Reset live in a small menu behind the ⋮ button, and Randomize and Reset ask first */
-const bodyTab = () => CUST.tab == 'body' || CUST.tab == 'feats';
-const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', 'look'])[1].toLowerCase();
+const bodyTab = () => CUST.tab == 'body';
+const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', '', 'look'])[2];
 function custReset() { const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
 function custRand() {
   const r = randAp(random, 1), o = {...ME.ap};
-  if (CUST.tab == 'feats' || CUST.tab == 'body') Object.assign(o, randBody(random, 1, ME.ap.sx));   // height, build, wits and every point; the looks stay
+  if (bodyTab()) Object.assign(o, randBody(random, 1, ME.ap.sx));   // height, build, wits and every point; the looks stay
   else for (const k of tabKeys(CUST.tab)) if (k in r) o[k] = r[k];
   CUST.pushT = 0; setAp(o); custUI();
   if (typeof achGet == 'function') achGet('l_rand');   // achievements (96b-ach)
@@ -148,10 +212,10 @@ function custMore(v) {
 /* "Randomize your look?" with Cancel and Randomize; nothing changes until you say so, and Undo brings it back */
 function custAsk(k) {
   custMore(false);
-  const t = tabName(), feats = CUST.tab == 'feats';
+  const t = tabName();
   const Q = {
     rand: bodyTab() ? ['Randomize body and feats?', 'A new height, build, wits and feats. Your looks and clothes stay. You can undo it.', 'Randomize', custRand] : ['Randomize your ' + t + '?', 'Everything under ' + t + ' gets a new random pick. You can undo it.', 'Randomize', custRand],
-    reset: ['Reset ' + (feats ? 'your feats' : 'your ' + t) + '?', 'Everything under ' + t + ' goes back to the start. You can undo it.', 'Reset', custReset],
+    reset: ['Reset your ' + t + '?', 'Everything under ' + t + ' goes back to the start. You can undo it.', 'Reset', custReset],
   }[k];
   if (!Q) return;
   /* only ever on a yes: if the question cannot be shown, nothing changes */
@@ -171,49 +235,32 @@ addEventListener('pointerdown', e => { if (CUST.more && !e.target.closest('#cMor
 /* ---------- building the panel ---------- */
 function custUI() {
   /* the same page as already shown: new values in the same controls, nothing rebuilt */
-  const page = CUST.tab + '|' + ((CUST.sub || {})[CUST.tab] || '');
-  if (CUST.page == page && $('cbody').childElementCount) { custHead(); custValues(); return }
+  if (CUST.page == CUST.tab && $('cbody').childElementCount) { custHead(); custValues(); return }
   UPD.length = 0;
   const tb = $('ctabs'); tb.textContent = '';
   for (const [v, n] of CTABS) {
-    if (v != 'feats' && !fieldsOf(v).length) continue;
-    const b = el('button', null, n); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v;
-    b.onclick = () => { if (CUST.tab == v) return; CUST.tab = v; MENU.view = TAB_CAM[v]; MENU.spinT = 0; custUI(); $('cbody').scrollTop = 0 };
+    if (!fieldsOf(v).length) continue;
+    const b = el('button'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TAB_IC[v] + '</svg>'; b.append(el('span', null, n));
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v;
+    b.onclick = () => { if (CUST.tab != v) custGo(v) };
     tb.append(b);
   }
+  tb.style.setProperty('--k', tb.childElementCount);
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
-  if (bodyTab()) d.append(ptsBar());
-  if (CUST.tab == 'body') d.append(qbButton());   // the guided way and the dice (93d)
-  if (CUST.tab == 'feats') featsUI(d);
-  else {
-    /* a category with sub-sections (Clothing: Head, Body, Legs...) shows them as small tabs, one at a time,
-       so the panel stays short; the camera frames the part being changed */
-    const F = fieldsOf(CUST.tab), subs = [...new Set(F.map(f => f.sub).filter(Boolean))];
-    let only = null;
-    if (subs.length > 1) {
-      CUST.sub = CUST.sub || {};
-      only = subs.includes(CUST.sub[CUST.tab]) ? CUST.sub[CUST.tab] : subs[0];
-      const bar = el('div', 'csubs'); bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', tabName());
-      for (const n of subs) {
-        const b = el('button', null, n); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n == only);
-        b.onclick = () => { if (CUST.sub[CUST.tab] == n) return; CUST.sub[CUST.tab] = n; const f = F.find(f => f.sub == n); if (f && f.cam) { MENU.view = f.cam; MENU.spinT = 0 } custUI(); $('cbody').scrollTop = 0 };
-        bar.append(b);
-      }
-      d.append(bar);
-    }
-    let sub = null;
-    for (const f of F) {
-      if (only && f.sub && f.sub != only) continue;
-      if (!only && f.sub && f.sub != sub) { sub = f.sub; d.append(el('h4', 'csub', sub)) }
-      d.append(f.k == 'st' ? kitField(f) : f.type == 'gear' ? gearField(f) : fieldUI(f));
-    }
-  }
-  CUST.page = CUST.tab + '|' + ((CUST.sub || {})[CUST.tab] || '');
+  if (bodyTab()) d.append(ptsBar(), qbButton());   // the guided way and the dice (93d)
+  for (const f of fieldsOf(CUST.tab)) d.append(f.type == 'gear' ? gearField(f) : fieldUI(f));
+  if (bodyTab()) { d.append(el('h4', 'csub', 'Feats')); featsUI(d) }
+  CUST.page = CUST.tab;
   custValues(); custMoreBelow();
 }
+/* to another kind of thing: your person is back in what they wear with power items */
+function custGo(v) {
+  CUST.tab = v; CUST.peek = CUST.last = null; MENU.view = TAB_CAM[v]; MENU.spinT = 0;
+  showAp(); custUI(); statsUI(); $('cbody').scrollTop = 0;
+}
 function custHead() {
-  $('bRandT').textContent = 'Randomize ' + (bodyTab() ? 'body and feats' : tabName()); $('bResetT').textContent = 'Reset ' + tabName();
+  $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
   $('bUndo').disabled = !CUST.undo.length;
 }
 /* more below: the list fades at its foot until you reach its end (nothing changes its place, and only while it scrolls) */
@@ -231,7 +278,7 @@ function fieldUI(f) {
   head.append(lab, val); r.append(head);
   const focus = () => { MENU.view = f.cam || TAB_CAM[CUST.tab] };
   r.addEventListener('focusin', focus); r.addEventListener('pointerdown', focus);
-  const set = v => setAp({...ME.ap, [f.k]: v});
+  const set = v => setAp({...ME.ap, [f.k]: v}, [f.k]);
   if (f.type == 'slider') {
     r.classList.add('sl');
     const i = el('input'); i.type = 'range'; i.min = f.min; i.max = f.max; i.step = f.step || .01; i.setAttribute('aria-label', f.name);
@@ -281,35 +328,41 @@ function ptsBar() {
   return box;
 }
 const max0 = v => max(0, v);
-/* the start kit: a card per choice, its picture and its name */
-function kitField(f) {
-  const r = el('div', 'cf kit'); r.append(el('div', 'cfh', f.name));
-  const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup');
-  const B = (f.opts || APN.st).map((n, i) => {
-    const k = START_KIT[i] || 'none', b = el('button', 'kc'); b.setAttribute('role', 'radio');
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (KIT_IC[k] || '') + '</svg>';
-    b.append(el('b', null, n));
-    b.onclick = () => setAp({...ME.ap, [f.k]: i});
-    b.addEventListener('focusin', () => MENU.view = 'hands');
-    g.append(b); return b;
-  });
-  r.append(g);
-  UPD.push(() => B.forEach((b, i) => b.setAttribute('aria-checked', i == ME.ap[f.k])));
-  return r;
-}
-/* clothing, head gear and the belt: a card per choice with its name */
+/* what you wear and carry: a card per choice with its picture and a word (93d-thing-pics). Where a kind has power
+   items, the line under each heading says when that pick is the one in use, and the pick that is not in the picture
+   steps back; it can be tapped all the same, and then your person puts it on */
 function gearField(f) {
-  const r = el('div', 'cf kit gear'); r.dataset.k = f.k; r.append(el('div', 'cfh', f.name));
+  const r = el('div', 'cf kit gear' + (f.pow ? ' pow' : '')); r.dataset.k = f.k;
+  const pf = f.pow ? f.k : POWER_OF[f.k], h = el('div', 'cfh'), when = el('span', 'cfw');
+  if (f.pow) h.innerHTML = BOLT;
+  h.append(el('span', 'cfl', f.name)); if (pf || f.when) h.append(when); r.append(h);
   const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', f.name);
-  const B = (f.opts || []).map((n, i) => {
-    const b = el('button', 'kc wc'); b.setAttribute('role', 'radio');
-    b.append(el('b', null, n));
-    b.onclick = () => setAp({...ME.ap, [f.k]: i});
+  const B = (f.list || f.opts.map((_, i) => i)).map(i => {
+    const b = picBtn(f.k, i, f.opts[i]); b.setAttribute('role', 'radio');
+    b.onclick = () => setAp({...ME.ap, [f.k]: i}, [f.k]);
     b.addEventListener('focusin', () => MENU.view = f.cam || TAB_CAM[CUST.tab]);
-    g.append(b); return b;
+    g.append(b); return [b, i];
   });
   r.append(g);
-  UPD.push(() => B.forEach((b, i) => b.setAttribute('aria-checked', i == (ME.ap[f.k] | 0))));
+  UPD.push(() => {
+    /* What is marked is what your person has on in the picture. Something that does not go with the rest is greyed, each
+       one by itself; picking it is allowed all the same: it is what you wear on nights without the other, so it keeps a
+       dashed edge while the other is worn, and while you look at it your person has the other one off */
+    const own = ME.ap[f.k] | 0, peek = !!CUST.peek && (CUST.peek.includes(pf) || CUST.last == f.k), off = !f.pow && !peek ? takenOff(ME.ap, f.k) : '', on = off ? 0 : own; let why = '';
+    for (const [b, i] of B) {
+      b.setAttribute('aria-checked', i == on); b.classList.toggle('kept', i == own && i != on);
+      /* greyed, with a small picture of what it does not go with in its corner, and the words on the line above */
+      const r = !f.pow && !peek && i != on && notWith(ME.ap, f.k, i); if (r) why = why || r.why;
+      b.classList.toggle('no', !!r); picBar(b, r ? POWER[r.by].keys[ME.ap[r.by]] : '');
+      const t = r ? f.opts[i] + ' (' + r.why.toLowerCase() + ')' : f.opts[i]; if (b.title != t) { b.title = t; b.setAttribute('aria-label', t) }
+    }
+    /* a power item worn instead of the whole list (a gun for what is in your hands): the list steps back */
+    const inst = pf && !!ME.ap[pf], all = inst && (f.pow ? peek : !!POWER[pf].as && !peek);
+    r.classList.toggle('idle', !!all);
+    const t = off || why || (!pf ? '' : f.pow ? own ? 'With power items' : '' : inst ? 'Without power items' : '');
+    if (when.textContent != t) when.textContent = t;
+    if (f.when) { const no = !visible(f); r.classList.toggle('off', no); r.inert = no; if (no) when.textContent = OFF_WHY[f.k] || '' }
+  });
   return r;
 }
 const KIT_IC = {
@@ -351,7 +404,7 @@ function featsUI(d) {
 
 /* ---------- keyboard and controller ---------- */
 const custOpen = () => G.phase == 'menu' && !$('menu').hidden && MENU.mode == 'cust' && $('set').hidden;
-function custTab(n) { const T = CTABS.filter(([v]) => v == 'feats' || fieldsOf(v).length).map(t => t[0]); const i = T.indexOf(CUST.tab); CUST.tab = T[(i + n + T.length) % T.length]; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; custUI(); const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }
+function custTab(n) { const T = CTABS.filter(([v]) => fieldsOf(v).length).map(t => t[0]), i = T.indexOf(CUST.tab); custGo(T[(i + n + T.length) % T.length]); const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }
 addEventListener('keydown', e => {
   if (!custOpen()) return;
   if (DLG.on) return;
@@ -362,7 +415,7 @@ addEventListener('keydown', e => {
     const L = [...$('cMore').querySelectorAll('button:not(:disabled)')], i = L.indexOf(document.activeElement);
     const n = L[(i + (e.code == 'ArrowDown' ? 1 : -1) + L.length) % L.length]; n && n.focus();
   }
-  else if (e.target && e.target.getAttribute && e.target.getAttribute('role') == 'tab' && (e.code == 'ArrowRight' || e.code == 'ArrowLeft')) { e.preventDefault(); custTab(e.code == 'ArrowRight' ? 1 : -1) }
+  else if (e.target && e.target.getAttribute && e.target.getAttribute('role') == 'tab' && /^Arrow/.test(e.code)) { e.preventDefault(); custTab(/Right|Down/.test(e.code) ? 1 : -1) }
   else if ((e.ctrlKey || e.metaKey) && e.code == 'KeyZ') { e.preventDefault(); custUndo() }
 });
 addEventListener('keydown', e => { if (G.phase == 'menu' && MENU.mode == 'home' && !$('menu').hidden && $('set').hidden && e.code == 'KeyC' && document.activeElement.tagName != 'INPUT') openCust() });

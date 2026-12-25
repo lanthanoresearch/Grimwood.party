@@ -30,6 +30,11 @@ function hangBytes(i8, u8, q, h) {
 }
 /* how far down an arm pushes a cape: to the middle of the fingers (to the wrist only, a hand swung forward came out through it) */
 const handEnd = s => HFING && HFING[s] ? mix3(HJ['wr' + s], HFING[s][2].j[2], .8) : HJ['wr' + s];
+/* and the thumb, which stands out in front of a hand that hangs: held off the fingers only, it came through a cloak just over
+   the hem (seen on the menu, from in front: owner message 246). A hand is all that lies between the line to the fingers and the
+   line to the thumb (drawn in a little: the thumb is far slimmer than the arm whose radius goes round these lines, and out at its
+   very end it lifted the hem of a cape like a tent) */
+const thumbEnd = s => HFING && HFING[s] ? mix3(HFING[s][0].j[2], mix3(HJ['wr' + s], handEnd(s), .6), .38) : HJ['wr' + s];
 const hangGLSL = () => {
   const by = (a, b) => `(uMorph.y>0.?${(+a).toFixed(5)}:${(-b).toFixed(5)})*uMorph.y`;   // what the build adds: a for heavy, b for thin
   const v3 = p => `vec3(${p.map(x => x.toFixed(4)).join(',')})`, f = x => x.toFixed(4), H = HANG;
@@ -51,7 +56,7 @@ const hangGLSL = () => {
   vec3 hl=(uB[11]*vec4(${v3(add(HJ.hiL, [0, 0, H.hz]))},1.)).xyz,kl=(uB[11]*vec4(${v3(HJ.knL)},1.)).xyz,hr=(uB[14]*vec4(${v3(add(HJ.hiR, [0, 0, H.hz]))},1.)).xyz,kr=(uB[14]*vec4(${v3(HJ.knR)},1.)).xyz;
   float za=${by(H.fat.z[0], H.thin.z[0])},zb=${by(H.fat.z[1], H.thin.z[1])};
   vec3 al=(uB[0]*vec4(${v3([H.tx, H.ty[0], H.tz])}+vec3(0.,0.,za),1.)).xyz,bl=(uB[2]*vec4(${v3([H.tx, H.ty[1], H.tz])}+vec3(0.,0.,zb),1.)).xyz,ar=(uB[0]*vec4(${v3([-H.tx, H.ty[0], H.tz])}+vec3(0.,0.,za),1.)).xyz,br=(uB[2]*vec4(${v3([-H.tx, H.ty[1], H.tz])}+vec3(0.,0.,zb),1.)).xyz;
-  vec3 ul=(uB[5]*vec4(${v3(mix3(HJ.elL, HJ.shL, H.armTop[0]))},1.)).xyz,ur=(uB[8]*vec4(${v3(mix3(HJ.elR, HJ.shR, H.armTop[0]))},1.)).xyz,el=(uB[5]*vec4(${v3(HJ.elL)},1.)).xyz,wl=(uB[6]*vec4(${v3(HJ.wrL)},1.)).xyz,fl=(uB[7]*vec4(${v3(handEnd('L'))},1.)).xyz,er=(uB[8]*vec4(${v3(HJ.elR)},1.)).xyz,wr=(uB[9]*vec4(${v3(HJ.wrR)},1.)).xyz,fr=(uB[10]*vec4(${v3(handEnd('R'))},1.)).xyz;
+  vec3 ul=(uB[5]*vec4(${v3(mix3(HJ.elL, HJ.shL, H.armTop[0]))},1.)).xyz,ur=(uB[8]*vec4(${v3(mix3(HJ.elR, HJ.shR, H.armTop[0]))},1.)).xyz,el=(uB[5]*vec4(${v3(HJ.elL)},1.)).xyz,wl=(uB[6]*vec4(${v3(HJ.wrL)},1.)).xyz,fl=(uB[7]*vec4(${v3(handEnd('L'))},1.)).xyz,er=(uB[8]*vec4(${v3(HJ.elR)},1.)).xyz,wr=(uB[9]*vec4(${v3(HJ.wrR)},1.)).xyz,fr=(uB[10]*vec4(${v3(handEnd('R'))},1.)).xyz,tl=(uB[7]*vec4(${v3(thumbEnd('L'))},1.)).xyz,tr=(uB[10]*vec4(${v3(thumbEnd('R'))},1.)).xyz;
   if(sc){/* (flat across the whole of a scarf's end: rounding off under one edge of it, it twisted that edge out) */vec3 w=(al-ar)*.35;al+=w;ar-=w;w=(bl-br)*.35;bl+=w;br-=w;}
   float ra=(${f(H.thigh[0] + H.off)}+${by(H.fat.thigh[0], H.thin.thigh[0])})*k,rb=(${f(H.thigh[1] + H.off)}+${by(H.fat.thigh[1], H.thin.thigh[1])})*k,rt=(${f(H.trunk[0] + H.off)}+${by(H.fat.trunk[0], H.thin.trunk[0])})*k,ru=(${f(H.trunk[1] + H.off)}+${by(H.fat.trunk[1], H.thin.trunk[1])})*k,rm=(${f(H.arm + H.off)}+${by(H.fat.arm, H.thin.arm)})*k;ra-=in_;rb-=in_;rt-=in_;ru-=in_;rm-=in_;
   vec3 dn=normalize(vec3(0.,-1.,0.)+d0*${f(H.stiff)}+vec3(0.,1e-3,0.));x=R;
@@ -64,7 +69,7 @@ const hangGLSL = () => {
    float g=min(1.,float(i+1)*l/(k*${f(H.full)})),gt=mix(qt,q1,g),gh=mix(qh,q1,g);vec3 o=x;x+=dn*l;
    for(int j=0;j<2;j++){
     x=slab(x,al,bl,ar,br,rt*gt,ru*gt);x=slab(x,hl,kl,hr,kr,ra*gh,rb*gh);x=capsule(x,hl,kl,ra*gh,rb*gh);x=capsule(x,hr,kr,ra*gh,rb*gh);
-    if(cape){float a=rm*mix(qa,1.,g),b=rm*mix(qb,1.,g);x=capsule(x,ul,el,a*${f(H.armTop[1])},a);x=capsule(x,ur,er,b*${f(H.armTop[1])},b);x=capsule(x,el,wl,a,a);x=capsule(x,er,wr,b,b);x=capsule(x,wl,fl,a,a);x=capsule(x,wr,fr,b,b);}
+    if(cape){float a=rm*mix(qa,1.,g),b=rm*mix(qb,1.,g);x=capsule(x,ul,el,a*${f(H.armTop[1])},a);x=capsule(x,ur,er,b*${f(H.armTop[1])},b);x=capsule(x,el,wl,a,a);x=capsule(x,er,wr,b,b);x=slab(x,wl,fl,wl,tl,a,a);x=slab(x,wr,fr,wr,tr,b,b);}
     if(uGr.y>.5)x.y=max(x.y,x.x*uGr.x+x.z*uGr.z+uGr.w+lay);
     if(j<1)x=o+normalize(x-o)*l;}}
   if(sc){vec3 a=(al+ar)*.5,h=(bl+br)*.5-a,e=P-a-h*clamp(dot(P-a,h)/dot(h,h),0.,1.);e=normalize(e);x-=e*min(0.,dot(x-P,e));if(uGr.y>.5)x.y=max(x.y,x.x*uGr.x+x.z*uGr.z+uGr.w+lay);}

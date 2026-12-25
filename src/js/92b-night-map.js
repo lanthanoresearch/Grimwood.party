@@ -35,7 +35,7 @@ function trailPack(e, ok) {
 }
 
 /* ---- where it is on the screen ---- */
-const NMAP = {R: null, land: null, V: null, job: 0, wc: null, done: 0};
+const NMAP = {R: null, base: null/* the whole night's drawing, while land is a part of it drawn finer */, land: null, V: null, job: 0, wc: null, done: 0};
 /* A place on the map that is no place (a body the physics lost, a hole in what came over the network) or that lies far
    outside the world once made the land kilometres wide, and drawing it stopped the page for minutes: no button of the
    results answered (owner message 216). So whatever comes in is looked at once, here, before anything uses it */
@@ -190,44 +190,20 @@ function nmPlaces(c, P, k, u) {
   }
 }
 /* ---- everything on top of the land ----
-   cv covers the view and NM_OVER round it; hi: the one picked (-1 none); Q: the marks (92e), for the lines to their places */
-function nmDraw(cv, V, R, hi, Q) {
+   cv covers the view and NM_OVER round it; hi: the one picked in the list (-1 none) */
+function nmDraw(cv, V, R, hi) {
   const c = cv.getContext('2d'), S = cv.width / (V.W * (1 + 2 * NM_OVER)), k = V.k * S, u = S * clamp(min(V.W, V.H) / 620, .72, 1.25), P = (x, z) => [(x - V.x0) * k, (z - V.z0) * k];
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
-  if (NMAP.land) { const o = NMAP.lv || V; if (o !== V) { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height) } c.drawImage(NMAP.land, (o.x0 - V.x0) * k, (o.z0 - V.z0) * k, o.w * k, o.h * k) } else { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height) }
+  if (NMAP.land) { const o = NMAP.lv || V, B = NMAP.base; if (B && B.cv !== NMAP.land) { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height); const v = B.lv; c.drawImage(B.cv, (v.x0 - V.x0) * k, (v.z0 - V.z0) * k, v.w * k, v.h * k) } else if (o !== V) { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height) } c.drawImage(NMAP.land, (o.x0 - V.x0) * k, (o.z0 - V.z0) * k, o.w * k, o.h * k) } else { c.fillStyle = '#20281c'; c.fillRect(0, 0, cv.width, cv.height) }
   nmPlaces(c, P, k, u);
-  /* the way everyone went: the monsters' dashed, under the people's */
+  /* the way everybody went; never a monster's (owner message 250) */
   c.lineJoin = c.lineCap = 'round';
-  const all = [...R.P.map((e, i) => ({e, i, mon: 0, col: NM_COL[i % NM_COL.length]})), ...R.M.map((e, i) => ({e, i: R.P.length + i, mon: 1, col: nmMonCol(i)}))];
+  const all = R.P.map((e, i) => ({e, i, col: NM_COL[i % NM_COL.length]}));
   const line = t => { c.beginPath(); for (let i = 0; i < t.length; i += 2) { const [x, y] = P(t[i], t[i + 1]); i ? c.lineTo(x, y) : c.moveTo(x, y) } c.stroke() };
-  const way = (q, a, w) => { if (!q.e.tr || q.e.tr.length < 4) return; c.setLineDash(q.mon ? [7 * u, 6 * u] : []); c.globalAlpha = a * .8; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = (w + 1.8) * u; line(q.e.tr); c.globalAlpha = a; c.strokeStyle = q.col; c.lineWidth = w * u; line(q.e.tr) };
-  const quiet = hi >= 0 ? .16 : all.length > 8 ? .38 : .6;
-  for (const pass of [1, 0]) for (const q of all) if (q.mon == pass && q.i != hi) way(q, quiet, q.mon ? 1.9 : 1.5);
-  const one = all.find(q => q.i == hi); if (one) { way(one, 1, one.mon ? 3 : 2.6); if (one.e.p0) { const [x, y] = P(...one.e.p0); c.globalAlpha = 1; c.setLineDash([]); c.fillStyle = one.col; c.strokeStyle = 'rgba(0,0,0,.85)'; c.lineWidth = 2 * u; c.beginPath(); c.arc(x, y, 4 * u, 0, TAU); c.stroke(); c.fill() } }
+  const way = (q, a, w) => { if (!q.e.tr || q.e.tr.length < 4) return; c.setLineDash([]); c.globalAlpha = a * .8; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = (w + 1.8) * u; line(q.e.tr); c.globalAlpha = a; c.strokeStyle = q.col; c.lineWidth = w * u; line(q.e.tr) };
+  const quiet = hi >= 0 && hi < all.length ? .16 : all.length > 8 ? .38 : .6;
+  for (const q of all) if (q.i != hi) way(q, quiet, 1.5);
+  const one = all.find(q => q.i == hi); if (one) { way(one, 1, 2.6); if (one.e.p0) { const [x, y] = P(...one.e.p0); c.globalAlpha = 1; c.setLineDash([]); c.fillStyle = one.col; c.strokeStyle = 'rgba(0,0,0,.85)'; c.lineWidth = 2 * u; c.beginPath(); c.arc(x, y, 4 * u, 0, TAU); c.stroke(); c.fill() } }
   c.setLineDash([]);
-  /* a mark that had to make room for others: a line to where it belongs */
-  for (const q of Q || []) {
-    if (hypot(q.mx - q.sx, q.my - q.sy) < 9) continue;
-    const o = NM_OVER, x = (q.sx + V.W * o) * S, y = (q.sy + V.H * o) * S, X = (q.mx + V.W * o) * S, Y = (q.my + V.H * o) * S;
-    c.globalAlpha = hi >= 0 && q.i != hi ? .35 : .95;
-    c.strokeStyle = 'rgba(0,0,0,.75)'; c.lineWidth = 3.4 * S; c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); c.strokeStyle = q.col; c.lineWidth = 1.5 * S; c.stroke();
-    c.fillStyle = q.col; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1.5 * S; c.beginPath(); c.arc(x, y, 3 * S, 0, TAU); c.stroke(); c.fill();
-  }
   c.globalAlpha = 1;
-}
-/* marks that would lie on each other move apart until each can be hit with a thumb (d px between them), as near to
-   their true place as that allows, inside F */
-function nmFan(Q, d, F) {
-  Q.forEach((q, i) => { const a = i * 2.4; q.mx = q.sx + cos(a) * .5; q.my = q.sy + sin(a) * .5 });
-  for (let n = 0; n < 160; n++) {
-    let mv = 0;
-    for (let i = 0; i < Q.length; i++) for (let j = 0; j < i; j++) {
-      const a = Q[i], b = Q[j]; let x = a.mx - b.mx, y = a.my - b.my, l = hypot(x, y); if (l >= d) continue;
-      if (l < .01) { x = cos(i * 2.4); y = sin(i * 2.4); l = 1 } const s = (d - min(l, d)) * .5 / l + .001; a.mx += x * s; a.my += y * s; b.mx -= x * s; b.my -= y * s; mv = 1;
-    }
-    for (const q of Q) { if (n < 110) { q.mx += (q.sx - q.mx) * .03; q.my += (q.sy - q.my) * .03 } q.mx = clamp(q.mx, F.x + d * .5, F.x + F.w - d * .5); q.my = clamp(q.my, F.y + d * .5, F.y + F.h - d * .5) }
-    if (!mv && n > 110) break;
-  }
-  /* alone where it is: exactly there */
-  for (const q of Q) if (hypot(q.mx - q.sx, q.my - q.sy) < 1.5) { q.mx = q.sx; q.my = q.sy }
 }

@@ -28,7 +28,7 @@ export function skin(m, B, mw, tuck = null, hang = null) {
   if (hang) hang(m, B, mw, P, N);
   return {P, N};
 }
-/* the vertex shader's hanging cloth (src/js/13b-hang hangGLSL), sum for sum. G: {H: HANG, J: HJ, hand: handEnd of each side} from the game; gr: the
+/* the vertex shader's hanging cloth (src/js/13b-hang hangGLSL), sum for sum. G: {H: HANG, J: HJ, hand: handEnd, thumb: thumbEnd of each side} from the game; gr: the
    ground as a plane [slope x, there is any, slope z, height at 0,0]. For skin(.., hang) */
 export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
   const {H, J} = G, n = m.n, i8 = new Int8Array(m.u8.buffer, m.u8.byteOffset, n * 44), u8 = m.u8, len = Math.hypot, hz = p => [p[0], p[1], p[2] + H.hz];
@@ -36,7 +36,7 @@ export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
   const k = len(B[0], B[1], B[2]), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
   /* what the build adds (HANG.fat, HANG.thin) */
   const fat = mw.y || 0, Q = fat > 0 ? H.fat : H.thin, by = v => Math.abs(fat) * v;
-  const tk = [1, -1].map(s => [tr(0, [s * H.tx, H.ty[0], H.tz + by(Q.z[0])]), tr(2, [s * H.tx, H.ty[1], H.tz + by(Q.z[1])])]), th = [[tr(11, hz(J.hiL)), tr(11, J.knL)], [tr(14, hz(J.hiR)), tr(14, J.knR)]], rr = (r, q) => r.map((v, e) => (v + H.off + by(q[e])) * k), Rk = rr(H.trunk, Q.trunk), Rh = rr(H.thigh, Q.thigh), up = (a, b) => a.map((v, c) => v + (b[c] - v) * H.armTop[0]), am = [[tr(5, up(J.elL, J.shL)), tr(5, J.elL)], [tr(8, up(J.elR, J.shR)), tr(8, J.elR)], [tr(5, J.elL), tr(6, J.wrL)], [tr(8, J.elR), tr(9, J.wrR)], [tr(6, J.wrL), tr(7, G.hand[0])], [tr(9, J.wrR), tr(10, G.hand[1])]], Ra = (H.arm + H.off + by(Q.arm)) * k;
+  const tk = [1, -1].map(s => [tr(0, [s * H.tx, H.ty[0], H.tz + by(Q.z[0])]), tr(2, [s * H.tx, H.ty[1], H.tz + by(Q.z[1])])]), th = [[tr(11, hz(J.hiL)), tr(11, J.knL)], [tr(14, hz(J.hiR)), tr(14, J.knR)]], rr = (r, q) => r.map((v, e) => (v + H.off + by(q[e])) * k), Rk = rr(H.trunk, Q.trunk), Rh = rr(H.thigh, Q.thigh), up = (a, b) => a.map((v, c) => v + (b[c] - v) * H.armTop[0]), am = [[tr(5, up(J.elL, J.shL)), tr(5, J.elL)], [tr(8, up(J.elR, J.shR)), tr(8, J.elR)], [tr(5, J.elL), tr(6, J.wrL)], [tr(8, J.elR), tr(9, J.wrR)], [tr(6, J.wrL), tr(7, G.hand[0]), tr(7, G.thumb[0])], [tr(9, J.wrR), tr(10, G.hand[1]), tr(10, G.thumb[1])]], Ra = (H.arm + H.off + by(Q.arm)) * k;
   const wideTk = tk.map((s, i) => s.map((p, e) => p.map((v, c) => v + (v - tk[1 - i][e][c]) * .35)));
   const capsule = (x, a, b, ra, rb) => {
     const h = b.map((v, c) => v - a[c]), s = Math.min(1, Math.max(0, ((x[0] - a[0]) * h[0] + (x[1] - a[1]) * h[1] + (x[2] - a[2]) * h[2]) / Math.max(h[0] * h[0] + h[1] * h[1] + h[2] * h[2], 1e-6)));
@@ -68,7 +68,7 @@ export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
       const g = Math.min(1, (it + 1) * ll / (k * H.full)), sc = (R, q) => R.map(v => (v - ins) * (q + (q1 - q) * g)), rk = sc(Rk, qt), rh = sc(Rh, qh), o = x; x = x.map((v, c) => v + dn[c] * ll);
       for (let j = 0; j < 2; j++) {
         x = slab(x, tK[0], tK[1], rk); x = slab(x, th[0], th[1], rh); for (const [a, b] of th) x = capsule(x, a, b, ...rh);
-        if (cape) am.forEach(([a, b], n) => { const r = (Ra - ins) * (qA[n & 1] + (1 - qA[n & 1]) * g); x = capsule(x, a, b, n < 2 ? r * H.armTop[1] : r, r) });
+        if (cape) am.forEach(([a, b, th], n) => { const r = (Ra - ins) * (qA[n & 1] + (1 - qA[n & 1]) * g); x = th ? slab(x, [a, b], [a, th], [r, r]) : capsule(x, a, b, n < 2 ? r * H.armTop[1] : r, r) });
         x[1] = floor(...x, lay);
         if (!j) { const e = x.map((v, c) => v - o[c]), r = len(...e) || 1e-6; x = o.map((v, c) => v + e[c] / r * ll) }
       }

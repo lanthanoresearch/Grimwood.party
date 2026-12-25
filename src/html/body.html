@@ -41,11 +41,15 @@
    <div class="ctabs" id="ctabs" role="tablist"></div>
    <div class="cbody" id="cbody"></div>
   </div>
+  <!-- two parts, never mixed: you, and the thing you have picked (93c-thing-card) -->
+  <div class="sside" id="sside">
   <aside class="spanel" id="spanel" aria-label="Your stats">
-   <h3>Your stats</h3>
+   <h3>You</h3>
    <div id="stats"></div>
    <p class="said" id="sSay" aria-live="polite"></p>
   </aside>
+  <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><h3 id="thN"></h3></section>
+  </div>
   <p class="drag dim" id="dragHint">Drag to turn</p>
  </div>
 </main>
@@ -190,9 +194,15 @@
    <section class="osec" id="advRules"><h3>Rules</h3>
     <button class="tog" id="tFF"><span>Friendly fire</span><i></i></button>
     <button class="tog" id="tSpec"><span>The dead can watch the monster</span><i></i></button>
-    <div class="f"><span>What people start with</span><div class="seg" id="sKit"><button data-v="0">Anything</button><button data-v="1">No guns</button><button data-v="2">Basics</button><button data-v="3">Torch only</button></div></div>
+    <button class="tog" id="tFG"><span>A flare gun and a flare for everybody</span><i></i></button>
+   </section>
+   <!-- all a game says about people's own things (owner message 168); what they wear is always theirs to choose -->
+   <section class="osec" id="advBring"><h3>People may start with</h3>
+    <button class="tog" id="tGun"><span>Guns</span><i></i></button>
+    <button class="tog" id="tPow"><span>Other power items</span><i></i></button>
    </section>
    <section class="osec" id="advFind"><h3>Things to find</h3>
+    <div class="f"><span>Legendary gun</span><div class="seg" id="sLeg"><button data-v="0">Never</button><button data-v="1">Rare</button><button data-v="2">Always</button></div></div>
     <div id="opts"></div>
    </section>
   </div>
@@ -266,7 +276,7 @@
  <footer class="nwf"><span class="byline">A game by <button class="lz" data-lz>LanTHANZero</button></span></footer>
 </div></section>
 <!-- the other games by the same maker (96i-more-games) -->
-<section id="more" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="moreH"><div class="card w lzc">
+<section id="more" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="moreH"><div class="card w nwc lzc">
  <header class="vh"><button class="back" id="bMoreX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="moreH">More games by LanTHANZero</h2></header>
  <div class="lzl" id="moreL"></div>
 </div></section>

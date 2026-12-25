@@ -10,6 +10,10 @@
 
 const injuryOf = e => e.mon ? clamp(1 - e.life / (e.maxLife || 900)) : clamp(1 - e.life / maxLife(e));
 const footingOf = e => e.mon ? 1.1 : heroStatsOf(e).footing.total / 100 * (e.chl ? 1 - .28 * e.chl : 1)/* cold through: 88d */;
+/* How easily they trip, slip or turn an ankle: every such rule asks here (owner messages 256, 261). 1: poor footing; about .25 for an average
+   man in ordinary shoes; and each point put into footing takes two thirds of what is left, so two points make it something that almost
+   never happens. Bare or good shoes, build and a chilled body count through footingOf. */
+const slipK = e => e.mon ? 0 : smooth(1.12, .75, footingOf(e)) * pow(.34, max(0, ((e.ap && e.ap.ft) ?? 2) - 2));
 
 /* A knock: s is how hard (0 a brush, .5 a solid hit, 1 enough to put most people down), dir the world
    direction it shoves you (or null). Dazes you in proportion to the blow and to how hurt you already are,
@@ -56,7 +60,7 @@ function balanceStep(e, wx, wz, dt) {
   if (e.bal > 0) e.bal = max(0, e.bal - dt * rec * (e.bal > .7 ? .6 : 1));
   if (e.bal > 1 && e.state == 'ok') {
     const a = e.balA, d = [sin(a), 0, cos(a)];
-    fall(e, 'stagger'); e.fallK = [d[0] * 1.5, .1, d[2] * 1.5]; emit('snd', {n: 'grunt', p: e.pos, id: e.id});
+    fall(e, 'stagger'); e.fallK = [d[0] * 1.2, TRIP.down, d[2] * 1.2]; emit('snd', {n: 'grunt', p: e.pos, id: e.id});
     return [0, 0];
   }
   /* staggering: the legs go where the weight goes */
@@ -105,7 +109,7 @@ function stepUp(e, rise) {
   const k = clamp((rise - (e.mon ? .35 : .16)) * (e.mon ? .8 : 1.6), 0, .6);
   if (k > 0) { e.vel[0] *= 1 - k; e.vel[2] *= 1 - k; if (e.wv) { e.wv[0] *= 1 - k * .5; e.wv[1] *= 1 - k * .5 } }
   /* a toe caught on the lip at a run */
-  if (!e.mon && rise > .22 && hypot(e.vel[0], e.vel[2]) > 3.8 && e.state == 'ok' && random() < .25 / footingOf(e)) {
+  if (!e.mon && rise > .22 && hypot(e.vel[0], e.vel[2]) > 3.8 && e.state == 'ok' && random() < .3 * slipK(e)) {
     e.bal = (e.bal || 0) + .25 + random() * .25; e.balA = atan2(e.vel[0], e.vel[2]);
   }
 }
@@ -142,7 +146,7 @@ function landShock(e, v) {
   /* and the body pitches the way it was going: a deliberate jump is landed on purpose and costs less */
   /* stepping into a hole or off a bank you did not see costs more than a drop you jumped: the weight comes down
      on a leg that was not ready for it (running, the stride carries you through it better) */
-  const ft = footingOf(e), s = (edge ? clamp((ve - 1.6) / 5.2, 0, 1.25) * 1.15 * (1 - .3 * smooth(2.5, 5.5, hv)) : clamp((ve - 2.4) / 6.4, 0, 1.25) * .8) * (1.25 - .25 * ft) * (.85 + .3 * random());
+  const ft = footingOf(e), s = (edge ? clamp((ve - 1.6) / 5.2, 0, 1.25) * 1.15 * (1 - .3 * smooth(2.5, 5.5, hv)) : clamp((ve - 2.4) / 6.4, 0, 1.25) * .8) * (1.25 - .25 * ft) * (.7 + .3 * min(1, slipK(e) * 2)) * (.85 + .3 * random());
   if (s > .03) {
     const a = hv > .6 ? atan2(e.vel[0], e.vel[2]) : e.yaw + (random() - .5) * 2.4;
     /* add to any balance already lost, pushing the same way */
@@ -157,7 +161,7 @@ function footingStep(e, kind0, dy, dt) {
   const v = hypot(e.vel[0], e.vel[2]); if (v < 1.2) return;
   const rough = (e.kind == 'rock' || e.kind == 'wood' ? 1 : 0) + (e.kind != kind0 ? .8 : 0) + clamp(abs(dy) * 8 - .4, 0, 1.5);
   if (rough > .5 && random() < dt * 3 * rough) {
-    const s = (.03 + .07 * random()) * rough * smooth(1.2, 5.5, v) / footingOf(e);
+    const s = (.03 + .07 * random()) * rough * smooth(1.2, 5.5, v) * (.35 + .65 * slipK(e));
     const a = atan2(e.vel[0], e.vel[2]) + (random() - .5) * 2, x = sin(e.balA ?? a) * (e.bal || 0) + sin(a) * s, z = cos(e.balA ?? a) * (e.bal || 0) + cos(a) * s;
     e.bal = hypot(x, z); e.balA = atan2(x, z);
   }

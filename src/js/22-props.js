@@ -412,10 +412,13 @@ function buildProps(R, land, sites) {
       ROCKC.push({ x: C.x + cos(a) * rr, z: C.z + sin(a) * rr, r: 3 + R() * 4, n: 2 + (R() * 3 | 0), s: .8 + R() * 1.2, seed: R() * 1e6 | 0 });
     }
   }
+  /* old crates, a long walk from the start (40b) */
+  gunCrates(R, spot, sites, free, slope);
   if (FLD.on) fieldProps(put, free);   /* bales, fences, scarecrows (20b) */
   /* heights, grids */
   for (const p of PROPS) {
     if (p.y == null) propLay(p);
+    if (p.k == 'gcrate') p.y = crateY(p);
     p.q = p.k == 'carFlip' ? m3q(m3m(rotYXZ(p.yaw, 0, 0), rotYXZ(0, 0, PI))) : qY(p.yaw);
     if (LAID.has(p.k) && (p.gu || p.gw)) p.q = p.k == 'carFlip' ? qMul(qMul(qY(p.yaw), qLean(p.gu, p.gw)), [0, 0, 1, 0]) : qMul(p.q, qLean(p.gu, p.gw));
     if (p.off) continue;   /* (a panel across a drop: a gap in the fence) */

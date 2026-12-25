@@ -12,8 +12,8 @@ g.ev(`surf=()=>300;{const h=G.me;window.__X=[h.pos[0],300,h.pos[2]];window.h0=__
     const L=ROD[e.tool.k][0]+ROD[e.tool.k][2],A=madd(a,d,-(ROD[e.tool.k][0]-ROD[e.tool.k][2])),near=p=>{let m=9;for(let u=0;u<=1;u+=.05){const q=madd(A,d,u*(ROD[e.tool.k][0]*2));m=min(m,dist(q,p))}return m};
     o.push({d,a:sub(a,W.pel),el:min(near(W.elR),near(W.elL)),ua:min(near(mix3(W.shR,W.elR,.6)),near(mix3(W.shL,W.elL,.6))),fw:d[0]*sin(e.yaw)+d[2]*cos(e.yaw),up:d[1],on:dot(d,aimDir(e))})}return o};0`);
 const S = {};
-for (const k of ['shotgun', 'revolver', 'stick', 'bar', 'axe', 'fork']) for (const lt of [0, 1]) {
-  if (lt && k == 'fork') continue;
+for (const k of ['shotgun', 'revolver', 'stick', 'bar', 'axe', 'fork', 'spear', 'machete', 'knife', 'bat']) for (const lt of [0, 1]) {
+  if (lt && (k == 'fork' || k == 'spear')) continue;
   g.ev(`{const h=G.me;Object.assign(h,{state:'ok',pos:[...__X],vel:[0,0,0],yaw:0,look:0,en:enMax(h),tired:false,tool:{id:G.nid++,k:'${k}',ammo:2},lt:${lt ? `{id:G.nid++,k:'torch',lit:1,fuel:300}` : 'null'}});refreshHold(h);h.rig.first=1;IN.yaw=0;IN.pitch=0;IN.rmb=0;__run(60,{})}0`);
   const n = k + (lt ? '+torch' : ''), gun = /gun|rev/.test(k), r = {stand: J('__run(60,{})'), walk: J('__run(100,{fwd:1})'), run: J('__run(100,{fwd:1,run:1})'), turn: J('__run(70,{fwd:1,run:1},i=>{IN.yaw=i<35?1.8:0})'), stop: J('__run(110,{})')};
   for (const [m, F] of Object.entries(r)) {

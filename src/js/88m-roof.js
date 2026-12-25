@@ -32,7 +32,7 @@ function roofTear(W, hole) {
 /* the host: who stands on it, and for how long */
 function roofHost(dt) {
   if (!G.host || G.phase != 'play') return; for (const m of G.ents) {
-    if (!m.mon || !alive(m)) continue; { const q = m.rfIn; if (q) { if (G.t > q.t || m.ground && G.t > q.t - .5) m.rfIn = null; else { const k = 1 - exp(-6 * dt); m.pos[0] += (q.x - m.pos[0]) * k; m.pos[2] += (q.z - m.pos[2]) * k } } } const r = m.climb || m.tree ? null : structAt(m.pos[0], m.pos[2]), B = r && ROOF_BAY[r.t] && HOUSE[r.t]; if (!B) { m.rfT = 0; m.rfV = 0; continue }
+    if (!m.mon || !alive(m)) continue; { const q = m.rfIn; if (q) { if (G.t > q.t || m.ground && G.t > q.t - .5) m.rfIn = null; else { const k = 1 - exp(-6 * dt); m.pos[0] += (q.x - m.pos[0]) * k; m.pos[2] += (q.z - m.pos[2]) * k } } } const r = m.state == 'tree' ? null : structAt(m.pos[0], m.pos[2]), B = r && ROOF_BAY[r.t] && HOUSE[r.t]; if (!B) { m.rfT = 0; m.rfV = 0; continue }
     const [u, w] = toLoc(r, m.pos[0], m.pos[2]), y = m.pos[1] - r.h; if (!m.ground) { m.rfV = min(m.rfV || 0, m.vel[1]); continue } if (abs(y - roofLine(B, u) - .08) > .4 || abs(u) > B.w + .1 || abs(w) > B.l + .1 || roofOpen(r, u, w)) { m.rfT = 0; m.rfV = 0; continue }
     const hard = (m.rfV || 0) < -5.5; m.rfV = 0; m.rfT = (m.rfT || 0) + dt; const at = [m.pos[0], m.pos[1], m.pos[2]]; if (!(m.rfS > G.t)) { m.rfS = G.t + .55; emit('snd', {n: 'crackb', p: at, v: .8}) } if (!hard && m.rfT < 1.25) continue; m.rfT = 0; roofBreak(r, u, w, m);
   }

@@ -49,7 +49,7 @@ let moreFrom = null;
 function moreOpen(from) {
   const L = $('moreL'), fresh = !L.firstChild;
   if (fresh) for (const g of MOREG) {
-    const c = el('article', 'lzg'), h = el('h3', null, g.n), ic = el('img', 'lzi'), k = el('div', 'lzk'), a = el('a', 'lzgo');
+    const c = el('article', 'lzg'), h = el('h3', null, g.n), ic = el('img', 'lzi'), k = el('div', 'lzk'), a = el('a', 'lzgo big');
     ic.src = 'assets/games/' + g.i + '-icon.webp'; ic.alt = ''; ic.width = ic.height = 144;
     for (const t of g.k) k.append(t[0] == '!' ? el('em', 'w', t.slice(1)) : el('em', null, t));
     a.href = g.u; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = MORE_AR('M14 5h5v5M19 5l-8 8M17 14v5H5V7h5'); a.prepend(el('span', null, 'Play ' + g.n)); a.setAttribute('aria-label', 'Play ' + g.n + '. Opens in a new tab.');

@@ -22,12 +22,17 @@ const QB_Q = [
   {k: 'wits', t: 'How alert?', a: [['Carefree', 'calm'], ['Average', 'mind'], ['Alert', 'alert']]},
   {k: 'dress', t: 'Dressed for?', a: [['Sneaking', 'dark'], ['The cold', 'warm'], ['Danger', 'guard']]},
 ];
-/* What an answer promises: [question, answer, the stat it is about, how much better than an average person that is at the
-   least]. A share (protection: points); below 0: only not much worse. qbPerson keeps every one of them, whatever else was answered, and the last screen names them first */
+/* What an answer promises: [question, answer, the stat it is about, how much better than an average person
+   of that body (qbAvg) that is at the least]. A share (protection: points); below 0: only not much worse. qbPerson keeps every one of them, whatever else was answered, and the last screen names them first */
 const QB_WANT = [
   ['pow', 0, 'speed', .03], ['pow', 2, 'strength', .08], ['grit', 0, 'noise', .045], ['grit', 2, 'health', .08], ['wits', 2, 'hearing', .12],
   ['dress', 0, 'seen', .06], ['dress', 0, 'hide', -.05], ['dress', 0, 'noise', -.03], ['dress', 1, 'heat', .12], ['dress', 2, 'guard', 20],
 ];
+/* the numbers of a look as it is worn (39e-wear-rules): the same as beside your person */
+const qbStats = ap => { const w = wornAp(ap); return heroStats(w, kitOfYou(w)).by };
+/* the average person with this one's body: a woman's body is slower and less strong (39-stats FEM_B) whatever is chosen, so a
+   fast woman is one faster than most women */
+const QB_AVG = [], qbAvg = ap => { const i = +(ap.sx > .5); return QB_AVG[i] || (QB_AVG[i] = qbStats(cleanAp({...BASE_AP, sx: i}))) };
 const qbWants = A => QB_WANT.filter(w => A[w[0]] === w[1]), qbAsked = A => qbWants(A).filter(w => w[3] > 0).map(w => w[2]);
 /* how much better than the average person z this stat of p is (39-stats heroStats().by). Protection counts from nothing: an
    average person has none, and yours is as good whether the clothes give it or the helmet you brought */
@@ -48,9 +53,9 @@ const QB_GIVE = {
 function qbPerson(A, seed, look, base) {
   const dice = n => rng(seed + n * 7919), off = (n, j) => (dice(n)() * 2 - 1) * j, lean = k => (A[k] ?? 1) - 1;
   const pw = lean('pow'), gr = lean('grit'), s = {t: lean('tall') * .56 + off(2, .12), b: pw * .42 + gr * .38 + off(3, .08), x: {str: 0, tg: 0}, sh: +(gr < 0), bare: +(gr < 0)};
-  const sx = A.who == null ? (dice(1)() < .5 ? 1 : 0) : A.who == 0 ? 1 : 0, W = qbWants(A), kit = kitOfYou(base), Z = heroStats(BASE_AP, kitOfYou(BASE_AP)).by;
+  const sx = A.who == null ? (dice(1)() < .5 ? 1 : 0) : A.who == 0 ? 1 : 0, W = qbWants(A), Z = qbAvg({sx});
   for (let n = 0; ; n++) {
-    const o = qbMake(A, s, sx, dice, off, look, base), L = n < 24 ? (P => W.filter(w => qbBetter(P, Z, w[2]) < w[3]))(heroStats(o, kit).by) : [];
+    const o = qbMake(A, s, sx, dice, off, look, base), L = n < 24 ? (P => W.filter(w => qbBetter(P, Z, w[2]) < w[3]))(qbStats(o)) : [];
     if (!L.length) return o;
     for (const w of L) QB_GIVE[w[2]] && QB_GIVE[w[2]](s);
   }
@@ -75,6 +80,9 @@ function qbMake(A, s, sx, dice, off, look, base) {
   if (s.sh) o.sh = 1;
   if (A.dress == 1 && pw < 0) o.ol = 3;                 // a warm jacket, which does not slow you as the long coat does
   else if (s.bare && o.ol == 3) o.ol = 0;
+  /* it dresses you: a ghillie suit or a cloak over it would hide all of it, and goggles would keep a mask or a hat with a
+     brim off. A helmet stays on, over whatever is on the face */
+  o.op = 0; if (NOT_WITH.some(r => r.by == 'fg' && clash(r, o))) o.fg = 0;
   return cleanAp(o);
 }
 /* face, hair, colours and clothes. dress: 0 dark and quiet, 1 warm, 2 well protected, nothing: a shirt and trousers */
@@ -84,15 +92,16 @@ function qbLook(sx, dress, look) {
   /* the same number of dice for every way of dressing, so another answer keeps the face */
   const q = [r(), r(), r(), r(), r(), r(), r(), r()], of = (n, a) => a[floor(q[n] * a.length)], any = n => [...Array(n).keys()];
   const col = {c1: of(0, any(CLOTH.length)), pc: of(1, any(TROU.length)), tc: of(2, any(CLOTH.length)), bc: of(3, any(CLOTH.length)), oc: of(4, [0, 1, 2, 3, 4, 5, 6])};
-  const wear = dress == 0 ? {c1: of(0, [1, 3, 11]), pc: of(1, [2, 4, 7]), tc: of(2, [1, 3, 11]), bc: of(3, [1, 3, 11]), top: 3, ol: of(5, [3, 3, 0]), hat: of(6, [3, 3, 1]), f: of(7, [0, 1, 4]), sc: 0, sh: 1}
-    : dress == 1 ? {top: of(5, [1, 2]), ol: 5, hat: of(6, [5, 5, 1]), f: of(7, [0, 0, 1]), sc: 1, sh: of(5, [0, 2])}
-    : dress == 2 ? {top: 0, ol: 3, hat: 6, f: of(6, [2, 2, 3]), sc: 0, sh: 2}
-    : {top: of(5, any(APN.top.length)), ol: 0, hat: of(6, [0, 0, 0, 1, 2, 8]), f: of(7, [0, 0, 0, 5]), sc: 0, sh: of(5, [0, 2])};
+  const wear = dress == 0 ? {c1: of(0, [1, 3, 11]), pc: of(1, [2, 4, 7]), tc: of(2, [1, 3, 11]), bc: of(3, [1, 3, 11]), top: 3, ol: of(5, [3, 3, 0]), hat: of(6, [3, 3, 1]), f: of(7, [0, 1, 4]), sc: 0, sh: 1, gl: 0}
+    : dress == 1 ? {top: of(5, [1, 2]), ol: 5, hat: of(6, [5, 5, 1]), f: of(7, [0, 0, 1]), sc: 1, sh: of(5, [0, 2]), gl: 2}
+    : dress == 2 ? {top: 0, ol: 3, hat: 6, f: of(6, [2, 2, 3]), sc: 0, sh: 2, gl: 1}
+    : {top: of(5, any(APN.top.length)), ol: 0, hat: of(6, [0, 0, 0, 1, 2, 8]), f: of(7, [0, 0, 0, 5]), sc: 0, sh: of(5, [0, 2]), gl: 0};
   return {...o, ...col, ...wear};
 }
 
 /* ---------- what a person is good at, in symbols ----------
-   Named as in "Your stats", read from the same numbers. ap against the average person the marks there count from (BASE_AP). asked: what the answers asked for (qbAsked). Returns
+   Named as in "Your stats", read from the same numbers. ap against the average person the marks there count from (BASE_AP). asked: what the answers asked for (qbAsked):
+   it is no weakness of theirs when it only comes with the body they chose. Returns
    {up: [stat...], down: [...]}, what was asked for first, then the biggest.
    QB_BIG: how much of a difference is a big one for this stat (a tenth faster is a lot, a tenth louder is not) */
 const QB_BIG = {speed: .1, stamina: .5, health: .25, strength: .28, footing: .22, night: .22, hearing: .25, hide: .28, seen: .22, noise: .18, heat: .3, guard: 30};
@@ -113,10 +122,11 @@ const QB_SYM = {
 };
 const qbSvg = p => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
 function qbTraits(ap, asked = []) {
-  const P = heroStats(ap, kitOfYou(ap)).by, Z = heroStats(BASE_AP, kitOfYou(BASE_AP)).by, L = [];
+  const P = qbStats(ap), Z = qbStats(BASE_AP), O = qbAvg(ap), L = [];
   for (const k in QB_SYM) {
     const s = P[k]; if (!s) continue;
-    const d = qbBetter(P, Z, k) / QB_BIG[k]; if (abs(d) > .2) L.push({k, name: s.name, more: d > 0 != statLower(s), good: d > 0, d: abs(d) + (asked.includes(k) ? 99 : 0)});
+    const d = qbBetter(P, Z, k) / QB_BIG[k]; if (d < 0 && asked.includes(k) && qbBetter(P, O, k) > 0) continue;
+    if (abs(d) > .2) L.push({k, name: s.name, more: d > 0 != statLower(s), good: d > 0, d: abs(d) + (asked.includes(k) ? 99 : 0)});
   }
   L.sort((a, b) => b.d - a.d);
   return {up: L.filter(x => x.good), down: L.filter(x => !x.good)};
@@ -155,14 +165,7 @@ function qbArt(N, o = {}) {
    The person in the scene and the stats show ap (null: your own again). Clothes change with the same wipe as on the page,
    and what they hold is put away and taken out by hand */
 function qbTry(ap) {
-  const c = menuChar(), was = custAp(); QB.ap = ap; const now = custAp();
-  if (c) {
-    if (now.st != was.st || MENU.swap && MENU.swap.st != now.st) { if (MENU.swap) { MENU.swap = null; c.act = c.useP = null } menuSwapKit(now.st) }
-    const F = lookFields(), wipe = F.some(f => f.type != 'slider' && WIPE_GROUPS.includes(f.group) && now[f.k] !== was[f.k]);
-    if (wipe && !MENU.wipe) menuWipe(was);
-    c.ap = now; if (now.sg != was.sg) menuHeadGear(c);
-  }
-  statsUI();
+  QB.ap = ap; showAp(); statsUI();
 }
 /* what stays yours whatever the dice say: which hand is your best one (once there is such a choice) */
 const qbMine = ap => 'lh' in ME.ap ? cleanAp({...ap, lh: ME.ap.lh}) : ap;
@@ -181,8 +184,9 @@ function qbOpen(way = '') {
   if (QB.on || G.phase != 'menu' || $('cust').hidden) return;
   if (CUST.more) { custMore(false); $('bMore').focus({preventScroll: true}) }   // (the focus comes back there)
   qbFirstOff();
+  CUST.peek = null;   // (the whole person, with all they wear)
   Object.assign(QB, {on: true, ap: null, base: ME.ap, way, step: 0, A: {}});
-  qbSeeds();
+  qbSeeds(); showAp(); statsUI();
   QB.box = el('div', 'qb');
   /* a second tap that was meant for the screen before does not answer the one that has just come (Cancel always works).
      By when it was tapped, not when the page got round to it: a slow phone may be late with it */
@@ -196,7 +200,7 @@ const qbSeeds = () => { QB.seed = floor(random() * 1e9); QB.look = floor(random(
 /* closed by anything but Done or Wear it: your own person again */
 function qbClosed() {
   if (!QB.on) return;
-  QB.on = false; if (QB.ap) qbTry(null);
+  QB.on = false; if (QB.ap) qbTry(null); else showAp();
   $('dlg').classList.remove('qbw'); document.querySelector('#cust .cpanel').inert = false;
   MENU.view = MENU.mode == 'cust' ? TAB_CAM[CUST.tab] : 'home'; QB.box = null;
 }
@@ -204,9 +208,9 @@ function qbClosed() {
 function qbKeep() {
   const ap = QB.ap; QB.ap = null;
   if (ap) {
-    CUST.pushT = 0; setAp(ap);
+    CUST.pushT = 0; setAp(ap, []);
     /* setAp keeps feats and height that were chosen before when only the body changes; here all of it was chosen */
-    if (JSON.stringify(ME.ap) != JSON.stringify(ap)) { ownAp(ap, featsOf(ap)); const c = menuChar(); if (c) c.ap = ME.ap; custValues(); statsUI() }
+    if (JSON.stringify(ME.ap) != JSON.stringify(ap)) { ownAp(ap, featsOf(ap)); showAp(); custValues(); statsUI() }
   }
   dlgClose();
 }
