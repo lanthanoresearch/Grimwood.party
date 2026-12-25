@@ -12,6 +12,7 @@ const NEWS = [
     'Whoever left the public game can go straight back in.',
     'On the monster\'s radar, circles that overlap are one shape with one outline. Somebody running inside it does not show until they come out.',
     'The chat box is empty again as soon as you send or close it.',
+    'Water moves the way water does: small waves and rings round whoever walks or swims in it, instead of deep holes and waves taller than a house.',
     'Playing with others, nobody turns invisible any more when they carry a gun on their back.',
     'You no longer lie down by yourself after a jump or when the next night starts.',
     'Coming back after you died, you no longer walk off by yourself, and a worn controller stick does not walk you.',
