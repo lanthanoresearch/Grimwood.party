@@ -781,6 +781,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **307.** "every time you die and have lives or a way to reset in the game, make sure you reset with your default attire. Or whatever the game has overridden it to be. And not just nothing. Unless you literally came with nothing."
 
+**308.** "make sure that it's showing inventory items that you have on your belt and stuff in the corner with text is an option in settings. That is off by default. And make sure when you're not aiming the gun, the shotgun does not show a scatter radius."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
