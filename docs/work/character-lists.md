@@ -48,3 +48,5 @@ The owner's words are in docs/OWNER_REQUESTS.md, 317 to 323. Where they differ t
 A look saved before keeps what it wore on an ordinary night: helmet over hat, goggles over mask, ghillie suit over coat, kit over tourniquet. With a gun picked: gun preferred. With the decoy
 picked: the decoy is the thing to pull out, the ordinary one preferred, revolver as the gun. With neither: the ordinary one preferred, revolver as the gun.
 Games set up before keep the nearest rule; nights saved with a flare gun in the holster or a decoy in the hands go on with them on the belt.
+
+**327:** points are a choice between things: strong people carry more with less loss of speed but have fewer points for being fast. The stats beside the person show the speed with everything picked on them (docs/work/slots.md 1b, 1c); picking a heavier thing shows at once what it costs. The owner wants this screen, the flares and the carrying above all.
