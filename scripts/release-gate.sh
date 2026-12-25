@@ -11,7 +11,7 @@
 # side by side: NODE_JOBS tests without a browser, WEB_JOBS with one; a browser waits until there is memory for it.
 cd "$(dirname "$0")/.." || exit 1
 NODE_JOBS=${NODE_JOBS:-3} WEB_JOBS=${WEB_JOBS:-2} WEB_MB=${WEB_MB:-3000}
-MUST="test-chat-empty test-radar test-public-clock test-stance-self test-net-names test-server test-net-server test-server-modes test-social test-profiles test-filter test-chat-server test-host-silent-server
+MUST="test-chat-empty test-radar test-bench test-new-life test-corner-words test-no-dodge test-public-clock test-stance-self test-net-names test-server test-net-server test-server-modes test-social test-profiles test-filter test-chat-server test-host-silent-server
  test-leave-server test-store-kinds test-shaders-node test-fenced test-end-fenced test-gl-leaks test-gear test-jump-tired test-end-camera test-mon-tree-leap test-hunt-follow test-weather-plan test-monster-life test-ach-node test-eyes test-pops test-carry test-own-hands test-bonk test-indoors test-car test-tent test-lying test-sticks test-wake-rule test-monster-count
  smoke test-gear-models test-silo test-silo-stairs test-house test-smash test-hurl test-hit-friends test-turn-on-you test-more-games test-turn-attack test-walls test-cars test-net-bodies test-bad-dots test-resume test-back test-dialogs test-modes-live test-leave-ui test-side-setup test-monster-setup test-undef test-no-place test-parts test-own-amounts test-join-ways test-own-device test-bodies-back test-mon-facing test-push-quiet test-share test-cust-points test-voice-idle"
 skip=" "; [ "$1" = must ] && set -- $MUST; [ "$1" = rest ] && { set --; skip=" $(echo $MUST) "; }
