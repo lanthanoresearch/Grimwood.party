@@ -60,7 +60,7 @@ function endPlaces() {
 /* the host's record has just been laid out (92c): whoever a current was still carrying is where it left them */
 function endKept() { if (!EN.R) return; endPlaces(); EN.done.clear(); endLayout() }
 /* the results are gone: nothing of the map stays in memory */
-function endShut() { if (!EN.R) return; EN.R = null; NMAP.job++; EN.cut = null; EN.peek = 0; EN.L = []; EN.V = EN.V0 = null; clearTimeout(EN.zt); EN.mode = ''; EN.cover = 0; EN.key = EN.hk = EN.at_ = ''; NMAP.job++; NMAP.land = 0; for (const i of ['enM', 'enY']) $(i).width = $(i).height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
+function endShut() { if (!EN.R) return; EN.R = null; NMAP.job++; EN.cut = null; EN.peek = 0; EN.L = []; EN.V = EN.V0 = EN.ink0 = null; clearTimeout(EN.zt); EN.mode = ''; EN.cover = 0; EN.key = EN.hk = EN.at_ = ''; NMAP.job++; NMAP.land = 0; for (const i of ['enM', 'enY']) $(i).width = $(i).height = 1; $('enK').textContent = ''; OC.fly = null; OC.on = 0; CAMV.nearR = 1.15 }
 
 /* ---------- laying out the map ---------- */
 /* the free part of the screen, and the sizes the panel gets (menu css: --enp, --enh, --enb) */
@@ -88,10 +88,15 @@ function endLand(R) {
   EN.key = key; if (EN.at_ != R.at) { EN.at_ = R.at; NMAP.land = 0 }   // (another size of the same night: the old drawing stays until the new one is there)
   EN.V = EN.V0 = nmView(R, F, W, H); EN.ik = null; endInk();
 }
+/* back at the whole night: its drawing is still there, whole, and is laid down at once instead of being drawn again before your eyes */
+function endLand0() {
+  const V = EN.V, A = EN.V0, C = EN.ink0; if (!V || !A || !C || C.inkV !== A || C === $('enM') || abs(V.k / A.k - 1) > 1e-6 || hypot(V.wx - A.wx, V.wz - A.wz) * A.k > .1) return;
+  NMAP.job++; NMAP.land = 2; EN.ik = null; const old = $('enM'); old.removeAttribute('id'); C.id = 'enM'; old.replaceWith(C);
+}
 /* the drawing for the view the map is in now. q: pixels of it to a pixel of the page */
 function endInk() {
   const V = EN.V, o = 1 + 2 * NM_OVER, q = min(devicePixelRatio || 1, 2, sqrt((Q === QUAL.low ? 1.7e6 : 3.2e6) / (V.W * V.H * o * o))); EN.q = q;
-  nmLand(V, round(V.W * o * q), round(V.H * o * q), q, (cv, first) => { NMAP.land = 2; if (first || !EN.R) return; cv.id = 'enM'; $('enM').replaceWith(cv); if (EN.mode == 'map') enMapAt(1, null) });
+  nmLand(V, round(V.W * o * q), round(V.H * o * q), q, (cv, first) => { NMAP.land = 2; cv.full = 1; if (first || !EN.R) return; const old = $('enM'); if (old.full && old.inkV === EN.V0) EN.ink0 = old; cv.id = 'enM'; $('enM').replaceWith(cv); if (EN.mode == 'map') enMapAt(1, null) });
   enMapAt(EN.mode == 'map' || !EN.mode ? 1 : 0, null);
 }
 function endLayout(first) {
@@ -119,8 +124,8 @@ function endMarks() {
 function endGrid(V) {
   const E = $('enG'), F = V.F; if (E.childElementCount != 2 * GRID_N) { E.textContent = ''; for (let i = 0; i < 2 * GRID_N; i++) E.append(el('i', i < GRID_N ? 'x' : 'y', i < GRID_N ? GRID_A[i] : '' + (i - GRID_N + 1))) }
   [...E.children].forEach((b, n) => {
-    const x = n < GRID_N, i = n % GRID_N, w = i * GRID_M - INK_SHEET, lo = x ? F.x : F.y, hi = lo + (x ? F.w : F.h), a = max(lo, x ? V.X(w) : V.Y(w)), c = min(hi, x ? V.X(w + GRID_M) : V.Y(w + GRID_M)), off = c - a < 16; if (b.hidden != off) b.hidden = off;
-    if (!off) b.style[x ? 'left' : 'top'] = ((a + c) / 2 - lo).toFixed(1) + 'px';
+    const x = n < GRID_N, i = n % GRID_N, w = i * GRID_M - INK_SHEET, lo = x ? F.x : F.y, hi = lo + (x ? F.w : F.h), p = x ? V.X(w) : V.Y(w), q = p + GRID_M * V.k, a = max(lo, p), c = min(hi, q), m = max(a + 8, lo + 32), n_ = min(c - 8, hi - (x ? 10 : 48)), off = m > n_;/* (clear of the corner, where a letter and a number would meet, and of the scale) */ if (b.hidden != off) b.hidden = off;
+    if (!off) b.style[x ? 'left' : 'top'] = (clamp((a + c) / 2, m, n_) - lo).toFixed(1) + 'px';
   });
 }
 /* the map shows the whole night, as it opened */
@@ -150,7 +155,7 @@ function endMove(k, wx, wz, mid) {
   /* the middle of the frame stays where the frame shows nothing past the sheet, or past what the night itself takes up */
   const keep = (v, c, h0, h) => { const a = min(-INK_SHEET, c - h0) + h, b = max(INK_SHEET, c + h0) - h; return a > b ? (a + b) / 2 : clamp(v, a, b) };
   wx = keep(wx + fx / k, A.wx + fx / A.k, F.w / 2 / A.k, F.w / 2 / k) - fx / k; wz = keep(wz + fy / k, A.wz + fy / A.k, F.h / 2 / A.k, F.h / 2 / k) - fy / k;
-  EN.V = nmAt(F, A.W, A.H, k, wx, wz); 
+  EN.V = nmAt(F, A.W, A.H, k, wx, wz); endLand0();
   /* at rest: the ways at once, the land anew when it has become too coarse or ends in the picture */
   clearTimeout(EN.zt); EN.zt = setTimeout(endRest, 160); if (EN.mv) return; EN.mv = requestAnimationFrame(() => { EN.mv = 0; if (EN.R && EN.V && EN.mode == 'map') fenced('night map', () => { enMapAt(1, null); endMarks() }) });
 }
