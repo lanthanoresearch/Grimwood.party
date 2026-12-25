@@ -787,6 +787,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **310.** "Make sure headshots do more, and you can't even hardly kill a person or a monster by leg shots unless it comes to bleeding out."
 
+**311.** "and then make sure that headshots do extra damage. For like a person, it should be like an insta-kill. For monsters, it's still a lot, but you're not going to like insta-kill it."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
