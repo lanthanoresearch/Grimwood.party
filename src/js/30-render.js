@@ -183,7 +183,13 @@ void main(){
  float wm=smoothstep(.47,.60,a.r*.65+b.g*.4),wd=smoothstep(.50,.64,a.g*.6+b.r*.42),wr=smoothstep(.80,.66,G.y+(b.b-.5)*.25);float op=0.;for(int i=0;i<12;i++){float d=distance(p,uPth[i].xy);op=max(op,smoothstep(uPth[i].z+8.,uPth[i].z-6.,d+(b.r-.5)*14.)*uPth[i].w);}wm=max(wm,op*.9);
  vec2 u=p*.36,u2=mat2(.8,.6,-.6,.8)*p*.21+.3;
 /* near the rim (21b) */float rs=rimStone(p,b.b*.6+a.r*.4);
- vec2 u3=G.y<.74?(abs(G.x)>abs(G.z)?vP.zy:vP.xy)*.085:u2;vec4 l0=texture(uA,vec3(u,3.)),l1=texture(uA,vec3(u*1.15,4.)),l2=texture(uA,vec3(u2*1.6,5.)),l3=texture(uA,vec3(u3,2.));vec4 n0=texture(uN,vec3(u,3.)),n1=texture(uN,vec3(u*1.15,4.)),n2=texture(uN,vec3(u2*1.6,5.)),n3=texture(uN,vec3(u3,2.));
+ vec2 u3=G.y<.74?(abs(G.x)>abs(G.z)?vP.zy:vP.xy)*.085:u2;
+#ifdef WINTER
+ vec2 pS=p,tgS;vec4 tkS;float qS,sK=snowCover(pS,G,D,b,tkS,tgS,qS);vec4 l0=vec4(.25,.25,.25,1.),l1=l0,l2=l0,l3=l0,n0=vec4(.5,.5,.5,1.),n1=n0,n2=n0,n3=n0;if(sK<1.){l0=texture(uA,vec3(u,3.));l1=texture(uA,vec3(u*1.15,4.));l2=texture(uA,vec3(u2*1.6,5.));l3=texture(uA,vec3(u3,2.));n0=texture(uN,vec3(u,3.));n1=texture(uN,vec3(u*1.15,4.));n2=texture(uN,vec3(u2*1.6,5.));n3=texture(uN,vec3(u3,2.));}
+#else
+ vec4 l0=texture(uA,vec3(u,3.)),l1=texture(uA,vec3(u*1.15,4.)),l2=texture(uA,vec3(u2*1.6,5.)),l3=texture(uA,vec3(u3,2.));vec4 n0=texture(uN,vec3(u,3.)),n1=texture(uN,vec3(u*1.15,4.)),n2=texture(uN,vec3(u2*1.6,5.)),n3=texture(uN,vec3(u3,2.));
+#endif
+
  
 #ifdef WINTER
  l1.rgb=sqrt(vec3(dot(l1.rgb*l1.rgb,vec3(.3,.45,.25)))*vec3(1.35,1.06,.7));/* the moss and the grass are dead and brown */
@@ -195,14 +201,20 @@ void main(){
  /* trails, the road and creek banks from the world mask */
  float low=0.;/* trodden ground: water stands there */
  {vec4 mk=texture(uMk,vP.xz/uMW+.5);float tr=smoothstep(.2,.75,mk.r+(b.r-.5)*.35)*(1.-wr),rd=smoothstep(.2,.7,mk.b+(b.g-.5)*.3)*(1.-wr),wv=min(mk.g*2.,1.),bd=clamp(mk.g*2.-1.,0.,1.),wt=smoothstep(.1,.8,wv+(b.b-.5)*.3);
+  
+#ifdef WINTER
+  vec4 dg=vec4(.25,.25,.25,1.),gv=dg,gn=vec4(.5,.5,1.,1.);if(sK<1.){dg=texture(uA,vec3(u*1.1,5.));gv=texture(uA,vec3(u*.9,17.));gn=texture(uN,vec3(u*.9,17.));}
+#else
   vec4 dg=texture(uA,vec3(u*1.1,5.)),gv=texture(uA,vec3(u*.9,17.)),gn=texture(uN,vec3(u*.9,17.));
+#endif
+ 
   low=max(tr,rd);A=mix(A,dg.rgb*dg.rgb*vec3(1.25,1.15,1.05)*(.8+.4*b.r),tr*.85);A=mix(A,gv.rgb*gv.rgb*.85,rd);N=normalize(mix(N,normalize(G+vec3(gn.x*2.-1.,0.,gn.y*2.-1.)*.8),rd));R=mix(R,.8,max(tr,rd));ao=mix(ao,gn.a,rd);
   /* river beds and gravel bars (mask G above .5: 35-rivers) */float gk=smoothstep(.15,.55,bd+(b.g-.5)*.45+(gn.b-.5)*.3)*(1.-wr);A=mix(A,gv.rgb*gv.rgb*vec3(.95,.9,.82)*(.75+.5*a.r),gk);N=normalize(mix(N,normalize(G+vec3(gn.x*2.-1.,0.,gn.y*2.-1.)),gk));ao=mix(ao,gn.a,gk);
   A*=mix(1.,.5,wt);R=mix(R,.22,wt);sp=mix(sp,.2,wt);}
  if(uRimA.y>0.){vec3 q,M=G;float oa=1.;q=rimRock(p,G,oa,M);float k=smoothstep(.12,.75,rs+(h.x-h.w)*.18-.1*step(rs,.01));A=mix(A,q,k);N=normalize(mix(N,M,k));ao=mix(ao,oa,k);R=mix(R,.9,k);sp=mix(sp,.045,k);}
 
 #ifdef WINTER
- float sc=snowGround(p,G,D,wr,low,a,b,A,N,R,sp,ao);
+ float sc=snowGround(sK,tkS,tgS,qS,pS,G,D,wr,low,a,b,A,N,R,sp,ao);
 #endif
  if(uFlat>.5){o=vec4(sqrt(A),1.);return;}/* only its colour: the map of the night (92b) */
  ao*=vAO;

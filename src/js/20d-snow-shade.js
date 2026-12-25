@@ -45,15 +45,18 @@ ${SNOW_GLSL}
 in float vSn;uniform vec2 uSnD;uniform sampler2D uTk,uTf;uniform vec4 uTw,uTv;
 /* the tracks (20f): height in metres of the trodden snow against the untouched, blood, how trodden */
 vec4 tkAt(vec2 p){vec4 t=texture(uTk,(p-uTw.xy)/uTw.z+.5);return vec4(t.g*.028*(1.-t.r)-t.r*.4,t.r*.4,t.b,t.a);}
-float snowGround(vec2 p,vec3 G,float D,float wr,float low,vec3 a,vec3 b,inout vec3 A,inout vec3 N,inout float R,inout float sp,inout float ao){
- /* the bare ground is frozen: its colours are gone */A=mix(vec3(dot(A,vec3(.35,.45,.2))),A,.42)*vec3(.98,1.,1.05);
- vec4 tk=vec4(0);vec2 tg=vec2(0);
+/* how much of this spot the snow covers, 0..1. First of all: where it covers everything the ground under it is not even looked up,
+   which is what makes snow hardly dearer than leaves. p moves with the track that is looked down into */
+float snowCover(inout vec2 p,vec3 G,float D,vec3 b,out vec4 tk,out vec2 tg,out float q){
+ tk=vec4(0);tg=vec2(0);
  if(uTw.w>.5){vec2 w=abs(p-uTw.xy)/uTw.z;float e=uTv.w*1.2,nr=smoothstep(.49,.44,max(w.x,w.y));
   if(nr>0.){tk=tkAt(p);if(tk.w>0.||tk.y>0.){/* you look down into it: the far wall shows sooner than the near one */vec3 V=(vP-uCam)/max(D,.01);p+=V.xz/max(-V.y,.35)*tk.y*.55;tk=max(tkAt(p),tk*vec4(0,.35,.5,.3));}
    vec4 a_=tkAt(p+vec2(e,0.)),b_=tkAt(p+vec2(0.,e));tg=clamp(vec2(tk.x-a_.x,tk.x-b_.x)/e,-1.9,1.9)*nr;tk*=nr;}
   vec2 v=abs(p-uTv.xy)/uTv.z;if(nr<1.&&max(v.x,v.y)<.49){vec4 f=texture(uTf,(p-uTv.xy)/uTv.z+.5);float s=(.55+.9*texture(uNo,p*1.3).g)*(1.-nr);tk=max(tk,vec4(0.,f.r*.16,f.b*.8,f.a*.55)*s);tg+=(texture(uNo,p*.9).rg-.5)*f.a*1.3*(1.-nr);}}
- float q=texture(uNo,p*.83).g*.5+texture(uNo,p*2.9).r*.32+b.r*.18,d=vSn-(q-.36)*.085-tk.y*.96;
- float k=smoothstep(.008,.042,d)*smoothstep(.60,.80,G.y+(b.b-.5)*.22)*(1.-wxRoof(vP,.02));
+ q=texture(uNo,p*.83).g*.5+texture(uNo,p*2.9).r*.32+b.r*.18;float d=vSn-(q-.36)*.085-tk.y*.96;
+ float k=smoothstep(.008,.042,d)*smoothstep(.60,.80,G.y+(b.b-.5)*.22)*(1.-wxRoof(vP,.02));return k>.995?1.:k;}
+float snowGround(float k,vec4 tk,vec2 tg,float q,vec2 p,vec3 G,float D,float wr,float low,vec3 a,vec3 b,inout vec3 A,inout vec3 N,inout float R,inout float sp,inout float ao){
+ /* the bare ground is frozen: its colours are gone */A=mix(vec3(dot(A,vec3(.35,.45,.2))),A,.42)*vec3(.98,1.,1.05);
  if(k<=0.)return 0.;
  vec3 S=snowC(vP);
  /* its skin: soft lumps, and in the open small waves across the wind */
