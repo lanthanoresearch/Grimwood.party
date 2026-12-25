@@ -2,6 +2,7 @@
 
 **Live since 8:00 PM Central, Dec 24: the second update** (weapons, loot, climbing monster, headshots; build 18c723015d29, commit 3f80f5d; before it: backup/live-before-weapons).
 **Next, whichever is safe first:** Summer/Winter with fires and the new frost (msg 316: packed ice crystals, not branches), and the controls with all their settings.
+**Beside them, goes out by itself (msg 317):** the character screen with one list per kind, a page for the points, guns the only power items, and which one you prefer (docs/work/character-lists.md, fix/pick).
 
 1. ~~Clear screen, fences, roofs, names~~ (msgs 236, 238-240): LIVE Dec 24, 1:28 PM CT.
    (part of 2, before it goes live) End map only paths and an X for the dead (msg 250); the difficulties: Brutal a massacre, by what it really knows (msg 251). Controller and all: a loaded gun aims with the other trigger, an empty one throws with it and hits with the first (msg 252).
