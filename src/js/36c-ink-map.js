@@ -270,7 +270,7 @@ function* inkSheetGen(c, V, u = 1) {
   /* its corners lie outside the round of the woods */
   const m = 9 * u; c.lineWidth = 1.5 * u; c.strokeRect(X + m, Y + m, W - 2 * m, W - 2 * m); c.lineWidth = .7 * u; c.strokeRect(X + m + 3.4 * u, Y + m + 3.4 * u, W - 2 * m - 6.8 * u, W - 2 * m - 6.8 * u);
   /* the grid (36f), and north and the scale clear of its letters */
-  gridRule(c, X, Y, W, u); const gl_ = gridH(W, u) + 5 * u;
+  yield; gridRule(c, X, Y, W, u); yield; const gl_ = gridH(W, u) + 5 * u;
   const x = X + W - m - 24 * u - gl_, y = Y + m + 32 * u + gl_; inkCut(c, () => { c.beginPath(); c.arc(x, y - 4 * u, 27 * u, 0, TAU); c.fill() }); inkFill(c, () => { c.moveTo(x, y - 26 * u); c.lineTo(x + 7 * u, y + 5 * u); c.lineTo(x, y); c.lineTo(x - 7 * u, y + 5 * u); c.closePath(); inkWrite(c, 'N', x - 5 * u, y + 9 * u, 12 * u, 1.7 * u) });
   const ft = S.units != 'met', M = ft ? 1000 : 300, L = M / (ft ? 3.28084 : 1) * k, t = M + (ft ? ' FT' : ' M'), h = 9 * u, a = X + m + 10 * u + gl_, b = Y + W - m - 10 * u - gl_;
   inkCut(c, () => c.fillRect(a - 3 * u, b - 21 * u, max(L, inkWide(t, h)) + 6 * u, 25 * u));
