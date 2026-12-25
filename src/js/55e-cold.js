@@ -10,7 +10,7 @@
 const COLD = {
   t: 670, hardT: 410,          // seconds from warm to chilled through, standing in still air in a plain shirt (39w coldRate); the second in the modes that are about it
   walk: .62, run: .5,          // moving makes your own heat
-  jump: 3.5, jumpTo: .5,       // jumping: heat at its most, in the measure of coldRate (39w); and how far down it can bring the cold: not warm, but all right
+  jump: 8, jumpTo: 0,          // jumping: heat at its most, in the measure of coldRate (39w); it can bring the cold right down
   half: .3,                    // out of the wind, but not inside
   wetIn: .3,                   // wet clothes inside: slowly, until they are dry, and never so far that it kills
   soak: 50,                    // seconds in icy water until it is deep in you (.8)
@@ -106,12 +106,15 @@ function coldNext(h, dt) {
   if (inIcy(h)) return min(1.25, c + (c < .8 ? dt / COLD.soak * (h.wsw ? 1.6 : .5 + min(1, h.wd * 1.5)) : dt / 200));
   /* what they lose: by the weather, wet clothes, and how warm a person they are (39w). Less than their body makes: it goes again */
   const v = hypot(h.vel[0], h.vel[2]), W = wxAt(), S = shelterAt(h), wet = (h.wet || 0) > .3, f = heatAt(h);
-  const r = coldRate(insOf(h), (S ? 1 : 1 + .25 * W.sn + .2 * W.w) * (wet ? 1.5 : 1) * (1 + g)), lose = r <= 0 ? r : r * own * (v > 3 ? COLD.run : v > .6 ? COLD.walk : 1);
+  const r = coldRate(insOf(h), (S ? 1 : 1 + .25 * W.sn + .2 * W.w) * (wet ? 1.5 : 1) * (1 + g));
+  let lose = r <= 0 ? r : r * own * (v > 3 ? COLD.run : v > .6 ? COLD.walk : 1);
+  /* a body at work makes its own heat: running warms, walking warms a little; standing still does not (owner) */
+  if (r > 0) { if (v > 3) lose -= COLD.jump * .22; else if (v > .6) lose -= COLD.jump * .08 }
   if (g > 1 && (f > .3 || S == 2)) return clamp(c + dt * own * (g - 1) / 60, 0, 1.25);
   if (f > .3) return max(0, c - dt / T * max(f - lose, f * FIRE.least));
   if (h.wk && g <= 1) {   // jumping: a little comes back, down to jumpTo and no further; below that it only holds the cold off
     const q = (S == 2 ? wet ? lose * COLD.wetIn : min(0, lose) : lose > 0 && S ? lose * COLD.half : lose) - COLD.jump * h.wk, n = c + dt / T * q;
-    return clamp(q < 0 && lose > 0 ? max(min(c, COLD.jumpTo), n) : n, 0, 1.25);
+    return clamp(q < 0 ? max(0, n) : n, 0, 1.25);
   }
   if (S == 2) return lose <= 0 ? max(0, c + dt / T * lose) : wet && c < .9 ? min(.9, c + dt / T * lose * COLD.wetIn) : c;
   return clamp(c + dt / T * (lose > 0 && S ? lose * COLD.half : lose), 0, 1.25);

@@ -66,6 +66,10 @@ ok(!bad.length, 'every thing x gun x preference x rule x hunt: exactly the one t
 bad = []; for (const [o] of RULES) for (const bo of [0, 1, 2, 3]) for (const so of [0, 1, 2]) for (const fg of [true, false, undefined]) { const k = kit({bo, so, pg: bo & 1}, {...o, fg}); const w = o.kit == 5 ? [0, 0] : [bo, so];
   if ((k.fg != null) != (w[0] == 1) || (k.hf > 0) != (w[0] == 2) || k.bo != w[0] || k.so != ['0/0', '1/0', '0/1'][w[1]]) bad.push([o, bo, so, fg, k]) }
 ok(!bad.length, 'nobody has a belt thing they did not pick, whatever an old setup says', bad.slice(0, 3));
+{ /* the host cannot choose for your power items; only no guns, or one basic thing for everybody */
+  const R = J(`(()=>{const e={...G.me,id:9050},o={};for(const kit of [0,1,6,7,8,5]){e.ap=cleanAp({st:3,hp:2,pg:1,so:1,bo:2});giveStartKit(e,{kit});o[kit]=[e.lt&&e.lt.k,e.tool&&e.tool.k,e.fh&&e.fh.k,(e.pk.fg||0)>0,e.pk.tq||0]}return o})()`);
+  ok(R[0][1] == 'shotgun' && R[1][1] == 'rock', 'the host can only say no guns, not pick your power item', R);
+  ok(R[6][0] == 'torch' && !R[6][1] && R[7][0] == 'flash' && R[8][2] == 'flaregun' && R[8][3] && !R[5][0] && !R[5][4], 'or give everybody a torch, a flashlight, a flare gun, or nothing', R) }
 
 /* ---- 3. whole nights: cast, joined late, a new life, saved and taken up again ---- */
 const night = (mode, o) => { g.ev(`SET.mode='${mode}';SET.max=12;SET.fill=true;SET.opt=optNow({...SET.opt,...${JSON.stringify(o)}});ME.ap=cleanAp({...ME.ap,st:8,hp:2,pg:0,bo:0});hostGame(1);startNight();for(let i=0;i<40&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}paused=false;0`);

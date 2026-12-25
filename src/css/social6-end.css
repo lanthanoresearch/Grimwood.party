@@ -108,3 +108,23 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
  body:has(#end:not([hidden],.look,.fly)) :is(#toast,#achT){left:calc(50vw - var(--enp,440px)/2);max-width:min(380px,calc(100vw - var(--enp,440px) - 40px));right:auto;transform:translateX(-50%);animation-name:toastIn;bottom:calc(12px + var(--sb))}
  body:has(#end:not([hidden],.look,.fly)):has(#achT:not([hidden])) #toast{bottom:calc(74px + var(--sb))}
 }
+
+/* the end screen fits the game: dark like the rest, and only the map sheet keeps its paper (owner) */
+#end:not(.look,.fly){background:radial-gradient(120% 120% at 46% 46%,#171813 0%,#0a0b09 72%);color:#ece4d0}
+#end:not(.look,.fly) #enS{box-shadow:inset 0 0 0 1px rgba(232,220,193,.28),0 0 60px rgba(0,0,0,.55)}
+#end:not(.look,.fly) .rp{--ink:#ece4d0;--dim:#b3ab97;--line:rgba(236,228,208,.22);--line2:rgba(236,228,208,.12);color:#ece4d0;color-scheme:dark;background:linear-gradient(180deg,#191a15 0%,#0e0f0c 100%);border-left:1px solid rgba(236,228,208,.16);box-shadow:-20px 0 40px rgba(0,0,0,.55)}
+#end:not(.look,.fly) .rp::before,#end:not(.look,.fly) .rp::after{content:none;background:none}
+#end:not(.look,.fly) :is(.eyebrow,.ra span,.txt,.rwfa .sm){color:#ece4d0}
+#end:not(.look,.fly) .eyebrow{color:#b3ab97}
+#end:not(.look,.fly) .rp .sm{background:rgba(236,228,208,.08);border-color:rgba(236,228,208,.24);color:#ece4d0}
+#end:not(.look,.fly) .rp .sm:hover{border-color:#ece4d0}
+#end:not(.look,.fly) .rp .big{background:#e8dcc1;color:#14100b;box-shadow:none}
+#end:not(.look,.fly) .rp .big:hover{background:#f4ead4}
+#end:not(.look,.fly) #tbl .rw{border-bottom-color:rgba(236,228,208,.12)}
+#end:not(.look,.fly) #tbl .rw:hover{background:rgba(236,228,208,.06)}
+#end:not(.look,.fly) #tbl .rw[aria-pressed=true]{background:rgba(236,228,208,.12);box-shadow:inset 3px 0 0 #e8dcc1}
+#end:not(.look,.fly) #tbl .rw.gone .ra b{color:#ece4d0}
+#end:not(.look,.fly) :is(.pbnext,#ewho){border-left-color:#e8dcc1}
+#end:not(.look,.fly) .rwfa button{background:none;border-color:rgba(236,228,208,.24);color:#ece4d0}
+#end:not(.look,.fly) .aibadge{background:none;color:#ece4d0;box-shadow:inset 0 0 0 1px #e8dcc1}
+#end:not(.look,.fly) .rp :focus-visible{outline-color:#e8dcc1}

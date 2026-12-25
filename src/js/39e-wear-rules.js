@@ -17,8 +17,10 @@ const GEAR_ON = {sg: [null, null, 'helm', null], fg: [null, 'nvg', 'thg']};
 const KIND_OF = {hat: ['hat', 'sg'], sg: ['hat', 'sg'], f: ['f', 'fg'], fg: ['f', 'fg']};
 /* opt.kit: 0 anything they picked, 1 no guns, 5 nothing. Games set up before had other power items as well: 4 (guns, not
    the others) is anything, 2 and 3 (neither) are no guns */
-const START_ANY = 0, START_NOGUN = 1, START_NONE = 5;
-const startRule = o => { const k = (o && o.kit) | 0; return k == 5 ? START_NONE : k > 0 && k < 4 ? START_NOGUN : START_ANY };
+const START_ANY = 0, START_NOGUN = 1, START_NONE = 5, START_TORCH = 6, START_FLASH = 7, START_FLARE = 8;
+/* what the host can say about the start: their own picks (0), no guns (1), or one basic thing for everybody (5..8).
+   Older saves: 2 and 3 (power items off) are no guns now, 4 is their own picks */
+const startRule = o => { const k = (o && o.kit) | 0; return k == 5 ? START_NONE : k == 6 ? START_TORCH : k == 7 ? START_FLASH : k == 8 ? START_FLARE : k > 0 && k < 4 ? START_NOGUN : START_ANY };
 /* what cannot be worn together: by: the field of the thing that stays, on: whether it is worn, off: the field it takes
    off, of: which of its choices (all when left out), why: a few words, read out. One thing on the head and one on the
    face at a time; goggles and a hat or a helmet go together, but for a brim. Everything else goes together:
@@ -89,6 +91,7 @@ function wornAp(ap, opt) {
   if (gun) a.st = p.hp == 2 ? 6 : 5;
   a.pg = gun ? 1 : 0;
   if (rule == START_NONE) { a.st = 1; a.so = a.bo = a.fg = 0 }
+  else if (rule == START_TORCH || rule == START_FLASH || rule == START_FLARE) { a.st = 1; a.pg = 0 }
   for (const r of NOT_WITH) if (clash(r, a)) a[r.off] = 0;
   Object.defineProperty(a, '_p', {value: p});   // not copied along by {...a}, nor sent
   return c[key] = a;

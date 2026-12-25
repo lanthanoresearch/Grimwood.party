@@ -126,7 +126,7 @@ const seeOf = e => e.mon || !e.ap ? 1 : wearOf(apOn(e)).see * bodyMul(e.ap).seen
    away from anybody. It goes where it is carried (39m-slots): the main weapon in the hands, on the belt one thing for when
    they are hurt (so) and one to pull out (bo), nothing on the back */
 function giveStartKit(e, opt) {
-  const o = opt || (G.setup && G.setup.opt) || {}, A = e.ap = wornAp(e.ap, o), k = START_KIT[A.st | 0] || 'torch';
+  const o = opt || (G.setup && G.setup.opt) || {}, A = e.ap = wornAp(e.ap, o), rule = startRule(o), k = START_KIT[A.st | 0] || 'torch';
   const id = 40000 + e.id * 4;
   e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0, fkit: 0}; e.rl = 0; e.back = e.wt = null; e.hip = [];
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 0};
@@ -136,6 +136,10 @@ function giveStartKit(e, opt) {
   const so = BELT_KIT[A.so | 0]; if (so) e.pk[so] = so == 'fkit' ? MKF.kit : 1;
   /* some AI people carry a fire kit of their own (54d) */ if (!so && e.ai && !e.human && hsh(e.id, SEED & 1023, 61) < .2) e.pk.fkit = MKF.kit;
   flareKit(e, o);   // 54c
+  /* one basic thing for everybody, when the host says so (39e startRule) */
+  if (rule == START_TORCH) e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 0};
+  else if (rule == START_FLASH) e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
+  else if (rule == START_FLARE) { e.pk.fg = FLG.n; e.fh = {id: id + 1, k: 'flaregun'}; }
   if (A.bo == 3 || k == 'decoy') e.hip.push({id: 46000 + e.id, k: 'decoy'});
   if (A.bo == 4) e.hip.push({id: 46100 + e.id, k: 'map'});
   refreshHold(e);

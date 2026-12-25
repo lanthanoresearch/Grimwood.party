@@ -81,7 +81,7 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     /* how often the Gatling gun lies out there: struck out, then one to four marks (40b MG_ODDS has their order) */
     sLeg: Object.fromEntries(MG_ODDS.map(([v], n) => [v, S('<g transform="translate(0 -3)">' + MG_IC + '</g>' + (n ? [0, 1, 2, 3].map(i => `<rect class="${i < n ? 'ef' : 'gh'}" x="${3.3 + i * 4.600}" y="19.500" width="3.200" height="2.600" rx=".7" stroke-width=".8"/>`).join('') : no))])),
     /* what people start with: anything (a gun and a torch), no guns, nothing at all: an empty hand */
-    sKit: {0: wide(`<g transform="translate(0 1)">${K.revolver}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 1: wide(`<g transform="translate(0 1)"><g class="gh">${K.revolver}</g>${no}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 5: S(K.none)},
+    sKit: {0: wide(`<g transform="translate(0 1)">${K.revolver}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 1: wide(`<g transform="translate(0 1)"><g class="gh">${K.revolver}</g>${no}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 5: S(K.none), 6: S(K.torch), 7: S(K.torch), 8: S(K.revolver)},
   };
   for (const [k] of AMTS) L['s_' + k] = pile;
   return L };

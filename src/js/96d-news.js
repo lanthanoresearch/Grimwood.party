@@ -6,6 +6,14 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-25c', date: '2026-12-25', title: 'What you start with, and winter', items: [
+    'The host no longer chooses whether you get your gun or not. Only "No guns" is a rule; otherwise you start with what you picked.',
+    'The host can also give everybody one basic thing instead: a torch, a flashlight, a flare gun, or nothing.',
+    'The end of the night is dark like the rest of the game now. Only the map has the old paper look.',
+    'Winter: fire keeps you warm, running and jumping warm you up, and standing still is what makes you cold.',
+    'Freezing shows frost coming in at the edges of your sight, not blood. Cold and small hurts like a twisted ankle no longer put red in your view.',
+    'People who freeze sink down quietly: no wound, no blood, no scream.'
+  ]},
   {id: '2026-12-25b', date: '2026-12-25', title: 'What you pick and carry', items: [
     'Your clothes are in one place: pick your shirt, scroll down, and pick what you put over it.',
     'Only guns are power items. Pick a gun and something else for your hands, and which of the two you would rather start with. Where guns are not allowed you start with the other one; a hunt starts with your gun.',
