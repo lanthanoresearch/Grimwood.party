@@ -40,6 +40,8 @@ function pickLead(c) {
 /* how many groups the AI wants now (asked again every few minutes, so groups split and merge over the night) */
 function wantCrews(n, was) {
   const r = r01();
+  /* something to be found that nobody knows the place of: they spread out */
+  if (n > 2 && hunters().every(h => !h.ai || !alive(h) || knowSeeks(h))) return n <= 4 ? r < .75 ? 2 : 1 : r < .45 ? 3 : 2;
   /* a big game: usually the other of 2 and 3 from last time, so the groups really do split and merge */
   if (n > 6 && (was == 2 || was == 3)) return r < (was == 3 ? .6 : .75) ? 5 - was : was;
   return n <= 2 ? 1 : n <= 4 ? (r < .45 ? 2 : 1) : n <= 6 ? (r < .75 ? 2 : r < .9 ? 1 : 3) : n <= 8 ? (r < .55 ? 2 : 3) : (r < .3 ? 2 : 3);
@@ -47,21 +49,24 @@ function wantCrews(n, was) {
 /* the crew's average of a trait */
 const crewT = (c, k) => { const M = c.m.map(ent).filter(Boolean); return M.length ? M.reduce((s, h) => s + (h.ai[k] ?? .5), 0) / M.length : .5 };
 
-/* where to go next: a place not yet seen, near enough, not where another crew is going; the curious go further,
-   the cautious and the scared like a lit place */
+/* where to go next: a place they know of (55h) and have not been to, near enough, not where another crew is going; the curious go
+   further, the cautious and the scared like a lit place. While there is a job to find, places come first, those the words name most of
+   all, and nobody stays long. No such place: on along a trail or into ground not walked yet (seekSpot) */
 function pickGoal(c, L, avoid) {
   const cur = crewT(c, 'cur'), care = crewT(c, 'care'), fear = crewT(c, 'fear'), others = CREW.L.filter(o => o !== c);
   /* someone's torch is burning out with no flame near: a lit place */
   const needFire = c.m.some(id => { const h = ent(id); return h && h.ai.fireW > G.t - 30 });
   /* someone has a good flame: a cold campfire is a place they can light up (54-fires) */
   const flame = c.m.some(id => { const h = ent(id); return h && h.lt && h.lt.k == 'torch' && h.lt.lit && h.lt.fuel > 40 });
+  const K = knowOf(L), sk = knowSeeks(L), hint = sk ? knowHint() : '';
+  if (c.vst !== KN.stT) { c.vst = KN.stT; if (sk) c.vis.clear() }   /* a new job: it may be where they have been */
   let best = null, bs = -1e9;
-  for (const r of REGL) {
-    if (!r.S) continue;
+  for (const [r, kr] of K.P) {
     const d = hypot(r.x - L.pos[0], r.z - L.pos[2]);
     if (d < 12 || d > 330 + 260 * cur || rimDist(r.x, r.z) > -40) continue;
     let s = -d / (110 + 170 * cur) + r01() * .8;
-    if (c.vis.has(r)) s -= 2.4;
+    s += sk ? .6 + (r.t == hint ? 1.2 : 0) : .35;
+    if (c.vis.has(r) || sk && kr.v >= KN.stT) s -= 2.4;
     const lit = r.t == 'lamp' || r.t == 'camp' && campLit(r);
     if (lit) s += care * .6 + fear * 1.2 + (needFire && r.t == 'camp' ? 2.5 : 0);
     if (HOUSE[r.t] || r.t == 'wreck') s += cur * .5;
@@ -74,7 +79,13 @@ function pickGoal(c, L, avoid) {
     if (s > bs) { bs = s; best = r }
   }
   let k = 'scout', p;
+  const go_ = seekSpot(c, L, avoid);
+  if (go_ && (!best || bs < go_.s * .35 - .8)) {
+    c.hdg = atan2(go_.p[0] - L.pos[0], go_.p[2] - L.pos[2]);
+    return {k: 'seek', p: go_.p, r: null, at: null, until: G.t + 25 + dist2(go_.p, L.pos) * 1.1, dw: go_.way ? .4 + r01() * 2 : 2.5 + r01() * 5};
+  }
   if (best) {
+    c.hdg = atan2(best.x - L.pos[0], best.z - L.pos[2]);
     c.vis.add(best);
     const lit = best.t == 'lamp' || best.t == 'camp' && campLit(best);
     k = (lit || flame && campCold(best)) && (care + fear > .85 || needFire || !lit || r01() < .4) ? 'hold' : HOUSE[best.t] || best.t == 'wreck' ? 'search' : 'scout';
@@ -90,7 +101,7 @@ function pickGoal(c, L, avoid) {
   }
   const d = dist2(p, L.pos);
   return {k, p, r: best, at: null, until: G.t + 50 + d * 1.1,
-    dw: k == 'hold' ? 25 + 35 * care + r01() * 15 : k == 'search' ? 25 + 20 * cur + r01() * 10 : 5 + r01() * 8};
+    dw: sk ? k == 'hold' ? 6 + 10 * care + 6 * fear : k == 'search' ? 9 + r01() * 7 : 3 + r01() * 4 : k == 'hold' ? 25 + 35 * care + r01() * 15 : k == 'search' ? 25 + 20 * cur + r01() * 10 : 5 + r01() * 8};
 }
 
 function crewTick() {
@@ -135,6 +146,12 @@ function crewTick() {
     if (g && g.k == 'meet') {
       const o = CREW.L.find(x => x.id === g.cid), OL = o && ent(o.lead);
       if (!OL) c.g = null; else { g.p = [...OL.pos]; if (dist2(OL.pos, L.pos) < 12) { mergeCrew(o, c); continue } }
+    }
+    /* still looking, and another crew in sight: over to them, to ask (55h knowTalk: what they know they say) */
+    if (c.g && c.g.k == 'ask') { const o = ent(c.g.id); if (!o || !alive(o)) c.g = null; else c.g.p = [...o.pos] }
+    else if (c.g && /seek|scout|search/.test(c.g.k) && G.t - c.born > 60 && knowSeeks(L) && !danger(c)) {
+      const o = CREW.L.map(q => q !== c && ent(q.lead)).find(h => h && !((c.ak ||= {})[h.ai.cr] > G.t) && dist2(h.pos, L.pos) < 45 && dist2(h.pos, L.pos) > 12 && eyeLine(add(L.pos, [0, 1.6, 0]), add(h.pos, [0, 1.3, 0])));
+      if (o) { c.ak[o.ai.cr] = G.t + 150; c.g = {k: 'ask', id: o.id, p: [...o.pos], at: null, until: G.t + 25, dw: 3}; teamSay(L, 0, 'ask') }
     }
     if (!c.g || G.t > c.g.until || c.g.at != null && G.t > c.g.at + c.g.dw) { c.g = pickGoal(c, L); crewSay(c, L) }
     if (c.g.at == null && dist2(c.g.p, L.pos) < (c.g.k == 'hold' ? 4 : 7)) c.g.at = G.t;
@@ -401,6 +418,10 @@ const TEAM_LINES = {
   search: ["Let's check %.", "We'll look through %.", 'Might be something useful in %.', 'Come on, % first.'],
   hold: ["Let's stay by % a while.", "We'll wait at %. It's lit.", 'Stick close to %.', '% for now. Keep your eyes open.'],
   fire: ["Let's get a fire going at %.", 'I can light %. Come on.', "We'll make some light at %.", "I've got a flame. To %."],
+  /* what they have seen, or been told (55h) */
+  seen: ['There. A light.', 'Look, over there.', 'I see something.', "There's something over there."],
+  told: ['I saw a light back there.', "There's something out that way.", 'We found something. That way.', "I know where it is."],
+  ask: ['Seen anything?', 'Found anything yet?', 'Anything over there?', 'Any luck?'],
   scout: ['This way.', "Let's keep moving.", 'Over here, come on.', "Let's see what's out there."],
 };
 function teamSay(h, to, k) { if (h && TEAM_LINES[k]) emit('team', {id: h.id, to: to || 0, k, n: floor(r01() * 4)}) }

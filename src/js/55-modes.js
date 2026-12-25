@@ -197,6 +197,7 @@ const openTasks = S => (S.T || []).filter((x, i) => !G.md.d[i]);
 function modeStep(dt) {
   const D = G.md, M = modeOf(); if (!D || G.phase != 'play' || G.winner) return;
   if (G.setup.wake > 0 && !D.wk && G.t >= G.setup.wake) { D.wk = 1; modeSend({e: 'wake'}); for (const m of monsters()) if (alive(m)) emit('snd', {n: 'roar', p: m.pos, id: m.id}) }
+  fenced('knowing', knowStep);   // what everybody has seen and been told (55h)
   if (coldOn()) for (const h of hunters()) if (alive(h)) coldStep(h, dt);
   /* the dead come back (Hunt, the public game), somewhere else: not those who left the game, and someone disconnected
      when they are here again (94c-leave) */
@@ -241,11 +242,11 @@ function huntHeard(m, loud) {
 function stageNext() { const D = G.md; D.st++; D.d = []; D.wt = 0; if (modeId() == 'roam') D.sc++; const S = curStage(); if (S && (S.k == 'wait' || S.k == 'board')) D.wt = G.t + S.w; modeSend({e: 'stage'}) }
 /* the host tells everyone (and itself, through fxHook) */
 function modeSend(o) { emit('mode', {...o, m: modeWire()}) }
-const modeWire = () => { const D = G.md || {}; return {st: D.st, d: [...(D.d || [])], wt: round((D.wt || 0) * 10) / 10, out: {...D.out}, dn: {...D.dn}, sc: D.sc, wk: D.wk, hk: D.hk || null, hn: D.hn || null} };
+const modeWire = () => { const D = G.md || {}; return {st: D.st, d: [...(D.d || [])], wt: round((D.wt || 0) * 10) / 10, out: {...D.out}, dn: {...D.dn}, sc: D.sc, wk: D.wk, hk: D.hk || null, hn: D.hn || null, kn: knowOut()} };
 function modeApply(w) {
   if (!w || typeof w != 'object') return;
   const D = G.md || (G.md = {});
-  Object.assign(D, {st: +w.st || 0, d: Array.isArray(w.d) ? w.d : [], wt: +w.wt || 0, out: w.out || {}, dn: w.dn || {}, sc: +w.sc || 0, wk: +w.wk || 0, hk: w.hk && Array.isArray(w.hk.p) ? w.hk : null, hn: w.hn && typeof w.hn == 'object' ? w.hn : null});
+  Object.assign(D, {st: +w.st || 0, d: Array.isArray(w.d) ? w.d : [], wt: +w.wt || 0, out: w.out || {}, dn: w.dn || {}, sc: +w.sc || 0, wk: +w.wk || 0, hk: w.hk && Array.isArray(w.hk.p) ? w.hk : null, hn: w.hn && typeof w.hn == 'object' ? w.hn : null, kn: w.kn && typeof w.kn == 'object' ? w.kn : D.kn});
   for (const e of G.ents) if (D.out[e.id] && !e.out) { e.out = +D.out[e.id] || 1 }
 }
 
@@ -374,7 +375,7 @@ function coldFx(dt) {
    stalled for whole nights with everyone going back and forth.) */
 let MODE_CREW = null;
 function modeCrew(S, T, e) {
-  const able = h => h && h.ai && alive(h) && !h.out && !h.fw && h.state == 'ok';
+  const able = h => h && h.ai && alive(h) && !h.out && !h.fw && h.state == 'ok', byKey = new Map(T.map(([x, i]) => [i, kpK(x.p)]));
   let C = MODE_CREW;
   if (!C || C.md !== G.md || C.S !== S) C = MODE_CREW = {md: G.md, S, by: {}};
   const H = hunters(), byId = new Map(H.map(h => [h.id, h]));
@@ -382,7 +383,7 @@ function modeCrew(S, T, e) {
   let best = null, bd = 1e18;
   for (const [x, i] of T) {
     const ids = C.by[i] = (C.by[i] || []).filter(keep);
-    if (ids.length < 2) for (const h of H.filter(h => able(h) && !ids.includes(h.id)).sort((a, b) => dist2(a.pos, x.p) - dist2(b.pos, x.p))) { if (ids.length >= 2) break; ids.push(h.id) }
+    if (ids.length < 2) for (const h of H.filter(h => able(h) && !ids.includes(h.id) && knowOf(h).T.has(byKey.get(i))).sort((a, b) => dist2(a.pos, x.p) - dist2(b.pos, x.p))) { if (ids.length >= 2) break; ids.push(h.id) }
     if (ids.includes(e.id)) { const d = dist2(x.p, e.pos); if (d < bd) { bd = d; best = [x, i, d] } }
   }
   return best;
@@ -394,7 +395,7 @@ function modeAI(e, A, I, face, scan, dt) {
   if (coldOn()) {
     const c = e.cold || 0; if (c > .45) A.warm = 1; else if (c < .06) A.warm = 0;
     if (A.warm) {
-      const lit = nearFire(e.pos, 900), dark = e.lt && e.lt.k == 'torch' && e.lt.lit ? nearFire(e.pos, 260, 0) : null;
+      const lit = knownFire(e, 900), dark = e.lt && e.lt.k == 'torch' && e.lt.lit ? knownFire(e, 260, 0) : null;
       const dl = lit ? hypot(lit.x - e.pos[0], lit.z - e.pos[2]) : 1e9, b = dark && hypot(dark.x - e.pos[0], dark.z - e.pos[2]) < dl - 100 ? dark : lit;
       if (b) {
         const p = fireP(b); A.why = 'warm';
@@ -405,7 +406,9 @@ function modeAI(e, A, I, face, scan, dt) {
   }
   if (M.howl) return huntAI(e, A, I, face, scan);
   if (!S || !S.T || S.k == 'wait') return false;
-  const T = S.T.map((x, i) => [x, i]).filter(([x, i]) => !G.md.d[i]); if (!T.length) return false;
+  /* only what they know of (55h): until then they search with their crew (51-team). One somebody else has emptied meanwhile stays worth the walk until they
+     get there or hear of it */
+  const K = knowOf(e), T = S.T.map((x, i) => [x, i]).filter(([x, i]) => (!G.md.d[i] || G.md.d[i] == 2 && !K.E.has(kpK(x.p))) && K.T.has(kpK(x.p))); if (!T.length) return false;
   /* who goes: everyone for a way out, the nearest two for anything else (a lone bot never does all of it while you wait) */
   const all = S.k == 'board' || S.k == 'reach' && S.esc;
   let tgt = T.map(([x, i]) => [x, i, dist2(x.p, e.pos)]).sort((a, b) => a[2] - b[2])[0];
@@ -573,8 +576,7 @@ function modeLights(cam, LC, parts, dt, props) {
     const g = smooth(4, 30, d);   // close up the glass itself is the light; the halo is for far away
     parts.push({p, s: .05 + d * .0055, t: 0, c: [2.2 * f * (.25 + .75 * g), 1.3 * f * (.25 + .75 * g), .55 * f * (.25 + .75 * g), 1]});
     /* (over the place, not inside it: the smoke and the beam stand beside a building's door) */
-    if (!x.sg) { const r = Ln.in && x.ri && reg(x.ri[0], x.ri[1]), a = r ? atan2(-r.z, -r.x) : 0, R = r ? r.R + 2.5 : 0, sx = r ? r.x + cos(a) * R : Ln.p[0], sz = r ? r.z + sin(a) * R : Ln.p[2]; x.sg = [sx, terrainH(sx, sz), sz] }
-    taskSigns(x.sg, dist(x.sg, cam), cam, parts, LC, i, x.k == 'fire');
+    const sg = taskSg(x); taskSigns(sg, dist(sg, cam), cam, parts, LC, i, x.k == 'fire');
     if (g > .05) parts.push({p, s: .03 + d * .0012, t: 0, c: [9 * f * g, 6 * f * g, 3 * f * g, 1]});
   });
 }
