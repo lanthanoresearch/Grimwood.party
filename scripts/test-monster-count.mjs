@@ -35,12 +35,11 @@ if (only != '3') {
     ok(!/hear|kill|hunt/i.test(J(`G.mp.S.map(s=>s.say||'').join(' ')`)), '  no task speaks of it');
     let w;
     if (m == 'night') w = run(130, 1); else if (m == 'reach' || m == 'obj') { ok(run(60) == '', '  it goes on by itself'); work(); w = E('G.winner') }
-    else { /* outside winter nobody gets cold: it just goes on (owner messages 255, 256) */ ok(run(60) == '' && E('!coldOn()&&(G.t=1500,1)') && run(60) == '' && E('hunters().every(h=>alive(h)&&!h.cold)'), '  a summer night: nobody gets cold, nobody freezes'); E('COLD.win=1;G.t=120;0');
-      E(`window.__left=[];window.__ff=0;0`); for (let i = 0; i < 26 && !E('G.winner'); i++) { run(60); E(`__left.push(hunters().filter(alive).length);0`) } w = E('G.winner'); E('COLD.win=0;0') }
-    const T = Math.round(E('G.t') / 6) / 10, want = {night: 'dawn', reach: 'esc', obj: 'esc', classic: 'last'}[m];
-    ok(w == want, `  over after ${T} min: ${w} (${E('riseHead(G.R)')} / ${E('riseLine(G.R)')})${m == 'classic' ? ', left each minute: ' + J('__left') : ''}`);
+    else { E(`window.__left=[];window.__ff=0;0`); for (let i = 0; i < 8 && !E('G.winner'); i++) { run(60); E(`__left.push(hunters().filter(alive).length);0`) } w = E('G.winner') }
+    const T = Math.round(E('G.t') / 6) / 10, want = {night: 'dawn', reach: 'esc', obj: 'esc', classic: ''}[m];   // (last man standing with nothing hunting: as long as you like, nobody freezes any more)
+    if (m == 'classic') ok(!w && J('__left').every(n => n == 6), `  after ${T} min it still goes on, left each minute: ${J('__left')}`); else ok(w == want, `  over after ${T} min: ${w} (${E('riseHead(G.R)')} / ${E('riseLine(G.R)')})`);
     ok(!noise().length, '  nothing roared, howled or woke ' + noise().slice(0, 3)); ok(!E('hunters().some(h=>h.ai&&(h.ai.threat||h.ai.fear>.01&&hunters().every(alive)))'), '  no bot was afraid of anything');   // (somebody's dying cries may frighten the others)
-    if (m == 'classic') { ok(E('G.R.P.filter(p=>p.ok).length') == 1 && T > 8 && T < 22, '  one is left, and it took a while'); ok(J(`G.R.P.filter(p=>!p.ok).map(p=>p.how)`).every(h => h == 'cold' || /drown|fell/.test(h)), '  the cold had the others') }
+    if (m == 'classic') continue;
     ok(E(`(()=>{const n=Object.keys((store.get('ach',{})||{})).length;return !monWon(G.R)&&!G.R.M.length})()`), '  a result without a monster');
   }
   /* everyone dead of the cold: the night has them, no monster does */

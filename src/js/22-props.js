@@ -220,7 +220,7 @@ function signMesh() {
    stands up to .55 over the lower bank and was a wall to walk into)] and circles {c:[x,z], r, top}, in the prop's own frame.
    clear: ground kept free of trees and brush. far: drawn from further away. */
 const PT = {
-  bench:    { mesh: benchMesh, r: 1.2, clear: 2.2, col: [[0, 0, .95, .3, .47, 1, .35, .4], [-.92, 0, .03, .27, .42, 0], [.92, 0, .03, .27, .42, 0]], seats: [[0, .45, .08, PI]] },
+  bench:    { mesh: benchMesh, r: 1.2, clear: 2.2, col: [[0, 0, .95, .3, .47, 1, .35, .4], [-.92, 0, .03, .27, .42, 0], [.92, 0, .03, .27, .42, 0]], seats: [[0, .45, .08, 0]] },   /* (its back is at -z) */
   picnic:   { mesh: picnicMesh, r: 1.4, clear: 3, col: [[0, 0, .95, .42, .78, 1, .35, .39], [0, .62, .95, .14, .47, 1, .35, .39], [0, -.62, .95, .14, .47, 1, .35, .39], ...[-1, 1].flatMap(s => [-.62, .62].map(x => [x, s * .58, .04, .14, .42, 0]))], seats: [[-.4, .45, .62, PI], [.4, .45, -.62, 0]] },
   fence:    { mesh: () => fenceMesh(0), r: 1.7, clear: 1.6, col: [[0, 0, 1.55, .07, 1.1, 0]] },
   fenceB:   { mesh: () => fenceMesh(1), r: 1.7, clear: 1.6, col: [[-1.5, 0, .08, .08, 1.1, 0], [1.5, 0, .08, .08, 1.1, 0]] },
@@ -395,7 +395,7 @@ function buildProps(R, land, sites) {
       const q = along(T.pts, d); if (!q) break;
       const sd = (R() < .5 ? 1 : -1) * (T.w + 1.4), [x, z] = side(q, sd);
       if (!free(x, z, 1.2) || slope(x, z) > 1.6) continue;
-      put(R() < .7 ? 'bench' : 'sign', x, z, q[2] + (sd > 0 ? PI / 2 : -PI / 2));
+      const k = R() < .7 ? 'bench' : 'sign'; put(k, x, z, q[2] + (sd > 0 == (k == 'sign') ? PI / 2 : -PI / 2));   /* (a bench faces the trail) */
     }
   }
   /* bridges, each fitted to its own gap: 22b-spans */
@@ -497,11 +497,12 @@ function propHit(p, rad, feet, thru) {
   }
   return spanHit(p, rad, feet);
 }
-/* seats on props near p: [x, y, z, facing] */
+/* seats on props near p: [x, y, z, facing]. One with a back is not sat on from behind it, through the back */
+const BACKED = new Set(['bench', 'chair', 'rocker', 'daybed']);
 function propSeats(p, R_, out) {
   for (const P of propsAt(p[0], p[2])) {
     const T = PT[P.k]; if (!T.seats) continue;
-    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (d < R_ + (s[4] || 0)/* a seat up between wheels is reached from further off */) out.push([d - (s[4] || 0), [x, propY(P, s[0], s[2]) + s[1], z, P.yaw + s[3], s[4] || 0]]) }
+    for (const s of T.seats) { const [x, z] = pW(P, s[0], s[2]), d = hypot(x - p[0], z - p[2]); if (BACKED.has(P.k) && (p[0] - x) * sin(P.yaw + s[3]) + (p[2] - z) * cos(P.yaw + s[3]) < -.35) continue; if (d < R_ + (s[4] || 0)/* a seat up between wheels is reached from further off */) out.push([d - (s[4] || 0), [x, propY(P, s[0], s[2]) + s[1], z, P.yaw + s[3], s[4] || 0]]) }
   }
 }
 

@@ -19,6 +19,7 @@ const NEWS = [
     'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
     'Every building has something in it now, on tables, shelves, beds and floors. Set to A lot, houses are full of things and there is more out in the forest.',
     'Heat goggles, an old helmet, gloves and boots, and a heat decoy: three legs and a tall column of foil you pull up yourself.',
+    'It matters where you hit. A shot in the head does far more, to people and to the monster. Legs and arms hardly take any life, but they bleed.',
     'While a gun is loaded, one trigger aims and the other one shoots. Only when it is empty do you throw it or hit with it.',
     'A rifle is carried across the body and no longer cuts through arms or legs.'
   ]},
@@ -30,6 +31,7 @@ const NEWS = [
     'Rain stays out of rooms, cars and silos. Where the monster broke a roof open, it pours in.',
     'Voices are louder close by, fade with distance and carry twice as far.',
     'The map at the end can be moved, and brought closer with two fingers or the wheel.',
+    'With bots filling the empty places, nobody can join in the middle of a game. The public game stays open.',
     'Nobody walks on the spot in the cutscenes any more.',
     'Deer and other animals no longer glow or shimmer, and let you come much closer before they run.'
   ]},
@@ -50,7 +52,16 @@ const NEWS = [
     'The page with more games looks like the other pages now.'
   ]},
   {id: '2026-12-24zo', date: '2026-12-24', title: 'Seen again', items: [
+    'The public game never keeps you dead: in every mode you are back after a few seconds, for as long as it goes on. You can come in almost until the end.',
+    'Two people who join at the same moment no longer share one body, where one of them moved the other.',
+    'Whoever left the public game can go straight back in.',
+    'On the monster\'s radar, circles that overlap are one shape with one outline. Somebody running inside it does not show until they come out.',
     'The chat box is empty again as soon as you send or close it.',
+    'Nobody sits on a bench the wrong way round any more, or sits down through its backrest. Benches by a trail face the trail.',
+    'What is on your belt and your back is no longer written in the corner of the screen. Settings can bring it back: Show what is on your belt.',
+    'The circle that shows where a shotgun scatters is there only while you aim.',
+    'The monster no longer leaps aside the moment you aim or shoot at it. It can still run.',
+    'Water moves the way water does: small waves and rings round whoever walks or swims in it, instead of deep holes and waves taller than a house.',
     'Playing with others, nobody turns invisible any more when they carry a gun on their back.',
     'You no longer lie down by yourself after a jump or when the next night starts.',
     'Coming back after you died, you no longer walk off by yourself, and a worn controller stick does not walk you.',

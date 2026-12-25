@@ -27,10 +27,10 @@ function modesUI(c, al) {
   for (const b of $('sFlares').querySelectorAll('button')) { const F = FLARES[b.dataset.v], t = fmtDist((F[1] + F[2]) / 2), s = b.querySelector('small'); if (s.textContent != t) s.textContent = t }   // (in the units they like)
   { const b = $('ownBox'); if (b.dataset.m && b.dataset.m != id) { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new') } b.dataset.m = id }   // another mode: what belongs to it lights up
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
-  const lateOff = !M.late, t = $('tLate');
+  const bots = !!c.fill && !c.pub, lateOff = !M.late || bots, t = $('tLate');
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
   if (lateOff) t.setAttribute('aria-pressed', 'false');
-  $('lateWhy').textContent = lateOff ? 'Not in ' + M.n + ': nobody joins once a night is on.' : M.lateT || '';
+  $('lateWhy').textContent = !M.late ? 'Not in ' + M.n + ': nobody joins once a night is on.' : bots ? 'Off while bots fill the empty places.' : M.lateT || '';
   $('lateWhy').hidden = !$('lateWhy').textContent;
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub;
@@ -193,6 +193,7 @@ function pubFind() {
   audioInit();
   if (Net.kind != 'online') { if (Net.kind == 'tabs') { pubHost(); return } toast('The public game needs the game server, and it cannot be reached right now.', 4); return }
   if ($('play').hidden) openPlay();
+  if (G.phase == 'menu' && !LB.host && !LB.joining) LB.code = '';   // (of a game that was left or closed)
   goView('The public game'); joinMsg('On the way...', 'wait');
   pubFind.at = pubFind.at || Date.now();
   Net.send('pub', {pid: myPid()});

@@ -1,7 +1,7 @@
 // The public game that moves on by the clock (src/js/55d-public.js, 94e-public.js), in Node without a browser: which
 // game is on is the same sum everywhere, with variety; a game is started with the time it has left, never nearly over;
 // after a game that ended early the next comes, never the same again; each mode ends at its time in its own way; nobody
-// new comes into the last moments; when everyone really there is dead or out it is soon over; the host casts it with
+// new comes into the last moments; whoever dies comes back, and once somebody is out it is soon over; the host casts it with
 // its own woods; the setup you had comes back afterwards.
 // Usage: node scripts/test-public-clock.mjs
 import {bootNode} from './lib-node-game.mjs';
@@ -35,11 +35,17 @@ const night = (m, left = 600) => E(`(()=>{paused=false;G.phase='menu';LB.solo=fa
 const run = s => E(`(()=>{for(let i=0;i<${s}*10&&!G.winner;i++){T0+=.1;for(const h of hunters())if(alive(h))h.life=100;logic(.1)}return G.winner||''})()`);
 for (const [m, w] of [['classic', 'last'], ['hunt', 'time'], ['reach', 'lost'], ['night', 'dawn'], ['obj', 'lost']]) {
   night(m); ok(run(3) == '' && E('modeLateOK()'), `${m}: on, and people may come in (${E('modeClock()')})`);
-  E(`G.t=pubEndT()-90`); if (m == 'night') E(`G.t=pubEndT()-230`); ok(!E('modeLateOK()') && run(1) == '', '  not in its last moments');
+  E(`G.t=pubEndT()-60`); ok(E('modeLateOK()'), '  and with a minute left'); E(`G.t=pubEndT()-30`); ok(!E('modeLateOK()') && run(1) == '', '  not in its last moments');
   E(`G.t=pubEndT()-1`); const r = run(3); ok(r == w, `  over at its time: ${E('riseHead(G.R)')} / ${E('riseLine(G.R)')} (${r})`);
 }
-for (const m of ['classic', 'night', 'obj', 'reach']) { night(m); E(`killH(G.me,'claw')`); ok(run(15) == '', `${m}: the one person really there is dead`); const r = run(15); ok(!!r, `  soon over: ${E('riseHead(G.R)')} / ${E('riseLine(G.R)')} (${r})`) }
-night('hunt'); E(`killH(G.me,'claw')`); ok(run(40) == '' && E('alive(G.me)'), 'hunt: you come back, it goes on');
+/* unlimited lives, in every mode (owner message 293): dead, and back a few seconds later, again and again; everybody dead at once too */
+for (const m of ['classic', 'night', 'obj', 'reach', 'hunt']) {
+  night(m); let n = 0; for (let i = 0; i < 4; i++) { E(`killH(G.me,'claw')`); const w = run(3); if (w || E('alive(G.me)')) break; if (run(12) || !E('alive(G.me)')) break; n++ }
+  ok(n == 4, `${m}: dead four times, back four times`); E(`for(const h of hunters())if(alive(h))killH(h,'claw')`); ok(run(2) == '' && !E('hunters().some(alive)') && run(14) == '' && E('hunters().every(alive)'), '  everybody dead at once: all of them come back');
+  E(`G.t=pubEndT()-1`); run(3); const R = J('G.R.P.find(p=>p.id==G.me.id)'); ok(R.dn == 5 && !E('lived(G.R.P.find(p=>p.id==G.me.id))'), `  and the results say how often: ${R.dn}`);
+}
+for (const m of ['obj', 'reach']) { night(m); E('escape(G.me)'); run(1); const l = E('pubLeft()'); ok(l > 100 && l <= 121, `${m}: somebody got out, the next game is ${Math.round(l)} s away`); E(`hunters().find(h=>h!==G.me).own='x1'`); ok(run(40) == '' , '  the others may still try'); ok(run(90) == 'esc', '  then it is over') }
+night('obj', 90); E('escape(G.me)'); ok(run(1) == '' && E('pubEndT()') == 90, 'nearly over anyway: its end stays');
 
 /* ---------- the host casts it ---------- */
 E(`castNight=window.__c0;G.phase='menu';SET.mode='obj';SET.name='Mine';hostGame(0);PB.off=0;0`);
