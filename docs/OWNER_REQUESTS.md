@@ -789,6 +789,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **311.** "and then make sure that headshots do extra damage. For like a person, it should be like an insta-kill. For monsters, it's still a lot, but you're not going to like insta-kill it."
 
+**312.** "Does this next update have the full implementation of seasons and stuff like that?"
+
+**313.** "No, I just want the game to have a simple summer or winter setting, where during the summer you don't have any issue with cold, you're just always warm and stuff, and during the winter you do have the cold and stuff like that. And that's only seasons you're able to play in."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
