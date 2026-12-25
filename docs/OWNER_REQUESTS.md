@@ -825,6 +825,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **329.** "Can you work on what you pick and carry? Everyone's voice is louder. And then paper map with grid and squares matching the phone and stuff. Those are the main ones I want to get out pretty soon."
 
+**330.** "All I really care about is getting the map out there, and summer and winter, along with the way things work. You don't need to worry about much else for now. Just make sure that those fixes are in for the next, and they work with the extra credits I've bought."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
