@@ -161,7 +161,7 @@ const chatKey = () => vcs('ckey') || (Object.values(S.keys).includes('Enter') ? 
 addEventListener('keydown', e => {
   if (e.code != chatKey() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return;
-  if (typeof playing != 'function' || !playing() || paused || uiBlocked() || CHAT.quick || !chatGame()) return;
+  if (typeof playing != 'function' || !playing() || paused || uiBlocked() || CHAT.quick || !chatGame() && (!chatNight() || chatMon())) return;
   e.preventDefault(); e.stopImmediatePropagation();
   /* in a night: the phone in your hand (96h); a second press while it is held types */
   if (typeof phOpen == 'function' && chatNight()) phOpen('type'); else chatQuick(true);

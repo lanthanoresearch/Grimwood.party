@@ -9,7 +9,9 @@
 /* the frame round the drawing: two rules, as on a printed sheet; the paper past it stays clean */
 #enF{position:absolute;pointer-events:none;border:1.500px solid var(--k);outline:1px solid var(--k);outline-offset:3px;opacity:.9}
 #end:is(.look,.fly)  #enF,#enF.all>*{display:none}
-.enn{position:absolute;right:10px;top:10px;width:24px;height:36px;overflow:visible;fill:var(--k);filter:drop-shadow(0 0 2px var(--pp)) drop-shadow(0 0 2px var(--pp))}.enn .w{fill:var(--pp)}.enn .l{fill:none;stroke:var(--k);stroke-width:1.600}.enn .n{display:none}
+/* the grid's letters along the top, its numbers down the left side */
+#enG i{position:absolute;font:600 15px/1 var(--serif);color:var(--k);text-shadow:0 0 2px var(--pp),0 0 3px var(--pp),0 0 4px var(--pp),0 0 6px var(--pp);transform:translate(-50%,-50%)}#enG i[hidden]{display:none}#enG .x{top:13px}#enG .y{left:13px}
+.enn{position:absolute;right:10px;top:25px;width:24px;height:36px;overflow:visible;fill:var(--k);filter:drop-shadow(0 0 2px var(--pp)) drop-shadow(0 0 2px var(--pp))}.enn .w{fill:var(--pp)}.enn .l{fill:none;stroke:var(--k);stroke-width:1.600}.enn .n{display:none}
 #enU{position:absolute;left:12px;bottom:9px;min-width:20px;color:var(--k);text-align:center;font:italic 400 12px/14px var(--serif);text-shadow:0 0 3px var(--pp),0 0 3px var(--pp),0 0 5px var(--pp)}
 #enU i{display:block;height:6px;border:1.500px solid var(--k);border-top:0;box-shadow:0 0 5px var(--pp);background:linear-gradient(90deg,var(--k) 50%,transparent 0) 0 100%/50% 2.500px repeat-x}#enU span{white-space:nowrap}
 #enK{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}

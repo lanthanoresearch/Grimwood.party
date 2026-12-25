@@ -19,7 +19,7 @@ function mapUse(e) {
 function mapStep(e, I) {
   if (!mapHeld(e) || !e.tool.open) return;
   if (!I.run) e.mapRun = 0;   // (unfolded in the middle of a run: you slow down; run pressed anew puts it away)
-  if (e.state != 'ok' || I.stance == 2 || I.run && !e.mapRun && hypot(I.mx, I.mz) > .1 || I.jump || e.act || e.use || e.wsw || (e.stum || 0) > .3 || e.fl > .5) { e.tool.open = 0; emit('snd', {n: 'paper', p: e.pos, id: e.id}); return }
+  if (e.state != 'ok' || I.stance == 2 || I.run && !e.mapRun && hypot(I.mx, I.mz) > .1 || I.jump || e.act || e.use || e.wsw || (e.stum || 0) > .3 || e.fl > .5 || phUpOn(e)/* (one hand is needed for the phone) */) { e.tool.open = 0; emit('snd', {n: 'paper', p: e.pos, id: e.id}); return }
   I.run = 0;
 }
 
@@ -85,8 +85,8 @@ const mapMarks = () => nightPlaces(G.me).map(q => q.k + q.w + round(q.p[0]) + ',
 /* by hand on the sheet: tonight's places, and in the corner what the night is about. Bigger than the land's own signs, so that it can be
    read off a sheet no wider than a phone */
 function mapJot(c, L) {
-  const n = c.canvas.width, css = min(innerWidth * .97, innerHeight * .93), u = clamp(n / css, n / 760, n / 330), v = MAPT.u, N = mapNote(), h = clamp(8.4 * u, .018 * n, .025 * n), m = 12 * v + h * .6, w = max(0, ...N.map(l => inkWide(l, h)));
-  const O = mapPlaces(c, MAP_V, u, L, [[0, 0, m + w + 4 * u, m + N.length * h * 1.45], [n - 48 * v, 0, 48 * v, 66 * v], [0, n - 52 * v, .125 * n + 40 * v, 52 * v]]);
+  const n = c.canvas.width, css = min(innerWidth * .97, innerHeight * .93), u = clamp(n / css, n / 760, n / 330), v = MAPT.u, N = mapNote(), h = clamp(8 * u, .018 * n, .0225 * n), R_ = gridRim(n, v), m = R_[2][2] + h * .2, w = max(0, ...N.map(l => inkWide(l, h)));
+  const O = mapPlaces(c, MAP_V, u, L, [[0, 0, m + w + 4 * u, m + N.length * h * 1.45], [n - R_[2][2] - 46 * v, 0, 46 * v + R_[2][2], R_[2][2] + 66 * v], [0, n - R_[2][2] - 34 * v, .125 * n + 34 * v + R_[2][2], R_[2][2] + 34 * v], ...R_]);
   c.fillStyle = INK; inkFill(c, () => N.forEach((l, i) => inkWrite(c, l, m, m + i * h * 1.45, h, h * .14, 31 + i))); return O;
 }
 /* the sheet on its paper, in slices */

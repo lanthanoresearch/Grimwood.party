@@ -98,7 +98,7 @@ function endLayout(first) {
   const R = EN.R; if (!R) return; endDate(R); endLand(R); endPaper();
   const F = EN.V.F, f = $('enF').style; f.left = F.x + 'px'; f.top = F.y + 'px'; f.width = F.w + 'px'; f.height = F.h + 'px';
   $('enI').style.setProperty('--clip', `inset(${F.y}px ${EN.V.W - F.x - F.w}px ${EN.V.H - F.y - F.h}px ${F.x}px)`);
-  $('enZ').style.left = F.x + 9 + 'px'; $('enZ').style.top = F.y + 9 + 'px';
+  $('enZ').style.left = F.x + 26 + 'px'; $('enZ').style.top = F.y + 26 + 'px';
   endMarks(); endDraw(); if (EN.mode == 'map' || first) enMapAt(1, null);
 }
 /* the marks at their places in the view as it is, exactly there, lying on each other if they must; with the map brought nearer, those
@@ -111,7 +111,17 @@ function endMarks() {
   }
   /* the scale: a round length that fits */
   const im = S.units != 'met', to = im ? 3.28084 : 1, n = [10, 20, 50, 100, 200, 500, 1000, 2000].filter(n => n / to * V.k < min(150, F.w * .4)).pop() || 10, w = n / to * V.k + 'px'; if ($('enU').style.width != w) { $('enU').style.width = w; $('enU').lastChild.textContent = n + (im ? ' ft' : ' m') }
+  endGrid(V);
   $('enZ').hidden = EN.mode != 'map' || all; $('enF').classList.toggle('all', V.k < endK0() * 1.1);   // (the whole sheet: it has its own north and scale)
+}
+/* the grid's letters and numbers along the edge of the frame, so that they are there wherever the map has been pushed to; its lines are on the
+   sheet itself (36f, owner message 314). Each in the middle of what is seen of its squares */
+function endGrid(V) {
+  const E = $('enG'), F = V.F; if (E.childElementCount != 2 * GRID_N) { E.textContent = ''; for (let i = 0; i < 2 * GRID_N; i++) E.append(el('i', i < GRID_N ? 'x' : 'y', i < GRID_N ? GRID_A[i] : '' + (i - GRID_N + 1))) }
+  [...E.children].forEach((b, n) => {
+    const x = n < GRID_N, i = n % GRID_N, w = i * GRID_M - INK_SHEET, lo = x ? F.x : F.y, hi = lo + (x ? F.w : F.h), a = max(lo, x ? V.X(w) : V.Y(w)), c = min(hi, x ? V.X(w + GRID_M) : V.Y(w + GRID_M)), off = c - a < 16; if (b.hidden != off) b.hidden = off;
+    if (!off) b.style[x ? 'left' : 'top'] = ((a + c) / 2 - lo).toFixed(1) + 'px';
+  });
 }
 /* the map shows the whole night, as it opened */
 const endAt0 = () => EN.V === EN.V0 || abs(EN.V.k / EN.V0.k - 1) < .02 && hypot(EN.V.wx - EN.V0.wx, EN.V.wz - EN.V0.wz) * EN.V.k < 3;

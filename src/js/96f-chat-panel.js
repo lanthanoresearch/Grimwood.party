@@ -297,11 +297,12 @@ function chatButtons() {
   /* in a night: always there on a touch screen; with a keyboard or a controller it shows while something new waits,
      with the key that takes the phone out. Never the words themselves (owner msg 116) */
   const tn = panel || !play || !game || !!chatWhy() ? 0 : n, key = DEV == 'touch' ? '' : DEV == 'pad' ? padName(padMap().phone) : keyName(chatKey());
-  T.hidden = panel || !play || !game || !!chatWhy() || DEV != 'touch' && !tn;
+  const gps = !!chatWhy();   // (nobody to write to: the button takes the phone out to see where you are, 96h)
+  T.hidden = panel || !play || !chatNight() || chatMon() || DEV != 'touch' && !tn; if (T.dataset.g != gps) { T.dataset.g = gps; T.firstElementChild.outerHTML = svg(gps ? 'phone' : 'chat') }
   if (T.hidden && !tn && !$('phP').hidden && (panel || !play)) phPop();
   T.classList.toggle('kb', DEV != 'touch'); $('chTk').textContent = key; $('chTk').hidden = !key;
   const N = $('chTn'); if (tn > (+N.textContent || 0) && !N.hidden || tn && N.hidden) { T.classList.remove('new'); void T.offsetWidth; T.classList.add('new') }
-  N.textContent = tn; N.hidden = !tn; T.setAttribute('aria-label', tn ? 'Chat, ' + tn + ' new' : 'Chat');
+  N.textContent = tn; N.hidden = !tn; T.setAttribute('aria-label', gps ? 'Your phone' : tn ? 'Chat, ' + tn + ' new' : 'Chat');
   /* the mic button: phones during a night; everyone in the lobby and on the results */
   /* ... and with a keyboard or a controller while you are talking (or the microphone is starting for it): the button is what says so (owner msg 130) */
   V.hidden = !VC.live || panel || busy || !play || DEV != 'touch' && !VC.talk && !(VC.ptt && vWaits());

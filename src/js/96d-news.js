@@ -9,6 +9,7 @@ const NEWS = [
   {id: '2026-12-24zm', date: '2026-12-24', title: 'The map', items: [
     'A map of the area to carry: set out with one (Customize), or find one in a house, a cabin, a car or a camp. Use opens it and folds it again.',
     'It has everything of the night that stays in its place: the tasks, the ways out, the fires, where you set out. What is done is struck through. It never shows where you are: find that out from what stands around you.',
+    'Your phone says which square you are in, like H7. Every map has the same squares: letters along the top, numbers down the side. Alone in the woods you can take it out too.',
     'The end of a night is the same sheet: black ink on worn old paper, the way everybody went, and an X on a blood stain where somebody died.'
   ]},
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [

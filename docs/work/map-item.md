@@ -15,6 +15,10 @@ One sheet, drawn by one function (`src/js/36c-ink-map.js` `inkSheetGen`). In pla
     handed over. Which place holds what is looked for is never on it.
   - Not on it: people, the creature, things lying about or carried, the old gun crates (what is in one is luck). There are no portals in the game.
   - `mapPlaces` draws them over a copy of the finished land; the texture is made again when something changes (`mapMarks`, looked at 2.5 times a second while a map is held or in sight).
+- **The grid** (`src/js/36f-grid.js`, owner message 314): ten by ten squares over exactly what the sheet shows, 244 m (800 ft) each; letters west to east, numbers north to south (`gridOf(x, z)` -> 'H7',
+  `gridBox` back). It hangs on the place alone, so it is the same for everybody and every saved night. `gridRule` rules it on the sheet (in `inkSheetGen`, so on the carried map and the end map); brought near, the end map has the
+  letters along its frame too (92e `endGrid`). The phone (96h `phGps`) says the square of whoever holds it, looked up every 4 s, and keeps to it until they are 9 m past the line (`gridKeep`). Nowhere else on the screen.
+  With nobody to write to (alone, chat off, under 18) the phone comes out all the same, with only the square on it. Taking it out folds an open map.
 - In its free corner a few handwritten words say what the night is about (`MAP_NOTE`, by mode): people have no mission display while they play (owner message 238).
 - The paper lets light through (30-render, material 51), so that it is not black with the moon behind it.
 - Speed 1.12 against 1.14 for empty hands (39-stats `CARRY.map`).
@@ -22,4 +26,4 @@ One sheet, drawn by one function (`src/js/36c-ink-map.js` `inkSheetGen`). In pla
   lies elsewhere because of it; more with more Gear, none with Gear on None). Loot version 2: nights of older hosts have none. The host can leave them out (Things to find, Finding your way).
 - AI people carry it like anything else, never open it, and let go of it to fight.
 - The drawing is a texture (`MAPT`), made a couple of milliseconds a frame from the moment you have a map or somebody close holds one open; until then the sheet is bare paper.
-- Tests: `scripts/test-map-item.mjs`, `scripts/test-map-places.mjs` (Node), `scripts/shots-map-item.mjs` (browser: mouse, touch, controller, pictures).
+- Tests: `scripts/test-map-item.mjs`, `scripts/test-map-places.mjs`, `scripts/test-grid.mjs` (Node), `scripts/test-phone-gps.mjs` (browser), `scripts/shots-map-item.mjs` (browser: mouse, touch, controller, pictures).

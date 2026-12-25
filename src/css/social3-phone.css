@@ -27,7 +27,14 @@
 .phbat{display:inline-flex;gap:1px;padding:1px;border:1.5px solid #2a1505;border-radius:1px;height:.8em;width:1.7em;position:relative}
 .phbat::after{content:'';position:absolute;right:-.24em;top:25%;height:50%;width:.16em;background:#2a1505}
 .phbat b{width:.32em;background:#2a1505}
-.phh{background:#2a1505;color:#f3cd85;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;padding:.18em .55em;line-height:1.1}
+.phh{background:#2a1505;color:#f3cd85;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;padding:.12em .55em;line-height:1.1;display:flex;align-items:center;gap:.5em;flex:0 0 auto}
+.phh span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* which square of the map (owner message 314) */
+.phh b{font-size:1.75em;line-height:1;letter-spacing:.03em;color:#ffe2a0}
+/* with nobody to write to it is all there is on the screen */
+.phgp{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;text-align:center}.phgp[hidden]{display:none}
+.phgp i{font-style:normal;font-size:.8em;letter-spacing:.3em;margin-right:-.3em;opacity:.75}.phgp b{font-size:4.6em;line-height:.95;letter-spacing:.02em}.phgp span{font-size:.78em;opacity:.8;padding:0 .4em}
+.phb.gps :is(.phh,.phl){display:none}
 .phh.dm{background:#3a2410}
 /* a private message waiting, while the game's are shown: a line to open it */
 .phw{all:unset;cursor:pointer;display:block;font:700 .74em/1.2 var(--mono);padding:.22em .55em;background:rgba(42,21,5,.16);border-bottom:.1em dashed rgba(42,21,5,.5);color:#2a1505;animation:phIn .18s steps(3) both}

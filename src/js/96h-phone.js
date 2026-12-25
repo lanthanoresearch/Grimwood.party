@@ -14,6 +14,9 @@
    - Lit, it is a very dim light: the AI monster's eyes count it (53-sense senseLight, G.phLit), and everyone sees a
      faint glow at your hands ('phl' messages, relayed by the server to the game).
    - Monsters have no phone (chatMon, 96b). In the lobby and on the results chat is the panel (96f).
+   - It says which square of the map its holder is in ("H7", 36f-grid, owner message 314), whenever it is out: to be looked up on a map of the area.
+     So everybody has it, also playing alone, with chat turned off, or too young for it: then it is only that, with nothing to write or to read
+     (phChat). A square is 244 m wide; it is looked up every few seconds, and nothing finer is ever shown.
    DOM and CSS only (one picture, one transform a frame while it is in view; nothing at all while it is put away). */
 const PH = {st: 'down', slide: 1, sv: 0, idleT: 0, sel: 0, t: 0, step: 0, yawP: null, pitP: null, lag: [0, 0], lagV: [0, 0], hurt: 0, fear: 0, life: null, key: '', raf: 0, last: 0, buzz: 0, lit: 0, sentLit: 0, litAt: 0, geo: null, thread: null, drafts: {}};
 /* ready-made texts for a controller (no keyboard to type with) */
@@ -40,7 +43,7 @@ const PH_CRACK = `<svg class="phx" viewBox="0 0 172 192" preserveAspectRatio="no
   const R = el('div', 'ph'); R.id = 'ph'; R.hidden = true;
   R.innerHTML = '<div class="phm" id="phM"><div class="phb" id="phB"><canvas class="phv" id="phV" aria-hidden="true"></canvas><i class="phled"></i>' +
     '<div class="phs" id="phS"><div class="phst"><i class="phsig" id="phSig"><b></b><b></b><b></b><b></b></i><span class="phop">GRIMNET</span><span id="phClk">21:00</span><i class="phbat"><b></b><b></b></i></div>' +
-    '<div class="phh" id="phH">Messages</div><button type="button" class="phw" id="phW" hidden></button><div class="phl" id="phL" role="log" aria-live="polite" aria-label="Game chat"></div><ol class="phq" id="phQ" hidden></ol>' +
+    '<div class="phh"><span id="phH">Messages</span><b id="phG" aria-label="Where you are on the map"></b></div><div class="phgp" id="phGP" hidden><i>GPS</i><b id="phGB"></b><span>Look for it on a map</span></div><button type="button" class="phw" id="phW" hidden></button><div class="phl" id="phL" role="log" aria-live="polite" aria-label="Game chat"></div><ol class="phq" id="phQ" hidden></ol>' +
     '<form class="phc" id="phC" autocomplete="off"><textarea id="phI" rows="1" maxlength="' + CHAT_MAX + '" enterkeyhint="send" spellcheck="true" aria-label="Write a message to everyone in this game"></textarea></form>' +
     '<div class="phsk"><button type="button" id="phK1">Back</button><button type="button" id="phK2">Write</button></div>' + PH_CRACK + '<i class="phgl"></i></div>' +
     '</div></div>';
@@ -51,15 +54,18 @@ const PH_CRACK = `<svg class="phx" viewBox="0 0 172 192" preserveAspectRatio="no
   R.addEventListener('scroll', () => { R.scrollTop = 0; R.scrollLeft = 0 });
 }
 const phNight = () => chatNight() && G.phase == 'play' && !G.winner;
-/* can the phone be out right now: a night, playing, someone to chat with, no menu over the game */
+/* is there somebody to write to on it (96b chatWhy); without, it only says where you are */
+const phChat = () => !chatWhy();
+/* can the phone be out right now: a night, a living person, playing, no menu over the game */
 function phCan() {
-  return phNight() && !chatWhy() && typeof playing == 'function' && playing() && !paused && $('pause').hidden && $('set').hidden && $('how').hidden && !DLG.on && $('chP').hidden;
+  return phNight() && !!G.me && !G.me.mon && alive(G.me) && !G.me.out && typeof playing == 'function' && playing() && !paused && $('pause').hidden && $('set').hidden && $('how').hidden && !DLG.on && $('chP').hidden;
 }
 /* take it out: 'type' (typing at once, or reading first when something new waits), 'up' (held, reading) */
 function phOpen(st) {
-  if (ageMinor()) return;
-  const why = chatWhy(); if (why) { toast(why, 4); return }
+  if (chatMon()) { toast(chatWhy(), 4); return }
   if (!phCan()) return;
+  /* nobody to write to: it comes out to be looked at, and the same button puts it away. (Why there is no chat is said once a night, in a game with others) */
+  if (!phChat()) { if (PH.st == 'up') return phClose(); st = 'up'; if (chatGame() && PH.whyAt !== G.setup) { PH.whyAt = G.setup; toast(chatWhy(), 4) } }
   audioInit && audioInit();
   const was = PH.st;
   if (was == 'down') {
@@ -68,7 +74,7 @@ function phOpen(st) {
     if (st == 'type' && (CHAT.unread || dm)) st = 'up';
     if (dm) { phTo(dm); PH.lastDm = dm }
   }
-  phPop(); PH.st = st; PH.idleT = 0; if (!PH.thread) CHAT.unread = 0; else dmRead(PH.thread); PH.upAt = performance.now();
+  phPop(); PH.st = st; PH.idleT = 0; phGps(1); if (!PH.thread) CHAT.unread = 0; else dmRead(PH.thread); PH.upAt = performance.now();
   if (was == 'down') { phBeep('open'); if (typeof IN != 'undefined' && st == 'type') IN.d = {} }
   phWake(); phDraw();   // shown and drawn first: a hidden input cannot take the focus (nor bring up a phone's keyboard)
   if (st == 'type') { const i = $('phI'); i.focus({preventScroll: true}); IN.d = {}; phDraw() }
@@ -106,7 +112,7 @@ function phNew(seen) {
 function phPop(who, x) {
   const C = $('phP');
   if (!who) { clearTimeout(PH.popT); C.hidden = true; C.textContent = ''; return }
-  if (!vcs('pop') || PH.st != 'down' || !phCan()) return;
+  if (!vcs('pop') || PH.st != 'down' || !phChat() || !phCan()) return;
   const m = el('div', 'phm1'); m.append(el('b', null, who), el('span', null, x)); C.append(m);
   while (C.children.length > 2) C.firstChild.remove();
   C.hidden = false; clearTimeout(PH.popT); PH.popT = setTimeout(() => phPop(), 5000 + Math.min(4000, x.length * 35));
@@ -119,6 +125,10 @@ const phClock = () => {
 };
 function phDraw() {
   const L = $('phL'); if (!L || $('ph').hidden && PH.st == 'down') return;
+  /* only the place: large, in the middle, and one key to put it away */
+  const chat = phChat(); $('phGP').hidden = chat; $('phB').classList.toggle('gps', !chat);
+  if (!chat) { $('phQ').hidden = $('phC').hidden = $('phW').hidden = true; $('phB').classList.remove('pad'); $('phK1').textContent = (DEV == 'pad' ? padName(1) + ' ' : '') + 'Close'; $('phK2').textContent = ''; $('phK2').hidden = true; PH.key = ''; L.textContent = ''; return }
+  $('phK2').hidden = false;
   /* the game's messages, or a friend's private (end to end encrypted) messages that came in during the night (96c) */
   const th = PH.thread, f = th && typeof frById == 'function' && frById(th), fn = th ? cleanName(f && f.name) || 'A friend' : '';
   const lines = th ? dmThread(th).slice(-24).map(l => ({...l, id: l.me ? 'me' : th, name: fn, k: 'dm'})) : CHAT.L.slice(-24);
@@ -163,9 +173,16 @@ function phDraw() {
   $('phK2').textContent = pad ? pn(0) + 'Send' : typing ? 'Send' : 'Write';
   $('phB').classList.toggle('pad', pad);
 }
+/* which square of the map you are in (36f): looked up every few seconds, as such a phone does, and at once when it is taken out. That is all it
+   knows of the place */
+function phGps(now) {
+  const me = G.me; if (!me || me.mon) { PH.sq = ''; return } if (PH.sqG !== G.setup) { PH.sqG = G.setup; PH.sq = '' }
+  if (now || !PH.sq || !(abs(PH.t - PH.sqT) < 4)) { PH.sqT = PH.t; PH.sq = gridKeep(PH.sq, me.pos[0], me.pos[2]) }
+  for (const i of ['phG', 'phGB']) if ($(i).textContent != PH.sq) $(i).textContent = PH.sq;
+}
 /* the status bar: the clock of the night, fewer bars deep in the woods */
 function phStatus() {
-  const c = phClock(); if ($('phClk').textContent != c) $('phClk').textContent = c;
+  phGps(); const c = phClock(); if ($('phClk').textContent != c) $('phClk').textContent = c;
   const me = G.me, d = me ? Math.hypot(me.pos[0], me.pos[2]) : 0, n = clamp(4 - Math.floor(d / 140), 1, 4);
   const S = $('phSig'); if (S.dataset.n != n) { S.dataset.n = n; [...S.children].forEach((b, i) => b.classList.toggle('off', i >= n)) }
 }
@@ -212,14 +229,14 @@ function phFit() {
 }
 /* the system keyboard went away (or a click elsewhere): still held, no longer typing */
 $('phI').addEventListener('blur', () => setTimeout(() => { if (PH.st == 'type' && document.activeElement != $('phI')) { PH.st = 'up'; phDraw() } }, 120));
-$('phI').addEventListener('focus', () => { if (PH.st != 'type' && phCan()) { PH.st = 'type'; IN.d = {}; phDraw() } });
+$('phI').addEventListener('focus', () => { if (PH.st != 'type' && phChat() && phCan()) { PH.st = 'type'; IN.d = {}; phDraw() } });
 $('phK1').onclick = () => { if (PH.thread && PH.st != 'type') phThread(null); else if (PH.st == 'type' && PH.thread) { $('phI').blur(); PH.st = 'up'; phDraw() } else phClose() };
 $('phW').onclick = phSwap;
 /* the friend whose private message waits unread (none: undefined) */
 const phWaiting = () => typeof DM != 'undefined' ? Object.keys(DM.unread || {}).find(id => DM.unread[id] > 0) : undefined;
 /* between the game's messages and the waiting (or the last) friend's: Tab, the d-pad sideways, or a tap on the line */
 function phSwap() {
-  const id = PH.thread ? null : phWaiting() || PH.lastDm; if (!PH.thread && !id) return;
+  const id = PH.thread ? null : phWaiting() || PH.lastDm; if (!phChat() || !PH.thread && !id) return;
   phBeep('key'); phThread(id);
 }
 /* open a friend's private messages on the phone (null: back to the game's) */
@@ -239,7 +256,7 @@ function phDm(id) {
   phDraw(); return true;
 }
 $('phK2').onclick = () => { if (DEV == 'pad' && PH.st == 'up') phSend(PH_QUICK[PH.sel]); else if (PH.st == 'type' && $('phI').value.trim()) $('phC').requestSubmit(); else phOpen('type') };
-$('phL').onclick = () => { if (PH.st != 'type') phOpen('type') };
+$('phL').onclick = () => { if (PH.st != 'type' && phChat()) phOpen('type') };
 /* keys while it is held (not typing): Enter types, Esc puts it away (before the pause screen takes Esc) */
 addEventListener('keydown', e => {
   if (PH.st == 'down' || PH.st == 'type' || e.repeat) return;
@@ -253,6 +270,7 @@ function phPad(B, was) {
   const P = i => B[i] && !was[i];
   if (P(padMap().phone)) { if (PH.st == 'down') phOpen('up'); else phClose(); return PH.st != 'down' }
   if (PH.st == 'down') return false;
+  if (!phChat()) { if (P(1)) { phClose(); return true } return false }   // (nothing to pick: every other button stays the game's)
   if (PH.st == 'up') {
     if (P(12)) { PH.sel = (PH.sel + PH_QUICK.length - 1) % PH_QUICK.length; PH.idleT = 0; phBeep('key'); phDraw() }
     if (P(13)) { PH.sel = (PH.sel + 1) % PH_QUICK.length; PH.idleT = 0; phBeep('key'); phDraw() }
@@ -397,7 +415,7 @@ function phLit(on) {
   if (G.me) { if (on) G.phLit[G.me.id] = {t: performance.now(), up: on == 2}; else delete G.phLit[G.me.id] }
   /* tell the others when it changes, and every few seconds while it stays lit */
   const now = performance.now();
-  if (Net.kind == 'online' && chatGame() && G.me && (on != PH.sentLit || on && now - PH.litAt > 3000)) { PH.sentLit = on; PH.litAt = now; Net.send('phl', {e: G.me.id, on}) }
+  if (Net.kind == 'online' && gameCode() && G.me && (on != PH.sentLit || on && now - PH.litAt > 3000)) { PH.sentLit = on; PH.litAt = now; Net.send('phl', {e: G.me.id, on}) }
 }
 Net.on.phl = m => {
   if (!G.ents || !phNight()) return;
@@ -447,7 +465,7 @@ function phMesh() {
 /* the faint glow at their hands, each frame (FX.lights is read by the renderer) */
 const PHG = new Map();
 setInterval(() => {
-  if (typeof G != 'undefined' && chatGame() && chatNight() && !chatMon()) phArt();   // the picture is ready before the first message
+  if (typeof G != 'undefined' && chatNight() && G.me && !chatMon()) phArt();   // the picture is ready before the first message
   if (typeof G == 'undefined' || !G.ents || !phNight() || typeof FX == 'undefined') { PHG.clear(); return }
   for (const e of G.ents) {
     if (!phLitOn(e)) { PHG.delete(e.id); continue }
