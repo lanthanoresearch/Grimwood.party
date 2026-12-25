@@ -92,7 +92,8 @@ if (only != 'node') {
         $('mwCE').textContent='Survive until dawn';$('mwCN').textContent='The monster is played by Bartholomew';$('mwC').hidden=false;$('mwC').classList.add('on');$('vT').innerHTML='<p><svg></svg>Bartholomew</p><p><svg></svg>Ash</p>';if(!G.me.mon){$('phP').innerHTML='<p class="phm1">Mara: where are you? I am by the old mill and it is right behind me</p>';$('phP').hidden=${/dead/.test(act)}}0`);
       /* lit up because there is something to take: the button stays where it is */
       await E(`if(TB.act){TB.act.classList.add('on')}hudPack(1);0`); const q = await E(`__see()`); n += q.n; if (/all/.test(act) && (!q.ids.includes('turnB') || /down/.test(act) && !q.ids.includes('gup') || /dead/.test(act) && !q.ids.includes('spN'))) bad.push(name + ': not everything showed: ' + q.ids.join(' '));
-      if (/late/.test(act) && (!q.ids.includes('stall') || W > 340 && !q.ids.includes('mwC'))) bad.push(name + ': not everything showed: ' + q.ids.join(' '));
+      /* (every button there is, More open, a chat line, a vote and a title on the smallest phone sideways: no room is left for the host's box, and it stays away rather than lie on a button) */
+      if (/late/.test(act) && (!q.ids.includes('stall') && !(H < 330 && /every button/.test(name)) || W > 340 && !q.ids.includes('mwC'))) bad.push(name + ': not everything showed: ' + q.ids.join(' '));
       /* somebody asking, wherever they stand in the picture, and out of it */
       if (who == 'h' && !/dead/.test(act)) for (const [x, y] of [[0, .2], [.7, -.5], [-.7, .3], [3, 0]]) { if (await E(`__ask(${x},${y})`) != 'there') far++; const z = await E(`__see(1)`); n += z.n; if (z.bad.length) bad.push(name + ', asked for your torch: ' + [...new Set(z.bad)].join(', ')) }
       await E(`G.me.ask=null;ATP.a=0;if(ATP.el){ATP.o=0;ATP.el.style.opacity=0}0`); if (q.bad.length) bad.push(name + ': ' + [...new Set(q.bad)].join(', '));
