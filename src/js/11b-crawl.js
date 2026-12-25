@@ -130,7 +130,8 @@ Rig.prototype.lowArm = function (e, i, L, sh, fw, lf, gy, t0, pole0) {
   /* a jab or a shot from the ground: that arm goes forward off the elbow */
   const a = e.anim;
   if (a && (a.n == 'stab' || a.n == 'shot') && i == (a.w ?? 1) && ok) {
-    const q = a.n == 'shot' ? 1 : smooth(0, .3, a.t / a.len) * smooth(1, .55, a.t / a.len), d = a.n == 'shot' ? aimDir(e) : fw;
+    /* (a jab: drawn back, driven out faster and faster, stopped dead, taken back) */const T = a.n == 'shot' ? 0 : hitAt(a), q = a.n == 'shot' ? 1 : quick((a.t - T + .10) / .10, 1.8) * smooth(a.len, T + .07, a.t), d = a.n == 'shot' ? aimDir(e) : fw;
+    if (T) t = mix3(t, [sh[0] - fw[0] * .06 + lf[0] * sg * .16, max(sh[1] - .06, gy(sh[0], sh[2]) + .12), sh[2] - fw[2] * .06 + lf[2] * sg * .16], smooth(0, T - .10, a.t) * (1 - q) * smooth(a.len, T + .1, a.t) * L.flat);
     const j = add(sh, add(mul(d, a.n == 'shot' ? .5 : .62), mul(lf, sg * .05)));
     j[1] = max(j[1], gy(j[0], j[2]) + .1);
     t = mix3(t, j, q * L.flat);

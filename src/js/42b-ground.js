@@ -226,7 +226,6 @@ function slopeMove(e, wx, wz, spd, dt) {
 function groundJab(e) {
   if (e.en < 6) { e.cd = .3; return }
   e.en -= 5; const t = e.tool;
-  e.anim = {n: 'stab', t: 0, len: .55, sl: 1, w: t ? (okL(e, 1) ? 1 : 0) : 1, jab: 1};
+  e.anim = {n: 'stab', t: 0, len: .55, sl: 1, w: t ? (okL(e, 1) ? 1 : 0) : 1, ht: .28, jab: 1};
   e.cd = .75;
-  emit('snd', {n: 'whoosh', p: e.pos, v: .25});
 }

@@ -18,6 +18,7 @@ const NEWS = [
     'A rifle is carried across the body and no longer cuts through arms or legs.'
   ]},
   {id: '2026-12-24zi', date: '2026-12-24', title: 'Watch your step', items: [
+    'Blows hit hard now: fists, clubs, blades and axes start from the hips, stop dead on what they strike and shake whoever is hit. Swing past somebody and it pulls you off balance.',
     'The difficulties mean something now. On Brutal it comes straight for you as soon as it knows where you are, and goes from one of you to the next. On Easy it takes its time.',
     'Running downhill you get faster and faster. When your arms fly out and the view rocks, slow down, or you go head over heels.',
     'Running along the side of a hill is where you can turn an ankle, but only with poor footing. Uphill is just slower.',
