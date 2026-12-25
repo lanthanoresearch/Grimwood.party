@@ -793,6 +793,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **313.** "No, I just want the game to have a simple summer or winter setting, where during the summer you don't have any issue with cold, you're just always warm and stuff, and during the winter you do have the cold and stuff like that. And that's only seasons you're able to play in."
 
+**314.** "Make sure the phone shows like some kind of GPS units, like H1 or H7 or A9 or something, and then like the maps you have or whatever that show the whole map, they show like coordinates or whatever, and the game can match it up, and you can look at your phone and then look at the map, and it tells you like a pretty wide area you're in. It shouldn't be like precise or anything, but it tells you the rough place you're at by looking at the numbers and following stuff, but it's not like a map that shows you exactly where you're at. And try to get the seasons and different items out there faster if you can, and not wait for different things."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
