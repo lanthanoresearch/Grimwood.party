@@ -576,8 +576,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
 
 /* down and winded: curled up on the side, on the back only the knees come up (curled there, both feet stood in the air) */
 Rig.prototype.ragCurl = function (PS) {
-  const r = this.rag, u = ragFrames(r.p).C.z[1], k = r.bk = r.bk == null ? smooth(.35, .75, u) : lerp(r.bk, smooth(.35, .75, u), .1); if (k < .02) return PS.curlRel;
-  const o = {}; for (const q in PS.curlRel) o[q] = mix3(PS.curlRel[q], PS.backRel[q], k); return o;
+  const r = this.rag, u = ragFrames(r.p).C.z[1], a = r.bk = lerp(r.bk ?? smooth(.35, .75, u), smooth(.35, .75, u), .1), b = r.fc = lerp(r.fc ?? 0, r.hit > .3 ? smooth(.35, .75, -u) : 0, .1); if (a + b < .02) return PS.curlRel;
+  /* (face down they lie flat: curled up there, the hips went up in the air over the knees) */
+  const o = {}; for (const q in PS.curlRel) o[q] = mix3(mix3(PS.curlRel[q], PS.backRel[q], a), PS.proneRel[q], b); return o;
 };
 
 /* the creature's knees hinge one way; its hips do not swing far behind the body (people: 41b-body-joints) */

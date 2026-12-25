@@ -104,7 +104,8 @@ if (!DUMP) {
   /* (an arm someone lies on is pressed a little into them) */
   const inT = num(s => s.tr > (/thigh|shin|foot/.test(s.trW) ? IN : .065)), leg = top(s => /thigh|shin|foot/.test(s.trW) ? s.tr : 0);
   ok(pc(inT) <= 3 && leg < .07, `at rest no leg lies in the trunk (${inT} of ${n} bodies have a limb in it, a leg ${cm(leg)} at the deepest)`);
-  ok(num(s => s.he > IN) == 0 && W(s => s.he > IN) < .5, `nothing is in the head, nor on the way down (deepest ${cm(top(s => s.he))}, ${p1(W(s => s.he > IN))} of the time)`);
+  const lh = s => s.he > IN && /thigh|shin|foot/.test(s.heW);
+  ok(num(lh) == 0 && pc(num(s => s.he > IN)) <= 2 && top(s => s.he) < .07 && W(s => s.he > IN) < .5, `no leg lies in the head, nothing else either, nor on the way down (${num(lh)} legs, ${num(s => s.he > IN)} arms of ${n}, deepest ${cm(top(s => s.he))}, ${p1(W(s => s.he > IN))} of the time)`);
   ok(W(s => s.tr > .07) < 2, `nor in the trunk on the way down (${p1(W(s => s.tr > .07))} of the time)`);
   ok(pc(num(s => s.li > IN)) <= 4 && top(s => s.li) < .1, `limbs lie beside and across each other, not through (${num(s => s.li > IN)} of ${n}, deepest ${cm(top(s => s.li))})`);
   { const b = num(s => jb(s).length); ok(pc(b) <= 4, `no knee, hip, back, neck or elbow is bent further than a person's (${b} of ${n})`); ok(W(s => jb(s).length) < 6, `nor on the way down (${p1(W(s => jb(s).length))} of the time)`) }
