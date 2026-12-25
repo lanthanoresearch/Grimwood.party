@@ -35,8 +35,8 @@ function kitStats(out, ap, kit) {
   const st = k => out[k].total / 100, eyes = st('sight'), str = st('strength'), arms = st('reach'), hands = st('hands');
   const put = (k, base, total) => { out[k] = {...KIT_STATS.find(d => d.k == k), base, feat: 0, body: 0, kit: total - base, total} };
   const has = k => kit.includes(k), sim = kit.map(k => CARRY_TO[k] || k);
-  /* what the Attack button swings: a decoy is set down instead, so with one in hand it is still your fists */
-  const w = sim.find(k => WPN[k] && k != 'decoy' && k != 'tq') || 'none', gun = GUNS[w], light = sim.find(k => LIGHTK[k]);
+  /* what the Attack button swings: a decoy is set down and a map opened instead, so with one in hand it is still your fists */
+  const w = sim.find(k => WPN[k] && k != 'decoy' && k != 'tq' && k != 'map') || 'none', gun = GUNS[w], light = sim.find(k => LIGHTK[k]);
   put('night', nightReach(0), nightReach(has('nvg'), light, eyes));
   /* the blow: with a gun too, because you set out with it empty and swing it until you find something to load it with.
      What it does once it is loaded stands on lines of its own */

@@ -448,9 +448,9 @@ function nsHunMove(e, I, dt) {
   const want = wl > .1, gun = gunUp(e);
   const aim = gun && (I.aim || I.hf && mgHeld(e) || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
-  const run = I.run && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !(e.ank > 0) && !blowBack(e, wx, wz);
+  const map = mapUp(e), run = I.run && !map /* (36d: until the host has folded it) */ && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !(e.ank > 0) && !blowBack(e, wx, wz);
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
-  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * (e.ank > 0 && !prone ? .75 : 1) * wadeMul(e, run) * soreK(e);
+  sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * (e.ank > 0 && !prone ? .75 : 1) * wadeMul(e, run) * soreK(e); if (map) sp = min(sp, MAP_WALK);
   if (e.prone) [wx, wz] = lowMove(e, I, wx, wz, dt); else hunYaw(e, I, want, wx, wz, aim, dt);   // 40b-aim-turn and 40c-low-turn, as the host
   if (I.jump && e.ground && e.en >= JUMP_EN && !e.tired && !prone && !e.seat && !e.use && !e.act && !(e.jp > 0) && !(e.dis > 0) && !(e.getup > 0) && !overNow(e, wx, wz)) e.jp = .15;
   if (e.jp > 0) { e.jp -= dt; if (e.jp <= 0 && e.ground) { const hv = (1 - .25 * clamp(1 - e.life / 60) - .12 * max(0, e.fat || 0)) * jumpHv(e); e.vel[1] = 4.9 * hv * (1 + .35 * (sizeOf(e) - 1)); e.ground = false } }

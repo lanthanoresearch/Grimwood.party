@@ -158,7 +158,7 @@ $('chQi').addEventListener('keydown', e => { if (e.code == 'Escape') { e.prevent
 $('chQi').addEventListener('blur', () => setTimeout(() => { if (CHAT.quick && document.activeElement != $('chQi')) chatQuick(false) }, 120));
 /* the phone's key or button (Enter, View; Settings, Controls: 81-binds) */
 function phoneKey() {
-  if (CHAT.quick || !chatGame()) return;
+  if (CHAT.quick || !chatGame() && (!chatNight() || chatMon())) return;   // (in a night it also comes out with nobody to write to: 96h)
   /* in a night: the phone in your hand (96h); a second press while it is held types */
   if (typeof phOpen == 'function' && chatNight()) phOpen('type'); else chatQuick(true);
 }

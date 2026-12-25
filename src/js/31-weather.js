@@ -234,6 +234,7 @@ function nightLights() {
     const t = e.mon ? e.tool : e.lt;
     if (!t || !t.lit) continue;
     if (t.k == 'torch') L.push({p: held(e), I: 26, r: 29});
+    else if (t.k == 'flash' && mapUp(e)) L.push({p: held(e), I: 3, r: 9});   // (turned on the map they read, 36d)
     else if (t.k == 'flash') L.push({p: held(e), I: 60, r: 62, d: e.ld || dirOf(e.look ?? e.yaw ?? 0)});
   }
   for (const it of G.items) if (it.k == 'torch' && it.lit) L.push({p: add(it.p, [0, .3, 0]), I: 22, r: 29});
