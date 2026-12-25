@@ -10,7 +10,7 @@
    Nothing here changes its height or its place (scripts/test-cust-still.mjs), and every line is always in sight
    (scripts/shots-show-stats.mjs): the lines share the room there is, however many stats there are (--n and --m). */
 const headKit = ap => headPicks(ap);
-const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...headKit(ap), ...(BELT_KIT[ap.so | 0] ? [BELT_KIT[ap.so | 0]] : [])];
+const kitOfAp = ap => [START_KIT[ap.st] || 'none', ...headKit(ap), ...(BELT_KIT[ap.so | 0] ? [BELT_KIT[ap.so | 0]] : []), ...(BELT_OUT[ap.bo | 0] ? [BELT_OUT[ap.bo | 0]] : [])];
 /* the person themselves: with what they wear on their head, and nothing in their hands to change the numbers. ap here is
    always a worn look (39e wornAp) */
 const kitOfYou = ap => ['you', ...headKit(ap)];

@@ -17,7 +17,7 @@ function dlgOpen(o) {
     b.onclick = () => { const keep = fn && fn() === false; if (!keep) dlgClose() };
     R.append(b);
   }
-  DLG.on = {o, focus: document.activeElement};
+  DLG.on = {o, focus: o.returnFocus || document.activeElement};
   w.hidden = false; freePtr();
   if (w.hidden || getComputedStyle(w).display == 'none') { DLG.on = null; return false }
   /* o.focus: an element, or the index of one of the buttons (keys and controllers start there; touch focuses nothing) */

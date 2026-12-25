@@ -28,7 +28,7 @@ const WARM_ALL = 99;
 const warmMin = ins => { const r = coldRate(ins, WARMTH.calm); return coldRate(ins, WARMTH.snow) <= 0 ? WARM_ALL : r <= 0 ? WARM_ALL - 1 : min(WARM_ALL - 1, COLD.t / 60 / r) };
 /* the line in heroStats (39-stats); ins goes with it, for the woods */
 function warmStat(d, ap) {
-  ap = ap || AP0; const a = ap.op ? wornAp(ap) : ap, ins = warmWear(a), M = [1, ins].map(warmMin);
+  ap = ap || AP0; const a = wornAp(ap), ins = warmWear(a), M = [1, ins].map(warmMin);
   return {...d, base: M[0], feat: 0, body: 0, kit: M[1] - M[0], total: M[1], ins};
 }
 const insOf = e => heroStatsOf(e).warm.ins;

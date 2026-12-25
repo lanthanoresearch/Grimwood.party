@@ -41,7 +41,7 @@ async function page(name, ctxOpts) {
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
-  await E(`ME.name=${JSON.stringify(name)};S.tut=1`);
+  await E(`ME.name=${JSON.stringify(name)};S.tut=1;if(typeof lookSave=='function')lookSave();0`);
   /* under __T the frame loop does not run: drive the game logic by hand */
   await E(`setInterval(()=>{try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);logic(.05)}}catch(e){console.error(e.stack||e)}},50)`);
   const until = async (expr, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(expr)) return true; await p.waitForTimeout(100) } ok(false, name + ': ' + what + ' (timed out)'); return false };

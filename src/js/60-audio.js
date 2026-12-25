@@ -113,6 +113,7 @@ function soundLab(){
  job('mgend',()=>{const d=2.8,o=buf(d);for(let j=0;j<420;j++){const t=.01+Math.pow(rnd(),1.6)*2.3,s=t*SR|0,g=.3*Math.exp(-t*1.8)*rnd(),f=Math.max(.03,.45*Math.exp(-t*1.4));let l=0;const n=rr(.004,.022)*SR|0;for(let i=0;i<n&&s+i<d*SR;i++){l+=((rnd()*2-1)-l)*f;o[s+i]+=l*g*2.4*Math.exp(-i/n*3)}}return fade(norm(o,.8),.004,.6)},2);
  /* ---- the night ---- */
  job('owl',i=>{const o=buf(2.4),f=[338,372][i];for(const[t,l,g]of[[0,.2,.5],[.36,.14,.5],[.6,.62,1],[1.5,.55,.8]]){const n=l*SR|0,s=t*SR|0;let ph=0;for(let k=0;k<n;k++){const u=k/n;ph+=TAU*f*(1+.05*Math.sin(Math.PI*u)-.03*u)/SR;o[s+k]+=g*Math.pow(Math.sin(Math.PI*u),.7)*(Math.sin(ph)+.08*Math.sin(2*ph)+.05*Math.sin(3*ph)+(rnd()*2-1)*.03)}}return fade(norm(o,.7),.01,.1)},2);
+ job('bird',i=>{/* a small bird's call: two or three quick rising chirps, the end screen's morning */const o=buf(1),f0=rr(2400,3300);for(let j=0;j<3;j++){const t=j*.21+rr(0,.04),l=rr(.05,.09),f=f0*rr(.9,1.2)*(1+.06*j),n=l*SR|0,s=t*SR|0;let ph=0;for(let k=0;k<n&&s+k<o.length;k++){const u=k/n;ph+=TAU*f*(1+.22*Math.sin(Math.PI*u)+.1*u)/SR;o[s+k]+=Math.pow(Math.sin(Math.PI*u),2)*(Math.sin(ph)+.12*Math.sin(2*ph))}}return fade(norm(o,.45),.008,.08)},3);
  job('cricket',()=>{const o=buf(1.5),f=rr(4100,4900),n=2+(rnd()*3|0);for(let c=0;c<n;c++)for(let p=0;p<4;p++){const s=(c*.36+p*.022)*SR|0,N=.015*SR|0;for(let k=0;k<N;k++)o[s+k]+=Math.sin(TAU*f*k/SR*(1-.02*k/N))*Math.pow(Math.sin(Math.PI*k/N),1.5)}return norm(o,.6)},4);
  job('fox',i=>{const x=vox({dur:1.1,len:22,f0:[[0,520],[.15,980],[.6,900],[1.1,480]],shape:[[0,'e'],[.2,'A'],[1.1,'a']],amp:[[0,0],[.05,1],[.7,.8],[1.1,0]],tense:.95,breath:.4,rough:.85,jit:.05,wob:.2});return fade(norm(biq(drive(x,1.3),'lp',5200,.6),.8),.005,.2)},2);
  /* wild animals (34-wildlife): each a few short pieces, played from where the animal is */
@@ -147,7 +148,7 @@ function soundLab(){
 /* run it off the main thread where possible */
 const AU={ctx:null,raw:{},b:{}};
 /* wn: only winter's own sounds, made when a winter night is first wanted (30b); without it, all the others */
-const WNSND=/^(step_snow|step_ice|snslump)$/;
+const WNSND=/^(step_snow|step_ice)$/;
 function labStart(wn){let sl=0;const take=(n,x)=>{(AU.raw[n]=AU.raw[n]||[]).push(x);if(AU.ctx)toBuf(n)};try{const src='const L=('+soundLab+')();for(const[n,f,i]of L.J)if('+WNSND+'.test(n)=='+!!wn+'){const x=f(i);postMessage([n,x],[x.buffer])}postMessage(0);';const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));w.onmessage=e=>{if(e.data)take(...e.data);else{w.terminate();if(!wn)AU.done=1}};w.onerror=()=>slow()}catch(e){slow()}
  function slow(){if(sl)return;sl=1;if(!wn)AU.raw={};const L=soundLab();L.J=L.J.filter(j=>WNSND.test(j[0])==!!wn);let i=0;const go=()=>{const t=performance.now();while(i<L.J.length&&performance.now()-t<12){const[n,f,k]=L.J[i++];take(n,f(k))}if(i<L.J.length)setTimeout(go,16)};go()}}
 /* the worker's copy of a sound is let go once it is in its audio buffer (all of them together are 37 MB); the list keeps its length, which says how many there are */

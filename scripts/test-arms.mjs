@@ -10,7 +10,7 @@ window.__hold=(I,t,f)=>{const h=G.me,n=Math.round(t*30);for(let i=0;i<n;i++){sim
 
 console.log('To start with');
 for (const k of NEW) check(J(`(()=>{const e=G.me,a=START_KIT.indexOf('${k}');if(a<0)return null;const w=e.ap;e.tool=e.lt=null;e.ap=wornAp(cleanAp({...AP0,st:a}));const kept=e.ap.st==a;giveStartKit(e);const t=e.tool;e.ap=w;return kept&&t&&t.k})()`) == k, `you can start with: ${k}, and are given it`);
-check(J(`START_KIT.length==APN.st.length`), 'as many names as things to start with');
+check(J(`START_KIT.length==APN.st.length+1&&START_KIT[APN.st.length]=='map'`), 'as many names as things to start with, and the map on the belt');
 check(J(`${JSON.stringify(NEW)}.every(k=>NAMES[k]&&WPN[k]&&THROWD[k]&&MON_MELEE[k]&&MON_THROW[k]&&ROD[k]&&CARRY[k]&&GRIPS[k]&&SWLEN[k])`), 'each has its numbers everywhere');
 
 /* every point of each shape is a real one: a single bad number and that part is not drawn (the bat's wood was missing) */
@@ -18,7 +18,7 @@ for (const [n, f] of [['knife', 'knifeMesh'], ['machete', 'macheteMesh'], ['spea
 { const r = J(`(()=>{const m=new Mesh();lmgBody(m);lmgBolt(m);lmgRotor(m,MGAXIS);let bad=0;for(const x of m.v)if(!isFinite(x))bad++;return{bad,tri:m.i.length/3}})()`); check(!r.bad, `the Gatling gun is whole (${r.tri} triangles)`) }
 
 console.log('In the hand, against the creature');
-const hit = {}; for (const k of ALL) hit[k] = J(`(()=>{const [h,m]=__set('${k}',1.7);let first=0;__hold(i=>({hit:i%2==0?1:0,atk:i%2==0?1:0,lmb:i%2==0?1:0}),4,()=>{if(!first&&m.life<5000)first=5000-m.life});return{one:first,dps:(5000-m.life)/4}})()`);
+const hit = {}; for (const k of ALL) hit[k] = J(`(()=>{const [h,m]=__set('${k}',1.7);let first=0;reseed(1);__hold(i=>({hit:i%2==0?1:0,atk:i%2==0?1:0,lmb:i%2==0?1:0}),4,()=>{if(!first&&m.life<5000)first=5000-m.life});return{one:first,dps:(5000-m.life)/4}})()`);
 for (const k of ALL) console.log(`  ${k.padEnd(8)} one blow ${hit[k].one.toFixed(1)}, a second ${hit[k].dps.toFixed(1)}`);
 for (const k of NEW) check(hit[k].one > 3, `${k}: it hurts`);
 check(NEW.every(k => hit[k].one <= hit.axe.one + .01), 'no blow is worse than the axe\'s'); check(NEW.every(k => hit[k].dps <= hit.axe.dps * 1.25), 'and none does much more in the same time');

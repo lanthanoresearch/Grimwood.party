@@ -51,7 +51,7 @@ check(FL.max <= 2 && FL.rise >= .035, 'lightning never flickers: at most two fla
 check(FL.soft < .46 && FL.softStep < .015, 'soft lightning is a slow, dim glow');
 check(J(`(()=>{S.softl=true;const a=wxSoft();S.softl=false;S.calm=true;const b=wxSoft();S.calm=false;return a&&b&&!wxSoft()})()`), 'the Soft lightning and the Less motion setting both make it soft');
 check(J(`(()=>{const F=WXN.force;WXN.force=null;G.setup.opt.wx=3;wxNight(WX.seed||'x',900,3);const b=WXN.bolts[3],g=()=>{WXN.nowT=null;const w=wxAt(b.t+.05);return[w.fl,w.fg]};const a=g();S.softl=true;const c=g();S.softl=false;delete G.setup.opt.wx;WXN.force=F;WXN.T=null;WXN.kS=null;WXN.nowT=null;return a[1]==c[1]&&c[0]<a[0]})()`), 'what the AI sees by does not follow a page\'s own setting');
-check(J(`WX_SAY.length==WX_NAMES.length&&/thunder/.test(WX_SAY[2])&&/[Ll]ightning/.test(WX_SAY[3])&&/torch/.test(WX_SAY[3])`), 'the setup says what each weather is like');
+check(J(`WX_SAY.length==5&&/thunder/.test(WX_SAY[2])&&/[Ll]ightning/.test(WX_SAY[3])&&/torch/.test(WX_SAY[3])&&/Blizzard/.test(WX_NAMES[6])&&/cold fast/.test(WX_SAYW[6])&&WX_NAMES.length==7`), 'the setup says what each weather is like');
 
 /* roofs (no wind: rain leans with it, and then falls in beside the gap) */
 E(`WXN.force={r:.9,w:0,wet:1,f:0,calm:0};0`);

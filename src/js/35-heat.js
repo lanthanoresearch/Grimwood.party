@@ -130,7 +130,7 @@ function heatFootStep(dt) {
   if (!(dt > 0) || G.phase != 'play' && G.phase != 'over') return;
   for (const e of G.ents) {
     if (e.mon || e === G.me || !alive(e) || e.out || e.away || !e.rig || !e.rig.w || e.climb || e.tree || e.state == 'seat' || e.state == 'crawl' || e.state == 'down' || e.state == 'held') continue;
-    if (!(e.ap && e.ap.bf)) continue;/* bare feet only: boots shut the heat in */
+    if (!(e.ap && e.ap.sh == 3)) continue;/* bare feet only: boots shut the heat in */
     const R = e.rig, W = R.w; let S = HEATS.fs.get(e.id); if (!S || S.r !== R) HEATS.fs.set(e.id, S = {r: R, on: [0, 0]});
     for (let i = 0; i < 2; i++) {
       const F = R.ft && R.ft[i], on = F && F.s < 0 && !F.air && e.ground !== false && !e.air, c = i ? 'R' : 'L', a = W['an' + c], b = W['ba' + c];

@@ -89,7 +89,7 @@ function ensureCabUI() {
   const sv = el('button', 'sm save', 'Save'); sv.id = 'bCSave'; sv.type = 'button'; sv.onclick = saveDraft;
   h.insertBefore(sv, $('bMore'));
   const bar = el('div', 'lobar'); bar.id = 'loBar';
-  bar.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 12px 4px';
+  bar.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 12px 4px;min-width:0;max-width:100%;box-sizing:border-box';
   $('ctabs').parentElement.insertBefore(bar, $('ctabs'));
 }
 function updateSaveBtn() {
@@ -107,7 +107,7 @@ function buildLoadouts() {
     updateSaveBtn(); return;
   }
   LO_BAR_KEY = key; bar.textContent = '';
-  const lab = el('span', null, 'Loadout'); lab.style.cssText = 'font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7';
+  const lab = el('span', null, 'Loadout'); lab.style.cssText = 'font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7;flex:0 0 auto;white-space:nowrap';
   bar.append(lab);
   for (const l of ME.loadouts) {
     const b = el('button', 'sm', l.name || 'Loadout'); b.type = 'button'; b.dataset.lo = l.id;
@@ -121,6 +121,7 @@ function buildLoadouts() {
   }
   const nm = el('input'); nm.id = 'loName'; nm.type = 'text'; nm.maxLength = NAME_MAX; nm.placeholder = 'Loadout name';
   nm.setAttribute('aria-label', 'Loadout name'); nm.autocomplete = 'off'; nm.spellcheck = false;
+  nm.onfocus = () => setTimeout(() => { bar.scrollLeft = 0; const cp = bar.closest('.cpanel'); if (cp) cp.scrollLeft = 0 }, 0);
   nm.style.cssText = 'width:9em;min-width:0;padding:4px 8px;height:auto';
   const cur = ME.loadouts.find(l => l.id == ME.cur); nm.value = cur ? cur.name : '';
   nm.oninput = () => {
@@ -315,7 +316,7 @@ function custAsk(k) {
 $('bUndo').onclick = () => { custUndo(); $('bUndo').disabled = !CUST.undo.length; if (!CUST.undo.length) custMore(false) };
 $('bReset').onclick = () => custAsk('reset');
 $('bRand').onclick = () => custAsk('rand');
-$('bDice').onclick = () => { custMore(false); dlgOpen({ title: 'Open Quick build?', text: 'Quick build can replace your saved person and loadout when you press Save. Your current person is kept until then.', buttons: [['Cancel', 'txt'], ['Open', 'big', () => { qbOpen(); return false }]] }) };   // Quick build: whole people (93d)
+$('bDice').onclick = () => { custMore(false); dlgOpen({ title: 'Open Quick build?', text: 'Quick build can replace your saved person and loadout when you press Save. Your current person is kept until then.', returnFocus: $('bMore'), buttons: [['Cancel', 'txt'], ['Open', 'big', () => { qbOpen(); return false }]] }) };   // Quick build: whole people (93d)
 $('bMore').onclick = e => { e.stopPropagation(); custMore() };
 addEventListener('pointerdown', e => { if (CUST.more && !e.target.closest('#cMore,#bMore')) custMore(false) }, true);
 

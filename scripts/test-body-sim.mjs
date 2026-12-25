@@ -33,7 +33,7 @@ const run = (t, b, o = '{}') => J(`const e=__mk(${t},${b},0,${o});let q=null;for
 { const E = J(`return [-1,0,1].map(t=>{const e=__mk(t,0,0);return[eyeY(e),reachOf(e),sizeOf(e)]})`);
   ok(E[2][0] - E[0][0] > .5, `eyes at ${E.map(x => n2(x[0])).join(', ')} m`); ok(E[2][1] - E[0][1] > .2, `reach ${E.map(x => n2(x[1])).join(', ')} of average`) }
 /* nobody loads round by round any more: found ammunition fills the gun, and that is it (owner message 192) */
-{ const n = J(`const e=__mk(0,0,0);e.tool={k:'revolver',ammo:0};e.pk={med:0,rv:6,sg:0,tq:0};e.shotT=-99;for(let t=0;t<5;t+=1/60)gearStep(e,1/60);return e.tool.ammo`);
+{ const n = J(`const e=__mk(0,0,0);e.tool={k:'revolver',ammo:0};e.pk={med:0,rv:6,sg:0,tq:0};e.shotT=-99;G.ents.push(e);for(let t=0;t<5;t+=1/60)hunterStep(e,{mz:0,mx:0,run:0,yaw:0,pitch:0},1/60);G.ents.pop();return e.tool.ammo`);
   ok(n === 0, `no loading out of a pocket (${n} rounds went in)`) }
 /* the player's own ears: how much louder (and nearer) than average the same steps are; nothing is drawn unless it is turned on */
 { const L = [-1, 0, 1].map(w => J(`const e=__mk(0,0,${w});const g0=G.me,p0=G.phase;G.me=e;G.phase='play';S.hear=false;HEAR.L=[];hearNote({type:'snd',n:'mstep',v:1,p:[e.pos[0]+8,e.pos[1],e.pos[2]],id:1});const r=[earFor('mstep'),earFor('shot'),HEAR.L.length];G.me=g0;G.phase=p0;S.hear=true;return r`));

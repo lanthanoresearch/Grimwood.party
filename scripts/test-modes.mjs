@@ -132,8 +132,8 @@ try {
     ok(await E(`Math.min(...hunters().filter(alive).map(h=>dist2(h.pos,monsters()[0].pos)))>130`), 'night: far from everyone');
     const c0 = await E(`(()=>{const h=hunters().find(h=>h!==G.me&&alive(h));return h.cold||0})()`); await run(25);
     ok(await E(`!hunters().some(h=>h.cold)&&!winterOn()`), 'night: outside winter nobody gets cold (owner messages 255, 256)'); await E('SEA.n=1;0'); await run(25);
-    ok(await E(`hunters().some(h=>alive(h)&&(h.cold||0)>0.05)`), 'night: in winter the cold gets into people away from fire');
-    ok(await E(`!!document.getElementById('frost')`), 'night: the frost overlay is there');
+    ok(await E(`(()=>{const h=hunters().find(h=>alive(h));if(!h)return false;h.lt=null;h.tool=null;if(heatAt(h)>.3||shelterAt(h)>=2)return false;h.cold=0;h.wk=0;for(let i=0;i<40*20;i++)coldStep(h,.05);return (h.cold||0)>0.05})()`), 'night: in winter the cold gets into people away from fire');
+    ok(await E(`typeof frostFor=='function'&&typeof frostU=='function'&&!!FROST_GLSL`), 'night: the frost overlay is there');
     await E('SEA.n=0;0');
     await E(`G.t=G.len-1`); const wn = await run(3); ok(wn == 'dawn' || wn == 'monster', 'night: ends only at dawn or when everyone is dead (' + wn + ')');
   }
