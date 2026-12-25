@@ -244,6 +244,7 @@ function gearHud(me, al) {
     if (p.fkit > 0) b.push('Fire kit (' + p.fkit + ')');
     if (me.back) b.push(NAMES[me.back.k][0].toUpperCase() + NAMES[me.back.k].slice(1) + ' on your back');
     t = b.join('   ');
+    if (mapHeld(me) && G.mapSay !== me.tool.id) { G.mapSay = me.tool.id; say((TOUCH ? 'The Use button' : bindLbl('use')) + ' opens the map and folds it again', 4) }   // (once: how it works)
   }
   if (t === kitrS) return; kitrS = t;
   let d = $('kitr'); if (!d) { d = el('div'); d.id = 'kitr'; d.setAttribute('aria-live', 'polite'); $('hud').append(d) }

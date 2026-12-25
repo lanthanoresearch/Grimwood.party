@@ -16,6 +16,7 @@ const JOBS = [
   {id: 'fire', of: 'use', own: 'oFire', r: 'h', need: 1, s: 'Fire a gun', n: 'Fire the gun in your hands', w: 'Empty, it is a club.'},
   {id: 'swing', of: 'use', own: 'oSwing', r: 'h', need: 1, s: 'Swing or bash', n: 'Swing or bash with what you hold', w: 'Every weapon, tool, stick and empty gun.'},
   {id: 'toss', of: 'use', own: 'oToss', r: 'h', s: 'Throw a rock or flare', n: 'Throw the rock or the burning flare you hold', w: 'Aim throws it too.'},
+  {id: 'sheet', of: 'use', own: 'oMap', r: 'h', s: 'Open a map', n: 'Open the map you hold, and fold it again', w: 'With a map of the area in your hands.'},
   {id: 'punch', of: 'use', own: 'oPunch', r: 'h', s: 'Punch', n: 'Punch, or jab with your torch or flashlight', w: 'With nothing else in your hands.'},
   {id: 'tq', of: 'use', own: 'oTq', r: 'h', s: 'Use a tourniquet', n: 'Put on the tourniquet you hold', w: 'Hold it: on a bleeding friend beside you, or on yourself.'},
   {id: 'hlight', of: 'use', own: 'light', r: 'h', s: 'Light (hold)', n: 'Held down with only a light: flashlight on or off, torch out', w: 'Light does this at once.'},
@@ -108,13 +109,13 @@ function jobMask(d = IN.jd) {
 function interactAs(e, m) { const o = e.jm; e.jm = m == JALL ? undefined : m; try { return interact(e) } finally { e.jm = o } }
 
 /* the job Use would do now (K: 85 useKind) */
-const useJob = (e, K) => e.mon ? (e.state == 'hold' ? 'slam' : e.tool ? 'club' : 'claw') : K == 'gun' ? 'fire' : K == 'throw' ? 'toss' : K == 'aid' ? 'tq' : e.tool ? 'swing' : 'punch';
+const useJob = (e, K) => e.mon ? (e.state == 'hold' ? 'slam' : e.tool ? 'club' : 'claw') : K == 'gun' ? 'fire' : K == 'throw' ? 'toss' : K == 'aid' ? 'tq' : mapHeld(e) ? 'sheet' : e.tool ? 'swing' : 'punch';
 
 /* a job's own control went down and came up (81-binds actOn / actOff). true: it was one */
 function jobOn(id) {
   const e = G.me;
   switch (id) {
-    case 'fire': case 'swing': case 'toss': case 'punch': case 'tq': case 'claw': case 'club': case 'slam': IN.touchUse = 0; useDown(id); return true;
+    case 'fire': case 'swing': case 'toss': case 'sheet': case 'punch': case 'tq': case 'claw': case 'club': case 'slam': IN.touchUse = 0; useDown(id); return true;
     case 'sight': case 'athrow': aimDown(id); return true;
     case 'getup': if (e && /down|crawl/.test(e.state)) { IN.e.jump = 1; IN.d.jump = 1 } return true;
     case 'letgo': if (e && e.state == 'tree') IN.d.letgo = 1; return true;

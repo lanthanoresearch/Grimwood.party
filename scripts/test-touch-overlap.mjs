@@ -4,11 +4,11 @@
 //    and monster, left- and right-handed, fixed stick, every size, every set of extra buttons, the More button, the ready
 //    layouts, and places a player chose: the boxes are measured against each other and the screen.
 // 2. The real page, on a few phones: the real buttons, the chat, mic and menu buttons, the map and the words between them.
-// Usage: node scripts/test-touch-overlap.mjs [node|page]
+// Usage: node scripts/test-touch-overlap.mjs [node|page [WxH ...] [ways=words in their names]]
 import {resolve} from 'node:path';
 import {mkdirSync} from 'node:fs';
 let fails = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) fails++ };
-const PH = [[320, 568], [360, 640], [360, 740], [390, 844], [430, 932], [768, 1024], [820, 1180]], only = process.argv[2];
+const PH = [[320, 568], [360, 640], [360, 740], [375, 667], [390, 844], [430, 932], [768, 1024], [820, 1180]], only = process.argv[2];
 if (only != 'page') {
   const {nodeSim} = await import('./lib-node-sim.mjs'), S = nodeSim({seed: 'GEAR', land: 1, ai: 0});
   S.ev(`globalThis.__chk=(list)=>{let n=0,bad=[],kmin=9,zmin=999,far=[0,''];const hit=(a,b)=>a[0]<b[2]-.6&&a[2]>b[0]+.6&&a[1]<b[3]-.6&&a[3]>b[1]+.6;
@@ -49,7 +49,7 @@ if (only != 'node') {
   await E(`globalThis.__ask=(x,y)=>{const me=G.me,o=hunters().find(h=>h!==me&&alive(h)),h=headTop(o),D=[0,0,1],rt=[-1,0,0],z=3;CAMV.D=D;CAMV.rt=rt;CAMV.up=[0,1,0];CAMV.hy=.6;CAMV.hx=.6*innerWidth/innerHeight;CAMV.pos=[h[0]-rt[0]*x*z*CAMV.hx,h[1]-y*z*CAMV.hy,h[2]-z];
       me.ask={by:o.id,sl:'lt',k:'torch',t:0};NAH.bx=null;for(let i=0;i<3;i++){frameNo++;o._ws=null;ATP.t=0;ATP.a=1;o._wo=null;namesHud();atHud()}return ATP.off?'no room':'there'};
     globalThis.__see=asIs=>{if(!asIs)hudPack();const V=[],bad=[],vis=e=>{if(!e||e.hidden)return 0;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>2&&s.display!='none'&&s.visibility!='hidden'};
-    const add=(n,e)=>{if(vis(e)){const r=e.getBoundingClientRect();V.push([n,r.left,r.top,r.right,r.bottom,e])}};for(const k in TB)add(k,TB[k]);for(const e of document.querySelectorAll('.tfb'))add('fly '+e.dataset.id,e);const press=V.length;
+    const add=(n,e)=>{if(vis(e)){let r=e.getBoundingClientRect();/* its words count too, where they stick out of the box */if(!TB[n]&&!/^fly|^(pz|chT|vB|map|spP|spN|stk|spName|phP)$/.test(n)){const g=document.createRange();g.selectNodeContents(e);const q=g.getBoundingClientRect();if(q.width)r={left:min(r.left,q.left),top:r.top,right:max(r.right,q.right),bottom:r.bottom}}V.push([n,r.left,r.top,r.right,r.bottom,e])}};for(const k in TB)add(k,TB[k]);for(const e of document.querySelectorAll('.tfb'))add('fly '+e.dataset.id,e);const press=V.length;
     for(const i of['pz','chT','vB','gup','turnB','spP','spN'])add(i,$(i));const np=V.length;
     for(const i of['map','mst','gnd','mobj','kitr','tip','mlb','toast','stall','phP','vT','spName'])add(i,$(i));if($('prt').textContent)add('pr',$('pr'));if(+$('msg').style.opacity)add('msg',$('msg'));if($('mwC').classList.contains('on'))add('mwC',$('mwC'));add('achT',$('achT'));if(S.stick=='fixed'&&S.vis)add('stk',$('stk'));if(ATP.el&&ATP.a>.5&&!ATP.off&&G.me.ask)add('atp',ATP.el);
     /* one you press is never put away for want of room, and a finger on it (its middle, and near its edge) finds it */
@@ -67,27 +67,35 @@ if (only != 'node') {
     ['monster, everything at once', ALM, 'm', 'words all'], ['monster, everything at once, left-handed', {...ALM, swap: true}, 'm', 'words all'], ['monster, everything at once, moved and enlarged', {...ALM, pos: MOVED, posU: MOVED}, 'm', 'words all'],
     ['dead, and watching', {}, 'h', 'dead'], ['dead, everything at once', ALL, 'h', 'words dead all'], ['dead, left-handed', {...ALL, swap: true}, 'h', 'words dead all'], ['a dead monster', ALM, 'm', 'words dead all'], ['person, More open', {grp: {on: true, ids: ['gog', 'view', 'drop', 'phone']}}, 'h', 'more'],
     ['person, each and every button', {x: {drop: 1, throw: 1, light: 1, bind: 1, view: 1, prone: 1, ask: 1, dropl: 1, hflare: 1, mkfire: 1}}, 'h', ''], ['person, the flares behind More', {grp: {on: true, ids: ['flare', 'hflare', 'gog', 'view']}}, 'h', 'more'], ['person, buttons of their own sizes', {pos: SZP, posU: SZP}, 'h', ''], ['monster, each and every button', {x: {drop: 1, view: 1, roar: 1, map: 1}}, 'm', ''],
+    /* somebody who came in the middle of it, with the More button open; the host silent all the while */
+    ['person, joined late, More open', {grp: {on: true, ids: ['gog', 'view', 'drop', 'phone']}}, 'h', 'more late'], ['person, joined late, every button, More open', {...ALL, grp: {on: true, ids: ['gog', 'view', 'drop', 'phone']}}, 'h', 'more late'],
     ['monster, plain', {}, 'm', ''], ['monster, everything, big, words', {size: 1.22, x: {drop: 1, view: 1, roar: 1}}, 'm', 'words'], ['monster, left-handed, More open', {swap: true, x: {roar: 1}, grp: {on: true, ids: ['view', 'sight']}}, 'm', 'more']];
   { /* something to take at your feet: the button lights up, and does not move (it used to jump half its height onto the next one) */
     const q = await E(`G.me=hunters()[0];G.me.state='ok';G.me.use=null;buildTouch();const Y0=TB.act.getBoundingClientRect().top;actI='';const I_=G.items.find(i=>i.k=='torch'||i.k=='rock')||G.items[0];G.me.pos=[...I_.p];G.me.look=0;I_.p=[I_.p[0],I_.p[1],I_.p[2]+.6];TB.act.classList.remove('can');hud(.1);const r={lit:TB.act.classList.contains('can')||TB.act.classList.contains('hot'),d:TB.act.getBoundingClientRect().top-Y0};if(!r.lit){TB.act.classList.add('can')};JSON.stringify(r)`), r = JSON.parse(q);
     ok(r.lit && Math.abs(r.d) < .5, 'the take button lights up where it is ' + q) }
-  for (const [a, bb] of PH.slice(0, 6)) for (const [W, H] of [[a, bb], [bb, a]]) {
+  const SZS = process.argv.slice(3).filter(a => /^\d+x\d+$/.test(a)), only1 = new RegExp((process.argv.find(a => a.startsWith('ways=')) || 'ways=').slice(5));
+  /* a strip is all the room there is, at the side of a wall of buttons: a title takes it only if its longest word fits in it */
+  const strip = async () => { for (const w of [118, 134, 150, 170, 200]) { const q = await E(`(()=>{const x=document.createElement('div');x.className='tb';x.style.cssText='position:absolute;border-radius:0;height:auto;width:auto;right:0;top:0;bottom:0;left:'+(${w}+8)+'px';$('touch').append(x);TB.wall=x;$('mwCE').textContent='Last man standing';$('mwCN').textContent='Monster: AI';$('mwC').hidden=false;$('mwC').classList.add('on');hudPack(1);const g=document.createRange();g.selectNodeContents($('mwC'));const r=g.getBoundingClientRect(),shown=$('mwC').style.visibility!='hidden';x.remove();delete TB.wall;$('mwC').hidden=true;$('mwC').classList.remove('on');return{shown,over:Math.round(r.right-${w}-8)}})()`); if (q.shown && q.over > 1) return `its words stick out ${q.over} px of a strip of ${w}` } return '' };
+  for (const [a, bb] of PH.slice(0, 7)) for (const [W, H] of [[a, bb], [bb, a]]) { if (SZS.length && !SZS.includes(W + 'x' + H)) continue;
     await p.setViewportSize({width: W, height: H}); await p.waitForTimeout(80); let bad = [], n = 0, far = 0;
-    for (const [name, set, who, act] of WAYS) {
+    for (const [name, set, who, act] of WAYS) { if (!only1.test(name)) continue;
       await E(`{Object.assign(S,{swap:false,stick:'float',size:1,txt:1,calm:true,x:{},pos:{},posU:undefined,grp:{on:false,ids:[]},pick:true},${JSON.stringify(set)});accApply();G.me=${who == 'm' ? 'monsters()[0]' : 'hunters()[0]'};const e=G.me;Object.assign(e,{state:'ok',life:e.maxLife||e.life,use:null,ai:null});if(!e.mon){e.nvg={k:'nvg',id:7};e.lt={k:'torch',lit:1,fuel:100};e.tool={k:'axe'};e.pk={fg:3,hf:1,med:${/words/.test(act) ? 2 : 0},tq:${/words/.test(act) ? 1 : 0}}}
-        e.ask=null;document.body.classList.remove('gone');G.me.deadT=0;specHud();scrChip(null);$('achT').hidden=true;$('mwC').hidden=true;$('mwC').classList.remove('on');$('phP').hidden=true;$('vT').textContent='';$('spName').hidden=true;
+        e.ask=null;document.body.classList.remove('gone');G.me.deadT=0;specHud();scrChip(null);$('achT').hidden=true;$('mwC').hidden=true;$('mwC').classList.remove('on');$('phP').hidden=true;if(window.__was)[G.setup.solo,G.host,LB.host]=__was;window.__was=null;G.rxAt=0;$('stall').hidden=true;$('vT').textContent='';$('spName').hidden=true;
         GH.el&&(GH.el.hidden=true,GH.btn.hidden=true);document.body.classList.remove('onground');grpClose();buildTouch();chatButtons();
         window.__say=${/words/.test(act) ? 1 : 0};$('tip').hidden=!__say;$('tip').innerHTML='<b>Drag</b> the left side to walk';$('toast').hidden=!__say;$('toast').textContent='Ash is asking for the axe in your hands';$('msg').textContent='The night has begun';$('msg').style.opacity=__say;0}`);
       if (/dead/.test(act)) await E(`{const h=G.me;h.state='dead';h.deadT=12;h.how='bled';const w=hunters().find(o=>o!==h);w.name='Bartholomew the Third';CAMV.who=w.id;hud(.1);specHud()}0`);
       await E(`hud(.1);${/words/.test(act) ? `$('prt').textContent='Hold: take the shotgun off your back and drop the axe';prS='x';if(!G.me.mon){let o=$('mobj');if(!o){o=document.createElement('div');o.id='mobj';$('hud').append(o)}o.hidden=false;o.innerHTML='<small>Objective 2 of 5</small><b>Search for fuel and a battery · 1 of 4</b><span>The old cabin · 420 ft</span>'}` : `$('prt').textContent='Take the crowbar';prS='x';if($('mobj'))$('mobj').hidden=true`};0`);
       if (/down/.test(act)) await E(`G.me.tb=null;groundInfo.x=1;groundHudEls();GH.el.hidden=false;GH.btn.hidden=false;GH.el.querySelector('b').textContent='On the ground';GH.el.querySelector('span').textContent='Getting your breath back';document.body.classList.add('onground');0`);
-      if (act == 'more') await E(`grpOpen();0`);
+      if (/more/.test(act)) await E(`grpOpen();clearTimeout(TLAY.t);0`);   // (they close by themselves after four seconds)
+      if (/late/.test(act)) await E(`$('mwCE').textContent='Last man standing';$('mwCN').textContent='Monster: AI';$('mwC').hidden=false;$('mwC').classList.add('on');window.__was=[G.setup.solo,G.host,LB.host];G.setup.solo=false;G.host=false;LB.host=false;G.rxAt=performance.now()-13000;hostWatch();$('prt').textContent='';0`);
       if (/all/.test(act)) await E(`TRN.chipNo=0;TRN.chipG=G.setup;S.ori='auto';scrChip('land');clearInterval(ACHP.pT);{const T=$('achT');T.hidden=false;T.innerHTML='<i class="achm"></i><div class="achtt"><span>Achievement unlocked</span><b>Under the Ice and Out Again</b></div>'}
         $('mwCE').textContent='Survive until dawn';$('mwCN').textContent='The monster is played by Bartholomew';$('mwC').hidden=false;$('mwC').classList.add('on');$('vT').innerHTML='<p><svg></svg>Bartholomew</p><p><svg></svg>Ash</p>';if(!G.me.mon){$('phP').innerHTML='<p class="phm1">Mara: where are you? I am by the old mill and it is right behind me</p>';$('phP').hidden=${/dead/.test(act)}}0`);
       /* lit up because there is something to take: the button stays where it is */
       await E(`if(TB.act){TB.act.classList.add('on')}hudPack(1);0`); const q = await E(`__see()`); n += q.n; if (/all/.test(act) && (!q.ids.includes('turnB') || /down/.test(act) && !q.ids.includes('gup') || /dead/.test(act) && !q.ids.includes('spN'))) bad.push(name + ': not everything showed: ' + q.ids.join(' '));
+      /* (every button there is, More open, a chat line, a vote and a title on the smallest phone sideways: no room is left for the host's box, and it stays away rather than lie on a button) */
+      if (/late/.test(act) && (!q.ids.includes('stall') && !(H < 330 && /every button/.test(name)) || W > 340 && !q.ids.includes('mwC'))) bad.push(name + ': not everything showed: ' + q.ids.join(' '));
       /* somebody asking, wherever they stand in the picture, and out of it */
-      if (who == 'h' && !/dead|more/.test(act)) for (const [x, y] of [[0, .2], [.7, -.5], [-.7, .3], [3, 0]]) { if (await E(`__ask(${x},${y})`) != 'there') far++; const z = await E(`__see(1)`); n += z.n; if (z.bad.length) bad.push(name + ', asked for your torch: ' + [...new Set(z.bad)].join(', ')) }
+      if (who == 'h' && !/dead/.test(act)) for (const [x, y] of [[0, .2], [.7, -.5], [-.7, .3], [3, 0]]) { if (await E(`__ask(${x},${y})`) != 'there') far++; const z = await E(`__see(1)`); n += z.n; if (z.bad.length) bad.push(name + ', asked for your torch: ' + [...new Set(z.bad)].join(', ')) }
       await E(`G.me.ask=null;ATP.a=0;if(ATP.el){ATP.o=0;ATP.el.style.opacity=0}0`); if (q.bad.length) bad.push(name + ': ' + [...new Set(q.bad)].join(', '));
       /* the host falls silent: its box comes between two frames, so it is looked at before the next one places anything; then
          the mic comes to the top row while the box stands there */
@@ -97,9 +105,10 @@ if (only != 'node') {
         await E(`G.rxAt=0;[G.setup.solo,G.host,LB.host]=__was;$('stall').hidden=true;0`); n += a.n + m.n;
         if (!a.up || who == 'h' && !m.mic) bad.push(name + ': the box or the mic did not show ' + [a.up, m.mic]); for (const [w, r] of [['the silent host', a], ['then the mic', m]]) if (r.bad.length) bad.push(name + ', ' + w + ': ' + r.bad.join(', '));
       }
-      if (act == 'more' && await E(`document.querySelectorAll('.tfb').length`) < 2) bad.push(name + ': the shortcuts did not open');
+      if (/more/.test(act) && await E(`document.querySelectorAll('.tfb').length`) < 2) bad.push(name + ': the shortcuts did not open');
       if (W <= 430 && (a <= 360 || a == 390) || H <= 430 && (a <= 360 || a == 390)) await p.screenshot({path: `${out}/${W}x${H}-${name.replace(/[^a-z]+/gi, '-')}.png`});
     }
+    { const s = await strip(); if (s) bad.push('the late-join title: ' + s) }
     ok(!bad.length, `${W}x${H}: ${n} things on the screen in ${WAYS.length} set-ups` + (far ? ` (${far} times no room for the words over somebody)` : '') + (bad.length ? '\n         ' + bad.join('\n         ') : ''));
   }
   { const o = JSON.parse(await E('JSON.stringify([...OOPS.values()].map(o=>o.k+": "+o.msg))')); ok(!o.length, 'nothing threw and was caught' + o.map(x => '\n         ' + x).join('')) }

@@ -29,9 +29,9 @@ void winterWood(float l,bool fo,float sd,vec3 P,vec3 G,float up,inout vec3 A,ino
  if(sd>32.)k*=smoothstep(.03,.2,up-(sd-64.));/* (rocks in a river: 20c snowRock) */
  k*=uSnw;snCov=k;
  A=mix(A,snowC(P),k);N=normalize(mix(N,G,k*.65));R=mix(R,.8,k);sp=mix(sp,.05,k);ao=mix(ao,max(ao,.75),k*.6);}
-/* layer 51: the snow lying on roofs, bridges, cars (snowCap, 30b); 52: ice hanging from the eaves */
+/* layer 52: the snow lying on roofs, bridges, cars (snowCap, 30b); 53: ice hanging from the eaves */
 void snowPart(float l,vec3 P,inout vec3 A,inout float R,inout float sp,inout float ao){
- if(l<51.5){A=snowC(P);R=.8;sp=.05;snCov=1.;}else{A=vec3(.10,.125,.145);R=.16;sp=.5;}}
+ if(l<52.5){A=snowC(P);R=.8;sp=.05;snCov=1.;}else{A=vec3(.10,.125,.145);R=.16;sp=.5;}}
 #endif
 #endif
 `;

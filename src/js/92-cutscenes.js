@@ -159,8 +159,6 @@ function riseCam(dt) {
   if (t > 3.5 && !s.shown) { s.shown = 1; const R = G.R; capShow(riseHead(R), riseLine(R)) }
   if (t > RISEL - 1.6) capHide();
   skipBtn(t < RISEL - 1, () => { s.t = max(s.t, RISEL - 1) });
-  /* skipped before the map was drawn: a moment more in the dark, not an empty map */
-  if (t >= RISEL && !NMAP.land && (s.hold = (s.hold || 0) + dt) < 1.8) return {cam, D, fov: .42, foc: s.subj[0], fade: 0};
   if (t >= RISEL) { capHide(); skipBtn(false); resScene(G.R, false); return endStage(dt) }
   return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
 }

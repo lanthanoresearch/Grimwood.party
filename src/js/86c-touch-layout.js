@@ -77,7 +77,7 @@ const tlPos = () => tlUp() ? S.posU || S.pos : S.pos;
 function tlPosSet(o) { if (tlUp()) S.posU = o; else S.pos = o }
 /* what sits behind the More button now, for this side (at most four) */
 function grpOf(mon) { const g = S.grp; return g && g.on ? (g.ids || []).filter(i => TL_CALM[i] && grpFits(i, mon)).slice(0, 4) : [] }
-const grpFits = (i, mon) => ageMinor() && /^(phone|mic)$/.test(i) ? false : i == 'phone' ? !mon : i == 'mic' ? !mon && vcs('mode') == 'open' : i == 'sight' ? mon && monSightOn() : i == 'view' ? true : i == 'drop' ? !mon : !mon;
+const grpFits = (i, mon) => ageMinor() && i == 'mic' ? false : i == 'phone' ? !mon : i == 'mic' ? !mon && vcs('mode') == 'open' : i == 'sight' ? mon && monSightOn() : i == 'view' ? true : i == 'drop' ? !mon : !mon;
 /* the buttons this side has. all: the ones that come and go too (goggles), so that nothing jumps when they do */
 function tBtns(mon, all) {
   const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn() ? ['sight'] : []) : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : []), ...(all || flareBtn() ? ['flare'] : [])]), ...(mon && S.x.view ? ['mview'] : []), ...['drop', 'throw', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'hflare', 'mkfire'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? /^(drop|throw|roar|map)$/.test(k) : !/roar|map/.test(k)))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
@@ -97,7 +97,7 @@ function grpDo(i) {
   else if (i == 'phone') $('chT').onclick(); else if (i == 'mic') vPttDown();
 }
 /* what there is to do with it right now */
-const grpReady = (i, me) => i == 'gog' ? !!me.nvg : i == 'torch' ? !!(me.lt && me.lt.k == 'torch') : i == 'light' ? !!me.lt || !!me.nvg : i == 'drop' ? !!(me.tool || me.lt) : i == 'flare' ? flareBtn() : i == 'hflare' ? hfN(me) > 0 || !!me.fh && me.fh.k == 'flare' : i == 'phone' ? !chatWhy() && !!chatGame() : i == 'mic' ? VC.live : true;
+const grpReady = (i, me) => i == 'gog' ? !!me.nvg : i == 'torch' ? !!(me.lt && me.lt.k == 'torch') : i == 'light' ? !!me.lt || !!me.nvg : i == 'drop' ? !!(me.tool || me.lt) : i == 'flare' ? flareBtn() : i == 'hflare' ? hfN(me) > 0 || !!me.fh && me.fh.k == 'flare' : i == 'phone' ? !chatMon() :/* (with nobody to write to it says where you are, 96h) */ i == 'mic' ? VC.live : true;
 function grpClose() { if (!TLAY.fly) return; clearTimeout(TLAY.t); TLAY.fly.remove(); TLAY.fly = null; TLAY.fr = null; if (TB.more) { TB.more.classList.remove('on'); TB.more.setAttribute('aria-expanded', 'false') } }
 /* where the shortcuts go round the button at r: free of everything on the screen */
 function grpSpots(r, n, T, B, up) {
@@ -116,8 +116,8 @@ function grpOpen() {
   const q = grpSpots(L.R.more, ids.length, T, L.B) || grpSpots(L.R.more, ids.length, [L.T[0], ...Object.values(L.R)], L.B); if (!q) return;
   const F = TLAY.fly = el('div', 'tfly'); F.setAttribute('role', 'menu'); TLAY.fr = q;
   ids.forEach((i, k) => {
-    const x = el('button', 'tfb'), r = q[k], rdy = grpReady(i, me); x.setAttribute('role', 'menuitem'); x.setAttribute('aria-label', TL_CALM[i]); x.dataset.id = i;
-    x.innerHTML = svg({gog: 'goggles', sight: 'eye', view: 'view', torch: 'torchlv', light: 'flame', drop: 'drop', flare: 'signal', hflare: 'hflare', phone: 'chat', mic: VC.selfMute ? 'micx' : 'mic'}[i]) + (r[3] - r[1] > 50 ? '<span>' + (i == 'mic' && VC.selfMute ? 'Unmute' : GRPW[i]) + '</span>' : '');
+    const x = el('button', 'tfb'), r = q[k], rdy = grpReady(i, me); x.setAttribute('role', 'menuitem'); x.setAttribute('aria-label', i == 'phone' && chatWhy() ? 'Your phone' : TL_CALM[i]); x.dataset.id = i;
+    x.innerHTML = svg({gog: 'goggles', sight: 'eye', view: 'view', torch: 'torchlv', light: 'flame', drop: 'drop', flare: 'signal', hflare: 'hflare', phone: chatWhy() ? 'phone' : 'chat', mic: VC.selfMute ? 'micx' : 'mic'}[i]) + (r[3] - r[1] > 50 ? '<span>' + (i == 'mic' && VC.selfMute ? 'Unmute' : i == 'phone' && chatWhy() ? 'Phone' : GRPW[i]) + '</span>' : '');
     if (!rdy) x.classList.add('off');
     x.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2] - r[0]}px;height:${r[3] - r[1]}px`;
     x.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); x.classList.add('on') });
@@ -147,6 +147,11 @@ const HUDT = [
 const HUDB = {gup: 1, turnB: 1};
 const HUDP = {s: '', on: 0};
 const hudSeen = e => !!e && !e.hidden && (e.id != 'vT' || e.childElementCount > 0) && (e.id != 'mwC' || e.classList.contains('on')) && (e.id != 'msg' || +e.style.opacity > 0 && !!e.textContent) && (e.id != 'pr' || !!$('prt').textContent || !$('use').hidden);
+/* how wide its words are; the ones cut off with dots, or a list that is cut, stay as they are */
+function hudWords(e) {
+  if (e.id == 'spName' || e.id == 'phP' || !document.createRange) return 0;
+  const g = document.createRange(), s = getComputedStyle(e); g.selectNodeContents(e); return g.getBoundingClientRect().width + (parseFloat(s.paddingLeft) || 0) + (parseFloat(s.paddingRight) || 0);
+}
 function hudUnpack() {
   if (!HUDP.on) return; HUDP.on = 0; HUDP.s = '';
   for (const [id] of HUDT) { const e = $(id); if (e) for (const k of ['left', 'top', 'right', 'bottom', 'width', 'maxWidth', 'padding', 'visibility']) e.style[k] = '' }
@@ -170,10 +175,13 @@ function hudPack(force) {
     /* gap 1: a button with no room left takes a tighter place, over the dot in the middle if need be */
     for (const gap of HUDB[id] ? [5, 1] : [5]) { if (best) break; const D = gap == 1 ? T.filter(t => t !== mid) : T;
     for (const mw of own ? [own, 120] : id == 'gup' ? [240] : [min(o.W * .84, 420), o.W * .62, o.W * .46, o.W * .34]) {
-      st.maxWidth = max(118, mw) + 'px'; if (own) st.width = max(110, mw) + 'px'; const w = Math.ceil(e.offsetWidth) + 1, h = e.offsetHeight; h0 = h0 || h;
+      st.maxWidth = max(118, mw) + 'px'; st.width = own ? max(110, mw) + 'px' : 'max-content';
+      /* one long word can be wider than that and would stick out over the button beside it: the box is never narrower than its words */
+      const ww = hudWords(e); if (ww > e.offsetWidth + 1) st.width = st.maxWidth = Math.ceil(ww + e.offsetWidth - e.clientWidth) + 'px';
+      const w = Math.ceil(e.offsetWidth) + 1, h = e.offsetHeight; h0 = h0 || h;
       const hx = ax ? ax == 1 ? B[2] - w : o.W / 2 - w / 2 : B[0] + 6, r = tlFree(w, h, hx, hy(h, o), D, B, gap); if (!r) continue;
       /* a line much narrower than it would like is only better when the wide one has to go far */
-      const c = hypot(r[0] - hx, (r[1] - hy(h, o)) * 1.2) + max(0, h - h0) * .9 + (best ? 20 : 0); if (c < bc) { bc = c; best = [r, st.maxWidth, st.width] } if (bc < 14) break;
+      const c = hypot(r[0] - hx, (r[1] - hy(h, o)) * 1.2) + max(0, h - h0) * .9 + (best ? 20 : 0); if (c < bc) { bc = c; best = [r, st.maxWidth, st.width] } if (bc < 14 || id == 'mwC' && best/* (a title: in one line where there is room for it, though that is further off) */) break;
     } }
     /* no room at all just now (a small screen with a lot to say): it waits, and comes when something else has gone */
     st.visibility = best ? '' : 'hidden'; if (!best) continue;
@@ -260,7 +268,7 @@ function drawTouchSet(p, sv) {
     x('prone', 'Lie down or get up'), x('ask', 'Ask a teammate for a thing'), x('dropl', 'Drop your light'), x('hflare', 'Strike a flare'), x('mkfire', 'Make a fire'), x('roar', 'Monster: roar'), x('map', 'Monster: show or hide its map'));
   const g = S.grp || {on: false, ids: []}, set = o => { S.grp = {...g, ...o}; saveAll(); buildTouch() };
   p.append(setHead('One button for several'), togCtl('More button', g.on, v => set({on: v, ids: g.ids.length ? g.ids : ['gog', 'view', 'drop', 'sight']}), 'Puts up to four calm buttons behind one. Tap it and they pop up round it. Attack, aim, run, jump and the like always stay out.'));
-  if (g.on) for (const i in TL_CALM) if (!ageMinor() || !/^(phone|mic)$/.test(i)) p.append(togCtl(TL_CALM[i], g.ids.includes(i), v => {
+  if (g.on) for (const i in TL_CALM) if (!ageMinor() || i != 'mic') p.append(togCtl(i == 'phone' && ageMinor() ? 'Your phone' : TL_CALM[i], g.ids.includes(i), v => {
     const n = g.ids.filter(k => k != i); if (!v) { set({ids: n}); return }
     for (const m of [false, true]) if (grpCount([...n, i], m) > 4) { toast('Four fit behind the More button. Take one out first.', 4); return }
     set({ids: [...n, i]});

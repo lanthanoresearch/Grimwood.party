@@ -48,7 +48,7 @@ async function player(name, vp, mobile) {
 }
 /* a card that fits its screen, with buttons big enough for a thumb */
 const fits = P => P.p.evaluate(() => { const c = document.querySelector('#warn .card').getBoundingClientRect(); const B = [...document.querySelectorAll('#warn button')].map(b => b.getBoundingClientRect()); return c.top >= -1 && c.left >= -1 && c.right <= innerWidth + 1 && c.bottom <= innerHeight + 1 && B.every(r => r.height >= 40 && r.right <= innerWidth) });
-const CHATTY = /\b(chat|voices?|voice chat|messages?|talk|microphone|mic|18|minor|adult)\b/i;
+const CHATTY = /\b(chat|voices?|voice chat|messages?|talk|microphone|mic|18(?! jobs)|minor|adult)\b/i;
 let A, K;
 try {
   if (!only || only == 'ask') {
@@ -57,8 +57,9 @@ try {
     const w = (await K.words()).join(' | '); console.log('     ' + w);
     ok(/Are you 18 or older\?/.test(w) && !/blood|gore|chat|birth|name/i.test(w), 'it asks only that: nothing about blood, chat, a birthday or a name');
     ok(await fits(K), 'it fits an upright phone'); await K.shot('1-phone-ask');
-    await K.p.keyboard.press('Escape'); await K.p.goBack({timeout: 2000}).catch(() => {}); await sleep(300);
-    if (!K.p.url().includes(String(port))) await K.go();
+    await K.p.keyboard.press('Escape'); await K.p.goBack({timeout: 20000, waitUntil: 'commit'}).catch(() => {}); await sleep(1500);
+    /* (back is the empty page this one was opened from) */
+    if (!K.p.url().includes(String(port)) || !await K.p.evaluate(() => !!window.__E).catch(() => false)) await K.go();
     ok(await K.E(`!$('warn').hidden&&$('menu').hidden&&AGE.v==''`), 'Esc and Back do not get past it');
     await K.click('I am under 18'); ok(/cannot be changed later/.test((await K.words()).join(' ')), 'under 18 is asked once more, short and plain'); ok(await fits(K), 'which fits too'); await K.shot('2-phone-sure');
     ok(await K.E(`AGE.v==''`), 'nothing is decided until then');

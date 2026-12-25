@@ -62,7 +62,7 @@ const SFS=`${RIM_GLSL}in vec3 vP,vN;in vec2 vU;flat in vec4 vE;in vec2 vA;flat i
 #ifdef BAKE
 layout(location=0)out vec4 o;layout(location=1)out vec4 o1;
 #else
-out vec4 o;
+out vec4 o;uniform sampler2D uPap;
 #endif
 ${LIT}${TBN}${SNOW_GLSL}
 void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/* 33 corn, 34 dry stalks (20b); from 36 on the things and houses with their own pictures (02d, 02e), from 44 on things without one: 44 polished brass, 45 walnut (40c), 46 army paint (39k), 47 red enamel (39b), 48 blades (40d) */vec2 u=vU+(fo||l>35.5?0.:vS*3.7);vec4 A;
@@ -78,9 +78,9 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
  #endif
 
 #ifdef WINTER
- if(l>50.5){snowPart(l,vP,alb,R,sp,ao);}else
+ if(l>51.5){snowPart(l,vP,alb,R,sp,ao);}else
 #endif
- if(l>19.5&&l<27.9||l>28.5&&l<31.5||l>43.5){sp=.5;R=.42;alb=l>48.5?(l<49.5?vec3(.60,.125,.016):vec3(.27,.022,.015))/* the flare gun's orange, a hand flare's red paper (54c) */:l>47.5?vec3(.21,.205,.195):l>46.5?vec3(.205,.016,.012):l>44.5?vec3(.062,.027,.011):l>43.5?vec3(.50,.29,.075):l>30.5?vec3(.115,.052,.024):l>28.5?(l<29.5?vec3(.42,.38,.31):vec3(.20,.09,.045)):l<20.5?vec3(.16,.155,.15):l<21.5?vec3(.022,.018,.016):l<22.5?vec3(.02):l<23.5?vec3(.26,.2,.12):l<24.5?vec3(.018):l<25.5?vec3(.5,.5,.46):l<26.5?vec3(.05,.05,.055):vec3(.9,.8,.6);float n=texture(uNo,vU*.7+vP.xz*.3).r;if(l<20.5)alb=mix(alb,vec3(.14,.06,.03),smoothstep(.45,.6,n));if(l>20.5&&l<24.5){R=.9;sp=.04;}if(l>22.5&&l<23.5)alb*=uMs>0.?.74+.2*sin(vU.y*47.+vU.x*20.)/* (a bracket fungus: soft bands, not a target) */:.5+.5*sin(vU.y*60.+vU.x*20.);if(l>48.5){}else if(l>47.5){/* a blade (40d): its sides dull, scratched along and stained, its ground edge bright (vU.x) */float w=texture(uNo,vU.yy*vec2(.9,3.1)+vP.xz*.0).r,q=texture(uNo,vec2(vU.y*.37,vU.y*.21)+.2).g,g=step(.5,vU.x);alb=mix(alb*(.55+.6*w),vec3(.14,.062,.03),(1.-g*.75)*smoothstep(.56,.72,q)*.6);alb=mix(alb,vec3(.46,.455,.44),g*.8);R=mix(.46,.22,g);sp=mix(.35,.75,g);}else if(l>46.5){/* a tin box's paint, rubbed */R=.38;sp=.12;alb*=.72+.5*n;}else if(l>45.5){/* old army paint on steel (39k-helmet): dull, worn to the metal along the edge (vU.y near .8) and in scratches, a little rust in the worn places */float w=texture(uNo,vU*vec2(.55,.8)).r,q=texture(uNo,vU*vec2(2.6,3.4)+.3).g,k=smoothstep(.60,.74,w*.62+q*.42+.30*smoothstep(.55,.78,vU.y));alb=mix(vec3(.050,.054,.036)*(.7+.6*w),mix(vec3(.17,.165,.155),vec3(.13,.058,.026),smoothstep(.42,.6,q)),k);R=mix(.62,.40,k);sp=mix(.10,.42,k);}else if(l>44.5){/* oiled walnut: its grain runs along, darker where hands wore it */float w=texture(uNo,vec2(vU.x*1.7+vU.y*.12,vU.y*.17)).r,q=texture(uNo,vec2(vU.x*6.,vU.y*.5)).g;alb*=.45+1.0*smoothstep(.25,.75,w)*(.7+.6*q);R=.42;sp=.05;}else if(l>43.5){R=.24;sp=.8;alb*=.8+.4*n;}else if(l>28.5){R=.5;sp=.06;}if(l>48.5){/* scuffed and dirty in the corners */alb*=(.72+.5*n)*(.55+.45*ao);R=l<49.5?.42:.8;sp=l<49.5?.10:.03;}else if(l>30.5&&l<31.5){/* oiled walnut: dark lines along it, wavy, a worn sheen */float g=texture(uNo,vec2(vU.x*3.1,vU.y*.16)).r,g2=texture(uNo,vec2(vU.x*9.+g*.5,vU.y*.5)).g;alb*=.45+1.1*smoothstep(.28,.72,g)*(.65+.7*g2);R=.38;sp=.22;}if(l>25.5&&l<26.5){R=.28;sp=.9;}if(l>26.5&&l<28.){o=vec4(vec3(7.,4.6,2.1)*uFl,1.);
+ if(l>19.5&&l<27.9||l>28.5&&l<31.5||l>43.5&&l<50.5){sp=.5;R=.42;alb=l>48.5?(l<49.5?vec3(.60,.125,.016):vec3(.27,.022,.015))/* the flare gun's orange, a hand flare's red paper (54c) */:l>47.5?vec3(.21,.205,.195):l>46.5?vec3(.205,.016,.012):l>44.5?vec3(.062,.027,.011):l>43.5?vec3(.50,.29,.075):l>30.5?vec3(.115,.052,.024):l>28.5?(l<29.5?vec3(.42,.38,.31):vec3(.20,.09,.045)):l<20.5?vec3(.16,.155,.15):l<21.5?vec3(.022,.018,.016):l<22.5?vec3(.02):l<23.5?vec3(.26,.2,.12):l<24.5?vec3(.018):l<25.5?vec3(.5,.5,.46):l<26.5?vec3(.05,.05,.055):vec3(.9,.8,.6);float n=texture(uNo,vU*.7+vP.xz*.3).r;if(l<20.5)alb=mix(alb,vec3(.14,.06,.03),smoothstep(.45,.6,n));if(l>20.5&&l<24.5){R=.9;sp=.04;}if(l>22.5&&l<23.5)alb*=uMs>0.?.74+.2*sin(vU.y*47.+vU.x*20.)/* (a bracket fungus: soft bands, not a target) */:.5+.5*sin(vU.y*60.+vU.x*20.);if(l>48.5){}else if(l>47.5){/* a blade (40d): its sides dull, scratched along and stained, its ground edge bright (vU.x) */float w=texture(uNo,vU.yy*vec2(.9,3.1)+vP.xz*.0).r,q=texture(uNo,vec2(vU.y*.37,vU.y*.21)+.2).g,g=step(.5,vU.x);alb=mix(alb*(.55+.6*w),vec3(.14,.062,.03),(1.-g*.75)*smoothstep(.56,.72,q)*.6);alb=mix(alb,vec3(.46,.455,.44),g*.8);R=mix(.46,.22,g);sp=mix(.35,.75,g);}else if(l>46.5){/* a tin box's paint, rubbed */R=.38;sp=.12;alb*=.72+.5*n;}else if(l>45.5){/* old army paint on steel (39k-helmet): dull, worn to the metal along the edge (vU.y near .8) and in scratches, a little rust in the worn places */float w=texture(uNo,vU*vec2(.55,.8)).r,q=texture(uNo,vU*vec2(2.6,3.4)+.3).g,k=smoothstep(.60,.74,w*.62+q*.42+.30*smoothstep(.55,.78,vU.y));alb=mix(vec3(.050,.054,.036)*(.7+.6*w),mix(vec3(.17,.165,.155),vec3(.13,.058,.026),smoothstep(.42,.6,q)),k);R=mix(.62,.40,k);sp=mix(.10,.42,k);}else if(l>44.5){/* oiled walnut: its grain runs along, darker where hands wore it */float w=texture(uNo,vec2(vU.x*1.7+vU.y*.12,vU.y*.17)).r,q=texture(uNo,vec2(vU.x*6.,vU.y*.5)).g;alb*=.45+1.0*smoothstep(.25,.75,w)*(.7+.6*q);R=.42;sp=.05;}else if(l>43.5){R=.24;sp=.8;alb*=.8+.4*n;}else if(l>28.5){R=.5;sp=.06;}if(l>48.5){/* scuffed and dirty in the corners */alb*=(.72+.5*n)*(.55+.45*ao);R=l<49.5?.42:.8;sp=l<49.5?.10:.03;}else if(l>30.5&&l<31.5){/* oiled walnut: dark lines along it, wavy, a worn sheen */float g=texture(uNo,vec2(vU.x*3.1,vU.y*.16)).r,g2=texture(uNo,vec2(vU.x*9.+g*.5,vU.y*.5)).g;alb*=.45+1.1*smoothstep(.28,.72,g)*(.65+.7*g2);R=.38;sp=.22;}if(l>25.5&&l<26.5){R=.28;sp=.9;}if(l>26.5&&l<28.){o=vec4(vec3(7.,4.6,2.1)*uFl,1.);
  #ifdef BAKE
  o1=vec4(0);
  #endif
@@ -91,6 +91,9 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
   alb=mix(vec3(dot(alb,vec3(.3,.5,.2)))*vec3(1.2,1.02,.8),alb,.3)*.8;winterWood(12.,false,vS,vP,gN,vA.y,alb,N,R,sp,ao);
 #endif
  }
+#ifndef BAKE
+ else if(l>50.5){/* the map of the area (36d): its front is the sheet, the back bare paper */vec3 c=vE.y>.5?vec3(.86,.80,.67)*(.90+.18*texture(uNo,vU*1.3).r):texture(uPap,vU).rgb;alb=c*c*.66;R=.93;sp=.02;}
+ #endif
  else if(l>42.5){/* old wallpaper (02e), vU in metres: faded stripes with a small flower, brown where water ran, torn off the plaster and the laths */
   vec2 q=vU;float n=texture(uNo,q*.31).r,n1=texture(uNo,q*vec2(1.7,1.1)+.3).r,n2_=texture(uNo,q*vec2(.62,.12)+.7).g;
   float st=smoothstep(.40,.46,abs(fract(q.x*4.2)-.5));vec2 c=vec2(q.x*4.2,q.y*3.1);c.y+=.5*mod(floor(c.x),2.);vec2 f=fract(c)-.5;float a=atan(f.y,f.x),fl=smoothstep(.02,-.02,length(f)-.13-.045*cos(a*5.));
@@ -156,7 +159,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
  #ifdef BAKE
  o=vec4(sqrt(alb*mix(.55,1.,ao)),1.);o1=vec4(normalize(vN)*.5+.5,1.);
  #else
- vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:0.,sp);
+ vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:l>50.5&&l<51.5?.7:0.,sp);if(l>50.5&&l<51.5)L_+=alb*max(uAmU*1.3,vec3(.125,.138,.162)*smoothstep(1.2,.7,distance(vP,uCam)));/* (paper: a light behind it comes through, and what little there is lies on all of it. Right before your own eyes it can always be read, dimly: eyes get used to a pale sheet) */
 #ifdef WINTER
  L_=snowSees(L_,snCov);
 #endif
@@ -435,7 +438,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
   if(L_.d){ts_=1;const u=abs(L_.d[1])>.95?[1,0,0]:[0,1,0];uTM=M4.mul(L_.q?M4.persp(34/L_.n,34/L_.n,max(1,L_.n-60),L_.n+34):M4.persp(.62,.62,.35,60),M4.look(L_.p,add(L_.p,L_.d),u));pass(uTM)}
   else for(let f=0;f<4;f++){const D=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]][f],o=[[0,0],[1,0],[0,1],[1,1]][f];gl.viewport(o[0]*H,o[1]*H,H,H);pass(M4.mul(M4.persp(1.03,2.4,.2,34),M4.look(L_.p,add(L_.p,D),[0,1,0])))}gl.disable(gl.POLYGON_OFFSET_FILL)}
  /* main */
- const LU={uNR:S.nearR||1.15,uCam:cam,uSunD:sunDir,uSunC:bk?env.lightC.map(v=>v*3):env.lightC,uKn:.45*env.ex*(WX.k||0),uMoC:env.lightC.map(v=>v*(bk?3:1)*WX.mv)/* the moon as it gets through the clouds where you are, for what does not ask per pixel */,uAmU:env.amU,uAmD:env.amD,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uTL:tl_,uTS:ts_,uSM:sunVP||uTM,uTM,uShT:T(SH.sun,3),uToT:T(SH.tor,4),uTime:S.time,uSunS:sunOn?1:0,...sbUniforms(bk),uMk:T(MASKTEX,8),uMW:MASK_W,uA:tA,uN:tN,uNo:tNo,uVP:VP,uFl:S.flick,...wxU()};
+ const LU={uNR:S.nearR||1.15,uCam:cam,uSunD:sunDir,uSunC:bk?env.lightC.map(v=>v*3):env.lightC,uKn:.45*env.ex*(WX.k||0),uMoC:env.lightC.map(v=>v*(bk?3:1)*WX.mv)/* the moon as it gets through the clouds where you are, for what does not ask per pixel */,uAmU:env.amU,uAmD:env.amD,uNL:S.L.n,uLP:S.L.p,uLC:S.L.c,uLD:S.L.d,uTL:tl_,uTS:ts_,uSM:sunVP||uTM,uTM,uShT:T(SH.sun,3),uToT:T(SH.tor,4),uTime:S.time,uSunS:sunOn?1:0,...sbUniforms(bk),uMk:T(MASKTEX,8),uPap:T(mapTex(),14),uMW:MASK_W,uA:tA,uN:tN,uNo:tNo,uVP:VP,uFl:S.flick,...wxU()};
  fenced('edge light',rimSkyLight,LU,S);/* 31e */
  if(SEA.n)fenced('tracks',trkDraw,cam);/* 20f */
  gl.bindFramebuffer(gl.FRAMEBUFFER,Q.ms?R.m:R.f);gl.viewport(0,0,R.w,R.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);

@@ -89,7 +89,7 @@ function winterStalks() {
 function snowCoat(m, th) { for (let i = 0; i < m.n; i++) { const o = i * 12, k = smooth(.35, .9, m.v[o + 4]); m.v[o + 1] += th * k * (.8 + .4 * n3(m.v[o] * 2.3, 3, m.v[o + 2] * 2.3)) } return m }
 /* a layer of snow over whatever of a mesh looks at the sky: roofs, table tops, planks, a car. The mesh is looked at from
    above in cells of `cell` metres; each piece of open surface gets a rounded sheet of snow up to `th` thick, thinner at its
-   edges, that breaks where the surface does. It goes into the same mesh (layer 51), so it costs no draw call. Nothing
+   edges, that breaks where the surface does. It goes into the same mesh (layer 52), so it costs no draw call. Nothing
    under a roof gets any: only what is topmost counts. ice: icicles where a sheet ends high above the ground */
 const snowCap = (m, ...o) => { const g = snowCapG(m, ...o); while (!g.next().done); return m };
 /* the same in small steps: it stops for breath at every yield (winTick) */
@@ -115,8 +115,8 @@ function* snowCapG(m, th, cell, ice) {
   for (let q = 0; q < W * D; q++) if (U[q]) { const i = q % W; E[q] = i > 0 && i < W - 1 && q >= W && q < W * D - W && join(q, q - 1) && join(q, q + 1) && join(q, q - W) && join(q, q + W) ? 9 : .5 }
   for (let k = 0; k < 3; k++) for (let q = W; q < W * D - W; q++) if (E[q] > .5) E[q] = min(E[q], 1 + min(E[q - 1], E[q + 1], E[q - W], E[q + W]));
   const id = new Int32Array(W * D).fill(-1), top = q => Y[q] + th * (E[q] < 1 ? .34 : 1 - .5 * (1 - min(1, (E[q] - .5) / 2.5)) ** 2) * (.75 + .5 * n3(X(q % W) * 1.4, 5, Z(q / W | 0) * 1.4) * .5 + .12);
-  const V = q => { if (id[q] >= 0) return id[q]; const y = top(q), hx = (join(q, q - 1) ? top(q - 1) : y - .02) - (join(q, q + 1) ? top(q + 1) : y - .02), hz = (join(q, q - W) ? top(q - W) : y - .02) - (join(q, q + W) ? top(q + W) : y - .02); return id[q] = m.vt([X(q % W), y, Z(q / W | 0)], norm([hx, 2 * cell, hz]), 0, 0, 1, 0, 51) };
-  let n = 0; const edge = (p, q, nx, nz) => { const a = V(p), b = V(q), k = m.n; for (const s of [p, q]) { const x = X(s % W), z = Z(s / W | 0); m.vt([x, top(s), z], [nx, .3, nz], 0, 0, .9, 0, 51); m.vt([x + nx * cell * .3, Y[s] - .012, z + nz * cell * .3], [nx, 0, nz], 0, 0, .7, 0, 51) } m.i.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); n++ };
+  const V = q => { if (id[q] >= 0) return id[q]; const y = top(q), hx = (join(q, q - 1) ? top(q - 1) : y - .02) - (join(q, q + 1) ? top(q + 1) : y - .02), hz = (join(q, q - W) ? top(q - W) : y - .02) - (join(q, q + W) ? top(q + W) : y - .02); return id[q] = m.vt([X(q % W), y, Z(q / W | 0)], norm([hx, 2 * cell, hz]), 0, 0, 1, 0, 52) };
+  let n = 0; const edge = (p, q, nx, nz) => { const a = V(p), b = V(q), k = m.n; for (const s of [p, q]) { const x = X(s % W), z = Z(s / W | 0); m.vt([x, top(s), z], [nx, .3, nz], 0, 0, .9, 0, 52); m.vt([x + nx * cell * .3, Y[s] - .012, z + nz * cell * .3], [nx, 0, nz], 0, 0, .7, 0, 52) } m.i.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); n++ };
   const r = rng(m.n + W);
   for (let j = 0; j < D - 1; j++) { if (j % 6 == 0) yield; for (let i = 0; i < W - 1; i++) {
     const a = j * W + i, b = a + 1, c = a + W, d = c + 1, ab = join(a, b), cd = join(c, d), ac = join(a, c), bd = join(b, d), full = ab && cd && ac && bd;
@@ -130,7 +130,7 @@ function* snowCapG(m, th, cell, ice) {
       edge(p, q, di, dj);
       if (!ice || Y[p] < 1.6 || r() > ice) continue; /* only at the eaves: nothing more of it farther out, no hole in the roof */ let o = p, q_ = 1; for (let k = 0; k < 7; k++) { o += di + dj * W; const c = o % W, d = o / W | 0; if (c < 1 || c > W - 2 || d < 1 || d > D - 2) break; if (Y[o] > Y[p] - 1.2) { q_ = 0; break } } if (!q_) continue;
       const u = r(), x = lerp(X(p % W), X(q % W), u) + di * cell * .45, z = lerp(Z(p / W | 0), Z(q / W | 0), u) + dj * cell * .45, y = lerp(Y[p], Y[q], u) - .015, l = .07 + .34 * r() ** 2.2, w = .008 + .03 * l;
-      m.tube([[x, y, z], [x + .003, y - l * .5, z], [x, y - l, z]], [w, w * .6, .001], 4, 52, {ur: 1});
+      m.tube([[x, y, z], [x + .003, y - l * .5, z], [x, y - l, z]], [w, w * .6, .001], 4, 53, {ur: 1});
     }
   } }
   return m;

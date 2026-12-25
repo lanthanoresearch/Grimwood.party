@@ -54,6 +54,7 @@ const CARRY={
  med:{name:'First-aid kit',mass:.5,spd:1,sta:1,noise:0},
  fkit:{name:'Fire kit',mass:.2,spd:1,sta:1,noise:0},
  decoy:{name:'Heat decoy',mass:.7,spd:1,sta:1,noise:0},
+ map:{name:'Map of the area',mass:.1,spd:1.12,sta:1,noise:0},
  nvg:{name:'Night vision goggles',mass:.6,spd:1,sta:1,noise:0},
  thg:{name:'Heat vision goggles',mass:.8,spd:1,sta:1,noise:0},
  helm:{name:'Helmet',mass:1.1,spd:.995,sta:.99,noise:0},
@@ -61,7 +62,7 @@ const CARRY={
 /* item kinds in the simulation that go by another name here */
 const CARRY_OF={flash:'flashlight'};
 /* the start-kit choice in the character screen (APN.st order) */
-const START_KIT=['torch','none','stick','rock','flashlight','revolver','shotgun','decoy','knife','bat','machete','bar','spear','fork','axe'];
+const START_KIT=['torch','none','stick','rock','flashlight','revolver','shotgun','decoy','knife','bat','machete','bar','spear','fork','axe','map'];
 const featOf=(ap,k)=>((ap||AP0)[k]??featMid(k))-featMid(k);
 /* ---------- the body: height, build and wits (docs/work/body-build.md, owner messages 105-106) ----------
    ap.h  height as the rig's scale; what counts everywhere is the TRUE height, tallOf(ap): 1 is 1.76 m (5'9"), and it

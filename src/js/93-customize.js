@@ -34,7 +34,7 @@ const LOOK_FALLBACK = [
   {k: 'pc', name: 'Trousers', group: 'legs', type: 'colour', opts: TROU, cam: 'feet'},
   {k: 'gl', name: 'Gloves', group: 'hands', type: 'gear', opts: APN.gl},
   {k: 'sh', name: 'Shoes', group: 'feet', type: 'gear', opts: APN.sh, list: [3, 0, 1, 2], cam: 'feet'},
-  {k: 'st', name: 'In your hands', group: 'held', type: 'gear', opts: APN.st, list: [1, 0, 4, 2, 3, 8, 9, 10, 11, 12, 13, 14], cam: 'hands'},
+  {k: 'st', name: 'In your hands', group: 'held', type: 'gear', opts: APN.st, list: [1, 0, 4, 15, 2, 3, 8, 9, 10, 11, 12, 13, 14], cam: 'hands'},
   {k: 'hp', name: 'Power items', group: 'held', type: 'gear', pow: 1, opts: APN.hp, cam: 'hands'},
   {k: 'so', name: 'On your belt', group: 'belt', type: 'gear', opts: APN.so, list: [0, 1, 3], cam: 'belt'},
   {k: 'bp', name: 'Power items', group: 'belt', type: 'gear', pow: 1, opts: APN.bp, cam: 'belt'},
@@ -373,6 +373,7 @@ const KIT_IC = {
   flashlight: '<path d="M9 3h6v4l-1.5 2.5V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V9.5L9 7zM9 7h6M12 13v2"/>',
   revolver: '<path d="M3 9h12l1-2h3v3l-2 1v1H9l-1 2-1 4H4l1-5H3zM9 12v2.5h2.5L12 12M17 8h4"/>',
   shotgun: '<path d="M2 11h15l2-1h3v2h-3l-1 1H9l-2 1-3 4H2l2-5H2z"/>',
+  map: '<path d="M3 6.5 9 4l6 2.5L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/><path d="M5.500 14.500c1.500-2 2.500.5 3.500-1.500M11 9l2.500 2.500M13.500 9 11 11.500"/>',
   decoy: '<path d="M12 3a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 12 3zM8.5 9h7l1 6h-1.6l-.4 6h-5l-.4-6H7.5zM12 21v1.5M9 22.5h6"/>',
 };
 /* feats: points added on top of the base, five at most in one thing */
