@@ -14,6 +14,7 @@ const NEWS = [
     'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
     'Every building has something in it now, on tables, shelves, beds and floors. Set to A lot, houses are full of things and there is more out in the forest.',
     'Heat goggles, an old helmet, gloves and boots, and a heat decoy: three legs and a tall column of foil you pull up yourself.',
+    'It matters where you hit. A shot in the head does far more, to people and to the monster. Legs and arms hardly take any life, but they bleed.',
     'While a gun is loaded, one trigger aims and the other one shoots. Only when it is empty do you throw it or hit with it.',
     'A rifle is carried across the body and no longer cuts through arms or legs.'
   ]},
