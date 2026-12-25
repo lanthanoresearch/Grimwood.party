@@ -40,7 +40,7 @@ float h1(int i,int k){return wxHs(i*7+k*131,i*3+k*17+5);}
    towards the light and little with the light behind you, and a trace of the sky. So without a light the drops themselves are
    nearly nothing; the haze (31-weather), the splashes, the rings and the wet ground say that it rains. A few near ones, many
    fine ones further off; what is close to your eye is out of focus: wide, soft and faint, never a line */
-const WXD_VS = () => `uniform mat4 uVP;uniform vec4 uRv/* velocity, streak seconds */,uRo/* how far they have come, pixel size at 1 m */;uniform vec3 uBx,uCv/* how the camera moves: run, and the rain comes at you */;uniform float uMd,uSt/* a storm */,uGr/* 1: through goggles, where drops are grains */;uniform vec4 uWd,uCo/* the map of the tree tops: its middle, 1 / its width */,uPd[3]/* wet people near you: the head, how wet */;uniform sampler2D uCn;out vec2 vU;out vec3 vC;out float vA,vD;flat out float vSh,vHw/* four drops in one piece: how wide each is, in quarters of it */;
+const WXD_VS = () => `uniform mat4 uVP;uniform vec4 uRv/* velocity, streak seconds */,uRo/* how far they have come, pixel size at 1 m */;uniform vec3 uBx,uCv/* how the camera moves: run, and the rain comes at you */;uniform float uMd,uSt/* a storm */,uGr/* .5..1: through goggles (kept long: dim streaks, never bright grains like snow) */;uniform vec4 uWd,uCo/* the map of the tree tops: its middle, 1 / its width */,uPd[3]/* wet people near you: the head, how wet */;uniform sampler2D uCn;out vec2 vU;out vec3 vC;out float vA,vD;flat out float vSh,vHw/* four drops in one piece: how wide each is, in quarters of it */;
 uniform float uTime;${wxGLSL()}${WXD_LIGHT}
 /* how much of the rain comes down at a spot. A storm: curtains that cross the woods with the gusts (31b wxGust); rain: thinner and thicker drifts */
 float front(vec2 p){float s=dot(p,vec2(-uWd.y,uWd.x)),w=uWd.w,a=sin(dot(p,uWd.xy)*.05-w*1.29+sin(s*.034+w*.32)*1.6),b=.5+.5*sin(w*.21+1.)*sin(w*.108);return smoothstep(-.5,.9,a)*min(1.,.45+b);}
@@ -58,7 +58,7 @@ void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Pos
   vec3 C=uCam+F*B*.4;P=vec3(h1(i,1),h1(i,2),h1(i,3))*B+uRo.xyz*vec3(1.,fall,1.);vec3 r=mod(P-C+B*.5,B)-B*.5;P=C+r;v=uRv.xyz*vec3(1.,fall,1.);
   k=smoothstep(.5,.36,max(max(abs(r.x)/B.x,abs(r.z)/B.z),abs(r.y)/B.y));}
  if(k<=0.)return;
- vec3 b=P-(v-uCv)*uRv.w*(sh?9.:mix(1.,.3,uGr)*(four?2.2:1.)),m=mix(P,b,q.y);
+ vec3 b=P-(v-uCv)*uRv.w*(sh?9.:mix(1.,.45,uGr)*(four?2.2:1.)),m=mix(P,b,q.y);
  /* most of them are beside the picture: done with those before anything else is worked out */
  vec4 mc=uVP*vec4(mix(P,b,.5),1.);float ml=length(P-b)*2.5+.3;if(mc.w<-ml||abs(mc.x)>abs(mc.w)+ml||abs(mc.y)>abs(mc.w)+ml)return;
  float d=length(m-uCam),px=uRo.w*d,w=sh?.16+.22*h:max(rad+.006*max(0.,1.-d/6.),px*.5);
@@ -69,7 +69,7 @@ void main(){int i=gl_InstanceID;vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);gl_Pos
    float n=wxN(P.xz*.12-uWd.xy*uTime*.5+P.y*.05);if(h1(i,9)>mix(.35+.95*n,.2+.85*fr,uSt)*mix(.2,1.,op))vA=0.;}
  }else vA*=min(1.,rad/w);
  if(vA<.002||wxRoof(P,uMd>.5?0.:.32)>.5||wxRoof(b,uMd>.5?0.:.32)>.5)return;
- /* now and then a drop is turned just so and glints */float gt=sh?1.:.8+3.*pow(h1(i,11),8.)*smoothstep(2.,6.,d);
+ /* now and then a drop is turned just so and glints */float gt=sh?1.:uGr>.5?.35:.8+3.*pow(h1(i,11),8.)*smoothstep(2.,6.,d);/* through goggles a drop is a dim streak, not a bright glint */
  vC=airLight(m,.3*gt,3.4,sh?1.3:.95);vC=mix(vC,vec3(dot(vC,vec3(.3,.5,.2))),.2);vC/=1.+3.2*max(vC.r,vC.b);/* right by a flame a drop glints, it does not blaze */
  vec3 s=normalize(cross(v-uCv,m-uCam)+1e-5);vSh=sh?1.+h*37.:four?-1.-h*37.:0.;if(four&&!sh){float W=max(.11,w*6.7);vHw=w/(W*.5);w=W;}gl_Position=uVP*vec4(m+s*vU.x*w,1.);vD=gl_Position.w;}`;
 const WXD_FS = `in vec2 vU;in vec3 vC;in float vA,vD;flat in float vSh,vHw;uniform sampler2D uD;uniform vec2 uRes,uNF;uniform float uK;out vec4 o;
@@ -204,7 +204,7 @@ function wxDraw(S, R, VP, LU) {
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
   if (r >= .015 || drip >= .05) {
     const P = WXD.p || (WXD.p = prog(WXD_VS(), WXD_FS)); gl.useProgram(P.p); setU(P, LU); setU(P, U); const X = WXD.X || (WXD.X = {uCv: cv, uCo: WXC.o, uCn: T(WXC.tex, 5), uPd: WXP.d, uGr: 0}); X.uGr = S.post.nv ? 1 : 0; setU(P, X); gl.bindVertexArray(emptyVAO);
-    if (r >= .015) { const u = WXD_U.rain; u.uRv = WXD.v; u.uSt = st; u.uK = lerp(.82, .8, st) * (1 - .6 * (S.post.sense || 0))/* cold drops hardly show in the creature's red sight */; wxFill(u.uRo, WXD.o, px); setU(P, u);
+    if (r >= .015) { const u = WXD_U.rain; u.uRv = WXD.v; u.uSt = st; u.uK = lerp(.82, .8, st) * (1 - .6 * (S.post.sense || 0)) * (S.post.nv ? .3 : 1)/* cold drops hardly show in the creature's red sight; in night vision they stay dim, long streaks: water, not snow */; wxFill(u.uRo, WXD.o, px); setU(P, u);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, (low ? 2000 : hi ? 15000 : 9500)/* (three in four are out of the picture and cost next to nothing) */ * min(1, .12 + r) * lerp(.55, 1, WXD.open) | 0); ST.dc++ }
     if (drip >= .05) { const u = WXD_U.drip; u.uRo[1] = WXD.o[1] * .8; u.uRo[3] = px; u.uSt = drip; setU(P, u); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, low ? 96 : 480); ST.dc++ }
   }

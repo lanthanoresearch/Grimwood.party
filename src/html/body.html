@@ -99,11 +99,14 @@
    <div class="codecard" id="codeRow"><div><p class="dim" id="codeL">Friends join with this code</p><div id="code"></div></div><div class="cbt"><button class="sm" id="bCopy">Copy</button><button class="sm ico" id="bShareG" aria-label="Share a link to this game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div></div>
    <!-- only while the monster is drawn at random: everyone's wish counts in the draw -->
    <div class="f" id="roleRow"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
+   <!-- each player picks their loadout here, before the host starts the night -->
+   <div class="f" id="loadRow" hidden><span>Loadout</span><div class="seg" id="sLoad" role="group" aria-label="Loadout"></div></div>
    <div id="pbox"><div class="phead"><h3 id="pcount">People here</h3><button class="sm ico inv" id="bInv" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Invite<span class="ix"> friends</span></span></button></div><ul id="plist"></ul></div>
    <p class="dim" id="lnote"></p>
    <!-- the night as it is set up now, in one picture (94g-setup-art) -->
    <div class="tonite" id="tonite"></div>
    <div id="sideBt"></div>
+   <button class="big" id="bStage" hidden>Create lobby</button>
    <button class="big" id="bGo">Start the night</button>
   </div>
   <!-- the main options; everything else is under Advanced options (#adv) -->
@@ -124,6 +127,8 @@
     <div class="f" id="mapRow"><div class="seg maps" id="sMap" role="group" aria-label="Map"><button data-v="0">Deep Forest</button><button data-v="1">Woodland</button><button data-v="2">Meadows</button><button data-v="3">Mixed</button><button data-v="4">Farmland</button></div></div>
     <p class="mapd" id="mapD"></p>
     <div class="f" id="seaRow"><span>Season</span><div class="seg" id="sSea" role="group" aria-label="Season"><button data-v="0">Summer</button><button data-v="1">Winter</button></div></div>
+    <div class="f"><span>Weather</span><div class="seg" id="sWx"><button data-v="0">Changing</button><button data-v="1">Clear</button><button data-v="2">Rain</button><button data-v="3">Storm</button><button data-v="4">Fog</button><button data-v="5">Snow</button><button data-v="6">Blizzard</button></div></div>
+    <p class="fhint" id="wxD"></p>
     <!-- one amount for everything, or Custom: each its own, in a pop-up (94i-own-amounts), remembered while another one is chosen -->
     <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x">Custom</button></div><div class="mixr" id="mixRow" hidden><span id="mixS"></span><button class="sm" id="bMix" aria-haspopup="dialog" aria-label="Edit your own amounts">Edit</button></div></div>
    </section>
@@ -152,6 +157,7 @@
  </div>
 </div></section>
 
+<div id="cd" hidden aria-live="assertive"></div>
 <div id="hud" hidden><canvas id="map" width="392" height="392" hidden></canvas><div id="mst" hidden><div class="mb"><i id="mhp"></i></div><div><span>Life</span><b id="mh"></b></div><div class="mb s"><i id="mlp"></i></div><div><span id="mn"></span></div><div><span id="mt"></span></div></div><div id="msg"></div><div id="pr"><span id="prt"></span><div id="use" hidden><i></i></div></div><div id="tip" hidden></div><div id="rot" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Better with your phone sideways</div></div>
 <div id="touch" hidden><div id="stk" hidden><i></i></div></div><button class="ic" id="pz" hidden aria-label="Menu"></button>
 <button class="skip" id="bSkip" hidden>Skip</button>
@@ -179,8 +185,6 @@
    <section class="osec" id="advNight"><h3>The night</h3>
     <div class="f" id="gnRow"><span>Name of the game</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Name of the game" autocomplete="off" spellcheck="false"></div>
     <div class="f"><span>How dark the night is</span><div class="seg" id="sDark"><button data-v="0">Moonlit</button><button data-v="1">Dark</button><button data-v="2">Very dark</button><button data-v="3">Pitch black</button></div></div>
-    <div class="f"><span>Weather</span><div class="seg" id="sWx"><button data-v="0">Changing</button><button data-v="1">Clear</button><button data-v="2">Rain</button><button data-v="3">Storm</button><button data-v="4">Fog</button><button data-v="5">Snow</button><button data-v="6">Blizzard</button></div></div>
-    <p class="fhint" id="wxD"></p>
     <div class="f" id="compRow"><span>Bots</span><div class="seg" id="sComp"><button data-v="0">Clueless</button><button data-v="1">Decent</button><button data-v="2">Capable</button></div></div>
    </section>
    <!-- how much of everything: a row for each amount (94-play-flow, 39c-amounts) -->

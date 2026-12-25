@@ -137,7 +137,7 @@ function giveStartKit(e, opt) {
   /* some AI people carry a fire kit of their own (54d) */ if (!so && e.ai && !e.human && hsh(e.id, SEED & 1023, 61) < .2) e.pk.fkit = MKF.kit;
   flareKit(e, o);   // 54c
   /* one basic thing for everybody, when the host says so (39e startRule) */
-  if (rule == START_TORCH) e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 0};
+  if (rule == START_TORCH) e.lt = {id, k: 'torch', fuel: TORCH_T, lit: typeof winterOn == 'function' && winterOn() ? 1 : 0};
   else if (rule == START_FLASH) e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
   else if (rule == START_FLARE) { e.pk.fg = FLG.n; e.fh = {id: id + 1, k: 'flaregun'}; }
   if (A.bo == 3 || k == 'decoy') e.hip.push({id: 46000 + e.id, k: 'decoy'});

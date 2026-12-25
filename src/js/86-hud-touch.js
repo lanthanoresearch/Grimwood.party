@@ -35,7 +35,7 @@ function lockFail(){if(G.phase=='play'&&!paused&&!TOUCH&&!uiBlocked()&&document.
    killed. Tests about the lock put their own requestPointerLock on the canvas.) */
 function lockPtr(){if(TOUCH||uiBlocked()||navigator.webdriver&&!Object.hasOwn(canvas,'requestPointerLock'))return;try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(lockFail)}catch(e){lockFail()}}
 document.addEventListener('pointerlockerror',lockFail);
-/* d: with what ('kb' the mouse, 'pad', 'touch', 'keys'): each has its own speed (81c) */function look(dx,dy,s,d){if(G.phase!='play'||paused)return;const[u,v]=lookBy(d,CAMV.ai>.5).map(q=>q*mgTurn(G.me))/* the belt gun is heavy to turn (40b) */;IN.yaw=wrapA(IN.yaw-dx*s*u);IN.pitch=clamp(IN.pitch-dy*s*v,-1.25,1.25)}
+/* d: with what ('kb' the mouse, 'pad', 'touch', 'keys'): each has its own speed (81c) */function look(dx,dy,s,d){if(G.phase!='play'||paused)return;if(typeof BLT!='undefined'&&BLT.open){beltPoint(dx,dy);return}const[u,v]=lookBy(d,CAMV.ai>.5).map(q=>q*mgTurn(G.me))/* the belt gun is heavy to turn (40b) */;IN.yaw=wrapA(IN.yaw-dx*s*u);IN.pitch=clamp(IN.pitch-dy*s*v,-1.25,1.25)}
 let drag=false;addEventListener('mousemove',e=>{if(document.pointerLockElement==canvas)look(e.movementX,e.movementY,.0021,'kb');else if(drag)look(e.movementX,e.movementY,.005,'kb')});
 $('c').addEventListener('mousedown',e=>{if(!playing()||paused||TOUCH)return;audioInit();const L_=document.pointerLockElement==canvas;if(!L_){lockPtr();drag=true}if(e.button)e.preventDefault();bindTok('kb','M'+e.button,1)});
 addEventListener('mouseup',()=>{drag=false});addEventListener('contextmenu',e=>e.preventDefault());

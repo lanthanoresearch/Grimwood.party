@@ -72,7 +72,8 @@ const visible = f => !f.when || f.when(ME.ap);
 /* ---------- open and close ---------- */
 function openCust(tab) {
   if (G.phase != 'menu') return;
-  audioInit();
+  audioInit(); ensureCabUI();
+  if (!lookDirty()) { ME.name = ME.savedName || ME.name; } $('nm').value = ME.name;
   if (tab && TAB_CAM[tab]) CUST.tab = tab;
   CUST.last = null;
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
@@ -81,25 +82,108 @@ function openCust(tab) {
   showAp(); custUI(); $('cbody').scrollTop = 0; statsReset(); statsUI(); qbOffer();
   if (DEV == 'pad' || DEV == 'kb') setTimeout(() => { const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }, 50);
 }
-function closeCust() {
+/* ---------- loadouts and Save (owner: person and loadout are separate; edits are a draft until Save) ---------- */
+function ensureCabUI() {
+  if ($('bCSave')) return;
+  const h = document.querySelector('#cust .chead');
+  const sv = el('button', 'sm save', 'Save'); sv.id = 'bCSave'; sv.type = 'button'; sv.onclick = saveDraft;
+  h.insertBefore(sv, $('bMore'));
+  const bar = el('div', 'lobar'); bar.id = 'loBar';
+  bar.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 12px 4px';
+  $('ctabs').parentElement.insertBefore(bar, $('ctabs'));
+}
+function updateSaveBtn() {
+  const b = $('bCSave'); if (!b) return; const d = lookDirty();
+  b.disabled = !d; b.classList.toggle('on', d); b.setAttribute('aria-label', d ? 'Save changes' : 'No unsaved changes');
+}
+function buildLoadouts() {
+  ensureCabUI(); const bar = $('loBar'); if (!bar) return; bar.textContent = '';
+  const lab = el('span', null, 'Loadout'); lab.style.cssText = 'font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7';
+  bar.append(lab);
+  for (const l of ME.loadouts) {
+    const b = el('button', 'sm', l.name || 'Loadout'); b.type = 'button'; b.dataset.lo = l.id;
+    b.setAttribute('aria-pressed', l.id == ME.cur ? 'true' : 'false');
+    b.style.cssText = 'padding:4px 9px;max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' + (l.id == ME.cur ? ';outline:2px solid currentColor' : '');
+    b.onclick = () => pickLoadout(l.id); bar.append(b);
+  }
+  if (ME.loadouts.length < 4) {
+    const add = el('button', 'sm', '+ New'); add.id = 'loNew'; add.type = 'button'; add.style.padding = '4px 9px';
+    add.title = 'Add a loadout (up to 4)'; add.setAttribute('aria-label', 'New loadout'); add.onclick = newLoadout; bar.append(add);
+  }
+  const nm = el('input'); nm.id = 'loName'; nm.type = 'text'; nm.maxLength = NAME_MAX; nm.placeholder = 'Loadout name';
+  nm.setAttribute('aria-label', 'Loadout name'); nm.autocomplete = 'off'; nm.spellcheck = false;
+  nm.style.cssText = 'width:9em;min-width:0;padding:4px 8px;height:auto';
+  const cur = ME.loadouts.find(l => l.id == ME.cur); nm.value = cur ? cur.name : '';
+  nm.oninput = () => {
+    const l = ME.loadouts.find(x => x.id == ME.cur); if (!l) return;
+    l.name = nm.value.slice(0, NAME_MAX);
+    const b = bar.querySelector('button[data-lo="' + l.id + '"]'); if (b) b.textContent = l.name || 'Loadout';
+    updateSaveBtn();
+  };
+  nm.onchange = () => { const l = ME.loadouts.find(x => x.id == ME.cur); if (l && !l.name.trim()) l.name = 'Loadout'; buildLoadouts(); updateSaveBtn() };
+  nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); nm.blur() } if (e.key == 'Escape') { e.preventDefault(); const l = ME.loadouts.find(x => x.id == ME.cur); nm.value = l ? l.name : ''; nm.blur() } };
+  bar.append(nm); updateSaveBtn();
+}
+function refreshDraftView() {
+  CUST.mine = null; CUST.want = null; CUST.undo = []; CUST.last = null; CUST.page = null;
+  $('nm').value = ME.name; showAp(1); custUI(); statsUI(); updateSaveBtn();
+}
+function draftGate(fn) {
+  if (!lookDirty()) { fn(); return }
+  dlgOpen({ title: 'Unsaved changes', text: 'Your person or loadout has changes that are not saved yet.',
+    buttons: [['Cancel', 'txt'], ['Discard', 'txt', () => { lookRestore(); refreshDraftView(); fn(); }], ['Save', 'big', () => { saveDraft(); fn(); }]] });
+}
+function pickLoadout(id) {
+  if (id == ME.cur) return;
+  draftGate(() => { if (!loadoutUse(id)) return; refreshDraftView(); });
+}
+function newLoadout() {
+  if (ME.loadouts.length >= 4) { toast('You can have up to 4 loadouts.'); return }
+  draftGate(() => {
+    const sp = splitAp(ME.saved || ME.ap), src = ME.loadouts.find(l => l.id == ME.cur);
+    const base = src ? src.ap : {};
+    let n = ME.loadouts.length + 1; const used = new Set(ME.loadouts.map(l => l.id)); let id;
+    do { id = 'l' + n++; } while (used.has(id));
+    ME.loadouts.push({ id, name: 'Loadout ' + (ME.loadouts.length + 1), ap: JSON.parse(JSON.stringify(base)) });
+    ME.cur = id; ME.ap = joinAp(sp.p, base); CUST.mine = null; refreshDraftView();
+    toast('New loadout added. Press Save to keep it.');
+  });
+}
+function saveDraft() {
+  const l = ME.loadouts.find(x => x.id == ME.cur); if (l && !String(l.name || '').trim()) l.name = 'Loadout';
+  ME.name = limitText(ME.name || '', NAME_MAX);
+  if (CUST && CUST.want) store.set('apw', CUST.want);
+  lookSave(); $('nm').value = ME.name; buildLoadouts(); if (!$('cust').hidden) showAp(); toast('Saved');
+}
+function closeCustNow() {
   MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false); qbFirstOff();
   CUST.last = null; $('cust').hidden = true; showAp();
   $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
   ME.name = limitText($('nm').value, NAME_MAX); $('nm').value = ME.name; saveAll();
   if (DEV != 'touch') $('bCust').focus();
 }
+function closeCust() {
+  if (lookDirty()) {
+    dlgOpen({ title: 'Save your changes?', text: 'Your person or loadout changes are not saved yet. Save them before you leave?',
+      buttons: [['Cancel', 'txt'], ['Discard', 'txt', () => { lookRestore(); refreshDraftView(); closeCustNow(); }], ['Save', 'big', () => { saveDraft(); closeCustNow(); }]] });
+    return;
+  }
+  closeCustNow();
+}
 $('bCust').onclick = () => openCust(); $('bHot').onclick = () => openCust(); $('bCDone').onclick = closeCust;
-$('nm').oninput = () => { const v = $('nm').value, l = limitText(v, NAME_MAX); if (Array.from(v).length > NAME_MAX) $('nm').value = Array.from(v).slice(0, NAME_MAX).join(''); ME.name = l; saveAll() };
+$('nm').oninput = () => { const v = $('nm').value, l = limitText(v, NAME_MAX); if (Array.from(v).length > NAME_MAX) $('nm').value = Array.from(v).slice(0, NAME_MAX).join(''); ME.name = l; updateSaveBtn() };
 $('nm').onblur = () => { $('nm').value = ME.name };
 $('nm').onkeydown = e => { if (e.key == 'Enter') $('nm').blur() };
 $('nm').onfocus = () => { MENU.view = 'face' };
 
 /* called when the look changes from outside (account login, settings closed) */
 function menuSync() {
+  if (!lookDirty()) lookAdopt();
   wantFeats();   // a look from outside: its own feats, not the ones chosen for the last one
   if ($('nm').value != ME.name && document.activeElement != $('nm')) $('nm').value = ME.name;
   CUST.last = null; showAp(1);
-  if (!$('cust').hidden) { custUI(); statsUI() }
+  if (!$('cust').hidden) { $('nm').value = ME.name; custUI(); statsUI() }
+  if ($('bCSave')) { buildLoadouts(); updateSaveBtn() }
   qbSync();
 }
 
@@ -158,7 +242,7 @@ function wantFeats() {
   return CUST.want;
 }
 /* a look made on this page, with the feats chosen for it */
-function ownAp(ap, want) { ME.ap = cleanAp(ap); CUST.want = want; CUST.mine = ME.ap; store.set('apw', want); saveAll() }
+function ownAp(ap, want) { ME.ap = cleanAp(ap); CUST.want = want; CUST.mine = ME.ap; updateSaveBtn() }
 function setAp(next, keys) {
   const old = ME.ap, was = {...old, want: {...wantFeats()}};
   next = {...next};
@@ -212,8 +296,8 @@ function custAsk(k) {
   custMore(false);
   const t = tabName();
   const Q = {
-    rand: bodyTab() ? ['Randomize your body?', 'A new height, build and wits. Your looks, clothes and points stay. You can undo it.', 'Randomize', custRand] : ['Randomize your ' + t + '?', 'Everything under ' + t + ' gets a new random pick. You can undo it.', 'Randomize', custRand],
-    reset: ['Reset your ' + t + '?', 'Everything under ' + t + ' goes back to the start. You can undo it.', 'Reset', custReset],
+    rand: bodyTab() ? ['Randomize your body?', 'This replaces your saved height, build and wits with new ones. Your looks, clothes and points stay. You can undo it. Nothing is saved until you press Save.', 'Randomize', custRand] : ['Randomize your ' + t + '?', 'This replaces everything under ' + t + ' in this loadout with a new random pick. You can undo it. Nothing is saved until you press Save.', 'Randomize', custRand],
+    reset: ['Reset your ' + t + '?', 'This replaces everything under ' + t + ' in this loadout with the starting choice. You can undo it. Nothing is saved until you press Save.', 'Reset', custReset],
   }[k];
   if (!Q) return;
   /* only ever on a yes: if the question cannot be shown, nothing changes */
@@ -222,7 +306,7 @@ function custAsk(k) {
 $('bUndo').onclick = () => { custUndo(); $('bUndo').disabled = !CUST.undo.length; if (!CUST.undo.length) custMore(false) };
 $('bReset').onclick = () => custAsk('reset');
 $('bRand').onclick = () => custAsk('rand');
-$('bDice').onclick = () => qbOpen();   // Quick build: whole people (93d)
+$('bDice').onclick = () => { custMore(false); dlgOpen({ title: 'Open Quick build?', text: 'Quick build can replace your saved person and loadout when you press Save. Your current person is kept until then.', buttons: [['Cancel', 'txt'], ['Open', 'big', () => qbOpen()]] }) };   // Quick build: whole people (93d)
 $('bMore').onclick = e => { e.stopPropagation(); custMore() };
 addEventListener('pointerdown', e => { if (CUST.more && !e.target.closest('#cMore,#bMore')) custMore(false) }, true);
 
@@ -232,6 +316,7 @@ addEventListener('pointerdown', e => { if (CUST.more && !e.target.closest('#cMor
 
 /* ---------- building the panel ---------- */
 function custUI() {
+  buildLoadouts();
   /* the same page as already shown: new values in the same controls, nothing rebuilt */
   if (CUST.page == CUST.tab && $('cbody').childElementCount) { custHead(); custValues(); return }
   UPD.length = 0;
@@ -259,7 +344,7 @@ function custGo(v) {
 }
 function custHead() {
   $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
-  $('bUndo').disabled = !CUST.undo.length;
+  $('bUndo').disabled = !CUST.undo.length; updateSaveBtn();
 }
 /* more below: the list fades at its foot until you reach its end (nothing changes its place, and only while it scrolls) */
 function custMoreBelow() { const c = $('cbody'); c.parentElement.classList.toggle('below', c.scrollHeight - c.clientHeight - c.scrollTop > 6) }

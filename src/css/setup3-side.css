@@ -202,3 +202,11 @@
  #advMon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:26px}#advMon>h3,#advMon>.tog{grid-column:1/-1}
  #advMon:has(#hardRow[hidden])>#toughRow{grid-column:1/-1}
 }
+
+/* loadouts in the lobby (94-play-flow) and the 5-second start countdown */
+#lobby #loadRow{margin-top:4px}
+#lobby #sLoad{flex-wrap:wrap;gap:4px}
+#lobby #sLoad button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lobby .pld{font-size:11px;opacity:.72;margin-left:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cd{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.35),rgba(0,0,0,.65));font:800 min(30vw,210px)/1 system-ui,sans-serif;color:#f4efe2;text-shadow:0 4px 24px rgba(0,0,0,.8)}
+#cd[hidden]{display:none}

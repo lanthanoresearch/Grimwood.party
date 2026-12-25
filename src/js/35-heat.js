@@ -51,10 +51,10 @@ vec3 monSight(vec3 c,vec2 u){
  vec2 h2=(2.*texture(uM,u).rg+texture(uM,u+hp*vec2(.9,.9)).rg+texture(uM,u+hp*vec2(-.9,.9)).rg+texture(uM,u+hp*vec2(.9,-.9)).rg+texture(uM,u+hp*vec2(-.9,-.9)).rg)/6.;
  float h=h2.x,hz=h2.y;
  float b=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 d=vec2(cos(a),sin(a));b+=texture(uM,u+d*hp*2.5).r+.55*texture(uM,u+d*hp*6.).r+.3*texture(uM,u+d*hp*12.).r;}b/=14.8;
- float hk=smoothstep(.02,.1,h);
+ float hk=smoothstep(.015,.065,h);
  /* warm things over the cold world, orange through yellow to white, keeping a little of their shape's shading */
- T=mix(T,.47+.53*h+(det-.5)*.07*(1.-h),hk);
- T=mix(T,max(T,.34+.2*b),smoothstep(.03,.3,b)*.6*(1.-hk));/* a warm haze round a body */
+ T=mix(T,.54+.46*h+(det-.5)*.08*(1.-h),hk);
+ T=mix(T,max(T,.42+.22*b),smoothstep(.02,.26,b)*.68*(1.-hk));/* a warm haze round a body */
  T=mix(T,max(T,.3+.22*hz),smoothstep(.0,.35,hz)*(1.-hk));/* hot air round a fire */
  /* bright lights burn out to white (the lights themselves, not what they light), with a flare round them that
     spreads wide while it is dazzled */
@@ -87,13 +87,13 @@ void main(){
  float h;
  if(uKind==2)h=.5+.08*head;/* the creature: warm-blooded, not as hot as a person */
  else if(uKind==1){int Mk=int(vM.x*255.+.5);/* hats, masks, scarves: warm through; outfits (14b-outfit) hold heat in by kind */
-  h=Mk<16?.42:Mk==26?.44:Mk==29?.5:Mk==31?.36:Mk==32?.4:Mk==21?(gl_FrontFacing?.1:.05):Mk==19?.28:Mk==17?.3:Mk==18?.3:Mk==20?.4:.36;}
+  h=Mk<16?.56:Mk==26?.58:Mk==29?.6:Mk==31?.5:Mk==32?.54:Mk==21?(gl_FrontFacing?.12:.06):Mk==19?.46:Mk==17?.42:Mk==18?.42:Mk==20?.52:.55;}
  else{const float FU=${HUMF.toFixed(4)};float fJ=vA.x*FU,fP=vA.y*FU,fB=vA.z*FU,fS=vA.w*FU,fBe=vB.x*FU,fC=vB.z*FU;int M=int(vM.x*255.+.5);
   h=1.;/* bare skin */
-  if(M==1)h=1.;else if(M>1)h=.6;
-  else if(fB>0.)h=.22;else if(fJ>0.)h=.74;else if(fP>0.)h=.5;else if(fC>0.)h=.5;else if(fS>0.)h=.68;else if(fBe>0.)h=.8;
-  h*=1.-.3*leg*(1.-head);/* blood keeps the core warm; legs and feet run cooler */
-  h*=mix(.93,1.03,head);}
+  if(M==1)h=1.;else if(M>1)h=.72;
+  else if(fB>0.)h=.42;else if(fJ>0.)h=.82;else if(fP>0.)h=.64;else if(fC>0.)h=.66;else if(fS>0.)h=.78;else if(fBe>0.)h=.86;
+  h*=1.-.18*leg*(1.-head);/* blood keeps the core warm; legs and feet run cooler */
+  h*=mix(.96,1.03,head);}
  vec3 N=normalize(vN),V=normalize(uCam-vP);h*=.78+.22*abs(dot(N,V));/* grazing surfaces read a little cooler */
  o=vec4(h*zone*uHeat.w,0.,0.,1.);}`;
 
@@ -124,7 +124,25 @@ function heatCover(e) {
   return 1 - .5 * senseCover(e.pos || e.p, ht);
 }
 /* warm spots: where someone sat, lay or fell (cools in about a minute) */
-const HEATS = {spots: [], t: 0, blood: new WeakMap()};
+const HEATS = {spots: [], feet: [], fs: new Map(), t: 0, blood: new WeakMap()};
+/* bare feet leave warm prints for about half a minute (see heatFootStep) */
+function heatFootStep(dt) {
+  if (!(dt > 0) || G.phase != 'play' && G.phase != 'over') return;
+  for (const e of G.ents) {
+    if (e.mon || e === G.me || !alive(e) || e.out || e.away || !e.rig || !e.rig.w || e.climb || e.tree || e.state == 'seat' || e.state == 'crawl' || e.state == 'down' || e.state == 'held') continue;
+    if (!(e.ap && e.ap.bf)) continue;/* bare feet only: boots shut the heat in */
+    const R = e.rig, W = R.w; let S = HEATS.fs.get(e.id); if (!S || S.r !== R) HEATS.fs.set(e.id, S = {r: R, on: [0, 0]});
+    for (let i = 0; i < 2; i++) {
+      const F = R.ft && R.ft[i], on = F && F.s < 0 && !F.air && e.ground !== false && !e.air, c = i ? 'R' : 'L', a = W['an' + c], b = W['ba' + c];
+      if (on && !S.on[i] && a && b && hypot(a[0] - e.pos[0], a[2] - e.pos[2]) < 2.5) {
+        const x = lerp(a[0], b[0], .5), z = lerp(a[2], b[2], .5), y = terrainH(x, z);
+        if (e.pos[1] - y < .6 && abs(x) < WORLD_R - 2 && abs(z) < WORLD_R - 2 && HEATS.feet.length < 160) HEATS.feet.push({x, y, z, yaw: atan2(b[0] - a[0], b[2] - a[2]), t: T0});
+      }
+      S.on[i] = on ? 1 : 0;
+    }
+  }
+  HEATS.feet = HEATS.feet.filter(f => T0 - f.t < 28);
+}
 function heatSpotsTick() {
   if (T0 - HEATS.t < .5) return; HEATS.t = T0;
   for (const e of G.ents) {
@@ -160,6 +178,10 @@ function heatSprites(S, push) {
   }
   fenced('wild heat', wilHeat, glow, cam); fenced('wild heat', wilSmallHeat, glow);   // wild animals (34c)
   for (const s of HEATS.spots) glow(add(s.p, [0, .05, 0]), .6, .34 * exp(-(T0 - s.t) / 25), .4);
+  /* bare feet: a short trail of warm prints, cooling over half a minute */
+  for (const f of HEATS.feet) { const a = T0 - f.t; if (a > 28) continue; const h = .52 * exp(-a / 16), sy = sin(f.yaw), cy = cos(f.yaw);
+    glow([f.x - sy * .045, f.y + .035, f.z - cy * .045], .075, h, .5);
+    glow([f.x + sy * .085, f.y + .035, f.z + cy * .085], .10, h * .92, .5); }
   /* heat decoys (39i): set off, a tall warmth standing there, at any distance; folded, a small warm lump */
   for (const it of G.items) {
     if (it.k != 'decoy') continue; const h = decoyHeat(it); if (h < .02) continue;
@@ -172,11 +194,11 @@ function heatSprites(S, push) {
      few pixels at least. Close up only the bodies themselves are drawn (heatPass). */
   for (const e of G.ents) {
     if (e === G.me || !alive(e) || !e.rig || !e.rig.w) continue;
-    const W = e.rig.w, c = W.che || add(e.pos, [0, 1.2, 0]), d = dist(c, cam); if (d < 16) continue;
-    const hv = heatVec(e), k = smooth(16, 30, d) * hv[3] * heatCover(e), low = e.state == 'crawl' || e.state == 'down' || e.prone, px = max(1, d / 34);/* never under a few pixels */
+    const W = e.rig.w, c = W.che || add(e.pos, [0, 1.2, 0]), d = dist(c, cam); if (d < 9) continue;
+    const hv = heatVec(e), k = smooth(9, 20, d) * hv[3] * heatCover(e), low = e.state == 'crawl' || e.state == 'down' || e.prone, px = max(1, d / 34);/* never under a few pixels */
     const mid = W.pel ? mix3(W.pel, c, .4) : add(e.pos, [0, .95, 0]), hd = W.hea || add(e.pos, [0, 1.6, 0]);
-    glow(mid, (low ? .75 : .42) * px, .62 * k * hv[1], low ? .45 : 2.3);
-    glow(hd, .2 * px, .8 * k * hv[0]);
+    glow(mid, (low ? .82 : .55) * px, 1.08 * k * hv[1], low ? .45 : 2.3);
+    glow(hd, .26 * px, 1.28 * k * hv[0]);
   }
 }
 /* a heat decoy that is up, as a warm body: its own parts, each as hot as that part of a clothed person (the head like a

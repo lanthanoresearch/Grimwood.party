@@ -39,18 +39,18 @@ function tlPlace(o) {
   /* the thumb that walks; and the middle, where the dot is */
   const wx = o.fixed ? max(W * .34, L + 158) : up ? W * .36 : W * .4;
   T.push([0, H * (up ? .6 : .34), wx, H]); T.push([W / 2 - 30, H / 2 - 30, W / 2 + 30, H / 2 + 30]);
-  const main = ['use', 'act', 'jump', 'run', 'crouch', ...(mon ? ['sight', 'throw'] : ['torch']), 'more', 'gog', 'mview', 'flare', 'sback', 'throw', 'drop', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'hflare', 'mkfire'];
+  const main = ['use', 'act', 'jump', 'run', 'crouch', ...(mon ? ['sight', 'throw'] : ['torch']), 'more', 'gog', 'mview', 'flare', 'sback', 'throw', 'drop', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'mkfire'];
   const own = o.ids.filter(i => o.pos[i]), ids = [...main.filter(i => own.includes(i)), ...main.filter((i, k) => o.ids.includes(i) && !own.includes(i) && main.indexOf(i) == k)];
   /* last: a small screen with nearly every button on. Their own sizes and "near enough" do not count any more, and the
      thumb that walks has a little less room, so that every button is there */
   for (let k = 1; ; k *= .94) {
-    const s = S0 * k, R = {}, last = k <= .45, D = last ? T.map((t, i) => i == 2 ? [0, H * .5, W * .28, H] : t) : [...T]; let bad = 0;
+    const s = S0 * k, R = {}, last = k <= .45, D = last ? T.slice(0, 2) : [...T]; let bad = 0;
     for (const id of ids) {
       const p = o.pos[id] || TBL[id], z = max(TL_MIN, 66 * TBL[id][2] * s * (!last && (o.pos[id] || [])[2] || 1)), x = W - Rr - p[0] * s - z, y = H - sb - p[1] * s - z, mine = own.includes(id);
       /* the torch button has its little scale on the right */
       const e = id == 'torch' ? 11 : 0;
       /* a button of the player's own may stand anywhere that is free, on the walking side too */
-      const r = tlFree(z + e, z, x, y, mine ? D.filter((t, i) => i != 2 && i != 3 || i >= T.length) : D, B, TL_GAP, mine ? null : (a, b) => (a < W * .45 ? (W * .45 - a) * .6 : 0) + (b < H * .34 && up ? 60 : 0));
+      const r = tlFree(z + e, z, x, y, last ? D : mine ? D.filter((t, i) => i != 2 && i != 3 || i >= T.length) : D, B, TL_GAP, last ? null : mine ? null : (a, b) => (a < W * .45 ? (W * .45 - a) * .6 : 0) + (b < H * .34 && up ? 60 : 0));
       if (!r || !last && !mine && id != 'more' && main.indexOf(id) < 5 && hypot(r[0] - x, r[1] - y) > 110) { bad = 1; break }
       if (o.swap && e) { r[0] += 0 } R[id] = r; D.push(r);
     }
