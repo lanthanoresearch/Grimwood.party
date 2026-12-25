@@ -120,6 +120,8 @@ ok(await A.E(`(()=>{const e=G.ents.find(e=>e.id==${bid});return e.own==${JSON.st
 
 /* ---- 4. dead: leaves, joins again ---- */
 log('--- 4: dead, leaves, joins again');
+/* (in Last man standing one of two people dying ends the night, the other has won: not here) */
+await A.E(`lastN=()=>0;0`);
 await A.E(`killH(G.ents.find(e=>e.id==${bid}),'claw')`);
 await B.until(`!!G.me&&!alive(G.me)`, 'B sees itself dead');
 await sleep(1500);

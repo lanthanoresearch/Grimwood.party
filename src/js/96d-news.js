@@ -6,6 +6,23 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24zo', date: '2026-12-24', title: 'Seen again', items: [
+    'The public game never keeps you dead: in every mode you are back after a few seconds, for as long as it goes on. You can come in almost until the end.',
+    'Two people who join at the same moment no longer share one body, where one of them moved the other.',
+    'Whoever left the public game can go straight back in.',
+    'On the monster\'s radar, circles that overlap are one shape with one outline. Somebody running inside it does not show until they come out.',
+    'The chat box is empty again as soon as you send or close it.',
+    'Nobody sits on a bench the wrong way round any more, or sits down through its backrest. Benches by a trail face the trail.',
+    'What is on your belt and your back is no longer written in the corner of the screen. Settings can bring it back: Show what is on your belt.',
+    'The circle that shows where a shotgun scatters is there only while you aim.',
+    'The monster no longer leaps aside the moment you aim or shoot at it. It can still run.',
+    'Water moves the way water does: small waves and rings round whoever walks or swims in it, instead of deep holes and waves taller than a house.',
+    'Playing with others, nobody turns invisible any more when they carry a gun on their back.',
+    'You no longer lie down by yourself after a jump or when the next night starts.',
+    'Coming back after you died, you no longer walk off by yourself, and a worn controller stick does not walk you.',
+    'Nobody freezes to death any more. The cold comes back with a real winter.',
+    'The map at the end of the night shows the ground again instead of black.'
+  ]},
   {id: '2026-12-24za', date: '2026-12-24', title: 'Down on the floor', items: [
     'Beside a teammate it now simply says Follow or Unfollow. On a phone the button lights up, and you can touch the word too. On a controller or keyboard you hold the button.',
     'If they carry a light you want, a short press asks for it.',

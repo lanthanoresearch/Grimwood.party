@@ -173,7 +173,7 @@ function waterFx(dt) {
         wSplash(P[0], L, P[2], clamp(vy * .05 * mk * big, .04, .5), vx * .4, vz * .4); F.cd[n] = .2;
       } else if (abs(P[1] - L) < (n >= 6 ? .4 : .22) * mk && vh > .2) {
         /* moving through the surface: a wake */
-        wDisturb(P[0], P[2], min(1, vh * .1 * mk * big), .16 * mk * big);
+        wDisturb(P[0], P[2], min(1, vh * .1 * mk * big), .16 * mk * big, 1);
       }
     }
     /* footfalls in the water: a step you can hear, a ring where it lands */
@@ -189,7 +189,7 @@ function waterFx(dt) {
       F.ft[i] = s;
     }
     /* swimming: the bow wave at the chest */
-    if (e.wsw && W.che) wDisturb(W.che[0], W.che[2], min(1, .12 + sp * .25), .4 * mk);
+    if (e.wsw && W.che) wDisturb(W.che[0], W.che[2], min(1, .12 + sp * .25), .4 * mk, 1);
     /* under: bubbles from the mouth; up again: a gasp */
     const un = e.under || 0;
     if (un > .5 && e.state != 'dead' && W.hea) {
