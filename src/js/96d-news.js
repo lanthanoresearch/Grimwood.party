@@ -14,7 +14,7 @@ const NEWS = [
     'The host no longer chooses whether you get your gun or not. Only "No guns" is a rule; otherwise you start with what you picked.',
     'The host can also give everybody one basic thing instead: a torch, a flashlight, a flare gun, or nothing.',
     'The end of the night is dark like the rest of the game now. Only the map has the old paper look.',
-    'Winter: fire keeps you warm, running and jumping warm you up, and standing still is what makes you cold.',
+    'Winter: fire keeps you warm, running and jumping warm you up, and standing still is what makes you cold. A torch you start with is already lit.',
     'Freezing shows frost coming in at the edges of your sight, not blood. Cold and small hurts like a twisted ankle no longer put red in your view.',
     'People who freeze sink down quietly: no wound, no blood, no scream. Someone getting cold shivers instead of crying out.'
   ]},
