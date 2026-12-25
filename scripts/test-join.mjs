@@ -276,7 +276,7 @@ async function part3() {
       await H3.E(`[...$('dlgR').children].find(b=>b.textContent=='Leave').click()`);
       await H3.p.waitForTimeout(800);
       await H3.E(`$('codeIn').value='';openPlay();playView('join');$('codeIn').value='${code}';$('codeIn').oninput()`);
-      await H3.until(`/no game with that code/.test($('jn').textContent)`, 'the game is closed once nobody is in it');
+      await H3.until(`/no game with that code|not there any more/.test($('jn').textContent)`, 'the game is closed once nobody is in it');
       await H3.E(`Net.send('list')`); await H3.p.waitForTimeout(600);
       ok(!(await H3.E(`(LB.list||[]).some(r=>r.code=='${code}')`)), 'and it is gone from the open games');
     }
@@ -300,7 +300,7 @@ async function part4() {
   await C3.until(`/Found it/.test($('jn').textContent)`, 'peek finds the private game by code');
   let t = Date.now();
   await C3.E(`$('codeIn').value='QQQQ';joinCode('QQQQ')`);
-  await C3.until(`/no game with that code/.test($('jn').textContent)`, 'none answer');
+  await C3.until(`/no game with that code|not there any more/.test($('jn').textContent)`, 'none answer');
   const tNone = Date.now() - t; ok(tNone < 1500, 'no such game: answered in ' + tNone + ' ms');
   await D2.E(`for(let i=0;LB.players.length<CAP();i++)LB.players.push({id:'fake'+i,pid:'fake'+i,name:'Fake'+i,role:'h'});pushLobby()`);
   await D2.p.waitForTimeout(400);

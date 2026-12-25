@@ -137,16 +137,17 @@ function wsimStep(cam, time) {
   ambientRings(cam, time);
   while (WW.acc >= dt && n < 3) {
     WW.acc -= dt; n++;
-    /* the sources queued since the last step (the first step of a frame takes them all) */
+    /* the sources queued since the last step: blows once, in the first step of a frame; bodies in every one of them */
     let ns = 0;
-    if (n == 1) { for (let i = 0; i < WDQ.length && ns < 48; i += 4, ns++) WW.src.set([WDQ[i], WDQ[i + 1], WDQ[i + 2], WDQ[i + 3]], ns * 4); WDQ.length = 0 }
+    for (let i = 0; i < WDQ.length && ns < 48; i += 4) if (n == 1 || WDQ[i + 3] < 0) { WW.src.set([WDQ[i], WDQ[i + 1], WDQ[i + 2], WDQ[i + 3]], ns * 4); ns++ }
     gl.bindFramebuffer(gl.FRAMEBUFFER, WW.fB);
     const pk = WW.K0, pl = WW.L0; WW.K0 = K0; WW.L0 = L0;
     fsq(PR.wsim, { uS: T(WW.sA, 9), uE: T(WW.t1, 10), uO: [K0, L0], uPO: [pk, pl], uM: M, uDs: ds, uEW: WW.N * WW.dx, uDt: dt, uT: time, uSrc: WW.src, uNS: ns });
     { const t = WW.sA; WW.sA = WW.sB; WW.sB = t; const f = WW.fA; WW.fA = WW.fB; WW.fB = f }
   }
   if (WW.acc > dt * 3) WW.acc = 0;
-  WDQ.length = 0;
+  /* (a frame too short for a step: its blows wait for the next, its bodies are told again then) */
+  if (n) WDQ.length = 0; else for (let i = WDQ.length - 4; i >= 0; i -= 4) if (WDQ[i + 3] < 0) WDQ.splice(i, 4);
 }
 /* life on calm water at night: now and then a fish rises or an insect lands */
 function ambientRings(cam, time) {
