@@ -53,6 +53,9 @@ export const peakOf = ch => { let m = 0; for (const c of ch) for (const v of c) 
 const RIG = `(()=>{
   const SR=48000,real=window.AudioContext;
   vTick0=vTick;vTick=()=>{};
+  /* the browser reads its model of a head when the first sound is placed with it and forgets it with the last: an offline
+     rendering stops for good over that. So one is always there */
+  const hc=new OfflineAudioContext(2,128,SR);window.__head=[hc,hc.createPanner()];window.__head[1].panningModel='HRTF';window.__head[1].connect(hc.destination);
   /* a connection that is always up and carries nothing */
   window.RTCPeerConnection=class{constructor(){this.connectionState='connected';this.signalingState='stable'}addTransceiver(){return{sender:{replaceTrack:async()=>{}}}}close(){}getStats(){return Promise.resolve(new Map())}setConfiguration(){}createOffer(){return new Promise(()=>{})}addTrack(){}addIceCandidate(){return Promise.resolve()}};
   /* o: {dur, sc: what the weather is forced to, torch, steps, snd: [[t, name, pos|null, vol, opts]], voices: [{db, d, f0, seed, vol, from}], vol, set: code run first,
@@ -79,7 +82,7 @@ const RIG = `(()=>{
     const ear=[0,1.6,0],me={id:1,own:'aa',pos:[0,0,0],state:'ok'},ents=[me,...V.map((v,i)=>({id:2+i,own:v.id,pos:[0,0,0],state:'ok'}))];
     WXN.force=o.sc?{w:.42,r:0,f:0,s:0,calm:0,shut:0,wet:0,hush:0,fl:0,...o.sc}:null;
     const oc=vOcc,op=vPlace;vPlace=()=>o.place||'forest';let nt=o.trees;canopyAt=()=>.6;vOcc=(a,b)=>({walls:o.walls||0,hill:o.hill||0,trees:nt!=null?nt:Math.min(10,Math.round(dist(a,b)/9))});
-    const st=o.st||.1,n=Math.floor(dur/st),Q=[...(o.snd||[])];let T=0,vt=0;const pump=i=>{
+    let at=-1;const st=o.st||.1,n=Math.floor(dur/st),N0=n,Q=[...(o.snd||[])];let T=0,vt=0;const pump=i=>{
       T=c.currentTime;
       if(!o.quiet){G.phase='menu';G.me=null;G.ents=[];WXN.now.ph=T*.66;if(o.sc)WXN.force.ph=T*(.5+o.sc.w||.42);audioTick(st,{ear,fwd:[0,0,-1],time:T,torch:o.torch||0,dread:o.dread||0,live:o.live!==false,mons:null})}
       else{AU.ear=ear;const l=c.listener;l.positionY.value=1.6;if(o.loops)loops()}
@@ -87,8 +90,9 @@ const RIG = `(()=>{
       if(o.tick)(0,window.__E)('(T=>{'+o.tick+'})('+T+')');
       if((V.length||o.bus)&&T>=vt){vt=T+.049;G.setup={};G.phase='play';G.winner=null;G.me=me;G.ents=ents;V.forEach((v,k)=>{const d=v.at?v.at[Math.min(v.at.length-1,Math.floor(T/v.each))]:v.d,a=v.a??.4;ents[k+1].pos=[Math.sin(a)*d,0,-Math.cos(a)*d];if(o.volOf)0});for(const P of VC.peers.values())P.stalls=vLag.stalls;out=sv;vTick0();out=sg}
     };
-    for(let i=0;i<n;i++)c.suspend0(Math.ceil(i*st*SR/128)*128/SR).then(async()=>{try{pump(i)}catch(e){window.__err=e.message+' '+(e.stack||'').slice(0,300)}if(o.wait&&i%15==0)await new Promise(r=>setTimeout(r,o.wait));c.resume0()});
-    const B=await c.startRendering();vOcc=oc;vPlace=op;WXN.force=null;G.setup=null;G.phase='menu';G.me=null;G.ents=[];window.AudioContext=real;AU.ctx=null;
+    for(let i=0;i<n;i++)c.suspend0(Math.ceil(i*st*SR/128)*128/SR).then(async()=>{at=i;try{pump(i)}catch(e){window.__err=e.message+' '+(e.stack||'').slice(0,300)}if(o.wait&&i%15==0)await new Promise(r=>setTimeout(r,o.wait));c.resume0()});
+    const live=Object.getOwnPropertyDescriptor(BaseAudioContext.prototype,'state').get,clock=Object.getOwnPropertyDescriptor(BaseAudioContext.prototype,'currentTime').get;
+    const B=await new Promise((yes,no)=>{let was=-1,n=0;const w=setInterval(()=>{if(at!=was){was=at;n=0}else if(++n>40){clearInterval(w);yes({stuck:'step '+at+' of '+N0+', '+live.call(c)+' at '+clock.call(c)})}},1000);c.startRendering().then(b=>{clearInterval(w);yes(b)},e=>{clearInterval(w);no(e)})});vOcc=oc;vPlace=op;WXN.force=null;G.setup=null;G.phase='menu';G.me=null;G.ents=[];window.AudioContext=real;AU.ctx=null;if(B.stuck)return B;
     const ch=[0,1,2,3].map(i=>B.getChannelData(i)),g=ch.slice(0,2),v=ch.slice(2),R={err:window.__err||''};window.__err='';
     window.__last={g,v,sp:V.map(q=>q.sp)};
     const kg=kFilter(g,SR),kv=kFilter(v,SR),W=V.length?V[0].sp.words:[[0,dur]],P=V.length?V[0].sp.pauses:[[0,dur]],s0=o.from??2,cut=L=>L.filter(q=>q[0]>=s0);
@@ -119,6 +123,8 @@ export async function soundPage(dir = ROOT, {init = '', log = () => {}} = {}) {
   await p.evaluate(`for(const [n,f] of Object.entries({${[speech, kFilter, loudIn].map(f => f.name + ':' + f).join(',')},peakOf:${peakOf}}))window[n]=f;0`);
   const E = s => p.evaluate(s => window.__E(s), s);
   await E(`(async()=>{const q=await(await fetch('/bank')).arrayBuffer(),n=new Uint32Array(q,0,1)[0];let at=4+n;for(const[k,l]of JSON.parse(new TextDecoder().decode(new Uint8Array(q,4,n)))){(AU.raw[k]=AU.raw[k]||[]).push(new Float32Array(q,at,l));at+=l*4}AU.done=1})()`);
-  await E(`window.vTick0=0;${RIG}`); log('ready');
-  return {p, E, errs, run: o => p.evaluate(o => window.__snd(o), o), close: () => b.close()};
+  await E(`window.vTick0=0;${RIG}`); await p.waitForTimeout(1500); log('ready');
+  /* (and should a rendering stop all the same: again, from the start) */
+  const run = async o => { for (let k = 0; ; k++) { const r = await p.evaluate(o => window.__snd(o), o); if (!r.stuck) return r; console.log('      rendering stopped: ' + r.stuck); if (k == 3) throw new Error('it never finishes') } };
+  return {p, E, errs, run, close: () => b.close()};
 }

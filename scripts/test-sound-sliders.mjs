@@ -8,7 +8,7 @@ let bad = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); 
   const by = readdirSync(join(ROOT, 'src/js')).flatMap(f => { const s = readFileSync(join(ROOT, 'src/js', f), 'utf8'); return [...s.matchAll(/connect\((AU\.m|AU\.rv)\)/g)].filter(() => f != '60-audio.js').map(() => f) });
   ok(!by.length, 'nothing goes round the mixer ' + by.join(' '));
 }
-const scene = {dur: 5, from: .5, sc: {w: .86, r: .6, wet: 1}, torch: 1.6, dread: .6, snd: [[1, 'step', [1.5, 0, -1.5], 1, {s: 'earth'}], [1.6, 'roar', [9, 0, -5], 1, {}], [2.4, 'thunder', [30, 9, 9], 1, {}], [3, 'owl', [14, 3, 2], 1, {}], [3.4, 'shot', null, 1, {mine: 1}]]};
+const scene = {dur: 3.2, from: .5, sc: {w: .86, r: .6, wet: 1}, torch: 1.6, dread: .6, snd: [[.6, 'step', [1.5, 0, -1.5], 1, {s: 'earth'}], [1, 'roar', [9, 0, -5], 1, {}], [1.6, 'thunder', [30, 9, 9], 1, {}], [2, 'owl', [14, 3, 2], 1, {}], [2.4, 'shot', null, 1, {mine: 1}]]};
 const S = await soundPage(ROOT, {init: `try{localStorage.setItem('gw_set',JSON.stringify({vol:.7,vc:{vol:1.7}}));localStorage.setItem('gw_ppl',JSON.stringify({a:{vol:1.9,n:'A',mv:1},b:{vol:.4}}))}catch(e){}`}), E = S.E;
 const old = await E(`JSON.stringify([S.vol,vcs('vol'),PPL.m.a.vol??null,PPL.m.a.mv,PPL.m.b.vol,S.volSfx,S.volAmb,S.volMusic,S.mix])`);
 ok(old == '[0.7,1,null,1,0.4,1,1,1,1]', 'settings from before: voices turned up start at normal once, the rest stays ' + old);
@@ -41,7 +41,7 @@ if (process.argv[2]) {
 }
 /* the page itself */
 await S.p.setViewportSize({width: 390, height: 844});
-const ui = JSON.parse(await E(`(()=>{MIX.all[3](1);setTab='sound';openSet();drawSet();const I=[...document.querySelectorAll('#pane .vl input')];const R={n:I.map(i=>i.getAttribute('aria-label')+' '+i.value+'/'+i.max),h:Math.min(...I.map(i=>i.getBoundingClientRect().height)),w:Math.min(...I.map(i=>i.getBoundingClientRect().width))};
+const ui = JSON.parse(await E(`(()=>{for(const k in MIX)MIX[k][3](1);setTab='sound';openSet();drawSet();const I=[...document.querySelectorAll('#pane .vl input')];const R={n:I.map(i=>i.getAttribute('aria-label')+' '+i.value+'/'+i.max),h:Math.min(...I.map(i=>i.getBoundingClientRect().height)),w:Math.min(...I.map(i=>i.getBoundingClientRect().width))};
   I.forEach((i,k)=>{i.value=k==1?2:.25;i.dispatchEvent(new Event('input'));i.dispatchEvent(new Event('change'))});R.set=[S.vol,vcs('vol'),S.volSfx,S.volAmb,S.volMusic].map(x=>+x.toFixed(3));R.gain=[AU.vg.sfx.gain.value,AU.vg.amb.gain.value,AU.vg.mus.gain.value];
   [...document.querySelectorAll('#pane button')].find(b=>/100%/.test(b.textContent)).click();R.back=[S.vol,vcs('vol'),S.volSfx,S.volAmb,S.volMusic];R.txt=[...document.querySelectorAll('#pane .vl b')].map(b=>b.textContent);return JSON.stringify(R)})()`));
 ok(ui.n.join() == 'Everything 1/1.5,Voices 1/2,Game sounds 1/1.5,The woods 1/1.5,Music 1/1.5', 'the five sliders: ' + ui.n.join(', '));
