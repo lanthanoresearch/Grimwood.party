@@ -141,6 +141,7 @@ function aimPoint(e) {
   if (t && t.ammo > 0) {/* a gun: where the shot lands; the shotgun counts anything within .95 m of it */
     const sg = k == 'shotgun', o = add(e.pos, [0, crawl ? .4 : eyeY(e, 1.45), 0]), r = aimRay(o, aimFrom(e, o), GUN_R[k], e, sg ? .95 : .4);
     const bad = TWO[k] && (arms(e) < 2 || !!e.lt); r.ring = k == 'lmg' ? (MG.spread + MG.hot * (e.mgH || 0)) * r.t : sg ? .95 + (bad ? .13 * r.t : 0) : bad ? .13 * r.t : 0;
+    if (!e.aim) r.ring = 0;   // (the circle of where it may go only while aiming: owner msg 308)
     /* (something beside you is in the way of the gun but not of your eyes) */
     r.far = !r.who && dist(r.p, U.p) > 1; r.lean = r.far && r.t < dist(o, U.p) - 1; return r;
   }

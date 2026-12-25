@@ -14,7 +14,7 @@ const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Clo
 const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
 /* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
    was kept with everyone's settings: the new name turns it on for them too */
-const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,heads:'close',hear:false,units:'imp',bright:1,input:'auto',full:true,ori:'auto'/* which way up in a game: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},grp:{on:false,ids:[]}/* calm buttons behind one (86c) */,keys:{...KEYS0},/* 81-binds, 80b-jobs */kb:{},pb:{},sep:{},vib:1,torch:'side',vc:{}};
+const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,kitw:false/* what is on the belt and the back, in words in a corner (owner msg 308) */,heads:'close',hear:false,units:'imp',bright:1,input:'auto',full:true,ori:'auto'/* which way up in a game: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},grp:{on:false,ids:[]}/* calm buttons behind one (86c) */,keys:{...KEYS0},/* 81-binds, 80b-jobs */kb:{},pb:{},sep:{},vib:1,torch:'side',vc:{}};
 /* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
    see, how the camera turns) belongs to the device it was set on (owner msg 149) */
 const SET_ACC=['tut','less','units','kbl','keys','ply','kb','pb','sep','fp','torch','calm','hear','heads'];
@@ -79,6 +79,7 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   segCtl('View',[[false,'Third person'],[true,'First person']],!!S.fp,sv(v=>S.fp=v),'Third person shows your whole body. First person sees through your eyes. Change it in a night with the view button.'),
   segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()}),'Heights and distances: 5\'10" and 300 ft, or 1.78 m and 90 m.'),
   togCtl('Show what you can pick up',S.pick,sv(v=>S.pick=v),'Shows when you can pick up, climb or use something.'),
+  togCtl('Show what is on your belt',S.kitw,sv(v=>S.kitw=v),'In words in a corner: what you carry on your belt and your back. Off, you look down at yourself.'),
   segCtl('Torch position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null}),'How high you carry a torch. T, the mouse wheel or the D-pad change it in a night.'),
   btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'))}
  if(setTab=='graphics'){const o=gfxCur(),pr=gfxPre();
