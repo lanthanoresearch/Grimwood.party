@@ -96,6 +96,8 @@ function* mapDraw() {
   for (const _ of inkSheetGen(I.getContext('2d'), MAP_V, u)) yield; c.drawImage(I, 0, 0); I.width = I.height = 1; MAPT.u = u;
 }
 function mapTick() {
+  /* behind your own open map you see no names, and nothing to pick up is offered over the drawing (main.css) */
+  const up_ = !!G.me && G.phase == 'play' && mapUp(G.me) && (G.me.rig && G.me.rig.mpK || 0) > .5, B_ = document.body.classList; if (MAPT.cls !== up_) { MAPT.cls = up_; B_.toggle('mapup', up_) }
   if (MAPT.wc !== null && MAPT.wc != mapKey() && !MAPT.it) { gl.deleteTexture(MAPT.tex); MAPT.tex = MAPT.cv = MAPT.top = MAPT.wc = null }
   if (MAPT.it && MAPT.for != mapKey()) { MAPT.it = MAPT.cv = null }
   const me = G.me; if (!me || G.phase != 'play' && G.phase != 'cut') return;

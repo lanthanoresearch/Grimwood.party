@@ -65,6 +65,8 @@ input[type=range]{width:100%;accent-color:var(--em);height:32px;touch-action:non
 /* ---------- the little HUD there is ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 6px #000,0 0 2px #000}
 #dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(240,235,225,.6)}
+/* your own map is open (36d): nothing lies over the drawing */
+body.mapup :is(#pr,#atp,#nah){visibility:hidden}
 #pr{position:absolute;left:0;right:0;bottom:21%;text-align:center;font-size:var(--fs-m)}#pr b{font-weight:600;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:3px;padding:1px 7px;margin-right:8px}.tc #pr{bottom:30%;font-size:var(--fs-s);opacity:.9;padding:0 24%}
 #use{width:120px;height:2px;margin:10px auto 0;background:rgba(255,255,255,.2)}#use i{display:block;height:100%;background:var(--ink)}
 #bars{position:absolute;left:50%;bottom:calc(22px + var(--sb));width:min(210px,44vw);transform:translateX(-50%);display:grid;gap:7px}#bars div{height:3px;background:rgba(0,0,0,.55);opacity:0;transition:opacity .5s}#bars i{display:block;height:100%}#en i{background:#d9d2c2}
