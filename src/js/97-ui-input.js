@@ -29,7 +29,7 @@ addEventListener('keydown', e => {
   const t = e.target;
   if (t && (t.tagName == 'INPUT' && t.type != 'button' || t.isContentEditable)) return;
   if (t && t.closest && t.closest('[data-arrows]')) return;   // a control that uses the arrows itself (a tab list, a portrait to turn)
-  const top = NAV_ROOTS.map($).find(x => x && !x.hidden);
+  const top = NAV_ROOTS.map($).find(x => x && !x.hidden) || (!$('play').hidden && !$('pRole').hidden ? $('pRole') : null);   // (the public game's question, 94f)
   if (!top) return;
   /* the dialog is always the one on top; otherwise only the screen that is showing */
   if (typeof DLG != 'undefined' && DLG.on && top.id != 'dlg') return;

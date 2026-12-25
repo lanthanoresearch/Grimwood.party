@@ -250,7 +250,7 @@ function lvClient() {
   const me = G.me; LV.fr = performance.now();
   /* (once, and only the way they face: taking it over again every frame, height and all, walked the view up into the black
      sky and left it there, owner messages 200, 209) */
-  if (I && me && me.away) { if (!LV.took) { LV.took = 1; IN.yaw = I.yaw = me.look } lvClient() } else LV.took = 0;
+  if (I && me && (me.away || me.sub)) { if (!LV.took) { LV.took = 1; IN.yaw = I.yaw = me.look } lvClient() } else LV.took = 0;
   return n0(dt, I);
 } }
 
@@ -373,5 +373,6 @@ function lvCred(R) {
     const mp = R.opt && R.opt.map;
     L.push({k: k.replace('-', ''), d: {n: 1, s: lived(p) && R.w != 'away' && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1}});
   }
+  L.push(...roleCred(R));   // (those who gave a monster back, 94f)
   if (L.length) Net.send('cred', {L});
 }

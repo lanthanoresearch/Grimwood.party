@@ -236,7 +236,7 @@ const pubPeople = () => pubRooms().reduce((n, r) => n + r.socks.size, 0);
    the rest out from the number; with nobody in it they go by the clock, and there is nothing to say) */
 function pubGoing() {
   const r = pubRooms().filter(r => r.meta.pn >= 0).sort((a, b) => !!a.meta.full - !!b.meta.full || b.socks.size - a.socks.size || a.at - b.at)[0];
-  return r ? {n: r.meta.pn, left: Math.max(0, Math.round(r.meta.left - (Date.now() - r.meta.at) / 1e3)), shut: r.meta.shut} : undefined;
+  return r ? {n: r.meta.pn, left: Math.max(0, Math.round(r.meta.left - (Date.now() - r.meta.at) / 1e3)), shut: r.meta.shut, mo: r.meta.mo, po: r.meta.po} : undefined;
 }
 function pubAsk(ws, m) {
   const P = pubRooms().filter(r => !r.socks.has(ws) && (!r.meta.full || isBack(r, ws, m)) && r.socks.size < Math.min(ROOM_MAX, r.meta.cap || GAME_MAX) && !banned(r, ws, {})).sort((a, b) => b.socks.size - a.socks.size || a.at - b.at);
@@ -302,7 +302,7 @@ const wss = new WebSocketServer({server, path: '/ws', maxPayload: MAX_MSG, perMe
 function send(ws, o) { if (ws.readyState === 1) ws.send(typeof o === 'string' ? o : JSON.stringify(o)); }
 const isCode = c => typeof c === 'string' && c.length >= 3 && c.length <= 40 && /^[A-Za-z0-9_-]+$/.test(c);
 // relayed messages that only the host sends: from anyone else they are dropped
-const HOST_ONLY = new Set(['s', 'go', 'ok', 'resume', 'add', 'hold', 'hello', 'taken', 'bk', 'rest']);
+const HOST_ONLY = new Set(['s', 'go', 'ok', 'resume', 'add', 'hold', 'hello', 'taken', 'bk', 'mp', 'rest']);
 const no = (ws, code, why) => send(ws, {t: 'no', from: 'server', to: ws.id, code, why});
 wss.on('connection', (ws, req) => {
   // behind Caddy every socket comes from 127.0.0.1: the real address is in X-Forwarded-For (only trusted from there)
@@ -440,7 +440,7 @@ wss.on('connection', (ws, req) => {
       const hp = P.find(p => p && p.id === ws.id) || P[0];
       r.meta = {open: !!c.open, name: c.name, host: (hp && hp.name) || 'Someone', hfc: SOC.fcOf(ws), n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: c.mon == null || !(+c.mon >= 0) ? 1 : Math.min(3, Math.round(+c.mon)) /* 0: a game without a monster */, len: +c.len || 0, map: +c.map || 0, ph, late: c.late === false ? 0 : 1, pub: c.pub ? 1 : 0,
         full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
-        mode: typeof c.mode == 'string' && /^\w{1,12}$/.test(c.mode) ? c.mode : undefined, last: +c.last || undefined, goals: +c.goals || undefined, flares: +c.flares || undefined, pn: c.pub && +c.pn >= 0 ? Math.floor(+c.pn) : undefined, left: Math.max(0, Math.min(3600, +c.left || 0)), shut: c.shut ? 1 : undefined, at: Date.now(),   // (what is played, and that mode's own choice)
+        mode: typeof c.mode == 'string' && /^\w{1,12}$/.test(c.mode) ? c.mode : undefined, last: +c.last || undefined, goals: +c.goals || undefined, flares: +c.flares || undefined, pn: c.pub && +c.pn >= 0 ? Math.floor(+c.pn) : undefined, left: Math.max(0, Math.min(3600, +c.left || 0)), shut: c.shut ? 1 : undefined, mo: c.pub && +c.mo >= 0 ? Math.min(3, Math.floor(+c.mo)) : undefined, po: c.pub && +c.po >= 0 ? Math.min(GAME_MAX, Math.floor(+c.po)) : undefined /* the public game: monsters and people an AI plays, free to be taken over */, at: Date.now(),   // (what is played, and that mode's own choice)
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};
       // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back.
       // '-' in front: who that person was before they left the game for good (they have nobody to come back to)

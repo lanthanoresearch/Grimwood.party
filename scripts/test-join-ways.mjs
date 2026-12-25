@@ -89,9 +89,9 @@ try {
   }
   if (want('public')) {
     await home(A); await home(B); await sleep(500);
-    await A.E(`$('bPlay').click();$('cPub').click()`); await A.until(`G.phase=='play'`, 'the public game, opened by the first', 120000); await clean(A, 'public, first in'); ok(!/lobby/.test(await A.E(`__seen.join()`)), 'and no setup screen either');
+    await A.E(`$('bPlay').click();$('cPub').click();$('pRole').querySelector('[data-v=h]').click()`); await A.until(`G.phase=='play'`, 'the public game, opened by the first', 120000); await clean(A, 'public, first in'); ok(!/lobby/.test(await A.E(`__seen.join()`)), 'and no setup screen either');
     await sleep(1500); await B.E(`$('bPlay').click()`); await shot(B, '08-play');
-    await B.E(`$('cPub').click()`); await B.until(`G.phase=='play'&&LB.code==${JSON.stringify(await A.E('LB.code'))}`, 'the public game, second in', 120000); await clean(B, 'public');
+    await B.E(`$('cPub').click();$('pRole').querySelector('[data-v=h]').click()`); await B.until(`G.phase=='play'&&LB.code==${JSON.stringify(await A.E('LB.code'))}`, 'the public game, second in', 120000); await clean(B, 'public');
   }
 } catch (e) { fails++; log('FAIL exception', e.stack || e) }
 for (const e of errs) { fails++; log('FAIL', e) }

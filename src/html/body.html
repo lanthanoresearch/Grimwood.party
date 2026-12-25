@@ -78,6 +78,12 @@
   <header class="vh"><button class="back" id="bGoB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button></header>
   <div class="gobox"><h2 id="goT"></h2><p class="dim" id="goM"></p><div class="gobar" aria-hidden="true"><i></i></div><div id="goJn"></div><button class="sm" id="bGoL">Open games</button></div>
  </div>
+ <!-- the public game asks: what do you want to be? (94f-pub-role) -->
+ <div id="pRole" class="pv" hidden>
+  <header class="vh"><button class="back" id="bRoB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="roT">What do you want to be?</h2></header>
+  <p class="dim" id="roG"></p>
+  <div class="choices" role="group" aria-labelledby="roT"></div>
+ </div>
  <div id="pOpen" class="pv" hidden>
   <header class="vh"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2>Open games</h2><button class="sm ico" id="bRef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/></svg><span>Refresh</span></button></header>
   <div id="olist" role="list"></div>

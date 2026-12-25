@@ -42,6 +42,10 @@ parts. gear-rules.md has the gear, clear-screen.md the HUD, chat when dead, brig
   in the list of open games in its own special place at the top, plainly different from people's own games: "The public game".
 - Joining near the end: do not throw someone into the last moments; say when the next begins and take them in then.
 - Not on the main menu: no button or line there that jumps into the public game. You press Play first.
+- Tapping it asks one thing: person, monster, or either (owner message 295; `src/js/94f-pub-role.js`). The wish is kept from
+  game to game. The first in may be the monster; later a monster an AI plays is taken over as it is, as soon as nobody is in
+  its reach. If more want it than there are monsters, it goes round (whoever was it longest ago comes first), and nobody is made
+  the monster who did not ask. Its player gone (left, dropped out, out of sight, paused for long): an AI goes on with it.
 
 ## Joining
 - An open game or the public game: tapping it goes straight in with a plain loading screen. The code screen is never seen,

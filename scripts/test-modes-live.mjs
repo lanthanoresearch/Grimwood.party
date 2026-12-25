@@ -141,14 +141,14 @@ async function part2() {
   ok(await D.E(`$('cPub').textContent.includes(pubTxt(pubGame(pubClock(pubTime()).n)))&&/Next: /.test($('cPub').textContent)`), 'it says what is on and what comes next: ' + await D.E(`$('cPub').innerText.replace(/\\n+/g,' / ')`));
   await shot(D, '06-play');
   await D.E(`playView('open')`); await D.until(`$('olist').firstChild==PBL`, 'and it stands at the top of the open list'); await shot(D, '06b-open-list'); await D.E(`playView('choose')`);
-  await D.E(`$('cPub').click()`); await shot(D, '06c-going-in');
+  await D.E(`$('cPub').click();$('pRole').querySelector('[data-v=h]').click()`); await shot(D, '06c-going-in');
   await D.until(`G.phase=='play'&&!!G.setup.pub`, 'Dov is in it, the night already on', SLOW);
   ok(await D.E(`(()=>{const g=pubGame(G.setup.pub.n);return g.mode==G.setup.mode&&g.map==G.setup.opt.map&&G.setup.seed==g.seed})()`), 'the game the clock says: ' + await D.E(`pubTxt(pubGame(G.setup.pub.n))+', '+modeClock()`));
   const ai0 = await D.E(`hunters().filter(h=>h.ai&&!h.own).length`), n0 = await D.E(`hunters().length`), g0 = await D.E('G.setup.pub.n');
   ok(ai0 >= 3, 'filled with AI: ' + ai0 + ' of ' + n0);
   await E_.E(`$('bPlay').click()`); await E_.until(`Net.who&&Net.who.pub>=1&&Net.who.pg&&Net.who.pg.n==${g0}&&/1 playing/.test($('cPub').textContent)`, 'Eve sees which one is on and that someone is in it', 20000);
   await shot(E_, '06d-play-phone');
-  await E_.E(`$('cPub').click()`);
+  await E_.E(`$('cPub').click();$('pRole').querySelector('[data-v=h]').click()`);
   await E_.until(`G.phase=='play'&&!!G.setup.pub&&!!G.me`, 'Eve is in the same night, at once', SLOW);
   ok(await E_.E('LB.code') == await D.E('LB.code'), 'the same game: ' + await D.E('LB.code'));
   await D.until(`hunters().some(h=>h.name=='Eve')`, 'Dov has Eve in his night');
@@ -161,7 +161,7 @@ async function part2() {
   const host = async () => { for (const P of [D, E_]) if (await P.E('LB.host')) return P; return D };
   /* near its end: a third one waits, and sees when the next begins */
   await (await host()).E(`G.t=pubEndT()-60;for(const h of hunters())h.life=100;pushLobby()`);
-  const H = await player('Hana'); await H.E(`$('bPlay').click()`); await (await host()).E(`if(!G.winner)G.t=min(G.t,pubEndT()-70)`); await H.until(`!$('cPub').disabled&&Net.who.pg`, 'Hana sees it'); await H.E(`$('cPub').click()`);
+  const H = await player('Hana'); await H.E(`$('bPlay').click()`); await (await host()).E(`if(!G.winner)G.t=min(G.t,pubEndT()-70)`); await H.until(`!$('cPub').disabled&&Net.who.pg`, 'Hana sees it'); await H.E(`$('cPub').click();$('pRole').querySelector('[data-v=h]').click()`);
   await H.until(`LB.hold&&/Begins in \\d:\\d\\d|Beginning now/.test($('jn').textContent)||G.phase!='menu'||LB.in`, 'Hana is not thrown into the last moments: she is told when the next begins', 30000);
   log('     ', await H.E(`$('jn').textContent+' | '+$('goM').textContent`)); await shot(H, '07b-waiting-for-the-next');
   /* over: the results, and by itself the next one, with all three */

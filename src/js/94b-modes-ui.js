@@ -209,7 +209,7 @@ Net.on.pub = m => {
 };
 /* nobody is in the open woods: this page opens them, and the night starts as soon as the server gives a code */
 function pubHost() {
-  hostGame(0); pubOn(pubStartAt(pubTime()).n); LB.pubGo = 1; lobbyUI();
+  hostGame(0); LB.pw = PRL.pw || null; pubOn(pubStartAt(pubTime()).n); LB.pubGo = 1; lobbyUI();
   show('play'); goView('The public game'); joinMsg('On the way...', 'wait');   // (never the setup screen on the way in)
   if (LB.code) pubStart();
 }

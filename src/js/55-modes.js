@@ -315,16 +315,17 @@ function respawnH(h) {
   replaceEnt(h, e);
   modeSend({e: 'resp', id: e.id, d, o: packEnt(e)});
 }
-function respawnM(m) {
+/* keep: only somewhere else, with the life and the wounds it has (94f-pub-role) */
+function respawnM(m, keep) {
   const H = hunters().filter(h => alive(h) && !h.out);
   let q = null;
   for (let t = 0; t < 120 && !q; t++) { const a = random() * TAU, r = 160 + random() * 160, x = cos(a) * r, z = sin(a) * r; if (spotOK(x, z) && !H.some(h => dist2(h.pos, [x, 0, z]) < 140)) q = [x, z] }
   q = q || farSpot(G.setup.seed + random(), 0) || [200, 0];
-  const e = mkMonster({id: m.id, own: m.own, name: m.name, skin: m.skin, pos: [q[0], terrainH(q[0], q[1]), q[1]], yaw: atan2(-q[0], -q[1]), life: m.maxLife, maxLife: m.maxLife});
-  e.look = e.yaw; e.away = m.away; e.afk = m.afk; if (m.ai) e.ai = mkMonAI(m.skin || 0);
+  const e = mkMonster({id: m.id, own: m.own, name: m.name, skin: m.skin, pos: [q[0], terrainH(q[0], q[1]), q[1]], yaw: atan2(-q[0], -q[1]), life: keep ? m.life : m.maxLife, maxLife: m.maxLife});
+  e.look = e.yaw; e.away = m.away; e.afk = m.afk; if (keep) e.gore = m.gore; roleKeep(m, e); if (m.ai) e.ai = mkMonAI(m.skin || 0);
   replaceEnt(m, e);
   modeSend({e: 'mresp', id: e.id, d: {own: m.own, name: m.name, skin: m.skin}, o: packEnt(e)});
-  emit('snd', {n: 'roar', p: e.pos, id: e.id});
+  if (!keep) emit('snd', {n: 'roar', p: e.pos, id: e.id});
 }
 
 /* ---------- the cold (Survive the night, and Last man standing without a monster) ----------

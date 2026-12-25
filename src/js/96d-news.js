@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24zp', date: '2026-12-24', title: 'Person or monster', items: [
+    'The public game asks what you want to be: a person, the monster, or either. You get it if it is free. If more people want to be the monster, you take turns.',
+    'When the monster\'s player leaves the public game, it no longer falls dead: it hunts on, and somebody else can be it.',
+  ]},
   {id: '2026-12-24zo', date: '2026-12-24', title: 'Seen again', items: [
     'The public game never keeps you dead: in every mode you are back after a few seconds, for as long as it goes on. You can come in almost until the end.',
     'Two people who join at the same moment no longer share one body, where one of them moved the other.',

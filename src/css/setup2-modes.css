@@ -76,6 +76,12 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 /* an open game's card in the phone header: only the small "OPEN GAME" word (the long sentence is for the side column) */
 @media (max-height:500px) and (min-aspect-ratio:4/5){.lhead #codeRow.open .dim{font-size:0;white-space:nowrap}}
 /* on the way into a game: its name, a moving line and one sentence, in the middle of the screen */
+/* ---------- the public game asks: person, monster or either (94f-pub-role) ---------- */
+#pRole .choice{justify-items:center;align-content:center;text-align:center;min-height:min(300px,46dvh);gap:10px}
+#pRole .choice svg{width:84px;height:84px;margin:0 0 8px;stroke-width:1.4}#pRole .choice svg .f{fill:var(--em)}
+#pRole .choice b{font-size:30px}#pRole #roG{margin:0 0 16px}
+@media (max-width:700px) and (max-aspect-ratio:1/1){#pRole .choices{grid-template-columns:1fr}#pRole .choice{min-height:0;grid-template-columns:72px minmax(0,1fr);justify-items:start;text-align:left;column-gap:18px;row-gap:4px;padding:20px 18px}#pRole .choice svg{grid-row:span 2;width:64px;height:64px;margin:0;align-self:center;justify-self:center}#pRole .choice b{align-self:end;font-size:26px}}
+@media (max-height:500px){#pRole #roG{margin:0 0 8px}#pRole .choice{min-height:0;padding:14px 10px;gap:4px}#pRole .choices{grid-template-columns:repeat(3,minmax(0,1fr))}#pRole .choice svg{width:min(64px,20dvh);height:min(64px,20dvh);margin:0 0 4px}#pRole .choice b{font-size:23px}}
 #pGo{min-height:min(420px,62dvh);grid-template-rows:auto 1fr}
 .gobox{display:grid;gap:14px;align-content:center;justify-items:center;text-align:center;padding-bottom:44px}
 .gobox h2{font-size:clamp(32px,6vh,46px);line-height:1.05;max-width:100%;overflow-wrap:anywhere}

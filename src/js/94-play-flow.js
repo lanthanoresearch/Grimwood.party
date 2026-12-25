@@ -42,7 +42,7 @@ const SET = (() => {
 const LB = {host: false, code: '', players: [], key: ''};
 const CAP = () => clamp(SET.max, 2, GAME_MAX);              // people in one game, monsters included: the Players option
 /* the real players a game lets in: an AI monster takes one of the places (Who is the monster: AI) */
-const ROOM = () => max(1, CAP() - (SET.who == 'ai' ? setMon(SET) : 0));
+const ROOM = () => max(1, CAP() - (SET.who == 'ai' && !LB.pub ? setMon(SET) : 0));   // (in the public game a person may be the monster: 94f-pub-role)
 const myName = () => limitText(ME.name, NAME_MAX) || 'Stranger';
 /* the name someone typed for this game, or nothing. A game nobody named is sent out without a name: every page shows it as
    its host's night ("Ada's night", 95d-hosts gameTitle), so the name follows the host when someone else takes over */
@@ -79,12 +79,12 @@ const svL = () => { saveSet(); pushLobby(); lobbyUI() };
 let pView = 'choose';
 function playView(v) {
   pView = v;
-  for (const [id, k] of [['pChoose', 'choose'], ['pJoin', 'join'], ['pOpen', 'open'], ['pGo', 'go']]) $(id).hidden = k != v;   // ('go': on the way in, 94d-join-go)
+  for (const [id, k] of [['pChoose', 'choose'], ['pJoin', 'join'], ['pOpen', 'open'], ['pGo', 'go'], ['pRole', 'role']]) $(id).hidden = k != v;   // ('go': on the way in, 94d-join-go)
   clearInterval(playView.t);
   if (v == 'open') { listAsk(); playView.t = setInterval(() => { if (!$('play').hidden && pView == 'open') listAsk(); else clearInterval(playView.t) }, 6000) }
   if (v == 'join') { joinMsg(''); setTimeout(() => $('codeIn').focus(), 30) }
   netUI();
-  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : v == 'go' ? 'pGo' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : 'input,button.og,button');
+  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : v == 'go' ? 'pGo' : v == 'role' ? 'pRole' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : 'input,button.og,button');
   if (f && DEV != 'touch' && v != 'join') f.focus();
 }
 function openPlay() { audioInit(); show('play'); netUI(); playView('choose'); $('bBack2').hidden = !resumable(); if (!$('bBack2').hidden && DEV != 'touch') $('bBack2').focus() }
@@ -194,7 +194,7 @@ function wantJoin(c, typed) {   // typed: from the code screen (joinCode)
    is harmless: the host knows us by our lasting id. */
 function joinAsk(c) {
   if (LB.joining != c || LB.host) return;
-  Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role});
+  Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role, ...roleSay()});
   clearTimeout(joinCode.t); clearTimeout(joinCode.r);
   const on = Net.kind == 'online';
   joinCode.t = setTimeout(() => {
@@ -204,7 +204,7 @@ function joinAsk(c) {
   }, on ? 7000 : 2200);
 }
 /* still in this game's lobby: say so to its host (they know us by our lasting id) */
-const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role});
+const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role, ...roleSay()});
 $('bJoin').onclick = () => joinCode($('codeIn').value, 1);
 
 /* ---------- open games ---------- */
@@ -384,12 +384,12 @@ function placesNow() {
   const byNight = night && SET.late !== false;
   /* where bots make way for people, a bot's place is as good as free. A disconnected person's place stays theirs; the
      place of someone who left is free (94c-leave). The open woods say how many people are in them */
-  const held = byNight ? G.ents.filter(e => !e.left && (e.mon || !aiIsBot(e.id))).length : 0;
+  const held = !byNight ? 0 : LB.pub ? roleReal().length : G.ents.filter(e => !e.left && (e.mon || !aiIsBot(e.id))).length;
   const taken = byNight ? (LB.pub ? G.ents.filter(e => !e.left && !aiIsBot(e.id)).length : modeOf().late ? held : nightTaken()) : LB.players.length, room = byNight ? nightMax() : ROOM();
   return {taken, full: (byNight && LB.pub ? held : taken) >= room};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
-const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: setMon(SET), who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), pub: LB.pub ? 1 : 0, ...pubCfg(), opt: SET.opt, open: !!SET.open, late: SET.late !== false && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1});
+const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: setMon(SET), who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), pub: LB.pub ? 1 : 0, ...pubCfg(), ...roleCfg(), opt: SET.opt, open: !!SET.open, late: SET.late !== false && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1});
 function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
@@ -430,7 +430,7 @@ $('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.hos
    The hunted are everyone else, and bots fill up to the Players number when "Fill with bots" is on. */
 function castNight() {
   const P = LB.players, nm = setMon(SET), sh = a => a.map(v => [random(), v]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
-  const who = LB.solo ? SET.soloWho : SET.who;
+  const who = LB.solo ? SET.soloWho : LB.pub ? 'pub' : SET.who;
   let mons = [];
   if (who == 'me') mons = P.slice(0, 1);
   else if (who == 'pick' && !LB.solo) mons = P.filter(p => SET.pick.includes(p.pid || p.id));
@@ -439,6 +439,7 @@ function castNight() {
     mons = sh(P.filter(p => p.role == 'm'));
     if (P.length > 1) for (const p of sh(P.filter(p => p.role == 'e'))) if (mons.length < nm && random() < .5) mons.push(p);
   }
+  else if (who == 'pub') mons = roleCast(P, nm);   // who said they want to be it, in turns (94f-pub-role)
   mons = mons.slice(0, nm);
   let hum = P.filter(p => !mons.includes(p));
   /* never more than CAP() people in the night, the monsters (AI ones too) counted: with a full table, Random asks
@@ -479,7 +480,7 @@ Object.assign(Net.on, {
   join(m) {
     if (!LB.host || LB.solo || !LB.code) return;
     const pid = joinPid(m), i = LB.players.findIndex(p => p.id == m.from || p.pid == pid);
-    const p = {id: m.from, pid, name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role), fc: /^[A-Z0-9]{6}$/.test(String(m.fc)) ? m.fc : undefined};   // fc: their friend code, from the server
+    const p = {id: m.from, pid, name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role), fc: /^[A-Z0-9]{6}$/.test(String(m.fc)) ? m.fc : undefined, ...roleOf(m, pid)};   // fc: their friend code, from the server
     if (G.phase == 'menu') {
       if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
       if (i < 0) LB.players.push(p); else LB.players[i] = p;
@@ -489,7 +490,7 @@ Object.assign(Net.on, {
     }
     /* a night, a sunset or the results */
     if (!G.setup || G.setup.code != LB.code) return;
-    const back = whoseBack(m);
+    const back = roleBack(whoseBack(m), m);   // (in the public game they may let go of who they were, 94f)
     /* "Let people join mid-game" off: someone new waits for the next night, which is cast afresh, so how full this one
        is does not matter, only whether the party has room for them. On the results they join the party now, so the
        next night (Play again) or the lobby (Change settings) comes with them. */
@@ -507,7 +508,7 @@ Object.assign(Net.on, {
     /* a night full of bots: in a mode that takes joiners, one of them makes way (94b-modes-ui) */
     /* (someone leaving and joining over and over leaves a body each time: past a few, the oldest one goes) */
     const rm = back ? 0 : nightFull() || lateBot() ? botToFade() : G.ents.length >= nightMax() + 24 ?/* (bodies stay as long as the game can carry them: 184) */ (G.ents.find(e => e.left) || {id: 0}).id : 0;
-    if (!back && nightFull() && !rm) { Net.send('no', {to: m.from, why: 'full'}); return }
+    if (!back && (LB.pub ? roleFull() : nightFull() && !rm)) { Net.send('no', {to: m.from, why: 'full'}); return }
     /* someone from this night back while we are on the results (their page reloaded): in the party again, so the
        next night starts with them (Play again) or they come to the lobby with everyone (Change settings) */
     if (back && (G.winner || G.phase == 'rise' || G.phase == 'res')) {
@@ -520,7 +521,7 @@ Object.assign(Net.on, {
     if (back) { admitBack(m.from, back, m); return }
     /* someone new mid-night: never as a second person for someone already in it */
     if (G.ents.some(e => e.own == m.from)) return;
-    lateJoin(p, rm);
+    const mon = rolePick(p); if (mon) roleTake(p, mon); else lateJoin(p, rm);
   },
   /* a host keeping us waiting: the sunset is on, or they are on the results */
   hold(m) { if (LB.host || !LB.joining || G.phase != 'menu') return; LB.hold = HOLD[m.why] ? m.why : 'res'; LB.in = 0; joinMsg(HOLD[LB.hold], 'wait'); const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), LB.hold == 'next' || LB.hold == 'mode' || LB.hold == 'half' ? 6000 : 2500); clearTimeout(joinCode.t) },
@@ -587,7 +588,7 @@ Object.assign(Net.on, {
   lob(m) {
     if (LB.host) return;
     LB.hostId = m.from; LB.lostAt = 0;   // inputs go to the host only
-    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined}));
+    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined, pw: ['h', 'e', 'm'].includes(p.pw) ? p.pw : undefined, mt: +p.mt || undefined}));
     const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}};
     if (m.pids && typeof m.pids == 'object') LB.pids = m.pids;
     /* the host went back to the lobby while we look at the results: everyone stays together, so we go too */
@@ -733,14 +734,14 @@ function unEnt(id) {
 function admitBack(from, e, m) {
   /* the person was someone else's connection a moment ago (the same player on another page or device): that page is
      told, and leaves the night (it would otherwise go on drawing a person nobody controls from there) */
-  const old = e.own, was = e.away || e.left;
+  const old = e.own, was = e.away || e.left || e.sub;
   if (old && old != from && old != Net.id) Net.send('taken', {to: old});
   /* they stay frozen until their page is ready and plays (its first input wakes them, 94c-leave) */
   if (old != from) inDrop(e.id);   // what the other page held
   e.own = from; e.left = 0; e.leaving = 0; if (was && alive(e) && !e.out && !G.winner) lvFreeze(e, 1); else lvBack(e);
   if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
   const d = G.setup.ents.find(d => d.id == e.id); if (d) { d.own = from; d.away = 0; d.left = 0 }
-  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h', fc: d && d.fc || undefined});   // (with their friend code: their profile)
+  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap || d && d.pap, role: 'h', fc: d && d.fc || undefined, ...roleOf(m || {}, pidFrom(m || {from}))});   // (with their friend code: their profile)
   Net.send('resume', {to: from, setup: G.setup, full: fullState(), eid: e.id, back: 1});
   pushLobby();
   /* everyone hears it (not for a page that only reconnected without anyone noticing it was gone) */
@@ -844,7 +845,7 @@ function becomeHost(old, who) {
   who = who && typeof who == 'object' ? who : {};
   const pidOf = id => { const e = G.phase != 'menu' && G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || String(who[id] || id).slice(0, 60) };
   saveSet();
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined, ...roleOwn()}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
   if (G.phase != 'menu' && G.setup) {
     nsFlush();   // everything still in the jitter buffer, and everyone where the newest snapshot had them (72-netsync)
     G.host = true; G.rin = {}; G.inp = {};
@@ -937,7 +938,7 @@ function buildResume(m) {
   /* someone coming back hears where they stand; someone new is told to find the others */
   const me = G.me;
   if (m.back && me) { G.inAt = performance.now(); say(alive(me) ? 'You are back. ' + (me.mon ? 'Hunt on.' : 'Stay with the others.') : comingBack(me) ? 'You are back in a moment.' : 'You died tonight. You are watching the others.', 4) }
-  else if (m.late) { G.inAt = performance.now(); say('You joined the night. Find the others.', 4) }
+  else if (m.late) { G.inAt = performance.now(); say(roleLate() || 'You joined the night. Find the others.', 4) }
 }
 function lineLeave(then) { Net.send('unline'); LB.line = null; LB.host = false; LB.joining = null; LB.code = ''; Net.room = null; then ? then() : openPlay() }
 $('lnX').onclick = () => lineLeave();
@@ -997,7 +998,7 @@ const PARTY_MS = 10 * 60e3;
 const PARTY0 = (() => { const r = store.get('party', null); return r && /^[A-Z0-9]{4}$/.test(String(r.code)) && Date.now() - (+r.at || 0) < PARTY_MS ? r : null })();
 function partyNote() {
   const on = !LB.solo && /^[A-Z0-9]{4}$/.test(String(LB.code)) && Net.room == LB.code && (LB.host || LB.in) && !LB.gone && !LB.joining;
-  if (on) store.set('party', {code: LB.code, host: LB.host ? 1 : 0, at: Date.now()});
+  if (on) store.set('party', {code: LB.code, host: LB.host ? 1 : 0, at: Date.now(), ...roleParty()});
   else if (partyNote.was) store.del('party');
   partyNote.was = on;
 }

@@ -363,7 +363,7 @@ function nsGlide(e, q, dt, cj) {
 /* ---------- player: your own person ---------- */
 /* can this page move you itself right now? Only plain walking, running, crawling, jumping and leaping */
 function nsCanPredict(e) {
-  if (!alive(e) || e.kst || e.wsw || e.away) return false;
+  if (!alive(e) || e.kst || e.wsw || e.away || e.sub) return false;
   if (e.mon) {
     if (e.state != 'ok') return false;
     /* a lunge at someone, or a blow that steers the body itself (the stomp's step in, the committed barge): the host's
