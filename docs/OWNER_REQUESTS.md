@@ -815,6 +815,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **324.** "And the things that go on your belt can be two different categories. The passive stuff that just kind of sits there waiting until you're injured or something and you need it at a certain point. Or things like flares or flare gun stuff that you can pull out and use at any time. And that doesn't necessarily wait for a specific time. Just different things like that."
 
+**325.** "try to push out updates as needed and get things efficiently."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
