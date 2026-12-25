@@ -1,4 +1,4 @@
-# The character screen: one list per kind, and guns the only power items (owner messages 317 and 318)
+# The character screen: one list per kind, and guns the only power items (owner messages 317, 318 and 319)
 
 What the owner asked, in his order (word for word in docs/OWNER_REQUESTS.md, 317), and what it means here.
 
@@ -13,16 +13,21 @@ What the owner asked, in his order (word for word in docs/OWNER_REQUESTS.md, 317
    (the two there are: revolver, shotgun). Both are always picked: there is no "no gun" choice, so a hunt always finds you with one.
 5. **Which one do you prefer?** One switch on that page: your gun, or your other thing. You start with the one you prefer, unless
    the night does not allow it; then with the other. Never both. (So a decoy is had only without a gun.)
-6. **A game's own rule has three settings:** each their own choice, only guns, no guns. "Power items" in any setup, text or saved game means
-   the guns and nothing else. Helmets, goggles, decoys, kits and clothes are ordinary things: always allowed at the start.
-   Hunt the monster: everybody has a gun, unless the host says no guns.
+6. **What people start with has three settings, and no more** (message 319 settles it, and goes before 317): *anything they picked*, *no guns*,
+   *nothing*. Nothing takes away the things: what is in the hands (gun or not), on the belt, and the goggles, which are a tool. It never takes clothes:
+   coat, ghillie suit, cloak, hat, helmet, mask, gloves, shoes stay, and so does the phone. There is no "only guns" and no switch for "other
+   power items". "Power items" means the guns and nothing else, wherever it is said.
+   Hunt the monster: everybody has their gun, whichever they prefer, unless the host said no guns or nothing.
+   **The Gatling gun has its own choice in the setup:** off, or how rare it is (a few steps from very rare to common, in the look of the amounts beside it).
+   What it is today without being asked stays the default. It is only ever found, never started with. With "no guns" it can still lie out there: the
+   rule is about the start; to have none, it is set to off. Saved in presets, sent to guests and kept in saved nights like the other amounts.
 7. **Everything else follows**: Quick build, Random, AI people, profiles, the lobby, the stats beside your person, the pictures, the news, the
    help, the amounts in the woods (the group called "Power items" there needs a true name). Nothing says "power item" of a helmet.
 
 8. **The flare gun and flares are things you pick or find, and nobody gets them for nothing** (message 318; what 230 was taken to mean, "everybody has one", was wrong).
    - **Flare gun**: one more ordinary weapon in the list In your hands, beside the bat and the machete, like any of them: in the hand, held,
      aimed, carried, dropped, thrown away, taken up by somebody else, lying in the woods and in buildings. It starts with its three shells and holds
-     three; more shells are found. It is not one of the two guns, so a game without guns allows it and a hunt with only guns does not give it.
+     three; more shells are found. It is not one of the two guns, so a game without guns allows it (and one that starts with nothing does not).
    - **Flares**: another choice in the same list: you start with a few hand flares (three) and nothing else in your hands. They are found in the woods too, by anybody.
    - The setup's switch "A flare gun and a flare for everybody" goes, with whatever says so (setup, news, help, touch button, keys list).
      An old setup or an old page that still sends it changes nothing.
