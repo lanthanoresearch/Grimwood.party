@@ -817,6 +817,8 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **325.** "try to push out updates as needed and get things efficiently."
 
+**326.** "make sure that voices are louder, and you can have that background music and audio gets updated, and you can then have like sliders to adjust like the ambient noise, gameplay noise, and voice noise and stuff, like pretty much control over everything and set it to where everything's normal. Right now, voices in game are really, really quiet coming from players."
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
