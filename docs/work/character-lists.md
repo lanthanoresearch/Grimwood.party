@@ -1,6 +1,6 @@
-# The character screen: one list per kind; a main weapon, a gun, and a side thing on your belt (owner messages 317 to 321)
+# The character screen: one list per kind; a main weapon, a gun, and a side thing on your belt (owner messages 317 to 323)
 
-The owner's words are in docs/OWNER_REQUESTS.md, 317 to 321. Where they differ the LATER one goes. This page is the sum of them.
+The owner's words are in docs/OWNER_REQUESTS.md, 317 to 323. Where they differ the LATER one goes. This page is the sum of them.
 
 ## What you pick
 
@@ -19,24 +19,11 @@ The owner's words are in docs/OWNER_REQUESTS.md, 317 to 321. Where they differ t
 5. **On your belt: one side thing** (message 321). One list: nothing, tourniquet, first-aid kit, **flare gun, flares, heat decoy**. None of them is ever a main weapon, none is in
    the In your hands list, and none takes the place of what is in your hands: you have your main weapon AND your side thing.
 
-## Side things in the woods
+## In the woods
 
-6. **They hang on you until you want them.** You switch to one, use it, and what you had in your hands is still yours and comes back by itself. (Today the flare gun already works
-   so: e.fh goes before e.tool, which hangs on the body meanwhile. The heat decoy joins it; medical things keep their own button and way.)
-   - **Flare gun**: once it is out it works just like any gun: the same buttons to aim, fire and reload, the same hold and dot. It starts with its three shells,
-     holds three, and more shells are found.
-   - **Flares**: you start with three. Struck, carried, dropped, thrown as now.
-   - **Heat decoy**: folded on the belt; out in the hand, then set up with Use as now. Let go of it half way and it behaves as now.
-   - They look right on the belt or hip (nothing cuts through a coat, a leg or the main weapon, standing, running, crouched, lying) and right in the hand, from outside and from your own eyes.
-   - All of them are found in the woods and in buildings too, and go to the belt when taken up, never into the hands instead of a weapon. One flare gun, one
-     decoy, three flares at most on one person; one more is left lying. What is dropped, thrown, torn off by the monster or left by the dead can be taken by others.
-   - **One button brings them out**: a press takes out the side thing you have; with more than one, each press goes on to the next, and after the last it is put away. The two
-     actions there are today (flare, flare2 in the settings' data) become that one; the other name stays in the data because fix/inputs builds on it, hidden if it
-     has no use. The touch button is there only for somebody who has a side thing to bring out, and shows which.
-   - **A button that shows up on a touch screen works and never lies over another one** (322): it takes its place by the one rule for all touch buttons (86c tlPlace in the new
-     controls), on every phone size, upright and sideways, left-handed, with buttons the player moved or enlarged, together with everything else that can be there at that moment.
-   - No collisions: with one arm, with a light in the other hand, with the phone or the map out, while bleeding, climbing, crawling, swimming, held by the monster,
-     knocked down, reloading, setting up, dying: each has one clear outcome, and nothing is ever lost, doubled or stuck in the hand.
+6. **How it is all carried and brought out is in slots.md**: hands, one long thing on the back, five small ones on the belt. Side things are ordinary belt things there. You start with your main weapon in
+   the hands and your one side thing on the belt.
+   - **Flare gun**: starts with three shells and holds three; more are found. Works like any gun. **Flares**: you start with three. **Heat decoy**: folded; set up with Use as now, left half way as now.
 7. **Nobody gets a flare gun or flares for nothing** (318; what 230 was taken to mean was wrong). The setup's switch "A flare gun and a flare for everybody" goes, with whatever
    says so (setup, news, help, touch button, keys list). An old setup or an old page that still sends it changes nothing. What they DO stays (the white light
    high up, the red minute, dazing the monster, friends seeing it). AI people: some have one of the side things, as a mix that makes sense; most medical or nothing.
