@@ -76,13 +76,18 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sSea: [S('<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>'), S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>')],
     sWx: [S('<path d="M4 9a5 5 0 0 1 9-3M13 2v4H9M20 15a5 5 0 0 1-9 3M11 22v-4h4"/>'), S('<path d="M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500zM17 3.500v3M15.500 5h3M20.500 9v2M19.500 10h2"/>'), S(cloud + '<path class="e" d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>'), S('<path d="M7 13a4 4 0 0 1 .4-8 5 5 0 0 1 9.400 1.300A3.400 3.400 0 0 1 17 13"/><path class="e" d="M12.500 11l-3 5h4l-2.500 5"/>'), S('<path d="M4 8h11M18 8h2M4 12h3M10 12h10M4 16h9M16 16h4M7 20h9"/>')],
     sComp: [S(bot('<path class="e" d="M17 4.500a2.200 2.200 0 1 1 3 2c-.7.4-.9.8-.9 1.700M19.100 11h.01"/>')), S(bot('')), S(bot('<path class="ef" d="m19 3 1 2.300 2.500.2-1.900 1.600.6 2.400-2.200-1.300-2.200 1.300.6-2.400-1.900-1.600 2.500-.2z"/>'))],
-    sLeg: [S(A.gun + no), S(A.gun + star(12, 18)), S(A.gun + star(5, 18) + star(12, 18) + star(19, 18))],
+    /* how often the Gatling gun lies out there: struck out, then one to four marks (40b MG_ODDS has their order) */
+    sLeg: Object.fromEntries(MG_ODDS.map(([v], n) => [v, S('<g transform="translate(0 -3)">' + MG_IC + '</g>' + (n ? [0, 1, 2, 3].map(i => `<rect class="${i < n ? 'ef' : 'gh'}" x="${3.3 + i * 4.600}" y="19.500" width="3.200" height="2.600" rx=".7" stroke-width=".8"/>`).join('') : no))])),
+    /* what people start with: anything (a gun and a torch), no guns, nothing at all: an empty hand */
+    sKit: {0: wide(`<g transform="translate(0 1)">${K.revolver}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 1: wide(`<g transform="translate(0 1)"><g class="gh">${K.revolver}</g>${no}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 5: S(K.none)},
   };
   for (const [k] of AMTS) L['s_' + k] = pile;
   return L };
+/* the Gatling gun: six barrels in two bands, its body, a grip and the belt that feeds it */
+const MG_IC = '<path d="M10 8.500h11.500M10 11h11.500M10 13.500h11.500M13.500 7.500v7M19 7.500v7M10 6.500v9H4v-9zM4 9H2M6.500 6.500V4h3M5.500 15.500 4.500 20h2.700l1-4.500"/>';
 /* the small symbol in front of a row's name, and in front of a switch; by the id of the row's choice or of the switch */
 const setupMarks = () => ({sLen: ACH_IC.hourglass, sMax: ACH_IC.people, sGoals: ACH_IC.flag, sFlares: ACH_IC.flame, sWake: ACH_IC.moon, s_nb: ACH_IC.cabin, s_nw: ACH_IC.axe, s_na: ITEM_ART.rounds, s_nm: ACH_IC.cross, s_ng: ACH_IC.helmet, s_nl: KIT_IC.flashlight,
-  tFill: '<circle cx="9" cy="8.500" r="3.300"/><path d="M3 20c.7-3.600 3-5.600 6-5.600s5.300 2 6 5.600"/><path class="e" d="M18.500 6v6M15.500 9h6"/>', tLate: ACH_IC.door, tFF: ACH_IC.aim, tGun: ACH_IC.gun, tPow: '<path class="ef" d="M13.500 2 5 13.500h5.500L9 22l9.500-12.500H13z"/>', sLeg: ACH_IC.gun, tFG: '<path d="M4 13h9v-3.500H4zM8 13l-1.500 6h3L11 13"/><path class="ef" d="M18.500 4l.7 2.800 2.800.7-2.800.7-.7 2.800-.7-2.800-2.800-.7 2.800-.7z"/>', tSpec: ACH_IC.eye, tMnv: ACH_IC.flame});
+  tFill: '<circle cx="9" cy="8.500" r="3.300"/><path d="M3 20c.7-3.600 3-5.600 6-5.600s5.300 2 6 5.600"/><path class="e" d="M18.500 6v6M15.500 9h6"/>', tLate: ACH_IC.door, tFF: ACH_IC.aim, sLeg: MG_IC, tSpec: ACH_IC.eye, tMnv: ACH_IC.flame});
 /* ---------- the things to find ---------- */
 const ITEM_ART = {
   fshell: '<rect x="6" y="5" width="5" height="11" rx="1"/><path class="f" d="M5.500 16h6v3h-6z"/><rect x="13.500" y="5" width="5" height="11" rx="1"/><path class="f" d="M13 16h6v3h-6z"/>', flare: '<path d="m5 19 8-8 2 2-8 8zM11 13l2 2"/><path class="ef" d="M17.500 3.500l.6 2.400 2.400.6-2.400.6-.6 2.400-.6-2.400-2.400-.6 2.400-.6z"/>',

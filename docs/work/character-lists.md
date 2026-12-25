@@ -48,3 +48,18 @@ The owner's words are in docs/OWNER_REQUESTS.md, 317 to 323. Where they differ t
 A look saved before keeps what it wore on an ordinary night: helmet over hat, goggles over mask, ghillie suit over coat, kit over tourniquet. With a gun picked: gun preferred. With the decoy
 picked: the decoy is the thing to pull out, the ordinary one preferred, revolver as the gun. With neither: the ordinary one preferred, revolver as the gun.
 Games set up before keep the nearest rule; nights saved with a flare gun in the holster or a decoy in the hands go on with them on the belt.
+
+## How it is built
+
+- **A look** (10-characters AP0, 39e-wear-rules). One field of a kind but for two kinds, which keep a second field so that pages from before still draw the person right:
+  `hat` or `sg` 2 (helmet), `f` or `fg` (goggles). `st` the ordinary thing, `hp` the gun (1 revolver, 2 shotgun, never 0), `pg` 1: rather the gun. `so` for when you are
+  hurt (1 tourniquet, 2 first-aid kit), `bo` to pull out (1 flare gun, 2 flares, 3 heat decoy). `op` and `bp` are gone.
+- **From before**: apNow turns a look of any age into this one, wherever it comes from (a save, an account, another page), and cleanAp calls it. A look without `pg` is an old
+  one. The server passes looks through as they are: nothing to change there.
+- **Tonight**: wornAp(ap, opt) is the look with at most one main thing in `st`, for everybody, whenever they start (giveStartKit, mkLate). opt.kit: 0 anything (old 4), 1 no
+  guns (old 2 and 3), 5 nothing. opt.hunt is set by every page itself when a night starts (startMatch).
+- **Picking**: putOn puts one on and takes off what does not go with it; takesOff is what the corner of a choice shows.
+- **The Gatling gun**: opt.leg by 40b MG_ODDS: 0 off, 3 very rare (1 night in 36), 1 rare (1 in 12, as it always was), 4 often (every other night), 2 always. castNight
+  sends the answer for that night (0 or 2), which older pages understand.
+- **opt.fg** (the old switch for everybody's flare gun) is always sent as on: pages from before leave the flares out of the woods without it.
+- `node scripts/test-pick-lists.mjs` plays all of it: every old look, every rule with every thing, whole nights, how often the Gatling gun is there.

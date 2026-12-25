@@ -29,7 +29,7 @@ const ACCT = {ready: false, msg: '', showRC: false, adopt: false, link: null, ac
 function acctHello(adopt) {
   if (Net.kind != 'online') return;
   ACCT.adopt = !!adopt;
-  acct('hello', {name: ME.name, ap: ME.ap, set: S, at: ME.at});
+  acct('hello', {name: ME.name, ap: outAp(ME.ap), set: S, at: ME.at});
 }
 function acctSet(k, v) { ME[k] = v; if (v == null) store.del(k == 'st' ? 'acst' : k); else store.set(k == 'st' ? 'acst' : k, v) }
 /* what the server says about the account */
@@ -51,12 +51,12 @@ function adopt(me) {
   /* messages with friends on or off is the account's too: the server tells friends they are closed (server/chat.js) */
   if (me.set && me.set.vc && typeof me.set.vc == 'object' && 'dm' in me.set.vc) S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), dm: me.set.vc.dm ? 1 : 0};
   ME.at = me.at || Date.now(); store.set('at', ME.at);
-  store.set('set', S); store.set('name', ME.name); store.set('ap', ME.ap);
+  store.set('set', S); store.set('name', ME.name); store.set('ap', outAp(ME.ap));
   if (typeof menuSync == 'function') menuSync();
 }
 function syncData(me) {
   if (ACCT.adopt || me.at && me.at > (ME.at || 0)) adopt(me);
-  else if ((ME.at || 0) > (me.at || 0)) acct('save', {name: ME.name, ap: ME.ap, set: S, at: ME.at});
+  else if ((ME.at || 0) > (me.at || 0)) acct('save', {name: ME.name, ap: outAp(ME.ap), set: S, at: ME.at});
   ACCT.adopt = false;
 }
 /* other accounts this device has used, to switch back to */
@@ -774,7 +774,7 @@ function frLinkLook(m) {
   if (!ME.name) { body = el('div', 'shbox nmbox'); i = el('input'); i.type = 'text'; i.maxLength = NAME_MAX; i.placeholder = 'Your name'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', 'Your name'); body.append(i) }
   dlgOpen({title: 'Add ' + nm + ' as a friend?', text: 'Friend code ' + fmtFc(m.fc) + '. You will see when you are both online and can invite each other.' + (i ? ' First, what should ' + nm + ' call you?' : ''), body,
     buttons: [['Not now', 'txt'], [rel == 'asked' ? 'Accept' : 'Send request', 'big', () => {
-      if (i) { const n = limitText(i.value, NAME_MAX); if (!n) { i.focus(); i.placeholder = 'Type your name first'; return false } ME.name = n; saveAll(); acct('save', {name: n, ap: ME.ap, set: S, at: ME.at}); if (typeof menuSync == 'function') menuSync() }
+      if (i) { const n = limitText(i.value, NAME_MAX); if (!n) { i.focus(); i.placeholder = 'Type your name first'; return false } ME.name = n; saveAll(); acct('save', {name: n, ap: outAp(ME.ap), set: S, at: ME.at}); if (typeof menuSync == 'function') menuSync() }
       frAddFc(m.fc, m.name);
     }]], cls: 'ask', focus: i || 1});
 }

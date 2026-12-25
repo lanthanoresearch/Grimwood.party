@@ -184,6 +184,8 @@
    <!-- how much of everything: a row for each amount (94-play-flow, 39c-amounts) -->
    <section class="osec" id="amtsec"><h3>How much of everything</h3>
     <div id="amts"></div>
+    <!-- its steps are in 40b-belt-gun MG_ODDS -->
+    <div class="f" id="legRow"><span>Gatling gun</span><div class="seg" id="sLeg" role="group" aria-label="Gatling gun"><button data-v="0">Off</button><button data-v="3">Very rare</button><button data-v="1">Rare</button><button data-v="4">Often</button><button data-v="2">Always</button></div></div>
    </section>
    <!-- how strong the monsters are and what they can do (only while there are any) -->
    <section class="osec" id="advMon"><h3>The monster</h3>
@@ -194,15 +196,12 @@
    <section class="osec" id="advRules"><h3>Rules</h3>
     <button class="tog" id="tFF"><span>Friendly fire</span><i></i></button>
     <button class="tog" id="tSpec"><span>The dead can watch the monster</span><i></i></button>
-    <button class="tog" id="tFG"><span>A flare gun and a flare for everybody</span><i></i></button>
    </section>
-   <!-- all a game says about people's own things (owner message 168); what they wear is always theirs to choose -->
-   <section class="osec" id="advBring"><h3>People may start with</h3>
-    <button class="tog" id="tGun"><span>Guns</span><i></i></button>
-    <button class="tog" id="tPow"><span>Other power items</span><i></i></button>
+   <!-- all a game says about people's own things (owner message 319); what they wear is always theirs -->
+   <section class="osec" id="advBring"><h3>People start with</h3>
+    <div class="seg" id="sKit" role="group" aria-label="People start with"><button data-v="0">Anything</button><button data-v="1">No guns</button><button data-v="5">Nothing</button></div>
    </section>
    <section class="osec" id="advFind"><h3>Things to find</h3>
-    <div class="f"><span>Legendary gun</span><div class="seg" id="sLeg"><button data-v="0">Never</button><button data-v="1">Rare</button><button data-v="2">Always</button></div></div>
     <div id="opts"></div>
    </section>
   </div>

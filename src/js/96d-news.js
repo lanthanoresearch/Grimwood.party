@@ -6,6 +6,15 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-24zq', date: '2026-12-24', title: 'Pick your things', items: [
+    'One list for everything of a kind: the helmet is with the hats, the goggles with the masks, and all you can wear over your shirt is in one place, on the same page as the shirt.',
+    'Pick a gun and something else for your hands, and which of the two you would rather start with. Where guns are not allowed you have the other one. A hunt always starts with your gun.',
+    'Your belt holds two kinds of things: one for when you are hurt, and one to pull out whenever you like: a flare gun, flares or a heat decoy.',
+    'Flare guns and flares are now something you pick. Nobody gets them for nothing any more, but you still find them out there.',
+    'Points have a page of their own, right next to Body.',
+    'Setting up a game: people start with anything they picked, with no guns, or with nothing at all. Clothes always stay on.',
+    'The Gatling gun has its own row: off, very rare, rare, often or always.'
+  ]},
   {id: '2026-12-24zg', date: '2026-12-24', title: 'Your controls, your way', items: [
     'On a controller, one button goes from standing to crouching to crawling and back up. One press, one step.',
     'Settings, Controls: put anything on any key, mouse button, wheel turn or controller button. Everything takes two. Keys you had changed before are still yours.',
@@ -36,8 +45,8 @@ const NEWS = [
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
     'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
     'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',
-    'Everybody has a flare gun: three shots, very bright, high over the trees. The monster sees them too.',
-    'Everybody starts with a hand flare. It burns red for a minute: carry it, drop it or throw it.',
+    'Flare guns: three shots, very bright, high over the trees. The monster sees them too.',
+    'Hand flares burn red for a minute: carry one, drop it or throw it.',
     'Men and women now have different stats. A woman is slower and less strong, but gives off far less body heat, so a monster that sees heat finds her much later.',
     'Every building has something in it now, on tables, shelves, beds and floors. Set to A lot, houses are full of things and there is more out in the forest.',
     'Heat goggles, an old helmet, gloves and boots, and a heat decoy: three legs and a tall column of foil you pull up yourself.',

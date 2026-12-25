@@ -24,7 +24,7 @@ const NIGHTS = +arg('nights', 12), SECS = +arg('secs', 150), SEED = +arg('seed',
    once as a woman (set=alone: heat and speed are all that differ there) */
 const SET = arg('set', 'builds'), HEAT = arg('heat', '');
 const PLAIN = `t:0,b:0,wi:0,f:{sp:2,str:2,ey:2,tg:2,sta:2,ft:2}`;
-const WEARS = {'Bare': 'sh:3,gl:0', 'Shirt': 'sh:0,gl:0', 'Runner': 'sh:1,gl:3', 'Hunter': 'sh:2,gl:1,ol:3,hat:1', 'Coat': 'sh:0,gl:2,ol:5,hat:5,sc:1', 'Ghillie': 'sh:2,gl:0,op:1', };
+const WEARS = {'Bare': 'sh:3,gl:0', 'Shirt': 'sh:0,gl:0', 'Runner': 'sh:1,gl:3', 'Hunter': 'sh:2,gl:1,ol:3,hat:1', 'Coat': 'sh:0,gl:2,ol:5,hat:5,sc:1', 'Ghillie': 'sh:2,gl:0,ol:2', };
 const LIST = SET == 'outfits' ? '[' + Object.entries(WEARS).map(([n, w]) => `{n:'${n}',${PLAIN},x:{${w},sx:0}}`).join() + ']'
   : SET == 'women' ? '[' + ['A', 'B', 'C'].flatMap(k => [0, 1].map(sx => `{n:'${sx ? 'woman' : 'man'} ${k}',${PLAIN},x:{sx:${sx}}}`)).join() + ']' : SET == 'alone' ? '[' + [0, 1].map(sx => `{n:'${sx ? 'woman' : 'man'}',${PLAIN},x:{sx:${sx}}}`).join() + ']' : 'BODIES';
 let R = [], work = null;

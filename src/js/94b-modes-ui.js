@@ -142,7 +142,7 @@ function presetLoad(p) {
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKES.includes(+SET.wake)) SET.wake = 0;
   SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.pick = [];
   if (LB.solo && SET.who == 'pick') SET.who = 'rand';
-  SET.opt = {...SET_DEF.opt, ...amtUp({...(SET.opt && typeof SET.opt == 'object' ? SET.opt : {})})};
+  SET.opt = optNow(SET.opt && typeof SET.opt == 'object' ? SET.opt : {});
   svL(); toast('Loaded "' + limitText(p.n, TITLE_MAX) + '"');
 }
 function presetSave(name) {

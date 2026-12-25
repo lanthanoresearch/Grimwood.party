@@ -44,9 +44,9 @@ const BOXES = `(()=>{const F=[],R=e=>e.getBoundingClientRect(),hit=(a,b,g=0)=>a.
  return [...new Set(F)]})()`;
 const LOOKS = [
   `{}`,
-  `{hat:3,sg:2,f:2,sc:1,ol:4,op:1,sh:2,st:4,hp:2,so:1,bp:1,top:2}`,
-  `{hat:5,fg:1,f:4,ol:0,op:2,sh:1,st:2,hp:1,so:0,bp:0,sx:1}`,
-  `{hat:0,sg:0,f:0,ol:3,op:0,sh:0,st:1,hp:3,so:1,bp:0}`,
+  `{sg:2,f:2,sc:1,ol:4,sh:2,st:4,hp:2,pg:1,so:1,bo:1,top:2}`,
+  `{hat:5,fg:1,ol:6,sh:1,st:2,hp:1,pg:0,so:0,bo:2,sx:1}`,
+  `{hat:4,f:0,ol:3,sh:0,st:13,hp:2,pg:0,so:2,bo:3}`,
 ];
 for (const [w, h] of SCREENS) for (const txt of [1, 2]) {
   await p.setViewportSize({width: w, height: h});

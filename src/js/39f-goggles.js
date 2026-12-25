@@ -40,8 +40,8 @@ function headProps(e, props) {
   }
   if (e.helm) props.push({m: 'helm', p: at(HELM.at), q: m3q(P.Rh), s, ts: 1});
 }
-/* the power items of a worn look that are things on the head: a helmet, goggles */
-const headPicks = A => ['sg', 'fg'].map(f => POWER[f].keys[A[f] | 0]).filter(k => k);
+/* what a worn look has on the head that is a thing of its own: a helmet, goggles */
+const headPicks = A => ['sg', 'fg'].map(f => GEAR_ON[f][A[f] | 0]).filter(k => k);
 /* a look's own head gear, put on (the menu's person, portraits) */
 function headGearOf(e, A = e.ap || AP0) {
   e.nvg = e.helm = null; headPicks(A).forEach((k, i) => e[HEADK[k]] = {id: 9003 + i, k});

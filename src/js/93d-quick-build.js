@@ -80,9 +80,8 @@ function qbMake(A, s, sx, dice, off, look, base) {
   if (s.sh) o.sh = 1;
   if (A.dress == 1 && pw < 0) o.ol = 3;                 // a warm jacket, which does not slow you as the long coat does
   else if (s.bare && o.ol == 3) o.ol = 0;
-  /* it dresses you: a ghillie suit or a cloak over it would hide all of it, and goggles would keep a mask or a hat with a
-     brim off. A helmet stays on, over whatever is on the face */
-  o.op = 0; if (NOT_WITH.some(r => r.by == 'fg' && clash(r, o))) o.fg = 0;
+  /* it dresses you: goggles would keep a mask or a hat with a brim off. A helmet stays on, over whatever is on the face */
+  if (NOT_WITH.some(r => r.by == 'fg' && clash(r, o))) o.fg = 0;
   return cleanAp(o);
 }
 /* face, hair, colours and clothes. dress: 0 dark and quiet, 1 warm, 2 well protected, nothing: a shirt and trousers */
@@ -184,7 +183,7 @@ function qbOpen(way = '') {
   if (QB.on || G.phase != 'menu' || $('cust').hidden) return;
   if (CUST.more) { custMore(false); $('bMore').focus({preventScroll: true}) }   // (the focus comes back there)
   qbFirstOff();
-  CUST.peek = null;   // (the whole person, with all they wear)
+  CUST.last = null;   // (the whole person, with all they wear)
   Object.assign(QB, {on: true, ap: null, base: ME.ap, way, step: 0, A: {}});
   qbSeeds(); showAp(); statsUI();
   QB.box = el('div', 'qb');

@@ -2,6 +2,7 @@
 // order) with the game's own renderer, and writes them side by side into assets/ui/things.webp. What is worn is drawn on a
 // grey figure: each picture is taken twice, with the thing and without it, and only what differs keeps its colours.
 //   node scripts/build.mjs && node scripts/bake-thing-pics.mjs [a png of all of them, to look at]
+// ONLY=hat3,flare draws those and saves nothing but the png; ADD=flaregun,flare puts new ones in the file beside those already in it.
 import {createRequire} from 'node:module'; import {dirname, join} from 'node:path'; import {fileURLToPath, pathToFileURL} from 'node:url'; import {mkdirSync, writeFileSync, readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const root = dirname(dirname(fileURLToPath(import.meta.url))), require = createRequire(import.meta.url), {chromium} = require('playwright');
@@ -57,14 +58,15 @@ await E(`(()=>{
    for(let c=0;c<3;c++)A.data[o+c]=gr[c]*(1-k)+Math.min(255,A.data[o+c]*lens)*k;A.data[o+3]=255*a*(k*edge+(1-k)*.8*e)}
   t.width=W;t.height=H;t.getContext('2d').putImageData(A,0,0);g.imageSmoothingQuality='high';g.drawImage(t,x,y,w,h);return key};
  return of.length})()`);
-const n = await E('THPIC.of.length'), only = process.env.ONLY ? process.env.ONLY.split(',') : null, keys = await E('THPIC.of');
-for (let i = 0; i < n; i++) { if (only && !only.some(o => keys[i].startsWith(o))) continue; await p.evaluate(i => window.__one(i), i); process.stdout.write(keys[i] + ' ') }
+const n = await E('THPIC.of.length'), add = process.env.ADD, only = process.env.ONLY || add ? (process.env.ONLY || add).split(',') : null, keys = await E('THPIC.of');
+if (add) await p.evaluate(async u => { const i = new Image(); i.src = u; await i.decode(); window.__sheet.getContext('2d').drawImage(i, 0, 0); window.__q = .92 }, 'data:image/webp;base64,' + readFileSync(join(root, 'assets/ui/things.webp')).toString('base64'));
+for (let i = 0; i < n; i++) { if (only && !only.some(o => add ? keys[i] == o : keys[i].startsWith(o))) continue; await p.evaluate(i => { const {w, h, cols} = window.__E('THPIC'); window.__sheet.getContext('2d').clearRect(i % cols * w, Math.floor(i / cols) * h, w, h); return window.__one(i) }, i); process.stdout.write(keys[i] + ' ') }
 console.log();
-const [webp, png] = await p.evaluate(() => [window.__sheet.toDataURL('image/webp', .86), window.__sheet.toDataURL('image/png')]);
+const [webp, png] = await p.evaluate(() => [window.__sheet.toDataURL('image/webp', window.__q || .86), window.__sheet.toDataURL('image/png')]);
 await b.close();
 const bytes = u => Buffer.from(u.split(',')[1], 'base64');
 if (process.argv[2]) writeFileSync(process.argv[2], bytes(png));
-if (!only) {
+if (!only || add) {
   mkdirSync(join(root, 'assets/ui'), {recursive: true}); writeFileSync(join(root, 'assets/ui/things.webp'), bytes(webp));
   /* its address changes with it: browsers keep assets for a day */
   const f = join(root, 'src/js/93d-thing-pics.js'), v = createHash('sha256').update(bytes(webp)).digest('hex').slice(0, 6);

@@ -34,10 +34,10 @@ const waited = () => E('QB.t=-1e4;0'), card = async n => { await waited(); await
 
 if (want('people')) {
   console.log('people');
-  const r = await J(`(()=>{const bad=[],B=cleanAp({st:3,sg:1,so:2});let n=0,twins=0;
+  const r = await J(`(()=>{const bad=[],B=cleanAp({st:3,hp:2,pg:1,fg:1,so:2,bo:2});let n=0,twins=0;
     const S=ap=>{const s=qbStats(ap);return{tall:tallOf(ap),pow:s.speed.total,str:s.strength.total,tough:s.health.total,noise:s.noise.total,hear:s.hearing.total,seen:s.seen.total,heat:s.heat.total,guard:s.guard.total}};
     const say=(w,A)=>{if(bad.length<12)bad.push(w+' '+JSON.stringify(A))};
-    const legal=(ap,A)=>{n++;if(JSON.stringify(cleanAp(ap))!=JSON.stringify(ap))say('not a clean look',A);if(ptsUsed(ap)!=ptsOf(ap))say('points '+ptsUsed(ap)+' of '+ptsOf(ap),A);if(['st','hp','so','bp','sg'].some(k=>ap[k]!=B[k])||ap.op||ap.fg&&ap.fg!=B.fg)say('another kit',A);if(A.who!=null&&(ap.sx>.5)!=(A.who==0))say('another body',A)};
+    const legal=(ap,A)=>{n++;if(JSON.stringify(cleanAp(ap))!=JSON.stringify(ap))say('not a clean look',A);if(ptsUsed(ap)!=ptsOf(ap))say('points '+ptsUsed(ap)+' of '+ptsOf(ap),A);if(['st','hp','pg','so','bo','sg'].some(k=>ap[k]!=B[k])||ap.fg&&ap.fg!=B.fg)say('another kit',A);if(A.who!=null&&(ap.sx>.5)!=(A.who==0))say('another body',A)};
     const V=[0,1,2,undefined];
     for(const who of[0,1,undefined])for(const tall of V)for(const pow of V)for(const grit of V)for(const wits of V)for(const dress of V){const A={who,tall,pow,grit,wits,dress};legal(qbPerson(A,n*31+7,n*17+3,B),A)}
     /* each question's three answers, everything else the same: the stat it is about goes up or down with them */

@@ -4,19 +4,22 @@
    and lie side by side in one small file, so a page of them is there at once and costs a frame nothing. What is worn is
    shown on a grey figure, so that only the thing itself stands out.
    THPIC: what is in the file, in order, row by row. */
-const THPIC = {v: '592e4f', w: 144, h: 108, cols: 8, of: [
+const THPIC = {v: '5b9b7c', w: 144, h: 108, cols: 8, of: [
   'hat0', 'hat1', 'hat2', 'hat3', 'hat4', 'hat5', 'hat6', 'hat7', 'hat8', 'helm',
   'f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'nvg', 'thg', 'sc0', 'sc1',
   'top0', 'top1', 'top2', 'top3', 'ol0', 'ol1', 'ol2', 'ol3', 'ol4', 'ol5', 'ol6', 'ol7',
   'gl0', 'gl1', 'gl2', 'gl3', 'sh0', 'sh1', 'sh2', 'sh3',
   'torch', 'flashlight', 'stick', 'rock', 'revolver', 'shotgun', 'decoy', 'tq', 'med',
   'hair0', 'hair1', 'hair2', 'hair3', 'hair4', 'hair5', 'hair6', 'hair7', 'hair8', 'hair9', 'beard0', 'beard1', 'beard2', 'beard3',
-  'knife', 'bat', 'machete', 'bar', 'spear', 'fork', 'axe',
+  'knife', 'bat', 'machete', 'bar', 'spear', 'fork', 'axe', 'flaregun', 'flare',
 ]};
+/* what somebody can have on their belt to pull out, by a look's bo (item kinds) */
+const BELT_OUT = [null, 'flaregun', 'flare', 'decoy'];
 /* which of them shows choice i of field f ('' for none at all: a plain sign) */
 function picKeyOf(f, i) {
-  const P = POWER[f];
-  if (P) { if (!i) return ''; return P.as && f != 'hp' && f != 'bp' ? P.of + P.as[i] : P.keys[i] }
+  if (GEAR_ON[f]) return GEAR_ON[f][i] || '';
+  if (f == 'hp') return START_KIT[4 + i];
+  if (f == 'bo') return BELT_OUT[i] || '';
   if (f == 'st') return START_KIT[i] == 'none' ? 'gl0' : START_KIT[i];
   if (f == 'so') return BELT_KIT[i] || '';
   return f + i;
@@ -25,9 +28,9 @@ function picKeyOf(f, i) {
 const THWORD = {
   hat: ['None', 'Beanie', 'Cap', 'Hood', 'Wide brim', 'Trapper', 'Hard hat', 'Bucket', 'Backwards'], sg: ['None', '', 'Helmet', ''],
   f: ['Bare', 'Bandana', 'Hockey', 'Gas mask', 'Balaclava', 'Glasses', 'Shades', 'Dust', 'Outlaw', 'Sack'], fg: ['None', 'Night', 'Heat'], sc: ['None', 'Scarf'],
-  top: ['Work', 'Flannel', 'Sweater', 'Camo'], ol: ['Nothing', 'Poncho', 'Ghillie', 'Hunting', 'Rain shell', 'Wool coat', 'Cloak', 'Hi-vis'], op: ['None', 'Ghillie', 'Cloak'],
+  top: ['Work', 'Flannel', 'Sweater', 'Camo'], ol: ['Nothing', 'Poncho', 'Ghillie', 'Hunting', 'Rain shell', 'Wool coat', 'Cloak', 'Hi-vis'],
   gl: ['Bare', 'Work', 'Wool', 'Fingerless'], sh: ['Work', 'Runners', 'Hiking', 'Barefoot'], st: ['Torch', 'Nothing', 'Stick', 'Rock', 'Flashlight', 'Revolver', 'Shotgun', 'Decoy', 'Knife', 'Bat', 'Machete', 'Crowbar', 'Spear', 'Pitchfork', 'Axe'],
-  hp: ['None', 'Revolver', 'Shotgun', 'Decoy'], so: ['Nothing', 'Tourniquet', 'First aid'], bp: ['None', 'First aid'], beard: ['None', 'Moustache', 'Beard', 'Long'],
+  hp: ['', 'Revolver', 'Shotgun'], so: ['Nothing', 'Tourniquet', 'First aid'], bo: ['Nothing', 'Flare gun', 'Flares', 'Decoy'], beard: ['None', 'Moustache', 'Beard', 'Long'],
 };
 const NONE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M6.7 17.3 17.3 6.7"/></svg>';
 /* the picture as an element; a sign when there is no such thing. All pictures share one background (--things) */

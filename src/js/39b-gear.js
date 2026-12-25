@@ -78,7 +78,7 @@ function colSee(c) { const l = lumOf(c), s = max(...c) - min(...c); return clamp
 const wearKey = a => [a.ol, a.oc, a.hat, a.f, a.sc, a.sh, a.gl, a.sk, a.c1, a.top, a.pc, a.tc, a.bc].join();
 const WEARC = new Map();
 function wearOf(a) {
-  a = a || AP0; if (a.op) a = wornAp(a);   // the picks themselves: as they are worn
+  a = a || AP0;
   const k = wearKey(a); let w = WEARC.get(k); if (w) return w;
   const L = WEAR.ol[a.ol | 0] || WEAR.ol[0], H = WEAR.hat[a.hat | 0] || {}, F = WEAR.f[a.f | 0] || {}, S = WEAR.sh[a.sh | 0] || {}, C = WEAR.sc[a.sc ? 1 : 0], V = WEAR.gl[a.gl | 0] || {};
   /* the eye: torso (the outer layer if any, else the shirt), legs (trousers; the ghillie covers them), head */
@@ -119,20 +119,18 @@ const heatAllOf = e => { const h = heatOf(e); return .25 * h[0] + .5 * h[1] + .2
 const seeOf = e => e.mon || !e.ap ? 1 : wearOf(apOn(e)).see * bodyMul(e.ap).seen;
 
 /* ---------- the start kit ----------
-   What they picked (39e-wear-rules): the power item where the night allows it, else the ordinary thing. Guns start
-   EMPTY: ammo is found in the woods. The host's setup says which power items people may start with (opt.kit); a thing
-   switched off in "Things to find" is not started with either. */
+   What they picked, as far as the game lets them bring it (39e-wear-rules wornAp: anything, no guns, or nothing). Guns
+   start EMPTY: ammo is found in the woods. What lies out there ("Things to find") is another matter and takes nothing
+   away from anybody. */
 function giveStartKit(e, opt) {
-  const o = opt || (G.setup && G.setup.opt) || {}, its = o.items || {}, A = e.ap = wornAp(e.ap, o);
-  const off = k => its[CARRY_TO[k] || k] === false;
-  let k = START_KIT[A.st | 0] || 'torch'; if (off(k)) k = 'torch';
+  const o = opt || (G.setup && G.setup.opt) || {}, A = e.ap = wornAp(e.ap, o), k = START_KIT[A.st | 0] || 'torch';
   const id = 40000 + e.id * 4;
   e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0}; e.rl = 0; e.back = null;
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 0};
   else if (k == 'flashlight') e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
   else if (k != 'none') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
   headPicks(A).forEach((hk, i) => e[HEADK[hk]] = {id: id + 2 + i, k: hk});
-  const so = BELT_KIT[A.so | 0]; if (so && !off(so)) e.pk[so] = 1;
+  const so = BELT_KIT[A.so | 0]; if (so) e.pk[so] = 1;
   flareKit(e, o);   // 54c
   refreshHold(e);
 }

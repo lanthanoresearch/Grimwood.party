@@ -3,20 +3,19 @@
 Owner messages 133 and 134 (verbatim in docs/OWNER_REQUESTS.md; read them whole). This spec has their gear and character screen parts.
 mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the HUD, chat when dead, brightness, pitch black.
 
-## The character screen: one place for one kind of thing (message 134; this shapes everything below)
-- One list per kind of thing. Looking for a hat, you go to Head and every hat is there. No second menu elsewhere with other
-  hats. Kinds, as few as make sense: Body, Face and hair, Head, Mask, Top, Over it, Hands, Legs, Feet, In your hands, Belt.
-- Each list has the ordinary things, then a marked section "Power items": the ones that do a lot (Head: helmet, night
-  vision goggles, heat vision goggles; clothing: ghillie suit, thermal cloak...; In your hands: the guns, heat decoy; Belt:
-  first-aid kit...). You pick BOTH: an ordinary one and, if you like, a power one. Both picks are plainly marked, and it is
-  plain which one you wear in a game with power items and which one without.
-- A game that allows power items uses the power pick, otherwise the ordinary one: with guns not allowed you still have your
-  second choice. Clothing, power clothing too, is allowed practically always. The host's choice: power items allowed or
-  not, in the setup screen (this stream owns that row: it takes over the "start kit" choice, sKit / opt.kit, which old
-  setups still carry: anything = allowed, no guns = guns not allowed, basics and torch only = not allowed). What is found in
-  the woods is a separate matter (the amounts, mode-rules.md).
-- The helmet and hat rule below is this same rule: hat picked, helmet picked as power item: in a game you wear the helmet
-  and no hat; without power items the hat. The hat is kept in the character screen and shown greyed while the helmet is on.
+**What people pick, what a game lets them start with and the Gatling gun's choice are in character-lists.md (owner messages 317 to 324).
+Where this page says otherwise, that one is right.** Corrected here to match.
+
+## The character screen: one place for one kind of thing (messages 134 and 317)
+- One list per kind of thing. Looking for a hat, you go to Head and everything for the head is there, the helmet too. Pages, in
+  order: Body, Points, Face and hair, Head, Mask (goggles too), Top (the shirt, then all that goes over it), Hands, Legs, Feet,
+  In your hands, Belt. One of a kind is picked, and that is the one you wear.
+- In your hands has two lists, an everyday thing and a gun, both always picked, and above them which of the two you would rather
+  start with. The guns are the only power items there are. The belt has two short lists: for when you are hurt, and to pull out.
+- A game says what people start with in three ways (opt.kit): anything they picked (0; the old 4), no guns (1; the old 2 and 3),
+  nothing (5). Clothes and the helmet are never up to the host. What is found in the woods is a separate matter (the amounts).
+- Picking one takes the other off, helmet and hat alike; nothing is greyed. What a choice would take off that stands on another
+  page (goggles, for a hat with a brim) is shown struck through in its corner.
 - Simple to use with a thumb: few taps, no scrolling sideways through a dozen tabs, no explaining sentences. The person in the
   picture always wears what you are looking at.
 - "None" is always a choice and always gives something: bare hands, bare head, barefoot.
@@ -38,12 +37,11 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
 ## What can be worn together
 - One rule table in one place, used by the character screen, the start kit, AI people, random people and cleanAp (an old
   save or another player's page can never bring in an impossible set).
-- Helmet and hat: never both. Choosing the helmet shows the hat as None and greys the hat choice out, saying why in a few
-  words. The hat you had is remembered: take the helmet off in the character screen and it is back. In a game you join
-  with the helmet only: if it comes off there is no hat under it.
+- Helmet and hat: never both. They are one list: picking one takes the other off. If the helmet comes off in a game there is no
+  hat under it.
 - Masks: one at a time (hockey mask, gas mask, ... are one choice already; keep it so). Goggles go OVER a face mask and must
   look right on every one of them; helmet over masks without anything poking through. What cannot be made to fit cleanly is
-  not allowed together, and the choice is greyed out with the reason. Hood of an outer layer with hats and helmets: same.
+  not allowed together: the one picked last stays. Hood of an outer layer with hats and helmets: same.
 - Test every pair of head things (hat, helmet, goggles up and down, face, hair, hood) by picture on several heads, and by a
   script that measures one mesh through another. Look at every picture.
 
@@ -86,7 +84,7 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
 
 ## The legendary gun
 - One automatic gun with a 100-round belt or drum, 10 rounds a second, no ammunition for it anywhere else. Super rare: never
-  more than one a game, in most games none; the host can choose Never, Rare (normal) or Always. It lies somewhere worth
+  more than one a game, in most games none; the host can choose Off, Very rare, Rare (normal), Often or Always (40b MG_ODDS). It lies somewhere worth
   finding (a wreck, a crate, a forgotten camp), different every night, never next to the start.
 - A full one, fired by someone who manages to keep most of it on target, kills a normal monster (life 600-800) and little
   more. It is a beast: strong climb and wander while firing, slower to carry and to turn, both hands, very loud, a muzzle
@@ -96,7 +94,8 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
 - Older branch stream/weapons (db062c5) adds a rifle to GUNS: keep GUNS open to more guns. Put new gun code in its own file.
 - Built (40b-belt-gun rules, sight and sound; 40c-belt-gun-mesh shapes). Three old crates with iron bands stand in every
   wood more than 230 m from the start, one near a building or wreck, two at burnt-out fires; one night in about 11 one of
-  them holds the gun, else small finds. Host choice under Advanced options, Things to find.
+  them holds the gun, else small finds. Host choice under Advanced options, below the amounts. The host's page settles it when the
+  night is cast (94 castNight, 40b legNow) and sends yes or no, so pages of any age agree.
 - Measured (`node scripts/test-belt-gun.mjs`): 12 a hit; a person who holds it steadily from 12 m lands 63% of the belt and
   kills a normal creature (700) with about 90 rounds, a tough one keeps 25%; badly held from 18 m it leaves a quarter.
   Two people firing at once cost the page 0.12 ms a frame; firing adds about 770 bytes a second to what the host sends
@@ -120,27 +119,25 @@ mode-rules.md has the modes, setup, open woods and joining; clear-screen.md the 
   the side the camera looks over; the camera comes up a little while you kneel at it.
 - The legendary gun (40b mgHold, mgGlow): held at the hip beside you in third person, up in the corner of your own view in
   first person (narrower screens bring it in), its flash carries over from round to round instead of blinking.
-- The character screen (93-customize seenAp): your person takes off what hides the page you are on (a coat on Top, a long
-  one on Legs, hats and masks on Face and hair); the numbers stay those of all you wear. A choice is marked when it is on
-  the person in the picture; a pick kept for other nights has a dashed edge. The thing card shows clothes as a close
+- The character screen (93-customize seenAp): your person takes off what hides the page you are on (a coat on Top
+  while you choose the shirt, a long one on Legs, hats and masks on Face and hair); the numbers stay those of all you wear. The thing card shows clothes as a close
   picture of you wearing them (95a PORT_CLOSE), made between frames.
 
 ## Correction by owner message 145 (newest wins)
 - **Night vision goggles (and heat goggles) belong with the face things**: glasses, sunglasses, masks. One on the face at a time.
-- **The helmet belongs with the hats**, as the better one: a power item in the same list. One on the head at a time. Goggles and a
+- **The helmet belongs with the hats**, as the better one, in the same list. One on the head at a time. Goggles and a
   hat or helmet go together (face and head are two places) unless the two really cannot be worn at once.
-- Every place that lists them follows: the character screen, the things to find, the power items rows, what you carry, the
+- Every place that lists them follows: the character screen, the things to find, what you carry, the
   pictures. Things are shown by their picture first, with one short word; no walls of the same text.
 
 ## Message 168 (newest wins)
-- **Both picks in every list that has power things** ("give everything that thing, like shirts"): the everyday one and the power one, shown as two marked places at the top of the list (Everyday, Power). A game with power things uses the
-  power pick, otherwise the everyday one. A list without power things shows one pick only.
-- **What the maker of a game decides about gear is short**: Guns (yes, no) and Other power things (yes, no). Never clothes, looks or bodies: "the maker should only really have control over ... guns. Other than that, they really don't
+- (Two picks in every list, everyday and power, and a switch for "other power things": taken back by messages 317 and 319, see the top.)
+- **What the maker of a game decides about gear is short**, never clothes, looks or bodies: "the maker should only really have control over ... guns. Other than that, they really don't
   need to have control over a ton of different things." Everything else a maker chooses is about the night itself (mode, land, weather, monsters, amounts).
 - Not greyed out: picking one takes the other off (face-wear.md, message 168, point 4).
 ## How it was built (third round)
 - Goggles are a face pick (`fg`: 1 night vision, 2 heat), the helmet a head pick (`sg` 2); 39e-wear-rules says what cannot be
-  worn at once and the picture is crossed out with the reason above it. Older saved looks are carried over (splitPicks).
+  worn at once. Older saved looks are carried over (39e apNow).
 - The legendary gun is held in both hands whenever it is out, walking, crouching or firing (40b mgHold, 11-rig).
 - Trouser legs (14g-feet CUFFS): the body's own hem is cut off straight at CUFF_Y and the leg goes on in a piece measured on
   the body's own triangles, which changes shape with it. Hiking boots have the trousers inside them, the others outside.

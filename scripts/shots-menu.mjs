@@ -36,7 +36,7 @@ if (want('home')) {
 }
 if (want('cust')) {
   await E(`openCust('body')`); await tick(30, 1 / 15); await shot('10-cust-body');
-  for (const t of ['face', 'head', 'mask', 'top', 'over', 'legs', 'feet', 'held', 'belt']) { await E(`custGo('${t}')`); await tick(25, 1 / 15); await shot('11-cust-' + t); }
+  for (const t of ['face', 'head', 'mask', 'points', 'top', 'legs', 'feet', 'held', 'belt']) { await E(`custGo('${t}')`); await tick(25, 1 / 15); await shot('11-cust-' + t); }
   await E(`custGo('body')`);
   /* feats: add and remove points, see the stats move */
   await E(`setAp({...ME.ap,sp:4,sta:0})`); await tick(3); await shot('12-feats-delta');
