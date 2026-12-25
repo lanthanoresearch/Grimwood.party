@@ -185,7 +185,10 @@ void main(){
 /* near the rim (21b) */float rs=rimStone(p,b.b*.6+a.r*.4);
  vec2 u3=G.y<.74?(abs(G.x)>abs(G.z)?vP.zy:vP.xy)*.085:u2;
 #ifdef WINTER
- vec2 pS=p,tgS;vec4 tkS;float qS,sK=snowCover(pS,G,D,b,tkS,tgS,qS);vec4 l0=vec4(.25,.25,.25,1.),l1=l0,l2=l0,l3=l0,n0=vec4(.5,.5,.5,1.),n1=n0,n2=n0,n3=n0;if(sK<1.){l0=texture(uA,vec3(u,3.));l1=texture(uA,vec3(u*1.15,4.));l2=texture(uA,vec3(u2*1.6,5.));l3=texture(uA,vec3(u3,2.));n0=texture(uN,vec3(u,3.));n1=texture(uN,vec3(u*1.15,4.));n2=texture(uN,vec3(u2*1.6,5.));n3=texture(uN,vec3(u3,2.));}
+ vec2 pS=p,tgS;vec4 tkS;float qS,sK=snowCover(pS,G,D,b,tkS,tgS,qS);vec4 l0=vec4(.25,.25,.25,1.),l1=l0,l2=l0,l3=l0,n0=vec4(.5,.5,.5,1.),n1=n0,n2=n0,n3=n0;
+vec4 w=vec4(1.-max(wm,wd),wm,wd*(1.-wm*.6),0.);w*=(1.-wr);w.w=wr;
+ /* only what shows between the snow is looked up: none of it under full snow, elsewhere the one or two layers that lie there (a field and the rim use them all) */
+ if(sK<1.){bool fl=uFld.z>0.||uRimA.y>0.&&rs>0.;if(fl||w.x>.01){l0=texture(uA,vec3(u,3.));n0=texture(uN,vec3(u,3.));}if(fl||w.y>.01){l1=texture(uA,vec3(u*1.15,4.));n1=texture(uN,vec3(u*1.15,4.));}if(fl||w.z>.01){l2=texture(uA,vec3(u2*1.6,5.));n2=texture(uN,vec3(u2*1.6,5.));}if(fl||w.w>.01){l3=texture(uA,vec3(u3,2.));n3=texture(uN,vec3(u3,2.));}}
 #else
  vec4 l0=texture(uA,vec3(u,3.)),l1=texture(uA,vec3(u*1.15,4.)),l2=texture(uA,vec3(u2*1.6,5.)),l3=texture(uA,vec3(u3,2.));vec4 n0=texture(uN,vec3(u,3.)),n1=texture(uN,vec3(u*1.15,4.)),n2=texture(uN,vec3(u2*1.6,5.)),n3=texture(uN,vec3(u3,2.));
 #endif
@@ -194,7 +197,11 @@ void main(){
 #ifdef WINTER
  l1.rgb=sqrt(vec3(dot(l1.rgb*l1.rgb,vec3(.3,.45,.25)))*vec3(1.35,1.06,.7));/* the moss and the grass are dead and brown */
 #endif
- vec4 w=vec4(1.-max(wm,wd),wm,wd*(1.-wm*.6),0.);w*=(1.-wr);w.w=wr;vec4 h=vec4(n0.b,n1.b,n2.b,n3.b)+w*1.4;float m=max(max(h.x,h.y),max(h.z,h.w))-.28;w=max(h-m,0.)*step(.01,w);w/=dot(w,vec4(1));
+
+#ifndef WINTER
+ vec4 w=vec4(1.-max(wm,wd),wm,wd*(1.-wm*.6),0.);w*=(1.-wr);w.w=wr;
+#endif
+ vec4 h=vec4(n0.b,n1.b,n2.b,n3.b)+w*1.4;float m=max(max(h.x,h.y),max(h.z,h.w))-.28;w=max(h-m,0.)*step(.01,w);w/=dot(w,vec4(1));
  vec3 A=l0.rgb*l0.rgb*w.x+l1.rgb*l1.rgb*w.y+l2.rgb*l2.rgb*w.z+l3.rgb*l3.rgb*w.w;vec4 n=n0*w.x+n1*w.y+n2*w.z+n3*w.w;A*=(.5+.75*a.b)*mix(1.,.5,smoothstep(.7,.4,G.y));{float gr=dot(A,vec3(.35,.45,.2));A=mix(vec3(gr),A,.68)*.8;}vec3 t=vec3(n.xy*2.-1.,0.)*mix(1.25,.5,smoothstep(8.,60.,D));vec3 N=normalize(G+vec3(t.x,0.,t.y)*.95);float R=.88,sp=.045;float ao=n.a;
  float wet=smoothstep(.58,.7,a.b*.7+b.r*.35);R=mix(R,.5,wet*.6);A*=mix(1.,.72,wet);
  if(
@@ -207,7 +214,7 @@ void main(){
  {vec4 mk=texture(uMk,vP.xz/uMW+.5);float tr=smoothstep(.2,.75,mk.r+(b.r-.5)*.35)*(1.-wr),rd=smoothstep(.2,.7,mk.b+(b.g-.5)*.3)*(1.-wr),wv=min(mk.g*2.,1.),bd=clamp(mk.g*2.-1.,0.,1.),wt=smoothstep(.1,.8,wv+(b.b-.5)*.3);
   
 #ifdef WINTER
-  vec4 dg=vec4(.25,.25,.25,1.),gv=dg,gn=vec4(.5,.5,1.,1.);if(sK<1.){dg=texture(uA,vec3(u*1.1,5.));gv=texture(uA,vec3(u*.9,17.));gn=texture(uN,vec3(u*.9,17.));}
+  vec4 dg=vec4(.25,.25,.25,1.),gv=dg,gn=vec4(.5,.5,1.,1.);if(sK<1.&&(tr>0.||rd>0.||bd+(b.g-.5)*.45>0.)){dg=texture(uA,vec3(u*1.1,5.));gv=texture(uA,vec3(u*.9,17.));gn=texture(uN,vec3(u*.9,17.));}
 #else
   vec4 dg=texture(uA,vec3(u*1.1,5.)),gv=texture(uA,vec3(u*.9,17.)),gn=texture(uN,vec3(u*.9,17.));
 #endif

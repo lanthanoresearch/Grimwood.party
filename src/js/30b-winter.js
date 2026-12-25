@@ -142,19 +142,19 @@ const WIN_CAP = {cabin: [.2, .14, .5], house: [.2, .15, .5], p_silo: [.15, .12, 
 /* ---------- the work, in pieces ---------- */
 /* what has to be made: each a small job on its own. MS is swapped for winter's set while one runs */
 WIN.jobs = () => {
-  const J = [], M = WIN.M, mk = (f, put, coat) => J.push(function* () { const m = f(); yield; if (coat) { snowCoat(m, coat); yield } put(m.build()) });
+  const J = [], M = WIN.M, mk = (f, put, coat) => J.push(function* () { const m = f(); yield; if (coat) { snowCoat(m, coat); yield } put(yield* m.buildG()) });
   M.tree = []; TREES.forEach((o, i) => { M.tree[i] = []; for (const q of [0, 1]) mk(() => (o.f || conifer)(o.seed, q, {...o, win: 1}), m => M.tree[i][q] = m) });
   M.ug = sumMesh('ug').slice(); const ug = (i, f) => { M.ug[i] = [null, null]; for (const q of [0, 1]) mk(() => f(q), m => M.ug[i][q] = m) };
   ug(0, winterFern); ug(1, winterGrass); ug(2, winterBush); ug(6, winterStalks); ug(7, winterBramble); ug(5, q => conifer(SAPS[0].seed, q, {...SAPS[0], win: 1, keep: .5})); ug(8, q => conifer(SAPS[1].seed, q, {...SAPS[1], win: 1, keep: .5}));
-  M.rock = [[], [], [], []]; for (let i = 0; i < 3; i++) for (const q of [0, 1]) mk(() => rockMesh(i * 7 + 3, q ? 2 : Q === QUAL.high ? 4 : 3), m => M.rock[i][q] = m, .1);
+  M.rock = [[], [], [], []]; for (let i = 0; i < 3; i++) for (const q of [0, 1]) J.push(function* () { const m = yield* rockG(i * 7 + 3, q ? 2 : Q === QUAL.high ? 4 : 3); yield; snowCoat(m, .1); yield; M.rock[i][q] = yield* m.buildG() });
   J.push(() => { const s = snowCap(stumpMesh(), .16, .11).build(); M.rock[3] = [s, s] }); M.log = []; for (const q of [0, 1]) mk(() => logMesh(3, q), m => M.log[q] = m, .24);
-  const cap = (k, f) => J.push(function* () { const m = f(); yield; yield* snowCapG(m, ...WIN_CAP[k]); yield; M[k] = m.build() });
-  cap('cabin', cabinMesh); cap('barn', barnMesh); cap('house', farmhouseMesh); cap('wreck', winCar); cap('lamp', lampMesh); cap('camp', campMesh);
+  const cap = (k, f, G) => J.push(function* () { const m = G ? yield* G() : f(); yield; yield* snowCapG(m, ...WIN_CAP[k]); yield; M[k] = yield* m.buildG() });
+  cap('cabin', cabinMesh); cap('barn', barnMesh); cap('house', 0, farmhouseG); cap('wreck', winCar); cap('lamp', lampMesh); cap('camp', campMesh);
   for (const k in PT) if (WIN_CAP['p_' + k]) cap('p_' + k, PT[k].mesh || winCar);
   M.br = [[], [], []]; for (const k of [0, 1, 2]) for (const q of [0, 1]) mk(() => { WIN.bare = 1; try { return branchMesh(k, q) } finally { WIN.bare = 0 } }, m => M.br[k][q] = m);
   J.push(() => frostDraw(scrAsp()));   // the frost on the view (55e)
   /* the bridges' boards and the logs across the water, with snow on them (22b and 22c make them; here they only hand over how) */
-  WIN.q = []; try { spanMeshes(); natMeshes() } finally { for (const [k, f] of WIN.q) { const b = /^sp_[brcsw]\d?$/.test(k); if (b || /^nt_l/.test(k)) J.push(function* () { const m = new Mesh(); f(m); yield; if (b) yield* snowCapG(m, .05, k[3] == 'w' ? .1 : .066); else snowCoat(m, .2); yield; M[k] = m.build() }) } WIN.q = null }
+  WIN.q = []; try { spanMeshes(); natMeshes() } finally { for (const [k, f] of WIN.q) { const b = /^sp_[brcsw]\d?$/.test(k); if (b || /^nt_l/.test(k)) J.push(function* () { const m = new Mesh(); f(m); yield; if (b) yield* snowCapG(m, .05, k[3] == 'w' ? .1 : .066); else snowCoat(m, .2); yield; M[k] = yield* m.buildG() }) } WIN.q = null }
   return J;
 };
 /* the car takes most of a second to carve: winter dresses the one made at the start (30 buildAssets hands it over) */
