@@ -70,8 +70,7 @@ function qbMake(A, s, sx, dice, off, look, base) {
   if (gr < 0) { f.ft++; f.ey++; f.tg = 0; down.push('tg') }
   if (gr > 0) { f.tg += more() + s.x.tg; f.ft--; up.push('tg') }
   if (wi > 0) f.ey++; if (wi < 0) f.sta++;
-  if (A.dress == 1) f.wm = 2;   // dressed for the cold: the body too
-  const K = FEAT.map(q => q[0]).filter(k => k != 'wm' && !up.includes(k)), free = K.filter(k => !down.includes(k));
+  const K = FEAT.map(q => q[0]).filter(k => !up.includes(k)), free = K.filter(k => !down.includes(k));
   const a = free[floor(r() * free.length)], b = free[floor(r() * free.length)]; f[a]++; f[b]--;
   const sum = () => FEAT.reduce((s, q) => s + f[q[0]], 0), max = ptsOf(o), best = L => L.reduce((x, k) => f[k] > f[x] ? k : x), least = L => L.reduce((x, k) => f[k] < f[x] ? k : x);
   for (const k in f) f[k] = clamp(f[k], 0, 5);

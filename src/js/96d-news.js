@@ -6,6 +6,14 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-25b', date: '2026-12-25', title: 'What you pick and carry', items: [
+    'Your clothes are in one place: pick your shirt, scroll down, and pick what you put over it.',
+    'Only guns are power items. Pick a gun and something else for your hands, and which of the two you would rather start with. Where guns are not allowed you start with the other one; a hunt starts with your gun.',
+    'The map and the heat decoy ride on the belt and never take a hand.',
+    'Warmth points are gone: how warm you are comes from your clothes. There is a new giant coat that keeps you very warm in winter and holds some of your heat in.',
+    'Pick what sits on your belt: something for when you need it, and something to pull out.',
+    'The Gatling gun has its own row: off, very rare, rare, often or always.'
+  ]},
   {id: '2026-12-25zr', date: '2026-12-25', title: 'You can hear each other', items: [
     'Voices are much louder and clearer, and everybody is about equally loud, whatever microphone they have.',
     'While somebody near you talks, the wind and the music step back a little.',
@@ -25,15 +33,6 @@ const NEWS = [
     'The monster sees a new fire from far away and comes to look. Light one and be somewhere else.',
     'Step into a fire and you burn. Lie down and roll to put it out.',
     'Making a fire can have a key, a controller button or a touch button of its own: Settings, Controls.'
-  ]},
-  {id: '2026-12-24zq', date: '2026-12-24', title: 'Pick your things', items: [
-    'One list for everything of a kind: the helmet is with the hats, the goggles with the masks, and all you can wear over your shirt is in one place, on the same page as the shirt.',
-    'Pick a gun and something else for your hands, and which of the two you would rather start with. Where guns are not allowed you have the other one. A hunt always starts with your gun.',
-    'Your belt holds two kinds of things: one for when you are hurt, and one to pull out whenever you like: a flare gun, flares or a heat decoy.',
-    'Flare guns and flares are now something you pick. Nobody gets them for nothing any more, but you still find them out there.',
-    'Points have a page of their own, right next to Body.',
-    'Setting up a game: people start with anything they picked, with no guns, or with nothing at all. Clothes always stay on.',
-    'The Gatling gun has its own row: off, very rare, rare, often or always.'
   ]},
   {id: '2026-12-24zm', date: '2026-12-24', title: 'The map', items: [
     'A map of the area to carry: set out with one (Customize), or find one in a house, a cabin, a car or a camp. Use opens it and folds it again.',

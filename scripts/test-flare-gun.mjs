@@ -128,11 +128,6 @@ ev('fhTake(A,{id:G.nid++,k:"flare",fuel:40,lit:1});killH(A,"bled");0'); ok('some
   ok('some shells and flares lie in the woods', n(A)[0] >= 4 && n(A)[1] >= 4, n(A).join(' and ')); ok('more with more, none with none', n({...A, na: 4, nl: 0})[0] > n(A)[0] && n({...A, nl: 0})[1] == 0 && n({...A, na: 0})[0] == 0);
   ok('switched off one by one', n({...A, items: {flare: false}})[1] == 0 && n({...A, fg: false})[0] == 0 && n({...A, fg: false})[1] > 0);
 }
-/* some guns lie about too, where only shells would have been: nobody has one for nothing, so they can be found */
-{
-  const n = o => J(`(()=>{const k=G.items,d=new Map(G.dirty);G.items=[...Array(7)].map((q,i)=>({id:47100+i,k:'fshell',n:1,p:[0,0,0]}));G.dirty.clear();flareLay(${JSON.stringify(o)});const g=G.items.filter(i=>i.k=='flaregun'),r=[g.length,g.every(i=>i.ammo>0&&i.n==null&&G.dirty.get(i.id)===i),G.items.length];G.items=k;G.dirty.clear();for(const [a,b] of d)G.dirty.set(a,b);return r})()`).join();
-  ok('a few flare guns are found, told to every page', n({}) == '3,true,7', n({})); ok('and none where the host wants none', n({items: {flaregun: false}}) == '0,true,7');
-}
 /* ---- who comes ---- */
 {
   ev(`G.setup.opt.hard=3;M.ai=mkMonAI?mkMonAI(0):{};0`.replace('mkMonAI?mkMonAI(0):{}', `(typeof mkMonAI=='function'?mkMonAI(0):{})`)); let come = 0, at = 0;

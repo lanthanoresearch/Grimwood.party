@@ -58,18 +58,17 @@ check(kit[0] == 'revolver' && kit[1] === 0, 'a starting revolver is empty');
 check(kit[2] == null && kit[3] == 'torch', '"No guns" gives a torch instead');
 check(kit[4] == 'shotgun' && kit[5] === 0, 'a starting shotgun is empty');
 /* the other things you can start with: a heat decoy or a tourniquet on the belt or a first-aid kit in a pouch */
-const kit2 = J(`(()=>{const h=G.me,o=[];h.ap=cleanAp({...h.ap,st:7,so:1});giveStartKit(h,{});o.push(h.tool?h.tool.k:beltList(h).join(),h.pk.tq,h.pk.med);h.ap=cleanAp({...h.ap,bp:1});giveStartKit(h,{});o.push(h.pk.tq,h.pk.med);giveStartKit(h,{kit:3});o.push(h.tool?h.tool.k:beltList(h).join()||null,h.pk.med,h.lt&&h.lt.k);h.ap=cleanAp({...h.ap,st:0,so:0,hp:0,bp:0});giveStartKit(h,{});return o})()`);
+const kit2 = J(`(()=>{const h=G.me,o=[];h.ap=cleanAp({...h.ap,st:1,so:1,bo:3,hp:1,pg:0});giveStartKit(h,{});o.push(h.tool?h.tool.k:beltList(h).includes('decoy')?'decoy':null,h.pk.tq,h.pk.med);h.ap=cleanAp({...h.ap,so:2});giveStartKit(h,{});o.push(h.pk.tq,h.pk.med);giveStartKit(h,{kit:5});o.push(h.tool?h.tool.k:beltList(h).join()||null,h.pk.med,h.lt&&h.lt.k);h.ap=cleanAp({...h.ap,st:0,so:0,hp:0,bo:0});giveStartKit(h,{});return o})()`);
 check(kit2[0] == 'decoy' && kit2[1] == 1 && kit2[2] == 0, 'you can start with a heat decoy and a tourniquet on the belt');
-check(kit2[3] == 0 && kit2[4] == 1, '... or a first-aid kit in a pouch');
-check(kit2[5] == null && kit2[6] == 0 && kit2[7] == 'torch', 'Power items off: the decoy and the first-aid kit stay at home');
+check(kit2[3] == 0 && kit2[4] == 1, '... or a first-aid kit on the belt');
+check(kit2[5] == null && kit2[6] == 0, 'Nothing at all: the decoy and the first-aid kit stay at home');
 /* both picks of every kind are kept, and the host's setting says which of the two you bring: with power items, without */
-const both = J(`(()=>{const h=G.me,A=cleanAp({...AP0,hat:2,sg:2,ol:5,op:1,st:4,hp:2,so:1,bp:1}),o={};for(const kit of [0,1,2,3,4]){h.ap=A;giveStartKit(h,{kit});const w=apOn(h);o[kit]=[h.tool?h.tool.k:null,h.lt?h.lt.k:null,!!h.helm,w.hat,w.ol,h.pk.med,h.pk.tq].join()}h.ap=cleanAp({...AP0});giveStartKit(h,{});return o})()`);
+const both = J(`(()=>{const h=G.me,A=cleanAp({...AP0,hat:2,sg:2,ol:5,op:1,st:4,hp:2,pg:1,so:1}),o={};for(const kit of [0,1,2,3,4]){h.ap=A;giveStartKit(h,{kit});const w=apOn(h);o[kit]=[h.tool?h.tool.k:null,h.lt?h.lt.k:null,!!h.helm,w.hat,w.ol,h.pk.med,h.pk.tq].join()}h.ap=cleanAp({...AP0});giveStartKit(h,{});return o})()`);
 console.log('  power items both / no guns / the old basics / neither / guns only:', JSON.stringify(both));
-check(both[0] == 'shotgun,,true,0,2,1,0', 'All: the shotgun, the helmet with no hat under it, the ghillie suit and the first-aid kit');
-check(both[1] == ',flash,true,0,2,1,0', 'No guns: the second choice for the hands, the rest as picked');
-check(both[3] == ',flash,false,2,2,0,1', 'Neither: the cap is back on, the tourniquet is on the belt; the ghillie suit stays, clothes are never up to the host');
-check(both[2] == both[3], 'a game set up before with "Basics" is the same');
-check(both[4] == 'shotgun,,false,2,2,0,1', 'Guns only: the shotgun, and the ordinary picks but for the clothes');
+check(both[0] == 'shotgun,,true,0,2,0,1', 'All: the shotgun, the helmet with no hat under it, the ghillie suit and the tourniquet');
+check(both[1] == ',flash,true,0,2,0,1', 'No guns: the second choice for the hands, the rest as picked');
+check(both[2] == both[1] && both[3] == both[1], 'old "Basics" and "Power items off" are both no guns now');
+check(both[4] == both[0], 'all four of the old rules that allowed guns are the same as All');
 /* goggles are a face thing, a helmet a head thing (owner message 145): both can be worn at once, each with what does not go
    with it left at home, and what is found on the way puts what was there in a pocket until it is gone again */
 const hf = J(`(()=>{const h=G.me,o={},w=()=>{const a=apOn(h);return [!!h.helm,h.nvg&&h.nvg.k,a.hat,a.f].join()};

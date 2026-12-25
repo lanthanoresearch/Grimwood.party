@@ -17,7 +17,7 @@ const act = () => ev(`(x=>x&&x.a)(interact(me))||''`);
 /* ---- the kit ---- */
 ok('nobody has one unasked', !J('kitN(me)'));
 ok('chosen on the belt: three fires', J(`(()=>{const e={...me,ap:cleanAp({...me.ap,so:3}),pk:{}};giveStartKit(e,{});return e.pk.fkit})()`) == 3);
-ok('switched off by the host: none', !J(`(()=>{const e={...me,ap:cleanAp({...me.ap,so:3}),pk:{}};giveStartKit(e,{items:{fkit:false}});return e.pk.fkit||0})()`));
+ok('brought even when none lie in the woods', J(`(()=>{const e={...me,ap:cleanAp({...me.ap,so:3}),pk:{}};giveStartKit(e,{items:{fkit:false}});return e.pk.fkit||0})()`) == 3);
 ok('a found one goes on the belt, up to two', J(`(()=>{const e={pk:{},mon:false},r=[];for(let i=0;i<3;i++){const it={id:1,k:'fkit'};if(beltFull(e,it))r.push('full');else{beltTake(e,it);r.push(e.pk.fkit)}}return r})()`).join() == '3,6,full');
 ok('the words at it', ev(`takeTxt({k:'fkit'})`) == 'Take fire kit');
 const kits = J(`G.items.filter(i=>i.k=='fkit').map(i=>[i.id,...i.p])`); step(1);

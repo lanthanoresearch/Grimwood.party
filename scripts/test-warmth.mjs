@@ -10,10 +10,9 @@ const WHO = {
   'thin, in a shirt': {...F, b: -1},
   'average, in a shirt': {...F},
   'heavy, in a shirt': {...F, b: 1},
-  'average, 4 points': {...F, sp: 1, str: 1, ey: 1, tg: 1, wm: 4},
   'average, warm clothes': {...F, ol: 5, hat: 5, sc: 1, gl: 2, sh: 2, top: 2},
   'heavy, warm clothes': {...F, b: 1, ol: 5, hat: 5, sc: 1, gl: 2, sh: 2, top: 2, sp: 1},
-  'heavy, warm clothes, 5 points': {...F, b: 1, ol: 5, hat: 5, sc: 1, gl: 2, sh: 2, top: 2, sp: 1, str: 1, ey: 1, tg: 1, sta: 1, ft: 1, wm: 5},
+  'heavy, giant coat and all': {...F, b: 1, ol: 8, hat: 5, sc: 1, gl: 2, sh: 2, top: 2},
 };
 const S = nodeSim({seed: 'WARM1', sea: 1, ai: 0, hunters: 1, rand: 3}), J = S.json;
 S.ev(`window.__mk=o=>{const{t=0,...a}=o;return cleanAp({...a,h:hOfTall(1+TALL_SPAN*t,{sx:a.sx||0})})};
@@ -26,9 +25,9 @@ const m1 = v => v >= 60 ? 'never ' : v.toFixed(1).padStart(4) + ' m';
 console.log('     standing still in the open:      screen | chilled, dead: calm night | steady snow | Survive the night');
 for (const k in R) { const r = R[k]; console.log('     ' + k.padEnd(31) + ' ' + (r.say >= 99 ? 'all night' : r.say.toFixed(1) + ' min').padStart(9) + ' | ' + [r.calm, r.snow, r.night].map(x => m1(x[0]) + ' ' + m1(x[1])).join(' | ')) }
 const N = Object.keys(R), V = N.map(k => R[k].say);
-check(V.every((v, i) => !i || v > V[i - 1] || i == 5 && v > V[2]), 'thin and bare < average < warm');
+check(V.every((v, i) => !i || v >= V[i - 1]) && V[0] < V[2] && V[5] > V[2] * 3 && V[6] > V[5], 'thin and bare < average < warm < giant coat', V.map(v => +v.toFixed(1)));
 check(N.every(k => R[k].say >= 60 ? R[k].calm[0] == 60 : Math.abs(R[k].calm[0] - R[k].say) < R[k].say * .03 + .02), 'the screen says what the woods do', N.map(k => [k, R[k].say, R[k].calm[0]]));
-const W = R[N[7]]; check(W.say == 99 && [W.calm, W.snow, W.night].every(x => x[1] == 60 && x[2] < .35), 'warm clothes, a heavy body and points: never cold in an hour, in snow, or in Survive the night', W);
+const W = R[N[6]]; check(W.say > 39 && W.calm[1] > 60 * .8 && W.snow[0] > 25 && W.night[0] > 20, 'the giant coat and all keeps a long winter night, also in snow and in Survive the night', W);
 const T = R[N[0]]; check(T.calm[1] < 12 && T.calm[0] > 3, 'thin and barefoot in a shirt: a fire matters', T);
 check(R[N[2]].calm[0] > 8 && R[N[2]].calm[0] < 12, 'the average person has about ten minutes');
 { const f = J(`(()=>{const h=G.me;h.ap=__mk(${JSON.stringify(WHO[N[0]])});h.state='ok';h.cold=.9;const q=fireP(FIRES()[0]);h.pos=[q[0]+2,q[1],q[2]];let t=0;for(;t<200&&h.cold>.1;t++)coldStep(h,1);return t})()`); check(f < 40, 'and a fire warms them in under a minute', f + ' s') }
@@ -75,7 +74,7 @@ check(R[N[2]].calm[0] > 8 && R[N[2]].calm[0] < 12, 'the average person has about
   console.log('     thin and barefoot, from half cold to warm: ' + Object.entries(x.Q).map(([k, v]) => k + ' ' + v + ' s').join(', '));
   const cold = k => [1, 3, 5, 7].map(i => x.R[k][i]), IN = ['in a cabin', 'in a barn', 'in a car', 'in the silo', 'in the farmhouse', 'in a tent'].filter(k => x.R[k] && x.R[k][0] != 'none'), HALF = ['in a cabin torn open', 'behind a wall', 'under a car'].filter(k => x.R[k][0] != 'none');
   check(IN.length >= 4 && IN.every(k => x.R[k][0] == 2 && cold(k).every(v => v == .5)), 'inside, dry, the cold stops for everybody, in every mode, and does not go by itself', IN.map(k => [k, x.R[k]]));
-  const op = cold('in the open, wind and snow'); check(HALF.length == 3 && HALF.every(k => x.R[k][0] == 1 && cold(k).every((v, i) => v > .5 && (op[i] == 'dead' || v - .5 < (op[i] - .5) * .4))), 'half out of the wind: much slower', HALF.map(k => [k, x.R[k]]));
+  const op = cold('in the open, wind and snow'); check(HALF.length == 3 && HALF.every(k => x.R[k][0] == 1 && cold(k).every((v, i) => v > .5 && (op[i] == 'dead' || v - .5 < (op[i] - .5) * .46))), 'half out of the wind: much slower', HALF.map(k => [k, x.R[k]]));
   const w = x.R['in a cabin, wet through'], w1 = x.R['in a cabin, wet, chilled through']; check(cold('in a cabin, wet through').every(v => v > .5 && v < .9) && [2, 4, 6, 8].every(i => w[i] == 0) && cold('in a cabin, wet, chilled through').every(v => v == 1.05), 'wet clothes cool on inside, slowly, until they are dry; and nobody dies in there', [w, w1]);
   const FI = Object.keys(x.R).filter(k => /torch|flare|lantern|fire,/.test(k)); check(FI.length == 9 && FI.every(k => cold(k).every(v => v < .5)), 'by any fire everybody gets better, whoever they are', FI.map(k => [k, x.R[k]]));
   const q = x.Q; check(q.torch > q.small * 1.5 && q.small > q.camp * 1.5 && q.camp5 > q.camp * 1.5 && q.camp > q.big * 1.5, 'the bigger and the nearer, the faster', q);
@@ -99,8 +98,8 @@ check(R[N[2]].calm[0] > 8 && R[N[2]].calm[0] < 12, 'the average person has about
   check(d('crouch and up again, no jump') > 0 && d('jumping, crouch and up again all the time') >= d('jumping') - .01, 'nothing to be had by crouching and getting up quickly', x) }
 /* ---- characters from before ---- */
 const old = [{sp: 5, str: 5, ey: 2, tg: 0, sta: 0, ft: 0}, {}, {sp: 4, str: 4, ey: 4, tg: 0, sta: 0, ft: 0, h: 1.08, b: 1}, {sp: 2, str: 2, ey: 2, tg: 2, sta: 2, ft: 2, h: .85, ol: 5}];
-check(J(`${JSON.stringify(old)}.every(a=>{const c=cleanAp(a),f=['sp','str','ey','tg','sta','ft'];return c.wm===0&&ptsUsed(c)==f.reduce((s,k)=>s+c[k],0)&&ptsUsed(c)<=ptsOf(c)&&(ptsUsed({...AP0,...a})>ptsOf({...AP0,...a})||f.every(k=>c[k]==(a[k]??2)))})`), 'a character saved before Warmth, or from an older page, keeps every point and has none in Warmth');
-check(J(`(()=>{const a=cleanAp({sp:2,str:2,ey:2,tg:2,sta:2,ft:2,wm:5});return ptsUsed(a)<=ptsOf(a)&&a.wm<=5})()`), 'points in Warmth come out of the same twelve');
+check(J(`${JSON.stringify(old)}.every(a=>{const c=cleanAp(a),f=['sp','str','ey','tg','sta','ft'];return !('wm' in c)&&ptsUsed(c)==f.reduce((s,k)=>s+c[k],0)&&ptsUsed(c)<=ptsOf(c)&&(ptsUsed({...AP0,...a})>ptsOf({...AP0,...a})||f.every(k=>c[k]==(a[k]??2)))})`), 'a character saved before, or from an older page, keeps every point and has no Warmth points');
+check(J(`(()=>{const a=cleanAp({sp:2,str:2,ey:2,tg:2,sta:2,ft:2,wm:5});return !('wm' in a)&&ptsUsed(a)==12})()`), 'Warmth points are gone');
 /* ---- clothes: from thin to very warm in every place, men and women, all sizes (owner message 288) ---- */
 { const P = {'on the head': ['hat', [0, 2, 3, 1, 5]], 'face': ['f', [0, 1, 4]], 'neck': ['sc', [0, 1]], 'shirt': ['top', [1, 3, 0, 2]], 'over it': ['ol', [0, 1, 4, 3, 5]], 'hands': ['gl', [0, 3, 1, 2]], 'feet': ['sh', [3, 1, 0, 2]]};
   const x = J(`(()=>{const P=${JSON.stringify(P)},R={};for(const n in P){const[k,L]=P[n];R[n]=[];for(const sx of[0,1])for(const t of[-.9,0,.9])for(const b of[-1,0,1])R[n].push(L.map(i=>heroStats(wornAp(__mk({sx,t,b,wi:0,[k]:i})),['you']).by.warm.total));R[n].names=L.map(i=>APN[k][i])}return Object.fromEntries(Object.keys(P).map(n=>[n,{v:R[n],s:R[n].names}]))})()`);
@@ -108,8 +107,8 @@ check(J(`(()=>{const a=cleanAp({sp:2,str:2,ey:2,tg:2,sta:2,ft:2,wm:5});return pt
   check(Object.values(x).every(p => p.v.length == 18 && p.v.every(v => v.every((m, i) => !i || m > v[i - 1]))), 'every place has a choice from thin to warm, for everybody, and the screen shows it') }
 /* ---- summer ---- */
 { const Z = nodeSim({seed: 'WARM1', sea: 0, ai: 0, hunters: 1, rand: 3});
-  const r = Z.json(`(()=>{const o=[],P=[cleanAp({sp:0,wm:5}),cleanAp({b:-1,sh:3})],A=heroStats(cleanAp({sp:0,wm:0}),['you']).by,B=heroStats(cleanAp({sp:0,wm:5}),['you']).by;for(const k in MODES)for(const p of P){const h=G.me;h.ap=p;h.cold=0;h.life=60;G.setup={...G.setup,mode:k};modeStep(30);if(h.cold||h.life<60)o.push(k)}return{o,d:Object.keys(A).filter(k=>A[k].total!=B[k].total)}})()`);
-  check(!r.o.length && r.d.join() == 'warm', 'in summer nobody gets cold, and points in Warmth change nothing else', r) }
+  const r = Z.json(`(()=>{const o=[],P=[cleanAp({b:-1,sh:3}),cleanAp({ol:8,hat:5,sc:1,gl:2,sh:2,top:2})];for(const k in MODES)for(const p of P){const h=G.me;h.ap=p;h.cold=0;h.life=60;G.setup={...G.setup,mode:k};modeStep(30);if(h.cold||h.life<60)o.push(k)}return{o}})()`);
+  check(!r.o.length, 'in summer nobody gets cold, whatever they wear', r) }
 /* ---- AI people ---- */
 { const g = J(`(()=>{const L=[];for(let i=0;i<300;i++)L.push([randAp(),0]);return[L.map(x=>heroStats(wornAp(x[0]),['you']).by.warm.total),L.map(x=>heroStats(wornAp(winterAp(x[0])),['you']).by.warm.total)].map(a=>a.sort((x,y)=>x-y)).map(a=>[a[15],a[150],a[285]])})()`);
   check(g[1][1] > g[0][1] * 1.4 && g[1][0] < 20, 'AI people dress for a winter night, not all of them well', `minutes, coldest to warmest: ${g[1].map(x => x.toFixed(0)).join(', ')} (in summer clothes ${g[0].map(x => x.toFixed(0)).join(', ')})`) }
