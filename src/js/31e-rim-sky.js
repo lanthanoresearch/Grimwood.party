@@ -217,7 +217,7 @@ function rimSkySound(k, time) {
   if (!A && k > .05) {
     A = RSK.au = { t: 0, e: 0, n: [] };
     A.g = c.createGain(); A.g.gain.value = 0; const lp = A.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = .3;
-    lp.connect(A.g); A.g.connect(AU.m); if (AU.rv) A.g.connect(AU.rv);
+    lp.connect(A.g); A.g.connect(AU.x.mus); if (AU.rv) A.g.connect(AU.w.mus);
     /* D, A, D, E, A, C sharp, F sharp: open and warm; every note a pair a hair apart, one to each side */
     for (const [f, v] of [[73.42, 1], [110, .7], [146.83, .6], [164.81, .34], [220, .34], [277.18, .2], [369.99, .15]]) for (const s of [-1, 1]) {
       const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = s * (3 + random() * 3); g.gain.value = v * .5; o.connect(g);
@@ -225,7 +225,7 @@ function rimSkySound(k, time) {
       o.start(); A.n.push(o);
     }
     const w = AU.b.L_wind && AU.b.L_wind[0];
-    if (w) { const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = w; s.loop = true; s.playbackRate.value = .62; f.type = 'lowpass'; f.frequency.value = 520; A.w = c.createGain(); A.w.gain.value = 0; s.connect(f); f.connect(A.w); A.w.connect(AU.m); s.start(0, random() * 8); A.n.push(s) }
+    if (w) { const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = w; s.loop = true; s.playbackRate.value = .62; f.type = 'lowpass'; f.frequency.value = 520; A.w = c.createGain(); A.w.gain.value = 0; s.connect(f); f.connect(A.w); A.w.connect(AU.x.bed); s.start(0, random() * 8); A.n.push(s) }
   }
   if (!A) return;
   A.t += dt; A.e = damp(A.e, k, k > A.e ? 1.2 : 1.6, dt);

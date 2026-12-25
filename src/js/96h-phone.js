@@ -266,7 +266,7 @@ function phPad(B, was) {
 /* ---------- beeps: short and quiet, like an old handset's ---------- */
 function phBeep(k) {
   const c = AU.ctx; if (!c || c.state != 'running' || !AU.m) return;
-  const now = c.currentTime, out = c.createGain(); out.gain.value = k == 'key' ? .035 : .07; out.connect(AU.m);
+  const now = c.currentTime, out = c.createGain(); out.gain.value = k == 'key' ? .035 : .07; out.connect(AU.x.sfx);
   const tone = (f, t0, d, type = 'square') => {
     const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f;
     g.gain.setValueAtTime(0, now + t0); g.gain.linearRampToValueAtTime(1, now + t0 + .004); g.gain.setValueAtTime(1, now + t0 + d - .01); g.gain.linearRampToValueAtTime(0, now + t0 + d);

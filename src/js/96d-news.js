@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-25zr', date: '2026-12-25', title: 'You can hear each other', items: [
+    'Voices are much louder and clearer, and everybody is about equally loud, whatever microphone they have.',
+    'While somebody near you talks, the wind and the music step back a little.',
+    'Settings, Audio: sliders for everything, voices, game sounds, the woods and the music. 100% is normal, and one button puts them all back.',
+  ]},
   {id: '2026-12-24zh', date: '2026-12-24', title: 'Armed at last', items: [
     'A Gatling gun lies somewhere in the woods on some nights. Six spinning barrels, a hundred rounds, and the monster is terrified of it.',
     'New weapons to find or to start with: a hunting knife, a bat, a machete and a spear. The spear flies best.',

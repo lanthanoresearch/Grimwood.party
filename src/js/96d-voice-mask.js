@@ -312,5 +312,5 @@ function voiceGateWorklet() {
   if (typeof registerProcessor == 'function') registerProcessor('gw-gate', GWGate);
   return GWGate;
 }
-/* one module for both (scripts/test-voice-mask.mjs runs the same code in Node) */
-const voiceMaskSrc = () => '(' + voiceMaskWorklet + ')();(' + voiceGateWorklet + ')();';
+/* one module for these and the leveller (96d-voice-level); scripts/test-voice-mask.mjs runs the same code in Node */
+const voiceMaskSrc = () => '(' + voiceMaskWorklet + ')();(' + voiceGateWorklet + ')();' + voiceLevelSrc();

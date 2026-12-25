@@ -663,7 +663,7 @@ function modeEnd() {
 /* ---------- sounds made here (no files): a low bell for a task, a soft knock for news ---------- */
 function modeTone(k, v) {
   const c = AU.ctx; if (!c || c.state != 'running' || !AU.m) return;
-  const t = c.currentTime + .01, g = c.createGain(), out = c.createBiquadFilter(); out.type = 'lowpass'; out.frequency.value = 2400; g.connect(out); out.connect(AU.m);
+  const t = c.currentTime + .01, g = c.createGain(), out = c.createBiquadFilter(); out.type = 'lowpass'; out.frequency.value = 2400; g.connect(out); out.connect(AU.x.sfx);
   const P = {stage: [[98, 1], [147, .5], [196, .35], [293, .18]], done: [[131, .8], [196, .45], [262, .25]], find: [[220, .5], [330, .3], [440, .15]], out: [[147, .7], [220, .5], [294, .35], [440, .2]], join: [[392, .5], [523, .32], [784, .12]], leave: [[330, .45], [247, .3], [196, .2]]}[k] || [[196, .5]];
   const L = k == 'join' || k == 'leave' ? 1.1 : 3.2, vol = k == 'join' || k == 'leave' ? .16 : .22;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + L);

@@ -117,7 +117,6 @@ html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 .chpr.talk{border-color:rgba(232,105,43,.45);background:rgba(232,105,43,.07)}
 .chprn{display:grid}.chprn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chprn span{font-size:var(--fs-xs);color:var(--dim)}
 .chpr .ic1.on{color:var(--em2)}
-.chvol{width:100%;accent-color:var(--em)}
 .ic1.unread{position:relative;color:var(--em2)}.ic1 .badge{top:-6px;right:-6px;min-width:17px;height:17px;font-size:10px;line-height:17px;padding:0 4px}
 /* the age question and reports */
 .agedlg .agebox,.repbox{display:grid;gap:10px}
