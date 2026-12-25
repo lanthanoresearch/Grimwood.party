@@ -369,7 +369,7 @@ function prefField(f) {
   UPD.push(() => { for (const [b, v, k, p, n] of B) {
     const i = ME.ap[k] | 0, key = picKeyOf(k, i), t = THWORD[k][i];
     b.setAttribute('aria-checked', ME.ap.pg == v); b.setAttribute('aria-label', t);
-    if (p.dataset.p != key) { p.dataset.p = key; p.textContent = ''; p.append(picEl(key)) }
+    if (p.dataset.p != key) { p.dataset.p = key; const q = picEl(key), o = p.firstChild; if (o) { o.className = q.className; o.style.cssText = q.style.cssText; o.innerHTML = q.innerHTML } else p.append(q) }   // (the same element: nothing on the page is new)
     if (n.textContent != t) n.textContent = t;
   } });
   return r;

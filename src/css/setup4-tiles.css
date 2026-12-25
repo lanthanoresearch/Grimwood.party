@@ -118,11 +118,9 @@
 @container osec (min-width:320px){#amts .f{grid-template-columns:91px minmax(0,1fr);align-items:center;gap:6px}#amts .f>span{font-size:13px;gap:5px}.lopts .amth>span:empty{display:block}}
 @container osec (min-width:340px){#amts .f{grid-template-columns:96px minmax(0,1fr)}}@container osec (min-width:360px){#amts .f{grid-template-columns:104px minmax(0,1fr)}}@container osec (max-width:380px){.amtw{font-size:12px}}
 #amts .tl>button::after{width:14px;height:14px;background-size:10px}
-/* the Gatling gun under the amounts, in the same five columns, with words of its own */
+/* the Gatling gun under the amounts, with words of its own: its name above them, so that the five have the whole width */
 #legRow{padding-top:9px;border-top:1px solid var(--line)}#legRow>span{color:var(--ink)}
-#sLeg{gap:5px}#sLeg>button{padding:4px 1px;gap:2px;font-size:12px;min-height:48px}#sLeg .tn{padding-inline:0}#sLeg .ti{width:26px;height:26px}#sLeg>button::after{width:14px;height:14px;background-size:10px}
-@container osec (min-width:320px){#legRow{grid-template-columns:91px minmax(0,1fr);align-items:center;gap:6px}#legRow>span{font-size:13px;gap:5px}}
-@container osec (min-width:340px){#legRow{grid-template-columns:96px minmax(0,1fr)}}@container osec (min-width:360px){#legRow{grid-template-columns:104px minmax(0,1fr)}}
+#sLeg{gap:5px}#sLeg>button{padding:5px 3px;font-size:13px;min-height:48px}#sLeg .tn{padding-inline:0}#sLeg>button::after{width:14px;height:14px;background-size:10px}
 /* the part of Advanced options somebody came for (openAdv) */
 #advO>.here{animation:mownIn 1.4s var(--ease)}
 #gName{width:100%;min-width:0}

@@ -85,7 +85,7 @@
 .bar::after{content:'';position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--em) calc(50% - 1px),var(--em) calc(50% + 1px),transparent calc(50% + 1px));opacity:.85}
 /* which of the two for your hands you start with: the two you picked, side by side; the lit one, with the tick, is it */
 .prefg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pfp{display:grid;justify-items:center;width:100%}.gear .kc.pf{width:auto}
+.pfp{display:grid;justify-items:center;width:100%}.gear .kc.pf{width:auto}.gear .kc.pf b{justify-self:stretch}
 .gear .kc.pf[aria-checked=false] .tpc{opacity:.5;filter:grayscale(.6)}.gear .kc.pf[aria-checked=false] b{color:var(--dim)}
 .gear .kc.pf[aria-checked=true]{background:radial-gradient(120% 100% at 30% 0%,rgba(232,105,43,.36),rgba(232,105,43,.1) 75%)}
 .gear .kc.pf[aria-checked=true]::after{content:"";position:absolute;right:-1px;top:-1px;width:21px;height:21px;border-radius:0 8px 0 9px;background:var(--em) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23160802' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.500 4 4 8-8.500'/%3E%3C/svg%3E") center/14px no-repeat}
