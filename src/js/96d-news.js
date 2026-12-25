@@ -45,6 +45,7 @@ const NEWS = [
     'The page with more games looks like the other pages now.'
   ]},
   {id: '2026-12-24zo', date: '2026-12-24', title: 'Seen again', items: [
+    'With bots filling the empty places, nobody can join in the middle of a game. The public game stays open.',
     'The chat box is empty again as soon as you send or close it.',
     'Playing with others, nobody turns invisible any more when they carry a gun on their back.',
     'You no longer lie down by yourself after a jump or when the next night starts.',

@@ -300,7 +300,7 @@ function lobbyUI() {
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
-  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); tog('tFG', o.fg !== false); tog('tGun', kitGuns(o)); tog('tPow', kitOthers(o)); tog('tLate', c.late !== false);
+  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); tog('tFG', o.fg !== false); tog('tGun', kitGuns(o)); tog('tPow', kitOthers(o)); tog('tLate', lateOn(c));
   /* the things to find, grouped */
   const op = $('opts');
   if (!op.childElementCount) for (const [g, L] of ITEM_GROUPS) {
@@ -381,7 +381,7 @@ for (const q of [LOB_SIDE, LOB_WIDE, LOB_TALL]) q.addEventListener?.('change', p
 function placesNow() {
   const night = G.phase != 'menu' && G.setup && G.setup.code == LB.code && G.ents;
   /* with "Let people join mid-game" off, newcomers wait for the next night: what counts is the room in the party */
-  const byNight = night && SET.late !== false;
+  const byNight = night && lateSet();
   /* where bots make way for people, a bot's place is as good as free. A disconnected person's place stays theirs; the
      place of someone who left is free (94c-leave). The open woods say how many people are in them */
   const held = byNight ? G.ents.filter(e => !e.left && (e.mon || !aiIsBot(e.id))).length : 0;
@@ -389,7 +389,10 @@ function placesNow() {
   return {taken, full: (byNight && LB.pub ? held : taken) >= room};
 }
 const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phase == 'play') && !G.winner ? 'night' : 'res';
-const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: setMon(SET), who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), pub: LB.pub ? 1 : 0, ...pubCfg(), opt: SET.opt, open: !!SET.open, late: SET.late !== false && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1});
+/* may people come in while the night is on: only if the host lets them, and never into places that bots have taken (owner message
+   299). The public game is there to be jumped into: a bot always makes way (94b) */
+const lateOn = c => !!c.pub || c.late !== false && !c.fill, lateSet = () => !!LB.pub || lateOn({late: SET.late, fill: SET.fill});
+const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: setMon(SET), who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), pub: LB.pub ? 1 : 0, ...pubCfg(), opt: SET.opt, open: !!SET.open, late: lateSet() && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1});
 function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
@@ -420,7 +423,8 @@ $('tPow').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, kit: kitRule(k
 $('tSpec').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
 $('tMnv').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, mnv: SET.opt.mnv === false}; svL() } };
 $('tFill').onclick = () => { if (LB.host) { SET.fill = !SET.fill; svL() } };
-$('tLate').onclick = () => { if (LB.host) { SET.late = SET.late === false; svL() } };
+function lateFlip() { if (LB.host && !SET.fill) { SET.late = SET.late === false; svL() } }
+$('tLate').onclick = lateFlip;
 $('bShareG').onclick = () => { if (LB.code) shareCode(LB.code, (LB.host ? SET : LB.cfg || {}).open && Net.kind == 'online') };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
@@ -498,7 +502,7 @@ Object.assign(Net.on, {
        is does not matter, only whether the party has room for them. On the results they join the party now, so the
        next night (Play again) or the lobby (Change settings) comes with them. */
     /* (the public game is never stopped by its results: whoever comes then is in for the next one) */
-    const late = SET.late !== false && modeLateOK() && !(LB.pub && (G.winner || G.phase == 'rise' || G.phase == 'res'));
+    const late = lateSet() && modeLateOK() && !(LB.pub && (G.winner || G.phase == 'rise' || G.phase == 'res'));
     if (!late && !back) {
       if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
       if (G.winner || G.phase == 'rise' || G.phase == 'res') {
@@ -506,7 +510,7 @@ Object.assign(Net.on, {
         Net.send('ok', {to: m.from, res: 1, nx: 1}); pushLobby(); endShare(m.from, 0); if (i < 0) toast(cleanName(p.name) + ' is in for the next night');
         return;
       }
-      Net.send('hold', {to: m.from, why: SET.late === false ? 'next' : modeOf().late == 'half' ? 'half' : 'mode', ...pubCfg()}); return;
+      Net.send('hold', {to: m.from, why: !lateSet() ? 'next' : modeOf().late == 'half' ? 'half' : 'mode', ...pubCfg()}); return;
     }
     /* a night full of bots: in a mode that takes joiners, one of them makes way (94b-modes-ui) */
     /* (someone leaving and joining over and over leaves a body each time: past a few, the oldest one goes) */

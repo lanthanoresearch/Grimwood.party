@@ -30,7 +30,7 @@ function partSay(id, c, o, max, who, al) {
   if (id == 'mapsec') { const v = amtAll(amtUp({...o})); return [(MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], v == 'x' ? mixSay(o, 2).replace(/^./, x => x.toLowerCase()) : v == 2 ? 'normal amount of things' : AMT_N[v].toLowerCase() + ' things'] }
   if (id == 'psec') return [max + ' players', al || c.fill ? 'bots fill empty places' : 'no bots'];
   if (id == 'monsec') return nm ? [up(monTxt(nm)), (al ? WHO_ALONE : WHO_SAY)[who], setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'] : ['No monster'];
-  return [c.open ? 'Anyone' : 'Only with the code', c.late === false || !modeOf(c).late ? 'before the night' : 'also mid-game'];
+  return [c.open ? 'Anyone' : 'Only with the code', !lateOn(c) || !modeOf(c).late ? 'before the night' : 'also mid-game'];
 }
 function partsUI(c, o, max, who, al) {
   for (const id of PART_ORDER) { const e = $(id).querySelector('.osv'), t = partSay(id, c, o, max, who, al).filter(Boolean).join(' \u00b7 '); if (e && e.textContent != t) e.textContent = t }
