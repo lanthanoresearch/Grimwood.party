@@ -53,7 +53,7 @@ ok(!['op', 'bp'].some(k => k in N), 'no second list is kept for the coat or the 
 const kit = (a, o) => J(`(()=>{const e={...G.me,id:9000,ap:cleanAp(${JSON.stringify(a)})};giveStartKit(e,${JSON.stringify(o)});return{m:[e.lt&&e.lt.k,e.tool&&e.tool.k].filter(x=>x),so:(e.pk.tq|0)+'/'+(e.pk.med|0),hd:[e.helm&&e.helm.k,e.nvg&&e.nvg.k],bo:e.ap.bo,fg:e.pk.fg??null,hf:e.pk.hf|0,w:Object.fromEntries(['hat','sg','f','ol','top','sh','gl','sc','fg'].map(k=>[k,e.ap[k]]))}})()`);
 const ST = J('START_KIT'), HAND = k => ({flashlight: 'flash', none: undefined})[k] ?? (k == 'none' ? undefined : k); let bad = [];
 const RULES = [[{}, 'any'], [{kit: 0}, 'any'], [{kit: 4}, 'any'], [{kit: 1}, 'no'], [{kit: 2}, 'no'], [{kit: 3}, 'no'], [{kit: 5}, 'none']];
-for (const st of ST.keys()) if (st < 5 || st > 7) for (const hp of [1, 2]) for (const pg of [0, 1]) for (const [o, r] of RULES) for (const hunt of [0, 1]) {
+for (const st of ST.keys()) if (st < 5 || st > 7 && st != 15) for (const hp of [1, 2]) for (const pg of [0, 1]) for (const [o, r] of RULES) for (const hunt of [0, 1]) {
   const a = {st, hp, pg, so: 2, bo: st % 4, sg: 2, ol: 2, f: 0, fg: 1, gl: 1, sc: 1}, k = kit(a, {...o, hunt}), gun = [0, 'revolver', 'shotgun'][hp];
   const want = r == 'none' ? undefined : r == 'any' && (pg || hunt) ? gun : HAND(ST[st]);
   if (k.m.length > 1 || k.m[0] !== want) bad.push([ST[st], gun, pg, o, hunt, k.m]);
@@ -61,6 +61,7 @@ for (const st of ST.keys()) if (st < 5 || st > 7) for (const hp of [1, 2]) for (
   if (r == 'none' && (k.so != '0/0' || k.bo || k.fg != null || k.hf || k.hd.join() != 'helm,' || k.w.sg != 2 || k.w.ol != 2 || k.w.gl != 1 || k.w.sc != 1)) bad.push(['nothing takes the things and leaves the clothes', k]);
 }
 ok(!bad.length, 'every thing x gun x preference x rule x hunt: exactly the one thing in the hands, the belt and the clothes as they should be', bad.slice(0, 4));
+{ const k = kit({st: 3, hp: 1, pg: 0, bo: 4, so: 0}, {}), w = J(`(()=>{const e={...G.me,id:9001,ap:cleanAp({st:3,hp:1,pg:0,bo:4,so:0})};giveStartKit(e,{});return (e.hip||[]).map(x=>x.k).join()+'|'+(e.pk.map||'')})()`); ok(k.m[0] == 'rock' && k.bo == 4 && w.startsWith('map|'), 'the map of the area rides on the belt, not in the hands', [k, w]) }
 { const o = {items: Object.fromEntries(['shotgun', 'revolver', 'knife', 'med', 'helm', 'flash', 'nvg'].map(k => [k, false]))}, k = kit({hp: 2, pg: 1, so: 2, sg: 2, fg: 1}, o); ok(k.m[0] == 'shotgun' && k.so == '0/1' && k.hd.join() == 'helm,nvg', 'what does not lie in the woods can still be brought', k) }
 bad = []; for (const [o] of RULES) for (const bo of [0, 1, 2, 3]) for (const so of [0, 1, 2]) for (const fg of [true, false, undefined]) { const k = kit({bo, so, pg: bo & 1}, {...o, fg}); const w = o.kit == 5 ? [0, 0] : [bo, so];
   if ((k.fg != null) != (w[0] == 1) || (k.hf > 0) != (w[0] == 2) || k.bo != w[0] || k.so != ['0/0', '1/0', '0/1'][w[1]]) bad.push([o, bo, so, fg, k]) }
