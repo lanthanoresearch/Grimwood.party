@@ -238,7 +238,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
   if (!M) { if (!r.j) { r.j = new BodyJoints(this, e); r.j.fit(r) } r.j.bind(r, !!e.torn) }
   const p = r.p, o = r.o, w = r.w;
   /* time since death (a held body may have been in the ragdoll for a while before it died) */
-  if (dead) r.dT = (r.dT || 0) + dt;
+  /* (dead in the air, they come to rest from when they land: counted from the blow, all that eases a body down was over by the
+     time it struck the ground, and it was stopped half way through its tumble with a leg in the air) */
+  if (dead) r.dT = M || !(r.dT > .9) || r.touch || abs(p.pel[1] - o.pel[1]) < .006 ? (r.dT || 0) + dt : r.dT;
   /* ---- what the muscles want this frame ---- */
   const hurt = M ? clamp(1 - e.life / (e.maxLife || 900)) : clamp(1 - e.life / 100), dz = clamp(e.daze ?? e.dz ?? 0), clk = this.clk = (this.clk || 0) + dt;
   /* getting up: the pose to chase, laid out on the ground where the simulation says */
@@ -397,13 +399,15 @@ Rig.prototype.ragStep = function (e, dt, G) {
     }
     if (LO.length) surf.und = -.35 * k;
     let g = G(a[0], a[2], a[1] + .35);
+    /* what is well above a part of the body is over it, not under it: the eaves of a house drew whoever was struck beside its wall up onto the roof */
+    if (g > a[1] + .2 / k) g = G(a[0], a[2], a[1] - .4 / k);
     surf.und = null;
     if (LO.length) for (const l of LO) { const [A, B] = l, x = B[0] - A[0], z = B[2] - A[2], t = clamp(((a[0] - A[0]) * x + (a[2] - A[2]) * z) / (x * x + z * z)); if (a[1] < lerp(A[1], B[1], t)) (lo[q] || (lo[q] = [])).push(l) }
     /* somebody who falls by a log, a step or a stone: a foot or a head that slides against its side stops
        there. (Taken for the ground under it, the top would snatch it up onto the log in one frame, then let it go again) */
     if (r.lay || BJ && !GT && !AN) {
       const L = r.gx || (r.gx = {}), b = o[q];
-      if (L[q] && g > a[1] - r.rad[q] + .12 / k) { a[0] = b[0] = L[q][0]; a[2] = b[2] = L[q][1]; g = min(g, G(a[0], a[2], a[1] + .35)) } else L[q] = [a[0], a[2]];
+      if (L[q] && g > a[1] - r.rad[q] + .12 / k && hypot(a[0] - L[q][0], a[2] - L[q][1]) < .6 / k /* (carried off somewhere else meanwhile: not back there) */) { a[0] = b[0] = L[q][0]; a[2] = b[2] = L[q][1]; g = min(g, G(a[0], a[2], a[1] + .35)) } else L[q] = [a[0], a[2]];
     }
     gnd[q] = g;
     /* which way is down here, and how steep: a slack body slides off the side of a rock (it does not stick where it touched) */
@@ -457,6 +461,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
   const ebb = (r.lay || r.open && !AN) && !WT && !PU.length ? max(smooth(M ? 3.2 : 2.5 + shut_, M ? 4 : 3.3 + shut_, r.dT), r.lay || M || r.steep ? 0 : smooth(1.3, 1.9, r.dT) * smooth(.15, .6, r.lain)) * smooth(.8, 1.5, r.hit)
     /* alive, winded: once down they lie there till they get up; muscle, ground and joints do not work the limbs about in the meantime */
     : live && BJ_ && tuck < .1 && !(GT && this.gpS > .05) && !AN && !WT && !(PU.length && r.t - (r.pushed ?? -9) < .3) && !e.sld && !e.tb && !(r.fk > .05) ? .92 * smooth(.05, 0, GT ? this.gpS : 0) * smooth(.9, 1.7, r.hit) * max(down_, smooth(1.2, 2, r.hit)) : 0, P0 = ebb ? RAGK.map(q => [...p[q]]) : null;
+  /* (torn, in the water, under a foot: other things push it) */
+  const ONE = BJ_ && dead && !AN && !e.torn && !WT && !PU.length ? 9.8 / k * h * h : 0; let had = ONE ? BJ_.spent(ONE, null) : 0;
   while (r.acc >= h) {
     r.acc -= h;
     /* integrate (keeping where each joint was, so the drawn body moves evenly between substeps) */
@@ -546,7 +552,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
       for (const q of RAGK) { const a = p[q], b = o[q], l = hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (l > mx) for (let i = 0; i < 3; i++) b[i] = a[i] - (a[i] - b[i]) * mx / l;
         if (BJ_) { const c = r.pp[q], d = hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]), m = mx * 1.3; if (d > m) for (let i = 0; i < 3; i++) { const e_ = (a[i] - c[i]) * (1 - m / d); a[i] -= e_; b[i] -= e_ } } }
     }
-    if (hits > 2) { r.hit += h; r.fly = 0 }
+    if (ONE) had = BJ_.spent(ONE, had, tuck * 1.5e-6);
+    r.touch = hits > 0 || !!WT; if (hits > 2) { r.hit += h; r.fly = 0 }
     r.still = mv < .002 ? r.still + h : 0;
   }
   if (ebb) RAGK.forEach((q, j) => { for (let i = 0; i < 3; i++) { const d = (P0[j][i] - p[q][i]) * ebb; p[q][i] += d; o[q][i] += d; r.pp[q][i] = lerp(r.pp[q][i], P0[j][i], ebb) } });

@@ -91,9 +91,14 @@ function layGo(ev) {
   for (const q of RAGK) { from[q] = [...r.p[q]]; to[q] = [0, 1, 2].map(j => ev.p[j] / k + ev.b[i++] / 1e3); m = max(m, dist(from[q], to[q]) * k) }
   if (m < .02) return; r.lg = {from, to, t: 0, len: m > 6 ? 0 : clamp(m / 1.1, .35, 3)}; r.sleep = 1; e.frozen = 0;
 }
+/* the bones of the limbs from the trunk outward, and what hangs on the end of each */
+const LAY_LIMB = [], LAY_REST = {};
+for (const S of ['L', 'R']) for (const C of [['sh', 'el', 'wr', 'ha'], ['hi', 'kn', 'an', 'ba']]) for (let i = 1; i < 4; i++) { LAY_LIMB.push([C[i - 1] + S, C[i] + S]); LAY_REST[C[i] + S] = C.slice(i).map(q => q + S) }
 function layStep(e, g, dt) {
   const r = g.rag, L = r && r.lg; if (!L) return; if (!r.sleep || e.state != 'dead') { r.lg = null; return }
   L.t += dt; const u = L.len ? smooth(0, 1, L.t / L.len) : 1; for (const q of RAGK) { const a = mix3(L.from[q], L.to[q], u); r.p[q] = a; r.o[q] = [...a]; r.pp[q] = [...a] }
+  /* a hand or a shin that ends up pointing the other way swings round there: straight across, it shrank to nothing half way */
+  if (u < 1) for (const [a, b] of LAY_LIMB) { const A = r.p[a], B = r.p[b], d = sub(B, A), l = len(d), n = lerp(dist(L.from[a], L.from[b]), dist(L.to[a], L.to[b]), u); if (l < 1e-4) continue; const c = mul(d, n / l - 1); for (const q of LAY_REST[b]) { r.p[q] = add(r.p[q], c); r.o[q] = [...r.p[q]]; r.pp[q] = [...r.p[q]] } }
   r.still = 0; if (u >= 1) { r.lg = null; r.still = 1 }
 }
 /* what lies on a body that is moved wakes with it */

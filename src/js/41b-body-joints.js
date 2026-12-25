@@ -195,6 +195,18 @@ class BodyJoints {
     const wx = (a * lx + b * ly + c * lz) / d, wy = (b * lx + (xx * zz - xz * xz) * ly + (xy * xz - xx * yz) * lz) / d, wz = (c * lx + (xy * xz - xx * yz) * ly + (xx * yy - xy * xy) * lz) / d;
     for (const i of I) { const p = X[i], o = O[i], x = p[0] - cx, y = p[1] - cy, z = p[2] - cz; o[0] += (p[0] - o[0] - vx - wy * z + wz * y) * k; o[1] += (p[1] - o[1] - vy - wz * x + wx * z) * k; o[2] += (p[2] - o[2] - vz - wx * y + wy * x) * k }
   }
+  /* the dead have nothing in them that does work: what the joints, the flesh and the ground push out of each other never adds to how
+     high the body is and how fast it goes (a leg folded under the chest flung the hips up, and a body that lay flat stood on its hands).
+     g: the pull of the earth in a step; had: what there was, per weight; what is too much is taken out of the swing of the parts, then
+     out of the whole going up. Returns what there is now */
+  spent(g, had, more = 0) {
+    const {X, O, m} = this; let M = 0, vx = 0, vy = 0, vz = 0, v2 = 0, y = 0;
+    for (let i = 0; i < 22; i++) { const a = X[i], b = O[i], q = m[i], x = a[0] - b[0], u = a[1] - b[1], z = a[2] - b[2]; M += q; vx += x * q; vy += u * q; vz += z * q; v2 += (x * x + u * u + z * z) * q; y += a[1] * q }
+    vx /= M; vy /= M; vz /= M; v2 /= M; y /= M; const E = v2 / 2 + g * y; let ex = had == null ? 0 : E - had - more; if (ex <= 0) return E;
+    const rel = (v2 - vx * vx - vy * vy - vz * vz) / 2, t = min(ex, max(0, rel)), s = rel > 1e-12 ? sqrt(max(0, 1 - t / rel)) : 0; ex -= t; const up = vy > 0 ? vy - sqrt(max(0, vy * vy - 2 * ex)) : 0;
+    for (let i = 0; i < 22; i++) { const a = X[i], b = O[i]; b[0] = a[0] - vx - (a[0] - b[0] - vx) * s; b[1] = a[1] - vy - (a[1] - b[1] - vy) * s + up; b[2] = a[2] - vz - (a[2] - b[2] - vz) * s }
+    return had + more + ex - (up ? vy * vy / 2 - (vy - up) * (vy - up) / 2 : 0);
+  }
   /* how thick the hips, the waist and the chest are toward the ground, whichever way round they lie on it */
   under(rad) {
     /* (a big belly gives under the weight on it) */
