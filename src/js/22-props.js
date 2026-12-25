@@ -468,12 +468,12 @@ function propSurf(x, z, y, h) {
   let k = null;
   for (const P of propsAt(x, z)) {
     const T = PT[P.k], [u, w] = pL(P, x, z), Y = propY(P, u, w);
-    if (P.k == 'car') { const c = carStand(u, w, carThing && y < Y + 1.55, carG(P)); if (c != null) { const t = Y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
-    if (T.sf) { const c = T.sf(u, w, y - P.y, P); if (c != null && P.y + c > h) { h = P.y + c; k = T.sk || 'metal' } }
+    if (P.k == 'car') { const c = carStand(u, w, carThing && y < Y + 1.55, carG(P)); if (c != null) { const t = Y + c; if (y > t - .7 && t > h && !lieOver(t, h)) { h = t; k = 'metal' } } continue }
+    if (T.sf) { const c = T.sf(u, w, y - P.y, P); if (c != null && P.y + c > h && !lieOver(P.y + c, h)) { h = P.y + c; k = T.sk || 'metal' } }
     for (const q of carCol(P)) {
       if (!Array.isArray(q) || !q[5]) continue;
       const [cx, cz, hx, hz, top] = q; if (q[7] && (lowOf() < 1 ? y < Y + top - .12 : y + lowOf() < Y + q[7])) continue;   /* lying under it, not on it */
-      if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = Y + top; if (y > t - .7 && t > h) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
+      if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = Y + top; if (y > t - .7 && t > h && !lieOver(t, h)) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
     }
   }
   h = spanSurf(x, z, y, h); if (spanSurf.kind) k = spanSurf.kind; h = natSurf(x, z, h); if (natSurf.kind) k = natSurf.kind;

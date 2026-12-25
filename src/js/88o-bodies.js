@@ -26,9 +26,9 @@ function bodyAim(m, h) {
   return b || {p: bodyMid(h)};
 }
 /* a blow lands on a body: at a point, some way, as hard as it would have hurt */
-function bodyStruck(by, h, dmg, dir, at, cut = 1) {
+function bodyStruck(by, h, dmg, dir, at, cut = 1, b = cut < 1 ? .3 : 1) {
   const [part] = bodyPart(h, at), M = h.maul || (h.maul = {});
-  emit('bhit', {h: h.id, id: by.id, p: at, d: dir, n: min(1.6, dmg / 30)}); emit('snd', {n: dmg > 34 && cut ? 'crunch' : 'thud', p: at, v: 1});
+  emit('bhit', {h: h.id, id: by.id, p: at, d: dir, n: min(1.6, dmg / 30), b}); emit('snd', {n: dmg > 34 && cut ? 'crunch' : 'thud', p: at, v: 1});
   M[part] = (M[part] || 0) + dmg * cut;
   if (part == 'torso') return;
   if (part == 'head') { if (M.head > BODY.head && !h.headless) { h.headless = 1; emit('gib', {id: h.id, part: 'head', p: [...at], d: add(mul(dir, 2), [0, 1.5, 0])}); emit('snd', {n: 'rip', p: at}) } return }
@@ -42,7 +42,7 @@ function bodyWrench(m, h) {
 }
 /* every page: the blow goes into the body lying there. It wakes, is shoved where it was struck, and comes to rest again */
 function bodyPush(ev) {
-  bloodFx(ev.p, .35 + .4 * ev.n, ev.d);
+  bloodFx(ev.p, (.35 + .4 * ev.n) * (ev.b ?? 1), ev.d);
   const h = G.ents.find(x => x.id == ev.h), R = h && h.rig && h.rig.rag, m = G.me;
   if (m && m.id == ev.id) { FX.shake = max(FX.shake, .18 * ev.n); rumble(min(1, .3 + .3 * ev.n), 120) }
   if (!R || !R.p || !R.o || R.lost) return;

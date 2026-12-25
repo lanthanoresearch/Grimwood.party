@@ -264,13 +264,13 @@ function swipeStep(m, a) {
 /* ---------- a blow landing on a person ---------- */
 /* dmg: life taken; dir: world direction it shoves them; kn: how hard it knocks (.5 a stagger, 1 down, 1.4 flying) */
 function monHitH(m, H, dmg, dir, kn, how, at) {
-  if (!alive(H)) { if (canStrike(m, H)) { m.ate = G.t; m.hs = .07; bodyStruck(m, H, dmg, dir, at) } return }
+  if (!alive(H)) { if (canStrike(m, H)) { m.ate = G.t; m.hs = .07; bodyStruck(m, H, dmg, dir, at, 1, bloodOf(how)) } return }
   if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = .07;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
   m.sd = (m.sd || 0) + min(dmg, max(0, H.life));/* damage dealt, for the results */
-  H.life -= dmg; H.gore = min(1, (H.gore || 0) + dmg / 140);
-  emit('mhit', {p: at, d: dir, n: dmg / 30, id: m.id, h: H.id});
+  H.life -= dmg; const bl = bloodOn(H, how, dmg, dmg / 140);
+  emit('mhit', {p: at, d: dir, n: dmg / 30, b: bl, id: m.id, h: H.id});
   emit('snd', {n: dmg > 34 ? 'crunch' : 'thud', p: at, v: 1});
   /* a hard blow tears a scream out of them; a lighter one a cry (46d-screams) */
   if (!((dmg > 26 || kn >= .95) && H.life > 0 && random() < .7 && scream(H))) emit('snd', {n: 'hurt', p: H.pos, id: H.id});
@@ -531,9 +531,9 @@ function thrownImpact(m, h, dt) {
   const what = structAt(q[0], q[2]) && HOUSE[structAt(q[0], q[2]).t] ? 'thrownWall' : (() => { let t = 0; treesNear(q[0], q[2], r => { if (hypot(r.x - q[0], r.z - q[2]) < r.r + .5) t = 1 }); return t })() ? 'thrownTree' : 'thrown';
   h.flyT = 0; h.flyP = null;
   const dmg = clamp((sp - 4) * 5.5, 6, 70), at = madd(c, v, .3);
-  h.lastMon = m.id; h.hurtT = G.t; h.lastHow = what; h.life -= dmg; h.gore = min(1, (h.gore || 0) + dmg / 120);
+  h.lastMon = m.id; h.hurtT = G.t; h.lastHow = what; h.life -= dmg; const bl = bloodOn(h, what, dmg, dmg / 120);
   m.sd = (m.sd || 0) + dmg;
-  emit('mhit', {p: at, d: norm(v), n: dmg / 35, id: m.id, h: h.id}); emit('snd', {n: dmg > 30 ? 'crunch' : 'thud', p: at, v: 1}); emit('snd', {n: 'knock', p: at, v: 1});
+  emit('mhit', {p: at, d: norm(v), n: dmg / 35, b: bl, id: m.id, h: h.id}); emit('snd', {n: dmg > 30 ? 'crunch' : 'thud', p: at, v: 1}); emit('snd', {n: 'knock', p: at, v: 1});
   if (h.life <= 0) { killH(h, what); return true }
   emit('snd', {n: 'hurt', p: h.pos, id: h.id}); h.dz = min(1.5, (h.dz || 0) + dmg / 40); h.stun = max(h.stun || 0, 1.5);
   if (dmg > 30 && random() < .5) breakLimb(h, floor(random() * 4));
@@ -668,7 +668,7 @@ function scarfSave(m, v) {
   if (!(p > 0) || random() >= p) return false;
   if (helm) { const d = dirOf(m.yaw); dropItem(v, 'helm', [d[0] * 3 + rnd(-1, 1), 3.2, d[2] * 3 + rnd(-1, 1)]) } else v.scarfT = 1;
   v.life = max(1, v.life - 18);
-  emit('snd', {n: hat ? 'clang' : 'tear', p: v.pos}); emit('snd', {n: 'growl', p: m.pos, id: m.id}); emit('burst', {p: add(v.pos, [0, 1.5, 0]), n: .3});
+  emit('snd', {n: hat ? 'clang' : 'tear', p: v.pos}); emit('snd', {n: 'growl', p: m.pos, id: m.id}); if (!hat) emit('burst', {p: add(v.pos, [0, 1.5, 0]), n: .3});
   releaseVictim(m, v); m.stag = max(m.stag || 0, .3);
   return true;
 }

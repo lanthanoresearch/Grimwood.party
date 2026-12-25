@@ -20,6 +20,7 @@ const HANG = {
      through a poncho when it turned in the water, and a heavy arm more, for
      its elbow in a whole sleeve, 14d-cover: crawling and swimming it came out through a cape) */
   fat: {thigh: [.016, .008], trunk: [.052, .032], z: [.015, .002], arm: .030}, thin: {thigh: [-.010, -.005], trunk: [-.009, -.006], z: [-.004, -.003], arm: -.008},
+  lie: [2.2, .35, .7],                 // on someone who lies flat (crawling, down, dead, swimming: how upright the hips are, between these two) it runs on along the body and only sinks a little: falling straight down off a level back, one point slid off to the left and the next to the right, and the cloth between them was torn out wide
   full: .13,                           // how far below its hanging point it lies at that distance (at the hanging point: as far out as it is sewn)
   heap: [.012, .006, 9, 13],           // on the ground cloth lies in layers: how much higher its upper part lies than its hem, and its folds (how high, how many each way)
 };
@@ -59,7 +60,7 @@ const hangGLSL = () => {
   vec3 ul=(uB[5]*vec4(${v3(mix3(HJ.elL, HJ.shL, H.armTop[0]))},1.)).xyz,ur=(uB[8]*vec4(${v3(mix3(HJ.elR, HJ.shR, H.armTop[0]))},1.)).xyz,el=(uB[5]*vec4(${v3(HJ.elL)},1.)).xyz,wl=(uB[6]*vec4(${v3(HJ.wrL)},1.)).xyz,fl=(uB[7]*vec4(${v3(handEnd('L'))},1.)).xyz,er=(uB[8]*vec4(${v3(HJ.elR)},1.)).xyz,wr=(uB[9]*vec4(${v3(HJ.wrR)},1.)).xyz,fr=(uB[10]*vec4(${v3(handEnd('R'))},1.)).xyz,tl=(uB[7]*vec4(${v3(thumbEnd('L'))},1.)).xyz,tr=(uB[10]*vec4(${v3(thumbEnd('R'))},1.)).xyz;
   if(sc){/* (flat across the whole of a scarf's end: rounding off under one edge of it, it twisted that edge out) */vec3 w=(al-ar)*.35;al+=w;ar-=w;w=(bl-br)*.35;bl+=w;br-=w;}
   float ra=(${f(H.thigh[0] + H.off)}+${by(H.fat.thigh[0], H.thin.thigh[0])})*k,rb=(${f(H.thigh[1] + H.off)}+${by(H.fat.thigh[1], H.thin.thigh[1])})*k,rt=(${f(H.trunk[0] + H.off)}+${by(H.fat.trunk[0], H.thin.trunk[0])})*k,ru=(${f(H.trunk[1] + H.off)}+${by(H.fat.trunk[1], H.thin.trunk[1])})*k,rm=(${f(H.arm + H.off)}+${by(H.fat.arm, H.thin.arm)})*k;ra-=in_;rb-=in_;rt-=in_;ru-=in_;rm-=in_;
-  vec3 dn=normalize(vec3(0.,-1.,0.)+d0*${f(H.stiff)}+vec3(0.,1e-3,0.));x=R;
+  float ly=1.-smoothstep(${f(H.lie[1])},${f(H.lie[2])},abs(uB[0][1].y)/k);vec3 dn=normalize(vec3(0.,-1.,0.)+d0*(${f(H.stiff)}+ly*${f(H.lie[0])})+vec3(0.,1e-3,0.));x=R;
   /* where it hangs from a slimmer body it leaves that body smoothly, and reaches the full width further down: no shelf at the seam */
   float qt=inSlab(R,al,bl,ar,br,rt,ru),qh=inSlab(R,hl,kl,hr,kr,ra,rb),q1=1.;/* a scarf lies as far out as it was cut to: on a shirt or on a coat */if(sc)qt=qh=q1=clamp(inSlab(P,al,bl,ar,br,rt,ru),.75,1.6);else{qt=clamp(qt,.85,1.);qh=clamp(qh,.85,1.);}
   /* (the same over the arms: from a narrow shoulder a cape comes down onto the arm, and does not jump out over it) */
@@ -83,6 +84,6 @@ function hangGround(r) {
   const W = r.w, p = W && W.pel, G = r.gnd; if (!p || !G) return HANG_OFF;
   const c = r._gr; if (c && abs(c.x - p[0]) + abs(c.z - p[2]) + abs(c.y - p[1]) < .03) return c.v;
   /* (lying under a bed, the cloak lies on the floor with them, not on the mattress: 42d-lying) */
-  const lo = !r.mon && (r.lowU || 0) > .4, at = (x, z) => { collide.low = lo ? LIEH : null; const h = G(x, z, p[1] + (lo ? -.05 : .4)); collide.low = null; return h }, y = at(p[0], p[2]), e = .35, gx = clamp((at(p[0] + e, p[2]) - at(p[0] - e, p[2])) / (2 * e), -.8, .8), gz = clamp((at(p[0], p[2] + e) - at(p[0], p[2] - e)) / (2 * e), -.8, .8);
+  const lo = !r.mon && (r.lowU || 0) > .4, at = (x, z) => { collide.low = lo ? LIEH : null; surf.lie = lo && r.lieY != null ? r.lieY : null; const h = G(x, z, p[1] + (lo ? -.05 : .4)); surf.lie = collide.low = null; return h }, y = at(p[0], p[2]), e = .35, gx = clamp((at(p[0] + e, p[2]) - at(p[0] - e, p[2])) / (2 * e), -.8, .8), gz = clamp((at(p[0], p[2] + e) - at(p[0], p[2] - e)) / (2 * e), -.8, .8);
   r._gr = {x: p[0], y: p[1], z: p[2], v: [gx, 1, gz, y - gx * p[0] - gz * p[2]]}; return r._gr.v;
 }

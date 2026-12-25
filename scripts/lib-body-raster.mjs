@@ -36,6 +36,7 @@ export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
   const k = len(B[0], B[1], B[2]), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
   /* what the build adds (HANG.fat, HANG.thin) */
   const fat = mw.y || 0, Q = fat > 0 ? H.fat : H.thin, by = v => Math.abs(fat) * v;
+  const stiff = H.stiff + (H.lie ? H.lie[0] * (1 - sm(H.lie[1], H.lie[2], Math.abs(B[5]) / k)) : 0);
   const tk = [1, -1].map(s => [tr(0, [s * H.tx, H.ty[0], H.tz + by(Q.z[0])]), tr(2, [s * H.tx, H.ty[1], H.tz + by(Q.z[1])])]), th = [[tr(11, hz(J.hiL)), tr(11, J.knL)], [tr(14, hz(J.hiR)), tr(14, J.knR)]], rr = (r, q) => r.map((v, e) => (v + H.off + by(q[e])) * k), Rk = rr(H.trunk, Q.trunk), Rh = rr(H.thigh, Q.thigh), up = (a, b) => a.map((v, c) => v + (b[c] - v) * H.armTop[0]), am = [[tr(5, up(J.elL, J.shL)), tr(5, J.elL)], [tr(8, up(J.elR, J.shR)), tr(8, J.elR)], [tr(5, J.elL), tr(6, J.wrL)], [tr(8, J.elR), tr(9, J.wrR)], [tr(6, J.wrL), tr(7, G.hand[0]), tr(7, G.thumb[0])], [tr(9, J.wrR), tr(10, G.hand[1]), tr(10, G.thumb[1])]], Ra = (H.arm + H.off + by(Q.arm)) * k;
   const wideTk = tk.map((s, i) => s.map((p, e) => p.map((v, c) => v + (v - tk[1 - i][e][c]) * .35)));
   const capsule = (x, a, b, ra, rb) => {
@@ -61,7 +62,7 @@ export const hangOf = (G, gr = null) => (m, B, mw, P, N) => {
       let d = [0, -1, 0]; const s = Math.min(0, -nn[1] + .12); d = d.map((v, c) => v - nn[c] * s + d0[c] * .3); const l0 = len(...d), b = .55 * (w / 127) ** 2 * (1 - sm(.88, .99, nn[1])); d = d.map((v, c) => v / l0 * (1 - b) - (c == 1 ? b : 0)); const l = len(...d); x = R.map((v, c) => v + d[c] / l * L); x[1] = floor(...x, H.lift * .5);
       P[i * 3] = x[0]; P[i * 3 + 1] = x[1]; P[i * 3 + 2] = x[2]; continue;
     }
-    const ll = L / H.steps, cape = H.capes.includes(u8[q + 16]); let dn = d0.map((v, c) => v * H.stiff - (c == 1 ? .999 : 0)); { const e = len(...dn); dn = dn.map(v => v / e) } x = R;
+    const ll = L / H.steps, cape = H.capes.includes(u8[q + 16]); let dn = d0.map((v, c) => v * stiff - (c == 1 ? .999 : 0)); { const e = len(...dn); dn = dn.map(v => v / e) } x = R;
     const isSc = u8[q + 16] == 22 || u8[q + 16] == 23, tK = isSc ? wideTk : tk, q0 = inSlab(isSc ? [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]] : R, tK[0], tK[1], Rk), q1 = isSc ? Math.min(1.6, Math.max(.75, q0)) : 1, qt = isSc ? q1 : Math.min(1, Math.max(.85, q0)), qh = isSc ? q1 : Math.min(1, Math.max(.85, inSlab(R, th[0], th[1], Rh))), lay = H.lift - ins + H.heap[0] * (1 - w / 127) + H.heap[1] * (1 + Math.sin(h[0] * H.heap[2] + h[2] * H.heap[3]));
     const qA = cape ? [am[0], am[1]].map(([a, b]) => Math.min(1, Math.max(.7, offLine(R, a, b) / (Ra - ins)))) : null;
     for (let it = 0; it < H.steps; it++) {

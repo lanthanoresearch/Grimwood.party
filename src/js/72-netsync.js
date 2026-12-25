@@ -396,17 +396,18 @@ function nsOwn(me, I, dt) {
   /* moved by your own clock (nsFrame): after a hitch your legs catch up in small steps */
   const R = NSY.pr, now = NSY.ct, real = NSY.dct;
   if (!(real > 0)) return;
+  if (!me.mon && !me.lieS) me.lieS = {u: 0};   // how a lying body fits between things is carried from step to step (42d-lying), as on the host
   const p = Object.create(me);
-  Object.assign(p, {pos: [...R.pos], vel: [...R.vel], wv: [...R.wv], ground: R.ground, yaw: R.yaw, jp: R.jp, getup: R.getup, pr0: R.pr0, charge: R.charge, leapT: R.leapT, noLatch: R.noLatch, turn: R.turn, landed: 0, sf: undefined, fa: me.fa});
+  Object.assign(p, {pos: [...R.pos], vel: [...R.vel], wv: [...R.wv], ground: R.ground, yaw: R.yaw, jp: R.jp, getup: R.getup, pr0: R.pr0, charge: R.charge, leapT: R.leapT, noLatch: R.noLatch, turn: R.turn, tv: R.tv || 0, landed: 0, sf: undefined, fa: me.fa});
   NSY.mute = 1;
   try { for (let n = ceil(real / .034 - 1e-6), i = 0; i < n; i++) me.mon ? nsMonMove(p, I, real / n) : nsHunMove(p, I, real / n) } catch (x) { oops('own prediction', x) } finally { NSY.mute = 0 }
-  Object.assign(R, {pos: p.pos, vel: p.vel, wv: p.wv, ground: p.ground, yaw: p.yaw, jp: p.jp, getup: p.getup, pr0: p.pr0, charge: p.charge, leapT: p.leapT, noLatch: p.noLatch, turn: p.turn});
+  Object.assign(R, {pos: p.pos, vel: p.vel, wv: p.wv, ground: p.ground, yaw: p.yaw, jp: p.jp, getup: p.getup, pr0: p.pr0, charge: p.charge, leapT: p.leapT, noLatch: p.noLatch, turn: p.turn, tv: p.tv});
   R.hist.push({t: now, p: [...R.pos], v: [...R.vel], g: R.ground}); while (R.hist.length > 2 && R.hist[0].t < now - 2) R.hist.shift();
   /* a correction is never seen as a jump: it is eased away, never faster than a small part of your own speed (a
      galloping monster's view does not lurch), small ones within about a tenth of a second */
   const v = NSY.vis, L = hypot(v[0], v[1], v[2]);
   if (L > 1e-4) { const sp = hypot(R.vel[0], R.vel[2]), cut = min(L * (1 - exp(-10 * dt)), (.6 + .25 * sp) * dt) / L; for (let i = 0; i < 3; i++) v[i] *= 1 - cut }
-  me.pos = add(R.pos, v); me.vel = [...R.vel]; me.yaw = R.yaw; me.ground = R.ground;
+  me.pos = add(R.pos, v); me.vel = [...R.vel]; me.yaw = R.yaw; me.ground = R.ground; if (!me.mon) me.tv = R.tv;
   if (me.mon) me.charge = R.charge;
 }
 /* the host's position for you, against where this page had you when the host had the same input */

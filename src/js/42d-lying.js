@@ -3,41 +3,98 @@
    and things, not only the middle. What has room under it (a bed, a table, a bench) stops only what is higher than that room
    (the last number of a box: BOXES, PT.col), so you can lie under it; while any part of you is under something, or in a tent,
    you stay lying. No room, no going in. The creature's sight meets the same shapes (covered). */
-/* (y + how high they lie, a little over: a table on a slope is still a table you are under) */
-const LIEP = [[.6, .17], [.25, .2], [-.3, .17], [-.8, .13]], LIEH = .29;   /* [how far in front of the middle, half width]; how high, pressed flat with the head down (the ground under a table is never quite level) */
+/* (LIEH: how high the body is, pressed flat with the head down; the ground under a table is never quite level) */
+const LIEP = [[.76, .14], [.45, .31], [.12, .28], [-.25, .23], [-.6, .18], [-.96, .13]], LIEH = .29;   /* [how far in front of the middle, half width]: head, shoulders, hips, thighs, knees, feet */
+/* what is no higher than this over the ground is crawled over (a stone, a root); anything higher stops a lying body: it does not climb a stump, a log or a boulder on its belly */
+const LIE_UP = .15;
+/* for surf(): is a top at t, over ground at h, a thing beside the lying body rather than the ground under it? */
+function lieOver(t, h) { return surf.lie != null && t > max(surf.lie, h) + LIE_UP }
+/* the rocks, stumps and logs near a lying body (what surf() knows as ground and collide() does not know), looked up again when it has moved or after a while. C: where they are kept */
+function lieNear(x, y, z, C) {
+  if (C.x == null || abs(x - C.x) + abs(z - C.z) > .2 || ++C.age > 40) {
+    C.x = x; C.z = z; C.age = 0; const R = C.R = [], L = C.L = [], b = max(y, terrainH(x, z)) + .05;
+    solids(x, z, 4, c => {
+      for (const r of c.rocks) if (hypot(r.x - x, r.z - z) < max(r.k[0], r.k[2]) * 1.05 + 1.9 && r.y + r.k[1] * .93 > b) R.push(r);
+      for (const l of c.clogs || c.logs) if (!L.includes(l) && spSeg(l, x, z) < l.r + 1.9) L.push(l);
+    });
+  }
+  /* lying on top of a boulder: it is the ground */
+  C.on = null; for (const r of C.R) if (!r.st) { const dx = x - r.x, dz = z - r.z, u = (dx * r.c - dz * r.s) / r.k[0], w = (dx * r.s + dz * r.c) / r.k[2], q = u * u + w * w; if (q < .93 && abs(r.y + r.k[1] * .93 * sqrt(1 - q / .93 * .96) - y) < .15 && y > terrainH(x, z) + LIE_UP) C.on = r }
+  return C;
+}
+/* a round part of a lying body, r thick, out of the rocks, stumps and logs near it. b: the height of what it lies on there */
+function lieOut(p, r, b, C) {
+  for (const q of C.R) {
+    const dx = p[0] - q.x, dz = p[2] - q.z, top = q.y + q.k[1] * .93; if (top < b + LIE_UP) continue;
+    if (q.st) { const d = hypot(dx, dz), R = q.k[0] * max(.97, .82 + .56 * exp(-3.45 * max(0, (b - q.y) / q.k[1] + .5)))/* its roots spread below: downhill of it they are out of the ground */ + r; if (d < R && d > 1e-4) { p[0] = q.x + dx / d * R; p[2] = q.z + dz / d * R } continue }
+    const m = clamp((b + .07 - q.y) / (.93 * q.k[1]), 0, 1), k = sqrt(max(0, .93 / .96 * (1 - m * m))), a = q.k[0] * k + r, c = q.k[2] * k + r, u = (dx * q.c - dz * q.s) / a, w = (dx * q.s + dz * q.c) / c, d = hypot(u, w);
+    if (d < 1 && d > 1e-4) { const U = u / d * a, V = w / d * c; p[0] = q.x + U * q.c + V * q.s; p[2] = q.z - U * q.s + V * q.c }
+  }
+  for (const l of C.L) {
+    const dx = (l.b[0] - l.a[0]) / l.l, dz = (l.b[2] - l.a[2]) / l.l, X = p[0] - l.a[0], Z = p[2] - l.a[2], n = hypot(dx, dz) || 1, a = (X * dx + Z * dz) / (n * n), s = (X * dz - Z * dx) / n, t = clamp(a / l.l), m = lerp(l.a[1], l.b[1], t), R = l.r * (1 - .25 * t);
+    if (m + R < b + LIE_UP || m - R > b + (collide.low ?? LIEH) + .02) continue;
+    const e = max(a < 0 ? -a : a - l.l, 0) * n, g = abs(s) - R; if (e > r || g > r) continue;
+    /* beside it, or at the end of it */
+    if (e <= 0 && !(min(a, l.l - a) * n + r < r - g)) { const k = (s < 0 ? -1 : 1) * (r - g); p[0] += dz / n * k; p[2] -= dx / n * k }
+    else if (g <= 0) { const k = (a < l.l / 2 ? -1 : 1) * (e > 0 ? r - e : r + min(a, l.l - a) * n); p[0] += dx / n * k; p[2] += dz / n * k }
+    else { const d = hypot(e, g); if (d < r) { const k = (r - d) / d, h = (a < l.l / 2 ? -1 : 1) * e * k, v = (s < 0 ? -1 : 1) * g * k; p[0] += (dx * h + dz * v) / n; p[2] += (dz * h - dx * v) / n } }
+  }
+  return p;
+}
+/* the same for a hand, a knee or a foot of the drawn body, in its own scale (k), with everything else that stands there */
+function lieClear(p, r, k, y, C, low = LIEH) {
+  const l0 = collide.low; collide.low = low; const q = [p[0] * k, y, p[2] * k], x0 = q[0], z0 = q[2]; collide(q, r * k); lieOut(q, r * k, max(y, min(terrainH(q[0], q[2]), y + .3)), C); collide.low = l0;
+  if (abs(q[0] - x0) + abs(q[2] - z0) > 1e-5) { p[0] = q[0] / k; p[2] = q[2] / k } return p;
+}
 /* how high the body is that is being tried against things (from its place): people standing, unless said */
 const lowOf = () => collide.low ?? 1.9;
 const isLow = e => !e.mon && (e.prone || e.state == 'crawl');
+/* e.lieS: u how far down they are, p where and how they last fitted, n and nt what the head or the shoulders are up against */
 function lieFit(e, dt) {
-  if (!isLow(e) || e.wsw) { e.lieU = 0; e.und = 0; e.lieP = null; return }
+  const S = e.lieS || (e.lieS = {u: 0});
+  if (!isLow(e) || e.wsw) { S.u = 0; e.und = 0; S.p = null; S.nt = 0; return }
   if (!e.ground) return;
-  e.lieU = min(1, (e.lieU || 0) + dt * 1.4);
-  const ht = sizeOf(e) * e.lieU, P = [...e.pos], t0 = collide.low; let left = 0, yaw = e.yaw;
-  collide.low = LIEH;
-  const fit = y => {
-    const s = sin(y), c = cos(y), p = [...e.pos]; let m = 0;
-    for (let k = 0; k < 5; k++) {
-      m = 0; let X = 0, Z = 0;
+  S.u = min(1, S.u + dt * 1.4); S.nt = max(0, (S.nt || 0) - dt);
+  const ht = sizeOf(e) * S.u, P = [...e.pos], C = lieNear(P[0], P[1], P[2], S), t0 = collide.low; collide.low = LIEH;
+  const fit = (P, yaw) => {
+    const p = [...P]; let m = 0, N = null;
+    for (let k = 0; k < 6; k++) {
+      const s = sin(yaw), c = cos(yaw); let X = 0, Z = 0, F = 0; m = 0;
       for (const [f, r] of LIEP) {
         const a = [p[0] + s * f * ht, p[1], p[2] + c * f * ht], x0 = a[0], z0 = a[2]; a[1] = clamp(terrainH(x0, z0), p[1], p[1] + .4);   /* (uphill the room under a table runs out) */
-        collide(a, r); if (e.inT) tentKeep(e, a, r);
-        const d = hypot(a[0] - x0, a[2] - z0); if (d > m) { m = d; X = a[0] - x0; Z = a[2] - z0 }
+        collide(a, r); if (C.R.length || C.L.length) lieOut(a, r, a[1] + (C.on ? .15 + .5 * abs(f) : 0), C); if (e.inT) tentKeep(e, a, r);
+        const x = a[0] - x0, z = a[2] - z0, d = hypot(x, z); if (d > m) { m = d; X = x; Z = z; F = f } if (f > .3 && d > .002 && !k) N = [x / d, z / d];
       }
-      if (m < .012) break; p[0] += X; p[2] += Z;
+      if (m < .0015) break;
+      /* an end that is pushed sideways swings the body round as well as shoving it along */
+      const g = F * ht; if (abs(g) > .2) { const v = X * c - Z * s, w = clamp(v / g * .5, -.15, .15); yaw += w; X -= c * w * g; Z += s * w * g } p[0] += X; p[2] += Z;
     }
-    return [m, p];
+    return {m, p, yaw, N};
   };
-  let [m, p] = fit(yaw);
-  if (m > .03 || hypot(p[0] - P[0], p[2] - P[2]) > .5) {
-    /* wedged. Back to where, and how, you last fitted; if you never did (lying down in a narrow place), the nearest way round that fits */
-    if (e.lieP) { p = [e.lieP[0], P[1], e.lieP[1]]; yaw = e.lieP[2]; left = 1 }
-    else for (let k = 1; k < 9; k++) { const s = (k & 1 ? 1 : -1) * ceil(k / 2) * .39, q = fit(yaw + s); if (q[0] < .03) { p = q[1]; yaw += s; break } }
-  } else if (e.lieU >= 1) e.lieP = [p[0], p[2], yaw];
+  let r = fit(P, e.yaw), left = 0;
+  if (r.m > .03 || hypot(r.p[0] - P[0], r.p[2] - P[2]) > .5) {
+    /* wedged. Back to where, and how, you last fitted; if you never did (lying down in a narrow place), or something stands there now, the nearest way round that fits */
+    if (S.p) { const q = fit([S.p[0], P[1], S.p[1]], S.p[2]); if (q.m < .03) { r = {...q, N: r.N}; left = 1 } else S.p = null }
+    if (!left) for (let k = 1; k < 9; k++) { const q = fit(P, e.yaw + (k & 1 ? 1 : -1) * ceil(k / 2) * .39); if (q.m < .03) { r = q; break } }
+  } else if (S.u >= 1) S.p = [r.p[0], r.p[2], r.yaw];
   collide.low = t0;
-  if (hypot(p[0] - P[0], p[2] - P[2]) > 1e-4) { if (left) { e.vel[0] *= .2; e.vel[2] *= .2 } e.pos[0] = p[0]; e.pos[2] = p[2] }
-  e.yaw = yaw;
+  if (r.N) { if (!(S.nt > 0)) S.sd = null; S.n = r.N; S.nt = .6 }
+  /* out of a thing at the pace of someone who shoves themselves off it, never in a jump; and what pushed back takes that much of the way they were going */
+  let X = r.p[0] - P[0], Z = r.p[2] - P[2]; const d = hypot(X, Z), k = d > 3 * dt ? 3 * dt / d : 1;
+  if (d > 1e-4) { const v = (e.vel[0] * X + e.vel[2] * Z) / d; if (v < 0) { e.vel[0] -= X / d * v; e.vel[2] -= Z / d * v } if (left) { e.vel[0] *= .2; e.vel[2] *= .2 } e.pos[0] += X * k; e.pos[2] += Z * k }
+  const w = wrapA(r.yaw - e.yaw); if (abs(w) > 1e-5) e.yaw = wrapA(e.yaw + clamp(w, -3 * dt, 3 * dt));
   /* anything over you? */
-  e.und = 0; for (let f = -.85; f < .75; f += .16) if (underAt(e.pos[0] + sin(yaw) * f * ht, e.pos[1], e.pos[2] + cos(yaw) * f * ht, .12)) { e.und = 1; break }
+  e.und = 0; for (let f = -.85; f < .75; f += .16) if (underAt(e.pos[0] + sin(e.yaw) * f * ht, e.pos[1], e.pos[2] + cos(e.yaw) * f * ht, .12)) { e.und = 1; break }
+}
+/* crawling up against something: the body goes round it, on the side that is nearer and free (40c lowMove). go: the way they want to go; back: the way to turn to, or the same */
+function lieRound(e, go) {
+  const S = e.lieS; if (!S || !(S.nt > 0) || !S.n) return go; const n = S.n, dx = sin(go), dz = cos(go), a = dx * n[0] + dz * n[1]; if (a > -.12) return go;
+  const s = dx * n[1] - dz * n[0];   /* (which way along it one is going already) */
+  if (S.sd == null) {
+    const h = sizeOf(e), t0 = collide.low, free = k => { let m = 0; for (const [f, u] of [[1.05, .55], [.75, .6]]) { const q = [e.pos[0] + (sin(e.yaw) * f + n[1] * k * u) * h, e.pos[1], e.pos[2] + (cos(e.yaw) * f - n[0] * k * u) * h], x = q[0], z = q[2]; q[1] = clamp(terrainH(x, z), q[1], q[1] + .4); collide.low = LIEH; collide(q, .14); collide.low = t0; lieOut(q, .14, q[1], S); m = max(m, hypot(q[0] - x, q[2] - z)) } return m < .05 };
+    const k = s < 0 ? -1 : 1; S.sd = abs(s) > .5 ? k : free(k) ? k : free(-k) ? -k : 0;
+  }
+  if (!S.sd) return go; const to = atan2(n[1] * S.sd + n[0] * .1, -n[0] * S.sd + n[1] * .1); return go + wrapA(to - go) * smooth(0, .3, S.nt);
 }
 /* in the tent: the walls slope, so a lying body keeps to the middle; the front is open */
 function tentKeep(e, a, r) {

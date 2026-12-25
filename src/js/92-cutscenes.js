@@ -159,7 +159,7 @@ function riseCam(dt) {
   return {cam, D, fov: lerp(.5, .42, k), foc: s.subj[0], fade};
 }
 /* the results' words; with more than one monster they speak of them all */
-const riseHead = R => lvHead(R) || modeHead(R) || (R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((R.M || []).length > 1 ? 'The monsters bled out' : 'It bled out') : 'Dawn');
+const riseHead = R => lvHead(R) || modeHead(R) || (R.w == 'monster' ? 'Nobody left' : R.w == 'people' ? ((m => { const b = !m.length || m.some(x => x.g == null || x.g > .1); return m.length > 1 ? b ? 'The monsters bled out' : 'The monsters are dead' : b ? 'It bled out' : 'It is dead' })(R.M || [])) : 'Dawn');
 function riseLine(R) {
   const ml = lvLine(R) || modeLine(R); if (ml) return ml;
   const s = R.P.filter(p => p.ok).length, two = (R.M || []).length > 1;
@@ -193,7 +193,7 @@ const fate = (p, R) => {
     const a = 2 - p.lb[0] - p.lb[1], l = 2 - p.lb[2] - p.lb[3], L = [];
     if (a) L.push(a == 2 ? 'both arms' : 'an arm'); if (l) L.push(l == 2 ? 'both legs' : 'a leg');
     const B = p.bk.some((b, i) => b && p.lb[i]);
-    return L.length ? 'Survived without ' + L.join(' and ') : B ? 'Survived with broken bones' : p.lf > 85 ? (R && /^(away|esc|lost)$/.test(R.w) ? 'Unhurt, still in the woods' /* nobody walked out of that night */ : 'Walked out without a scratch') : 'Survived, badly cut up';
+    return L.length ? 'Survived without ' + L.join(' and ') : B ? 'Survived with broken bones' : p.lf > 85 ? (R && /^(away|esc|lost)$/.test(R.w) ? 'Unhurt, still in the woods' /* nobody walked out of that night */ : 'Walked out without a scratch') : p.g == null || p.g > .2 ? 'Survived, badly cut up' : 'Survived, bruised and worn out';
   }
   return p.ov ? 'Fell off the world' : dieTxt({how: p.how, kb: p.kb});
 };

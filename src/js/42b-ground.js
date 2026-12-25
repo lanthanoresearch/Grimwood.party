@@ -86,13 +86,16 @@ function fallHurt(e, v, body) {
   const h = v * v / 34, h0 = body ? 2.2 : 2.6;
   if (h < h0) return false;
   const d = pow(h - (body ? 2 : 2.4), 1.35) * 9 * (body ? 1 : landK(e));
-  e.life -= d; e.hurtT = G.t; e.lastHow = 'fell'; e.lastMon = null;
+  e.life -= d; e.hurtT = G.t; e.lastHow = 'fell'; e.lastMon = null; fallBlood(e, d);
   e.dz = max(e.dz || 0, min(1.4, .3 + (h - h0) * .14));
   emit('snd', {n: 'land', p: e.pos, v: 1}); emit('snd', {n: h > 4.5 ? 'scream' : 'hurt', p: e.pos, id: e.id, v: .9});
   /* landing on your feet from high up: a leg gives way */
   if (!body && h > 3.5 && e.life > 0 && random() < clamp((h - 3.5) / 3)) {
     const i = 2 + (random() < .5 ? 0 : 1); if (okL(e, i)) breakLimb(e, i);
   }
+  /* flat out from high up: the arm put out to stop it, or the leg under it (43b: bones, not blood) */
+  if (body && h > 3.8 && e.life > 9 && random() < clamp((h - 3.8) / 4, 0, .8)) { const i = floor(random() * 4); if (okL(e, i)) breakLimb(e, i) }
+  if (e.life <= 0) emit('snd', {n: 'crunch', p: e.pos});
   if (e.state == 'ok' && e.life > 0) {
     fall(e, 'trip');
     /* the body goes the way it was moving, and down into the ground */
