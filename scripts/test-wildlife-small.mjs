@@ -3,7 +3,7 @@
    only gets the host's words (or joins late) has the same owl and the same birds.
      node scripts/test-wildlife-small.mjs [seed] */
 import { nodeSim } from './lib-node-sim.mjs';
-const seed = process.argv[2] || 'SMALL1', A = nodeSim({ seed }), B = nodeSim({ seed }); let bad = 0;
+const seed = process.argv[2] || 'SMALL1', A = nodeSim({ seed, rand: 1 }), B = nodeSim({ seed, rand: 1 }); let bad = 0;
 const check = (ok, s) => { console.log((ok ? 'ok   ' : 'FAIL ') + s); if (!ok) bad++ };
 for (const S of [A, B]) S.ev(`WLF.m=WLF.m||{};window.__c={};window.__snd={};window.__evs=[];sfx=(n)=>{__snd[n]=(__snd[n]||0)+1};{const f=fxHook;fxHook=e=>{if(e.type=='wl')__evs.push(JSON.stringify(e));f(e)}}
   window.__life=dt=>{wilTick(dt);wilLife(dt);for(const k in WLF.list){__c[k]=max(__c[k]||0,WLF.list[k].length/12);for(const v of WLF.list[k])if(!isFinite(v))throw Error('not a number: '+k)}};0`);
