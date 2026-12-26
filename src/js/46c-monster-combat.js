@@ -433,7 +433,7 @@ function monWallHold(m) {
     /* a wall between its chest and the body (or the body's far side) */
     if (walls) { const e = add(q, mul(f, .38)), h = wallHit(c, e); if (h && (h.n[0] || h.n[2])) need(h.n, (1 - h.t) * hypot(e[0] - c[0], e[2] - c[2]) + .04) }
     /* a trunk, a post, a wall face right against the body: the body is as wide as a person, the creature keeps it clear */
-    const w = collide([...q], .3), dx = w[0] - q[0], dz = w[2] - q[2], l = hypot(dx, dz);
+    const w = collide([...q], .62), dx = w[0] - q[0], dz = w[2] - q[2], l = hypot(dx, dz);
     if (l > 1e-4 && !collide.thin) need([dx / l, 0, dz / l], l);
   }
   if (!px && !pz) return;
@@ -680,18 +680,23 @@ function scarfSave(m, v) {
    too side-on, or too fast across it) it hits it, flops off and ragdolls for a moment. v0 is the velocity before this
    frame's move (the bark has already taken some of it). Never latches from further than about touching. */
 function monTreeCatch(m, I, v0) {
-  if (m.ground) return;
+  if (m.ground && !I.jumpHeld) return;
   /* the fastest it has flown on this leap: a fast leap that scraped along the bark and lost its speed is still a fast
      leap at a bad angle (it flops), not a slow one that may take hold at any angle */
   const s = hypot(v0[0], v0[2]); m.airS = max(m.airS || 0, s);
   if (m.noLatch > 0 || m.tool || m.state != 'ok') return;
-  const t = findTree(m, 1.0); if (!t) return;
+  /* (check several heights of the body: on a leaning trunk the bark at the hands' height can be within reach when the
+     point 0.85 m up is just over a metre from the axis) */
+  let t = null, bd = 1.0; const T0 = treesNear; treesNear(m.pos[0], m.pos[2], q => { if (q.sp == null) return; const T = trunkOf(q); for (const y of [.55, 1.1, 1.65, 2.2]) { const k = trunkNear(T, add(m.pos, [0, y, 0])), d = k.d - k.r; if (d < bd && k.a < T.top + .6 && k.a > -1) { bd = d; t = q } } });
+  if (!t) return;
   const T = trunkOf(t), k = trunkNear(T, add(m.pos, [0, .85, 0]));
   const n = norm([k.c[0] - m.pos[0], 0, k.c[2] - m.pos[2]]);
   const into = s > .1 ? (v0[0] * n[0] + v0[2] * n[2]) / s : 1;
   if (I.jumpHeld || I.use) {
-    if (s < 3.2 && m.airS < 5 || into > MC.catchCos) { latch(m, t); return }
-    if (into > .16 && s > 5.5) monFlop(m, n, s, into);
+    /* on the ground only a leap that runs into the trunk grabs it (a jump that landed just short on a slope): walking past
+       a tree with Jump held to charge does not stick to it */
+    if (m.ground ? into > MC.catchCos : (s < 3.2 && m.airS < 5 || into > MC.catchCos)) { latch(m, t); return }
+    if (!m.ground && into > .16 && s > 5.5) monFlop(m, n, s, into);
   }
 }
 function monFlop(m, n, s, into) {

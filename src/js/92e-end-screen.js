@@ -9,6 +9,9 @@
    EN.mode: 'map', 'fly' (up, down or across) or 'look'. EN.at is who it is at or on the way to, EN.hi who is lit up. */
 const EN = {mode: '', L: [], hi: -1, at: -1, V: null, key: '', cover: 0, peek: 0, warm: null, cut: null, drag: null, R: null, from: -1, pts: new Map(), g: null};
 const EN_FOV = .5;
+/* every X on the map is ink on the sheet too: 44 m of paper across (the blood blot is 26 m), so it stays the same size
+   against the land when the map is brought nearer, pushed about, or seen on a phone (owner: like ink and blood on the map) */
+const EN_MK = 44;
 const enUp = () => innerWidth / innerHeight < .8, enHy = () => EN_FOV * (innerWidth < innerHeight ? 1.18 : 1);
 /* how far above the ground the drawn map gives way to the real woods: where this quality still draws real trees */
 const enHand = () => { const l = max(Q.l1, EN_TREES); return [l * .5, l * .92] };
@@ -112,7 +115,7 @@ function endMarks() {
   const V = EN.V, F = V.F, all = endAt0();
   for (const q of EN.L) {
     if (!q.mk) continue; q.sx = V.X(q.at[0]); q.sy = V.Y(q.at[1]); if (all) { q.sx = clamp(q.sx, F.x, F.x + F.w); q.sy = clamp(q.sy, F.y, F.y + F.h) }
-    const inn = q.sx >= F.x - 2 && q.sy >= F.y - 2 && q.sx <= F.x + F.w + 2 && q.sy <= F.y + F.h + 2; if (q.mk.hidden == inn) q.mk.hidden = !inn; if (inn) { q.mk.style.left = q.sx + 'px'; q.mk.style.top = q.sy + 'px' }
+    const inn = q.sx >= F.x - 2 && q.sy >= F.y - 2 && q.sx <= F.x + F.w + 2 && q.sy <= F.y + F.h + 2; if (q.mk.hidden == inn) q.mk.hidden = !inn; q.mk.style.setProperty('--ew', (EN_MK * V.k).toFixed(2) + 'px'); if (inn) { q.mk.style.left = q.sx + 'px'; q.mk.style.top = q.sy + 'px' }
   }
   /* the scale: a round length that fits */
   const im = S.units != 'met', to = im ? 3.28084 : 1, n = [10, 20, 50, 100, 200, 500, 1000, 2000].filter(n => n / to * V.k < min(150, F.w * .4)).pop() || 10, w = n / to * V.k + 'px'; if ($('enU').style.width != w) { $('enU').style.width = w; $('enU').lastChild.textContent = n + (im ? ' ft' : ' m') }

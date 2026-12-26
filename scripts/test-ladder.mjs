@@ -37,12 +37,31 @@ const res = S.json(`(()=>{
   const pr3=interact(e); r.again=pr3&&pr3.a;
   out.push(r);
  }
+ const tower = PROPS.find(P => PT[P.k] && PT[P.k].ladder && P.k == 'tower');
+ const LT = PT.tower.ladder; reset(tower, LT);
+ const r2s = {};
+ r2s.predFree = nsCanPredict(e); frame({use:1}); frame({use:1}); frame({});
+ r2s.ladAttached = !!e.lad; r2s.predOnLad = nsCanPredict(e);
+ r2s.hs = []; let prevH = -1, mono = true, stay = true;
+ for (let k = 0; k < 40 && e.lad; k++) {
+  frame({fw:1});
+  const pk2 = packEnt(e).ld; if (!pk2) { stay = false; break }
+  const ex = {}; unpackLad(ex, pk2);
+  if (!ex.lad || ex.lad.i != tower.id) stay = false;
+  const hh = ex.lad ? ex.lad.h : -1; if (hh + 1e-6 < prevH) mono = false; prevH = hh;
+  r2s.hs.push(hh);
+ }
+ r2s.syncStays = stay; r2s.syncMono = mono; r2s.n = r2s.hs.length;
+ let guard = 0; while (e.lad && guard++ < 500) frame({fw:1});
+ r2s.syncTop = !e.lad && e.state == 'ok' && e.ground;
+ out.push({k: 'sync', sync: r2s});
  return out;
 })()`);
 console.log(JSON.stringify(res.map(r => r.k), null, 0));
 const hasTower = res.some(r => r.k == 'tower'), hasStand = res.some(r => r.k == 'stand');
 ok(hasTower, 'the water tower has a ladder'); ok(hasStand, 'hunting stands have a ladder');
 for (const r of res) {
+  if (r.k == 'sync') continue;
   const m = r.k + '#' + r.id;
   ok(r.prompt == 'ladder' && /Climb/.test(r.say || ''), `${m}: prompt at the foot (${r.say})`);
   ok(r.attached, `${m}: use takes hold of the ladder`);
@@ -58,6 +77,12 @@ for (const r of res) {
   ok(r.again == 'ladder', `${m}: prompt is back at the foot`);
   ok(r.upN > 5 && r.upN < 400 && r.dnN > 5 && r.dnN < 400, `${m}: climbs up in ${r.upT}s and down in ${r.dnT}s`);
 }
+const sync = res.find(r => r.k == 'sync');
+ok(sync && sync.sync.predFree, 'sync: walking is predicted before the ladder');
+ok(sync && sync.sync.ladAttached && !sync.sync.predOnLad, 'sync: prediction is off on the ladder');
+ok(sync && sync.sync.syncStays, 'sync: every tick keeps the climber on the same ladder');
+ok(sync && sync.sync.syncMono && sync.sync.n > 10, 'sync: height never jumps back down between ticks (' + (sync && sync.sync.n) + ' ticks)');
+ok(sync && sync.sync.syncTop, 'sync: holding forward still steps off cleanly at the top after sync ticks');
 function abs(x) { return Math.abs(x) }
 console.log(bad ? bad + ' FAILED' : 'ladder ok');
 process.exit(bad ? 1 : 0);

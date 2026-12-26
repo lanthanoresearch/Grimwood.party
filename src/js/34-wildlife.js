@@ -23,10 +23,10 @@ const WILS = [
    gets to about 8 m from a deer, who creeps up on it to 5 or 6, who runs scares it from twenty): near = always runs from someone this close,
    nerve = how much of a sudden noise's reach (wilHear) makes it run */
 const WILM = {
-  deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 8, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 5.5, nerve: 1, ear: .30, eye: 1, mon: 42},
-  fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 9, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 5.5, nerve: 1, ear: .27, eye: .85, mon: 34},
-  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 14, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 3.2, nerve: .6, ear: .10, eye: .4, mon: 16},
-  coon:   {r: .25, walk: .8, amble: .5, flee: 5.2, acc: 6, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 4.5, nerve: .8, ear: .20, eye: .6, mon: 30},
+  deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 8, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 9.5, nerve: 1, ear: .30, eye: 1, mon: 42},
+  fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 9, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 8, nerve: 1, ear: .27, eye: .85, mon: 34},
+  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 14, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 6.5, nerve: .6, ear: .10, eye: .4, mon: 16},
+  coon:   {r: .25, walk: .8, amble: .5, flee: 5.2, acc: 6, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 7, nerve: .8, ear: .20, eye: .6, mon: 30},
 };
 const wilR = (g, a, n, k) => h3((g.t * 8 | 0) + g.n * 131 + a * 17, n * 7 + k, (WIL.seed & 4095) + g.i * 61);
 const wilQ = v => round(v * 16) / 16;
@@ -179,7 +179,15 @@ function* wilNext(g, q) {
     for (const l of [30, 14, 7]) for (let k = 0; k < 11; k++) { const e = d + (k + 1 >> 1) * (k & 1 ? .3 : -.3), P = yield* wilPath(x, z, x + sin(e) * l, z + cos(e) * l, M.r * .5, .8); if (P) return go(P, M.flee, acc, 'flee') }
     return still(n < 3 ? .3 : 1, 'look');
   }
-  if (g.m == 1 && L0 && L0.act == 'flee') return still(lerp(6, 14, R(1)), 'back');                                // stopped, looking back
+  if (g.m == 1 && L0 && L0.act == 'flee') {
+    /* a flight can cross shallow water: if it ended there, walk out onto dry ground before stopping to look back */
+    if (wilWet(x, z) > .08) for (let k = 0; k < 12; k++) {
+      const e = q.yaw + (k + 1 >> 1) * (k & 1 ? .35 : -.35), l = 8 + k * 2.5, X = x + sin(e) * l, Z = z + cos(e) * l;
+      if (wilWet(X, Z) > .06 || !wilOk(X, Z, M.r)) continue;
+      const P = yield* wilPath(x, z, X, Z, M.r, max(.3, M.r * 1.8)); if (P) return go(P, M.walk, 1.2, 'go');
+    }
+    return still(lerp(6, 14, R(1)), 'back');                                                                         // stopped, looking back
+  }
   const S = wilStop(g, t), an = q.a * 2.4 + S.x, rr = g.an.length > 1 ? lerp(2.2, 6.5, R(4)) + q.a * .7 : 0, far = hypot(S.x - x, S.z - z) > 11;
   const walked = L0 && L0.P;
   if (!far && (walked || n < 1 || R(5) < .35)) {
@@ -306,7 +314,7 @@ function wilHost(dt) {
       /* a beam held on them */
       if (!e.mon && e.lt && e.lt.lit && e.lt.k == 'flash' && e.ld && d < 55) { const D = norm([n.o.x - e.pos[0], 0, n.o.z - e.pos[2]]); if (D[0] * e.ld[0] + D[2] * e.ld[2] > .97) R = max(R, 13 * M.eye) }
       const w = 1 / max(d * d, 4); if (d < R * 1.6) { from[0] += (n.o.x - e.pos[0]) * w; from[1] += (n.o.z - e.pos[2]) * w }
-      if (d < R) { al = max(al, 0) + dt * (.5 + 5 * (R - d) / R); if (d < M.near * .8) flee = 1; if (d < .7 + M.r) hot = e }
+      if (d < R) { al = max(al, 0) + dt * (.5 + 5 * (R - d) / R); if (d < M.near) flee = 1; if (d < .7 + M.r) hot = e }
       if (d < R * 1.7 && d / R < wd) { wd = d / R; look = e }
     }
     /* a noise close by sends them off; one a little further away only makes them look there */
@@ -317,14 +325,13 @@ function wilHost(dt) {
     g.al = clamp(g.al + al, 0, 2);
     if (g.al > .55 || flee) { wilRun(g, an, from, hot || look, hot); continue }
     if (hark && !look && !running && T > g.tf + g.D + 1.5) {
-      wilSay(g.i, {...wilRec(g), dl: r2(g.dl + (g.D ? g.D - .4 : 0)), tf: r2(T), D: r2(lerp(2, 4.5, h3(T * 7 | 0, g.i, 1))), w: [round(hark.p[0] * 10), round(hark.p[2] * 10)]}); continue;
+      wilSay(g.i, {...wilRec(g), dl: r2(g.dl + (g.D ? g.D - .4 : 0)), tf: r2(T), D: r2(lerp(3.5, 7, h3(T * 7 | 0, g.i, 1))), w: [round(hark.p[0] * 10), round(hark.p[2] * 10)]}); continue;
     }
     /* heads up: they stop and stare at it */
-    if (look && k != 'rabbit' && !running && T > g.tf + g.D + 1.5) {
-      const dl = g.dl + (g.D ? g.D - .4 : 0), D = lerp(2.5, 6, h3(T * 7 | 0, g.i, 1));
+    if (look && k != 'rabbit' && !running && T > g.tf + g.D + 2.5) {
+      const dl = g.dl + (g.D ? g.D - .4 : 0), D = lerp(4.5, 9, h3(T * 7 | 0, g.i, 1));
       wilSay(g.i, {...wilRec(g), dl: r2(dl), tf: r2(T), D: r2(D), w: look.id});
-    /* and go on staring; not once their clock has begun to move again (its last .4 s), that would set it back */
-    } else if (look && g.D && T < g.tf + g.D - .42 && g.w == look.id && T > g.tf + g.D - .9 && g.D < 28) wilSay(g.i, {...wilRec(g), D: r2(g.D + 3)});
+    }
   }
   wilArrive(E, dt); wilLifeHost(E, loud);
 }

@@ -94,6 +94,29 @@ function mouthFix(vtx, nv) {
     else if (m == 3) { const z = clamp((f[q + 2] - .0693) / .0714), y = f[q + 1] - 1.5819; f[q] *= .84 - .14 * z * z; f[q + 1] = 1.5795 + y * (.66 - .16 * z); f[q + 2] = .0693 + (f[q + 2] - .0693) * .90 }
   }
 }
+/* the seat moves as one piece from hip to hip: every point at the same height gets the same bone weights
+   (the average across the whole width of the seat), so a stride or a bend cannot make one side pull away
+   and leave a crease in the middle */
+let SEATW=null;
+function seatRegion(vtx,i,y,z,x){return vtx[i*HUMV+16]==0&&y>=.80&&y<=1.04&&z<.02&&z>-.25&&Math.abs(x)<.18}
+function seatAvg(vtx,nv){
+  const f=new Float32Array(vtx.buffer,vtx.byteOffset,nv*11),acc=new Float64Array(18);let cnt=0;
+  for(let i=0;i<nv;i++){const o=i*HUMV,y=f[i*11+1],z=f[i*11+2],x=f[i*11];if(!seatRegion(vtx,i,y,z,x)||y<.835||y>1.025)continue;cnt++;for(let j=0;j<4;j++){const w=vtx[o+20+j];if(w)acc[vtx[o+24+j]]+=w}}
+  if(cnt){const avg=Array.from(acc,v=>v/cnt);SEATW=[];for(let k=0;k<18;k++)if(avg[k]>.5)SEATW.push([avg[k],k]);SEATW.sort((a,c)=>c[0]-a[0]);SEATW=SEATW.slice(0,4);while(SEATW.length<4)SEATW.push([0,0])}
+}
+function seatEven(vtx,nv){
+  if(!SEATW)return;const sm=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+  const f=new Float32Array(vtx.buffer,vtx.byteOffset,nv*11);const sw=SEATW.reduce((s,q)=>s+q[0],0)||1;
+  for(let i=0;i<nv;i++){const o=i*HUMV,y=f[i*11+1],z=f[i*11+2],x=f[i*11];if(!seatRegion(vtx,i,y,z,x))continue;
+    const k=sm(.80,.835,y)*(1-sm(1.025,1.045,y));if(k<=.001)continue;
+    const wt=new Float64Array(18);for(const [w,b] of SEATW)wt[b]+=w/sw*255*k;
+    for(let j=0;j<4;j++){const w=vtx[o+20+j],bn=vtx[o+24+j];if(w)wt[bn]+=w*(1-k)}
+    const T=[];for(let kk=0;kk<18;kk++)if(wt[kk]>.5)T.push([wt[kk],kk]);T.sort((a,c)=>c[0]-a[0]);const top=T.slice(0,4);while(top.length<4)top.push([0,0]);
+    const sum=top.reduce((s,q)=>s+q[0],0)||1;let left=255;
+    for(let j=3;j>=0;j--){const w=j?Math.round(top[j][0]/sum*255):left;left-=w;vtx[o+20+j]=Math.max(0,w);vtx[o+24+j]=top[j]?top[j][1]:0}
+  }
+}
+
 function parseHuman(buf) {
   const dv = new DataView(buf);
   if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) != 'GWH1') throw Error('human.bin: bad file');
@@ -111,6 +134,7 @@ function parseHuman(buf) {
   HUMLAND = {...H.land, hipX: HJ.hiL[0], ankX: HJ.anL[0], ankZ: HJ.anL[2]};
   if (!H.femFixed) femFix(vtx, mor, nv);
   buildShape(vtx, mor, nv);   // what thin and heavy look like (12b-build-shape)
+  seatAvg(vtx, nv); seatEven(vtx, nv);
   jawFix(vtx, mor, nv);
   mouthFix(vtx, nv);
   gloveBake(vtx, nv);         // which of its points lie under gloves (14h)

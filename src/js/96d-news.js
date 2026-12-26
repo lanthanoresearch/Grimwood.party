@@ -6,6 +6,16 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-26a', date: '2026-12-26', title: 'Loadouts, a lobby, and a better phone', items: [
+    'Your person and your gear are separate now. Keep up to four named loadouts, make a new one for winter or for a hunt, and pick which one to wear before the night starts.',
+    'Changes on the character screen are yours to try on until you press Save. Leaving with unsaved changes asks first, and replacing your person or loadout asks before it happens.',
+    'Setting up a game is private until you press Create lobby. In the lobby everyone picks a loadout, and Start the night counts down 5, 4, 3, 2, 1 so nobody is caught out.',
+    'Weather is set right in the main game setup, not hidden away in Advanced options. Quick build is in the three-dot menu.',
+    'The phone shows a simple compass direction and your zone number. The chat button is now a phone handset.',
+    'Every ladder on the water tower and hunting stands can be climbed: press Use at the foot or top, go up or down, and step off at the end.',
+    'The end-of-night map can be zoomed, moved and tapped on phones, and its X marks stay the size of real ink and blood on the paper.',
+    'Heat vision shows people more clearly, bare feet leave warm footprints for a short time, and rain in night vision looks like rain instead of snow.'
+  ]},
   {id: '2026-12-25d', date: '2026-12-25', title: 'The map in your hands', items: [
     'Picking up a map now puts it in your empty hands, ready to open with Use. With your hands full it goes on your belt; Belt takes it out.',
     'A map left open in rain or snow gets wet and the ink runs until you can hardly read it. Step inside or by a fire and it dries again.'

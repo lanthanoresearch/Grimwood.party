@@ -22,6 +22,8 @@ await E(`__end.make({})`); await E(`__end.over('dawn')`); for (let i = 0; i < 60
 for (let i = 0; i < 400 && await E('NMAP.land') != 2; i++) await wait(50);
 await E('$("enM").classList.contains("in")'); await run(40); await wait(1300);
 ok(await mode() == 'map-1', 'the map is first'); ok(await E('endHidden()'), 'nothing is drawn under the map');
+/* only the map sheet is paper; the heading, list and buttons sit on the game's dark screen (owner) */
+ok(await E(`(()=>{const rp=document.querySelector('#end .rp'),en=$('enS');return getComputedStyle(en).backgroundImage.includes('radial-gradient')&&getComputedStyle(rp).backgroundImage.includes('linear-gradient')&&getComputedStyle(rp).color=='rgb(236, 228, 208)'&&getComputedStyle(rp,'::after').content=='none'})()`),'only the map is paper; the panel is dark like the game');
 /* an X for everyone who died, exactly there, and nothing else: no monster, nobody who lived, no words, and nothing that answers a press (owner message 250) */
 const box = await E(`JSON.stringify(EN.L.filter(q=>q.mk).map(q=>{const r=q.mk.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,EN.V.X(q.at[0]),EN.V.Y(q.at[1])]}))`).then(JSON.parse);
 ok(box.length > 1 && box.length == await E(`EN.L.filter(q=>!q.mon&&q.kind=='dead').length`) && await E(`document.querySelectorAll('.enm').length`) == box.length && await E(`EN.L.some(q=>q.kind!='dead'&&!q.mon&&!q.mk)&&EN.L.filter(q=>q.mon).every(q=>!q.mk)`), `an X for each of the ${box.length} who died, none for a monster or whoever lived`);

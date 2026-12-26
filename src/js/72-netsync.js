@@ -257,6 +257,9 @@ function nsApply(e, w, hasSt) {
   const o = {...w}; if (o.v) o.v = [...o.v]; if (o.p) o.p = [...o.p];
   if (!hasSt) o.st = e.st;
   unpack(o);
+  /* a ladder (or a forced step off a seat) is moved by the host alone: drop prediction at once, so the old
+     walking legs do not fight the rungs and snap the body back down the ladder (owner: silo climb rubber-band) */
+  if (NSY.pr && NSY.pr.on && !nsCanPredict(e)) NSY.pr.on = false;
   Object.assign(e, keep);   // where you are drawn: your own legs (nsOwn), or the host's word eased in
   nsReconcile(e, w);
 }
@@ -372,7 +375,7 @@ function nsCanPredict(e) {
     const a = e.anim; if (a && ((a.n == 'claw' || a.n == 'bash' || a.n == 'grab') && !a.hit && a.tg != null || a.n == 'stomp' || a.n == 'barge')) return false;
     return true;
   }
-  return (e.state == 'ok' || e.state == 'crawl') && !e.seat && !e.ov && !e.brb && !e.ask && !(e.bal > .35);
+  return (e.state == 'ok' || e.state == 'crawl') && !e.seat && !e.ov && !e.brb && !e.ask && !(e.bal > .35) && !e.lad && !e.offs;
 }
 function nsOwn(me, I, dt) {
   const w = NSY.W.get(me.id), P = NSY.pr; if (I) me.at = I.at || null;
@@ -391,16 +394,16 @@ function nsOwn(me, I, dt) {
   me.nsT = null;
   if (!P || !P.on) {
     /* start from where you are drawn (no jump), with the host's speed */
-    NSY.pr = {on: true, pos: [...me.pos], vel: [...(w.v || me.vel)], wv: [me.vel[0], me.vel[2]], ground: !!w.g, yaw: me.yaw, jp: 0, getup: 0, pr0: !!me.prone, charge: 0, leapT: 0, noLatch: 0, turn: 0, hist: []};
+    NSY.pr = {on: true, pos: [...me.pos], vel: [...(w.v || me.vel)], wv: [me.vel[0], me.vel[2]], ground: !!w.g, yaw: me.yaw, jp: 0, getup: 0, pr0: !!me.prone, charge: 0, leapT: 0, noLatch: 0, turn: 0, hist: [], dis: me.dis || 0, fl: me.fl || 0, bmp: me.bmp || 0, stum: me.stum || 0, stun: me.stun || 0, land: me.land || 0, en: me.en ?? enMax(me), tired: !!me.tired, wr: me.wr || 0};
   }
   /* moved by your own clock (nsFrame): after a hitch your legs catch up in small steps */
   const R = NSY.pr, now = NSY.ct, real = NSY.dct;
   if (!(real > 0)) return;
   const p = Object.create(me);
-  Object.assign(p, {pos: [...R.pos], vel: [...R.vel], wv: [...R.wv], ground: R.ground, yaw: R.yaw, jp: R.jp, getup: R.getup, pr0: R.pr0, charge: R.charge, leapT: R.leapT, noLatch: R.noLatch, turn: R.turn, landed: 0, sf: undefined, fa: me.fa});
+  Object.assign(p, {pos: [...R.pos], vel: [...R.vel], wv: [...R.wv], ground: R.ground, yaw: R.yaw, jp: R.jp, getup: R.getup, pr0: R.pr0, charge: R.charge, leapT: R.leapT, noLatch: R.noLatch, turn: R.turn, dis: R.dis, fl: R.fl, bmp: R.bmp, stum: R.stum, stun: R.stun, land: R.land, en: R.en, tired: R.tired, wr: R.wr, landed: 0, sf: undefined, fa: me.fa});
   NSY.mute = 1;
   try { for (let n = ceil(real / .034 - 1e-6), i = 0; i < n; i++) me.mon ? nsMonMove(p, I, real / n) : nsHunMove(p, I, real / n) } catch (x) { oops('own prediction', x) } finally { NSY.mute = 0 }
-  Object.assign(R, {pos: p.pos, vel: p.vel, wv: p.wv, ground: p.ground, yaw: p.yaw, jp: p.jp, getup: p.getup, pr0: p.pr0, charge: p.charge, leapT: p.leapT, noLatch: p.noLatch, turn: p.turn});
+  Object.assign(R, {pos: p.pos, vel: p.vel, wv: p.wv, ground: p.ground, yaw: p.yaw, jp: p.jp, getup: p.getup, pr0: p.pr0, charge: p.charge, leapT: p.leapT, noLatch: p.noLatch, turn: p.turn, dis: p.dis, fl: p.fl, bmp: p.bmp, stum: p.stum, stun: p.stun, land: p.land, en: p.en, tired: p.tired, wr: p.wr});
   R.hist.push({t: now, p: [...R.pos], v: [...R.vel], g: R.ground}); while (R.hist.length > 2 && R.hist[0].t < now - 2) R.hist.shift();
   /* a correction is never seen as a jump: it is eased away, never faster than a small part of your own speed (a
      galloping monster's view does not lurch), small ones within about a tenth of a second */
@@ -436,6 +439,10 @@ function nsReconcile(me, w) {
 }
 /* the legs of a person (hunterStep in 40-sim, the walking part only) */
 function nsHunMove(e, I, dt) {
+  /* the same clocks hunterStep runs: a bump (dis, fl, bmp), a stumble (stum), a landing, and the breath that decides
+     whether a run can go on. They must live in the prediction too, or the host stops or slows while this page walks on. */
+  e.fl = max(0, (e.fl || 0) - dt * 2.6); e.bmp = max(0, (e.bmp || 0) - dt * 1.7); e.stum = max(0, (e.stum || 0) - dt * 1.45);
+  e.stun = max(0, (e.stun || 0) - dt); e.land = max(0, (e.land || 0) - dt * ((e.land || 0) > .45 ? 1.5 : 2.8)); e.dis = max(0, (e.dis || 0) - dt);
   let wx = I.mx || 0, wz = I.mz || 0, wl = hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl; wl = 1 }
   if (e.use || e.dis > 0) { wx = wz = 0; wl = 0 } if (e.act) { wx *= .35; wz *= .35 }
   if (e.state == 'crawl') {
@@ -449,6 +456,9 @@ function nsHunMove(e, I, dt) {
   const aim = gun && (I.aim || I.hf && mgHeld(e) || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
   const map = mapUp(e), run = I.run && !map /* (36d: until the host has folded it) */ && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !(e.ank > 0) && !blowBack(e, wx, wz);
+  if (run) { e.en -= dt * (9 + (e.tool && TWO[e.tool.k] ? 2.5 : 0) + 9 * smooth(.15, .75, e.wr || 0)); if (e.en <= 0) { e.en = 0; e.tired = true } }
+  else e.en = min(enMax(e), e.en + dt * (e.seat ? 22 : want ? 6 : 11) * restOf(e));
+  if (e.en > 28) e.tired = false;
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
   sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * (e.ank > 0 && !prone ? .75 : 1) * wadeMul(e, run) * soreK(e); if (map) sp = min(sp, MAP_WALK);
   if (e.prone) [wx, wz] = lowMove(e, I, wx, wz, dt); else hunYaw(e, I, want, wx, wz, aim, dt);   // 40b-aim-turn and 40c-low-turn, as the host
@@ -494,13 +504,17 @@ function nsSendIn(dt, I) {
   NSY.inT = (NSY.inT || 0) + dt;
   if (NSY.inT < .03 && !(now && NSY.inT > .012)) return;
   NSY.inT = 0; NSY.lastIn = {...a};
+  /* the input was used on this page during the frame that just ended (nsFrame): its place in our own clock is the
+     start of that frame, the same moment of the movement the host will make when it uses it for that long */
+  NSY.inStart = (NSY.ct || 0) - (NSY.dct || 0);
   Net.send('in', nsTag({eid: me.id, I: a, to: LB.hostId || undefined}));   // only the host needs it (94: LB.hostId)
   G.acc = {};
 }
 /* the input as it goes to the host: a number for each, when it was made (c, this page's clock) and the host time we
    are drawing */
 function nsTag(msg) {
-  msg.q = ++NSY.q; const t = NSY.ct || 0; NSY.sent.set(NSY.q, t); msg.c = round(t * 1000) / 1000;
+  const st = NSY.inStart, t = st != null ? st : (NSY.ct || 0); NSY.inStart = null;
+  msg.q = ++NSY.q; NSY.sent.set(NSY.q, t); msg.c = round(t * 1000) / 1000;
   if (NSY.sent.size > 200) for (const k of NSY.sent.keys()) { if (k < NSY.q - 150) NSY.sent.delete(k); else break }
   msg.vt = round(NSY.rt * 1000) / 1000; msg.lt = LOOT_V;
   return msg;

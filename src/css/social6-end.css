@@ -17,8 +17,9 @@
 #enK{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
 #end.fly #enK,#end.look #enK{opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
 /* a mark: jet black, with a little clean paper round it so that it stands out on hatching and trees */
-.enm{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;transition:opacity .15s,transform .15s var(--ease,ease);display:grid;place-items:center;border-radius:50%}
-.enm svg,.eng svg{width:23px;height:23px;fill:var(--k);overflow:visible}.enm .o{fill:var(--pp);stroke:var(--pp);stroke-width:5;stroke-linejoin:round;opacity:.9}.eng .o{display:none}
+.enm{position:absolute;width:var(--ew,40px);height:var(--ew,40px);margin:calc(var(--ew,40px)/-2) 0 0 calc(var(--ew,40px)/-2);transition:opacity .15s,transform .15s var(--ease,ease);display:grid;place-items:center;border-radius:50%}
+.enm svg,.eng svg{width:23px;height:23px;fill:var(--k);overflow:visible}
+.enm svg{width:calc(var(--ew,40px)*.575);height:calc(var(--ew,40px)*.575)}.enm .o{fill:var(--pp);stroke:var(--pp);stroke-width:5;stroke-linejoin:round;opacity:.9}.eng .o{display:none}
 #enK.one .enm:not(.on){opacity:.32}
 .enm.on{z-index:3;transform:scale(1.36)}
 #end #enZ{position:absolute;z-index:3;min-height:40px;padding:0 14px;color:var(--k);background:var(--pp);border-color:var(--k);font:400 16px/1 var(--serif)}
@@ -129,3 +130,12 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 #end:not(.look,.fly) .aibadge{background:none;color:#ece4d0;box-shadow:inset 0 0 0 1px #e8dcc1}
 #end:not(.look,.fly) .rp :focus-visible{outline-color:#e8dcc1}
 @media(max-width:420px){#end:not(.look,.fly) #ek{letter-spacing:.04em;font-size:9.5px}}
+
+/* on a phone held upright the map lives between the heading and the list: the panel itself must not paint over the paper,
+   only the two dark bands behind the heading and the list do (owner: the map is visible and its buttons work) */
+@media (max-aspect-ratio:4/5){
+ #end:not(.look,.fly) .rp{background:none}
+ #end:not(.look,.fly) .rp::before{content:'';background:linear-gradient(180deg,#191a15 0%,#0e0f0c 100%);position:absolute;inset:0 0 auto;height:calc(var(--enh,120px) + var(--st) - 5px);z-index:-1}
+ #end:not(.look,.fly) .rp::after{content:'';background:linear-gradient(0deg,#0e0f0c 0%,#191a15 100%);position:absolute;inset:auto 0 0;height:calc(var(--enb,300px) + var(--sb) + 3px);z-index:-1}
+ #end .rp :is(button,a,input,select,textarea){pointer-events:auto}
+}
