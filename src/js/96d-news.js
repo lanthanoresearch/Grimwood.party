@@ -12,8 +12,8 @@ const NEWS = [
     'Setting up a game is private until you press Create lobby. In the lobby everyone picks a loadout, and Start the night counts down 5, 4, 3, 2, 1 so nobody is caught out.',
     'Weather is set right in the main game setup, not hidden away in Advanced options. Quick build is in the three-dot menu.',
     'The phone shows a simple compass direction and your zone number. The chat button is now a phone handset.',
-    'Every ladder on the water tower and hunting stands can be climbed: press Use at the foot or top, go up or down, and step off at the end.',
-    'The end-of-night map can be zoomed, moved and tapped on phones, and its X marks stay the size of real ink and blood on the paper.',
+    'Every ladder on the water tower and hunting stands can be climbed: press Use at the foot or top, go up or down, and step off at the end. It no longer pulls you back down or drops you mid-climb.',
+    'The end-of-night map can be zoomed, moved and tapped on phones, and its X marks stay the size of real ink and blood on the paper. Walking around a tree no longer drags you back into it, and loose ends of bridges sit flush with the bank.',
     'Heat vision shows people more clearly, bare feet leave warm footprints for a short time, and rain in night vision looks like rain instead of snow.'
   ]},
   {id: '2026-12-25d', date: '2026-12-25', title: 'The map in your hands', items: [

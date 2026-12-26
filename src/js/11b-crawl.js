@@ -116,7 +116,11 @@ Rig.prototype.lowArm = function (e, i, L, sh, fw, lf, gy, t0, pole0) {
   /* (a fist round something is thicker than an open hand: without this it is pressed into the ground and only the
      thing it holds can be seen) */
   const hl = (e.hold || [])[i], fist = ok && hl ? {tool: .055, light: .03}[hl.r] || .04 : 0;
-  t[1] = gy(t[0], t[2]) + .045 + fist + lift;
+  /* the wrist sits back of the hand: where the hand lies over a body (or any raised ground) under its
+     fingers, the wrist comes up too, so the hand never passes into what it is crawling over */
+  let gh = gy(t[0], t[2]);
+  for (const [ax, az] of [[.11, 0], [-.05, 0], [.05, .09], [.05, -.09]]) gh = max(gh, gy(t[0] + (ax * fw[0] + az * lf[0]), t[2] + (ax * fw[2] + az * lf[2])));
+  t[1] = gh + .045 + fist + lift;
   /* a hurt arm lies along the side */
   if (!ok) { t = [sh[0] - fw[0] * .15 + lf[0] * sg * .2, 0, sh[2] - fw[2] * .15 + lf[2] * sg * .2]; t[1] = gy(t[0], t[2]) + .06 }
   /* on the way down the hands go to the ground ahead of the knees first, and take the weight */
