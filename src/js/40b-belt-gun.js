@@ -15,7 +15,7 @@ const MG = {
   hit: 150,          // what one round does to the creature: more than a revolver's (owner message 244)
   man: 85,           // and to a person's body (the head kills; an arm or a leg: 40e)
   raise: .3,         // how long the hands need before the first round
-  climb: .0085, wander: .0075, // how far the view goes with each round, radians
+  climb: .0085, wander: .0092, // how far the view goes with each round, radians
   spread: .011, hot: .034,     // how far rounds stray: the first, and this much more in a long burst
   chance: 1 / 12,    // of a night with one, when the host leaves it at Rare (MG_ODDS)
   far: 230,          // it is never nearer to the start than this

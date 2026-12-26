@@ -53,7 +53,8 @@ async function boot2(b, {out, role, w, h, day, quality, pre, seed, touch}) {
     /* point the camera: at a world point from a direction (yaw around it), distance, height offset */
     camAt: (target, yaw, d, fov = .5, pitch = -.15) => E(`(()=>{const t=${target};const y=${yaw};const D=norm([-Math.sin(y),${pitch},-Math.cos(y)]);CAMV.force=[madd(t,D,-${d}),D,${fov}];return 0})()`),
     camFree: () => E(`CAMV.force=null;0`),
-    shot: async name => { const f = `${out}/${name}.png`; await p.screenshot({path: f, timeout: 400000}); console.log('shot', name); return f },
+    /* ms: how long to wait for the picture; a busy software renderer can stall one, which says nothing about the game */
+    shot: async (name, ms = 400000) => { const f = `${out}/${name}.png`; await p.screenshot({path: f, timeout: ms}); console.log('shot', name); return f },
     close: async () => { await b.close(); if (errs.length) { console.error('ERRORS:\n' + [...new Set(errs)].slice(0, 20).join('\n')); process.exitCode = 1 } },
   };
   return api;

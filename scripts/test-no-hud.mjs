@@ -4,6 +4,8 @@ import {boot} from './lib-gp.mjs';
 import {mkdirSync} from 'fs';
 const out = process.argv[2] || 'shots/nohud'; mkdirSync(out, {recursive: true});
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++ };
+/* (the pictures are for a person to look at; a slow software renderer must not fail the checks) */
+const shot = async n => { try { await g.shot(n, 30000) } catch (e) { console.log('(no screenshot ' + n + ': ' + e.message.split('\n')[0] + ')') } };
 for (const role of ['h', 'm']) {
   const g = await boot({out, role, w: 844, h: 390, day: true, seed: 5}), E = g.E;
   const seen = () => E(`[...$('hud').children].filter(x=>!x.hidden&&getComputedStyle(x).display!='none'&&+getComputedStyle(x).opacity>.05&&(x.textContent.trim()||x.tagName=='CANVAS')&&x.getBoundingClientRect().width>0).map(x=>x.id+':'+x.textContent.trim().slice(0,60))`);
@@ -14,14 +16,14 @@ for (const role of ['h', 'm']) {
     if (role == 'h') ok(!L.length, `${mode} ${st}: nothing on a person's screen${L.length ? ' but ' + L.join(' | ') : ''}`);
     else ok(L.some(x => /^map/.test(x)) && L.some(x => /^mst:.*Life/.test(x)), `${mode} ${st}: the creature keeps its radar, its life and its clock (${L.join(' | ')})`);
     await E('togglePause(true)'); const p = await E(`[$('pt').textContent,$('pgoal').textContent,$('pinfo').textContent]`); ok(p[1].length > 8 && !/ m away|\d+ m\b/.test(p.join()), `  paused: ${p.join(' / ')}`);
-    if (mode == 'hunt' || mode == 'obj') { await E("$('pause').style.visibility='visible';0"); await new Promise(r => setTimeout(r, 900)); await g.shot(role + '-pause-' + mode) } await E('togglePause(false)');
+    if (mode == 'hunt' || mode == 'obj') { await E("$('pause').style.visibility='visible';0"); await new Promise(r => setTimeout(r, 900)); await shot(role + '-pause-' + mode) } await E('togglePause(false)');
   }
-  await g.tick(1, 1e-4); await g.shot(role + '-play');
+  await g.tick(1, 1e-4); await shot(role + '-play');
   if (role == 'm') {
     const r = await E(`{const m=G.me,y=atan2(...(D=>[D[0],D[2]])(CAMV.D||dirOf(m.look)));const f=[m.pos[0]-cos(y)*8,m.pos[1],m.pos[2]+sin(y)*8];fxHook({type:'hitm',p:[...m.pos],d:10,id:m.id,from:f});0}`); await g.tick(1, 1e-3);
-    const a = await E(`(()=>{const p=$('hitf')&&$('hitf').children[0];return p?[+p.style.opacity,+(p.getAttribute('transform').match(/-?[\\d.]+/)||[0])[0]]:null})()`); ok(a && a[0] > .8 && Math.abs(a[1] - 90) < 12, `hit from the right: an arrow on the right (${a})`); await g.shot('m-hit');
+    const a = await E(`(()=>{const p=$('hitf')&&$('hitf').children[0];return p?[+p.style.opacity,+(p.getAttribute('transform').match(/-?[\\d.]+/)||[0])[0]]:null})()`); ok(a && a[0] > .8 && Math.abs(a[1] - 90) < 12, `hit from the right: an arrow on the right (${a})`); await shot('m-hit');
     await E(`{G.setup.mode='hunt';modeStart(G.setup);G.inf=false;G.len=600;endGame('time');0}`); for (let i = 0; i < 12 && !(await E(`!!$('capT').textContent`)); i++) await g.tick(40, 1 / 30);
-    ok(await E(`!!RISE.mon&&/got away/.test($('capT').textContent)`), 'the hunt is over and it lives: ' + await E(`$('capT').textContent+' / '+$('capS').textContent`)); await g.shot('m-away');
+    ok(await E(`!!RISE.mon&&/got away/.test($('capT').textContent)`), 'the hunt is over and it lives: ' + await E(`$('capT').textContent+' / '+$('capS').textContent`)); await shot('m-away');
   }
   await g.close?.(); await g.b?.close?.();
 }
