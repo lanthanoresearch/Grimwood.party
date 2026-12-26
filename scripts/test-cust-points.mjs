@@ -46,10 +46,10 @@ if (!only || only == 'feats') {
   const slide = v => E(`{const i=document.querySelector('.cf[data-k=h] input');i.value=${v};i.dispatchEvent(new Event('input',{bubbles:true}))}0`);
   await slide(1.173); ok(await E(say) == '1 taken back' && eq(await J(F), {sp: 5, str: 4}), 'the tallest gets a point less, and the page says it was taken back');
   await E(`custGo('points');0`); ok(await E(say) == '1 taken back' && await E(`document.querySelectorAll('.pips i.was').length`) == 1, 'and Points shows which one'); if (pics) await p.locator('.cpanel').screenshot({path: out + '/taken-back.png'});
-  await E(`custGo('body');0`); await load(); await E(`openCust('body');0`); ok(await E(say) == '1 taken back', 'after a reload it still knows');
+  await E(`custGo('body');saveDraft();0`); await load(); await E(`openCust('body');0`); ok(await E(say) == '1 taken back', 'after a reload it still knows');
   await slide(1); ok(eq(await J(F), {sp: 5, str: 5, ey: 2}), 'back at the middle the point is back');
   /* an old save with more points than its body gets now */
-  await E(`localStorage.removeItem('gw_apw');localStorage.setItem('gw_ap',JSON.stringify({sp:4,str:4,ey:4,tg:0,sta:0,ft:0,h:1.08,b:1}));0`); await load(); await E(`openCust('body');0`);
+  await E(`for(const k of ['gw_apw','gw_loadouts','gw_person','gw_loadout'])localStorage.removeItem(k);localStorage.setItem('gw_ap',JSON.stringify({sp:4,str:4,ey:4,tg:0,sta:0,ft:0,h:1.08,b:1}));0`); await load(); await E(`openCust('body');0`);
   ok(/taken back/.test(await E(say)), 'an old save that loses points says so: ' + await E(say));
   /* signing in: the account's feats, whatever is changed afterwards */
   await E(`ME.ap=cleanAp({sp:5,str:5,ey:2,tg:0,sta:0,ft:0});menuSync();0`); await slide(1.05); await slide(1.173);
@@ -59,6 +59,7 @@ if (!only || only == 'feats') {
   ok(await E(`$('bUndo').disabled&&!CUST.undo.length`), 'and Undo does not reach into the other account');
   await E(`document.querySelectorAll('#cbody [data-k=sk] button')[4].click();0`); ok(eq(await J(F), acc), 'another skin tone keeps the account\'s feats');
   await slide(1.173); await slide(1); ok(eq(await J(F), acc), 'so does the height, there and back'); await E(`custUndo();custUndo();0`); ok(eq(await J(F), acc), 'and Undo');
+  await E(`saveDraft();0`);
   const st = await J(`{ap:store.get('ap'),w:store.get('apw')}`); ok(eq(st.ap, acc) && eq(st.w, acc), 'and what is saved');
 }
 await b.close(); console.log(fails ? fails + ' faults' : 'all ok'); process.exit(fails ? 1 : 0);

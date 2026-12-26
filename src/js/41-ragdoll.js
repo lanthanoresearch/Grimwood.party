@@ -533,7 +533,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
       for (const q of RAGK) { const a = p[q], b = o[q], l = hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (l > mx) for (let i = 0; i < 3; i++) b[i] = a[i] - (a[i] - b[i]) * mx / l }
     }
     /* someone lying knocked down and not yet pushing up stays still where they lie: no slow turning or limb drift */
-    if (live && !AN && !WT && !(e.gp > 0) && r.t > 1.15) {
+    if (live && !AN && !WT && !(e.gp > 0) && r.t > 1.15 && r.hit > 0) {
       const mx = .07 * h / k;
       for (const q of RAGK) { const a = p[q], b = o[q], l = hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (l > mx) for (let i = 0; i < 3; i++) b[i] = a[i] - (a[i] - b[i]) * mx / l }
     }
@@ -542,7 +542,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   }
   if (ebb) RAGK.forEach((q, j) => { for (let i = 0; i < 3; i++) { const d = (P0[j][i] - p[q][i]) * ebb; p[q][i] += d; o[q][i] += d; r.pp[q][i] = lerp(r.pp[q][i], P0[j][i], ebb) } });
   /* a dead body goes to sleep once every part of it has come to rest */
-  if (live && !AN && !WT && !(e.gp > 0) && r.t > 1.15 && !r.sleep) {
+  if (live && !AN && !WT && !(e.gp > 0) && r.t > 1.15 && r.hit > 0 && !r.sleep) {
     let vm = 0; for (const q of RAGK) { const a = p[q], b = o[q]; vm = max(vm, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])) }
     r.calm = vm < .0025 ? (r.calm || 0) + dt : 0;
     if (r.calm > .15) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }

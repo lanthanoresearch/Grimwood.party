@@ -290,6 +290,7 @@ function monWill(p) {
 }
 function lobbyUI() {
   setupArt();   // (the pictures: 94g-setup-art)
+  if (typeof partFold == 'function') partFold();   // keep the fold state in step with this screen size (94h)
   const al = LB.host && LB.solo, stg = !!(LB.host && LB.stage && !al), c = LB.host ? SET : LB.cfg || SET, o = c.opt || {};
   $('lKind').textContent = stg ? 'Create a game' : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = stg ? 'Set up your game' : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';

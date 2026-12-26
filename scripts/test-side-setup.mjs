@@ -70,10 +70,20 @@ for (const who of Object.keys(SETUP)) {
   if (who == 'who joined') { if (only) break; ok(await E(`[...$('hostOnly').querySelectorAll('section button'),...$('advO').querySelectorAll('section button')].every(b=>b.disabled)&&!$('roHint').hidden&&$('bGo').hidden`), 'somebody who joined sees it all, changes nothing, and it says whose it is'); break }
   /* a real finger, sideways and upright: the last choice in the list, and one of the things to find */
   for (const [w, h] of [[844, 390], [390, 844]]) {
-    await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(150);
-    const q = await J(`(() => { const s = [...$('hostOnly').querySelectorAll('.tl')].filter(e => e.getBoundingClientRect().width).pop(), a = [...s.querySelectorAll('button')].filter(e => e.getBoundingClientRect().width && e.getAttribute('aria-pressed') != 'true').pop(); a.scrollIntoView({block: 'nearest'}); const r = a.getBoundingClientRect(); return JSON.stringify([s.id, a.dataset.v, r.left + r.width / 2, r.top + r.height / 2]) })()`);
-    await p.touchscreen.tap(q[2], q[3]); await p.waitForTimeout(150);
-    ok(await E(`$('${q[0]}').querySelector('[aria-pressed=true]').dataset.v`) == q[1], `${who}, ${w}x${h}: a tap chooses ${q[1]} in ${q[0]}`, q);
+    await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(2500);   // (the list's layout can settle late on a slow software renderer)
+    const tapAt = () => J(`(() => { const s = [...$('hostOnly').querySelectorAll('.tl')].filter(e => e.getBoundingClientRect().width).pop(), a = [...s.querySelectorAll('button')].filter(e => e.getBoundingClientRect().width && e.getAttribute('aria-pressed') != 'true').pop(); a.scrollIntoView({block: 'nearest'}); const r = a.getBoundingClientRect(); return JSON.stringify([s.id, a.dataset.v, r.left + r.width / 2, r.top + r.height / 2]) })()`);
+    const frame = () => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(1)))));
+    let q, under = false;
+    for (let tries = 0; tries < 20 && !under; tries++) {
+      q = await tapAt(); await frame();
+      const onTarget = () => E(`(()=>{const e=document.elementFromPoint(${q[2]},${q[3]}),b=e&&e.closest('button');return !!(b&&b.closest('#${q[0]}')&&b.dataset.v=='${q[1]}')})()`);
+      under = await onTarget();
+      if (under) { await p.waitForTimeout(250); await frame(); under = await onTarget() }
+      if (!under) await p.waitForTimeout(150);
+    }
+    await p.touchscreen.tap(q[2], q[3]);
+    let picked = false; for (let i = 0; i < 20 && !picked; i++) { await p.waitForTimeout(100); picked = await E(`$('${q[0]}').querySelector('[aria-pressed=true]').dataset.v`) == q[1] }
+    ok(picked, `${who}, ${w}x${h}: a tap chooses ${q[1]} in ${q[0]}`, q);
     ok(await E(`$('bAdv').parentNode.id`) == (h < 500 ? 'sideBt' : 'hostOnly') && await E(`$('bGo').getBoundingClientRect().bottom <= innerHeight`), `${who}, ${w}x${h}: Advanced options and Start are where they belong`);
   }
 }

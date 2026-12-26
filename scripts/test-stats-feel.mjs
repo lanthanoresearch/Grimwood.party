@@ -38,7 +38,7 @@ for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
     let card = 0; for (let t = 0; t < 40; t++) { await p.waitForTimeout(150); if (await E(`!$('achT').hidden`)) card++ }
     ok(!card, at + ': no achievement card while you change yourself');
     ok(+await E(`ACHP.q.length`) > 0, at + ': the first one is waiting');
-    await p.tap('#bCDone'); let came = false; for (let t = 0; t < 40 && !came; t++) { await p.waitForTimeout(150); came = await E(`!$('achT').hidden`) }
+    await p.tap('#bCDone'); await p.locator('#dlgR button.big').tap(); let came = false; for (let t = 0; t < 40 && !came; t++) { await p.waitForTimeout(150); came = await E(`!$('achT').hidden`) }
     ok(came, at + ': it comes when you are done');
     /* turned sideways while you change yourself: the list and the stats take their new places whole */
     await p.tap('#bCust'); await p.setViewportSize({width: h, height: w}); await p.waitForTimeout(900);

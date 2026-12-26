@@ -8,14 +8,16 @@ const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slic
 const [w, h] = arg('size', '1280x720').split('x').map(Number), tag = `ui-${w}x${h}`;
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log(c ? 'ok  ' : 'FAIL', t) };
 const g = await boot({out: '.shots-gp/end', role: 'h', w, h, day: false, seed: 4, pre: 'SET.max=9;SET.mon=1'}), {E, p} = g, wait = ms => new Promise(r => setTimeout(r, ms));
+/* the pictures are for a person to look at; a slow software renderer must not fail the checks */
+const shot = async n => { try { await g.shot(n, 30000) } catch (e) { console.log('(no screenshot ' + n + ': ' + e.message.split('\n')[0] + ')') } };
 const run = n => E(`for(let i=0;i<${n};i++){T0+=1/30;stageCam(1/30)}0`), mode = () => E('EN.mode+EN.at');
 /* watching the others: dead, then the edges, the wheel, the keys */
 await E(END_SCENE); await E(`G.ents.forEach(e=>{e.ai=null});const h=G.me;h.killer=0;killH(h,'fell',1);for(let i=0;i<60;i++){T0+=1/30;logic(1/30)}0`);
-await g.tick(3); ok(await E('watching()'), 'dead: watching'); ok(await E('OC.on') == 1, 'with the orbit camera'); await g.shot(tag + '-watch-me');
-const s0 = await E('CAMV.spec'); await p.keyboard.press('ArrowRight'); for (let i = 0; i < 4; i++) await g.tick(4); await g.tick(6); ok(await E('OC.who!=G.me.id'), 'Right goes to somebody else'); await g.shot(tag + '-watch-next');
+await g.tick(3); ok(await E('watching()'), 'dead: watching'); ok(await E('OC.on') == 1, 'with the orbit camera'); await shot(tag + '-watch-me');
+const s0 = await E('CAMV.spec'); await p.keyboard.press('ArrowRight'); for (let i = 0; i < 4; i++) await g.tick(4); await g.tick(6); ok(await E('OC.who!=G.me.id'), 'Right goes to somebody else'); await shot(tag + '-watch-next');
 const d0 = await E('OC.dT'); await p.mouse.move(w / 2, h / 2); await p.mouse.wheel(0, 300); await wait(150); ok(await E('OC.dT') > d0, 'the wheel zooms out');
 ok(await E('$("spN").hidden') == true, 'no edge buttons with a mouse');
-await E(`TOUCH=true;DEV='touch';0`); await g.tick(1); ok(!await E('$("spN").hidden'), 'edge buttons on touch'); await g.shot(tag + '-watch-touch'); const w0 = await E('OC.who'); await E(`$('spN').click();0`); await g.tick(2); ok(await E('OC.who') != w0, 'the right edge is the next one');
+await E(`TOUCH=true;DEV='touch';0`); await g.tick(1); ok(!await E('$("spN").hidden'), 'edge buttons on touch'); await shot(tag + '-watch-touch'); const w0 = await E('OC.who'); await E(`$('spN').click();0`); await g.tick(2); ok(await E('OC.who') != w0, 'the right edge is the next one');
 await E(`TOUCH=false;DEV='kb';0`);
 /* the end */
 await E(`__end.make({})`); await E(`__end.over('dawn')`); for (let i = 0; i < 60 && await E('G.phase') == 'rise'; i++) await E('__end.rise(10)');

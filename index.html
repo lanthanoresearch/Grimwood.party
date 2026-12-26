@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="bdbd23e16295">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="93313208ae47">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -2198,7 +2198,7 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 .chdock[data-at=end]{margin-left:auto}
 .chdock[data-at=menu]{position:fixed;top:calc(12px + var(--st));right:calc(14px + var(--sr) + 56px);z-index:7}
 .chdock .sm{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;padding:0 14px}
-@media (max-width:560px){.chdock{gap:6px}.chdock .sm{width:42px;height:42px;padding:0;justify-content:center}.chdock .sm span{display:none}.chdock[data-at=lobby]{margin-left:-4px}}
+@media (max-width:700px){.chdock{gap:6px}.chdock .sm{width:42px;height:42px;padding:0;justify-content:center}.chdock .sm span{display:none}.chdock[data-at=lobby]{margin-left:-4px}}
 /* the results on a phone held sideways: Chat stands in the free corner under the game's name, not in a row of its own under the buttons (the list needs that height) */
 @media (max-height:500px) and (min-aspect-ratio:4/5){.chdock[data-at=end]{position:absolute;left:calc(16px + var(--sl));bottom:calc(10px + var(--sb));margin:0}}
 @media (max-height:500px) and (max-width:720px) and (min-aspect-ratio:4/5){#end .row{gap:6px 8px}#end .row .big{padding:0 16px;font-size:18px}#end .row .sm{padding:0 12px}}
@@ -22606,7 +22606,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
       for (const q of RAGK) { const a = p[q], b = o[q], l = hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (l > mx) for (let i = 0; i < 3; i++) b[i] = a[i] - (a[i] - b[i]) * mx / l }
     }
     /* someone lying knocked down and not yet pushing up stays still where they lie: no slow turning or limb drift */
-    if (live && !AN && !WT && !(e.gp > 0) && r.t > 1.15) {
+    if (live && !AN && !WT && !(e.gp > 0) && r.t > 1.15 && r.hit > 0) {
       const mx = .07 * h / k;
       for (const q of RAGK) { const a = p[q], b = o[q], l = hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (l > mx) for (let i = 0; i < 3; i++) b[i] = a[i] - (a[i] - b[i]) * mx / l }
     }
@@ -22615,7 +22615,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   }
   if (ebb) RAGK.forEach((q, j) => { for (let i = 0; i < 3; i++) { const d = (P0[j][i] - p[q][i]) * ebb; p[q][i] += d; o[q][i] += d; r.pp[q][i] = lerp(r.pp[q][i], P0[j][i], ebb) } });
   /* a dead body goes to sleep once every part of it has come to rest */
-  if (live && !AN && !WT && !(e.gp > 0) && r.t > 1.15 && !r.sleep) {
+  if (live && !AN && !WT && !(e.gp > 0) && r.t > 1.15 && r.hit > 0 && !r.sleep) {
     let vm = 0; for (const q of RAGK) { const a = p[q], b = o[q]; vm = max(vm, abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])) }
     r.calm = vm < .0025 ? (r.calm || 0) + dt : 0;
     if (r.calm > .15) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
@@ -38499,6 +38499,7 @@ function monWill(p) {
 }
 function lobbyUI() {
   setupArt();   // (the pictures: 94g-setup-art)
+  if (typeof partFold == 'function') partFold();   // keep the fold state in step with this screen size (94h)
   const al = LB.host && LB.solo, stg = !!(LB.host && LB.stage && !al), c = LB.host ? SET : LB.cfg || SET, o = c.opt || {};
   $('lKind').textContent = stg ? 'Create a game' : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = stg ? 'Set up your game' : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
