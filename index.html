@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="dccf789ed249">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="bdbd23e16295">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -15540,10 +15540,10 @@ const WILS = [
    gets to about 8 m from a deer, who creeps up on it to 5 or 6, who runs scares it from twenty): near = always runs from someone this close,
    nerve = how much of a sudden noise's reach (wilHear) makes it run */
 const WILM = {
-  deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 8, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 9.5, nerve: 1, ear: .30, eye: 1, mon: 42},
-  fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 9, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 8, nerve: 1, ear: .27, eye: .85, mon: 34},
-  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 14, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 6.5, nerve: .6, ear: .10, eye: .4, mon: 16},
-  coon:   {r: .25, walk: .8, amble: .5, flee: 5.2, acc: 6, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 7, nerve: .8, ear: .20, eye: .6, mon: 30},
+  deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 12, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 11, nerve: 1, ear: .30, eye: 1, mon: 42},
+  fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 14, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 10, nerve: 1, ear: .27, eye: .85, mon: 34},
+  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 18, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 7.5, nerve: .6, ear: .10, eye: .4, mon: 16},
+  coon:   {r: .25, walk: .8, amble: .5, flee: 8.2, acc: 15, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 10, nerve: .8, ear: .20, eye: .6, mon: 30},
 };
 const wilR = (g, a, n, k) => h3((g.t * 8 | 0) + g.n * 131 + a * 17, n * 7 + k, (WIL.seed & 4095) + g.i * 61);
 const wilQ = v => round(v * 16) / 16;
@@ -15626,6 +15626,7 @@ function* wilPath(x0, z0, x1, z1, r, wet) {
     for (let j = 0; j < L.length; j += 3) { const x = L[j], z = L[j + 1], u = clamp(((x - ax) * bx + (z - az) * bz) / L2), e = hypot(ax + bx * u - x, az + bz * u - z); if (e < L[j + 2] + r * .75 && (i > 1 || e < hypot(ax - x, az - z) - .04)) return null }   // (standing against a trunk it may only step away from it)
     const y = terrainH(X[i], Z[i]); if (abs(y - py) > .35 + d * .95) return null; py = y;          // too steep
     if (worldAvoid(X[i], Z[i]) || (i > 2 && wilWet(X[i], Z[i]) > wet) || structNear(X[i], Z[i], 7.5)) return null;
+    if (i > 2) { const mx = (X[i - 1] + X[i]) / 2, mz = (Z[i - 1] + Z[i]) / 2; if (worldAvoid(mx, mz) || wilWet(mx, mz) > wet || structNear(mx, mz, 7.5)) return null }
     if (i % 12 == 0) yield;
   }
   if (S[n] > D * 1.7 + 4) return null;
@@ -15701,7 +15702,7 @@ function* wilNext(g, q) {
     if (wilWet(x, z) > .08) for (let k = 0; k < 12; k++) {
       const e = q.yaw + (k + 1 >> 1) * (k & 1 ? .35 : -.35), l = 8 + k * 2.5, X = x + sin(e) * l, Z = z + cos(e) * l;
       if (wilWet(X, Z) > .06 || !wilOk(X, Z, M.r)) continue;
-      const P = yield* wilPath(x, z, X, Z, M.r, max(.3, M.r * 1.8)); if (P) return go(P, M.walk, 1.2, 'go');
+      const P = yield* wilPath(x, z, X, Z, M.r, max(.3, min(.55, M.r * 1.8))); if (P) return go(P, M.walk, 1.2, 'flee');
     }
     return still(lerp(6, 14, R(1)), 'back');                                                                         // stopped, looking back
   }
@@ -15725,14 +15726,17 @@ function* wilNext(g, q) {
 /* plan the group a little past its time t, for as long as the frame can spare (B.end). Always the animal whose step ends
    first: they keep clear of each other's places, so somebody who joins late must plan in the same order */
 function wilPlan(g, t, B) {
+  /* a flight that is still being worked out leaves the animals standing where they were: once a group is
+     running, do enough work every tick to finish its way at once, however busy the machine is */
+  const urgent = g.m == 1 && g.an.some(q => !q.gone && !q.leg), floor = urgent ? 512 : 8; let steps = 0;
   for (;;) {
     if (!g.gen) {
       let q = null, b = t + WIL.ahead; for (const p of g.an) { if (p.gone) continue; const e = p.leg ? p.leg.t1 : -1e9; if (e < b) { b = e; q = p } }
       if (!q) return; g.gq = q; g.gen = wilNext(g, q);
     }
-    while (!g.gen.next().done) if (performance.now() > B.end) return;
+    while (!g.gen.next().done) if (++steps > floor && performance.now() > B.end) return;
     const q = g.gq; g.gen = g.gq = null; if (q.leg.t1 - q.leg.t0 < .05) q.leg.t1 = q.leg.t0 + .5; q.L.push(q.leg);
-    if (performance.now() > B.end) return;
+    if (steps > floor && performance.now() > B.end) return;
   }
 }
 /* one animal at the group's time t, into o */
