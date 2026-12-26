@@ -37,8 +37,8 @@ for (const [n, w, h] of SCREENS) for (const txt of [1, 2]) {
   }
   /* the points: every plus and minus on the page can be got at, and its page stands next to Body */
   ok(await E(`(()=>{document.querySelector('#ctabs [data-v=points]').click();__fin();const c=$('cbody'),q=c.getBoundingClientRect(),P=c.querySelector('.pbar').getBoundingClientRect(),B=[...c.querySelectorAll('.feat button')];return $('ctabs').children[1].dataset.v=='points'&&B.length>=12&&B.every(b=>{b.scrollIntoView({block:'nearest'});let r=b.getBoundingClientRect();if(r.top<P.bottom){c.scrollTop-=P.bottom-r.top+2;r=b.getBoundingClientRect()}const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.top>=P.bottom-.5&&r.bottom<=q.bottom+.5&&(e===b||b.contains(e))})})()`), at + ': Points is the second page, and every plus and minus can be pressed');
-  await E(`document.querySelector('#ctabs [data-v=body]').click();$('cbody').scrollTop=400;closeCust();openCust();0`);
-  ok(await E(`$('cbody').scrollTop`) == 0, at + ': opens at the top again'); await E(`closeCust();0`);
+  await E(`document.querySelector('#ctabs [data-v=body]').click();$('cbody').scrollTop=400;closeCustNow();openCust();0`);
+  ok(await E(`$('cbody').scrollTop`) == 0, at + ': opens at the top again'); await E(`closeCustNow();0`);
 }
 if (!only || only == 'feats') {
   const F = 'featsOf(ME.ap)', say = `document.querySelector('.pbl').textContent`, eq = (a, o) => Object.keys(o).every(k => a[k] == o[k]);

@@ -10,14 +10,14 @@
 #dlgB:has(.ownb){min-width:0}
 .ownb{container:own/inline-size;display:grid;gap:7px;min-width:0}
 .ownc,.ownp{display:grid;gap:7px;min-width:0}
-.ownb .f{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+.ownb .f{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:8px;min-width:0}
 .ownb .f>span{display:flex;align-items:center;gap:7px;min-width:0;font-size:14px;color:var(--ink)}
 .ownb .tm{width:20px;height:20px;color:var(--dim)}
 .ownb .tl{grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .ownb .tl>button{min-height:44px;padding:3px 1px}.ownb .tl>button::after{width:14px;height:14px;background-size:10px}
 .ownb .ti{width:27px;height:27px}
 .ownn{align-self:center;text-align:center;font:inherit;font-size:14px;color:var(--dim)}
-.ownw{display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-left:112px;font-size:12px;line-height:1.1;text-align:center;color:var(--dim)}
+.ownw{display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-left:126px;font-size:12px;line-height:1.1;text-align:center;color:var(--dim)}
 .owna{padding-bottom:8px;border-bottom:1px solid var(--line2)}
 .ownd #dlgR .txt{min-height:44px}
 /* a small phone: the words need the room the marks take */

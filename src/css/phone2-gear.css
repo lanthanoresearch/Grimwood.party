@@ -3,12 +3,14 @@
    After phone.css: this is the last word on this screen, at every size. */
 
 /* ---------- the kinds: a rail of names beside their list; a grid of small pictures on a phone held upright ---------- */
-.cpanel{width:clamp(400px,37vw,520px);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);--fadeL:calc(128px + var(--sl))}
-.chead{grid-column:1/-1;border-bottom:1px solid var(--line)}
-.ctabs{width:128px;display:flex;flex-direction:column;gap:0;padding:6px 0;border-bottom:0;border-right:1px solid var(--line);overflow:hidden auto;touch-action:pan-y}
+.cpanel{width:clamp(400px,37vw,520px);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);--fadeL:calc(128px + var(--sl))}
+.chead{grid-column:1/-1;grid-row:1;border-bottom:1px solid var(--line)}
+.lobar{grid-column:2;grid-row:2}
+.ctabs{grid-column:1;grid-row:2 / span 2;width:128px;display:flex;flex-direction:column;gap:0;padding:6px 0;border-bottom:0;border-right:1px solid var(--line);overflow:hidden auto;touch-action:pan-y}
 .ctabs button{flex:1 1 0;min-height:40px;max-height:60px;display:flex;align-items:center;gap:9px;padding:0 6px 0 11px;margin:0;border:0;border-left:3px solid transparent;font-size:14.5px;line-height:1.1;text-align:left}
 .ctabs svg{flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 .ctabs button[aria-selected=true]{border-color:var(--em);background:rgba(236,229,214,.07)}.ctabs button[aria-selected=true] svg{color:var(--em);opacity:1}
+.cbody{grid-column:2;grid-row:3;min-height:0}
 .csub{margin:16px 0 0}
 
 /* ---------- a kind's things ---------- */
@@ -55,7 +57,10 @@
  .tpic{width:56px;height:42px}.tpic svg{width:32px;height:32px}
 }
 @media(max-aspect-ratio:4/5){
- .cpanel,.sside{--cp:calc(50dvh + 13px)}.cpanel{width:100%;height:var(--cp);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);--fadeL:0px}
+ .cpanel,.sside{--cp:calc(50dvh + 13px)}.cpanel{width:100%;height:var(--cp);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);--fadeL:0px}
+ .lobar{grid-column:1/-1;grid-row:2}
+ .ctabs{grid-column:1/-1;grid-row:3}
+ .cbody{grid-column:1;grid-row:4}
  .chead{border-bottom:0;padding-bottom:6px}
  .ctabs{width:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:0 6px 5px;border-right:0;border-bottom:1px solid var(--line);overflow:hidden}
  .ctabs button{min-height:42px;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:2px 0;border-left:0;border-radius:7px;font-size:11px;line-height:1;text-align:center;overflow:hidden}
@@ -68,7 +73,7 @@
  .st{font-size:min(var(--sf),calc(var(--rh)*.76),var(--fit,99px))}
  /* the first page fits as it opens: Quick build and all three sliders */
  @media(max-height:880px){.chead{padding-top:3px;padding-bottom:2px}.ctabs{padding-bottom:3px}.ctabs button{min-height:38px;gap:1px}}
- @media(max-height:700px){.cpanel,.sside{--cp:max(50dvh + 13px,348px)}.cpanel{padding-top:2px}.ctabs button{min-height:36px}.ctabs svg{width:18px;height:18px}.ctabs button{font-size:10.5px;gap:1px}.chead{padding-bottom:3px}}
+ @media(max-height:700px){.cpanel,.sside{--cp:max(50dvh + 13px,348px)}.cpanel{padding-top:2px}.ctabs button{min-height:40px}.ctabs svg{width:18px;height:18px}.ctabs button{font-size:10.5px;gap:1px}.chead{padding-bottom:3px}}
  @media(max-height:800px){.sside .tcard{bottom:calc(var(--cp) + 4px);width:136px;grid-template-columns:36px minmax(0,1fr);gap:0 6px;padding:5px 8px}.tpic{height:30px}.tpic canvas{height:30px}.tpic svg{width:26px;height:26px}.tcard h3{font-size:13.5px;height:30px}}
 }
 

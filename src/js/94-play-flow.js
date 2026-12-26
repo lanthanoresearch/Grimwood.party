@@ -345,6 +345,10 @@ function lobbyUI() {
       b.onclick = () => lobbyPickLoadout(l.id); segL.append(b);
     }
   }
+  /* on a very short phone screen the loadout row moves to the scrolling column, so Start stays in view */
+  { const lr = $('loadRow'), ls = $('pbox').parentElement, rs = $('hostOnly'), small = innerWidth <= 600 && innerHeight <= 300;
+    if (small && rs) { if (lr.parentElement !== rs) rs.insertBefore(lr, rs.firstChild) }
+    else if (ls) { if (lr.parentElement !== ls) ls.insertBefore(lr, $('pbox')) } }
   /* the people here; with "Pick", the host taps who is the monster */
   lobWatch();   // who came or went since the last time (94b-modes-ui)
   /* rebuilt on every update (the host's lob every few seconds, friends' presence): only someone new fades in, or

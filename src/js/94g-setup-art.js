@@ -147,7 +147,7 @@ function lobHost() { const h = el('small', 'hst'); h.innerHTML = artSvg(ACH_IC.c
    The land under tonight's moon and weather, the mode, and the few numbers that matter; on a big screen also what is set
    under Advanced options (.tnr), as symbols. */
 /* a land under a night's moon and weather: .sky with data-d and data-w round it (setup4-tiles.css) */
-const skyArt = map => landArt(map) + '<i></i>';
+const skyArt = map => landArt(map).replace('xMidYMax slice', 'xMidYMax meet') + '<i></i>';
 function toniteUI(c, o, max, who) {
   const T = $('tonite'), map = o.map ?? 1, dark = o.dark ?? 1, wx = o.wx | 0, sea = seaOf(o), k = [map, dark, wx, sea].join(), A = setupArt.L;
   if (T.dataset.k != k) {

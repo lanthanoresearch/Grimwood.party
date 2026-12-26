@@ -46,7 +46,7 @@
 .tl.pic>button:hover:not(:disabled) .land{filter:none}
 
 /* things to find: lit when they are out there, crossed out and dark when they are not */
-.tl.find{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+.tl.find{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 .tl.find>button{font-size:12.5px;min-height:70px;padding:8px 3px 7px}
 .tl.find .tn{text-wrap:wrap}.tl.find .ti{width:30px;height:30px}
 .tl.find>button[aria-pressed=true]{border-color:rgba(236,229,214,.34);background:radial-gradient(110% 90% at 50% 12%,rgba(236,229,214,.17),rgba(236,229,214,.04) 80%)}
@@ -177,13 +177,13 @@
    screen, the fewer of them (how many people and monsters shows in the list beside it, and so does the land) */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .tonite{display:grid;grid-template-rows:minmax(0,1fr) auto;container:tonite/size}
- .tnp{min-height:0}.tnp .land{position:absolute;inset:0;width:100%;height:calc(100% + 16px);aspect-ratio:auto}.tnp i{bottom:-16px}.tnp::after{inset:auto 0 -16px;height:26px}
+ .tnp{min-height:0}.tnp .land{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}.tnp i{bottom:0}.tnp::after{inset:auto 0 0;height:26px}
  .tnt{margin:0;padding:0 11px 8px;gap:1px;background:linear-gradient(rgba(11,17,15,0),#0b110f 16px)}.tnt b{font-size:19px}.tnt span{font-size:12.5px;line-height:1.25;color:#c4bdac}
 }
 @container tonite (max-height:170px){.tnt span:last-child{display:none}}
 /* (lower still: the ground and what stands on it, without a slice of the moon) */
 @container tonite (max-height:125px){.tnt span,.tnp .land>circle{display:none}.tnt{padding:0 10px 6px}.tnt b{font-size:17px}}
-@container tonite (max-height:70px){.tnt,.tnp::after{display:none}.tnp .land{height:calc(100% + 11px)}}
+@container tonite (max-height:70px){.tnt,.tnp::after{display:none}.tnp .land{height:100%}}
 
 /* ---------- phones: a little smaller, never under 12px and 40px ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
