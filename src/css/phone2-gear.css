@@ -58,7 +58,9 @@
 }
 @media(max-aspect-ratio:4/5){
  .cpanel,.sside{--cp:calc(50dvh + 13px)}.cpanel{width:100%;height:var(--cp);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);--fadeL:0px}
- .lobar{grid-column:1/-1;grid-row:2}
+ .lobar{grid-column:1/-1;grid-row:2;flex-wrap:nowrap!important;overflow-x:auto;gap:4px!important;padding:4px 10px 2px!important}
+ .lobar>button{padding:4px 7px!important;font-size:12px!important}
+ #loName{width:6em!important;font-size:13px!important;padding:4px 6px!important}
  .ctabs{grid-column:1/-1;grid-row:3}
  .cbody{grid-column:1;grid-row:4}
  .chead{border-bottom:0;padding-bottom:6px}
