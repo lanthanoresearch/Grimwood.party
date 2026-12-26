@@ -27,6 +27,8 @@
 .phbat{display:inline-flex;gap:1px;padding:1px;border:1.5px solid #2a1505;border-radius:1px;height:.8em;width:1.7em;position:relative}
 .phbat::after{content:'';position:absolute;right:-.24em;top:25%;height:50%;width:.16em;background:#2a1505}
 .phbat b{width:.32em;background:#2a1505}
+.phnv{display:flex;align-items:baseline;gap:.5em;padding:.1em .55em .16em;font-size:.72em;line-height:1.1;letter-spacing:.08em;background:rgba(42,21,5,.12);border-bottom:.08em solid rgba(42,21,5,.28);white-space:nowrap;flex:0 0 auto}
+.phnv #phCmp{font-size:1.45em;line-height:1;letter-spacing:.04em;min-width:1.9em}.phnv #phDeg{opacity:.72;min-width:2.8em}.phnv .phzn{margin-left:auto;opacity:.85}.phnv .phzn b{opacity:1}
 .phh{background:#2a1505;color:#f3cd85;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;padding:.16em .55em .1em;line-height:1.1;display:flex;align-items:center;gap:.5em;flex:0 0 auto}
 .phh span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* which square of the map (owner message 314) */

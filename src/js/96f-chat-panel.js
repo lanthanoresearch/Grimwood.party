@@ -8,7 +8,7 @@
    - Who is talking: their names at the left while their voice reaches you (nothing about people you cannot hear).
    - Settings > Voice and chat: everything, organised: text chat, voice, masking, a voice test. (The age answer is under Account, 96a-age.) */
 Object.assign(IC, {
-  chat: '<path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5V7a1.5 1.5 0 0 1 1.5-1.5z"/>',
+  chat: '<path d="M7.2 3.5 4.6 4.2c-1 .3-1.6 1.2-1.5 2.2.4 6.6 7.9 14.1 14.5 14.5 1 .1 1.9-.5 2.2-1.5l.7-2.6c.2-.7-.2-1.4-.9-1.7l-2.7-1.1c-.5-.2-1.1-.1-1.5.3l-1.2 1.2a12 12 0 0 1-4.6-4.6l1.2-1.2c.4-.4.5-1 .3-1.5L9.8 4.4c-.3-.7-1-1-1.7-.7z"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   micx: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7M4 4l16 16"/>',
   spk: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',

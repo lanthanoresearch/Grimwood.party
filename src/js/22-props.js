@@ -159,10 +159,12 @@ function towerMesh() {
   m.tube([[0, H + .2, 0], [0, H, 0]], [2.65, 1.2], 28, L.RUST, { ur: 5, cap: L.RUST });
   m.tube([[0, H + 5, 0], [0, H + 5.15, 0], [0, H + 6.6, 0], [0, H + 6.8, 0]], [2.85, 2.85, .5, .08], 28, L.RUST, { ur: 5 });
   m.tube([[0, H + .1, 0], [0, H + .15, 0]], [3.3, 3.3], 28, 26, { ur: 6 });
-  for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; m.tube([[cos(a) * 3.28, H + .15, sin(a) * 3.28], [cos(a) * 3.28, H + 1.15, sin(a) * 3.28]], [.02, .02], 4, I, { ur: 1 }) }
-  { const p = []; for (let i = 0; i <= 32; i++) { const a = i / 32 * TAU; p.push([cos(a) * 3.28, H + 1.15, sin(a) * 3.28]) } m.tube(p, p.map(() => .025), 4, I, { ur: 1 }) }
-  for (const s of [-1, 1]) m.tube([[s * .22, -.3, 2.75], [s * .22, H + .15, 2.05]], [.025, .025], 4, I, { ur: 1 });
-  for (let i = 0; i < 30; i++) { const t = (i + .5) / 30; m.tube([[-.22, lerp(-.3, H + .15, t), lerp(2.75, 2.05, t)], [.22, lerp(-.3, H + .15, t), lerp(2.75, 2.05, t)]], [.016, .016], 4, I, { ur: 1 }) }
+  /* the rail has an opening at the ladder (+z) so you can step on and off the walkway */
+  for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; if (sin(a) > .9 && abs(cos(a)) < .24) continue; m.tube([[cos(a) * 3.28, H + .15, sin(a) * 3.28], [cos(a) * 3.28, H + 1.15, sin(a) * 3.28]], [.02, .02], 4, I, { ur: 1 }) }
+  { const p = [], a0 = PI / 2 + .22, a1 = PI / 2 + TAU - .22; for (let i = 0; i <= 30; i++) { const a = lerp(a0, a1, i / 30); p.push([cos(a) * 3.28, H + 1.15, sin(a) * 3.28]) } m.tube(p, p.map(() => .025), 4, I, { ur: 1 }) }
+  /* the ladder runs up the outside of the walkway, clear of it at the top */
+  for (const s of [-1, 1]) m.tube([[s * .22, -.3, 3.05], [s * .22, H + .1, 3.05]], [.025, .025], 4, I, { ur: 1 });
+  for (let i = 0; i < 30; i++) { const y = lerp(-.3, H + .1, (i + .5) / 30); m.tube([[-.22, y, 3.05], [.22, y, 3.05]], [.016, .016], 4, I, { ur: 1 }) }
   return m;
 }
 function wellMesh() {
@@ -219,6 +221,15 @@ function signMesh() {
    col: boxes [cx, cz, hx, hz, top, walk, step: how high a step up onto it is taken in a stride (.35; a footbridge's end
    stands up to .55 over the lower bank and was a wall to walk into)] and circles {c:[x,z], r, top}, in the prop's own frame.
    clear: ground kept free of trees and brush. far: drawn from further away. */
+/* the water tower's walkway is a ring round the tank at 9.6 m; the tank itself is solid up there */
+function towerWalk(u, w, y, P) { const r = hypot(u, w); return r <= 3.33 && r >= 2.70 && y > 8.85 && y < 10.4 ? 9.6 : null }
+function towerPush(u, w, y, rad, P) {
+  const r = hypot(u, w), R = 2.68 + min(rad, .8) * .45;
+  if (y > 8.9 && y < 15.2 && r < R) { const k = R + .02; return r > 1e-3 ? [u / r * k, w / r * k] : [0, k] }
+  return null;
+}
+const LADDER_TOWER = {ub: 0, wb: 3.05, wt: 3.05, y0: 0, y1: 9.6, off: .26, exTop: [0, 2.97], exBot: [0, 3.50]};
+const LADDER_STAND = {ub: 0, wb: 1.90, wt: .86, y0: 0, y1: 3.40, off: .24, exTop: [0, .54], exBot: [0, 2.32]};
 const PT = {
   bench:    { mesh: benchMesh, r: 1.2, clear: 2.2, col: [[0, 0, .95, .3, .47, 1, .35, .4], [-.92, 0, .03, .27, .42, 0], [.92, 0, .03, .27, .42, 0]], seats: [[0, .45, .08, 0]] },   /* (its back is at -z) */
   picnic:   { mesh: picnicMesh, r: 1.4, clear: 3, col: [[0, 0, .95, .42, .78, 1, .35, .39], [0, .62, .95, .14, .47, 1, .35, .39], [0, -.62, .95, .14, .47, 1, .35, .39], ...[-1, 1].flatMap(s => [-.62, .62].map(x => [x, s * .58, .04, .14, .42, 0]))], seats: [[-.4, .45, .62, PI], [.4, .45, -.62, 0]] },
@@ -231,8 +242,8 @@ const PT = {
   car:      { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, .92, 1], [0, -.33, .64, .78, 1.4, 1], [1.13, .60, .2, .1, .95], [1.5, .43, .2, .1, .95]] },
   carFlip:  { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, 1.05, 1]] },
   outhouse: { mesh: outhouseMesh, r: 1.2, clear: 2.4, col: [[-.63, 0, .03, .65, 2.3, 0], [.63, 0, .03, .65, 2.3, 0], [0, -.63, .66, .03, 2.3, 0], [-.53, .63, .11, .03, 2.3, 0], [.53, .63, .11, .03, 2.3, 0], [-.68, 1.03, .03, .4, 1.95, 0], [0, -.4, .6, .2, .45, 1], [0, 0, .7, .75, 2.4, 1, .35, 2]], seats: [[0, .45, -.34, 0]] },
-  stand:    { mesh: standMesh, r: 2, clear: 3.5, col: [{ c: [-1, -1], r: .09, top: 4.4 }, { c: [1, -1], r: .09, top: 4.4 }, { c: [-1, 1], r: .09, top: 4.4 }, { c: [1, 1], r: .09, top: 4.4 }, [0, 0, .85, .85, 3.42, 2]], far: 1 },
-  tower:    { mesh: towerMesh, r: 4, clear: 7, col: [{ c: [-2.5, -2.5], r: .16, top: 9.6 }, { c: [2.5, -2.5], r: .16, top: 9.6 }, { c: [-2.5, 2.5], r: .16, top: 9.6 }, { c: [2.5, 2.5], r: .16, top: 9.6 }], far: 2 },
+  stand:    { mesh: standMesh, r: 2, clear: 3.5, col: [{ c: [-1, -1], r: .09, top: 4.4 }, { c: [1, -1], r: .09, top: 4.4 }, { c: [-1, 1], r: .09, top: 4.4 }, { c: [1, 1], r: .09, top: 4.4 }, [0, 0, .85, .85, 3.42, 2]], ladder: LADDER_STAND, far: 1 },
+  tower:    { mesh: towerMesh, r: 4, clear: 7, col: [{ c: [-2.5, -2.5], r: .16, top: 9.6 }, { c: [2.5, -2.5], r: .16, top: 9.6 }, { c: [-2.5, 2.5], r: .16, top: 9.6 }, { c: [2.5, 2.5], r: .16, top: 9.6 }], ladder: LADDER_TOWER, sf: towerWalk, cf: towerPush, far: 2 },
   well:     { mesh: wellMesh, r: 1.3, clear: 2.5, col: [{ c: [0, 0], r: .95, top: .8 }] },
   grave:    { mesh: () => graveMesh(0), r: .6, clear: 1.2, col: [[0, 0, .3, .1, .82, 0]] },
   cross:    { mesh: () => graveMesh(1), r: .6, clear: 1.2, col: [{ c: [0, 0], r: .06, top: 1.1 }] },

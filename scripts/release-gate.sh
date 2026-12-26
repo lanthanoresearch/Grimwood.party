@@ -10,6 +10,7 @@
 # the game. The steps share nothing (own random ports, own temporary folders, the build is only read), so they run
 # side by side: NODE_JOBS tests without a browser, WEB_JOBS with one; a browser waits until there is memory for it.
 cd "$(dirname "$0")/.." || exit 1
+[ -f ../testenv.sh ] && . ../testenv.sh   # Chromium needs the libraries in pw-libs
 NODE_JOBS=${NODE_JOBS:-3} WEB_JOBS=${WEB_JOBS:-2} WEB_MB=${WEB_MB:-3000}
 MUST="test-pick-lists test-slots test-grid test-phone-gps test-map-places test-map-item test-radar test-public-clock test-shot-parts test-bench test-new-life test-corner-words test-no-dodge test-fill-late test-chat-empty test-tag-kneel test-stance-self test-pad-stance test-how-fits test-touch-press test-net-names test-cut-still test-end-touch test-server test-net-server test-server-modes test-social test-profiles test-filter test-chat-server test-host-silent-server
  test-leave-server test-store-kinds test-shaders-node test-fenced test-end-fenced test-gl-leaks test-gear test-jump-tired test-end-camera test-mon-tree-leap test-hunt-follow test-weather-plan test-monster-life test-ach-node test-eyes test-pops test-carry test-rifle-clear test-arms test-own-hands test-bonk test-indoors test-car test-tent test-lying test-sticks test-binds-node test-wake-rule test-monster-count

@@ -42,6 +42,7 @@ const PH_CRACK = `<svg class="phx" viewBox="0 0 172 192" preserveAspectRatio="no
   const R = el('div', 'ph'); R.id = 'ph'; R.hidden = true;
   R.innerHTML = '<div class="phm" id="phM"><div class="phb" id="phB"><canvas class="phv" id="phV" aria-hidden="true"></canvas><i class="phled"></i>' +
     '<div class="phs" id="phS"><div class="phst"><i class="phsig" id="phSig"><b></b><b></b><b></b><b></b></i><span class="phop">GRIMNET</span><span id="phClk">21:00</span><i class="phbat"><b></b><b></b></i></div>' +
+    '<div class="phnv" id="phNv"><b id="phCmp" aria-label="Compass direction">N</b><span id="phDeg">0°</span><span class="phzn">ZONE <b id="phZn">--</b></span></div>' +
     '<div class="phh"><span id="phH">Messages</span><b id="phG" aria-label="Where you are on the map"></b></div><div class="phgp" id="phGP" hidden><i>GPS</i><b id="phGB"></b><span>Look for it on a map</span></div><button type="button" class="phw" id="phW" hidden></button><div class="phl" id="phL" role="log" aria-live="polite" aria-label="Game chat"></div>' +
     '<form class="phc" id="phC" autocomplete="off"><textarea id="phI" rows="1" maxlength="' + CHAT_MAX + '" enterkeyhint="send" spellcheck="true" aria-label="Write a message to everyone in this game"></textarea></form>' +
     '<div class="phsk"><button type="button" id="phK1">Back</button><button type="button" id="phK2">Write</button></div>' + PH_CRACK + '<i class="phgl"></i></div>' +
@@ -178,8 +179,23 @@ function phGps(now) {
   for (const i of ['phG', 'phGB']) if ($(i).textContent != PH.sq) $(i).textContent = PH.sq;
 }
 /* the status bar: the clock of the night, fewer bars deep in the woods */
+const PH_DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function phCompass() {
+  const me = G.me; if (!me || me.mon) return { d: '--', deg: '', z: '' };
+  const yaw = (typeof IN == 'object' && IN && typeof IN.yaw == 'number') ? IN.yaw : (me.yaw || 0);
+  /* north is -z on the map grid (letters west to east, numbers north to south) */
+  const a = ((Math.PI - yaw) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+  const d = PH_DIRS[Math.round(a / (Math.PI / 4)) % 8], deg = Math.round(a * 180 / Math.PI) % 360;
+  const m = /^([A-J])(\d+)$/.exec(PH.sq || '');
+  const z = m ? (Number(m[2]) - 1) * 10 + GRID_A.indexOf(m[1]) + 1 : '';
+  return { d, deg: deg + '°', z: z ? String(z) : '' };
+}
 function phStatus() {
   phGps(); const c = phClock(); if ($('phClk').textContent != c) $('phClk').textContent = c;
+  const cp = phCompass();
+  if ($('phCmp').textContent != cp.d) $('phCmp').textContent = cp.d;
+  if ($('phDeg').textContent != cp.deg) $('phDeg').textContent = cp.deg;
+  if ($('phZn').textContent != cp.z) $('phZn').textContent = cp.z || '--';
   const me = G.me, d = me ? Math.hypot(me.pos[0], me.pos[2]) : 0, n = clamp(4 - Math.floor(d / 140), 1, 4);
   const S = $('phSig'); if (S.dataset.n != n) { S.dataset.n = n; [...S.children].forEach((b, i) => b.classList.toggle('off', i >= n)) }
 }
