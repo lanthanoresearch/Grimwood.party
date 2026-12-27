@@ -6,7 +6,11 @@
 const RAM_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss'],
   RAM_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge'];
 function randNameLocal() {
-  const pick = a => a[Math.floor(Math.random() * a.length)];
+  /* its own random source: never take values from the game's seeded Math.random stream */
+  const seed = (Date.now() ^ Math.floor((typeof performance == 'object' ? performance.now() : 0) * 1000) ^ ((randNameLocal.n = (randNameLocal.n || 0) + 1) * 2654435761)) >>> 0;
+  let s = seed || 1;
+  const nxt = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 };
+  const pick = a => a[Math.floor(nxt() * a.length)];
   return (pick(RAM_A) + ' ' + pick(RAM_B)).slice(0, NAME_MAX);
 }
 const nmDay = () => new Date().toISOString().slice(0, 10);
