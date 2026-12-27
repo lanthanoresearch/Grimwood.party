@@ -105,15 +105,20 @@
    <p class="dim" id="lnote"></p>
    <!-- the night as it is set up now, in one picture (94g-setup-art) -->
    <div class="tonite" id="tonite"></div>
-   <div id="sideBt"><button class="sm ico advb" id="bLobbySet" aria-haspopup="dialog" aria-controls="hostOnly" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Game settings</span><small>Locked while the lobby is open</small></button></div>
+   <!-- once the lobby is open: a read-only summary of this game's settings (not the editable setup form) -->
+   <aside id="lobbySum" hidden aria-label="Game settings">
+    <div id="setHead"><div><span class="eyebrow">This game</span><b>Settings</b></div><button class="sm" id="bSetX" type="button">Close</button></div>
+    <p class="rohint" id="roHint">Settings are locked while the lobby is open. Leave the lobby to change them.</p>
+    <div id="sumList" class="sumlist"></div>
+    <details id="sumMore" class="summore"><summary><span>Advanced options</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="sumAdv" class="sumlist"></div></details>
+   </aside>
+   <div id="sideBt"><button class="sm ico advb" id="bLobbySet" aria-haspopup="dialog" aria-controls="lobbySum" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Game settings</span><small>See what is set</small></button></div>
    <button class="big" id="bStage" hidden>Create lobby</button>
    <button class="big" id="bGo">Start the night</button>
   </div>
   <!-- the main options; everything else is under Advanced options (#adv) -->
   <div id="hostOnly" class="lopts">
    <!-- every part is a card of its own: its heading says what is chosen in it, and folds it on a phone (94h-setup-parts; owner message 217) -->
-   <div id="setHead"><span>Game settings are locked while the lobby is open. Leave the lobby to change them.</span><button class="sm" id="bSetX" type="button">Close</button></div>
-   <p class="rohint" id="roHint" hidden>The host chooses. You see it as it changes.</p>
    <section class="osec" id="modesec"><h3>Mode</h3>
     <div class="f" id="modeRow"><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Do what it takes</small></button></div></div>
     <!-- what the mode is, and the one choice that belongs to it (94b-modes-ui shows the row that applies) -->
@@ -158,7 +163,7 @@
  </div>
 </div></section>
 
-<div id="cd" hidden aria-live="assertive"></div>
+<div id="cd" hidden role="status" aria-live="assertive"><div class="cdbox"><span class="cdlab">Starting in</span><b id="cdNum"></b><span id="cdMsg">You can still change your loadout.</span><button class="sm" id="bCdX" type="button" hidden>Cancel start</button></div></div>
 <div id="hud" hidden><canvas id="map" width="392" height="392" hidden></canvas><div id="mst" hidden><div class="mb"><i id="mhp"></i></div><div><span>Life</span><b id="mh"></b></div><div class="mb s"><i id="mlp"></i></div><div><span id="mn"></span></div><div><span id="mt"></span></div></div><div id="pst" hidden><div class="mb"><i id="php"></i></div><div><span>Life</span><b id="ph"></b></div><div class="mb s"><i id="pnp"></i></div><div><span id="pc"></span><b id="pt"></b></div></div><div id="msg"></div><div id="pr"><span id="prt"></span><div id="use" hidden><i></i></div></div><div id="tip" hidden></div><div id="rot" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Better with your phone sideways</div></div>
 <div id="touch" hidden><div id="stk" hidden><i></i></div></div><button class="ic" id="pz" hidden aria-label="Menu"></button>
 <button class="skip" id="bSkip" hidden>Skip</button>
