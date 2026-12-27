@@ -86,14 +86,14 @@ try {
   /* ---- the directory ---- */
   let d = await bram.ask('dir', {});
   ok(d && d.ok && d.n >= 35 && !names(d).includes('') && !names(d).includes('Bram'), 'the directory lists everyone with a name, not nameless accounts and not yourself: ' + names(d).join(', '));
-  ok(d && ['Ada', 'Cleo', 'adam smith'].every(n => names(d).slice(0, 3).includes(n)) && names(d).indexOf('Élodie') > 2, 'people who are online come first (Élodie and the stored players are offline)');
+  ok(d && ['Ada', 'Cleo', 'adam smith', anon.me.name].every(n => names(d).slice(0, 4).includes(n)) && names(d).indexOf('Élodie') > 3, 'people who are online come first (Élodie and the stored players are offline)');
   const gj = await bram.ask('dir', {q: 'grandpa'});
   ok(d && d.L.find(p => p.name == 'Ada').pr.st == 'on' && !d.L.find(p => p.name == 'Ada').pr.code && gj && gj.L[0].pr.st == 'off' && !gj.L[0].pr.seen, 'strangers see only "online" or "offline" (no game, no last seen)');
   ok(d && d.L.find(p => p.name == 'Ada').ap && d.L.find(p => p.name == 'Ada').ap.hair == 3, 'each row carries the look (for the portrait)');
   d = await bram.ask('dir', {sort: 'new', off: 24});
   ok(d && names(d)[d.L.length - 1] == 'Grandpa Joe', 'Newest first, the last page ends with the oldest account');
   d = await bram.ask('dir', {sort: 'new'});
-  ok(d && names(d)[0] == 'adam smith' && d.n == 35, 'Newest first: the newest account first');
+  ok(d && names(d)[0] == anon.me.name && names(d)[1] == 'adam smith' && d.n == 36, 'Newest first: the newest account first (the random-named one), then adam smith; 36 named players');
   /* search */
   d = await bram.ask('dir', {q: 'ADA'});
   ok(d && names(d)[0] == 'Ada' && names(d).includes('adam smith') && !names(d).includes('Cleo'), 'search by name, any case: "ADA" finds Ada first, then adam smith');
@@ -104,7 +104,7 @@ try {
   d = await bram.ask('dir', {q: cleo.me.fc.slice(0, 3) + '-' + cleo.me.fc.slice(3).toLowerCase()});
   ok(d && d.L[0] && d.L[0].id == cleo.me.id && d.code == cleo.me.id, 'search by friend code (dash and lower case are fine) finds Cleo');
   d = await bram.ask('dir', {q: anon.me.fc});
-  ok(d && d.L[0] && d.L[0].id == anon.me.id && d.L[0].name == '', 'a friend code finds someone even before they have a name');
+  ok(d && d.L[0] && d.L[0].id == anon.me.id && d.L[0].name == anon.me.name && /\S/.test(d.L[0].name), 'a friend code finds someone, and a new account always has a name: ' + (anon.me.name || ''));
   d = await bram.ask('dir', {q: 'zzzz-nobody'});
   ok(d && d.ok && d.n == 0, 'no match: an empty list, not an error');
   /* paging: thirty Walkers (from the stored accounts) */

@@ -38,6 +38,7 @@ function meFrom(me) {
   acctSet('id', me.id); acctSet('fc', me.fc || ''); acctSet('st', me.st || null);
   ME.devices = me.devices || 1; ME.push = me.push || 0;
   if (me.pv && typeof me.pv == 'object') ME.pv = me.pv; if (me.made) ME.made = me.made;   // for your profile (95b-profiles)
+  if (me.nm && typeof me.nm == 'object') { ME.nm = me.nm; store.set('nm', ME.nm) }   // name change allowance (95a-name)
 }
 /* the account's name, look and settings, when they are newer than this device's (or after switching accounts) */
 function adopt(me) {
@@ -64,6 +65,7 @@ function accsSave() { ACCT.accs = ACCT.accs.filter((a, i, L) => a && a.tok && a.
 const curAcc = () => ({tok: ME.tok, rc: ME.rc, id: ME.id, name: ME.name, fc: ME.fc, st: ME.st});
 Net.on.acct = m => {
   if (m.from != 'server') return;
+  if (typeof nameAcct == 'function' && nameAcct(m)) return;   // name checks, renames and save replies (95a-name)
   if (m.op == 'ach') { if (typeof achFromServer == 'function') achFromServer(m); return }   // achievements (96b-ach)
   /* signed out from another device ("Sign out the others"): this device gets an account of its own again */
   if (m.out) { if (ME.tok) { for (const k of ['tok', 'rc', 'id', 'fc']) acctSet(k, null); ACCT.ready = false; toast('This device was signed out of that account. It has an account of its own again.', 5); acctHello() } return }
@@ -80,6 +82,9 @@ Net.on.acct = m => {
   if (op == 'hello' || op == 'me') {
     if (m.tok) { acctSet('tok', m.tok); acctSet('rc', m.code || null) }
     meFrom(m.me); if (!m.fresh) syncData(m.me);
+    /* a new account gets its random name from the server (and a device with an older, taken name gets a free one) */
+    if (m.me && m.me.name && m.me.name !== ME.name && typeof nameCommitLocal == 'function') nameCommitLocal(m.me.name, m.me.nm || nameState());
+    else if (typeof nameUIUpdate == 'function') nameUIUpdate();
     DEV2.in = 0; ACCT.ready = true; frStart(); setTimeout(statFlush, 1500); if (typeof achSync == 'function') setTimeout(achSync, 2500);
   } else if (op == 'login' || op == 'signin') signedIn(m);
   else if (op == 'link') linkShow(m);

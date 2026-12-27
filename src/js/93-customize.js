@@ -41,12 +41,13 @@ const LOOK_FALLBACK = [
 ];
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
 /* the kinds: the name on its button, and in a sentence ("Randomize your hat?") */
-const CTABS = [['body', 'Body', 'body'], ['points', 'Points', 'points'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Clothing', 'shirt and coat'],
+const CTABS = [['name', 'Name', 'name'], ['body', 'Body', 'body'], ['points', 'Points', 'points'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Clothing', 'shirt and coat'],
   ['hands', 'Hands', 'gloves'], ['legs', 'Legs', 'trousers'], ['feet', 'Feet', 'shoes'], ['held', 'In your hands', 'things in hand'], ['belt', 'Belt', 'belt']];
 /* the tabs that edit the person herself, shared by every loadout (80-settings PERSON_KEYS); the rest belong to one loadout */
-const PERSON_TABS = new Set(['body', 'points', 'face']);
-const TAB_CAM = {body: 'body', points: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
+const PERSON_TABS = new Set(['name', 'body', 'points', 'face']);
+const TAB_CAM = {name: 'face', body: 'body', points: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
 const TAB_IC = {
+  name: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="11" r="2"/><path d="M5.500 16.500c.500-1.800 1.500-2.700 3-2.700s2.500.900 3 2.700M13.500 10h5M13.500 13.500h3.500"/>',
   body: '<circle cx="12" cy="4.700" r="2.200"/><path d="M12 8c-2.600 0-4 1-4.400 3L7 15M12 8c2.600 0 4 1 4.400 3l.6 4M9.500 8.700V14L9 21M14.500 8.700V14l.5 7M12 14.500V16"/>',
   /* a row of pips being filled, and a plus */
   points: '<path d="M4 19v-4M9 19v-7M14 19V9.500" stroke-width="2.600"/><path d="M19 4v6M16 7h6M19 19v-4.500" stroke-width="2"/>',
@@ -75,7 +76,6 @@ const visible = f => !f.when || f.when(ME.ap);
 function openCust(tab) {
   if (G.phase != 'menu') return;
   audioInit(); ensureCabUI();
-  if (!lookDirty()) { ME.name = ME.savedName || ME.name; } $('nm').value = ME.name;
   if (tab && TAB_CAM[tab]) CUST.tab = tab;
   CUST.last = null;
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
@@ -221,7 +221,7 @@ addEventListener('keydown', e => {
 }, true);
 function refreshDraftView() {
   CUST.mine = null; CUST.want = null; CUST.undo = []; CUST.last = null; CUST.page = null;
-  $('nm').value = ME.name; showAp(1); custUI(); statsUI(); updateSaveBtn();
+  showAp(1); custUI(); statsUI(); updateSaveBtn(); if (typeof nameUIUpdate == 'function') nameUIUpdate();
 }
 function draftGate(fn) {
   if (!lookDirty()) { fn(); return }
@@ -263,15 +263,13 @@ function deleteLoadout(id) {
 }
 function saveDraft() {
   const l = ME.loadouts.find(x => x.id == ME.cur); if (l && !String(l.name || '').trim()) l.name = 'Loadout';
-  ME.name = limitText(ME.name || '', NAME_MAX);
   if (CUST && CUST.want) store.set('apw', CUST.want);
-  lookSave(); $('nm').value = ME.name; buildLoadouts(); if (!$('cust').hidden) showAp(); toast('Saved');
+  lookSave(); buildLoadouts(); if (!$('cust').hidden) showAp(); toast('Saved');
 }
 function closeCustNow() {
   MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false); loPopClose(); qbFirstOff();
   CUST.last = null; $('cust').hidden = true; showAp();
   $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
-  ME.name = limitText($('nm').value, NAME_MAX); $('nm').value = ME.name; saveAll();
   if (DEV != 'touch') $('bCust').focus();
 }
 function closeCust() {
@@ -283,18 +281,15 @@ function closeCust() {
   closeCustNow();
 }
 $('bCust').onclick = () => openCust(); $('bHot').onclick = () => openCust(); $('bCDone').onclick = closeCust;
-$('nm').oninput = () => { const v = $('nm').value, l = limitText(v, NAME_MAX); if (Array.from(v).length > NAME_MAX) $('nm').value = Array.from(v).slice(0, NAME_MAX).join(''); ME.name = l; updateSaveBtn() };
-$('nm').onblur = () => { $('nm').value = ME.name };
-$('nm').onkeydown = e => { if (e.key == 'Enter') $('nm').blur() };
-$('nm').onfocus = () => { MENU.view = 'face' };
+$('nm').onclick = () => { MENU.view = 'face'; openNameFlow() };
 
 /* called when the look changes from outside (account login, settings closed) */
 function menuSync() {
   if (!lookDirty()) lookAdopt();
   wantFeats();   // a look from outside: its own feats, not the ones chosen for the last one
-  if ($('nm').value != ME.name && document.activeElement != $('nm')) $('nm').value = ME.name;
   CUST.last = null; showAp(1);
-  if (!$('cust').hidden) { $('nm').value = ME.name; custUI(); statsUI() }
+  if (typeof nameUIUpdate == 'function') nameUIUpdate();
+  if (!$('cust').hidden) { custUI(); statsUI() }
   if ($('bCSave')) { buildLoadouts(); updateSaveBtn() }
   qbSync();
 }
@@ -378,12 +373,13 @@ function custUndo() {
   showAp();
   $('bUndo').disabled = !CUST.undo.length; custUI(); statsUI();
 }
-const tabKeys = t => t == 'points' ? FEATK : fieldsOf(t).flatMap(f => f.also ? [f.k, f.also[0]] : [f.k]);
+const tabKeys = t => t == 'name' ? ['name'] : t == 'points' ? FEATK : fieldsOf(t).flatMap(f => f.also ? [f.k, f.also[0]] : [f.k]);
 /* Undo, Randomize and Reset live in a small menu behind the ⋮ button, and Randomize and Reset ask first */
 const bodyTab = () => CUST.tab == 'body';
 const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', '', 'look'])[2];
-function custReset() { const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
+function custReset() { if (CUST.tab == 'name') return; const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
 function custRand() {
+  if (CUST.tab == 'name') return;
   const r = randAp(random, 1), o = {...ME.ap}, B = randBody(random, 1, ME.ap.sx);
   if (bodyTab()) for (const k of ['h', 'b', 'wi']) o[k] = B[k];   // the looks stay
   else if (CUST.tab == 'points') { for (const k of FEATK) o[k] = 0; for (let n = ptsOf(o); n > 0;) { const k = FEATK[floor(random() * 6)]; if (o[k] < 5) { o[k]++; n-- } } }
@@ -406,6 +402,7 @@ function custMore(v) {
 /* "Randomize your look?" with Cancel and Randomize; nothing changes until you say so, and Undo brings it back */
 function custAsk(k) {
   custMore(false);
+  if (CUST.tab == 'name') { openNameFlow(); return }
   const t = tabName();
   const Q = {
     rand: bodyTab() ? ['Randomize your body?', 'This replaces your saved height, build and wits with new ones. Your looks, clothes and points stay. You can undo it. Nothing is saved until you press Save.', 'Randomize', custRand] : ['Randomize your ' + t + '?', 'This replaces everything under ' + t + ' in this loadout with a new random pick. You can undo it. Nothing is saved until you press Save.', 'Randomize', custRand],
@@ -450,9 +447,12 @@ function custUI() {
   tb.style.setProperty('--k', total);
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
-  if (bodyTab() || CUST.tab == 'points') d.append(ptsBar());
-  if (CUST.tab == 'points') featsUI(d);
-  for (const f of fieldsOf(CUST.tab)) d.append(f.type == 'gear' ? gearField(f) : f.type == 'pref' ? prefField(f) : fieldUI(f));
+  if (CUST.tab == 'name') d.append(namePanel());
+  else {
+    if (bodyTab() || CUST.tab == 'points') d.append(ptsBar());
+    if (CUST.tab == 'points') featsUI(d);
+    for (const f of fieldsOf(CUST.tab)) d.append(f.type == 'gear' ? gearField(f) : f.type == 'pref' ? prefField(f) : fieldUI(f));
+  }
   CUST.page = CUST.tab;
   custValues(); custMoreBelow();
 }
@@ -463,6 +463,7 @@ function custGo(v) {
 }
 function custHead() {
   $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
+  const nmt = CUST.tab == 'name'; $('bRand').disabled = nmt; $('bReset').disabled = nmt;
   $('bUndo').disabled = !CUST.undo.length; updateSaveBtn();
 }
 /* more below: the list fades at its foot until you reach its end (nothing changes its place, and only while it scrolls) */

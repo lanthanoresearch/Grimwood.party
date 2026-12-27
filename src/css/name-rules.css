@@ -1,0 +1,33 @@
+/* ===== Your name: shown as a name, changed through a checked, confirmed flow (95a-name) ===== */
+/* the character screen header shows the name; pressing it opens the change flow (never a text box in place) */
+#nm.nmbtn{border:1px solid transparent;background:none;color:var(--ink);text-align:left;padding:0 10px;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;height:46px;font:400 20px/1 var(--serif);flex:1}
+#nm.nmbtn:hover,#nm.nmbtn:focus-visible{border-color:rgba(232,105,43,.55);background:rgba(232,105,43,.08)}
+/* the Name tab */
+.namepane{display:grid;gap:10px;padding:14px 0;align-items:start}
+.namepane .cfl{color:var(--dim);font-size:15px}
+.nmbig{font:400 34px/1.1 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.nmnote{margin:0;font-size:14px;line-height:1.4;color:var(--dim)}
+.nmchange{justify-self:start;min-height:46px;padding:0 20px;font-size:18px}
+/* the dialog: current name, new name, live status, rule */
+.nmflow{display:grid;gap:10px;min-width:0}
+.nmcur{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:rgba(255,248,235,.035)}
+.nmlab,.nmlab2{font:600 11px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.nmnow{font:400 22px/1.2 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.nminp{font:400 20px/1 var(--serif)}
+.nmstat{margin:0;min-height:1.3em;font-size:15px;line-height:1.35;color:var(--dim)}
+.nmstat.good{color:var(--good)}
+.nmstat.bad{color:#ffb4a2}
+.nmrule{margin:0;font-size:14px;line-height:1.4;color:var(--ink);opacity:.9}
+.nmnote2{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
+.dlg.nmask{width:min(480px,100%)}
+@media(max-aspect-ratio:4/5){
+ .nmbig{font-size:28px}
+ .nmchange{justify-self:stretch}
+}
+@media(max-height:500px){
+ .namepane{gap:6px;padding:8px 0}
+ .nmbig{font-size:24px}
+ .nmchange{min-height:40px}
+ .nmflow{gap:6px}
+ .nmcur{padding:6px 10px}
+}
