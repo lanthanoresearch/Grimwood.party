@@ -118,7 +118,7 @@ if (want('ways')) {
   /* no front button: Quick build is only in the three-dot menu, with one saved loadout and Save */
   await E(`localStorage.clear();0`); await p.reload();   await E(`localStorage.clear();0`); await p.reload(); await load(); await E(`openCust();__fin();0`);
   ok(await E(`!document.querySelector('.qbb')&&!QB.btn`), 'Quick build is not a button on the Body page');
-  ok(await E(`$('loBar')&&document.querySelectorAll('#loBar button[data-lo]').length==1&&$('bCSave').disabled`), 'a new player starts with one saved loadout and nothing to save');
+  ok(await E(`$('loBar')&&document.querySelectorAll('#loBar button[data-lo]').length==1&&$('loPopW').hidden&&$('bCSave').disabled`), 'a new player starts with one saved loadout button (popup closed) and nothing to save');
   await open(); ok(await T() == 'Quick build' && await E(`!!QB.on`), 'Quick build opens from the three-dot menu after the question');
   await E(`dlgCancel();closeCust();openCust();0`); ok(await E(`!QB.on&&!CUST.more`), 'closed: the menu is closed too');
   /* a double click, for real: with nothing waited for */
