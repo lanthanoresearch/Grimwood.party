@@ -24,12 +24,29 @@ const ownTxt = s => ({len: () => lenTxt(setLen(s)), last: () => setLast(s) == 1 
    end it has on the clock. This is the one place that says so: the setup's row, a saved setup, what friends are told,
    the start of a night, and coming back into one all ask here. */
 const wakesIn = len => WAKES.filter(w => !(len > 0) || w * 2 <= len);
-const wakeIn = (w, len) => { const L = wakesIn(len).filter(x => x <= (+w || 0)); return L.length ? L[L.length - 1] : 0 };
+const wakeRandOK = len => !(len > 0) || len >= 2 * WAKE_MIN;
+const WAKE_PICK = [0, WAKE_RAND, 30, 60, 120, 180];
+const wakeChoices = len => [0, ...(wakeRandOK(len) ? [WAKE_RAND] : []), ...wakesIn(len).filter(w => w > 0)];
+const wakeIn = (w, len) => {
+  if (+w === WAKE_RAND) return wakeRandOK(len) ? WAKE_RAND : 0;
+  const L = wakesIn(len).filter(x => x <= (+w || 0)); return L.length ? L[L.length - 1] : 0;
+};
+/* the actual random wait of a night (seconds): 30 s to 3 min, never past half of a night with a length; the same seed, the same wait */
+const wakeDelay = s => {
+  const len = (s.pub && +s.pub.end) || +s.len || 0, max = len > 0 ? min(WAKE_MAX, floor(len / 2)) : WAKE_MAX;
+  if (max < WAKE_MIN) return 0;
+  const r = rng(codeSeed(String(s.seed ?? s.mid ?? '') + 'wake'))();
+  return WAKE_MIN + floor(r * (max - WAKE_MIN + 1));
+};
 /* a setup (SET, a preset, a lobby's cfg): its wait as its night will play it. SET.wake keeps what was asked for, so a
    longer night brings it back */
 const setWake = s => setMon(s) ? wakeIn(s && s.wake, setLen(s) * 60) : 0;
 /* a night about to be played (startMatch): held to it whoever made it, changed in place */
-const wakeHold = s => { const w = s.ents && !s.ents.some(d => d.mon) ? 0 : wakeIn(s.wake, s.pub && +s.pub.end || s.len); if (s.wake !== w) s.wake = w; return s };
+const wakeHold = s => {
+  let w = s.ents && !s.ents.some(d => d.mon) ? 0 : wakeIn(s.wake, s.pub && +s.pub.end || s.len);
+  if (w === WAKE_RAND) w = wakeDelay(s);
+  if (s.wake !== w) s.wake = w; return s;
+};
 
 /* ---------- how many monsters: none, one, two or three ----------
    What was asked for (SET.mon, a lobby's cfg.mon) is kept; a mode that needs one (MODES[..].one: the hunt) plays with at

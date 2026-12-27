@@ -44,7 +44,7 @@ function headProps(e, props) {
 const headPicks = A => ['sg', 'fg'].map(f => GEAR_ON[f][A[f] | 0]).filter(k => k);
 /* a look's own head gear, put on (the menu's person, portraits) */
 function headGearOf(e, A = e.ap || AP0) {
-  e.nvg = e.helm = null; headPicks(A).forEach((k, i) => e[HEADK[k]] = {id: 9003 + i, k});
+  e.nvg = e.helm = null; headPicks(A).forEach((k, i) => e[HEADK[k]] = {id: 9003 + i, k, ...(k == 'nvg' || k == 'thg' ? {up: 1} : {})});
 }
 /* what the eyes see through heat vision: the picture is made of warmth alone. Cold things are told apart only faintly,
    by how they stand to the open sky (it takes their heat) and by where one ends and another begins; warm ones stand out
