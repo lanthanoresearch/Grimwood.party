@@ -63,5 +63,5 @@ for (const [w, h] of [[320, 568], [360, 640], [390, 844], [568, 320], [667, 331]
   const m = await J(`(()=>{const r=$('mixRow').getBoundingClientRect(),q=$('mapsec').getBoundingClientRect(),b=$('bMix').getBoundingClientRect(),t=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return[r.left>=q.left&&r.right<=q.right&&r.bottom<=q.bottom,b.height>=39.5&&b.width>=39.5,!!t&&!!t.closest('#bMix')]})()`); ok(m.every(x => x), '  the line under the row fits, and Edit can be hit', m); await shot(`row-${w}x${h}`);
 }
 /* somebody who joined sees what it is, and cannot change it */
-await E(`LB.host=false;LB.solo=false;LB.cfg={...lobCfg()};lobbyUI();amtPop();0`); ok(!await openIs() && await J(`$('bMix').getBoundingClientRect().width`) == 0 && /lot of ammunition, no medical/i.test(await J(`$('lobby').innerText`)), 'who joined reads it, without Edit');
+await E(`LB.host=false;LB.solo=false;LB.cfg={...lobCfg()};lobbyUI();amtPop();0`); await E(`$('bLobbySet').click();0`); ok(!await openIs() && await J(`$('bMix').getBoundingClientRect().width`) == 0 && /lot of ammunition, no medical/i.test(await J(`$('lobbySum').textContent`)), 'who joined reads it in Game settings, without Edit');
 ok(!errs.length, 'no page errors', errs.slice(0, 5)); await b.close(); console.log(fails ? fails + ' failed' : 'own amounts ok'); process.exit(fails ? 1 : 0);
