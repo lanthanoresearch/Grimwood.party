@@ -158,7 +158,7 @@ function hudUnpack() {
 }
 function hudPack(force) {
   if (!TOUCH || !TLAY.L || $('hud').hidden || G.phase != 'play') { if (HUDP.on) hudUnpack(); return }
-  let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + BLT.open + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + ' ';
+  let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + BLT.open + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + $('pst').hidden + ' ';
   /* the row at the top right can fill up while words are already standing there */
   for (const i of ['pz', 'chT', 'vB', 'spP']) s += $(i).offsetWidth + ',';
   for (const [id] of HUDT) { const e = $(id); if (hudSeen(e)) s += '|' + id + e.textContent + (id == 'mobj' || id == 'pr' ? e.querySelectorAll('[hidden]').length : '') }
@@ -188,7 +188,7 @@ function hudPack(force) {
     st.visibility = best ? '' : 'hidden'; if (!best) continue;
     const r = best[0]; st.maxWidth = best[1]; st.width = best[2];
     /* these are drawn from their middle (their own CSS) */
-    st.left = (/^(pr|mobj|msg|phP|vT|mwC)$/.test(id) ? r[0] : (r[0] + r[2]) / 2) + 'px'; st.top = r[1] + 'px'; T.push(r);
+    st.left = (/^(pr|mobj|msg|phP|vT|mwC|pst)$/.test(id) ? r[0] : (r[0] + r[2]) / 2) + 'px'; st.top = r[1] + 'px'; T.push(r);
   }
 }
 

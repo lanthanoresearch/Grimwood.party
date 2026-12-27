@@ -15,7 +15,7 @@ for (const role of ['h', 'm']) {
     await E(`{G.setup.mode='${mode}';${st};modeStart(G.setup);G.t=30;$('msg').style.opacity=0;clearTimeout(say.t);clearTimeout(modeIntro.t);0}`);
     await settle(g, 14); await E(`clearTimeout(modeIntro.t);clearTimeout(say.t);$('msg').style.transition='none';$('msg').style.opacity=0;0`); await settle(g, 2);
     const L = (await seen()).filter(x => !/^(pr|msg):/.test(x));
-    if (role == 'h') ok(!L.length, `${mode} ${st}: nothing on a person's screen${L.length ? ' but ' + L.join(' | ') : ''}`);
+    if (role == 'h') ok(L.length == 1 && /^pst:.*Life/.test(L[0]), `${mode} ${st}: a person sees their own life, wind and clock, and no clutter (${L.join(' | ')})`);
     else ok(L.some(x => /^map/.test(x)) && L.some(x => /^mst:.*Life/.test(x)), `${mode} ${st}: the creature keeps its radar, its life and its clock (${L.join(' | ')})`);
     await E('togglePause(true)'); const p = await E(`[$('pt').textContent,$('pgoal').textContent,$('pinfo').textContent]`); ok(p[1].length > 8 && !/ m away|\d+ m\b/.test(p.join()), `  paused: ${p.join(' / ')}`);
     if (mode == 'hunt' || mode == 'obj') { await E("$('pause').style.visibility='visible';0"); await new Promise(r => setTimeout(r, 900)); await shot(g, role + '-pause-' + mode) } await E('togglePause(false)');

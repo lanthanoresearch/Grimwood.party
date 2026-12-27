@@ -80,10 +80,16 @@ function mapWetAt(e, dt) {
 const mapWetLevel = me => { let w = me && me.tool && me.tool.k == 'map' ? me.tool.wet || 0 : 0; if (me) for (const e of G.ents) if (e !== me && !e.mon && mapUp(e) && e.tool && e.tool.k == 'map') w = max(w, e.tool.wet || 0); return w };
 /* the ink runs when the sheet is wet: soft copies dragged down and sideways, and grey damp paper */
 function mapSmear(T, w) {
-  if (!(w > .02)) return; const n = T.width, c = T.getContext('2d'), S = document.createElement('canvas'); S.width = S.height = n; const sc = S.getContext('2d'); try { sc.filter = 'blur(' + (1.5 + 13 * w).toFixed(1) + 'px)' } catch (e) {}
-  sc.drawImage(T, 0, 0); c.save(); c.globalAlpha = .22 + .5 * w; for (let i = 0; i < 6; i++) c.drawImage(S, (i - 2.5) * (2 + 9 * w), (i - 1) * (1 + 5 * w)); c.restore();
-  c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .25 + .45 * w; c.fillStyle = 'rgb(' + round(210 - 60 * w) + ',' + round(204 - 58 * w) + ',' + round(186 - 48 * w) + ')'; c.fillRect(0, 0, n, n); c.restore();
-  c.save(); c.globalAlpha = .12 + .3 * w; c.drawImage(S, 0, 0); c.restore();
+  if (!(w > .02)) return; const n = T.width, c = T.getContext('2d'), a = clamp(w), S = document.createElement('canvas'); S.width = S.height = n; const sc = S.getContext('2d'); try { sc.filter = 'blur(' + (.7 + 2.6 * a).toFixed(1) + 'px)' } catch (e) {}
+  sc.drawImage(T, 0, 0);
+  /* a little ink runs below the wettest lines, but the drawing stays clear */
+  c.save(); c.globalAlpha = .05 + .10 * a; c.drawImage(S, 1 + 3 * a, 2 + 5 * a); c.globalAlpha = .03 + .06 * a; c.drawImage(S, -(1 + 2 * a), 1 + 3 * a); c.restore();
+  /* damp patches (not one flat grey wash): smeared spots where rain hit the sheet, a darker edge where water dried */
+  c.save(); c.globalCompositeOperation = 'multiply';
+  for (let i = 0; i < 7; i++) { const x = hsh(i, 11, 4) * n, y = hsh(i, 17, 9) * n, r = (.12 + .15 * hsh(i, 23, 2)) * n, g = c.createRadialGradient(x, y, r * .15, x, y, r); g.addColorStop(0, 'rgba(205,193,168,' + (.16 + .26 * a * hsh(i, 29, 3)).toFixed(2) + ')'); g.addColorStop(.7, 'rgba(214,203,180,' + (.09 + .14 * a).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r * (1 + .4 * hsh(i, 31, 5)), r, hsh(i, 37, 1) * PI, 0, TAU); c.fill() }
+  c.restore();
+  /* water blurs a few patches only: keeps the ink and the X marks readable at any wetness */
+  c.save(); c.beginPath(); for (let i = 0; i < 5; i++) { const x = hsh(i, 41, 6) * n, y = hsh(i, 43, 8) * n, r = (.10 + .12 * hsh(i, 47, 4)) * n; c.moveTo(x + r, y); c.ellipse(x, y, r * 1.35, r, hsh(i, 53, 7) * PI, 0, TAU) } c.clip(); c.globalAlpha = .16 + .34 * a; c.drawImage(S, 0, 0); c.restore();
 }
 function mapTex() {
   if (MAPT.tex && MAPT.wc == mapKey()) return MAPT.tex;
