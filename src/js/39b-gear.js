@@ -132,7 +132,7 @@ function giveStartKit(e, opt) {
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: typeof winterOn == 'function' && winterOn() && !(opt && opt.lit === 0) ? 1 : 0};
   else if (k == 'flashlight') e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
   else if (k != 'none' && k != 'decoy') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
-  headPicks(A).forEach((hk, i) => e[HEADK[hk]] = {id: id + 2 + i, k: hk});
+  headPicks(A).forEach((hk, i) => e[HEADK[hk]] = {id: id + 2 + i, k: hk, ...(hk == 'nvg' || hk == 'thg' ? {up: 1} : {})});
   const so = BELT_KIT[A.so | 0]; if (so) e.pk[so] = so == 'fkit' ? MKF.kit : 1;
   /* some AI people carry a fire kit of their own (54d) */ if (!so && e.ai && !e.human && hsh(e.id, SEED & 1023, 61) < .2) e.pk.fkit = MKF.kit;
   flareKit(e, o);   // 54c

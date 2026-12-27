@@ -199,7 +199,7 @@ function monsterStep(m,I,dt){m.jm=I.jm;monLeak(m,dt);m.st+=dt;m.cd=max(0,m.cd-dt
  /* asleep at the start (55-modes): normal sight only, no powers or blows until it wakes */
  const asleep=monAsleep();
  if(asleep){m.pow=0;m.qAtk=0;m.charge=0;if(m.anim)m.anim=null;m.wasAsleep=1}
- else if(m.wasAsleep){m.wasAsleep=0;if(!m.ai&&monSightOn()&&m.state!='dead'&&m.state!='down')m.pow=1}
+ else if(m.wasAsleep)m.wasAsleep=0
  /* heals to full when left alone (46c-monster-combat) */if(!asleep)monRegen(m,dt);/* people it frightens scream (46d-screams) */if(!asleep)monFright(m,dt);
  if(I.q&&!asleep&&m.state!='down'&&monSightOn()){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);
  m.look=I.yaw;m.pitch=I.pitch;m.aimO=I.ao;m.aimD=I.ad;/* where its player's dot is, and a wind-up called off (40b-aim-turn) */m.at=I.at||null;if(I.canc)monCancel(m);/* hit-stop: a blow hangs for a moment where it lands */m.hs=max(0,(m.hs||0)-dt);if(m.anim){m.anim.t+=dt*(m.anim.sp||1)*(m.hs>0?.15:1);if(m.state!='kill'&&m.anim.t>m.anim.len)m.anim=null}

@@ -241,7 +241,7 @@ function takeItem(e, it) {
   const P = takePlan(e, it); if (!P) return false;
   const at = {p: it.p ? [...it.p] : add(e.pos, [0, .5, 0]), yaw: it.yaw}, k = it.k, p = pkOf(e);
   G.items = G.items.filter(x => x !== it); G.dirty.set(it.id, null); it.fly = 0; it.lean = 0; it.q = null; it.stuck = 0; delete it.o; delete it.thr;
-  if (P.to == 'head') { for (const s of P.out) layAt(e, s, at); delete it.up; e[HEADK[k]] = it }
+  if (P.to == 'head') { for (const s of P.out) layAt(e, s, at); if (k == 'nvg' || k == 'thg') it.up = 1; else delete it.up; e[HEADK[k]] = it }
   else if (P.to == 'load') { if (k == 'flaregun') { const n = min(it.ammo, FLG.max - fgN(e)); p.fg = fgN(e) + n; it.ammo -= n; G.items.push(it); G.dirty.set(it.id, it); emit('snd', {n: 'load', p: e.pos, id: e.id}) } else beltTake(e, it) }
   else if (P.to == 'fh') { handsBack(e); if (e.lt && arms(e) < 2) ltAway(e); e.fh = it; e.fgT = 0 }
   else if (P.same) { const m = atPlace(e, P.to), o = m.o, l = m.lit; layAt(e, P.to, at); if (o) it.o = o; if (k == 'flash') it.lit = l; if (typeof P.to == 'number') hipOf(e).splice(P.to, 0, it); else e[P.to] = it }
@@ -262,6 +262,7 @@ function takeItem(e, it) {
 /* what the prompt says: what is taken, or what it is traded for */
 function takeSay(e, it, P) {
   const n = NAMES[it.k] + (it.ammo > 0 && it.k != 'flaregun' ? ' (' + it.ammo + ')' : it.ammo === 0 ? ' (empty)' : ''), b = takeTxt(it);
+  if (P.to == 'head') { const w = e[HEADK[it.k]]; if (w && w.k == it.k) return 'You already have ' + (it.k == 'helm' ? 'a helmet' : NAMES[it.k]) }
   if (P.to == 'load') return it.k == 'flaregun' ? 'Load the flare gun' : b;
   const o = P.to != 'head' && P.out.length ? P.out[0] : null, m = o == null ? null : typeof o == 'string' && OUTK.includes(o) ? o : (atPlace(e, o) || {}).k;
   return m ? 'Trade ' + (m == it.k ? n : NAMES[m] + ' for ' + n) : b || 'Take ' + n;

@@ -90,7 +90,7 @@ function cancelHud(dt) {
   if (CXL.back > 0) { CXL.back -= dt; IN.pitch = damp(IN.pitch, CXL.p0, 16, dt) }
   /* the X above the thumb; a button it would cover makes room */
   const b = CXL.btn; if (b && !b.isConnected) { CXL.btn = null; CXL.armed = 0 }
-  const on = TOUCH && CXL.btn && (L && CXL.t > .16 || k && CXL.armed);
+  const on = TOUCH && CXL.btn && !!CXL.armed;   // only once the thumb slides up: a hold alone is not a cancel
   if (!on) { if (CXL.el && !CXL.el.hidden) { CXL.el.hidden = true; for (const q in TB) TB[q].classList.remove('mkr') } return }
   if (!CXL.el) { const s = CXL.el = el('div', 'cxs'); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg>'; s.hidden = true }
   const s = CXL.el; if (!s.isConnected) $('touch').append(s);
