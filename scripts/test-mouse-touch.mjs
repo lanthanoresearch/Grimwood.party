@@ -77,7 +77,9 @@ async function way(kind) {
     await press('.stabs button:nth-child(3)', 'Keyboard and mouse'); await press('.key[data-a=fwd][data-s="1"]', 'a second one for walking forward'); await p.mouse.click(640, 300, {button: 'middle'}); await wait(80); await is(`bindsOf('kb','fwd')[1]=='M1'`, 'the wheel button walks now');
     await press('.key[data-a=pause][data-s="1"]', 'and one for the menu');
     /* (the side button: Playwright has no name for it) */
-    for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', {type, x: 640, y: 300, button: 'back', buttons: type == 'mousePressed' ? 8 : 0, clickCount: 1}); await wait(80); await is(`bindsOf('kb','pause')[1]=='M3'`, 'the side button opens it (' + await E(`JSON.stringify([bindsOf('kb','pause'),BCAP,BCON,DEV])`) + ')');
+    for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', {type, x: 640, y: 300, button: 'back', buttons: type == 'mousePressed' ? 8 : 0, clickCount: 1}); await wait(80);
+    await press('.bcon button', 'the side button is Back now, so move it to the menu', 150);
+    await is(`bindsOf('kb','pause')[1]=='M3'`, 'the side button opens it (' + await E(`JSON.stringify([bindsOf('kb','pause'),BCAP,BCON,DEV])`) + ')');
   }
   await press('#bDone', 'Done'); await is(`$('set').hidden&&!$('pause').hidden`, 'back to the menu of the night'); await press('#bRes', 'Go on'); await is(`!paused&&$('pause').hidden`, 'and on');
   if (!touch) {

@@ -230,6 +230,7 @@
 #setHead span{flex:1 1 auto;min-width:0}#setHead button{flex:none}
 #lobby.inlobby .lcols{grid-template-columns:minmax(0,1fr)!important;display:grid}
 #lobby.inlobby .lside{width:min(760px,100%);max-width:760px;margin:0 auto;padding-right:0;margin-right:auto}
+#lobby.inlobby .lside #pbox{padding-right:0;margin-right:0}
 #lobby.inlobby:not(.solo) .tonite{display:none}
 #lobby.inlobby #hostOnly{display:none}
 #lobby.inlobby #setHead{display:flex}

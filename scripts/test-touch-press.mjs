@@ -25,7 +25,7 @@ const H = {
   use: ['', '', '!!G.me.anim', 3, 1], jump: ['', 'IN.d.jump==1', 'window.__up>.05'], run: ['S.hold={}', '!!(IN.d.run||IN.trun)', '1'],
   act: [`G.me.tool=G.me.lt=null;refreshHold(G.me);{const f=dirOf(0);G.items.push({id:9001,k:'bat',p:[P0[0]+f[0]*.5,terrainH(P0[0]+f[0]*.5,P0[2]+f[2]*.5),P0[2]+f[2]*.5],v:[0,0,0],r:0})}`, 'IN.d.act==1', `!!(G.me.tool&&G.me.tool.k=='bat')`, 40, 40],
   crouch: ['', '', 'stanceNow()==1'], torch: ['window.__l=torchLevel()', '', 'torchLevel()!=__l'], gog: ['', '', '!!(G.me.nvg&&G.me.nvg.up)'],
-  flare: ['', '', `!!G.me.fh&&G.me.fh.k=='flaregun'`], hflare: ['', '', `!!G.me.fh&&G.me.fh.k=='flare'`], drop: ['', '', '!G.me.tool', 30], throw: [`G.me.tool={id:773,k:'rock'};refreshHold(G.me)`, '!!(IN.thw&&IN.rmb)', '!G.me.tool', 30, 8],
+  flare: ['', '', `!!G.me.fh&&G.me.fh.k=='flaregun'`, 30], sback: [`G.me.back={id:775,k:'bat'};refreshHold(G.me)`, '', `!!(G.me.tool&&G.me.tool.k=='bat')`, 30], drop: ['', '', '!G.me.tool', 30], throw: [`G.me.tool={id:773,k:'rock'};refreshHold(G.me)`, '!!(IN.thw&&IN.rmb)', '!G.me.tool', 30, 8],
   light: ['', '', `!G.me.lt||!G.me.lt.lit||!!G.me.act&&G.me.act.k=='snuff'`], bind: ['G.me.wound=[.8,0,0,0];G.me.limb[0]=1', 'IN.d.bind==1', '!!window.__use', 4, 14], view: ['window.__fp=S.fp', '', 'S.fp!=__fp'],
   prone: ['', '', 'stanceNow()==2'], ask: [`{const f=dirOf(0);O.pos=[P0[0]+f[0]*1.5,0,P0[2]+f[2]*1.5];O.pos[1]=terrainH(O.pos[0],O.pos[2]);O.yaw=O.look=PI;O.state='ok';O.fw=null;O.lt={id:774,k:'flash',lit:1};refreshHold(O);G.me.lt=null;refreshHold(G.me)}`, '', '!!(O.ask&&O.ask.by===G.me.id)||!!window.__ask', 3, 12], dropl: ['', '', '!G.me.lt', 30],
   mkfire: [`G.me.tool={id:776,k:'stick'};G.me.pk={...G.me.pk,fkit:3};refreshHold(G.me)`, 'IN.d.act==1', `!!window.__use&&__use.k=='mkfire'`, 4, 14]};
@@ -42,7 +42,7 @@ const DOWN = `{const e=G.me;fall(e,'trip');for(let i=0;i<240&&!(e.state=='down'&
 const MOVED = {use: [150, 170, 1.7], act: [20, 20, 1.3], jump: [320, 200, 1], run: [30, 260, 1.4]};
 const LAY = {'as it comes': {}, 'left-handed': {swap: true}, 'moved and enlarged': {pos: MOVED, posU: MOVED}};
 const setUp = (set, x, who) => E(`{Object.assign(S,{swap:false,stick:'float',size:1,txt:1,x:{},pos:{},posU:undefined,grp:{on:false,ids:[]},pick:true},${JSON.stringify(set)},{x:${JSON.stringify(x)}});accApply();__fresh(${who});buildTouch();chatButtons();hud(.03);0}`);
-const XH = {drop: 1, throw: 1, light: 1, bind: 1, view: 1, prone: 1, ask: 1, dropl: 1, hflare: 1, mkfire: 1}, XM = {drop: 1, view: 1, roar: 1, map: 1};
+const XH = {drop: 1, throw: 1, light: 1, bind: 1, view: 1, prone: 1, ask: 1, dropl: 1, mkfire: 1}, XM = {drop: 1, view: 1, roar: 1, map: 1};
 for (const [w, h] of SZ.length ? SZ : [[640, 360], [844, 390], [360, 640], [390, 844]]) for (const [ln, set] of Object.entries(LAY)) {
   if (ln != 'as it comes' && !SZ.length && w != 640 && w != 360) continue;
   await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(60); const at = `${w}x${h}, ${ln}, `, f0 = fails, n0 = n;
@@ -61,13 +61,13 @@ for (const [w, h] of SZ.length ? SZ : [[640, 360], [844, 390], [360, 640], [390,
     await T('touchStart', [{x: s.x, y: s.y}]); await T('touchEnd', []); await N(2); await p.waitForTimeout(180); await E('for(let i=0;i<30;i++){T0+=.033;logic(.033);atHeld(G.me)}0'); ok(await E(k), at + 'asked for the torch, a tap on ' + what + ': ' + await E(`JSON.stringify([G.me.lt,!!G.me.ask,IN.d.act])`)); ok(!await E('IN.d.act'), at + what + ': the button stays held');
   }
   /* what is behind the More button */
-  await setUp({...set, grp: {on: true, ids: ['flare', 'hflare', 'gog', 'drop']}}, {}, 'H0');
-  for (const [i, k, st] of [['gog', '!!G.me.nvg.up', 4], ['hflare', `!!G.me.fh&&G.me.fh.k=='flare'`, 4], ['flare', `!!G.me.fh&&G.me.fh.k=='flaregun'`, 4], ['drop', '!G.me.tool', 30]]) { await E(`__fresh(H0);hud(.03);0`); await press(at + 'More', '#touch .tb[data-k=more]', '', '!!TLAY.fly', 1); await press(at + 'behind More: ' + i, `.tfb[data-id=${i}]`, '', k, st) }
-  /* one comes while the thumb is on another: a flare gun and goggles found with Run or Pick up held */
+  await setUp({...set, grp: {on: true, ids: ['flare', 'gog', 'drop']}}, {}, 'H0');
+  for (const [i, k, st] of [['gog', '!!G.me.nvg.up', 4], ['flare', `!!G.me.fh&&G.me.fh.k=='flaregun'`, 30], ['drop', '!G.me.tool', 30]]) { await E(`__fresh(H0);hud(.03);0`); await press(at + 'More', '#touch .tb[data-k=more]', '', '!!TLAY.fly', 1); await press(at + 'behind More: ' + i, `.tfb[data-id=${i}]`, '', k, st) }
+  /* one comes while the thumb is on another: goggles found with Run or Pick up held */
   for (const [i, held] of [['run', 'IN.d.run||IN.trun'], ['act', 'IN.d.act'], ['jump', 'IN.d.jump']]) {
     await setUp(set, XH, 'H0'); await E(`G.me.nvg=null;G.me.pk={};G.me.tool=null;hud(.03);0`); const s = await E(`__at('#touch .tb[data-k=${i}]')`); if (!ok(!s.no, at + i + ' ' + s.no)) continue; const n1 = await E('Object.keys(TB).length'), b0 = await E(`JSON.stringify(TLAY.L.R)`);
     await T('touchStart', [s]); await E(`window.__b=TB.${i};G.me.pk={fg:3,hf:1};G.me.nvg={k:'nvg',id:7};hud(.03);0`);
-    ok(await E('Object.keys(TB).length') == n1 + 2, at + 'a flare gun and goggles found: both buttons come'); ok(await E(`TB.${i}===__b`) && await E(`JSON.stringify(TLAY.L.R)`) == b0, at + 'and nothing moves, the held ' + i + ' stays the same button'); ok(await E(`!!(${held})`), at + i + ' goes on while they come');
+    ok(await E('Object.keys(TB).length') == n1 + 1, at + 'goggles found: their button comes'); ok(await E(`TB.${i}===__b`) && await E(`JSON.stringify(TLAY.L.R)`) == b0, at + 'and nothing moves, the held ' + i + ' stays the same button'); ok(await E(`!!(${held})`), at + i + ' goes on while they come');
     if (i == 'run') { await p.setViewportSize({width: h, height: w}); await p.waitForTimeout(80); await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(80) /* (turned over and back with the thumb on it) */; ok(await E(`!!(${held})&&TB.run===__b`), at + 'the phone turned over and back with the thumb on Run: it goes on') }
     await T('touchEnd', []); await E(`IN.trun=false;0`); ok(!await E(`!!(${held})`), at + i + ': let go of, and it stops');
     ok(!(await E(`__at('#touch .tb[data-k=flare]')`)).no && !(await E(`__at('#touch .tb[data-k=gog]')`)).no, at + 'the new ones can be pressed');
@@ -77,9 +77,9 @@ for (const [w, h] of SZ.length ? SZ : [[640, 360], [844, 390], [360, 640], [390,
     if (ok(a && b, at + 'there is room for the thumb that walks and the one that looks')) {
       const A = {...a, id: 1}, B = {...b, id: 2}, A2 = {...A, y: A.y - 40}, B2 = {...B, x: B.x + 30}; await T('touchStart', [A]); await T('touchStart', [A, B]); await T('touchMove', [A2, B]); await p.waitForTimeout(80); ok(await E('IN.my>.5'), at + 'the stick walks');
       await E(`G.me.pk={fg:3,hf:1};G.me.nvg={k:'nvg',id:7};hud(.03);window.__y0=IN.yaw;0`); await T('touchMove', [A2, B2]); await p.waitForTimeout(80); ok(await E('IN.my>.5&&IN.yaw!=__y0'), at + 'and goes on, and so does looking, while buttons come'); await T('touchEnd', []); ok(await E('!IN.mx&&!IN.my'), at + 'the stick let go of: you stand'); }
-    await setUp(set, XH, 'H0'); const r = await E(`__at('#touch .tb[data-k=run]')`), f = await E(`__at('#touch .tb[data-k=flare]')`); if (ok(!r.no && !f.no, at + 'Run and the flare button')) {
-      await T('touchStart', [{x: r.x, y: r.y, id: 1}]); await T('touchStart', [{x: r.x, y: r.y, id: 1}, {x: f.x, y: f.y, id: 2}]); ok(await E('!!IN.flt'), at + 'the flare button is held'); await E(`G.me.pk={};G.me.fh=null;G.me.nvg=null;hud(.03);0`);
-      ok(await E('!TB.flare&&!TB.gog&&!IN.flt&&!!(IN.d.run||IN.trun)'), at + 'the last flare gone: its button goes and lets go, Run goes on'); await T('touchEnd', []); await E('IN.trun=false;0'); ok(!await E('IN.d.run'), at + 'and Run stops when let go of') } }
+    await setUp(set, XH, 'H0'); const r = await E(`__at('#touch .tb[data-k=run]')`), f = await E(`__at('#touch .tb[data-k=flare]')`); if (ok(!r.no && !f.no, at + 'Run and the Belt button')) {
+      await T('touchStart', [{x: r.x, y: r.y, id: 1}]); await T('touchStart', [{x: r.x, y: r.y, id: 1}, {x: f.x, y: f.y, id: 2}]); await p.waitForTimeout(320); await E('T0+=.033;padPoll(.033);logic(.033);0'); ok(await E('!!BLT.open'), at + 'holding the Belt button shows what is on the belt'); await E(`G.me.nvg=null;hud(.03);0`);
+      ok(await E('!!TB.flare&&!TB.gog&&!!(IN.d.run||IN.trun)'), at + 'the goggles gone: their button goes and lets go, Run goes on'); await T('touchEnd', []); await E('IN.trun=false;0'); ok(!await E('IN.d.run'), at + 'and Run stops when let go of') } }
   /* Get up goes while the finger is still on it */
   { await setUp(set, {}, 'H0'); await E(DOWN); const s = await E(`__at('#gup')`); if (ok(!s.no, at + 'Get up ' + s.no)) { await T('touchStart', [s]); await E(`G.me.state='ok';hud(.03);0`); ok(!await E('IN.d.jump'), at + 'on your feet with the finger still there: the jump is let go'); await T('touchEnd', []); ok(!await E('IN.d.jump'), at + 'and stays so') } }
   /* dead: the arrows, and the menu, the chat, the mic */

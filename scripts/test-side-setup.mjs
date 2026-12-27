@@ -67,7 +67,7 @@ for (const who of Object.keys(SETUP)) {
     if (out) await p.screenshot({path: `${out}/${who.replace(' ', '-')}-${w}x${h}-adv.png`});
     await E(`closeAdv();0`);
   }
-  if (who == 'who joined') { if (only) break; ok(await E(`[...$('hostOnly').querySelectorAll('section button'),...$('advO').querySelectorAll('section button')].every(b=>b.disabled)&&!$('roHint').hidden&&$('bGo').hidden`), 'somebody who joined sees it all, changes nothing, and it says whose it is'); break }
+  if (who == 'who joined') { if (only) break; ok(await E(`[...$('hostOnly').querySelectorAll(':scope > section button'),...$('advO').querySelectorAll(':scope > section button')].every(b=>b.disabled)&&!$('roHint').hidden&&$('bGo').hidden`), 'somebody who joined sees it all, changes nothing, and it says whose it is'); break }
   /* a real finger, sideways and upright: the last choice in the list, and one of the things to find */
   for (const [w, h] of [[844, 390], [390, 844]]) {
     await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(2500);   // (the list's layout can settle late on a slow software renderer)
