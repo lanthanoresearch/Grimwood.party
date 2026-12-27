@@ -45,6 +45,6 @@
  .monr>.f,#psec>.f,#psec>.tog,#gsec>.f,#gsec>.tog,.mstr{padding:8px 8px 9px}
  #amtRow{padding-top:9px;border-top:1px solid rgba(236,229,214,.1)}
  #hostOnly>section>:last-child{margin-bottom:0}
- @container osec (max-width:345px){#sWake>button{font-size:13.500px}}
+ #sWake>button{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.osc{transition:none!important}}
