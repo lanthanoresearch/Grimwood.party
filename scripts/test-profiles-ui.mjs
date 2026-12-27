@@ -106,10 +106,15 @@ async function part1() {
   await B.until(`FR.fr.some(f=>f.name=='Ada'&&f.st=='off')`, 'online to nobody: Bram sees Ada offline');
   await A.E(`$('frV3').querySelector('[data-k=onall]').click()`);
   await B.until(`FR.fr.some(f=>f.name=='Ada'&&f.st!='off')`, 'online to everyone again');
-  /* a new name, right on the profile */
-  await tap(A, 'name'); await A.until(`$('frV3').querySelector('[data-k=nmi]')`, 'the name becomes a field');
-  await A.E(`const i=$('frV3').querySelector('[data-k=nmi]');i.value='Ada Lune';$('frV3').querySelector('[data-k=nms]').click()`);
-  ok(await A.E(`ME.name=='Ada Lune'&&$('frV3').querySelector('.pfn').textContent.startsWith('Ada Lune')`), 'Ada renames herself on her profile');
+  /* a new name, right on the profile: shown as a name, opens the flow, checks it, asks first */
+  ok(await A.E(`$('frV3').querySelector('.pfn').textContent.startsWith('Ada')&&!$('frV3').querySelector('.pfne input')`), 'her name is shown as a name, not a text box');
+  await tap(A, 'name'); await A.until(`DLG.on&&$('dlgB').querySelector('[data-k=nmi]')`, 'the name opens the change flow');
+  await A.E(`const i=$('dlgB').querySelector('[data-k=nmi]');i.value='Ada Lune';i.dispatchEvent(new Event('input',{bubbles:true}));0`);
+  await A.until(`/available/i.test($('dlgB').querySelector('[data-k=nmstat]').textContent)`, 'the new name is checked as available');
+  await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Change name').click()`);
+  await A.until(`DLG.on&&$('dlgT').textContent=='Change your name?'&&[...$('dlgR').children].some(b=>b.textContent=='Yes, change it')`, 'a clear confirmation is asked');
+  await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Yes, change it').click()`);
+  ok(await A.until(`ME.name=='Ada Lune'&&$('frV3').querySelector('.pfn').textContent.startsWith('Ada Lune')`, 'the confirmed name is applied to her profile'), 'Ada renames herself on her profile after confirming');
   await B.until(`FR.fr.some(f=>f.name=='Ada Lune')`, 'Bram\'s list shows her new name', 15000);
   await A.E(`frClose()`); ok(await A.E(`$('fr').hidden`), 'Back from a tab closes the panel');
   await A.close(); await B.close();

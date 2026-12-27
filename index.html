@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="3db09978b14e">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="2c80382d7d79">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -460,6 +460,39 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 @media(max-aspect-ratio:4/5) and (max-height:700px){.qb[data-way=home] .qbm{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}.qbb{min-height:38px;margin:4px 0 0}.dlg.quick{grid-template-rows:38px minmax(0,1fr) auto;gap:4px 6px}.qbf{min-height:38px}.qbf .big,.qbf .sm{min-height:38px}
  .qbt{height:calc(5*20px);grid-auto-rows:18px}
  .qb[data-way=end] .qbt{height:calc(5*22px)}.qb[data-way=end] .qbt>span{font-size:var(--fs-s)}.qb[data-way=end] .qbm .sm{min-height:36px}}
+/* ===== Your name: shown as a name, changed through a checked, confirmed flow (95a-name) ===== */
+/* the character screen header shows the name; pressing it opens the change flow (never a text box in place) */
+#nm.nmbtn{border:1px solid transparent;background:none;color:var(--ink);text-align:left;padding:0 10px;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;height:46px;font:400 20px/1 var(--serif);flex:1}
+#nm.nmbtn:hover,#nm.nmbtn:focus-visible{border-color:rgba(232,105,43,.55);background:rgba(232,105,43,.08)}
+/* the Name tab */
+.namepane{display:grid;gap:10px;padding:14px 0;align-items:start}
+.namepane .cfl{color:var(--dim);font-size:15px}
+.nmbig{font:400 34px/1.1 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.nmnote{margin:0;font-size:14px;line-height:1.4;color:var(--dim)}
+.nmchange{justify-self:start;min-height:46px;padding:0 20px;font-size:18px}
+/* the dialog: current name, new name, live status, rule */
+.nmflow{display:grid;gap:10px;min-width:0}
+.nmcur{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:rgba(255,248,235,.035)}
+.nmlab,.nmlab2{font:600 11px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.nmnow{font:400 22px/1.2 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.nminp{font:400 20px/1 var(--serif)}
+.nmstat{margin:0;min-height:1.3em;font-size:15px;line-height:1.35;color:var(--dim)}
+.nmstat.good{color:var(--good)}
+.nmstat.bad{color:#ffb4a2}
+.nmrule{margin:0;font-size:14px;line-height:1.4;color:var(--ink);opacity:.9}
+.nmnote2{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
+.dlg.nmask{width:min(480px,100%)}
+@media(max-aspect-ratio:4/5){
+ .nmbig{font-size:28px}
+ .nmchange{justify-self:stretch}
+}
+@media(max-height:500px){
+ .namepane{gap:6px;padding:8px 0}
+ .nmbig{font-size:24px}
+ .nmchange{min-height:40px}
+ .nmflow{gap:6px}
+ .nmcur{padding:6px 10px}
+}
 /* ===== Keys and controllers (97b-nav, 97c-osk, 97d-nav-hints) ===== */
 /* the frame round what has the focus: one element of its own over everything, so nothing cuts it off */
 #navR{position:fixed;z-index:60;pointer-events:none;border:2px solid var(--em2);box-shadow:0 0 0 1.5px rgba(8,5,3,.85),inset 0 0 0 1px rgba(8,5,3,.6),0 0 16px 2px rgba(232,105,43,.5)}#navR.lt{border-color:var(--ink)}/* round an ember button */
@@ -2885,7 +2918,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
   <div class="cpanel">
    <header class="chead">
     <button class="back" id="bCDone" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button>
-    <input type="text" id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off" spellcheck="false">
+    <button type="button" id="nm" class="nmbtn" aria-label="Your name" title="Change your name">Your name</button>
     <button class="ic" id="bMore" aria-label="More: undo, randomize, reset, quick build" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3.2"/></svg></button>
     <div class="cmenu" id="cMore" role="menu" hidden>
      <button role="menuitem" id="bUndo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span>Undo</span></button>
@@ -31107,19 +31140,19 @@ if(!Array.isArray(_los)||!_los.length||!_person){const sp=splitAp(_bootAp);_los=
 _los=_los.slice(0,4).filter(l=>l&&typeof l=='object').map((l,i)=>({id:String(l.id||('l'+(i+1))),name:String(l.name||('Loadout '+(i+1))).slice(0,14),ap:(l.ap&&typeof l.ap=='object')?l.ap:{}}));
 if(!_los.length)_los=[{id:'l1',name:'Loadout 1',ap:{}}];
 if(!_los.some(l=>l.id==_cur))_cur=_los[0].id;
-const ME={name:store.get('name',''),ap:joinAp(_person,(_los.find(l=>l.id==_cur)||_los[0]).ap),saved:null,savedSnap:'',savedName:'',savedLo:null,savedCur:'',cur:_cur,person:_person,loadouts:_los,tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0};
+const ME={name:store.get('name',''),ap:joinAp(_person,(_los.find(l=>l.id==_cur)||_los[0]).ap),saved:null,savedSnap:'',savedName:'',savedLo:null,savedCur:'',cur:_cur,person:_person,loadouts:_los,tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0,nm:store.get('nm',null)};
 /* stays the same for one player on every device, so a match can recognise them when they return */
 const myPid=()=>ME.id?'a'+ME.id:'d'+ME.dev;
 /* ME.at: when the name, look or settings last changed here, so a device that was away a while takes the account's newer ones (95-friends) */
 let svT=0;function saveAll(){ME.at=Date.now();store.set('at',ME.at);store.set('set',S);store.set('name',ME.name);const ap=outAp(ME.saved||ME.ap);store.set('ap',ap);store.set('loadouts',ME.savedLo||ME.loadouts);store.set('loadout',ME.savedCur||ME.cur);store.set('person',ME.person);clearTimeout(svT);svT=setTimeout(()=>{if(ME.tok)acct('save',{name:ME.name,ap,set:S,at:ME.at})},900)}
 /* ---- the person and the loadouts: drafts stay in memory until Save (93-customize) ---- */
 ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));
-const snapLook=()=>JSON.stringify({n:ME.name,a:outAp(ME.ap),c:ME.cur,l:ME.loadouts});
+const snapLook=()=>JSON.stringify({a:outAp(ME.ap),c:ME.cur,l:ME.loadouts});   /* (the name changes on its own, never part of a look draft) */
 function syncSavedSnap(){ME.savedSnap=snapLook()}
 syncSavedSnap();
 function lookDirty(){return snapLook()!=ME.savedSnap}
 function lookSave(){const sp=splitAp(ME.ap);ME.person=sp.p;const lo=ME.loadouts.find(l=>l.id==ME.cur);if(lo)lo.ap=sp.l;ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));syncSavedSnap();clearTimeout(svT);saveAll();return true}
-function lookRestore(){const L=JSON.parse(JSON.stringify(ME.savedLo||ME.loadouts));const sp=splitAp(ME.saved||ME.ap);ME.loadouts=L;ME.cur=(L.find(l=>l.id==ME.savedCur)||L[0]).id;ME.person=sp.p;ME.ap=joinAp(sp.p,(L.find(l=>l.id==ME.cur)||L[0]).ap);ME.name=ME.savedName||ME.name;syncSavedSnap()}
+function lookRestore(){const L=JSON.parse(JSON.stringify(ME.savedLo||ME.loadouts));const sp=splitAp(ME.saved||ME.ap);ME.loadouts=L;ME.cur=(L.find(l=>l.id==ME.savedCur)||L[0]).id;ME.person=sp.p;ME.ap=joinAp(sp.p,(L.find(l=>l.id==ME.cur)||L[0]).ap);syncSavedSnap()}
 function lookAdopt(){const sp=splitAp(ME.ap);ME.person=sp.p;const lo=ME.loadouts.find(l=>l.id==ME.cur);if(lo)lo.ap=sp.l;ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));syncSavedSnap()}
 /* the lobby and the join flow use these: one entry per loadout, and pick the one for the next match */
 function myLoadouts(){const sp=splitAp(ME.saved||ME.ap),L=ME.savedLo||ME.loadouts;return L.map(l=>({id:l.id,name:l.name,ap:joinAp(sp.p,l.ap)}))}
@@ -37153,12 +37186,13 @@ const LOOK_FALLBACK = [
 ];
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
 /* the kinds: the name on its button, and in a sentence ("Randomize your hat?") */
-const CTABS = [['body', 'Body', 'body'], ['points', 'Points', 'points'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Clothing', 'shirt and coat'],
+const CTABS = [['name', 'Name', 'name'], ['body', 'Body', 'body'], ['points', 'Points', 'points'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Clothing', 'shirt and coat'],
   ['hands', 'Hands', 'gloves'], ['legs', 'Legs', 'trousers'], ['feet', 'Feet', 'shoes'], ['held', 'In your hands', 'things in hand'], ['belt', 'Belt', 'belt']];
 /* the tabs that edit the person herself, shared by every loadout (80-settings PERSON_KEYS); the rest belong to one loadout */
-const PERSON_TABS = new Set(['body', 'points', 'face']);
-const TAB_CAM = {body: 'body', points: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
+const PERSON_TABS = new Set(['name', 'body', 'points', 'face']);
+const TAB_CAM = {name: 'face', body: 'body', points: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
 const TAB_IC = {
+  name: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="11" r="2"/><path d="M5.500 16.500c.500-1.800 1.500-2.700 3-2.700s2.500.900 3 2.700M13.500 10h5M13.500 13.500h3.500"/>',
   body: '<circle cx="12" cy="4.700" r="2.200"/><path d="M12 8c-2.600 0-4 1-4.400 3L7 15M12 8c2.600 0 4 1 4.400 3l.6 4M9.500 8.700V14L9 21M14.500 8.700V14l.5 7M12 14.500V16"/>',
   /* a row of pips being filled, and a plus */
   points: '<path d="M4 19v-4M9 19v-7M14 19V9.500" stroke-width="2.600"/><path d="M19 4v6M16 7h6M19 19v-4.500" stroke-width="2"/>',
@@ -37187,7 +37221,6 @@ const visible = f => !f.when || f.when(ME.ap);
 function openCust(tab) {
   if (G.phase != 'menu') return;
   audioInit(); ensureCabUI();
-  if (!lookDirty()) { ME.name = ME.savedName || ME.name; } $('nm').value = ME.name;
   if (tab && TAB_CAM[tab]) CUST.tab = tab;
   CUST.last = null;
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
@@ -37251,7 +37284,7 @@ function buildLoadouts() {
 }
 function refreshDraftView() {
   CUST.mine = null; CUST.want = null; CUST.undo = []; CUST.last = null; CUST.page = null;
-  $('nm').value = ME.name; showAp(1); custUI(); statsUI(); updateSaveBtn();
+  showAp(1); custUI(); statsUI(); updateSaveBtn(); if (typeof nameUIUpdate == 'function') nameUIUpdate();
 }
 function draftGate(fn) {
   if (!lookDirty()) { fn(); return }
@@ -37276,15 +37309,13 @@ function newLoadout() {
 }
 function saveDraft() {
   const l = ME.loadouts.find(x => x.id == ME.cur); if (l && !String(l.name || '').trim()) l.name = 'Loadout';
-  ME.name = limitText(ME.name || '', NAME_MAX);
   if (CUST && CUST.want) store.set('apw', CUST.want);
-  lookSave(); $('nm').value = ME.name; buildLoadouts(); if (!$('cust').hidden) showAp(); toast('Saved');
+  lookSave(); buildLoadouts(); if (!$('cust').hidden) showAp(); toast('Saved');
 }
 function closeCustNow() {
   MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false); qbFirstOff();
   CUST.last = null; $('cust').hidden = true; showAp();
   $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
-  ME.name = limitText($('nm').value, NAME_MAX); $('nm').value = ME.name; saveAll();
   if (DEV != 'touch') $('bCust').focus();
 }
 function closeCust() {
@@ -37296,18 +37327,15 @@ function closeCust() {
   closeCustNow();
 }
 $('bCust').onclick = () => openCust(); $('bHot').onclick = () => openCust(); $('bCDone').onclick = closeCust;
-$('nm').oninput = () => { const v = $('nm').value, l = limitText(v, NAME_MAX); if (Array.from(v).length > NAME_MAX) $('nm').value = Array.from(v).slice(0, NAME_MAX).join(''); ME.name = l; updateSaveBtn() };
-$('nm').onblur = () => { $('nm').value = ME.name };
-$('nm').onkeydown = e => { if (e.key == 'Enter') $('nm').blur() };
-$('nm').onfocus = () => { MENU.view = 'face' };
+$('nm').onclick = () => { MENU.view = 'face'; openNameFlow() };
 
 /* called when the look changes from outside (account login, settings closed) */
 function menuSync() {
   if (!lookDirty()) lookAdopt();
   wantFeats();   // a look from outside: its own feats, not the ones chosen for the last one
-  if ($('nm').value != ME.name && document.activeElement != $('nm')) $('nm').value = ME.name;
   CUST.last = null; showAp(1);
-  if (!$('cust').hidden) { $('nm').value = ME.name; custUI(); statsUI() }
+  if (typeof nameUIUpdate == 'function') nameUIUpdate();
+  if (!$('cust').hidden) { custUI(); statsUI() }
   if ($('bCSave')) { buildLoadouts(); updateSaveBtn() }
   qbSync();
 }
@@ -37391,12 +37419,13 @@ function custUndo() {
   showAp();
   $('bUndo').disabled = !CUST.undo.length; custUI(); statsUI();
 }
-const tabKeys = t => t == 'points' ? FEATK : fieldsOf(t).flatMap(f => f.also ? [f.k, f.also[0]] : [f.k]);
+const tabKeys = t => t == 'name' ? ['name'] : t == 'points' ? FEATK : fieldsOf(t).flatMap(f => f.also ? [f.k, f.also[0]] : [f.k]);
 /* Undo, Randomize and Reset live in a small menu behind the ⋮ button, and Randomize and Reset ask first */
 const bodyTab = () => CUST.tab == 'body';
 const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', '', 'look'])[2];
-function custReset() { const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
+function custReset() { if (CUST.tab == 'name') return; const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
 function custRand() {
+  if (CUST.tab == 'name') return;
   const r = randAp(random, 1), o = {...ME.ap}, B = randBody(random, 1, ME.ap.sx);
   if (bodyTab()) for (const k of ['h', 'b', 'wi']) o[k] = B[k];   // the looks stay
   else if (CUST.tab == 'points') { for (const k of FEATK) o[k] = 0; for (let n = ptsOf(o); n > 0;) { const k = FEATK[floor(random() * 6)]; if (o[k] < 5) { o[k]++; n-- } } }
@@ -37419,6 +37448,7 @@ function custMore(v) {
 /* "Randomize your look?" with Cancel and Randomize; nothing changes until you say so, and Undo brings it back */
 function custAsk(k) {
   custMore(false);
+  if (CUST.tab == 'name') { openNameFlow(); return }
   const t = tabName();
   const Q = {
     rand: bodyTab() ? ['Randomize your body?', 'This replaces your saved height, build and wits with new ones. Your looks, clothes and points stay. You can undo it. Nothing is saved until you press Save.', 'Randomize', custRand] : ['Randomize your ' + t + '?', 'This replaces everything under ' + t + ' in this loadout with a new random pick. You can undo it. Nothing is saved until you press Save.', 'Randomize', custRand],
@@ -37463,9 +37493,12 @@ function custUI() {
   tb.style.setProperty('--k', total);
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
-  if (bodyTab() || CUST.tab == 'points') d.append(ptsBar());
-  if (CUST.tab == 'points') featsUI(d);
-  for (const f of fieldsOf(CUST.tab)) d.append(f.type == 'gear' ? gearField(f) : f.type == 'pref' ? prefField(f) : fieldUI(f));
+  if (CUST.tab == 'name') d.append(namePanel());
+  else {
+    if (bodyTab() || CUST.tab == 'points') d.append(ptsBar());
+    if (CUST.tab == 'points') featsUI(d);
+    for (const f of fieldsOf(CUST.tab)) d.append(f.type == 'gear' ? gearField(f) : f.type == 'pref' ? prefField(f) : fieldUI(f));
+  }
   CUST.page = CUST.tab;
   custValues(); custMoreBelow();
 }
@@ -37476,6 +37509,7 @@ function custGo(v) {
 }
 function custHead() {
   $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
+  const nmt = CUST.tab == 'name'; $('bRand').disabled = nmt; $('bReset').disabled = nmt;
   $('bUndo').disabled = !CUST.undo.length; updateSaveBtn();
 }
 /* more below: the list fades at its foot until you reach its end (nothing changes its place, and only while it scrolls) */
@@ -40631,6 +40665,7 @@ function meFrom(me) {
   acctSet('id', me.id); acctSet('fc', me.fc || ''); acctSet('st', me.st || null);
   ME.devices = me.devices || 1; ME.push = me.push || 0;
   if (me.pv && typeof me.pv == 'object') ME.pv = me.pv; if (me.made) ME.made = me.made;   // for your profile (95b-profiles)
+  if (me.nm && typeof me.nm == 'object') { ME.nm = me.nm; store.set('nm', ME.nm) }   // name change allowance (95a-name)
 }
 /* the account's name, look and settings, when they are newer than this device's (or after switching accounts) */
 function adopt(me) {
@@ -40657,6 +40692,7 @@ function accsSave() { ACCT.accs = ACCT.accs.filter((a, i, L) => a && a.tok && a.
 const curAcc = () => ({tok: ME.tok, rc: ME.rc, id: ME.id, name: ME.name, fc: ME.fc, st: ME.st});
 Net.on.acct = m => {
   if (m.from != 'server') return;
+  if (typeof nameAcct == 'function' && nameAcct(m)) return;   // name checks, renames and save replies (95a-name)
   if (m.op == 'ach') { if (typeof achFromServer == 'function') achFromServer(m); return }   // achievements (96b-ach)
   /* signed out from another device ("Sign out the others"): this device gets an account of its own again */
   if (m.out) { if (ME.tok) { for (const k of ['tok', 'rc', 'id', 'fc']) acctSet(k, null); ACCT.ready = false; toast('This device was signed out of that account. It has an account of its own again.', 5); acctHello() } return }
@@ -40673,6 +40709,9 @@ Net.on.acct = m => {
   if (op == 'hello' || op == 'me') {
     if (m.tok) { acctSet('tok', m.tok); acctSet('rc', m.code || null) }
     meFrom(m.me); if (!m.fresh) syncData(m.me);
+    /* a new account gets its random name from the server (and a device with an older, taken name gets a free one) */
+    if (m.me && m.me.name && m.me.name !== ME.name && typeof nameCommitLocal == 'function') nameCommitLocal(m.me.name, m.me.nm || nameState());
+    else if (typeof nameUIUpdate == 'function') nameUIUpdate();
     DEV2.in = 0; ACCT.ready = true; frStart(); setTimeout(statFlush, 1500); if (typeof achSync == 'function') setTimeout(achSync, 2500);
   } else if (op == 'login' || op == 'signin') signedIn(m);
   else if (op == 'link') linkShow(m);
@@ -41407,6 +41446,176 @@ function statFlush() {
   acct('stat', {d: x.d, ach: typeof achMine == 'function' ? achMine() : undefined});   // achievements, when the game has them (typeof guard)
 }
 setInterval(statFlush, 15e3);
+/* ===== Your name: a random name to start; one change a day, two on the first day =====
+   The name is shown, never typed in place. Changing it opens this flow: type a new name, it is checked as you type
+   (taken names are refused, also on the server), the rule and how many changes are left are shown, and a clear
+   "Are you sure?" comes before anything changes. The server keeps the same rule and the one-account-one-name rule,
+   so another tab or a modified page cannot get around it. */
+const RAM_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss'],
+  RAM_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge'];
+function randNameLocal() {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  return (pick(RAM_A) + ' ' + pick(RAM_B)).slice(0, NAME_MAX);
+}
+const nmDay = () => new Date().toISOString().slice(0, 10);
+function nmState(s) {
+  const day = nmDay();
+  if (!s || typeof s != 'object' || !s.day) return {day, n: 0, max: 2, left: 2, first: true};
+  let first = !!s.first, max = first ? 2 : 1, n = Math.max(0, Math.min(max, Math.floor(+s.n) || 0));
+  if (s.day !== day) { first = false; max = 1; n = 0 }
+  return {day, n, max, left: max - n, first};
+}
+function nameState() { ME.nm = nmState(ME.nm); return ME.nm }
+function nameSaveState(s) { if (s && typeof s == 'object') { ME.nm = nmState(s); store.set('nm', ME.nm) } }
+function nameRuleText(s) {
+  if (s.first) return s.left > 0 ? 'First day: you can change your name twice today. ' + s.left + (s.left == 1 ? ' change' : ' changes') + ' left today.' : 'You have used both name changes for today. You can change it again tomorrow.';
+  return s.left > 0 ? 'You can change your name once a day. 1 change left today.' : 'You have used your name change for today. You can change it again tomorrow.';
+}
+function nameAfterChange() {
+  nameUIUpdate();
+  if (typeof LB == 'object' && LB.host && typeof meFresh == 'function') { meFresh(); if (typeof pushLobby == 'function') pushLobby(); if (typeof lobbyUI == 'function') lobbyUI() }
+  if (typeof PROF == 'object' && PROF.p && PROF.p.rel == 'me') { PROF.p.name = ME.name; if (typeof profDraw == 'function' && PROF.view == 'prof') profDraw() }
+}
+function nameCommitLocal(name, s) {
+  ME.name = limitText(name, NAME_MAX); ME.savedName = ME.name;
+  if (s) nameSaveState(s); else nameState();
+  store.set('name', ME.name);
+  if (typeof syncSavedSnap == 'function') syncSavedSnap();
+  if (typeof menuSync == 'function') menuSync();
+  nameAfterChange();
+}
+const NAMEUI = {watch: null, pending: false, pendingName: '', msg: ''};
+function nameCheckLocal(raw) {
+  const w = NAMEUI.watch; if (!w) return;
+  const s = nameState(), cur = limitText(ME.name, NAME_MAX);
+  let ok = false, cls = 'bad', msg = '';
+  if (raw.toLowerCase() == cur.toLowerCase()) msg = 'That is already your name.';
+  else if (s.left <= 0) msg = 'That name is available, but ' + (s.first ? 'you have used both changes for today.' : 'you have used your change for today.') + ' Try again tomorrow.';
+  else { ok = true; cls = 'good'; msg = 'That name is available. ' + s.left + (s.left == 1 ? ' change' : ' changes') + ' left today.' }
+  w.checked = raw; w.ok = ok; w.setStat(msg, cls);
+}
+function nameRunCheck() {
+  const w = NAMEUI.watch; if (!w || !w.inp.isConnected) return;
+  const raw = limitText(w.inp.value, NAME_MAX);
+  if (!raw) { w.checked = ''; w.ok = false; w.setStat('Type a name first.', 'bad'); return }
+  if (raw == w.checked) return;
+  clearTimeout(w.timer);
+  if (typeof Net == 'object' && Net.kind == 'online' && ACCT.ready && ME.tok) {
+    const q = ++w.seq; w.checked = raw; w.ok = false; w.setStat('Checking...', ''); w.setStat = w.setStat;
+    acct('namecheck', {name: raw, q});
+  } else nameCheckLocal(raw);
+}
+function nameCheckReply(m) {
+  const w = NAMEUI.watch; if (!w || m.q !== w.seq || !w.inp.isConnected) return;
+  if (m.state) nameSaveState(m.state);
+  w.checked = limitText(w.inp.value, NAME_MAX); w.ok = !!(m.ok && m.avail && m.can);
+  let msg = m.msg || m.err || '', cls = w.ok ? 'good' : 'bad';
+  if (w.ok && m.state) msg = 'That name is available. ' + m.state.left + (m.state.left == 1 ? ' change' : ' changes') + ' left today.';
+  w.setStat(msg, cls);
+  const rule = document.querySelector('.nmflow .nmrule'); if (rule) rule.textContent = nameRuleText(nameState());
+}
+function nameTryNext() {
+  const w = NAMEUI.watch; if (!w || NAMEUI.pending) return false;
+  const raw = limitText(w.inp.value, NAME_MAX);
+  if (!raw) { w.setStat('Type a name first.', 'bad'); w.inp.focus(); return false }
+  if (w.checked != raw || !w.ok) { if (w.checked != raw) nameRunCheck(); return false }
+  const s = nameState(), cur = cleanName(ME.name) || 'Stranger';
+  const text = 'Change your name from “' + cur + '” to “' + raw + '”? ' +
+    (s.first ? (s.left > 1 ? 'This is your first day, so you get two changes today. You have ' + s.left + ' left.' : 'You have 1 name change left today.') : 'You can change your name once a day.') +
+    ' If you say yes, you cannot change it again until tomorrow.';
+  dlgOpen({title: 'Change your name?', text, cls: 'ask', focus: 0,
+    buttons: [['Cancel', 'txt'], ['Yes, change it', 'big', () => { nameSubmit(raw); return true }]]});
+  return false;
+}
+function nameSubmit(raw) {
+  if (typeof Net == 'object' && Net.kind == 'online' && ACCT.ready && ME.tok) {
+    const w = NAMEUI.watch;
+    NAMEUI.pending = true; NAMEUI.pendingName = raw;
+    acct('rename', {name: raw, confirm: 1, q: w ? w.seq : 0});
+    toast('Changing your name...', 2);
+    return;
+  }
+  const s = nameState();
+  if (s.left <= 0) { openNameFlow('You have used your name change for today. Try again tomorrow.'); return }
+  const ns = {day: s.day, n: s.n + 1, max: s.max, left: s.left - 1, first: s.first};
+  nameCommitLocal(raw, ns);
+  toast('Your name is now ' + ME.name + '. ' + ns.left + (ns.left == 1 ? ' change' : ' changes') + ' left today.', 4);
+}
+function nameRenameReply(m) {
+  NAMEUI.pending = false;
+  if (!m.ok) { const msg = m.err || 'That name could not be used.'; if (m.state) nameSaveState(m.state); toast(msg, 4); openNameFlow(msg); return }
+  if (m.me) {
+    nameCommitLocal(m.me.name, m.me.nm || nameState());
+    const left = m.me.nm ? m.me.nm.left : nameState().left;
+    toast('Your name is now ' + m.me.name + '. ' + left + (left == 1 ? ' change' : ' changes') + ' left today.', 4);
+  }
+}
+/* called from the account message handler (95-friends): returns true when it took the message */
+function nameAcct(m) {
+  if (!m || m.from != 'server') return false;
+  if (m.op == 'namecheck') { nameCheckReply(m); return true }
+  if (m.op == 'rename') {
+    if (NAMEUI.pending) nameRenameReply(m);
+    else if (m.ok && m.me) { nameCommitLocal(m.me.name, m.me.nm || nameState()) }
+    return true;
+  }
+  if (m.op == 'save' && m.me) {
+    if (m.me.nm) nameSaveState(m.me.nm);
+    if (m.nameErr) { const msg = m.nameErr; toast(msg, 5); nameCommitLocal(m.me.name, m.me.nm || nameState()); nameAfterChange(); if (typeof accRedraw == 'function') accRedraw() }
+    else if (m.me.name && m.me.name !== ME.name) nameCommitLocal(m.me.name, m.me.nm || nameState());
+    return false;
+  }
+  return false;
+}
+function openNameFlow(msg) {
+  if (!ME.name) { ME.name = randNameLocal(); store.set('name', ME.name) }
+  NAMEUI.msg = msg || '';
+  const s = nameState(), cur = cleanName(ME.name) || 'Stranger';
+  const box = el('div', 'nmflow');
+  const row = el('div', 'nmcur'); row.append(el('span', 'nmlab', 'Your name'), el('b', 'nmnow', cur));
+  const lab = el('label', 'nmlab2', 'New name'); lab.htmlFor = 'nameIn';
+  const inp = el('input', 'nminp'); inp.type = 'text'; inp.id = 'nameIn'; inp.maxLength = NAME_MAX; inp.value = ''; inp.placeholder = 'Type a new name'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.dataset.k = 'nmi'; inp.setAttribute('aria-label', 'New name');
+  const stat = el('p', 'nmstat'); stat.dataset.k = 'nmstat'; stat.setAttribute('role', 'status'); stat.setAttribute('aria-live', 'polite');
+  const rule = el('p', 'nmrule', nameRuleText(s));
+  const note = el('p', 'nmnote2', 'Names are unique. Case, accents and spacing do not make a different name.');
+  box.append(row, lab, inp, stat, rule, note);
+  const setStat = (txt, cls) => { stat.textContent = txt || ''; stat.className = 'nmstat' + (cls ? ' ' + cls : '') };
+  if (NAMEUI.msg) setStat(NAMEUI.msg, 'bad');
+  else setStat(s.left > 0 ? 'Type a new name. It is checked as you type.' : 'You have no name changes left today.', s.left > 0 ? '' : 'bad');
+  const w = {inp, stat, setStat, seq: 0, timer: 0, checked: '', ok: false};
+  NAMEUI.watch = w;
+  inp.oninput = () => {
+    if (Array.from(inp.value).length > NAME_MAX) inp.value = Array.from(inp.value).slice(0, NAME_MAX).join('');
+    w.checked = ''; w.ok = false; clearTimeout(w.timer);
+    setStat('Checking...', ''); w.timer = setTimeout(nameRunCheck, 240);
+  };
+  inp.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); nameTryNext() } };
+  const shown = dlgOpen({title: 'Change your name', text: 'Type the name you would like. You will be asked to say yes before it changes.', body: box, cls: 'ask nmask', focus: inp,
+    buttons: [['Cancel', 'txt'], ['Change name', 'big', nameTryNext]], closed: () => { NAMEUI.watch = null; clearTimeout(w.timer) }});
+  if (!shown) NAMEUI.watch = null;
+}
+/* the Name tab of the character screen */
+function namePanel() {
+  const w = el('div', 'cf namepane'); w.dataset.k = 'name';
+  const cur = el('b', 'nmbig'), note = el('p', 'nmnote');
+  const b = el('button', 'big nmchange', 'Change name'); b.type = 'button'; b.dataset.k = 'nmchange'; b.onclick = () => openNameFlow();
+  w.append(el('span', 'cfl', 'Your name'), cur, note, b);
+  namePanelFill(w);
+  return w;
+}
+function namePanelFill(w) {
+  const cur = w.querySelector('.nmbig'), note = w.querySelector('.nmnote');
+  if (cur) cur.textContent = cleanName(ME.name) || 'Stranger';
+  if (note) note.textContent = nameRuleText(nameState());
+}
+function nameUIUpdate() {
+  const h = $('nm');
+  if (h) { h.textContent = cleanName(ME.name) || 'Your name'; h.setAttribute('aria-label', 'Your name: ' + (cleanName(ME.name) || 'none') + '. Change name') }
+  document.querySelectorAll('.namepane').forEach(namePanelFill);
+}
+/* everyone starts with a random name; the server gives the same kind of name to a new account (and keeps it unique) */
+if (!ME.name) { ME.name = randNameLocal(); store.set('name', ME.name) }
+if (typeof nameUIUpdate == 'function') nameUIUpdate();
 /* ===== Portraits: anyone's look, drawn by the game's own character renderer =====
    A person with that look is posed (standing, at rest) and drawn off screen with the same lit character shader as
    the menu and the woods, under a small studio of lights: a warm lamp from the front left, a cool moon rim from
@@ -41900,10 +42109,9 @@ function profDraw() {
   /* name, and what they are doing */
   const head = el('div', 'pfh');
   head.append(el('p', 'eyebrow', mine ? 'Your profile' : rel == 'fr' ? 'Your friend' : rel == 'in' ? 'Wants to be friends' : 'Player'));
-  if (mine && PROF.edit) head.append(nameEdit());
-  else {
+  {
     const h = el('h3', 'pfn', nm || (mine ? 'No name yet' : 'No name yet'));
-    if (mine) { const e = frBtn('', 'ic1 pfe', () => { PROF.edit = true; profDraw() }, 'pen', 'Change your name'); e.dataset.k = 'name'; h.append(e) }
+    if (mine) { const e = frBtn('', 'ic1 pfe', () => openNameFlow(), 'pen', 'Change your name'); e.dataset.k = 'name'; h.append(e) }
     head.append(h);
   }
   const pw = mine ? (frOnline() ? (G.phase != 'menu' ? 'Online · In the woods' : 'Online') : Net.kind == 'online' ? 'Signing in...' : 'Offline') : prWord(p.pr);
@@ -42062,23 +42270,7 @@ function privBlock(p) {
   r.append(l, s); out.push(r);
   return out;
 }
-/* changing your name right here */
-function nameEdit() {
-  const w = el('div', 'pfne'), i = el('input'); i.type = 'text'; i.maxLength = NAME_MAX; i.value = ME.name || ''; i.placeholder = 'Your name'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', 'Your name'); i.dataset.k = 'nmi';
-  const save = () => {
-    const n = limitText(i.value, NAME_MAX); if (!n) { i.focus(); i.placeholder = 'Type a name first'; return }
-    ME.name = n; saveAll(); if (typeof menuSync == 'function') menuSync();
-    if (LB.host && typeof meFresh == 'function') { meFresh(); pushLobby(); lobbyUI() }
-    PROF.edit = false; if (PROF.p) PROF.p.name = n; profDraw(); toast('Your name is ' + n);
-  };
-  i.oninput = () => { if (Array.from(i.value).length > NAME_MAX) i.value = Array.from(i.value).slice(0, NAME_MAX).join('') };
-  i.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); save() } else if (e.key == 'Escape') { e.preventDefault(); e.stopPropagation(); PROF.edit = false; profDraw() } };
-  const ok = frBtn('Save', 'sm go', save); ok.dataset.k = 'nms';
-  const no = frBtn('Cancel', 'txt', () => { PROF.edit = false; profDraw() }); no.dataset.k = 'nmc';
-  w.append(i, ok, no);
-  setTimeout(() => { if (i.isConnected) { i.focus(); i.select() } }, 20);
-  return w;
-}
+/* changing your name right here uses the shared flow (95a-name): it opens over the profile */
 function stageStop() { if (PROF.ro) { PROF.ro.disconnect(); PROF.ro = null } PROF.stage = null; PROF.stageKey = '' }
 
 /* ---------- profiles from elsewhere: the lobby's people and the results ---------- */

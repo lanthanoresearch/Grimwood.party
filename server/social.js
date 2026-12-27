@@ -42,6 +42,11 @@ const ACH_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 const fold = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const int = (v, lo, hi) => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; };
 const obj = v => v && typeof v == 'object' && !Array.isArray(v) ? v : {};
+/* Player names: one account to a name (any case, accents or spacing), one change a day, two on the first day. */
+const NAME_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss'],
+  NAME_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const dayKey = ms => new Date(ms || Date.now()).toISOString().slice(0, 10);
 const SIGNIN_MS = 10 * 60e3;                            // a sign-in code works for ten minutes, once
 const PLAY_PUSH_GAP = 30 * 60e3;                        // "is playing" at most once per friend per half hour
 const ON_PUSH_GAP = 3 * 3600e3;                         // "is online" at most once per friend every three hours,
@@ -152,7 +157,30 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
   const accOf = ws => ws.acc && ACC.byId[ws.acc] || null;
   const accByTok = tok => { if (typeof tok != 'string' || tok.length > 80) return null; const id = byTok.get(H(tok)); return id && ACC.byId[id] || null; };
   const pvOf = a => ({...PV0, ...a.pv});
-  const meOf = a => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap || null, set: a.set || null, st: a.st, at: a.at || 0, made: a.made,
+  /* who has this name, apart from this account (folded: case, accents and spacing do not make a different name) */
+  const nameOwner = (name, except) => { const k = fold(txt(name, NAME_MAX)); return k ? Object.values(ACC.byId).find(b => b.id !== except && b.name && fold(b.name) === k) || null : null; };
+  /* the daily allowance: 2 on the day the account was made, 1 on every later day */
+  function nameState(a) {
+    const day = dayKey(), madeDay = dayKey(a.made), max = madeDay === day ? 2 : 1;
+    if (!a.nmc || typeof a.nmc != 'object' || a.nmc.day !== day) a.nmc = {day, n: 0};
+    const n = Math.min(max, int(a.nmc.n, 0, max));
+    return {day, n, max, left: max - n, first: madeDay === day ? 1 : 0};
+  }
+  function randomName() {
+    for (let i = 0; i < 80; i++) { const n = pick(NAME_A) + ' ' + pick(NAME_B); if (!nameOwner(n)) return n; }
+    for (let i = 2; i < 999; i++) { const n = (pick(NAME_A) + ' ' + pick(NAME_B) + ' ' + i).slice(0, NAME_MAX); if (!nameOwner(n)) return n; }
+    return ('Guest ' + Math.floor(Math.random() * 9000 + 1000)).slice(0, NAME_MAX);
+  }
+  /* can this account change to this name now? {ok, name, state} or {ok:0, err, code, name, state} */
+  function nameRule(a, raw) {
+    const name = txt(raw, NAME_MAX), state = nameState(a);
+    if (!fold(name)) return {ok: 0, err: 'Type a name first.', code: 'bad', name, state};
+    if (fold(name) === fold(a.name || '')) return {ok: 0, err: 'That is already your name.', code: 'same', name, state};
+    if (state.left <= 0) return {ok: 0, err: state.first ? 'You have used both name changes for today. Try again tomorrow.' : 'You have used your name change for today. Try again tomorrow.', code: 'limit', name, state};
+    if (nameOwner(name, a.id)) return {ok: 0, err: 'That name is taken. Try another.', code: 'taken', name, state};
+    return {ok: 1, name, state};
+  }
+  const meOf = a => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap || null, set: a.set || null, st: a.st, at: a.at || 0, made: a.made, nm: nameState(a),
     devices: Object.keys(a.toks).length, friends: Object.keys(a.fr).length, np: a.np, push: a.subs.length, pv: pvOf(a), ach: Object.keys(a.ach).length, age: ageView(a)});
   /* ---------- age (owner msg 87): chat and voice with strangers are for adults only ----------
      Kept minimal: 'a' (18 or older), or 'm' with the 1st of the month after the one they turn 18 in ('YYYY-MM-01'),
@@ -334,9 +362,10 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
 
   function newAccount(ws, m) {
     const id = 'u' + randomBytes(6).toString('hex'), tok = tokFor(), code = rcFor(), fc = freeFc(), now = Date.now();
-    const a = ACC.byId[id] = {id, fc, name: txt(m.name, NAME_MAX), ap: apIn(m.ap), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
+    let name = txt(m.name, NAME_MAX); if (!fold(name) || nameOwner(name)) name = randomName();
+    const a = ACC.byId[id] = {id, fc, name, ap: apIn(m.ap), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
       rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, subs: [], np: {},
-      dec: {}, blk: {}, pv: {}, ach: {}};
+      dec: {}, blk: {}, pv: {}, ach: {}, nmc: {day: dayKey(now), n: 0}};
     a.st = stOf(null); achAdd(a, m.ach);
     byTok.set(H(tok), id); byFc.set(fc, id); save();
     return {a, tok, code};
@@ -367,7 +396,11 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     // the first thing every page says: here is my token, or make me an account
     if (op == 'hello' || op == 'new') {
       let a = op == 'hello' ? accByTok(m.tok) : null;
-      if (a) { a.toks[H(m.tok)] = Date.now(); bind(ws, a); return reply({ok: 1, me: meOf(a)}); }
+      if (a) {
+        a.toks[H(m.tok)] = Date.now(); bind(ws, a);
+        if (!a.name) { const n = txt(m.name, NAME_MAX); a.name = fold(n) && !nameOwner(n, a.id) ? n : randomName(); save(); }   // old accounts without a name get a random one
+        return reply({ok: 1, me: meOf(a)});
+      }
       if (!allow('new:' + ws.ip, 30, 3600e3)) return reply({err: 'Too many new accounts from here. Try again later.'});
       const n = newAccount(ws, m); bind(ws, n.a);
       return reply({ok: 1, tok: n.tok, code: n.code, me: meOf(n.a), fresh: 1});
@@ -414,17 +447,47 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
       if (r.ok && !r.kept) for (const c of socks.get(a.id) || []) if (c !== ws) send(c, {t: 'acct', from: 'server', op: 'age', ...r});
       return reply(r);
     }
+    if (op == 'namecheck') {   // is this name free, and may I change to it now?
+      if (!allow('nm:' + a.id, 90, 60e3)) return reply({err: 'Too many checks. Wait a moment.', q: m.q});
+      const name = txt(m.name, NAME_MAX), state = nameState(a), key = fold(name), cur = fold(a.name || ''), can = state.left > 0;
+      let code = '', msg = '', avail = 0;
+      if (!key) { code = 'bad'; msg = 'Type a name first.'; }
+      else if (key === cur) { code = 'same'; msg = 'That is already your name.'; }
+      else if (nameOwner(name, a.id)) { code = 'taken'; msg = 'That name is taken. Try another.'; }
+      else { avail = 1; msg = can ? 'That name is available.' : (state.first ? 'That name is available, but you have used both changes for today.' : 'That name is available, but you have used your change for today.'); }
+      return reply({ok: 1, q: m.q, name, avail, can: can ? 1 : 0, code, msg, state, cur: a.name || ''});
+    }
+    if (op == 'rename') {   // a confirmed name change
+      if (!allow('rn:' + a.id, 12, 60e3)) return reply({err: 'Too many tries. Wait a minute.', code: 'flood', q: m.q});
+      if (!m.confirm) return reply({err: 'Please confirm the change first.', code: 'confirm', state: nameState(a), q: m.q});
+      const r = nameRule(a, m.name);
+      if (!r.ok) return reply({err: r.err, code: r.code, state: r.state, name: a.name || '', q: m.q});
+      a.name = r.name; a.nmc = {day: r.state.day, n: r.state.n + 1}; a.at = Date.now(); save();
+      const me = meOf(a);
+      for (const c of socks.get(a.id) || []) if (c !== ws) send(c, {t: 'acct', from: 'server', op: 'rename', me});
+      for (const f of others(a)) tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
+      for (const b of Object.values(ACC.byId)) if (b.rin[a.id] && isOn(b)) tell(b, snapshot(b));
+      return reply({ok: 1, q: m.q, me, changed: 1});
+    }
     if (op == 'save') {
       const old = a.name, oldAp = JSON.stringify(a.ap || null);
-      if (m.name != null) a.name = txt(m.name, NAME_MAX);
+      let nameErr, nameCode;
+      const want = m.name != null ? txt(m.name, NAME_MAX) : '';
+      /* a different name through save follows the same rule as a confirmed rename (and never blocks saving the look) */
+      if (fold(want) && fold(want) !== fold(a.name || '')) {
+        const r = nameRule(a, want);
+        if (r.ok) { a.name = r.name; a.nmc = {day: r.state.day, n: r.state.n + 1}; } else { nameErr = r.err; nameCode = r.code; }
+      }
       const ap = apIn(m.ap), st = clip(m.set, 20000); if (ap) a.ap = ap; if (st) a.set = st;
       achAdd(a, m.ach);
       a.at = +m.at || Date.now(); save();
-      if (m.name != null && m.name !== old || JSON.stringify(a.ap || null) != oldAp) {   // a new name or look: friends, and anyone with a request from us waiting, see it
+      const nameChanged = a.name !== old;
+      if (nameChanged) for (const c of socks.get(a.id) || []) if (c !== ws) send(c, {t: 'acct', from: 'server', op: 'rename', me: meOf(a)});
+      if (nameChanged || JSON.stringify(a.ap || null) != oldAp) {   // a new name or look: friends, and anyone with a request from us waiting, see it
         for (const f of others(a)) tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
         for (const b of Object.values(ACC.byId)) if (b.rin[a.id] && isOn(b)) tell(b, snapshot(b));
       }
-      return;
+      return reply({ok: 1, me: meOf(a), ...(nameErr ? {nameErr, nameCode} : {})});
     }
     if (op == 'stat') {   // a night finished: totals that follow the account (at most one a minute counts)
       const took = statAdd(a, obj(m.d));

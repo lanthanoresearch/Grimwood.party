@@ -255,10 +255,9 @@ function profDraw() {
   /* name, and what they are doing */
   const head = el('div', 'pfh');
   head.append(el('p', 'eyebrow', mine ? 'Your profile' : rel == 'fr' ? 'Your friend' : rel == 'in' ? 'Wants to be friends' : 'Player'));
-  if (mine && PROF.edit) head.append(nameEdit());
-  else {
+  {
     const h = el('h3', 'pfn', nm || (mine ? 'No name yet' : 'No name yet'));
-    if (mine) { const e = frBtn('', 'ic1 pfe', () => { PROF.edit = true; profDraw() }, 'pen', 'Change your name'); e.dataset.k = 'name'; h.append(e) }
+    if (mine) { const e = frBtn('', 'ic1 pfe', () => openNameFlow(), 'pen', 'Change your name'); e.dataset.k = 'name'; h.append(e) }
     head.append(h);
   }
   const pw = mine ? (frOnline() ? (G.phase != 'menu' ? 'Online · In the woods' : 'Online') : Net.kind == 'online' ? 'Signing in...' : 'Offline') : prWord(p.pr);
@@ -417,23 +416,7 @@ function privBlock(p) {
   r.append(l, s); out.push(r);
   return out;
 }
-/* changing your name right here */
-function nameEdit() {
-  const w = el('div', 'pfne'), i = el('input'); i.type = 'text'; i.maxLength = NAME_MAX; i.value = ME.name || ''; i.placeholder = 'Your name'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', 'Your name'); i.dataset.k = 'nmi';
-  const save = () => {
-    const n = limitText(i.value, NAME_MAX); if (!n) { i.focus(); i.placeholder = 'Type a name first'; return }
-    ME.name = n; saveAll(); if (typeof menuSync == 'function') menuSync();
-    if (LB.host && typeof meFresh == 'function') { meFresh(); pushLobby(); lobbyUI() }
-    PROF.edit = false; if (PROF.p) PROF.p.name = n; profDraw(); toast('Your name is ' + n);
-  };
-  i.oninput = () => { if (Array.from(i.value).length > NAME_MAX) i.value = Array.from(i.value).slice(0, NAME_MAX).join('') };
-  i.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); save() } else if (e.key == 'Escape') { e.preventDefault(); e.stopPropagation(); PROF.edit = false; profDraw() } };
-  const ok = frBtn('Save', 'sm go', save); ok.dataset.k = 'nms';
-  const no = frBtn('Cancel', 'txt', () => { PROF.edit = false; profDraw() }); no.dataset.k = 'nmc';
-  w.append(i, ok, no);
-  setTimeout(() => { if (i.isConnected) { i.focus(); i.select() } }, 20);
-  return w;
-}
+/* changing your name right here uses the shared flow (95a-name): it opens over the profile */
 function stageStop() { if (PROF.ro) { PROF.ro.disconnect(); PROF.ro = null } PROF.stage = null; PROF.stageKey = '' }
 
 /* ---------- profiles from elsewhere: the lobby's people and the results ---------- */
