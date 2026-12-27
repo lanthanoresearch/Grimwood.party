@@ -6,6 +6,15 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-27a', date: '2026-12-27', title: 'A sleepy monster, a map you can see, and a calmer lobby', items: [
+    'The monster can start the night asleep on the map. Pick how long it sleeps, from 30 seconds to 3 minutes. It wakes on time, or early if someone walks too close. While it sleeps it has only its normal sight and cannot use its powers.',
+    'Night vision and heat vision start switched off now, for you and for the monster. Turn them on when you want them.',
+    'Pulling out your map now shows your hands holding it, and you can read the sheet day or night.',
+    'When you look at a helmet or goggles you already have, the game says so before you try to pick up another.',
+    'Holding a button to do something now shows a clear bar that fills as you hold. The red X only shows when you slide your thumb up to cancel.',
+    'The character tabs are split into your person, which stays the same, and each loadout. In a lobby the people who joined are the main view, the settings lock, and a settings button opens a read-only panel. Leaving the lobby unlocks them again.',
+    'The countdown uses the same lettering as the rest of the game.'
+  ]},
   {id: '2026-12-26a', date: '2026-12-26', title: 'Loadouts, a lobby, and a better phone', items: [
     'Your person and your gear are separate now. Keep up to four named loadouts, make a new one for winter or for a hunt, and pick which one to wear before the night starts.',
     'Changes on the character screen are yours to try on until you press Save. Leaving with unsaved changes asks first, and replacing your person or loadout asks before it happens.',
