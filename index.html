@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="2e8577747416">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="52d30da9628b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -38479,7 +38479,7 @@ function qbFirstOff() { QB.first = false; const b = QB.btn; if (b && b.classList
    and lie side by side in one small file, so a page of them is there at once and costs a frame nothing. What is worn is
    shown on a grey figure, so that only the thing itself stands out.
    THPIC: what is in the file, in order, row by row. */
-const THPIC = {v: '4fe209', w: 144, h: 108, cols: 8, of: [
+const THPIC = {v: '60c636', w: 144, h: 108, cols: 8, of: [
   'hat0', 'hat1', 'hat2', 'hat3', 'hat4', 'hat5', 'hat6', 'hat7', 'hat8', 'helm',
   'f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'nvg', 'thg', 'sc0', 'sc1',
   'top0', 'top1', 'top2', 'top3', 'ol0', 'ol1', 'ol2', 'ol3', 'ol4', 'ol5', 'ol6', 'ol7',
@@ -41988,7 +41988,7 @@ function portLight(cam, VP, up, mon = 0, turn = v => v) {
   const ls = mon || 1;
   L.forEach(([p, r, c], i) => { LP.set([...turn([p[0] * ls, i ? p[1] * ls : p[1], p[2] * ls]), r * ls], i * 4); LC.set(c.map(v => v * (mon ? ls * ls * .8 : 1)), i * 3); LD.set([0, 0, 0, -2], i * 4) });
   return {uNR: 0, uCam: cam, uSunD: [0, 1, 0], uSunC: [0, 0, 0], uAmU: [.05, .055, .07], uAmD: [.03, .024, .02], uNL: L.length, uLP: LP, uLC: LC, uLD: LD, uTL: -1, uTS: 0,
-    uSM: VP, uTM: VP, uShT: T(SH.sun, 3), uToT: T(SH.tor, 4), uTime: 0, uSunS: 0, ...sbUniforms(false), uMk: T(MASKTEX, 8), uMW: MASK_W, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY), uN: T(TN, 1, gl.TEXTURE_2D_ARRAY), uNo: T(TNoise, 2), uVP: VP, uFl: 1};
+    uSM: VP, uTM: VP, uShT: T(SH.sun, 3), uToT: T(SH.tor, 4), uTime: 0, uSunS: 0, ...sbUniforms(false), uMk: T(MASKTEX, 8), uPap: T(mapTex(), 14), uMW: MASK_W, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY), uN: T(TN, 1, gl.TEXTURE_2D_ARRAY), uNo: T(TNoise, 2), uVP: VP, uFl: 1};
 }
 /* the picture drawn in F, as a 2D canvas (o.into: that one) */
 function portOut(F, W, Hh, o = {}) {

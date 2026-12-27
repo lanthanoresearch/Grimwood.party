@@ -21,11 +21,13 @@ try {
   const cover = await br.newPage().then(pg => pg.evaluate(async ({u, w, h, cols, n}) => {
     const im = new Image(); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
     const g = c.getContext('2d'); g.drawImage(im, 0, 0); const out = [];
-    for (let i = 0; i < n; i++) { const d = g.getImageData((i % cols) * w, Math.floor(i / cols) * h, w, h).data; let k = 0; for (let q = 3; q < d.length; q += 4) if (d[q] > 40) k++; out.push(k) }
+    for (let i = 0; i < n; i++) { const d = g.getImageData((i % cols) * w, Math.floor(i / cols) * h, w, h).data; let k = 0, soft = 0; const tones = new Set(); for (let q = 0; q < d.length; q += 4) { if (d[q + 3] > 40) { k++; tones.add((d[q] >> 3) + ',' + (d[q + 1] >> 3) + ',' + (d[q + 2] >> 3)) } if (d[q + 3] > 5 && d[q + 3] < 250) soft++ } out.push({ink: k, tones: tones.size, soft}) }
     return out;
   }, {u: 'data:image/webp;base64,' + b.toString('base64'), w: T.w, h: T.h, cols: T.cols, n: T.of.length}));
-  const blank = T.of.filter((k, i) => cover[i] < 60); check(!blank.length, 'every picture in the sheet has visible ink' + (blank.length ? ' [blank: ' + blank.join(', ') + ']' : ''));
-  check(['flaregun', 'flare', 'ol8'].every(k => cover[T.of.indexOf(k)] >= 200), 'the flare gun, flares and giant coat pictures are clearly drawn');
+  const blank = T.of.filter((k, i) => cover[i].ink < 60); check(!blank.length, 'every picture in the sheet has visible ink' + (blank.length ? ' [blank: ' + blank.join(', ') + ']' : ''));
+  const three = ['flaregun', 'flare', 'ol8'].map(k => [k, cover[T.of.indexOf(k)]]);
+  check(three.every(([k, c]) => c.ink >= 200), 'the flare gun, flares and giant coat pictures are clearly drawn');
+  check(three.every(([k, c]) => c.tones >= 100 && c.soft >= 100), 'and are shaded 3D renders like the older pictures' + three.map(([k, c]) => ` [${k}: ${c.tones} tones, ${c.soft} soft edges]`).join(''));
 } finally { await br.close() }
 const on = k => F.find(f => f.k == k);
 const has = (k, L) => L.every(x => on(k).C.some(c => c.pic == x));
