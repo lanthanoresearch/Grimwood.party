@@ -15,7 +15,7 @@ if (await p.isVisible('#wY')) await E(`$('wY').click();0`);
 await E(`S.calm=1;menuScene();openCust('body');0`);
 const tabs = await J(`return {labels:[...document.querySelectorAll('#ctabs .ctglabel')].map(e=>e.textContent), p:[...document.querySelectorAll('#ctabs button[data-grp=person]')].map(b=>b.dataset.v), l:[...document.querySelectorAll('#ctabs button[data-grp=loadout]')].map(b=>b.dataset.v), n:$('ctabs').querySelectorAll('button[data-v]').length}`);
 ok(tabs.labels.length == 2 && /^Person/.test(tabs.labels[0]) && /^Loadout — /.test(tabs.labels[1]), 'the tabs have two clear group labels: the person and this loadout', tabs);
-ok(tabs.p.join() == 'body,points,face' && tabs.l.length == 8 && tabs.n == 11, 'face, body and points are under Person; the gear tabs are under the loadout', tabs);
+ok(tabs.p.join() == 'name,body,points,face' && tabs.l.length == 8 && tabs.n == 12, 'name, face, body and points are under Person; the gear tabs are under the loadout', tabs);
 await E(`{$('loBtn').click();const i=$('loName');i.value='Winter';i.dispatchEvent(new Event('input'));$('loClose').click();}0`);
 ok((await E(`document.querySelector('#ctabs .ctglabel[data-grp=loadout]').textContent`)) == 'Loadout — Winter', 'renaming the loadout updates its group label');
 await E(`menuScene();hostGame(0);LB.stage=1;LB.locked=0;lobbyUI();0`);

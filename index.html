@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="10590d4bb132">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="1c21917ebcec">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -84,7 +84,7 @@ body.mapup :is(#pr,#atp,#nah){visibility:hidden}
 /* never taller than the screen: the words and both buttons stay, only the list between them scrolls */
 #how{grid-template-rows:minmax(0,1fr)}#how .card{max-height:100%;grid-template-rows:auto auto minmax(0,1fr) auto}#hwK{min-height:0;overflow-y:auto;overscroll-behavior:contain;--fu:0px;--fd:0px;-webkit-mask-image:linear-gradient(transparent,#000 var(--fu),#000 calc(100% - var(--fd)),transparent);mask-image:linear-gradient(transparent,#000 var(--fu),#000 calc(100% - var(--fd)),transparent)}#hwK.mup{--fu:26px}#hwK.mdn{--fd:26px}#hwK p{grid-column:1/-1;margin:2px 0 0;font-size:var(--fs-s)}@media (min-width:760px) and (max-height:640px){#hwK{grid-template-columns:auto 1fr auto 1fr}}
 #how .card{gap:var(--s3);padding:var(--s5);border-radius:12px;background:linear-gradient(180deg,rgba(23,24,20,.97),rgba(12,14,12,.97));border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.7)}#how .row{justify-content:flex-start;margin-top:var(--s1)}#hwT{color:var(--ink)}#hwG{font-size:var(--fs-m);line-height:1.4}#how .row .big,#how .row .sm{min-height:var(--hit-big)}
-#mst{position:absolute;left:calc(14px + var(--sl));top:calc(20px + var(--st) + clamp(96px,min(19vw,30vh),196px));width:clamp(96px,min(19vw,30vh),196px);font-size:var(--fs-s);line-height:1.35;text-shadow:0 1px 3px #000;display:grid;gap:3px}#mst>div{display:flex;justify-content:space-between}#mst b{font-weight:400}.mb{height:7px;background:rgba(236,229,214,.16)}.mb i{display:block;height:100%;background:#b3261a}.mb.s{height:3px}.mb.s i{background:#d9cfae}#map{position:absolute;left:calc(14px + var(--sl));top:calc(12px + var(--st));width:clamp(96px,min(19vw,30vh),196px);aspect-ratio:1;opacity:.88}
+#pst{position:absolute;left:calc(14px + var(--sl));top:calc(8px + var(--st));width:clamp(108px,min(19vw,30vh),196px);padding:4px 7px;border-radius:6px;background:rgba(10,12,10,.42);border:1px solid rgba(235,228,214,.16);font-size:var(--fs-s);line-height:1.2;text-shadow:0 1px 3px #000;display:grid;gap:2px}#pst>div{display:flex;justify-content:space-between}#pst b{font-weight:400}body.tc #pst{display:none!important}#pst .mb i{background:#c23a28}#pst .mb.s i{background:#d9cfae}#pst.hurt .mb:first-child i{background:#ff5b3d}#mst{position:absolute;left:calc(14px + var(--sl));top:calc(20px + var(--st) + clamp(96px,min(19vw,30vh),196px));width:clamp(96px,min(19vw,30vh),196px);font-size:var(--fs-s);line-height:1.35;text-shadow:0 1px 3px #000;display:grid;gap:3px}#mst>div{display:flex;justify-content:space-between}#mst b{font-weight:400}.mb{height:7px;background:rgba(236,229,214,.16)}.mb i{display:block;height:100%;background:#b3261a}.mb.s{height:3px}.mb.s i{background:#d9cfae}#map{position:absolute;left:calc(14px + var(--sl));top:calc(12px + var(--st));width:clamp(96px,min(19vw,30vh),196px);aspect-ratio:1;opacity:.88}
 #rot{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:12px;background:var(--pan);padding:18px 24px;border-radius:8px;transition:opacity .6s;font-size:var(--fs-m)}#rot svg{width:44px;height:44px;fill:none;stroke:var(--em);stroke-width:1.7;animation:tip 1.8s ease-in-out infinite}@keyframes tip{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
 #touch{position:fixed;inset:0;touch-action:none}#stk{position:absolute;width:112px;height:112px;border-radius:50%;border:1.5px solid rgba(255,255,255,.24);transform:translate(-50%,-50%);pointer-events:none}#stk i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(235,228,214,.3)}#stk.inv{opacity:0}
 .tb{position:absolute;width:66px;height:66px;border-radius:50%;background:rgba(10,12,10,.4);border:1.5px solid rgba(235,228,214,.34);display:grid;place-content:center;touch-action:none;color:#f1ead9;transition:background .12s,border-color .12s}.tb svg{width:44%;height:44%;min-width:24px;min-height:24px;filter:drop-shadow(0 0 3px #000)}.tb.on{background:rgba(232,105,43,.55)}.tb.can{border-color:var(--em2);color:#fff;background:rgba(232,105,43,.5);box-shadow:0 0 18px rgba(232,105,43,.6);opacity:1!important}.tb.off{opacity:.4}
@@ -460,6 +460,39 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 @media(max-aspect-ratio:4/5) and (max-height:700px){.qb[data-way=home] .qbm{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}.qbb{min-height:38px;margin:4px 0 0}.dlg.quick{grid-template-rows:38px minmax(0,1fr) auto;gap:4px 6px}.qbf{min-height:38px}.qbf .big,.qbf .sm{min-height:38px}
  .qbt{height:calc(5*20px);grid-auto-rows:18px}
  .qb[data-way=end] .qbt{height:calc(5*22px)}.qb[data-way=end] .qbt>span{font-size:var(--fs-s)}.qb[data-way=end] .qbm .sm{min-height:36px}}
+/* ===== Your name: shown as a name, changed through a checked, confirmed flow (95a-name) ===== */
+/* the character screen header shows the name; pressing it opens the change flow (never a text box in place) */
+#nm.nmbtn{border:1px solid transparent;background:none;color:var(--ink);text-align:left;padding:0 10px;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;height:46px;font:400 20px/1 var(--serif);flex:1}
+#nm.nmbtn:hover,#nm.nmbtn:focus-visible{border-color:rgba(232,105,43,.55);background:rgba(232,105,43,.08)}
+/* the Name tab */
+.namepane{display:grid;gap:10px;padding:14px 0;align-items:start}
+.namepane .cfl{color:var(--dim);font-size:15px}
+.nmbig{font:400 34px/1.1 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.nmnote{margin:0;font-size:14px;line-height:1.4;color:var(--dim)}
+.nmchange{justify-self:start;min-height:46px;padding:0 20px;font-size:18px}
+/* the dialog: current name, new name, live status, rule */
+.nmflow{display:grid;gap:10px;min-width:0}
+.nmcur{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:rgba(255,248,235,.035)}
+.nmlab,.nmlab2{font:600 11px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.nmnow{font:400 22px/1.2 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.nminp{font:400 20px/1 var(--serif)}
+.nmstat{margin:0;min-height:1.3em;font-size:15px;line-height:1.35;color:var(--dim)}
+.nmstat.good{color:var(--good)}
+.nmstat.bad{color:#ffb4a2}
+.nmrule{margin:0;font-size:14px;line-height:1.4;color:var(--ink);opacity:.9}
+.nmnote2{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
+.dlg.nmask{width:min(480px,100%)}
+@media(max-aspect-ratio:4/5){
+ .nmbig{font-size:28px}
+ .nmchange{justify-self:stretch}
+}
+@media(max-height:500px){
+ .namepane{gap:6px;padding:8px 0}
+ .nmbig{font-size:24px}
+ .nmchange{min-height:40px}
+ .nmflow{gap:6px}
+ .nmcur{padding:6px 10px}
+}
 /* ===== Keys and controllers (97b-nav, 97c-osk, 97d-nav-hints) ===== */
 /* the frame round what has the focus: one element of its own over everything, so nothing cuts it off */
 #navR{position:fixed;z-index:60;pointer-events:none;border:2px solid var(--em2);box-shadow:0 0 0 1.5px rgba(8,5,3,.85),inset 0 0 0 1px rgba(8,5,3,.6),0 0 16px 2px rgba(232,105,43,.5)}#navR.lt{border-color:var(--ink)}/* round an ember button */
@@ -1398,8 +1431,15 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 #adv #sKit>button{font-size:13px;padding-inline:4px}
 #adv #sKit .tn{padding-inline:0;overflow-wrap:anywhere;line-height:1.1}
 #lobby .pld{font-size:11px;opacity:.72;margin-left:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cd{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.35),rgba(0,0,0,.65));font:400 min(30vw,210px)/1 var(--serif);color:#f4efe2;text-shadow:0 4px 24px rgba(0,0,0,.8)}
+/* the five-second start countdown: a small banner at the top, so the lobby stays usable while it counts */
+#cd{position:fixed;z-index:130;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);display:flex;justify-content:center;pointer-events:none;font-family:var(--serif)}
 #cd[hidden]{display:none}
+#cd .cdbox{display:flex;align-items:center;gap:12px;max-width:calc(100vw - 20px);padding:8px 12px 8px 16px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#1b1712,#0d100e);box-shadow:0 14px 40px rgba(0,0,0,.65);pointer-events:auto;color:var(--ink);font-size:15px;line-height:1.2}
+#cd .cdlab{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--em);white-space:nowrap}
+#cdNum{font:400 34px/1 var(--serif);min-width:22px;text-align:center;color:#f4efe2}
+#cdMsg{color:var(--dim);font:400 14px/1.25 var(--sans);max-width:30ch}
+#bCdX{flex:none;min-height:40px;white-space:nowrap}
+@media (max-width:600px){#cd{top:calc(54px + var(--st))}#cdMsg{display:none}#cd .cdbox{gap:8px;padding:6px 10px 6px 12px}}
 
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:820px){
  .lhead{gap:6px;flex-wrap:nowrap}
@@ -1410,23 +1450,46 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 
 @media (min-width:1000px){#adv #sLeg>button{font-size:14px;padding-inline:9px}}
 
-/* ---------- an open lobby: the people are the main thing; the settings are read-only in a pull-up side panel ---------- */
-#setHead{display:none;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-12px;z-index:3;margin:-12px -14px 2px;padding:10px 10px 10px 16px;background:var(--card);border-bottom:1px solid var(--line);color:var(--em);font-size:13px;line-height:1.25}
-#setHead span{flex:1 1 auto;min-width:0}#setHead button{flex:none}
+/* ---------- an open lobby: the people are the main thing; the settings are a read-only summary in a pull-up side panel ---------- */
+#lobbySum{display:none}
+#lobby.inlobby #sideBt #bAdv,#lobby.inlobby #sideBt #bPre{display:none!important}
 #lobby.inlobby .lcols{grid-template-columns:minmax(0,1fr)!important;display:grid}
 #lobby.inlobby .lside{width:min(760px,100%);max-width:760px;margin:0 auto;padding-right:0;margin-right:auto}
 #lobby.inlobby .lside #pbox{padding-right:0;margin-right:0}
 #lobby.inlobby:not(.solo) .tonite{display:none}
-#lobby.inlobby #hostOnly{display:none}
-#lobby.inlobby #setHead{display:flex}
-#lobby.inlobby.showset #hostOnly{display:grid;position:fixed;z-index:70;top:calc(10px + var(--st));right:calc(10px + var(--sr));bottom:calc(10px + var(--sb));left:auto;width:min(580px,calc(100vw - 20px));max-height:none;height:auto;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px 20px;border:1px solid var(--line);border-radius:10px;background:#0d1210;box-shadow:0 18px 60px rgba(0,0,0,.78);pointer-events:auto;-webkit-mask-image:none;mask-image:none}
-#lobby.inlobby.showset #hostOnly>section{opacity:.88}
+#lobby.inlobby #hostOnly{display:none!important}
+#lobbySum #setHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;position:sticky;top:0;z-index:2;padding:14px 14px 10px 18px;background:#171b17;border-bottom:1px solid var(--line);color:var(--em);font-size:13px;line-height:1.25}
+#lobbySum #setHead>div{flex:1 1 auto;min-width:0}
+#lobbySum #setHead .eyebrow{margin:0 0 3px;font:600 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em)}
+#lobbySum #setHead b{display:block;font:400 23px/1.1 var(--serif);color:var(--ink)}
+#lobbySum #setHead button{flex:none}
+#lobbySum .rohint{margin:0;padding:10px 18px 2px;color:var(--dim);font:400 13px/1.3 var(--sans)}
+#lobbySum .sumlist{display:grid;gap:0;padding:4px 18px 10px}
+#lobbySum .sumrow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line2)}
+#lobbySum .sumrow:first-child{border-top:0}
+#lobbySum .sumk{font:600 10.5px/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+#lobbySum .sumv{font:400 16px/1.3 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+#lobbySum .summore{flex:none;margin:0 18px 14px;border-top:1px solid var(--line);padding-top:2px}
+#lobbySum .summore summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;cursor:pointer;list-style:none;font:600 14px/1.2 var(--sans);color:var(--em)}
+#lobbySum .summore summary::-webkit-details-marker{display:none}
+#lobbySum .summore summary svg{width:18px;height:18px;flex:none;transition:transform .2s var(--ease)}
+#lobbySum .summore[open] summary svg{transform:rotate(180deg)}
+#lobbySum .summore .sumlist{padding:0 0 4px}
+#lobby.inlobby.showset #lobbySum{display:flex;flex-direction:column;position:fixed;z-index:70;top:calc(10px + var(--st));right:calc(10px + var(--sr));bottom:auto;left:auto;width:min(520px,calc(100vw - 20px));max-height:calc(100% - 20px - var(--st) - var(--sb));height:auto;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#171b17,#0c100e);box-shadow:0 18px 60px rgba(0,0,0,.78);pointer-events:auto}
 @media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
  #lobby.inlobby .lcols{display:flex;flex-direction:column;overflow:hidden auto}
- #lobby.inlobby.showset #hostOnly{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:min(72dvh,620px)}
+ #lobby.inlobby.showset #lobbySum{left:10px;right:10px;top:auto;bottom:calc(10px + var(--sb));width:auto;max-height:min(76dvh,640px);border-radius:14px}
+ #lobbySum .sumrow{grid-template-columns:104px minmax(0,1fr)}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- #lobby.inlobby.showset #hostOnly{width:min(460px,calc(100vw - 20px));top:8px;bottom:8px;right:8px}
+ #lobby.inlobby.showset #lobbySum{width:min(440px,calc(100vw - 20px));top:calc(8px + var(--st));bottom:calc(8px + var(--sb));max-height:none;right:8px;left:auto}
+ #lobbySum #setHead{padding:10px 12px 8px 16px}
+ #lobbySum .rohint{padding:8px 16px 0}
+ #lobbySum .sumlist{padding:2px 16px 6px}
+ #lobbySum .sumrow{padding:6px 0}
+ #lobbySum .summore{margin:0 16px 10px}
+ #lobby.inlobby #sideBt #bLobbySet>span{font-size:13px!important;line-height:1}
+ #lobby.inlobby #sideBt #bLobbySet>span::before{content:none}
 }
 /* ===== Choices as buttons with pictures (docs/work/setup-tiles.md; owner messages 142 to 145) =====
    For any screen. A row of choices is a .tl with a button[data-v] for each; the chosen one has aria-pressed=true.
@@ -2952,7 +3015,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
   <div class="cpanel">
    <header class="chead">
     <button class="back" id="bCDone" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button>
-    <input type="text" id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off" spellcheck="false">
+    <button type="button" id="nm" class="nmbtn" aria-label="Your name" title="Change your name">Your name</button>
     <button class="ic" id="bMore" aria-label="More: undo, randomize, reset, quick build" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3.2"/></svg></button>
     <div class="cmenu" id="cMore" role="menu" hidden>
      <button role="menuitem" id="bUndo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span>Undo</span></button>
@@ -3028,15 +3091,20 @@ body:has(#pause:not([hidden])) #nah{display:none}
    <p class="dim" id="lnote"></p>
    <!-- the night as it is set up now, in one picture (94g-setup-art) -->
    <div class="tonite" id="tonite"></div>
-   <div id="sideBt"><button class="sm ico advb" id="bLobbySet" aria-haspopup="dialog" aria-controls="hostOnly" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Game settings</span><small>Locked while the lobby is open</small></button></div>
+   <!-- once the lobby is open: a read-only summary of this game's settings (not the editable setup form) -->
+   <aside id="lobbySum" hidden aria-label="Game settings">
+    <div id="setHead"><div><span class="eyebrow">This game</span><b>Settings</b></div><button class="sm" id="bSetX" type="button">Close</button></div>
+    <p class="rohint" id="roHint">Settings are locked while the lobby is open. Leave the lobby to change them.</p>
+    <div id="sumList" class="sumlist"></div>
+    <details id="sumMore" class="summore"><summary><span>Advanced options</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="sumAdv" class="sumlist"></div></details>
+   </aside>
+   <div id="sideBt"><button class="sm ico advb" id="bLobbySet" aria-haspopup="dialog" aria-controls="lobbySum" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Game settings</span><small>See what is set</small></button></div>
    <button class="big" id="bStage" hidden>Create lobby</button>
    <button class="big" id="bGo">Start the night</button>
   </div>
   <!-- the main options; everything else is under Advanced options (#adv) -->
   <div id="hostOnly" class="lopts">
    <!-- every part is a card of its own: its heading says what is chosen in it, and folds it on a phone (94h-setup-parts; owner message 217) -->
-   <div id="setHead"><span>Game settings are locked while the lobby is open. Leave the lobby to change them.</span><button class="sm" id="bSetX" type="button">Close</button></div>
-   <p class="rohint" id="roHint" hidden>The host chooses. You see it as it changes.</p>
    <section class="osec" id="modesec"><h3>Mode</h3>
     <div class="f" id="modeRow"><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Do what it takes</small></button></div></div>
     <!-- what the mode is, and the one choice that belongs to it (94b-modes-ui shows the row that applies) -->
@@ -3081,8 +3149,8 @@ body:has(#pause:not([hidden])) #nah{display:none}
  </div>
 </div></section>
 
-<div id="cd" hidden aria-live="assertive"></div>
-<div id="hud" hidden><canvas id="map" width="392" height="392" hidden></canvas><div id="mst" hidden><div class="mb"><i id="mhp"></i></div><div><span>Life</span><b id="mh"></b></div><div class="mb s"><i id="mlp"></i></div><div><span id="mn"></span></div><div><span id="mt"></span></div></div><div id="msg"></div><div id="pr"><span id="prt"></span><div id="use" hidden><i></i></div></div><div id="tip" hidden></div><div id="rot" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Better with your phone sideways</div></div>
+<div id="cd" hidden role="status" aria-live="assertive"><div class="cdbox"><span class="cdlab">Starting in</span><b id="cdNum"></b><span id="cdMsg">You can still change your loadout.</span><button class="sm" id="bCdX" type="button" hidden>Cancel start</button></div></div>
+<div id="hud" hidden><canvas id="map" width="392" height="392" hidden></canvas><div id="mst" hidden><div class="mb"><i id="mhp"></i></div><div><span>Life</span><b id="mh"></b></div><div class="mb s"><i id="mlp"></i></div><div><span id="mn"></span></div><div><span id="mt"></span></div></div><div id="pst" hidden><div class="mb"><i id="php"></i></div><div><span>Life</span><b id="ph"></b></div><div class="mb s"><i id="pnp"></i></div><div><span id="pc"></span><b id="pt"></b></div></div><div id="msg"></div><div id="pr"><span id="prt"></span><div id="use" hidden><i></i></div></div><div id="tip" hidden></div><div id="rot" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Better with your phone sideways</div></div>
 <div id="touch" hidden><div id="stk" hidden><i></i></div></div><button class="ic" id="pz" hidden aria-label="Menu"></button>
 <button class="skip" id="bSkip" hidden>Skip</button>
 <div id="cap" hidden><p id="capT"></p><p id="capS"></p></div>
@@ -18372,10 +18440,16 @@ function mapWetAt(e, dt) {
 const mapWetLevel = me => { let w = me && me.tool && me.tool.k == 'map' ? me.tool.wet || 0 : 0; if (me) for (const e of G.ents) if (e !== me && !e.mon && mapUp(e) && e.tool && e.tool.k == 'map') w = max(w, e.tool.wet || 0); return w };
 /* the ink runs when the sheet is wet: soft copies dragged down and sideways, and grey damp paper */
 function mapSmear(T, w) {
-  if (!(w > .02)) return; const n = T.width, c = T.getContext('2d'), S = document.createElement('canvas'); S.width = S.height = n; const sc = S.getContext('2d'); try { sc.filter = 'blur(' + (1.5 + 13 * w).toFixed(1) + 'px)' } catch (e) {}
-  sc.drawImage(T, 0, 0); c.save(); c.globalAlpha = .22 + .5 * w; for (let i = 0; i < 6; i++) c.drawImage(S, (i - 2.5) * (2 + 9 * w), (i - 1) * (1 + 5 * w)); c.restore();
-  c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .25 + .45 * w; c.fillStyle = 'rgb(' + round(210 - 60 * w) + ',' + round(204 - 58 * w) + ',' + round(186 - 48 * w) + ')'; c.fillRect(0, 0, n, n); c.restore();
-  c.save(); c.globalAlpha = .12 + .3 * w; c.drawImage(S, 0, 0); c.restore();
+  if (!(w > .02)) return; const n = T.width, c = T.getContext('2d'), a = clamp(w), S = document.createElement('canvas'); S.width = S.height = n; const sc = S.getContext('2d'); try { sc.filter = 'blur(' + (.7 + 2.6 * a).toFixed(1) + 'px)' } catch (e) {}
+  sc.drawImage(T, 0, 0);
+  /* a little ink runs below the wettest lines, but the drawing stays clear */
+  c.save(); c.globalAlpha = .05 + .10 * a; c.drawImage(S, 1 + 3 * a, 2 + 5 * a); c.globalAlpha = .03 + .06 * a; c.drawImage(S, -(1 + 2 * a), 1 + 3 * a); c.restore();
+  /* damp patches (not one flat grey wash): smeared spots where rain hit the sheet, a darker edge where water dried */
+  c.save(); c.globalCompositeOperation = 'multiply';
+  for (let i = 0; i < 7; i++) { const x = hsh(i, 11, 4) * n, y = hsh(i, 17, 9) * n, r = (.12 + .15 * hsh(i, 23, 2)) * n, g = c.createRadialGradient(x, y, r * .15, x, y, r); g.addColorStop(0, 'rgba(205,193,168,' + (.16 + .26 * a * hsh(i, 29, 3)).toFixed(2) + ')'); g.addColorStop(.7, 'rgba(214,203,180,' + (.09 + .14 * a).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r * (1 + .4 * hsh(i, 31, 5)), r, hsh(i, 37, 1) * PI, 0, TAU); c.fill() }
+  c.restore();
+  /* water blurs a few patches only: keeps the ink and the X marks readable at any wetness */
+  c.save(); c.beginPath(); for (let i = 0; i < 5; i++) { const x = hsh(i, 41, 6) * n, y = hsh(i, 43, 8) * n, r = (.10 + .12 * hsh(i, 47, 4)) * n; c.moveTo(x + r, y); c.ellipse(x, y, r * 1.35, r, hsh(i, 53, 7) * PI, 0, TAU) } c.clip(); c.globalAlpha = .16 + .34 * a; c.drawImage(S, 0, 0); c.restore();
 }
 function mapTex() {
   if (MAPT.tex && MAPT.wc == mapKey()) return MAPT.tex;
@@ -27629,7 +27703,7 @@ function hudBoxes() {
   const now = performance.now() / 1000; if (NAH.bx && now - NAH.bt < .5) return NAH.bx; NAH.bt = now; const L = [];
   /* every line and button that has a place of its own there (86c), so a new one is never forgotten (322) */
   if (TOUCH && HUDP.on) for (const [id] of HUDT) { const e = $(id); if (hudSeen(e) && e.style.visibility != 'hidden') { const r = e.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) } }
-  if (document.querySelectorAll) for (const x of document.querySelectorAll('#touch .tb,#touch .tfb,#vB,button.ic,#vT>*,#kitr,#chB,#prt' + (S.stick == 'fixed' ? ',#stk' : ''))) { if (x.hidden || !x.offsetParent && getComputedStyle(x).position != 'fixed') continue; const r = x.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) }
+  if (document.querySelectorAll) for (const x of document.querySelectorAll('#touch .tb,#touch .tfb,#vB,button.ic,#vT>*,#kitr,#chB,#prt,#pst' + (S.stick == 'fixed' ? ',#stk' : ''))) { if (x.hidden || !x.offsetParent && getComputedStyle(x).position != 'fixed') continue; const r = x.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) }
   return NAH.bx = L;
 }
 /* a block of w by h whose bottom edge would have its middle at x, y: the nearest place on the screen where it lies on nothing
@@ -30389,7 +30463,7 @@ function sfx(n,p,v=1,o={}){const c=AU.ctx;if(!c||c.state!='running'||v<=0)return
  else{g.connect(AU.x[kd]);if(AU.rv&&(n=='shot'||n=='roar')){const w=c.createGain();w.gain.value=.5;g.connect(w);w.connect(AU.w[kd])}}
  s.start(t+.002);sfxKeep(s,pn)}
 function audioTick(dt,S_){const c=AU.ctx;if(!c)return;loops();const l=c.listener,p=S_.ear,f=S_.fwd;AU.ear=p;if(l.positionX){l.positionX.value=p[0];l.positionY.value=p[1];l.positionZ.value=p[2];l.forwardX.value=f[0];l.forwardY.value=f[1];l.forwardZ.value=f[2];l.upX.value=0;l.upY.value=1;l.upZ.value=0}else{l.setPosition(...p);l.setOrientation(...f,0,1,0)}
- const T=S_.time,L_=AU.L||{},set=(k,v,r=2)=>{if(L_[k])L_[k].gain.value=damp(L_[k].gain.value,v,r,dt)};/* the weather (31b): the same gusts that move the trees, rain, a roof overhead */const W=wxAt(),b=W.w,gs=clamp(wxGust(p[0],p[2])/1.5),g2=clamp(wxGust(p[0]+35,p[2]-20)/1.5);AU.rf=damp(AU.rf||0,wxUnder(p),3,dt);const ro=AU.rf,dl=SEA.n?.12:1/* bare trees: hardly a rustle, the wind alone */,rn=W.r>.004?pow(W.r,.65)*lerp(1.05,.8+.6*gs,W.s)/* plain rain is soft and even, a storm's comes in lashes */:0,nq=1-wxHush(p);
+ const T=S_.time,L_=AU.L||{},set=(k,v,r=2)=>{if(L_[k])L_[k].gain.value=damp(L_[k].gain.value,v,r,dt)};/* between rounds nothing loops: the wind, rain, fire and drone fade out and stay out until a night starts */if(!S_.live&&typeof G!='undefined'&&G.phase=='menu'){for(const k in L_)set(k,0,.45);AU.st=0;AU.tt=undefined;return}/* the weather (31b): the same gusts that move the trees, rain, a roof overhead */const W=wxAt(),b=W.w,gs=clamp(wxGust(p[0],p[2])/1.5),g2=clamp(wxGust(p[0]+35,p[2]-20)/1.5);AU.rf=damp(AU.rf||0,wxUnder(p),3,dt);const ro=AU.rf,dl=SEA.n?.12:1/* bare trees: hardly a rustle, the wind alone */,rn=W.r>.004?pow(W.r,.65)*lerp(1.05,.8+.6*gs,W.s)/* plain rain is soft and even, a storm's comes in lashes */:0,nq=1-wxHush(p);
  const sg=1+.45*W.s;set('L_wind0',(.015+.375*b+.54*gs)*sg*(1-.45*ro),1.6);set('L_wind1',(.015+.375*b+.52*g2)*sg*(1-.45*ro),1.6);set('howl',W.s*(.15+1.3*gs*gs)*(1-.4*ro),1.8);if(AU.hw&&W.s>.02)AU.hw.frequency.value=damp(AU.hw.frequency.value,300+430*gs,1.4,dt);/* small drops hiss, a storm's big ones drum */for(const k of['L_rain0','L_rain1'])if(L_[k]&&L_[k].src)L_[k].src.playbackRate.value=1.06-.2*W.s;set('L_leaves0',dl*(.055*b+.46*gs)*(1-.6*ro),2.4);set('L_leaves1',dl*(.055*b+.42*g2)*(1-.6*ro),1.7);set('L_rain0',.62*rn*(1-.62*ro),2);set('L_rain1',.58*rn*(1-.62*ro),2);set('L_roof0',.8*rn*ro,2.5);/* thunder comes after its flash, by how far off it is */if(S_.live){const t1=G.t,t0=AU.tt??t1;AU.tt=t1;if(t1>t0&&t1-t0<1)for(const q of WXN.bolts){const a=q.t+q.d/340;if(a>t0&&a<=t1){const at=[p[0]+cos(q.a)*120,p[1]+20,p[2]+sin(q.a)*120],nr=smooth(1500,350,q.d);if(nr>0)sfx('thundc',at,.45+.75*nr);sfx('thunder',at,clamp(1.15-.85*q.d/5200))}}}set('L_fire0',S_.torch*.22,3);set('L_drone0',.05+S_.dread*.42,.6);
  /* the creature breathes, and you hear it before you see it */AU.mb=(AU.mb||0)-dt;if(S_.mons&&AU.mb<=0){AU.mb=2.9+random()*1.6;for(const m of S_.mons){const d=dist(m.pos,p);if(d<26&&!m.mine)sfx(d<20&&random()<.22?'clicks':random()<.15?'sniff':'mbreath',m.pos,m.ai&&m.ai.mode=='prowl'?.55:1)}}
  if(S_.dread>.45&&!(AU.st>T)){AU.st=T+38;sfx('sting',null,1)}AU.wp=(AU.wp??20)-dt;if(AU.wp<=0&&S_.live){AU.wp=lerp(75,16,S_.dread)*(.6+.8*random());const a=AU.b.wph;if(a&&a.length){const s=c.createBufferSource();s.buffer=a[floor(random()*a.length)];s.playbackRate.value=.7+random()*.5;const g=c.createGain();g.gain.value=.05+.13*S_.dread;s.connect(g);g.connect(AU.rv?AU.w.mus:AU.x.mus);g.connect(AU.x.mus);s.start()}}
@@ -31174,19 +31248,19 @@ if(!Array.isArray(_los)||!_los.length||!_person){const sp=splitAp(_bootAp);_los=
 _los=_los.slice(0,4).filter(l=>l&&typeof l=='object').map((l,i)=>({id:String(l.id||('l'+(i+1))),name:String(l.name||('Loadout '+(i+1))).slice(0,14),ic:String(l.ic||'').slice(0,12),ap:(l.ap&&typeof l.ap=='object')?l.ap:{}}));
 if(!_los.length)_los=[{id:'l1',name:'Loadout 1',ap:{}}];
 if(!_los.some(l=>l.id==_cur))_cur=_los[0].id;
-const ME={name:store.get('name',''),ap:joinAp(_person,(_los.find(l=>l.id==_cur)||_los[0]).ap),saved:null,savedSnap:'',savedName:'',savedLo:null,savedCur:'',cur:_cur,person:_person,loadouts:_los,tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0};
+const ME={name:store.get('name',''),ap:joinAp(_person,(_los.find(l=>l.id==_cur)||_los[0]).ap),saved:null,savedSnap:'',savedName:'',savedLo:null,savedCur:'',cur:_cur,person:_person,loadouts:_los,tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0,nm:store.get('nm',null)};
 /* stays the same for one player on every device, so a match can recognise them when they return */
 const myPid=()=>ME.id?'a'+ME.id:'d'+ME.dev;
 /* ME.at: when the name, look or settings last changed here, so a device that was away a while takes the account's newer ones (95-friends) */
 let svT=0;function saveAll(){ME.at=Date.now();store.set('at',ME.at);store.set('set',S);store.set('name',ME.name);const ap=outAp(ME.saved||ME.ap);store.set('ap',ap);store.set('loadouts',ME.savedLo||ME.loadouts);store.set('loadout',ME.savedCur||ME.cur);store.set('person',ME.person);clearTimeout(svT);svT=setTimeout(()=>{if(ME.tok)acct('save',{name:ME.name,ap,set:S,at:ME.at})},900)}
 /* ---- the person and the loadouts: drafts stay in memory until Save (93-customize) ---- */
 ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));
-const snapLook=()=>JSON.stringify({n:ME.name,a:outAp(ME.ap),c:ME.cur,l:ME.loadouts});
+const snapLook=()=>JSON.stringify({a:outAp(ME.ap),c:ME.cur,l:ME.loadouts});   /* (the name changes on its own, never part of a look draft) */
 function syncSavedSnap(){ME.savedSnap=snapLook()}
 syncSavedSnap();
 function lookDirty(){return snapLook()!=ME.savedSnap}
 function lookSave(){const sp=splitAp(ME.ap);ME.person=sp.p;const lo=ME.loadouts.find(l=>l.id==ME.cur);if(lo)lo.ap=sp.l;ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));syncSavedSnap();clearTimeout(svT);saveAll();return true}
-function lookRestore(){const L=JSON.parse(JSON.stringify(ME.savedLo||ME.loadouts));const sp=splitAp(ME.saved||ME.ap);ME.loadouts=L;ME.cur=(L.find(l=>l.id==ME.savedCur)||L[0]).id;ME.person=sp.p;ME.ap=joinAp(sp.p,(L.find(l=>l.id==ME.cur)||L[0]).ap);ME.name=ME.savedName||ME.name;syncSavedSnap()}
+function lookRestore(){const L=JSON.parse(JSON.stringify(ME.savedLo||ME.loadouts));const sp=splitAp(ME.saved||ME.ap);ME.loadouts=L;ME.cur=(L.find(l=>l.id==ME.savedCur)||L[0]).id;ME.person=sp.p;ME.ap=joinAp(sp.p,(L.find(l=>l.id==ME.cur)||L[0]).ap);syncSavedSnap()}
 function lookAdopt(){const sp=splitAp(ME.ap);ME.person=sp.p;const lo=ME.loadouts.find(l=>l.id==ME.cur);if(lo)lo.ap=sp.l;ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));syncSavedSnap()}
 /* the lobby and the join flow use these: one entry per loadout, and pick the one for the next match */
 function myLoadouts(){const sp=splitAp(ME.saved||ME.ap),L=ME.savedLo||ME.loadouts;return L.map(l=>({id:l.id,name:l.name,ic:l.ic||'',ap:joinAp(sp.p,l.ap)}))}
@@ -32407,7 +32481,7 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
  const view=M4.look(cam,add(cam,D),up),proj=M4.persp(hx,hy,CAMN,CAMF);CAMV.fy=damp(CAMV.fy??cam[1],terrainH(cam[0],cam[2]),1.2,dt);
  fenced('creature sight',()=>monSightTick(post,cam,D,LC,dt));/* the creature's sight: 35-heat.js */
  const moving=G.phase!='cut'?fpos:madd(cam,[D[0],0,D[2]],14);fenced('render',endHidden()?()=>{}/* the map covers it all (92e) */:renderScene,{cam,view,proj,right,up,ents,props:props.filter(p=>MS[p.m]),parts:prt,L:{n:near.length,p:LP,c:Lc,d:LD},tLight:tL,focus:[moving[0],terrainH(moving[0],moving[2]),moving[2]],me:foc,fogY:CAMV.fy,time:T0,post,heat:LC,nearR:CAMV.nearR||1.15,see:CAMV.see,l1:G.phase=='res'?enTrees():0,blood:bl,open:op,bend,flick:.9+.1*sin(T0*40),warm:G.warm});G.warm=0;
- /* sound */try{let dread=0,tor=0;if(me&&!me.mon&&alive(me)&&G.phase=='play')for(const m of monsters())if(alive(m)){const d=dist(m.pos,me.pos),v=hypot(m.vel[0],m.vel[2]);dread=max(dread,smooth(34,5,d)*(v>4||d<9?1:.35))}const tf=me&&(me.mon?me.tool:me.lt);if(tf&&tf.lit&&tf.k=='torch')tor=1;for(const r of REGL)if(r.t=='camp'&&campLit(r)){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<24)tor=max(tor,1.6*(1-d/24))}tor=max(tor,mfHear(cam));if(G.phase=='menu')tor=0;audioTick(dt,{ear:me&&me.mon&&alive(me)?add(me.pos,[0,3,0]):cam,fwd:D,time:T0,torch:tor,dread,live:G.phase!='over'&&G.phase!='res',mons:G.phase=='play'?monsters().filter(m=>alive(m)&&m.state!='kill').map(m=>(m.mine=m===me,m)):null})}catch(x){oops('sound',x)}
+ /* sound */try{let dread=0,tor=0;if(me&&!me.mon&&alive(me)&&G.phase=='play')for(const m of monsters())if(alive(m)){const d=dist(m.pos,me.pos),v=hypot(m.vel[0],m.vel[2]);dread=max(dread,smooth(34,5,d)*(v>4||d<9?1:.35))}const tf=me&&(me.mon?me.tool:me.lt);if(tf&&tf.lit&&tf.k=='torch')tor=1;for(const r of REGL)if(r.t=='camp'&&campLit(r)){const d=hypot(r.x-cam[0],r.z-cam[2]);if(d<24)tor=max(tor,1.6*(1-d/24))}tor=max(tor,mfHear(cam));if(G.phase=='menu')tor=0;audioTick(dt,{ear:me&&me.mon&&alive(me)?add(me.pos,[0,3,0]):cam,fwd:D,time:T0,torch:tor,dread,live:G.phase!='menu'&&G.phase!='over'&&G.phase!='res',mons:G.phase=='play'?monsters().filter(m=>alive(m)&&m.state!='kill').map(m=>(m.mine=m===me,m)):null})}catch(x){oops('sound',x)}
  fenced('hud',hud,dt);fenced('spec hud',specHud);fenced('aim dot',aimDot,dt);/* 87-aim-dot.js */fenced('coach',dt=>coach.tick(dt),dt);
  /* fine meshes of worn things for people near the camera, a few ms a frame (14-kit.js) */fenced('kit',kitPump,G.phase=='play'?4:10)}
 /* ===== Changing your mind: calling off a wind-up =====
@@ -32516,7 +32590,7 @@ function cancelHud(dt) {
 /* --- the little HUD there is --- */
 const mapC=$('map').getContext('2d');let mapT=0,prS='';
 let useI='',actI='',stI='';
-let mstS='';function hud(dt){const me=G.me,on=G.phase=='play'&&me&&!G.winner,al=on&&alive(me);/* dead or out of the woods: no buttons to play with, a tap watches someone else */document.body.classList.toggle('gone',!!on&&!al);gearHud(me,al);if(TOUCH&&al&&!me.mon&&(!!me.nvg!=TLAY.nvg||flareBtn()!=TLAY.flr))buildTouch();if(TOUCH)slotHud(al?me:null);/* Back and Belt: 86d */if(TOUCH)grpHud();if(al&&!me.mon&&me.nvg&&G.gogSay!==me.nvg.id){G.gogSay=me.nvg.id;if(!TOUCH)say(bindLbl('gogg')+': goggles off and on',4)}/* the goggles' own button is there while you wear a pair */fenced('hearing',hearHud,me,al);fenced('hit from',hitFromHud,me,al);/* the creature's own (88n) *//* 88-hear-cue */$('map').hidden=$('mst').hidden=!(al&&me.mon);if(al&&me.mon){$('mhp').style.width=clamp(me.life/me.maxLife)*100+'%';/* healing back to full (46c monRegen): the bar glows while it fills */$('mhp').classList.toggle('rg',!!me.regen);const t=max(0,G.len-G.t),q=ceil(me.life)+' / '+me.maxLife,n=hunters().filter(h=>alive(h)&&!h.kst).length,z=G.inf&&modeId()=='classic'?''/* (its clock says how many are still standing) */:n+(n==1?' person left':' people left'),w=modeClock();if(q+z+w!=mstS){mstS=q+z+w;$('mh').textContent=q;$('mn').textContent=z;$('mn').hidden=!z;$('mt').textContent=w}$('mlp').style.width=(me.charge||0)*100+'%'}let s='',ai='drop',pk='act';if(al){const x=me.use||me.act?null:interactAs(me,JALL);if(x)pk=jobAct(JFOR[x.a]||'task');/* the key of the job it is (80b-jobs) */ATP.x=x;const heal=!me.mon&&bleeding(me)&&arms(me)&&(me.belt||me.sleeve||me.tool&&me.tool.k=='tq'||medN(me))&&!/down|held|pinned/.test(me.state);
+let mstS='',pstS='';function hud(dt){const me=G.me,on=G.phase=='play'&&me&&!G.winner,al=on&&alive(me);/* dead or out of the woods: no buttons to play with, a tap watches someone else */document.body.classList.toggle('gone',!!on&&!al);gearHud(me,al);if(TOUCH&&al&&!me.mon&&(!!me.nvg!=TLAY.nvg||flareBtn()!=TLAY.flr))buildTouch();if(TOUCH)slotHud(al?me:null);/* Back and Belt: 86d */if(TOUCH)grpHud();if(al&&!me.mon&&me.nvg&&G.gogSay!==me.nvg.id){G.gogSay=me.nvg.id;if(!TOUCH)say(bindLbl('gogg')+': goggles off and on',4)}/* the goggles' own button is there while you wear a pair */fenced('hearing',hearHud,me,al);fenced('hit from',hitFromHud,me,al);/* the creature's own (88n) *//* 88-hear-cue */$('map').hidden=$('mst').hidden=!(al&&me.mon);const pm=al&&!me.mon;$('pst').hidden=!pm;if(pm){/* a person's own panel: life, wind, what is wrong with them, and the clock */const mx=maxLife(me),hp=clamp(me.life/mx),en=clamp(me.en/enMax(me));$('php').style.width=hp*100+'%';$('pnp').style.width=en*100+'%';$('pst').classList.toggle('hurt',hp<.35);const q=ceil(me.life)+' / '+ceil(mx),cond=bleeding(me)?'Bleeding':me.dz>.5?'Dazed':/down|crawl/.test(me.state||'')?'Down':'',w=modeClock();if(q+cond+w!=pstS){pstS=q+cond+w;$('ph').textContent=q;$('pc').textContent=cond;$('pc').hidden=!cond;$('pt').textContent=w}}if(al&&me.mon){$('mhp').style.width=clamp(me.life/me.maxLife)*100+'%';/* healing back to full (46c monRegen): the bar glows while it fills */$('mhp').classList.toggle('rg',!!me.regen);const t=max(0,G.len-G.t),q=ceil(me.life)+' / '+me.maxLife,n=hunters().filter(h=>alive(h)&&!h.kst).length,z=G.inf&&modeId()=='classic'?''/* (its clock says how many are still standing) */:n+(n==1?' person left':' people left'),w=modeClock();if(q+z+w!=mstS){mstS=q+z+w;$('mh').textContent=q;$('mn').textContent=z;$('mn').hidden=!z;$('mt').textContent=w}$('mlp').style.width=(me.charge||0)*100+'%'}let s='',ai='drop',pk='act';if(al){const x=me.use||me.act?null:interactAs(me,JALL);if(x)pk=jobAct(JFOR[x.a]||'task');/* the key of the job it is (80b-jobs) */ATP.x=x;const heal=!me.mon&&bleeding(me)&&arms(me)&&(me.belt||me.sleeve||me.tool&&me.tool.k=='tq'||medN(me))&&!/down|held|pinned/.test(me.state);
    if(me.ask&&!me.mon)ai='grab';else if(x){/* what is done with a person stands at them (52v) */s=atDo(x)&&!me.mon?'':x.s;ai=x.a=='treat'||x.a=='help'?'aid':/light|kindle|mkfire|feed/.test(x.a)?'flame':'grab'}else if(heal&&!me.use){pk=jobAct('self');s=medN(me)&&!(me.tool&&me.tool.k=='tq')?'Hold to treat your wounds with the first-aid kit':arms(me)<2?'Hold to tie off your wound. One arm makes it slow':'Hold to tie off your wound';ai='aid'}else if(me.use)/* while you hold it, the button keeps the picture it had */ai=/self|treat/.test(me.use.k)?'aid':/light|kindle|mkfire|feed/.test(me.use.k)?'flame':'grab';else if(me.mon&&me.state=='hold'){/* someone in its hands: what it can do with them (46c) */s='#'+jobLbl('slam')+'|Slam them down. '+jobLbl('athrow')+': throw. '+jobLbl('finish')+': finish. '+jobLbl('mrel')+': let go';ai='grab'}else if(me.mon&&me.state=='ok'&&!me.tool&&me.ground&&findTree(me,1.3)){s='Climb';ai='climb';pk=jobAct('climb')}else if(me.mon&&me.state=='ok'&&me.tool){/* a thing in its hands is a club or a missile */s='#'+jobLbl('club')+'|Club with it. Hold '+jobLbl('athrow')+' to aim a throw, let go to throw';ai='drop'}else if(me.mon&&me.state=='tree'){s='#'+bindLbl('jump')+'|Leap where you look';ai='climb'}}else if(on&&(me.out||(me.deadT||0)>2)){const w=specOf();/* who is watched stands alone at the bottom (92d specName): never a name and a key in one line (msg 224) */s=TOUCH?w===me?'~You':'':'#'+bindLbl('specN')+'|'+(w===me?'See the others':'Next person')}
  if(TOUCH&&s[0]!='#'&&s)s=s.replace(/^Hold to /,'Hold: ');if(TOUCH&&s.startsWith('#')&&al)s='';
  if(al&&!S.pick&&!coach.on&&!me.mon)s='';
@@ -32807,7 +32881,7 @@ function hudUnpack() {
 }
 function hudPack(force) {
   if (!TOUCH || !TLAY.L || $('hud').hidden || G.phase != 'play') { if (HUDP.on) hudUnpack(); return }
-  let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + BLT.open + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + ' ';
+  let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + BLT.open + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + $('pst').hidden + ' ';
   /* the row at the top right can fill up while words are already standing there */
   for (const i of ['pz', 'chT', 'vB', 'spP']) s += $(i).offsetWidth + ',';
   for (const [id] of HUDT) { const e = $(id); if (hudSeen(e)) s += '|' + id + e.textContent + (id == 'mobj' || id == 'pr' ? e.querySelectorAll('[hidden]').length : '') }
@@ -32837,7 +32911,7 @@ function hudPack(force) {
     st.visibility = best ? '' : 'hidden'; if (!best) continue;
     const r = best[0]; st.maxWidth = best[1]; st.width = best[2];
     /* these are drawn from their middle (their own CSS) */
-    st.left = (/^(pr|mobj|msg|phP|vT|mwC)$/.test(id) ? r[0] : (r[0] + r[2]) / 2) + 'px'; st.top = r[1] + 'px'; T.push(r);
+    st.left = (/^(pr|mobj|msg|phP|vT|mwC|pst)$/.test(id) ? r[0] : (r[0] + r[2]) / 2) + 'px'; st.top = r[1] + 'px'; T.push(r);
   }
 }
 
@@ -37220,12 +37294,13 @@ const LOOK_FALLBACK = [
 ];
 const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK_FIELDS) && LOOK_FIELDS.length ? LOOK_FIELDS : LOOK_FALLBACK;
 /* the kinds: the name on its button, and in a sentence ("Randomize your hat?") */
-const CTABS = [['body', 'Body', 'body'], ['points', 'Points', 'points'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Clothing', 'shirt and coat'],
+const CTABS = [['name', 'Name', 'name'], ['body', 'Body', 'body'], ['points', 'Points', 'points'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Clothing', 'shirt and coat'],
   ['hands', 'Hands', 'gloves'], ['legs', 'Legs', 'trousers'], ['feet', 'Feet', 'shoes'], ['held', 'In your hands', 'things in hand'], ['belt', 'Belt', 'belt']];
 /* the tabs that edit the person herself, shared by every loadout (80-settings PERSON_KEYS); the rest belong to one loadout */
-const PERSON_TABS = new Set(['body', 'points', 'face']);
-const TAB_CAM = {body: 'body', points: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
+const PERSON_TABS = new Set(['name', 'body', 'points', 'face']);
+const TAB_CAM = {name: 'face', body: 'body', points: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
 const TAB_IC = {
+  name: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="11" r="2"/><path d="M5.500 16.500c.500-1.800 1.500-2.700 3-2.700s2.500.900 3 2.700M13.500 10h5M13.500 13.500h3.500"/>',
   body: '<circle cx="12" cy="4.700" r="2.200"/><path d="M12 8c-2.600 0-4 1-4.400 3L7 15M12 8c2.600 0 4 1 4.400 3l.6 4M9.500 8.700V14L9 21M14.500 8.700V14l.5 7M12 14.500V16"/>',
   /* a row of pips being filled, and a plus */
   points: '<path d="M4 19v-4M9 19v-7M14 19V9.500" stroke-width="2.600"/><path d="M19 4v6M16 7h6M19 19v-4.500" stroke-width="2"/>',
@@ -37254,7 +37329,6 @@ const visible = f => !f.when || f.when(ME.ap);
 function openCust(tab) {
   if (G.phase != 'menu') return;
   audioInit(); ensureCabUI();
-  if (!lookDirty()) { ME.name = ME.savedName || ME.name; } $('nm').value = ME.name;
   if (tab && TAB_CAM[tab]) CUST.tab = tab;
   CUST.last = null;
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
@@ -37400,7 +37474,7 @@ addEventListener('keydown', e => {
 }, true);
 function refreshDraftView() {
   CUST.mine = null; CUST.want = null; CUST.undo = []; CUST.last = null; CUST.page = null;
-  $('nm').value = ME.name; showAp(1); custUI(); statsUI(); updateSaveBtn();
+  showAp(1); custUI(); statsUI(); updateSaveBtn(); if (typeof nameUIUpdate == 'function') nameUIUpdate();
 }
 function draftGate(fn) {
   if (!lookDirty()) { fn(); return }
@@ -37442,15 +37516,13 @@ function deleteLoadout(id) {
 }
 function saveDraft() {
   const l = ME.loadouts.find(x => x.id == ME.cur); if (l && !String(l.name || '').trim()) l.name = 'Loadout';
-  ME.name = limitText(ME.name || '', NAME_MAX);
   if (CUST && CUST.want) store.set('apw', CUST.want);
-  lookSave(); $('nm').value = ME.name; buildLoadouts(); if (!$('cust').hidden) showAp(); toast('Saved');
+  lookSave(); buildLoadouts(); if (!$('cust').hidden) showAp(); toast('Saved');
 }
 function closeCustNow() {
   MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false); loPopClose(); qbFirstOff();
   CUST.last = null; $('cust').hidden = true; showAp();
   $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
-  ME.name = limitText($('nm').value, NAME_MAX); $('nm').value = ME.name; saveAll();
   if (DEV != 'touch') $('bCust').focus();
 }
 function closeCust() {
@@ -37462,18 +37534,15 @@ function closeCust() {
   closeCustNow();
 }
 $('bCust').onclick = () => openCust(); $('bHot').onclick = () => openCust(); $('bCDone').onclick = closeCust;
-$('nm').oninput = () => { const v = $('nm').value, l = limitText(v, NAME_MAX); if (Array.from(v).length > NAME_MAX) $('nm').value = Array.from(v).slice(0, NAME_MAX).join(''); ME.name = l; updateSaveBtn() };
-$('nm').onblur = () => { $('nm').value = ME.name };
-$('nm').onkeydown = e => { if (e.key == 'Enter') $('nm').blur() };
-$('nm').onfocus = () => { MENU.view = 'face' };
+$('nm').onclick = () => { MENU.view = 'face'; openNameFlow() };
 
 /* called when the look changes from outside (account login, settings closed) */
 function menuSync() {
   if (!lookDirty()) lookAdopt();
   wantFeats();   // a look from outside: its own feats, not the ones chosen for the last one
-  if ($('nm').value != ME.name && document.activeElement != $('nm')) $('nm').value = ME.name;
   CUST.last = null; showAp(1);
-  if (!$('cust').hidden) { $('nm').value = ME.name; custUI(); statsUI() }
+  if (typeof nameUIUpdate == 'function') nameUIUpdate();
+  if (!$('cust').hidden) { custUI(); statsUI() }
   if ($('bCSave')) { buildLoadouts(); updateSaveBtn() }
   qbSync();
 }
@@ -37557,12 +37626,13 @@ function custUndo() {
   showAp();
   $('bUndo').disabled = !CUST.undo.length; custUI(); statsUI();
 }
-const tabKeys = t => t == 'points' ? FEATK : fieldsOf(t).flatMap(f => f.also ? [f.k, f.also[0]] : [f.k]);
+const tabKeys = t => t == 'name' ? ['name'] : t == 'points' ? FEATK : fieldsOf(t).flatMap(f => f.also ? [f.k, f.also[0]] : [f.k]);
 /* Undo, Randomize and Reset live in a small menu behind the ⋮ button, and Randomize and Reset ask first */
 const bodyTab = () => CUST.tab == 'body';
 const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', '', 'look'])[2];
-function custReset() { const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
+function custReset() { if (CUST.tab == 'name') return; const o = {...ME.ap}; for (const k of tabKeys(CUST.tab)) o[k] = AP0[k]; CUST.pushT = 0; setAp(o); custUI() }
 function custRand() {
+  if (CUST.tab == 'name') return;
   const r = randAp(random, 1), o = {...ME.ap}, B = randBody(random, 1, ME.ap.sx);
   if (bodyTab()) for (const k of ['h', 'b', 'wi']) o[k] = B[k];   // the looks stay
   else if (CUST.tab == 'points') { for (const k of FEATK) o[k] = 0; for (let n = ptsOf(o); n > 0;) { const k = FEATK[floor(random() * 6)]; if (o[k] < 5) { o[k]++; n-- } } }
@@ -37585,6 +37655,7 @@ function custMore(v) {
 /* "Randomize your look?" with Cancel and Randomize; nothing changes until you say so, and Undo brings it back */
 function custAsk(k) {
   custMore(false);
+  if (CUST.tab == 'name') { openNameFlow(); return }
   const t = tabName();
   const Q = {
     rand: bodyTab() ? ['Randomize your body?', 'This replaces your saved height, build and wits with new ones. Your looks, clothes and points stay. You can undo it. Nothing is saved until you press Save.', 'Randomize', custRand] : ['Randomize your ' + t + '?', 'This replaces everything under ' + t + ' in this loadout with a new random pick. You can undo it. Nothing is saved until you press Save.', 'Randomize', custRand],
@@ -37629,9 +37700,12 @@ function custUI() {
   tb.style.setProperty('--k', total);
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
-  if (bodyTab() || CUST.tab == 'points') d.append(ptsBar());
-  if (CUST.tab == 'points') featsUI(d);
-  for (const f of fieldsOf(CUST.tab)) d.append(f.type == 'gear' ? gearField(f) : f.type == 'pref' ? prefField(f) : fieldUI(f));
+  if (CUST.tab == 'name') d.append(namePanel());
+  else {
+    if (bodyTab() || CUST.tab == 'points') d.append(ptsBar());
+    if (CUST.tab == 'points') featsUI(d);
+    for (const f of fieldsOf(CUST.tab)) d.append(f.type == 'gear' ? gearField(f) : f.type == 'pref' ? prefField(f) : fieldUI(f));
+  }
   CUST.page = CUST.tab;
   custValues(); custMoreBelow();
 }
@@ -37642,6 +37716,7 @@ function custGo(v) {
 }
 function custHead() {
   $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
+  const nmt = CUST.tab == 'name'; $('bRand').disabled = nmt; $('bReset').disabled = nmt;
   $('bUndo').disabled = !CUST.undo.length; updateSaveBtn();
 }
 /* more below: the list fades at its foot until you reach its end (nothing changes its place, and only while it scrolls) */
@@ -38753,6 +38828,49 @@ function monWill(p) {
   if (c.who == 'pick') return LB.host ? SET.pick.includes(p.pid || p.id) : (c.pickIds || []).includes(p.id);
   return false;
 }
+/* a read-only summary of the game's settings for the open lobby: what is set, in plain rows, not the editable setup form.
+   Advanced options sit under one fold, so there is a single way in (Game settings) and no second copy of the setup screen. */
+function sumRows(wrap, rows) {
+  wrap.textContent = '';
+  for (const r of rows) {
+    if (!r) continue;
+    const [k, v] = r; if (v == null || v === '') continue;
+    const d = el('div', 'sumrow'); d.append(el('span', 'sumk', k), el('b', 'sumv', v)); wrap.append(d);
+  }
+}
+function lobbySumUI(c, o, max, who, al) {
+  if (!LB.host && !LB.cfg) return;
+  const up = s => s.replace(/^./, x => x.toUpperCase());
+  const val = (id, v) => { const g = $(id), b = g && g.querySelector(`button[data-v="${v}"]`); return b ? tileName(b) : '' };
+  const M = MODES[c.mode] || MODES.classic, n = setMon(c), wake = setWake(c), stg = !!(LB.host && LB.stage && !al);
+  if (stg) return;
+  const nm = LB.host ? gameName() : (c.name || (typeof gameTitle == 'function' ? gameTitle(lobMeta()) : 'A night in the woods'));
+  const sea = seaOf(o), mapLine = [val('sMap', o.map ?? 1), val('sSea', sea), val('sWx', o.wx | 0)].filter(Boolean).join(' \u00b7 ');
+  sumRows($('sumList'), [
+    ['Name', nm],
+    ['Mode', [M.n, ownTxt(c)].filter(Boolean).join(' \u00b7 ')],
+    ['Map', mapLine],
+    ['Players', max + (c.fill || al ? ' \u00b7 bots fill empty places' : ' \u00b7 no bots')],
+    ['Monsters', n ? [up(monTxt(n)), (al ? WHO_ALONE : WHO_SAY)[who] || '', wake ? 'wakes ' + wakeTxt(wake) : 'awake at once'].filter(Boolean).join(' \u00b7 ') : 'No monster'],
+    ['Who can join', partSay('gsec', c, o, max, who, al).filter(Boolean).join(' \u00b7 ')],
+  ]);
+  const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
+  const pw = typeof powersIn == 'function' ? powersIn().filter(p => powerOn(p, o)).map(p => p.n).join(', ') : '';
+  const whoC = al ? SET.soloWho : (c.who || 'rand');
+  sumRows($('sumAdv'), [
+    ['How dark', val('sDark', o.dark ?? 1)],
+    ['Buildings and gear', [val('sAll', amtAll(amtUp({...o}))), amtSum(o)].filter(Boolean).join(' \u00b7 ')],
+    ['Bots', val('sComp', o.comp ?? 1)],
+    n ? ['Monster strength', val('sTough', o.tough ?? 1)] : null,
+    n && !(whoC == 'me' && n < 2) ? ['AI monster', val('sHard', o.hard ?? 1)] : null,
+    n ? ['Monster power', pw || 'No power'] : null,
+    ['People start with', val('sKit', startRule(o))],
+    ['Gatling gun', val('sLeg', o.leg ?? 1)],
+    ['Friendly fire', o.ff === false ? 'Off' : 'On'],
+    ['The dead can watch', o.specM === false ? 'Off' : 'On'],
+    ['Things to find', off ? off + ' hidden' : 'All here'],
+  ]);
+}
 function lobbyUI() {
   setupArt();   // (the pictures: 94g-setup-art)
   if (typeof partFold == 'function') partFold();   // keep the fold state in step with this screen size (94h)
@@ -38760,6 +38878,7 @@ function lobbyUI() {
   const inlobby = !al && !stg && (!LB.host || !!LB.locked);
   $('lobby').classList.toggle('inlobby', inlobby); if (!inlobby) $('lobby').classList.remove('showset');
   $('bLobbySet').hidden = !inlobby; $('bLobbySet').setAttribute('aria-expanded', $('lobby').classList.contains('showset') ? 'true' : 'false');
+  $('lobbySum').hidden = !inlobby;
   $('lKind').textContent = stg ? 'Create a game' : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = stg ? 'Set up your game' : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
   $('codeRow').hidden = al || stg; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
@@ -38800,10 +38919,11 @@ function lobbyUI() {
   const ho = $('hostOnly'); ho.classList.toggle('ro', locked); $('advO').classList.toggle('ro', locked);
   document.querySelectorAll('#hostOnly section button:not(.osh),#psec button:not(.osh),#advO section button').forEach(b => b.disabled = locked);
   $('gName').disabled = locked;
-  $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
+  $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; if ($('roHint2')) $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
   $('bPre').hidden = $('bPre').disabled = locked;
-  const lockHint = LB.host ? 'The lobby is open, so settings are locked. Leave the lobby to change them.' : 'The host chooses. You see it as it changes.';
-  $('roHint').textContent = lockHint; $('roHint2').textContent = lockHint;
+  const lockHint = LB.host ? 'Settings are locked while the lobby is open. Leave the lobby to change them.' : 'The host chooses these. They are shown here as they are set.';
+  $('roHint').textContent = lockHint; if ($('roHint2')) $('roHint2').textContent = lockHint;
+  if (inlobby) lobbySumUI(c, o, max, who, al);
   advSum(c, o); toniteUI(c, o, max, who); partsUI(c, o, max, who, al);
   $('bStage').hidden = !stg; $('bStage').disabled = false;
   $('bGo').hidden = !LB.host || stg; $('bGo').disabled = (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
@@ -38946,7 +39066,7 @@ $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
 function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave() };
-$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on && DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) };
+$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } };
 $('bSetX').onclick = () => { $('lobby').classList.remove('showset'); $('bLobbySet').setAttribute('aria-expanded', 'false'); if (DEV != 'touch') $('bLobbySet').focus() };
 
 /* ---------- starting a night ----------
@@ -39003,9 +39123,23 @@ function createLobbyNow() {
   if (DEV != 'touch') $('bGo').focus({preventScroll: true});
 }
 $('bStage').onclick = createLobbyNow;
-function cdShow(n) { const d = $('cd'); if (!d) return; d.hidden = false; d.textContent = n || '' }
-function cdHide() { const d = $('cd'); if (d) { d.hidden = true; d.textContent = '' } }
-/* five seconds: 5, 4, 3, 2, 1 so everyone in the lobby can pick the loadout they want */
+function cdShow(n, host) {
+  const d = $('cd'), num = $('cdNum'), x = $('bCdX'); if (!d) return;
+  d.hidden = false; if (num) num.textContent = n || '';
+  if (x) x.hidden = !(host && LB.host && LB.cd);
+}
+function cdHide() { const d = $('cd'); if (d) { d.hidden = true; const num = $('cdNum'); if (num) num.textContent = ''; const x = $('bCdX'); if (x) x.hidden = true } }
+function cancelCountdown(quiet) {
+  const had = !!LB.cd; if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null }
+  cdHide();
+  if (LB.host) {
+    if (had && !LB.solo && LB.code) Net.send('cd', {n: 0, cancel: 1});
+    if (had) toast('Start cancelled. You can change your setup or start again.');
+    lobbyUI();
+  }
+}
+/* five seconds: 5, 4, 3, 2, 1 so everyone in the lobby can pick the loadout they want. The countdown is a small banner,
+   not a cover: the lobby stays usable, and the host can cancel it before the night begins. */
 function beginCountdown() {
   if (!LB.host || LB.stage || LB.cd) return;
   if (window.__T || !$('cd')) { startNight(); return }
@@ -39016,12 +39150,13 @@ function beginCountdown() {
   const step = () => {
     if (!LB.cd) return;
     if (LB.cd.n <= 0) { LB.cd = null; cdHide(); startNight(); return }
-    cdShow(LB.cd.n);
+    cdShow(LB.cd.n, true);
     if (!LB.solo && LB.code) Net.send('cd', {n: LB.cd.n});
     LB.cd.n--; LB.cd.t = setTimeout(step, 1000);
   };
   step();
 }
+$('bCdX').onclick = () => { if (LB.host && LB.cd) cancelCountdown() };
 function startNight() {
   if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null }
   cdHide();
@@ -39136,8 +39271,8 @@ Object.assign(Net.on, {
   cd(m) {
     if (LB.host || !LB.in || LB.hold || G.phase != 'menu') return;
     if (LB.hostId && m.from != LB.hostId) return;
-    const n = Math.max(0, +m.n || 0); if (!n) { cdHide(); return }
-    cdShow(n); clearTimeout(Net.on.cd.t); Net.on.cd.t = setTimeout(cdHide, 1400);
+    const n = Math.max(0, +m.n || 0); if (!n) { cdHide(); if (m.cancel) toast('The host cancelled the start.'); return }
+    cdShow(n, false); clearTimeout(Net.on.cd.t); Net.on.cd.t = setTimeout(cdHide, 1400);
   },
   bye(m) {
     /* (only without the server, between windows of one browser: with the server the host leaving hands the game on, see mig) */
@@ -40797,6 +40932,7 @@ function meFrom(me) {
   acctSet('id', me.id); acctSet('fc', me.fc || ''); acctSet('st', me.st || null);
   ME.devices = me.devices || 1; ME.push = me.push || 0;
   if (me.pv && typeof me.pv == 'object') ME.pv = me.pv; if (me.made) ME.made = me.made;   // for your profile (95b-profiles)
+  if (me.nm && typeof me.nm == 'object') { ME.nm = me.nm; store.set('nm', ME.nm) }   // name change allowance (95a-name)
 }
 /* the account's name, look and settings, when they are newer than this device's (or after switching accounts) */
 function adopt(me) {
@@ -40823,6 +40959,7 @@ function accsSave() { ACCT.accs = ACCT.accs.filter((a, i, L) => a && a.tok && a.
 const curAcc = () => ({tok: ME.tok, rc: ME.rc, id: ME.id, name: ME.name, fc: ME.fc, st: ME.st});
 Net.on.acct = m => {
   if (m.from != 'server') return;
+  if (typeof nameAcct == 'function' && nameAcct(m)) return;   // name checks, renames and save replies (95a-name)
   if (m.op == 'ach') { if (typeof achFromServer == 'function') achFromServer(m); return }   // achievements (96b-ach)
   /* signed out from another device ("Sign out the others"): this device gets an account of its own again */
   if (m.out) { if (ME.tok) { for (const k of ['tok', 'rc', 'id', 'fc']) acctSet(k, null); ACCT.ready = false; toast('This device was signed out of that account. It has an account of its own again.', 5); acctHello() } return }
@@ -40839,6 +40976,9 @@ Net.on.acct = m => {
   if (op == 'hello' || op == 'me') {
     if (m.tok) { acctSet('tok', m.tok); acctSet('rc', m.code || null) }
     meFrom(m.me); if (!m.fresh) syncData(m.me);
+    /* a new account gets its random name from the server (and a device with an older, taken name gets a free one) */
+    if (m.me && m.me.name && m.me.name !== ME.name && typeof nameCommitLocal == 'function') nameCommitLocal(m.me.name, m.me.nm || nameState());
+    else if (typeof nameUIUpdate == 'function') nameUIUpdate();
     DEV2.in = 0; ACCT.ready = true; frStart(); setTimeout(statFlush, 1500); if (typeof achSync == 'function') setTimeout(achSync, 2500);
   } else if (op == 'login' || op == 'signin') signedIn(m);
   else if (op == 'link') linkShow(m);
@@ -41573,6 +41713,176 @@ function statFlush() {
   acct('stat', {d: x.d, ach: typeof achMine == 'function' ? achMine() : undefined});   // achievements, when the game has them (typeof guard)
 }
 setInterval(statFlush, 15e3);
+/* ===== Your name: a random name to start; one change a day, two on the first day =====
+   The name is shown, never typed in place. Changing it opens this flow: type a new name, it is checked as you type
+   (taken names are refused, also on the server), the rule and how many changes are left are shown, and a clear
+   "Are you sure?" comes before anything changes. The server keeps the same rule and the one-account-one-name rule,
+   so another tab or a modified page cannot get around it. */
+const RAM_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss'],
+  RAM_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge'];
+function randNameLocal() {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  return (pick(RAM_A) + ' ' + pick(RAM_B)).slice(0, NAME_MAX);
+}
+const nmDay = () => new Date().toISOString().slice(0, 10);
+function nmState(s) {
+  const day = nmDay();
+  if (!s || typeof s != 'object' || !s.day) return {day, n: 0, max: 2, left: 2, first: true};
+  let first = !!s.first, max = first ? 2 : 1, n = Math.max(0, Math.min(max, Math.floor(+s.n) || 0));
+  if (s.day !== day) { first = false; max = 1; n = 0 }
+  return {day, n, max, left: max - n, first};
+}
+function nameState() { ME.nm = nmState(ME.nm); return ME.nm }
+function nameSaveState(s) { if (s && typeof s == 'object') { ME.nm = nmState(s); store.set('nm', ME.nm) } }
+function nameRuleText(s) {
+  if (s.first) return s.left > 0 ? 'First day: you can change your name twice today. ' + s.left + (s.left == 1 ? ' change' : ' changes') + ' left today.' : 'You have used both name changes for today. You can change it again tomorrow.';
+  return s.left > 0 ? 'You can change your name once a day. 1 change left today.' : 'You have used your name change for today. You can change it again tomorrow.';
+}
+function nameAfterChange() {
+  nameUIUpdate();
+  if (typeof LB == 'object' && LB.host && typeof meFresh == 'function') { meFresh(); if (typeof pushLobby == 'function') pushLobby(); if (typeof lobbyUI == 'function') lobbyUI() }
+  if (typeof PROF == 'object' && PROF.p && PROF.p.rel == 'me') { PROF.p.name = ME.name; if (typeof profDraw == 'function' && PROF.view == 'prof') profDraw() }
+}
+function nameCommitLocal(name, s) {
+  ME.name = limitText(name, NAME_MAX); ME.savedName = ME.name;
+  if (s) nameSaveState(s); else nameState();
+  store.set('name', ME.name);
+  if (typeof syncSavedSnap == 'function') syncSavedSnap();
+  if (typeof menuSync == 'function') menuSync();
+  nameAfterChange();
+}
+const NAMEUI = {watch: null, pending: false, pendingName: '', msg: ''};
+function nameCheckLocal(raw) {
+  const w = NAMEUI.watch; if (!w) return;
+  const s = nameState(), cur = limitText(ME.name, NAME_MAX);
+  let ok = false, cls = 'bad', msg = '';
+  if (raw.toLowerCase() == cur.toLowerCase()) msg = 'That is already your name.';
+  else if (s.left <= 0) msg = 'That name is available, but ' + (s.first ? 'you have used both changes for today.' : 'you have used your change for today.') + ' Try again tomorrow.';
+  else { ok = true; cls = 'good'; msg = 'That name is available. ' + s.left + (s.left == 1 ? ' change' : ' changes') + ' left today.' }
+  w.checked = raw; w.ok = ok; w.setStat(msg, cls);
+}
+function nameRunCheck() {
+  const w = NAMEUI.watch; if (!w || !w.inp.isConnected) return;
+  const raw = limitText(w.inp.value, NAME_MAX);
+  if (!raw) { w.checked = ''; w.ok = false; w.setStat('Type a name first.', 'bad'); return }
+  if (raw == w.checked) return;
+  clearTimeout(w.timer);
+  if (typeof Net == 'object' && Net.kind == 'online' && ACCT.ready && ME.tok) {
+    const q = ++w.seq; w.checked = raw; w.ok = false; w.setStat('Checking...', ''); w.setStat = w.setStat;
+    acct('namecheck', {name: raw, q});
+  } else nameCheckLocal(raw);
+}
+function nameCheckReply(m) {
+  const w = NAMEUI.watch; if (!w || m.q !== w.seq || !w.inp.isConnected) return;
+  if (m.state) nameSaveState(m.state);
+  w.checked = limitText(w.inp.value, NAME_MAX); w.ok = !!(m.ok && m.avail && m.can);
+  let msg = m.msg || m.err || '', cls = w.ok ? 'good' : 'bad';
+  if (w.ok && m.state) msg = 'That name is available. ' + m.state.left + (m.state.left == 1 ? ' change' : ' changes') + ' left today.';
+  w.setStat(msg, cls);
+  const rule = document.querySelector('.nmflow .nmrule'); if (rule) rule.textContent = nameRuleText(nameState());
+}
+function nameTryNext() {
+  const w = NAMEUI.watch; if (!w || NAMEUI.pending) return false;
+  const raw = limitText(w.inp.value, NAME_MAX);
+  if (!raw) { w.setStat('Type a name first.', 'bad'); w.inp.focus(); return false }
+  if (w.checked != raw || !w.ok) { if (w.checked != raw) nameRunCheck(); return false }
+  const s = nameState(), cur = cleanName(ME.name) || 'Stranger';
+  const text = 'Change your name from “' + cur + '” to “' + raw + '”? ' +
+    (s.first ? (s.left > 1 ? 'This is your first day, so you get two changes today. You have ' + s.left + ' left.' : 'You have 1 name change left today.') : 'You can change your name once a day.') +
+    ' If you say yes, you cannot change it again until tomorrow.';
+  dlgOpen({title: 'Change your name?', text, cls: 'ask', focus: 0,
+    buttons: [['Cancel', 'txt'], ['Yes, change it', 'big', () => { nameSubmit(raw); return true }]]});
+  return false;
+}
+function nameSubmit(raw) {
+  if (typeof Net == 'object' && Net.kind == 'online' && ACCT.ready && ME.tok) {
+    const w = NAMEUI.watch;
+    NAMEUI.pending = true; NAMEUI.pendingName = raw;
+    acct('rename', {name: raw, confirm: 1, q: w ? w.seq : 0});
+    toast('Changing your name...', 2);
+    return;
+  }
+  const s = nameState();
+  if (s.left <= 0) { openNameFlow('You have used your name change for today. Try again tomorrow.'); return }
+  const ns = {day: s.day, n: s.n + 1, max: s.max, left: s.left - 1, first: s.first};
+  nameCommitLocal(raw, ns);
+  toast('Your name is now ' + ME.name + '. ' + ns.left + (ns.left == 1 ? ' change' : ' changes') + ' left today.', 4);
+}
+function nameRenameReply(m) {
+  NAMEUI.pending = false;
+  if (!m.ok) { const msg = m.err || 'That name could not be used.'; if (m.state) nameSaveState(m.state); toast(msg, 4); openNameFlow(msg); return }
+  if (m.me) {
+    nameCommitLocal(m.me.name, m.me.nm || nameState());
+    const left = m.me.nm ? m.me.nm.left : nameState().left;
+    toast('Your name is now ' + m.me.name + '. ' + left + (left == 1 ? ' change' : ' changes') + ' left today.', 4);
+  }
+}
+/* called from the account message handler (95-friends): returns true when it took the message */
+function nameAcct(m) {
+  if (!m || m.from != 'server') return false;
+  if (m.op == 'namecheck') { nameCheckReply(m); return true }
+  if (m.op == 'rename') {
+    if (NAMEUI.pending) nameRenameReply(m);
+    else if (m.ok && m.me) { nameCommitLocal(m.me.name, m.me.nm || nameState()) }
+    return true;
+  }
+  if (m.op == 'save' && m.me) {
+    if (m.me.nm) nameSaveState(m.me.nm);
+    if (m.nameErr) { const msg = m.nameErr; toast(msg, 5); nameCommitLocal(m.me.name, m.me.nm || nameState()); nameAfterChange(); if (typeof accRedraw == 'function') accRedraw() }
+    else if (m.me.name && m.me.name !== ME.name) nameCommitLocal(m.me.name, m.me.nm || nameState());
+    return false;
+  }
+  return false;
+}
+function openNameFlow(msg) {
+  if (!ME.name) { ME.name = randNameLocal(); store.set('name', ME.name) }
+  NAMEUI.msg = msg || '';
+  const s = nameState(), cur = cleanName(ME.name) || 'Stranger';
+  const box = el('div', 'nmflow');
+  const row = el('div', 'nmcur'); row.append(el('span', 'nmlab', 'Your name'), el('b', 'nmnow', cur));
+  const lab = el('label', 'nmlab2', 'New name'); lab.htmlFor = 'nameIn';
+  const inp = el('input', 'nminp'); inp.type = 'text'; inp.id = 'nameIn'; inp.maxLength = NAME_MAX; inp.value = ''; inp.placeholder = 'Type a new name'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.dataset.k = 'nmi'; inp.setAttribute('aria-label', 'New name');
+  const stat = el('p', 'nmstat'); stat.dataset.k = 'nmstat'; stat.setAttribute('role', 'status'); stat.setAttribute('aria-live', 'polite');
+  const rule = el('p', 'nmrule', nameRuleText(s));
+  const note = el('p', 'nmnote2', 'Names are unique. Case, accents and spacing do not make a different name.');
+  box.append(row, lab, inp, stat, rule, note);
+  const setStat = (txt, cls) => { stat.textContent = txt || ''; stat.className = 'nmstat' + (cls ? ' ' + cls : '') };
+  if (NAMEUI.msg) setStat(NAMEUI.msg, 'bad');
+  else setStat(s.left > 0 ? 'Type a new name. It is checked as you type.' : 'You have no name changes left today.', s.left > 0 ? '' : 'bad');
+  const w = {inp, stat, setStat, seq: 0, timer: 0, checked: '', ok: false};
+  NAMEUI.watch = w;
+  inp.oninput = () => {
+    if (Array.from(inp.value).length > NAME_MAX) inp.value = Array.from(inp.value).slice(0, NAME_MAX).join('');
+    w.checked = ''; w.ok = false; clearTimeout(w.timer);
+    setStat('Checking...', ''); w.timer = setTimeout(nameRunCheck, 240);
+  };
+  inp.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); nameTryNext() } };
+  const shown = dlgOpen({title: 'Change your name', text: 'Type the name you would like. You will be asked to say yes before it changes.', body: box, cls: 'ask nmask', focus: inp,
+    buttons: [['Cancel', 'txt'], ['Change name', 'big', nameTryNext]], closed: () => { NAMEUI.watch = null; clearTimeout(w.timer) }});
+  if (!shown) NAMEUI.watch = null;
+}
+/* the Name tab of the character screen */
+function namePanel() {
+  const w = el('div', 'cf namepane'); w.dataset.k = 'name';
+  const cur = el('b', 'nmbig'), note = el('p', 'nmnote');
+  const b = el('button', 'big nmchange', 'Change name'); b.type = 'button'; b.dataset.k = 'nmchange'; b.onclick = () => openNameFlow();
+  w.append(el('span', 'cfl', 'Your name'), cur, note, b);
+  namePanelFill(w);
+  return w;
+}
+function namePanelFill(w) {
+  const cur = w.querySelector('.nmbig'), note = w.querySelector('.nmnote');
+  if (cur) cur.textContent = cleanName(ME.name) || 'Stranger';
+  if (note) note.textContent = nameRuleText(nameState());
+}
+function nameUIUpdate() {
+  const h = $('nm');
+  if (h) { h.textContent = cleanName(ME.name) || 'Your name'; h.setAttribute('aria-label', 'Your name: ' + (cleanName(ME.name) || 'none') + '. Change name') }
+  document.querySelectorAll('.namepane').forEach(namePanelFill);
+}
+/* everyone starts with a random name; the server gives the same kind of name to a new account (and keeps it unique) */
+if (!ME.name) { ME.name = randNameLocal(); store.set('name', ME.name) }
+if (typeof nameUIUpdate == 'function') nameUIUpdate();
 /* ===== Portraits: anyone's look, drawn by the game's own character renderer =====
    A person with that look is posed (standing, at rest) and drawn off screen with the same lit character shader as
    the menu and the woods, under a small studio of lights: a warm lamp from the front left, a cool moon rim from
@@ -42066,10 +42376,9 @@ function profDraw() {
   /* name, and what they are doing */
   const head = el('div', 'pfh');
   head.append(el('p', 'eyebrow', mine ? 'Your profile' : rel == 'fr' ? 'Your friend' : rel == 'in' ? 'Wants to be friends' : 'Player'));
-  if (mine && PROF.edit) head.append(nameEdit());
-  else {
+  {
     const h = el('h3', 'pfn', nm || (mine ? 'No name yet' : 'No name yet'));
-    if (mine) { const e = frBtn('', 'ic1 pfe', () => { PROF.edit = true; profDraw() }, 'pen', 'Change your name'); e.dataset.k = 'name'; h.append(e) }
+    if (mine) { const e = frBtn('', 'ic1 pfe', () => openNameFlow(), 'pen', 'Change your name'); e.dataset.k = 'name'; h.append(e) }
     head.append(h);
   }
   const pw = mine ? (frOnline() ? (G.phase != 'menu' ? 'Online · In the woods' : 'Online') : Net.kind == 'online' ? 'Signing in...' : 'Offline') : prWord(p.pr);
@@ -42228,23 +42537,7 @@ function privBlock(p) {
   r.append(l, s); out.push(r);
   return out;
 }
-/* changing your name right here */
-function nameEdit() {
-  const w = el('div', 'pfne'), i = el('input'); i.type = 'text'; i.maxLength = NAME_MAX; i.value = ME.name || ''; i.placeholder = 'Your name'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', 'Your name'); i.dataset.k = 'nmi';
-  const save = () => {
-    const n = limitText(i.value, NAME_MAX); if (!n) { i.focus(); i.placeholder = 'Type a name first'; return }
-    ME.name = n; saveAll(); if (typeof menuSync == 'function') menuSync();
-    if (LB.host && typeof meFresh == 'function') { meFresh(); pushLobby(); lobbyUI() }
-    PROF.edit = false; if (PROF.p) PROF.p.name = n; profDraw(); toast('Your name is ' + n);
-  };
-  i.oninput = () => { if (Array.from(i.value).length > NAME_MAX) i.value = Array.from(i.value).slice(0, NAME_MAX).join('') };
-  i.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); save() } else if (e.key == 'Escape') { e.preventDefault(); e.stopPropagation(); PROF.edit = false; profDraw() } };
-  const ok = frBtn('Save', 'sm go', save); ok.dataset.k = 'nms';
-  const no = frBtn('Cancel', 'txt', () => { PROF.edit = false; profDraw() }); no.dataset.k = 'nmc';
-  w.append(i, ok, no);
-  setTimeout(() => { if (i.isConnected) { i.focus(); i.select() } }, 20);
-  return w;
-}
+/* changing your name right here uses the shared flow (95a-name): it opens over the profile */
 function stageStop() { if (PROF.ro) { PROF.ro.disconnect(); PROF.ro = null } PROF.stage = null; PROF.stageKey = '' }
 
 /* ---------- profiles from elsewhere: the lobby's people and the results ---------- */
