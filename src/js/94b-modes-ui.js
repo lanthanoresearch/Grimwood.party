@@ -9,7 +9,7 @@
 /* older saves, and anything a page could have stored: only what the lobby offers */
 if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
 SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET);
-if (!WAKES.includes(+SET.wake)) SET.wake = 0;
+if (!WAKE_PICK.includes(+SET.wake)) SET.wake = 0;
 HOLD.mode = 'This game does not let anyone in once a night is on. You will be in for the next one.';
 HOLD.half = 'It is too late to come into this night. You will be in for the next one.';
 WHY.kicked = 'The host removed you from that game.';
@@ -38,9 +38,9 @@ function modesUI(c, al) {
 }
 /* It wakes: only waits up to half of the night's length are there (55b-mode-rules); says so when some are left out */
 function wakeUI(c) {
-  const L = wakesIn(setLen(c) * 60), g = $('sWake');
+  const L = wakeChoices(setLen(c) * 60), g = $('sWake');
   for (const b of g.querySelectorAll('button[data-v]')) b.hidden = !L.includes(+b.dataset.v);
-  $('wakeH').hidden = L.length == WAKES.length; pressed('sWake', setWake(c));
+  $('wakeH').hidden = L.length == WAKE_PICK.length; pressed('sWake', setWake(c));
 }
 $('sMode').onclick = e => {
   const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
@@ -139,7 +139,7 @@ function presetLoad(p) {
   const s = p.s || {}; mixKeep();
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
-  SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKES.includes(+SET.wake)) SET.wake = 0;
+  SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKE_PICK.includes(+SET.wake)) SET.wake = 0;
   SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.pick = [];
   if (LB.solo && SET.who == 'pick') SET.who = 'rand';
   SET.opt = optNow(SET.opt && typeof SET.opt == 'object' ? SET.opt : {}); SET.opt = seaPick(SET.opt, seaOf(SET.opt));

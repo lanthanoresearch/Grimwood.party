@@ -27,11 +27,12 @@ const MODES = {
 const MODE_LIST = ['classic', 'night', 'hunt', 'reach', 'obj'];
 const LENS = [2, 5, 10, 15, 20, 25, 30, 45, 60, 120];   // minutes (only for modes with a length: 55b-mode-rules)
 const WAKES = [0, 30, 60, 120, 180];                       // seconds the monsters sleep at the start
+const WAKE_RAND = -1, WAKE_MIN = 30, WAKE_MAX = 180, WAKE_NEAR = 5;   // random 30 s to 3 min; wakes if a player comes within 5 m (about 16 ft)
 const modeId = s => { s = s || G.setup; return s && MODES[s.mode] ? s.mode : 'classic' };
 const modeOf = s => MODES[modeId(s)];
 const lenTxt = m => !m ? 'No limit' : m < 60 ? m + ' min' : m == 60 ? '1 hour' : m / 60 + ' hours';
-const wakeTxt = s => !s ? 'At once' : s < 60 ? s + ' s later' : s / 60 + ' min later';
-const monAsleep = () => !!(G.setup && G.setup.wake > 0 && G.t < G.setup.wake);
+const wakeTxt = s => s === WAKE_RAND ? '1–3 min later' : !s ? 'At once' : s < 60 ? s + ' s later' : s / 60 + ' min later';
+const monAsleep = () => !!(G.setup && G.setup.wake > 0 && !(G.md && G.md.wk) && G.t < G.setup.wake);
 /* may someone new come into the night that is on? (host; anyone coming back to their own person always may)
    Never into a win that is already made (lateRuleOK, 55b-mode-rules). */
 function modeLateOK() { const M = modeOf(); if (!M.late && !pubEndT()) return false;   // (the public game always takes people in, 55d-public)
@@ -154,6 +155,7 @@ const curStage = () => { const D = G.md, P = G.mp; if (!D || !P) return null; if
 
 /* ---------- the start of a night (every machine, from startMatch) ---------- */
 function modeStart(s) {
+  if (s.wake === WAKE_RAND) s.wake = wakeDelay(s);   // the random wait is made from the seed, the same on every page
   G.inf = !(s.len > 0); if (G.inf) G.len = 1e7;
   G.md = {st: 0, d: [], wt: 0, out: {}, dn: {}, sc: 0, wk: 0, gn: 0};
   G.mp = modePlan(s);
@@ -197,7 +199,12 @@ const openTasks = S => (S.T || []).filter((x, i) => !G.md.d[i]);
 /* ---------- the host, every step of the night ---------- */
 function modeStep(dt) {
   const D = G.md, M = modeOf(); if (!D || G.phase != 'play' || G.winner) return;
-  if (G.setup.wake > 0 && !D.wk && G.t >= G.setup.wake) { D.wk = 1; modeSend({e: 'wake'}); for (const m of monsters()) if (alive(m)) emit('snd', {n: 'roar', p: m.pos, id: m.id}) }
+  if (G.setup.wake > 0 && !D.wk) {
+    let up = G.t >= G.setup.wake;
+    /* it wakes early when a player comes near it (about 10-20 feet) */
+    if (!up) for (const m of monsters()) if (alive(m)) for (const h of hunters()) if (alive(h) && !h.away && !h.left && dist2(h.pos, m.pos) < WAKE_NEAR) { up = true; break }
+    if (up) { D.wk = 1; modeSend({e: 'wake'}); for (const m of monsters()) if (alive(m)) emit('snd', {n: 'roar', p: m.pos, id: m.id}) }
+  }
   if (coldOn()) for (const h of hunters()) if (alive(h)) coldStep(h, dt);
   /* the dead come back (Hunt, the public game), somewhere else: not those who left the game, and someone disconnected
      when they are here again (94c-leave) */
@@ -227,10 +234,10 @@ function modeStep(dt) {
 /* Hunt: every 38-52 s each monster howls, and everyone hears where it is (its place goes on the hunters' HUD and
    is where the AI hunters head). The first howl comes 25-35 s after it wakes. */
 function huntHowls() {
-  const w = G.setup.wake || 0; if (G.t < w) return;
+  if (monAsleep()) return;
   for (const m of monsters()) {
     if (!alive(m)) continue;
-    if (m.hwN == null) { m.hwN = max(w, G.t) + 25 + random() * 10; (G.md.hn ||= {})[m.id] = round(m.hwN) }
+    if (m.hwN == null) { m.hwN = G.t + 25 + random() * 10; (G.md.hn ||= {})[m.id] = round(m.hwN) }
     if (G.t >= m.hwN) { m.hwN = G.t + 38 + random() * 14; (G.md.hn ||= {})[m.id] = round(m.hwN); huntHeard(m, 1) }
   }
 }
