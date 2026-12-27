@@ -274,7 +274,7 @@ function propLay(p) {
 const qLean = (gu, gw) => { const l = hypot(gu, 1, gw), x = -gu / l, y = 1 / l, z = -gw / l, q = [z, 0, -x, 1 + y], n = hypot(...q); return q.map(v => v / n) };
 function buildPropMeshes() {
   for (const k in PT) MS['p_' + k] = PT[k].mesh ? propDeep(k, PT[k].mesh()).build() : MS.wreck;
-  spanMeshes(); natMeshes();
+  spanMeshes(); natMeshes(); Object.assign(MS, mapMeshes());   // (the paper map, folded and open: 36d)
 }
 
 /* --- placement --- */

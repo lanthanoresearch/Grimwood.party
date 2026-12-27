@@ -39,6 +39,9 @@ button:disabled{cursor:default}
 /* the strip scrolls, so it clips: the focus ring is drawn inside the tab */
 .ctabs button:focus-visible{outline-offset:-3px;border-radius:5px}
 .ctabs button[aria-selected=true]{color:var(--ink);border-color:var(--em)}.ctabs button:hover{color:var(--ink)}
+/* the two clear groups of tabs: the person (shared) and the current loadout */
+.ctabs .ctglabel{flex:none;display:flex;align-items:center;padding:9px 10px 4px;font:600 10px/1.2 var(--sans);letter-spacing:.075em;text-transform:uppercase;color:var(--em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctabs .ctglabel:not(:first-child){margin-top:8px;border-top:1px solid var(--line);padding-top:11px}
 .cbody{flex:1;overflow-y:auto;padding:var(--cpt,8px) 18px 18px;display:grid;align-content:start;gap:4px;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y}
 /* more below: the list fades out at the foot of the panel */
 .cpanel::after{content:"";position:absolute;left:var(--fadeL,0px);right:0;bottom:0;height:calc(46px + var(--sb));background:linear-gradient(rgba(6,8,7,0),rgba(6,8,7,.94) 80%);pointer-events:none;opacity:0;transition:opacity .2s}.cpanel.below::after{opacity:1}

@@ -33,7 +33,7 @@ function modesUI(c, al) {
   $('lateWhy').textContent = !M.late ? 'Not in ' + M.n + ': nobody joins once a night is on.' : bots ? 'Off while bots fill the empty places.' : M.lateT || '';
   $('lateWhy').hidden = !$('lateWhy').textContent;
   /* the public game has nothing to set up; saved setups are the host's */
-  $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub;
+  $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub || setLocked();
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';
 }
 /* It wakes: only waits up to half of the night's length are there (55b-mode-rules); says so when some are left out */

@@ -43,6 +43,8 @@ const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK
 /* the kinds: the name on its button, and in a sentence ("Randomize your hat?") */
 const CTABS = [['body', 'Body', 'body'], ['points', 'Points', 'points'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Clothing', 'shirt and coat'],
   ['hands', 'Hands', 'gloves'], ['legs', 'Legs', 'trousers'], ['feet', 'Feet', 'shoes'], ['held', 'In your hands', 'things in hand'], ['belt', 'Belt', 'belt']];
+/* the tabs that edit the person herself, shared by every loadout (80-settings PERSON_KEYS); the rest belong to one loadout */
+const PERSON_TABS = new Set(['body', 'points', 'face']);
 const TAB_CAM = {body: 'body', points: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
 const TAB_IC = {
   body: '<circle cx="12" cy="4.700" r="2.200"/><path d="M12 8c-2.600 0-4 1-4.400 3L7 15M12 8c2.600 0 4 1 4.400 3l.6 4M9.500 8.700V14L9 21M14.500 8.700V14l.5 7M12 14.500V16"/>',
@@ -128,6 +130,7 @@ function buildLoadouts() {
     const l = ME.loadouts.find(x => x.id == ME.cur); if (!l) return;
     l.name = nm.value.slice(0, NAME_MAX);
     const b = bar.querySelector('button[data-lo="' + l.id + '"]'); if (b) b.textContent = l.name || 'Loadout';
+    const gl = document.querySelector('#ctabs .ctglabel[data-grp=loadout]'); if (gl) gl.textContent = 'Loadout — ' + (l.name || 'Loadout');
     updateSaveBtn();
   };
   nm.onchange = () => { const l = ME.loadouts.find(x => x.id == ME.cur); if (l && !l.name.trim()) l.name = 'Loadout'; buildLoadouts(); updateSaveBtn() };
@@ -331,14 +334,21 @@ function custUI() {
   if (CUST.page == CUST.tab && $('cbody').childElementCount) { custHead(); custValues(); return }
   UPD.length = 0;
   const tb = $('ctabs'); tb.textContent = '';
-  for (const [v, n] of CTABS) {
-    if (!tabKeys(v).length) continue;
-    const b = el('button'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TAB_IC[v] + '</svg>'; b.append(el('span', null, n));
-    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v;
-    b.onclick = () => { if (CUST.tab != v) custGo(v) };
-    tb.append(b);
+  const loName = (ME.loadouts.find(l => l.id == ME.cur) || {}).name || 'Loadout';
+  let total = 0;
+  /* the tabs are split in two clear groups: the person (the same in every loadout) and this one loadout */
+  for (const [grp, glabel] of [['person', 'Person — shared'], ['loadout', 'Loadout — ' + loName]]) {
+    let first = true;
+    for (const [v, n] of CTABS) {
+      if (!tabKeys(v).length || (PERSON_TABS.has(v) ? 'person' : 'loadout') != grp) continue;
+      if (first) { const lab = el('div', 'ctglabel', glabel); lab.dataset.grp = grp; lab.setAttribute('aria-hidden', 'true'); tb.append(lab); first = false }
+      const b = el('button'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TAB_IC[v] + '</svg>'; b.append(el('span', null, n));
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v; b.dataset.grp = grp;
+      b.onclick = () => { if (CUST.tab != v) custGo(v) };
+      tb.append(b); total++;
+    }
   }
-  tb.style.setProperty('--k', tb.childElementCount);
+  tb.style.setProperty('--k', total);
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
   if (bodyTab() || CUST.tab == 'points') d.append(ptsBar());

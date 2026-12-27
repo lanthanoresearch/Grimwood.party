@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="52b12097bf1f">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="034d1c6e5d08">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -197,6 +197,9 @@ button:disabled{cursor:default}
 /* the strip scrolls, so it clips: the focus ring is drawn inside the tab */
 .ctabs button:focus-visible{outline-offset:-3px;border-radius:5px}
 .ctabs button[aria-selected=true]{color:var(--ink);border-color:var(--em)}.ctabs button:hover{color:var(--ink)}
+/* the two clear groups of tabs: the person (shared) and the current loadout */
+.ctabs .ctglabel{flex:none;display:flex;align-items:center;padding:9px 10px 4px;font:600 10px/1.2 var(--sans);letter-spacing:.075em;text-transform:uppercase;color:var(--em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctabs .ctglabel:not(:first-child){margin-top:8px;border-top:1px solid var(--line);padding-top:11px}
 .cbody{flex:1;overflow-y:auto;padding:var(--cpt,8px) 18px 18px;display:grid;align-content:start;gap:4px;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y}
 /* more below: the list fades out at the foot of the panel */
 .cpanel::after{content:"";position:absolute;left:var(--fadeL,0px);right:0;bottom:0;height:calc(46px + var(--sb));background:linear-gradient(rgba(6,8,7,0),rgba(6,8,7,.94) 80%);pointer-events:none;opacity:0;transition:opacity .2s}.cpanel.below::after{opacity:1}
@@ -621,6 +624,8 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 .ctabs button{flex:1 1 0;min-height:40px;max-height:60px;display:flex;align-items:center;gap:9px;padding:0 6px 0 11px;margin:0;border:0;border-left:3px solid transparent;font-size:14.5px;line-height:1.1;text-align:left}
 .ctabs svg{flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 .ctabs button[aria-selected=true]{border-color:var(--em);background:rgba(236,229,214,.07)}.ctabs button[aria-selected=true] svg{color:var(--em);opacity:1}
+.ctabs .ctglabel{flex:none;padding:8px 5px 3px 11px;font-size:9.5px;letter-spacing:.05em}
+.ctabs .ctglabel:not(:first-child){margin-top:5px;border-top:1px solid var(--line);padding-top:9px}
 .cbody{grid-column:2;grid-row:3;min-height:0}
 .csub{margin:16px 0 0}
 
@@ -654,8 +659,10 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .cpanel{width:min(440px,52vw);--fadeL:calc(97px + var(--sl))}
  /* two short columns of pictures with a word under each: every kind in sight, each wide enough for a thumb */
- .ctabs{width:96px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);padding:2px 0 4px;overflow:hidden}
- .ctabs button{min-height:0;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:0 1px;border-left:0;border-radius:6px;font-size:10.5px;text-align:center;overflow:hidden}
+ .ctabs{width:96px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(42px,auto);align-content:start;padding:2px 0 4px;overflow:hidden auto}
+ .ctabs .ctglabel{grid-column:1/-1;padding:4px 2px 1px 4px;font-size:8.5px;line-height:1.1;letter-spacing:.02em;white-space:normal}
+ .ctabs .ctglabel:not(:first-child){margin-top:3px;padding-top:5px}
+ .ctabs button{min-height:42px;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:0 1px;border-left:0;border-radius:6px;font-size:10.5px;text-align:center;overflow:hidden}
  .ctabs svg{width:20px;height:20px}.ctabs button span{overflow:hidden;max-height:2.2em}
  .ctabs button[aria-selected=true]{background:rgba(232,105,43,.16);border-color:transparent}
  .cfw{font-size:11.5px}
@@ -675,7 +682,11 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .ctabs{grid-column:1/-1;grid-row:3}
  .cbody{grid-column:1;grid-row:4}
  .chead{border-bottom:0;padding-bottom:6px}
- .ctabs{width:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:0 6px 5px;border-right:0;border-bottom:1px solid var(--line);overflow:hidden}
+ .ctabs{width:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:0 6px 5px;border-right:0;border-bottom:1px solid var(--line);overflow:hidden;align-content:start}
+ .ctabs .ctglabel{grid-row:1;grid-column:span 3;padding:1px 4px 0;font-size:8px;line-height:1.1;letter-spacing:.03em;white-space:nowrap}
+ .ctabs .ctglabel[data-grp=person]{grid-column:1/span 3}
+ .ctabs .ctglabel[data-grp=loadout]{grid-column:4/span 3;padding-left:6px;border-left:1px solid var(--line)}
+ .ctabs .ctglabel:not(:first-child){margin-top:0;padding-top:1px}
  .ctabs button{min-height:42px;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:2px 0;border-left:0;border-radius:7px;font-size:11px;line-height:1;text-align:center;overflow:hidden}
  .ctabs svg{width:21px;height:21px}.ctabs button[aria-selected=true]{background:rgba(232,105,43,.16);border-color:transparent}
  .kc,.kc.wc{min-height:44px;padding:5px 10px}.kc b{font-size:16px}.gear .kitg{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:6px}.kc svg{width:22px;height:22px}.kc{gap:8px}.kc:not(.wc){gap:5px;padding:5px 4px 5px 6px}.kc:not(.wc) b{font-size:14.5px}
@@ -720,6 +731,22 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 @media(max-aspect-ratio:4/5){
  .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.bar{width:24px}
  .gear.cf{gap:5px;padding:6px 0}
+}
+/* sideways phone: compact two-column rail that still shows all tabs and both group labels at once */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .ctabs{width:116px;grid-auto-rows:auto;padding:0 0 2px}
+ .ctabs .ctglabel{padding:2px 3px 0 4px;font-size:8px;line-height:1.1;letter-spacing:.02em;white-space:nowrap}
+ .ctabs .ctglabel:not(:first-child){margin-top:1px;padding-top:3px}
+ .ctabs button{min-height:40px;gap:1px;font-size:9.5px;line-height:1.02}
+ .ctabs svg{width:15px;height:15px}
+ .ctabs button span{max-height:2.1em}
+}
+/* small upright phone: the group labels and the two rows of tabs must leave the list its room */
+@media (max-height:700px) and (max-aspect-ratio:4/5){
+ .ctabs .ctglabel{padding-top:0;font-size:7.5px;line-height:1.05}
+ .ctabs .ctglabel:not(:first-child){padding-top:0}
+ .ctabs button{min-height:33px;gap:1px;font-size:8.5px;line-height:1.02}
+ .ctabs svg{width:14px;height:14px}
 }
 /* ===== Settings =====
    A slim category rail on the left and one list of option rows beside it. Every option is a row of the same height:
@@ -1371,7 +1398,7 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 #adv #sKit>button{font-size:13px;padding-inline:4px}
 #adv #sKit .tn{padding-inline:0;overflow-wrap:anywhere;line-height:1.1}
 #lobby .pld{font-size:11px;opacity:.72;margin-left:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cd{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.35),rgba(0,0,0,.65));font:800 min(30vw,210px)/1 system-ui,sans-serif;color:#f4efe2;text-shadow:0 4px 24px rgba(0,0,0,.8)}
+#cd{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.35),rgba(0,0,0,.65));font:400 min(30vw,210px)/1 var(--serif);color:#f4efe2;text-shadow:0 4px 24px rgba(0,0,0,.8)}
 #cd[hidden]{display:none}
 
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:820px){
@@ -1382,6 +1409,24 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 }
 
 @media (min-width:1000px){#adv #sLeg>button{font-size:14px;padding-inline:9px}}
+
+/* ---------- an open lobby: the people are the main thing; the settings are read-only in a pull-up side panel ---------- */
+#setHead{display:none;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-12px;z-index:3;margin:-12px -14px 2px;padding:10px 10px 10px 16px;background:var(--card);border-bottom:1px solid var(--line);color:var(--em);font-size:13px;line-height:1.25}
+#setHead span{flex:1 1 auto;min-width:0}#setHead button{flex:none}
+#lobby.inlobby .lcols{grid-template-columns:minmax(0,1fr)!important;display:grid}
+#lobby.inlobby .lside{width:min(760px,100%);max-width:760px;margin:0 auto;padding-right:0;margin-right:auto}
+#lobby.inlobby:not(.solo) .tonite{display:none}
+#lobby.inlobby #hostOnly{display:none}
+#lobby.inlobby #setHead{display:flex}
+#lobby.inlobby.showset #hostOnly{display:grid;position:fixed;z-index:70;top:calc(10px + var(--st));right:calc(10px + var(--sr));bottom:calc(10px + var(--sb));left:auto;width:min(580px,calc(100vw - 20px));max-height:none;height:auto;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px 20px;border:1px solid var(--line);border-radius:10px;background:#0d1210;box-shadow:0 18px 60px rgba(0,0,0,.78);pointer-events:auto;-webkit-mask-image:none;mask-image:none}
+#lobby.inlobby.showset #hostOnly>section{opacity:.88}
+@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
+ #lobby.inlobby .lcols{display:flex;flex-direction:column;overflow:hidden auto}
+ #lobby.inlobby.showset #hostOnly{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:min(72dvh,620px)}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #lobby.inlobby.showset #hostOnly{width:min(460px,calc(100vw - 20px));top:8px;bottom:8px;right:8px}
+}
 /* ===== Choices as buttons with pictures (docs/work/setup-tiles.md; owner messages 142 to 145) =====
    For any screen. A row of choices is a .tl with a button[data-v] for each; the chosen one has aria-pressed=true.
      .tl.sym   a symbol over one or two words            .tl.pic   a small drawn scene with its name under it
@@ -2915,13 +2960,14 @@ body:has(#pause:not([hidden])) #nah{display:none}
    <p class="dim" id="lnote"></p>
    <!-- the night as it is set up now, in one picture (94g-setup-art) -->
    <div class="tonite" id="tonite"></div>
-   <div id="sideBt"></div>
+   <div id="sideBt"><button class="sm ico advb" id="bLobbySet" aria-haspopup="dialog" aria-controls="hostOnly" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Game settings</span><small>Locked while the lobby is open</small></button></div>
    <button class="big" id="bStage" hidden>Create lobby</button>
    <button class="big" id="bGo">Start the night</button>
   </div>
   <!-- the main options; everything else is under Advanced options (#adv) -->
   <div id="hostOnly" class="lopts">
    <!-- every part is a card of its own: its heading says what is chosen in it, and folds it on a phone (94h-setup-parts; owner message 217) -->
+   <div id="setHead"><span>Game settings are locked while the lobby is open. Leave the lobby to change them.</span><button class="sm" id="bSetX" type="button">Close</button></div>
    <p class="rohint" id="roHint" hidden>The host chooses. You see it as it changes.</p>
    <section class="osec" id="modesec"><h3>Mode</h3>
     <div class="f" id="modeRow"><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Do what it takes</small></button></div></div>
@@ -11802,7 +11848,7 @@ function propLay(p) {
 const qLean = (gu, gw) => { const l = hypot(gu, 1, gw), x = -gu / l, y = 1 / l, z = -gw / l, q = [z, 0, -x, 1 + y], n = hypot(...q); return q.map(v => v / n) };
 function buildPropMeshes() {
   for (const k in PT) MS['p_' + k] = PT[k].mesh ? propDeep(k, PT[k].mesh()).build() : MS.wreck;
-  spanMeshes(); natMeshes();
+  spanMeshes(); natMeshes(); Object.assign(MS, mapMeshes());   // (the paper map, folded and open: 36d)
 }
 
 /* --- placement --- */
@@ -37108,6 +37154,8 @@ const lookFields = () => typeof LOOK_FIELDS != 'undefined' && Array.isArray(LOOK
 /* the kinds: the name on its button, and in a sentence ("Randomize your hat?") */
 const CTABS = [['body', 'Body', 'body'], ['points', 'Points', 'points'], ['face', 'Face and hair', 'face and hair'], ['head', 'Head', 'head'], ['mask', 'Mask', 'mask and goggles'], ['top', 'Clothing', 'shirt and coat'],
   ['hands', 'Hands', 'gloves'], ['legs', 'Legs', 'trousers'], ['feet', 'Feet', 'shoes'], ['held', 'In your hands', 'things in hand'], ['belt', 'Belt', 'belt']];
+/* the tabs that edit the person herself, shared by every loadout (80-settings PERSON_KEYS); the rest belong to one loadout */
+const PERSON_TABS = new Set(['body', 'points', 'face']);
 const TAB_CAM = {body: 'body', points: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
 const TAB_IC = {
   body: '<circle cx="12" cy="4.700" r="2.200"/><path d="M12 8c-2.600 0-4 1-4.400 3L7 15M12 8c2.600 0 4 1 4.400 3l.6 4M9.500 8.700V14L9 21M14.500 8.700V14l.5 7M12 14.500V16"/>',
@@ -37193,6 +37241,7 @@ function buildLoadouts() {
     const l = ME.loadouts.find(x => x.id == ME.cur); if (!l) return;
     l.name = nm.value.slice(0, NAME_MAX);
     const b = bar.querySelector('button[data-lo="' + l.id + '"]'); if (b) b.textContent = l.name || 'Loadout';
+    const gl = document.querySelector('#ctabs .ctglabel[data-grp=loadout]'); if (gl) gl.textContent = 'Loadout — ' + (l.name || 'Loadout');
     updateSaveBtn();
   };
   nm.onchange = () => { const l = ME.loadouts.find(x => x.id == ME.cur); if (l && !l.name.trim()) l.name = 'Loadout'; buildLoadouts(); updateSaveBtn() };
@@ -37396,14 +37445,21 @@ function custUI() {
   if (CUST.page == CUST.tab && $('cbody').childElementCount) { custHead(); custValues(); return }
   UPD.length = 0;
   const tb = $('ctabs'); tb.textContent = '';
-  for (const [v, n] of CTABS) {
-    if (!tabKeys(v).length) continue;
-    const b = el('button'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TAB_IC[v] + '</svg>'; b.append(el('span', null, n));
-    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v;
-    b.onclick = () => { if (CUST.tab != v) custGo(v) };
-    tb.append(b);
+  const loName = (ME.loadouts.find(l => l.id == ME.cur) || {}).name || 'Loadout';
+  let total = 0;
+  /* the tabs are split in two clear groups: the person (the same in every loadout) and this one loadout */
+  for (const [grp, glabel] of [['person', 'Person — shared'], ['loadout', 'Loadout — ' + loName]]) {
+    let first = true;
+    for (const [v, n] of CTABS) {
+      if (!tabKeys(v).length || (PERSON_TABS.has(v) ? 'person' : 'loadout') != grp) continue;
+      if (first) { const lab = el('div', 'ctglabel', glabel); lab.dataset.grp = grp; lab.setAttribute('aria-hidden', 'true'); tb.append(lab); first = false }
+      const b = el('button'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TAB_IC[v] + '</svg>'; b.append(el('span', null, n));
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v; b.dataset.grp = grp;
+      b.onclick = () => { if (CUST.tab != v) custGo(v) };
+      tb.append(b); total++;
+    }
   }
-  tb.style.setProperty('--k', tb.childElementCount);
+  tb.style.setProperty('--k', total);
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
   if (bodyTab() || CUST.tab == 'points') d.append(ptsBar());
@@ -38282,6 +38338,10 @@ const SET = (() => {
   delete s.ppl; return s;
 })();
 const LB = {host: false, code: '', players: [], key: ''};
+/* once the lobby is open (Create lobby was pressed, or we host a game handed over to us), its settings are fixed:
+   the people are the main thing, and the settings can be looked at read-only but changed only after leaving. */
+const lobbyLocked = () => !LB.solo && !!LB.host && !!LB.locked;
+const setLocked = () => !LB.host || (!LB.solo && !!LB.locked);
 const CAP = () => clamp(SET.max, 2, GAME_MAX);              // people in one game, monsters included: the Players option
 /* the real players a game lets in: an AI monster takes one of the places (Who is the monster: AI) */
 const ROOM = () => max(1, CAP() - (SET.who == 'ai' ? setMon(SET) : 0));
@@ -38324,7 +38384,7 @@ function setTake(code) {
   const h = store.get('hostset', null); if (!h || h.code != code || !h.s || typeof h.s != 'object') return;
   setKeep(); Object.assign(SET, h.s); if (h.pub) { LB.pub = 1; LB.pn = +h.pn || 0 }
 }
-const svL = () => { saveSet(); pushLobby(); lobbyUI() };
+const svL = () => { if (setLocked()) { lobbyUI(); return } saveSet(); pushLobby(); lobbyUI() };
 
 /* ---------- the play screen and its three choices ---------- */
 let pView = 'choose';
@@ -38497,7 +38557,7 @@ $('bRef').onclick = () => { LB.list = null; openList(null); listAsk() };
 function hostGame(alone) {
   audioInit(); joinStop(); pubOff();
   if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide();
-  LB.host = true; LB.solo = !!alone; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; Net.room = null;
+  LB.host = true; LB.solo = !!alone; LB.locked = 0; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; Net.room = null;
   /* setting a game up is private: it gets its code and is shown to others only when the host presses Create lobby.
      (tests with __T skip the extra tap, so their setup-and-start scripts stay as they were) */
   LB.stage = !alone && !window.__T;
@@ -38529,7 +38589,10 @@ function monWill(p) {
 function lobbyUI() {
   setupArt();   // (the pictures: 94g-setup-art)
   if (typeof partFold == 'function') partFold();   // keep the fold state in step with this screen size (94h)
-  const al = LB.host && LB.solo, stg = !!(LB.host && LB.stage && !al), c = LB.host ? SET : LB.cfg || SET, o = c.opt || {};
+  const al = LB.host && LB.solo, stg = !!(LB.host && LB.stage && !al), c = LB.host ? SET : LB.cfg || SET, o = c.opt || {}, locked = setLocked();
+  const inlobby = !al && !stg && (!LB.host || !!LB.locked);
+  $('lobby').classList.toggle('inlobby', inlobby); if (!inlobby) $('lobby').classList.remove('showset');
+  $('bLobbySet').hidden = !inlobby; $('bLobbySet').setAttribute('aria-expanded', $('lobby').classList.contains('showset') ? 'true' : 'false');
   $('lKind').textContent = stg ? 'Create a game' : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = stg ? 'Set up your game' : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
   $('codeRow').hidden = al || stg; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
@@ -38567,9 +38630,13 @@ function lobbyUI() {
     d.append(w); op.append(d);
   }
   op.querySelectorAll('.ichip').forEach(b => b.setAttribute('aria-pressed', (o.items || {})[b.dataset.k] !== false));
-  const ho = $('hostOnly'); ho.classList.toggle('ro', !LB.host); $('advO').classList.toggle('ro', !LB.host);
-  document.querySelectorAll('#hostOnly section button:not(.osh),#psec button:not(.osh),#advO section button').forEach(b => b.disabled = !LB.host);
-  $('bAdvR').hidden = !LB.host; $('roHint').hidden = $('roHint2').hidden = !!LB.host; $('bAdvR').disabled = !LB.host || sameOpts(SET, SET_DEF);
+  const ho = $('hostOnly'); ho.classList.toggle('ro', locked); $('advO').classList.toggle('ro', locked);
+  document.querySelectorAll('#hostOnly section button:not(.osh),#psec button:not(.osh),#advO section button').forEach(b => b.disabled = locked);
+  $('gName').disabled = locked;
+  $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
+  $('bPre').hidden = $('bPre').disabled = locked;
+  const lockHint = LB.host ? 'The lobby is open, so settings are locked. Leave the lobby to change them.' : 'The host chooses. You see it as it changes.';
+  $('roHint').textContent = lockHint; $('roHint2').textContent = lockHint;
   advSum(c, o); toniteUI(c, o, max, who); partsUI(c, o, max, who, al);
   $('bStage').hidden = !stg; $('bStage').disabled = false;
   $('bGo').hidden = !LB.host || stg; $('bGo').disabled = (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
@@ -38677,20 +38744,20 @@ function pushLobby() {
    nothing, so the server hands the game to someone whose night runs (server.js HOST_SILENT) */
 const hostRuns = () => G.phase != 'play' || !!G.winner || performance.now() - (NSY.sentAt || 0) < 5000;
 setInterval(() => { if (LB.host && !LB.solo && LB.code && hostRuns()) pushLobby() }, 3000);
-$('gName').oninput = () => { const i = $('gName'); if (Array.from(i.value).length > TITLE_MAX) i.value = Array.from(i.value).slice(0, TITLE_MAX).join(''); SET.name = limitText(i.value, TITLE_MAX); saveSet(); $('soloH').textContent = gameName(); clearTimeout(svL.t); svL.t = setTimeout(pushLobby, 500) };
+$('gName').oninput = () => { const i = $('gName'); if (setLocked()) { i.value = SET.name; return } if (Array.from(i.value).length > TITLE_MAX) i.value = Array.from(i.value).slice(0, TITLE_MAX).join(''); SET.name = limitText(i.value, TITLE_MAX); saveSet(); $('soloH').textContent = gameName(); clearTimeout(svL.t); svL.t = setTimeout(pushLobby, 500) };
 $('gName').onblur = () => { $('gName').value = SET.name };
 $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; SET.role = v; saveSet(); const p = LB.players.find(p => p.id == Net.id); if (p) p.role = v; LB.host ? pushLobby() : Net.send('role', {role: v}); lobbyUI() };
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
-for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sLast', 'last'], ['sGoals', 'goals'], ['sFlares', 'flares'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !(k == 'mon' && v == '0' && modeOf(SET).one)) { SET[k] = +v; if (k == 'mon' && SET.mon) SET.pick = SET.pick.slice(-SET.mon); svL() } };
-$('sWho').onclick = e => { const v = segV(e); if (v && LB.host) { if (LB.solo) SET.soloWho = v; else SET.who = v; svL() } };
-for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sLeg', 'leg'], ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host) { SET.opt = {...SET.opt, [k]: +v}; if (i.startsWith('s_')) mixKeep(); svL() } };
+for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sLast', 'last'], ['sGoals', 'goals'], ['sFlares', 'flares'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked() && !(k == 'mon' && v == '0' && modeOf(SET).one)) { SET[k] = +v; if (k == 'mon' && SET.mon) SET.pick = SET.pick.slice(-SET.mon); svL() } };
+$('sWho').onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) { if (LB.solo) SET.soloWho = v; else SET.who = v; svL() } };
+for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sLeg', 'leg'], ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) { SET.opt = {...SET.opt, [k]: +v}; if (i.startsWith('s_')) mixKeep(); svL() } };
 $('sAll').onclick = e => {
-  const v = segV(e); if (!v || !LB.host) return;
+  const v = segV(e); if (!v || !LB.host || setLocked()) return;
   if (v == 'x') { amtPop(); return }   // Custom: the six amounts in a pop-up (94i-own-amounts)
   mixKeep(); SET.opt = {...SET.opt}; for (const [k] of AMTS) SET.opt[k] = +v; svL();
 };
 /* summer or winter, and the weathers it has: each season shows its own list, under its own names (19-season) */
-$('sSea').onclick = e => { const v = segV(e); if (v != null && LB.host) { SET.opt = seaPick(SET.opt, +v); svL() } };
+$('sSea').onclick = e => { const v = segV(e); if (v != null && LB.host && !setLocked()) { SET.opt = seaPick(SET.opt, +v); svL() } };
 function seaUI(o) {
   const sea = seaOf(o), g = $('sWx'), L = SEA.wx[sea]; if (sea) winWant(sea);   // its woods are made while people are still choosing (30b)
   if (g.dataset.sea != sea) {
@@ -38700,18 +38767,20 @@ function seaUI(o) {
     g.classList.toggle('six', L.length > 5);
   }
 }
-$('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host) { SET.open = v == '1'; svL() } };
-$('tFF').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
-$('tSpec').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
-$('tMnv').onclick = () => { if (LB.host) { SET.opt = {...SET.opt, mnv: SET.opt.mnv === false}; svL() } };
-$('tFill').onclick = () => { if (LB.host) { SET.fill = !SET.fill; svL() } };
-function lateFlip() { if (LB.host && !SET.fill) { SET.late = SET.late === false; svL() } }
+$('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host && !setLocked()) { SET.open = v == '1'; svL() } };
+$('tFF').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
+$('tSpec').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
+$('tMnv').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, mnv: SET.opt.mnv === false}; svL() } };
+$('tFill').onclick = () => { if (LB.host && !setLocked()) { SET.fill = !SET.fill; svL() } };
+function lateFlip() { if (LB.host && !setLocked() && !SET.fill) { SET.late = SET.late === false; svL() } }
 $('tLate').onclick = lateFlip;
 $('bShareG').onclick = () => { if (LB.code) shareCode(LB.code, (LB.host ? SET : LB.cfg || {}).open && Net.kind == 'online') };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
-function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
+function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave() };
+$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on && DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) };
+$('bSetX').onclick = () => { $('lobby').classList.remove('showset'); $('bLobbySet').setAttribute('aria-expanded', 'false'); if (DEV != 'touch') $('bLobbySet').focus() };
 
 /* ---------- starting a night ----------
    Who is the monster: 'me' (the host), 'pick' (the people the host tapped), 'ai', or 'rand': those who asked to be
@@ -38763,7 +38832,7 @@ function lobbyPickLoadout(id) {
 /* the private setup becomes a lobby: only now does the game get its code and show up for others */
 function createLobbyNow() {
   if (!LB.host || LB.solo || !LB.stage) return;
-  LB.stage = 0; meFresh(); saveSet(); askCode(); lobbyUI();
+  LB.stage = 0; LB.locked = 1; meFresh(); saveSet(); askCode(); lobbyUI();
   if (DEV != 'touch') $('bGo').focus({preventScroll: true});
 }
 $('bStage').onclick = createLobbyNow;
@@ -39113,7 +39182,7 @@ function endButtons(hist) {
 function nextNight() {
   if (LB.host && LB.solo) { menuScene(); hostGame(1); return }
   if (LB.gone || !LB.code) { toMenu(); return }
-  menuScene(); LB.in = 1; LB.stage = 0; show('lobby'); lobbyUI();
+  menuScene(); LB.in = 1; LB.stage = 0; if (!LB.solo) LB.locked = 1; show('lobby'); lobbyUI();
   if (LB.host) { Net.room = LB.code; meFresh(); pushLobby(); if (DEV != 'touch') $('bGo').focus({preventScroll: true}) }
 }
 /* the host's own entry, with the name, look and wish as they are now */
@@ -39145,7 +39214,7 @@ function othersHere() {
   ids.delete(Net.id); ids.delete(''); ids.delete(undefined);
   return ids.size;
 }
-function leaveGame() { const t = leaveLine(), code = LB.code, h = LB.host; store.del('match'); LB.line = null; toMenu(); LB.in = 0; LB.code = ''; leaveSay(code, h, t) }   // one plain line (95d-hosts). (With the code kept, the public game could not be gone into again: the server's answer was for somebody already in a game)
+function leaveGame() { const t = leaveLine(), code = LB.code, h = LB.host; store.del('match'); LB.line = null; toMenu(); LB.in = 0; LB.code = ''; LB.locked = 0; leaveSay(code, h, t) }   // one plain line (95d-hosts). (With the code kept, the public game could not be gone into again: the server's answer was for somebody already in a game)
 function askLeave(then = leaveGame) {
   const alone = LB.solo || G.setup && G.setup.solo && G.phase != 'menu', n = othersHere();
   const night = G.phase != 'menu' && G.setup && !G.winner;
@@ -39167,7 +39236,7 @@ function askLeave(then = leaveGame) {
 function becomeHost(old, who) {
   LB.migFrom = old; LB.migAt = Date.now();   // their 'bye' comes next (see bye)
   LB.migName = (LB.players.find(p => p.id == old) || {}).name || '';
-  LB.host = true; LB.solo = false; LB.in = 1; LB.joining = null; LB.hold = null; LB.key = rid(16);
+  LB.host = true; LB.solo = false; LB.locked = 1; LB.in = 1; LB.joining = null; LB.hold = null; LB.key = rid(16);
   store.set('hostkey', {code: LB.code, key: LB.key});
   if (waiting) unwait();
   /* the game's settings are ours to change while we host it; our own setup waits, and is back when we are out of it
@@ -39346,7 +39415,7 @@ setInterval(partyNote, 2000); addEventListener('pagehide', partyNote);
 function partyHostBack(r) {
   const hk = store.get('hostkey', {});
   joinStop(); clearTimeout(askCode.t);
-  LB.host = true; LB.solo = false; LB.joining = null; LB.gone = 0; LB.in = 1; LB.code = r.code; LB.key = hk.code == r.code && hk.key || rid(16);
+  LB.host = true; LB.solo = false; LB.locked = 1; LB.joining = null; LB.gone = 0; LB.in = 1; LB.code = r.code; LB.key = hk.code == r.code && hk.key || rid(16);
   setTake(r.code);
   LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}];
   Net.room = r.code; show('lobby'); pushLobby(); lobbyUI();
@@ -39403,7 +39472,7 @@ function sameOpts(a, d) {
 }
 /* back to the defaults: only what is under Advanced (the main options stay as they are) */
 function advReset() {
-  if (!LB.host) return;
+  if (!LB.host || setLocked()) return;
   const o = {...SET.opt}; for (const k of ADV_KEYS) o[k] = SET_DEF.opt[k];
   mixKeep(); delete o.ff; delete o.specM; delete o.mnv; delete o.items; SET.opt = o; svL(); toast('Advanced options are back to the defaults');
 }
@@ -39452,7 +39521,7 @@ function modesUI(c, al) {
   $('lateWhy').textContent = !M.late ? 'Not in ' + M.n + ': nobody joins once a night is on.' : bots ? 'Off while bots fill the empty places.' : M.lateT || '';
   $('lateWhy').hidden = !$('lateWhy').textContent;
   /* the public game has nothing to set up; saved setups are the host's */
-  $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub;
+  $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub || setLocked();
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';
 }
 /* It wakes: only waits up to half of the night's length are there (55b-mode-rules); says so when some are left out */

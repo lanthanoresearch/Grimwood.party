@@ -37,7 +37,7 @@ const BOXES = `(()=>{const F=[],R=e=>e.getBoundingClientRect(),hit=(a,b,g=0)=>a.
  if($('thN').scrollWidth>$('thN').clientWidth+1)F.push('its name is cut off: '+$('thN').textContent);
  if(/\\d/.test($('thing').textContent))F.push('a number on the card of a thing: '+$('thing').textContent);
  if(words($('thN')).bottom>T.bottom||words($('thN')).right>T.right)F.push('its name runs out of the card: '+$('thN').textContent);
- for(const t of $('ctabs').children){const r=R(t),s=t.querySelector('span'),w=words(s);inside('kind '+t.dataset.v,r);if(w.left<r.left-.5||w.right>r.right+.5||w.bottom>r.bottom+.5||w.bottom>R(s).bottom+2)F.push('kind '+t.dataset.v+': its name does not fit');if(W<900&&(r.width<44||r.height<34))F.push('kind '+t.dataset.v+' is small for a thumb: '+r.width.toFixed()+'x'+r.height.toFixed())}
+ for(const t of $('ctabs').querySelectorAll('button[data-v]')){const r=R(t),s=t.querySelector('span'),w=words(s);inside('kind '+t.dataset.v,r);if(w.left<r.left-.5||w.right>r.right+.5||w.bottom>r.bottom+.5||w.bottom>R(s).bottom+2)F.push('kind '+t.dataset.v+': its name does not fit');if(W<900&&(r.width<44||r.height<34))F.push('kind '+t.dataset.v+' is small for a thumb: '+r.width.toFixed()+'x'+r.height.toFixed())}
  const cb=$('cbody');if(cb.scrollWidth>cb.clientWidth+1)F.push('the list scrolls sideways');
  for(const h of cb.querySelectorAll('.cfh')){const l=h.querySelector('.cfl'),w=h.querySelector('.cfw');if(w&&w.textContent){if(words(l).right>words(w).left-2)F.push(h.parentElement.dataset.k+': its heading and its tag touch');if(w.scrollWidth>w.clientWidth+1)F.push(h.parentElement.dataset.k+': its tag is cut off: '+w.textContent)}}
  for(const k of cb.querySelectorAll('.kc')){const r=R(k),w=words(k.querySelector('b'));if(w.right>r.right-1||w.bottom>r.bottom+.5||w.top<r.top-.5)F.push('card '+k.textContent+' does not fit')}
@@ -53,7 +53,7 @@ for (const [w, h] of SCREENS) for (const txt of [1, 2]) {
   await E(`S.txt=${txt};accApply();resize();0`);
   /* all of it in one go in the page; the person is taken out of the scene meanwhile, or every tap would dress them */
   const r = JSON.parse(await E(`(()=>{const ents=G.ents,F=[];let n=0;G.ents=[];const still=()=>{for(const a of document.getAnimations())try{a.finish()}catch(e){}},LOOKS=[${LOOKS.join()}],look=at=>{n++;for(const f of ${BOXES})F.push(at+': '+f)};
-   for(const [i,L] of LOOKS.entries())for(const t of [...$('ctabs').children].map(b=>b.dataset.v)){ME.ap=cleanAp({...AP0,...L});CUST.lk=null;menuSync();custGo(t);still();look(t+' look '+i);
+   for(const [i,L] of LOOKS.entries())for(const t of [...$('ctabs').querySelectorAll('button[data-v]')].map(b=>b.dataset.v)){ME.ap=cleanAp({...AP0,...L});CUST.lk=null;menuSync();custGo(t);still();look(t+' look '+i);
     if(!i)for(const k of [...$('cbody').querySelectorAll('.kc')]){k.click();look(t+' '+k.closest('.cf').dataset.k+' '+k.textContent)}}
    G.ents=ents;return JSON.stringify([n,F])})()`));
   n += r[0]; for (const f of r[1]) fails.push(`${w}x${h} text ${txt} ${f}`);

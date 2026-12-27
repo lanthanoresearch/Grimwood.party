@@ -297,7 +297,7 @@ try {
     await freeAll(A, B, C, D);
     /* everyone's own setup as a new player has it: no name, only Ada's games open */
     for (const P of [A, B, C]) await P.E(`SET.name='';SET.open=${P == A};SET.max=8;SET.who='ai';SET.fill=true;SET.opt={...SET.opt,map:1};svL()`);
-    await A.E(`openPlay();$('cCreate').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'Ada has a code');
+    await A.E(`SET.opt.map=3;openPlay();$('cCreate').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'Ada has a code');
     const code = await A.E('LB.code');
     ok(await A.E(`$('soloH').textContent`) == "Ada's night", "Ada's lobby is called Ada's night");
     await joinAll(code, [B, C]); await A.until(`LB.players.length==3`, 'three in the lobby');
@@ -316,9 +316,9 @@ try {
     await A.E(`playView('open');LB.list=null;listAsk()`);
     await A.until(`LB.list&&LB.list.some(r=>r.code=='${code}')&&[...$('olist').children].some(b=>/${H.name}'s night/.test(b.textContent))`, "Ada's list shows it as the new host's night");
     ok(!/Ada's night/.test(await A.E(`$('olist').textContent`)), "nothing in the list is called Ada's night");
-    /* the new host changes something in the game, then leaves and makes a game of their own */
+    /* the game is open now: its new host cannot change its settings, and their own setup stays untouched */
     await H.E(`$('sMap').querySelector('[data-v="4"]').click()`);
-    ok(await H.E(`SET.opt.map==4&&store.get('lobby',{}).opt.map==1&&!store.get('lobby',{}).open`), 'what they change in a game they took over is not saved as their own setup');
+    ok(await H.E(`SET.opt.map==3&&store.get('lobby',{}).opt.map==1&&!store.get('lobby',{}).open&&$('bLobbySet').hidden===false`), 'the settings of a game they took over stay locked while the lobby is open, and nothing leaks into their own setup');
     const t = await now(A);
     await A.E(`FR.inv=[{id:FR.fr.find(f=>f.name=='${H.name}').id,name:'${H.name}',code:'${code}',g:{},at:Date.now()}]`); ok(await A.E(`invLive().length==1`), 'an invite into the game its sender is in');
     await H.E(`lobbyLeave()`); await O.until('LB.host', O.name + ' hosts it next');
@@ -343,7 +343,7 @@ try {
     await A.E(`FR.inv=[];frClose(true)`);
     /* a page that loads again while it hosts a game it took over goes on with that game, not with its own setup */
     await H.E(`lobbyLeave()`); await sleep(500); await joinAll(code, [H]);
-    await O.E(`$('sMap').querySelector('[data-v="3"]').click()`); await sleep(2500);
+    await O.E(`$('sMap').querySelector('[data-v="4"]').click()`); await sleep(2500);
     await again(O); await O.until(`LB.host&&LB.code=='${code}'&&!$('lobby').hidden`, O.name + "'s page loaded again: back in the game", 90000);
     ok(await O.E(`SET.opt.map==3&&SET.open&&store.get('lobby',{}).opt.map==1`), 'the same game as before the reload (its map, still listed), their own setup untouched');
     await O.E(`lobbyLeave()`); ok(await O.E(`SET.opt.map==1&&!SET.open`), 'out of it: their own setup');

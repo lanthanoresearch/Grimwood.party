@@ -105,13 +105,14 @@
    <p class="dim" id="lnote"></p>
    <!-- the night as it is set up now, in one picture (94g-setup-art) -->
    <div class="tonite" id="tonite"></div>
-   <div id="sideBt"></div>
+   <div id="sideBt"><button class="sm ico advb" id="bLobbySet" aria-haspopup="dialog" aria-controls="hostOnly" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Game settings</span><small>Locked while the lobby is open</small></button></div>
    <button class="big" id="bStage" hidden>Create lobby</button>
    <button class="big" id="bGo">Start the night</button>
   </div>
   <!-- the main options; everything else is under Advanced options (#adv) -->
   <div id="hostOnly" class="lopts">
    <!-- every part is a card of its own: its heading says what is chosen in it, and folds it on a phone (94h-setup-parts; owner message 217) -->
+   <div id="setHead"><span>Game settings are locked while the lobby is open. Leave the lobby to change them.</span><button class="sm" id="bSetX" type="button">Close</button></div>
    <p class="rohint" id="roHint" hidden>The host chooses. You see it as it changes.</p>
    <section class="osec" id="modesec"><h3>Mode</h3>
     <div class="f" id="modeRow"><div class="seg modes" id="sMode" role="group" aria-label="Mode"><button data-v="classic">Last man standing<small>Outlast them</small></button><button data-v="night">Survive the night<small>Until morning</small></button><button data-v="hunt">Hunt the monster<small>Kill it</small></button><button data-v="reach">Escape<small>Get out</small></button><button data-v="obj">Objectives<small>Do what it takes</small></button></div></div>

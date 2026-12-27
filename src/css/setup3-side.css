@@ -213,7 +213,7 @@
 #adv #sKit>button{font-size:13px;padding-inline:4px}
 #adv #sKit .tn{padding-inline:0;overflow-wrap:anywhere;line-height:1.1}
 #lobby .pld{font-size:11px;opacity:.72;margin-left:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cd{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.35),rgba(0,0,0,.65));font:800 min(30vw,210px)/1 system-ui,sans-serif;color:#f4efe2;text-shadow:0 4px 24px rgba(0,0,0,.8)}
+#cd{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.35),rgba(0,0,0,.65));font:400 min(30vw,210px)/1 var(--serif);color:#f4efe2;text-shadow:0 4px 24px rgba(0,0,0,.8)}
 #cd[hidden]{display:none}
 
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:820px){
@@ -224,3 +224,21 @@
 }
 
 @media (min-width:1000px){#adv #sLeg>button{font-size:14px;padding-inline:9px}}
+
+/* ---------- an open lobby: the people are the main thing; the settings are read-only in a pull-up side panel ---------- */
+#setHead{display:none;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-12px;z-index:3;margin:-12px -14px 2px;padding:10px 10px 10px 16px;background:var(--card);border-bottom:1px solid var(--line);color:var(--em);font-size:13px;line-height:1.25}
+#setHead span{flex:1 1 auto;min-width:0}#setHead button{flex:none}
+#lobby.inlobby .lcols{grid-template-columns:minmax(0,1fr)!important;display:grid}
+#lobby.inlobby .lside{width:min(760px,100%);max-width:760px;margin:0 auto;padding-right:0;margin-right:auto}
+#lobby.inlobby:not(.solo) .tonite{display:none}
+#lobby.inlobby #hostOnly{display:none}
+#lobby.inlobby #setHead{display:flex}
+#lobby.inlobby.showset #hostOnly{display:grid;position:fixed;z-index:70;top:calc(10px + var(--st));right:calc(10px + var(--sr));bottom:calc(10px + var(--sb));left:auto;width:min(580px,calc(100vw - 20px));max-height:none;height:auto;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px 20px;border:1px solid var(--line);border-radius:10px;background:#0d1210;box-shadow:0 18px 60px rgba(0,0,0,.78);pointer-events:auto;-webkit-mask-image:none;mask-image:none}
+#lobby.inlobby.showset #hostOnly>section{opacity:.88}
+@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
+ #lobby.inlobby .lcols{display:flex;flex-direction:column;overflow:hidden auto}
+ #lobby.inlobby.showset #hostOnly{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:min(72dvh,620px)}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #lobby.inlobby.showset #hostOnly{width:min(460px,calc(100vw - 20px));top:8px;bottom:8px;right:8px}
+}

@@ -56,7 +56,7 @@ for (const [name, w, h] of SCREENS) for (const txt of arg('txt', '') ? [+arg('tx
   await p.setViewportSize({width: w, height: h});
   await E(`S.txt=${txt};S.units='imp';S.calm=0;accApply();ME.ap=cleanAp({});menuScene();openCust('body');window.__me=G.ents;G.ents=[];0`); await wait(600);
   let o;
-  for (const t of JSON.parse(await E(`JSON.stringify([...$('ctabs').children].map(b=>b.dataset.v))`))) {
+  for (const t of JSON.parse(await E(`JSON.stringify([...$('ctabs').querySelectorAll('button[data-v]')].map(b=>b.dataset.v))`))) {
     await E(`document.querySelector('#ctabs [data-v=${t}]').click();0`);
     {
       const at = `${name}-t${txt}-${t}`;

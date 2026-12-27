@@ -18,6 +18,7 @@ await E(`Object.assign(G.setup,{mode:'obj',goals:5,seed:'${arg('night', 'N1')}'}
 await g.tick(3, 1 / 20); await g.shot(tag + '-folded');
 /* the drawing gets ready by itself while it is in the hand */
 let n = 0; for (; n < 400 && await E(`MAPT.wc!==mapKey()`); n++) await E(`for(let i=0;i<4;i++)mapTick();0`); ok(n < 400, 'the sheet is drawn while you carry it'); 
+ok(await E('!!(MS.mapO&&MS.map&&MS.mapO.n>10&&MS.mapO.o)'), 'the sheet has a mesh to draw in the hands'); 
 ok(await E(`(()=>{const it=mapDraw();let a=[],t;do{t=performance.now();var r=it.next();a.push([Math.round(performance.now()-t),a.length])}while(!r.done);const all=a.reduce((s,q)=>s+q[0],0);a.sort((x,y)=>y[0]-x[0]);window.__sl=a.slice(0,5).map(q=>q[0]+' ms at '+q[1]).join(', ')+'; '+a.length+' slices, '+all+' ms in all'+(()=>{const t=performance.now();if(MAPT.cv&&MAPT.tex){mapUpload();gl.finish()}return ', marked and shown in '+Math.round(performance.now()-t)+' ms'})();return a[0][0]<all*.15})()`), `in slices, none of them a big part of it (${await E('window.__sl')}; this machine is loaded)`);
 /* the sheet by itself, as it goes to the graphics card; and there is land on it, in every part of it, not a blank or black page */
 { const u = await E(`(()=>{const C=document.createElement('canvas');C.width=C.height=1024;C.getContext('2d').drawImage(MAPT.top,0,0,1024,1024);return C.toDataURL('image/jpeg',.85)})()`); writeFileSync(g.out + '/' + tag + '-sheet.jpg', Buffer.from(u.split(',')[1], 'base64'));

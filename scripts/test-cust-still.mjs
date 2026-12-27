@@ -95,7 +95,7 @@ for (const [name, w, h, txt] of SCREENS) {
   for (const units of w > 1000 ? ['imp'] : ['imp', 'met']) {
     await E(`S.txt=${txt};S.units='${units}';S.calm=1;accApply();ME.ap=cleanAp({});menuScene();openCust('body');window.__me=G.ents;G.ents=[];0`); // only the page is on trial: without the person in the scene every change is quick
     await p.addStyleTag({content: '#cust *{animation:none!important;transition:none!important}'});
-    const tabs = JSON.parse(await E(`JSON.stringify([...$('ctabs').children].map(b=>b.dataset.v))`)).filter(t => !arg('tab', '') || arg('tab', '').split(',').includes(t));
+    const tabs = JSON.parse(await E(`JSON.stringify([...$('ctabs').querySelectorAll('button[data-v]')].map(b=>b.dataset.v))`)).filter(t => !arg('tab', '') || arg('tab', '').split(',').includes(t));
     for (const t of tabs) {
       await E(`document.querySelector('#ctabs [data-v=${t}]').click();0`);
       {
