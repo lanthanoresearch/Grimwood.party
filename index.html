@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="93313208ae47">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="ef508f3aa21e">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -4126,7 +4126,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
      if(atk&&a.w==i){const q=smooth(0,.16,at2)*smooth(.5,.28,at2);t=mix3(t,CR([sg*.05,.06,.62]),q);grip=norm(add(grip,mul(fw,q*1.6)))}}
     else if(role=='tool'){const lg=k=='shotgun'||k=='lmg',big=POKE[k]||k=='axe'||lg;
      /* carried loose, with weight (11c-carry); a gun comes up to the eye as it is aimed and goes down again */
-     {const CY=this.cy,q=this.carryRest(e,CY,k,big&&((e.hold||[])[1-i]||0).r=='off',sg,CR,Rc,fw,lf,{sw,st:w2,run,walk,bob,c});t=q.t;grip=q.grip;pole=q.pole;const K=k=='revolver'||k=='flaregun'||k=='shotgun'?smooth(0,1,CY.k):0;
+     {/* a tool slot can outlive the thing in the hand for a frame (taken, dropped, removed): the arm still rests with nothing weighed in it, never throws */const CY=this.cy||(this.cy={k:e.aim?1:0,x:[0,0],z:[0,0],y:[0,0]}),q=this.carryRest(e,CY,k,big&&((e.hold||[])[1-i]||0).r=='off',sg,CR,Rc,fw,lf,{sw,st:w2,run,walk,bob,c});t=q.t;grip=q.grip;pole=q.pole;const K=k=='revolver'||k=='flaregun'||k=='shotgun'?smooth(0,1,CY.k):0;
       if(K>0){const rc=a.n=='shot'?smooth(.25,0,at):0,A=add(lg?add(P.che,add(mul(D,.25),add(mul(lf,sg*.135),[0,.195*sizeOf(e),0]))):add(P.che,add(mul(D,.56),add(mul(lf,sg*.06),[0,.17,0]))),mul(D,-.09*rc)),G=norm(add(D,[0,rc*.5,0]));
        /* out in front on the way up, never through the chest */t=madd(mix3(t,A,K),D,.10*sin(PI*K));grip=norm(mix3(grip,G,K));pole=mix3(pole,m3v(Rc,[sg*.8,-.7,-.3]),K)}}
      if(k=='lmg'){/* the legendary gun: at the hip, in sight (40b mgHold) */const q=mgHold(e,{P,D,fw,lf,sg,gun:!!e.aim,fpv,sw,bob,run});t=q.t;grip=q.grip;pole=norm(q.pole)}

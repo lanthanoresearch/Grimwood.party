@@ -149,7 +149,10 @@ async function ways(kind) {
   ok(await E('document.activeElement.value') != v0 && await E('JSON.stringify(ME.ap)') != ap0, kind + ': right moves the slider, and the person'); await dev.move('Down'); ok(await E(`document.activeElement!==__sl&&document.activeElement!=document.body`), kind + ': down leaves it');
   if (kind == 'pad') { await go('#nm', 'the name'); await dev.press(); ok(await E('!!OSK.on'), 'pad: A on the name opens the keyboard'); await E(`$('nm').value='';OSK.up=2;oskDraw();0`); for (const k of ['A', 'Right', 'A', 'X', 'Down', 'A', 'Y', 'A']) await g.pad(k); await g.shot('pad-osk', out); ok(await E(`$('nm').value`) == 'Qs s', 'pad: types, deletes, spaces ("' + await E(`$('nm').value`) + '")'); await g.pad('Menu'); ok(await E(`!OSK.on&&ME.name=='Qs s'`), 'pad: Start is done, the name is kept') }
   else { await go('#nm', 'the name'); await p.keyboard.press('Control+a'); await p.keyboard.type('Mara Q'); ok(await E('ME.name') == 'Mara Q', kind + ': the name is typed, letters stay letters'); await dev.move('Down'); ok(!await on('#nm'), kind + ': down leaves the name') }
-  if (kind == 'keys') await key('Escape'); else await dev.back(); await wait(60); ok(await E(`MENU.mode=='home'`), kind + ': back to the menu'); ok(await on('#bCust'), kind + ': on the button you came from');
+  if (kind == 'keys') await key('Escape'); else await dev.back(); await wait(60);
+  /* leaving changed work asks first (Save / Discard / Cancel): it starts on Save, so pick Discard with the game's own moves */
+  if (await E(`!$('dlg').hidden`)) { ok(await E(`$('dlgT').textContent=='Save your changes?'`), kind + ': leaving unsaved changes asks first'); await press('#dlgR button:nth-child(2)', 'Discard'); }
+  ok(await E(`MENU.mode=='home'`), kind + ': back to the menu'); ok(await on('#bCust'), kind + ': on the button you came from');
 
   /* friends, news, achievements, settings: in and out */
   for (const [b, s] of [['#bFr', 'fr'], ['#bAch', 'ach'], ['#bNews', 'news'], ['#gear', 'set']]) { await press(b, 'the button ' + b); ok(await vis(s), kind + ': opens ' + s); await wait(60); if (s != 'news') { await dev.tab(1); await wait(50) } await dev.move('Down'); await dev.back(); await wait(80); ok(!await vis(s), kind + ': and closes'); ok(await on(b), kind + ': the focus is back on ' + b + ' (' + await g.at() + ')') }
