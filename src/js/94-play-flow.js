@@ -292,6 +292,49 @@ function monWill(p) {
   if (c.who == 'pick') return LB.host ? SET.pick.includes(p.pid || p.id) : (c.pickIds || []).includes(p.id);
   return false;
 }
+/* a read-only summary of the game's settings for the open lobby: what is set, in plain rows, not the editable setup form.
+   Advanced options sit under one fold, so there is a single way in (Game settings) and no second copy of the setup screen. */
+function sumRows(wrap, rows) {
+  wrap.textContent = '';
+  for (const r of rows) {
+    if (!r) continue;
+    const [k, v] = r; if (v == null || v === '') continue;
+    const d = el('div', 'sumrow'); d.append(el('span', 'sumk', k), el('b', 'sumv', v)); wrap.append(d);
+  }
+}
+function lobbySumUI(c, o, max, who, al) {
+  if (!LB.host && !LB.cfg) return;
+  const up = s => s.replace(/^./, x => x.toUpperCase());
+  const val = (id, v) => { const g = $(id), b = g && g.querySelector(`button[data-v="${v}"]`); return b ? tileName(b) : '' };
+  const M = MODES[c.mode] || MODES.classic, n = setMon(c), wake = setWake(c), stg = !!(LB.host && LB.stage && !al);
+  if (stg) return;
+  const nm = LB.host ? gameName() : (c.name || (typeof gameTitle == 'function' ? gameTitle(lobMeta()) : 'A night in the woods'));
+  const sea = seaOf(o), mapLine = [val('sMap', o.map ?? 1), val('sSea', sea), val('sWx', o.wx | 0)].filter(Boolean).join(' \u00b7 ');
+  sumRows($('sumList'), [
+    ['Name', nm],
+    ['Mode', [M.n, ownTxt(c)].filter(Boolean).join(' \u00b7 ')],
+    ['Map', mapLine],
+    ['Players', max + (c.fill || al ? ' \u00b7 bots fill empty places' : ' \u00b7 no bots')],
+    ['Monsters', n ? [up(monTxt(n)), (al ? WHO_ALONE : WHO_SAY)[who] || '', wake ? 'wakes ' + wakeTxt(wake) : 'awake at once'].filter(Boolean).join(' \u00b7 ') : 'No monster'],
+    ['Who can join', partSay('gsec', c, o, max, who, al).filter(Boolean).join(' \u00b7 ')],
+  ]);
+  const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
+  const pw = typeof powersIn == 'function' ? powersIn().filter(p => powerOn(p, o)).map(p => p.n).join(', ') : '';
+  const whoC = al ? SET.soloWho : (c.who || 'rand');
+  sumRows($('sumAdv'), [
+    ['How dark', val('sDark', o.dark ?? 1)],
+    ['Buildings and gear', [val('sAll', amtAll(amtUp({...o}))), amtSum(o)].filter(Boolean).join(' \u00b7 ')],
+    ['Bots', val('sComp', o.comp ?? 1)],
+    n ? ['Monster strength', val('sTough', o.tough ?? 1)] : null,
+    n && !(whoC == 'me' && n < 2) ? ['AI monster', val('sHard', o.hard ?? 1)] : null,
+    n ? ['Monster power', pw || 'No power'] : null,
+    ['People start with', val('sKit', startRule(o))],
+    ['Gatling gun', val('sLeg', o.leg ?? 1)],
+    ['Friendly fire', o.ff === false ? 'Off' : 'On'],
+    ['The dead can watch', o.specM === false ? 'Off' : 'On'],
+    ['Things to find', off ? off + ' hidden' : 'All here'],
+  ]);
+}
 function lobbyUI() {
   setupArt();   // (the pictures: 94g-setup-art)
   if (typeof partFold == 'function') partFold();   // keep the fold state in step with this screen size (94h)
@@ -299,6 +342,7 @@ function lobbyUI() {
   const inlobby = !al && !stg && (!LB.host || !!LB.locked);
   $('lobby').classList.toggle('inlobby', inlobby); if (!inlobby) $('lobby').classList.remove('showset');
   $('bLobbySet').hidden = !inlobby; $('bLobbySet').setAttribute('aria-expanded', $('lobby').classList.contains('showset') ? 'true' : 'false');
+  $('lobbySum').hidden = !inlobby;
   $('lKind').textContent = stg ? 'Create a game' : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = stg ? 'Set up your game' : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
   $('codeRow').hidden = al || stg; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
@@ -339,10 +383,11 @@ function lobbyUI() {
   const ho = $('hostOnly'); ho.classList.toggle('ro', locked); $('advO').classList.toggle('ro', locked);
   document.querySelectorAll('#hostOnly section button:not(.osh),#psec button:not(.osh),#advO section button').forEach(b => b.disabled = locked);
   $('gName').disabled = locked;
-  $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
+  $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; if ($('roHint2')) $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
   $('bPre').hidden = $('bPre').disabled = locked;
-  const lockHint = LB.host ? 'The lobby is open, so settings are locked. Leave the lobby to change them.' : 'The host chooses. You see it as it changes.';
-  $('roHint').textContent = lockHint; $('roHint2').textContent = lockHint;
+  const lockHint = LB.host ? 'Settings are locked while the lobby is open. Leave the lobby to change them.' : 'The host chooses these. They are shown here as they are set.';
+  $('roHint').textContent = lockHint; if ($('roHint2')) $('roHint2').textContent = lockHint;
+  if (inlobby) lobbySumUI(c, o, max, who, al);
   advSum(c, o); toniteUI(c, o, max, who); partsUI(c, o, max, who, al);
   $('bStage').hidden = !stg; $('bStage').disabled = false;
   $('bGo').hidden = !LB.host || stg; $('bGo').disabled = (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
@@ -485,7 +530,7 @@ $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
 function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave() };
-$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on && DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) };
+$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } };
 $('bSetX').onclick = () => { $('lobby').classList.remove('showset'); $('bLobbySet').setAttribute('aria-expanded', 'false'); if (DEV != 'touch') $('bLobbySet').focus() };
 
 /* ---------- starting a night ----------
@@ -542,9 +587,23 @@ function createLobbyNow() {
   if (DEV != 'touch') $('bGo').focus({preventScroll: true});
 }
 $('bStage').onclick = createLobbyNow;
-function cdShow(n) { const d = $('cd'); if (!d) return; d.hidden = false; d.textContent = n || '' }
-function cdHide() { const d = $('cd'); if (d) { d.hidden = true; d.textContent = '' } }
-/* five seconds: 5, 4, 3, 2, 1 so everyone in the lobby can pick the loadout they want */
+function cdShow(n, host) {
+  const d = $('cd'), num = $('cdNum'), x = $('bCdX'); if (!d) return;
+  d.hidden = false; if (num) num.textContent = n || '';
+  if (x) x.hidden = !(host && LB.host && LB.cd);
+}
+function cdHide() { const d = $('cd'); if (d) { d.hidden = true; const num = $('cdNum'); if (num) num.textContent = ''; const x = $('bCdX'); if (x) x.hidden = true } }
+function cancelCountdown(quiet) {
+  const had = !!LB.cd; if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null }
+  cdHide();
+  if (LB.host) {
+    if (had && !LB.solo && LB.code) Net.send('cd', {n: 0, cancel: 1});
+    if (had) toast('Start cancelled. You can change your setup or start again.');
+    lobbyUI();
+  }
+}
+/* five seconds: 5, 4, 3, 2, 1 so everyone in the lobby can pick the loadout they want. The countdown is a small banner,
+   not a cover: the lobby stays usable, and the host can cancel it before the night begins. */
 function beginCountdown() {
   if (!LB.host || LB.stage || LB.cd) return;
   if (window.__T || !$('cd')) { startNight(); return }
@@ -555,12 +614,13 @@ function beginCountdown() {
   const step = () => {
     if (!LB.cd) return;
     if (LB.cd.n <= 0) { LB.cd = null; cdHide(); startNight(); return }
-    cdShow(LB.cd.n);
+    cdShow(LB.cd.n, true);
     if (!LB.solo && LB.code) Net.send('cd', {n: LB.cd.n});
     LB.cd.n--; LB.cd.t = setTimeout(step, 1000);
   };
   step();
 }
+$('bCdX').onclick = () => { if (LB.host && LB.cd) cancelCountdown() };
 function startNight() {
   if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null }
   cdHide();
@@ -675,8 +735,8 @@ Object.assign(Net.on, {
   cd(m) {
     if (LB.host || !LB.in || LB.hold || G.phase != 'menu') return;
     if (LB.hostId && m.from != LB.hostId) return;
-    const n = Math.max(0, +m.n || 0); if (!n) { cdHide(); return }
-    cdShow(n); clearTimeout(Net.on.cd.t); Net.on.cd.t = setTimeout(cdHide, 1400);
+    const n = Math.max(0, +m.n || 0); if (!n) { cdHide(); if (m.cancel) toast('The host cancelled the start.'); return }
+    cdShow(n, false); clearTimeout(Net.on.cd.t); Net.on.cd.t = setTimeout(cdHide, 1400);
   },
   bye(m) {
     /* (only without the server, between windows of one browser: with the server the host leaving hands the game on, see mig) */
