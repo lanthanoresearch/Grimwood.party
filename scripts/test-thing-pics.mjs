@@ -3,7 +3,7 @@
 // it belongs to: goggles with the face things, the helmet with the hats. A new hat without a picture fails here:
 // run scripts/bake-thing-pics.mjs. Usage: node scripts/build.mjs && node scripts/test-thing-pics.mjs
 import {bootNode} from './lib-node-game.mjs';
-import {readFileSync} from 'node:fs'; import {createHash} from 'node:crypto'; import {dirname, join} from 'node:path'; import {fileURLToPath} from 'node:url';
+import {readFileSync} from 'node:fs'; import {createHash} from 'node:crypto'; import {createRequire} from 'node:module'; import {dirname, join} from 'node:path'; import {fileURLToPath} from 'node:url';
 const root = dirname(dirname(fileURLToPath(import.meta.url))), G = await bootNode({bare: true}), J = s => JSON.parse(G.ev(`JSON.stringify(${s})`));
 let fails = 0; const check = (c, s) => { console.log((c ? '  ok   ' : '  FAIL ') + s); if (!c) fails++ };
 const F = J(`lookFields().filter(f=>f.type=='gear').map(f=>({k:f.k,g:f.group,C:[...(f.list||f.opts.map((_,i)=>i)).map(i=>[f.k,i]),...(f.also?f.also[1].map(i=>[f.also[0],i]):[])].map(([k,i])=>({i,n:APN[k][i],pic:picKeyOf(k,i),w:(THWORD[k]||[])[i]||APN[k][i]}))}))`), T = J('THPIC');
@@ -15,6 +15,18 @@ const same = F.filter(f => new Set(f.C.map(c => c.w)).size != f.C.length || new 
 const b = readFileSync(join(root, 'assets/ui/things.webp')), W = b.readUInt16LE(b.indexOf('VP8L') > 0 ? 0 : b.indexOf(Buffer.from([0x9d, 0x01, 0x2a])) + 3) & 0x3fff, H = b.readUInt16LE(b.indexOf(Buffer.from([0x9d, 0x01, 0x2a])) + 5) & 0x3fff;
 check(W == T.w * T.cols && H == T.h * Math.ceil(T.of.length / T.cols), `the file is laid out as the page expects (${W} x ${H})`);
 check(createHash('sha256').update(b).digest('hex').slice(0, 6) == T.v, 'its address belongs to what is in it (else browsers keep the old one)');
+/* a cell that is in the list but empty shows a blank button: every picture must have visible pixels (flare, flare gun, giant coat were blank) */
+const br = await createRequire(import.meta.url)('playwright').chromium.launch();
+try {
+  const cover = await br.newPage().then(pg => pg.evaluate(async ({u, w, h, cols, n}) => {
+    const im = new Image(); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0); const out = [];
+    for (let i = 0; i < n; i++) { const d = g.getImageData((i % cols) * w, Math.floor(i / cols) * h, w, h).data; let k = 0; for (let q = 3; q < d.length; q += 4) if (d[q] > 40) k++; out.push(k) }
+    return out;
+  }, {u: 'data:image/webp;base64,' + b.toString('base64'), w: T.w, h: T.h, cols: T.cols, n: T.of.length}));
+  const blank = T.of.filter((k, i) => cover[i] < 60); check(!blank.length, 'every picture in the sheet has visible ink' + (blank.length ? ' [blank: ' + blank.join(', ') + ']' : ''));
+  check(['flaregun', 'flare', 'ol8'].every(k => cover[T.of.indexOf(k)] >= 200), 'the flare gun, flares and giant coat pictures are clearly drawn');
+} finally { await br.close() }
 const on = k => F.find(f => f.k == k);
 const has = (k, L) => L.every(x => on(k).C.some(c => c.pic == x));
 check(on('f').g == 'mask' && has('f', ['nvg', 'thg', 'f2']), 'night vision and heat goggles are in the list with the masks and glasses');
