@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="3db09978b14e">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="10590d4bb132">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1682,6 +1682,73 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  #sWake>button{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.osc{transition:none!important}}
+
+/* ===== Loadouts button and popup (93-customize): one button opens the list, so more loadouts never squeeze the tabs ===== */
+.lobar{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;box-sizing:border-box;padding:6px 12px 4px}
+.lobtn{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;min-height:38px;padding:4px 10px 4px 6px;border:1px solid var(--line2);border-radius:999px;background:rgba(236,229,214,.06);color:var(--ink);font-size:14px;text-align:left}
+.lobtn:hover,.lobtn:focus-visible{border-color:var(--em)}
+.lobtn[aria-expanded=true]{border-color:var(--em);background:rgba(232,105,43,.16)}
+.loIco{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(232,105,43,.16);color:var(--em)}
+.loIco svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.loBtnN{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.loCv{flex:none;display:grid;place-items:center}.loCv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lopopw{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl));background:rgba(3,5,4,.64);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);pointer-events:auto;animation:dfade .16s ease both}
+.lopopw[hidden]{display:none}
+.lopop{display:flex;flex-direction:column;width:min(430px,94vw);max-height:min(82dvh,640px);min-height:0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#171814,#0d100e);box-shadow:0 24px 70px rgba(0,0,0,.75);overflow:hidden;color:var(--ink)}
+.lopop[data-size=sm]{width:min(330px,92vw);max-height:min(56dvh,440px)}
+.lopop[data-size=md]{width:min(430px,94vw);max-height:min(80dvh,620px)}
+.lopop[data-size=lg]{width:min(600px,96vw);max-height:min(94dvh,840px)}
+.lopHead{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line);flex:none}
+.lopHead h2{margin:0;margin-right:auto;font:400 22px/1.1 var(--serif)}
+.loTools{display:flex;align-items:center;gap:6px}
+.loSizes{display:flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
+.loSizes button{min-width:34px;min-height:34px;padding:0 8px;font-size:13px;color:var(--dim);border-radius:0}
+.loSizes button+button{border-left:1px solid var(--line2)}
+.loSizes button[aria-pressed=true]{background:rgba(232,105,43,.24);color:var(--ink)}
+.loX{flex:none;width:36px;height:36px;border-radius:8px}
+.loX svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.loList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 12px;display:grid;gap:8px;align-content:start}
+.loCard{display:grid;gap:7px;padding:9px;border:1px solid var(--line2);border-radius:10px;background:rgba(236,229,214,.035)}
+.loCard.cur{border-color:rgba(232,105,43,.7);background:rgba(232,105,43,.09)}
+.loTop{display:flex;align-items:center;gap:6px}
+.loPick{flex:1;display:flex;align-items:center;gap:8px;min-width:0;min-height:42px;padding:4px 8px;border-radius:8px;text-align:left;color:var(--ink);font-size:16px}
+.loPick:hover,.loPick:focus-visible{background:rgba(236,229,214,.07)}
+.loPickN{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loBadge{flex:none;margin-left:auto;padding:2px 7px;border-radius:999px;background:var(--em);color:#160802;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.loDel{flex:none;min-height:38px;padding:0 10px;font-size:13px;color:var(--dim)}
+.loDel:disabled{opacity:.35}
+.loNameIn{width:100%;height:38px;padding:4px 9px;font-size:14px}
+.loIcos{display:flex;flex-wrap:wrap;gap:5px}
+.loIc{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;border:1px solid transparent;color:var(--dim);background:rgba(0,0,0,.22)}
+.loIc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.loIc[aria-pressed=true]{border-color:var(--em);background:rgba(232,105,43,.2);color:var(--em)}
+.loFoot{flex:none;display:flex;align-items:center;gap:10px;padding:9px 12px 11px;border-top:1px solid var(--line);background:rgba(0,0,0,.16)}
+.loAdd{min-height:40px;padding:0 14px;font-size:14px}
+.loAdd:disabled{opacity:.5}
+.loNote{flex:1;min-width:0;font-size:12px;color:var(--dim);line-height:1.25;text-align:right}
+@media (max-aspect-ratio:4/5){
+ .lobar{grid-column:1/-1;grid-row:2;padding:4px 10px 3px}
+ .lobtn{min-height:36px;font-size:13px}
+ .loIco{width:25px;height:25px}.loIco svg{width:16px;height:16px}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ /* sideways phone: the editor uses more of the width, and the loadout window keeps its list scrollable in one row of tools */
+ .cpanel{width:min(580px,60vw)}
+ .lopopw{padding:6px calc(8px + var(--sr)) 6px calc(8px + var(--sl))}
+ .lopop,.lopop[data-size=md]{width:min(620px,94vw);max-height:calc(100dvh - 12px - var(--st) - var(--sb))}
+ .lopop[data-size=sm]{width:min(400px,92vw);max-height:min(64dvh,360px)}
+ .lopop[data-size=lg]{width:min(760px,96vw);max-height:calc(100dvh - 8px - var(--st) - var(--sb))}
+ .lopHead{padding:6px 8px 6px 12px}.lopHead h2{font-size:19px}
+ .loList{padding:7px 9px;gap:6px}.loCard{padding:7px}
+ .loNameIn{height:34px}.loTop .loPick{min-height:38px}
+ .loIco{width:26px;height:26px}.loIco svg{width:17px;height:17px}
+ .loIcos .loIc{width:32px;height:32px}.loIcos .loIc svg{width:18px;height:18px}
+ .loFoot{padding:6px 9px}
+}
+@media (max-width:380px){
+ .lopop,.lopop[data-size=md]{width:94vw}.loHead{padding-left:12px}.loSizes button{min-width:30px;padding:0 6px}
+}
+@media (prefers-reduced-motion:reduce){.lopopw{animation:none}}
 /* ===== Your own amounts (94i-own-amounts.js): the line under the row, and the pop-up ===== */
 .mixr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:4px 4px 4px 12px;border:1px solid rgba(232,105,43,.32);border-radius:8px;background:rgba(232,105,43,.07);font-size:14px;line-height:1.25}
 .mixr[hidden]{display:none}
@@ -31104,7 +31171,7 @@ function joinAp(p,l){return cleanAp({...p,...l})}
 const _bootAp=cleanAp(store.get('ap',null)||randAp());
 let _los=store.get('loadouts',null),_person=store.get('person',null),_cur=store.get('loadout',null);
 if(!Array.isArray(_los)||!_los.length||!_person){const sp=splitAp(_bootAp);_los=[{id:'l1',name:'Loadout 1',ap:sp.l}];_person=sp.p;_cur='l1';store.set('loadouts',_los);store.set('person',_person);store.set('loadout',_cur)}
-_los=_los.slice(0,4).filter(l=>l&&typeof l=='object').map((l,i)=>({id:String(l.id||('l'+(i+1))),name:String(l.name||('Loadout '+(i+1))).slice(0,14),ap:(l.ap&&typeof l.ap=='object')?l.ap:{}}));
+_los=_los.slice(0,4).filter(l=>l&&typeof l=='object').map((l,i)=>({id:String(l.id||('l'+(i+1))),name:String(l.name||('Loadout '+(i+1))).slice(0,14),ic:String(l.ic||'').slice(0,12),ap:(l.ap&&typeof l.ap=='object')?l.ap:{}}));
 if(!_los.length)_los=[{id:'l1',name:'Loadout 1',ap:{}}];
 if(!_los.some(l=>l.id==_cur))_cur=_los[0].id;
 const ME={name:store.get('name',''),ap:joinAp(_person,(_los.find(l=>l.id==_cur)||_los[0]).ap),saved:null,savedSnap:'',savedName:'',savedLo:null,savedCur:'',cur:_cur,person:_person,loadouts:_los,tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0};
@@ -31122,7 +31189,7 @@ function lookSave(){const sp=splitAp(ME.ap);ME.person=sp.p;const lo=ME.loadouts.
 function lookRestore(){const L=JSON.parse(JSON.stringify(ME.savedLo||ME.loadouts));const sp=splitAp(ME.saved||ME.ap);ME.loadouts=L;ME.cur=(L.find(l=>l.id==ME.savedCur)||L[0]).id;ME.person=sp.p;ME.ap=joinAp(sp.p,(L.find(l=>l.id==ME.cur)||L[0]).ap);ME.name=ME.savedName||ME.name;syncSavedSnap()}
 function lookAdopt(){const sp=splitAp(ME.ap);ME.person=sp.p;const lo=ME.loadouts.find(l=>l.id==ME.cur);if(lo)lo.ap=sp.l;ME.saved=cleanAp(ME.ap);ME.savedName=ME.name;ME.savedCur=ME.cur;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));syncSavedSnap()}
 /* the lobby and the join flow use these: one entry per loadout, and pick the one for the next match */
-function myLoadouts(){const sp=splitAp(ME.saved||ME.ap),L=ME.savedLo||ME.loadouts;return L.map(l=>({id:l.id,name:l.name,ap:joinAp(sp.p,l.ap)}))}
+function myLoadouts(){const sp=splitAp(ME.saved||ME.ap),L=ME.savedLo||ME.loadouts;return L.map(l=>({id:l.id,name:l.name,ic:l.ic||'',ap:joinAp(sp.p,l.ap)}))}
 function loadoutUse(id){const L=ME.savedLo||ME.loadouts,l=L.find(x=>x.id==id);if(!l)return false;const sp=splitAp(ME.saved||ME.ap);ME.loadouts=JSON.parse(JSON.stringify(L));ME.cur=id;ME.person=sp.p;ME.ap=joinAp(sp.p,l.ap);ME.saved=cleanAp(ME.ap);ME.savedCur=id;ME.savedLo=JSON.parse(JSON.stringify(ME.loadouts));syncSavedSnap();saveAll();return true}
 function acct(op,d={}){Net.send('acct',{op,tok:ME.tok||undefined,...d})}
 function toast(t,s=3){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,s*1000)}
@@ -37197,58 +37264,140 @@ function openCust(tab) {
   if (DEV == 'pad' || DEV == 'kb') setTimeout(() => { const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }, 50);
 }
 /* ---------- loadouts and Save (owner: person and loadout are separate; edits are a draft until Save) ---------- */
+/* the icons a loadout can wear in its button and in the loadout list (line drawings, the same weight as the tab icons) */
+const LO_ICONS = [
+  ['snow', 'Snowflake', '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>'],
+  ['leaf', 'Leaf', '<path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19c3-5 6-8 10-10"/>'],
+  ['flame', 'Fire', '<path d="M12 3c3 4 6 6.500 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2.500-5 .2 2 1.200 3 2.500 3.500C11 9.500 11 6 12 3z"/>'],
+  ['moon', 'Moon', '<path d="M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500z"/>'],
+  ['star', 'Star', '<path d="M12 3.500l2.600 5.300 5.900.9-4.300 4.200 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.9z"/>'],
+  ['mark', 'Crosshair', '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>'],
+];
+const loIconPick = (l, i) => LO_ICONS.find(x => x[0] == (l && l.ic)) || LO_ICONS[(i || 0) % LO_ICONS.length];
+const LO_POP = {open: false, size: (() => { try { const s = store.get('losize', 'md'); return s == 'sm' || s == 'md' || s == 'lg' ? s : 'md' } catch (e) { return 'md' } })()};
 function ensureCabUI() {
   if ($('bCSave')) return;
   const h = document.querySelector('#cust .chead');
   const sv = el('button', 'sm save', 'Save'); sv.id = 'bCSave'; sv.type = 'button'; sv.onclick = saveDraft;
   h.insertBefore(sv, $('bMore'));
   const bar = el('div', 'lobar'); bar.id = 'loBar';
-  bar.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 12px 4px;min-width:0;max-width:100%;box-sizing:border-box';
   $('ctabs').parentElement.insertBefore(bar, $('ctabs'));
+  const wrap = el('div', 'lopopw'); wrap.id = 'loPopW'; wrap.hidden = true;
+  const pop = el('div', 'lopop'); pop.id = 'loPop'; pop.dataset.size = LO_POP.size;
+  pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-labelledby', 'loPopT');
+  wrap.append(pop); $('cust').append(wrap);
+  wrap.addEventListener('pointerdown', e => { if (e.target == wrap) loPopClose() });
 }
 function updateSaveBtn() {
   const b = $('bCSave'); if (!b) return; const d = lookDirty();
   b.disabled = !d; b.classList.toggle('on', d); b.setAttribute('aria-label', d ? 'Save changes' : 'No unsaved changes');
 }
+function loPopSetSize(s) {
+  if (s != 'sm' && s != 'md' && s != 'lg') return;
+  LO_POP.size = s; try { store.set('losize', s) } catch (e) {}
+  const pop = $('loPop'); if (pop) pop.dataset.size = s;
+  buildLoadouts();
+}
+function loPopOpen() {
+  ensureCabUI(); const w = $('loPopW'); if (!w) return;
+  LO_POP.open = true; w.hidden = false;
+  const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'true');
+  buildLoadouts();
+}
+function loPopClose() {
+  const w = $('loPopW'); if (w) w.hidden = true;
+  LO_POP.open = false;
+  const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'false');
+}
+function loNameChanged(l, card) {
+  const nm = l.name || 'Loadout';
+  if (card) {
+    const pn = card.querySelector('.loPickN'); if (pn) pn.textContent = nm;
+    const pk = card.querySelector('.loPick'); if (pk) pk.setAttribute('aria-label', 'Use ' + nm);
+    const del = card.querySelector('.loDel'); if (del) del.setAttribute('aria-label', 'Remove ' + nm);
+  }
+  if (l.id == ME.cur) {
+    if ($('loBtnN')) $('loBtnN').textContent = 'Loadout: ' + nm;
+    const gl = document.querySelector('#ctabs .ctglabel[data-grp=loadout]'); if (gl) gl.textContent = 'Loadout — ' + nm;
+  }
+}
 let LO_BAR_KEY = '';
+function loBarBuild() {
+  const bar = $('loBar'); if (!bar) return; bar.textContent = '';
+  const cur = ME.loadouts.find(l => l.id == ME.cur) || ME.loadouts[0], idx = ME.loadouts.indexOf(cur), ic = loIconPick(cur, idx);
+  const b = el('button', 'sm lobtn'); b.id = 'loBtn'; b.type = 'button'; b.dataset.lo = cur ? cur.id : '';
+  b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', LO_POP.open ? 'true' : 'false'); b.setAttribute('aria-controls', 'loPop');
+  b.title = 'Loadouts: pick, rename, add or remove';
+  const icn = el('span', 'loIco'); icn.setAttribute('aria-hidden', 'true'); icn.innerHTML = '<svg viewBox="0 0 24 24">' + ic[2] + '</svg>';
+  const nm = el('span', 'loBtnN', 'Loadout: ' + (cur ? cur.name || 'Loadout' : 'Loadout')); nm.id = 'loBtnN';
+  const cv = el('span', 'loCv'); cv.setAttribute('aria-hidden', 'true'); cv.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+  b.append(icn, nm, cv);
+  b.onclick = () => LO_POP.open ? loPopClose() : loPopOpen();
+  bar.append(b);
+}
+function loPopBuild() {
+  const pop = $('loPop'); if (!pop) return;
+  const act = document.activeElement, inPop = !!(act && pop.contains(act)), fid = inPop ? act.id : '';
+  pop.textContent = ''; pop.dataset.size = LO_POP.size;
+  const head = el('header', 'lopHead');
+  const h = el('h2', null, 'Loadouts'); h.id = 'loPopT'; head.append(h);
+  const tools = el('div', 'loTools');
+  const sizes = el('div', 'loSizes'); sizes.setAttribute('role', 'group'); sizes.setAttribute('aria-label', 'Window size');
+  for (const [sz, lab, nm] of [['sm', 'S', 'Small window'], ['md', 'M', 'Medium window'], ['lg', 'L', 'Large window']]) {
+    const sb = el('button', null, lab); sb.type = 'button'; sb.id = 'loSz-' + sz; sb.dataset.sz = sz; sb.title = nm; sb.setAttribute('aria-label', nm); sb.setAttribute('aria-pressed', LO_POP.size == sz ? 'true' : 'false');
+    sb.onclick = () => loPopSetSize(sz); sizes.append(sb);
+  }
+  tools.append(sizes);
+  const x = el('button', 'ic loX'); x.id = 'loClose'; x.type = 'button'; x.title = 'Close'; x.setAttribute('aria-label', 'Close loadouts');
+  x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = loPopClose; tools.append(x); head.append(tools); pop.append(head);
+  const list = el('div', 'loList'); list.id = 'loList'; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'Your loadouts');
+  for (const [i, l] of ME.loadouts.entries()) {
+    const ic = loIconPick(l, i), isCur = l.id == ME.cur;
+    const card = el('div', 'loCard' + (isCur ? ' cur' : '')); card.dataset.loId = l.id;
+    const top = el('div', 'loTop');
+    const pick = el('button', 'loPick'); pick.type = 'button'; pick.dataset.lo = l.id; pick.setAttribute('aria-pressed', isCur ? 'true' : 'false'); pick.setAttribute('aria-label', 'Use ' + (l.name || 'Loadout'));
+    const pi = el('span', 'loIco'); pi.setAttribute('aria-hidden', 'true'); pi.innerHTML = '<svg viewBox="0 0 24 24">' + ic[2] + '</svg>';
+    const pn = el('span', 'loPickN', l.name || 'Loadout'); pick.append(pi, pn);
+    if (isCur) pick.append(el('span', 'loBadge', 'In use'));
+    pick.onclick = () => pickLoadout(l.id); top.append(pick);
+    const del = el('button', 'sm loDel', 'Remove'); del.type = 'button'; del.id = 'loDel-' + l.id; del.dataset.del = l.id; del.setAttribute('aria-label', 'Remove ' + (l.name || 'Loadout'));
+    if (ME.loadouts.length <= 1) del.disabled = true; else del.onclick = () => deleteLoadout(l.id);
+    top.append(del); card.append(top);
+    const nm = el('input', 'loNameIn'); nm.type = 'text'; nm.maxLength = NAME_MAX; nm.placeholder = 'Loadout name'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.dataset.name = l.id; nm.value = l.name || '';
+    if (isCur) nm.id = 'loName';
+    nm.setAttribute('aria-label', 'Name for ' + (l.name || 'loadout'));
+    nm.oninput = () => { l.name = nm.value.slice(0, NAME_MAX); loNameChanged(l, card); updateSaveBtn() };
+    nm.onchange = () => { if (!String(l.name || '').trim()) { l.name = 'Loadout'; nm.value = 'Loadout'; loNameChanged(l, card); buildLoadouts(); updateSaveBtn() } };
+    nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); nm.blur() } if (e.key == 'Escape') { e.preventDefault(); nm.value = l.name || ''; nm.blur() } };
+    card.append(nm);
+    const ics = el('div', 'loIcos'); ics.setAttribute('role', 'group'); ics.setAttribute('aria-label', 'Icon for ' + (l.name || 'loadout'));
+    for (const [iid, iname, ipath] of LO_ICONS) {
+      const ib = el('button', 'loIc'); ib.type = 'button'; ib.id = 'loIc-' + l.id + '-' + iid; ib.dataset.ic = iid; ib.dataset.for = l.id;
+      ib.title = iname; ib.setAttribute('aria-label', iname); ib.setAttribute('aria-pressed', ic[0] == iid ? 'true' : 'false');
+      ib.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ipath + '</svg>';
+      ib.onclick = () => { l.ic = iid; buildLoadouts(); updateSaveBtn() };
+      ics.append(ib);
+    }
+    card.append(ics); list.append(card);
+  }
+  pop.append(list);
+  const foot = el('footer', 'loFoot');
+  const add = el('button', 'sm loAdd', ME.loadouts.length >= 4 ? '4 loadouts (the most)' : '+ New loadout'); add.id = 'loNew'; add.type = 'button'; add.setAttribute('aria-label', 'New loadout');
+  add.disabled = ME.loadouts.length >= 4; add.onclick = newLoadout;
+  foot.append(add, el('span', 'loNote', 'Changes wait for Save.')); pop.append(foot);
+  if (inPop && fid) { const f = document.getElementById(fid); if (f) f.focus({preventScroll: true}) }
+}
 function buildLoadouts() {
   ensureCabUI(); const bar = $('loBar'); if (!bar) return;
-  const key = JSON.stringify([ME.cur, ME.loadouts.map(l => [l.id, l.name])]);
-  const had = $('loName');
-  if (key == LO_BAR_KEY && had && bar.contains(had)) {
-    const l = ME.loadouts.find(x => x.id == ME.cur);
-    if (document.activeElement != had) had.value = l ? l.name : '';
-    updateSaveBtn(); return;
-  }
-  LO_BAR_KEY = key; bar.textContent = '';
-  const lab = el('span', null, 'Loadout'); lab.style.cssText = 'font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7;flex:0 0 auto;white-space:nowrap';
-  bar.append(lab);
-  for (const l of ME.loadouts) {
-    const b = el('button', 'sm', l.name || 'Loadout'); b.type = 'button'; b.dataset.lo = l.id;
-    b.setAttribute('aria-pressed', l.id == ME.cur ? 'true' : 'false');
-    b.style.cssText = 'padding:4px 9px;max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' + (l.id == ME.cur ? ';outline:2px solid currentColor' : '');
-    b.onclick = () => pickLoadout(l.id); bar.append(b);
-  }
-  if (ME.loadouts.length < 4) {
-    const add = el('button', 'sm', '+ New'); add.id = 'loNew'; add.type = 'button'; add.style.padding = '4px 9px';
-    add.title = 'Add a loadout (up to 4)'; add.setAttribute('aria-label', 'New loadout'); add.onclick = newLoadout; bar.append(add);
-  }
-  const nm = el('input'); nm.id = 'loName'; nm.type = 'text'; nm.maxLength = NAME_MAX; nm.placeholder = 'Loadout name';
-  nm.setAttribute('aria-label', 'Loadout name'); nm.autocomplete = 'off'; nm.spellcheck = false;
-  nm.onfocus = () => setTimeout(() => { bar.scrollLeft = 0; const cp = bar.closest('.cpanel'); if (cp) cp.scrollLeft = 0 }, 0);
-  nm.style.cssText = 'width:9em;min-width:0;padding:4px 8px;height:auto';
-  const cur = ME.loadouts.find(l => l.id == ME.cur); nm.value = cur ? cur.name : '';
-  nm.oninput = () => {
-    const l = ME.loadouts.find(x => x.id == ME.cur); if (!l) return;
-    l.name = nm.value.slice(0, NAME_MAX);
-    const b = bar.querySelector('button[data-lo="' + l.id + '"]'); if (b) b.textContent = l.name || 'Loadout';
-    const gl = document.querySelector('#ctabs .ctglabel[data-grp=loadout]'); if (gl) gl.textContent = 'Loadout — ' + (l.name || 'Loadout');
-    updateSaveBtn();
-  };
-  nm.onchange = () => { const l = ME.loadouts.find(x => x.id == ME.cur); if (l && !l.name.trim()) l.name = 'Loadout'; buildLoadouts(); updateSaveBtn() };
-  nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); nm.blur() } if (e.key == 'Escape') { e.preventDefault(); const l = ME.loadouts.find(x => x.id == ME.cur); nm.value = l ? l.name : ''; nm.blur() } };
-  bar.append(nm); updateSaveBtn();
+  const key = JSON.stringify([ME.cur, LO_POP.size, ME.loadouts.map(l => [l.id, l.ic || ''])]);
+  if (key == LO_BAR_KEY && $('loBtn') && bar.contains($('loBtn'))) { updateSaveBtn(); return }
+  LO_BAR_KEY = key; loBarBuild(); loPopBuild(); updateSaveBtn();
 }
+addEventListener('keydown', e => {
+  if (e.key == 'Escape' && LO_POP.open && !DLG.on && !(e.target && e.target.closest && e.target.closest('#loPop input, #loPop textarea'))) {
+    e.preventDefault(); e.stopImmediatePropagation(); loPopClose();
+  }
+}, true);
 function refreshDraftView() {
   CUST.mine = null; CUST.want = null; CUST.undo = []; CUST.last = null; CUST.page = null;
   $('nm').value = ME.name; showAp(1); custUI(); statsUI(); updateSaveBtn();
@@ -37260,18 +37409,35 @@ function draftGate(fn) {
 }
 function pickLoadout(id) {
   if (id == ME.cur) return;
-  draftGate(() => { if (!loadoutUse(id)) return; refreshDraftView(); });
+  draftGate(() => { if (!loadoutUse(id)) return; refreshDraftView(); loPopClose(); });
 }
 function newLoadout() {
   if (ME.loadouts.length >= 4) { toast('You can have up to 4 loadouts.'); return }
   draftGate(() => {
-    const sp = splitAp(ME.saved || ME.ap), src = ME.loadouts.find(l => l.id == ME.cur);
-    const base = src ? src.ap : {};
-    let n = ME.loadouts.length + 1; const used = new Set(ME.loadouts.map(l => l.id)); let id;
-    do { id = 'l' + n++; } while (used.has(id));
-    ME.loadouts.push({ id, name: 'Loadout ' + (ME.loadouts.length + 1), ap: JSON.parse(JSON.stringify(base)) });
+    const sp = splitAp(ME.saved || ME.ap), base = JSON.parse(JSON.stringify(splitAp(ME.ap).l || {}));
+    let n = 1; const names = new Set(ME.loadouts.map(l => String(l.name || '').toLowerCase()));
+    while (names.has(('loadout ' + n).toLowerCase())) n++;
+    let k = ME.loadouts.length + 1, id; const used = new Set(ME.loadouts.map(l => l.id));
+    do { id = 'l' + k++; } while (used.has(id));
+    const usedIc = new Set(ME.loadouts.map(l => l.ic));
+    const ic = (LO_ICONS.find(x => !usedIc.has(x[0])) || LO_ICONS[ME.loadouts.length % LO_ICONS.length])[0];
+    ME.loadouts.push({ id, name: 'Loadout ' + n, ic, ap: base });
     ME.cur = id; ME.ap = joinAp(sp.p, base); CUST.mine = null; refreshDraftView();
     toast('New loadout added. Press Save to keep it.');
+  });
+}
+function deleteLoadout(id) {
+  if (ME.loadouts.length <= 1) { toast('You need at least one loadout.'); return }
+  draftGate(() => {
+    const i = ME.loadouts.findIndex(x => x.id == id); if (i < 0) return;
+    const wasCur = id == ME.cur;
+    ME.loadouts.splice(i, 1);
+    if (wasCur) {
+      const next = ME.loadouts[Math.min(i, ME.loadouts.length - 1)], sp = splitAp(ME.saved || ME.ap);
+      ME.cur = next.id; ME.person = sp.p; ME.ap = joinAp(sp.p, next.ap);
+    }
+    refreshDraftView();
+    toast('Loadout removed. Press Save to keep it.');
   });
 }
 function saveDraft() {
@@ -37281,7 +37447,7 @@ function saveDraft() {
   lookSave(); $('nm').value = ME.name; buildLoadouts(); if (!$('cust').hidden) showAp(); toast('Saved');
 }
 function closeCustNow() {
-  MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false); qbFirstOff();
+  MENU.mode = 'home'; MENU.view = 'home'; MENU.spinT = 0; custMore(false); loPopClose(); qbFirstOff();
   CUST.last = null; $('cust').hidden = true; showAp();
   $('mHome').hidden = false; $('menu').classList.remove('cz'); gearSync();
   ME.name = limitText($('nm').value, NAME_MAX); $('nm').value = ME.name; saveAll();

@@ -26,23 +26,28 @@ const E = s => p.evaluate(s => window.__E(s), s);
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 /* ---------- loadout bar and Save: drafts, naming, adding, switching and saving ---------- */
 await E(`S.txt=1;S.units='imp';S.calm=1;accApply();dlgClose();if(!$('cust').hidden)closeCustNow();const a=cleanAp({}),sp=splitAp(a);ME.ap=a;ME.name='';ME.person=sp.p;ME.loadouts=[{id:'l1',name:'Loadout 1',ap:sp.l}];ME.cur='l1';lookSave();openCust('body');0`);
-ok(await E(`!!$('loBar')&&document.querySelectorAll('#loBar button[data-lo]').length==1&&$('loName').value=='Loadout 1'&&$('bCSave').disabled`), 'a saved player starts with one loadout and nothing to save');
+ok(await E(`!!$('loBar')&&document.querySelectorAll('#loBar button[data-lo]').length==1&&$('loPopW').hidden&&$('loBtnN').textContent=='Loadout: Loadout 1'&&$('bCSave').disabled`), 'a saved player starts with one loadout button and nothing to save');
+await E(`$('loBtn').click();0`);
+ok(await E(`!$('loPopW').hidden&&document.querySelectorAll('#loPop .loPick[data-lo]').length==1&&$('loName').value=='Loadout 1'&&document.querySelectorAll('#loPop .loIc').length==6&&$('loDel-l1').disabled`), 'the loadout button opens a popup with the list, name, icon choices, and no Remove on the only loadout');
 await E(`const n=$('loName');n.focus();n.value='Winter';n.dispatchEvent(new Event('input',{bubbles:true}));n.blur();0`);
-ok(await E(`document.querySelector('#loBar button[data-lo]').textContent=='Winter'&&!$('bCSave').disabled&&!JSON.parse(localStorage.getItem('gw_loadouts')).some(l=>l.name=='Winter')`), 'a new loadout name is a draft until Save');
+ok(await E(`$('loBtnN').textContent=='Loadout: Winter'&&document.querySelector('#loPop .loPick[data-lo=l1] .loPickN').textContent=='Winter'&&!$('bCSave').disabled&&!JSON.parse(localStorage.getItem('gw_loadouts')).some(l=>l.name=='Winter')`), 'a new loadout name is a draft until Save and shows on the button and in the popup');
 await E(`$('bCSave').click();0`);
 ok(await E(`JSON.parse(localStorage.getItem('gw_loadouts')).some(l=>l.name=='Winter')&&$('bCSave').disabled`), 'Save keeps the loadout name');
 await E(`$('loNew').click();0`);
-ok(await E(`ME.loadouts.length==2&&document.querySelectorAll('#loBar button[data-lo]').length==2&&!$('bCSave').disabled`), 'New adds a second loadout as a draft');
+ok(await E(`ME.loadouts.length==2&&document.querySelectorAll('#loPop .loPick[data-lo]').length==2&&!$('loPopW').hidden&&!$('bCSave').disabled`), 'New adds a second loadout as a draft inside the popup');
 await E(`$('bCSave').click();0`);
 ok(await E(`JSON.parse(localStorage.getItem('gw_loadouts')).length==2&&$('bCSave').disabled`), 'Save keeps the second loadout');
-await E(`document.querySelector('#loBar button[data-lo]').click();const v=(ME.ap.hat|0)==1?2:1;setAp({...ME.ap,hat:v});0`);
-await E(`document.querySelectorAll('#loBar button[data-lo]')[1].click();0`);
+await E(`document.querySelector('#loPop .loPick[data-lo=l1]').click();const v=(ME.ap.hat|0)==1?2:1;setAp({...ME.ap,hat:v});0`);
+ok(await E(`ME.cur=='l1'&&$('loPopW').hidden&&$('loBtnN').textContent=='Loadout: Winter'&&lookDirty()`), 'picking a loadout closes the popup and shows it on the button');
+await E(`$('loBtn').click();0`);
+ok(await E(`!$('loPopW').hidden&&document.querySelector('#loPop .loPick[data-lo=l1]').getAttribute('aria-pressed')=='true'`), 'the popup marks the loadout in use');
+await E(`document.querySelector('#loPop .loPick[data-lo=l2]').click();0`);
 ok(await E(`DLG.on&&$('dlgT').textContent=='Unsaved changes'&&ME.cur=='l1'`), 'switching loadout with unsaved changes asks first');
 await E(`[...$('dlgR').children].find(b=>b.textContent=='Cancel').click();0`);
-ok(await E(`!DLG.on&&ME.cur=='l1'&&lookDirty()`), 'Cancel stays on the draft');
-await E(`document.querySelectorAll('#loBar button[data-lo]')[1].click();0`);
+ok(await E(`!DLG.on&&ME.cur=='l1'&&lookDirty()&&!$('loPopW').hidden`), 'Cancel stays on the draft with the popup still open');
+await E(`document.querySelector('#loPop .loPick[data-lo=l2]').click();0`);
 await E(`[...$('dlgR').children].find(b=>b.textContent=='Discard').click();0`);
-ok(await E(`!DLG.on&&ME.cur=='l2'&&!lookDirty()`), 'Discard throws the draft away and switches');
+ok(await E(`!DLG.on&&ME.cur=='l2'&&!lookDirty()&&$('loPopW').hidden`), 'Discard throws the draft away, switches and puts the popup away');
 /* one clean loadout again for the stillness runs */
 await E(`const a=cleanAp({}),sp=splitAp(a);ME.ap=a;ME.name='';ME.person=sp.p;ME.loadouts=[{id:'l1',name:'Loadout 1',ap:sp.l}];ME.cur='l1';lookSave();openCust('body');0`);
 
