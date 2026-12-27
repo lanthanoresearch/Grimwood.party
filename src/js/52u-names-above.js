@@ -70,7 +70,7 @@ function hudBoxes() {
   const now = performance.now() / 1000; if (NAH.bx && now - NAH.bt < .5) return NAH.bx; NAH.bt = now; const L = [];
   /* every line and button that has a place of its own there (86c), so a new one is never forgotten (322) */
   if (TOUCH && HUDP.on) for (const [id] of HUDT) { const e = $(id); if (hudSeen(e) && e.style.visibility != 'hidden') { const r = e.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) } }
-  if (document.querySelectorAll) for (const x of document.querySelectorAll('#touch .tb,#touch .tfb,#vB,button.ic,#vT>*,#kitr,#chB,#prt,#pst' + (S.stick == 'fixed' ? ',#stk' : ''))) { if (x.hidden || !x.offsetParent && getComputedStyle(x).position != 'fixed') continue; const r = x.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) }
+  if (document.querySelectorAll) for (const x of document.querySelectorAll('#touch .tb,#touch .tfb,#vB,button.ic,#vT>*,#kitr,#chB,#prt' + (S.stick == 'fixed' ? ',#stk' : ''))) { if (x.hidden || !x.offsetParent && getComputedStyle(x).position != 'fixed') continue; const r = x.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) }
   return NAH.bx = L;
 }
 /* a block of w by h whose bottom edge would have its middle at x, y: the nearest place on the screen where it lies on nothing

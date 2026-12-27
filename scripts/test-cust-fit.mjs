@@ -35,7 +35,8 @@ const BOXES = `(()=>{const F=[],R=e=>e.getBoundingClientRect(),hit=(a,b,g=0)=>a.
  if(hit(S,T))F.push('you and the thing overlap');if(hit(S,P))F.push('you and the lists overlap');if(hit(T,P))F.push('the thing and the lists overlap');
  const c=$('thing');if(c.scrollHeight>c.clientHeight+1||c.scrollWidth>c.clientWidth+1)F.push('the thing is cut off: '+$('thN').textContent);
  if($('thN').scrollWidth>$('thN').clientWidth+1)F.push('its name is cut off: '+$('thN').textContent);
- if(/\\d/.test($('thing').textContent))F.push('a number on the card of a thing: '+$('thing').textContent);
+ if(/\\d/.test($('thN').textContent))F.push('a number in the name of a thing: '+$('thN').textContent);
+ const ts=$('thS');if(ts&&!ts.hidden&&(ts.scrollHeight>ts.clientHeight+1||ts.scrollWidth>ts.clientWidth+1))F.push('the stats of a thing are cut off: '+$('thN').textContent);
  if(words($('thN')).bottom>T.bottom||words($('thN')).right>T.right)F.push('its name runs out of the card: '+$('thN').textContent);
  for(const t of $('ctabs').querySelectorAll('button[data-v]')){const r=R(t),s=t.querySelector('span'),w=words(s);inside('kind '+t.dataset.v,r);if(w.left<r.left-.5||w.right>r.right+.5||w.bottom>r.bottom+.5||w.bottom>R(s).bottom+2)F.push('kind '+t.dataset.v+': its name does not fit');if(W<900&&(r.width<44||r.height<34))F.push('kind '+t.dataset.v+' is small for a thumb: '+r.width.toFixed()+'x'+r.height.toFixed())}
  const cb=$('cbody');if(cb.scrollWidth>cb.clientWidth+1)F.push('the list scrolls sideways');

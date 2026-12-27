@@ -35,6 +35,15 @@ function statShown(s, v) {
 /* with its decimals only where they tell something: 8.2 ft, but 230 ft; 5.5 min, but 5 min. A speed always keeps its
    one, so it does not jump about while a slider moves */
 const statNum = (s, x) => { const t = x.toFixed(s.unit == 'm' && abs(x) >= 10 ? 0 : s.fmt); return s.unit == 'm/s' ? t : t.replace(/\.0$/, '') };
+/* a word for how quiet your walk is: the same number the woods use, lower is quieter (39-stats noise) */
+const noiseWord = v => v <= 88 ? 'Quiet' : v > 108 ? 'Loud' : 'Steady';
+function noiseUI(ap) {
+  const box = $('noiseBox'); if (!box) return;
+  const A = wornAp(ap || lookAp()), s = heroStats(A, []).by.noise, feet = APN.sh[A.sh | 0] || 'shoes';
+  const b = bodyOf(A).b, build = b > .15 ? 'heavy build' : b < -.15 ? 'light build' : 'average build';
+  const w = noiseWord(s.total); box.dataset.word = w;
+  $('noiseDesc').textContent = w + ' · ' + feet + ' · ' + build + ' · lower is quieter';
+}
 /* now: what is shown; base: the average person the marks count from; from: before the change being made (said aloud);
    held: a finger on a slider */
 const STP = {now: null, base: null, from: null, held: false, settle: 0, tidy: 0, rows: null};
@@ -84,7 +93,7 @@ function statsUI() {
   STP.now = P;
   for (const s of L) {
     const o = STP.rows[s.k], v = statShown(s, s.total), was = STP.base && STP.base[s.k] ? STP.base[s.k].total : s.total, w = statShown(s, was);
-    const t = v.t + v.u; if (o.val.textContent != t) o.val.textContent = t;
+    const t = v.t + v.u + (s.k == 'noise' ? ' · ' + noiseWord(s.total) : ''); if (o.val.textContent != t) o.val.textContent = t;
     o.r.classList.toggle('nil', !v.n);
     const dv = +(v.n - w.n).toFixed(s.fmt), a = statShare(s, was), b = statShare(s, s.total);
     statMark(o, dv ? {cls: (dv > 0) != statLower(s) ? 'good' : 'bad', t: (dv > 0 ? '+' : '−') + statNum(s, abs(dv))} : null);
@@ -93,7 +102,7 @@ function statsUI() {
     if (dv) { o.part.style.left = 100 * min(a, b) + '%'; o.part.style.width = 100 * abs(a - b) + '%'; o.part.classList.toggle('gone', b < a) }
   }
   if (changed) statsLater();
-  statsFit(); thingUI();
+  noiseUI(); statsFit(); thingUI();
 }
 /* the letters are as large as the lines are tall and the longest line is wide: its name, the biggest mark there can be and
    its number, side by side, at any text size and on any screen. So a mark never touches a name */
@@ -105,7 +114,7 @@ function statsFit() {
   const sans = cs.getPropertyValue('--sans'), serif = cs.getPropertyValue('--serif'), row = box.firstElementChild, rs = getComputedStyle(row);
   let most = 0;
   for (const k in STP.now) {
-    const s = STP.now[k], [, u] = statVal(s, s.total), big = s.unit == 'm/s' ? '88.8' : '188';
+    const s = STP.now[k], [, u] = statVal(s, s.total), big = s.unit == 'm/s' ? '88.8' : s.k == 'noise' ? '188% · Steady' : '188';
     most = max(most, em(sans, s.name) + .92 * (em(sans, '+' + (s.unit == 'm/s' ? '8.8' : '88')) + .72) + 1.1 * em(serif, s.k == 'warm' ? 'all night' : big + u));
   }
   const cols = max(1, round(W / row.getBoundingClientRect().width));

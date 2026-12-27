@@ -63,7 +63,8 @@ if ('computer'.includes(only)) {
   await E(`statsTidy();0`); await p.locator('#spanel').screenshot({path: `${out}/fade-end.png`});
   /* what you hold has no numbers anywhere (owner message 149): not among your stats, and not on its card */
   { const a = await E(shown); await E(`custGo('held');setAp({...ME.ap,hp:2,pg:1,so:2});0`); ok(await E(shown) == a && !/"(hit|shot|mag|glow|lure|ties)"/.test(a), 'a gun and a first-aid kit move none of your stats, and have no lines');
-    const t = await E(`$('thing').textContent`); ok(/Shotgun/i.test(t) && !/\d/.test(t), `the shotgun's card has its name and no numbers: "${t}"`) }
+    /* the card of the thing itself now shows its real numbers (owner request): a gun shows its gun damage */
+    const t = await E(`$('thing').textContent`); ok(/Shotgun/i.test(t) && /Shot damage\s*260/.test(t) && /Holds\s*2/.test(t), `the shotgun's card has its name, gun damage and rounds: "${t}"`) }
   await p.waitForTimeout(400); await p.screenshot({path: `${out}/desk-shotgun.png`});
   await p.keyboard.press('Tab'); await E(`document.querySelector('#ctabs [aria-selected=true]').focus();0`); await p.waitForTimeout(200); await p.locator('.ctabs').screenshot({path: `${out}/tab-focus.png`});
   await b.close();

@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="52d30da9628b">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="82724f6b9897">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -84,7 +84,7 @@ body.mapup :is(#pr,#atp,#nah){visibility:hidden}
 /* never taller than the screen: the words and both buttons stay, only the list between them scrolls */
 #how{grid-template-rows:minmax(0,1fr)}#how .card{max-height:100%;grid-template-rows:auto auto minmax(0,1fr) auto}#hwK{min-height:0;overflow-y:auto;overscroll-behavior:contain;--fu:0px;--fd:0px;-webkit-mask-image:linear-gradient(transparent,#000 var(--fu),#000 calc(100% - var(--fd)),transparent);mask-image:linear-gradient(transparent,#000 var(--fu),#000 calc(100% - var(--fd)),transparent)}#hwK.mup{--fu:26px}#hwK.mdn{--fd:26px}#hwK p{grid-column:1/-1;margin:2px 0 0;font-size:var(--fs-s)}@media (min-width:760px) and (max-height:640px){#hwK{grid-template-columns:auto 1fr auto 1fr}}
 #how .card{gap:var(--s3);padding:var(--s5);border-radius:12px;background:linear-gradient(180deg,rgba(23,24,20,.97),rgba(12,14,12,.97));border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.7)}#how .row{justify-content:flex-start;margin-top:var(--s1)}#hwT{color:var(--ink)}#hwG{font-size:var(--fs-m);line-height:1.4}#how .row .big,#how .row .sm{min-height:var(--hit-big)}
-#pst{position:absolute;left:calc(14px + var(--sl));top:calc(8px + var(--st));width:clamp(108px,min(19vw,30vh),196px);padding:4px 7px;border-radius:6px;background:rgba(10,12,10,.42);border:1px solid rgba(235,228,214,.16);font-size:var(--fs-s);line-height:1.2;text-shadow:0 1px 3px #000;display:grid;gap:2px}#pst>div{display:flex;justify-content:space-between}#pst b{font-weight:400}body.tc #pst{display:none!important}#pst .mb i{background:#c23a28}#pst .mb.s i{background:#d9cfae}#pst.hurt .mb:first-child i{background:#ff5b3d}#mst{position:absolute;left:calc(14px + var(--sl));top:calc(20px + var(--st) + clamp(96px,min(19vw,30vh),196px));width:clamp(96px,min(19vw,30vh),196px);font-size:var(--fs-s);line-height:1.35;text-shadow:0 1px 3px #000;display:grid;gap:3px}#mst>div{display:flex;justify-content:space-between}#mst b{font-weight:400}.mb{height:7px;background:rgba(236,229,214,.16)}.mb i{display:block;height:100%;background:#b3261a}.mb.s{height:3px}.mb.s i{background:#d9cfae}#map{position:absolute;left:calc(14px + var(--sl));top:calc(12px + var(--st));width:clamp(96px,min(19vw,30vh),196px);aspect-ratio:1;opacity:.88}
+#mst{position:absolute;left:calc(14px + var(--sl));top:calc(20px + var(--st) + clamp(96px,min(19vw,30vh),196px));width:clamp(96px,min(19vw,30vh),196px);font-size:var(--fs-s);line-height:1.35;text-shadow:0 1px 3px #000;display:grid;gap:3px}#mst>div{display:flex;justify-content:space-between}#mst b{font-weight:400}.mb{height:7px;background:rgba(236,229,214,.16)}.mb i{display:block;height:100%;background:#b3261a}.mb.s{height:3px}.mb.s i{background:#d9cfae}#map{position:absolute;left:calc(14px + var(--sl));top:calc(12px + var(--st));width:clamp(96px,min(19vw,30vh),196px);aspect-ratio:1;opacity:.88}
 #rot{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:12px;background:var(--pan);padding:18px 24px;border-radius:8px;transition:opacity .6s;font-size:var(--fs-m)}#rot svg{width:44px;height:44px;fill:none;stroke:var(--em);stroke-width:1.7;animation:tip 1.8s ease-in-out infinite}@keyframes tip{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
 #touch{position:fixed;inset:0;touch-action:none}#stk{position:absolute;width:112px;height:112px;border-radius:50%;border:1.5px solid rgba(255,255,255,.24);transform:translate(-50%,-50%);pointer-events:none}#stk i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(235,228,214,.3)}#stk.inv{opacity:0}
 .tb{position:absolute;width:66px;height:66px;border-radius:50%;background:rgba(10,12,10,.4);border:1.5px solid rgba(235,228,214,.34);display:grid;place-content:center;touch-action:none;color:#f1ead9;transition:background .12s,border-color .12s}.tb svg{width:44%;height:44%;min-width:24px;min-height:24px;filter:drop-shadow(0 0 3px #000)}.tb.on{background:rgba(232,105,43,.55)}.tb.can{border-color:var(--em2);color:#fff;background:rgba(232,105,43,.5);box-shadow:0 0 18px rgba(232,105,43,.6);opacity:1!important}.tb.off{opacity:.4}
@@ -671,14 +671,21 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 .kc,.kc.wc{min-height:46px;padding:6px 11px}.kc b{font-size:17px}.kc svg{width:26px;height:26px}
 
 /* ---------- you, and the thing you have picked ---------- */
-.sside{position:absolute;right:calc(18px + var(--sr));top:50%;transform:translateY(-50%);width:min(290px,26vw);display:flex;flex-direction:column;gap:10px;pointer-events:none;animation:slideR .5s .08s var(--ease) both}
-:root.tx2 .sside{width:min(310px,27vw)}
+.sside{position:absolute;right:calc(18px + var(--sr));top:50%;transform:translateY(-50%);width:min(380px,30vw);display:flex;flex-direction:column;gap:10px;pointer-events:none;animation:slideR .5s .08s var(--ease) both}
+:root.tx2 .sside{width:min(380px,30vw)}
 /* --card: the height of the thing's card; the lines of your stats share what is left */
-.sside{--card:92px}
-.sside .spanel,:root.tx2 .sside .spanel{position:static;transform:none;width:auto;animation:none;--room:calc(100dvh - 86px - var(--card) - var(--st) - var(--sb))}
+.sside{--card:124px}
+.sside .spanel,:root.tx2 .sside .spanel{position:static;transform:none;width:auto;animation:none;--room:calc(100dvh - 86px - var(--card) - var(--st) - var(--sb) - 48px)}
 .st{font-size:min(var(--sf),calc(var(--rh)*.66),var(--fit,99px))}
 .tcard{pointer-events:auto;height:var(--card);display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:0 14px;padding:0 16px;border-radius:10px;background:linear-gradient(180deg,rgba(26,17,11,.92),rgba(12,11,9,.9));border:1px solid rgba(232,105,43,.36);box-shadow:0 20px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px);overflow:hidden}
-.tcard h3{margin:0;height:2.3em;display:flex;align-items:center;/* (room for two lines: a longer name moves nothing) */font:400 19px/1.15 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink);min-width:0}
+.tcard h3{margin:0;height:2.3em;display:flex;align-items:center;/* (room for two lines: a longer name moves nothing) */font:400 19px/1.15 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink);min-width:0;overflow:hidden}
+.tinfo{min-width:0;height:100%;box-sizing:border-box;padding-top:8px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;overflow:hidden}
+.tstats{display:flex;flex-wrap:wrap;gap:0 8px;max-height:5.4em;overflow:hidden;font:400 12px/1.3 var(--sans);color:var(--dim)}
+.tstats[hidden]{display:none}.tstats span{white-space:nowrap}.tstats b{font-weight:600;color:rgba(236,229,214,.85);margin-right:3px}.tstats .g{color:var(--good)}.tstats .b{color:#ee7a63}
+/* walking noise: its own clear category under the stats */
+#noiseBox{margin:8px -6px 0;padding:6px 6px 0;height:46px;box-sizing:border-box;overflow:hidden;border-top:1px solid rgba(236,229,214,.12);display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.25;color:var(--dim)}
+#noiseBox b{font:600 10px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--em)}
+#noiseBox[data-word=Quiet] span{color:var(--good)}#noiseBox[data-word=Loud] span{color:#ee7a63}
 .tpic{display:grid;place-items:center;width:88px;height:66px}.tpic canvas{width:100%;height:100%;object-fit:contain}.tpic svg{width:54px;height:54px;fill:none;stroke:var(--dim);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- phones ---------- */
@@ -701,11 +708,13 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .cfw{font-size:11.5px}
  .kc,.kc.wc{min-height:42px;padding:5px 9px}.kc b{font-size:15px}.kc svg{width:21px;height:21px}
  .kc:not(.wc){grid-template-columns:auto 1fr;gap:6px;padding:5px 5px 5px 7px}.gear .kitg{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
- .sside,:root.tx2 .sside{--card:58px;top:calc(8px + var(--st));transform:none;right:calc(8px + var(--sr));width:max(184px,23vw);gap:6px;animation:fade .5s both}
- .sside .spanel,:root.tx2 .sside .spanel{--room:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb));width:auto}
+ .sside,:root.tx2 .sside{--card:112px;top:calc(8px + var(--st));transform:none;right:calc(8px + var(--sr));width:min(300px,38vw);gap:6px;animation:fade .5s both}
+ .sside .spanel,:root.tx2 .sside .spanel{--room:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb) - 34px);width:auto}
  .st{font-size:min(var(--sf),calc(var(--rh)*.78),var(--fit,99px))}
- .tcard{grid-template-columns:56px minmax(0,1fr);gap:0 9px;padding:0 9px;border-radius:8px}.tcard h3{font-size:14.5px}
- .tpic{width:56px;height:42px}.tpic svg{width:32px;height:32px}
+ .tcard{grid-template-columns:50px minmax(0,1fr);gap:0 8px;padding:0 8px;border-radius:8px}.tcard h3{font-size:13.5px;line-height:1.1;height:2.2em}
+ .tinfo{gap:1px;padding-top:6px}.tstats{font-size:10px;line-height:1.2;gap:0 6px;max-height:6.2em}
+ #noiseBox{margin-top:5px;padding-top:4px;height:31px;font-size:10.5px;gap:1px}#noiseBox b{font-size:8.5px}
+ .tpic{width:50px;height:38px}.tpic svg{width:32px;height:32px}
 }
 @media(max-aspect-ratio:4/5){
  .cpanel,.sside{--cp:calc(50dvh + 13px)}.cpanel{width:100%;height:var(--cp);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);--fadeL:0px}
@@ -725,13 +734,15 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .kc,.kc.wc{min-height:44px;padding:5px 10px}.kc b{font-size:16px}.gear .kitg{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:6px}.kc svg{width:22px;height:22px}.kc{gap:8px}.kc:not(.wc){gap:5px;padding:5px 4px 5px 6px}.kc:not(.wc) b{font-size:14.5px}
  .sside{display:contents}.sside .spanel,:root.tx2 .sside .spanel{position:absolute;pointer-events:auto;animation:fade .5s both}
  /* the thing stands at your person's side, where an upright screen has the room */
- .sside .tcard{--card:auto;position:absolute;left:calc(8px + var(--sl));bottom:calc(var(--cp) + 6px);width:min(148px,38vw);height:auto;grid-template-columns:minmax(0,1fr);gap:3px;padding:8px 10px;border-radius:9px;animation:fade .5s both}
- .tcard h3{font-size:15.5px;line-height:1.05;height:2.1em;display:flex;align-items:center}.tpic{width:100%;height:46px}.tpic canvas{height:46px}.tpic svg{width:40px;height:40px}
+ .sside .tcard{--card:auto;position:absolute;left:calc(8px + var(--sl));bottom:calc(var(--cp) + 6px);width:min(240px,66vw);height:120px;grid-template-columns:minmax(0,1fr);gap:3px;padding:7px 9px;border-radius:9px;animation:fade .5s both}
+ .tcard h3{font-size:15.5px;line-height:1.05;height:2.1em;display:flex;align-items:center}.tpic{width:100%;height:42px}.tpic canvas{height:42px}.tpic svg{width:40px;height:40px}
+ .tinfo{padding-top:6px}
+ .tstats{font-size:10.5px;line-height:1.2;gap:0 6px;max-height:6em;overflow:hidden}#noiseBox{display:none}
  .st{font-size:min(var(--sf),calc(var(--rh)*.76),var(--fit,99px))}
  /* the first page fits as it opens: Quick build and all three sliders */
  @media(max-height:880px){.chead{padding-top:3px;padding-bottom:2px}.ctabs{padding-bottom:3px}.ctabs button{min-height:38px;gap:1px}}
  @media(max-height:700px){.cpanel,.sside{--cp:max(50dvh + 13px,348px)}.cpanel{padding-top:2px}.ctabs button{min-height:40px}.ctabs svg{width:18px;height:18px}.ctabs button{font-size:10.5px;gap:1px}.chead{padding-bottom:3px}}
- @media(max-height:800px){.sside .tcard{bottom:calc(var(--cp) + 4px);width:136px;grid-template-columns:36px minmax(0,1fr);gap:0 6px;padding:5px 8px}.tpic{height:30px}.tpic canvas{height:30px}.tpic svg{width:26px;height:26px}.tcard h3{font-size:13.5px;height:30px}}
+ @media(max-height:800px){.sside .tcard{bottom:calc(var(--cp) + 4px);width:min(240px,66vw);grid-template-columns:36px minmax(0,1fr);gap:0 6px;padding:5px 8px}.tpic{height:30px}.tpic canvas{height:30px}.tpic svg{width:26px;height:26px}.tcard h3{font-size:13.5px;height:2.1em}}
 }
 
 /* ---------- a picture for every choice, one short word under it (93d-thing-pics; owner messages 144 and 145) ---------- */
@@ -3032,9 +3043,10 @@ body:has(#pause:not([hidden])) #nah{display:none}
   <aside class="spanel" id="spanel" aria-label="Your stats">
    <h3>You</h3>
    <div id="stats"></div>
+   <div id="noiseBox" aria-label="Walking noise"><b>Walking noise</b><span id="noiseDesc"></span></div>
    <p class="said" id="sSay" aria-live="polite"></p>
   </aside>
-  <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><h3 id="thN"></h3></section>
+  <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><div class="tinfo"><h3 id="thN"></h3><div class="tstats" id="thS"></div></div></section>
   </div>
   <p class="drag dim" id="dragHint">Drag to turn</p>
  </div>
@@ -3150,7 +3162,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
 </div></section>
 
 <div id="cd" hidden role="status" aria-live="assertive"><div class="cdbox"><span class="cdlab">Starting in</span><b id="cdNum"></b><span id="cdMsg">You can still change your loadout.</span><button class="sm" id="bCdX" type="button" hidden>Cancel start</button></div></div>
-<div id="hud" hidden><canvas id="map" width="392" height="392" hidden></canvas><div id="mst" hidden><div class="mb"><i id="mhp"></i></div><div><span>Life</span><b id="mh"></b></div><div class="mb s"><i id="mlp"></i></div><div><span id="mn"></span></div><div><span id="mt"></span></div></div><div id="pst" hidden><div class="mb"><i id="php"></i></div><div><span>Life</span><b id="plh"></b></div><div class="mb s"><i id="pnp"></i></div><div><span id="pc"></span><b id="pt"></b></div></div><div id="msg"></div><div id="pr"><span id="prt"></span><div id="use" hidden><i></i></div></div><div id="tip" hidden></div><div id="rot" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Better with your phone sideways</div></div>
+<div id="hud" hidden><canvas id="map" width="392" height="392" hidden></canvas><div id="mst" hidden><div class="mb"><i id="mhp"></i></div><div><span>Life</span><b id="mh"></b></div><div class="mb s"><i id="mlp"></i></div><div><span id="mn"></span></div><div><span id="mt"></span></div></div><div id="msg"></div><div id="pr"><span id="prt"></span><div id="use" hidden><i></i></div></div><div id="tip" hidden></div><div id="rot" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Better with your phone sideways</div></div>
 <div id="touch" hidden><div id="stk" hidden><i></i></div></div><button class="ic" id="pz" hidden aria-label="Menu"></button>
 <button class="skip" id="bSkip" hidden>Skip</button>
 <div id="cap" hidden><p id="capT"></p><p id="capS"></p></div>
@@ -19415,7 +19427,7 @@ const STAT_DEF=[
  {k:'reach',name:'Arm reach',unit:'%',feat:null,fmt:0},
  /* how well bushes, grass, logs and rocks cover a body of your size */
  {k:'hide',name:'Hiding',unit:'%',feat:null,fmt:0},
- {k:'noise',name:'Noise',unit:'%',feat:null,fmt:0},
+ {k:'noise',name:'Walking noise',unit:'%',feat:null,fmt:0},
  /* the body and what you wear (39b-gear): how easy you are to see, how bright in heat sight, and what it keeps from you: claws, sharp ground, a bite to the head */
  {k:'seen',name:'Easy to see',unit:'%',feat:null,fmt:0},
  {k:'heat',name:'Body heat',unit:'%',feat:null,fmt:0},
@@ -19519,7 +19531,7 @@ function trimFeats(ap,max=ptsOf(ap)){for(let n=ptsUsed(ap);n>max;n--){let k=FEAT
    Each stat: base (an average person), feat (what the feats add), body (what height and build add), kit (what is carried and worn), total */
 function heroStats(ap,kit=[]){
  const ks=kit.length?kit:['none'],held=ks.filter(k=>k!='none'),c=[...(!held.length||ks.includes('none')?[CARRY.none]:[]),...held.map(k=>CARRY[k]||CARRY.stick)];
- const staK=c.reduce((m,x)=>m*x.sta,1),noiseK=c.reduce((s,x)=>s+x.noise,0);
+ const staK=c.reduce((m,x)=>m*x.sta,1),massK=c.reduce((s,x)=>s+(x.mass||0),0),noiseK=c.reduce((s,x)=>s+x.noise,0);
  const f=k=>featOf(ap,k),out={},B=bodyMul(ap);
  /* strong people are slowed less by what they carry, weak ones more */
  const strK=B.strength*(1+f('str')*FEAT_K.str),load=c.reduce((m,x)=>m*(x.spd<1?1-(1-x.spd)/strK:x.spd),1);
@@ -19536,7 +19548,7 @@ function heroStats(ap,kit=[]){
  out.warm=warmStat(DEF.warm,ap);/* 39w */
  out.hands=mk(DEF.hands,100,100,x=>x*W.hand);
  for(const k of['hearing','calm','reach','hide'])out[k]=mk(DEF[k],100,100,x=>x);
- out.noise=mk(DEF.noise,100,100,x=>x*max(.5,1+noiseK+W.noise));
+ out.noise=mk(DEF.noise,100,100,x=>x*max(.5,1+noiseK+W.noise+min(.3,massK*.02)));/* heavier loads are heard further */
  out.seen=mk(DEF.seen,100,100,x=>x*W.see);
  out.heat=mk(DEF.heat,100,100,x=>x*W.heatAll);
  /* claws, the feet and a bite to the head in one number (39h-wear-guard) */out.guard=mk(DEF.guard,0,0,()=>guardOf(W.claw,W.feet,biteGuard(ap,kit.includes('helm'),0)));
@@ -19598,7 +19610,7 @@ const WEAR = {
   f: [
     {},
     {heat: .88, hide: .5},
-    {heat: .85, hide: .8, see: 1.06, head: .12},
+    {heat: .85, hide: .8, see: 1.06, head: .22, claw: .02},/* Hockey mask: a shell over the face, a little more protection */
     {heat: .7, hide: .8, head: .05},
     {heat: .6, hide: .9},
     {},
@@ -27703,7 +27715,7 @@ function hudBoxes() {
   const now = performance.now() / 1000; if (NAH.bx && now - NAH.bt < .5) return NAH.bx; NAH.bt = now; const L = [];
   /* every line and button that has a place of its own there (86c), so a new one is never forgotten (322) */
   if (TOUCH && HUDP.on) for (const [id] of HUDT) { const e = $(id); if (hudSeen(e) && e.style.visibility != 'hidden') { const r = e.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) } }
-  if (document.querySelectorAll) for (const x of document.querySelectorAll('#touch .tb,#touch .tfb,#vB,button.ic,#vT>*,#kitr,#chB,#prt,#pst' + (S.stick == 'fixed' ? ',#stk' : ''))) { if (x.hidden || !x.offsetParent && getComputedStyle(x).position != 'fixed') continue; const r = x.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) }
+  if (document.querySelectorAll) for (const x of document.querySelectorAll('#touch .tb,#touch .tfb,#vB,button.ic,#vT>*,#kitr,#chB,#prt' + (S.stick == 'fixed' ? ',#stk' : ''))) { if (x.hidden || !x.offsetParent && getComputedStyle(x).position != 'fixed') continue; const r = x.getBoundingClientRect(); if (r.width > 1 && r.height > 1) L.push([r.left, r.top, r.right, r.bottom]) }
   return NAH.bx = L;
 }
 /* a block of w by h whose bottom edge would have its middle at x, y: the nearest place on the screen where it lies on nothing
@@ -32590,7 +32602,7 @@ function cancelHud(dt) {
 /* --- the little HUD there is --- */
 const mapC=$('map').getContext('2d');let mapT=0,prS='';
 let useI='',actI='',stI='';
-let mstS='',pstS='';function hud(dt){const me=G.me,on=G.phase=='play'&&me&&!G.winner,al=on&&alive(me);/* dead or out of the woods: no buttons to play with, a tap watches someone else */document.body.classList.toggle('gone',!!on&&!al);gearHud(me,al);if(TOUCH&&al&&!me.mon&&(!!me.nvg!=TLAY.nvg||flareBtn()!=TLAY.flr))buildTouch();if(TOUCH)slotHud(al?me:null);/* Back and Belt: 86d */if(TOUCH)grpHud();if(al&&!me.mon&&me.nvg&&G.gogSay!==me.nvg.id){G.gogSay=me.nvg.id;if(!TOUCH)say(bindLbl('gogg')+': goggles off and on',4)}/* the goggles' own button is there while you wear a pair */fenced('hearing',hearHud,me,al);fenced('hit from',hitFromHud,me,al);/* the creature's own (88n) *//* 88-hear-cue */$('map').hidden=$('mst').hidden=!(al&&me.mon);const pm=al&&!me.mon;$('pst').hidden=!pm;if(pm){/* a person's own panel: life, wind, what is wrong with them, and the clock */const mx=maxLife(me),hp=clamp(me.life/mx),en=clamp(me.en/enMax(me));$('php').style.width=hp*100+'%';$('pnp').style.width=en*100+'%';$('pst').classList.toggle('hurt',hp<.35);const q=ceil(me.life)+' / '+ceil(mx),cond=bleeding(me)?'Bleeding':me.dz>.5?'Dazed':/down|crawl/.test(me.state||'')?'Down':'',w=modeClock();if(q+cond+w!=pstS){pstS=q+cond+w;$('plh').textContent=q;$('pc').textContent=cond;$('pc').hidden=!cond;$('pt').textContent=w}}if(al&&me.mon){$('mhp').style.width=clamp(me.life/me.maxLife)*100+'%';/* healing back to full (46c monRegen): the bar glows while it fills */$('mhp').classList.toggle('rg',!!me.regen);const t=max(0,G.len-G.t),q=ceil(me.life)+' / '+me.maxLife,n=hunters().filter(h=>alive(h)&&!h.kst).length,z=G.inf&&modeId()=='classic'?''/* (its clock says how many are still standing) */:n+(n==1?' person left':' people left'),w=modeClock();if(q+z+w!=mstS){mstS=q+z+w;$('mh').textContent=q;$('mn').textContent=z;$('mn').hidden=!z;$('mt').textContent=w}$('mlp').style.width=(me.charge||0)*100+'%'}let s='',ai='drop',pk='act';if(al){const x=me.use||me.act?null:interactAs(me,JALL);if(x)pk=jobAct(JFOR[x.a]||'task');/* the key of the job it is (80b-jobs) */ATP.x=x;const heal=!me.mon&&bleeding(me)&&arms(me)&&(me.belt||me.sleeve||me.tool&&me.tool.k=='tq'||medN(me))&&!/down|held|pinned/.test(me.state);
+let mstS='';function hud(dt){const me=G.me,on=G.phase=='play'&&me&&!G.winner,al=on&&alive(me);/* dead or out of the woods: no buttons to play with, a tap watches someone else */document.body.classList.toggle('gone',!!on&&!al);gearHud(me,al);if(TOUCH&&al&&!me.mon&&(!!me.nvg!=TLAY.nvg||flareBtn()!=TLAY.flr))buildTouch();if(TOUCH)slotHud(al?me:null);/* Back and Belt: 86d */if(TOUCH)grpHud();if(al&&!me.mon&&me.nvg&&G.gogSay!==me.nvg.id){G.gogSay=me.nvg.id;if(!TOUCH)say(bindLbl('gogg')+': goggles off and on',4)}/* the goggles' own button is there while you wear a pair */fenced('hearing',hearHud,me,al);fenced('hit from',hitFromHud,me,al);/* the creature's own (88n) *//* 88-hear-cue */$('map').hidden=$('mst').hidden=!(al&&me.mon);if(al&&me.mon){$('mhp').style.width=clamp(me.life/me.maxLife)*100+'%';/* healing back to full (46c monRegen): the bar glows while it fills */$('mhp').classList.toggle('rg',!!me.regen);const t=max(0,G.len-G.t),q=ceil(me.life)+' / '+me.maxLife,n=hunters().filter(h=>alive(h)&&!h.kst).length,z=G.inf&&modeId()=='classic'?''/* (its clock says how many are still standing) */:n+(n==1?' person left':' people left'),w=modeClock();if(q+z+w!=mstS){mstS=q+z+w;$('mh').textContent=q;$('mn').textContent=z;$('mn').hidden=!z;$('mt').textContent=w}$('mlp').style.width=(me.charge||0)*100+'%'}let s='',ai='drop',pk='act';if(al){const x=me.use||me.act?null:interactAs(me,JALL);if(x)pk=jobAct(JFOR[x.a]||'task');/* the key of the job it is (80b-jobs) */ATP.x=x;const heal=!me.mon&&bleeding(me)&&arms(me)&&(me.belt||me.sleeve||me.tool&&me.tool.k=='tq'||medN(me))&&!/down|held|pinned/.test(me.state);
    if(me.ask&&!me.mon)ai='grab';else if(x){/* what is done with a person stands at them (52v) */s=atDo(x)&&!me.mon?'':x.s;ai=x.a=='treat'||x.a=='help'?'aid':/light|kindle|mkfire|feed/.test(x.a)?'flame':'grab'}else if(heal&&!me.use){pk=jobAct('self');s=medN(me)&&!(me.tool&&me.tool.k=='tq')?'Hold to treat your wounds with the first-aid kit':arms(me)<2?'Hold to tie off your wound. One arm makes it slow':'Hold to tie off your wound';ai='aid'}else if(me.use)/* while you hold it, the button keeps the picture it had */ai=/self|treat/.test(me.use.k)?'aid':/light|kindle|mkfire|feed/.test(me.use.k)?'flame':'grab';else if(me.mon&&me.state=='hold'){/* someone in its hands: what it can do with them (46c) */s='#'+jobLbl('slam')+'|Slam them down. '+jobLbl('athrow')+': throw. '+jobLbl('finish')+': finish. '+jobLbl('mrel')+': let go';ai='grab'}else if(me.mon&&me.state=='ok'&&!me.tool&&me.ground&&findTree(me,1.3)){s='Climb';ai='climb';pk=jobAct('climb')}else if(me.mon&&me.state=='ok'&&me.tool){/* a thing in its hands is a club or a missile */s='#'+jobLbl('club')+'|Club with it. Hold '+jobLbl('athrow')+' to aim a throw, let go to throw';ai='drop'}else if(me.mon&&me.state=='tree'){s='#'+bindLbl('jump')+'|Leap where you look';ai='climb'}}else if(on&&(me.out||(me.deadT||0)>2)){const w=specOf();/* who is watched stands alone at the bottom (92d specName): never a name and a key in one line (msg 224) */s=TOUCH?w===me?'~You':'':'#'+bindLbl('specN')+'|'+(w===me?'See the others':'Next person')}
  if(TOUCH&&s[0]!='#'&&s)s=s.replace(/^Hold to /,'Hold: ');if(TOUCH&&s.startsWith('#')&&al)s='';
  if(al&&!S.pick&&!coach.on&&!me.mon)s='';
@@ -32881,7 +32893,7 @@ function hudUnpack() {
 }
 function hudPack(force) {
   if (!TOUCH || !TLAY.L || $('hud').hidden || G.phase != 'play') { if (HUDP.on) hudUnpack(); return }
-  let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + BLT.open + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + $('pst').hidden + ' ';
+  let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + BLT.open + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + ' ';
   /* the row at the top right can fill up while words are already standing there */
   for (const i of ['pz', 'chT', 'vB', 'spP']) s += $(i).offsetWidth + ',';
   for (const [id] of HUDT) { const e = $(id); if (hudSeen(e)) s += '|' + id + e.textContent + (id == 'mobj' || id == 'pr' ? e.querySelectorAll('[hidden]').length : '') }
@@ -32911,7 +32923,7 @@ function hudPack(force) {
     st.visibility = best ? '' : 'hidden'; if (!best) continue;
     const r = best[0]; st.maxWidth = best[1]; st.width = best[2];
     /* these are drawn from their middle (their own CSS) */
-    st.left = (/^(pr|mobj|msg|phP|vT|mwC|pst)$/.test(id) ? r[0] : (r[0] + r[2]) / 2) + 'px'; st.top = r[1] + 'px'; T.push(r);
+    st.left = (/^(pr|mobj|msg|phP|vT|mwC)$/.test(id) ? r[0] : (r[0] + r[2]) / 2) + 'px'; st.top = r[1] + 'px'; T.push(r);
   }
 }
 
@@ -37934,6 +37946,15 @@ function statShown(s, v) {
 /* with its decimals only where they tell something: 8.2 ft, but 230 ft; 5.5 min, but 5 min. A speed always keeps its
    one, so it does not jump about while a slider moves */
 const statNum = (s, x) => { const t = x.toFixed(s.unit == 'm' && abs(x) >= 10 ? 0 : s.fmt); return s.unit == 'm/s' ? t : t.replace(/\.0$/, '') };
+/* a word for how quiet your walk is: the same number the woods use, lower is quieter (39-stats noise) */
+const noiseWord = v => v <= 88 ? 'Quiet' : v > 108 ? 'Loud' : 'Steady';
+function noiseUI(ap) {
+  const box = $('noiseBox'); if (!box) return;
+  const A = wornAp(ap || lookAp()), s = heroStats(A, []).by.noise, feet = APN.sh[A.sh | 0] || 'shoes';
+  const b = bodyOf(A).b, build = b > .15 ? 'heavy build' : b < -.15 ? 'light build' : 'average build';
+  const w = noiseWord(s.total); box.dataset.word = w;
+  $('noiseDesc').textContent = w + ' · ' + feet + ' · ' + build + ' · lower is quieter';
+}
 /* now: what is shown; base: the average person the marks count from; from: before the change being made (said aloud);
    held: a finger on a slider */
 const STP = {now: null, base: null, from: null, held: false, settle: 0, tidy: 0, rows: null};
@@ -37983,7 +38004,7 @@ function statsUI() {
   STP.now = P;
   for (const s of L) {
     const o = STP.rows[s.k], v = statShown(s, s.total), was = STP.base && STP.base[s.k] ? STP.base[s.k].total : s.total, w = statShown(s, was);
-    const t = v.t + v.u; if (o.val.textContent != t) o.val.textContent = t;
+    const t = v.t + v.u + (s.k == 'noise' ? ' · ' + noiseWord(s.total) : ''); if (o.val.textContent != t) o.val.textContent = t;
     o.r.classList.toggle('nil', !v.n);
     const dv = +(v.n - w.n).toFixed(s.fmt), a = statShare(s, was), b = statShare(s, s.total);
     statMark(o, dv ? {cls: (dv > 0) != statLower(s) ? 'good' : 'bad', t: (dv > 0 ? '+' : '−') + statNum(s, abs(dv))} : null);
@@ -37992,7 +38013,7 @@ function statsUI() {
     if (dv) { o.part.style.left = 100 * min(a, b) + '%'; o.part.style.width = 100 * abs(a - b) + '%'; o.part.classList.toggle('gone', b < a) }
   }
   if (changed) statsLater();
-  statsFit(); thingUI();
+  noiseUI(); statsFit(); thingUI();
 }
 /* the letters are as large as the lines are tall and the longest line is wide: its name, the biggest mark there can be and
    its number, side by side, at any text size and on any screen. So a mark never touches a name */
@@ -38004,7 +38025,7 @@ function statsFit() {
   const sans = cs.getPropertyValue('--sans'), serif = cs.getPropertyValue('--serif'), row = box.firstElementChild, rs = getComputedStyle(row);
   let most = 0;
   for (const k in STP.now) {
-    const s = STP.now[k], [, u] = statVal(s, s.total), big = s.unit == 'm/s' ? '88.8' : '188';
+    const s = STP.now[k], [, u] = statVal(s, s.total), big = s.unit == 'm/s' ? '88.8' : s.k == 'noise' ? '188% · Steady' : '188';
     most = max(most, em(sans, s.name) + .92 * (em(sans, '+' + (s.unit == 'm/s' ? '8.8' : '88')) + .72) + 1.1 * em(serif, s.k == 'warm' ? 'all night' : big + u));
   }
   const cols = max(1, round(W / row.getBoundingClientRect().width));
@@ -38067,10 +38088,13 @@ const QB_ART = {
 /* which thing the card is about, for a worn look on a tab: {f: its field, i: the choice, n: its name, m: its mesh or
    null, ic: its line picture} */
 function thingShown(A, tab, last) {
-  const pickf = {head: A.sg ? 'sg' : 'hat', mask: last == 'sc' || last == 'bc' && A.sc ? 'sc' : A.fg ? 'fg' : !A.f && A.sc && last != 'f' ? 'sc' : 'f', top: last == 'ol' || last == 'oc' || !last && A.ol ? 'ol' : 'top', legs: 'pc', feet: 'sh', hands: 'gl', belt: last == 'bo' || !last && !A.so && A.bo ? 'bo' : 'so'}[tab] || 'st';
+  /* (a gun is its own pick on the held tab: the card must show the gun, not whatever is in the other hand) */
+  const pickf = {head: A.sg ? 'sg' : 'hat', mask: last == 'sc' || last == 'bc' && A.sc ? 'sc' : A.fg ? 'fg' : !A.f && A.sc && last != 'f' ? 'sc' : 'f', top: last == 'ol' || last == 'oc' || !last && A.ol ? 'ol' : 'top', legs: 'pc', feet: 'sh', hands: 'gl', belt: last == 'bo' || !last && !A.so && A.bo ? 'bo' : 'so', held: last == 'hp' ? 'hp' : 'st'}[tab] || 'st';
   const i = A[pickf] | 0, F = lookFields().find(f => f.k == pickf), T = {f: pickf, i, ic: TAB_IC[tab] || TAB_IC.held, m: null};
   T.n = ((APN[pickf] || [])[i] || '').replace(/ \(empty\)$/, '');
-  if (pickf == 'st') {
+  if (pickf == 'hp') {
+    const k = START_KIT[4 + i] || 'none'; T.n = k == 'none' ? 'Bare hands' : T.n.replace(/ \(empty\)$/, ''); T.ic = KIT_IC[k]; T.m = k == 'none' ? null : CARRY_TO[k] || k;
+  } else if (pickf == 'st') {
     const k = START_KIT[i]; T.n = k == 'none' ? 'Bare hands' : T.n; T.ic = KIT_IC[k]; T.m = k == 'none' ? null : CARRY_TO[k] || k;
   } else if (pickf == 'so') {
     const k = BELT_KIT[i]; T.m = k; if (!k) T.n = 'Your belt and a sleeve';
@@ -38084,12 +38108,73 @@ function thingShown(A, tab, last) {
 }
 /* the card on the page. Its place and size never change (nothing on this screen moves when you pick something), only
    what is in it */
-const THG = {key: '', pic: ''};
+const THG = {key: '', pic: '', stats: ''};
+/* What a thing does, read from the same tables the woods use (owner request: show the damage of a bat or a gun,
+   protection, warmth, weight and how loud it is while you walk). Every number comes from 39-stats, 39b-gear, 39w,
+   39d-kit-stats, 40-sim and 40d-arms, never a copy. */
+const TSTAT_F = {ol: 1, hat: 1, f: 1, sc: 1, sh: 1, gl: 1, top: 1};
+const _tn1 = v => (round(v * 10) / 10).toString().replace(/\.0$/, '');
+function thingStats(T) {
+  const out = [], put = (l, v, good) => { if (v != null && v !== '') out.push({l, v: String(v), good: good || 0}) };
+  const m = T.m;
+  /* clothes, shoes, gloves, masks: the real difference this piece makes on an average person */
+  if (!m && TSTAT_F[T.f] && T.i) {
+    /* (shoes are compared with bare feet, the quietest: so every shoe says how much louder it is) */
+    const bi = T.f == 'sh' ? (T.i == 3 ? 0 : 3) : 0;
+    const base = cleanAp({...AP0, [T.f]: bi}), cur = cleanAp({...AP0, [T.f]: T.i});
+    const a = heroStats(wornAp(base), []).by, b = heroStats(wornAp(cur), []).by;
+    const g = round(b.guard.total - a.guard.total); if (g) put('Protection', (g > 0 ? '+' : '−') + abs(g) + '%', g > 0 ? 1 : -1);
+    const w = b.warm.total - a.warm.total;
+    if (b.warm.total >= WARM_ALL && a.warm.total < WARM_ALL) put('Warmth', 'all night', 1);
+    else if (abs(w) >= .05) put('Warmth', (w > 0 ? '+' : '−') + _tn1(abs(w)) + ' min', w > 0 ? 1 : -1);
+    const n = b.noise.total - a.noise.total;
+    if (abs(n) >= .05) put('Walking noise', (n < 0 ? '−' : '+') + _tn1(abs(n)) + '%', n < 0 ? 1 : -1);
+    const sp = b.speed.total - a.speed.total;
+    if (abs(sp) >= .02) put('Speed', (sp > 0 ? '+' : '−') + _tn1(abs(sp)) + ' m/s', sp > 0 ? 1 : -1);
+    const se = b.seen.total - a.seen.total;
+    if (abs(se) >= .05) put('Easy to see', (se > 0 ? '+' : '−') + _tn1(abs(se)) + '%', se < 0 ? 1 : -1);
+    const ht = b.heat.total - a.heat.total;
+    if (abs(ht) >= .05) put('Body heat', (ht > 0 ? '+' : '−') + _tn1(abs(ht)) + '%', ht < 0 ? 1 : -1);
+    const si = b.sight.total - a.sight.total;
+    if (abs(si) >= .05) put('Night sight', (si > 0 ? '+' : '−') + _tn1(abs(si)) + '%', si > 0 ? 1 : -1);
+    return out;
+  }
+  if (!m || m == 'none') return out;
+  const ck = CARRY[m] ? m : (CARRY_OF[m] || m), c = CARRY[ck] || CARRY.stick;
+  /* what it weighs, and what carrying it does to how loud your steps are */
+  if (c.mass) put('Weight', _tn1(c.mass) + ' kg');
+  const loud = (c.noise || 0) + min(.3, c.mass * .02);
+  if (loud > .005) put('Walking noise', '+' + round(loud * 100) + '%', -1);
+  if (m == 'flaregun') { put('Damage', FLG.dmg); put('Burns people', FLG.hurt); put('Flares', FLG.n) }
+  else if (GUNS[m]) {
+    put('Shot damage', MON_GUN[m] ?? 0); if (GUN_R[m]) put('Gun reach', GUN_R[m] + ' m');
+    put('Holds', GUNS[m].cap); if (WPN[m]) put('Swing', WPN[m].d);
+  } else if (WPN[m] && !['tq', 'map', 'decoy'].includes(m)) {
+    put('Damage', WPN[m].d); put('Reach', _tn1(WPN[m].r) + ' m'); if (THROWD[m]) put('Throw', THROWD[m]);
+  }
+  if (m == 'torch' || m == 'flash') { put('Shows at', round(lightSeen(m)) + ' m'); put('Lasts', _tn1((m == 'torch' ? TORCH_T : FLASH_T) / 60) + ' min') }
+  if (m == 'nvg') put('Night sight', round(nightReach(true, null)) + ' m');
+  if (m == 'thg') put('Sees', 'body heat');
+  if (m == 'helm') put('Protection', '+' + round(biteGuard(AP0, true, 0) * GUARD_K.bite * 100) + '%', 1);
+  if (m == 'decoy') put('Lasts', _tn1(DECOY_T / 60) + ' min');
+  if (m == 'med') { put('Bandages', TIES.med); put('Time', _tn1(TIE_T.med) + ' s') }
+  if (m == 'tq') { put('Bandages', TIES.tq); put('Time', _tn1(TIE_T.tq) + ' s') }
+  if (m == 'map') put('Opens', 'the paper map');
+  if (m == 'flare') { put('Burns people', FLG.hurt); put('Lasts', round(FLG.hang) + ' s') }
+  if (m == 'fkit') put('Lights', 'a fire');
+  return out;
+}
 function thingUI() {
   const box = $('thing'); if ($('cust').hidden) return;
   const T = thingShown(lookAp(), CUST.tab, CUST.last);
   box.hidden = false;
   if (THG.key != T.n) { THG.key = T.n; $('thN').textContent = T.n }
+  const S = thingStats(T), sk = T.n + '|' + S.map(s => s.l + s.v).join(',');
+  if (THG.stats != sk) {
+    THG.stats = sk; const sb = $('thS'); sb.textContent = '';
+    for (const q of S) { const sp = el('span', q.good > 0 ? 'g' : q.good < 0 ? 'b' : ''); sp.append(el('b', null, q.l), q.v); sb.append(sp) }
+    sb.hidden = !S.length;
+  }
   /* a carried thing by itself; clothes as they are on you, close up, with nothing over them, fading out at the edges.
      Gloves look the same on everybody and are lost beside a pair of trousers: they have the picture of their own button */
   const own = T.f == 'gl' && picKeyOf('gl', T.i), cl = !T.m && !own && PORT_CLOSE[T.f] ? T.f : '', ap = cl && wornOnly(cl), pk = cl ? cl + portKey(ap) : T.m || T.f + T.i, make = cl || T.m;

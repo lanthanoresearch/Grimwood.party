@@ -22,7 +22,7 @@ const STAT_DEF=[
  {k:'reach',name:'Arm reach',unit:'%',feat:null,fmt:0},
  /* how well bushes, grass, logs and rocks cover a body of your size */
  {k:'hide',name:'Hiding',unit:'%',feat:null,fmt:0},
- {k:'noise',name:'Noise',unit:'%',feat:null,fmt:0},
+ {k:'noise',name:'Walking noise',unit:'%',feat:null,fmt:0},
  /* the body and what you wear (39b-gear): how easy you are to see, how bright in heat sight, and what it keeps from you: claws, sharp ground, a bite to the head */
  {k:'seen',name:'Easy to see',unit:'%',feat:null,fmt:0},
  {k:'heat',name:'Body heat',unit:'%',feat:null,fmt:0},
@@ -126,7 +126,7 @@ function trimFeats(ap,max=ptsOf(ap)){for(let n=ptsUsed(ap);n>max;n--){let k=FEAT
    Each stat: base (an average person), feat (what the feats add), body (what height and build add), kit (what is carried and worn), total */
 function heroStats(ap,kit=[]){
  const ks=kit.length?kit:['none'],held=ks.filter(k=>k!='none'),c=[...(!held.length||ks.includes('none')?[CARRY.none]:[]),...held.map(k=>CARRY[k]||CARRY.stick)];
- const staK=c.reduce((m,x)=>m*x.sta,1),noiseK=c.reduce((s,x)=>s+x.noise,0);
+ const staK=c.reduce((m,x)=>m*x.sta,1),massK=c.reduce((s,x)=>s+(x.mass||0),0),noiseK=c.reduce((s,x)=>s+x.noise,0);
  const f=k=>featOf(ap,k),out={},B=bodyMul(ap);
  /* strong people are slowed less by what they carry, weak ones more */
  const strK=B.strength*(1+f('str')*FEAT_K.str),load=c.reduce((m,x)=>m*(x.spd<1?1-(1-x.spd)/strK:x.spd),1);
@@ -143,7 +143,7 @@ function heroStats(ap,kit=[]){
  out.warm=warmStat(DEF.warm,ap);/* 39w */
  out.hands=mk(DEF.hands,100,100,x=>x*W.hand);
  for(const k of['hearing','calm','reach','hide'])out[k]=mk(DEF[k],100,100,x=>x);
- out.noise=mk(DEF.noise,100,100,x=>x*max(.5,1+noiseK+W.noise));
+ out.noise=mk(DEF.noise,100,100,x=>x*max(.5,1+noiseK+W.noise+min(.3,massK*.02)));/* heavier loads are heard further */
  out.seen=mk(DEF.seen,100,100,x=>x*W.see);
  out.heat=mk(DEF.heat,100,100,x=>x*W.heatAll);
  /* claws, the feet and a bite to the head in one number (39h-wear-guard) */out.guard=mk(DEF.guard,0,0,()=>guardOf(W.claw,W.feet,biteGuard(ap,kit.includes('helm'),0)));

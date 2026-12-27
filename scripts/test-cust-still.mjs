@@ -55,7 +55,7 @@ await E(`const a=cleanAp({}),sp=splitAp(a);ME.ap=a;ME.name='';ME.person=sp.p;ME.
 await E(`window.__still = {
   /* the parts whose job is to move: the filled bars, the mark of what a change did (between the name and the number,
      within the line), the slider's own knob; what the card of the picked thing says (the card itself holds still) */
-  skip: '.sbar *, .std, .std *, #cMore, #cMore *, #thPic *',
+  skip: '.sbar *, .std, .std *, #cMore, #cMore *, #thPic *, #thS, #thS *',/* (the thing's stats text changes with the pick; the card itself holds still) */
   /* text may change its width inside its line; places and heights may not */
   snap() {
     const M = new Map();

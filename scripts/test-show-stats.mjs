@@ -104,8 +104,16 @@ for (const [what, o] of [['shortest', {h: .827}], ['tallest', {h: 1.173}], ['thi
 /* every look field the game's own files read (not the drawing of people) is one this test plays */
 const KNOWN = new Set([...FIELDS.map(f => f.k), ...J('FEAT').map(f => f[0]), 'h', 'b', 'wi', 'pg']), strange = [];
 for (const f of readdirSync('src/js').filter(f => /^(3[5-9]|4\d|5\d|8[5-7])/.test(f))) for (const x of readFileSync('src/js/' + f, 'utf8').matchAll(/\bap\.([a-zA-Z]\w*)/g)) if (!KNOWN.has(x[1]) && x[1] != 'name') strange.push(f + ': ap.' + x[1]);
-/* the card of a thing is its picture and its name, no number in it (owner message 149) */
-for (const f of FIELDS.filter(f => !f.look)) for (const i of f.list) { const c = J(`thingShown(wornAp(cleanAp(${JSON.stringify({...plain, [f.k]: i})})),'${f.tab}','${f.k}')`); check(c.n && !/\d|%/.test(c.n) && !c.rows && !c.o, ` the card of ${f.name} ${i} is a name and nothing more: ${c.n}`) }
+/* the card of a thing shows its picture, its name and the real numbers of what it does (owner request: show the
+   damage of a bat or a gun, protection, warmth, weight and walking noise). The name itself has no numbers. */
+for (const f of FIELDS.filter(f => !f.look)) for (const i of f.list) {
+  const T = J(`thingShown(wornAp(cleanAp(${JSON.stringify({...plain, [f.k]: i})})),'${f.tab}','${f.k}')`), c = T, st = J(`thingStats(thingShown(wornAp(cleanAp(${JSON.stringify({...plain, [f.k]: i})})),'${f.tab}','${f.k}'))`);
+  const none = !/^(Bare|None|Nothing|No scarf|Your belt|The paper map)/.test(c.n) && !(c.f == 'st' && c.n == 'Nothing') && !(c.f == 'bo' && !c.i) && !(c.f == 'so' && !c.i);
+  check(c.n && !/\d|%/.test(c.n), ` the name on the card of ${f.name} ${i} has no numbers: ${c.n}`);
+  /* (a purely cosmetic option changes no number anywhere, so its card has none to show) */
+  const quietOne = quiet.includes(`${f.name}: ${f.opts[i] || 'colour ' + (i + 1)}`);
+  check(!none || st.length > 0 || i == 0 || quietOne, ` the card of ${f.name}: ${c.n} shows what it does` + (st.length ? ' (' + st.map(x => x.l + ' ' + x.v).join(', ') + ')' : ''));
+}
 check(!strange.length, 'every look field the game reads is played here' + (strange.length ? ': ' + [...new Set(strange)].join(', ') : ''));
 
 /* names only: no number, percent or sentence in the name of an option or a stat */

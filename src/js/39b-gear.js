@@ -46,7 +46,7 @@ const WEAR = {
   f: [
     {},
     {heat: .88, hide: .5},
-    {heat: .85, hide: .8, see: 1.06, head: .12},
+    {heat: .85, hide: .8, see: 1.06, head: .22, claw: .02},/* Hockey mask: a shell over the face, a little more protection */
     {heat: .7, hide: .8, head: .05},
     {heat: .6, hide: .9},
     {},
