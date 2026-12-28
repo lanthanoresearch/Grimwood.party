@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="7ba1aad121cb">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="164f5cb0b529">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -3221,17 +3221,12 @@ body:has(#pause:not([hidden])) #nah{display:none}
 #cust{--pad-edge:14px;--pw:clamp(408px,34vw,480px);--sw:min(316px,24vw)}
 #cust .cpanel{position:absolute;left:calc(var(--pad-edge) + var(--sl));top:calc(var(--pad-edge) + var(--st));bottom:calc(var(--pad-edge) + var(--sb));width:var(--pw);display:grid;grid-template-columns:152px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0;border-radius:18px;border:1px solid rgba(236,229,214,.12);background:linear-gradient(180deg,rgba(17,19,17,.93),rgba(8,10,9,.93));box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;animation:slideL .4s var(--ease) both;--fadeL:152px}
 #cust .cpanel::after{background:linear-gradient(rgba(9,11,10,0),rgba(9,11,10,.96) 80%)}
-/* the header bar: back, your name, the loadout pill, Save, and the More menu */
+/* the header bar: back, your name, Save, and the More menu */
 #cust .chead{grid-column:1/-1;grid-row:1;position:relative;display:flex;align-items:center;gap:6px;min-height:56px;padding:9px 10px 9px 10px;margin:0;border-bottom:1px solid var(--line)}
 #cust .chead .back{flex:none;width:38px;height:38px;min-height:38px;padding:0;gap:0;justify-content:center;border-radius:11px}
 #cust .chead .back span{display:none}
 #cust .chead .back svg{width:22px;height:22px}
 #cust #nm.nmbtn{flex:1 1 30px;height:38px;padding:0 6px;font:400 18px/1 var(--serif);border-radius:10px}
-#cust .chead .lobar{display:flex;align-items:center;flex:none;max-width:min(48%,190px);padding:0;margin:0}
-#cust .chead .lobtn{min-height:36px;max-width:100%;gap:5px;padding:3px 6px 3px 3px;border-radius:999px;border:1px solid rgba(236,229,214,.14);background:rgba(236,229,214,.055);font-size:12px}
-#cust .chead .loIco{width:26px;height:26px}
-#cust .chead .loIco svg{width:16px;height:16px}
-#cust .chead .loCv svg{width:13px;height:13px}
 #cust .chead .save{flex:none;min-height:36px;padding:0 11px;font-size:13px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
 #cust .chead .save.on{background:var(--em);border-color:var(--em);color:#160802;font-weight:600;box-shadow:0 4px 16px rgba(232,105,43,.3)}
 #cust .chead .save.on:hover{background:var(--em2);border-color:var(--em2)}
@@ -3249,7 +3244,21 @@ body:has(#pause:not([hidden])) #nah{display:none}
 #cust .ctabs button[aria-selected=true] svg{color:var(--em2);opacity:1}
 #cust .ctabs button:focus-visible{outline-offset:-2px}
 #cust .ctabs .ctglabel{flex:none;margin:0;padding:9px 11px 4px;font:700 8.5px/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cust .ctabs .ctglabel:not(:first-child){margin-top:5px;border-top:1px solid var(--line2);padding-top:10px}
+/* on a computer the two groups share the rail, split by a clear line: your person above, this loadout below */
+#cust .ctabs .ctglabel[data-grp=person]{padding-top:6px}
+#cust .ctabs .ctglabel[data-grp=loadout]{margin-top:8px;border-top:1px solid rgba(236,229,214,.2);padding-top:12px}
+/* the two phone tabs: hidden on a computer; the phone rules below show them */
+#cust .ctabs .csec{display:none}
+/* the loadout switch sits in the loadout section, with its kinds, and fits its own border comfortably */
+#cust .ctabs .lobar{display:block;padding:0 7px 4px;margin:0;max-width:none;min-width:0}
+#cust .ctabs .lobtn{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;width:100%;min-height:40px;padding:4px 6px 4px 5px;margin:0;border-radius:11px;border:1px solid rgba(236,229,214,.15);background:rgba(236,229,214,.055);font-size:12.5px;line-height:1.15;color:var(--ink);text-align:left;overflow:hidden;box-sizing:border-box}
+#cust .ctabs .lobtn:hover,#cust .ctabs .lobtn:focus-visible{border-color:var(--em)}
+#cust .ctabs .lobtn[aria-expanded=true]{border-color:var(--em);background:rgba(232,105,43,.16)}
+#cust .ctabs .loIco{width:25px;height:25px;border:0}
+#cust .ctabs .loIco svg{width:15px;height:15px}
+#cust .ctabs .loBtnN{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cust .ctabs .loCv{flex:none;display:grid;place-items:center;color:var(--dim)}
+#cust .ctabs .loCv svg{width:13px;height:13px}
 #cust .cbody{grid-column:2;grid-row:2;min-height:0}
 #cust .cbody .cf{border-bottom-color:rgba(236,229,214,.07)}
 #cust .cbody .kc{border-radius:10px;background:rgba(255,248,235,.045);border-color:rgba(236,229,214,.12);transition:border-color .15s,background .15s}
@@ -3265,8 +3274,6 @@ body:has(#pause:not([hidden])) #nah{display:none}
 #cust .tcard h3{font:400 20px/1.15 var(--serif)}
 #cust .tpic{width:84px;height:62px}
 #cust .topen{display:none}
-/* the name on the header and the item picture: on a tight header the loadout is the icon alone */
-@media (max-width:900px){#cust .chead .loBtnN,#cust .chead .loCv{display:none}#cust .chead .lobtn{width:36px;padding:0;justify-content:center;gap:0}#cust .chead .lobar{max-width:36px}}
 #dragHint{left:calc(50% + (var(--pw,408px) - var(--sw,316px)) / 2);bottom:calc(16px + var(--sb))}
 #cust{--pw:clamp(408px,34vw,480px);--sw:min(316px,24vw)}
 
@@ -3277,18 +3284,23 @@ body:has(#pause:not([hidden])) #nah{display:none}
  #cust .chead{min-height:46px;padding:5px 6px 5px 8px;gap:5px}
  #cust .chead .back{width:36px;height:36px;min-height:36px}
  #cust #nm.nmbtn{height:36px;font-size:16px;padding:0 5px}
- #cust .chead .lobtn{width:36px;height:36px;min-height:36px;padding:0;justify-content:center;gap:0}
- #cust .chead .lobar{max-width:36px}
- #cust .chead .loBtnN,#cust .chead .loCv{display:none}
- #cust .chead .loIco{width:26px;height:26px}
  #cust .chead .save{min-height:36px;padding:0 9px;font-size:12.5px}
  #cust .chead .ic{width:36px;height:36px}
- #cust .ctabs{width:96px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:0;align-content:start;padding:1px 0 2px;border-right:1px solid var(--line);border-bottom:0;background:rgba(0,0,0,.2);overflow:hidden auto}
- #cust .ctabs .ctglabel{grid-column:1/-1;display:block;max-width:100%;margin:0;padding:3px 4px 1px;font-size:8px;line-height:1.1;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #cust .ctabs .ctglabel:not(:first-child){margin-top:2px;border-top:1px solid var(--line2);padding-top:4px}
- #cust .ctabs button{flex:none;height:40px;min-height:40px;max-height:40px;flex-direction:column;justify-content:center;gap:1px;padding:0 2px;margin:0 1px;border-radius:7px;font-size:9px;line-height:1.02;text-align:center;white-space:normal;overflow:hidden}
- #cust .ctabs button svg{width:15px;height:15px}
- #cust .ctabs button span{overflow:hidden;max-height:2.08em}
+ #cust .ctabs{width:96px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:0;align-content:start;padding:0 0 2px;border-right:1px solid var(--line);border-bottom:0;background:rgba(0,0,0,.2);overflow:hidden auto}
+ /* a phone's rail has room for two tabs only: Person and Loadouts, and the kinds of the one that is on */
+ #cust .ctabs .csec{display:grid;grid-template-columns:1fr 1fr;gap:2px;grid-column:1/-1;padding:3px 3px 2px}
+ #cust .ctabs .csec button{display:flex;align-items:center;justify-content:center;height:34px;min-height:34px;padding:0 1px;margin:0;border:1px solid rgba(236,229,214,.13);border-radius:6px;background:rgba(236,229,214,.05);color:var(--dim);font:600 9px/1 var(--sans);text-align:center}
+ #cust .ctabs .csec button[aria-pressed=true]{color:var(--ink);background:rgba(232,105,43,.22);border-color:rgba(232,105,43,.62);box-shadow:inset 0 0 0 1px rgba(232,105,43,.3)}
+ #cust .ctabs[data-grp=person] button[data-grp=loadout],#cust .ctabs[data-grp=loadout] button[data-grp=person],#cust .ctabs[data-grp=person] #loBar{display:none}
+ #cust .ctabs .ctglabel{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #cust .ctabs button[data-v]{flex:none;height:40px;min-height:40px;max-height:40px;flex-direction:column;justify-content:center;gap:1px;padding:0 2px;margin:0 1px;border-radius:7px;font-size:9px;line-height:1.02;text-align:center;white-space:normal;overflow:hidden}
+ #cust .ctabs button[data-v] svg{width:15px;height:15px}
+ #cust .ctabs button[data-v] span{overflow:hidden;max-height:2.08em}
+ #cust .ctabs #loBar{grid-column:1/-1;grid-row:auto;display:block;width:auto;max-width:none;margin:0;padding:1px 2px 2px}
+ #cust .ctabs .lobtn{flex-direction:row;justify-content:flex-start;min-height:34px;padding:3px 4px;gap:4px;border-radius:8px;font-size:9px;line-height:1.05}
+ #cust .ctabs .loIco{width:22px;height:22px}
+ #cust .ctabs .loIco svg{width:12px;height:12px}
+ #cust .ctabs .loCv{display:none}
  #cust .cbody{padding:2px 10px 10px;--cpt:2px}
  #cust .pbar{margin-left:-10px;margin-right:-10px}
  #cust .sside,:root.tx2 #cust .sside{--card:96px;top:calc(8px + var(--st));right:calc(8px + var(--sr));transform:none;width:var(--sw);gap:6px;animation:fade .5s both}
@@ -3310,23 +3322,32 @@ body:has(#pause:not([hidden])) #nah{display:none}
  #cust .chead{min-height:50px;padding:6px 7px 6px 7px;gap:5px}
  #cust .chead .back{width:38px;height:38px;min-height:38px}
  #cust #nm.nmbtn{height:38px;font:400 17px/1 var(--serif);padding:0 4px;flex:1 1 24px}
- #cust .chead .lobtn{width:38px;height:38px;min-height:38px;padding:0;justify-content:center;gap:0}
- #cust .chead .lobar{max-width:38px}
- #cust .chead .loBtnN,#cust .chead .loCv{display:none}
- #cust .chead .loIco{width:28px;height:28px}
  #cust .chead .save{min-height:38px;padding:0 9px;font-size:12.5px;border-radius:10px}
  #cust .chead .ic{width:38px;height:38px}
  #cust .cmenu{right:8px;min-width:232px}
- #cust .ctabs{grid-column:1/-1;grid-row:2;position:relative;width:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:auto;gap:3px;padding:2px 7px 7px;margin:0;border:0;border-bottom:1px solid var(--line2);background:none;overflow:visible;align-content:start}
- /* the two groups stay for a screen reader; on a phone the twelve kinds read best as one even grid of pictures and words */
+ #cust .ctabs{grid-column:1/-1;grid-row:2;position:relative;width:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;gap:3px;padding:0 7px 7px;margin:0;border:0;border-bottom:1px solid var(--line2);background:none;overflow:visible;align-content:start}
+ /* two tabs have to say it: Person and Loadouts; the kinds of the one that is on sit under them */
+ #cust .ctabs .csec{display:grid;grid-template-columns:1fr 1fr;gap:4px;grid-column:1/-1;padding:5px 0 4px}
+ #cust .ctabs .csec button{display:flex;align-items:center;justify-content:center;min-height:38px;padding:0 8px;margin:0;border:1px solid rgba(236,229,214,.13);border-radius:10px;background:rgba(236,229,214,.05);color:var(--dim);font:600 13px/1.1 var(--sans);letter-spacing:.02em;text-align:center}
+ #cust .ctabs .csec button[aria-pressed=true]{color:var(--ink);background:rgba(232,105,43,.2);border-color:rgba(232,105,43,.6);box-shadow:inset 0 0 0 1px rgba(232,105,43,.32)}
+ #cust .ctabs[data-grp=person] button[data-grp=loadout],#cust .ctabs[data-grp=loadout] button[data-grp=person],#cust .ctabs[data-grp=person] #loBar{display:none}
+ /* the two groups stay for a screen reader; the phone's own Person and Loadouts tabs say which group is on */
  #cust .ctabs .ctglabel{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- #cust .ctabs button{flex:none;min-height:48px;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:3px 1px 2px;margin:0;border-radius:10px;font-size:10.5px;line-height:1.05;text-align:center;white-space:normal;overflow:hidden}
- #cust .ctabs button svg{width:19px;height:19px;flex:none}
- #cust .ctabs button span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:2.2em}
- #cust .ctabs button[aria-selected=true]{background:rgba(232,105,43,.2);box-shadow:inset 0 0 0 1px rgba(232,105,43,.55)}
+ #cust .ctabs button[data-v]{flex:none;min-height:48px;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:3px 1px 2px;margin:0;border-radius:10px;font-size:10.5px;line-height:1.05;text-align:center;white-space:normal;overflow:hidden}
+ #cust .ctabs button[data-v] svg{width:19px;height:19px;flex:none}
+ #cust .ctabs button[data-v] span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:2.2em}
+ #cust .ctabs button[data-v][aria-selected=true]{background:rgba(232,105,43,.2);box-shadow:inset 0 0 0 1px rgba(232,105,43,.55)}
+ /* the loadout switch: a full, comfortable row inside the Loadout section */
+ #cust .ctabs #loBar{grid-column:1/-1;grid-row:auto;display:block;width:auto;max-width:none;margin:0;padding:0 0 3px!important;overflow:visible}
+ #cust .ctabs .lobtn{flex-direction:row;justify-content:flex-start;min-height:46px;padding:5px 10px 5px 6px!important;gap:8px;border-radius:12px;font-size:15px!important}
+ #cust .ctabs .loIco{width:30px;height:30px}
+ #cust .ctabs .loIco svg{width:17px;height:17px}
+ #cust .ctabs .loCv svg{width:15px;height:15px}
  #cust .cbody{grid-column:1;grid-row:3;padding:8px 14px 14px;--cpt:8px}
  #cust .pbar{margin-left:-14px;margin-right:-14px}
  #cust .sside,:root.tx2 #cust .sside{--card:56px;--cp:clamp(330px,48dvh,430px);position:static;display:contents}
+ /* the Loadout section carries the switch and two rows of kinds, so its sheet is a little taller; the lists keep their room */
+ #cust[data-sec=loadout],#cust[data-sec=loadout] .cpanel,#cust[data-sec=loadout] .sside,:root #cust[data-sec] .cpanel,:root #cust[data-sec] .sside{--cp:clamp(346px,50dvh,440px)}
  #cust .spanel,:root.tx2 #cust .spanel{position:absolute;left:calc(8px + var(--sl));right:calc(8px + var(--sr));top:calc(8px + var(--st));width:auto;transform:none;padding:7px 9px 6px;border-radius:16px;--rmax:18px;--sf:12px;pointer-events:auto;animation:fade .5s both;box-shadow:0 12px 34px rgba(0,0,0,.45)}
  :root.tx2 #cust .spanel{--rmax:20px;--sf:13px}
  #cust .spanel h3{display:flex;font-size:9.5px;letter-spacing:.16em;margin:0 3px 5px;padding-bottom:4px;gap:6px}
@@ -3344,8 +3365,9 @@ body:has(#pause:not([hidden])) #nah{display:none}
 }
 @media (max-aspect-ratio:4/5) and (max-height:700px){
  #cust .spanel,:root.tx2 #cust .spanel{--rmax:16px;--sf:11px}
- #cust .cpanel,#cust .sside{--cp:max(46dvh,318px)}
- #cust .ctabs button{min-height:44px}
+ #cust .cpanel,#cust .sside,:root #cust[data-sec] .cpanel,:root #cust[data-sec] .sside{--cp:max(46dvh,318px)}
+ #cust[data-sec=loadout],#cust[data-sec=loadout] .cpanel,#cust[data-sec=loadout] .sside,:root #cust[data-sec] .cpanel,:root #cust[data-sec] .sside{--cp:max(50dvh,334px)}
+ #cust .ctabs button[data-v]{min-height:44px}
 }
 
 /* ---------- HOME on a sideways phone ---------- */
@@ -36247,12 +36269,13 @@ const KIT_OF_ST = st => START_KIT[st] || 'none';
 function menuEquip(c, st, now) {
   const k = KIT_OF_ST(st);
   c.lt = k == 'torch' ? {id: 9001, k: 'torch', fuel: TORCH_T, lit: now ? 1 : 0} : k == 'flashlight' ? {id: 9001, k: 'flash', fuel: FLASH_T, lit: 1} : null;
-  c.tool = k != 'torch' && k != 'flashlight' && k != 'none' ? {id: 9002, k, ...(GUNS[k] ? {ammo: 0} : {})} : null;
+  /* (a heat decoy starts on the belt, as it does in the woods: 39b giveStartKit) */
+  c.tool = k != 'torch' && k != 'flashlight' && k != 'none' && k != 'decoy' ? {id: 9002, k, ...(GUNS[k] ? {ammo: 0} : {})} : null;
   /* head gear you start with shows on the head too */
   menuHeadGear(c);
   refreshHold(c);
 }
-function menuHeadGear(c) { const A = c.ap || ME.ap; headGearOf(c, A); /* and what is on the belt */c.pk = {...(c.pk || {}), tq: A.so == 1 ? 1 : 0, med: A.so == 2 ? 1 : 0, fkit: A.so == 3 ? MKF.kit : 0, fg: A.bo == 1 ? FLG.n : undefined, hf: A.bo == 2 ? HFL.max : 0}; c.hip = A.bo == 3 ? [{id: 46000, k: 'decoy'}] : [] }
+function menuHeadGear(c) { const A = c.ap || ME.ap; headGearOf(c, A); /* and what is on the belt */c.pk = {...(c.pk || {}), tq: A.so == 1 ? 1 : 0, med: A.so == 2 ? 1 : 0, fkit: A.so == 3 ? MKF.kit : 0, fg: A.bo == 1 ? FLG.n : undefined, hf: A.bo == 2 ? HFL.max : 0}; c.hip = (A.bo | 0) == 3 || (KIT_OF_ST(A.st) == 'decoy') ? [{id: 46000, k: 'decoy'}] : (A.bo | 0) == 4 ? [{id: 46100, k: 'map'}] : [] }
 const handOf = (c, k) => k == 'torch' || k == 'flashlight' ? 0 : k == 'none' ? -1 : 1;
 /* hand to the hip, let go, take the next thing, bring it up; a torch is lit once it is up */
 function menuSwapKit(st) {
@@ -37809,6 +37832,7 @@ const CTABS = [['name', 'Name', 'name'], ['body', 'Body', 'body'], ['points', 'P
   ['hands', 'Hands', 'gloves'], ['legs', 'Legs', 'trousers'], ['feet', 'Feet', 'shoes'], ['held', 'In your hands', 'things in hand'], ['belt', 'Belt', 'belt']];
 /* the tabs that edit the person herself, shared by every loadout (80-settings PERSON_KEYS); the rest belong to one loadout */
 const PERSON_TABS = new Set(['name', 'body', 'points', 'face']);
+const tabGrp = v => PERSON_TABS.has(v) ? 'person' : 'loadout';
 const TAB_CAM = {name: 'face', body: 'body', points: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
 const TAB_IC = {
   name: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="11" r="2"/><path d="M5.500 16.500c.500-1.800 1.500-2.700 3-2.700s2.500.900 3 2.700M13.500 10h5M13.500 13.500h3.500"/>',
@@ -37827,7 +37851,9 @@ const TAB_IC = {
 };
 /* want: the feats as you chose them, for the look in mine (see wantFeats) */
 /* last: the field you touched last on this page: your person shows that */
-const CUST = {last: null, lk: null, sk: null, want: null, mine: null, tab: 'body', undo: [], pushT: 0, more: false};
+const CUST = {last: null, lk: null, sk: null, want: null, mine: null, tab: 'body', grp: 'person', grpTab: {}, undo: [], pushT: 0, more: false};
+/* the loadout switch lives in the Loadout section of the tabs; this keeps it while that section is rebuilt */
+let LO_BAR_NODE = null;
 /* a person at height 1 is this tall, in metres (shown in feet and inches or metres, see 97-units.js) */
 const HUMAN_H = 1.76;
 /* a slider's place in words: seven of them, the middle one only right at the middle */
@@ -37841,6 +37867,7 @@ function openCust(tab) {
   if (G.phase != 'menu') return;
   audioInit(); ensureCabUI();
   if (tab && TAB_CAM[tab]) CUST.tab = tab;
+  CUST.grp = tabGrp(CUST.tab); (CUST.grpTab = CUST.grpTab || {})[CUST.grp] = CUST.tab;
   CUST.last = null;
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
   $('mHome').hidden = true; $('cust').hidden = false; $('bHot').hidden = true;
@@ -37865,9 +37892,8 @@ function ensureCabUI() {
   const h = document.querySelector('#cust .chead');
   const sv = el('button', 'sm save', 'Save'); sv.id = 'bCSave'; sv.type = 'button'; sv.onclick = saveDraft;
   h.insertBefore(sv, $('bMore'));
-  /* the loadout button sits in the header bar, beside Save (a compact pill; the icon alone on a phone), so the lists keep the whole panel */
-  const bar = el('div', 'lobar'); bar.id = 'loBar';
-  h.insertBefore(bar, sv);
+  /* the loadout button sits in the Loadout section of the tabs, above its kinds (custUI puts it there), so the lists keep the whole panel */
+  const bar = el('div', 'lobar'); bar.id = 'loBar'; LO_BAR_NODE = bar;
   const wrap = el('div', 'lopopw'); wrap.id = 'loPopW'; wrap.hidden = true;
   const pop = el('div', 'lopop'); pop.id = 'loPop'; pop.dataset.size = LO_POP.size;
   pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-labelledby', 'loPopT');
@@ -37903,19 +37929,22 @@ function loNameChanged(l, card) {
     const del = card.querySelector('.loDel'); if (del) del.setAttribute('aria-label', 'Remove ' + nm);
   }
   if (l.id == ME.cur) {
-    if ($('loBtnN')) $('loBtnN').textContent = 'Loadout: ' + nm;
+    if ($('loBtnN')) $('loBtnN').textContent = nm;
+    const b = $('loBtn'); if (b) b.setAttribute('aria-label', 'Loadout: ' + nm + '. Open the loadouts list.');
     const gl = document.querySelector('#ctabs .ctglabel[data-grp=loadout]'); if (gl) gl.textContent = 'Loadout — ' + nm;
   }
 }
 let LO_BAR_KEY = '';
 function loBarBuild() {
-  const bar = $('loBar'); if (!bar) return; bar.textContent = '';
+  const bar = $('loBar') || LO_BAR_NODE; if (!bar) return; bar.textContent = '';
   const cur = ME.loadouts.find(l => l.id == ME.cur) || ME.loadouts[0], idx = ME.loadouts.indexOf(cur), ic = loIconPick(cur, idx);
   const b = el('button', 'sm lobtn'); b.id = 'loBtn'; b.type = 'button'; b.dataset.lo = cur ? cur.id : '';
   b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', LO_POP.open ? 'true' : 'false'); b.setAttribute('aria-controls', 'loPop');
+  const nm0 = cur ? cur.name || 'Loadout' : 'Loadout';
+  b.setAttribute('aria-label', 'Loadout: ' + nm0 + '. Open the loadouts list.');
   b.title = 'Loadouts: pick, rename, add or remove';
   const icn = el('span', 'loIco'); icn.setAttribute('aria-hidden', 'true'); icn.innerHTML = '<svg viewBox="0 0 24 24">' + ic[2] + '</svg>';
-  const nm = el('span', 'loBtnN', 'Loadout: ' + (cur ? cur.name || 'Loadout' : 'Loadout')); nm.id = 'loBtnN';
+  const nm = el('span', 'loBtnN', nm0); nm.id = 'loBtnN';
   const cv = el('span', 'loCv'); cv.setAttribute('aria-hidden', 'true'); cv.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
   b.append(icn, nm, cv);
   b.onclick = () => LO_POP.open ? loPopClose() : loPopOpen();
@@ -37994,7 +38023,7 @@ function loPopBuild() {
   if (inPop && fid) { const f = document.getElementById(fid); if (f) f.focus({preventScroll: true}) }
 }
 function buildLoadouts() {
-  ensureCabUI(); const bar = $('loBar'); if (!bar) return;
+  ensureCabUI(); const bar = $('loBar') || LO_BAR_NODE; if (!bar) return;
   const key = JSON.stringify([ME.cur, LO_POP.size, ME.loadouts.map(l => [l.id, l.ic || '', l.name || ''])]);
   if (key == LO_BAR_KEY && $('loBtn') && bar.contains($('loBtn'))) { updateSaveBtn(); return }
   LO_BAR_KEY = key; loBarBuild(); loPopBuild(); updateSaveBtn();
@@ -38233,17 +38262,31 @@ function custUI() {
   /* the same page as already shown: new values in the same controls, nothing rebuilt */
   if (CUST.page == CUST.tab && $('cbody').childElementCount) { custHead(); custValues(); return }
   UPD.length = 0;
-  const tb = $('ctabs'); tb.textContent = '';
+  const tb = $('ctabs'); const loBar = $('loBar') || LO_BAR_NODE; tb.textContent = '';
+  const grp = CUST.grp = tabGrp(CUST.tab); (CUST.grpTab = CUST.grpTab || {})[grp] = CUST.tab;
+  tb.dataset.grp = grp; $('cust').dataset.sec = grp;
   const loName = (ME.loadouts.find(l => l.id == ME.cur) || {}).name || 'Loadout';
   let total = 0;
-  /* the tabs are split in two clear groups: the person (the same in every loadout) and this one loadout */
-  for (const [grp, glabel] of [['person', 'Person — shared'], ['loadout', 'Loadout — ' + loName]]) {
+  /* your person and your loadouts, two clear sections. A phone has room for two tabs, Person and Loadouts, and shows the kinds
+     of the one that is on; a computer has both in one rail, split by a line (the CSS decides). The loadout switch is part of the
+     Loadout section, above its kinds. */
+  const sec = el('div', 'csec'); sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', 'Person or loadouts');
+  for (const [g, n] of [['person', 'Person'], ['loadout', 'Loadouts']]) {
+    const b = el('button'); b.type = 'button'; b.dataset.sec = g; b.setAttribute('aria-pressed', g == grp ? 'true' : 'false'); b.append(el('span', null, n));
+    b.onclick = () => custSec(g); sec.append(b);
+  }
+  tb.append(sec);
+  for (const [g, glabel] of [['person', 'Person — shared'], ['loadout', 'Loadout — ' + loName]]) {
     let first = true;
     for (const [v, n] of CTABS) {
-      if (!tabKeys(v).length || (PERSON_TABS.has(v) ? 'person' : 'loadout') != grp) continue;
-      if (first) { const lab = el('div', 'ctglabel', glabel); lab.dataset.grp = grp; lab.setAttribute('aria-hidden', 'true'); tb.append(lab); first = false }
+      if (!tabKeys(v).length || tabGrp(v) != g) continue;
+      if (first) {
+        const lab = el('div', 'ctglabel', glabel); lab.dataset.grp = g; lab.setAttribute('aria-hidden', 'true'); tb.append(lab);
+        if (g == 'loadout' && loBar) tb.append(loBar);
+        first = false;
+      }
       const b = el('button'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TAB_IC[v] + '</svg>'; b.append(el('span', null, n));
-      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v; b.dataset.grp = grp;
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v; b.dataset.grp = g;
       b.onclick = () => { if (CUST.tab != v) custGo(v) };
       tb.append(b); total++;
     }
@@ -38262,8 +38305,19 @@ function custUI() {
 }
 /* to another kind of thing: your person is back in what they start a night with */
 function custGo(v) {
-  CUST.tab = v; CUST.last = null; MENU.view = TAB_CAM[v]; MENU.spinT = 0;
+  CUST.tab = v; CUST.grp = tabGrp(v); (CUST.grpTab = CUST.grpTab || {})[CUST.grp] = v;
+  CUST.last = null; MENU.view = TAB_CAM[v]; MENU.spinT = 0;
   showAp(); custUI(); statsUI(); $('cbody').scrollTop = 0;
+}
+/* the two phone tabs have to say the same thing (no tabs on a computer) */
+function custSec(g) {
+  if (g == CUST.grp) return;
+  const had = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.sec ? 1 : 0;
+  const ok = v => v && TAB_CAM[v] && tabKeys(v).length && tabGrp(v) == g;
+  let v = CUST.grpTab && CUST.grpTab[g];
+  if (!ok(v)) v = (CTABS.find(([t]) => ok(t)) || [])[0];
+  if (v) custGo(v);
+  if (had) { const b = $('ctabs').querySelector('.csec [data-sec=' + g + ']'); b && b.focus({preventScroll: true}) }
 }
 function custHead() {
   $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
@@ -38433,6 +38487,7 @@ addEventListener('keydown', e => {
     const L = [...$('cMore').querySelectorAll('button:not(:disabled)')], i = L.indexOf(document.activeElement);
     const n = L[(i + (e.code == 'ArrowDown' ? 1 : -1) + L.length) % L.length]; n && n.focus();
   }
+  else if (e.target && e.target.dataset && e.target.dataset.sec && /^Arrow/.test(e.code)) { e.preventDefault(); custSec(e.target.dataset.sec == 'person' ? 'loadout' : 'person') }
   else if (e.target && e.target.getAttribute && e.target.getAttribute('role') == 'tab' && /^Arrow/.test(e.code)) { e.preventDefault(); custTab(/Right|Down/.test(e.code) ? 1 : -1) }
   else if ((e.ctrlKey || e.metaKey) && e.code == 'KeyZ') { e.preventDefault(); custUndo() }
 });
@@ -42576,7 +42631,7 @@ const PORT = {fbs: new Map(), cache: new Map(), queue: [], busy: false, ent: nul
 /* framings: where the camera looks (in person heights) and how wide */
 const PORT_FRAME = {
   bust: {y: .86, h: .25, d: 2.1, tilt: .02},   // head and shoulders, a touch from above
-  full: {y: .53, h: .58, d: 4.2, tilt: .03},   // head to toe
+  full: {y: .55, h: .60, d: 4.2, tilt: .03},   // head to toe, with room above for a torch held up
 };
 /* close pictures of one thing someone wears (93c-thing-card): where it is on them (a share of their height, or a joint
    of the rig), half the height of the picture in metres, and from which side; far: nothing further behind it than this is
@@ -42620,14 +42675,43 @@ function portTarget(w, h) {
   PORT.fbs.set(id, F);
   return F;
 }
-/* the helmet or the goggles on their head: they are things, not clothes, and drawn like the things in the woods */
+/* everything they carry, as in the woods and on the main menu: what is in their hands (with its light spot), on the belt and on the
+   head (85 heldProps). They are things, not clothes, and drawn like the things in the woods. */
 function portProps(e, LU) {
-  const L = []; headProps(e, L); if (!L.length) return;
+  const L = []; heldProps(e, L); if (!L.length) return;
   gl.useProgram(PR.st.p); setU(PR.st, {...LU, ...wxU(), uMoss: 0, uFR: 0, uTreeS: 0, uBend: 0, uWd: WXN.uW});
   for (const p of L) {
+    const M = MS[p.m]; if (!M) continue;
     iN = 0; push(p.p[0], p.p[1], p.p[2], 1, p.q, ...(p.s || [1, 1, 1]), .4);
-    gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, IF), gl.DYNAMIC_DRAW); drawI(MS[p.m], 0, 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, IF), gl.DYNAMIC_DRAW); drawI(M, 0, 1);
   }
+}
+/* a lit torch in a hand is drawn as fire too: the flame in the game is a billboard that only the full scene draws, so here
+   it is painted on the finished picture at the wick's place, softly, in the same warm colours */
+function portFlame(cv, e, VP, W, Hh) {
+  const p = e.lp; if (!p || !cv || !cv.getContext) return;
+  const pr = q => { const w = VP[3] * q[0] + VP[7] * q[1] + VP[11] * q[2] + VP[15]; if (w <= .01) return null; return [(VP[0] * q[0] + VP[4] * q[1] + VP[8] * q[2] + VP[12]) / w, (VP[1] * q[0] + VP[5] * q[1] + VP[9] * q[2] + VP[13]) / w] };
+  const a = pr(p), b = pr([p[0], p[1] + .30, p[2]]); if (!a || !b) return;
+  const sx = (a[0] + 1) / 2 * W, sy = (1 - a[1]) / 2 * Hh, h = abs((1 - b[1]) / 2 * Hh - sy);
+  if (!(h > 1.2) || sx < -h * 2 || sx > W + h * 2 || sy < -h || sy > Hh + h * 2) return;
+  const c = cv.getContext('2d'); if (!c) return;
+  const w = h * .27, shape = (k, yo) => {
+    c.beginPath(); c.moveTo(sx - w * k, sy - h * .02 + yo);
+    c.bezierCurveTo(sx - w * k * 1.25, sy - h * .42 + yo, sx - w * k * .35, sy - h * .72 + yo, sx + w * k * .10, sy - h * 1.02 + yo);
+    c.bezierCurveTo(sx + w * k * .55, sy - h * .66 + yo, sx + w * k * 1.25, sy - h * .36 + yo, sx + w * k, sy - h * .02 + yo);
+    c.closePath(); c.fill();
+  };
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const halo = c.createRadialGradient(sx, sy - h * .38, 0, sx, sy - h * .38, h * 1.25);
+  halo.addColorStop(0, 'rgba(255,150,50,.5)'); halo.addColorStop(.45, 'rgba(255,110,25,.2)'); halo.addColorStop(1, 'rgba(255,90,10,0)');
+  c.fillStyle = halo; c.beginPath(); c.arc(sx, sy - h * .38, h * 1.25, 0, TAU); c.fill();
+  const outer = c.createLinearGradient(0, sy, 0, sy - h);
+  outer.addColorStop(0, 'rgba(255,205,120,.95)'); outer.addColorStop(.4, 'rgba(255,150,45,.9)'); outer.addColorStop(.8, 'rgba(255,95,20,.55)'); outer.addColorStop(1, 'rgba(255,70,10,0)');
+  c.fillStyle = outer; shape(1, 0);
+  const inner = c.createLinearGradient(0, sy, 0, sy - h * .75);
+  inner.addColorStop(0, 'rgba(255,250,225,.95)'); inner.addColorStop(.5, 'rgba(255,225,150,.7)'); inner.addColorStop(1, 'rgba(255,160,60,0)');
+  c.fillStyle = inner; shape(.48, 0);
+  c.restore();
 }
 /* a person with this look, standing at rest, facing +z. To be seen from another side the camera and the lights go round
    them (portDraw's yaw): turned themselves, a step at a time with no time to follow, their hips, legs and arms were still
@@ -42639,7 +42723,7 @@ function portPerson(ap) {
   let e = PORT.ent;
   if (!e || PORT.key != key) {
     if (ap.mon) e = mkMonster({id: 9991, skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35});
-    else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: '', show: 1}); e.lt = null; e.tool = null; headGearOf(e); refreshHold(e) }
+    else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: '', show: 1}); menuEquip(e, e.ap.st, true) }   // (dressed, with what they start with in hand and on the belt, as on the main menu)
     PORT.ent = e; PORT.key = key; e.settled = 0;
   }
   e.pos = [0, 0, 0]; e.vel = [0, 0, 0]; e.yaw = e.look = 0; e.pitch = -.04;
@@ -42711,7 +42795,9 @@ function portDraw(ap, o = {}) {
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   const hide = CAMV.hide; CAMV.hide = null; KITQ.now = 1;   /* a picture that is kept: the fine kit, now */
   try { drawChars(PR.ch, VP, null, LU, cam, [e]); if (!e.mon) portProps(e, LU) } finally { CAMV.hide = hide; KITQ.now = 0 }
-  return portOut(F, W, Hh, o);
+  const out = portOut(F, W, Hh, o);
+  if (!e.mon && e.lt && e.lt.lit && e.lt.k == 'torch') { try { portFlame(out, e, VP, W, Hh) } catch (x) {} }
+  return out;
 }
 /* a portrait for a look, from the cache or made soon. Calls back with a canvas (null if it cannot be drawn) */
 function portrait(ap, o, cb) {

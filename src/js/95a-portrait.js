@@ -9,7 +9,7 @@ const PORT = {fbs: new Map(), cache: new Map(), queue: [], busy: false, ent: nul
 /* framings: where the camera looks (in person heights) and how wide */
 const PORT_FRAME = {
   bust: {y: .86, h: .25, d: 2.1, tilt: .02},   // head and shoulders, a touch from above
-  full: {y: .53, h: .58, d: 4.2, tilt: .03},   // head to toe
+  full: {y: .55, h: .60, d: 4.2, tilt: .03},   // head to toe, with room above for a torch held up
 };
 /* close pictures of one thing someone wears (93c-thing-card): where it is on them (a share of their height, or a joint
    of the rig), half the height of the picture in metres, and from which side; far: nothing further behind it than this is
@@ -53,14 +53,43 @@ function portTarget(w, h) {
   PORT.fbs.set(id, F);
   return F;
 }
-/* the helmet or the goggles on their head: they are things, not clothes, and drawn like the things in the woods */
+/* everything they carry, as in the woods and on the main menu: what is in their hands (with its light spot), on the belt and on the
+   head (85 heldProps). They are things, not clothes, and drawn like the things in the woods. */
 function portProps(e, LU) {
-  const L = []; headProps(e, L); if (!L.length) return;
+  const L = []; heldProps(e, L); if (!L.length) return;
   gl.useProgram(PR.st.p); setU(PR.st, {...LU, ...wxU(), uMoss: 0, uFR: 0, uTreeS: 0, uBend: 0, uWd: WXN.uW});
   for (const p of L) {
+    const M = MS[p.m]; if (!M) continue;
     iN = 0; push(p.p[0], p.p[1], p.p[2], 1, p.q, ...(p.s || [1, 1, 1]), .4);
-    gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, IF), gl.DYNAMIC_DRAW); drawI(MS[p.m], 0, 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.bufferData(gl.ARRAY_BUFFER, iA.subarray(0, IF), gl.DYNAMIC_DRAW); drawI(M, 0, 1);
   }
+}
+/* a lit torch in a hand is drawn as fire too: the flame in the game is a billboard that only the full scene draws, so here
+   it is painted on the finished picture at the wick's place, softly, in the same warm colours */
+function portFlame(cv, e, VP, W, Hh) {
+  const p = e.lp; if (!p || !cv || !cv.getContext) return;
+  const pr = q => { const w = VP[3] * q[0] + VP[7] * q[1] + VP[11] * q[2] + VP[15]; if (w <= .01) return null; return [(VP[0] * q[0] + VP[4] * q[1] + VP[8] * q[2] + VP[12]) / w, (VP[1] * q[0] + VP[5] * q[1] + VP[9] * q[2] + VP[13]) / w] };
+  const a = pr(p), b = pr([p[0], p[1] + .30, p[2]]); if (!a || !b) return;
+  const sx = (a[0] + 1) / 2 * W, sy = (1 - a[1]) / 2 * Hh, h = abs((1 - b[1]) / 2 * Hh - sy);
+  if (!(h > 1.2) || sx < -h * 2 || sx > W + h * 2 || sy < -h || sy > Hh + h * 2) return;
+  const c = cv.getContext('2d'); if (!c) return;
+  const w = h * .27, shape = (k, yo) => {
+    c.beginPath(); c.moveTo(sx - w * k, sy - h * .02 + yo);
+    c.bezierCurveTo(sx - w * k * 1.25, sy - h * .42 + yo, sx - w * k * .35, sy - h * .72 + yo, sx + w * k * .10, sy - h * 1.02 + yo);
+    c.bezierCurveTo(sx + w * k * .55, sy - h * .66 + yo, sx + w * k * 1.25, sy - h * .36 + yo, sx + w * k, sy - h * .02 + yo);
+    c.closePath(); c.fill();
+  };
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const halo = c.createRadialGradient(sx, sy - h * .38, 0, sx, sy - h * .38, h * 1.25);
+  halo.addColorStop(0, 'rgba(255,150,50,.5)'); halo.addColorStop(.45, 'rgba(255,110,25,.2)'); halo.addColorStop(1, 'rgba(255,90,10,0)');
+  c.fillStyle = halo; c.beginPath(); c.arc(sx, sy - h * .38, h * 1.25, 0, TAU); c.fill();
+  const outer = c.createLinearGradient(0, sy, 0, sy - h);
+  outer.addColorStop(0, 'rgba(255,205,120,.95)'); outer.addColorStop(.4, 'rgba(255,150,45,.9)'); outer.addColorStop(.8, 'rgba(255,95,20,.55)'); outer.addColorStop(1, 'rgba(255,70,10,0)');
+  c.fillStyle = outer; shape(1, 0);
+  const inner = c.createLinearGradient(0, sy, 0, sy - h * .75);
+  inner.addColorStop(0, 'rgba(255,250,225,.95)'); inner.addColorStop(.5, 'rgba(255,225,150,.7)'); inner.addColorStop(1, 'rgba(255,160,60,0)');
+  c.fillStyle = inner; shape(.48, 0);
+  c.restore();
 }
 /* a person with this look, standing at rest, facing +z. To be seen from another side the camera and the lights go round
    them (portDraw's yaw): turned themselves, a step at a time with no time to follow, their hips, legs and arms were still
@@ -72,7 +101,7 @@ function portPerson(ap) {
   let e = PORT.ent;
   if (!e || PORT.key != key) {
     if (ap.mon) e = mkMonster({id: 9991, skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35});
-    else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: '', show: 1}); e.lt = null; e.tool = null; headGearOf(e); refreshHold(e) }
+    else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: '', show: 1}); menuEquip(e, e.ap.st, true) }   // (dressed, with what they start with in hand and on the belt, as on the main menu)
     PORT.ent = e; PORT.key = key; e.settled = 0;
   }
   e.pos = [0, 0, 0]; e.vel = [0, 0, 0]; e.yaw = e.look = 0; e.pitch = -.04;
@@ -144,7 +173,9 @@ function portDraw(ap, o = {}) {
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   const hide = CAMV.hide; CAMV.hide = null; KITQ.now = 1;   /* a picture that is kept: the fine kit, now */
   try { drawChars(PR.ch, VP, null, LU, cam, [e]); if (!e.mon) portProps(e, LU) } finally { CAMV.hide = hide; KITQ.now = 0 }
-  return portOut(F, W, Hh, o);
+  const out = portOut(F, W, Hh, o);
+  if (!e.mon && e.lt && e.lt.lit && e.lt.k == 'torch') { try { portFlame(out, e, VP, W, Hh) } catch (x) {} }
+  return out;
 }
 /* a portrait for a look, from the cache or made soon. Calls back with a canvas (null if it cannot be drawn) */
 function portrait(ap, o, cb) {

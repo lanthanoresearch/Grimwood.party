@@ -45,6 +45,7 @@ const CTABS = [['name', 'Name', 'name'], ['body', 'Body', 'body'], ['points', 'P
   ['hands', 'Hands', 'gloves'], ['legs', 'Legs', 'trousers'], ['feet', 'Feet', 'shoes'], ['held', 'In your hands', 'things in hand'], ['belt', 'Belt', 'belt']];
 /* the tabs that edit the person herself, shared by every loadout (80-settings PERSON_KEYS); the rest belong to one loadout */
 const PERSON_TABS = new Set(['name', 'body', 'points', 'face']);
+const tabGrp = v => PERSON_TABS.has(v) ? 'person' : 'loadout';
 const TAB_CAM = {name: 'face', body: 'body', points: 'body', face: 'face', head: 'face', mask: 'face', top: 'body', hands: 'gloves', legs: 'feet', feet: 'feet', held: 'hands', belt: 'belt'};
 const TAB_IC = {
   name: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="11" r="2"/><path d="M5.500 16.500c.500-1.800 1.500-2.700 3-2.700s2.500.900 3 2.700M13.500 10h5M13.500 13.500h3.500"/>',
@@ -63,7 +64,9 @@ const TAB_IC = {
 };
 /* want: the feats as you chose them, for the look in mine (see wantFeats) */
 /* last: the field you touched last on this page: your person shows that */
-const CUST = {last: null, lk: null, sk: null, want: null, mine: null, tab: 'body', undo: [], pushT: 0, more: false};
+const CUST = {last: null, lk: null, sk: null, want: null, mine: null, tab: 'body', grp: 'person', grpTab: {}, undo: [], pushT: 0, more: false};
+/* the loadout switch lives in the Loadout section of the tabs; this keeps it while that section is rebuilt */
+let LO_BAR_NODE = null;
 /* a person at height 1 is this tall, in metres (shown in feet and inches or metres, see 97-units.js) */
 const HUMAN_H = 1.76;
 /* a slider's place in words: seven of them, the middle one only right at the middle */
@@ -77,6 +80,7 @@ function openCust(tab) {
   if (G.phase != 'menu') return;
   audioInit(); ensureCabUI();
   if (tab && TAB_CAM[tab]) CUST.tab = tab;
+  CUST.grp = tabGrp(CUST.tab); (CUST.grpTab = CUST.grpTab || {})[CUST.grp] = CUST.tab;
   CUST.last = null;
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
   $('mHome').hidden = true; $('cust').hidden = false; $('bHot').hidden = true;
@@ -101,9 +105,8 @@ function ensureCabUI() {
   const h = document.querySelector('#cust .chead');
   const sv = el('button', 'sm save', 'Save'); sv.id = 'bCSave'; sv.type = 'button'; sv.onclick = saveDraft;
   h.insertBefore(sv, $('bMore'));
-  /* the loadout button sits in the header bar, beside Save (a compact pill; the icon alone on a phone), so the lists keep the whole panel */
-  const bar = el('div', 'lobar'); bar.id = 'loBar';
-  h.insertBefore(bar, sv);
+  /* the loadout button sits in the Loadout section of the tabs, above its kinds (custUI puts it there), so the lists keep the whole panel */
+  const bar = el('div', 'lobar'); bar.id = 'loBar'; LO_BAR_NODE = bar;
   const wrap = el('div', 'lopopw'); wrap.id = 'loPopW'; wrap.hidden = true;
   const pop = el('div', 'lopop'); pop.id = 'loPop'; pop.dataset.size = LO_POP.size;
   pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-labelledby', 'loPopT');
@@ -139,19 +142,22 @@ function loNameChanged(l, card) {
     const del = card.querySelector('.loDel'); if (del) del.setAttribute('aria-label', 'Remove ' + nm);
   }
   if (l.id == ME.cur) {
-    if ($('loBtnN')) $('loBtnN').textContent = 'Loadout: ' + nm;
+    if ($('loBtnN')) $('loBtnN').textContent = nm;
+    const b = $('loBtn'); if (b) b.setAttribute('aria-label', 'Loadout: ' + nm + '. Open the loadouts list.');
     const gl = document.querySelector('#ctabs .ctglabel[data-grp=loadout]'); if (gl) gl.textContent = 'Loadout — ' + nm;
   }
 }
 let LO_BAR_KEY = '';
 function loBarBuild() {
-  const bar = $('loBar'); if (!bar) return; bar.textContent = '';
+  const bar = $('loBar') || LO_BAR_NODE; if (!bar) return; bar.textContent = '';
   const cur = ME.loadouts.find(l => l.id == ME.cur) || ME.loadouts[0], idx = ME.loadouts.indexOf(cur), ic = loIconPick(cur, idx);
   const b = el('button', 'sm lobtn'); b.id = 'loBtn'; b.type = 'button'; b.dataset.lo = cur ? cur.id : '';
   b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', LO_POP.open ? 'true' : 'false'); b.setAttribute('aria-controls', 'loPop');
+  const nm0 = cur ? cur.name || 'Loadout' : 'Loadout';
+  b.setAttribute('aria-label', 'Loadout: ' + nm0 + '. Open the loadouts list.');
   b.title = 'Loadouts: pick, rename, add or remove';
   const icn = el('span', 'loIco'); icn.setAttribute('aria-hidden', 'true'); icn.innerHTML = '<svg viewBox="0 0 24 24">' + ic[2] + '</svg>';
-  const nm = el('span', 'loBtnN', 'Loadout: ' + (cur ? cur.name || 'Loadout' : 'Loadout')); nm.id = 'loBtnN';
+  const nm = el('span', 'loBtnN', nm0); nm.id = 'loBtnN';
   const cv = el('span', 'loCv'); cv.setAttribute('aria-hidden', 'true'); cv.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
   b.append(icn, nm, cv);
   b.onclick = () => LO_POP.open ? loPopClose() : loPopOpen();
@@ -230,7 +236,7 @@ function loPopBuild() {
   if (inPop && fid) { const f = document.getElementById(fid); if (f) f.focus({preventScroll: true}) }
 }
 function buildLoadouts() {
-  ensureCabUI(); const bar = $('loBar'); if (!bar) return;
+  ensureCabUI(); const bar = $('loBar') || LO_BAR_NODE; if (!bar) return;
   const key = JSON.stringify([ME.cur, LO_POP.size, ME.loadouts.map(l => [l.id, l.ic || '', l.name || ''])]);
   if (key == LO_BAR_KEY && $('loBtn') && bar.contains($('loBtn'))) { updateSaveBtn(); return }
   LO_BAR_KEY = key; loBarBuild(); loPopBuild(); updateSaveBtn();
@@ -469,17 +475,31 @@ function custUI() {
   /* the same page as already shown: new values in the same controls, nothing rebuilt */
   if (CUST.page == CUST.tab && $('cbody').childElementCount) { custHead(); custValues(); return }
   UPD.length = 0;
-  const tb = $('ctabs'); tb.textContent = '';
+  const tb = $('ctabs'); const loBar = $('loBar') || LO_BAR_NODE; tb.textContent = '';
+  const grp = CUST.grp = tabGrp(CUST.tab); (CUST.grpTab = CUST.grpTab || {})[grp] = CUST.tab;
+  tb.dataset.grp = grp; $('cust').dataset.sec = grp;
   const loName = (ME.loadouts.find(l => l.id == ME.cur) || {}).name || 'Loadout';
   let total = 0;
-  /* the tabs are split in two clear groups: the person (the same in every loadout) and this one loadout */
-  for (const [grp, glabel] of [['person', 'Person — shared'], ['loadout', 'Loadout — ' + loName]]) {
+  /* your person and your loadouts, two clear sections. A phone has room for two tabs, Person and Loadouts, and shows the kinds
+     of the one that is on; a computer has both in one rail, split by a line (the CSS decides). The loadout switch is part of the
+     Loadout section, above its kinds. */
+  const sec = el('div', 'csec'); sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', 'Person or loadouts');
+  for (const [g, n] of [['person', 'Person'], ['loadout', 'Loadouts']]) {
+    const b = el('button'); b.type = 'button'; b.dataset.sec = g; b.setAttribute('aria-pressed', g == grp ? 'true' : 'false'); b.append(el('span', null, n));
+    b.onclick = () => custSec(g); sec.append(b);
+  }
+  tb.append(sec);
+  for (const [g, glabel] of [['person', 'Person — shared'], ['loadout', 'Loadout — ' + loName]]) {
     let first = true;
     for (const [v, n] of CTABS) {
-      if (!tabKeys(v).length || (PERSON_TABS.has(v) ? 'person' : 'loadout') != grp) continue;
-      if (first) { const lab = el('div', 'ctglabel', glabel); lab.dataset.grp = grp; lab.setAttribute('aria-hidden', 'true'); tb.append(lab); first = false }
+      if (!tabKeys(v).length || tabGrp(v) != g) continue;
+      if (first) {
+        const lab = el('div', 'ctglabel', glabel); lab.dataset.grp = g; lab.setAttribute('aria-hidden', 'true'); tb.append(lab);
+        if (g == 'loadout' && loBar) tb.append(loBar);
+        first = false;
+      }
       const b = el('button'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TAB_IC[v] + '</svg>'; b.append(el('span', null, n));
-      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v; b.dataset.grp = grp;
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v; b.dataset.grp = g;
       b.onclick = () => { if (CUST.tab != v) custGo(v) };
       tb.append(b); total++;
     }
@@ -498,8 +518,19 @@ function custUI() {
 }
 /* to another kind of thing: your person is back in what they start a night with */
 function custGo(v) {
-  CUST.tab = v; CUST.last = null; MENU.view = TAB_CAM[v]; MENU.spinT = 0;
+  CUST.tab = v; CUST.grp = tabGrp(v); (CUST.grpTab = CUST.grpTab || {})[CUST.grp] = v;
+  CUST.last = null; MENU.view = TAB_CAM[v]; MENU.spinT = 0;
   showAp(); custUI(); statsUI(); $('cbody').scrollTop = 0;
+}
+/* the two phone tabs have to say the same thing (no tabs on a computer) */
+function custSec(g) {
+  if (g == CUST.grp) return;
+  const had = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.sec ? 1 : 0;
+  const ok = v => v && TAB_CAM[v] && tabKeys(v).length && tabGrp(v) == g;
+  let v = CUST.grpTab && CUST.grpTab[g];
+  if (!ok(v)) v = (CTABS.find(([t]) => ok(t)) || [])[0];
+  if (v) custGo(v);
+  if (had) { const b = $('ctabs').querySelector('.csec [data-sec=' + g + ']'); b && b.focus({preventScroll: true}) }
 }
 function custHead() {
   $('bRandT').textContent = 'Randomize ' + tabName(); $('bResetT').textContent = 'Reset ' + tabName();
@@ -669,6 +700,7 @@ addEventListener('keydown', e => {
     const L = [...$('cMore').querySelectorAll('button:not(:disabled)')], i = L.indexOf(document.activeElement);
     const n = L[(i + (e.code == 'ArrowDown' ? 1 : -1) + L.length) % L.length]; n && n.focus();
   }
+  else if (e.target && e.target.dataset && e.target.dataset.sec && /^Arrow/.test(e.code)) { e.preventDefault(); custSec(e.target.dataset.sec == 'person' ? 'loadout' : 'person') }
   else if (e.target && e.target.getAttribute && e.target.getAttribute('role') == 'tab' && /^Arrow/.test(e.code)) { e.preventDefault(); custTab(/Right|Down/.test(e.code) ? 1 : -1) }
   else if ((e.ctrlKey || e.metaKey) && e.code == 'KeyZ') { e.preventDefault(); custUndo() }
 });

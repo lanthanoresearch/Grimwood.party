@@ -26,13 +26,13 @@ const E = s => p.evaluate(s => window.__E(s), s);
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
 /* ---------- loadout bar and Save: drafts, naming, adding, switching and saving ---------- */
 await E(`S.txt=1;S.units='imp';S.calm=1;accApply();dlgClose();if(!$('cust').hidden)closeCustNow();const a=cleanAp({}),sp=splitAp(a);ME.ap=a;ME.name='';ME.person=sp.p;ME.loadouts=[{id:'l1',name:'Loadout 1',ap:sp.l}];ME.cur='l1';lookSave();openCust('body');0`);
-ok(await E(`!!$('loBar')&&document.querySelectorAll('#loBar button[data-lo]').length==1&&$('loPopW').hidden&&$('loBtnN').textContent=='Loadout: Loadout 1'&&$('bCSave').disabled`), 'a saved player starts with one loadout button and nothing to save');
+ok(await E(`!!$('loBar')&&document.querySelectorAll('#loBar button[data-lo]').length==1&&$('loPopW').hidden&&$('loBtnN').textContent=='Loadout 1'&&$('loBtn').getAttribute('aria-label').startsWith('Loadout: Loadout 1')&&$('bCSave').disabled`), 'a saved player starts with one loadout button and nothing to save');
 await E(`$('loBtn').click();0`);
 ok(await E(`!$('loPopW').hidden&&document.querySelectorAll('#loPop .loPick[data-lo]').length==1&&$('loName').value==''&&$('loName').placeholder=='Type a new name'&&document.querySelectorAll('#loPop .loIc').length==6&&getComputedStyle(document.querySelector('#loPop .loIcos')).display=='none'&&$('loDel-l1').disabled`), 'the loadout button opens a popup with the list, a blank new-name box, icon choices kept for a rename, and no Remove on the only loadout');
 await E(`const n=$('loName');n.focus();n.value='Winter';n.dispatchEvent(new Event('input',{bubbles:true}));0`);
-ok(await E(`$('loBtnN').textContent=='Loadout: Loadout 1'&&document.querySelector('#loPop .loPick[data-lo=l1] .loPickN').textContent=='Loadout 1'&&$('bCSave').disabled&&getComputedStyle(document.querySelector('#loPop .loIcos')).display=='flex'`), 'typing a new loadout name changes nothing until Set name, and shows the icon choices');
+ok(await E(`$('loBtnN').textContent=='Loadout 1'&&document.querySelector('#loPop .loPick[data-lo=l1] .loPickN').textContent=='Loadout 1'&&$('bCSave').disabled&&getComputedStyle(document.querySelector('#loPop .loIcos')).display=='flex'`), 'typing a new loadout name changes nothing until Set name, and shows the icon choices');
 await E(`$('loSet-l1').click();0`);
-ok(await E(`$('loBtnN').textContent=='Loadout: Winter'&&document.querySelector('#loPop .loPick[data-lo=l1] .loPickN').textContent=='Winter'&&!$('bCSave').disabled&&!JSON.parse(localStorage.getItem('gw_loadouts')).some(l=>l.name=='Winter')`), 'Set name applies the new name as a draft, not yet saved');
+ok(await E(`$('loBtnN').textContent=='Winter'&&$('loBtn').getAttribute('aria-label').startsWith('Loadout: Winter')&&document.querySelector('#loPop .loPick[data-lo=l1] .loPickN').textContent=='Winter'&&!$('bCSave').disabled&&!JSON.parse(localStorage.getItem('gw_loadouts')).some(l=>l.name=='Winter')`), 'Set name applies the new name as a draft, not yet saved');
 /* empty and repeated names are refused and leave the name as it was */
 await E(`const n=$('loName');n.value='   ';n.dispatchEvent(new Event('input',{bubbles:true}));$('loSet-l1').click();0`);
 ok(await E(`$('loErr-l1').textContent=='Type a loadout name first.'&&!$('loErr-l1').hidden&&document.querySelector('#loPop .loPick[data-lo=l1] .loPickN').textContent=='Winter'`), 'an empty loadout name is refused with a clear reason');
@@ -45,7 +45,7 @@ ok(await E(`ME.loadouts.length==2&&document.querySelectorAll('#loPop .loPick[dat
 await E(`$('bCSave').click();0`);
 ok(await E(`JSON.parse(localStorage.getItem('gw_loadouts')).length==2&&$('bCSave').disabled`), 'Save keeps the second loadout');
 await E(`document.querySelector('#loPop .loPick[data-lo=l1]').click();const v=(ME.ap.hat|0)==1?2:1;setAp({...ME.ap,hat:v});0`);
-ok(await E(`ME.cur=='l1'&&$('loPopW').hidden&&$('loBtnN').textContent=='Loadout: Winter'&&lookDirty()`), 'picking a loadout closes the popup and shows it on the button');
+ok(await E(`ME.cur=='l1'&&$('loPopW').hidden&&$('loBtnN').textContent=='Winter'&&lookDirty()`), 'picking a loadout closes the popup and shows it on the button');
 await E(`$('loBtn').click();0`);
 ok(await E(`!$('loPopW').hidden&&document.querySelector('#loPop .loPick[data-lo=l1]').getAttribute('aria-pressed')=='true'`), 'the popup marks the loadout in use');
 await E(`document.querySelector('#loPop .loPick[data-lo=l2]').click();0`);
