@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="bc164678d5be">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="bb25dd5b5f7a">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -4173,7 +4173,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
  unscaled(){const B=new Float32Array(this.B),k=this.k0||1;if(k!=1)for(let q=0;q<B.length;q++)if(q%16!=15)B[q]/=k;return B}
  /* the head (and jaw) s times as big, about the joint at the top of the neck c */
  headS(s,c){if(s==1||!c)return;const b=this.B;for(const n of[4,17]){const o=n*16;for(let q=0;q<12;q++)if(q%4!=3)b[o+q]*=s;for(let q=0;q<3;q++)b[o+12+q]=b[o+12+q]*s+c[q]*(1-s)}}
- rescale(r){const m=p=>p&&p.length==3?mul(p,r):p;if(this.hy!=null)this.hy*=r;/* the last ground height the body followed (pose: hyP) is in the same scale; left behind, the next frame took the whole change of scale for a drop or a climb and the feet came off the ground */if(this.hyP!=null)this.hyP*=r;if(this.lx!=null){this.lx*=r;this.lz*=r}for(const F of this.ft){F.p=m(F.p);F.f=m(F.f);F.v=m(F.v);F.ra=m(F.ra);if(F.tg)F.tg=[F.tg[0]*r,F.tg[1]*r];if(F.ty!=null)F.ty*=r;if(F.gs!=null)F.gs*=r}/* and what absorb remembers of each joint (else the change of scale reads as a jump and the feet and knees are flung off their place) */if(this.ab)for(const q in this.ab){const S=this.ab[q];S.p=m(S.p);S.pp=m(S.pp);S.off=m(S.off)}for(const H of this.hd){H.p=m(H.p);H.f=m(H.f)}}
+ rescale(r){const m=p=>p&&p.length==3?mul(p,r):p;if(this.hy!=null)this.hy*=r;/* the last ground height the body followed (pose: hyP) is in the same scale; left behind, the next frame took the whole change of scale for a drop or a climb and the feet came off the ground */if(this.hyP!=null)this.hyP*=r;if(this.lx!=null){this.lx*=r;this.lz*=r}for(const F of this.ft){F.p=m(F.p);F.f=m(F.f);F.v=m(F.v);F.ra=m(F.ra);if(F.tg)F.tg=[F.tg[0]*r,F.tg[1]*r];if(F.ty!=null)F.ty*=r;if(F.gs!=null)F.gs*=r}/* and what absorb remembers of each joint (else the change of scale reads as a jump and the feet and knees are flung off their place) */if(this.ab)for(const q in this.ab){const S=this.ab[q];S.p=m(S.p);S.pp=m(S.pp);S.off=m(S.off)}for(const H of this.hd){H.p=m(H.p);H.f=m(H.f)}/* a body on the ground in the ragdoll is carried over to the new scale too: otherwise its limbs outgrow the body */if(this.rag){const R=this.rag;for(const q in R.p){R.p[q]=m(R.p[q]);R.o[q]=m(R.o[q]);R.pp[q]=m(R.pp[q]||R.p[q])}for(const c of R.c)c[2]*=r;for(const q in R.rad)R.rad[q]*=r;if(R.lay)for(const l of R.lay)l[2]*=r;if(R.open)for(const l of R.open)l[2]*=r}}
  get w(){return this.W||this.P}
  pose(e,dt,G){this.rdt=this.first||e.id!==this.rid?0:dt;this.rid=e.id;if(this.rag)this.hdR=null;/* the creature's big changes of pose (onto a trunk, off it) are crossfaded (45-climb xfade) */const xs=this.mon?this.xfSnap(e):0;this.CF=null;this.pose0(e,dt,G);this.face(e,dt);this.fingers(e,dt);if(this.xfB)this.xfade(dt,xs);this.climbHands(dt)}
  pose0(e,dt,G){const dnR=e.state=='dead'||e.state=='down'||e.state=='held'||e.state=='pinned';if(dnR&&!this.rag&&this.P.pel&&!this.first)this.ragStart(e);if(this.rag){if(dnR){this.ragStep(e,dt,G);return}/* back on their own muscles: blend out of the fall */this.rag=null;this.mixB=this.unscaled();/* the joint positions blend too (what hands hold, where the eyes are) */this.mixP={};for(const q in this.P){const v=this.P[q];if(Array.isArray(v)&&v.length==3)this.mixP[q]=[...v]}this.mix=1;/* out of a fall onto the feet the body is standing, not lying (only a crawl starts from the ground) */this.down=e.state=='crawl'||e.prone?1:0;this.lowU=this.down;const c=this.P.Rc;e.deadDir=c&&c[7]>.25?-1:1;if(e.real)e.real.deadDir=e.deadDir;this.hy=null}
@@ -17358,9 +17358,7 @@ function irBeams(LC, parts, cam) {
     if (e === me) continue;
     LC.push({p, c: [16 * k, 16 * k, 16 * k], r: 46, d: norm(add(f, [0, -.16, 0])), own: e, ir: 1});
     /* the illuminator itself, a small bright point when it faces you */
-    /* the beam in the air: faint, widening, fading out (a light haze only night-vision eyes pick up) */
-    const bd = norm(add(f, [0, -.16, 0]));
-    for (let i = 1; i <= 9; i++) { const t = i * 1.4, q = madd(p, bd, t), a = .011 * k * (1 - t / 14); parts.push({p: q, s: .18 + t * .42, t: 0, c: [a, a, a, 1]}) }
+    /* (no streak drawn out from the forehead: the illuminator is only the light and a small glowing point when it faces you) */
     if (e !== CAMV.hide) { const fa = smooth(.1, .95, dot(norm(sub(cam, p)), f)) * k; if (fa > .01) parts.push({p, s: .02 + d * .0022, t: 0, c: [3.5 * fa, 3.5 * fa, 3.5 * fa, 1]}) }
   }
 }
@@ -20969,7 +20967,7 @@ function slotKeys(e, I) {
   const c = I.sh | 0 || (I.fk ? beltCode('flaregun') : I.hk ? beltCode('flare') : 0), b = I.sb, hk = I.hk; I.sb = I.sh = I.fk = I.hk = 0;
   /* (the flare key of old throws the one that burns) */
   if (hk && e.fh && e.fh.k == 'flare') { if (e.cd <= 0 && slotsFree(e)) throwTool(e); return }
-  if (b || c) slotStart(e, b ? 0 : c);
+  if (b || c) { const q = b ? 0 : c; if (!slotStart(e, q)) { /* a press during a shot or another short action in a standing walk is kept for a moment: the hands are busy only for a blink (never while down, held or crawling) */ if (e.state == 'ok' && canUse(e) && (e.anim || e.act || e.use || e.brb || e.ov) && (b || beltPlan(e, q))) e.slQ = { c: q, t: G.t } } }
 }
 /* the reach over the shoulder or down to the hip; the thing changes half way through it (40-sim useStep). c 0: the back */
 function slotStart(e, c) {
@@ -20991,6 +20989,7 @@ function slotsStep(e) {
   if (e.wsw && t && TWO[t.k] && !e.back && !e.act && !e.use) { e.tool = null; e.back = t; refreshHold(e); emit('snd', {n: 'cloth', p: e.pos, id: e.id}) }
   if (e.ai) slotAI(e);
   if (e.old) { e.old = 0; slotsOld(e) }
+  if (e.slQ) { if (e.state != 'ok' || G.t - e.slQ.t > .8) e.slQ = null; else if (slotsFree(e)) { const q = e.slQ.c; e.slQ = null; slotStart(e, q) } }
   if ((e.wt && !e.tool || !e.fh && e.tool && TWO[e.tool.k] && arms(e) < 2) && !e.act && !e.use && !e.anim && (e.state == 'ok' || e.state == 'crawl')) settle(e);
 }
 /* a night or a page from before the belt: a decoy, a tourniquet in the hands (and a flare gun without its loop) */
@@ -21354,7 +21353,7 @@ function killStep(m,dt){const v=G.ents.find(x=>x.id==m.vic),t=m.anim.t,f=dirOf(m
  if(m.anim.t>=m.anim.len){setState(m,'ok');m.anim=null;m.vic=null;m.cd=.6;emit('snd',{n:'roar',p:m.pos,id:m.id})}}
 /* --- people --- */
 function noiseOf(e){const v=hypot(e.vel[0],e.vel[2]);if(e.state=='dead')return 0;if(e.wsw)return(v<.3?6:24)*(e.mon?1:heroStatsOf(e).noise.total/100);const k=e.mon?1:heroStatsOf(e).noise.total/100;if(e.state=='crawl'||e.prone)return(v<.2?1:7)*k;return(v<.3?3:e.crouch?9:v<3?28:62)*k*(v>.3?1+.7*smooth(.05,.5,e.wr||0):1)}
-function hunterStep(e,I,dt){/* which jobs its Pick up control may do (80b-jobs) */e.jm=I.jm;e.st+=dt;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask)askStep(e,I,dt);e.fl=max(0,(e.fl||0)-dt*2.6);e.bmp=max(0,(e.bmp||0)-dt*1.7);e.stum=max(0,(e.stum||0)-dt*1.45);e.stun=max(0,(e.stun||0)-dt);e.land=max(0,(e.land||0)-dt*((e.land||0)>.45?1.5:2.8));e.dis=max(0,(e.dis||0)-dt);if(e.anim){e.anim.t+=dt*(e.anim.sp||1);if(e.anim.t>e.anim.len)e.anim=null}
+function hunterStep(e,I,dt){/* which jobs its Pick up control may do (80b-jobs) */e.jm=I.jm;e.st+=dt;/* a bad number from a broken save or a cut-off effect must never freeze the hands: clear it, do not keep it */for(const q of ['cd','dis','stum','bal','land','getup','gdn','tripT','aq','aimT','mgR','mgC','mgH'])if(!isFinite(e[q]))e[q]=0;if(e.act&&(!isFinite(e.act.t)||e.act.len==null))e.act=null;if(e.use&&!isFinite(e.use.t))e.use=null;if(e.anim&&!isFinite(e.anim.t))e.anim=null;e.cd=max(0,e.cd-dt);dazeStep(e,dt);if(e.ask)askStep(e,I,dt);e.fl=max(0,(e.fl||0)-dt*2.6);e.bmp=max(0,(e.bmp||0)-dt*1.7);e.stum=max(0,(e.stum||0)-dt*1.45);e.stun=max(0,(e.stun||0)-dt);e.land=max(0,(e.land||0)-dt*((e.land||0)>.45?1.5:2.8));e.dis=max(0,(e.dis||0)-dt);if(e.anim){e.anim.t+=dt*(e.anim.sp||1);if(e.anim.len==null||!(e.anim.t<=e.anim.len))e.anim=null}
  if(e.state!='dead')slotsStep(e);if(e.state=='dead'){e.deadT=(e.deadT||0)+dt;e.vel=[0,0,0];if(rimGoneOver(e,dt))return;const s=surf(e.pos[0],e.pos[2],e.pos[1]);e.pos[1]=max(s,e.pos[1]-dt*(e.wL!=null?.7:6));waterDead(e,dt);tagDrop(e);return}
  if(e.life<=0&&!e.kst&&e.state!='held'&&e.state!='pinned'){killH(e,e.lastHow||'bled');return}
  /* blood loss */let bl=0;for(let i=0;i<4;i++)bl+=e.wound[i]*(i<2?1.45:1.75);if(bl&&e.state!='held'&&e.state!='pinned'){const own=e.use&&e.use.k=='self';e.life-=bl*dt*bleedOf(e)*(own&&arms(e)<2?2:1);e.bt=(e.bt||0)+dt*(.4+bl);if(e.bt>1.6){e.bt=0;emit('blood',{p:e.pos,r:.16+.12*min(bl,3)})}if(e.life<=0){killH(e,'bled'+(e.limb[2]&&e.limb[3]?'A':'L'));return}}healthStep(e,dt,bl);
@@ -21362,12 +21361,12 @@ function hunterStep(e,I,dt){/* which jobs its Pick up control may do (80b-jobs) 
  if(e.lt&&e.lt.k=='torch'&&e.lt.lit){e.lt.fuel-=dt;if(e.lt.fuel<=0){e.lt.fuel=0;e.lt.lit=0;emit('snd',{n:'snuff',p:e.pos})}}fhStep(e,dt);wxTorch(e,dt);/* heavy rain puts a torch out in the end (31b) */if(e.lt&&e.lt.k=='flash'&&e.lt.lit)e.lt.fuel=(e.lt.fuel??FLASH_T)-dt*(e.lt.fuel>4?1:0);
  /* water: depth, current, swimming, breath (46-water-body) */waterStep(e,dt);if(e.state=='dead')return;
  /* where their dot is (40b-aim-turn), and a wind-up called off */e.at=I.at||null;if(I.canc)hunCancel(e);
- if(e.state=='held'||e.state=='pinned'){e.look=I.yaw;e.pitch=I.pitch;struggle(e,I,dt);return}
+ if(e.state=='held'||e.state=='pinned'){if(e.act||e.use)cancelAct(e);e.look=I.yaw;e.pitch=I.pitch;struggle(e,I,dt);return}
  mapStep(e,I);/* 36d */e.look=I.yaw;e.pitch=I.pitch;e.aim=false;if(I.th!=null)e.th=I.th;e.fat=e.ap?e.ap.b:0;
  let wx=I.mx,wz=I.mz;let wl=hypot(wx,wz);if(wl>1){wx/=wl;wz/=wl}
  if(e.lad&&ladderStep(e,I,wx,wz,dt))return;/* on a ladder (45b-ladder) */if(e.offs&&seatDown(e,dt)||e.ov&&overStep(e,dt))return;/* climbing down (22e) */if(e.seat){if(wl>.3||I.jump||e.state!='ok'||e.fl>.5){seatOff(e,wx,wz);e.seat=null;e.dis=.45}else{e.yaw=dampA(e.yaw,e.seat[3],5,dt);const f=dirOf(e.seat[3]);e.pos[0]=damp(e.pos[0],e.seat[0]+f[0]*.10,5,dt);e.pos[2]=damp(e.pos[2],e.seat[2]+f[2]*.10,5,dt);e.pos[1]=terrainH(e.pos[0],e.pos[2]);e.vel=[0,0,0];e.wv=[0,0];e.en=min(enMax(e),e.en+dt*22*restOf(e));wx=wz=0;wl=0;e.crouch=e.prone=false;miscKeys(e,I);if(e.act)useStep(e,{...I,use:0,h:0},dt);if(I.use&&!e.usedE){e.usedE=1;seatOff(e,0,0);e.seat=null;e.dis=.45}return}}
  if(e.use&&e.use.k!='none'&&wl>.35&&e.use.k=='self'&&!I.h)cancelAct(e);if(e.use||e.dis>0){wx=wz=0;wl=0}if(stillAct(e)){wx*=.35;wz*=.35}
- if(e.state=='down'){downStep(e,I,dt);return}
+ if(e.state=='down'){if(e.act||e.use)cancelAct(e);downStep(e,I,dt);return}
  if(e.wsw){swimStep(e,I,dt,wx,wz);return}
  if(e.state=='crawl'){groundStep(e,I,dt);const A=arms(e),Lg=legs(e);const sp=A==0&&Lg==0?0.05:A==2?(Lg?.95:.5):A==1?(Lg?.6:.3):(Lg?.28:.05);{const[x_,z_]=lowMove(e,I,wx,wz,dt);moveBody(e,x_,z_,(e.gtf?.15:1)*sp*wadeMul(e,0),1,dt)}if(e.anim)blowWait(e,e.anim.n=='throw'?.27:.3,dt);useStep(e,I,dt);/* on the ground: guns still fire (less steadily), anything else only jabs (42b-ground) */if(mgStep(e,I,dt))0;else if(e.fh){if(canUse(e)&&I.atk&&e.cd<=0&&!e.anim)fhAttack(e)}else if(canUse(e)&&e.tool&&GUNS[e.tool.k]&&e.tool.ammo>0&&I.atk&&e.cd<=0)fire(e);else if(canUse(e)&&I.atk&&e.cd<=0&&!e.anim)groundJab(e);if(e.anim&&e.anim.n=='stab'&&!e.anim.hit&&e.anim.t>.3*e.anim.sl){e.anim.hit=1;melee(e)}if(canUse(e)&&I.thr&&inHand(e)&&e.cd<=0)throwTool(e);miscKeys(e,I);return}
  /* off balance, dazed: the legs do not quite go where you send them */{[wx,wz]=balanceStep(e,wx,wz,dt);wl=hypot(wx,wz);if(e.state!='ok')return}
@@ -22879,7 +22878,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     r.calm = vm < .0012 ? (r.calm || 0) + dt : 0;
     /* never fall asleep in the air (or hung high on something): a dead body that is still up off the ground must come down */
     let hi = 0; for (const q of ['pel', 'che', 'hea']) { const a = p[q]; hi = max(hi, a[1] - G(a[0], a[2], a[1] + .35)) }
-    if ((r.calm > .25 || r.dT > 9 && !gone || ebb == 1) && !(prop > .08 && r.dT < 15) && (hi < .95 || r.dT > 9)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
+    if ((r.calm > .25 || ebb == 1) && hi < .95 && !(prop > .08 && r.dT < 15)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
   }
   /* trunks, walls and props: pushed out sideways, once a frame */
   if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); let dx = a[0] - x0, dz = a[2] - z0; if (dx || dz) { /* a dead body slides out of a seat, log or rock at its own pace, never teleported across the ground in a frame */ if (dead) { const d = hypot(dx, dz), cap = .06 / k; if (d > cap) { dx *= cap / d; dz *= cap / d; a[0] = x0 + dx; a[2] = z0 + dz } } o[q][0] = a[0] - dx * .1; o[q][2] = a[2] - dz * .1 } }
@@ -22953,7 +22952,7 @@ Rig.prototype.ragWrite = function (e) {
   const r = this.rag, P = this.P, J = this.J, u = r.sleep ? 1 : clamp(r.acc * 90), p = {};
   for (const q in r.p) { const a = r.pp[q] || r.p[q], b = r.p[q]; p[q] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u] }
   for (const k in p) P[k] = [...p[k]];
-  const F = (x, y) => { const Y = norm(y), Z = norm(cross(x, Y)), X = cross(Y, Z); return [...X, ...Y, ...Z] };
+  const F = (x, y) => { const Y = norm(y); let Z = cross(x, Y); if (len(Z) < 1e-5) Z = cross(Y, [.3, .1, .9]); if (len(Z) < 1e-5) Z = cross(Y, [1, 0, 0]); Z = norm(Z); const X = norm(cross(Y, Z)); return [...X, ...Y, ...Z] };
   const Rc = F(sub(p.shL, p.shR), sub(p.nec, p.che)), Rp = F(sub(p.hiL, p.hiR), e.torn ? sub(mix3(p.hiL, p.hiR, .5), mix3(p.knL, p.knR, .5)) : sub(p.spi, p.pel)), Rs = F(add(sub(p.shL, p.shR), sub(p.hiL, p.hiR)), sub(p.che, p.spi));
   const Rh = F([Rc[0], Rc[1], Rc[2]], sub(p.top, p.hea)), Rn = F([Rc[0], Rc[1], Rc[2]], sub(p.hea, p.nec));
   P.Rc = Rc; P.Rh = Rh; P.fw = [Rc[6], Rc[7], Rc[8]]; P.lf = [Rc[0], Rc[1], Rc[2]];
@@ -32474,7 +32473,7 @@ function logic(dt){
    /* snapshots: deltas, ~20/s (72-netsync) */if(!solo())fenced('net send',nsSend,dt);else{G.ev=[];G.dirty.clear()}}
   else{/* everyone else between snapshots, your own person predicted, then your input to the host (72-netsync) */fenced('net frame',nsFrame,dt,I);fenced('net input',nsSendIn,dt,I);for(const it of G.items)if(it.fly&&it.v)fenced('item',bodyStep,it,dt);/* events this page made itself (a thrown thing landing) have been heard already (fxHook) and only the host sends events: dropped, as the host drops its own, so they cannot pile up all night */G.ev.length=0}
   if(G.winner&&!G.shown&&performance.now()-G.endAt>5500){G.shown=1;/* it runs once: if the sunrise cannot start, straight to the results, never left on the faded night for good (logged, 00-core) */try{showEnd()}catch(x){oops('end of night',x);fenced('results',resScene,G.R||result(G.winner),false)}}}
- if(endStill())return;/* the map of the night covers it all (92e) */fenced('grips',grips);for(const e of G.ents){if((e.state=='dead'||e.kept)&&e.frozen||e.away&&lvStill(e,dt)/* disconnected: a still figure (94c-leave) */)continue;try{if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14&&!(e.stir>G.t))&&!wDrift(e))e.frozen=1}catch(x){oops(e.mon?'monster pose':'person pose',x)}}
+ if(endStill())return;/* the map of the night covers it all (92e) */fenced('grips',grips);const ragHigh=e=>{const W=e.rig&&e.rig.w;if(!W||!W.hea||!W.che||!W.pel)return 9;const ys=[W.hea[1],W.che[1],W.pel[1]].filter(Number.isFinite);if(!ys.length)return 9;return Math.max(...ys)-surf(e.pos[0],e.pos[2],e.pos[1]+.35)};for(const e of G.ents){if(e.state=='dead'&&e.frozen&&ragHigh(e)>.45)e.frozen=0;if((e.state=='dead'||e.kept)&&e.frozen&&!(e.state=='dead'&&ragHigh(e)>.45)||e.away&&lvStill(e,dt)/* disconnected: a still figure (94c-leave) */)continue;try{if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);if(e.state=='dead'&&((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5)||(e.deadT||0)>14&&!(e.stir>G.t))&&ragHigh(e)<.45&&!wDrift(e))e.frozen=1}catch(x){oops(e.mon?'monster pose':'person pose',x)}}
  fenced('wildlife',wilTick,dt);fenced('wild bodies',wilRigs,dt);fenced('wild small',wilLife,dt);/* wild animals (34-wildlife) */
  fenced('water fx',waterFx,dt);/* ripples, splashes, bubbles (48-water-look) */
  fenced('belt gun',mgFx,dt);/* its rounds, flash and brass (40b) */

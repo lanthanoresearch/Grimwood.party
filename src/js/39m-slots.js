@@ -149,7 +149,7 @@ function slotKeys(e, I) {
   const c = I.sh | 0 || (I.fk ? beltCode('flaregun') : I.hk ? beltCode('flare') : 0), b = I.sb, hk = I.hk; I.sb = I.sh = I.fk = I.hk = 0;
   /* (the flare key of old throws the one that burns) */
   if (hk && e.fh && e.fh.k == 'flare') { if (e.cd <= 0 && slotsFree(e)) throwTool(e); return }
-  if (b || c) slotStart(e, b ? 0 : c);
+  if (b || c) { const q = b ? 0 : c; if (!slotStart(e, q)) { /* a press during a shot or another short action in a standing walk is kept for a moment: the hands are busy only for a blink (never while down, held or crawling) */ if (e.state == 'ok' && canUse(e) && (e.anim || e.act || e.use || e.brb || e.ov) && (b || beltPlan(e, q))) e.slQ = { c: q, t: G.t } } }
 }
 /* the reach over the shoulder or down to the hip; the thing changes half way through it (40-sim useStep). c 0: the back */
 function slotStart(e, c) {
@@ -171,6 +171,7 @@ function slotsStep(e) {
   if (e.wsw && t && TWO[t.k] && !e.back && !e.act && !e.use) { e.tool = null; e.back = t; refreshHold(e); emit('snd', {n: 'cloth', p: e.pos, id: e.id}) }
   if (e.ai) slotAI(e);
   if (e.old) { e.old = 0; slotsOld(e) }
+  if (e.slQ) { if (e.state != 'ok' || G.t - e.slQ.t > .8) e.slQ = null; else if (slotsFree(e)) { const q = e.slQ.c; e.slQ = null; slotStart(e, q) } }
   if ((e.wt && !e.tool || !e.fh && e.tool && TWO[e.tool.k] && arms(e) < 2) && !e.act && !e.use && !e.anim && (e.state == 'ok' || e.state == 'crawl')) settle(e);
 }
 /* a night or a page from before the belt: a decoy, a tourniquet in the hands (and a flare gun without its loop) */
