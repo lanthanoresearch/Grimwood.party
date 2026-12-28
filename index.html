@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="bbef8ed8dd07">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="ee73d61be3c5">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -2892,12 +2892,13 @@ html.calm .phpop{animation:none}
  .nwb li{font-size:var(--fs-s)}
 }
 
-/* owner fix: the What's New tile sits at the empty bottom-left so the loadout switcher can stay under the person */
+/* owner fix: the What's New tile sits at the top right beside the settings gear, clear of the menu buttons on the
+   left and the loadout switcher under the person */
 @media (min-aspect-ratio:4/5){
- .mnews{left:calc(20px + var(--sl));right:auto;bottom:calc(14px + var(--sb))}
+ .mnews{left:auto;right:calc(70px + var(--sr));top:calc(12px + var(--st));bottom:auto}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- .mnews{left:calc(10px + var(--sl));bottom:calc(8px + var(--sb));max-width:36vw}
+ .mnews{right:calc(58px + var(--sr));top:calc(8px + var(--st));bottom:auto;max-width:36vw}
 }
 /* Who hosts a game (95d-hosts): "Hosted by Dov [Friend]" under a game's name in the Open games list and the
    join-with-code preview. One line that never runs out of its box. */

@@ -91,10 +91,11 @@
  .nwb li{font-size:var(--fs-s)}
 }
 
-/* owner fix: the What's New tile sits at the empty bottom-left so the loadout switcher can stay under the person */
+/* owner fix: the What's New tile sits at the top right beside the settings gear, clear of the menu buttons on the
+   left and the loadout switcher under the person */
 @media (min-aspect-ratio:4/5){
- .mnews{left:calc(20px + var(--sl));right:auto;bottom:calc(14px + var(--sb))}
+ .mnews{left:auto;right:calc(70px + var(--sr));top:calc(12px + var(--st));bottom:auto}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- .mnews{left:calc(10px + var(--sl));bottom:calc(8px + var(--sb));max-width:36vw}
+ .mnews{right:calc(58px + var(--sr));top:calc(8px + var(--st));bottom:auto;max-width:36vw}
 }
