@@ -77,6 +77,7 @@ async function run(tag, ctxOpts) {
   await E(`openPlay();SET.open=false;SET.fill=true;SET.max=4;SET.who='ai';hostGame(0)`);
   await until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'got a code');
   const codeBefore = await E('LB.code');
+  await E(`LB.locked=1;lobbyUI();0`);   // (the real lobby once it is opened)
   await E(`openAdv()`); await back();
   ok(!(await vis('adv')) && await vis('lobby'), tag + ': Back from Advanced -> the game setup');
   await back();

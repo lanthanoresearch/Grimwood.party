@@ -145,3 +145,8 @@
  .lopop[data-size=sm]{width:min(92vw,340px);max-height:min(46dvh,400px)}
  .lopop[data-size=lg]{width:min(96vw,560px);max-height:min(74dvh,680px)}
 }
+/* sideways phone after the editor rule above: the panel stays narrow enough to leave room for the person and the stats */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .cpanel{width:clamp(266px,40vw,330px);--fadeL:calc(96px + var(--sl))}
+ .ctabs{width:96px}
+}

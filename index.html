@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="59b68b2283df">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="92aa9ef913e0">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -823,7 +823,7 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 }
 /* (a narrow one: still four in a row; the narrowest has three, so no word is cut) */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:661px) and (max-width:760px){.gear .kitg{--pw:48px}.gear .kc.pk b.lg{font-size:11px;letter-spacing:-.04em}}
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:10.5px;letter-spacing:-.03em}.gear .cfh{gap:4px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:10.5px;letter-spacing:-.03em;white-space:normal;line-height:1.08;overflow:visible;text-overflow:clip}.gear .cfh{gap:4px;align-items:flex-start}}
 @media(max-aspect-ratio:4/5){
  .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.bar{width:24px}
  .gear.cf{gap:5px;padding:6px 0}
@@ -851,19 +851,20 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .cpanel{width:clamp(360px,32vw,440px);--fadeL:calc(116px + var(--sl))}
  .ctabs{width:116px}
  .sside,:root.tx2 .sside{width:min(300px,25vw)}
- .sside{--card:112px}
+ .sside{--card:162px}
  .tcard{grid-template-columns:76px minmax(0,1fr);padding:0 12px}
+ .tcard .tstats{max-height:none}
  .tpic{width:76px;height:58px}
 }
 /* sideways phone: the panel, the stats and the card share the width without crowding the person */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- .cpanel{width:min(320px,38vw);--fadeL:calc(82px + var(--sl))}
- .ctabs{width:82px}
- .sside,:root.tx2 .sside{--card:92px;width:min(292px,35vw);gap:5px}
+ .cpanel{width:clamp(266px,40vw,330px);--fadeL:calc(96px + var(--sl))}
+ .ctabs{width:96px}
+ .sside,:root.tx2 .sside{--card:92px;width:min(320px,39vw);gap:5px}
  .sside .spanel,:root.tx2 .sside .spanel{--room:calc(100dvh - 42px - var(--card) - var(--st) - var(--sb) - 22px);padding:7px 8px 5px}
- #stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:auto;column-gap:7px;row-gap:1px;align-content:start;max-height:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+ #stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:auto;column-gap:4px;row-gap:1px;align-content:start;max-height:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
  #stats::-webkit-scrollbar{display:none}
- .st{min-height:17px;padding:0 3px 1px;font-size:12px;column-gap:4px}
+ .st{min-height:16px;padding:0 2px 1px;column-gap:2px;font-size:11px;margin:0 -4px}
  .tcard{grid-template-columns:40px minmax(0,1fr);padding:0 6px}
  .tpic{width:40px;height:30px}.tstats{font-size:9.5px}
  #noiseBox{margin-top:4px;padding-top:3px;height:29px;font-size:10px}
@@ -901,13 +902,6 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 /* owner fixes: stats never overlap their own numbers; compact rows drop the change marker that took width */
 .st{overflow:hidden}
 .st .stn{min-width:0;overflow:hidden;text-overflow:ellipsis}
-@media (max-height:500px) and (min-aspect-ratio:4/5),(max-aspect-ratio:4/5){
- .st .std{display:none}
- .st{grid-template-columns:minmax(0,1fr) auto!important}
-}
-@media (max-height:500px) and (min-aspect-ratio:4/5){
- .st{font-size:12.5px}
-}
 @media (max-aspect-ratio:4/5){
  .cpanel,.sside{--cp:39dvh}
  .cpanel{height:var(--cp)}
@@ -921,6 +915,11 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 @media (max-height:700px) and (max-aspect-ratio:4/5){
  .cpanel,.sside{--cp:max(44dvh,306px)}
  .cpanel{height:var(--cp)}
+}
+/* upright phone: the item card keeps every stat line in sight */
+@media (max-aspect-ratio:4/5){
+ .sside .tcard{width:min(240px,66vw);height:106px;grid-template-columns:32px minmax(0,1fr);padding:5px 8px;gap:0 7px}
+ .sside .tcard .tstats{font-size:9.5px;line-height:1.18;max-height:none;gap:0 6px}
 }
 /* ===== Settings =====
    A slim category rail on the left and one list of option rows beside it. Every option is a row of the same height:
@@ -1988,6 +1987,11 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  .lopop,.lopop[data-size=md]{width:min(94vw,430px);max-height:min(64dvh,560px)}
  .lopop[data-size=sm]{width:min(92vw,340px);max-height:min(46dvh,400px)}
  .lopop[data-size=lg]{width:min(96vw,560px);max-height:min(74dvh,680px)}
+}
+/* sideways phone after the editor rule above: the panel stays narrow enough to leave room for the person and the stats */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .cpanel{width:clamp(266px,40vw,330px);--fadeL:calc(96px + var(--sl))}
+ .ctabs{width:96px}
 }
 /* ===== Your own amounts (94i-own-amounts.js): the line under the row, and the pop-up ===== */
 .mixr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:4px 4px 4px 12px;border:1px solid rgba(232,105,43,.32);border-radius:8px;background:rgba(232,105,43,.07);font-size:14px;line-height:1.25}
@@ -38256,14 +38260,18 @@ const STP_ICON = {good: '<path d="M1.6 5.6 4 8l4.6-5.6"/>', bad: '<path d="m2 2 
 /* a fresh start, nothing marked (the screen opens) */
 function statsReset() { clearTimeout(STP.settle); STP.now = STP.from = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null); statsTidy() }
 
+/* small sideways phones show short stat names, so the numbers stay readable beside the person */
+const STAT_SHORT = {speed: 'Speed', stamina: 'Stamina', health: 'Life', strength: 'Strength', footing: 'Footing', warm: 'Warmth', reach: 'Reach', hands: 'Hands', night: 'Night', hearing: 'Hearing', calm: 'Nerve', hide: 'Hiding', seen: 'Seen', noise: 'Noise', heat: 'Heat', guard: 'Guard'};
+const compactStats = () => innerHeight <= 500 && innerWidth > innerHeight;
 function statsBuild(L) {
   const box = $('stats'); box.textContent = ''; STP.rows = {};
+  const sh = compactStats(); box.dataset.compact = sh ? '1' : '';
   box.style.setProperty('--n', L.length); box.style.setProperty('--m', ceil(L.length / 2));
   for (const s of L) {
     const r = el('div', 'st'); r.dataset.k = s.k;
     const val = el('b', 'stv'), d = el('i', 'std'), bar = el('div', 'sbar'), fill = el('i', 'sb0'), part = el('i', 'sb1');
     d.setAttribute('aria-hidden', 'true'); bar.append(fill, part);
-    r.append(el('span', 'stn', s.name), d, val, bar); box.append(r);
+    r.append(el('span', 'stn', sh ? STAT_SHORT[s.k] || s.name : s.name), d, val, bar); box.append(r);
     STP.rows[s.k] = {r, val, d, fill, part, sig: ''};
   }
 }
@@ -38290,7 +38298,7 @@ function statsUI() {
   const box = $('stats'); if (!box || $('cust').hidden) return;
   const all = yourStats(lookAp()), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
   const L = all.map((s, i) => [s, at(s) + i / 100]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
-  if (!STP.rows || box.childElementCount != L.length) statsBuild(L);
+  if (!STP.rows || box.childElementCount != L.length || box.dataset.compact != (compactStats() ? '1' : '')) statsBuild(L);
   const P = {}; for (const s of L) P[s.k] = s;
   const prev = STP.now, changed = prev && L.some(s => prev[s.k] && statShown(s, s.total).t != statShown(s, prev[s.k].total).t);
   if (!STP.base) { STP.base = {}; for (const s of yourStats(BASE_AP)) STP.base[s.k] = s }
@@ -38298,7 +38306,7 @@ function statsUI() {
   STP.now = P;
   for (const s of L) {
     const o = STP.rows[s.k], v = statShown(s, s.total), was = STP.base && STP.base[s.k] ? STP.base[s.k].total : s.total, w = statShown(s, was);
-    const t = v.t + v.u + (s.k == 'noise' ? ' · ' + noiseWord(s.total) : ''); if (o.val.textContent != t) o.val.textContent = t;
+    const t = v.t + v.u + (s.k == 'noise' && !compactStats() ? ' · ' + noiseWord(s.total) : ''); if (o.val.textContent != t) o.val.textContent = t;
     o.r.classList.toggle('nil', !v.n);
     const dv = +(v.n - w.n).toFixed(s.fmt), a = statShare(s, was), b = statShare(s, s.total);
     statMark(o, dv ? {cls: (dv > 0) != statLower(s) ? 'good' : 'bad', t: (dv > 0 ? '+' : '−') + statNum(s, abs(dv))} : null);
@@ -38320,7 +38328,8 @@ function statsFit() {
   let most = 0;
   for (const k in STP.now) {
     const s = STP.now[k], [, u] = statVal(s, s.total), big = s.unit == 'm/s' ? '88.8' : s.k == 'noise' ? '188% · Steady' : '188';
-    most = max(most, em(sans, s.name) + .92 * (em(sans, '+' + (s.unit == 'm/s' ? '8.8' : '88')) + .72) + 1.1 * em(serif, s.k == 'warm' ? 'all night' : big + u));
+    const nm = compactStats() ? (STAT_SHORT[k] || s.name) : s.name, vb = compactStats() && s.k == 'noise' ? '188' : big;
+    most = max(most, em(sans, nm) + .92 * (em(sans, '+' + (s.unit == 'm/s' ? '8.8' : '88')) + .72) + 1.1 * em(serif, s.k == 'warm' && !compactStats() ? 'all night' : vb + u));
   }
   const cols = max(1, round(W / row.getBoundingClientRect().width));
   const room = (W - (cols - 1) * (parseFloat(getComputedStyle(box).columnGap) || 0)) / cols - parseFloat(rs.paddingLeft) - parseFloat(rs.paddingRight) - parseFloat(rs.marginLeft) - parseFloat(rs.marginRight) - 2 * parseFloat(rs.columnGap) - 6;
@@ -39458,7 +39467,7 @@ $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.
 function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => {
   /* back in steps: leaving an open lobby as host returns to this game's settings, with its code and people still there */
-  if (LB.host && !LB.solo && LB.code && !LB.stage) { editSettings(); return }
+  if (LB.host && !LB.solo && LB.code && !LB.stage && LB.locked) { editSettings(); return }
   if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave()
 };
 $('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { $('sumMore').open = false; lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } };

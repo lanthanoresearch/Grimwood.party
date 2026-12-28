@@ -126,7 +126,7 @@
 }
 /* (a narrow one: still four in a row; the narrowest has three, so no word is cut) */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:661px) and (max-width:760px){.gear .kitg{--pw:48px}.gear .kc.pk b.lg{font-size:11px;letter-spacing:-.04em}}
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:10.5px;letter-spacing:-.03em}.gear .cfh{gap:4px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:10.5px;letter-spacing:-.03em;white-space:normal;line-height:1.08;overflow:visible;text-overflow:clip}.gear .cfh{gap:4px;align-items:flex-start}}
 @media(max-aspect-ratio:4/5){
  .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.bar{width:24px}
  .gear.cf{gap:5px;padding:6px 0}
@@ -154,19 +154,20 @@
  .cpanel{width:clamp(360px,32vw,440px);--fadeL:calc(116px + var(--sl))}
  .ctabs{width:116px}
  .sside,:root.tx2 .sside{width:min(300px,25vw)}
- .sside{--card:112px}
+ .sside{--card:162px}
  .tcard{grid-template-columns:76px minmax(0,1fr);padding:0 12px}
+ .tcard .tstats{max-height:none}
  .tpic{width:76px;height:58px}
 }
 /* sideways phone: the panel, the stats and the card share the width without crowding the person */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- .cpanel{width:min(320px,38vw);--fadeL:calc(82px + var(--sl))}
- .ctabs{width:82px}
- .sside,:root.tx2 .sside{--card:92px;width:min(292px,35vw);gap:5px}
+ .cpanel{width:clamp(266px,40vw,330px);--fadeL:calc(96px + var(--sl))}
+ .ctabs{width:96px}
+ .sside,:root.tx2 .sside{--card:92px;width:min(320px,39vw);gap:5px}
  .sside .spanel,:root.tx2 .sside .spanel{--room:calc(100dvh - 42px - var(--card) - var(--st) - var(--sb) - 22px);padding:7px 8px 5px}
- #stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:auto;column-gap:7px;row-gap:1px;align-content:start;max-height:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+ #stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:auto;column-gap:4px;row-gap:1px;align-content:start;max-height:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
  #stats::-webkit-scrollbar{display:none}
- .st{min-height:17px;padding:0 3px 1px;font-size:12px;column-gap:4px}
+ .st{min-height:16px;padding:0 2px 1px;column-gap:2px;font-size:11px;margin:0 -4px}
  .tcard{grid-template-columns:40px minmax(0,1fr);padding:0 6px}
  .tpic{width:40px;height:30px}.tstats{font-size:9.5px}
  #noiseBox{margin-top:4px;padding-top:3px;height:29px;font-size:10px}
@@ -204,13 +205,6 @@
 /* owner fixes: stats never overlap their own numbers; compact rows drop the change marker that took width */
 .st{overflow:hidden}
 .st .stn{min-width:0;overflow:hidden;text-overflow:ellipsis}
-@media (max-height:500px) and (min-aspect-ratio:4/5),(max-aspect-ratio:4/5){
- .st .std{display:none}
- .st{grid-template-columns:minmax(0,1fr) auto!important}
-}
-@media (max-height:500px) and (min-aspect-ratio:4/5){
- .st{font-size:12.5px}
-}
 @media (max-aspect-ratio:4/5){
  .cpanel,.sside{--cp:39dvh}
  .cpanel{height:var(--cp)}
@@ -224,4 +218,9 @@
 @media (max-height:700px) and (max-aspect-ratio:4/5){
  .cpanel,.sside{--cp:max(44dvh,306px)}
  .cpanel{height:var(--cp)}
+}
+/* upright phone: the item card keeps every stat line in sight */
+@media (max-aspect-ratio:4/5){
+ .sside .tcard{width:min(240px,66vw);height:106px;grid-template-columns:32px minmax(0,1fr);padding:5px 8px;gap:0 7px}
+ .sside .tcard .tstats{font-size:9.5px;line-height:1.18;max-height:none;gap:0 6px}
 }

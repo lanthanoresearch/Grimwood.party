@@ -51,14 +51,18 @@ const STP_ICON = {good: '<path d="M1.6 5.6 4 8l4.6-5.6"/>', bad: '<path d="m2 2 
 /* a fresh start, nothing marked (the screen opens) */
 function statsReset() { clearTimeout(STP.settle); STP.now = STP.from = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null); statsTidy() }
 
+/* small sideways phones show short stat names, so the numbers stay readable beside the person */
+const STAT_SHORT = {speed: 'Speed', stamina: 'Stamina', health: 'Life', strength: 'Strength', footing: 'Footing', warm: 'Warmth', reach: 'Reach', hands: 'Hands', night: 'Night', hearing: 'Hearing', calm: 'Nerve', hide: 'Hiding', seen: 'Seen', noise: 'Noise', heat: 'Heat', guard: 'Guard'};
+const compactStats = () => innerHeight <= 500 && innerWidth > innerHeight;
 function statsBuild(L) {
   const box = $('stats'); box.textContent = ''; STP.rows = {};
+  const sh = compactStats(); box.dataset.compact = sh ? '1' : '';
   box.style.setProperty('--n', L.length); box.style.setProperty('--m', ceil(L.length / 2));
   for (const s of L) {
     const r = el('div', 'st'); r.dataset.k = s.k;
     const val = el('b', 'stv'), d = el('i', 'std'), bar = el('div', 'sbar'), fill = el('i', 'sb0'), part = el('i', 'sb1');
     d.setAttribute('aria-hidden', 'true'); bar.append(fill, part);
-    r.append(el('span', 'stn', s.name), d, val, bar); box.append(r);
+    r.append(el('span', 'stn', sh ? STAT_SHORT[s.k] || s.name : s.name), d, val, bar); box.append(r);
     STP.rows[s.k] = {r, val, d, fill, part, sig: ''};
   }
 }
@@ -85,7 +89,7 @@ function statsUI() {
   const box = $('stats'); if (!box || $('cust').hidden) return;
   const all = yourStats(lookAp()), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
   const L = all.map((s, i) => [s, at(s) + i / 100]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
-  if (!STP.rows || box.childElementCount != L.length) statsBuild(L);
+  if (!STP.rows || box.childElementCount != L.length || box.dataset.compact != (compactStats() ? '1' : '')) statsBuild(L);
   const P = {}; for (const s of L) P[s.k] = s;
   const prev = STP.now, changed = prev && L.some(s => prev[s.k] && statShown(s, s.total).t != statShown(s, prev[s.k].total).t);
   if (!STP.base) { STP.base = {}; for (const s of yourStats(BASE_AP)) STP.base[s.k] = s }
@@ -93,7 +97,7 @@ function statsUI() {
   STP.now = P;
   for (const s of L) {
     const o = STP.rows[s.k], v = statShown(s, s.total), was = STP.base && STP.base[s.k] ? STP.base[s.k].total : s.total, w = statShown(s, was);
-    const t = v.t + v.u + (s.k == 'noise' ? ' · ' + noiseWord(s.total) : ''); if (o.val.textContent != t) o.val.textContent = t;
+    const t = v.t + v.u + (s.k == 'noise' && !compactStats() ? ' · ' + noiseWord(s.total) : ''); if (o.val.textContent != t) o.val.textContent = t;
     o.r.classList.toggle('nil', !v.n);
     const dv = +(v.n - w.n).toFixed(s.fmt), a = statShare(s, was), b = statShare(s, s.total);
     statMark(o, dv ? {cls: (dv > 0) != statLower(s) ? 'good' : 'bad', t: (dv > 0 ? '+' : '−') + statNum(s, abs(dv))} : null);
@@ -115,7 +119,8 @@ function statsFit() {
   let most = 0;
   for (const k in STP.now) {
     const s = STP.now[k], [, u] = statVal(s, s.total), big = s.unit == 'm/s' ? '88.8' : s.k == 'noise' ? '188% · Steady' : '188';
-    most = max(most, em(sans, s.name) + .92 * (em(sans, '+' + (s.unit == 'm/s' ? '8.8' : '88')) + .72) + 1.1 * em(serif, s.k == 'warm' ? 'all night' : big + u));
+    const nm = compactStats() ? (STAT_SHORT[k] || s.name) : s.name, vb = compactStats() && s.k == 'noise' ? '188' : big;
+    most = max(most, em(sans, nm) + .92 * (em(sans, '+' + (s.unit == 'm/s' ? '8.8' : '88')) + .72) + 1.1 * em(serif, s.k == 'warm' && !compactStats() ? 'all night' : vb + u));
   }
   const cols = max(1, round(W / row.getBoundingClientRect().width));
   const room = (W - (cols - 1) * (parseFloat(getComputedStyle(box).columnGap) || 0)) / cols - parseFloat(rs.paddingLeft) - parseFloat(rs.paddingRight) - parseFloat(rs.marginLeft) - parseFloat(rs.marginRight) - 2 * parseFloat(rs.columnGap) - 6;
