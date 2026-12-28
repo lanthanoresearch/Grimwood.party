@@ -274,7 +274,7 @@ function hostGame(alone) {
      (tests with __T skip the extra tap, so their setup-and-start scripts stay as they were) */
   LB.stage = !alone && !window.__T;
   LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, load: lobLoadName(), fc: ME.fc || undefined}];
-  if (!alone && !LB.stage) askCode();
+  if (!alone) askCode();   // the room and its code exist at once: friends can join while the host is still in settings
   show('lobby'); lobbyUI();
   if (DEV != 'touch') (LB.stage ? $('bStage') : $('bGo')).focus({preventScroll: true});
 }
@@ -286,7 +286,7 @@ function askCode() {
   Net.send('host', {key: LB.key});
   askCode.t = setTimeout(mine, 4000);
 }
-function useCode(c) { if (LB.stage) return; LB.code = c; Net.room = c; store.set('hostkey', {code: c, key: LB.key}); if (LB.mine) saveSet(); pushLobby(); lobbyUI() }
+function useCode(c) { if (LB.code) return; LB.code = c; Net.room = c; store.set('hostkey', {code: c, key: LB.key}); if (LB.mine) saveSet(); pushLobby(); lobbyUI() }
 /* Players: 2 to 12 */
 for (let i = 2; i <= GAME_MAX; i++) { const b = el('button', null, i); b.dataset.v = i; b.setAttribute('aria-label', i + ' players'); $('sMax').append(b) }
 const tog = (id, v) => $(id).setAttribute('aria-pressed', !!v);
@@ -352,7 +352,7 @@ function lobbyUI() {
   $('lobbySum').hidden = !inlobby; $('bSumEdit').hidden = !(inlobby && LB.host);
   $('lKind').textContent = stg ? (LB.code ? 'Lobby still open' : 'Create a game') : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = stg ? (LB.code ? 'Change settings' : 'Set up your game') : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
-  $('codeRow').hidden = al || stg; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
+  $('codeRow').hidden = al || stg && !LB.code; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
   $('tFill').hidden = al; $('tSpec').hidden = al || !monNum();
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
@@ -397,11 +397,11 @@ function lobbyUI() {
   $('roHint').textContent = lockHint; if ($('roHint2')) $('roHint2').textContent = lockHint;
   if (inlobby) lobbySumUI(c, o, max, who, al);
   advSum(c, o); toniteUI(c, o, max, who); partsUI(c, o, max, who, al);
-  $('bStage').hidden = !stg; $('bStage').disabled = false; $('bStage').textContent = LB.code ? 'Back to lobby' : 'Create lobby';
+  $('bStage').hidden = !stg; $('bStage').disabled = false; $('bStage').textContent = LB.code ? (LB.locked ? 'Back to lobby' : 'Open lobby') : 'Create lobby';
   $('bGo').hidden = !LB.host || stg; $('bGo').disabled = (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
   /* loadout picker: every player picks for themselves, also while they wait in someone else's lobby */
   const LL = lobLoadList(), curL = lobLoadNow(), segL = $('sLoad');
-  $('loadRow').hidden = !LL.length;
+  $('loadRow').hidden = !inlobby || !LL.length;   // loadouts are chosen in the lobby, never before it
   if (LL.length) {
     segL.textContent = '';
     for (const l of LL) {
@@ -539,7 +539,11 @@ $('bShareG').onclick = () => { if (LB.code) shareCode(LB.code, (LB.host ? SET : 
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
 function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
-$('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave() };
+$('bLeave').onclick = () => {
+  /* back in steps: leaving an open lobby as host returns to this game's settings, with its code and people still there */
+  if (LB.host && !LB.solo && LB.code && !LB.stage) { editSettings(); return }
+  if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave()
+};
 $('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { $('sumMore').open = false; lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } };
 $('bSetX').onclick = () => { $('lobby').classList.remove('showset'); $('bLobbySet').setAttribute('aria-expanded', 'false'); if (DEV != 'touch') $('bLobbySet').focus() };
 

@@ -6,6 +6,18 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-28a', date: '2026-12-28', title: 'A clearer character screen, an open lobby, and many small fixes', items: [
+    'The monster now wakes at once, after 30 seconds, or after 1, 3, 4 or 5 minutes. The odd one-to-three-minute choice is gone.',
+    'In a Hunt, everyone starts with their gun full, and the host can turn that off if they want an empty-handed hunt.',
+    'The monster can be killed for a win in Survive the Night, and it stays gone unless the host turns on the come-back option.',
+    'A flare stays unlit in your hands until you use it, and you can also throw it while it is unlit.',
+    'Your phone now lights what is in front of its screen, instead of glowing all around you. It always works and has no setting.',
+    'The loadout window now stays in the side part of the character screen, and the character has much more room. Close-up views no longer let you see through the head.',
+    'A loadout name does nothing until you press Set name. It checks the name, refuses empty or repeated names, and only offers an icon while you change it.',
+    'The main menu loadout switch now sits under your person, and leaving a lobby goes back to that game\'s settings. A game can be joined as soon as it is set up, and loadouts are picked only in the lobby.',
+    'How to play now lists every control. B closes your phone and chat windows, and clicking the right stick changes capitals on the on-screen keyboard.',
+    'Cleaner countdown, settings and player prompts, and fixed invisible parts, stretched hands, floating bodies and ground clipping.'
+  ]},
   {id: '2026-12-27a', date: '2026-12-27', title: 'A sleepy monster, a map you can see, and a calmer lobby', items: [
     'The monster can start the night asleep on the map. Pick how long it sleeps, from 30 seconds to 3 minutes. It wakes on time, or early if someone walks too close. While it sleeps it has only its normal sight and cannot use its powers.',
     'Night vision and heat vision start switched off now, for you and for the monster. Turn them on when you want them.',

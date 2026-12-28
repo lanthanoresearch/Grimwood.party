@@ -147,3 +147,76 @@
  .ctabs button{min-height:33px;gap:1px;font-size:8.5px;line-height:1.02}
  .ctabs svg{width:14px;height:14px}
 }
+
+/* ===== owner fixes: more room for the person, readable stats, loadout popup in the side section ===== */
+/* desktop: the side panels are a little narrower, so the person has the middle of the screen */
+@media (min-width:900px) and (min-height:501px){
+ .cpanel{width:clamp(360px,32vw,440px);--fadeL:calc(116px + var(--sl))}
+ .ctabs{width:116px}
+ .sside,:root.tx2 .sside{width:min(300px,25vw)}
+ .sside{--card:112px}
+ .tcard{grid-template-columns:76px minmax(0,1fr);padding:0 12px}
+ .tpic{width:76px;height:58px}
+}
+/* sideways phone: the panel, the stats and the card share the width without crowding the person */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .cpanel{width:min(320px,38vw);--fadeL:calc(82px + var(--sl))}
+ .ctabs{width:82px}
+ .sside,:root.tx2 .sside{--card:92px;width:min(292px,35vw);gap:5px}
+ .sside .spanel,:root.tx2 .sside .spanel{--room:calc(100dvh - 42px - var(--card) - var(--st) - var(--sb) - 22px);padding:7px 8px 5px}
+ #stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:auto;column-gap:7px;row-gap:1px;align-content:start;max-height:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+ #stats::-webkit-scrollbar{display:none}
+ .st{min-height:17px;padding:0 3px 1px;font-size:12px;column-gap:4px}
+ .tcard{grid-template-columns:40px minmax(0,1fr);padding:0 6px}
+ .tpic{width:40px;height:30px}.tstats{font-size:9.5px}
+ #noiseBox{margin-top:4px;padding-top:3px;height:29px;font-size:10px}
+ .loList{padding:5px 8px}.loCard{padding:6px}.loIcos .loIc{width:26px;height:26px}
+}
+/* upright phone: the sheet is lower and the stats stay a readable size with more room for the person */
+@media (max-aspect-ratio:4/5){
+ .cpanel,.sside{--cp:42dvh}
+ .cpanel{height:var(--cp)}
+ .chead{padding-bottom:5px}
+ .ctabs button{min-height:38px}
+ .sside .tcard{width:min(214px,62vw);height:98px;grid-template-columns:34px minmax(0,1fr);padding:5px 7px}
+ .tpic{height:28px}.tpic canvas{height:28px}.tpic svg{width:24px;height:24px}
+ .spanel,:root.tx2 .spanel{--rmax:17px;--sf:12.5px}
+ .spanel{padding:5px 6px}
+ .st{font-size:min(var(--sf),calc(var(--rh)*.74),var(--fit,99px))}
+ .loIcos .loIc{width:28px;height:28px}
+}
+@media (max-height:700px) and (max-aspect-ratio:4/5){
+ .cpanel,.sside{--cp:max(39dvh,270px)}
+ .cpanel{height:var(--cp)}
+ .spanel{--rmax:16px}
+}
+/* the noise line wraps inside its box instead of running past it */
+#noiseBox span{white-space:normal;overflow-wrap:anywhere;line-height:1.18;max-height:2.4em}
+/* loadout name: typing does nothing until Set name; icons show only while a new name is entered */
+.loForm{display:flex;align-items:center;gap:6px}
+.loForm .loNameIn{flex:1;min-width:0}
+.loSet{flex:none;min-height:38px;padding:0 11px;font-size:13px}
+.loErr{margin:0;font-size:12px;line-height:1.25;color:#ffb4a2}
+.loErr[hidden]{display:none}
+.loIcos{display:none}
+.loCard.ren .loIcos{display:flex}
+
+/* owner fixes: stats never overlap their own numbers; compact rows drop the change marker that took width */
+.st{overflow:hidden}
+.st .stn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-aspect-ratio:4/5){
+ .st .std{display:none}
+ .st{grid-template-columns:minmax(0,1fr) auto!important}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .st{font-size:12.5px}
+}
+@media (max-aspect-ratio:4/5){
+ .cpanel,.sside{--cp:39dvh}
+ .cpanel{height:var(--cp)}
+ .spanel,:root.tx2 .spanel{--rmax:18px;--sf:13px}
+ .st{font-size:min(var(--sf),calc(var(--rh)*.78),var(--fit,99px))}
+ .sside .tcard{left:auto;right:8px;bottom:calc(var(--cp) + 6px);width:min(186px,52vw);height:84px;grid-template-columns:30px minmax(0,1fr);padding:4px 7px}
+ .tcard h3{font-size:13px;height:2em}
+ .tstats{font-size:9.5px}
+}

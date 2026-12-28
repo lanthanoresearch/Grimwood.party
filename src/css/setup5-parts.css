@@ -115,3 +115,19 @@
  .lopop,.lopop[data-size=md]{width:94vw}.loHead{padding-left:12px}.loSizes button{min-width:30px;padding:0 6px}
 }
 @media (prefers-reduced-motion:reduce){.lopopw{animation:none}}
+
+/* owner fix: the loadouts window stays in the side section (the person and stats stay in sight) */
+@media (min-width:900px) and (min-height:501px){
+ .lopopw{place-items:center start;justify-items:start;padding-left:calc(12px + var(--sl));background:rgba(3,5,4,.34)}
+ .lopop,.lopop[data-size=md]{width:min(430px,34vw);max-height:calc(100dvh - 24px - var(--st) - var(--sb))}
+ .lopop[data-size=sm]{width:min(340px,30vw);max-height:min(56dvh,440px)}
+ .lopop[data-size=lg]{width:min(500px,39vw);max-height:calc(100dvh - 20px - var(--st) - var(--sb))}
+}
+/* the popup stays in the side section without blurring the person or the stats */
+@media (min-width:900px) and (min-height:501px){
+ .lopopw{background:rgba(3,5,4,.14)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .lopop{pointer-events:auto}
+}
+/* a loadout's icon choices are shown only while a new name is being entered */
+.loIcos{display:none}
+.loCard.ren .loIcos{display:flex}

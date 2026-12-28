@@ -102,7 +102,7 @@ function oskPad(B, was, g, dt) {
   if (P(2)) { OSK.del = .4; oskPut(null) } else if (B[2] && (OSK.del -= dt) <= 0) { OSK.del = .06; oskPut(null) }
   if (P(3)) oskPut(' ');
   if ((P(4) || P(5)) && !OSK.ph) { const k = clamp((i.selectionStart ?? 0) + (P(5) ? 1 : -1), 0, i.value.length); i.setSelectionRange(k, k); oskDraw() }
-  if (P(6)) oskCaps(); if (P(7)) { OSK.sym = !OSK.sym; oskDraw() }
+  if (P(6) || P(11)) oskCaps(); if (P(7)) { OSK.sym = !OSK.sym; oskDraw() }   /* (P(11): a click of the right stick) */
   if (P(0)) oskKey(); else if (P(1) && !OSK.ph) oskClose();
 }
 

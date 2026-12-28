@@ -293,11 +293,11 @@ function phPad(B, was, g, dt) {
   if (PH.st == 'down') return false;
   if (padHit('phone', B, was)) { phClose(); return true }
   if (!phChat()) { if (P(1)) { phClose(); return true } return false }   // (nothing to write: every other button stays the game's)
+  /* B always puts the phone and its chat away, also while typing (owner: 'B should close your phone and chat') */
+  if (P(1)) { phClose(); return true }
   phKeys(); if (!OSK.ph) return true;
-  const n = $('phI').value.length;
   if (P(4) || P(5)) phPage(P(5) ? 1 : -1);
   else if (P(9)) oskDone();
-  else if (P(1)) { if (n) oskWordDel(); else if (PH.thread) phThread(null); else phClose() }
   else { const k = OSK.r * 10 + OSK.c, v = $('phI').value; oskPad(B, was, g || {axes: []}, dt || 0); if (OSK.ph && (k != OSK.r * 10 + OSK.c || v != $('phI').value)) phBeep('key') }
   return true;
 }

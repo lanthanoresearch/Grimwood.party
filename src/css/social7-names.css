@@ -22,3 +22,8 @@ body:has(#pause:not([hidden])) #nah{display:none}
 @media (max-height:500px),(max-width:500px){#atp{font-size:13px;gap:4px}#atc{font-size:13px}}
 /* a word about them that is no key (52v: they are disconnected) */
 #atp p.nt{justify-self:center;padding:3px 12px;font-size:.92em;color:rgba(242,237,226,.8)}
+/* owner fixes: a clean key badge at rest; the hold ring only draws while it is really held (no stray circle) */
+#atp b>svg{opacity:0;transition:opacity .12s}
+#atp b>svg.go{opacity:1}
+#atp p{padding:3px 12px 3px 3px}
+#atp p.tp{padding:7px 14px}

@@ -7,6 +7,12 @@
   <h1 class="logo">Grimwood<em>Party</em></h1>
   <p class="tagline">One of you is the thing in the trees.</p>
   <p class="byline">A game by <button class="lz" data-lz>LanTHANZero</button></p>
+  <!-- your saved loadouts: switch them under your person, which turns to show each one -->
+  <div class="mlo" id="mloPick" role="group" aria-label="Loadout to show">
+   <button type="button" class="mloB" id="mloPrev" aria-label="Previous loadout">&#8249;</button>
+   <span class="mloM"><small>Loadout</small><b id="mloName">Loadout 1</b></span>
+   <button type="button" class="mloB" id="mloNext" aria-label="Next loadout">&#8250;</button>
+  </div>
   <nav class="mnav" aria-label="Main menu">
    <button class="big" id="bPlay">Play</button>
    <div class="mrow">
@@ -18,11 +24,6 @@
    <!-- achievements: its own page (96c-ach-page) -->
    <button class="sm ico achbtn" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achN"></small><i class="badge" id="achBadge" hidden></i></button>
   </nav>
-  <div class="mlo" id="mloPick" role="group" aria-label="Loadout to show">
-   <button type="button" class="mloB" id="mloPrev" aria-label="Previous loadout">&#8249;</button>
-   <span class="mloM"><small>Loadout</small><b id="mloName">Loadout 1</b></span>
-   <button type="button" class="mloB" id="mloNext" aria-label="Next loadout">&#8250;</button>
-  </div>
   <p class="mstat dim" id="mNet" role="status"></p>
   <!-- what's new: the latest update, opens its page (96e-news-page) -->
   <button class="mnews" id="bNews"><span class="mnk"><i class="mndot" id="newsDot" hidden></i>What's new</span><b id="newsHd"></b><small id="newsDt"></small></button>

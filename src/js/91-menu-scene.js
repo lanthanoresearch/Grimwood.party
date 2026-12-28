@@ -227,6 +227,10 @@ function menuCam(dt) {
   const part = c.rig && c.rig.w && c.rig.w[FRAMES.gloves.at];
   if (part && F.at > .002) { MENU.at = MENU.at ? MENU.at.map((v, i) => damp(v, part[i], 5, dt)) : [...part]; T = mix3(T, MENU.at, F.at) } else MENU.at = null;
   let cam = madd(T, f, Fd);
+  /* close-ups (the face, a hand) must never put the lens inside the head: otherwise the near side is clipped away
+     and you can see straight through it (owner) */
+  { const hc = add(c.pos, [0, 1.62 * sizeOf(c), 0]), dv = sub(cam, hc), dl = len(dv), away = dl > 1e-4 ? mul(dv, 1 / dl) : mul(f, -1);
+    if (dl < .34) cam = add(hc, mul(away, .34)) }
   cam[1] += sin(T0 * .45) * .01;
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .25);
   const D0 = norm(sub(T, cam)), R0 = norm(cross(D0, [0, 1, 0])), U0 = cross(R0, D0);

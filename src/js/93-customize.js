@@ -184,22 +184,42 @@ function loPopBuild() {
     const del = el('button', 'sm loDel', 'Remove'); del.type = 'button'; del.id = 'loDel-' + l.id; del.dataset.del = l.id; del.setAttribute('aria-label', 'Remove ' + (l.name || 'Loadout'));
     if (ME.loadouts.length <= 1) del.disabled = true; else del.onclick = () => deleteLoadout(l.id);
     top.append(del); card.append(top);
-    const nm = el('input', 'loNameIn'); nm.type = 'text'; nm.maxLength = NAME_MAX; nm.placeholder = 'Loadout name'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.dataset.name = l.id; nm.value = l.name || '';
+    /* a new name does nothing until Set name: the old name stays until then, and the icon is chosen with the new name */
+    let pendIc = ic[0];
+    const form = el('div', 'loForm');
+    const nm = el('input', 'loNameIn'); nm.type = 'text'; nm.maxLength = TITLE_MAX; nm.placeholder = 'Type a new name'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.dataset.name = l.id; nm.value = '';
     if (isCur) nm.id = 'loName';
-    nm.setAttribute('aria-label', 'Name for ' + (l.name || 'loadout'));
-    nm.oninput = () => { l.name = nm.value.slice(0, NAME_MAX); loNameChanged(l, card); updateSaveBtn() };
-    nm.onchange = () => { if (!String(l.name || '').trim()) { l.name = 'Loadout'; nm.value = 'Loadout'; loNameChanged(l, card); buildLoadouts(); updateSaveBtn() } };
-    nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); nm.blur() } if (e.key == 'Escape') { e.preventDefault(); nm.value = l.name || ''; nm.blur() } };
-    card.append(nm);
-    const ics = el('div', 'loIcos'); ics.setAttribute('role', 'group'); ics.setAttribute('aria-label', 'Icon for ' + (l.name || 'loadout'));
+    nm.setAttribute('aria-label', 'New name for ' + (l.name || 'loadout'));
+    const setB = el('button', 'sm loSet', 'Set name'); setB.type = 'button'; setB.id = 'loSet-' + l.id; setB.dataset.set = l.id;
+    const err = el('p', 'loErr'); err.id = 'loErr-' + l.id; err.setAttribute('role', 'status'); err.hidden = true;
+    form.append(nm, setB); card.append(form, err);
+    const ics = el('div', 'loIcos'); ics.setAttribute('role', 'group'); ics.setAttribute('aria-label', 'Icon for the new name');
     for (const [iid, iname, ipath] of LO_ICONS) {
       const ib = el('button', 'loIc'); ib.type = 'button'; ib.id = 'loIc-' + l.id + '-' + iid; ib.dataset.ic = iid; ib.dataset.for = l.id;
       ib.title = iname; ib.setAttribute('aria-label', iname); ib.setAttribute('aria-pressed', ic[0] == iid ? 'true' : 'false');
       ib.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ipath + '</svg>';
-      ib.onclick = () => { l.ic = iid; buildLoadouts(); updateSaveBtn() };
+      ib.onclick = () => { pendIc = iid; ics.querySelectorAll('.loIc').forEach(o => o.setAttribute('aria-pressed', o.dataset.ic == pendIc ? 'true' : 'false')) };
       ics.append(ib);
     }
-    card.append(ics); list.append(card);
+    card.append(ics);
+    const showIcons = () => { const v = limitText(String(nm.value || '').trim(), TITLE_MAX).toLowerCase(); card.classList.toggle('ren', !!v && v != String(l.name || '').trim().toLowerCase()) };
+    const submitName = () => {
+      const raw = limitText(String(nm.value || '').trim(), TITLE_MAX), clean = cleanTitle(raw);
+      let msg = '';
+      if (!raw) msg = 'Type a loadout name first.';
+      else if (!clean) msg = 'That name cannot be used. Pick another one.';
+      else if (String(l.name || '').trim().toLowerCase() == clean.toLowerCase()) msg = 'That is already this loadout\'s name.';
+      else if (ME.loadouts.some(o => o.id != l.id && String(o.name || '').trim().toLowerCase() == clean.toLowerCase())) msg = 'Another loadout already has that name.';
+      if (msg) { err.textContent = msg; err.hidden = false; nm.focus(); return }
+      l.name = clean;
+      if (pendIc && pendIc != (l.ic || '')) l.ic = pendIc;
+      buildLoadouts(); updateSaveBtn();
+      toast('Loadout name set to ' + clean + '. Press Save to keep it.');
+    };
+    nm.oninput = () => { err.hidden = true; showIcons() };
+    nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); submitName() } if (e.key == 'Escape') { e.preventDefault(); nm.value = ''; err.hidden = true; showIcons(); nm.blur() } };
+    setB.onclick = submitName;
+    list.append(card);
   }
   pop.append(list);
   const foot = el('footer', 'loFoot');
@@ -210,7 +230,7 @@ function loPopBuild() {
 }
 function buildLoadouts() {
   ensureCabUI(); const bar = $('loBar'); if (!bar) return;
-  const key = JSON.stringify([ME.cur, LO_POP.size, ME.loadouts.map(l => [l.id, l.ic || ''])]);
+  const key = JSON.stringify([ME.cur, LO_POP.size, ME.loadouts.map(l => [l.id, l.ic || '', l.name || ''])]);
   if (key == LO_BAR_KEY && $('loBtn') && bar.contains($('loBtn'))) { updateSaveBtn(); return }
   LO_BAR_KEY = key; loBarBuild(); loPopBuild(); updateSaveBtn();
 }
@@ -308,7 +328,7 @@ function menuLoadoutGo(d) {
   const L = myLoadouts(); if (L.length < 2) return;
   let i = L.findIndex(x => x.id == ME.cur); if (i < 0) i = 0;
   const n = L[(i + d + L.length) % L.length];
-  if (loadoutUse(n.id)) { menuSync(); if (typeof toast == 'function') toast('Loadout: ' + n.name); }
+  if (loadoutUse(n.id)) { menuSync(); const b = $('mloPick'); if (b) { b.classList.remove('bump'); b.classList.add('bump'); clearTimeout(menuLoadoutGo.t); menuLoadoutGo.t = setTimeout(() => b.classList.remove('bump'), 180) } if (typeof toast == 'function') toast('Loadout: ' + n.name); }
 }
 if ($('mloPrev')) $('mloPrev').onclick = () => menuLoadoutGo(-1);
 if ($('mloNext')) $('mloNext').onclick = () => menuLoadoutGo(1);
