@@ -84,14 +84,19 @@ rule(`{lt:${mk('flash', '{lit:1}')},back:${mk('axe')}}`, `__back()`, {tool: 'axe
 
 console.log('Belt');
 rule(`{tool:${mk('shotgun')},hip:[${mk('knife')},${mk('decoy')}],pk:{fg:3,med:1}}`, `__belt()`, {hands: 'flaregun', tool: 'shotgun'}, 'a press: the first there is');
-rule(`{tool:${mk('shotgun')},hip:[${mk('knife')},${mk('decoy')}],pk:{fg:3,med:1}}`, `__belt('knife');__belt();__belt()`, {hands: 'knife', wait: 'shotgun'}, 'then the one used last');
+rule(`{tool:${mk('shotgun')},hip:[${mk('knife')},${mk('decoy')}],pk:{fg:3,med:1}}`, `__belt('knife')`, {hands: 'knife', wait: 'shotgun', belt: 'decoy flaregun:3 med:1'}, 'the belt code pulls that thing out');
+rule(`{tool:${mk('shotgun')},hip:[${mk('knife')},${mk('decoy')}],pk:{fg:3,med:1}}`, `__belt('knife');__belt()`, {hands: 'decoy', wait: 'shotgun', belt: 'flaregun:3 knife med:1'}, 'a plain press then steps on to the next thing on the belt');
+rule(`{tool:${mk('shotgun')},hip:[${mk('knife')},${mk('decoy')}],pk:{fg:3,med:1}}`, `__belt('knife');__belt();__belt();__belt()`, {hands: 'knife', wait: 'shotgun', belt: 'decoy flaregun:3 med:1'}, 'and keeps stepping through every one of them, round the belt');
 rule(`{tool:${mk('shotgun')},hip:[${mk('knife')}]}`, `__belt();__belt()`, {hands: 'shotgun', wait: '', belt: 'knife'}, 'the next press puts it away, and the main weapon is back');
 rule(`{tool:${mk('shotgun')},hip:[${mk('knife')},${mk('decoy')}],pk:{fg:1}}`, `__belt('knife');__belt('decoy');__belt('flaregun')`, {hands: 'flaregun', tool: 'shotgun', belt: 'decoy flaregun:1 knife'}, 'from one to the other: the first goes back by itself');
 rule(`{tool:${mk('shotgun')},hip:[${mk('flash')}]}`, `__belt()`, {hands: '', lt: 'flash', wait: 'shotgun'}, 'the flashlight: the shotgun hangs while it is out');
 rule(`{tool:${mk('shotgun')},hip:[${mk('flash')}]}`, `__belt();__belt()`, {hands: 'shotgun', lt: '', belt: 'flash'}, 'and is back when it is put away');
 rule(`{tool:${mk('knife')},hip:[${mk('flash')}]}`, `__belt()`, {tool: 'knife', lt: 'flash'}, 'with a knife in the hand the flashlight takes the other one');
-rule(`{tool:${mk('axe')},pk:{hf:2}}`, `__belt()`, {hands: 'flare', tool: 'axe', belt: 'flare:1'}, 'a flare burns as it comes out');
-rule(`{tool:${mk('axe')},pk:{hf:2}}`, `__belt();__step(1,{thr:1});__step(30)`, {hands: 'axe', belt: 'flare:1'}, 'thrown, and the axe is back');
+rule(`{tool:${mk('axe')},pk:{hf:2}}`, `__belt()`, {hands: 'flare', tool: 'axe', belt: 'flare:1'}, 'a flare comes out unlit');
+check(J(`(()=>{const h=__set({tool:__mk('axe'),pk:{hf:2}});__belt();return{lit:h.fh&&h.fh.lit,fuel:h.fh&&h.fh.fuel}})()`).lit === 0, 'pulling a flare from the belt does not light it');
+rule(`{tool:${mk('axe')},pk:{hf:2}}`, `__belt();__step(1,{atk:1});__step(20)`, {hands: 'flare', tool: 'axe', belt: 'flare:1'}, 'using it lights it in the hand');
+check(J(`(()=>{const h=__set({tool:__mk('axe'),pk:{hf:2}});__belt();__step(1,{atk:1});__step(20);return!!(h.fh&&h.fh.lit)})()`) === true, 'the flare burns only after Use');
+rule(`{tool:${mk('axe')},pk:{hf:2}}`, `__belt();__step(1,{atk:1});__step(20);__step(1,{thr:1});__step(30)`, {hands: 'axe', belt: 'flare:1'}, 'a burning flare thrown, and the axe is back');
 rule(`{tool:${mk('axe')},hip:[${mk('knife')}]}`, `__belt();__step(1,{thr:1});__step(30)`, {hands: 'axe', wait: '', belt: ''}, 'a knife thrown: the axe is back');
 rule(`{tool:${mk('axe')},hip:[${mk('knife')}]}`, `__belt();__step(1,{g:1});__step(16)`, {hands: 'axe', wait: '', belt: '', ground: 'knife'}, 'dropped: the axe is back');
 rule(`{tool:${mk('axe')},hip:[${mk('decoy')}]}`, `__belt();G.me.usedE=0;for(let i=0;i<260;i++)__step(1,{use:1});__step(4)`, {hands: 'axe', wait: '', belt: '', ground: 'decoy'}, 'the decoy is set up with Use, and the axe is back');

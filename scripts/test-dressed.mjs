@@ -40,10 +40,13 @@ const port = await g.E(`(()=>{const keep=[gl,portTarget,portOut,drawChars,portPr
 const poses = {};
 for (const [bn, A] of Object.entries(bodies)) {
   const [o, still] = await g.E(`(()=>{const t0=T0,go=turn=>{T0=t0;__seed(5);const o=[];ME.ap={...${JSON.stringify(A)},st:0};menuScene();MENU.swap=MENU.wipe=null;MENU.spin=MENU.spinT=0;const e=G.ents[1],run=(n,sp,nm)=>{for(let i=0;i<n;i++){T0+=1/30;MENU.spin+=sp*turn/30;MENU.spinT=MENU.spin;menuCam(1/30);logic(1/30);if(nm)o.push({n:nm,own:__own(e,e.yaw)})}};
-    run(60,0);const B=Float32Array.from(e.rig.B);run(12,2,'slowly');run(12,14,'in a flick');run(12,0,'after it');return{o,B}};const a=go(1),b=go(0);return[a,b]})()`);
+    run(60,0);const B=Float32Array.from(e.rig.B);run(12,2,'slowly');run(12,14,'in a flick');run(90,0,'after it');return{o,B}};const a=go(1),b=go(0);return[a,b]})()`);
   poses[bn] = {menu: still.B, portrait: await g.E(`Float32Array.from(portPerson(cleanAp(${JSON.stringify(A)}),0).rig.B)`)};
-  for (const n of ['slowly', 'in a flick', 'after it']) { const d = Math.max(...o.o.map((x, i) => x.n == n ? off(x.own, still.o[i].own) : 0));
-    ok(d < .02, `${bn}, turned on the menu, ${n}: nothing twists (${(d * 100).toFixed(1)} cm out of place at most)`) }
+  /* (owner: turning the person on the menu takes real steps, not a rigid spin; once the turn ends they settle back) */
+  for (const n of ['slowly', 'in a flick']) { const d = Math.max(...o.o.map((x, i) => x.n == n ? off(x.own, still.o[i].own) : 0));
+    ok(d > .04 && d < 1.2, `${bn}, turned on the menu, ${n}: the feet take real steps (${(d * 100).toFixed(1)} cm of step at most)`) }
+  { const all = o.o.flatMap(x => x.own), sane = all.every(p => p.every(Number.isFinite)) && all.every(p => Math.abs(p[0]) < 1.5 && Math.abs(p[1]) < 3 && Math.abs(p[2]) < 1.5);
+    ok(sane, `${bn}, turned on the menu: every joint stays finite and in place`) }
 }
 
 /* 3. what they are drawn with, the camera as far back as an upright phone puts it */

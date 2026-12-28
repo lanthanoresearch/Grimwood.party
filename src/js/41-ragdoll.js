@@ -552,7 +552,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     r.calm = vm < .0012 ? (r.calm || 0) + dt : 0;
     /* never fall asleep in the air (or hung high on something): a dead body that is still up off the ground must come down */
     let hi = 0; for (const q of ['pel', 'che', 'hea']) { const a = p[q]; hi = max(hi, a[1] - G(a[0], a[2], a[1] + .35)) }
-    if ((r.calm > .25 || ebb == 1) && hi < .95 && !(prop > .08 && r.dT < 15)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
+    if ((r.calm > .25 || r.dT > 9 && !gone || ebb == 1) && hi < .95 && !(prop > .08 && r.dT < 15)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
   }
   /* trunks, walls and props: pushed out sideways, once a frame */
   if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); let dx = a[0] - x0, dz = a[2] - z0; if (dx || dz) { /* a dead body slides out of a seat, log or rock at its own pace, never teleported across the ground in a frame */ if (dead) { const d = hypot(dx, dz), cap = .06 / k; if (d > cap) { dx *= cap / d; dz *= cap / d; a[0] = x0 + dx; a[2] = z0 + dz } } o[q][0] = a[0] - dx * .1; o[q][2] = a[2] - dz * .1 } }

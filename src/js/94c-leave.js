@@ -186,7 +186,7 @@ function lvEnd() {
   if (!G.setup || G.setup.solo || modeId() == 'roam') return false;
   /* the hunted: those alive, and where the dead come back (Hunt) everyone who has not left */
   const re = livesOn(), all = hunters(), H = all.filter(h => !h.left && !h.out && inIt(h)), M = monsters(), Ml = M.filter(alive);
-  if (M.length && !Ml.length && M.some(m => m.left) && !(modeOf().monRe && M.some(m => !m.left))) { endGame('mleft'); return true }
+  if (M.length && !Ml.length && M.some(m => m.left) && !(monReturnOn() && M.some(m => !m.left))) { endGame('mleft'); return true }
   if (re && all.length && !H.length) { endGame('monster'); return true }
   const on = e => !e.away, plays = [...H, ...Ml].some(e => e.own && on(e)), none = !H.some(on) && !H.some(alive);
   /* (a night without a monster goes on for as long as anyone at all, a bot too, can: the cold, the dawn or the way out ends it) */

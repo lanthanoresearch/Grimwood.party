@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="bb25dd5b5f7a">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="95a022843d1a">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -3141,6 +3141,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
     <div id="setHead"><div><span class="eyebrow">This game</span><b>Settings</b></div><button class="sm" id="bSetX" type="button">Close</button></div>
     <p class="rohint" id="roHint">Settings are locked while the lobby is open. Leave the lobby to change them.</p>
     <div id="sumList" class="sumlist"></div>
+    <button class="sm" id="bSumEdit" type="button" hidden>Change settings</button>
     <details id="sumMore" class="summore"><summary><span>Advanced options</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="sumAdv" class="sumlist"></div></details>
    </aside>
    <div id="sideBt"><button class="sm ico advb" id="bLobbySet" aria-haspopup="dialog" aria-controls="lobbySum" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Game settings</span><small>See what is set</small></button></div>
@@ -3235,6 +3236,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
     <div class="f" id="toughRow"><span>Strength<small id="toughH"></small></span><div class="seg" id="sTough"><button data-v="0">Weak</button><button data-v="1">Normal</button><button data-v="2">Tough</button><button data-v="3">Ridiculous</button></div></div>
     <div class="f" id="hardRow"><span>When AI plays it</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
     <button class="tog" id="tMnv"><span>Its power<small id="pwN">Heat vision</small></span><i></i></button>
+    <button class="tog" id="tMonBack"><span>It comes back a minute later<small>Off: killing it wins the night</small></span><i></i></button>
    </section>
    <section class="osec" id="advRules"><h3>Rules</h3>
     <button class="tog" id="tFF"><span>Friendly fire</span><i></i></button>
@@ -3242,7 +3244,8 @@ body:has(#pause:not([hidden])) #nah{display:none}
    </section>
    <!-- all a game says about people's own things (owner message 319); what they wear is always theirs -->
    <section class="osec" id="advBring"><h3>People start with</h3>
-    <div class="seg" id="sKit" role="group" aria-label="People start with"><button data-v="0">What they picked</button><button data-v="1">No guns</button><button data-v="6">Torches</button><button data-v="7">Flashlights</button><button data-v="8">Flare guns</button><button data-v="5">Nothing</button></div>
+    <div class="seg" id="sKit" role="group" aria-label="People start with"><button data-v="0">What they picked</button><button data-v="1">No guns</button><button data-v="6">Torches</button><button data-v="7">Flashlights</button><button data-v="8">Flare guns</button><button data-v="9">Everyone gets a gun</button><button data-v="5">Nothing</button></div>
+    <button class="tog" id="tGunFull"><span>Start their guns full<small>Full magazines from the start. Always on in Hunt.</small></span><i></i></button>
    </section>
    <section class="osec" id="advFind"><h3>Things to find</h3>
     <div id="opts"></div>
@@ -19726,11 +19729,13 @@ const seeOf = e => e.mon || !e.ap ? 1 : wearOf(apOn(e)).see * bodyMul(e.ap).seen
    they are hurt (so) and one to pull out (bo), nothing on the back */
 function giveStartKit(e, opt) {
   const o = opt || (G.setup && G.setup.opt) || {}, A = e.ap = wornAp(e.ap, o), rule = startRule(o), k = START_KIT[A.st | 0] || 'torch';
+  /* guns start empty except when the host says Start their guns full (opt.gunfull; always on in Hunt) */
+  const fullGun = !!(o.gunfull || o.hunt);
   const id = 40000 + e.id * 4;
   e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0, fkit: 0}; e.rl = 0; e.back = e.wt = null; e.hip = [];
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: typeof winterOn == 'function' && winterOn() && !(opt && opt.lit === 0) ? 1 : 0};
   else if (k == 'flashlight') e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
-  else if (k != 'none' && k != 'decoy') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: 0} : {})};
+  else if (k != 'none' && k != 'decoy') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: fullGun ? GUNS[k].cap : 0} : {})};
   headPicks(A).forEach((hk, i) => e[HEADK[hk]] = {id: id + 2 + i, k: hk, ...(hk == 'nvg' || hk == 'thg' ? {up: 1} : {})});
   const so = BELT_KIT[A.so | 0]; if (so) e.pk[so] = so == 'fkit' ? MKF.kit : 1;
   /* some AI people carry a fire kit of their own (54d) */ if (!so && e.ai && !e.human && hsh(e.id, SEED & 1023, 61) < .2) e.pk.fkit = MKF.kit;
@@ -20268,10 +20273,10 @@ const GEAR_ON = {sg: [null, null, 'helm', null], fg: [null, 'nvg', 'thg']};
 const KIND_OF = {hat: ['hat', 'sg'], sg: ['hat', 'sg'], f: ['f'], fg: ['fg']};
 /* opt.kit: 0 anything they picked, 1 no guns, 5 nothing. Games set up before had other power items as well: 4 (guns, not
    the others) is anything, 2 and 3 (neither) are no guns */
-const START_ANY = 0, START_NOGUN = 1, START_NONE = 5, START_TORCH = 6, START_FLASH = 7, START_FLARE = 8;
+const START_ANY = 0, START_NOGUN = 1, START_NONE = 5, START_TORCH = 6, START_FLASH = 7, START_FLARE = 8, START_GUN = 9;
 /* what the host can say about the start: their own picks (0), no guns (1), or one basic thing for everybody (5..8).
    Older saves: 2 and 3 (power items off) are no guns now, 4 is their own picks */
-const startRule = o => { const k = (o && o.kit) | 0; return k == 5 ? START_NONE : k == 6 ? START_TORCH : k == 7 ? START_FLASH : k == 8 ? START_FLARE : k > 0 && k < 4 ? START_NOGUN : START_ANY };
+const startRule = o => { const k = (o && o.kit) | 0; return k == 9 ? START_GUN : k == 5 ? START_NONE : k == 6 ? START_TORCH : k == 7 ? START_FLASH : k == 8 ? START_FLARE : k > 0 && k < 4 ? START_NOGUN : START_ANY };
 /* what cannot be worn together: by: the field of the thing that stays, on: whether it is worn, off: the field it takes
    off, of: which of its choices (all when left out), why: a few words, read out. One thing on the head and one on the
    face at a time; goggles and a hat or a helmet go together, but for a brim. Everything else goes together:
@@ -20347,7 +20352,8 @@ function wornAp(ap, opt) {
   let c = WORNC.get(p); if (!c) WORNC.set(p, c = {});
   /* the character screen makes a new look for every step of a slider, so nothing here is ever stale */
   if (c[key]) return c[key];
-  const a = {...p}, gun = rule == START_ANY && !!(p.pg || opt && opt.hunt);
+  /* kit 9: everybody starts with the gun they chose for this loadout (hp), even if they meant to carry the other thing */
+  const a = {...p}, gun = rule == START_GUN || rule == START_ANY && !!(p.pg || opt && opt.hunt);
   if (gun) a.st = p.hp == 2 ? 6 : 5;
   a.pg = gun ? 1 : 0;
   if (rule == START_NONE) { a.st = 1; a.so = a.bo = a.fg = 0 }
@@ -20847,7 +20853,7 @@ const mainOf = e => [e.wt, e.tool].find(t => t && !t.o && !JUNKT[t.k]) || null;
 /* everything on the belt to pull out, also what is out of its loop just now */
 function beltList(e) {
   if (e.mon || !e.pk) return [];
-  return OUTK.filter(k => k == 'flaregun' ? fgHas(e) : k == 'flare' ? hfN(e) > 0 : hipAt(e, k) >= 0 || e.tool && e.tool.o && e.tool.k == k || k == 'flash' && e.lt && e.lt.o);
+  return OUTK.filter(k => k == 'flaregun' ? fgHas(e) : k == 'flare' ? hfN(e) > 0 || e.fh && e.fh.k == 'flare' : hipAt(e, k) >= 0 || e.tool && e.tool.o && e.tool.k == k || k == 'flash' && e.lt && e.lt.o);
 }
 /* where a thing of kind k is: 'tool', 'wt', 'back', 'lt', the number of its place in e.hip, or null */
 function whereIs(e, k) {
@@ -20876,8 +20882,12 @@ function toolAway(e) {
   if (SMALLT[t.k] && (t.o || loopsOf(e) < BELT_N)) { e.tool = null; toHip(e, t) } else dropItem(e, 'tool');
   settle(e);
 }
-/* a burning flare cannot be put away: it falls and burns on */
-function fhOff(e) { if (!e.fh) return; if (e.fh.k == 'flare') dropItem(e, 'fh'); else fhAway(e) }
+/* an unlit flare goes back into its pocket; a burning flare cannot be put away: it falls and burns on */
+function fhOff(e) {
+  if (!e.fh) return;
+  if (e.fh.k == 'flare') { if (!e.fh.lit && hfN(e) < HFL.max) { e.pk.hf = hfN(e) + 1; fhAway(e) } else dropItem(e, 'fh') }
+  else fhAway(e);
+}
 /* the light out of the hand: a flashlight into its loop, a torch to the ground */
 function ltAway(e) {
   const t = e.lt; if (!t) return;
@@ -20894,41 +20904,56 @@ const slotsFree = e => canUse(e) && !e.wsw && !e.act && !e.use && !e.anim && !e.
 function beltPlan(e, code = 1) {
   if (e.mon || !e.pk || !arms(e)) return null;
   const L = beltList(e), t = e.tool, isOut = k => e.fh ? e.fh.k == k : t && t.o && t.k == k || k == 'flash' && e.lt && e.lt.o;
+  /* the belt item that is out in the hands just now (not the main weapon hanging on the body) */
+  const cur = e.fh ? e.fh.k : t && t.o && SMALLT[t.k] ? t.k : e.lt && e.lt.o ? 'flash' : !t && e.wt && e.lt && e.lt.o ? 'flash' : null;
   if (code > 1) {
     const k = OUTK[code - 2]; if (!k) return null;
-    if (isOut(k) && k != 'flare') return {k, away: 1};
+    if (isOut(k)) return {k, away: 1};
     if (L.includes(k)) return {k};
     /* (one that is a main weapon, or a light taken up, goes there too) */
     return (t && t.k == k && SMALLT[k] || k == 'flash' && e.lt && e.lt.k == k) && loopsOf(e) < BELT_N ? {k, away: 1} : null;
   }
-  if (e.fh) return {k: e.fh.k, away: 1};
-  if (t && t.o && SMALLT[t.k]) return {k: t.k, away: 1};
-  if (e.wt && !t && e.lt && e.lt.o) return {k: 'flash', away: 1};
-  const F = L.filter(k => !isOut(k) && !(k == 'flash' && e.lt)), u = e.pk.u, k = F.includes(u) ? u : F[0];
-  if (k) return {k};
-  if (e.lt && e.lt.k == 'flash' && (e.lt.o || loopsOf(e) < BELT_N)) return {k: 'flash', away: 1};
-  return t && SMALLT[t.k] && loopsOf(e) < BELT_N ? {k: t.k, away: 1} : null;
+  /* one plain press of Belt steps through every belt item in turn: with one out, the next one comes out
+     (the one out goes back in its loop first); if it is the only one, it goes away and the main weapon returns. */
+  if (cur) {
+    const i = L.indexOf(cur), n = L.length;
+    if (n > 1) for (let q = 1; q < n; q++) { const k = L[(i + q + n) % n]; if (k && k != cur) return {k, swap: 1} }
+    return {k: cur, away: 1};
+  }
+  if (!L.length) return e.lt && e.lt.k == 'flash' && (e.lt.o || loopsOf(e) < BELT_N) ? {k: 'flash', away: 1} : t && SMALLT[t.k] && loopsOf(e) < BELT_N ? {k: t.k, away: 1} : null;
+  /* nothing out of the belt yet: the first thing there is */
+  return {k: L[0]};
+}
+function beltAway(e, k) {
+  if (e.fh && e.fh.k == k) fhOff(e);
+  else if (e.tool && e.tool.k == k) toolAway(e);
+  else if (k == 'flash') ltAway(e);
+  else if (e.lt && e.lt.k == k) ltAway(e);
+  settle(e);
 }
 function beltDo(e, code) {
   const P = beltPlan(e, code); if (!P) return false; const k = P.k;
-  if (P.away) {
-    if (e.fh && e.fh.k == k) fhOff(e);
-    else if (e.tool && e.tool.k == k) toolAway(e);
-    else if (k == 'flash') ltAway(e);
-    settle(e); emit('snd', {n: 'cloth', p: e.pos, id: e.id}); return true;
-  }
-  const one = arms(e) < 2; handsBack(e); e.pk.u = k;
-  if (k == 'flash') {
+  if (P.away) { beltAway(e, k); emit('snd', {n: 'cloth', p: e.pos, id: e.id}); return true; }
+  /* switching straight from one belt item to the next: put the old one back first */
+  if (P.swap) { const cur = e.fh ? e.fh.k : e.tool && e.tool.o && SMALLT[e.tool.k] ? e.tool.k : e.lt && e.lt.o ? 'flash' : null; if (cur) beltAway(e, cur); }
+  const one = arms(e) < 2; handsBack(e);
+  if (k == 'flare') {
+    /* pulled out unlit: it only burns when it is used (54c fhAttack) */
+    if (hfN(e) < 1) return false;
+    if (one && e.lt) ltAway(e);
+    e.pk.hf--; e.fh = {id: G.nid++, k: 'flare', fuel: HFL.T, lit: 0, o: 1}; e.fgT = 0; e.pk.u = k;
+  } else if (k == 'flash') {
     if (e.lt) ltAway(e);
-    const it = hipOf(e).splice(hipAt(e, k), 1)[0]; it.o = 1; it.lit = 1; e.lt = it;
+    const it = hipOf(e).splice(hipAt(e, k), 1)[0]; if (!it) return false; it.o = 1; it.lit = 1; e.lt = it; e.pk.u = k;
     if (e.tool && (one || TWO[e.tool.k])) { e.wt = e.tool; e.tool = null }
   } else {
     if (one && e.lt) ltAway(e);
-    if (k == 'flaregun') { e.fh = {k}; e.fgT = 0 }
-    else if (k == 'flare') flareStrike(e);
-    else { const it = hipOf(e).splice(hipAt(e, k), 1)[0]; if (e.tool) e.wt = e.tool; it.o = 1; e.tool = it }
+    if (k == 'flaregun') { e.fh = {k}; e.fgT = 0; e.pk.u = k }
+    else { const it = hipOf(e).splice(hipAt(e, k), 1)[0]; if (!it) return false; if (e.tool) e.wt = e.tool; it.o = 1; e.tool = it; e.pk.u = k }
   }
   e.cd = max(e.cd || 0, .25); e.rl = 0; refreshHold(e);
+  /* tell this player what is in their hands now (85-fx-camera-input 'hand') */
+  emit('hand', {id: e.id, k: (inHand(e) || e.lt || {}).k || ''});
   if (k != 'flare') emit('snd', {n: 'pick', p: e.pos, id: e.id});
   return true;
 }
@@ -21411,7 +21436,7 @@ function friendly(e,h){if(alive(h)&&h.ai&&h.ai.loyal!=null){h.ai.loyal=max(0,h.a
 function melee(e){const t=e.tool,k=t?t.k:e.lt?e.lt.k:'none',W0=WPN[k],W=e.anim.jab?{...W0,d:W0.d*.3,r:W0.r*.7}:W0;const f=dirOf(aimYaw(e)),bad=e.anim.bad;if(bad&&random()<.45)return;/* who it lands on: 40b-aim-turn */const H=meleePick(e,W);if(!H)return;if(H.mon){const m=H;hurtMon(m,hitMon(k)*strOf(e)*(bad?.45:1)*(W.fire&&!e.lt.lit?.4:1)*(.85+random()*.3),e,k);emit('snd',{n:EDGED[k]?'stab':'thud',p:m.pos});if(k=='stick'){t.use=(t.use||0)+1;if(t.use>=4){e.tool=null;refreshHold(e);emit('snd',{n:'snap',p:e.pos})}}return}
  {friendly(e,H);H.killer=e.id;H.fallK=mul(f,1.6);emit('snd',{n:EDGED[k]?'stab':'thud',p:H.pos});blowTo(H,W.d*1.25*strOf(e)*(bad?.5:1)*(W.fire&&!e.lt.lit?.5:1),e,'m_'+k);if(alive(H)&&BONEBR[k]&&random()<.4)breakLimb(H,floor(random()*4))}}
 function fire(e){const t=e.tool,sg=t.k=='shotgun';t.ammo--;e.shotT=G.t;e.rl=0;e.cd=GUNS[t.k].cd;e.anim={n:'shot',t:0,len:.5};if(!e.at)e.yaw=e.look;e.aim=true;const bad=TWO[t.k]&&(arms(e)<2||!!e.lt);const o=add(e.pos,[0,e.state=='crawl'?.4:eyeY(e,1.45),0]),base=aimFrom(e,o),sp=(bad?.13:.012)+shakeAim(e)+(hypot(e.vel[0],e.vel[2])>.5?.02:0)+(e.state=='crawl'?.025:0);const d=norm(add(base,[(random()-.5)*sp*2,(random()-.5)*sp*2,(random()-.5)*sp*2]));emit('shot',{p:madd(o,d,.7),d,sg,id:e.id});let best=null,bt=GUN_R[t.k]||70;/* the real trunks, as the aim dot sees them (87-aim-dot.js) */const wall=solidRay(o,d,bt);if(wall!=null)bt=wall;for(const m of monsters()){if(!alive(m))continue;const[q,tt]=monRay(m,o,d,sg?.95:.62);if(q&&tt<bt+.2/* not through the trunk it hides behind */){best=m;bt=tt}}const hp=ffOn()?shotHit(e,o,d,bt,sg):null;if(hp){friendly(e,hp.h);shotPerson(hp.h,hp.part,sg?110*clamp(1.3-hp.t/20,.2,1):78,e,sg&&hp.t<6);return}if(best)hurtMon(best,/* by the part it hits: 40e */monShotD(best,sg?MON_GUN.shotgun*clamp(1.25-bt/24,.25,1):MON_GUN.revolver,monPart(best,o,d)),e,t.k);G.lastShot={p:[...e.pos],t:G.t}}
-function throwTool(e){if(e.fh&&e.fh.k=='flaregun')return;/* nobody throws that away */e.anim={n:'throw',t:0,len:.7,w:okL(e,1)?1:0};e.cd=.9}
+function throwTool(e){if(e.fh&&e.fh.k=='flaregun')return;/* nobody throws that away */if(e.fh&&e.fh.k=='flare'&&!e.fh.lit){if(typeof flareLight=='function')flareLight(e,e.fh);return}/* a held flare lights first, only a burning one is thrown */e.anim={n:'throw',t:0,len:.7,w:okL(e,1)?1:0};e.cd=.9}
 function launch(e){const it=inHand(e);if(!it)return;/* onto the dot (40b-aim-turn) */const{o,sp,up,st}=throwHow(e),d=throwAim(e).d;const x=dropItem(e,e.fh?'fh':'tool');x.p=madd(o,d,st);x.v=add(mul(d,sp),[0,up,0]);x.thr=1;x.by=e.id;if(POKE[it.k])x.d=[...d];x.w=POKE[it.k]?0:it.k=='rock'?2:11;x.q=null;itemDirty(x);emit('snd',{n:'whoosh',p:e.pos})}
 /* --- interaction --- */
 const FIRES=()=>REGL.filter(r=>r.t=='camp'&&campLit(r)),ffOn=()=>!(G.setup&&G.setup.opt&&G.setup.opt.ff===false);
@@ -22878,7 +22903,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     r.calm = vm < .0012 ? (r.calm || 0) + dt : 0;
     /* never fall asleep in the air (or hung high on something): a dead body that is still up off the ground must come down */
     let hi = 0; for (const q of ['pel', 'che', 'hea']) { const a = p[q]; hi = max(hi, a[1] - G(a[0], a[2], a[1] + .35)) }
-    if ((r.calm > .25 || ebb == 1) && hi < .95 && !(prop > .08 && r.dT < 15)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
+    if ((r.calm > .25 || r.dT > 9 && !gone || ebb == 1) && hi < .95 && !(prop > .08 && r.dT < 15)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
   }
   /* trunks, walls and props: pushed out sideways, once a frame */
   if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); let dx = a[0] - x0, dz = a[2] - z0; if (dx || dz) { /* a dead body slides out of a seat, log or rock at its own pace, never teleported across the ground in a frame */ if (dead) { const d = hypot(dx, dz), cap = .06 / k; if (d > cap) { dx *= cap / d; dz *= cap / d; a[0] = x0 + dx; a[2] = z0 + dz } } o[q][0] = a[0] - dx * .1; o[q][2] = a[2] - dz * .1 } }
@@ -28075,7 +28100,7 @@ function senseLight(h) {
   if (h.mon) { if (h.tool && h.tool.k == 'torch' && h.tool.lit) L += 1.2 }
   else if (h.lt && h.lt.lit) L += OWN_LIGHT[h.lt.k] || OWN_LIGHT.flash;
   /* a lit phone in their hand (96h-phone): much dimmer than a flashlight */
-  if (!h.mon && typeof phLitOn == 'function' && phLitOn(h)) L += .12;
+  if (!h.mon && typeof phLitOn == 'function' && phLitOn(h) && (typeof S == 'undefined' || S.phlight !== false)) L += .08;
   /* other people's torches, and flashlight beams on them */
   for (const o of hunters()) {
     if (o === h || !o.lt || !o.lt.lit || !alive(o)) continue;
@@ -28481,30 +28506,37 @@ function flareKeys(e, I) {
   if (e.mon) return;
   if (I.g && e.fh) { I.g = 0; if (e.fh.k == 'flare') dropItem(e, 'fh'); else { fhAway(e); emit('snd', {n: 'cloth', p: e.pos}) } }
   if (I.fk) { I.fk = 0; if (e.fh && e.fh.k == 'flaregun') { fhAway(e); emit('snd', {n: 'cloth', p: e.pos}) } else if (fgHas(e) && fhFree(e)) { fhTake(e, {k: 'flaregun'}); e.cd = max(e.cd, .25); emit('snd', {n: 'pick', p: e.pos}) } }
-  if (I.hk) { I.hk = 0; if (e.fh && e.fh.k == 'flare') { if (e.cd <= 0 && !e.anim && !e.use && !e.act) throwTool(e) } else if (hfN(e) > 0 && fhFree(e)) flareStrike(e) }
+  if (I.hk) { I.hk = 0; if (e.fh && e.fh.k == 'flare') { if (e.cd <= 0 && !e.anim && !e.use && !e.act) { if (e.fh.lit) throwTool(e); else flareLight(e, e.fh) } } else if (hfN(e) > 0 && fhFree(e)) flareStrike(e) }
+}
+/* a hand flare burns only when it is used: lit stays 0 while it is merely held */
+function flareLight(e, t) {
+  if (!t || t.k != 'flare' || t.lit) return false;
+  t.lit = 1; t.fuel = HFL.T; t.o = t.o || 1; e.cd = max(e.cd, .45);
+  emit('fstr', {id: e.id, p: [...e.pos]}); flareNews(e.pos, 'flare', 60);
+  return true;
 }
 function flareStrike(e) {
-  e.pk.hf--; fhTake(e, {id: G.nid++, k: 'flare', fuel: HFL.T, lit: 1}); e.cd = max(e.cd, .45);
-  emit('fstr', {id: e.id, p: [...e.pos]}); flareNews(e.pos, 'flare', 60);
+  if (hfN(e) < 1) return false;
+  e.pk.hf--; const t = {id: G.nid++, k: 'flare', fuel: HFL.T, lit: 0, o: 1}; fhTake(e, t); flareLight(e, t); return true;
 }
 /* every step of a person (40-sim hunterStep): it burns down, goes away, or has to go because there is no hand for it */
 function fhStep(e, dt) {
   const t = e.fh; if (!t) return;
   if (t.k == 'flare') {
-    t.fuel -= dt; if (t.fuel <= 0) { fhAway(e); emit('snd', {n: 'snuff', p: e.pos}); return }
+    if (t.lit) { t.fuel -= dt; if (t.fuel <= 0) { fhAway(e); emit('snd', {n: 'snuff', p: e.pos}); return } }
   } else if (e.fgT > 0 && (e.fgT -= dt) <= 0 && fgN(e) < 1) { fhAway(e); return }   // the last one shot: back in its holster
   if (!arms(e) || e.state == 'dead') { if (t.k == 'flare') dropItem(e, 'fh'); else fhAway(e) }
 }
 /* Attack with it: true when it was ours to do (40-sim attack) */
 function fhAttack(e) {
   const t = e.fh; if (!t) return false;
-  if (t.k == 'flare') throwTool(e); else if (fgN(e) > 0) flareFire(e);
+  if (t.k == 'flare') { if (!t.lit) flareLight(e, t); else throwTool(e) } else if (fgN(e) > 0) flareFire(e);
   else { e.cd = .4; e.fgT = 2.5; emit('snd', {n: 'click', p: e.pos}) }
   return true;
 }
 /* in the creature's grip: a flare in the face, no worse for it than a torch there (40-sim struggle). -> how much it loosens */
 function fhStruggle(e, m, face) {
-  const t = e.fh; if (!t || t.k == 'flaregun' && fgN(e) < 1) return 0;
+  const t = e.fh; if (!t || t.k == 'flaregun' && fgN(e) < 1 || t.k == 'flare' && !t.lit) return 0;
   if (t.k == 'flaregun') { e.pk.fg--; emit('fgun', {p: add(e.pos, [0, 1.2, 0]), id: e.id, near: 1}) } else emit('snd', {n: 'ignite', p: face, v: .6});
   hurtMon(m, FLG.dmg, e, 'fire'); return .24;
 }
@@ -29210,8 +29242,9 @@ function burnHear(cam) { let k = 0; for (const e of G.ents) if (e.brn > 0 && !e.
    Every night is played in one mode, set up in the lobby (setup.mode):
    - classic  Last man standing (called Classic once): no dawn. When only so many are left (setup.last), they have won;
               killing the monster wins it for everyone alive.
-   - night    Survive the night: only dawn ends it. In winter the cold gets into you away from fire, and the monster cannot be
-              killed for good (it comes back a minute later, far away). Nobody can join once the night is on.
+   - night    Survive the night: dawn ends it, or killing the monster does. In winter the cold gets into you away from fire.
+              If the host turns on "It comes back later", a killed monster returns a minute later, far away (default off).
+              Nobody can join once the night is on.
    - hunt     Hunt the monster: hunters come back every time they die, somewhere else in the woods. Dawn: they failed.
    - reach    Escape: red flares burn out in the woods, as far away as the host chose (setup.flares); reach them and you
               are out. Nobody joins mid-night (it is a race).
@@ -29226,7 +29259,7 @@ function burnHear(cam) { let k = 0; for (const e of G.ents) if (e.brn > 0 && !e.
 /* (d0: the same in a night without a monster; one: the mode needs one: 55b setMon) */
 const MODES = {
   classic: {n: 'Last man standing', t: 'Outlast them', d: 'No dawn is coming. Outlast the others, or kill it together.', d0: 'No dawn is coming, and nothing hunts you. Walk the woods as long as you like.', own: 'last', late: 'half', lateT: 'Until half of them are gone.'},
-  night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it, and it cannot be killed for good. Nobody joins once it starts.', d0: 'Only dawn ends it. Nobody joins once it starts.', own: 'len', late: 0, cold: 1, monRe: 60},
+  night: {n: 'Survive the night', t: 'Until morning', d: 'Survive until dawn, or kill it. Killing it ends the night unless the host lets it come back. Nobody joins once it starts.', d0: 'Only dawn ends it. Nobody joins once it starts.', own: 'len', late: 0, cold: 1},
   hunt: {n: 'Hunt the monster', t: 'Kill it', d: 'Kill it before the night is over. Every time you die you come back somewhere else in the woods. Every so often it howls, and you hear where it is.', own: 'len', late: 1, re: 9, howl: 1, one: 1},
   reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn out in the woods. Reach them and you are out. Nobody joins once it starts.', own: 'flares', late: 0},
   obj: {n: 'Objectives', t: 'Do what it takes', d: 'Find what is needed, fix it, call for help, get out. Different every night.', own: 'goals', late: 1, lateT: 'Until the last objective.'},
@@ -29241,6 +29274,10 @@ const modeOf = s => MODES[modeId(s)];
 const lenTxt = m => !m ? 'No limit' : m < 60 ? m + ' min' : m == 60 ? '1 hour' : m / 60 + ' hours';
 const wakeTxt = s => s === WAKE_RAND ? '1–3 min later' : !s ? 'At once' : s < 60 ? s + ' s later' : s / 60 + ' min later';
 const monAsleep = () => !!(G.setup && G.setup.wake > 0 && !(G.md && G.md.wk) && G.t < G.setup.wake);
+/* does a killed monster come back? Open woods always; Survive the night only when the host turned it on (setup.monBack).
+   Default: no - killing it ends the night and the players win. */
+const monReturnOn = () => modeId() == 'roam' || modeId() == 'night' && !!(G.setup && G.setup.monBack);
+const monReturnWait = () => modeId() == 'night' ? 60 : 40;
 /* may someone new come into the night that is on? (host; anyone coming back to their own person always may)
    Never into a win that is already made (lateRuleOK, 55b-mode-rules). */
 function modeLateOK() { const M = modeOf(); if (!M.late && !pubEndT()) return false;   // (the public game always takes people in, 55d-public)
@@ -29418,7 +29455,7 @@ function modeStep(dt) {
      when they are here again (94c-leave) */
   if (livesOn()) for (const h of hunters()) if (h.state == 'dead' && !h.away && comingBack(h) && G.t - (h.deadAt ?? G.t) > livesWait()) respawnH(h);
   pubHurry(hunters());
-  if (M.monRe) for (const m of monsters()) if (m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > M.monRe) respawnM(m) }
+  if (monReturnOn()) for (const m of monsters()) if (m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > monReturnWait()) respawnM(m) }
   if (M.howl) huntHowls();
   const S = curStage(); if (!S) return;
   let ch = 0;
@@ -29828,7 +29865,7 @@ function modeEnd() {
   /* Last man standing: no more than so many are left (55b lastN), and they have won */
   if (id == 'classic') { const n = G.inf && !pubEndT() ? lastN(H) : 0;/* (the public game: the clock ends it, and everybody plays till then) */ if (live.length && !dead && (n && live.length <= n || up && G.inf || over)) { endGame('last'); return true } if (M.length) { if (!pubEndT()) return false; if (dead) endGame('people'); return true/* (everybody dead at once: they come back) */ } if (!live.length) endGame('lost'); else if (up) endGame('dawn'); return true }
   if (id == 'roam') return true;
-  if (id == 'night') { if (!live.length) endGame(bad); else if (up) endGame('dawn'); else if (over) endGame('lost'); return true }
+  if (id == 'night') { if (dead && !monReturnOn()) { endGame('people'); return true } if (!live.length) endGame(bad); else if (up) endGame('dawn'); else if (over) endGame('lost'); return true }
   if (id == 'hunt') { if (dead) endGame('people'); else if (up) endGame('time'); return true }
   /* Escape and Objectives */
   const P = G.mp, done = P && G.md.st >= P.S.length && P.S.length;
@@ -31291,7 +31328,7 @@ const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Clo
 const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
 /* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
    was kept with everyone's settings: the new name turns it on for them too */
-const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,kitw:false/* what is on the belt and the back, in words in a corner (owner msg 308) */,heads:'close',hear:false,units:'imp',bright:1,input:'auto',full:true,ori:'auto'/* which way up in a game: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},grp:{on:false,ids:[]}/* calm buttons behind one (86c) */,keys:{...KEYS0},/* 81-binds, 80b-jobs */kb:{},pb:{},sep:{},vib:1,torch:'side',vc:{}};
+const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,kitw:false/* what is on the belt and the back, in words in a corner (owner msg 308) */,phlight:true/* the phone in your hand gives a soft glow in the dark (96h-phone) */,heads:'close',hear:false,units:'imp',bright:1,input:'auto',full:true,ori:'auto'/* which way up in a game: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},grp:{on:false,ids:[]}/* calm buttons behind one (86c) */,keys:{...KEYS0},/* 81-binds, 80b-jobs */kb:{},pb:{},sep:{},vib:1,torch:'side',vc:{}};
 /* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
    see, how the camera turns) belongs to the device it was set on (owner msg 149) */
 const SET_ACC=['tut','less','units','kbl','keys','ply','kb','pb','sep','fp','torch','calm','hear','heads'];
@@ -31379,6 +31416,7 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()}),'Heights and distances: 5\'10" and 300 ft, or 1.78 m and 90 m.'),
   togCtl('Show what you can pick up',S.pick,sv(v=>S.pick=v),'Shows when you can pick up, climb or use something.'),
   togCtl('Show what is on your belt',S.kitw,sv(v=>S.kitw=v),'In words in a corner: what you carry on your belt and your back. Off, you look down at yourself.'),
+  togCtl('Phone glows in the dark',S.phlight!==false,sv(v=>S.phlight=v),'The phone in your hand gives a soft, small glow (not a flashlight). Off, it gives no light and the monster cannot see it.'),
   segCtl('Torch position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null}),'How high you carry a torch. T, the mouse wheel or the D-pad change it in a night.'),
   btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'))}
  if(setTab=='graphics'){const o=gfxCur(),pr=gfxPre();
@@ -32395,6 +32433,7 @@ fxHook=e=>{/* loud people show up sharper on the creature's map (46d-screams) */
  case'shot':if(e.bg)break;/* only how loud the belt gun is: its rounds are played by each page (40b mgFx) */sfx('shot',e.p,1,{sg:e.sg,mine:G.me&&e.id==G.me.id});FX.lights.push({p:e.p,c:[60,38,16],r:40,t:.07});for(let i=0;i<9;i++)part({p:madd(e.p,e.d,.2),v:madd([(random()-.5)*.8,random()*.5,(random()-.5)*.8],e.d,2*random()),life:1.1,s:.12,gr:.5,t:3,c:[.05,.05,.052,.35]});part({p:madd(e.p,e.d,.25),life:.05,s:.4,t:0,c:[14,8,3,1]});if(G.me&&e.id==G.me.id){FX.shake=max(FX.shake,e.sg?.5:.25);rumble(e.sg?1:.6,180)}break;
  case'fgun':case'fseg':case'fstr':flareFx(e);break;/* 54c */case'mfire':case'mfno':mfFx(e);break;/* 54d */
  case'rk':branchFalls(e);if(!G.host)takeRock(e.x,e.z);break;
+ case'hand':{const h=G.me;if(h&&e.id==h.id){const n=(typeof NAMES!='undefined'&&NAMES[e.k])||e.k;if(n)say('In your hands: '+n,2.2)}break;}
  case'dead':{const d=G.ents.find(x=>x.id==e.id);if(d===G.me)say(e.how=='bled'?'You bled out.':e.how=='fell'&&rimOver(d.pos)?'You fell off the world.':'You are dead.',4);break}
  case'mdead':{/* with more than one, say how many are left */const M=monsters(),left=M.filter(m=>alive(m)&&m.id!=e.id).length;say(M.length<2?'It stopped moving.':left?(M.length-left>1?'Another one stopped moving. ':'One of them stopped moving. ')+(left>1?'Two are still out there.':M.length>2?'One is still out there.':'The other is still out there.'):M.length>2?'The last one stopped moving too.':'The other one stopped moving too.',5);break}case'end':G.winner=e.w;G.R=e.R;G.endAt=performance.now();break}};
 /* --- things in hands and on heads --- */
@@ -32409,7 +32448,7 @@ function heldProps(e,props){const P=e.rig.w;if(!P||!P.pel)return;if(e.mon){if(e.
  const ids=['L','R'],phU=e.rig.phK>.5;for(let i=0;i<2;i++){const h=e.hold[i];if(!h||h.r=='off')continue;/* the phone is out (96h): what that hand held hangs at the belt meanwhile */if(phU&&h.r=='tool'&&i==phHand(e))continue;if(typeof phMine=='function'&&phMine(e,i))continue;const H=P['ha'+ids[i]],g=P['gr'+ids[i]]||[0,1,0];const it=h.r=='light'?e.lt:inHand(e);if(!it||!H)continue;if(it.k=='stick'&&e.use&&e.use.k=='mkfire'&&e.use.t>.35)continue;/* it is on the ground now (54d) */if(it.k=='lmg'){mgProps(e,H,g,props);continue}const gc=GRIPS[it.k]&&GRIPS[it.k].c,Hc=gc?sub(H,mul(m3v(dirQM(norm(g)),gc),e.rig.k||1)):H;
   if(it.k=='torch'){props.push({m:'torch',p:H,q:m3q(basis(g,P.fw)),ts:0});e.lp=madd(H,g,.47)}else if(it.k=='flash'){props.push({m:'flash',p:H,q:dirQ(g),ts:0});e.lp=madd(H,g,.16);e.ld=g}
   else if(it.k=='map'&&mapSheet(e,P,props))0;/* open: 36d */
-  else props.push({m:it.k=='tq'?'tqr':meshOf(it),p:Hc,q:dirQ(g),s:it.k=='rock'&&it.vr?stoneGrip(it.vr).s:GRIPS[it.k]&&GRIPS[it.k].s,ts:it.k=='flare'?0:1});if(it.k=='flare')e.flp=madd(Hc,g,.118);if(it.k=='flaregun'&&fgN(e)>0)props.push({m:'fgs'+min(3,fgN(e)),p:Hc,q:dirQ(g),s:GRIPS.flaregun&&GRIPS.flaregun.s,ts:1})}carriedProps(e,P,props);/* the belt and the back: 39n-slot-looks */
+  else props.push({m:it.k=='tq'?'tqr':meshOf(it),p:Hc,q:dirQ(g),s:it.k=='rock'&&it.vr?stoneGrip(it.vr).s:GRIPS[it.k]&&GRIPS[it.k].s,ts:it.k=='flare'&&it.lit?0:1});if(it.k=='flare')e.flp=madd(Hc,g,.118);if(it.k=='flaregun'&&fgN(e)>0)props.push({m:'fgs'+min(3,fgN(e)),p:Hc,q:dirQ(g),s:GRIPS.flaregun&&GRIPS.flaregun.s,ts:1})}carriedProps(e,P,props);/* the belt and the back: 39n-slot-looks */
  if(typeof phProp=='function')phProp(e,props,P);/* the phone in their hand (96h) */
  headProps(e,props);/* goggles and a helmet: 39f-goggles */}
 /* --- sky, sun and moon over the course of a night --- */
@@ -32441,9 +32480,9 @@ function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back
  return I}
 /* one Use button: it does whatever the thing in your hands is for */
 const monNear=e=>monsters().some(m=>alive(m)&&dist(m.pos,e.pos)<9);
-function useKind(e){/* the creature clubs with whatever it holds; it throws with Aim */if(e.mon)return e.tool?'hit':'claw';if(e.fh)return e.fh.k=='flare'?'throw':'gun';const t=e.tool;if(t){if(t.ammo>0)return'gun';if(t.k=='rock')return'throw';if(t.k=='tq')return'aid';return'hit'}if(e.lt&&e.lt.k=='flash'&&!monNear(e))return'bulb';return'hit'}
+function useKind(e){/* the creature clubs with whatever it holds; it throws with Aim */if(e.mon)return e.tool?'hit':'claw';if(e.fh)return e.fh.k=='flare'?(e.fh.lit?'throw':'light'):'gun';const t=e.tool;if(t){if(t.ammo>0)return'gun';if(t.k=='rock')return'throw';if(t.k=='tq')return'aid';return'hit'}if(e.lt&&e.lt.k=='flash'&&!monNear(e))return'bulb';return'hit'}
 /* job: one of Use's jobs from a control of its own; without it, every job that is still Use's (80b-jobs) */
-function useDown(job){const e=G.me;if(!e||!playing()||paused)return;if(!alive(e)){if(!job&&(e.out||(e.deadT||0)>1.2))specGo(1);return}const K=useKind(e),J=useJob(e,K);if(job?job!=J:!jobHere(J)){if(/held|pinned/.test(e.state))IN.e.atk=1/* any button fights back */;return}IN.ut=performance.now();IN.uk=K;IN.uh=0;if(e.mon)IN.d.atkh=1;if(K=='claw'||e.tool&&K=='hit')IN.e.atk=1;else if(K=='gun'&&!e.fh/* the flare gun is in the hand, whatever hangs at the belt */&&GUNS[e.tool.k].auto)IN.d.auto=1;else if(K=='gun'){if(IN.touchUse)IN.rmb=1;else IN.e.atk=1}else if(K=='aid'){(IN.jd=IN.d.act&&IN.jd||new Set).add('help');IN.d.act=1;IN.an=1;IN.aid=1}}
+function useDown(job){const e=G.me;if(!e||!playing()||paused)return;if(!alive(e)){if(!job&&(e.out||(e.deadT||0)>1.2))specGo(1);return}const K=useKind(e),J=useJob(e,K);if(job?job!=J:!jobHere(J)){if(/held|pinned/.test(e.state))IN.e.atk=1/* any button fights back */;return}IN.ut=performance.now();IN.uk=K;IN.uh=0;if(e.mon)IN.d.atkh=1;if(K=='claw'||K=='light'||e.tool&&K=='hit')IN.e.atk=1;else if(K=='gun'&&!e.fh/* the flare gun is in the hand, whatever hangs at the belt */&&GUNS[e.tool.k].auto)IN.d.auto=1;else if(K=='gun'){if(IN.touchUse)IN.rmb=1;else IN.e.atk=1}else if(K=='aid'){(IN.jd=IN.d.act&&IN.jd||new Set).add('help');IN.d.act=1;IN.an=1;IN.aid=1}}
 function useUp(){const e=G.me,K=IN.uk;IN.d.atkh=0;if(IN.d.auto){IN.d.auto=0;IN.uk=null;return}if(!K)return;const dt=performance.now()-IN.ut;IN.uk=null;if(IN.aid){IN.aid=0;IN.d.act=0;IN.d.bind=0;IN.jd=null}if(!e||!alive(e))return;if(K=='gun'&&IN.touchUse){IN.e.atk=1;IN.rmb=0}else if(K=='throw')IN.e.mon?0:IN.e.thr=1;else if(!IN.uh&&K=='bulb')IN.e.f=1;else if(!IN.uh&&K=='hit'&&!e.tool)IN.e.atk=1}
 /* one Action button: take it, help them, climb it, light it; with nothing there, put down what you hold */
 /* job: one of its jobs from a control of its own (80b-jobs) */
@@ -35740,7 +35779,7 @@ $('ldR').onclick=()=>reloadIn();
 function landOf(o){if(!o)return 1;if(amtOn(o))return[0,0,1,2,2][amtLv(o,'nb')];if(o.land!=null)return clamp(+o.land|0,0,2);return[0,1,2,2][clamp(+(o.obj??1)|0,0,3)]}
 const objOf=o=>!o?1:o.land!=null?[0,1,3][clamp(+o.land|0,0,2)]:clamp(+(o.obj??1)|0,0,3),mapOf=o=>clamp(+((o&&o.map)??1)|0,0,4);
 function loadWorld(code,opt){seaSet(seaOf(opt));seaUse();snowInit(code);/* the season first: everything below is made for it */G.worldCode=code;fenced('results',endShut);/* 92e */for(const c of chunks.values())if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(opt),mapOf(opt),objOf(opt),amtOn(opt)?amtLv(opt,'nb'):null);itemsFor(opt);/* what lies where, and how much of it (39c-loot) */findHorizon(terrainH(6,1)+2.2);buildFar();G.items=ITEMS;G.blood=[];G.gibs=[];FX.parts=[];G.warm=1;sunC=[0,-1e9,0]}
-function startMatch(s,full){/* a hunt starts everybody with their gun (39e wornAp); known from the mode, whoever set the night up */s.opt={...s.opt,hunt:s.mode=='hunt'?1:0};scrEnter();/* before the woods are built: the tap that started it still counts (81) */wakeHold(s);/* never awake after half the night (55b-mode-rules) */loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;/* who stands where in the line: shuffled by the night's seed, the same on every device (owner msg 162; whoever played was always at its right end) */const LN=[...Array(nh).keys()],lr=rng(codeSeed(String(s.seed||s.mid)+(s.mid||'')+'line'));for(let i=nh-1;i>0;i--){const j=floor(lr()*(i+1));[LN[i],LN[j]]=[LN[j],LN[i]]}let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host/* bots only: nobody plays a real person but themselves (94c-leave) */;let e;if(d.mon){const a=s.a+2.4*mi++,r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1);else if(!d.ai&&!(s.opt&&s.opt.mnv===false)&&!(s.wake>0)){/* a player's monster starts awake with its night sight on (owner, message 84: on by default; Q turns it off); asleep, it has only normal sight until it wakes */e.pow=1;e.eye=1}}else{const li=LN[hi],o=(li-(nh-1)/2);const x=-4.2-abs(o)*.35-(li%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);giveStartKit(e,s.opt);headOf(apOn(e))}e.away=!!d.away;e.left=d.left?1:0;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
+function startMatch(s,full){/* a hunt starts everybody with their gun, full (39e wornAp, 39b giveStartKit); known from the mode, whoever set the night up */s.opt={...s.opt,hunt:s.mode=='hunt'?1:0,gunfull:s.mode=='hunt'||!!(s.opt&&s.opt.gunfull)};scrEnter();/* before the woods are built: the tap that started it still counts (81) */wakeHold(s);/* never awake after half the night (55b-mode-rules) */loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;/* who stands where in the line: shuffled by the night's seed, the same on every device (owner msg 162; whoever played was always at its right end) */const LN=[...Array(nh).keys()],lr=rng(codeSeed(String(s.seed||s.mid)+(s.mid||'')+'line'));for(let i=nh-1;i>0;i--){const j=floor(lr()*(i+1));[LN[i],LN[j]]=[LN[j],LN[i]]}let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host/* bots only: nobody plays a real person but themselves (94c-leave) */;let e;if(d.mon){const a=s.a+2.4*mi++,r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1);else if(!d.ai&&!(s.opt&&s.opt.mnv===false)&&!(s.wake>0)){/* a player's monster starts awake with its night sight on (owner, message 84: on by default; Q turns it off); asleep, it has only normal sight until it wakes */e.pow=1;e.eye=1}}else{const li=LN[hi],o=(li-(nh-1)/2);const x=-4.2-abs(o)*.35-(li%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);giveStartKit(e,s.opt);headOf(apOn(e))}e.away=!!d.away;e.left=d.left?1:0;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
  /* the night's mode: the monsters' far start, the plan of tasks (55-modes) */modeStart(s);Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;stanceSet(0);IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid,code:s.code});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;nsReset(full);if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
 function togglePause(v){if(!playing())return;paused=v??!paused;$('pause').hidden=!paused;$('set').hidden=true;$('hud').hidden=paused;$('touch').hidden=paused||!TOUCH;$('pz').hidden=paused||!TOUCH;if(paused)$('how').hidden=true;bindFree();IN.mx=IN.my=0;if(paused){document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();G.hadLock=0;pauseInfo();pauseCode()}else{if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}if(paused&&DEV!='touch'){/* (at once, and again only if it got lost: a quick second press is not undone) */const f=()=>{if(!$('pause').hidden&&!$('pause').contains(document.activeElement))$('bRes').focus({preventScroll:true})};f();setTimeout(f,30)}}
 $('pz').onclick=()=>togglePause();$('bRes').onclick=()=>togglePause(false);$('bSet').onclick=()=>{$('pause').hidden=true;openSet('game')};$('bHowP').onclick=()=>openHow(0);$('bQuit').onclick=()=>askLeave();$('bFrP').onclick=()=>frOpen();
@@ -38712,11 +38751,13 @@ const amtAll = o => { const v = amtLv(o, 'nb'); return v && AMTS.every(([k]) => 
    (94i-own-amounts): called before a ready-made amount is taken, and after one of the six has changed */
 function mixKeep() { const o = amtUp({...SET.opt}); if (amtAll(o) == 'x') SET.mix = Object.fromEntries(AMTS.map(([k]) => [k, o[k]])) }
 const GAME_MAX = 12, MON_MAX = 3;                            // people in one game, and monsters among them
-const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, fg: true}};
+const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, monBack: false, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, gunfull: false, fg: true}};
+/* do starting guns hold full magazines? On for Hunt, otherwise only when the host turns it on. */
+const fullGuns = c => !!c && (c.mode == 'hunt' || !!(c.opt && c.opt.gunfull));
 /* a game's options from anywhere (a save, a saved setup, another host): what is missing as it usually is, the amounts and
    what people start with in the words of now (39c amtUp, 39e startRule). fg: from when everybody had a flare gun; always on,
    or pages from before would leave the flares out of the woods */
-const optNow = o => ({...SET_DEF.opt, ...amtUp({...o}), kit: startRule(o), leg: MG_ODDS.some(x => x[0] == (o || {}).leg) ? +o.leg : SET_DEF.opt.leg, fg: true});
+const optNow = o => ({...SET_DEF.opt, ...amtUp({...o}), kit: startRule(o), gunfull: !!(o && o.gunfull), leg: MG_ODDS.some(x => x[0] == (o || {}).leg) ? +o.leg : SET_DEF.opt.leg, fg: true});
 const SET = (() => {
   const s = {...SET_DEF, ...store.get('lobby', {})};
   /* older saves: 'ppl' counted only the hunted, 'land' was the old three-step map */
@@ -38727,6 +38768,7 @@ const SET = (() => {
   s.opt = s.opt && typeof s.opt == 'object' ? s.opt : {};
   if (s.opt.land != null) { s.opt.obj = [0, 1, 3][s.opt.land] ?? 1; delete s.opt.land }
   s.opt = optNow(s.opt); s.opt = seaPick(s.opt, seaOf(s.opt));   // (the amounts as they were before 39c)
+  s.monBack = s.monBack === true;   // (killing it ends the night unless the host turns this on)
   for (const [g, ks] of [['guns', ['shotgun', 'revolver']], ['heavy', ['fork', 'axe', 'bar', 'machete', 'spear', 'bat', 'knife']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
     if (s.opt[g] === false) { s.opt.items = {...s.opt.items}; for (const k of ks) s.opt.items[k] = false; delete s.opt[g] }
   if (!Array.isArray(s.pick)) s.pick = [];
@@ -38737,8 +38779,10 @@ const SET = (() => {
 const LB = {host: false, code: '', players: [], key: ''};
 /* once the lobby is open (Create lobby was pressed, or we host a game handed over to us), its settings are fixed:
    the people are the main thing, and the settings can be looked at read-only but changed only after leaving. */
-const lobbyLocked = () => !LB.solo && !!LB.host && !!LB.locked;
-const setLocked = () => !LB.host || (!LB.solo && !!LB.locked);
+const lobbyLocked = () => !LB.solo && !!LB.host && !!LB.locked && !LB.stage;
+/* The lobby stays open while the host goes back to setup (LB.stage = 1 with a code): then the settings are editable,
+   and the code, the players and the server room are kept. */
+const setLocked = () => !LB.host || (!LB.solo && !!LB.locked && !LB.stage);
 const CAP = () => clamp(SET.max, 2, GAME_MAX);              // people in one game, monsters included: the Players option
 /* the real players a game lets in: an AI monster takes one of the places (Who is the monster: AI) */
 const ROOM = () => max(1, CAP() - (SET.who == 'ai' ? setMon(SET) : 0));
@@ -39006,7 +39050,7 @@ function lobbySumUI(c, o, max, who, al) {
     ['Mode', [M.n, ownTxt(c)].filter(Boolean).join(' \u00b7 ')],
     ['Map', mapLine],
     ['Players', max + (c.fill || al ? ' \u00b7 bots fill empty places' : ' \u00b7 no bots')],
-    ['Monsters', n ? [up(monTxt(n)), (al ? WHO_ALONE : WHO_SAY)[who] || '', wake ? 'wakes ' + wakeTxt(wake) : 'awake at once'].filter(Boolean).join(' \u00b7 ') : 'No monster'],
+    ['Monsters', n ? [up(monTxt(n)), (al ? WHO_ALONE : WHO_SAY)[who] || '', wake ? 'wakes ' + wakeTxt(wake) : 'awake at once', (c.mode || 'classic') == 'night' ? (c.monBack ? 'comes back a minute later if killed' : 'killing it ends the night') : ''].filter(Boolean).join(' \u00b7 ') : 'No monster'],
     ['Who can join', partSay('gsec', c, o, max, who, al).filter(Boolean).join(' \u00b7 ')],
   ]);
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
@@ -39020,6 +39064,7 @@ function lobbySumUI(c, o, max, who, al) {
     n && !(whoC == 'me' && n < 2) ? ['AI monster', val('sHard', o.hard ?? 1)] : null,
     n ? ['Monster power', pw || 'No power'] : null,
     ['People start with', val('sKit', startRule(o))],
+    ['Guns start full', fullGuns(c) ? 'Yes' : 'No'],
     ['Gatling gun', val('sLeg', o.leg ?? 1)],
     ['Friendly fire', o.ff === false ? 'Off' : 'On'],
     ['The dead can watch', o.specM === false ? 'Off' : 'On'],
@@ -39033,9 +39078,9 @@ function lobbyUI() {
   const inlobby = !al && !stg && (!LB.host || !!LB.locked);
   $('lobby').classList.toggle('inlobby', inlobby); if (!inlobby) $('lobby').classList.remove('showset');
   $('bLobbySet').hidden = !inlobby; $('bLobbySet').setAttribute('aria-expanded', $('lobby').classList.contains('showset') ? 'true' : 'false');
-  $('lobbySum').hidden = !inlobby;
-  $('lKind').textContent = stg ? 'Create a game' : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
-  $('soloH').textContent = stg ? 'Set up your game' : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
+  $('lobbySum').hidden = !inlobby; $('bSumEdit').hidden = !(inlobby && LB.host);
+  $('lKind').textContent = stg ? (LB.code ? 'Lobby still open' : 'Create a game') : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
+  $('soloH').textContent = stg ? (LB.code ? 'Change settings' : 'Set up your game') : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
   $('codeRow').hidden = al || stg; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
   $('tFill').hidden = al; $('tSpec').hidden = al || !monNum();
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
@@ -39062,6 +39107,7 @@ function lobbyUI() {
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
   tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); pressed('sKit', startRule(o)); tog('tLate', lateOn(c));
+  tog('tGunFull', fullGuns(c)); $('tGunFull').classList.toggle('na', c.mode == 'hunt'); $('tGunFull').setAttribute('aria-disabled', c.mode == 'hunt' ? 'true' : 'false');
   /* the things to find, grouped */
   const op = $('opts');
   if (!op.childElementCount) for (const [g, L] of ITEM_GROUPS) {
@@ -39076,11 +39122,11 @@ function lobbyUI() {
   $('gName').disabled = locked;
   $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; if ($('roHint2')) $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
   $('bPre').hidden = $('bPre').disabled = locked;
-  const lockHint = LB.host ? 'Settings are locked while the lobby is open. Leave the lobby to change them.' : 'The host chooses these. They are shown here as they are set.';
+  const lockHint = LB.host ? 'Settings are locked while the lobby is open. Use Change settings to edit the setup - nobody leaves the lobby.' : 'The host chooses these. They are shown here as they are set.';
   $('roHint').textContent = lockHint; if ($('roHint2')) $('roHint2').textContent = lockHint;
   if (inlobby) lobbySumUI(c, o, max, who, al);
   advSum(c, o); toniteUI(c, o, max, who); partsUI(c, o, max, who, al);
-  $('bStage').hidden = !stg; $('bStage').disabled = false;
+  $('bStage').hidden = !stg; $('bStage').disabled = false; $('bStage').textContent = LB.code ? 'Back to lobby' : 'Create lobby';
   $('bGo').hidden = !LB.host || stg; $('bGo').disabled = (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
   /* loadout picker: every player picks for themselves, also while they wait in someone else's lobby */
   const LL = lobLoadList(), curL = lobLoadNow(), segL = $('sLoad');
@@ -39132,7 +39178,7 @@ function lobbyUI() {
   /* friends into this game: the Friends panel, with Invite next to each friend */
   $('bInv').hidden = al || stg || Net.kind != 'online' || !LB.code;
   modesUI(c, al);
-  $('lnote').textContent = stg ? 'Set up the night. Nobody can see or join it until you create the lobby.' : lost ? 'The connection dropped. Getting it back...' : !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
+  $('lnote').textContent = stg ? (LB.code ? 'Editing settings. The lobby stays open: everyone stays in it and people can still join. Go Back to lobby when done.' : 'Set up the night. Nobody can see or join it until you create the lobby.') : lost ? 'The connection dropped. Getting it back...' : !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
   if (typeof mwLobbyLine == 'function') mwLobbyLine();   // who the monster is, as soon as it is decided (96g-mon-who)
 }
 /* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
@@ -39175,7 +39221,7 @@ const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phas
 /* may people come in while the night is on: only if the host lets them, and never into places that bots have taken (owner message
    299). The public game is there to be jumped into: a bot always makes way (94b) */
 const lateOn = c => !!c.pub || c.late !== false && !c.fill, lateSet = () => !!LB.pub || lateOn({late: SET.late, fill: SET.fill});
-const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: setMon(SET), who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), pub: LB.pub ? 1 : 0, ...pubCfg(), opt: SET.opt, open: !!SET.open, late: lateSet() && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1, sea: seaOf(SET.opt)});
+const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: setMon(SET), who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), monBack: SET.mode == 'night' && !!SET.monBack, pub: LB.pub ? 1 : 0, ...pubCfg(), opt: SET.opt, open: !!SET.open, late: lateSet() && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1, sea: seaOf(SET.opt)});
 function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
@@ -39213,6 +39259,8 @@ $('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host && !setLo
 $('tFF').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
 $('tSpec').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
 $('tMnv').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, mnv: SET.opt.mnv === false}; svL() } };
+$('tMonBack').onclick = () => { if (LB.host && !setLocked() && SET.mode == 'night') { SET.monBack = !SET.monBack; svL() } };
+$('tGunFull').onclick = () => { if (LB.host && !setLocked() && SET.mode != 'hunt') { SET.opt = {...SET.opt, gunfull: !SET.opt.gunfull}; svL() } };
 $('tFill').onclick = () => { if (LB.host && !setLocked()) { SET.fill = !SET.fill; svL() } };
 function lateFlip() { if (LB.host && !setLocked() && !SET.fill) { SET.late = SET.late === false; svL() } }
 $('tLate').onclick = lateFlip;
@@ -39221,7 +39269,7 @@ $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
 function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave() };
-$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } };
+$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { $('sumMore').open = false; lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } };
 $('bSetX').onclick = () => { $('lobby').classList.remove('showset'); $('bLobbySet').setAttribute('aria-expanded', 'false'); if (DEV != 'touch') $('bLobbySet').focus() };
 
 /* ---------- starting a night ----------
@@ -39257,7 +39305,7 @@ function castNight() {
   for (let i = 0; i < ai; i++) ents.push({id: id++, ai: 1, name: NM[i % NM.length], ap: outAp(forSeason(aiAp()))});
   for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : monName(i, nmAll), skin: i, fc: p ? p.fc : undefined, pap: p ? p.ap : undefined}) }
   /* mid names this one night (used inside the page); code is the game's, the same every night */
-  const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: setWake(SET), ents, opt: seaPick(SET.opt, seaOf(SET.opt)), a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
+  const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: setWake(SET), monBack: MODES[SET.mode] && SET.mode == 'night' && !!SET.monBack, ents, opt: seaPick(SET.opt, seaOf(SET.opt)), a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
   setup.opt.loot = LOOT_V;   // how the woods are filled, the same on every page (39c-loot)
   pubCast(setup);   // the public game: its own woods, and when it ends (94e-public)
   Object.assign(setup.opt, {fg: true, leg: legNow(setup.opt, setup.seed)});   // is the Gatling gun out there tonight? (40b)
@@ -39274,10 +39322,21 @@ function lobbyPickLoadout(id) {
 /* the private setup becomes a lobby: only now does the game get its code and show up for others */
 function createLobbyNow() {
   if (!LB.host || LB.solo || !LB.stage) return;
-  LB.stage = 0; LB.locked = 1; meFresh(); saveSet(); askCode(); lobbyUI();
+  const had = !!LB.code;   // (back from editing settings: the lobby, its code and its people stay as they are)
+  LB.stage = 0; LB.locked = 1; meFresh(); saveSet();
+  if (had) pushLobby(); else askCode();
+  lobbyUI();
   if (DEV != 'touch') $('bGo').focus({preventScroll: true});
 }
 $('bStage').onclick = createLobbyNow;
+/* from an open lobby back to the editable setup, keeping the code, the people and the server room */
+function editSettings() {
+  if (!LB.host || LB.solo || LB.stage || !LB.locked) return;
+  $('lobby').classList.remove('showset'); $('bLobbySet').setAttribute('aria-expanded', 'false');
+  LB.stage = 1; saveSet(); pushLobby(); lobbyUI();
+  if (DEV != 'touch') $('bStage').focus({preventScroll: true});
+}
+$('bSumEdit').onclick = editSettings;
 function cdShow(n, host) {
   const d = $('cd'), num = $('cdNum'), x = $('bCdX'); if (!d) return;
   d.hidden = false; if (num) num.textContent = n || '';
@@ -39655,7 +39714,10 @@ function playAgain() {
    the menu, and if even that fails, the page anew */
 const wayOn = f => () => { try { f() } catch (x) { oops('leaving the results', x); try { RS.hist = false; toMenu() } catch (y) { oops('leaving the results', y); location.reload() } } };
 $('bAgain').onclick = wayOn(() => playAgain());
-$('bLobby').onclick = wayOn(() => nextNight());
+$('bLobby').onclick = wayOn(() => {
+  nextNight();
+  if (LB.host && !LB.solo && LB.code && !LB.stage) editSettings();   // everyone stays in the lobby; the host edits its settings
+});
 $('bMenu').onclick = wayOn(() => {
   if (RS.hist) { RS.hist = false; menuScene(); openHist(); return }
   if (!LB.solo && LB.code && !LB.gone) askLeave(wayOn(leaveGame)); else toMenu();
@@ -39969,6 +40031,7 @@ function modesUI(c, al) {
   $('modeD').textContent = !setMon(c) && M.d0 || M.d;
   /* the one choice that belongs to this mode, always in the same place */
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals'; $('flareRow').hidden = M.own != 'flares';
+  $('tMonBack').hidden = !(id == 'night' && setMon(c) > 0); $('tMonBack').setAttribute('aria-pressed', id == 'night' && !!c.monBack);
   for (const b of $('sFlares').querySelectorAll('button')) { const F = FLARES[b.dataset.v], t = fmtDist((F[1] + F[2]) / 2), s = b.querySelector('small'); if (s.textContent != t) s.textContent = t }   // (in the units they like)
   { const b = $('ownBox'); if (b.dataset.m && b.dataset.m != id) { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new') } b.dataset.m = id }   // another mode: what belongs to it lights up
   /* joining mid-night: some modes never let anyone in once the night is on (it would be a free win) */
@@ -40360,7 +40423,7 @@ function lvEnd() {
   if (!G.setup || G.setup.solo || modeId() == 'roam') return false;
   /* the hunted: those alive, and where the dead come back (Hunt) everyone who has not left */
   const re = livesOn(), all = hunters(), H = all.filter(h => !h.left && !h.out && inIt(h)), M = monsters(), Ml = M.filter(alive);
-  if (M.length && !Ml.length && M.some(m => m.left) && !(modeOf().monRe && M.some(m => !m.left))) { endGame('mleft'); return true }
+  if (M.length && !Ml.length && M.some(m => m.left) && !(monReturnOn() && M.some(m => !m.left))) { endGame('mleft'); return true }
   if (re && all.length && !H.length) { endGame('monster'); return true }
   const on = e => !e.away, plays = [...H, ...Ml].some(e => e.own && on(e)), none = !H.some(on) && !H.some(alive);
   /* (a night without a monster goes on for as long as anyone at all, a bot too, can: the cold, the dawn or the way out ends it) */
@@ -47383,12 +47446,14 @@ const PHG = new Map();
 setInterval(() => {
   if (typeof G != 'undefined' && chatNight() && G.me && !chatMon()) phArt();   // the picture is ready before the first message
   if (typeof G == 'undefined' || !G.ents || !phNight() || typeof FX == 'undefined') { PHG.clear(); return }
+  if (typeof S != 'undefined' && S.phlight === false) { PHG.clear(); return }
   for (const e of G.ents) {
     if (!phLitOn(e)) { PHG.delete(e.id); continue }
     const y = e.yaw || 0, p = e.rig && e.rig.phK > .5 && e.phP ? e.phP.slice() : [e.pos[0] + Math.sin(y) * .32, e.pos[1] + (e.state == 'crawl' || e.state == 'down' ? .35 : 1.18), e.pos[2] + Math.cos(y) * .32];
     let L = PHG.get(e.id);
-    if (!L || !FX.lights.includes(L)) { L = {p, c: [1.5, 1.05, .5], r: 4.5, t: .2}; FX.lights.push(L); PHG.set(e.id, L) }
-    L.p = p; L.t = .2;
+    /* a soft amber glow close to the handset: a phone screen, never a flashlight beam */
+    if (!L || !FX.lights.includes(L)) { L = {p, c: [.55, .38, .16], r: 2.3, t: .18}; FX.lights.push(L); PHG.set(e.id, L) }
+    L.p = p; L.t = .18;
   }
 }, 100);
 /* ===== More games by LanTHANZero (owner message 219) =====

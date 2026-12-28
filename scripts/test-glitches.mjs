@@ -10,9 +10,11 @@ E(`{let p=null;const hit=q=>{const c=collide([...q],.6);if(Math.hypot(c[0]-q[0],
 /* 1. a death high in the air must fall to the ground and never freeze there floating */
 E(`(()=>{const h=G.me;h.rig.rag=null;h.rig.first=1;Object.assign(h,{vel:[1,0,.4],ground:false,fallK:[0,0,0],frozen:0,deadT:0,act:null,use:null,anim:null,life:100,limb:[1,1,1,1],brk:[0,0,0,0],wound:[0,0,0,0],cut:[0,0,0,0],torn:0,headless:0,state:'ok'});h.pos=[__P[0],terrainH(__P[0],__P[2])+7,__P[2]];h.rig.first=1;killH(h,'fell');return 0})()`);
 E(`for(let i=0;i<30*8;i++)__frame(1/30,{});0`);
-const air = J(`(()=>{const h=G.me,W=h.rig.w;let hi=9;if(W&&W.hea&&W.che&&W.pel)hi=Math.max(W.hea[1],W.che[1],W.pel[1])-surf(h.pos[0],h.pos[2],h.pos[1]+.35);return{state:h.state,deadT:h.deadT,frozen:!!h.frozen,hi,pel:W&&W.pel?W.pel[1]:null}})()`);
+const air = J(`(()=>{const h=G.me,W=h.rig.w;let hi=9;if(W&&W.hea&&W.che&&W.pel)hi=Math.max(W.hea[1],W.che[1],W.pel[1])-surf(h.pos[0],h.pos[2],h.pos[1]+.35);let gap=9,sleep=0;const R=h.rig&&h.rig.rag;for(const k of ['pel','che','hea','shL','shR','elL','elR','wrL','wrR','haL','haR','knL','knR','ftL','ftR','ancL','ancR']){const a=W&&W[k];if(a)gap=Math.min(gap,a[1]-terrainH(a[0],a[2]))}if(R)sleep=R.sleep?1:0;return{gap,sleep,state:h.state,deadT:h.deadT,frozen:!!h.frozen,hi,pel:W&&W.pel?W.pel[1]:null}})()`);
 check(air.state == 'dead' && air.hi < .6, 'a body killed high in the air has fallen to the ground, not frozen floating', air);
 check(!air.frozen || air.hi < .45, 'a dead body is never frozen high in the air', air);
+check(air.gap > -.07, 'no part of the resting dead body sinks under the ground (' + air.gap.toFixed(2) + ' m lowest joint above the ground)', air);
+check(air.sleep === 1 || air.frozen, 'the dead body has settled to rest on the ground instead of twitching', air);
 
 /* 2. dead limbs keep their bone lengths (no stretching) */
 const stretch = J(`(()=>{const h=G.me,W=h.rig.w,J0=h.rig.J,k=h.rig.k||1;if(!W||!J0)return 99;let mx=0;const P=[['pel','spi'],['spi','che'],['che','nec'],['nec','hea'],['che','shL'],['shL','elL'],['elL','wrL'],['wrL','haL'],['che','shR'],['shR','elR'],['elR','wrR'],['wrR','haR'],['pel','hiL'],['hiL','knL'],['knL','anL'],['pel','hiR'],['hiR','knR'],['knR','anR']];for(const[a,b]of P){if(!W[a]||!W[b]||!J0[a]||!J0[b])continue;const r=dist(W[a],W[b])/(dist(J0[a],J0[b])*k||1);if(r>mx)mx=r}return +mx.toFixed(3)})()`);

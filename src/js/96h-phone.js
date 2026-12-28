@@ -488,11 +488,13 @@ const PHG = new Map();
 setInterval(() => {
   if (typeof G != 'undefined' && chatNight() && G.me && !chatMon()) phArt();   // the picture is ready before the first message
   if (typeof G == 'undefined' || !G.ents || !phNight() || typeof FX == 'undefined') { PHG.clear(); return }
+  if (typeof S != 'undefined' && S.phlight === false) { PHG.clear(); return }
   for (const e of G.ents) {
     if (!phLitOn(e)) { PHG.delete(e.id); continue }
     const y = e.yaw || 0, p = e.rig && e.rig.phK > .5 && e.phP ? e.phP.slice() : [e.pos[0] + Math.sin(y) * .32, e.pos[1] + (e.state == 'crawl' || e.state == 'down' ? .35 : 1.18), e.pos[2] + Math.cos(y) * .32];
     let L = PHG.get(e.id);
-    if (!L || !FX.lights.includes(L)) { L = {p, c: [1.5, 1.05, .5], r: 4.5, t: .2}; FX.lights.push(L); PHG.set(e.id, L) }
-    L.p = p; L.t = .2;
+    /* a soft amber glow close to the handset: a phone screen, never a flashlight beam */
+    if (!L || !FX.lights.includes(L)) { L = {p, c: [.55, .38, .16], r: 2.3, t: .18}; FX.lights.push(L); PHG.set(e.id, L) }
+    L.p = p; L.t = .18;
   }
 }, 100);

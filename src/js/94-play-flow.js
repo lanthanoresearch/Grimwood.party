@@ -21,11 +21,13 @@ const amtAll = o => { const v = amtLv(o, 'nb'); return v && AMTS.every(([k]) => 
    (94i-own-amounts): called before a ready-made amount is taken, and after one of the six has changed */
 function mixKeep() { const o = amtUp({...SET.opt}); if (amtAll(o) == 'x') SET.mix = Object.fromEntries(AMTS.map(([k]) => [k, o[k]])) }
 const GAME_MAX = 12, MON_MAX = 3;                            // people in one game, and monsters among them
-const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, fg: true}};
+const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, monBack: false, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, gunfull: false, fg: true}};
+/* do starting guns hold full magazines? On for Hunt, otherwise only when the host turns it on. */
+const fullGuns = c => !!c && (c.mode == 'hunt' || !!(c.opt && c.opt.gunfull));
 /* a game's options from anywhere (a save, a saved setup, another host): what is missing as it usually is, the amounts and
    what people start with in the words of now (39c amtUp, 39e startRule). fg: from when everybody had a flare gun; always on,
    or pages from before would leave the flares out of the woods */
-const optNow = o => ({...SET_DEF.opt, ...amtUp({...o}), kit: startRule(o), leg: MG_ODDS.some(x => x[0] == (o || {}).leg) ? +o.leg : SET_DEF.opt.leg, fg: true});
+const optNow = o => ({...SET_DEF.opt, ...amtUp({...o}), kit: startRule(o), gunfull: !!(o && o.gunfull), leg: MG_ODDS.some(x => x[0] == (o || {}).leg) ? +o.leg : SET_DEF.opt.leg, fg: true});
 const SET = (() => {
   const s = {...SET_DEF, ...store.get('lobby', {})};
   /* older saves: 'ppl' counted only the hunted, 'land' was the old three-step map */
@@ -36,6 +38,7 @@ const SET = (() => {
   s.opt = s.opt && typeof s.opt == 'object' ? s.opt : {};
   if (s.opt.land != null) { s.opt.obj = [0, 1, 3][s.opt.land] ?? 1; delete s.opt.land }
   s.opt = optNow(s.opt); s.opt = seaPick(s.opt, seaOf(s.opt));   // (the amounts as they were before 39c)
+  s.monBack = s.monBack === true;   // (killing it ends the night unless the host turns this on)
   for (const [g, ks] of [['guns', ['shotgun', 'revolver']], ['heavy', ['fork', 'axe', 'bar', 'machete', 'spear', 'bat', 'knife']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
     if (s.opt[g] === false) { s.opt.items = {...s.opt.items}; for (const k of ks) s.opt.items[k] = false; delete s.opt[g] }
   if (!Array.isArray(s.pick)) s.pick = [];
@@ -46,8 +49,10 @@ const SET = (() => {
 const LB = {host: false, code: '', players: [], key: ''};
 /* once the lobby is open (Create lobby was pressed, or we host a game handed over to us), its settings are fixed:
    the people are the main thing, and the settings can be looked at read-only but changed only after leaving. */
-const lobbyLocked = () => !LB.solo && !!LB.host && !!LB.locked;
-const setLocked = () => !LB.host || (!LB.solo && !!LB.locked);
+const lobbyLocked = () => !LB.solo && !!LB.host && !!LB.locked && !LB.stage;
+/* The lobby stays open while the host goes back to setup (LB.stage = 1 with a code): then the settings are editable,
+   and the code, the players and the server room are kept. */
+const setLocked = () => !LB.host || (!LB.solo && !!LB.locked && !LB.stage);
 const CAP = () => clamp(SET.max, 2, GAME_MAX);              // people in one game, monsters included: the Players option
 /* the real players a game lets in: an AI monster takes one of the places (Who is the monster: AI) */
 const ROOM = () => max(1, CAP() - (SET.who == 'ai' ? setMon(SET) : 0));
@@ -315,7 +320,7 @@ function lobbySumUI(c, o, max, who, al) {
     ['Mode', [M.n, ownTxt(c)].filter(Boolean).join(' \u00b7 ')],
     ['Map', mapLine],
     ['Players', max + (c.fill || al ? ' \u00b7 bots fill empty places' : ' \u00b7 no bots')],
-    ['Monsters', n ? [up(monTxt(n)), (al ? WHO_ALONE : WHO_SAY)[who] || '', wake ? 'wakes ' + wakeTxt(wake) : 'awake at once'].filter(Boolean).join(' \u00b7 ') : 'No monster'],
+    ['Monsters', n ? [up(monTxt(n)), (al ? WHO_ALONE : WHO_SAY)[who] || '', wake ? 'wakes ' + wakeTxt(wake) : 'awake at once', (c.mode || 'classic') == 'night' ? (c.monBack ? 'comes back a minute later if killed' : 'killing it ends the night') : ''].filter(Boolean).join(' \u00b7 ') : 'No monster'],
     ['Who can join', partSay('gsec', c, o, max, who, al).filter(Boolean).join(' \u00b7 ')],
   ]);
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
@@ -329,6 +334,7 @@ function lobbySumUI(c, o, max, who, al) {
     n && !(whoC == 'me' && n < 2) ? ['AI monster', val('sHard', o.hard ?? 1)] : null,
     n ? ['Monster power', pw || 'No power'] : null,
     ['People start with', val('sKit', startRule(o))],
+    ['Guns start full', fullGuns(c) ? 'Yes' : 'No'],
     ['Gatling gun', val('sLeg', o.leg ?? 1)],
     ['Friendly fire', o.ff === false ? 'Off' : 'On'],
     ['The dead can watch', o.specM === false ? 'Off' : 'On'],
@@ -342,9 +348,9 @@ function lobbyUI() {
   const inlobby = !al && !stg && (!LB.host || !!LB.locked);
   $('lobby').classList.toggle('inlobby', inlobby); if (!inlobby) $('lobby').classList.remove('showset');
   $('bLobbySet').hidden = !inlobby; $('bLobbySet').setAttribute('aria-expanded', $('lobby').classList.contains('showset') ? 'true' : 'false');
-  $('lobbySum').hidden = !inlobby;
-  $('lKind').textContent = stg ? 'Create a game' : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
-  $('soloH').textContent = stg ? 'Set up your game' : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
+  $('lobbySum').hidden = !inlobby; $('bSumEdit').hidden = !(inlobby && LB.host);
+  $('lKind').textContent = stg ? (LB.code ? 'Lobby still open' : 'Create a game') : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
+  $('soloH').textContent = stg ? (LB.code ? 'Change settings' : 'Set up your game') : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
   $('codeRow').hidden = al || stg; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
   $('tFill').hidden = al; $('tSpec').hidden = al || !monNum();
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
@@ -371,6 +377,7 @@ function lobbyUI() {
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
   tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); pressed('sKit', startRule(o)); tog('tLate', lateOn(c));
+  tog('tGunFull', fullGuns(c)); $('tGunFull').classList.toggle('na', c.mode == 'hunt'); $('tGunFull').setAttribute('aria-disabled', c.mode == 'hunt' ? 'true' : 'false');
   /* the things to find, grouped */
   const op = $('opts');
   if (!op.childElementCount) for (const [g, L] of ITEM_GROUPS) {
@@ -385,11 +392,11 @@ function lobbyUI() {
   $('gName').disabled = locked;
   $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; if ($('roHint2')) $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
   $('bPre').hidden = $('bPre').disabled = locked;
-  const lockHint = LB.host ? 'Settings are locked while the lobby is open. Leave the lobby to change them.' : 'The host chooses these. They are shown here as they are set.';
+  const lockHint = LB.host ? 'Settings are locked while the lobby is open. Use Change settings to edit the setup - nobody leaves the lobby.' : 'The host chooses these. They are shown here as they are set.';
   $('roHint').textContent = lockHint; if ($('roHint2')) $('roHint2').textContent = lockHint;
   if (inlobby) lobbySumUI(c, o, max, who, al);
   advSum(c, o); toniteUI(c, o, max, who); partsUI(c, o, max, who, al);
-  $('bStage').hidden = !stg; $('bStage').disabled = false;
+  $('bStage').hidden = !stg; $('bStage').disabled = false; $('bStage').textContent = LB.code ? 'Back to lobby' : 'Create lobby';
   $('bGo').hidden = !LB.host || stg; $('bGo').disabled = (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
   /* loadout picker: every player picks for themselves, also while they wait in someone else's lobby */
   const LL = lobLoadList(), curL = lobLoadNow(), segL = $('sLoad');
@@ -441,7 +448,7 @@ function lobbyUI() {
   /* friends into this game: the Friends panel, with Invite next to each friend */
   $('bInv').hidden = al || stg || Net.kind != 'online' || !LB.code;
   modesUI(c, al);
-  $('lnote').textContent = stg ? 'Set up the night. Nobody can see or join it until you create the lobby.' : lost ? 'The connection dropped. Getting it back...' : !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
+  $('lnote').textContent = stg ? (LB.code ? 'Editing settings. The lobby stays open: everyone stays in it and people can still join. Go Back to lobby when done.' : 'Set up the night. Nobody can see or join it until you create the lobby.') : lost ? 'The connection dropped. Getting it back...' : !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
   if (typeof mwLobbyLine == 'function') mwLobbyLine();   // who the monster is, as soon as it is decided (96g-mon-who)
 }
 /* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
@@ -484,7 +491,7 @@ const lobPhase = () => G.phase == 'menu' ? 'lobby' : (G.phase == 'cut' || G.phas
 /* may people come in while the night is on: only if the host lets them, and never into places that bots have taken (owner message
    299). The public game is there to be jumped into: a bot always makes way (94b) */
 const lateOn = c => !!c.pub || c.late !== false && !c.fill, lateSet = () => !!LB.pub || lateOn({late: SET.late, fill: SET.fill});
-const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: setMon(SET), who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), pub: LB.pub ? 1 : 0, ...pubCfg(), opt: SET.opt, open: !!SET.open, late: lateSet() && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1, sea: seaOf(SET.opt)});
+const lobCfg = () => ({ppl: ROOM(), max: CAP(), ...placesNow(), fill: SET.fill, mon: setMon(SET), who: SET.who, pickIds: LB.players.filter(p => SET.pick.includes(p.pid || p.id)).map(p => p.id), len: setLen(SET), last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: SET.mode, wake: setWake(SET), monBack: SET.mode == 'night' && !!SET.monBack, pub: LB.pub ? 1 : 0, ...pubCfg(), opt: SET.opt, open: !!SET.open, late: lateSet() && (LB.pub || !!modeOf({mode: SET.mode}).late) && (lobPhase() != 'night' || !(G.setup && G.setup.code == LB.code) || modeLateOK()), name: LB.pub ? SET.name : typedName(), cap: ROOM(), map: SET.opt.map ?? 1, sea: seaOf(SET.opt)});
 function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
@@ -522,6 +529,8 @@ $('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host && !setLo
 $('tFF').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
 $('tSpec').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
 $('tMnv').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, mnv: SET.opt.mnv === false}; svL() } };
+$('tMonBack').onclick = () => { if (LB.host && !setLocked() && SET.mode == 'night') { SET.monBack = !SET.monBack; svL() } };
+$('tGunFull').onclick = () => { if (LB.host && !setLocked() && SET.mode != 'hunt') { SET.opt = {...SET.opt, gunfull: !SET.opt.gunfull}; svL() } };
 $('tFill').onclick = () => { if (LB.host && !setLocked()) { SET.fill = !SET.fill; svL() } };
 function lateFlip() { if (LB.host && !setLocked() && !SET.fill) { SET.late = SET.late === false; svL() } }
 $('tLate').onclick = lateFlip;
@@ -530,7 +539,7 @@ $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
 function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave() };
-$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } };
+$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { $('sumMore').open = false; lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } };
 $('bSetX').onclick = () => { $('lobby').classList.remove('showset'); $('bLobbySet').setAttribute('aria-expanded', 'false'); if (DEV != 'touch') $('bLobbySet').focus() };
 
 /* ---------- starting a night ----------
@@ -566,7 +575,7 @@ function castNight() {
   for (let i = 0; i < ai; i++) ents.push({id: id++, ai: 1, name: NM[i % NM.length], ap: outAp(forSeason(aiAp()))});
   for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : monName(i, nmAll), skin: i, fc: p ? p.fc : undefined, pap: p ? p.ap : undefined}) }
   /* mid names this one night (used inside the page); code is the game's, the same every night */
-  const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: setWake(SET), ents, opt: seaPick(SET.opt, seaOf(SET.opt)), a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
+  const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: setWake(SET), monBack: MODES[SET.mode] && SET.mode == 'night' && !!SET.monBack, ents, opt: seaPick(SET.opt, seaOf(SET.opt)), a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
   setup.opt.loot = LOOT_V;   // how the woods are filled, the same on every page (39c-loot)
   pubCast(setup);   // the public game: its own woods, and when it ends (94e-public)
   Object.assign(setup.opt, {fg: true, leg: legNow(setup.opt, setup.seed)});   // is the Gatling gun out there tonight? (40b)
@@ -583,10 +592,21 @@ function lobbyPickLoadout(id) {
 /* the private setup becomes a lobby: only now does the game get its code and show up for others */
 function createLobbyNow() {
   if (!LB.host || LB.solo || !LB.stage) return;
-  LB.stage = 0; LB.locked = 1; meFresh(); saveSet(); askCode(); lobbyUI();
+  const had = !!LB.code;   // (back from editing settings: the lobby, its code and its people stay as they are)
+  LB.stage = 0; LB.locked = 1; meFresh(); saveSet();
+  if (had) pushLobby(); else askCode();
+  lobbyUI();
   if (DEV != 'touch') $('bGo').focus({preventScroll: true});
 }
 $('bStage').onclick = createLobbyNow;
+/* from an open lobby back to the editable setup, keeping the code, the people and the server room */
+function editSettings() {
+  if (!LB.host || LB.solo || LB.stage || !LB.locked) return;
+  $('lobby').classList.remove('showset'); $('bLobbySet').setAttribute('aria-expanded', 'false');
+  LB.stage = 1; saveSet(); pushLobby(); lobbyUI();
+  if (DEV != 'touch') $('bStage').focus({preventScroll: true});
+}
+$('bSumEdit').onclick = editSettings;
 function cdShow(n, host) {
   const d = $('cd'), num = $('cdNum'), x = $('bCdX'); if (!d) return;
   d.hidden = false; if (num) num.textContent = n || '';
@@ -964,7 +984,10 @@ function playAgain() {
    the menu, and if even that fails, the page anew */
 const wayOn = f => () => { try { f() } catch (x) { oops('leaving the results', x); try { RS.hist = false; toMenu() } catch (y) { oops('leaving the results', y); location.reload() } } };
 $('bAgain').onclick = wayOn(() => playAgain());
-$('bLobby').onclick = wayOn(() => nextNight());
+$('bLobby').onclick = wayOn(() => {
+  nextNight();
+  if (LB.host && !LB.solo && LB.code && !LB.stage) editSettings();   // everyone stays in the lobby; the host edits its settings
+});
 $('bMenu').onclick = wayOn(() => {
   if (RS.hist) { RS.hist = false; menuScene(); openHist(); return }
   if (!LB.solo && LB.code && !LB.gone) askLeave(wayOn(leaveGame)); else toMenu();

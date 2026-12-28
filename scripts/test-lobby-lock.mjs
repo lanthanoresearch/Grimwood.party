@@ -29,7 +29,7 @@ await E(`$('sMap').querySelector('[data-v="4"]').click();$('sMode').querySelecto
 const after = await J(`return {map:SET.opt.map, mode:SET.mode, fill:SET.fill, name:SET.name}`);
 ok(after.map == post.map && after.mode != 'hunt' && after.fill === true && after.name != 'Hack', 'taps on the locked settings change nothing', after);
 await E(`$('bLobbySet').click();0`); await p.waitForTimeout(80);
-const side = await J(`const sum=$('lobbySum'),cs=getComputedStyle(sum),r=sum.getBoundingClientRect(),h=$('setHead');return {show:$('lobby').classList.contains('showset'), disp:cs.display, pos:cs.position, w:r.width, vis:r.width>100&&r.height>100, head:getComputedStyle(h).display!='none', hint:$('roHint').textContent, x:getComputedStyle($('bSetX')).display!='none', host:getComputedStyle($('hostOnly')).display, bAdv:getComputedStyle($('bAdv')).display, bPre:getComputedStyle($('bPre')).display, rows:$('sumList').textContent, adv:$('sumAdv').textContent, advOpen:$('sumMore').open, inputs:sum.querySelectorAll('input,select,textarea,.seg,.tl,[contenteditable]').length, edBtns:[...sum.querySelectorAll('button')].filter(b=>b.id!='bSetX'&&!b.closest('summary')).length}`);
+const side = await J(`const sum=$('lobbySum'),cs=getComputedStyle(sum),r=sum.getBoundingClientRect(),h=$('setHead');return {show:$('lobby').classList.contains('showset'), disp:cs.display, pos:cs.position, w:r.width, vis:r.width>100&&r.height>100, head:getComputedStyle(h).display!='none', hint:$('roHint').textContent, x:getComputedStyle($('bSetX')).display!='none', host:getComputedStyle($('hostOnly')).display, bAdv:getComputedStyle($('bAdv')).display, bPre:getComputedStyle($('bPre')).display, rows:$('sumList').textContent, adv:$('sumAdv').textContent, advOpen:$('sumMore').open, inputs:sum.querySelectorAll('input,select,textarea,.seg,.tl,[contenteditable]').length, edBtns:[...sum.querySelectorAll('button')].filter(b=>b.id!='bSetX'&&b.id!='bSumEdit'&&!b.closest('summary')).length, editAct:getComputedStyle($('bSumEdit')).display!='none'}`);
 ok(side.show && side.disp != 'none' && side.pos == 'fixed' && side.vis, 'the settings summary pulls up over the lobby', side);
 ok(side.head && side.x && /locked/i.test(side.hint), 'the summary says settings are locked while the lobby is open', side);
 ok(side.host == 'none' && side.bAdv == 'none' && side.bPre == 'none' && side.inputs == 0 && side.edBtns == 0, 'the sidebar is a read-only summary, not a second copy of the setup form, with no competing Advanced/Saved buttons', side);
@@ -38,6 +38,22 @@ ok(!side.advOpen && side.adv.length == 0 || !side.advOpen, 'advanced details sta
 await E(`$('sumMore').open=true;0`);
 const adv = await J(`return {open:$('sumMore').open, txt:$('sumAdv').textContent, n:$('sumAdv').children.length}`);
 ok(adv.open && adv.n >= 6 && /How dark/.test(adv.txt) && /Monster strength/.test(adv.txt), 'opening Advanced options shows the rest of the settings as rows, not controls', adv);
+/* the host can go back to setup without leaving the lobby or kicking anyone; people can still join there */
+const code0 = await E(`LB.code`), ppl0 = await E(`LB.players.length`);
+const editVisible = await E(`!$('bSumEdit').hidden`);
+ok(editVisible, 'the host sees a Change settings action in the read-only summary');
+await E(`$('bSumEdit').click();0`); await p.waitForTimeout(100);
+const edState = await J(`return {stage:LB.stage,code:LB.code,room:Net.room,locked:LB.locked,inlobby:$('lobby').classList.contains('inlobby'),sum:$('lobbySum').hidden,showset:$('lobby').classList.contains('showset'),bStage:!$('bStage').hidden,label:$('bStage').textContent,bGo:$('bGo').hidden,dis:$('sMap').querySelector('[data-v="4"]').disabled,note:$('lnote').textContent}`);
+ok(edState.stage==1 && edState.code==code0 && edState.room==code0 && edState.locked==1 && !edState.inlobby && edState.sum && !edState.showset && edState.bStage && /Back to lobby/.test(edState.label) && edState.bGo && !edState.dis && /stays open/.test(edState.note), 'Change settings opens the editable setup while the lobby, code and people stay', edState);
+await E(`$('sMap').querySelector('[data-v="4"]').click();0`); await p.waitForTimeout(80);
+ok(await E(`SET.opt.map`)==4 && await E(`LB.code`)==code0, 'the host can change settings in that setup');
+const joined = await J(`const s0=Net.send;let out='';Net.send=(t,d)=>{if(t=='ok')out='ok';if(t=='no')out='no:'+d.why};Net.on.join({from:'zz',pid:'pzz',name:'Mara',code:LB.code,t:'join'});Net.send=s0;return {out,n:LB.players.length,has:LB.players.some(p=>p.name=='Mara')}`);
+ok(joined.out=='ok' && joined.has && joined.n==ppl0+1, 'people can still join while the host is editing settings', joined);
+await E(`$('bStage').click();0`); await p.waitForTimeout(120);
+const back = await J(`return {stage:LB.stage,locked:LB.locked,code:LB.code,inlobby:$('lobby').classList.contains('inlobby'),bGo:!$('bGo').hidden,players:LB.players.length,hid:getComputedStyle($('hostOnly')).display=='none'}`);
+ok(back.stage==0 && back.locked==1 && back.code==code0 && back.inlobby && back.bGo && back.players==ppl0+1 && back.hid, 'Back to lobby locks the settings again, keeps everybody and shows Start', back);
+ok(await E(`LB.players.length`)==ppl0+1 && await E(`LB.code`)==code0, 'nobody was kicked and the lobby kept its code');
+await E(`$('bLobbySet').click();0`); await p.waitForTimeout(60);
 await E(`$('bSetX').click();0`);
 ok(!(await E(`$('lobby').classList.contains('showset')`)), 'Close puts the settings summary away again');
 /* the countdown is a small banner, the lobby stays usable while it counts, and the host can cancel it */
@@ -56,8 +72,9 @@ const font = await J(`cdShow(3);const cs=getComputedStyle($('cd')),f=cs.fontFami
 ok(/GW/.test(font.f) && !/system-ui/i.test(font.f), 'the countdown uses the site font, not the system font (' + font.f + ')', font);
 /* a guest sees the same read-only summary and the countdown, without the host's Cancel button */
 await E(`LB.host=false;LB.solo=false;LB.locked=1;LB.in=1;LB.cfg={...lobCfg(),name:"Maple's night"};show('lobby');lobbyUI();$('bLobbySet').click();0`);
-const guest = await J(`return {sum:getComputedStyle($('lobbySum')).display!='none', rows:$('sumList').textContent, host:getComputedStyle($('hostOnly')).display, dis:[...$('hostOnly').querySelectorAll(':scope > section button')].every(b=>b.disabled), inputs:$('lobbySum').querySelectorAll('input,select,textarea,.seg,.tl').length}`);
-ok(guest.sum && /Maple's night/.test(guest.rows) && /Last man standing/.test(guest.rows) && guest.host == 'none' && guest.dis && guest.inputs == 0, 'a guest can open the same read-only summary and cannot change anything there', guest);
+const guest = await J(`return {sum:getComputedStyle($('lobbySum')).display!='none', rows:$('sumList').textContent, nr:$('sumList').children.length, edit:$('bSumEdit').hidden, advOpen:$('sumMore').open, host:getComputedStyle($('hostOnly')).display, dis:[...$('hostOnly').querySelectorAll(':scope > section button')].every(b=>b.disabled), inputs:$('lobbySum').querySelectorAll('input,select,textarea,.seg,.tl').length}`);
+ok(guest.sum && /Maple's night/.test(guest.rows) && /Last man standing/.test(guest.rows) && guest.edit && guest.host == 'none' && guest.dis && guest.inputs == 0, 'a guest can open the same read-only summary and cannot change anything there', guest);
+ok(guest.nr == 6 && !/Gatling|Friendly fire|How dark/.test(guest.rows) && guest.advOpen === false, 'a guest sees only the main settings in the summary; the rest stays folded under Advanced', guest);
 await E(`$('bSetX').click();LB.cfg={...LB.cfg,name:"Maple's night"};LB.in=1;LB.hold=null;G.phase='menu';Net.on.cd({from:LB.hostId,n:4});0`);
 const gcdn = await J(`return {shown:!$('cd').hidden, num:$('cdNum').textContent, cancel:$('bCdX').hidden, pos:getComputedStyle($('cd')).position}`);
 ok(gcdn.shown && gcdn.num == '4' && gcdn.cancel && gcdn.pos == 'fixed', 'a guest sees the countdown banner without a Cancel button', gcdn);

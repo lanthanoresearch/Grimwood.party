@@ -46,7 +46,7 @@ function senseLight(h) {
   if (h.mon) { if (h.tool && h.tool.k == 'torch' && h.tool.lit) L += 1.2 }
   else if (h.lt && h.lt.lit) L += OWN_LIGHT[h.lt.k] || OWN_LIGHT.flash;
   /* a lit phone in their hand (96h-phone): much dimmer than a flashlight */
-  if (!h.mon && typeof phLitOn == 'function' && phLitOn(h)) L += .12;
+  if (!h.mon && typeof phLitOn == 'function' && phLitOn(h) && (typeof S == 'undefined' || S.phlight !== false)) L += .08;
   /* other people's torches, and flashlight beams on them */
   for (const o of hunters()) {
     if (o === h || !o.lt || !o.lt.lit || !alive(o)) continue;

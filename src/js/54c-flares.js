@@ -40,30 +40,37 @@ function flareKeys(e, I) {
   if (e.mon) return;
   if (I.g && e.fh) { I.g = 0; if (e.fh.k == 'flare') dropItem(e, 'fh'); else { fhAway(e); emit('snd', {n: 'cloth', p: e.pos}) } }
   if (I.fk) { I.fk = 0; if (e.fh && e.fh.k == 'flaregun') { fhAway(e); emit('snd', {n: 'cloth', p: e.pos}) } else if (fgHas(e) && fhFree(e)) { fhTake(e, {k: 'flaregun'}); e.cd = max(e.cd, .25); emit('snd', {n: 'pick', p: e.pos}) } }
-  if (I.hk) { I.hk = 0; if (e.fh && e.fh.k == 'flare') { if (e.cd <= 0 && !e.anim && !e.use && !e.act) throwTool(e) } else if (hfN(e) > 0 && fhFree(e)) flareStrike(e) }
+  if (I.hk) { I.hk = 0; if (e.fh && e.fh.k == 'flare') { if (e.cd <= 0 && !e.anim && !e.use && !e.act) { if (e.fh.lit) throwTool(e); else flareLight(e, e.fh) } } else if (hfN(e) > 0 && fhFree(e)) flareStrike(e) }
+}
+/* a hand flare burns only when it is used: lit stays 0 while it is merely held */
+function flareLight(e, t) {
+  if (!t || t.k != 'flare' || t.lit) return false;
+  t.lit = 1; t.fuel = HFL.T; t.o = t.o || 1; e.cd = max(e.cd, .45);
+  emit('fstr', {id: e.id, p: [...e.pos]}); flareNews(e.pos, 'flare', 60);
+  return true;
 }
 function flareStrike(e) {
-  e.pk.hf--; fhTake(e, {id: G.nid++, k: 'flare', fuel: HFL.T, lit: 1}); e.cd = max(e.cd, .45);
-  emit('fstr', {id: e.id, p: [...e.pos]}); flareNews(e.pos, 'flare', 60);
+  if (hfN(e) < 1) return false;
+  e.pk.hf--; const t = {id: G.nid++, k: 'flare', fuel: HFL.T, lit: 0, o: 1}; fhTake(e, t); flareLight(e, t); return true;
 }
 /* every step of a person (40-sim hunterStep): it burns down, goes away, or has to go because there is no hand for it */
 function fhStep(e, dt) {
   const t = e.fh; if (!t) return;
   if (t.k == 'flare') {
-    t.fuel -= dt; if (t.fuel <= 0) { fhAway(e); emit('snd', {n: 'snuff', p: e.pos}); return }
+    if (t.lit) { t.fuel -= dt; if (t.fuel <= 0) { fhAway(e); emit('snd', {n: 'snuff', p: e.pos}); return } }
   } else if (e.fgT > 0 && (e.fgT -= dt) <= 0 && fgN(e) < 1) { fhAway(e); return }   // the last one shot: back in its holster
   if (!arms(e) || e.state == 'dead') { if (t.k == 'flare') dropItem(e, 'fh'); else fhAway(e) }
 }
 /* Attack with it: true when it was ours to do (40-sim attack) */
 function fhAttack(e) {
   const t = e.fh; if (!t) return false;
-  if (t.k == 'flare') throwTool(e); else if (fgN(e) > 0) flareFire(e);
+  if (t.k == 'flare') { if (!t.lit) flareLight(e, t); else throwTool(e) } else if (fgN(e) > 0) flareFire(e);
   else { e.cd = .4; e.fgT = 2.5; emit('snd', {n: 'click', p: e.pos}) }
   return true;
 }
 /* in the creature's grip: a flare in the face, no worse for it than a torch there (40-sim struggle). -> how much it loosens */
 function fhStruggle(e, m, face) {
-  const t = e.fh; if (!t || t.k == 'flaregun' && fgN(e) < 1) return 0;
+  const t = e.fh; if (!t || t.k == 'flaregun' && fgN(e) < 1 || t.k == 'flare' && !t.lit) return 0;
   if (t.k == 'flaregun') { e.pk.fg--; emit('fgun', {p: add(e.pos, [0, 1.2, 0]), id: e.id, near: 1}) } else emit('snd', {n: 'ignite', p: face, v: .6});
   hurtMon(m, FLG.dmg, e, 'fire'); return .24;
 }

@@ -127,9 +127,15 @@ try {
     ok(await E(`!modeLateOK()&&!G.inf`), 'night: nobody joins mid-night, and no "no limit"');
     ok(await E(`(()=>{SET.mode='night';SET.len=0;return castNight().setup.len==1200})()`), 'night: "No limit" is not offered (falls back to 20 min)');
     await E(`(()=>{const m=monsters()[0];m.life=0;m.state='dead';m.deadAt=G.t})()`);
-    await run(3); await E(`G.t+=27;monsters()[0].deadAt=G.t-28`); await run(1); ok(await E(`monsters()[0].state=='dead'&&!G.winner`), 'night: killing it does not end the night');
-    await E(`G.t+=31`); await run(2); ok(await E(`alive(monsters()[0])`), 'night: it comes back a minute later');
+    ok(await run(3) == 'people', 'night: killing it wins the night by default (it does not come back)');
+    /* the Advanced toggle: it comes back after about a minute */
+    await night('night', 2, 0, `SET.monBack=true`);
+    ok(await E(`G.setup.monBack===true&&G.setup.mode=='night'`), 'night: the host can turn on "It comes back a minute later"');
+    await E(`(()=>{const m=monsters()[0];m.life=0;m.state='dead';m.deadAt=G.t})()`);
+    await run(3); await E(`G.t+=27;monsters()[0].deadAt=G.t-28`); await run(1); ok(await E(`monsters()[0].state=='dead'&&!G.winner`), 'night: with the toggle on, killing it does not end the night');
+    await E(`G.t+=31`); await run(2); ok(await E(`alive(monsters()[0])`), 'night: with the toggle on, it comes back a minute later');
     ok(await E(`Math.min(...hunters().filter(alive).map(h=>dist2(h.pos,monsters()[0].pos)))>130`), 'night: far from everyone');
+    await E(`SET.monBack=false;0`);
     const c0 = await E(`(()=>{const h=hunters().find(h=>h!==G.me&&alive(h));return h.cold||0})()`); await run(25);
     ok(await E(`!hunters().some(h=>h.cold)&&!winterOn()`), 'night: outside winter nobody gets cold (owner messages 255, 256)'); await E('SEA.n=1;0'); await run(25);
     ok(await E(`(()=>{const h=hunters().find(h=>alive(h));if(!h)return false;h.lt=null;h.tool=null;if(heatAt(h)>.3||shelterAt(h)>=2)return false;h.cold=0;h.wk=0;for(let i=0;i<40*20;i++)coldStep(h,.05);return (h.cold||0)>0.05})()`), 'night: in winter the cold gets into people away from fire');

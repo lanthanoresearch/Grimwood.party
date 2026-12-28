@@ -9,8 +9,16 @@ const p = await b.newPage({viewport: {width: 1280, height: 720}}), errs = []; p.
 p.on('pageerror', e => errs.push(e.message));
 await p.addInitScript(() => { window.__T = 1; localStorage.setItem('gw_q', '"low"') });
 await p.goto(pathToFileURL(join(root, 'index.html')).href); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
-const E = s => p.evaluate(s => window.__E(s), s);
+const E = s => p.evaluate(s => window.__E(s), s); const J = async s => JSON.parse(await E(`JSON.stringify((()=>{${s}})())`));
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
+/* the helper toggles stay (no player HUD; pickup prompts on by default) and the phone glow is on by default */
+await E(`openSet('game'); 0`); await p.waitForTimeout(100);
+const setg = await J(`return {pick:S.pick, ph:S.phlight===true, t:[...$('pane').querySelectorAll('button.tog')].map(b=>[b.textContent,b.getAttribute('aria-pressed')])}`);
+const tg = n => setg.t.find(x => new RegExp(n, 'i').test(x[0]));
+ok(setg.pick === true && tg('Show what you can pick up') && tg('Show what you can pick up')[1] == 'true', 'the pickup prompt is a setting and is on by default', setg);
+ok(tg('Show what is on your belt') && tg('Phone glows in the dark') && tg('Phone glows in the dark')[1] == 'true' && setg.ph, 'belt list and the phone glow toggles are there; the phone glow is on by default (not a flashlight)', setg);
+ok(await E(`!$('pst') && !document.querySelector('#pst,#hud .pstat')`), 'there is no always-on player HUD panel (only the toggled helpers)');
+await E(`closeSet();0`); await p.waitForTimeout(80);
 await E(`S.calm=1; menuScene(); openCust('head'); 0`); await p.waitForTimeout(200);
 const choices = k => E(`[...document.querySelectorAll('#cbody .cf[data-k=${k}] button[role=radio]')].map(b => b.getAttribute('aria-label'))`);
 const clickChoice = (k, name) => E(`(()=>{const b=[...document.querySelectorAll('#cbody .cf[data-k=${k}] button[role=radio]')].find(b=>b.getAttribute('aria-label').split(' — ')[0]==${JSON.stringify(name)});if(!b)return false;b.click();return true})()`);
@@ -62,5 +70,19 @@ await E(`frClose(true); 0`); await p.waitForTimeout(120);
 /* turning on the menu: the feet step round instead of the whole figure spinning like a statue */
 const step = await E(`(()=>{MENU.mode='home'; MENU.view='home'; MENU.spinT=MENU.spin+1.6; for(let i=0;i<90;i++){tick(1/60); if(G.ents[1].rig.ft.some(f=>f.s>=0)) return G.ents[1].rig.ft.map(f=>+f.s.toFixed(2))} return null})()`);
 ok(!!step, 'turning the person on the menu starts a real step (a foot leaves its standing place)', step);
+/* game setup: Survive the night's return toggle (off by default), Everyone gets a gun, and Hunt's full guns */
+await E(`menuScene(); hostGame(0); LB.stage=1; LB.locked=0; SET.mode='night'; SET.mon=1; SET.monBack=false; SET.fill=true; SET.opt={...SET.opt,kit:0,gunfull:false}; lobbyUI(); 0`); await p.waitForTimeout(120);
+const night0 = await J(`return {vis:!$('tMonBack').hidden, on:$('tMonBack').getAttribute('aria-pressed'), back:SET.monBack}`);
+ok(night0.vis && night0.on == 'false' && night0.back === false, 'Survive the night: the Advanced toggle is there and off by default (killing it ends the night)', night0);
+await E(`$('tMonBack').click();0`); await p.waitForTimeout(80);
+ok(await E(`SET.monBack===true && $('tMonBack').getAttribute('aria-pressed')=='true'`), 'turning it on lets the monster come back after a minute');
+await E(`$('sKit').querySelector('[data-v="9"]').click();0`); await p.waitForTimeout(80);
+ok(await E(`SET.opt.kit===9 && $('sKit').querySelector('[data-v="9"]').getAttribute('aria-pressed')=='true'`), 'People start with has Everyone gets a gun');
+await E(`$('sKit').querySelector('[data-v="0"]').click(); SET.mode='hunt'; lobbyUI();0`); await p.waitForTimeout(100);
+const hunt = await J(`return {back:$('tMonBack').hidden, full:$('tGunFull').getAttribute('aria-pressed'), na:$('tGunFull').classList.contains('na'), fn:fullGuns(SET)}`);
+ok(hunt.back && hunt.full == 'true' && hunt.na && hunt.fn, 'Hunt turns Start their guns full on (and the return toggle is only for Survive the night)', hunt);
+await E(`SET.mode='classic'; lobbyUI();0`); await p.waitForTimeout(80);
+const clas = await J(`return {full:$('tGunFull').getAttribute('aria-pressed'), na:$('tGunFull').classList.contains('na'), fn:fullGuns(SET)}`);
+ok(clas.full == 'false' && !clas.na && !clas.fn, 'in other modes full guns is off unless the host turns it on', clas);
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''), errs.slice(0, 2));
 console.log(fails ? fails + ' failed' : 'owner polish ok'); await Promise.race([b.close(), new Promise(r => setTimeout(r, 2500))]); process.exit(fails ? 1 : 0);

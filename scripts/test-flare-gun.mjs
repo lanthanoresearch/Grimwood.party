@@ -86,8 +86,11 @@ ev(`G.setup.opt.ff=true;A.pos=[me.pos[0]-300,0,me.pos[2]];A.pos[1]=terrainH(A.po
 
 /* ---- hand flares ---- */
 frames(40); ev('if(me.fh)fhAway(me);me.pk.hf=1;0'); frames(1, {sh: J("beltCode('flare')")}); frames(20);
-ok('taken off the belt it is struck: burning in the hand', J('[me.fh&&me.fh.k,me.fh&&me.fh.lit,me.pk.hf]').join() == 'flare,1,0');
-ok('it lights whoever holds it', J('senseLight(me)') > 1);
+ok('taken off the belt it is in the hand, not struck yet (owner: only Use sets it off)', J('[me.fh&&me.fh.k,me.fh&&me.fh.lit,me.pk.hf]').join() == 'flare,0,0');
+const light0 = J('senseLight(me)');
+frames(1, {atk: 1}); frames(20);
+ok('using it strikes it: burning in the hand', J('[me.fh&&me.fh.k,me.fh&&me.fh.lit,me.pk.hf]').join() == 'flare,1,0');
+ok('and it lights whoever holds it', J('senseLight(me)') > light0 + .05, light0 + ' -> ' + J('senseLight(me)'));
 const n0 = J('G.items.length'); frames(1, {thr: 1}); frames(60);
 ok('thrown, it lies there and burns', J('!me.fh&&G.items.some(i=>i.k=="flare"&&i.lit&&dist2(i.p,me.pos)>3)') && J('G.items.length') == n0 + 1, J('dist2(G.items.find(i=>i.k=="flare"&&i.lit).p,me.pos)').toFixed(1) + ' m off');
 ev('window.__f=G.items.find(i=>i.k=="flare"&&i.lit);0');

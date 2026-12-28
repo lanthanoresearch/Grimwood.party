@@ -116,6 +116,7 @@
     <div id="setHead"><div><span class="eyebrow">This game</span><b>Settings</b></div><button class="sm" id="bSetX" type="button">Close</button></div>
     <p class="rohint" id="roHint">Settings are locked while the lobby is open. Leave the lobby to change them.</p>
     <div id="sumList" class="sumlist"></div>
+    <button class="sm" id="bSumEdit" type="button" hidden>Change settings</button>
     <details id="sumMore" class="summore"><summary><span>Advanced options</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="sumAdv" class="sumlist"></div></details>
    </aside>
    <div id="sideBt"><button class="sm ico advb" id="bLobbySet" aria-haspopup="dialog" aria-controls="lobbySum" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Game settings</span><small>See what is set</small></button></div>
@@ -210,6 +211,7 @@
     <div class="f" id="toughRow"><span>Strength<small id="toughH"></small></span><div class="seg" id="sTough"><button data-v="0">Weak</button><button data-v="1">Normal</button><button data-v="2">Tough</button><button data-v="3">Ridiculous</button></div></div>
     <div class="f" id="hardRow"><span>When AI plays it</span><div class="seg" id="sHard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button><button data-v="3">Brutal</button></div></div>
     <button class="tog" id="tMnv"><span>Its power<small id="pwN">Heat vision</small></span><i></i></button>
+    <button class="tog" id="tMonBack"><span>It comes back a minute later<small>Off: killing it wins the night</small></span><i></i></button>
    </section>
    <section class="osec" id="advRules"><h3>Rules</h3>
     <button class="tog" id="tFF"><span>Friendly fire</span><i></i></button>
@@ -217,7 +219,8 @@
    </section>
    <!-- all a game says about people's own things (owner message 319); what they wear is always theirs -->
    <section class="osec" id="advBring"><h3>People start with</h3>
-    <div class="seg" id="sKit" role="group" aria-label="People start with"><button data-v="0">What they picked</button><button data-v="1">No guns</button><button data-v="6">Torches</button><button data-v="7">Flashlights</button><button data-v="8">Flare guns</button><button data-v="5">Nothing</button></div>
+    <div class="seg" id="sKit" role="group" aria-label="People start with"><button data-v="0">What they picked</button><button data-v="1">No guns</button><button data-v="6">Torches</button><button data-v="7">Flashlights</button><button data-v="8">Flare guns</button><button data-v="9">Everyone gets a gun</button><button data-v="5">Nothing</button></div>
+    <button class="tog" id="tGunFull"><span>Start their guns full<small>Full magazines from the start. Always on in Hunt.</small></span><i></i></button>
    </section>
    <section class="osec" id="advFind"><h3>Things to find</h3>
     <div id="opts"></div>

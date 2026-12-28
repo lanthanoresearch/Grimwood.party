@@ -2,8 +2,9 @@
    Every night is played in one mode, set up in the lobby (setup.mode):
    - classic  Last man standing (called Classic once): no dawn. When only so many are left (setup.last), they have won;
               killing the monster wins it for everyone alive.
-   - night    Survive the night: only dawn ends it. In winter the cold gets into you away from fire, and the monster cannot be
-              killed for good (it comes back a minute later, far away). Nobody can join once the night is on.
+   - night    Survive the night: dawn ends it, or killing the monster does. In winter the cold gets into you away from fire.
+              If the host turns on "It comes back later", a killed monster returns a minute later, far away (default off).
+              Nobody can join once the night is on.
    - hunt     Hunt the monster: hunters come back every time they die, somewhere else in the woods. Dawn: they failed.
    - reach    Escape: red flares burn out in the woods, as far away as the host chose (setup.flares); reach them and you
               are out. Nobody joins mid-night (it is a race).
@@ -18,7 +19,7 @@
 /* (d0: the same in a night without a monster; one: the mode needs one: 55b setMon) */
 const MODES = {
   classic: {n: 'Last man standing', t: 'Outlast them', d: 'No dawn is coming. Outlast the others, or kill it together.', d0: 'No dawn is coming, and nothing hunts you. Walk the woods as long as you like.', own: 'last', late: 'half', lateT: 'Until half of them are gone.'},
-  night: {n: 'Survive the night', t: 'Until morning', d: 'Only dawn ends it, and it cannot be killed for good. Nobody joins once it starts.', d0: 'Only dawn ends it. Nobody joins once it starts.', own: 'len', late: 0, cold: 1, monRe: 60},
+  night: {n: 'Survive the night', t: 'Until morning', d: 'Survive until dawn, or kill it. Killing it ends the night unless the host lets it come back. Nobody joins once it starts.', d0: 'Only dawn ends it. Nobody joins once it starts.', own: 'len', late: 0, cold: 1},
   hunt: {n: 'Hunt the monster', t: 'Kill it', d: 'Kill it before the night is over. Every time you die you come back somewhere else in the woods. Every so often it howls, and you hear where it is.', own: 'len', late: 1, re: 9, howl: 1, one: 1},
   reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn out in the woods. Reach them and you are out. Nobody joins once it starts.', own: 'flares', late: 0},
   obj: {n: 'Objectives', t: 'Do what it takes', d: 'Find what is needed, fix it, call for help, get out. Different every night.', own: 'goals', late: 1, lateT: 'Until the last objective.'},
@@ -33,6 +34,10 @@ const modeOf = s => MODES[modeId(s)];
 const lenTxt = m => !m ? 'No limit' : m < 60 ? m + ' min' : m == 60 ? '1 hour' : m / 60 + ' hours';
 const wakeTxt = s => s === WAKE_RAND ? '1–3 min later' : !s ? 'At once' : s < 60 ? s + ' s later' : s / 60 + ' min later';
 const monAsleep = () => !!(G.setup && G.setup.wake > 0 && !(G.md && G.md.wk) && G.t < G.setup.wake);
+/* does a killed monster come back? Open woods always; Survive the night only when the host turned it on (setup.monBack).
+   Default: no - killing it ends the night and the players win. */
+const monReturnOn = () => modeId() == 'roam' || modeId() == 'night' && !!(G.setup && G.setup.monBack);
+const monReturnWait = () => modeId() == 'night' ? 60 : 40;
 /* may someone new come into the night that is on? (host; anyone coming back to their own person always may)
    Never into a win that is already made (lateRuleOK, 55b-mode-rules). */
 function modeLateOK() { const M = modeOf(); if (!M.late && !pubEndT()) return false;   // (the public game always takes people in, 55d-public)
@@ -210,7 +215,7 @@ function modeStep(dt) {
      when they are here again (94c-leave) */
   if (livesOn()) for (const h of hunters()) if (h.state == 'dead' && !h.away && comingBack(h) && G.t - (h.deadAt ?? G.t) > livesWait()) respawnH(h);
   pubHurry(hunters());
-  if (M.monRe) for (const m of monsters()) if (m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > M.monRe) respawnM(m) }
+  if (monReturnOn()) for (const m of monsters()) if (m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > monReturnWait()) respawnM(m) }
   if (M.howl) huntHowls();
   const S = curStage(); if (!S) return;
   let ch = 0;
@@ -620,7 +625,7 @@ function modeEnd() {
   /* Last man standing: no more than so many are left (55b lastN), and they have won */
   if (id == 'classic') { const n = G.inf && !pubEndT() ? lastN(H) : 0;/* (the public game: the clock ends it, and everybody plays till then) */ if (live.length && !dead && (n && live.length <= n || up && G.inf || over)) { endGame('last'); return true } if (M.length) { if (!pubEndT()) return false; if (dead) endGame('people'); return true/* (everybody dead at once: they come back) */ } if (!live.length) endGame('lost'); else if (up) endGame('dawn'); return true }
   if (id == 'roam') return true;
-  if (id == 'night') { if (!live.length) endGame(bad); else if (up) endGame('dawn'); else if (over) endGame('lost'); return true }
+  if (id == 'night') { if (dead && !monReturnOn()) { endGame('people'); return true } if (!live.length) endGame(bad); else if (up) endGame('dawn'); else if (over) endGame('lost'); return true }
   if (id == 'hunt') { if (dead) endGame('people'); else if (up) endGame('time'); return true }
   /* Escape and Objectives */
   const P = G.mp, done = P && G.md.st >= P.S.length && P.S.length;

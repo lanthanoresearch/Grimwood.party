@@ -202,12 +202,17 @@ async function part2() {
 
   /* second night over: Change settings takes the host to the lobby, and everyone on the results follows */
   await endNight(A);
-  await A.E(`$('bLobby').click()`);
-  ok(await A.E(`LB.code`) == code && await A.E('Net.room') == code && !(await A.E(`$('lobby').hidden`)), 'host back in the lobby with the same code');
-  for (const P of [B, C]) await P.until(`!$('lobby').hidden&&LB.players.length==3`, 'followed the host into the lobby', 15000);
+  await A.E(`$('bLobby').click()`); await sleep(200);
+  /* Change settings opens setup for the host while the party stays in the lobby with the same code */
+  ok(await A.E(`LB.code`) == code && await A.E('Net.room') == code && !(await A.E(`$('lobby').hidden`)) && await A.E(`LB.stage`) == 1, 'Change settings takes the host to the editable setup, still in the party and with the same code');
+  for (const P of [B, C]) await P.until(`!$('lobby').hidden&&LB.players.length==3`, 'stayed in the lobby with the host', 15000);
   await shot(B, 'lobby-after-night');
   await A.E(`SET.opt={...SET.opt,map:0};svL()`);
-  await B.until(`LB.cfg&&LB.cfg.opt&&LB.cfg.opt.map==0&&$('sMap').querySelector('[aria-pressed=true]').dataset.v=='0'`, 'players see the host change the map');
+  for (const P of [B, C]) await P.until(`LB.cfg&&LB.cfg.opt&&LB.cfg.opt.map==0`, 'players see the host change the map');
+  await A.E(`$('bStage').click()`);
+  await A.until(`LB.stage==0&&LB.locked==1&&!$('bGo').hidden`, 'host back in the lobby, settings locked again', 15000);
+  ok(await A.E(`LB.players.length`) == 3 && await B.E(`LB.code`) == code && await C.E(`LB.code`) == code, 'everyone is still in the party after the host edits settings');
+  await B.until(`$('sMap').querySelector('[aria-pressed=true]').dataset.v=='0'`, 'players see the changed map in their read-only summary', 15000);
   await A.E(`$('bGo').click()`);
   for (const P of live) await P.until(`G.phase=='play'&&G.setup&&G.setup.code=='${code}'`, 'third night, same code');
   ok(await C.E('G.setup.opt.map') == 0, 'the new map choice reached everyone');
