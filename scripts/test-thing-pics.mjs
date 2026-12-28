@@ -6,7 +6,7 @@ import {bootNode} from './lib-node-game.mjs';
 import {readFileSync} from 'node:fs'; import {createHash} from 'node:crypto'; import {createRequire} from 'node:module'; import {dirname, join} from 'node:path'; import {fileURLToPath} from 'node:url';
 const root = dirname(dirname(fileURLToPath(import.meta.url))), G = await bootNode({bare: true}), J = s => JSON.parse(G.ev(`JSON.stringify(${s})`));
 let fails = 0; const check = (c, s) => { console.log((c ? '  ok   ' : '  FAIL ') + s); if (!c) fails++ };
-const F = J(`lookFields().filter(f=>f.type=='gear').map(f=>({k:f.k,g:f.group,C:[...(f.list||f.opts.map((_,i)=>i)).map(i=>[f.k,i]),...(f.also?f.also[1].map(i=>[f.also[0],i]):[])].map(([k,i])=>({i,n:APN[k][i],pic:picKeyOf(k,i),w:(THWORD[k]||[])[i]||APN[k][i]}))}))`), T = J('THPIC');
+const F = J(`lookFields().filter(f=>f.type=='gear').map(f=>({k:f.k,g:f.group,C:[...(f.list||f.opts.map((_,i)=>i)).map(i=>[f.k,i]),...(f.also?f.also[1].map(i=>[f.also[0],i]):[]),...((f.more||[]).flatMap(([k,a])=>a.map(i=>[k,i])))].map(([k,i])=>({i,n:APN[k][i],pic:picKeyOf(k,i),w:(THWORD[k]||[])[i]||APN[k][i]}))}))`), T = J('THPIC');
 const C = F.flatMap(f => f.C.map(c => ({...c, f: f.k, first: c.i == 0 || /^(None|Nothing)/.test(c.n)})));
 console.log(`  ${F.length} lists, ${C.length} choices, ${T.of.length} pictures`);
 const miss = C.filter(c => c.pic ? !T.of.includes(c.pic) : !c.first); check(!miss.length, 'every choice has a picture' + miss.map(c => ` [${c.f} ${c.n}]`).join(''));
@@ -31,7 +31,7 @@ try {
 } finally { await br.close() }
 const on = k => F.find(f => f.k == k);
 const has = (k, L) => L.every(x => on(k).C.some(c => c.pic == x));
-check(on('f').g == 'mask' && has('f', ['nvg', 'thg', 'f2']), 'night vision and heat goggles are in the list with the masks and glasses');
-check(on('hat').g == 'head' && has('hat', ['helm', 'hat1']) && !has('hat', ['nvg']), 'the helmet is in the list with the hats, and no goggles there');
+check(on('f').g == 'mask' && has('f', ['nvg', 'thg']) && !has('f', ['f2', 'f3', 'f4', 'f9']), 'night vision and heat goggles are in the list with the masks and glasses, not the whole-head masks');
+check(on('hat').g == 'head' && has('hat', ['helm', 'hat1', 'f2', 'f3', 'f4', 'f9']) && !has('hat', ['nvg']), 'the helmet and the whole-head masks are in the list with the hats, and no goggles there');
 check(on('ol').g == 'top' && has('ol', ['ol2', 'ol6']) && has('bo', ['flaregun', 'flare', 'decoy']) && !has('st', ['decoy']) && on('hp').C.map(c => c.pic).join() == 'revolver,shotgun', 'the ghillie suit and the cloak with the coats, three things to pull out on the belt, two guns');
 await G.close(); console.log(fails ? `FAILED (${fails})` : 'all ok'); process.exit(fails ? 1 : 0);

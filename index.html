@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="82724f6b9897">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="bc164678d5be">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -390,6 +390,34 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 /* clothing cards (93-customize gearField): the name only */
 .gear .kitg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .kc.wc{grid-template-columns:1fr;min-height:46px}
+
+/* loadout picker on the main menu: view your person in each saved loadout */
+.mlo{display:flex;align-items:center;gap:6px;width:min(300px,80vw);pointer-events:auto;background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:4px;padding:3px 6px;animation:up .9s .26s var(--ease) both}
+.mlo[hidden]{display:none}
+.mlo .mloB{flex:none;width:36px;height:38px;border:0;background:none;color:var(--ink);font:400 26px/1 var(--serif);border-radius:3px}
+.mlo .mloB:hover:not(:disabled),.mlo .mloB:focus-visible{color:var(--em);background:rgba(255,248,235,.06)}
+.mlo .mloB:disabled{opacity:.25}
+.mloM{flex:1;min-width:0;text-align:center;line-height:1.15}
+.mloM small{display:block;color:var(--dim);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.mloM b{display:block;font:400 17px/1.25 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* profile loadout buttons */
+.pflo{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.pflo .pfloB{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.28);color:var(--ink);font:400 15px/1.2 var(--serif)}
+.pflo .pfloB[aria-pressed=true]{border-color:var(--em);color:#ffe3cc;background:rgba(232,105,43,.18)}
+/* sideways phones: the loadout picker stays compact so all of the main menu fits */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .mlo{padding:1px 4px;gap:4px}
+ .mlo .mloB{height:32px;width:32px;font-size:22px}
+ .mloM small{font-size:9px}
+ .mloM b{font-size:15px}
+}
+@media (max-height:400px) and (min-aspect-ratio:4/5){
+ #mHome{gap:3px}
+ .mstat{min-height:14px;font-size:12px}
+ .mstat:empty{display:none}
+ .mlo .mloB{height:29px}
+}
 /* ===== Quick build (93d-quick-build.js): the button at the top of Body, its small first-time note, and the pop-up =====
    The pop-up lies over the panel of sliders and nothing else (--qx --qy --qw --qh: where that panel is, --qd how wide the pop-up may be, set by qbPlace),
    so the person and their stats stay in the clear at every size. It keeps one size whatever screen of it is showing. */
@@ -3015,6 +3043,11 @@ body:has(#pause:not([hidden])) #nah{display:none}
    <!-- achievements: its own page (96c-ach-page) -->
    <button class="sm ico achbtn" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achN"></small><i class="badge" id="achBadge" hidden></i></button>
   </nav>
+  <div class="mlo" id="mloPick" role="group" aria-label="Loadout to show">
+   <button type="button" class="mloB" id="mloPrev" aria-label="Previous loadout">&#8249;</button>
+   <span class="mloM"><small>Loadout</small><b id="mloName">Loadout 1</b></span>
+   <button type="button" class="mloB" id="mloNext" aria-label="Next loadout">&#8250;</button>
+  </div>
   <p class="mstat dim" id="mNet" role="status"></p>
   <!-- what's new: the latest update, opens its page (96e-news-page) -->
   <button class="mnews" id="bNews"><span class="mnk"><i class="mndot" id="newsDot" hidden></i>What's new</span><b id="newsHd"></b><small id="newsDt"></small></button>
@@ -4126,7 +4159,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
   for(const k in LIMB){const[a,b]=LIMB[k];this.rb[k]=m3t(basis(sub(J[b],J[a]),k>=13&&(k-11)%3==2?[0,1,0]:[0,0,1]))}
   this.hb=m3t(basis(mon?[0,0,1]:HGRIP.L,sub(J.haL,J.wrL)));this.hbR=m3t(basis(mon?[0,0,1]:HGRIP.R,sub(J.haR,J.wrR)));this.fc=[.3,.3];this.ah=sub(J.anL,J.baL);this.offU=[0,0,0];this.offL=[0,0,0]}
  set(i,R,j,p){const b=this.B,o=i*16;if((i==7||i==10)&&!this.tuR){/* a hand turned by what it holds: the turn is carried on from there when it lets go */const Q=m3m(R,m3t(this.rb[i]));const x=(this.rl||(this.rl=[]))[i]=[Q[0],Q[1],Q[2]];x.y=[Q[3],Q[4],Q[5]]}b[o]=R[0];b[o+1]=R[1];b[o+2]=R[2];b[o+3]=0;b[o+4]=R[3];b[o+5]=R[4];b[o+6]=R[5];b[o+7]=0;b[o+8]=R[6];b[o+9]=R[7];b[o+10]=R[8];b[o+11]=0;const t=m3v(R,j);b[o+12]=p[0]-t[0];b[o+13]=p[1]-t[1];b[o+14]=p[2]-t[2];b[o+15]=1}
- update(e,dt,G){if(e.tt)return this.turned(e,dt,G);this.gnd=G;/* (cloth that hangs lies on it: 13b-hang) */const k=this.k=this.mon?MK:((e.ap&&e.ap.h)||1)*(e.ap&&e.ap.sx>.5?FEM_K:1);/* a new height: what the rig remembers (planted feet, hip height, hands) is kept in the person's own scale, so carry it over to the new one; otherwise the feet sink or float and the hips sit down, then catch up */if(this.k0!=null&&this.k0!==k)this.rescale(this.k0/k);this.k0=k;if(k==1){this.pose(e,dt,G);this.headS(this.hs=headScale(e),this.P.hea);this.W=this.P;return}const i=1/k;const v=Object.create(e);v.pos=mul(e.pos,i);v.vel=mul(e.vel,i);if(e.tr)v.tr=e.tr*i;if(e.kp)v.kp=mul(e.kp,i);if(e.an){v.an={};for(const q in e.an)v.an[q]=mul(e.an[q],i)}if(e.hd2)v.hd2=mul(e.hd2,i);if(e.useP)v.useP=mul(e.useP,i);/* what the hips and hands go to in the world (unscaled, the hands of anyone not exactly the middle height missed it by metres): the bench, the branch, the thing on the ground */if(e.seat)v.seat=[e.seat[0]*i,e.seat[1]*i,e.seat[2]*i,e.seat[3]];if(e.brb&&e.brb.g)v.brb={...e.brb,g:mul(e.brb.g,i)};if(e.act&&e.act.y!=null)v.act={...e.act,y:e.act.y*i};
+ update(e,dt,G){this.gnd=G;/* (a turn on the menu turntable steps round like any other turn, 91-menu-scene: no rigid spin) *//* (cloth that hangs lies on it: 13b-hang) */const k=this.k=this.mon?MK:((e.ap&&e.ap.h)||1)*(e.ap&&e.ap.sx>.5?FEM_K:1);/* a new height: what the rig remembers (planted feet, hip height, hands) is kept in the person's own scale, so carry it over to the new one; otherwise the feet sink or float and the hips sit down, then catch up */if(this.k0!=null&&this.k0!==k)this.rescale(this.k0/k);this.k0=k;if(k==1){this.pose(e,dt,G);this.headS(this.hs=headScale(e),this.P.hea);this.W=this.P;return}const i=1/k;const v=Object.create(e);v.pos=mul(e.pos,i);v.vel=mul(e.vel,i);if(e.tr)v.tr=e.tr*i;if(e.kp)v.kp=mul(e.kp,i);if(e.an){v.an={};for(const q in e.an)v.an[q]=mul(e.an[q],i)}if(e.hd2)v.hd2=mul(e.hd2,i);if(e.useP)v.useP=mul(e.useP,i);/* what the hips and hands go to in the world (unscaled, the hands of anyone not exactly the middle height missed it by metres): the bench, the branch, the thing on the ground */if(e.seat)v.seat=[e.seat[0]*i,e.seat[1]*i,e.seat[2]*i,e.seat[3]];if(e.brb&&e.brb.g)v.brb={...e.brb,g:mul(e.brb.g,i)};if(e.act&&e.act.y!=null)v.act={...e.act,y:e.act.y*i};
   this.pose(v,dt,(x,z,y)=>G(x*k,z*k,y*k)*i);const b=this.B;for(let q=0;q<BN*16;q++)if(q%16!=15)b[q]*=k;this.headS(this.hs=headScale(e),mul(this.P.hea,k));const P=this.P,W={};for(const q in P)W[q]=Array.isArray(P[q])&&P[q].length==3&&!/^(fw|lf|gr|up|fx)/.test(q)?mul(P[q],k):P[q];this.W=W}
  /* a turntable (your person on the menu and the character screen, turned by your finger or the mouse: 91-menu-scene): e.tt of their yaw is not
     turned to but turned round with, feet and all. The pose is made as if they had not been turned and the whole figure turned after that:
@@ -6280,13 +6313,15 @@ function* outfitGen(A, fine) {
     yield* bodyLayer(o, F, tris, i => cov(i) ? .005 : crown(i) ? .014 : 0, {mat: 17, smooth: 4, rim: .3});
     yield* ghillieStrips(o, F, tris, i => cov(i) || crown(i), fine ? 1500 : 420, 9137,
       !A.sc ? null : p => { const a = atan2(p[0], p[2]); return p[1] > 1.41 && p[1] < 1.64 && hypot(p[0], p[2]) < .23 || p[1] > 1.06 && p[1] < 1.5 && (abs(a - .46) < .33 || abs(a + PI - .46) < .33) });
-  } else if (ol == 3 || ol == 4 || ol == 5) {/* hunting jacket, rain shell, wool coat: sleeves, the body hanging off the envelope, down over the seat */
-    const t = ol == 5 ? .015 : ol == 3 ? .012 : .013, mat = ol == 3 ? 18 : ol == 4 ? 16 : 19, cut = ol == 5 ? .9 : .925;
+  } else if (ol == 3 || ol == 4 || ol == 5 || ol == 8) {/* hunting jacket, rain shell, wool coat, giant coat: sleeves, the body hanging off the envelope, down over the seat */
+    /* the giant coat is the same cut as a wool coat, only warmer and a little fuller: it follows the body envelope like
+       the others, so it fits the person instead of ballooning out as one oversized shell */
+    const big = ol == 8, t = ol == 5 ? .015 : big ? .019 : ol == 3 ? .012 : .013, mat = ol == 3 ? 18 : ol == 4 ? 16 : 19, cut = ol == 5 ? .9 : big ? .885 : .925;
     yield* bodyLayer(o, F, tris, i => (jac(i) && y(i) > cut - .01 || seat(cut)(i)) && F.hand[i] < .6 && F.head[i] < .5 ? t + .003 * F.arm[i] : 0,
-      {mat, smooth: ol == 5 ? 8 : 6, fold: ol == 4 ? .004 : .0025, rim: .25, vr: cuff, env: ER, envK: coatK,
-        hem: {test: bottom(cut + .06), y: cut, len: ol == 5 ? .27 : ol == 3 ? .075 : .065, flare: ol == 5 ? .1 : .04, rows: ol == 5 ? 6 : 2, loose: ol == 5 ? .3 : .08, ease: t + .002}});
+      {mat, smooth: ol == 5 ? 8 : big ? 8 : 6, fold: ol == 4 ? .004 : big ? .003 : .0025, rim: .25, vr: cuff, env: ER, envK: coatK,
+        hem: {test: bottom(cut + .06), y: cut, len: ol == 5 ? .27 : big ? .31 : ol == 3 ? .075 : .065, flare: ol == 5 ? .1 : big ? .075 : .04, rows: ol == 5 ? 6 : big ? 6 : 2, loose: ol == 5 ? .3 : big ? .22 : .08, ease: t + .002}});
     yield;
-    if (!A.sc) col(mat, ol == 5 ? .036 : .024, ol == 5 ? .045 : .02, t + .003, ol == 5 ? .008 : .006);
+    if (!A.sc) col(mat, ol == 5 ? .036 : big ? .032 : .024, ol == 5 ? .045 : big ? .038 : .02, t + .003, ol == 5 ? .008 : big ? .007 : .006);
     if (ol == 4 && !A.sc) neckBand(o, F, {E: ER, yAt: a => min(topC(a), 1.5) - .005, hh: .03, th: .014, off: t + .012, mat: 16, from: PI - .85, to: PI + .85, puff: a => .18 * sin(a * 5), seg: 32});
   } else if (ol == 6) {/* thermal cloak: a cape over the shoulders and arms, open down the front, long at the back */
     const T = yield* tentMesh(o, F, {mat: 21, NA: fine ? 72 : 36, NR: fine ? 40 : 18, top: neckTop(yield* envDown(F), .085), neck: .085, hem: a => .60 + .2 * (1 + cos(a)) / 2,
@@ -6344,7 +6379,7 @@ function outfitPut(C, k, m) {
 /* builds asked-for outfits for up to ms milliseconds a frame (from kitPump): coarse ones first, then fine ones; with
    nothing asked for, it builds the others ahead in spare time (so a change of clothes or someone joining finds theirs
    ready): every layer with and without the scarf, a slice at a time */
-const OUT_ALL = [0, 1, 2, 3, 4, 5, 6, 7].flatMap(ol => [0, 1].flatMap(sc => ol == 2 ? [{ol, sc, hat: 0}, {ol, sc, hat: 1}] : ol || sc ? [{ol, sc, hat: 1}] : []));
+const OUT_ALL = [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap(ol => [0, 1].flatMap(sc => ol == 2 ? [{ol, sc, hat: 0}, {ol, sc, hat: 1}] : ol || sc ? [{ol, sc, hat: 1}] : []));
 function outfitPump(ms) {
   if (!HUM || !HUM.cpu) return;
   const t0 = performance.now(); OUTF.dl = t0 + ms;
@@ -19540,7 +19575,7 @@ function heroStats(ap,kit=[]){
  /* clothes and shoes (39b-gear wearOf) */
  const W=wearOf(ap||AP0);
  const run0=5.5;out.speed=mk(DEF.speed,run0,run0*(1+f('sp')*FEAT_K.sp),x=>x*load*W.spd);
- const en0=100;out.stamina=mk(DEF.stamina,en0,en0*STA_PT[clamp(round(f('sta'))+2,0,5)],x=>x*staK);
+ const en0=100;out.stamina=mk(DEF.stamina,en0,en0*STA_PT[clamp(round(f('sta'))+2,0,5)],x=>x*staK*W.stam);
  out.health=mk(DEF.health,100,100*(1+f('tg')*FEAT_K.tg),x=>x);
  out.strength=mk(DEF.strength,100,100*(1+f('str')*FEAT_K.str),x=>x);
  out.sight=mk(DEF.sight,100,100*(1+f('ey')*FEAT_K.ey),x=>x*W.lens);
@@ -19588,7 +19623,7 @@ const WEAR = {
     {see: .5, heat: [.86, .78, .8], spd: .93, noise: .07, claw: .05, cover: 2},
     {see: .74, heat: [1, .7, .84], spd: .99, noise: .03, claw: .06, cover: 1},
     {see: 1, col: 1, heat: [1, .9, .95], spd: 1, noise: .08, claw: .03, cover: 1},
-    {see: .97, col: 1, heat: [1, .55, .72], spd: .965, claw: .12, cover: 1},
+    {see: .97, col: 1, heat: [1, .55, .72], spd: .965, noise: -.02, claw: .12, cover: 1},/* wool is a quiet cloth */
     {see: .9, heat: [.78, .26, .56], spd: .955, noise: .22, claw: .03, cover: 1},
     {see: 1.45, heat: [1, .97, 1], claw: .04, cover: 1},
     /* Giant coat: the warmest thing to wear, and it traps a little of your heat in (never as well as the thermal cloak) */
@@ -19611,7 +19646,7 @@ const WEAR = {
     {},
     {heat: .88, hide: .5},
     {heat: .85, hide: .8, see: 1.06, head: .22, claw: .02},/* Hockey mask: a shell over the face, a little more protection */
-    {heat: .7, hide: .8, head: .05},
+    {heat: .7, hide: .8, head: .05, stam: 1.1, breath: .85},/* Gas mask: clean air through its filter, a little more wind */
     {heat: .6, hide: .9},
     {},
     {lens: .93},
@@ -19663,6 +19698,8 @@ function wearOf(a) {
     spd: (L.spd || 1) * (S.spd || 1), foot: S.foot || 1, noise: (L.noise || 0) + (S.noise || 0),
     head: (H.head || 0) + (F.head || 0), lens: F.lens || 1,
     claw: [L, H, F, S, V].reduce((s, x) => s + (x.claw || 0), 0), feet: S.feet || 0, hand: V.hand || 1,
+    /* the gas mask: a little more wind (stamina) and slower to tire while running (breath < 1, see breathOf) */
+    stam: F.stam || 1, breath: F.breath || 1,
   };
   if (WEARC.size > 300) WEARC.clear();
   WEARC.set(k, w); return w;
@@ -20229,7 +20266,8 @@ function kitStats(out, ap, kit) {
 /* the head gear that is a thing of its own (CARRY names), by field and choice */
 const GEAR_ON = {sg: [null, null, 'helm', null], fg: [null, 'nvg', 'thg']};
 /* fields that are one kind: picking from one puts the other away */
-const KIND_OF = {hat: ['hat', 'sg'], sg: ['hat', 'sg'], f: ['f', 'fg'], fg: ['f', 'fg']};
+/* (f and fg are separate: the whole-head masks leave the eyes free for goggles; the NOT_WITH rules below keep the eye and lower-face pieces apart) */
+const KIND_OF = {hat: ['hat', 'sg'], sg: ['hat', 'sg'], f: ['f'], fg: ['fg']};
 /* opt.kit: 0 anything they picked, 1 no guns, 5 nothing. Games set up before had other power items as well: 4 (guns, not
    the others) is anything, 2 and 3 (neither) are no guns */
 const START_ANY = 0, START_NOGUN = 1, START_NONE = 5, START_TORCH = 6, START_FLASH = 7, START_FLARE = 8;
@@ -20241,12 +20279,21 @@ const startRule = o => { const k = (o && o.kit) | 0; return k == 5 ? START_NONE 
    face at a time; goggles and a hat or a helmet go together, but for a brim. Everything else goes together:
    scripts/test-worn-pairs.mjs measures every pair of head things on several heads */
 const gogOnAp = a => a.fg > 0;
+/* the face things that cover the whole head: hockey mask, gas mask, balaclava, sack. They are picked on the Head tab with
+   the hats and the helmet (93-customize), and a hat cannot go on with any of them. The eye and lower-face things stay on
+   the Mask tab and work over them; goggles sit up on top too. */
+const HEAD_F = [2, 3, 4, 9];
 const NOT_WITH = [
   {by: 'sg', on: a => a.sg == 2, off: 'hat', why: 'Not under a helmet'},
   /* the sack's knot stands up through any helmet */
   {by: 'sg', on: a => a.sg == 2, off: 'f', of: [9], why: 'Not under a helmet'},
-  /* one thing on the face; a brim is in the way of the goggles' hinge */
-  {by: 'fg', on: gogOnAp, off: 'f', why: 'Not with goggles'},
+  /* a whole-head mask or a hat, never both (a beanie under a balaclava only hid the face). A mask chosen before wins
+     when an old look is cleaned, so a whole-head outfit keeps its face covering and loses the hat */
+  {by: 'f', on: a => HEAD_F.includes(a.f | 0), off: 'hat', why: 'Not with a face mask'},
+  {by: 'hat', on: a => a.hat > 0, off: 'f', of: HEAD_F, why: 'Not with headwear'},
+  /* one face thing at a time among the eye and lower-face pieces; the whole-head ones leave the eyes free for goggles */
+  {by: 'fg', on: gogOnAp, off: 'f', of: [1, 5, 6, 7, 8], why: 'Not with goggles'},
+  {by: 'f', on: a => [1, 5, 6, 7, 8].includes(a.f | 0), off: 'fg', why: 'Not with that on the face'},
   {by: 'fg', on: gogOnAp, off: 'hat', of: [2, 4, 6, 7], why: 'Not with goggles'},
 ];
 const clash = (r, a) => a[r.off] > 0 && (!r.of || r.of.includes(a[r.off])) && r.on(a);
@@ -20607,6 +20654,8 @@ function soreStep(e, dt) {
 const soreK = e => e.sore ? 1 - SORE.slow * smooth(.1, 1, e.sore) : 1;
 /* landing on bare soles: a drop hurts a little more, stiff boots take a little of it (42b fallHurt) */
 const landK = e => e.mon || !e.ap ? 1 : 1.12 - .16 * wearOf(apOn(e)).feet;
+/* how easily they breathe while running: the gas mask lets more air in (39b breath), so they tire slower and get their wind back sooner */
+const breathOf = e => e.mon || !e.ap ? 1 : (wearOf(apOn(e)).breath || 1);
 /* ===== The heat decoy (docs/work/gear-rules.md): work to set up, then a tall warm thing standing there =====
    Carried folded on the belt (39m-slots) and taken in one hand for it. Holding Use puts it on the ground and sets it up: three legs out, then the foil column is
    pulled up out of its foot, fold by fold, and capped. Plain, and no likeness of a person (owner message 287): what looks
@@ -21325,7 +21374,7 @@ function hunterStep(e,I,dt){/* which jobs its Pick up control may do (80b-jobs) 
  /* breaking a branch off a tree walks you to it and holds you there (44-branch) */if(e.brb){const w=brkStep(e,I,dt);if(w){[wx,wz]=w;wl=hypot(wx,wz)}}
  e.getup=max(0,(e.getup||0)-dt);const stc=e.inT||e.und?2/* no standing up in a tent (88f) or under a table (42d) */:I.stance??(I.crouch?1:0);e.crouch=stc==1;/* (off a doorstep or the edge of a floor you stay down: a hand's height of air is no reason to stand up and lie down again) */e.prA=e.ground?0:(e.prA||0)+dt;e.prone=stc==2&&(e.ground||!!e.pr0&&e.prA<.3);/* getting down onto the ground and up off it take about a second, and you do not travel meanwhile (11b-crawl) */if(e.prone&&!e.pr0){e.deadDir=1;e.gdn=.85}if(!e.prone&&e.pr0)e.getup=.9;e.pr0=e.prone;e.gdn=max(0,(e.gdn||0)-dt);
  const want=wl>.1,gun=gunUp(e);e.aim=gun&&(I.aim||e.aq>0||e.anim&&e.anim.n=='shot')&&arms(e)>0&&!e.act;
- const fwdM=!I.fp||(wx*sin(e.look)+wz*cos(e.look))>.1;let run=I.run&&want&&fwdM&&!e.crouch&&!e.tired&&!e.use&&!e.aim&&!e.prone&&!(e.stum>.2)&&!(e.bal>.35)&&!(e.ank>0)&&!blowBack(e,wx,wz);if(run){e.en-=dt*(9+(e.tool&&TWO[e.tool.k]?2.5:0)+9*smooth(.15,.75,e.wr||0));if(e.en<=0){e.en=0;e.tired=true;emit('snd',{n:'pant',p:e.pos,id:e.id})}}else e.en=min(enMax(e),e.en+dt*(e.seat?22:want?6:11)*restOf(e));if(e.en>28)e.tired=false;
+ const fwdM=!I.fp||(wx*sin(e.look)+wz*cos(e.look))>.1;let run=I.run&&want&&fwdM&&!e.crouch&&!e.tired&&!e.use&&!e.aim&&!e.prone&&!(e.stum>.2)&&!(e.bal>.35)&&!(e.ank>0)&&!blowBack(e,wx,wz);if(run){e.en-=dt*(9+(e.tool&&TWO[e.tool.k]?2.5:0)+9*smooth(.15,.75,e.wr||0))*breathOf(e);if(e.en<=0){e.en=0;e.tired=true;emit('snd',{n:'pant',p:e.pos,id:e.id})}}else e.en=min(enMax(e),e.en+dt*(e.seat?22:want?6:11)*restOf(e)/breathOf(e));if(e.en>28)e.tired=false;
  let sp=run?heroStatsOf(e).speed.total:(e.prone?.8:e.crouch?1.05:e.aim?1.2:e.tired?1.5:2.0)*paceOf(e);sp*=(e.getup>.35?0:e.getup>0?.5:1)*(e.gdn>0?.08:1)*(blowBack(e,wx,wz)?.45:1)*(1-.6*clamp((e.land||0)-.3,0,1))*(1-.42*clamp(1-e.life/65))*(e.jp>0?.6:1)*(e.ank>0&&!e.prone?.75:1)*wadeMul(e,run)*soreK(e);/* bare feet (39h) */soreStep(e,dt);if(mapUp(e))sp=min(sp,MAP_WALK);
  /* (40b-aim-turn; lying down one crawls round, 40c) */if(e.prone){[wx,wz]=lowMove(e,I,wx,wz,dt);wl=hypot(wx,wz)}else hunYaw(e,I,want,wx,wz,e.aim,dt);if(e.anim&&(e.anim.n=='stab'||e.anim.n=='throw'))blowWait(e,e.anim.n=='throw'?.27:.3*e.anim.sl,dt);
  /* at a fence it is climbed, or leapt over at a sprint (88l-over) */if(overTry(e,I,wx,wz))return;const pk=e.kind,py=e.pos[1];/* a jump takes energy, and someone panting has none in them: a puff and a dip of the knees (owner msg 156) */if(I.jump&&e.ground&&!e.prone&&!e.seat&&!e.use&&!e.act&&!(e.jp>0)&&!(e.dis>0)&&!(e.getup>0)){if(e.en>=JUMP_EN&&!e.tired)e.jp=.15;else if(!(e.nojT>G.t)){e.nojT=G.t+.9;e.land=max(e.land||0,.22);emit('snd',{n:'pant',p:e.pos,id:e.id})}}if(e.jp>0){e.jp-=dt;if(e.jp<=0&&e.ground){const hv=(1-.25*clamp(1-e.life/60)-.12*max(0,e.fat||0))*jumpHv(e);e.vel[1]=4.9*hv*(1+.35*(sizeOf(e)-1));e.jv=e.vel[1];e.ground=false;e.en=max(0,e.en-JUMP_EN);if(e.en<=0)e.tired=true;emit('snd',{n:'jump',p:e.pos,id:e.id})}}
@@ -31154,8 +31203,8 @@ function nsHunMove(e, I, dt) {
   const aim = gun && (I.aim || I.hf && mgHeld(e) || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
   const map = mapUp(e), run = I.run && !map /* (36d: until the host has folded it) */ && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !(e.ank > 0) && !blowBack(e, wx, wz);
-  if (run) { e.en -= dt * (9 + (e.tool && TWO[e.tool.k] ? 2.5 : 0) + 9 * smooth(.15, .75, e.wr || 0)); if (e.en <= 0) { e.en = 0; e.tired = true } }
-  else e.en = min(enMax(e), e.en + dt * (e.seat ? 22 : want ? 6 : 11) * restOf(e));
+  if (run) { e.en -= dt * (9 + (e.tool && TWO[e.tool.k] ? 2.5 : 0) + 9 * smooth(.15, .75, e.wr || 0)) * breathOf(e); if (e.en <= 0) { e.en = 0; e.tired = true } }
+  else e.en = min(enMax(e), e.en + dt * (e.seat ? 22 : want ? 6 : 11) * restOf(e) / breathOf(e));
   if (e.en > 28) e.tired = false;
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
   sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * (e.ank > 0 && !prone ? .75 : 1) * wadeMul(e, run) * soreK(e); if (map) sp = min(sp, MAP_WALK);
@@ -35933,7 +35982,7 @@ function menuCam(dt) {
   if (!MENU.drag) MENU.spin = damp(MENU.spin, MENU.spinT, 2.5, dt);
   IN.spin = MENU.spin;
   const idle = MENU.mode == 'cust' ? .025 : .05;
-  c.yaw = menuYaw0 + MENU.spin + sin(T0 * .3) * idle; c.tt = MENU.spin;   // (turned round, not turning: 11-rig)
+  c.yaw = menuYaw0 + MENU.spin + sin(T0 * .3) * idle; c.tt = 0;   // (a real turn: the feet step round, 11-rig)
   const lookCam = MENU.mode == 'cust' && MENU.view == 'face';
   c.look = c.yaw + (lookCam ? -MENU.spin * .55 : .25 * sin(T0 * .23)); c.pitch = .03 * sin(T0 * .4) + (MENU.view == 'feet' ? -.25 : 0);
   /* camera on its own orbit around the person */
@@ -37285,9 +37334,9 @@ const LOOK_FALLBACK = [
   {k: 'beard', name: 'Facial hair', group: 'face', type: 'gear', opts: APN.beard, cam: 'face', when: ap => !(ap.sx > .5)},
   /* what is worn and carried, a list per kind. list: the choices shown, in order; also: more of the same kind that a look
      keeps in a field of its own [field, its choices] (39e KIND_OF) */
-  {k: 'hat', name: 'On your head', group: 'head', type: 'gear', opts: APN.hat, also: ['sg', [2]], cam: 'face'},
+  {k: 'hat', name: 'On your head', group: 'head', type: 'gear', opts: APN.hat, also: ['sg', [2]], more: [['f', [2, 3, 4, 9]]], cam: 'face'},
   {k: 'tc', name: 'Hat colour', group: 'head', type: 'colour', opts: CLOTH, cam: 'face', when: ap => ap.hat > 0},
-  {k: 'f', name: 'On your face', group: 'mask', type: 'gear', opts: APN.f, list: [0, 5, 6, 7, 1, 8, 2, 3, 4, 9], also: ['fg', [1, 2]], cam: 'face'},
+  {k: 'f', name: 'On your face', group: 'mask', type: 'gear', opts: APN.f, list: [0, 5, 6, 7, 1, 8], also: ['fg', [1, 2]], cam: 'face'},
   {k: 'sc', name: 'Round your neck', group: 'mask', type: 'gear', opts: APN.sc, cam: 'face'},
   {k: 'bc', name: 'Scarf and bandana colour', group: 'mask', type: 'colour', opts: CLOTH, cam: 'face'},
   {k: 'top', name: 'Shirt', group: 'top', type: 'gear', opts: APN.top, cam: 'body'},
@@ -37556,8 +37605,27 @@ function menuSync() {
   if (typeof nameUIUpdate == 'function') nameUIUpdate();
   if (!$('cust').hidden) { custUI(); statsUI() }
   if ($('bCSave')) { buildLoadouts(); updateSaveBtn() }
+  menuLoadoutUI();
   qbSync();
 }
+/* the loadout picker on the main menu: the person standing there is shown in each saved loadout */
+function menuLoadoutUI() {
+  const bar = $('mloPick'); if (!bar || typeof myLoadouts != 'function') return;
+  const L = myLoadouts(), l = L.find(x => x.id == ME.cur) || L[0];
+  if (!l) { bar.hidden = true; return }
+  bar.hidden = false;
+  const n = $('mloName'); if (n.textContent != l.name) n.textContent = l.name;
+  $('mloPrev').disabled = $('mloNext').disabled = L.length < 2;
+  bar.setAttribute('aria-label', 'Loadout to show: ' + l.name);
+}
+function menuLoadoutGo(d) {
+  const L = myLoadouts(); if (L.length < 2) return;
+  let i = L.findIndex(x => x.id == ME.cur); if (i < 0) i = 0;
+  const n = L[(i + d + L.length) % L.length];
+  if (loadoutUse(n.id)) { menuSync(); if (typeof toast == 'function') toast('Loadout: ' + n.name); }
+}
+if ($('mloPrev')) $('mloPrev').onclick = () => menuLoadoutGo(-1);
+if ($('mloNext')) $('mloNext').onclick = () => menuLoadoutGo(1);
 
 /* ---------- changing the look ---------- */
 /* the look in the picture and in the numbers: your person as they start a night; while you are looking at the guns or at
@@ -37638,7 +37706,7 @@ function custUndo() {
   showAp();
   $('bUndo').disabled = !CUST.undo.length; custUI(); statsUI();
 }
-const tabKeys = t => t == 'name' ? ['name'] : t == 'points' ? FEATK : fieldsOf(t).flatMap(f => f.also ? [f.k, f.also[0]] : [f.k]);
+const tabKeys = t => t == 'name' ? ['name'] : t == 'points' ? FEATK : fieldsOf(t).flatMap(f => [f.k, ...(f.also ? [f.also[0]] : []), ...((f.more || []).map(m => m[0]))]);
 /* Undo, Randomize and Reset live in a small menu behind the ⋮ button, and Randomize and Reset ask first */
 const bodyTab = () => CUST.tab == 'body';
 const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', '', 'look'])[2];
@@ -37803,7 +37871,8 @@ function gearField(f) {
   const r = el('div', 'cf kit gear'); r.dataset.k = f.k;
   const h = el('div', 'cfh'), when = el('span', 'cfw'); h.append(el('span', 'cfl', f.name)); if (f.when) h.append(when); r.append(h);
   const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', f.name);
-  const L = [...(f.list || f.opts.map((_, i) => i)).map(i => [f.k, i]), ...(f.also ? f.also[1].map(i => [f.also[0], i]) : [])];
+  const EX = [...(f.also ? [f.also] : []), ...(f.more || [])];
+  const L = [...(f.list || f.opts.map((_, i) => i)).map(i => [f.k, i]), ...EX.flatMap(([ek, ids]) => ids.map(i => [ek, i]))];
   const B = L.map(([k, i]) => {
     const n = APN[k][i], b = picBtn(k, i, n); b.setAttribute('role', 'radio');
     b.onclick = () => setAp(putOn(ME.ap, k, i), [k]);
@@ -37814,9 +37883,9 @@ function gearField(f) {
   UPD.push(() => {
     /* (nothing picked is the ordinary field's own None: the other field of the kind is empty then too) */
     for (const [b, k, i, n] of B) {
-      const on = ME.ap[k] == i && !(f.also && k == f.k && ME.ap[f.also[0]] > 0), x = on ? null : takesOff(ME.ap, k, i);
+      const on = ME.ap[k] == i && !(EX.some(([ek]) => ek == f.k) && ME.ap[f.k] > 0), x = on ? null : takesOff(ME.ap, k, i);
       b.setAttribute('aria-checked', on); picBar(b, x ? picKeyOf(x[0], x[1]) : '');
-      const t = x ? n + ' (takes off: ' + APN[x[0]][x[1]].toLowerCase() + ')' : n; if (b.title != t) { b.title = t; b.setAttribute('aria-label', t) }
+      const t = x ? n + ' \u2014 doesn\'t work with ' + APN[x[0]][x[1]].toLowerCase() : n; if (b.title != t) { b.title = t; b.setAttribute('aria-label', t) }
     }
     if (f.when) { const no = !visible(f); r.classList.toggle('off', no); r.inert = no; when.textContent = no ? OFF_WHY[f.k] || '' : '' }
   });
@@ -38089,7 +38158,7 @@ const QB_ART = {
    null, ic: its line picture} */
 function thingShown(A, tab, last) {
   /* (a gun is its own pick on the held tab: the card must show the gun, not whatever is in the other hand) */
-  const pickf = {head: A.sg ? 'sg' : 'hat', mask: last == 'sc' || last == 'bc' && A.sc ? 'sc' : A.fg ? 'fg' : !A.f && A.sc && last != 'f' ? 'sc' : 'f', top: last == 'ol' || last == 'oc' || !last && A.ol ? 'ol' : 'top', legs: 'pc', feet: 'sh', hands: 'gl', belt: last == 'bo' || !last && !A.so && A.bo ? 'bo' : 'so', held: last == 'hp' ? 'hp' : 'st'}[tab] || 'st';
+  const pickf = {head: A.sg ? 'sg' : [2, 3, 4, 9].includes(A.f | 0) ? 'f' : 'hat', mask: last == 'sc' || last == 'bc' && A.sc ? 'sc' : A.fg ? 'fg' : !A.f && A.sc && last != 'f' ? 'sc' : 'f', top: last == 'ol' || last == 'oc' || !last && A.ol ? 'ol' : 'top', legs: 'pc', feet: 'sh', hands: 'gl', belt: last == 'bo' || !last && !A.so && A.bo ? 'bo' : 'so', held: last == 'hp' ? 'hp' : 'st'}[tab] || 'st';
   const i = A[pickf] | 0, F = lookFields().find(f => f.k == pickf), T = {f: pickf, i, ic: TAB_IC[tab] || TAB_IC.held, m: null};
   T.n = ((APN[pickf] || [])[i] || '').replace(/ \(empty\)$/, '');
   if (pickf == 'hp') {
@@ -38129,6 +38198,8 @@ function thingStats(T) {
     else if (abs(w) >= .05) put('Warmth', (w > 0 ? '+' : '−') + _tn1(abs(w)) + ' min', w > 0 ? 1 : -1);
     const n = b.noise.total - a.noise.total;
     if (abs(n) >= .05) put('Walking noise', (n < 0 ? '−' : '+') + _tn1(abs(n)) + '%', n < 0 ? 1 : -1);
+    const en = b.stamina.total - a.stamina.total;
+    if (abs(en) >= .5) put('Stamina', (en > 0 ? '+' : '−') + round(abs(en)) + '%', en > 0 ? 1 : -1);
     const sp = b.speed.total - a.speed.total;
     if (abs(sp) >= .02) put('Speed', (sp > 0 ? '+' : '−') + _tn1(abs(sp)) + ' m/s', sp > 0 ? 1 : -1);
     const se = b.seen.total - a.seen.total;
@@ -42492,6 +42563,19 @@ function profDraw() {
   if (st) info.append(sec('Nights in the woods'), statTiles(st));
   /* achievements */
   if (p.ach) info.append(...achBlock(p.ach, mine));
+  /* your loadouts: look at your person in each one (choosing one makes it the one you play) */
+  if (mine && typeof myLoadouts == 'function') {
+    const LL = myLoadouts();
+    info.append(sec('Loadouts'));
+    const lb = el('div', 'pflo'); lb.setAttribute('role', 'group'); lb.setAttribute('aria-label', 'Your loadouts');
+    for (const l of LL) {
+      const b = el('button', 'sm pfloB', l.name); b.type = 'button'; b.dataset.k = 'lo-' + l.id;
+      b.setAttribute('aria-pressed', l.id == ME.cur ? 'true' : 'false');
+      b.onclick = () => { if (l.id == ME.cur) return; if (loadoutUse(l.id)) { if (typeof menuSync == 'function') menuSync(); PROF.stageKey = ''; profDraw() } };
+      lb.append(b);
+    }
+    info.append(lb);
+  }
   /* the build */
   if (ap) info.append(sec('Build'), buildBlock(ap));
   /* the optional details (theirs: only what they show; yours: with the switches) */

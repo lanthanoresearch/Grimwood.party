@@ -20,9 +20,9 @@ const LOOK_FALLBACK = [
   {k: 'beard', name: 'Facial hair', group: 'face', type: 'gear', opts: APN.beard, cam: 'face', when: ap => !(ap.sx > .5)},
   /* what is worn and carried, a list per kind. list: the choices shown, in order; also: more of the same kind that a look
      keeps in a field of its own [field, its choices] (39e KIND_OF) */
-  {k: 'hat', name: 'On your head', group: 'head', type: 'gear', opts: APN.hat, also: ['sg', [2]], cam: 'face'},
+  {k: 'hat', name: 'On your head', group: 'head', type: 'gear', opts: APN.hat, also: ['sg', [2]], more: [['f', [2, 3, 4, 9]]], cam: 'face'},
   {k: 'tc', name: 'Hat colour', group: 'head', type: 'colour', opts: CLOTH, cam: 'face', when: ap => ap.hat > 0},
-  {k: 'f', name: 'On your face', group: 'mask', type: 'gear', opts: APN.f, list: [0, 5, 6, 7, 1, 8, 2, 3, 4, 9], also: ['fg', [1, 2]], cam: 'face'},
+  {k: 'f', name: 'On your face', group: 'mask', type: 'gear', opts: APN.f, list: [0, 5, 6, 7, 1, 8], also: ['fg', [1, 2]], cam: 'face'},
   {k: 'sc', name: 'Round your neck', group: 'mask', type: 'gear', opts: APN.sc, cam: 'face'},
   {k: 'bc', name: 'Scarf and bandana colour', group: 'mask', type: 'colour', opts: CLOTH, cam: 'face'},
   {k: 'top', name: 'Shirt', group: 'top', type: 'gear', opts: APN.top, cam: 'body'},
@@ -291,8 +291,27 @@ function menuSync() {
   if (typeof nameUIUpdate == 'function') nameUIUpdate();
   if (!$('cust').hidden) { custUI(); statsUI() }
   if ($('bCSave')) { buildLoadouts(); updateSaveBtn() }
+  menuLoadoutUI();
   qbSync();
 }
+/* the loadout picker on the main menu: the person standing there is shown in each saved loadout */
+function menuLoadoutUI() {
+  const bar = $('mloPick'); if (!bar || typeof myLoadouts != 'function') return;
+  const L = myLoadouts(), l = L.find(x => x.id == ME.cur) || L[0];
+  if (!l) { bar.hidden = true; return }
+  bar.hidden = false;
+  const n = $('mloName'); if (n.textContent != l.name) n.textContent = l.name;
+  $('mloPrev').disabled = $('mloNext').disabled = L.length < 2;
+  bar.setAttribute('aria-label', 'Loadout to show: ' + l.name);
+}
+function menuLoadoutGo(d) {
+  const L = myLoadouts(); if (L.length < 2) return;
+  let i = L.findIndex(x => x.id == ME.cur); if (i < 0) i = 0;
+  const n = L[(i + d + L.length) % L.length];
+  if (loadoutUse(n.id)) { menuSync(); if (typeof toast == 'function') toast('Loadout: ' + n.name); }
+}
+if ($('mloPrev')) $('mloPrev').onclick = () => menuLoadoutGo(-1);
+if ($('mloNext')) $('mloNext').onclick = () => menuLoadoutGo(1);
 
 /* ---------- changing the look ---------- */
 /* the look in the picture and in the numbers: your person as they start a night; while you are looking at the guns or at
@@ -373,7 +392,7 @@ function custUndo() {
   showAp();
   $('bUndo').disabled = !CUST.undo.length; custUI(); statsUI();
 }
-const tabKeys = t => t == 'name' ? ['name'] : t == 'points' ? FEATK : fieldsOf(t).flatMap(f => f.also ? [f.k, f.also[0]] : [f.k]);
+const tabKeys = t => t == 'name' ? ['name'] : t == 'points' ? FEATK : fieldsOf(t).flatMap(f => [f.k, ...(f.also ? [f.also[0]] : []), ...((f.more || []).map(m => m[0]))]);
 /* Undo, Randomize and Reset live in a small menu behind the ⋮ button, and Randomize and Reset ask first */
 const bodyTab = () => CUST.tab == 'body';
 const tabName = () => (CTABS.find(t => t[0] == CUST.tab) || ['', '', 'look'])[2];
@@ -538,7 +557,8 @@ function gearField(f) {
   const r = el('div', 'cf kit gear'); r.dataset.k = f.k;
   const h = el('div', 'cfh'), when = el('span', 'cfw'); h.append(el('span', 'cfl', f.name)); if (f.when) h.append(when); r.append(h);
   const g = el('div', 'kitg'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', f.name);
-  const L = [...(f.list || f.opts.map((_, i) => i)).map(i => [f.k, i]), ...(f.also ? f.also[1].map(i => [f.also[0], i]) : [])];
+  const EX = [...(f.also ? [f.also] : []), ...(f.more || [])];
+  const L = [...(f.list || f.opts.map((_, i) => i)).map(i => [f.k, i]), ...EX.flatMap(([ek, ids]) => ids.map(i => [ek, i]))];
   const B = L.map(([k, i]) => {
     const n = APN[k][i], b = picBtn(k, i, n); b.setAttribute('role', 'radio');
     b.onclick = () => setAp(putOn(ME.ap, k, i), [k]);
@@ -549,9 +569,9 @@ function gearField(f) {
   UPD.push(() => {
     /* (nothing picked is the ordinary field's own None: the other field of the kind is empty then too) */
     for (const [b, k, i, n] of B) {
-      const on = ME.ap[k] == i && !(f.also && k == f.k && ME.ap[f.also[0]] > 0), x = on ? null : takesOff(ME.ap, k, i);
+      const on = ME.ap[k] == i && !(EX.some(([ek]) => ek == f.k) && ME.ap[f.k] > 0), x = on ? null : takesOff(ME.ap, k, i);
       b.setAttribute('aria-checked', on); picBar(b, x ? picKeyOf(x[0], x[1]) : '');
-      const t = x ? n + ' (takes off: ' + APN[x[0]][x[1]].toLowerCase() + ')' : n; if (b.title != t) { b.title = t; b.setAttribute('aria-label', t) }
+      const t = x ? n + ' \u2014 doesn\'t work with ' + APN[x[0]][x[1]].toLowerCase() : n; if (b.title != t) { b.title = t; b.setAttribute('aria-label', t) }
     }
     if (f.when) { const no = !visible(f); r.classList.toggle('off', no); r.inert = no; when.textContent = no ? OFF_WHY[f.k] || '' : '' }
   });

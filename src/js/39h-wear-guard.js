@@ -38,3 +38,5 @@ function soreStep(e, dt) {
 const soreK = e => e.sore ? 1 - SORE.slow * smooth(.1, 1, e.sore) : 1;
 /* landing on bare soles: a drop hurts a little more, stiff boots take a little of it (42b fallHurt) */
 const landK = e => e.mon || !e.ap ? 1 : 1.12 - .16 * wearOf(apOn(e)).feet;
+/* how easily they breathe while running: the gas mask lets more air in (39b breath), so they tire slower and get their wind back sooner */
+const breathOf = e => e.mon || !e.ap ? 1 : (wearOf(apOn(e)).breath || 1);

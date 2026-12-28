@@ -135,7 +135,7 @@ function heroStats(ap,kit=[]){
  /* clothes and shoes (39b-gear wearOf) */
  const W=wearOf(ap||AP0);
  const run0=5.5;out.speed=mk(DEF.speed,run0,run0*(1+f('sp')*FEAT_K.sp),x=>x*load*W.spd);
- const en0=100;out.stamina=mk(DEF.stamina,en0,en0*STA_PT[clamp(round(f('sta'))+2,0,5)],x=>x*staK);
+ const en0=100;out.stamina=mk(DEF.stamina,en0,en0*STA_PT[clamp(round(f('sta'))+2,0,5)],x=>x*staK*W.stam);
  out.health=mk(DEF.health,100,100*(1+f('tg')*FEAT_K.tg),x=>x);
  out.strength=mk(DEF.strength,100,100*(1+f('str')*FEAT_K.str),x=>x);
  out.sight=mk(DEF.sight,100,100*(1+f('ey')*FEAT_K.ey),x=>x*W.lens);

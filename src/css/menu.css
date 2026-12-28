@@ -232,3 +232,31 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 /* clothing cards (93-customize gearField): the name only */
 .gear .kitg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .kc.wc{grid-template-columns:1fr;min-height:46px}
+
+/* loadout picker on the main menu: view your person in each saved loadout */
+.mlo{display:flex;align-items:center;gap:6px;width:min(300px,80vw);pointer-events:auto;background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:4px;padding:3px 6px;animation:up .9s .26s var(--ease) both}
+.mlo[hidden]{display:none}
+.mlo .mloB{flex:none;width:36px;height:38px;border:0;background:none;color:var(--ink);font:400 26px/1 var(--serif);border-radius:3px}
+.mlo .mloB:hover:not(:disabled),.mlo .mloB:focus-visible{color:var(--em);background:rgba(255,248,235,.06)}
+.mlo .mloB:disabled{opacity:.25}
+.mloM{flex:1;min-width:0;text-align:center;line-height:1.15}
+.mloM small{display:block;color:var(--dim);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.mloM b{display:block;font:400 17px/1.25 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* profile loadout buttons */
+.pflo{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.pflo .pfloB{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.28);color:var(--ink);font:400 15px/1.2 var(--serif)}
+.pflo .pfloB[aria-pressed=true]{border-color:var(--em);color:#ffe3cc;background:rgba(232,105,43,.18)}
+/* sideways phones: the loadout picker stays compact so all of the main menu fits */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .mlo{padding:1px 4px;gap:4px}
+ .mlo .mloB{height:32px;width:32px;font-size:22px}
+ .mloM small{font-size:9px}
+ .mloM b{font-size:15px}
+}
+@media (max-height:400px) and (min-aspect-ratio:4/5){
+ #mHome{gap:3px}
+ .mstat{min-height:14px;font-size:12px}
+ .mstat:empty{display:none}
+ .mlo .mloB{height:29px}
+}

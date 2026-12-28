@@ -456,8 +456,8 @@ function nsHunMove(e, I, dt) {
   const aim = gun && (I.aim || I.hf && mgHeld(e) || e.aq > 0 || e.anim && e.anim.n == 'shot') && arms(e) > 0 && !e.act;
   const fwdM = !I.fp || (wx * sin(e.look) + wz * cos(e.look)) > .1;
   const map = mapUp(e), run = I.run && !map /* (36d: until the host has folded it) */ && want && fwdM && !crouch && !e.tired && !e.use && !aim && !prone && !(e.stum > .2) && !(e.bal > .35) && !(e.ank > 0) && !blowBack(e, wx, wz);
-  if (run) { e.en -= dt * (9 + (e.tool && TWO[e.tool.k] ? 2.5 : 0) + 9 * smooth(.15, .75, e.wr || 0)); if (e.en <= 0) { e.en = 0; e.tired = true } }
-  else e.en = min(enMax(e), e.en + dt * (e.seat ? 22 : want ? 6 : 11) * restOf(e));
+  if (run) { e.en -= dt * (9 + (e.tool && TWO[e.tool.k] ? 2.5 : 0) + 9 * smooth(.15, .75, e.wr || 0)) * breathOf(e); if (e.en <= 0) { e.en = 0; e.tired = true } }
+  else e.en = min(enMax(e), e.en + dt * (e.seat ? 22 : want ? 6 : 11) * restOf(e) / breathOf(e));
   if (e.en > 28) e.tired = false;
   let sp = run ? heroStatsOf(e).speed.total : (prone ? .8 : crouch ? 1.05 : aim ? 1.2 : e.tired ? 1.5 : 2.0) * paceOf(e);
   sp *= (e.getup > .35 ? 0 : e.getup > 0 ? .5 : 1) * (blowBack(e, wx, wz) ? .45 : 1) * (1 - .42 * clamp(1 - e.life / 65)) * (e.jp > 0 ? .6 : 1) * (e.ank > 0 && !prone ? .75 : 1) * wadeMul(e, run) * soreK(e); if (map) sp = min(sp, MAP_WALK);

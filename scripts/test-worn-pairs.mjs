@@ -55,7 +55,8 @@ for (const [hn, hd] of HD) for (const [what, o] of looks) {
 /* the rule itself, wherever a look comes from: nothing that cannot be worn together gets into the woods */
 for (let i = 0; i < 400; i++) {
   const r = J(`(()=>{const a=randAp(Math.random,1),w=wornAp(a),bad=NOT_WITH.some(r=>clash(r,w)),c=wornAp(cleanAp({...a,sg:2,hat:3})),d=wornAp(cleanAp({...a,sg:2,fg:1,hat:4,f:3}));return{bad,hat:c.hat,two:[d.sg,d.fg,d.f,d.hat].join()}})()`);
-  if (r.bad || r.hat || r.two != '2,1,0,0') { ok(false, 'a random look wears what cannot go together'); break }
+  /* whole-head masks (gas mask f3 here) now go on the head with hats, and goggles fit over them: helmet, goggles, gas mask, no hat */
+  if (r.bad || r.hat || r.two != '2,1,3,0') { ok(false, 'a random look wears what cannot go together: ' + JSON.stringify(r)); break }
 }
 ok(true, '');
 console.log(`  ${n} pairs measured; deepest: ${Object.entries(worst).map(([k, v]) => k + ' ' + v.toFixed(1) + ' mm').join(', ')}`);

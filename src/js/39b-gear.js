@@ -24,7 +24,7 @@ const WEAR = {
     {see: .5, heat: [.86, .78, .8], spd: .93, noise: .07, claw: .05, cover: 2},
     {see: .74, heat: [1, .7, .84], spd: .99, noise: .03, claw: .06, cover: 1},
     {see: 1, col: 1, heat: [1, .9, .95], spd: 1, noise: .08, claw: .03, cover: 1},
-    {see: .97, col: 1, heat: [1, .55, .72], spd: .965, claw: .12, cover: 1},
+    {see: .97, col: 1, heat: [1, .55, .72], spd: .965, noise: -.02, claw: .12, cover: 1},/* wool is a quiet cloth */
     {see: .9, heat: [.78, .26, .56], spd: .955, noise: .22, claw: .03, cover: 1},
     {see: 1.45, heat: [1, .97, 1], claw: .04, cover: 1},
     /* Giant coat: the warmest thing to wear, and it traps a little of your heat in (never as well as the thermal cloak) */
@@ -47,7 +47,7 @@ const WEAR = {
     {},
     {heat: .88, hide: .5},
     {heat: .85, hide: .8, see: 1.06, head: .22, claw: .02},/* Hockey mask: a shell over the face, a little more protection */
-    {heat: .7, hide: .8, head: .05},
+    {heat: .7, hide: .8, head: .05, stam: 1.1, breath: .85},/* Gas mask: clean air through its filter, a little more wind */
     {heat: .6, hide: .9},
     {},
     {lens: .93},
@@ -99,6 +99,8 @@ function wearOf(a) {
     spd: (L.spd || 1) * (S.spd || 1), foot: S.foot || 1, noise: (L.noise || 0) + (S.noise || 0),
     head: (H.head || 0) + (F.head || 0), lens: F.lens || 1,
     claw: [L, H, F, S, V].reduce((s, x) => s + (x.claw || 0), 0), feet: S.feet || 0, hand: V.hand || 1,
+    /* the gas mask: a little more wind (stamina) and slower to tire while running (breath < 1, see breathOf) */
+    stam: F.stam || 1, breath: F.breath || 1,
   };
   if (WEARC.size > 300) WEARC.clear();
   WEARC.set(k, w); return w;

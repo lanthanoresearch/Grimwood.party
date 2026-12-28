@@ -13,7 +13,7 @@ const clean = a => J(`cleanAp(${JSON.stringify(a)})`), worn = (a, o = {}) => J(`
 
 /* ---- 1. looks from before ---- */
 /* what the game before made of a look on an ordinary night (39e-wear-rules as it was, every power item allowed) */
-const OLD = `(L=>{const P={sg:['hat',null],fg:['f',null],op:['ol',[0,2,6]],hp:['st',[0,5,6,7]],bp:['so',[0,2]]},N=[['sg',a=>a.sg==2,'hat'],['sg',a=>a.sg==2,'f',[9]],['fg',a=>a.fg>0,'f'],['fg',a=>a.fg>0,'hat',[2,4,6,7]]];
+const OLD = `(L=>{const P={sg:['hat',null],fg:['f',null],op:['ol',[0,2,6]],hp:['st',[0,5,6,7]],bp:['so',[0,2]]},N=[['sg',a=>a.sg==2,'hat'],['sg',a=>a.sg==2,'f',[9]],['f',a=>[2,3,4,9].includes(a.f),'hat'],['fg',a=>a.fg>0,'f',[1,5,6,7,8]],['fg',a=>a.fg>0,'hat',[2,4,6,7]]];
  return L.map(x=>{const o={hat:0,sg:0,f:0,fg:0,ol:0,op:0,st:0,hp:0,so:0,bp:0,...x};
   if(o.sg==1||o.sg==3){if(!o.fg)o.fg=o.sg==1?1:2;o.sg=0}
   for(const f in P){const [k,as]=P[f];if(!as)continue;const i=as.indexOf(o[k]);if(i>0){if(!o[f])o[f]=i;o[k]=0}}
@@ -33,7 +33,7 @@ const N = clean({}); ok(N.hp == 1 && N.pg == 0 && N.st == 0 && !N.bo && !N.so, '
 ok(!['op', 'bp'].some(k => k in N), 'no second list is kept for the coat or the belt');
 { const bad = J(`(()=>{const B=[];for(let i=0;i<4000;i++){const a=randAp(random,i&1),b=JSON.stringify(a);
    if(!(a.hp==1||a.hp==2))B.push('no gun');if(JSON.stringify(cleanAp(JSON.parse(b)))!=b)B.push(['changes when cleaned again',b,cleanAp(JSON.parse(b))]);
-   if(a.sg&&a.hat||a.fg&&a.f)B.push(['two of a kind',b]);
+   if(a.sg&&a.hat||a.fg&&a.f&&![2,3,4,9].includes(a.f))B.push(['two of a kind',b]);
    for(const o of [{},{kit:1},{kit:5},{hunt:1}]){const w=wornAp(a,o),z=wornAp(cleanAp(JSON.parse(JSON.stringify(w))),o);if(JSON.stringify(z)!=JSON.stringify(w))B.push(['a worn look sent and worn again',o,w,z])}
    for(const [k,v] of Object.entries(a))if(APN[k]&&!APN[k][v])B.push([k,v])}return B.slice(0,3)})()`);
   ok(!bad.length, '4000 people at random: always a gun, one of a kind, the same after saving and sending, also as worn', bad) }
@@ -45,8 +45,8 @@ ok(!['op', 'bp'].some(k => k in N), 'no second list is kept for the coat or the 
   const bad = J(`(()=>{const B=[];for(let i=0;i<2000;i++){const a=randAp(random,1),w=JSON.parse(JSON.stringify(outAp(a)));if(JSON.stringify(cleanAp(w))!=JSON.stringify(a))B.push([a,w]);if(JSON.stringify(outAp(w))!=JSON.stringify(w))B.push('sent twice');
    if((w.hp>0)!=(a.pg>0)||w.hp&&w.hp!=a.hp)B.push(['old page',a.hp,a.pg,w.hp]);const {pg,bo,gn,...o}=w,c=cleanAp(o);if(c.pg!=a.pg||a.pg&&c.hp!=a.hp||c.st!=a.st)B.push(['back from an old page',a,c])}return B.slice(0,3)})()`);
   ok(!bad.length, 'saved, sent, and through an older page and back: the same thing in their hands', bad) }
-{ const r = J(`(()=>{const B=[],pick=(a,k,i)=>cleanAp(putOn(a,k,i));let a=cleanAp({hat:2});a=pick(a,'sg',2);B.push([a.sg,a.hat]);a=pick(a,'hat',4);B.push([a.sg,a.hat]);a=pick(a,'fg',1);B.push([a.hat,a.fg]);a=pick(a,'hat',6);B.push([a.hat,a.fg]);a=pick(a,'fg',2);a=pick(a,'f',3);B.push([a.f,a.fg]);a=pick(a,'sg',2);a=pick(a,'f',9);B.push([a.f,a.sg]);a=pick(a,'hat',1);a=pick(a,'fg',1);B.push([a.hat,a.fg]);return B})()`);
-  ok(JSON.stringify(r) == '[[2,0],[0,4],[0,1],[6,0],[3,0],[9,0],[1,1]]', 'picking one puts away the others of its kind, and what cannot be worn with it', r); }
+{ const r = J(`(()=>{const B=[],pick=(a,k,i)=>cleanAp(putOn(a,k,i));let a=cleanAp({hat:2});a=pick(a,'sg',2);B.push([a.sg,a.hat]);a=pick(a,'hat',4);B.push([a.sg,a.hat]);a=pick(a,'fg',1);B.push([a.hat,a.fg]);a=pick(a,'hat',6);B.push([a.hat,a.fg]);a=pick(a,'fg',2);a=pick(a,'f',3);B.push([a.f,a.fg]);a=pick(a,'sg',2);a=pick(a,'f',9);B.push([a.f,a.sg,a.fg]);a=pick(a,'hat',1);a=pick(a,'fg',1);B.push([a.hat,a.fg,a.f]);return B})()`);
+  ok(JSON.stringify(r) == '[[2,0],[0,4],[0,1],[6,0],[3,2],[9,0,2],[1,1,0]]', 'picking one puts away the others of its kind, and what cannot be worn with it (goggles still fit over a whole-head mask)', r); }
 
 /* ---- 2. what they start with ---- */
 /* one main thing at the most: [light, thing in the hands], the belt, the head */
@@ -101,7 +101,7 @@ const night = (mode, o) => { g.ev(`SET.mode='${mode}';SET.max=12;SET.fill=true;S
 
 /* ---- 7. the screen ---- */
 { const T = J('CTABS.map(t=>t[0])'); ok(T[0] == 'name' && T.indexOf('points') == 2 && !T.includes('over') && T.length <= 12, 'Name is first and Points is an early page; Top and Over it are one', T); ok(J(`tabKeys('points')`).join() == J('FEATK').join() && !J(`tabKeys('body')`).some(k => J('FEATK').includes(k)), 'the points are on it, and only there');
-  const F = J(`lookFields().filter(f=>f.type=='gear'||f.type=='pref').map(f=>[f.k,f.group,[...(f.list||f.opts.map((_,i)=>i)).map(i=>f.k+i),...(f.also?f.also[1].map(i=>f.also[0]+i):[])]])`), of = t => F.filter(f => f[1] == t).map(f => f[0]).join();
+  const F = J(`lookFields().filter(f=>f.type=='gear'||f.type=='pref').map(f=>[f.k,f.group,[...(f.list||f.opts.map((_,i)=>i)).map(i=>f.k+i),...(f.also?f.also[1].map(i=>f.also[0]+i):[]),...((f.more||[]).flatMap(([k,a])=>a.map(i=>k+i)))]])`), of = t => F.filter(f => f[1] == t).map(f => f[0]).join();
   ok(of('top') == 'top,ol' && of('head') == 'hat' && of('mask') == 'f,sc' && of('held') == 'pg,hp,st' && of('belt') == 'so,bo', 'one list per kind; two picks in the hands and which you prefer; two lists on the belt', F.map(f => f.slice(0, 2)));
   const all = new Set(F.flatMap(f => f[2])), need = J(`[...APN.hat.map((_,i)=>'hat'+i),'sg2',...APN.f.map((_,i)=>'f'+i),'fg1','fg2',...APN.ol.map((_,i)=>'ol'+i),...APN.top.map((_,i)=>'top'+i),...APN.st.map((_,i)=>'st'+i).filter((_,i)=>i<5||i>7),'hp1','hp2',...APN.so.map((_,i)=>'so'+i),...APN.bo.map((_,i)=>'bo'+i),...APN.gl.map((_,i)=>'gl'+i),...APN.sh.map((_,i)=>'sh'+i)]`).filter(k => !all.has(k));
   ok(!need.length && !all.has('hp0'), 'everything there was to pick can still be picked, and there is no "no gun"', need) }

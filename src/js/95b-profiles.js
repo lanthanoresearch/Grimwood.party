@@ -282,6 +282,19 @@ function profDraw() {
   if (st) info.append(sec('Nights in the woods'), statTiles(st));
   /* achievements */
   if (p.ach) info.append(...achBlock(p.ach, mine));
+  /* your loadouts: look at your person in each one (choosing one makes it the one you play) */
+  if (mine && typeof myLoadouts == 'function') {
+    const LL = myLoadouts();
+    info.append(sec('Loadouts'));
+    const lb = el('div', 'pflo'); lb.setAttribute('role', 'group'); lb.setAttribute('aria-label', 'Your loadouts');
+    for (const l of LL) {
+      const b = el('button', 'sm pfloB', l.name); b.type = 'button'; b.dataset.k = 'lo-' + l.id;
+      b.setAttribute('aria-pressed', l.id == ME.cur ? 'true' : 'false');
+      b.onclick = () => { if (l.id == ME.cur) return; if (loadoutUse(l.id)) { if (typeof menuSync == 'function') menuSync(); PROF.stageKey = ''; profDraw() } };
+      lb.append(b);
+    }
+    info.append(lb);
+  }
   /* the build */
   if (ap) info.append(sec('Build'), buildBlock(ap));
   /* the optional details (theirs: only what they show; yours: with the switches) */

@@ -31,6 +31,25 @@ const r = J(`(() => {
   o.statName = STAT_DEF.find(d => d.k == 'noise').name;
   o.words = [70, 95, 120].map(v => noiseWord(v));
   o.guard = { mask: heroStats(wornAp(cleanAp({...AP0, f: 2})), []).by.guard.total, bandana: heroStats(wornAp(cleanAp({...AP0, f: 1})), []).by.guard.total };
+  /* head gear grouping and compatibility */
+  const HF = lookFields().find(f => f.k == 'hat'), FF = lookFields().find(f => f.k == 'f');
+  o.headExtra = (HF.more || []).flatMap(([k, a]) => a.map(i => k + i));
+  o.maskList = (FF.list || []);
+  o.headTab = tabKeys('head');
+  o.beanieThenBalaclava = cleanAp(putOn(cleanAp({...AP0, hat: 1}), 'f', 4));
+  o.balaclavaThenBeanie = cleanAp(putOn(cleanAp({...AP0, f: 4}), 'hat', 1));
+  o.offForHat = takesOff(cleanAp({...AP0, f: 4}), 'hat', 1);
+  o.sackHelmet = cleanAp(putOn(cleanAp({...AP0, f: 9}), 'sg', 2));
+  o.gogMask = cleanAp({...AP0, f: 3, fg: 1});
+  o.gogBandana = null; o.gogBandana = cleanAp(putOn(cleanAp({...AP0, fg: 1}), 'f', 1));
+  /* gas mask: more wind and slower to tire */
+  const gas = heroStats(wornAp(cleanAp({...AP0, f: 3})), []).by, bare = heroStats(wornAp(cleanAp(AP0)), []).by;
+  o.stam = { gas: gas.stamina.total, bare: bare.stamina.total, breath: wearOf(cleanAp({...AP0, f: 3})).breath, bareBreath: wearOf(cleanAp(AP0)).breath };
+  o.gasCard = card('f', 3, 'head').stats;
+  o.gasHead = thingShown(wornAp(cleanAp({...AP0, f: 3})), 'head', null).n;
+  o.balaclavaHead = thingShown(wornAp(cleanAp({...AP0, f: 4})), 'head', null).n;
+  /* giant coat renders with the other long coats */
+  o.giantWear = wearOf(cleanAp({...AP0, ol: 8}));
   return o;
 })()`);
 
@@ -55,5 +74,14 @@ const sn = r.shoeNoise, minShoe = Math.min(...sn);
 ok(sn[3] === minShoe && sn[3] < sn[0] && sn[3] < sn[1] && sn[3] < sn[2], 'barefoot is the quietest of all footwear (' + sn.map(v => v.toFixed(1)).join(' / ') + ')');
 ok(r.kitNoise.heavy > r.kitNoise.bat && r.kitNoise.bat > r.kitNoise.none, 'a heavier load is louder (' + JSON.stringify(r.kitNoise) + ')');
 ok(r.guard.mask > 10, 'hockey mask protection is stronger than before (12%+)');
+ok(r.headExtra.join() === 'f2,f3,f4,f9' && !r.maskList.some(i => [2,3,4,9].includes(i)), 'hockey mask, gas mask, balaclava and sack are in the Head tab, not the Mask tab');
+ok(r.headTab.includes('f') && r.headTab.includes('hat'), 'the Head tab edits the whole-head masks too');
+ok(!r.beanieThenBalaclava.hat && r.beanieThenBalaclava.f === 4 && r.balaclavaThenBeanie.hat === 1 && !r.balaclavaThenBeanie.f, 'a beanie and a balaclava/sack/hockey/gas mask never go together');
+ok(r.offForHat && r.offForHat[0] === 'f' && r.offForHat[1] === 4, 'picking a beanie over a balaclava says which thing it does not work with');
+ok(r.sackHelmet.f === 0 && r.sackHelmet.sg === 2, 'the sack still does not go under a helmet');
+ok(r.gogMask.f === 3 && r.gogMask.fg === 1 && r.gogBandana.f === 1 && r.gogBandana.fg === 0, 'goggles sit over a whole-head mask, and still clash with a bandana');
+ok(r.stam.gas > r.stam.bare + 5 && r.stam.breath < r.stam.bareBreath, 'the gas mask gives more stamina and slower breathing (' + r.stam.gas.toFixed(0) + ' vs ' + r.stam.bare.toFixed(0) + ')');
+ok(r.gasCard.some(s => s.l === 'Stamina') && r.gasHead === 'Gas mask' && r.balaclavaHead === 'Balaclava', 'the gas mask card shows its stamina and the head tab shows the mask on the card');
+ok(r.giantWear && r.giantWear.stam === 1 && r.giantWear.breath === 1, 'the giant coat has its own coat stats');
 await g.close(); if (g.errs && g.errs.length) { console.log('errors:', g.errs.slice(0, 3)); fails++ }
 console.log(fails ? `${fails} failed` : 'item detail ok'); process.exit(fails ? 1 : 0);

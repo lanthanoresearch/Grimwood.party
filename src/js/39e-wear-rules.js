@@ -14,7 +14,8 @@
 /* the head gear that is a thing of its own (CARRY names), by field and choice */
 const GEAR_ON = {sg: [null, null, 'helm', null], fg: [null, 'nvg', 'thg']};
 /* fields that are one kind: picking from one puts the other away */
-const KIND_OF = {hat: ['hat', 'sg'], sg: ['hat', 'sg'], f: ['f', 'fg'], fg: ['f', 'fg']};
+/* (f and fg are separate: the whole-head masks leave the eyes free for goggles; the NOT_WITH rules below keep the eye and lower-face pieces apart) */
+const KIND_OF = {hat: ['hat', 'sg'], sg: ['hat', 'sg'], f: ['f'], fg: ['fg']};
 /* opt.kit: 0 anything they picked, 1 no guns, 5 nothing. Games set up before had other power items as well: 4 (guns, not
    the others) is anything, 2 and 3 (neither) are no guns */
 const START_ANY = 0, START_NOGUN = 1, START_NONE = 5, START_TORCH = 6, START_FLASH = 7, START_FLARE = 8;
@@ -26,12 +27,21 @@ const startRule = o => { const k = (o && o.kit) | 0; return k == 5 ? START_NONE 
    face at a time; goggles and a hat or a helmet go together, but for a brim. Everything else goes together:
    scripts/test-worn-pairs.mjs measures every pair of head things on several heads */
 const gogOnAp = a => a.fg > 0;
+/* the face things that cover the whole head: hockey mask, gas mask, balaclava, sack. They are picked on the Head tab with
+   the hats and the helmet (93-customize), and a hat cannot go on with any of them. The eye and lower-face things stay on
+   the Mask tab and work over them; goggles sit up on top too. */
+const HEAD_F = [2, 3, 4, 9];
 const NOT_WITH = [
   {by: 'sg', on: a => a.sg == 2, off: 'hat', why: 'Not under a helmet'},
   /* the sack's knot stands up through any helmet */
   {by: 'sg', on: a => a.sg == 2, off: 'f', of: [9], why: 'Not under a helmet'},
-  /* one thing on the face; a brim is in the way of the goggles' hinge */
-  {by: 'fg', on: gogOnAp, off: 'f', why: 'Not with goggles'},
+  /* a whole-head mask or a hat, never both (a beanie under a balaclava only hid the face). A mask chosen before wins
+     when an old look is cleaned, so a whole-head outfit keeps its face covering and loses the hat */
+  {by: 'f', on: a => HEAD_F.includes(a.f | 0), off: 'hat', why: 'Not with a face mask'},
+  {by: 'hat', on: a => a.hat > 0, off: 'f', of: HEAD_F, why: 'Not with headwear'},
+  /* one face thing at a time among the eye and lower-face pieces; the whole-head ones leave the eyes free for goggles */
+  {by: 'fg', on: gogOnAp, off: 'f', of: [1, 5, 6, 7, 8], why: 'Not with goggles'},
+  {by: 'f', on: a => [1, 5, 6, 7, 8].includes(a.f | 0), off: 'fg', why: 'Not with that on the face'},
   {by: 'fg', on: gogOnAp, off: 'hat', of: [2, 4, 6, 7], why: 'Not with goggles'},
 ];
 const clash = (r, a) => a[r.off] > 0 && (!r.of || r.of.includes(a[r.off])) && r.on(a);

@@ -676,13 +676,15 @@ function* outfitGen(A, fine) {
     yield* bodyLayer(o, F, tris, i => cov(i) ? .005 : crown(i) ? .014 : 0, {mat: 17, smooth: 4, rim: .3});
     yield* ghillieStrips(o, F, tris, i => cov(i) || crown(i), fine ? 1500 : 420, 9137,
       !A.sc ? null : p => { const a = atan2(p[0], p[2]); return p[1] > 1.41 && p[1] < 1.64 && hypot(p[0], p[2]) < .23 || p[1] > 1.06 && p[1] < 1.5 && (abs(a - .46) < .33 || abs(a + PI - .46) < .33) });
-  } else if (ol == 3 || ol == 4 || ol == 5) {/* hunting jacket, rain shell, wool coat: sleeves, the body hanging off the envelope, down over the seat */
-    const t = ol == 5 ? .015 : ol == 3 ? .012 : .013, mat = ol == 3 ? 18 : ol == 4 ? 16 : 19, cut = ol == 5 ? .9 : .925;
+  } else if (ol == 3 || ol == 4 || ol == 5 || ol == 8) {/* hunting jacket, rain shell, wool coat, giant coat: sleeves, the body hanging off the envelope, down over the seat */
+    /* the giant coat is the same cut as a wool coat, only warmer and a little fuller: it follows the body envelope like
+       the others, so it fits the person instead of ballooning out as one oversized shell */
+    const big = ol == 8, t = ol == 5 ? .015 : big ? .019 : ol == 3 ? .012 : .013, mat = ol == 3 ? 18 : ol == 4 ? 16 : 19, cut = ol == 5 ? .9 : big ? .885 : .925;
     yield* bodyLayer(o, F, tris, i => (jac(i) && y(i) > cut - .01 || seat(cut)(i)) && F.hand[i] < .6 && F.head[i] < .5 ? t + .003 * F.arm[i] : 0,
-      {mat, smooth: ol == 5 ? 8 : 6, fold: ol == 4 ? .004 : .0025, rim: .25, vr: cuff, env: ER, envK: coatK,
-        hem: {test: bottom(cut + .06), y: cut, len: ol == 5 ? .27 : ol == 3 ? .075 : .065, flare: ol == 5 ? .1 : .04, rows: ol == 5 ? 6 : 2, loose: ol == 5 ? .3 : .08, ease: t + .002}});
+      {mat, smooth: ol == 5 ? 8 : big ? 8 : 6, fold: ol == 4 ? .004 : big ? .003 : .0025, rim: .25, vr: cuff, env: ER, envK: coatK,
+        hem: {test: bottom(cut + .06), y: cut, len: ol == 5 ? .27 : big ? .31 : ol == 3 ? .075 : .065, flare: ol == 5 ? .1 : big ? .075 : .04, rows: ol == 5 ? 6 : big ? 6 : 2, loose: ol == 5 ? .3 : big ? .22 : .08, ease: t + .002}});
     yield;
-    if (!A.sc) col(mat, ol == 5 ? .036 : .024, ol == 5 ? .045 : .02, t + .003, ol == 5 ? .008 : .006);
+    if (!A.sc) col(mat, ol == 5 ? .036 : big ? .032 : .024, ol == 5 ? .045 : big ? .038 : .02, t + .003, ol == 5 ? .008 : big ? .007 : .006);
     if (ol == 4 && !A.sc) neckBand(o, F, {E: ER, yAt: a => min(topC(a), 1.5) - .005, hh: .03, th: .014, off: t + .012, mat: 16, from: PI - .85, to: PI + .85, puff: a => .18 * sin(a * 5), seg: 32});
   } else if (ol == 6) {/* thermal cloak: a cape over the shoulders and arms, open down the front, long at the back */
     const T = yield* tentMesh(o, F, {mat: 21, NA: fine ? 72 : 36, NR: fine ? 40 : 18, top: neckTop(yield* envDown(F), .085), neck: .085, hem: a => .60 + .2 * (1 + cos(a)) / 2,
@@ -740,7 +742,7 @@ function outfitPut(C, k, m) {
 /* builds asked-for outfits for up to ms milliseconds a frame (from kitPump): coarse ones first, then fine ones; with
    nothing asked for, it builds the others ahead in spare time (so a change of clothes or someone joining finds theirs
    ready): every layer with and without the scarf, a slice at a time */
-const OUT_ALL = [0, 1, 2, 3, 4, 5, 6, 7].flatMap(ol => [0, 1].flatMap(sc => ol == 2 ? [{ol, sc, hat: 0}, {ol, sc, hat: 1}] : ol || sc ? [{ol, sc, hat: 1}] : []));
+const OUT_ALL = [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap(ol => [0, 1].flatMap(sc => ol == 2 ? [{ol, sc, hat: 0}, {ol, sc, hat: 1}] : ol || sc ? [{ol, sc, hat: 1}] : []));
 function outfitPump(ms) {
   if (!HUM || !HUM.cpu) return;
   const t0 = performance.now(); OUTF.dl = t0 + ms;

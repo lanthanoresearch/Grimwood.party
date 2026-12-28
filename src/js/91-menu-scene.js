@@ -216,7 +216,7 @@ function menuCam(dt) {
   if (!MENU.drag) MENU.spin = damp(MENU.spin, MENU.spinT, 2.5, dt);
   IN.spin = MENU.spin;
   const idle = MENU.mode == 'cust' ? .025 : .05;
-  c.yaw = menuYaw0 + MENU.spin + sin(T0 * .3) * idle; c.tt = MENU.spin;   // (turned round, not turning: 11-rig)
+  c.yaw = menuYaw0 + MENU.spin + sin(T0 * .3) * idle; c.tt = 0;   // (a real turn: the feet step round, 11-rig)
   const lookCam = MENU.mode == 'cust' && MENU.view == 'face';
   c.look = c.yaw + (lookCam ? -MENU.spin * .55 : .25 * sin(T0 * .23)); c.pitch = .03 * sin(T0 * .4) + (MENU.view == 'feet' ? -.25 : 0);
   /* camera on its own orbit around the person */

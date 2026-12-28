@@ -8,7 +8,7 @@
    null, ic: its line picture} */
 function thingShown(A, tab, last) {
   /* (a gun is its own pick on the held tab: the card must show the gun, not whatever is in the other hand) */
-  const pickf = {head: A.sg ? 'sg' : 'hat', mask: last == 'sc' || last == 'bc' && A.sc ? 'sc' : A.fg ? 'fg' : !A.f && A.sc && last != 'f' ? 'sc' : 'f', top: last == 'ol' || last == 'oc' || !last && A.ol ? 'ol' : 'top', legs: 'pc', feet: 'sh', hands: 'gl', belt: last == 'bo' || !last && !A.so && A.bo ? 'bo' : 'so', held: last == 'hp' ? 'hp' : 'st'}[tab] || 'st';
+  const pickf = {head: A.sg ? 'sg' : [2, 3, 4, 9].includes(A.f | 0) ? 'f' : 'hat', mask: last == 'sc' || last == 'bc' && A.sc ? 'sc' : A.fg ? 'fg' : !A.f && A.sc && last != 'f' ? 'sc' : 'f', top: last == 'ol' || last == 'oc' || !last && A.ol ? 'ol' : 'top', legs: 'pc', feet: 'sh', hands: 'gl', belt: last == 'bo' || !last && !A.so && A.bo ? 'bo' : 'so', held: last == 'hp' ? 'hp' : 'st'}[tab] || 'st';
   const i = A[pickf] | 0, F = lookFields().find(f => f.k == pickf), T = {f: pickf, i, ic: TAB_IC[tab] || TAB_IC.held, m: null};
   T.n = ((APN[pickf] || [])[i] || '').replace(/ \(empty\)$/, '');
   if (pickf == 'hp') {
@@ -48,6 +48,8 @@ function thingStats(T) {
     else if (abs(w) >= .05) put('Warmth', (w > 0 ? '+' : '−') + _tn1(abs(w)) + ' min', w > 0 ? 1 : -1);
     const n = b.noise.total - a.noise.total;
     if (abs(n) >= .05) put('Walking noise', (n < 0 ? '−' : '+') + _tn1(abs(n)) + '%', n < 0 ? 1 : -1);
+    const en = b.stamina.total - a.stamina.total;
+    if (abs(en) >= .5) put('Stamina', (en > 0 ? '+' : '−') + round(abs(en)) + '%', en > 0 ? 1 : -1);
     const sp = b.speed.total - a.speed.total;
     if (abs(sp) >= .02) put('Speed', (sp > 0 ? '+' : '−') + _tn1(abs(sp)) + ' m/s', sp > 0 ? 1 : -1);
     const se = b.seen.total - a.seen.total;

@@ -78,9 +78,10 @@ const hf = J(`(()=>{const h=G.me,o={},w=()=>{const a=apOn(h);return [!!h.helm,h.
   const old=cleanAp({...AP0,sg:3,hat:1}),old1=cleanAp({...AP0,sg:1});o.old=[old.sg,old.fg,old1.sg,old1.fg].join();
   h.ap=cleanAp({...AP0});giveStartKit(h,{});return o})()`);
 console.log('  helmet, goggles, hat, face:', JSON.stringify(hf));
-check(hf.both == 'true,thg,0,0' && hf.ids, 'a helmet and heat goggles go together: no hat under the one, no mask under the other');
-check(hf.gog == 'false,nvg,1,0', 'goggles go with a beanie, and take the mask off');
-check(hf.plain == 'false,,4,2' && hf.found == 'false,thg,0,0' && hf.lost == 'false,,4,2', 'goggles found in the woods go on instead of the mask and the wide brim, which come back when they are gone');
+/* whole-head masks now sit on the Head tab with hats and work with goggles; a hat gives way to the mask */
+check(hf.both == 'true,thg,0,3' && hf.ids, 'a helmet, heat goggles and the gas mask go together; no hat under them');
+check(hf.gog == 'false,nvg,0,3', 'goggles go with a whole-head mask, and the hat gives way to the mask');
+check(hf.plain == 'false,,0,2' && hf.found == 'false,thg,0,2' && hf.lost == 'false,,0,2', 'goggles found in the woods go on over the hockey mask, which stays when they are gone');
 check(hf.old == '0,2,0,1', 'a saved person who had goggles on the head has them on the face now');
 /* saves from before: one list for everything */
 const old = J(`[5,6,7].map(st=>cleanAp({...AP0,st})).concat([2,6].map(ol=>cleanAp({...AP0,ol})),[cleanAp({...AP0,so:2})]).map(a=>[a.st,a.hp,a.pg,a.ol,a.so,a.bo].join())`);

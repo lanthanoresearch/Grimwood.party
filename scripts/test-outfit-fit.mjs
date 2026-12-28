@@ -34,8 +34,8 @@ const only = arg('only').split(',').filter(Boolean), bodyOnly = arg('body').spli
 /* the short round: [look, body] pairs, and the poses that asked the most of the clothes */
 const spread = process.argv.some(a => /^spread(=|$)/.test(a)), shift = +arg('spread') || 0;
 const short = !process.argv.includes('full') && !process.argv.includes('seat') && !spread && !only.length && !bodyOnly.length && !poseOnly.length;
-const SHORT = {man: ['poncho+scarf', 'hat5'], woman: ['shell+scarf', 'coat'], heavyman: ['plain', 'cloak', 'face9'], heavywoman: ['coat+scarf', 'ghillie-hood'], tallheavyman: ['poncho', 'vest', 'hood+gasmask'], shortheavywoman: ['hunting', 'scarf', 'face3'],
-  thinman: ['coat', 'hat2'], thinwoman: ['plain', 'cloak', 'hood+mask'], tallthinwoman: ['poncho', 'vest+scarf'], shortthinman: ['hunting+scarf', 'face2']};
+const SHORT = {man: ['poncho+scarf', 'hat5'], woman: ['shell+scarf', 'coat'], heavyman: ['plain', 'cloak', 'face9', 'giant'], heavywoman: ['coat+scarf', 'ghillie-hood', 'balaclava+goggles'], tallheavyman: ['poncho', 'vest', 'gasmask+goggles'], shortheavywoman: ['hunting', 'scarf', 'face3'],
+  thinman: ['coat', 'hat2'], thinwoman: ['plain', 'cloak', 'sack+giant'], tallthinwoman: ['poncho', 'vest+scarf'], shortthinman: ['hunting+scarf', 'face2']};
 /* seat: only the measuring of the hips, every garment on every body in every pose of SEAT (a few minutes) */
 const seatOnly = process.argv.includes('seat');
 if (short) poseOnly.push(...SHORT_POSES);
@@ -232,14 +232,15 @@ function surf(i, n = 0) {
   return fB + n > 0 ? 3 : fJ + n * .5 > 0 ? 1 : fP > 0 ? 2 : y < HU.NECK - .02 && y > .5 && x < .38 ? 8 : 0;
 }
 
-const OL = ['', 'poncho', 'ghillie', 'hunting', 'shell', 'coat', 'cloak', 'vest'], looks = [];
-for (let ol = 1; ol <= 7; ol++) looks.push([OL[ol], {ol, sc: 0, hat: 1}], [OL[ol] + '+scarf', {ol, sc: 1, hat: 0, beard: 2}]);
+const OL = ['', 'poncho', 'ghillie', 'hunting', 'shell', 'coat', 'cloak', 'vest', 'giant'], looks = [];
+for (let ol = 1; ol <= 8; ol++) looks.push([OL[ol], {ol, sc: 0, hat: 1}], [OL[ol] + '+scarf', {ol, sc: 1, hat: 0, beard: 2}]);
 looks.push(['ghillie-hood', {ol: 2, hat: 0}], ['scarf', {sc: 1}]);
 /* hats, hoods and masks (over a coat's collar where they reach it) */
 for (let f = 2; f <= 9; f++) looks.push(['face' + f, {f, hat: 0, ol: f % 2 ? 5 : 0}]);
 looks.push(['plain', {}]);
 for (let hat = 1; hat <= 8; hat++) looks.push(['hat' + hat, {hat, f: 0, hair: 3, ol: hat == 3 ? 3 : 0}]);
-looks.push(['hood+mask', {hat: 3, f: 2, ol: 4, sc: 1}], ['hood+gasmask', {hat: 3, f: 3, ol: 1}], ['sack+hat', {hat: 4, f: 9, ol: 6, sc: 1}]);
+/* whole-head masks now take the place of hats; goggles sit over them */
+looks.push(['balaclava+goggles', {f: 4, fg: 1, ol: 4, sc: 1}], ['gasmask+goggles', {f: 3, fg: 1, ol: 1}], ['sack+giant', {f: 9, ol: 8, sc: 0}]);
 
 if (part != '2') {
   const bodies = BODIES;
