@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="ee73d61be3c5">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="33587ba0bcff">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -725,19 +725,13 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 :root.tx2 .sside{width:min(380px,30vw)}
 /* --card: the height of the thing's card; the lines of your stats share what is left */
 .sside{--card:124px}
-.sside .spanel,:root.tx2 .sside .spanel{position:static;transform:none;width:auto;animation:none;--room:calc(100dvh - 86px - var(--card) - var(--st) - var(--sb) - 48px)}
+.sside .spanel,:root.tx2 .sside .spanel{position:static;transform:none;width:auto;animation:none;--room:calc(100dvh - 86px - var(--card) - var(--st) - var(--sb))}
 .st{font-size:min(var(--sf),calc(var(--rh)*.66),var(--fit,99px))}
 .tcard{pointer-events:auto;height:var(--card);display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:0 14px;padding:0 16px;border-radius:10px;background:linear-gradient(180deg,rgba(26,17,11,.92),rgba(12,11,9,.9));border:1px solid rgba(232,105,43,.36);box-shadow:0 20px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px);overflow:hidden}
 .tinfo h3{flex:none}.tcard h3{margin:0;height:2.3em;display:flex;align-items:center;/* (room for two lines: a longer name moves nothing) */font:400 19px/1.15 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink);min-width:0;overflow:hidden}
 .tinfo{min-width:0;height:100%;box-sizing:border-box;padding-top:8px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;overflow:hidden}
 .tstats{display:flex;flex-wrap:wrap;gap:0 8px;max-height:5.4em;overflow:hidden;font:400 12px/1.3 var(--sans);color:var(--dim)}
 .tstats[hidden]{display:none}.tstats span{white-space:nowrap}.tstats b{font-weight:600;color:rgba(236,229,214,.85);margin-right:3px}.tstats .g{color:var(--good)}.tstats .b{color:#ee7a63}
-/* walking noise: its own clear category under the stats */
-#noiseBox{margin:8px -6px 0;padding:6px 6px 0;height:46px;box-sizing:border-box;overflow:hidden;border-top:1px solid rgba(236,229,214,.12);display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.25;color:var(--dim)}
-#noiseBox b{white-space:nowrap;font-size:9px;letter-spacing:.1em}
-#noiseBox span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#noiseBox b{font:600 9px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--em)}
-#noiseBox[data-word=Quiet] span{color:var(--good)}#noiseBox[data-word=Loud] span{color:#ee7a63}
 .tpic{display:grid;place-items:center;width:88px;height:66px}.tpic canvas{width:100%;height:100%;object-fit:contain}.tpic svg{width:54px;height:54px;fill:none;stroke:var(--dim);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- phones ---------- */
@@ -761,11 +755,10 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .kc,.kc.wc{min-height:42px;padding:5px 9px}.kc b{font-size:15px}.kc svg{width:21px;height:21px}
  .kc:not(.wc){grid-template-columns:auto 1fr;gap:6px;padding:5px 5px 5px 7px}.gear .kitg{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
  .sside,:root.tx2 .sside{--card:112px;top:calc(8px + var(--st));transform:none;right:calc(8px + var(--sr));width:min(300px,38vw);gap:6px;animation:fade .5s both}
- .sside .spanel,:root.tx2 .sside .spanel{--room:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb) - 34px);width:auto}
+ .sside .spanel,:root.tx2 .sside .spanel{--room:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb));width:auto}
  .st{font-size:min(var(--sf),calc(var(--rh)*.78),var(--fit,99px))}
  .tcard{grid-template-columns:50px minmax(0,1fr);gap:0 8px;padding:0 8px;border-radius:8px}.tcard h3{font-size:13.5px;line-height:1.1;height:2.2em}
  .tinfo{gap:1px;padding-top:6px}.tstats{font-size:10px;line-height:1.2;gap:0 6px;max-height:6.2em}
- #noiseBox{margin-top:5px;padding-top:4px;height:31px;font-size:10.5px;gap:1px}#noiseBox b{font-size:8px;letter-spacing:.06em}
  .tpic{width:50px;height:38px}.tpic svg{width:32px;height:32px}
 }
 @media(max-aspect-ratio:4/5){
@@ -789,7 +782,7 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .sside .tcard{--card:auto;position:absolute;left:calc(8px + var(--sl));bottom:calc(var(--cp) + 6px);width:min(240px,66vw);height:120px;grid-template-columns:minmax(0,1fr);grid-template-rows:42px minmax(0,1fr);align-items:start;gap:3px;padding:7px 9px;border-radius:9px;animation:fade .5s both}
  .tcard h3{font-size:15.5px;line-height:1.05;height:2.1em;display:flex;align-items:center}.tpic{width:100%;height:42px}.tpic canvas{height:42px}.tpic svg{width:40px;height:40px}
  .tinfo{padding-top:6px}
- .tstats{font-size:10.5px;line-height:1.2;gap:0 6px;max-height:6em;overflow:hidden}#noiseBox{display:none}
+ .tstats{font-size:10.5px;line-height:1.2;gap:0 6px;max-height:6em;overflow:hidden}
  .st{font-size:min(var(--sf),calc(var(--rh)*.76),var(--fit,99px))}
  /* the first page fits as it opens: Quick build and all three sliders */
  @media(max-height:880px){.chead{padding-top:3px;padding-bottom:2px}.ctabs{padding-bottom:3px}.ctabs button{min-height:38px;gap:1px}}
@@ -867,7 +860,6 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .st{min-height:16px;padding:0 2px 1px;column-gap:2px;font-size:11px;margin:0 -4px}
  .tcard{grid-template-columns:40px minmax(0,1fr);padding:0 6px}
  .tpic{width:40px;height:30px}.tstats{font-size:9.5px}
- #noiseBox{margin-top:4px;padding-top:3px;height:29px;font-size:10px}
  .loList{padding:5px 8px}.loCard{padding:6px}.loIcos .loIc{width:26px;height:26px}
 }
 /* upright phone: the sheet is lower and the stats stay a readable size with more room for the person */
@@ -888,8 +880,6 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .cpanel{height:var(--cp)}
  .spanel{--rmax:16px}
 }
-/* the noise line wraps inside its box instead of running past it */
-#noiseBox span{white-space:normal;overflow-wrap:anywhere;line-height:1.18;max-height:2.4em}
 /* loadout name: typing does nothing until Set name; icons show only while a new name is entered */
 .loForm{display:flex;align-items:center;gap:6px}
 .loForm .loNameIn{flex:1;min-width:0}
@@ -3242,7 +3232,6 @@ body:has(#pause:not([hidden])) #nah{display:none}
   <aside class="spanel" id="spanel" aria-label="Your stats">
    <h3>You</h3>
    <div id="stats"></div>
-   <div id="noiseBox" aria-label="Walking noise"><b>Walking noise · lower is quieter</b><span id="noiseDesc"></span></div>
    <p class="said" id="sSay" aria-live="polite"></p>
   </aside>
   <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><div class="tinfo"><h3 id="thN"></h3><div class="tstats" id="thS"></div></div></section>
@@ -38264,13 +38253,6 @@ function statShown(s, v) {
 const statNum = (s, x) => { const t = x.toFixed(s.unit == 'm' && abs(x) >= 10 ? 0 : s.fmt); return s.unit == 'm/s' ? t : t.replace(/\.0$/, '') };
 /* a word for how quiet your walk is: the same number the woods use, lower is quieter (39-stats noise) */
 const noiseWord = v => v <= 88 ? 'Quiet' : v > 108 ? 'Loud' : 'Steady';
-function noiseUI(ap) {
-  const box = $('noiseBox'); if (!box) return;
-  const A = wornAp(ap || lookAp()), s = heroStats(A, []).by.noise, feet = APN.sh[A.sh | 0] || 'shoes';
-  const b = bodyOf(A).b, build = b > .15 ? 'heavy build' : b < -.15 ? 'light build' : 'average build';
-  const w = noiseWord(s.total); box.dataset.word = w;
-  $('noiseDesc').textContent = w + ' · ' + feet + ' · ' + build;
-}
 /* now: what is shown; base: the average person the marks count from; from: before the change being made (said aloud);
    held: a finger on a slider */
 const STP = {now: null, base: null, from: null, held: false, settle: 0, tidy: 0, rows: null};
@@ -38333,7 +38315,7 @@ function statsUI() {
     if (dv) { o.part.style.left = 100 * min(a, b) + '%'; o.part.style.width = 100 * abs(a - b) + '%'; o.part.classList.toggle('gone', b < a) }
   }
   if (changed) statsLater();
-  noiseUI(); statsFit(); thingUI();
+  statsFit(); thingUI();
 }
 /* the letters are as large as the lines are tall and the longest line is wide: its name, the biggest mark there can be and
    its number, side by side, at any text size and on any screen. So a mark never touches a name */
@@ -38887,7 +38869,7 @@ function qbFirstOff() { QB.first = false; const b = QB.btn; if (b && b.classList
    and lie side by side in one small file, so a page of them is there at once and costs a frame nothing. What is worn is
    shown on a grey figure, so that only the thing itself stands out.
    THPIC: what is in the file, in order, row by row. */
-const THPIC = {v: '60c636', w: 144, h: 108, cols: 8, of: [
+const THPIC = {v: '437c35', w: 144, h: 108, cols: 8, of: [
   'hat0', 'hat1', 'hat2', 'hat3', 'hat4', 'hat5', 'hat6', 'hat7', 'hat8', 'helm',
   'f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'nvg', 'thg', 'sc0', 'sc1',
   'top0', 'top1', 'top2', 'top3', 'ol0', 'ol1', 'ol2', 'ol3', 'ol4', 'ol5', 'ol6', 'ol7',

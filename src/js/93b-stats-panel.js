@@ -37,13 +37,6 @@ function statShown(s, v) {
 const statNum = (s, x) => { const t = x.toFixed(s.unit == 'm' && abs(x) >= 10 ? 0 : s.fmt); return s.unit == 'm/s' ? t : t.replace(/\.0$/, '') };
 /* a word for how quiet your walk is: the same number the woods use, lower is quieter (39-stats noise) */
 const noiseWord = v => v <= 88 ? 'Quiet' : v > 108 ? 'Loud' : 'Steady';
-function noiseUI(ap) {
-  const box = $('noiseBox'); if (!box) return;
-  const A = wornAp(ap || lookAp()), s = heroStats(A, []).by.noise, feet = APN.sh[A.sh | 0] || 'shoes';
-  const b = bodyOf(A).b, build = b > .15 ? 'heavy build' : b < -.15 ? 'light build' : 'average build';
-  const w = noiseWord(s.total); box.dataset.word = w;
-  $('noiseDesc').textContent = w + ' · ' + feet + ' · ' + build;
-}
 /* now: what is shown; base: the average person the marks count from; from: before the change being made (said aloud);
    held: a finger on a slider */
 const STP = {now: null, base: null, from: null, held: false, settle: 0, tidy: 0, rows: null};
@@ -106,7 +99,7 @@ function statsUI() {
     if (dv) { o.part.style.left = 100 * min(a, b) + '%'; o.part.style.width = 100 * abs(a - b) + '%'; o.part.classList.toggle('gone', b < a) }
   }
   if (changed) statsLater();
-  noiseUI(); statsFit(); thingUI();
+  statsFit(); thingUI();
 }
 /* the letters are as large as the lines are tall and the longest line is wide: its name, the biggest mark there can be and
    its number, side by side, at any text size and on any screen. So a mark never touches a name */

@@ -11,7 +11,7 @@ ok(!/id="pst"/.test(html) && !/id="php"|id="pnp"|id="plh"/.test(html), 'no playe
 const hudRefs = readdirSync('src/js').filter(f => f.endsWith('.js')).filter(f => /['"]#?pst['"]|\$\('pst'\)|pstS/.test(readFileSync('src/js/' + f, 'utf8')));
 ok(!hudRefs.length, 'no player HUD code left' + (hudRefs.length ? ': ' + hudRefs.join(', ') : ''));
 ok(/"#pst/.test(readFileSync('src/css/main.css', 'utf8')) === false, 'no player HUD styles left');
-ok(/id="noiseBox"/.test(html) && /id="thS"/.test(html), 'the stats panel has a walking-noise category and the thing card has a stats box');
+ok(!/id="noiseBox"/.test(html) && /id="stats"/.test(html) && /id="thS"/.test(html), 'the stats panel keeps only its walking-noise row (no extra section) and the thing card has a stats box');
 
 const r = J(`(() => {
   const o = {};
