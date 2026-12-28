@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="92aa9ef913e0">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="bbef8ed8dd07">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -421,7 +421,7 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 
 /* ===== owner fixes: the loadout switch sits under your person on the main menu ===== */
 @media (min-aspect-ratio:4/5){
- #mloPick{position:absolute;left:calc(50% + 2vw);right:4vw;bottom:calc(24px + var(--sb));width:min(320px,42vw);margin:0 auto;z-index:2;background:rgba(7,9,8,.7);border-color:rgba(236,229,214,.18);backdrop-filter:blur(5px);box-shadow:0 8px 26px rgba(0,0,0,.45)}
+ #mloPick{position:absolute;left:calc(68% - min(160px,21vw));right:auto;bottom:calc(14px + var(--sb));width:min(320px,42vw);margin:0;z-index:2;background:rgba(7,9,8,.7);border-color:rgba(236,229,214,.18);backdrop-filter:blur(5px);box-shadow:0 8px 26px rgba(0,0,0,.45)}
 }
 @media (max-aspect-ratio:4/5){
  #mHome{grid-template-rows:auto auto 1fr auto auto auto auto}
@@ -435,10 +435,10 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 
 /* owner fixes: clear of the What's New tile, and a soft transition on the loadout arrows */
 @media (min-aspect-ratio:4/5){
- #mloPick{bottom:calc(116px + var(--sb))}
+ #mloPick{bottom:calc(14px + var(--sb))}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- #mloPick{bottom:calc(94px + var(--sb));left:calc(50% + 1vw);right:2vw;width:min(300px,40vw)}
+ #mloPick{bottom:calc(10px + var(--sb));left:calc(68% - min(150px,20vw));right:auto;width:min(300px,40vw)}
 }
 /* ===== Quick build (93d-quick-build.js): the button at the top of Body, its small first-time note, and the pop-up =====
    The pop-up lies over the panel of sliders and nothing else (--qx --qy --qw --qh: where that panel is, --qd how wide the pop-up may be, set by qbPlace),
@@ -823,7 +823,7 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 }
 /* (a narrow one: still four in a row; the narrowest has three, so no word is cut) */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:661px) and (max-width:760px){.gear .kitg{--pw:48px}.gear .kc.pk b.lg{font-size:11px;letter-spacing:-.04em}}
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:10.5px;letter-spacing:-.03em;white-space:normal;line-height:1.08;overflow:visible;text-overflow:clip}.gear .cfh{gap:4px;align-items:flex-start}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:8.6px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gear .cfh{gap:4px}}
 @media(max-aspect-ratio:4/5){
  .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.bar{width:24px}
  .gear.cf{gap:5px;padding:6px 0}
@@ -921,6 +921,15 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .sside .tcard{width:min(240px,66vw);height:106px;grid-template-columns:32px minmax(0,1fr);padding:5px 8px;gap:0 7px}
  .sside .tcard .tstats{font-size:9.5px;line-height:1.18;max-height:none;gap:0 6px}
 }
+/* owner fix: a long colour name never wraps the item header, so pressing an item does not move the list */
+.kit .cfh{flex-wrap:nowrap}
+.kit .cfh .cfv,.kit .cfh .cfw,.kit .cfh .cfl{white-space:nowrap}
+.kit .cfh{height:20px;min-height:20px;max-height:20px}
+/* all non-slider field headers keep one line, so a long colour name never changes the list height */
+.cf:not(.sl) .cfh{height:20px;min-height:20px;max-height:20px;flex-wrap:nowrap;align-items:center;gap:8px}
+.cf:not(.sl) .cfh .cfl,.cf:not(.sl) .cfh .cfv,.cf:not(.sl) .cfh .cfw{white-space:nowrap}
+.cf:not(.sl) .cfh .cfv{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cf:not(.sl) .cfh .cfl{flex:none}
 /* ===== Settings =====
    A slim category rail on the left and one list of option rows beside it. Every option is a row of the same height:
    its name on the left, its control on the right, a hairline under it. What the option you touch or focus does shows
@@ -2881,6 +2890,14 @@ html.calm .phpop{animation:none}
  .nwd{flex-direction:row;align-items:center;gap:10px;padding-top:0}
  .nwb h3{font-size:var(--fs-l)}
  .nwb li{font-size:var(--fs-s)}
+}
+
+/* owner fix: the What's New tile sits at the empty bottom-left so the loadout switcher can stay under the person */
+@media (min-aspect-ratio:4/5){
+ .mnews{left:calc(20px + var(--sl));right:auto;bottom:calc(14px + var(--sb))}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .mnews{left:calc(10px + var(--sl));bottom:calc(8px + var(--sb));max-width:36vw}
 }
 /* Who hosts a game (95d-hosts): "Hosted by Dov [Friend]" under a game's name in the Open games list and the
    join-with-code preview. One line that never runs out of its box. */
