@@ -213,7 +213,7 @@ function loPopBuild() {
       if (msg) { err.textContent = msg; err.hidden = false; nm.focus(); return }
       l.name = clean;
       if (pendIc && pendIc != (l.ic || '')) l.ic = pendIc;
-      buildLoadouts(); updateSaveBtn();
+      loNameChanged(l); buildLoadouts(); updateSaveBtn();
       toast('Loadout name set to ' + clean + '. Press Save to keep it.');
     };
     nm.oninput = () => { err.hidden = true; showIcons() };

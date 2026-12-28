@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="353850c91741">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="59b68b2283df">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -418,6 +418,28 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .mstat:empty{display:none}
  .mlo .mloB{height:29px}
 }
+
+/* ===== owner fixes: the loadout switch sits under your person on the main menu ===== */
+@media (min-aspect-ratio:4/5){
+ #mloPick{position:absolute;left:calc(50% + 2vw);right:4vw;bottom:calc(24px + var(--sb));width:min(320px,42vw);margin:0 auto;z-index:2;background:rgba(7,9,8,.7);border-color:rgba(236,229,214,.18);backdrop-filter:blur(5px);box-shadow:0 8px 26px rgba(0,0,0,.45)}
+}
+@media (max-aspect-ratio:4/5){
+ #mHome{grid-template-rows:auto auto 1fr auto auto auto auto}
+ #mloPick{position:relative;left:auto;right:auto;bottom:auto;width:100%;z-index:auto;margin-top:auto;background:rgba(7,9,8,.62)}
+ .mnav{margin-top:7px}
+}
+/* spotlight on the arrows when they change the look */
+.mlo .mloB:active{transform:scale(.92)}
+.mloM b{transition:opacity .18s ease,transform .18s ease}
+.mloM.bump b{opacity:.25;transform:translateY(2px)}
+
+/* owner fixes: clear of the What's New tile, and a soft transition on the loadout arrows */
+@media (min-aspect-ratio:4/5){
+ #mloPick{bottom:calc(116px + var(--sb))}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #mloPick{bottom:calc(94px + var(--sb));left:calc(50% + 1vw);right:2vw;width:min(300px,40vw)}
+}
 /* ===== Quick build (93d-quick-build.js): the button at the top of Body, its small first-time note, and the pop-up =====
    The pop-up lies over the panel of sliders and nothing else (--qx --qy --qw --qh: where that panel is, --qd how wide the pop-up may be, set by qbPlace),
    so the person and their stats stay in the clear at every size. It keeps one size whatever screen of it is showing. */
@@ -821,6 +843,84 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .ctabs .ctglabel:not(:first-child){padding-top:0}
  .ctabs button{min-height:33px;gap:1px;font-size:8.5px;line-height:1.02}
  .ctabs svg{width:14px;height:14px}
+}
+
+/* ===== owner fixes: more room for the person, readable stats, loadout popup in the side section ===== */
+/* desktop: the side panels are a little narrower, so the person has the middle of the screen */
+@media (min-width:900px) and (min-height:501px){
+ .cpanel{width:clamp(360px,32vw,440px);--fadeL:calc(116px + var(--sl))}
+ .ctabs{width:116px}
+ .sside,:root.tx2 .sside{width:min(300px,25vw)}
+ .sside{--card:112px}
+ .tcard{grid-template-columns:76px minmax(0,1fr);padding:0 12px}
+ .tpic{width:76px;height:58px}
+}
+/* sideways phone: the panel, the stats and the card share the width without crowding the person */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .cpanel{width:min(320px,38vw);--fadeL:calc(82px + var(--sl))}
+ .ctabs{width:82px}
+ .sside,:root.tx2 .sside{--card:92px;width:min(292px,35vw);gap:5px}
+ .sside .spanel,:root.tx2 .sside .spanel{--room:calc(100dvh - 42px - var(--card) - var(--st) - var(--sb) - 22px);padding:7px 8px 5px}
+ #stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:auto;column-gap:7px;row-gap:1px;align-content:start;max-height:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+ #stats::-webkit-scrollbar{display:none}
+ .st{min-height:17px;padding:0 3px 1px;font-size:12px;column-gap:4px}
+ .tcard{grid-template-columns:40px minmax(0,1fr);padding:0 6px}
+ .tpic{width:40px;height:30px}.tstats{font-size:9.5px}
+ #noiseBox{margin-top:4px;padding-top:3px;height:29px;font-size:10px}
+ .loList{padding:5px 8px}.loCard{padding:6px}.loIcos .loIc{width:26px;height:26px}
+}
+/* upright phone: the sheet is lower and the stats stay a readable size with more room for the person */
+@media (max-aspect-ratio:4/5){
+ .cpanel,.sside{--cp:42dvh}
+ .cpanel{height:var(--cp)}
+ .chead{padding-bottom:5px}
+ .ctabs button{min-height:38px}
+ .sside .tcard{width:min(214px,62vw);height:98px;grid-template-columns:34px minmax(0,1fr);padding:5px 7px}
+ .tpic{height:28px}.tpic canvas{height:28px}.tpic svg{width:24px;height:24px}
+ .spanel,:root.tx2 .spanel{--rmax:17px;--sf:12.5px}
+ .spanel{padding:5px 6px}
+ .st{font-size:min(var(--sf),calc(var(--rh)*.74),var(--fit,99px))}
+ .loIcos .loIc{width:28px;height:28px}
+}
+@media (max-height:700px) and (max-aspect-ratio:4/5){
+ .cpanel,.sside{--cp:max(44dvh,306px)}
+ .cpanel{height:var(--cp)}
+ .spanel{--rmax:16px}
+}
+/* the noise line wraps inside its box instead of running past it */
+#noiseBox span{white-space:normal;overflow-wrap:anywhere;line-height:1.18;max-height:2.4em}
+/* loadout name: typing does nothing until Set name; icons show only while a new name is entered */
+.loForm{display:flex;align-items:center;gap:6px}
+.loForm .loNameIn{flex:1;min-width:0}
+.loSet{flex:none;min-height:38px;padding:0 11px;font-size:13px}
+.loErr{margin:0;font-size:12px;line-height:1.25;color:#ffb4a2}
+.loErr[hidden]{display:none}
+.loIcos{display:none}
+.loCard.ren .loIcos{display:flex}
+
+/* owner fixes: stats never overlap their own numbers; compact rows drop the change marker that took width */
+.st{overflow:hidden}
+.st .stn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-aspect-ratio:4/5){
+ .st .std{display:none}
+ .st{grid-template-columns:minmax(0,1fr) auto!important}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .st{font-size:12.5px}
+}
+@media (max-aspect-ratio:4/5){
+ .cpanel,.sside{--cp:39dvh}
+ .cpanel{height:var(--cp)}
+ .spanel,:root.tx2 .spanel{--rmax:18px;--sf:13px}
+ .st{font-size:min(var(--sf),calc(var(--rh)*.78),var(--fit,99px))}
+ .sside .tcard{left:auto;right:8px;bottom:calc(var(--cp) + 6px);width:min(186px,52vw);height:84px;grid-template-columns:30px minmax(0,1fr);padding:4px 7px}
+ .tcard h3{font-size:13px;height:2em}
+ .tstats{font-size:9.5px}
+}
+/* small upright phones: keep enough room in the editor and still leave space for the person */
+@media (max-height:700px) and (max-aspect-ratio:4/5){
+ .cpanel,.sside{--cp:max(44dvh,306px)}
+ .cpanel{height:var(--cp)}
 }
 /* ===== Settings =====
    A slim category rail on the left and one list of option rows beside it. Every option is a row of the same height:
@@ -1532,6 +1632,12 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  #lobby.inlobby #sideBt #bLobbySet>span{font-size:13px!important;line-height:1}
  #lobby.inlobby #sideBt #bLobbySet>span::before{content:none}
 }
+
+/* owner fix: the countdown sits clear of the lobby header and text, as a tidy bar at the foot */
+#cd{top:auto;bottom:calc(12px + var(--sb));max-width:calc(100vw - 16px)}
+#cd .cdbox{max-width:min(94vw,560px);overflow:hidden}
+#cdMsg{max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:700px){#cd{top:auto;bottom:calc(10px + var(--sb))}#cdMsg{display:none}#cd .cdbox{max-width:calc(100vw - 16px)}}
 /* ===== Choices as buttons with pictures (docs/work/setup-tiles.md; owner messages 142 to 145) =====
    For any screen. A row of choices is a .tl with a button[data-v] for each; the chosen one has aria-pressed=true.
      .tl.sym   a symbol over one or two words            .tl.pic   a small drawn scene with its name under it
@@ -1853,6 +1959,36 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  .lopop,.lopop[data-size=md]{width:94vw}.loHead{padding-left:12px}.loSizes button{min-width:30px;padding:0 6px}
 }
 @media (prefers-reduced-motion:reduce){.lopopw{animation:none}}
+
+/* owner fix: the loadouts window stays in the side section (the person and stats stay in sight) */
+@media (min-width:900px) and (min-height:501px){
+ .lopopw{place-items:center start;justify-items:start;padding-left:calc(12px + var(--sl));background:rgba(3,5,4,.34)}
+ .lopop,.lopop[data-size=md]{width:min(430px,34vw);max-height:calc(100dvh - 24px - var(--st) - var(--sb))}
+ .lopop[data-size=sm]{width:min(340px,30vw);max-height:min(56dvh,440px)}
+ .lopop[data-size=lg]{width:min(500px,39vw);max-height:calc(100dvh - 20px - var(--st) - var(--sb))}
+}
+/* the popup stays in the side section without blurring the person or the stats */
+@media (min-width:900px) and (min-height:501px){
+ .lopopw{background:rgba(3,5,4,.14)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .lopop{pointer-events:auto}
+}
+/* a loadout's icon choices are shown only while a new name is being entered */
+.loIcos{display:none}
+.loCard.ren .loIcos{display:flex}
+
+/* owner fix: on phones too, the loadouts window stays over the side/bottom panel instead of covering the person */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .lopopw{place-items:center start;justify-items:start;padding:6px calc(8px + var(--sr)) 6px calc(8px + var(--sl));background:rgba(3,5,4,.14)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .lopop,.lopop[data-size=md]{width:min(370px,50vw);max-height:calc(100dvh - 12px - var(--st) - var(--sb))}
+ .lopop[data-size=sm]{width:min(330px,46vw)}
+ .lopop[data-size=lg]{width:min(430px,56vw)}
+}
+@media (max-aspect-ratio:4/5){
+ .lopopw{place-items:end center;justify-items:center;padding:8px calc(8px + var(--sr)) calc(10px + var(--sb)) calc(8px + var(--sl));background:rgba(3,5,4,.18)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .lopop,.lopop[data-size=md]{width:min(94vw,430px);max-height:min(64dvh,560px)}
+ .lopop[data-size=sm]{width:min(92vw,340px);max-height:min(46dvh,400px)}
+ .lopop[data-size=lg]{width:min(96vw,560px);max-height:min(74dvh,680px)}
+}
 /* ===== Your own amounts (94i-own-amounts.js): the line under the row, and the pop-up ===== */
 .mixr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:4px 4px 4px 12px;border:1px solid rgba(232,105,43,.32);border-radius:8px;background:rgba(232,105,43,.07);font-size:14px;line-height:1.25}
 .mixr[hidden]{display:none}
@@ -3024,6 +3160,11 @@ body:has(#pause:not([hidden])) #nah{display:none}
 @media (max-height:500px),(max-width:500px){#atp{font-size:13px;gap:4px}#atc{font-size:13px}}
 /* a word about them that is no key (52v: they are disconnected) */
 #atp p.nt{justify-self:center;padding:3px 12px;font-size:.92em;color:rgba(242,237,226,.8)}
+/* owner fixes: a clean key badge at rest; the hold ring only draws while it is really held (no stray circle) */
+#atp b>svg{opacity:0;transition:opacity .12s}
+#atp b>svg.go{opacity:1}
+#atp p{padding:3px 12px 3px 3px}
+#atp p.tp{padding:7px 14px}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="load"><h1 class="logo">Grimwood<em>Party</em></h1><p class="byline">A game by LanTHANZero</p><div id="bar"><i></i></div><p class="dim" id="lt">Loading</p><button id="ldR" class="big" hidden>Reload</button></div>
@@ -3034,6 +3175,12 @@ body:has(#pause:not([hidden])) #nah{display:none}
   <h1 class="logo">Grimwood<em>Party</em></h1>
   <p class="tagline">One of you is the thing in the trees.</p>
   <p class="byline">A game by <button class="lz" data-lz>LanTHANZero</button></p>
+  <!-- your saved loadouts: switch them under your person, which turns to show each one -->
+  <div class="mlo" id="mloPick" role="group" aria-label="Loadout to show">
+   <button type="button" class="mloB" id="mloPrev" aria-label="Previous loadout">&#8249;</button>
+   <span class="mloM"><small>Loadout</small><b id="mloName">Loadout 1</b></span>
+   <button type="button" class="mloB" id="mloNext" aria-label="Next loadout">&#8250;</button>
+  </div>
   <nav class="mnav" aria-label="Main menu">
    <button class="big" id="bPlay">Play</button>
    <div class="mrow">
@@ -3045,11 +3192,6 @@ body:has(#pause:not([hidden])) #nah{display:none}
    <!-- achievements: its own page (96c-ach-page) -->
    <button class="sm ico achbtn" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achN"></small><i class="badge" id="achBadge" hidden></i></button>
   </nav>
-  <div class="mlo" id="mloPick" role="group" aria-label="Loadout to show">
-   <button type="button" class="mloB" id="mloPrev" aria-label="Previous loadout">&#8249;</button>
-   <span class="mloM"><small>Loadout</small><b id="mloName">Loadout 1</b></span>
-   <button type="button" class="mloB" id="mloNext" aria-label="Next loadout">&#8250;</button>
-  </div>
   <p class="mstat dim" id="mNet" role="status"></p>
   <!-- what's new: the latest update, opens its page (96e-news-page) -->
   <button class="mnews" id="bNews"><span class="mnk"><i class="mndot" id="newsDot" hidden></i>What's new</span><b id="newsHd"></b><small id="newsDt"></small></button>
@@ -13916,7 +14058,7 @@ const BDF=`in vec2 v;out vec4 o;uniform sampler2D uC;uniform vec2 uPx;uniform fl
 const QUAL={low:{tex:512,ms:0,sh:1024,tsh:1024,l0:18,l1:46,R:256,ug:38,far:1,ao:.6,nl:6,res:.0225,sc:.75,tgrid:32},med:{tex:512,ms:2,sh:1536,tsh:1024,l0:28,l1:72,R:256,ug:38,far:1,ao:.75,nl:7,res:.018,sc:.85,tgrid:64},high:{tex:1024,ms:4,sh:2048,tsh:2048,l0:46,l1:110,R:256,ug:38,far:1,ao:.8,nl:8,res:.0155,sc:1,tgrid:64}};
 let Q=QUAL.high,PR={},MS={},RTs=null,IMP=null,SH={},canvas,hdrOK=true,dynScale=1,FARM=null,FART=null;
 const env={dk:0,dawn:0,sunD:[-1,.05,0],moonD:norm([.52,.62,.42]),sunR:.034,fd:.004,ex:1};
-const CAMN=.07,CAMF=2600;
+const CAMN=.03,CAMF=2600;
 function initGL(c){canvas=c;gl=c.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:!!window.__T});if(!gl)return false;const a=gl.getExtension('EXT_color_buffer_float'),b=gl.getExtension('EXT_color_buffer_half_float');hdrOK=!!(a||b);gl.getExtension('OES_texture_float_linear');ANI=gl.getExtension('EXT_texture_filter_anisotropic');emptyVAO=gl.createVertexArray();return hdrOK}
 async function buildAssets(tick){
  gearFetch();await bakeTextures(Q.tex,tick);await tick('Compiling light and fog',0);
@@ -20871,7 +21013,7 @@ function toHip(e, t) { delete t.o; if (t.k == 'flash') t.lit = 0; hipOf(e).push(
    goes on the back, or it falls */
 function settle(e) {
   const w = e.wt, t = e.tool;
-  if (t && !e.fh && TWO[t.k] && arms(e) < 2) { if (e.back) dropItem(e, 'tool'); else { e.tool = null; e.back = t } }
+  if (t && TWO[t.k] && arms(e) < 2) { if (e.back) dropItem(e, 'tool'); else { e.tool = null; e.back = t } }
   if (w && !e.tool && arms(e)) {
     if (TWO[w.k] && arms(e) < 2) { e.wt = null; if (!e.back) e.back = w; else { e.tool = w; dropItem(e, 'tool') } }
     else if (!e.lt || !TWO[w.k] && arms(e) > 1) { e.wt = null; e.tool = w }
@@ -21017,7 +21159,7 @@ function slotsStep(e) {
   if (e.ai) slotAI(e);
   if (e.old) { e.old = 0; slotsOld(e) }
   if (e.slQ) { if (e.state != 'ok' || G.t - e.slQ.t > .8) e.slQ = null; else if (slotsFree(e)) { const q = e.slQ.c; e.slQ = null; slotStart(e, q) } }
-  if ((e.wt && !e.tool || !e.fh && e.tool && TWO[e.tool.k] && arms(e) < 2) && !e.act && !e.use && !e.anim && (e.state == 'ok' || e.state == 'crawl')) settle(e);
+  if ((e.wt && !e.tool || e.tool && TWO[e.tool.k] && arms(e) < 2) && !e.act && !e.use && !e.anim && (e.state == 'ok' || e.state == 'crawl')) settle(e);
 }
 /* a night or a page from before the belt: a decoy, a tourniquet in the hands (and a flare gun without its loop) */
 function slotsOld(e) {
@@ -32478,9 +32620,9 @@ function readInput(e){const k=IN.d,I={...IN.e};IN.e={};let f=(k.fwd?1:0)-(k.back
  return I}
 /* one Use button: it does whatever the thing in your hands is for */
 const monNear=e=>monsters().some(m=>alive(m)&&dist(m.pos,e.pos)<9);
-function useKind(e){/* the creature clubs with whatever it holds; it throws with Aim */if(e.mon)return e.tool?'hit':'claw';if(e.fh)return e.fh.k=='flare'?(e.fh.lit?'throw':'light'):'gun';const t=e.tool;if(t){if(t.ammo>0)return'gun';if(t.k=='rock')return'throw';if(t.k=='tq')return'aid';return'hit'}if(e.lt&&e.lt.k=='flash'&&!monNear(e))return'bulb';return'hit'}
+function useKind(e){/* the creature clubs with whatever it holds; it throws with Aim */if(e.mon)return e.tool?'hit':'claw';if(e.fh)return e.fh.k=='flare'?(e.fh.lit?'throw':'light'):'gun';const t=e.tool;if(t){if(t.ammo>0)return'gun';if(t.k=='map')return'map';if(t.k=='rock')return'throw';if(t.k=='tq')return'aid';return'hit'}if(e.lt&&e.lt.k=='flash'&&!monNear(e))return'bulb';return'hit'}
 /* job: one of Use's jobs from a control of its own; without it, every job that is still Use's (80b-jobs) */
-function useDown(job){const e=G.me;if(!e||!playing()||paused)return;if(!alive(e)){if(!job&&(e.out||(e.deadT||0)>1.2))specGo(1);return}const K=useKind(e),J=useJob(e,K);if(job?job!=J:!jobHere(J)){if(/held|pinned/.test(e.state))IN.e.atk=1/* any button fights back */;return}IN.ut=performance.now();IN.uk=K;IN.uh=0;if(e.mon)IN.d.atkh=1;if(K=='claw'||K=='light'||e.tool&&K=='hit')IN.e.atk=1;else if(K=='gun'&&!e.fh/* the flare gun is in the hand, whatever hangs at the belt */&&GUNS[e.tool.k].auto)IN.d.auto=1;else if(K=='gun'){if(IN.touchUse)IN.rmb=1;else IN.e.atk=1}else if(K=='aid'){(IN.jd=IN.d.act&&IN.jd||new Set).add('help');IN.d.act=1;IN.an=1;IN.aid=1}}
+function useDown(job){const e=G.me;if(!e||!playing()||paused)return;if(!alive(e)){if(!job&&(e.out||(e.deadT||0)>1.2))specGo(1);return}const K=useKind(e),J=useJob(e,K);if(job?job!=J:!jobHere(J)){if(/held|pinned/.test(e.state))IN.e.atk=1/* any button fights back */;return}IN.ut=performance.now();IN.uk=K;IN.uh=0;if(e.mon)IN.d.atkh=1;if(K=='claw'||K=='light'||K=='map'||e.tool&&K=='hit')IN.e.atk=1;else if(K=='gun'&&!e.fh/* the flare gun is in the hand, whatever hangs at the belt */&&GUNS[e.tool.k].auto)IN.d.auto=1;else if(K=='gun'){if(IN.touchUse)IN.rmb=1;else IN.e.atk=1}else if(K=='aid'){(IN.jd=IN.d.act&&IN.jd||new Set).add('help');IN.d.act=1;IN.an=1;IN.aid=1}}
 function useUp(){const e=G.me,K=IN.uk;IN.d.atkh=0;if(IN.d.auto){IN.d.auto=0;IN.uk=null;return}if(!K)return;const dt=performance.now()-IN.ut;IN.uk=null;if(IN.aid){IN.aid=0;IN.d.act=0;IN.d.bind=0;IN.jd=null}if(!e||!alive(e))return;if(K=='gun'&&IN.touchUse){IN.e.atk=1;IN.rmb=0}else if(K=='throw')IN.e.mon?0:IN.e.thr=1;else if(!IN.uh&&K=='bulb')IN.e.f=1;else if(!IN.uh&&K=='hit'&&!e.tool)IN.e.atk=1}
 /* one Action button: take it, help them, climb it, light it; with nothing there, put down what you hold */
 /* job: one of its jobs from a control of its own (80b-jobs) */
@@ -32695,7 +32837,7 @@ let mstS='';function hud(dt){const me=G.me,on=G.phase=='play'&&me&&!G.winner,al=
  fenced('cancel sign',cancelHud,dt);/* while something is loading: how to call it off, the first few times (85b) */{const q=al&&cancelHint();if(q)s=q}
  const pl=TOUCH?'':bindLbl(pk);if(s+pl!=prS){prS=s+pl;const p=$('prt');p.textContent='';if(s){const m=s.match(/^#([^|]+)\|(.*)/);const b=document.createElement('b');b.textContent=m?m[1]:pl;if(!TOUCH&&s[0]!='~')p.append(b);p.append(m?m[2]:s.replace(/^~/,''))}}
  if(TB.gog)TB.gog.style.display=al&&me.nvg?'':'none';/* there only while a pair of goggles is worn (39f) */
- if(TB.use&&al){const k=useKind(me),i=k;if(i!=useI){useI=i;TB.use.innerHTML=svg(i)}if(TB.throw&&me.mon){/* with empty hands it is the creature's Grab button */const q=me.tool||me.state=='hold'?'throw':'grab';if(TB.throw.dataset.ic!=q){TB.throw.dataset.ic=q;TB.throw.innerHTML=svg(q);TB.throw.setAttribute('aria-label',q=='grab'?'Grab':'Throw')}}if(ai!=actI){actI=ai;TB.act.innerHTML=svg(ai)}TB.act.classList.toggle('can'/* never 'hot': the main menu's sign over your figure is .hot, and its half a step up put this button on the one above it each time there was something to take */,ai!='drop');TB.act.classList.toggle('off',ai=='drop'&&!me.tool&&!me.lt);if(TB.crouch){const q=['stand','crouch','prone'][stanceNow()];if(q!=stI){stI=q;TB.crouch.innerHTML=svg(q)}}if(TB.run)TB.run.classList.toggle('on',!!(IN.trun||IN.d.run));if(TB.sight)TB.sight.classList.toggle('on',me.pow>0);if(TB.torch)torchTouchHud(TB.torch,me)}
+ if(TB.use&&al){const k=useKind(me),i=k;if(i!=useI){useI=i;TB.use.innerHTML=svg(i);TB.use.setAttribute('aria-label',{gun:'Fire',hit:'Swing or hit',throw:'Throw',light:'Light or put out',bulb:'Flashlight on or off',aid:'Treat wound',map:'Open or fold the map',claw:'Claw',grab:'Grab'}[i]||'Use')}if(TB.throw&&me.mon){/* with empty hands it is the creature's Grab button */const q=me.tool||me.state=='hold'?'throw':'grab';if(TB.throw.dataset.ic!=q){TB.throw.dataset.ic=q;TB.throw.innerHTML=svg(q);TB.throw.setAttribute('aria-label',q=='grab'?'Grab':'Throw')}}if(ai!=actI){actI=ai;TB.act.innerHTML=svg(ai);TB.act.setAttribute('aria-label',{grab:'Pick up, help or drop',aid:'Help or treat',flame:'Light a fire',climb:'Climb',drop:'Drop'}[ai]||'Action')}TB.act.classList.toggle('can'/* never 'hot': the main menu's sign over your figure is .hot, and its half a step up put this button on the one above it each time there was something to take */,ai!='drop');TB.act.classList.toggle('off',ai=='drop'&&!me.tool&&!me.lt);if(TB.crouch){const q=['stand','crouch','prone'][stanceNow()];if(q!=stI){stI=q;TB.crouch.innerHTML=svg(q)}}if(TB.run)TB.run.classList.toggle('on',!!(IN.trun||IN.d.run));if(TB.sight)TB.sight.classList.toggle('on',me.pow>0);if(TB.torch)torchTouchHud(TB.torch,me)}
  const u=al&&me.use&&!AT_ACT[me.use.k]&&(S.pick||coach.on||me.mon);$('use').hidden=!u;if(u)$('use').firstChild.style.width=clamp(me.use.t/me.use.len)*100+'%';
  mapT-=dt;if(al&&me.mon&&mapT<=0){mapT=.1;drawMap(me)}/* on the ground: the panel and the Get up button (86b-ground-hud) */groundHud(al?me:null);fenced('hud places',hudPack)/* no word on a button (86c) */}
 function drawMap(me){const c=mapC,S=392,H=S/2,R=270,k=(H-14)/R;c.clearRect(0,0,S,S);c.save();c.beginPath();c.arc(H,H,H-4,0,TAU);const wn=SEA.n==WINTER;c.fillStyle=wn?'rgba(15,19,26,.8)':'rgba(9,12,9,.78)';c.fill();c.clip();c.translate(H,H);c.rotate(PI+IN.yaw);const X=p=>-0+(p[0]-me.pos[0])*k,Z=p=>(p[2]-me.pos[2])*k;const P=(p)=>[(p[0]-me.pos[0])*k,(p[2]-me.pos[2])*k];
@@ -33085,9 +33227,11 @@ function drawTouchSet(p, sv) {
   ctlRest(p, 'touch', [
     togCtl('Show the thumb stick', S.vis, sv(v => { S.vis = v; buildTouch() }), 'The ring under your left thumb. It works the same when hidden.'),
     sldCtl('Button visibility', .25, 1, .05, S.op, sv(v => { S.op = v; buildTouch() }), null, 'Fainter buttons show more of the woods.')]); ctlBack(p, 'touch');
-  p.append(setHead('Extra buttons'), x('drop', 'Drop'), x('throw', 'Throw'), x('light', 'Torch or flashlight'), x('bind', 'Tie off your wound'), x('view', 'First or third person'),
-    x('prone', 'Lie down or get up'), x('ask', 'Ask a teammate for a thing'), x('dropl', 'Drop your light'), x('mkfire', 'Make a fire'), x('roar', 'Monster: roar'), x('map', 'Monster: show or hide its map'));
   const g = S.grp || {on: false, ids: []}, set = o => { S.grp = {...g, ...o}; saveAll(); buildTouch() };
+  /* a button that lives behind the More button has no separate switch of its own (one place, never both) */
+  const extras = [['drop', 'Drop'], ['throw', 'Throw'], ['light', 'Torch or flashlight'], ['bind', 'Tie off your wound'], ['view', 'First or third person'],
+    ['prone', 'Lie down or get up'], ['ask', 'Ask a teammate for a thing'], ['dropl', 'Drop your light'], ['mkfire', 'Make a fire'], ['roar', 'Monster: roar'], ['map', 'Monster: show or hide its map']];
+  p.append(setHead('Extra buttons'), ...extras.filter(([k]) => !(g.on && g.ids.includes(k))).map(([k, n]) => x(k, n)));
   p.append(setHead('One button for several'), togCtl('More button', g.on, v => set({on: v, ids: g.ids.length ? g.ids : ['gog', 'view', 'drop', 'sight']}), 'Puts up to four calm buttons behind one. Tap it and they pop up round it. Attack, aim, run, jump and the like always stay out.'));
   if (g.on) for (const i in TL_CALM) if (!ageMinor() || i != 'mic') p.append(togCtl(i == 'phone' && ageMinor() ? 'Your phone' : TL_CALM[i], g.ids.includes(i), v => {
     const n = g.ids.filter(k => k != i); if (!v) { set({ids: n}); return }
@@ -35734,7 +35878,27 @@ function bindEl(a){const t=bindTxt(a);if(t!=null)return el('b',null,t);const q=e
    than the screen, and its buttons with it. The rest is in Settings, Controls, and the last line says so */
 const HOWP=[['move','Walk'],['look','Look around'],['run','Run. It is loud, and it tires you'],['jump','Jump'],['crouch',()=>DEV=='pad'||crouchToggles()?'Crouch, crawl, stand':'Hold: crouch. Tap twice: crawl'],['act','Pick up, open, help somebody'],['use',()=>DEV=='touch'?'Use what you hold. A gun or a throw: hold to aim, let go':'Use what you hold: swing, fire, throw'],['aim','Hold to aim'],['bind','Tie off your own wound']];
 const HOWM=[['move','Walk. It is silent'],['look','Look around'],['run','Gallop'],['jump','Hold, then let go: a long leap'],['use','Strike. Hold: a heavy smash'],['aim','Grab somebody'],['act','Climb, or pick things up'],['sight','Night sight. They can see your eyes']];
-function openHow(first){const mon=G.me&&G.me.mon;$('how').hidden=false;$('hwT').textContent=mon?'You are the monster':'You are being hunted';$('hwG').textContent=mon?(G.inf?'Kill everyone.':'Kill everyone before dawn.')+' The red circles on your map are only guesses, so use your ears. Enough blades and bullets can kill you.':noMon()?({classic:lastN()?'Outlast the others. It only gets colder.':'Walk where you like.',night:'Stay alive until dawn, by the fires.',reach:'Get to the red flares.',obj:'Do the objectives and get out.'}[modeId()]||'')+' There is no monster tonight. Fire only comes from other fire.':(modeId()=='classic'&&G.inf?'Outlast the others, or find weapons and kill it.':modeId()=='hunt'?'Find weapons and kill it before the night is over.':modeId()=='reach'?'Get to the red flares, or kill it.':modeId()=='obj'?'Do the objectives and get out, or kill it.':'Stay alive until dawn'+(modeOf().monRe?'.':', or find weapons and kill it.'))+' It sees light and hears running. Fire only comes from other fire. If it grabs you, fight.';if(!mon&&coldOn())$('hwG').textContent+=' It is winter: fire, shelter and moving keep the cold off. Jumping helps a little.';const k=$('hwK');k.textContent='';for(const[a,t]of mon?HOWM:HOWP){if(mon&&!powerKey(a))continue;if(DEV=='touch'&&(a=='bind'||a=='aim'&&!mon&&!S.x.throw))continue;/* (Pick up does the first there, Use the second) */k.append(bindEl(a),el('span',null,typeof t=='function'?t():t))}k.append(el('p','dim','Every control, and how to change it: Menu, Settings, Controls.'));k.scrollTop=0;$('hwS').hidden=!first;$('hwY').textContent=first?'Teach me as I go':'Close';howEdge();openHow.f=first;if(first)paused=true;freePtr();/* nothing of the sunset stays on screen behind it */if(typeof skipBtn=='function')skipBtn(0);$('touch').hidden=true;$('pz').hidden=true;if(DEV!='touch'){const f=()=>{if(!$('how').hidden&&!$('how').contains(document.activeElement))$('hwY').focus({preventScroll:true})};f();setTimeout(f,30)}}
+function openHow(first){const mon=G.me&&G.me.mon;$('how').hidden=false;$('hwT').textContent=mon?'You are the monster':'You are being hunted';$('hwG').textContent=mon?(G.inf?'Kill everyone.':'Kill everyone before dawn.')+' The red circles on your map are only guesses, so use your ears. Enough blades and bullets can kill you.':noMon()?({classic:lastN()?'Outlast the others. It only gets colder.':'Walk where you like.',night:'Stay alive until dawn, by the fires.',reach:'Get to the red flares.',obj:'Do the objectives and get out.'}[modeId()]||'')+' There is no monster tonight. Fire only comes from other fire.':(modeId()=='classic'&&G.inf?'Outlast the others, or find weapons and kill it.':modeId()=='hunt'?'Find weapons and kill it before the night is over.':modeId()=='reach'?'Get to the red flares, or kill it.':modeId()=='obj'?'Do the objectives and get out, or kill it.':'Stay alive until dawn'+(modeOf().monRe?'.':', or find weapons and kill it.'))+' It sees light and hears running. Fire only comes from other fire. If it grabs you, fight.';if(!mon&&coldOn())$('hwG').textContent+=' It is winter: fire, shelter and moving keep the cold off. Jumping helps a little.';const k=$('hwK');k.textContent='';for(const[a,t]of mon?HOWM:HOWP){if(mon&&!powerKey(a))continue;if(DEV=='touch'&&(a=='bind'||a=='aim'&&!mon&&!S.x.throw))continue;/* (Pick up does the first there, Use the second) */k.append(bindEl(a),el('span',null,typeof t=='function'?t():t))}/* every action and job, in the controls as they are now: How to play is the one place to look */
+const roleOK = c => mon ? /[amu]/.test(c) : /[ahus]/.test(c);
+const hAll = el('p','eyebrow','Every control'); hAll.style.marginTop = '12px'; k.append(hAll);
+const seen = new Set();
+for (const A of ACTS) {
+  if (!roleOK(A.c || 'a')) continue;
+  if (A.g == 'The monster' && !mon) continue;
+  if (A.g != 'The monster' && A.g != 'Watching others, after you die' && A.c == 'm') continue;
+  if (A.id == 'phone' && mon) continue;
+  if (A.id == 'talk' && mon) continue;
+  const t = A.n + (A.d ? '. ' + A.d : ''); if (seen.has(A.id + t)) continue; seen.add(A.id + t);
+  k.append(bindEl(A.id == 'fwd' ? 'move' : A.id == 'lookL' || A.id == 'lookR' || A.id == 'lookU' || A.id == 'lookD' ? 'look' : A.id), el('span', null, t));
+}
+for (const j of JOBS) {
+  if (!roleOK(j.r || 'a')) continue; if (/^(phone|talk|voice|mic)$/.test(j.of || '')) continue;
+  if (mon && /^[h]/.test(j.r || '')) continue; if (!mon && /^[m]/.test(j.r || '')) continue;
+  const id = j.own && /^o[A-Z]/.test(j.own) ? j.own : j.of; if (!id || !ACT[id] && !/^(use|act|drop|flare|sback|light|dropl|bind|gogg|view|aim|crouch|jump|run|sight|grab|roar)$/.test(id)) continue;
+  const t = j.n + (j.w ? '. ' + j.w : ''); if (seen.has('j' + t)) continue; seen.add('j' + t);
+  k.append(bindEl(id), el('span', null, t));
+}
+k.append(el('p','dim','Every control, and how to change it: Menu, Settings, Controls.'));k.scrollTop=0;$('hwS').hidden=!first;$('hwY').textContent=first?'Teach me as I go':'Close';howEdge();openHow.f=first;if(first)paused=true;freePtr();/* nothing of the sunset stays on screen behind it */if(typeof skipBtn=='function')skipBtn(0);$('touch').hidden=true;$('pz').hidden=true;if(DEV!='touch'){const f=()=>{if(!$('how').hidden&&!$('how').contains(document.activeElement))$('hwY').focus({preventScroll:true})};f();setTimeout(f,30)}}
 /* the list alone scrolls, when a screen is too small for it; it fades at the end where more follows (main.css) */
 function howEdge(){const k=$('hwK');k.classList.toggle('mup',k.scrollTop>4);k.classList.toggle('mdn',k.scrollTop+k.clientHeight<k.scrollHeight-4)}
 $('hwK').addEventListener('scroll',howEdge,{passive:true});/* (its room changes with the screen, the size of the text and the buttons under it) */if(typeof ResizeObserver=='function')new ResizeObserver(howEdge).observe($('hwK'));
@@ -36029,6 +36193,10 @@ function menuCam(dt) {
   const part = c.rig && c.rig.w && c.rig.w[FRAMES.gloves.at];
   if (part && F.at > .002) { MENU.at = MENU.at ? MENU.at.map((v, i) => damp(v, part[i], 5, dt)) : [...part]; T = mix3(T, MENU.at, F.at) } else MENU.at = null;
   let cam = madd(T, f, Fd);
+  /* close-ups (the face, a hand) must never put the lens inside the head: otherwise the near side is clipped away
+     and you can see straight through it (owner) */
+  { const hc = add(c.pos, [0, 1.62 * sizeOf(c), 0]), dv = sub(cam, hc), dl = len(dv), away = dl > 1e-4 ? mul(dv, 1 / dl) : mul(f, -1);
+    if (dl < .34) cam = add(hc, mul(away, .34)) }
   cam[1] += sin(T0 * .45) * .01;
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + snowQ(cam[0], cam[2]) + .25);
   const D0 = norm(sub(T, cam)), R0 = norm(cross(D0, [0, 1, 0])), U0 = cross(R0, D0);
@@ -37535,22 +37703,42 @@ function loPopBuild() {
     const del = el('button', 'sm loDel', 'Remove'); del.type = 'button'; del.id = 'loDel-' + l.id; del.dataset.del = l.id; del.setAttribute('aria-label', 'Remove ' + (l.name || 'Loadout'));
     if (ME.loadouts.length <= 1) del.disabled = true; else del.onclick = () => deleteLoadout(l.id);
     top.append(del); card.append(top);
-    const nm = el('input', 'loNameIn'); nm.type = 'text'; nm.maxLength = NAME_MAX; nm.placeholder = 'Loadout name'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.dataset.name = l.id; nm.value = l.name || '';
+    /* a new name does nothing until Set name: the old name stays until then, and the icon is chosen with the new name */
+    let pendIc = ic[0];
+    const form = el('div', 'loForm');
+    const nm = el('input', 'loNameIn'); nm.type = 'text'; nm.maxLength = TITLE_MAX; nm.placeholder = 'Type a new name'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.dataset.name = l.id; nm.value = '';
     if (isCur) nm.id = 'loName';
-    nm.setAttribute('aria-label', 'Name for ' + (l.name || 'loadout'));
-    nm.oninput = () => { l.name = nm.value.slice(0, NAME_MAX); loNameChanged(l, card); updateSaveBtn() };
-    nm.onchange = () => { if (!String(l.name || '').trim()) { l.name = 'Loadout'; nm.value = 'Loadout'; loNameChanged(l, card); buildLoadouts(); updateSaveBtn() } };
-    nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); nm.blur() } if (e.key == 'Escape') { e.preventDefault(); nm.value = l.name || ''; nm.blur() } };
-    card.append(nm);
-    const ics = el('div', 'loIcos'); ics.setAttribute('role', 'group'); ics.setAttribute('aria-label', 'Icon for ' + (l.name || 'loadout'));
+    nm.setAttribute('aria-label', 'New name for ' + (l.name || 'loadout'));
+    const setB = el('button', 'sm loSet', 'Set name'); setB.type = 'button'; setB.id = 'loSet-' + l.id; setB.dataset.set = l.id;
+    const err = el('p', 'loErr'); err.id = 'loErr-' + l.id; err.setAttribute('role', 'status'); err.hidden = true;
+    form.append(nm, setB); card.append(form, err);
+    const ics = el('div', 'loIcos'); ics.setAttribute('role', 'group'); ics.setAttribute('aria-label', 'Icon for the new name');
     for (const [iid, iname, ipath] of LO_ICONS) {
       const ib = el('button', 'loIc'); ib.type = 'button'; ib.id = 'loIc-' + l.id + '-' + iid; ib.dataset.ic = iid; ib.dataset.for = l.id;
       ib.title = iname; ib.setAttribute('aria-label', iname); ib.setAttribute('aria-pressed', ic[0] == iid ? 'true' : 'false');
       ib.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ipath + '</svg>';
-      ib.onclick = () => { l.ic = iid; buildLoadouts(); updateSaveBtn() };
+      ib.onclick = () => { pendIc = iid; ics.querySelectorAll('.loIc').forEach(o => o.setAttribute('aria-pressed', o.dataset.ic == pendIc ? 'true' : 'false')) };
       ics.append(ib);
     }
-    card.append(ics); list.append(card);
+    card.append(ics);
+    const showIcons = () => { const v = limitText(String(nm.value || '').trim(), TITLE_MAX).toLowerCase(); card.classList.toggle('ren', !!v && v != String(l.name || '').trim().toLowerCase()) };
+    const submitName = () => {
+      const raw = limitText(String(nm.value || '').trim(), TITLE_MAX), clean = cleanTitle(raw);
+      let msg = '';
+      if (!raw) msg = 'Type a loadout name first.';
+      else if (!clean) msg = 'That name cannot be used. Pick another one.';
+      else if (String(l.name || '').trim().toLowerCase() == clean.toLowerCase()) msg = 'That is already this loadout\'s name.';
+      else if (ME.loadouts.some(o => o.id != l.id && String(o.name || '').trim().toLowerCase() == clean.toLowerCase())) msg = 'Another loadout already has that name.';
+      if (msg) { err.textContent = msg; err.hidden = false; nm.focus(); return }
+      l.name = clean;
+      if (pendIc && pendIc != (l.ic || '')) l.ic = pendIc;
+      loNameChanged(l); buildLoadouts(); updateSaveBtn();
+      toast('Loadout name set to ' + clean + '. Press Save to keep it.');
+    };
+    nm.oninput = () => { err.hidden = true; showIcons() };
+    nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); submitName() } if (e.key == 'Escape') { e.preventDefault(); nm.value = ''; err.hidden = true; showIcons(); nm.blur() } };
+    setB.onclick = submitName;
+    list.append(card);
   }
   pop.append(list);
   const foot = el('footer', 'loFoot');
@@ -37561,7 +37749,7 @@ function loPopBuild() {
 }
 function buildLoadouts() {
   ensureCabUI(); const bar = $('loBar'); if (!bar) return;
-  const key = JSON.stringify([ME.cur, LO_POP.size, ME.loadouts.map(l => [l.id, l.ic || ''])]);
+  const key = JSON.stringify([ME.cur, LO_POP.size, ME.loadouts.map(l => [l.id, l.ic || '', l.name || ''])]);
   if (key == LO_BAR_KEY && $('loBtn') && bar.contains($('loBtn'))) { updateSaveBtn(); return }
   LO_BAR_KEY = key; loBarBuild(); loPopBuild(); updateSaveBtn();
 }
@@ -37659,7 +37847,7 @@ function menuLoadoutGo(d) {
   const L = myLoadouts(); if (L.length < 2) return;
   let i = L.findIndex(x => x.id == ME.cur); if (i < 0) i = 0;
   const n = L[(i + d + L.length) % L.length];
-  if (loadoutUse(n.id)) { menuSync(); if (typeof toast == 'function') toast('Loadout: ' + n.name); }
+  if (loadoutUse(n.id)) { menuSync(); const b = $('mloPick'); if (b) { b.classList.remove('bump'); b.classList.add('bump'); clearTimeout(menuLoadoutGo.t); menuLoadoutGo.t = setTimeout(() => b.classList.remove('bump'), 180) } if (typeof toast == 'function') toast('Loadout: ' + n.name); }
 }
 if ($('mloPrev')) $('mloPrev').onclick = () => menuLoadoutGo(-1);
 if ($('mloNext')) $('mloNext').onclick = () => menuLoadoutGo(1);
@@ -39003,7 +39191,7 @@ function hostGame(alone) {
      (tests with __T skip the extra tap, so their setup-and-start scripts stay as they were) */
   LB.stage = !alone && !window.__T;
   LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, load: lobLoadName(), fc: ME.fc || undefined}];
-  if (!alone && !LB.stage) askCode();
+  if (!alone) askCode();   // the room and its code exist at once: friends can join while the host is still in settings
   show('lobby'); lobbyUI();
   if (DEV != 'touch') (LB.stage ? $('bStage') : $('bGo')).focus({preventScroll: true});
 }
@@ -39015,7 +39203,7 @@ function askCode() {
   Net.send('host', {key: LB.key});
   askCode.t = setTimeout(mine, 4000);
 }
-function useCode(c) { if (LB.stage) return; LB.code = c; Net.room = c; store.set('hostkey', {code: c, key: LB.key}); if (LB.mine) saveSet(); pushLobby(); lobbyUI() }
+function useCode(c) { if (LB.code) return; LB.code = c; Net.room = c; store.set('hostkey', {code: c, key: LB.key}); if (LB.mine) saveSet(); pushLobby(); lobbyUI() }
 /* Players: 2 to 12 */
 for (let i = 2; i <= GAME_MAX; i++) { const b = el('button', null, i); b.dataset.v = i; b.setAttribute('aria-label', i + ' players'); $('sMax').append(b) }
 const tog = (id, v) => $(id).setAttribute('aria-pressed', !!v);
@@ -39081,7 +39269,7 @@ function lobbyUI() {
   $('lobbySum').hidden = !inlobby; $('bSumEdit').hidden = !(inlobby && LB.host);
   $('lKind').textContent = stg ? (LB.code ? 'Lobby still open' : 'Create a game') : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = stg ? (LB.code ? 'Change settings' : 'Set up your game') : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
-  $('codeRow').hidden = al || stg; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
+  $('codeRow').hidden = al || stg && !LB.code; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
   $('tFill').hidden = al; $('tSpec').hidden = al || !monNum();
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
@@ -39126,11 +39314,11 @@ function lobbyUI() {
   $('roHint').textContent = lockHint; if ($('roHint2')) $('roHint2').textContent = lockHint;
   if (inlobby) lobbySumUI(c, o, max, who, al);
   advSum(c, o); toniteUI(c, o, max, who); partsUI(c, o, max, who, al);
-  $('bStage').hidden = !stg; $('bStage').disabled = false; $('bStage').textContent = LB.code ? 'Back to lobby' : 'Create lobby';
+  $('bStage').hidden = !stg; $('bStage').disabled = false; $('bStage').textContent = LB.code ? (LB.locked ? 'Back to lobby' : 'Open lobby') : 'Create lobby';
   $('bGo').hidden = !LB.host || stg; $('bGo').disabled = (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
   /* loadout picker: every player picks for themselves, also while they wait in someone else's lobby */
   const LL = lobLoadList(), curL = lobLoadNow(), segL = $('sLoad');
-  $('loadRow').hidden = !LL.length;
+  $('loadRow').hidden = !inlobby || !LL.length;   // loadouts are chosen in the lobby, never before it
   if (LL.length) {
     segL.textContent = '';
     for (const l of LL) {
@@ -39178,7 +39366,7 @@ function lobbyUI() {
   /* friends into this game: the Friends panel, with Invite next to each friend */
   $('bInv').hidden = al || stg || Net.kind != 'online' || !LB.code;
   modesUI(c, al);
-  $('lnote').textContent = stg ? (LB.code ? 'Editing settings. The lobby stays open: everyone stays in it and people can still join. Go Back to lobby when done.' : 'Set up the night. Nobody can see or join it until you create the lobby.') : lost ? 'The connection dropped. Getting it back...' : !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
+  $('lnote').textContent = stg ? (LB.code ? (LB.locked ? 'Editing settings. The lobby stays open: everyone stays in it and people can still join. Go Back to lobby when done.' : 'Set up the night. Your room is open already: friends can join with its code or under Open games while you edit. Press Open lobby when you are ready.') : 'Set up the night. Getting your room ready...') : lost ? 'The connection dropped. Getting it back...' : !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
   if (typeof mwLobbyLine == 'function') mwLobbyLine();   // who the monster is, as soon as it is decided (96g-mon-who)
 }
 /* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
@@ -39268,7 +39456,11 @@ $('bShareG').onclick = () => { if (LB.code) shareCode(LB.code, (LB.host ? SET : 
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
 function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
-$('bLeave').onclick = () => { if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave() };
+$('bLeave').onclick = () => {
+  /* back in steps: leaving an open lobby as host returns to this game's settings, with its code and people still there */
+  if (LB.host && !LB.solo && LB.code && !LB.stage) { editSettings(); return }
+  if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave()
+};
 $('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { $('sumMore').open = false; lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } };
 $('bSetX').onclick = () => { $('lobby').classList.remove('showset'); $('bLobbySet').setAttribute('aria-expanded', 'false'); if (DEV != 'touch') $('bLobbySet').focus() };
 
@@ -44670,6 +44862,18 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-28a', date: '2026-12-28', title: 'A clearer character screen, an open lobby, and many small fixes', items: [
+    'The monster now wakes at once, after 30 seconds, or after 1, 3, 4 or 5 minutes. The odd one-to-three-minute choice is gone.',
+    'In a Hunt, everyone starts with their gun full, and the host can turn that off if they want an empty-handed hunt.',
+    'The monster can be killed for a win in Survive the Night, and it stays gone unless the host turns on the come-back option.',
+    'A flare stays unlit in your hands until you use it, and you can also throw it while it is unlit.',
+    'Your phone now lights what is in front of its screen, instead of glowing all around you. It always works and has no setting.',
+    'The loadout window now stays in the side part of the character screen, and the character has much more room. Close-up views no longer let you see through the head.',
+    'A loadout name does nothing until you press Set name. It checks the name, refuses empty or repeated names, and only offers an icon while you change it.',
+    'The main menu loadout switch now sits under your person, and leaving a lobby goes back to that game\'s settings. A game can be joined as soon as it is set up, and loadouts are picked only in the lobby.',
+    'How to play now lists every control. B closes your phone and chat windows, and clicking the right stick changes capitals on the on-screen keyboard.',
+    'Cleaner countdown, settings and player prompts, and fixed invisible parts, stretched hands, floating bodies and ground clipping.'
+  ]},
   {id: '2026-12-27a', date: '2026-12-27', title: 'A sleepy monster, a map you can see, and a calmer lobby', items: [
     'The monster can start the night asleep on the map. Pick how long it sleeps, from 30 seconds to 3 minutes. It wakes on time, or early if someone walks too close. While it sleeps it has only its normal sight and cannot use its powers.',
     'Night vision and heat vision start switched off now, for you and for the monster. Turn them on when you want them.',
@@ -47252,11 +47456,11 @@ function phPad(B, was, g, dt) {
   if (PH.st == 'down') return false;
   if (padHit('phone', B, was)) { phClose(); return true }
   if (!phChat()) { if (P(1)) { phClose(); return true } return false }   // (nothing to write: every other button stays the game's)
+  /* B always puts the phone and its chat away, also while typing (owner: 'B should close your phone and chat') */
+  if (P(1)) { phClose(); return true }
   phKeys(); if (!OSK.ph) return true;
-  const n = $('phI').value.length;
   if (P(4) || P(5)) phPage(P(5) ? 1 : -1);
   else if (P(9)) oskDone();
-  else if (P(1)) { if (n) oskWordDel(); else if (PH.thread) phThread(null); else phClose() }
   else { const k = OSK.r * 10 + OSK.c, v = $('phI').value; oskPad(B, was, g || {axes: []}, dt || 0); if (OSK.ph && (k != OSK.r * 10 + OSK.c || v != $('phI').value)) phBeep('key') }
   return true;
 }
@@ -48017,6 +48221,9 @@ function navPress() {
 }
 /* one step back from whatever is on top. how: 'pad' or 'key' */
 function navBack(how) {
+  /* B always puts an open chat window away, even if its keyboard is up */
+  const cP = $('chP');
+  if (cP && !cP.hidden && !DLG.on) { if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) oskClose(); if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose(); return }
   if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) { oskClose(); return }
   const T = navTop(), r = T && T.screen; if (!r) return;
   if (DLG.on && r.id == 'dlg') { dlgCancel(); return }
@@ -48223,7 +48430,7 @@ function oskPad(B, was, g, dt) {
   if (P(2)) { OSK.del = .4; oskPut(null) } else if (B[2] && (OSK.del -= dt) <= 0) { OSK.del = .06; oskPut(null) }
   if (P(3)) oskPut(' ');
   if ((P(4) || P(5)) && !OSK.ph) { const k = clamp((i.selectionStart ?? 0) + (P(5) ? 1 : -1), 0, i.value.length); i.setSelectionRange(k, k); oskDraw() }
-  if (P(6)) oskCaps(); if (P(7)) { OSK.sym = !OSK.sym; oskDraw() }
+  if (P(6) || P(11)) oskCaps(); if (P(7)) { OSK.sym = !OSK.sym; oskDraw() }   /* (P(11): a click of the right stick) */
   if (P(0)) oskKey(); else if (P(1) && !OSK.ph) oskClose();
 }
 

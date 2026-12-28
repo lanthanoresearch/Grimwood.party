@@ -186,7 +186,7 @@
  .loIcos .loIc{width:28px;height:28px}
 }
 @media (max-height:700px) and (max-aspect-ratio:4/5){
- .cpanel,.sside{--cp:max(39dvh,270px)}
+ .cpanel,.sside{--cp:max(44dvh,306px)}
  .cpanel{height:var(--cp)}
  .spanel{--rmax:16px}
 }
@@ -219,4 +219,9 @@
  .sside .tcard{left:auto;right:8px;bottom:calc(var(--cp) + 6px);width:min(186px,52vw);height:84px;grid-template-columns:30px minmax(0,1fr);padding:4px 7px}
  .tcard h3{font-size:13px;height:2em}
  .tstats{font-size:9.5px}
+}
+/* small upright phones: keep enough room in the editor and still leave space for the person */
+@media (max-height:700px) and (max-aspect-ratio:4/5){
+ .cpanel,.sside{--cp:max(44dvh,306px)}
+ .cpanel{height:var(--cp)}
 }

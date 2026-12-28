@@ -273,3 +273,9 @@
  #lobby.inlobby #sideBt #bLobbySet>span{font-size:13px!important;line-height:1}
  #lobby.inlobby #sideBt #bLobbySet>span::before{content:none}
 }
+
+/* owner fix: the countdown sits clear of the lobby header and text, as a tidy bar at the foot */
+#cd{top:auto;bottom:calc(12px + var(--sb));max-width:calc(100vw - 16px)}
+#cd .cdbox{max-width:min(94vw,560px);overflow:hidden}
+#cdMsg{max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:700px){#cd{top:auto;bottom:calc(10px + var(--sb))}#cdMsg{display:none}#cd .cdbox{max-width:calc(100vw - 16px)}}

@@ -131,3 +131,17 @@
 /* a loadout's icon choices are shown only while a new name is being entered */
 .loIcos{display:none}
 .loCard.ren .loIcos{display:flex}
+
+/* owner fix: on phones too, the loadouts window stays over the side/bottom panel instead of covering the person */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .lopopw{place-items:center start;justify-items:start;padding:6px calc(8px + var(--sr)) 6px calc(8px + var(--sl));background:rgba(3,5,4,.14)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .lopop,.lopop[data-size=md]{width:min(370px,50vw);max-height:calc(100dvh - 12px - var(--st) - var(--sb))}
+ .lopop[data-size=sm]{width:min(330px,46vw)}
+ .lopop[data-size=lg]{width:min(430px,56vw)}
+}
+@media (max-aspect-ratio:4/5){
+ .lopopw{place-items:end center;justify-items:center;padding:8px calc(8px + var(--sr)) calc(10px + var(--sb)) calc(8px + var(--sl));background:rgba(3,5,4,.18)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .lopop,.lopop[data-size=md]{width:min(94vw,430px);max-height:min(64dvh,560px)}
+ .lopop[data-size=sm]{width:min(92vw,340px);max-height:min(46dvh,400px)}
+ .lopop[data-size=lg]{width:min(96vw,560px);max-height:min(74dvh,680px)}
+}

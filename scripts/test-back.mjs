@@ -76,10 +76,13 @@ async function run(tag, ctxOpts) {
   await until(`Net.kind=='online'`, 'connected');
   await E(`openPlay();SET.open=false;SET.fill=true;SET.max=4;SET.who='ai';hostGame(0)`);
   await until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'got a code');
+  const codeBefore = await E('LB.code');
   await E(`openAdv()`); await back();
   ok(!(await vis('adv')) && await vis('lobby'), tag + ': Back from Advanced -> the game setup');
   await back();
-  ok(await E('DLG.on') && /Leave the game\?/.test(await dlg(A)), tag + ': Back in an online lobby asks to leave');
+  ok(!(await E('DLG.on')) && await vis('lobby') && await E('LB.stage') === 1 && await E('LB.code') === codeBefore, tag + ': Back in an online lobby steps back to game settings with the game still there');
+  await back();
+  ok(await E('DLG.on') && /Leave the game\?/.test(await dlg(A)), tag + ': Back in those settings asks to leave the game');
   await back();
   ok(!(await E('DLG.on')) && await vis('lobby'), tag + ': Back with the question showing = Stay');
   await back();
@@ -87,6 +90,7 @@ async function run(tag, ctxOpts) {
   await E(`[...$('dlg').querySelectorAll('button')].find(b=>/Stay/.test(b.textContent)).click()`);
   await A.p.waitForTimeout(300);
   ok(!(await E('DLG.on')) && await vis('lobby'), tag + ': Stay keeps you in the lobby');
+  await E(`$('bStage').click()`);   // back to the open lobby for the night
 
   /* a night, alone online: closing the whole game */
   await E(`$('bGo').click()`);

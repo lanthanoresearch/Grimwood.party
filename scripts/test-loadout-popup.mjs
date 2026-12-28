@@ -20,11 +20,15 @@ ok(base.groups.length == 2 && /^Person/.test(base.groups[0]) && /^Loadout — /.
 await E(`$('loBtn').click();0`);
 const opened = await J(`return {shown:!$('loPopW').hidden, cur:document.querySelectorAll('#loPop .loPick[aria-pressed=true]').length, ics:document.querySelectorAll('#loPop .loCard .loIc').length, sizes:document.querySelectorAll('#loPop .loSizes button').length, add:!$('loNew').disabled, del:$('loDel-l1').disabled}`);
 ok(opened.shown && opened.cur == 1 && opened.ics == 6 && opened.sizes == 3 && opened.add && opened.del, 'the popup shows one loadout marked in use, six icons, three sizes, Add and no Remove on the only one', opened);
-/* icons: pick another, draft only until Save */
-const before = await J(`return {ic:ME.loadouts[0].ic||'', stored:(JSON.parse(localStorage.getItem('gw_loadouts'))||[])[0].ic||''}`);
-await E(`document.querySelector('#loIc-l1-leaf').click();0`);
-const picked = await J(`return {ic:ME.loadouts[0].ic, pressed:document.querySelector('#loIc-l1-leaf').getAttribute('aria-pressed'), btnIcon:$('loBtn').querySelector('.loIco svg').innerHTML.includes('M5 19C5 10'), dirty:!$('bCSave').disabled, stored:(JSON.parse(localStorage.getItem('gw_loadouts'))||[])[0].ic||''}`);
-ok(picked.ic == 'leaf' && picked.pressed == 'true' && picked.btnIcon && picked.dirty && picked.stored == before.stored, 'picking an icon shows on the card and the Loadout button, and is a draft until Save', picked);
+/* icons: only while changing the name; the chosen icon and name apply together on Set name, draft only until Save */
+const before = await J(`return {ic:ME.loadouts[0].ic||'', stored:(JSON.parse(localStorage.getItem('gw_loadouts'))||[])[0].ic||'', icos:getComputedStyle(document.querySelector('#loPop .loIcos')).display}`);
+ok(before.icos == 'none', 'icon choices stay hidden until a new name is typed');
+await E(`const n=$('loName');n.value='Winter';n.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#loIc-l1-leaf').click();0`);
+const preSet = await J(`return {name:ME.loadouts[0].name, ic:ME.loadouts[0].ic, icos:getComputedStyle(document.querySelector('#loPop .loIcos')).display, dirty:!$('bCSave').disabled}`);
+ok(preSet.name == 'Loadout 1' && preSet.ic == before.ic && preSet.icos == 'flex' && !preSet.dirty, 'choosing an icon with a new name still waits for Set name', preSet);
+await E(`$('loSet-l1').click();0`);
+const picked = await J(`return {name:ME.loadouts[0].name, ic:ME.loadouts[0].ic, pressed:document.querySelector('#loIc-l1-leaf').getAttribute('aria-pressed'), btnIcon:$('loBtn').querySelector('.loIco svg').innerHTML.includes('M5 19C5 10'), dirty:!$('bCSave').disabled, stored:(JSON.parse(localStorage.getItem('gw_loadouts'))||[])[0].ic||''}`);
+ok(picked.name == 'Winter' && picked.ic == 'leaf' && picked.pressed == 'true' && picked.btnIcon && picked.dirty && picked.stored == before.stored, 'Set name applies the new name and icon together, and is a draft until Save', picked);
 /* sizes */
 await E(`$('loSz-sm').click();0`);
 const sm = await J(`const r=$('loPop').getBoundingClientRect();return {sz:$('loPop').dataset.size, w:r.width, pressed:document.querySelector('#loSz-sm').getAttribute('aria-pressed'), max:getComputedStyle($('loPop')).maxHeight}`);

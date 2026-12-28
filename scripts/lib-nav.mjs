@@ -6,7 +6,7 @@ import {readFileSync, mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
-export const PAD = {A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, View: 8, Menu: 9, Up: 12, Down: 13, Left: 14, Right: 15};
+export const PAD = {A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, View: 8, Menu: 9, L3: 10, R3: 11, Up: 12, Down: 13, Left: 14, Right: 15};
 
 export async function navBoot({w = 1280, h = 720, touch = false, warned = true, store = {}, url = 'file://' + resolve('index.html'), browser = null, ps = false} = {}) {
   const b = browser || await chromium.launch({args: ['--disable-gpu', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
