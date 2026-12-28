@@ -230,7 +230,7 @@ function spanNew(S) {
   for (const w of [-S.hl, 0, S.hl]) { const q = spW(S, 0, w); bakeDirty(q[0], q[1]) }
   /* what lay or stood on it: things and the dead fall with it */
   for (const it of G.items || []) if (!it.fly && it.p && abs(it.p[0] - S.x) < S.hl + 1 && abs(it.p[2] - S.z) < S.hl + 1 && G.host) { const [u, w] = pL(S, it.p[0], it.p[2]); if (abs(u) < S.hw && abs(w) < S.hl && abs(it.p[1] - spY(S, w)) < .8 && surf(it.p[0], it.p[2], it.p[1] + .3) < it.p[1] - .25) { it.fly = 1; it.q = null; it.stuck = 0; it.v = [0, -.4, 0]; it.w = 1; itemDirty(it) } }
-  for (const e of G.ents || []) if (e.state == 'dead' && hypot(e.pos[0] - S.x, e.pos[2] - S.z) < S.hl + 1) { e.frozen = 0; const r = e.rig && e.rig.rag; if (r) { r.sleep = 0; r.still = 0; r.calm = 0 } }
+  for (const e of G.ents || []) if (e.state == 'dead' && !e.kept && hypot(e.pos[0] - S.x, e.pos[2] - S.z) < S.hl + 1) { e.frozen = 0; const r = e.rig && e.rig.rag; if (r) { r.sleep = 0; r.still = 0; r.calm = 0 } }
   /* and an AI on its way here looks again */
   if (G.host) for (const e of G.ents || []) if (e.ai && e.ai.wx && e.ai.wx.S === S && !(spOpen(S) && !S.f)) { e.ai.wx = null; e.ai.wck = 0 }
 }

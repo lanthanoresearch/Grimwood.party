@@ -45,7 +45,7 @@ function bodyPush(ev) {
   bloodFx(ev.p, .35 + .4 * ev.n, ev.d);
   const h = G.ents.find(x => x.id == ev.h), R = h && h.rig && h.rig.rag, m = G.me;
   if (m && m.id == ev.id) { FX.shake = max(FX.shake, .18 * ev.n); rumble(min(1, .3 + .3 * ev.n), 120) }
-  if (!R || !R.p || !R.o || R.lost) return;
+  if (!R || !R.p || !R.o || R.lost || h.kept) return;
   const k = h.rig.k || 1, q = mul(ev.p, 1 / k), v = (1.1 + 1.7 * ev.n) / 90 / k;
   h.frozen = 0; h.stir = G.t + 5; R.sleep = 0; R.calm = 0; R.still = 0; R.hit = min(R.hit || 0, .25); R.dT = min(R.dT || 0, .8);
   for (const n in R.p) { const w = exp(-dist(R.p[n], q) * k / BODY.r); R.o[n][0] = R.p[n][0] - ev.d[0] * v * w; R.o[n][1] = R.p[n][1] - max(.25, ev.d[1]) * v * w; R.o[n][2] = R.p[n][2] - ev.d[2] * v * w }

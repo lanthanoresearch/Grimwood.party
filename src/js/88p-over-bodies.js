@@ -86,7 +86,7 @@ function layTell(e, g) {
   if (!r.sleep) r.told = 0; else if (!r.told && !r.lost && G.phase == 'play') { r.told = 1; const b = bodyJoints(e, e.pos); if (b) emit('lay', {h: e.id, p: v2(e.pos), b: bodyJoints(e, v2(e.pos))}) }
 }
 function layGo(ev) {
-  const e = !G.host && G.ents.find(x => x.id == ev.h), r = e && e.rig && e.rig.rag; if (!r || e.state != 'dead' || !Array.isArray(ev.b) || ev.b.length != RAGK.length * 3 || !ev.b.every(fin) || !fin3(ev.p)) return;
+  const e = !G.host && G.ents.find(x => x.id == ev.h), r = e && e.rig && e.rig.rag; if (!r || e.kept || e.state != 'dead' || !Array.isArray(ev.b) || ev.b.length != RAGK.length * 3 || !ev.b.every(fin) || !fin3(ev.p)) return;
   const k = e.rig.k || 1, to = {}, from = {}; let m = 0, i = 0;
   for (const q of RAGK) { from[q] = [...r.p[q]]; to[q] = [0, 1, 2].map(j => ev.p[j] / k + ev.b[i++] / 1e3); m = max(m, dist(from[q], to[q]) * k) }
   if (m < .02) return; r.lg = {from, to, t: 0, len: m > 6 ? 0 : clamp(m / 1.1, .35, 3)}; r.sleep = 1; e.frozen = 0;

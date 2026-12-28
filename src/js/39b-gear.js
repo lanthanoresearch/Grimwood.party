@@ -129,8 +129,8 @@ const seeOf = e => e.mon || !e.ap ? 1 : wearOf(apOn(e)).see * bodyMul(e.ap).seen
    they are hurt (so) and one to pull out (bo), nothing on the back */
 function giveStartKit(e, opt) {
   const o = opt || (G.setup && G.setup.opt) || {}, A = e.ap = wornAp(e.ap, o), rule = startRule(o), k = START_KIT[A.st | 0] || 'torch';
-  /* guns start empty except when the host says Start their guns full (opt.gunfull; always on in Hunt) */
-  const fullGun = !!(o.gunfull || o.hunt);
+  /* guns start empty except when the host says Start their guns full (opt.gunfull; on by default in Hunt, can be turned off) */
+  const fullGun = !!o.gunfull;
   const id = 40000 + e.id * 4;
   e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0, fkit: 0}; e.rl = 0; e.back = e.wt = null; e.hip = [];
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: typeof winterOn == 'function' && winterOn() && !(opt && opt.lit === 0) ? 1 : 0};

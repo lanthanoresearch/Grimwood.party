@@ -159,7 +159,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
  #ifdef BAKE
  o=vec4(sqrt(alb*mix(.55,1.,ao)),1.);o1=vec4(normalize(vN)*.5+.5,1.);
  #else
- vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:l>50.5&&l<51.5?.7:0.,sp);if(l>50.5&&l<51.5)L_+=alb*max(uAmU*1.3,vec3(.125,.138,.162)*smoothstep(1.2,.7,distance(vP,uCam)));/* (paper: a light behind it comes through, and what little there is lies on all of it. Right before your own eyes it can always be read, dimly: eyes get used to a pale sheet) */
+ vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:l>50.5&&l<51.5?.7:0.,sp);if(l>50.5&&l<51.5)L_+=alb*max(uAmU*1.3,vec3(.125,.138,.162)*smoothstep(1.2,.7,distance(vP,uCam)));if(l>24.5&&l<25.5)L_+=vec3(.55,.42,.20)*ao;/* a lit phone screen glows *//* (paper: a light behind it comes through, and what little there is lies on all of it. Right before your own eyes it can always be read, dimly: eyes get used to a pale sheet) */
 #ifdef WINTER
  L_=snowSees(L_,snCov);
 #endif

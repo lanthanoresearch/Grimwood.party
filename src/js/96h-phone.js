@@ -473,7 +473,7 @@ function phProp(e, props, P) {
   let z = norm(sub(P.hea, H)); z = norm(madd(z, g, -dot(z, g)));
   const x = cross(g, z), p = madd(madd(H, g, .035), z, .018);
   props.push({m: 'phone', p, q: m3q([...x, ...g, ...z]), s: [1.15, 1.15, 1.15], ts: 1});   // a touch large, to read at a distance
-  e.phP = p;   // where its glow is (below)
+  e.phP = p; e.phS = z;   // where its glow is, and which way the screen faces (below)
 }
 function phMesh() {
   const m = new Mesh();
@@ -488,13 +488,14 @@ const PHG = new Map();
 setInterval(() => {
   if (typeof G != 'undefined' && chatNight() && G.me && !chatMon()) phArt();   // the picture is ready before the first message
   if (typeof G == 'undefined' || !G.ents || !phNight() || typeof FX == 'undefined') { PHG.clear(); return }
-  if (typeof S != 'undefined' && S.phlight === false) { PHG.clear(); return }
   for (const e of G.ents) {
     if (!phLitOn(e)) { PHG.delete(e.id); continue }
     const y = e.yaw || 0, p = e.rig && e.rig.phK > .5 && e.phP ? e.phP.slice() : [e.pos[0] + Math.sin(y) * .32, e.pos[1] + (e.state == 'crawl' || e.state == 'down' ? .35 : 1.18), e.pos[2] + Math.cos(y) * .32];
+    /* the screen faces the eyes of whoever holds it: the glow leaves the screen that way, lighting their face and
+       what is in front of it; from behind the phone no screen light is seen (always on, never a setting) */
+    const d = e.phS ? e.phS.slice() : [-Math.sin(y), -.08, -Math.cos(y)];
     let L = PHG.get(e.id);
-    /* a soft amber glow close to the handset: a phone screen, never a flashlight beam */
-    if (!L || !FX.lights.includes(L)) { L = {p, c: [.55, .38, .16], r: 2.3, t: .18}; FX.lights.push(L); PHG.set(e.id, L) }
-    L.p = p; L.t = .18;
+    if (!L || !FX.lights.includes(L)) { L = {p, c: [.62, .46, .22], r: 3.2, t: .2}; FX.lights.push(L); PHG.set(e.id, L) }
+    L.p = p; L.d = d; L.t = .2;
   }
 }, 100);

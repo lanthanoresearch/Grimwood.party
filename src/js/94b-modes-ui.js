@@ -46,6 +46,7 @@ function wakeUI(c) {
 $('sMode').onclick = e => {
   const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
   SET.mode = v;   // Late join stays as set, for the modes that allow it
+  SET.opt = {...SET.opt, gunfull: v == 'hunt', gunfullSet: false};   // Hunt starts with full guns by default; other modes off
   svL();
 };
 

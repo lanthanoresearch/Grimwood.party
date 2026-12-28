@@ -41,7 +41,9 @@ const ok = (c, what, more) => { console.log((c ? '  ok    ' : '  FAIL  ') + what
   const d = JSON.parse(own(kit('classic', 9, true, 1)));
   ok(d.tool == 'revolver' && d.ammo === 6, 'Start their guns full: the chosen revolver starts with all six rounds', d);
   const e = JSON.parse(own(kit('hunt', 0, false, 2)));
-  ok(e.tool == 'shotgun' && e.ammo === 2, 'Hunt: everybody gets their gun and it starts full', e);
+  ok(e.tool == 'shotgun' && e.ammo === 0, 'Hunt with full guns turned off: everybody still gets their gun, with an empty chamber', e);
+  const f = JSON.parse(own(kit('hunt', 0, true, 2)));
+  ok(f.tool == 'shotgun' && f.ammo == 2, 'Hunt with full guns left on: the shotgun starts loaded', f);
 }
 
 /* 3. Belt cycles through every item; a pulled flare stays unlit until Use lights it */
@@ -73,9 +75,10 @@ const ok = (c, what, more) => { console.log((c ? '  ok    ' : '  FAIL  ') + what
   const f2 = await hands();
   ok(f2.k == 'axe', 'once burning, the flare can be thrown and the axe comes back', f2);
   await set(`{tool:${mk('axe')},pk:{hf:2}}`);
-  belt(); step(1, {thr: 1}); step(20);
+  belt(); step(1, {thr: 1}); step(30);
   const f3 = await hands();
-  ok(f3.k == 'flare' && f3.lit === 1 && f3.hf === 1, 'an explicit throw on a held unlit flare lights it first instead of throwing it dark', f3);
+  const thrown = await J(`(()=>{const i=G.items.filter(i=>i.k=='flare');return{n:i.length,lit:i.some(i=>i.lit),flying:i.some(i=>i.fly||i.v&&i.v.some(x=>x))}})()`);
+  ok(f3.k == 'axe' && f3.lit === null && thrown.n >= 1 && !thrown.lit, 'an unlit flare can be thrown too: it leaves the hand dark and the axe comes back', [f3, thrown]);
   await set(`{tool:${mk('axe')},hip:[${mk('knife')}],pk:{hf:1}}`);
   belt(); belt(); const f4 = await hands();
   ok(f4.k == 'flare' && f4.lit === 0, 'with only one other belt item, Belt still reaches the last flare (not stuck between the first two)', f4);

@@ -27,12 +27,12 @@ const MODES = {
 };
 const MODE_LIST = ['classic', 'night', 'hunt', 'reach', 'obj'];
 const LENS = [2, 5, 10, 15, 20, 25, 30, 45, 60, 120];   // minutes (only for modes with a length: 55b-mode-rules)
-const WAKES = [0, 30, 60, 120, 180];                       // seconds the monsters sleep at the start
-const WAKE_RAND = -1, WAKE_MIN = 30, WAKE_MAX = 180, WAKE_NEAR = 5;   // random 30 s to 3 min; wakes if a player comes within 5 m (about 16 ft)
+const WAKES = [0, 30, 60, 180, 240, 300];                  // seconds the monsters sleep at the start
+const WAKE_NEAR = 5;                                        // wakes if a player comes within 5 m (about 16 ft)
 const modeId = s => { s = s || G.setup; return s && MODES[s.mode] ? s.mode : 'classic' };
 const modeOf = s => MODES[modeId(s)];
 const lenTxt = m => !m ? 'No limit' : m < 60 ? m + ' min' : m == 60 ? '1 hour' : m / 60 + ' hours';
-const wakeTxt = s => s === WAKE_RAND ? '1–3 min later' : !s ? 'At once' : s < 60 ? s + ' s later' : s / 60 + ' min later';
+const wakeTxt = s => !s ? 'At once' : s < 60 ? s + ' s later' : s / 60 + ' min later';
 const monAsleep = () => !!(G.setup && G.setup.wake > 0 && !(G.md && G.md.wk) && G.t < G.setup.wake);
 /* does a killed monster come back? Open woods always; Survive the night only when the host turned it on (setup.monBack).
    Default: no - killing it ends the night and the players win. */
@@ -160,7 +160,6 @@ const curStage = () => { const D = G.md, P = G.mp; if (!D || !P) return null; if
 
 /* ---------- the start of a night (every machine, from startMatch) ---------- */
 function modeStart(s) {
-  if (s.wake === WAKE_RAND) s.wake = wakeDelay(s);   // the random wait is made from the seed, the same on every page
   G.inf = !(s.len > 0); if (G.inf) G.len = 1e7;
   G.md = {st: 0, d: [], wt: 0, out: {}, dn: {}, sc: 0, wk: 0, gn: 0};
   G.mp = modePlan(s);

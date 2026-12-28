@@ -101,6 +101,9 @@ for (const [tag, vp, mob] of [['desk', {width: 1280, height: 720}, 0], ['tv', {w
   ok(await E(`phLitOn(G.me)`) && await E(`__sent.some(x=>x[0]=='phl'&&x[1].on==2)`), tag + ': a lit phone is a light the others are told about');
   const [l1, l0] = JSON.parse(await E(`(()=>{SENSE.L.clear();const a=senseLight(G.me);const t=G.phLit[G.me.id];delete G.phLit[G.me.id];SENSE.L.clear();const b=senseLight(G.me);G.phLit[G.me.id]=t;return JSON.stringify([a,b])})()`));
   ok(l1 > l0 && l1 - l0 < .3, tag + ': the monster\'s eyes count it, much dimmer than a flashlight (+' + (l1 - l0).toFixed(2) + ')');
+  await p.waitForTimeout(250);
+  const gl = JSON.parse(await E(`(()=>{const L=FX.lights.find(l=>l.d&&l.t!=null);if(!L)return JSON.stringify({has:0});const q=norm(sub(add(G.me.pos,[0,1.45,0]),L.p));return JSON.stringify({has:1,dot:dot(L.d,q),len:len(L.d),c:L.c,r:L.r})})()`));
+  ok(gl.has && gl.dot > .6 && Math.abs(gl.len - 1) < .05 && gl.r <= 4, tag + ': the phone glow leaves the screen toward the holder (a small directional light, not a bubble)', gl);
   /* Esc puts it away (and does not pause) */
   await p.keyboard.press('Escape'); await until(`PH.st=='down'&&$('ph').hidden`);
   s = await st(); ok(s.st == 'down' && s.hidden && !s.paused, tag + ': Esc puts it away, the game is not paused ' + JSON.stringify(s));

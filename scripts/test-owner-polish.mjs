@@ -11,12 +11,12 @@ await p.addInitScript(() => { window.__T = 1; localStorage.setItem('gw_q', '"low
 await p.goto(pathToFileURL(join(root, 'index.html')).href); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
 const E = s => p.evaluate(s => window.__E(s), s); const J = async s => JSON.parse(await E(`JSON.stringify((()=>{${s}})())`));
 if (await p.isVisible('#wY')) await E(`$('wY').click()`);
-/* the helper toggles stay (no player HUD; pickup prompts on by default) and the phone glow is on by default */
+/* the helper toggles stay (no player HUD; pickup prompts on by default); the phone glow is always active, no setting */
 await E(`openSet('game'); 0`); await p.waitForTimeout(100);
-const setg = await J(`return {pick:S.pick, ph:S.phlight===true, t:[...$('pane').querySelectorAll('button.tog')].map(b=>[b.textContent,b.getAttribute('aria-pressed')])}`);
+const setg = await J(`return {pick:S.pick, t:[...$('pane').querySelectorAll('button.tog')].map(b=>[b.textContent,b.getAttribute('aria-pressed')])}`);
 const tg = n => setg.t.find(x => new RegExp(n, 'i').test(x[0]));
 ok(setg.pick === true && tg('Show what you can pick up') && tg('Show what you can pick up')[1] == 'true', 'the pickup prompt is a setting and is on by default', setg);
-ok(tg('Show what is on your belt') && tg('Phone glows in the dark') && tg('Phone glows in the dark')[1] == 'true' && setg.ph, 'belt list and the phone glow toggles are there; the phone glow is on by default (not a flashlight)', setg);
+ok(tg('Show what is on your belt') && !tg('Phone glows in the dark'), 'the belt list toggle stays; the phone glow has no setting because it is always active', setg);
 ok(await E(`!$('pst') && !document.querySelector('#pst,#hud .pstat')`), 'there is no always-on player HUD panel (only the toggled helpers)');
 await E(`closeSet();0`); await p.waitForTimeout(80);
 await E(`S.calm=1; menuScene(); openCust('head'); 0`); await p.waitForTimeout(200);
@@ -78,10 +78,13 @@ await E(`$('tMonBack').click();0`); await p.waitForTimeout(80);
 ok(await E(`SET.monBack===true && $('tMonBack').getAttribute('aria-pressed')=='true'`), 'turning it on lets the monster come back after a minute');
 await E(`$('sKit').querySelector('[data-v="9"]').click();0`); await p.waitForTimeout(80);
 ok(await E(`SET.opt.kit===9 && $('sKit').querySelector('[data-v="9"]').getAttribute('aria-pressed')=='true'`), 'People start with has Everyone gets a gun');
-await E(`$('sKit').querySelector('[data-v="0"]').click(); SET.mode='hunt'; lobbyUI();0`); await p.waitForTimeout(100);
-const hunt = await J(`return {back:$('tMonBack').hidden, full:$('tGunFull').getAttribute('aria-pressed'), na:$('tGunFull').classList.contains('na'), fn:fullGuns(SET)}`);
-ok(hunt.back && hunt.full == 'true' && hunt.na && hunt.fn, 'Hunt turns Start their guns full on (and the return toggle is only for Survive the night)', hunt);
-await E(`SET.mode='classic'; lobbyUI();0`); await p.waitForTimeout(80);
+await E(`$('sKit').querySelector('[data-v="0"]').click(); $('sMode').querySelector('[data-v="hunt"]').click(); 0`); await p.waitForTimeout(120);
+const hunt = await J(`return {back:$('tMonBack').hidden, full:$('tGunFull').getAttribute('aria-pressed'), na:$('tGunFull').classList.contains('na'), dis:$('tGunFull').getAttribute('aria-disabled'), fn:fullGuns(SET)}`);
+ok(hunt.back && hunt.full == 'true' && !hunt.na && hunt.dis == 'false' && hunt.fn, 'Hunt turns Start their guns full on by default, and the toggle stays usable', hunt);
+await E(`$('tGunFull').click(); 0`); await p.waitForTimeout(80);
+const huntOff = await J(`return {full:$('tGunFull').getAttribute('aria-pressed'), fn:fullGuns(SET), g:SET.opt.gunfull}`);
+ok(huntOff.full == 'false' && !huntOff.fn && huntOff.g === false, 'the host can turn full guns off in Hunt for an empty start', huntOff);
+await E(`$('tGunFull').click(); $('sMode').querySelector('[data-v="classic"]').click(); 0`); await p.waitForTimeout(100);
 const clas = await J(`return {full:$('tGunFull').getAttribute('aria-pressed'), na:$('tGunFull').classList.contains('na'), fn:fullGuns(SET)}`);
 ok(clas.full == 'false' && !clas.na && !clas.fn, 'in other modes full guns is off unless the host turns it on', clas);
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''), errs.slice(0, 2));

@@ -42,7 +42,7 @@ function noiseUI(ap) {
   const A = wornAp(ap || lookAp()), s = heroStats(A, []).by.noise, feet = APN.sh[A.sh | 0] || 'shoes';
   const b = bodyOf(A).b, build = b > .15 ? 'heavy build' : b < -.15 ? 'light build' : 'average build';
   const w = noiseWord(s.total); box.dataset.word = w;
-  $('noiseDesc').textContent = w + ' · ' + feet + ' · ' + build + ' · lower is quieter';
+  $('noiseDesc').textContent = w + ' · ' + feet + ' · ' + build;
 }
 /* now: what is shown; base: the average person the marks count from; from: before the change being made (said aloud);
    held: a finger on a slider */

@@ -19,6 +19,9 @@ check(air.sleep === 1 || air.frozen, 'the dead body has settled to rest on the g
 /* 2. dead limbs keep their bone lengths (no stretching) */
 const stretch = J(`(()=>{const h=G.me,W=h.rig.w,J0=h.rig.J,k=h.rig.k||1;if(!W||!J0)return 99;let mx=0;const P=[['pel','spi'],['spi','che'],['che','nec'],['nec','hea'],['che','shL'],['shL','elL'],['elL','wrL'],['wrL','haL'],['che','shR'],['shR','elR'],['elR','wrR'],['wrR','haR'],['pel','hiL'],['hiL','knL'],['knL','anL'],['pel','hiR'],['hiR','knR'],['knR','anR']];for(const[a,b]of P){if(!W[a]||!W[b]||!J0[a]||!J0[b])continue;const r=dist(W[a],W[b])/(dist(J0[a],J0[b])*k||1);if(r>mx)mx=r}return +mx.toFixed(3)})()`);
 check(stretch <= 1.12, 'dead limbs stay their proper length (largest bone ratio ' + stretch + ')', stretch);
+const hands = J(`(()=>{const W=G.me.rig.w;const hi=Math.max(W.che[1],W.pel[1]);return{L:+(W.haL[1]-hi).toFixed(2),R:+(W.haR[1]-hi).toFixed(2),shL:+(W.haL[1]-W.shL[1]).toFixed(2),shR:+(W.haR[1]-W.shR[1]).toFixed(2)}})()`);
+check(hands.shL < .3 && hands.shR < .3, 'a dead body\'s hands do not point straight up above the shoulders', hands);
+check(hands.L < .45 && hands.R < .45, 'dead hands rest near the body\'s level, never stretched up above it', hands);
 const fin = J(`(()=>{const W=G.me.rig.w;for(const k in W){const v=W[k];if(v&&v.length==3&&typeof v[0]=='number'&&!v.every(Number.isFinite))return k}return ''})()`);
 check(!fin, 'no dead joint is a broken number' + (fin ? ' (' + fin + ')' : ''));
 

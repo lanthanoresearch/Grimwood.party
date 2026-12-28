@@ -221,6 +221,8 @@ function logsOver(p, k) {
 }
 
 Rig.prototype.ragStep = function (e, dt, G) {
+  /* a body laid out by the record of the night (92c) stays exactly as it was kept: no current, foot or stray blow moves it again */
+  if (e.kept) { this.ragWrite(e); return }
   const r = this.rag, M = this.mon, k = this.k || 1, h = 1 / 90, PS = this.ragPoses;
   r.acc = min(r.acc + dt, .06); r.t += dt;
   const grab = e.state == 'held' || e.state == 'pinned', AN = grab ? e.an : null, live = e.state == 'down' || grab, dead = e.state == 'dead';
@@ -420,7 +422,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* a body flung through the air (thrown, slammed: 85 'fling') keeps its speed until it lands: air barely slows a person */
   const damp_ = (r.fly || e.tb) && !grab ? .998 : GT ? lerp(.995, .955, gw) : live ? (AN || WT || (e.gp || 0) > 0 ? .99 : lerp(.99, .9, smooth(.7, 1.6, r.hit)))/* (winded, they lie still: a limb that was held off by another one kept swinging till they got up) */ : lerp(lerp(.995, .93, settle) * (1 - .4 * rest), .99, prop);
   /* a body in water never sleeps (the flow keeps moving it), nor one with a creature's foot on it */
-  if (WT || PU.length || (live && e.gp > 0)) r.sleep = 0;
+  if (!e.frozen && (WT || PU.length || (live && e.gp > 0))) r.sleep = 0;
   /* lost to sight, far below: let go of it */
   if (gone > 170 && dead) { r.sleep = 1; r.lost = 1 }
   /* resting: nothing left to simulate, the body stays exactly as it lies */
@@ -552,7 +554,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
     r.calm = vm < .0012 ? (r.calm || 0) + dt : 0;
     /* never fall asleep in the air (or hung high on something): a dead body that is still up off the ground must come down */
     let hi = 0; for (const q of ['pel', 'che', 'hea']) { const a = p[q]; hi = max(hi, a[1] - G(a[0], a[2], a[1] + .35)) }
-    if ((r.calm > .25 || r.dT > 9 && !gone || ebb == 1) && hi < .95 && !(prop > .08 && r.dT < 15)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
+    /* (in water a body floats at the surface, high over the bed: it still settles there) */
+    if ((r.calm > .25 || r.dT > 9 && !gone || ebb == 1) && (hi < .95 || !!WT) && !(prop > .08 && r.dT < 15)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
   }
   /* trunks, walls and props: pushed out sideways, once a frame */
   if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); let dx = a[0] - x0, dz = a[2] - z0; if (dx || dz) { /* a dead body slides out of a seat, log or rock at its own pace, never teleported across the ground in a frame */ if (dead) { const d = hypot(dx, dz), cap = .06 / k; if (d > cap) { dx *= cap / d; dz *= cap / d; a[0] = x0 + dx; a[2] = z0 + dz } } o[q][0] = a[0] - dx * .1; o[q][2] = a[2] - dz * .1 } }
@@ -625,6 +628,11 @@ Rig.prototype.ragWrite = function (e) {
      behind, between the last two, it moves evenly */
   const r = this.rag, P = this.P, J = this.J, u = r.sleep ? 1 : clamp(r.acc * 90), p = {};
   for (const q in r.p) { const a = r.pp[q] || r.p[q], b = r.p[q]; p[q] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u] }
+  /* drawn only (the physics is left alone): a dead body's hands rest near its body, not standing straight up above the shoulders */
+  if (e.state == 'dead' && !e.torn && !this.mon) for (const S of ['L', 'R']) {
+    const Sh = p['sh' + S], Hd = p['ha' + S], Wr = p['wr' + S], El = p['el' + S], ex = Hd[1] - Sh[1] - .26;
+    if (ex > 0) { Hd[1] -= ex * .7; Wr[1] -= ex * .45; El[1] -= ex * .18 }
+  }
   for (const k in p) P[k] = [...p[k]];
   const F = (x, y) => { const Y = norm(y); let Z = cross(x, Y); if (len(Z) < 1e-5) Z = cross(Y, [.3, .1, .9]); if (len(Z) < 1e-5) Z = cross(Y, [1, 0, 0]); Z = norm(Z); const X = norm(cross(Y, Z)); return [...X, ...Y, ...Z] };
   const Rc = F(sub(p.shL, p.shR), sub(p.nec, p.che)), Rp = F(sub(p.hiL, p.hiR), e.torn ? sub(mix3(p.hiL, p.hiR, .5), mix3(p.knL, p.knR, .5)) : sub(p.spi, p.pel)), Rs = F(add(sub(p.shL, p.shR), sub(p.hiL, p.hiR)), sub(p.che, p.spi));

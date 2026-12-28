@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="95a022843d1a">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="353850c91741">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -706,13 +706,15 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 .sside .spanel,:root.tx2 .sside .spanel{position:static;transform:none;width:auto;animation:none;--room:calc(100dvh - 86px - var(--card) - var(--st) - var(--sb) - 48px)}
 .st{font-size:min(var(--sf),calc(var(--rh)*.66),var(--fit,99px))}
 .tcard{pointer-events:auto;height:var(--card);display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:0 14px;padding:0 16px;border-radius:10px;background:linear-gradient(180deg,rgba(26,17,11,.92),rgba(12,11,9,.9));border:1px solid rgba(232,105,43,.36);box-shadow:0 20px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px);overflow:hidden}
-.tcard h3{margin:0;height:2.3em;display:flex;align-items:center;/* (room for two lines: a longer name moves nothing) */font:400 19px/1.15 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink);min-width:0;overflow:hidden}
+.tinfo h3{flex:none}.tcard h3{margin:0;height:2.3em;display:flex;align-items:center;/* (room for two lines: a longer name moves nothing) */font:400 19px/1.15 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink);min-width:0;overflow:hidden}
 .tinfo{min-width:0;height:100%;box-sizing:border-box;padding-top:8px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;overflow:hidden}
 .tstats{display:flex;flex-wrap:wrap;gap:0 8px;max-height:5.4em;overflow:hidden;font:400 12px/1.3 var(--sans);color:var(--dim)}
 .tstats[hidden]{display:none}.tstats span{white-space:nowrap}.tstats b{font-weight:600;color:rgba(236,229,214,.85);margin-right:3px}.tstats .g{color:var(--good)}.tstats .b{color:#ee7a63}
 /* walking noise: its own clear category under the stats */
 #noiseBox{margin:8px -6px 0;padding:6px 6px 0;height:46px;box-sizing:border-box;overflow:hidden;border-top:1px solid rgba(236,229,214,.12);display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.25;color:var(--dim)}
-#noiseBox b{font:600 10px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--em)}
+#noiseBox b{white-space:nowrap;font-size:9px;letter-spacing:.1em}
+#noiseBox span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#noiseBox b{font:600 9px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--em)}
 #noiseBox[data-word=Quiet] span{color:var(--good)}#noiseBox[data-word=Loud] span{color:#ee7a63}
 .tpic{display:grid;place-items:center;width:88px;height:66px}.tpic canvas{width:100%;height:100%;object-fit:contain}.tpic svg{width:54px;height:54px;fill:none;stroke:var(--dim);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 
@@ -741,7 +743,7 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .st{font-size:min(var(--sf),calc(var(--rh)*.78),var(--fit,99px))}
  .tcard{grid-template-columns:50px minmax(0,1fr);gap:0 8px;padding:0 8px;border-radius:8px}.tcard h3{font-size:13.5px;line-height:1.1;height:2.2em}
  .tinfo{gap:1px;padding-top:6px}.tstats{font-size:10px;line-height:1.2;gap:0 6px;max-height:6.2em}
- #noiseBox{margin-top:5px;padding-top:4px;height:31px;font-size:10.5px;gap:1px}#noiseBox b{font-size:8.5px}
+ #noiseBox{margin-top:5px;padding-top:4px;height:31px;font-size:10.5px;gap:1px}#noiseBox b{font-size:8px;letter-spacing:.06em}
  .tpic{width:50px;height:38px}.tpic svg{width:32px;height:32px}
 }
 @media(max-aspect-ratio:4/5){
@@ -762,7 +764,7 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .kc,.kc.wc{min-height:44px;padding:5px 10px}.kc b{font-size:16px}.gear .kitg{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:6px}.kc svg{width:22px;height:22px}.kc{gap:8px}.kc:not(.wc){gap:5px;padding:5px 4px 5px 6px}.kc:not(.wc) b{font-size:14.5px}
  .sside{display:contents}.sside .spanel,:root.tx2 .sside .spanel{position:absolute;pointer-events:auto;animation:fade .5s both}
  /* the thing stands at your person's side, where an upright screen has the room */
- .sside .tcard{--card:auto;position:absolute;left:calc(8px + var(--sl));bottom:calc(var(--cp) + 6px);width:min(240px,66vw);height:120px;grid-template-columns:minmax(0,1fr);gap:3px;padding:7px 9px;border-radius:9px;animation:fade .5s both}
+ .sside .tcard{--card:auto;position:absolute;left:calc(8px + var(--sl));bottom:calc(var(--cp) + 6px);width:min(240px,66vw);height:120px;grid-template-columns:minmax(0,1fr);grid-template-rows:42px minmax(0,1fr);align-items:start;gap:3px;padding:7px 9px;border-radius:9px;animation:fade .5s both}
  .tcard h3{font-size:15.5px;line-height:1.05;height:2.1em;display:flex;align-items:center}.tpic{width:100%;height:42px}.tpic canvas{height:42px}.tpic svg{width:40px;height:40px}
  .tinfo{padding-top:6px}
  .tstats{font-size:10.5px;line-height:1.2;gap:0 6px;max-height:6em;overflow:hidden}#noiseBox{display:none}
@@ -770,7 +772,7 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  /* the first page fits as it opens: Quick build and all three sliders */
  @media(max-height:880px){.chead{padding-top:3px;padding-bottom:2px}.ctabs{padding-bottom:3px}.ctabs button{min-height:38px;gap:1px}}
  @media(max-height:700px){.cpanel,.sside{--cp:max(50dvh + 13px,348px)}.cpanel{padding-top:2px}.ctabs button{min-height:40px}.ctabs svg{width:18px;height:18px}.ctabs button{font-size:10.5px;gap:1px}.chead{padding-bottom:3px}}
- @media(max-height:800px){.sside .tcard{bottom:calc(var(--cp) + 4px);width:min(240px,66vw);grid-template-columns:36px minmax(0,1fr);gap:0 6px;padding:5px 8px}.tpic{height:30px}.tpic canvas{height:30px}.tpic svg{width:26px;height:26px}.tcard h3{font-size:13.5px;height:2.1em}}
+ @media(max-height:800px){.sside .tcard{bottom:calc(var(--cp) + 4px);width:min(240px,66vw);grid-template-columns:36px minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:0 6px;padding:5px 8px}.tpic{height:30px}.tpic canvas{height:30px}.tpic svg{width:26px;height:26px}.tcard h3{font-size:13.5px;height:2.1em}}
 }
 
 /* ---------- a picture for every choice, one short word under it (93d-thing-pics; owner messages 144 and 145) ---------- */
@@ -3076,7 +3078,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
   <aside class="spanel" id="spanel" aria-label="Your stats">
    <h3>You</h3>
    <div id="stats"></div>
-   <div id="noiseBox" aria-label="Walking noise"><b>Walking noise</b><span id="noiseDesc"></span></div>
+   <div id="noiseBox" aria-label="Walking noise"><b>Walking noise · lower is quieter</b><span id="noiseDesc"></span></div>
    <p class="said" id="sSay" aria-live="polite"></p>
   </aside>
   <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><div class="tinfo"><h3 id="thN"></h3><div class="tstats" id="thS"></div></div></section>
@@ -3179,7 +3181,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
     <div class="monr">
     <div class="f" id="monRow"><span>How many</span><div class="seg" id="sMon" role="group" aria-label="How many monsters"><button data-v="0">None<small></small></button><button data-v="1">One</button><button data-v="2">Two</button><button data-v="3">Three</button></div></div>
     <div class="f" id="whoRow"><span id="whoL">Who plays it</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="pick">Pick</button><button data-v="ai">AI</button></div></div>
-    <div class="f" id="wakeRow"><span>It wakes<small id="wakeH" hidden>In the first half</small></span><div class="seg" id="sWake" role="group" aria-label="When it wakes"><button data-v="0">At once</button><button data-v="-1">1–3 min</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="120">2 min</button><button data-v="180">3 min</button></div></div>
+    <div class="f" id="wakeRow"><span>It wakes<small id="wakeH" hidden>In the first half</small></span><div class="seg" id="sWake" role="group" aria-label="When it wakes"><button data-v="0">At once</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="180">3 min</button><button data-v="240">4 min</button><button data-v="300">5 min</button></div></div>
     </div>
     <!-- its strength and its power: what they are now, and the way to them -->
     <button class="sm mstr" id="bMonAdv" aria-haspopup="dialog"><span>Strength and power</span><small id="monStr"></small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button>
@@ -3245,7 +3247,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
    <!-- all a game says about people's own things (owner message 319); what they wear is always theirs -->
    <section class="osec" id="advBring"><h3>People start with</h3>
     <div class="seg" id="sKit" role="group" aria-label="People start with"><button data-v="0">What they picked</button><button data-v="1">No guns</button><button data-v="6">Torches</button><button data-v="7">Flashlights</button><button data-v="8">Flare guns</button><button data-v="9">Everyone gets a gun</button><button data-v="5">Nothing</button></div>
-    <button class="tog" id="tGunFull"><span>Start their guns full<small>Full magazines from the start. Always on in Hunt.</small></span><i></i></button>
+    <button class="tog" id="tGunFull"><span>Start their guns full<small>Full magazines from the start. On by default in Hunt; turn it off for an empty start.</small></span><i></i></button>
    </section>
    <section class="osec" id="advFind"><h3>Things to find</h3>
     <div id="opts"></div>
@@ -13724,7 +13726,7 @@ void main(){float l=vE.x;bool fo=l>5.5&&l<10.5||l>14.5&&l<15.5||l>32.5&&l<34.5;/
  #ifdef BAKE
  o=vec4(sqrt(alb*mix(.55,1.,ao)),1.);o1=vec4(normalize(vN)*.5+.5,1.);
  #else
- vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:l>50.5&&l<51.5?.7:0.,sp);if(l>50.5&&l<51.5)L_+=alb*max(uAmU*1.3,vec3(.125,.138,.162)*smoothstep(1.2,.7,distance(vP,uCam)));/* (paper: a light behind it comes through, and what little there is lies on all of it. Right before your own eyes it can always be read, dimly: eyes get used to a pale sheet) */
+ vec3 L_=lit(vP,N,gN,alb,R,ao,fo?1.:l>50.5&&l<51.5?.7:0.,sp);if(l>50.5&&l<51.5)L_+=alb*max(uAmU*1.3,vec3(.125,.138,.162)*smoothstep(1.2,.7,distance(vP,uCam)));if(l>24.5&&l<25.5)L_+=vec3(.55,.42,.20)*ao;/* a lit phone screen glows *//* (paper: a light behind it comes through, and what little there is lies on all of it. Right before your own eyes it can always be read, dimly: eyes get used to a pale sheet) */
 #ifdef WINTER
  L_=snowSees(L_,snCov);
 #endif
@@ -19729,8 +19731,8 @@ const seeOf = e => e.mon || !e.ap ? 1 : wearOf(apOn(e)).see * bodyMul(e.ap).seen
    they are hurt (so) and one to pull out (bo), nothing on the back */
 function giveStartKit(e, opt) {
   const o = opt || (G.setup && G.setup.opt) || {}, A = e.ap = wornAp(e.ap, o), rule = startRule(o), k = START_KIT[A.st | 0] || 'torch';
-  /* guns start empty except when the host says Start their guns full (opt.gunfull; always on in Hunt) */
-  const fullGun = !!(o.gunfull || o.hunt);
+  /* guns start empty except when the host says Start their guns full (opt.gunfull; on by default in Hunt, can be turned off) */
+  const fullGun = !!o.gunfull;
   const id = 40000 + e.id * 4;
   e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0, fkit: 0}; e.rl = 0; e.back = e.wt = null; e.hip = [];
   if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: typeof winterOn == 'function' && winterOn() && !(opt && opt.lit === 0) ? 1 : 0};
@@ -21436,7 +21438,7 @@ function friendly(e,h){if(alive(h)&&h.ai&&h.ai.loyal!=null){h.ai.loyal=max(0,h.a
 function melee(e){const t=e.tool,k=t?t.k:e.lt?e.lt.k:'none',W0=WPN[k],W=e.anim.jab?{...W0,d:W0.d*.3,r:W0.r*.7}:W0;const f=dirOf(aimYaw(e)),bad=e.anim.bad;if(bad&&random()<.45)return;/* who it lands on: 40b-aim-turn */const H=meleePick(e,W);if(!H)return;if(H.mon){const m=H;hurtMon(m,hitMon(k)*strOf(e)*(bad?.45:1)*(W.fire&&!e.lt.lit?.4:1)*(.85+random()*.3),e,k);emit('snd',{n:EDGED[k]?'stab':'thud',p:m.pos});if(k=='stick'){t.use=(t.use||0)+1;if(t.use>=4){e.tool=null;refreshHold(e);emit('snd',{n:'snap',p:e.pos})}}return}
  {friendly(e,H);H.killer=e.id;H.fallK=mul(f,1.6);emit('snd',{n:EDGED[k]?'stab':'thud',p:H.pos});blowTo(H,W.d*1.25*strOf(e)*(bad?.5:1)*(W.fire&&!e.lt.lit?.5:1),e,'m_'+k);if(alive(H)&&BONEBR[k]&&random()<.4)breakLimb(H,floor(random()*4))}}
 function fire(e){const t=e.tool,sg=t.k=='shotgun';t.ammo--;e.shotT=G.t;e.rl=0;e.cd=GUNS[t.k].cd;e.anim={n:'shot',t:0,len:.5};if(!e.at)e.yaw=e.look;e.aim=true;const bad=TWO[t.k]&&(arms(e)<2||!!e.lt);const o=add(e.pos,[0,e.state=='crawl'?.4:eyeY(e,1.45),0]),base=aimFrom(e,o),sp=(bad?.13:.012)+shakeAim(e)+(hypot(e.vel[0],e.vel[2])>.5?.02:0)+(e.state=='crawl'?.025:0);const d=norm(add(base,[(random()-.5)*sp*2,(random()-.5)*sp*2,(random()-.5)*sp*2]));emit('shot',{p:madd(o,d,.7),d,sg,id:e.id});let best=null,bt=GUN_R[t.k]||70;/* the real trunks, as the aim dot sees them (87-aim-dot.js) */const wall=solidRay(o,d,bt);if(wall!=null)bt=wall;for(const m of monsters()){if(!alive(m))continue;const[q,tt]=monRay(m,o,d,sg?.95:.62);if(q&&tt<bt+.2/* not through the trunk it hides behind */){best=m;bt=tt}}const hp=ffOn()?shotHit(e,o,d,bt,sg):null;if(hp){friendly(e,hp.h);shotPerson(hp.h,hp.part,sg?110*clamp(1.3-hp.t/20,.2,1):78,e,sg&&hp.t<6);return}if(best)hurtMon(best,/* by the part it hits: 40e */monShotD(best,sg?MON_GUN.shotgun*clamp(1.25-bt/24,.25,1):MON_GUN.revolver,monPart(best,o,d)),e,t.k);G.lastShot={p:[...e.pos],t:G.t}}
-function throwTool(e){if(e.fh&&e.fh.k=='flaregun')return;/* nobody throws that away */if(e.fh&&e.fh.k=='flare'&&!e.fh.lit){if(typeof flareLight=='function')flareLight(e,e.fh);return}/* a held flare lights first, only a burning one is thrown */e.anim={n:'throw',t:0,len:.7,w:okL(e,1)?1:0};e.cd=.9}
+function throwTool(e){if(e.fh&&e.fh.k=='flaregun')return;/* nobody throws that away */e.anim={n:'throw',t:0,len:.7,w:okL(e,1)?1:0};e.cd=.9}
 function launch(e){const it=inHand(e);if(!it)return;/* onto the dot (40b-aim-turn) */const{o,sp,up,st}=throwHow(e),d=throwAim(e).d;const x=dropItem(e,e.fh?'fh':'tool');x.p=madd(o,d,st);x.v=add(mul(d,sp),[0,up,0]);x.thr=1;x.by=e.id;if(POKE[it.k])x.d=[...d];x.w=POKE[it.k]?0:it.k=='rock'?2:11;x.q=null;itemDirty(x);emit('snd',{n:'whoosh',p:e.pos})}
 /* --- interaction --- */
 const FIRES=()=>REGL.filter(r=>r.t=='camp'&&campLit(r)),ffOn=()=>!(G.setup&&G.setup.opt&&G.setup.opt.ff===false);
@@ -22572,6 +22574,8 @@ function logsOver(p, k) {
 }
 
 Rig.prototype.ragStep = function (e, dt, G) {
+  /* a body laid out by the record of the night (92c) stays exactly as it was kept: no current, foot or stray blow moves it again */
+  if (e.kept) { this.ragWrite(e); return }
   const r = this.rag, M = this.mon, k = this.k || 1, h = 1 / 90, PS = this.ragPoses;
   r.acc = min(r.acc + dt, .06); r.t += dt;
   const grab = e.state == 'held' || e.state == 'pinned', AN = grab ? e.an : null, live = e.state == 'down' || grab, dead = e.state == 'dead';
@@ -22771,7 +22775,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* a body flung through the air (thrown, slammed: 85 'fling') keeps its speed until it lands: air barely slows a person */
   const damp_ = (r.fly || e.tb) && !grab ? .998 : GT ? lerp(.995, .955, gw) : live ? (AN || WT || (e.gp || 0) > 0 ? .99 : lerp(.99, .9, smooth(.7, 1.6, r.hit)))/* (winded, they lie still: a limb that was held off by another one kept swinging till they got up) */ : lerp(lerp(.995, .93, settle) * (1 - .4 * rest), .99, prop);
   /* a body in water never sleeps (the flow keeps moving it), nor one with a creature's foot on it */
-  if (WT || PU.length || (live && e.gp > 0)) r.sleep = 0;
+  if (!e.frozen && (WT || PU.length || (live && e.gp > 0))) r.sleep = 0;
   /* lost to sight, far below: let go of it */
   if (gone > 170 && dead) { r.sleep = 1; r.lost = 1 }
   /* resting: nothing left to simulate, the body stays exactly as it lies */
@@ -22903,7 +22907,8 @@ Rig.prototype.ragStep = function (e, dt, G) {
     r.calm = vm < .0012 ? (r.calm || 0) + dt : 0;
     /* never fall asleep in the air (or hung high on something): a dead body that is still up off the ground must come down */
     let hi = 0; for (const q of ['pel', 'che', 'hea']) { const a = p[q]; hi = max(hi, a[1] - G(a[0], a[2], a[1] + .35)) }
-    if ((r.calm > .25 || r.dT > 9 && !gone || ebb == 1) && hi < .95 && !(prop > .08 && r.dT < 15)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
+    /* (in water a body floats at the surface, high over the bed: it still settles there) */
+    if ((r.calm > .25 || r.dT > 9 && !gone || ebb == 1) && (hi < .95 || !!WT) && !(prop > .08 && r.dT < 15)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
   }
   /* trunks, walls and props: pushed out sideways, once a frame */
   if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); let dx = a[0] - x0, dz = a[2] - z0; if (dx || dz) { /* a dead body slides out of a seat, log or rock at its own pace, never teleported across the ground in a frame */ if (dead) { const d = hypot(dx, dz), cap = .06 / k; if (d > cap) { dx *= cap / d; dz *= cap / d; a[0] = x0 + dx; a[2] = z0 + dz } } o[q][0] = a[0] - dx * .1; o[q][2] = a[2] - dz * .1 } }
@@ -22976,6 +22981,11 @@ Rig.prototype.ragWrite = function (e) {
      behind, between the last two, it moves evenly */
   const r = this.rag, P = this.P, J = this.J, u = r.sleep ? 1 : clamp(r.acc * 90), p = {};
   for (const q in r.p) { const a = r.pp[q] || r.p[q], b = r.p[q]; p[q] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u] }
+  /* drawn only (the physics is left alone): a dead body's hands rest near its body, not standing straight up above the shoulders */
+  if (e.state == 'dead' && !e.torn && !this.mon) for (const S of ['L', 'R']) {
+    const Sh = p['sh' + S], Hd = p['ha' + S], Wr = p['wr' + S], El = p['el' + S], ex = Hd[1] - Sh[1] - .26;
+    if (ex > 0) { Hd[1] -= ex * .7; Wr[1] -= ex * .45; El[1] -= ex * .18 }
+  }
   for (const k in p) P[k] = [...p[k]];
   const F = (x, y) => { const Y = norm(y); let Z = cross(x, Y); if (len(Z) < 1e-5) Z = cross(Y, [.3, .1, .9]); if (len(Z) < 1e-5) Z = cross(Y, [1, 0, 0]); Z = norm(Z); const X = norm(cross(Y, Z)); return [...X, ...Y, ...Z] };
   const Rc = F(sub(p.shL, p.shR), sub(p.nec, p.che)), Rp = F(sub(p.hiL, p.hiR), e.torn ? sub(mix3(p.hiL, p.hiR, .5), mix3(p.knL, p.knR, .5)) : sub(p.spi, p.pel)), Rs = F(add(sub(p.shL, p.shR), sub(p.hiL, p.hiR)), sub(p.che, p.spi));
@@ -28100,7 +28110,7 @@ function senseLight(h) {
   if (h.mon) { if (h.tool && h.tool.k == 'torch' && h.tool.lit) L += 1.2 }
   else if (h.lt && h.lt.lit) L += OWN_LIGHT[h.lt.k] || OWN_LIGHT.flash;
   /* a lit phone in their hand (96h-phone): much dimmer than a flashlight */
-  if (!h.mon && typeof phLitOn == 'function' && phLitOn(h) && (typeof S == 'undefined' || S.phlight !== false)) L += .08;
+  if (!h.mon && typeof phLitOn == 'function' && phLitOn(h)) L += .08;
   /* other people's torches, and flashlight beams on them */
   for (const o of hunters()) {
     if (o === h || !o.lt || !o.lt.lit || !alive(o)) continue;
@@ -29267,12 +29277,12 @@ const MODES = {
 };
 const MODE_LIST = ['classic', 'night', 'hunt', 'reach', 'obj'];
 const LENS = [2, 5, 10, 15, 20, 25, 30, 45, 60, 120];   // minutes (only for modes with a length: 55b-mode-rules)
-const WAKES = [0, 30, 60, 120, 180];                       // seconds the monsters sleep at the start
-const WAKE_RAND = -1, WAKE_MIN = 30, WAKE_MAX = 180, WAKE_NEAR = 5;   // random 30 s to 3 min; wakes if a player comes within 5 m (about 16 ft)
+const WAKES = [0, 30, 60, 180, 240, 300];                  // seconds the monsters sleep at the start
+const WAKE_NEAR = 5;                                        // wakes if a player comes within 5 m (about 16 ft)
 const modeId = s => { s = s || G.setup; return s && MODES[s.mode] ? s.mode : 'classic' };
 const modeOf = s => MODES[modeId(s)];
 const lenTxt = m => !m ? 'No limit' : m < 60 ? m + ' min' : m == 60 ? '1 hour' : m / 60 + ' hours';
-const wakeTxt = s => s === WAKE_RAND ? '1–3 min later' : !s ? 'At once' : s < 60 ? s + ' s later' : s / 60 + ' min later';
+const wakeTxt = s => !s ? 'At once' : s < 60 ? s + ' s later' : s / 60 + ' min later';
 const monAsleep = () => !!(G.setup && G.setup.wake > 0 && !(G.md && G.md.wk) && G.t < G.setup.wake);
 /* does a killed monster come back? Open woods always; Survive the night only when the host turned it on (setup.monBack).
    Default: no - killing it ends the night and the players win. */
@@ -29400,7 +29410,6 @@ const curStage = () => { const D = G.md, P = G.mp; if (!D || !P) return null; if
 
 /* ---------- the start of a night (every machine, from startMatch) ---------- */
 function modeStart(s) {
-  if (s.wake === WAKE_RAND) s.wake = wakeDelay(s);   // the random wait is made from the seed, the same on every page
   G.inf = !(s.len > 0); if (G.inf) G.len = 1e7;
   G.md = {st: 0, d: [], wt: 0, out: {}, dn: {}, sc: 0, wk: 0, gn: 0};
   G.mp = modePlan(s);
@@ -29915,19 +29924,10 @@ const ownTxt = s => ({len: () => lenTxt(setLen(s)), last: () => setLast(s) == 1 
    end it has on the clock. This is the one place that says so: the setup's row, a saved setup, what friends are told,
    the start of a night, and coming back into one all ask here. */
 const wakesIn = len => WAKES.filter(w => !(len > 0) || w * 2 <= len);
-const wakeRandOK = len => !(len > 0) || len >= 2 * WAKE_MIN;
-const WAKE_PICK = [0, WAKE_RAND, 30, 60, 120, 180];
-const wakeChoices = len => [0, ...(wakeRandOK(len) ? [WAKE_RAND] : []), ...wakesIn(len).filter(w => w > 0)];
+const WAKE_PICK = WAKES;
+const wakeChoices = len => wakesIn(len);
 const wakeIn = (w, len) => {
-  if (+w === WAKE_RAND) return wakeRandOK(len) ? WAKE_RAND : 0;
   const L = wakesIn(len).filter(x => x <= (+w || 0)); return L.length ? L[L.length - 1] : 0;
-};
-/* the actual random wait of a night (seconds): 30 s to 3 min, never past half of a night with a length; the same seed, the same wait */
-const wakeDelay = s => {
-  const len = (s.pub && +s.pub.end) || +s.len || 0, max = len > 0 ? min(WAKE_MAX, floor(len / 2)) : WAKE_MAX;
-  if (max < WAKE_MIN) return 0;
-  const r = rng(codeSeed(String(s.seed ?? s.mid ?? '') + 'wake'))();
-  return WAKE_MIN + floor(r * (max - WAKE_MIN + 1));
 };
 /* a setup (SET, a preset, a lobby's cfg): its wait as its night will play it. SET.wake keeps what was asked for, so a
    longer night brings it back */
@@ -29935,7 +29935,6 @@ const setWake = s => setMon(s) ? wakeIn(s && s.wake, setLen(s) * 60) : 0;
 /* a night about to be played (startMatch): held to it whoever made it, changed in place */
 const wakeHold = s => {
   let w = s.ents && !s.ents.some(d => d.mon) ? 0 : wakeIn(s.wake, s.pub && +s.pub.end || s.len);
-  if (w === WAKE_RAND) w = wakeDelay(s);
   if (s.wake !== w) s.wake = w; return s;
 };
 
@@ -31328,7 +31327,7 @@ const TLY={std:['Standard',{size:1,swap:false,stick:'float',pos:{}}],close:['Clo
 const PLY={std:['Standard',{}],bump:['Bumpers',{use:5,aim:4,bind:7,drop:6}],south:['Sticks swapped',{swap:1}],lefty:['Left trigger',{use:6,aim:7,bind:4,drop:5}]};
 /* pick: the prompt at things you can pick up, on unless you turn it off (owner msg 121). It was 'hint', off, and that
    was kept with everyone's settings: the new name turns it on for them too */
-const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,kitw:false/* what is on the belt and the back, in words in a corner (owner msg 308) */,phlight:true/* the phone in your hand gives a soft glow in the dark (96h-phone) */,heads:'close',hear:false,units:'imp',bright:1,input:'auto',full:true,ori:'auto'/* which way up in a game: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},grp:{on:false,ids:[]}/* calm buttons behind one (86c) */,keys:{...KEYS0},/* 81-binds, 80b-jobs */kb:{},pb:{},sep:{},vib:1,torch:'side',vc:{}};
+const SET0={tut:0,less:false/* less blood and gore (80b-age) */,pick:true,kitw:false/* what is on the belt and the back, in words in a corner (owner msg 308) */,heads:'close',hear:false,units:'imp',bright:1,input:'auto',full:true,ori:'auto'/* which way up in a game: 81-screen-turn */,kbl:'wasd',tly:'std',ply:'std',fp:false,q:null,sens:1,inv:false,vol:.9,mono:false,txt:1,calm:false,softl:false,shake:1,stick:'float',vis:true,runToggle:false,aimToggle:false,swap:false,size:1,op:1,x:{},pos:{},grp:{on:false,ids:[]}/* calm buttons behind one (86c) */,keys:{...KEYS0},/* 81-binds, 80b-jobs */kb:{},pb:{},sep:{},vib:1,torch:'side',vc:{}};
 /* what an account takes along to every device. The rest (what you play with, touch buttons, screen, sound, the prompts you
    see, how the camera turns) belongs to the device it was set on (owner msg 149) */
 const SET_ACC=['tut','less','units','kbl','keys','ply','kb','pb','sep','fp','torch','calm','hear','heads'];
@@ -31416,7 +31415,6 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   segCtl('Units',[['imp','Feet and inches'],['met','Metric']],S.units=='met'?'met':'imp',sv(v=>{S.units=v;if(typeof menuSync=='function')menuSync()}),'Heights and distances: 5\'10" and 300 ft, or 1.78 m and 90 m.'),
   togCtl('Show what you can pick up',S.pick,sv(v=>S.pick=v),'Shows when you can pick up, climb or use something.'),
   togCtl('Show what is on your belt',S.kitw,sv(v=>S.kitw=v),'In words in a corner: what you carry on your belt and your back. Off, you look down at yourself.'),
-  togCtl('Phone glows in the dark',S.phlight!==false,sv(v=>S.phlight=v),'The phone in your hand gives a soft, small glow (not a flashlight). Off, it gives no light and the monster cannot see it.'),
   segCtl('Torch position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=null}),'How high you carry a torch. T, the mouse wheel or the D-pad change it in a night.'),
   btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'))}
  if(setTab=='graphics'){const o=gfxCur(),pr=gfxPre();
@@ -33699,7 +33697,7 @@ function spanNew(S) {
   for (const w of [-S.hl, 0, S.hl]) { const q = spW(S, 0, w); bakeDirty(q[0], q[1]) }
   /* what lay or stood on it: things and the dead fall with it */
   for (const it of G.items || []) if (!it.fly && it.p && abs(it.p[0] - S.x) < S.hl + 1 && abs(it.p[2] - S.z) < S.hl + 1 && G.host) { const [u, w] = pL(S, it.p[0], it.p[2]); if (abs(u) < S.hw && abs(w) < S.hl && abs(it.p[1] - spY(S, w)) < .8 && surf(it.p[0], it.p[2], it.p[1] + .3) < it.p[1] - .25) { it.fly = 1; it.q = null; it.stuck = 0; it.v = [0, -.4, 0]; it.w = 1; itemDirty(it) } }
-  for (const e of G.ents || []) if (e.state == 'dead' && hypot(e.pos[0] - S.x, e.pos[2] - S.z) < S.hl + 1) { e.frozen = 0; const r = e.rig && e.rig.rag; if (r) { r.sleep = 0; r.still = 0; r.calm = 0 } }
+  for (const e of G.ents || []) if (e.state == 'dead' && !e.kept && hypot(e.pos[0] - S.x, e.pos[2] - S.z) < S.hl + 1) { e.frozen = 0; const r = e.rig && e.rig.rag; if (r) { r.sleep = 0; r.still = 0; r.calm = 0 } }
   /* and an AI on its way here looks again */
   if (G.host) for (const e of G.ents || []) if (e.ai && e.ai.wx && e.ai.wx.S === S && !(spOpen(S) && !S.f)) { e.ai.wx = null; e.ai.wck = 0 }
 }
@@ -35397,7 +35395,7 @@ function bodyPush(ev) {
   bloodFx(ev.p, .35 + .4 * ev.n, ev.d);
   const h = G.ents.find(x => x.id == ev.h), R = h && h.rig && h.rig.rag, m = G.me;
   if (m && m.id == ev.id) { FX.shake = max(FX.shake, .18 * ev.n); rumble(min(1, .3 + .3 * ev.n), 120) }
-  if (!R || !R.p || !R.o || R.lost) return;
+  if (!R || !R.p || !R.o || R.lost || h.kept) return;
   const k = h.rig.k || 1, q = mul(ev.p, 1 / k), v = (1.1 + 1.7 * ev.n) / 90 / k;
   h.frozen = 0; h.stir = G.t + 5; R.sleep = 0; R.calm = 0; R.still = 0; R.hit = min(R.hit || 0, .25); R.dT = min(R.dT || 0, .8);
   for (const n in R.p) { const w = exp(-dist(R.p[n], q) * k / BODY.r); R.o[n][0] = R.p[n][0] - ev.d[0] * v * w; R.o[n][1] = R.p[n][1] - max(.25, ev.d[1]) * v * w; R.o[n][2] = R.p[n][2] - ev.d[2] * v * w }
@@ -35510,7 +35508,7 @@ function layTell(e, g) {
   if (!r.sleep) r.told = 0; else if (!r.told && !r.lost && G.phase == 'play') { r.told = 1; const b = bodyJoints(e, e.pos); if (b) emit('lay', {h: e.id, p: v2(e.pos), b: bodyJoints(e, v2(e.pos))}) }
 }
 function layGo(ev) {
-  const e = !G.host && G.ents.find(x => x.id == ev.h), r = e && e.rig && e.rig.rag; if (!r || e.state != 'dead' || !Array.isArray(ev.b) || ev.b.length != RAGK.length * 3 || !ev.b.every(fin) || !fin3(ev.p)) return;
+  const e = !G.host && G.ents.find(x => x.id == ev.h), r = e && e.rig && e.rig.rag; if (!r || e.kept || e.state != 'dead' || !Array.isArray(ev.b) || ev.b.length != RAGK.length * 3 || !ev.b.every(fin) || !fin3(ev.p)) return;
   const k = e.rig.k || 1, to = {}, from = {}; let m = 0, i = 0;
   for (const q of RAGK) { from[q] = [...r.p[q]]; to[q] = [0, 1, 2].map(j => ev.p[j] / k + ev.b[i++] / 1e3); m = max(m, dist(from[q], to[q]) * k) }
   if (m < .02) return; r.lg = {from, to, t: 0, len: m > 6 ? 0 : clamp(m / 1.1, .35, 3)}; r.sleep = 1; e.frozen = 0;
@@ -35779,7 +35777,7 @@ $('ldR').onclick=()=>reloadIn();
 function landOf(o){if(!o)return 1;if(amtOn(o))return[0,0,1,2,2][amtLv(o,'nb')];if(o.land!=null)return clamp(+o.land|0,0,2);return[0,1,2,2][clamp(+(o.obj??1)|0,0,3)]}
 const objOf=o=>!o?1:o.land!=null?[0,1,3][clamp(+o.land|0,0,2)]:clamp(+(o.obj??1)|0,0,3),mapOf=o=>clamp(+((o&&o.map)??1)|0,0,4);
 function loadWorld(code,opt){seaSet(seaOf(opt));seaUse();snowInit(code);/* the season first: everything below is made for it */G.worldCode=code;fenced('results',endShut);/* 92e */for(const c of chunks.values())if(c.gl){gl.deleteVertexArray(c.gl.va);gl.deleteBuffer(c.gl.vb)}chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(opt),mapOf(opt),objOf(opt),amtOn(opt)?amtLv(opt,'nb'):null);itemsFor(opt);/* what lies where, and how much of it (39c-loot) */findHorizon(terrainH(6,1)+2.2);buildFar();G.items=ITEMS;G.blood=[];G.gibs=[];FX.parts=[];G.warm=1;sunC=[0,-1e9,0]}
-function startMatch(s,full){/* a hunt starts everybody with their gun, full (39e wornAp, 39b giveStartKit); known from the mode, whoever set the night up */s.opt={...s.opt,hunt:s.mode=='hunt'?1:0,gunfull:s.mode=='hunt'||!!(s.opt&&s.opt.gunfull)};scrEnter();/* before the woods are built: the tap that started it still counts (81) */wakeHold(s);/* never awake after half the night (55b-mode-rules) */loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;/* who stands where in the line: shuffled by the night's seed, the same on every device (owner msg 162; whoever played was always at its right end) */const LN=[...Array(nh).keys()],lr=rng(codeSeed(String(s.seed||s.mid)+(s.mid||'')+'line'));for(let i=nh-1;i>0;i--){const j=floor(lr()*(i+1));[LN[i],LN[j]]=[LN[j],LN[i]]}let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host/* bots only: nobody plays a real person but themselves (94c-leave) */;let e;if(d.mon){const a=s.a+2.4*mi++,r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1);else if(!d.ai&&!(s.opt&&s.opt.mnv===false)&&!(s.wake>0)){/* a player's monster starts awake with its night sight on (owner, message 84: on by default; Q turns it off); asleep, it has only normal sight until it wakes */e.pow=1;e.eye=1}}else{const li=LN[hi],o=(li-(nh-1)/2);const x=-4.2-abs(o)*.35-(li%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);giveStartKit(e,s.opt);headOf(apOn(e))}e.away=!!d.away;e.left=d.left?1:0;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
+function startMatch(s,full){/* a hunt starts everybody with their gun, full (39e wornAp, 39b giveStartKit); known from the mode, whoever set the night up */s.opt={...s.opt,hunt:s.mode=='hunt'?1:0,gunfull:!!(s.opt&&s.opt.gunfull)};scrEnter();/* before the woods are built: the tap that started it still counts (81) */wakeHold(s);/* never awake after half the night (55b-mode-rules) */loadWorld(s.seed,s.opt);Net.room=s.solo?null:s.code||s.mid;G.inAt=0;G.chg=new Map();Object.assign(G,{setup:s,phase:'cut',ct:0,t:0,len:s.len,winner:null,shown:0,host:LB.host,inp:{},rin:{},ev:[],humans:s.humans,me:null,saveT:0});G.dirty.clear();const nh=s.ents.filter(e=>!e.mon).length;/* who stands where in the line: shuffled by the night's seed, the same on every device (owner msg 162; whoever played was always at its right end) */const LN=[...Array(nh).keys()],lr=rng(codeSeed(String(s.seed||s.mid)+(s.mid||'')+'line'));for(let i=nh-1;i>0;i--){const j=floor(lr()*(i+1));[LN[i],LN[j]]=[LN[j],LN[i]]}let hi=0,mi=0;G.ents=s.ents.map(d=>{const ai=d.ai&&G.host/* bots only: nobody plays a real person but themselves (94c-leave) */;let e;if(d.mon){const a=s.a+2.4*mi++,r=135+mi*18,x=cos(a)*r,z=sin(a)*r;const life=round(monLife()*(1+monBonus(nh)));e=mkMonster({id:d.id,own:d.own,name:limitText(d.name,d.ai?TITLE_MAX:NAME_MAX)/* AI monsters: 'The second monster' whole */,skin:d.skin,pos:[x,0,z],yaw:atan2(-x,-z),life,maxLife:life});if(ai)e.ai=mkMonAI(mi-1);else if(!d.ai&&!(s.opt&&s.opt.mnv===false)&&!(s.wake>0)){/* a player's monster starts awake with its night sight on (owner, message 84: on by default; Q turns it off); asleep, it has only normal sight until it wakes */e.pow=1;e.eye=1}}else{const li=LN[hi],o=(li-(nh-1)/2);const x=-4.2-abs(o)*.35-(li%2)*.9,z=o*1.75;e=mkHunter({id:d.id,own:d.own,name:limitText(d.name,NAME_MAX),ap:cleanAp(d.ap),pos:[x,0,z],yaw:-PI/2,look:-PI/2});hi++;if(ai)e.ai=mkHumAI(hi);giveStartKit(e,s.opt);headOf(apOn(e))}e.away=!!d.away;e.left=d.left?1:0;e.pos[1]=e.mon?terrainH(e.pos[0],e.pos[2]):surf(e.pos[0],e.pos[2],500);e.look=e.yaw;if(!e.mon)refreshHold(e);if(d.own==Net.id)G.me=e;return e});
  /* the night's mode: the monsters' far start, the plan of tasks (55-modes) */modeStart(s);Object.assign(CAMV,{mj:0,y:null,bp:null,h:null,fy:null,who:null,nmT:0,dst:2.6});IN.yaw=-PI/2;IN.pitch=0;IN.cr=false;stanceSet(0);IN.trun=false;IN.d={};paused=false;if(full){applyFull(full);G.phase='play';if(G.me){IN.yaw=G.me.look;IN.pitch=0}}if(!LB.host)store.set('match',{at:Date.now(),mid:s.mid,code:s.code});show(null);buildTouch();document.body.classList.toggle('cine',!full);$('msg').style.opacity=0;rotHint();coach.on=0;$('tip').hidden=true;nsReset(full);if(!full)cutStart(s);/* first night: the controls dialog comes when the sunset is over (85 logic), and the mouse stays free until it is closed */G.howNext=!S.tut&&G.me&&!full?1:0;if(!G.howNext)lockPtr()}
 function togglePause(v){if(!playing())return;paused=v??!paused;$('pause').hidden=!paused;$('set').hidden=true;$('hud').hidden=paused;$('touch').hidden=paused||!TOUCH;$('pz').hidden=paused||!TOUCH;if(paused)$('how').hidden=true;bindFree();IN.mx=IN.my=0;if(paused){document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();G.hadLock=0;pauseInfo();pauseCode()}else{if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();lockPtr()}if(paused&&DEV!='touch'){/* (at once, and again only if it got lost: a quick second press is not undone) */const f=()=>{if(!$('pause').hidden&&!$('pause').contains(document.activeElement))$('bRes').focus({preventScroll:true})};f();setTimeout(f,30)}}
 $('pz').onclick=()=>togglePause();$('bRes').onclick=()=>togglePause(false);$('bSet').onclick=()=>{$('pause').hidden=true;openSet('game')};$('bHowP').onclick=()=>openHow(0);$('bQuit').onclick=()=>askLeave();$('bFrP').onclick=()=>frOpen();
@@ -36570,7 +36568,8 @@ const keptOK = K => !!(K && typeof K == 'object' && K.v == 1 && Array.isArray(K.
 function keptApply(K) {
   if (!keptOK(K)) return true;
   if (KEPT.q == null || KEPT.of !== K) { KEPT.q = 0; KEPT.of = K }
-  for (const t0 = performance.now(); KEPT.q < K.E.length && performance.now() - t0 < 5;) { const o = K.E[KEPT.q++], e = G.ents.find(e => e.id == o.i); if (e && !!e.mon == !!o.m) keptLay(e, o) }
+  /* at least four bodies a frame: on a slow machine the results never open with some bodies still in their old pose */
+  for (let t0 = performance.now(), n = 0; KEPT.q < K.E.length && (n < 4 || performance.now() - t0 < 5); n++) { const o = K.E[KEPT.q++], e = G.ents.find(e => e.id == o.i); if (e && !!e.mon == !!o.m) keptLay(e, o) }
   if (KEPT.q < K.E.length) return false;
   KEPT.q = null; keptThings(K);
   if (typeof endKept == 'function') endKept();
@@ -38060,7 +38059,7 @@ function noiseUI(ap) {
   const A = wornAp(ap || lookAp()), s = heroStats(A, []).by.noise, feet = APN.sh[A.sh | 0] || 'shoes';
   const b = bodyOf(A).b, build = b > .15 ? 'heavy build' : b < -.15 ? 'light build' : 'average build';
   const w = noiseWord(s.total); box.dataset.word = w;
-  $('noiseDesc').textContent = w + ' · ' + feet + ' · ' + build + ' · lower is quieter';
+  $('noiseDesc').textContent = w + ' · ' + feet + ' · ' + build;
 }
 /* now: what is shown; base: the average person the marks count from; from: before the change being made (said aloud);
    held: a finger on a slider */
@@ -38751,13 +38750,13 @@ const amtAll = o => { const v = amtLv(o, 'nb'); return v && AMTS.every(([k]) => 
    (94i-own-amounts): called before a ready-made amount is taken, and after one of the six has changed */
 function mixKeep() { const o = amtUp({...SET.opt}); if (amtAll(o) == 'x') SET.mix = Object.fromEntries(AMTS.map(([k]) => [k, o[k]])) }
 const GAME_MAX = 12, MON_MAX = 3;                            // people in one game, and monsters among them
-const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, monBack: false, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, gunfull: false, fg: true}};
+const SET_DEF = {role: 'h', max: 8, fill: true, mon: 1, who: 'rand', soloWho: 'ai', pick: [], len: 20, last: 1, goals: 4, flares: 2, mode: 'classic', wake: 0, monBack: false, open: false, late: true, name: '', opt: {map: 1, nb: 2, nw: 2, na: 2, nm: 2, ng: 2, nl: 2, hard: 1, comp: 1, dark: 1, sea: SUMMER, wx: 0, tough: 1, kit: 0, leg: 1, gunfull: false, gunfullSet: false, fg: true}};
 /* do starting guns hold full magazines? On for Hunt, otherwise only when the host turns it on. */
-const fullGuns = c => !!c && (c.mode == 'hunt' || !!(c.opt && c.opt.gunfull));
+const fullGuns = c => !!c && !!(c.opt && c.opt.gunfull);
 /* a game's options from anywhere (a save, a saved setup, another host): what is missing as it usually is, the amounts and
    what people start with in the words of now (39c amtUp, 39e startRule). fg: from when everybody had a flare gun; always on,
    or pages from before would leave the flares out of the woods */
-const optNow = o => ({...SET_DEF.opt, ...amtUp({...o}), kit: startRule(o), gunfull: !!(o && o.gunfull), leg: MG_ODDS.some(x => x[0] == (o || {}).leg) ? +o.leg : SET_DEF.opt.leg, fg: true});
+const optNow = o => ({...SET_DEF.opt, ...amtUp({...o}), kit: startRule(o), gunfull: !!(o && o.gunfull), gunfullSet: !!(o && o.gunfullSet), leg: MG_ODDS.some(x => x[0] == (o || {}).leg) ? +o.leg : SET_DEF.opt.leg, fg: true});
 const SET = (() => {
   const s = {...SET_DEF, ...store.get('lobby', {})};
   /* older saves: 'ppl' counted only the hunted, 'land' was the old three-step map */
@@ -38768,6 +38767,7 @@ const SET = (() => {
   s.opt = s.opt && typeof s.opt == 'object' ? s.opt : {};
   if (s.opt.land != null) { s.opt.obj = [0, 1, 3][s.opt.land] ?? 1; delete s.opt.land }
   s.opt = optNow(s.opt); s.opt = seaPick(s.opt, seaOf(s.opt));   // (the amounts as they were before 39c)
+  if (s.mode == 'hunt' && !s.opt.gunfullSet) s.opt.gunfull = true;   // Hunt starts with full guns unless the host turns it off
   s.monBack = s.monBack === true;   // (killing it ends the night unless the host turns this on)
   for (const [g, ks] of [['guns', ['shotgun', 'revolver']], ['heavy', ['fork', 'axe', 'bar', 'machete', 'spear', 'bat', 'knife']], ['flash', ['flash']], ['med', ['tq']], ['helm', ['helm']], ['nvg', ['nvg']]])
     if (s.opt[g] === false) { s.opt.items = {...s.opt.items}; for (const k of ks) s.opt.items[k] = false; delete s.opt[g] }
@@ -39107,7 +39107,7 @@ function lobbyUI() {
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
   tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); pressed('sKit', startRule(o)); tog('tLate', lateOn(c));
-  tog('tGunFull', fullGuns(c)); $('tGunFull').classList.toggle('na', c.mode == 'hunt'); $('tGunFull').setAttribute('aria-disabled', c.mode == 'hunt' ? 'true' : 'false');
+  tog('tGunFull', fullGuns(c)); $('tGunFull').classList.remove('na'); $('tGunFull').setAttribute('aria-disabled', 'false');
   /* the things to find, grouped */
   const op = $('opts');
   if (!op.childElementCount) for (const [g, L] of ITEM_GROUPS) {
@@ -39260,7 +39260,7 @@ $('tFF').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt,
 $('tSpec').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
 $('tMnv').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, mnv: SET.opt.mnv === false}; svL() } };
 $('tMonBack').onclick = () => { if (LB.host && !setLocked() && SET.mode == 'night') { SET.monBack = !SET.monBack; svL() } };
-$('tGunFull').onclick = () => { if (LB.host && !setLocked() && SET.mode != 'hunt') { SET.opt = {...SET.opt, gunfull: !SET.opt.gunfull}; svL() } };
+$('tGunFull').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, gunfull: !SET.opt.gunfull, gunfullSet: true}; svL() } };
 $('tFill').onclick = () => { if (LB.host && !setLocked()) { SET.fill = !SET.fill; svL() } };
 function lateFlip() { if (LB.host && !setLocked() && !SET.fill) { SET.late = SET.late === false; svL() } }
 $('tLate').onclick = lateFlip;
@@ -40053,6 +40053,7 @@ function wakeUI(c) {
 $('sMode').onclick = e => {
   const v = segV(e); if (!v || !LB.host || !MODES[v] || MODES[v].pub) return;
   SET.mode = v;   // Late join stays as set, for the modes that allow it
+  SET.opt = {...SET.opt, gunfull: v == 'hunt', gunfullSet: false};   // Hunt starts with full guns by default; other modes off
   svL();
 };
 
@@ -47431,7 +47432,7 @@ function phProp(e, props, P) {
   let z = norm(sub(P.hea, H)); z = norm(madd(z, g, -dot(z, g)));
   const x = cross(g, z), p = madd(madd(H, g, .035), z, .018);
   props.push({m: 'phone', p, q: m3q([...x, ...g, ...z]), s: [1.15, 1.15, 1.15], ts: 1});   // a touch large, to read at a distance
-  e.phP = p;   // where its glow is (below)
+  e.phP = p; e.phS = z;   // where its glow is, and which way the screen faces (below)
 }
 function phMesh() {
   const m = new Mesh();
@@ -47446,14 +47447,15 @@ const PHG = new Map();
 setInterval(() => {
   if (typeof G != 'undefined' && chatNight() && G.me && !chatMon()) phArt();   // the picture is ready before the first message
   if (typeof G == 'undefined' || !G.ents || !phNight() || typeof FX == 'undefined') { PHG.clear(); return }
-  if (typeof S != 'undefined' && S.phlight === false) { PHG.clear(); return }
   for (const e of G.ents) {
     if (!phLitOn(e)) { PHG.delete(e.id); continue }
     const y = e.yaw || 0, p = e.rig && e.rig.phK > .5 && e.phP ? e.phP.slice() : [e.pos[0] + Math.sin(y) * .32, e.pos[1] + (e.state == 'crawl' || e.state == 'down' ? .35 : 1.18), e.pos[2] + Math.cos(y) * .32];
+    /* the screen faces the eyes of whoever holds it: the glow leaves the screen that way, lighting their face and
+       what is in front of it; from behind the phone no screen light is seen (always on, never a setting) */
+    const d = e.phS ? e.phS.slice() : [-Math.sin(y), -.08, -Math.cos(y)];
     let L = PHG.get(e.id);
-    /* a soft amber glow close to the handset: a phone screen, never a flashlight beam */
-    if (!L || !FX.lights.includes(L)) { L = {p, c: [.55, .38, .16], r: 2.3, t: .18}; FX.lights.push(L); PHG.set(e.id, L) }
-    L.p = p; L.t = .18;
+    if (!L || !FX.lights.includes(L)) { L = {p, c: [.62, .46, .22], r: 3.2, t: .2}; FX.lights.push(L); PHG.set(e.id, L) }
+    L.p = p; L.d = d; L.t = .2;
   }
 }, 100);
 /* ===== More games by LanTHANZero (owner message 219) =====

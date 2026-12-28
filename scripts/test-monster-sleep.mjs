@@ -1,23 +1,16 @@
-// Monster sleep at the start: random 30 s to 3 min, wakes early when a player comes close, and has only normal
-// sight and no abilities until it wakes. Usage: node scripts/test-monster-sleep.mjs
+// Monster sleep at the start: the host picks 30 s, 1, 3, 4 or 5 min (or at once); it wakes early when a player comes
+// close, and has only normal sight and no abilities until it wakes. Usage: node scripts/test-monster-sleep.mjs
 import {bootNode} from './lib-node-game.mjs';
 let fails = 0; const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: 3}), E = g.ev, J = s => JSON.parse(E(`JSON.stringify(${s})`));
-/* ---------- the random wait and the setup choices ---------- */
-ok(E('WAKE_RAND===-1&&WAKE_MIN===30&&WAKE_MAX===180&&WAKE_NEAR===5'), 'the random wait is 30 s to 3 min, and it wakes within 5 m');
-ok(J('wakeTxt(WAKE_RAND)') === '1–3 min later', 'the setup calls it 1–3 min later');
-ok(J('wakeChoices(0)').join() === '0,-1,30,60,120,180' && J('wakeChoices(120)').join() === '0,-1,30,60' && J('wakeChoices(300)').join() === '0,-1,30,60,120', 'the choices keep the half-night rule and add the random wait');
-ok(E(`SET.wake==0 && WAKE_PICK.includes(-1) && setWake(SET)==0 && wakeTxt(0)=='At once'`), 'the setup offers 1–3 min, and At once is still the default');
-ok(E(`(()=>{SET.wake=-1;const s=castNight().setup;return setWake(SET)==-1&&s.wake==-1&&wakeHold(s).wake>=30&&wakeHold(s).wake<=180})()`), 'choosing it gives a real wait between 30 s and 180 s');
-const vals = J(`Array.from({length:120},(_,i)=>wakeDelay({wake:-1,len:1800,seed:'R'+i}))`);
-ok(vals.every(v => v >= 30 && v <= 180) && Math.min(...vals) <= 40 && Math.max(...vals) >= 170 && new Set(vals).size > 40, 'many rounds: waits cover 30 s to 180 s (seen ' + Math.min(...vals) + ' to ' + Math.max(...vals) + ' s)');
-ok(E(`wakeDelay({wake:-1,len:1800,seed:'same'})==wakeDelay({wake:-1,len:1800,seed:'same'})`), 'the same night seed gives the same wait on every page');
-const short = J(`Array.from({length:120},(_,i)=>wakeDelay({wake:-1,len:120,seed:'S'+i}))`);
-ok(short.every(v => v >= 30 && v <= 60), 'a two minute night: the random wait stays in its first half (30-60 s)');
-ok(E(`wakeIn(WAKE_RAND,120)==WAKE_RAND && wakeIn(WAKE_RAND,0)==WAKE_RAND && wakeHold({wake:WAKE_RAND,seed:'hold',ents:[{mon:1}],len:1800}).wake>=30`), 'a night is held to the rule through the lobby and the start');
-const nights = J(`(()=>{SET.mode='classic';SET.len=20;SET.wake=WAKE_RAND;const a=[];for(let i=0;i<30;i++){const r=castNight();a.push(wakeHold(r.setup).wake)}return a})()`);
-const seeded = E(`wakeDelay({wake:WAKE_RAND,len:1200,seed:'aaaaaaaaaa'})`);
-ok(nights.every(v => v >= 30 && v <= 180) && nights.every(v => v === seeded), 'real setups: every round gets its seeded random 30 s to 3 min wait (' + nights[0] + ' s here)');
+/* ---------- the setup choices ---------- */
+ok(E('WAKES.join()==="0,30,60,180,240,300" && WAKE_PICK.join()==="0,30,60,180,240,300" && WAKE_NEAR===5'), 'the waits are at once, 30 s, 1, 3, 4 and 5 min; it wakes within 5 m');
+ok(J('wakeTxt(0)')==='At once' && J('wakeTxt(30)')==='30 s later' && J('wakeTxt(60)')==='1 min later' && J('wakeTxt(240)')==='4 min later' && J('wakeTxt(300)')==='5 min later', 'each wait is named plainly');
+ok(J('wakeChoices(0)').join() === '0,30,60,180,240,300' && J('wakeChoices(120)').join() === '0,30,60' && J('wakeChoices(360)').join() === '0,30,60,180' && J('wakeChoices(600)').join() === '0,30,60,180,240,300', 'the choices keep the half-night rule: only waits that leave half the night are offered');
+ok(E(`WAKE_PICK.indexOf(-1)<0 && WAKE_PICK.indexOf(120)<0`), 'there is no random 1-3 min wait and no 2 min choice');
+ok(E(`SET.wake==0 && WAKE_PICK.includes(0) && setWake(SET)==0 && wakeTxt(0)=='At once'`), 'At once is still the default');
+ok(E(`(()=>{SET.wake=300;const s=castNight().setup;return setWake(SET)==300&&s.wake==300})()`), 'choosing 5 min puts a five minute wait on the night');
+ok(E(`wakeIn(-1,1800)==0 && wakeIn(120,1800)==60 && wakeIn(240,300)==60 && wakeHold({wake:300,ents:[{mon:1}],len:1800}).wake==300 && wakeHold({wake:300,ents:[{mon:1}],len:300}).wake==60`), 'old or too-long waits fall back to the nearest wait that fits the night');
 /* ---------- asleep, timer wake, proximity wake ---------- */
 E(`G.phase='menu';SET.mode='classic';SET.len=20;SET.wake=180;hostGame(1);startNight();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}G.t=0;0`);
 ok(E('monAsleep() && G.md.wk==0 && G.setup.wake==180'), 'the monster starts asleep with a 3 min wait');
@@ -32,8 +25,8 @@ ok(E('monAsleep() && G.md.wk==0'), 'a player 6 m away does not wake it (16 ft is
 E(`(()=>{const m=monsters()[0],h=hunters()[0];h.pos=[m.pos[0]+4,terrainH(m.pos[0]+4,m.pos[2]),m.pos[2]];h.vel=[0,0,0];return 0})()`);
 E(`T0+=.05;logic(.05);0`);
 ok(E('!monAsleep() && G.md.wk==1'), 'a player within 5 m (about 16 ft) wakes it early');
-E(`G.phase='menu';SET.mode='classic';SET.len=20;SET.wake=WAKE_RAND;hostGame(1);startNight();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}0`);
-const w = E('G.setup.wake'); ok(w >= 30 && w <= 180, 'the random wait is put on the night: ' + w + ' s');
+E(`G.phase='menu';SET.mode='classic';SET.len=20;SET.wake=300;hostGame(1);startNight();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}0`);
+const w = E('G.setup.wake'); ok(w === 300, 'a five minute wait is put on the night: ' + w + ' s');
 E(`G.t=G.setup.wake-.2; for(let i=0;i<6;i++){T0+=.05;logic(.05)}0`);
 ok(E('!monAsleep() && G.md.wk==1'), 'when the timer ends, it wakes');
 /* ---------- player monster: looking only, normal sight, no powers, early wake ---------- */

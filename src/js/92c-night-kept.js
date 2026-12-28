@@ -101,7 +101,8 @@ const keptOK = K => !!(K && typeof K == 'object' && K.v == 1 && Array.isArray(K.
 function keptApply(K) {
   if (!keptOK(K)) return true;
   if (KEPT.q == null || KEPT.of !== K) { KEPT.q = 0; KEPT.of = K }
-  for (const t0 = performance.now(); KEPT.q < K.E.length && performance.now() - t0 < 5;) { const o = K.E[KEPT.q++], e = G.ents.find(e => e.id == o.i); if (e && !!e.mon == !!o.m) keptLay(e, o) }
+  /* at least four bodies a frame: on a slow machine the results never open with some bodies still in their old pose */
+  for (let t0 = performance.now(), n = 0; KEPT.q < K.E.length && (n < 4 || performance.now() - t0 < 5); n++) { const o = K.E[KEPT.q++], e = G.ents.find(e => e.id == o.i); if (e && !!e.mon == !!o.m) keptLay(e, o) }
   if (KEPT.q < K.E.length) return false;
   KEPT.q = null; keptThings(K);
   if (typeof endKept == 'function') endKept();

@@ -24,7 +24,7 @@ await E(`hostGame(1);0`);
 
 /* ---------- when it wakes ---------- */
 await tap('sMode', 'night'); await tap('sLen', 20); await tap('sWake', 180);
-for (const [len, L, is] of [[20, '0,-1,30,60,120,180', '180'], [5, '0,-1,30,60,120', '120'], [2, '0,-1,30,60', '60'], [10, '0,-1,30,60,120,180', '180']]) { await tap('sLen', len); const a = (await row('sWake')).join(), c = await on('sWake'); ok(a == L && c == is, `${len} min: it can wake after ${a} s, and ${c} s is chosen`, [L, is]) }
+for (const [len, L, is] of [[20, '0,30,60,180,240,300', '180'], [5, '0,30,60', '60'], [2, '0,30,60', '60'], [10, '0,30,60,180,240,300', '180']]) { await tap('sLen', len); const a = (await row('sWake')).join(), c = await on('sWake'); ok(a == L && c == is, `${len} min: it can wake after ${a} s, and ${c} s is chosen`, [L, is]) }
 await tap('sLen', 2); ok(await E(`!$('wakeH').hidden&&castNight().setup.wake==60`), 'a wait is missing: it says why, and the night starts with what is shown');
 await tap('sWake', 30); await tap('sLen', 20); ok(await on('sWake') == '30', 'a wait chosen for the short night stays');
 await tap('sMode', 'classic'); ok((await row('sWake')).length == 6 && await E(`$('wakeH').hidden`), 'without a length every wait is there');
