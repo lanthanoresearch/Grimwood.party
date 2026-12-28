@@ -45,7 +45,7 @@ function toHip(e, t) { delete t.o; if (t.k == 'flash') t.lit = 0; hipOf(e).push(
    goes on the back, or it falls */
 function settle(e) {
   const w = e.wt, t = e.tool;
-  if (t && !e.fh && TWO[t.k] && arms(e) < 2) { if (e.back) dropItem(e, 'tool'); else { e.tool = null; e.back = t } }
+  if (t && TWO[t.k] && arms(e) < 2) { if (e.back) dropItem(e, 'tool'); else { e.tool = null; e.back = t } }
   if (w && !e.tool && arms(e)) {
     if (TWO[w.k] && arms(e) < 2) { e.wt = null; if (!e.back) e.back = w; else { e.tool = w; dropItem(e, 'tool') } }
     else if (!e.lt || !TWO[w.k] && arms(e) > 1) { e.wt = null; e.tool = w }
@@ -191,7 +191,7 @@ function slotsStep(e) {
   if (e.ai) slotAI(e);
   if (e.old) { e.old = 0; slotsOld(e) }
   if (e.slQ) { if (e.state != 'ok' || G.t - e.slQ.t > .8) e.slQ = null; else if (slotsFree(e)) { const q = e.slQ.c; e.slQ = null; slotStart(e, q) } }
-  if ((e.wt && !e.tool || !e.fh && e.tool && TWO[e.tool.k] && arms(e) < 2) && !e.act && !e.use && !e.anim && (e.state == 'ok' || e.state == 'crawl')) settle(e);
+  if ((e.wt && !e.tool || e.tool && TWO[e.tool.k] && arms(e) < 2) && !e.act && !e.use && !e.anim && (e.state == 'ok' || e.state == 'crawl')) settle(e);
 }
 /* a night or a page from before the belt: a decoy, a tourniquet in the hands (and a flare gun without its loop) */
 function slotsOld(e) {
