@@ -168,7 +168,7 @@ function flareTakes(e, it) {
   const n = it.n ?? 1, t = min(n, FLG.max - fgN(e)); e.pk.fg = fgN(e) + t; if (t) emit('snd', {n: 'load', p: e.pos, id: e.id});
   if (n > t) { it.n = n - t; G.items.push(it); G.dirty.set(it.id, it) } return true;
 }
-const flareTxt = it => it.k == 'fshell' ? 'Load the flare gun' : it.k == 'flare' ? it.lit ? 'Take the burning flare' : 'Take flare' : null;
+const flareTxt = it => it.k == 'fshell' ? 'Load the flare gun' : it.k == 'flare' ? it.lit ? 'Pick up the burning flare' : 'Pick up flare' : null;
 /* how many lie about: shells go by the host's Ammunition, flares by the Lights (39c-amounts). On top of the other things and
    with numbers of their own, so that everything else lies exactly where it always lay, on every page. {how many at Normal} */
 const FL_AMT = {fshell: ['na', 6], flare: ['nl', 7]};

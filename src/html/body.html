@@ -55,8 +55,8 @@
   <!-- two parts, never mixed: you, and the thing you have picked (93c-thing-card) -->
   <div class="sside" id="sside">
   <aside class="spanel" id="spanel" aria-label="Your stats">
-   <h3>You</h3>
-   <div id="stats"></div>
+   <div class="sttop"><h3>You</h3><div class="sttabs" id="stTabs" role="tablist" aria-label="Stats view"><button type="button" role="tab" data-v="simple" id="stSimple" aria-selected="true">Simple</button><button type="button" role="tab" data-v="detailed" id="stDetailed" aria-selected="false" tabindex="-1">Detailed</button></div></div>
+   <div id="stats" role="tabpanel"></div>
    <p class="said" id="sSay" aria-live="polite"></p>
   </aside>
   <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><div class="tinfo"><h3 id="thN"></h3><div class="tstats" id="thS"></div></div><button type="button" class="topen" id="thOpen" aria-haspopup="dialog" aria-label="Item details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></section>

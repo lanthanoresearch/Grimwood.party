@@ -56,7 +56,7 @@ give('fshell', {n: 1}); ok('a shell fills it', J('me.pk.fg') == 1);
 give('fshell', {n: 2}); give('fshell', {n: 2}); ok('never past three', J('me.pk.fg') == 3 && ev('window.__r') == 'full');
 ev('me.pk.fg=2;0'); give('fshell', {n: 2}); ok('what does not fit stays there', J('me.pk.fg') == 3 && J('G.items.some(i=>i===window.__it&&i.n==1)'));
 /* how many are left is to be seen on the gun, never on the screen (owner message 238) */
-ok('the words at the things', J("(()=>{const e={...me,tool:{k:'shotgun',ammo:0},pk:{fg:0},hip:[],back:null,wt:null,fh:null,lt:null};return ['fshell','flare','shells','med','stick','flaregun'].map(k=>{const it={k,fuel:9,n:1,ammo:k=='flaregun'?2:null};return takeSay(e,it,takePlan(e,it))})})()").join() == 'Load the flare gun,Take flare,Load the shotgun,Take first-aid kit,Take stick,Load the flare gun', J("takeTxt({k:'flare',lit:1,fuel:9})"));
+ok('the words at the things', J("(()=>{const e={...me,tool:{k:'shotgun',ammo:0},pk:{fg:0},hip:[],back:null,wt:null,fh:null,lt:null};return ['fshell','flare','shells','med','stick','flaregun'].map(k=>{const it={k,fuel:9,n:1,ammo:k=='flaregun'?2:null};return takeSay(e,it,takePlan(e,it))})})()").join() == 'Load the flare gun,Pick up flare,Load the shotgun,Pick up first-aid kit,Pick up stick,Load the flare gun', J("takeTxt({k:'flare',lit:1,fuel:9})"));
 ok('no counter of shots or flares on the screen', !/fgN|hfN|flare/i.test(ev('gearHud.toString()')));
 ok('somebody without the gun is not offered any', J(`beltFull({pk:{},mon:false},{k:'fshell'})`) === true);
 

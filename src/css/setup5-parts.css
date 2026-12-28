@@ -61,19 +61,12 @@
 .lopopw{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl));background:rgba(3,5,4,.64);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);pointer-events:auto;animation:dfade .16s ease both}
 .lopopw[hidden]{display:none}
 .lopop{display:flex;flex-direction:column;width:min(430px,94vw);max-height:min(82dvh,640px);min-height:0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#171814,#0d100e);box-shadow:0 24px 70px rgba(0,0,0,.75);overflow:hidden;color:var(--ink)}
-.lopop[data-size=sm]{width:min(330px,92vw);max-height:min(56dvh,440px)}
-.lopop[data-size=md]{width:min(430px,94vw);max-height:min(80dvh,620px)}
-.lopop[data-size=lg]{width:min(600px,96vw);max-height:min(94dvh,840px)}
 .lopHead{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line);flex:none}
 .lopHead h2{margin:0;margin-right:auto;font:400 22px/1.1 var(--serif)}
 .loTools{display:flex;align-items:center;gap:6px}
-.loSizes{display:flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
-.loSizes button{min-width:34px;min-height:34px;padding:0 8px;font-size:13px;color:var(--dim);border-radius:0}
-.loSizes button+button{border-left:1px solid var(--line2)}
-.loSizes button[aria-pressed=true]{background:rgba(232,105,43,.24);color:var(--ink)}
 .loX{flex:none;width:36px;height:36px;border-radius:8px}
 .loX svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.loList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 12px;display:grid;gap:8px;align-content:start}
+.loList{flex:1;min-height:76px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 12px;display:grid;gap:8px;align-content:start}
 .loCard{display:grid;gap:7px;padding:9px;border:1px solid var(--line2);border-radius:10px;background:rgba(236,229,214,.035)}
 .loCard.cur{border-color:rgba(232,105,43,.7);background:rgba(232,105,43,.09)}
 .loTop{display:flex;align-items:center;gap:6px}
@@ -81,7 +74,8 @@
 .loPick:hover,.loPick:focus-visible{background:rgba(236,229,214,.07)}
 .loPickN{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .loBadge{flex:none;margin-left:auto;padding:2px 7px;border-radius:999px;background:var(--em);color:#160802;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
-.loDel{flex:none;min-height:38px;padding:0 10px;font-size:13px;color:var(--dim)}
+.loDel,.loEdit{flex:none;min-height:38px;padding:0 10px;font-size:13px;color:var(--dim)}
+.loEdit[aria-expanded=true]{color:var(--ink);border-color:rgba(232,105,43,.55)}
 .loDel:disabled{opacity:.35}
 .loNameIn{width:100%;height:38px;padding:4px 9px;font-size:14px}
 .loIcos{display:flex;flex-wrap:wrap;gap:5px}
@@ -101,9 +95,7 @@
  /* sideways phone: the editor uses more of the width, and the loadout window keeps its list scrollable in one row of tools */
  .cpanel{width:min(580px,60vw)}
  .lopopw{padding:6px calc(8px + var(--sr)) 6px calc(8px + var(--sl))}
- .lopop,.lopop[data-size=md]{width:min(620px,94vw);max-height:calc(100dvh - 12px - var(--st) - var(--sb))}
- .lopop[data-size=sm]{width:min(400px,92vw);max-height:min(64dvh,360px)}
- .lopop[data-size=lg]{width:min(760px,96vw);max-height:calc(100dvh - 8px - var(--st) - var(--sb))}
+ .lopop{width:min(620px,94vw);max-height:calc(100dvh - 12px - var(--st) - var(--sb))}
  .lopHead{padding:6px 8px 6px 12px}.lopHead h2{font-size:19px}
  .loList{padding:7px 9px;gap:6px}.loCard{padding:7px}
  .loNameIn{height:34px}.loTop .loPick{min-height:38px}
@@ -112,38 +104,31 @@
  .loFoot{padding:6px 9px}
 }
 @media (max-width:380px){
- .lopop,.lopop[data-size=md]{width:94vw}.loHead{padding-left:12px}.loSizes button{min-width:30px;padding:0 6px}
+ .lopop{width:94vw}.loHead{padding-left:12px}
 }
 @media (prefers-reduced-motion:reduce){.lopopw{animation:none}}
 
 /* owner fix: the loadouts window stays in the side section (the person and stats stay in sight) */
 @media (min-width:900px) and (min-height:501px){
  .lopopw{place-items:center start;justify-items:start;padding-left:calc(12px + var(--sl));background:rgba(3,5,4,.34)}
- .lopop,.lopop[data-size=md]{width:min(430px,34vw);max-height:calc(100dvh - 24px - var(--st) - var(--sb))}
- .lopop[data-size=sm]{width:min(340px,30vw);max-height:min(56dvh,440px)}
- .lopop[data-size=lg]{width:min(500px,39vw);max-height:calc(100dvh - 20px - var(--st) - var(--sb))}
+ .lopop{width:min(430px,34vw);max-height:calc(100dvh - 24px - var(--st) - var(--sb))}
 }
 /* the popup stays in the side section without blurring the person or the stats */
 @media (min-width:900px) and (min-height:501px){
  .lopopw{background:rgba(3,5,4,.14)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  .lopop{pointer-events:auto}
 }
-/* a loadout's icon choices are shown only while a new name is being entered */
-.loIcos{display:none}
-.loCard.ren .loIcos{display:flex}
+/* a loadout's name box and icon choices show only while Edit is open */
+.loCard:not(.editing) .loForm,.loCard:not(.editing) .loErr,.loCard:not(.editing) .loIcos{display:none}
 
 /* owner fix: on phones too, the loadouts window stays over the side/bottom panel instead of covering the person */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .lopopw{place-items:center start;justify-items:start;padding:6px calc(8px + var(--sr)) 6px calc(8px + var(--sl));background:rgba(3,5,4,.14)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
- .lopop,.lopop[data-size=md]{width:min(370px,50vw);max-height:calc(100dvh - 12px - var(--st) - var(--sb))}
- .lopop[data-size=sm]{width:min(330px,46vw)}
- .lopop[data-size=lg]{width:min(430px,56vw)}
+ .lopop{width:min(370px,50vw);max-height:calc(100dvh - 12px - var(--st) - var(--sb))}
 }
 @media (max-aspect-ratio:4/5){
  .lopopw{place-items:end center;justify-items:center;padding:8px calc(8px + var(--sr)) calc(10px + var(--sb)) calc(8px + var(--sl));background:rgba(3,5,4,.18)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
- .lopop,.lopop[data-size=md]{width:min(94vw,430px);max-height:min(64dvh,560px)}
- .lopop[data-size=sm]{width:min(92vw,340px);max-height:min(46dvh,400px)}
- .lopop[data-size=lg]{width:min(96vw,560px);max-height:min(74dvh,680px)}
+ .lopop{width:min(94vw,430px);max-height:min(64dvh,560px)}
 }
 /* sideways phone after the editor rule above: the panel stays narrow enough to leave room for the person and the stats */
 @media (max-height:500px) and (min-aspect-ratio:4/5){

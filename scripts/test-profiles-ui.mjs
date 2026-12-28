@@ -109,9 +109,10 @@ async function part1() {
   /* a new name, right on the profile: shown as a name, opens the flow, checks it, asks first */
   ok(await A.E(`$('frV3').querySelector('.pfn').textContent.startsWith('Ada')&&!$('frV3').querySelector('.pfne input')`), 'her name is shown as a name, not a text box');
   await tap(A, 'name'); await A.until(`DLG.on&&$('dlgB').querySelector('[data-k=nmi]')`, 'the name opens the change flow');
+  ok(await A.E(`$('dlgB').querySelectorAll('input').length==1&&!$('dlgB').querySelector('.nmcur')&&[...$('dlgR').children].some(b=>b.textContent=='OK')`), 'the name flow has one box, for the new name only, and an OK button');
   await A.E(`const i=$('dlgB').querySelector('[data-k=nmi]');i.value='Ada Lune';i.dispatchEvent(new Event('input',{bubbles:true}));0`);
   await A.until(`/available/i.test($('dlgB').querySelector('[data-k=nmstat]').textContent)`, 'the new name is checked as available');
-  await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Change name').click()`);
+  await A.E(`[...$('dlgR').children].find(b=>b.textContent=='OK').click()`);
   await A.until(`DLG.on&&$('dlgT').textContent=='Change your name?'&&[...$('dlgR').children].some(b=>b.textContent=='Yes, change it')`, 'a clear confirmation is asked');
   await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Yes, change it').click()`);
   ok(await A.until(`ME.name=='Ada Lune'&&$('frV3').querySelector('.pfn').textContent.startsWith('Ada Lune')`, 'the confirmed name is applied to her profile'), 'Ada renames herself on her profile after confirming');

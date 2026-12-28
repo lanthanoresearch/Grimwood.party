@@ -189,7 +189,7 @@ function beltTake(e, it) {
 const medN = e => e.pk ? e.pk.med | 0 : 0;
 /* what the take prompt says for these */
 const takeTxt = it => flareTxt(it) || (AMMO_FOR[it.k] ? 'Load the ' + AMMO_FOR[it.k]
-  : it.k == 'med' ? 'Take first-aid kit' : it.k == 'fkit' ? 'Take fire kit' : it.k == 'decoy' ? 'Take heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null);
+  : it.k == 'med' ? 'Pick up first-aid kit' : it.k == 'fkit' ? 'Pick up fire kit' : it.k == 'decoy' ? 'Pick up heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null);
 /* the woods' extra things: ammunition, first-aid kits and decoys (after applyOpts in loadWorld), by the host's options */
 function gearItems(o) {
   o = o || {}; const a = ammoOf(o), its = o.items || {}, gunsOff = o.guns === false;

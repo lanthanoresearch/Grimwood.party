@@ -17,9 +17,14 @@ const kitOfYou = ap => ['you', ...headKit(ap)];
 /* what every mark counts from: a plain average person */
 const BASE_AP = cleanAp({});
 const yourStats = ap => heroStats(ap, kitOfYou(ap)).list.filter(s => !s.in);
+/* Simple: the big things; Detailed: every number that is yours, including Eyesight (which Night sight comes from).
+   What you hold or carry (in: 'thing') stays on the thing's own card, never here. */
+const STAT_SIMPLE = ['speed', 'stamina', 'health', 'strength', 'footing', 'warm', 'noise', 'guard'];
+const statsAll = ap => heroStats(ap, kitOfYou(ap)).list.filter(s => !s.in || s.in == 'night');
+const viewStats = (ap, view) => { const L = statsAll(ap); return view == 'detailed' ? L : L.filter(s => STAT_SIMPLE.includes(s.k)) };
 /* the order on the panel: your body, your head, then how you are found. A stat not named here comes last; one that is
-   told elsewhere (39-stats 'in') is not shown */
-const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'warm', 'reach', 'hands', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard'];
+   told elsewhere (39-stats 'in': a thing's numbers, in: 'thing') is not shown */
+const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'sight', 'warm', 'reach', 'hands', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard'];
 const STAT_LOWER_BETTER = {noise: 1, seen: 1, heat: 1};
 /* a full bar, for the stats that do not bring their own (39d): fixed, so a bar only ever moves because you changed */
 const STAT_TOP = {speed: 7.5, stamina: 220, noise: 160, seen: 160, heat: 160, hide: 160, warm: 60};
@@ -39,17 +44,27 @@ const statNum = (s, x) => { const t = x.toFixed(s.unit == 'm' && abs(x) >= 10 ? 
 const noiseWord = v => v <= 88 ? 'Quiet' : v > 108 ? 'Loud' : 'Steady';
 /* now: what is shown; base: the average person the marks count from; from: before the change being made (said aloud);
    held: a finger on a slider */
-const STP = {now: null, base: null, from: null, held: false, settle: 0, tidy: 0, rows: null};
+const STP = {now: null, base: null, from: null, held: false, settle: 0, tidy: 0, rows: null, view: (() => { try { return store.get('statview', 'simple') == 'detailed' ? 'detailed' : 'simple' } catch (e) { return 'simple' } })()};
 const STP_ICON = {good: '<path d="M1.6 5.6 4 8l4.6-5.6"/>', bad: '<path d="m2 2 6 6M8 2 2 8"/>'};
 /* a fresh start, nothing marked (the screen opens) */
 function statsReset() { clearTimeout(STP.settle); STP.now = STP.from = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null); statsTidy() }
 
 /* small sideways phones show short stat names, so the numbers stay readable beside the person */
-const STAT_SHORT = {speed: 'Speed', stamina: 'Stamina', health: 'Life', strength: 'Strength', footing: 'Footing', warm: 'Warmth', reach: 'Reach', hands: 'Hands', night: 'Night', hearing: 'Hearing', calm: 'Nerve', hide: 'Hiding', seen: 'Seen', noise: 'Noise', heat: 'Heat', guard: 'Guard'};
+const STAT_SHORT = {speed: 'Speed', stamina: 'Stamina', health: 'Life', strength: 'Strength', footing: 'Footing', sight: 'Sight', warm: 'Warmth', reach: 'Reach', hands: 'Hands', night: 'Night', hearing: 'Hearing', calm: 'Nerve', hide: 'Hiding', seen: 'Seen', noise: 'Noise', heat: 'Heat', guard: 'Guard'};
 const compactStats = () => innerHeight <= 500 && innerWidth > innerHeight;
+function statsTabsUI() {
+  const box = $('stTabs'); if (!box) return;
+  box.querySelectorAll('button[data-v]').forEach(b => { const on = b.dataset.v == STP.view; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1 });
+}
+function statsSetView(v) {
+  if (v != 'simple' && v != 'detailed' || v == STP.view) return;
+  STP.view = v; try { store.set('statview', v) } catch (e) {}
+  STP.now = STP.from = null;
+  statsTabsUI(); statsUI();
+}
 function statsBuild(L) {
   const box = $('stats'); box.textContent = ''; STP.rows = {};
-  const sh = compactStats(); box.dataset.compact = sh ? '1' : '';
+  const sh = compactStats(); box.dataset.compact = sh ? '1' : ''; box.dataset.view = STP.view;
   box.style.setProperty('--n', L.length); box.style.setProperty('--m', ceil(L.length / 2));
   for (const s of L) {
     const r = el('div', 'st'); r.dataset.k = s.k;
@@ -79,13 +94,14 @@ function statsTidy() {
   }
 }
 function statsUI() {
+  statsTabsUI();
   const box = $('stats'); if (!box || $('cust').hidden) return;
-  const all = yourStats(lookAp()), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
+  const all = viewStats(lookAp(), STP.view), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
   const L = all.map((s, i) => [s, at(s) + i / 100]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
-  if (!STP.rows || box.childElementCount != L.length || box.dataset.compact != (compactStats() ? '1' : '')) statsBuild(L);
+  if (!STP.rows || box.childElementCount != L.length || box.dataset.compact != (compactStats() ? '1' : '') || box.dataset.view != STP.view) statsBuild(L);
   const P = {}; for (const s of L) P[s.k] = s;
   const prev = STP.now, changed = prev && L.some(s => prev[s.k] && statShown(s, s.total).t != statShown(s, prev[s.k].total).t);
-  if (!STP.base) { STP.base = {}; for (const s of yourStats(BASE_AP)) STP.base[s.k] = s }
+  if (!STP.base) { STP.base = {}; for (const s of statsAll(BASE_AP)) STP.base[s.k] = s }
   if (changed && !STP.from) STP.from = prev;
   STP.now = P;
   for (const s of L) {
@@ -143,4 +159,18 @@ function statsSay() {
   const body = $('cbody');
   body.addEventListener('pointerdown', e => { if (e.target.matches && e.target.matches('input[type=range]')) { clearTimeout(STP.settle); STP.held = true } }, true);
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (STP.held) { STP.held = false; if (STP.from) statsLater() } });
+}
+/* Simple / Detailed: the chosen tab is kept for next time */
+{
+  const tabs = $('stTabs');
+  if (tabs) {
+    tabs.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-v]'); if (b) statsSetView(b.dataset.v) });
+    tabs.addEventListener('keydown', e => {
+      if (!/^Arrow(Left|Right)$/.test(e.code) && e.key != 'Home' && e.key != 'End') return;
+      e.preventDefault();
+      const b = tabs.querySelector('button[data-v="' + (STP.view == 'simple' ? 'detailed' : 'simple') + '"]');
+      if (b) { statsSetView(b.dataset.v); b.focus() }
+    });
+    statsTabsUI();
+  }
 }

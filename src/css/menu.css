@@ -92,7 +92,13 @@ button:disabled{cursor:default}
    (--m in two), each at most --rmax tall, and the letters shrink with the line only when there is no other way */
 .spanel{--rmax:28px;--sf:14px;--room:calc(100dvh - 76px - var(--st) - var(--sb));position:absolute;right:calc(18px + var(--sr));top:50%;transform:translateY(-50%);width:min(290px,26vw);overflow:hidden;pointer-events:auto;padding:14px 16px 12px;border-radius:10px;background:var(--pan2);border:1px solid rgba(236,229,214,.1);box-shadow:0 20px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px);animation:slideR .5s .08s var(--ease) both}
 :root.tx2 .spanel{--rmax:31px;--sf:16px;width:min(310px,27vw)}
-.spanel h3{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);margin-bottom:8px}
+.spanel .sttop{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:24px}
+.spanel h3{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);margin:0}
+.sttabs{display:flex;margin-left:auto;flex:none;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.18)}
+.sttabs button{min-height:24px;padding:0 10px;font:600 11px/1 var(--sans);letter-spacing:.04em;color:var(--dim);border:0;border-radius:0;background:none}
+.sttabs button+button{border-left:1px solid var(--line2)}
+.sttabs button[aria-selected=true]{color:var(--ink);background:rgba(232,105,43,.24)}
+.sttabs button:focus-visible{outline:2px solid var(--em);outline-offset:-2px}
 #stats{--rh:min(var(--rmax),calc(var(--room)/var(--n,23)));display:grid;grid-auto-rows:var(--rh)}
 /* whole pixels, so every line sits the same */
 @supports(width:round(down,1.5px,1px)){#stats{--rh:min(var(--rmax),round(down,calc(var(--room)/var(--n,23)),1px))}}
@@ -215,12 +221,14 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .cpanel{top:auto;width:100%;height:47dvh;border-right:0;border-top:1px solid rgba(236,229,214,.12);padding-top:8px;border-radius:14px 14px 0 0;animation:slideU .45s var(--ease) both}
  @keyframes slideU{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
  .spanel,:root.tx2 .spanel{--rmax:18px;--sf:13px;top:calc(8px + var(--st));right:calc(8px + var(--sr));left:calc(8px + var(--sl));width:auto;transform:none;padding:6px;border-radius:8px;animation:fade .5s both}:root.tx2 .spanel{--rmax:19px;--sf:13.5px}
- .spanel h3{display:none}#stats{--rh:var(--rmax);grid-template-rows:repeat(var(--m,12),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px}
+ .spanel h3{display:none}.spanel .sttop{margin-bottom:5px;min-height:22px}.sttabs button{min-height:22px;padding:0 10px;font-size:11px}
+ #stats{--rh:var(--rmax);grid-template-rows:repeat(var(--m,12),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px}
  .cbody{--cpt:4px}.cf.sl{padding:2px 0}.cf.sl input{height:34px}.pbar{padding:6px 18px 5px}
  @media(max-width:380px){.std svg{display:none}}
  /* a short phone: closer lines in your stats (all of them, always: lines that come and go would move the panel), a taller
     list, so the three sliders and the person all fit */
  @media(max-height:700px){.cpanel{height:max(46.6dvh,298px);padding-top:4px}.chead{padding-bottom:4px}#nm,.chead .ic{height:40px}.ctabs button{min-height:40px}
+  .spanel .sttop{margin-bottom:3px;min-height:20px}.sttabs button{min-height:20px;padding:0 8px;font-size:10.5px}
   .spanel{--rmax:clamp(12.5px,2.35dvh,15px)}:root.tx2 .spanel{--rmax:clamp(13.5px,2.5dvh,16px);--sf:12.6px}
   .st{font-size:min(var(--sf),calc(var(--rh)*.82))}
   .cf.sl input{height:32px}.cf.sl{padding:0}.pbar{padding:3px 18px 2px}}

@@ -19,7 +19,7 @@ ok('nobody has one unasked', !J('kitN(me)'));
 ok('chosen on the belt: three fires', J(`(()=>{const e={...me,ap:cleanAp({...me.ap,so:3}),pk:{}};giveStartKit(e,{});return e.pk.fkit})()`) == 3);
 ok('brought even when none lie in the woods', J(`(()=>{const e={...me,ap:cleanAp({...me.ap,so:3}),pk:{}};giveStartKit(e,{items:{fkit:false}});return e.pk.fkit||0})()`) == 3);
 ok('a found one goes on the belt, up to two', J(`(()=>{const e={pk:{},mon:false},r=[];for(let i=0;i<3;i++){const it={id:1,k:'fkit'};if(beltFull(e,it))r.push('full');else{beltTake(e,it);r.push(e.pk.fkit)}}return r})()`).join() == '3,6,full');
-ok('the words at it', ev(`takeTxt({k:'fkit'})`) == 'Take fire kit');
+ok('the words at it', ev(`takeTxt({k:'fkit'})`) == 'Pick up fire kit');
 const kits = J(`G.items.filter(i=>i.k=='fkit').map(i=>[i.id,...i.p])`); step(1);
 const kits1 = J(`G.items.filter(i=>i.k=='fkit').map(i=>[i.id,...i.p])`);
 ok('some lie in houses and camps', kits1.length > 0 && kits1.length < 14, kits1.length + ' at Normal'); ok('and everybody is told', J(`G.items.filter(i=>i.k=='fkit').every(i=>G.dirty.has(i.id)||G.chg.has(i.id))`));

@@ -32,7 +32,7 @@ await E(`window.__look = tab => {
   const bad = [], R = e => e.getBoundingClientRect(), W = innerWidth, H = innerHeight, pn = R($('spanel')), cp = R(document.querySelector('.cpanel'));
   if (pn.left < 0 || pn.top < 0 || pn.right > W + .5 || pn.bottom > H + .5) bad.push('the panel leaves the screen');
   if (pn.left < cp.right - .5 && pn.right > cp.left && pn.top < cp.bottom && pn.bottom > cp.top + .5) bad.push('the panel lies over the choices');
-  const rows = [...$('stats').children]; const all = yourStats(ME.ap).length; if (rows.length != all) bad.push(rows.length + ' of ' + all + ' stats');
+  const rows = [...$('stats').children]; const all = viewStats(ME.ap, STP.view).length; if (rows.length != all) bad.push(rows.length + ' of ' + all + ' stats');
   let least = 99;
   for (const r of rows) {
     const q = R(r), n = r.querySelector('.stn'), v = r.querySelector('.stv'), d = r.querySelector('.std'), rg = document.createRange(); rg.selectNodeContents(n); const nr = rg.getBoundingClientRect(), dr = R(d), vr = R(v);
@@ -73,7 +73,7 @@ if (!arg('only', '')) {
   await p.setViewportSize({width: 1280, height: 720}); await E(`S.txt=1;accApply();ME.ap=cleanAp({});menuScene();openCust('body');G.ents=[];$('sSay').textContent='';window.__said=0;new MutationObserver(()=>window.__said++).observe($('sSay'),{childList:true,characterData:true,subtree:true});0`); await wait(700);
   const i = p.locator('#cbody input[type=range]').last(), q = await i.boundingBox(); await i.scrollIntoViewIfNeeded(); const r = await i.boundingBox() || q;
   const read = async () => JSON.parse(await E(`JSON.stringify([...$('stats').children].map(r=>[r.dataset.k,r.querySelector('.stv').textContent,r.matches('.on')?r.querySelector('.std').textContent:'']))`));
-  const num = t => parseFloat(t), seen = new Set(), from = JSON.parse(await E(`JSON.stringify(Object.fromEntries(yourStats(BASE_AP).map(s=>[s.k,statShown(s,s.total).n])))`));
+  const num = t => parseFloat(t), seen = new Set(), from = JSON.parse(await E(`JSON.stringify(Object.fromEntries(viewStats(BASE_AP, STP.view).map(s=>[s.k,statShown(s,s.total).n])))`));
   await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down();
   for (let k = 0; k <= 20; k++) {
     await p.mouse.move(r.x + r.width * (.5 + .5 * Math.sin(k / 20 * Math.PI * 1.5)), r.y + r.height / 2); await wait(60);

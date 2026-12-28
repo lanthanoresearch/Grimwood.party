@@ -32,7 +32,11 @@ await E(`$('ctabs').querySelector('[data-v="head"]').click(); 0`); await p.waitF
 ok(await clickChoice('hat', 'Balaclava') && await E(`ME.ap.f`) === 4, 'a balaclava can be picked on the Head tab');
 ok(await clickChoice('hat', 'Beanie') && await E(`ME.ap.hat`) === 1 && await E(`ME.ap.f`) === 0, 'picking a beanie takes the balaclava off');
 const bLabel = await E(`[...document.querySelectorAll('#cbody .cf[data-k=hat] button[role=radio]')].find(b=>b.getAttribute('aria-label').startsWith('Balaclava')).getAttribute('aria-label')`);
-ok(/doesn't work with beanie/i.test(bLabel), 'the balaclava choice says plainly it does not work with the beanie', bLabel);
+ok(bLabel === 'Balaclava', 'a choice inside the Head tab does not mark the balaclava it replaces as a conflict (one thing at a time in the tab)', bLabel);
+await E(`setAp(cleanAp({...ME.ap,hat:0,fg:1}));0`); await p.waitForTimeout(80);
+const cross = await E(`[...document.querySelectorAll('#cbody .cf[data-k=hat] button[role=radio]')].map(b=>b.getAttribute('aria-label')).filter(x=>/doesn't work with night vision goggles/i.test(x))`);
+ok(cross.length > 0, 'a conflict from another tab (goggles on the Mask tab) still shows its mark on the Head tab', cross);
+await E(`setAp(cleanAp({}));0`); await p.waitForTimeout(60);
 ok(await clickChoice('hat', 'Gas mask') && await E(`ME.ap.f`) === 3, 'the gas mask can be picked on the Head tab');
 await p.waitForTimeout(80);
 const card = await E(`({n:$('thN').textContent, s:[...$('thS').children].map(x=>x.textContent)})`);

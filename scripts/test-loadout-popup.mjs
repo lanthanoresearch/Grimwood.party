@@ -1,6 +1,6 @@
-// Loadouts live in one button and a popup (owner: more loadouts must not squeeze the editor): the popup lists every
-// loadout with its icon and name, picks one, adds up to four, removes any but the last, changes names and icons, and
-// can be made smaller or larger. It is usable on a desktop and on a phone held sideways. Nothing is saved until Save.
+// Loadouts live in one button and a fixed popup (owner: no resizing it; pick a loadout, or open Edit for its name and
+// icon): the popup lists every loadout with its icon and name, picks one, adds up to four, removes any but the last,
+// and edits a name and icon under Edit. It is usable on a desktop and on a phone held sideways. Nothing is saved until Save.
 // Usage: node scripts/test-loadout-popup.mjs
 import {createRequire} from 'node:module'; import {dirname, join} from 'node:path'; import {fileURLToPath, pathToFileURL} from 'node:url';
 const root = dirname(dirname(fileURLToPath(import.meta.url))), require = createRequire(import.meta.url), {chromium} = require('playwright');
@@ -18,23 +18,25 @@ const base = await J(`return {btn:document.querySelectorAll('#loBar button').len
 ok(base.btn == 1 && base.btnId == 'loBtn' && base.popHidden, 'one Loadout button sits in the bar and the popup starts closed', base);
 ok(base.groups.length == 2 && /^Person/.test(base.groups[0]) && /^Loadout — /.test(base.groups[1]), 'the Person and Loadout tab groups stay clear', base);
 await E(`$('loBtn').click();0`);
-const opened = await J(`return {shown:!$('loPopW').hidden, cur:document.querySelectorAll('#loPop .loPick[aria-pressed=true]').length, ics:document.querySelectorAll('#loPop .loCard .loIc').length, sizes:document.querySelectorAll('#loPop .loSizes button').length, add:!$('loNew').disabled, del:$('loDel-l1').disabled}`);
-ok(opened.shown && opened.cur == 1 && opened.ics == 6 && opened.sizes == 3 && opened.add && opened.del, 'the popup shows one loadout marked in use, six icons, three sizes, Add and no Remove on the only one', opened);
-/* icons: only while changing the name; the chosen icon and name apply together on Set name, draft only until Save */
-const before = await J(`return {ic:ME.loadouts[0].ic||'', stored:(JSON.parse(localStorage.getItem('gw_loadouts'))||[])[0].ic||'', icos:getComputedStyle(document.querySelector('#loPop .loIcos')).display}`);
-ok(before.icos == 'none', 'icon choices stay hidden until a new name is typed');
+const opened = await J(`return {shown:!$('loPopW').hidden, cur:document.querySelectorAll('#loPop .loPick[aria-pressed=true]').length, ics:document.querySelectorAll('#loPop .loCard .loIc').length, sizes:document.querySelectorAll('#loPop .loSizes button,#loPop [data-sz]').length, edits:document.querySelectorAll('#loPop .loEdit').length, add:!$('loNew').disabled, del:$('loDel-l1').disabled}`);
+ok(opened.shown && opened.cur == 1 && opened.ics == 6 && opened.sizes == 0 && opened.edits == 1 && opened.add && opened.del, 'the popup shows one loadout marked in use, six icons, an Edit button, no size controls, Add and no Remove on the only one', opened);
+/* Edit opens the name box and icons; the chosen icon and name apply together on Set name, draft only until Save */
+const before = await J(`return {ic:ME.loadouts[0].ic||'', stored:(JSON.parse(localStorage.getItem('gw_loadouts'))||[])[0].ic||'', icos:getComputedStyle(document.querySelector('#loPop .loIcos')).display, form:getComputedStyle(document.querySelector('#loPop .loForm')).display}`);
+ok(before.icos == 'none' && before.form == 'none', 'the name box and icon choices stay hidden until Edit is pressed');
+await E(`$('loEdit-l1').click();0`);
+const editOpen = await J(`return {form:getComputedStyle(document.querySelector('#loPop .loForm')).display, icos:getComputedStyle(document.querySelector('#loPop .loIcos')).display, val:$('loName').value, focus:document.activeElement==$('loName'), exp:$('loEdit-l1').getAttribute('aria-expanded')}`);
+ok(editOpen.form == 'flex' && editOpen.icos == 'flex' && editOpen.val == 'Loadout 1' && editOpen.focus && editOpen.exp == 'true', 'Edit opens the name box with the current name and the icon choices', editOpen);
 await E(`const n=$('loName');n.value='Winter';n.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#loIc-l1-leaf').click();0`);
 const preSet = await J(`return {name:ME.loadouts[0].name, ic:ME.loadouts[0].ic, icos:getComputedStyle(document.querySelector('#loPop .loIcos')).display, dirty:!$('bCSave').disabled}`);
 ok(preSet.name == 'Loadout 1' && preSet.ic == before.ic && preSet.icos == 'flex' && !preSet.dirty, 'choosing an icon with a new name still waits for Set name', preSet);
 await E(`$('loSet-l1').click();0`);
-const picked = await J(`return {name:ME.loadouts[0].name, ic:ME.loadouts[0].ic, pressed:document.querySelector('#loIc-l1-leaf').getAttribute('aria-pressed'), btnIcon:$('loBtn').querySelector('.loIco svg').innerHTML.includes('M5 19C5 10'), dirty:!$('bCSave').disabled, stored:(JSON.parse(localStorage.getItem('gw_loadouts'))||[])[0].ic||''}`);
-ok(picked.name == 'Winter' && picked.ic == 'leaf' && picked.pressed == 'true' && picked.btnIcon && picked.dirty && picked.stored == before.stored, 'Set name applies the new name and icon together, and is a draft until Save', picked);
-/* sizes */
-await E(`$('loSz-sm').click();0`);
-const sm = await J(`const r=$('loPop').getBoundingClientRect();return {sz:$('loPop').dataset.size, w:r.width, pressed:document.querySelector('#loSz-sm').getAttribute('aria-pressed'), max:getComputedStyle($('loPop')).maxHeight}`);
-await E(`$('loSz-lg').click();0`);
-const lg = await J(`const r=$('loPop').getBoundingClientRect();return {sz:$('loPop').dataset.size, w:r.width, pressed:document.querySelector('#loSz-lg').getAttribute('aria-pressed')}`);
-ok(sm.sz == 'sm' && sm.pressed == 'true' && lg.sz == 'lg' && lg.pressed == 'true' && lg.w > sm.w + 60, 'Small and Large change the popup size and mark the chosen size (' + Math.round(sm.w) + ' -> ' + Math.round(lg.w) + ')', {sm, lg});
+const picked = await J(`return {name:ME.loadouts[0].name, ic:ME.loadouts[0].ic, pressed:document.querySelector('#loIc-l1-leaf').getAttribute('aria-pressed'), btnIcon:$('loBtn').querySelector('.loIco svg').innerHTML.includes('M5 19C5 10'), dirty:!$('bCSave').disabled, stored:(JSON.parse(localStorage.getItem('gw_loadouts'))||[])[0].ic||'', icos:getComputedStyle(document.querySelector('#loPop .loIcos')).display}`);
+ok(picked.name == 'Winter' && picked.ic == 'leaf' && picked.pressed == 'true' && picked.btnIcon && picked.dirty && picked.stored == before.stored && picked.icos == 'none', 'Set name applies the new name and icon together, closes Edit, and is a draft until Save', picked);
+/* one fixed window: no size controls, and the same width after closing and opening again */
+const w1 = await E(`$('loPop').getBoundingClientRect().width`);
+await E(`$('loClose').click();$('loBtn').click();0`);
+const fixed = await J(`return {sizes:document.querySelectorAll('#loPop .loSizes button,#loPop [data-sz]').length, w:$('loPop').getBoundingClientRect().width, stored:localStorage.getItem('gw_losize')}`);
+ok(fixed.sizes == 0 && Math.abs(fixed.w - w1) < 1 && fixed.stored == null, 'the popup is one fixed window with no size controls (' + Math.round(w1) + 'px)', fixed);
 /* add up to four: New with unsaved changes asks first, Save in that question keeps the icon and adds the loadout */
 await E(`$('loNew').click();0`);
 const gate = await J(`return {title:DLG.on&&$('dlgT').textContent, n:ME.loadouts.length, b:[...$('dlgR').children].map(x=>x.textContent)}`);
@@ -63,9 +65,9 @@ ok(one.n == 1 && one.dis && !one.add, 'the last loadout cannot be removed, and A
 const saved = await J(`return {stored:JSON.parse(localStorage.getItem('gw_loadouts')).map(l=>({id:l.id,name:l.name,ic:l.ic})), dis:$('bCSave').disabled}`);
 ok(saved.dis && saved.stored.length == 1 && saved.stored[0].ic == 'leaf', 'Save keeps the remaining loadout with its picked icon', saved);
 /* close ways: Escape, backdrop, button */
-await E(`$('loName').focus();0`);
+await E(`$('loEdit-l1').click();$('loName').focus();0`);
 await p.keyboard.press('Escape');
-ok(await E(`$('loPopW').hidden==false`), 'Escape in the name box leaves the popup open (the box cancels its edit)');
+ok(await E(`$('loPopW').hidden==false&&!document.querySelector('#loPop .loCard.editing')`), 'Escape in the name box closes only the editor, not the popup');
 await E(`$('loPop').focus();document.activeElement&&document.activeElement.blur();0`);
 await p.keyboard.press('Escape');
 ok(await E(`$('loPopW').hidden && $('loBtn').getAttribute('aria-expanded')=='false'`), 'Escape closes the popup');
@@ -75,6 +77,10 @@ await p.mouse.click(4, 4);
 ok(await E(`$('loPopW').hidden`), 'a tap outside the popup closes it');
 await E(`$('loBtn').click();0`); await p.locator('#loClose').click();
 ok(await E(`$('loPopW').hidden`), 'the close button puts the popup away');
+/* closing the popup while Edit is open, then opening it again, shows the clean list (Edit starts closed) */
+await E(`$('loBtn').click();$('loEdit-l1').click();$('loClose').click();$('loBtn').click();0`);
+ok(await E(`!document.querySelector('#loPop .loCard.editing')&&getComputedStyle(document.querySelector('#loPop .loForm')).display=='none'&&document.querySelectorAll('#loPop .loEdit[aria-expanded=true]').length==0`), 'after closing the popup mid-edit, opening it again shows a clean list with Edit closed');
+await E(`$('loClose').click();0`);
 /* sideways phone: more room for the editor, popup fits and scrolls, controls can be tapped */
 for (const [w, h] of [[844, 390], [667, 375]]) {
   await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(120);
@@ -90,9 +96,9 @@ for (let i = 0; i < 3; i++) await E(`$('loNew').click();$('bCSave').click();0`);
 const count4 = await E(`ME.loadouts.length`);
 ok(count4 == 4, 'three more New clicks (saved each time) make four loadouts', count4);
 await E(`$('loClose').click();0`);
-await p.setViewportSize({width: 844, height: 390}); await p.waitForTimeout(80); await E(`if(CUST.grp!='loadout')document.querySelector('#ctabs .csec [data-sec=loadout]').click();$('loBtn').click();0`); await p.waitForTimeout(80);
+await p.setViewportSize({width: 844, height: 390}); await p.waitForTimeout(80); await E(`if(CUST.grp!='loadout')document.querySelector('#ctabs .csec [data-sec=loadout]').click();$('loBtn').click();document.querySelector('#loPop .loEdit').click();0`); await p.waitForTimeout(80);
 const scroll = await J(`const l=$('loList');l.scrollTop=l.scrollHeight;return {scrollable:l.scrollHeight>l.clientHeight, atEnd:l.scrollTop>0, last:[...l.querySelectorAll('.loCard')].pop().getBoundingClientRect().bottom<=l.getBoundingClientRect().bottom+1}`);
-ok(scroll.scrollable && scroll.atEnd && scroll.last, 'with four loadouts the sideways popup list scrolls to the last one', scroll);
+ok(scroll.scrollable && scroll.atEnd && scroll.last, 'with four loadouts and one open for editing, the sideways popup list scrolls to the last one', scroll);
 await E(`$('loClose').click();0`);
 /* upright phones: the popup fits, the list scrolls, and the editor below still has room */
 for (const [w, h] of [[390, 844], [360, 640]]) {

@@ -47,7 +47,7 @@ const SET = (() => {
   if (!s.nv) { s.nv = 1; if (/^.+'s night$/.test(s.name || '')) s.name = '' }
   delete s.ppl; return s;
 })();
-const LB = {host: false, code: '', players: [], key: ''};
+const LB = {host: false, code: '', players: [], key: '', loadId: ''};
 /* once the lobby is open (Create lobby was pressed, or we host a game handed over to us), its settings are fixed:
    the people are the main thing, and the settings can be looked at read-only but changed only after leaving. */
 const lobbyLocked = () => !LB.solo && !!LB.host && !!LB.locked && !LB.stage;
@@ -61,11 +61,13 @@ const myName = () => limitText(ME.name, NAME_MAX) || 'Stranger';
 /* ---------- loadouts (93-customize): each player may pick one in the lobby ----------
    The helpers come from the loadout part of the character screen. Without them the lobby works as it always did. */
 const lobLoadList = () => { try { const L = typeof myLoadouts === 'function' ? myLoadouts() : []; return (Array.isArray(L) ? L : []).filter(l => l && l.id != null && l.ap && typeof l.ap == 'object').slice(0, 4) } catch (e) { return [] } };
+/* the main-menu loadout is the default for a game; a pick in the lobby (LB.loadId) overrides it for that lobby only */
 function lobLoadNow() {
   const L = lobLoadList(); if (!L.length) return null;
-  const id = LB.loadId || store.get('loadsel', '');
+  const id = LB.loadId || (typeof ME == 'object' ? (ME.savedCur || ME.cur || '') : '');
   return L.find(l => String(l.id) === String(id)) || L.find(l => JSON.stringify(l.ap) === JSON.stringify(ME.ap)) || L[0];
 }
+const lobLoadAp = () => { const l = lobLoadNow(); return l && l.ap && typeof l.ap == 'object' ? cleanAp(l.ap) : ME.ap };
 const lobLoadName = () => { const l = lobLoadNow(); return l ? limitText(String(l.name || 'Loadout'), TITLE_MAX) : '' };
 /* the name someone typed for this game, or nothing. A game nobody named is sent out without a name: every page shows it as
    its host's night ("Ada's night", 95d-hosts gameTitle), so the name follows the host when someone else takes over */
@@ -192,7 +194,7 @@ function joinCode(c, typed) {
   wantDrop();
   $('codeIn').value = c;
   if (LB.joining && LB.joining != c) joinStop();
-  LB.host = false; LB.solo = false; LB.in = 0; LB.gone = 0; LB.hold = null; LB.code = c; LB.players = []; LB.joining = c; Net.room = c; LB.jt0 = Date.now();
+  LB.host = false; LB.solo = false; LB.in = 0; LB.gone = 0; LB.hold = null; LB.code = c; LB.players = []; LB.joining = c; LB.loadId = ''; Net.room = c; LB.jt0 = Date.now();
   joinMsg('Joining...', 'wait', LB.peek && LB.peek.code == c ? LB.peek.meta : null);
   joinAsk(c);
 }
@@ -217,7 +219,7 @@ function wantJoin(c, typed) {   // typed: from the code screen (joinCode)
    is harmless: the host knows us by our lasting id. */
 function joinAsk(c) {
   if (LB.joining != c || LB.host) return;
-  Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role, load: lobLoadName()});
+  Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName()});
   clearTimeout(joinCode.t); clearTimeout(joinCode.r);
   const on = Net.kind == 'online';
   joinCode.t = setTimeout(() => {
@@ -227,7 +229,7 @@ function joinAsk(c) {
   }, on ? 7000 : 2200);
 }
 /* still in this game's lobby: say so to its host (they know us by our lasting id) */
-const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role, load: lobLoadName()});
+const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName()});
 $('bJoin').onclick = () => joinCode($('codeIn').value, 1);
 
 /* ---------- open games ---------- */
@@ -269,11 +271,11 @@ $('bRef').onclick = () => { LB.list = null; openList(null); listAsk() };
 function hostGame(alone) {
   audioInit(); joinStop(); pubOff();
   if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide();
-  LB.host = true; LB.solo = !!alone; LB.locked = 0; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; Net.room = null;
+  LB.host = true; LB.solo = !!alone; LB.locked = 0; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; LB.loadId = ''; Net.room = null;
   /* setting a game up is private: it gets its code and is shown to others only when the host presses Create lobby.
      (tests with __T skip the extra tap, so their setup-and-start scripts stay as they were) */
   LB.stage = !alone && !window.__T;
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, load: lobLoadName(), fc: ME.fc || undefined}];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), fc: ME.fc || undefined}];
   if (!alone) askCode();   // the room and its code exist at once: friends can join while the host is still in settings
   show('lobby'); lobbyUI();
   if (DEV != 'touch') (LB.stage ? $('bStage') : $('bGo')).focus({preventScroll: true});
@@ -588,11 +590,11 @@ function castNight() {
 }
 function lobbyPickLoadout(id) {
   const L = lobLoadList(), l = L.find(x => String(x.id) === String(id)); if (!l) return;
-  try { if (typeof loadoutUse === 'function') loadoutUse(l.id) } catch (e) {}
-  LB.loadId = String(l.id); store.set('loadsel', LB.loadId);
-  const nm = limitText(String(l.name || 'Loadout'), TITLE_MAX), p = LB.players.find(p => p.id == Net.id);
-  if (p) { if (l.ap && typeof l.ap == 'object') p.ap = cleanAp(l.ap); p.load = nm }
-  if (LB.host) { pushLobby(); lobbyUI() } else { Net.send('load', {ap: p ? p.ap : ME.ap, load: nm}); lobbyUI() }
+  /* a lobby pick is for this lobby only: the main-menu loadout stays as you set it */
+  LB.loadId = String(l.id);
+  const nm = limitText(String(l.name || 'Loadout'), TITLE_MAX), p = LB.players.find(p => p.id == Net.id), ap = cleanAp(l.ap);
+  if (p) { p.ap = ap; p.load = nm }
+  if (LB.host) { pushLobby(); lobbyUI() } else { Net.send('load', {ap, load: nm}); lobbyUI() }
 }
 /* the private setup becomes a lobby: only now does the game get its code and show up for others */
 function createLobbyNow() {
@@ -977,7 +979,7 @@ function nextNight() {
   if (LB.host) { Net.room = LB.code; meFresh(); pushLobby(); if (DEV != 'touch') $('bGo').focus({preventScroll: true}) }
 }
 /* the host's own entry, with the name, look and wish as they are now */
-function meFresh() { const me = LB.players.find(p => p.id == Net.id); if (me) Object.assign(me, {name: myName(), ap: ME.ap, role: SET.role, load: lobLoadName() || undefined, fc: ME.fc || undefined}) }
+function meFresh() { const me = LB.players.find(p => p.id == Net.id); if (me) Object.assign(me, {name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, fc: ME.fc || undefined}) }
 function playAgain() {
   if (!LB.host) { nextNight(); return }
   if (!LB.solo && (LB.gone || !LB.code)) { toMenu(); return }
@@ -1047,7 +1049,7 @@ function becomeHost(old, who) {
   who = who && typeof who == 'object' ? who : {};
   const pidOf = id => { const e = G.phase != 'menu' && G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || String(who[id] || id).slice(0, 60) };
   saveSet();
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
   if (G.phase != 'menu' && G.setup) {
     nsFlush();   // everything still in the jitter buffer, and everyone where the newest snapshot had them (72-netsync)
     G.host = true; G.rin = {}; G.inp = {};
@@ -1211,7 +1213,7 @@ function partyHostBack(r) {
   joinStop(); clearTimeout(askCode.t);
   LB.host = true; LB.solo = false; LB.locked = 1; LB.joining = null; LB.gone = 0; LB.in = 1; LB.code = r.code; LB.key = hk.code == r.code && hk.key || rid(16);
   setTake(r.code);
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, fc: ME.fc || undefined}];
   Net.room = r.code; show('lobby'); pushLobby(); lobbyUI();
   toast('Back in your game');
 }

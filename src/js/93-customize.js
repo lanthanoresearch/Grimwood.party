@@ -64,7 +64,7 @@ const TAB_IC = {
 };
 /* want: the feats as you chose them, for the look in mine (see wantFeats) */
 /* last: the field you touched last on this page: your person shows that */
-const CUST = {last: null, lk: null, sk: null, want: null, mine: null, tab: 'body', grp: 'person', grpTab: {}, undo: [], pushT: 0, more: false};
+const CUST = {last: null, lk: null, sk: null, want: null, mine: null, tab: 'name', grp: 'person', grpTab: {}, undo: [], pushT: 0, more: false};
 /* the loadout switch lives in the Loadout section of the tabs; this keeps it while that section is rebuilt */
 let LO_BAR_NODE = null;
 /* a person at height 1 is this tall, in metres (shown in feet and inches or metres, see 97-units.js) */
@@ -79,8 +79,9 @@ const visible = f => !f.when || f.when(ME.ap);
 function openCust(tab) {
   if (G.phase != 'menu') return;
   audioInit(); ensureCabUI();
-  if (tab && TAB_CAM[tab]) CUST.tab = tab;
-  CUST.grp = tabGrp(CUST.tab); (CUST.grpTab = CUST.grpTab || {})[CUST.grp] = CUST.tab;
+  /* every time you come back it starts on the first page (Name); only an explicit page (a profile's Change look) goes elsewhere */
+  CUST.tab = tab && TAB_CAM[tab] ? tab : 'name';
+  CUST.grp = tabGrp(CUST.tab); CUST.grpTab = {}; CUST.grpTab[CUST.grp] = CUST.tab;
   CUST.last = null;
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
   $('mHome').hidden = true; $('cust').hidden = false; $('bHot').hidden = true;
@@ -99,7 +100,8 @@ const LO_ICONS = [
   ['mark', 'Crosshair', '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>'],
 ];
 const loIconPick = (l, i) => LO_ICONS.find(x => x[0] == (l && l.ic)) || LO_ICONS[(i || 0) % LO_ICONS.length];
-const LO_POP = {open: false, size: (() => { try { const s = store.get('losize', 'md'); return s == 'sm' || s == 'md' || s == 'lg' ? s : 'md' } catch (e) { return 'md' } })()};
+/* one fixed, simple loadouts window (owner: no resizing it: pick a loadout, or open Edit for its name and icon) */
+const LO_POP = {open: false, edit: ''};
 function ensureCabUI() {
   if ($('bCSave')) return;
   const h = document.querySelector('#cust .chead');
@@ -108,7 +110,7 @@ function ensureCabUI() {
   /* the loadout button sits in the Loadout section of the tabs, above its kinds (custUI puts it there), so the lists keep the whole panel */
   const bar = el('div', 'lobar'); bar.id = 'loBar'; LO_BAR_NODE = bar;
   const wrap = el('div', 'lopopw'); wrap.id = 'loPopW'; wrap.hidden = true;
-  const pop = el('div', 'lopop'); pop.id = 'loPop'; pop.dataset.size = LO_POP.size;
+  const pop = el('div', 'lopop'); pop.id = 'loPop';
   pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-labelledby', 'loPopT');
   wrap.append(pop); $('cust').append(wrap);
   wrap.addEventListener('pointerdown', e => { if (e.target == wrap) loPopClose() });
@@ -117,21 +119,16 @@ function updateSaveBtn() {
   const b = $('bCSave'); if (!b) return; const d = lookDirty();
   b.disabled = !d; b.classList.toggle('on', d); b.setAttribute('aria-label', d ? 'Save changes' : 'No unsaved changes');
 }
-function loPopSetSize(s) {
-  if (s != 'sm' && s != 'md' && s != 'lg') return;
-  LO_POP.size = s; try { store.set('losize', s) } catch (e) {}
-  const pop = $('loPop'); if (pop) pop.dataset.size = s;
-  buildLoadouts();
-}
 function loPopOpen() {
   ensureCabUI(); const w = $('loPopW'); if (!w) return;
-  LO_POP.open = true; w.hidden = false;
+  LO_POP.open = true; LO_POP.edit = ''; w.hidden = false;
   const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'true');
   buildLoadouts();
+  loPopBuild(); /* always open clean: no editor left over from before it was closed */
 }
 function loPopClose() {
   const w = $('loPopW'); if (w) w.hidden = true;
-  LO_POP.open = false;
+  LO_POP.open = false; LO_POP.edit = '';
   const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'false');
 }
 function loNameChanged(l, card) {
@@ -139,6 +136,7 @@ function loNameChanged(l, card) {
   if (card) {
     const pn = card.querySelector('.loPickN'); if (pn) pn.textContent = nm;
     const pk = card.querySelector('.loPick'); if (pk) pk.setAttribute('aria-label', 'Use ' + nm);
+    const ed = card.querySelector('.loEdit'); if (ed) ed.setAttribute('aria-label', 'Edit ' + nm);
     const del = card.querySelector('.loDel'); if (del) del.setAttribute('aria-label', 'Remove ' + nm);
   }
   if (l.id == ME.cur) {
@@ -166,41 +164,39 @@ function loBarBuild() {
 function loPopBuild() {
   const pop = $('loPop'); if (!pop) return;
   const act = document.activeElement, inPop = !!(act && pop.contains(act)), fid = inPop ? act.id : '';
-  pop.textContent = ''; pop.dataset.size = LO_POP.size;
+  if (LO_POP.edit && !ME.loadouts.some(l => l.id == LO_POP.edit)) LO_POP.edit = '';
+  pop.textContent = '';
   const head = el('header', 'lopHead');
   const h = el('h2', null, 'Loadouts'); h.id = 'loPopT'; head.append(h);
   const tools = el('div', 'loTools');
-  const sizes = el('div', 'loSizes'); sizes.setAttribute('role', 'group'); sizes.setAttribute('aria-label', 'Window size');
-  for (const [sz, lab, nm] of [['sm', 'S', 'Small window'], ['md', 'M', 'Medium window'], ['lg', 'L', 'Large window']]) {
-    const sb = el('button', null, lab); sb.type = 'button'; sb.id = 'loSz-' + sz; sb.dataset.sz = sz; sb.title = nm; sb.setAttribute('aria-label', nm); sb.setAttribute('aria-pressed', LO_POP.size == sz ? 'true' : 'false');
-    sb.onclick = () => loPopSetSize(sz); sizes.append(sb);
-  }
-  tools.append(sizes);
   const x = el('button', 'ic loX'); x.id = 'loClose'; x.type = 'button'; x.title = 'Close'; x.setAttribute('aria-label', 'Close loadouts');
   x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = loPopClose; tools.append(x); head.append(tools); pop.append(head);
   const list = el('div', 'loList'); list.id = 'loList'; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'Your loadouts');
   for (const [i, l] of ME.loadouts.entries()) {
-    const ic = loIconPick(l, i), isCur = l.id == ME.cur;
-    const card = el('div', 'loCard' + (isCur ? ' cur' : '')); card.dataset.loId = l.id;
+    const ic = loIconPick(l, i), isCur = l.id == ME.cur, editing = LO_POP.edit == l.id, nmTxt = l.name || 'Loadout';
+    const card = el('div', 'loCard' + (isCur ? ' cur' : '') + (editing ? ' editing' : '')); card.dataset.loId = l.id;
     const top = el('div', 'loTop');
-    const pick = el('button', 'loPick'); pick.type = 'button'; pick.dataset.lo = l.id; pick.setAttribute('aria-pressed', isCur ? 'true' : 'false'); pick.setAttribute('aria-label', 'Use ' + (l.name || 'Loadout'));
+    const pick = el('button', 'loPick'); pick.type = 'button'; pick.dataset.lo = l.id; pick.setAttribute('aria-pressed', isCur ? 'true' : 'false'); pick.setAttribute('aria-label', 'Use ' + nmTxt);
     const pi = el('span', 'loIco'); pi.setAttribute('aria-hidden', 'true'); pi.innerHTML = '<svg viewBox="0 0 24 24">' + ic[2] + '</svg>';
-    const pn = el('span', 'loPickN', l.name || 'Loadout'); pick.append(pi, pn);
+    const pn = el('span', 'loPickN', nmTxt); pick.append(pi, pn);
     if (isCur) pick.append(el('span', 'loBadge', 'In use'));
     pick.onclick = () => pickLoadout(l.id); top.append(pick);
-    const del = el('button', 'sm loDel', 'Remove'); del.type = 'button'; del.id = 'loDel-' + l.id; del.dataset.del = l.id; del.setAttribute('aria-label', 'Remove ' + (l.name || 'Loadout'));
+    const ed = el('button', 'sm loEdit', 'Edit'); ed.type = 'button'; ed.id = 'loEdit-' + l.id; ed.dataset.edit = l.id; ed.setAttribute('aria-label', 'Edit ' + nmTxt); ed.setAttribute('aria-expanded', editing ? 'true' : 'false');
+    ed.onclick = () => { LO_POP.edit = editing ? '' : l.id; loPopBuild(); if (LO_POP.edit) { const f = pop.querySelector('.loCard.editing .loNameIn'); if (f) f.focus() } };
+    top.append(ed);
+    const del = el('button', 'sm loDel', 'Remove'); del.type = 'button'; del.id = 'loDel-' + l.id; del.dataset.del = l.id; del.setAttribute('aria-label', 'Remove ' + nmTxt);
     if (ME.loadouts.length <= 1) del.disabled = true; else del.onclick = () => deleteLoadout(l.id);
     top.append(del); card.append(top);
-    /* a new name does nothing until Set name: the old name stays until then, and the icon is chosen with the new name */
+    /* Edit opens the name box and the icons for this loadout; nothing changes until Set name */
     let pendIc = ic[0];
     const form = el('div', 'loForm');
-    const nm = el('input', 'loNameIn'); nm.type = 'text'; nm.maxLength = TITLE_MAX; nm.placeholder = 'Type a new name'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.dataset.name = l.id; nm.value = '';
+    const nm = el('input', 'loNameIn'); nm.type = 'text'; nm.maxLength = TITLE_MAX; nm.placeholder = 'Loadout name'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.dataset.name = l.id; nm.value = nmTxt;
     if (isCur) nm.id = 'loName';
-    nm.setAttribute('aria-label', 'New name for ' + (l.name || 'loadout'));
+    nm.setAttribute('aria-label', 'Name for ' + nmTxt);
     const setB = el('button', 'sm loSet', 'Set name'); setB.type = 'button'; setB.id = 'loSet-' + l.id; setB.dataset.set = l.id;
     const err = el('p', 'loErr'); err.id = 'loErr-' + l.id; err.setAttribute('role', 'status'); err.hidden = true;
     form.append(nm, setB); card.append(form, err);
-    const ics = el('div', 'loIcos'); ics.setAttribute('role', 'group'); ics.setAttribute('aria-label', 'Icon for the new name');
+    const ics = el('div', 'loIcos'); ics.setAttribute('role', 'group'); ics.setAttribute('aria-label', 'Icon for ' + nmTxt);
     for (const [iid, iname, ipath] of LO_ICONS) {
       const ib = el('button', 'loIc'); ib.type = 'button'; ib.id = 'loIc-' + l.id + '-' + iid; ib.dataset.ic = iid; ib.dataset.for = l.id;
       ib.title = iname; ib.setAttribute('aria-label', iname); ib.setAttribute('aria-pressed', ic[0] == iid ? 'true' : 'false');
@@ -209,22 +205,23 @@ function loPopBuild() {
       ics.append(ib);
     }
     card.append(ics);
-    const showIcons = () => { const v = limitText(String(nm.value || '').trim(), TITLE_MAX).toLowerCase(); card.classList.toggle('ren', !!v && v != String(l.name || '').trim().toLowerCase()) };
     const submitName = () => {
       const raw = limitText(String(nm.value || '').trim(), TITLE_MAX), clean = cleanTitle(raw);
+      const same = !!clean && String(l.name || '').trim().toLowerCase() == clean.toLowerCase(), sameIc = (l.ic || ic[0]) == pendIc;
       let msg = '';
       if (!raw) msg = 'Type a loadout name first.';
       else if (!clean) msg = 'That name cannot be used. Pick another one.';
-      else if (String(l.name || '').trim().toLowerCase() == clean.toLowerCase()) msg = 'That is already this loadout\'s name.';
       else if (ME.loadouts.some(o => o.id != l.id && String(o.name || '').trim().toLowerCase() == clean.toLowerCase())) msg = 'Another loadout already has that name.';
+      else if (same && sameIc) msg = 'That is already this loadout\'s name.';
       if (msg) { err.textContent = msg; err.hidden = false; nm.focus(); return }
-      l.name = clean;
-      if (pendIc && pendIc != (l.ic || '')) l.ic = pendIc;
+      if (!same) l.name = clean;
+      if (pendIc) l.ic = pendIc;
+      LO_POP.edit = '';
       loNameChanged(l); buildLoadouts(); updateSaveBtn();
-      toast('Loadout name set to ' + clean + '. Press Save to keep it.');
+      toast('Loadout set to ' + (l.name || 'Loadout') + '. Press Save to keep it.');
     };
-    nm.oninput = () => { err.hidden = true; showIcons() };
-    nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); submitName() } if (e.key == 'Escape') { e.preventDefault(); nm.value = ''; err.hidden = true; showIcons(); nm.blur() } };
+    nm.oninput = () => { err.hidden = true };
+    nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); submitName() } if (e.key == 'Escape') { e.preventDefault(); LO_POP.edit = ''; loPopBuild() } };
     setB.onclick = submitName;
     list.append(card);
   }
@@ -237,7 +234,7 @@ function loPopBuild() {
 }
 function buildLoadouts() {
   ensureCabUI(); const bar = $('loBar') || LO_BAR_NODE; if (!bar) return;
-  const key = JSON.stringify([ME.cur, LO_POP.size, ME.loadouts.map(l => [l.id, l.ic || '', l.name || ''])]);
+  const key = JSON.stringify([ME.cur, ME.loadouts.map(l => [l.id, l.ic || '', l.name || ''])]);
   if (key == LO_BAR_KEY && $('loBtn') && bar.contains($('loBtn'))) { updateSaveBtn(); return }
   LO_BAR_KEY = key; loBarBuild(); loPopBuild(); updateSaveBtn();
 }
@@ -605,6 +602,12 @@ const max0 = v => max(0, v);
 /* what you wear and carry: a card per choice with its picture and a word (93d-thing-pics). One is picked, and it is the one
    your person has on. A choice that would take off something of another kind (a cap: the goggles) shows that thing,
    struck through, in its corner; picking it does so (39e putOn) */
+/* (is the thing a choice would take off shown in this same tab? Then it is picked in this list, one thing at a time,
+   and no "doesn't work with" mark is needed: owner: inside one tab you can only pick one thing) */
+function fieldShowsChoice(f, k, i) {
+  if (f.k == k) return (f.list || (f.opts || []).map((_, n) => n)).includes(i);
+  return [...(f.also ? [f.also] : []), ...(f.more || [])].some(([ek, ids]) => ek == k && ids.includes(i));
+}
 function gearField(f) {
   const r = el('div', 'cf kit gear'); r.dataset.k = f.k;
   const h = el('div', 'cfh'), when = el('span', 'cfw'); h.append(el('span', 'cfl', f.name)); if (f.when) h.append(when); r.append(h);
@@ -621,7 +624,7 @@ function gearField(f) {
   UPD.push(() => {
     /* (nothing picked is the ordinary field's own None: the other field of the kind is empty then too) */
     for (const [b, k, i, n] of B) {
-      const on = ME.ap[k] == i && !(EX.some(([ek]) => ek == f.k) && ME.ap[f.k] > 0), x = on ? null : takesOff(ME.ap, k, i);
+      const on = ME.ap[k] == i && !(EX.some(([ek]) => ek == f.k) && ME.ap[f.k] > 0), x0 = on ? null : takesOff(ME.ap, k, i), x = x0 && !fieldShowsChoice(f, x0[0], x0[1]) ? x0 : null;
       b.setAttribute('aria-checked', on); picBar(b, x ? picKeyOf(x[0], x[1]) : '');
       const t = x ? n + ' \u2014 doesn\'t work with ' + APN[x[0]][x[1]].toLowerCase() : n; if (b.title != t) { b.title = t; b.setAttribute('aria-label', t) }
     }

@@ -1,8 +1,8 @@
 /* ===== Your name: a random name to start; one change a day, two on the first day =====
-   The name is shown, never typed in place. Changing it opens this flow: type a new name, it is checked as you type
-   (taken names are refused, also on the server), the rule and how many changes are left are shown, and a clear
-   "Are you sure?" comes before anything changes. The server keeps the same rule and the one-account-one-name rule,
-   so another tab or a modified page cannot get around it. */
+   The name is shown, never typed in place. Changing it opens this flow: one box for the new name, checked as you type
+   (taken names are refused, also on the server), the rule and how many changes are left are shown. OK asks a plain
+   "Are you sure?" with a Yes, and only then does the name change. The server keeps the same rule and the
+   one-account-one-name rule, so another tab or a modified page cannot get around it. */
 const RAM_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss'],
   RAM_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge'];
 function randNameLocal() {
@@ -75,8 +75,8 @@ function nameTryNext() {
   const raw = limitText(w.inp.value, NAME_MAX);
   if (!raw) { w.setStat('Type a name first.', 'bad'); w.inp.focus(); return false }
   if (w.checked != raw || !w.ok) { if (w.checked != raw) nameRunCheck(); return false }
-  const s = nameState(), cur = cleanName(ME.name) || 'Stranger';
-  const text = 'Change your name from “' + cur + '” to “' + raw + '”? ' +
+  const s = nameState();
+  const text = 'Change your name to “' + raw + '”? ' +
     (s.first ? (s.left > 1 ? 'This is your first day, so you get two changes today. You have ' + s.left + ' left.' : 'You have 1 name change left today.') : 'You can change your name once a day.') +
     ' If you say yes, you cannot change it again until tomorrow.';
   dlgOpen({title: 'Change your name?', text, cls: 'ask', focus: 0,
@@ -126,15 +126,13 @@ function nameAcct(m) {
 function openNameFlow(msg) {
   if (!ME.name) { ME.name = randNameLocal(); store.set('name', ME.name) }
   NAMEUI.msg = msg || '';
-  const s = nameState(), cur = cleanName(ME.name) || 'Stranger';
+  const s = nameState();
   const box = el('div', 'nmflow');
-  const row = el('div', 'nmcur'); row.append(el('span', 'nmlab', 'Your name'), el('b', 'nmnow', cur));
-  const lab = el('label', 'nmlab2', 'New name'); lab.htmlFor = 'nameIn';
   const inp = el('input', 'nminp'); inp.type = 'text'; inp.id = 'nameIn'; inp.maxLength = NAME_MAX; inp.value = ''; inp.placeholder = 'Type a new name'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.dataset.k = 'nmi'; inp.setAttribute('aria-label', 'New name');
   const stat = el('p', 'nmstat'); stat.dataset.k = 'nmstat'; stat.setAttribute('role', 'status'); stat.setAttribute('aria-live', 'polite');
   const rule = el('p', 'nmrule', nameRuleText(s));
   const note = el('p', 'nmnote2', 'Names are unique. Case, accents and spacing do not make a different name.');
-  box.append(row, lab, inp, stat, rule, note);
+  box.append(inp, stat, rule, note);
   const setStat = (txt, cls) => { stat.textContent = txt || ''; stat.className = 'nmstat' + (cls ? ' ' + cls : '') };
   if (NAMEUI.msg) setStat(NAMEUI.msg, 'bad');
   else setStat(s.left > 0 ? 'Type a new name. It is checked as you type.' : 'You have no name changes left today.', s.left > 0 ? '' : 'bad');
@@ -146,8 +144,8 @@ function openNameFlow(msg) {
     setStat('Checking...', ''); w.timer = setTimeout(nameRunCheck, 240);
   };
   inp.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); nameTryNext() } };
-  const shown = dlgOpen({title: 'Change your name', text: 'Type the name you would like. You will be asked to say yes before it changes.', body: box, cls: 'ask nmask', focus: inp,
-    buttons: [['Cancel', 'txt'], ['Change name', 'big', nameTryNext]], closed: () => { NAMEUI.watch = null; clearTimeout(w.timer) }});
+  const shown = dlgOpen({title: 'Change your name', text: 'Type your new name. It is checked as you type, and you will be asked to say yes before it changes.', body: box, cls: 'ask nmask', focus: inp,
+    buttons: [['Cancel', 'txt'], ['OK', 'big', nameTryNext]], closed: () => { NAMEUI.watch = null; clearTimeout(w.timer) }});
   if (!shown) NAMEUI.watch = null;
 }
 /* the Name tab of the character screen */

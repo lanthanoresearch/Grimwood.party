@@ -26,7 +26,7 @@ const inSight = `JSON.stringify(['h','b','wi'].map(k=>{const i=document.querySel
 for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
   if (!`phone-${w}-t${txt}`.includes(only)) continue;
   const {b, c, p, E, draw} = await open(w, h, true), at = `${w}x${h} text ${txt}`;
-  await E(`S.txt=${txt};accApply();ME.ap=cleanAp({});menuScene();store.set('achap',null);0`); await p.waitForFunction(() => window.__E(`store.get('achap',null)!=null`)); await p.tap('#bCust'); await p.waitForTimeout(700); await draw(); await p.screenshot({path: `${out}/up-${w}-t${txt}.png`});
+  await E(`S.txt=${txt};accApply();ME.ap=cleanAp({});menuScene();store.set('achap',null);0`); await p.waitForFunction(() => window.__E(`store.get('achap',null)!=null`)); await p.tap('#bCust'); await p.waitForTimeout(700); await E(`custGo('body');0`); await p.waitForTimeout(300); await draw(); await p.screenshot({path: `${out}/up-${w}-t${txt}.png`});
   ok(JSON.parse(await E(inSight)).every(Boolean), at + ': Height, Build and Wits are all in sight with every stat as the screen opens');
   if (txt == 1) {
     /* a real finger drags Build; no card may lie on the stats, then or in the six seconds after */
@@ -41,7 +41,7 @@ for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
     await p.tap('#bCDone'); await p.locator('#dlgR button.big').tap(); let came = false; for (let t = 0; t < 40 && !came; t++) { await p.waitForTimeout(150); came = await E(`!$('achT').hidden`) }
     ok(came, at + ': it comes when you are done');
     /* turned sideways while you change yourself: the list and the stats take their new places whole */
-    await p.tap('#bCust'); await p.setViewportSize({width: h, height: w}); await p.waitForTimeout(900);
+    await p.tap('#bCust'); await p.setViewportSize({width: h, height: w}); await p.waitForTimeout(900); await E(`custGo('body');0`); await p.waitForTimeout(300);
     ok(await E(`(()=>{const c=$('cbody').getBoundingClientRect(),i=[...document.querySelectorAll('#cbody input[type=range]')].map(i=>i.getBoundingClientRect()),s=$('spanel').getBoundingClientRect();return c.bottom>innerHeight*.9&&i.every(r=>r.top>=c.top&&r.bottom<=c.bottom)&&s.bottom<=innerHeight&&s.left>=c.right})()`), at + ': turned sideways, both sliders and every stat are in sight');
     await draw(); await p.screenshot({path: `${out}/side-${h}.png`});
   }

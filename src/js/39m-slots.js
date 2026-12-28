@@ -279,13 +279,19 @@ function takeItem(e, it) {
   }
   settle(e); if (P.to != 'load') emit('snd', {n: 'pick', p: e.pos}); return true;
 }
-/* what the prompt says: what is taken, or what it is traded for */
+/* what the prompt says: what is picked up, and what is dropped for it (owner: "pick up this, drop that") */
 function takeSay(e, it, P) {
   const n = NAMES[it.k] + (it.ammo > 0 && it.k != 'flaregun' ? ' (' + it.ammo + ')' : it.ammo === 0 ? ' (empty)' : ''), b = takeTxt(it);
-  if (P.to == 'head') { const w = e[HEADK[it.k]]; if (w && w.k == it.k) return 'You already have ' + (it.k == 'helm' ? 'a helmet' : NAMES[it.k]) }
+  const nameAt = o => { const m = typeof o == 'string' && OUTK.includes(o) ? o : (atPlace(e, o) || {}).k; return m ? NAMES[m] || m : '' };
+  const drops = (places) => [...new Set(places.map(nameAt).filter(Boolean))];
+  if (P.to == 'head') {
+    const w = e[HEADK[it.k]]; if (w && w.k == it.k) return 'You already have ' + (it.k == 'helm' ? 'a helmet' : NAMES[it.k]);
+    const d = w ? drops([HEADK[it.k]]) : [];
+    return d.length ? 'Pick up ' + n + ', drop ' + d.join(' and ') : b || 'Pick up ' + n;
+  }
   if (P.to == 'load') return it.k == 'flaregun' ? 'Load the flare gun' : b;
-  const o = P.to != 'head' && P.out.length ? P.out[0] : null, m = o == null ? null : typeof o == 'string' && OUTK.includes(o) ? o : (atPlace(e, o) || {}).k;
-  return m ? 'Trade ' + (m == it.k ? n : NAMES[m] + ' for ' + n) : b || 'Take ' + n;
+  const d = P.out.length ? drops(P.out) : [];
+  return d.length ? 'Pick up ' + n + ', drop ' + d.join(' and ') : b || 'Pick up ' + n;
 }
 
 /* ---------- losing things ---------- */

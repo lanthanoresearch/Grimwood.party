@@ -183,14 +183,13 @@
  .cpanel{height:var(--cp)}
  .spanel{--rmax:16px}
 }
-/* loadout name: typing does nothing until Set name; icons show only while a new name is entered */
+/* loadout edit: typing and icons do nothing until Set name; they show only while Edit is open */
 .loForm{display:flex;align-items:center;gap:6px}
 .loForm .loNameIn{flex:1;min-width:0}
 .loSet{flex:none;min-height:38px;padding:0 11px;font-size:13px}
 .loErr{margin:0;font-size:12px;line-height:1.25;color:#ffb4a2}
 .loErr[hidden]{display:none}
-.loIcos{display:none}
-.loCard.ren .loIcos{display:flex}
+.loCard:not(.editing) .loForm,.loCard:not(.editing) .loErr,.loCard:not(.editing) .loIcos{display:none}
 
 /* owner fixes: stats never overlap their own numbers; compact rows drop the change marker that took width */
 .st{overflow:hidden}

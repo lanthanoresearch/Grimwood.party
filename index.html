@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="164f5cb0b529">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="3bd5b67fe91a">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -250,7 +250,13 @@ button:disabled{cursor:default}
    (--m in two), each at most --rmax tall, and the letters shrink with the line only when there is no other way */
 .spanel{--rmax:28px;--sf:14px;--room:calc(100dvh - 76px - var(--st) - var(--sb));position:absolute;right:calc(18px + var(--sr));top:50%;transform:translateY(-50%);width:min(290px,26vw);overflow:hidden;pointer-events:auto;padding:14px 16px 12px;border-radius:10px;background:var(--pan2);border:1px solid rgba(236,229,214,.1);box-shadow:0 20px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px);animation:slideR .5s .08s var(--ease) both}
 :root.tx2 .spanel{--rmax:31px;--sf:16px;width:min(310px,27vw)}
-.spanel h3{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);margin-bottom:8px}
+.spanel .sttop{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:24px}
+.spanel h3{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);margin:0}
+.sttabs{display:flex;margin-left:auto;flex:none;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.18)}
+.sttabs button{min-height:24px;padding:0 10px;font:600 11px/1 var(--sans);letter-spacing:.04em;color:var(--dim);border:0;border-radius:0;background:none}
+.sttabs button+button{border-left:1px solid var(--line2)}
+.sttabs button[aria-selected=true]{color:var(--ink);background:rgba(232,105,43,.24)}
+.sttabs button:focus-visible{outline:2px solid var(--em);outline-offset:-2px}
 #stats{--rh:min(var(--rmax),calc(var(--room)/var(--n,23)));display:grid;grid-auto-rows:var(--rh)}
 /* whole pixels, so every line sits the same */
 @supports(width:round(down,1.5px,1px)){#stats{--rh:min(var(--rmax),round(down,calc(var(--room)/var(--n,23)),1px))}}
@@ -373,12 +379,14 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .cpanel{top:auto;width:100%;height:47dvh;border-right:0;border-top:1px solid rgba(236,229,214,.12);padding-top:8px;border-radius:14px 14px 0 0;animation:slideU .45s var(--ease) both}
  @keyframes slideU{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
  .spanel,:root.tx2 .spanel{--rmax:18px;--sf:13px;top:calc(8px + var(--st));right:calc(8px + var(--sr));left:calc(8px + var(--sl));width:auto;transform:none;padding:6px;border-radius:8px;animation:fade .5s both}:root.tx2 .spanel{--rmax:19px;--sf:13.5px}
- .spanel h3{display:none}#stats{--rh:var(--rmax);grid-template-rows:repeat(var(--m,12),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px}
+ .spanel h3{display:none}.spanel .sttop{margin-bottom:5px;min-height:22px}.sttabs button{min-height:22px;padding:0 10px;font-size:11px}
+ #stats{--rh:var(--rmax);grid-template-rows:repeat(var(--m,12),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:8px}
  .cbody{--cpt:4px}.cf.sl{padding:2px 0}.cf.sl input{height:34px}.pbar{padding:6px 18px 5px}
  @media(max-width:380px){.std svg{display:none}}
  /* a short phone: closer lines in your stats (all of them, always: lines that come and go would move the panel), a taller
     list, so the three sliders and the person all fit */
  @media(max-height:700px){.cpanel{height:max(46.6dvh,298px);padding-top:4px}.chead{padding-bottom:4px}#nm,.chead .ic{height:40px}.ctabs button{min-height:40px}
+  .spanel .sttop{margin-bottom:3px;min-height:20px}.sttabs button{min-height:20px;padding:0 8px;font-size:10.5px}
   .spanel{--rmax:clamp(12.5px,2.35dvh,15px)}:root.tx2 .spanel{--rmax:clamp(13.5px,2.5dvh,16px);--sf:12.6px}
   .st{font-size:min(var(--sf),calc(var(--rh)*.82))}
   .cf.sl input{height:32px}.cf.sl{padding:0}.pbar{padding:3px 18px 2px}}
@@ -520,11 +528,8 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
 .nmbig{font:400 34px/1.1 var(--serif);color:var(--ink);overflow-wrap:anywhere}
 .nmnote{margin:0;font-size:14px;line-height:1.4;color:var(--dim)}
 .nmchange{justify-self:start;min-height:46px;padding:0 20px;font-size:18px}
-/* the dialog: current name, new name, live status, rule */
+/* the dialog: one box for the new name, live status, rule */
 .nmflow{display:grid;gap:10px;min-width:0}
-.nmcur{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:rgba(255,248,235,.035)}
-.nmlab,.nmlab2{font:600 11px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-.nmnow{font:400 22px/1.2 var(--serif);color:var(--ink);overflow-wrap:anywhere}
 .nminp{font:400 20px/1 var(--serif)}
 .nmstat{margin:0;min-height:1.3em;font-size:15px;line-height:1.35;color:var(--dim)}
 .nmstat.good{color:var(--good)}
@@ -541,7 +546,6 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .nmbig{font-size:24px}
  .nmchange{min-height:40px}
  .nmflow{gap:6px}
- .nmcur{padding:6px 10px}
 }
 /* ===== Keys and controllers (97b-nav, 97c-osk, 97d-nav-hints) ===== */
 /* the frame round what has the focus: one element of its own over everything, so nothing cuts it off */
@@ -880,14 +884,13 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .cpanel{height:var(--cp)}
  .spanel{--rmax:16px}
 }
-/* loadout name: typing does nothing until Set name; icons show only while a new name is entered */
+/* loadout edit: typing and icons do nothing until Set name; they show only while Edit is open */
 .loForm{display:flex;align-items:center;gap:6px}
 .loForm .loNameIn{flex:1;min-width:0}
 .loSet{flex:none;min-height:38px;padding:0 11px;font-size:13px}
 .loErr{margin:0;font-size:12px;line-height:1.25;color:#ffb4a2}
 .loErr[hidden]{display:none}
-.loIcos{display:none}
-.loCard.ren .loIcos{display:flex}
+.loCard:not(.editing) .loForm,.loCard:not(.editing) .loErr,.loCard:not(.editing) .loIcos{display:none}
 
 /* owner fixes: stats never overlap their own numbers; compact rows drop the change marker that took width */
 .st{overflow:hidden}
@@ -1903,19 +1906,12 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 .lopopw{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl));background:rgba(3,5,4,.64);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);pointer-events:auto;animation:dfade .16s ease both}
 .lopopw[hidden]{display:none}
 .lopop{display:flex;flex-direction:column;width:min(430px,94vw);max-height:min(82dvh,640px);min-height:0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#171814,#0d100e);box-shadow:0 24px 70px rgba(0,0,0,.75);overflow:hidden;color:var(--ink)}
-.lopop[data-size=sm]{width:min(330px,92vw);max-height:min(56dvh,440px)}
-.lopop[data-size=md]{width:min(430px,94vw);max-height:min(80dvh,620px)}
-.lopop[data-size=lg]{width:min(600px,96vw);max-height:min(94dvh,840px)}
 .lopHead{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line);flex:none}
 .lopHead h2{margin:0;margin-right:auto;font:400 22px/1.1 var(--serif)}
 .loTools{display:flex;align-items:center;gap:6px}
-.loSizes{display:flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
-.loSizes button{min-width:34px;min-height:34px;padding:0 8px;font-size:13px;color:var(--dim);border-radius:0}
-.loSizes button+button{border-left:1px solid var(--line2)}
-.loSizes button[aria-pressed=true]{background:rgba(232,105,43,.24);color:var(--ink)}
 .loX{flex:none;width:36px;height:36px;border-radius:8px}
 .loX svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.loList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 12px;display:grid;gap:8px;align-content:start}
+.loList{flex:1;min-height:76px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 12px;display:grid;gap:8px;align-content:start}
 .loCard{display:grid;gap:7px;padding:9px;border:1px solid var(--line2);border-radius:10px;background:rgba(236,229,214,.035)}
 .loCard.cur{border-color:rgba(232,105,43,.7);background:rgba(232,105,43,.09)}
 .loTop{display:flex;align-items:center;gap:6px}
@@ -1923,7 +1919,8 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 .loPick:hover,.loPick:focus-visible{background:rgba(236,229,214,.07)}
 .loPickN{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .loBadge{flex:none;margin-left:auto;padding:2px 7px;border-radius:999px;background:var(--em);color:#160802;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
-.loDel{flex:none;min-height:38px;padding:0 10px;font-size:13px;color:var(--dim)}
+.loDel,.loEdit{flex:none;min-height:38px;padding:0 10px;font-size:13px;color:var(--dim)}
+.loEdit[aria-expanded=true]{color:var(--ink);border-color:rgba(232,105,43,.55)}
 .loDel:disabled{opacity:.35}
 .loNameIn{width:100%;height:38px;padding:4px 9px;font-size:14px}
 .loIcos{display:flex;flex-wrap:wrap;gap:5px}
@@ -1943,9 +1940,7 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  /* sideways phone: the editor uses more of the width, and the loadout window keeps its list scrollable in one row of tools */
  .cpanel{width:min(580px,60vw)}
  .lopopw{padding:6px calc(8px + var(--sr)) 6px calc(8px + var(--sl))}
- .lopop,.lopop[data-size=md]{width:min(620px,94vw);max-height:calc(100dvh - 12px - var(--st) - var(--sb))}
- .lopop[data-size=sm]{width:min(400px,92vw);max-height:min(64dvh,360px)}
- .lopop[data-size=lg]{width:min(760px,96vw);max-height:calc(100dvh - 8px - var(--st) - var(--sb))}
+ .lopop{width:min(620px,94vw);max-height:calc(100dvh - 12px - var(--st) - var(--sb))}
  .lopHead{padding:6px 8px 6px 12px}.lopHead h2{font-size:19px}
  .loList{padding:7px 9px;gap:6px}.loCard{padding:7px}
  .loNameIn{height:34px}.loTop .loPick{min-height:38px}
@@ -1954,38 +1949,31 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  .loFoot{padding:6px 9px}
 }
 @media (max-width:380px){
- .lopop,.lopop[data-size=md]{width:94vw}.loHead{padding-left:12px}.loSizes button{min-width:30px;padding:0 6px}
+ .lopop{width:94vw}.loHead{padding-left:12px}
 }
 @media (prefers-reduced-motion:reduce){.lopopw{animation:none}}
 
 /* owner fix: the loadouts window stays in the side section (the person and stats stay in sight) */
 @media (min-width:900px) and (min-height:501px){
  .lopopw{place-items:center start;justify-items:start;padding-left:calc(12px + var(--sl));background:rgba(3,5,4,.34)}
- .lopop,.lopop[data-size=md]{width:min(430px,34vw);max-height:calc(100dvh - 24px - var(--st) - var(--sb))}
- .lopop[data-size=sm]{width:min(340px,30vw);max-height:min(56dvh,440px)}
- .lopop[data-size=lg]{width:min(500px,39vw);max-height:calc(100dvh - 20px - var(--st) - var(--sb))}
+ .lopop{width:min(430px,34vw);max-height:calc(100dvh - 24px - var(--st) - var(--sb))}
 }
 /* the popup stays in the side section without blurring the person or the stats */
 @media (min-width:900px) and (min-height:501px){
  .lopopw{background:rgba(3,5,4,.14)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  .lopop{pointer-events:auto}
 }
-/* a loadout's icon choices are shown only while a new name is being entered */
-.loIcos{display:none}
-.loCard.ren .loIcos{display:flex}
+/* a loadout's name box and icon choices show only while Edit is open */
+.loCard:not(.editing) .loForm,.loCard:not(.editing) .loErr,.loCard:not(.editing) .loIcos{display:none}
 
 /* owner fix: on phones too, the loadouts window stays over the side/bottom panel instead of covering the person */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .lopopw{place-items:center start;justify-items:start;padding:6px calc(8px + var(--sr)) 6px calc(8px + var(--sl));background:rgba(3,5,4,.14)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
- .lopop,.lopop[data-size=md]{width:min(370px,50vw);max-height:calc(100dvh - 12px - var(--st) - var(--sb))}
- .lopop[data-size=sm]{width:min(330px,46vw)}
- .lopop[data-size=lg]{width:min(430px,56vw)}
+ .lopop{width:min(370px,50vw);max-height:calc(100dvh - 12px - var(--st) - var(--sb))}
 }
 @media (max-aspect-ratio:4/5){
  .lopopw{place-items:end center;justify-items:center;padding:8px calc(8px + var(--sr)) calc(10px + var(--sb)) calc(8px + var(--sl));background:rgba(3,5,4,.18)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
- .lopop,.lopop[data-size=md]{width:min(94vw,430px);max-height:min(64dvh,560px)}
- .lopop[data-size=sm]{width:min(92vw,340px);max-height:min(46dvh,400px)}
- .lopop[data-size=lg]{width:min(96vw,560px);max-height:min(74dvh,680px)}
+ .lopop{width:min(94vw,430px);max-height:min(64dvh,560px)}
 }
 /* sideways phone after the editor rule above: the panel stays narrow enough to leave room for the person and the stats */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
@@ -3480,8 +3468,8 @@ body:has(#pause:not([hidden])) #nah{display:none}
   <!-- two parts, never mixed: you, and the thing you have picked (93c-thing-card) -->
   <div class="sside" id="sside">
   <aside class="spanel" id="spanel" aria-label="Your stats">
-   <h3>You</h3>
-   <div id="stats"></div>
+   <div class="sttop"><h3>You</h3><div class="sttabs" id="stTabs" role="tablist" aria-label="Stats view"><button type="button" role="tab" data-v="simple" id="stSimple" aria-selected="true">Simple</button><button type="button" role="tab" data-v="detailed" id="stDetailed" aria-selected="false" tabindex="-1">Detailed</button></div></div>
+   <div id="stats" role="tabpanel"></div>
    <p class="said" id="sSay" aria-live="polite"></p>
   </aside>
   <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><div class="tinfo"><h3 id="thN"></h3><div class="tstats" id="thS"></div></div><button type="button" class="topen" id="thOpen" aria-haspopup="dialog" aria-label="Item details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></section>
@@ -20194,7 +20182,7 @@ function beltTake(e, it) {
 const medN = e => e.pk ? e.pk.med | 0 : 0;
 /* what the take prompt says for these */
 const takeTxt = it => flareTxt(it) || (AMMO_FOR[it.k] ? 'Load the ' + AMMO_FOR[it.k]
-  : it.k == 'med' ? 'Take first-aid kit' : it.k == 'fkit' ? 'Take fire kit' : it.k == 'decoy' ? 'Take heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null);
+  : it.k == 'med' ? 'Pick up first-aid kit' : it.k == 'fkit' ? 'Pick up fire kit' : it.k == 'decoy' ? 'Pick up heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null);
 /* the woods' extra things: ammunition, first-aid kits and decoys (after applyOpts in loadWorld), by the host's options */
 function gearItems(o) {
   o = o || {}; const a = ammoOf(o), its = o.items || {}, gunsOff = o.guns === false;
@@ -21508,13 +21496,19 @@ function takeItem(e, it) {
   }
   settle(e); if (P.to != 'load') emit('snd', {n: 'pick', p: e.pos}); return true;
 }
-/* what the prompt says: what is taken, or what it is traded for */
+/* what the prompt says: what is picked up, and what is dropped for it (owner: "pick up this, drop that") */
 function takeSay(e, it, P) {
   const n = NAMES[it.k] + (it.ammo > 0 && it.k != 'flaregun' ? ' (' + it.ammo + ')' : it.ammo === 0 ? ' (empty)' : ''), b = takeTxt(it);
-  if (P.to == 'head') { const w = e[HEADK[it.k]]; if (w && w.k == it.k) return 'You already have ' + (it.k == 'helm' ? 'a helmet' : NAMES[it.k]) }
+  const nameAt = o => { const m = typeof o == 'string' && OUTK.includes(o) ? o : (atPlace(e, o) || {}).k; return m ? NAMES[m] || m : '' };
+  const drops = (places) => [...new Set(places.map(nameAt).filter(Boolean))];
+  if (P.to == 'head') {
+    const w = e[HEADK[it.k]]; if (w && w.k == it.k) return 'You already have ' + (it.k == 'helm' ? 'a helmet' : NAMES[it.k]);
+    const d = w ? drops([HEADK[it.k]]) : [];
+    return d.length ? 'Pick up ' + n + ', drop ' + d.join(' and ') : b || 'Pick up ' + n;
+  }
   if (P.to == 'load') return it.k == 'flaregun' ? 'Load the flare gun' : b;
-  const o = P.to != 'head' && P.out.length ? P.out[0] : null, m = o == null ? null : typeof o == 'string' && OUTK.includes(o) ? o : (atPlace(e, o) || {}).k;
-  return m ? 'Trade ' + (m == it.k ? n : NAMES[m] + ' for ' + n) : b || 'Take ' + n;
+  const d = P.out.length ? drops(P.out) : [];
+  return d.length ? 'Pick up ' + n + ', drop ' + d.join(' and ') : b || 'Pick up ' + n;
 }
 
 /* ---------- losing things ---------- */
@@ -29047,7 +29041,7 @@ function flareTakes(e, it) {
   const n = it.n ?? 1, t = min(n, FLG.max - fgN(e)); e.pk.fg = fgN(e) + t; if (t) emit('snd', {n: 'load', p: e.pos, id: e.id});
   if (n > t) { it.n = n - t; G.items.push(it); G.dirty.set(it.id, it) } return true;
 }
-const flareTxt = it => it.k == 'fshell' ? 'Load the flare gun' : it.k == 'flare' ? it.lit ? 'Take the burning flare' : 'Take flare' : null;
+const flareTxt = it => it.k == 'fshell' ? 'Load the flare gun' : it.k == 'flare' ? it.lit ? 'Pick up the burning flare' : 'Pick up flare' : null;
 /* how many lie about: shells go by the host's Ammunition, flares by the Lights (39c-amounts). On top of the other things and
    with numbers of their own, so that everything else lies exactly where it always lay, on every page. {how many at Normal} */
 const FL_AMT = {fshell: ['na', 6], flare: ['nl', 7]};
@@ -37851,7 +37845,7 @@ const TAB_IC = {
 };
 /* want: the feats as you chose them, for the look in mine (see wantFeats) */
 /* last: the field you touched last on this page: your person shows that */
-const CUST = {last: null, lk: null, sk: null, want: null, mine: null, tab: 'body', grp: 'person', grpTab: {}, undo: [], pushT: 0, more: false};
+const CUST = {last: null, lk: null, sk: null, want: null, mine: null, tab: 'name', grp: 'person', grpTab: {}, undo: [], pushT: 0, more: false};
 /* the loadout switch lives in the Loadout section of the tabs; this keeps it while that section is rebuilt */
 let LO_BAR_NODE = null;
 /* a person at height 1 is this tall, in metres (shown in feet and inches or metres, see 97-units.js) */
@@ -37866,8 +37860,9 @@ const visible = f => !f.when || f.when(ME.ap);
 function openCust(tab) {
   if (G.phase != 'menu') return;
   audioInit(); ensureCabUI();
-  if (tab && TAB_CAM[tab]) CUST.tab = tab;
-  CUST.grp = tabGrp(CUST.tab); (CUST.grpTab = CUST.grpTab || {})[CUST.grp] = CUST.tab;
+  /* every time you come back it starts on the first page (Name); only an explicit page (a profile's Change look) goes elsewhere */
+  CUST.tab = tab && TAB_CAM[tab] ? tab : 'name';
+  CUST.grp = tabGrp(CUST.tab); CUST.grpTab = {}; CUST.grpTab[CUST.grp] = CUST.tab;
   CUST.last = null;
   MENU.mode = 'cust'; MENU.view = TAB_CAM[CUST.tab]; MENU.spinT = 0; MENU.freeT = 0;
   $('mHome').hidden = true; $('cust').hidden = false; $('bHot').hidden = true;
@@ -37886,7 +37881,8 @@ const LO_ICONS = [
   ['mark', 'Crosshair', '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>'],
 ];
 const loIconPick = (l, i) => LO_ICONS.find(x => x[0] == (l && l.ic)) || LO_ICONS[(i || 0) % LO_ICONS.length];
-const LO_POP = {open: false, size: (() => { try { const s = store.get('losize', 'md'); return s == 'sm' || s == 'md' || s == 'lg' ? s : 'md' } catch (e) { return 'md' } })()};
+/* one fixed, simple loadouts window (owner: no resizing it: pick a loadout, or open Edit for its name and icon) */
+const LO_POP = {open: false, edit: ''};
 function ensureCabUI() {
   if ($('bCSave')) return;
   const h = document.querySelector('#cust .chead');
@@ -37895,7 +37891,7 @@ function ensureCabUI() {
   /* the loadout button sits in the Loadout section of the tabs, above its kinds (custUI puts it there), so the lists keep the whole panel */
   const bar = el('div', 'lobar'); bar.id = 'loBar'; LO_BAR_NODE = bar;
   const wrap = el('div', 'lopopw'); wrap.id = 'loPopW'; wrap.hidden = true;
-  const pop = el('div', 'lopop'); pop.id = 'loPop'; pop.dataset.size = LO_POP.size;
+  const pop = el('div', 'lopop'); pop.id = 'loPop';
   pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-labelledby', 'loPopT');
   wrap.append(pop); $('cust').append(wrap);
   wrap.addEventListener('pointerdown', e => { if (e.target == wrap) loPopClose() });
@@ -37904,21 +37900,16 @@ function updateSaveBtn() {
   const b = $('bCSave'); if (!b) return; const d = lookDirty();
   b.disabled = !d; b.classList.toggle('on', d); b.setAttribute('aria-label', d ? 'Save changes' : 'No unsaved changes');
 }
-function loPopSetSize(s) {
-  if (s != 'sm' && s != 'md' && s != 'lg') return;
-  LO_POP.size = s; try { store.set('losize', s) } catch (e) {}
-  const pop = $('loPop'); if (pop) pop.dataset.size = s;
-  buildLoadouts();
-}
 function loPopOpen() {
   ensureCabUI(); const w = $('loPopW'); if (!w) return;
-  LO_POP.open = true; w.hidden = false;
+  LO_POP.open = true; LO_POP.edit = ''; w.hidden = false;
   const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'true');
   buildLoadouts();
+  loPopBuild(); /* always open clean: no editor left over from before it was closed */
 }
 function loPopClose() {
   const w = $('loPopW'); if (w) w.hidden = true;
-  LO_POP.open = false;
+  LO_POP.open = false; LO_POP.edit = '';
   const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'false');
 }
 function loNameChanged(l, card) {
@@ -37926,6 +37917,7 @@ function loNameChanged(l, card) {
   if (card) {
     const pn = card.querySelector('.loPickN'); if (pn) pn.textContent = nm;
     const pk = card.querySelector('.loPick'); if (pk) pk.setAttribute('aria-label', 'Use ' + nm);
+    const ed = card.querySelector('.loEdit'); if (ed) ed.setAttribute('aria-label', 'Edit ' + nm);
     const del = card.querySelector('.loDel'); if (del) del.setAttribute('aria-label', 'Remove ' + nm);
   }
   if (l.id == ME.cur) {
@@ -37953,41 +37945,39 @@ function loBarBuild() {
 function loPopBuild() {
   const pop = $('loPop'); if (!pop) return;
   const act = document.activeElement, inPop = !!(act && pop.contains(act)), fid = inPop ? act.id : '';
-  pop.textContent = ''; pop.dataset.size = LO_POP.size;
+  if (LO_POP.edit && !ME.loadouts.some(l => l.id == LO_POP.edit)) LO_POP.edit = '';
+  pop.textContent = '';
   const head = el('header', 'lopHead');
   const h = el('h2', null, 'Loadouts'); h.id = 'loPopT'; head.append(h);
   const tools = el('div', 'loTools');
-  const sizes = el('div', 'loSizes'); sizes.setAttribute('role', 'group'); sizes.setAttribute('aria-label', 'Window size');
-  for (const [sz, lab, nm] of [['sm', 'S', 'Small window'], ['md', 'M', 'Medium window'], ['lg', 'L', 'Large window']]) {
-    const sb = el('button', null, lab); sb.type = 'button'; sb.id = 'loSz-' + sz; sb.dataset.sz = sz; sb.title = nm; sb.setAttribute('aria-label', nm); sb.setAttribute('aria-pressed', LO_POP.size == sz ? 'true' : 'false');
-    sb.onclick = () => loPopSetSize(sz); sizes.append(sb);
-  }
-  tools.append(sizes);
   const x = el('button', 'ic loX'); x.id = 'loClose'; x.type = 'button'; x.title = 'Close'; x.setAttribute('aria-label', 'Close loadouts');
   x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = loPopClose; tools.append(x); head.append(tools); pop.append(head);
   const list = el('div', 'loList'); list.id = 'loList'; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'Your loadouts');
   for (const [i, l] of ME.loadouts.entries()) {
-    const ic = loIconPick(l, i), isCur = l.id == ME.cur;
-    const card = el('div', 'loCard' + (isCur ? ' cur' : '')); card.dataset.loId = l.id;
+    const ic = loIconPick(l, i), isCur = l.id == ME.cur, editing = LO_POP.edit == l.id, nmTxt = l.name || 'Loadout';
+    const card = el('div', 'loCard' + (isCur ? ' cur' : '') + (editing ? ' editing' : '')); card.dataset.loId = l.id;
     const top = el('div', 'loTop');
-    const pick = el('button', 'loPick'); pick.type = 'button'; pick.dataset.lo = l.id; pick.setAttribute('aria-pressed', isCur ? 'true' : 'false'); pick.setAttribute('aria-label', 'Use ' + (l.name || 'Loadout'));
+    const pick = el('button', 'loPick'); pick.type = 'button'; pick.dataset.lo = l.id; pick.setAttribute('aria-pressed', isCur ? 'true' : 'false'); pick.setAttribute('aria-label', 'Use ' + nmTxt);
     const pi = el('span', 'loIco'); pi.setAttribute('aria-hidden', 'true'); pi.innerHTML = '<svg viewBox="0 0 24 24">' + ic[2] + '</svg>';
-    const pn = el('span', 'loPickN', l.name || 'Loadout'); pick.append(pi, pn);
+    const pn = el('span', 'loPickN', nmTxt); pick.append(pi, pn);
     if (isCur) pick.append(el('span', 'loBadge', 'In use'));
     pick.onclick = () => pickLoadout(l.id); top.append(pick);
-    const del = el('button', 'sm loDel', 'Remove'); del.type = 'button'; del.id = 'loDel-' + l.id; del.dataset.del = l.id; del.setAttribute('aria-label', 'Remove ' + (l.name || 'Loadout'));
+    const ed = el('button', 'sm loEdit', 'Edit'); ed.type = 'button'; ed.id = 'loEdit-' + l.id; ed.dataset.edit = l.id; ed.setAttribute('aria-label', 'Edit ' + nmTxt); ed.setAttribute('aria-expanded', editing ? 'true' : 'false');
+    ed.onclick = () => { LO_POP.edit = editing ? '' : l.id; loPopBuild(); if (LO_POP.edit) { const f = pop.querySelector('.loCard.editing .loNameIn'); if (f) f.focus() } };
+    top.append(ed);
+    const del = el('button', 'sm loDel', 'Remove'); del.type = 'button'; del.id = 'loDel-' + l.id; del.dataset.del = l.id; del.setAttribute('aria-label', 'Remove ' + nmTxt);
     if (ME.loadouts.length <= 1) del.disabled = true; else del.onclick = () => deleteLoadout(l.id);
     top.append(del); card.append(top);
-    /* a new name does nothing until Set name: the old name stays until then, and the icon is chosen with the new name */
+    /* Edit opens the name box and the icons for this loadout; nothing changes until Set name */
     let pendIc = ic[0];
     const form = el('div', 'loForm');
-    const nm = el('input', 'loNameIn'); nm.type = 'text'; nm.maxLength = TITLE_MAX; nm.placeholder = 'Type a new name'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.dataset.name = l.id; nm.value = '';
+    const nm = el('input', 'loNameIn'); nm.type = 'text'; nm.maxLength = TITLE_MAX; nm.placeholder = 'Loadout name'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.dataset.name = l.id; nm.value = nmTxt;
     if (isCur) nm.id = 'loName';
-    nm.setAttribute('aria-label', 'New name for ' + (l.name || 'loadout'));
+    nm.setAttribute('aria-label', 'Name for ' + nmTxt);
     const setB = el('button', 'sm loSet', 'Set name'); setB.type = 'button'; setB.id = 'loSet-' + l.id; setB.dataset.set = l.id;
     const err = el('p', 'loErr'); err.id = 'loErr-' + l.id; err.setAttribute('role', 'status'); err.hidden = true;
     form.append(nm, setB); card.append(form, err);
-    const ics = el('div', 'loIcos'); ics.setAttribute('role', 'group'); ics.setAttribute('aria-label', 'Icon for the new name');
+    const ics = el('div', 'loIcos'); ics.setAttribute('role', 'group'); ics.setAttribute('aria-label', 'Icon for ' + nmTxt);
     for (const [iid, iname, ipath] of LO_ICONS) {
       const ib = el('button', 'loIc'); ib.type = 'button'; ib.id = 'loIc-' + l.id + '-' + iid; ib.dataset.ic = iid; ib.dataset.for = l.id;
       ib.title = iname; ib.setAttribute('aria-label', iname); ib.setAttribute('aria-pressed', ic[0] == iid ? 'true' : 'false');
@@ -37996,22 +37986,23 @@ function loPopBuild() {
       ics.append(ib);
     }
     card.append(ics);
-    const showIcons = () => { const v = limitText(String(nm.value || '').trim(), TITLE_MAX).toLowerCase(); card.classList.toggle('ren', !!v && v != String(l.name || '').trim().toLowerCase()) };
     const submitName = () => {
       const raw = limitText(String(nm.value || '').trim(), TITLE_MAX), clean = cleanTitle(raw);
+      const same = !!clean && String(l.name || '').trim().toLowerCase() == clean.toLowerCase(), sameIc = (l.ic || ic[0]) == pendIc;
       let msg = '';
       if (!raw) msg = 'Type a loadout name first.';
       else if (!clean) msg = 'That name cannot be used. Pick another one.';
-      else if (String(l.name || '').trim().toLowerCase() == clean.toLowerCase()) msg = 'That is already this loadout\'s name.';
       else if (ME.loadouts.some(o => o.id != l.id && String(o.name || '').trim().toLowerCase() == clean.toLowerCase())) msg = 'Another loadout already has that name.';
+      else if (same && sameIc) msg = 'That is already this loadout\'s name.';
       if (msg) { err.textContent = msg; err.hidden = false; nm.focus(); return }
-      l.name = clean;
-      if (pendIc && pendIc != (l.ic || '')) l.ic = pendIc;
+      if (!same) l.name = clean;
+      if (pendIc) l.ic = pendIc;
+      LO_POP.edit = '';
       loNameChanged(l); buildLoadouts(); updateSaveBtn();
-      toast('Loadout name set to ' + clean + '. Press Save to keep it.');
+      toast('Loadout set to ' + (l.name || 'Loadout') + '. Press Save to keep it.');
     };
-    nm.oninput = () => { err.hidden = true; showIcons() };
-    nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); submitName() } if (e.key == 'Escape') { e.preventDefault(); nm.value = ''; err.hidden = true; showIcons(); nm.blur() } };
+    nm.oninput = () => { err.hidden = true };
+    nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); submitName() } if (e.key == 'Escape') { e.preventDefault(); LO_POP.edit = ''; loPopBuild() } };
     setB.onclick = submitName;
     list.append(card);
   }
@@ -38024,7 +38015,7 @@ function loPopBuild() {
 }
 function buildLoadouts() {
   ensureCabUI(); const bar = $('loBar') || LO_BAR_NODE; if (!bar) return;
-  const key = JSON.stringify([ME.cur, LO_POP.size, ME.loadouts.map(l => [l.id, l.ic || '', l.name || ''])]);
+  const key = JSON.stringify([ME.cur, ME.loadouts.map(l => [l.id, l.ic || '', l.name || ''])]);
   if (key == LO_BAR_KEY && $('loBtn') && bar.contains($('loBtn'))) { updateSaveBtn(); return }
   LO_BAR_KEY = key; loBarBuild(); loPopBuild(); updateSaveBtn();
 }
@@ -38392,6 +38383,12 @@ const max0 = v => max(0, v);
 /* what you wear and carry: a card per choice with its picture and a word (93d-thing-pics). One is picked, and it is the one
    your person has on. A choice that would take off something of another kind (a cap: the goggles) shows that thing,
    struck through, in its corner; picking it does so (39e putOn) */
+/* (is the thing a choice would take off shown in this same tab? Then it is picked in this list, one thing at a time,
+   and no "doesn't work with" mark is needed: owner: inside one tab you can only pick one thing) */
+function fieldShowsChoice(f, k, i) {
+  if (f.k == k) return (f.list || (f.opts || []).map((_, n) => n)).includes(i);
+  return [...(f.also ? [f.also] : []), ...(f.more || [])].some(([ek, ids]) => ek == k && ids.includes(i));
+}
 function gearField(f) {
   const r = el('div', 'cf kit gear'); r.dataset.k = f.k;
   const h = el('div', 'cfh'), when = el('span', 'cfw'); h.append(el('span', 'cfl', f.name)); if (f.when) h.append(when); r.append(h);
@@ -38408,7 +38405,7 @@ function gearField(f) {
   UPD.push(() => {
     /* (nothing picked is the ordinary field's own None: the other field of the kind is empty then too) */
     for (const [b, k, i, n] of B) {
-      const on = ME.ap[k] == i && !(EX.some(([ek]) => ek == f.k) && ME.ap[f.k] > 0), x = on ? null : takesOff(ME.ap, k, i);
+      const on = ME.ap[k] == i && !(EX.some(([ek]) => ek == f.k) && ME.ap[f.k] > 0), x0 = on ? null : takesOff(ME.ap, k, i), x = x0 && !fieldShowsChoice(f, x0[0], x0[1]) ? x0 : null;
       b.setAttribute('aria-checked', on); picBar(b, x ? picKeyOf(x[0], x[1]) : '');
       const t = x ? n + ' \u2014 doesn\'t work with ' + APN[x[0]][x[1]].toLowerCase() : n; if (b.title != t) { b.title = t; b.setAttribute('aria-label', t) }
     }
@@ -38523,9 +38520,14 @@ const kitOfYou = ap => ['you', ...headKit(ap)];
 /* what every mark counts from: a plain average person */
 const BASE_AP = cleanAp({});
 const yourStats = ap => heroStats(ap, kitOfYou(ap)).list.filter(s => !s.in);
+/* Simple: the big things; Detailed: every number that is yours, including Eyesight (which Night sight comes from).
+   What you hold or carry (in: 'thing') stays on the thing's own card, never here. */
+const STAT_SIMPLE = ['speed', 'stamina', 'health', 'strength', 'footing', 'warm', 'noise', 'guard'];
+const statsAll = ap => heroStats(ap, kitOfYou(ap)).list.filter(s => !s.in || s.in == 'night');
+const viewStats = (ap, view) => { const L = statsAll(ap); return view == 'detailed' ? L : L.filter(s => STAT_SIMPLE.includes(s.k)) };
 /* the order on the panel: your body, your head, then how you are found. A stat not named here comes last; one that is
-   told elsewhere (39-stats 'in') is not shown */
-const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'warm', 'reach', 'hands', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard'];
+   told elsewhere (39-stats 'in': a thing's numbers, in: 'thing') is not shown */
+const STAT_ORDER = ['speed', 'stamina', 'health', 'strength', 'footing', 'sight', 'warm', 'reach', 'hands', 'night', 'hearing', 'calm', 'hide', 'seen', 'noise', 'heat', 'guard'];
 const STAT_LOWER_BETTER = {noise: 1, seen: 1, heat: 1};
 /* a full bar, for the stats that do not bring their own (39d): fixed, so a bar only ever moves because you changed */
 const STAT_TOP = {speed: 7.5, stamina: 220, noise: 160, seen: 160, heat: 160, hide: 160, warm: 60};
@@ -38545,17 +38547,27 @@ const statNum = (s, x) => { const t = x.toFixed(s.unit == 'm' && abs(x) >= 10 ? 
 const noiseWord = v => v <= 88 ? 'Quiet' : v > 108 ? 'Loud' : 'Steady';
 /* now: what is shown; base: the average person the marks count from; from: before the change being made (said aloud);
    held: a finger on a slider */
-const STP = {now: null, base: null, from: null, held: false, settle: 0, tidy: 0, rows: null};
+const STP = {now: null, base: null, from: null, held: false, settle: 0, tidy: 0, rows: null, view: (() => { try { return store.get('statview', 'simple') == 'detailed' ? 'detailed' : 'simple' } catch (e) { return 'simple' } })()};
 const STP_ICON = {good: '<path d="M1.6 5.6 4 8l4.6-5.6"/>', bad: '<path d="m2 2 6 6M8 2 2 8"/>'};
 /* a fresh start, nothing marked (the screen opens) */
 function statsReset() { clearTimeout(STP.settle); STP.now = STP.from = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null); statsTidy() }
 
 /* small sideways phones show short stat names, so the numbers stay readable beside the person */
-const STAT_SHORT = {speed: 'Speed', stamina: 'Stamina', health: 'Life', strength: 'Strength', footing: 'Footing', warm: 'Warmth', reach: 'Reach', hands: 'Hands', night: 'Night', hearing: 'Hearing', calm: 'Nerve', hide: 'Hiding', seen: 'Seen', noise: 'Noise', heat: 'Heat', guard: 'Guard'};
+const STAT_SHORT = {speed: 'Speed', stamina: 'Stamina', health: 'Life', strength: 'Strength', footing: 'Footing', sight: 'Sight', warm: 'Warmth', reach: 'Reach', hands: 'Hands', night: 'Night', hearing: 'Hearing', calm: 'Nerve', hide: 'Hiding', seen: 'Seen', noise: 'Noise', heat: 'Heat', guard: 'Guard'};
 const compactStats = () => innerHeight <= 500 && innerWidth > innerHeight;
+function statsTabsUI() {
+  const box = $('stTabs'); if (!box) return;
+  box.querySelectorAll('button[data-v]').forEach(b => { const on = b.dataset.v == STP.view; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1 });
+}
+function statsSetView(v) {
+  if (v != 'simple' && v != 'detailed' || v == STP.view) return;
+  STP.view = v; try { store.set('statview', v) } catch (e) {}
+  STP.now = STP.from = null;
+  statsTabsUI(); statsUI();
+}
 function statsBuild(L) {
   const box = $('stats'); box.textContent = ''; STP.rows = {};
-  const sh = compactStats(); box.dataset.compact = sh ? '1' : '';
+  const sh = compactStats(); box.dataset.compact = sh ? '1' : ''; box.dataset.view = STP.view;
   box.style.setProperty('--n', L.length); box.style.setProperty('--m', ceil(L.length / 2));
   for (const s of L) {
     const r = el('div', 'st'); r.dataset.k = s.k;
@@ -38585,13 +38597,14 @@ function statsTidy() {
   }
 }
 function statsUI() {
+  statsTabsUI();
   const box = $('stats'); if (!box || $('cust').hidden) return;
-  const all = yourStats(lookAp()), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
+  const all = viewStats(lookAp(), STP.view), at = s => { const i = STAT_ORDER.indexOf(s.k); return i < 0 ? 99 : i };
   const L = all.map((s, i) => [s, at(s) + i / 100]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
-  if (!STP.rows || box.childElementCount != L.length || box.dataset.compact != (compactStats() ? '1' : '')) statsBuild(L);
+  if (!STP.rows || box.childElementCount != L.length || box.dataset.compact != (compactStats() ? '1' : '') || box.dataset.view != STP.view) statsBuild(L);
   const P = {}; for (const s of L) P[s.k] = s;
   const prev = STP.now, changed = prev && L.some(s => prev[s.k] && statShown(s, s.total).t != statShown(s, prev[s.k].total).t);
-  if (!STP.base) { STP.base = {}; for (const s of yourStats(BASE_AP)) STP.base[s.k] = s }
+  if (!STP.base) { STP.base = {}; for (const s of statsAll(BASE_AP)) STP.base[s.k] = s }
   if (changed && !STP.from) STP.from = prev;
   STP.now = P;
   for (const s of L) {
@@ -38649,6 +38662,20 @@ function statsSay() {
   const body = $('cbody');
   body.addEventListener('pointerdown', e => { if (e.target.matches && e.target.matches('input[type=range]')) { clearTimeout(STP.settle); STP.held = true } }, true);
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (STP.held) { STP.held = false; if (STP.from) statsLater() } });
+}
+/* Simple / Detailed: the chosen tab is kept for next time */
+{
+  const tabs = $('stTabs');
+  if (tabs) {
+    tabs.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-v]'); if (b) statsSetView(b.dataset.v) });
+    tabs.addEventListener('keydown', e => {
+      if (!/^Arrow(Left|Right)$/.test(e.code) && e.key != 'Home' && e.key != 'End') return;
+      e.preventDefault();
+      const b = tabs.querySelector('button[data-v="' + (STP.view == 'simple' ? 'detailed' : 'simple') + '"]');
+      if (b) { statsSetView(b.dataset.v); b.focus() }
+    });
+    statsTabsUI();
+  }
 }
 /* ===== The pictures of Quick build: made by scripts/bake-quick-art.mjs, do not edit =====
    The game's own people, drawn in the portrait studio. Each: [width, height, how many metres of person that height is, the
@@ -39286,7 +39313,7 @@ const SET = (() => {
   if (!s.nv) { s.nv = 1; if (/^.+'s night$/.test(s.name || '')) s.name = '' }
   delete s.ppl; return s;
 })();
-const LB = {host: false, code: '', players: [], key: ''};
+const LB = {host: false, code: '', players: [], key: '', loadId: ''};
 /* once the lobby is open (Create lobby was pressed, or we host a game handed over to us), its settings are fixed:
    the people are the main thing, and the settings can be looked at read-only but changed only after leaving. */
 const lobbyLocked = () => !LB.solo && !!LB.host && !!LB.locked && !LB.stage;
@@ -39300,11 +39327,13 @@ const myName = () => limitText(ME.name, NAME_MAX) || 'Stranger';
 /* ---------- loadouts (93-customize): each player may pick one in the lobby ----------
    The helpers come from the loadout part of the character screen. Without them the lobby works as it always did. */
 const lobLoadList = () => { try { const L = typeof myLoadouts === 'function' ? myLoadouts() : []; return (Array.isArray(L) ? L : []).filter(l => l && l.id != null && l.ap && typeof l.ap == 'object').slice(0, 4) } catch (e) { return [] } };
+/* the main-menu loadout is the default for a game; a pick in the lobby (LB.loadId) overrides it for that lobby only */
 function lobLoadNow() {
   const L = lobLoadList(); if (!L.length) return null;
-  const id = LB.loadId || store.get('loadsel', '');
+  const id = LB.loadId || (typeof ME == 'object' ? (ME.savedCur || ME.cur || '') : '');
   return L.find(l => String(l.id) === String(id)) || L.find(l => JSON.stringify(l.ap) === JSON.stringify(ME.ap)) || L[0];
 }
+const lobLoadAp = () => { const l = lobLoadNow(); return l && l.ap && typeof l.ap == 'object' ? cleanAp(l.ap) : ME.ap };
 const lobLoadName = () => { const l = lobLoadNow(); return l ? limitText(String(l.name || 'Loadout'), TITLE_MAX) : '' };
 /* the name someone typed for this game, or nothing. A game nobody named is sent out without a name: every page shows it as
    its host's night ("Ada's night", 95d-hosts gameTitle), so the name follows the host when someone else takes over */
@@ -39431,7 +39460,7 @@ function joinCode(c, typed) {
   wantDrop();
   $('codeIn').value = c;
   if (LB.joining && LB.joining != c) joinStop();
-  LB.host = false; LB.solo = false; LB.in = 0; LB.gone = 0; LB.hold = null; LB.code = c; LB.players = []; LB.joining = c; Net.room = c; LB.jt0 = Date.now();
+  LB.host = false; LB.solo = false; LB.in = 0; LB.gone = 0; LB.hold = null; LB.code = c; LB.players = []; LB.joining = c; LB.loadId = ''; Net.room = c; LB.jt0 = Date.now();
   joinMsg('Joining...', 'wait', LB.peek && LB.peek.code == c ? LB.peek.meta : null);
   joinAsk(c);
 }
@@ -39456,7 +39485,7 @@ function wantJoin(c, typed) {   // typed: from the code screen (joinCode)
    is harmless: the host knows us by our lasting id. */
 function joinAsk(c) {
   if (LB.joining != c || LB.host) return;
-  Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role, load: lobLoadName()});
+  Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName()});
   clearTimeout(joinCode.t); clearTimeout(joinCode.r);
   const on = Net.kind == 'online';
   joinCode.t = setTimeout(() => {
@@ -39466,7 +39495,7 @@ function joinAsk(c) {
   }, on ? 7000 : 2200);
 }
 /* still in this game's lobby: say so to its host (they know us by our lasting id) */
-const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: ME.ap, role: SET.role, load: lobLoadName()});
+const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName()});
 $('bJoin').onclick = () => joinCode($('codeIn').value, 1);
 
 /* ---------- open games ---------- */
@@ -39508,11 +39537,11 @@ $('bRef').onclick = () => { LB.list = null; openList(null); listAsk() };
 function hostGame(alone) {
   audioInit(); joinStop(); pubOff();
   if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide();
-  LB.host = true; LB.solo = !!alone; LB.locked = 0; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; Net.room = null;
+  LB.host = true; LB.solo = !!alone; LB.locked = 0; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; LB.loadId = ''; Net.room = null;
   /* setting a game up is private: it gets its code and is shown to others only when the host presses Create lobby.
      (tests with __T skip the extra tap, so their setup-and-start scripts stay as they were) */
   LB.stage = !alone && !window.__T;
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, load: lobLoadName(), fc: ME.fc || undefined}];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), fc: ME.fc || undefined}];
   if (!alone) askCode();   // the room and its code exist at once: friends can join while the host is still in settings
   show('lobby'); lobbyUI();
   if (DEV != 'touch') (LB.stage ? $('bStage') : $('bGo')).focus({preventScroll: true});
@@ -39827,11 +39856,11 @@ function castNight() {
 }
 function lobbyPickLoadout(id) {
   const L = lobLoadList(), l = L.find(x => String(x.id) === String(id)); if (!l) return;
-  try { if (typeof loadoutUse === 'function') loadoutUse(l.id) } catch (e) {}
-  LB.loadId = String(l.id); store.set('loadsel', LB.loadId);
-  const nm = limitText(String(l.name || 'Loadout'), TITLE_MAX), p = LB.players.find(p => p.id == Net.id);
-  if (p) { if (l.ap && typeof l.ap == 'object') p.ap = cleanAp(l.ap); p.load = nm }
-  if (LB.host) { pushLobby(); lobbyUI() } else { Net.send('load', {ap: p ? p.ap : ME.ap, load: nm}); lobbyUI() }
+  /* a lobby pick is for this lobby only: the main-menu loadout stays as you set it */
+  LB.loadId = String(l.id);
+  const nm = limitText(String(l.name || 'Loadout'), TITLE_MAX), p = LB.players.find(p => p.id == Net.id), ap = cleanAp(l.ap);
+  if (p) { p.ap = ap; p.load = nm }
+  if (LB.host) { pushLobby(); lobbyUI() } else { Net.send('load', {ap, load: nm}); lobbyUI() }
 }
 /* the private setup becomes a lobby: only now does the game get its code and show up for others */
 function createLobbyNow() {
@@ -40216,7 +40245,7 @@ function nextNight() {
   if (LB.host) { Net.room = LB.code; meFresh(); pushLobby(); if (DEV != 'touch') $('bGo').focus({preventScroll: true}) }
 }
 /* the host's own entry, with the name, look and wish as they are now */
-function meFresh() { const me = LB.players.find(p => p.id == Net.id); if (me) Object.assign(me, {name: myName(), ap: ME.ap, role: SET.role, load: lobLoadName() || undefined, fc: ME.fc || undefined}) }
+function meFresh() { const me = LB.players.find(p => p.id == Net.id); if (me) Object.assign(me, {name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, fc: ME.fc || undefined}) }
 function playAgain() {
   if (!LB.host) { nextNight(); return }
   if (!LB.solo && (LB.gone || !LB.code)) { toMenu(); return }
@@ -40286,7 +40315,7 @@ function becomeHost(old, who) {
   who = who && typeof who == 'object' ? who : {};
   const pidOf = id => { const e = G.phase != 'menu' && G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || String(who[id] || id).slice(0, 60) };
   saveSet();
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
   if (G.phase != 'menu' && G.setup) {
     nsFlush();   // everything still in the jitter buffer, and everyone where the newest snapshot had them (72-netsync)
     G.host = true; G.rin = {}; G.inp = {};
@@ -40450,7 +40479,7 @@ function partyHostBack(r) {
   joinStop(); clearTimeout(askCode.t);
   LB.host = true; LB.solo = false; LB.locked = 1; LB.joining = null; LB.gone = 0; LB.in = 1; LB.code = r.code; LB.key = hk.code == r.code && hk.key || rid(16);
   setTake(r.code);
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: ME.ap, role: SET.role, fc: ME.fc || undefined}];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, fc: ME.fc || undefined}];
   Net.room = r.code; show('lobby'); pushLobby(); lobbyUI();
   toast('Back in your game');
 }
@@ -42447,10 +42476,10 @@ function statFlush() {
 }
 setInterval(statFlush, 15e3);
 /* ===== Your name: a random name to start; one change a day, two on the first day =====
-   The name is shown, never typed in place. Changing it opens this flow: type a new name, it is checked as you type
-   (taken names are refused, also on the server), the rule and how many changes are left are shown, and a clear
-   "Are you sure?" comes before anything changes. The server keeps the same rule and the one-account-one-name rule,
-   so another tab or a modified page cannot get around it. */
+   The name is shown, never typed in place. Changing it opens this flow: one box for the new name, checked as you type
+   (taken names are refused, also on the server), the rule and how many changes are left are shown. OK asks a plain
+   "Are you sure?" with a Yes, and only then does the name change. The server keeps the same rule and the
+   one-account-one-name rule, so another tab or a modified page cannot get around it. */
 const RAM_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss'],
   RAM_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge'];
 function randNameLocal() {
@@ -42523,8 +42552,8 @@ function nameTryNext() {
   const raw = limitText(w.inp.value, NAME_MAX);
   if (!raw) { w.setStat('Type a name first.', 'bad'); w.inp.focus(); return false }
   if (w.checked != raw || !w.ok) { if (w.checked != raw) nameRunCheck(); return false }
-  const s = nameState(), cur = cleanName(ME.name) || 'Stranger';
-  const text = 'Change your name from “' + cur + '” to “' + raw + '”? ' +
+  const s = nameState();
+  const text = 'Change your name to “' + raw + '”? ' +
     (s.first ? (s.left > 1 ? 'This is your first day, so you get two changes today. You have ' + s.left + ' left.' : 'You have 1 name change left today.') : 'You can change your name once a day.') +
     ' If you say yes, you cannot change it again until tomorrow.';
   dlgOpen({title: 'Change your name?', text, cls: 'ask', focus: 0,
@@ -42574,15 +42603,13 @@ function nameAcct(m) {
 function openNameFlow(msg) {
   if (!ME.name) { ME.name = randNameLocal(); store.set('name', ME.name) }
   NAMEUI.msg = msg || '';
-  const s = nameState(), cur = cleanName(ME.name) || 'Stranger';
+  const s = nameState();
   const box = el('div', 'nmflow');
-  const row = el('div', 'nmcur'); row.append(el('span', 'nmlab', 'Your name'), el('b', 'nmnow', cur));
-  const lab = el('label', 'nmlab2', 'New name'); lab.htmlFor = 'nameIn';
   const inp = el('input', 'nminp'); inp.type = 'text'; inp.id = 'nameIn'; inp.maxLength = NAME_MAX; inp.value = ''; inp.placeholder = 'Type a new name'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.dataset.k = 'nmi'; inp.setAttribute('aria-label', 'New name');
   const stat = el('p', 'nmstat'); stat.dataset.k = 'nmstat'; stat.setAttribute('role', 'status'); stat.setAttribute('aria-live', 'polite');
   const rule = el('p', 'nmrule', nameRuleText(s));
   const note = el('p', 'nmnote2', 'Names are unique. Case, accents and spacing do not make a different name.');
-  box.append(row, lab, inp, stat, rule, note);
+  box.append(inp, stat, rule, note);
   const setStat = (txt, cls) => { stat.textContent = txt || ''; stat.className = 'nmstat' + (cls ? ' ' + cls : '') };
   if (NAMEUI.msg) setStat(NAMEUI.msg, 'bad');
   else setStat(s.left > 0 ? 'Type a new name. It is checked as you type.' : 'You have no name changes left today.', s.left > 0 ? '' : 'bad');
@@ -42594,8 +42621,8 @@ function openNameFlow(msg) {
     setStat('Checking...', ''); w.timer = setTimeout(nameRunCheck, 240);
   };
   inp.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); nameTryNext() } };
-  const shown = dlgOpen({title: 'Change your name', text: 'Type the name you would like. You will be asked to say yes before it changes.', body: box, cls: 'ask nmask', focus: inp,
-    buttons: [['Cancel', 'txt'], ['Change name', 'big', nameTryNext]], closed: () => { NAMEUI.watch = null; clearTimeout(w.timer) }});
+  const shown = dlgOpen({title: 'Change your name', text: 'Type your new name. It is checked as you type, and you will be asked to say yes before it changes.', body: box, cls: 'ask nmask', focus: inp,
+    buttons: [['Cancel', 'txt'], ['OK', 'big', nameTryNext]], closed: () => { NAMEUI.watch = null; clearTimeout(w.timer) }});
   if (!shown) NAMEUI.watch = null;
 }
 /* the Name tab of the character screen */
