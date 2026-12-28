@@ -41,4 +41,23 @@ E(`__frame(1/30,{sb:1});for(let i=0;i<25;i++)__frame(1/30,{});0`);
 const back = J(`(()=>{const h=G.me;return{tool:h.tool&&h.tool.k,hip:(h.hip||[]).map(t=>t.k),act:!!h.act}})()`);
 check(back.tool == 'revolver' && back.hip.includes('map') && !back.act, 'Back swaps the revolver back into the hands and puts the map on the belt', back);
 
+/* 5. a living person running over rough ground never sinks through it and never pops back up */
+{
+  const S2 = nodeSim({seed: 'GLIDE', land: 1, ai: 0, rand: 4}), E2 = S2.ev, J2 = S2.json;
+  E2(`(()=>{const h=G.me;h.rig.rag=null;h.rig.first=1;return 0})()`);
+  let under = 0, minGap = 9, maxUp = 0, prev = null;
+  for (let b = 0; b < 16; b++) {
+    const a = b / 16 * Math.PI * 2;
+    for (let i = 0; i < 90; i++) {
+      S2.step(1, {mx: Math.sin(a), mz: Math.cos(a), run: 1});
+      const q = J2(`(()=>{const h=G.me;return{y:h.pos[1],th:terrainH(h.pos[0],h.pos[2]),g:h.ground,st:h.state}})()`);
+      const gap = q.y - q.th; if (gap < minGap) minGap = gap; if (gap < -.06) under++;
+      if (prev != null && q.g && prev.g && q.st == 'ok' && q.y - prev.y > maxUp) maxUp = q.y - prev.y;
+      prev = q;
+    }
+  }
+  check(under == 0 && minGap > -.06, 'running over rough ground never puts a player under the ground (' + minGap.toFixed(2) + ' m lowest gap)', {under, minGap});
+  check(maxUp < .25, 'walking up a slope or step does not pop a player back up out of the ground (' + maxUp.toFixed(2) + ' m in a frame at most)', maxUp);
+}
+
 console.log(fails ? `FAILED (${fails})` : 'glitches ok'); process.exit(fails ? 1 : 0);

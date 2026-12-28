@@ -129,7 +129,7 @@ try {
     await E(`(()=>{const m=monsters()[0];m.life=0;m.state='dead';m.deadAt=G.t})()`);
     ok(await run(3) == 'people', 'night: killing it wins the night by default (it does not come back)');
     /* the Advanced toggle: it comes back after about a minute */
-    await night('night', 2, 0, `SET.monBack=true`);
+    await night('night', 2, 0, `SET.monBack=true;`);
     ok(await E(`G.setup.monBack===true&&G.setup.mode=='night'`), 'night: the host can turn on "It comes back a minute later"');
     await E(`(()=>{const m=monsters()[0];m.life=0;m.state='dead';m.deadAt=G.t})()`);
     await run(3); await E(`G.t+=27;monsters()[0].deadAt=G.t-28`); await run(1); ok(await E(`monsters()[0].state=='dead'&&!G.winner`), 'night: with the toggle on, killing it does not end the night');
