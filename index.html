@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="33587ba0bcff">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="7ba1aad121cb">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -3177,6 +3177,229 @@ body:has(#pause:not([hidden])) #nah{display:none}
 #atp b>svg.go{opacity:1}
 #atp p{padding:3px 12px 3px 3px}
 #atp p.tp{padding:7px 14px}
+/* ===== The home screen and the customization area: docked panels, pop-ups, and a modern look =====
+   Loaded last, so this file is the last word on both screens (owner: usable, modern, docking and pop-ups, nothing
+   crammed; Share is a small corner button, not a main button).
+   Home: a glass dock at the foot/left with Play, three tiles and the loadout row; Share and What's new are small
+   round-corner tools in the top corner beside the settings gear.
+   Customize: the editor is a floating dock with a clear rail of kinds; "You" and the thing you picked are floating
+   docks at the right. On an upright phone the sheet gives the lists their room (loadout in the header, group labels
+   read out only), the thing you picked is a small tappable picture in the corner, and its full card opens in a pop-up. */
+
+/* ---------- HOME ---------- */
+#mHome{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;padding:calc(26px + var(--st)) 80px calc(22px + var(--sb)) calc(clamp(24px,5vw,72px) + var(--sl));background:linear-gradient(90deg,rgba(3,5,4,.84) 0%,rgba(3,5,4,.46) 26%,rgba(3,5,4,.08) 46%,transparent 58%);animation:fade .7s ease both}
+#mHome .mhead{display:grid;justify-items:start;gap:0;max-width:min(520px,52vw);animation:up .9s var(--ease) both}
+#mHome .mhead h1{font-size:clamp(52px,6.4vw,96px);line-height:.88}
+#mHome .tagline{font:italic 400 18px/1.35 var(--sans);color:var(--dim);margin-top:8px;max-width:22em;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+#mHome .byline{margin-top:10px;font-size:12px;letter-spacing:.14em}
+.mtools{position:absolute;top:calc(12px + var(--st));right:calc(14px + var(--sr) + var(--hit) + 8px);display:flex;gap:8px;pointer-events:auto;animation:fade .7s .2s both}
+.mtools .ic{position:relative;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border-radius:var(--r)}
+.mtools .ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mndot{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--em2);box-shadow:0 0 0 2px rgba(12,14,12,.9),0 0 10px rgba(232,105,43,.85);animation:nwPulse 2.4s ease-in-out infinite}
+@keyframes nwPulse{50%{box-shadow:0 0 0 4px rgba(232,105,43,.08),0 0 14px rgba(232,105,43,.6)}}
+/* the dock: Play, three tiles, the loadout row, the online line */
+.mdock{pointer-events:auto;margin-top:auto;width:min(344px,33vw);display:grid;gap:8px;padding:12px;border-radius:20px;background:linear-gradient(180deg,rgba(15,17,15,.74),rgba(7,9,8,.84));border:1px solid rgba(236,229,214,.14);box-shadow:0 22px 60px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:up .9s .18s var(--ease) both}
+.mdock .mplay{width:100%;min-height:58px;font-size:27px;border-radius:14px;box-shadow:0 8px 26px rgba(232,105,43,.24)}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mtile{position:relative;display:grid;grid-template-rows:24px auto 12px;justify-items:center;align-content:center;gap:4px;min-height:76px;padding:8px 4px 6px;border-radius:13px;border:1px solid rgba(236,229,214,.12);background:rgba(236,229,214,.045);color:var(--ink);text-align:center;transition:border-color .16s,background .16s,transform .16s var(--ease)}
+.mtile:hover,.mtile:focus-visible{border-color:rgba(232,105,43,.65);background:rgba(232,105,43,.12)}
+.mtile:active{transform:translateY(1px)}
+.mtile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--em2)}
+.mtile>span{font:400 15px/1.1 var(--serif);white-space:nowrap}
+.mtile small{font-size:10px;line-height:12px;min-height:12px;color:var(--dim);letter-spacing:.03em;white-space:nowrap}
+.mtile .badge{top:5px;right:5px;min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px;box-shadow:0 0 0 2px #0d0f0d}
+#mHome #mloPick{position:static;left:auto;right:auto;bottom:auto;z-index:auto;display:flex;align-items:center;gap:4px;width:100%;margin:0;padding:3px 4px;border-radius:13px;border:1px solid rgba(236,229,214,.1);background:rgba(0,0,0,.28);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;animation:up .9s .26s var(--ease) both}
+#mHome .mlo .mloB{flex:none;width:40px;height:38px;border:0;border-radius:9px;background:none;color:var(--ink);font:400 25px/1 var(--serif)}
+#mHome .mlo .mloB:hover:not(:disabled),#mHome .mlo .mloB:focus-visible{color:var(--em2);background:rgba(255,248,235,.07)}
+#mHome .mloM{flex:1;min-width:0;text-align:center;line-height:1.1}
+#mHome .mloM small{display:block;color:var(--dim);font-size:10px;letter-spacing:.16em;text-transform:uppercase;line-height:1.25}
+#mHome .mloM b{display:block;font:400 17px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mHome .mstat{font-size:12px;min-height:0;line-height:1.3;padding:0 4px;color:var(--dim);opacity:.9;animation:fade 1.2s .4s both}
+#mHome .mstat:empty{display:none}
+
+/* ---------- CUSTOMIZE: the floating docks ---------- */
+#cust{--pad-edge:14px;--pw:clamp(408px,34vw,480px);--sw:min(316px,24vw)}
+#cust .cpanel{position:absolute;left:calc(var(--pad-edge) + var(--sl));top:calc(var(--pad-edge) + var(--st));bottom:calc(var(--pad-edge) + var(--sb));width:var(--pw);display:grid;grid-template-columns:152px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0;border-radius:18px;border:1px solid rgba(236,229,214,.12);background:linear-gradient(180deg,rgba(17,19,17,.93),rgba(8,10,9,.93));box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;animation:slideL .4s var(--ease) both;--fadeL:152px}
+#cust .cpanel::after{background:linear-gradient(rgba(9,11,10,0),rgba(9,11,10,.96) 80%)}
+/* the header bar: back, your name, the loadout pill, Save, and the More menu */
+#cust .chead{grid-column:1/-1;grid-row:1;position:relative;display:flex;align-items:center;gap:6px;min-height:56px;padding:9px 10px 9px 10px;margin:0;border-bottom:1px solid var(--line)}
+#cust .chead .back{flex:none;width:38px;height:38px;min-height:38px;padding:0;gap:0;justify-content:center;border-radius:11px}
+#cust .chead .back span{display:none}
+#cust .chead .back svg{width:22px;height:22px}
+#cust #nm.nmbtn{flex:1 1 30px;height:38px;padding:0 6px;font:400 18px/1 var(--serif);border-radius:10px}
+#cust .chead .lobar{display:flex;align-items:center;flex:none;max-width:min(48%,190px);padding:0;margin:0}
+#cust .chead .lobtn{min-height:36px;max-width:100%;gap:5px;padding:3px 6px 3px 3px;border-radius:999px;border:1px solid rgba(236,229,214,.14);background:rgba(236,229,214,.055);font-size:12px}
+#cust .chead .loIco{width:26px;height:26px}
+#cust .chead .loIco svg{width:16px;height:16px}
+#cust .chead .loCv svg{width:13px;height:13px}
+#cust .chead .save{flex:none;min-height:36px;padding:0 11px;font-size:13px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
+#cust .chead .save.on{background:var(--em);border-color:var(--em);color:#160802;font-weight:600;box-shadow:0 4px 16px rgba(232,105,43,.3)}
+#cust .chead .save.on:hover{background:var(--em2);border-color:var(--em2)}
+#cust .chead .ic{flex:none;width:38px;height:38px;border-radius:11px}
+#cust .chead .ic[aria-expanded=true]{border-color:var(--em);color:var(--em)}
+#cust .cmenu{right:10px;top:calc(100% - 2px);min-width:238px;border-radius:14px;padding:6px;background:linear-gradient(180deg,#1a1c18,#0e100e);box-shadow:0 22px 60px rgba(0,0,0,.75)}
+/* the rail of kinds: one clean rounded row each, labels on one line */
+#cust .ctabs{grid-column:1;grid-row:2;width:auto;display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:8px 0 10px;margin:0;border:0;border-right:1px solid var(--line);background:rgba(0,0,0,.2);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;touch-action:pan-y}
+#cust .ctabs::-webkit-scrollbar{display:none}
+#cust .ctabs button{flex:1 1 34px;min-height:34px;max-height:46px;display:flex;align-items:center;gap:8px;padding:0 8px 0 9px;margin:1px 7px;border:0;border-radius:10px;font-size:13px;line-height:1.1;text-align:left;white-space:nowrap;color:var(--dim);overflow:hidden;margin-bottom:-1px}
+#cust .ctabs button svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+#cust .ctabs button span{overflow:hidden;text-overflow:ellipsis}
+#cust .ctabs button:hover{color:var(--ink);background:rgba(236,229,214,.055)}
+#cust .ctabs button[aria-selected=true]{color:var(--ink);background:rgba(232,105,43,.16);box-shadow:inset 0 0 0 1px rgba(232,105,43,.45)}
+#cust .ctabs button[aria-selected=true] svg{color:var(--em2);opacity:1}
+#cust .ctabs button:focus-visible{outline-offset:-2px}
+#cust .ctabs .ctglabel{flex:none;margin:0;padding:9px 11px 4px;font:700 8.5px/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cust .ctabs .ctglabel:not(:first-child){margin-top:5px;border-top:1px solid var(--line2);padding-top:10px}
+#cust .cbody{grid-column:2;grid-row:2;min-height:0}
+#cust .cbody .cf{border-bottom-color:rgba(236,229,214,.07)}
+#cust .cbody .kc{border-radius:10px;background:rgba(255,248,235,.045);border-color:rgba(236,229,214,.12);transition:border-color .15s,background .15s}
+#cust .cbody .kc:hover{border-color:rgba(232,105,43,.65);background:rgba(232,105,43,.08)}
+#cust .cbody .kc[aria-checked=true]{border-color:var(--em);background:rgba(232,105,43,.16);box-shadow:inset 0 0 0 1px rgba(232,105,43,.3)}
+/* the right docks: You, and the thing you picked */
+#cust .sside,:root.tx2 #cust .sside{position:absolute;right:calc(var(--pad-edge) + var(--sr));top:50%;transform:translateY(-50%);width:var(--sw);display:flex;flex-direction:column;gap:10px;--card:162px;pointer-events:none;animation:slideR .5s .08s var(--ease) both}
+#cust .spanel,:root.tx2 #cust .spanel{position:static;transform:none;width:auto;animation:none;--rmax:27px;--sf:14px;--room:calc(100dvh - 86px - var(--card) - var(--st) - var(--sb));padding:14px 14px 12px;border-radius:18px;background:linear-gradient(180deg,rgba(15,17,15,.9),rgba(8,10,9,.9));border:1px solid rgba(236,229,214,.12);box-shadow:0 22px 60px rgba(0,0,0,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+:root.tx2 #cust .spanel{--rmax:31px;--sf:15.5px}
+#cust .spanel h3{display:flex;align-items:center;gap:8px;margin:0 0 9px;padding-bottom:8px;border-bottom:1px solid var(--line2);font:700 10.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--em)}
+#cust .spanel h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--em2);box-shadow:0 0 8px rgba(232,105,43,.8)}
+#cust .tcard{pointer-events:auto;position:relative;height:var(--card);display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:0 14px;padding:0 16px;border-radius:18px;background:linear-gradient(180deg,rgba(24,17,12,.92),rgba(10,10,8,.92));border:1px solid rgba(232,105,43,.32);box-shadow:0 22px 60px rgba(0,0,0,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
+#cust .tcard h3{font:400 20px/1.15 var(--serif)}
+#cust .tpic{width:84px;height:62px}
+#cust .topen{display:none}
+/* the name on the header and the item picture: on a tight header the loadout is the icon alone */
+@media (max-width:900px){#cust .chead .loBtnN,#cust .chead .loCv{display:none}#cust .chead .lobtn{width:36px;padding:0;justify-content:center;gap:0}#cust .chead .lobar{max-width:36px}}
+#dragHint{left:calc(50% + (var(--pw,408px) - var(--sw,316px)) / 2);bottom:calc(16px + var(--sb))}
+#cust{--pw:clamp(408px,34vw,480px);--sw:min(316px,24vw)}
+
+/* ---------- CUSTOMIZE on a sideways phone: the compact rail, the stats and card at the top right ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #cust{--pad-edge:0px;--sw:min(320px,39vw);--pw:clamp(266px,40vw,330px)}
+ #cust .cpanel{left:calc(var(--sl));top:0;bottom:0;width:var(--pw);grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);border-radius:0 16px 16px 0;border-left:0;--fadeL:96px}
+ #cust .chead{min-height:46px;padding:5px 6px 5px 8px;gap:5px}
+ #cust .chead .back{width:36px;height:36px;min-height:36px}
+ #cust #nm.nmbtn{height:36px;font-size:16px;padding:0 5px}
+ #cust .chead .lobtn{width:36px;height:36px;min-height:36px;padding:0;justify-content:center;gap:0}
+ #cust .chead .lobar{max-width:36px}
+ #cust .chead .loBtnN,#cust .chead .loCv{display:none}
+ #cust .chead .loIco{width:26px;height:26px}
+ #cust .chead .save{min-height:36px;padding:0 9px;font-size:12.5px}
+ #cust .chead .ic{width:36px;height:36px}
+ #cust .ctabs{width:96px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:0;align-content:start;padding:1px 0 2px;border-right:1px solid var(--line);border-bottom:0;background:rgba(0,0,0,.2);overflow:hidden auto}
+ #cust .ctabs .ctglabel{grid-column:1/-1;display:block;max-width:100%;margin:0;padding:3px 4px 1px;font-size:8px;line-height:1.1;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #cust .ctabs .ctglabel:not(:first-child){margin-top:2px;border-top:1px solid var(--line2);padding-top:4px}
+ #cust .ctabs button{flex:none;height:40px;min-height:40px;max-height:40px;flex-direction:column;justify-content:center;gap:1px;padding:0 2px;margin:0 1px;border-radius:7px;font-size:9px;line-height:1.02;text-align:center;white-space:normal;overflow:hidden}
+ #cust .ctabs button svg{width:15px;height:15px}
+ #cust .ctabs button span{overflow:hidden;max-height:2.08em}
+ #cust .cbody{padding:2px 10px 10px;--cpt:2px}
+ #cust .pbar{margin-left:-10px;margin-right:-10px}
+ #cust .sside,:root.tx2 #cust .sside{--card:96px;top:calc(8px + var(--st));right:calc(8px + var(--sr));transform:none;width:var(--sw);gap:6px;animation:fade .5s both}
+ #cust .spanel,:root.tx2 #cust .spanel{--room:calc(100dvh - 42px - var(--card) - var(--st) - var(--sb) - 22px);padding:7px 8px 5px;border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+ #cust .spanel h3{display:none}
+ #cust #stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:auto;column-gap:9px;row-gap:1px;align-content:start;max-height:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+ #cust #stats::-webkit-scrollbar{display:none}
+ #cust .st{min-height:16px;padding:0 1px 1px;column-gap:2px;font-size:11px;margin:0}
+ #cust .tcard{height:var(--card);grid-template-columns:40px minmax(0,1fr);gap:0 6px;padding:0 6px;border-radius:12px}
+ #cust .tpic{width:40px;height:30px}
+ #cust .tcard h3{font-size:13.5px;line-height:1.1;height:2.2em}
+ #cust .tstats{font-size:9.5px}
+}
+
+/* ---------- CUSTOMIZE on an upright phone: a clean sheet, labels read out only, a tappable item picture ---------- */
+@media (max-aspect-ratio:4/5){
+ #cust{--pad-edge:8px;--cp:clamp(330px,48dvh,430px);--sw:0px}
+ #cust .cpanel{--cp:clamp(330px,48dvh,430px);left:calc(8px + var(--sl));right:calc(8px + var(--sr));top:auto;bottom:calc(8px + var(--sb));width:auto;height:var(--cp);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);border-radius:20px;border:1px solid rgba(236,229,214,.13);background:linear-gradient(180deg,rgba(19,21,18,.95),rgba(8,10,9,.96));box-shadow:0 -10px 50px rgba(0,0,0,.55);--fadeL:0px;overflow:hidden;animation:slideU .4s var(--ease) both}
+ #cust .chead{min-height:50px;padding:6px 7px 6px 7px;gap:5px}
+ #cust .chead .back{width:38px;height:38px;min-height:38px}
+ #cust #nm.nmbtn{height:38px;font:400 17px/1 var(--serif);padding:0 4px;flex:1 1 24px}
+ #cust .chead .lobtn{width:38px;height:38px;min-height:38px;padding:0;justify-content:center;gap:0}
+ #cust .chead .lobar{max-width:38px}
+ #cust .chead .loBtnN,#cust .chead .loCv{display:none}
+ #cust .chead .loIco{width:28px;height:28px}
+ #cust .chead .save{min-height:38px;padding:0 9px;font-size:12.5px;border-radius:10px}
+ #cust .chead .ic{width:38px;height:38px}
+ #cust .cmenu{right:8px;min-width:232px}
+ #cust .ctabs{grid-column:1/-1;grid-row:2;position:relative;width:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:auto;gap:3px;padding:2px 7px 7px;margin:0;border:0;border-bottom:1px solid var(--line2);background:none;overflow:visible;align-content:start}
+ /* the two groups stay for a screen reader; on a phone the twelve kinds read best as one even grid of pictures and words */
+ #cust .ctabs .ctglabel{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #cust .ctabs button{flex:none;min-height:48px;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:3px 1px 2px;margin:0;border-radius:10px;font-size:10.5px;line-height:1.05;text-align:center;white-space:normal;overflow:hidden}
+ #cust .ctabs button svg{width:19px;height:19px;flex:none}
+ #cust .ctabs button span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:2.2em}
+ #cust .ctabs button[aria-selected=true]{background:rgba(232,105,43,.2);box-shadow:inset 0 0 0 1px rgba(232,105,43,.55)}
+ #cust .cbody{grid-column:1;grid-row:3;padding:8px 14px 14px;--cpt:8px}
+ #cust .pbar{margin-left:-14px;margin-right:-14px}
+ #cust .sside,:root.tx2 #cust .sside{--card:56px;--cp:clamp(330px,48dvh,430px);position:static;display:contents}
+ #cust .spanel,:root.tx2 #cust .spanel{position:absolute;left:calc(8px + var(--sl));right:calc(8px + var(--sr));top:calc(8px + var(--st));width:auto;transform:none;padding:7px 9px 6px;border-radius:16px;--rmax:18px;--sf:12px;pointer-events:auto;animation:fade .5s both;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+ :root.tx2 #cust .spanel{--rmax:20px;--sf:13px}
+ #cust .spanel h3{display:flex;font-size:9.5px;letter-spacing:.16em;margin:0 3px 5px;padding-bottom:4px;gap:6px}
+ #cust .spanel h3::before{width:5px;height:5px}
+ /* the thing you picked: a small tappable picture docked beside the sheet; its full card is a pop-up */
+ #cust .sside .tcard{--card:auto;position:absolute;left:calc(10px + var(--sl));bottom:calc(var(--cp) + 20px + var(--sb));width:56px;height:56px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;place-items:center;border-radius:16px;background:linear-gradient(180deg,rgba(27,20,13,.95),rgba(11,11,9,.95));border:1px solid rgba(232,105,43,.42);box-shadow:0 10px 30px rgba(0,0,0,.5);overflow:hidden;animation:fade .5s both}
+ #cust .sside .tcard .tinfo{display:none}
+ #cust .sside .tcard .tpic{width:42px;height:42px;display:grid;place-items:center}
+ #cust .sside .tcard .tpic canvas{width:42px;height:42px;object-fit:contain}
+ #cust .sside .tcard .tpic svg{width:30px;height:30px}
+ #cust .topen{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;background:none;color:var(--ink)}
+ #cust .topen svg{position:absolute;right:5px;bottom:5px;width:14px;height:14px;padding:2px;border-radius:50%;background:rgba(232,105,43,.92);stroke:#160802;stroke-width:2.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+ #cust .topen:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+ #dragHint{display:none}
+}
+@media (max-aspect-ratio:4/5) and (max-height:700px){
+ #cust .spanel,:root.tx2 #cust .spanel{--rmax:16px;--sf:11px}
+ #cust .cpanel,#cust .sside{--cp:max(46dvh,318px)}
+ #cust .ctabs button{min-height:44px}
+}
+
+/* ---------- HOME on a sideways phone ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #mHome{padding:calc(10px + var(--st)) 16px calc(10px + var(--sb)) calc(clamp(18px,4vw,40px) + var(--sl));background:linear-gradient(90deg,rgba(3,5,4,.86) 0%,rgba(3,5,4,.42) 30%,transparent 54%)}
+ #mHome .mhead{max-width:min(340px,46vw)}
+ #mHome .mhead h1{font-size:clamp(36px,12.5vh,52px)}
+ #mHome .tagline{font-size:13px;margin-top:3px}
+ #mHome .byline{margin-top:4px;font-size:10px}
+ .mdock{width:min(300px,40vw);padding:8px;gap:6px;border-radius:15px}
+ .mdock .mplay{min-height:44px;font-size:22px;border-radius:11px}
+ .mgrid{gap:6px}
+ .mtile{min-height:54px;grid-template-rows:19px auto;gap:2px;padding:5px 3px;border-radius:10px}
+ .mtile svg{width:19px;height:19px}.mtile>span{font-size:12.5px}
+ .mtile small{display:none}
+ .mtile .badge{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;font-size:10px;line-height:16px}
+ #mHome #mloPick{padding:2px 3px;border-radius:10px}
+ #mHome .mlo .mloB{width:34px;height:30px;font-size:21px}
+ #mHome .mloM small{font-size:8.5px}#mHome .mloM b{font-size:14px}
+ #mHome .mstat{font-size:11px}
+ .mtools{top:calc(8px + var(--st));right:calc(10px + var(--sr) + var(--hit) + 8px);gap:6px}
+ .mtools .ic svg{width:21px;height:21px}
+}
+
+/* ---------- HOME on an upright phone ---------- */
+@media (max-aspect-ratio:4/5){
+ #mHome{padding:calc(18px + var(--st)) calc(14px + var(--sr)) calc(12px + var(--sb)) calc(14px + var(--sl));background:linear-gradient(180deg,rgba(3,5,4,.76) 0%,rgba(3,5,4,.2) 24%,transparent 46%,rgba(3,5,4,.52) 68%,rgba(3,5,4,.92) 100%);gap:0}
+ #mHome .mhead{max-width:calc(100% - 148px)}
+ #mHome .mhead h1{font-size:clamp(33px,9.5vw,56px)}
+ #mHome .tagline{font-size:15px;margin-top:4px}
+ #mHome .byline{margin-top:6px;font-size:11px}
+ .mdock{margin-top:auto;width:100%;padding:10px;gap:8px;border-radius:20px}
+ .mdock .mplay{min-height:54px;font-size:25px;border-radius:13px}
+ .mgrid{gap:7px}
+ .mtile{min-height:68px;grid-template-rows:22px auto 12px;gap:3px;padding:6px 3px 5px}
+ .mtile svg{width:22px;height:22px}.mtile>span{font-size:14px}
+ .mtile small{font-size:10px}
+ .mtools{top:calc(12px + var(--st));right:calc(14px + var(--sr) + var(--hit) + 8px);gap:6px}
+ .mtools .ic svg{width:22px;height:22px}
+}
+
+/* ---------- the item card pop-up (upright phone: a tap on the item picture) ---------- */
+.dlg.thingpop{width:min(360px,100%);border-radius:18px;background:linear-gradient(180deg,#191a15,#0c0e0c);border:1px solid rgba(232,105,43,.3);gap:12px}
+.dlg.thingpop #dlgT{font:400 24px/1.15 var(--serif);color:var(--ink)}
+.dlg.thingpop #dlgP{display:none}
+.tpop{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center}
+.tpop:not(:has(.tpic)){grid-template-columns:1fr}
+.tpop .tpic{display:grid;place-items:center;width:88px;height:64px}
+.tpop .tpic img,.tpop .tpic canvas{max-width:100%;max-height:100%;object-fit:contain}
+.tpop .tpic svg{width:46px;height:46px;fill:none;stroke:var(--dim);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.tpop .tstats{display:flex;flex-wrap:wrap;gap:6px 10px;font:400 13px/1.35 var(--sans);color:var(--dim);max-height:none;overflow:visible}
+.tpop .tstats span{white-space:nowrap}.tpop .tstats b{font-weight:600;color:rgba(236,229,214,.86);margin-right:3px}.tpop .tstats .g{color:var(--good)}.tpop .tstats .b{color:#ee7a63}
+.tpop .tnone{margin:0;font-size:14px;color:var(--dim);font-style:italic}
+.dlg.thingpop #dlgR{justify-content:flex-end;margin-top:0}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="load"><h1 class="logo">Grimwood<em>Party</em></h1><p class="byline">A game by LanTHANZero</p><div id="bar"><i></i></div><p class="dim" id="lt">Loading</p><button id="ldR" class="big" hidden>Reload</button></div>
@@ -3184,29 +3407,34 @@ body:has(#pause:not([hidden])) #nah{display:none}
 <!-- main menu: the woods, your person in a pool of light, and only the few things you need -->
 <main id="menu" class="ui" hidden>
  <div id="mHome">
-  <h1 class="logo">Grimwood<em>Party</em></h1>
-  <p class="tagline">One of you is the thing in the trees.</p>
-  <p class="byline">A game by <button class="lz" data-lz>LanTHANZero</button></p>
-  <!-- your saved loadouts: switch them under your person, which turns to show each one -->
-  <div class="mlo" id="mloPick" role="group" aria-label="Loadout to show">
-   <button type="button" class="mloB" id="mloPrev" aria-label="Previous loadout">&#8249;</button>
-   <span class="mloM"><small>Loadout</small><b id="mloName">Loadout 1</b></span>
-   <button type="button" class="mloB" id="mloNext" aria-label="Next loadout">&#8250;</button>
+  <header class="mhead">
+   <h1 class="logo">Grimwood<em>Party</em></h1>
+   <p class="tagline">One of you is the thing in the trees.</p>
+   <p class="byline">A game by <button class="lz" data-lz>LanTHANZero</button></p>
+  </header>
+  <!-- small tools in the corner: share, what's new, and the settings gear beside them -->
+  <div class="mtools" role="group" aria-label="Share and updates">
+   <button type="button" class="ic" id="bShare" aria-label="Share game" title="Share game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg></button>
+   <button type="button" class="ic" id="bNews" aria-haspopup="dialog" aria-label="What's new" title="What's new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 4.500h10.500l2.500 2.500V19.500h-13z"/><path d="M8.500 9.500h7M8.500 13h7M8.500 16.500h4.500"/></svg><i class="mndot" id="newsDot" hidden></i></button>
   </div>
-  <nav class="mnav" aria-label="Main menu">
-   <button class="big" id="bPlay">Play</button>
-   <div class="mrow">
-    <button class="sm ico" id="bCust"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.9-4 3.7-6.3 7.2-6.3s6.3 2.3 7.2 6.3"/></svg><span>Customize</span></button>
-    <button class="sm ico" id="bShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share game</span></button>
+  <!-- the main dock: Play, the few other places to go, and the loadout your person is wearing -->
+  <div class="mdock" id="mDock">
+   <button class="big mplay" id="bPlay">Play</button>
+   <div class="mgrid" role="group" aria-label="Menu">
+    <button type="button" class="mtile" id="bCust"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.9-4 3.7-6.3 7.2-6.3s6.3 2.3 7.2 6.3"/></svg><span>Customize</span></button>
+    <!-- friends: who is online, requests and invites waiting (95-friends) -->
+    <button type="button" class="mtile" id="bFr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><small id="frOn" hidden></small><i class="badge" id="frBadge" hidden></i></button>
+    <!-- achievements: its own page (96c-ach-page) -->
+    <button type="button" class="mtile" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achN"></small><i class="badge" id="achBadge" hidden></i></button>
    </div>
-   <!-- friends: who is online, requests and invites waiting (95-friends) -->
-   <button class="sm ico frb" id="bFr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><small id="frOn" hidden></small><i class="badge" id="frBadge" hidden></i></button>
-   <!-- achievements: its own page (96c-ach-page) -->
-   <button class="sm ico achbtn" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achN"></small><i class="badge" id="achBadge" hidden></i></button>
-  </nav>
-  <p class="mstat dim" id="mNet" role="status"></p>
-  <!-- what's new: the latest update, opens its page (96e-news-page) -->
-  <button class="mnews" id="bNews"><span class="mnk"><i class="mndot" id="newsDot" hidden></i>What's new</span><b id="newsHd"></b><small id="newsDt"></small></button>
+   <!-- your saved loadouts: switch them under your person, which turns to show each one -->
+   <div class="mlo" id="mloPick" role="group" aria-label="Loadout to show">
+    <button type="button" class="mloB" id="mloPrev" aria-label="Previous loadout">&#8249;</button>
+    <span class="mloM"><small>Loadout</small><b id="mloName">Loadout 1</b></span>
+    <button type="button" class="mloB" id="mloNext" aria-label="Next loadout">&#8250;</button>
+   </div>
+   <p class="mstat dim" id="mNet" role="status"></p>
+  </div>
  </div>
  <button class="hot" id="bHot" hidden><span>Customize</span></button>
 
@@ -3234,7 +3462,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
    <div id="stats"></div>
    <p class="said" id="sSay" aria-live="polite"></p>
   </aside>
-  <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><div class="tinfo"><h3 id="thN"></h3><div class="tstats" id="thS"></div></div></section>
+  <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><div class="tinfo"><h3 id="thN"></h3><div class="tstats" id="thS"></div></div><button type="button" class="topen" id="thOpen" aria-haspopup="dialog" aria-label="Item details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></section>
   </div>
   <p class="drag dim" id="dragHint">Drag to turn</p>
  </div>
@@ -36143,12 +36371,18 @@ function restRect(e) {
   return {left: r.left - tx, right: r.right - tx, top: r.top - ty, bottom: r.bottom - ty, width: r.width, height: r.height};
 }
 function menuFree() {
-  const W = innerWidth, H = innerHeight;
-  if (MENU.mode != 'cust' || $('menu').hidden) {
-    if (W / H < .9) return {x0: 0, x1: W, y0: H * .14, y1: H * .62};        // portrait: between the title and the buttons
-    return {x0: W * .36, x1: W, y0: H * .06, y1: H * .97};
-  }
+  const W = innerWidth, H = innerHeight, key = MENU.mode + '|' + W + 'x' + H;
+  if (MENU.freeKey != key) { MENU.freeKey = key; MENU.freeT = 0; MENU.free = null }
   if (MENU.freeT > T0 && MENU.free) return MENU.free;
+  if (MENU.mode != 'cust' || $('menu').hidden) {
+    /* the menu: your person stands in the room the header and the dock leave (measured, so it follows the layout) */
+    let r;
+    const hd = restRect(document.querySelector('#mHome .mhead')), dk = restRect(document.querySelector('#mHome .mdock'));
+    if (W / H < .9) r = {x0: 0, x1: W, y0: (hd.height ? hd.bottom : H * .14) + 2, y1: (dk.height ? dk.top : H * .62) - 2};   // portrait: between the title and the dock
+    else r = {x0: max(W * .34, dk.width ? dk.right + 6 : 0), x1: W, y0: H * .05, y1: H * .95};
+    if (r.y1 - r.y0 < H * .25 || r.x1 - r.x0 < W * .25) r = W / H < .9 ? {x0: 0, x1: W, y0: H * .14, y1: H * .62} : {x0: W * .36, x1: W, y0: H * .06, y1: H * .97};
+    MENU.free = r; MENU.freeT = T0 + .3; return r;
+  }
   let x0 = 0, x1 = W, y0 = 0, y1 = H;
   const p = restRect(document.querySelector('#cust .cpanel')), s = restRect($('spanel')), t = restRect($('thing'));
   if (p.width && p.height) { if (p.height > H * .7) x0 = max(x0, p.right); else y1 = min(y1, p.top) }
@@ -37631,8 +37865,9 @@ function ensureCabUI() {
   const h = document.querySelector('#cust .chead');
   const sv = el('button', 'sm save', 'Save'); sv.id = 'bCSave'; sv.type = 'button'; sv.onclick = saveDraft;
   h.insertBefore(sv, $('bMore'));
+  /* the loadout button sits in the header bar, beside Save (a compact pill; the icon alone on a phone), so the lists keep the whole panel */
   const bar = el('div', 'lobar'); bar.id = 'loBar';
-  $('ctabs').parentElement.insertBefore(bar, $('ctabs'));
+  h.insertBefore(bar, sv);
   const wrap = el('div', 'lopopw'); wrap.id = 'loPopW'; wrap.hidden = true;
   const pop = el('div', 'lopop'); pop.id = 'loPop'; pop.dataset.size = LO_POP.size;
   pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-labelledby', 'loPopT');
@@ -38472,8 +38707,10 @@ function thingStats(T) {
 function thingUI() {
   const box = $('thing'); if ($('cust').hidden) return;
   const T = thingShown(lookAp(), CUST.tab, CUST.last);
-  box.hidden = false;
+  box.hidden = false; THG.T = T;
   if (THG.key != T.n) { THG.key = T.n; $('thN').textContent = T.n }
+  { const o = $('thOpen'); if (o) { o.setAttribute('aria-label', T.n + ': details'); o.title = T.n + ': details' } }
+  if (THG.open == T.n) thingPopName(T.n);
   const S = thingStats(T), sk = T.n + '|' + S.map(s => s.l + s.v).join(',');
   if (THG.stats != sk) {
     THG.stats = sk; const sb = $('thS'); sb.textContent = '';
@@ -38490,6 +38727,27 @@ function thingUI() {
     if (!c && make) thingSoon(pk, () => cl ? clothPic(cl, ap) : thingDraw(T.m));
   }
 }
+/* the full card of the thing you picked, in a pop-up: on an upright phone the card in the corner is only its picture
+   (so the person has the room), and a tap opens this (93c-thing-card; owner: docking and pop-ups) */
+function thingPopName(n) { const h = $('dlgT'); if (h && DLG.on && DLG.on.o.cls == 'thingpop') h.textContent = n }
+function thingPop() {
+  const T = THG.T; if (!T) return;
+  const body = el('div', 'tpop'), pic = $('thPic');
+  if (pic && pic.firstChild) {
+    const p = el('span', 'tpic'); p.setAttribute('aria-hidden', 'true');
+    const c = pic.querySelector('canvas');
+    if (c) { try { const im = new Image(); im.alt = ''; im.src = c.toDataURL('image/png'); p.append(im) } catch (e) {} }
+    else { p.append(pic.firstElementChild.cloneNode(true)) }
+    if (p.firstChild) body.append(p);
+  }
+  const sb = $('thS'), w = el('div', 'tstats');
+  for (const q of sb.children) w.append(q.cloneNode(true));
+  if (w.childElementCount) body.append(w); else body.append(el('p', 'tnone', 'Nothing to show for this one.'));
+  THG.open = T.n;
+  dlgOpen({ title: T.n, body, buttons: [['Close', 'txt']], cls: 'thingpop', focus: 0,
+    closed: () => { THG.open = '' } });
+}
+if ($('thOpen')) $('thOpen').onclick = () => { if (G.phase == 'menu' && !$('cust').hidden) thingPop() };
 /* a picture of a carried thing: its own mesh under the portraits' studio lights (95a-portrait), made once and kept */
 const THPICS = new Map();
 /* how each is held up to the camera: turned about the upright axis, then tipped; the camera frames its whole size */
@@ -45792,8 +46050,8 @@ function voiceGateWorklet() {
 }
 /* one module for these and the leveller (96d-voice-level); scripts/test-voice-mask.mjs runs the same code in Node */
 const voiceMaskSrc = () => '(' + voiceMaskWorklet + ')();(' + voiceGateWorklet + ')();' + voiceLevelSrc();
-/* ===== What's new: the menu's tile, the page, and the note after an update (the words are in 96d-news.js) =====
-   - The main menu shows the latest update's title in a small tile (an ember dot while it is unread); it opens the page.
+/* ===== What's new: the menu's corner button, the page, and the note after an update (the words are in 96d-news.js) =====
+   - The main menu has a small What's new button in the corner (an ember dot while it is unread); it opens the page.
    - The page lists every update, newest first. Back, Esc, the controller's B and the browser's Back close it (98-back).
    - After an update, a returning player gets a short note on the main menu, once: the newest update's points, a way to
      the page, and "Don't show this again". New players never get it (there is nothing "new" to them yet).
@@ -45821,15 +46079,14 @@ function newsMarkSeen() {
   NEWSP.seen = NEWS[0].id; store.set('newsSeen', NEWSP.seen); newsTile();
 }
 
-/* ---------- the tile on the main menu ---------- */
+/* ---------- the button on the main menu ---------- */
 function newsTile() {
   const n = newsFor(NEWS)[0], b = $('bNews'); if (!b) return;
   b.hidden = !n; if (!n) return;
-  $('newsHd').textContent = n.title;
-  $('newsDt').textContent = newsDay(n.date, {month: 'short', day: 'numeric'});
   const unread = newsUnseen().length > 0;
   $('newsDot').hidden = !unread;
   b.setAttribute('aria-label', 'What\'s new: ' + n.title + (unread ? '. New.' : ''));
+  b.title = 'What\'s new: ' + n.title;
 }
 
 /* ---------- the page ---------- */

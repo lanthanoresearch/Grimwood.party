@@ -88,8 +88,10 @@ function thingStats(T) {
 function thingUI() {
   const box = $('thing'); if ($('cust').hidden) return;
   const T = thingShown(lookAp(), CUST.tab, CUST.last);
-  box.hidden = false;
+  box.hidden = false; THG.T = T;
   if (THG.key != T.n) { THG.key = T.n; $('thN').textContent = T.n }
+  { const o = $('thOpen'); if (o) { o.setAttribute('aria-label', T.n + ': details'); o.title = T.n + ': details' } }
+  if (THG.open == T.n) thingPopName(T.n);
   const S = thingStats(T), sk = T.n + '|' + S.map(s => s.l + s.v).join(',');
   if (THG.stats != sk) {
     THG.stats = sk; const sb = $('thS'); sb.textContent = '';
@@ -106,6 +108,27 @@ function thingUI() {
     if (!c && make) thingSoon(pk, () => cl ? clothPic(cl, ap) : thingDraw(T.m));
   }
 }
+/* the full card of the thing you picked, in a pop-up: on an upright phone the card in the corner is only its picture
+   (so the person has the room), and a tap opens this (93c-thing-card; owner: docking and pop-ups) */
+function thingPopName(n) { const h = $('dlgT'); if (h && DLG.on && DLG.on.o.cls == 'thingpop') h.textContent = n }
+function thingPop() {
+  const T = THG.T; if (!T) return;
+  const body = el('div', 'tpop'), pic = $('thPic');
+  if (pic && pic.firstChild) {
+    const p = el('span', 'tpic'); p.setAttribute('aria-hidden', 'true');
+    const c = pic.querySelector('canvas');
+    if (c) { try { const im = new Image(); im.alt = ''; im.src = c.toDataURL('image/png'); p.append(im) } catch (e) {} }
+    else { p.append(pic.firstElementChild.cloneNode(true)) }
+    if (p.firstChild) body.append(p);
+  }
+  const sb = $('thS'), w = el('div', 'tstats');
+  for (const q of sb.children) w.append(q.cloneNode(true));
+  if (w.childElementCount) body.append(w); else body.append(el('p', 'tnone', 'Nothing to show for this one.'));
+  THG.open = T.n;
+  dlgOpen({ title: T.n, body, buttons: [['Close', 'txt']], cls: 'thingpop', focus: 0,
+    closed: () => { THG.open = '' } });
+}
+if ($('thOpen')) $('thOpen').onclick = () => { if (G.phase == 'menu' && !$('cust').hidden) thingPop() };
 /* a picture of a carried thing: its own mesh under the portraits' studio lights (95a-portrait), made once and kept */
 const THPICS = new Map();
 /* how each is held up to the camera: turned about the upright axis, then tipped; the camera frames its whole size */

@@ -166,12 +166,18 @@ function restRect(e) {
   return {left: r.left - tx, right: r.right - tx, top: r.top - ty, bottom: r.bottom - ty, width: r.width, height: r.height};
 }
 function menuFree() {
-  const W = innerWidth, H = innerHeight;
-  if (MENU.mode != 'cust' || $('menu').hidden) {
-    if (W / H < .9) return {x0: 0, x1: W, y0: H * .14, y1: H * .62};        // portrait: between the title and the buttons
-    return {x0: W * .36, x1: W, y0: H * .06, y1: H * .97};
-  }
+  const W = innerWidth, H = innerHeight, key = MENU.mode + '|' + W + 'x' + H;
+  if (MENU.freeKey != key) { MENU.freeKey = key; MENU.freeT = 0; MENU.free = null }
   if (MENU.freeT > T0 && MENU.free) return MENU.free;
+  if (MENU.mode != 'cust' || $('menu').hidden) {
+    /* the menu: your person stands in the room the header and the dock leave (measured, so it follows the layout) */
+    let r;
+    const hd = restRect(document.querySelector('#mHome .mhead')), dk = restRect(document.querySelector('#mHome .mdock'));
+    if (W / H < .9) r = {x0: 0, x1: W, y0: (hd.height ? hd.bottom : H * .14) + 2, y1: (dk.height ? dk.top : H * .62) - 2};   // portrait: between the title and the dock
+    else r = {x0: max(W * .34, dk.width ? dk.right + 6 : 0), x1: W, y0: H * .05, y1: H * .95};
+    if (r.y1 - r.y0 < H * .25 || r.x1 - r.x0 < W * .25) r = W / H < .9 ? {x0: 0, x1: W, y0: H * .14, y1: H * .62} : {x0: W * .36, x1: W, y0: H * .06, y1: H * .97};
+    MENU.free = r; MENU.freeT = T0 + .3; return r;
+  }
   let x0 = 0, x1 = W, y0 = 0, y1 = H;
   const p = restRect(document.querySelector('#cust .cpanel')), s = restRect($('spanel')), t = restRect($('thing'));
   if (p.width && p.height) { if (p.height > H * .7) x0 = max(x0, p.right); else y1 = min(y1, p.top) }

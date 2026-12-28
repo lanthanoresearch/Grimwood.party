@@ -101,8 +101,9 @@ function ensureCabUI() {
   const h = document.querySelector('#cust .chead');
   const sv = el('button', 'sm save', 'Save'); sv.id = 'bCSave'; sv.type = 'button'; sv.onclick = saveDraft;
   h.insertBefore(sv, $('bMore'));
+  /* the loadout button sits in the header bar, beside Save (a compact pill; the icon alone on a phone), so the lists keep the whole panel */
   const bar = el('div', 'lobar'); bar.id = 'loBar';
-  $('ctabs').parentElement.insertBefore(bar, $('ctabs'));
+  h.insertBefore(bar, sv);
   const wrap = el('div', 'lopopw'); wrap.id = 'loPopW'; wrap.hidden = true;
   const pop = el('div', 'lopop'); pop.id = 'loPop'; pop.dataset.size = LO_POP.size;
   pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-labelledby', 'loPopT');

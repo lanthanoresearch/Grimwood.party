@@ -4,29 +4,34 @@
 <!-- main menu: the woods, your person in a pool of light, and only the few things you need -->
 <main id="menu" class="ui" hidden>
  <div id="mHome">
-  <h1 class="logo">Grimwood<em>Party</em></h1>
-  <p class="tagline">One of you is the thing in the trees.</p>
-  <p class="byline">A game by <button class="lz" data-lz>LanTHANZero</button></p>
-  <!-- your saved loadouts: switch them under your person, which turns to show each one -->
-  <div class="mlo" id="mloPick" role="group" aria-label="Loadout to show">
-   <button type="button" class="mloB" id="mloPrev" aria-label="Previous loadout">&#8249;</button>
-   <span class="mloM"><small>Loadout</small><b id="mloName">Loadout 1</b></span>
-   <button type="button" class="mloB" id="mloNext" aria-label="Next loadout">&#8250;</button>
+  <header class="mhead">
+   <h1 class="logo">Grimwood<em>Party</em></h1>
+   <p class="tagline">One of you is the thing in the trees.</p>
+   <p class="byline">A game by <button class="lz" data-lz>LanTHANZero</button></p>
+  </header>
+  <!-- small tools in the corner: share, what's new, and the settings gear beside them -->
+  <div class="mtools" role="group" aria-label="Share and updates">
+   <button type="button" class="ic" id="bShare" aria-label="Share game" title="Share game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg></button>
+   <button type="button" class="ic" id="bNews" aria-haspopup="dialog" aria-label="What's new" title="What's new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 4.500h10.500l2.500 2.500V19.500h-13z"/><path d="M8.500 9.500h7M8.500 13h7M8.500 16.500h4.500"/></svg><i class="mndot" id="newsDot" hidden></i></button>
   </div>
-  <nav class="mnav" aria-label="Main menu">
-   <button class="big" id="bPlay">Play</button>
-   <div class="mrow">
-    <button class="sm ico" id="bCust"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.9-4 3.7-6.3 7.2-6.3s6.3 2.3 7.2 6.3"/></svg><span>Customize</span></button>
-    <button class="sm ico" id="bShare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share game</span></button>
+  <!-- the main dock: Play, the few other places to go, and the loadout your person is wearing -->
+  <div class="mdock" id="mDock">
+   <button class="big mplay" id="bPlay">Play</button>
+   <div class="mgrid" role="group" aria-label="Menu">
+    <button type="button" class="mtile" id="bCust"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M4.8 20.5c.9-4 3.7-6.3 7.2-6.3s6.3 2.3 7.2 6.3"/></svg><span>Customize</span></button>
+    <!-- friends: who is online, requests and invites waiting (95-friends) -->
+    <button type="button" class="mtile" id="bFr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><small id="frOn" hidden></small><i class="badge" id="frBadge" hidden></i></button>
+    <!-- achievements: its own page (96c-ach-page) -->
+    <button type="button" class="mtile" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achN"></small><i class="badge" id="achBadge" hidden></i></button>
    </div>
-   <!-- friends: who is online, requests and invites waiting (95-friends) -->
-   <button class="sm ico frb" id="bFr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><small id="frOn" hidden></small><i class="badge" id="frBadge" hidden></i></button>
-   <!-- achievements: its own page (96c-ach-page) -->
-   <button class="sm ico achbtn" id="bAch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achN"></small><i class="badge" id="achBadge" hidden></i></button>
-  </nav>
-  <p class="mstat dim" id="mNet" role="status"></p>
-  <!-- what's new: the latest update, opens its page (96e-news-page) -->
-  <button class="mnews" id="bNews"><span class="mnk"><i class="mndot" id="newsDot" hidden></i>What's new</span><b id="newsHd"></b><small id="newsDt"></small></button>
+   <!-- your saved loadouts: switch them under your person, which turns to show each one -->
+   <div class="mlo" id="mloPick" role="group" aria-label="Loadout to show">
+    <button type="button" class="mloB" id="mloPrev" aria-label="Previous loadout">&#8249;</button>
+    <span class="mloM"><small>Loadout</small><b id="mloName">Loadout 1</b></span>
+    <button type="button" class="mloB" id="mloNext" aria-label="Next loadout">&#8250;</button>
+   </div>
+   <p class="mstat dim" id="mNet" role="status"></p>
+  </div>
  </div>
  <button class="hot" id="bHot" hidden><span>Customize</span></button>
 
@@ -54,7 +59,7 @@
    <div id="stats"></div>
    <p class="said" id="sSay" aria-live="polite"></p>
   </aside>
-  <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><div class="tinfo"><h3 id="thN"></h3><div class="tstats" id="thS"></div></div></section>
+  <section class="tcard" id="thing" aria-live="polite" hidden><span class="tpic" id="thPic" aria-hidden="true"></span><div class="tinfo"><h3 id="thN"></h3><div class="tstats" id="thS"></div></div><button type="button" class="topen" id="thOpen" aria-haspopup="dialog" aria-label="Item details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></section>
   </div>
   <p class="drag dim" id="dragHint">Drag to turn</p>
  </div>
