@@ -1,7 +1,8 @@
 /* ===== The open lobby: a people area in the woods, and the read-only settings view =====
    The card becomes the frame of the whole screen: the people list sits in a dark column on the left,
    the rest is the clearing where everyone in the lobby stands together in their loadouts (rendered by
-   the menu scene behind the lobby, 94j-lobby-scene). Labels over their heads show name, rank and loadout.
+   the menu scene behind the lobby, 94j-lobby-scene). Labels over their heads show name and rank; the outfits
+   themselves show each loadout.
    The settings overview opens as a read-only sheet; Advanced settings opens a second read-only sheet
    with a Back button. Nothing there changes a setting: that is done only in the settings area. */
 
@@ -12,7 +13,6 @@
 #lobTags .ltag.me{border-color:rgba(232,105,43,.7);box-shadow:0 4px 16px rgba(0,0,0,.62),inset 0 0 0 1px rgba(232,105,43,.28)}
 #lobTags .lnm{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 13px/1.15 var(--sans);color:var(--ink)}
 #lobTags .lrk{font:700 9.5px/1.1 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--em2)}
-#lobTags .lld{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:400 11px/1.15 var(--sans);color:var(--dim)}
 
 #plist .prk{flex:none;padding:2px 6px;border-radius:999px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.1);
  font:700 9.5px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--em2);white-space:nowrap}
@@ -60,32 +60,26 @@
  #lobTags .ltag{max-width:118px;gap:0;padding:2px 5px 3px}
  #lobTags .lnm{font-size:11px}
  #lobTags .lrk{font-size:8px}
- #lobTags .lld{font-size:9.5px}
  #lobby.inlobby.lobmore #lobTags .ltag{max-width:68px;padding:1px 3px 2px}
  #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
  #lobby.inlobby.lobmore #lobTags .lrk{font-size:6.5px;letter-spacing:.04em}
- #lobby.inlobby.lobmore #lobTags .lld{font-size:8px}
 }
 @media (max-width:620px) and (min-height:501px){
  #lobTags .ltag{max-width:108px;padding:2px 5px 3px;border-radius:7px}
  #lobTags .lnm{font-size:11px}
  #lobTags .lrk{font-size:8px}
- #lobTags .lld{font-size:9.5px}
  #lobby.inlobby.lobmore .lcols{grid-template-rows:minmax(190px,40dvh) minmax(0,1fr);background:linear-gradient(180deg,rgba(4,6,5,0) calc(max(190px,40dvh) + 1px),rgba(8,10,9,.92) calc(max(190px,40dvh) + 7px))}
  #lobby.inlobby.lobmore #lobTags .ltag{max-width:78px;padding:2px 3px 2px;border-radius:6px}
  #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
  #lobby.inlobby.lobmore #lobTags .lrk{font-size:7px;letter-spacing:.05em}
- #lobby.inlobby.lobmore #lobTags .lld{font-size:8.5px}
 }
 @media (max-width:400px) and (min-height:501px){
  #lobTags .ltag{max-width:82px;padding:2px 4px 3px}
  #lobTags .lnm{font-size:10px}
  #lobTags .lrk{font-size:7.5px;letter-spacing:.08em}
- #lobTags .lld{font-size:9px}
  #lobby.inlobby.lobmore #lobTags .ltag{max-width:76px}
  #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
  #lobby.inlobby.lobmore #lobTags .lrk{font-size:7px}
- #lobby.inlobby.lobmore #lobTags .lld{font-size:8.5px}
 }
 
 /* ---------- settings overview: read-only, with a button to the read-only advanced sheet ---------- */
@@ -131,29 +125,6 @@
 #lobby #sLoad .lobloadn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lobby #sLoad .lobloadb .loCv{flex:none;display:grid;place-items:center;width:18px;height:18px;color:var(--dim)}
 #lobby #sLoad .lobloadb .loCv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-#lobTags .ltag.myload{pointer-events:auto;touch-action:pan-y;cursor:grab;max-width:min(230px,58vw);z-index:3}
-#lobTags .ltag.myload:active{cursor:grabbing}
-#lobTags .lsw{display:flex;align-items:center;gap:2px;max-width:100%;margin-top:1px;padding:1px 2px;border-radius:6px;
- background:rgba(232,105,43,.14);border:1px solid rgba(232,105,43,.38)}
-#lobTags .lswB{flex:none;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:5px;
- background:none;color:var(--em2);font:700 16px/1 var(--sans);cursor:pointer}
-#lobTags .lswB:hover,#lobTags .lswB:focus-visible{background:rgba(232,105,43,.22);color:var(--ink)}
-#lobTags .lswI{flex:none;display:grid;place-items:center;width:19px;height:19px;color:var(--em)}
-#lobTags .lswI svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#lobTags .lswN{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px/1.2 var(--sans);color:var(--ink)}
-@media (max-height:500px) and (min-aspect-ratio:4/5){
- #lobTags .ltag.myload{max-width:132px;padding:1px 3px 2px}
- #lobTags .lswB{width:17px;height:17px;font-size:13px}
- #lobTags .lswI{width:15px;height:15px}#lobTags .lswI svg{width:12px;height:12px}
- #lobTags .lswN{font-size:8.5px}
- #lobby.inlobby.lobmore #lobTags .ltag.myload{max-width:104px}
- #lobby.inlobby.lobmore #lobTags .lswN{font-size:7px}
-}
-@media (max-width:620px) and (min-height:501px){
- #lobTags .ltag.myload{max-width:150px}
- #lobTags .lswN{font-size:10px}
-}
 
 #lobLo,#lobLoD{display:none}
 #lobby.inlobby #lobLo:not([hidden]),#lobby.inlobby #lobLoD:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:74;

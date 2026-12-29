@@ -1,6 +1,6 @@
 // Owner follow-ups: sliders get a full line of their own on squeezed screens; the name flow is plain and opens on
 // your current name; the random-name pool is large and numbers are added when it runs out; the open lobby is a
-// people area (characters in the woods, ranks, loadouts censored by family-friendly mode, camera pulling back as
+// people area (characters in the woods, ranks, no loadout names around the people, camera pulling back as
 // more join); the torch swap in the menu no longer ignites aloud; and the first tap anywhere starts the sound.
 // Usage: node scripts/test-lobby-people.mjs
 import {createRequire} from 'node:module'; import {dirname, join} from 'node:path'; import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -86,18 +86,19 @@ async function lobby(w, h, n) {
       stage:[st.left,st.top,st.width,st.height],tagCx:xs.length?Math.min(...xs):0,tagCx2:xs.length?Math.max(...xs):0,
       mid:[menuAt(0,LOB_RINGZ)[0],menuAt(0,LOB_RINGZ)[2]], kx:lobRingKx(), poses:G.ents.filter(e=>e._lob).map(e=>[e.pos[0],e.pos[2],e.yaw,e.look]),
       overlap:(()=>{const L=[...tags].filter(d=>d.style.display!='none').map(d=>d.getBoundingClientRect());let bad=0;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(L[i].left<L[j].right-2&&L[j].left<L[i].right-2&&L[i].top<L[j].bottom-2&&L[j].top<L[i].bottom-2){bad++;if(bad>4)return bad}return bad})(),
-      loadRaw:/fucking/i.test($('plist').textContent+tags.map(d=>d.textContent).join(' '))}`);
+      noLo:!/loadout/i.test($('plist').textContent+' '+tags.map(d=>d.textContent).join(' ')),
+      loadRaw:/fucking/i.test($('plist').textContent+' '+tags.map(d=>d.textContent).join(' '))}`);
 }
 ok(await E(`lobRankName({n:0})=='Newcomer' && lobRankName({n:7,s:3,k:1})=='Wanderer' && lobRank({n:50,s:30,k:4}).pts > lobRank({n:7,s:3,k:1}).pts`), 'the rank grows with nights played, survived and monster kills');
 ok(await E(`lobRankName({n:500,s:500,k:500})=='Legend' && lobRank({n:1}).name=='Newcomer'`), 'ranks have a top tier and a starting tier');
 const one = await lobby(1280, 720, 1), few = await lobby(1280, 720, 4), many = await lobby(1280, 720, 12);
-ok(one.inlobby && one.extras == 0 && one.tags == 1 && one.tags == 1 && one.tagTxt[0].includes('Wanderer') && one.tagTxt[0].includes('My Loadout'), 'one player in the lobby: your own figure and a tag with your name, rank and loadout', one);
+ok(one.inlobby && one.extras == 0 && one.tags == 1 && one.tagTxt[0].includes('Wanderer') && one.noLo, 'one player in the lobby: your own figure and a tag with your name and rank only', one);
 ok(few.inlobby && few.extras == 3 && few.rigs == 3 && few.tags == 4 && few.vis == 4 && /Wanderer/.test(few.plist) && /Newcomer/.test(few.plist), 'four players in the lobby: everyone stands in the woods and the list shows names and ranks', few);
-ok(few.tagTxt.every(t => /Newcomer|Wanderer|Woodsman|Tracker|Nightwatch|Survivor|Old Hand|Legend/.test(t)) && few.tagTxt.some(t => t.includes('My Loadout')), 'every tag shows a rank and the loadout', few.tagTxt);
-ok(!few.loadRaw && /-{3,} Loadout/.test(few.plist) && /-{3,} Loadout/.test(few.tagTxt.join(' ')), 'family-friendly mode censors a rude loadout name in the list and over the figure', {plist: few.plist, tags: few.tagTxt});
-/* your loadout: icon and name in the sidebar, a sheet with main numbers and All details (no editing), and the switch on your tag */
-const lo0 = await J(`const b=$('bLobLoad'),L=lobLoadList(),t=$('lobTags').querySelector('.ltag.me');return {b:!!b, icon:!!(b&&b.querySelector('.loIco svg')), txt:b?b.textContent:'', n:L.length, tag:!!(t&&t.querySelector('.lsw')), tagIcon:!!(t&&t.querySelector('.lswI svg')), tagName:t&&t.querySelector('.lswN')?t.querySelector('.lswN').textContent:''}`);
-ok(lo0.b && lo0.icon && lo0.n >= 1 && lo0.tag && lo0.tagIcon && lo0.txt.trim().length > 1, 'the lobby shows your loadout button with its icon, and the picked loadout with its icon over your head', lo0);
+ok(few.tagTxt.every(t => /Newcomer|Wanderer|Woodsman|Tracker|Nightwatch|Survivor|Old Hand|Legend/.test(t) && !/loadout/i.test(t)) && few.noLo, 'every tag shows a name and a rank, with no loadout on it', few.tagTxt);
+ok(!few.loadRaw && few.noLo, 'no loadout name shows in the people list or over the figures (the outfits are seen on the figures), so a rude one has nowhere to show', {plist: few.plist, tags: few.tagTxt});
+/* your loadout: a button with icon and name in the sidebar (it opens the sheet); nothing on your tag */
+const lo0 = await J(`const b=$('bLobLoad'),L=lobLoadList(),t=$('lobTags').querySelector('.ltag.me');return {b:!!b, icon:!!(b&&b.querySelector('.loIco svg')), txt:b?b.textContent:'', n:L.length, tagSw:!!(t&&t.querySelector('.lsw,.lswB,.lswI,.lswN,.lld')), tagTxt:t?t.textContent:'', aria:t?t.getAttribute('aria-label'):null, pe:!!(t&&t.querySelector('button'))}`);
+ok(lo0.b && lo0.icon && lo0.n >= 1 && lo0.txt.trim().length > 1 && !lo0.tagSw && !lo0.pe && !lo0.aria && !/loadout/i.test(lo0.tagTxt), 'the lobby shows your loadout button with its icon, and no loadout control or name over your head', lo0);
 await E(`$('bLobLoad').click();0`); await p.waitForTimeout(100);
 const sheet = await J(`const s=$('lobLo'),r=s.getBoundingClientRect(),cards=[...document.querySelectorAll('#lobLoList .lobcard')];return {show:!s.hidden&&getComputedStyle(s).display!='none'&&r.width>100&&r.height>100, cards:cards.length, icons:cards.filter(c=>c.querySelector('.lobpick .loIco svg')).length, main:cards.every(c=>c.querySelectorAll('.lobm').length>=3), det:cards.every(c=>c.querySelector('.lobdet')), edits:[...s.querySelectorAll('input,select,textarea')].length, editWords:cards.some(c=>/\b(Edit|Rename|Remove|New loadout)\b/.test(c.textContent)), cur:cards.filter(c=>c.classList.contains('cur')).length}`);
 ok(sheet.show && sheet.cards == lo0.n && sheet.icons == lo0.n && sheet.main && sheet.det && sheet.edits == 0 && !sheet.editWords && sheet.cur == 1, 'the loadout sheet shows every loadout with its icon, main numbers and an All details button, with no way to edit', sheet);
@@ -107,19 +108,19 @@ ok(det.show && det.rows >= 8 && det.edit == 0 && det.listHidden, 'All details op
 await E(`$('bLobLoBack').click();0`); await p.waitForTimeout(60);
 const picked = await J(`const cards=[...document.querySelectorAll('#lobLoList .lobpick')],other=cards.find(b=>b.getAttribute('aria-pressed')!='true');const was=lobLoadName();if(other){other.click();for(let i=0;i<2;i++)tick(1/30)}return {was,n:cards.length}`);
 await p.waitForTimeout(80);
-const afterPick = await J(`const t=$('lobTags').querySelector('.ltag.me .lswN');return {name:lobLoadName(),tag:t?t.textContent:'',closed:$('lobLo').hidden,own:(LB.players.find(p=>p.id==Net.id)||{}).load}`);
-ok(picked.n > 1 && afterPick.name != picked.was && afterPick.own == afterPick.name && afterPick.tag == afterPick.name && afterPick.closed, 'picking a loadout in the sheet wears it, closes the sheet and updates the tag over your head', {picked, afterPick});
-/* the switch over your head: next arrow, then left and right arrow keys, then a sideways swipe */
-const cyc0 = await J(`const before=lobLoadName();document.activeElement&&document.activeElement.blur();document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));for(let i=0;i<2;i++)tick(1/30);return {before}`);
-await p.waitForTimeout(60);
-const cyc1 = await J(`return {name:lobLoadName(),tag:$('lobTags').querySelector('.ltag.me .lswN').textContent}`);
-ok(cyc1.name != cyc0.before && cyc1.tag == cyc1.name, 'the right arrow key turns to the next loadout, and the tag follows', {before: cyc0.before, after: cyc1});
-const swipe = await J(`const t=$('lobTags').querySelector('.ltag.me'),r=t.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+5,before=lobLoadName();
+const afterPick = await J(`const t=$('lobTags').querySelector('.ltag.me'),b=$('bLobLoad');return {name:lobLoadName(),tag:t?t.textContent:'',btn:b?b.textContent:'',closed:$('lobLo').hidden,own:(LB.players.find(p=>p.id==Net.id)||{}).load}`);
+ok(picked.n > 1 && afterPick.name != picked.was && afterPick.own == afterPick.name && afterPick.btn.includes(afterPick.name) && !/loadout/i.test(afterPick.tag) && afterPick.closed, 'picking a loadout in the sheet wears it, closes the sheet and updates your loadout button (the tag stays name and rank)', {picked, afterPick});
+/* no switch over your head and no hidden shortcuts: the loadout sheet is the only way to pick (tested above) */
+const noSw = await J(`const t=$('lobTags').querySelector('.ltag.me'),r=t.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+5,before=lobLoadName();
+ document.activeElement&&document.activeElement.blur();
  const ev=(k,cx)=>new PointerEvent(k,{bubbles:true,pointerId:7,pointerType:'touch',clientX:cx,clientY:y});
- t.dispatchEvent(ev('pointerdown',x));t.dispatchEvent(ev('pointerup',x-80));for(let i=0;i<2;i++)tick(1/30);return {before}`);
+ t.dispatchEvent(ev('pointerdown',x));t.dispatchEvent(ev('pointerup',x-80));
+ for(const key of ['ArrowRight','ArrowLeft'])document.body.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
+ for(let i=0;i<2;i++)tick(1/30);
+ return {before,cycle:typeof lobLoadCycle,sw:document.querySelectorAll('#lobTags .lsw, #lobTags .lswB, #lobTags .lswI, #lobTags .lswN, #lobTags .lld, #lobTags .myload').length,pe:getComputedStyle(t).pointerEvents}`);
 await p.waitForTimeout(60);
-const swipe2 = await J(`return {name:lobLoadName()}`);
-ok(swipe2.name != swipe.before, 'a swipe left on your tag turns to the next loadout', {before: swipe.before, after: swipe2});
+const noSw2 = await J(`return {name:lobLoadName()}`);
+ok(noSw2.name == noSw.before && noSw.cycle == 'undefined' && noSw.sw == 0 && noSw.pe == 'none', 'no switch over your head, no arrow-key or swipe shortcut: your loadout changes only from the sheet', {before: noSw.before, after: noSw2, noSw});
 /* the camera walks around the group, so you can look at everybody from every side */
 const cam0 = await J(`return {pos:CAMV.pos.slice(),yaw:LOB_SC.orb.yaw,pitch:LOB_SC.orb.pitch,poses:G.ents.filter(e=>e._lob).map(e=>[e.pos[0],e.pos[1],e.pos[2],e.yaw,e.look])}`);
 const orb = await J(`const st=$('lobStage'),r=st.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;

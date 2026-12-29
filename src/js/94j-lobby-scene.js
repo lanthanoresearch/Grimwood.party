@@ -2,8 +2,8 @@
    Ranks (a simple name from the nights a player has played, survived and won as the monster), and the open lobby as a
    place: everyone in it stands in a ring in the lamp's clearing in the woods, in the loadout they picked, facing out.
    The camera frames the group and pulls back as more people come; the camera walks around the ring, the people stay still.
-   Each player has a tag over their head with their name, rank and loadout (the loadout name goes through the same
-   family-friendly filter as everywhere else). The people list on the left carries the same rank and loadout.
+   Each player has a tag over their head with their name and rank only: each loadout is seen on the figure itself.
+   The people list on the left carries the same rank. Your own loadout is picked in the loadout sheet (bLobLoad).
    The scene only lives while the lobby is open: the menu's own person and monster are kept as they are and restored
    when it closes. */
 
@@ -37,12 +37,6 @@ function lobRank(st) {
   return {name: cur.name, tier: i, pts, next: next ? next.name : '', pct, n: s.n, s: s.s, k: s.k};
 }
 const lobRankName = st => lobRank(st).name;
-/* a loadout name as it is shown in the lobby (family-friendly mode hides rude names here too) */
-function lobLoadTxt(p) {
-  if (!p || !p.load) return '';
-  const s = typeof cleanTitle == 'function' ? cleanTitle(p.load) : cleanName(p.load);
-  return limitText(s || '', TITLE_MAX);
-}
 
 const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), mine: null, seq: 0, tagSig: '', tags: [], d: 0, cols: 1, rows: 1, stageKey: '', orb: {yaw: 0, pitch: 0}};
 const LOB_FRONT = 3.3, LOB_RINGZ = LOB_FRONT - 1.0;
@@ -55,7 +49,7 @@ function lobSceneActive() {
 function lobRoster() {
   const P = Array.isArray(LB.players) ? LB.players.slice(0, GAME_MAX) : [], me = typeof Net == 'object' ? Net.id : null;
   const say = p => p.id == me ? (typeof myName == 'function' ? myName() : p.name) : (p.name || '');
-  return P.map(p => ({id: String(p.id), me: p.id == me, name: say(p) || '', ap: p.ap && typeof p.ap == 'object' ? p.ap : (p.id == me ? ME.ap : null), load: p.load || '', st: lobStClean(p.st)}))
+  return P.map(p => ({id: String(p.id), me: p.id == me, name: say(p) || '', ap: p.ap && typeof p.ap == 'object' ? p.ap : (p.id == me ? ME.ap : null), st: lobStClean(p.st)}))
     .sort((a, b) => (a.me ? 0 : 1) - (b.me ? 0 : 1));
 }
 /* the group poses in a ring in the clearing: the ring grows with the group so everyone has room to stand.
@@ -98,7 +92,7 @@ function lobSceneSync() {
     for (const h of LOB_SC.ents.values()) if (G.ents.includes(h)) G.ents = G.ents.filter(e => e !== h);
     LOB_SC.ents.clear();
   }
-  const sig = P.map(p => [p.id, p.name, p.load, JSON.stringify(p.st), JSON.stringify(p.ap || null)].join('|')).join('~');
+  const sig = P.map(p => [p.id, p.name, JSON.stringify(p.st), JSON.stringify(p.ap || null)].join('|')).join('~');
   LOB_SC.roster = P; LOB_SC.sig = sig;
   const stR = $('lobStage').hidden ? null : $('lobStage').getBoundingClientRect();
   LOB_SC.cols = P.length; LOB_SC.rows = 1;
@@ -240,7 +234,7 @@ function lobLights(LC) {
   LC.push({p: [mp[0] - u[0] * (R + kd * .5), y + 3.4, mp[2] - u[2] * (R + kd * .5)], c: [9.2, 9.4, 9.8], r: R + 12});
 }
 
-/* the labels over their heads: name, rank, loadout (redrawn only when the people change) */
+/* the labels over their heads: name and rank only (redrawn only when the people change) */
 function lobTagsTick() {
   if (!lobSceneActive()) { if (LOB_SC.on) lobSceneClear(); else { const b = $('lobTags'); if (b && b.childElementCount) b.textContent = ''; LOB_SC.tags = []; LOB_SC.tagSig = '' } return }
   const stage = $('lobStage'), box = $('lobTags'), P = LOB_SC.roster; if (!stage || !box || !P || !P.length) return;
@@ -250,35 +244,6 @@ function lobTagsTick() {
       const d = el('div', 'ltag' + (p.me ? ' me' : ''));
       d.append(el('b', 'lnm', cleanName(p.name) || 'Stranger'));
       d.append(el('span', 'lrk', lobRankName(p.st)));
-      const ld = lobLoadTxt(p);
-      /* your own tag is the loadout switch: tap the arrows, or swipe it left and right, or use the arrow keys */
-      if (p.me && typeof lobLoadCycle == 'function') {
-        d.classList.add('myload'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Your loadout: ' + (ld || 'Loadout'));
-        const row = el('div', 'lsw');
-        const prev = el('button', 'lswB', '\u2039'), next = el('button', 'lswB', '\u203a');
-        prev.type = next.type = 'button';
-        prev.setAttribute('aria-label', 'Previous loadout'); next.setAttribute('aria-label', 'Next loadout');
-        prev.onclick = e => { e.stopPropagation(); lobLoadCycle(-1) };
-        next.onclick = e => { e.stopPropagation(); lobLoadCycle(1) };
-        row.append(prev);
-        try {
-          const L = lobLoadList(), cur = lobLoadNow(), i = Math.max(0, L.indexOf(cur));
-          if (cur && typeof loIconPick == 'function') {
-            const ic = el('span', 'lswI'); ic.setAttribute('aria-hidden', 'true');
-            ic.innerHTML = '<svg viewBox="0 0 24 24">' + loIconPick(cur, i)[2] + '</svg>'; row.append(ic);
-          }
-        } catch (e) {}
-        const nm = el('span', 'lswN', ld || 'Loadout'); nm.title = ld || 'Loadout'; row.append(nm, next);
-        d.append(row);
-        let sx = 0, sy = 0, on = false;
-        d.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('button')) return; on = true; sx = e.clientX; sy = e.clientY });
-        d.addEventListener('pointerup', e => {
-          if (!on) return; on = false;
-          const dx = e.clientX - sx, dy = e.clientY - sy;
-          if (abs(dx) > 26 && abs(dx) > abs(dy) * 1.15) lobLoadCycle(dx < 0 ? 1 : -1);
-        });
-        d.addEventListener('pointercancel', () => { on = false });
-      } else if (ld) d.append(el('span', 'lld', ld));
       box.append(d); LOB_SC.tags.push(d);
     }
   }
@@ -331,17 +296,6 @@ function lobTagsTick() {
   }
 }
 
-/* pick the next or the previous saved loadout: from your tag over your head, its arrows, or the arrow keys */
-function lobLoadCycle(dir) {
-  if (typeof lobLoadList != 'function' || typeof lobbyPickLoadout != 'function') return;
-  const L = lobLoadList(); if (!L.length) return;
-  const cur = typeof lobLoadNow == 'function' ? lobLoadNow() : null;
-  let i = cur ? L.findIndex(l => String(l.id) === String(cur.id)) : 0;
-  if (i < 0) i = 0;
-  const next = L[(i + (dir > 0 ? 1 : -1) + L.length) % L.length];
-  if (next) lobbyPickLoadout(next.id);
-}
-
 /* the camera walks around the group: drag the people area to see everyone from every side */
 (function lobOrbitBind() {
   const st = $('lobStage'); if (!st || st._orb) return; st._orb = 1;
@@ -368,13 +322,3 @@ function lobLoadCycle(dir) {
   st.addEventListener('dblclick', () => { LOB_SC.orb.yaw = 0; LOB_SC.orb.pitch = 0 });
 })();
 
-/* with nothing else in hand, the left and right arrow keys turn your loadout over */
-addEventListener('keydown', e => {
-  if (e.key != 'ArrowLeft' && e.key != 'ArrowRight' || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!lobSceneActive() || (typeof DLG == 'object' && DLG && DLG.on)) return;
-  if (typeof $ == 'function' && ($('lobby').classList.contains('showset') || ($('lobLo') && !$('lobLo').hidden) || ($('lobLoD') && !$('lobLoD').hidden))) return;
-  const ae = document.activeElement;
-  if (ae && (ae.matches && ae.matches('input,textarea,select') || ae.isContentEditable)) return;
-  if (ae && ae !== document.body && !(ae.closest && ae.closest('#lobTags'))) return;
-  e.preventDefault(); lobLoadCycle(e.key == 'ArrowRight' ? 1 : -1);
-});

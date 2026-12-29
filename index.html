@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="e789e9771d54">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="7021665a7158">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1569,10 +1569,8 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 #lobby #sLoad button{min-height:40px;padding:0 12px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line);border-radius:8px;background:rgba(236,229,214,.04);color:var(--dim)}
 #lobby #sLoad button[aria-pressed=true]{color:var(--ink);border-color:var(--em);background:rgba(232,105,43,.14)}
 #lobby #plist .pn{flex-wrap:wrap;column-gap:5px;row-gap:0;min-width:0}
-#lobby #plist .pld{font-size:12px;line-height:1.1;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:100%;flex:0 1 auto}
 #adv #sKit>button{font-size:13px;padding-inline:4px}
 #adv #sKit .tn{padding-inline:0;overflow-wrap:anywhere;line-height:1.1}
-#lobby .pld{font-size:11px;opacity:.72;margin-left:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the five-second start countdown: a small banner at the top, so the lobby stays usable while it counts */
 #cd{position:fixed;z-index:130;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);display:flex;justify-content:center;pointer-events:none;font-family:var(--serif)}
 #cd[hidden]{display:none}
@@ -1642,7 +1640,8 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 /* ===== The open lobby: a people area in the woods, and the read-only settings view =====
    The card becomes the frame of the whole screen: the people list sits in a dark column on the left,
    the rest is the clearing where everyone in the lobby stands together in their loadouts (rendered by
-   the menu scene behind the lobby, 94j-lobby-scene). Labels over their heads show name, rank and loadout.
+   the menu scene behind the lobby, 94j-lobby-scene). Labels over their heads show name and rank; the outfits
+   themselves show each loadout.
    The settings overview opens as a read-only sheet; Advanced settings opens a second read-only sheet
    with a Back button. Nothing there changes a setting: that is done only in the settings area. */
 
@@ -1653,7 +1652,6 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 #lobTags .ltag.me{border-color:rgba(232,105,43,.7);box-shadow:0 4px 16px rgba(0,0,0,.62),inset 0 0 0 1px rgba(232,105,43,.28)}
 #lobTags .lnm{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 13px/1.15 var(--sans);color:var(--ink)}
 #lobTags .lrk{font:700 9.5px/1.1 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--em2)}
-#lobTags .lld{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:400 11px/1.15 var(--sans);color:var(--dim)}
 
 #plist .prk{flex:none;padding:2px 6px;border-radius:999px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.1);
  font:700 9.5px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--em2);white-space:nowrap}
@@ -1701,32 +1699,26 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  #lobTags .ltag{max-width:118px;gap:0;padding:2px 5px 3px}
  #lobTags .lnm{font-size:11px}
  #lobTags .lrk{font-size:8px}
- #lobTags .lld{font-size:9.5px}
  #lobby.inlobby.lobmore #lobTags .ltag{max-width:68px;padding:1px 3px 2px}
  #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
  #lobby.inlobby.lobmore #lobTags .lrk{font-size:6.5px;letter-spacing:.04em}
- #lobby.inlobby.lobmore #lobTags .lld{font-size:8px}
 }
 @media (max-width:620px) and (min-height:501px){
  #lobTags .ltag{max-width:108px;padding:2px 5px 3px;border-radius:7px}
  #lobTags .lnm{font-size:11px}
  #lobTags .lrk{font-size:8px}
- #lobTags .lld{font-size:9.5px}
  #lobby.inlobby.lobmore .lcols{grid-template-rows:minmax(190px,40dvh) minmax(0,1fr);background:linear-gradient(180deg,rgba(4,6,5,0) calc(max(190px,40dvh) + 1px),rgba(8,10,9,.92) calc(max(190px,40dvh) + 7px))}
  #lobby.inlobby.lobmore #lobTags .ltag{max-width:78px;padding:2px 3px 2px;border-radius:6px}
  #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
  #lobby.inlobby.lobmore #lobTags .lrk{font-size:7px;letter-spacing:.05em}
- #lobby.inlobby.lobmore #lobTags .lld{font-size:8.5px}
 }
 @media (max-width:400px) and (min-height:501px){
  #lobTags .ltag{max-width:82px;padding:2px 4px 3px}
  #lobTags .lnm{font-size:10px}
  #lobTags .lrk{font-size:7.5px;letter-spacing:.08em}
- #lobTags .lld{font-size:9px}
  #lobby.inlobby.lobmore #lobTags .ltag{max-width:76px}
  #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
  #lobby.inlobby.lobmore #lobTags .lrk{font-size:7px}
- #lobby.inlobby.lobmore #lobTags .lld{font-size:8.5px}
 }
 
 /* ---------- settings overview: read-only, with a button to the read-only advanced sheet ---------- */
@@ -1772,29 +1764,6 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 #lobby #sLoad .lobloadn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lobby #sLoad .lobloadb .loCv{flex:none;display:grid;place-items:center;width:18px;height:18px;color:var(--dim)}
 #lobby #sLoad .lobloadb .loCv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-#lobTags .ltag.myload{pointer-events:auto;touch-action:pan-y;cursor:grab;max-width:min(230px,58vw);z-index:3}
-#lobTags .ltag.myload:active{cursor:grabbing}
-#lobTags .lsw{display:flex;align-items:center;gap:2px;max-width:100%;margin-top:1px;padding:1px 2px;border-radius:6px;
- background:rgba(232,105,43,.14);border:1px solid rgba(232,105,43,.38)}
-#lobTags .lswB{flex:none;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:5px;
- background:none;color:var(--em2);font:700 16px/1 var(--sans);cursor:pointer}
-#lobTags .lswB:hover,#lobTags .lswB:focus-visible{background:rgba(232,105,43,.22);color:var(--ink)}
-#lobTags .lswI{flex:none;display:grid;place-items:center;width:19px;height:19px;color:var(--em)}
-#lobTags .lswI svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#lobTags .lswN{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px/1.2 var(--sans);color:var(--ink)}
-@media (max-height:500px) and (min-aspect-ratio:4/5){
- #lobTags .ltag.myload{max-width:132px;padding:1px 3px 2px}
- #lobTags .lswB{width:17px;height:17px;font-size:13px}
- #lobTags .lswI{width:15px;height:15px}#lobTags .lswI svg{width:12px;height:12px}
- #lobTags .lswN{font-size:8.5px}
- #lobby.inlobby.lobmore #lobTags .ltag.myload{max-width:104px}
- #lobby.inlobby.lobmore #lobTags .lswN{font-size:7px}
-}
-@media (max-width:620px) and (min-height:501px){
- #lobTags .ltag.myload{max-width:150px}
- #lobTags .lswN{font-size:10px}
-}
 
 #lobLo,#lobLoD{display:none}
 #lobby.inlobby #lobLo:not([hidden]),#lobby.inlobby #lobLoD:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:74;
@@ -40042,7 +40011,6 @@ function lobbyUI() {
     const li = el('li'); li.dataset.id = p.id; if (was.has(p.id)) li.style.animation = 'none';
     const n = el('span', 'pn'); n.append(el('span', 'pnm', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '')));
     n.append(el('span', 'prk', lobRankName(p.st)));
-    { const ld = lobLoadTxt(p); if (ld) n.append(el('span', 'pld', ld)) }
     if (i == 0) n.append(lobHost());
     const mon = monWill(p); li.classList.toggle('mon', mon); li.classList.toggle('me', p.id == Net.id);
     if (picking) {
@@ -42056,8 +42024,8 @@ addEventListener('keydown', e => {
    Ranks (a simple name from the nights a player has played, survived and won as the monster), and the open lobby as a
    place: everyone in it stands in a ring in the lamp's clearing in the woods, in the loadout they picked, facing out.
    The camera frames the group and pulls back as more people come; the camera walks around the ring, the people stay still.
-   Each player has a tag over their head with their name, rank and loadout (the loadout name goes through the same
-   family-friendly filter as everywhere else). The people list on the left carries the same rank and loadout.
+   Each player has a tag over their head with their name and rank only: each loadout is seen on the figure itself.
+   The people list on the left carries the same rank. Your own loadout is picked in the loadout sheet (bLobLoad).
    The scene only lives while the lobby is open: the menu's own person and monster are kept as they are and restored
    when it closes. */
 
@@ -42091,12 +42059,6 @@ function lobRank(st) {
   return {name: cur.name, tier: i, pts, next: next ? next.name : '', pct, n: s.n, s: s.s, k: s.k};
 }
 const lobRankName = st => lobRank(st).name;
-/* a loadout name as it is shown in the lobby (family-friendly mode hides rude names here too) */
-function lobLoadTxt(p) {
-  if (!p || !p.load) return '';
-  const s = typeof cleanTitle == 'function' ? cleanTitle(p.load) : cleanName(p.load);
-  return limitText(s || '', TITLE_MAX);
-}
 
 const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), mine: null, seq: 0, tagSig: '', tags: [], d: 0, cols: 1, rows: 1, stageKey: '', orb: {yaw: 0, pitch: 0}};
 const LOB_FRONT = 3.3, LOB_RINGZ = LOB_FRONT - 1.0;
@@ -42109,7 +42071,7 @@ function lobSceneActive() {
 function lobRoster() {
   const P = Array.isArray(LB.players) ? LB.players.slice(0, GAME_MAX) : [], me = typeof Net == 'object' ? Net.id : null;
   const say = p => p.id == me ? (typeof myName == 'function' ? myName() : p.name) : (p.name || '');
-  return P.map(p => ({id: String(p.id), me: p.id == me, name: say(p) || '', ap: p.ap && typeof p.ap == 'object' ? p.ap : (p.id == me ? ME.ap : null), load: p.load || '', st: lobStClean(p.st)}))
+  return P.map(p => ({id: String(p.id), me: p.id == me, name: say(p) || '', ap: p.ap && typeof p.ap == 'object' ? p.ap : (p.id == me ? ME.ap : null), st: lobStClean(p.st)}))
     .sort((a, b) => (a.me ? 0 : 1) - (b.me ? 0 : 1));
 }
 /* the group poses in a ring in the clearing: the ring grows with the group so everyone has room to stand.
@@ -42152,7 +42114,7 @@ function lobSceneSync() {
     for (const h of LOB_SC.ents.values()) if (G.ents.includes(h)) G.ents = G.ents.filter(e => e !== h);
     LOB_SC.ents.clear();
   }
-  const sig = P.map(p => [p.id, p.name, p.load, JSON.stringify(p.st), JSON.stringify(p.ap || null)].join('|')).join('~');
+  const sig = P.map(p => [p.id, p.name, JSON.stringify(p.st), JSON.stringify(p.ap || null)].join('|')).join('~');
   LOB_SC.roster = P; LOB_SC.sig = sig;
   const stR = $('lobStage').hidden ? null : $('lobStage').getBoundingClientRect();
   LOB_SC.cols = P.length; LOB_SC.rows = 1;
@@ -42294,7 +42256,7 @@ function lobLights(LC) {
   LC.push({p: [mp[0] - u[0] * (R + kd * .5), y + 3.4, mp[2] - u[2] * (R + kd * .5)], c: [9.2, 9.4, 9.8], r: R + 12});
 }
 
-/* the labels over their heads: name, rank, loadout (redrawn only when the people change) */
+/* the labels over their heads: name and rank only (redrawn only when the people change) */
 function lobTagsTick() {
   if (!lobSceneActive()) { if (LOB_SC.on) lobSceneClear(); else { const b = $('lobTags'); if (b && b.childElementCount) b.textContent = ''; LOB_SC.tags = []; LOB_SC.tagSig = '' } return }
   const stage = $('lobStage'), box = $('lobTags'), P = LOB_SC.roster; if (!stage || !box || !P || !P.length) return;
@@ -42304,35 +42266,6 @@ function lobTagsTick() {
       const d = el('div', 'ltag' + (p.me ? ' me' : ''));
       d.append(el('b', 'lnm', cleanName(p.name) || 'Stranger'));
       d.append(el('span', 'lrk', lobRankName(p.st)));
-      const ld = lobLoadTxt(p);
-      /* your own tag is the loadout switch: tap the arrows, or swipe it left and right, or use the arrow keys */
-      if (p.me && typeof lobLoadCycle == 'function') {
-        d.classList.add('myload'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Your loadout: ' + (ld || 'Loadout'));
-        const row = el('div', 'lsw');
-        const prev = el('button', 'lswB', '\u2039'), next = el('button', 'lswB', '\u203a');
-        prev.type = next.type = 'button';
-        prev.setAttribute('aria-label', 'Previous loadout'); next.setAttribute('aria-label', 'Next loadout');
-        prev.onclick = e => { e.stopPropagation(); lobLoadCycle(-1) };
-        next.onclick = e => { e.stopPropagation(); lobLoadCycle(1) };
-        row.append(prev);
-        try {
-          const L = lobLoadList(), cur = lobLoadNow(), i = Math.max(0, L.indexOf(cur));
-          if (cur && typeof loIconPick == 'function') {
-            const ic = el('span', 'lswI'); ic.setAttribute('aria-hidden', 'true');
-            ic.innerHTML = '<svg viewBox="0 0 24 24">' + loIconPick(cur, i)[2] + '</svg>'; row.append(ic);
-          }
-        } catch (e) {}
-        const nm = el('span', 'lswN', ld || 'Loadout'); nm.title = ld || 'Loadout'; row.append(nm, next);
-        d.append(row);
-        let sx = 0, sy = 0, on = false;
-        d.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('button')) return; on = true; sx = e.clientX; sy = e.clientY });
-        d.addEventListener('pointerup', e => {
-          if (!on) return; on = false;
-          const dx = e.clientX - sx, dy = e.clientY - sy;
-          if (abs(dx) > 26 && abs(dx) > abs(dy) * 1.15) lobLoadCycle(dx < 0 ? 1 : -1);
-        });
-        d.addEventListener('pointercancel', () => { on = false });
-      } else if (ld) d.append(el('span', 'lld', ld));
       box.append(d); LOB_SC.tags.push(d);
     }
   }
@@ -42385,17 +42318,6 @@ function lobTagsTick() {
   }
 }
 
-/* pick the next or the previous saved loadout: from your tag over your head, its arrows, or the arrow keys */
-function lobLoadCycle(dir) {
-  if (typeof lobLoadList != 'function' || typeof lobbyPickLoadout != 'function') return;
-  const L = lobLoadList(); if (!L.length) return;
-  const cur = typeof lobLoadNow == 'function' ? lobLoadNow() : null;
-  let i = cur ? L.findIndex(l => String(l.id) === String(cur.id)) : 0;
-  if (i < 0) i = 0;
-  const next = L[(i + (dir > 0 ? 1 : -1) + L.length) % L.length];
-  if (next) lobbyPickLoadout(next.id);
-}
-
 /* the camera walks around the group: drag the people area to see everyone from every side */
 (function lobOrbitBind() {
   const st = $('lobStage'); if (!st || st._orb) return; st._orb = 1;
@@ -42422,16 +42344,6 @@ function lobLoadCycle(dir) {
   st.addEventListener('dblclick', () => { LOB_SC.orb.yaw = 0; LOB_SC.orb.pitch = 0 });
 })();
 
-/* with nothing else in hand, the left and right arrow keys turn your loadout over */
-addEventListener('keydown', e => {
-  if (e.key != 'ArrowLeft' && e.key != 'ArrowRight' || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!lobSceneActive() || (typeof DLG == 'object' && DLG && DLG.on)) return;
-  if (typeof $ == 'function' && ($('lobby').classList.contains('showset') || ($('lobLo') && !$('lobLo').hidden) || ($('lobLoD') && !$('lobLoD').hidden))) return;
-  const ae = document.activeElement;
-  if (ae && (ae.matches && ae.matches('input,textarea,select') || ae.isContentEditable)) return;
-  if (ae && ae !== document.body && !(ae.closest && ae.closest('#lobTags'))) return;
-  e.preventDefault(); lobLoadCycle(e.key == 'ArrowRight' ? 1 : -1);
-});
 /* ===== Depth of field for the character screen =====
    A cheap gather blur on the lit frame: each pixel's blur radius grows with how far it is behind the focus
    distance (a little for things in front). Samples on a golden-angle spiral; sharp things in front are not

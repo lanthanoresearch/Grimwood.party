@@ -209,10 +209,8 @@
 #lobby #sLoad button{min-height:40px;padding:0 12px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line);border-radius:8px;background:rgba(236,229,214,.04);color:var(--dim)}
 #lobby #sLoad button[aria-pressed=true]{color:var(--ink);border-color:var(--em);background:rgba(232,105,43,.14)}
 #lobby #plist .pn{flex-wrap:wrap;column-gap:5px;row-gap:0;min-width:0}
-#lobby #plist .pld{font-size:12px;line-height:1.1;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:100%;flex:0 1 auto}
 #adv #sKit>button{font-size:13px;padding-inline:4px}
 #adv #sKit .tn{padding-inline:0;overflow-wrap:anywhere;line-height:1.1}
-#lobby .pld{font-size:11px;opacity:.72;margin-left:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the five-second start countdown: a small banner at the top, so the lobby stays usable while it counts */
 #cd{position:fixed;z-index:130;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);display:flex;justify-content:center;pointer-events:none;font-family:var(--serif)}
 #cd[hidden]{display:none}
