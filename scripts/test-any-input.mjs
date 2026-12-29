@@ -144,16 +144,17 @@ async function ways(kind) {
   /* customizing: tabs, a slider, a choice, back */
   await press('#bCust', 'Customize'); ok(await E(`MENU.mode=='cust'`), kind + ': the character screen'); await wait(90);
   const t0 = await E('CUST.tab'); await dev.tab(1); await wait(60); const t1 = await E('CUST.tab'); ok(t1 != t0, kind + ': the next tab from the tabs (' + t0 + ', ' + t1 + ')');
-  await dev.tab(-1); await wait(60); await go('#cbody input[type=range]', 'to a slider'); const v0 = await E('(window.__sl=document.activeElement).value'), ap0 = await E('JSON.stringify(ME.ap)');
+  await go('#cbody input[type=range]', 'to a slider'); const v0 = await E('(window.__sl=document.activeElement).value'), ap0 = await E('JSON.stringify(ME.ap)');
   if (kind == 'keys') { await p.keyboard.down('ArrowRight'); await p.keyboard.up('ArrowRight') } else await g.pad('Right', 40);
   ok(await E('document.activeElement.value') != v0 && await E('JSON.stringify(ME.ap)') != ap0, kind + ': right moves the slider, and the person'); await dev.move('Down'); ok(await E(`document.activeElement!==__sl&&document.activeElement!=document.body`), kind + ': down leaves it');
+  const openName = async (who) => { await go('#ctabs [data-v=name]', 'the Name tab'); await dev.press(); await wait(120); await go('#cbody .nmchange', 'the Change name button'); await dev.press(); await wait(120); ok(await E(`DLG.on&&$('dlgT').textContent=='Please enter your name'`), who + ': the Change name button in the Name tab opens the change flow') };
   if (kind == 'pad') {
-    await go('#nm', 'the name'); await dev.press(); await wait(100); ok(await E(`DLG.on&&$('dlgT').textContent=='Please enter your name'`), 'pad: A on the name opens the change flow');
+    await openName('pad');
     await g.pad('A'); await wait(50); ok(await E(`!!OSK.on`), 'pad: A on the empty name box opens the keyboard'); await E(`const i=$('dlgB').querySelector('[data-k=nmi]');i.value='';OSK.up=2;oskDraw();0`); for (const k of ['A', 'Right', 'A', 'X', 'Down', 'A', 'Y', 'A']) await g.pad(k); await g.shot('pad-osk', out); ok(await E(`$('dlgB').querySelector('[data-k=nmi]').value`) == 'Qs s', 'pad: types, deletes, spaces ("' + await E(`$('dlgB').querySelector('[data-k=nmi]').value`) + '")'); const upB = await E('OSK.up'); await g.pad('R3'); ok(await E('OSK.up') != upB, 'pad: clicking the right stick changes capitals on the keyboard'); await g.pad('R3'); ok(await E('OSK.up') == upB, 'pad: clicking it again changes capitals back'); await wait(100); await E(`nameCheckLocal($('dlgB').querySelector('[data-k=nmi]').value);0`); await g.pad('Menu'); await wait(150); ok(!await E('!!OSK.on'), 'pad: Start is done with the keyboard'); ok(await E(`DLG.on&&$('dlgT').textContent=='Change your name?'`), 'pad: it asks before changing');
     await go('#dlgR button.big', 'Yes, change it'); await dev.press(); await wait(120); ok(await E(`ME.name=='Qs s'`), 'pad: yes changes the name to Qs s'); ok(!await E('DLG.on'), 'pad: the dialog closes after the change')
   }
   else {
-    await go('#nm', 'the name'); await dev.press(); await wait(100); ok(await E(`DLG.on&&$('dlgT').textContent=='Please enter your name'`), kind + ': the name opens the change flow');
+    await openName(kind);
     await p.keyboard.type('Mara Q'); await wait(320); await key('Enter'); await wait(80); ok(await E(`DLG.on&&$('dlgT').textContent=='Change your name?'`), kind + ': letters stay letters and it asks before changing');
     await go('#dlgR button.big', 'Yes, change it'); await dev.press(); await wait(120); ok(await E('ME.name') == 'Mara Q', kind + ': yes changes the name to Mara Q'); ok(!await E('DLG.on'), kind + ': the dialog closes after the change')
   }

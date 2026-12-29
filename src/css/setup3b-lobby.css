@@ -1,18 +1,12 @@
 /* ===== The open lobby: a people area in the woods, and the read-only settings view =====
    The card becomes the frame of the whole screen: the people list sits in a dark column on the left,
    the rest is the clearing where everyone in the lobby stands together in their loadouts (rendered by
-   the menu scene behind the lobby, 94j-lobby-scene). Labels over their heads show name and rank; the outfits
-   themselves show each loadout.
+   the menu scene behind the lobby, 94j-lobby-scene). Nothing floats over the figures: the outfits themselves show
+   each loadout, and the people list shows names and ranks.
    The settings overview opens as a read-only sheet; Advanced settings opens a second read-only sheet
    with a Back button. Nothing there changes a setting: that is done only in the settings area. */
 
 #lobStage{display:none}
-#lobTags .ltag{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:1px;max-width:min(178px,42vw);padding:4px 8px 5px;border-radius:8px;
- background:linear-gradient(180deg,rgba(12,15,13,.9),rgba(8,10,9,.92));border:1px solid rgba(236,229,214,.18);box-shadow:0 4px 14px rgba(0,0,0,.6);
- text-align:center;pointer-events:none;white-space:nowrap;will-change:transform}
-#lobTags .ltag.me{border-color:rgba(232,105,43,.7);box-shadow:0 4px 16px rgba(0,0,0,.62),inset 0 0 0 1px rgba(232,105,43,.28)}
-#lobTags .lnm{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 13px/1.15 var(--sans);color:var(--ink)}
-#lobTags .lrk{font:700 9.5px/1.1 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--em2)}
 
 #plist .prk{flex:none;padding:2px 6px;border-radius:999px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.1);
  font:700 9.5px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--em2);white-space:nowrap}
@@ -32,8 +26,6 @@
 #lobby.inlobby #pbox{flex:1 1 auto;min-height:70px;overflow-y:auto;overflow-x:hidden;padding-right:8px;margin-right:-8px;scrollbar-width:thin}
 #lobby.inlobby #lobStage{display:block;grid-column:2;min-width:0;min-height:0;position:relative;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #lobby.inlobby #lobStage.dragging{cursor:grabbing}
-#lobby.inlobby #lobStage #lobTags{pointer-events:none}
-#lobby.inlobby #lobStage #lobTags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #lobby.inlobby #lnote{display:none}
 #lobby.inlobby #sideBt{margin-top:auto}
 #lobby.inlobby #pcount{margin-bottom:4px}
@@ -57,29 +49,9 @@
  #lobby.inlobby .lside{padding:7px 7px 8px;gap:6px}
  #lobby.inlobby #pbox{min-height:44px}
  #lobby.inlobby #bGo{min-height:44px;font-size:20px}
- #lobTags .ltag{max-width:118px;gap:0;padding:2px 5px 3px}
- #lobTags .lnm{font-size:11px}
- #lobTags .lrk{font-size:8px}
- #lobby.inlobby.lobmore #lobTags .ltag{max-width:68px;padding:1px 3px 2px}
- #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
- #lobby.inlobby.lobmore #lobTags .lrk{font-size:6.5px;letter-spacing:.04em}
 }
 @media (max-width:620px) and (min-height:501px){
- #lobTags .ltag{max-width:108px;padding:2px 5px 3px;border-radius:7px}
- #lobTags .lnm{font-size:11px}
- #lobTags .lrk{font-size:8px}
  #lobby.inlobby.lobmore .lcols{grid-template-rows:minmax(190px,40dvh) minmax(0,1fr);background:linear-gradient(180deg,rgba(4,6,5,0) calc(max(190px,40dvh) + 1px),rgba(8,10,9,.92) calc(max(190px,40dvh) + 7px))}
- #lobby.inlobby.lobmore #lobTags .ltag{max-width:78px;padding:2px 3px 2px;border-radius:6px}
- #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
- #lobby.inlobby.lobmore #lobTags .lrk{font-size:7px;letter-spacing:.05em}
-}
-@media (max-width:400px) and (min-height:501px){
- #lobTags .ltag{max-width:82px;padding:2px 4px 3px}
- #lobTags .lnm{font-size:10px}
- #lobTags .lrk{font-size:7.5px;letter-spacing:.08em}
- #lobby.inlobby.lobmore #lobTags .ltag{max-width:76px}
- #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
- #lobby.inlobby.lobmore #lobTags .lrk{font-size:7px}
 }
 
 /* ---------- settings overview: read-only, with a button to the read-only advanced sheet ---------- */

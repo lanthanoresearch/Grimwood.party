@@ -2,8 +2,8 @@
    Ranks (a simple name from the nights a player has played, survived and won as the monster), and the open lobby as a
    place: everyone in it stands in a ring in the lamp's clearing in the woods, in the loadout they picked, facing out.
    The camera frames the group and pulls back as more people come; the camera walks around the ring, the people stay still.
-   Each player has a tag over their head with their name and rank only: each loadout is seen on the figure itself.
-   The people list on the left carries the same rank. Your own loadout is picked in the loadout sheet (bLobLoad).
+   Nothing floats over the figures: each loadout is seen on the figure itself, and the people list on the left carries
+   names and ranks. Your own loadout is picked in the loadout sheet (bLobLoad).
    The scene only lives while the lobby is open: the menu's own person and monster are kept as they are and restored
    when it closes. */
 
@@ -38,7 +38,7 @@ function lobRank(st) {
 }
 const lobRankName = st => lobRank(st).name;
 
-const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), mine: null, seq: 0, tagSig: '', tags: [], d: 0, cols: 1, rows: 1, stageKey: '', orb: {yaw: 0, pitch: 0}};
+const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), mine: null, seq: 0, d: 0, cols: 1, rows: 1, stageKey: '', orb: {yaw: 0, pitch: 0}};
 const LOB_FRONT = 3.3, LOB_RINGZ = LOB_FRONT - 1.0;
 
 function lobSceneActive() {
@@ -69,12 +69,6 @@ function lobSlot(i, n) {
 function lobRingYaw(q) {
   const c = menuAt(0, LOB_RINGZ);
   return atan2(q[0] - c[0], q[2] - c[2]);
-}
-/* on a tall narrow phone the labels stack in a small grid across the top of the stage */
-function lobTagCols(n) {
-  if (n <= 3) return Math.max(1, n);
-  if (n == 4) return 2;
-  return 3;
 }
 /* who is in the lobby now, matched to the figures in the scene */
 function lobSceneSync() {
@@ -143,9 +137,8 @@ function lobSceneClear() {
       if (typeof menuSync == 'function' && (!G.ents[0] || true)) { try { menuSync() } catch (e) {} }
     }
   }
-  LOB_SC.ents.clear(); LOB_SC.on = 0; LOB_SC.sig = ''; LOB_SC.tagSig = ''; LOB_SC.roster = null; LOB_SC.mine = null; LOB_SC.tags = []; LOB_SC.d = 0; LOB_SC.orb.yaw = 0; LOB_SC.orb.pitch = 0;
+  LOB_SC.ents.clear(); LOB_SC.on = 0; LOB_SC.sig = ''; LOB_SC.roster = null; LOB_SC.mine = null; LOB_SC.d = 0; LOB_SC.orb.yaw = 0; LOB_SC.orb.pitch = 0;
   const lb = $('lobby'); if (lb) lb.classList.remove('lobmore');
-  const box = $('lobTags'); if (box) box.textContent = '';
 }
 function lobScenePlayerEnt(p) {
   return p.me ? (G.ents && G.ents[1]) : LOB_SC.ents.get(p.id);
@@ -234,75 +227,13 @@ function lobLights(LC) {
   LC.push({p: [mp[0] - u[0] * (R + kd * .5), y + 3.4, mp[2] - u[2] * (R + kd * .5)], c: [9.2, 9.4, 9.8], r: R + 12});
 }
 
-/* the labels over their heads: name and rank only (redrawn only when the people change) */
-function lobTagsTick() {
-  if (!lobSceneActive()) { if (LOB_SC.on) lobSceneClear(); else { const b = $('lobTags'); if (b && b.childElementCount) b.textContent = ''; LOB_SC.tags = []; LOB_SC.tagSig = '' } return }
-  const stage = $('lobStage'), box = $('lobTags'), P = LOB_SC.roster; if (!stage || !box || !P || !P.length) return;
-  if (LOB_SC.tagSig != LOB_SC.sig || box.childElementCount != P.length) {
-    LOB_SC.tagSig = LOB_SC.sig; box.textContent = ''; LOB_SC.tags = [];
-    for (const p of P) {
-      const d = el('div', 'ltag' + (p.me ? ' me' : ''));
-      d.append(el('b', 'lnm', cleanName(p.name) || 'Stranger'));
-      d.append(el('span', 'lrk', lobRankName(p.st)));
-      box.append(d); LOB_SC.tags.push(d);
-    }
-  }
-  const r = stage.getBoundingClientRect(); if (r.width < 2 || r.height < 2) { for (const d of LOB_SC.tags) d.style.display = 'none'; return }
-  if (typeof nahPix != 'function' || !CAMV.rt) return;
-  let maxH = 34;
-  for (const d of LOB_SC.tags) { d.style.display = ''; if (!d._tw || !d._th) { d._tw = d.offsetWidth || 100; d._th = d.offsetHeight || 38 } if (d._th > maxH) maxH = d._th }
-  const step = maxH + 3, placed = [];
-  /* a tall narrow phone stage: the labels stand in a neat grid across the top, with the figures below */
-  if (innerWidth < innerHeight && r.width < 460) {
-    const cols = lobTagCols(P.length), cell = r.width / cols;
-    for (let i = 0; i < P.length && i < LOB_SC.tags.length; i++) {
-      const d = LOB_SC.tags[i], row = Math.floor(i / cols), col = i % cols, hw = d._tw / 2;
-      const x = clamp((col + .5) * cell, hw + 2, r.width - hw - 2), y = 4 + row * step + maxH;
-      d.style.display = '';
-      d.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%)';
-    }
-    return;
-  }
-  for (let i = 0; i < P.length; i++) {
-    const p = P[i], d = LOB_SC.tags[i], e = lobScenePlayerEnt(p);
-    if (!d) continue;
-    if (!e || !e.pos) { d.style.display = 'none'; continue }
-    const hp = [e.pos[0], e.pos[1] + sizeOf(e) * 1.96 + .16, e.pos[2]], q = nahPix(hp);
-    if (!q) { d.style.display = 'none'; continue }
-    let x = q[0] - r.left, y = q[1] - r.top;
-    if (x < 12 || x > r.width - 12 || y > r.height + 20) { d.style.display = 'none'; continue }
-    const hw = d._tw / 2, hh = d._th;
-    /* a label never goes up past the top of the stage (a short stage, a tall person at the back) */
-    y = max(y, hh + 2);
-    /* a busy ring of labels: lift one that lands on another until it has a line of its own */
-    const hits = (xx, yy) => placed.some(b => xx - hw < b[2] + 3 && b[0] - 3 < xx + hw && yy - hh < b[3] + 2 && b[1] - 2 < yy);
-    let tries = 0;
-    while (tries++ < 14 && hits(x, y)) y -= 7;
-    if (y - hh < 2 || hits(x, y)) {
-      /* no room above the head (a short wide stage): put the label beside, at the same height, back inside the top */
-      y = hh + 2;
-      let bx = x, found = false;
-      for (let k = 1; k <= 6 && !found; k++) for (const s of [-1, 1]) {
-        const xx = x + s * k * (hw + 10);
-        if (xx - hw < 2 || xx + hw > r.width - 2 || hits(xx, y)) continue;
-        bx = xx; found = true; break;
-      }
-      if (!found) { d.style.display = 'none'; continue }
-      x = bx;
-    }
-    placed.push([x - hw, y - hh, x + hw, y]);
-    d.style.display = '';
-    d.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%)';
-  }
-}
-
 /* the camera walks around the group: drag the people area to see everyone from every side */
 (function lobOrbitBind() {
   const st = $('lobStage'); if (!st || st._orb) return; st._orb = 1;
   let drag = null;
   st.addEventListener('pointerdown', e => {
     if (e.button != null && e.button !== 0) return;
-    if (e.target.closest && e.target.closest('#lobTags,button')) return;
+    if (e.target.closest && e.target.closest('button')) return;
     drag = {id: e.pointerId, x: e.clientX, y: e.clientY, yaw: LOB_SC.orb.yaw, pitch: LOB_SC.orb.pitch};
     st.classList.add('dragging');
     try { st.setPointerCapture(e.pointerId) } catch (err) {}

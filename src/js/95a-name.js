@@ -179,7 +179,7 @@ function namePanelFill(w) {
 }
 function nameUIUpdate() {
   const h = $('nm');
-  if (h) { h.textContent = cleanName(ME.name) || 'Your name'; h.setAttribute('aria-label', 'Your name: ' + (cleanName(ME.name) || 'none') + '. Change name') }
+  if (h) h.textContent = cleanName(ME.name) || 'Your name';
   document.querySelectorAll('.namepane').forEach(namePanelFill);
 }
 /* everyone starts with a random name; the server gives the same kind of name to a new account (and keeps it unique) */

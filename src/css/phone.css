@@ -29,7 +29,7 @@
  /* character screen: categories as a slim rail, the options beside it, the stats on the right */
  .cpanel{--fadeL:calc(83px + var(--sl));width:min(420px,50vw);display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:calc(8px + var(--st)) 0 calc(4px + var(--sb)) var(--sl)}
  .chead{grid-column:1/-1;gap:8px;padding:0 10px 8px 6px;border-bottom:1px solid var(--line)}
- .chead .back{min-height:40px;font-size:var(--fs-l);padding-right:8px}#nm{height:40px;font-size:17px;padding:0 10px}
+ .chead .back{min-height:40px;font-size:var(--fs-l);padding-right:8px}#nm{font-size:17px;padding:0 10px}
  .chead .ic{width:40px;height:40px}.cmenu{right:10px;min-width:220px}
  .ctabs{flex-direction:column;overflow-x:hidden;overflow-y:auto;gap:0;padding:6px 0;border-bottom:0;border-right:1px solid var(--line);touch-action:pan-y}
  .ctabs button{flex:none;min-height:40px;padding:0 8px 0 12px;margin:0;text-align:left;border-bottom:0;border-left:2px solid transparent;font-size:14px}

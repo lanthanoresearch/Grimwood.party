@@ -305,7 +305,6 @@ function closeCust() {
   closeCustNow();
 }
 $('bCust').onclick = () => openCust(); $('bHot').onclick = () => openCust(); $('bCDone').onclick = closeCust;
-$('nm').onclick = () => { MENU.view = 'face'; openNameFlow() };
 
 /* called when the look changes from outside (account login, settings closed) */
 function menuSync() {
@@ -696,7 +695,7 @@ const custOpen = () => G.phase == 'menu' && !$('menu').hidden && MENU.mode == 'c
 function custTab(n) { const T = CTABS.filter(([v]) => tabKeys(v).length).map(t => t[0]), i = T.indexOf(CUST.tab); custGo(T[(i + n + T.length) % T.length]); const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }
 addEventListener('keydown', e => {
   if (!custOpen() || DLG.on || e.defaultPrevented) return;
-  if (e.code == 'Escape') { e.preventDefault(); if (CUST.more) { custMore(false); $('bMore').focus() } else if (document.activeElement == $('nm')) $('nm').blur(); else closeCust() }
+  if (e.code == 'Escape') { e.preventDefault(); if (CUST.more) { custMore(false); $('bMore').focus() } else closeCust() }
   else if (CUST.more && (e.code == 'ArrowDown' || e.code == 'ArrowUp')) {
     /* up and down through the More menu */
     e.preventDefault();

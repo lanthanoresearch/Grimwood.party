@@ -1,7 +1,6 @@
 /* ===== Your name: shown as a name, changed through a checked, confirmed flow (95a-name) ===== */
-/* the character screen header shows the name; pressing it opens the change flow (never a text box in place) */
-#nm.nmbtn{border:1px solid transparent;background:none;color:var(--ink);text-align:left;padding:0 10px;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;height:46px;font:400 20px/1 var(--serif);flex:1}
-#nm.nmbtn:hover,#nm.nmbtn:focus-visible{border-color:rgba(232,105,43,.55);background:rgba(232,105,43,.08)}
+/* the character screen header shows your name as a plain label that does nothing; the Name tab has the Change name button */
+#nm.nmttl{padding:0 10px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);text-align:left;font:400 20px/1.15 var(--serif);flex:1;pointer-events:none;user-select:none}
 /* the Name tab */
 .namepane{display:grid;gap:10px;padding:14px 0;align-items:start}
 .namepane .cfl{color:var(--dim);font-size:15px}

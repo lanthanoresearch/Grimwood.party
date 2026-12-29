@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="7021665a7158">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="743a754ce7cc">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -385,7 +385,7 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  @media(max-width:380px){.std svg{display:none}}
  /* a short phone: closer lines in your stats (all of them, always: lines that come and go would move the panel), a taller
     list, so the three sliders and the person all fit */
- @media(max-height:700px){.cpanel{height:max(46.6dvh,298px);padding-top:4px}.chead{padding-bottom:4px}#nm,.chead .ic{height:40px}.ctabs button{min-height:40px}
+ @media(max-height:700px){.cpanel{height:max(46.6dvh,298px);padding-top:4px}.chead{padding-bottom:4px}.chead .ic{height:40px}.ctabs button{min-height:40px}
   .spanel .sttop{margin-bottom:3px;min-height:20px}.sttabs button{min-height:20px;padding:0 8px;font-size:10.5px}
   .spanel{--rmax:clamp(12.5px,2.35dvh,15px)}:root.tx2 .spanel{--rmax:clamp(13.5px,2.5dvh,16px);--sf:12.6px}
   .st{font-size:min(var(--sf),calc(var(--rh)*.82))}
@@ -519,9 +519,8 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  .qbt{height:calc(5*20px);grid-auto-rows:18px}
  .qb[data-way=end] .qbt{height:calc(5*22px)}.qb[data-way=end] .qbt>span{font-size:var(--fs-s)}.qb[data-way=end] .qbm .sm{min-height:36px}}
 /* ===== Your name: shown as a name, changed through a checked, confirmed flow (95a-name) ===== */
-/* the character screen header shows the name; pressing it opens the change flow (never a text box in place) */
-#nm.nmbtn{border:1px solid transparent;background:none;color:var(--ink);text-align:left;padding:0 10px;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;height:46px;font:400 20px/1 var(--serif);flex:1}
-#nm.nmbtn:hover,#nm.nmbtn:focus-visible{border-color:rgba(232,105,43,.55);background:rgba(232,105,43,.08)}
+/* the character screen header shows your name as a plain label that does nothing; the Name tab has the Change name button */
+#nm.nmttl{padding:0 10px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);text-align:left;font:400 20px/1.15 var(--serif);flex:1;pointer-events:none;user-select:none}
 /* the Name tab */
 .namepane{display:grid;gap:10px;padding:14px 0;align-items:start}
 .namepane .cfl{color:var(--dim);font-size:15px}
@@ -601,7 +600,7 @@ div.solo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}div.solo .sm{mi
  /* character screen: categories as a slim rail, the options beside it, the stats on the right */
  .cpanel{--fadeL:calc(83px + var(--sl));width:min(420px,50vw);display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:calc(8px + var(--st)) 0 calc(4px + var(--sb)) var(--sl)}
  .chead{grid-column:1/-1;gap:8px;padding:0 10px 8px 6px;border-bottom:1px solid var(--line)}
- .chead .back{min-height:40px;font-size:var(--fs-l);padding-right:8px}#nm{height:40px;font-size:17px;padding:0 10px}
+ .chead .back{min-height:40px;font-size:var(--fs-l);padding-right:8px}#nm{font-size:17px;padding:0 10px}
  .chead .ic{width:40px;height:40px}.cmenu{right:10px;min-width:220px}
  .ctabs{flex-direction:column;overflow-x:hidden;overflow-y:auto;gap:0;padding:6px 0;border-bottom:0;border-right:1px solid var(--line);touch-action:pan-y}
  .ctabs button{flex:none;min-height:40px;padding:0 8px 0 12px;margin:0;text-align:left;border-bottom:0;border-left:2px solid transparent;font-size:14px}
@@ -1640,18 +1639,12 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 /* ===== The open lobby: a people area in the woods, and the read-only settings view =====
    The card becomes the frame of the whole screen: the people list sits in a dark column on the left,
    the rest is the clearing where everyone in the lobby stands together in their loadouts (rendered by
-   the menu scene behind the lobby, 94j-lobby-scene). Labels over their heads show name and rank; the outfits
-   themselves show each loadout.
+   the menu scene behind the lobby, 94j-lobby-scene). Nothing floats over the figures: the outfits themselves show
+   each loadout, and the people list shows names and ranks.
    The settings overview opens as a read-only sheet; Advanced settings opens a second read-only sheet
    with a Back button. Nothing there changes a setting: that is done only in the settings area. */
 
 #lobStage{display:none}
-#lobTags .ltag{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:1px;max-width:min(178px,42vw);padding:4px 8px 5px;border-radius:8px;
- background:linear-gradient(180deg,rgba(12,15,13,.9),rgba(8,10,9,.92));border:1px solid rgba(236,229,214,.18);box-shadow:0 4px 14px rgba(0,0,0,.6);
- text-align:center;pointer-events:none;white-space:nowrap;will-change:transform}
-#lobTags .ltag.me{border-color:rgba(232,105,43,.7);box-shadow:0 4px 16px rgba(0,0,0,.62),inset 0 0 0 1px rgba(232,105,43,.28)}
-#lobTags .lnm{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 13px/1.15 var(--sans);color:var(--ink)}
-#lobTags .lrk{font:700 9.5px/1.1 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--em2)}
 
 #plist .prk{flex:none;padding:2px 6px;border-radius:999px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.1);
  font:700 9.5px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--em2);white-space:nowrap}
@@ -1671,8 +1664,6 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 #lobby.inlobby #pbox{flex:1 1 auto;min-height:70px;overflow-y:auto;overflow-x:hidden;padding-right:8px;margin-right:-8px;scrollbar-width:thin}
 #lobby.inlobby #lobStage{display:block;grid-column:2;min-width:0;min-height:0;position:relative;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #lobby.inlobby #lobStage.dragging{cursor:grabbing}
-#lobby.inlobby #lobStage #lobTags{pointer-events:none}
-#lobby.inlobby #lobStage #lobTags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #lobby.inlobby #lnote{display:none}
 #lobby.inlobby #sideBt{margin-top:auto}
 #lobby.inlobby #pcount{margin-bottom:4px}
@@ -1696,29 +1687,9 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  #lobby.inlobby .lside{padding:7px 7px 8px;gap:6px}
  #lobby.inlobby #pbox{min-height:44px}
  #lobby.inlobby #bGo{min-height:44px;font-size:20px}
- #lobTags .ltag{max-width:118px;gap:0;padding:2px 5px 3px}
- #lobTags .lnm{font-size:11px}
- #lobTags .lrk{font-size:8px}
- #lobby.inlobby.lobmore #lobTags .ltag{max-width:68px;padding:1px 3px 2px}
- #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
- #lobby.inlobby.lobmore #lobTags .lrk{font-size:6.5px;letter-spacing:.04em}
 }
 @media (max-width:620px) and (min-height:501px){
- #lobTags .ltag{max-width:108px;padding:2px 5px 3px;border-radius:7px}
- #lobTags .lnm{font-size:11px}
- #lobTags .lrk{font-size:8px}
  #lobby.inlobby.lobmore .lcols{grid-template-rows:minmax(190px,40dvh) minmax(0,1fr);background:linear-gradient(180deg,rgba(4,6,5,0) calc(max(190px,40dvh) + 1px),rgba(8,10,9,.92) calc(max(190px,40dvh) + 7px))}
- #lobby.inlobby.lobmore #lobTags .ltag{max-width:78px;padding:2px 3px 2px;border-radius:6px}
- #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
- #lobby.inlobby.lobmore #lobTags .lrk{font-size:7px;letter-spacing:.05em}
-}
-@media (max-width:400px) and (min-height:501px){
- #lobTags .ltag{max-width:82px;padding:2px 4px 3px}
- #lobTags .lnm{font-size:10px}
- #lobTags .lrk{font-size:7.5px;letter-spacing:.08em}
- #lobby.inlobby.lobmore #lobTags .ltag{max-width:76px}
- #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
- #lobby.inlobby.lobmore #lobTags .lrk{font-size:7px}
 }
 
 /* ---------- settings overview: read-only, with a button to the read-only advanced sheet ---------- */
@@ -3397,7 +3368,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
 #cust .chead .back{flex:none;width:38px;height:38px;min-height:38px;padding:0;gap:0;justify-content:center;border-radius:11px}
 #cust .chead .back span{display:none}
 #cust .chead .back svg{width:22px;height:22px}
-#cust #nm.nmbtn{flex:1 1 30px;height:38px;padding:0 6px;font:400 18px/1 var(--serif);border-radius:10px}
+#cust #nm.nmttl{flex:1 1 30px;padding:0 6px;font:400 18px/1.15 var(--serif)}
 #cust .chead .save{flex:none;min-height:36px;padding:0 11px;font-size:13px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
 #cust .chead .save.on{background:var(--em);border-color:var(--em);color:#160802;font-weight:600;box-shadow:0 4px 16px rgba(232,105,43,.3)}
 #cust .chead .save.on:hover{background:var(--em2);border-color:var(--em2)}
@@ -3472,7 +3443,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
  #cust .cpanel{left:0;top:0;bottom:0;width:var(--pw);padding-left:var(--sl);grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);border-radius:0 16px 16px 0;border-left:0;--fadeL:calc(var(--rail) + var(--sl))}
  #cust .chead{min-height:46px;padding:5px 6px 5px 8px;gap:5px}
  #cust .chead .back{width:36px;height:36px;min-height:36px}
- #cust #nm.nmbtn{height:36px;font-size:16px;padding:0 5px}
+ #cust #nm.nmttl{font-size:16px;padding:0 5px}
  #cust .chead .save{min-height:36px;padding:0 9px;font-size:12.5px}
  #cust .chead .ic{width:36px;height:36px}
  #cust .ctabs{width:96px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:0;align-content:start;padding:0 0 2px;border-right:1px solid var(--line);border-bottom:0;background:rgba(0,0,0,.2);overflow:hidden auto}
@@ -3515,7 +3486,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
  #cust .cpanel{--cp:clamp(330px,48dvh,430px);left:0;right:0;top:auto;bottom:0;width:auto;height:calc(var(--cp) + var(--sb));box-sizing:border-box;padding:0 var(--sr) var(--sb) var(--sl);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);border-radius:20px 20px 0 0;border:0;border-top:1px solid rgba(236,229,214,.13);background:linear-gradient(180deg,rgba(19,21,18,.96),rgba(8,10,9,.97));box-shadow:0 -10px 50px rgba(0,0,0,.55);--fadeL:0px;overflow:hidden;animation:slideU .4s var(--ease) both}
  #cust .chead{min-height:50px;padding:6px 7px 6px 7px;gap:5px}
  #cust .chead .back{width:38px;height:38px;min-height:38px}
- #cust #nm.nmbtn{height:38px;font:400 17px/1 var(--serif);padding:0 4px;flex:1 1 24px}
+ #cust #nm.nmttl{font:400 17px/1.15 var(--serif);padding:0 4px;flex:1 1 24px}
  #cust .chead .save{min-height:38px;padding:0 9px;font-size:12.5px;border-radius:10px}
  #cust .chead .ic{width:38px;height:38px}
  #cust .cmenu{right:8px;min-width:232px}
@@ -3659,7 +3630,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
   <div class="cpanel">
    <header class="chead">
     <button class="back" id="bCDone" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button>
-    <button type="button" id="nm" class="nmbtn" aria-label="Your name" title="Change your name">Your name</button>
+    <div id="nm" class="nmttl">Your name</div>
     <button class="ic" id="bMore" aria-label="More: undo, randomize, reset, quick build" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3.2"/></svg></button>
     <div class="cmenu" id="cMore" role="menu" hidden>
      <button role="menuitem" id="bUndo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span>Undo</span></button>
@@ -3805,7 +3776,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
    <button class="sm ico advb" id="bPre" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 4v5h6V4M9 20v-6h6v6"/></svg><span>Saved setups</span><small id="preSum"></small></button>
   </div>
   <!-- the open lobby's people area: the figures stand in the woods behind this card, the labels sit over their heads -->
-  <div id="lobStage" hidden aria-hidden="true"><div id="lobTags"></div></div>
+  <div id="lobStage" hidden aria-hidden="true"></div>
  </div>
 </div></section>
 
@@ -33226,7 +33197,7 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
  if(me&&!me.mon&&me.aim&&S.shake>0&&!G.winner&&!(window.__T&&window.__NOPOST)){const s=scaredOf(me)*.0055*S.shake*(CAMV.ai||0);if(s>1e-4)D=norm(add(D,[(sin(T0*23)+.6*sin(T0*37+1))*s,(sin(T0*29+2)+.6*sin(T0*41))*s*.8,(sin(T0*19+4)+.6*sin(T0*31+2))*s]))}
  if(SEA.n)D=coldSway(D,me);/* 55e */
  if(FX.shake>.3&&!(FX.rb>T0)){FX.rb=T0+.2;rumble(min(1,FX.shake),200)}if(FX.shake>0){const s=FX.shake*.09*S.shake;D=norm(add(D,[sin(T0*47)*s,sin(T0*53+1)*s,sin(T0*41+2)*s]));roll+=sin(T0*39)*s*.5}
- CAMV.pos=cam;CAMV.D=D;post.fade=fade;const asp=canvas.clientWidth/max(1,canvas.clientHeight);let hx=fov*asp,hy=fov;if(asp<1){hy=fov*1.18;hx=hy*asp}const R0=norm(cross(D,[0,1,0])),U0=cross(R0,D);up=add(mul(U0,cos(roll)),mul(R0,sin(roll)));const right=norm(cross(D,up));CAMV.hx=hx;CAMV.hy=hy;CAMV.up=up;CAMV.rt=right;fenced('tag look',tagLookTick);/* 52t */fenced('names',namesHud);/* 52u */fenced('lobby tags',()=>{if(typeof lobTagsTick=='function')lobTagsTick()});/* 94j */fenced('at a person',atHud);/* 52v */
+ CAMV.pos=cam;CAMV.D=D;post.fade=fade;const asp=canvas.clientWidth/max(1,canvas.clientHeight);let hx=fov*asp,hy=fov;if(asp<1){hy=fov*1.18;hx=hy*asp}const R0=norm(cross(D,[0,1,0])),U0=cross(R0,D);up=add(mul(U0,cos(roll)),mul(R0,sin(roll)));const right=norm(cross(D,up));CAMV.hx=hx;CAMV.hy=hy;CAMV.up=up;CAMV.rt=right;fenced('tag look',tagLookTick);/* 52t */fenced('names',namesHud);/* 52u */fenced('at a person',atHud);/* 52v */
  /* lights, flames, props */const props=[],parts=[],LC=[];const fpos=foc&&foc.pos||cam;
  const flame=(p,s,i,fu=1)=>{const f=flick(i)*fu,d=dist(p,cam);if(d<150){/* a flame right by your eyes (your own torch, looking down) is drawn a little smaller and softer so it never fills the view */const nf=.62+.38*smooth(.35,1.4,d);/* the flame stands on its wick along the view's own up: a billboard lifted along world up drifts off a torch seen close and from above */const U=CAMV.up||[0,1,0],wg=d<60&&!wxUnder(p)?wxGust(p[0],p[2]):0/* the wind leans it over and carries its smoke (31b) */,lw=min(.45,wg*.2),uo=k=>add(p,[(U[0]+WX.wd[0]*lw)*s*k,U[1]*s*k,(U[2]+WX.wd[1]*lw)*s*k]);parts.push({p:uo(.80),s:s*.82*nf,r:1.75,a:0,t:1,c:[1,1,1,min(1,fu*1.2)*nf],sd:frac(i*.37)});parts.push({p:add(uo(.66),[s*.06,0,s*.05]),s:s*.66*nf,r:1.6,a:0,t:1,c:[1,1,1,min(1,fu)*.8*nf],sd:frac(i*.37+.43)});/* the glow round a flame shrinks right in front of the eyes: your own torch never becomes a blob over the view */const nk=(.3+.7*smooth(.5,1.8,d))*1.4/max(1.4,WX.adapt||1)/* nor a pale disc round it for eyes open to the dark */;parts.push({p:uo(.4),s:s*(2.4+d*.05)*nk,t:0,c:[.55*f*nk,.20*f*nk,.05*f*nk,.5]});if(random()<dt*7&&d<30)part({p:add(p,[(random()-.5)*s*.5,s*.5,(random()-.5)*s*.5]),v:[(random()-.5)*.5+WX.wd[0]*wg*1.6,.7+random()*1.2,(random()-.5)*.5+WX.wd[1]*wg*1.6],g:-.3,life:.6+random()*1.3,s:.006+random()*.008,t:2,c:[8,2.6,.5,1]});if(random()<dt*2.2&&d<25)part({p:add(p,[0,s*1.5,0]),v:[.05+WX.wd[0]*wg*1.1,.7,.03+WX.wd[1]*wg*1.1],life:2.2,s:s*.5,gr:.28,t:3,c:[.012,.011,.011,.22]})}};
  const torchL=(p,i,fuel,s=1)=>{const wr=wxAt().r,wk=wr>.1&&!wxUnder(p)?(1-.3*wr*(.6+.4*sin(T0*7.7+i)*sin(T0*3.1)))*(1-.32*wxAt().s*smooth(.8,2.2,wxGust(p[0],p[2]))*(.75+.25*sin(T0*13+i))):1/* rain beats the flame down: it spits and burns low; a storm's gusts nearly take it */;if(wk<1&&random()<dt*.5*wr)sfx('hiss',p,.22);const fu=(smooth(0,45,fuel)*.62+.38)*wk,f=flick(i)*fu*s;LC.push({p:add(p,[sin(T0*9+i)*.02,s<.5?.03:.12,cos(T0*11+i)*.02]),c:[19*f,9.2*f,3.3*f],r:29,i,tor:1});flame(p,.21*s,i,fu)};
@@ -38394,7 +38365,6 @@ function closeCust() {
   closeCustNow();
 }
 $('bCust').onclick = () => openCust(); $('bHot').onclick = () => openCust(); $('bCDone').onclick = closeCust;
-$('nm').onclick = () => { MENU.view = 'face'; openNameFlow() };
 
 /* called when the look changes from outside (account login, settings closed) */
 function menuSync() {
@@ -38785,7 +38755,7 @@ const custOpen = () => G.phase == 'menu' && !$('menu').hidden && MENU.mode == 'c
 function custTab(n) { const T = CTABS.filter(([v]) => tabKeys(v).length).map(t => t[0]), i = T.indexOf(CUST.tab); custGo(T[(i + n + T.length) % T.length]); const b = $('ctabs').querySelector('[aria-selected=true]'); b && b.focus() }
 addEventListener('keydown', e => {
   if (!custOpen() || DLG.on || e.defaultPrevented) return;
-  if (e.code == 'Escape') { e.preventDefault(); if (CUST.more) { custMore(false); $('bMore').focus() } else if (document.activeElement == $('nm')) $('nm').blur(); else closeCust() }
+  if (e.code == 'Escape') { e.preventDefault(); if (CUST.more) { custMore(false); $('bMore').focus() } else closeCust() }
   else if (CUST.more && (e.code == 'ArrowDown' || e.code == 'ArrowUp')) {
     /* up and down through the More menu */
     e.preventDefault();
@@ -42024,8 +41994,8 @@ addEventListener('keydown', e => {
    Ranks (a simple name from the nights a player has played, survived and won as the monster), and the open lobby as a
    place: everyone in it stands in a ring in the lamp's clearing in the woods, in the loadout they picked, facing out.
    The camera frames the group and pulls back as more people come; the camera walks around the ring, the people stay still.
-   Each player has a tag over their head with their name and rank only: each loadout is seen on the figure itself.
-   The people list on the left carries the same rank. Your own loadout is picked in the loadout sheet (bLobLoad).
+   Nothing floats over the figures: each loadout is seen on the figure itself, and the people list on the left carries
+   names and ranks. Your own loadout is picked in the loadout sheet (bLobLoad).
    The scene only lives while the lobby is open: the menu's own person and monster are kept as they are and restored
    when it closes. */
 
@@ -42060,7 +42030,7 @@ function lobRank(st) {
 }
 const lobRankName = st => lobRank(st).name;
 
-const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), mine: null, seq: 0, tagSig: '', tags: [], d: 0, cols: 1, rows: 1, stageKey: '', orb: {yaw: 0, pitch: 0}};
+const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), mine: null, seq: 0, d: 0, cols: 1, rows: 1, stageKey: '', orb: {yaw: 0, pitch: 0}};
 const LOB_FRONT = 3.3, LOB_RINGZ = LOB_FRONT - 1.0;
 
 function lobSceneActive() {
@@ -42091,12 +42061,6 @@ function lobSlot(i, n) {
 function lobRingYaw(q) {
   const c = menuAt(0, LOB_RINGZ);
   return atan2(q[0] - c[0], q[2] - c[2]);
-}
-/* on a tall narrow phone the labels stack in a small grid across the top of the stage */
-function lobTagCols(n) {
-  if (n <= 3) return Math.max(1, n);
-  if (n == 4) return 2;
-  return 3;
 }
 /* who is in the lobby now, matched to the figures in the scene */
 function lobSceneSync() {
@@ -42165,9 +42129,8 @@ function lobSceneClear() {
       if (typeof menuSync == 'function' && (!G.ents[0] || true)) { try { menuSync() } catch (e) {} }
     }
   }
-  LOB_SC.ents.clear(); LOB_SC.on = 0; LOB_SC.sig = ''; LOB_SC.tagSig = ''; LOB_SC.roster = null; LOB_SC.mine = null; LOB_SC.tags = []; LOB_SC.d = 0; LOB_SC.orb.yaw = 0; LOB_SC.orb.pitch = 0;
+  LOB_SC.ents.clear(); LOB_SC.on = 0; LOB_SC.sig = ''; LOB_SC.roster = null; LOB_SC.mine = null; LOB_SC.d = 0; LOB_SC.orb.yaw = 0; LOB_SC.orb.pitch = 0;
   const lb = $('lobby'); if (lb) lb.classList.remove('lobmore');
-  const box = $('lobTags'); if (box) box.textContent = '';
 }
 function lobScenePlayerEnt(p) {
   return p.me ? (G.ents && G.ents[1]) : LOB_SC.ents.get(p.id);
@@ -42256,75 +42219,13 @@ function lobLights(LC) {
   LC.push({p: [mp[0] - u[0] * (R + kd * .5), y + 3.4, mp[2] - u[2] * (R + kd * .5)], c: [9.2, 9.4, 9.8], r: R + 12});
 }
 
-/* the labels over their heads: name and rank only (redrawn only when the people change) */
-function lobTagsTick() {
-  if (!lobSceneActive()) { if (LOB_SC.on) lobSceneClear(); else { const b = $('lobTags'); if (b && b.childElementCount) b.textContent = ''; LOB_SC.tags = []; LOB_SC.tagSig = '' } return }
-  const stage = $('lobStage'), box = $('lobTags'), P = LOB_SC.roster; if (!stage || !box || !P || !P.length) return;
-  if (LOB_SC.tagSig != LOB_SC.sig || box.childElementCount != P.length) {
-    LOB_SC.tagSig = LOB_SC.sig; box.textContent = ''; LOB_SC.tags = [];
-    for (const p of P) {
-      const d = el('div', 'ltag' + (p.me ? ' me' : ''));
-      d.append(el('b', 'lnm', cleanName(p.name) || 'Stranger'));
-      d.append(el('span', 'lrk', lobRankName(p.st)));
-      box.append(d); LOB_SC.tags.push(d);
-    }
-  }
-  const r = stage.getBoundingClientRect(); if (r.width < 2 || r.height < 2) { for (const d of LOB_SC.tags) d.style.display = 'none'; return }
-  if (typeof nahPix != 'function' || !CAMV.rt) return;
-  let maxH = 34;
-  for (const d of LOB_SC.tags) { d.style.display = ''; if (!d._tw || !d._th) { d._tw = d.offsetWidth || 100; d._th = d.offsetHeight || 38 } if (d._th > maxH) maxH = d._th }
-  const step = maxH + 3, placed = [];
-  /* a tall narrow phone stage: the labels stand in a neat grid across the top, with the figures below */
-  if (innerWidth < innerHeight && r.width < 460) {
-    const cols = lobTagCols(P.length), cell = r.width / cols;
-    for (let i = 0; i < P.length && i < LOB_SC.tags.length; i++) {
-      const d = LOB_SC.tags[i], row = Math.floor(i / cols), col = i % cols, hw = d._tw / 2;
-      const x = clamp((col + .5) * cell, hw + 2, r.width - hw - 2), y = 4 + row * step + maxH;
-      d.style.display = '';
-      d.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%)';
-    }
-    return;
-  }
-  for (let i = 0; i < P.length; i++) {
-    const p = P[i], d = LOB_SC.tags[i], e = lobScenePlayerEnt(p);
-    if (!d) continue;
-    if (!e || !e.pos) { d.style.display = 'none'; continue }
-    const hp = [e.pos[0], e.pos[1] + sizeOf(e) * 1.96 + .16, e.pos[2]], q = nahPix(hp);
-    if (!q) { d.style.display = 'none'; continue }
-    let x = q[0] - r.left, y = q[1] - r.top;
-    if (x < 12 || x > r.width - 12 || y > r.height + 20) { d.style.display = 'none'; continue }
-    const hw = d._tw / 2, hh = d._th;
-    /* a label never goes up past the top of the stage (a short stage, a tall person at the back) */
-    y = max(y, hh + 2);
-    /* a busy ring of labels: lift one that lands on another until it has a line of its own */
-    const hits = (xx, yy) => placed.some(b => xx - hw < b[2] + 3 && b[0] - 3 < xx + hw && yy - hh < b[3] + 2 && b[1] - 2 < yy);
-    let tries = 0;
-    while (tries++ < 14 && hits(x, y)) y -= 7;
-    if (y - hh < 2 || hits(x, y)) {
-      /* no room above the head (a short wide stage): put the label beside, at the same height, back inside the top */
-      y = hh + 2;
-      let bx = x, found = false;
-      for (let k = 1; k <= 6 && !found; k++) for (const s of [-1, 1]) {
-        const xx = x + s * k * (hw + 10);
-        if (xx - hw < 2 || xx + hw > r.width - 2 || hits(xx, y)) continue;
-        bx = xx; found = true; break;
-      }
-      if (!found) { d.style.display = 'none'; continue }
-      x = bx;
-    }
-    placed.push([x - hw, y - hh, x + hw, y]);
-    d.style.display = '';
-    d.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%)';
-  }
-}
-
 /* the camera walks around the group: drag the people area to see everyone from every side */
 (function lobOrbitBind() {
   const st = $('lobStage'); if (!st || st._orb) return; st._orb = 1;
   let drag = null;
   st.addEventListener('pointerdown', e => {
     if (e.button != null && e.button !== 0) return;
-    if (e.target.closest && e.target.closest('#lobTags,button')) return;
+    if (e.target.closest && e.target.closest('button')) return;
     drag = {id: e.pointerId, x: e.clientX, y: e.clientY, yaw: LOB_SC.orb.yaw, pitch: LOB_SC.orb.pitch};
     st.classList.add('dragging');
     try { st.setPointerCapture(e.pointerId) } catch (err) {}
@@ -43377,7 +43278,7 @@ function namePanelFill(w) {
 }
 function nameUIUpdate() {
   const h = $('nm');
-  if (h) { h.textContent = cleanName(ME.name) || 'Your name'; h.setAttribute('aria-label', 'Your name: ' + (cleanName(ME.name) || 'none') + '. Change name') }
+  if (h) h.textContent = cleanName(ME.name) || 'Your name';
   document.querySelectorAll('.namepane').forEach(namePanelFill);
 }
 /* everyone starts with a random name; the server gives the same kind of name to a new account (and keeps it unique) */

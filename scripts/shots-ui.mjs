@@ -30,7 +30,7 @@ const SCREENS = [
   ['cust-held', `openCust('held')`, 6],
   ['cust-more', `openCust('body');custMore(true)`, 4],
   ['cust-confirm', `openCust('body');custAsk('rand')`, 4],
-  ['name', `openCust('body');$('nm').focus()`, 4],
+  ['name', `openCust('name');$('cbody').querySelector('.nmchange').focus()`, 4],
   ['play', `Net.kind='online';Net.who={n:5,g:1,open:2};openPlay()`, 2],
   ['play-off', `Net.kind='off';openPlay()`, 2],
   ['join', `Net.kind='online';openPlay();playView('join');$('codeIn').value='ABCD';joinMsg('Found it. Tap Join.','good',{name:'Late night run',host:'Mara',n:3,max:6,mon:1,len:20})`, 2],
