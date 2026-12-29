@@ -3,8 +3,11 @@
    (taken names are refused, also on the server), the rule and how many changes are left are shown. OK asks a plain
    "Are you sure?" with a Yes, and only then does the name change. The server keeps the same rule and the
    one-account-one-name rule, so another tab or a modified page cannot get around it. */
-const RAM_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss'],
-  RAM_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge'];
+/* a large pool: every first word is at most 6 letters and every second at most 7, so every pair fits NAME_MAX (14) */
+const RAM_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss',
+    'Ash', 'Birch', 'Dusk', 'Dawn', 'Rain', 'Snow', 'Gale', 'Hazel', 'Maple', 'Alder', 'Rowan', 'Aspen', 'Larch', 'Holly', 'Brave', 'Keen', 'Sly', 'Wry', 'True', 'Kind', 'Fierce', 'Gentle', 'Silent', 'Humble', 'Jolly', 'Merry', 'Noble', 'Rapid', 'Sharp', 'Sleek', 'Steady', 'Weary', 'Wise', 'Young', 'Old', 'Grim', 'Glad', 'Umber', 'Ochre', 'Sable', 'Russet', 'Tawny', 'Ashen', 'Cinder', 'Copper', 'Timber', 'River', 'Meadow', 'Valley', 'Forest', 'Willow', 'Autumn', 'Winter', 'Summer', 'Spring'],
+  RAM_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge',
+    'Bear', 'Wolf', 'Boar', 'Deer', 'Elk', 'Moose', 'Marten', 'Weasel', 'Beaver', 'Rabbit', 'Falcon', 'Sparrow', 'Swallow', 'Thrush', 'Magpie', 'Raven', 'Lark', 'Diver', 'Pigeon', 'Panther', 'Cougar', 'Coyote', 'Jackal', 'Bison', 'Ibex', 'Goat', 'Lamb', 'Seal', 'Pike', 'Trout', 'Perch', 'Salmon', 'Beetle', 'Cricket', 'Spider', 'Mantis', 'Hornet', 'Wasp', 'Newt', 'Frog', 'Snake', 'Adder', 'Viper', 'Turtle', 'Ferret', 'Mink', 'Shrew', 'Crane', 'Snipe', 'Plover', 'Curlew', 'Osprey', 'Puffin', 'Dipper', 'Wagtail'];
 function randNameLocal() {
   /* its own random source: never take values from the game's seeded Math.random stream */
   const seed = (Date.now() ^ Math.floor((typeof performance == 'object' ? performance.now() : 0) * 1000) ^ ((randNameLocal.n = (randNameLocal.n || 0) + 1) * 2654435761)) >>> 0;
@@ -12,6 +15,14 @@ function randNameLocal() {
   const nxt = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 };
   const pick = a => a[Math.floor(nxt() * a.length)];
   return (pick(RAM_A) + ' ' + pick(RAM_B)).slice(0, NAME_MAX);
+}
+/* base with a number on the end, cut to fit the name limit without ever cutting the number off */
+function randNameWithNumber(base, n, max = NAME_MAX) {
+  const sfx = ' ' + n;
+  if (base.length + sfx.length <= max) return base + sfx;
+  let b = base.slice(0, Math.max(1, max - sfx.length)).replace(/\s+\S*$/, '').trim();
+  if (!b) b = base.slice(0, Math.max(1, max - sfx.length)).trim();
+  return (b + sfx).slice(0, max).trim();
 }
 const nmDay = () => new Date().toISOString().slice(0, 10);
 function nmState(s) {
@@ -24,8 +35,8 @@ function nmState(s) {
 function nameState() { ME.nm = nmState(ME.nm); return ME.nm }
 function nameSaveState(s) { if (s && typeof s == 'object') { ME.nm = nmState(s); store.set('nm', ME.nm) } }
 function nameRuleText(s) {
-  if (s.first) return s.left > 0 ? 'First day: you can change your name twice today. ' + s.left + (s.left == 1 ? ' change' : ' changes') + ' left today.' : 'You have used both name changes for today. You can change it again tomorrow.';
-  return s.left > 0 ? 'You can change your name once a day. 1 change left today.' : 'You have used your name change for today. You can change it again tomorrow.';
+  if (s.left > 0) return s.left + (s.left == 1 ? ' name change' : ' name changes') + ' left today.';
+  return s.first ? 'You have used both name changes for today. You can change it again tomorrow.' : 'You have used your name change for today. You can change it again tomorrow.';
 }
 function nameAfterChange() {
   nameUIUpdate();
@@ -45,15 +56,15 @@ function nameCheckLocal(raw) {
   const w = NAMEUI.watch; if (!w) return;
   const s = nameState(), cur = limitText(ME.name, NAME_MAX);
   let ok = false, cls = 'bad', msg = '';
-  if (raw.toLowerCase() == cur.toLowerCase()) msg = 'That is already your name.';
-  else if (s.left <= 0) msg = 'That name is available, but ' + (s.first ? 'you have used both changes for today.' : 'you have used your change for today.') + ' Try again tomorrow.';
-  else { ok = true; cls = 'good'; msg = 'That name is available. ' + s.left + (s.left == 1 ? ' change' : ' changes') + ' left today.' }
+  if (raw.toLowerCase() == cur.toLowerCase()) { msg = 'That name is taken by you.'; cls = '' }
+  else if (s.left <= 0) msg = 'That name is available, but you have no name changes left today.';
+  else { ok = true; cls = 'good'; msg = 'That name is available.' }
   w.checked = raw; w.ok = ok; w.setStat(msg, cls);
 }
 function nameRunCheck() {
   const w = NAMEUI.watch; if (!w || !w.inp.isConnected) return;
   const raw = limitText(w.inp.value, NAME_MAX);
-  if (!raw) { w.checked = ''; w.ok = false; w.setStat('Type a name first.', 'bad'); return }
+  if (!raw) { w.checked = ''; w.ok = false; w.setStat('Please enter a name.', 'bad'); return }
   if (raw == w.checked) return;
   clearTimeout(w.timer);
   if (typeof Net == 'object' && Net.kind == 'online' && ACCT.ready && ME.tok) {
@@ -66,19 +77,20 @@ function nameCheckReply(m) {
   if (m.state) nameSaveState(m.state);
   w.checked = limitText(w.inp.value, NAME_MAX); w.ok = !!(m.ok && m.avail && m.can);
   let msg = m.msg || m.err || '', cls = w.ok ? 'good' : 'bad';
-  if (w.ok && m.state) msg = 'That name is available. ' + m.state.left + (m.state.left == 1 ? ' change' : ' changes') + ' left today.';
+  const cur = limitText(ME.name, NAME_MAX);
+  if (w.checked.toLowerCase() == cur.toLowerCase()) { msg = 'That name is taken by you.'; cls = '' }
+  else if (w.ok) msg = 'That name is available.';
+  else if (m.code == 'limit' || (m.avail && !m.can)) msg = 'That name is available, but you have no name changes left today.';
+  else if (m.code == 'taken' || (m.ok && !m.avail)) msg = 'That name is taken.';
   w.setStat(msg, cls);
-  const rule = document.querySelector('.nmflow .nmrule'); if (rule) rule.textContent = nameRuleText(nameState());
 }
 function nameTryNext() {
   const w = NAMEUI.watch; if (!w || NAMEUI.pending) return false;
   const raw = limitText(w.inp.value, NAME_MAX);
-  if (!raw) { w.setStat('Type a name first.', 'bad'); w.inp.focus(); return false }
+  if (!raw) { w.setStat('Please enter a name.', 'bad'); w.inp.focus(); return false }
+  if (raw.toLowerCase() == limitText(ME.name, NAME_MAX).toLowerCase()) { w.checked = raw; w.ok = false; w.setStat('That name is taken by you.', ''); return false }
   if (w.checked != raw || !w.ok) { if (w.checked != raw) nameRunCheck(); return false }
-  const s = nameState();
-  const text = 'Change your name to “' + raw + '”? ' +
-    (s.first ? (s.left > 1 ? 'This is your first day, so you get two changes today. You have ' + s.left + ' left.' : 'You have 1 name change left today.') : 'You can change your name once a day.') +
-    ' If you say yes, you cannot change it again until tomorrow.';
+  const text = 'Change your name to “' + raw + '”?';
   dlgOpen({title: 'Change your name?', text, cls: 'ask', focus: 0,
     buttons: [['Cancel', 'txt'], ['Yes, change it', 'big', () => { nameSubmit(raw); return true }]]});
   return false;
@@ -128,25 +140,28 @@ function openNameFlow(msg) {
   NAMEUI.msg = msg || '';
   const s = nameState();
   const box = el('div', 'nmflow');
-  const inp = el('input', 'nminp'); inp.type = 'text'; inp.id = 'nameIn'; inp.maxLength = NAME_MAX; inp.value = ''; inp.placeholder = 'Type a new name'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.dataset.k = 'nmi'; inp.setAttribute('aria-label', 'New name');
+  const cur = limitText(ME.name, NAME_MAX);
+  const inp = el('input', 'nminp'); inp.type = 'text'; inp.id = 'nameIn'; inp.maxLength = NAME_MAX; inp.value = cur; inp.placeholder = 'Your name'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.dataset.k = 'nmi'; inp.setAttribute('aria-label', 'Your name');
   const stat = el('p', 'nmstat'); stat.dataset.k = 'nmstat'; stat.setAttribute('role', 'status'); stat.setAttribute('aria-live', 'polite');
-  const rule = el('p', 'nmrule', nameRuleText(s));
-  const note = el('p', 'nmnote2', 'Names are unique. Case, accents and spacing do not make a different name.');
-  box.append(inp, stat, rule, note);
+  box.append(inp, stat);
   const setStat = (txt, cls) => { stat.textContent = txt || ''; stat.className = 'nmstat' + (cls ? ' ' + cls : '') };
-  if (NAMEUI.msg) setStat(NAMEUI.msg, 'bad');
-  else setStat(s.left > 0 ? 'Type a new name. It is checked as you type.' : 'You have no name changes left today.', s.left > 0 ? '' : 'bad');
-  const w = {inp, stat, setStat, seq: 0, timer: 0, checked: '', ok: false};
+  const w = {inp, stat, setStat, seq: 0, timer: 0, checked: cur, ok: false};
   NAMEUI.watch = w;
+  if (NAMEUI.msg) setStat(NAMEUI.msg, 'bad');
+  else if (s.left <= 0) setStat('You have no name changes left today. Your name is taken by you.', 'bad');
+  else setStat('That name is taken by you.', '');
   inp.oninput = () => {
     if (Array.from(inp.value).length > NAME_MAX) inp.value = Array.from(inp.value).slice(0, NAME_MAX).join('');
     w.checked = ''; w.ok = false; clearTimeout(w.timer);
+    const raw = limitText(inp.value, NAME_MAX);
+    if (raw.toLowerCase() == cur.toLowerCase()) { w.checked = raw; setStat('That name is taken by you.', ''); return }
     setStat('Checking...', ''); w.timer = setTimeout(nameRunCheck, 240);
   };
   inp.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); nameTryNext() } };
-  const shown = dlgOpen({title: 'Change your name', text: 'Type your new name. It is checked as you type, and you will be asked to say yes before it changes.', body: box, cls: 'ask nmask', focus: inp,
-    buttons: [['Cancel', 'txt'], ['OK', 'big', nameTryNext]], closed: () => { NAMEUI.watch = null; clearTimeout(w.timer) }});
+  const shown = dlgOpen({title: 'Please enter your name', text: '', body: box, cls: 'ask nmask', focus: inp,
+    buttons: [['Cancel', 'txt'], ['OK', 'big', nameTryNext]], closed: () => { NAMEUI.watch = null; clearTimeout(w.timer), clearTimeout(openNameFlow.sel) }});
   if (!shown) NAMEUI.watch = null;
+  else openNameFlow.sel = setTimeout(() => { try { if (inp.isConnected) { inp.focus({preventScroll: true}); inp.select() } } catch (e) {} }, 30);
 }
 /* the Name tab of the character screen */
 function namePanel() {

@@ -59,5 +59,10 @@ document.addEventListener('resume', () => { if (!document.hidden) appBack() });
    A blur that is over at once (a permission prompt, the full-screen switch) does not count. */
 addEventListener('blur', () => { if (window.__T) return; clearTimeout(LIFE.bt); LIFE.bt = setTimeout(() => { if (!document.hasFocus()) appLeave() }, TOUCH0 ? 0 : 250) });
 addEventListener('focus', () => { if (!document.hidden) appBack() });
-/* a browser that will not start sound again without a press: the first one after coming back does it */
-for (const t of ['pointerdown', 'keydown', 'touchend']) addEventListener(t, () => { if (!LIFE.away && !LIFE.muted && !document.hidden && typeof AU != 'undefined' && AU && AU.ctx && AU.ctx.state != 'running' && AU.ctx.state != 'closed') try { AU.ctx.resume().catch(() => {}) } catch (e) {} }, {capture: true, passive: true});
+/* the first tap or key anywhere in the app starts the sound (not only the buttons that used to do it), and a browser
+   that will not start it again without a press gets it on the first one after coming back */
+for (const t of ['pointerdown', 'keydown', 'touchend']) addEventListener(t, () => {
+  if (typeof audioInit == 'function') { try { audioInit() } catch (e) {} }
+  if (LIFE.muted && !LIFE.away && !document.hidden && typeof lifeUnmute == 'function') { try { lifeUnmute() } catch (e) {} }
+  if (!LIFE.away && !LIFE.muted && !document.hidden && typeof AU != 'undefined' && AU && AU.ctx && AU.ctx.state != 'running' && AU.ctx.state != 'closed') try { const p = AU.ctx.resume(); p && p.catch && p.catch(() => {}) } catch (e) {}
+}, {capture: true, passive: true});

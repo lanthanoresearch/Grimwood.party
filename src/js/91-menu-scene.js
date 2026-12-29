@@ -75,7 +75,7 @@ function swapTick(c, dt) {
     else { menuEquip(c, s.st, false); c.rig.fcSet && c.rig.fcSet(hand, 1, .35); sfx('pick', c.pos, .5) }
   }
   if (s.t >= L) {
-    if (s.stage == 1 && c.lt && !c.lt.lit) { c.lt.lit = 1; sfx('ignite', c.pos, .8); FX.lights.push({p: add(c.pos, [0, 1.3, 0]), c: [30, 14, 4], r: 10, t: .18}) }
+    if (s.stage == 1 && c.lt && !c.lt.lit) { c.lt.lit = 1; FX.lights.push({p: add(c.pos, [0, 1.3, 0]), c: [30, 14, 4], r: 10, t: .18}) }
     s.stage++; s.t = 0; s.mid = 0;
     if (s.stage > 1 || handOf(c, s.to) < 0) { MENU.swap = null; c.act = null; c.useP = null }
   }
@@ -198,6 +198,7 @@ function spring(o, k, target, w, dt) {
 }
 function menuCam(dt) {
   const c = G.ents[1], m = G.ents[0];
+  if (typeof lobSceneActive == 'function' && lobSceneActive()) return lobCamTick(dt);
   setEnv(1, -.2);
   const asp = canvas.clientWidth / max(1, canvas.clientHeight);
   const fr = FRAMES[MENU.mode == 'cust' && !$('menu').hidden ? MENU.view : 'home'] || FRAMES.home;
@@ -255,6 +256,7 @@ function menuCam(dt) {
 }
 /* warm key light and a cool rim from behind; the rim grows on the character screen */
 function menuLights(LC) {
+  if (typeof lobLights == 'function' && typeof lobSceneActive == 'function' && lobSceneActive()) { lobLights(LC); return }
   const c = G.ents[1], F = MENU.F, cu = MENU.mode == 'cust' && !$('menu').hidden ? 1 : 0;
   const k = MENU.ck = damp(MENU.ck || 0, cu, 3, 1 / 60);
   const a = menuYaw0 + (F ? F.yaw : 0), f = [sin(a), 0, cos(a)], sd = [cos(a), 0, -sin(a)];

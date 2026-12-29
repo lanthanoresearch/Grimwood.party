@@ -80,7 +80,7 @@ try {
   r = await A.acct('rename', {name: 'Ada Four', confirm: 1});
   ok(r && r.err && r.code == 'limit' && r.state.left === 0 && /tomorrow/i.test(r.err) && r.name == 'Ada Three', 'third change on the first day is refused: ' + (r && r.err));
   r = await A.acct('namecheck', {name: 'Ada Four'});
-  ok(r && r.avail === 1 && r.can === 0 && /used both/i.test(r.msg), 'check: a free name still says the changes for today are used');
+  ok(r && r.avail === 1 && r.can === 0 && /no name changes left/i.test(r.msg), 'check: a free name still says no name changes are left today');
   r = await B2.acct('namecheck', {name: 'ADA  tHREE'});
   ok(r && r.avail === 0 && r.code == 'taken', 'names are unique ignoring case and spacing (ADA  tHREE)');
 

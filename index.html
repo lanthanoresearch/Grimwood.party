@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="55cae05ae2eb">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="b3e4c00265e1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1639,6 +1639,124 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 #cd .cdbox{max-width:min(94vw,560px);overflow:hidden}
 #cdMsg{max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:700px){#cd{top:auto;bottom:calc(10px + var(--sb))}#cdMsg{display:none}#cd .cdbox{max-width:calc(100vw - 16px)}}
+/* ===== The open lobby: a people area in the woods, and the read-only settings view =====
+   The card becomes the frame of the whole screen: the people list sits in a dark column on the left,
+   the rest is the clearing where everyone in the lobby stands together in their loadouts (rendered by
+   the menu scene behind the lobby, 94j-lobby-scene). Labels over their heads show name, rank and loadout.
+   The settings overview opens as a read-only sheet; Advanced settings opens a second read-only sheet
+   with a Back button. Nothing there changes a setting: that is done only in the settings area. */
+
+#lobStage{display:none}
+#lobTags .ltag{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:1px;max-width:min(178px,42vw);padding:4px 8px 5px;border-radius:8px;
+ background:linear-gradient(180deg,rgba(12,15,13,.9),rgba(8,10,9,.92));border:1px solid rgba(236,229,214,.18);box-shadow:0 4px 14px rgba(0,0,0,.6);
+ text-align:center;pointer-events:none;white-space:nowrap;will-change:transform}
+#lobTags .ltag.me{border-color:rgba(232,105,43,.7);box-shadow:0 4px 16px rgba(0,0,0,.62),inset 0 0 0 1px rgba(232,105,43,.28)}
+#lobTags .lnm{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 13px/1.15 var(--sans);color:var(--ink)}
+#lobTags .lrk{font:700 9.5px/1.1 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--em2)}
+#lobTags .lld{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:400 11px/1.15 var(--sans);color:var(--dim)}
+
+#plist .prk{flex:none;padding:2px 6px;border-radius:999px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.1);
+ font:700 9.5px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--em2);white-space:nowrap}
+
+/* ---------- the open lobby fills the screen ---------- */
+#lobby.inlobby{padding:calc(8px + var(--st)) calc(10px + var(--sr)) calc(8px + var(--sb)) calc(10px + var(--sl));
+ background:linear-gradient(90deg,rgba(4,6,5,.93) 0%,rgba(4,6,5,.76) 26%,rgba(4,6,5,.16) 52%,rgba(4,6,5,.32) 100%)!important}
+#lobby.inlobby .card.wl{width:100%;max-width:1680px;height:100%;max-height:100%;min-height:0;gap:10px;grid-template-rows:auto minmax(0,1fr);
+ padding:0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#lobby.inlobby .lhead{padding-bottom:2px;border-bottom:0;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+#lobby.inlobby .lhead h2{color:#fff}
+#lobby.inlobby .lcols{display:grid!important;grid-template-columns:minmax(250px,330px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr);gap:14px;min-height:0;height:100%;overflow:hidden}
+#lobby.inlobby .lside{width:auto;max-width:none;margin:0;padding:10px 10px 12px;gap:8px;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ border-radius:12px;border:1px solid rgba(236,229,214,.14);background:linear-gradient(180deg,rgba(15,18,16,.95),rgba(8,10,9,.96));box-shadow:0 12px 40px rgba(0,0,0,.5);
+ scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.35) transparent}
+#lobby.inlobby .lside>*{flex:none}
+#lobby.inlobby #pbox{flex:1 1 auto;min-height:70px;overflow-y:auto;overflow-x:hidden;padding-right:8px;margin-right:-8px;scrollbar-width:thin}
+#lobby.inlobby #lobStage{display:block;grid-column:2;min-width:0;min-height:0;position:relative;overflow:hidden;pointer-events:none}
+#lobby.inlobby #lobStage #lobTags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#lobby.inlobby #lnote{display:none}
+#lobby.inlobby #sideBt{margin-top:auto}
+#lobby.inlobby #pcount{margin-bottom:4px}
+
+/* upright phones and narrow tablets: the scene above, the people list below */
+@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
+ #lobby.inlobby{background:linear-gradient(180deg,rgba(4,6,5,.55) 0%,rgba(4,6,5,.2) 28%,rgba(4,6,5,.82) 46%,rgba(4,6,5,.94) 100%)!important}
+ #lobby.inlobby .lcols{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(130px,36dvh) minmax(0,1fr);gap:8px;overflow:hidden}
+ #lobby.inlobby #lobStage{grid-column:1;grid-row:1}
+ #lobby.inlobby .lside{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:8px 9px 10px}
+}
+/* sideways phones: a narrow people column, the rest for the scene */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #lobby.inlobby{padding:calc(6px + var(--st)) calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl))}
+ #lobby.inlobby .lcols{grid-template-columns:clamp(176px,29%,250px) minmax(0,1fr)!important;gap:10px}
+ #lobby.inlobby .lhead h2{font-size:20px}
+ #lobby.inlobby .lside{padding:7px 7px 8px;gap:6px}
+ #lobby.inlobby #pbox{min-height:44px}
+ #lobby.inlobby #bGo{min-height:44px;font-size:20px}
+ #lobTags .ltag{max-width:118px;gap:0;padding:2px 5px 3px}
+ #lobTags .lnm{font-size:11px}
+ #lobTags .lrk{font-size:8px}
+ #lobTags .lld{font-size:9.5px}
+ #lobby.inlobby.lobmore #lobTags .ltag{max-width:68px;padding:1px 3px 2px}
+ #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
+ #lobby.inlobby.lobmore #lobTags .lrk{font-size:6.5px;letter-spacing:.04em}
+ #lobby.inlobby.lobmore #lobTags .lld{font-size:8px}
+}
+@media (max-width:620px) and (min-height:501px){
+ #lobTags .ltag{max-width:108px;padding:2px 5px 3px;border-radius:7px}
+ #lobTags .lnm{font-size:11px}
+ #lobTags .lrk{font-size:8px}
+ #lobTags .lld{font-size:9.5px}
+ #lobby.inlobby.lobmore .lcols{grid-template-rows:minmax(190px,40dvh) minmax(0,1fr)}
+ #lobby.inlobby.lobmore #lobTags .ltag{max-width:78px;padding:2px 3px 2px;border-radius:6px}
+ #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
+ #lobby.inlobby.lobmore #lobTags .lrk{font-size:7px;letter-spacing:.05em}
+ #lobby.inlobby.lobmore #lobTags .lld{font-size:8.5px}
+}
+@media (max-width:400px) and (min-height:501px){
+ #lobTags .ltag{max-width:82px;padding:2px 4px 3px}
+ #lobTags .lnm{font-size:10px}
+ #lobTags .lrk{font-size:7.5px;letter-spacing:.08em}
+ #lobTags .lld{font-size:9px}
+ #lobby.inlobby.lobmore #lobTags .ltag{max-width:76px}
+ #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
+ #lobby.inlobby.lobmore #lobTags .lrk{font-size:7px}
+ #lobby.inlobby.lobmore #lobTags .lld{font-size:8.5px}
+}
+
+/* ---------- settings overview: read-only, with a button to the read-only advanced sheet ---------- */
+#lobbySum .sumadvb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 36px);margin:2px 18px 14px;min-height:46px;padding:0 14px;
+ border:1px solid rgba(236,229,214,.16);border-radius:9px;color:var(--em);font:600 14px/1.2 var(--sans);text-align:left}
+#lobbySum .sumadvb:hover,#lobbySum .sumadvb:focus-visible{border-color:var(--em)}
+#lobbySum .sumadvb svg{width:18px;height:18px;flex:none}
+#lobAdvSum{display:none}
+#lobby.inlobby.showadv.showset #lobbySum{display:none!important}
+#lobby.inlobby.showadv.showset #lobAdvSum{display:flex;flex-direction:column;position:fixed;z-index:71;top:calc(10px + var(--st));right:calc(10px + var(--sr));bottom:auto;left:auto;
+ width:min(520px,calc(100vw - 20px));max-height:calc(100% - 20px - var(--st) - var(--sb));height:auto;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ padding:0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#171b17,#0c100e);box-shadow:0 18px 60px rgba(0,0,0,.78);pointer-events:auto}
+#lobAdvSum #advHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;position:sticky;top:0;z-index:2;padding:14px 14px 10px 18px;
+ background:#171b17;border-bottom:1px solid var(--line);color:var(--em);font-size:13px;line-height:1.25}
+#lobAdvSum #advHead>div{flex:1 1 auto;min-width:0}
+#lobAdvSum #advHead .eyebrow{margin:0 0 3px;font:600 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em)}
+#lobAdvSum #advHead b{display:block;font:400 23px/1.1 var(--serif);color:var(--ink)}
+#lobAdvSum #advHead button{flex:none}
+#lobAdvSum .rohint{margin:0;padding:10px 18px 2px;color:var(--dim);font:400 13px/1.3 var(--sans)}
+#lobAdvSum .sumlist{display:grid;gap:0;padding:4px 18px 14px}
+#lobAdvSum .sumrow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line2)}
+#lobAdvSum .sumrow:first-child{border-top:0}
+#lobAdvSum .sumk{font:600 10.5px/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+#lobAdvSum .sumv{font:400 16px/1.3 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
+ #lobby.inlobby.showadv.showset #lobAdvSum{left:10px;right:10px;top:auto;bottom:calc(10px + var(--sb));width:auto;max-height:min(76dvh,640px);border-radius:14px}
+ #lobAdvSum .sumrow{grid-template-columns:104px minmax(0,1fr)}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #lobby.inlobby.showadv.showset #lobAdvSum{width:min(440px,calc(100vw - 20px));top:calc(8px + var(--st));bottom:calc(8px + var(--sb));max-height:none;right:8px;left:auto}
+ #lobAdvSum #advHead{padding:10px 12px 8px 16px}
+ #lobAdvSum .rohint{padding:8px 16px 0}
+ #lobAdvSum .sumlist{padding:2px 16px 10px}
+ #lobAdvSum .sumrow{padding:6px 0}
+ #lobbySum .sumadvb{min-height:42px;margin:0 16px 10px;width:calc(100% - 32px);font-size:13px}
+}
 /* ===== Choices as buttons with pictures (docs/work/setup-tiles.md; owner messages 142 to 145) =====
    For any screen. A row of choices is a .tl with a button[data-v] for each; the chosen one has aria-pressed=true.
      .tl.sym   a symbol over one or two words            .tl.pic   a small drawn scene with its name under it
@@ -3274,6 +3392,19 @@ body:has(#pause:not([hidden])) #nah{display:none}
 #cust .topen{display:none}
 #dragHint{left:50%;bottom:calc(16px + var(--sb));text-align:center}
 
+/* ---------- sliders in a squeezed panel: the name and value go above, the slider gets a full line of its own ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
+ #cust .cbody .cf.sl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 36px;align-items:center;gap:0;padding:3px 0 2px}
+ #cust .cbody .cf.sl .cfh{display:flex;grid-area:1/1;width:100%;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}
+ #cust .cbody .cf.sl .cfl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #cust .cbody .cf.sl .cfv{grid-area:auto;flex:none;font-size:13px}
+ #cust .cbody .cf.sl input{grid-area:2/1;width:100%;height:36px}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #cust .cbody .cf.sl{grid-template-rows:auto 34px}
+ #cust .cbody .cf.sl input{height:34px}
+}
+
 /* ---------- CUSTOMIZE on a sideways phone: three columns, about a third each, edge to edge ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  #cust{--pad-edge:0px;--rail:96px;--pw:clamp(268px,36vw,310px);--sw:clamp(240px,33.333vw,300px)}
@@ -3549,8 +3680,12 @@ body:has(#pause:not([hidden])) #nah{display:none}
     <div id="setHead"><div><span class="eyebrow">This game</span><b>Settings</b></div><button class="sm" id="bSetX" type="button">Close</button></div>
     <p class="rohint" id="roHint">Settings are locked while the lobby is open. Leave the lobby to change them.</p>
     <div id="sumList" class="sumlist"></div>
-    <button class="sm" id="bSumEdit" type="button" hidden>Change settings</button>
-    <details id="sumMore" class="summore"><summary><span>Advanced options</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div id="sumAdv" class="sumlist"></div></details>
+    <button class="sm ico sumadvb" id="bSumAdv" type="button" aria-haspopup="dialog" aria-controls="lobAdvSum"><span>Advanced settings</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+   </aside>
+   <aside id="lobAdvSum" hidden aria-label="Advanced settings">
+    <div id="advHead"><div><span class="eyebrow">This game</span><b>Advanced settings</b></div><button class="sm" id="bAdvBack" type="button">Back</button></div>
+    <p class="rohint" id="roHintAdv">Read-only. Go back to the settings area to change these.</p>
+    <div id="sumAdv" class="sumlist"></div>
    </aside>
    <div id="sideBt"><button class="sm ico advb" id="bLobbySet" aria-haspopup="dialog" aria-controls="lobbySum" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Game settings</span><small>See what is set</small></button></div>
    <button class="big" id="bStage" hidden>Create lobby</button>
@@ -3600,6 +3735,8 @@ body:has(#pause:not([hidden])) #nah{display:none}
    <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
    <button class="sm ico advb" id="bPre" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 4v5h6V4M9 20v-6h6v6"/></svg><span>Saved setups</span><small id="preSum"></small></button>
   </div>
+  <!-- the open lobby's people area: the figures stand in the woods behind this card, the labels sit over their heads -->
+  <div id="lobStage" hidden aria-hidden="true"><div id="lobTags"></div></div>
  </div>
 </div></section>
 
@@ -30952,7 +31089,7 @@ function auMix(c,m){const N=()=>c.createGain(),X=AU.x={},W=AU.w={},V=AU.vg={},Y=
 function auVols(){if(!AU.vg)return;const v={sfx:S.volSfx,amb:S.volAmb,mus:S.volMusic};for(const k in v)AU.vg[k].gain.value=AU.vw[k].gain.value=v[k];if(!(typeof LIFE!='undefined'&&LIFE.muted))AU.m.gain.value=S.vol}
 /* k: 0 nobody talks .. 1 right beside you. 4.5 dB, softly in and more softly out */
 function auDuck(k){if(!AU.x||k==AU.dk||k&&abs(k-AU.dk)<.1)return;const t=AU.ctx.currentTime,g=pow(10,-4.5*k/20);for(const n of[AU.x.bed,AU.x.mus,AU.w.mus])n.gain.setTargetAtTime(g,t,k>AU.dk?.12:.5);AU.dk=k}
-function audioInit(){if(AU.ctx){if(AU.ctx.state!='running')AU.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{const c=AU.ctx=new C();const m=AU.m=c.createGain();m.gain.value=S.vol;const k=AU.k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=4;k.attack.value=.004;k.release.value=.22;m.connect(k);k.connect(c.destination);auMix(c,m);for(const n in AU.raw)toBuf(n);c.resume&&c.resume()}catch(e){AU.ctx=null}}
+function audioInit(){const res=c=>{if(c&&c.state!='running'&&c.state!='closed'){try{const p=c.resume&&c.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}}};if(AU.ctx){res(AU.ctx);if(AU.m&&typeof S=='object'&&!(typeof LIFE!='undefined'&&LIFE.muted))AU.m.gain.value=S.vol;return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{const c=AU.ctx=new C();const m=AU.m=c.createGain();m.gain.value=S.vol;const k=AU.k=c.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=4;k.attack.value=.004;k.release.value=.22;m.connect(k);k.connect(c.destination);auMix(c,m);for(const n in AU.raw)toBuf(n);res(c);/* if sound was muted (away or a lost focus) when the first tap came, it starts unmuted */if(typeof LIFE!='undefined'&&LIFE.muted&&!LIFE.away&&!document.hidden&&typeof lifeUnmute=='function'){try{lifeUnmute()}catch(e){}}/* a context that starts running later (after a suspended start) gets the loops and unmute it needs */try{c.onstatechange=()=>{if(c.state=='running'){if(typeof loops=='function')loops();if(typeof LIFE!='undefined'&&LIFE.muted&&!LIFE.away&&!document.hidden&&typeof lifeUnmute=='function')lifeUnmute()}}}catch(e){}}catch(e){AU.ctx=null}}
 /* long loops start as soon as their buffers are ready */
 function loops(){const c=AU.ctx;if(!AU.rv&&AU.b.ir&&AU.b.ir.length>1){const k=32000/c.sampleRate,ir=c.createBuffer(2,floor(AU.b.ir[0].length/k)-2,c.sampleRate);for(let i=0;i<2;i++){const a=AU.b.ir[i].getChannelData(0),o=ir.getChannelData(i);for(let j=0;j<o.length;j++){const x=j*k,q=floor(x);o[j]=a[q]+(a[q+1]-a[q])*(x-q)}}AU.rv=c.createConvolver();AU.rv.buffer=ir;const g=c.createGain();g.gain.value=.9;AU.rv.connect(g);g.connect(AU.m);for(const k in AU.vw)AU.vw[k].connect(AU.rv)}
  AU.L=AU.L||{};for(const[n,i,pan]of[['L_wind',0,-.6],['L_wind',1,.6],['L_leaves',0,-.8],['L_leaves',1,.8],['L_fire',0,0],['L_drone',0,0],['L_rain',0,-.7],['L_rain',1,.7],['L_roof',0,0]]){const k=n+i;if(AU.L[k]||!AU.b[n]||!AU.b[n][i])continue;const s=c.createBufferSource(),to=n=='L_drone'?AU.x.mus:AU.x.bed;s.buffer=AU.b[n][i];s.loop=true;const g=c.createGain();g.gain.value=0;s.connect(g);if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(to)}else g.connect(to);s.start(0,random()*5);AU.L[k]=g;g.src=s;/* a storm's gusts howl in the branches: the wind once more, through a narrow band that rises with them */if(k=='L_wind0'){const h=AU.hw=c.createBiquadFilter(),hg=AU.L.howl=c.createGain();h.type='bandpass';h.Q.value=5;h.frequency.value=420;hg.gain.value=0;s.connect(h);h.connect(hg);hg.connect(AU.x.bed)}}}
@@ -32950,7 +33087,7 @@ function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0
  if(me&&!me.mon&&me.aim&&S.shake>0&&!G.winner&&!(window.__T&&window.__NOPOST)){const s=scaredOf(me)*.0055*S.shake*(CAMV.ai||0);if(s>1e-4)D=norm(add(D,[(sin(T0*23)+.6*sin(T0*37+1))*s,(sin(T0*29+2)+.6*sin(T0*41))*s*.8,(sin(T0*19+4)+.6*sin(T0*31+2))*s]))}
  if(SEA.n)D=coldSway(D,me);/* 55e */
  if(FX.shake>.3&&!(FX.rb>T0)){FX.rb=T0+.2;rumble(min(1,FX.shake),200)}if(FX.shake>0){const s=FX.shake*.09*S.shake;D=norm(add(D,[sin(T0*47)*s,sin(T0*53+1)*s,sin(T0*41+2)*s]));roll+=sin(T0*39)*s*.5}
- CAMV.pos=cam;CAMV.D=D;post.fade=fade;const asp=canvas.clientWidth/max(1,canvas.clientHeight);let hx=fov*asp,hy=fov;if(asp<1){hy=fov*1.18;hx=hy*asp}const R0=norm(cross(D,[0,1,0])),U0=cross(R0,D);up=add(mul(U0,cos(roll)),mul(R0,sin(roll)));const right=norm(cross(D,up));CAMV.hx=hx;CAMV.hy=hy;CAMV.up=up;CAMV.rt=right;fenced('tag look',tagLookTick);/* 52t */fenced('names',namesHud);/* 52u */fenced('at a person',atHud);/* 52v */
+ CAMV.pos=cam;CAMV.D=D;post.fade=fade;const asp=canvas.clientWidth/max(1,canvas.clientHeight);let hx=fov*asp,hy=fov;if(asp<1){hy=fov*1.18;hx=hy*asp}const R0=norm(cross(D,[0,1,0])),U0=cross(R0,D);up=add(mul(U0,cos(roll)),mul(R0,sin(roll)));const right=norm(cross(D,up));CAMV.hx=hx;CAMV.hy=hy;CAMV.up=up;CAMV.rt=right;fenced('tag look',tagLookTick);/* 52t */fenced('names',namesHud);/* 52u */fenced('lobby tags',()=>{if(typeof lobTagsTick=='function')lobTagsTick()});/* 94j */fenced('at a person',atHud);/* 52v */
  /* lights, flames, props */const props=[],parts=[],LC=[];const fpos=foc&&foc.pos||cam;
  const flame=(p,s,i,fu=1)=>{const f=flick(i)*fu,d=dist(p,cam);if(d<150){/* a flame right by your eyes (your own torch, looking down) is drawn a little smaller and softer so it never fills the view */const nf=.62+.38*smooth(.35,1.4,d);/* the flame stands on its wick along the view's own up: a billboard lifted along world up drifts off a torch seen close and from above */const U=CAMV.up||[0,1,0],wg=d<60&&!wxUnder(p)?wxGust(p[0],p[2]):0/* the wind leans it over and carries its smoke (31b) */,lw=min(.45,wg*.2),uo=k=>add(p,[(U[0]+WX.wd[0]*lw)*s*k,U[1]*s*k,(U[2]+WX.wd[1]*lw)*s*k]);parts.push({p:uo(.80),s:s*.82*nf,r:1.75,a:0,t:1,c:[1,1,1,min(1,fu*1.2)*nf],sd:frac(i*.37)});parts.push({p:add(uo(.66),[s*.06,0,s*.05]),s:s*.66*nf,r:1.6,a:0,t:1,c:[1,1,1,min(1,fu)*.8*nf],sd:frac(i*.37+.43)});/* the glow round a flame shrinks right in front of the eyes: your own torch never becomes a blob over the view */const nk=(.3+.7*smooth(.5,1.8,d))*1.4/max(1.4,WX.adapt||1)/* nor a pale disc round it for eyes open to the dark */;parts.push({p:uo(.4),s:s*(2.4+d*.05)*nk,t:0,c:[.55*f*nk,.20*f*nk,.05*f*nk,.5]});if(random()<dt*7&&d<30)part({p:add(p,[(random()-.5)*s*.5,s*.5,(random()-.5)*s*.5]),v:[(random()-.5)*.5+WX.wd[0]*wg*1.6,.7+random()*1.2,(random()-.5)*.5+WX.wd[1]*wg*1.6],g:-.3,life:.6+random()*1.3,s:.006+random()*.008,t:2,c:[8,2.6,.5,1]});if(random()<dt*2.2&&d<25)part({p:add(p,[0,s*1.5,0]),v:[.05+WX.wd[0]*wg*1.1,.7,.03+WX.wd[1]*wg*1.1],life:2.2,s:s*.5,gr:.28,t:3,c:[.012,.011,.011,.22]})}};
  const torchL=(p,i,fuel,s=1)=>{const wr=wxAt().r,wk=wr>.1&&!wxUnder(p)?(1-.3*wr*(.6+.4*sin(T0*7.7+i)*sin(T0*3.1)))*(1-.32*wxAt().s*smooth(.8,2.2,wxGust(p[0],p[2]))*(.75+.25*sin(T0*13+i))):1/* rain beats the flame down: it spits and burns low; a storm's gusts nearly take it */;if(wk<1&&random()<dt*.5*wr)sfx('hiss',p,.22);const fu=(smooth(0,45,fuel)*.62+.38)*wk,f=flick(i)*fu*s;LC.push({p:add(p,[sin(T0*9+i)*.02,s<.5?.03:.12,cos(T0*11+i)*.02]),c:[19*f,9.2*f,3.3*f],r:29,i,tor:1});flame(p,.21*s,i,fu)};
@@ -36311,7 +36448,7 @@ function swapTick(c, dt) {
     else { menuEquip(c, s.st, false); c.rig.fcSet && c.rig.fcSet(hand, 1, .35); sfx('pick', c.pos, .5) }
   }
   if (s.t >= L) {
-    if (s.stage == 1 && c.lt && !c.lt.lit) { c.lt.lit = 1; sfx('ignite', c.pos, .8); FX.lights.push({p: add(c.pos, [0, 1.3, 0]), c: [30, 14, 4], r: 10, t: .18}) }
+    if (s.stage == 1 && c.lt && !c.lt.lit) { c.lt.lit = 1; FX.lights.push({p: add(c.pos, [0, 1.3, 0]), c: [30, 14, 4], r: 10, t: .18}) }
     s.stage++; s.t = 0; s.mid = 0;
     if (s.stage > 1 || handOf(c, s.to) < 0) { MENU.swap = null; c.act = null; c.useP = null }
   }
@@ -36434,6 +36571,7 @@ function spring(o, k, target, w, dt) {
 }
 function menuCam(dt) {
   const c = G.ents[1], m = G.ents[0];
+  if (typeof lobSceneActive == 'function' && lobSceneActive()) return lobCamTick(dt);
   setEnv(1, -.2);
   const asp = canvas.clientWidth / max(1, canvas.clientHeight);
   const fr = FRAMES[MENU.mode == 'cust' && !$('menu').hidden ? MENU.view : 'home'] || FRAMES.home;
@@ -36491,6 +36629,7 @@ function menuCam(dt) {
 }
 /* warm key light and a cool rim from behind; the rim grows on the character screen */
 function menuLights(LC) {
+  if (typeof lobLights == 'function' && typeof lobSceneActive == 'function' && lobSceneActive()) { lobLights(LC); return }
   const c = G.ents[1], F = MENU.F, cu = MENU.mode == 'cust' && !$('menu').hidden ? 1 : 0;
   const k = MENU.ck = damp(MENU.ck || 0, cu, 3, 1 / 60);
   const a = menuYaw0 + (F ? F.yaw : 0), f = [sin(a), 0, cos(a)], sd = [cos(a), 0, -sin(a)];
@@ -39500,7 +39639,7 @@ function wantJoin(c, typed) {   // typed: from the code screen (joinCode)
    is harmless: the host knows us by our lasting id. */
 function joinAsk(c) {
   if (LB.joining != c || LB.host) return;
-  Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName()});
+  Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine()});
   clearTimeout(joinCode.t); clearTimeout(joinCode.r);
   const on = Net.kind == 'online';
   joinCode.t = setTimeout(() => {
@@ -39510,7 +39649,7 @@ function joinAsk(c) {
   }, on ? 7000 : 2200);
 }
 /* still in this game's lobby: say so to its host (they know us by our lasting id) */
-const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName()});
+const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine()});
 $('bJoin').onclick = () => joinCode($('codeIn').value, 1);
 
 /* ---------- open games ---------- */
@@ -39556,7 +39695,7 @@ function hostGame(alone) {
   /* setting a game up is private: it gets its code and is shown to others only when the host presses Create lobby.
      (tests with __T skip the extra tap, so their setup-and-start scripts stay as they were) */
   LB.stage = !alone && !window.__T;
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), fc: ME.fc || undefined}];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), fc: ME.fc || undefined}];
   if (!alone) askCode();   // the room and its code exist at once: friends can join while the host is still in settings
   show('lobby'); lobbyUI();
   if (DEV != 'touch') (LB.stage ? $('bStage') : $('bGo')).focus({preventScroll: true});
@@ -39630,9 +39769,10 @@ function lobbyUI() {
   if (typeof partFold == 'function') partFold();   // keep the fold state in step with this screen size (94h)
   const al = LB.host && LB.solo, stg = !!(LB.host && LB.stage && !al), c = LB.host ? SET : LB.cfg || SET, o = c.opt || {}, locked = setLocked();
   const inlobby = !al && !stg && (!LB.host || !!LB.locked);
-  $('lobby').classList.toggle('inlobby', inlobby); if (!inlobby) $('lobby').classList.remove('showset');
+  $('lobby').classList.toggle('inlobby', inlobby); if (!inlobby) $('lobby').classList.remove('showset', 'showadv');
   $('bLobbySet').hidden = !inlobby; $('bLobbySet').setAttribute('aria-expanded', $('lobby').classList.contains('showset') ? 'true' : 'false');
-  $('lobbySum').hidden = !inlobby; $('bSumEdit').hidden = !(inlobby && LB.host);
+  const advOn = inlobby && $('lobby').classList.contains('showadv') && $('lobby').classList.contains('showset');
+  $('lobbySum').hidden = !inlobby; $('lobAdvSum').hidden = !advOn; $('lobStage').hidden = !inlobby;
   $('lKind').textContent = stg ? (LB.code ? 'Lobby still open' : 'Create a game') : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = stg ? (LB.code ? 'Change settings' : 'Set up your game') : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
   $('codeRow').hidden = al || stg && !LB.code; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
@@ -39676,8 +39816,9 @@ function lobbyUI() {
   $('gName').disabled = locked;
   $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; if ($('roHint2')) $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
   $('bPre').hidden = $('bPre').disabled = locked;
-  const lockHint = LB.host ? 'Settings are locked while the lobby is open. Use Change settings to edit the setup - nobody leaves the lobby.' : 'The host chooses these. They are shown here as they are set.';
+  const lockHint = LB.host ? 'Settings are locked while the lobby is open. Go back to the settings area to change them.' : 'The host chooses these. They are shown here as they are set.';
   $('roHint').textContent = lockHint; if ($('roHint2')) $('roHint2').textContent = lockHint;
+  if ($('roHintAdv')) $('roHintAdv').textContent = LB.host ? 'Read-only. Go back to the settings area to change these.' : 'Read-only. The host chooses these.';
   if (inlobby) lobbySumUI(c, o, max, who, al);
   advSum(c, o); toniteUI(c, o, max, who); partsUI(c, o, max, who, al);
   $('bStage').hidden = !stg; $('bStage').disabled = false; $('bStage').textContent = LB.code ? (LB.locked ? 'Back to lobby' : 'Open lobby') : 'Create lobby';
@@ -39688,7 +39829,7 @@ function lobbyUI() {
   if (LL.length) {
     segL.textContent = '';
     for (const l of LL) {
-      const b = el('button', null, limitText(String(l.name || 'Loadout'), TITLE_MAX)); b.type = 'button'; b.dataset.id = String(l.id);
+      const b = el('button', null, cleanTitle(String(l.name || 'Loadout')) || 'Loadout'); b.type = 'button'; b.dataset.id = String(l.id);
       b.setAttribute('aria-pressed', !!(curL && String(curL.id) === String(l.id)));
       b.onclick = () => lobbyPickLoadout(l.id); segL.append(b);
     }
@@ -39707,7 +39848,8 @@ function lobbyUI() {
   LB.players.forEach((p, i) => {
     const li = el('li'); li.dataset.id = p.id; if (was.has(p.id)) li.style.animation = 'none';
     const n = el('span', 'pn'); n.append(el('span', 'pnm', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '')));
-    if (p.load) n.append(el('span', 'pld', cleanName(p.load)));
+    n.append(el('span', 'prk', lobRankName(p.st)));
+    { const ld = lobLoadTxt(p); if (ld) n.append(el('span', 'pld', ld)) }
     if (i == 0) n.append(lobHost());
     const mon = monWill(p); li.classList.toggle('mon', mon); li.classList.toggle('me', p.id == Net.id);
     if (picking) {
@@ -39734,6 +39876,7 @@ function lobbyUI() {
   modesUI(c, al);
   $('lnote').textContent = stg ? (LB.code ? (LB.locked ? 'Editing settings. The lobby stays open: everyone stays in it and people can still join. Go Back to lobby when done.' : 'Set up the night. Your room is open already: friends can join with its code or under Open games while you edit. Press Open lobby when you are ready.') : 'Set up the night. Getting your room ready...') : lost ? 'The connection dropped. Getting it back...' : !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
   if (typeof mwLobbyLine == 'function') mwLobbyLine();   // who the monster is, as soon as it is decided (96g-mon-who)
+  if (typeof lobSceneSync == 'function') lobSceneSync();   // the people in the woods, with their loadouts (94j)
 }
 /* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
 const LOB_SIDE = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5)'), LOB_WIDE = matchMedia('(min-width:900px) and (min-height:501px)'), LOB_TALL = matchMedia('(min-width:900px) and (min-height:660px)');   // (the same three in setup3-side.css)
@@ -39780,7 +39923,7 @@ function pushLobby() {
   if (!LB.host || LB.solo || !LB.code || Net.room != LB.code) return;
   if (G.phase != 'menu' && !(G.setup && G.setup.code == LB.code)) return;
   const night = G.phase != 'menu' && G.setup;
-  Net.send('lob', {key: LB.key, ph: lobPhase(), P: LB.players.map(({pid, ...p}) => ({...p, ap: outAp(p.ap)})), cfg: lobCfg(), pids: night ? G.pids : undefined, dead: night ? chatDeadIds() : undefined, mons: night ? chatMonIds() : undefined});
+  Net.send('lob', {key: LB.key, ph: lobPhase(),   P: LB.players.map(({pid, ...p}) => ({...p, st: lobStClean(p.st), ap: outAp(p.ap)})), cfg: lobCfg(), pids: night ? G.pids : undefined, dead: night ? chatDeadIds() : undefined, mons: night ? chatMonIds() : undefined});
 }
 /* every 3 s, while the night is really running here: a host page whose night stands still (no snapshot for 5 s) says
    nothing, so the server hands the game to someone whose night runs (server.js HOST_SILENT) */
@@ -39821,14 +39964,16 @@ $('tLate').onclick = lateFlip;
 $('bShareG').onclick = () => { if (LB.code) shareCode(LB.code, (LB.host ? SET : LB.cfg || {}).open && Net.kind == 'online') };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
-function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
+function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); $('lobby').classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => {
   /* back in steps: leaving an open lobby as host returns to this game's settings, with its code and people still there */
   if (LB.host && !LB.solo && LB.code && !LB.stage && LB.locked) { editSettings(); return }
   if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave()
 };
-$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { $('sumMore').open = false; lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } };
-$('bSetX').onclick = () => { $('lobby').classList.remove('showset'); $('bLobbySet').setAttribute('aria-expanded', 'false'); if (DEV != 'touch') $('bLobbySet').focus() };
+$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); l.classList.remove('showadv'); $('lobAdvSum').hidden = true; $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } else if (DEV != 'touch') $('bLobbySet').focus() };
+$('bSetX').onclick = () => { $('lobby').classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; $('bLobbySet').setAttribute('aria-expanded', 'false'); if (DEV != 'touch') $('bLobbySet').focus() };
+$('bSumAdv').onclick = () => { const l = $('lobby'); if (!l.classList.contains('showset')) return; l.classList.add('showadv'); $('lobAdvSum').hidden = false; $('lobAdvSum').scrollTop = 0; if (DEV != 'touch') setTimeout(() => $('bAdvBack').focus(), 30) };
+$('bAdvBack').onclick = () => { $('lobby').classList.remove('showadv'); $('lobAdvSum').hidden = true; if (DEV != 'touch') $('bSumAdv').focus() };
 
 /* ---------- starting a night ----------
    Who is the monster: 'me' (the host), 'pick' (the people the host tapped), 'ai', or 'rand': those who asked to be
@@ -39890,11 +40035,10 @@ $('bStage').onclick = createLobbyNow;
 /* from an open lobby back to the editable setup, keeping the code, the people and the server room */
 function editSettings() {
   if (!LB.host || LB.solo || LB.stage || !LB.locked) return;
-  $('lobby').classList.remove('showset'); $('bLobbySet').setAttribute('aria-expanded', 'false');
+  $('lobby').classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; $('bLobbySet').setAttribute('aria-expanded', 'false');
   LB.stage = 1; saveSet(); pushLobby(); lobbyUI();
   if (DEV != 'touch') $('bStage').focus({preventScroll: true});
 }
-$('bSumEdit').onclick = editSettings;
 function cdShow(n, host) {
   const d = $('cd'), num = $('cdNum'), x = $('bCdX'); if (!d) return;
   d.hidden = false; if (num) num.textContent = n || '';
@@ -39949,7 +40093,7 @@ Object.assign(Net.on, {
   join(m) {
     if (!LB.host || LB.solo || !LB.code) return;
     const pid = joinPid(m), i = LB.players.findIndex(p => p.id == m.from || p.pid == pid);
-    const p = {id: m.from, pid, name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role), load: limitText(cleanName(m.load || ''), TITLE_MAX) || undefined, fc: /^[A-Z0-9]{6}$/.test(String(m.fc)) ? m.fc : undefined};   // fc: their friend code, from the server
+    const p = {id: m.from, pid, name: nOK(m.name), ap: cleanAp(m.ap), role: rOK(m.role), load: limitText(cleanName(m.load || ''), TITLE_MAX) || undefined, st: lobStClean(m.st), fc: /^[A-Z0-9]{6}$/.test(String(m.fc)) ? m.fc : undefined};   // fc: their friend code, from the server
     if (G.phase == 'menu') {
       if (i < 0 && LB.players.length >= ROOM()) { Net.send('no', {to: m.from, why: 'full'}); return }
       if (i < 0) LB.players.push(p); else LB.players[i] = p;
@@ -40070,7 +40214,7 @@ Object.assign(Net.on, {
   lob(m) {
     if (LB.host) return;
     LB.hostId = m.from; LB.lostAt = 0;   // inputs go to the host only
-    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), load: limitText(cleanName(p.load || ''), TITLE_MAX) || undefined, fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined}));
+    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), load: limitText(cleanName(p.load || ''), TITLE_MAX) || undefined, st: lobStClean(p.st), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined}));
     const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}};
     if (m.pids && typeof m.pids == 'object') LB.pids = m.pids;
     /* the host went back to the lobby while we look at the results: everyone stays together, so we go too */
@@ -40223,7 +40367,7 @@ function admitBack(from, e, m) {
   e.own = from; e.left = 0; e.leaving = 0; if (was && alive(e) && !e.out && !G.winner) lvFreeze(e, 1); else lvBack(e);
   if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
   const d = G.setup.ents.find(d => d.id == e.id); if (d) { d.own = from; d.away = 0; d.left = 0 }
-  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h', fc: d && d.fc || undefined});   // (with their friend code: their profile)
+  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h', st: lobStClean(m && m.st), fc: d && d.fc || undefined});   // (with their friend code: their profile)
   Net.send('resume', {to: from, setup: G.setup, full: {...fullState(), K: trkPack()}, eid: e.id, back: 1});
   pushLobby();
   /* everyone hears it (not for a page that only reconnected without anyone noticing it was gone) */
@@ -40260,7 +40404,7 @@ function nextNight() {
   if (LB.host) { Net.room = LB.code; meFresh(); pushLobby(); if (DEV != 'touch') $('bGo').focus({preventScroll: true}) }
 }
 /* the host's own entry, with the name, look and wish as they are now */
-function meFresh() { const me = LB.players.find(p => p.id == Net.id); if (me) Object.assign(me, {name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, fc: ME.fc || undefined}) }
+function meFresh() { const me = LB.players.find(p => p.id == Net.id); if (me) Object.assign(me, {name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, st: lobStMine(), fc: ME.fc || undefined}) }
 function playAgain() {
   if (!LB.host) { nextNight(); return }
   if (!LB.solo && (LB.gone || !LB.code)) { toMenu(); return }
@@ -40330,7 +40474,7 @@ function becomeHost(old, who) {
   who = who && typeof who == 'object' ? who : {};
   const pidOf = id => { const e = G.phase != 'menu' && G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || String(who[id] || id).slice(0, 60) };
   saveSet();
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id)}))];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, st: lobStMine(), fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id), st: lobStClean(p.st)}))];
   if (G.phase != 'menu' && G.setup) {
     nsFlush();   // everything still in the jitter buffer, and everyone where the newest snapshot had them (72-netsync)
     G.host = true; G.rin = {}; G.inp = {};
@@ -40494,7 +40638,7 @@ function partyHostBack(r) {
   joinStop(); clearTimeout(askCode.t);
   LB.host = true; LB.solo = false; LB.locked = 1; LB.joining = null; LB.gone = 0; LB.in = 1; LB.code = r.code; LB.key = hk.code == r.code && hk.key || rid(16);
   setTake(r.code);
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, fc: ME.fc || undefined}];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, st: lobStMine(), fc: ME.fc || undefined}];
   Net.room = r.code; show('lobby'); pushLobby(); lobbyUI();
   toast('Back in your game');
 }
@@ -41638,6 +41782,278 @@ addEventListener('keydown', e => {
   const L = [...$('dlg').querySelectorAll('button')].filter(b => b.offsetParent && !b.disabled), i = L.indexOf(document.activeElement);
   e.preventDefault(); e.stopImmediatePropagation(); L[(i < 0 ? 0 : i + (e.shiftKey ? -1 : 1) + L.length) % L.length].focus();
 }, true);
+/* ===== The lobby people area =====
+   Ranks (a simple name from the nights a player has played, survived and won as the monster), and the open lobby as a
+   place: everyone in it stands together in the lamp's clearing in the woods, in the loadout they picked, facing you.
+   The camera frames the group and pulls back as more people come (one or two fill the frame; twelve stand in rows).
+   Each player has a tag over their head with their name, rank and loadout (the loadout name goes through the same
+   family-friendly filter as everywhere else). The people list on the left carries the same rank and loadout.
+   The scene only lives while the lobby is open: the menu's own person and monster are kept as they are and restored
+   when it closes. */
+
+const LOB_RANKS = [
+  {name: 'Newcomer', at: 0},
+  {name: 'Wanderer', at: 30},
+  {name: 'Woodsman', at: 80},
+  {name: 'Tracker', at: 160},
+  {name: 'Nightwatch', at: 280},
+  {name: 'Survivor', at: 440},
+  {name: 'Old Hand', at: 650},
+  {name: 'Legend', at: 900},
+];
+function lobStClean(st) {
+  st = st && typeof st == 'object' ? st : {};
+  const c = v => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(0, Math.min(1e9, n)) : 0 };
+  return {n: c(st.n), s: c(st.s), k: c(st.k)};
+}
+/* your own totals, with the nights still waiting on this device to reach the server */
+function lobStMine() {
+  let st = typeof ME == 'object' && ME ? ME.st : null;
+  try { if (typeof statWithQueue == 'function') st = statWithQueue(st || {}); } catch (e) {}
+  return lobStClean(st);
+}
+/* nights played count, and surviving and killing as the monster count more */
+function lobRank(st) {
+  const s = lobStClean(st), pts = s.n * 6 + s.s * 8 + s.k * 10;
+  let i = 0; while (i + 1 < LOB_RANKS.length && pts >= LOB_RANKS[i + 1].at) i++;
+  const cur = LOB_RANKS[i], next = LOB_RANKS[i + 1] || null;
+  const pct = next ? Math.max(0, Math.min(1, (pts - cur.at) / (next.at - cur.at))) : 1;
+  return {name: cur.name, tier: i, pts, next: next ? next.name : '', pct, n: s.n, s: s.s, k: s.k};
+}
+const lobRankName = st => lobRank(st).name;
+/* a loadout name as it is shown in the lobby (family-friendly mode hides rude names here too) */
+function lobLoadTxt(p) {
+  if (!p || !p.load) return '';
+  const s = typeof cleanTitle == 'function' ? cleanTitle(p.load) : cleanName(p.load);
+  return limitText(s || '', TITLE_MAX);
+}
+
+const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), mine: null, seq: 0, tagSig: '', tags: [], d: 0, cols: 1, rows: 1, stageKey: ''};
+const LOB_SPX = 1.28, LOB_ROWZ = 1.52, LOB_FRONT = 3.3;
+
+function lobSceneActive() {
+  return typeof LB == 'object' && LB && typeof $ == 'function' && $('lobby') && $('lobStage')
+    && !$('lobby').hidden && $('lobby').classList.contains('inlobby')
+    && typeof G == 'object' && G.phase == 'menu' && Array.isArray(G.ents) && G.ents.length >= 2 && G.ents[0] && G.ents[0].mon && G.ents[1];
+}
+function lobRoster() {
+  const P = Array.isArray(LB.players) ? LB.players.slice(0, GAME_MAX) : [], me = typeof Net == 'object' ? Net.id : null;
+  const say = p => p.id == me ? (typeof myName == 'function' ? myName() : p.name) : (p.name || '');
+  return P.map(p => ({id: String(p.id), me: p.id == me, name: say(p) || '', ap: p.ap && typeof p.ap == 'object' ? p.ap : (p.id == me ? ME.ap : null), load: p.load || '', st: lobStClean(p.st)}))
+    .sort((a, b) => (a.me ? 0 : 1) - (b.me ? 0 : 1));
+}
+/* a group photo in the clearing: one row for a few, then staggered rows that the raised camera can see over.
+   On a tall narrow phone stage the group gets fewer columns (rows of labels need room); on a short wide sideways
+   stage a big group goes into two long rows so the labels stay side by side. */
+function lobGrid(n, r) {
+  const W = innerWidth, H = innerHeight;
+  const narrow = W < H && r && r.width < 460, shortWide = W > H && r && r.height < 360;
+  if (narrow) {
+    if (n <= 3) return {cols: Math.max(1, n), rows: 1};
+    if (n == 4) return {cols: 2, rows: 2};
+    return {cols: 3, rows: Math.ceil(n / 3)};
+  }
+  if (shortWide && n > 8) return {cols: Math.ceil(n / 2), rows: 2};
+  if (n <= 4) return {cols: Math.max(1, n), rows: 1};
+  if (n <= 6) return {cols: 3, rows: 2};
+  if (n <= 8) return {cols: 4, rows: 2};
+  return {cols: n <= 9 ? 3 : 4, rows: 3};
+}
+function lobSlot(i, n, cols) {
+  const g = lobGrid(n), row = Math.floor(i / cols), col = i % cols, inRow = Math.min(cols, n - row * cols);
+  const x = (col - (inRow - 1) / 2) * LOB_SPX + (row % 2 ? LOB_SPX * .5 : 0), z = LOB_FRONT - row * LOB_ROWZ;
+  return menuAt(x, z);
+}
+/* who is in the lobby now, matched to the figures in the scene */
+function lobSceneSync() {
+  if (!lobSceneActive()) { lobSceneClear(); return }
+  const P = lobRoster();
+  if (!P.length) { lobSceneClear(); return }
+  const own = G.ents[1];
+  if (!LOB_SC.on) {
+    LOB_SC.on = 1;
+    LOB_SC.mine = {e: own, pos: [...own.pos], yaw: own.yaw, look: own.look, apSig: ''};
+    if (typeof MENU == 'object' && MENU) MENU.swap = null;
+  } else if (!LOB_SC.mine || LOB_SC.mine.e !== own) {
+    /* the menu stage was built again (after a night): this is the person to dress and put back */
+    LOB_SC.mine = {e: own, pos: [...own.pos], yaw: own.yaw, look: own.look, apSig: ''};
+    for (const h of LOB_SC.ents.values()) if (G.ents.includes(h)) G.ents = G.ents.filter(e => e !== h);
+    LOB_SC.ents.clear();
+  }
+  const sig = P.map(p => [p.id, p.name, p.load, JSON.stringify(p.st), JSON.stringify(p.ap || null)].join('|')).join('~');
+  LOB_SC.roster = P; LOB_SC.sig = sig;
+  const stR = $('lobStage').hidden ? null : $('lobStage').getBoundingClientRect();
+  const g = lobGrid(P.length, stR); LOB_SC.cols = g.cols; LOB_SC.rows = g.rows;
+  const lb = $('lobby'); if (lb) lb.classList.toggle('lobmore', P.length > 6);
+  const keep = new Set();
+  P.forEach((p, idx) => {
+    const ap = cleanAp(p.ap || (p.me ? ME.ap : AP0 || {}));
+    const apSig = JSON.stringify(ap);
+    if (p.me) {
+      keep.add('me');
+      if (LOB_SC.mine.apSig !== apSig) {
+        LOB_SC.mine.apSig = apSig;
+        own.ap = wornAp(ap); own.lt = null; own.tool = null;
+        if (typeof menuEquip == 'function') menuEquip(own, own.ap.st, true);
+        if (typeof menuHeadGear == 'function') menuHeadGear(own);
+        if (typeof refreshHold == 'function') refreshHold(own);
+      }
+      return;
+    }
+    keep.add(p.id);
+    let h = LOB_SC.ents.get(p.id);
+    if (!h || !G.ents.includes(h)) {
+      if (h) { G.ents = G.ents.filter(e => e !== h); LOB_SC.ents.delete(p.id) }
+      h = mkHunter({id: 300 + (++LOB_SC.seq), ap, name: '', show: 1});
+      const q0 = lobSlot(idx, P.length, g.cols); h.pos = [q0[0], q0[1], q0[2]]; h.look = h.yaw = PI;
+      h._lob = 1; h.state = 'ok'; h.ground = true; h.vel = [0, 0, 0];
+      h._apSig = apSig;
+      G.ents.push(h); LOB_SC.ents.set(p.id, h);
+      if (typeof menuEquip == 'function') menuEquip(h, h.ap.st, true);
+      if (typeof menuHeadGear == 'function') menuHeadGear(h);
+      if (typeof refreshHold == 'function') refreshHold(h);
+    } else if (h._apSig !== apSig) {
+      h._apSig = apSig; h.ap = wornAp(ap); h.lt = null; h.tool = null;
+      if (typeof menuEquip == 'function') menuEquip(h, h.ap.st, true);
+      if (typeof menuHeadGear == 'function') menuHeadGear(h);
+      if (typeof refreshHold == 'function') refreshHold(h);
+    }
+  });
+  for (const [id, h] of [...LOB_SC.ents]) if (!keep.has(id)) { G.ents = G.ents.filter(e => e !== h); LOB_SC.ents.delete(id) }
+}
+function lobSceneClear() {
+  if (LOB_SC.on && typeof G == 'object' && Array.isArray(G.ents)) {
+    const own = LOB_SC.mine && LOB_SC.mine.e;
+    G.ents = G.ents.filter(e => !e._lob);
+    if (own && G.phase == 'menu' && G.ents[1] === own) {
+      own.pos = [...LOB_SC.mine.pos]; own.yaw = LOB_SC.mine.yaw; own.look = LOB_SC.mine.look; own.vel = [0, 0, 0];
+      delete own._lq; if (own.rig) own.rig.first = 1;
+      if (typeof menuSync == 'function' && (!G.ents[0] || true)) { try { menuSync() } catch (e) {} }
+    }
+  }
+  LOB_SC.ents.clear(); LOB_SC.on = 0; LOB_SC.sig = ''; LOB_SC.tagSig = ''; LOB_SC.roster = null; LOB_SC.mine = null; LOB_SC.tags = []; LOB_SC.d = 0;
+  const lb = $('lobby'); if (lb) lb.classList.remove('lobmore');
+  const box = $('lobTags'); if (box) box.textContent = '';
+}
+function lobScenePlayerEnt(p) {
+  return p.me ? (G.ents && G.ents[1]) : LOB_SC.ents.get(p.id);
+}
+
+/* the camera for the lobby people scene: called from menuCam while the open lobby is on screen */
+function lobCamTick(dt) {
+  const P = LOB_SC.roster || (lobSceneSync(), LOB_SC.roster) || [];
+  const own = G.ents[1]; if (!own) return {cam: [0, 10, 20], D: [0, 0, -1], fov: .5, foc: own};
+  const n = P.length, stage = $('lobStage'), r = stage && stage.getBoundingClientRect ? stage.getBoundingClientRect() : null;
+  const g = lobGrid(n, r && r.width > 40 && r.height > 30 ? r : null), cols = LOB_SC.cols = g.cols, rows = LOB_SC.rows = g.rows;
+  setEnv(1, -.2);
+  const W = innerWidth, H = innerHeight;
+  const has = r && r.width > 40 && r.height > 30;
+  const sw = has ? r.width : W * .58, sh = has ? r.height : H * .76;
+  /* the group sits a little low in the stage: each row of tags gets a band of its own above the heads */
+  const aimF = clamp(.38 + rows * 46 / max(1, sh), .58, .78);
+  const scx = has ? r.left + r.width / 2 : W * .66, scy = has ? r.top + r.height * aimF : H * .5;
+  /* the lens is the screen's own (draw works out hx, hy from the screen), so fit the group to the stage in screen terms */
+  const fov = .5; let hy = fov, hx = fov * (W / max(1, H)); if (W / max(1, H) < 1) { hy = fov * 1.18; hx = hy * (W / max(1, H)) }
+  const frW = sw / W, frH = sh / H;
+  const halfW = ((cols - 1) * LOB_SPX + (cols > 1 ? LOB_SPX * .5 : 0)) / 2 + .78;
+  const halfH = .98 + (rows - 1) * .58;
+  const want = clamp(max(halfW / (hx * frW * .86), halfH / (hy * frH * .82)) + (rows - 1) * .35, 2.85, 40);
+  LOB_SC.d = LOB_SC.d ? damp(LOB_SC.d, want, 2.4, dt || .016) : want;
+  const d = LOB_SC.d;
+  const midZ0 = LOB_FRONT - (rows - 1) * LOB_ROWZ / 2, m0 = menuAt(0, midZ0), gY = terrainH(m0[0], m0[2]);
+  /* camera in front of the front row (in the lamp's own frame, +z runs toward the camera), raised so back rows show */
+  const cp = menuAt(0, LOB_FRONT + .85 + d);
+  let cam = [cp[0], gY + 1.5 + (rows - 1) * 1.0 + d * .04, cp[2]];
+  cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45);
+  /* the figures stand in rows, turned to the camera */
+  P.forEach((p, i) => {
+    const e = lobScenePlayerEnt(p); if (!e) return;
+    const q = lobSlot(i, n, cols), y = terrainH(q[0], q[2]);
+    /* a new place in the group (first call, or someone joined or left): let the legs stand there, not walk after old feet */
+    if (!e._lq || hypot(e._lq[0] - q[0], e._lq[2] - q[2]) > .04) { e._lq = [q[0], q[2]]; if (e.rig) e.rig.first = 1 }
+    e.pos = [q[0], y, q[2]]; e.vel = [0, 0, 0]; e.state = 'ok'; e.ground = true;
+    const face = atan2(cam[0] - q[0], cam[2] - q[2]), sway = sin(T0 * .31 + i * 1.7) * .045;
+    e.yaw = face + sway; e.look = face + sway * .4; e.pitch = .02 * sin(T0 * .37 + i); e.tt = 0;
+  });
+  if (P.length == 1) { own.yaw = own.look = atan2(cam[0] - own.pos[0], cam[2] - own.pos[2]) + sin(T0 * .3) * .05 }
+  /* aim so the middle of the group sits in the middle of the stage */
+  const midX = 0, midZ = midZ0, mp = m0;
+  const T = [mp[0], terrainH(mp[0], mp[2]) + .9, mp[2]];
+  const dtc = len(sub(T, cam)), nx = (scx / W) * 2 - 1, ny = 1 - (scy / H) * 2;
+  /* turn the camera until the middle of the group lands on the middle of the stage (a few small corrections) */
+  let D = norm(sub(T, cam));
+  for (let q = 0; q < 6; q++) {
+    const Rq = norm(cross(D, [0, 1, 0])), Uq = cross(Rq, D), vv = sub(T, cam), zq = dot(vv, D);
+    if (zq < .2) break;
+    const cx = dot(vv, Rq) / (zq * hx), cy = dot(vv, Uq) / (zq * hy), ex = cx - nx, ey = cy - ny;
+    if (abs(ex) + abs(ey) < .0002) break;
+    D = norm(add(D, add(mul(Rq, ex * hx * .85), mul(Uq, ey * hy * .85))));
+  }
+  MENU.camInfo = {cam, D, hx, hy};
+  DOF.focus = dtc; DOF.amt = 0; DOF.on = 1;
+  const m = G.ents[0];
+  if (m && typeof monTick == 'function') { try { monTick(m, cam, dt) } catch (e) {} }
+  return {cam, D, fov, foc: own};
+}
+
+/* warm light over the whole group and a cool rim from behind, on top of the menu's own lights */
+function lobLights(LC) {
+  if (!LOB_SC.roster || !LOB_SC.roster.length) return;
+  const rows = LOB_SC.rows || 1, cols = LOB_SC.cols || 1;
+  const mp = menuAt(0, LOB_FRONT - (rows - 1) * LOB_ROWZ / 2), y = terrainH(mp[0], mp[2]);
+  LC.push({p: [mp[0] + sin(menuYaw0) * 1.6, y + 4.2, mp[2] + cos(menuYaw0) * 1.6], c: [6.4, 4.9, 3.4], r: 16 + cols * 2.2});
+  LC.push({p: [mp[0] - sin(menuYaw0) * 2.6, y + 3.1, mp[2] - cos(menuYaw0) * 2.6], c: [2.1, 2.9, 4.4], r: 15 + cols});
+}
+
+/* the labels over their heads: name, rank, loadout (redrawn only when the people change) */
+function lobTagsTick() {
+  if (!lobSceneActive()) { if (LOB_SC.on) lobSceneClear(); else { const b = $('lobTags'); if (b && b.childElementCount) b.textContent = ''; LOB_SC.tags = []; LOB_SC.tagSig = '' } return }
+  const stage = $('lobStage'), box = $('lobTags'), P = LOB_SC.roster; if (!stage || !box || !P || !P.length) return;
+  if (LOB_SC.tagSig != LOB_SC.sig || box.childElementCount != P.length) {
+    LOB_SC.tagSig = LOB_SC.sig; box.textContent = ''; LOB_SC.tags = [];
+    for (const p of P) {
+      const d = el('div', 'ltag' + (p.me ? ' me' : ''));
+      d.append(el('b', 'lnm', cleanName(p.name) || 'Stranger'));
+      d.append(el('span', 'lrk', lobRankName(p.st)));
+      const ld = lobLoadTxt(p); if (ld) d.append(el('span', 'lld', ld));
+      box.append(d); LOB_SC.tags.push(d);
+    }
+  }
+  const r = stage.getBoundingClientRect(); if (r.width < 2 || r.height < 2) { for (const d of LOB_SC.tags) d.style.display = 'none'; return }
+  if (typeof nahPix != 'function' || !CAMV.rt) return;
+  let maxH = 34;
+  for (const d of LOB_SC.tags) { d.style.display = ''; if (!d._tw || !d._th) { d._tw = d.offsetWidth || 100; d._th = d.offsetHeight || 38 } if (d._th > maxH) maxH = d._th }
+  const cols = LOB_SC.cols || 1, step = maxH + 3, placed = [];
+  /* a tall narrow phone stage: the labels stand in a neat grid across the top, with the figures below */
+  if (innerWidth < innerHeight && r.width < 460) {
+    const cell = r.width / cols;
+    for (let i = 0; i < P.length && i < LOB_SC.tags.length; i++) {
+      const d = LOB_SC.tags[i], row = Math.floor(i / cols), col = i % cols, hw = d._tw / 2;
+      const x = clamp((col + .5) * cell, hw + 2, r.width - hw - 2), y = 4 + row * step + maxH;
+      d.style.display = '';
+      d.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%)';
+    }
+    return;
+  }
+  for (let i = 0; i < P.length; i++) {
+    const p = P[i], d = LOB_SC.tags[i], e = lobScenePlayerEnt(p);
+    if (!d) continue;
+    if (!e || !e.pos) { d.style.display = 'none'; continue }
+    const hp = [e.pos[0], e.pos[1] + sizeOf(e) * 1.96 + .16, e.pos[2]], q = nahPix(hp);
+    if (!q) { d.style.display = 'none'; continue }
+    const x = q[0] - r.left; let y = q[1] - r.top;
+    if (x < 12 || x > r.width - 12 || y > r.height + 20) { d.style.display = 'none'; continue }
+    /* a label for a row further back stands a band higher, so rows of labels never sit on top of each other */
+    y -= Math.floor(i / cols) * step;
+    const hw = d._tw / 2, hh = d._th;
+    let tries = 0;
+    while (tries++ < 4 && placed.some(b => x - hw < b[2] + 3 && b[0] - 3 < x + hw && y - hh < b[3] + 2 && b[1] - 2 < y)) y -= 9;
+    if (y - hh < 2) { d.style.display = 'none'; continue }
+    placed.push([x - hw, y - hh, x + hw, y]);
+    d.style.display = '';
+    d.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%)';
+  }
+}
 /* ===== Depth of field for the character screen =====
    A cheap gather blur on the lit frame: each pixel's blur radius grows with how far it is behind the focus
    distance (a little for things in front). Samples on a golden-angle spiral; sharp things in front are not
@@ -42495,8 +42911,11 @@ setInterval(statFlush, 15e3);
    (taken names are refused, also on the server), the rule and how many changes are left are shown. OK asks a plain
    "Are you sure?" with a Yes, and only then does the name change. The server keeps the same rule and the
    one-account-one-name rule, so another tab or a modified page cannot get around it. */
-const RAM_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss'],
-  RAM_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge'];
+/* a large pool: every first word is at most 6 letters and every second at most 7, so every pair fits NAME_MAX (14) */
+const RAM_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss',
+    'Ash', 'Birch', 'Dusk', 'Dawn', 'Rain', 'Snow', 'Gale', 'Hazel', 'Maple', 'Alder', 'Rowan', 'Aspen', 'Larch', 'Holly', 'Brave', 'Keen', 'Sly', 'Wry', 'True', 'Kind', 'Fierce', 'Gentle', 'Silent', 'Humble', 'Jolly', 'Merry', 'Noble', 'Rapid', 'Sharp', 'Sleek', 'Steady', 'Weary', 'Wise', 'Young', 'Old', 'Grim', 'Glad', 'Umber', 'Ochre', 'Sable', 'Russet', 'Tawny', 'Ashen', 'Cinder', 'Copper', 'Timber', 'River', 'Meadow', 'Valley', 'Forest', 'Willow', 'Autumn', 'Winter', 'Summer', 'Spring'],
+  RAM_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge',
+    'Bear', 'Wolf', 'Boar', 'Deer', 'Elk', 'Moose', 'Marten', 'Weasel', 'Beaver', 'Rabbit', 'Falcon', 'Sparrow', 'Swallow', 'Thrush', 'Magpie', 'Raven', 'Lark', 'Diver', 'Pigeon', 'Panther', 'Cougar', 'Coyote', 'Jackal', 'Bison', 'Ibex', 'Goat', 'Lamb', 'Seal', 'Pike', 'Trout', 'Perch', 'Salmon', 'Beetle', 'Cricket', 'Spider', 'Mantis', 'Hornet', 'Wasp', 'Newt', 'Frog', 'Snake', 'Adder', 'Viper', 'Turtle', 'Ferret', 'Mink', 'Shrew', 'Crane', 'Snipe', 'Plover', 'Curlew', 'Osprey', 'Puffin', 'Dipper', 'Wagtail'];
 function randNameLocal() {
   /* its own random source: never take values from the game's seeded Math.random stream */
   const seed = (Date.now() ^ Math.floor((typeof performance == 'object' ? performance.now() : 0) * 1000) ^ ((randNameLocal.n = (randNameLocal.n || 0) + 1) * 2654435761)) >>> 0;
@@ -42504,6 +42923,14 @@ function randNameLocal() {
   const nxt = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 };
   const pick = a => a[Math.floor(nxt() * a.length)];
   return (pick(RAM_A) + ' ' + pick(RAM_B)).slice(0, NAME_MAX);
+}
+/* base with a number on the end, cut to fit the name limit without ever cutting the number off */
+function randNameWithNumber(base, n, max = NAME_MAX) {
+  const sfx = ' ' + n;
+  if (base.length + sfx.length <= max) return base + sfx;
+  let b = base.slice(0, Math.max(1, max - sfx.length)).replace(/\s+\S*$/, '').trim();
+  if (!b) b = base.slice(0, Math.max(1, max - sfx.length)).trim();
+  return (b + sfx).slice(0, max).trim();
 }
 const nmDay = () => new Date().toISOString().slice(0, 10);
 function nmState(s) {
@@ -42516,8 +42943,8 @@ function nmState(s) {
 function nameState() { ME.nm = nmState(ME.nm); return ME.nm }
 function nameSaveState(s) { if (s && typeof s == 'object') { ME.nm = nmState(s); store.set('nm', ME.nm) } }
 function nameRuleText(s) {
-  if (s.first) return s.left > 0 ? 'First day: you can change your name twice today. ' + s.left + (s.left == 1 ? ' change' : ' changes') + ' left today.' : 'You have used both name changes for today. You can change it again tomorrow.';
-  return s.left > 0 ? 'You can change your name once a day. 1 change left today.' : 'You have used your name change for today. You can change it again tomorrow.';
+  if (s.left > 0) return s.left + (s.left == 1 ? ' name change' : ' name changes') + ' left today.';
+  return s.first ? 'You have used both name changes for today. You can change it again tomorrow.' : 'You have used your name change for today. You can change it again tomorrow.';
 }
 function nameAfterChange() {
   nameUIUpdate();
@@ -42537,15 +42964,15 @@ function nameCheckLocal(raw) {
   const w = NAMEUI.watch; if (!w) return;
   const s = nameState(), cur = limitText(ME.name, NAME_MAX);
   let ok = false, cls = 'bad', msg = '';
-  if (raw.toLowerCase() == cur.toLowerCase()) msg = 'That is already your name.';
-  else if (s.left <= 0) msg = 'That name is available, but ' + (s.first ? 'you have used both changes for today.' : 'you have used your change for today.') + ' Try again tomorrow.';
-  else { ok = true; cls = 'good'; msg = 'That name is available. ' + s.left + (s.left == 1 ? ' change' : ' changes') + ' left today.' }
+  if (raw.toLowerCase() == cur.toLowerCase()) { msg = 'That name is taken by you.'; cls = '' }
+  else if (s.left <= 0) msg = 'That name is available, but you have no name changes left today.';
+  else { ok = true; cls = 'good'; msg = 'That name is available.' }
   w.checked = raw; w.ok = ok; w.setStat(msg, cls);
 }
 function nameRunCheck() {
   const w = NAMEUI.watch; if (!w || !w.inp.isConnected) return;
   const raw = limitText(w.inp.value, NAME_MAX);
-  if (!raw) { w.checked = ''; w.ok = false; w.setStat('Type a name first.', 'bad'); return }
+  if (!raw) { w.checked = ''; w.ok = false; w.setStat('Please enter a name.', 'bad'); return }
   if (raw == w.checked) return;
   clearTimeout(w.timer);
   if (typeof Net == 'object' && Net.kind == 'online' && ACCT.ready && ME.tok) {
@@ -42558,19 +42985,20 @@ function nameCheckReply(m) {
   if (m.state) nameSaveState(m.state);
   w.checked = limitText(w.inp.value, NAME_MAX); w.ok = !!(m.ok && m.avail && m.can);
   let msg = m.msg || m.err || '', cls = w.ok ? 'good' : 'bad';
-  if (w.ok && m.state) msg = 'That name is available. ' + m.state.left + (m.state.left == 1 ? ' change' : ' changes') + ' left today.';
+  const cur = limitText(ME.name, NAME_MAX);
+  if (w.checked.toLowerCase() == cur.toLowerCase()) { msg = 'That name is taken by you.'; cls = '' }
+  else if (w.ok) msg = 'That name is available.';
+  else if (m.code == 'limit' || (m.avail && !m.can)) msg = 'That name is available, but you have no name changes left today.';
+  else if (m.code == 'taken' || (m.ok && !m.avail)) msg = 'That name is taken.';
   w.setStat(msg, cls);
-  const rule = document.querySelector('.nmflow .nmrule'); if (rule) rule.textContent = nameRuleText(nameState());
 }
 function nameTryNext() {
   const w = NAMEUI.watch; if (!w || NAMEUI.pending) return false;
   const raw = limitText(w.inp.value, NAME_MAX);
-  if (!raw) { w.setStat('Type a name first.', 'bad'); w.inp.focus(); return false }
+  if (!raw) { w.setStat('Please enter a name.', 'bad'); w.inp.focus(); return false }
+  if (raw.toLowerCase() == limitText(ME.name, NAME_MAX).toLowerCase()) { w.checked = raw; w.ok = false; w.setStat('That name is taken by you.', ''); return false }
   if (w.checked != raw || !w.ok) { if (w.checked != raw) nameRunCheck(); return false }
-  const s = nameState();
-  const text = 'Change your name to “' + raw + '”? ' +
-    (s.first ? (s.left > 1 ? 'This is your first day, so you get two changes today. You have ' + s.left + ' left.' : 'You have 1 name change left today.') : 'You can change your name once a day.') +
-    ' If you say yes, you cannot change it again until tomorrow.';
+  const text = 'Change your name to “' + raw + '”?';
   dlgOpen({title: 'Change your name?', text, cls: 'ask', focus: 0,
     buttons: [['Cancel', 'txt'], ['Yes, change it', 'big', () => { nameSubmit(raw); return true }]]});
   return false;
@@ -42620,25 +43048,28 @@ function openNameFlow(msg) {
   NAMEUI.msg = msg || '';
   const s = nameState();
   const box = el('div', 'nmflow');
-  const inp = el('input', 'nminp'); inp.type = 'text'; inp.id = 'nameIn'; inp.maxLength = NAME_MAX; inp.value = ''; inp.placeholder = 'Type a new name'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.dataset.k = 'nmi'; inp.setAttribute('aria-label', 'New name');
+  const cur = limitText(ME.name, NAME_MAX);
+  const inp = el('input', 'nminp'); inp.type = 'text'; inp.id = 'nameIn'; inp.maxLength = NAME_MAX; inp.value = cur; inp.placeholder = 'Your name'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.dataset.k = 'nmi'; inp.setAttribute('aria-label', 'Your name');
   const stat = el('p', 'nmstat'); stat.dataset.k = 'nmstat'; stat.setAttribute('role', 'status'); stat.setAttribute('aria-live', 'polite');
-  const rule = el('p', 'nmrule', nameRuleText(s));
-  const note = el('p', 'nmnote2', 'Names are unique. Case, accents and spacing do not make a different name.');
-  box.append(inp, stat, rule, note);
+  box.append(inp, stat);
   const setStat = (txt, cls) => { stat.textContent = txt || ''; stat.className = 'nmstat' + (cls ? ' ' + cls : '') };
-  if (NAMEUI.msg) setStat(NAMEUI.msg, 'bad');
-  else setStat(s.left > 0 ? 'Type a new name. It is checked as you type.' : 'You have no name changes left today.', s.left > 0 ? '' : 'bad');
-  const w = {inp, stat, setStat, seq: 0, timer: 0, checked: '', ok: false};
+  const w = {inp, stat, setStat, seq: 0, timer: 0, checked: cur, ok: false};
   NAMEUI.watch = w;
+  if (NAMEUI.msg) setStat(NAMEUI.msg, 'bad');
+  else if (s.left <= 0) setStat('You have no name changes left today. Your name is taken by you.', 'bad');
+  else setStat('That name is taken by you.', '');
   inp.oninput = () => {
     if (Array.from(inp.value).length > NAME_MAX) inp.value = Array.from(inp.value).slice(0, NAME_MAX).join('');
     w.checked = ''; w.ok = false; clearTimeout(w.timer);
+    const raw = limitText(inp.value, NAME_MAX);
+    if (raw.toLowerCase() == cur.toLowerCase()) { w.checked = raw; setStat('That name is taken by you.', ''); return }
     setStat('Checking...', ''); w.timer = setTimeout(nameRunCheck, 240);
   };
   inp.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); nameTryNext() } };
-  const shown = dlgOpen({title: 'Change your name', text: 'Type your new name. It is checked as you type, and you will be asked to say yes before it changes.', body: box, cls: 'ask nmask', focus: inp,
-    buttons: [['Cancel', 'txt'], ['OK', 'big', nameTryNext]], closed: () => { NAMEUI.watch = null; clearTimeout(w.timer) }});
+  const shown = dlgOpen({title: 'Please enter your name', text: '', body: box, cls: 'ask nmask', focus: inp,
+    buttons: [['Cancel', 'txt'], ['OK', 'big', nameTryNext]], closed: () => { NAMEUI.watch = null; clearTimeout(w.timer), clearTimeout(openNameFlow.sel) }});
   if (!shown) NAMEUI.watch = null;
+  else openNameFlow.sel = setTimeout(() => { try { if (inp.isConnected) { inp.focus({preventScroll: true}); inp.select() } } catch (e) {} }, 30);
 }
 /* the Name tab of the character screen */
 function namePanel() {
@@ -48286,8 +48717,13 @@ document.addEventListener('resume', () => { if (!document.hidden) appBack() });
    A blur that is over at once (a permission prompt, the full-screen switch) does not count. */
 addEventListener('blur', () => { if (window.__T) return; clearTimeout(LIFE.bt); LIFE.bt = setTimeout(() => { if (!document.hasFocus()) appLeave() }, TOUCH0 ? 0 : 250) });
 addEventListener('focus', () => { if (!document.hidden) appBack() });
-/* a browser that will not start sound again without a press: the first one after coming back does it */
-for (const t of ['pointerdown', 'keydown', 'touchend']) addEventListener(t, () => { if (!LIFE.away && !LIFE.muted && !document.hidden && typeof AU != 'undefined' && AU && AU.ctx && AU.ctx.state != 'running' && AU.ctx.state != 'closed') try { AU.ctx.resume().catch(() => {}) } catch (e) {} }, {capture: true, passive: true});
+/* the first tap or key anywhere in the app starts the sound (not only the buttons that used to do it), and a browser
+   that will not start it again without a press gets it on the first one after coming back */
+for (const t of ['pointerdown', 'keydown', 'touchend']) addEventListener(t, () => {
+  if (typeof audioInit == 'function') { try { audioInit() } catch (e) {} }
+  if (LIFE.muted && !LIFE.away && !document.hidden && typeof lifeUnmute == 'function') { try { lifeUnmute() } catch (e) {} }
+  if (!LIFE.away && !LIFE.muted && !document.hidden && typeof AU != 'undefined' && AU && AU.ctx && AU.ctx.state != 'running' && AU.ctx.state != 'closed') try { const p = AU.ctx.resume(); p && p.catch && p.catch(() => {}) } catch (e) {}
+}, {capture: true, passive: true});
 /* ===== Dialogs and the mouse =====
    The game only takes the mouse (pointer lock) while you are actually playing. Whenever a dialog or a screen is
    over the game (how to play, pause, settings, a question, the share popup, an update) the cursor stays free,

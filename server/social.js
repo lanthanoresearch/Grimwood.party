@@ -43,8 +43,19 @@ const fold = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLow
 const int = (v, lo, hi) => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; };
 const obj = v => v && typeof v == 'object' && !Array.isArray(v) ? v : {};
 /* Player names: one account to a name (any case, accents or spacing), one change a day, two on the first day. */
-const NAME_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss'],
-  NAME_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge'];
+const NAME_A = ['Quiet', 'Amber', 'Grey', 'Lucky', 'Wild', 'Mossy', 'Swift', 'Hollow', 'Pale', 'Rusty', 'Silver', 'Dusky', 'Bold', 'Calm', 'Cedar', 'Storm', 'Pine', 'Ember', 'Frost', 'Mist', 'Stone', 'Moss',
+    'Ash', 'Birch', 'Dusk', 'Dawn', 'Rain', 'Snow', 'Gale', 'Hazel', 'Maple', 'Alder', 'Rowan', 'Aspen', 'Larch', 'Holly', 'Brave', 'Keen', 'Sly', 'Wry', 'True', 'Kind', 'Fierce', 'Gentle', 'Silent', 'Humble', 'Jolly', 'Merry', 'Noble', 'Rapid', 'Sharp', 'Sleek', 'Steady', 'Weary', 'Wise', 'Young', 'Old', 'Grim', 'Glad', 'Umber', 'Ochre', 'Sable', 'Russet', 'Tawny', 'Ashen', 'Cinder', 'Copper', 'Timber', 'River', 'Meadow', 'Valley', 'Forest', 'Willow', 'Autumn', 'Winter', 'Summer', 'Spring'],
+  NAME_B = ['Heron', 'Fox', 'Wren', 'Otter', 'Hare', 'Owl', 'Crow', 'Lynx', 'Badger', 'Finch', 'Stag', 'Moth', 'Toad', 'Hawk', 'Vole', 'Robin', 'Kestrel', 'Thistle', 'Fern', 'Willow', 'Creek', 'Ridge',
+    'Bear', 'Wolf', 'Boar', 'Deer', 'Elk', 'Moose', 'Marten', 'Weasel', 'Beaver', 'Rabbit', 'Falcon', 'Sparrow', 'Swallow', 'Thrush', 'Magpie', 'Raven', 'Lark', 'Diver', 'Pigeon', 'Panther', 'Cougar', 'Coyote', 'Jackal', 'Bison', 'Ibex', 'Goat', 'Lamb', 'Seal', 'Pike', 'Trout', 'Perch', 'Salmon', 'Beetle', 'Cricket', 'Spider', 'Mantis', 'Hornet', 'Wasp', 'Newt', 'Frog', 'Snake', 'Adder', 'Viper', 'Turtle', 'Ferret', 'Mink', 'Shrew', 'Crane', 'Snipe', 'Plover', 'Curlew', 'Osprey', 'Puffin', 'Dipper', 'Wagtail'];
+export const NAME_POOL = {A: NAME_A, B: NAME_B};
+/* base with a number on the end, cut to fit the name limit without ever cutting the number off */
+export function numberName(base, n, max = 14) {
+  const sfx = ' ' + n;
+  if (base.length + sfx.length <= max) return base + sfx;
+  let b = base.slice(0, Math.max(1, max - sfx.length)).replace(/\s+\S*$/, '').trim();
+  if (!b) b = base.slice(0, Math.max(1, max - sfx.length)).trim();
+  return (b + sfx).slice(0, max).trim();
+}
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const dayKey = ms => new Date(ms || Date.now()).toISOString().slice(0, 10);
 const SIGNIN_MS = 10 * 60e3;                            // a sign-in code works for ten minutes, once
@@ -167,17 +178,28 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     return {day, n, max, left: max - n, first: madeDay === day ? 1 : 0};
   }
   function randomName() {
-    for (let i = 0; i < 80; i++) { const n = pick(NAME_A) + ' ' + pick(NAME_B); if (!nameOwner(n)) return n; }
-    for (let i = 2; i < 999; i++) { const n = (pick(NAME_A) + ' ' + pick(NAME_B) + ' ' + i).slice(0, NAME_MAX); if (!nameOwner(n)) return n; }
-    return ('Guest ' + Math.floor(Math.random() * 9000 + 1000)).slice(0, NAME_MAX);
+    /* the whole pool, from a random start, so no name in it comes twice while any pair is free */
+    const total = NAME_A.length * NAME_B.length, start = Math.floor(Math.random() * total);
+    for (let k = 0; k < total; k++) {
+      const i = (start + k) % total, n = NAME_A[Math.floor(i / NAME_B.length)] + ' ' + NAME_B[i % NAME_B.length];
+      if (!nameOwner(n)) return n;
+    }
+    /* every pair is taken: numbers on the end until one is free, never running out */
+    let base = pick(NAME_A) + ' ' + pick(NAME_B);
+    for (let n = 2; n < 1e7; n++) {
+      const c = numberName(base, n, NAME_MAX);
+      if (!nameOwner(c)) return c;
+      if (n % 101 === 0) base = pick(NAME_A) + ' ' + pick(NAME_B);
+    }
+    for (let n = 2; ; n++) { const c = numberName(pick(NAME_A) + ' ' + pick(NAME_B), n, NAME_MAX); if (!nameOwner(c)) return c }
   }
   /* can this account change to this name now? {ok, name, state} or {ok:0, err, code, name, state} */
   function nameRule(a, raw) {
     const name = txt(raw, NAME_MAX), state = nameState(a);
     if (!fold(name)) return {ok: 0, err: 'Type a name first.', code: 'bad', name, state};
-    if (fold(name) === fold(a.name || '')) return {ok: 0, err: 'That is already your name.', code: 'same', name, state};
+    if (fold(name) === fold(a.name || '')) return {ok: 0, err: 'That name is taken by you.', code: 'same', name, state};
     if (state.left <= 0) return {ok: 0, err: state.first ? 'You have used both name changes for today. Try again tomorrow.' : 'You have used your name change for today. Try again tomorrow.', code: 'limit', name, state};
-    if (nameOwner(name, a.id)) return {ok: 0, err: 'That name is taken. Try another.', code: 'taken', name, state};
+    if (nameOwner(name, a.id)) return {ok: 0, err: 'That name is taken.', code: 'taken', name, state};
     return {ok: 1, name, state};
   }
   const meOf = a => ({id: a.id, fc: a.fc, name: a.name || '', ap: a.ap || null, set: a.set || null, st: a.st, at: a.at || 0, made: a.made, nm: nameState(a),
@@ -451,10 +473,10 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
       if (!allow('nm:' + a.id, 90, 60e3)) return reply({err: 'Too many checks. Wait a moment.', q: m.q});
       const name = txt(m.name, NAME_MAX), state = nameState(a), key = fold(name), cur = fold(a.name || ''), can = state.left > 0;
       let code = '', msg = '', avail = 0;
-      if (!key) { code = 'bad'; msg = 'Type a name first.'; }
-      else if (key === cur) { code = 'same'; msg = 'That is already your name.'; }
-      else if (nameOwner(name, a.id)) { code = 'taken'; msg = 'That name is taken. Try another.'; }
-      else { avail = 1; msg = can ? 'That name is available.' : (state.first ? 'That name is available, but you have used both changes for today.' : 'That name is available, but you have used your change for today.'); }
+      if (!key) { code = 'bad'; msg = 'Please enter a name.'; }
+      else if (key === cur) { code = 'same'; msg = 'That name is taken by you.'; }
+      else if (nameOwner(name, a.id)) { code = 'taken'; msg = 'That name is taken.'; }
+      else { avail = 1; msg = can ? 'That name is available.' : 'That name is available, but you have no name changes left today.'; }
       return reply({ok: 1, q: m.q, name, avail, can: can ? 1 : 0, code, msg, state, cur: a.name || ''});
     }
     if (op == 'rename') {   // a confirmed name change

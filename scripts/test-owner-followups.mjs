@@ -19,11 +19,11 @@ await E(`S.calm=1;menuScene();show('menu');openCust();0`);
 ok(await E(`CUST.tab=='name'`), 'Customize opens on the first page, Name');
 const oldName = await E(`ME.name`);
 await E(`openNameFlow();0`);
-const flow = await J(`return {inputs:$('dlgB').querySelectorAll('input').length, cur:!!$('dlgB').querySelector('.nmcur'), lab:!!$('dlgB').querySelector('.nmcur .nmnow'), btns:[...$('dlgR').children].map(b=>b.textContent), title:$('dlgT').textContent}`);
-ok(flow.inputs == 1 && !flow.cur && flow.btns.join() == 'Cancel,OK', 'the name flow has one box, for the new name only, and OK', flow);
+const flow = await J(`const i=$('dlgB').querySelector('[data-k=nmi]');return {inputs:$('dlgB').querySelectorAll('input').length, val:i.value, stat:$('dlgB').querySelector('[data-k=nmstat]').textContent, btns:[...$('dlgR').children].map(b=>b.textContent), title:$('dlgT').textContent}`);
+ok(flow.inputs == 1 && flow.val == oldName && /taken by you/i.test(flow.stat) && flow.btns.join() == 'Cancel,OK' && flow.title == 'Please enter your name', 'the name flow opens with your current name in the box, says it is taken by you, and just asks for your name', flow);
 await E(`const i=$('dlgB').querySelector('[data-k=nmi]');i.value=${JSON.stringify(oldName)};i.dispatchEvent(new Event('input',{bubbles:true}));0`);
 await p.waitForTimeout(400);
-ok(await E(`/already your name/i.test($('dlgB').querySelector('[data-k=nmstat]').textContent)`), 'typing your current name says it is already yours');
+ok(await E(`/taken by you/i.test($('dlgB').querySelector('[data-k=nmstat]').textContent)`), 'typing your current name says it is taken by you');
 await E(`const i=$('dlgB').querySelector('[data-k=nmi]');i.value='Zephyr Finch';i.dispatchEvent(new Event('input',{bubbles:true}));0`);
 await p.waitForTimeout(400);
 ok(await E(`/available/i.test($('dlgB').querySelector('[data-k=nmstat]').textContent)&&ME.name==${JSON.stringify(oldName)}`), 'an available name is said to be available before anything changes');
@@ -36,10 +36,10 @@ ok(renamed.name == 'Zephyr Finch' && renamed.stored == 'Zephyr Finch' && renamed
 /* no changes left today: available is said, but OK does not open the Yes question */
 await E(`nameSaveState({day:nmDay(),n:2,max:2,left:0,first:true});openNameFlow();const i=$('dlgB').querySelector('[data-k=nmi]');i.value='Misty Vale';i.dispatchEvent(new Event('input',{bubbles:true}));0`);
 await p.waitForTimeout(400);
-ok(await E(`/available/i.test($('dlgB').querySelector('[data-k=nmstat]').textContent)&&/used both/i.test($('dlgB').querySelector('[data-k=nmstat]').textContent)`), 'with both changes used the flow still says the name is available, and why it cannot be taken');
+ok(await E(`/available/i.test($('dlgB').querySelector('[data-k=nmstat]').textContent)&&/no name changes left/i.test($('dlgB').querySelector('[data-k=nmstat]').textContent)`), 'with both changes used the flow still says the name is available, and that no changes are left');
 await E(`[...$('dlgR').children].find(b=>b.textContent=='OK').click();0`);
 const blocked = await J(`return {title:$('dlgT').textContent, name:ME.name}`);
-ok(blocked.title == 'Change your name' && blocked.name == 'Zephyr Finch', 'OK with no changes left does not open the Yes question and changes nothing', blocked);
+ok(blocked.title == 'Please enter your name' && blocked.name == 'Zephyr Finch', 'OK with no changes left does not open the Yes question and changes nothing', blocked);
 await E(`dlgCancel();0`);
 
 /* ---- loadouts: fixed popup, Edit for name and icon; main-menu loadout is the game default ---- */
