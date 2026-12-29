@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="3bd5b67fe91a">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="55cae05ae2eb">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -3170,9 +3170,10 @@ body:has(#pause:not([hidden])) #nah{display:none}
    crammed; Share is a small corner button, not a main button).
    Home: a glass dock at the foot/left with Play, three tiles and the loadout row; Share and What's new are small
    round-corner tools in the top corner beside the settings gear.
-   Customize: the editor is a floating dock with a clear rail of kinds; "You" and the thing you picked are floating
-   docks at the right. On an upright phone the sheet gives the lists their room (loadout in the header, group labels
-   read out only), the thing you picked is a small tappable picture in the corner, and its full card opens in a pop-up. */
+   Customize: three columns of about a third each: the tabs and the list on the left, your person on a dark stage in the
+   middle, and "You" with the thing you picked on the right. On an upright phone the sheet gives the lists their room at
+   the foot, the stats sit in a slim bar at the top, the thing you picked is a small tappable picture in the corner, and
+   its full card opens in a pop-up. */
 
 /* ---------- HOME ---------- */
 #mHome{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;padding:calc(26px + var(--st)) 80px calc(22px + var(--sb)) calc(clamp(24px,5vw,72px) + var(--sl));background:linear-gradient(90deg,rgba(3,5,4,.84) 0%,rgba(3,5,4,.46) 26%,rgba(3,5,4,.08) 46%,transparent 58%);animation:fade .7s ease both}
@@ -3205,9 +3206,13 @@ body:has(#pause:not([hidden])) #nah{display:none}
 #mHome .mstat{font-size:12px;min-height:0;line-height:1.3;padding:0 4px;color:var(--dim);opacity:.9;animation:fade 1.2s .4s both}
 #mHome .mstat:empty{display:none}
 
-/* ---------- CUSTOMIZE: the floating docks ---------- */
-#cust{--pad-edge:14px;--pw:clamp(408px,34vw,480px);--sw:min(316px,24vw)}
-#cust .cpanel{position:absolute;left:calc(var(--pad-edge) + var(--sl));top:calc(var(--pad-edge) + var(--st));bottom:calc(var(--pad-edge) + var(--sb));width:var(--pw);display:grid;grid-template-columns:152px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0;border-radius:18px;border:1px solid rgba(236,229,214,.12);background:linear-gradient(180deg,rgba(17,19,17,.93),rgba(8,10,9,.93));box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;animation:slideL .4s var(--ease) both;--fadeL:152px}
+/* ---------- CUSTOMIZE: three columns, about a third each ---------- */
+/* the tabs and the list on the left, your person on the dark stage in the middle, your stats and the thing you picked on the right */
+#cust{--pad-edge:12px;--rail:clamp(136px,9vw,156px);--pw:clamp(340px,33.333vw,640px);--sw:clamp(340px,33.333vw,640px)}
+/* the stage fades to near-black at its edges, so the panels meet the dark like the menu and the person stands out in the middle */
+#cust::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(4,6,5,.92) 0%,rgba(4,6,5,.92) 30%,rgba(4,6,5,.52) 37.5%,rgba(4,6,5,.16) 44%,rgba(4,6,5,0) 50%,rgba(4,6,5,.16) 56%,rgba(4,6,5,.52) 62.5%,rgba(4,6,5,.92) 70%,rgba(4,6,5,.92) 100%),linear-gradient(180deg,rgba(4,6,5,.5) 0%,rgba(4,6,5,0) 9%,rgba(4,6,5,0) 91%,rgba(4,6,5,.5) 100%)}
+#cust .cpanel{position:absolute;left:calc(var(--pad-edge) + var(--sl));top:calc(var(--pad-edge) + var(--st));bottom:calc(var(--pad-edge) + var(--sb));width:var(--pw);display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0;border-radius:18px;border:1px solid rgba(236,229,214,.12);background:linear-gradient(180deg,rgba(17,19,17,.95),rgba(8,10,9,.95));box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;animation:slideL .4s var(--ease) both;--fadeL:var(--rail)}
+@keyframes slideCol{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 #cust .cpanel::after{background:linear-gradient(rgba(9,11,10,0),rgba(9,11,10,.96) 80%)}
 /* the header bar: back, your name, Save, and the More menu */
 #cust .chead{grid-column:1/-1;grid-row:1;position:relative;display:flex;align-items:center;gap:6px;min-height:56px;padding:9px 10px 9px 10px;margin:0;border-bottom:1px solid var(--line)}
@@ -3224,21 +3229,21 @@ body:has(#pause:not([hidden])) #nah{display:none}
 /* the rail of kinds: one clean rounded row each, labels on one line */
 #cust .ctabs{grid-column:1;grid-row:2;width:auto;display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:8px 0 10px;margin:0;border:0;border-right:1px solid var(--line);background:rgba(0,0,0,.2);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;touch-action:pan-y}
 #cust .ctabs::-webkit-scrollbar{display:none}
-#cust .ctabs button{flex:1 1 34px;min-height:34px;max-height:46px;display:flex;align-items:center;gap:8px;padding:0 8px 0 9px;margin:1px 7px;border:0;border-radius:10px;font-size:13px;line-height:1.1;text-align:left;white-space:nowrap;color:var(--dim);overflow:hidden;margin-bottom:-1px}
+#cust .ctabs button{flex:1 1 34px;min-height:34px;max-height:46px;display:flex;align-items:center;gap:7px;padding:0 6px 0 8px;margin:1px 6px;border:0;border-radius:10px;font-size:13px;line-height:1.1;text-align:left;white-space:nowrap;color:var(--dim);overflow:hidden;margin-bottom:-1px}
 #cust .ctabs button svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
 #cust .ctabs button span{overflow:hidden;text-overflow:ellipsis}
 #cust .ctabs button:hover{color:var(--ink);background:rgba(236,229,214,.055)}
 #cust .ctabs button[aria-selected=true]{color:var(--ink);background:rgba(232,105,43,.16);box-shadow:inset 0 0 0 1px rgba(232,105,43,.45)}
 #cust .ctabs button[aria-selected=true] svg{color:var(--em2);opacity:1}
 #cust .ctabs button:focus-visible{outline-offset:-2px}
-#cust .ctabs .ctglabel{flex:none;margin:0;padding:9px 11px 4px;font:700 8.5px/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cust .ctabs .ctglabel{flex:none;margin:0;padding:9px 9px 4px;font:700 8.5px/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* on a computer the two groups share the rail, split by a clear line: your person above, this loadout below */
 #cust .ctabs .ctglabel[data-grp=person]{padding-top:6px}
 #cust .ctabs .ctglabel[data-grp=loadout]{margin-top:8px;border-top:1px solid rgba(236,229,214,.2);padding-top:12px}
 /* the two phone tabs: hidden on a computer; the phone rules below show them */
 #cust .ctabs .csec{display:none}
 /* the loadout switch sits in the loadout section, with its kinds, and fits its own border comfortably */
-#cust .ctabs .lobar{display:block;padding:0 7px 4px;margin:0;max-width:none;min-width:0}
+#cust .ctabs .lobar{display:block;padding:0 6px 4px;margin:0;max-width:none;min-width:0}
 #cust .ctabs .lobtn{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;width:100%;min-height:40px;padding:4px 6px 4px 5px;margin:0;border-radius:11px;border:1px solid rgba(236,229,214,.15);background:rgba(236,229,214,.055);font-size:12.5px;line-height:1.15;color:var(--ink);text-align:left;overflow:hidden;box-sizing:border-box}
 #cust .ctabs .lobtn:hover,#cust .ctabs .lobtn:focus-visible{border-color:var(--em)}
 #cust .ctabs .lobtn[aria-expanded=true]{border-color:var(--em);background:rgba(232,105,43,.16)}
@@ -3252,23 +3257,28 @@ body:has(#pause:not([hidden])) #nah{display:none}
 #cust .cbody .kc{border-radius:10px;background:rgba(255,248,235,.045);border-color:rgba(236,229,214,.12);transition:border-color .15s,background .15s}
 #cust .cbody .kc:hover{border-color:rgba(232,105,43,.65);background:rgba(232,105,43,.08)}
 #cust .cbody .kc[aria-checked=true]{border-color:var(--em);background:rgba(232,105,43,.16);box-shadow:inset 0 0 0 1px rgba(232,105,43,.3)}
-/* the right docks: You, and the thing you picked */
-#cust .sside,:root.tx2 #cust .sside{position:absolute;right:calc(var(--pad-edge) + var(--sr));top:50%;transform:translateY(-50%);width:var(--sw);display:flex;flex-direction:column;gap:10px;--card:162px;pointer-events:none;animation:slideR .5s .08s var(--ease) both}
-#cust .spanel,:root.tx2 #cust .spanel{position:static;transform:none;width:auto;animation:none;--rmax:27px;--sf:14px;--room:calc(100dvh - 86px - var(--card) - var(--st) - var(--sb));padding:14px 14px 12px;border-radius:18px;background:linear-gradient(180deg,rgba(15,17,15,.9),rgba(8,10,9,.9));border:1px solid rgba(236,229,214,.12);box-shadow:0 22px 60px rgba(0,0,0,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-:root.tx2 #cust .spanel{--rmax:31px;--sf:15.5px}
-#cust .spanel h3{display:flex;align-items:center;gap:8px;margin:0 0 9px;padding-bottom:8px;border-bottom:1px solid var(--line2);font:700 10.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--em)}
+/* the right dock: You above, the thing you picked below, the same height as the lists so the three columns line up */
+#cust .sside,:root.tx2 #cust .sside{position:absolute;right:calc(var(--pad-edge) + var(--sr));top:calc(var(--pad-edge) + var(--st));bottom:calc(var(--pad-edge) + var(--sb));transform:none;width:var(--sw);display:flex;flex-direction:column;gap:10px;--card:clamp(128px,23dvh,176px);pointer-events:none;border-radius:18px;border:1px solid rgba(236,229,214,.12);background:linear-gradient(180deg,rgba(17,19,17,.95),rgba(8,10,9,.95));box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;animation:slideCol .5s .08s var(--ease) both}
+#cust .spanel,:root.tx2 #cust .spanel{position:static;transform:none;width:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;animation:none;--rmax:clamp(32px,5.2dvh,56px);--sf:clamp(15px,1.05vw,19px);--room:calc(100dvh - var(--card) - var(--st) - var(--sb) - 2*var(--pad-edge) - 122px);padding:16px 18px 10px;border-radius:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+:root.tx2 #cust .spanel{--rmax:clamp(35px,5.6dvh,60px);--sf:clamp(16px,1.15vw,20.5px)}
+#cust .spanel .sttop{margin-bottom:8px;min-height:30px;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+#cust .sttabs button{min-height:30px;padding:0 14px;font-size:12px}
+#cust #stats{margin:0}
+#cust .spanel h3{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;font:700 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--em)}
 #cust .spanel h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--em2);box-shadow:0 0 8px rgba(232,105,43,.8)}
-#cust .tcard{pointer-events:auto;position:relative;height:var(--card);display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:0 14px;padding:0 16px;border-radius:18px;background:linear-gradient(180deg,rgba(24,17,12,.92),rgba(10,10,8,.92));border:1px solid rgba(232,105,43,.32);box-shadow:0 22px 60px rgba(0,0,0,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
-#cust .tcard h3{font:400 20px/1.15 var(--serif)}
-#cust .tpic{width:84px;height:62px}
+#cust .tcard{pointer-events:auto;position:relative;flex:none;height:var(--card);margin:0 12px 12px;display:grid;grid-template-columns:clamp(64px,22%,112px) minmax(0,1fr);align-items:center;gap:0 16px;padding:0 18px;border-radius:14px;background:linear-gradient(180deg,rgba(26,18,12,.94),rgba(11,10,8,.94));border:1px solid rgba(232,105,43,.34);box-shadow:0 14px 34px rgba(0,0,0,.4);overflow:hidden}
+#cust .tcard .tinfo{padding-top:10px}
+#cust .tcard h3{font:400 clamp(19px,1.6vw,25px)/1.15 var(--serif)}
+#cust .tpic{width:100%;height:clamp(48px,calc(var(--card)*.48),84px)}
+#cust .tstats{font-size:clamp(12px,1vw,14.5px);gap:0 10px}
 #cust .topen{display:none}
-#dragHint{left:calc(50% + (var(--pw,408px) - var(--sw,316px)) / 2);bottom:calc(16px + var(--sb))}
-#cust{--pw:clamp(408px,34vw,480px);--sw:min(316px,24vw)}
+#dragHint{left:50%;bottom:calc(16px + var(--sb));text-align:center}
 
-/* ---------- CUSTOMIZE on a sideways phone: the compact rail, the stats and card at the top right ---------- */
+/* ---------- CUSTOMIZE on a sideways phone: three columns, about a third each, edge to edge ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- #cust{--pad-edge:0px;--sw:min(320px,39vw);--pw:clamp(266px,40vw,330px)}
- #cust .cpanel{left:calc(var(--sl));top:0;bottom:0;width:var(--pw);grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);border-radius:0 16px 16px 0;border-left:0;--fadeL:96px}
+ #cust{--pad-edge:0px;--rail:96px;--pw:clamp(268px,36vw,310px);--sw:clamp(240px,33.333vw,300px)}
+ #cust::before{background:radial-gradient(ellipse 24% 92% at 52% 50%,rgba(4,6,5,0) 0%,rgba(4,6,5,0) 32%,rgba(4,6,5,.5) 62%,rgba(4,6,5,.94) 88%)}
+ #cust .cpanel{left:0;top:0;bottom:0;width:var(--pw);padding-left:var(--sl);grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);border-radius:0 16px 16px 0;border-left:0;--fadeL:calc(var(--rail) + var(--sl))}
  #cust .chead{min-height:46px;padding:5px 6px 5px 8px;gap:5px}
  #cust .chead .back{width:36px;height:36px;min-height:36px}
  #cust #nm.nmbtn{height:36px;font-size:16px;padding:0 5px}
@@ -3291,22 +3301,27 @@ body:has(#pause:not([hidden])) #nah{display:none}
  #cust .ctabs .loCv{display:none}
  #cust .cbody{padding:2px 10px 10px;--cpt:2px}
  #cust .pbar{margin-left:-10px;margin-right:-10px}
- #cust .sside,:root.tx2 #cust .sside{--card:96px;top:calc(8px + var(--st));right:calc(8px + var(--sr));transform:none;width:var(--sw);gap:6px;animation:fade .5s both}
- #cust .spanel,:root.tx2 #cust .spanel{--room:calc(100dvh - 42px - var(--card) - var(--st) - var(--sb) - 22px);padding:7px 8px 5px;border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+ /* the right dock: the stats tabs and the rows at the top, the thing you picked at the foot; edge to edge like the lists */
+ #cust .sside,:root.tx2 #cust .sside{--card:102px;top:0;bottom:0;right:0;transform:none;width:var(--sw);gap:6px;padding:calc(6px + var(--st)) calc(8px + var(--sr)) calc(6px + var(--sb)) 8px;border-radius:16px 0 0 16px;border-right:0;animation:fade .5s both}
+ #cust .spanel,:root.tx2 #cust .spanel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:2px 0 0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;--rmax:28px;--sf:13px;--room:calc(100dvh - var(--st) - var(--sb) - var(--card) - 60px)}
  #cust .spanel h3{display:none}
- #cust #stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:auto;column-gap:9px;row-gap:1px;align-content:start;max-height:calc(100dvh - 50px - var(--card) - var(--st) - var(--sb));overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+ #cust .spanel .sttop{margin-bottom:5px;min-height:30px;height:30px;gap:8px;padding-bottom:0;border-bottom:0}
+ #cust .sttabs button{height:28px;min-height:28px;padding:0 11px;font-size:11px;box-sizing:border-box}
+ #cust #stats{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(var(--m,9),var(--rh));grid-auto-flow:row;grid-auto-rows:var(--rh);column-gap:10px;row-gap:0;align-content:start;max-height:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;--rh:min(var(--rmax,28px),calc(var(--room)/var(--m,9)));margin:0}
  #cust #stats::-webkit-scrollbar{display:none}
- #cust .st{min-height:16px;padding:0 1px 1px;column-gap:2px;font-size:11px;margin:0}
- #cust .tcard{height:var(--card);grid-template-columns:40px minmax(0,1fr);gap:0 6px;padding:0 6px;border-radius:12px}
- #cust .tpic{width:40px;height:30px}
- #cust .tcard h3{font-size:13.5px;line-height:1.1;height:2.2em}
- #cust .tstats{font-size:9.5px}
+ #cust .st{height:var(--rh);min-height:0;padding:0 3px 1px;column-gap:3px;font-size:min(var(--sf,13px),calc(var(--rh)*.68),var(--fit,99px));margin:0}
+ #cust .tcard{flex:none;height:var(--card);margin:0;grid-template-columns:clamp(44px,20%,58px) minmax(0,1fr);gap:0 8px;padding:0 10px;border-radius:12px}
+ #cust .tcard .tinfo{padding-top:4px}
+ #cust .tpic{width:100%;height:36px}
+ #cust .tcard h3{font-size:15px;line-height:1.1;height:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #cust .tstats{font-size:10.5px;line-height:1.16;gap:0 6px;max-height:none}
 }
 
 /* ---------- CUSTOMIZE on an upright phone: a clean sheet, labels read out only, a tappable item picture ---------- */
 @media (max-aspect-ratio:4/5){
- #cust{--pad-edge:8px;--cp:clamp(330px,48dvh,430px);--sw:0px}
- #cust .cpanel{--cp:clamp(330px,48dvh,430px);left:calc(8px + var(--sl));right:calc(8px + var(--sr));top:auto;bottom:calc(8px + var(--sb));width:auto;height:var(--cp);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);border-radius:20px;border:1px solid rgba(236,229,214,.13);background:linear-gradient(180deg,rgba(19,21,18,.95),rgba(8,10,9,.96));box-shadow:0 -10px 50px rgba(0,0,0,.55);--fadeL:0px;overflow:hidden;animation:slideU .4s var(--ease) both}
+ #cust{--pad-edge:0px;--cp:clamp(330px,48dvh,430px);--sw:0px}
+ #cust::before{background:radial-gradient(ellipse 58% 34% at 50% 48%,rgba(4,6,5,0) 0%,rgba(4,6,5,0) 52%,rgba(4,6,5,.5) 100%)}
+ #cust .cpanel{--cp:clamp(330px,48dvh,430px);left:0;right:0;top:auto;bottom:0;width:auto;height:calc(var(--cp) + var(--sb));box-sizing:border-box;padding:0 var(--sr) var(--sb) var(--sl);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);border-radius:20px 20px 0 0;border:0;border-top:1px solid rgba(236,229,214,.13);background:linear-gradient(180deg,rgba(19,21,18,.96),rgba(8,10,9,.97));box-shadow:0 -10px 50px rgba(0,0,0,.55);--fadeL:0px;overflow:hidden;animation:slideU .4s var(--ease) both}
  #cust .chead{min-height:50px;padding:6px 7px 6px 7px;gap:5px}
  #cust .chead .back{width:38px;height:38px;min-height:38px}
  #cust #nm.nmbtn{height:38px;font:400 17px/1 var(--serif);padding:0 4px;flex:1 1 24px}
@@ -3336,12 +3351,12 @@ body:has(#pause:not([hidden])) #nah{display:none}
  #cust .sside,:root.tx2 #cust .sside{--card:56px;--cp:clamp(330px,48dvh,430px);position:static;display:contents}
  /* the Loadout section carries the switch and two rows of kinds, so its sheet is a little taller; the lists keep their room */
  #cust[data-sec=loadout],#cust[data-sec=loadout] .cpanel,#cust[data-sec=loadout] .sside,:root #cust[data-sec] .cpanel,:root #cust[data-sec] .sside{--cp:clamp(346px,50dvh,440px)}
- #cust .spanel,:root.tx2 #cust .spanel{position:absolute;left:calc(8px + var(--sl));right:calc(8px + var(--sr));top:calc(8px + var(--st));width:auto;transform:none;padding:7px 9px 6px;border-radius:16px;--rmax:18px;--sf:12px;pointer-events:auto;animation:fade .5s both;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+ #cust .spanel,:root.tx2 #cust .spanel{position:absolute;left:0;right:0;top:0;width:auto;transform:none;padding:calc(6px + var(--st)) calc(9px + var(--sr)) 6px calc(9px + var(--sl));border-radius:0 0 18px 18px;border:0;border-bottom:1px solid rgba(236,229,214,.12);--rmax:18px;--sf:12px;pointer-events:auto;animation:fade .5s both;box-shadow:0 12px 34px rgba(0,0,0,.45)}
  :root.tx2 #cust .spanel{--rmax:20px;--sf:13px}
  #cust .spanel h3{display:flex;font-size:9.5px;letter-spacing:.16em;margin:0 3px 5px;padding-bottom:4px;gap:6px}
  #cust .spanel h3::before{width:5px;height:5px}
  /* the thing you picked: a small tappable picture docked beside the sheet; its full card is a pop-up */
- #cust .sside .tcard{--card:auto;position:absolute;left:calc(10px + var(--sl));bottom:calc(var(--cp) + 20px + var(--sb));width:56px;height:56px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;place-items:center;border-radius:16px;background:linear-gradient(180deg,rgba(27,20,13,.95),rgba(11,11,9,.95));border:1px solid rgba(232,105,43,.42);box-shadow:0 10px 30px rgba(0,0,0,.5);overflow:hidden;animation:fade .5s both}
+ #cust .sside .tcard{--card:auto;position:absolute;left:calc(10px + var(--sl));bottom:calc(var(--cp) + var(--sb) + 12px);width:56px;height:56px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;place-items:center;border-radius:16px;background:linear-gradient(180deg,rgba(27,20,13,.95),rgba(11,11,9,.95));border:1px solid rgba(232,105,43,.42);box-shadow:0 10px 30px rgba(0,0,0,.5);overflow:hidden;animation:fade .5s both}
  #cust .sside .tcard .tinfo{display:none}
  #cust .sside .tcard .tpic{width:42px;height:42px;display:grid;place-items:center}
  #cust .sside .tcard .tpic canvas{width:42px;height:42px;object-fit:contain}
