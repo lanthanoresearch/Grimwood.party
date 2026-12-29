@@ -118,10 +118,21 @@ $('bPB').onclick = () => { if (pView != 'choose') { playView('choose'); return }
 for (const b of document.querySelectorAll('#play [data-back]')) b.onclick = () => { joinStop(); playView('choose') };
 /* stop asking to get into a game (going back, or a 'no') */
 function joinStop() { wantDrop(); resumeIn.next = null; clearTimeout(joinCode.t); clearTimeout(joinCode.r); if (LB.joining) { if (Net.room == LB.joining && G.phase == 'menu') Net.send('bye', {}); LB.joining = null; Net.room = null } LB.hold = null }
-$('cCreate').onclick = () => hostGame(0);
+$('cCreate').onclick = askCreate;
 $('cJoin').onclick = () => playView('join');
 $('cOpen').onclick = () => playView('open');
-$('bOCreate').onclick = () => hostGame(0);
+$('bOCreate').onclick = askCreate;
+/* making a game starts with one choice, which belongs to that game and is made only here: public (listed under
+   Open games, anyone can join) or code only. It is kept with the game and never offered again in the settings. */
+function createGame(open) { hostGame(0, open) }
+function askCreate() {
+  const make = open => () => createGame(open);
+  if (Net.kind != 'online') {
+    dlgOpen({title: 'Create a game', text: 'The game server cannot be reached right now, so this game cannot be listed under Open games. Only people you give the code to can join it.', buttons: [['Cancel', 'txt'], ['Create game', 'big', make(false)]], cls: 'ask', focus: 0});
+    return;
+  }
+  dlgOpen({title: 'Create a game', text: 'Should people be able to join it publicly? A public game is listed under Open games, and anyone can join it. A code-only game lets in only people you give the code to. This choice stays for the whole game and cannot be changed later.', buttons: [['Cancel', 'txt'], ['Code only', 'txt', make(false)], ['Public game', 'big', make(true)]], cls: 'ask', focus: 0});
+}
 $('bSolo').onclick = () => hostGame(1);
 /* who is out there; without a server there is only you and the AI */
 const netOK = () => Net.kind == 'online' || Net.kind == 'tabs';
@@ -268,8 +279,10 @@ const ago = ms => ms < 60e3 ? 'just now' : ms < 3600e3 ? floor(ms / 60e3) + ' mi
 $('bRef').onclick = () => { LB.list = null; openList(null); listAsk() };
 
 /* ---------- a game being set up ---------- */
-function hostGame(alone) {
+function hostGame(alone, openChoice) {
   audioInit(); joinStop(); pubOff();
+  /* the choice from askCreate belongs to this new game (after pubOff, which puts back the player's own setup) */
+  if (!alone && typeof openChoice == 'boolean') { SET.open = openChoice; saveSet() }
   if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide();
   LB.host = true; LB.solo = !!alone; LB.locked = 0; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; LB.loadId = ''; Net.room = null;
   /* setting a game up is private: it gets its code and is shown to others only when the host presses Create lobby.
@@ -355,7 +368,7 @@ function lobbyUI() {
   $('lobbySum').hidden = !inlobby; $('lobAdvSum').hidden = !advOn; $('lobStage').hidden = !inlobby;
   $('lKind').textContent = stg ? (LB.code ? 'Lobby still open' : 'Create a game') : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = stg ? (LB.code ? 'Change settings' : 'Set up your game') : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
-  $('codeRow').hidden = al || stg && !LB.code; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
+  $('codeRow').hidden = al || stg && !LB.code; $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
   $('tFill').hidden = al; $('tSpec').hidden = al || !monNum();
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
@@ -374,7 +387,7 @@ function lobbyUI() {
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = nightOf(myName()) }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', who], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sLeg', o.leg ?? 1], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
+  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', who], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sLeg', o.leg ?? 1], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role]]) pressed(i, v);
   { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); pressed('sAll', v) } mixUI(o);
   seaUI(o);
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
@@ -539,7 +552,6 @@ function seaUI(o) {
     g.classList.toggle('six', L.length > 5);
   }
 }
-$('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host && !setLocked()) { SET.open = v == '1'; svL() } };
 $('tFF').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
 $('tSpec').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
 $('tMnv').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, mnv: SET.opt.mnv === false}; svL() } };

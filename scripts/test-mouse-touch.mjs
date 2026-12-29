@@ -40,7 +40,11 @@ async function way(kind) {
   await press('#bCust', 'Customize', 250); await is(`MENU.mode=='cust'`, 'the character screen'); const t0 = await E('CUST.tab'); await press('#cust [role=tab][aria-selected=false]', 'another tab'); ok(await E('CUST.tab') != t0, kind + ': it opens');
   await press('#bCDone', 'Done', 250); await is(`MENU.mode=='home'`, 'back to the menu');
   /* a game of your own */
-  await E(`Net.kind='online';0`); await press('#bPlay', 'Play'); await press('#cCreate', 'Create a game', 250); await is(`!$('lobby').hidden`, 'setting it up');
+  await E(`Net.kind='online';0`); await press('#bPlay', 'Play'); await press('#cCreate', 'Create a game', 250);
+  await is(`!!DLG.on&&$('dlgT').textContent=='Create a game'&&/public/i.test($('dlgP').textContent)`, 'asked first: a public game or code only');
+  await press('#dlgR button:nth-child(1)', 'cancel on that'); await is(`!DLG.on&&$('lobby').hidden`, 'cancel: no game is made');
+  await press('#cCreate', 'Create a game again', 250); await press('#dlgR button:nth-child(2)', 'Code only', 250);
+  await is(`!$('lobby').hidden&&!SET.open&&!$('sVis')&&!$('visRow')`, 'setting it up: code only, and no choice of who can join in the settings');
   await press('#sMode [data-v=night]', 'a mode'); await is(`SET.mode=='night'`, 'it is chosen');
   await press('#bAdv', 'Advanced options'); await is(`!$('adv').hidden`, 'they open'); await press('#adv .back', 'back from them'); await is(`$('adv').hidden&&!$('lobby').hidden`, 'to the game');
   await E(`LB.code='TEST';lobbyUI();0`);   // (the room the server would have given)

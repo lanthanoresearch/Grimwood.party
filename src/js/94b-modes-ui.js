@@ -117,7 +117,8 @@ Net.on.kicked = m => {
 };
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
-const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'max', 'mon', 'who', 'fill', 'open', 'late', 'name', 'opt'];
+/* (who can join is not here: it is chosen once, when a game is made, and stays with that game) */
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'max', 'mon', 'who', 'fill', 'late', 'name', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return s }
 function presetSum(s) {

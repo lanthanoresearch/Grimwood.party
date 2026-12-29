@@ -72,7 +72,6 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sMon: [S(ART_NOMON), S(artMon()), wide(artMon(0, 2.500, .88) + artMon(15.500, 2.500, .88)), wide(artMon(0, 3.500, .84) + artMon(14, 3.500, .84) + artMon(28, 3.500, .84), 48)],
     sTough: [claws(1), claws(2), claws(3), S(A.skull)],
     sHard: [S('<path d="M3 11c2.500 3.300 5.500 5 9 5s6.500-1.700 9-5M6 14.500 4.500 17M12 16v2.800M18 14.500l1.500 2.500"/>'), S(A.eye), S('<path d="M2.500 9.500 21.500 9.500"/><path d="M3.500 9.500C5 15 8 17.500 12 17.500s7-2.500 8.500-8"/><path class="ef" d="M12 9.500v5a2.500 2.500 0 0 1 0-5z"/><circle class="e" cx="12" cy="12" r="2.500"/>'), S('<path class="ef" d="M3 7.500l7.800 5.300-5.300 2.700zM21 7.500l-7.800 5.300 5.300 2.700z"/>')],
-    sVis: {1: S(A.people), 0: S(A.lock)},
     /* less and less moon */
     sDark: [S(artFullMoon), S('<path class="f" d="M18.500 14.200A7.300 7.300 0 1 1 9.600 5a6 6 0 0 0 8.900 9.200z"/>'), S('<path class="f" stroke-width=".6" d="M14 4.800a7.500 7.500 0 1 0 0 14.400 7.220 7.220 0 1 1 0-14.400z"/>'), S('<circle cx="12" cy="12" r="7.500" fill="#000" stroke-dasharray="2 3.200" opacity=".75"/>')],
     sSea: seaArt,

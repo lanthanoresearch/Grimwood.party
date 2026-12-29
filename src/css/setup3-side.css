@@ -68,7 +68,7 @@
  #hostOnly{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  #hostOnly>#modesec,#hostOnly>#mapsec,#hostOnly>#gsec{grid-column:1/-1}
  #hostOnly>#gsec{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-items:stretch}#hostOnly>#gsec>h3{grid-column:1/-1}
- #hostOnly>#gsec>#lateWhy{grid-column:2;margin:-2px 0 0 14px}#hostOnly>#gsec:not(:has(#lateWhy[hidden]))>#visRow{grid-row:2/span 2}
+ #hostOnly>#gsec>#lateWhy{grid-column:2;margin:-2px 0 0 14px}
  /* what a card is about stands on its left, its choices beside it */
  #hostOnly>#modesec,#hostOnly>#mapsec{grid-template-columns:104px minmax(0,1fr);column-gap:14px}#modesec>h3,#mapsec>h3{grid-column:1;grid-row:1}#modesec>*,#mapsec>*{grid-column:2}
  #hostOnly>#modesec{grid-template-rows:auto auto}#hostOnly>#mapsec{grid-template-rows:auto min-content min-content min-content}

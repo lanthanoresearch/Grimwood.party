@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="743a754ce7cc">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="48334179b896">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1427,7 +1427,7 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  #hostOnly{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  #hostOnly>#modesec,#hostOnly>#mapsec,#hostOnly>#gsec{grid-column:1/-1}
  #hostOnly>#gsec{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-items:stretch}#hostOnly>#gsec>h3{grid-column:1/-1}
- #hostOnly>#gsec>#lateWhy{grid-column:2;margin:-2px 0 0 14px}#hostOnly>#gsec:not(:has(#lateWhy[hidden]))>#visRow{grid-row:2/span 2}
+ #hostOnly>#gsec>#lateWhy{grid-column:2;margin:-2px 0 0 14px}
  /* what a card is about stands on its left, its choices beside it */
  #hostOnly>#modesec,#hostOnly>#mapsec{grid-template-columns:104px minmax(0,1fr);column-gap:14px}#modesec>h3,#mapsec>h3{grid-column:1;grid-row:1}#modesec>*,#mapsec>*{grid-column:2}
  #hostOnly>#modesec{grid-template-rows:auto auto}#hostOnly>#mapsec{grid-template-rows:auto min-content min-content min-content}
@@ -3768,7 +3768,6 @@ body:has(#pause:not([hidden])) #nah{display:none}
     <button class="sm mstr" id="bMonAdv" aria-haspopup="dialog"><span>Strength and power</span><small id="monStr"></small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button>
    </section>
    <section class="osec" id="gsec"><h3>Who can join</h3>
-    <div id="visRow" class="f"><div class="seg" id="sVis" role="group" aria-label="Who can join"><button data-v="1">Anyone<small>Listed in Open games</small></button><button data-v="0">Code only<small>Only people you tell</small></button></div></div>
     <button class="tog" id="tLate"><span>Let people join mid-game</span><i></i></button>
     <p class="osd" id="lateWhy" hidden></p>
    </section>
@@ -39662,10 +39661,21 @@ $('bPB').onclick = () => { if (pView != 'choose') { playView('choose'); return }
 for (const b of document.querySelectorAll('#play [data-back]')) b.onclick = () => { joinStop(); playView('choose') };
 /* stop asking to get into a game (going back, or a 'no') */
 function joinStop() { wantDrop(); resumeIn.next = null; clearTimeout(joinCode.t); clearTimeout(joinCode.r); if (LB.joining) { if (Net.room == LB.joining && G.phase == 'menu') Net.send('bye', {}); LB.joining = null; Net.room = null } LB.hold = null }
-$('cCreate').onclick = () => hostGame(0);
+$('cCreate').onclick = askCreate;
 $('cJoin').onclick = () => playView('join');
 $('cOpen').onclick = () => playView('open');
-$('bOCreate').onclick = () => hostGame(0);
+$('bOCreate').onclick = askCreate;
+/* making a game starts with one choice, which belongs to that game and is made only here: public (listed under
+   Open games, anyone can join) or code only. It is kept with the game and never offered again in the settings. */
+function createGame(open) { hostGame(0, open) }
+function askCreate() {
+  const make = open => () => createGame(open);
+  if (Net.kind != 'online') {
+    dlgOpen({title: 'Create a game', text: 'The game server cannot be reached right now, so this game cannot be listed under Open games. Only people you give the code to can join it.', buttons: [['Cancel', 'txt'], ['Create game', 'big', make(false)]], cls: 'ask', focus: 0});
+    return;
+  }
+  dlgOpen({title: 'Create a game', text: 'Should people be able to join it publicly? A public game is listed under Open games, and anyone can join it. A code-only game lets in only people you give the code to. This choice stays for the whole game and cannot be changed later.', buttons: [['Cancel', 'txt'], ['Code only', 'txt', make(false)], ['Public game', 'big', make(true)]], cls: 'ask', focus: 0});
+}
 $('bSolo').onclick = () => hostGame(1);
 /* who is out there; without a server there is only you and the AI */
 const netOK = () => Net.kind == 'online' || Net.kind == 'tabs';
@@ -39812,8 +39822,10 @@ const ago = ms => ms < 60e3 ? 'just now' : ms < 3600e3 ? floor(ms / 60e3) + ' mi
 $('bRef').onclick = () => { LB.list = null; openList(null); listAsk() };
 
 /* ---------- a game being set up ---------- */
-function hostGame(alone) {
+function hostGame(alone, openChoice) {
   audioInit(); joinStop(); pubOff();
+  /* the choice from askCreate belongs to this new game (after pubOff, which puts back the player's own setup) */
+  if (!alone && typeof openChoice == 'boolean') { SET.open = openChoice; saveSet() }
   if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide();
   LB.host = true; LB.solo = !!alone; LB.locked = 0; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; LB.loadId = ''; Net.room = null;
   /* setting a game up is private: it gets its code and is shown to others only when the host presses Create lobby.
@@ -39899,7 +39911,7 @@ function lobbyUI() {
   $('lobbySum').hidden = !inlobby; $('lobAdvSum').hidden = !advOn; $('lobStage').hidden = !inlobby;
   $('lKind').textContent = stg ? (LB.code ? 'Lobby still open' : 'Create a game') : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
   $('soloH').textContent = stg ? (LB.code ? 'Change settings' : 'Set up your game') : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
-  $('codeRow').hidden = al || stg && !LB.code; $('visRow').hidden = $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
+  $('codeRow').hidden = al || stg && !LB.code; $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
   $('tFill').hidden = al; $('tSpec').hidden = al || !monNum();
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
@@ -39918,7 +39930,7 @@ function lobbyUI() {
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
   if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = nightOf(myName()) }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', who], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sLeg', o.leg ?? 1], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role], ['sVis', c.open ? 1 : 0]]) pressed(i, v);
+  for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', who], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sLeg', o.leg ?? 1], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role]]) pressed(i, v);
   { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); pressed('sAll', v) } mixUI(o);
   seaUI(o);
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
@@ -40083,7 +40095,6 @@ function seaUI(o) {
     g.classList.toggle('six', L.length > 5);
   }
 }
-$('sVis').onclick = e => { const v = segV(e); if (v != null && LB.host && !setLocked()) { SET.open = v == '1'; svL() } };
 $('tFF').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, ff: SET.opt.ff === false}; svL() } };
 $('tSpec').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, specM: SET.opt.specM === false}; svL() } };
 $('tMnv').onclick = () => { if (LB.host && !setLocked()) { SET.opt = {...SET.opt, mnv: SET.opt.mnv === false}; svL() } };
@@ -41034,7 +41045,8 @@ Net.on.kicked = m => {
 };
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
-const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'max', 'mon', 'who', 'fill', 'open', 'late', 'name', 'opt'];
+/* (who can join is not here: it is chosen once, when a game is made, and stays with that game) */
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'max', 'mon', 'who', 'fill', 'late', 'name', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return s }
 function presetSum(s) {
@@ -41812,7 +41824,6 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sMon: [S(ART_NOMON), S(artMon()), wide(artMon(0, 2.500, .88) + artMon(15.500, 2.500, .88)), wide(artMon(0, 3.500, .84) + artMon(14, 3.500, .84) + artMon(28, 3.500, .84), 48)],
     sTough: [claws(1), claws(2), claws(3), S(A.skull)],
     sHard: [S('<path d="M3 11c2.500 3.300 5.500 5 9 5s6.500-1.700 9-5M6 14.500 4.500 17M12 16v2.800M18 14.500l1.500 2.500"/>'), S(A.eye), S('<path d="M2.500 9.500 21.500 9.500"/><path d="M3.500 9.500C5 15 8 17.500 12 17.500s7-2.500 8.500-8"/><path class="ef" d="M12 9.500v5a2.500 2.500 0 0 1 0-5z"/><circle class="e" cx="12" cy="12" r="2.500"/>'), S('<path class="ef" d="M3 7.500l7.800 5.300-5.300 2.700zM21 7.500l-7.800 5.300 5.300 2.700z"/>')],
-    sVis: {1: S(A.people), 0: S(A.lock)},
     /* less and less moon */
     sDark: [S(artFullMoon), S('<path class="f" d="M18.500 14.200A7.300 7.300 0 1 1 9.600 5a6 6 0 0 0 8.900 9.200z"/>'), S('<path class="f" stroke-width=".6" d="M14 4.800a7.500 7.500 0 1 0 0 14.400 7.220 7.220 0 1 1 0-14.400z"/>'), S('<circle cx="12" cy="12" r="7.500" fill="#000" stroke-dasharray="2 3.200" opacity=".75"/>')],
     sSea: seaArt,

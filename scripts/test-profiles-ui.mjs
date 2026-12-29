@@ -7,9 +7,11 @@
 //      list it came from, then closes the panel.
 //   2. Decline and block: Cleo asks Ada; Ada declines from Cleo's profile (Cleo still sees "Asked": a quiet no); Ada
 //      blocks Cleo; Cleo can no longer find Ada; Ada unblocks.
-//   3. The lobby (message 64): an open game shows no code, only Share link; a private one shows its code; "Let people
-//      join mid-game" is on by default; with it off, Bram joining during a night waits ("the next one"), is let into
-//      the party on the results and goes into the next night with everyone.
+//   3. The lobby (message 64): making a game asks first if it is public (listed under Open games) or code only, and
+//      the choice stays with that game (the settings have no such choice); a public game shows no code, only Share
+//      link; a code-only one shows its code; "Let people join mid-game" is on by default; with it off, Bram joining
+//      during a night waits ("the next one"), is let into the party on the results and goes into the next night
+//      with everyone.
 // Usage: node scripts/test-profiles-ui.mjs [outDir] [parts=1,2,3]    Needs: node scripts/build.mjs; cd server && npm install
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync} from 'node:fs';
@@ -148,19 +150,28 @@ async function part2() {
 async function part3() {
   log('--- part 3: the lobby: open games share a link, join mid-game');
   const A = await player('Ada'), B = await player('Bram', PHONE);
-  await A.E(`SET.open=true;SET.max=4;SET.fill=true;SET.who='ai';SET.mon=1;SET.len=10;SET.late=true;hostGame(0)`);
+  const made = `SET.max=4;SET.fill=false;SET.who='ai';SET.mon=1;SET.len=10;SET.late=true;openPlay();$('cCreate').click()`;
+  await A.E(made);
+  ok(await A.E(`!!DLG.on&&$('dlgT').textContent=='Create a game'&&/public/i.test($('dlgP').textContent)&&[...$('dlgR').children].map(b=>b.textContent).join()=='Cancel,Code only,Public game'`), 'making a game first asks whether it is a public game or code only');
+  await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Public game').click()`);
   await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'a code from the server');
   const code = await A.E('LB.code');
-  ok(await A.E(`$('codeRow').classList.contains('open')&&$('code').hidden&&$('bCopy').hidden&&!$('bShareG').hidden&&/Share link/.test($('bShareG').textContent)`), 'an open game shows no code, only Share link');
+  ok(await A.E(`SET.open&&$('codeRow').classList.contains('open')&&$('code').hidden&&$('bCopy').hidden&&!$('bShareG').hidden&&/Share link/.test($('bShareG').textContent)`), 'a public game is listed under Open games and shows no code, only Share link');
   ok(await A.E(`$('tLate').getAttribute('aria-pressed')=='true'`), '"Let people join mid-game" is on by default');
+  ok(await A.E(`!$('sVis')&&!$('visRow')`), 'a game\'s settings have no choice of who can join');
   await shot(A, '08-lobby-open-desktop');
-  await A.E(`$('sVis').querySelector('[data-v="0"]').click()`);
-  ok(await A.E(`!$('code').hidden&&$('code').textContent==LB.code&&!$('bCopy').hidden`), 'a private game shows its code, with Copy and Share');
+  /* the choice belongs to the game that was made: a code-only game shows its code and keeps it */
+  await A.E(`lobbyLeave();` + made);
+  await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Code only').click()`);
+  await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, 'a second game, with its own code from the server');
+  const code2 = await A.E('LB.code');
+  ok(await A.E(`!SET.open&&!$('code').hidden&&$('code').textContent==LB.code&&!$('bCopy').hidden&&$('bShareG').querySelector('span').textContent=='Share'`), 'a code-only game shows its code, with Copy and Share');
+  ok(await A.E(`(()=>{const p=presetOf();store.set('presets',[{n:'Old',at:1,s:{...p,open:true}}]);try{presetLoad(presets()[0])}catch(e){}return !('open' in p)&&!SET.open})()`), 'a saved setup cannot change who can join');
   await A.E(`$('tLate').click()`);
   ok(await A.E(`SET.late===false&&$('tLate').getAttribute('aria-pressed')=='false'`), 'the host turns joining mid-game off');
   await A.E(`$('bGo').click()`); await A.until(`G.phase=='play'`, 'the night starts');
   /* Bram, with the code, during the night: he waits for the next one */
-  await B.E(`openPlay();playView('join');joinCode('${code}')`);
+  await B.E(`openPlay();playView('join');joinCode('${code2}')`);
   await B.until(`/next one/.test($('jn').textContent)`, 'Bram is told he will be in for the next night');
   await shot(B, '09-join-next-night-phone');
   ok(await B.E(`G.phase=='menu'`) && !(await A.E(`G.ents.some(e=>e.name=='Bram')`)), 'he is not put into the night');
@@ -171,10 +182,10 @@ async function part3() {
   await A.until(`LB.players.some(p=>p.name=='Bram')`, 'on the results, the host lets Bram into the party', 20000);
   await B.until(`/next one starts with you/.test($('jn').textContent)`, 'Bram hears that the next night starts with him');
   await A.E(`$('bAgain').click()`);
-  await B.until(`G.phase=='play'&&G.setup&&G.setup.code=='${code}'&&G.me&&G.me.name=='Bram'`, 'Play again: Bram is in the next night with everyone', 60000);
-  /* the pause card: a private game shows its code */
+  await B.until(`G.phase=='play'&&G.setup&&G.setup.code=='${code2}'&&G.me&&G.me.name=='Bram'`, 'Play again: Bram is in the next night with everyone', 60000);
+  /* the pause card: a code-only game shows its code */
   await A.E(`togglePause(true)`); await A.until(`!$('pause').hidden`, 'pause');
-  ok(await A.E(`!$('pcCode').hidden&&$('pcCode').textContent=='${code}'`), 'the pause card of a private game shows its code');
+  ok(await A.E(`!$('pcCode').hidden&&$('pcCode').textContent=='${code2}'`), 'the pause card of a code-only game shows its code');
   await A.E(`togglePause(false)`);
   await A.close(); await B.close();
 }

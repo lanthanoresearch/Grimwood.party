@@ -173,6 +173,8 @@ try {
     await E(`SET.mode='classic';SET.len=10;SET.wake=0;lobbyUI()`);
     await E(`presetLoad(presets()[0])`);
     ok(await E(`SET.mode=='hunt'&&SET.len==45&&SET.wake==60`), 'a saved setup loads back');
+    await E(`store.set('presets',[{n:'Old open',at:9,s:{...presetOf(),open:true}}]);SET.open=false;presetLoad(presets()[0])`);
+    ok(await E(`!SET.open&&!('open' in presetOf())`), 'a saved setup does not change who can join');
     await E(`openPresets()`); ok(await E(`$('dlg').querySelectorAll('.preld').length==1&&!$('dlg').hidden`), 'Saved setups lists it'); await E(`dlgClose(true)`);
     /* join and leave in the lobby: a word, a lit row */
     await E(`LB.players.push({id:'zz',pid:'pzz',name:'Mara',role:'h'});lobbyUI()`);
