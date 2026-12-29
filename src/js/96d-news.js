@@ -72,7 +72,7 @@ const NEWS = [
     'New: Warmth. Warm clothes, a heavier body and points in it keep you going longer. Enough of all three and you need no fire.'
   ]},
   {id: '2026-12-24zt', date: '2026-12-24', title: 'Make your own fire', items: [
-    'New on the belt: a fire kit, good for three fires. Take a branch in your hand, hold the pick up button, and you have a fire to warm up at and light torches with. More branches keep it burning.',
+    'New on the belt: a fire kit, good for three fires. You choose when to use it: take it off your belt (Belt) with a stick in your other hand, and hold Pick up. The stick is broken in half and laid, the flint is struck on the steel, and the fire catches. More sticks keep it burning.',
     'The monster sees a new fire from far away and comes to look. Light one and be somewhere else.',
     'Step into a fire and you burn. Lie down and roll to put it out.',
     'Making a fire can have a key, a controller button or a touch button of its own: Settings, Controls.'

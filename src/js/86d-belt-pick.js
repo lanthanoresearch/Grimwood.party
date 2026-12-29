@@ -104,7 +104,7 @@ function slotBtn(id, on, k, away, free) {
 function carryList(e) {
   if (!e || e.mon) return []; const p = pkOf(e), one = t => t.k, B = [], M = [], H = [];
   if (e.fh) H.push(e.fh.k); if (e.tool && !e.fh) H.push(e.tool.k); if (e.lt) H.push(e.lt.k);
-  for (const k of beltList(e)) if (!H.includes(k)) B.push([k, k == 'flare' ? hfN(e) : 1]);
+  for (const k of beltList(e)) if (!H.includes(k)) B.push([k, k == 'flare' ? hfN(e) : k == 'fkit' ? kitN(e) : 1]);
   if (p.med > 0) M.push(['med', p.med]); if (pkTq(e) > 0) M.push(['tq', pkTq(e)]);
   const K = [e.back, e.fh ? e.tool : e.wt].filter(Boolean).map(t => [t.k, 1]);
   return [['Hands', H.map(k => [k, 1])], ['Back', K.filter(q => LONGT[q[0]])], ['Belt', [...K.filter(q => !LONGT[q[0]] && !B.some(b => b[0] == q[0])), ...B, ...M]]].filter(q => q[1].length);

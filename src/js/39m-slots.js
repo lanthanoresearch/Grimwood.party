@@ -3,7 +3,8 @@
    - e.tool   what is in the hands; e.lt the light in the other one
    - e.back   one long thing across the back
    - the belt has BELT_N loops, one kind of thing to a loop:
-       to pull out      e.hip [{k, ...}] revolver, knife, flashlight, heat decoy; e.pk.fg the flare gun (its shells); e.pk.hf flares
+       to pull out      e.hip [{k, ...}] revolver, knife, flashlight, heat decoy; e.pk.fg the flare gun (its shells); e.pk.hf flares;
+                        e.pk.fkit the fire kit (its fires): out in the hand only while it is used (54d), and its loop stays kept for it
        for when hurt    e.pk.med, e.pk.tq: they wait there until somebody bleeds, and are never among the things to pull out
    - e.wt     the main weapon while something else has the hands: it hangs on the body and comes back by itself (settle)
    - .o on a thing in the hand: it came off the belt, and its loop is kept for it
@@ -16,7 +17,7 @@ const LONGT = {shotgun: 1, axe: 1, fork: 1, spear: 1, bar: 1, bat: 1, machete: 1
    nothing better it is what they have, and waits like one while something off the belt is out */
 const JUNKT = {stick: 1, rock: 1};
 /* the things to pull out, in the order they are always shown. On the wire (I.sh) a number: 1 is a plain press of Belt, 2 the first of these */
-const OUTK = ['revolver', 'flash', 'flaregun', 'knife', 'decoy', 'flare', 'map'];
+const OUTK = ['revolver', 'flash', 'flaregun', 'knife', 'decoy', 'flare', 'map', 'fkit'];   // (new ones go at the end: the numbers already handed out stay)
 const beltCode = k => OUTK.indexOf(k) + 2;
 const hipOf = e => e.hip || (e.hip = []);
 const hipAt = (e, k) => hipOf(e).findIndex(t => t.k == k);
@@ -29,7 +30,7 @@ const mainOf = e => [e.wt, e.tool].find(t => t && !t.o && !JUNKT[t.k]) || null;
 /* everything on the belt to pull out, also what is out of its loop just now */
 function beltList(e) {
   if (e.mon || !e.pk) return [];
-  return OUTK.filter(k => k == 'flaregun' ? fgHas(e) : k == 'flare' ? hfN(e) > 0 || e.fh && e.fh.k == 'flare' : hipAt(e, k) >= 0 || e.tool && e.tool.o && e.tool.k == k || k == 'flash' && e.lt && e.lt.o);
+  return OUTK.filter(k => k == 'flaregun' ? fgHas(e) : k == 'flare' ? hfN(e) > 0 || e.fh && e.fh.k == 'flare' : k == 'fkit' ? kitN(e) > 0 || e.tool && e.tool.o && e.tool.k == 'fkit' : hipAt(e, k) >= 0 || e.tool && e.tool.o && e.tool.k == k || k == 'flash' && e.lt && e.lt.o);
 }
 /* where a thing of kind k is: 'tool', 'wt', 'back', 'lt', the number of its place in e.hip, or null */
 function whereIs(e, k) {
@@ -55,6 +56,7 @@ function settle(e) {
 /* what came off the belt goes back there (a stick or a stone falls) */
 function toolAway(e) {
   const t = e.tool; if (!t) return;
+  if (t.k == 'fkit') { e.tool = null; settle(e); return }   // the fire kit goes back into its pouch (54d)
   if (SMALLT[t.k] && (t.o || loopsOf(e) < BELT_N)) { e.tool = null; toHip(e, t) } else dropItem(e, 'tool');
   settle(e);
 }
@@ -81,7 +83,7 @@ function beltPlan(e, code = 1) {
   if (e.mon || !e.pk || !arms(e)) return null;
   const L = beltList(e), t = e.tool, isOut = k => e.fh ? e.fh.k == k : t && t.o && t.k == k || k == 'flash' && e.lt && e.lt.o;
   /* the belt item that is out in the hands just now (not the main weapon hanging on the body) */
-  const cur = e.fh ? e.fh.k : t && t.o && SMALLT[t.k] ? t.k : e.lt && e.lt.o ? 'flash' : !t && e.wt && e.lt && e.lt.o ? 'flash' : null;
+  const cur = e.fh ? e.fh.k : t && t.o && (SMALLT[t.k] || t.k == 'fkit') ? t.k : e.lt && e.lt.o ? 'flash' : !t && e.wt && e.lt && e.lt.o ? 'flash' : null;
   if (code > 1) {
     const k = OUTK[code - 2]; if (!k) return null;
     if (isOut(k)) return {k, away: 1};
@@ -102,6 +104,7 @@ function beltPlan(e, code = 1) {
 }
 function beltAway(e, k) {
   if (e.fh && e.fh.k == k) fhOff(e);
+  else if (k == 'fkit') { if (e.tool && e.tool.k == 'fkit') { e.tool = null; settle(e) } }
   else if (e.tool && e.tool.k == k) toolAway(e);
   else if (k == 'flash') ltAway(e);
   else if (e.lt && e.lt.k == k) ltAway(e);
@@ -111,7 +114,7 @@ function beltDo(e, code) {
   const P = beltPlan(e, code); if (!P) return false; const k = P.k;
   if (P.away) { beltAway(e, k); emit('snd', {n: 'cloth', p: e.pos, id: e.id}); return true; }
   /* switching straight from one belt item to the next: put the old one back first */
-  if (P.swap) { const cur = e.fh ? e.fh.k : e.tool && e.tool.o && SMALLT[e.tool.k] ? e.tool.k : e.lt && e.lt.o ? 'flash' : null; if (cur) beltAway(e, cur); }
+  if (P.swap) { const cur = e.fh ? e.fh.k : e.tool && e.tool.o && (SMALLT[e.tool.k] || e.tool.k == 'fkit') ? e.tool.k : e.lt && e.lt.o ? 'flash' : null; if (cur) beltAway(e, cur); }
   const one = arms(e) < 2; handsBack(e);
   if (k == 'flare') {
     /* pulled out unlit: it only burns when it is used (54c fhAttack) */
@@ -122,6 +125,12 @@ function beltDo(e, code) {
     if (e.lt) ltAway(e);
     const it = hipOf(e).splice(hipAt(e, k), 1)[0]; if (!it) return false; it.o = 1; it.lit = 1; e.lt = it; e.pk.u = k;
     if (e.tool && (one || TWO[e.tool.k])) { e.wt = e.tool; e.tool = null }
+  } else if (k == 'fkit') {
+    /* the tin stays in its pouch; it is in the hand only while it is used (54d), and what was in the hand waits */
+    if (kitN(e) < 1) return false;
+    if (one && e.lt) ltAway(e);
+    if (e.tool) { e.wt = e.tool; e.tool = null }
+    e.tool = {id: G.nid++, k: 'fkit', o: 1}; e.pk.u = k;
   } else {
     if (one && e.lt) ltAway(e);
     if (k == 'flaregun') { e.fh = {k}; e.fgT = 0; e.pk.u = k }
@@ -221,6 +230,7 @@ function takePlan(e, it) {
   const belt = has => { if (has || room) return {to: 'belt', out: []}; const v = beltVictim(e); return v == null ? null : {to: 'belt', out: [v]} };
   if (k == 'med') return p.med >= PK_MAX.med ? null : belt(p.med > 0);
   if (k == 'tq') return pkTq(e) >= PK_MAX.tq ? null : belt(pkTq(e) > 0);
+  if (k == 'fkit') return kitFull(e) ? null : belt(kitN(e) > 0);
   if (k == 'flare') return !(it.fuel > 0) || hfN(e) >= HFL.max ? null : belt(hfN(e) > 0);
   if (k == 'flaregun') return fgHas(e) ? it.ammo > 0 && fgN(e) < FLG.max ? {to: 'load', out: []} : null : belt(0);
   const w = whereIs(e, GUN1[k] ? GUN1 : k), mine = w == null ? null : atPlace(e, w);
@@ -267,7 +277,7 @@ function takeItem(e, it) {
   else if (P.same) { const m = atPlace(e, P.to), o = m.o, l = m.lit; layAt(e, P.to, at); if (o) it.o = o; if (k == 'flash') it.lit = l; if (typeof P.to == 'number') hipOf(e).splice(P.to, 0, it); else e[P.to] = it }
   else {
     for (const s of P.out) layAt(e, s, at);
-    if (P.to == 'belt') { if (k == 'med') p.med = (p.med | 0) + 1; else if (k == 'tq') p.tq = pkTq(e) + 1; else { if (k == 'flare') p.hf = hfN(e) + 1; else if (k == 'flaregun') p.fg = it.ammo ?? 0; else toHip(e, it); p.l = k } }
+    if (P.to == 'belt') { if (k == 'med') p.med = (p.med | 0) + 1; else if (k == 'tq') p.tq = pkTq(e) + 1; else if (k == 'fkit') kitTakes(e, it); else { if (k == 'flare') p.hf = hfN(e) + 1; else if (k == 'flaregun') p.fg = it.ammo ?? 0; else toHip(e, it); p.l = k } }
     else if (P.to == 'back') e.back = it;
     else {
       if (P.to == 'tool') { if (P.junk) { fhOff(e); if (e.tool && (e.tool.o || JUNKT[e.tool.k])) toolAway(e); if (e.tool) { e.wt = e.tool; e.tool = null } } else handsBack(e) }
@@ -315,6 +325,7 @@ function slotDrop(e, s, v) {
 function slotsLeave(e) {
   if (e.mon) return; const p = pkOf(e);
   if (e.fh) fhOff(e);
+  if (e.tool && e.tool.k == 'fkit') e.tool = null;   // the tin goes with its pouch (54d)
   for (const s of ['tool', 'lt']) if (e[s]) { if (e[s].k == 'flash') e[s].lit = e[s].lit ? 1 : 0; dropItem(e, s) }
   for (const s of ['wt', 'back']) if (e[s]) slotDrop(e, s);
   while (hipOf(e).length) slotDrop(e, 0);

@@ -10,7 +10,8 @@ ev(`globalThis.M=monsters()[0];globalThis.A=hunters()[1];globalThis.me=G.me;0`);
 /* an open, dry, flat place away from everything */
 ev(`globalThis.open_=(n=0)=>{let k=0;for(let i=0;i<3000;i++){const a=i*2.4,r=30+i*.12,x=cos(a)*r,z=sin(a)*r;if(waterAt(x,z)!=null||structNear(x,z,16)||lootSlope(x,z)>.12)continue;let ok=1;for(let j=0;j<27;j++){const q=[x+sin(j)*(j%4)*.6,0,z+cos(j)*(j%4)*.6];q[1]=terrainH(q[0],q[2]);const c=[...q];collide(c,.5);if(hypot(c[0]-q[0],c[2]-q[2])>.01||abs(surf(q[0],q[2],q[1]+.6)-q[1])>.03)ok=0}if(ok&&!looseFor({pos:[x,terrainH(x,z),z],mon:0},2.4)&&k++==n)return[x,terrainH(x,z),z]}};
   globalThis.put=(p,y=0)=>{me.pos=[...p];me.vel=[0,0,0];me.look=me.yaw=y;me.pitch=-.5;me.state='ok';me.crouch=me.prone=false;me.use=me.act=null;me.usedE=0;me.dis=0};
-  globalThis.have=(kit,stick,torch)=>{me.pk.fkit=kit;me.tool=stick?{id:G.nid++,k:'stick',vr:3}:null;me.lt=torch?{id:G.nid++,k:'torch',fuel:300,lit:torch>1?1:0}:null;me.fh=null;refreshHold(me)};0`);
+  /* the kit has to be in the hand: with a stick it waits in the other hand (e.wt) while the kit is out */
+  globalThis.have=(kit,stick,torch)=>{me.pk.fkit=kit;me.wt=stick&&kit>0?{id:G.nid++,k:'stick',vr:3}:null;me.tool=stick?(kit>0?{id:G.nid++,k:'fkit',o:1}:{id:G.nid++,k:'stick',vr:3}):null;me.lt=torch?{id:G.nid++,k:'torch',fuel:300,lit:torch>1?1:0}:null;me.fh=null;refreshHold(me)};0`);
 const step = (n, o = {}) => S.step(n, {yaw: ev('me.look'), pitch: -.5, ...o});
 const act = () => ev(`(x=>x&&x.a)(interact(me))||''`);
 
@@ -20,6 +21,7 @@ ok('chosen on the belt: three fires', J(`(()=>{const e={...me,ap:cleanAp({...me.
 ok('brought even when none lie in the woods', J(`(()=>{const e={...me,ap:cleanAp({...me.ap,so:3}),pk:{}};giveStartKit(e,{items:{fkit:false}});return e.pk.fkit||0})()`) == 3);
 ok('a found one goes on the belt, up to two', J(`(()=>{const e={pk:{},mon:false},r=[];for(let i=0;i<3;i++){const it={id:1,k:'fkit'};if(beltFull(e,it))r.push('full');else{beltTake(e,it);r.push(e.pk.fkit)}}return r})()`).join() == '3,6,full');
 ok('the words at it', ev(`takeTxt({k:'fkit'})`) == 'Pick up fire kit');
+ok('a found one is kept in its loop', J(`takePlan(me,{k:'fkit'}).to`) == 'belt');
 const kits = J(`G.items.filter(i=>i.k=='fkit').map(i=>[i.id,...i.p])`); step(1);
 const kits1 = J(`G.items.filter(i=>i.k=='fkit').map(i=>[i.id,...i.p])`);
 ok('some lie in houses and camps', kits1.length > 0 && kits1.length < 14, kits1.length + ' at Normal'); ok('and everybody is told', J(`G.items.filter(i=>i.k=='fkit').every(i=>G.dirty.has(i.id)||G.chg.has(i.id))`));
@@ -27,19 +29,28 @@ ok('to an older page it is a tourniquet, to ours a kit again', J(`(()=>{const w=
 
 /* ---- what it takes ---- */
 ev('globalThis.P0=open_(0);put(P0);0');
-ev('have(3,0);0'); ok('a kit alone: no', act() != 'mkfire', act()); ev('have(0,1);0'); ok('a branch alone: no', act() != 'mkfire', act());
+/* the kit is a belt thing the player takes out on purpose, with a stick in the other hand */
+ev('have(0,0);me.pk.fkit=2;refreshHold(me);0');
+ok('the kit is taken off the belt by choice', J(`beltDo(me,beltCode('fkit'))`) && J('[me.tool.k,me.pk.fkit,beltPlan(me,1).away,me.tool.o]').join() == 'fkit,2,1,1');
+ok('a press of Belt puts it away again', J(`beltDo(me,1)`) && J('[!!me.tool,me.wt,beltList(me).includes("fkit"),me.pk.fkit]').join() == 'false,,true,2');
+ev('have(0,1);me.pk.fkit=2;refreshHold(me);beltDo(me,beltCode("fkit"));0');
+ok('with a stick in the hand the stick waits while the kit is out', J('[me.tool.k,me.wt.k,me.tool.o]').join() == 'fkit,stick,1');
+ev('beltDo(me,1);0'); ok('and comes back to the hand when the kit goes away', J('[me.tool.k,!!me.wt,me.pk.fkit]').join() == 'stick,false,2');
+ev('have(3,0);me.tool={id:G.nid++,k:"fkit",o:1};refreshHold(me);0'); ok('the kit in the hand without a stick: no', act() != 'mkfire', act());
+step(2); ev('G.ev.length=0;me.usedE=0;0'); step(1, {use: 1}); step(5, {use: 1}); ok('and it says what is missing', J(`G.ev.filter(e=>e.type=='mfno').map(e=>e.w)[0]`) == 'You need a stick', J(`G.ev.filter(e=>e.type=='mfno').map(e=>e.w)[0]`));
+step(2); ev('me.usedE=0;have(0,1);me.pk.fkit=3;refreshHold(me);0'); ok('a kit on the belt with a stick: no, it waits to be taken', act() != 'mkfire', act()); ev('have(0,1);0'); ok('a branch alone: no', act() != 'mkfire', act());
 ev('have(0,1,1);0'); ok('a torch that is out does not do', act() != 'mkfire'); ev('have(0,1,2);0'); ok('a burning one does', act() == 'mkfire');
-ev('have(3,1);0'); ok('a branch and a kit: yes', act() == 'mkfire', ev('interact(me)&&interact(me).s'));
+ev('have(3,1);0'); ok('the kit in the hand with a stick: yes', act() == 'mkfire' && ev('interact(me)&&interact(me).s') == 'Hold to break the stick and make a fire', ev('interact(me)&&interact(me).s'));
 ok('it is a job of its own (80b-jobs): only the control that may do it does', J(`(()=>{DEV='kb';const r=[],q=m=>{const x=interactAs(me,m);r.push(!!x&&x.a=='mkfire')};q(JALL);q(JALL&~JBIT.mkfire);q(JBIT.mkfire);return[...r,JFOR.mkfire,JFOR.feed,jobAct('mkfire'),(jobSplit('mkfire',2),jobAct('mkfire')),(jobMerge('mkfire'),jobAct('mkfire'))]})()`).join() == 'true,false,true,mkfire,mkfire,act,oMkfire,act');
 ev('me.prone=true;0'); ok('not lying down', act() != 'mkfire'); ev('me.prone=false;me.vel=[4,0,0];0'); ok('not while running', act() != 'mkfire'); ev('me.vel=[0,0,0];0');
 let n = 0; while (n < 300 && !J('mfAll().length')) { step(1, {use: 1}); n++ }
 ok('a few seconds of work', n > 80 && n < 240, (n / 30).toFixed(1) + ' s');
-ok('the branch and one fire of the kit are gone', J('[me.pk.fkit,me.tool]').join() == '2,'); ok('it burns, where they knelt', J('[mfState(mfAll()[0]),dist2(mfAll()[0].p,me.pos)]').join().startsWith('2,') && J('dist2(mfAll()[0].p,me.pos)') < 1.6);
+ok('the branch and one fire of the kit are gone', J('[me.pk.fkit,me.tool,me.wt]').join() == '2,,'); ok('and the kit is on the belt again', J('beltList(me).includes("fkit")')); ok('it burns, where they knelt', J('[mfState(mfAll()[0]),dist2(mfAll()[0].p,me.pos)]').join().startsWith('2,') && J('dist2(mfAll()[0].p,me.pos)') < 1.6);
 ok('an event for the others', J(`G.ev.some(e=>e.type=='mfire'&&e.k=='new')`)); step(20);
 ev('put(open_(5));have(3,1);0'); ok('letting go keeps everything', (step(40, {use: 1}), step(5), J('[me.pk.fkit,!!me.tool]').join()) == '3,true');
 
 /* ---- more wood ---- */
-ev('put(P0);have(3,1);0'); step(30); ev('me.look=me.yaw=atan2(mfAll()[0].p[0]-me.pos[0],mfAll()[0].p[2]-me.pos[2]);0');
+ev('put(P0);have(0,1);me.pk.fkit=3;refreshHold(me);0'); step(30); ev('me.look=me.yaw=atan2(mfAll()[0].p[0]-me.pos[0],mfAll()[0].p[2]-me.pos[2]);0');
 ok('a branch goes on the fire, not into a second one', act() == 'feed', ev('interact(me).s'));
 const left = () => J('mfAll()[0].end-G.t'); const l0 = left(); step(60, {use: 1}); step(10);
 ok('that is two minutes more, without the kit', near(left() - l0, 120, 5) && J('[me.pk.fkit,!!me.tool]').join() == '3,false', (left() - l0).toFixed(0) + ' s');
@@ -67,7 +78,7 @@ const clear = () => ev('mfAll().length=0;put(open_(1));have(3,1);0');
 clear(); const t0 = J('interact(me).t'); ev('WXN.force.r=.5;WXN.nowT=null;0'); const t1 = J('interact(me).t'); ok('in the rain it takes longer', t1 > t0 * 1.3, t0.toFixed(1) + ' s, ' + t1.toFixed(1) + ' s');
 ev('mfLight(mfSpot(me),me.id);0'); const r0 = left(); step(300); ok('and burns shorter', r0 - left() > 15, 'ten seconds take ' + (r0 - left()).toFixed(0));
 ev('WXN.force.r=1;WXN.nowT=null;0'); const c = J(`(()=>{let n=0;for(let i=0;i<400;i++)if(mfCatch(me,{g:open_(1)}))n++;return n/400})()`); ok('in heavy rain it often does not catch', c > .25 && c < .6, (c * 100).toFixed(0) + '%');
-ok('and nothing is lost by that', J('[me.pk.fkit,me.tool.k]').join() == '3,stick'); ev('WXN.force.r=0;WXN.nowT=null;G.ev.length=0;0');
+ok('and nothing is lost by that', J('[me.pk.fkit,me.tool.k,me.wt.k]').join() == '3,fkit,stick'); ev('WXN.force.r=0;WXN.nowT=null;G.ev.length=0;0');
 
 /* ---- embers, and out ---- */
 clear(); ev('mfLight(mfSpot(me),me.id);mfAll()[0].end=G.t+1;mfAll()[0].out=G.t+91;0'); step(45);
@@ -76,8 +87,8 @@ ev('have(0,1);0'); ok('a branch alone brings it back', act() == 'feed', ev('inte
 ev('mfAll()[0].end=G.t-100;mfAll()[0].out=G.t-9;have(0,1);0'); ok('cold, a branch is not enough', act() != 'feed' && act() != 'mkfire'); ev('have(3,1);0'); step(4); n = 0; while (n++ < 240 && J('mfState(mfAll()[0])') != 2) step(1, {use: 1});
 ok('with the kit the old place burns anew', J('[mfAll().length,mfState(mfAll()[0])]').join() == '1,2');
 
-/* ---- a cold campfire takes a kit and a branch too ---- */
-ok('a kit and a branch light a cold campfire', J(`(()=>{const r=REGL.find(r=>r.t=='camp');if(!r)return 'none';const k=[r.lit,r.cold];r.lit=null;r.cold=1;let m=0;const h=hsh;const p=fireP(r);put([p[0]+1.2,p[1]-.3,p[2]]);me.pos[1]=terrainH(me.pos[0],me.pos[2]);have(2,1);const x=kindleFor(me);if(x)doUse(me,x);const v=[!!x,campLit(r),me.pk.fkit,me.tool];r.lit=k[0];r.cold=k[1];return v})()`).join() == 'true,true,1,');
+/* ---- a cold campfire takes a burning torch, never the kit ---- */
+ok('a cold campfire takes a torch, not the kit', J(`(()=>{const r=REGL.find(r=>r.t=='camp');if(!r)return 'none';const k=[r.lit,r.cold];r.lit=null;r.cold=1;const p=fireP(r);put([p[0]+1.2,p[1]-.3,p[2]]);me.pos[1]=terrainH(me.pos[0],me.pos[2]);have(2,1);const a=!!kindleFor(me);have(0,1,2);const x=kindleFor(me);if(x)doUse(me,x);const v=[a,!!x,campLit(r),me.pk.fkit,me.lt.fuel<300];r.lit=k[0];r.cold=k[1];return v})()`).join() == 'false,true,true,0,true');
 
 /* ---- the creature ---- */
 const lure = (hard, far = 55, tries = 14) => J(`(()=>{G.setup.opt.hard=${hard};let went=0,saw=0;for(let i=0;i<${tries};i++){mfAll().length=0;const p=open_(i%5);const f=mfLight(p,me.id);f.t0=G.t-20;const a=i*1.7;M.pos=[p[0]+sin(a)*${far},0,p[2]+cos(a)*${far}];M.pos[1]=terrainH(M.pos[0],M.pos[2]);M.state='ok';if(!los(add(M.pos,[0,2.8,0]),add(p,[0,.7,0]))&&!los(add(M.pos,[0,2.8,0]),add(p,[0,2.2,0])))continue;saw++;const Q={};mfLure(M,Q);if(Q.wild&&Q.wild.go)went++}G.setup.opt.hard=1;return[went,saw]})()`);

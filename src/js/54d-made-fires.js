@@ -2,9 +2,12 @@
    "Make sure that you can create fires. One of the things you can start with on your belt is a fire kit. With that, you can use a
    branch that you collect and the fire kit and make a fire ... to be warm around, or if you just want to distract the monster."
    - The fire kit is a tin on the belt (e.pk.fkit: how many fires are left in it), chosen on the character screen or found in
-     houses, huts and camps.
-   - A branch in the hand, a kit (or a burning torch) and Use held on fit ground: a few seconds on one's knees, and it burns. The
-     branch and one fire of the kit are gone. One branch burns three minutes; every further one adds two, up to eight.
+     houses, huts and camps. It is the player's to use, and only when they choose: never spent by a prompt or by walking past a
+     fire. Take it off the belt (Belt, 39m-slots) and hold Use with a stick in the other hand (e.wt).
+   - The work: down on one's knees, the stick is broken in half on the spot, the halves are laid and the flint is struck on the
+     steel until the grass catches, and it burns. The stick and one fire of the kit are gone, and the tin goes back on the belt.
+     A sticking torch in the hand, with a branch, still makes a fire too. One branch burns three minutes; every further one adds
+     two, up to eight.
    - Burnt down it glows for a minute and a half: a branch alone brings it back. Then it is a black spot, and a new fire can be
      made there.
    - It does all a campfire does: light, warmth, torches lit at it, wounds healing faster. Whoever stands in it burns (54e).
@@ -12,7 +15,9 @@
      looks round, may stamp it out, and does not fall for the same one twice.
    The host decides. A fire is a few numbers (mfPack): where, since when, until when it burns and glows. Every page works out the
    rest by the clock of the night. */
-const MKF = {kit: 3, kitMax: 6, t: 4.5, tTorch: 3, burn: 180, add: 120, max: 480, glow: 90, cap: 12, R: 32, see: 170, warm: 7};
+const MKF = {kit: 3, kitMax: 6, t: 5.5, tTorch: 3, burn: 180, add: 120, max: 480, glow: 90, cap: 12, R: 32, see: 170, warm: 7};
+/* when the flint is struck on the steel in the making of a fire, as a share of the whole work (mfWork, 11-rig, mfDraw) */
+const MF_HIT = [.46, .513, .566, .619, .672, .725, .778, .831];
 const MFS = {su: null, L: [], n: 0};
 const mfAll = () => { if (MFS.su !== G.setup) { MFS.su = G.setup; MFS.L = []; MFS.kits = 0 } return MFS.L };
 /* 2 it burns, 1 it glows, 0 it is out. (lk: a night from the history, where no clock runs) */
@@ -35,6 +40,9 @@ const kitN = e => e.pk && !e.mon ? e.pk.fkit | 0 : 0;
 const kitFull = e => kitN(e) > MKF.kitMax - MKF.kit;
 function kitTakes(e, it) { e.pk.fkit = min(MKF.kitMax, kitN(e) + (it.n || MKF.kit)); return true }
 const hasStick = e => !!e.tool && e.tool.k == 'stick' && !e.fh;
+/* the fire kit in the hand, and the stick it is used with (the stick waits in e.wt while the kit is out) */
+const kitHeld = e => !!(e.tool && e.tool.k == 'fkit' && !e.fh);
+const stickFor = e => e.wt && e.wt.k == 'stick' ? e.wt : null;
 const torchLit = e => !!e.lt && e.lt.k == 'torch' && e.lt.lit && e.lt.fuel > 8;
 
 /* ---------- where, and why not ---------- */
@@ -53,21 +61,24 @@ function mfNo(e, p) {
   if (G.ents.some(o => o !== e && !o.out && dist2(o.pos, p) < (o.mon ? 1 : .6) && abs(o.pos[1] - p[1]) < 1.5)) return 'No room';
   return '';
 }
-const mfCould = e => !e.mon && hasStick(e) && (kitN(e) > 0 || torchLit(e)) && e.state == 'ok' && !e.prone && e.ground && !e.seat && !e.carry && arms(e) > 0 && !(e.ai && !e.human && !e.ai.mfg);
+/* the kit is used from the hand, with a stick waiting in the other; a burning torch and a branch in the hand do it too */
+const mfCould = e => !e.mon && e.state == 'ok' && !e.prone && e.ground && !e.seat && !e.carry && arms(e) > 0 && !(e.ai && !e.human && !e.ai.mfg) &&
+  (kitHeld(e) ? !!stickFor(e) : hasStick(e) && torchLit(e));
 /* what falls on it: nothing under a roof */
 const mfRain = p => wxUnder(add(p, [0, .3, 0])) ? 0 : wxAt().r;
 /* what Use would do about a fire now (40-sim interact): a branch on one that burns or glows, or a new one */
 function mfFor(e) {
-  if (e.mon || !hasStick(e) || e.state != 'ok' || !arms(e) || e.ai && !e.human && !e.ai.mfg) return null;
-  const u = e.use, on = u && u.k == 'mkfire' && u.sp;
-  if (!on) {
+  if (e.mon || e.state != 'ok' || !arms(e) || e.ai && !e.human && !e.ai.mfg) return null;
+  const u = e.use, on = u && u.k == 'mkfire' && u.sp, kit = kitHeld(e);
+  /* a branch in the hand goes on a fire that burns or glows: no kit is needed for that */
+  if (!kit && hasStick(e) && !on) {
     let b = null, bd = 1.9; for (const f of mfAll()) { const s = mfState(f), d = dist2(f.p, e.pos); if (s && d < bd && abs(f.p[1] - e.pos[1]) < 1.5 && lookFlat(e, f.p) < 1.1) { bd = d; b = f } }
     if (b) return mfState(b) == 2 && b.end - G.t > MKF.max - 30 ? null : {a: 'feed', b: {id: b.u}, f: b, t: .9, s: mfState(b) == 2 ? 'Hold to add the branch' : 'Hold to light it again', p: add(b.p, [0, .3, 0])};
   }
   if (!mfCould(e) || !on && hypot(e.vel[0], e.vel[2]) > 2.6) return null;
   const g = on ? u.sp : mfSnap(mfSpot(e)); if (on ? dist2(g, e.pos) > 1.7 || (u.nt = (u.nt || 0) + 1) % 10 == 0 && mfNo(e, g) : mfNo(e, g)) return null;
-  const tr = kitN(e) < 1 || torchLit(e) ? 1 : 0;
-  return {a: 'mkfire', b: {id: 'n'}, g, tr, t: on ? u.len : (tr ? MKF.tTorch : MKF.t) * (1 + .9 * mfRain(g)), s: 'Hold to make a fire', p: add(g, [0, .1, 0])};
+  const tr = kit ? 0 : 1;
+  return {a: 'mkfire', b: {id: 'n'}, g, tr, t: on ? u.len : (tr ? MKF.tTorch : MKF.t) * (1 + .9 * mfRain(g)), s: tr ? 'Hold to make a fire' : 'Hold to break the stick and make a fire', p: add(g, [0, .1, 0])};
 }
 const lookFlat = (e, p) => { const d = hypot(p[0] - e.pos[0], p[2] - e.pos[2]); return d < .4 ? 0 : abs(wrapA(atan2(p[0] - e.pos[0], p[2] - e.pos[2]) - (e.look ?? e.yaw))) };
 /* on an old black spot, exactly there */
@@ -75,16 +86,29 @@ function mfSnap(p) { for (const f of mfAll()) if (!mfState(f) && dist2(f.p, p) <
 /* before the things that are always there (a shotgun on the back, a fence); of a stone, a branch or a seat and this, the one looked
    at. o: where the other one is */
 const mfOver = (e, x, o) => !!x && (e.use && e.use.k == x.a || !o || lookOff(e, x.p) <= lookOff(e, o) + .05);
-/* pressed with a branch and a kit in hand, and nothing happens: say why (only to them) */
-function mfWhy(e) { if (e.ai || e.use || e.usedE || e.act || !mfCould(e) || kitN(e) < 1 && !torchLit(e)) return; const w = mfNo(e, mfSnap(mfSpot(e))); if (w) { e.usedE = 1; emit('mfno', {id: e.id, w}) } }
+/* pressed with the kit in hand and nothing to burn, or a torch and a stick, and nothing happens: say why (only to them) */
+function mfWhy(e) {
+  if (e.ai || e.use || e.usedE || e.act || e.state != 'ok' || e.mon) return;
+  if (kitHeld(e) && !stickFor(e)) { e.usedE = 1; emit('mfno', {id: e.id, w: 'You need a stick'}); return }
+  if (!mfCould(e)) return;
+  const w = mfNo(e, mfSnap(mfSpot(e))); if (w) { e.usedE = 1; emit('mfno', {id: e.id, w}) }
+}
 
 /* ---------- the work (40-sim useStep) ---------- */
-function mfBegin(e, x) { e.use.sp = [...x.g]; e.use.b = x.tr; emit('snd', {n: 'twig', p: x.g, v: .5}) }
+function mfBegin(e, x) { e.use.sp = [...x.g]; e.use.b = x.tr; emit('snd', {n: x.tr ? 'twig' : 'cloth', p: x.g, v: .5}) }
 function mfWork(e, x, du) {
   const u = e.use, k0 = (u.t - du) / u.len, k = u.t / u.len, at = q => k0 < q && k >= q;
-  if (at(.12) || at(.24) || at(.36)) emit('snd', {n: 'twig', p: x.g, v: .35});
-  if (!x.tr) { for (const q of [.46, .54, .62, .7, .77]) if (at(q)) emit('snd', {n: 'click', p: x.g, v: .8}) }
-  if (at(.84)) emit('snd', {n: 'ignite', p: x.g, v: .35});
+  if (x.tr) {
+    /* a lit torch and a stick: the wood stands together, then the flame takes */
+    if (at(.12) || at(.24) || at(.36)) emit('snd', {n: 'twig', p: x.g, v: .35});
+  } else {
+    /* the kit: the stick is set, snapped in half, its pieces laid, and the flint struck on the steel */
+    if (at(.06)) emit('snd', {n: 'twig', p: x.g, v: .3});
+    if (at(.17)) emit('snd', {n: 'snap', p: x.g, v: .75});
+    for (const q of [.25, .315, .38]) if (at(q)) emit('snd', {n: 'twig', p: x.g, v: .35});
+    for (const q of MF_HIT) if (at(q)) emit('snd', {n: 'click', p: x.g, v: .85});
+  }
+  if (at(.88)) emit('snd', {n: 'ignite', p: x.g, v: .35});
 }
 /* heavy rain in the open: it may not catch. Nothing is lost but the time */
 function mfCatch(e, x) {
@@ -92,9 +116,9 @@ function mfCatch(e, x) {
   emit('snd', {n: 'hiss', p: x.g, v: .8}); emit('mfno', {id: e.id, w: 'Too wet. Try again'}); return false;
 }
 function mfMake(e, x) {
-  if (!hasStick(e) || !(x.tr ? torchLit(e) : kitN(e) > 0)) return;
-  if (!x.tr) e.pk.fkit--;
-  e.tool = null; refreshHold(e); mfLight(x.g, e.id);
+  if (x.tr) { if (!hasStick(e) || !torchLit(e)) return; e.tool = null }
+  else { if (!kitHeld(e) || !stickFor(e)) return; e.pk.fkit = max(0, kitN(e) - 1); e.wt = null; e.tool = null }   // (the tin goes back on the belt, the stick is gone)
+  refreshHold(e); settle(e); mfLight(x.g, e.id);
 }
 function mfLight(p, by) {
   const L = mfAll(), old = L.find(f => !mfState(f) && dist2(f.p, p) < .9);
@@ -194,15 +218,24 @@ function mfStamped(p) { for (const f of mfAll()) if (mfState(f) == 2 && dist2(f.
 function mfAI(e, A, I, dt) {
   const T = G.t, q = A.mfg;
   if (q) {
-    const x = interact(e), end = () => { A.mfg = null; A.mfn = T + 150 + r01() * 120 };
-    if (T > q.t + 26 || e.state != 'ok' || A.threat && T - A.threat.t < 3 || q.u && !e.tool && !e.use || kitN(e) < 1 && !torchLit(e)) { end(); return }
+    const end = () => { A.mfg = null; A.mfn = T + 150 + r01() * 120 };
+    if (T > q.t + 26 || e.state != 'ok' || A.threat && T - A.threat.t < 3 || q.u && !e.tool && !e.use && !hasStick(e) || kitN(e) < 1 && !torchLit(e)) { end(); return }
     I.run = I.atk = I.thr = I.h = 0; A.why = 'make a fire';
-    if (!hasStick(e)) {
-      if (e.act) { I.mx = I.mz = 0; return } const s = looseFor(e, 9, 3); if (!s || e.tool) { end(); return }
-      const p = [s.x, s.y, s.z], d = dist2(p, e.pos); if (d > .8) go(e, I, p, 0, .5); else I.mx = I.mz = 0; A.wy = atan2(p[0] - e.pos[0], p[2] - e.pos[2]); A.wp = -.7;
-      if (d < 1.1 && x && x.a == 'rock' && x.r.loose == 3) I.use = e.usedE ? 0 : 1; return;
+    if (kitN(e) > 0 && !kitHeld(e)) {
+      /* the stick first (in the hand), then the kit off the belt; the stick waits in the other hand while the kit is out */
+      if (!hasStick(e)) {
+        if (e.act) { I.mx = I.mz = 0; return } const s = looseFor(e, 9, 3); if (!s || e.tool) { end(); return }
+        const x = interact(e), p = [s.x, s.y, s.z], d = dist2(p, e.pos); if (d > .8) go(e, I, p, 0, .5); else I.mx = I.mz = 0; A.wy = atan2(p[0] - e.pos[0], p[2] - e.pos[2]); A.wp = -.7;
+        if (d < 1.1 && x && x.a == 'rock' && x.r.loose == 3) I.use = e.usedE ? 0 : 1; return;
+      }
+      I.mx = I.mz = 0;
+      if (e.use || e.act || e.anim) return;
+      if (slotStart(e, beltCode('fkit'))) return;
+      end(); return;
     }
-    I.mx = I.mz = 0; if (x && x.a == 'mkfire') { q.u = 1; I.use = 1; A.wy = atan2(x.p[0] - e.pos[0], x.p[2] - e.pos[2]); A.wp = -.8 } else if (!(q.tn > T)) { q.tn = T + .7; q.k = (q.k || 0) + 1; A.wy = e.look + 1; if (q.k > 9) end() }
+    I.mx = I.mz = 0;
+    const x = interact(e);
+    if (x && x.a == 'mkfire') { q.u = 1; I.use = 1; A.wy = atan2(x.p[0] - e.pos[0], x.p[2] - e.pos[2]); A.wp = -.8 } else if (!(q.tn > T)) { q.tn = T + .7; q.k = (q.k || 0) + 1; A.wy = e.look + 1; if (q.k > 9) end() }
     return;
   }
   if ((A.mfq = (A.mfq ?? 3 + r01() * 5) - dt) > 0) return; A.mfq = 2 + r01() * 2;
@@ -219,6 +252,8 @@ function mfNight(L) { for (const f of mfAll()) { const s = mfSize(f); if (s > 0)
 function mfHear(cam) { let k = 0; for (const f of mfAll()) { const s = mfSize(f); if (s > 0) k = max(k, 1.6 * (.5 + .5 * s) * (1 - dist(f.p, cam) / 22)) } return max(k, burnHear(cam)) }
 
 /* ---------- how it looks ---------- */
+/* a stick of the given length, centred on p, along d (the sticks themselves: 23b) */
+function mfStick(props, p, d, len, th, vr) { const sz = len / 1.12; props.push({m: 'stick' + ((vr % STICKS) + STICKS) % STICKS, p: madd(p, d, -.36 * sz), q: dirQ(d), s: [th, th, sz], ts: 1}) }
 /* the lie of the ground under it */
 function mfLie(f) { if (f.q && f.qp === f.p) return f.q; const [x, , z] = f.p; f.qp = f.p; f.nr = norm([terrainH(x - .4, z) - terrainH(x + .4, z), .8, terrainH(x, z - .4) - terrainH(x, z + .4)]); return f.q = m3q(basis(f.nr, [sin(f.y), 0, cos(f.y)])) }
 /* the branch, broken up and stood together: n pieces, k of them there so far */
@@ -258,13 +293,33 @@ function mfDraw(cam, LC, parts, dt, props, flame) {
     }
   }
   burnDraw(cam, LC, parts, dt, flame);   // 54e
-  /* being made: the wood stands together piece by piece, sparks fall on it, smoke, the first small flame */
+  /* being made: the stick is broken in half and laid, the flint is struck on the steel, sparks fall on the wood, smoke, the first small flame */
   for (const e of G.ents) {
     const u = e.use; if (!u || u.k != 'mkfire' || !e.useP || dist(e.pos, cam) > 90) continue;
-    const k = clamp(u.t / (u.len || 4)), p = add(e.useP, [0, -.1, 0]), hand = add(p, [0, .16, 0]); mfWood(props, p, e.id, e.id * 7 + 3, 5, smooth(.03, .42, k), 0);
-    const st = u.b ? -1 : frac(k * 12.5); if (k > .45 && k < .86 && st >= 0 && st < .35 && random() < dt * 90) for (let i = 0; i < 2; i++) part({p: add(hand, [random() * .08 - .04, random() * .05, random() * .08 - .04]), v: [(random() - .5) * 1.4, .3 + random() * .6, (random() - .5) * 1.4], g: 5, life: .18 + random() * .3, s: .003 + random() * .004, t: 2, c: [10, 6, 2.4, 1]});
+    const k = clamp(u.t / (u.len || 4)), p = add(e.useP, [0, -.1, 0]), kit = !u.b, W = e.rig && e.rig.w, hL = W && W.haL, hR = W && W.haR;
+    const yaw = e.yaw || 0, fwx = sin(yaw), fwz = cos(yaw), rtx = fwz, rtz = -fwx, sd = stickOf(e.wt && e.wt.k == 'stick' ? e.wt : {id: e.id});
+    if (kit) {
+      /* the tin is set down beside the spot while the hands are busy with the stick and the flint */
+      props.push({m: 'fkit', p: [p[0] + rtx * .36 + fwx * .06, p[1] + .022, p[2] + rtz * .36 + fwz * .06], q: qY(yaw + 1.3), s: [.82, .82, .82], ts: 1});
+      if (k < .17 && hL && hR) { /* the whole stick, held between the two hands above the spot */
+        const mid = mix3(hL, hR, .5), d = norm(sub(hR, hL)); mfStick(props, mid, d, max(.3, dist(hR, hL) + .2), .95, sd);
+      } else if (k >= .17 && k < .36) { /* the two halves, one in each hand, going down onto the spot */
+        const sc = 1 - smooth(.30, .36, k); if (sc > .02) for (const h of [hL, hR]) if (h) mfStick(props, h, norm(sub(p, h)), .26 * sc, .9, sd);
+      }
+      mfWood(props, p, e.id, e.id * 7 + 3, 5, smooth(.22, .44, k), 0);
+      if (k >= .44 && k < .88 && hL && hR) { /* the steel in the left hand, the flint struck across it with the right */
+        props.push({m: 'mfsteel', p: add(hL, [0, .01, 0]), q: dirQ(norm(sub(p, hL))), s: [1, 1, 1], ts: 1}, {m: 'mfflint', p: hR, q: dirQ(norm(sub(p, hR))), s: [1, 1, 1], ts: 1});
+        if (MF_HIT.some(q => k >= q - .004 && k < q + .026)) {
+          const sp = mix3(hL, hR, .68); LC.push({p: sp, c: [8, 5.4, 2.2], r: 5, i: e.id * 5 + 62});
+          if (random() < dt * 140) for (let i = 0; i < 2; i++) part({p: add(sp, [random() * .05 - .025, random() * .04 - .02, random() * .05 - .025]), v: [(random() - .5) * 1.7, .25 + random() * .8, (random() - .5) * 1.7], g: 5, life: .16 + random() * .26, s: .0028 + random() * .0034, t: 2, c: [10, 6.2, 2.4, 1]});
+        }
+      }
+    } else {
+      mfWood(props, p, e.id, e.id * 7 + 3, 5, smooth(.03, .42, k), 0);
+      const hand = add(p, [0, .16, 0]), st = frac(k * 12.5); if (k > .45 && k < .86 && st >= 0 && st < .35 && random() < dt * 90) for (let i = 0; i < 2; i++) part({p: add(hand, [random() * .08 - .04, random() * .05, random() * .08 - .04]), v: [(random() - .5) * 1.4, .3 + random() * .6, (random() - .5) * 1.4], g: 5, life: .18 + random() * .3, s: .003 + random() * .004, t: 2, c: [10, 6, 2.4, 1]});
+    }
     if (k > .55 && random() < dt * lerp(4, 14, k)) part({p: add(p, [random() * .1 - .05, .14, random() * .1 - .05]), v: [WX.wd[0] * .3, .5 + random() * .3, WX.wd[1] * .3], life: 1.8, s: .06, gr: .3, t: 3, c: [.075, .072, .07, .3 * k]});
-    if (k > .82) { const g = smooth(.82, 1, k); flame(add(p, [0, .08, 0]), .10 + .14 * g, e.id * 5 + 60, .6 + .4 * g); LC.push({p: add(p, [0, .35, 0]), c: [6 * g, 2.3 * g, .7 * g], r: 14, i: e.id * 5 + 61}) }
+    if (k > .86) { const g = smooth(.86, 1, k); flame(add(p, [0, .08, 0]), .10 + .14 * g, e.id * 5 + 60, .6 + .4 * g); LC.push({p: add(p, [0, .35, 0]), c: [6 * g, 2.3 * g, .7 * g], r: 14, i: e.id * 5 + 61}) }
   }
 }
 /* on the belt: on the left hip, behind the first-aid kit's place */
@@ -294,5 +349,8 @@ function madeFireMeshes() {
   for (let i = 0; i < 6; i++) { const a = i * 1.05 + q() * .5, o = .30 + q() * .08, l = .12 + q() * .10; m.tube([[cos(a) * o, .028, sin(a) * o], [cos(a + .2) * (o - l), .045, sin(a + .2) * (o - l)]], [.018 + q() * .008, .012], 6, i % 3 ? D : L.DEAD, {ur: 1, cap: D}) }
   for (let i = 0; i < 14; i++) { const a = q() * TAU, o = q() * .24, z = .012 + q() * .016; box(m, [cos(a) * o, .030, sin(a) * o], [z, z * .7, z * .8], rotYXZ(q() * 3, q(), q()), i % 4 ? D : 24) }
   for (let i = 0; i < 6; i++) { const a = q() * TAU, o = .06 + q() * .22, w = .03 + q() * .03; m.tube([[cos(a) * o, .010, sin(a) * o], [cos(a) * o, .031 - o * .03, sin(a) * o]], [w, w * .5], 7, 20, {ur: 1, cap: 20}) }
-  return {fkit: k.build(), mfcoal: m.build()};
+  /* the flint and the steel on their own, in the hands while a fire is struck */
+  const fl = new Mesh(); fl.tube([[-.004, .008, -.024], [-.005, .016, -.008], [-.004, .017, .006], [-.005, .009, .022]], [.0040, .0125, .0115, .0036], 6, L.ROCK, {ur: 1, cap: L.ROCK});
+  const st = new Mesh(), cc = []; for (let i = 0; i <= 12; i++) { const a = -2.2 + i / 12 * 4.4; cc.push([cos(a) * .021 - .010, .004, sin(a) * .025]) } st.tube(cc, cc.map((_, i) => i == 0 || i == 12 ? .0028 : .0045), 6, D, {ur: 1, cap: D});
+  return {fkit: k.build(), mfcoal: m.build(), mfflint: fl.build(), mfsteel: st.build()};
 }

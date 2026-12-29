@@ -34,7 +34,7 @@ const JOBS = [
   {id: 'take', of: 'act', own: 'oTake', r: 'a', need: 1, s: 'Pick up', n: 'Pick up what is in front of you', w: 'Weapons, lights, rounds, rocks; for the monster boulders and furniture too.'},
   {id: 'help', of: 'act', own: 'oHelp', r: 'h', need: 1, s: 'Help someone', n: 'Tie off a friend\'s wound, or help them up', w: 'Hold it beside someone who is bleeding or was knocked down.'},
   {id: 'flame', of: 'act', own: 'oFlame', r: 'h', need: 1, s: 'Light a fire', n: 'Light a torch or a campfire', w: 'Hold it by a flame, or with a lit torch by a cold one.'},
-  {id: 'mkfire', of: 'act', own: 'oMkfire', r: 'h', s: 'Make a fire', n: 'Make a fire of your own, or feed it', w: 'Hold it with a branch in your hands and a fire kit or a lit torch.'},
+  {id: 'mkfire', of: 'act', own: 'oMkfire', r: 'h', s: 'Make a fire', n: 'Use the fire kit to make a fire, or feed one', w: 'Take the fire kit off your belt and hold it with a stick: the stick is broken in half and lit. A lit torch and a stick do it too.'},
   {id: 'climb', of: 'act', own: 'oClimb', r: 'a', need: 1, s: 'Climb', n: 'Climb a tree or a ladder in front of you', w: 'With empty hands.'},
   {id: 'finish', of: ['act', 'grab'], own: 'oFinish', r: 'm', s: 'Finish them', n: 'Finish who you hold', w: 'With someone in your hands.'},
   {id: 'ask', of: 'act', own: 'ask', r: 'h', s: 'Ask for a thing', n: 'Ask a teammate for what they carry', w: 'Hold it in front of them. A short press does it for the light of a teammate the game plays.'},
@@ -69,7 +69,7 @@ const JOBS = [
   {id: 'flash', of: 'light', own: 'oFlash', r: 'h', s: 'Flashlight', n: 'Flashlight on or off', w: ''},
   {id: 'snuff', of: 'light', own: 'oSnuff', r: 'h', s: 'Put a torch out', n: 'Put your torch out', w: 'You need another flame to light it again.'},
   /* Belt and Back (39m-slots, 86d-belt-pick). Belt is the action 'flare' in what people have saved: their flare key became it */
-  {id: 'belt', of: 'flare', fix: 1, r: 'h', s: 'Take it off your belt', n: 'Take out what you used last, or put it away', w: 'Hold it to choose: the flare gun, flares, a decoy, a flashlight, a handgun or a knife.'},
+  {id: 'belt', of: 'flare', fix: 1, r: 'h', s: 'Take it off your belt', n: 'Take out what you used last, or put it away', w: 'Hold it to choose: the flare gun, flares, the fire kit, a decoy, a flashlight, a handgun or a knife.'},
   {id: 'back', of: 'sback', fix: 1, r: 'h', s: 'Swap', n: 'Swap what you hold with what is on your back', w: 'With empty hands it comes into them; with nothing on your back, what you hold goes there.'},
   /* Goggles and helmet */
   {id: 'nvg', of: 'head', fix: 1, r: 'h', s: 'Take off goggles', n: 'Take off night goggles', w: 'Switching them on and off has a control of its own.'},

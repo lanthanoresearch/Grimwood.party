@@ -82,7 +82,7 @@ function thingStats(T) {
   if (m == 'tq') { put('Bandages', TIES.tq); put('Time', _tn1(TIE_T.tq) + ' s') }
   if (m == 'map') put('Opens', 'the paper map');
   if (m == 'flare') { put('Burns people', FLG.hurt); put('Lasts', round(FLG.hang) + ' s') }
-  if (m == 'fkit') put('Lights', 'a fire');
+  if (m == 'fkit') { put('Lights', 'a fire'); put('Fires', MKF.kit); put('Use', 'off the belt, with a stick') }
   return out;
 }
 function thingUI() {

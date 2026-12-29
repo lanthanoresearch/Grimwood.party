@@ -39,7 +39,7 @@ function beltProps(e, P, props) {
   const w = waitsOn(e); if (w && SMALLT[w.k]) hang(w.k);
   if (fgHas(e)) { hang('flaregun', {m: 'fholster', s: .92}); if (!(e.fh && e.fh.k == 'flaregun')) { hang('flaregun', {s: .92}); if (fgN(e)) hang('flaregun', {m: 'fgs' + min(3, fgN(e)), s: .92}) } }
   for (let i = 0; i < min(3, hfN(e)); i++) hang('flare', {da: i * 13, s: .9});
-  if (p.fkit > 0) hang('fkit', {s: .82});
+  if (p.fkit > 0 && !(e.tool && e.tool.k == 'fkit' && !e.fh)) hang('fkit', {s: .82});   // (out in the hand while it is used, 54d)
   if (p.med > 0) hang('med', {s: .8});
   if (pkTq(e) > 0) hang('tq', {s: .9});
   if (p.rv > 0 || p.sg > 0) hang('ammo', {m: p.sg > 0 ? 'shells' : 'rounds', s: .9});
@@ -49,7 +49,8 @@ const waitsOn = e => e.fh || e.rig.phK > .5 && e.tool ? e.tool : e.wt;
 /* across the back, flat on it: over the left shoulder, and a second one over the right */
 const BACKG = {fork: [.30, .95, 0], spear: [.30, .95, 0]}, BACKM = {shotgun: .10, lmg: .06, axe: .06, fork: .12, spear: .12, machete: 0, bar: 0, bat: 0};
 function backProps(e, props) {
-  const w = waitsOn(e), L = [e.back, w && (LONGT[w.k] || w.k == 'stick') ? w : null], ap = apOn(e) || AP0; let n = 0;
+  /* (a stick waiting while the fire kit is being used is in the hands, 54d) */
+  const w = waitsOn(e), hide = w && w.k == 'stick' && e.use && e.use.k == 'mkfire' && !e.use.b, L = [e.back, w && !hide && (LONGT[w.k] || w.k == 'stick') ? w : null], ap = apOn(e) || AP0; let n = 0;
   for (const t of L) {
     if (!t) continue; const m = MS[t.k]; if (!m) continue;
     const sd = n ? -1 : 1, g0 = BACKG[t.k] || [.52, .85, 0], g = norm([g0[0] * sd, g0[1], -.04]), B = m.bb || m.box && {lo: m.box[0], hi: m.box[1]} || {lo: [-.03, -.05, -.4], hi: [.03, .05, .6]}, flat = B.hi[0] - B.lo[0] <= B.hi[1] - B.lo[1] + .004;

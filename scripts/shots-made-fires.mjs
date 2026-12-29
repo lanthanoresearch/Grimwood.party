@@ -4,7 +4,7 @@ import {boot} from './lib-gp.mjs';
 const [, , out = '.shots-fires', quality = 'med', only = ''] = process.argv, want = n => !only || only.split(',').includes(n);
 const T = await boot({out, quality, w: 800, h: 500, day: false, seed: 11, pre: 'SET.max=1;SET.mon=1'}), {E, tick, camAt, shot} = T;
 await E(`{const o=G.me;for(const e of G.ents)if(e!==o){e.ai=null;e.pos=[180,terrainH(180,-160),-160]}let B=null;for(let i=0;i<4000&&!B;i++){const a=i*2.4,r=40+i*.1,x=cos(a)*r,z=sin(a)*r;if(waterAt(x,z)!=null||structNear(x,z,16)||lootSlope(x,z)>.12)continue;let k=1;for(let j=0;j<27;j++){const q=[x+sin(j)*(j%4)*.6,0,z+cos(j)*(j%4)*.6];q[1]=terrainH(q[0],q[2]);const c=[...q];collide(c,.5);if(hypot(c[0]-q[0],c[2]-q[2])>.01||abs(surf(q[0],q[2],q[1]+.6)-q[1])>.03)k=0}if(k)B=[x,terrainH(x,z),z]}
- window.B0=B;o.pos=[...B];o.vel=[0,0,0];o.look=o.yaw=IN.yaw=0;IN.pitch=-.35;o.lt=null;o.tool={id:G.nid++,k:'stick',vr:3};o.pk.fkit=3;refreshHold(o)}0`);
+ window.B0=B;o.pos=[...B];o.vel=[0,0,0];o.look=o.yaw=IN.yaw=0;IN.pitch=-.35;o.lt=null;o.wt={id:G.nid++,k:'stick',vr:3};o.tool={id:G.nid++,k:'fkit',o:1};o.pk.fkit=3;refreshHold(o)}0`);
 const use = async n => { for (let i = 0; i < n; i++) await E(`IN.d.act=1;IN.an=1;__aim();T0+=1/30;logic(1/30);0`) };
 const up = () => E(`IN.d.act=0;0`), me = `add(G.me.pos,[0,.7,0])`, fire = `add(mfAll()[0].p,[0,.4,0])`;
 await E('WXN.force={r:0,w:.42,f:0,s:0,calm:0,shut:0,wet:0,hush:0,fl:0};0'); await T.logic(20); await E(`document.head.append(Object.assign(document.createElement('style'),{textContent:'body>*:not(canvas){visibility:hidden!important}'}));0`);
