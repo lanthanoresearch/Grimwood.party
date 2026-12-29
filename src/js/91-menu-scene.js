@@ -196,10 +196,20 @@ function spring(o, k, target, w, dt) {
   for (let i = 0; i < n; i++) { const a = w * w * (target - x) - 2 * w * v; v += a * h; x += v * h }
   o[k] = x; V[k] = v;
 }
+/* the places outside a night in play (the menu, the customize screen, the lobby) have soft, even light: the woods
+   and the lamp still show behind, and people, faces and clothes are clear to see. Not the dark of a night in play. */
+function menuEnv() {
+  setEnv(1, -.2);
+  env.amU = [.21, .22, .25];
+  env.amD = [.105, .11, .125];
+  env.fogC = [.036, .043, .056];
+  env.lightC = [.11, .12, .14];
+  env.ex = 1.5 * (S.bright || 1);
+}
 function menuCam(dt) {
   const c = G.ents[1], m = G.ents[0];
   if (typeof lobSceneActive == 'function' && lobSceneActive()) return lobCamTick(dt);
-  setEnv(1, -.2);
+  menuEnv();
   const asp = canvas.clientWidth / max(1, canvas.clientHeight);
   const fr = FRAMES[MENU.mode == 'cust' && !$('menu').hidden ? MENU.view : 'home'] || FRAMES.home;
   const fov = MENU.mode == 'cust' && fr !== FRAMES.home ? .34 : .44;
@@ -254,21 +264,26 @@ function menuCam(dt) {
   custPadTick(dt);
   return {cam, D, fov: F.fov, foc: c};
 }
-/* warm key light and a cool rim from behind; the rim grows on the character screen */
+/* clear, even studio light on your person for the menu and the customize screen: a soft white key from the viewer's
+   upper left, a fill from the right and a gentle light from behind. The lights follow the camera, so every view
+   (front, side, back, a close-up) shows the person and clothes clearly without dramatic shadows. */
 function menuLights(LC) {
   if (typeof lobLights == 'function' && typeof lobSceneActive == 'function' && lobSceneActive()) { lobLights(LC); return }
-  const c = G.ents[1], F = MENU.F, cu = MENU.mode == 'cust' && !$('menu').hidden ? 1 : 0;
+  const c = G.ents[1], F = MENU.F, ci = MENU.camInfo;
+  const cu = MENU.mode == 'cust' && !$('menu').hidden ? 1 : 0;
   const k = MENU.ck = damp(MENU.ck || 0, cu, 3, 1 / 60);
-  const a = menuYaw0 + (F ? F.yaw : 0), f = [sin(a), 0, cos(a)], sd = [cos(a), 0, -sin(a)];
   const h = sizeOf(c);
-  LC.push({p: add(c.pos, add(mul(f, 2.1), add(mul(sd, 1.5), [0, 2.3 * h, 0]))), c: mul([7.5, 5.4, 3.6], (MF.off ? .06 : 1) * (1 - .25 * k)), r: 16});
+  /* from the person toward the viewer, level, and the side of that */
+  const cam = ci && ci.cam, ax = cam ? cam[0] - c.pos[0] : sin(menuYaw0) * 3, az = cam ? cam[2] - c.pos[2] : cos(menuYaw0) * 3;
+  const al = hypot(ax, az) || 1, u = [ax / al, 0, az / al], sd = [u[2], 0, -u[0]];
+  LC.push({p: add(c.pos, add(mul(u, 2.2), add(mul(sd, 1.5), [0, 2.35 * h, 0]))), c: mul([7.4, 7.1, 6.6], 1 - .12 * k), r: 13});
+  LC.push({p: add(c.pos, add(mul(u, 2.0), add(mul(sd, -1.7), [0, 1.55 * h, 0]))), c: [3.6, 3.7, 3.9], r: 11});
+  LC.push({p: add(c.pos, add(mul(u, -2.0), [0, 2.2 * h, 0])), c: [2.1, 2.4, 2.9], r: 12});
   /* close up, the torch in their hand would burn out the face: hold it back while customizing */
   for (const L of LC) if (L.i == c.id) {
     const out = norm(sub([L.p[0], 0, L.p[2]], [c.pos[0], 0, c.pos[2]]));
     L.c = mul(L.c, 1 - .78 * k); L.p = add(L.p, add(mul(out, .7 * k), [0, .5 * k, 0]));
   }
-  LC.push({p: add(c.pos, add(mul(f, -1.6 + .6 * k), add(mul(sd, -1.3 + .2 * k), [0, (2.2 - .4 * k) * h, 0]))), c: mul([2.2, 3.1, 4.6], 1 + 3.2 * k), r: 12});
-  if (k > .01) LC.push({p: add(c.pos, add(mul(f, -1.1), add(mul(sd, 1.4), [0, 1.7 * h, 0]))), c: mul([9, 6.2, 3.8], k * (c.lt && c.lt.lit ? .35 : .8)), r: 6});
 }
 
 /* ---------- pointing at your person: a Customize button appears beside them ---------- */

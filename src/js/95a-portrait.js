@@ -1,7 +1,8 @@
 /* ===== Portraits: anyone's look, drawn by the game's own character renderer =====
    A person with that look is posed (standing, at rest) and drawn off screen with the same lit character shader as
-   the menu and the woods, under a small studio of lights: a warm lamp from the front left, a cool moon rim from
-   behind, a soft fill. The picture is read back, tone-mapped like the game's own frame, and handed out as a 2D
+   the menu and the woods, under a small, bright studio of lights: a soft white key from the front left, a cool fill
+   from the front right, a gentle rim from behind and plenty of base light, so the face, clothes and legs show
+   clearly from every side. The picture is read back, tone-mapped like the game's own frame, and handed out as a 2D
    canvas the page can show anywhere (the player directory, profiles, the Friends panel).
    Portraits are cached by look and framing, made one at a time between frames (a list of 24 never stalls the
    menu), and the profile's large one can be turned by dragging (drawn again as it turns). */
@@ -119,15 +120,16 @@ function portMonSize(e) {
   for (const v of Object.values(e.rig.w || {})) if (v && typeof v == 'object' && v.length >= 3 && isFinite(v[0]) && isFinite(v[1]) && isFinite(v[2]) && v[1] > .02) { y = max(y, v[1]); r = max(r, hypot(v[0], v[2])) }
   return e.msz = {h: clamp(y + .3, 1.6, 4.5), r: clamp(r + .3, .6, 2.5)};
 }
-/* the studio: a warm lamp front left, a cool rim behind right, a dim warm fill front right, a low bounce. up: how tall what
-   stands in it is (1: a person of 1.76 m); mon: a monster's size (0: no monster); turn: goes round with the camera */
+/* the studio: a soft white key front left, a cool fill front right, a gentle rim behind, a low bounce and a bright
+   base light. up: how tall what stands in it is (1: a person of 1.76 m); mon: a monster's size (0: no monster);
+   turn: goes round with the camera */
 function portLight(cam, VP, up, mon = 0, turn = v => v) {
   const LP = new Float32Array(32), LC = new Float32Array(24), LD = new Float32Array(32).fill(-2);
-  const L = [[[-1.5, 2.2 * up + .3, 2.3], 9, [15, 8.2, 3.6]], [[1.6, 2.0, -1.6], 8, [3.2, 4.4, 7.5]], [[1.9, 1.0, 1.8], 8, [1.7, 1.25, .9]], [[0, -.4, 1.2], 4, [.5, .32, .2]]];
+  const L = [[[-1.6, 2.1 * up + .4, 2.4], 10, [12.5, 11.6, 10.2]], [[1.7, 1.8 * up + .1, 2.0], 10, [4.6, 4.8, 5.2]], [[1.4, 2.1, -1.6], 9, [3.8, 4.3, 5.2]], [[0, -.2, 1.5], 5, [1.3, 1.05, .8]]];
   /* a monster is bigger and the camera further back: the studio grows with it (same light on it as on a person) */
   const ls = mon || 1;
   L.forEach(([p, r, c], i) => { LP.set([...turn([p[0] * ls, i ? p[1] * ls : p[1], p[2] * ls]), r * ls], i * 4); LC.set(c.map(v => v * (mon ? ls * ls * .8 : 1)), i * 3); LD.set([0, 0, 0, -2], i * 4) });
-  return {uNR: 0, uCam: cam, uSunD: [0, 1, 0], uSunC: [0, 0, 0], uAmU: [.05, .055, .07], uAmD: [.03, .024, .02], uNL: L.length, uLP: LP, uLC: LC, uLD: LD, uTL: -1, uTS: 0,
+  return {uNR: 0, uCam: cam, uSunD: [0, 1, 0], uSunC: [0, 0, 0], uAmU: [.15, .16, .185], uAmD: [.085, .085, .09], uNL: L.length, uLP: LP, uLC: LC, uLD: LD, uTL: -1, uTS: 0,
     uSM: VP, uTM: VP, uShT: T(SH.sun, 3), uToT: T(SH.tor, 4), uTime: 0, uSunS: 0, ...sbUniforms(false), uMk: T(MASKTEX, 8), uPap: T(mapTex(), 14), uMW: MASK_W, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY), uN: T(TN, 1, gl.TEXTURE_2D_ARRAY), uNo: T(TNoise, 2), uVP: VP, uFl: 1};
 }
 /* the picture drawn in F, as a 2D canvas (o.into: that one) */

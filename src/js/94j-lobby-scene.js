@@ -163,7 +163,7 @@ function lobCamTick(dt) {
   const own = G.ents[1]; if (!own) return {cam: [0, 10, 20], D: [0, 0, -1], fov: .5, foc: own};
   const n = P.length, stage = $('lobStage'), r = stage && stage.getBoundingClientRect ? stage.getBoundingClientRect() : null;
   const ringR = lobRingR(n); LOB_SC.cols = n; LOB_SC.rows = 1;
-  setEnv(1, -.2);
+  menuEnv();
   const W = innerWidth, H = innerHeight;
   const has = r && r.width > 40 && r.height > 30;
   const sw = has ? r.width : W * .58, sh = has ? r.height : H * .76;
@@ -213,13 +213,19 @@ function lobCamTick(dt) {
   return {cam, D, fov, foc: own};
 }
 
-/* warm light over the whole group and a cool rim from behind, on top of the menu's own lights */
+/* soft, even light over the whole ring: a bright wash from above, a key and fill that follow the viewer's side so
+   the people facing the camera read clearly, and a gentle light from the far side for the backs. The lamp and the
+   woods stay behind them as the setting, never the only light on the group. */
 function lobLights(LC) {
-  if (!LOB_SC.roster || !LOB_SC.roster.length) return;
-  const rows = LOB_SC.rows || 1, cols = LOB_SC.cols || 1;
-  const mp = menuAt(0, LOB_FRONT - (rows - 1) * LOB_ROWZ / 2), y = terrainH(mp[0], mp[2]);
-  LC.push({p: [mp[0] + sin(menuYaw0) * 1.6, y + 4.2, mp[2] + cos(menuYaw0) * 1.6], c: [6.4, 4.9, 3.4], r: 16 + cols * 2.2});
-  LC.push({p: [mp[0] - sin(menuYaw0) * 2.6, y + 3.1, mp[2] - cos(menuYaw0) * 2.6], c: [2.1, 2.9, 4.4], r: 15 + cols});
+  const P = LOB_SC.roster; if (!P || !P.length) return;
+  const n = P.length, R = lobRingR(n), mp = menuAt(0, LOB_RINGZ), y = terrainH(mp[0], mp[2]);
+  const cam = MENU.camInfo && MENU.camInfo.cam;
+  const ux = cam ? cam[0] - mp[0] : 0, uz = cam ? cam[2] - mp[2] : 1, ul = hypot(ux, uz) || 1;
+  const u = [ux / ul, 0, uz / ul], sd = [u[2], 0, -u[0]], kd = .55 + R * .5;
+  LC.push({p: [mp[0], y + 5.2, mp[2]], c: [12.5, 12, 11.2], r: R * 1.3 + 12});
+  LC.push({p: [mp[0] + u[0] * (R + kd * .9) + sd[0] * kd, y + 3.6, mp[2] + u[2] * (R + kd * .9) + sd[2] * kd], c: [14.5, 14, 13.2], r: R + 13});
+  LC.push({p: [mp[0] + u[0] * (R + kd * .6) - sd[0] * kd, y + 2.7, mp[2] + u[2] * (R + kd * .6) - sd[2] * kd], c: [8, 8.2, 8.6], r: R + 11});
+  LC.push({p: [mp[0] - u[0] * (R + kd * .5), y + 3.4, mp[2] - u[2] * (R + kd * .5)], c: [9.2, 9.4, 9.8], r: R + 12});
 }
 
 /* the labels over their heads: name, rank, loadout (redrawn only when the people change) */
