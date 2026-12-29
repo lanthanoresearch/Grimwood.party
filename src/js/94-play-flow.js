@@ -2,7 +2,7 @@
    A game gets its four-character code from the server when it is created and keeps it for its whole
    life: the lobby, every night, the results and the next night, until the host closes it. Anyone with the
    code can join at any time, in the middle of a night too (the host brings them in next to the others);
-   a game set to "Anyone" is listed under Open games for as long as it is open.
+   a game made public is listed under Open games for as long as it is open.
    The server answers some things itself, at once: a code that leads nowhere ('no' with why: none or
    full), a peek at a code before joining, and the list of open games. Without a server the game still
    works alone, and windows of the same browser can find each other (for testing). */
@@ -122,16 +122,38 @@ $('cCreate').onclick = askCreate;
 $('cJoin').onclick = () => playView('join');
 $('cOpen').onclick = () => playView('open');
 $('bOCreate').onclick = askCreate;
-/* making a game starts with one choice, which belongs to that game and is made only here: public (listed under
-   Open games, anyone can join) or code only. It is kept with the game and never offered again in the settings. */
+/* making a game starts with one choice, which belongs to that game and is made only here: a public game (listed
+   under Open games, anyone can join) or a code-only game. The two choices have the pictures the settings used to
+   show; the big Create game button waits for the pick. The choice is kept with the game, and the settings never
+   show or change it: a different choice needs another game. */
 function createGame(open) { hostGame(0, open) }
 function askCreate() {
-  const make = open => () => createGame(open);
-  if (Net.kind != 'online') {
-    dlgOpen({title: 'Create a game', text: 'The game server cannot be reached right now, so this game cannot be listed under Open games. Only people you give the code to can join it.', buttons: [['Cancel', 'txt'], ['Create game', 'big', make(false)]], cls: 'ask', focus: 0});
-    return;
+  const online = Net.kind == 'online';
+  const box = el('div', 'tl sym vispick'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Who can join');
+  let pick = null, go = null;
+  const choose = v => {
+    pick = v;
+    for (const b of box.querySelectorAll('button[data-v]')) b.setAttribute('aria-pressed', b.dataset.v == v ? 'true' : 'false');
+    if (go) go.disabled = false;
+  };
+  for (const [v, label, note] of [[1, 'Public game', 'Listed under Open games. Anyone can join.'], [0, 'Code only', 'Only people you give the code to can join.']]) {
+    const b = el('button'); b.type = 'button'; b.dataset.v = v; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = artSvg(v == 1 ? ACH_IC.people : ACH_IC.lock);
+    b.append(el('span', 'tn', label), el('small', null, note));
+    if (v == 1 && !online) { b.disabled = true; b.classList.add('na'); b.querySelector('small').textContent = 'Needs the game server.' }
+    b.onclick = () => { if (!b.disabled) choose(v) };
+    box.append(b);
   }
-  dlgOpen({title: 'Create a game', text: 'Should people be able to join it publicly? A public game is listed under Open games, and anyone can join it. A code-only game lets in only people you give the code to. This choice stays for the whole game and cannot be changed later.', buttons: [['Cancel', 'txt'], ['Code only', 'txt', make(false)], ['Public game', 'big', make(true)]], cls: 'ask', focus: 0});
+  dlgOpen({
+    title: 'Create a game',
+    text: online ? 'Should people be able to join it publicly? Pick one. This choice stays for the whole game and cannot be changed later.'
+      : 'The game server cannot be reached right now, so a public game cannot be listed under Open games. Only a code-only game can be made.',
+    body: box,
+    buttons: [['Cancel', 'txt'], ['Create game', 'big', () => pick == null ? false : createGame(pick == 1)]],
+    cls: 'ask create',
+    focus: DEV == 'touch' ? undefined : box.querySelector('button:not(:disabled)')
+  });
+  go = $('dlgR').querySelector('.big'); if (go) go.disabled = true;
 }
 $('bSolo').onclick = () => hostGame(1);
 /* who is out there; without a server there is only you and the AI */

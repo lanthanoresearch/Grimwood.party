@@ -7,8 +7,9 @@
 //      list it came from, then closes the panel.
 //   2. Decline and block: Cleo asks Ada; Ada declines from Cleo's profile (Cleo still sees "Asked": a quiet no); Ada
 //      blocks Cleo; Cleo can no longer find Ada; Ada unblocks.
-//   3. The lobby (message 64): making a game asks first if it is public (listed under Open games) or code only, and
-//      the choice stays with that game (the settings have no such choice); a public game shows no code, only Share
+//   3. The lobby (message 64): making a game asks first if it is public (listed under Open games) or code only, with
+//      a picture on each choice and a big Create game button that waits for the pick, and the choice stays with that
+//      game (the settings never show or change it); a public game shows no code, only Share
 //      link; a code-only one shows its code; "Let people join mid-game" is on by default; with it off, Bram joining
 //      during a night waits ("the next one"), is let into the party on the results and goes into the next night
 //      with everyone.
@@ -152,17 +153,22 @@ async function part3() {
   const A = await player('Ada'), B = await player('Bram', PHONE);
   const made = `SET.max=4;SET.fill=false;SET.who='ai';SET.mon=1;SET.len=10;SET.late=true;openPlay();$('cCreate').click()`;
   await A.E(made);
-  ok(await A.E(`!!DLG.on&&$('dlgT').textContent=='Create a game'&&/public/i.test($('dlgP').textContent)&&[...$('dlgR').children].map(b=>b.textContent).join()=='Cancel,Code only,Public game'`), 'making a game first asks whether it is a public game or code only');
-  await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Public game').click()`);
+  ok(await A.E(`!!DLG.on&&$('dlgT').textContent=='Create a game'&&/public/i.test($('dlgP').textContent)&&$('dlgB').querySelectorAll('.vispick button[data-v]').length==2&&$('dlgB').querySelectorAll('.vispick svg.ti').length==2&&[...$('dlgB').querySelectorAll('.vispick button[data-v]')].every(b=>b.getAttribute('aria-pressed')=='false')&&[...$('dlgR').children].map(b=>b.textContent).join()=='Cancel,Create game'&&$('dlgR').querySelector('.big').disabled`), 'making a game first asks, with a picture on each: public game or code only; the big Create game waits for a pick');
+  await A.E(`$('dlgR').querySelector('.big').click()`);
+  ok(await A.E(`!!DLG.on&&!LB.host&&$('lobby').hidden`), 'Create game does nothing until one of the two is picked');
+  await A.E(`$('dlgB').querySelector('.vispick [data-v="1"]').click()`);
+  ok(await A.E(`$('dlgB').querySelector('.vispick [data-v="1"]').getAttribute('aria-pressed')=='true'&&$('dlgB').querySelector('.vispick [data-v="0"]').getAttribute('aria-pressed')=='false'&&!$('dlgR').querySelector('.big').disabled`), 'picking Public game marks it and turns Create game on');
+  await A.E(`$('dlgR').querySelector('.big').click()`);
   await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'a code from the server');
   const code = await A.E('LB.code');
-  ok(await A.E(`SET.open&&$('codeRow').classList.contains('open')&&$('code').hidden&&$('bCopy').hidden&&!$('bShareG').hidden&&/Share link/.test($('bShareG').textContent)`), 'a public game is listed under Open games and shows no code, only Share link');
+  ok(await A.E(`!DLG.on&&SET.open&&$('codeRow').classList.contains('open')&&$('code').hidden&&$('bCopy').hidden&&!$('bShareG').hidden&&/Share link/.test($('bShareG').textContent)`), 'a public game is listed under Open games and shows no code, only Share link');
   ok(await A.E(`$('tLate').getAttribute('aria-pressed')=='true'`), '"Let people join mid-game" is on by default');
-  ok(await A.E(`!$('sVis')&&!$('visRow')`), 'a game\'s settings have no choice of who can join');
+  ok(await A.E(`!$('sVis')&&!$('visRow')&&!/anyone|only with the code|open games/i.test($('gsec').textContent+$('sumList').textContent)`), 'the settings do not show or change who can join');
   await shot(A, '08-lobby-open-desktop');
   /* the choice belongs to the game that was made: a code-only game shows its code and keeps it */
   await A.E(`lobbyLeave();` + made);
-  await A.E(`[...$('dlgR').children].find(b=>b.textContent=='Code only').click()`);
+  ok(await A.E(`!!DLG.on&&[...$('dlgB').querySelectorAll('.vispick button[data-v]')].every(b=>b.getAttribute('aria-pressed')=='false')&&$('dlgR').querySelector('.big').disabled`), 'a new game asks again, with nothing picked yet');
+  await A.E(`$('dlgB').querySelector('.vispick [data-v="0"]').click();$('dlgR').querySelector('.big').click()`);
   await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, 'a second game, with its own code from the server');
   const code2 = await A.E('LB.code');
   ok(await A.E(`!SET.open&&!$('code').hidden&&$('code').textContent==LB.code&&!$('bCopy').hidden&&$('bShareG').querySelector('span').textContent=='Share'`), 'a code-only game shows its code, with Copy and Share');

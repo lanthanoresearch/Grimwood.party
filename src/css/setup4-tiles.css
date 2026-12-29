@@ -201,4 +201,23 @@
 /* your wish beside the people here: low, the column is theirs */
 @media (max-height:500px) and (min-aspect-ratio:4/5){#roleRow{gap:4px}#roleRow .tl{gap:5px}#roleRow .tl>button{min-height:44px;gap:1px;padding:3px 1px;font-size:12px}#roleRow .ti{width:20px;height:20px}#roleRow>span{font-size:12px}}
 @media (max-height:350px) and (min-aspect-ratio:4/5){#roleRow>span{display:none}#roleRow .tl>button{min-height:40px;padding:1px}#roleRow .ti{width:18px;height:18px}}
+/* ---------- making a game: one pick, public or code only, with a picture each; the big Create game button waits for it ---------- */
+.dlg.create{width:min(520px,100%)}
+.vispick{gap:10px;margin-top:2px}
+.vispick>button{min-height:136px;padding:14px 10px 12px;gap:8px;font-size:16px}
+.vispick .ti{width:44px;height:44px}
+.vispick small{font-size:13px;line-height:1.3;max-width:25ch}
+.dlg.create #dlgR{align-items:center}
+.dlg.create #dlgR .big{flex:1 1 auto;min-height:var(--hit-big)}
+@media (max-width:420px){
+ .dlg.create{padding:16px 14px;gap:10px}
+ .vispick{gap:8px}.vispick>button{min-height:124px;padding:11px 6px 10px;gap:6px;font-size:15px}
+ .vispick .ti{width:38px;height:38px}.vispick small{font-size:12px}
+}
+@media (max-height:540px){
+ .dlg.create{gap:8px;padding-block:12px}
+ .vispick>button{min-height:100px;padding:8px;gap:5px;font-size:14px}
+ .vispick .ti{width:34px;height:34px}.vispick small{font-size:12px}
+ .dlg.create #dlgR .big{min-height:var(--hit)}
+}
 @media (prefers-reduced-motion:reduce){.tl>button{transition:none}.mown.new,.mown.new>.f{animation:none}}

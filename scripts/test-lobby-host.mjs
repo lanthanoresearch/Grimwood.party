@@ -297,7 +297,7 @@ try {
     await freeAll(A, B, C, D);
     /* everyone's own setup as a new player has it: no name, only Ada's games open */
     for (const P of [A, B, C]) await P.E(`SET.name='';SET.open=${P == A};SET.max=8;SET.who='ai';SET.fill=true;SET.opt={...SET.opt,map:1};svL()`);
-    await A.E(`SET.opt.map=3;openPlay();$('cCreate').click();[...$('dlgR').children].find(b=>b.textContent=='Public game').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'Ada has a code');
+    await A.E(`SET.opt.map=3;openPlay();$('cCreate').click();$('dlgB').querySelector('.vispick [data-v="1"]').click();$('dlgR').querySelector('.big').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'Ada has a code');
     const code = await A.E('LB.code');
     ok(await A.E(`$('soloH').textContent`) == "Ada's night", "Ada's lobby is called Ada's night");
     await joinAll(code, [B, C]); await A.until(`LB.players.length==3`, 'three in the lobby');
@@ -322,7 +322,7 @@ try {
     const t = await now(A);
     await A.E(`FR.inv=[{id:FR.fr.find(f=>f.name=='${H.name}').id,name:'${H.name}',code:'${code}',g:{},at:Date.now()}]`); ok(await A.E(`invLive().length==1`), 'an invite into the game its sender is in');
     await H.E(`lobbyLeave()`); await O.until('LB.host', O.name + ' hosts it next');
-    await H.E(`openPlay();$('cCreate').click();[...$('dlgR').children].find(b=>b.textContent=='Code only').click()`); await H.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, H.name + ' makes a game');
+    await H.E(`openPlay();$('cCreate').click();$('dlgB').querySelector('.vispick [data-v="0"]').click();$('dlgR').querySelector('.big').click()`); await H.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, H.name + ' makes a game');
     const code2 = await H.E('LB.code');
     ok(await H.E(`$('soloH').textContent=="${H.name}'s night"&&!SET.open&&SET.opt.map==1&&$('gName').value==''`), `${H.name}'s own game: ${H.name}'s night, not listed, their own map`);
     await shot(H, '11-own-next-game');
@@ -370,7 +370,7 @@ try {
     await B.E(`frJoin('${code}','Ada')`); await B.until(`LB.in&&!$('lobby').hidden&&LB.code=='${code}'`, 'and he is in');
     /* removed again; the host makes another game */
     await A.E(`kickDo(LB.players.find(p=>p.name=='Bram'))`); await B.until(`$('lobby').hidden`, 'removed again');
-    await C.E(`lobbyLeave()`); await A.E(`lobbyLeave()`); await A.E(`$('cCreate').click();[...$('dlgR').children].find(b=>b.textContent=='Public game').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, 'Ada makes another game');
+    await C.E(`lobbyLeave()`); await A.E(`lobbyLeave()`); await A.E(`$('cCreate').click();$('dlgB').querySelector('.vispick [data-v="1"]').click();$('dlgR').querySelector('.big').click()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, 'Ada makes another game');
     const code2 = await A.E('LB.code');
     await A.E(`for(const k in FR.invSent)delete FR.invSent[k]`); await sleep(21000);   // the server takes one invite to the same friend every 20 s
     await A.E(`frInvite(FR.fr.find(f=>f.name=='Bram'))`); await B.until(`NC.list.some(n=>n.id=='inv${code2}')`, 'an invite into the new game', 40000);
