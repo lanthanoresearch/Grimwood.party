@@ -173,11 +173,23 @@ function lobCamTick(dt) {
   /* the lens is the screen's own (draw works out hx, hy from the screen), so fit the group to the stage in screen terms */
   const fov = .5; let hy = fov, hx = fov * (W / max(1, H)); if (W / max(1, H) < 1) { hy = fov * 1.18; hx = hy * (W / max(1, H)) }
   const frW = sw / W, frH = sh / H;
+  const midZ0 = LOB_RINGZ, m0 = menuAt(0, midZ0), gY = terrainH(m0[0], m0[2]);
+  /* how high and low the ground is round the ring, where the people stand */
+  let gLo = 0, gHi = 0;
+  for (let i = 0; i < n; i++) { const q = lobSlot(i, n), dq = terrainH(q[0], q[2]) - gY; if (dq < gLo) gLo = dq; if (dq > gHi) gHi = dq }
   const halfW = ringR * lobRingKx() + .78, halfH = .98;
-  const want = clamp(max(halfW / (hx * frW * .86), halfH / (hy * frH * .82)), 2.85, 40);
+  let want = clamp(max(halfW / (hx * frW * .86), halfH / (hy * frH * .82)), 2.85, 40);
+  /* the people nearest the lens stand one ring radius in front of the middle of the group: pull the camera
+     back until their feet (on the lowest ground of the ring) and a tall hat (on the highest) fit inside the stage */
+  const below = 2 * hy * frH * max(.04, 1 - aimF - .06), above = 2 * hy * frH * max(.04, aimF - .07);
+  for (let k = 0; k < 30; k++) {
+    const Rc = want + .85, zn = max(.7, Rc - ringR), ch = 1.5 + want * .04, pitchA = Math.atan2(ch - .9, Rc);
+    const foot = Math.tan(Math.atan2(ch - gLo, zn) - pitchA), head = Math.tan(Math.atan2(gHi + 1.95 - ch, zn) + pitchA);
+    if (foot <= below && head <= above) break;
+    want = min(40, want + .3);
+  }
   LOB_SC.d = LOB_SC.d ? damp(LOB_SC.d, want, 2.4, dt || .016) : want;
   const d = LOB_SC.d;
-  const midZ0 = LOB_RINGZ, m0 = menuAt(0, midZ0), gY = terrainH(m0[0], m0[2]);
   /* the camera walks around the group: a drag on the people area turns it, and the group stays still */
   const orb = LOB_SC.orb, R = .85 + d;
   const cp = menuAt(sin(orb.yaw) * R, midZ0 + cos(orb.yaw) * R);
@@ -295,12 +307,15 @@ function lobTagsTick() {
     let x = q[0] - r.left, y = q[1] - r.top;
     if (x < 12 || x > r.width - 12 || y > r.height + 20) { d.style.display = 'none'; continue }
     const hw = d._tw / 2, hh = d._th;
+    /* a label never goes up past the top of the stage (a short stage, a tall person at the back) */
+    y = max(y, hh + 2);
     /* a busy ring of labels: lift one that lands on another until it has a line of its own */
     const hits = (xx, yy) => placed.some(b => xx - hw < b[2] + 3 && b[0] - 3 < xx + hw && yy - hh < b[3] + 2 && b[1] - 2 < yy);
     let tries = 0;
     while (tries++ < 14 && hits(x, y)) y -= 7;
     if (y - hh < 2 || hits(x, y)) {
-      /* no room above the head (a short wide stage): put the label beside, at the same height */
+      /* no room above the head (a short wide stage): put the label beside, at the same height, back inside the top */
+      y = hh + 2;
       let bx = x, found = false;
       for (let k = 1; k <= 6 && !found; k++) for (const s of [-1, 1]) {
         const xx = x + s * k * (hw + 10);

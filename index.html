@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="611ed5af499f">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="e789e9771d54">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -1660,7 +1660,7 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 
 /* ---------- the open lobby fills the screen ---------- */
 #lobby.inlobby{padding:calc(8px + var(--st)) calc(10px + var(--sr)) calc(8px + var(--sb)) calc(10px + var(--sl));
- background:linear-gradient(90deg,rgba(4,6,5,.9) 0%,rgba(4,6,5,.8) 26%,rgba(4,6,5,.1) 34%,rgba(4,6,5,0) 62%,rgba(4,6,5,.05) 100%)!important}
+ background:linear-gradient(90deg,rgba(4,6,5,.9) 0%,rgba(4,6,5,.8) 26%,rgba(4,6,5,.1) 34%,rgba(4,6,5,0) 48%)!important}
 #lobby.inlobby .card.wl{width:100%;max-width:1680px;height:100%;max-height:100%;min-height:0;gap:10px;grid-template-rows:auto minmax(0,1fr);
  padding:0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #lobby.inlobby .lhead{padding-bottom:2px;border-bottom:0;text-shadow:0 2px 10px rgba(0,0,0,.9)}
@@ -1681,8 +1681,12 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 
 /* upright phones and narrow tablets: the scene above, the people list below */
 @media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
- #lobby.inlobby{background:linear-gradient(180deg,rgba(4,6,5,.45) 0%,rgba(4,6,5,.02) 14%,rgba(4,6,5,0) 34%,rgba(4,6,5,.86) 41%,rgba(4,6,5,.94) 100%)!important}
- #lobby.inlobby .lcols{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(130px,36dvh) minmax(0,1fr);gap:8px;overflow:hidden}
+ /* the page shade only fades the top (behind the title); the dark under the people list is on the columns box, from
+    just below the stage down, so it never darkens the bottom of the scene */
+ #lobby.inlobby{background:linear-gradient(180deg,rgba(4,6,5,.42) 0%,rgba(4,6,5,.10) 9%,rgba(4,6,5,0) 18%,rgba(4,6,5,0) calc(100% - 10px),rgba(4,6,5,.94) calc(100% - 2px))!important}
+ #lobby.inlobby .lcols{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(130px,36dvh) minmax(0,1fr);gap:8px;overflow:hidden;
+  margin:0 calc(-10px - var(--sr)) 0 calc(-10px - var(--sl));padding:0 calc(10px + var(--sr)) 0 calc(10px + var(--sl));
+  background:linear-gradient(180deg,rgba(4,6,5,0) calc(max(130px,36dvh) + 1px),rgba(8,10,9,.92) calc(max(130px,36dvh) + 7px))}
  #lobby.inlobby #lobStage{grid-column:1;grid-row:1}
  #lobby.inlobby .lside{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:8px 9px 10px}
 }
@@ -1708,7 +1712,7 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  #lobTags .lnm{font-size:11px}
  #lobTags .lrk{font-size:8px}
  #lobTags .lld{font-size:9.5px}
- #lobby.inlobby.lobmore .lcols{grid-template-rows:minmax(190px,40dvh) minmax(0,1fr)}
+ #lobby.inlobby.lobmore .lcols{grid-template-rows:minmax(190px,40dvh) minmax(0,1fr);background:linear-gradient(180deg,rgba(4,6,5,0) calc(max(190px,40dvh) + 1px),rgba(8,10,9,.92) calc(max(190px,40dvh) + 7px))}
  #lobby.inlobby.lobmore #lobTags .ltag{max-width:78px;padding:2px 3px 2px;border-radius:6px}
  #lobby.inlobby.lobmore #lobTags .lnm{font-size:9.5px}
  #lobby.inlobby.lobmore #lobTags .lrk{font-size:7px;letter-spacing:.05em}
@@ -14536,13 +14540,13 @@ void main(){float d=texture(uD,gl_FragCoord.xy/uRes).r;float z=2.*uNF.x*uNF.y/(u
  else if(vT<2.5){float a=smoothstep(1.,.2,r);o=vec4(vC.rgb*a*vC.a,0.)*so;}
  else if(vT<3.5){float n=texture(uNo,vU*.22+vSd+uTime*.004).r;float a=smoothstep(1.,.1,r)*smoothstep(.3,.75,n)*vC.a*so;o=vec4(vC.rgb*a,a);}
  else{float a=smoothstep(1.,.5,r+.5*(texture(uNo,vU*.3+vSd).r-.5))*vC.a*so;o=vec4(vC.rgb*a,a);}}`;
-const FNF=`in vec2 v;out vec4 o;uniform sampler2D uC,uB,uM,uNo;uniform float uTime,uEx,uMon,uBld,uSense,uHurt,uFade,uDk,uDz,uNv,uPow,uTir,uTm;uniform vec2 uRes;
+const FNF=`in vec2 v;out vec4 o;uniform sampler2D uC,uB,uM,uNo;uniform float uTime,uEx,uMon,uBld,uSense,uHurt,uFade,uDk,uDz,uNv,uPow,uTir,uTm,uVig;uniform vec2 uRes;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}${heatGLSL()}${thermGLSL()}${FROST_GLSL}
-void main(){vec2 u=v;vec2 q=v-.5;float r=length(q*vec2(1.,.82));vec2 ca=q*r*r*(.006+.03*uBld+.01*uHurt);if(uBld>0.){u+=.004*uBld*vec2(sin(v.y*14.+uTime*3.),cos(v.x*12.+uTime*2.6));}
+void main(){vec2 u=v;vec2 q=v-.5;float r=length(q*vec2(1.,.82));vec2 ca=q*r*r*(.006+.03*uBld+.01*uHurt)*uVig;if(uBld>0.){u+=.004*uBld*vec2(sin(v.y*14.+uTime*3.),cos(v.x*12.+uTime*2.6));}
  vec3 c=vec3(texture(uC,u+ca).r,texture(uC,u).g,texture(uC,u-ca).b);if(uDz>0.){vec2 w=vec2(sin(uTime*1.3),cos(uTime*1.7))*.022*uDz;c=c*.4+texture(uC,u+w).rgb*.32+texture(uC,u-w*1.3).rgb*.28;c=mix(c,texture(uB,u).rgb,.30*uDz);}c=mix(c,texture(uB,u).rgb,.075+.05*uBld);c*=uEx;
  if(uMon>0.){float l=dot(c,vec3(.3,.5,.2));vec3 m=mix(c,vec3(l)*vec3(.85,1.0,1.02),.35);c=mix(c,m*1.5,uMon);}if(uPow>0.){/* the creature's red night and heat sight: 35-heat.js */c=mix(c,monSight(c,u),uPow);}if(uTh>0.)c=mix(c,thermSight(u),uTh);/* people's heat vision goggles: 39f-goggles.js */if(uNv>0.){/* people's night-vision goggles: their gain follows the scene, so they still see on an overcast night (35-heat nvAvg) */float l=dot(c,vec3(.33,.4,.27));l=1.-exp(-l*clamp(.55/max(nvAvg(),1e-5),45.,900.));c=mix(c,vec3(.12,.95,.22)*l*.75,uNv);}
  
- /* firelight keeps its colour: a hot red channel does not run out into yellow */if(uTm>0.){float m=max(max(c.r,c.g),max(c.b,1e-5)),t=aces(vec3(m)).r;c=mix(aces(c),c*(t/m),.7*uTm);}else c=aces(c);c=pow(c,vec3(1./2.2));float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5)-.5;c+=g*(.035+.02*uDk)*(1.-.6*dot(c,vec3(.33)));c=mix(c,c*c*(3.-2.*c),.25);c*=1.-smoothstep(.32,.85,r)*.62;if(uTir>0.){float b=.5+.5*sin(uTime*5.2);c*=1.-uTir*smoothstep(.22,.75,r)*(.35+.4*b);float l=dot(c,vec3(.33));c=mix(c,vec3(l),uTir*.3);}if(uHurt>0.){float l=dot(c,vec3(.33,.45,.22));c=mix(c,vec3(l),uHurt*.55);}if(uNv+uTh>0.)c*=1.-(uNv+uTh)*smoothstep(.36,.47,r);
+ /* firelight keeps its colour: a hot red channel does not run out into yellow */if(uTm>0.){float m=max(max(c.r,c.g),max(c.b,1e-5)),t=aces(vec3(m)).r;c=mix(aces(c),c*(t/m),.7*uTm);}else c=aces(c);c=pow(c,vec3(1./2.2));float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(12.9898,78.233)))*43758.5)-.5;c+=g*(.035+.02*uDk)*(1.-.6*dot(c,vec3(.33)));c=mix(c,c*c*(3.-2.*c),.25);c*=1.-smoothstep(.32,.85,r)*.62*uVig;if(uTir>0.){float b=.5+.5*sin(uTime*5.2);c*=1.-uTir*smoothstep(.22,.75,r)*(.35+.4*b);float l=dot(c,vec3(.33));c=mix(c,vec3(l),uTir*.3);}if(uHurt>0.){float l=dot(c,vec3(.33,.45,.22));c=mix(c,vec3(l),uHurt*.55);}if(uNv+uTh>0.)c*=1.-(uNv+uTh)*smoothstep(.36,.47,r);
  if(uSense>0.){vec2 e=1.5/uRes;float m=texture(uM,v).r,k=0.;for(int i=0;i<8;i++){float a=float(i)*.785;k=max(k,texture(uM,v+vec2(cos(a),sin(a))*e*2.2).r);}float gl=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.3;gl+=texture(uM,v+vec2(cos(a),sin(a))*e*8.).r;}c+=vec3(1.,.06,.03)*((k-m)*1.3+gl*.04+m*.10)*uSense;}
  if(uBld>0.||uHurt>0.){float b=max(uBld,uHurt*.75);float n=texture(uNo,v*vec2(1.5,1.)+vec2(0,uTime*.012)).r,n2=texture(uNo,v*4.+.3).g;float k=smoothstep(1.02-b*.75,1.3-b*.55,r*1.15+n*.62+n2*.16);c=mix(c,vec3(.30,.008,.006)*(.4+n2),clamp(k,0.,1.)*.94);c=mix(c,c*vec3(1.3,.5,.45),b*.6);}
 
@@ -14666,7 +14670,7 @@ function renderScene(S){/* S:{cam,dir/right/up,view,proj,ents,lights,props,parts
  let src=R.c2,pw=R.w,ph=R.h;for(const b of R.bl){gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(src,3),uPx:[1/pw,1/ph],uK:1});src=b.x;pw=b.w;ph=b.h}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=3;i>=0;i--){const b=R.bl[i],s=R.bl[i+1];gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);fsq(PR.bd,{uC:T(s.x,3),uPx:[1/s.w,1/s.h],uK:.9})}gl.disable(gl.BLEND);if(S.see&&S.see.meter)fenced('light meter',()=>meterRead(R,VP,S.see.p));
  try{heatPass(S,R,VP,hsO,hsN)}catch(x){oops('heat sight',x)}/* the creature's heat vision: 35-heat.js */
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);fsq(PR.fn,{uC:T(R.c2,3),uB:T(R.bl[0].x,4),uM:T(R.mk,5),uNo:tNo,uTime:S.time%100,uEx:env.ex,uMon:S.post.mon,uBld:S.post.blood,uSense:0,uHurt:S.post.hurt,uDz:S.post.dz,uTir:S.post.tir||0,uNv:S.post.nv,uTh:S.post.th||0,uPow:S.post.sense,uD:T(R.d,6),uBa:T(R.bl[4].x,7),uNF:[CAMN,CAMF],uNvG:S.post.nvG||60,uGlare:S.post.glare||0,uFade:S.post.fade,uTm:(WX.k||0)*(1-clamp(S.post.sense||0))*(S.post.nv||S.post.th?0:1),uDk:env.dk,uRes:[R.w,R.h],...SEA.n?frostU():0});
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);fsq(PR.fn,{uC:T(R.c2,3),uB:T(R.bl[0].x,4),uM:T(R.mk,5),uNo:tNo,uTime:S.time%100,uEx:env.ex,uMon:S.post.mon,uBld:S.post.blood,uSense:0,uHurt:S.post.hurt,uDz:S.post.dz,uTir:S.post.tir||0,uNv:S.post.nv,uTh:S.post.th||0,uPow:S.post.sense,uD:T(R.d,6),uBa:T(R.bl[4].x,7),uNF:[CAMN,CAMF],uNvG:S.post.nvG||60,uGlare:S.post.glare||0,uFade:S.post.fade,uTm:(WX.k||0)*(1-clamp(S.post.sense||0))*(S.post.nv||S.post.th?0:1),uDk:env.dk,uVig:G.phase=='play'||G.phase=='cut'||G.phase=='rise'?1:0,uRes:[R.w,R.h],...SEA.n?frostU():0});
  /* the depth and bloom the final pass read must not stay bound while the next frame renders into them */for(const u of[6,7]){gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,null)}
  gl.activeTexture(gl.TEXTURE0);}
 let SKYP=null,sunFoc=[0,0,0];
@@ -42223,11 +42227,23 @@ function lobCamTick(dt) {
   /* the lens is the screen's own (draw works out hx, hy from the screen), so fit the group to the stage in screen terms */
   const fov = .5; let hy = fov, hx = fov * (W / max(1, H)); if (W / max(1, H) < 1) { hy = fov * 1.18; hx = hy * (W / max(1, H)) }
   const frW = sw / W, frH = sh / H;
+  const midZ0 = LOB_RINGZ, m0 = menuAt(0, midZ0), gY = terrainH(m0[0], m0[2]);
+  /* how high and low the ground is round the ring, where the people stand */
+  let gLo = 0, gHi = 0;
+  for (let i = 0; i < n; i++) { const q = lobSlot(i, n), dq = terrainH(q[0], q[2]) - gY; if (dq < gLo) gLo = dq; if (dq > gHi) gHi = dq }
   const halfW = ringR * lobRingKx() + .78, halfH = .98;
-  const want = clamp(max(halfW / (hx * frW * .86), halfH / (hy * frH * .82)), 2.85, 40);
+  let want = clamp(max(halfW / (hx * frW * .86), halfH / (hy * frH * .82)), 2.85, 40);
+  /* the people nearest the lens stand one ring radius in front of the middle of the group: pull the camera
+     back until their feet (on the lowest ground of the ring) and a tall hat (on the highest) fit inside the stage */
+  const below = 2 * hy * frH * max(.04, 1 - aimF - .06), above = 2 * hy * frH * max(.04, aimF - .07);
+  for (let k = 0; k < 30; k++) {
+    const Rc = want + .85, zn = max(.7, Rc - ringR), ch = 1.5 + want * .04, pitchA = Math.atan2(ch - .9, Rc);
+    const foot = Math.tan(Math.atan2(ch - gLo, zn) - pitchA), head = Math.tan(Math.atan2(gHi + 1.95 - ch, zn) + pitchA);
+    if (foot <= below && head <= above) break;
+    want = min(40, want + .3);
+  }
   LOB_SC.d = LOB_SC.d ? damp(LOB_SC.d, want, 2.4, dt || .016) : want;
   const d = LOB_SC.d;
-  const midZ0 = LOB_RINGZ, m0 = menuAt(0, midZ0), gY = terrainH(m0[0], m0[2]);
   /* the camera walks around the group: a drag on the people area turns it, and the group stays still */
   const orb = LOB_SC.orb, R = .85 + d;
   const cp = menuAt(sin(orb.yaw) * R, midZ0 + cos(orb.yaw) * R);
@@ -42345,12 +42361,15 @@ function lobTagsTick() {
     let x = q[0] - r.left, y = q[1] - r.top;
     if (x < 12 || x > r.width - 12 || y > r.height + 20) { d.style.display = 'none'; continue }
     const hw = d._tw / 2, hh = d._th;
+    /* a label never goes up past the top of the stage (a short stage, a tall person at the back) */
+    y = max(y, hh + 2);
     /* a busy ring of labels: lift one that lands on another until it has a line of its own */
     const hits = (xx, yy) => placed.some(b => xx - hw < b[2] + 3 && b[0] - 3 < xx + hw && yy - hh < b[3] + 2 && b[1] - 2 < yy);
     let tries = 0;
     while (tries++ < 14 && hits(x, y)) y -= 7;
     if (y - hh < 2 || hits(x, y)) {
-      /* no room above the head (a short wide stage): put the label beside, at the same height */
+      /* no room above the head (a short wide stage): put the label beside, at the same height, back inside the top */
+      y = hh + 2;
       let bx = x, found = false;
       for (let k = 1; k <= 6 && !found; k++) for (const s of [-1, 1]) {
         const xx = x + s * k * (hw + 10);
