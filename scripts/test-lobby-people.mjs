@@ -70,6 +70,7 @@ async function lobby(w, h, n) {
   await p.setViewportSize({width: w, height: h});
   await E(`window.__T=1;S.calm=1;S.ff=true;menuScene();hostGame(0);LB.stage=0;LB.locked=1;
     const N=${n},NM=${JSON.stringify(names)};
+    if(N>1){ME.savedLo=[{id:'lt1',name:'Summer',ic:'leaf',ap:{}},{id:'lt2',name:'Winter',ic:'snow',ap:{ol:8}}];ME.savedCur='lt1';LB.loadId='';}
     LB.players=[{id:Net.id,pid:'me',name:ME.name||'Ada',ap:cleanAp({}),role:'h',load:'My Loadout',st:{n:7,s:3,k:1}}];
     for(let i=1;i<N;i++)LB.players.push({id:'p'+i,pid:'p'+i,name:NM[i-1],ap:cleanAp({ol:i%9,st:i%5,hat:i%4,sh:i%3}),role:i==1?'m':'h',load:'Loadout '+i,st:{n:(i-1)*12,s:(i-1)*7,k:i%3}});
     if(N>1)LB.players[1].load='Fucking Loadout';
@@ -93,6 +94,41 @@ ok(one.inlobby && one.extras == 0 && one.tags == 1 && one.tags == 1 && one.tagTx
 ok(few.inlobby && few.extras == 3 && few.rigs == 3 && few.tags == 4 && few.vis == 4 && /Wanderer/.test(few.plist) && /Newcomer/.test(few.plist), 'four players in the lobby: everyone stands in the woods and the list shows names and ranks', few);
 ok(few.tagTxt.every(t => /Newcomer|Wanderer|Woodsman|Tracker|Nightwatch|Survivor|Old Hand|Legend/.test(t)) && few.tagTxt.some(t => t.includes('My Loadout')), 'every tag shows a rank and the loadout', few.tagTxt);
 ok(!few.loadRaw && /-{3,} Loadout/.test(few.plist) && /-{3,} Loadout/.test(few.tagTxt.join(' ')), 'family-friendly mode censors a rude loadout name in the list and over the figure', {plist: few.plist, tags: few.tagTxt});
+/* your loadout: icon and name in the sidebar, a sheet with main numbers and All details (no editing), and the switch on your tag */
+const lo0 = await J(`const b=$('bLobLoad'),L=lobLoadList(),t=$('lobTags').querySelector('.ltag.me');return {b:!!b, icon:!!(b&&b.querySelector('.loIco svg')), txt:b?b.textContent:'', n:L.length, tag:!!(t&&t.querySelector('.lsw')), tagIcon:!!(t&&t.querySelector('.lswI svg')), tagName:t&&t.querySelector('.lswN')?t.querySelector('.lswN').textContent:''}`);
+ok(lo0.b && lo0.icon && lo0.n >= 1 && lo0.tag && lo0.tagIcon && lo0.txt.trim().length > 1, 'the lobby shows your loadout button with its icon, and the picked loadout with its icon over your head', lo0);
+await E(`$('bLobLoad').click();0`); await p.waitForTimeout(100);
+const sheet = await J(`const s=$('lobLo'),r=s.getBoundingClientRect(),cards=[...document.querySelectorAll('#lobLoList .lobcard')];return {show:!s.hidden&&getComputedStyle(s).display!='none'&&r.width>100&&r.height>100, cards:cards.length, icons:cards.filter(c=>c.querySelector('.lobpick .loIco svg')).length, main:cards.every(c=>c.querySelectorAll('.lobm').length>=3), det:cards.every(c=>c.querySelector('.lobdet')), edits:[...s.querySelectorAll('input,select,textarea')].length, editWords:cards.some(c=>/\b(Edit|Rename|Remove|New loadout)\b/.test(c.textContent)), cur:cards.filter(c=>c.classList.contains('cur')).length}`);
+ok(sheet.show && sheet.cards == lo0.n && sheet.icons == lo0.n && sheet.main && sheet.det && sheet.edits == 0 && !sheet.editWords && sheet.cur == 1, 'the loadout sheet shows every loadout with its icon, main numbers and an All details button, with no way to edit', sheet);
+await E(`$('lobLoList').querySelector('.lobdet').click();0`); await p.waitForTimeout(80);
+const det = await J(`const d=$('lobLoD'),r=d.getBoundingClientRect();return {show:!d.hidden&&getComputedStyle(d).display!='none'&&r.width>100&&r.height>100, rows:d.querySelectorAll('.lobdrow').length, name:$('lobLoDT').textContent, edit:[...d.querySelectorAll('input,select,textarea')].length, listHidden:$('lobLo').hidden}`);
+ok(det.show && det.rows >= 8 && det.edit == 0 && det.listHidden, 'All details opens the rest of the loadout read-only, with Back to the list', det);
+await E(`$('bLobLoBack').click();0`); await p.waitForTimeout(60);
+const picked = await J(`const cards=[...document.querySelectorAll('#lobLoList .lobpick')],other=cards.find(b=>b.getAttribute('aria-pressed')!='true');const was=lobLoadName();if(other){other.click();for(let i=0;i<2;i++)tick(1/30)}return {was,n:cards.length}`);
+await p.waitForTimeout(80);
+const afterPick = await J(`const t=$('lobTags').querySelector('.ltag.me .lswN');return {name:lobLoadName(),tag:t?t.textContent:'',closed:$('lobLo').hidden,own:(LB.players.find(p=>p.id==Net.id)||{}).load}`);
+ok(picked.n > 1 && afterPick.name != picked.was && afterPick.own == afterPick.name && afterPick.tag == afterPick.name && afterPick.closed, 'picking a loadout in the sheet wears it, closes the sheet and updates the tag over your head', {picked, afterPick});
+/* the switch over your head: next arrow, then left and right arrow keys, then a sideways swipe */
+const cyc0 = await J(`const before=lobLoadName();document.activeElement&&document.activeElement.blur();document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));for(let i=0;i<2;i++)tick(1/30);return {before}`);
+await p.waitForTimeout(60);
+const cyc1 = await J(`return {name:lobLoadName(),tag:$('lobTags').querySelector('.ltag.me .lswN').textContent}`);
+ok(cyc1.name != cyc0.before && cyc1.tag == cyc1.name, 'the right arrow key turns to the next loadout, and the tag follows', {before: cyc0.before, after: cyc1});
+const swipe = await J(`const t=$('lobTags').querySelector('.ltag.me'),r=t.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+5,before=lobLoadName();
+ const ev=(k,cx)=>new PointerEvent(k,{bubbles:true,pointerId:7,pointerType:'touch',clientX:cx,clientY:y});
+ t.dispatchEvent(ev('pointerdown',x));t.dispatchEvent(ev('pointerup',x-80));for(let i=0;i<2;i++)tick(1/30);return {before}`);
+await p.waitForTimeout(60);
+const swipe2 = await J(`return {name:lobLoadName()}`);
+ok(swipe2.name != swipe.before, 'a swipe left on your tag turns to the next loadout', {before: swipe.before, after: swipe2});
+/* the camera walks around the group, so you can look at everybody from every side */
+const cam0 = await J(`return {pos:CAMV.pos.slice(),yaw:LOB_SC.orb.yaw,pitch:LOB_SC.orb.pitch}`);
+const orb = await J(`const st=$('lobStage'),r=st.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ const ev=(k,dx,dy)=>new PointerEvent(k,{bubbles:true,pointerId:9,pointerType:'touch',button:0,buttons:1,clientX:x+dx,clientY:y+dy});
+ st.dispatchEvent(ev('pointerdown',0,0));st.dispatchEvent(ev('pointermove',-220,80));st.dispatchEvent(ev('pointerup',-220,80));
+ tick(1/30);return {yaw:LOB_SC.orb.yaw,pitch:LOB_SC.orb.pitch,pos:CAMV.pos.slice()}`);
+ok(Math.abs(orb.yaw) > .6 && Math.abs(orb.pitch) > .1 && Math.hypot(orb.pos[0] - cam0.pos[0], orb.pos[2] - cam0.pos[2]) > .8, 'dragging the people area turns the camera around the group', {cam0, orb});
+const orb2 = await J(`const st=$('lobStage'),r=st.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;const ev=(k,dx)=>new PointerEvent(k,{bubbles:true,pointerId:9,pointerType:'touch',button:0,buttons:1,clientX:x+dx,clientY:y});
+ st.dispatchEvent(ev('pointerdown',0));st.dispatchEvent(ev('pointermove',520));st.dispatchEvent(ev('pointerup',520));tick(1/30);return {yaw:LOB_SC.orb.yaw,pos:CAMV.pos.slice()}`);
+ok(Math.abs(orb2.yaw - orb.yaw) > 1, 'the drag can go on around the whole group, not only a little way', {first: orb.yaw, second: orb2.yaw});
 ok(many.inlobby && many.extras == 11 && many.rigs == 11 && many.tags == 12 && many.vis >= 8 && many.cols == 4 && many.rows == 3, 'twelve players fit in the lobby as figures and tags (up to 12)', many);
 ok(many.d > one.d * 1.45, 'the camera pulls back as more players join (1 player d=' + one.d.toFixed(2) + ', 12 players d=' + many.d.toFixed(2) + ')', {one: one.d, many: many.d});
 ok(many.vis >= 8 && many.tagCx > many.stage[0] && many.tagCx2 < many.stage[0] + many.stage[2] && many.overlap <= 2, 'the labels sit inside the stage over the figures, without piling up', many);
@@ -108,6 +144,8 @@ ok(joined.push && joined.push.st && joined.push.st.n == 9 && !('pid' in joined.p
 await E(`editSettings();tick(1/30);tick(1/30);0`);
 const off = await J(`return {inlobby:$('lobby').classList.contains('inlobby'), ents:G.ents.length, extras:G.ents.filter(e=>e._lob).length, tags:$('lobTags').childElementCount}`);
 ok(!off.inlobby && off.extras == 0 && off.ents == 2 && off.tags == 0, 'leaving the lobby takes the people scene away and restores the menu stage', off);
+const orbOff = await J(`return {yaw:LOB_SC.orb.yaw,pitch:LOB_SC.orb.pitch}`);
+ok(orbOff.yaw == 0 && orbOff.pitch == 0, 'a new lobby starts with the camera in front of the group again', orbOff);
 await E(`$('bStage').click();LOB_SC.d=0;for(let i=0;i<2;i++)tick(1/30);0`);
 const back = await J(`return {inlobby:$('lobby').classList.contains('inlobby'), extras:G.ents.filter(e=>e._lob).length, tags:$('lobTags').childElementCount}`);
 ok(back.inlobby && back.extras == 11 && back.tags == 12, 'coming back to the lobby brings the people and labels back (up to 12)', back);

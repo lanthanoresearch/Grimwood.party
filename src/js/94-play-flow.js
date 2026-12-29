@@ -404,16 +404,24 @@ function lobbyUI() {
   $('bStage').hidden = !stg; $('bStage').disabled = false; $('bStage').textContent = LB.code ? (LB.locked ? 'Back to lobby' : 'Open lobby') : 'Create lobby';
   $('bGo').hidden = !LB.host || stg; $('bGo').disabled = (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
   /* loadout picker: every player picks for themselves, also while they wait in someone else's lobby */
+  if (!inlobby) lobLoClose();
   const LL = lobLoadList(), curL = lobLoadNow(), segL = $('sLoad');
   $('loadRow').hidden = !inlobby || !LL.length;   // loadouts are chosen in the lobby, never before it
   if (LL.length) {
     segL.textContent = '';
-    for (const l of LL) {
-      const b = el('button', null, cleanTitle(String(l.name || 'Loadout')) || 'Loadout'); b.type = 'button'; b.dataset.id = String(l.id);
-      b.setAttribute('aria-pressed', !!(curL && String(curL.id) === String(l.id)));
-      b.onclick = () => lobbyPickLoadout(l.id); segL.append(b);
-    }
+    const l = curL || LL[0], i = Math.max(0, LL.indexOf(l)), nm = cleanTitle(String(l.name || 'Loadout')) || 'Loadout';
+    const b = el('button', 'lobloadb'); b.id = 'bLobLoad'; b.type = 'button';
+    b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-controls', 'lobLo');
+    b.setAttribute('aria-expanded', $('lobLo') && !$('lobLo').hidden ? 'true' : 'false');
+    b.setAttribute('aria-label', 'Loadout: ' + nm + '. See your loadouts.');
+    try {
+      if (typeof loIconPick == 'function') { const ic = el('span', 'loIco'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = '<svg viewBox="0 0 24 24">' + loIconPick(l, i)[2] + '</svg>'; b.append(ic) }
+    } catch (e) {}
+    b.append(el('span', 'lobloadn', nm));
+    const cv = el('span', 'loCv'); cv.setAttribute('aria-hidden', 'true'); cv.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'; b.append(cv);
+    b.onclick = () => lobLoOpen(); segL.append(b);
   }
+  if (LL.length && $('lobLo') && !$('lobLo').hidden) lobLoUI();
   /* on a very short phone screen the loadout row moves to the scrolling column, so Start stays in view */
   { const lr = $('loadRow'), ls = $('pbox').parentElement, rs = $('hostOnly'), small = innerWidth <= 600 && innerHeight <= 300;
     if (small && rs) { if (lr.parentElement !== rs) rs.insertBefore(lr, rs.firstChild) }
@@ -544,13 +552,13 @@ $('tLate').onclick = lateFlip;
 $('bShareG').onclick = () => { if (LB.code) shareCode(LB.code, (LB.host ? SET : LB.cfg || {}).open && Net.kind == 'online') };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
-function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); $('lobby').classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
+function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); $('lobby').classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; lobLoClose(); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => {
   /* back in steps: leaving an open lobby as host returns to this game's settings, with its code and people still there */
   if (LB.host && !LB.solo && LB.code && !LB.stage && LB.locked) { editSettings(); return }
   if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave()
 };
-$('bLobbySet').onclick = () => { const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); l.classList.remove('showadv'); $('lobAdvSum').hidden = true; $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } else if (DEV != 'touch') $('bLobbySet').focus() };
+$('bLobbySet').onclick = () => { lobLoClose(); const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); l.classList.remove('showadv'); $('lobAdvSum').hidden = true; $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } else if (DEV != 'touch') $('bLobbySet').focus() };
 $('bSetX').onclick = () => { $('lobby').classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; $('bLobbySet').setAttribute('aria-expanded', 'false'); if (DEV != 'touch') $('bLobbySet').focus() };
 $('bSumAdv').onclick = () => { const l = $('lobby'); if (!l.classList.contains('showset')) return; l.classList.add('showadv'); $('lobAdvSum').hidden = false; $('lobAdvSum').scrollTop = 0; if (DEV != 'touch') setTimeout(() => $('bAdvBack').focus(), 30) };
 $('bAdvBack').onclick = () => { $('lobby').classList.remove('showadv'); $('lobAdvSum').hidden = true; if (DEV != 'touch') $('bSumAdv').focus() };
@@ -602,6 +610,83 @@ function lobbyPickLoadout(id) {
   if (p) { p.ap = ap; p.load = nm }
   if (LB.host) { pushLobby(); lobbyUI() } else { Net.send('load', {ap, load: nm}); lobbyUI() }
 }
+/* ---------- the lobby loadout sheet: pick one (no editing here), main numbers on each card, All details for the rest ---------- */
+function lobLoadStats(l, full) {
+  let S = []; const ap = cleanAp(l && l.ap || {});
+  try { S = full ? viewStats(ap, 'detailed') : yourStats(ap); } catch (e) { S = [] }
+  const at = s => { const i = typeof STAT_ORDER != 'undefined' ? STAT_ORDER.indexOf(s.k) : -1; return i < 0 ? 99 : i };
+  S = S.slice().sort((a, b) => at(a) - at(b));
+  if (!full) { const main = ['speed', 'stamina', 'noise', 'warm']; S = main.map(k => S.find(s => s.k == k)).filter(Boolean) }
+  const out = [];
+  for (const s of S) {
+    try { const v = statShown(s, s.total), nm = (typeof STAT_SHORT != 'undefined' && STAT_SHORT[s.k]) || s.name || s.k; out.push({k: s.k, n: nm, t: v.t + v.u}) } catch (e) {}
+  }
+  return out;
+}
+function lobLoadIconHTML(l, L) {
+  try { if (typeof loIconPick == 'function') { const i = Math.max(0, L.indexOf(l)); return '<svg viewBox="0 0 24 24" aria-hidden="true">' + loIconPick(l, i)[2] + '</svg>' } } catch (e) {}
+  return '';
+}
+function lobLoClose() {
+  const a = $('lobLo'), d = $('lobLoD');
+  if (a) a.hidden = true; if (d) d.hidden = true;
+  const b = $('bLobLoad'); if (b) b.setAttribute('aria-expanded', 'false');
+}
+function lobLoBack() {
+  const a = $('lobLo'), d = $('lobLoD');
+  if (d) d.hidden = true; if (a) a.hidden = false;
+  const x = $('bLobLoX'); if (x && DEV != 'touch') setTimeout(() => x.focus(), 20);
+}
+function lobLoDetail(id) {
+  const L = lobLoadList(), l = L.find(x => String(x.id) === String(id)); if (!l) return;
+  const nm = cleanTitle(String(l.name || 'Loadout')) || 'Loadout';
+  if ($('lobLoDT')) $('lobLoDT').textContent = nm;
+  const body = $('lobLoDBody'); if (!body) return; body.textContent = '';
+  const top = el('div', 'lobdtop'), ic = el('span', 'loIco'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = lobLoadIconHTML(l, L);
+  top.append(ic, el('b', 'lobdnm', nm)); body.append(top);
+  const rows = el('div', 'lobdrows');
+  for (const s of lobLoadStats(l, true)) { const r = el('div', 'lobdrow'); r.append(el('span', 'lobdk', s.n), el('b', 'lobdv', s.t)); rows.append(r) }
+  body.append(rows, el('p', 'lobdnote', 'To change a loadout, open Customize.'));
+  $('lobLo').hidden = true; $('lobLoD').hidden = false;
+  const back = $('bLobLoBack'); if (back && DEV != 'touch') setTimeout(() => back.focus(), 20);
+}
+function lobLoUI() {
+  const box = $('lobLoList'); if (!box) return;
+  const L = lobLoadList(), cur = lobLoadNow(); box.textContent = '';
+  if (!L.length) { box.append(el('p', 'lobdnote', 'No saved loadouts yet.')); return }
+  L.forEach((l, i) => {
+    const isCur = !!(cur && String(cur.id) === String(l.id)), nm = cleanTitle(String(l.name || 'Loadout')) || 'Loadout';
+    const card = el('div', 'lobcard' + (isCur ? ' cur' : ''));
+    const pick = el('button', 'lobpick'); pick.type = 'button'; pick.setAttribute('aria-pressed', isCur ? 'true' : 'false'); pick.setAttribute('aria-label', 'Use ' + nm);
+    const ic = el('span', 'loIco'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = lobLoadIconHTML(l, L);
+    pick.append(ic, el('span', 'lobcn', nm));
+    if (isCur) pick.append(el('span', 'lobcur', 'In use'));
+    pick.onclick = () => { lobbyPickLoadout(l.id); lobLoClose(); const b = $('bLobLoad'); if (b && DEV != 'touch') b.focus({preventScroll: true}) };
+    card.append(pick);
+    const main = el('div', 'lobmain');
+    for (const s of lobLoadStats(l, false)) { const m = el('span', 'lobm'); m.append(el('small', null, s.n), el('b', null, s.t)); main.append(m) }
+    card.append(main);
+    const det = el('button', 'sm lobdet', 'All details'); det.type = 'button'; det.setAttribute('aria-label', 'All details for ' + nm); det.onclick = () => lobLoDetail(l.id);
+    card.append(det); box.append(card);
+  });
+}
+function lobLoOpen() {
+  if (!lobLoadList().length) return;
+  const l = $('lobby'); if (l) { l.classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; }
+  const bs = $('bLobbySet'); if (bs) bs.setAttribute('aria-expanded', 'false');
+  if ($('lobLoD')) $('lobLoD').hidden = true;
+  if ($('lobLo')) $('lobLo').hidden = false;
+  lobLoUI();
+  const b = $('bLobLoad'); if (b) b.setAttribute('aria-expanded', 'true');
+  const x = $('bLobLoX'); if (x && DEV != 'touch') setTimeout(() => x.focus(), 20);
+}
+if ($('bLobLoX')) $('bLobLoX').onclick = lobLoClose;
+if ($('bLobLoBack')) $('bLobLoBack').onclick = lobLoBack;
+addEventListener('keydown', e => {
+  if (e.key != 'Escape' || typeof $ != 'function' || !$('lobby') || $('lobby').hidden) return;
+  if ($('lobLoD') && !$('lobLoD').hidden) { e.preventDefault(); e.stopPropagation(); lobLoBack(); return }
+  if ($('lobLo') && !$('lobLo').hidden) { e.preventDefault(); e.stopPropagation(); lobLoClose(); const b = $('bLobLoad'); if (b) b.focus({preventScroll: true}) }
+}, true);
 /* the private setup becomes a lobby: only now does the game get its code and show up for others */
 function createLobbyNow() {
   if (!LB.host || LB.solo || !LB.stage) return;
@@ -615,7 +700,7 @@ $('bStage').onclick = createLobbyNow;
 /* from an open lobby back to the editable setup, keeping the code, the people and the server room */
 function editSettings() {
   if (!LB.host || LB.solo || LB.stage || !LB.locked) return;
-  $('lobby').classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; $('bLobbySet').setAttribute('aria-expanded', 'false');
+  $('lobby').classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; lobLoClose(); $('bLobbySet').setAttribute('aria-expanded', 'false');
   LB.stage = 1; saveSet(); pushLobby(); lobbyUI();
   if (DEV != 'touch') $('bStage').focus({preventScroll: true});
 }

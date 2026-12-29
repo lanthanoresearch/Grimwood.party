@@ -44,7 +44,7 @@ function lobLoadTxt(p) {
   return limitText(s || '', TITLE_MAX);
 }
 
-const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), mine: null, seq: 0, tagSig: '', tags: [], d: 0, cols: 1, rows: 1, stageKey: ''};
+const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), mine: null, seq: 0, tagSig: '', tags: [], d: 0, cols: 1, rows: 1, stageKey: '', orb: {yaw: 0, pitch: 0}};
 const LOB_SPX = 1.28, LOB_ROWZ = 1.52, LOB_FRONT = 3.3;
 
 function lobSceneActive() {
@@ -147,7 +147,7 @@ function lobSceneClear() {
       if (typeof menuSync == 'function' && (!G.ents[0] || true)) { try { menuSync() } catch (e) {} }
     }
   }
-  LOB_SC.ents.clear(); LOB_SC.on = 0; LOB_SC.sig = ''; LOB_SC.tagSig = ''; LOB_SC.roster = null; LOB_SC.mine = null; LOB_SC.tags = []; LOB_SC.d = 0;
+  LOB_SC.ents.clear(); LOB_SC.on = 0; LOB_SC.sig = ''; LOB_SC.tagSig = ''; LOB_SC.roster = null; LOB_SC.mine = null; LOB_SC.tags = []; LOB_SC.d = 0; LOB_SC.orb.yaw = 0; LOB_SC.orb.pitch = 0;
   const lb = $('lobby'); if (lb) lb.classList.remove('lobmore');
   const box = $('lobTags'); if (box) box.textContent = '';
 }
@@ -177,9 +177,10 @@ function lobCamTick(dt) {
   LOB_SC.d = LOB_SC.d ? damp(LOB_SC.d, want, 2.4, dt || .016) : want;
   const d = LOB_SC.d;
   const midZ0 = LOB_FRONT - (rows - 1) * LOB_ROWZ / 2, m0 = menuAt(0, midZ0), gY = terrainH(m0[0], m0[2]);
-  /* camera in front of the front row (in the lamp's own frame, +z runs toward the camera), raised so back rows show */
-  const cp = menuAt(0, LOB_FRONT + .85 + d);
-  let cam = [cp[0], gY + 1.5 + (rows - 1) * 1.0 + d * .04, cp[2]];
+  /* the camera walks around the group: a drag on the people area turns it, and everyone turns to face it */
+  const orb = LOB_SC.orb, R = .85 + d + (rows - 1) * LOB_ROWZ * .5;
+  const cp = menuAt(sin(orb.yaw) * R, midZ0 + cos(orb.yaw) * R);
+  let cam = [cp[0], gY + 1.5 + (rows - 1) * 1.0 + d * .04 + orb.pitch * R * .8, cp[2]];
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45);
   /* the figures stand in rows, turned to the camera */
   P.forEach((p, i) => {
@@ -231,7 +232,35 @@ function lobTagsTick() {
       const d = el('div', 'ltag' + (p.me ? ' me' : ''));
       d.append(el('b', 'lnm', cleanName(p.name) || 'Stranger'));
       d.append(el('span', 'lrk', lobRankName(p.st)));
-      const ld = lobLoadTxt(p); if (ld) d.append(el('span', 'lld', ld));
+      const ld = lobLoadTxt(p);
+      /* your own tag is the loadout switch: tap the arrows, or swipe it left and right, or use the arrow keys */
+      if (p.me && typeof lobLoadCycle == 'function') {
+        d.classList.add('myload'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Your loadout: ' + (ld || 'Loadout'));
+        const row = el('div', 'lsw');
+        const prev = el('button', 'lswB', '\u2039'), next = el('button', 'lswB', '\u203a');
+        prev.type = next.type = 'button';
+        prev.setAttribute('aria-label', 'Previous loadout'); next.setAttribute('aria-label', 'Next loadout');
+        prev.onclick = e => { e.stopPropagation(); lobLoadCycle(-1) };
+        next.onclick = e => { e.stopPropagation(); lobLoadCycle(1) };
+        row.append(prev);
+        try {
+          const L = lobLoadList(), cur = lobLoadNow(), i = Math.max(0, L.indexOf(cur));
+          if (cur && typeof loIconPick == 'function') {
+            const ic = el('span', 'lswI'); ic.setAttribute('aria-hidden', 'true');
+            ic.innerHTML = '<svg viewBox="0 0 24 24">' + loIconPick(cur, i)[2] + '</svg>'; row.append(ic);
+          }
+        } catch (e) {}
+        const nm = el('span', 'lswN', ld || 'Loadout'); nm.title = ld || 'Loadout'; row.append(nm, next);
+        d.append(row);
+        let sx = 0, sy = 0, on = false;
+        d.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('button')) return; on = true; sx = e.clientX; sy = e.clientY });
+        d.addEventListener('pointerup', e => {
+          if (!on) return; on = false;
+          const dx = e.clientX - sx, dy = e.clientY - sy;
+          if (abs(dx) > 26 && abs(dx) > abs(dy) * 1.15) lobLoadCycle(dx < 0 ? 1 : -1);
+        });
+        d.addEventListener('pointercancel', () => { on = false });
+      } else if (ld) d.append(el('span', 'lld', ld));
       box.append(d); LOB_SC.tags.push(d);
     }
   }
@@ -240,6 +269,8 @@ function lobTagsTick() {
   let maxH = 34;
   for (const d of LOB_SC.tags) { d.style.display = ''; if (!d._tw || !d._th) { d._tw = d.offsetWidth || 100; d._th = d.offsetHeight || 38 } if (d._th > maxH) maxH = d._th }
   const cols = LOB_SC.cols || 1, step = maxH + 3, placed = [];
+  /* rows get their own bands of labels when seen from the front or the back; from the side they stand in one line */
+  const band = typeof LOB_SC.orb == 'object' && LOB_SC.orb ? abs(cos(LOB_SC.orb.yaw)) : 1;
   /* a tall narrow phone stage: the labels stand in a neat grid across the top, with the figures below */
   if (innerWidth < innerHeight && r.width < 460) {
     const cell = r.width / cols;
@@ -260,7 +291,7 @@ function lobTagsTick() {
     const x = q[0] - r.left; let y = q[1] - r.top;
     if (x < 12 || x > r.width - 12 || y > r.height + 20) { d.style.display = 'none'; continue }
     /* a label for a row further back stands a band higher, so rows of labels never sit on top of each other */
-    y -= Math.floor(i / cols) * step;
+    y -= Math.floor(i / cols) * step * band;
     const hw = d._tw / 2, hh = d._th;
     let tries = 0;
     while (tries++ < 4 && placed.some(b => x - hw < b[2] + 3 && b[0] - 3 < x + hw && y - hh < b[3] + 2 && b[1] - 2 < y)) y -= 9;
@@ -270,3 +301,51 @@ function lobTagsTick() {
     d.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%)';
   }
 }
+
+/* pick the next or the previous saved loadout: from your tag over your head, its arrows, or the arrow keys */
+function lobLoadCycle(dir) {
+  if (typeof lobLoadList != 'function' || typeof lobbyPickLoadout != 'function') return;
+  const L = lobLoadList(); if (!L.length) return;
+  const cur = typeof lobLoadNow == 'function' ? lobLoadNow() : null;
+  let i = cur ? L.findIndex(l => String(l.id) === String(cur.id)) : 0;
+  if (i < 0) i = 0;
+  const next = L[(i + (dir > 0 ? 1 : -1) + L.length) % L.length];
+  if (next) lobbyPickLoadout(next.id);
+}
+
+/* the camera walks around the group: drag the people area to see everyone from every side */
+(function lobOrbitBind() {
+  const st = $('lobStage'); if (!st || st._orb) return; st._orb = 1;
+  let drag = null;
+  st.addEventListener('pointerdown', e => {
+    if (e.button != null && e.button !== 0) return;
+    if (e.target.closest && e.target.closest('#lobTags,button')) return;
+    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, yaw: LOB_SC.orb.yaw, pitch: LOB_SC.orb.pitch};
+    st.classList.add('dragging');
+    try { st.setPointerCapture(e.pointerId) } catch (err) {}
+    e.preventDefault();
+  });
+  st.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    LOB_SC.orb.yaw = drag.yaw - dx * .006;
+    LOB_SC.orb.pitch = clamp(drag.pitch - dy * .0035, -.5, .55);
+  });
+  const end = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null; st.classList.remove('dragging');
+  };
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  st.addEventListener('dblclick', () => { LOB_SC.orb.yaw = 0; LOB_SC.orb.pitch = 0 });
+})();
+
+/* with nothing else in hand, the left and right arrow keys turn your loadout over */
+addEventListener('keydown', e => {
+  if (e.key != 'ArrowLeft' && e.key != 'ArrowRight' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!lobSceneActive() || (typeof DLG == 'object' && DLG && DLG.on)) return;
+  if (typeof $ == 'function' && ($('lobby').classList.contains('showset') || ($('lobLo') && !$('lobLo').hidden) || ($('lobLoD') && !$('lobLoD').hidden))) return;
+  const ae = document.activeElement;
+  if (ae && (ae.matches && ae.matches('input,textarea,select') || ae.isContentEditable)) return;
+  if (ae && ae !== document.body && !(ae.closest && ae.closest('#lobTags'))) return;
+  e.preventDefault(); lobLoadCycle(e.key == 'ArrowRight' ? 1 : -1);
+});
