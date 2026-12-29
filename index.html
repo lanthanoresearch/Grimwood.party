@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="722ebb461af4">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="e581d38bf64b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -41965,8 +41965,8 @@ addEventListener('keydown', e => {
 }, true);
 /* ===== The lobby people area =====
    Ranks (a simple name from the nights a player has played, survived and won as the monster), and the open lobby as a
-   place: everyone in it stands together in the lamp's clearing in the woods, in the loadout they picked, facing you.
-   The camera frames the group and pulls back as more people come (one or two fill the frame; twelve stand in rows).
+   place: everyone in it stands in a ring in the lamp's clearing in the woods, in the loadout they picked, facing out.
+   The camera frames the group and pulls back as more people come; the camera walks around the ring, the people stay still.
    Each player has a tag over their head with their name, rank and loadout (the loadout name goes through the same
    family-friendly filter as everywhere else). The people list on the left carries the same rank and loadout.
    The scene only lives while the lobby is open: the menu's own person and monster are kept as they are and restored
@@ -42010,7 +42010,7 @@ function lobLoadTxt(p) {
 }
 
 const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), mine: null, seq: 0, tagSig: '', tags: [], d: 0, cols: 1, rows: 1, stageKey: '', orb: {yaw: 0, pitch: 0}};
-const LOB_SPX = 1.28, LOB_ROWZ = 1.52, LOB_FRONT = 3.3;
+const LOB_FRONT = 3.3, LOB_RINGZ = LOB_FRONT - 1.0;
 
 function lobSceneActive() {
   return typeof LB == 'object' && LB && typeof $ == 'function' && $('lobby') && $('lobStage')
@@ -42023,27 +42023,29 @@ function lobRoster() {
   return P.map(p => ({id: String(p.id), me: p.id == me, name: say(p) || '', ap: p.ap && typeof p.ap == 'object' ? p.ap : (p.id == me ? ME.ap : null), load: p.load || '', st: lobStClean(p.st)}))
     .sort((a, b) => (a.me ? 0 : 1) - (b.me ? 0 : 1));
 }
-/* a group photo in the clearing: one row for a few, then staggered rows that the raised camera can see over.
-   On a tall narrow phone stage the group gets fewer columns (rows of labels need room); on a short wide sideways
-   stage a big group goes into two long rows so the labels stay side by side. */
-function lobGrid(n, r) {
-  const W = innerWidth, H = innerHeight;
-  const narrow = W < H && r && r.width < 460, shortWide = W > H && r && r.height < 360;
-  if (narrow) {
-    if (n <= 3) return {cols: Math.max(1, n), rows: 1};
-    if (n == 4) return {cols: 2, rows: 2};
-    return {cols: 3, rows: Math.ceil(n / 3)};
-  }
-  if (shortWide && n > 8) return {cols: Math.ceil(n / 2), rows: 2};
-  if (n <= 4) return {cols: Math.max(1, n), rows: 1};
-  if (n <= 6) return {cols: 3, rows: 2};
-  if (n <= 8) return {cols: 4, rows: 2};
-  return {cols: n <= 9 ? 3 : 4, rows: 3};
+/* the group poses in a ring in the clearing: the ring grows with the group so everyone has room to stand.
+   Each person stands still and faces out of the ring; the camera is what walks around them. */
+function lobRingR(n) {
+  return clamp(.9 + Math.max(0, n) * 1.3 / (2 * PI), 1.2, 9);
 }
-function lobSlot(i, n, cols) {
-  const g = lobGrid(n), row = Math.floor(i / cols), col = i % cols, inRow = Math.min(cols, n - row * cols);
-  const x = (col - (inRow - 1) / 2) * LOB_SPX + (row % 2 ? LOB_SPX * .5 : 0), z = LOB_FRONT - row * LOB_ROWZ;
-  return menuAt(x, z);
+/* a tall phone screen is narrow: the ring is a little oval there, so the group keeps its size on screen */
+function lobRingKx() {
+  return innerWidth < innerHeight ? .62 : 1;
+}
+function lobSlot(i, n) {
+  const R = lobRingR(n), a = (i / Math.max(1, n)) * PI * 2, kx = lobRingKx();
+  return menuAt(sin(a) * R * kx, LOB_RINGZ + cos(a) * R);
+}
+/* facing out of the ring, away from its middle */
+function lobRingYaw(q) {
+  const c = menuAt(0, LOB_RINGZ);
+  return atan2(q[0] - c[0], q[2] - c[2]);
+}
+/* on a tall narrow phone the labels stack in a small grid across the top of the stage */
+function lobTagCols(n) {
+  if (n <= 3) return Math.max(1, n);
+  if (n == 4) return 2;
+  return 3;
 }
 /* who is in the lobby now, matched to the figures in the scene */
 function lobSceneSync() {
@@ -42064,7 +42066,7 @@ function lobSceneSync() {
   const sig = P.map(p => [p.id, p.name, p.load, JSON.stringify(p.st), JSON.stringify(p.ap || null)].join('|')).join('~');
   LOB_SC.roster = P; LOB_SC.sig = sig;
   const stR = $('lobStage').hidden ? null : $('lobStage').getBoundingClientRect();
-  const g = lobGrid(P.length, stR); LOB_SC.cols = g.cols; LOB_SC.rows = g.rows;
+  LOB_SC.cols = P.length; LOB_SC.rows = 1;
   const lb = $('lobby'); if (lb) lb.classList.toggle('lobmore', P.length > 6);
   const keep = new Set();
   P.forEach((p, idx) => {
@@ -42086,7 +42088,7 @@ function lobSceneSync() {
     if (!h || !G.ents.includes(h)) {
       if (h) { G.ents = G.ents.filter(e => e !== h); LOB_SC.ents.delete(p.id) }
       h = mkHunter({id: 300 + (++LOB_SC.seq), ap, name: '', show: 1});
-      const q0 = lobSlot(idx, P.length, g.cols); h.pos = [q0[0], q0[1], q0[2]]; h.look = h.yaw = PI;
+      const q0 = lobSlot(idx, P.length), y0 = lobRingYaw(q0); h.pos = [q0[0], q0[1], q0[2]]; h.look = h.yaw = y0;
       h._lob = 1; h.state = 'ok'; h.ground = true; h.vel = [0, 0, 0];
       h._apSig = apSig;
       G.ents.push(h); LOB_SC.ents.set(p.id, h);
@@ -42125,39 +42127,37 @@ function lobCamTick(dt) {
   const P = LOB_SC.roster || (lobSceneSync(), LOB_SC.roster) || [];
   const own = G.ents[1]; if (!own) return {cam: [0, 10, 20], D: [0, 0, -1], fov: .5, foc: own};
   const n = P.length, stage = $('lobStage'), r = stage && stage.getBoundingClientRect ? stage.getBoundingClientRect() : null;
-  const g = lobGrid(n, r && r.width > 40 && r.height > 30 ? r : null), cols = LOB_SC.cols = g.cols, rows = LOB_SC.rows = g.rows;
+  const ringR = lobRingR(n); LOB_SC.cols = n; LOB_SC.rows = 1;
   setEnv(1, -.2);
   const W = innerWidth, H = innerHeight;
   const has = r && r.width > 40 && r.height > 30;
   const sw = has ? r.width : W * .58, sh = has ? r.height : H * .76;
-  /* the group sits a little low in the stage: each row of tags gets a band of its own above the heads */
-  const aimF = clamp(.38 + rows * 46 / max(1, sh), .58, .78);
+  /* the group sits a little low in the stage: room is kept above the heads for the tags */
+  const aimF = clamp(.38 + 46 / max(1, sh), .58, .78);
   const scx = has ? r.left + r.width / 2 : W * .66, scy = has ? r.top + r.height * aimF : H * .5;
   /* the lens is the screen's own (draw works out hx, hy from the screen), so fit the group to the stage in screen terms */
   const fov = .5; let hy = fov, hx = fov * (W / max(1, H)); if (W / max(1, H) < 1) { hy = fov * 1.18; hx = hy * (W / max(1, H)) }
   const frW = sw / W, frH = sh / H;
-  const halfW = ((cols - 1) * LOB_SPX + (cols > 1 ? LOB_SPX * .5 : 0)) / 2 + .78;
-  const halfH = .98 + (rows - 1) * .58;
-  const want = clamp(max(halfW / (hx * frW * .86), halfH / (hy * frH * .82)) + (rows - 1) * .35, 2.85, 40);
+  const halfW = ringR * lobRingKx() + .78, halfH = .98;
+  const want = clamp(max(halfW / (hx * frW * .86), halfH / (hy * frH * .82)), 2.85, 40);
   LOB_SC.d = LOB_SC.d ? damp(LOB_SC.d, want, 2.4, dt || .016) : want;
   const d = LOB_SC.d;
-  const midZ0 = LOB_FRONT - (rows - 1) * LOB_ROWZ / 2, m0 = menuAt(0, midZ0), gY = terrainH(m0[0], m0[2]);
-  /* the camera walks around the group: a drag on the people area turns it, and everyone turns to face it */
-  const orb = LOB_SC.orb, R = .85 + d + (rows - 1) * LOB_ROWZ * .5;
+  const midZ0 = LOB_RINGZ, m0 = menuAt(0, midZ0), gY = terrainH(m0[0], m0[2]);
+  /* the camera walks around the group: a drag on the people area turns it, and the group stays still */
+  const orb = LOB_SC.orb, R = .85 + d;
   const cp = menuAt(sin(orb.yaw) * R, midZ0 + cos(orb.yaw) * R);
-  let cam = [cp[0], gY + 1.5 + (rows - 1) * 1.0 + d * .04 + orb.pitch * R * .8, cp[2]];
+  let cam = [cp[0], gY + 1.5 + d * .04 + orb.pitch * R * .8, cp[2]];
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45);
-  /* the figures stand in rows, turned to the camera */
+  /* the figures stand still in the ring, each facing out: they never turn or walk while the camera moves */
   P.forEach((p, i) => {
     const e = lobScenePlayerEnt(p); if (!e) return;
-    const q = lobSlot(i, n, cols), y = terrainH(q[0], q[2]);
-    /* a new place in the group (first call, or someone joined or left): let the legs stand there, not walk after old feet */
+    const q = lobSlot(i, n), y = terrainH(q[0], q[2]);
+    /* a new place in the circle (first call, or someone joined or left): let the legs stand there, not walk after old feet */
     if (!e._lq || hypot(e._lq[0] - q[0], e._lq[2] - q[2]) > .04) { e._lq = [q[0], q[2]]; if (e.rig) e.rig.first = 1 }
+    const fy = lobRingYaw(q);
     e.pos = [q[0], y, q[2]]; e.vel = [0, 0, 0]; e.state = 'ok'; e.ground = true;
-    const face = atan2(cam[0] - q[0], cam[2] - q[2]), sway = sin(T0 * .31 + i * 1.7) * .045;
-    e.yaw = face + sway; e.look = face + sway * .4; e.pitch = .02 * sin(T0 * .37 + i); e.tt = 0;
+    e.yaw = fy; e.look = fy; e.pitch = 0; e.tt = 0;
   });
-  if (P.length == 1) { own.yaw = own.look = atan2(cam[0] - own.pos[0], cam[2] - own.pos[2]) + sin(T0 * .3) * .05 }
   /* aim so the middle of the group sits in the middle of the stage */
   const midX = 0, midZ = midZ0, mp = m0;
   const T = [mp[0], terrainH(mp[0], mp[2]) + .9, mp[2]];
@@ -42233,12 +42233,10 @@ function lobTagsTick() {
   if (typeof nahPix != 'function' || !CAMV.rt) return;
   let maxH = 34;
   for (const d of LOB_SC.tags) { d.style.display = ''; if (!d._tw || !d._th) { d._tw = d.offsetWidth || 100; d._th = d.offsetHeight || 38 } if (d._th > maxH) maxH = d._th }
-  const cols = LOB_SC.cols || 1, step = maxH + 3, placed = [];
-  /* rows get their own bands of labels when seen from the front or the back; from the side they stand in one line */
-  const band = typeof LOB_SC.orb == 'object' && LOB_SC.orb ? abs(cos(LOB_SC.orb.yaw)) : 1;
+  const step = maxH + 3, placed = [];
   /* a tall narrow phone stage: the labels stand in a neat grid across the top, with the figures below */
   if (innerWidth < innerHeight && r.width < 460) {
-    const cell = r.width / cols;
+    const cols = lobTagCols(P.length), cell = r.width / cols;
     for (let i = 0; i < P.length && i < LOB_SC.tags.length; i++) {
       const d = LOB_SC.tags[i], row = Math.floor(i / cols), col = i % cols, hw = d._tw / 2;
       const x = clamp((col + .5) * cell, hw + 2, r.width - hw - 2), y = 4 + row * step + maxH;
@@ -42253,14 +42251,24 @@ function lobTagsTick() {
     if (!e || !e.pos) { d.style.display = 'none'; continue }
     const hp = [e.pos[0], e.pos[1] + sizeOf(e) * 1.96 + .16, e.pos[2]], q = nahPix(hp);
     if (!q) { d.style.display = 'none'; continue }
-    const x = q[0] - r.left; let y = q[1] - r.top;
+    let x = q[0] - r.left, y = q[1] - r.top;
     if (x < 12 || x > r.width - 12 || y > r.height + 20) { d.style.display = 'none'; continue }
-    /* a label for a row further back stands a band higher, so rows of labels never sit on top of each other */
-    y -= Math.floor(i / cols) * step * band;
     const hw = d._tw / 2, hh = d._th;
+    /* a busy ring of labels: lift one that lands on another until it has a line of its own */
+    const hits = (xx, yy) => placed.some(b => xx - hw < b[2] + 3 && b[0] - 3 < xx + hw && yy - hh < b[3] + 2 && b[1] - 2 < yy);
     let tries = 0;
-    while (tries++ < 4 && placed.some(b => x - hw < b[2] + 3 && b[0] - 3 < x + hw && y - hh < b[3] + 2 && b[1] - 2 < y)) y -= 9;
-    if (y - hh < 2) { d.style.display = 'none'; continue }
+    while (tries++ < 14 && hits(x, y)) y -= 7;
+    if (y - hh < 2 || hits(x, y)) {
+      /* no room above the head (a short wide stage): put the label beside, at the same height */
+      let bx = x, found = false;
+      for (let k = 1; k <= 6 && !found; k++) for (const s of [-1, 1]) {
+        const xx = x + s * k * (hw + 10);
+        if (xx - hw < 2 || xx + hw > r.width - 2 || hits(xx, y)) continue;
+        bx = xx; found = true; break;
+      }
+      if (!found) { d.style.display = 'none'; continue }
+      x = bx;
+    }
     placed.push([x - hw, y - hh, x + hw, y]);
     d.style.display = '';
     d.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%)';

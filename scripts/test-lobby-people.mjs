@@ -84,6 +84,7 @@ async function lobby(w, h, n) {
     return {inlobby:$('lobby').classList.contains('inlobby'),ents:G.ents.length,extras:G.ents.filter(e=>e._lob).length,rigs:G.ents.filter(e=>e._lob&&e.rig&&e.rig.w&&e.rig.w.pel).length,
       cols:LOB_SC.cols,rows:LOB_SC.rows,d:LOB_SC.d,tags:tags.length,vis:vis.length,tagTxt:tags.map(d=>d.textContent),plist:$('plist').textContent,
       stage:[st.left,st.top,st.width,st.height],tagCx:xs.length?Math.min(...xs):0,tagCx2:xs.length?Math.max(...xs):0,
+      mid:[menuAt(0,LOB_RINGZ)[0],menuAt(0,LOB_RINGZ)[2]], kx:lobRingKx(), poses:G.ents.filter(e=>e._lob).map(e=>[e.pos[0],e.pos[2],e.yaw,e.look]),
       overlap:(()=>{const L=[...tags].filter(d=>d.style.display!='none').map(d=>d.getBoundingClientRect());let bad=0;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(L[i].left<L[j].right-2&&L[j].left<L[i].right-2&&L[i].top<L[j].bottom-2&&L[j].top<L[i].bottom-2){bad++;if(bad>4)return bad}return bad})(),
       loadRaw:/fucking/i.test($('plist').textContent+tags.map(d=>d.textContent).join(' '))}`);
 }
@@ -120,7 +121,7 @@ await p.waitForTimeout(60);
 const swipe2 = await J(`return {name:lobLoadName()}`);
 ok(swipe2.name != swipe.before, 'a swipe left on your tag turns to the next loadout', {before: swipe.before, after: swipe2});
 /* the camera walks around the group, so you can look at everybody from every side */
-const cam0 = await J(`return {pos:CAMV.pos.slice(),yaw:LOB_SC.orb.yaw,pitch:LOB_SC.orb.pitch}`);
+const cam0 = await J(`return {pos:CAMV.pos.slice(),yaw:LOB_SC.orb.yaw,pitch:LOB_SC.orb.pitch,poses:G.ents.filter(e=>e._lob).map(e=>[e.pos[0],e.pos[1],e.pos[2],e.yaw,e.look])}`);
 const orb = await J(`const st=$('lobStage'),r=st.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  const ev=(k,dx,dy)=>new PointerEvent(k,{bubbles:true,pointerId:9,pointerType:'touch',button:0,buttons:1,clientX:x+dx,clientY:y+dy});
  st.dispatchEvent(ev('pointerdown',0,0));st.dispatchEvent(ev('pointermove',-220,80));st.dispatchEvent(ev('pointerup',-220,80));
@@ -129,12 +130,18 @@ ok(Math.abs(orb.yaw) > .6 && Math.abs(orb.pitch) > .1 && Math.hypot(orb.pos[0] -
 const orb2 = await J(`const st=$('lobStage'),r=st.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;const ev=(k,dx)=>new PointerEvent(k,{bubbles:true,pointerId:9,pointerType:'touch',button:0,buttons:1,clientX:x+dx,clientY:y});
  st.dispatchEvent(ev('pointerdown',0));st.dispatchEvent(ev('pointermove',520));st.dispatchEvent(ev('pointerup',520));tick(1/30);return {yaw:LOB_SC.orb.yaw,pos:CAMV.pos.slice()}`);
 ok(Math.abs(orb2.yaw - orb.yaw) > 1, 'the drag can go on around the whole group, not only a little way', {first: orb.yaw, second: orb2.yaw});
-ok(many.inlobby && many.extras == 11 && many.rigs == 11 && many.tags == 12 && many.vis >= 8 && many.cols == 4 && many.rows == 3, 'twelve players fit in the lobby as figures and tags (up to 12)', many);
+const still = await J(`return G.ents.filter(e=>e._lob).map(e=>[e.pos[0],e.pos[1],e.pos[2],e.yaw,e.look])`);
+ok(still.length == cam0.poses.length && still.every((q, i) => Math.hypot(q[0] - cam0.poses[i][0], q[2] - cam0.poses[i][2]) < .001 && Math.abs(q[3] - cam0.poses[i][3]) < .001 && Math.abs(q[4] - cam0.poses[i][4]) < .001), 'the people hold their pose while the camera goes around them (they do not move or turn)', {before: cam0.poses, after: still});
+ok(many.inlobby && many.extras == 11 && many.rigs == 11 && many.tags == 12 && many.vis >= 8, 'twelve players fit in the lobby as figures and tags (up to 12)', many);
+const ring = {rad: many.poses.map(q => Math.hypot((q[0] - many.mid[0]) / many.kx, q[1] - many.mid[1])), face: many.poses.map(q => Math.atan2((q[0] - many.mid[0]) / many.kx, q[1] - many.mid[1])), yaw: many.poses.map(q => q[2])};
+const radMin = Math.min(...ring.rad), radMax = Math.max(...ring.rad), gap = Math.min(...ring.rad.map((r, i) => ring.rad.map((s, j) => i == j ? 9 : Math.hypot(many.poses[i][0] - many.poses[j][0], many.poses[i][1] - many.poses[j][1]))).flat());
+ok(radMax - radMin < .06 && radMin > 1.5 && gap > .8, 'the group poses in one circle, spread out with room between each person', {radMin, radMax, gap});
+ok(ring.face.every((f, i) => Math.abs(Math.atan2(Math.sin(f - ring.yaw[i]), Math.cos(f - ring.yaw[i]))) < .01), 'each person faces out of the circle', ring);
 ok(many.d > one.d * 1.45, 'the camera pulls back as more players join (1 player d=' + one.d.toFixed(2) + ', 12 players d=' + many.d.toFixed(2) + ')', {one: one.d, many: many.d});
 ok(many.vis >= 8 && many.tagCx > many.stage[0] && many.tagCx2 < many.stage[0] + many.stage[2] && many.overlap <= 2, 'the labels sit inside the stage over the figures, without piling up', many);
-const ctr = await J(`const st=$('lobStage').getBoundingClientRect(),mp=menuAt(0,LOB_FRONT-(LOB_SC.rows-1)*LOB_ROWZ/2),q=nahPix([mp[0],terrainH(mp[0],mp[2])+.9,mp[2]]);
+const ctr = await J(`const st=$('lobStage').getBoundingClientRect(),mp=menuAt(0,LOB_RINGZ),q=nahPix([mp[0],terrainH(mp[0],mp[2])+.9,mp[2]]);
   const f=Math.min(.78,Math.max(.58,.38+LOB_SC.rows*46/st.height));return {dx:q[0]-(st.left+st.width/2),dy:q[1]-(st.top+st.height*f),f}`);
-ok(Math.abs(ctr.dx) < 6 && Math.abs(ctr.dy) < 6 && ctr.f > .58, 'the group sits in the stage area with room above the heads for the labels', ctr);
+ok(Math.abs(ctr.dx) < 6 && Math.abs(ctr.dy) < 6 && ctr.f >= .58, 'the group sits in the stage area with room above the heads for the labels', ctr);
 /* stats carried over the wire (make room for the two newcomers) */
 await E(`LB.players.length=10;SET.max=12;Net.send=((s)=>(t,d)=>{window.__sent=window.__sent||{};window.__sent[t]=d})(Net.send);Net.on.join({from:'zz',pid:'pzz',name:'Mara',code:LB.code,t:'join',st:{n:9,s:4,k:2}});Net.on.join({from:'yy',pid:'pyy',name:'Evil',code:LB.code,t:'join',st:{n:-5,s:1e20,k:'x'}});0`);
 const joined = await J(`return {a:LB.players.find(p=>p.id=='zz'),b:LB.players.find(p=>p.id=='yy'),push:(__sent.lob&&__sent.lob.P||[]).find(p=>p.id=='zz')}`);
