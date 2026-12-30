@@ -26,17 +26,7 @@
  .mstat{font-size:13px;min-height:18px}
  .hot{min-height:40px;font-size:17px}
 
- /* character screen: categories as a slim rail, the options beside it, the stats on the right */
- .cpanel{--fadeL:calc(83px + var(--sl));width:min(420px,50vw);display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:calc(8px + var(--st)) 0 calc(4px + var(--sb)) var(--sl)}
- .chead{grid-column:1/-1;gap:8px;padding:0 10px 8px 6px;border-bottom:1px solid var(--line)}
- .chead .back{min-height:40px;font-size:var(--fs-l);padding-right:8px}#nm{font-size:17px;padding:0 10px}
- .chead .ic{width:40px;height:40px}.cmenu{right:10px;min-width:220px}
- .ctabs{flex-direction:column;overflow-x:hidden;overflow-y:auto;gap:0;padding:6px 0;border-bottom:0;border-right:1px solid var(--line);touch-action:pan-y}
- .ctabs button{flex:none;min-height:40px;padding:0 8px 0 12px;margin:0;text-align:left;border-bottom:0;border-left:2px solid transparent;font-size:14px}
- .ctabs button[aria-selected=true]{border-left-color:var(--em);background:rgba(236,229,214,.06)}
- .cbody{--cpt:2px;padding:2px 12px 12px}
- .csub{margin:10px 0 0;font-size:11px}
- .csubs{margin:-2px -12px 0;padding:6px 12px 6px;gap:5px}.csubs button{min-height:34px;padding:0 12px;font-size:13px}
+ /* character screen: what is in its lists (where they stand: ui-dock2-cust.css) */
  .cf input[type=range]{height:32px}
  .cf{gap:6px;padding:8px 0}.cfh{font-size:14px}.cfv{font-size:13px}
  .chips{gap:5px}.chips button{min-height:36px;padding:0 11px;font-size:14px}
@@ -46,65 +36,28 @@
  .fb{width:36px;height:36px;font-size:20px}
  /* a narrow one: the picture over the name, so the name keeps the whole width of the card */
  @media (max-width:760px){.kc:not(.wc){grid-template-columns:1fr;align-content:center;gap:4px}.kc:not(.wc) svg{width:20px;height:20px}}
- @media (max-width:760px){.csubs{gap:4px}.csubs button{padding:0 9px}}
  @media (max-width:760px){.sw{gap:4px}.sw button{width:28px;height:28px}}
- /* the narrowest phones: the number says it, the pips make room for the name */
- @media (max-width:700px){.feat{grid-template-columns:minmax(0,1fr) 36px 28px 36px}.feat .pips{display:none}/* and shows where the body took a point back */.fv.was{color:var(--amber);outline:1.5px solid var(--amber);outline-offset:3px;border-radius:2px}}
  /* the narrowest: colour swatches in even rows of four rather than six and two */
  @media (max-width:700px){.sw{display:grid;grid-template-columns:repeat(4,30px);gap:6px}}
  .fn{min-width:0}.fn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pips i{width:7px;height:14px}.fv{font-size:17px}
- .spanel,:root.tx2 .spanel{--rmax:22px;--sf:13px;--room:calc(100dvh - 26px - var(--st) - var(--sb));width:max(198px,23vw);right:calc(8px + var(--sr));padding:5px 6px;border-radius:8px}:root.tx2 .spanel{--sf:13.5px;width:max(208px,23vw)}
- .spanel h3,#dragHint{display:none}
  .pbar{margin-left:-12px;margin-right:-12px;padding:6px 12px 5px}.pbn{font-size:16px}.pbl{font-size:13px}
  .cf.sl{padding:2px 0;gap:8px;font-size:14px}.cf.sl .cfv{font-size:13px}
 
- /* play: Create / Join / Open in one row, compact */
- #play{padding-top:calc(10px + var(--st));padding-bottom:calc(10px + var(--sb))}
- #play .card.w{width:min(820px,100%)}
- .pv{gap:12px}.vh h2{font-size:var(--fs-h2)}
- .choices{gap:10px}
- .choice{min-height:0;padding:12px 14px 14px;gap:4px}.choice svg{width:24px;height:24px;margin-bottom:2px}
- .choice b{font-size:20px}.choice span{font-size:13px;line-height:1.3}
- div.solo{gap:12px}div.solo .sm{min-height:44px;font-size:18px;padding:0 18px}div.solo span{font-size:13px}
- #nst{font-size:13px}
- #pJoin{justify-items:center}#pJoin>.vh{justify-self:stretch}
- #codeIn{height:62px;font-size:42px;max-width:300px}.jn{font-size:14px;min-height:20px;gap:6px}
- .gcard{padding:8px 14px}.gcard b{font-size:18px}.gcard span{font-size:13px}
- #pJoin .big{min-height:46px;width:min(300px,100%)}
- #olist{max-height:calc(100dvh - 150px - var(--st) - var(--sb));gap:6px}.og{padding:9px 12px}.ogn b{font-size:18px}.ogn span,.ogm span{font-size:12.5px}.ogm i{padding:6px 12px;font-size:14px}
- .empty{padding:18px 16px}
-
- /* create a game / the waiting room: the code, your role, who is here and Start on the left; options in tabs on the right */
- #lobby{padding:calc(8px + var(--st)) calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl));place-items:stretch;overflow:hidden}
- #lobby .card.wl{width:min(1080px,100%);height:100%;margin:0 auto;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
- .lhead{align-items:center;padding-bottom:6px;gap:12px}
- .ltit{display:flex;align-items:baseline;gap:10px;min-width:0}.ltit .eyebrow{margin:0;font-size:12px;letter-spacing:.1em;white-space:nowrap}
- .lhead h2{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .codecard{padding:6px 8px 6px 12px;gap:8px}.codecard .dim{font-size:11px}#code{font-size:30px;letter-spacing:.12em}
- .codecard .sm{min-height:36px;padding:0 12px;font-size:14px}
+ /* play and its views, a game being set up and the lobby: ui-play.css, ui-play2-lobby.css */
+ .choices{gap:10px}.choice{min-height:0;padding:12px 14px 14px}
  #pbox{flex:1 1 auto;min-height:34px;overflow:auto}#pbox h3{margin-bottom:2px;font-size:12px;letter-spacing:.1em}#plist li{padding:4px 0;font-size:14px}.pn small{font-size:12px}
  #lnote{font-size:12px;line-height:1.3}
- /* advanced options: the header stays, the options scroll */
- #adv{padding:calc(8px + var(--st)) calc(14px + var(--sr)) calc(8px + var(--sb)) calc(14px + var(--sl));align-items:start;grid-template-rows:minmax(0,1fr)}
- .advc{gap:6px;height:100%;grid-template-rows:auto minmax(0,1fr)}.advc .vh{min-height:40px}.advc .vh h2{font-size:var(--fs-xl)}
 
- /* how to play */
- #how{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}
- #how .card{padding:12px 18px 14px;gap:8px}#hwT{font-size:var(--fs-xl)}#hwG{font-size:var(--fs-s);line-height:1.35}
- #hwK{font-size:var(--fs-s);gap:4px 12px;line-height:1.3}#how .row .big,#how .row .sm{min-height:44px}
 
  /* pause */
- .pcard{grid-template-columns:minmax(0,1fr) minmax(220px,260px)}
- .pnav .big{min-height:48px;font-size:22px}.pnav .sm{min-height:42px}
 
  /* results: the table fills what is left and scrolls inside itself */
  #end{padding:calc(10px + var(--st)) calc(16px + var(--sr)) calc(10px + var(--sb)) calc(16px + var(--sl));overflow:hidden;grid-template-rows:minmax(0,1fr)}
  .rp{width:min(420px,54vw);height:100%;max-height:100%;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:6px;align-content:center}
- #ek{font-size:10px;margin:0}
+ #ek{font-size:11px;margin:0}
  #end h1{font-size:clamp(30px,11vh,46px)}#es{font-size:14px;line-height:1.3}
  #tbl{max-height:none;min-height:0}.rw{padding:6px 10px;gap:1px}.ra b{font-size:16px}.ra span{font-size:13px}.rs{font-size:12px;gap:0 10px}
  #end .row .big,#hist .row .big{min-height:44px;font-size:20px}
- /* past nights: the panel as tall as its list, up to the whole screen (then the list scrolls) */#hist{place-items:center stretch;grid-template-rows:minmax(0,1fr)}.hcard{display:flex;flex-direction:column;max-height:100%;width:min(640px,100%);margin:0 auto;padding:var(--s3) var(--s4);gap:8px}.hcard>*{flex:none}.hcard>#hl{flex:0 1 auto}#hl{max-height:none;min-height:0}
 
  /* cutscene captions */
  /* captions sit above the Skip button in the corner */
@@ -112,16 +65,13 @@
  .skip{right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));min-height:40px}
 
  /* warning, waiting */
- #wait .card{width:min(560px,100%);gap:10px}#warn .agecard{width:min(560px,100%);gap:9px}#warn .agebtns{grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}#warn .agebtns .txt{grid-column:1/-1}#warn .agecard[data-step=parent] .agebtns .txt{grid-column:auto}
+ #wait .card{width:min(560px,100%);gap:10px}#warn .agecard{width:min(560px,100%);gap:9px}#warn .agebtns{grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}#warn .agebtns .txt{grid-column:1/-1}#warn .agecard:not([data-step=ask]) .agebtns .txt{grid-column:auto}
 }
 
 /* ---------- held upright ---------- */
 @media (max-width:620px) and (orientation:portrait){
  .mrow .sm{font-size:17px;padding:0 8px}
- .vh h2{font-size:var(--fs-h2)}
- #lobby .card.wl{gap:10px}.lhead{align-items:center}.ltit{text-align:right}.lhead h2{font-size:24px}
- .lside{gap:12px}#code{font-size:36px}.codecard{padding:10px 12px 10px 14px}
- .advc{gap:8px}
+ .lside{gap:12px}
 }
 
 /* the pause code panel (filled in by the join-anytime code) on the narrowest upright phones: the label on its own line */

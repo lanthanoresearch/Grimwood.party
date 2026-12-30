@@ -8,14 +8,8 @@ const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
 export const PAD = {A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, View: 8, Menu: 9, L3: 10, R3: 11, Up: 12, Down: 13, Left: 14, Right: 15};
 
-export async function navBoot({w = 1280, h = 720, touch = false, warned = true, store = {}, url = 'file://' + resolve('index.html'), browser = null, ps = false} = {}) {
-  const b = browser || await chromium.launch({args: ['--disable-gpu', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
-  const cx = await b.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', serviceWorkers: 'block'});
-  const p = await cx.newPage(), errs = [];
-  p.setDefaultTimeout(400000);
-  p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.log('pageerror: ' + (e.stack || e.message).slice(0, 700)) });
-  p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (process.env.NAV_LOG || m.text().startsWith('[t]')) console.log(m.text().slice(0, 300)) });
-  await p.addInitScript(({store, warned, ps}) => {
+/* what runs in the page before the game: its store, and a WebGL that says yes to everything and draws nothing */
+export const navInit = ({store, warned, ps}) => {
     window.__T = 1; window.__NOAUDIO = 1;
     try { if (!localStorage.getItem('gw_q')) { localStorage.setItem('gw_q', '"low"'); if (warned) localStorage.setItem('gw_set', JSON.stringify({warn: 1, tut: 1})); if (warned) localStorage.setItem('gw_age', '{"v":"a"}'); for (const k in store) localStorage.setItem('gw_' + k, JSON.stringify(store[k])) } } catch (e) {}
     /* WebGL that says yes to everything and draws nothing */
@@ -34,7 +28,16 @@ export async function navBoot({w = 1280, h = 720, touch = false, warned = true, 
     Element.prototype.requestPointerLock = async () => {};
     const pad = {id: ps ? 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)' : 'Test pad (STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({length: 17}, () => ({pressed: false, value: 0, touched: false}))};
     window.__pad = pad; window.__padOn = false; navigator.getGamepads = () => window.__padOn ? [pad] : [];
-  }, {store, warned, ps});
+};
+
+export async function navBoot({w = 1280, h = 720, touch = false, warned = true, store = {}, url = 'file://' + resolve('index.html'), browser = null, ps = false} = {}) {
+  const b = browser || await chromium.launch({args: ['--disable-gpu', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
+  const cx = await b.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', serviceWorkers: 'block'});
+  const p = await cx.newPage(), errs = [];
+  p.setDefaultTimeout(400000);
+  p.on('pageerror', e => { errs.push('pageerror: ' + e.message); console.log('pageerror: ' + (e.stack || e.message).slice(0, 700)) });
+  p.on('console', m => { if (m.type() == 'error') errs.push('console: ' + m.text()); if (process.env.NAV_LOG || m.text().startsWith('[t]')) console.log(m.text().slice(0, 300)) });
+  await p.addInitScript(navInit, {store, warned, ps});
   /* the pictures are not made: nothing here looks at them */
   if (url.startsWith('file:')) await p.route('**/index.html*', r => r.fulfill({contentType: 'text/html', body: readFileSync(resolve('index.html'), 'utf8').replace('await buildAssets(tick)', 'await 0')}));
   await p.goto(url);

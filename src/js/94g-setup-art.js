@@ -46,6 +46,13 @@ const LAND_ART = [
   `${LAND_SKY(26, 14)}<path class="l1" d="M0 46q60-7 120-1v21H0z${artFirs(46, [[4, 13], [10, 17], [16, 12], [112, 15], [118, 12]])}"/><g transform="translate(82 49)"><path class="l3" d="M-17 0v-14l6-9H11l6 9V0z"/><path class="l4" d="M-19-13.500l7-11H12l7 11M-6 0v-11H6V0M-6-11 6 0M6-11-6 0"/><path class="ef" stroke-width="0" d="M-2.500-19h5v4h-5z"/></g><path class="l2" d="M0 52q60-5 120-1v15H0z"/><path class="l4" d="M44 66 56 51M58 66l4-15M72 66l-3-15M86 66 76 51M100 66 83 51M114 66 90 51"/><path class="l4" d="M0 52h42M0 57h40M5 48v14M17 48v14M29 48v14M40 48v13"/>`,
 ].map(d => artSvg(d, 120, 66, 'land').replace('<svg', '<svg preserveAspectRatio="xMidYMax slice"'));
 const landArt = i => LAND_ART[i] || LAND_ART[1];
+/* the three ways in on the Play page, in the same woods: a camp with room round its fire, two on the path to a lit house, houses all over the valley */
+const artFire = (x, b, s = 1) => `<g transform="translate(${x} ${b}) scale(${s})"><circle cy="-6" r="19" fill="#e8692b" opacity=".13"/><circle cy="-5" r="11" fill="#e8692b" opacity=".2"/><path class="ef" stroke-width="0" d="M0-15c.8 4 5.500 6 5.500 10.500a5.500 5.500 0 0 1-11 0c0-2 1.100-3.300 2.100-4.500.4 1.500 1 2.200 1.800 2.400C-2-9.500-1.600-12.500 0-15z"/><path class="l4" stroke-width="1.600" d="M-7 1 7-1.500M-7-1.500 7 1"/></g>`;
+const PLAY_ART = {
+  cCreate: `${LAND_SKY(92, 12, 5)}<path class="l1" d="${artFirs(48, artRow(16, -2, 122, 16, 28, 2))}M0 46h120v20H0z"/><path class="l2" d="${artFirs(55, [[4, 40], [16, 46], [27, 34], [96, 36], [107, 46], [118, 40]])}M0 54q60-5 120 0v12H0z"/><path class="l3" d="M22 60 38 37l16 23z"/><path class="l4" d="m36.500 34.500 18 25.500M39.500 34.500 21.500 60"/><path fill="#e8692b" opacity=".5" d="m38 44 5.500 16h-11z"/>${artFire(72, 59, .95)}<g fill="#e9e0c6" opacity=".9">${artMan(90, 61, 1.05, '')}</g>`,
+  cJoin: `${LAND_SKY(28, 13, 5.500)}<path class="l1" d="${artFirs(48, artRow(16, -2, 122, 16, 27, 3))}M0 46h120v20H0z"/><path class="l2" d="M0 53q60-7 120 0v13H0z"/><path class="riv" opacity=".35" d="M83 53c-9 3-2 5-14 7s-20 3-26 6h22c8-3 14-4 20-6s2-4 4-7z"/>${artHouse(88, 54, 1.25)}<path class="l4" d="M97 31c-2-3 2-4 0-8"/><path class="l3" d="${artFirs(67, [[3, 52], [15, 60], [109, 44], [119, 56]])}"/><g fill="#e9e0c6" opacity=".9">${artMan(46, 63, 1.1, '')}${artMan(56, 61, 1, '')}</g>`,
+  cOpen: `${LAND_SKY(60, 12, 5.500)}<path class="l1" d="M0 40q28-12 58-3t62-6v35H0z${artFirs(40, [[6, 15], [13, 20], [21, 13], [98, 14], [106, 20], [114, 15]])}"/>${artHouse(41, 40, .5)}${artHouse(80, 39, .55)}<path class="l2" d="M0 52q36-9 68-1t52-4v19H0z"/>${artHouse(24, 53, .85)}${artHouse(98, 52, .8)}${artFire(62, 57, .62)}<path class="l3" d="${artFirs(68, [[3, 44], [12, 32], [109, 34], [118, 48]])}M0 62q60-5 120 0v4H0z"/>`,
+};
 
 /* ---------- symbols (the achievements' and the hands' own drawings where there is one already) ---------- */
 const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), wide = (d, w = 36) => artSvg(d, w, 24, 'ti wide');
@@ -123,6 +130,7 @@ function tileUp(g, A) {
 function setupArt() {
   if (setupArt.on) return; setupArt.on = 1; partHeads();   // (94h-setup-parts)
   const L = setupArt.L = setupArtList(), M = setupMarks();
+  for (const k in PLAY_ART) $(k).querySelector('.cpic').innerHTML = artSvg(PLAY_ART[k], 120, 66, 'land').replace('<svg', '<svg preserveAspectRatio="xMidYMax slice"');
   { const a = $('amts').querySelector('.amtw'); if (!a) $('amts').insertAdjacentHTML('afterbegin', '<div class="f amth" aria-hidden="true"><span></span><div class="amtw">' + AMT_N.map(n => '<span>' + n + '</span>').join('') + '</div></div>') }   // the words of the five amounts once, over their columns
   for (const g of document.querySelectorAll('#hostOnly .seg,#advO .seg,#roleRow .seg,#psec .seg')) {
     tileUp(g, L[g.id]);
@@ -134,7 +142,7 @@ function setupArt() {
 setTimeout(setupArt);
 
 /* ---------- the people in the lobby: what somebody is or wants to be, as a symbol with its word ----------
-   Where there is no room for the words (five people or more: .many, .lots in setup.css) the symbol stays: a runner, dice,
+   Where there is no room for the words (a narrow list, or five people and more: .many in ui-play2-lobby.css) the symbol stays: a runner, dice,
    the monster; and a crown on the host. k: h, e, m. */
 function lobMark(k, words, c) {
   const s = el('span', c); if (!words) return s;

@@ -20,7 +20,7 @@ function goHead(bad) {
 }
 { const v0 = playView; playView = v => {
   const j = $('jn');
-  if (v == 'go') { if (j.parentNode != $('goJn')) $('goJn').append(j); joinMsg('') } else if (v == 'join' && j.parentNode != $('pJoin')) $('bJoin').before(j);
+  if (v == 'go') { if (j.parentNode != $('goJn')) $('goJn').append(j); joinMsg('') } else if (v == 'join' && !$('pJoin').contains(j)) $('bJoin').after(j);
   v0(v);
 } }
 /* on this screen the words are about a game that was picked, not about a code that was typed */

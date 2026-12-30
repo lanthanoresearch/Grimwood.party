@@ -1,0 +1,164 @@
+/* ===== Play, and setting up a game =====
+   Loaded after ui-pages.css (the frame, the header and the tabs of every page). Here: the four views of Play, the frame and
+   header of the setup, its code card and its Advanced options. The choices themselves: setup3-side, setup4-tiles,
+   setup5-parts. The open lobby: ui-play2-lobby.css. */
+
+/* ---------- Play: every view is a header and a body that scrolls by itself ---------- */
+.pv{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-height:0;height:100%}
+.pbody{min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.4) transparent;
+ margin:0 -8px;padding:4px 8px 8px}   /* (room for the frame of what has the focus) */
+.vh>.ico{gap:8px}
+
+/* choose: the public game, the three ways in, and alone at the foot; the ways in take the room that is left */
+#pChoose .pbody{display:flex;flex-direction:column;gap:14px}
+#pChoose .pbody>*{flex:none}
+#pChoose .choice.pub{margin:0;padding:18px 22px}
+#pChoose .choice.pub .pbi svg{width:112px}
+/* (each a picture with its name on the foot of it, however wide the page is; one below the other on an upright phone, below) */
+#pChoose .choices{flex:1 1 auto;min-height:150px;max-height:min(330px,36vw);grid-template-columns:repeat(3,minmax(0,1fr))}
+.choices .choice{position:relative;display:flex;flex-direction:column;gap:5px;min-height:0;padding:0 18px 16px;border-radius:10px;overflow:hidden;background:#0b110f}
+.choices .choice:is(:hover:not(:disabled),:focus-visible){background:#120f0b}
+.cpic{position:relative;flex:1 1 0;min-height:0;margin:0 -18px 6px;overflow:hidden}.cpic::after{content:"";position:absolute;inset:auto 0 -1px;height:38%;background:linear-gradient(transparent,#0b110f)}
+.choice .cpic .land{width:100%;height:100%;aspect-ratio:auto;margin:0;stroke:none;stroke-width:1;border-radius:0;transition:transform .5s var(--ease)}
+#pChoose .choices .choice:not(:disabled):hover .land{transform:scale(1.04)}
+.choices .choice b{display:flex;align-items:center;gap:10px}.choice b svg{flex:none;width:22px;height:22px;margin:0}
+div.solo{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;margin-top:auto!important;padding-top:14px;border-top:1px solid var(--line2)}
+div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--serif)}
+#nst{margin:0;text-align:right;font-size:var(--fs-s);line-height:1.35}
+
+/* join with a code: one short column, always at the same height; what the code turns out to be shows under it */
+#pJoin .pbody{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:clamp(8px,9dvh,72px)}
+#pJoin .pbody>*{flex:none;width:min(400px,100%)}
+#pJoin .pbody>.dim{text-align:center;font-size:17px}
+#codeIn{height:92px;max-width:none}
+#codeIn::placeholder{color:rgba(236,229,214,.28);opacity:1}
+#pJoin .big{width:min(400px,100%);min-height:54px}
+#pJoin .jn{padding-top:4px}
+.palt{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;color:var(--dim)}.palt .sm{flex:none;min-height:40px;padding:0 16px}
+
+/* open games: a plain list; nothing in it is a sentence in the middle, not an empty box */
+#pOpen .pbody{-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent);padding-bottom:22px}
+#olist .choice.pub{margin:0 0 6px;min-height:0}
+#oEmpty{max-width:44ch;margin:0 auto;padding:44px 12px;font-size:17px;line-height:1.45;text-wrap:balance}
+.og{min-height:66px}
+@media (min-width:620.02px) and (min-height:501px){.ogn{flex:1 0 auto;max-width:58%}}
+@media (max-width:899.98px){.oga{display:none}}   /* (how long ago it started is the first thing to go) */
+.og:hover:not(.isfull){background:rgba(232,105,43,.07)}
+
+/* nothing played yet: said like an empty list */
+#hist:has(#hl:empty) #ht{max-width:44ch;margin:0 auto;padding:44px 12px;font-size:17px;line-height:1.45;text-align:center;text-wrap:balance}
+
+#pGo .gobox{padding-bottom:10dvh}
+
+/* ---------- making a game: its name, and public or code only ---------- */
+.dlg.create{width:min(500px,100%)}
+.cgw{display:grid;gap:14px}.cgn{display:grid;gap:6px}.cgn>span{font-size:var(--fs-s);color:var(--dim)}.cgn input{box-sizing:border-box;width:100%;min-width:0;min-height:44px}
+@media (max-height:500px){.cgw{gap:9px}.cgn{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}.cgn input{min-height:40px}}
+
+/* ---------- the header of the setup, its Advanced options and the lobby: the way out, the title (a small line under it), its actions at the right ---------- */
+.lhead{box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:var(--pg-head);padding:8px 0;margin:0 0 14px;border-bottom:1px solid var(--pg-line)}
+.ltit{flex:1 1 auto;min-width:0;margin-left:4px}
+.lhead h2{margin:0;font:400 26px/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:400px){.lhead{gap:6px}.ltit{margin-left:0}.lhead h2{font-size:22px}}
+#lKind{margin:1px 0 0;font:400 var(--fs-s)/1.2 var(--sans);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lKind:empty{display:none}
+.lhead>.sm,.lhead .chdock .sm{min-height:40px;padding:0 14px;font-size:var(--fs-m)}
+.lhead .chdock[data-at=lobby]{margin:0}
+
+/* ---------- the setup's frame, the same one as Advanced options, which opens exactly over it ---------- */
+#lobby:not(.inlobby){background:rgba(3,5,4,.6)}
+#lobby:not(.inlobby)>.card.wl,#adv>.card.advc{box-sizing:border-box;width:min(1240px,100%);height:100%;max-height:none;gap:0;padding:0 var(--pg-x) 18px;border:1px solid var(--pg-line);border-radius:var(--pg-r);background:var(--pg-bg);box-shadow:0 30px 90px rgba(0,0,0,.65);overflow:hidden}
+#adv>.card.advc{grid-template-rows:auto auto minmax(0,1fr)}#adv>.card.advc>.advs{grid-row:3}
+#adv .rohint{margin:0 0 12px}
+.lopts>section,.monr>.f,#psec>.f,#psec>.tog,.mstr{border-color:rgba(236,229,214,.13)}
+
+/* the code: its name, then the letters with Copy and Share beside them */
+.codecard{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-radius:10px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07)}
+.codecard .dim{margin:0 0 3px;font-size:var(--fs-s);line-height:1.25}
+#code{font:400 38px/1 var(--serif);letter-spacing:.12em;white-space:nowrap;user-select:text;-webkit-user-select:text;color:#fff}
+.codecard .cbt{display:flex;gap:6px}.codecard .cbt .sm{min-height:40px;padding:0 12px;font-size:var(--fs-s);gap:7px}.codecard .cbt svg{width:17px;height:17px}
+#codeRow.open .dim{margin:0;color:var(--ink);font-size:var(--fs-m)}
+/* (the narrow column beside the choices: Share is its symbol) */
+.lside>#codeRow:not(.open) #bShareG{width:42px;padding:0;justify-content:center}.lside>#codeRow:not(.open) #bShareG span{display:none}
+@media (min-width:900px) and (min-height:501px){
+ #lobby:not(.inlobby) .lside>#codeRow:not(.open){row-gap:2px}#lobby:not(.inlobby) .lside>#codeRow:not(.open)>div:first-child{display:contents}
+ #lobby:not(.inlobby) .lside>#codeRow:not(.open) .dim{grid-column:1/-1;white-space:nowrap}
+}
+/* in the header of a phone held sideways: one line */
+.lhead>#codeRow{flex:none;display:flex;gap:8px;padding:0 0 0 10px;border-radius:10px}
+.lhead>#codeRow>div:first-child{display:flex;align-items:baseline;gap:7px}
+.lhead>#codeRow .dim{margin:0;font-size:0}.lhead>#codeRow .dim::before{content:"Code";font-size:max(12px,var(--fs-xs));color:var(--dim)}
+.lhead>#codeRow.open .dim{font-size:var(--fs-s);white-space:nowrap}.lhead>#codeRow.open .dim::before{content:none}
+.lhead>#codeRow #code{font-size:23px;letter-spacing:.08em}
+.lhead>#codeRow .cbt{gap:0}.lhead>#codeRow .cbt .sm{border-width:0 0 0 1px;border-radius:0;background:none;padding:0 11px;font-size:var(--fs-s)}.lhead>#codeRow .cbt .sm:last-child{border-radius:0 9px 9px 0}
+
+/* the monster's strength beside its title, in a few words where the card is narrow */
+@container osec (max-width:430px){#hostOnly>#monsec>.mstr small{display:none}}
+
+/* numbers are chips of one height, however tall the card beside them is */
+#hostOnly>#psec,#hostOnly>#psec>.f{align-content:start!important;grid-template-rows:none!important}
+#psec #sMax>button{min-height:46px}
+@media (min-width:1080px) and (min-height:501px){#lobby:not(.solo) #psec #sMax{--n:4}#lobby:not(.solo) #psec #sMax>button{min-height:50px}}
+
+/* ---------- Advanced options: cards at their own height, packed into columns (two, or three where there is room) ---------- */
+#advO>section{align-content:start}
+#sKit{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}#sKit>button{min-height:64px}
+#adv #sKit .tn{line-height:1.12}
+@container osec (min-width:640px){#sKit{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@container adv (min-width:640px){
+ #advO{display:block;columns:2;column-gap:12px}
+ #advO>section{break-inside:avoid;margin:0 0 12px}
+}
+@container adv (min-width:1000px){#advO{columns:3}}
+@container osec (max-width:400px){#sWake{gap:5px}#sWake>button{font-size:12px;padding-inline:0;letter-spacing:-.02em}}
+@container osec (max-width:350px){
+ .amtw,#amts .tl .tn{letter-spacing:-.06em}#sLeg .tn{letter-spacing:-.03em}#opts .tn{letter-spacing:-.03em}
+ #sWake{gap:4px}#sWake>button{padding-inline:0;letter-spacing:-.03em}
+}
+#adv .tl.sym:not(.find)>button{min-height:62px}#adv #amts .tl>button{min-height:44px}
+
+@media (min-width:900px) and (min-height:501px){
+ .lcols{gap:22px;grid-template-columns:300px minmax(0,1fr)}
+ #hostOnly{padding-right:10px}
+}
+@media (min-width:1600px) and (min-height:900px){#lobby:not(.inlobby)>.card.wl,#adv>.card.advc{width:min(1560px,100%)}.lcols{grid-template-columns:380px minmax(0,1fr)}}
+
+/* ---------- a phone, both ways ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
+ #lobby:not(.inlobby){padding:0;background:#070908}
+ #lobby:not(.inlobby)>.card.wl,#adv>.card.advc{width:100%;height:100%;margin:0;border:0;border-radius:0;box-shadow:none;padding:var(--st) calc(var(--pg-x) + var(--sr)) calc(8px + var(--sb)) calc(var(--pg-x) + var(--sl))}
+ .lhead{gap:8px;margin-bottom:10px;padding:4px 0}.lhead h2{font-size:21px}#lKind{font-size:max(12px,var(--fs-xs));margin:0}
+ .lhead .chdock .sm,.lhead>#bLobbySet{width:42px;padding:0;justify-content:center}.lhead .chdock .sm span,.lhead>#bLobbySet>span{display:none}
+ .lhead .chdock{gap:6px}
+ .vh>.ico{padding:0 12px}#bRef{width:42px;padding:0!important;justify-content:center}#bRef span{display:none}
+ #pChoose .pbody{gap:10px}#pChoose .choice.pub{padding:10px 14px}
+ .choices .choice{padding:0 12px 10px;gap:3px}.cpic{margin:0 -12px 3px}.choices .choice b{font-size:20px;gap:8px}.choice b svg{width:18px;height:18px}.choices .choice span{font-size:var(--fs-s);line-height:1.3}
+ div.solo{padding-top:10px}div.solo .sm{min-height:42px;font-size:var(--fs-m);padding:0 14px}#nst{font-size:var(--fs-s)}
+ #codeIn{height:66px;font-size:46px}#pJoin .big{min-height:48px}#pJoin .pbody{gap:10px}#pJoin .pbody>.dim{font-size:var(--fs-m)}
+ .og{min-height:54px;padding:8px 12px}#oEmpty{padding:28px 10px;font-size:var(--fs-m)}
+ .codecard{padding:7px 8px 7px 12px}#code{font-size:30px}.codecard .dim{font-size:max(12px,var(--fs-xs));margin-bottom:1px}#codeRow.open .dim{font-size:var(--fs-s)}
+ .advs{padding-bottom:20px}
+}
+/* sideways: the code, its field and Join beside each other's line, so all of it stays over the phone's keyboard */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #pChoose .choices{min-height:0}#pChoose .choice.pub .pbi svg{width:64px}
+ #pJoin .pbody{padding-top:6px}
+ /* the left column has nobody in it yet: tonight's picture stands there */
+ #lobby.staging .tonite{display:grid}
+ .lcols{gap:14px}
+}
+@media (max-width:620px) and (min-height:501px){
+ /* one below the other: a picture at the left, its words beside it */
+ .vh .rx{display:none}
+ #pChoose .choices{flex:none;max-height:none;min-height:0;grid-template-columns:minmax(0,1fr)}
+ .choices .choice{display:grid;grid-template:1fr 1fr/104px minmax(0,1fr);gap:2px 14px;min-height:88px;padding:8px 12px 8px 0}
+ .cpic{grid-row:1/span 2;align-self:stretch;height:auto;margin:-8px 0}.cpic .land{position:absolute;inset:0}.cpic::after{inset:0 -1px 0 auto;width:40%;height:auto;background:linear-gradient(90deg,transparent,#0b110f)}
+ .choices .choice b{align-self:end}.choice b svg{display:none}.choices .choice span{align-self:start}
+ #pJoin .pbody{padding-top:5dvh}
+}
+/* the narrowest: the whole title; the open games look for news by themselves anyway */
+@media (max-width:380px){.lhead h2,#play .vh h2{font-size:18px!important}#bRef{display:none}}
+@media (max-width:400px){.advc .vh #bAdvR svg{display:none}}
+/* one column: the way on is always at the bottom edge */
+@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
+ #bStage{order:6;position:sticky;bottom:0;z-index:2;min-height:54px;margin-top:auto;box-shadow:0 -10px 16px 6px rgba(9,11,9,.92)}#bStage:focus-visible{outline:2px solid #160802;outline-offset:-6px}
+}

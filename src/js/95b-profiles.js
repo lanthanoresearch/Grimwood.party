@@ -1,6 +1,6 @@
 /* ===== Profiles and the player directory =====
    The Friends panel (95-friends) has three views, as tabs: Friends, Find players and Your profile.
-   - Find players: everyone who plays, online people first (or the newest), a page at a time, and a search that finds
+   - Find players: everyone who plays, last played first (or who is online, or the newest), a page at a time, and a search that finds
      people by any part of their name or by their friend code. Each row: their look (95a-portrait), name, whether they
      are on (if they show it), and a mark on your friends.
    - A profile: anyone's, opened from a row here, the Friends list, the lobby's people or the results. Their look, lit
@@ -11,13 +11,14 @@
    - Your profile: the same page with your name (change it here), Change look (Customize), your friend code with Copy
      and Share, and what other people may see.
    The server side is server/social.js (ops 'dir', 'prof', 'pv', 'blk', 'cancel'). Names go through cleanName. */
-const PROF = {view: 'friends', ret: null, q: '', sort: 'on', dir: null, dirBusy: 0, dirErr: '', dirT: 0, p: null, want: null, err: '', busy: 0, stage: null, stageKey: '', edit: false, achAll: false};
+const PROF = {view: 'friends', ret: null, q: '', sort: 'last', dir: null, dirBusy: 0, dirErr: '', dirT: 0, p: null, want: null, err: '', busy: 0, stage: null, stageKey: '', edit: false, achAll: false};
 Object.assign(IC, {
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
   pen: '<path d="M14.5 5.5 18.5 9.5 9 19H5v-4z"/><path d="m12.5 7.5 4 4"/>',
   shirt: '<path d="M8.5 4 4 6.5l1.8 4 2.2-1V20h8V9.5l2.2 1 1.8-4L15.5 4c-.6 1.6-2 2.6-3.5 2.6S9.1 5.6 8.5 4z"/>',
   block: '<circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/>',
+  door: '<path d="M10 4h8.5v16H10M4 12h9.5M10 8.5l3.5 3.5-3.5 3.5"/>',
   user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20.5c.9-4 3.7-6.3 7.2-6.3s6.3 2.3 7.2 6.3"/>',
   medal: '<circle cx="12" cy="14.5" r="5"/><path d="m9 9.8-2.5-6.3h4L12 7m3 2.8 2.5-6.3h-4L12 7"/><path d="m12 12.2.8 1.6 1.7.2-1.3 1.2.4 1.7-1.6-.9-1.6.9.4-1.7-1.3-1.2 1.7-.2z"/>',
   bell0: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 9.9-3.3M17.5 11v5.5l1.5 1.5H5"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0M4 4l16 16"/>'});
@@ -26,11 +27,13 @@ Object.assign(IC, {
 const frOnline = () => Net.kind == 'online' && ACCT.ready;
 function frView(v) {
   const was = PROF.view; PROF.view = v;
-  const prof = v == 'prof', mine = prof && PROF.want && PROF.want.me;
+  const prof = v == 'prof', mine = !!(prof && PROF.want && PROF.want.me);
   $('frV1').hidden = v != 'friends'; $('frV2').hidden = v != 'find'; $('frV3').hidden = !prof;
   $('fr').dataset.v = v;
   for (const b of $('frTabs').children) { const on = b.dataset.v == v || b.dataset.v == 'me' && mine; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1 }
+  $('frH').classList.toggle('all', !prof || !!mine);   // (upright the title stands over the tabs: there it is "People", not the lit tab's name twice)
   $('frH').textContent = v == 'find' ? 'Find players' : mine ? 'Your profile' : prof ? 'Profile' : 'Friends';
+  $('frV3').setAttribute('aria-labelledby', mine ? 'frTM' : 'frH');
   if (!prof) stageStop();
   if (v == 'friends') frDraw();
   if (v == 'find') { if (!PROF.dir || was != 'find' && Date.now() - PROF.dirT > 20e3) dirAsk(); dirDraw() }
@@ -77,8 +80,8 @@ function relBtn(p) {
 /* in words: what someone is doing, as much as they let you see */
 function prWord(pr) {
   if (!pr) return '';
-  if (pr.st == 'off') return pr.seen ? 'Offline · seen ' + ago(Date.now() - pr.seen) : 'Offline';
-  if (pr.st == 'on') return 'Online';
+  if (pr.st == 'off') return ['Offline', lpTxt(pr) || (pr.seen ? 'seen ' + ago(Date.now() - pr.seen) : '')].filter(Boolean).join(' · ');
+  if (pr.st == 'on') return ['Online', lpTxt(pr)].filter(Boolean).join(' · ');
   if (pr.st == 'play') return 'Playing';
   return pr.g ? presTxt(pr) : PRES[pr.st] || 'Online';
 }
@@ -88,7 +91,7 @@ const prDot = pr => !pr ? '' : pr.st == 'play' ? 'night' : pr.st;
 function dirAsk(more) {
   clearTimeout(dirAsk.t);
   if (!frOnline()) { dirDraw(); return }
-  const d = PROF.dir, same = d && d.q == PROF.q && d.sort == PROF.sort, off = more && same ? d.L.length : 0;
+  const d = PROF.dir, same = d && d.q == PROF.q && d.sort == PROF.sort, off = more && same ? d.off : 0;
   if (more && (!same || off >= d.n || PROF.dirBusy)) return;
   PROF.dirBusy = 1; PROF.dirErr = ''; PROF.dirOff = off;
   Net.send('fr', {op: 'dir', q: PROF.q, sort: PROF.sort, off});
@@ -100,11 +103,19 @@ function dirGot(m) {
   if (m.err) { PROF.dirBusy = 0; PROF.dirErr = m.err; dirDraw(); clearTimeout(dirAsk.t); dirAsk.t = setTimeout(() => { if (PROF.dirErr) dirAsk() }, 4000); return }
   if (m.q !== PROF.q || m.sort != PROF.sort) return;   // an older search: the newer one is on its way
   const L = Array.isArray(m.L) ? m.L.filter(p => p && typeof p.id == 'string') : [];
-  if (!+m.off || !PROF.dir) PROF.dir = {q: m.q, sort: m.sort, n: +m.n || 0, L};
-  else if (+m.off == PROF.dir.L.length) { PROF.dir.L.push(...L.filter(p => !PROF.dir.L.some(x => x.id == p.id))); PROF.dir.n = +m.n || 0 }
+  if (!+m.off || !PROF.dir) PROF.dir = {q: m.q, sort: m.sort, n: +m.n || 0, L, off: L.length};   // (off: how far down the server's list we are; somebody who moved up meanwhile is not shown twice)
+  else if (+m.off == PROF.dir.off) { PROF.dir.off += L.length || DIR_END; PROF.dir.L.push(...L.filter(p => !PROF.dir.L.some(x => x.id == p.id))); PROF.dir.n = +m.n || 0 }
   if (+m.off == (PROF.dirOff || 0)) PROF.dirBusy = 0;
   PROF.dirT = Date.now();
   dirDraw();
+}
+const DIR_END = 1e9;   // (an empty page: that was the end)
+/* one short line: what they are doing or when they last played; for somebody who shows neither, how much they have played */
+function dirLine(p) {
+  const pr = p.pr, n = p.n ? p.n + (p.n == 1 ? ' night played' : ' nights played') : 'New here';
+  if (!pr) return n;
+  if (pr.st != 'off') return prWord(pr);
+  return pr.lp === undefined ? n : upper1(lpTxt(pr));
 }
 function dirRow(p) {
   const r = el('div', 'dr'); r.setAttribute('role', 'listitem'); r.dataset.id = p.id;
@@ -113,10 +124,9 @@ function dirRow(p) {
   const av = portEl(p.ap, {w: 46, h: 46, frame: 'bust'}, 'av');
   if (p.pr && p.pr.st != 'off') av.append(el('i', 'dot ' + prDot(p.pr)));
   const t = el('div', 'frt');
-  const line = [prWord(p.pr), p.n ? p.n + (p.n == 1 ? ' night' : ' nights') : 'New', p.ach ? p.ach + (p.ach == 1 ? ' achievement' : ' achievements') : ''].filter(Boolean).join(' · ');
-  t.append(frName(el('b', null, nm || 'No name yet'), p.fc), el('span', null, line));
+  t.append(frName(el('b', null, nm || 'No name yet'), p.fc), el('span', null, dirLine(p)));
   b.append(av, t); b.onclick = () => profOpen(p);
-  const a = el('div', 'fra'); const x = relBtn(p); if (x) a.append(x);
+  const a = el('div', 'fra'); a.append(relBtn(p) || goSign());
   r.append(b, a);
   return r;
 }
@@ -135,7 +145,8 @@ function dirDraw() {
   N.className = 'frdn' + (PROF.dirErr ? ' bad' : ' dim');
   N.textContent = PROF.dirErr || (!d ? (searching ? 'Searching...' : 'Looking for players...')
     : searching ? (d.n ? d.n + (d.n == 1 ? ' player' : ' players') + ' found' : 'No one by that name or friend code. Check the spelling, or ask them for their code.')
-    : d.n ? d.n + (d.n == 1 ? ' player' : ' players') + (PROF.sort == 'new' ? ', newest first' : ', online first') : 'No one else is here yet. Share your friend code to bring people in.');
+    : d.n ? d.n + (d.n == 1 ? ' player' : ' players') + (PROF.sort == 'new' ? ', newest first' : PROF.sort == 'on' ? ', online first' : ', last played first') : 'No one else is here yet. Share your friend code to bring people in.');
+  N.classList.toggle('none', !!d && !d.n && !PROF.dirErr);
   /* rows already on screen stay (their portraits too); focus and scroll stay where they were */
   const fid = L.contains(document.activeElement) ? document.activeElement.closest('.dr')?.dataset.id : null, st = L.scrollTop;
   const want = d ? d.L : [], have = new Map([...L.querySelectorAll(':scope>.dr')].map(r => [r.dataset.id, r]));
@@ -146,18 +157,18 @@ function dirDraw() {
   for (const p of want) {
     let r = have.get(p.id);
     if (!r || r.dataset.k != dirKey(p)) { const n = dirRow(p); n.dataset.k = dirKey(p); if (r) r.replaceWith(n); r = n; if (have.has(p.id)) r.style.animation = 'none' }
-    else { const a = r.querySelector('.fra'); a.textContent = ''; const x = relBtn(p); if (x) a.append(x); frName(r.querySelector('.frt b'), p.fc) }
+    else { const a = r.querySelector('.fra'); a.textContent = ''; a.append(relBtn(p) || goSign()); frName(r.querySelector('.frt b'), p.fc) }
     if (prev ? prev.nextSibling !== r : L.firstChild !== r) L.insertBefore(r, prev ? prev.nextSibling : L.firstChild);
     prev = r;
   }
-  if (d && d.L.length < d.n) {
+  if (d && d.L.length < d.n && d.off < d.n) {
     const m = el('button', 'sm drmore', PROF.dirBusy ? 'Loading...' : 'Show more (' + d.L.length + ' of ' + d.n + ')');
     m.disabled = !!PROF.dirBusy; m.onclick = () => dirAsk(true); L.append(m);
   }
   L.scrollTop = st;
   if (fid) L.querySelector('.dr[data-id="' + fid + '"] button')?.focus({preventScroll: true});
 }
-const dirKey = p => JSON.stringify([p.name, p.ap, p.pr && p.pr.st, p.n, p.ach]);
+const dirKey = p => JSON.stringify([p.name, p.ap, p.pr && p.pr.st, dirLine(p)]);
 /* typing: ask once the typing stops; Enter asks at once */
 $('frQ').oninput = () => {
   const v = $('frQ').value; if (Array.from(v).length > 40) $('frQ').value = Array.from(v).slice(0, 40).join('');
@@ -177,13 +188,15 @@ function profOpen(who, tab) {
   const mine = !ai && (who == 'me' || who && (who.id && who.id == ME.id || who.fc && who.fc == ME.fc));
   const inside = !$('fr').hidden;
   if (!tab) PROF.ret = inside ? (PROF.view == 'prof' ? PROF.ret : PROF.view) : null;   // Back: where it was opened from
+  /* opened from the chat (which lies over this page): the chat stands aside, and is there again after Back */
+  if (!$('chP').hidden) { if (!inside) PROF.chat = [CHP.thread ? 'dm' : CHP.tab, CHP.thread]; chpClose() }
   PROF.want = ai ? {ai: who.ai, g: aiGame(), name: who.name} : mine ? {me: 1} : {id: who.id || '', fc: who.fc || ''};
   PROF.p = ai ? aiProf(who.ai, PROF.want.g) : mine ? profMine() : {stub: 1, id: who.id, fc: who.fc, name: who.name || '', ap: who.ap, pr: who.pr};
   PROF.err = ''; PROF.edit = false; PROF.achAll = false;
   if (!inside) frOpen('prof'); else frView('prof');
   profAsk();
-  const f = $('frV3').querySelector('.pfa button:not(:disabled),.pfh button');
-  if (DEV != 'touch' && f) setTimeout(() => f.isConnected && f.focus({preventScroll: true}), 40);
+  /* (looked for when it is time: the server's answer may have drawn the page anew by then) */
+  if (DEV != 'touch') setTimeout(() => { const V = $('frV3'), a = document.activeElement; if (PROF.view != 'prof' || $('fr').hidden || DLG.on || V.querySelector('.pfa')?.contains(a)) return; const f = V.querySelector('.pfa button:not(:disabled)') || V.querySelector('.pfi button:not(:disabled)'); f && f.focus({preventScroll: true}) }, 40);
 }
 /* your own profile from what this device knows (before the server's answer, or offline) */
 function profMine() {
@@ -254,9 +267,10 @@ function profDraw() {
   const rel = mine ? 'me' : relNow(p), nm = cleanName(mine ? ME.name : p.name);
   /* name, and what they are doing */
   const head = el('div', 'pfh');
-  head.append(el('p', 'eyebrow', mine ? 'Your profile' : rel == 'fr' ? 'Your friend' : rel == 'in' ? 'Wants to be friends' : 'Player'));
+  if (rel == 'in') head.append(el('p', 'eyebrow', 'Wants to be friends'));
   {
-    const h = el('h3', 'pfn', nm || (mine ? 'No name yet' : 'No name yet'));
+    const h = el('h3', 'pfn', nm || 'No name yet');
+    if (rel == 'fr') h.append(el('span', 'frtag ok', 'Friend'));
     if (mine) { const e = frBtn('', 'ic1 pfe', () => openNameFlow(), 'pen', 'Change your name'); e.dataset.k = 'name'; h.append(e) }
     head.append(h);
   }
@@ -314,25 +328,26 @@ function profActs(p, rel) {
   const a = el('div', 'pfa'), nm = cleanName(p.name) || 'them', on = frOnline();
   const B = (t, cls, fn, ic, k) => { const b = frBtn(t, cls + (ic ? ' ico' : ''), fn, ic); b.dataset.k = k; b.disabled = !on && k != 'look'; a.append(b); return b };
   if (rel == 'me') {
-    const lk = B('Change look', 'sm', () => { frClose(true); openCust('body') }, 'shirt', 'look');
+    const lk = B('Change look', 'sm go', () => { frClose(true); openCust('body') }, 'shirt', 'look');
     const can = G.phase == 'menu' && !$('menu').hidden && $('mHome') && !$('mHome').hidden;
     lk.disabled = !can; if (!can) a.append(el('small', 'pfa-n', 'Change your look from the main menu.'));
     return a;
   }
   if (!p.id && !p.fc) return null;
   if (rel == 'fr') {
-    a.append(el('span', 'frtag ok', 'Friend'));
-    const f = frById(p.id) || {};
-    if (joinable(f)) B('Join', 'sm go', () => frJoin(f.code, f.name), null, 'join');
-    if (myGameCode() && f.id) { const sent = Date.now() - (FR.invSent[f.id] || 0) < 20e3; const b = B(sent ? 'Invited' : 'Invite', 'sm', () => { frInvite(f); profSync() }, 'mail', 'inv'); b.disabled = sent || !on }
+    /* one main button, as on their row in the list: into my game, else into theirs, else a message */
+    const f = frById(p.id) || {}; let main = 0; const cls = () => main++ ? 'sm' : 'sm go';
+    if (myGameCode() && f.id) { const sent = invOut(f, myGameCode()); if (sent) B('Cancel invite', 'sm', () => { frUninvite(f); profSync() }, 'x', 'uninv'); else B('Invite', cls(), () => { frInvite(f); profSync() }, 'mail', 'inv') }
+    if (joinable(f)) B('Join', cls(), () => frJoin(f.code, f.name), 'door', 'join');
+    if (f.id && frCanMsg()) { const u = DM.unread[f.id] || 0, b = B('Message', cls(), () => chpShow('dm', f.id), 'msg', 'msg'); if (u) { b.append(el('i', 'badge', String(u))); b.setAttribute('aria-label', 'Message ' + nm + ', ' + u + ' unread') } }
     B(f.mute ? 'Unmute' : 'Mute', 'sm', () => { Net.send('fr', {op: 'mute', id: p.id, v: f.mute ? 0 : 1}); toast(f.mute ? 'You will hear about ' + nm + ' again.' : 'No more notifications about ' + nm + '.') }, f.mute ? 'bell' : 'bell0', 'mute');
-    B('Remove friend', 'txt', () => dlgOpen({title: 'Remove ' + nm + '?', text: 'You stop seeing each other online. You can add each other again any time.', buttons: [['Keep', 'txt'], ['Remove', 'big', () => { Net.send('fr', {op: 'rm', id: p.id}); FR.fr = FR.fr.filter(x => x.id != p.id); frChanged() }]], cls: 'ask', focus: 0}), null, 'rm');
+    B('Remove friend', 'txt', () => frRemove({id: p.id, name: p.name}), null, 'rm');
   } else if (rel == 'in') {
     const r = FR.rin.find(r => r.id == p.id) || {id: p.id, fc: p.fc, name: p.name};
     B('Accept', 'sm go', () => frAnswer(r, true), 'check', 'ok');
     B('Decline', 'sm', () => { frAnswer(r, false); toast('Declined. ' + (cleanName(p.name) || 'They') + ' is not told.') }, null, 'no');
   } else if (rel == 'out') {
-    a.append(el('span', 'frtag', 'Asked'));
+    a.append(el('span', 'frtag', 'Request sent'));
     B('Cancel request', 'sm', () => { Net.send('fr', {op: 'cancel', id: p.id}); FR.rout = FR.rout.filter(x => x.id != p.id); if (p.fc) delete FR.pend[p.fc]; frChanged() }, null, 'cancel');
   } else if (rel == 'blk') {
     a.append(el('span', 'frtag bad', 'Blocked'));
@@ -368,8 +383,8 @@ function statTiles(st) {
   const g = el('div', 'pft'), n = st.n || 0;
   const mp = Object.entries(st.mp || {}).sort((a, b) => b[1] - a[1])[0], map = mp && MAP_TYPES[+mp[0]];
   const T = [[n, n == 1 ? 'Night played' : 'Nights played'], [st.s || 0, 'Survived', n ? round(100 * (st.s || 0) / n) + '% of nights' : ''],
-    [st.m || 0, 'As the monster'], [st.k || 0, st.k == 1 ? 'Kill as the monster' : 'Kills as the monster'],
-    [fmtTime(st.t), 'In the woods'], [fmtDist(st.w || 0), 'On foot'], [st.x || 0, st.x == 1 ? 'Hit landed' : 'Hits landed'], [map ? map[0] : '—', 'Favourite map']];
+    [st.m || 0, 'Nights as the monster'], [st.k || 0, st.k == 1 ? 'Kill as the monster' : 'Kills as the monster'],
+    [fmtTime(st.t), 'Time in the woods'], [fmtDist(st.w || 0), 'Walked'], [st.x || 0, st.x == 1 ? 'Hit landed' : 'Hits landed'], [map ? map[0] : '—', 'Favourite map']];
   for (const [v, k, s] of T) { const t = el('div', 'pftt' + (k == 'Favourite map' ? ' w' : '')); t.append(el('b', null, String(v)), el('span', null, k)); if (s) t.append(el('small', null, s)); g.append(t) }
   if (!n) g.classList.add('zero');
   return g;
@@ -378,8 +393,10 @@ function achBlock(ach, mine) {
   const L = Object.entries(ach).filter(([id]) => typeof id == 'string').sort((a, b) => (+b[1] || 0) - (+a[1] || 0));
   const all = typeof achTotal == 'function' ? achTotal() : 0;
   const h = sec('Achievements', L.length ? (all ? L.length + ' of ' + all : L.length) : null);
-  if (!L.length) { const o = [h, el('p', 'frempty', mine ? 'None yet. They come from playing: surviving, the monster, exploring, and many stranger things.' : 'None yet.')]; if (mine && typeof achOpen == 'function') { const m = frBtn('See them all', 'txt pfmore', () => achOpen()); m.dataset.k = 'achpage'; o.push(m) } return o }
-  const g = el('div', 'pfach'), lim = PROF.achAll ? L.length : 12;
+  /* yours: the whole page of them, one press away */
+  if (mine && typeof achOpen == 'function') { const m = frBtn('See all', 'sm ico pfmore', () => achOpen(), 'medal', 'Open the achievements page'); m.dataset.k = 'achpage'; h.append(m); h.classList.add('wb') }
+  if (!L.length) return [h, el('p', 'frempty', mine ? 'None yet. They come from playing: surviving, the monster, exploring, and many stranger things.' : 'None yet.')];
+  const g = el('div', 'pfach'), lim = PROF.achAll ? L.length : 6;
   for (const [id, at] of L.slice(0, lim)) {
     const i = achName(id), c = el('div', 'pfa1');
     const ic = el('i', 'pfai'); ic.innerHTML = i.icon && /^<svg/.test(i.icon) ? i.icon : svg('medal');
@@ -388,8 +405,7 @@ function achBlock(ach, mine) {
     c.append(ic, t); g.append(c);
   }
   const out = [h, g];
-  if (L.length > lim) { const m = frBtn('Show all ' + L.length, 'txt pfmore', () => { PROF.achAll = true; profDraw() }); m.dataset.k = 'achall'; out.push(m) }
-  if (mine && typeof achOpen == 'function') { const m = frBtn('Open the achievements page', 'txt pfmore', () => achOpen()); m.dataset.k = 'achpage'; out.push(m) }   // 96c-ach-page
+  if (L.length > lim) { const m = frBtn('Show all ' + L.length, 'sm pfmore', () => { PROF.achAll = true; profDraw() }); m.dataset.k = 'achall'; out.push(m) }
   return out;
 }
 /* the feats (points on top of average) and what they start the night with */
@@ -430,7 +446,7 @@ function privBlock(p) {
   return out;
 }
 /* changing your name right here uses the shared flow (95a-name): it opens over the profile */
-function stageStop() { if (PROF.ro) { PROF.ro.disconnect(); PROF.ro = null } PROF.stage = null; PROF.stageKey = '' }
+function stageStop() { if (PROF.ro) { PROF.ro.disconnect(); PROF.ro = null } PROF.stage = null; PROF.stageKey = null/* (never '': that is somebody without a look, and the last person would stay standing there) */ }
 
 /* ---------- profiles from elsewhere: the lobby's people and the results ---------- */
 /* a person's name as a button that opens their profile (only for people with a friend code: everyone online) */

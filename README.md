@@ -32,6 +32,7 @@ node scripts/test-wildlife-senses.mjs  # animals as heat, life and noise: rings 
 node scripts/test-wildlife-play.mjs out  # real frames in a browser (smoke.mjs only boots: its frames never run), both roles, any error fails
 node scripts/shots-wildlife.mjs out only=day,walk,bolt,night,heat,small   # looks at them in the game; scripts/wildlife/view.mjs draws gaits without a browser
 node scripts/wildlife/bake.mjs  # bakes assets/models/wild.bin from the skeletons in src/js/34b-wildlife-rig.js
+python3 -I scripts/audio/bake.py <recordings>  # cuts and levels assets/audio/*.mp3 (how the sound works: docs/work/audio.md)
 node scripts/test-social.mjs    # server tests for accounts, friends, presence, invites and push (against a mock push service)
 node scripts/test-friends.mjs   # several browsers: friend requests, presence, Join and Invite, parties, another device, push in the service worker
 node scripts/test-profiles.mjs  # server tests for Find players, profiles, privacy, decline and block, play totals, saving

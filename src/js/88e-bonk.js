@@ -68,12 +68,7 @@ const BKV = {t: -99, s: 0};
 /* 1 as it happens, then down to nothing over about three seconds: the worst of it in the first one and a half */
 const bonkNow = () => { const a = T0 - BKV.t; return a < 0 || a > BONK.len ? 0 : BKV.s * smooth(BONK.len, .9, a) * smooth(0, .05, a) };
 /* the ears ring */
-function bonkRing(s) {
-  const c = AU.ctx; if (!c || c.state != 'running' || !AU.m) return;
-  const t = c.currentTime, g = c.createGain(); g.connect(AU.x.sfx);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.028 * s, t + .08); g.gain.exponentialRampToValueAtTime(.0004, t + 3);
-  for (const [f, k] of [[3120, 1], [3163, .6], [4710, .25]]) { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f; q.gain.value = k; o.connect(q); q.connect(g); o.start(t); o.stop(t + 3.05) }
-}
+function bonkRing(s) { AUB.ring = min(1, AUB.ring + .9 * s) }   // (67-audio-body)
 /* the body: the head snaps back, then it is held, bent over, a hand to the forehead. {back, bend, hand} */
 Rig.prototype.bonkPose = function (e) {
   const a = G.t - (e.bkT ?? -99); if (!(a >= 0 && a < 3) || e.state != 'ok') return null;

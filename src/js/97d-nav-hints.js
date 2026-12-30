@@ -6,7 +6,7 @@ const NH = {box: null, k: ''};
 const NH_PS = ['<path d="m6 6 12 12M18 6 6 18"/>', '<circle cx="12" cy="12" r="7"/>', '<rect x="5.500" y="5.500" width="13" height="13"/>', '<path d="M12 4.500 20 18.500H4z"/>'];
 /* one button's own symbol */
 function navGlyph(i) {
-  const n = padName(i), b = el('b', 'pg pg' + i);
+  const n = i == 'rs' ? 'Right stick' : padName(i), b = el('b', 'pg pg' + i);
   if (/^(Cross|Circle|Square|Triangle)$/.test(n)) b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + NH_PS[i] + '</svg>';
   else { b.textContent = n; if (n.length > 1) b.classList.add('w') }
   return b;
@@ -20,7 +20,8 @@ function navHintList() {
   if (N[0]) H.push([[4, 5], 'Tabs']); if (N[1]) H.push([[6, 7], 'Parts']);
   /* a long page: Start goes to the button it is for */
   const g = T.list.length > 12 && T.list.find(e => e.matches('.big')); if (g && g !== a && g.textContent.length < 24) H.push([[9], g.textContent.trim()]);
-  if (T.screen.id == 'menu' && MENU.mode == 'cust') H.push([[3], 'Random']);
+  if (T.screen.id == 'menu' && MENU.mode == 'cust' && CUST.tab != 'name') H.push([[3], 'Random']);
+  if (lobTurns()) H.push([['rs'], 'Look round']);
   return H.filter(h => h[1]);
 }
 function navHints() {

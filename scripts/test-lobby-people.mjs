@@ -32,14 +32,15 @@ ok(!beforeTap && afterTap.ctx && afterTap.state == 'running', 'the first tap any
 if (await E(`!$('cust').hidden`)) await E(`closeCustNow();menuScene();show('menu');0`);
 if (await E(`!$('dlg').hidden`)) await E(`dlgCancel();0`);
 
-/* ---- body sliders get their own full line on squeezed screens ---- */
+/* ---- body sliders have room: a full line sideways, beside their word on an upright phone (so all three stay in sight) ---- */
 for (const [w, h] of [[844, 390], [640, 360], [360, 740]]) {
   await p.setViewportSize({width: w, height: h});
   await E(`window.__T=1;S.calm=1;S.txt=1;accApply();menuScene();openCust('body');for(let i=0;i<8;i++)tick(1/30);
     for(const a of document.getAnimations())try{a.finish()}catch(e){};0`);
   await p.waitForTimeout(80);
-  const sl = await J(`const cb=$('cbody').getBoundingClientRect(),L=[...document.querySelectorAll('#cbody .cf.sl')].map(r=>{const h=r.querySelector('.cfh').getBoundingClientRect(),i=r.querySelector('input[type=range]').getBoundingClientRect();return {k:r.dataset.k,labBottom:h.bottom,inTop:i.top,inLeft:i.left,inW:i.width,inH:i.height,wantsAbove:h.bottom<=i.top+1,full:i.width>=cb.width*.72&&i.width>=140}});
+  const sl = await J(`const cb=$('cbody').getBoundingClientRect(),L=[...document.querySelectorAll('#cbody .cf.sl')].map(r=>{const h=r.querySelector('.cfh').getBoundingClientRect(),i=r.querySelector('input[type=range]').getBoundingClientRect();return {k:r.dataset.k,labBottom:h.bottom,clear:[...r.querySelectorAll('.cfl,.cfv')].every(e=>{const q=e.getBoundingClientRect();return q.width>0&&(q.right<=i.left+1||q.left>=i.right-1)}),inTop:i.top,inLeft:i.left,inW:i.width,inH:i.height,wantsAbove:h.bottom<=i.top+1,full:i.width>=cb.width*.72&&i.width>=140}});
     return {n:L.length, cbW:cb.width, L}`);
+  if (h > w) { ok(sl.n == 3 && sl.L.every(x => x.clear && x.inW >= 150 && x.inH >= 32), w + 'x' + h + ': each body slider is long enough, clear of its word and value', sl); continue }
   ok(sl.n == 3 && sl.L.every(x => x.wantsAbove), w + 'x' + h + ': the label and value sit above each body slider', sl);
   ok(sl.L.every(x => x.full && x.inH >= 26), w + 'x' + h + ': each body slider has a full line of its own (not squeezed)', sl);
   await E(`closeCustNow();0`);
@@ -128,6 +129,22 @@ ok(Math.abs(orb.yaw) > .6 && Math.abs(orb.pitch) > .1 && Math.hypot(orb.pos[0] -
 const orb2 = await J(`const st=$('lobStage'),r=st.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;const ev=(k,dx)=>new PointerEvent(k,{bubbles:true,pointerId:9,pointerType:'touch',button:0,buttons:1,clientX:x+dx,clientY:y});
  st.dispatchEvent(ev('pointerdown',0));st.dispatchEvent(ev('pointermove',520));st.dispatchEvent(ev('pointerup',520));tick(1/30);return {yaw:LOB_SC.orb.yaw,pos:CAMV.pos.slice()}`);
 ok(Math.abs(orb2.yaw - orb.yaw) > 1, 'the drag can go on around the whole group, not only a little way', {first: orb.yaw, second: orb2.yaw});
+/* up and down as in a night (owner message 336): dragging down looks down on them, up looks up; a real mouse, a real finger and
+   the right stick alike, and turned round for whoever flips up and down */
+{
+  const look = () => J(`LOB_SC.orb.yaw=LOB_SC.orb.pitch=0;tick(1/30);return {y:CAMV.pos[1],d:MENU.camInfo.D[1]}`), now = () => J(`tick(1/30);return {y:CAMV.pos[1],d:MENU.camInfo.D[1],yaw:LOB_SC.orb.yaw}`);
+  const [cx, cy] = await J(`const r=$('lobStage').getBoundingClientRect();return [r.left+r.width*.6,r.top+r.height/2]`), cdp = await p.context().newCDPSession(p);
+  const mouse = async dy => { await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx, cy + dy, {steps: 5}); await p.mouse.up() };
+  const finger = async dy => { const t = (type, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type == 'touchEnd' ? [] : [{x: cx, y}]}); await t('touchStart', cy); for (let i = 1; i < 6; i++) await t('touchMove', cy + dy * i / 5); await t('touchEnd') };
+  const stick = async dy => { await E(`window.__gp=navigator.getGamepads;navigator.getGamepads=()=>[{id:'pad',index:0,connected:true,mapping:'standard',timestamp:1,axes:[0,0,0,${Math.sign(dy)}],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}];PREST[1]={k:'0:pad',x:0,y:0,t:performance.now(),o:[0,0]};NV.mode='pad';for(let i=0;i<8;i++)tick(1/30);navigator.getGamepads=window.__gp;NV.mode='';0`) };
+  for (const [who, go, dev] of [['the mouse', mouse, 'kb'], ['a finger', finger, 'touch'], ['the right stick', stick, 'pad']]) for (const flip of [0, 1]) {
+    await E(`ctlSet('i','${dev}',${!!flip});0`); const a = await look(); await go(90); const down = await now(); await look(); await go(-90); const up = await now(); await E(`ctlSet('i','${dev}',null);0`);
+    const s = flip ? -1 : 1; ok((down.y - a.y) * s > .1 && (down.d - a.d) * s < -.01 && (up.y - a.y) * s < -.1 && (up.d - a.d) * s > .01, `${who}${flip ? ', flipped' : ''}: down looks ${flip ? 'up at' : 'down on'} them, up the other way`, {a, down, up});
+  }
+  /* dragged far past the end, the way back starts at once */
+  await look(); await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx, cy - 280, {steps: 6}); const lo = await now(); await p.mouse.move(cx, cy - 240, {steps: 3}); const bk = await now(); await p.mouse.up();
+  ok(bk.y > lo.y + .05, 'past the end of the way, dragging back moves the view at once', {lo, bk}); await look();
+}
 const still = await J(`return G.ents.filter(e=>e._lob).map(e=>[e.pos[0],e.pos[1],e.pos[2],e.yaw,e.look])`);
 ok(still.length == cam0.poses.length && still.every((q, i) => Math.hypot(q[0] - cam0.poses[i][0], q[2] - cam0.poses[i][2]) < .001 && Math.abs(q[3] - cam0.poses[i][3]) < .001 && Math.abs(q[4] - cam0.poses[i][4]) < .001), 'the people hold their pose while the camera goes around them (they do not move or turn)', {before: cam0.poses, after: still});
 ok(many.inlobby && many.extras == 11 && many.rigs == 11 && many.tags == 0 && many.kids == 0, 'twelve players fit in the lobby as figures (up to 12), with no tags over them', many);
@@ -159,6 +176,14 @@ const side = await lobby(844, 390, 6);
 ok(side.inlobby && side.extras == 5 && side.tags == 0 && side.stage[0] >= side.list[0] + side.list[2] - 2 && side.stage[2] > 300 && side.stage[3] > 200, 'sideways phone: the people scene gets its own room beside the list', side);
 const up = await lobby(360, 740, 6);
 ok(up.inlobby && up.extras == 5 && up.tags == 0 && up.stage[1] + up.stage[3] <= up.list[1] + 2 && up.stage[2] > 250, 'upright phone: the people scene sits above the list', up);
+/* the countdown stands in the woods, over no list and no button, and a line of news (lower right, 95e) lies over no button and not over the countdown, at every size and with few or many people (a 360 x 640 phone with a full lobby has no free place for the news: there it lies over two small buttons for its two seconds) */
+for (const [w, h, n] of [[360, 640, 12], [390, 844, 2], [820, 1180, 5], [844, 390, 5], [640, 360, 12], [1280, 720, 5]]) {
+  await lobby(w, h, n); await p.waitForTimeout(80);
+  const r = await J(`LOB_SC.d=0;tick(1/30);cdShow(3,true);toast('Mara joined');notePlace();const B=i=>{const r=$(i).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)},hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+    const c=B('cd'),t=B('toast'),o={cd:c,toast:t,stage:B('lobStage'),side:(()=>{const r=document.querySelector('#lobby .lside').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)})(),bar:B('lbar')};o.over=[...document.querySelectorAll('#lobby button')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return hit(t,[r.left+1,r.top+1,r.right-1,r.bottom-1])}).map(e=>(e.id||e.className)+' '+e.innerText.slice(0,20));cdHide();$('toast').hidden=true;
+    o.ok=!hit(c,t)&&!hit(c,o.side)&&!hit(c,o.bar)&&c[1]>=o.stage[1]-1&&(!o.over.length||innerWidth<=360)&&[c,t].every(x=>x[0]>=0&&x[2]<=innerWidth);return o`);
+  ok(r.ok, `${w}x${h}, ${n} here: the countdown stands in the woods and the news covers no button`, r);
+}
 } catch (e) { fails++; console.log('FAIL threw: ' + (e && e.stack || e)); }
 await b.close(); if (errs.length) { fails++; console.log('FAIL page errors: ' + errs.slice(0, 4).join(' | ')) }
 console.log(fails ? fails + ' failed' : 'lobby people and follow-ups ok'); process.exit(fails ? 1 : 0);

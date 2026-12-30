@@ -109,6 +109,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     byFc.set(a.fc, a.id);
     for (const h of Object.keys(a.toks)) byTok.set(h, a.id);
     lastOff.set(a.id, a.seen);
+    /* accounts that played before "last played" was kept: the last time they were here, taken once (opening the game later does not move it) */
+    if (!(a.lp > 0) && a.st.n) a.lp = a.seen;
   }
   let saveT = null, saving = Promise.resolve();
   function save() {
@@ -276,14 +278,17 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     }
     return best;
   }
-  /* what someone may see of a's presence. Friends: everything (where, the game, when last seen), unless a shows it to
-     nobody (then a looks offline). Anyone else: only "online" or "playing", and only if a shows it to everyone. */
+  /* when a last played: now while they are in a night, else when their last one was. 0: they never played. */
+  const lpOf = a => ['night', 'res', 'solo'].includes(presence(a).st) ? Date.now() : a.lp || 0;
+  /* what someone may see of a's presence. Friends: everything (where, the game, when last seen, when they last played),
+     unless a shows it to nobody (then a looks offline). Anyone else: only "online" or "playing" and when they last
+     played, and only if a shows it to everyone. */
   function presFor(a, viewer) {
     const on = pvOf(a).on;
-    if (viewer && a.fr[viewer.id]) return on == 'no' ? {st: 'off'} : presence(a);
+    if (viewer && a.fr[viewer.id]) return on == 'no' ? {st: 'off'} : {...presence(a), lp: lpOf(a)};
     if (on != 'all' || viewer === a) return viewer === a ? presence(a) : null;
     const st = presence(a).st;
-    return {st: st == 'off' ? 'off' : st == 'on' ? 'on' : 'play'};
+    return {st: st == 'off' ? 'off' : st == 'on' ? 'on' : 'play', lp: lpOf(a)};
   }
   /* a look as it is kept and passed on: the parts that decide what a person can do (height, build, wits, feats) stay
      within what the game allows whatever was sent; the host of a night checks the exact number of points (cleanAp) */
@@ -307,7 +312,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     if (p.code) lastIn.set(id, {code: p.code, at: Date.now()});
     if (k == was) return;
     said.set(id, k);
-    const before = was ? JSON.parse(was).st : 'off';
+    const before = was ? JSON.parse(was).st : 'off', inN = s => s == 'night' || s == 'res' || s == 'solo';
+    if (inN(p.st) || inN(before)) { a.lp = Date.now(); save(); }   // they play, or just stopped: "last played"
     for (const f of others(a)) {
       tell(f, {t: 'fr', op: 'up', f: entry(a, f)});
       // opened a lobby or went into the woods (from the menus or offline): "<name> is playing", to friends who are away
@@ -513,7 +519,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     }
     if (op == 'stat') {   // a night finished: totals that follow the account (at most one a minute counts)
       const took = statAdd(a, obj(m.d));
-      achAdd(a, m.ach); save();
+      /* ago: how long the night waited on the device (played offline), so it does not count as played just now */
+      achAdd(a, m.ach); if (took) a.lp = Math.max(a.lp || 0, Date.now() - int(m.ago, 0, 400 * 864e5)); save();
       return reply({ok: 1, took: took ? 1 : 0, me: meOf(a)});   // took 0: too soon after the last one (the page sends it again later)
     }
     if (op == 'ach') {   // achievements: add this device's, answer with all of them (another device's unlocks come back here)
@@ -662,18 +669,20 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
   }
   /* ---------- the player directory ----------
      Everyone with a name, or the results of a search: by friend code (exact, also finds people with no name yet) and
-     by name (any part, any case). Browsing lists people who are on first (only those who show it to everyone), then
-     the most recently seen; 'new' lists the newest accounts first. People who blocked you are not in it. */
+     by name (any part, any case). Browsing lists whoever played last first ('last': playing now, then by when
+     they last played; only for those who show it), people who are on first ('on'), or the newest accounts first ('new'). People who blocked you are not in it. */
   function directory(ws, a, m) {
     const reply = o => send(ws, {t: 'fr', from: 'server', op: 'dir', ...o});
     if (!allow('dir:' + a.id, 40, 60e3)) return reply({err: 'Slow down a little, then search again.'});
-    const q = fold(txt(m.q, 40)), off = int(m.off, 0, 5000), sort = m.sort == 'new' ? 'new' : 'on';
+    const q = fold(txt(m.q, 40)), off = int(m.off, 0, 5000), sort = ['new', 'last'].includes(m.sort) ? m.sort : 'on';
     const fc = norm(m.q, 7), byCode = fc.length == 6 && FC_RE.test(fc) ? ACC.byId[byFc.get(fc)] : null;
     const shown = b => b !== a && !b.blk[a.id];
     /* the order never gives away what someone hides: whether they are on, and when they were last seen, count only
        for people who show it to this viewer (everyone, or friends when they are friends) */
     const vis = b => { const o = pvOf(b).on; return o == 'all' || o == 'fr' && !!a.fr[b.id] };
-    const onFor = b => vis(b) && isOn(b) ? 1 : 0, seenFor = b => vis(b) ? b.seen || 0 : 0;
+    const onFor = b => vis(b) && isOn(b) ? 1 : 0, lp = new Map();
+    const lpFor = b => { if (!lp.has(b)) lp.set(b, vis(b) ? lpOf(b) : 0); return lp.get(b) };   // (each worked out once: the list is sorted by it)
+    const byLast = (x, y) => lpFor(y) - lpFor(x) || onFor(y) - onFor(x) || y.made - x.made;
     let L;
     if (q) {
       L = [];
@@ -682,12 +691,12 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
         const n = fold(b.name), i = n.indexOf(q);
         if (i >= 0) L.push([b, i == 0 ? (n == q ? 0 : 1) : 2]);   // the whole name, then names that start with it, then any part
       }
-      L.sort((x, y) => x[1] - y[1] || onFor(y[0]) - onFor(x[0]) || seenFor(y[0]) - seenFor(x[0]) || y[0].made - x[0].made);
+      L.sort((x, y) => x[1] - y[1] || byLast(x[0], y[0]));
       L = L.map(x => x[0]);
       if (byCode && shown(byCode)) L = [byCode, ...L.filter(b => b !== byCode)];
     } else {
       L = Object.values(ACC.byId).filter(b => shown(b) && b.name);
-      L.sort(sort == 'new' ? (x, y) => y.made - x.made : (x, y) => onFor(y) - onFor(x) || seenFor(y) - seenFor(x) || y.made - x.made);
+      L.sort(sort == 'new' ? (x, y) => y.made - x.made : sort == 'last' ? byLast : (x, y) => onFor(y) - onFor(x) || byLast(x, y));
     }
     reply({ok: 1, q: String(m.q || '').slice(0, 40), sort, off, n: L.length, code: byCode && shown(byCode) ? byCode.id : undefined,
       L: L.slice(off, off + DIR_PAGE).map(b => card(b, a))});
