@@ -177,6 +177,7 @@ function drawAccount(p) {
   head.append(nm, fc, share); if (st) head.append(st);
   p.append(head);
   if (!on) p.append(setNote(Net.kind == 'tabs' ? 'There is no game server here, so there are no accounts or friends. Everything is saved on this device.' : 'You are offline. Your name, look and settings are saved on this device and reach your account when the game connects.'));
+  if (ACCT.msg) p.append(el('p', 'amsg', ACCT.msg));   // (what the server said: up here, where it is seen)
   /* your profile: what other players see, and the switches for the optional details */
   const pr = btnCtl('Your profile', 'Open', () => profOpen('me'), 'Your look, name, friend code, totals and achievements, as other players see them, and what else they may see.', svg('user'));
   p.append(pr);
@@ -208,7 +209,6 @@ function drawAccount(p) {
     }
   }
   drawAge(p);   // under 18 or not, the parent's code, resetting (96a-age)
-  if (ACCT.msg) p.append(el('p', 'amsg', ACCT.msg));
 }
 
 /* ---------- friends ---------- */

@@ -61,6 +61,8 @@ function howGroups(mon) {
   }
   for (const A of ACTS) {
     if (/^(fwd|back|left|right|look.)$/.test(A.id) || !jobShown(A) || !(mon ? /[amu]/ : /[ahus]/).test(A.c) || mon && !powerKey(A.id)) continue;
+    /* (nothing is on it, and another control does the same: Crouch lies down, Torch higher goes round) */
+    if (/^(prone|torchDn)$/.test(A.id) && !bindsOf(DEV == 'pad' ? 'pad' : 'kb', A.id).some(Boolean)) continue;
     const J = jobsOf(A.id, DEV).filter(j => howJob(j, mon)); if (!J.length && JOBS.some(j => jobOf(j).includes(A.id) && j.fix) && !A.d) continue;
     /* (the monster has one use for some of these, and it is not what they are called) */
     const only = mon && !word(A.id) && J.length == 1 && J[0];
@@ -99,7 +101,17 @@ function howDraw() {
     }
     k.append(el('p', 'dim hwn', 'Change any of these in Settings, Controls.'));
   }
-  k.dataset.dev = DEV; k.scrollTop = 0; howEdge();
+  k.dataset.dev = DEV; k.scrollTop = 0;
+}
+/* somebody puts the mouse down and takes the controller: the page shows that one's buttons (a moment later, so that the press
+   that changed it still lands on what it was meant for) */
+function howDev() {
+  clearTimeout(howDev.t);
+  howDev.t = setTimeout(() => {
+    const k = $('hwK'); if ($('how').hidden || k.dataset.dev == DEV) return;
+    const y = k.scrollTop, at = k.contains(document.activeElement); howDraw(); k.scrollTop = y;
+    if (at) (k.querySelector('.seg [aria-pressed=true]') || $('hwB')).focus({preventScroll: true});
+  }, 350);
 }
 function openHow(first) {
   openHow.f = first; openHow.ret = document.activeElement;
@@ -109,11 +121,6 @@ function openHow(first) {
   if (typeof skipBtn == 'function') skipBtn(0); $('touch').hidden = true; $('pz').hidden = true;
   if (DEV != 'touch') { const f = () => { const a = document.activeElement; if (!$('how').hidden && (!$('how').contains(a) || !a.getClientRects().length)) (first ? $('hwY') : $('hwB')).focus({preventScroll: true}) }; f(); setTimeout(f, 30) }
 }
-/* the list alone scrolls, when a screen is too small for it; it fades at the end where more follows (ui-pages.css) */
-function howEdge() { const k = $('hwK'); k.classList.toggle('mup', k.scrollTop > 4); k.classList.toggle('mdn', k.scrollTop + k.clientHeight < k.scrollHeight - 4) }
-$('hwK').addEventListener('scroll', howEdge, {passive: true});
-/* (its room changes with the screen, the size of the text and the buttons under it) */
-if (typeof ResizeObserver == 'function') new ResizeObserver(howEdge).observe($('hwK'));
 function closeHow(learn) {
   $('how').hidden = true;
   if (!openHow.f) { const r = !$('pause').hidden ? $('bHowP') : openHow.ret; if (DEV != 'touch' && r && r.isConnected && r.focus) r.focus({preventScroll: true}); return }

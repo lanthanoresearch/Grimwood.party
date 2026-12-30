@@ -2,7 +2,7 @@
 .lz{all:unset;cursor:pointer;pointer-events:auto;position:relative;font:inherit;letter-spacing:inherit;color:inherit;border-bottom:1px solid rgba(232,105,43,.65);transition:color .15s}
 .lz::after{content:"";position:absolute;inset:-14px -12px}
 .lz:hover,.lz:focus-visible{color:var(--em)}
-.lz:focus-visible{outline:2px solid var(--em);outline-offset:4px;border-radius:3px}
+.lz:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:3px}
 #mHome .byline:has(.lz:hover),#mHome .byline:has(.lz:focus-visible){opacity:.95}
 /* the page has the frame of every page (ui-pages.css); over the news it may be opened from */
 #more{z-index:7;grid-template-rows:100%;grid-template-columns:100%}
@@ -13,7 +13,7 @@
 .lzv{display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;outline:none;cursor:pointer}
 .lzv::-webkit-scrollbar{display:none}
 .lzv img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;-webkit-user-drag:none}
-.lzs:has(.lzv:focus-visible)::after{content:"";position:absolute;inset:0;border:3px solid var(--em);box-shadow:inset 0 0 0 2px #0a0c0a;border-radius:9px 9px 0 0;pointer-events:none}
+.lzs:has(.lzv:focus-visible)::after{content:"";position:absolute;inset:0;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px #0a0c0a;border-radius:9px 9px 0 0;pointer-events:none}
 .lzn{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;display:grid;place-items:center;border-radius:50%;background:rgba(6,8,7,.72);border:1px solid rgba(236,229,214,.28);color:var(--ink);opacity:0;transition:opacity .18s,background .18s}
 .lzn.l{left:10px}.lzn.r{right:10px}.lzn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .lzn:hover{background:var(--em);color:#160802}.lzn:disabled{visibility:hidden}

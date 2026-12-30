@@ -6,7 +6,7 @@ Owner messages 336 (this work), 49, 88, 112, 121, 142, 217, 219. Words of 336: "
 
 1. **A page** (`section.scr > .card`): one frame, 1080 x 740 at most, in the middle; on a phone the whole screen. Never floating words over the woods.
 2. **Its header** (`header.vh`): Back at the left (always the same place), the title, the page's own actions at the right, a line under it. The header never moves between views. Back always says "Back"; "Leave" only where you leave other people.
-3. **Its body** scrolls by itself; the page never does. Nothing is cut off at the top or the foot; a list that goes on fades out.
+3. **Its body** scrolls by itself; the page never does. Nothing is cut off at the top or the foot; a list that goes on fades out, and what is in it ends at the header's line. A new list gets both by being named in 90a-page-lists and in the list of ui-pages.css.
 4. **Tabs and picks**: whatever is chosen, anywhere (tabs, side categories, a row of choices `.seg`, filters), is filled with a breath of ember and ringed in ember (`--pg-sel`, `--pg-selb`), never white. The ring of the keyboard and the controller is white, so the two are never mistaken for each other. aria-selected and aria-pressed are the words "true" and "false", nothing else: the look depends on them.
 5. **One main button** (`.big`, ember) on a page or pop-up. Everything else is outlined (`.sm`). `.txt`, the quiet way out, has no line under it; in a pop-up it is outlined like the others. One corner (10 px) for all.
 6. **Pop-ups** (`dlgOpen`; the pause menu, waiting, the line and the age question have the same surface): title, one short line, the body, buttons at the right with the main one last. Esc, B and a tap outside are Cancel.

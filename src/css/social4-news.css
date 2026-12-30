@@ -17,11 +17,11 @@
 .nwl{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;padding:0 8px 0 2px}
 /* one update: the date down the side, the title and its points beside it */
 .nwr{display:grid;grid-template-columns:170px minmax(0,1fr);gap:var(--s5);padding:var(--s5) 0;border-bottom:1px solid var(--line2);animation:up .35s var(--ease) both}
-.nwr:last-child{border-bottom:0}
+.nwr:last-child{border-bottom:0}.nwr:first-child{padding-top:2px}
 .nwd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-top:4px}
 .nwd time{font:600 var(--fs-xs)/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
 .nwr.top .nwd time{color:var(--em)}
-.nwnew,.nwlat{font:700 10px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px}
+.nwnew,.nwlat{font:700 11px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;padding:4px 7px;border-radius:4px}
 .nwnew{color:#160802;background:var(--em)}
 .nwlat{color:var(--em);box-shadow:inset 0 0 0 1px rgba(232,105,43,.55)}
 .nwb h3{margin:0 0 10px;font:400 var(--fs-xl)/1.2 var(--serif);color:var(--ink)}

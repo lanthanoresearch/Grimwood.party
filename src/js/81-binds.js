@@ -30,7 +30,7 @@ const ACTS = [
   {id: 'ask', g: 'Hands', n: 'Ask a teammate for what they carry', c: 'h', k: []},
   {id: 'light', g: 'Light and gear', n: 'Light', c: 'h', k: ['KeyF'], p: ['b3']},
   {id: 'dropl', g: 'Light and gear', n: 'Drop your light', c: 'h', k: ['KeyX'], p: ['b14']},
-  {id: 'torch', g: 'Light and gear', n: 'Torch higher', c: 'h', k: ['KeyT', 'WU'], p: ['b12'], d: 'From high it goes round to low again (not with the wheel).'},
+  {id: 'torch', g: 'Light and gear', n: 'Torch higher', c: 'h', k: ['KeyT', 'WU'], p: ['b12'], d: 'From high it goes round to low again.'},
   {id: 'torchDn', g: 'Light and gear', n: 'Torch lower', c: 'h', k: ['WD']},
   {id: 'gogg', g: 'Light and gear', n: 'Goggles on or off', c: 'h', k: ['KeyQ'], p: ['b13']},
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},

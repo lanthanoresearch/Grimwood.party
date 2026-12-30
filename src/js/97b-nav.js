@@ -147,6 +147,9 @@ function navGo(x, y, n = 0) {
   if (NV.fresh) { NV.fresh = 0; return }   // the first press only shows where you are
   if (x && navTurn(cur, x, n)) return;
   let t = navFind(cur, T.list, x, y);
+  /* the filter over the list of Achievements, with the categories at its left: down goes from it into the list and up
+     from there back to it, not across to them */
+  if (t && y && t.getBoundingClientRect().right < cur.getBoundingClientRect().left) t = (y > 0 ? cur.closest('.achf') && navList($('achL'))[0] : cur.closest('#achL') && $('achF').querySelector('[aria-pressed=true]')) || t;
   if (y) {
     /* something to read lies between here and there (or past the end): that is scrolled first */
     const p = navReader(T, cur, y), c = cur.getBoundingClientRect();

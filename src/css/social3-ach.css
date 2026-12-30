@@ -52,20 +52,20 @@
 .achp{display:flex;align-items:center;gap:9px;margin-top:3px}
 .achp i{flex:1;height:3px;border-radius:2px;background:rgba(236,229,214,.12);overflow:hidden}.achp u{display:block;height:100%;background:var(--em);border-radius:inherit}
 .achp small{font-size:var(--fs-xs);color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
-.achnew{position:absolute;top:8px;right:9px;font:700 10px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#160802;background:var(--em);padding:3px 6px;border-radius:4px}
+.achnew{position:absolute;top:8px;right:9px;font:700 11px/1 var(--sans);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#160802;background:var(--em);padding:3px 6px;border-radius:4px}
 
 /* ---------- the toast ---------- */
 #achT{position:fixed;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);z-index:22;display:flex;align-items:center;gap:12px;padding:7px 20px 7px 7px;border-radius:999px;background:linear-gradient(180deg,rgba(30,27,22,.96),rgba(13,13,11,.96));border:1px solid rgba(232,105,43,.42);box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 26px rgba(232,105,43,.1);pointer-events:none;max-width:min(380px,calc(100vw - 150px));animation:achIn .4s var(--ease) both}
 #achT.out{animation:achOut .26s ease both}
 #achT .achm{width:40px;height:40px}#achT .achm svg{width:22px;height:22px}
 .achtt{display:grid;gap:2px;min-width:0}
-.achtt span{font:600 10px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);white-space:nowrap}
+.achtt span{font:600 11px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em);white-space:nowrap}
 .achtt b{font:400 var(--fs-l)/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .achtt small{font-size:var(--fs-xs);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:100%}/* as wide as the name: the list never widens the card */
 /* narrow screens: a long name takes a second line instead of being cut off, and the label gives up its wide spacing */
 @media (max-width:600px){#achT{border-radius:24px;width:max-content;max-width:min(380px,calc(100vw - 120px))}.achtt span{letter-spacing:.06em;white-space:normal}.achtt b{white-space:normal;text-wrap:balance;overflow:visible}}
 /* several at once: how many more on the medallion's rim */
-#achT .achplus{position:absolute;right:-6px;bottom:-4px;min-width:20px;padding:3px 5px;border-radius:999px;font:700 10px/1 var(--sans);font-style:normal;color:#160802;background:var(--em);box-shadow:0 0 0 2px #151310;text-align:center;font-variant-numeric:tabular-nums}
+#achT .achplus{position:absolute;right:-6px;bottom:-4px;min-width:20px;padding:3px 5px;border-radius:999px;font:700 11px/1 var(--sans);font-style:normal;color:#160802;background:var(--em);box-shadow:0 0 0 2px #151310;text-align:center;font-variant-numeric:tabular-nums}
 /* moving below a friend's card that came while it was up */
 #achT.mv{transition:top .25s var(--ease)}
 @keyframes achIn{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}

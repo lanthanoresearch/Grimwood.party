@@ -23,7 +23,8 @@
 .jb{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:flex-end;max-width:300px}.jb button{min-height:var(--hit-s);font-size:13px;padding:0 12px}
 .kr2.sub{padding-left:16px;position:relative}.kr2.sub::before{content:"";position:absolute;left:2px;top:0;bottom:50%;width:8px;border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line);border-radius:0 0 0 5px}
 @media (max-width:620px),(max-height:500px){.jobs{padding-left:10px;margin-left:2px}.jb{max-width:210px}}
-@media (max-width:480px){
+/* (an upright tablet too: beside the categories there is no room for the words and the keys in one line) */
+@media (max-width:480px),(min-width:621px) and (max-width:1000px) and (min-height:501px){
  .kr2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 6px;padding:8px 0}.kr2>.srl{grid-column:1/-1}.kr2 .key{max-width:none;min-width:0;width:100%}
  .job{grid-template-columns:minmax(0,1fr)}.jb{justify-content:flex-start;max-width:none}
 }
