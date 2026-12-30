@@ -1,8 +1,11 @@
-/* ===== The monster: drawing =====
-   Sculpt (monsterBody/monsterHead, monMesh) is in 19s-monster-sculpt.js, its surface in 19m-monster-shader.js,
-   its long hair in 19f-monster-fur.js. Here: breathing, fur shells that sway with
-   motion and wind, eyes that glow red while it sees in the dark (e.eye eases to 1 while e.pow > 0),
-   a dim natural eyeshine otherwise, twitching lips and ears, and strands of drool from the lips. */
+/* ===== The Pale One: drawing =====
+   Sculpt (monsterBody/monsterHead, monMesh) is in 19s-monster-sculpt.js, its surface in 19m-monster-shader.js, its few
+   long hairs in 19f-monster-fur.js. Here: building it, breathing, eyes that glow white while it sees sound (e.eye
+   eases to 1 while e.pow > 0), twitching lips, ears that turn, and strands of drool from the lips.
+   It is built only when something shows it (a night with one in it, its picture): paleBuild. */
+const PALE_SKIN = [[1, 1, 1], [.80, .74, .64], [.62, .66, .72]].map(t => { const a = new Float32Array(48); a.set([.135 * t[0], .112 * t[1], .098 * t[2]]); return a });/* white; the second of its kind yellowed like old bone, the third grey */
+let paleP = null;
+const paleBuild = () => paleP || (paleP = (async () => { await monsterBuild(); monsterExtras(); MS.pale = 1 })().catch(x => { paleP = null; oops('pale one', x) }));
 let MDROOL = null;
 /* drool: thin wet ribbons hanging from the corners of the mouth, skinned to the jaw, swinging like hair */
 function monsterExtras() {
@@ -47,7 +50,7 @@ function monsterExtras() {
   for (const m of [MS.mon, MS.monH, MS.monD, MS.monHD]) if (m) m.G = m.grad = null;
 }
 
-/* per-monster motion state: the fur lags behind the body like hair does */
+/* its hair lags behind the body as people's does */
 function monSway(e) {
   const s = hairSway(e);
   return [s[0] * 1.6, s[1] * 1.2, s[2] * 1.6, s[3]];
@@ -57,23 +60,18 @@ function drawMonster(e, P, main, d) {
   const run = clamp(hypot(e.vel ? e.vel[0] : 0, e.vel ? e.vel[2] : 0) / 6, 0, 1);
   /* breathing: slow and deep at rest, fast and shallow when it has been running */
   const rate = lerp(.28, 1.1, run), br = .5 + .5 * sin(t * TAU * rate + sd);
-  const twL = sin(t * 7.3 + sd) * pow(max(0, sin(t * .9 + sd)), 12), twE = sin(t * 13 + sd * 3) * pow(max(0, sin(t * .53 + sd * 2)), 20);
+  const twL = sin(t * 7.3 + sd) * pow(max(0, sin(t * .9 + sd)), 12);
+  /* its ears: turned one way, held, then the other, quick as a cat's; flat back in a rush */
+  const ec = t * .55 + sd, ei = floor(ec), eh = i => (sin(i * 91.7 + sd * 7) * 437.5 % 1 + 1) % 1 * 2 - 1, twE = lerp(eh(ei), eh(ei + 1), smooth(0, .12, ec - ei)) * (1 - .6 * run) + .5 * sin(t * 31) * pow(max(0, sin(t * .83 + sd * 2)), 18);
   /* (uSee: see-through where it hides your target, 87-aim-dot) */
-  if (main) setU(P, {uSee: seeU(e), uPal: PALM[e.skin || 0], uBlood: (e.gore || 0) * goreK('skin'), uLess: lessGore() ? 1 : 0, uEye: clamp(e.eye || 0, 0, 1), uMonSelf: e === G.me ? 1 : 0, uMonQ: Q === QUAL.high ? 2 : Q === QUAL.med ? 1 : 0});
+  if (main) setU(P, {uSee: seeU(e), uPal: PALE_SKIN[e.skin || 0] || PALE_SKIN[0], uBlood: (e.gore || 0) * goreK('skin'), uLess: lessGore() ? 1 : 0, uEye: clamp(e.eye || 0, 0, 1), uRw: wxBody(e), uMonSelf: e === G.me ? 1 : 0, uMonQ: Q === QUAL.high ? 2 : Q === QUAL.med ? 1 : 0});
   setU(P, {uKind: 2, uBlink: 0, uBreath: [br * (1 - .5 * run), run, twL, twE], uSway: monSway(e)});
   const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t || gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3 };
   const head = !e.noHead && !(main && e === CAMV.hide);
   if (main && d < 14 && MS.monD) { part(MS.monD); if (head) part(MS.monHD) } else { part(MS.mon); if (head) part(MS.monH) }
   /* teeth, claws and spurs: their own small mesh, drawn as far as they can be made out (the long claws and fangs are
      the silhouette's worst part: they must not pop off), and into shadows close by */
-  if (d < (main ? 60 : 14)) { const fine = main && d < 14 || !MS.monKc; part(fine ? MS.monK : MS.monKc); if (head) part(fine ? MS.monKH : MS.monKHc) }
+  if (d < (main ? 60 : 14)) { const fine = main && d < 14; part(fine ? MS.monK : MS.monKc); if (head) part(fine ? MS.monKH : MS.monKHc) }
   if (main && head && MDROOL && d < 12) part(MDROOL);
-  if (main && MS.monS) {
-    /* the coat's shells: a coarse mesh of the furred surface only; the number of layers falls off smoothly with
-       distance (one at a time, never a step from 12 to 8) */
-    const top = Q === QUAL.high ? 12 : Q === QUAL.med ? 9 : 6, n = d > 50 ? 0 : clamp(round(top * min(1, 6 / max(d, 1)) ** .8), 2, top);
-    for (let i = 1; i <= n; i++) { setU(P, {uSh: i / n}); part(MS.monS); if (head) part(MS.monSH) }
-    setU(P, {uSh: 0});
-  }
   drawMonsterFur(e, P, main, d, head);
 }

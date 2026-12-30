@@ -161,7 +161,7 @@ async function buildCharacters(tick) {
   kitReset();
   await tick('Waking something else', .85);
   await beastBuild();   // 19a-gorilla.js
-  if (thinMon()) { await monsterBuild(); monsterExtras() }   // 19s-monster-sculpt.js: kept for the second monster
+  { const had = MS.pale; MS.pale = 0; paleP = null; if (had) await paleBuild() }   // 19-monster.js: the Pale One, when something shows it
 }
 
 /* what an appearance asks of the body shader */
@@ -202,7 +202,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     K.hide = hide;
     if (main) setU(P, {uRw: wxBody(e)});
-    if (e.mon) { if (thinMon(e)) withFur(P, K, e, F => drawMonster(e, F, main, d)); else drawBeast(e, P, K, main, d); continue }
+    if (e.mon) { if (isPale(e)) { if (MS.pale) withFur(P, K, e, F => drawMonster(e, F, main, d)); else paleBuild() } else drawBeast(e, P, K, main, d); continue }
     const A = apOn(e) || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;

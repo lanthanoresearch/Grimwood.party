@@ -1,8 +1,8 @@
 /* ===== The shader of everything furred: the monster, hair, beards and brows =====
    The people's own shader (13-charshader) draws bodies and clothes. This one draws what grows on them, and the whole
-   monster, so neither has to carry the other's code. uKind:
+   second monster, the Pale One, so neither has to carry the other's code. uKind:
      0 short hair as shells over the skin (beard, moustache, brows, a buzz cut: 17-hair headShells)
-     2 the monster (19m-monster-shader.js: hide, coat shells, eyes, mouth)
+     2 the Pale One (19m-monster-shader.js: hide, eyes, mouth); the first monster has a shader of its own (19a)
      3 hair cards (17-hair.js; the monster's mane and tufts are the same thing, material 30)
    Bones come as dual quaternions (uQ: two vec4 each, uK: the rig's scale), so the monster's joints keep their volume;
    shells are moved exactly as the people's shader moves the skin under them (a weighted sum of the bones).
@@ -34,7 +34,7 @@ void main(){
   float F_=127.*${HUMF.toFixed(4)},x_=abs(p.x),bw=.004*smoothstep(.03,.068,x_);
   float l=uShL.x*smoothstep(-.001,.008,cA.y*F_)*mix(.25,1.,smoothstep(1.45,.95,atan(x_,p.z-uLand.w)))*smoothstep(uLand.y-.115,uLand.y-.09,p.y)+uShL.y*smoothstep(-.003,.008,cA.x*F_)+uShL.z*smoothstep(-.0015+bw,.003+bw,cA.z*F_)+uShL.w*smoothstep(.5,.6,cU.y)*mix(1.,.35,smoothstep(.010,.028,x_));
   P+=vN*l*uSh*uK;P.y-=l*uSh*uSh*.35*uK;}
- else if(uSh>0.){${MON_VS_SHELL}}
+
  vP=P;vR=p;vNr=n;vQ=qr;vM=cM;vA=cA;vL=L;vU=cU;vE=vec2(cN.w,hd);
  gl_Position=uVP*vec4(P,1.);}`;
 

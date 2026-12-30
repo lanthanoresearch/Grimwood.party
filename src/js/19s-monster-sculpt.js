@@ -1,19 +1,42 @@
-/* ===== The monster: the sculpt =====
-   A gaunt, hunched, long-limbed thing: not an ape. A narrow ribcage with the ribs standing out under
-   stretched hide, a sunken belly, the spine's knobs and the shoulder blades poking through a coat of
-   matted fur; a long sinewy neck pushing the head forward; a long skull with a narrow muzzle whose
-   lips have shrunk back off the gums, so the whole row of long, uneven teeth shows; deep sockets with
-   the eyes far back in them; long ragged ears laid back. Thin arms with a bony spur at each elbow and
-   tendons down the forearms, huge long-fingered hands with black claws; furred thighs over thin bony
-   shins and a raised hock with a spur, long clawed toes. Old wounds: torn ears, gashes across the
-   shoulder, ribs and thigh, raw sores where the fur has gone.
-   Everything is distance-field parts on the 18-bone rig (bones: see 10-characters.js), sculpted in rest
-   space around the monster's joints (MJ) at 1/MK of its living size. Each part carries:
-     fur  0 bare hide .. 1 thick matted coat (blended between parts, read by the fur shells and cards)
-     tg   a skin tag for the shader: 1 sinew/tendon, 2 bone close under tight skin, 3 wet (nostrils,
-          sockets), 4 wound (raw, wet, swollen edges), 5 scar (pale ridged hide), 6 claw (black horn)
+/* ===== The Pale One: the sculpt =====
+   The second monster (owner messages 88, 177): white, starved, long-limbed and bare. A narrow ribcage with every rib
+   standing out under stretched hide, a sunken belly, hip bones, the spine's knobs and the shoulder blades; a long sinewy
+   neck; a long bald skull with a narrow muzzle whose lips have shrunk back off the gums, so the whole row of long, uneven
+   teeth shows; deep sockets with small white eyes far back in them; tall thin ears that stand up and listen. Thin arms with
+   a bony spur at each elbow and tendons down the forearms, huge long-fingered hands with black claws; thighs hardly thicker
+   than the bone, a raised hock, long clawed toes. A few long white hairs hang from its scalp and down its spine.
+   Everything is distance-field parts on the 18-bone rig (bones: see 10-characters.js), laid out round the first monster's
+   joints (MJ) and then drawn in to its own (PALEJ, paleFit) at 1/MK of its living size. Each part carries:
+     fur  how much hair roots here: 0 none .. 1 (only the scalp, the nape and the spine have any)
+     tg   a skin tag for the shader: 1 sinew/tendon, 2 bone close under tight skin, 6 claw (black horn)
    monMesh meshes the parts on a grid (surface nets) and takes normals, occlusion and weights from the
    same grid, so a sculpt of a few hundred parts still builds quickly. */
+
+/* its joints: narrower in the shoulders and hips than the first one's, longer in the leg and in the arm. The head's place
+   is the same (the face in 19m-monster-shader.js is measured from it) */
+const PALEJ = {pel: [0, 1.17, 0], spi: [0, 1.33, -.02], che: [0, 1.61, -.04], nec: [0, 1.93, .03], hea: [0, 2.02, .16], shL: [.305, 1.81, -.03], elL: [.52, 1.17, -.1], wrL: [.62, .49, .02], haL: [.66, .32, .05], hiL: [.145, 1.14, 0], knL: [.2, .65, .14], anL: [.2, .24, -.1], baL: [.208, .05, .1]};
+for (const k of Object.keys(PALEJ)) if (k.endsWith('L')) PALEJ[k.slice(0, -1) + 'R'] = [-PALEJ[k][0], PALEJ[k][1], PALEJ[k][2]];
+/* the parts, laid out round MJ, moved to PALEJ and made thinner. A limb's part goes with the bone it is on (each end by how far
+   along that bone it lies); the trunk is drawn out in height and in at the sides */
+const PALE_THIN = [.8, .7, .84, .72, 1, .66, .74, .86, .66, .74, .86, .62, .74, .9, .62, .74, .9];
+function paleFit(p) {
+  const A = MJ, B = PALEJ, SP = ['pel', 'spi', 'che', 'nec'];
+  const limb = (P, a, b) => { const u = sub(A[b], A[a]), t = clamp(dot(sub(P, A[a]), u) / dot(u, u)); return add(P, mix3(sub(B[a], A[a]), sub(B[b], A[b]), t)) };
+  const LB_ = {5: ['shL', 'elL'], 6: ['elL', 'wrL'], 7: ['wrL', 'haL'], 11: ['hiL', 'knL'], 12: ['knL', 'anL'], 13: ['anL', 'baL']};
+  const spine = P => { let i = 0; while (i < 2 && P[1] > A[SP[i + 1]][1]) i++; const y0 = A[SP[i]][1], y1 = A[SP[i + 1]][1], t = (P[1] - y0) / (y1 - y0), d = [B[SP[i]][1] - y0, B[SP[i + 1]][1] - y1]; return P[1] + lerp(d[0], d[1], clamp(t)) };
+  for (const q of p) {
+    const b = q.bone, r = b > 7 && b < 11 || b > 13 && b < 17, base = r ? b - 3 : b, mir = v => r ? [-v[0], v[1], v[2]] : v;
+    const to = v => {
+      if (LB_[base]) return mir(limb(mir(v), ...LB_[base]));
+      if (b == 3) return v;   // the neck stays under the head
+      const k = q.kx || (b == 0 ? .8 : b == 1 ? .78 : lerp(.84, .74, smooth(.2, .34, abs(v[0]))));
+      return [v[0] * k, spine(v), v[2] > 0 || b != 2 ? v[2] * .88 : v[2]];
+    };
+    q.a = to(q.a); if (q.b) q.b = to(q.b);
+    const k = q.mat == 11 ? 1 : q.fix || PALE_THIN[b] || 1; q.ra *= k; q.rb *= k; q.fur = q.hair || 0;
+  }
+  return p;
+}
 
 /* local helpers: a part, mirrored or not (prims() from 10-characters.js maps left bones to right) */
 function monParts() {
@@ -24,48 +47,47 @@ function monParts() {
 }
 
 function monsterBody() {
-  const {p, P, M} = monParts(), J = MJ, rnd = rng32(1931);
+  const {p, P, M} = monParts(), J = MJ;
 
   /* ---- pelvis, belly, ribcage ---- */
   P([0, 1.02, -.01], [0, 1.12, -.03], .14, .15, 0, 0, .08, {s: [.92, 1, .8], fur: .8});
-  M([.15, 1.125, .07], [.185, 1.085, -.05], .03, .026, 0, 0, .04, {fur: .35, tg: 2});              // hip bones under the skin
-  P([0, 1.14, -.01], [0, 1.42, -.02], .16, .17, 1, 0, .09, {s: [1.12, 1, .8], fur: .7});             // a sunken waist running straight down into lean hips (no wasp waist)
+  M([.15, 1.19, .06], [.2, 1.09, .07], .016, .014, 0, 0, .06, {fix: 1, tg: 2});              // hip bones under the skin
+  P([0, 1.14, -.02], [0, 1.42, -.045], .15, .16, 1, 0, .09, {s: [1.12, 1, .72]});             // a sunken belly, drawn in under the ribs
   P([0, 1.47, -.045], [0, 1.72, -.06], .205, .235, 2, 0, .1, {s: [1.16, 1, .84], fur: .8});         // the ribcage
   /* ribs: arcs round the cage from the spine to the breastbone, the lower ones floating short of it */
   for (let i = 0; i < 7; i++) {
-    const y0 = 1.765 - i * .05, front = .5 + (i > 3 ? (i - 3) * .28 : 0), rx = .262 + .02 * sin(i / 6 * PI), rz = .2 + .006 * sin(i / 6 * PI);
+    const y0 = 1.765 - i * .05, front = .5 + (i > 3 ? (i - 3) * .28 : 0), rx = .268 + .022 * sin(i / 6 * PI), rz = .2 + .006 * sin(i / 6 * PI);
     const at = th => [rx * sin(th) + .004, y0 + .085 * (th / 2.7) ** 1.3, -.05 + rz * cos(th)];
     const n = 5;
     for (let k = 0; k < n; k++) {
-      const t0 = front + (2.7 - front) * k / n, t1 = front + (2.7 - front) * (k + 1) / n, tm = (t0 + t1) / 2;
-      M(at(t0), at(t1), .013, .013, 2, 0, .016, {fur: .7 + .25 * smooth(1.2, 2.2, tm)});
+      const t0 = front + (2.7 - front) * k / n, t1 = front + (2.7 - front) * (k + 1) / n;
+      M(at(t0), at(t1), k ? .0125 : .008, .0125, 2, 0, .012, {fix: 1, tg: 2, kx: .91});
     }
   }
   P([0, 1.5, .155], [0, 1.77, .15], .016, .02, 2, 0, .03, {fur: .75});                    // the breastbone
   M([.07, 1.79, .12], [.26, 1.8, .045], .032, .026, 2, 0, .05, {fur: .85});                            // stringy chest muscle, high and flat
   M([.025, 1.835, .11], [.33, 1.85, .0], .019, .017, 2, 0, .03, {fur: .7});             // collarbones
-  for (let i = 0; i < 4; i++) M([.266 - i * .006, 1.665 - i * .052, .0 + i * .012], [.24 - i * .008, 1.64 - i * .05, .085 + i * .008], .014, .01, 2, 0, .012, {fur: .7});   // fingers of muscle over the ribs' sides
   /* the hunched back: a hump of muscle behind the neck, shoulder blades and lats */
-  P([0, 1.79, -.13], [0, 1.96, -.06], .15, .11, 2, 0, .08, {fur: 1});
-  M([.04, 1.995, -.06], [.3, 1.84, -.05], .078, .046, 2, 0, .07, {fur: 1});                         // the trapezius, sloping down off the neck
-  M([.115, 1.8, -.205], [.185, 1.6, -.225], .06, .038, 2, 0, .05, {fur: .9, tg: 2});
+  P([0, 1.79, -.13], [0, 1.96, -.06], .14, .1, 2, 0, .08, {hair: .8});
+  M([.04, 1.985, -.05], [.34, 1.84, -.05], .062, .04, 2, 0, .06, {});                         // the trapezius, sloping down off the neck
+  M([.13, 1.82, -.2], [.21, 1.58, -.235], .045, .034, 2, 0, .035, {fix: 1, tg: 2}); M([.13, 1.83, -.2], [.3, 1.84, -.13], .022, .02, 2, 0, .03, {fix: 1, tg: 2});   // the shoulder blades stand off its back
   M([.2, 1.72, -.1], [.17, 1.42, -.085], .085, .05, 2, 0, .07, {fur: .85});
   /* the spine's knobs, along the back's own surface */
   const back = (y, x = 0) => { let z = -.6; for (let it = 0; it < 40; it++) { const d = sdAll(p, x, y, z); if (d < .001) break; z += d * .9 } return z };
   for (let i = 0; i < 15; i++) {
     const y = 1.1 + i * .058, z = back(y), b = y < 1.2 ? 0 : y < 1.45 ? 1 : y < 1.9 ? 2 : 3, r = .02 + .007 * smooth(1.3, 1.7, y);
-    P([0, y, z + .012], [0, y + .015, z - .016], r, r * .55, b, 0, .018, {fur: .55, tg: 2});
+    P([0, y, z + .01], [0, y + .015, z - .02], r, r * .55, b, 0, .015, {fix: 1.1, hair: y > 1.3 ? .72 : 0, tg: 2});
   }
   /* old wounds: three parallel gashes raked across the left shoulder and back, one across the right ribs */
   for (let i = 0; i < 3; i++) {
     const a = [.11 + i * .04, 1.93 - i * .025, -.1 - i * .03], b = [.31 + i * .035, 1.74 - i * .035, -.15 - i * .02];
     a[2] = back(a[1], a[0]) + .012; b[2] = back(b[1], b[0]) + .012;
-    P(a, b, .009, .007, 2, 0, .01, {sub: 1, tg: 4});
+    P(a, b, .009, .007, 2, 0, .01, {sub: 1});
   }
-  P([-.2, 1.64, .14], [-.27, 1.5, .06], .009, .007, 2, 0, .01, {sub: 1, tg: 4});
+  P([-.2, 1.64, .14], [-.27, 1.5, .06], .009, .007, 2, 0, .01, {sub: 1});
 
   /* ---- neck ---- */
-  P([0, 1.86, -.04], [0, 2.0, .1], .092, .072, 3, 0, .06, {fur: 1});
+  P([0, 1.86, -.04], [0, 2.0, .1], .078, .062, 3, 0, .05, {hair: .7});
   M([.034, 1.835, .1], [.05, 1.99, .135], .02, .016, 3, 0, .03, {fur: .75, tg: 1});                 // cords down the throat
   P([0, 1.9, .118], [0, 1.94, .136], .022, .022, 3, 0, .03, {fur: .4, tg: 2});
 
@@ -120,36 +142,35 @@ function monsterBody() {
     M(d, c1, .013, .008, 13, 11, .006, {tg: 6}); M(c1, c2, .008, .0015, 13, 11, .004, {tg: 6});
   }
   /* a gash across the right thigh */
-  P([-.13, .93, .17], [-.26, .79, .16], .014, .011, 14, 0, .014, {sub: 1, tg: 4});
+  P([-.13, .93, .17], [-.26, .79, .16], .014, .011, 14, 0, .014, {sub: 1});
 
-  return p;
+  return paleFit(p);
 }
 
 /* the head, sculpted around the head joint (H: offsets from MJ.hea); the lower jaw is bone 17 */
 function monsterHead() {
   const {p, P, M} = monParts(), h0 = MJ.hea, H = (x, y, z) => [x + h0[0], y + h0[1], z + h0[2]], hb = 4, jw = 17, rnd = rng32(77);
   /* the neck stub the head grows from, under the body's own neck */
-  P(H(0, -.14, -.17), H(0, -.02, -.04), .09, .075, 3, 0, .05, {fur: 1});
+  P(H(0, -.14, -.17), H(0, -.02, -.04), .07, .062, 3, 0, .05, {hair: .7});
   /* a long low skull, the back of it heavy */
-  P(H(0, .095, -.06), H(0, .085, .04), .084, .074, hb, 0, .06, {s: [.9, .9, 1], fur: .95});
-  P(H(0, .062, -.105), H(0, .03, -.115), .058, .05, hb, 0, .05, {fur: 1});
-  P(H(0, .17, -.08), H(0, .165, .04), .012, .009, hb, 0, .03, {fur: .6, tg: 2});                    // a ridge down the crown
+  P(H(0, .112, -.1), H(0, .096, .04), .086, .068, hb, 0, .06, {s: [.86, 1, 1], hair: .62});   // (drawn out behind: too long for a person's, bald but for a few hairs)
+  P(H(0, .075, -.14), H(0, .035, -.115), .056, .046, hb, 0, .05, {hair: .9});
+  P(H(0, .19, -.09), H(0, .164, .055), .01, .007, hb, 0, .03, {tg: 2});                    // a ridge down the crown
   /* heavy brows hanging over deep sockets, the eyes far back in them */
-  M(H(.02, .086, .126), H(.074, .078, .096), .025, .02, hb, 0, .03, {fur: .42});   // (a short bristle over the brows: bare, its creases read as bark)
+  M(H(.016, .082, .112), H(.066, .076, .086), .0165, .014, hb, 0, .045, {tg: 2});
   P(H(0, .072, .116), H(0, .06, .148), .018, .016, hb, 0, .02, {fur: .05});
-  P(H(0, .1, .12), H(0, .086, .136), .008, .006, hb, 0, .012, {sub: 1});   // a furrow down between the brows
-  M(H(.05, .047, .135), H(.05, .05, .098), .027, .022, hb, 0, .014, {sub: 1});
-  M(H(.05, .05, .09), H(.05, .05, .09), .0185, .0185, hb, MON_EYE, .001);
+  M(H(.05, .046, .138), H(.05, .05, .098), .0285, .024, hb, 0, .012, {sub: 1});
+  M(H(.05, .049, .087), H(.05, .049, .087), .0165, .0165, hb, MON_EYE, .001);
   /* hard cheekbones running back to the ears, hollow cheeks under them */
-  M(H(.056, .024, .104), H(.08, .034, .03), .015, .012, hb, 0, .03, {s: [1, .8, 1], fur: .45});   // (a fat bare bar back to the ear read as a sausage)
-  M(H(.064, -.008, .085), H(.07, -.004, .03), .017, .015, hb, 0, .02, {sub: 1});
+  M(H(.054, .022, .1), H(.078, .032, .02), .0115, .0085, hb, 0, .05, {s: [1, .8, 1], tg: 2});   // (a fat bare bar back to the ear read as a sausage)
+  M(H(.066, -.006, .09), H(.074, -.002, .025), .021, .018, hb, 0, .02, {sub: 1});
   M(H(.09, .068, .045), H(.09, .068, .045), .012, .012, hb, 0, .03, {sub: 1});                       // sunken temples
   /* a narrow muzzle: hide drawn tight over bone. The nose has rotted away: where it was, a raw dark hole into
      the skull, as on a bare skull */
   P(H(0, .028, .1), H(0, .01, .262), .047, .016, hb, 0, .04, {s: [.86, .82, 1], fur: .02});
   P(H(0, .064, .128), H(0, .05, .17), .014, .012, hb, 0, .016, {fur: 0, tg: 2});
   M(H(.016, .046, .175), H(.012, .022, .25), .008, .006, hb, 0, .012, {fur: 0, tg: 2});      // the bone either side of the hole
-  M(H(.009, .046, .196), H(.007, .03, .232), .0055, .0068, hb, 0, .006, {sub: 1, tg: 3});            // two ragged slits
+  M(H(.009, .046, .196), H(.007, .03, .232), .0055, .0068, hb, 0, .006, {sub: 1});            // two ragged slits
   /* the lips have shrunk back off the gums: a ridge of dark wet gum along the whole muzzle */
   M(H(.033, -.004, .1), H(.016, -.002, .262), .011, .0085, hb, MON_GUM, .01);
   P(H(0, -.003, .085), H(0, -.006, .24), .029, .017, hb, MON_GUM, .01);                                  // the palate
@@ -178,23 +199,29 @@ function monsterHead() {
   M(H(.03, -.034, .12), H(.012, -.039, .232), .0115, .0095, jw, MON_GUM, .01);
   P(H(0, -.046, .05), H(0, -.042, .19), .021, .013, jw, MON_GUM, .02);
   /* skin under the jaw down into the throat (the neck's bone, so it stretches as the jaw drops) */
-  P(H(0, -.05, -.03), H(0, -.064, .09), .045, .026, 3, 0, .03, {fur: .7});
+  P(H(0, -.05, -.03), H(0, -.062, .09), .036, .022, 3, 0, .03, {});
   /* jaw muscles, and strings of flesh across the back of the gape that stretch as it opens */
-  M(H(.068, .012, .02), H(.064, -.012, .035), .024, .02, hb, 0, .02, {fur: .8});
-  M(H(.064, -.012, .035), H(.058, -.035, .04), .02, .018, jw, 0, .02, {fur: .8});
+  M(H(.066, .012, .02), H(.062, -.012, .035), .017, .015, hb, 0, .02, {tg: 1});
+  M(H(.062, -.012, .035), H(.057, -.035, .04), .015, .014, jw, 0, .02, {tg: 1});
   for (let i = 0; i < 3; i++) {
     const z = .085 + i * .022, x = .046 - i * .004;
     M(H(x, -.001, z), H(x + .001, -.019, z + .002), .0042, .0038, hb, MON_GUM, .003);
     M(H(x + .001, -.019, z + .002), H(x, -.036, z + .004), .0038, .0042, jw, MON_GUM, .003);
   }
-  /* long ragged ears laid back along the skull, torn at the edges */
-  M(H(.072, .105, -.02), H(.15, .175, -.13), .028, .006, hb, 0, .02, {s: [.38, 1, 1], fur: .3});
-  M(H(.078, .1, -.03), H(.086, .11, -.05), .022, .016, hb, 0, .02, {fur: .5});
-  M(H(.118, .158, -.075), H(.118, .158, -.075), .011, .011, hb, 0, .006, {sub: 1, tg: 4});
-  M(H(.135, .14, -.1), H(.135, .14, -.1), .008, .008, hb, 0, .005, {sub: 1});
-  P(H(-.14, .175, -.105), H(-.14, .175, -.105), .016, .016, hb, 0, .006, {sub: 1, tg: 4});     // a bite out of the right ear
+  /* wide thin ears that stand out from the skull and turn to every sound: a sail of skin on a stiff front edge, hollow
+     toward you; the edges are nicked, and there is a bite out of the right one. (sail: s squeezes a part about its first
+     end, its other end too, so that end is laid out further) */
+  const sail = (a, b, ra, rb, k, o) => { const s = [1, 1, .3]; M(H(...a), H(b[0], b[1], a[2] + (b[2] - a[2]) / s[2]), ra, rb, hb, 0, k, {s, ...o}) };
+  M(H(.066, .085, -.03), H(.092, .12, -.045), .022, .022, hb, 0, .022, {});
+  sail([.088, .118, -.045], [.128, .185, -.066], .036, .043, .016);
+  sail([.128, .185, -.066], [.192, .29, -.092], .042, .005, .012);
+  M(H(.072, .115, -.03), H(.112, .215, -.056), .0085, .007, hb, 0, .012, {tg: 2}); M(H(.112, .215, -.056), H(.194, .297, -.09), .007, .0045, hb, 0, .01, {tg: 2});
+  M(H(.104, .14, -.022), H(.138, .21, -.05), .02, .017, hb, 0, .012, {sub: 1});
+  M(H(.178, .2, -.07), H(.178, .2, -.07), .009, .009, hb, 0, .004, {sub: 1}); M(H(.152, .15, -.06), H(.152, .15, -.06), .007, .007, hb, 0, .004, {sub: 1});
+  P(H(-.186, .243, -.08), H(-.186, .243, -.08), .014, .014, hb, 0, .004, {sub: 1});
   /* an old scar down the left side of the muzzle into the gum */
-  P(H(.04, .07, .17), H(.035, .005, .215), .006, .005, hb, 0, .006, {sub: 1, tg: 5});
+  P(H(.04, .07, .17), H(.035, .005, .215), .006, .005, hb, 0, .006, {sub: 1});
+  for (const q of p) q.fur = q.hair || 0;
   /* the face pulled in shorter than it was laid out (MON_ZC), then the whole head a size up round its joint
      (the shader's face positions use the same MON_HS) */
   const sc = v => { let z = v[2] - h0[2]; if (z > .1) z = .1 + (z - .1) * MON_ZC; return [h0[0] + (v[0] - h0[0]) * MON_HS, h0[1] + (v[1] - h0[1]) * MON_HS, h0[2] + z * MON_HS] };
@@ -222,17 +249,9 @@ async function monsterBuild() {
   const LB = monLumpBody, LH = monLumpHead;
   MS.mon = monMesh(bodyS, Q.res * 1.5, .1, false, LB); MS.monH = monMesh(headS, Q === QUAL.high ? .0085 : .0105, .1, false, LH);
   if (Q !== QUAL.low) {
-    $('lt').textContent = 'Waking the thing in the woods'; await new Promise(r => setTimeout(r, 0));
+    await new Promise(r => setTimeout(r, 0));
     MS.monD = monMesh(bodyS, Q.res * (Q === QUAL.high ? .95 : 1.1), .1, false, LB); MS.monHD = monMesh(headS, Q === QUAL.high ? .0062 : .0075, .1, false, LH);
   } else MS.monD = MS.monHD = null;
-  /* the coat's shells are drawn many times over: a coarser mesh of the furred surface alone */
-  const furOnly = m => {
-    const keep = []; for (let i = 0; i < m.idx.length; i += 3) { const a = m.idx[i], b = m.idx[i + 1], c = m.idx[i + 2]; if (max(m.fur[a], m.fur[b], m.fur[c]) > .3) keep.push(a, b, c) }
-    const idx = m.nv > 65535 ? new Uint32Array(keep) : new Uint16Array(keep);
-    return {va: monVAO(m.bytes, idx), n: idx.length, t: m.t};
-  };
-  MS.monS = furOnly(monMesh(bodyS, Q === QUAL.high ? .03 : Q === QUAL.med ? .034 : .042, .1, true, LB));
-  MS.monSH = furOnly(monMesh(headS, Q === QUAL.high ? .015 : Q === QUAL.med ? .018 : .022, .1, true, LH));
   /* keratin: one small grid per bone (the mouth, each hand, each foot, the spurs), merged into one mesh */
   const groups = new Map();
   for (const q of [...body, ...head].filter(K)) { const g = q.mat == MON_EYE ? 'eye' : q.bone == 17 ? 4 : q.bone; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(q) }
@@ -344,7 +363,7 @@ function monMesh(pr, res, pad = .1, noVAO = false, lump = null) {
     /* fur: a soft blend over the parts near the surface here */
     let fw = 0, fs = 0;
     for (let k = 0; k < ds.length; k += 2) { const q = ds[k + 1]; if (q.mat != 0) continue; const e = exp(-(ds[k] - best) / .02); fw += e; fs += e * (q.fur ?? 1) }
-    fur[i] = mat == 0 && fw > 0 && tg != 4 && tg != 5 ? fs / fw : 0;   // (the coat is torn away round wounds and scars)
+    fur[i] = mat == 0 && fw > 0 ? fs / fw : 0;
     const N = grad(x, y, z);
     /* occlusion: how open the space is a little way out from the surface */
     const o1 = G(x + N[0] * .03, y + N[1] * .03, z + N[2] * .03) / .03, o2 = G(x + N[0] * .07, y + N[1] * .07, z + N[2] * .07) / .07;

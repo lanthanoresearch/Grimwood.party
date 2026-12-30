@@ -101,5 +101,3 @@ function drawBeast(e, P, K, main, d) {
     }
   } finally { gl.useProgram(P.p) }
 }
-/* the thin one (19s-monster-sculpt) waits for the second monster: built and drawn only for the look tests (window.__THIN) */
-const thinMon = () => !!window.__THIN;
