@@ -1,6 +1,7 @@
 // Sound measured without a speaker and without waiting: the game's own sound code (60-audio, 96e, 96d) built on an
 // OfflineAudioContext in a page of the built game, so half a minute of a night renders in seconds and comes out the same
 // every time. Voices go through the real vPeer and vTick; only the network in between is left out.
+// By default the real recordings are in it, as they are a few seconds after a page has opened; {rec: false}: only the lab's.
 //   const S = await soundPage(dir); await S.run({dur, scene, voices: [...]}) -> loudness of the game and of the voices
 // scripts/test-voice-loud.mjs and scripts/test-sound-sliders.mjs use it.
 import {createRequire} from 'node:module'; import {dirname, join, resolve} from 'node:path'; import {fileURLToPath} from 'node:url';
@@ -70,7 +71,7 @@ const RIG = `(()=>{
     c.createMediaStreamSource=st=>{const b=c.createBuffer(1,st.x.length,SR);b.copyToChannel(st.x,0);const s=c.createBufferSource();s.buffer=b;s.start(c.currentTime,c.currentTime);return s};
     /* everything from the start */
     window.AudioContext=function(){return c};window.__seed&&window.__seed(o.seed||7);
-    Object.assign(AU,{ctx:null,L:{},rv:null,hw:null,vs:[],m:null,mb:0,st:0,wp:20,rf:0,tt:undefined,ear:null});if(typeof WAU!='undefined')Object.assign(WAU,{ready:-1,bus:null,voices:[]});if(typeof RSK!='undefined')RSK.au=null;
+    Object.assign(AU,{ctx:null,rv:null,vs:[],m:null,ear:null,hushed:0,irBusy:0});if(typeof AUA!='undefined'){Object.assign(AUA,{gustT:8,beds:[],bedT:0,roof:0,rimK:0,tt:undefined});Object.assign(AUM,{ten:0,sT:0,seen:0,st:-1e9,wph:20,mb:0,bed:1.5,deep:14,air:26,note:18,pair:0});Object.assign(AUB,{next:0,hnext:0,ex:0,fear:0,hurt:0,dz:0,ring:0,deadT:0})}else Object.assign(AU,{L:{},hw:null,mb:0,st:0,wp:20,rf:0,tt:undefined});if(typeof WAU!='undefined')Object.assign(WAU,{ready:-1,bus:null,voices:[]});if(typeof RSK!='undefined')RSK.au=null;
     G.setup=null;G.phase='menu';G.me=null;G.ents=[];
     if(o.set)(0,window.__E)(o.set);
     audioInit();
@@ -85,7 +86,7 @@ const RIG = `(()=>{
     let at=-1;const st=o.st||.1,n=Math.floor(dur/st),N0=n,Q=[...(o.snd||[])];let T=0,vt=0;const pump=i=>{
       T=c.currentTime;
       if(!o.quiet){G.phase='menu';G.me=null;G.ents=[];WXN.now.ph=T*.66;if(o.sc)WXN.force.ph=T*(.5+o.sc.w||.42);audioTick(st,{ear,fwd:[0,0,-1],time:T,torch:o.torch||0,dread:o.dread||0,live:o.live!==false,mons:null})}
-      else{AU.ear=ear;const l=c.listener;l.positionY.value=1.6;if(o.loops)loops()}
+      else{AU.ear=ear;const l=c.listener;l.positionY.value=1.6;}
       while(Q.length&&Q[0][0]<=T){const q=Q.shift();if(typeof q[1]=='string')sfx(q[1],q[2],q[3]??1,q[4]||{});else q[1]()}
       if(o.tick)(0,window.__E)('(T=>{'+o.tick+'})('+T+')');
       if((V.length||o.bus)&&T>=vt){vt=T+.049;G.setup={};G.phase='play';G.winner=null;G.me=me;G.ents=ents;V.forEach((v,k)=>{const d=v.at?v.at[Math.min(v.at.length-1,Math.floor(T/v.each))]:v.d,a=v.a??.4;ents[k+1].pos=[Math.sin(a)*d,0,-Math.cos(a)*d];if(o.volOf)0});for(const P of VC.peers.values())P.stalls=vLag.stalls;out=sv;vTick0();out=sg}
@@ -104,25 +105,28 @@ const RIG = `(()=>{
 
 /* the game's sound bank (soundLab, 60-audio), made here and kept until its code changes: in the page it takes a minute */
 function soundBank(html) {
-  const a = html.indexOf('function soundLab('), src = html.slice(a, html.indexOf('const AU=', a)), dir = join(tmpdir(), 'grimwood-sounds'), f = join(dir, createHash('sha256').update(src).digest('hex').slice(0, 20) + '.bin');
+  const a = html.indexOf('function soundLab('), old = html.indexOf('function labAll(') < 0, src = html.slice(a, html.indexOf(old ? 'const AU=' : 'const AU_CFG = [', a)),   // (old: a build from before the lab had parts)
+     dir = join(tmpdir(), 'grimwood-sounds'), f = join(dir, createHash('sha256').update(src).digest('hex').slice(0, 20) + '.bin');
   if (existsSync(f)) return readFileSync(f);
-  const head = [], data = []; for (const [n, make, i] of new Function(src + ';return soundLab()')().J) { const x = make(i); head.push([n, x.length]); data.push(Buffer.from(x.buffer, x.byteOffset, x.byteLength)) }
+  const head = [], data = []; const [L, hash] = new Function(src + (old ? ';return [soundLab()]' : ';return [labAll(labParts()),labHash]'))();
+  for (const [n, make, i, , sr = 32000] of L.J) { if (!old) { L.rate(sr); L.seed(hash(n) + i * 7919) } const x = old ? make(i) : L.trim(n, make(i)), ch = x.ch || [x]; head.push([n, ch[0].length, sr, ch.length, i]); for (const q of ch) data.push(Buffer.from(q.buffer, q.byteOffset, q.byteLength)) }
   const h = Buffer.from(JSON.stringify(head)), z = Buffer.alloc(4 + h.length + (4 - h.length % 4) % 4, 32); z.writeUInt32LE(z.length - 4, 0); h.copy(z, 4); const out = Buffer.concat([z, ...data]);
   mkdirSync(dir, {recursive: true}); writeFileSync(f + '.' + process.pid, out); renameSync(f + '.' + process.pid, f); return out;
 }
 /* a page with the built game's code in it, but not started: no world, no pictures (that takes a busy machine minutes) */
-export async function soundPage(dir = ROOT, {init = '', log = () => {}} = {}) {
+export async function soundPage(dir = ROOT, {init = '', log = () => {}, rec = true} = {}) {
   const {chromium} = createRequire(import.meta.url)('playwright'), html = readFileSync(join(resolve(dir), 'index.html'), 'utf8'), bank = soundBank(html); log('sound bank');
   const b = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']}), p = await b.newPage({viewport: {width: 320, height: 180}}), errs = [];
   p.setDefaultTimeout(400000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (process.env.DBG) console.log('[page]', m.text()) });
   await p.addInitScript(i => { window.__T = 1; try { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_age', JSON.stringify({v: 'a'})) } catch (e) {}
     let a = 7; window.__seed = n => { a = n >>> 0 }; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }; if (i) (0, eval)(i) }, init);
   const page = html.replace('window.__ready=boot()', 'window.__ready=0'); if (page == html) throw new Error('99-boot.js starts the game in another way now');
-  await p.route('**/*', r => { const u = new URL(r.request().url()); return u.protocol == 'blob:' ? r.continue() : u.pathname == '/' ? r.fulfill({body: page, contentType: 'text/html; charset=utf-8'}) : u.pathname == '/bank' ? r.fulfill({body: bank, contentType: 'application/octet-stream'}) : r.fulfill({status: 404, body: ''}) });
+  await p.route('**/*', r => { const u = new URL(r.request().url()); return u.protocol == 'blob:' ? r.continue() : u.pathname == '/' ? r.fulfill({body: page, contentType: 'text/html; charset=utf-8'}) : u.pathname.startsWith('/assets/audio/') ? r.fulfill({path: join(ROOT, u.pathname)}) : u.pathname == '/bank' ? r.fulfill({body: bank, contentType: 'application/octet-stream'}) : r.fulfill({status: 404, body: ''}) });
   await p.goto('http://localhost/', {waitUntil: 'domcontentloaded'}); await p.waitForFunction(() => window.__E, null, {polling: 200}); log('page');
   await p.evaluate(`for(const [n,f] of Object.entries({${[speech, kFilter, loudIn].map(f => f.name + ':' + f).join(',')},peakOf:${peakOf}}))window[n]=f;0`);
   const E = s => p.evaluate(s => window.__E(s), s);
-  await E(`(async()=>{const q=await(await fetch('/bank')).arrayBuffer(),n=new Uint32Array(q,0,1)[0];let at=4+n;for(const[k,l]of JSON.parse(new TextDecoder().decode(new Uint8Array(q,4,n)))){(AU.raw[k]=AU.raw[k]||[]).push(new Float32Array(q,at,l));at+=l*4}AU.done=1})()`);
+  await E(`(async()=>{const q=await(await fetch('/bank')).arrayBuffer(),n=new Uint32Array(q,0,1)[0];let at=4+n;for(const[k,l,sr,ch,i]of JSON.parse(new TextDecoder().decode(new Uint8Array(q,4,n)))){const C=[];for(let j=0;j<ch;j++){C.push(new Float32Array(q,at,l));at+=l*4}const x=ch>1?{ch:C}:C[0];x.sr=sr;(AU.raw[k]=AU.raw[k]||[])[i]=x}window.__noRec=1;AU.done=1})()`);
+  if (rec) await E(`(async()=>{if(typeof AU_REC!='undefined')for(const g in AU_REC)await auRecLoad(g)})()`);
   await E(`window.vTick0=0;${RIG}`); await p.waitForTimeout(1500); log('ready');
   /* (and should a rendering stop all the same: again, from the start) */
   const run = async o => { for (let k = 0; ; k++) { const r = await p.evaluate(o => window.__snd(o), o); if (!r.stuck) return r; console.log('      rendering stopped: ' + r.stuck); if (k == 3) throw new Error('it never finishes') } };

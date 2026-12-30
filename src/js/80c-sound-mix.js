@@ -38,12 +38,12 @@ function mixHear(k) {
   setTimeout(() => { try {   // (the context may still be starting)
     const c = AU.ctx; if (!c || c.state != 'running' || LIFE.muted) return;
     if (mixHear.s) try { mixHear.s.stop() } catch (e) {} mixHear.s = null;
-    /* a piece of one of the lab's sounds: [name, which, where to, how loud, seconds] */
-    const piece = (n, i, to, vol, len) => { const b = (AU.b[n] || [])[i]; if (!b) return; const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.4, len * .2)); g.gain.setValueAtTime(vol, t + len * .6); g.gain.linearRampToValueAtTime(0, t + len); s.connect(g); g.connect(to); s.start(t, b.duration > len + 2 ? 2 : 0); s.stop(t + len + .05); mixHear.s = s };
+    /* a piece of one of the game's sounds: [name, which, where to, how loud, seconds] */
+    const piece = (n, i, to, vol, len) => { const q = (AU.rec[n] || AU.b[n] || [])[i]; if (!q) return; const b = q.b || q, off = q.off || 0, D = q.dur || b.duration; vol *= q.k || 1; len = Math.min(len, D); const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.4, len * .2)); g.gain.setValueAtTime(vol, t + len * .6); g.gain.linearRampToValueAtTime(0, t + len); s.connect(g); g.connect(to); s.start(t, off + (D > len + 2 ? 2 : 0)); s.stop(t + len + .05); mixHear.s = s };
     if (k == 'all') sfx('knock', null, 1);
     else if (k == 'sfx') { sfx('step', null, 1, {s: 'earth'}); setTimeout(() => sfx('step', null, 1, {s: 'earth'}), 420) }
     else if (k == 'amb') { piece('L_wind', 0, AU.x.amb, .5, 2.2); sfx('owl', null, .8) }
-    else if (k == 'mus') piece('wph', 0, AU.x.mus, .2, 2.6);
+    else if (k == 'mus') piece(AU.rec.mu_bed ? 'mu_bed' : 'wph', 0, AU.x.mus, AU.rec.mu_bed ? .5 : .2, AU.rec.mu_bed ? 4 : 2.6);
     else if (k == 'voice' && vBus()) { VC.bus.gain.value = vVol(); piece('murm_f', 0, VC.bus, .5, 1.1) }
   } catch (e) {} }, AU.ctx && AU.ctx.state == 'running' ? 0 : 90);
 }

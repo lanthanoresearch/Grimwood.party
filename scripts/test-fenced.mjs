@@ -28,7 +28,7 @@ const CASES = [
   ['the water draw', `__o=waterPass;waterPass=()=>{throw Error('BOOM-water')}`, `waterPass=__o`],
   ['the people\'s draw', `__o=kitFor;kitFor=()=>{throw Error('BOOM-kit')}`, `kitFor=__o`],
   ['the heat sight', `__o=heatPass;heatPass=()=>{throw Error('BOOM-heat')}`, `heatPass=__o`],
-  ['the sound', `__o=loops;loops=()=>{throw Error('BOOM-sound')}`, `loops=__o`],
+  ['the sound', `__o=auListener;auListener=()=>{throw Error('BOOM-sound')}`, `auListener=__o`],
   ['the HUD', `__o=aimDot;aimDot=()=>{throw Error('BOOM-hud')}`, `aimDot=__o`],
 ];
 E(`window.__o=null;window.__vic=hunters().find(h=>h.ai).id;0`);

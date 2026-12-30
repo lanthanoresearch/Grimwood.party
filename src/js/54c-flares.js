@@ -303,21 +303,13 @@ function flareLights(cam, LC, parts, dt, props) {
       const low = tk - f.t < .5 ? .5 : 1; parts.push({p: [o[0] + f.w[0] * a + (g - .5) * .5 * a, o[1] + .35 * a, o[2] + f.w[1] * a + (v - .5) * .5 * a], s: (n < N1 ? .9 : .5) + .5 * a, t: 3, r: 1.25, a: g * 3, sd: v, c: [.05 + .8 * b, .05 + .78 * b, .054 + .73 * b, .62 * low * smooth(0, .15, a) * (1 - a / FLG.smoke) ** 1.4 * farClear(d, 1200, 200)]});
     }
   }
-  flareDrop(); flareSound(cam);
+  flareDrop();
 }
 /* the light of one in the sky throws real shadows: it takes over the one lamp that has them (85 draw, 30-render). i: which
    lamp it is, foc: the ground the shadows are worked out for */
 function flareShadow(near, foc) {
   const i = near.findIndex(l => l.sky && l.i === FLS.sky); if (i < 0) return null;
   const l = near[i], q = [foc[0], terrainH(foc[0], foc[2]) + 1, foc[2]], v = sub(q, l.p), n = len(v); return n < 20 ? null : {p: l.p, d: mul(v, 1 / n), i, q, n};
-}
-/* the hiss of one that burns near you */
-function flareSound(cam) {
-  if (T0 < (FLS.snd || 0) && T0 > (FLS.snd || 0) - 3) return; let b = null, bd = 34;
-  for (const it of G.items) if (it.k == 'flare' && it.lit) { const d = dist(it.p, cam); if (d < bd) { bd = d; b = it.p } }
-  for (const e of G.ents) if (e.fh && e.fh.lit && e.state != 'dead') { const d = dist(e.pos, cam); if (d < bd) { bd = d; b = e.flp || e.pos } }
-  for (const f of skyFlares()) if (f.S[f.S.length - 1][0] == 2 && flareLum(f, G.t) > .1) { const p = flareAt(f, G.t), d = dist(p, cam); if (d < bd) { bd = d; b = p } }
-  if (b) { FLS.snd = T0 + 1.15; sfx('fburn', b, .5) }
 }
 /* in its holster at the hip, and the flares stuck in the belt beside it (85 heldProps) */
 function flareBelt(e, P, props) {

@@ -412,16 +412,9 @@ const enIndoors = () => !!(EN.mode && OC.on && (enIn(CAMV.pos[0], CAMV.pos[2]) &
 function endMist(parts) {
   if (EN.cover || enIndoors()) return; const c = OC.aim; for (let i = 0; i < 12; i++) { const a = h3(i, 5, 3) * TAU, r = 5 + h3(i, 6, 1) * 16, x = round(c[0] / 9) * 9 + cos(a + T0 * .008) * r, z = round(c[2] / 9) * 9 + sin(a + T0 * .008) * r, d = hypot(x - CAMV.pos[0], z - CAMV.pos[2]); if (waterAt(x, z) == null && !enIn(x, z)) parts.push({p: [x, terrainH(x, z) + .35, z], s: 3.5 + h3(i, 2, 8) * 3, r: .22, a: 0, t: 3, c: [env.fogC[0] * 1.5 + .02, env.fogC[1] * 1.45 + .018, env.fogC[2] * 1.4 + .014, .075 * smooth(2.5, 7, d)], sd: h3(i, 9, 4)}) }
 }
-/* a few birds, made here once (a small whistled phrase each): the first light has them, the night has not (60-audio) */
-SND.bird = ['bird', .16, 6, .8];
+/* a few birds: the first light has them, the night has not */
 function endBirds(dt) {
-  const c = AU.ctx; if (!c || !AU.b || c.state != 'running') return;
-  if (!AU.b.bird) AU.b.bird = [];
-  if (AU.b.bird.length < 5) {
-    const i = AU.b.bird.length, r = rng(911 + i * 77), sr = c.sampleRate, n = 3 + floor(r() * 5), f0 = 2300 + r() * 1900, B = c.createBuffer(1, sr * 1.5 | 0, sr), d = B.getChannelData(0); let t = .02;
-    for (let k = 0; k < n && t < 1.3; k++) { const l = .05 + r() * .11, a = f0 * (.86 + r() * .34), b = a * (.8 + r() * .5), m = r() < .3 ? 28 : 0, s = t * sr | 0, N = l * sr | 0; let ph = 0; for (let j = 0; j < N && s + j < d.length; j++) { const u = j / N; ph += TAU * (lerp(a, b, u) + m * 9 * sin(TAU * m * j / sr)) / sr; d[s + j] = sin(PI * u) ** 1.4 * (sin(ph) + .12 * sin(2 * ph)) * .6 } t += l + .03 + r() * .09 }
-    AU.b.bird.push(B); return;
-  }
+  if (!auLive()) return;
   { const w = wxAt(), p = CAMV.pos; if (w.wet > .2 && w.r < .25 && random() < dt * 1.3 * w.wet * (1 - canopyAt(p[0], p[2]))) { const a = random() * TAU, r = 1.5 + random() * 7; sfx('drip', [p[0] + cos(a) * r, terrainH(p[0], p[2]) + 1, p[2] + sin(a) * r], .3 + .5 * random()) } }   // (the trees still drip after a wet night)
   EN.bird = (EN.bird ?? 1.5) - dt; if (EN.bird > 0) return; EN.bird = .7 + random() * 3.2;
   const p = CAMV.pos, a = random() * TAU, d = 14 + random() * 45; sfx('bird', [p[0] + cos(a) * d, terrainH(p[0], p[2]) + 7 + random() * 9, p[2] + sin(a) * d], .5 + random() * .5);
