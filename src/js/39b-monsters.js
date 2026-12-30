@@ -8,11 +8,12 @@
    life, run, walk, leap, climb, hit: against the first one's. hear: how many times as far a noise reaches it. */
 const MTYPES = [
   {k: 'b', n: 'The Beast', s: 'Sees heat', life: 1, run: 1, walk: 1, leap: 1, climb: 1, hit: 1, stag: 1, hear: 1},
-  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.1, walk: 1.2, leap: 1.15, climb: 1.3, hit: .85, stag: 1.35, hear: 1.5}
+  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.1, walk: 1.2, leap: 1.15, climb: 1.3, hit: .85, stag: 1.35, hear: 1.5},
+  {k: 's', n: 'The Skinwalker', s: 'Can look like a person', life: 850 / 700, run: 7.8 / 8.6, walk: 1, leap: 1, climb: 1, hit: 1.1, stag: .8, hear: 1, see: 1.6, heat: .15}
 ];
-const mtypeOf = m => m && (m.mtype === 1 || m.mt === 1) ? 1 : 0, mtOf = m => MTYPES[mtypeOf(m)];
-const rigFor = e => new Rig(e.mon ? isPale(e) ? 2 : true : false);
-const isPale = m => !!(m && m.mon && m.mtype === 1);
+const mtypeOf = m => { const k = m && (m.mtype ?? m.mt); return k === 1 || k === 2 ? k : 0 }, mtOf = m => MTYPES[mtypeOf(m)];
+const rigFor = e => isSkin(e) ? new SkinRig() : new Rig(e.mon ? isPale(e) ? 2 : true : false);
+const isPale = m => !!(m && m.mon && m.mtype === 1), isSkin = m => !!(m && m.mon && m.mtype === 2);
 /* the setup's choice for the night (SET.mk): b the Beast, p the Pale One, r either, each drawn by itself, o one of each
    (with two monsters or more). Anything else is the Beast, as before there was a choice. */
 const MK_KEYS = ['b', 'p', 'r', 'o'];

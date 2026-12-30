@@ -31,7 +31,7 @@ const MON_MELEE={none:1.5,tq:1.5,flash:4,torch:6,stick:5,rock:8,revolver:9,shotg
 const MON_THROW={tq:1,flash:2,stick:3,rock:6,torch:5,revolver:4,shotgun:6,bar:12,fork:26,axe:32,boulder:40};
 /* a gun fired into it: a revolver bullet, a shotgun blast up close (both the same whether you stand or are in its hands) */
 const MON_GUN={revolver:140,shotgun:260};
-function mkMonster(o){const L=round(monLife()*mtOf(o).life);return{mon:true,pos:[0,0,0],vel:[0,0,0],yaw:0,look:0,pitch:0,ground:true,state:'ok',st:0,anim:null,life:L,maxLife:L,en:100,tool:null,stag:0,slow:0,blood:0,pain:0,hitT:-99,pow:0,powCd:0,eye:0,skin:0,mtype:0,seed:random()*9,cd:0,rig:new Rig(o&&o.mtype===1?2:true),charge:0,...o}}
+function mkMonster(o){const L=round(monLife()*mtOf(o).life);return{mon:true,pos:[0,0,0],vel:[0,0,0],yaw:0,look:0,pitch:0,ground:true,state:'ok',st:0,anim:null,life:L,maxLife:L,en:100,tool:null,stag:0,slow:0,blood:0,pain:0,hitT:-99,pow:0,powCd:0,eye:0,skin:0,mtype:0,seed:random()*9,cd:0,rig:rigFor({mon:true,mtype:o&&o.mtype}),charge:0,...o}}
 const okL=(e,i)=>e.limb[i]&&!(e.brk&&e.brk[i])?1:0,arms=e=>okL(e,0)+okL(e,1),legs=e=>okL(e,2)+okL(e,3);
 const canStand=e=>legs(e)==2,canUse=e=>arms(e)>0&&legs(e)>0&&(e.state=='ok'||e.state=='crawl');
 function refreshHold(e){if(e.mon)return;const h=[null,null];const L=okL(e,0),R_=okL(e,1),T_=inHand(e)/* (54c-flares) */;if(T_){const i=R_?1:0;h[i]={r:'tool',k:T_.k,vr:T_.vr};if(TWO[T_.k]&&L&&R_&&!e.lt)h[0]={r:'off',k:e.tool.k}}if(e.lt){const i=h[0]||!L?1:0;if(!h[i])h[i]={r:'light',k:e.lt.k}}e.hold=h}

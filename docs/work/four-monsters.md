@@ -1,33 +1,39 @@
-# The four monsters (owner message 342; where older notes differ, this file wins)
+# The four monsters (owner messages 342-345; the newest words win, and this file wins over older notes)
 
-| | 1 The classic (the Beast) | 2 The Pale One | 3 The Skinwalker | 4 The flying one |
+| | The Beast | The Pale One | The Skinwalker | The Shrike |
 |---|---|---|---|---|
-| Ability (the sight button) | heat sight, red | sound sight: everything goes WHITE | becomes "a person" | flight |
-| What it sees with it | warm bodies | only what moves or makes noise | the same view as before, plus heartbeats | nothing new: plain night sight |
-| Without it | night sight | night sight | night sight | night sight |
-| Speed | 1 | 1; with its sight on about 1.12 | 1; as a person half | to be tuned |
-| Price | red eyes show | blind to what is still; its clicks are heard | cannot attack; close up it is plainly no person | to be tuned |
-| State | live | w336/mon2, being changed to this | being built | last |
+| Look | heavy, black hair, gorilla-like | white, skinny, starved | huge hulking beast that looks dead (NOT a deer, no antlers) | thin, long folded wings |
+| Ability | heat sight | sound sight | turns into a human-shaped thing | flies |
+| View with it on | red, warm bodies | ALL WHITE, only movement and sound | no change at all, no heartbeats | no change at all |
+| Plain view (people's own = 1) | about 1.25: standard, so the ability pays | about 1.25 | about 1.6: clearly better, it has nothing else | about 1.6 |
+| Life at normal toughness | 700 | 560 | 850 | 450 |
+| Blows | 1 | .85 | 1.1; as a human exactly a person's | .7; falling on somebody crushes them |
+| Run | 8.6 m/s (19 mph) | 8.9 (20); sight on 9.8 (22) | 7.8 (17.5); as a human half, 3.9 | 7.1 (16) on foot; 10.7 (24) flying |
+| Snap range | 5.2 m | 5.2; sight on 6.8 | 5.2; as a human a person's reach | 5.2 |
+| Heat it gives off | full | full | barely any (about .15), in both forms | full |
+| State | live | being changed to this | being built | after the Skinwalker |
+Every kind has its own speed and its own life; no two are the same (345). All numbers stay in MTYPES (39b-monsters.js) and are easy to change.
 
-## 2. The Pale One
-- With its sight on the WHOLE view is white, like fog or blank paper; sound and movement are drawn into it as echoes. Never the dark picture it
-  had. Easy on the eyes (soft, not a glaring screen; the calm setting softens it more; no flashing).
-- What does not move and makes no sound is not there: no heart glow, no body, not even in the wave of its own click. Trees, ground and houses show
-  in the echoes, so that it can find its way.
-- Same speed as the classic with its sight off (run, walk, leap, climb). With it on a little faster, leaps a little further, and
-  the range at which its strike and grab snap to somebody is a little longer (about 1.3 times).
+## Sight without the ability (345)
+"should be about what the humans see, but a bit better than normal, so they don't have any struggle." Nobody who plays a monster should fumble in the
+dark; but the Beast and the Pale One are better off using their ability. The Skinwalker and the Shrike see better in general because their view never changes.
 
-## 3. The Skinwalker
-- True form: a ghoul, a dead animal that walks: a rotten deer-like carcass gone wrong. Attacks, runs, climbs as a monster does. Plain night sight.
-- The sight button changes it to its person form and back: about a second and a half, seen and heard, no attack during it.
-- Person form: from afar a person in clothes, walking as a person does. The nearer you are, the more is wrong: proportions, neck, face, skin, hands, how it stands
-  and moves. It goes by distance, smoothly: past 35 m nothing gives it away, at 15 m something is off, at 6 m there is no doubt.
-- As a person: cannot strike, grab, smash or kill, half its speed, eyes do not glow, sees heartbeats of the living (not through house walls).
-- Nothing in the game gives it away from afar (no name, no monster mark, no word); nothing hides the truth close by either: no name tag appears.
-- AI people are fooled from afar and wake up to it as they come near; an AI Skinwalker uses the form to come close, then changes and attacks.
-- Message 343: "The ghoul shouldnt give off heat. And it shouldnt have a vision change either." So: NO heat at all in either form, to the classic's heat
-  sight, to people's heat goggles and to anything else that senses heat (exactly as cold as what is round it: not "hardly warmer"). Its own view
-  never changes: the same plain night sight in both forms and during the change, no tint, filter, blur or edge; the heartbeats are simply small beats in that same picture.
+## The Pale One
+- With its sight on the WHOLE view is white, like fog or blank paper; sound and movement are drawn into it as echoes. Easy on the eyes, no flashing.
+- What does not move and makes no sound is not there at all: no heart glow, no body, not even in the wave of its own click. Trees, ground and houses show in the echoes.
+- With it on it is a little faster, leaps a little further, and snaps to people from a little further off.
 
-## 4. The flying one
-Flight as in three-monsters.md part 3, but WITHOUT any sight of its own (no heartbeats, no outlines). Built last.
+## The Skinwalker
+- True form: "anything huge hulking beast that looks dead". Bigger than the Beast, slower, the most life. "the deadly original".
+- The ability button shifts it into a human shape and back: 2 to 3 seconds (2.5), seen and heard; it cannot attack during the shift.
+- As a human: from afar somebody in clothes; the nearer, the plainer that it is no person (35 m nothing, 15 m something is off, 6 m no doubt). Slower, far less dangerous,
+  but it CAN attack: it hits like a human does, not like a monster.
+- No change of view and no heartbeats, in either form. Barely any heat in either form.
+- Nothing in the game gives it away from afar (no name, no mark, no word), and nothing hides the truth close by.
+- AI people are fooled from afar and wake up to it as they come near; an AI Skinwalker uses the form to come close, then shifts.
+
+## The Shrike
+- Flies or walks as it likes, for as long as it likes: NO tiring, no cool-down, no rest. Full control: hovers, stops, turns on the spot (three-monsters.md part 3 for the feel),
+  never like a plane. No sight of its own: no outlines, no heartbeats.
+- The weakest, but it can crush people by falling out of the sky on them: the higher the fall, the worse; from high up it is death. A miss costs it a moment on the ground.
+- Its wings are heard; roofs and thick trees are safety.
