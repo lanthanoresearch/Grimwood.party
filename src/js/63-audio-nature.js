@@ -56,19 +56,8 @@ function labNature(L) {
     }
     return rms(o, .1);
   }, 1, 3, 24000);
-  /* a mosquito finding your ear */
-  job('mosquito', () => { const d = 2.6, o = buf(d); let ph = 0; for (let i = 0; i < o.length; i++) { const t = i / SR, f = 560 * (1 + .04 * Math.sin(t * 2.3) + .1 * (t / d - .5)); ph += f / SR; ph -= ph | 0; o[i] = ((ph * 2 - 1) - .4 * Math.sin(TAU * 2 * ph)) * Math.pow(Math.sin(Math.PI * t / d), 2) * (.8 + .2 * Math.sin(t * TAU * 7)) } return fade(norm(biq(biq(o, 'hp', 400, .7), 'lp', 5000, .7), .5), .05, .2) }, 1, 6, 16000);
 
   /* ---- frogs ---- */
-  /* spring peepers: a rising whistle, a dozen frogs out of step */
-  job('L_peepers', () => {
-    const d = 8, o = buf(d);
-    for (let c = 0; c < 14; c++) {
-      const f0 = rr(2650, 3000), a = c < 4 ? rr(.5, 1) : rr(.1, .35), per = rr(.6, 1.4), off = rnd() * d;
-      for (let t = off; t < off + d; t += per * rr(.92, 1.08)) { const q = rr(.09, .14); mixw(o, whistle(q, [[0, f0], [q, f0 * 1.14]], [[0, 0], [q * .3, 1], [q, 0]], .05, .02), t, a) }
-    }
-    return rms(biq(o, 'lp', 7000, .7), .1);
-  }, 1, 3, 16000);
 
   /* ---- water ---- */
 
@@ -124,19 +113,6 @@ function labNature(L) {
     [146.8, 155.6, 220, 233.1].forEach((f, v) => { let ph = rnd(); const p0 = rnd() * 6, r = rr(.06, .1), vr = rr(4.4, 5.1); const x = buf(d); for (let k = 0; k < x.length; k++) { const t = k / SR; ph += f * (1 + .004 * Math.sin(t * TAU * vr)) / SR; ph -= ph | 0; x[k] = ((ph * 2 - 1) + (rnd() * 2 - 1) * .15) * Math.pow(.5 + .5 * Math.sin(t * r * TAU + p0), 2) } biq(x, 'pk', 300, 1.5, 6); biq(x, 'pk', 720, 2, 4); biq(x, 'lp', 1800, .7); mix(o, x, 0, 1 / (1 + v * .3)) });
     return loopx(norm(o, .8), 3);
   }, 1, 4, 16000);
-  /* glass and bowed metal, very high and thin */
-  job('mu_high', () => {
-    const d = 19, o = buf(d);
-    [1174.7, 1244.5, 1760, 1864.7, 2489].forEach((f, v) => { const p0 = rnd() * 6, r = rr(.04, .09); for (let k = 0; k < o.length; k++) { const t = k / SR; o[k] += Math.sin(TAU * f * t + Math.sin(t * 2.1 + v)) * Math.pow(.5 + .5 * Math.sin(t * r * TAU + p0), 3) * .25 } });
-    const s = svf(noise(d), t => 2200 + 300 * Math.sin(t * TAU / 11), 30, 'bp'); for (let k = 0; k < s.length; k++) s[k] *= Math.pow(.5 + .5 * Math.sin(k / SR * TAU / 7.3), 4); mix(o, norm(s, 1), 0, .25);
-    return loopx(norm(o, .7), 3);
-  }, 1, 4, 16000);
-  /* the chase: a low drum like a big slow heart */
-  job('mu_pulse', () => {
-    const d = 8, o = buf(d), beat = d / 10;
-    for (let n = 0; n < 10; n++) { const h = buf(.6); thump(h, 0, 52, .45, 1, .25); thump(h, 0, 104, .12, .3); const z = biq(noise(.05), 'lp', 260, .7); envl(z, [[0, 1], [.05, 0]]); mix(h, z, 0, .4); mixw(o, h, n * beat, n % 2 ? .6 : 1); if (n % 2 == 0) mixw(o, h, n * beat + .22, .45) }
-    return norm(biq(o, 'lp', 900, .7), .85);
-  }, 1, 4, 8000);
   job('sting', i => { const d = 2.6, o = buf(d); for (let v = 0; v < 9; v++) { const f = [58, 61.5, 116, 123, 233, 247, 466, 494, 523][v] * (i ? 1.06 : 1); let ph = rnd(), lp = 0; for (let k = 0; k < d * SR; k++) { const t = k / SR, e = Math.pow(Math.min(1, t / .55), 3) * Math.exp(-Math.max(0, t - .6) * 1.8); ph += f * (1 + .004 * Math.sin(t * TAU * (5 + v * .3)) + .0015 * (rnd() - .5)) / SR; ph -= ph | 0; const s = (ph * 2 - 1) + (rnd() * 2 - 1) * .25; lp += (s - lp) * (.05 + .22 * e); o[k] += lp * e * .3 } } modes(o, .58, [[41, .35, 1.5], [67, .2, .8]], 1, .2); return fade(norm(drive(o, 1.6), .9), .02, .5) }, 2, 3, 16000);
   /* the first time you see it: everything at once, a hit in the chest, metal screaming */
   job('sting_big', () => {

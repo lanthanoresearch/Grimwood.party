@@ -23,9 +23,9 @@ for (const q of process.argv[2] ? [process.argv[2]] : ['low', 'high']) {
   const mb = await E(`(()=>{const S=new Set();for(const T of [AU.b,AU.rec])for(const k in T)for(const c of T[k]){const b=c.b||c;b.getChannelData&&S.add(b)}for(const k in AU.slots)AU.slots[k].cv&&S.add(AU.slots[k].cv.buffer);let n=0;for(const b of S)n+=b.length*b.numberOfChannels*4;return n/1e6})()`);
   need(mb < (low ? 80 : 115), `${q}: ${mb.toFixed(0)} MB of sound in memory`);
   await E(`__go(3);0`); await p.waitForTimeout(600); await E(`__go(3);0`);
-  need(await E(`[...AU.em.values()].some(e=>e.rec&&e.v.o.bus=='amb')`), `${q}: the wind is the recorded one`);
+  need(await E(`[...AU.em.values()].some(e=>e.rec&&e.v.o.bus=='bed')`), `${q}: the wind is the recorded one`);
   /* listening to a part: each slider at 0 silences its own and only its own */
-  const loud = async bus => { await E(`{const a=window.__an=AU.ctx.createAnalyser();a.fftSize=8192;AU.bus['${bus}'].duck.connect(a)}0`); let v = 0; for (let i = 0; i < 12; i++) { await p.waitForTimeout(80); v = Math.max(v, await E(`(()=>{const x=new Float32Array(8192);__an.getFloatTimeDomainData(x);let v=0;for(const y of x)v=Math.max(v,Math.abs(y));return v})()`)) } return v };
+  const loud = async bus => { await E(`{const a=window.__an=AU.ctx.createAnalyser();a.fftSize=8192;AU.bus['${bus}'].vol.connect(a)}0`); let v = 0; for (let i = 0; i < 12; i++) { await p.waitForTimeout(80); v = Math.max(v, await E(`(()=>{const x=new Float32Array(8192);__an.getFloatTimeDomainData(x);let v=0;for(const y of x)v=Math.max(v,Math.abs(y));return v})()`)) } return v };
   for (const [bus, key, snd] of [['sfx', 'volSfx', 'snap'], ['voice', 'volSfx', 'scream'], ['amb', 'volAmb', 'owl'], ['music', 'volMusic', 'sting']]) {
     /* (by the clock of the sound itself, which falls behind on a busy machine) */
     const play = v => E(`S.${key}=${v};auVols();window.__t0=AU.ctx.currentTime;0`).then(() => till('AU.ctx.currentTime>__t0+.6?1:0')).then(() => E(`sfx('${snd}',null,1,{id:3});0`)).then(() => loud(bus));

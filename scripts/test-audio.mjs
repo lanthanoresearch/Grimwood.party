@@ -24,7 +24,7 @@ const SCENES = {
   attack: {dur: 10, wx: {w: .3}, step: `m.pos=at(3);[[1,'leap'],[1.4,'growl'],[1.6,'latch'],[1.9,'scream',1],[2.6,'rip'],[3.2,'crunch'],[4,'hurt',1],[4.6,'stab'],[5,'mdown'],[6,'scream',1],[7,'fall']].forEach(([a,n,v],i)=>{if(t>a&&(st.i||0)<=i){st.i=i+1;sfx(n,v?me.pos:m.pos,1,{id:v?me.id:m.id,mine:v?1:0})}})`},
   guns: {dur: 9, wx: {w: .3}, step: `if(t>1&&!st.a){st.a=1;sfx('shot',me.pos,1,{mine:1})}if(t>3.5&&!st.b){st.b=1;sfx('shot',me.pos,1,{sg:1,mine:1})}if(t>6&&!st.c){st.c=1;sfx('shot',at(110),1,{})}`},
   /* at the rapids, and somebody goes in: splash, wading, swimming, under and up again */
-  water: {dur: 14, wx: {w: .3}, water: 1, step: `if(AUE.w.open>=0)[[3,'splash',.6],[4,'wade',.5],[4.7,'wade',.6],[6,'splash',1.6],[7.5,'swim',.6],[8.6,'swim',.6],[10,'plunge',1],[11,'bubbles',.7],[12.2,'gasp',.8]].forEach(([a,k,s],i)=>{if(t>a&&(st.i||0)<=i){st.i=i+1;WATER_EV.push({t:k,x:me.pos[0]+2,y:me.pos[1],z:me.pos[2]-3,s})}})`},
+  water: {dur: 14, wx: {w: .3}, water: 1, step: `if(typeof AUE=='undefined'||AUE.w.open>=0)[[3,'splash',.6],[4,'wade',.5],[4.7,'wade',.6],[6,'splash',1.6],[7.5,'swim',.6],[8.6,'swim',.6],[10,'plunge',1],[11,'bubbles',.7],[12.2,'gasp',.8]].forEach(([a,k,s],i)=>{if(t>a&&(st.i||0)<=i){st.i=i+1;WATER_EV.push({t:k,x:me.pos[0]+2,y:me.pos[1],z:me.pos[2]-3,s})}})`},
   everything: {dur: 9, wx: {w: .9, r: .8, wet: 1}, step: `m.pos=at(3);if((st.q=(st.q||0)+dt)>.12){st.q=0;const L=['roar','scream','shot','snap','growl','hurt','mstep','land','thunder'];sfx(L[(st.j=(st.j||0)+1)%L.length],at(2+st.j%5),1,{id:st.j,sg:1})}`},
 };
 /* in the page: everything a scene needs, on an engine of its own */

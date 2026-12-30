@@ -125,7 +125,7 @@ const auTalks = (id, s = .1) => { const T = AU.thr.get(id); return !!T && !T.dyi
 function auWeapon(p) {
   if (!p) return null; let b = null, bd = 4.5;
   for (const e of G.ents) { if (e.mon || !e.tool) continue; const d = dist2(e.pos, p); if (d < bd) { bd = d; b = e.tool.k } }
-  return b == 'axe' ? 'chop' : b == 'bar' || b == 'stick' ? 'club' : b == 'rock' ? 'rock_hit' : null;
+  return b == 'axe' ? 'chop' : b == 'bar' || b == 'stick' || b == 'bat' ? 'club' : b == 'rock' ? 'rock_hit' : null;
 }
 /* a footstep: what it lands on, how fast; clothes move with it. v: how loud in all, v0: how hard they step */
 const auHas = n => { const a = AU.rec[n] || AU.b[n]; return !!(a && a.length) };
@@ -148,7 +148,8 @@ function auMStep(D, p, v, v0, d, o) {
 }
 /* a gunshot: the crack where you are, the forest answering, the cliffs and the chasm answering late */
 function auShot(D, p, v, d, o) {
-  const mine = !!o.mine, far = d > 140, vol = D[1] * v, pos = mine || !p ? null : [p[0], p[1] + 1.2, p[2]];
+  /* (close by it is pressed against the ceiling, as loud as it can be without breaking) */
+  const mine = !!o.mine, far = d > 140, vol = D[1] * v * (1 + .5 * smooth(40, 4, d)), pos = mine || !p ? null : [p[0], p[1] + 1.2, p[2]];
   const s = auPlay(auPick(far ? 'shot_far' : o.sg ? 'shot_sg' : 'shot_rev'), { pos, vol, ref: D[2], roll: D[3], send: .6, pri: 5, raw: 1, rate: .96 + .08 * random() });
   if (!s) return null;
   auPush(.6 * min(1, 60 / max(20, d)), 1.4); auEchoes('shot_far', p, vol * .6, { ref: D[2] });
