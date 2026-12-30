@@ -103,6 +103,10 @@ void main(){if(uFm>0.&&skGone(vR)<0.)discard;float zf=lin(gl_FragCoord.z);if(zf>
 /* ---------- the person it goes about as: the people's shaders with these lines in them ----------
    uWr: how wrong it looks (skinWrong, 11g). uHid: how much of it is its own hide still or already, in the change.
    The head is made over from the rest pose, so whatever lies on it (hair, hats) is moved with it. */
+/* where along a finger (rest pose, they point this way) its joints are: too many */
+const SKIN_KNUCK = `
+#define SKNUCK(p) pow(.5+.5*cos(dot(vec3(abs(p.x),p.yz),vec3(.15,-.76,.63))*430.),3.)
+`;
 const SKIN_WARP = () => {
   const E = HUMEYE.L.c.split(',').map(Number), L = HUMLAND, n = v => v.toFixed(4);
   return `uniform float uWr;
@@ -116,10 +120,10 @@ vec3 skHead(vec3 p){float w=uWr*uWr*smoothstep(${n(L.chinY - .075)},${n(L.chinY 
  float dn=smoothstep(${n(E[1] - .02)},${n(L.chinY)},p.y);q.y-=.022*dn*w;q.x*=1.-.10*dn*w;q.z+=.006*dn*fr*w;/* a long jaw */
  float up=smoothstep(${n(E[1] + .02)},${n(L.top)},p.y);q.y+=.020*up*w;q.x*=1.-.045*up*w;return q;}`;
 };
-const skinCharVS = () => { const v = charVS(CHNB), a = 'void main(){', b = 'p-=n*cV.x*' + COV_T.toFixed(3) + ';'; if (!v.includes(b)) throw Error('skin vs'); return v.replace(a, SKIN_WARP() + a).replace(b, b + 'if(uWr>0.)p=skHead(p);') };
+const skinCharVS = () => { const v = charVS(CHNB), a = 'void main(){', b = 'p-=n*cV.x*' + COV_T.toFixed(3) + ';'; if (!v.includes(b)) throw Error('skin vs'); return v.replace(a, SKIN_KNUCK + SKIN_WARP() + a).replace(b, b + 'if(uWr>0.){p=skHead(p);if(cI.x>=18u&&cI.x<48u)p+=n*(uWr*uWr*(.0030*SKNUCK(p)-.0011));}/* a finger thin as its bone, with twice the joints */') };
 const skinCharFS = () => {
   const f = charFS(), a = 'void main(){', b = ' g-=N*dot(g,N);N=normalize(N+g*.6);', L = HUMLAND, E = HUMEYE.L.c.split(',').map(Number), n = v => v.toFixed(4); if (!f.includes(b)) throw Error('skin fs');
-  return f.replace(a, `uniform float uWr,uHid;${SKIN_HIDE}` + a).replace(b, `
+  return f.replace(a, `uniform float uWr,uHid;${SKIN_KNUCK}${SKIN_HIDE}` + a).replace(b, `
  if(!gore){bool ey=uKind==0&&M==1;float w2=smoothstep(.12,.55,uWr),w3=smoothstep(.45,1.,uWr),ax=abs(p.x);
   if(ey){/* no white, no colour: wet and black */float k=smoothstep(.25,.85,uWr);A=mix(A,vec3(.0035,.003,.003),k);R=mix(R,.10,k);sp=mix(sp,.55,k);if(uHid>.5){A=vec3(.002);sp=.1;}}
   else{
@@ -130,6 +134,7 @@ const skinCharFS = () => {
    if(!skin){/* clothes that have lain in the ground */float dt=smoothstep(.42,.66,fb(p*7.+9.));A=mix(A,mix(A*.42,vec3(.045,.034,.024),.55),w2*(.35+.6*dt));A*=1.-.25*w3;}
    if(hd>.003){float h;vec2 kf=vec2(smoothstep(.0050,.0016,px),smoothstep(.0012,.0004,px));vec3 q=p*1.35+7.,dn=skN(q,normalize(vNr),kf,max(px*1.35,.0010),h),B=skA(q,h,.95);
     float pal=smoothstep(${n(L.chinY - .06)},${n(L.chinY)},p.y);B=mix(B,B*1.35+vec3(.018,.016,.013),pal*.7*(1.-hw));A=mix(A,B,hd);g=mix(g,vT*0.+dn*1.5,hd*.9);R=mix(R,.80,hd);sp=mix(sp,.030,hd);tr*=1.-hd;skin=skin&&hd<.5;
+    if(uKind==0&&ax>.47&&p.y<1.10&&p.y>.9)A*=mix(1.,.45+.75*SKNUCK(p),w3*smoothstep(1.075,1.045,p.y));
     if(pal>.5&&w3>0.&&uKind==0){/* the skull shows: black round the eyes, dark under the cheekbones, lips split back from teeth */vec3 e=vec3(ax-${n(E[0])},p.y-${n(E[1])},p.z-${n(E[2])});float so=smoothstep(.026,.010,length(e.xy*vec2(.85,1.)))*step(0.,p.z-${n(L.zc)});A*=1.-.88*so*w3;ao*=1.-.5*so*w3;
      float ck=exp(-(P2((ax-.046)/.014)+P2((p.y-${n(L.mouthY + .022)})/.022)));A*=1.-.62*ck*w3;
      float my=p.y-${n(L.mouthY)}-.10*ax*ax*20.*.05,mk=smoothstep(.0085,.0050,abs(my))*smoothstep(.052,.044,ax)*step(.02,p.z-${n(L.zc)}),tw=fract(ax*118.+.5),up=step(0.,my),gp=smoothstep(.10,.24,min(tw,1.-tw))*smoothstep(.0011,.0022,abs(my+.0004)),tn=v3(vec3(floor(ax*118.+.5)*3.1,up*5.,p.x<0.?1.:9.));

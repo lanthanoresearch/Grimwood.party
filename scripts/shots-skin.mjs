@@ -74,6 +74,26 @@ const FS = [0, .1, .2, .3, .4, .5, .6, .7, .85, 1];
 await sheet('change', 5, chg(FS, 'studio'), 480, 480);
 await sheet('change-back', 5, [...FS].reverse().map((f, i) => [`(()=>{const F=${f};if(${i}==0)window.__h=__mv(__sk({fm:1,form:0}),50);const m=__h,a=m.fm,n=6;m.wrD=6;m.show=1;for(let k=1;k<=n;k++){m.fm=lerp(a,F,k/n);__mv(m,1,{},1/24)}return[[m],'studio',${ang(-2.3, 6.4, 1.9, 1.1, .36)}]})()`, 'fm ' + f]), 480, 480);
 await sheet('change-fine', 6, Array.from({length: 18}, (_, i) => +(.36 + i * .025).toFixed(3)).map((f, i) => [`(()=>{const F=${f};if(${i}==0)window.__h=__mv(__sk({fm:0,form:1}),50);const m=__h,a=m.fm,n=${i ? 2 : 20};m.wrD=6;m.show=1;for(let k=1;k<=n;k++){m.fm=lerp(a,F,k/n);__mv(m,1,{},1/32)}return[[m],'studio',${ang(.75, 5, 1.5, .95, .34)}]})()`, 'fm ' + f]), 400, 420);
+/* in the real wood at night: by moonlight, by a torch, up a tree, with somebody in its hands, through the heat goggles, as a person far and near, and how long a frame takes */
+if (!only.length || only.some(n => n.startsWith('wood'))) {
+  const shot = async (name, n = 2) => { if (!want(name) && !want('wood')) return; const d = await g.E(`(()=>{for(let i=0;i<${n - 1};i++)tick(1/30);tick(1/30);return canvas.toDataURL('image/jpeg',.92)})()`); save(name, d) };
+  await g.p.setViewportSize({width: 1200, height: 675});
+  await g.E(`(()=>{const m=window.__m=G.ents.find(e=>e.mon);for(const o of G.ents)o.ai=null;m.mtype=2;m.fm=0;m.form=0;m.dis={...__dis};m.rig=rigFor(m);m.life=m.lifeMax=850;let best=null,bs=1e9;for(let i=0;i<900;i++){const x=(i%30-15)*9,z=(floor(i/30)-15)*9;let c=0;treesNear(x,z,t=>{const d=hypot(t.x-x,t.z-z);if(d<4)c+=3;else if(d<20)c-=.3});const s=c+abs(terrainH(x,z+15)-terrainH(x,z))*2+(structAt(x,z)?50:0)+(terrainH(x,z)<1?20:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;
+   window.__put=(e,x,z,yaw)=>{setState(e,'ok');e.pos=[x,terrainH(x,z),z];e.vel=[0,0,0];e.yaw=e.look=yaw;e.anim=null;return e};__put(m,best[0],best[1],0);S.fp=0;hunters().forEach((h,i)=>{__put(h,best[0]+[4,-30,-34,30][i%4],best[1]+[9,-30,-24,-22][i%4],PI);h.lt=null});
+   window.__cam=(r,u,a,fov=.5,at=1.3,of)=>{const m=of||__m,F=[sin(m.yaw),0,cos(m.yaw)],R=[cos(m.yaw),0,-sin(m.yaw)],o=add(add(madd(m.pos,R,r),mul(F,a)),[0,u,0]),t=add(m.pos,[0,at,0]);o[1]=max(o[1],terrainH(o[0],o[2])+.4);CAMV.force=[o,norm(sub(t,o)),fov];return 0};
+   window.__go=(n,I)=>{const m=__m;for(let i=0;i<n;i++){T0+=1/30;G.rin=G.rin||{};m.own='x';G.rin[m.id]={...IDLE,...I(m)};logic(1/30)}};window.DAY=0;return 0})()`);
+  await g.logic(20); await g.E(`__cam(1.8,1.5,4.6)`); await shot('wood-moon', 3);
+  await g.E(`(()=>{const h=G.me;__put(h,__O[0]+1.5,__O[1]+5.2,PI+.25);h.lt={k:'torch',lit:1,fuel:300};IN.yaw=PI+.25;return 0})()`); await g.logic(8); await g.E(`__cam(2.6,1.7,5.4,.5,1.2)`); await shot('wood-torch', 3);
+  await g.E(`(()=>{const h=G.me;h.lt={k:'flash',lit:1,fuel:300};return 0})()`); await g.logic(6); await shot('wood-flash', 3);
+  await g.E(`(()=>{const h=G.me,o=hunters().find(x=>x!==h);h.lt=null;h.nvg={k:'thg'};__put(h,__O[0],__O[1]+8,PI);if(o)__put(o,__O[0]-2.2,__O[1],0);IN.yaw=PI;IN.pitch=0;S.fp=1;CAMV.force=null;return 0})()`); await g.logic(6); await shot('wood-heat', 3);
+  await g.E(`__m.fm=.5;__m.form=1;0`); await shot('wood-heat-half', 1); await g.E(`__m.fm=1;0`); await g.logic(6); await shot('wood-heat-person', 3);
+  await g.E(`G.me.nvg=null;window.DAY=0;(()=>{const h=G.me;h.lt={k:'torch',lit:1,fuel:300};__put(h,__O[0],__O[1]+3,PI);return 0})()`); await g.logic(6); await shot('wood-person-near', 3);
+  await g.E(`(()=>{const h=G.me;__put(h,__O[0],__O[1]+16,PI);return 0})()`); await g.logic(6); await shot('wood-person-far', 3);
+  await g.E(`__m.fm=0;__m.form=0;S.fp=0;G.me.lt=null;window.DAY=1;(()=>{const m=__m;m.vic=null;__put(G.me,__O[0]+6,__O[1]+9,PI);let t=null,b=1e9;treesNear(__O[0],__O[1],x=>{const d=hypot(x.x-__O[0],x.z-__O[1]);if(d<b&&d>1){b=d;t=x}},40);if(t)__put(m,t.x+1.3*sin(.5),t.z+1.3*cos(.5),.5+PI);return b})()`);
+  await g.E(`__go(14,m=>({use:1,yaw:.5+PI}));__go(40,m=>({fw:1,mz:-1,yaw:.5+PI,pitch:.6,use:0}));0`); console.log('up the tree', await g.E(`__m.state+' '+(__m.pos[1]-terrainH(__m.pos[0],__m.pos[2])).toFixed(1)`)); await g.E(`__cam(3.6,.6,-2.8,.55,1.2)`); await shot('wood-tree', 1);
+  await g.E(`(()=>{const m=__m,h=G.me;__put(m,__O[0],__O[1],0);__put(h,__O[0],__O[1]+1.4,PI);setState(m,'hold');setState(h,'held');m.vic=h.id;h.by=m.id;return 0})()`); await g.logic(24); await g.E(`__cam(3.2,1.6,3.4,.5,1.5)`); console.log('hold', await g.E(`__m.state+' '+G.me.state`)); await shot('wood-hold', 1);
+  await g.E(`(()=>{const m=__m;m.vic=null;__put(G.me,__O[0]+6,__O[1]+9,PI);__put(m,__O[0],__O[1],0);m.life=0;setState(m,'dead');m.deadDir=1;return 0})()`); await g.logic(100); await g.E(`__cam(2.6,2.6,3.2,.55,.4)`); await shot('wood-dead', 2);
+}
 console.log('oops', await g.E(`typeof OOPS=='object'?JSON.stringify(OOPS).slice(0,1500):''`), g.errs.slice(0, 5));
 }
 if (process.argv[1].endsWith('shots-skin.mjs')) { const g = await start(); await run(g, arg('only', '').split(',').filter(Boolean)); await g.close() }

@@ -114,7 +114,11 @@ class SkinRig extends Rig {
         const u = m3v(R6, [0, 0, 1]), v = m3v(Rh, [0, 0, 1]), pu = norm(madd(u, d, -dot(u, d))), pv = norm(madd(v, d, -dot(v, d))); let tw = atan2(dot(cross(pu, pv), d), dot(pu, pv)); const T_ = this.ftw || (this.ftw = [0, 0]); tw = T_[i] = T_[i] + wrapA(tw - T_[i]); if (abs(tw) > 3.6) tw = T_[i] -= (tw > 0 ? 1 : -1) * TAU;
         this.set(fb, m3m(turnM(d, tw * .5), R6), this.J['el' + n_], P['el' + n_]) }
       SKIN_FIN.forEach((F, j) => {
-        const w = 1 + .16 * sin(this.clk * 1.3 + j * 2.1 + i) * (on ? .3 : 1), R1 = m3m(m3m(Rh, _rx(-(j - 1.5) * this.fan[i])), _rz(-s * C[0] * w)); this.set(f0 + j * 2, R1, mx(F.a), skinAt(B, hb, mx(F.a)));
+        const w = 1 + .16 * sin(this.clk * 1.3 + j * 2.1 + i) * (on ? .3 : 1), Rf = m3m(Rh, _rx(-(j - 1.5) * this.fan[i])); let c = C[0] * w;
+        /* on the ground its claws lie on it, never in it */
+        if (this.flat[i] > .3) { const K = skinAt(B, hb, mx(F.a)), ab = [0, F.b[1] - F.a[1], F.b[2] - F.a[2]], bc = [(F.c[0] - F.b[0]) * s, F.c[1] - F.b[1], F.c[2] - F.b[2]], y = G(K[0], K[2], K[1] + .5) + .045; ab[0] = (F.b[0] - F.a[0]) * s;
+          for (let k = 0; k < 4; k++) { const R = m3m(Rf, _rz(-s * c)), t = K[1] + m3v(R, ab)[1] + m3v(m3m(R, _rz(-s * C[1] * w)), bc)[1]; if (t < y || H.s < 0) c = clamp(c + (t - y) / (.25 * F.l), -1.1, .8) } }
+        const R1 = m3m(Rf, _rz(-s * c)); this.set(f0 + j * 2, R1, mx(F.a), skinAt(B, hb, mx(F.a)));
         this.set(f0 + j * 2 + 1, m3m(R1, _rz(-s * C[1] * w)), mx(F.b), skinAt(B, f0 + j * 2, mx(F.b)));
       });
     }
