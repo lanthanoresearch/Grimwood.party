@@ -77,6 +77,10 @@ if (P('sense')) {
   /* its ears and head go to a sound, not to its own */
   const turn = J(`(()=>{const p=__p.pos;__p.earT=null;__p.earA=0;paleTurn({type:'snd',n:'thud',v:1,p:[p[0]+8,p[1],p[2]],id:__p.id});const own=__p.earT;paleTurn({type:'snd',n:'thud',v:1,p:[p[0]+8,p[1],p[2]]});return {own,a:__p.earA,t:__p.earT!=null,b:__b.earT??null}})()`);
   ok(turn.own == null && turn.t && Math.abs(turn.a - Math.PI / 2) < .01 && turn.b == null, 'its head goes to a sound, not to its own; the Beast stays as it was', turn);
+  /* the white never flashes: however fast somebody switches it, it swings less than three times a second; each body inks the ground at most every .7 s */
+  const fls = [2, 4, 6, 9].map(f => J(`(()=>{const __pf=${f},m={...__p,mtype:1,pow:0,state:'ok'},o=[];let u=0,was=0,n=0,k0=0;for(let i=0;i<300;i++){if(i%__pf==0)m.pow=m.pow?0:1;const k=echoEase(m,1/30);o.push(k)}for(let i=1,d=0,b=o[0];i<o.length;i++){const e=Math.sign(o[i]-o[i-1]);if(e&&e!=d){if(abs(o[i-1]-b)>.1)n++;b=o[i-1];d=e}}ECHO.k=0;return [n/10,max(...o.map((v,i)=>i?abs(v-o[i-1]):0))]})()`)), fl = [Math.max(...fls.map(f => f[0])), Math.max(...fls.map(f => f[1]))];
+  ok(fl[0] <= 2.6 && fl[1] < .11, 'the white comes and goes softly, whatever somebody does with the button (swings a second)', JSON.stringify(fls));
+  ok(E(`ECHO_W[0]<.9&&ECHO_W[1]<ECHO_W[0]-.1`), '  never the screen\'s own white, and dimmer with Less motion');
   /* clicks, only with the sight on */
   const clicks = on => E(`(()=>{let n=0;const f=emit;const o=G.ev.length;__p.pow=${on};__p.clk=0;for(let i=0;i<300;i++)paleClicks(__p,1/30);return G.ev.slice(o).filter(e=>e.n=='pclick').length})()`);
   const c1 = clicks(1), c0 = clicks(0); ok(c1 >= 1 && c1 <= 4 && c0 == 0, `it clicks every few seconds while it sees sound (${c1} in ten seconds, ${c0} without)`);

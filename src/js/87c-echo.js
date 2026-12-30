@@ -74,7 +74,9 @@ function echoAmbient(dt, me) {
 const echoOn = () => !!(G.me && isPale(G.me) && alive(G.me) && (G.me.pow > 0 || G.me.eye > .02) && G.phase != 'menu');
 /* how far the white has come up, 0 to 1. Slower than its eyes light (m.eye), so that it never hits the player's own */
 function echoEase(me, dt) {
-  const w = me && isPale(me) && alive(me) ? me.pow > 0 ? 1 : 0 : 0, d = clamp(dt, 0, .1);
+  let w = me && isPale(me) && alive(me) ? me.pow > 0 ? 1 : 0 : 0; const d = clamp(dt, 0, .1);
+  /* (switched to and fro in a hurry it turns round at most every .4 s: it must never flicker) */
+  if ((ECHO.wt = (ECHO.wt || 0) + d) < .4) w = ECHO.w1 || 0; else if (w != (ECHO.w1 || 0)) { ECHO.w1 = w; ECHO.wt = 0 }
   ECHO.k = w > ECHO.k ? min(w, ECHO.k + d / .8) : max(w, ECHO.k - d / .5); if (!me || !isPale(me)) ECHO.k = 0;
   echoPage(ECHO.k > .5 && G.phase == 'play');
   return ECHO.k * ECHO.k * (3 - 2 * ECHO.k);
