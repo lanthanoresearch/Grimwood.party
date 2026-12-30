@@ -105,6 +105,8 @@ function navNear(cur, list, x, y) {
     if (x && v && (navIn(q, C) || navIn(C, q))) { if ((q.x - C.x) * x > 0) Q.push({e, q, f: 0, side: 0}); continue }
     const tol = y ? min(C.h, q.h) * .4 : min(C.w, q.w) * .3, f = y ? (y > 0 ? q.t - C.b : C.t - q.b) : (x > 0 ? q.l - C.r : C.l - q.r);
     if (f < -tol) continue;
+    /* (scrolled out of a list that is not that way itself: up from Back at the top is not into the page under it) */
+    if (y && !v && navScr(e).some(p => { if (p.contains(cur)) return false; const r = p.getBoundingClientRect(); return y > 0 ? r.bottom <= C.b : r.top >= C.t })) continue;
     /* sideways: how far it is from being beside you (0: it is) */
     const o = min(q.b, C.b) - max(q.t, C.t);
     (v ? Q : Z).push({e, q, f: max(0, f), side: y || o > min(q.h, C.h) * .25 ? 0 : max(0, -o) + 1});

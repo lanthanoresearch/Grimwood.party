@@ -60,7 +60,7 @@ export const SCREENS = [
   ['lobby-set-adv', `${OPEN};$('bLobbySet').click();$('bSumAdv').click()`],
   ['lobby-loadout', `${OPEN};$('bLobLoad').click()`],
   ['lobby-loadout-all', `${OPEN};$('bLobLoad').click();lobLoDetail(ME.cur)`],
-  ['countdown', `${OPEN};cdShow(5,1)`],
+  ['countdown', `${OPEN};lobCamTick(.016);cdShow(5,1)`],
   ...['name', 'body', 'points', 'face', 'head', 'mask', 'top', 'hands', 'legs', 'feet', 'held', 'belt'].map(t => ['cust-' + t, `openCust('${t}')`]),
   ['cust-loadouts', `openCust('top');loPopOpen()`],
   ['cust-loadouts-edit', `openCust('top');loPopOpen();LO_POP.edit=ME.cur;loPopBuild()`],

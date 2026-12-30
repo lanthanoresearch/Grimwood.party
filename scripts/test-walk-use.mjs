@@ -43,7 +43,11 @@ const WALKER = dev => window.__E(`(async()=>{
     if(left.has(cur)){ left.delete(cur); const r=use(cur); if(r)bad.push(nm(cur)+': '+r); if(document.activeElement!==cur&&cur.isConnected)navFocus(cur,true) }
     if(!left.size)break; const n=next(document.activeElement,T.list);
     /* (from here, scrolled as it is, no way is seen: as a player would, all the way up, or down) */
-    if(!n){ if(++lost>4)break; for(let k=0,st=0;k<300&&st<3;k++){const a=document.activeElement,sy=pos();press(lost%2?'Up':'Down');moves++;await zz(1);const b=document.activeElement;if(left.has(b)&&T.list.includes(b)){left.delete(b);const r=use(b);if(r)bad.push(nm(b)+': '+r);if(b.isConnected&&document.activeElement!==b)navFocus(b,true)}st=b===a&&pos()==sy?st+1:0} continue }
+    if(!n){ if(++lost>2){
+      /* or from another one it has been on already, one real press away */
+      let hit=0; for(const m of T.list){ if(left.has(m)||hit)continue; navFocus(m,true); for(const d in D){const[x,y]=D[d];if(x&&(m.type=='range'||m._arrow||steps(m)))continue;NV.ax=NV.axEl=null;let t=navFind(m,T.list,x,y);if(t&&left.has(t=navInto(t,m,y))){press(d);moves++;if(document.activeElement===t){hit=1;break}navFocus(m,true)}} }
+      if(!hit)break; continue }
+      for(let k=0,st=0;k<300&&st<3;k++){const a=document.activeElement,sy=pos();press(lost%2?'Up':'Down');moves++;await zz(1);const b=document.activeElement;if(left.has(b)&&T.list.includes(b)){left.delete(b);const r=use(b);if(r)bad.push(nm(b)+': '+r);if(b.isConnected&&document.activeElement!==b)navFocus(b,true)}st=b===a&&pos()==sy?st+1:0} continue }
     const a=document.activeElement,sy=pos(); press(n[0]); moves++;
     if(document.activeElement===a){ const same=pos()==sy; n[1]._try=(n[1]._try||0)+1; still=same?still+1:0; if(still>8||n[1]._try>400){fail.add(n[1])} await zz(1) } else still=0 
   }

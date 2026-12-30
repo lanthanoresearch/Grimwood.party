@@ -13,7 +13,7 @@ Owner messages 148, 149, 160 and 338, 339 (verbatim in docs/OWNER_REQUESTS.md). 
 ## Moving through the menus (97b-nav)
 - One place for the controller and the keys. No screen is named: the top layer and what can be pressed in it are read from the page, and where a move goes from where things are on it. A pop-up inside a page is on top when it says `role=dialog aria-modal=true`.
 - Arrows, W A S D (not while writing), the D-pad and the left stick move. Enter, Space and A press; Esc, Backspace and B go back one step; Tab and Shift Tab go through everything on the screen; Page up and down, LT and RT turn a long page; the right stick scrolls.
-- Down goes to what the eye sees below, along a row to what is beside it; a column is kept. Something to read on the way is scrolled first.
+- Down goes to what the eye sees below, along a row to what is beside it; a column is kept. A list is gone through to its end before what stands round it, also what is scrolled out of sight; categories at the side are left with right and reached with left, never by going down past the end. Something to read on the way is scrolled first.
 - **Tabs and categories open as you come onto them** (`navOpens`), on every page; held down, only the one you stop on. Q and E, LB and RB change them from anywhere on the page; the second row of tabs has LT and RT. Enter or A on the open tab goes into its page.
 - Sliders and compact rows (< value >) change with left and right, held they go faster; up and down always leave them. A row of separate buttons is walked through and pressed: left through the settings must not change them on the way to the categories.
 - Held, a move repeats after a pause, slowly at first and then faster (`navPace`), the same for keys and controller.
@@ -22,7 +22,7 @@ Owner messages 148, 149, 160 and 338, 339 (verbatim in docs/OWNER_REQUESTS.md). 
 - Writing with a controller: 97c-osk. The buttons at the foot of the screen, with the symbols of the controller in use: 97d-nav-hints.
 
 ## Tests
-- `test-control-type`: the setting, Automatic, setting it back with each hand, the line in the night.
+- `test-control-type [auto,menus,night,feel]`: the setting, Automatic, setting it back with each hand, the line in the night, how moving feels, a night by keys alone.
 - `test-walk-use size=desk|side|up`: on every screen (scripts/lib-screens.mjs; add a new one there) every control is reached and used with keys alone and with a controller alone, and there is a way out. "skips" are moves that go past something right beside the control they left.
 - `test-any-input`: the map of the moves on every screen, and the whole way through the game with only keys and only a controller. `test-mouse-touch`: the same with only a mouse and only a finger.
 
