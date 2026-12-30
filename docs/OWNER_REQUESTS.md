@@ -905,6 +905,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > Make sure that you break down exactly what the 21 items are and give me an estimate on when everything will get done. And I pretty much want everything pretty good. Like, you don't have to take a huge amount of time into stuff that doesn't need it, but then make sure everything else is good quality.
 
+**350.**
+
+> I want you to do whatever you can. Make sure you prioritize the ones that should be prioritized, and notice that you will probably run out of usage 8 o'clock tomorrow in the evening. So prioritize like that, with that in mind.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
