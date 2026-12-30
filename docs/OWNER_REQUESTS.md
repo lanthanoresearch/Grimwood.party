@@ -899,6 +899,12 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > just kind of streamline how everything looks and goes and stuff. I like the feel and the way it is right now, but I want it polished and nice and modern and stuff. And I want the layout to be really good. Like, I want a huge ring of different people. And the more people join, people pose and stuff like that. Like, it should be cool and fun to play, a great party game for friends and stuff like that.
 
+**348.** just give me an update on how long everything's going to take and make sure it's good.
+
+**349.**
+
+> Make sure that you break down exactly what the 21 items are and give me an estimate on when everything will get done. And I pretty much want everything pretty good. Like, you don't have to take a huge amount of time into stuff that doesn't need it, but then make sure everything else is good quality.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
