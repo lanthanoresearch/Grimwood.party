@@ -142,7 +142,7 @@ function torchFpClear(eye, D, t, grip, side, low) {
 
 /* ---------- the flashlight ---------- */
 /* hand offsets in the chest frame, as TORCH_POSE; in your own view the raised one is a place in the picture (15f) */
-const FLASH_POSE = [[.29, -.41, .15], [.27, -.14, .36], [.27, .40, .15]], FLASH_FP = [[.98, .84, .36], [1.5, .84, .36]];
+const FLASH_POSE = [[.29, -.41, .15], [.27, -.14, .36], [.27, .43, .14]], FLASH_FP = [[.96, .82, .36], [1.5, .84, .36]];
 /* where the hand goes (11-rig, role 'light'): t in the rig's space, D the way it shines, hi 0..1 how far up beside the head.
    i the hand, at(v) from the chest frame to the rig's space, own() the place it is carried in your own view. While the hand has
    something else to do (the map, work, the ground, the water) it goes there from the side, as ever */
@@ -156,8 +156,9 @@ function flashHold(R, e, i, D, at, own, V, dt, m) {
   if (own) {
     /* your own: at the side in the corner of the picture, low at your hip (look down and it is there), high at its upper edge */
     t = own();
-    if (lo > 0) t = mix3(t, add(che, add(mul(lf, sg * pl[0]), add([0, pl[1], 0], mul(fw, pl[2] + .04)))), lo);
-    if (hi > 0) { const q = FLASH_FP[V.tall ? 1 : 0]; t = mix3(t, add(V.at(-sg * q[0], q[1] + .02 * sin(c * 1.9) + sw * .1, q[2]), [0, e.tired ? -.03 : 0, 0]), hi) }
+    if (lo > 0) { const q = smooth(.3, .85, -(e.pitch || 0)); t = mix3(t, add(che, add(mul(lf, sg * pl[0]), add([0, pl[1] + .14 * q, 0], mul(fw, pl[2] + .04 + .24 * q)))), lo) }
+    if (hi > 0) { const q = FLASH_FP[V.tall ? 1 : 0]; /* (on the move it is drawn in beside the head: the arm would pump across the picture) */
+      const u = mix3(V.at(-sg * q[0], q[1] + .02 * sin(c * 1.9), q[2]), add(che, add(mul(lf, sg * .40), add([0, .46, 0], mul(fw, .08 + .04 * sw)))), max(run, .5 * smooth(.3, 1.4, R.sp || 0))); t = mix3(t, madd(u, [0, 1, 0], e.tired ? -.03 : 0), hi) }
   } else t = at(mix3(mix3([sg * (.27 + .03 * fat + dr), -.14, .36], [sg * pl[0], pl[1], pl[2]], lo), [sg * ph[0], ph[1], ph[2]], hi));
   /* going up it goes round by the outside, not past your face */
   t = madd(t, lf, sg * .07 * sin(PI * hi));
