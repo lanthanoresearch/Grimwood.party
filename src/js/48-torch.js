@@ -148,7 +148,7 @@ const FLASH_POSE = [[.29, -.41, .15], [.27, -.14, .36], [.27, .43, .14]], FLASH_
    something else to do (the map, work, the ground, the water) it goes there from the side, as ever */
 function flashHold(R, e, i, D, at, own, V, dt, m) {
   const {sg, run, c, fw, lf, che} = m, fat = e.fat || 0, sw = R.flS = damp(R.flS || 0, m.sw, 12, dt);
-  const busy = e.state != 'ok' || e.prone || e.wsw || (R.mpK || 0) > .01 || !!(R.dA && R.dA[i] && !R.dA[i].keep);
+  const busy = e.state != 'ok' || e.prone || e.wsw || (R.mpK || 0) > .01 || !!(R.dA && R.dA[i]) || !!(R.DO && R.DO.w > .05);
   const L = lightLv(R, e, 'flash', dt, 0, busy), lo = smooth(0, 1, 1 - L), hi = smooth(0, 1, L - 1), dr = .02 * sin(c * 1.3);
   const pl = [FLASH_POSE[0][0] + .06 * fat + .4 * dr, FLASH_POSE[0][1] + .006 * sin(c * 1.7) + .05 * run, FLASH_POSE[0][2] + sw * (.05 + .10 * run) + .06 * run];
   const ph = [FLASH_POSE[2][0] + .4 * dr, FLASH_POSE[2][1] + .008 * sin(c * 2.1) - (e.tired ? .05 : 0) - .03 * run, FLASH_POSE[2][2] + sw * .02 + .04 * run];
