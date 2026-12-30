@@ -12,7 +12,7 @@ await g.E(`skinBuild();0`); await g.p.waitForFunction(() => window.__E('MS.skin=
 if (!only.length || only.includes('size')) { await g.E(`paleBuild();0`); await g.p.waitForFunction(() => window.__E('MS.pale==2'), null, {timeout: 400000, polling: 300}) }
 await g.E(`(()=>{
  const LT={
-  studio:{sun:[.4,.7,.6],sc:[0,0,0],am:[.15,.16,.185],ad:[.085,.085,.09],bg:'#3b3e44',L:[[[-3.2,4.4,4.4],20,[34,32,28]],[[3.6,3.4,3.4],20,[11,12,14]],[[2.6,4.4,-3.6],18,[13,15,19]]],ex:1.6},
+  studio:{sun:[.4,.7,.6],sc:[0,0,0],am:[.15,.16,.185],ad:[.085,.085,.09],bg:'#3b3e44',L:[[[-3.2,4.4,4.4],20,[30,28,25]],[[3.6,3.4,3.4],20,[9,10,12]],[[2.6,4.4,-3.6],18,[13,15,19]]],ex:.95},
   day:{sun:[.45,.75,.5],sc:[1.9,1.75,1.5],am:[.42,.47,.55],ad:[.16,.15,.12],bg:'#7d8791',L:[],ex:1.3},
   moon:{sun:[-.5,.75,.25],sc:[.115,.135,.17],am:[.020,.024,.034],ad:[.006,.007,.009],bg:'#0a0d12',L:[],ex:3.2},
   back:{sun:[-.35,.45,-.8],sc:[.16,.19,.24],am:[.014,.017,.024],ad:[.004,.005,.006],bg:'#10151c',L:[],ex:3.2},
@@ -20,7 +20,7 @@ await g.E(`(()=>{
  window.__LT=LT;window.__i=null;
  /* ents drawn from cam to at, half: tan of half the height of view */
  window.__pic=(ents,lt,cam,at,half,W,H)=>{const l=LT[lt],asp=W/H,VP=M4.mul(M4.persp(half*asp,half,.05,80),M4.look(cam,at,[0,1,0]));const LU=portLight(cam,VP,1,0);
-  const LP=new Float32Array(32),LC=new Float32Array(24),LD=new Float32Array(32).fill(-2);(l.rel?[[cam,l.rel,l.c]]:l.L).forEach(([p,r,c],i)=>{LP.set([...p,r],i*4);LC.set(c,i*3)});
+  const LP=new Float32Array(32),LC=new Float32Array(24),LD=new Float32Array(32).fill(-2);(l.rel?[[cam,l.rel,l.c]]:l.L).forEach(([p,r,c],i)=>{LP.set([p[0]+ents[0].pos[0],p[1],p[2]+ents[0].pos[2],r],i*4);LC.set(c,i*3)});
   Object.assign(LU,{uSunD:norm(l.sun),uSunC:l.sc,uSunS:1,uAmU:l.am,uAmD:l.ad,uNL:l.L.length,uLP:LP,uLC:LC,uLD:LD});
   const F=portTarget(W,H);gl.bindFramebuffer(gl.FRAMEBUFFER,F.ms||F.read);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   const hd=CAMV.hide;CAMV.hide=null;KITQ.now=1;try{drawChars(PR.ch,VP,null,LU,cam,ents)}finally{CAMV.hide=hd;KITQ.now=0}
@@ -64,7 +64,7 @@ await sheet('states', 4, [
   [`(()=>{const m=__mv(__sk(),50);m.stag=1;m.hitT=G.t;__mv(m,8);return[[m],'studio',${ang(.8, 7, 1.8, 1.1, .4)}]})()`, 'hit']], 520, 440);
 await sheet('size', 1, [`day`, 'back'].map(l => [`(()=>{const b=__mv(mkMonster({id:5}),50,{pos:[-3.1,0,0]}),p=__mv(mkMonster({id:6,mtype:1}),50,{pos:[3.0,0,0]}),s=__mv(__sk(),50),h=mkHunter0({id:9,ap:AP0,name:''});h.pos=[4.6,0,0];h.vel=[0,0,0];for(let i=0;i<30;i++)h.rig.update(h,1/30,()=>0);b.yaw=p.yaw=s.yaw=.6;for(const e of[b,p,s])__mv(e,30);return[[b,p,s,h],'${l}',[.6,1.7,11.5],[.6,1.3,0],.27]})()`, l]), 1500, 620);
 /* as a person: next to a real one, from further and further */
-const pers = (d, l = 'day', o = '') => `(()=>{const m=__sk({fm:1,form:1${o}});m.wrD=${d};__mv(m,60);const h=mkHunter0({id:9,ap:{...__dis,sk:2,hair:4},name:''});h.pos=[.95,0,0];h.vel=[0,0,0];for(let i=0;i<60;i++)h.rig.update(h,1/30,()=>0);h.show=1;m.show=1;return[[m,h],'${l}',[.45,1.6,${d}],[.45,.98,0],${(1.25 / d).toFixed(4)}]})()`;
+const pers = (d, l = 'day', o = '') => `(()=>{const m=__sk({fm:1,form:1${o}});m.wrD=${d};__mv(m,60);const h=mkHunter0({id:9,ap:{...__dis,sk:2,hair:4},name:''});h.pos=[.95,0,0];h.vel=[0,0,0];h.yaw=h.look=0;for(let i=0;i<60;i++)h.rig.update(h,1/30,()=>0);h.show=1;m.show=1;return[[m,h],'${l}',[.45,1.6,${d}],[.45,.98,0],${(1.25 / d).toFixed(4)}]})()`;
 await sheet('person', 6, [40, 25, 15, 8, 4, 2.4].map(d => [pers(d), d + ' m (real one on the right)']), 420, 760);
 await sheet('person-torch', 3, [8, 4, 2.4].map(d => [pers(d, 'torch'), d + ' m']), 620, 900);
 await sheet('person-face', 3, [[15, 'day', '15 m'], [8, 'day', '8 m'], [3, 'day', '3 m'], [3, 'torch', '3 m'], [3, 'moon', '3 m'], [3, 'torch', 'side']].map(([d, l, t]) => [`(()=>{const m=__sk({fm:1,form:1});m.wrD=${d};__mv(m,60);m.show=1;const h=m.rig.w.hea,a=${t == 'side' ? 1.1 : .25};return[[m],'${l}',add(h,[sin(a)*1.3,.05,cos(a)*1.3]),add(h,[0,-.02,0]),.24]})()`, t + ' ' + l]), 620, 620);
@@ -74,6 +74,33 @@ const FS = [0, .1, .2, .3, .4, .5, .6, .7, .85, 1];
 await sheet('change', 5, chg(FS, 'studio'), 480, 480);
 await sheet('change-back', 5, [...FS].reverse().map((f, i) => [`(()=>{const F=${f};if(${i}==0)window.__h=__mv(__sk({fm:1,form:0}),50);const m=__h,a=m.fm,n=6;m.wrD=6;m.show=1;for(let k=1;k<=n;k++){m.fm=lerp(a,F,k/n);__mv(m,1,{},1/24)}return[[m],'studio',${ang(-2.3, 6.4, 1.9, 1.1, .36)}]})()`, 'fm ' + f]), 480, 480);
 await sheet('change-fine', 6, Array.from({length: 18}, (_, i) => +(.36 + i * .025).toFixed(3)).map((f, i) => [`(()=>{const F=${f};if(${i}==0)window.__h=__mv(__sk({fm:0,form:1}),50);const m=__h,a=m.fm,n=${i ? 2 : 20};m.wrD=6;m.show=1;for(let k=1;k<=n;k++){m.fm=lerp(a,F,k/n);__mv(m,1,{},1/32)}return[[m],'studio',${ang(.75, 5, 1.5, .95, .34)}]})()`, 'fm ' + f]), 400, 420);
+/* in the real wood at night: by moonlight, by a torch, up a tree, with somebody in its hands, through the heat goggles, as a person far and near, and how long a frame takes */
+if (!only.length || only.some(n => n.startsWith('wood') || n == 'time')) {
+  const shot = async (name, n = 2) => { if (!want(name) && !want('wood')) return; const d = await g.E(`(()=>{for(let i=0;i<${n - 1};i++)tick(1/30);tick(1/30);return canvas.toDataURL('image/jpeg',.92)})()`); save(name, d) };
+  await g.p.setViewportSize({width: 1200, height: 675});
+  await g.E(`(()=>{const m=window.__m=G.ents.find(e=>e.mon);for(const o of G.ents)o.ai=null;m.mtype=2;m.fm=0;m.form=0;m.dis={...__dis};m.rig=rigFor(m);m.life=m.lifeMax=850;let best=null,bs=1e9;for(let i=0;i<900;i++){const x=(i%30-15)*9,z=(floor(i/30)-15)*9;let c=0;treesNear(x,z,t=>{const d=hypot(t.x-x,t.z-z);if(d<4)c+=3;else if(d<20)c-=.3});const s=c+abs(terrainH(x,z+15)-terrainH(x,z))*2+(structAt(x,z)?50:0)+(terrainH(x,z)<1?20:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;
+   window.__put=(e,x,z,yaw)=>{setState(e,'ok');e.pos=[x,terrainH(x,z),z];e.vel=[0,0,0];e.yaw=e.look=yaw;e.anim=null;return e};__put(m,best[0],best[1],0);S.fp=0;hunters().forEach((h,i)=>{__put(h,best[0]+[4,-30,-34,30][i%4],best[1]+[9,-30,-24,-22][i%4],PI);h.lt=null});
+   window.__cam=(r,u,a,fov=.5,at=1.3,of)=>{const m=of||__m,F=[sin(m.yaw),0,cos(m.yaw)],R=[cos(m.yaw),0,-sin(m.yaw)],o=add(add(madd(m.pos,R,r),mul(F,a)),[0,u,0]),t=add(m.pos,[0,at,0]);o[1]=max(o[1],terrainH(o[0],o[2])+.4);CAMV.force=[o,norm(sub(t,o)),fov];return 0};
+   window.__go=(n,I)=>{const m=__m;for(let i=0;i<n;i++){T0+=1/30;G.rin=G.rin||{};m.own='x';G.rin[m.id]={...IDLE,...I(m)};logic(1/30)}};window.DAY=0;return 0})()`);
+  if (want('time')) {/* how long a drawn frame takes with each of them filling the view (software drawing: only the comparison means anything) */
+    if (!await g.E(`MS.pale==2`)) { await g.E(`paleBuild();0`); await g.p.waitForFunction(() => window.__E('MS.pale==2'), null, {timeout: 400000, polling: 300}) }
+    const o = {}; await g.E(`__cam(1.5,1.5,4.2);window.__time=()=>{const px=new Uint8Array(4),t=[];for(let i=0;i<13;i++){const a=performance.now();tick(1/30);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);t.push(performance.now()-a)}t.sort((a,b)=>a-b);return +t[4].toFixed(0)};0`);
+    for (const r of [1, 2]) for (const [n, mt, fm] of [['nobody', -1, 0], ['Beast', 0, 0], ['Pale One', 1, 0], ['Skinwalker', 2, 0], ['half way', 2, .55], ['as a person', 2, 1]]) { await g.E(`(()=>{const m=__m;m.mtype=${Math.max(0, mt)};m.fm=${fm};m.form=${fm ? 1 : 0};m.rig=rigFor(m);__put(m,__O[0]${mt < 0 ? '+60' : ''},__O[1],0);return 0})()`); await g.logic(2); if (r == 1) await g.E(`__time()`); (o[n] = o[n] || []).push(await g.E(`__time()`)) }
+    console.log('ms a frame', JSON.stringify(o)); await g.E(`(()=>{const m=__m;m.mtype=2;m.fm=m.form=0;m.rig=rigFor(m);__put(m,__O[0],__O[1],0);return 0})()`);
+    if (only.length == 1) return;
+  }
+  await g.logic(20); await g.E(`__cam(1.8,1.5,4.6)`); await shot('wood-moon', 3);
+  await g.E(`(()=>{const h=G.me;__put(h,__O[0]+1.5,__O[1]+5.2,PI+.25);h.lt={k:'torch',lit:1,fuel:300};IN.yaw=PI+.25;return 0})()`); await g.logic(8); await g.E(`__cam(2.6,1.7,5.4,.5,1.2)`); await shot('wood-torch', 3);
+  await g.E(`(()=>{const h=G.me;h.lt={k:'flash',lit:1,fuel:300};return 0})()`); await g.logic(6); await shot('wood-flash', 3);
+  await g.E(`(()=>{const h=G.me,o=hunters().find(x=>x!==h);h.lt=null;h.nvg={k:'thg'};__put(h,__O[0],__O[1]+8,PI);if(o)__put(o,__O[0]-2.2,__O[1],0);IN.yaw=PI;IN.pitch=0;S.fp=1;CAMV.force=null;return 0})()`); await g.logic(6); await shot('wood-heat', 3);
+  await g.E(`__m.fm=.5;__m.form=1;0`); await shot('wood-heat-half', 1); await g.E(`__m.fm=1;0`); await g.logic(6); await shot('wood-heat-person', 3);
+  await g.E(`G.me.nvg=null;window.DAY=0;(()=>{const h=G.me;h.lt={k:'torch',lit:1,fuel:300};__put(h,__O[0],__O[1]+3,PI);return 0})()`); await g.logic(6); await shot('wood-person-near', 3);
+  await g.E(`(()=>{const h=G.me;__put(h,__O[0],__O[1]+16,PI);return 0})()`); await g.logic(6); await shot('wood-person-far', 3);
+  await g.E(`__m.fm=0;__m.form=0;S.fp=0;G.me.lt=null;window.DAY=1;(()=>{const m=__m;m.vic=null;__put(G.me,__O[0]+6,__O[1]+9,PI);let t=null,b=1e9;treesNear(__O[0],__O[1],x=>{const d=hypot(x.x-__O[0],x.z-__O[1]);if(d<b&&d>1){b=d;t=x}},40);if(t)__put(m,t.x+1.3*sin(.5),t.z+1.3*cos(.5),.5+PI);return b})()`);
+  await g.E(`__go(14,m=>({use:1,yaw:.5+PI}));__go(40,m=>({fw:1,mz:-1,yaw:.5+PI,pitch:.6,use:0}));0`); console.log('up the tree', await g.E(`__m.state+' '+(__m.pos[1]-terrainH(__m.pos[0],__m.pos[2])).toFixed(1)`)); await g.E(`__cam(3.6,.6,-2.8,.55,1.2)`); await shot('wood-tree', 1);
+  await g.E(`(()=>{const m=__m,h=G.me;__put(m,__O[0],__O[1],0);__put(h,__O[0],__O[1]+1.4,PI);setState(m,'hold');setState(h,'held');m.vic=h.id;h.by=m.id;return 0})()`); await g.logic(24); await g.E(`__cam(3.2,1.6,3.4,.5,1.5)`); console.log('hold', await g.E(`__m.state+' '+G.me.state`)); await shot('wood-hold', 1);
+  await g.E(`(()=>{const m=__m;m.vic=null;__put(G.me,__O[0]+6,__O[1]+9,PI);__put(m,__O[0],__O[1],0);m.life=0;setState(m,'dead');m.deadDir=1;return 0})()`); await g.logic(100); await g.E(`__cam(2.6,2.6,3.2,.55,.4)`); await shot('wood-dead', 2);
+}
 console.log('oops', await g.E(`typeof OOPS=='object'?JSON.stringify(OOPS).slice(0,1500):''`), g.errs.slice(0, 5));
 }
 if (process.argv[1].endsWith('shots-skin.mjs')) { const g = await start(); await run(g, arg('only', '').split(',').filter(Boolean)); await g.close() }
