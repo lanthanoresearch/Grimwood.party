@@ -12,9 +12,11 @@ Pose button), `11e-poses.js` (the poses themselves, in the game's own rig), `ui-
   same, and the first one keeps every face turned to you and lit, so it is the one. Then the ring was made smaller and the camera higher until
   people were as big as they can be and nobody was hidden.
 - `lobGroups` turns the whole ring by up to a third of a place so that nobody is behind anybody from the front (`lobFree` measures it).
-  Somebody low (sitting, kneeling) who would still be hidden stands, unless they chose to sit.
+  Three to five people have places of their own (`LOB_FEW`): evenly round, one would stand right behind the fire. Somebody low (sitting, kneeling) who would still be hidden stands, unless they chose to sit.
 - The camera fits the ring into the free part of the screen (`lobFit`), drifts a little when nobody touches it, and turns as before by
   dragging, by the right stick, and back with a double tap on the ground.
+- The menu's lamp post is not drawn and gives no light while the ring stands beside it (30-render, 85): the fire is the light of the place.
+- With the row of poses open the ring moves up over it, so it covers nobody.
 - Light: the fire (warm, the only one that throws shadows), a soft one from where you look so that faces can be read, a cold one from behind.
 
 ## Poses
@@ -37,6 +39,10 @@ Pose button), `11e-poses.js` (the poses themselves, in the game's own rig), `ui-
 ## Who is who
 - Names over heads (`lobNames`): never over a face or another name. First whoever talks, just came or is pointed at, then the nearest. The
   host's crown, and the monster on whoever is it or wants to be it. A tap on a person is a tap on their row.
+
+## What it costs
+A phone (low) with 12 people, 390 x 844, software drawing, same machine: 0.6 million triangles and 202 to 206 draw calls a frame (the lobby before:
+1.6 million and 342), a frame in about half the time, the same work outside drawing. Phones draw people more than 6 m off as far as they are (`h.show`).
 
 ## Tests
 - `scripts/test-lobby-ring.mjs` (no browser; `part=ring|who|net|poses|walk`), `scripts/test-lobby-people.mjs` (the page).
