@@ -61,6 +61,12 @@ There are no doors to open in the game (they all stand open), and nothing to eat
 
 A new action: add a `DOK` function with the same name as `use.k` or `act.k`, a set-up in `scripts/lib-doing.mjs`, and run the two tools.
 
+## Kept steady
+
+- A thing that points right along the forearm (a torch down to a flame) leans up from it (11-rig), or the hand shakes round it.
+- What another player does at a branch arrives in steps; the body runs its own clock between them (`brkView`, 44-branch).
+- An arm let go of from above the head comes down in front of the shoulder, not through it (11-rig).
+
 ## Tools
 
 - `node scripts/shots-doing.mjs out=DIR only=decoy,fire` pictures each action at its start, 25, 50, 75 and 97 % and after, from two sides

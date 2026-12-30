@@ -57,9 +57,16 @@ function brkBend(e, B) {
   B.bd = smooth(0, .3, B.t) * (.05 + .13 * k * k + (.018 + .03 * k) * (1 - cos(w)) * .5);
   B.g = add(B.base, turnV(sub(B.g0, B.base), B.ax, B.bd)); B.dir = turnV(B.d0, B.ax, B.bd);
 }
+/* what the body shows of it. Another player's comes over the wire in steps: its clock runs on between them and the hold glides, so the arms do not go up in jerks */
+function brkView(e, rig, dt) {
+  const B = e.brb, V = rig.bE; if (!V || V.id != B.id || V.ph != B.ph) return rig.bE = {...B, t: min(B.t, dt), bt: -1, rm: V && V.id == B.id ? V.rm : 0, g: V && V.id == B.id ? V.g : B.g, bd: V && V.id == B.id ? V.bd : B.bd};
+  if (dt > 0 && B.t === V.bt) V.rm = 1;
+  const k = V.rm ? 1 - exp(-18 * dt) : 1; V.bt = B.t; V.t += dt; V.t += abs(B.t - V.t) > .3 ? B.t - V.t : (B.t - V.t) * (V.rm ? 1 - exp(-8 * dt) : 1);
+  V.g = mix3(V.g, B.g, k); V.bd = lerp(V.bd || 0, B.bd || 0, k); V.dir = B.dir; V.ax = B.ax; V.th = B.th; return V;
+}
 /* the turn of a branch somebody is pulling at, for drawing it; null if nobody is */
 function brkBent(b) {
-  for (const e of G.ents) { const B = e.brb; if (B && B.ph == 2 && B.bd && B.id == b.id) { const h = B.bd / 2, s = sin(h), [x, y, z] = B.ax, a = [x * s, y * s, z * s, cos(h)], q = b.q;
+  for (const e of G.ents) { const B = e.brb; if (B && B.ph == 2 && B.bd && B.id == b.id) { const V = e.rig && e.rig.bE, h = (V && V.id == B.id && V.ph == 2 && V.rm ? V.bd : B.bd) / 2, s = sin(h), [x, y, z] = B.ax, a = [x * s, y * s, z * s, cos(h)], q = b.q;
     return [a[3] * q[0] + a[0] * q[3] + a[1] * q[2] - a[2] * q[1], a[3] * q[1] - a[0] * q[2] + a[1] * q[3] + a[2] * q[0], a[3] * q[2] + a[0] * q[1] - a[1] * q[0] + a[2] * q[3], a[3] * q[3] - a[0] * q[0] - a[1] * q[1] - a[2] * q[2]] } }
   return null;
 }
