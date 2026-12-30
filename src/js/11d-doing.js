@@ -95,6 +95,7 @@ Rig.prototype.doPatient = function (e) {
 Rig.prototype.doBody = function (C, S, D, e, dt, yaw) {
   const F = S.foc || C.g, y = F[1] - e.pos[1], v = [F[0] - e.pos[0], F[2] - e.pos[2]], d = hypot(v[0], v[1]), kz = D.kz;
   /* high work is done standing, low work on one knee; something quick on the ground with bent legs (S.st says which, else by its height) */
+  D.vq = S.quick ? 1 : 0;   // (own eyes: how far they go along, 85 camFor)
   D.kz = S.st == 'kneel' ? 1 : S.st == 'stand' || S.st == 'stoop' ? 0 : y < (D.fresh || kz == null ? .8 : kz ? .92 : .74) ? 1 : 0;
   const kn = D.kz, k2 = S.k2 ? 1 : 0, st = S.st == 'stoop', deep = st ? smooth(.75, .1, y) : 0, an = d > .15 ? clamp(wrapA(atan2(v[0], v[1]) - yaw), -1.1, 1.1) : 0, R = S.reach || .53, p0 = kn ? .30 : st ? .45 + .3 * deep : .10, mx = S.sf ?? (st ? .20 + .16 * deep : max(kn ? .36 : .30, min(kn ? .80 : .6, d - (kn ? .60 - .10 * smooth(.3, .1, y) : .85))));   // (what is far off is stepped or knelt up to)
   let ho = kn ? lerp(.36, .485, smooth(k2 ? .3 : .05, k2 ? .8 : .35, y)) : st ? lerp(.40, .93, smooth(0, 1, y)) : .95, best = 1e9, pi = p0, sf = 0;
@@ -146,11 +147,11 @@ Rig.prototype.doLeg = function (i, D, hip, an, ba, up, pole, yaw, gy) {
   if (kw > .005) {
     let A, B, U, Pl;
     /* the thigh from the hip to a knee on the ground, as far ahead as it reaches from that height, the shin back from there */
-    const kx = sqrt(max(.0, .43 ** 2 - max(0, D.y0 + D.ho - gy(hip[0], hip[2]) - .055) ** 2)) /* (from how low they kneel, not from where the hip is while getting up) */, kneel = () => {
+    const kx = (D.kx || (D.kx = [0, 0]))[i] = D.kz ? sqrt(max(.0, .43 ** 2 - max(0, D.y0 + D.ho - gy(hip[0], hip[2]) - .055) ** 2)) : D.kx[i] /* (from how low they kneel, not from where the hip is while getting up) */, kneel = () => {
       A = add(hip, add(mul(f, kx - .43), mul(l, sg * (.03 + .05 * D.k2)))); const gh = D.y0; A[1] = clamp(gy(A[0], A[2]), gh - .3, gh + .22) + .155; B = add(A, mul(f, -.05)); B[1] = clamp(gy(B[0], B[2]), gh - .3, gh + .22) + .028; U = norm(add(f, [0, .15, 0]));
       const K = add(hip, add(mul(f, kx), mul(l, sg * .07 * D.k2))); K[1] = clamp(gy(K[0], K[2]), gh - .2, gh + .2) + .055; Pl = sub(K, mix3(hip, A, .5));
     };
-    if (i == D.ks || D.k2 > .99) kneel(); else { /* (not up on what they kneel in front of: then it stays nearer) */ let r = .33 + .12 * D.sf; const at = r => add(hip, add(mul(f, r), mul(l, sg * .06))); for (; r > .06; r -= .11) { A = at(r); if (max(gy(A[0], A[2]), gy(A[0] + f[0] * .14, A[2] + f[2] * .14)) < D.y0 + .24) break } D.fr = D.fr == null || w < .03 ? r : damp(D.fr, r, 9, this.rdt || 0); A = at(D.fr); const g0 = gy(A[0], A[2]), g1 = gy(A[0] + f[0] * .14, A[2] + f[2] * .14); A[1] = g0 + .091; B = add(A, mul(f, .14)); B[1] = g1 + .03; U = [0, 1, 0]; Pl = norm(add(mul(f, .7), add(mul(l, sg * .18), [0, .8, 0]))); if (D.k2 > .01) { const q = [A, B, U, Pl]; kneel(); [A, B, U, Pl] = q.map((v, j) => mix3(v, [A, B, U, norm(Pl)][j], D.k2)) } }
+    if (i == D.ks || D.k2 > .99) kneel(); else { /* (not up on what they kneel in front of: then it stays nearer) */ let r = .33 + .12 * D.sf; const at = r => add(hip, add(mul(f, r), mul(l, sg * .06))); for (; r > .06; r -= .11) { A = at(r); if (max(gy(A[0], A[2]), gy(A[0] + f[0] * .14, A[2] + f[2] * .14)) < D.y0 + .24) break } D.fr = D.fr == null || w < .03 ? r : damp(D.fr, r, 9, this.rdt || 0); A = at(D.fr); let g0 = gy(A[0], A[2]), g1 = gy(A[0] + f[0] * .14, A[2] + f[2] * .14); { /* (over an edge: up or down over a moment) */ const q = D.fg = D.fg && w >= .03 ? [damp(D.fg[0], g0 - D.y0, 13, this.rdt || 0), damp(D.fg[1], g1 - D.y0, 13, this.rdt || 0)] : [g0 - D.y0, g1 - D.y0]; g0 = D.y0 + q[0]; g1 = D.y0 + q[1] } A[1] = g0 + .091; B = add(A, mul(f, .14)); B[1] = g1 + .03; U = [0, 1, 0]; Pl = norm(add(mul(f, .7), add(mul(l, sg * .18), [0, .8, 0]))); if (D.k2 > .01) { const q = [A, B, U, Pl]; kneel(); [A, B, U, Pl] = q.map((v, j) => mix3(v, [A, B, U, norm(Pl)][j], D.k2)) } }
     const q = smooth(0, 1, kw), arc = .07 * sin(PI * q) * (i == D.ks ? .5 : 1); an = add(mix3(an, A, q), [0, arc, 0]); ba = add(mix3(ba, B, q), [0, arc, 0]); up = norm(mix3(up, U, q)); pole = norm(mix3(pole, norm(Pl), q));
   }
   const st_ = i == D.ks ? max(0, D.sf - .3) : D.sf * 1.25; if (sw > .005 && st_ > 0) { const s = mul(f, st_ * sw), g0 = gy(an[0], an[2]), g1 = gy(an[0] + s[0], an[2] + s[2]), A = [s[0], g1 - g0 + .05 * sin(PI * sw), s[2]]; an = add(an, A); ba = add(ba, A) }
@@ -159,7 +160,9 @@ Rig.prototype.doLeg = function (i, D, hip, an, ba, up, pole, yaw, gy) {
 
 /* ---------- the kinds ---------- */
 /* a spec for both hands, by which hand works (m) and which helps (o); a hand that holds the light keeps it unless given keep */
-const doTwo = (C, m, o) => { const h = [null, null]; if (m && (C.free[C.m] || m.keep)) h[C.m] = m; if (o && (C.free[C.o] || o.keep)) h[C.o] = o; return doLight(C, h) };
+/* no nearer to its own shoulder than a folded arm lets a hand come */
+const doRoom = (C, h) => { for (let i = 0; i < 2; i++) { const sh = C.P[i ? 'shR' : 'shL']; if (!h[i] || !h[i].p || !sh) continue; const v = sub(h[i].p, sh), d = len(v); if (d < .35 && d > .01) h[i].p = add(sh, mul(v, .35 / d)) } return h };
+const doTwo = (C, m, o) => { const h = [null, null]; if (m && (C.free[C.m] || m.keep)) h[C.m] = m; if (o && (C.free[C.o] || o.keep)) h[C.o] = o; return doLight(C, doRoom(C, h)) };
 /* the light stays up beside the work and shines on it */
 function doLight(C, h) {
   const i = C.light; if (i < 0 || h[i]) return h; const s = i ? 'R' : 'L', sh = C.P['sh' + s], sg = i ? -1 : 1, H = C.e.hold[i]; if (!sh || C.lie) return h;
@@ -225,14 +228,14 @@ DOK.mkfire = C => {
 DOK.torchfire = C => {
   const {u, c} = C, A = C.A, li = C.light, i = li < 0 ? C.m : 1 - li, s = sgOf(i), h = [null, null];
   const v = doSeg(u, .03, .42) * 4, q = v - floor(v), on = u < .42, dn = on ? smooth(0, .45, q) * smooth(1, .6, q) : 0;
-  if (okL(C.e, i)) h[i] = on ? {p: mix3(A(s * .16, .30, -.26), A(s * .05, .13, -.05), dn), n: C.dir(-s * .4, -.7, .5), r: .015, f: q < .5 ? .95 : .4} : {p: A(s * .20, .20, -.24), d: C.dir(-s * .5, .5, .6), pm: C.dir(-s * .3, .1, .9), f: .15};
+  if (okL(C.e, i)) h[i] = on ? {p: mix3(A(s * .16, .30, -.26), A(s * .05, .13, -.08), dn), n: C.dir(-s * .4, -.7, .5), r: .015, f: q < .5 ? .95 : .4} : {p: A(s * .20, .20, -.24), d: C.dir(-s * .5, .5, .6), pm: C.dir(-s * .3, .1, .9), f: .15};
   if (li >= 0) { const z = smooth(.38, .52, u), sl = sgOf(li); h[li] = z < .02 ? doLight(C, [null, null])[li] : {p: A(sl * lerp(.24, .06, z) + .012 * sin(c * 2.3), lerp(.42, .10, z), lerp(-.10, -.02, z)), n: C.dir(-sl * .55, lerp(.2, -.42, z), .75), tip: 1, keep: 1} }
-  return {h, foc: A(0, .16, -.2), look: A(0, .08, 0), st: 'kneel', k2: 1};
+  return {h, foc: A(0, .15, -.15), look: A(0, .08, 0), st: 'kneel', k2: 1};
 };
 /* a branch laid on a fire: from the side, the face turned a little from the heat, the hand quickly back */
 DOK.feed = C => {
-  const {u, m, o} = C, A = C.A, s = sgOf(m), y = -.12, q = smooth(.05, .72, u);
-  return {h: doTwo(C, {p: mix3(A(s * .16, .32 + y, -.44), A(s * .07, .15 + y, -.30), q), n: C.dir(-s * .35, -.28 - .3 * q, .9), keep: 1}, {p: A(sgOf(o) * .14, .55 + y, -.52), d: C.dir(-sgOf(o) * .5, .85, .1), pm: C.dir(-sgOf(o) * .1, 0, 1), f: .12}), foc: A(0, .22 + y, -.42), look: A(0, 0, 0), st: 'stoop', quick: 1, w: 9};
+  const {u, m, o} = C, A = C.A, s = sgOf(m), y = -.12, q = smooth(.05, .72, u), kn = C.P[o ? 'knR' : 'knL'];   // (the other hand on the knee)
+  return {h: doTwo(C, {p: mix3(A(s * .16, .32 + y, -.44), A(s * .07, .15 + y, -.30), q), n: C.dir(-s * .35, -.28 - .3 * q, .9), keep: 1}, kn ? {p: add(kn, [0, .09, 0]), d: C.dir(0, -.5, .8), pm: [0, -1, 0], f: .35} : null), foc: A(0, .22 + y, -.42), look: A(0, 0, 0), st: 'stoop', quick: 0, w: 8.4};
 };
 /* a torch's head brought to a flame, or its flame to what shall burn: turned there until it has caught */
 const doFlame = (C, y, z) => {
@@ -249,7 +252,7 @@ DOK.lightit = C => { let it = C.D.it; if (!it) { let b = .6; for (const q of G.i
 /* a limb with a wound: its middle there, its line, how thick, and what of it faces the one who ties it. In the rig's own scale. h: the hurt one */
 function doLimb(h, i, k, from) {
   const P = h.rig && h.rig.w; if (!P || !P.hiL) return null; const s = i == 1 || i == 3 ? 'R' : 'L', a = mul(P[(i < 2 ? 'sh' : 'hi') + s], 1 / k), b = mul(P[(i < 2 ? 'el' : 'kn') + s], 1 / k), kk = (h.rig.k || 1) / k;
-  const ax = norm(sub(b, a)), c = mix3(a, b, i < 2 ? h.own ? .52 : .4 : h.own ? .60 : .5), v = sub(from, c); let x = madd(v, ax, -dot(v, ax)); x = len(x) > .02 ? norm(x) : [0, 1, 0];
+  const ax = norm(sub(b, a)), c = mix3(a, b, i < 2 ? h.own ? .52 : .4 : h.own ? .72 : .5), v = sub(from, c); let x = madd(v, ax, -dot(v, ax)); x = len(x) > .02 ? norm(x) : [0, 1, 0];
   const big = h.ap ? [0, 0, .008, .012, .012, .018][h.ap.ol] || 0 : 0, fat = h.fat || 0;
   return {c, ax, x, z: cross(ax, x), r: ((i < 2 ? .052 + .006 * fat : .082 + .012 * fat) + big) * kk};
 }
@@ -280,13 +283,13 @@ function doTieHands(C, L, kind) {
 DOK.treat = C => {
   const h = G.ents.find(x => x.id === C.use.h), L = h && doLimb(h, C.use.limb || 0, C.k, (C.P.che || add(C.e.pos, [0, 1.3, 0]))); if (!L) return null; C.at(L.c); C.D.who = h;
   const [M, O] = doTieHands(C, L, doTie(C.use));
-  return {h: doTwo(C, M, O), foc: madd(L.c, C.f, -.08), look: L.c, lay: 1, sf: clamp(hypot(L.c[0] - C.e.pos[0], L.c[2] - C.e.pos[2]) - .5, .10, .6), pi: -.10 * doBell(.34, .5, C.u)};
+  return {h: doTwo(C, M, O), foc: madd(L.c, C.f, -.08), look: L.c, lay: 1, reach: .46, sf: clamp(hypot(L.c[0] - C.e.pos[0], L.c[2] - C.e.pos[2]) - .40, .10, .7), pi: -.10 * doBell(.34, .5, C.u)};
 };
 /* one's own: sitting on the ground with the leg before them; an arm with the other hand and the teeth */
 DOK.self = C => {
   const {e, P, R, k, u, m} = C, i = C.use.limb ?? 2; if (!P.hiL) return null; const S = i == 1 || i == 3 ? 'R' : 'L';
   const L = doLimb({own: 1, rig: {w: Object.fromEntries(['shL', 'shR', 'elL', 'elR', 'hiL', 'hiR', 'knL', 'knR'].map(q => [q, mul(P[q], k)])), k}, ap: e.ap, fat: e.fat}, i, k, add(P.hea, [0, .05, 0])); C.at(L.c); C.f = C.fw; C.l = C.lf; C.D.who = e;
-  if (i >= 2) { const [M, O] = doTieHands(C, L, doTie(C.use)); return {h: doTwo(C, M, O), st: 'sit', foc: L.c, look: L.c, lay: 1} }
+  if (i >= 2) { const [M, O] = doTieHands(C, L, doTie(C.use)), h = doTwo(C, M, O); return {h, st: 'sit', foc: L.c, look: L.c, lay: 1} }
   const j = 1 - i, kind = doTie(C.use), T = C.D.tie = {L, kind, arc: smooth(.06, .3, u), turn: kind == 'med' ? 1 + 3 * doSeg(u, .34, .88) : 0, tw: 0, tight: smooth(.36, .5, u), rod: kind == 'tq' ? smooth(.5, .54, u) : 0}, h = [null, null];
   /* the hurt arm rests on the thigh, still */ { const s = i ? 'R' : 'L'; if (!(e.hold || [])[i]) h[i] = {p: add(add(mix3(P['hi' + s], P['kn' + s], .55), [0, .12, 0]), mul(C.lf, -sgOf(i) * .13)), el: norm(add(mul(C.fw, .7), add(mul(C.lf, sgOf(i) * .25), [0, -.65, 0]))), d: C.dir(-sgOf(i) * .35, -.1, .9), pm: [0, -1, 0], f: .4} }
   const mouth = add(P.hea, m3v(P.Rh, [0, .045, .135])), sg = sgOf(j), q = u < .34 ? lerp(-1, 1.1, doSeg(u, .05, .3)) : u < .52 ? 0 : sin(doSeg(u, .52, .92) * TAU * (kind == 'med' ? 3 : 2)) * .9, th = doBell(.33, .54, u);
@@ -342,7 +345,7 @@ DOK.pitch = C => {
   if (u < .62) { const q = smooth(.08, .5, u), sh = .03 * sin(c * 13) * doBell(.40, .62, u), y = lerp(.16, 1.32, q); M = {p: A(sm * .20, y + sh, -.04 - .06 * q), n: C.dir(-sm, .15, .1), r: .012, f: .95}; O = {p: A(so * .20, y - sh, -.04 - .06 * q), n: C.dir(-so, .15, .1), r: .012, f: .95}; foc = A(0, y - .04, -.05); look = A(0, y, .3) }
   else { const v = doSeg(u, .84, 1) * 2, q = v - floor(v), dn = smooth(.25, .5, q) * smooth(1, .7, q); O = {p: A(so * .05, .10, -.10), n: [0, 1, 0], r: .011, f: .9}; M = {p: A(sm * .04, .34 - .20 * dn, -.10), d: C.dir(-sm * .3, -.3, .9), pm: [0, -1, 0], f: .85}; foc = A(0, .18, -.10); look = A(0, .06, -.1);
     /* (down with it from where it was held up) */ const z = smooth(.64, .89, u); if (z < 1) { const y = 1.32, up = s => A(s * .20, y, -.10); M = {...M, p: mix3(up(sm), M.p, z)}; O = {...O, p: mix3(up(so), O.p, z)}; foc = mix3(A(0, y - .04, -.05), foc, smooth(.62, .78, u)) } }
-  return {h: doTwo(C, M, O), foc, look, lay: 1, w: 7, st: u > .645 ? 'kneel' : null};
+  return {h: doTwo(C, M, O), foc, look, lay: 1, w: 7, reach: u > .645 ? .46 : null, st: u > .645 ? 'kneel' : null};
 };
 
 /* ---------- one moment ---------- */
@@ -359,7 +362,7 @@ DOK.take = C => {
 };
 /* let go of: held out low and put down, not dropped from the chest */
 DOK.drop = C => {
-  const {u, act: a} = C, i = a.w ?? 1, s = sgOf(i), P = C.P, h = [null, null], w = smooth(0, .42, u) * smooth(1, .6, u); if (!P.pel) return null;
+  const {u, act: a} = C, i = a.w ?? 1, s = sgOf(i), P = C.P, h = [null, null], w = smooth(0, .42, u) * lerp(1, .2, smooth(.6, 1, u)); if (!P.pel) return null;
   C.at(add(C.e.pos, add(mul(C.fw, .34), add(mul(C.lf, s * .24), [0, .50, 0])))); h[i] = {p: C.g, w, keep: 1, q: 60}; return {h, foc: C.g, look: add(C.g, [0, -.4, .1]), st: 'stoop', quick: 1, ho: .80, sf: .06, bw: smooth(0, .44, u) * smooth(1, .56, u)};
 };
 /* handed over: both reach and look each other in the eye */
@@ -400,9 +403,9 @@ function doingMeshes() {
     const quad = (a, b, c, d, n) => { const q = [a, b, c, d].map((p, i) => m.vt(p, n, i & 1, i >> 1, 1, 0, lay)); m.i.push(q[0], q[1], q[2], q[1], q[3], q[2]) };
     for (let i = 0; i < N; i++) { const [s0, c0] = V[i], [s1, c1] = V[i + 1], n = norm([s0 + s1, 0, c0 + c1]); quad([s0, -.5, c0], [s1, -.5, c1], [s0, .5, c0], [s1, .5, c1], n); quad([s0, .5, c0], [s1, .5, c1], [s0 * .9, .5, c0 * .9], [s1 * .9, .5, c1 * .9], [0, 1, 0]); quad([s0 * .9, -.5, c0 * .9], [s1 * .9, -.5, c1 * .9], [s0, -.5, c0], [s1, -.5, c1], [0, -1, 0]) }
     for (const i of [0, N]) { const [s, c] = V[i], n = i ? [c, 0, -s] : [-c, 0, s]; quad([s, -.5, c], [s * .9, -.5, c * .9], [s, .5, c], [s * .9, .5, c * .9], n) } return m };
-  o.doStrap = flat(24).build(); o.doWrap = flat(25).build(); o.doBelt = flat(4).build();
+  o.doStrap = flat(24).build(); o.doWrap = flat(29).build(); o.doBelt = flat(4).build();
   const r = new Mesh(); r.tube([[0, 0, -.055], [0, 0, .055]], [.0055, .0055], 8, 20, {cap: 20}); box(r, [0, -.008, 0], [.013, .006, .016], I3, 21); o.doRod = r.build();
-  const b = new Mesh(); b.tube([[0, 0, -.026], [0, 0, .026]], [.021, .021], 12, 25, {cap: 25}); o.doRoll = b.build();
+  const b = new Mesh(); b.tube([[0, 0, -.026], [0, 0, .026]], [.021, .021], 12, 29, {cap: 29}); o.doRoll = b.build();
   const w = new Mesh(); w.tube([[0, 0, -.03], [0, 0, .14]], [.0075, .0065], 8, 20, {cap: 20}); for (const s of [-1, 1]) box(w, [s * .012, 0, .158], [.006, .005, .020], I3, 20); o.doWrench = w.build();
   const c = new Mesh(); c.tube([[0, 0, -.05], [0, 0, .02], [0, 0, .035], [0, 0, .06]], [.013, .014, .024, .022], 10, 21, {cap: 21}); o.doMic = c.build();
   return o;
