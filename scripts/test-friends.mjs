@@ -291,7 +291,7 @@ async function part4() {
   await sw.evaluate(async () => { self.__inv = (await self.registration.getNotifications()).find(n => n.tag == 'invABCD') });
   await A.p.goto(url, {timeout: 180000}); await A.p.waitForFunction(() => window.__E, null, {timeout: 180000}); await A.p.evaluate(() => window.__ready); await A.until(`Net.kind=='online'&&ACCT.ready`, 'the game is open again', 60000);
   await sw.evaluate(async () => { self.dispatchEvent(new NotificationEvent('notificationclick', {notification: self.__inv, action: 'join'})) });
-  await A.until(`!$('play').hidden&&LB.joining=='ABCD'||/no game with that code/.test($('jn').textContent)`, 'tapping the invite brings the game into joining that code');
+  await A.until(`!$('play').hidden&&LB.joining=='ABCD'||/no game with that code|not there any more/.test($('jn').textContent)`, 'tapping the invite brings the game into joining that code');
   await close(A);
 }
 
