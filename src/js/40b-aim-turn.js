@@ -58,7 +58,7 @@ function meleePick(e, W) {
   let b = null, bs = 1e9;
   for (const m of monsters()) {
     if (!alive(m)) continue;
-    const v = sub(m.pos, e.pos), r = hypot(v[0], v[2]); if (r > R + .75 || abs(v[1]) > 2.4) continue;
+    const v = sub(m.pos, e.pos), r = hypot(v[0], v[2]); if (r > R + (skinIs(m) ? .2 : .75) || abs(v[1]) > 2.4) continue;
     const c = r > 1 ? (v[0] * f[0] + v[2] * f[2]) / r : 1; if (c < .55) continue;
     const s = score(c, r); if (s < bs) { bs = s; b = m }
   }
