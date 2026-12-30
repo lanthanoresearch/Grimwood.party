@@ -35,7 +35,6 @@
  #lobby .card.wl{width:min(1240px,100%);height:100%;gap:18px}
  /* (the soft edge under the list is low here, and Start ends where the list does) */
  #hostOnly{padding-bottom:16px;scroll-padding-bottom:20px;-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}.lside{padding-bottom:21px}
- .lhead{padding-bottom:12px}
  #lobby:not(.solo) .lside #pbox{flex:0 1 auto;min-height:96px;overflow:hidden auto;scrollbar-width:thin}
 }
 /* The two columns end together, and nothing is left empty: what room there is goes into the pictures and the buttons, the
@@ -63,17 +62,16 @@
  #lobby:not(.solo) .tonite .tnp{min-height:0}#lobby:not(.solo) .tonite .tnp .land{height:100%;aspect-ratio:auto;contain:size}
 }
 @container tonite (max-height:92px){#lobby:not(.solo) .tnp,#lobby:not(.solo) .tnt,#lobby:not(.solo) .tonite::before,#lobby:not(.solo) .tonite::after{display:none}}
-/* with people here: who plays beside the monsters, and the game itself under them, its two choices side by side */
+/* with people here: who plays and the monsters side by side */
 @media (min-width:1080px) and (min-height:501px),(min-width:700px) and (max-width:899.98px) and (min-height:501px){
  #hostOnly{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- #hostOnly>#modesec,#hostOnly>#mapsec,#hostOnly>#gsec{grid-column:1/-1}
- #hostOnly>#gsec{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-items:stretch}#hostOnly>#gsec>h3{grid-column:1/-1}
- #hostOnly>#gsec>#lateWhy{grid-column:2;margin:-2px 0 0 14px}
+ #hostOnly>#modesec,#hostOnly>#mapsec{grid-column:1/-1}
  /* what a card is about stands on its left, its choices beside it */
  #hostOnly>#modesec,#hostOnly>#mapsec{grid-template-columns:104px minmax(0,1fr);column-gap:14px}#modesec>h3,#mapsec>h3{grid-column:1;grid-row:1}#modesec>*,#mapsec>*{grid-column:2}
- #hostOnly>#modesec{grid-template-rows:auto auto}#hostOnly>#mapsec{grid-template-rows:auto min-content min-content min-content}
+ #hostOnly>#modesec{grid-template-rows:auto auto}#hostOnly>#mapsec{grid-template-rows:none}
  #hostOnly>#psec{align-content:stretch;grid-template-rows:min-content auto min-content}#hostOnly>#psec>.f{grid-template-rows:auto minmax(min-content,1fr)}
- #mapsec>#seaRow,#mapsec>#amtRow{display:contents}#seaRow>span,#amtRow>span{grid-column:1;grid-row:3;align-self:center}#seaRow>.tl,#amtRow>.tl{grid-column:2;grid-row:3}#amtRow>span,#amtRow>.tl{grid-row:4}
+ #mapsec>:is(#seaRow,#wxRow,#amtRow){display:contents}#mapsec>:is(#seaRow,#wxRow,#amtRow)>*{grid-column:2}#mapsec>:is(#seaRow,#wxRow,#amtRow)>span{grid-column:1;align-self:center}
+ #seaRow>*{grid-row:3}#wxRow>*{grid-row:4}#mapsec>#wxD{grid-row:5}#amtRow>*{grid-row:6}
 }
 /* a computer, alone: one list, everything of the monsters in one row */
 @media (min-width:1080px) and (min-height:501px){
@@ -96,7 +94,6 @@
  .tnr>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;font-size:15px;line-height:1.15}.tnr .ti{width:26px;height:26px}.tnr small{display:block;font-size:12px;color:var(--dim)}
 }
 @media (min-width:1600px) and (min-height:900px){
- #lobby .card.wl{width:min(1760px,100%)}#adv .card.advc{width:min(1760px,100%)}
  .lcols{grid-template-columns:420px minmax(0,1fr);gap:30px}#hostOnly{--land:76px}
  .tonite .tnt b{font-size:28px}.tonite .tnt span,.tonite .tnr>div{font-size:16px}
  #hostOnly .tl.sym>button,#hostOnly .tl.pic>button,.lside>#psec .tl>button{font-size:16px}#hostOnly .monr .tl>button{font-size:15px}#hostOnly .ti{width:32px;height:32px}#hostOnly .ti.wide{width:48px}#hostOnly .ti.wide[viewBox="0 0 48 24"]{width:64px}#hostOnly .ti.mode{width:78px;height:50px}#hostOnly .tl small{font-size:13px}
@@ -116,12 +113,11 @@
 }
 /* a computer with a low window: with people here the two buttons share a row */
 @media (min-width:900px) and (min-height:501px) and (max-height:860px){
- #lobby .card.wl{gap:14px}.lhead{padding-bottom:8px}.lhead h2{font-size:30px}
- #lobby:not(.solo) #sideBt small{display:none}
+  #lobby:not(.solo) #sideBt small{display:none}
  #lobby:not(.solo) #sideBt{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
  #lobby:not(.solo) #sideBt .advb{grid-template-columns:auto auto;justify-content:center;min-height:46px;padding:4px 6px;gap:8px;font-size:15px}
  #lobby:not(.solo) #sideBt .advb svg,#lobby:not(.solo) #sideBt .advb>span{grid-row:auto;align-self:center;white-space:nowrap}
- .codecard{padding:10px 14px}#code{font-size:46px}.codecard .sm{min-height:40px}#lnote{font-size:13px;line-height:1.3}
+ #lnote{font-size:13px;line-height:1.3}
  #plist li{padding:0;min-height:40px}#plist .prow,#plist .kick{min-height:40px;height:40px}
 }
 
@@ -174,106 +170,9 @@
  .lopts h3{font-size:19px}#advO>section{padding:10px 11px 12px;gap:10px}
 }
 
-/* a low window: Advanced options a little tighter, so that all of them show at once */
-@media (min-width:900px) and (min-height:501px) and (max-height:800px){#adv #advO{gap:10px;padding-bottom:16px}#adv #advO>section{padding:9px 14px 11px;gap:8px}#adv .lopts h3{font-size:19px}#adv .card.advc{gap:12px}}
-
-/* ---------- Advanced options: Done and Reset stay, the options scroll under them ---------- */
+/* ---------- Advanced options: Back and Reset stay, the options scroll under them ---------- */
 #adv{overflow:hidden;grid-template-rows:minmax(0,1fr)}
-.card.advc{width:min(1240px,100%);height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr);container:adv/inline-size}
-#advO{min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 6px 26px 0;scroll-padding:6px 0 30px;
+.card.advc{min-height:0;container:adv/inline-size}
+.advs{min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:4px 6px 26px 4px;margin-left:-4px;scroll-padding:6px 0 30px;
  scrollbar-width:thin;scrollbar-color:rgba(236,229,214,.4) transparent;
  -webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
-/* cards beside each other in rows, each row as high as its highest: what is over goes into the buttons. With no monster to set up the rules and
-   what people may start with stand beside each other */
-@container adv (min-width:720px){
- #advO{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n a" "m r" "m b" "f f";align-content:stretch}#advO:has(#advMon[hidden]){grid-template-areas:"n a" "r b" "f f"}
- #advNight{grid-area:n}#amtsec{grid-area:a}#advMon{grid-area:m}#advRules{grid-area:r}#advBring{grid-area:b}#advFind{grid-area:f}
- #advNight,#advMon,#advRules,#advBring{display:flex;flex-direction:column}#advO>section>h3,#advO>section>.tog,#advNight>#gnRow{flex:none}
- #advO>section:not(#amtsec)>.f{flex:1 1 auto;grid-template-rows:auto minmax(0,1fr)}
- #amtsec{grid-template-rows:auto minmax(0,1fr) auto}#advFind{grid-template-rows:auto minmax(0,1fr)}#advBring>.tl{flex:1 1 auto}#amts{grid-template-rows:auto repeat(6,minmax(min-content,1fr))}#amtsec #amts .f{align-items:stretch}#amts .f>span{align-self:center}
- #opts{grid-auto-rows:minmax(min-content,1fr)}#opts .igrp{grid-template-rows:auto minmax(0,1fr)}
-}
-@container adv (min-width:1000px) and (max-width:1200px){#adv #advFind{padding-inline:7px}#adv .tl.find{gap:5px}#adv .tl.find .tn{font-size:12px}}
-@container adv (min-width:1000px){
- #advO,#advO:has(#advMon[hidden]){grid-template-columns:repeat(24,minmax(0,1fr));grid-template-areas:none;align-content:stretch;grid-template-rows:minmax(min-content,2.2fr) minmax(min-content,.5fr) minmax(min-content,.5fr)}#advO:has(#advMon[hidden]){grid-template-rows:minmax(min-content,1fr) auto}
- #advNight{grid-area:1/1/auto/span 7}#amtsec{grid-area:1/8/auto/span 8}#advFind{grid-area:1/16/auto/span 9}
- #advMon{grid-area:2/1/span 2/span 15}#advRules{grid-area:2/16/auto/span 9}#advBring{grid-area:3/16/auto/span 9}#advO:has(#advMon[hidden])>#advRules{grid-area:2/1/auto/span 12}#advO:has(#advMon[hidden])>#advBring{grid-area:2/13/auto/span 12}
- /* the monster: how strong and how clever beside each other, its power under them */
- #advMon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:26px}#advMon>h3,#advMon>.tog{grid-column:1/-1}
- #advMon:has(#hardRow[hidden])>#toughRow{grid-column:1/-1}
-}
-
-/* loadouts in the lobby (94-play-flow) and the 5-second start countdown */
-#lobby #loadRow{margin-top:4px}
-#lobby #sLoad{display:flex;flex-wrap:wrap;gap:4px}
-#lobby #sLoad button{min-height:40px;padding:0 12px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line);border-radius:8px;background:rgba(236,229,214,.04);color:var(--dim)}
-#lobby #sLoad button[aria-pressed=true]{color:var(--ink);border-color:var(--em);background:rgba(232,105,43,.14)}
-#lobby #plist .pn{flex-wrap:wrap;column-gap:5px;row-gap:0;min-width:0}
-#adv #sKit>button{font-size:13px;padding-inline:4px}
-#adv #sKit .tn{padding-inline:0;overflow-wrap:anywhere;line-height:1.1}
-/* the five-second start countdown: a small banner at the top, so the lobby stays usable while it counts */
-#cd{position:fixed;z-index:130;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);display:flex;justify-content:center;pointer-events:none;font-family:var(--serif)}
-#cd[hidden]{display:none}
-#cd .cdbox{display:flex;align-items:center;gap:12px;max-width:calc(100vw - 20px);padding:8px 12px 8px 16px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#1b1712,#0d100e);box-shadow:0 14px 40px rgba(0,0,0,.65);pointer-events:auto;color:var(--ink);font-size:15px;line-height:1.2}
-#cd .cdlab{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--em);white-space:nowrap}
-#cdNum{font:400 34px/1 var(--serif);min-width:22px;text-align:center;color:#f4efe2}
-#cdMsg{color:var(--dim);font:400 14px/1.25 var(--sans);max-width:30ch}
-#bCdX{flex:none;min-height:40px;white-space:nowrap}
-@media (max-width:600px){#cd{top:calc(54px + var(--st))}#cdMsg{display:none}#cd .cdbox{gap:8px;padding:6px 10px 6px 12px}}
-
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:820px){
- .lhead{gap:6px;flex-wrap:nowrap}
- .lhead .ltit h2{font-size:18px;line-height:1.1}
- #roleRow>span,#loadRow>span{display:none}
- #lobby .lside{gap:6px}
-}
-
-@media (min-width:1000px){#adv #sLeg>button{font-size:14px;padding-inline:9px}}
-
-/* ---------- an open lobby: the people are the main thing; the settings are a read-only summary in a pull-up side panel ---------- */
-#lobbySum{display:none}
-#lobby.inlobby #sideBt #bAdv,#lobby.inlobby #sideBt #bPre{display:none!important}
-#lobby.inlobby .lcols{grid-template-columns:minmax(0,1fr)!important;display:grid}
-#lobby.inlobby .lside{width:min(760px,100%);max-width:760px;margin:0 auto;padding-right:0;margin-right:auto}
-#lobby.inlobby .lside #pbox{padding-right:0;margin-right:0}
-#lobby.inlobby:not(.solo) .tonite{display:none}
-#lobby.inlobby #hostOnly{display:none!important}
-#lobbySum #setHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;position:sticky;top:0;z-index:2;padding:14px 14px 10px 18px;background:#171b17;border-bottom:1px solid var(--line);color:var(--em);font-size:13px;line-height:1.25}
-#lobbySum #setHead>div{flex:1 1 auto;min-width:0}
-#lobbySum #setHead .eyebrow{margin:0 0 3px;font:600 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--em)}
-#lobbySum #setHead b{display:block;font:400 23px/1.1 var(--serif);color:var(--ink)}
-#lobbySum #setHead button{flex:none}
-#lobbySum .rohint{margin:0;padding:10px 18px 2px;color:var(--dim);font:400 13px/1.3 var(--sans)}
-#lobbySum .sumlist{display:grid;gap:0;padding:4px 18px 10px}
-#lobbySum .sumrow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line2)}
-#lobbySum .sumrow:first-child{border-top:0}
-#lobbySum .sumk{font:600 10.5px/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
-#lobbySum .sumv{font:400 16px/1.3 var(--serif);color:var(--ink);overflow-wrap:anywhere}
-#lobbySum .summore{flex:none;margin:0 18px 14px;border-top:1px solid var(--line);padding-top:2px}
-#lobbySum .summore summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;cursor:pointer;list-style:none;font:600 14px/1.2 var(--sans);color:var(--em)}
-#lobbySum .summore summary::-webkit-details-marker{display:none}
-#lobbySum .summore summary svg{width:18px;height:18px;flex:none;transition:transform .2s var(--ease)}
-#lobbySum .summore[open] summary svg{transform:rotate(180deg)}
-#lobbySum .summore .sumlist{padding:0 0 4px}
-#lobby.inlobby.showset #lobbySum{display:flex;flex-direction:column;position:fixed;z-index:70;top:calc(10px + var(--st));right:calc(10px + var(--sr));bottom:auto;left:auto;width:min(520px,calc(100vw - 20px));max-height:calc(100% - 20px - var(--st) - var(--sb));height:auto;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#171b17,#0c100e);box-shadow:0 18px 60px rgba(0,0,0,.78);pointer-events:auto}
-@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
- #lobby.inlobby .lcols{display:flex;flex-direction:column;overflow:hidden auto}
- #lobby.inlobby.showset #lobbySum{left:10px;right:10px;top:auto;bottom:calc(10px + var(--sb));width:auto;max-height:min(76dvh,640px);border-radius:14px}
- #lobbySum .sumrow{grid-template-columns:104px minmax(0,1fr)}
-}
-@media (max-height:500px) and (min-aspect-ratio:4/5){
- #lobby.inlobby.showset #lobbySum{width:min(440px,calc(100vw - 20px));top:calc(8px + var(--st));bottom:calc(8px + var(--sb));max-height:none;right:8px;left:auto}
- #lobbySum #setHead{padding:10px 12px 8px 16px}
- #lobbySum .rohint{padding:8px 16px 0}
- #lobbySum .sumlist{padding:2px 16px 6px}
- #lobbySum .sumrow{padding:6px 0}
- #lobbySum .summore{margin:0 16px 10px}
- #lobby.inlobby #sideBt #bLobbySet>span{font-size:13px!important;line-height:1}
- #lobby.inlobby #sideBt #bLobbySet>span::before{content:none}
-}
-
-/* owner fix: the countdown sits clear of the lobby header and text, as a tidy bar at the foot */
-#cd{top:auto;bottom:calc(12px + var(--sb));max-width:calc(100vw - 16px)}
-#cd .cdbox{max-width:min(94vw,560px);overflow:hidden}
-#cdMsg{max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:700px){#cd{top:auto;bottom:calc(10px + var(--sb))}#cdMsg{display:none}#cd .cdbox{max-width:calc(100vw - 16px)}}

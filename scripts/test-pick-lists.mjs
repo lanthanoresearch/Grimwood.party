@@ -72,7 +72,7 @@ ok(!bad.length, 'nobody has a belt thing they did not pick, whatever an old setu
   ok(R[6][0] == 'torch' && !R[6][1] && R[7][0] == 'flash' && R[8][2] == 'flaregun' && R[8][3] && !R[5][0] && !R[5][4], 'or give everybody a torch, a flashlight, a flare gun, or nothing', R) }
 
 /* ---- 3. whole nights: cast, joined late, a new life, saved and taken up again ---- */
-const night = (mode, o) => { g.ev(`SET.mode='${mode}';SET.max=12;SET.fill=true;SET.opt=optNow({...SET.opt,...${JSON.stringify(o)}});ME.ap=cleanAp({...ME.ap,st:8,hp:2,pg:0,bo:0});hostGame(1);startNight();for(let i=0;i<40&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}paused=false;0`);
+const night = (mode, o) => { g.ev(`SET.mode='${mode}';SET.max=12;SET.fill=true;SET.opt=optNow({...SET.opt,...${JSON.stringify(o)}});ME.ap=cleanAp({...ME.ap,st:8,hp:2,pg:0,bo:0});{const c=JSON.parse(JSON.stringify(ME.ap)),q=splitAp(c);ME.saved=c;for(const L of [ME.savedLo,ME.loadouts])if(L)for(const l of L)l.ap=q.l}hostGame(1);startNight();for(let i=0;i<40&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}paused=false;0`);
   return J(`(()=>{const L=e=>[e.lt&&e.lt.k,e.tool&&e.tool.k].filter(x=>x),out={start:hunters().map(L)};const h=hunters().find(e=>e.ai);
    const e=mkLate({id:7001,own:null,name:'Ruth',ap:JSON.parse(JSON.stringify(cleanAp({st:9,hp:1,pg:0})))},[4,surf(4,4,99),4],0);out.late=L(e);const s=JSON.parse(JSON.stringify(G.setup));
    const u=mkLate({id:h.id,own:null,name:h.name,ap:JSON.parse(JSON.stringify(h.ap))},[4,surf(4,4,99),4],0);out.life=L(u);out.was=L(h);out.saved=s.opt.hunt;out.ai=s.ents.filter(d=>d.ai&&!d.mon).map(d=>wornAp(cleanAp(d.ap),s.opt).st);return out})()`) };

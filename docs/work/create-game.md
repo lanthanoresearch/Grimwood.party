@@ -1,5 +1,8 @@
 # Create a game, then its lobby (message 173) - BACK BURNER
 
+Message 346 (newer, built): Create a game asks for the name and public or code only, once; then the game is live and people can join while the host
+sets it up; Open lobby shows who is here. Where the text below says otherwise (rules first, nobody can join before), 346 wins.
+
 Not started. The owner said "throw this on the back burner": it comes after the work already promised, and on top of the
 picture-tile setup screen (setup-tiles), monster-setup, hunt-chat and who hosts (lobby-host). His words are message 173 in
 docs/OWNER_REQUESTS.md; read them first.

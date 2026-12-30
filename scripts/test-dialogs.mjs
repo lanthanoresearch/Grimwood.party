@@ -40,7 +40,7 @@ ok(await E(`__pl.el==null&&__pl.req==0`), 'the cursor is free while it shows');
 await p.waitForTimeout(80);
 ok(await E(`document.activeElement==$('hwY')`), 'its main button has keyboard focus');
 await p.screenshot({path: `${out}/how-first.png`, timeout: 0});   // software GL can take over 30 s for a shot
-await p.keyboard.press('ArrowRight');
+await p.keyboard.press('ArrowLeft');
 ok(await E(`document.activeElement==$('hwS')`), 'arrow keys move between its buttons');
 /* a click from the player lands on a button (the cursor is visible and nothing is captured) */
 const box = await p.locator('#hwS').boundingBox();

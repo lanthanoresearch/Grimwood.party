@@ -18,7 +18,7 @@
    asleep for a while (setup.wake, in seconds). */
 /* (d0: the same in a night without a monster; one: the mode needs one: 55b setMon) */
 const MODES = {
-  classic: {n: 'Last man standing', t: 'Outlast them', d: 'No dawn is coming. Outlast the others, or kill it together.', d0: 'No dawn is coming, and nothing hunts you. Walk the woods as long as you like.', own: 'last', late: 'half', lateT: 'Until half of them are gone.'},
+  classic: {n: 'Last man standing', t: 'Outlast them', d: 'No dawn is coming. Outlast the others, or kill it together.', d0: 'No dawn is coming, and nothing hunts you. Walk the woods as long as you like.', own: 'last', late: 'half', lateT: 'Until half the people are gone.'},
   night: {n: 'Survive the night', t: 'Until morning', d: 'Survive until dawn, or kill it. Killing it ends the night unless the host lets it come back. Nobody joins once it starts.', d0: 'Only dawn ends it. Nobody joins once it starts.', own: 'len', late: 0, cold: 1},
   hunt: {n: 'Hunt the monster', t: 'Kill it', d: 'Kill it before the night is over. Every time you die you come back somewhere else in the woods. Every so often it howls, and you hear where it is.', own: 'len', late: 1, re: 9, howl: 1, one: 1},
   reach: {n: 'Escape', t: 'Get out', d: 'Red flares burn out in the woods. Reach them and you are out. Nobody joins once it starts.', own: 'flares', late: 0},
@@ -636,15 +636,7 @@ function modeEnd() {
 
 /* ---------- sounds made here (no files): a low bell for a task, a soft knock for news ---------- */
 function modeTone(k, v) {
-  const c = AU.ctx; if (!c || c.state != 'running' || !AU.m) return;
-  const t = c.currentTime + .01, g = c.createGain(), out = c.createBiquadFilter(); out.type = 'lowpass'; out.frequency.value = 2400; g.connect(out); out.connect(AU.x.sfx);
   const P = {stage: [[98, 1], [147, .5], [196, .35], [293, .18]], done: [[131, .8], [196, .45], [262, .25]], find: [[220, .5], [330, .3], [440, .15]], out: [[147, .7], [220, .5], [294, .35], [440, .2]], join: [[392, .5], [523, .32], [784, .12]], leave: [[330, .45], [247, .3], [196, .2]]}[k] || [[196, .5]];
-  const L = k == 'join' || k == 'leave' ? 1.1 : 3.2, vol = k == 'join' || k == 'leave' ? .16 : .22;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + L);
-  P.forEach(([f, a], i) => {
-    const o = c.createOscillator(), q = c.createGain(); o.type = 'sine';
-    /* a bell's partials are not quite in tune; the news tones rise or fall */
-    o.frequency.setValueAtTime(f * (1 + i * .0035), t + (k == 'join' || k == 'leave' ? i * .07 : 0));
-    q.gain.value = a; o.connect(q); q.connect(g); o.start(t + (k == 'join' || k == 'leave' ? i * .07 : 0)); o.stop(t + L + .1);
-  });
+  const news = k == 'join' || k == 'leave', L = news ? 1.1 : 3.2;
+  auBell(k, P.map(([f, a], i) => [f * (1 + i * .0035), a, news ? i * .07 : 0, L * (1 - .1 * i)]), news ? .16 : .22);
 }

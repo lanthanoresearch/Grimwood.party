@@ -103,13 +103,15 @@ const svL = () => { if (setLocked()) { lobbyUI(); return } saveSet(); pushLobby(
 /* ---------- the play screen and its three choices ---------- */
 let pView = 'choose';
 function playView(v) {
+  const from = $('play').hidden ? '' : pView;
   pView = v;
   for (const [id, k] of [['pChoose', 'choose'], ['pJoin', 'join'], ['pOpen', 'open'], ['pGo', 'go']]) $(id).hidden = k != v;   // ('go': on the way in, 94d-join-go)
   clearInterval(playView.t);
   if (v == 'open') { listAsk(); playView.t = setInterval(() => { if (!$('play').hidden && pView == 'open') listAsk(); else clearInterval(playView.t) }, 6000) }
   if (v == 'join') { joinMsg(''); setTimeout(() => $('codeIn').focus(), 30) }
   netUI();
-  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : v == 'go' ? 'pGo' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : v == 'open' ? '#olist button,#bOCreate' : 'input,button.og,button');
+  const back = v == 'choose' && {join: $('cJoin'), open: $('cOpen')}[from];
+  const f = back && !back.disabled ? back : v == 'open' ? $('olist').querySelector('button:not(:disabled)') || $('bOCreate') : $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : 'pGo').querySelector(v == 'choose' ? '.choice:not(:disabled)' : 'input,button');   // (back from one of the ways in: that way again)
   if (f && DEV != 'touch' && v != 'join') f.focus();
 }
 function openPlay() { audioInit(); show('play'); netUI(); playView('choose'); $('bBack2').hidden = !resumable(); if (!$('bBack2').hidden && DEV != 'touch') $('bBack2').focus() }
@@ -121,22 +123,26 @@ function joinStop() { wantDrop(); resumeIn.next = null; clearTimeout(joinCode.t)
 $('cCreate').onclick = askCreate;
 $('cJoin').onclick = () => playView('join');
 $('cOpen').onclick = () => playView('open');
+$('bToOpen').onclick = () => { joinStop(); playView('open') };
 $('bOCreate').onclick = askCreate;
-/* making a game starts with one choice, which belongs to that game and is made only here: a public game (listed
-   under Open games, anyone can join) or a code-only game. The two choices have the pictures the settings used to
-   show; the big Create game button waits for the pick. The choice is kept with the game, and the settings never
-   show or change it: a different choice needs another game. */
-function createGame(open) { hostGame(0, open) }
+/* making a game asks two things, which belong to that game and are asked only here (owner message 346): what it is called,
+   and a public game (listed under Open games, anyone can join) or a code-only one. The settings after it never show or
+   change them: something else needs another game. From here on people can join, while it is being set up too. */
+function createGame(open, name) { hostGame(0, open, name) }
 function askCreate() {
   const online = Net.kind == 'online';
   const box = el('div', 'tl sym vispick'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Who can join');
+  const nm = el('input'), nf = el('label', 'cgn'); nm.type = 'text'; nm.id = 'cgName'; nm.maxLength = TITLE_MAX; nm.placeholder = nightOf(myName()); nm.value = typedName(); nm.autocomplete = 'off'; nm.spellcheck = false; nm.enterKeyHint = 'done';
+  nf.append(el('span', null, 'Name of the game'), nm);
   let pick = null, go = null;
+  const make = () => pick == null ? false : createGame(pick == 1, nm.value);
+  nm.onkeydown = e => { if (e.key != 'Enter' || e.isComposing) return; e.preventDefault(); if (pick == null) (box.querySelector('button:not(:disabled)')).focus(); else go.click() };
   const choose = v => {
     pick = v;
     for (const b of box.querySelectorAll('button[data-v]')) b.setAttribute('aria-pressed', b.dataset.v == v ? 'true' : 'false');
     if (go) go.disabled = false;
   };
-  for (const [v, label, note] of [[1, 'Public game', 'Listed under Open games. Anyone can join.'], [0, 'Code only', 'Only people you give the code to can join.']]) {
+  for (const [v, label, note] of [[1, 'Public game', 'Anyone can join. It is listed under Open games.'], [0, 'Code only', 'Only people with the code can join.']]) {
     const b = el('button'); b.type = 'button'; b.dataset.v = v; b.setAttribute('aria-pressed', 'false');
     b.innerHTML = artSvg(v == 1 ? ACH_IC.people : ACH_IC.lock);
     b.append(el('span', 'tn', label), el('small', null, note));
@@ -144,12 +150,13 @@ function askCreate() {
     b.onclick = () => { if (!b.disabled) choose(v) };
     box.append(b);
   }
+  const wrap = el('div', 'cgw'); wrap.append(nf, box);
   dlgOpen({
     title: 'Create a game',
-    text: online ? 'Should people be able to join it publicly? Pick one. This choice stays for the whole game and cannot be changed later.'
-      : 'The game server cannot be reached right now, so a public game cannot be listed under Open games. Only a code-only game can be made.',
-    body: box,
-    buttons: [['Cancel', 'txt'], ['Create game', 'big', () => pick == null ? false : createGame(pick == 1)]],
+    text: online ? 'You choose these once, public or code only and the name. They stay until you leave this game.'
+      : 'The game server cannot be reached right now, so only a code-only game can be made.',
+    body: wrap,
+    buttons: [['Cancel', 'txt'], ['Create game', 'big', make]],
     cls: 'ask create',
     focus: DEV == 'touch' ? undefined : box.querySelector('button:not(:disabled)')
   });
@@ -162,13 +169,13 @@ function netUI() {
   const on = Net.kind == 'online', tabs = Net.kind == 'tabs', w = Net.who;
   const txt = on ? (w ? (w.n < 2 ? 'Online. You are the only one here right now.' : 'Online. ' + w.n + ' people here' + (w.g ? ', ' + w.g + (w.g == 1 ? ' night' : ' nights') + ' being played.' : '.')) : 'Online.')
     : tabs ? 'No game server here: only other windows of this browser can join. Alone with AI always works.'
-    : NET_SERVER && !Net.tried ? 'Looking for the game server...' : 'The game server cannot be reached right now, so it is you and the AI.';
+    : NET_SERVER && !Net.tried ? 'Looking for the game server...' : 'The game server cannot be reached right now. You can play alone with AI.';
   const full = on && w && w.cap && w.act >= w.cap;
   $('nst').textContent = full ? 'Online. The woods are full right now: you will wait in line for a place (alone with AI always works).' : txt; $('nst').classList.toggle('on', on);
   $('mNet').textContent = on ? (w && w.n > 1 ? w.n + ' people online' : 'Online') : tabs ? '' : NET_SERVER && !Net.tried ? '' : 'Offline. You can play alone with AI.';
   $('mNet').classList.toggle('on', on);
   $('cCreate').disabled = $('cJoin').disabled = !netOK();
-  $('cOpen').disabled = !on;
+  $('cOpen').disabled = $('bToOpen').disabled = !on;
   $('cOpenS').textContent = !on ? 'Needs the game server.' : w && w.open ? (w.open == 1 ? 'One game is open now.' : w.open + ' games are open now.') : 'Games anyone can join, no code needed.';
   $('play').classList.toggle('off', !netOK());
   netLost();
@@ -272,10 +279,10 @@ function openList(rooms) {
   /* rows already on screen are refreshed in place (no fade-in again); focus stays on the same game */
   const seen = new Set([...L.children].map(b => b.dataset.code)), fc = document.activeElement && L.contains(document.activeElement) ? document.activeElement.dataset.code : null;
   L.textContent = '';
-  if (Net.kind != 'online') { E.hidden = false; E.textContent = 'Open games need the game server, and it cannot be reached right now. You can still play alone with AI.'; return }
+  if (Net.kind != 'online') { E.hidden = false; E.textContent = 'The game server cannot be reached right now. You can still play alone with AI.'; return }
   if (!rooms) { E.hidden = false; E.textContent = 'Looking for open games...'; return }
   E.hidden = !!rooms.length;
-  E.textContent = 'No other open games right now. Create one and choose "Anyone" so others can find it, or check back in a minute.';
+  E.textContent = 'No other open games right now. Create a public game and it shows here for others.';
   const now = Date.now();
   /* the same name and the same host's name (two people called Sam): only then the code tells them apart */
   const same = r => rooms.some(x => x != r && gameTitle(x) == gameTitle(r) && hostOf(x).name == hostOf(r).name);
@@ -302,13 +309,14 @@ const ago = ms => ms < 60e3 ? 'just now' : ms < 3600e3 ? floor(ms / 60e3) + ' mi
 $('bRef').onclick = () => { LB.list = null; openList(null); listAsk() };
 
 /* ---------- a game being set up ---------- */
-function hostGame(alone, openChoice) {
+function hostGame(alone, openChoice, name) {
   audioInit(); joinStop(); pubOff();
   /* the choice from askCreate belongs to this new game (after pubOff, which puts back the player's own setup) */
-  if (!alone && typeof openChoice == 'boolean') { SET.open = openChoice; saveSet() }
+  if (!alone && typeof openChoice == 'boolean') { SET.open = openChoice; SET.name = limitText(name || '', TITLE_MAX); saveSet() }
   if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide();
   LB.host = true; LB.solo = !!alone; LB.locked = 0; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; LB.loadId = ''; Net.room = null;
-  /* setting a game up is private: it gets its code and is shown to others only when the host presses Create lobby.
+  /* the game is there at once: it has its code, a public one is listed, and people can join while it is being set up. Open
+     lobby then shows the host who is here.
      (tests with __T skip the extra tap, so their setup-and-start scripts stay as they were) */
   LB.stage = !alone && !window.__T;
   LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), fc: ME.fc || undefined}];
@@ -353,14 +361,14 @@ function lobbySumUI(c, o, max, who, al) {
   const M = MODES[c.mode] || MODES.classic, n = setMon(c), wake = setWake(c), stg = !!(LB.host && LB.stage && !al);
   if (stg) return;
   const nm = LB.host ? gameName() : (c.name || (typeof gameTitle == 'function' ? gameTitle(lobMeta()) : 'A night in the woods'));
-  const sea = seaOf(o), mapLine = [val('sMap', o.map ?? 1), val('sSea', sea), val('sWx', o.wx | 0)].filter(Boolean).join(' \u00b7 ');
+  const sea = seaOf(o), mapLine = [val('sMap', o.map ?? 1), val('sSea', sea), (o.wx | 0) ? val('sWx', o.wx | 0) : 'Changing weather', amtAll(amtUp({...o})) != 2 && partSay('mapsec', c, o)[2]].filter(Boolean).join(' \u00b7 ');
   sumRows($('sumList'), [
     ['Name', nm],
     ['Mode', [M.n, ownTxt(c)].filter(Boolean).join(' \u00b7 ')],
     ['Map', mapLine],
-    ['Players', max + (c.fill || al ? ' \u00b7 bots fill empty places' : ' \u00b7 no bots')],
+    ['Players', 'Up to ' + max + (c.fill || al ? ' \u00b7 bots fill empty places' : ' \u00b7 no bots')],
     ['Monsters', n ? [up(monTxt(n)), (al ? WHO_ALONE : WHO_SAY)[who] || '', wake ? 'wakes ' + wakeTxt(wake) : 'awake at once', (c.mode || 'classic') == 'night' ? (c.monBack ? 'comes back a minute later if killed' : 'killing it ends the night') : ''].filter(Boolean).join(' \u00b7 ') : 'No monster'],
-    ['Who can join', partSay('gsec', c, o, max, who, al).filter(Boolean).join(' \u00b7 ')],
+    ['Who can join', lateOn(c) ? 'Before and during the night' : 'Before the night'],
   ]);
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
   const pw = typeof powersIn == 'function' ? powersIn().filter(p => powerOn(p, o)).map(p => p.n).join(', ') : '';
@@ -385,14 +393,15 @@ function lobbyUI() {
   if (typeof partFold == 'function') partFold();   // keep the fold state in step with this screen size (94h)
   const al = LB.host && LB.solo, stg = !!(LB.host && LB.stage && !al), c = LB.host ? SET : LB.cfg || SET, o = c.opt || {}, locked = setLocked();
   const inlobby = !al && !stg && (!LB.host || !!LB.locked);
-  $('lobby').classList.toggle('inlobby', inlobby); if (!inlobby) $('lobby').classList.remove('showset', 'showadv');
-  $('bLobbySet').hidden = !inlobby; $('bLobbySet').setAttribute('aria-expanded', $('lobby').classList.contains('showset') ? 'true' : 'false');
-  const advOn = inlobby && $('lobby').classList.contains('showadv') && $('lobby').classList.contains('showset');
-  $('lobbySum').hidden = !inlobby; $('lobAdvSum').hidden = !advOn; $('lobStage').hidden = !inlobby;
-  $('lKind').textContent = stg ? (LB.code ? 'Lobby still open' : 'Create a game') : al ? 'Alone with AI' : LB.host ? LB.mine ? 'You host' : 'Create a game' : 'You joined';
-  $('soloH').textContent = stg ? (LB.code ? 'Change settings' : 'Set up your game') : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
-  $('codeRow').hidden = al || stg && !LB.code; $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg; $('lnote').hidden = al || stg;
-  $('tFill').hidden = al; $('tSpec').hidden = al || !monNum();
+  $('lobby').classList.toggle('inlobby', inlobby); $('lobby').classList.toggle('staging', stg); if (!inlobby) lobPop('');
+  $('bLobbySet').hidden = !inlobby; $('lobStage').hidden = !inlobby;
+  const boss = LB.players[0] && !LB.host ? cleanName(LB.players[0].name) : '';
+  $('lKind').textContent = stg ? [gameName(), SET.open ? 'Public' : 'Code only', LB.players.length > 1 ? LB.players.length + ' here' : LB.locked ? 'Lobby still open' : ''].filter(Boolean).join(' \u00b7 ') : al ? 'Alone with AI' : LB.host ? 'You are the host' : boss ? 'Hosted by ' + boss : '';
+  $('soloH').textContent = stg ? (LB.locked ? 'Change settings' : 'Set up your game') : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
+  /* Leave only where it means leaving other people; from the open lobby the host goes back to its settings */
+  $('bLeave').querySelector('span').textContent = al || LB.host && (!stg || !LB.locked && !othersHere()) ? 'Back' : 'Leave';
+  $('codeRow').hidden = al || stg && !LB.code; $('pbox').hidden = al || stg;
+  $('tFill').hidden = $('tLate').hidden = al; $('tSpec').hidden = al || !monNum();
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
   $('lobby').classList.toggle('solo', al); placeCode();
@@ -405,10 +414,10 @@ function lobbyUI() {
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = $('bShareG').disabled = !LB.code;
   /* an open game shares a link and shows no code; a private one keeps its code (Copy) and a link (Share) */
   const opn = !!c.open && (Net.kind == 'online' || !!NET_SERVER), lost = !al && !netOK() && !!NET_SERVER;   // lost: the connection dropped, and is coming back
+  $('lnote').hidden = al || stg || inlobby && LB.host && !!LB.code;   // (in the open lobby: what a guest waits for, where the host has Start)
   $('codeRow').classList.toggle('open', opn); $('code').hidden = $('bCopy').hidden = opn;
-  $('codeL').textContent = opn ? 'Open game: anyone can find it under Open games. Share the link to bring friends.' : 'Friends join with this code';
+  $('codeL').textContent = opn ? 'Anyone can join' : 'Friends join with this code';
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
-  if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = nightOf(myName()) }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
   for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', who], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sLeg', o.leg ?? 1], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role]]) pressed(i, v);
   { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); pressed('sAll', v) } mixUI(o);
@@ -429,18 +438,15 @@ function lobbyUI() {
   op.querySelectorAll('.ichip').forEach(b => b.setAttribute('aria-pressed', (o.items || {})[b.dataset.k] !== false));
   const ho = $('hostOnly'); ho.classList.toggle('ro', locked); $('advO').classList.toggle('ro', locked);
   document.querySelectorAll('#hostOnly section button:not(.osh),#psec button:not(.osh),#advO section button').forEach(b => b.disabled = locked);
-  $('gName').disabled = locked;
-  $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; if ($('roHint2')) $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
+  $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
   $('bPre').hidden = $('bPre').disabled = locked;
-  const lockHint = LB.host ? 'Settings are locked while the lobby is open. Go back to the settings area to change them.' : 'The host chooses these. They are shown here as they are set.';
-  $('roHint').textContent = lockHint; if ($('roHint2')) $('roHint2').textContent = lockHint;
-  if ($('roHintAdv')) $('roHintAdv').textContent = LB.host ? 'Read-only. Go back to the settings area to change these.' : 'Read-only. The host chooses these.';
+  $('roHint').textContent = $('roHint2').textContent = $('roHintAdv').textContent = LB.host ? 'Locked while the lobby is open. Everyone stays in while you change them.' : 'Only the host can change these.';
+  $('bSumEdit').hidden = !LB.host || !!LB.pub;
   if (inlobby) lobbySumUI(c, o, max, who, al);
   advSum(c, o); toniteUI(c, o, max, who); partsUI(c, o, max, who, al);
   $('bStage').hidden = !stg; $('bStage').disabled = false; $('bStage').textContent = LB.code ? (LB.locked ? 'Back to lobby' : 'Open lobby') : 'Create lobby';
   $('bGo').hidden = !LB.host || stg; $('bGo').disabled = (LB.host && !al && (!LB.code || lost)) || !!LB.cd; $('bGo').textContent = lost ? 'Reconnecting...' : LB.cd ? 'Starting...' : 'Start the night';
   /* loadout picker: every player picks for themselves, also while they wait in someone else's lobby */
-  if (!inlobby) lobLoClose();
   const LL = lobLoadList(), curL = lobLoadNow(), segL = $('sLoad');
   $('loadRow').hidden = !inlobby || !LL.length;   // loadouts are chosen in the lobby, never before it
   if (LL.length) {
@@ -448,7 +454,7 @@ function lobbyUI() {
     const l = curL || LL[0], i = Math.max(0, LL.indexOf(l)), nm = cleanTitle(String(l.name || 'Loadout')) || 'Loadout';
     const b = el('button', 'lobloadb'); b.id = 'bLobLoad'; b.type = 'button';
     b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-controls', 'lobLo');
-    b.setAttribute('aria-expanded', $('lobLo') && !$('lobLo').hidden ? 'true' : 'false');
+    b.setAttribute('aria-expanded', /^lobLo/.test(lobPopOn()));
     b.setAttribute('aria-label', 'Loadout: ' + nm + '. See your loadouts.');
     try {
       if (typeof loIconPick == 'function') { const ic = el('span', 'loIco'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = '<svg viewBox="0 0 24 24">' + loIconPick(l, i)[2] + '</svg>'; b.append(ic) }
@@ -457,11 +463,7 @@ function lobbyUI() {
     const cv = el('span', 'loCv'); cv.setAttribute('aria-hidden', 'true'); cv.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'; b.append(cv);
     b.onclick = () => lobLoOpen(); segL.append(b);
   }
-  if (LL.length && $('lobLo') && !$('lobLo').hidden) lobLoUI();
-  /* on a very short phone screen the loadout row moves to the scrolling column, so Start stays in view */
-  { const lr = $('loadRow'), ls = $('pbox').parentElement, rs = $('hostOnly'), small = innerWidth <= 600 && innerHeight <= 300;
-    if (small && rs) { if (lr.parentElement !== rs) rs.insertBefore(lr, rs.firstChild) }
-    else if (ls) { if (lr.parentElement !== ls) ls.insertBefore(lr, $('pbox')) } }
+  if (LL.length && lobPopOn() == 'lobLo') lobLoUI();
   /* the people here; with "Pick", the host taps who is the monster */
   lobWatch();   // who came or went since the last time (94b-modes-ui)
   /* rebuilt on every update (the host's lob every few seconds, friends' presence): only someone new fades in, or
@@ -488,25 +490,26 @@ function lobbyUI() {
     if (lobFresh(p.id)) li.classList.add('fresh');
     ul.append(li);
   });
-  /* many people: two to a row on a short screen (setup.css), so the whole party shows */
-  ul.classList.toggle('some', LB.players.length > 2); ul.classList.toggle('many', LB.players.length > 4);
+  /* many people: symbols without their words, and two to a row where the list is wide (ui-play2-lobby.css) */
+  ul.classList.toggle('many', LB.players.length > 4);
   /* how many are here, of how many people can join (an AI monster takes a place: the same number friends see) */
   const room = LB.host ? ROOM() : clamp(+c.cap || max, 1, GAME_MAX), n = LB.players.length;
-  $('pcount').textContent = picking ? 'Pick the monster' : al ? '' : n == 1 ? 'Just you · room for ' + room : n + ' of ' + room + ' people here';
-  if (n > 1 && !al && !picking) $('pcount').replaceChildren(n + ' of ' + room, el('span', null, ' people'), ' here');   // (the smallest phones leave the word out: social5-hosts.css)
+  $('pcount').textContent = picking ? 'Pick the monster' : al ? '' : n + ' of ' + room + ' here';
   /* friends into this game: the Friends panel, with Invite next to each friend */
   $('bInv').hidden = al || stg || Net.kind != 'online' || !LB.code;
   modesUI(c, al);
-  $('lnote').textContent = stg ? (LB.code ? (LB.locked ? 'Editing settings. The lobby stays open: everyone stays in it and people can still join. Go Back to lobby when done.' : 'Set up the night. Your room is open already: friends can join with its code or under Open games while you edit. Press Open lobby when you are ready.') : 'Set up the night. Getting your room ready...') : lost ? 'The connection dropped. Getting it back...' : !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
+  $('lnote').textContent = lost ? 'The connection dropped. Getting it back...' : LB.host ? 'Getting the code...' : 'Waiting for the host to start the night.';
   if (typeof mwLobbyLine == 'function') mwLobbyLine();   // who the monster is, as soon as it is decided (96g-mon-who)
   if (typeof lobSceneSync == 'function') lobSceneSync();   // the people in the woods, with their loadouts (94j)
 }
-/* on a phone held sideways the code sits in the header row, next to Leave, so the people get the left column */
+/* on a phone held sideways the code sits in the header row, so the people get the left column. In the open lobby what is
+   yours (what you want to be, your loadout, Start or what you wait for) is a bar under the woods (#lbar) */
 const LOB_SIDE = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5)'), LOB_WIDE = matchMedia('(min-width:900px) and (min-height:501px)'), LOB_TALL = matchMedia('(min-width:900px) and (min-height:660px)');   // (the same three in setup3-side.css)
 function placeCode() {
-  const c = $('codeRow'), h = $('lobby').querySelector('.lhead'), side = LOB_SIDE.matches;
-  $('plist').classList.toggle('lots', LB.players.length > (LOB_WIDE.matches ? 4 : 6));   // two to a row (setup.css): on a computer sooner, so the picture of tonight keeps its room
-  if (side && c.parentNode != h) h.insertBefore(c, h.querySelector('.ltit'));
+  const c = $('codeRow'), h = $('lobby').querySelector('.lhead'), side = LOB_SIDE.matches, B = $('lbar'), inl = $('lobby').classList.contains('inlobby');
+  B.hidden = !inl;
+  if (inl != ($('bGo').parentNode == B)) { if (inl) { B.prepend($('roleRow')); B.append($('lnote'), $('bGo')) } else { $('pbox').before($('roleRow')); $('pbox').after($('lnote')); $('bStage').after($('bGo')) } }
+  if (side && c.parentNode != h) h.insertBefore(c, $('bLobbySet'));
   else if (!side && c.parentNode == h) $('lobby').querySelector('.lside').prepend(c);
   /* and in two columns Advanced options and Saved setups stand above Start, always in view, instead of at the end of the list */
   const b = $('sideBt'), l = $('hostOnly'), two = side || LOB_WIDE.matches;
@@ -515,14 +518,7 @@ function placeCode() {
   const ps = $('psec'), up = LOB_TALL.matches && $('lobby').classList.contains('solo');
   if (up != (ps.parentNode != l)) up ? b.before(ps) : l.insertBefore(ps, $('monsec'));
 }
-/* and under Open games, Create one instead goes up beside Refresh: the list gets the room, and a line of news at the bottom
-   covers nothing to tap */
-function placeCreate() {
-  const b = $('bOCreate'), h = $('pOpen').querySelector('.vh'), f = $('pOpen').querySelector('.oft'), side = LOB_SIDE.matches;
-  if (side && b.parentNode != h) h.insertBefore(b, $('bRef')); else if (!side && b.parentNode == h) f.append(b);
-}
-const placeSide = () => { placeCode(); placeCreate() };
-for (const q of [LOB_SIDE, LOB_WIDE, LOB_TALL]) q.addEventListener?.('change', placeSide); placeSide();
+for (const q of [LOB_SIDE, LOB_WIDE, LOB_TALL]) q.addEventListener?.('change', placeCode); placeCode();
 /* the host tells the game (and, through the server, the open-games list) who is in it and what it is doing:
    on every change in the lobby, and every few seconds whatever the game is doing. During a night it also
    carries G.pids, so whoever hosts next can give people back their person. */
@@ -552,8 +548,6 @@ function pushLobby() {
    nothing, so the server hands the game to someone whose night runs (server.js HOST_SILENT) */
 const hostRuns = () => G.phase != 'play' || !!G.winner || performance.now() - (NSY.sentAt || 0) < 5000;
 setInterval(() => { if (LB.host && !LB.solo && LB.code && hostRuns()) pushLobby() }, 3000);
-$('gName').oninput = () => { const i = $('gName'); if (setLocked()) { i.value = SET.name; return } if (Array.from(i.value).length > TITLE_MAX) i.value = Array.from(i.value).slice(0, TITLE_MAX).join(''); SET.name = limitText(i.value, TITLE_MAX); saveSet(); $('soloH').textContent = gameName(); clearTimeout(svL.t); svL.t = setTimeout(pushLobby, 500) };
-$('gName').onblur = () => { $('gName').value = SET.name };
 $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; SET.role = v; saveSet(); const p = LB.players.find(p => p.id == Net.id); if (p) p.role = v; LB.host ? pushLobby() : Net.send('role', {role: v}); lobbyUI() };
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sLast', 'last'], ['sGoals', 'goals'], ['sFlares', 'flares'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked() && !(k == 'mon' && v == '0' && modeOf(SET).one)) { SET[k] = +v; if (k == 'mon' && SET.mon) SET.pick = SET.pick.slice(-SET.mon); svL() } };
@@ -586,16 +580,34 @@ $('tLate').onclick = lateFlip;
 $('bShareG').onclick = () => { if (LB.code) shareCode(LB.code, (LB.host ? SET : LB.cfg || {}).open && Net.kind == 'online') };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(LB.code); toast('Copied ' + LB.code) } catch (e) { toast('The code is ' + LB.code) } };
 /* leaving the lobby: straight out when it is just you (or alone with AI); with others here, asked first */
-function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); $('lobby').classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; lobLoClose(); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
+function lobbyLeave() { const t = leaveLine(), code = LB.code, h = LB.host; if (Net.room) Net.send('bye', {host: LB.host}); lobPop(''); clearTimeout(askCode.t); if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide(); LB.stage = 0; LB.host = false; LB.locked = 0; LB.joining = null; LB.in = 0; LB.code = ''; Net.room = null; openPlay(); leaveSay(code, h, t) }
 $('bLeave').onclick = () => {
+  if (lobPopOn()) { lobPopBack(); return }   // (Esc, B and the browser's Back come here too: the pop-up first)
   /* back in steps: leaving an open lobby as host returns to this game's settings, with its code and people still there */
   if (LB.host && !LB.solo && LB.code && !LB.stage && LB.locked) { editSettings(); return }
-  if (!LB.solo && LB.code && (othersHere() || LB.host && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave()
+  if (!LB.solo && LB.code && (othersHere() || LB.host && LB.locked && Net.kind == 'online')) askLeave(lobbyLeave); else lobbyLeave()
 };
-$('bLobbySet').onclick = () => { lobLoClose(); const l = $('lobby'), on = !l.classList.contains('showset'); l.classList.toggle('showset', on); l.classList.remove('showadv'); $('lobAdvSum').hidden = true; $('bLobbySet').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { lobbyUI(); if (DEV != 'touch') setTimeout(() => $('bSetX').focus(), 30) } else if (DEV != 'touch') $('bLobbySet').focus() };
-$('bSetX').onclick = () => { $('lobby').classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; $('bLobbySet').setAttribute('aria-expanded', 'false'); if (DEV != 'touch') $('bLobbySet').focus() };
-$('bSumAdv').onclick = () => { const l = $('lobby'); if (!l.classList.contains('showset')) return; l.classList.add('showadv'); $('lobAdvSum').hidden = false; $('lobAdvSum').scrollTop = 0; if (DEV != 'touch') setTimeout(() => $('bAdvBack').focus(), 30) };
-$('bAdvBack').onclick = () => { $('lobby').classList.remove('showadv'); $('lobAdvSum').hidden = true; if (DEV != 'touch') $('bSumAdv').focus() };
+/* ---------- the pop-ups of the open lobby (.lpop): one at a time, the rest of the lobby inert behind it ----------
+   Back goes from a second one to the first; Close, a tap outside, Esc and B put it away, and the focus goes back to the button. */
+const LPOP = {lobbySum: ['bLobbySet', 'bSetX'], lobAdvSum: ['bLobbySet', 'bAdvBack'], lobLo: ['bLobLoad', 'bLobLoX'], lobLoD: ['bLobLoad', 'bLobLoBack']};   // [its button, where the focus starts]
+const lobPopOn = () => Object.keys(LPOP).find(i => !$(i).hidden) || '';
+function lobPop(id) {
+  const was = lobPopOn(), L = $('lobby'); if (was == id) return;
+  for (const i in LPOP) $(i).hidden = i != id;
+  L.classList.toggle('showset', id == 'lobbySum' || id == 'lobAdvSum'); L.classList.toggle('showadv', id == 'lobAdvSum');
+  L.querySelector('.card').inert = !!id;
+  for (const i of ['bLobbySet', 'bLobLoad']) { const b = $(i); if (b) b.setAttribute('aria-expanded', !!id && LPOP[id][0] == i) }
+  if (id) { for (const e of $(id).querySelectorAll('.sumlist,.loblist,.lobdb')) e.scrollTop = 0 }
+  if (DEV == 'touch' || L.hidden) return;
+  const b = $(id ? LPOP[id][1] : LPOP[was][0]); if (b && !b.hidden) setTimeout(() => { if (lobPopOn() == id) b.focus({preventScroll: true}) }, id ? 30 : 0);
+}
+const lobPopBack = () => lobPop({lobAdvSum: 'lobbySum', lobLoD: 'lobLo'}[lobPopOn()] || '');
+$('lobby').addEventListener('click', e => { if (e.target == $('lobby') && lobPopOn()) lobPop('') });
+$('bLobbySet').onclick = () => { if (lobPopOn() == 'lobbySum') lobPop(''); else { lobPop('lobbySum'); lobbyUI() } };
+$('bSetX').onclick = () => lobPop('');
+$('bSumAdv').onclick = () => lobPop('lobAdvSum');
+$('bAdvBack').onclick = $('bLobLoBack').onclick = lobPopBack;
+$('bSumEdit').onclick = () => editSettings();
 
 /* ---------- starting a night ----------
    Who is the monster: 'me' (the host), 'pick' (the people the host tapped), 'ai', or 'rand': those who asked to be
@@ -661,28 +673,13 @@ function lobLoadIconHTML(l, L) {
   try { if (typeof loIconPick == 'function') { const i = Math.max(0, L.indexOf(l)); return '<svg viewBox="0 0 24 24" aria-hidden="true">' + loIconPick(l, i)[2] + '</svg>' } } catch (e) {}
   return '';
 }
-function lobLoClose() {
-  const a = $('lobLo'), d = $('lobLoD');
-  if (a) a.hidden = true; if (d) d.hidden = true;
-  const b = $('bLobLoad'); if (b) b.setAttribute('aria-expanded', 'false');
-}
-function lobLoBack() {
-  const a = $('lobLo'), d = $('lobLoD');
-  if (d) d.hidden = true; if (a) a.hidden = false;
-  const x = $('bLobLoX'); if (x && DEV != 'touch') setTimeout(() => x.focus(), 20);
-}
 function lobLoDetail(id) {
   const L = lobLoadList(), l = L.find(x => String(x.id) === String(id)); if (!l) return;
-  const nm = cleanTitle(String(l.name || 'Loadout')) || 'Loadout';
-  if ($('lobLoDT')) $('lobLoDT').textContent = nm;
-  const body = $('lobLoDBody'); if (!body) return; body.textContent = '';
-  const top = el('div', 'lobdtop'), ic = el('span', 'loIco'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = lobLoadIconHTML(l, L);
-  top.append(ic, el('b', 'lobdnm', nm)); body.append(top);
+  $('lobLoDT').textContent = cleanTitle(String(l.name || 'Loadout')) || 'Loadout';
+  const body = $('lobLoDBody'); body.textContent = '';
   const rows = el('div', 'lobdrows');
   for (const s of lobLoadStats(l, true)) { const r = el('div', 'lobdrow'); r.append(el('span', 'lobdk', s.n), el('b', 'lobdv', s.t)); rows.append(r) }
-  body.append(rows, el('p', 'lobdnote', 'To change a loadout, open Customize.'));
-  $('lobLo').hidden = true; $('lobLoD').hidden = false;
-  const back = $('bLobLoBack'); if (back && DEV != 'touch') setTimeout(() => back.focus(), 20);
+  body.append(rows); lobPop('lobLoD');
 }
 function lobLoUI() {
   const box = $('lobLoList'); if (!box) return;
@@ -695,7 +692,7 @@ function lobLoUI() {
     const ic = el('span', 'loIco'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = lobLoadIconHTML(l, L);
     pick.append(ic, el('span', 'lobcn', nm));
     if (isCur) pick.append(el('span', 'lobcur', 'In use'));
-    pick.onclick = () => { lobbyPickLoadout(l.id); lobLoClose(); const b = $('bLobLoad'); if (b && DEV != 'touch') b.focus({preventScroll: true}) };
+    pick.onclick = () => { lobbyPickLoadout(l.id); lobPop('') };
     card.append(pick);
     const main = el('div', 'lobmain');
     for (const s of lobLoadStats(l, false)) { const m = el('span', 'lobm'); m.append(el('small', null, s.n), el('b', null, s.t)); main.append(m) }
@@ -704,24 +701,9 @@ function lobLoUI() {
     card.append(det); box.append(card);
   });
 }
-function lobLoOpen() {
-  if (!lobLoadList().length) return;
-  const l = $('lobby'); if (l) { l.classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; }
-  const bs = $('bLobbySet'); if (bs) bs.setAttribute('aria-expanded', 'false');
-  if ($('lobLoD')) $('lobLoD').hidden = true;
-  if ($('lobLo')) $('lobLo').hidden = false;
-  lobLoUI();
-  const b = $('bLobLoad'); if (b) b.setAttribute('aria-expanded', 'true');
-  const x = $('bLobLoX'); if (x && DEV != 'touch') setTimeout(() => x.focus(), 20);
-}
-if ($('bLobLoX')) $('bLobLoX').onclick = lobLoClose;
-if ($('bLobLoBack')) $('bLobLoBack').onclick = lobLoBack;
-addEventListener('keydown', e => {
-  if (e.key != 'Escape' || typeof $ != 'function' || !$('lobby') || $('lobby').hidden) return;
-  if ($('lobLoD') && !$('lobLoD').hidden) { e.preventDefault(); e.stopPropagation(); lobLoBack(); return }
-  if ($('lobLo') && !$('lobLo').hidden) { e.preventDefault(); e.stopPropagation(); lobLoClose(); const b = $('bLobLoad'); if (b) b.focus({preventScroll: true}) }
-}, true);
-/* the private setup becomes a lobby: only now does the game get its code and show up for others */
+function lobLoOpen() { if (lobLoadList().length) { lobLoUI(); lobPop('lobLo') } }
+$('bLobLoX').onclick = () => lobPop('');
+/* from setting up to the lobby: who is here, and Start */
 function createLobbyNow() {
   if (!LB.host || LB.solo || !LB.stage) return;
   const had = !!LB.code;   // (back from editing settings: the lobby, its code and its people stay as they are)
@@ -734,8 +716,8 @@ $('bStage').onclick = createLobbyNow;
 /* from an open lobby back to the editable setup, keeping the code, the people and the server room */
 function editSettings() {
   if (!LB.host || LB.solo || LB.stage || !LB.locked) return;
-  $('lobby').classList.remove('showset', 'showadv'); $('lobAdvSum').hidden = true; lobLoClose(); $('bLobbySet').setAttribute('aria-expanded', 'false');
-  LB.stage = 1; saveSet(); pushLobby(); lobbyUI();
+  lobPop(''); if (LB.cd) cancelCountdown();   // (a night must not start under the settings)
+  LB.stage = 1; saveSet(); pushLobby(); lobbyUI(); $('hostOnly').scrollTop = 0;
   if (DEV != 'touch') $('bStage').focus({preventScroll: true});
 }
 function cdShow(n, host) {
@@ -1399,7 +1381,7 @@ function advReset() {
 /* at: the section to open at (lit up for a moment), from a button of the setup; closing goes back to that button */
 function openAdv(at) {
   const from = at && document.activeElement, s = at && $(at); $('adv').hidden = false; openAdv.from = from && $('hostOnly').contains(from) ? from : null;
-  $('advO').scrollTop = 0; for (const x of $('advO').querySelectorAll('.here')) x.classList.remove('here');
+  $('advO').parentNode.scrollTop = 0; for (const x of $('advO').querySelectorAll('.here')) x.classList.remove('here');
   if (s) { s.scrollIntoView({block: 'start'}); s.classList.add('here') }
   if (DEV != 'touch') setTimeout(() => (s && s.querySelector('button[aria-pressed=true],button') || NV.mode && navList($('advO')).find(e => e.getAttribute('aria-pressed') == 'true') || $('bAdvX')).focus({preventScroll: true}), 30);
 }

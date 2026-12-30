@@ -32,7 +32,6 @@ function modesUI(c, al) {
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
   if (lateOff) t.setAttribute('aria-pressed', 'false');
   $('lateWhy').textContent = !M.late ? 'Not in ' + M.n + ': nobody joins once a night is on.' : bots ? 'Off while bots fill the empty places.' : M.lateT || '';
-  $('lateWhy').hidden = !$('lateWhy').textContent;
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub || setLocked();
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';
@@ -117,8 +116,8 @@ Net.on.kicked = m => {
 };
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
-/* (who can join is not here: it is chosen once, when a game is made, and stays with that game) */
-const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'max', 'mon', 'who', 'fill', 'late', 'name', 'opt'];
+/* (its name and who can join are not here: they are chosen once, when a game is made, and stay with that game) */
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'max', 'mon', 'who', 'fill', 'late', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return s }
 function presetSum(s) {
@@ -158,7 +157,7 @@ function openPresets() {
   if (!LB.host) return;
   const body = el('div', 'pre');
   const row = el('div', 'presave'), inp = el('input'); inp.type = 'text'; inp.maxLength = TITLE_MAX; inp.placeholder = 'Name this setup'; inp.setAttribute('aria-label', 'Name this setup'); inp.autocomplete = 'off'; inp.spellcheck = false;
-  inp.value = SET.name || [MODES[SET.mode].n, ownTxt(SET)].filter(Boolean).join(', ');
+  inp.value = [MODES[SET.mode].n, ownTxt(SET)].filter(Boolean).join(', ');
   const sv = el('button', 'sm', 'Save'); sv.type = 'button';
   const save = () => { if (presetSave(inp.value)) { dlgClose(true); openPresets() } else inp.focus() };
   sv.onclick = save; inp.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); save() } };

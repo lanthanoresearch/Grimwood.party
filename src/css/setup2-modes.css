@@ -68,19 +68,16 @@
    clear of the toasts at the top), thin, the lost part red */
 /* dead or out of the woods: the play buttons go (a tap on the screen watches someone else) */
 body.gone #touch .tb,body.gone #stk{display:none!important}
-/* an open game's card in the phone header: only the small "OPEN GAME" word (the long sentence is for the side column) */
-@media (max-height:500px) and (min-aspect-ratio:4/5){.lhead #codeRow.open .dim{font-size:0;white-space:nowrap}}
 /* on the way into a game: its name, a moving line and one sentence, in the middle of the screen */
-#pGo{min-height:min(420px,62dvh);grid-template-rows:auto 1fr}
 .gobox{display:grid;gap:14px;align-content:center;justify-items:center;text-align:center;padding-bottom:44px}
-.gobox h2{font-size:clamp(32px,6vh,46px);line-height:1.05;max-width:100%;overflow-wrap:anywhere}
+.gobox h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(32px,6vh,46px);line-height:1.05;max-width:100%;overflow-wrap:anywhere}
 .gobar{position:relative;width:min(300px,64vw);height:3px;border-radius:2px;overflow:hidden;background:rgba(236,229,214,.12);margin:6px 0}
 .gobar i{position:absolute;inset:0;width:40%;background:var(--em);animation:joinBar 1.3s var(--ease) infinite}
 #goJn .jn.wait p::before{display:none}#goJn .jn{font-size:17px;max-width:46ch}
 /* it did not work: no moving line, and somewhere else to go */
 .gobox:has(.jn.bad) .gobar{visibility:hidden}
 .gobox:not(:has(.jn.bad)) #bGoL{visibility:hidden}
-@media (max-height:500px){#pGo{min-height:calc(100dvh - 70px)}.gobox{gap:8px;padding-bottom:30px}}
+@media (max-height:500px){.gobox{gap:8px;padding-bottom:30px}}
 @media (prefers-reduced-motion:reduce){.gobar i{animation-duration:3s}}
 .ogm i.full svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:6px}
 

@@ -848,6 +848,71 @@ The players thay get hit go completely black. And stay that way to the end of th
 > I'd also like the second monster too. The third can wait for now. And if there are buy fixes or quality improvements I had waiting that still need done, fix them up.
 > Do it well and fix and smooth out any inconsistencies you find from this ai.
 
+**338.** (while 336 and 337 were being worked on)
+
+> Amd once everything is done. Make sure that you can navigate the entirety of the menus and syuff with touch, keyboard, keyboard and mouse, controller. And add a way in settings to set which control type your using, or leave it automatic. But that way your never stuck if auto fails. And make sure that moving through buttons and stuff with controller feels natural and works. Same for keyboard only.
+
+**339.** (about 338: the choices are Automatic, Touch, Keyboard and mouse, Controller)
+
+> It should be playable with just keyboard, but its not a settings choice, if you wanted that, just pick keyboard and mouse
+
+**340.** (told that the check of the old requests found 32 things not done, bugs first and the new features on a list for after)
+
+> How long. And definitely make those new additions
+
+**341.**
+
+> make sure that when it comes to monsters, you can assign who you want to be the monster and how you want them to be the monster, but you not only get to do that, but you also get to pick who could be the monster, and it's a nice seamless way of picking monster, AI, different things, and then choosing which monster's which. And then also, it's a small change, but on screens when there's only one monster in a game, have it say the monster. But if there's multiple, then it can say the first monster, the second monster, and stuff like that.
+
+**342.** (told what the monster picker will be)
+
+> I'm wanting this to be the list of monsters. Okay, 1's the classic. He sees in like heat vision / night vision, and he sees red is the classic. Okay, he's the one who's in the live game right now. 2 is the one you're working on. He's white, skinny, starved, and he sees in noise. Like his entire vision goes white, and he sees sound. It kind of works like echolocation. If nothing's moving, he can't see it. I want to make sure that that speed is the same as the classic monster until he's in night vision mode, and then he's a little bit faster so he can like launch and get people and stuff, and his snap range to people should be a little bit farther. I want another one called the Skinwalker, which is this ghoul thing. It looks like a dead animal, monstrous thing walking around, but its ability shapeshifts it into something that looks human from afar. But the closer you get, the more you realize that it is not a person. And I want to make sure, like, as a person thing, it can't attack, and it's half the speed. But it can see heartbeats while its doing it.
+> Then the flying thing, its ability is flight, no visual change.
+
+**343.** (while the Skinwalker was being started)
+
+> The ghoul shouldnt give off heat. And it shouldnt have a vision change either.
+
+**344.**
+
+> Give me a list of the monsters your going to add with a list of eachs ability and stats. So i can see the names and stuff and correct anything
+
+**345.** (after the list of the four monsters with their numbers: The Beast, The Pale One, The Skinwalker as a dead deer, The Shrike)
+
+> The skinwalker shouldn't be a dear. Just anything huge hulking beast that looks dead and barely gives off heat in either form. And it can transform into a human shaped monster. It can attack in both forms but hits like a human where shifted. No vision change, no heart beat thing either.
+> The shrike has no cool down. It just can either fly and walk or whatever.
+> They all give off heat, the skinwalker just gives off less.
+>
+> The Beast
+> The Pale One
+> Skin walker
+> Shrike
+>
+> The monsters normal view should be about what the humans see, but a bit better than normal, so they don't have any struggle. The beats and pale one can have pretty standard sight, so its in their favor to use their sight abilities. The others sight is better in general because it doesn't change. And the skin walker is slower in human form and way less dangerous, but can shift into the deadly original. It should take 2 or 3 seconds to shift. The flying one is weakest but can crush humans by faling out the sky on them.
+> They should all have distinct speeds and health
+
+**346.** (told that naming the game and joining mid-game could be reached again in setup)
+
+> you shouldn't be able to name your game or change those settings for public or private in setup or whatever. That is a complete thing when you first create your game. It should ask you, what do you want it named, and do you want this to be public or private, and then you can create your game, and from then that game settings are set until you leave the game and set up a new one. But then once you create the game, people can join it and stuff, even when you're setting up settings and things. And then once you create lobby, that kind of lets you see who everybody is and everything like that. So that is correct.
+
+**347.**
+
+> just kind of streamline how everything looks and goes and stuff. I like the feel and the way it is right now, but I want it polished and nice and modern and stuff. And I want the layout to be really good. Like, I want a huge ring of different people. And the more people join, people pose and stuff like that. Like, it should be cool and fun to play, a great party game for friends and stuff like that.
+
+**348.** just give me an update on how long everything's going to take and make sure it's good.
+
+**349.**
+
+> Make sure that you break down exactly what the 21 items are and give me an estimate on when everything will get done. And I pretty much want everything pretty good. Like, you don't have to take a huge amount of time into stuff that doesn't need it, but then make sure everything else is good quality.
+
+**350.**
+
+> I want you to do whatever you can. Make sure you prioritize the ones that should be prioritized, and notice that you will probably run out of usage 8 o'clock tomorrow in the evening. So prioritize like that, with that in mind.
+
+**351.**
+
+> This app is saying friday evening is the point the usage will max out
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

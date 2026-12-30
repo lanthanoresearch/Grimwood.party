@@ -57,6 +57,8 @@ const navGap = (v, a, b) => v < a ? a - v : v > b ? v - b : 0;
 function navFind(cur, list, x, y) {
   /* pictures that turn with left and right (More games), with their game's button beside them on a phone sideways: down goes to it */
   if (y > 0 && cur._arrow) { const g = cur.closest('.lzg'), a = g && g.querySelector('.lzgo'); if (a && list.includes(a)) return a }
+  /* a person you can turn with left and right (a profile): up is the tabs, down is what is said beside them */
+  if (y > 0 && cur.matches('.pfst .stage')) { const a = list.find(q => q.closest('.pfa,.pfi')); if (a) return a }
   /* a person's volume in the chat window turns with left and right, so down goes to the buttons beside it (mute first), and on from there */
   if (y > 0 && cur.type == 'range') { const g = cur.closest('.chpr'), a = g && [...g.querySelectorAll('button')].find(q => list.includes(q)); if (a) return a }
   const C = navBox(cur, cur), ax = y ? NV.ax ?? C.x : C.x, Q = [], Z = [];   // Z: scrolled out of sight, only when there is nothing else
@@ -80,10 +82,17 @@ function navFind(cur, list, x, y) {
   }
   if (W) return W;
   if (!Q.length && y) Q.push(...Z);
+  /* Customize with its lists at the side: up and down stay on the side you are on, left and right cross over */
+  if (y && innerWidth > innerHeight * .8 && cur.closest('#cust')) { const in_ = !!cur.closest('.cpanel'), S = Q.filter(k => !!k.e.closest('.cpanel') == in_); if (!S.length) return null; Q.splice(0, Q.length, ...S) }
   for (let p = cur.parentElement; p; p = p.parentElement) {
     const I = Q.filter(k => p.contains(k.e) && (y || !k.side)); if (!I.length) { if (p == document.body) break; continue }
     if (!y) return I.reduce((a, b) => b.f + abs(b.q.y - C.y) * .5 < a.f + abs(a.q.y - C.y) * .5 ? b : a).e;
     const n = I.reduce((a, b) => b.f < a.f - .5 || abs(b.f - a.f) < .5 && b.q.h < a.q.h ? b : a), row = I.filter(k => y > 0 ? k.q.t < n.q.b - n.q.h * .5 : k.q.b > n.q.t + n.q.h * .5);
+    /* whole controls right under you and before that one: its group lies round them (the code at the top and Open lobby at the foot, the settings between), so not past them */
+    if (Q.some(k => k.f + k.q.h <= n.f + 1 && !p.contains(k.e) && min(k.q.r, C.r) - max(k.q.l, C.l) > 8)) continue;
+    /* Customize on an upright phone: its header is at the top of the screen and its lists at the foot, and the small buttons over
+       your person are between the two */
+    if (p.classList.contains('cpanel') && Q.some(k => !p.contains(k.e) && k.f < n.f - 40)) continue;
     const s = k => navGap(ax, k.q.l, k.q.r) * 10 + abs(k.q.x - C.x) * .1;
     return row.reduce((a, b) => s(b) < s(a) ? b : a).e;
   }
@@ -147,6 +156,9 @@ function navGo(x, y, n = 0) {
   if (NV.fresh) { NV.fresh = 0; return }   // the first press only shows where you are
   if (x && navTurn(cur, x, n)) return;
   let t = navFind(cur, T.list, x, y);
+  /* the filter over the list of Achievements, with the categories at its left: down goes from it into the list and up
+     from there back to it, not across to them */
+  if (t && y && t.getBoundingClientRect().right < cur.getBoundingClientRect().left) t = (y > 0 ? cur.closest('.achf') && navList($('achL'))[0] : cur.closest('#achL') && $('achF').querySelector('[aria-pressed=true]')) || t;
   if (y) {
     /* something to read lies between here and there (or past the end): that is scrolled first */
     const p = navReader(T, cur, y), c = cur.getBoundingClientRect();
@@ -273,11 +285,12 @@ function navPress() {
 function navBack(how) {
   /* B always puts an open chat window away, even if its keyboard is up */
   const cP = $('chP');
-  if (cP && !cP.hidden && !DLG.on) { if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) oskClose(); if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose(); return }
+  if (cP && !cP.hidden && !DLG.on) { if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) oskClose(); chpBack(); return }
   if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) { oskClose(); return }
   const T = navTop(), r = T && T.screen; if (!r) return;
   if (DLG.on && r.id == 'dlg') { dlgCancel(); return }
-  const P = $('chP'); if (r == P) { if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose(); return }
+  const P = $('chP'); if (r == P) { chpBack(); return }
+  if (LO_POP.open) { loPopClose(); return }   // the loadouts (93)
   if (CUST.more) { custMore(false); if (DEV != 'touch') $('bMore').focus({preventScroll: true}); return }
   if (r.id == 'how' && playing()) { if (how == 'pad') closeHow(0); else $('hwY').click(); return }
   if (r.id == 'pause') { togglePause(false); return }
@@ -363,8 +376,8 @@ function navPad(B, was, g, dt) {
   if (!x && !y) { if (NV.rep) { NV.rep = null; navSlid() } }
   else if (NV.rep != d) { NV.rep = d; NV.repT = .36; NV.repN = 0; navGo(x, y, 0) }
   else if ((NV.repT -= dt) <= 0) { const t = document.activeElement; NV.repT = t && t.type == 'range' ? .045 : .11; navGo(x, y, ++NV.repN) }
-  /* the right stick scrolls what there is to read (it turns your person while customizing, 93) */
-  const ry = ax(3); if (abs(ry) > .25 && !(MENU.mode == 'cust' && G.phase == 'menu' && abs(ax(2)) > abs(ry))) { const T = NV.rd ? 0 : navTop(), p = NV.rd ||= T && navReader(T, document.activeElement, Math.sign(ry)); if (p) p.scrollTop += ry * 900 * dt } else NV.rd = null
+  /* the right stick scrolls what there is to read (it turns your person while customizing, 93, and the view of everyone in an open lobby, 94j) */
+  const ry = ax(3); if (abs(ry) > .25 && !lobTurns() && !(MENU.mode == 'cust' && G.phase == 'menu' && abs(ax(2)) > abs(ry))) { const T = NV.rd ? 0 : navTop(), p = NV.rd ||= T && navReader(T, document.activeElement, Math.sign(ry)); if (p) p.scrollTop += ry * 900 * dt } else NV.rd = null
   if (P(4)) navTab(-1); if (P(5)) navTab(1);
   if (P(6)) navTab(-1, 1) || navPage(-1); if (P(7)) navTab(1, 1) || navPage(1);
   if (P(0)) navPress(); else if (P(1)) navBack('pad');

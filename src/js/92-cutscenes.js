@@ -212,7 +212,7 @@ function showEnd() { if (G.phase == 'rise' || G.phase == 'res') return; startRis
 /* the heading: when it was, who won, one line. n: how short the date is said, 0 to 3 (92e takes what fits on one line) */
 function resWords(R, n = 0) {
   const w = n ? 'short' : 'long', D = {day: 'numeric', month: w}; if (n < 2) D.weekday = w;
-  $('ek').textContent = new Date(R.at).toLocaleDateString(undefined, D) + ' · ' + clk(R.t) + (R.len && n < 3 ? ' of ' + clk(R.len) : '') + (R.md && R.md.m && MODES[R.md.m] ? ' · ' + MODES[R.md.m].n : '');
+  $('ek').textContent = new Date(R.at).toLocaleDateString(undefined, D) + ' · ' + clk(R.t) + (R.len && n < 3 ? ' of ' + clk(R.len) : '') + (n < 4 && R.md && R.md.m && MODES[R.md.m] ? ' · ' + MODES[R.md.m].n : '');
   $('et').textContent = riseHead(R); $('es').textContent = riseLine(R);
 }
 function resScene(R, hist) {

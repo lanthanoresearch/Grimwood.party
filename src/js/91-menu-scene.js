@@ -32,7 +32,7 @@ function menuScene() {
   m.eye = 0;
   G.ents = [m, c]; G.gibs = [];
   MENU.swap = MENU.wipe = MENU.ghost = null; MENU.F = null; MENU.spin = MENU.spinT = 0; IN.spin = 0;
-  if (MENU.mode == 'cust') { MENU.mode = 'home'; MENU.view = 'home'; $('cust').hidden = true; $('mHome').hidden = false; $('menu').classList.remove('cz') }
+  if (MENU.mode == 'cust') { loPopClose(); MENU.mode = 'home'; MENU.view = 'home'; $('cust').hidden = true; $('mHome').hidden = false; $('menu').classList.remove('cz') }
   MENU.mon = {st: 'walk', t: 0, from: menuAt(-9, -16), to: menuAt(8, -15), eyes: 0, wait: 0, n: 0};
   menuSync();
 }
@@ -145,7 +145,7 @@ function monTick(m, cam, dt) {
    yaw/pitch: angle around the person, dof: depth-of-field strength */
 const FRAMES = {
   home: {y: 1.0, fit: 3.3, yaw: 0, pitch: .02, dof: .35},
-  body: {y: 1.0, fit: 2.6, yaw: .16, pitch: .04, dof: 1},     // hat to feet with room above and below (scripts/test-framing.mjs)
+  body: {y: .9, fit: 2.4,  yaw: .16, pitch: .04, dof: 1},    // hat to toes (they come out lower than the ankles), filling the height (scripts/test-framing.mjs)
   near: {y: 1.36, fit: 1.3, yaw: .1, pitch: .03, dof: 1},     // from the waist up (Quick build on an upright phone)
   face: {y: 1.6, fit: .74, yaw: -.32, pitch: .02, dof: 1},
   hands: {y: 1.02, fit: 2.0, yaw: .34, pitch: .07, dof: 1},
@@ -180,12 +180,17 @@ function menuFree() {
     MENU.free = r; MENU.freeT = T0 + .3; return r;
   }
   let x0 = 0, x1 = W, y0 = 0, y1 = H;
-  const p = restRect(document.querySelector('#cust .cpanel')), s = restRect($('spanel')), t = restRect($('thing'));
+  const p = restRect(document.querySelector('#cust .cpanel')), s = restRect($('spanel'));
   if (p.width && p.height) { if (p.height > H * .7) x0 = max(x0, p.right); else y1 = min(y1, p.top) }
-  if (s.width && s.height && !$('spanel').hidden) { if (s.height > H * .3 && s.left > W * .5) x1 = min(x1, s.left); else if (s.top < H * .3) y0 = max(y0, s.bottom) }
-  /* on an upright phone the card of the thing you picked stands at your person's side */
-  if (t.width && t.right < W * .5 && t.bottom <= y1 + 1) x0 = max(x0, t.right);
-  MENU.free = {x0, x1, y0: y0 + 8, y1: y1 - 8}; MENU.freeT = T0 + .4;
+  const up = W / H <= .8;
+  /* the stats: a card at the right, or on an upright phone a band on the sheet (93b statsShow) */
+  if (s.width && s.height) { if (up) y1 = min(y1, s.top); else x1 = min(x1, s.left) }
+  /* upright, the header lies over the picture at the top */
+  if (up) y0 = max(y0, restRect(document.querySelector('#cust .chead')).bottom);
+  /* on a computer the feet stand above the words at the foot of the picture */
+  { const d = restRect($('dragHint')); if (!up && d.height) y1 = min(y1, d.top + 4) }
+  /* the small buttons at the foot of a phone's picture stand beside the feet, not under them */
+  MENU.free = {x0, x1, y0: y0 + (up ? 4 : 8), y1: y1 - (up ? 14 : 8)}; MENU.freeT = T0 + .4;
   return MENU.free;
 }
 /* critically damped spring: starts and stops softly */
@@ -218,7 +223,7 @@ function menuCam(dt) {
   const cx = ((fz.x0 + fz.x1) / W - 1), cy = 1 - (fz.y0 + fz.y1) / H, hf = max(.2, (fz.y1 - fz.y0) / H);
   /* on the body view the frame is sized mostly for the tallest person, with the feet staying put, so a short person
      looks short and a tall one tall while the slider moves (F.hk eases in and out with the view) */
-  const h1 = sizeOf(c), hk = fr === FRAMES.body ? .72 : 0, hOf = k => lerp(h1, max(h1, 1 + TALL_SPAN), k), h = hOf(hk);
+  const h1 = sizeOf(c), hk = fr === FRAMES.body ? .35 : 0, hOf = k => lerp(h1, max(h1, 1 + TALL_SPAN), k), h = hOf(hk);
   /* far enough back that the person fits the free part of the screen both ways: their height, and their width with
      a torch held out (half the height), so a narrow gap between the panels never cuts an arm off */
   const wf = max(.15, (fz.x1 - fz.x0) / W);
@@ -256,6 +261,9 @@ function menuCam(dt) {
   const aim = sub(T, add(mul(R0, F.cx * fhx * Fd), mul(U0, F.cy * fhy * Fd)));
   const D = norm(sub(aim, cam));
   MENU.camInfo = {cam, D, hx: fhx, hy: fhy};
+  /* nothing of what grows there stands before their feet or in the lens: ferns and grass lie flat from them to the camera
+     (30-render seePlant) */
+  { const L = [], v = sub(cam, c.pos), l = hypot(v[0], v[2]) || 1; for (let s = 0; s < l + .6; s += .6) L.push([c.pos[0] + v[0] / l * s, 0, c.pos[2] + v[2] / l * s]); CAMV.see = {p: [0, 0, 0, 0], k: [0, 0, 0], lie: L, meter: 0} }
   DOF.focus = dist(cam, T); DOF.amt = GFX.dof ? F.dof * (TOUCH && Q === QUAL.low ? .6 : 1) : 0; DOF.on = 1;
   monTick(m, cam, dt);
   swapTick(c, dt);

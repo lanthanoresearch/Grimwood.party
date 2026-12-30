@@ -109,6 +109,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     byFc.set(a.fc, a.id);
     for (const h of Object.keys(a.toks)) byTok.set(h, a.id);
     lastOff.set(a.id, a.seen);
+    /* accounts that played before "last played" was kept: the last time they were here, taken once (opening the game later does not move it) */
+    if (!(a.lp > 0) && a.st.n) a.lp = a.seen;
   }
   let saveT = null, saving = Promise.resolve();
   function save() {
@@ -276,9 +278,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     }
     return best;
   }
-  /* when a last played: now while they are in a night, else when their last one was (accounts from before this was kept:
-     when they were last here, if they ever played). 0: they never played. */
-  const lpOf = a => ['night', 'res', 'solo'].includes(presence(a).st) ? Date.now() : a.lp || (a.st && a.st.n ? a.seen || 0 : 0);
+  /* when a last played: now while they are in a night, else when their last one was. 0: they never played. */
+  const lpOf = a => ['night', 'res', 'solo'].includes(presence(a).st) ? Date.now() : a.lp || 0;
   /* what someone may see of a's presence. Friends: everything (where, the game, when last seen, when they last played),
      unless a shows it to nobody (then a looks offline). Anyone else: only "online" or "playing" and when they last
      played, and only if a shows it to everyone. */
@@ -518,7 +519,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     }
     if (op == 'stat') {   // a night finished: totals that follow the account (at most one a minute counts)
       const took = statAdd(a, obj(m.d));
-      achAdd(a, m.ach); if (took) a.lp = Date.now(); save();
+      /* ago: how long the night waited on the device (played offline), so it does not count as played just now */
+      achAdd(a, m.ach); if (took) a.lp = Math.max(a.lp || 0, Date.now() - int(m.ago, 0, 400 * 864e5)); save();
       return reply({ok: 1, took: took ? 1 : 0, me: meOf(a)});   // took 0: too soon after the last one (the page sends it again later)
     }
     if (op == 'ach') {   // achievements: add this device's, answer with all of them (another device's unlocks come back here)

@@ -30,7 +30,7 @@ What it should be:
    rest. Letting go of one plays a short example of just that kind. **Back to normal** sets them all. The voice slider is the same value
    as the one in the chat panel, and each person keeps a slider of their own there. Names of the settings: S.vol (Everything), S.volSfx,
    S.volAmb, S.volMusic, and the chat's own `vol` for voices, because the sound upgrade (stream/audio) already uses them.
-6. Everything that makes a sound belongs to exactly one of these (60-audio, 38c water, 31e rim, 55 modes, 88e bonk, 96c, 96h, 34d animals, 53,
+6. Everything that makes a sound belongs to exactly one of these (the audio files 60 to 69, 38c water, 31e rim, 55 modes, 88e bonk, 96c, 96h, 34d animals, 53,
    the end film). Nothing goes round the sliders. Buttons and notifications count as game sounds.
 7. Somebody who had turned voices or one person above 100 % because they were too quiet starts at normal again, once.
 8. With everything at normal the game's own sounds are exactly as loud as before: how far a step is heard is part of the game.
@@ -38,5 +38,4 @@ What it should be:
 
 ## Then: better sounds and music (stream/audio, messages 51, 66, 72, 140, 326)
 
-Recorded screams, owls, foxes, water, steps; places that echo; a quiet, uneasy music under the night that grows with danger. Built two days ago on an older
-version; brought up to today's game and on top of the first part's sliders, checked, then out by itself.
+Done: docs/work/audio.md says how it works and what was measured.

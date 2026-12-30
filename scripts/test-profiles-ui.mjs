@@ -28,6 +28,7 @@ const port = 20000 + Math.floor(Math.random() * 20000), url = `http://127.0.0.1:
 const T0 = Date.now(), log = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's', ...a);
 let fails = 0;
 const ok = (c, what) => { if (c) log('ok  ', what); else { fails++; log('FAIL', what) } };
+const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every wait is that much longer
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-pui-'))}, stdio: ['ignore', 'pipe', 'pipe']});
 let srvLog = ''; srv.stdout.on('data', d => srvLog += d); srv.stderr.on('data', d => srvLog += d);
@@ -49,7 +50,7 @@ async function player(name, opt = DESK) {
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`S.tut=1`); await E(DRIVE);
-  const until = async (x, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(x)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,view:PROF.view,p:PROF.p&&{id:PROF.p.id,stub:PROF.p.stub,rel:relNow(PROF.p)},err:PROF.err,dir:PROF.dir&&PROF.dir.L.map(x=>x.name),fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.map(r=>r.name),rout:FR.rout.map(r=>r.name),lb:{host:LB.host,code:LB.code,in:LB.in,hold:LB.hold,n:LB.players.length},jn:$('jn').textContent})`)) } catch (e) {} return false };
+  const until = async (x, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(x)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,view:PROF.view,p:PROF.p&&{id:PROF.p.id,stub:PROF.p.stub,rel:relNow(PROF.p)},err:PROF.err,dir:PROF.dir&&PROF.dir.L.map(x=>x.name),fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.map(r=>r.name),rout:FR.rout.map(r=>r.name),lb:{host:LB.host,code:LB.code,in:LB.in,hold:LB.hold,n:LB.players.length},jn:$('jn').textContent})`)) } catch (e) {} return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in automatically', 60000);
   return {p, E, until, name, close: () => ctx.close()};
 }
@@ -163,7 +164,7 @@ async function part3() {
   const code = await A.E('LB.code');
   ok(await A.E(`!DLG.on&&SET.open&&$('codeRow').classList.contains('open')&&$('code').hidden&&$('bCopy').hidden&&!$('bShareG').hidden&&/Share link/.test($('bShareG').textContent)`), 'a public game is listed under Open games and shows no code, only Share link');
   ok(await A.E(`$('tLate').getAttribute('aria-pressed')=='true'`), '"Let people join mid-game" is on by default');
-  ok(await A.E(`!$('sVis')&&!$('visRow')&&!/anyone|only with the code|open games/i.test($('gsec').textContent+$('sumList').textContent)`), 'the settings do not show or change who can join');
+  ok(await A.E(`!$('sVis')&&!$('visRow')&&!/anyone|only with the code|open games/i.test($('psec').textContent+$('sumList').textContent)`), 'the settings do not show or change who can join');
   await shot(A, '08-lobby-open-desktop');
   /* the choice belongs to the game that was made: a code-only game shows its code and keeps it */
   await A.E(`lobbyLeave();` + made);
@@ -177,18 +178,19 @@ async function part3() {
   ok(await A.E(`SET.late===false&&$('tLate').getAttribute('aria-pressed')=='false'`), 'the host turns joining mid-game off');
   await A.E(`$('bGo').click()`); await A.until(`G.phase=='play'`, 'the night starts');
   /* Bram, with the code, during the night: he waits for the next one */
+  const bn = JSON.stringify(await B.E('ME.name'));   // (names are one of a kind on a server: the Bram of part 1 has his)
   await B.E(`openPlay();playView('join');joinCode('${code2}')`);
   await B.until(`/next one/.test($('jn').textContent)`, 'Bram is told he will be in for the next night');
   await shot(B, '09-join-next-night-phone');
-  ok(await B.E(`G.phase=='menu'`) && !(await A.E(`G.ents.some(e=>e.name=='Bram')`)), 'he is not put into the night');
+  ok(await B.E(`G.phase=='menu'`) && !(await A.E(`G.ents.some(e=>e.name==${bn})`)), 'he is not put into the night');
   /* the night ends: on the results he joins the party; Play again takes him in */
   await A.E(`endGame('dawn');G.endAt=performance.now()-6000`);
   await A.until(`G.phase=='rise'||G.phase=='res'`, 'night over');
   await A.E(`if(G.phase=='rise'){capHide();skipBtn(false);resScene(G.R||result('dawn'),false)}`);
-  await A.until(`LB.players.some(p=>p.name=='Bram')`, 'on the results, the host lets Bram into the party', 20000);
+  await A.until(`LB.players.some(p=>p.name==${bn})`, 'on the results, the host lets Bram into the party', 20000);
   await B.until(`/next one starts with you/.test($('jn').textContent)`, 'Bram hears that the next night starts with him');
   await A.E(`$('bAgain').click()`);
-  await B.until(`G.phase=='play'&&G.setup&&G.setup.code=='${code2}'&&G.me&&G.me.name=='Bram'`, 'Play again: Bram is in the next night with everyone', 60000);
+  await B.until(`G.phase=='play'&&G.setup&&G.setup.code=='${code2}'&&G.me&&G.me.name==${bn}`, 'Play again: Bram is in the next night with everyone', 60000);
   /* the pause card: a code-only game shows its code */
   await A.E(`togglePause(true)`); await A.until(`!$('pause').hidden`, 'pause');
   ok(await A.E(`!$('pcCode').hidden&&$('pcCode').textContent=='${code2}'`), 'the pause card of a code-only game shows its code');

@@ -16,7 +16,7 @@ function thingShown(A, tab, last) {
   } else if (pickf == 'st') {
     const k = START_KIT[i]; T.n = k == 'none' ? 'Bare hands' : T.n; T.ic = KIT_IC[k]; T.m = k == 'none' ? null : CARRY_TO[k] || k;
   } else if (pickf == 'so') {
-    const k = BELT_KIT[i]; T.m = k; if (!k) T.n = 'Your belt and a sleeve';
+    const k = BELT_KIT[i]; T.m = k; if (!k) T.n = 'Nothing on your belt';
   } else if (pickf == 'bo') {
     T.m = BELT_OUT[i]; if (!i) T.n = 'Nothing to pull out';
   } else if (pickf == 'sg' || pickf == 'fg') {
@@ -37,7 +37,7 @@ function thingStats(T) {
   const out = [], put = (l, v, good) => { if (v != null && v !== '') out.push({l, v: String(v), good: good || 0}) };
   const m = T.m;
   /* clothes, shoes, gloves, masks: the real difference this piece makes on an average person */
-  if (!m && TSTAT_F[T.f] && T.i) {
+  if (!m && TSTAT_F[T.f] && (T.i || T.f == 'sh')) {
     /* (shoes are compared with bare feet, the quietest: so every shoe says how much louder it is) */
     const bi = T.f == 'sh' ? (T.i == 3 ? 0 : 3) : 0;
     const base = cleanAp({...AP0, [T.f]: bi}), cur = cleanAp({...AP0, [T.f]: T.i});
@@ -51,7 +51,7 @@ function thingStats(T) {
     const en = b.stamina.total - a.stamina.total;
     if (abs(en) >= .5) put('Stamina', (en > 0 ? '+' : '−') + round(abs(en)) + '%', en > 0 ? 1 : -1);
     const sp = b.speed.total - a.speed.total;
-    if (abs(sp) >= .02) put('Speed', (sp > 0 ? '+' : '−') + _tn1(abs(sp)) + ' m/s', sp > 0 ? 1 : -1);
+    if (abs(sp) >= .02) put('Speed', (sp > 0 ? '+' : '−') + fmtSpeed(abs(sp)), sp > 0 ? 1 : -1);
     const se = b.seen.total - a.seen.total;
     if (abs(se) >= .05) put('Easy to see', (se > 0 ? '+' : '−') + _tn1(abs(se)) + '%', se < 0 ? 1 : -1);
     const ht = b.heat.total - a.heat.total;
@@ -63,18 +63,18 @@ function thingStats(T) {
   if (!m || m == 'none') return out;
   const ck = CARRY[m] ? m : (CARRY_OF[m] || m), c = CARRY[ck] || CARRY.stick;
   /* what it weighs, and what carrying it does to how loud your steps are */
-  if (c.mass) put('Weight', _tn1(c.mass) + ' kg');
+  if (c.mass) put('Weight', fmtMass(c.mass));
   const loud = (c.noise || 0) + min(.3, c.mass * .02);
   if (loud > .005) put('Walking noise', '+' + round(loud * 100) + '%', -1);
   if (m == 'flaregun') { put('Damage', FLG.dmg); put('Burns people', FLG.hurt); put('Flares', FLG.n) }
   else if (GUNS[m]) {
-    put('Shot damage', MON_GUN[m] ?? 0); if (GUN_R[m]) put('Gun reach', GUN_R[m] + ' m');
+    put('Shot damage', MON_GUN[m] ?? 0); if (GUN_R[m]) put('Gun reach', fmtLen(GUN_R[m]));
     put('Holds', GUNS[m].cap); if (WPN[m]) put('Swing', WPN[m].d);
   } else if (WPN[m] && !['tq', 'map', 'decoy'].includes(m)) {
-    put('Damage', WPN[m].d); put('Reach', _tn1(WPN[m].r) + ' m'); if (THROWD[m]) put('Throw', THROWD[m]);
+    put('Damage', WPN[m].d); put('Reach', fmtLen(WPN[m].r)); if (THROWD[m]) put('Throw', THROWD[m]);
   }
-  if (m == 'torch' || m == 'flash') { put('Shows at', round(lightSeen(m)) + ' m'); put('Lasts', _tn1((m == 'torch' ? TORCH_T : FLASH_T) / 60) + ' min') }
-  if (m == 'nvg') put('Night sight', round(nightReach(true, null)) + ' m');
+  if (m == 'torch' || m == 'flash') { put('Seen from', fmtLen(lightSeen(m))); put('Lasts', _tn1((m == 'torch' ? TORCH_T : FLASH_T) / 60) + ' min') }
+  if (m == 'nvg') put('Night sight', fmtLen(nightReach(true, null)));
   if (m == 'thg') put('Sees', 'body heat');
   if (m == 'helm') put('Protection', '+' + round(biteGuard(AP0, true, 0) * GUARD_K.bite * 100) + '%', 1);
   if (m == 'decoy') put('Lasts', _tn1(DECOY_T / 60) + ' min');
@@ -96,7 +96,7 @@ function thingUI() {
   if (THG.stats != sk) {
     THG.stats = sk; const sb = $('thS'); sb.textContent = '';
     for (const q of S) { const sp = el('span', q.good > 0 ? 'g' : q.good < 0 ? 'b' : ''); sp.append(el('b', null, q.l), q.v); sb.append(sp) }
-    sb.hidden = !S.length;
+    if (!S.length) sb.append(el('span', 'tnone', 'Changes none of your stats'));
   }
   /* a carried thing by itself; clothes as they are on you, close up, with nothing over them, fading out at the edges.
      Gloves look the same on everybody and are lost beside a pair of trousers: they have the picture of their own button */
@@ -108,7 +108,7 @@ function thingUI() {
     if (!c && make) thingSoon(pk, () => cl ? clothPic(cl, ap) : thingDraw(T.m));
   }
 }
-/* the full card of the thing you picked, in a pop-up: on an upright phone the card in the corner is only its picture
+/* the full card of the thing you picked, in a pop-up: on a phone the card is a small button with its picture and name
    (so the person has the room), and a tap opens this (93c-thing-card; owner: docking and pop-ups) */
 function thingPopName(n) { const h = $('dlgT'); if (h && DLG.on && DLG.on.o.cls == 'thingpop') h.textContent = n }
 function thingPop() {
@@ -123,7 +123,7 @@ function thingPop() {
   }
   const sb = $('thS'), w = el('div', 'tstats');
   for (const q of sb.children) w.append(q.cloneNode(true));
-  if (w.childElementCount) body.append(w); else body.append(el('p', 'tnone', 'Nothing to show for this one.'));
+  body.append(w);
   THG.open = T.n;
   dlgOpen({ title: T.n, body, buttons: [['Close', 'txt']], cls: 'thingpop', focus: 0,
     closed: () => { THG.open = '' } });

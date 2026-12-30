@@ -30,7 +30,7 @@ for (const k of ALL) console.log(`  ${k.padEnd(8)} ${thr[k].d.toFixed(1)}${thr[k
 check(NEW.every(k => thr[k].gone && thr[k].lies == 1), 'each can be thrown and then lies there to take'); check(NEW.every(k => thr[k].d > 3), 'each hurts where it lands'); check(NEW.every(k => thr[k].d <= thr.spear.d + .01), 'the spear flies best');
 
 console.log('Lying on the ground');
-for (const k of NEW) { const r = J(`(()=>{const [h]=__set('${k}',60);dropItem(h,'tool');__hold({},4);const i=G.items[0];const y=i.p[1]-terrainH(i.p[0],i.p[2]);const x=interact(h);return{y,fly:i.fly||0,flat:Math.abs(i.d[1]),say:x&&x.s}})()`); check(!r.fly && r.y > -.03 && r.y < .12 && r.flat < .35, `${k}: comes to rest on the ground, flat (${(r.y * 100).toFixed(1)} cm)`); check(/^Take /.test(r.say || ''), `${k}: "${r.say}"`) }
+for (const k of NEW) { const r = J(`(()=>{const [h]=__set('${k}',60);dropItem(h,'tool');__hold({},4);const i=G.items[0];const y=i.p[1]-terrainH(i.p[0],i.p[2]);const x=interact(h);return{y,fly:i.fly||0,flat:Math.abs(i.d[1]),say:x&&x.s}})()`); check(!r.fly && r.y > -.03 && r.y < .12 && r.flat < .35, `${k}: comes to rest on the ground, flat (${(r.y * 100).toFixed(1)} cm)`); check(/^Pick up /.test(r.say || ''), `${k}: "${r.say}"`) }
 
 console.log('In an AI\'s hands');
 { const {nodeNight} = await import('./lib-node-sim.mjs'), N = nodeNight({role: 'h', pre: 'SET.max=3;SET.mon=1', seed: 'ARMS2'}); N.run(2);
