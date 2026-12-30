@@ -177,18 +177,19 @@ async function part3() {
   ok(await A.E(`SET.late===false&&$('tLate').getAttribute('aria-pressed')=='false'`), 'the host turns joining mid-game off');
   await A.E(`$('bGo').click()`); await A.until(`G.phase=='play'`, 'the night starts');
   /* Bram, with the code, during the night: he waits for the next one */
+  const bn = JSON.stringify(await B.E('ME.name'));   // (names are one of a kind on a server: the Bram of part 1 has his)
   await B.E(`openPlay();playView('join');joinCode('${code2}')`);
   await B.until(`/next one/.test($('jn').textContent)`, 'Bram is told he will be in for the next night');
   await shot(B, '09-join-next-night-phone');
-  ok(await B.E(`G.phase=='menu'`) && !(await A.E(`G.ents.some(e=>e.name=='Bram')`)), 'he is not put into the night');
+  ok(await B.E(`G.phase=='menu'`) && !(await A.E(`G.ents.some(e=>e.name==${bn})`)), 'he is not put into the night');
   /* the night ends: on the results he joins the party; Play again takes him in */
   await A.E(`endGame('dawn');G.endAt=performance.now()-6000`);
   await A.until(`G.phase=='rise'||G.phase=='res'`, 'night over');
   await A.E(`if(G.phase=='rise'){capHide();skipBtn(false);resScene(G.R||result('dawn'),false)}`);
-  await A.until(`LB.players.some(p=>p.name=='Bram')`, 'on the results, the host lets Bram into the party', 20000);
+  await A.until(`LB.players.some(p=>p.name==${bn})`, 'on the results, the host lets Bram into the party', 20000);
   await B.until(`/next one starts with you/.test($('jn').textContent)`, 'Bram hears that the next night starts with him');
   await A.E(`$('bAgain').click()`);
-  await B.until(`G.phase=='play'&&G.setup&&G.setup.code=='${code2}'&&G.me&&G.me.name=='Bram'`, 'Play again: Bram is in the next night with everyone', 60000);
+  await B.until(`G.phase=='play'&&G.setup&&G.setup.code=='${code2}'&&G.me&&G.me.name==${bn}`, 'Play again: Bram is in the next night with everyone', 60000);
   /* the pause card: a code-only game shows its code */
   await A.E(`togglePause(true)`); await A.until(`!$('pause').hidden`, 'pause');
   ok(await A.E(`!$('pcCode').hidden&&$('pcCode').textContent=='${code2}'`), 'the pause card of a code-only game shows its code');

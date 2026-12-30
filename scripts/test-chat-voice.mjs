@@ -249,7 +249,7 @@ ok(await B.E(`PH.st=='type'&&document.activeElement==$('phI')`), 'Enter takes th
 await A.E(`vModeSet('tap');0`); await sleep(200);
 ok(await A.E(`!VC.talk&&!VC.ptt`), 'tap: silent until the first tap');
 await A.E(`vPttDown().then(()=>vPttUp());0`); await A.until(`VC.talk`, 'tap: one tap and let go, and you talk', 8000); await sleep(400);
-ok(await A.E(`VC.talk&&/Talking/.test($('vBt').textContent)&&$('vB').classList.contains('on')&&!$('vB').hidden`), 'tap: still talking after letting go, and the button says so');
+ok(await A.E(`VC.talk&&/Talking/.test($('vBt').textContent)&&$('vB').classList.contains('on')&&!$('vB').hidden`), 'tap: still talking after letting go, and the button says so (' + await A.E(`[VC.talk,$('vBt').textContent,$('vB').className,$('vB').hidden].join(' / ')`) + ')');
 ok(await A.E(`!$('vT').children.length`), 'your own talking puts nothing else on your screen');
 await A.E(`vPttDown().then(()=>vPttUp());0`); await sleep(300);
 ok(await A.E(`!VC.talk&&!VC.ptt`), 'tap: the second tap stops it');

@@ -189,7 +189,7 @@ async function part2() {
   /* the page reloads (or Android throws the tab away): straight back into the party */
   await C.p.reload(); await C.p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW}); await C.p.evaluate(() => window.__ready);
   await C.until(`G.phase=='menu'&&!$('lobby').hidden&&LB.in&&LB.code==${JSON.stringify(code)}`, 'Cleo reloads the page in the lobby: she is back in the party by herself', 40000);
-  await A.until(`LB.players.length==3&&LB.players.some(p=>p.name=='Cleo')`, 'and the host lists her again');
+  await A.until(`LB.players.length==3&&LB.players.some(p=>p.name==${JSON.stringify(await C.E('ME.name'))})`, 'and the host lists her again');
   /* a member leaves on their own */
   await C.E(`lobbyLeave()`);
   await A.until(`LB.players.length==2`, 'Cleo leaving on her own: the party goes on without her');
