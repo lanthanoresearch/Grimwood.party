@@ -3,7 +3,7 @@
    did (#toast). In the menus they share one look and one place (one pile), in the free part of the screen: the lower
    right where there is room, never over a header, a tab, the main button or the game's name. A phone shows one card at a
    time and the next waits. In a night each has its own place (86c-touch-layout, social.css), on the results too (social6-end). */
-const NOTE = {key: '', on: false, at: null};
+const NOTE = {key: '', on: false, at: null, held: null};
 const noteSmall = () => innerWidth <= 620 || innerHeight <= 500;
 const noteMenus = () => !(playing() && !paused) && $('end').hidden && G.phase != 'rise' && G.phase != 'cut';
 /* the part of the page a phone's own keyboard, or the controller's, leaves free: [top, bottom] */
@@ -49,11 +49,15 @@ function notePlace() {
   /* looked for again only when the pile or the screen under it changes: it does not wander while you read it */
   const key = [W, h, innerWidth, ...seenY(), ...[...document.querySelectorAll('.scr,#set,#cust,#dlg,#chP,#mHome,#how')].map(e => +e.hidden), PROF.view, G.phase].join();
   const fresh = !NOTE.key; if (key != NOTE.key) { NOTE.key = key; NOTE.at = noteSpot(W, h) }
+  /* the card under the pointer stays under it, whatever comes or goes around it */
+  const hn = NC.list.find(n => n.hold && n.el.isConnected), H = NOTE.held;
+  if (hn && H && H.n == hn) NOTE.at = [NOTE.at[0], min(max(H.top - hn.el.offsetTop, seenY()[0] + 4), seenY()[1] - h - 4)];
+  NOTE.held = hn ? {n: hn, top: NOTE.at[1] + hn.el.offsetTop} : null;
   let [x, y] = NOTE.at; const right = x + W > innerWidth - 60, mid = !right && x > 60 || W > innerWidth - 60;
   S.forEach((e, i) => {
-    const st = e.style, ew = e.offsetWidth; if (fresh) st.transition = 'none';
+    const st = e.style, ew = e.offsetWidth; if (fresh || hn) st.transition = 'none';
     st.right = st.bottom = 'auto'; st.left = round(right ? x + W - ew : mid ? x + (W - ew) / 2 : x) + 'px'; st.top = round(y) + 'px'; y += hs[i] + g;
-    if (fresh) { void e.offsetWidth; st.transition = '' }
+    if (fresh || hn) { void e.offsetWidth; st.transition = '' }
   });
 }
 {

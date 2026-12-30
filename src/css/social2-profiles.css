@@ -68,7 +68,7 @@
 .port.stage.wait::before{animation:pfwait 1.6s ease-in-out infinite alternate}
 @keyframes pfwait{from{opacity:.15}to{opacity:.4}}
 .pfturn{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:var(--fs-xs);color:var(--dim);letter-spacing:.06em;pointer-events:none;z-index:2}
-.pfi{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:2px 10px 28px 2px;display:flex;flex-direction:column;gap:var(--s3)}
+.pfi{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;margin-left:-4px;padding:4px 10px 28px 6px;display:flex;flex-direction:column;gap:var(--s3)}
 .pfi>*{flex:none}
 .pfi>.frh{margin:var(--s4) 0 -2px}
 .pfi>.frh.wb{align-items:center;min-height:40px}.frh.wb small{white-space:nowrap}.frh.wb .pfmore{margin-left:auto}

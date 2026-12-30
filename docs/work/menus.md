@@ -13,7 +13,7 @@ Owner messages 336 (this work), 49, 88, 112, 121, 142, 217, 219. Words of 336: "
 7. **Sizes**: words never under 11 px (12 on a phone), touch targets at least 40 px (36 in a dense row), text aligned to one left edge, spaces from 4-8-12-16-24.
 8. **Works with** touch, mouse, keyboard and controller, upright and sideways, with large text (Settings, Accessibility).
 9. No model of ours in the way: in Customize and the lobby the people get the room; panels are as small as they can be and still easy.
-10. **A row of a person**: picture, name, one line about them, one button (Invite in a lobby, else Join, else Message), and the rest behind the dots. The dots open a list, one thing under the other (`dlgActs`, 95e-notices). A row that only opens the profile ends in an arrow.
+10. **A row of a person**: picture, name, one line about them, one button (Invite in a lobby, else Join, else Message), and the rest behind the dots. The dots open a list, one thing under the other (`dlgActs`, 95e-notices). A row that only opens the profile ends in an arrow. A message has the speech bubble; the handset is the phone you hold in a night (and the Chat button of a game).
 11. **Small news** (a friend's card, an achievement, the line about what you just did): one look, one pile, placed by 95e-notices where it covers no header, tab or main button. A phone shows one at a time. Never place one with CSS of its own in a menu.
 
 ## Look at it
