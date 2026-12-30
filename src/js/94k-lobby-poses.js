@@ -47,7 +47,7 @@ function lobAssign(P) {
   let two = n < 4 ? 0 : Math.round(n / 5); for (let q = 0; q < n && two; q++) {
     const i = (q * 5 + 1) % n, j = (i + 1) % n; if (P[i].pose || P[j].pose || i == j) continue;
     if (LONGT[K[i]] || LONGT[K[j]] || nb(i).some(a => a != j && P[a].mate) || nb(j).some(a => a != i && P[a].mate)) continue;
-    pair(i, j, poseOfK[(two + (id[i] & 1)) % 2 ? 'mates' : 'back']); two--;
+    pair(i, j, poseOfK[two % 2 ? 'mates' : 'back']); two--;
   }
   const wild = Math.floor(n / 3); let w = 0; P.forEach((p, i) => {
     if (p.pose) return; const k = K[i], e = lobEpoch(H(i, 1)), kind = k == 'torch' ? 'torch' : k == 'flashlight' ? 'flash' : k == 'shotgun' || k == 'fork' || k == 'spear' || k == 'axe' ? 'long' : SHOULDERED[k] ? 'arm' : k == 'none' || k == 'decoy' ? 'none' : 'small';
@@ -60,15 +60,25 @@ function lobAssign(P) {
 function lobGroups() {
   const R = LOB_SC.roster; if (!R || !R.length) return; const n = R.length;
   const P = [...R].sort((a, b) => a.li - b.li); lobAssign(P); LOB_SC.epN = R.map(p => lobEpoch(0)).join();
-  const L = lobPlaces(n).map(q => ({...q, ox: 0, oz: 0, face: null, sd: null}));
-  R.forEach((p, i) => { const D = POSES[p.pose], q = L[i];
-    if (D && D.turn == 'fire') { const f = atan2(-q.x, -q.z), d = wrapA(f - q.yaw); q.face = q.yaw + clamp(d, -1.15, 1.15) }
+  /* the ring is turned a little so that nobody is hidden from the front; as it was while that is as good */
+  let L = null, best = -9; const now = LOB_PLC.n == n && LOB_SC.L ? LOB_PLC.off : null, st = TAU / n;
+  for (const off of n < 3 ? [0] : [now ?? 0, ...[0, .06, -.06, .12, -.12, .18, -.18, .24, -.24, .3, -.3].map(k => k * st)]) { const T = lobTogether(R, lobPlaces(n, off)), s = lobFree(T, n) - (off === now ? 0 : .012) - abs(off) / st * .01; if (s > best) { best = s; L = T; L.off = off } }
+  lobPlaces(n, L.off);
+  /* somebody low behind somebody else, if they did not choose it, stands up instead */
+  R.forEach((p, i) => { if (L[i].low && L[i].hid < 0 && poseN(p.po) != p.pose) { const by = [R[(i + 1) % n].pose, R[(i + n - 1) % n].pose]; p.pose = ['easy', 'thumb', 'look'].map(k => poseOfK[k]).find(v => !by.includes(v) && poseFits(lobKit(p), v)) || 1; L[i].low = 0 } });
+  LOB_SC.L = L; LOB_SC.ringOf = P;
+}
+/* the places with those who do something together moved to each other, and who faces where */
+function lobTogether(R, at) {
+  const L = at.map(q => ({...q, ox: 0, oz: 0, face: null, sd: null}));
+  R.forEach((p, i) => { const D = POSES[p.pose], q = L[i]; q.low = D && (D.seat || D.k == 'kneel') ? 1 : 0;
+    if (D && D.turn == 'fire') q.face = q.yaw + clamp(wrapA(atan2(-q.x, -q.z) - q.yaw), -1.05, 1.05);
     const m = p.mate, j = m ? R.indexOf(m) : -1; if (j < 0) return;
     /* two together: side by side as the camera sees them, half way between their places */
     const o = L[j], fy = atan2(sin(q.yaw) + sin(o.yaw), cos(q.yaw) + cos(o.yaw)), ax = [cos(fy), -sin(fy)], s = (o.x - q.x) * ax[0] + (o.z - q.z) * ax[1] || (i < j ? 1 : -1), g = s > 0 ? 1 : -1, back = D.k == 'back', w = back ? .20 : .27;
     q.sd = g > 0 ? 0 : 1; q.ox = (q.x + o.x) / 2 - g * ax[0] * w - q.x; q.oz = (q.z + o.z) / 2 - g * ax[1] * w - q.z; q.face = back ? fy - g * 1.12 : fy;
   });
-  LOB_SC.L = L; LOB_SC.ringOf = P;
+  return L;
 }
 /* where the walk (94j lobStep) takes somebody, once the poses are known */
 const lobTarget = (i, n) => LOB_SC.L && LOB_SC.L.length == n ? LOB_SC.L[i] : lobPlaces(n)[i];
@@ -100,7 +110,7 @@ function lobMind(h, w, dt) {
   else if (w.hi > T0 && !(p.po > 0) && !TWO[kit]) id = poseOfK.wave;
   else if (p.mate && q) { const m = lobScenePlayerEnt(p.mate); if (m && m._w && !m._w.come) { x.m = m; x.sd = q.sd; x.go = 1 } else id = poseOfK[id == poseOfK.back ? 'cross' : 'easy'] }
   if (h._act != null) { const A = h.act; if (A) { A.t += dt; if (A.t > A.len * .5 && !A.mid) { A.mid = 1; const ps = x.stuck; poseHold(h, h._act); if (ps && x.stuck != ps) x.fade = null } if (A.t >= A.len) { h.act = null; h.useP = null } } if (!h.act) { x.id = h._act; h._act = null } }
-  else if (!w.at && w.v > .3) { if (x.id) x.id = 0 }                      // (on the way: arms at the sides, what they set down is taken along when they stop)
+  else if (!w.at && (w.v > .3 || w.far > .5)) { if (x.id) x.id = 0 }                      // (on the way: arms at the sides, what they set down is taken along when they stop)
   else if (x.id0 !== id || !x.id) lobTake(h, id, w.set || S.calm);
   if (w.at || w.v < .3) w.set = 0;
   x.key = id + '|' + (x.sd ?? '');

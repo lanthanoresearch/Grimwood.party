@@ -57,25 +57,26 @@ function lobRoster() {
 /* ---------- the ring ----------
    In the fire's own frame (metres, +z towards the camera). It is as wide as the picture allows: wider than deep on a wide
    screen, deeper than wide on an upright phone. */
-const lobRingR = n => clamp(1.5 + .27 * n, 1.8, 4.8);
+const lobRingR = n => clamp(1.55 + .2 * n, 1.8, 4);
 function lobRingKx() {
   const r = LOB_SC.st, a = r ? r.width / max(1, r.height) : innerWidth / max(1, innerHeight);
-  return clamp(.62 + .34 * a, .72, 1.22);
+  return clamp(.08 + .57 * a, .68, 1.06);
 }
-const LOB_PLC = {k: '', L: []};
-/* where each of n stand: you first, a little to the side of the middle, so nobody stands between you and the fire and nobody behind it */
-function lobPlaces(n) {
-  const kx = lobRingKx(), arr = LOB_SC.arr || 1, key = n + '|' + kx.toFixed(2) + '|' + arr; if (LOB_PLC.k == key) return LOB_PLC.L;
-  const R = lobRingR(n), rx = R * kx, rz = R / sqrt(kx), at = a => [sin(a) * rx, cos(a) * rz];
-  const step = TAU / n, a0 = n == 1 ? -.62 : n % 2 ? -step / 4 : -step / 2, L = [];
-  for (let i = 0; i < n; i++) {
-    const a = a0 - i * step, [x, z] = at(a); let yaw;
-    if (arr == 1) yaw = atan2(-x, rz * 1.9 - z);                                   // all towards a point just in front of the ring
-    else if (arr == 2) yaw = atan2(-x, -z);                                        // round the fire, looking into it
-    else { const f = atan2(-x, -z); yaw = z > .25 * rz ? f + (x > 0 ? 1 : -1) * 1.95 : f + clamp(-f, -.5, .5) }   // the near ones turned round to you, the far ones to the fire
-    L.push({a, x, z, yaw, rx, rz});
-  }
-  LOB_PLC.k = key; return LOB_PLC.L = L;
+const LOB_PLC = {k: '', L: [], n: 0, off: 0};
+/* where each of n stand: you first, a little to the side of the middle, the rest to the left of you and on round the fire.
+   All of them face a point just before the ring, so every face is turned to you and none away from the fire. */
+function lobPlaces(n, off = LOB_PLC.n == n ? LOB_PLC.off : 0) {
+  const kx = lobRingKx(), key = n + '|' + kx.toFixed(2) + '|' + off.toFixed(3); if (LOB_PLC.k == key) return LOB_PLC.L;
+  const R = lobRingR(n), rx = R * kx, rz = R / sqrt(kx), step = n == 2 ? 1.75 : TAU / n, a0 = n == 1 ? -.62 : -step / 2 + off, L = [];
+  for (let i = 0; i < n; i++) { const a = a0 + i * step, x = sin(a) * rx, z = cos(a) * rz; L.push({a, x, z, yaw: atan2(-x, rz * 1.9 - z), rx, rz}) }
+  Object.assign(LOB_PLC, {k: key, n, off}); return LOB_PLC.L = L;
+}
+/* how free everybody is seen from the front with the ring turned by this much: the least room between any two and the fire, as
+   parts of the picture (P: their places, two together where they really stand) */
+function lobFree(P, n) {
+  const R = lobRingR(n), el = lobRise(), d = R * 2.5 + 2.2, cz = cos(el) * d, cy = .85 + sin(el) * d, V = P.map(q => { const x = q.x + (q.ox || 0), z = q.z + (q.oz || 0), D = cz - z; return {x: x / D, D, top: ((q.low ? 1.35 : 1.8) - cy) / D, face: ((q.low ? 1.15 : 1.62) - cy) / D, q} });
+  let s = .12; for (const a of V) a.q.hid = 9; for (const a of V) { if (a.D < cz) s = min(s, abs(a.x) - .75 / cz - .3 / a.D + .05); for (const b of V) if (a.D < b.D - .3) { const o = abs(a.x - b.x) - .33 / a.D - .26 / b.D, up = b.face - a.top; const f = max(o, up > 0 ? min(up, .05) + o * .3 : -9); b.q.hid = min(b.q.hid, f); s = min(s, f) } }
+  return s;
 }
 const lobAt = (x, z) => menuAt(x, LOB_Z + z);
 
@@ -133,19 +134,21 @@ function lobStep(dt) {
     const rx = q.rx * rk, rz = q.rz * rk, r = (rx + rz) / 2, ta = w.out ? w.a : w.a + wrapA(q.a - w.a), da = ta - w.a, tk = w.out ? 1 + 9 / r : 1, dk = tk - w.k;
     if (still && !w.out) { w.a = q.a; w.k = 1; w.va = w.vk = 0; w.ox = q.ox || 0; w.oz = q.oz || 0 }
     else {
-      w.va = lobPace(w.va, da * r, 1.15, 1.3, dt); w.a += clamp(w.va * dt / r, -abs(da), abs(da));
-      w.vk = lobPace(w.vk, dk * r, w.come || w.out ? 1.75 : .9, 1.5, dt); w.k += clamp(w.vk * dt / r, -abs(dk), abs(dk));
+      /* first up from the knee or the log, then off */
+      const lo = h.rig.px ? max(h.rig.px.b.kn || 0, h.rig.seatK || 0) : 0, go = 1 - smooth(.08, .35, lo);
+      w.va = lobPace(w.va, da * r, 1.15 * go, 1.3, dt); w.a += clamp(w.va * dt / r, -abs(da), abs(da));
+      w.vk = lobPace(w.vk, dk * r, (w.come || w.out ? 1.75 : .9) * go, 1.5, dt); w.k += clamp(w.vk * dt / r, -abs(dk), abs(dk));
       /* nearer to somebody for a pose together, and back */
       const ex = (w.out ? 0 : q.ox || 0) - w.ox, ez = (w.out ? 0 : q.oz || 0) - w.oz, el = hypot(ex, ez); if (el > 1e-4) { const s = min(el, .8 * dt, el * 3 * dt + .0004); w.ox += ex / el * s; w.oz += ez / el * s }
     }
     if (w.come && w.k < 1.02) w.come = 0;
-    const p = lobAt(sin(w.a) * rx * w.k + w.ox, cos(w.a) * rz * w.k + w.oz), o = w.p, first = !o || hypot(p[0] - o[0], p[2] - o[2]) > .6;
-    w.p = p; w.first = first; h.pos = p; h.state = 'ok'; h.ground = true; h.pitch = 0; h.tt = 0;
+    const p = lobAt(sin(w.a) * rx * w.k + w.ox, cos(w.a) * rz * w.k + w.oz), o = w.p, first = !o || hypot(p[0] - o[0], p[2] - o[2]) > (still ? .2 : .6);
+    w.p = p; w.first = first; h.pos = p; h.state = 'ok'; h.ground = true; h.tt = 0;
     h.vel = first || !(dt > 0) ? [0, 0, 0] : [(p[0] - o[0]) / dt, 0, (p[2] - o[2]) / dt];
     const v = hypot(h.vel[0], h.vel[2]), far = w.out ? 9 : hypot(da * r, dk * r);
     /* on the way they look where they go; the last steps are taken facing the others */
     const ty = v > .55 && far > .8 ? atan2(h.vel[0], h.vel[2]) : menuR.yaw + (q.face ?? q.yaw), y0 = first ? ty : h.yaw;
-    h.yaw = first ? ty : dampA(y0, ty, 4.5, dt); w.v = v; w.at = !w.out && far < .12 && v < .2 && abs(wrapA(ty - h.yaw)) < .5;
+    h.yaw = first ? ty : y0 + clamp(wrapA(ty - y0) * (1 - exp(-4.5 * dt)), -3.2 * dt, 3.2 * dt); w.v = v; w.far = far; w.at = !w.out && far < .12 && v < .2 && abs(wrapA(ty - h.yaw)) < .5;
     if (first) { h.rig.first = 1; h.look = h.yaw }
     lobMind(h, w, dt);
   };
@@ -166,14 +169,14 @@ function lobSceneClear() {
       }
     }
   }
-  LOB_SC.ents.clear(); LOB_SC.gone = []; LOB_SC.on = 0; LOB_SC.sig = ''; LOB_SC.roster = null; LOB_SC.mine = null; LOB_SC.d = LOB_SC.R = LOB_SC.idle = LOB_SC.sway = 0; LOB_SC.orb.yaw = LOB_SC.orb.pitch = 0; LOB_SC.fit = LOB_SC.L = LOB_SC.news = null; LOB_SC.cheer = LOB_SC.full = LOB_SC.ready = LOB_SC.cd = 0; if (typeof lobPoseBox == 'function' && $('poseBox')) lobPoseBox(false);
+  LOB_SC.ents.clear(); LOB_SC.gone = []; LOB_SC.on = 0; LOB_SC.sig = ''; LOB_SC.roster = null; LOB_SC.mine = null; LOB_SC.d = LOB_SC.R = LOB_SC.idle = LOB_SC.sway = 0; LOB_SC.orb.yaw = LOB_SC.orb.pitch = 0; LOB_SC.fit = LOB_SC.L = LOB_SC.news = LOB_SC.kx = null; LOB_SC.cheer = LOB_SC.full = LOB_SC.ready = LOB_SC.cd = 0; if (typeof lobPoseBox == 'function' && $('poseBox')) lobPoseBox(false);
 }
 function lobScenePlayerEnt(p) { return p.me ? (G.ents && G.ents[1]) : LOB_SC.ents.get(p.id) }
 
 /* ---------- the camera ----------
    It looks at the ring from the side you stand on, a little from above so that those behind are seen between and over those in
    front, and just far enough to have all of them in the free part of the screen. */
-function lobRise() { const n = LOB_SC.roster ? LOB_SC.roster.length : 1, r = LOB_SC.st, a = r ? r.width / max(1, r.height) : 1.6, q = clamp((n - 1) / 9); return lerp(lerp(.16, .40, q), lerp(.085, .235, q), smooth(.8, 1.5, a)) }
+function lobRise() { const n = LOB_SC.roster ? LOB_SC.roster.length : 1, r = LOB_SC.st, a = r ? r.width / max(1, r.height) : 1.6, q = clamp((n - 1) / 9); return lerp(lerp(.16, .42, q), lerp(.085, .27, q), smooth(.8, 1.7, a)) }
 /* the way there and the distance for one view of the ring: the points to have in the picture, in the free part of it */
 function lobFit(yaw, el, C, pts, V) {
   const back = [sin(yaw) * cos(el), sin(el), cos(yaw) * cos(el)], {hx, hy, nx, ny, w, h} = V; let lo = 2.6, hi = 60, D = null, cam = null;
@@ -190,12 +193,15 @@ function lobFit(yaw, el, C, pts, V) {
   for (let i = 0; i < 13; i++) { const m = (lo + hi) / 2; if (look(m) > 1) lo = m; else hi = m }
   look(hi); return hi;
 }
+function lobStageBox() { const s = $('lobStage'); return s && s.getBoundingClientRect ? s.getBoundingClientRect() : null }
 function lobCamTick(dt) {
   if (!LOB_SC.roster) lobSceneSync();
   const own = G.ents[1], P = LOB_SC.roster || []; if (!own || !P.length) return {cam: [0, 10, 20], D: [0, 0, -1], fov: .5, foc: own};
-  const stage = $('lobStage'), r = stage && stage.getBoundingClientRect ? stage.getBoundingClientRect() : null, W = innerWidth, H = innerHeight, has = r && r.width > 40 && r.height > 30;
+  const r = lobStageBox(), W = innerWidth, H = innerHeight, has = r && r.width > 40 && r.height > 30;
   if (has) { const f = Math.round(H - r.bottom) + 'px'; if (f != LOB_SC.foot) document.documentElement.style.setProperty('--wfoot', LOB_SC.foot = f) }   // the news and the countdown stand on the foot of the woods (ui-play2-lobby.css)
   const st = LOB_SC.st = has ? r : {left: W * .3, top: H * .1, width: W * .68, height: H * .7};
+  /* another shape of screen, another shape of ring; on opening they stand in it at once */
+  const kx = lobRingKx(); if (LOB_SC.kx != kx) { LOB_SC.kx = kx; if (!LOB_SC.d) for (const e of G.ents) if (e._w && !e._w.come) e._w = null; lobGroups() }
   lobEnv(); lobPadTurn(dt || .016); lobParty(dt); lobStep(dt);
   /* the free part of the screen, in the lens' own terms (draw works out hx, hy from the screen the same way) */
   const fov = .44; let hy = fov, hx = fov * (W / max(1, H)); if (W / max(1, H) < 1) { hy = fov * 1.18; hx = hy * (W / max(1, H)) }
@@ -291,7 +297,7 @@ function lobPadTurn(dt) {
   });
   const end = e => {
     if (!drag || e.pointerId !== drag.id) return;
-    const tap = e.type == 'pointerup' && drag.far < 7; drag = null; LOB_SC.held = 0; LOB_SC.idle = 0; st.classList.remove('dragging');
+    const tap = e.type == 'pointerup' && drag.far < 7 && hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 7; drag = null; LOB_SC.held = 0; LOB_SC.idle = 0; st.classList.remove('dragging');
     if (tap) { lobTap(e.clientX, e.clientY) }
   };
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);

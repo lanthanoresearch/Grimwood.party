@@ -78,12 +78,12 @@ async function lobby(w, h, n) {
     for(let i=0;i<2;i++){tick(1/30)}
     0`);
   await p.waitForTimeout(100);
-  return J(`const st=$('lobStage').getBoundingClientRect(),pr=$('pbox').getBoundingClientRect();
+  return J(`const N0=${n},st=$('lobStage').getBoundingClientRect(),pr=$('pbox').getBoundingClientRect();
     const tags=document.querySelectorAll('#lobTags,.ltag,.lnm,.lrk,.lsw,.lld,.myload').length,kids=[...$('lobStage').querySelectorAll('*')].length;
     return {inlobby:$('lobby').classList.contains('inlobby'),ents:G.ents.length,extras:G.ents.filter(e=>e._lob).length,rigs:G.ents.filter(e=>e._lob&&e.rig&&e.rig.w&&e.rig.w.pel).length,
-      cols:LOB_SC.cols,rows:LOB_SC.rows,d:LOB_SC.d,tags,kids,plist:$('plist').textContent,
+      d:LOB_SC.d,tags,kids,plist:$('plist').textContent,
       stage:[st.left,st.top,st.width,st.height],list:[pr.left,pr.top,pr.width,pr.height],stageTxt:$('lobStage').textContent,
-      mid:[menuAt(0,LOB_RINGZ)[0],menuAt(0,LOB_RINGZ)[2]], kx:lobRingKx(), poses:G.ents.filter(e=>e._lob).map(e=>[e.pos[0],e.pos[2],e.yaw,e.look]),
+      R:lobRingR(N0),kx:lobRingKx(),ring:LOB_SC.L.map((q,i)=>{const e=lobScenePlayerEnt(LOB_SC.roster[i]),a=lobAt(q.x,q.z),b=lobAt(q.x+q.ox,q.z+q.oz),h=lobPx(add(e.rig.w.hea,[0,.12,0])),f=lobPx(e.pos);return {x:q.x,z:q.z,p:[e.pos[0],e.pos[2]],off:Math.hypot(e.pos[0]-b[0],e.pos[2]-b[2]),pair:!!LOB_SC.roster[i].mate,yaw:wrapA(e.yaw-menuR.yaw),h,f}}),
       noLo:!/loadout/i.test($('plist').textContent+' '+$('lobStage').textContent),
       loadRaw:/fucking/i.test($('plist').textContent+' '+$('lobStage').textContent)}`);
 }
@@ -145,17 +145,15 @@ ok(Math.abs(orb2.yaw - orb.yaw) > 1, 'the drag can go on around the whole group,
   ok(bk.y > lo.y + .05, 'past the end of the way, dragging back moves the view at once', {lo, bk}); await look();
 }
 const still = await J(`return G.ents.filter(e=>e._lob).map(e=>[e.pos[0],e.pos[1],e.pos[2],e.yaw,e.look])`);
-ok(still.length == cam0.poses.length && still.every((q, i) => Math.hypot(q[0] - cam0.poses[i][0], q[2] - cam0.poses[i][2]) < .001 && Math.abs(q[3] - cam0.poses[i][3]) < .001 && Math.abs(q[4] - cam0.poses[i][4]) < .001), 'the people hold their pose while the camera goes around them (they do not move or turn)', {before: cam0.poses, after: still});
+ok(still.length == cam0.poses.length && still.every((q, i) => Math.hypot(q[0] - cam0.poses[i][0], q[2] - cam0.poses[i][2]) < .001 && Math.abs(q[3] - cam0.poses[i][3]) < .001), 'the people stay where they stand while the camera goes around them (they look about, but do not move or turn)', {before: cam0.poses, after: still});
 ok(many.inlobby && many.extras == 11 && many.rigs == 11 && many.tags == 0 && many.kids == 0, 'twelve players fit in the lobby as figures (up to 12), with no tags over them', many);
-const ring = {rad: many.poses.map(q => Math.hypot((q[0] - many.mid[0]) / many.kx, q[1] - many.mid[1])), face: many.poses.map(q => Math.atan2((q[0] - many.mid[0]) / many.kx, q[1] - many.mid[1])), yaw: many.poses.map(q => q[2])};
-const radMin = Math.min(...ring.rad), radMax = Math.max(...ring.rad), gap = Math.min(...ring.rad.map((r, i) => ring.rad.map((s, j) => i == j ? 9 : Math.hypot(many.poses[i][0] - many.poses[j][0], many.poses[i][1] - many.poses[j][1]))).flat());
-ok(radMax - radMin < .06 && radMin > 1.5 && gap > .8, 'the group poses in one circle, spread out with room between each person', {radMin, radMax, gap});
-ok(ring.face.every((f, i) => Math.abs(Math.atan2(Math.sin(f - ring.yaw[i]), Math.cos(f - ring.yaw[i]))) < .01), 'each person faces out of the circle', ring);
+/* one wide ring round the fire (docs/work/lobby-ring.md); two together stand closer to each other than the rest */
+const rad = many.ring.map(q => Math.hypot(q.x / many.kx, q.z) / many.R), gaps = many.ring.flatMap((a, i) => many.ring.slice(i + 1).map(b => ({d: Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]), two: a.pair && b.pair})));
+ok(Math.max(...rad) - Math.min(...rad) < .06 && many.R > 3 && many.ring.every(q => q.off < .05) && gaps.every(g => g.d > (g.two ? .38 : .8)), 'the group stands in one wide ring, each at their place, with room between them', {rad, R: many.R, off: many.ring.map(q => q.off), gaps: gaps.map(g => +g.d.toFixed(2)).sort((a, b) => a - b).slice(0, 5)});
+ok(many.ring.every(q => Math.abs(q.yaw) < 1.75), 'nobody has their back to you', many.ring.map(q => q.yaw));
 ok(many.d > one.d * 1.45, 'the camera pulls back as more players join (1 player d=' + one.d.toFixed(2) + ', 12 players d=' + many.d.toFixed(2) + ')', {one: one.d, many: many.d});
 ok(many.tags == 0 && many.kids == 0 && many.stage[2] > 300 && many.stage[3] > 300, 'nothing floats over the people: the stage holds only the woods scene', {tags: many.tags, kids: many.kids, stage: many.stage});
-const ctr = await J(`const st=$('lobStage').getBoundingClientRect(),mp=menuAt(0,LOB_RINGZ),q=nahPix([mp[0],terrainH(mp[0],mp[2])+.9,mp[2]]);
-  const f=Math.min(.78,Math.max(.58,.38+LOB_SC.rows*46/st.height));return {dx:q[0]-(st.left+st.width/2),dy:q[1]-(st.top+st.height*f),f}`);
-ok(Math.abs(ctr.dx) < 6 && Math.abs(ctr.dy) < 6 && ctr.f >= .58, 'the group sits in the stage area with room above the heads', ctr);
+ok(many.ring.every(q => q.h && q.f && q.h[0] > many.stage[0] && q.h[0] < many.stage[0] + many.stage[2] && q.h[1] > many.stage[1] && q.f[1] < many.stage[1] + many.stage[3]), 'all twelve are in the free part of the screen, from head to foot', {stage: many.stage, at: many.ring.map(q => [q.h, q.f])});
 /* stats carried over the wire (make room for the two newcomers) */
 await E(`LB.players.length=10;SET.max=12;Net.send=((s)=>(t,d)=>{window.__sent=window.__sent||{};window.__sent[t]=d})(Net.send);Net.on.join({from:'zz',pid:'pzz',name:'Mara',code:LB.code,t:'join',st:{n:9,s:4,k:2}});Net.on.join({from:'yy',pid:'pyy',name:'Evil',code:LB.code,t:'join',st:{n:-5,s:1e20,k:'x'}});0`);
 const joined = await J(`return {a:LB.players.find(p=>p.id=='zz'),b:LB.players.find(p=>p.id=='yy'),push:(__sent.lob&&__sent.lob.P||[]).find(p=>p.id=='zz')}`);

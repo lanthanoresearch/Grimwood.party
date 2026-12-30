@@ -42,7 +42,7 @@ const POSES = [null,
     const m = mix3(L, R, .5), o = C.i ? 1 : -1; return {t: add(m, add([C.fw[0] * (.0 + .012 * o), .055 + .012 * o, C.fw[2] * (.0 + .012 * o)], mul(C.lf, C.sg * .085))), p: C.dc(1, -.35, -.3), f: C.dw(-.72, -.30, .63), n: C.dw(-.62, C.i ? .30 : -.3, -.65), c: .45};
   }},
   {k: 'kneel', name: 'Kneel', b: C => ({kn: 1, lean: .10, fwd: .02, hp: -.08, ft: [[.05, .33, .06], [.02, -.43, .0]]}), a: C => {
-    if (C.held && C.kd != 'light') return POKE[C.kd] || C.kd == 'shotgun' ? {t: C.gr(.36, .20, C.kd == 'shotgun' ? .58 : .86), p: C.dc(.8, -.6, -.4), g: C.dw(.05, 1, .04), sl: C.kd == 'shotgun' ? .25 : .30} : {t: C.pl(.225 + C.S, 1.045, .21), p: C.dc(.9, -.3, -.7), g: C.dw(-.28, .20, .95)};
+    if (C.held && C.kd != 'light') return POKE[C.kd] || C.kd == 'shotgun' ? {t: C.gr(.36, .20, C.kd == 'shotgun' ? .58 : .86), p: C.dc(.8, -.6, -.4), g: C.dw(.05, 1, .04), sl: onEnd(C, C.kd == 'shotgun' ? .58 : .86)} : {t: C.pl(.225 + C.S, 1.045, .21), p: C.dc(.9, -.3, -.7), g: C.dw(-.28, .20, .95)};
     if (C.held) return null;
     if (C.i) return {t: C.pl(.20 + C.S, 1.06, .16 + C.F), p: C.dc(1, -.1, -.7), f: C.dw(-.35, -.35, .86), n: C.dw(-.15, -.95, -.2), c: .2};
     const K = C.P.knL; return K ? {t: add(K, [-C.fw[0] * .06, .11, -C.fw[2] * .06]), p: C.dc(1, -.4, -.5), f: C.dw(-.25, -.55, .80), n: C.dw(-.1, -.85, -.5), c: .25} : null;
@@ -53,7 +53,7 @@ const POSES = [null,
   }},
   {k: 'lean', name: 'Lean on it', fit: k => !!LEANED[k], b: C => ({side: C.T ? -.05 : .05, roll: C.T ? -.05 : .05, lean: .05, hr: C.T ? -.07 : .07, ft: C.T ? [[-.03, .12, .25], [.02, -.02, .1]] : [[.02, -.02, .1], [-.03, .12, .25]]}), a: C => {
     if (C.i != C.T) return PP.hip(C);
-    const L = LEANED[C.kd]; return {t: C.gr(.40 + C.S, .17, L[0]), p: C.dc(1, -.25, -.55), g: C.dw(-.10, L[2], -.05), sl: L[1]};
+    const L = LEANED[C.kd]; return {t: C.gr(.40 + C.S, .17, L[0]), p: C.dc(1, -.25, -.55), g: C.dw(-.10, L[2], -.05), sl: onEnd(C, L[0])};
   }},
   {k: 'high', name: 'Hold it high', fit: k => k != 'none' && k != 'map' && k != 'decoy', b: C => C.kd2 == 'flash' ? {lean: .05, hp: .12, hr: .08 * sin(C.t * .6)} : {lean: -.05, hp: -.12, twist: C.H ? -.10 : .10, ft: [[.07, C.H ? .13 : -.03, .15], [.07, C.H ? -.03 : .13, .15]]}, a: C => {
     if (C.i != C.H) return C.kd2 == 'flash' ? PP.hang(C) : PP.hip(C);
@@ -71,7 +71,10 @@ const POSES = [null,
   {k: 'thumb', name: 'Thumbs up', one: 1, b: C => ({lean: -.02, side: C.G ? .025 : -.025, hr: C.G ? .08 : -.08, hp: -.03, ft: C.G ? [[.05, .10, .25], [0, 0, .05]] : [[0, 0, .05], [.05, .10, .25]]}), a: C => { const b = .02 * sin(C.t * 5) * smooth(1.4, .3, C.t % 6); return C.i == C.G ? {t: C.ch(.245, 1.275 + b, .36 + C.F * .5), p: C.dc(.7, -1, -.25), f: C.dc(-.42, .16, .90), n: C.dc(-.90, -.05, -.43), c: 1, fg: 'thumb'} : C.held ? null : PP.belt(C) }},
   {k: 'back', name: 'Back to back', put: 'all', pair: 1, b: C => ({lean: -.085, fwd: -.03, hy: C.sd == null ? 0 : (C.sd ? 1 : -1) * -.72, hp: -.02, ft: [[.03, .15, .10], [.05, .02, .12]]}), a: C => POSES[2].a(C)},
   {k: 'mates', name: 'Arm round a friend', put: 'inner', pair: 1, b: C => ({side: (C.sd ? -1 : 1) * .03, roll: (C.sd ? -1 : 1) * .035, hr: (C.sd ? 1 : -1) * -.09, hp: -.04, ft: [[.04, 0, .12], [.04, .04, .14]]}), a: C => {
-    if (C.i == C.sd) { const W = C.m && C.m.rig && C.m.rig.w, s = W && W['sh' + (C.sd ? 'R' : 'L')]; if (s) { const q = mul(s, 1 / C.k), y = min(q[1] + .075, C.P.che[1] + .50); return {t: add([q[0], y, q[2]], add(mul(C.lf, C.sg * -.045), mul(C.fw, -.045))), p: C.dc(.7, .35, -.9), f: C.dw(.72, -.55, .42), n: C.dw(-.35, -.80, .30), c: .22} } }
+    if (C.i == C.sd) { const W = C.m && C.m.rig && C.m.rig.w, s = W && W['sh' + (C.sd ? 'R' : 'L')]; if (s) { const q = mul(s, 1 / C.k), mk = C.m.rig.k || 1, over = mk == C.k ? !!C.i : mk < C.k, y = over ? q[1] + .075 : q[1] - .19;
+      /* one arm over the shoulders, the other round the back under it */
+      if (!over) return {t: add([q[0], y, q[2]], add(mul(C.lf, C.sg * -.075), mul(C.fw, -.155 - C.B * .6))), p: C.dc(.8, -.6, -.7), f: C.dw(.92, .10, .22), n: C.dw(.10, .05, 1), c: .15};
+      return {t: add([q[0], y, q[2]], add(mul(C.lf, C.sg * -.045), mul(C.fw, -.045))), p: C.dc(.7, -.10, -.9), f: C.dw(.72, -.55, .42), n: C.dw(-.35, -.80, .30), c: .22} } }
     return C.i == C.sd ? PP.hang(C) : C.held ? null : POSES[12].a({...C, G: C.i});
   }},
   {k: 'monster', name: 'Monster', put: 'all', b: C => { const s = sin(C.t * 1.35), l = smooth(.80, .86, frac(C.t / 6.5 + C.r)) * smooth(1, .93, frac(C.t / 6.5 + C.r)); return {lean: .22 + .12 * l, up: -.085, fwd: .02 + .05 * l, side: .035 * s, roll: .05 * s, twist: .16 * s, hp: -.24 - .10 * l, hr: .14 * s, ft: [[.11, .10, .28], [.11, -.05, .28]], say: .35 + .65 * l} }, a: C => {
@@ -96,9 +99,11 @@ const POSES = [null,
   {k: 'salute', name: 'Salute', one: 1, b: C => ({lean: -.03, hp: -.02, ft: [[-.03, 0, .12], [-.03, 0, .12]]}), a: C => { const o = C.t % 6.5, q = smooth(.15, .55, o) * smooth(5.2, 4.6, o); return C.i == C.G ? {t: q > .5 ? C.hd(lerp(.30, .188, q), lerp(-.35, .095, q), lerp(.20, .105, q)) : C.hd(lerp(.30, .188, q), lerp(-.35, .095, q), lerp(.20, .105, q)), p: C.dc(1, -.4, -.1), f: C.dh(-.72, .62, .12), n: C.dh(-.25, -.62, .62), c: .1, fg: 'flat'} : C.held ? null : PP.hang(C) }},
 ];
 /* what goes over a shoulder (how much higher than the least the hand is), and what one can lean on:
-   [the hand's height over the ground, how far along it from where it is held in a night, +1 its far end up or -1 down] */
+   [the hand's height over the ground, from there to its lower end, +1 its far end up or -1 down] */
 const SHOULDERED = {shotgun: .02, axe: .001, bat: .001, bar: .001, stick: .001, fork: .001, spear: .001, machete: .001};
-const LEANED = {shotgun: [.94, .60, 1], fork: [1.16, .64, 1], spear: [1.16, .64, 1], axe: [.79, -.12, -1]};
+const LEANED = {shotgun: [.94, .25, 1], fork: [1.16, .75, 1], spear: [1.16, .85, 1], axe: [.79, .52, -1]};
+/* how far the hand goes along it so that its lower end stands on the ground, the hand at height y */
+const onEnd = (C, y) => { const L = LEANED[C.kd]; return L ? L[2] * (y * C.k - L[1] - .012) : 0 };
 const poseN = v => { v = Math.floor(+v); return v > 0 && v < POSES.length ? v : 0 };   // (what comes from somebody else is checked: 0 is no choice)
 
 /* what a pose works with, once a frame and once a hand */
@@ -155,11 +160,11 @@ function handR(i, f, n) {
 function qnear(a, b, k) { const s = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1, q = a.map((v, j) => lerp(v, b[j] * s, k)), l = hypot(...q) || 1; return q.map(v => v / l) }
 const qm3 = q => { const [x, y, z, w] = q; return [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)] };
 /* down on the right knee: the shin along the ground behind it, the toes under; the left foot stands in front */
-Rig.prototype.poseKneel = function (i, hip, an, ba, pole, fw, lf, gy, k) {
+Rig.prototype.poseKneel = function (i, px, pz, an, ba, pole, fw, lf, gy, k) {
   if (!i) return [an, ba, norm(add(pole, mul([0, 1, 0], .8 * k)))];
-  const x = [hip[0] + fw[0] * .04 - lf[0] * .02, 0, hip[2] + fw[2] * .04 - lf[2] * .02], a = [x[0] - fw[0] * .425, 0, x[2] - fw[2] * .425]; a[1] = gy(a[0], a[2]) + .125;
-  const b = add(a, add(mul(fw, .055), [0, -.098, 0])), q = smooth(.1, .9, k);
-  return [mix3(an, a, q), mix3(ba, b, q), norm(mix3(pole, add(mul(fw, 1), [0, -.9, 0]), q))];
+  const x = [px + fw[0] * .06 - lf[0] * .115, 0, pz + fw[2] * .06 - lf[2] * .115], a = [x[0] - fw[0] * .425, 0, x[2] - fw[2] * .425]; a[1] = gy(a[0], a[2]) + .125;
+  const b = add(a, add(mul(fw, .055), [0, -.098, 0])), q = smooth(.1, .9, k), up = [0, .11 * sin(PI * smooth(0, 1, k)), 0];   // (the foot is lifted there and back, it does not slide)
+  return [add(mix3(an, a, q), up), add(mix3(ba, b, q), up), norm(mix3(pole, add(mul(fw, 1), [0, -.9, 0]), q))];
 };
 /* what somebody brought (e.kit0) and what of it is in the hands in this pose: the rest hangs at the belt or on the back
    (39n), a torch is stuck in the ground beside them (e.psx.stuck), a stone lies there */
