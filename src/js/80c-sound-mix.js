@@ -13,7 +13,7 @@ const MIX = {
   voice: ['Voices', 2, () => vcs('vol'), v => vcSet('vol', v), 'Other people talking.'],
   sfx: ['Game sounds', 1.5, () => S.volSfx, v => S.volSfx = v, 'Steps, tools, blows, shots, the monster.'],
   amb: ['The woods', 1.5, () => S.volAmb, v => S.volAmb = v, 'Wind, rain, water, insects, animals, fires.'],
-  mus: ['Music', 1.5, () => S.volMusic, v => S.volMusic = v, 'The low, uneasy tones under the night.'],
+  mus: ['Music', 1.5, () => S.volMusic, v => S.volMusic = v, 'Low, uneasy strings under the night.'],
 };
 /* a slider in percent with a mark where normal is. set: takes the value; done: when it is let go of (a key or a controller
    lets go a moment after its last step) */

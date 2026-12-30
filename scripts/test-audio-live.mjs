@@ -1,12 +1,12 @@
 // The sound engine at work in the running game, in a browser: the recordings arrive and replace the lab's sounds, nothing plays
 // before a touch, the sliders and the music switch really silence their part, leaving the app stops the sound and coming back
 // starts it, nothing piles up, a phone stays within its budget, and what audioTick costs a frame.
-// Usage: node scripts/test-audio-live.mjs
+// Usage: node scripts/test-audio-live.mjs [low | high]
 import {createRequire} from 'node:module'; import {dirname, join} from 'node:path'; import {fileURLToPath} from 'node:url';
 const {chromium} = createRequire(import.meta.url)('playwright'), root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let bad = 0; const need = (ok, what) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + what) };
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files']});
-for (const q of ['low', 'high']) {
+for (const q of process.argv[2] ? [process.argv[2]] : ['low', 'high']) {
   const p = await b.newPage({viewport: {width: 320, height: 180}}), errs = [];
   p.setDefaultTimeout(600000); p.on('pageerror', e => errs.push(e.message)); p.on('crash', () => { console.log('Target crashed'); process.exit(1) });
   await p.addInitScript(q => { window.__T = 1; try { localStorage.setItem('gw_q', JSON.stringify(q)) } catch (e) {} }, q);
@@ -14,7 +14,7 @@ for (const q of ['low', 'high']) {
   const E = s => p.evaluate(s => window.__E(s), s), till = s => p.waitForFunction(s => window.__E(s), s, {polling: 400});
   const low = await E('auLow()'); need(low == (q == 'low'), `${q}: the engine knows how strong the device is`);
   need(await E('!AU.ctx'), `${q}: no audio before the first touch`);
-  await E('audioInit();0'); await till(`AU.ctx.state=='running'?1:0`);
+  await E(`audioInit();auRecWant('winter');0`); await till(`AU.ctx.state=='running'?1:0`);
   /* the menu's night, on the lab's sounds first */
   await E(`G.ents=G.ents||[];window.__st={ear:[0,terrainH(0,0)+2,0],fwd:[0,0,-1],time:0,torch:0,dread:0,live:1,mons:null};window.__go=(s,o)=>{Object.assign(__st,o);const t=[];for(let i=0;i<s*40;i++){__st.time+=.025;const a=performance.now();audioTick(.025,__st);t.push(performance.now()-a)}t.sort((a,b)=>a-b);return[t[t.length>>1],t[t.length*.95|0],t[t.length-1]]};0`);
   await till('AU.done?1:0'); await E('__go(2);0');
@@ -26,14 +26,14 @@ for (const q of ['low', 'high']) {
   need(await E(`[...AU.em.values()].some(e=>e.rec&&e.v.o.bus=='amb')`), `${q}: the wind is the recorded one`);
   /* listening to a part: each slider at 0 silences its own and only its own */
   const loud = async bus => { await E(`{const a=window.__an=AU.ctx.createAnalyser();a.fftSize=8192;AU.bus['${bus}'].duck.connect(a)}0`); let v = 0; for (let i = 0; i < 12; i++) { await p.waitForTimeout(80); v = Math.max(v, await E(`(()=>{const x=new Float32Array(8192);__an.getFloatTimeDomainData(x);let v=0;for(const y of x)v=Math.max(v,Math.abs(y));return v})()`)) } return v };
-  for (const [bus, key, snd] of [['sfx', 'volSfx', 'snap'], ['voice', 'volVoice', 'scream'], ['amb', 'volAmb', 'owl'], ['music', 'volMusic', 'sting']]) {
+  for (const [bus, key, snd] of [['sfx', 'volSfx', 'snap'], ['voice', 'volSfx', 'scream'], ['amb', 'volAmb', 'owl'], ['music', 'volMusic', 'sting']]) {
     /* (by the clock of the sound itself, which falls behind on a busy machine) */
-    const play = v => E(`S.${key}=${v};auSettings();window.__t0=AU.ctx.currentTime;0`).then(() => till('AU.ctx.currentTime>__t0+.6?1:0')).then(() => E(`sfx('${snd}',null,1,{id:3});0`)).then(() => loud(bus));
-    const on = await play(1), off = await play(0); await E(`S.${key}=AU_VOL0.${key};auSettings();0`);
+    const play = v => E(`S.${key}=${v};auVols();window.__t0=AU.ctx.currentTime;0`).then(() => till('AU.ctx.currentTime>__t0+.6?1:0')).then(() => E(`sfx('${snd}',null,1,{id:3});0`)).then(() => loud(bus));
+    const on = await play(1), off = await play(0); await E(`S.${key}=1;auVols();0`);
     need(on > .01 && off < on * .02, `${q}: ${key} (${on.toFixed(3)} -> ${off.toFixed(4)})`);
   }
-  await E(`S.music=false;AUM.bed=AUM.deep=AUM.air=AUM.note=0;const n0=AU.vs.filter(v=>v.o.bus=='music'&&!v.o.loop).length;__go(1);window.__n=AU.vs.filter(v=>v.o.bus=='music'&&!v.o.loop).length-n0;S.music=true;0`);
-  need(await E('__n') <= 0, `${q}: with the music off nothing of it is played`);
+  await E(`S.volMusic=0;auVols();AUM.bed=AUM.deep=AUM.air=AUM.note=0;const n0=AU.vs.filter(v=>v.o.bus=='music'&&!v.o.loop).length;__go(1);window.__n=AU.vs.filter(v=>v.o.bus=='music'&&!v.o.loop).length-n0;S.volMusic=1;auVols();0`);
+  need(await E('__n') <= 0, `${q}: with the music at 0 nothing of it is played`);
   /* the water: the sounds made here play until the recordings are there, then those; both only once */
   await E(`WAU.ready=0;WAU.gen=null;WAU.voices=[];WAU.buf={};window.__w=AU.rec.wa_flow;delete AU.rec.wa_flow;for(let i=0;i<80;i++)waterAudioTick([0,2,0]);AU.rec.wa_flow=__w;0`);
   const w0 = await E(`WAU.ready==1&&!WAU.rec&&WAU.voices.length`); await E(`waterAudioTick([0,2,0]);0`);

@@ -109,7 +109,7 @@ G = {}                                        # group -> [(bank, samples, voice 
 def put(group, bank, clips, who=None, lp=False):
     for x in clips: G.setdefault(group, []).append((bank, x, who, lp))
 E_ = {'step_%s' % s: 'step_earth' for s in 'leaves needles dirt gravel grass mud'.split()}
-TWIN = {**E_, 'snap_big': 'snap', 'chop': 'stab', 'club': 'stab', 'swish': 'step_soft', 'scuff': 'step_soft', 'L_canopy': 'L_leaves', 'pickg': 'pick', 'dry': 'click', 'shellin': 'click', 'leg': 'click', 'flint': 'click', 'tap': 'click', 'foil': 'cloth', 'L_camp': 'L_fire', 'L_torch': 'L_fire', 'mimic_m': 'mimic', 'mimic_f': 'mimic', 'L_flow': 'wa_flow', 'L_rapids': 'wa_rapids', 'L_lap': 'wa_lap', 'snarl': 'lunge', 'shot_rev': 'shot', 'shot_sg': 'shot'}
+TWIN = {**E_, 'snap_big': 'snap', 'chop': 'stab', 'club': 'stab', 'swish': 'step_soft', 'scuff': 'step_soft', 'L_canopy': 'L_leaves', 'rock_hit': 'thud', 'step_metal': 'step_wood', 'pickg': 'pick', 'dry': 'click', 'shellin': 'click', 'leg': 'click', 'flint': 'click', 'tap': 'click', 'foil': 'cloth', 'L_camp': 'L_fire', 'L_torch': 'L_fire', 'mimic_m': 'mimic', 'mimic_f': 'mimic', 'L_flow': 'wa_flow', 'L_rapids': 'wa_rapids', 'L_lap': 'wa_lap', 'snarl': 'lunge', 'shot_rev': 'shot', 'shot_sg': 'shot'}
 FIX = {'heart_lub': [.1, .04, .9], 'heart_dub': [.09, .035, .8], 'L_crickets': [.3, .11, .9], 'L_katydid': [.1, .055, .9], 'mu_bed': [.2, .1, .9], 'mu_deep': [.12, .1, .9], 'mu_air': [.13, .06, .9], 'mu_note': [.2, .1, .9], 'mu_near': [.2, .12, .9], 'sting_big': [.26, .1, .9], 'gust': [.32, .15, .9], 'shot_far': [.157, .05, .9], 'br_in': [.24, .1, .8], 'br_out': [.24, .1, .8], 'br_hurt': [.2, .08, .8]}
 
 # steps: how much of its loudness a phone's speaker must be able to play (what lies above 400 Hz)
@@ -314,6 +314,17 @@ def gear():
     put('gear', 'fthump', [fade(near(flt(P(rate(gun(n, i, 1.6), .72)), 40, 1500), 350, 1.2), .0008, .7) for n, i in (('N_26P', 1), ('K_22P', 1))])
     put('gear', 'fpop', [fade(mix((flt(rate(gun('B_16P', 0, 1.0), .85), 90, 2400), 0, .8), (cut(crk, a, a + .9), .05, .25)), .001, .5) for a in (5, 11)])
     bd = flt(rd('oga10/ambient-bird-sounds/*.ogg'), 1200, 8000); q = sorted((x for x in segs(bd, -26, .28, .2) if len(x) < 1.7 * SR), key=lambda x: -np.abs(x).max()); print('birds', [round(len(x) / SR, 2) for x in q[:8]]); put('gear', 'bird', [fade(trim(x, -30, -34), .008, .08) for x in q[:5]])
+    # an old bridge: boards that give, beams that groan; ice that cracks underfoot
+    cr = flt(denoise(rd('oga9/tree-creaking/*.flac'), 10, -45), 90, 5000)
+    put('gear', 'creakb', [T(mix((rate(fade(cut(cr, a, a + .55), .02, .15), 1.7), 0, .7), (rate(im('impactPlank_medium', i, 1800), .8), .05, .25)), .1) for i, a in enumerate((.3, 1.1, 2.5))]); put('gear', 'groanw', [T(flt(rate(fade(cut(cr, a, a + .9), .05, .25), .42), None, 1100), .3) for a in (.4, 4.3)])
+    put('gear', 'icec', [T(mix((flt(rate(im('impactGlass_medium', i, 6000), .7), 350), 0, .8), (flt(rate(im('impactPlank_medium', i, 5000), 1.5), 250), .001, .5), (flt(rate(im('impactGlass_light', (i + 2) % 5, 6000), .8), 400), .07, .4)), .1) for i in (0, 1, 3)])
+    put('gear', 'rock_hit', [T(near(mix((im('impactMining', i, 5000), 0, .8), (im('impactSoft_medium', i, 1500), 0, .4)), 450, 5), .06) for i in (0, 2, 3)])
+    put('gear', 'step_metal', [T(mix((flt(im('impactMetal_heavy', i, 3500), 250), 0, .8), (flt(im('footstep_concrete', i, 4500), 150), 0, .7)), .08) for i in (0, 1, 2, 4)])
+    # a deer's hoof in the ground, an arm that swings past, something small in the water, a fire put out
+    put('gear', 'hoof', [T(near(mix((rate(im('impactSoft_medium', i, 1200), .95), 0, .9), (rate(im('footstep_grass', i, 5000), 1.1), 0, .6)), 250, 5), .05) for i in (0, 2, 4)])
+    put('gear', 'whoosh', [fade(near(cut(rr(bl[b], .8, .9), a, a + .34) * np.sin(np.pi * np.linspace(0, 1, int(.34 * SR))) ** 2, 900, .8), .02, .08) for b, a in ((2, .1), (4, .15), (5, .1))])
+    sp = flt(rd('oga11/skippy-fish-water-sound-collection/waterReentry.ogg'), 120, 5000); put('gear', 'plop', [T(rate(peakwin(sp, .01, .3), r), .1) for r in (1.25, 1.5)])
+    put('gear', 'snuff', [fade(near(cut(crk, a, a + .75), 1700, .7) * np.exp(-np.linspace(0, 4, int(.75 * SR))), .006, .2) for a in (3, 9)])
 
 def winter():
     F = 'oga12/42-snow-and-gravel-footsteps/**/Corsica_S-Walking_on_snow_covered_gravel_%s.flac'; S_ = 'oga12/41-snow-shoe-steps/**/Corsica_S-Snow_Shoes-%02d.flac'; J = lambda x, o=.1: fade(trim(x, -28, -32, .004), .003, o); rr = lambda x: rate(x, float(rng.uniform(.94, 1.06)))
