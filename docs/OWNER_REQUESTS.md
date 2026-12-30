@@ -852,6 +852,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > Amd once everything is done. Make sure that you can navigate the entirety of the menus and syuff with touch, keyboard, keyboard and mouse, controller. And add a way in settings to set which control type your using, or leave it automatic. But that way your never stuck if auto fails. And make sure that moving through buttons and stuff with controller feels natural and works. Same for keyboard only.
 
+**339.** (about 338: the choices are Automatic, Touch, Keyboard and mouse, Controller)
+
+> It should be playable with just keyboard, but its not a settings choice, if you wanted that, just pick keyboard and mouse
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
