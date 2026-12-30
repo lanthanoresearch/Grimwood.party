@@ -96,7 +96,7 @@ Rig.prototype.doBody = function (C, S, D, e, dt, yaw) {
   const F = S.foc || C.g, y = F[1] - e.pos[1], v = [F[0] - e.pos[0], F[2] - e.pos[2]], d = hypot(v[0], v[1]), kz = D.kz;
   /* high work is done standing, low work on one knee; something quick on the ground with bent legs (S.st says which, else by its height) */
   D.kz = S.st == 'kneel' ? 1 : S.st == 'stand' || S.st == 'stoop' ? 0 : y < (D.fresh || kz == null ? .8 : kz ? .92 : .74) ? 1 : 0;
-  const kn = D.kz, k2 = S.k2 ? 1 : 0, st = S.st == 'stoop', deep = st ? smooth(.75, .1, y) : 0, an = d > .15 ? clamp(wrapA(atan2(v[0], v[1]) - yaw), -1.1, 1.1) : 0, R = S.reach || .53, p0 = kn ? .30 : st ? .45 + .3 * deep : .10, mx = S.sf ?? (st ? .20 + .16 * deep : max(kn ? .36 : .30, min(kn ? .62 : .6, d - (kn ? .60 - .10 * smooth(.3, .1, y) : .85))));   // (what is far off is stepped or knelt up to)
+  const kn = D.kz, k2 = S.k2 ? 1 : 0, st = S.st == 'stoop', deep = st ? smooth(.75, .1, y) : 0, an = d > .15 ? clamp(wrapA(atan2(v[0], v[1]) - yaw), -1.1, 1.1) : 0, R = S.reach || .53, p0 = kn ? .30 : st ? .45 + .3 * deep : .10, mx = S.sf ?? (st ? .20 + .16 * deep : max(kn ? .36 : .30, min(kn ? .80 : .6, d - (kn ? .60 - .10 * smooth(.3, .1, y) : .85))));   // (what is far off is stepped or knelt up to)
   let ho = kn ? lerp(.36, .485, smooth(k2 ? .3 : .05, k2 ? .8 : .35, y)) : st ? lerp(.40, .93, smooth(0, 1, y)) : .95, best = 1e9, pi = p0, sf = 0;
   if (S.ho != null) ho = S.ho;
   for (let a = 0; a <= 1.2 + .3 * deep; a += .075) for (let q = kn && S.back !== 0 ? -.14 : -.04; q <= mx + .001; q += max(.05, mx / 9)) {
@@ -137,7 +137,7 @@ Rig.prototype.doArm = function (i, sh, t, pole, grip, lf) {
   if (P['ha' + s] && P['wr' + s]) { let o = sub(P['ha' + s], P['wr' + s]); if (Q.tip && P['gr' + s]) o = madd(o, P['gr' + s], Q.tip); this.doO = this.doO || [null, null]; o = this.doO[i] = this.doO[i] && w > .05 ? mix3(this.doO[i], o, .5) : o; g = sub(g, o) }
   const by = sin(PI * w) * (Q.on ? .07 : .04); let T = add(mix3(t, g, w), mul(lf, sg * by));
   /* the arm does not shoot out straight for what the body has yet to get down to: it reaches with a bent elbow and the body brings it there */
-  if (!(D.S && (D.S.arms || D.S.st == 'sit') || this.sit > .02 || this.down > .02)) { const L = this.l[0] + this.l[1], m = L * lerp(.70, 1, smooth(.45, .95, D.w)), k = L * .16, o = sub(T, sh), d = len(o); if (m < L * .995 && d > m) T = add(sh, mul(o, (m + k * (1 - exp(-(d - m) / k))) / d)) }
+  if (!(D.S && (D.S.arms || D.S.st == 'sit') || this.sit > .02 || this.down > .02)) { const L = this.l[0] + this.l[1], m = L * lerp(.70, 1, smooth(.45, .95, D.w)), k = L * .16, o = sub(T, sh), d = len(o); if (m < L * .995 && d > m) T = mix3(T, add(sh, mul(o, (m + k * (1 - exp(-(d - m) / k))) / d)), smooth(0, .35, w)) }
   return {t: T, pole: mix3(norm(pole), Q.el || add(mul(lf, sg * .75), [0, -.75, 0]), w), n: Q.n, d: Q.d, pm: Q.pm, w, keep: Q.keep, tip: Q.tip};
 };
 /* (11-rig, legs) one knee on the ground, the other foot flat before them; or a step toward the work */
@@ -338,8 +338,8 @@ DOK.mode = C => {
 DOK.pitch = C => {
   const {u, m, o, c} = C, sm = sgOf(m), so = sgOf(o); const v0 = [C.g[0] - C.e.pos[0], C.g[2] - C.e.pos[2]], d = hypot(v0[0], v0[1]) || 1, b = [C.e.pos[0] + v0[0] / d * .62, 0, C.e.pos[2] + v0[1] / d * .62]; b[1] = C.gy(b[0], b[2]); C.at(b); const A = C.A; let M, O, foc, look;
   if (u < .62) { const q = smooth(.08, .5, u), sh = .03 * sin(c * 13) * doBell(.40, .62, u), y = lerp(.16, 1.32, q); M = {p: A(sm * .20, y + sh, -.04 - .06 * q), n: C.dir(-sm, .15, .1), r: .012, f: .95}; O = {p: A(so * .20, y - sh, -.04 - .06 * q), n: C.dir(-so, .15, .1), r: .012, f: .95}; foc = A(0, y - .04, -.05); look = A(0, y, .3) }
-  else { const v = doSeg(u, .80, 1) * 2, q = v - floor(v), dn = smooth(.25, .5, q) * smooth(1, .7, q); O = {p: A(so * .05, .10, -.10), n: [0, 1, 0], r: .011, f: .9}; M = {p: A(sm * .04, .34 - .20 * dn, -.10), d: C.dir(-sm * .3, -.3, .9), pm: [0, -1, 0], f: .85}; foc = A(0, .18, -.10); look = A(0, .06, -.1);
-    /* (down with it from where it was held up) */ const z = smooth(.64, .84, u); if (z < 1) { const y = 1.32, up = s => A(s * .20, y, -.10); M = {...M, p: mix3(up(sm), M.p, z)}; O = {...O, p: mix3(up(so), O.p, z)}; foc = mix3(A(0, y - .04, -.05), foc, smooth(.62, .74, u)) } }
+  else { const v = doSeg(u, .84, 1) * 2, q = v - floor(v), dn = smooth(.25, .5, q) * smooth(1, .7, q); O = {p: A(so * .05, .10, -.10), n: [0, 1, 0], r: .011, f: .9}; M = {p: A(sm * .04, .34 - .20 * dn, -.10), d: C.dir(-sm * .3, -.3, .9), pm: [0, -1, 0], f: .85}; foc = A(0, .18, -.10); look = A(0, .06, -.1);
+    /* (down with it from where it was held up) */ const z = smooth(.64, .89, u); if (z < 1) { const y = 1.32, up = s => A(s * .20, y, -.10); M = {...M, p: mix3(up(sm), M.p, z)}; O = {...O, p: mix3(up(so), O.p, z)}; foc = mix3(A(0, y - .04, -.05), foc, smooth(.62, .78, u)) } }
   return {h: doTwo(C, M, O), foc, look, lay: 1, w: 7, st: u > .645 ? 'kneel' : null};
 };
 
