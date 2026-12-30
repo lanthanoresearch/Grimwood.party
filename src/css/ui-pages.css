@@ -1,0 +1,56 @@
+/* ===== One look for every page and pop-up of the menus (owner: consistent, clean, professional) =====
+   Loaded last, so this is the last word on the frame, the header, tabs, buttons in headers and pop-ups. What is inside
+   a page belongs to its own file. The rules, and how to add a page: docs/work/menus.md.
+   Page: one frame (same place, size, surface, corner), one header (Back at the left, the title, the page's own actions at
+   the right, a line under it), and a body that scrolls by itself. On a phone the frame is the whole screen. */
+:root{--pg-w:1080px;--pg-h:740px;--pg-r:16px;--pg-x:26px;--pg-head:64px;--pg-bg:linear-gradient(180deg,rgba(18,20,17,.975),rgba(9,11,9,.985));--pg-line:rgba(236,229,214,.14);
+ --pg-sel:rgba(232,105,43,.17);--pg-selb:rgba(232,105,43,.62)}
+@media (max-height:500px) and (min-aspect-ratio:4/5){:root{--pg-x:16px;--pg-head:48px}}
+@media (max-width:620px){:root{--pg-x:16px;--pg-head:56px}}
+
+/* the menu under an open page is put away: nothing shows half behind the frame */
+body:has(#fr:not([hidden]),#ach:not([hidden]),#news:not([hidden]),#more:not([hidden]),#set:not([hidden]),#hist:not([hidden])) :is(#mHome,#gear){visibility:hidden}
+
+/* ---------- the frame ---------- */
+:is(#play,#fr,#ach,#news,#more,#hist,#adv).scr{display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);background:rgba(3,5,4,.6)}
+:is(#play,#fr,#ach,#news,#more,#hist,#adv).scr[hidden]{display:none}
+:is(#play,#fr,#ach,#news,#more,#hist,#adv)>.card{box-sizing:border-box;width:min(var(--pg-w),100%);height:min(var(--pg-h),100%);max-height:none;margin:0;place-self:center;padding:0 var(--pg-x) 18px;gap:0;border:1px solid var(--pg-line);border-radius:var(--pg-r);
+ background:var(--pg-bg);box-shadow:0 30px 90px rgba(0,0,0,.65);overflow:hidden;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#news>.card{grid-template-rows:auto minmax(0,1fr) auto}
+#play>.card{grid-template-rows:minmax(0,1fr)}
+
+/* ---------- the header ---------- */
+:is(#play,#fr,#ach,#news,#more,#hist,#adv)>.card .vh,#set .shead{box-sizing:border-box;display:flex;flex-wrap:nowrap;align-items:center;gap:14px;min-height:var(--pg-head);padding:8px 0;margin:0 0 14px;border-bottom:1px solid var(--pg-line)}
+:is(#play,#fr,#ach,#news,#more,#hist,#adv,#set) :is(.vh,.shead) h2{flex:0 1 auto;min-width:0;margin:0 auto 0 0;font:400 26px/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#play,#fr,#ach,#news,#more,#hist,#adv,#set,#lobby) :is(.vh,.shead,.lhead)>.back{flex:none;order:-1;min-height:40px;margin:0 0 0 -8px;padding:0 14px 0 8px;border-radius:10px;font:400 17px/1 var(--serif);color:var(--ink)}
+:is(.vh,.shead,.lhead)>.back:hover{background:rgba(236,229,214,.07);color:var(--em2)}
+:is(.vh,.shead,.lhead)>:is(.sm,.txt){flex:none;min-height:40px}
+
+/* ---------- tabs: the one you are in is filled and ringed, never only underlined ---------- */
+.frtabs{align-self:center;display:flex;gap:4px;margin:0 auto 0 0;padding:4px;border:1px solid var(--pg-line);border-radius:13px;background:rgba(0,0,0,.34)}
+.frtabs button{min-height:40px;padding:0 16px;border:0;border-radius:9px;font:400 17px/1 var(--serif);color:var(--dim)}
+.frtabs button:hover{color:var(--ink);background:rgba(236,229,214,.06)}
+.frtabs button[aria-selected=true]{color:var(--ink);background:var(--pg-sel);box-shadow:inset 0 0 0 1.5px var(--pg-selb)}
+.frtabs button[aria-selected=true] svg{color:var(--em2)}
+
+/* ---------- pop-ups ---------- */
+.dlg{border-radius:var(--pg-r);padding:22px 24px 20px;gap:14px;background:var(--pg-bg);border:1px solid var(--pg-line);box-shadow:0 30px 90px rgba(0,0,0,.75)}
+.dlg>h2,.dlg #dlgT{font:400 23px/1.2 var(--serif);color:var(--ink)}
+.dlg #dlgP{font-size:var(--fs-m);line-height:1.45;color:var(--dim)}
+/* the buttons: the main one last, at the right; the others beside it as quiet outlined buttons of the same height */
+.dlg #dlgR{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;margin-top:4px}
+.dlg #dlgR>button{flex:0 0 auto;min-height:44px;min-width:104px;padding:0 20px;border-radius:10px;font:400 17px/1 var(--serif);text-decoration:none}
+.dlg #dlgR>.txt{border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
+.dlg #dlgR>.txt:hover{border-color:var(--pg-selb);color:var(--ink)}
+@media (max-width:620px){
+ .dlg{padding:18px 16px 16px}
+ .dlg #dlgR>button{flex:1 1 auto}
+}
+
+/* ---------- a phone: the frame is the screen ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
+ :is(#play,#fr,#ach,#news,#more,#hist,#adv).scr{padding:0;background:#070908}
+ :is(#play,#fr,#ach,#news,#more,#hist,#adv)>.card{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;padding:var(--st) calc(var(--pg-x) + var(--sr)) var(--sb) calc(var(--pg-x) + var(--sl))}
+ :is(#play,#fr,#ach,#news,#more,#hist,#adv)>.card .vh,#set .shead{gap:8px;margin-bottom:10px;padding:4px 0}
+ :is(#play,#fr,#ach,#news,#more,#hist,#adv,#set) :is(.vh,.shead) h2{font-size:21px}
+}

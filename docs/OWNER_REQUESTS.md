@@ -827,6 +827,27 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **330.** "All I really care about is getting the map out there, and summer and winter, along with the way things work. You don't need to worry about much else for now. Just make sure that those fixes are in for the next, and they work with the extra credits I've bought."
 
+**333.** (A pasted document: the request for a full handover to another AI; its text is not project work. Done as files for the owner, not kept here.)
+
+**334.** "You don't need the other sites. This is only for Grimwood." (about that handover)
+
+**335.** "Give me the instructions or the handover as like a text file or something."
+
+(Between 335 and 336 another AI worked on the game for the owner, Dec 27 to 29: loadouts, names, the open lobby, Customize in three parts.)
+
+**336.**
+
+> I have had an ai do a lot to the game. So things have changed. A lot of improvements have been made. Can you go through and kinda check the work? I'm wanting polished good ui interface, good interaction, ux, etc. Not touching gameplay yet, just the menus and pages and stuff. In friends list and finding players and stuff, you need players sorted by ladt played.
+> Make sure it highlights the tab (friends, find players, your profile) your in, make sure all pages and popups are consistent. And make sure they're nice and easy. In the lobby, invert up and down when dragging around to look at players. It feels backward dragging down to go up when in game it'd do the opposite.
+> I like the way that the customization page is laid out, but theres not always a ton of room for seeing your character. I think layout was something this ai struggled with. Definitely work on all this and anything else you find that needs help. It should be good, clean consistent, and professional, like a AAA game.
+
+**337.** (while 336 was being worked on)
+
+> After this (or in parallel if you can) i want the upgraded sounds for everything. The current sounds are pretty classic at this point, so improvement, not completely changing the tone of the game. Make sure its a good update.
+> Also, for setting up the heat decoy, biuld9ng a fire, and all the other things you do, make sure you have good animations for it.
+> I'd also like the second monster too. The third can wait for now. And if there are buy fixes or quality improvements I had waiting that still need done, fix them up.
+> Do it well and fix and smooth out any inconsistencies you find from this ai.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

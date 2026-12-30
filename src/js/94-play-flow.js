@@ -297,7 +297,8 @@ function openList(rooms) {
   }
 }
 const PHASE = {lobby: 'In the lobby', night: 'In the woods', res: 'Between nights'};
-const ago = ms => ms < 60e3 ? 'just now' : ms < 3600e3 ? floor(ms / 60e3) + ' min ago' : floor(ms / 3600e3) + ' h ago';
+const ago = ms => ms < 60e3 ? 'just now' : ms < 3600e3 ? floor(ms / 60e3) + ' min ago' : ms < 864e5 ? floor(ms / 3600e3) + ' h ago'
+  : ms < 1728e5 ? 'yesterday' : ms < 30 * 864e5 ? floor(ms / 864e5) + ' days ago' : ms < 365 * 864e5 ? floor(ms / (30.4 * 864e5)) + (ms < 60.8 * 864e5 ? ' month ago' : ' months ago') : 'over a year ago';
 $('bRef').onclick = () => { LB.list = null; openList(null); listAsk() };
 
 /* ---------- a game being set up ---------- */

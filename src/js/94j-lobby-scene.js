@@ -227,6 +227,9 @@ function lobLights(LC) {
   LC.push({p: [mp[0] - u[0] * (R + kd * .5), y + 3.4, mp[2] - u[2] * (R + kd * .5)], c: [9.2, 9.4, 9.8], r: R + 12});
 }
 
+/* the player's own choice for what they drag with (Settings, Controls: flip up and down) */
+const lobFlip = t => ctlOf('i', t == 'touch' || t == 'pen' ? 'touch' : 'kb') ? -1 : 1;
+
 /* the camera walks around the group: drag the people area to see everyone from every side */
 (function lobOrbitBind() {
   const st = $('lobStage'); if (!st || st._orb) return; st._orb = 1;
@@ -243,7 +246,9 @@ function lobLights(LC) {
     if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     LOB_SC.orb.yaw = drag.yaw - dx * .006;
-    LOB_SC.orb.pitch = clamp(drag.pitch - dy * .0035, -.5, .55);
+    /* up and down as in a night: dragging down looks down on them (the camera rises), dragging up looks up (owner message 336);
+       turned round for whoever flips up and down in Controls */
+    LOB_SC.orb.pitch = clamp(drag.pitch + dy * .0035 * lobFlip(e.pointerType), -.5, .55);
   });
   const end = e => {
     if (!drag || e.pointerId !== drag.id) return;

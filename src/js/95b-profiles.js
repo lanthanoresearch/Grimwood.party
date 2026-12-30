@@ -11,7 +11,7 @@
    - Your profile: the same page with your name (change it here), Change look (Customize), your friend code with Copy
      and Share, and what other people may see.
    The server side is server/social.js (ops 'dir', 'prof', 'pv', 'blk', 'cancel'). Names go through cleanName. */
-const PROF = {view: 'friends', ret: null, q: '', sort: 'on', dir: null, dirBusy: 0, dirErr: '', dirT: 0, p: null, want: null, err: '', busy: 0, stage: null, stageKey: '', edit: false, achAll: false};
+const PROF = {view: 'friends', ret: null, q: '', sort: 'last', dir: null, dirBusy: 0, dirErr: '', dirT: 0, p: null, want: null, err: '', busy: 0, stage: null, stageKey: '', edit: false, achAll: false};
 Object.assign(IC, {
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
@@ -26,7 +26,7 @@ Object.assign(IC, {
 const frOnline = () => Net.kind == 'online' && ACCT.ready;
 function frView(v) {
   const was = PROF.view; PROF.view = v;
-  const prof = v == 'prof', mine = prof && PROF.want && PROF.want.me;
+  const prof = v == 'prof', mine = !!(prof && PROF.want && PROF.want.me);
   $('frV1').hidden = v != 'friends'; $('frV2').hidden = v != 'find'; $('frV3').hidden = !prof;
   $('fr').dataset.v = v;
   for (const b of $('frTabs').children) { const on = b.dataset.v == v || b.dataset.v == 'me' && mine; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1 }
@@ -77,8 +77,8 @@ function relBtn(p) {
 /* in words: what someone is doing, as much as they let you see */
 function prWord(pr) {
   if (!pr) return '';
-  if (pr.st == 'off') return pr.seen ? 'Offline · seen ' + ago(Date.now() - pr.seen) : 'Offline';
-  if (pr.st == 'on') return 'Online';
+  if (pr.st == 'off') return ['Offline', lpTxt(pr) || (pr.seen ? 'seen ' + ago(Date.now() - pr.seen) : '')].filter(Boolean).join(' · ');
+  if (pr.st == 'on') return ['Online', lpTxt(pr)].filter(Boolean).join(' · ');
   if (pr.st == 'play') return 'Playing';
   return pr.g ? presTxt(pr) : PRES[pr.st] || 'Online';
 }
@@ -135,7 +135,7 @@ function dirDraw() {
   N.className = 'frdn' + (PROF.dirErr ? ' bad' : ' dim');
   N.textContent = PROF.dirErr || (!d ? (searching ? 'Searching...' : 'Looking for players...')
     : searching ? (d.n ? d.n + (d.n == 1 ? ' player' : ' players') + ' found' : 'No one by that name or friend code. Check the spelling, or ask them for their code.')
-    : d.n ? d.n + (d.n == 1 ? ' player' : ' players') + (PROF.sort == 'new' ? ', newest first' : ', online first') : 'No one else is here yet. Share your friend code to bring people in.');
+    : d.n ? d.n + (d.n == 1 ? ' player' : ' players') + (PROF.sort == 'new' ? ', newest first' : PROF.sort == 'on' ? ', online first' : ', last played first') : 'No one else is here yet. Share your friend code to bring people in.');
   /* rows already on screen stay (their portraits too); focus and scroll stay where they were */
   const fid = L.contains(document.activeElement) ? document.activeElement.closest('.dr')?.dataset.id : null, st = L.scrollTop;
   const want = d ? d.L : [], have = new Map([...L.querySelectorAll(':scope>.dr')].map(r => [r.dataset.id, r]));

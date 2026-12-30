@@ -260,7 +260,10 @@
 <section id="end" class="ui" hidden><div id="enS" aria-hidden="true"><div id="enI"><canvas id="enM" width="1" height="1"></canvas><canvas id="enY" width="1" height="1"></canvas></div></div><div id="enF" aria-hidden="true"><svg class="enn" viewBox="0 0 40 60"><path d="M20 3 28 34 20 29 12 34z"/><path class="w" d="M20 6 20 28.500 13.500 32z"/><path class="l" d="M20 34V57M13 44H27"/></svg><div id="enG"></div><div id="enU"><i></i><span></span></div></div><div id="enK" role="group" aria-label="Map of the night"></div><button id="enZ" class="sm" hidden>Back to the night</button><div class="rp"><p class="eyebrow" id="ek"></p><h1 id="et"></h1><p id="es"></p><div id="tbl"></div><div class="row"><button class="big" id="bAgain">Play again</button><button class="sm" id="bLobby">Change settings</button><button class="txt" id="bMenu">Main menu</button></div></div>
 <div id="enL" hidden><button id="enW" class="enw"></button><p id="enT"></p></div><button id="enB" class="sm" hidden aria-label="Back to the map"></button>
 <button id="enP" class="edgeb" hidden aria-label="The one before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><button id="enN" class="edgeb" hidden aria-label="The next one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></section>
-<section id="hist" class="ui scr" hidden><div class="card hcard"><h2>Past nights</h2><p id="ht" class="dim"></p><div id="hl"></div><div class="row"><button class="big" id="hb">Back</button><button class="txt" id="hc">Forget all of them</button></div></div></section>
+<section id="hist" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="histH"><div class="card hcard">
+ <header class="vh"><button class="back" id="hb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="histH">Past nights</h2><button class="sm" id="hc">Forget all</button></header>
+ <div class="hbody"><p id="ht" class="dim"></p><div id="hl"></div></div>
+</div></section>
 <!-- the first question (96a-age writes it) -->
 <section id="warn" class="ui scr" hidden role="dialog" aria-modal="true" aria-label="Are you 18 or older?"><div class="card agecard"></div></section>
 <section id="set" class="ui" hidden><div class="in">
@@ -291,7 +294,7 @@
  </div>
  <div class="frdir" id="frV2" role="tabpanel" aria-labelledby="frTD" hidden>
   <div class="frq"><label class="frs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input type="text" id="frQ" maxlength="40" placeholder="Search by name or friend code" aria-label="Search players by name or friend code" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="frqx" id="frQX" aria-label="Clear the search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label>
-   <div class="seg frsort" id="frSort" role="group" aria-label="Order"><button data-v="on">Online first</button><button data-v="new">Newest</button></div></div>
+   <div class="seg frsort" id="frSort" role="group" aria-label="Order"><button data-v="last">Last played</button><button data-v="on">Online</button><button data-v="new">Newest</button></div></div>
   <p class="frdn dim" id="frDN" role="status" aria-live="polite"></p>
   <div class="frdl" id="frDL" role="list"></div>
  </div>

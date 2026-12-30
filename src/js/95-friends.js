@@ -296,10 +296,12 @@ function frShareMine() {
 
 /* where a friend is, in words; who hosts comes first, so it is there however narrow the row is:
    "Hosting Kestrel · In a lobby · 2 of 7", "In Kestrel, hosted by Dov · In the woods · 4 of 7", "In Dov's night · ..." */
+/* when someone last played, in words (the server says when: social.js lpOf); an older server says nothing */
+const lpTxt = p => p && +p.lp > 0 ? 'played ' + ago(max(0, Date.now() - p.lp)) : p && p.lp === 0 ? 'has not played yet' : '';
 const PRES = {off: 'Offline', on: 'Online', solo: 'Playing alone', lobby: 'In a lobby', night: 'In the woods', res: 'Between nights'};
 function presTxt(f) {
-  if (f.st == 'off') return f.seen ? 'Offline · seen ' + ago(Date.now() - f.seen) : 'Offline';
-  if (f.st == 'on') return 'Online, in the menus';
+  if (f.st == 'off') return ['Offline', lpTxt(f) || (f.seen ? 'seen ' + ago(Date.now() - f.seen) : '')].filter(Boolean).join(' · ');
+  if (f.st == 'on') return ['Online', lpTxt(f)].filter(Boolean).join(' · ');
   if (!f.g) return PRES[f.st] || 'Online';
   const n = f.g.cap ? (f.g.n || 1) + ' of ' + f.g.cap : (f.g.n || 1) + ' here', h = hostOf(f.g), named = cleanTitle(f.g.name);
   const own = !f.g.pub && (f.g.hfc ? f.g.hfc == f.fc : h.name == cleanName(f.name));
@@ -309,7 +311,9 @@ function presTxt(f) {
 }
 const joinable = f => (f.st == 'lobby' || f.st == 'night' || f.st == 'res') && f.code && !(f.g && f.g.full) && !wasRemoved(f.code);
 const RANKF = {night: 0, lobby: 0, res: 0, solo: 1, on: 2, off: 3};
-const frSorted = () => [...FR.fr].sort((a, b) => (RANKF[a.st] ?? 3) - (RANKF[b.st] ?? 3) || cleanName(a.name).localeCompare(cleanName(b.name)));
+/* friends: who is in a game, then who is on, then who is away; in each, whoever played last comes first */
+const frLast = f => +f.lp || +f.seen || 0;
+const frSorted = () => [...FR.fr].sort((a, b) => (RANKF[a.st] ?? 3) - (RANKF[b.st] ?? 3) || frLast(b) - frLast(a) || cleanName(a.name).localeCompare(cleanName(b.name)));
 
 /* a friend changed: presence, name or mute. Cards: came online, went into a game (only for real changes). A game's
    card is one for the game, whoever of your friends are in it, and never the game you are in or just left (95d-hosts) */
@@ -548,9 +552,12 @@ function frDraw() {
     }
     /* friends who are in this game are listed above, once */
     const all = frSorted(), F = all.filter(f => !here.has(f.fc) && !(code && f.code == code));
-    L.append(sec(here.size ? 'Other friends' : 'Friends', F.length || null));
+    if (!F.length) L.append(sec(here.size ? 'Other friends' : 'Friends'));
     if (!F.length) L.append(el('div', 'frempty', all.length ? 'All your friends are in this game.' : 'No friends yet. Add the people you play with, or send someone your friend code.'));
+    /* two groups, and in each whoever played last comes first (frSorted) */
+    const nOn = F.filter(f => f.st != 'off').length; let grp = '';
     for (const f of F) {
+      const g = f.st == 'off' ? 'Offline' : 'Online'; if (g != grp) { grp = g; L.append(sec(g, g == 'Online' ? nOn : F.length - nOn)) }
       const acts = [];
       if (joinable(f)) { const b = frBtn(justLeft(f.code) ? 'Go back in' : 'Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
       if (code) { const sent = invOut(f, code), b = sent ? frBtn('Cancel invite', 'sm', () => frUninvite(f), null, 'Take back the invite to ' + cleanName(f.name)) : frBtn('Invite', 'sm', () => frInvite(f), null, 'Invite ' + cleanName(f.name)); b.dataset.k = (sent ? 'u' : 'i') + f.id; acts.push(b) }

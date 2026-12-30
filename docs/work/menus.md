@@ -1,0 +1,20 @@
+# Menus, pages and pop-ups
+
+Owner messages 336 (this work), 49, 88, 112, 121, 142, 217, 219. Words of 336: "polished good ui interface, good interaction, ux ... Not touching gameplay yet, just the menus and pages ... Make sure it highlights the tab your in, make sure all pages and popups are consistent. And make sure they're nice and easy ... good, clean consistent, and professional, like a AAA game."
+
+## The rules (src/css/ui-pages.css has the last word)
+
+1. **A page** (`section.scr > .card`): one frame, 1080 x 740 at most, in the middle; on a phone the whole screen. Never floating words over the woods.
+2. **Its header** (`header.vh`): Back at the left (always the same place), the title, the page's own actions at the right, a line under it. The header never moves between views. Back always says "Back"; "Leave" only where you leave other people.
+3. **Its body** scrolls by itself; the page never does. Nothing is cut off at the top or the foot; a list that goes on fades out.
+4. **Tabs and picks**: the chosen one is filled with ember and ringed (`--pg-sel`, `--pg-selb`). aria-selected and aria-pressed are the words "true" and "false", nothing else: the look depends on them.
+5. **One main button** (`.big`, ember) on a page or pop-up. Everything else is outlined (`.sm`). A word alone (`.txt`) only for the least important.
+6. **Pop-ups** (`dlgOpen`): title, one short line, the body, buttons at the right with the main one last. Esc, B and a tap outside are Cancel.
+7. **Sizes**: words never under 11 px (12 on a phone), touch targets at least 40 px (36 in a dense row), text aligned to one left edge, spaces from 4-8-12-16-24.
+8. **Works with** touch, mouse, keyboard and controller, upright and sideways, with large text (Settings, Accessibility).
+9. No model of ours in the way: in Customize and the lobby the people get the room; panels are as small as they can be and still easy.
+
+## Look at it
+
+`node scripts/build.mjs && node scripts/shots-pages.mjs <out> size=desk|up|side|small|tab only=home|play|setup|lobby|friends|cust|set|misc`
+photographs every page with made-up players and writes what is cut off, too small or off the screen to `<out>/<size>-<part>.txt`.
