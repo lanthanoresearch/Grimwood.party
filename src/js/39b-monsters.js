@@ -21,7 +21,7 @@ const MTYPES = [
 ];
 /* its kind by number: one this page does not know (from a newer one) is drawn and played as the Beast */
 const mtypeOf = m => { const k = m ? (m.mtype || m.mt) | 0 : 0; return MTYPES[k] ? k : 0 }, mtOf = m => MTYPES[mtypeOf(m)];
-const rigFor = e => new Rig(e.mon ? isPale(e) ? 2 : true : false);
+const rigFor = e => isSkin(e) ? new SkinRig() : new Rig(e.mon ? isPale(e) ? 2 : true : false);
 const isPale = m => !!(m && m.mon && m.mtype === 1), isSkin = m => !!(m && m.mon && m.mtype === 2);
 /* how much heat it gives off */
 const monHeat = m => mtOf(m).heat ?? 1;
