@@ -9,7 +9,7 @@ it only shows what `40-sim.js` already counts, so every player sees the same.
 | What | What is seen |
 | --- | --- |
 | Heat decoy | Down on one knee. Each leg swung out and trodden in, one after another, both hands press the can down, then the column is drawn up by its rim in five pulls while the person stands up with it. The handle on top is turned and it is on. Somebody short holds it as high up as they reach. What was in the hand lies beside the knee. |
-| Fire with a kit | On both knees. The stick bent over in both fists until it snaps, one half laid, then the other, the wood set up. The tin lies open beside them. Steel in one fist, flint in the other, sparks on every stroke, then down on the elbows, hands round it, and the embers glow with each breath until it burns. |
+| Fire with a kit | On both knees. The stick bent over in both fists until it snaps, one half laid, then the other, the wood set up. The tin lies open beside them. Steel in one fist, flint in the other, sparks on every stroke, then bent right down to it, hands round it, and the embers glow with each breath until it burns. |
 | Fire with a burning torch | Wood laid with one hand, four pieces, then the torch's flame held under it. |
 | Wood on a fire | Bent legs, the face kept off the heat, laid from the side, the hand quickly back. |
 | Torch relit, campfire lit, torch on the ground lit | The head of the torch brought to the flame and turned there until it has caught. |
