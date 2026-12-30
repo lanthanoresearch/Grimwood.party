@@ -5,11 +5,11 @@
 // when something can only be clicked.
 // Part "ways": real key presses and a made-up controller through the game (see below).
 // No graphics are drawn (lib-nav): about a minute a part.
-// Usage: node scripts/test-any-input.mjs [outDir] [parts=pc,side,up,keys,pad] [only=lobby,set] [shots]
+// Usage: node scripts/test-any-input.mjs [outDir] [parts=pc,side,up,keys,pad,tab] [only=lobby,set] [shots]
 import {navBoot} from './lib-nav.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const out = process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-any-input';
-const PARTS = arg('parts', 'pc,side,up,keys,pad').split(','), only = arg('only', '').split(',').filter(Boolean), shots = process.argv.includes('shots');
+const PARTS = arg('parts', 'pc,side,up,keys,pad,tab').split(','), only = arg('only', '').split(',').filter(Boolean), shots = process.argv.includes('shots');
 let fails = 0; const T0 = Date.now();
 const ok = (c, what) => { if (!c) fails++; console.log(((Date.now() - T0) / 1000).toFixed(0).padStart(4) + 's ' + (c ? 'ok   ' : 'FAIL ') + what); return c };
 
@@ -224,5 +224,15 @@ if (PARTS.includes('side')) await walk('side', 844, 390, true);
 if (PARTS.includes('up')) await walk('up', 390, 844, true);
 if (PARTS.includes('keys')) await ways('keys');
 if (PARTS.includes('pad')) await ways('pad');
+/* a tablet held upright: the code is at the top, Open lobby at the foot, and every setting lies between them */
+if (PARTS.includes('tab')) {
+  const g = await navBoot({w: 820, h: 1180, store: {name: 'Ada'}});
+  await g.E(`Net.kind='online';Net.send=()=>{};S.tut=1;menuScene();openPlay();createGame(false);LB.stage=1;useCode('ABCD');lobbyUI();0`);
+  await g.pad('Down'); await g.E(`$('bCopy').focus();0`); const seen = [];
+  for (let i = 0; i < 16; i++) { await g.pad('Down'); await g.p.waitForTimeout(330); seen.push(await g.E(`(e=>{const r=e.getBoundingClientRect(),s=e.closest('[data-part],section');return (e.id||(s?s.dataset.part||s.id||(s.querySelector('h3')||{}).textContent:'?'))+(r.bottom<20||r.top>innerHeight-20?' OUT OF SIGHT':'')})(document.activeElement)`)) }
+  ok(['modesec', 'mapsec', 'monsec', 'bStage'].every(i => seen.some(x => x.startsWith(i))) && !seen.some(x => /OUT/.test(x)), 'tab: down from the code goes through the settings to Open lobby, always in sight: ' + [...new Set(seen)].join(', '));
+  ok(await g.E(`!/Not set/.test($('vM').textContent)`), 'tab: the mic button never names a button that is not set');
+  await g.close();
+}
 if (fails) { console.log(fails + ' failed'); process.exit(1) }
 console.log('any-input ok'); process.exit(0);
