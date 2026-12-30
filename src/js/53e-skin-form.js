@@ -60,7 +60,12 @@ const skinNow = e => skinIs(e) ? skinSelf(e) : e;
 /* run f with everybody in the night as the body they have */
 function skinSeen(f) { const L = G.ents; if (!L.some(skinIs)) return f(); G.ents = L.map(skinNow); try { return f() } finally { G.ents = L } }
 /* every page, every frame: the person's bones are posed from the start of the change on, so they stand properly by its middle */
-function skinRig(e, dt) { if (!isSkin(e) || !((e.fm || 0) > 0)) return; const p = skinSelf(e); refreshHold(p); p.fat = p.ap.b || 0; p.rig.update(p, dt, surf) }
+function skinRig(e, dt) {
+  if (!isSkin(e) || !((e.fm || 0) > 0)) return; const p = skinSelf(e), R = e.rig; refreshHold(p); p.fat = p.ap.b || 0;
+  /* its body keeps a person's bones of its own (11g SkinRig: hum, posed as hu): those are the ones, and what it holds is in their hands */
+  if (R && R.hum) { p.rig = R.hum; if (R.hu && R.hu.tool !== p.tool) { R.hu.tool = p.tool; refreshHold(R.hu) } if (!R.hum.w.pel) p.rig.update(p, dt, surf); return }
+  p.rig.update(p, dt, surf);
+}
 
 /* what it looks like: a hunter dressed for the season, drawn anew each time it changes, and never one of those who are here.
    Its face is bare: whoever comes close enough can see what is wrong with it */

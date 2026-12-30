@@ -1,0 +1,61 @@
+# The Skinwalker
+
+The third monster (39b-monsters.js, kind 2, key `s`). Owner message 345 and the table in four-monsters.md decide; this says how it is done.
+Its body and the way it is drawn: 19w to 19y, 11g and docs/work/skinwalker-body.md.
+
+## What it is
+| | itself | as a person |
+|---|---|---|
+| life | 850 at normal toughness (the Beast 700) | the same life |
+| blows | 1.1 times the Beast's | a person's: the same reach, time and damage, bare hands or with what it holds |
+| run | 7.8 m/s | 3.9 m/s |
+| leap, climbing | .9 of the Beast's | a person's jump, no climbing |
+| heat | .15 of a living body | the same |
+| sight | 1.6 times a person's, never any colour or blur | the same |
+
+**The change**: the sight button (POWERS.form, 55c; option `mnv`). 2.5 s each way, walking at half speed, no blows. Bones crack: heard to
+about 25 m (`skturn`), and marked for those who asked to see sounds. Not in a tree, in the air, in water, holding somebody or hurt within
+2 s: `skinNo` says why in two or three words. A blow while it becomes a person turns it back; one that staggers it as a person throws it
+out of the shape (`stagV` .28, or 60 of pain); on the way back it only holds it up. All the numbers: `SKW` in 53e-skin-form.js.
+
+**As a person**: it hits, throws, jumps, gets over fences, takes and swings a stick, rock, crowbar, pitchfork, axe, knife, machete,
+spear or bat. No guns, lights, roar, grab, bite, leap or climbing: those say "Not as a person." once. It does not tire. It cannot be
+tripped, only made to stumble.
+
+## How it works
+`m.form` is the wish (0 itself, 1 a person), `m.fm` how far it has come, `m.dis` the look (an ordinary look, `skinLook`: a hunter dressed
+for the season, never near to anybody who is there, with a bare face; drawn anew each time).
+`skinSelf(m)` is the creature seen as a person: a Proxy which keeps what only people have (`SKW_OWN`) and passes everything else to the
+monster. Everything written for people (hunterStep, camFor, readInput, melee, tracks, walls, water) works on it as it is. From fm .5 it is
+the body in use: `skinIs(m)`. `skinNow(e)` gives whichever body someone has; `skinMan(e)` the person or null; `monShown(m)` is false
+while it is a person: whatever tells people of a monster near them asks that.
+Its results (blows, kills) are the monster's own: `skinBlow`, causes `sk_none`, `sk_axe` and so on.
+
+**On the net**: `fo`, `fm`, `dp` (the look) and `ac` go with its snapshot while it is anything but itself. A page moves fm on by itself between
+two words from the host. An older page does not know the kind: who plays on one is cast as the Beast (`mk` says how many kinds a page
+knows), and it sees somebody else's Skinwalker as a Beast.
+
+## What gives it away, and what does not
+Nothing from afar: no name over it (and no false one), no mark, no eye glow, no breath, no faster heart, no hush of the animals, no
+scream of its own accord, a person's footsteps and prints. To heat goggles and to the Beast's sight it is as faint as it is as itself.
+Close by the body does it (skinwalker-body.md: from 36 m on, no doubt at 6 m), and a hum or a short call every 40 to 85 s that is not
+right (`skhum`, heard to about 10 m).
+
+## The AI (53f-skin-ai.js)
+**People**: `skinFooled` keeps a doubt for each Skinwalker in sight. Past 21 m none; at 15 m about ten seconds in torchlight, at 6 m under
+one. Light, cover and where they look count (senseSee), the difficulty too. Half in doubt they stop, raise the torch, call out, step
+back. When they know they scream, and it is the monster to them until they have not seen it for 25 s. After that they doubt more quickly
+and keep away from strangers for the rest of the night. Before any doubt they may call to it, wait for it, or walk over.
+**The Skinwalker**: takes the shape 22 to 80 m from somebody when nobody has it in sight (`skinUnseen`), walks up like somebody lost (runs only
+unseen), keeps 24 to 32 m behind a group for up to 45 s, drops the shape 6 to 12 m from whoever is alone, or when it can see that it is found
+out: a gun on it, somebody running from it, a blow. Farther off it gets behind something first. After it has been driven off it does it again.
+
+## Sounds (69q-skin-voice.js)
+`skroar` hollow roar, `skgrowl`, `skrattle` breath, `skhurt`, `skstep` and `skdrag` steps, `skturn` the change, `skpain` struck as a person, `skhum`.
+The game asks for the usual names; the file turns them into its own.
+
+## Tests
+`node scripts/test-skin.mjs` (Node, by part: cast, beast, form, hit, sense, ai, voice), `node scripts/test-skin-net.mjs` (Node: several pages, late join,
+host change in the middle of a change, older pages), `node scripts/test-pale-setup.mjs` (browser: choosing any of them), `node scripts/qa-skin-ai.mjs`
+(whole nights: how often it changes, from how far it is known). Every monster test: `MK=s node scripts/test-monster-....mjs`.
+Pictures of what its player sees: `node scripts/shots-skin-view.mjs only=desk|phone|up|out`.
