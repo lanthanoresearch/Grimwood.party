@@ -35,7 +35,7 @@ always cast as the Beast, and sees a Pale One of somebody else as a Beast. The p
 **Where it is said**: the sunset, pause and results name the kinds only when a Pale One is about; a Beast alone stays "the monster".
 
 Tests: `node scripts/test-pale.mjs` (Node), `node scripts/test-pale-setup.mjs` (browser). Every monster test runs with it too: `MK=p node scripts/test-monster-....mjs`.
-Pictures: `node scripts/shots-pale.mjs only=own|out`.
+Pictures: `node scripts/shots-pale.mjs only=own|out`. Its blows: `MK=p node scripts/shots-monster-combat.mjs gl=1 pow=0`. Frame time of both kinds: `node scripts/qa-pale-frames.mjs`.
 
 ## The owner's words it came from
 ### Monster choice
