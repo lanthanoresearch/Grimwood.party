@@ -178,7 +178,7 @@ await lobby(1280, 720, 6); {
   const st = () => J(`return {po:lobPo(),n:$('poseN').textContent,open:!$('poseBox').hidden,sent:0,stand:POSES[LOB_SC.roster[0].pose].name}`), a = await st();
   await p.click('#bPose'); const b1 = await st(); await p.click('#bPose'); const b2 = await st(); ok(b1.po && b2.po && b1.po != b2.po && b2.n != a.n && b2.stand == b2.n && !b2.open, 'Pose goes to the next pose, and you stand in it', {a, b1, b2});
   const bx = await (await p.$('#bPose')).boundingBox(); await p.mouse.move(bx.x + 40, bx.y + 20); await p.mouse.down(); await p.waitForTimeout(600); await p.mouse.up(); const h = await st(); ok(h.open && h.po == b2.po, 'held, it shows all of them and does not go on', h);
-  await p.click('#poseBox .poseb:nth-child(3)'); const c = await st(); ok(c.po && c.po != b2.po && c.open && await E(`store.get('pose',0)`) == c.po, 'one of them picked is worn and remembered', c);
+  await p.click('#poseBox .poseb[aria-pressed=false]:nth-child(n+3)'); const c = await st(); ok(c.po && c.po != b2.po && c.open && await E(`store.get('pose',0)`) == c.po, 'one of them picked is worn and remembered', c);
   await p.keyboard.press('Escape'); await p.waitForTimeout(60); const d = await st(); ok(!d.open && await p.isVisible('#lobby'), 'Escape closes the row, not the lobby', d);
   await p.focus('#bPoseAll'); await p.keyboard.press('Enter'); await p.waitForTimeout(60); const k = await J(`return {open:!$('poseBox').hidden,in:$('poseBox').contains(document.activeElement)}`); ok(k.open && k.in, 'the keys open it and stand in it', k); await p.keyboard.press('Escape'); await p.waitForTimeout(60);
 }
@@ -197,7 +197,8 @@ await lobby(1280, 720, 5); {
 /* the countdown and a line of news stand in the woods, over no list and no button, at every size and with few or many people */
 for (const [w, h, n] of [[360, 640, 12], [390, 844, 2], [820, 1180, 5], [844, 390, 5], [640, 360, 12], [1280, 720, 5]]) {
   await lobby(w, h, n); await p.waitForTimeout(80);
-  const r = await J(`LOB_SC.d=0;tick(1/30);cdShow(3,true);toast('Mara joined');const B=i=>{const r=$(i).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)},hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+  await E(`LOB_SC.d=0;tick(1/30);cdShow(3,true);toast('Mara joined');0`); await p.waitForTimeout(320);   // (95e-notices puts the line in its place a moment later)
+  const r = await J(`const B=i=>{const r=$(i).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)},hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
     const c=B('cd'),t=B('toast'),o={cd:c,toast:t,stage:B('lobStage'),side:(()=>{const r=document.querySelector('#lobby .lside').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)})(),bar:B('lbar')};cdHide();$('toast').hidden=true;
     o.ok=!hit(c,t)&&[c,t].every(x=>!hit(x,o.side)&&!hit(x,o.bar)&&x[1]>=o.stage[1]-1&&x[0]>=0&&x[2]<=innerWidth);return o`);
   ok(r.ok, `${w}x${h}, ${n} here: the countdown and the news stand in the woods, over nothing else`, r);

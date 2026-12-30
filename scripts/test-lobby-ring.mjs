@@ -20,12 +20,14 @@ const SCREENS = {desk: [1280, 720, [356, 70, 910, 540]], upright: [390, 844, [8,
 if (on('ring')) for (const [sn, S] of Object.entries(SCREENS)) {
   const bad = []; for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) for (const seed of [1, 2, 3]) {
     const q = J(`S.calm=true;__screen(${JSON.stringify(S)}[0],${S[1]},${JSON.stringify(S[2])});lobSceneClear();LOB_PLC.k='';LOB_PLC.n=0;LOB_SC.ep=${seed * 1000};__people(${n},${seed});lobSceneSync();__step(2);const kx=lobRingKx();
-      return {R:lobRingR(${n}),P:LOB_SC.roster.map((p,i)=>{const h=lobScenePlayerEnt(p),q=LOB_SC.L[i],e=h.rig.w.hea;return {me:p.me,a:wrapA(q.a),r:Math.hypot(q.x/kx,q.z*Math.sqrt(kx)),z:q.z+q.oz,x:q.x+q.ox,two:!!p.mate,yaw:wrapA(q.face??q.yaw),low:q.low,head:lobPx([e[0],e[1]+.13,e[2]]),face:lobPx(e),foot:lobPx(h.pos),pos:h.pos}})}`), P = q.P, b = S[2], say = w => bad.push([n, seed, w]);
+      return {R:lobRingR(${n}),fire:lobPx(lobAt(0,0)),top:lobPx(add(lobAt(0,0),[0,1.5,0])),P:LOB_SC.roster.map((p,i)=>{const h=lobScenePlayerEnt(p),q=LOB_SC.L[i],e=h.rig.w.hea;return {me:p.me,a:wrapA(q.a),r:Math.hypot(q.x/kx,q.z*Math.sqrt(kx)),z:q.z+q.oz,x:q.x+q.ox,two:!!p.mate,yaw:wrapA(q.face??q.yaw),low:q.low,head:lobPx([e[0],e[1]+.13,e[2]]),face:lobPx(e),foot:lobPx(h.pos),pos:h.pos}})}`), P = q.P, b = S[2], say = w => bad.push([n, seed, w]);
     if (P.some(p => Math.abs(p.r - q.R) > .02)) say('not on the ring');
     if (!P[0].me || n > 2 && (Math.abs(P[0].a) > 1.06 || P.filter(p => p.z > P[0].z).length > (P[0].two ? 3 : 2))) say('you are not in front');
     if (P.some(p => !p.head || p.head[0] < b[0] || p.head[0] > b[0] + b[2] || p.head[1] < b[1] || p.foot[1] > b[1] + b[3])) say('out of the picture');
     if (P.some(p => Math.abs(p.yaw) > 1.75)) say('a back turned to you');
     for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) { const d = Math.hypot(P[i].x - P[k].x, P[i].z - P[k].z), t = P[i].two && P[k].two; if (d < (t ? .38 : .8)) say('too near ' + d.toFixed(2)) }
+    /* a face behind the fire: the flames are a metre wide and half as high again */
+    P.forEach((c, k) => { if (c.face[2] > q.fire[2] && Math.abs(c.face[0] - q.fire[0]) < (q.fire[1] - q.top[1]) * .33 && c.face[1] > q.top[1]) say('face of ' + k + ' behind the fire') });
     /* a face behind somebody nearer: their body is a box half a metre wide and as high as their head */
     P.forEach((a, i) => P.forEach((c, k) => { if (i == k || a.face[2] >= c.face[2] - .25) return; const w = (a.foot[1] - a.head[1]) * .125; if (Math.abs(c.face[0] - a.face[0]) < w && c.face[1] > a.head[1] + 2) say('face of ' + k + ' behind ' + i) }));
   }

@@ -60,9 +60,9 @@ function lobAssign(P) {
 function lobGroups() {
   const R = LOB_SC.roster; if (!R || !R.length) return; const n = R.length;
   const P = [...R].sort((a, b) => a.li - b.li); lobAssign(P); LOB_SC.epN = R.map(p => lobEpoch(0)).join();
-  /* the ring is turned a little so that nobody is hidden from the front; as it was while that is as good */
+  /* the ring is turned a little so that nobody is hidden from the front; as it was while that is good enough (nobody steps aside for nothing) */
   let L = null, best = -9; const now = LOB_PLC.n == n && LOB_SC.L ? LOB_PLC.off : null, st = TAU / n;
-  for (const off of n < 3 ? [0] : [now ?? 0, ...[0, .06, -.06, .12, -.12, .18, -.18, .24, -.24, .3, -.3].map(k => k * st)]) { const T = lobTogether(R, lobPlaces(n, off)), s = lobFree(T, n) - (off === now ? 0 : .012) - abs(off) / st * .01; if (s > best) { best = s; L = T; L.off = off } }
+  for (const off of n < 3 ? [0] : [now ?? 0, ...[0, .06, -.06, .12, -.12, .18, -.18, .24, -.24, .3, -.3].map(k => k * st).filter(o => abs(o - st / 2) < 1.05)]) { const T = lobTogether(R, lobPlaces(n, off)), s = lobFree(T, n) - (off === now ? 0 : .012) - abs(off) / st * .01; if (s > best) { best = s; L = T; L.off = off } if (off === now && s > 0) break }
   lobPlaces(n, L.off);
   /* somebody low behind somebody else, if they did not choose it, stands up instead */
   R.forEach((p, i) => { if (L[i].low && L[i].hid < 0 && poseN(p.po) != p.pose) { const by = [R[(i + 1) % n].pose, R[(i + n - 1) % n].pose]; p.pose = ['easy', 'thumb', 'look'].map(k => poseOfK[k]).find(v => !by.includes(v) && poseFits(lobKit(p), v)) || 1; L[i].low = 0 } });
@@ -86,6 +86,8 @@ const lobTarget = (i, n) => LOB_SC.L && LOB_SC.L.length == n ? LOB_SC.L[i] : lob
 /* ---------- a person's own moments ----------
    Which pose they are in now (a wave when they arrive, a cheer when the lobby is full or the night begins), what they put
    away or take up for it, where they look. */
+/* where a torch is stuck in the ground or a stone laid: beside them, behind two who stand together */
+function lobDown(h) { const lf = [cos(h.yaw), 0, -sin(h.yaw)], fw = [sin(h.yaw), 0, cos(h.yaw)], p = madd(madd(h.pos, lf, (lobKitHand(h) ? -1 : 1) * (h._p && h._p.mate ? .42 : .50)), fw, h._p && h._p.mate ? -.40 : -.04); p[1] = terrainH(p[0], p[2]); return p }
 function lobKitHand(h) { return h.kit0 && h.kit0.lt ? 0 : 1 }
 function lobTake(h, id, now) {
   const K = h.kit0 || (h.kit0 = {lt: h.lt, tool: h.tool}), was = [h.lt, h.tool]; h.psx.id0 = id;
@@ -94,8 +96,8 @@ function lobTake(h, id, now) {
   const st = h.psx.stuck, hl = h.hold; poseHold(h, id); const same = !!h.lt == !!was[0] && !!h.tool == !!was[1], n2 = h.psx.stuck;
   if (same || !K.lt && !K.tool) { h.psx.id = id; return }
   h.lt = was[0]; h.tool = was[1]; h.psx.stuck = st; h.hold = hl; h.wt = h.tool || !K.tool ? null : K.tool; h.psx.id = 0;
-  const g = K.lt && K.lt.k == 'torch' || (n2 || st) == 'rock', w = lobKitHand(h), sg = w ? -1 : 1, lf = [cos(h.yaw), 0, -sin(h.yaw)], fw = [sin(h.yaw), 0, cos(h.yaw)];
-  if (g) { const p = madd(madd(h.pos, lf, sg * .46), fw, .12); h.useP = [p[0], terrainH(p[0], p[2]) + .30, p[2]]; h.act = {k: 'take', w, t: 0, len: 1.05, y: .2} }
+  const g = K.lt && K.lt.k == 'torch' || (n2 || st) == 'rock', w = lobKitHand(h), sg = w ? -1 : 1, lf = [cos(h.yaw), 0, -sin(h.yaw)];
+  if (g) { const p = lobDown(h); h.useP = [p[0], terrainH(p[0], p[2]) + .30, p[2]]; h.act = {k: 'take', w, t: 0, len: 1.05, y: .2} }
   else { const back = K.tool && (LONGT[K.tool.k] || K.tool.k == 'stick'); h.act = {k: 'swap', w, t: 0, len: .8, sl: back ? 'back' : 'belt', y: 1} }
   h._act = id;
 }
@@ -138,7 +140,7 @@ function lobParty(dt) {
 function lobThings(cam, LC, dt, props, flame) {
   for (const h of G.ents) { const x = h.psx; if (!x || !h._w) continue; const fw = [sin(h.yaw), 0, cos(h.yaw)], lf = [fw[2], 0, -fw[0]];
     if (x.log > .02) { const p = madd(h.pos, fw, -.40), k = x.log, g = terrainH(p[0], p[2]); props.push({m: 'lobSeat', p: [p[0], g - .42 * (1 - k), p[2]], q: qY(h.yaw + .06), s: [1, 1, 1], ts: 1}) }
-    if (x.pl > .02 && x.was) { const t = x.was == 'torch', p = madd(madd(h.pos, lf, lobKitHand(h) ? -.46 : .46), fw, .12); p[1] = terrainH(p[0], p[2]);
+    if (x.pl > .02 && x.was) { const t = x.was == 'torch', p = lobDown(h);
       if (!t) { if (x.stuck) props.push({m: 'rock1', p: add(p, [0, .04, 0]), q: [0, 0, 0, 1], s: [.066, .054, .062], ts: 1}); continue }
       if (!x.stuck) continue; const g = norm([lf[0] * .10, 1, lf[2] * .10]), b = madd(p, g, .22); props.push({m: 'torch', p: b, q: m3q(basis(g, fw)), ts: 0});
       const f = madd(b, g, .47), F = flick(h.id); LC.push({p: add(f, [0, .1, 0]), c: [13 * F, 6.2 * F, 2.2 * F], r: 20, i: h.id}); flame(f, .21, h.id);
@@ -190,8 +192,12 @@ function lobNames(dt) {
     if (!o.w) { o.w = o.e.offsetWidth; o.h = o.e.offsetHeight }
     L.push({p, o, h, x: a[0], y: a[1], fy: b[1], z: a[2], u, talk, pr: (LOB_SC.hov == p.id ? 40 : 0) + (talk ? 20 : 0) + (h._w && h._w.hi > T0 ? 10 : 0) + (o.on ? 1.2 : 0) - a[2] * .5}) }
   LOBN.at = L; const heads = L.map(q => [q.x - q.u * .13, q.y - q.u * .14, q.x + q.u * .13, q.y + q.u * .16, q]), put = [], hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-  for (const q of L.sort((a, b) => b.pr - a.pr)) { const {o} = q, w = o.w / 2 + 3, tryAt = [q.y - q.u * .19 - o.h, q.fy + q.u * .05 + 2]; let y = null, k = 0;
-    for (const i of o.pos ? [1, 0] : [0, 1]) { const x = clamp(q.x, st.left + w, st.left + st.width - w), r = [x - w, tryAt[i] - 1, x + w, tryAt[i] + o.h + 1]; if (abs(x - q.x) > w || r[1] < st.top - 4 || r[3] > st.top + st.height + 2 || heads.some(b => b[4] !== q && hit(r, b)) || put.some(b => hit(r, b))) continue; y = tryAt[i]; k = i; put.push(r); q.nx = x; break }
+  /* the fire is no place for a name; a small picture has only those of the nearest */
+  const f0 = lobPx(add(lobAt(0, 0), [0, .1, 0])), f1 = lobPx(add(lobAt(0, 0), [0, 1.5, 0])); if (f0 && f1) { const w = (f0[1] - f1[1]) * .42; heads.push([f0[0] - w, f1[1], f0[0] + w, f0[1] + w * .4, null]) }
+  let left = clamp(Math.round(st.width / 62), 4, GAME_MAX);
+  for (const q of L.sort((a, b) => b.pr - a.pr)) { const {o} = q, w = o.w / 2 + 3, ya = q.y - q.u * .19 - o.h, yb = q.fy + q.u * .05 + 2, sh = min(q.u * .3, o.w * .45), tryAt = [[ya, 0], [ya, -sh], [ya, sh], [yb, 0]]; let y = null, k = 0;
+    o.dn = o.pos > 2 ? (o.dn || 0) + dt : 0;   /* (under the feet only while there is no room over the head) */
+    if (left > 0 || q.pr > 5) for (const i of o.pos < 3 ? [o.pos, 0, 1, 2, 3] : o.dn > .9 ? [0, 1, 2, 3] : [3, 0, 1, 2]) { const [Y, dx] = tryAt[i], x = clamp(q.x + dx, st.left + w, st.left + st.width - w), r = [x - w, Y - 1, x + w, Y + o.h + 1]; if (abs(x - q.x) > w || r[1] < st.top - 4 || r[3] > st.top + st.height + 2 || heads.some(b => b[4] !== q && hit(r, b)) || put.some(b => hit(r, b))) continue; y = Y; k = i; left--; put.push(r); q.nx = x; break }
     const c = (y != null ? ' on' : '') + (q.talk ? ' tk' : '') + (LOB_SC.hov == q.p.id ? ' hov' : ''); if (c != o.cls) { o.cls = c; o.e.className = 'wn' + (q.p.me ? ' me' : '') + c } o.on = y != null; if (y == null) continue; o.pos = k;
     o.e.style.transform = `translate(${(q.nx - o.w / 2 - st.left).toFixed(1)}px,${(y - st.top).toFixed(1)}px)`;
   }

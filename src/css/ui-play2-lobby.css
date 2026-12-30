@@ -18,8 +18,8 @@
 #lobNames{display:none}
 #lobby.inlobby #lobNames{display:block;grid-area:s;position:relative;min-width:0;min-height:0;overflow:visible;pointer-events:none}
 .wn{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;max-width:150px;padding:1px 4px;border-radius:7px;font:400 var(--fs-s)/1.25 var(--sans);color:var(--ink);text-shadow:0 1px 2px #000,0 0 7px rgba(0,0,0,.95);white-space:nowrap;opacity:0;transition:opacity .25s,background .2s}
-.wn.on{opacity:.86}.wn.on:is(.tk,.hov){opacity:1;background:rgba(8,10,9,.74)}
-.wnt{overflow:hidden;text-overflow:ellipsis}.wn.me .wnt{color:var(--em2)}
+.wn.on{opacity:.94}.wn.on:is(.tk,.hov){opacity:1;background:rgba(8,10,9,.74)}
+.wnt{overflow:hidden;text-overflow:ellipsis}.wn.me .wnt{color:#ffc79a}
 .wn .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .wn .pi{width:14px;height:14px;filter:drop-shadow(0 1px 2px #000)}.wn .hst{display:flex;margin:0;color:var(--em2)}.wn :is(.pm,.pw){display:flex;color:var(--em)}.wn .pw{opacity:.8}
 .wn.tk::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#7fd08a;box-shadow:0 0 0 3px rgba(127,208,138,.28)}
@@ -103,22 +103,23 @@
  #lobby.inlobby .mwho{margin-top:4px;font-size:max(12px,var(--fs-xs))}
  #lobby.inlobby .lbar{align-items:stretch;gap:8px;padding:6px 8px 8px}
  .lbar>.f{gap:3px}.lbar>.f>span{font-size:max(12px,var(--fs-xs))}
- .lbar #roleRow{flex:0 1 222px}.lbar #loadRow{flex:1 1 130px}
+ .lbar #roleRow{flex:0 1 222px}.lbar :is(#loadRow,#poseRow){flex:1 1 130px}.posep button{min-height:42px;font-size:var(--fs-s)}
  .lbar #roleRow .tl>button,.lbar .lobloadb{min-height:42px}.lbar .lobloadb{padding:2px 7px;font-size:var(--fs-s);gap:6px}.lbar .lobloadb .loIco{width:24px;height:24px}
  .lbar #bGo{flex:0 1 200px;min-width:120px;min-height:0;font-size:19px;padding:0 10px}
  .lbar #lnote{align-self:center;font-size:var(--fs-s)}
 }
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:900px){.lbar .lobloadb .loIco{display:none}}
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:760px){
  #lobby.inlobby #bInv{width:42px;padding:0;justify-content:center}#bInv>span{display:none}
- .lbar #roleRow{flex:0 0 174px}.lbar #loadRow{flex:1 1 104px}.lbar #lnote{flex:1 1 90px}.lbar #bGo{flex:0 0 112px;min-width:0;padding:0 8px;line-height:1.1;white-space:normal;font-size:18px}
+ .lbar #roleRow{flex:0 0 160px}.lbar #loadRow{flex:1 1 60px}.lbar #poseRow{flex:1 1 104px}.lbar #lnote{flex:1 1 90px}.lbar #bGo{flex:0 0 112px;min-width:0;padding:0 8px;line-height:1.1;white-space:normal;font-size:18px}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
- .lbar .loCv,#bPose svg{display:none}#bPose{padding-left:12px}.lbar #roleRow .tl{gap:5px}.lbar #roleRow .tl>button{grid-auto-flow:row;gap:1px;padding:3px 1px;font-size:max(12px,var(--fs-xs))}.lbar #roleRow .ti{width:19px;height:19px}
+ .lbar .loCv,#bPose svg{display:none}#bPose{padding:4px 6px 4px 12px}#bPoseAll{width:38px}.lbar #roleRow .tl{gap:5px}.lbar #roleRow .tl>button{grid-auto-flow:row;gap:1px;padding:3px 1px;font-size:max(12px,var(--fs-xs))}.lbar #roleRow .ti{width:19px;height:19px}
 }
 /* the smallest: the words go where a picture says it */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:640px){
  #lobby.inlobby .lcols{grid-template-columns:182px minmax(0,1fr)}
- .lbar #roleRow{flex-basis:150px}.lbar #roleRow .tl{gap:3px}.lbar #loadRow{flex-basis:70px}.lbar .lobloadb .loIco{display:none}.lbar #bGo{flex-basis:86px;font-size:17px}
+ .lbar #roleRow{flex-basis:150px}.lbar #roleRow .tl{gap:3px}.lbar #loadRow{flex-basis:56px}.lbar #poseRow{flex-basis:84px}#bPoseAll{width:30px}.lbar #bGo{flex-basis:80px;font-size:17px}
  .lhead>#codeRow .dim::before{content:none}.lhead>#codeRow #bShareG span{display:none}.lhead>#codeRow{gap:6px}
 }
 @media (max-height:340px) and (min-aspect-ratio:4/5){.lbar>.f>span{display:none}#lobby.inlobby .mwho{display:none}}

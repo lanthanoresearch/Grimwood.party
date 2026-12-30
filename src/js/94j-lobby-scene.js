@@ -39,7 +39,7 @@ function lobRank(st) {
 const lobRankName = st => lobRank(st).name;
 
 const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), gone: [], mine: null, seq: 0, d: 0, R: 0, orb: {yaw: 0, pitch: 0}, idle: 0, sway: 0, fire: null};
-const LOB_Z = 5.4;          // the fire: in front of the lamp post, which stands behind the ring
+const LOB_Z = 5.4;          // the fire: in front of the menu's lamp post
 
 function lobSceneActive() {
   return typeof LB == 'object' && LB && typeof $ == 'function' && $('lobby') && $('lobStage')
@@ -62,23 +62,25 @@ function lobRingKx() {
   const r = LOB_SC.st, a = r ? r.width / max(1, r.height) : innerWidth / max(1, innerHeight);
   return clamp(.08 + .57 * a, .68, 1.06);
 }
+const LOB_FEW = {3: [-.98, 1.06, 3.62], 4: [-.84, 1.0, 2.56, 3.73], 5: [-.66, .76, 1.84, 2.66, 3.95]};   // (so few: evenly round, one would stand right behind the fire or behind you)
 const LOB_PLC = {k: '', L: [], n: 0, off: 0};
 /* where each of n stand: you first, a little to the side of the middle, the rest to the left of you and on round the fire.
    All of them face a point just before the ring, so every face is turned to you and none away from the fire. */
 function lobPlaces(n, off = LOB_PLC.n == n ? LOB_PLC.off : 0) {
   const kx = lobRingKx(), key = n + '|' + kx.toFixed(2) + '|' + off.toFixed(3); if (LOB_PLC.k == key) return LOB_PLC.L;
-  const R = lobRingR(n), rx = R * kx, rz = R / sqrt(kx), step = n == 2 ? 1.75 : TAU / n, a0 = n == 1 ? -.62 : -step / 2 + off, L = [];
-  for (let i = 0; i < n; i++) { const a = a0 + i * step, x = sin(a) * rx, z = cos(a) * rz; L.push({a, x, z, yaw: atan2(-x, rz * 1.9 - z), rx, rz}) }
+  const R = lobRingR(n), rx = R * kx, rz = R / sqrt(kx), step = n == 2 ? 1.75 : TAU / n, a0 = n == 1 ? -.62 : -step / 2 + off, few = LOB_FEW[n], L = [];
+  /* (behind the fire they stand a little closer, so that those at the sides are not one behind the other) */
+  for (let i = 0; i < n; i++) { let a = few ? few[i] + off : wrapA(a0 + i * step); const s = abs(a) - PI / 2; if (s > 0 && n > 5) a += sign(a) * .15 * sin(2 * s); const x = sin(a) * rx, z = cos(a) * rz; L.push({a, x, z, yaw: atan2(-x, rz * 1.9 - z), rx, rz}) }
   Object.assign(LOB_PLC, {k: key, n, off}); return LOB_PLC.L = L;
 }
 /* how free everybody is seen from the front with the ring turned by this much: the least room between any two and the fire, as
    parts of the picture (P: their places, two together where they really stand) */
 function lobFree(P, n) {
   const R = lobRingR(n), el = lobRise(), d = R * 2.5 + 2.2, cz = cos(el) * d, cy = .85 + sin(el) * d, V = P.map(q => { const x = q.x + (q.ox || 0), z = q.z + (q.oz || 0), D = cz - z; return {x: x / D, D, top: ((q.low ? 1.35 : 1.8) - cy) / D, face: ((q.low ? 1.15 : 1.62) - cy) / D, q} });
-  let s = .12; for (const a of V) a.q.hid = 9; for (const a of V) { if (a.D < cz) s = min(s, abs(a.x) - .75 / cz - .3 / a.D + .05); for (const b of V) if (a.D < b.D - .3) { const o = abs(a.x - b.x) - .33 / a.D - .26 / b.D, up = b.face - a.top; const f = max(o, up > 0 ? min(up, .05) + o * .3 : -9); b.q.hid = min(b.q.hid, f); s = min(s, f) } }
+  let s = .12; for (const a of V) a.q.hid = 9; for (const a of V) { if (a.D > cz) s = min(s, abs(a.x) - .62 / cz - .2 / a.D + .03); for (const b of V) if (a.D < b.D - .3) { const o = abs(a.x - b.x) - .33 / a.D - .26 / b.D, up = b.face - a.top; const f = max(o, up > 0 ? min(up, .05) + o * .3 : -9); b.q.hid = min(b.q.hid, f); s = min(s, f) } }
   return s;
 }
-const lobAt = (x, z) => menuAt(x - 2.6, LOB_Z + z);   // (beside the lamp post, which stands behind it and to the right)
+const lobAt = (x, z) => menuAt(x - 2.6, LOB_Z + z);   // (beside the menu's lamp post, which is not drawn while they stand here: 30-render)
 
 /* ---------- who is here, and where they are going ----------
    Every person has a walker h._w: where they are on the ring (a: the way round, k: 1 on it, more outside), how fast, and
@@ -162,7 +164,7 @@ function lobSceneClear() {
     if (own) {
       for (const k of ['_w', '_p', '_i', '_act', 'psx', 'kit0']) delete own[k];
       if (G.phase == 'menu' && G.ents[1] === own) {
-        own.pos = [...LOB_SC.mine.pos]; own.yaw = LOB_SC.mine.yaw; own.look = LOB_SC.mine.look; own.vel = [0, 0, 0]; own.pitch = 0; own.seat = null; own.act = null; own.useP = null; own.wt = null;
+        own.pos = [...LOB_SC.mine.pos]; own.yaw = LOB_SC.mine.yaw; own.look = LOB_SC.mine.look; own.vel = [0, 0, 0]; own.pitch = 0; own.show = 1; own.seat = null; own.act = null; own.useP = null; own.wt = null;
         if (own.rig) own.rig.first = 1;
         menuEquip(own, own.ap.st, true);
         try { menuSync() } catch (e) {}
@@ -211,9 +213,9 @@ function lobCamTick(dt) {
   orb.lo = -(rise - .035) / 1.05; orb.pitch = max(orb.pitch, orb.lo);
   const n = P.length, yaw = menuR.yaw + orb.yaw + LOB_SC.sway * .07 * sin(T0 * .16), el = clamp(rise + orb.pitch * 1.05 + LOB_SC.sway * .008 * sin(T0 * .11 + 1), .03, 1.2), C = lobAt(0, 0); C[1] += .85;
   /* what has to be in it: the places themselves (people on their way to them walk into the picture) */
-  const sd = [cos(yaw), 0, -sin(yaw)], pts = []; for (const q of lobPlaces(n)) { const p = lobAt(q.x, q.z); for (const s of [-.5, .5]) for (const y of [-.02, 1.98]) pts.push([p[0] + sd[0] * s, p[1] + y, p[2] + sd[2] * s]) }
+  const hi = n < 5 && P.map((p, i) => { const h = lobScenePlayerEnt(p), t = POSES[p.pose]; return h && h.kit0 && t && t.k == 'high' ? 1 : 0 }), sd = [cos(yaw), 0, -sin(yaw)], pts = []; lobPlaces(n).forEach((q, i) => { const p = lobAt(q.x, q.z); for (const s of [-.5, .5]) for (const y of [-.02, hi && hi[i] ? 2.75 : 1.98]) pts.push([p[0] + sd[0] * s, p[1] + y, p[2] + sd[2] * s]) });
   for (const s of [-.8, .8]) { const p = lobAt(0, 0); pts.push([p[0] + sd[0] * s, p[1], p[2] + sd[2] * s]) }
-  const key = [n, yaw.toFixed(3), el.toFixed(3), hx.toFixed(3), hy, V.w.toFixed(3), V.h.toFixed(3), V.nx.toFixed(3), V.ny.toFixed(3)].join();
+  const key = [n, hi, yaw.toFixed(3), el.toFixed(3), hx.toFixed(3), hy, V.w.toFixed(3), V.h.toFixed(3), V.nx.toFixed(3), V.ny.toFixed(3)].join();
   if (!LOB_SC.fit || LOB_SC.fit.key != key) LOB_SC.fit = {key, d: lobFit(yaw, el, C, pts, V)};
   const fresh = !LOB_SC.d; LOB_SC.d = fresh ? LOB_SC.fit.d : damp(LOB_SC.d, LOB_SC.fit.d, 2.2, dt || .016);
   const d = LOB_SC.d, back = [sin(yaw) * cos(el), sin(el), cos(yaw) * cos(el)], cam = madd(C, back, d); cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .5);
@@ -224,6 +226,8 @@ function lobCamTick(dt) {
     D = norm(add(D, add(mul(R, (X0 + X1) / 2 - V.nx * hx), mul(U, (Y0 + Y1) / 2 - V.ny * hy))));
   }
   MENU.camInfo = {cam, D, hx, hy}; lobNames(dt);
+  /* (a phone draws those farther off as far as they are: 12-human) */
+  for (const h of G.ents) if (h._w) { const far = dist(h.pos, cam); h.show = Q !== QUAL.low || far < (h.show ? 6.3 : 5.9) ? 1 : 0 }
   DOF.focus = d; DOF.amt = 0; DOF.on = 1;
   const m = G.ents[0]; if (m && typeof monTick == 'function') { try { monTick(m, cam, dt) } catch (e) {} }
   return {cam, D, fov, foc: {pos: lobAt(0, 0), id: -1, rig: own.rig}};
@@ -246,8 +250,8 @@ function lobLights(LC) {
   const P = LOB_SC.roster; if (!P || !P.length) return;
   const R = LOB_SC.R || lobRingR(P.length), f = lobAt(0, 0), cam = MENU.camInfo && MENU.camInfo.cam, F = flick(771) * .75 + .28;
   const ux = cam ? cam[0] - f[0] : 0, uz = cam ? cam[2] - f[2] : 1, ul = hypot(ux, uz) || 1, u = [ux / ul, 0, uz / ul], sd = [u[2], 0, -u[0]];
-  const at = (z, x, y) => [f[0] + u[0] * z + sd[0] * x, f[1] + y, f[2] + u[2] * z + sd[2] * x], k = .7 + R * .22;
-  LC.push({p: [f[0] + sin(T0 * 7) * .03, f[1] + 1.05, f[2] + cos(T0 * 9) * .03], c: [13.5 * F * k, 6 * F * k, 2.1 * F * k], r: R + 15, i: 771});
+  const at = (z, x, y) => [f[0] + u[0] * z + sd[0] * x, f[1] + y, f[2] + u[2] * z + sd[2] * x], k = .86 + R * .13;
+  LC.push({p: [f[0] + sin(T0 * 7) * .03, f[1] + 1.05, f[2] + cos(T0 * 9) * .03], c: [10.5 * F * k, 4.8 * F * k, 1.8 * F * k], r: R + 15, i: 771});
   LC.push({p: at(R + 3.4, 1.9, 3.1), c: [6.2 * k, 5.4 * k, 4.5 * k], r: R * 2 + 11});
   LC.push({p: at(R + 2.6, -2.6, 2.3), c: [3.0 * k, 3.0 * k, 3.1 * k], r: R * 2 + 9});
   LC.push({p: at(-R - 2.4, .6, 4.2), c: [2.6 * k, 3.4 * k, 4.8 * k], r: R * 2 + 9});
