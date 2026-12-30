@@ -869,6 +869,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 > I'm wanting this to be the list of monsters. Okay, 1's the classic. He sees in like heat vision / night vision, and he sees red is the classic. Okay, he's the one who's in the live game right now. 2 is the one you're working on. He's white, skinny, starved, and he sees in noise. Like his entire vision goes white, and he sees sound. It kind of works like echolocation. If nothing's moving, he can't see it. I want to make sure that that speed is the same as the classic monster until he's in night vision mode, and then he's a little bit faster so he can like launch and get people and stuff, and his snap range to people should be a little bit farther. I want another one called the Skinwalker, which is this ghoul thing. It looks like a dead animal, monstrous thing walking around, but its ability shapeshifts it into something that looks human from afar. But the closer you get, the more you realize that it is not a person. And I want to make sure, like, as a person thing, it can't attack, and it's half the speed. But it can see heartbeats while its doing it.
 > Then the flying thing, its ability is flight, no visual change.
 
+**343.** (while the Skinwalker was being started)
+
+> The ghoul shouldnt give off heat. And it shouldnt have a vision change either.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
