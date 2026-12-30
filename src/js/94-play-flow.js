@@ -153,7 +153,7 @@ function askCreate() {
   const wrap = el('div', 'cgw'); wrap.append(nf, box);
   dlgOpen({
     title: 'Create a game',
-    text: online ? 'Its name, and public or code only: both stay as they are until you leave this game.'
+    text: online ? 'You choose these once, public or code only and the name. They stay until you leave this game.'
       : 'The game server cannot be reached right now, so only a code-only game can be made.',
     body: wrap,
     buttons: [['Cancel', 'txt'], ['Create game', 'big', make]],
