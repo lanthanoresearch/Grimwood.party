@@ -59,16 +59,16 @@ function labGear(L) {
     burst(o, 0, [[0, .6], [.05, 0]], 2100, .6, .2); roll(o, 170, .05, 1.5, .1, 2.2, .14); return fade(norm(drive(o, 1.5), 1), 0, .4);
   }, 2, 4);
   job('fhiss', () => {
-    const d = 3.2, x = noise(d), y = biq(x.slice(), 'bp', 2100, .8), z = biq(x, 'bp', 4300, 1), o = buf(d); let w = 1, h = 1;
+    const d = 3.2, x = noise(d), y = biq(x.slice(), 'bp', 2100, .8), z = biq(x, 'bp', 3400, 1), o = buf(d); let w = 1, h = 1;
     for (let i = 0; i < o.length; i++) { const t = i / SR; if (i % 420 == 0) h = rr(.75, 1.2); w += (h - w) * .004; o[i] = (y[i] * Math.exp(-t * .9) + z[i] * .5 * Math.exp(-t * 2.2)) * w }
-    envl(o, [[0, 0], [.03, 1], [.5, .75], [1.6, .3], [d, 0]]); return fade(norm(o, .85), .005, .5);
+    envl(o, [[0, 0], [.03, 1], [.5, .75], [1.6, .3], [d, 0]]); return fade(norm(biq(o, 'lp', 5200, .6), .85), .005, .5);
   }, 2, 4, 24000);
   job('fpop', () => { const d = 1.3, o = buf(d); burst(o, 0, [[0, 1], [.02, .4], [.16, 0]], 1500, .8, 1, 'lp'); modes(o, .001, [[150, .05, .6], [84, .08, .4]], 1, 0); for (let i = 0; i < 40; i++) crack(o, .04 + rnd() * .9, rr(1800, 6000), rr(.0006, .0024), .28 * Math.pow(rnd(), 2)); roll(o, 60, .05, 1, .12, 2.6, .2); return fade(norm(o, .8), 0, .3) }, 2, 4);
   /* one that burns: a steady rush that spits. The loop, and a short breath of it */
   const flare = d => {
-    const x = noise(d), o = biq(x.slice(), 'bp', 2700, .7), a = biq(x.slice(), 'bp', 5200, 1), b = biq(x, 'lp', 420, .7); let w = 1, h = 1;
+    const x = noise(d), o = biq(x.slice(), 'bp', 2000, .7), a = biq(x.slice(), 'bp', 3900, 1), b = biq(x, 'lp', 420, .7); let w = 1, h = 1;
     for (let i = 0; i < o.length; i++) { if (i % 300 == 0) h = rr(.6, 1.3); w += (h - w) * .006; o[i] = (o[i] + .3 * a[i] + .5 * b[i]) * w } norm(o, .8);
-    for (let i = 0; i < d * 15; i++) crack(o, rnd() * d, rr(1800, 5600), rr(.0006, .0024), .3 * Math.pow(rnd(), 2)); return o;
+    for (let i = 0; i < d * 15; i++) crack(o, rnd() * d, rr(1800, 5600), rr(.0006, .0024), .3 * Math.pow(rnd(), 2)); return biq(o, 'lp', 5200, .6);
   };
   job('L_flare', () => L.loopx(L.rms(flare(5), .16), .6), 1, 4, 24000);
   job('fburn', () => { const o = flare(1.6); envl(o, [[0, 0], [.22, 1], [1.15, 1], [1.6, 0]]); return fade(norm(o, .75), .05, .1) }, 3, 5, 24000);
