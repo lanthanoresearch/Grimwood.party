@@ -8,8 +8,8 @@
    whoever is alone, and changes back a few metres off or as soon as it can see that they have found it out: a gun on it, somebody
    running from it, a blow. */
 const DOUBT = {
-  far: 21, near: 6,       // metres: nothing wrong to see beyond, no doubt within
-  slow: .02, fast: .45,   // how much doubt a second brings at either end, for somebody it stands in good sight of
+  far: 21, near: 6.5,       // metres: nothing wrong to see beyond, no doubt within
+  slow: .03, fast: .6,   // how much doubt a second brings at either end, for somebody it stands in good sight of
   sure: 2,                // and within near
   half: .3,               // from here they stop and look (1: they know)
   shy: 1.2,               // how much quicker, for each time they have been fooled
@@ -28,7 +28,7 @@ function skinFooled(e, m) {
   if (!B.know && th && th.id == m.id && G.t - th.t < 1.5) skinKnow(A, B);
   if (B.know) { if (G.t - B.see < DOUBT.forget) return false; B.know = 0; B.k = 0 }
   if (sv > .05 && d < DOUBT.far * (1 + .15 * min(3, A.shy || 0))) {
-    const u = clamp((DOUBT.far - d) / (DOUBT.far - DOUBT.near)), r = d < DOUBT.near ? DOUBT.sure : lerp(DOUBT.slow, DOUBT.fast, u * u);
+    const u = clamp((DOUBT.far - d) / (DOUBT.far - DOUBT.near)), r = d < DOUBT.near ? DOUBT.sure : lerp(DOUBT.slow, DOUBT.fast, pow(u, 1.6));
     B.k += r * (.3 + .8 * min(1.2, sv)) * skinWits() * (1 + DOUBT.shy * min(2, A.shy || 0)) * dt;
   } else if (d < 2.6 && dot(dirOf(e.look), norm([m.pos[0] - e.pos[0], 0, m.pos[2] - e.pos[2]])) > -.2) B.k += .7 * dt;   // (in the dark, but near enough to smell)
   else B.k = max(0, B.k - .03 * dt);
@@ -70,7 +70,7 @@ function strangerAI(e, A, I, face) {
 const SKM = {
   in: [22, 80],      // metres to whoever it is after, between which it may take the shape
   hid: 14,           // nobody nearer than this when it changes out of sight
-  jog: 42,           // farther than this it hurries now and then
+  jog: 48,           // farther than this, or while they have it out of sight, it runs when nobody can see it
   tail: [24, 32],    // how far behind a group it keeps
   wait: 45,          // seconds behind a group before it tries its luck anyway
   open: [6, 12],     // it shows itself this near
@@ -111,11 +111,13 @@ function skinMind(m, A, I, dt) {
   if (G.t - W.t0 > SKM.tired && skinUnseen(m)) { A.sww = null; A.swT = G.t + 40; I.q = 1; return }
   /* a group: a way behind it, for whoever drops back, until it has waited long enough */
   const tail = n >= 2 && G.t - W.t0 < SKM.wait;
-  if (tail && d < SKM.tail[1] && seen) { face(T, 1.4); if (d < SKM.tail[0]) { const v = norm([m.pos[0] - T[0], 0, m.pos[2] - T[2]]); go(P, I, madd(m.pos, v, 6), 0, 1) } A.why = 'tail'; return }
+  if (tail && d < SKM.tail[1] + (W.tl ? 5 : 0) && K && G.t - (K.lt ?? -99) < 5) {
+    W.tl = 1; face(T, 1.4); if (d < SKM.tail[0]) { const v = norm([m.pos[0] - T[0], 0, m.pos[2] - T[2]]); go(P, I, madd(m.pos, v, 6), 0, 1) } A.why = 'tail'; return }
+  W.tl = 0;
   /* like somebody lost: a walk that is not quite straight, a stop now and then to look about */
   if (G.t > W.pause) { W.pause = G.t + 7 + r01() * 8; W.stop = G.t + 1 + r01() * 2.2; W.la = (r01() - .5) * 2.4 }
   if (G.t < (W.stop || 0) && d > W.open + 3) { A.wy = atan2(T[0] - m.pos[0], T[2] - m.pos[2]) + W.la * sin((W.stop - G.t) * 1.6); A.wp = 0; return }
-  const u = [T[0] - m.pos[0], 0, T[2] - m.pos[2]], s = sin(G.t * .33 + m.seed) * min(7, d * .16); go(P, I, d > 14 ? [T[0] + u[2] / d * s, T[1], T[2] - u[0] / d * s] : T, d > SKM.jog && !seen && sin(G.t * .21 + m.seed) > -.2 ? 1 : 0, 1.4);
+  const u = [T[0] - m.pos[0], 0, T[2] - m.pos[2]], s = sin(G.t * .33 + m.seed) * min(7, d * .16); go(P, I, d > 14 ? [T[0] + u[2] / d * s, T[1], T[2] - u[0] / d * s] : T, d > 26 && (d > SKM.jog || !seen) && (W.hid = G.t < (W.hidT || 0) ? W.hid : (W.hidT = G.t + 1.5, skinUnseen(m))) ? 1 : 0, 1.4);
   if (seen && d < 40 && sin(G.t * .7) > -.3) face(T, 1.45); else { A.wy = atan2(I.mx, I.mz) + .5 * sin(G.t * .9 + m.seed); A.wp = 0 }
 }
 { const f = monAI; monAI = (m, A, I, dt) => {

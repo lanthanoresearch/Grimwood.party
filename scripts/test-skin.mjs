@@ -1,8 +1,8 @@
 // The third monster, the Skinwalker (docs/work/skinwalker.md, docs/work/four-monsters.md): its numbers, the change into a
 // person and back, what it can and cannot do as one, what gives it away and what does not. Logic only, in Node.
-// Usage: node scripts/test-skin.mjs [part=cast,beast,form,hit,sense,ai,voice,net]
+// Usage: node scripts/test-skin.mjs [part=cast,beast,form,hit,sense,ai,voice]
 import {bootNode} from './lib-node-game.mjs';
-const ALL = 'cast,beast,form,hit,sense,ai,voice,net', PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || ALL).split(','), P = k => PART.includes(k);
+const ALL = 'cast,beast,form,hit,sense,ai,voice', PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || ALL).split(','), P = k => PART.includes(k);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: 5, day: false, pre: "SET.mon=3;SET.mk='o';SET.wake=0;SET.wx=1"});
 const E = s => g.ev(s), J = s => JSON.parse(E(`JSON.stringify(${s})`)), near = (a, b, d) => Math.abs(a - b) <= d;
@@ -57,5 +57,34 @@ if (P('hit')) {
   ok(near(hu[0] / hu[2], a[0], .6) && near(hu[1], a[1], .1), `the same blow from a person: ${hu[0].toFixed(1)} life after ${hu[1].toFixed(2)} s`, hu);
   const k = J(`(()=>{const m=__home(__s,1),h=__h;h.life=3;__put(h,__O[0],__O[1]+1.2,PI);let n=0;__drive(m,1,()=>({atk:1}));while(alive(h)&&n<60){__drive(m,1,()=>({}));n++}return [h.state,h.how,h.lastMon==m.id,dieTxt(h)]})()`); ok(k[0] == 'dead' && k[2] && /^sk_/.test(k[1]), 'a kill as a person is its own, in its own words: ' + k[3], k);
   const big = E(`(()=>{const m=__home(__s,0),h=G.me;h.life=maxLife(h);setState(h,'ok');__put(h,__O[0],__O[1]+2.2,PI);const l=h.life;let n=0;__drive(m,1,()=>({atk:1}));while(h.life==l&&n<60&&alive(h)){__drive(m,1,()=>({}));n++}const d=l-h.life;h.life=maxLife(h);setState(h,'ok');h.state='ok';__away(h);return d})()`); ok(big > 12, `as itself one blow costs ${big.toFixed(0)}`);
+}
+if (P('sense')) {
+  ok(E(`mtOf(__s).see`) == 1.6 && E(`monHeat(__s)`) == .15 && E(`monHeat(__b)`) == 1, 'it sees 1.6 times as far as people, and gives off .15 of their heat');
+  const w = J(`[0,.5,1].map(f=>{const m=__home(__s,0);m.form=f?1:0;m.fm=f;m.dis=skinLook();return heatVec(skinNow(m))[3]/heatVec(__b)[3]})`); ok(w.every(x => x < .22), `to heat eyes it is as faint as itself, half way and as a person (${w.map(x => x.toFixed(2)).join(', ')} of the Beast)`, w);
+  const see = f => J(`[9,20,35].map(d=>{const h=__h,m=__home(__s,${f});h.lt=null;__put(h,__O[0],__O[1]-d,0);SENSE.L.clear();return senseSee(h,m)})`), a = see(0), b = see(1), p = J(`[9,20,35].map(d=>{const h=__h,q=G.me;q.lt=null;__away(__s);__put(q,__O[0],__O[1]);__put(h,__O[0],__O[1]-d,0);SENSE.L.clear();const v=senseSee(h,q);__away(q);return v})`);
+  ok(b.every((v, i) => v <= a[i] + .001) && Math.abs(b[0] - p[0]) < .45, 'as a person it is as hard to see as one', [a, b, p]);
+  const r = J(`(()=>{const h=G.me,o={};__put(h,__O[0],__O[1]-6,0);const f=(m)=>{const s0=scaredOf(h);return s0};__home(__s,0);o.beast=f();__home(__s,1);o.person=f();__away(__s);o.none=f();__home(__s,1);o.shown=monShown(__s);o.near=monNear(h);__away(h);return o})()`);
+  ok(r.beast > r.none && Math.abs(r.person - r.none) < .01 && !r.shown, 'nobody\'s heart beats faster next to it as a person', r);
+  const v = J(`(()=>{const m0=G.me,m=__home(__s,1),o=[];const C=CAMV;for(const [f,fp] of [[0,0],[.3,0],[.7,1],[1,0],[1,1]]){m.form=f?1:0;m.fm=f;m.dis=m.dis||skinLook();G.me=m;S.fp=!!fp;let r;for(let i=0;i<60;i++)r=camFor(m,1/30);o.push([f,fp,+(r[0][1]-terrainH(r[0][0],r[0][2])).toFixed(2),m.pow,+(m.eye||0).toFixed(2),echoOn()?1:0])}S.fp=false;G.me=m0;return o})()`);
+  ok(v.every(x => !x[3] && x[4] < .01 && !x[5]), 'its view stays the same through all of it: no sight comes on', v); ok(v[4][2] < 2.1 && v[4][2] > 1.3, `through its eyes as a person: ${v[4][2]} m up`, v);
+  const t = J(`(()=>{const m0=G.me,m=__s,o={};__home(m,1);G.me=m;o.b=TIC?1:0;IN.d={fwd:1};IN.e={roar:1};const I=readInput(m);o.mz=hypot(I.mx,I.mz);IN.d={};IN.e={};G.me=m0;return o})()`); ok(t.mz > .5, 'its controls work as a person\'s', t);
+}
+if (P('ai')) {
+  /* what people make of it, standing still in moonlight and looking straight at it */
+  const doubt = (d, sec, o = '') => J(`(()=>{const h=__h,m=__home(__s,1);${o};h.ai=mkHumAI(h.id);h.ai.shy=globalThis.__shy||0;h.lt={k:'torch',lit:1,fuel:200};__put(h,__O[0],__O[1]-${d},0);h.lt.lit=1;const L=wxMoonAt;let n=0,k=0,th=0;for(let i=0;i<${sec}*7;i++){G.t+=.143;SENSE.L.clear();if(!skinFooled(h,m)){th=1;break}n+=.143}const B=h.ai.sws.get(m.id);h.ai=null;__away(h);return {k:+B.k.toFixed(2),n:+n.toFixed(1),th}})()`);
+  const far = doubt(35, 30), mid = doubt(15, 30), near_ = doubt(6, 20), close = doubt(3, 20);
+  ok(!far.th && far.k == 0, 'at 35 m nobody has any doubt, however long they look', far); ok(mid.th && mid.n > 2.5, `at 15 m something is off: known after ${mid.n} s`, mid); ok(near_.th && near_.n < 1.6 && close.n < 1, `at 6 m after ${near_.n} s, at 3 m ${close.n} s`, [near_, close]);
+  const shy = (E(`globalThis.__shy=1;0`), doubt(15, 30)); E(`globalThis.__shy=0;0`); ok(shy.th && shy.n < mid.n * .7, `somebody it fooled before knows sooner (${shy.n} s)`, shy);
+  const away = doubt(8, 12, `__h.x=0`), back = J(`(()=>{const h=__h,m=__home(__s,1);h.ai=mkHumAI(h.id);h.lt=null;__put(h,__O[0],__O[1]-9,PI);let f=1;for(let i=0;i<60;i++){G.t+=.143;SENSE.L.clear();if(!skinFooled(h,m))f=0}const k=h.ai.sws.get(m.id).k;h.ai=null;__away(h);return [f,k]})()`);
+  ok(back[0] && back[1] < .05, 'behind somebody\'s back it is not found out', back);
+  const told = J(`(()=>{const h=__h,m=__home(__s,1);h.ai=mkHumAI(h.id);__put(h,__O[0],__O[1]-18,0);const a=skinFooled(h,m);h.ai.threat={p:[...m.pos],v:[0,0,0],t:G.t,id:m.id,see:0};G.t+=.1;const b=skinFooled(h,m);h.ai=null;__away(h);return [a,b]})()`); ok(told[0] && !told[1], 'when somebody near cries out about it, they know too', told);
+  const w = J(`(()=>{const m=__s,A=m.ai=mkMonAI(0);__home(m,0);for(const h of hunters())__away(h);const h=__put(__h,__O[0]+2,__O[1]+45,0);h.lt=null;A.rest=0;A.know.set(h.id,{p:[...h.pos],v:[0,0,0],t:G.t,q:1});let t=0,o=[],mn=99,f=0;for(let i=0;i<30*90&&alive(h);i++){T0+=1/30;G.rin={};for(const e of G.ents){e.own=e===m?null:'x'+e.id;if(e!==m)G.rin[e.id]={...IDLE,yaw:e===h?0:0}}h.pos=[__O[0]+2,terrainH(__O[0]+2,__O[1]+45),__O[1]+45];logic(1/30);if((m.form||0)!=f){f=m.form||0;o.push([f?'person':'beast',+dist2(m.pos,h.pos).toFixed(1),+G.t.toFixed(0)])}}const r={o,dead:!alive(h),form:m.form||0};m.ai=null;m.own='x';__away(m);h.life=100;setState(h,'ok');h.state='ok';__away(h);return r})()`);
+  ok(w.o.length >= 2 && w.o[0][0] == 'person' && w.o[0][1] > 20 && w.o[1][0] == 'beast' && w.o[1][1] > 2.5 && w.o[1][1] < 14, 'the AI takes the shape out of sight, walks up to somebody alone, and drops it a few metres off: ' + JSON.stringify(w.o), w); ok(w.dead || w.o.length > 2, 'and has them', w);
+}
+if (P('voice')) {
+  const V = J(`(()=>{const L=labFull(),n={};for(const j of L.J)if(/^sk/.test(j[0]))n[j[0]]=(n[j[0]]||0)+1;const miss=['skroar','skgrowl','skrattle','skhurt','skturn','skpain','skhum','skstep','skdrag'].filter(k=>!SND[k]||!n[SND[k][0]]);return {n,miss}})()`); ok(!V.miss.length, 'every sound of it is made', V);
+  const h = J(`(()=>{const L=[],f0=fxHook;fxHook=e=>{if(e.type=='snd')L.push(e.n);return f0(e)};const run=(f,s)=>{L.length=0;const m=__home(__s,f);m.humT=f?2:null;__drive(m,s*30,()=>({mz:1}));return [...new Set(L)]};const a=run(1,5),b=run(0,5);L.length=0;const m=__home(__s,0);__drive(m,2,i=>({q:i==0}));const c=[...L];fxHook=f0;__away(m);return {a,b,c}})()`);
+  ok(h.a.includes('step') && !h.a.some(n => /mstep|growl|roar|mbreath/.test(n)), 'as a person: a person\'s footsteps and nothing of the creature', h.a); ok(h.a.includes('skhum'), 'and now and then a hum'); ok(h.b.includes('mstep') && !h.b.includes('skhum'), 'as itself: its own heavy steps', h.b); ok(h.c.includes('skturn'), 'the change is heard', h.c);
+  ok(E(`HEAR_R.skturn`) == 25 && E(`SKW.hear`) == 25, 'as far as 25 m');
 }
 await g.close(); console.log(fails ? fails + ' failed' : 'skinwalker ok'); process.exit(fails || process.exitCode ? 1 : 0);
