@@ -95,7 +95,7 @@ function echoWild(q) {
 /* the bodies, each as strong as it stirs, into a picture of their own: red how strong, green how much it faces the eye. Same programs as heat sight (35-heat) */
 function echoBodies(S, R, VP) {
   if (!(S.post.echo > .01)) return; heatPrograms();
-  if (!R.eb) { const h = Q === QUAL.low ? 1 : 0, w = max(2, R.w >> h), b = max(2, R.h >> h); R.eb = tex2(w, b, gl.RGBA8); R.tx.push(R.eb); R.ebf = fbo([R.eb]); R.fb.push(R.ebf); R.ebw = [w, b] }
+  if (!R.eb) { const w = R.w, b = R.h; R.eb = tex2(w, b, gl.RGBA8); R.tx.push(R.eb); R.ebf = fbo([R.eb]); R.fb.push(R.ebf); R.ebw = [w, b] }
   const [W, H] = R.ebw, cam = S.cam, me = G.me; maskOpen(R.ebf, W, H);
   const P = PR.chH, HU = {uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => echoAmt(e.id === me.vic ? 1 : stirOf(e), dist(e.pos, me.pos)); gl.useProgram(P.p); setU(P, HU);
   for (const e of G.ents) {

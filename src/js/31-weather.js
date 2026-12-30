@@ -216,7 +216,7 @@ function wxApply(cam, dt) {
   WX.sk = lerp(1, WX_AD[1] * lerp(.9, 1, m) * lerp(1, .75, lit) / WX.adapt, k);
   /* a monster's own eyes: the same clear dark night, only more of it. It sees further before the black closes in (R above), through
      thinner haze, and the dim things near it better; what is lit already hardly changes, and the haze itself stays as dark as it was */
-  if (ey > 1) { const q = ey - 1; WX.nb += k * q * 1.6; env.fd /= 1 + q * .8; WX.gf /= 1 + q * .8; env.fogC = env.fogC.map(v => v / (1 + q * .7)); env.ex *= 1 + q * .7 * k }
+  if (ey > 1) { const q = ey - 1; WX.nb += k * q * (1.6 + 8 * (1 - min(1, lv.amb)))/* most on the blackest nights: it need not feel its way */; env.fd /= 1 + q * .8; WX.gf /= 1 + q * .8; env.fogC = env.fogC.map(v => v / (1 + q * .7)); env.ex *= 1 + q * .7 * k }
   env.ex *= WX.adapt;
 }
 
