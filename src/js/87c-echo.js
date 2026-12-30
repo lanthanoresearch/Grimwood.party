@@ -153,7 +153,7 @@ if(uEcho>0.){float z=sky?900.:L,zc=lz(d);vec2 pq=uPx*1.5;
   float ln=sky?0.:smoothstep(.035,.22,(max(zl-zc,0.)*step(zc,zl)+max(zr-zc,0.)+max(zd-zc,0.)+max(zu-zc,0.)-abs(zl-zr)*.5-abs(zd-zu)*.5)/zc);
   vec3 nn=normalize(cross(dFdx(P),dFdy(P))+1e-9);if(dot(nn,r)>0.)nn=-nn;nn=normalize(mix(nn,vec3(0.,1.,0.),.8*smoothstep(.35,.8,nn.y)));/* (the ground's small bumps are only noise here) */
   /* bark, leaves, stones: what is darker than what lies round it in the picture there was, whatever light that had */
-  float l0=dot(cA.rgb,vec3(.3,.5,.2)),la=0.;for(int i=0;i<4;i++){vec2 q=uPx*vec2(i<2?float(i)*6.-3.:0.,i<2?0.:float(i)*6.-15.);la+=dot(texture(uC,v+q).rgb,vec3(.3,.5,.2));}
+  float l0=dot(min(cA.rgb,vec3(60.)),vec3(.3,.5,.2)),la=0.;for(int i=0;i<4;i++){vec2 q=uPx*vec2(i<2?float(i)*6.-3.:0.,i<2?0.:float(i)*6.-15.);la+=dot(min(texture(uC,v+q).rgb,vec3(60.)),vec3(.3,.5,.2));}
   float det=clamp(1.-l0/max(la*.25,1e-6),-.6,.8);
   /* the waves: ink for what they have washed over, a line where each front is now, a blot where a loud one came from */
   float ink=0.,cold=0.,warm=0.,blot=0.,dm=sky?99.:length(P-uMe);
@@ -185,7 +185,7 @@ if(uEcho>0.){float z=sky?900.:L,zc=lz(d);vec2 pq=uPx*1.5;
    float ha=0.;for(int i=0;i<8;i++){float an=float(i)*.7854+.3;vec2 o=vec2(cos(an),sin(an))*uPx*(uPx.y>.0016?1.:2.);ha+=.6*texture(uEb,u+o*5.).r+.4*texture(uEb,u+o*13.).r;}
    col=mix(col,vec3(.50,.20,.12),ha*.125*.42*(1.-bk));
    float f=b.y/max(b.x,.01);col=mix(col,mix(vec3(.045,.014,.020),vec3(.60,.135,.045),f*f*f*.9),bk);}
-  c=mix(c,echoTone(col)/max(uEk,1e-4),uEcho);}
+  /* (a glint can be brighter than the picture can hold: infinity times nothing is not nothing) */c=mix(min(c,vec3(60.)),echoTone(col)/max(uEk,1e-4),uEcho);}
 #endif
 `;
 }
