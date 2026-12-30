@@ -148,7 +148,7 @@ Rig.prototype.doLeg = function (i, D, hip, an, ba, up, pole, yaw, gy) {
       A = add(hip, add(mul(f, kx - .43), mul(l, sg * (.03 + .05 * D.k2)))); const gh = D.y0; A[1] = clamp(gy(A[0], A[2]), gh - .3, gh + .22) + .155; B = add(A, mul(f, -.05)); B[1] = clamp(gy(B[0], B[2]), gh - .3, gh + .22) + .028; U = norm(add(f, [0, .15, 0]));
       const K = add(hip, add(mul(f, kx), mul(l, sg * .07 * D.k2))); K[1] = clamp(gy(K[0], K[2]), gh - .2, gh + .2) + .055; Pl = sub(K, mix3(hip, A, .5));
     };
-    if (i == D.ks || D.k2 > .99) kneel(); else { /* (not up on what they kneel in front of: then it stays nearer) */ for (let r = .33 + .12 * D.sf; ; r -= .11) { A = add(hip, add(mul(f, r), mul(l, sg * .06))); if (r < .06 || max(gy(A[0], A[2]), gy(A[0] + f[0] * .14, A[2] + f[2] * .14)) < D.y0 + .24) break } const g0 = gy(A[0], A[2]), g1 = gy(A[0] + f[0] * .14, A[2] + f[2] * .14); A[1] = g0 + .091; B = add(A, mul(f, .14)); B[1] = g1 + .03; U = [0, 1, 0]; Pl = norm(add(mul(f, .7), add(mul(l, sg * .18), [0, .8, 0]))); if (D.k2 > .01) { const q = [A, B, U, Pl]; kneel(); [A, B, U, Pl] = q.map((v, j) => mix3(v, [A, B, U, norm(Pl)][j], D.k2)) } }
+    if (i == D.ks || D.k2 > .99) kneel(); else { /* (not up on what they kneel in front of: then it stays nearer) */ let r = .33 + .12 * D.sf; const at = r => add(hip, add(mul(f, r), mul(l, sg * .06))); for (; r > .06; r -= .11) { A = at(r); if (max(gy(A[0], A[2]), gy(A[0] + f[0] * .14, A[2] + f[2] * .14)) < D.y0 + .24) break } D.fr = D.fr == null || w < .03 ? r : damp(D.fr, r, 9, this.rdt || 0); A = at(D.fr); const g0 = gy(A[0], A[2]), g1 = gy(A[0] + f[0] * .14, A[2] + f[2] * .14); A[1] = g0 + .091; B = add(A, mul(f, .14)); B[1] = g1 + .03; U = [0, 1, 0]; Pl = norm(add(mul(f, .7), add(mul(l, sg * .18), [0, .8, 0]))); if (D.k2 > .01) { const q = [A, B, U, Pl]; kneel(); [A, B, U, Pl] = q.map((v, j) => mix3(v, [A, B, U, norm(Pl)][j], D.k2)) } }
     const q = smooth(0, 1, kw), arc = .07 * sin(PI * q) * (i == D.ks ? .5 : 1); an = add(mix3(an, A, q), [0, arc, 0]); ba = add(mix3(ba, B, q), [0, arc, 0]); up = norm(mix3(up, U, q)); pole = norm(mix3(pole, norm(Pl), q));
   }
   const st_ = i == D.ks ? max(0, D.sf - .3) : D.sf * 1.25; if (sw > .005 && st_ > 0) { const s = mul(f, st_ * sw), g0 = gy(an[0], an[2]), g1 = gy(an[0] + s[0], an[2] + s[2]), A = [s[0], g1 - g0 + .05 * sin(PI * sw), s[2]]; an = add(an, A); ba = add(ba, A) }
@@ -260,7 +260,7 @@ function doTieHands(C, L, kind) {
   const lie = q => { const s = q < 0 ? -1 : 1, x = add(mul(L.x, cos(q)), mul(L.z, sin(q))), t = add(mul(L.x, -sin(q) * s), mul(L.z, cos(q) * s)); return {d: norm(madd(t, x, -.25)), pm: mul(x, -1)} };
   const on = doSeg(u, .06, .14), rd = smooth(.12, .32, u);
   if (u < .34) { /* on, and round behind it: the hands go down the two sides and meet at the back */
-    const q = .25 + rd * 1.75, e_ = .035 * (1 - on); M = {p: doRing(L, sm * q, .012 + e_), ...lie(sm * q), f: .5}; O = {p: doRing(L, so * q, .012 + e_), ...lie(so * q), f: .5}; T.arc = lerp(.12, .95, rd) * on;
+    const q = .25 + rd * 1.6, e_ = .035 * (1 - on); M = {p: doRing(L, sm * q, .012 + e_), ...lie(sm * q), f: .5}; O = {p: doRing(L, so * q, .012 + e_), ...lie(so * q), f: .5}; T.arc = lerp(.12, .95, rd) * on;
   } else if (kind == 'med') { /* the roll carried round and round, from hand to hand */
     const v = doSeg(u, .42, .88) * 3, z = v - floor(v), q = 2.6 * cos(z * TAU), fr = .5 + .5 * cos(z * TAU); T.arc = 1; T.turn = 1 + v; const e_ = u > .88 ? 0 : .02;
     if (u < .88) { M = {p: doRing(L, sm * (.35 + 1.65 * (1 - fr)), .015 + e_), ...lie(sm), f: .7}; O = {p: doRing(L, so * (.35 + 1.65 * fr), .015), ...lie(so), f: .45} } else { const p = doBell(.9, .99, u) * .012; M = {p: doRing(L, sm * .3, .012 - p), ...lie(sm * .3), f: .35}; O = {p: doRing(L, so * .9, .012), ...lie(so * .9), f: .5} } T.turn = min(4, T.turn);
@@ -271,7 +271,7 @@ function doTieHands(C, L, kind) {
     else { const v = sin(doSeg(u, .5, .92) * TAU * 2), y = doBell(.86, .98, u); M = {p: add(doRing(L, sm * (.22 + .1 * v + .5 * y), .018 + .03 * y), mul(L.ax, .02 * v)), ...lie(0), f: .85}; O = {p: add(doRing(L, so * (.22 - .1 * v + .5 * y), .018 + .03 * y), mul(L.ax, -.02 * v)), ...lie(0), f: .85} }
   }
   /* from the back of it round to the front again, along the limb and not through it */
-  if (u >= .34 && u < .46) { const z = smooth(.34, .46, u), via = s => { const q = lerp(2.0, 1.1, z), e_ = .012 + .03 * sin(PI * z); return {p: doRing(L, s * q, e_), ...lie(s * q), f: .6} }, mx_ = (a, b) => ({...b, p: mix3(a.p, b.p, z), pm: b.pm ? mix3(a.pm, b.pm, z) : a.pm, d: b.d ? mix3(a.d, b.d, z) : a.d}); M = mx_(via(sm), M); O = mx_(via(so), O) }
+  if (u >= .34 && u < .46) { const z = smooth(.34, .46, u), via = s => { const q = lerp(1.85, 1.1, z), e_ = .012 + .03 * sin(PI * z); return {p: doRing(L, s * q, e_), ...lie(s * q), f: .6} }, mx_ = (a, b) => ({...b, p: mix3(a.p, b.p, z), pm: b.pm ? mix3(a.pm, b.pm, z) : a.pm, d: b.d ? mix3(a.d, b.d, z) : a.d}); M = mx_(via(sm), M); O = mx_(via(so), O) }
   return [M, O];
 }
 DOK.treat = C => {
@@ -285,6 +285,7 @@ DOK.self = C => {
   const L = doLimb({own: 1, rig: {w: Object.fromEntries(['shL', 'shR', 'elL', 'elR', 'hiL', 'hiR', 'knL', 'knR'].map(q => [q, mul(P[q], k)])), k}, ap: e.ap, fat: e.fat}, i, k, add(P.hea, [0, .05, 0])); C.at(L.c); C.f = C.fw; C.l = C.lf; C.D.who = e;
   if (i >= 2) { const [M, O] = doTieHands(C, L, doTie(C.use)); return {h: doTwo(C, M, O), st: 'sit', foc: L.c, look: L.c, lay: 1} }
   const j = 1 - i, kind = doTie(C.use), T = C.D.tie = {L, kind, arc: smooth(.06, .3, u), turn: kind == 'med' ? 1 + 3 * doSeg(u, .34, .88) : 0, tw: 0, tight: smooth(.36, .5, u), rod: kind == 'tq' ? smooth(.5, .54, u) : 0}, h = [null, null];
+  /* the hurt arm rests on the thigh, still */ { const s = i ? 'R' : 'L'; if (!(e.hold || [])[i]) h[i] = {p: add(mix3(P['hi' + s], P['kn' + s], .62), [0, .11, 0]), d: C.dir(-sgOf(i) * .35, -.1, .9), pm: [0, -1, 0], f: .4} }
   const mouth = add(P.hea, m3v(P.Rh, [0, .045, .135])), sg = sgOf(j), q = u < .34 ? lerp(-1, 1.1, doSeg(u, .05, .3)) : u < .52 ? 0 : sin(doSeg(u, .52, .92) * TAU * (kind == 'med' ? 3 : 2)) * .9, th = doBell(.33, .54, u);
   if (kind == 'tq' && u > .55) { const tw = T.tw = smooth(.55, .92, u) * TAU * 1.5; h[j] = {p: add(doRing(L, 0, .034), add(mul(L.z, sin(tw) * .036), mul(L.ax, cos(tw) * .045))), n: add(mul(L.x, .55), mul(L.z, .6 * sg)), r: .0065, f: .92} }
   else h[j] = {p: mix3(doRing(L, q, .014), madd(mouth, m3v(P.Rh, [0, 0, 1]), .05), th), ...(th > .4 ? {d: m3v(P.Rh, [-sg * .8, .3, -.4])} : {d: norm(add(mul(L.z, q < 0 ? -1 : 1), mul(L.x, -.3))), pm: norm(sub(L.c, doRing(L, q, .2)))}), f: .8};
@@ -306,9 +307,9 @@ DOK.help = C => {
 /* a name read off a tag (52t): down on one knee, a hand to the neck, the tag held up before the eyes, the other hand on the knee */
 DOK.tag = C => {
   const {e, u, P} = C, i = tagHand(e), j = 1 - i, h = [null, null], up = smooth(.40, .85, C.t); h[i] = {p: C.g, n: up > .5 ? null : null, ...(up < .5 ? {d: C.dir(0, -.8, .6), pm: C.dir(0, -.6, -.6)} : {d: C.dir(-sgOf(i) * .75, .55, .15), pm: C.dir(0, .15, -1)}), f: C.t < .35 ? .15 : .82, q: 16};
-  const b = G.ents.find(x => x.id === C.use.b); if (b) { const p = mul(tagPos(b), 1 / C.k); C.at(p) } const kn = P[j ? 'knR' : 'knL'];
-  if (kn && (C.free[j] || !(e.hold || [])[j])) h[j] = {p: add(kn, add(mul(C.f, -.03), [0, .085, 0])), d: C.dir(-sgOf(j) * .2, -.35, .9), pm: [0, -1, 0], f: .35};
-  return {h: doLight(C, h), foc: C.A(0, up > .5 ? .2 : 0, 0), reach: .56, own: up > .3, look: up > .5 ? h[i].p : C.g, st: C.lie ? null : 'kneel', lay: 0};
+  const sj = P[j ? 'shR' : 'shL'], b = G.ents.find(x => x.id === C.use.b); if (b) { const p = mul(tagPos(b), 1 / C.k); C.at(p) } const kn = P[j ? 'knR' : 'knL'];
+  if (kn && (C.free[j] || !(e.hold || [])[j])) { /* (bent far over it: further down, on the shin) */ const q = sj ? smooth(.42, .20, dist(kn, sj)) : 0; h[j] = {p: add(kn, add(add(mul(C.f, -.03 + .10 * q), mul(C.l, sgOf(j) * .10 * q)), [0, .085 - .32 * q, 0])), d: C.dir(-sgOf(j) * .2, -.35, .9), pm: [0, -1, 0], f: .35} }
+  return {h: doLight(C, h), foc: mix3(C.g, h[i].p, up), reach: lerp(.56, .44, up), /* (up with it, not bent over it) */ own: up > .3, w: 6, look: up > .5 ? h[i].p : C.g, st: C.lie ? null : 'kneel', lay: 0};
 };
 /* a hand held out for what somebody carries: come on, give it here */
 DOK.ask = C => { const {P, u, m, c} = C, i = C.free[C.m] ? C.m : C.o, s = sgOf(i), sh = P[i ? 'shR' : 'shL'], h = [null, null], v = sin(doSeg(u, .35, 1) * TAU * 1.5) * .02; if (sh && C.free[i] && !(C.e.hold || [])[i]) h[i] = {p: add(sh, add(mul(C.fw, .44), add(mul(C.lf, -s * .06), [0, -.20 + v, 0]))), d: add(C.fw, [0, .12 + v * 6, 0]), pm: [0, 1, 0], f: .1 + max(0, v) * 6}; else if (sh && C.free[i]) h[i] = {p: add(sh, add(mul(C.fw, .34), [0, -.22, 0])), keep: 1}; return {h: h, arms: 1, look: add(C.e.pos, add(mul(C.fw, 1.1), [0, 1.45, 0]))} };
@@ -334,9 +335,9 @@ DOK.mode = C => {
 DOK.pitch = C => {
   const {u, m, o, c} = C, sm = sgOf(m), so = sgOf(o); const v0 = [C.g[0] - C.e.pos[0], C.g[2] - C.e.pos[2]], d = hypot(v0[0], v0[1]) || 1, b = [C.e.pos[0] + v0[0] / d * .62, 0, C.e.pos[2] + v0[1] / d * .62]; b[1] = C.gy(b[0], b[2]); C.at(b); const A = C.A; let M, O, foc, look;
   if (u < .62) { const q = smooth(.08, .5, u), sh = .03 * sin(c * 13) * doBell(.40, .62, u), y = lerp(.16, 1.32, q); M = {p: A(sm * .20, y + sh, -.04 - .06 * q), n: C.dir(-sm, .15, .1), r: .012, f: .95}; O = {p: A(so * .20, y - sh, -.04 - .06 * q), n: C.dir(-so, .15, .1), r: .012, f: .95}; foc = A(0, y - .04, -.05); look = A(0, y, .3) }
-  else { const v = doSeg(u, .74, 1) * 3, q = v - floor(v), dn = smooth(.25, .5, q) * smooth(1, .7, q); O = {p: A(so * .05, .10, -.10), n: [0, 1, 0], r: .011, f: .9}; M = {p: A(sm * .04, .34 - .20 * dn, -.10), d: C.dir(-sm * .3, -.3, .9), pm: [0, -1, 0], f: .85}; foc = A(0, .18, -.10); look = A(0, .06, -.1);
-    /* (down with it from where it was held up) */ const z = smooth(.62, .76, u); if (z < 1) { const y = 1.32, up = s => A(s * .20, y, -.10); M = {...M, p: mix3(up(sm), M.p, z)}; O = {...O, p: mix3(up(so), O.p, z)}; foc = mix3(A(0, y - .04, -.05), foc, z) } }
-  return {h: doTwo(C, M, O), foc, look, lay: 1, w: 7};
+  else { const v = doSeg(u, .80, 1) * 2, q = v - floor(v), dn = smooth(.25, .5, q) * smooth(1, .7, q); O = {p: A(so * .05, .10, -.10), n: [0, 1, 0], r: .011, f: .9}; M = {p: A(sm * .04, .34 - .20 * dn, -.10), d: C.dir(-sm * .3, -.3, .9), pm: [0, -1, 0], f: .85}; foc = A(0, .18, -.10); look = A(0, .06, -.1);
+    /* (down with it from where it was held up) */ const z = smooth(.64, .84, u); if (z < 1) { const y = 1.32, up = s => A(s * .20, y, -.10); M = {...M, p: mix3(up(sm), M.p, z)}; O = {...O, p: mix3(up(so), O.p, z)}; foc = mix3(A(0, y - .04, -.05), foc, smooth(.62, .74, u)) } }
+  return {h: doTwo(C, M, O), foc, look, lay: 1, w: 7, st: u > .645 ? 'kneel' : null};
 };
 
 /* ---------- one moment ---------- */

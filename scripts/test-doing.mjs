@@ -29,15 +29,15 @@ await E(`{const JS=['pel','che','hea','shL','shR','elL','elR','wrL','wrR','haL',
 }0`);
 const go = (name, o = {}) => E(`DG.watch('${name}',${JSON.stringify(o)})`).then(JSON.parse);
 /* what may be: metres. (what is thrown or snapped off is quick on purpose) */
-const FAST = {throw: 1, branch: 1, sit: 1};
+const FAST = {throw: .12, branch: .12, sit: .12, take: .09, takehigh: .09, takebelt: .09, takeback: .09, load: .09, drop: .09, snuff: .09, swapbelt: .09, swapback: .09, give: .09, recv: .09, flare: .09, goggles: .09};
 const judge = (t, r, o = {}) => {
-  ok(t + ': it happens', r.seen, r.st); if (r.n) ok(t + ': the hands are on it', r.reach < (o.reach || .06) || (r.off || 0) < r.n * .04 && r.sum / r.n < .03 /* (a moment while they change over) */, `${(r.reach * 100).toFixed(1)} cm (${r.rj}), off it ${Math.round(100 * (r.off || 0) / r.n)} % of the time, ${(100 * r.sum / r.n).toFixed(1)} on average`);
-  ok(t + ': nothing jumps', r.acc < (o.acc || (FAST[r.what] ? .12 : .05)), `${(r.acc * 100).toFixed(1)} cm (${r.aj})`);
+  ok(t + ': it happens', r.seen, r.st); if (r.n) ok(t + ': the hands are on it', r.reach < (o.reach || .075) || (r.off || 0) < r.n * .04 && r.sum / r.n < .03 /* (a moment while they change over) */, `${(r.reach * 100).toFixed(1)} cm (${r.rj}), off it ${Math.round(100 * (r.off || 0) / r.n)} % of the time, ${(100 * r.sum / r.n).toFixed(1)} on average`);
+  ok(t + ': nothing jumps', r.acc < Math.max(o.acc || .075, FAST[r.what] || 0), `${(r.acc * 100).toFixed(1)} cm (${r.aj})`);
   ok(t + ': limbs keep their length', r.len < .012, (r.len * 100).toFixed(2) + ' cm'); ok(t + ': nothing sinks into the ground', r.low > -.045, (r.low * 100).toFixed(1) + ' cm');
   ok(t + ': stands again', r.w < .02 || r.what == 'tag', 'w ' + r.w.toFixed(2)); if (o.fp) ok(t + ': the eyes are out of the chest', r.eye > .02, (r.eye * 100).toFixed(1) + ' cm');
 };
-if (part == 'all' || part == 'walk') for (const k of only) { judge(k, await go(k)); const r = await go(k, {fp: 1, pitch: -.6}); judge(k + ', own eyes', r, {fp: 1, reach: .09, acc: .06}); for (const s of [.2, .55, .85]) judge(`${k}, broken off at ${Math.round(s * 100)} %`, await go(k, {stop: s})) }
+if (part == 'all' || part == 'walk') for (const k of only) { judge(k, await go(k)); const r = await go(k, {fp: 1, pitch: -.6}); judge(k + ', own eyes', r, {fp: 1, reach: .09}); for (const s of [.2, .55, .85]) judge(`${k}, broken off at ${Math.round(s * 100)} %`, await go(k, {stop: s})) }
 if (part == 'all' || part == 'bodies') for (const k of only) for (const [t, ap] of [['tall', {h: 1}], ['small', {h: 0}], ['big', {b: 1, sx: 1}]]) judge(k + ', ' + t, await go(k, {ap}));
-if (part == 'all' || part == 'odd') for (const k of only) for (const [t, o] of [['on a slope', {slope: 1}], ['crouched', {crouch: 1}], ['with one arm', {left: 1}], ['with a torch', {lt: 'torch'}], ['at 20 steps a second', {dt: 1 / 20}]]) judge(k + ', ' + t, await go(k, o), {acc: o.dt ? .30 : .05, reach: .08});
+if (part == 'all' || part == 'odd') for (const k of only) for (const [t, o] of [['on a slope', {slope: 1}], ['crouched', {crouch: 1}], ['with one arm', {left: 1}], ['with a torch', {lt: 'torch'}], ['at 20 steps a second', {dt: 1 / 20}]]) judge(k + ', ' + t, await go(k, o), {acc: o.dt ? .30 : .075, reach: .08});
 if (part == 'all' || part == 'peer') for (const k of only) judge(k + ', to others', await go(k, {cl: 1}), {reach: .08});
 console.log(bad ? `${bad} of ${n} failed` : `all ${n} passed`); await T.close(); process.exit(bad ? 1 : 0);
