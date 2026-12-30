@@ -873,6 +873,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > The ghoul shouldnt give off heat. And it shouldnt have a vision change either.
 
+**344.**
+
+> Give me a list of the monsters your going to add with a list of eachs ability and stats. So i can see the names and stuff and correct anything
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
