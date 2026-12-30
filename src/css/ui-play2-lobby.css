@@ -39,7 +39,7 @@
 #lobby #plist .kick{flex:none;margin:0 -8px 0 -4px}
 #lobby.inlobby .mwho{flex:none;margin:8px 0 0;font-size:var(--fs-s)}
 /* two beside each other where the list is wide (an upright phone or tablet), from five people on */
-@container pbox (min-width:300px){
+@container pbox (min-width:312px){
  #lobby #plist.many{grid-template-columns:repeat(auto-fill,minmax(max(144px,30%),1fr));column-gap:12px}
  #lobby #plist.many .prow{gap:4px}#lobby #plist.many li{gap:2px}
 }

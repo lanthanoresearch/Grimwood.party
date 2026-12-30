@@ -34,7 +34,8 @@
  #lobby:not([hidden])~#toast,#end:not([hidden])~#toast{left:calc(12px + var(--sl));right:auto;bottom:calc(62px + var(--sb));transform:none;width:max-content;max-width:min(300px,34vw);animation-name:toastSide;font-size:var(--fs-s)}
 }
 /* upright, Start is pinned to the bottom edge: the line of news shows above it */
-@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){ #lobby:not([hidden])~#toast{bottom:calc(78px + var(--sb))} }
+@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){ #lobby:not([hidden])~#toast{bottom:calc(78px + var(--sb))}}
+@media (min-width:621px) and (max-width:899.98px) and (min-height:501px){ #lobby:not([hidden])~#toast{bottom:calc(108px + var(--sb))} }
 @keyframes toastSide{from{opacity:0;transform:translateY(8px)}}
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:720px){
  /* and a person's two buttons leave room for "Disconnected" in one piece */

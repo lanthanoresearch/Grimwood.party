@@ -175,6 +175,14 @@ const side = await lobby(844, 390, 6);
 ok(side.inlobby && side.extras == 5 && side.tags == 0 && side.stage[0] >= side.list[0] + side.list[2] - 2 && side.stage[2] > 300 && side.stage[3] > 200, 'sideways phone: the people scene gets its own room beside the list', side);
 const up = await lobby(360, 740, 6);
 ok(up.inlobby && up.extras == 5 && up.tags == 0 && up.stage[1] + up.stage[3] <= up.list[1] + 2 && up.stage[2] > 250, 'upright phone: the people scene sits above the list', up);
+/* the countdown and a line of news stand in the woods, over no list and no button, at every size and with few or many people */
+for (const [w, h, n] of [[360, 640, 12], [390, 844, 2], [820, 1180, 5], [844, 390, 5], [640, 360, 12], [1280, 720, 5]]) {
+  await lobby(w, h, n); await p.waitForTimeout(80);
+  const r = await J(`LOB_SC.d=0;tick(1/30);cdShow(3,true);toast('Mara joined');const B=i=>{const r=$(i).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)},hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+    const c=B('cd'),t=B('toast'),o={cd:c,toast:t,stage:B('lobStage'),side:(()=>{const r=document.querySelector('#lobby .lside').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)})(),bar:B('lbar')};cdHide();$('toast').hidden=true;
+    o.ok=!hit(c,t)&&[c,t].every(x=>!hit(x,o.side)&&!hit(x,o.bar)&&x[1]>=o.stage[1]-1&&x[0]>=0&&x[2]<=innerWidth);return o`);
+  ok(r.ok, `${w}x${h}, ${n} here: the countdown and the news stand in the woods, over nothing else`, r);
+}
 } catch (e) { fails++; console.log('FAIL threw: ' + (e && e.stack || e)); }
 await b.close(); if (errs.length) { fails++; console.log('FAIL page errors: ' + errs.slice(0, 4).join(' | ')) }
 console.log(fails ? fails + ' failed' : 'lobby people and follow-ups ok'); process.exit(fails ? 1 : 0);
