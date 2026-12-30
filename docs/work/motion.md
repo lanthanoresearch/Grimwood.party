@@ -69,6 +69,11 @@ hard."
   carry a torch: tap to step up, swipe up or down), lowers when looking down, forward-low when running (third person).
   First person: your own flame is kept past the edge of the screen (standing, walking, running, raised, looking up);
   held low or looking at your feet it sits in the outer part of the view at arm's length (48-torch `torchFpClear`).
+- Flashlight (owner message 352): the same three heights, setting ("Torch and flashlight position"), keys, wheel, D-pad and touch
+  button (48-torch `flashHold`); nothing else has one. Low at the hip, side as before, raised beside the head and overhand: `flashFist`
+  turns the fist round, the light keeps pointing (P.gr is the way it shines, never the fist's own way). Reading a map, work, lying and
+  swimming take it from the side. Each of the two keeps its own height for the night. AI people hold it at the side.
+  Tests: `test-flashlight.mjs` (Node), pictures: `shots-flashlight.mjs`.
   Flames stand on their torch along the view's up, so a close torch seen from above keeps its flame on its head.
 - Checks: `node scripts/test-feel.mjs [role=m] [rec=1] [only=a,b] out=DIR` (numbers per scenario: root/bone jerk per frame,
   foot slip, foot below ground, balance); `python3 scripts/feel-strip.py DIR every=6` (side-view film strips from rec=1);

@@ -1,4 +1,4 @@
-/* ===== Where you hold your torch =====
+/* ===== Where you hold your torch or flashlight =====
    A torch held in front of the chest puts its flame right in your own eyes. People hold one up and out
    to the side, above the shoulder, so the light falls ahead of them and the flame stays out of their
    line of sight. Three heights:
@@ -8,9 +8,17 @@
    Running, the arm comes forward and low (unless you are deliberately holding it raised).
    The resting height is a setting (S.torch); the mouse wheel, the torch key (T, bindings torch and torchDn: 81-binds) and the
    D-pad right raise and lower it in play, and looking well down or up moves it too. On a touch screen a small
-   torch button (shown while you carry a torch) steps it up on a tap, or raises / lowers it with a swipe up or
+   button (shown while you carry one) steps it up on a tap, or raises / lowers it with a swipe up or
    down. The level travels to the host in the input (I.th) and on to
-   everyone in the snapshot (e.th), so other players see where you hold it. */
+   everyone in the snapshot (e.th), so other players see where you hold it.
+
+   A flashlight has the same three (owner message 352: these two and nothing else you carry), with the same controls:
+     0 Low     in the hanging hand at the hip: the beam skims the ground, everything on it throws a long shadow
+     1 Side    in front of the shoulder: the default
+     2 Raised  beside the head, overhand (the fist turned round, the lens out below the little finger): you look and shine
+               over what is close, and the shadows fall short
+   Wherever it is the beam goes where you look. How well you see and are seen is worked out from the light itself
+   (53-sense): the height changes neither. */
 
 const TORCH_LV = {low: 0, side: 1, raised: 2};
 /* hand offsets in the chest frame [out to the side, up, forward] and the shaft's tilt [out, up, forward] */
@@ -21,12 +29,18 @@ const TORCH_POSE = [
 ];
 const TORCH_RUN = {t: [.33, -.10, .42], g: [.10, 1, .55]};
 
-/* the local player's current level (starts at the setting, nudged in play) */
-const TQ = {lv: null, pad: 0};
+/* what has heights: a torch or a flashlight in the hand */
+const lvKind = e => e && !e.mon && e.lt && /^(torch|flash)$/.test(e.lt.k) ? e.lt.k : null;
+/* the local player's current level (starts at the setting, nudged in play). ot: how high the other of the two was held last */
+const TQ = {lv: null, ot: null, k: null};
 const torchRest = () => TORCH_LV[S.torch] ?? 1;
-function torchLevel() { if (TQ.me !== G.me) { TQ.me = G.me; TQ.lv = null } if (TQ.lv == null) TQ.lv = torchRest(); return TQ.lv }
+function torchLevel() {
+  if (TQ.me !== G.me) { TQ.me = G.me; TQ.lv = TQ.ot = TQ.k = null }
+  const k = lvKind(G.me); if (k && k != TQ.k) { if (TQ.k) [TQ.lv, TQ.ot] = [TQ.ot, TQ.lv]; TQ.k = k }
+  if (TQ.lv == null) TQ.lv = torchRest(); return TQ.lv;
+}
 function torchNudge(d, wrap) {
-  const e = G.me; if (!e || e.mon || !e.lt || e.lt.k != 'torch' || paused) return;
+  if (!lvKind(G.me) || paused) return;
   const v = torchLevel() + d, o = TQ.lv;
   TQ.lv = wrap ? (v + 3) % 3 : clamp(v, 0, 2);
   if (TQ.lv != o || !TOUCH) torchCue();
@@ -39,11 +53,11 @@ function torchCue() {
   if (!x) { x = document.createElement('div'); x.id = 'tcue'; x.innerHTML = '<i><b></b><b></b><b></b></i><span></span>'; document.body.append(x) }
   const lv = torchLevel();
   x.querySelectorAll('b').forEach((b, i) => b.classList.toggle('lit', i <= lv));
-  x.querySelector('span').textContent = 'Torch ' + ['low', 'at your side', 'held high'][lv];
+  x.querySelector('span').textContent = (lvKind(G.me) == 'flash' ? 'Flashlight ' : 'Torch ') + ['low', 'at your side', 'held high'][lv];
   x.classList.add('on'); clearTimeout(TQ.cueT); TQ.cueT = setTimeout(() => x.classList.remove('on'), 1400);
 }
 
-/* the touch button (86-hud-touch builds it): tap steps the torch up (round to low again), a swipe up or
+/* the touch button (86-hud-touch builds it): tap steps the light up (round to low again), a swipe up or
    down on it raises or lowers it one step */
 function torchTouchBtn(x) {
   let y0 = null;
@@ -51,10 +65,11 @@ function torchTouchBtn(x) {
   const up = ev => { if (y0 == null) return; const dy = ev.clientY - y0; y0 = null; if (abs(dy) > 22) torchNudge(dy < 0 ? 1 : -1); else torchNudge(1, 1) };
   x.addEventListener('pointerup', up); x.addEventListener('pointercancel', () => { y0 = null });
 }
-/* each frame: only there while you carry a torch, and it shows how high you hold it */
+/* each frame: only there while you carry a torch or a flashlight; it shows which, and how high you hold it */
 function torchTouchHud(x, me) {
-  const has = !me.mon && me.lt && me.lt.k == 'torch';
+  const has = lvKind(me);
   if (x.hidden == !!has) x.hidden = !has;
+  if (has && (x.dataset.lk || 'torch') != has) { x.dataset.lk = has; x.innerHTML = svg(has == 'flash' ? 'flashlv' : 'torchlv'); x.setAttribute('aria-label', (has == 'flash' ? 'Flashlight' : 'Torch') + ' higher or lower') }
   if (has) { const lv = String(torchLevel()); if (x.dataset.lv != lv) { x.dataset.lv = lv; x.style.setProperty('--tl', lv) } }
 }
 
@@ -66,18 +81,22 @@ function torchInput(e) {
 
 /* (the wheel, the torch key and the controller's button come through 81-binds) */
 
+/* how high this light is held now (0..2). The arm moves between heights, it does not jump */
+function lightLv(R, e, k, dt, look, busy) {
+  /* your own answers your input at once, without waiting for the host's echo */
+  const own = G.me && e.id === G.me.id && G.phase != 'menu' ? torchLevel() : null;
+  const lv = busy ? 1 : clamp((own ?? e.th ?? (G.phase == 'menu' && k == 'torch' ? torchRest() : 1)) + look, 0, 2);
+  R.thS = R.thS == null ? lv : damp(R.thS, lv, 4.5, dt);
+  return clamp(R.thS, 0, 2);
+}
+
 /* the rig asks where the torch hand goes (11-rig, role 'light'). R is the rig, sg the side (+1 left),
    run 0..1, sw the walking arm swing, c the rig clock */
 function torchHold(R, e, sg, run, sw, c, fpv, dt) {
   /* looking down at your feet brings the torch down to light them; looking up lifts it a little. This is
      the quick way on a touch screen, and it is what anyone holding a torch does without thinking */
   const pt = e.pitch || 0, look = -smooth(.35, .8, -pt) * 1.1 + smooth(.3, .7, pt) * .6;
-  /* your own torch answers your input at once, without waiting for the host's echo */
-  const own = G.me && e.id === G.me.id && G.phase != 'menu' ? torchLevel() : null;
-  const lv = clamp((own ?? e.th ?? (G.phase == 'menu' ? torchRest() : 1)) + look, 0, 2);
-  /* the arm moves between heights, it does not jump */
-  R.thS = R.thS == null ? lv : damp(R.thS, lv, 4.5, dt);
-  const L = clamp(R.thS, 0, 2), i = min(1, floor(L)), u = smooth(0, 1, L - i), A = TORCH_POSE[i], B = TORCH_POSE[i + 1];
+  const L = lightLv(R, e, 'torch', dt, look), i = min(1, floor(L)), u = smooth(0, 1, L - i), A = TORCH_POSE[i], B = TORCH_POSE[i + 1];
   const t = mix3(A.t, B.t, u), g = mix3(A.g, B.g, u);
   /* at a run the torch comes forward and low, out of the legs' way, unless deliberately held high */
   const rk = run * (1 - smooth(1.3, 1.9, L));
@@ -120,3 +139,34 @@ function torchFpClear(eye, D, t, grip, side, low) {
   { const w = sub(f2, eye), l = len(w) || 1e-3; f2 = madd(eye, w, lerp(l, max(l, TORCH_FP.near), smooth(0, .3, low)) / l) }
   return add(t, sub(f2, f));
 }
+
+/* ---------- the flashlight ---------- */
+/* hand offsets in the chest frame, as TORCH_POSE; in your own view the raised one is a place in the picture (15f) */
+const FLASH_POSE = [[.29, -.41, .15], [.27, -.14, .36], [.27, .40, .15]], FLASH_FP = [[.98, .84, .36], [1.5, .84, .36]];
+/* where the hand goes (11-rig, role 'light'): t in the rig's space, D the way it shines, hi 0..1 how far up beside the head.
+   i the hand, at(v) from the chest frame to the rig's space, own() the place it is carried in your own view. While the hand has
+   something else to do (the map, work, the ground, the water) it goes there from the side, as ever */
+function flashHold(R, e, i, D, at, own, V, dt, m) {
+  const {sg, run, c, fw, lf, che} = m, fat = e.fat || 0, sw = R.flS = damp(R.flS || 0, m.sw, 12, dt);
+  const busy = e.state != 'ok' || e.prone || e.wsw || (R.mpK || 0) > .01 || !!(R.dA && R.dA[i] && !R.dA[i].keep);
+  const L = lightLv(R, e, 'flash', dt, 0, busy), lo = smooth(0, 1, 1 - L), hi = smooth(0, 1, L - 1), dr = .02 * sin(c * 1.3);
+  const pl = [FLASH_POSE[0][0] + .06 * fat + .4 * dr, FLASH_POSE[0][1] + .006 * sin(c * 1.7) + .05 * run, FLASH_POSE[0][2] + sw * (.05 + .10 * run) + .06 * run];
+  const ph = [FLASH_POSE[2][0] + .4 * dr, FLASH_POSE[2][1] + .008 * sin(c * 2.1) - (e.tired ? .05 : 0) - .03 * run, FLASH_POSE[2][2] + sw * .02 + .04 * run];
+  let t;
+  if (own) {
+    /* your own: at the side in the corner of the picture, low at your hip (look down and it is there), high at its upper edge */
+    t = own();
+    if (lo > 0) t = mix3(t, add(che, add(mul(lf, sg * pl[0]), add([0, pl[1], 0], mul(fw, pl[2] + .04)))), lo);
+    if (hi > 0) { const q = FLASH_FP[V.tall ? 1 : 0]; t = mix3(t, add(V.at(-sg * q[0], q[1] + .02 * sin(c * 1.9) + sw * .1, q[2]), [0, e.tired ? -.03 : 0, 0]), hi) }
+  } else t = at(mix3(mix3([sg * (.27 + .03 * fat + dr), -.14, .36], [sg * pl[0], pl[1], pl[2]], lo), [sg * ph[0], ph[1], ph[2]], hi));
+  /* going up it goes round by the outside, not past your face */
+  t = madd(t, lf, sg * .07 * sin(PI * hi));
+  /* looking level, a low beam lies along the ground and a high one comes down onto it; it always covers what you look at */
+  const dn = (.08 * lo + .05 * hi) * smooth(.45, .1, abs(e.pitch || 0));
+  /* past half way up the fist turns round on it: the light stays where it points, the thumb comes to its tail */
+  R.flT = [i, smooth(1.3, 1.75, L), norm(cross(D, mul(lf, -sg))), c];
+  if (R.flT[1] > .08 && R.flT[1] < .92) R.fcSet(i, .55, .06);
+  return {t, D: norm(add(D, [0, -dn, 0])), hi};
+}
+/* the way the fist lies round it: the way it shines, turned round for a raised one */
+const flashFist = (R, i, g) => R.flT && R.flT[0] == i && R.flT[3] === (R.clk || 0) && R.flT[1] > .001 ? m3v(turnM(R.flT[2], PI * R.flT[1]), norm(g)) : g;

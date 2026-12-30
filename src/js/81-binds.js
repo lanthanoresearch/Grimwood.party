@@ -30,8 +30,8 @@ const ACTS = [
   {id: 'ask', g: 'Hands', n: 'Ask a teammate for what they carry', c: 'h', k: []},
   {id: 'light', g: 'Light and gear', n: 'Light', c: 'h', k: ['KeyF'], p: ['b3']},
   {id: 'dropl', g: 'Light and gear', n: 'Drop your light', c: 'h', k: ['KeyX'], p: ['b14']},
-  {id: 'torch', g: 'Light and gear', n: 'Torch higher', c: 'h', k: ['KeyT', 'WU'], p: ['b12'], d: 'From high it goes round to low again.'},
-  {id: 'torchDn', g: 'Light and gear', n: 'Torch lower', c: 'h', k: ['WD']},
+  {id: 'torch', g: 'Light and gear', n: 'Torch or flashlight higher', c: 'h', k: ['KeyT', 'WU'], p: ['b12'], d: 'From high it goes round to low again.'},
+  {id: 'torchDn', g: 'Light and gear', n: 'Torch or flashlight lower', c: 'h', k: ['WD']},
   {id: 'gogg', g: 'Light and gear', n: 'Goggles on or off', c: 'h', k: ['KeyQ'], p: ['b13']},
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
   {id: 'sight', g: 'The monster', n: 'Night sight', c: 'm', k: ['KeyQ'], p: ['b3']},
@@ -57,12 +57,12 @@ const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
    the monster's grab with the light */
 const ACT_OF = {gogg: 'sight', grab: 'light'};
 /* two actions made to share one input. Cancel only takes it while something is held back (85b), the monster roars with it the rest of the time, and Belt or Back can have it. And {held: tapped}, with how
-   long to hold: goggles switched or taken off, the view or the torch higher, Back or your light put down */
+   long to hold: goggles switched or taken off, the view or the light in your hand higher, Back or your light put down */
 const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450]};
 const holdPair = (a, b) => !!HOLD_OF[a] && HOLD_OF[a][0] == b;
 const bindPair = (a, b) => /^cancel,(roar|flare|sback)$/.test([a, b].sort().join()) || holdPair(a, b) || holdPair(b, a);
 /* is there anything for the held one to do; without it the tapped one happens at once */
-const holdHas = (a, e) => a == 'head' ? !!e.nvg : a == 'torch' ? !!e.lt && e.lt.k == 'torch' : !!e.lt;
+const holdHas = (a, e) => a == 'head' ? !!e.nvg : a == 'torch' ? !!lvKind(e) : !!e.lt;
 /* is this action held on this input, because the one it is tapped for is on it too */
 const bindHeld = (dev, a, t) => !!t && !!HOLD_OF[a] && bindHas(dev, HOLD_OF[a][0], t);
 
@@ -215,7 +215,7 @@ function actOn(a, dev, tok) {
     case 'grab': if (me.state == 'hold' && !jobHere('finish')) break; IN.e.grab = 1; IN.d.grab = 1; break;
     case 'roar': IN.e.roar = 1; break;
     case 'view': S.fp = !S.fp; saveAll(); break;
-    /* the wheel steps the torch without going round; a key or button goes from high back to low */
+    /* the wheel steps the light without going round; a key or button goes from high back to low */
     case 'torch': if (G.phase == 'play') torchNudge(1, !/^W/.test(tok)); break;
     case 'torchDn': if (G.phase == 'play') torchNudge(-1); break;
     case 'map': MONMAP.off = !MONMAP.off; break;
