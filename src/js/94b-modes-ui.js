@@ -141,7 +141,7 @@ function presetLoad(p) {
   if (!LB.host) return;
   const s = p.s || {}; mixKeep();
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
-  if (!s.mk) SET.mk = 'b';   // saved before there were two kinds
+  if (!s.mk) SET.mk = 'b';   // saved before there was a choice
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKE_PICK.includes(+SET.wake)) SET.wake = 0;
   SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.pick = [];

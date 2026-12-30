@@ -28,8 +28,8 @@ function mwEnt(e) {
   return {k: 'ai'};
 }
 /* tonight's monsters, from the night itself */
-/* (which kind each is, 39b-monsters: only said when a Pale One is among them; the Beast alone stays 'the monster') */
-const mwNight = () => { const M = G.ents ? G.ents.filter(e => e.mon) : [], w = M.some(isPale); return M.map(e => w ? {...mwEnt(e), mt: mtOf(e).n} : mwEnt(e)) };
+/* (which kind each is, 39b-monsters: only said when one of the others is among them; the Beast alone stays 'the monster') */
+const mwNight = () => { const M = G.ents ? G.ents.filter(e => e.mon) : [], w = M.some(mtypeOf); return M.map(e => w ? {...mwEnt(e), mt: mtOf(e).n} : mwEnt(e)) };
 /* the lobby: null while it is still to be drawn (Random), else who it will be */
 function mwLobby() {
   const c = LB.host ? SET : LB.cfg || {}, nm = setMon(c);

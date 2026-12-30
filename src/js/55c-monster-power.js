@@ -4,11 +4,12 @@
    while it has it, and an AI monster does without it too (its senses ask m.pow, which nothing turns on then).
    opt: the setting that takes it away (false; anything else is on, also in setups from before). key: the button it is on.
    A new kind of monster adds its power here and its kind to MON_PWR. */
-const POWERS = {heat: {n: 'Heat vision', opt: 'mnv', key: 'sight', ic: 'eye'}, echo: {n: 'Sound vision', opt: 'mnv', key: 'sight', ic: 'echo'}};
-const MON_PWR = ['heat', 'echo'];   // by kind of monster (39b-monsters)
+const POWERS = {heat: {n: 'Heat vision', opt: 'mnv', key: 'sight', ic: 'eye'}, echo: {n: 'Sound vision', opt: 'mnv', key: 'sight', ic: 'echo'},
+  form: {n: 'Change shape', opt: 'mnv', key: 'sight', ic: 'shape'}};
+const MON_PWR = ['heat', 'echo', 'form'];   // by kind of monster (39b-monsters)
 const powerOf = m => POWERS[MON_PWR[mtypeOf(m)]];
 const powerOn = (P, o) => (o || G.setup && G.setup.opt || {})[P.opt] !== false;
 /* the powers a setup's monsters have (one line each in the monster's section). k: the setup's choice (39b mkOf) */
-const powersIn = k => k == 'p' ? [POWERS.echo] : k == 'r' || k == 'o' ? [POWERS.heat, POWERS.echo] : [POWERS.heat];
+const powersIn = k => mkKinds(k).map(i => POWERS[MON_PWR[i]]);
 /* a line of How to play or a lesson about a button: not when the button does nothing tonight */
 const powerKey = k => { const P = Object.values(POWERS).find(p => p.key == k); return !P || powerOn(P) };
