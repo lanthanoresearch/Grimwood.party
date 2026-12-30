@@ -37,6 +37,11 @@ function echoAdd(p, R, I, k, id) {
   r.push({p: [p[0], p[1] + (k == 1 ? 0 : .3), p[2]], t0: T0, R, I, k, wk, sp: k == 1 ? 70 : k == 2 ? R > 14 ? 30 : 13 : 24 + R * .25});
   if (r.length > 40) r.shift();
 }
+/* whoever makes a noise stirs (53e): on every page, the host's too, whoever looks */
+function stirEar(e) {
+  const by = e.id != null && (e.type == 'shot' || e.type == 'snd' && !/step$/.test(e.n)) ? ent(e.id) : null;
+  if (by) stirNoise(by, e.type == 'shot' ? 110 : (ECHO_SND[e.n] || [0])[0] * min(1, e.v ?? 1));
+}
 /* every sound there is, on every page alike (the fx hook sees them all) */
 function echoEv(e) {
   const me = G.me; if (!e.p || !echoOn()) return;
@@ -44,7 +49,6 @@ function echoEv(e) {
   if (e.type == 'smash') { echoAdd(e.p, 30, .8, 4); return }
   if (e.type != 'snd') return;
   const by = e.id != null ? G.ents.find(x => x.id === e.id) : null, mine = by === me && !!me;
-  if (by && !/step$/.test(e.n)) stirNoise(by, (ECHO_SND[e.n] || [0])[0] * min(1, e.v ?? 1));
   let D = e.n == 'step' ? echoStep(e.v ?? 1) : e.n == 'mstep' ? [e.v > .5 ? 22 : 8, .7, 4] : ECHO_SND[e.n];
   if (!D) return;
   /* its own: the clicks and a roar show it the woods; steps only the ground under it, a little further at a run */
@@ -83,7 +87,7 @@ const echoHides = () => ECHO.k > .97;
 const echoSees = e => ECHO.k < .5 || !e || !isPale(G.me) || stirred(G.me, e);
 /* how strongly somebody stands in the white: by how much they stir and how far off they are. Creeping shows a few steps off, walking some
    thirty metres, running or crying out through the whole wood */
-function echoAmt(v, d) { const R = 2.5 + 88 * pow(v, 1.6); return v <= 0 ? 0 : smooth(R, R * .4, d) * lerp(.34, 1, smooth(.12, .62, v)) * smooth(0, .1, v) }
+function echoAmt(v, d) { const R = 2.5 + 88 * pow(v, 1.6); return v <= 0 ? 0 : smooth(R, R * .4, d) * lerp(.5, 1, smooth(.12, .62, v)) * smooth(0, .1, v) }
 function echoWild(q) {
   let s = ECHO.wild.get(q); if (!s) ECHO.wild.set(q, s = {v: 0, t: T0}); const dt = clamp(T0 - s.t, 0, .2); s.t = T0;
   const v = q.o.v || 0, w = v > 3 ? 1 : v > .15 ? .5 : q.o.act == 'back' ? .3 : 0; s.v = damp(s.v, w, w > s.v ? STIR.up : STIR.down, dt); if (s.v < STIR.min && !w) s.v = 0; return s.v;
@@ -93,7 +97,7 @@ function echoBodies(S, R, VP) {
   if (!(S.post.echo > .01)) return; heatPrograms();
   if (!R.eb) { const h = Q === QUAL.low ? 1 : 0, w = max(2, R.w >> h), b = max(2, R.h >> h); R.eb = tex2(w, b, gl.RGBA8); R.tx.push(R.eb); R.ebf = fbo([R.eb]); R.fb.push(R.ebf); R.ebw = [w, b] }
   const [W, H] = R.ebw, cam = S.cam, me = G.me; maskOpen(R.ebf, W, H);
-  const P = PR.chH, HU = {uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => echoAmt(e.id === me.vic ? 1 : stirOf(e), dist(e.pos, cam)); gl.useProgram(P.p); setU(P, HU);
+  const P = PR.chH, HU = {uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => echoAmt(e.id === me.vic ? 1 : stirOf(e), dist(e.pos, me.pos)); gl.useProgram(P.p); setU(P, HU);
   for (const e of G.ents) {
     if (e === me || !e.rig || !e.rig.B || !e.rig.w || !e.rig.w.pel) continue; const a = amt(e); if (a < .02) continue;
     HU.uHeat = [1, 1, 1, -a]; FURP.heat = HU; gl.useProgram(P.p); setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, null, null, cam, [e]);
@@ -145,7 +149,7 @@ if(uEcho>0.){float z=sky?900.:L,zc=lz(d);vec2 pq=uPx*1.5;
   float zl=lz(texture(uD,v-vec2(pq.x,0.)).r),zr=lz(texture(uD,v+vec2(pq.x,0.)).r),zd=lz(texture(uD,v-vec2(0.,pq.y)).r),zu=lz(texture(uD,v+vec2(0.,pq.y)).r);
   /* where one thing ends before another: a line, on the nearer one (a slope has none) */
   float ln=sky?0.:smoothstep(.035,.22,(max(zl-zc,0.)*step(zc,zl)+max(zr-zc,0.)+max(zd-zc,0.)+max(zu-zc,0.)-abs(zl-zr)*.5-abs(zd-zu)*.5)/zc);
-  vec3 nn=normalize(cross(dFdx(P),dFdy(P))+1e-9);if(dot(nn,r)>0.)nn=-nn;
+  vec3 nn=normalize(cross(dFdx(P),dFdy(P))+1e-9);if(dot(nn,r)>0.)nn=-nn;nn=normalize(mix(nn,vec3(0.,1.,0.),.8*smoothstep(.35,.8,nn.y)));/* (the ground's small bumps are only noise here) */
   /* bark, leaves, stones: what is darker than what lies round it in the picture there was, whatever light that had */
   float l0=dot(cA.rgb,vec3(.3,.5,.2)),la=0.;for(int i=0;i<4;i++){vec2 q=uPx*vec2(i<2?float(i)*6.-3.:0.,i<2?0.:float(i)*6.-15.);la+=dot(texture(uC,v+q).rgb,vec3(.3,.5,.2));}
   float det=clamp(1.-l0/max(la*.25,1e-6),-.6,.8);
@@ -159,20 +163,20 @@ if(uEcho>0.){float z=sky?900.:L,zc=lz(d);vec2 pq=uPx*1.5;
    float wd=.10+.022*q.w,x=(dd-q.w)/wd,x2=(dd-q.w+wd*3.1)/(wd*.8),f=I*(exp(-x*x)+.45*exp(-x2*x2));if(own>.5)cold+=f*1.1;else warm+=f;}
   float sh=1.-exp(-ink*1.9);
   /* and always a hint of what it stands on and what is within an arm's reach or two: its own skin and breath */
-  sh=max(sh,.34*exp(-dm*dm*.030)*smoothstep(3.4,1.2,P.y-uMe.y));
+  sh=max(sh,.34*exp(-dm*dm*.030)*smoothstep(4.2,2.4,P.y-uMe.y));
   float pv=mix(.16,1.,exp(-z*.030)),fc=clamp(dot(nn,-r),0.,1.);
   float up=clamp(nn.y,0.,1.),dt=exp(-z*.045);
-  float t=sky?0.:(.20+.34*(1.-fc)+.26*(1.-up)*(1.-up)+det*.62*dt+.62*ln*(.35+.65*dt))*pv;t=clamp(t*1.15,0.,1.)*sh;
+  float t=sky?0.:(.20+.34*(1.-fc)+.26*(1.-up)*(1.-up)+det*.62*dt+.62*ln*(.35+.65*dt))*pv;t=clamp(t*1.5,0.,1.)*sh;
   /* the paper: fog that hardly moves */
   float fg=texture(uNo,r.xz*.55/(1.2+abs(r.y))+uTime*vec2(.0021,.0013)).r*.6+texture(uNo,vec2(atan(r.x,r.z)*.9,r.y*1.3)+uTime*vec2(-.0016,.0009)).g*.4;
   vec3 pap=uEw*vec3(.985,1.,1.012)*(.93+.12*fg);
   vec3 col=mix(pap,vec3(.045,.060,.090),t);
   float cf=1.-exp(-cold*.85),wf=1.-exp(-warm*1.15);
-  col=mix(col,vec3(.24,.29,.36),cf*.55*(.4+.6*pv));col=mix(col,vec3(.50,.17,.08),wf*.62*(.35+.65*pv));
+  col=mix(col,vec3(.17,.22,.30),cf*.62*(.4+.6*pv));col=mix(col,vec3(.50,.17,.08),wf*.62*(.35+.65*pv));
   col=mix(col,vec3(.52,.16,.07),(1.-exp(-blot*.9))*.55);
   /* off the screen: that edge darkens */
   float ed=max(abs(v.x*2.-1.),abs(v.y*2.-1.));vec2 sq=(v*2.-1.)*vec2(uPx.y/uPx.x,1.),sd=sq/max(length(sq),.001);
-  for(int i=0;i<6;i++){if(i>=uEAN)break;vec4 a=uEA[i];float m=pow(max(dot(sd,a.xy),0.),12.)*smoothstep(.55,1.,ed)*a.z;col=mix(col,vec3(.42,.13,.06),min(m*.6,.6));}
+  for(int i=0;i<6;i++){if(i>=uEAN)break;vec4 a=uEA[i];float m=pow(max(dot(sd,a.xy),0.),12.)*smoothstep(.55,1.,ed)*a.z;col=mix(col,vec3(.42,.13,.06),min(m*.4,.4));}
   /* who moves: ember where the body faces, near black at its edges, trembling a little as sound does */
   if(uEbK>.5){vec2 e=1.2/vec2(textureSize(uEb,0));vec2 tr=(texture(uNo,v*vec2(3.1,2.3)+uTime*vec2(.9,.7)).rg-.5)*uPx*5.;vec2 u=v+tr;
    vec2 b=(2.*texture(uEb,u).rg+texture(uEb,u+e).rg+texture(uEb,u-e).rg+texture(uEb,u+vec2(e.x,-e.y)).rg+texture(uEb,u+vec2(-e.x,e.y)).rg)/6.;float bk=smoothstep(.04,.62,b.x)*max(b.x,.0)/max(b.x,.62);bk=max(bk,b.x);
@@ -184,7 +188,7 @@ if(uEcho>0.){float z=sky?900.:L,zc=lz(d);vec2 pq=uPx*1.5;
 `;
 }
 /* the same sounds for its AI (53b-pale-sense) and as rings on the map of whoever plays it (53d-noise) */
-{ const f = fxHook; fxHook = e => { f(e); if (G.ents && G.phase != 'menu') fenced('echo', () => { echoEv(e); paleEar(e); paleMap(e); paleTurn(e) }) } }
+{ const f = fxHook; fxHook = e => { f(e); if (G.ents && G.phase != 'menu') fenced('echo', () => { stirEar(e); echoEv(e); paleEar(e); paleMap(e); paleTurn(e) }) } }
 { const f = waterEv; waterEv = (t, x, y, z, s) => { f(t, x, y, z, s); if (!echoOn() || !/^(splash|plunge|wade|swim)$/.test(t)) return;
   const own = hypot(x - G.me.pos[0], z - G.me.pos[2]) < 2.2, R = /^(sp|pl)/.test(t) ? 14 + 22 * clamp(s ?? 1) : 8;   // (its own wading shows it no more than its own steps do)
   if (own) echoAdd([x, y, z], min(12, R * .6), .3, 2, 'wade'); else echoAdd([x, y, z], R, t == 'splash' ? .8 : .5, 3) } }
