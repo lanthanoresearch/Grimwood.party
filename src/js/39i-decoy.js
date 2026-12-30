@@ -104,16 +104,24 @@ function decoyMeshes() {
   h.tube([[-.055, .035, 0], [-.05, .072, 0], [-.025, .088, 0], [.025, .088, 0], [.05, .072, 0], [.055, .035, 0]], [.007, .007, .0085, .0085, .007, .007], 7, 20); o.dcCap = h;
   return Object.fromEntries(Object.entries(o).map(([k, m]) => [k, m.build()]));
 }
-/* its parts at stage u, for the picture (85). it.su is where the picture has got to: it follows it.set smoothly */
+/* how each part of it stands at stage u: its legs one after another, the cap drawn up in five pulls (heave: how hard it is being pulled just
+   now). The hands of whoever works at it go by the same (11d-doing DOK.setup) */
+function decoyShape(u) {
+  const S = (a, b) => smooth(a, b, u), base = DCY.hub - .02, x = clamp((u - .27) / .66) * 5, k = floor(x), z = x - k;
+  const pull = (min(k, 5) + (k < 5 ? smooth(.12, .8, z) : 0)) / 5;
+  return {legs: [0, 1, 2].map(i => S(.045 + i * .06, .083 + i * .06)), up: S(.21, .26), col: S(.22, .28), base, top: base + lerp(.05, DCY.top - base - .04, pull), heave: k < 5 && u > .27 ? sin(PI * clamp((z - .12) / .68)) ** 2 : 0};
+}
+/* where the foot of a leg is that is s of the way out, from the middle of the decoy (a: which way that leg goes) */
+function decoyFoot(s, a) { const w = lerp(.06, 1.02, s), l = .41 * lerp(.52, 1, s), r = .035 + l * sin(w); return [sin(a) * r, max(.02, .235 - l * cos(w)), cos(a) * r] }
+/* its parts at stage u, for the picture (85). it.su is where the picture has got to: the clock of whoever works at it (11d), else it follows it.set smoothly */
 function decoyProps(it, props) {
-  const T = it.up || it.cut ? 1 : it.set || 0; it.su = it.su == null || abs(it.su - T) < .002 ? T : it.su + (T - it.su) * .12;
-  const u = it.su, q0 = qY(it.yaw || 0), Y = rotYXZ(it.yaw || 0, 0, 0), S = (a, b) => smooth(a, b, u);
+  const T = it.up || it.cut ? 1 : it.set || 0; if (!(it.sut > T0 - .1 && it.sut <= T0)) it.su = it.su == null || abs(it.su - T) < .002 ? T : it.su + (T - it.su) * .12;
+  const u = it.su, q0 = qY(it.yaw || 0), Y = rotYXZ(it.yaw || 0, 0, 0), Z = decoyShape(u);
   /* torn: what is left of it lies there */
   const D = it.cut ? rotYXZ(it.yaw || 0, 1.42, 0) : Y, sc = it.cut ? [1.15, 1, .5] : [1, 1, 1];
   const put = (m, o, R, s) => props.push({m, p: add(it.p, m3v(D, o)), q: R ? m3q(m3m(D, R)) : it.cut ? m3q(D) : q0, s: s ? s.map((v, i) => v * sc[i]) : sc, ts: 1});
-  /* legs out, the collar down on them, then the column in five pulls, a hand's breadth or two each */
-  const splay = 1.02 * S(.02, .2), base = DCY.hub - .02, x = clamp((u - .24) / .7) * 5, k = floor(x), pull = (min(k, 5) + (k < 5 ? smooth(.12, .8, x - k) : 0)) / 5, top = base + lerp(.05, DCY.top - base - .04, pull);
-  put('dcCan', [0, .02 + .06 * S(.02, .2), 0], null, [1, 1, 1]);
-  for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + .5, d = [sin(a), 0, cos(a)]; put('dcLeg', [d[0] * .035, .245, d[2] * .035], m3m(rotYXZ(a, 0, 0), rotYXZ(0, -splay * .98 - .06 * (1 - splay), 0)), [1, lerp(.52, 1, S(.02, .2)), 1]) }
-  const o_ = S(.16, .26); if (o_ > .02) { const w = lerp(.3, 1, o_); put('dcCol', [0, base, 0], null, [w, 1, w]); put('dcBody', [0, base + .03, 0], null, [w, max(.02, top - base - .03), w]); put('dcCap', [0, top + .03, 0], null, [w, 1, w]) }
+  /* legs out one by one, the foot pushed down on them, then the column in five pulls, a hand's breadth or two each */
+  const {base, top} = Z; put('dcCan', [0, .02 + .06 * max(Z.up, .5 * (Z.legs[0] + Z.legs[1] + Z.legs[2]) / 3), 0], null, [1, 1, 1]);
+  for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + .5, d = [sin(a), 0, cos(a)]; put('dcLeg', [d[0] * .035, .245, d[2] * .035], m3m(rotYXZ(a, 0, 0), rotYXZ(0, -lerp(.06, 1.02, Z.legs[i]), 0)), [1, lerp(.52, 1, Z.legs[i]), 1]) }
+  const o_ = Z.col; if (o_ > .02) { const w = lerp(.3, 1, o_); put('dcCol', [0, base, 0], null, [w, 1, w]); put('dcBody', [0, base + .03, 0], null, [w, max(.02, top - base - .03), w]); put('dcCap', [0, top + .03, 0], null, [w, 1, w]) }
 }
