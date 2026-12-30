@@ -153,6 +153,7 @@ function lobCamTick(dt) {
   menuEnv();
   const W = innerWidth, H = innerHeight;
   const has = r && r.width > 40 && r.height > 30;
+  if (has) { const f = Math.round(H - r.bottom) + 'px'; if (f != LOB_SC.foot) document.documentElement.style.setProperty('--wfoot', LOB_SC.foot = f) }   // the news and the countdown stand on the foot of the woods (ui-play2-lobby.css)
   const sw = has ? r.width : W * .58, sh = has ? r.height : H * .76;
   /* the group sits a little low in the stage: room is kept above the heads for the tags */
   const aimF = clamp(.38 + 46 / max(1, sh), .58, .78);

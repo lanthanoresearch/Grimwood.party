@@ -39,10 +39,9 @@
 #lobby #plist .kick{flex:none;margin:0 -8px 0 -4px}
 #lobby.inlobby .mwho{flex:none;margin:8px 0 0;font-size:var(--fs-s)}
 /* two beside each other where the list is wide (an upright phone or tablet), from five people on */
-#lobby.inlobby .lside{container:lside/inline-size}
-@container lside (min-width:330px){
- #lobby.inlobby #plist.many{grid-template-columns:repeat(auto-fill,minmax(max(160px,30%),1fr));column-gap:12px}
- #lobby.inlobby #plist.many .prow{gap:4px}#lobby.inlobby #plist.many li{gap:2px}
+@container pbox (min-width:300px){
+ #lobby #plist.many{grid-template-columns:repeat(auto-fill,minmax(max(144px,30%),1fr));column-gap:12px}
+ #lobby #plist.many .prow{gap:4px}#lobby #plist.many li{gap:2px}
 }
 /* what each wants to be is its symbol alone where the rows are narrow or many (the words stay for a screen reader): a round button
    with the monster on it to pick somebody, filled with ember on whoever it is */
@@ -106,7 +105,7 @@
 @media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
  #lobby.inlobby{--wood:max(150px,32dvh);padding:var(--st) calc(8px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl))}
  #lobby.inlobby .lhead{padding-inline:8px;margin-bottom:0}
- #lobby.inlobby .lcols{grid-template:"s" var(--wood) "p" minmax(0,1fr) "b" auto/minmax(0,1fr);gap:8px}
+ #lobby.inlobby .lcols{grid-template:"s" minmax(var(--wood),1fr) "p" minmax(0,auto) "b" auto/minmax(0,1fr);gap:8px}
  #lobby.inlobby .lside{align-self:stretch;padding:10px 12px;gap:8px}
  #lobby.inlobby .lbar{flex-wrap:wrap;gap:10px;padding:8px 12px 12px}
  .lbar #roleRow{flex:3 1 170px}.lbar #loadRow{flex:2 1 110px}
@@ -126,17 +125,10 @@
 #cdMsg{max-width:24ch;overflow:hidden;color:var(--dim);font:400 var(--fs-s)/1.25 var(--sans);text-overflow:ellipsis;white-space:nowrap}
 #bCdX{flex:none;min-height:40px;white-space:nowrap}
 @media (max-width:960px){#cdMsg{display:none}#cd .cdbox{gap:8px;padding:6px 8px 6px 14px}}
-#lobby.inlobby:not([hidden])~#cd{bottom:calc(118px + var(--sb))}
-#lobby.inlobby:not([hidden])~#toast{bottom:calc(118px + var(--sb));left:50%;right:auto;transform:translateX(-50%)}
-#lobby.inlobby:not([hidden])~#cd:not([hidden])~#toast{bottom:calc(184px + var(--sb))}
-@media (max-height:500px) and (min-aspect-ratio:4/5){
- #lobby.inlobby:not([hidden])~:is(#cd,#toast){left:65%;bottom:calc(86px + var(--sb));animation-name:toastIn}
- #lobby.inlobby:not([hidden])~#cd:not([hidden])~#toast{bottom:calc(142px + var(--sb))}
-}
-@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){
- #lobby.inlobby:not([hidden])~:is(#cd,#toast){left:50%;bottom:calc(100dvh - var(--st) - 56px - max(150px,32dvh) + 6px)}
- #lobby.inlobby:not([hidden])~#cd:not([hidden])~#toast{bottom:calc(100dvh - var(--st) - 56px - max(150px,32dvh) + 66px)}
-}
+/* (--wfoot, 94j-lobby-scene: how far the foot of the woods is from the foot of the window) */
+#lobby.inlobby:not([hidden])~:is(#cd,#toast){left:50%;right:auto;bottom:calc(var(--wfoot,118px) + 8px);transform:translateX(-50%)}
+#lobby.inlobby:not([hidden])~#cd:not([hidden])~#toast{bottom:calc(var(--wfoot,118px) + 72px)}
+@media (max-height:500px) and (min-aspect-ratio:4/5){#lobby.inlobby:not([hidden])~:is(#cd,#toast){left:65%;animation-name:toastIn}}
 
 /* ---------- its pop-ups: as every other one (ui-pages.css), over a lobby that dims and waits ---------- */
 #lobby:is(:has(>.lpop:not([hidden])))::before{content:"";position:fixed;inset:0;z-index:69;background:rgba(2,3,3,.62)}
