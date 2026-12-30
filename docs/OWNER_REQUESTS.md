@@ -877,6 +877,20 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > Give me a list of the monsters your going to add with a list of eachs ability and stats. So i can see the names and stuff and correct anything
 
+**345.** (after the list of the four monsters with their numbers: The Beast, The Pale One, The Skinwalker as a dead deer, The Shrike)
+
+> The skinwalker shouldn't be a dear. Just anything huge hulking beast that looks dead and barely gives off heat in either form. And it can transform into a human shaped monster. It can attack in both forms but hits like a human where shifted. No vision change, no heart beat thing either.
+> The shrike has no cool down. It just can either fly and walk or whatever.
+> They all give off heat, the skinwalker just gives off less.
+>
+> The Beast
+> The Pale One
+> Skin walker
+> Shrike
+>
+> The monsters normal view should be about what the humans see, but a bit better than normal, so they don't have any struggle. The beats and pale one can have pretty standard sight, so its in their favor to use their sight abilities. The others sight is better in general because it doesn't change. And the skin walker is slower in human form and way less dangerous, but can shift into the deadly original. It should take 2 or 3 seconds to shift. The flying one is weakest but can crush humans by faling out the sky on them.
+> They should all have distinct speeds and health
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
