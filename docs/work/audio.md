@@ -48,12 +48,33 @@ must stay under 6 MB (a test looks).
 - `node scripts/test-audio-live.mjs`: in a running browser: sliders, memory, number of sounds, cost of a frame, leaving the app.
 - `node scripts/test-sound-sliders.mjs`, `node scripts/test-sound-cache.mjs`: the sliders; what the service worker keeps.
 
+## Before and after, whole scenes
+
+The same night, the same spot, the same dice, through the game's own mixer (`test-audio.mjs --with` the live game of 30 December). "Bent" is how
+much of the time the wave touches the ceiling: before, loud moments went over it and broke, which is where much of the rasp came from.
+
+| Scene | Loudness before → after (LUFS) | Peak | Bent % | Above 4 kHz % | Above 8 kHz % |
+|---|---|---|---|---|---|
+| still night | -25.7 → -26.7 | 0.23 → 0.37 | 0 → 0 | 2.1 → 0.4 | 0.40 → 0.03 |
+| wind | -17.6 → -18.7 | 0.54 → 0.81 | 0 → 0 | 2.2 → 0.4 | 0.42 → 0.03 |
+| rain | -19.2 → -19.4 | 0.51 → 0.56 | 0 → 0 | 11.5 → 6.9 | 2.4 → 0.31 |
+| walking | -24.9 → -25.7 | 0.29 → 0.34 | 0 → 0 | 3.9 → 0.8 | 0.75 → 0.03 |
+| running | -23.4 → -24.6 | 0.37 → 0.27 | 0 → 0 | 8.0 → 2.9 | 1.4 → 0.02 |
+| the river | -19.9 → -21.9 | 0.59 → 0.53 | 0 → 0 | 0.9 → 0.6 | 0.16 → 0.04 |
+| a chase and a roar | -10.6 → -15.4 | 2.06 → 0.90 | 1.3 → 0.01 | 3.3 → 0.3 | 0.59 → 0.01 |
+| an attack | -7.8 → -10.2 | 2.30 → 0.89 | 1.8 → 0.02 | 2.2 → 1.9 | 0.18 → 0.04 |
+| guns | -14.0 → -15.4 | 2.08 → 0.91 | 1.2 → 0.05 | 3.1 → 0.9 | 0.58 → 0.03 |
+| everything at once | 0.9 → -7.9 | 3.44 → 0.91 | 33 → 0.6 | 1.3 → 0.2 | 0.23 → 0.01 |
+
+What went over full scale before was cut off by the speaker, so the loud scenes were never as loud as their number says.
+On a phone all of it takes 79 MB while it plays, at most 24 sounds at once, and 0.1 ms of each frame (measured in software rendering).
+
 ## Before and after, sound by sound
 
 Made with the live game's sounds of 30 December against the recordings that replace them. Loudest: the loudest 60 ms in dB, weighed like an ear.
 The numbers above 4 and 8 kHz say how much of the energy lies there: the rasp and the hiss. One number only: the sound is new.
 106 of them have a twin from before: above 8 kHz went from 4.4 % to 0.7 % on average, above 4 kHz from 13 % to 9 %, and there are 4.2 different takes
-instead of 3.2. The loudness of the middle one moved by 0.4 dB. (Wind is lower by itself because the scene as a whole was matched, see below.)
+instead of 3.2. The loudness of the middle one moved by 0.4 dB. (Wind is lower by itself because the scene as a whole was matched.)
 
 | Sound | Takes | Loudest dB | Length s | Above 4 kHz % | Above 8 kHz % |
 |---|---|---|---|---|---|
@@ -124,8 +145,8 @@ instead of 3.2. The loudness of the middle one moved by 0.4 dB. (Wind is lower b
 | leap | 3 → 3 | -10 → -11 | 0.8 → 0.7 | 9.5 → 31 | 3.2 → 0.5 |
 | treecreak | 3 → 3 | -11 → -12 | 3.4 → 2.1 | 0.1 → 2.9 | 0.0 → 0.1 |
 | creak | 3 → 3 | -13 → -14 | 1.6 → 0.8 | 0.8 → 7.0 | 0.5 → 0.2 |
-| shot_rev | 4 → 2 | -9 → -10 | 3.2 → 2.0 | 4.4 → 2.7 | 1.3 → 0.2 |
-| shot_sg | 4 → 2 | -9 → -10 | 3.2 → 2.4 | 4.4 → 4.4 | 1.3 → 0.3 |
+| shot_rev | 4 → 2 | -9 → -10 | 3.2 → 2.0 | 4.4 → 2.1 | 1.3 → 0.1 |
+| shot_sg | 4 → 2 | -9 → -10 | 3.2 → 2.4 | 4.4 → 2.7 | 1.3 → 0.1 |
 | shot_far | 2 | -17 | 3.0 | 0.0 | 0.0 |
 | caw | 4 → 3 | -10 → -10 | 1.4 → 0.5 | 18 → 1.4 | 0.2 → 0.1 |
 | frog | 3 → 3 | -14 → -15 | 0.6 → 0.8 | 0.0 → 2.0 | 0.0 → 0.0 |
@@ -149,7 +170,7 @@ instead of 3.2. The loudness of the middle one moved by 0.4 dB. (Wind is lower b
 | heart_lub | 2 | -20 | 0.2 | 0.0 | 0.0 |
 | heart_dub | 2 | -21 | 0.2 | 0.0 | 0.0 |
 | shiv | 3 → 3 | -13 → -14 | 0.8 → 0.9 | 62 → 0.6 | 32 → 0.0 |
-| mg | 5 → 5 | -11 → -12 | 0.5 → 0.5 | 1.6 → 1.9 | 0.2 → 0.1 |
+| mg | 5 → 5 | -11 → -12 | 0.5 → 0.5 | 1.6 → 4.1 | 0.2 → 0.1 |
 | mgend | 2 → 2 | -14 → -15 | 2.8 → 2.0 | 33 → 0.5 | 15 → 0.0 |
 | fthump | 2 → 2 | -10 → -11 | 2.0 → 2.2 | 0.5 → 0.0 | 0.3 → 0.0 |
 | fpop | 1 → 2 | -12 → -12 | 1.1 → 1.2 | 1.2 → 2.4 | 0.3 → 0.2 |
