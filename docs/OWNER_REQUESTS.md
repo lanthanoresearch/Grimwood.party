@@ -856,6 +856,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > It should be playable with just keyboard, but its not a settings choice, if you wanted that, just pick keyboard and mouse
 
+**340.** (told that the check of the old requests found 32 things not done, bugs first and the new features on a list for after)
+
+> How long. And definitely make those new additions
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
