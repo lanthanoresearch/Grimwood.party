@@ -96,7 +96,7 @@ Rig.prototype.doBody = function (C, S, D, e, dt, yaw) {
   const F = S.foc || C.g, y = F[1] - e.pos[1], v = [F[0] - e.pos[0], F[2] - e.pos[2]], d = hypot(v[0], v[1]), kz = D.kz;
   /* high work is done standing, low work on one knee; something quick on the ground with bent legs (S.st says which, else by its height) */
   D.kz = S.st == 'kneel' ? 1 : S.st == 'stand' || S.st == 'stoop' ? 0 : y < (D.fresh || kz == null ? .8 : kz ? .92 : .74) ? 1 : 0;
-  const kn = D.kz, k2 = S.k2 ? 1 : 0, st = S.st == 'stoop', deep = st ? smooth(.75, .1, y) : 0, an = d > .15 ? clamp(wrapA(atan2(v[0], v[1]) - yaw), -1.1, 1.1) : 0, R = S.reach || .53, p0 = kn ? .30 : st ? .45 + .3 * deep : .10, mx = S.sf ?? (st ? .20 : max(kn ? .36 : .30, min(kn ? .62 : .6, d - (kn ? .60 : .85))));   // (what is far off is stepped or knelt up to)
+  const kn = D.kz, k2 = S.k2 ? 1 : 0, st = S.st == 'stoop', deep = st ? smooth(.75, .1, y) : 0, an = d > .15 ? clamp(wrapA(atan2(v[0], v[1]) - yaw), -1.1, 1.1) : 0, R = S.reach || .53, p0 = kn ? .30 : st ? .45 + .3 * deep : .10, mx = S.sf ?? (st ? .20 + .16 * deep : max(kn ? .36 : .30, min(kn ? .62 : .6, d - (kn ? .60 - .10 * smooth(.3, .1, y) : .85))));   // (what is far off is stepped or knelt up to)
   let ho = kn ? lerp(.36, .485, smooth(k2 ? .3 : .05, k2 ? .8 : .35, y)) : st ? lerp(.40, .93, smooth(0, 1, y)) : .95, best = 1e9, pi = p0, sf = 0;
   if (S.ho != null) ho = S.ho;
   for (let a = 0; a <= 1.2 + .3 * deep; a += .075) for (let q = kn && S.back !== 0 ? -.14 : -.04; q <= mx + .001; q += max(.05, mx / 9)) {
@@ -136,6 +136,8 @@ Rig.prototype.doArm = function (i, sh, t, pole, grip, lf) {
   /* the palm on it, not the wrist: from where the hand was turned a frame ago */
   if (P['ha' + s] && P['wr' + s]) { let o = sub(P['ha' + s], P['wr' + s]); if (Q.tip && P['gr' + s]) o = madd(o, P['gr' + s], Q.tip); this.doO = this.doO || [null, null]; o = this.doO[i] = this.doO[i] && w > .05 ? mix3(this.doO[i], o, .5) : o; g = sub(g, o) }
   const by = sin(PI * w) * (Q.on ? .07 : .04); let T = add(mix3(t, g, w), mul(lf, sg * by));
+  /* the arm does not shoot out straight for what the body has yet to get down to: it reaches with a bent elbow and the body brings it there */
+  if (!(D.S && (D.S.arms || D.S.st == 'sit') || this.sit > .02 || this.down > .02)) { const L = this.l[0] + this.l[1], m = L * lerp(.70, 1, smooth(.45, .95, D.w)), k = L * .16, o = sub(T, sh), d = len(o); if (m < L * .995 && d > m) T = add(sh, mul(o, (m + k * (1 - exp(-(d - m) / k))) / d)) }
   return {t: T, pole: mix3(norm(pole), Q.el || add(mul(lf, sg * .75), [0, -.75, 0]), w), n: Q.n, d: Q.d, pm: Q.pm, w, keep: Q.keep, tip: Q.tip};
 };
 /* (11-rig, legs) one knee on the ground, the other foot flat before them; or a step toward the work */
@@ -170,7 +172,7 @@ const sgOf = i => i ? -1 : 1, doSeg = (x, a, b) => clamp((x - a) / (b - a)), doB
 /* the heat decoy: the canister stood on the ground, its legs swung out and trodden in one after another, the column drawn up by its cap in five
    pulls, the cap turned to set it going (the same steps as decoyProps draws: 39i decoyShape) */
 DOK.setup = C => {
-  const {D, k, u, m, o, c} = C; let it = D.it;
+  const {D, k, u, m, o, c, P} = C; let it = D.it;
   if (!it) { let bd = 1.2; for (const q of G.items) if (q.k == 'decoy' && !q.up) { const d = hypot(q.p[0] / k - C.g[0], q.p[2] / k - C.g[2]); if (d < bd) { bd = d; it = q } } D.it = it }
   const b = it ? mul(it.p, 1 / k) : [C.g[0], C.gy(C.g[0], C.g[2]), C.g[2]]; C.at(b); if (it) { it.su = u; it.sut = T0 }
   const Z = decoyShape(u), A = C.A, sm = sgOf(m), so = sgOf(o), q = 1 / k, y = v => v * q; let M, O, foc, sf;
@@ -185,9 +187,10 @@ DOK.setup = C => {
     const v = doBell(.21, .26, u); M = {p: A(sm * .055, y(.30) - .015 * v, -.01), d: C.dir(-sm * .4, -.2, .7), pm: [0, -1, 0], f: .3}; O = {p: A(so * .055, y(.30) - .015 * v, -.01), d: C.dir(-so * .4, -.2, .7), pm: [0, -1, 0], f: .3}; foc = A(0, .25 - .08 * v, -.02);
   } else {
     const top = y(Z.top + .03), hv = Z.heave, r = y(.125); foc = A(0, top - .05 * hv, -.03);
-    const rim = s => ({p: A(s * r, top - .012, -.045), d: C.dir(-s * .25, .10 + .3 * hv, .9), pm: C.dir(-s, .25, .1), f: .42});
+    /* (somebody short holds the last of it as high up as they reach) */ const hi = (P.shL ? min(P.shL[1], P.shR[1]) : C.y + 1.3) - C.g[1] + .40, low = max(0, top - .012 - hi);
+    const rim = s => ({p: A(s * r, top - .012 - low, -.045 - .02 * smooth(0, .05, low)), d: C.dir(-s * .25, .10 + .3 * hv, .9), pm: C.dir(-s, .25, .1), f: .42});
     M = rim(sm); O = rim(so);
-    if (u > .935) { /* the cap's handle turned a quarter round: it is on */ const v = smooth(.94, .985, u), a = lerp(-.7, .8, v) * sm; M = {p: A(sin(a) * .035, top + y(.085), -cos(a) * .035), n: C.dir(cos(a), 0, sin(a)), r: .012, f: .9}; }
+    if (u > .935 && low < .04) { /* the cap's handle turned a quarter round: it is on */ const v = smooth(.94, .985, u), a = lerp(-.7, .8, v) * sm; M = {p: A(sin(a) * .035, top + y(.085), -cos(a) * .035), n: C.dir(cos(a), 0, sin(a)), r: .012, f: .9}; }
   }
   return {h: doTwo(C, M, O), foc, look: u < .27 ? A(0, .1, 0) : A(0, y(Z.top), 0), lay: 1, w: 7, pi: u > .27 && u < .94 ? .10 * (1 - Z.heave) : 0};
 };
@@ -246,7 +249,7 @@ DOK.lightit = C => { let it = C.D.it; if (!it) { let b = .6; for (const q of G.i
 /* a limb with a wound: its middle there, its line, how thick, and what of it faces the one who ties it. In the rig's own scale. h: the hurt one */
 function doLimb(h, i, k, from) {
   const P = h.rig && h.rig.w; if (!P || !P.hiL) return null; const s = i == 1 || i == 3 ? 'R' : 'L', a = mul(P[(i < 2 ? 'sh' : 'hi') + s], 1 / k), b = mul(P[(i < 2 ? 'el' : 'kn') + s], 1 / k), kk = (h.rig.k || 1) / k;
-  const ax = norm(sub(b, a)), c = mix3(a, b, i < 2 ? .4 : h.own ? .66 : .5), v = sub(from, c); let x = madd(v, ax, -dot(v, ax)); x = len(x) > .02 ? norm(x) : [0, 1, 0];
+  const ax = norm(sub(b, a)), c = mix3(a, b, i < 2 ? h.own ? .52 : .4 : h.own ? .60 : .5), v = sub(from, c); let x = madd(v, ax, -dot(v, ax)); x = len(x) > .02 ? norm(x) : [0, 1, 0];
   const big = h.ap ? [0, 0, .008, .012, .012, .018][h.ap.ol] || 0 : 0, fat = h.fat || 0;
   return {c, ax, x, z: cross(ax, x), r: ((i < 2 ? .052 + .006 * fat : .082 + .012 * fat) + big) * kk};
 }
@@ -285,7 +288,7 @@ DOK.self = C => {
   const L = doLimb({own: 1, rig: {w: Object.fromEntries(['shL', 'shR', 'elL', 'elR', 'hiL', 'hiR', 'knL', 'knR'].map(q => [q, mul(P[q], k)])), k}, ap: e.ap, fat: e.fat}, i, k, add(P.hea, [0, .05, 0])); C.at(L.c); C.f = C.fw; C.l = C.lf; C.D.who = e;
   if (i >= 2) { const [M, O] = doTieHands(C, L, doTie(C.use)); return {h: doTwo(C, M, O), st: 'sit', foc: L.c, look: L.c, lay: 1} }
   const j = 1 - i, kind = doTie(C.use), T = C.D.tie = {L, kind, arc: smooth(.06, .3, u), turn: kind == 'med' ? 1 + 3 * doSeg(u, .34, .88) : 0, tw: 0, tight: smooth(.36, .5, u), rod: kind == 'tq' ? smooth(.5, .54, u) : 0}, h = [null, null];
-  /* the hurt arm rests on the thigh, still */ { const s = i ? 'R' : 'L'; if (!(e.hold || [])[i]) h[i] = {p: add(mix3(P['hi' + s], P['kn' + s], .62), [0, .11, 0]), d: C.dir(-sgOf(i) * .35, -.1, .9), pm: [0, -1, 0], f: .4} }
+  /* the hurt arm rests on the thigh, still */ { const s = i ? 'R' : 'L'; if (!(e.hold || [])[i]) h[i] = {p: add(add(mix3(P['hi' + s], P['kn' + s], .55), [0, .12, 0]), mul(C.lf, -sgOf(i) * .13)), el: norm(add(mul(C.fw, .7), add(mul(C.lf, sgOf(i) * .25), [0, -.65, 0]))), d: C.dir(-sgOf(i) * .35, -.1, .9), pm: [0, -1, 0], f: .4} }
   const mouth = add(P.hea, m3v(P.Rh, [0, .045, .135])), sg = sgOf(j), q = u < .34 ? lerp(-1, 1.1, doSeg(u, .05, .3)) : u < .52 ? 0 : sin(doSeg(u, .52, .92) * TAU * (kind == 'med' ? 3 : 2)) * .9, th = doBell(.33, .54, u);
   if (kind == 'tq' && u > .55) { const tw = T.tw = smooth(.55, .92, u) * TAU * 1.5; h[j] = {p: add(doRing(L, 0, .034), add(mul(L.z, sin(tw) * .036), mul(L.ax, cos(tw) * .045))), n: add(mul(L.x, .55), mul(L.z, .6 * sg)), r: .0065, f: .92} }
   else h[j] = {p: mix3(doRing(L, q, .014), madd(mouth, m3v(P.Rh, [0, 0, 1]), .05), th), ...(th > .4 ? {d: m3v(P.Rh, [-sg * .8, .3, -.4])} : {d: norm(add(mul(L.z, q < 0 ? -1 : 1), mul(L.x, -.3))), pm: norm(sub(L.c, doRing(L, q, .2)))}), f: .8};

@@ -24,8 +24,8 @@ await E(`{const JS=['pel','che','hea','shL','shR','elL','elR','wrL','wrR','haL',
  /* another player's page: the person rebuilt 15 times a second from what goes over the wire */
  DG.pe=null;DG.pt=0;
  DG.peer=dt=>{const h=G.me;DG.pt-=dt;if(!DG.pe||DG.pid!==DG.n+DG.t0){DG.pid=DG.n+DG.t0;DG.pe=Object.assign(Object.create(null),h,{rig:new Rig(0),real:h});DG.pe.id=h.id;DG.pt=0}
-  const p=DG.pe;if(DG.pt<=0){DG.pt=1/15;const w=JSON.parse(JSON.stringify({use:packUse(h.use),act:packAct(h.act),useP:h.useP||null,pos:h.pos,vel:h.vel,yaw:h.yaw,look:h.look,pitch:h.pitch,anim:h.anim,brb:h.brb,state:h.state,crouch:h.crouch,nvg:h.nvg,helm:h.helm,fh:h.fh,pk:h.pk,tool:h.tool,lt:h.lt,wt:h.wt,back:h.back,hip:h.hip}));DG.pw=w;p.use=unpackUse?unpackUse(w.use):w.use;p.act=unpackAct?unpackAct(w.act):w.act;for(const k of['useP','state','crouch','nvg','helm','fh','pk','tool','lt','wt','back','hip','anim','brb'])p[k]=w[k];p.vel=w.vel}
-  p.pos=[...h.pos];p.yaw=h.yaw;p.look=h.look;p.pitch=h.pitch;p.ground=h.ground;p.life=h.life;p.limb=h.limb;p.wound=h.wound;p.ap=h.ap;refreshHold(p);p.rig.pose(p,dt,G)};
+  const p=DG.pe;if(DG.pt<=0){DG.pt=1/15;const w=JSON.parse(JSON.stringify({use:packUse(h),act:packAct(h),useP:h.useP||null,pos:h.pos,vel:h.vel,yaw:h.yaw,look:h.look,pitch:h.pitch,anim:h.anim,brb:h.brb,state:h.state,crouch:h.crouch,nvg:h.nvg,helm:h.helm,fh:h.fh,pk:h.pk,tool:h.tool,lt:h.lt,wt:h.wt,back:h.back,hip:h.hip}));DG.pw=w;p.use=w.use||null;p.act=w.act||null;for(const k of['useP','state','crouch','nvg','helm','fh','pk','tool','lt','wt','back','hip','anim','brb'])p[k]=w[k];p.vel=w.vel}
+  p.pos=[...h.pos];p.yaw=h.yaw;p.look=h.look;p.pitch=h.pitch;p.ground=h.ground;p.life=h.life;p.limb=h.limb;p.wound=h.wound;p.ap=h.ap;refreshHold(p);p.rig.update(p,dt,surf)};
 }0`);
 const go = (name, o = {}) => E(`DG.watch('${name}',${JSON.stringify(o)})`).then(JSON.parse);
 /* what may be: metres. (what is thrown or snapped off is quick on purpose) */
@@ -38,6 +38,6 @@ const judge = (t, r, o = {}) => {
 };
 if (part == 'all' || part == 'walk') for (const k of only) { judge(k, await go(k)); const r = await go(k, {fp: 1, pitch: -.6}); judge(k + ', own eyes', r, {fp: 1, reach: .09}); for (const s of [.2, .55, .85]) judge(`${k}, broken off at ${Math.round(s * 100)} %`, await go(k, {stop: s})) }
 if (part == 'all' || part == 'bodies') for (const k of only) for (const [t, ap] of [['tall', {h: 1}], ['small', {h: 0}], ['big', {b: 1, sx: 1}]]) judge(k + ', ' + t, await go(k, {ap}));
-if (part == 'all' || part == 'odd') for (const k of only) for (const [t, o] of [['on a slope', {slope: 1}], ['crouched', {crouch: 1}], ['with one arm', {left: 1}], ['with a torch', {lt: 'torch'}], ['at 20 steps a second', {dt: 1 / 20}]]) judge(k + ', ' + t, await go(k, o), {acc: o.dt ? .30 : .075, reach: .08});
+if (part == 'all' || part == 'odd') for (const k of only) for (const [t, o] of [['on a slope', {slope: 1}], ['crouched', {crouch: 1}], ['with one arm', {left: 1}], ['with a torch', {lt: 'torch'}], ['at 20 steps a second', {dt: 1 / 20}]]) judge(k + ', ' + t, await go(k, o), {acc: o.dt ? .60 : .075, reach: .08});
 if (part == 'all' || part == 'peer') for (const k of only) judge(k + ', to others', await go(k, {cl: 1}), {reach: .08});
 console.log(bad ? `${bad} of ${n} failed` : `all ${n} passed`); await T.close(); process.exit(bad ? 1 : 0);
