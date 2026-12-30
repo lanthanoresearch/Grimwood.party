@@ -109,10 +109,14 @@ function echoU(S) {
   }
   return {uEcho: k, uEk: env.ex, uEN: n, uER: U, uEI: I, uEAN: na, uEA: A, uMe: me.pos, ...echoLife(me, dt)};
 }
+/* a composite of its own for whoever looks through it: the one everybody else has stays as small and quick as it was */
+const echoProg = k => k > .01 ? PR.cmE || (PR.cmE = prog(FSV, CMF, 'ECHO')) : PR.cm;
 /* the composite's part. uEk: the exposure the picture gets after it, so it looks the same on every night */
-function echoUni() { return 'uniform float uEcho,uEk;uniform int uEN,uEAN,uLN;uniform vec4 uER[16],uEI[16],uEA[6],uLf[12],uLg[12];uniform vec3 uMe;' }
+function echoUni() { return '\n#ifdef ECHO\nuniform float uEcho,uEk;uniform int uEN,uEAN,uLN;uniform vec4 uER[16],uEI[16],uEA[6],uLf[12],uLg[12];uniform vec3 uMe;\n#endif\n' }
 function echoGLSL() {
-  return `if(uEcho>0.){vec3 nn=normalize(cross(dFdx(P),dFdy(P)));if(dot(nn,r)>0.)nn=-nn;float lum=dot(c,vec3(.3,.5,.2))*uEk,near=sky?0.:exp(-dot(P-uMe,P-uMe)*.012);
+  return `
+#ifdef ECHO
+if(uEcho>0.){vec3 nn=normalize(cross(dFdx(P),dFdy(P)));if(dot(nn,r)>0.)nn=-nn;float lum=dot(c,vec3(.3,.5,.2))*uEk,near=sky?0.:exp(-dot(P-uMe,P-uMe)*.012);
   /* light: a shell a few steps deep, and what shines by itself as a smudge */
   vec3 b=vec3(.42,.47,.55)*(1.-exp(-lum*7.))*.34*near+vec3(.75,.8,.88)*max(lum-.8,0.)*.10+vec3(.004,.006,.009);
   /* the ground under it and what stands on it, felt more than seen, even on the blackest night */
@@ -133,7 +137,9 @@ function echoGLSL() {
    float rr=(h-s*(.9+3.3*g.y))/(s*(.30+.5*g.y)),oc=sky?1.:mix(.3,1.,smoothstep(1.3,.5,t-L));
    e+=mix(vec3(1.,.56,.50),vec3(.95,.27,.22),g.w)*(exp(-h*h/(s*s*.36))*1.15+exp(-h*h/(s*s*2.2))*.28+exp(-h/(s*2.1))*.16+exp(-rr*rr)*(1.-g.y)*(1.-g.y)*.32*g.z)*q.w*oc;}
   e/=1.+.8*max(0.,max(e.x,max(e.y,e.z))-.6);/* (many at once never wash the picture out) */
-  c=mix(c,(b+e)/max(uEk,1e-4),uEcho);}`;
+  c=mix(c,(b+e)/max(uEk,1e-4),uEcho);}
+#endif
+`;
 }
 /* the same sounds for its AI (53b-pale-sense) and as rings on the map of whoever plays it (53d-noise) */
 { const f = fxHook; fxHook = e => { f(e); if (G.ents && G.phase != 'menu') fenced('echo', () => { echoEv(e); paleEar(e); paleMap(e); paleTurn(e) }) } }

@@ -24,6 +24,10 @@ under a body, never this. `rigFor(e)` makes the right bones. It travels in the s
 noise off the screen glows at that edge; light counts for next to nothing. With it off it has the same night sight as the Beast. Its
 own noise costs it nothing (message 168: no more tearing of the picture). `ECHO_SND` says how far each sound's wave runs: a new
 sound people make needs one line there and, if an AI Pale One should hear it, one in `PALE_LOUD` (53b-pale-sense.js).
+A heart that stops slows and fades over 35 s (`lifeFade`): it never goes out at once, that would say that somebody died (message 303).
+Its shader is a composite of its own (`echoProg`, the define ECHO): people who are not the Pale One do not pay for it.
+**Its body** is made in the page (19s) in slices of about 12 ms, first coarse, then fine (`MS.pale` 1, 2), from the lobby on if it may
+come, else at the sunset. `paleTurn` (11e) turns its head and ears to what it hears. A monster's creeping travels as `c`.
 **Its AI** (53b, 50-ai) lives by the same: with its sight on it knows movement within 22 m and hearts within 15 m, never through a
 house wall, and nothing else by eye. Still and quiet people are safe from it a few metres off.
 **Its voice** (69p-pale-voice.js): the game asks for the usual names; `paleSnd` turns them into its own when the monster is a Pale One.
@@ -34,7 +38,7 @@ always cast as the Beast, and sees a Pale One of somebody else as a Beast. The p
 ('r': either, drawn for each game).
 **Where it is said**: the sunset, pause and results name the kinds only when a Pale One is about; a Beast alone stays "the monster".
 
-Tests: `node scripts/test-pale.mjs` (Node), `node scripts/test-pale-setup.mjs` (browser). Every monster test runs with it too: `MK=p node scripts/test-monster-....mjs`.
+Tests: `node scripts/test-pale.mjs` (Node), `node scripts/test-pale-net.mjs` (Node: four pages, late join, host change, an older page), `node scripts/test-pale-setup.mjs` (browser). Every monster test runs with it too: `MK=p node scripts/test-monster-....mjs`.
 Pictures: `node scripts/shots-pale.mjs only=own|out`. Its blows: `MK=p node scripts/shots-monster-combat.mjs gl=1 pow=0`. Frame time of both kinds: `node scripts/qa-pale-frames.mjs`.
 
 ## The owner's words it came from
