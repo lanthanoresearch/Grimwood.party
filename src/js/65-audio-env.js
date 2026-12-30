@@ -62,7 +62,7 @@ function auProbe(p) {
   /* trees within ~14 m (from five points, each counted once) */
   const st = ++auStamp; let n = 0;
   for (const [ox, oz] of [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]]) auTrees(p[0] + ox, p[2] + oz, q => { if (q._au !== st && hypot(q.x - p[0], q.z - p[2]) < 14) { q._au = st; n += TREES[q.sp] && TREES[q.sp].dead ? .7 : 1 } });
-  const [r] = regionAt(p[0], p[2]) || [{}]; AUE.region = r;
+  const [r = {}] = regionAt(p[0], p[2]) || []; AUE.region = r.t ? r : null;
   const open = RT[r.t] && RT[r.t].clr > 30 ? 1 : 0;
   AUE.dens = damp(AUE.dens, clamp(n / 22), 2, .25);
   /* the nearest cliff face you can see (from its low side) */

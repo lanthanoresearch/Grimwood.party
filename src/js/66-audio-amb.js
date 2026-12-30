@@ -23,7 +23,7 @@ function auBeds(ear) {
     if (hsh(i, j, 301) > .6) continue;
     const x = (i + hsh(i, j, 302)) * G_, z = (j + hsh(i, j, 303)) * G_, d = hypot(x - ear[0], z - ear[2]);
     if (d > 62 || rimDist(x, z) > -8 || waterAt(x, z) != null) continue;
-    const [r] = regionAt(x, z) || [{}], grass = max(RT[r.t] && RT[r.t].clr > 30 ? 1 : 0, maskAt(x, z, 3) * .8, .3);
+    const [r = {}] = regionAt(x, z) || [], grass = max(RT[r.t] && RT[r.t].clr > 30 ? 1 : 0, maskAt(x, z, 3) * .8, .3);
     L.push({ k: 'cr' + i + '_' + j, bank: 'L_crickets', i: (i + j) & 1, s: d / grass, p: [x, terrainH(x, z) + .15, z], v: .34 * grass });
   }
   L.sort((a, b) => a.s - b.s); L.length = min(L.length, auLow() ? 2 : 4);
