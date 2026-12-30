@@ -52,6 +52,7 @@ for (const t of [0, 1, 2, 3]) {
   }
 }
 console.log('  life by toughness (Weak, Normal, Tough, Ridiculous):', lives.join(', '));
-check(lives[1] >= 600 && lives[1] <= 820, 'Normal monster life is about 600-800 (with the small group bonus)');
+const lf = process.env.MK == 'p' ? .8 : 1;   // the Pale One has four fifths of the Beast's life (39b-monsters)
+check(lives[1] >= 600 * lf && lives[1] <= 820 * lf, `Normal monster life is about ${600 * lf}-${800 * lf} (with the small group bonus)`);
 check(lives[0] < lives[1] && lives[1] < lives[2] && lives[2] < lives[3], 'toughness setting changes life in order');
 console.log(fails ? `FAIL: ${fails}` : 'all ok'); process.exit(fails ? 1 : 0);

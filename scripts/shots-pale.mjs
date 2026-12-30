@@ -1,7 +1,7 @@
 // The Pale One in a real night (docs/work/monsters.md), read straight from the canvas.
 //   only=own   its own view: stand still with hearts near, people walking and running, a shot, its click, a noise behind
 //              it, its map with rings, first person, and the same view with its sight off
-//   only=out   it from outside: by day, in the dark, in heat vision, running, clawing, holding, up a tree, dead
+//   only=out   it from outside: by day, in the dark, in heat vision, running, up a tree, dead (its blows and holds: MK=p shots-monster-combat.mjs)
 // Usage: node scripts/build.mjs && node scripts/shots-pale.mjs [out=.shots-pale] [q=low|med|high] [w=900 h=506] [only=own|out] [mk=p|b]
 import {writeFileSync} from 'node:fs';
 import {boot} from './lib-gp.mjs';
@@ -42,12 +42,8 @@ if (own) {
   await g.E(`G.me.nvg=null;S.fp=0;window.DAY=1;__m.pow=0;__m.ai=null;__put(G.me,__O[0]+3,__O[1]+9,PI);0`);
   /* the run, by its own legs */
   await g.E(`window.__go=(n,I)=>{const m=__m;for(let i=0;i<n;i++){T0+=1/30;G.rin=G.rin||{};m.own='x';G.rin[m.id]={...IDLE,...I(m)};logic(1/30)}};__go(28,m=>({mz:1,fw:1,run:1,yaw:0,pitch:0}));0`); await cam(2.8, 1.3, 2.4, .55, 1); await snap('run');
-  await g.E(`__put(__m,__O[0],__O[1],0);__put(G.me,__O[0]+.1,__O[1]+2.3,PI);__go(9,m=>({fire:1,yaw:0,pitch:-.1,at:add(G.me.pos,[0,1.2,0])}));0`); await cam(3.1, 1.6, 1.2, .55, 1.3); await snap('claw');
-  await g.E(`__go(30,m=>({yaw:0}));0`);
-  for (const [n, kst, t] of [['bite', 'bite', .9], ['rip', 'rip', 1]]) { await g.E(`(()=>{const m=__m,h=G.me;__put(m,__O[0],__O[1],0);__put(h,__O[0],__O[1]+1.4,PI);h.life=100;for(const n of KNAMES||[])0;return 0})()`).catch(() => 0) }
-  await g.E(`(()=>{const m=__m,h=G.me;__put(m,__O[0],__O[1],0);__put(h,__O[0],__O[1]+1.3,PI);m.vic=h.id;setState(m,'hold');setState(h,'held');h.by=m.id;return 0})()`); await g.E(`__go(12,m=>({yaw:0}));0`); await cam(2.6, 1.7, 2.4, .5, 1.7); await snap('hold');
   await g.E(`(()=>{const m=__m;m.vic=null;__put(G.me,__O[0]+6,__O[1]+9,PI);let t=null,b=1e9;treesNear(__O[0],__O[1],x=>{const d=hypot(x.x-__O[0],x.z-__O[1]);if(d<b&&d>1){b=d;t=x}},40);if(t){__put(m,t.x+1.1*sin(.5),t.z+1.1*cos(.5),.5+PI);window.__t=t}return b})()`);
-  await g.E(`__go(14,m=>({use:1,yaw:.5+PI}));__go(40,m=>({fw:1,mz:-1,yaw:.5+PI,pitch:.6,use:0}));0`); console.log('state', await g.E(`__m.state+' '+(__m.pos[1]-terrainH(__m.pos[0],__m.pos[2])).toFixed(1)`)); await cam(3.2, .6, -2.4, .55, 1.2); await snap('tree');
+  await g.E(`__go(14,m=>({use:1,yaw:.5+PI}));__go(40,m=>({fw:1,mz:-1,yaw:.5+PI,pitch:.6,use:0}));0`); console.log('state', await g.E(`__m.state+' '+(__m.pos[1]-terrainH(__m.pos[0],__m.pos[2])).toFixed(1)`)); await cam(3.2, .6, -2.4, .55, 1.2); await snap('tree'); await g.E(`__go(24,m=>({yaw:.5+PI}));0`); await cam(-1.9, 1.2, -1.9, .55, 1.7); await snap('tree-still'); await cam(1.7, 2.4, .9, .6, 2); await snap('tree-hands');
   await g.E(`(()=>{const m=__m;__put(m,__O[0],__O[1],0);m.life=0;setState(m,'dead');m.deadDir=1;return 0})()`); await g.logic(100); await cam(2.2, 2.6, 2.6, .55, .4); await snap('dead', 2);
 }
 await g.close();
