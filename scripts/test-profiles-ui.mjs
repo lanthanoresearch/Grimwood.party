@@ -28,6 +28,7 @@ const port = 20000 + Math.floor(Math.random() * 20000), url = `http://127.0.0.1:
 const T0 = Date.now(), log = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's', ...a);
 let fails = 0;
 const ok = (c, what) => { if (c) log('ok  ', what); else { fails++; log('FAIL', what) } };
+const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every wait is that much longer
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: root, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-pui-'))}, stdio: ['ignore', 'pipe', 'pipe']});
 let srvLog = ''; srv.stdout.on('data', d => srvLog += d); srv.stderr.on('data', d => srvLog += d);
@@ -49,7 +50,7 @@ async function player(name, opt = DESK) {
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`S.tut=1`); await E(DRIVE);
-  const until = async (x, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await E(x)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,view:PROF.view,p:PROF.p&&{id:PROF.p.id,stub:PROF.p.stub,rel:relNow(PROF.p)},err:PROF.err,dir:PROF.dir&&PROF.dir.L.map(x=>x.name),fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.map(r=>r.name),rout:FR.rout.map(r=>r.name),lb:{host:LB.host,code:LB.code,in:LB.in,hold:LB.hold,n:LB.players.length},jn:$('jn').textContent})`)) } catch (e) {} return false };
+  const until = async (x, what, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(x)) return true } catch (e) {} await p.waitForTimeout(150) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,view:PROF.view,p:PROF.p&&{id:PROF.p.id,stub:PROF.p.stub,rel:relNow(PROF.p)},err:PROF.err,dir:PROF.dir&&PROF.dir.L.map(x=>x.name),fr:FR.fr.map(f=>f.name+':'+f.st),rin:FR.rin.map(r=>r.name),rout:FR.rout.map(r=>r.name),lb:{host:LB.host,code:LB.code,in:LB.in,hold:LB.hold,n:LB.players.length},jn:$('jn').textContent})`)) } catch (e) {} return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in automatically', 60000);
   return {p, E, until, name, close: () => ctx.close()};
 }
