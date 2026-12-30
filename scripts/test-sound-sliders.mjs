@@ -23,7 +23,7 @@ ok(['step', 'mstep', 'roar', 'scream', 'shot', 'thud', 'knock'].every(n => !way[
 /* the sound itself */
 const norm = `for(const k of['all','sfx','amb','mus'])MIX[k][3](1)`, go = (set, o) => S.run({...scene, set: norm + ';' + set, ...o});
 const g = await E(`JSON.stringify([AU.m.gain.value,...Object.values(AU.vg).map(n=>n.gain.value),...Object.values(AU.vw).map(n=>n.gain.value),AU.x.bed.gain.value,AU.x.mus.gain.value])`);
-const all = await go(''), again = await go(''); ok(Math.abs(all.game - again.game) < .02 && !all.err, `measured twice the same (${n2(all.game)} LUFS) ${all.err}`);
+const all = await go(''), again = await go(''); ok(Math.abs(all.game - again.game) < .02 && !all.err, `measured twice the same (${all.game.toFixed(3)}, ${again.game.toFixed(3)} LUFS) ${all.err}`);
 { const menu = await go('', {live: false, snd: []}); ok(menu.game < -70, `between rounds nothing loops in the menu (${n2(menu.game)} LUFS)`) }
 const only = {sfx: {quiet: 1, snd: scene.snd.filter(s => ['step', 'roar', 'shot'].includes(s[1]))}, amb: {dread: 0, snd: []}};
 for (const [k, o] of Object.entries(only)) {

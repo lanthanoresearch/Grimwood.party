@@ -71,7 +71,7 @@ const RIG = `(()=>{
     c.createMediaStreamSource=st=>{const b=c.createBuffer(1,st.x.length,SR);b.copyToChannel(st.x,0);const s=c.createBufferSource();s.buffer=b;s.start(c.currentTime,c.currentTime);return s};
     /* everything from the start */
     window.AudioContext=function(){return c};window.__seed&&window.__seed(o.seed||7);
-    Object.assign(AU,{ctx:null,rv:null,vs:[],m:null,ear:null,hushed:0,irBusy:0});if(typeof AUA!='undefined'){Object.assign(AUA,{gustT:8,beds:[],bedT:0,roof:0,rimK:0,tt:undefined});Object.assign(AUM,{ten:0,sT:0,seen:0,st:-1e9,wph:20,mb:0,bed:1.5,deep:14,air:26,note:18,pair:0});Object.assign(AUB,{next:0,hnext:0,ex:0,fear:0,hurt:0,dz:0,ring:0,deadT:0})}else Object.assign(AU,{L:{},hw:null,mb:0,st:0,wp:20,rf:0,tt:undefined});if(typeof WAU!='undefined')Object.assign(WAU,{ready:-1,bus:null,voices:[]});if(typeof RSK!='undefined')RSK.au=null;
+    Object.assign(AU,{ctx:null,rv:null,vs:[],m:null,ear:null,hushed:0,irBusy:0});if(typeof AUA!='undefined'){for(const k in AU_LAST)delete AU_LAST[k];AU.probeT=0;auOccI=0;Object.assign(AUE,{dens:.4,w:{open:1},rimD:1e9,cliffD:1e9,cliffP:null,rimP:null,inside:null,region:null});Object.assign(AUA,{hush:0,gustT:8,beds:[],bedT:0,roof:0,rimK:0,tt:undefined});Object.assign(AUM,{match:null,ten:0,sT:0,seen:0,st:-1e9,wph:20,mb:0,bed:1.5,deep:14,air:26,note:18,pair:0});Object.assign(AUB,{under:0,mb:0,next:0,hnext:0,ex:0,fear:0,hurt:0,dz:0,ring:0,deadT:0})}else Object.assign(AU,{L:{},hw:null,mb:0,st:0,wp:20,rf:0,tt:undefined});if(typeof WAU!='undefined')Object.assign(WAU,{ready:-1,bus:null,voices:[]});if(typeof RSK!='undefined')RSK.au=null;
     G.setup=null;G.phase='menu';G.me=null;G.ents=[];
     if(o.set)(0,window.__E)(o.set);
     audioInit();
