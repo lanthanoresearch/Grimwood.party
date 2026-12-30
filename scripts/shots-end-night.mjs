@@ -1,11 +1,11 @@
 // The end of the night, to be looked at: the map with its marks and the list, the flight down to a body as a strip of
 // frames, bodies from eight sides, the next one, back up to the map, and the history (docs/work/end-of-night.md).
-// Usage: node scripts/shots-end-night.mjs [size=1280x720] [ppl=9] [mon=1] [dead=N] [mdead=0] [seed=3] [over=3: walks off the edge of the world] [wx=1..4: the night's weather] [at=.5: when it ends] [do=map,fly,look,next,back,hist] [who=0,1,2] [quality=low] [js=code||code] [calm=0] [out=.shots-gp/end]
+// Usage: node scripts/shots-end-night.mjs [size=1280x720] [ppl=9] [mon=1] [mk=b|p|s|r|o: which monster] [dead=N] [mdead=0] [seed=3] [over=3: walks off the edge of the world] [wx=1..4: the night's weather] [at=.5: when it ends] [do=map,fly,look,next,back,hist] [who=0,1,2] [quality=low] [js=code||code] [calm=0] [out=.shots-gp/end]
 import {boot} from './lib-gp.mjs';
 import {END_SCENE} from './lib-end-night.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const [w, h] = arg('size', '1280x720').split('x').map(Number), ppl = +arg('ppl', 9), mon = +arg('mon', 1), dead = arg('dead', ''), DO = arg('do', 'map,fly,look').split(','), WHO = arg('who', '0,1,2').split(',').map(Number), touch = Math.min(w, h) < 500, tag = arg('tag', `${w}x${h}`);
-const g = await boot({out: arg('out', '.shots-gp/end'), role: 'h', w, h, day: false, quality: arg('quality', 'low'), seed: +arg('seed', 3), pre: `SET.max=${ppl};SET.mon=${mon};${arg('wx', '') ? `SET.opt={...SET.opt,wx:${arg('wx', '')}}` : ''}`});
+const g = await boot({out: arg('out', '.shots-gp/end'), role: 'h', w, h, day: false, quality: arg('quality', 'low'), seed: +arg('seed', 3), pre: `SET.max=${ppl};SET.mon=${mon};SET.mk='${arg('mk', 'b')}';${arg('wx', '') ? `SET.opt={...SET.opt,wx:${arg('wx', '')}}` : ''}`});
 const {E, p} = g, wait = ms => new Promise(r => setTimeout(r, ms));
 await E(END_SCENE); if (touch) await E(`TOUCH=true;DEV='touch';document.body.classList.add('touch');0`); if (arg('calm', '')) await E('S.calm=true;0');
 console.log(await E(`__end.make({${dead ? 'dead:' + dead + ',' : ''}mdead:${arg('mdead', 0)}${arg('over', '') ? ',over:' + arg('over', '') : ''}})`));

@@ -16,7 +16,7 @@ Its body and the way it is drawn: 19w to 19y, 11g and docs/work/skinwalker-body.
 **The change**: the sight button (POWERS.form, 55c; option `mnv`). 2.5 s each way, walking at half speed, no blows. Bones crack: heard to
 about 25 m (`skturn`), and marked for those who asked to see sounds. Not in a tree, in the air, in water, holding somebody or hurt within
 2 s: `skinNo` says why in two or three words. A blow while it becomes a person turns it back; one that staggers it as a person throws it
-out of the shape (`stagV` .28, or 60 of pain); on the way back it only holds it up. All the numbers: `SKW` in 53e-skin-form.js.
+out of the shape (`stagV` .28, or 60 of pain), and so does standing in a fire; on the way back it only holds it up. All the numbers: `SKW` in 53e-skin-form.js.
 
 **As a person**: it hits, throws, jumps, gets over fences, takes and swings a stick, rock, crowbar, pitchfork, axe, knife, machete,
 spear or bat. No guns, lights, roar, grab, bite, leap or climbing: those say "Not as a person." once. It does not tire. It cannot be
@@ -35,6 +35,9 @@ Its results (blows, kills) are the monster's own: `skinBlow`, causes `sk_none`, 
 two words from the host. An older page does not know the kind: who plays on one is cast as the Beast (`mk` says how many kinds a page
 knows), and it sees somebody else's Skinwalker as a Beast.
 
+**Its own view** (88s-skin-view.js): the camera goes over from the creature's place to a person's; in the change it stands 2 m farther back
+and lower, as the body bends double; through its own eyes the view is in front of its hanging head.
+
 ## What gives it away, and what does not
 Nothing from afar: no name over it (and no false one), no mark, no eye glow, no breath, no faster heart, no hush of the animals, no
 scream of its own accord, a person's footsteps and prints. To heat goggles and to the Beast's sight it is as faint as it is as itself.
@@ -46,9 +49,10 @@ right (`skhum`, heard to about 10 m).
 one. Light, cover and where they look count (senseSee), the difficulty too. Half in doubt they stop, raise the torch, call out, step
 back. When they know they scream, and it is the monster to them until they have not seen it for 25 s. After that they doubt more quickly
 and keep away from strangers for the rest of the night. Before any doubt they may call to it, wait for it, or walk over.
-**The Skinwalker**: takes the shape 22 to 80 m from somebody when nobody has it in sight (`skinUnseen`), walks up like somebody lost (runs only
-unseen), keeps 24 to 32 m behind a group for up to 45 s, drops the shape 6 to 12 m from whoever is alone, or when it can see that it is found
-out: a gun on it, somebody running from it, a blow. Farther off it gets behind something first. After it has been driven off it does it again.
+**The Skinwalker**: takes the shape 20 to 58 m from somebody when nobody has it in sight (`skinUnseen`), walks up like somebody lost (runs only
+unseen), keeps 24 to 32 m behind a group for up to 18 s, drops the shape 5 to 9 m from whoever is alone, or when it can see that it is found
+out: a gun on it, somebody running from it, a blow. Farther off it gets behind something first. After it has been driven off it does it again. Over four
+nights of 5 minutes with 7 people it killed 4, 1, 3 and 3 (the Beast 2 and 7 on the first two), as a person 35 to 50 % of the time.
 
 ## Sounds (69q-skin-voice.js)
 `skroar` hollow roar, `skgrowl`, `skrattle` breath, `skhurt`, `skstep` and `skdrag` steps, `skturn` the change, `skpain` struck as a person, `skhum`.
