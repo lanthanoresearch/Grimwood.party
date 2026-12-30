@@ -61,7 +61,7 @@ const auEnt = id => id == null ? null : G.ents.find(e => e.id === id);
 function auHeard(n, p, mine) {
   if (mine || !p) return [mine ? 1 + .7 * wxAt().calm : 1, 0];
   const er = earFor(n), d = dist(p, AU.ear || p) / er;
-  return [(er == 1 ? 1 : er * sqrt(er)) * (n == 'thunder' || n == 'thundc' ? 1 : lerp(1, wxEar(p), smooth(1.5, 16, d))), d];
+  return [(er == 1 ? 1 : er * sqrt(er)) * (n == 'thunder' ? 1 : lerp(1, wxEar(p), smooth(1.5, 16, d))), d];
 }
 /* small things a hand does share a few names in the game ('click', 'cloth', 'pick', 'load'): what is really being handled is
    seen here, by who stands there and what they are at. The place, the loudness and what the AI hears stay the event's own */
@@ -121,10 +121,10 @@ function auThroat(n, id) {
 }
 /* still making a sound for more than s seconds */
 const auTalks = (id, s = .1) => { const T = AU.thr.get(id); return !!T && !T.dying && T.end - AU.ctx.currentTime > s };
-/* what hit the creature: the nearest person's weapon decides the sound */
+/* what hit somebody: the weapon of the nearest person in the middle of a swing decides the sound (nobody swings: a fall, something thrown) */
 function auWeapon(p) {
   if (!p) return null; let b = null, bd = 4.5;
-  for (const e of G.ents) { if (e.mon || !e.tool) continue; const d = dist2(e.pos, p); if (d < bd) { bd = d; b = e.tool.k } }
+  for (const e of G.ents) { if (e.mon || !e.tool || !(e.anim && e.anim.n == 'stab')) continue; const d = dist2(e.pos, p); if (d < bd) { bd = d; b = e.tool.k } }
   return b == 'axe' ? 'chop' : b == 'bar' || b == 'stick' || b == 'bat' ? 'club' : b == 'rock' ? 'rock_hit' : null;
 }
 /* a footstep: what it lands on, how fast; clothes move with it. v: how loud in all, v0: how hard they step */
@@ -189,5 +189,5 @@ function audioTick(dt, S_) {
   else { AU.hushed = 0; auAmbience(dt, ear, S_.mons, S_); auMusic(dt, ear, fwd, S_) }
   auBody(dt, G.me, S_.dread, S.fp); auMonsterSelf(dt, G.me);
   if (S_.live) auCreature(dt, ear, S_.mons);
-  auEmitEnd(); auMovers(dt); auFollows(dt);
+  auEmitEnd(); auMovers(dt); auFollows(dt); if (AU.tick % 64 == 0) auSweep();
 }

@@ -25,6 +25,10 @@ const SCENES = {
   guns: {dur: 9, wx: {w: .3}, step: `if(t>1&&!st.a){st.a=1;sfx('shot',me.pos,1,{mine:1})}if(t>3.5&&!st.b){st.b=1;sfx('shot',me.pos,1,{sg:1,mine:1})}if(t>6&&!st.c){st.c=1;sfx('shot',at(110),1,{})}`},
   /* at the rapids, and somebody goes in: splash, wading, swimming, under and up again */
   water: {dur: 14, wx: {w: .3}, water: 1, step: `if(typeof AUE=='undefined'||AUE.w.open>=0)[[3,'splash',.6],[4,'wade',.5],[4.7,'wade',.6],[6,'splash',1.6],[7.5,'swim',.6],[8.6,'swim',.6],[10,'plunge',1],[11,'bubbles',.7],[12.2,'gasp',.8]].forEach(([a,k,s],i)=>{if(t>a&&(st.i||0)<=i){st.i=i+1;WATER_EV.push({t:k,x:me.pos[0]+2,y:me.pos[1],z:me.pos[2]-3,s})}})`},
+  /* it stands still in the dark, twelve metres off, and does nothing: the uneasy music alone tells you */
+  stalk: {dur: 24, wx: {w: .15}, step: `m.pos=at(12);m.vel=[0,0,0];if(t>8){m.pos=at(max(7,12-(t-8)*.6));m.vel=[0,0,.6]}`},
+  /* a strike close by in a storm, one far off */
+  storm: {dur: 16, wx: {w: .9, r: .9, wet: 1}, step: `if(!st.a){st.a=1;WXN.bolts=[{t:G.t+1,d:500,a:1,k:1},{t:G.t+3,d:2600,a:2,k:.6}]}`},
   everything: {dur: 9, wx: {w: .9, r: .8, wet: 1}, step: `m.pos=at(3);if((st.q=(st.q||0)+dt)>.12){st.q=0;const L=['roar','scream','shot','snap','growl','hurt','mstep','land','thunder'];sfx(L[(st.j=(st.j||0)+1)%L.length],at(2+st.j%5),1,{id:st.j,sg:1})}`},
 };
 /* in the page: everything a scene needs, on an engine of its own */
@@ -106,7 +110,7 @@ for (const [w, dir] of dirs) {
     if (w != 'this') continue;
     if (r.bad) fails.push(n + ': broken samples'); if (r.pk > .98) fails.push(n + ': peak ' + r.pk.toFixed(3)); if (r.flat) fails.push(`${n}: ${r.flat} samples cut off flat`); if (r.bent > (n == 'everything' ? .02 : .002)) fails.push(`${n}: ${(r.bent * 100).toFixed(2)}% of it is bent at the ceiling`); if (r.lufs < -62) fails.push(n + ': silent');
     /* about 2 dB above what it is: the same night, the same spot and the same dice each time, so it only moves when the sounds do */
-    const top = {menu: -22, still: -24, windy: -17, rain: -18, calm: -36, walk: -24, run: -21.5, chase: -12, attack: -8.5, guns: -15, water: -20}[n] ?? 0; if (!opt.part && r.lufs > top) fails.push(`${n}: too loud, ${f1(r.lufs)} LUFS`);
+    const top = {menu: -22, still: -24, windy: -17, rain: -18, calm: -36, stalk: -21, storm: -12.5, walk: -24, run: -21.5, chase: -12, attack: -8.5, guns: -15, water: -20}[n] ?? 0; if (!opt.part && r.lufs > top) fails.push(`${n}: too loud, ${f1(r.lufs)} LUFS`);
   }
   if (g.errs.length && w == 'this') fails.push(...g.errs); await g.close();
 }

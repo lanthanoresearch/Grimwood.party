@@ -103,11 +103,12 @@ const auRoomOf = n => !auLow() ? n : n == 'barn' || n == 'cabin' ? 'cabin' : 'op
 function auIR(name, done) {
   const c = AU.ctx, a = AU.b['ir_' + name]; if (!a || !a[0]) return false;
   const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, len = min(a[0].duration, auCfg().irMax);
+  let told = 0; const end = b => { if (told) return; told = 1; done(b) };   // (a device that cannot do it: that place has no echo, the others still get theirs)
   try {
     const o = new O(2, max(1, floor(len * c.sampleRate)), c.sampleRate), s = o.createBufferSource(), g = o.createGain();
     s.buffer = a[0]; g.gain.setValueAtTime(1, len * .8); g.gain.linearRampToValueAtTime(0, len); s.connect(g); g.connect(o.destination); s.start();
-    o.oncomplete = e => done(e.renderedBuffer); const p = o.startRendering(); p && p.catch && p.catch(() => { });
-  } catch (e) { done(null) }
+    o.oncomplete = e => end(e.renderedBuffer); const p = o.startRendering(); p && p.catch && p.catch(() => end(null));
+  } catch (e) { setTimeout(end, 0, null) }
   return true;
 }
 /* w: {place: weight}. The strongest one or two are heard; the others are unplugged, so they cost nothing */
@@ -159,7 +160,8 @@ function auPlay(clip, o) {
   const cfg = auCfg(), ear = AU.ear || [0, 0, 0], d = o.pos ? dist(o.pos, ear) : 0, ref = o.ref || 2, roll = o.roll ?? 1, est = vol * auFall(d, ref, roll);
   if (!o.loop && est < .002) return null;
   /* full: the quietest, least important one makes room, if this one matters more */
-  if (AU.vs.length >= cfg.voices) {
+  let live = 0; for (const v of AU.vs) if (!v.dying) live++;       // (one that is being cut off already has given its place)
+  if (live >= cfg.voices) {
     let w = null, ws = 1e9; for (const v of AU.vs) { if (v.o.loop || v.dying) continue; const s = (v.o.pri ?? 2) + v.est * 4; if (s < ws) { ws = s; w = v } }
     if (!w || ws > (o.pri ?? 2) + est * 4) return null;
     auStop(w, .03);
@@ -194,7 +196,9 @@ function auPlay(clip, o) {
 /* a finished sound gives everything back at once, its HRTF filters too (about 100 KB each; the browser's garbage collector
    does not see them, and with ten sounds a second they used to pile up) */
 function auFree(v) { const i = AU.vs.indexOf(v); if (i >= 0) AU.vs.splice(i, 1); if (v.hr) try { v.pn.panningModel = 'equalpower' } catch (e) { } for (const k of ['s', 'g', 'lp', 'pn', 'sp', 'sg']) if (v[k]) try { v[k].disconnect() } catch (e) { } }
-function auStop(v, f = .05) { if (!v || v.dying) return; v.dying = 1; const t = AU.ctx.currentTime; v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, f / 3); try { v.s.stop(t + f * 2) } catch (e) { } }
+function auStop(v, f = .05) { if (!v || v.dying) return; v.dying = 1; const t = AU.ctx.currentTime; v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, f / 3); v.end = min(v.end, t + f * 2); try { v.s.stop(t + f * 2) } catch (e) { } }
+/* a browser that forgets to say that a sound has ended must not use up the places of the others */
+function auSweep() { const t = AU.ctx.currentTime - 1; for (const v of [...AU.vs]) if (v.end < t) auFree(v) }
 /* the same care for sounds other files make themselves (38c): they are ended when they pile up, and give their filters back.
    When the audio thread cannot keep up its clock falls behind, sounds end later and later, and each one still playing
    slows it further: then the oldest gives way */
@@ -234,11 +238,13 @@ function auEmit(key, bank, pos, vol, o = {}) {
   /* the recording has come while the lab's loop plays: it fades out, the recording in */
   if (e && AU.rec[bank] && !e.rec && !e.swap && AU.tick - e.t0 > 60) { e.swap = 1; AU.em.delete(key); AU.em.set(key + '~' + AU.tick, e); e = null }
   if (!e) {
-    if (vol < .002 || !a || !a.length) return null;
+    if (!(vol >= .002) || !a || !a.length) return null;
     const v = auPlay(o.i != null ? a[o.i % a.length] : a[floor(random() * a.length)], { bus: 'bed', send: .3, pri: 3, ...o, pos, vol: 1, loop: 1, off: random() * .9 });
     if (!v) return null; v.k = v.vol; v.g.gain.value = 0;
     e = { v, key, rec: AU.rec[bank] ? 1 : 0, t0: AU.tick }; AU.em.set(key, e);
   }
+  /* silent for now (no rain, no gust): it ends by itself after a few seconds, a phone has few places to give */
+  if (!(vol >= .002)) return e;
   e.seen = AU.tick; e.want = vol;
   if (pos && e.v.pn && dist(pos, e.v.pos) > .05) auMove(e.v, pos);
   if (!pos && o.lp && e.v.lp && abs(o.lp - (e.lp || 0)) > 20) { e.lp = o.lp; e.v.lp.frequency.setTargetAtTime(o.lp, AU.ctx.currentTime, .3) }

@@ -59,17 +59,17 @@ https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds (both CC0).
 | Recording | By | Page | Used for |
 |---|---|---|---|
 | Female Scream 1 | Nocturnal_Vanguard | https://opengameart.org/content/female-scream-1 | a woman hurt, screaming |
-| Female Exasperated Yell | Nocturnal_Vanguard | https://opengameart.org/content/female-exasperated-yell | a woman hurt, screaming |
+| answer me! | Nocturnal_Vanguard | https://opengameart.org/content/answer-me-0 | a woman calling |
+| Come on, let's run! | Nocturnal_Vanguard | https://opengameart.org/content/come-on-lets-run | a woman calling |
 | Female Hurt Grunts & Groans | Nocturnal_Vanguard | https://opengameart.org/content/female-hurt-grunts-groans | a woman hurt, screaming |
 | Please help somebody! | Nocturnal_Vanguard | https://opengameart.org/content/please-help-somebody | a woman calling |
-| Female Distressed No no no | Nocturnal_Vanguard | https://opengameart.org/content/female-distressed-no-no-no | a woman hurt, screaming |
+| Female Distressed No no no | Nocturnal_Vanguard | https://opengameart.org/content/female-distressed-no-no-no | a woman calling |
 | h-Hello? | Nocturnal_Vanguard | https://opengameart.org/content/h-hello | the voice it borrows |
 | Did you hear that? | Nocturnal_Vanguard | https://opengameart.org/content/did-you-hear-that | the voice it borrows |
 | Fleshy Bone Break/Snap SFX | Zane Little Music | https://opengameart.org/content/fleshy-bone-breaksnap-sfx | bones, tearing |
 | Ripping Into Meat | Eldritch Grim | https://opengameart.org/content/ripping-into-meat | tearing |
 | Storm Arwen 2022 | Tsorthan Grove | https://opengameart.org/content/storm-arwen-2022 | wind, leaves, gusts |
 | Voice Clip Pack - Male Adventurer RPG | wolfwoot | https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg | a man hurt, screaming |
-| Female high-pitched scream SFX | WuxiaScrub | https://opengameart.org/content/female-high-pitched-scream-sfx | a scream |
 | CC0 Deep Monster Roar | trazzz123 | https://opengameart.org/content/cc0-deep-monster-roar | the creature |
 | T-rex Calls | CaveboyTup | https://opengameart.org/content/t-rex-calls | the creature |
 | Tree Creaking | AntumDeluge | https://opengameart.org/content/tree-creaking | creaking trunks |
@@ -100,11 +100,11 @@ https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds (both CC0).
 | Oh you scared me! | Nocturnal_Vanguard | https://opengameart.org/content/oh-you-scared-me | a gasp |
 | Sound Effects Pack (breathing, gasps, a scream, footsteps) | Owlish | https://github.com/EternityForest/Free-SFX | breath, fear, a woman's scream, footsteps |
 | Novice Cello (Nov 2021) | bb | https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds | the music |
-| Park ambiences | Thimras | https://opengameart.org/content/park-ambiences | insects at night |
+| Park ambiences | Thimras | https://opengameart.org/content/park-ambiences | streams |
 | 40 CC0 water / splash / slime SFX | rubberduck | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | splashes |
 | Sea and river wave sounds | RandomMind | https://opengameart.org/content/sea-and-river-wave-sounds | the lake |
 | Skippy Fish Water Sound Collection | jcpmcdonald | https://opengameart.org/content/skippy-fish-water-sound-collection | swimming, going under |
-| Hurt / Death sound effect for character | Badre-Eddine | https://opengameart.org/content/hurt-death-sound-effect-for-character | a woman hurt |
+| Hurt / Death sound effect for character | Badre-Eddine | https://opengameart.org/content/hurt-death-sound-effect-for-character | a man hurt, screaming |
 | 41 snow shoe steps | qubodup | https://opengameart.org/content/41-snow-shoe-steps | snow underfoot, snow falling from trees |
 | 42 Snow and Gravel Footsteps | qubodup | https://opengameart.org/content/42-snow-and-gravel-footsteps | snow and ice underfoot |
 | Walking on snow sound | IgnasD | https://opengameart.org/content/walking-on-snow-sound | snow underfoot |

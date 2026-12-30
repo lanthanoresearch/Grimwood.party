@@ -5,7 +5,7 @@ set -e; here=$(cd "$(dirname "$0")" && pwd); mkdir -p "$1"; cd "$1"
 get() { # name, repository, folders
   n=$1; r=$2; shift 2; [ -d "$n" ] || git clone -q --depth 1 --filter=blob:none --no-checkout "https://github.com/$r" "$n"; git -C "$n" checkout -q HEAD -- "$@"; }
 O=zuujis-cc0/opengameart-sound-effect
-get oga8 $O-8 female-scream-1 female-exasperated-yell female-hurt-grunts-groans please-help-somebody female-distressed-no-no-no answer-me-0 come-on-lets-run h-hello did-you-hear-that fleshy-bone-breaksnap-sfx ripping-into-meat storm-arwen-2022 park-ambiences
+get oga8 $O-8 female-scream-1 female-hurt-grunts-groans please-help-somebody female-distressed-no-no-no answer-me-0 come-on-lets-run h-hello did-you-hear-that fleshy-bone-breaksnap-sfx ripping-into-meat storm-arwen-2022 park-ambiences
 get oga9 $O-9 voice-clip-pack-male-adventurer-rpg cc0-deep-monster-roar t-rex-calls tree-creaking fireplace-sound-loop water-splash-and-sand-footsteps rain-long-thunder
 get oga10 $O-10 female-rpg-voice-starter-pack hurt-death-sound-effect-for-character monster-snarls big-scary-troll-sounds tiny-vicious-creature 25-cc0-mud-sfx 40-cc0-water-splash-slime-sfx sea-and-river-wave-sounds steps-in-wood-floor crow-caw catching-fire ambient-bird-sounds
 get oga11 $O-11 male-gruntyelling-sounds grunts-male-death-and-pain oh-my-help-me-posh-english-high-pitched different-steps-on-wood-stone-leaves-gravel-and-mud fantozzis-footsteps-grasssand-stone cricket-sounds rain-loopable skippy-fish-water-sound-collection walking-on-snow-sound

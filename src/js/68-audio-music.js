@@ -6,10 +6,11 @@
    more than you could already see and feel. Until its recordings are there, or without them, the lab's low drone plays. */
 const AUM = { ten: 0, sT: 0, seen: 0, st: -1e9, wph: 20, mb: 0, match: null, bed: 1.5, deep: 14, air: 26, note: 18, pair: 0 };
 
-/* can you see it right now? (in front of you, near enough to make out, nothing solid between) */
+/* can you see it right now? (in front of you, near enough to make out even at night, nothing solid between: the music must
+   not point at something in the dark that you have not noticed) */
 function auSees(ear, fwd, m) {
   const h = add(m.pos, [0, 1.6, 0]), v = sub(h, ear), d = len(v);
-  return d < 34 && dot(v, fwd) / d > .6 && !rayTree(ear, h, .1);
+  return d < 20 && dot(v, fwd) / d > .6 && !rayTree(ear, h, .1);
 }
 function auMusic(dt, ear, fwd, S_) {
   const now = S_.time, hunt = G.me && !G.me.mon && alive(G.me) && S_.mons;

@@ -34,6 +34,8 @@ Rules that hold everywhere:
 - Nothing goes round the mixer. `AU.ctx`, `AU.m`, `AU.x`, `AU.vg`, `auVols()`, `auDuck()` are what others use.
 - Between rounds, in the menus, no loop and no music plays.
 - A phone (`auLow()`): at most 24 sounds at once, 4 of them in full 3D, long recordings kept at 16 kHz.
+  A loop that is silent for three seconds (no rain, no gust, no fire) ends and gives its place back.
+- The music tells nothing you could not notice yourself: the first-sight sting only when it stands in front of you within 20 m, nothing between.
 
 ## Making the recordings
 
@@ -45,6 +47,7 @@ must stay under 6 MB (a test looks).
 
 - `node scripts/test-sounds.mjs`: every sound, made and recorded, comes out of the game, close by and 20 m away.
 - `node scripts/test-audio.mjs [--with <folder of another build>] [scenes]`: whole scenes through the game's own mixer: loudness, clipping, hiss.
+- `node scripts/soak-browser.mjs`: whole nights with the sound on; it prints how much sounds, lasts and is held.
 - `node scripts/test-audio-live.mjs`: in a running browser: sliders, memory, number of sounds, cost of a frame, leaving the app.
 - `node scripts/test-sound-sliders.mjs`, `node scripts/test-sound-cache.mjs`: the sliders; what the service worker keeps.
 
@@ -61,6 +64,8 @@ much of the time the wave touches the ceiling: before, loud moments went over it
 | walking | -24.9 → -25.7 | 0.29 → 0.34 | 0 → 0 | 3.9 → 0.8 | 0.75 → 0.03 |
 | running | -23.4 → -23.8 | 0.37 → 0.37 | 0 → 0 | 8.0 → 2.5 | 1.4 → 0.02 |
 | the river | -19.9 → -21.9 | 0.59 → 0.53 | 0 → 0 | 0.9 → 0.6 | 0.16 → 0.04 |
+| it stands 12 m off, then comes closer (music and breath alone) | -22.4 → -22.9 | 0.51 → 0.39 | 0 → 0 | 0.19 → 0.11 | 0.05 → 0.00 |
+| a storm, a strike 500 m off | -11.0 → -14.5 | 1.93 → 0.85 | 1.8 → 0 | 1.1 → 1.8 | 0.21 → 0.08 |
 | a chase and a roar | -10.6 → -15.4 | 2.06 → 0.90 | 1.3 → 0.01 | 3.3 → 0.3 | 0.59 → 0.01 |
 | an attack | -7.8 → -10.2 | 2.30 → 0.89 | 1.8 → 0.02 | 2.2 → 1.9 | 0.18 → 0.04 |
 | guns | -14.0 → -15.4 | 2.08 → 0.91 | 1.2 → 0.05 | 3.1 → 0.9 | 0.58 → 0.03 |
