@@ -22,18 +22,18 @@ function skinBody() {
   /* ---- the trunk ---- */
   P([0, 1.05, -.03], [0, 1.18, -.08], .165, .16, 0, 0, .08, {s: [1.2, 1, .85]});
   P([0, 1.16, -.10], [0, 1.44, -.12], .118, .19, 1, 0, .1, {s: [1.25, 1, .72]});                       // a belly with nothing in it
-  P([0, 1.52, -.08], [0, 1.88, -.12], .31, .35, 2, 0, .12, {s: [1.16, 1, .95]});                      // the great barrel of the chest
+  P([0, 1.52, -.08], [0, 1.88, -.12], .32, .37, 2, 0, .12, {s: [1.2, 1, .95]});                      // the great barrel of the chest
   M([.10, 1.29, -.17], [.25, 1.16, -.05], .035, .028, 0, 0, .05, {tg: 2}); M([.25, 1.16, -.05], [.22, 1.06, .09], .028, .022, 0, 0, .05, {tg: 2});  // the pelvis stands out of the hide
   /* the hump: over the right shoulder more than the left */
-  P([-.06, 1.78, -.32], [-.07, 2.04, -.28], .23, .27, 2, 0, .12, {hair: .9});
-  P([-.22, 1.94, -.26], [-.36, 2.12, -.13], .22, .22, 2, 0, .1, {hair: .85});
+  P([-.05, 1.76, -.34], [-.09, 2.07, -.36], .25, .31, 2, 0, .12, {hair: .9});
+  P([-.24, 1.94, -.28], [-.40, 2.16, -.15], .24, .25, 2, 0, .1, {hair: .85});
   P([.16, 1.84, -.24], [.32, 1.98, -.12], .19, .17, 2, 0, .1, {hair: .7});
   M([.20, 1.70, -.12], [.34, 1.50, -.10], .17, .10, 2, 0, .09);                                      // what is left of the back's wide muscle
   M([.12, 1.86, .16], [.40, 1.93, .06], .11, .11, 2, 0, .06);                                         // the breast, hanging from the collar bones
   M([.06, 1.96, .13], [.44, 2.03, .05], .034, .028, 2, 0, .03, {tg: 2});
   /* ---- the open side ---- */
   P([.0, 1.55, -.02], [.0, 1.82, -.05], .23, .24, 2, MON_GUM, .05, {sub: 1, tg: 3, s: [1.1, 1, 1]});
-  P([.36, 1.52, .08], [.36, 1.74, .10], .15, .14, 2, MON_GUM, .035, {sub: 1, tg: 3, s: [1.3, 1, 1]});
+  P([.36, 1.50, .09], [.35, 1.66, .13], .145, .125, 2, MON_GUM, .035, {sub: 1, tg: 3, s: [1.3, 1, 1]});
   P([.20, 1.42, .20], [.16, 1.58, .26], .10, .13, 2, MON_GUM, .035, {sub: 1, tg: 3});
   P([-.40, 1.50, .02], [-.40, 1.60, .05], .07, .065, 2, MON_GUM, .02, {sub: 1, tg: 3, s: [1.5, 1, 1]});
   /* the ribs: across the hole they are bare, some of them broken off; elsewhere they stand up under the hide */
@@ -61,8 +61,8 @@ function skinBody() {
   M([.10, 1.98, .15], [.085, 2.20, .30], .036, .026, 3, 0, .03, {tg: 1}); M([.05, 1.93, .19], [.04, 2.17, .32], .022, .02, 3, 0, .03, {tg: 1});
   M([.13, 2.10, .02], [.09, 2.28, .23], .035, .026, SKB.n2, 0, .03, {tg: 1});
   /* ---- the arms: like tree trunks, sinew and bone under hide ---- */
-  M([.50, 1.98, .0], [.55, 1.86, -.02], .185, .175, 5, 0, .08, {hair: .45});
-  M([.54, 1.86, -.02], [.685, 1.42, -.08], .150, .108, 5, 0, .06);
+  M([.50, 1.99, -.02], [.56, 1.84, -.03], .215, .20, 5, 0, .08, {hair: .45});
+  M([.55, 1.86, -.02], [.685, 1.42, -.08], .172, .118, 5, 0, .06);
   M([.58, 1.76, .06], [.665, 1.46, .0], .085, .060, 5, 0, .05);
   M([.60, 1.80, -.12], [.70, 1.40, -.17], .085, .058, 5, 0, .05, {hair: .5});
   M([.66, 1.90, -.02], [.72, 1.50, -.03], .034, .022, 5, 0, .03, {tg: 1});
@@ -182,7 +182,7 @@ const SKIN_ON = b => b < 18 || CHNB >= BN ? b : b == SKB.n2 || b == SKB.dew ? 3 
 async function skinMake() {
   sculptT = performance.now(); for (const k in SKN) SKN[k] = null;
   skinPrograms(1);
-  const on = q => ({...q, bone: SKIN_ON(q.bone)}), body = skinBody().map(on), head = skinHeadParts().map(on), K = q => q.mat == 11 || q.mat == MON_EYE;
+  const on = q => ({...q, bone: SKIN_ON(q.bone), fur: q.hair || 0}), body = skinBody().map(on), head = skinHeadParts().map(on), K = q => q.mat == 11 || q.mat == MON_EYE;
   const bS = body.filter(q => !K(q)), hS = head.filter(q => !K(q));
   const B = await monMesh(bS, Q.res * 1.6, .1, false, skinLump), Hd = await monMesh(hS, Q === QUAL.high ? .0105 : .013, .1, false, skinLumpHead);
   const res = Q === QUAL.low ? .0085 : Q === QUAL.med ? .0062 : .005, groups = new Map();
