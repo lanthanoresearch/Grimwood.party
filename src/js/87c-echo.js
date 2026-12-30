@@ -23,7 +23,7 @@ const ECHO_SND = {
   roar: [60, .9, 4], growl: [16, .5, 4], pclick: [30, .8, 4], sense: [30, .8, 4], latch: [12, .5, 4], leap: [14, .55, 4], mswing: [10, .45, 4], mdown: [26, .7, 4], mimic: [30, .7, 4]
 };
 /* footsteps: a crouched creep barely ripples, a walk a little, a run lights the woods round them */
-const echoStep = v => v < .25 ? [3.2, .32, 0] : v < .7 ? [10, .6, 0] : [24, .9, 0];
+const echoStep = v => v < .25 ? [3.2, .4, 0] : v < .7 ? [10, .8, 0] : [24, 1.25, 0];
 /* (called for a sound of the wild too: 53d noiseMade) */
 function echoAdd(p, R, I, k, f) {
   if (!p || !(R > 0) || !echoOn()) return;
@@ -112,7 +112,7 @@ function echoGLSL() {
    /* the front, a finer second one close behind it, and a thin wake: what it has passed goes dark again */
    float x2=(d-q.w+k.y*2.6)/(k.y*.7),ring=exp(-x*x)+.28*exp(-x2*x2)+.07*exp(-max(-x,0.)*.9)*step(d,q.w);
    /* whoever made it glows, a column where they stand, while it is fresh */
-   if(k.w<1.5||k.w>3.5){vec3 u=w-vec3(0,clamp(w.y,-.2,k.w>3.5?2.6:1.5),0);ring+=.8*exp(-dot(u,u)*2.2)*smoothstep(.5,.05,q.w/max(k.z,1.));}
+   if(k.w<1.5||k.w>3.5){vec3 u=w-vec3(0,clamp(w.y,-.2,k.w>3.5?2.6:1.5),0);ring+=1.1*exp(-dot(u,u)*2.2)*smoothstep(1.,.1,q.w/max(k.z,1.));}
    float sh=.3+.7*max(dot(nn,-w/max(d,.01)),0.),fl=.45+.62*texture(uNo,P.xz*.35+q.xz).r;
    vec3 col=k.w<.5?vec3(.72,.88,1.):k.w<1.5?vec3(1.,.82,.6):k.w<2.5?vec3(.30,.42,.66):k.w<3.5?vec3(.45,.85,.85):vec3(.95,.50,.42);
    e+=col*ring*sh*fl*k.x*1.5;}

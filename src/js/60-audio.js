@@ -145,7 +145,7 @@ function soundLab(){
  job('L_drone',()=>{const d=18,o=buf(d);const F=[32.7,33.4,49.2,65.1,66.3,98.7,139.2];F.forEach((f,v)=>{let ph=rnd(),lp=0,l2=0;const r=rr(.05,.13),p0=rnd()*6;for(let k=0;k<o.length;k++){const t=k/SR;ph+=f*(1+.002*Math.sin(t*r*TAU*3+p0))/SR;ph-=ph|0;const s=(ph*2-1)+(rnd()*2-1)*.5;lp+=(s-lp)*.028;l2+=(lp-l2)*.05;o[k]+=l2*(.6+.4*Math.sin(t*r*TAU+p0))/(1+v*.25)}});return loopx(norm(o,.8),3)});
  job('ir',i=>{const d=2.4,o=buf(d);for(let j=0;j<900;j++){const t=.008+Math.pow(rnd(),1.5)*2.2,s=t*SR|0,g=Math.exp(-t*2.6)*rr(.2,1)*(rnd()<.5?-1:1),f=Math.max(.04,.75*Math.exp(-t*1.6)),n=rr(.001,.008)*SR|0;let l=0;for(let k=0;k<n&&s+k<o.length;k++){l+=((rnd()*2-1)-l)*f;o[s+k]+=l*g}}return norm(o,.5)},2);
  return{J,out,put,SR,buf,noise,biq,envl,norm,fade,mix,drive,crack,modes,layer,vox,rr,rnd,job}}
-/* the lab with everybody's voices in it (60p-pale-voice) */
+/* the lab with everybody's voices in it (69p-pale-voice) */
 const labFull=()=>{const L=soundLab();labPale(L);return L};
 /* run it off the main thread where possible */
 const AU={ctx:null,raw:{},b:{}};

@@ -10,8 +10,8 @@ function labPale(L) {
   /* its scream: up from a rasp into two notes that beat against each other, cracking, then the air running out */
   job('pshriek', i => {
     const d = 2.9, b = [305, 345, 275][i];
-    const x = vox({dur: d, len: 32, wide: 1.05, f0: [[0, b * .7], [.18, b * 1.9], [.6, b * 2.45], [1.4, b * 2.15], [2.2, b * 1.5], [d, b * .8]], shape: [[0, 'e'], [.2, 'i'], [.9, 'A'], [1.8, 'e'], [d, 'i']], amp: [[0, 0], [.1, .8], [.5, 1], [2, .8], [d, 0]], tense: 1, breath: [[0, .4], [1, .3], [d, 1]], rough: [[0, .4], [.8, .7], [d, .9]], jit: .06, wob: .25, am: rr(38, 46), amd: .55});
-    const y = vox({dur: d, len: 47, wide: 1.2, f0: [[0, b * .5], [.5, b * 1.13], [1.6, b * .97], [d, b * .4]], shape: [[0, 'a'], [.6, 'A'], [d, 'a']], amp: [[0, 0], [.4, .6], [1.8, .5], [d, 0]], tense: .95, breath: .8, rough: .95, jit: .1});
+    const x = vox({dur: d, len: 32, wide: 1.05, f0: [[0, b * .7], [.18, b * 1.9], [.6, b * 2.45], [1.4, b * 2.15], [2.2, b * 1.5], [d, b * .8]], shape: [[0, 'e'], [.2, 'i'], [.9, 'A'], [1.8, 'e'], [d, 'i']], amp: [[0, 0], [.1, .8], [.5, 1], [2, .8], [d, 0]], tense: 1, breath: [[0, .3], [.5, .1], [1.8, .2], [d, .9]], rough: [[0, .3], [.5, .12], [1.7, .4], [d, .8]], jit: .018, wob: .12, am: rr(38, 46), amd: .4});
+    const y = vox({dur: d, len: 47, wide: 1.2, f0: [[0, b * .5], [.5, b * 1.13], [1.6, b * .97], [d, b * .4]], shape: [[0, 'a'], [.6, 'A'], [d, 'a']], amp: [[0, 0], [.4, .6], [1.8, .5], [d, 0]], tense: .95, breath: .35, rough: .5, jit: .03});
     /* the breath drawn in before it, and what rattles in the chest after */
     const w = vox({dur: .5, len: 36, f0: [[0, 90], [.5, 130]], shape: [[0, 'i'], [.5, 'e']], amp: [[0, 0], [.4, 1], [.5, 0]], voice: .04, breath: 1.7, rough: .5});
     const o = layer([[w, 0, .22], [x, .34, 1], [y, .40, .55]], d + .5); for (let k = 0; k < 16; k++) tick(o, 2.5 + k * .045 + rnd() * .02, .10 * (1 - k / 17));
@@ -31,7 +31,7 @@ function labPale(L) {
     return fade(norm(biq(biq(layer([[a, 0, .5], [wh, 0, .22], [b, 1.35, 1]], d), 'hp', 260, .7), 'lp', 4200, .6), .8), .02, .2);
   }, 3);
   /* hurt: a yelp that breaks */
-  job('pyelp', i => { const d = 1.25, b = rr(390, 460), x = vox({dur: d, len: 34, f0: [[0, b], [.09, b * 2.3], [.45, b * 1.75], [d, b * .7]], shape: [[0, 'e'], [.1, 'A'], [.55, 'i'], [d, 'e']], amp: [[0, 0], [.025, 1], [.55, .7], [d, 0]], tense: 1, breath: .6, rough: .8, jit: .07, wob: .25}); return fade(norm(biq(drive(x, 1.6), 'hp', 200, .7), .95), .004, .25) }, 3);
+  job('pyelp', i => { const d = 1.25, b = rr(390, 460), x = vox({dur: d, len: 34, f0: [[0, b], [.09, b * 2.3], [.45, b * 1.75], [d, b * .7]], shape: [[0, 'e'], [.1, 'A'], [.55, 'i'], [d, 'e']], amp: [[0, 0], [.025, 1], [.55, .7], [d, 0]], tense: 1, breath: [[0, .2], [.5, .3], [d, .9]], rough: [[0, .2], [.5, .5], [d, .8]], jit: .02, wob: .15}); return fade(norm(biq(drive(x, 1.6), 'hp', 200, .7), .95), .004, .25) }, 3);
   /* the clicks it listens to: three to five, each a little echo of the wood in it */
   job('ptongue', i => { const o = buf(.8); let t = .005; for (let j = 0; j < 3 + i; j++) { const g = rr(.7, 1); tick(o, t, g); for (let k = 1; k < 5; k++) tick(o, t + .021 * k + rnd() * .012, g * .10 / k); t += rr(.075, .12) } return fade(norm(o, .85), .001, .05) }, 3);
   /* a blow: long arms through the air and a hiss between its teeth */
@@ -50,4 +50,4 @@ function paleSnd(n, p, v, id) {
   const e = id != null ? G.ents.find(x => x.id === id) : p && G.ents.find(x => x.mon && dist2(x.pos, p) < 1);
   return !isPale(e) ? n : n == 'mstep' ? v > .4 ? 'pstep' : 'pcreep' : PALE_VOICE[n];
 }
-{ const f = sfx; sfx = (n, p, v = 1, o = {}) => { const m = paleSnd(n, p, v, o.id); return f(m, p, m == 'pcreep' ? max(.5, v * 3) : v, o) } }
+{ const f = sfx; sfx = (n, p, v = 1, o = {}) => { const m = paleSnd(n, p, v, o.id); if (n == 'mstep' && m != n && SEA.n && o.s == 'snow') f('step', p, .7 * v + .15, {...o, mine: 0}); return f(m, p, m == 'pcreep' ? max(.5, v * 3) : v, o) } }
