@@ -53,7 +53,8 @@ const chpOpen = (tab, id, open) => {
   $('chPX').onclick = () => chpClose(); $('chPK').onclick = () => chpBack();
   /* over the main menu, Friends or the results it is a pop-up: a tap beside it puts it away. In a lobby and on the pause
      screen the rest stays in use */
-  addEventListener('pointerdown', e => { if (P.hidden || !P.classList.contains('over') || DLG.on || P.contains(e.target) || e.target.closest('#nc,#osk,#toast')) return; e.preventDefault(); e.stopImmediatePropagation(); chpClose.at = performance.now(); chpClose() }, true);
+  addEventListener('pointerdown', e => { if (P.hidden || !P.classList.contains('over') || DLG.on || P.contains(e.target) || e.target.closest('#nc,#osk,#toast')) return; e.preventDefault(); e.stopImmediatePropagation(); chpClose.at = performance.now();
+    const i = P.querySelector('input.chin'); if (i && i.value.trim()) i.blur(); else chpClose() }, true);   // (words not sent yet are kept: the tap only puts the keyboard away)
   addEventListener('click', e => { if (chpClose.at && performance.now() - chpClose.at < 500 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); chpClose.at = 0 } }, true);   // (that tap presses nothing under it)
   /* a phone's keyboard, or the controller's: the panel keeps to what is left of the screen, the newest line in sight */
   const fit = () => { if (P.hidden) return; const [a, b] = seenY(), k = innerHeight - b, s = a + '|' + k; if (P.dataset.fit == s) return; P.dataset.fit = s;

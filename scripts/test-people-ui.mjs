@@ -74,6 +74,10 @@ try {
     /* message: over this page, and back to it */
     await E(`$('frL').querySelector('[data-k^=c]').click();0`); await sleep(250); ok(await E(`!$('chP').hidden&&CHP.thread=='${id('Marabelle Quin')}'&&!$('fr').hidden&&$('chPT').hidden&&$('chPW').querySelector('b').textContent=='Marabelle Quin'`), 'Message: the conversation, with who it is in its header'); await P.shot(sz + '-chat');
     await E(`$('chPK').click();0`); ok(await E(`$('chP').hidden&&!$('fr').hidden`), 'Back: Friends again');
+    if (sz != 'up') {
+      await E(`$('frL').querySelector('[data-k^=c]').click();0`); await sleep(400); await E(`$('chP').querySelector('input.chin').value='Hello';0`); await P.p.mouse.click(20, h - 20); await sleep(100); ok(await E(`!$('chP').hidden&&$('chP').querySelector('input.chin').value=='Hello'&&!$('fr').hidden`), 'a tap beside the chat keeps words that are not sent');
+      await E(`$('chP').querySelector('input.chin').value='';0`); await sleep(500); await P.p.mouse.click(20, h - 20); await sleep(100); ok(await E(`$('chP').hidden&&!$('fr').hidden&&!DLG.on&&PROF.view=='friends'`), 'with none it puts the chat away, and presses nothing under it');
+    }
     /* ---- somebody's profile ---- */
     await E(`$('frL').querySelector('[data-pid=${id('Callum')}]').click();0`); await until(`PROF.p&&!PROF.p.stub&&PROF.p.name=='Callum'`, 'Callum'); await lit(P, '', 'somebody else\'s profile'); await P.shot(sz + '-profile');
     ok(await E(CUT('#frV3 b,#frV3 button,#frV3 .pfl')) == '[]', 'nothing cut off there: ' + await E(CUT('#frV3 b,#frV3 button,#frV3 .pfl')));
