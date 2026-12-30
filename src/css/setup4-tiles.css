@@ -125,7 +125,6 @@
 #sLeg{gap:5px}#sLeg>button{padding:5px 3px;font-size:13px;min-height:48px}#sLeg .tn{padding-inline:0}#sLeg>button::after{width:14px;height:14px;background-size:10px}
 /* the part of Advanced options somebody came for (openAdv) */
 #advO>.here{animation:mownIn 1.4s var(--ease)}
-#gName{width:100%;min-width:0}
 /* alone, who plays the monster is what you play as: Hunted, Monster, Either (each with its own picture) */
 .solo .fr,#lobby:not(.solo) .al{display:none}
 .solo #sWho [data-v=ai]{order:-2}.solo #sWho [data-v=me]{order:-1}

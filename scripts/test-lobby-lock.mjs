@@ -23,16 +23,27 @@ const pre = await J(`return {inlobby:$('lobby').classList.contains('inlobby'), d
 ok(!pre.inlobby && pre.dis && pre.stage && !pre.set, 'before the lobby is opened the host can still set everything up', pre);
 const preEarly = await J(`return {code:LB.code,room:Net.room,loadHidden:$('loadRow').hidden}`);
 ok(!!preEarly.code && preEarly.room==preEarly.code && preEarly.loadHidden, 'the game gets its code as soon as the settings open, so it can be joined, while loadout choice waits for the lobby', preEarly);
-/* the name and joining mid-game are chosen here and nowhere else: they were hidden for everyone but the tests once */
-const nameJoin = await J(`const f0=SET.fill;SET.fill=false;SET.mode='night';lobbyUI();const vis=i=>!$(i).hidden&&!$(i).closest('[hidden]:not(#adv)');const r={name:vis('gnRow'),late:vis('tLate')};SET.mode='classic';lobbyUI();r.on=$('tLate').getAttribute('aria-pressed');$('tLate').click();r.off=$('tLate').getAttribute('aria-pressed');$('tLate').click();$('gName').value='Night owls';$('gName').dispatchEvent(new Event('input'));r.set=SET.name;$('gName').value='';$('gName').dispatchEvent(new Event('input'));SET.fill=f0;lobbyUI();return r`);
-ok(nameJoin.name && nameJoin.late && nameJoin.on == 'true' && nameJoin.off == 'false' && nameJoin.set == 'Night owls', 'while setting up, the game can be named and joining mid-game turned on and off', nameJoin);
+/* joining mid-game is chosen here (it was hidden for everyone but the tests once); the name and public or code only are not: Create a game asks them */
+const late = await J(`const f0=SET.fill;SET.fill=false;SET.mode='classic';lobbyUI();const t=$('tLate'),r={late:!t.hidden,on:t.getAttribute('aria-pressed')};t.click();r.off=t.getAttribute('aria-pressed');t.click();SET.fill=f0;lobbyUI();return r`);
+ok(late.late && late.on == 'true' && late.off == 'false', 'while setting up, joining mid-game can be turned on and off', late);
+const once = await J(`const w=$('lobby').textContent+$('adv').textContent;return {name:/name of the game/i.test(w),inputs:[...document.querySelectorAll('#hostOnly input,#adv input')].filter(i=>i.type=='text').length,kind:$('lKind').textContent}`);
+ok(!once.name && !once.inputs && /Public|Code only/.test(once.kind), 'the name and who can join are shown, and cannot be changed in the settings', once);
+{
+  await E(`{const L=LB.code;hostGame(0,true,'Night owls');LB.stage=1;lobbyUI()}0`);
+  const n = await J(`return {name:SET.name,open:SET.open,kind:$('lKind').textContent,cfg:[lobCfg().name,lobCfg().open],code:!!LB.code}`);
+  ok(n.name == 'Night owls' && n.open === true && n.cfg[0] == 'Night owls' && n.cfg[1] === true && n.kind.startsWith('Night owls') && n.code, 'a game keeps the name and the choice it was made with, and can be joined at once', n);
+  await E(`presetSave('Mine');SET.name='Night owls';presetLoad({n:'Old one',s:{name:'Hack',open:false,mode:'night'}});0`);
+  const q = await J(`return {name:SET.name,open:SET.open,mode:SET.mode,kept:'name' in presets()[0].s}`);
+  ok(q.name == 'Night owls' && q.open === true && q.mode == 'night' && !q.kept, 'a saved setup changes neither, an old one with a name in it included', q);
+  await E(`SET.mode='classic';lobbyUI();0`);
+}
 await E(`$('bStage').click();0`); await p.waitForTimeout(150);
-const post = await J(`const ho=$('hostOnly'), bs=[...document.querySelectorAll('#hostOnly section button,#psec button,#advO section button')];return {inlobby:$('lobby').classList.contains('inlobby'), hid:getComputedStyle(ho).display=='none', sum:getComputedStyle($('lobbySum')).display=='none', set:!$('bLobbySet').hidden, dis:bs.every(b=>b.disabled), n:bs.length, name:$('gName').disabled, pre:$('bPre').hidden, pbox:getComputedStyle($('pbox')).display!='none', map:SET.opt.map, open:$('lobby').classList.contains('showset'), bAdv:$('bAdv').checkVisibility()?'shown':'none', bPre:$('bPre').checkVisibility()?'shown':'none'}`);
+const post = await J(`const ho=$('hostOnly'), bs=[...document.querySelectorAll('#hostOnly section button,#psec button,#advO section button')];return {inlobby:$('lobby').classList.contains('inlobby'), hid:getComputedStyle(ho).display=='none', sum:getComputedStyle($('lobbySum')).display=='none', set:!$('bLobbySet').hidden, dis:bs.every(b=>b.disabled), n:bs.length, pre:$('bPre').hidden, pbox:getComputedStyle($('pbox')).display!='none', map:SET.opt.map, open:$('lobby').classList.contains('showset'), bAdv:$('bAdv').checkVisibility()?'shown':'none', bPre:$('bPre').checkVisibility()?'shown':'none'}`);
 ok(post.inlobby && post.hid && post.sum && post.set && post.pbox, 'once the lobby is open the people are in front, the editable setup is put away and settings move to the sidebar button', post);
 const lr0 = await J(`return {hidden:$('loadRow').hidden, n:lobLoadList().length, l:myLoadouts().length, inlobby:$('lobby').classList.contains('inlobby'), parent:$('loadRow').parentElement.className}`);
 ok(!lr0.hidden || lr0.n == 0, 'the loadout picker is shown in the lobby', lr0);
-ok(post.dis && post.n > 20 && post.name && post.pre, 'every setting is locked, including the game name and saved setups (' + post.n + ' controls)', post);
-await E(`$('sMap').querySelector('[data-v="4"]').click();$('sMode').querySelector('[data-v=hunt]').click();$('tFill').click();$('gName').value='Hack';$('gName').dispatchEvent(new Event('input'));0`);
+ok(post.dis && post.n > 20 && post.pre, 'every setting is locked, saved setups too (' + post.n + ' controls)', post);
+await E(`$('sMap').querySelector('[data-v="4"]').click();$('sMode').querySelector('[data-v=hunt]').click();$('tFill').click();0`);
 const after = await J(`return {map:SET.opt.map, mode:SET.mode, fill:SET.fill, name:SET.name}`);
 ok(after.map == post.map && after.mode != 'hunt' && after.fill === true && after.name != 'Hack', 'taps on the locked settings change nothing', after);
 await E(`$('bLobbySet').click();0`); await p.waitForTimeout(80);

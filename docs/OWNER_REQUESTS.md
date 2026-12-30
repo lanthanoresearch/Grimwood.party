@@ -895,6 +895,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > you shouldn't be able to name your game or change those settings for public or private in setup or whatever. That is a complete thing when you first create your game. It should ask you, what do you want it named, and do you want this to be public or private, and then you can create your game, and from then that game settings are set until you leave the game and set up a new one. But then once you create the game, people can join it and stuff, even when you're setting up settings and things. And then once you create lobby, that kind of lets you see who everybody is and everything like that. So that is correct.
 
+**347.**
+
+> just kind of streamline how everything looks and goes and stuff. I like the feel and the way it is right now, but I want it polished and nice and modern and stuff. And I want the layout to be really good. Like, I want a huge ring of different people. And the more people join, people pose and stuff like that. Like, it should be cool and fun to play, a great party game for friends and stuff like that.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

@@ -50,8 +50,10 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 
 #pGo .gobox{padding-bottom:10dvh}
 
-/* ---------- making a game: public or code only ---------- */
+/* ---------- making a game: its name, and public or code only ---------- */
 .dlg.create{width:min(500px,100%)}
+.cgw{display:grid;gap:14px}.cgn{display:grid;gap:6px}.cgn>span{font-size:var(--fs-s);color:var(--dim)}.cgn input{box-sizing:border-box;width:100%;min-width:0;min-height:44px}
+@media (max-height:500px){.cgw{gap:9px}.cgn{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}.cgn input{min-height:40px}}
 
 /* ---------- the header of the setup, its Advanced options and the lobby: the way out, the title (a small line under it), its actions at the right ---------- */
 .lhead{box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:var(--pg-head);padding:8px 0;margin:0 0 14px;border-bottom:1px solid var(--pg-line)}

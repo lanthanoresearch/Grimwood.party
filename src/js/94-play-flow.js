@@ -125,15 +125,18 @@ $('cJoin').onclick = () => playView('join');
 $('cOpen').onclick = () => playView('open');
 $('bToOpen').onclick = () => { joinStop(); playView('open') };
 $('bOCreate').onclick = askCreate;
-/* making a game starts with one choice, which belongs to that game and is made only here: a public game (listed
-   under Open games, anyone can join) or a code-only game. The two choices have the pictures the settings used to
-   show; the big Create game button waits for the pick. The choice is kept with the game, and the settings never
-   show or change it: a different choice needs another game. */
-function createGame(open) { hostGame(0, open) }
+/* making a game asks two things, which belong to that game and are asked only here (owner message 346): what it is called,
+   and a public game (listed under Open games, anyone can join) or a code-only one. The settings after it never show or
+   change them: something else needs another game. From here on people can join, while it is being set up too. */
+function createGame(open, name) { hostGame(0, open, name) }
 function askCreate() {
   const online = Net.kind == 'online';
   const box = el('div', 'tl sym vispick'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Who can join');
+  const nm = el('input'), nf = el('label', 'cgn'); nm.type = 'text'; nm.id = 'cgName'; nm.maxLength = TITLE_MAX; nm.placeholder = nightOf(myName()); nm.value = typedName(); nm.autocomplete = 'off'; nm.spellcheck = false; nm.enterKeyHint = 'done';
+  nf.append(el('span', null, 'Name of the game'), nm);
   let pick = null, go = null;
+  const make = () => pick == null ? false : createGame(pick == 1, nm.value);
+  nm.onkeydown = e => { if (e.key != 'Enter' || e.isComposing) return; e.preventDefault(); if (pick == null) (box.querySelector('button:not(:disabled)')).focus(); else go.click() };
   const choose = v => {
     pick = v;
     for (const b of box.querySelectorAll('button[data-v]')) b.setAttribute('aria-pressed', b.dataset.v == v ? 'true' : 'false');
@@ -147,12 +150,13 @@ function askCreate() {
     b.onclick = () => { if (!b.disabled) choose(v) };
     box.append(b);
   }
+  const wrap = el('div', 'cgw'); wrap.append(nf, box);
   dlgOpen({
     title: 'Create a game',
-    text: online ? 'Public or code only? This cannot be changed later.'
+    text: online ? 'Its name, and public or code only: both stay as they are until you leave this game.'
       : 'The game server cannot be reached right now, so only a code-only game can be made.',
-    body: box,
-    buttons: [['Cancel', 'txt'], ['Create game', 'big', () => pick == null ? false : createGame(pick == 1)]],
+    body: wrap,
+    buttons: [['Cancel', 'txt'], ['Create game', 'big', make]],
     cls: 'ask create',
     focus: DEV == 'touch' ? undefined : box.querySelector('button:not(:disabled)')
   });
@@ -305,13 +309,14 @@ const ago = ms => ms < 60e3 ? 'just now' : ms < 3600e3 ? floor(ms / 60e3) + ' mi
 $('bRef').onclick = () => { LB.list = null; openList(null); listAsk() };
 
 /* ---------- a game being set up ---------- */
-function hostGame(alone, openChoice) {
+function hostGame(alone, openChoice, name) {
   audioInit(); joinStop(); pubOff();
   /* the choice from askCreate belongs to this new game (after pubOff, which puts back the player's own setup) */
-  if (!alone && typeof openChoice == 'boolean') { SET.open = openChoice; saveSet() }
+  if (!alone && typeof openChoice == 'boolean') { SET.open = openChoice; SET.name = limitText(name || '', TITLE_MAX); saveSet() }
   if (LB.cd) { clearTimeout(LB.cd.t); LB.cd = null } cdHide();
   LB.host = true; LB.solo = !!alone; LB.locked = 0; LB.joining = null; LB.gone = 0; LB.in = 1; LB.key = rid(16); LB.code = ''; LB.loadId = ''; Net.room = null;
-  /* setting a game up is private: it gets its code and is shown to others only when the host presses Create lobby.
+  /* the game is there at once: it has its code, a public one is listed, and people can join while it is being set up. Open
+     lobby then shows the host who is here.
      (tests with __T skip the extra tap, so their setup-and-start scripts stay as they were) */
   LB.stage = !alone && !window.__T;
   LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), fc: ME.fc || undefined}];
@@ -391,11 +396,11 @@ function lobbyUI() {
   $('lobby').classList.toggle('inlobby', inlobby); $('lobby').classList.toggle('staging', stg); if (!inlobby) lobPop('');
   $('bLobbySet').hidden = !inlobby; $('lobStage').hidden = !inlobby;
   const boss = LB.players[0] && !LB.host ? cleanName(LB.players[0].name) : '';
-  $('lKind').textContent = stg ? (LB.locked ? 'Your lobby stays open' : '') : al ? 'Alone with AI' : LB.host ? 'You are the host' : boss ? 'Hosted by ' + boss : '';
+  $('lKind').textContent = stg ? [gameName(), SET.open ? 'Public' : 'Code only', LB.players.length > 1 ? LB.players.length + ' here' : LB.locked ? 'Lobby still open' : ''].filter(Boolean).join(' \u00b7 ') : al ? 'Alone with AI' : LB.host ? 'You are the host' : boss ? 'Hosted by ' + boss : '';
   $('soloH').textContent = stg ? (LB.locked ? 'Change settings' : 'Set up your game') : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
   /* Leave only where it means leaving other people; from the open lobby the host goes back to its settings */
   $('bLeave').querySelector('span').textContent = al || LB.host && (!stg || !LB.locked && !othersHere()) ? 'Back' : 'Leave';
-  $('codeRow').hidden = al || stg && !LB.code; $('gnRow').hidden = al || !LB.host; $('pbox').hidden = al || stg;
+  $('codeRow').hidden = al || stg && !LB.code; $('pbox').hidden = al || stg;
   $('tFill').hidden = $('tLate').hidden = al; $('tSpec').hidden = al || !monNum();
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
@@ -413,7 +418,6 @@ function lobbyUI() {
   $('codeRow').classList.toggle('open', opn); $('code').hidden = $('bCopy').hidden = opn;
   $('codeL').textContent = opn ? 'Anyone can join' : 'Friends join with this code';
   $('bShareG').querySelector('span').textContent = opn ? 'Share link' : 'Share';
-  if (document.activeElement != $('gName')) { $('gName').value = SET.name; $('gName').placeholder = nightOf(myName()) }
   const max = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
   for (const [i, v] of [['sMap', o.map ?? 1], ['sMax', max], ['sMon', nm], ['sWho', who], ['sLen', setLen(c)], ['sLast', setLast(c)], ['sGoals', setGoals(c)], ['sFlares', setFlares(c)], ['sHard', o.hard ?? 1], ['sTough', o.tough ?? 1], ['sLeg', o.leg ?? 1], ['sComp', o.comp ?? 1], ['sDark', o.dark ?? 1], ['sSea', seaOf(o)], ['sWx', seaWx(seaOf(o), o.wx | 0)], ['sRole', SET.role]]) pressed(i, v);
   { const a = amtUp({...o}), v = amtAll(a); for (const [k] of AMTS) pressed('s_' + k, a[k]); pressed('sAll', v) } mixUI(o);
@@ -434,7 +438,6 @@ function lobbyUI() {
   op.querySelectorAll('.ichip').forEach(b => b.setAttribute('aria-pressed', (o.items || {})[b.dataset.k] !== false));
   const ho = $('hostOnly'); ho.classList.toggle('ro', locked); $('advO').classList.toggle('ro', locked);
   document.querySelectorAll('#hostOnly section button:not(.osh),#psec button:not(.osh),#advO section button').forEach(b => b.disabled = locked);
-  $('gName').disabled = locked;
   $('bAdvR').hidden = !LB.host || locked; $('roHint').hidden = !inlobby; $('roHint2').hidden = !locked; $('bAdvR').disabled = locked || sameOpts(SET, SET_DEF);
   $('bPre').hidden = $('bPre').disabled = locked;
   $('roHint').textContent = $('roHint2').textContent = $('roHintAdv').textContent = LB.host ? 'Locked while the lobby is open. Everyone stays in while you change them.' : 'Only the host can change these.';
@@ -545,8 +548,6 @@ function pushLobby() {
    nothing, so the server hands the game to someone whose night runs (server.js HOST_SILENT) */
 const hostRuns = () => G.phase != 'play' || !!G.winner || performance.now() - (NSY.sentAt || 0) < 5000;
 setInterval(() => { if (LB.host && !LB.solo && LB.code && hostRuns()) pushLobby() }, 3000);
-$('gName').oninput = () => { const i = $('gName'); if (setLocked()) { i.value = SET.name; return } if (Array.from(i.value).length > TITLE_MAX) i.value = Array.from(i.value).slice(0, TITLE_MAX).join(''); SET.name = limitText(i.value, TITLE_MAX); saveSet(); $('soloH').textContent = gameName(); clearTimeout(svL.t); svL.t = setTimeout(pushLobby, 500) };
-$('gName').onblur = () => { $('gName').value = SET.name };
 $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; SET.role = v; saveSet(); const p = LB.players.find(p => p.id == Net.id); if (p) p.role = v; LB.host ? pushLobby() : Net.send('role', {role: v}); lobbyUI() };
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sLast', 'last'], ['sGoals', 'goals'], ['sFlares', 'flares'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked() && !(k == 'mon' && v == '0' && modeOf(SET).one)) { SET[k] = +v; if (k == 'mon' && SET.mon) SET.pick = SET.pick.slice(-SET.mon); svL() } };
@@ -702,7 +703,7 @@ function lobLoUI() {
 }
 function lobLoOpen() { if (lobLoadList().length) { lobLoUI(); lobPop('lobLo') } }
 $('bLobLoX').onclick = () => lobPop('');
-/* the private setup becomes a lobby: only now does the game get its code and show up for others */
+/* from setting up to the lobby: who is here, and Start */
 function createLobbyNow() {
   if (!LB.host || LB.solo || !LB.stage) return;
   const had = !!LB.code;   // (back from editing settings: the lobby, its code and its people stay as they are)

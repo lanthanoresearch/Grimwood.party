@@ -324,7 +324,7 @@ try {
     await H.E(`lobbyLeave()`); await O.until('LB.host', O.name + ' hosts it next');
     await H.E(`openPlay();$('cCreate').click();$('dlgB').querySelector('.vispick [data-v="0"]').click();$('dlgR').querySelector('.big').click()`); await H.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, H.name + ' makes a game');
     const code2 = await H.E('LB.code');
-    ok(await H.E(`$('soloH').textContent=="${H.name}'s night"&&!SET.open&&SET.opt.map==1&&$('gName').value==''`), `${H.name}'s own game: ${H.name}'s night, not listed, their own map`);
+    ok(await H.E(`$('soloH').textContent=="${H.name}'s night"&&!SET.open&&SET.opt.map==1&&SET.name==''`), `${H.name}'s own game: ${H.name}'s night, not listed, their own map`);
     await shot(H, '11-own-next-game');
     await A.until(`NC.list.some(n=>n.id=='pl${code2}')`, 'Ada hears about the new game');
     const card = await A.E(`NC.list.find(n=>n.id=='pl${code2}').o.title`), cards = (await seen(A, t)).filter(s => s.k == 'card');
