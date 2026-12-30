@@ -184,7 +184,7 @@ uniform vec4 uHeat;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.22+zf*.012)discard;
  float head=clamp(vE.y,0.,1.),h=(.5+.08*head)*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP))));
- o=vec4(vec3(h*mix(uHeat.y,uHeat.x,head)*uHeat.w),1.);}`;
+ o=vec4(vec3(h*mix(uHeat.y,uHeat.x,head)*uHeat.w),1.);if(uHeat.w<0.)o=vec4(-uHeat.w,-uHeat.w*abs(dot(normalize(vN),normalize(uCam-vP))),0.,1.);}`;
 
 /* the fur program that goes with a people's program (lit, depth, mask, heat), made with it */
 const FURP = new Map();

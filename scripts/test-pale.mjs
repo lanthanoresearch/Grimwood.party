@@ -30,20 +30,46 @@ if (P('body')) {
    window.__put=(e,x,z,yaw)=>{setState(e,'ok');e.pos=[x,terrainH(x,z),z];e.vel=[0,0,0];e.yaw=e.look=yaw;e.anim=null;e.ground=true;return e};
    for(const o of G.ents)__put(o,__O[0]+300+o.id*4,__O[1],0);
    window.__drive=(e,n,I)=>{for(let i=0;i<n;i++){T0+=1/30;G.rin={};for(const o of G.ents){o.own=o===G.me?Net.id:'x'+o.id;G.rin[o.id]={...IDLE,yaw:o.look||0}}G.rin[e.id]={...IDLE,yaw:0,pitch:0,...I(i,e)};logic(1/30)}};return 0})()`);
+  const pow = on => E(`__p.pow=${on};__p.eye=${on};0`); pow(0);
   const run = k => E(`(()=>{const m=__${k};__put(m,__O[0],__O[1],0);__drive(m,45,()=>({mz:1,fw:1,run:1}));const v=hypot(m.vel[0],m.vel[2]);__put(m,__O[0]+300+m.id*4,__O[1],0);return v})()`), vb = run('b'), vp = run('p');
-  ok(vp / vb > 1.05 && vp / vb < 1.16, `a little faster: ${vp.toFixed(1)} to ${vb.toFixed(1)} m/s`);
-  const leap = k => E(`(()=>{const m=__${k};__put(m,__O[0],__O[1],0);__drive(m,20,i=>({jumpHeld:1,jump:i==0?1:0,pitch:.3}));__drive(m,1,()=>({jumpHeld:0,pitch:.3}));let mx=0;for(let i=0;i<60;i++){__drive(m,1,()=>({pitch:.3}));mx=max(mx,hypot(m.pos[0]-__O[0],m.pos[2]-__O[1]));if(m.ground&&i>8)break}__put(m,__O[0]+300+m.id*4,__O[1],0);return mx})()`), lb = leap('b'), lp = leap('p');
-  ok(lp > lb * 1.05, `leaps further: ${lp.toFixed(1)} to ${lb.toFixed(1)} m`);
-  ok(E(`mtOf(__p).hit<1&&mtOf(__p).stag>1&&mtOf(__p).climb>1&&mtOf(__b).run===1&&mtOf(__b).life===1`), 'lighter blows, staggers more, climbs quicker; the Beast is as it was');
+  ok(Math.abs(vp / vb - 1.035) < .012, `with its sight off it runs as the Beast does, a touch quicker: ${vp.toFixed(2)} to ${vb.toFixed(2)} m/s`);
+  pow(1); const vo = run('p'); pow(0); ok(Math.abs(vo / vb - 1.14) < .012, `with its sight on it is faster: ${vo.toFixed(2)}`);
+  const walk = k => E(`(()=>{const m=__${k};__put(m,__O[0],__O[1],0);__drive(m,45,()=>({mz:1,fw:1}));const v=hypot(m.vel[0],m.vel[2]);__put(m,__O[0]+300+m.id*4,__O[1],0);return v})()`), wb = walk('b'), wp = walk('p'); pow(1); const wo = walk('p'); pow(0);
+  ok(Math.abs(wp / wb - 1.035) < .02 && Math.abs(wo / wb - 1.14) < .02, `walking alike: ${wb.toFixed(2)}, ${wp.toFixed(2)}, ${wo.toFixed(2)}`);
+  /* it never lurches: turned on at a run, the speed comes up over some frames */
+  const L = J(`(()=>{const m=__p;__put(m,__O[0],__O[1],0);const o=[];__drive(m,40,i=>({mz:1,fw:1,run:1,q:i==22?1:0}));m.pow=0;m.eye=0;let mx=0;for(let i=0;i<40;i++){__drive(m,1,()=>({mz:1,fw:1,run:1,q:i==5?1:0}));o.push(hypot(m.vel[0],m.vel[2]))}for(let i=8;i<o.length;i++)mx=max(mx,abs(o[i]-o[i-1]));m.pow=0;m.eye=0;__put(m,__O[0]+300,__O[1],0);return [mx,o[39]/o[4]]})()`);
+  ok(L[0] < .35 && L[1] > 1.07, 'turned on while it runs, the speed comes up smoothly', L);
+  /* the page of whoever plays it reckons with the same numbers (72-netsync) */
+  ok(E(`['run','walk','leap'].every(k=>nsMonMove.toString().includes("monMul(m, '"+k+"')"))&&climbStep.toString().includes("monMul(m, 'climb')")`), 'its own page and the host use the same numbers');
+  const leap = k => E(`(()=>{const m=__${k};__put(m,__O[0],__O[1],0);__drive(m,20,i=>({jumpHeld:1,jump:i==0?1:0,pitch:.3}));__drive(m,1,()=>({jumpHeld:0,pitch:.3}));let mx=0;for(let i=0;i<60;i++){__drive(m,1,()=>({pitch:.3}));mx=max(mx,hypot(m.pos[0]-__O[0],m.pos[2]-__O[1]));if(m.ground&&i>8)break}__put(m,__O[0]+300+m.id*4,__O[1],0);return mx})()`), lb = leap('b'), lp = leap('p'); pow(1); const lo = leap('p'); pow(0);
+  ok(Math.abs(lp / lb - 1) < .05 && lo > lb * 1.08, `leaps as far as the Beast, with its sight on further: ${lb.toFixed(1)}, ${lp.toFixed(1)}, ${lo.toFixed(1)} m`);
+  ok(E(`mtOf(__p).hit==.85&&mtOf(__p).stag>1&&mtOf(__p).climb==1&&mtOf(__p).on.climb==1.15&&['run','walk','leap','climb','life','hit'].every(k=>mtOf(__b)[k]===1)&&!mtOf(__b).on`), 'lighter blows, staggers more, climbs quicker with its sight on; the Beast is as it was');
+  /* how far off it locks on to somebody: 1.3 times the Beast's with the sight on, but never to somebody it does not see */
+  E(`window.__snap=(m,o={})=>{const h=hunters()[1],far=[];__put(m,__O[0],__O[1],0);let R=0;for(let d=3;d<9;d+=.1){for(let k=0;k<30;k++){T0+=1/30;__put(h,__O[0],__O[1]+d,PI);Object.assign(h,o);stirOf(h)}m.at=null;m.cd=0;if(monTarget(m,MA.range,MA.cone,0)===h)R=d}__put(h,__O[0]+300,__O[1]+20,0);__put(m,__O[0]+300+m.id*4,__O[1],0);return R}`);
+  const mv = '{vel:[3,0,0]}', sb = E(`__snap(__b,${mv})`), s0 = E(`__snap(__p,${mv})`); pow(1); const s1 = E(`__snap(__p,${mv})`), s2 = E(`__snap(__p)`); pow(0);
+  ok(Math.abs(sb - 5.2) < .15 && Math.abs(s0 - sb) < .05 && Math.abs(s1 - 6.76) < .15, `locks on from ${sb.toFixed(1)} m (Beast), ${s0.toFixed(1)} (sight off), ${s1.toFixed(1)} (on)`);
+  ok(Math.abs(s2 - sb) < .05, `  to somebody still and quiet only from the usual ${s2.toFixed(1)} m`);
+  ok(E(`(()=>{__p.pow=__p.eye=1;const h=hunters()[1];__put(__p,__O[0],__O[1],0);__put(h,__O[0],__O[1]+6.3,PI);h.vel=[3,0,0];T0+=1;stirOf(h);const w=wallCut;let a=monTarget(__p,MA.range,MA.cone,0)===h;const f=monCanTouch;monCanTouch=()=>false;const b=monTarget(__p,MA.range,MA.cone,0)===h;monCanTouch=f;__p.pow=__p.eye=0;__put(h,__O[0]+300,__O[1]+20,0);return a&&!b})()`), '  never through a wall');
 }
 if (P('sense')) {
-  E(`window.__w=wxEar;window.__h=hunters()[1];window.__at=(d,o={})=>{const h=__h;HEARTS.h.delete(h);setState(h,'ok');Object.assign(h,{crouch:false,prone:false,limb:[1,1,1,1],wound:[0,0,0,0],sta:100,vel:[0,0,0]},o);h.pos=[__p.pos[0],0,__p.pos[2]+d];h.pos[1]=terrainH(h.pos[0],h.pos[2]);return h};PALE_EAR.length=0;0`);
-  const see = (d, o) => E(`(()=>{__p.pow=1;const h=__at(${d},${o || '{}'});h.ground=true;return paleSee(__p,h)})()`);
-  ok(see(12, '{vel:[4.5,0,0]}') > .2 && see(30, '{vel:[4.5,0,0]}') == 0, 'its sight: somebody running near is seen, far off not');
-  ok(see(12) == 0, '  somebody still and calm 12 m away is not', see(12));
-  ok(see(3.5) > .1, '  but close by it feels the heart', see(3.5));
-  ok(see(10, '{vel:[1,0,0],crouch:true}') < see(10, '{vel:[1.8,0,0]}'), '  a crouched walk is less than an upright one');
+  /* somebody d metres in front of it who has been like o for t seconds */
+  E(`window.__h=hunters()[1];window.__at=(d,o={},t=2)=>{const h=__h;setState(h,'ok');Object.assign(h,{crouch:false,prone:false,limb:[1,1,1,1],wound:[0,0,0,0],en:100,tired:0,vel:[0,0,0],aim:0,anim:null,act:null,use:null,rl:0,yaw:0,look:0,pitch:0},o);h.ground=true;for(let i=0;i<t*30;i++){T0+=1/30;h.pos=[__p.pos[0],0,__p.pos[2]+d];h.pos[1]=terrainH(h.pos[0],h.pos[2]);if(o.turn){h.yaw+=o.turn/30;h.look=h.yaw}stirOf(h)}return h};PALE_EAR.length=0;0`);
+  const see = (d, o, t) => E(`(()=>{__p.pow=1;const h=__at(${d},${o || '{}'},${t || 2});return paleSee(__p,h)})()`);
+  ok(see(12, '{vel:[4.5,0,0]}') > .2 && see(40, '{vel:[4.5,0,0]}') == 0, 'its sight: somebody running near is seen, far off not');
+  const st = [1.3, 2, 4, 8].map(d => see(d)); ok(st.every(v => v === 0), 'somebody still and quiet is not there, however near', st);
+  ok(see(1) > 1, '  but touching is knowing');
+  ok(E(`(()=>{const h=__at(4);return stirOf(h)===0&&echoAmt(stirOf(h),4)===0&&!stirred(__p,h)&&paleBlind(__p,h)})()`), '  nor in its picture, nor for its dot');
+  const c = see(5, '{vel:[1,0,0],crouch:true}'), w = see(5, '{vel:[1.8,0,0]}'), r5 = see(5, '{vel:[5,0,0]}'); ok(c > 0 && c < w && w < r5 && see(12, '{vel:[1,0,0],crouch:true}') == 0, '  creeping only from close by, walking further, running furthest', [c, w, r5]);
+  ok(see(4, '{turn:3}') > 0 && see(4, '{rl:1}') > 0 && see(4, '{use:{k:"mkfire",t:1}}') > 0 && see(4, '{en:5,tired:1}') > 0, '  turning round, reloading, working with the hands and hard breathing give away');
+  const gone = J(`(()=>{const h=__at(4,{vel:[4,0,0]},2),o=[stirOf(h)];h.vel=[0,0,0];for(let i=0;i<90;i++){T0+=1/30;o.push(stirOf(h))}return o})()`);
+  ok(gone[0] > .7 && gone.every((v, i) => !i || v <= gone[i - 1] + 1e-9 && gone[i - 1] - v < .12) && gone[20] > .03 && gone[75] === 0, '  who stops fades over a second or two, nobody pops out', [gone[0], gone[10], gone[20], gone[40], gone[75]]);
+  ok(E(`(()=>{const h=__at(4);fxHook({type:'snd',n:'hurt',v:1,p:h.pos,id:h.id});stirNoise(h,32);T0+=.15;return stirOf(h)>.3})()`), '  a cry shows who made it');
+  ok(E(`(()=>{const h=__at(4);h.state='dead';h.deadT=5;T0+=2;stirOf(h);T0+=2;const v=stirOf(h);setState(h,'ok');h.deadT=0;return v===0&&paleSee(__p,h)===0})()`), '  the dead who lie still are not there');
+  ok(E(`typeof echoLife+typeof lifeFade`) == 'undefinedundefined' && !E(`echoGLSL()`).includes('uLf'), 'no monster sees hearts any more');
+  ok(E(`(()=>{const h=__at(6);__p.pow=1;__p.eye=1;const K={q:2,t:G.t-2,v:[0,0,0],p:[...h.pos]};return paleLost(__p,h,K)})()`), 'its AI has lost somebody who went still, and does not strike at them');
   ok(E(`monSees(__p,__at(3.5))===paleSee(__p,__h)&&(__p.pow=0,monSees(__p,__h)===senseSee(__p,__h))`), 'with it off it sees by the light there is, as anybody');
+  /* the plain sight of every kind: people's own times see (39b) */
+  ok(E(`MTYPES.every(t=>t.see==1.25)&&senseSee.toString().includes('mtOf(v).see')`) && E(`(()=>{const h=__at(8,{vel:[2,0,0]}),o=hunters()[0];const p=__p.pow;__p.pow=0;const R=[];for(let d=4;d<90;d+=.5){__at(d,{vel:[2,0,0]},.1);R.push([d,senseSee(__p,h)])}__p.pow=p;return R.some(r=>r[1]>0)})()`), 'plain sight: 1.25 times a person\'s, for both');
   const hear = E(`(()=>{const h=__at(60);emit('shot',{p:add(h.pos,[0,1,0]),d:[0,0,1],sg:1,id:h.id});__p.ai={};__b.ai={};fxHook({type:'shot',p:h.pos,d:[0,0,1],sg:1,id:h.id});const s=paleHeard(__p,h);__p.ai=__b.ai=null;return s?1:0})()`);
   ok(hear == 1, 'a shot gives away the spot');
   ok(E(`(()=>{PALE_EAR.length=0;__p.ai={};fxHook({type:'snd',n:'crunch',v:1,p:__p.pos,id:__p.id});fxHook({type:'snd',n:'thud',v:1,p:__p.pos});const n=PALE_EAR.length;__p.ai=null;return n})()`) == 0, 'its own noises are nobody else\'s');
@@ -51,9 +77,6 @@ if (P('sense')) {
   /* its ears and head go to a sound, not to its own */
   const turn = J(`(()=>{const p=__p.pos;__p.earT=null;__p.earA=0;paleTurn({type:'snd',n:'thud',v:1,p:[p[0]+8,p[1],p[2]],id:__p.id});const own=__p.earT;paleTurn({type:'snd',n:'thud',v:1,p:[p[0]+8,p[1],p[2]]});return {own,a:__p.earA,t:__p.earT!=null,b:__b.earT??null}})()`);
   ok(turn.own == null && turn.t && Math.abs(turn.a - Math.PI / 2) < .01 && turn.b == null, 'its head goes to a sound, not to its own; the Beast stays as it was', turn);
-  /* a heart that stops fades from its sight, it does not go out */
-  const gone = J(`(()=>{const me=G.me,h=__at(6);G.me=__p;const see=()=>{const L=[];lifeNear(__p,HEART_R,(x,l,d)=>{if(x===h){L.push([x,l,d]);ECHO.lk.set(x,l)}});lifeFade(h,L,__p);return L.length?L[0][1].k:0};const o=[see()];h.state='dead';for(const t of [0,10,25,40]){h.deadT=t;o.push(see())}h.state='ok';h.deadT=0;G.me=me;return o})()`);
-  ok(gone[0] > 0 && Math.abs(gone[1] - gone[0]) < .02 && gone[2] < gone[1] && gone[3] < gone[2] && gone[3] > 0 && gone[4] == 0, 'a heart that stops fades over half a minute: nothing says that somebody died', gone);
   /* clicks, only with the sight on */
   const clicks = on => E(`(()=>{let n=0;const f=emit;const o=G.ev.length;__p.pow=${on};__p.clk=0;for(let i=0;i<300;i++)paleClicks(__p,1/30);return G.ev.slice(o).filter(e=>e.n=='pclick').length})()`);
   const c1 = clicks(1), c0 = clicks(0); ok(c1 >= 1 && c1 <= 4 && c0 == 0, `it clicks every few seconds while it sees sound (${c1} in ten seconds, ${c0} without)`);
