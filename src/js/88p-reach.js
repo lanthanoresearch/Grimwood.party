@@ -92,11 +92,11 @@ function siloRoofPieces() {
 
 /* ---------- a leap that lands where it wants to ----------
    How far one with so much loaded (c, 0 to 1) and so steep a look (p) carries before it comes down dy higher (40-sim monsterStep: the push; moveBody:
-   the air), or 0. It used to load by a rule of thumb and flew ten metres past whoever stood still. */
-function leapFar(c, p, dy) { const vy = 6.5 + 8.5 * c + max(0, sin(p)) * 4, q = vy * vy - 40 * dy; if (q <= 0) return 0; const t = (vy + sqrt(q)) / 20, v = 5 + 11 * c; return v * t - (v > 8.6 ? 1.1 * t * t : 0) }
+   the air), or 0; k: how far this one leaps (monMul). It used to load by a rule of thumb and flew ten metres past whoever stood still. */
+function leapFar(c, p, dy, k = 1) { const vy = 6.5 + 8.5 * c + max(0, sin(p)) * 4, q = vy * vy - 40 * dy; if (q <= 0) return 0; const t = (vy + sqrt(q)) / 20, v = (5 + 11 * c) * k; return v * t - (v > 8.6 ? 1.1 * t * t : 0) }
 /* is the way through the air open, from o to T? What it is after may stand on something: the last bit does not count */
-function leapOpen(o, T, c, p) {
-  const d = dist2(o, T), dx = (T[0] - o[0]) / d, dz = (T[2] - o[2]) / d, vy = 6.5 + 8.5 * c + max(0, sin(p)) * 4, v = 5 + 11 * c; let a = [o[0], o[1] + 1.6, o[2]];
+function leapOpen(o, T, c, p, k = 1) {
+  const d = dist2(o, T), dx = (T[0] - o[0]) / d, dz = (T[2] - o[2]) / d, vy = 6.5 + 8.5 * c + max(0, sin(p)) * 4, v = (5 + 11 * c) * k; let a = [o[0], o[1] + 1.6, o[2]];
   for (let t = .1; t < 2.4; t += .1) {
     const s = v * t; if (s > d - 1.3) return true; const x = o[0] + dx * s, z = o[2] + dz * s, y = o[1] + vy * t - 10 * t * t, b = [x, y + 1.6, z]; let no = y < terrainH(x, z) - .3 || propHit([x, y + .5, z], .5) || propHit(b, .5) || wallCut(a, b);
     if (!no) { const r = structAt(x, z), B = r && HOUSE[r.t]; if (B) { const [u, w] = toLoc(r, x, z); if (abs(u) < B.w + .5 && abs(w) < B.l + .5 && y < r.h + roofLine(B, u) + .1) no = true } }
@@ -105,14 +105,14 @@ function leapOpen(o, T, c, p) {
   return false;
 }
 /* the leap from o that comes down on T: {c, p}, or null */
-function leapPlan(o, T, run = 0) {
-  const dy = T[1] - o[1], d = dist2(o, T) - .8; if (d < 2.5) return null; for (const p of dy > 1.2 ? [.9, .3] : [0]) for (let c = .36; c <= 1; c += .08) if (leapFar(c, p, dy) >= d - run * c) return leapOpen(o, T, c, p) ? {c, p} : null; return null;
+function leapPlan(o, T, run = 0, k = 1) {
+  const dy = T[1] - o[1], d = dist2(o, T) - .8; if (d < 2.5) return null; for (const p of dy > 1.2 ? [.9, .3] : [0]) for (let c = .36; c <= 1; c += .08) if (leapFar(c, p, dy, k) >= d - run * c) return leapOpen(o, T, c, p, k) ? {c, p} : null; return null;
 }
 /* loading and letting go. true: at it */
 function leapDo(m, A, I, T) {
   const L = A.lj; if (!L) return false; if (!m.ground || m.state != 'ok' || G.t > L.t + 1.6) { A.lj = null; return false }
   const dx = T[0] - m.pos[0], dz = T[2] - m.pos[2], d = hypot(dx, dz) || 1, a = atan2(dx, dz); A.wy = a; I.pitch = A.wp = L.p; if (L.run) { I.mx = dx / d; I.mz = dz / d; I.run = 1 } else { I.mx = I.mz = 0; I.yaw = I.yaw + clamp(wrapA(a - I.yaw), -.25, .25); if (abs(wrapA(a - m.yaw)) > .3 && !(m.charge > 0)) { I.jumpHeld = 0; return true } }
-  I.jumpHeld = 1; if (leapFar(max(.35, m.charge || 0), L.p, T[1] - m.pos[1]) >= (d - .8) * L.k || m.charge >= 1) { if (m.charge > 0) { I.jumpHeld = 0; I.yaw = a; A.lj = null } } return true;
+  I.jumpHeld = 1; if (leapFar(max(.35, m.charge || 0), L.p, T[1] - m.pos[1], monMul(m, 'leap')) >= (d - .8) * L.k || m.charge >= 1) { if (m.charge > 0) { I.jumpHeld = 0; I.yaw = a; A.lj = null } } return true;
 }
 /* how well it judges it: easy nights less so */
 const leapEye = () => 1 + (r01() - .3) * [.7, .3, .14, .06][hardOf()];
@@ -139,13 +139,13 @@ const WAYS = {
   /* a leap up on to it, from where the air is open */
   leap: {
     can(m, A, h, X) {
-      const T = h.pos, dy = T[1] - m.pos[1]; if (dy > 7 || dy < -9) return 0; let P = leapPlan(m.pos, T); X.L = P && {...P, at: null}; if (P) return 3;
+      const T = h.pos, dy = T[1] - m.pos[1]; if (dy > 7 || dy < -9) return 0; let P = leapPlan(m.pos, T, 0, monMul(m, 'leap')); X.L = P && {...P, at: null}; if (P) return 3;
       let b = null, bs = 1e9; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .2, R = 6.5 + (i % 3) * 1.8, x = T[0] + sin(a) * R, z = T[2] + cos(a) * R, y = terrainH(x, z), q = [x, y, z], s = dist2(q, m.pos); if (s > bs || structAt(x, z) && roofOf([x, y + 9, z]) || !roomFor(q) || waterAt(x, z) > y + .6) continue; P = leapPlan(q, T); if (P) { bs = s; b = {...P, at: q} } }
       X.L = b; return b ? 2.6 : 0;
     },
     go(m, A, I, h, X) {
       const L = X.L; if (G.t - X.w0 > 11) return false; if (X.up) return !m.ground || G.t < X.up + .3; if (L.at && !A.lj) { if (!go(m, I, L.at, dist2(L.at, m.pos) > 4, .9)) { A.wy = atan2(I.mx, I.mz); return true } L.at = null }
-      if (!A.lj) { const P = leapPlan(m.pos, h.pos); if (!P) return false; A.lj = {t: G.t, p: P.p, k: 1, run: 0} } if (!leapDo(m, A, I, h.pos) || !A.lj) X.up = G.t; return true;
+      if (!A.lj) { const P = leapPlan(m.pos, h.pos, 0, monMul(m, 'leap')); if (!P) return false; A.lj = {t: G.t, p: P.p, k: 1, run: 0} } if (!leapDo(m, A, I, h.pos) || !A.lj) X.up = G.t; return true;
     }
   },
   /* from under them: both fists up through the boards */

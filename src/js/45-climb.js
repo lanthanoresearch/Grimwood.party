@@ -122,7 +122,7 @@ const treeRef = t => ({x: t.x, z: t.z, y: t.y, r: t.r, H: t.H, sp: t.sp, s: t.s,
 /* the creature on a trunk: up and down along the trunk's axis, around it by compass angle */
 const CLIMB_UP = 3.4, CLIMB_ROUND = 1.9;
 function climbStep(m, I, dt) {
-  const T = trunkOf(m.tree), wl = m.tree.wl, fw = (I.fw || 0) * (wl ? wallPull(m, T) : 1), sd = wl ? 0 : I.sd || 0, MU = mtOf(m).climb;
+  const T = trunkOf(m.tree), wl = m.tree.wl, fw = (I.fw || 0) * (wl ? wallPull(m, T) : 1), sd = wl ? 0 : I.sd || 0, MU = monMul(m, 'climb');
   m.climb = damp(m.climb || 0, clamp(abs(fw) + abs(sd)), 8, dt);
   m.tax = clamp((m.tax ?? 1) + fw * CLIMB_UP * MU * dt, .2, T.top);
   m.cp += (fw * CLIMB_UP * MU + abs(sd) * 2) * dt * .5;
