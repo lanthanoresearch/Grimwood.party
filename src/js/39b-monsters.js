@@ -17,7 +17,7 @@
 const MTYPES = [
   {k: 'b', n: 'The Beast', s: 'Sees heat', life: 1, run: 1, walk: 1, leap: 1, climb: 1, hit: 1, stag: 1, hear: 1, see: 1.25},
   {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .85, stag: 1.35, hear: 1.5, see: 1.25, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}},
-  {k: 's', n: 'The Skinwalker', s: 'Looks like a person', life: 850 / 700, run: 7.8 / 8.6, walk: .95, leap: .9, climb: .9, hit: 1.1, stag: .8, hear: 1, see: 1.6, heat: .15}
+  {k: 's', n: 'The Skinwalker', s: 'Looks human', life: 850 / 700, run: 7.8 / 8.6, walk: .95, leap: .9, climb: .9, hit: 1.1, stag: .8, hear: 1, see: 1.6, heat: .15}
 ];
 /* its kind by number: one this page does not know (from a newer one) is drawn and played as the Beast */
 const mtypeOf = m => { const k = m ? (m.mtype || m.mt) | 0 : 0; return MTYPES[k] ? k : 0 }, mtOf = m => MTYPES[mtypeOf(m)];

@@ -197,7 +197,7 @@ function skinInteract(p) {
   return b;
 } }
 /* the ways it kills as a person, in the words of the results (46c MON_DIE) */
-for (const k of ['none', ...SKW_HOLD]) MON_DIE['sk_' + k] = k == 'none' ? 'Beaten to death' : 'Beaten to death with ' + (k == 'axe' ? 'an ' : 'a ') + NAMES[k];
+for (const k of ['none', ...SKW_HOLD]) MON_DIE['sk_' + k] = k == 'none' ? 'Beaten to death' : 'Struck down with ' + (k == 'axe' ? 'an ' : 'a ') + NAMES[k];
 function skinBlow(p) {
   const m = p.of, t = p.tool, k = t && WPN[t.k] ? t.k : 'none', W = WPN[k], f = dirOf(aimYaw(p)), H = meleePick(p, W); if (!H) return;
   H.fallK = mul(f, 1.6); emit('snd', {n: EDGED[k] ? 'stab' : 'thud', p: H.pos}); blowTo(H, W.d * 1.25, m, 'sk_' + k); if (alive(H) && BONEBR[k] && random() < .4) breakLimb(H, floor(random() * 4));

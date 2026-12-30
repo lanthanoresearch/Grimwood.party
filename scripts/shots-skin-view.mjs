@@ -8,7 +8,7 @@ const g = await boot({out, role: only == 'out' ? 'h' : 'm', w, h, day: false, qu
 const E = g.E, look = async (n, k = 3) => { await g.tick(k); await g.shot(`${only}-${n}`) };
 await E(`for(const e of G.ents)if(e!==G.me)e.ai=null;0`);
 /* open ground, flat enough, and somebody standing 9 m ahead */
-await E(`globalThis.__flat=(x0,z0)=>{for(let r=0;r<260;r+=7)for(let a=0;a<14;a++){const x=x0+sin(a*.45+r)*r,z=z0+cos(a*.45+r)*r;let ok=!worldAvoid(x,z)&&wdAt(x,z)<=0;for(let q=-6;q<13&&ok;q+=2)if(worldAvoid(x,z+q)||abs(terrainH(x,z+q)-terrainH(x,z))>.8||!treesFree(x,z+q))ok=false;if(ok)return[x,terrainH(x,z),z]}return[x0,terrainH(x0,z0),z0]};0`).catch(() => {});
+await E(`globalThis.__flat=(x0,z0)=>{for(let r=0;r<260;r+=7)for(let a=0;a<14;a++){const x=x0+sin(a*.45+r)*r,z=z0+cos(a*.45+r)*r;let ok=!worldAvoid(x,z)&&waterAt(x,z)==null;for(let q=-6;q<13&&ok;q+=2)if(worldAvoid(x,z+q)||abs(terrainH(x,z+q)-terrainH(x,z))>.8||!treesFree(x,z+q))ok=false;if(ok)return[x,terrainH(x,z),z]}return[x0,terrainH(x0,z0),z0]};0`).catch(() => {});
 await E(`globalThis.treesFree=globalThis.treesFree||((x,z)=>{let f=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<1.6)f=0});return f});0`);
 await E(`(()=>{const m=monsters()[0],h=hunters()[0],b=__flat(m.pos[0],m.pos[2]);globalThis.__b=b;m.pos=[...b];m.vel=[0,0,0];m.yaw=m.look=0;const d=${only == 'out' ? 35 : 9};h.pos=[b[0]+1,terrainH(b[0]+1,b[2]+d),b[2]+d];h.vel=[0,0,0];h.yaw=h.look=PI;${only == 'out' ? 'IN.yaw=PI' : 'IN.yaw=0'};IN.pitch=-.05;SKT.p=1;$('coach')&&0;coach.on=0;$('tip').hidden=true})();0`);
 await g.tick(8);
