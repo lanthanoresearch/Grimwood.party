@@ -6,6 +6,16 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-30a', date: '2026-12-30', title: 'New sounds, and menus that fit together', items: [
+    'Better sounds for nearly everything: real screams, steps, shots, wind, rain, water, fires and animals. The monster sounds more real, and its roar echoes through the woods.',
+    'Quiet, eerie music under the night. Turn it up, down or off in Settings, Audio.',
+    'Every page and pop-up now shares one clean look, on computers, tablets and phones, and the tab you are in lights up.',
+    'Create a game asks for its name, and public or code only. That stays until you leave. Friends can join at once, even while you are still setting it up.',
+    'Friends and Find players show who played last first. Each person has one main button, and the rest is behind the three dots.',
+    'How to play is a full page now: what to do, then every control for the way you play.',
+    'In the lobby, dragging up and down looks the same way as it does in a night.',
+    'Back and Esc in a chat take you back to where you were, and small news stays out of the way of titles and buttons.'
+  ]},
   {id: '2026-12-28a', date: '2026-12-28', title: 'A clearer character screen, an open lobby, and many small fixes', items: [
     'The monster now wakes at once, after 30 seconds, or after 1, 3, 4 or 5 minutes. The odd one-to-three-minute choice is gone.',
     'In a Hunt, everyone starts with their gun full, and the host can turn that off if they want an empty-handed hunt.',
