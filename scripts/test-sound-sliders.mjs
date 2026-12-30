@@ -4,8 +4,8 @@
 import {readdirSync, readFileSync} from 'node:fs'; import {join} from 'node:path';
 import {ROOT, soundPage} from './lib-sound.mjs';
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++ }, n2 = x => x.toFixed(2);
-{ /* nobody goes round the mixer: only 60-audio itself connects to the master or the echo, only the mixer and the voices to the speakers */
-  const by = readdirSync(join(ROOT, 'src/js')).flatMap(f => { const s = readFileSync(join(ROOT, 'src/js', f), 'utf8'); return [...s.matchAll(/connect\((AU\.m|AU\.rv)\)/g)].filter(() => f != '60-audio.js').map(() => f) });
+{ /* nobody goes round the mixer: only the audio engine (60 to 69) connects to the master or the echo, only the mixer and the voices to the speakers */
+  const by = readdirSync(join(ROOT, 'src/js')).flatMap(f => { const s = readFileSync(join(ROOT, 'src/js', f), 'utf8'); return [...s.matchAll(/connect\((AU\.m|AU\.rv)\)/g)].filter(() => !/^6\d\w?-audio/.test(f)).map(() => f) });
   ok(!by.length, 'nothing goes round the mixer ' + by.join(' '));
 }
 const scene = {dur: 3.2, from: .5, sc: {w: .86, r: .6, wet: 1}, torch: 1.6, dread: .6, snd: [[.6, 'step', [1.5, 0, -1.5], 1, {s: 'earth'}], [1, 'roar', [9, 0, -5], 1, {}], [1.6, 'thunder', [30, 9, 9], 1, {}], [2, 'owl', [14, 3, 2], 1, {}], [2.4, 'shot', null, 1, {mine: 1}]]};
@@ -14,16 +14,16 @@ const old = await E(`JSON.stringify([S.vol,vcs('vol'),PPL.m.a.vol??null,PPL.m.a.
 ok(old == '[0.7,1,null,1,0.4,1,1,1,1]', 'settings from before: voices turned up start at normal once, the rest stays ' + old);
 await E(`MIX.all[3](1);0`);
 /* each sound through sfx(): which sliders it can reach on its way out */
-const way = JSON.parse(await E(`(()=>{audioInit();loops();const real=AudioNode.prototype.connect,ed=new Map();AudioNode.prototype.connect=function(to,...a){if(to instanceof AudioNode){if(!ed.has(this))ed.set(this,[]);ed.get(this).push(to)}return real.call(this,to,...a)};const R={};
-  const kind=n=>{for(const k of['sfx','amb','mus'])if(n===AU.x[k]||n===AU.w[k]||n===AU.vg[k])return k;return n===AU.x.bed?'amb':n===AU.m||n===AU.rv||n===AU.ctx.destination?'ROUND':null};
-  try{for(const n of Object.keys(SND))for(const p of[null,[AU.ear?AU.ear[0]+9:9,0,0]]){ed.clear();sfx(n,p,1,{});const s=new Set();for(const L of ed.values())for(const t of L){const k=kind(t);if(k)s.add(k)}(R[n]=R[n]||[]).push([...s].join('+'))}}finally{AudioNode.prototype.connect=real}return JSON.stringify(R)})()`));
-const odd = Object.entries(way).filter(([n, v]) => n != 'bird' /* (it has no recording: silent, scripts/test-sounds.mjs) */ && v.some(x => !['sfx', 'amb', 'mus'].includes(x)) || new Set(v).size > 1);
+const way = JSON.parse(await E(`(()=>{audioInit();const real=AudioNode.prototype.connect,ed=new Map();AudioNode.prototype.connect=function(to,...a){if(to instanceof AudioNode){if(!ed.has(this))ed.set(this,[]);ed.get(this).push(to)}return real.call(this,to,...a)};const R={};
+  const kind=n=>{for(const k of['sfx','amb','mus'])if(n===AU.x[k]||n===AU.w[k]||n===AU.vg[k])return k;return n===AU.x.bed||n===AU.w.bed?'amb':n===AU.x.voice||n===AU.w.voice?'sfx':n===AU.m||n===AU.rv||n===AU.ctx.destination?'ROUND':null};
+  try{for(const n of Object.keys(SND))for(const p of[null,[AU.ear?AU.ear[0]+9:9,0,0]]){ed.clear();AU.vs.length=0;AU.thr.clear();sfx(n,p,1,{});const s=new Set();for(const L of ed.values())for(const t of L){const k=kind(t);if(k)s.add(k)}(R[n]=R[n]||[]).push([...s].join('+'))}}finally{AudioNode.prototype.connect=real}return JSON.stringify(R)})()`));
+const odd = Object.entries(way).filter(([n, v]) => v.some(x => !['sfx', 'amb', 'mus'].includes(x)) || new Set(v).size > 1);
 ok(Object.keys(way).length > 40 && !odd.length, `${Object.keys(way).length} sounds, each on one slider ` + JSON.stringify(odd));
 ok(['step', 'mstep', 'roar', 'scream', 'shot', 'thud', 'knock'].every(n => !way[n] || way[n][0] == 'sfx'), 'steps, blows, shots and the monster are game sounds');
 /* the sound itself */
 const norm = `for(const k of['all','sfx','amb','mus'])MIX[k][3](1)`, go = (set, o) => S.run({...scene, set: norm + ';' + set, ...o});
 const g = await E(`JSON.stringify([AU.m.gain.value,...Object.values(AU.vg).map(n=>n.gain.value),...Object.values(AU.vw).map(n=>n.gain.value),AU.x.bed.gain.value,AU.x.mus.gain.value])`);
-const all = await go(''), again = await go(''); ok(Math.abs(all.game - again.game) < .02 && !all.err, `measured twice the same (${n2(all.game)} LUFS) ${all.err}`);
+const all = await go(''), again = await go(''); ok(Math.abs(all.game - again.game) < .02 && !all.err, `measured twice the same (${all.game.toFixed(3)}, ${again.game.toFixed(3)} LUFS) ${all.err}`);
 { const menu = await go('', {live: false, snd: []}); ok(menu.game < -70, `between rounds nothing loops in the menu (${n2(menu.game)} LUFS)`) }
 const only = {sfx: {quiet: 1, snd: scene.snd.filter(s => ['step', 'roar', 'shot'].includes(s[1]))}, amb: {dread: 0, snd: []}};
 for (const [k, o] of Object.entries(only)) {

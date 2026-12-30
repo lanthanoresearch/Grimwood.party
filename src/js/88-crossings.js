@@ -194,7 +194,7 @@ function natLand(N, quiet) {
 }
 function natEv(e) {
   const N = NATS[e.i]; if (!N) return;
-  if (N.k == 'jam') { const l = N.ls[e.j]; if (l) { l.shv = (l.shv || 0) - e.v * .7; if (!NATF.includes(N)) NATF.push(N); sfx(random() < .5 ? 'step_wood' : 'groanw', l.a[1] ? [l.x, l.a[1], l.z] : [N.x, 0, N.z], .3 + e.v * .5) } return }
+  if (N.k == 'jam') { const l = N.ls[e.j]; if (l) { l.shv = (l.shv || 0) - e.v * .7; if (!NATF.includes(N)) NATF.push(N); sfx(random() < .5 ? 'creakb' : 'groanw', l.a[1] ? [l.x, l.a[1], l.z] : [N.x, 0, N.z], .3 + e.v * .5) } return }
   if (e.p) { N.tv = (N.tv || 0) + .16 * e.p; N.tw = 1; if (!NATF.includes(N)) NATF.push(N); sfx(e.p > 1 ? 'groanw' : 'creakb', [N.x, N.y + 1.5, N.z], .5 * e.p); return }
   sfx('crackb', [N.x, N.y + .5, N.z], 1.5); sfx('groanw', [N.x, N.y + 2, N.z], 1.2); if (!G.host) natGo(N);
 }

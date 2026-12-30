@@ -225,19 +225,5 @@ function achToastPlace(now) {
       togCtl('Bell', S.achSnd !== false, sv(v => S.achSnd = v), 'A soft bell with each card.'));
   };
 }
-/* a soft, low bell: three partials of a struck bowl, the second note a fourth above (quiet, through the master volume) */
-function achChime() {
-  try {
-    const c = AU.ctx; if (!c || c.state != 'running' || !AU.m) return;
-    const t0 = c.currentTime + .02;
-    const ring = (t, f, v) => {
-      for (const [k, g, d] of [[1, 1, 1.5], [2.76, .32, .7], [5.4, .12, .35]]) {
-        const o = c.createOscillator(), e = c.createGain();
-        o.type = 'sine'; o.frequency.value = f * k;
-        e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(v * g, t + .006); e.gain.exponentialRampToValueAtTime(.0001, t + d);
-        o.connect(e); e.connect(AU.x.sfx); o.start(t); o.stop(t + d + .05);
-      }
-    };
-    ring(t0, 392, .07); ring(t0 + .14, 523.25, .055);
-  } catch (e) {}
-}
+/* a soft, low bell, the second note a fourth above */
+function achChime() { auBell('ach', [[392, 1, 0, 1.5], [523.25, .79, .14, 1.5]], .07) }

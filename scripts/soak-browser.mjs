@@ -25,6 +25,8 @@ for (const c of CASES) {
   if (!g) { console.log(`${c.name}: could not boot`); bad++; continue }
   const E = g.E;
   await E(CHAOS + ';0');
+  /* the sound plays along (64-audio-engine), and must not pile up: what is sounding, what lasts, what is still held */
+  await E(`audioInit();window.__au={vs:0,em:0,kept:0,mov:0};{const t=audioTick;audioTick=(...a)=>{t(...a);const m=__au;m.vs=max(m.vs,AU.vs.length);m.em=max(m.em,AU.em.size);m.kept=max(m.kept,AU.kept.length);m.mov=max(m.mov,AU.mov.length)}}0`);
   await E(`if(typeof oops=='function'&&!oops.soak){const o=oops;oops=(k,x)=>{__SK.rec(x,'fenced '+k);return o(k,x)};oops.soak=1}0`);
   await E(`readInput=e=>{const s=__SK.F.get(e.id);return s?__SK.fuzz(e,s):{...IDLE,yaw:e.look,pitch:e.pitch||0}};0`);
   const setup = async () => { await E(`paused=false;G.howNext=0;__SK.chaosOn=1;document.querySelectorAll('#how,.scr').forEach(x=>x.style.visibility='hidden');0`); if (c.me == 'ai') await E(`{const m=G.me;if(m)m.ai=m.mon?mkMonAI(0):mkHumAI(m.id)}0`); return E('JSON.stringify(__SK.survey())') };
@@ -36,7 +38,7 @@ for (const c of CASES) {
     for (let s = 0; s < mins * 60; s += 5) {
       const r = await E(`__SK.run(5,1/30,1)`);
       if (r != 'ok') { await E('__SK.again()'); await setup() }
-      if (s % 60 == 0) console.log(`  ${s}s: ${await E(`JSON.stringify({f:__SK.f,ph:G.phase,heapMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):-1,fp:S.fp,n:G.ents.length})`)}`);
+      if (s % 60 == 0) console.log(`  ${s}s: ${await E(`JSON.stringify({f:__SK.f,ph:G.phase,heapMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):-1,au:{...__au,now:AU.vs.length,loops:AU.vs.filter(v=>v.o.loop).length,state:AU.ctx&&AU.ctx.state,rec:Object.keys(AU.recOn||{}).length},fp:S.fp,n:G.ents.length})`)}`);
     }
   } catch (x) {
     if (!/Target crashed|Target closed|has been closed/.test(x.message)) throw x;
