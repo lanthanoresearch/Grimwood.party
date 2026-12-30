@@ -88,6 +88,12 @@
  #cust .feat .fb{grid-row:2;width:38px;height:36px}#cust .feat .fb:last-child{grid-column:3}
 }
 
+/* a computer: every name fits its tile, three in a row at the least */
+@media (min-height:501px) and (min-aspect-ratio:4/5){
+ #cust .gear .kitg{--pw:66px}
+ @container clist (max-width:230px){#cust .gear .kitg{--pw:54px;gap:5px}#cust .gear .kc.pk{padding-left:1px;padding-right:1px}#cust .gear .kc.pk b{font-size:13px}#cust .gear .kc.pk b.lg{font-size:12px;letter-spacing:-.03em}}
+}
+
 /* ---------- your stats ---------- */
 #cust .sside{position:absolute;right:calc(var(--edge) + var(--sr));top:calc(var(--edge) + var(--st));width:var(--sw);display:flex;flex-direction:column;gap:10px;pointer-events:none;--card:calc(130px*var(--k));animation:slideCol .45s .06s var(--ease) both}
 @keyframes slideCol{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}

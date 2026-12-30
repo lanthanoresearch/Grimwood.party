@@ -125,7 +125,7 @@ function loPopOpen() {
   const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'true');
   buildLoadouts();
   loPopBuild(); /* always open clean: no editor left over from before it was closed */
-  if (DEV != 'touch') setTimeout(() => { const c = document.querySelector('#loPop .loPick[aria-pressed=true]'); LO_POP.open && c && c.focus({preventScroll: true}) }, 20);
+  if (DEV != 'touch') setTimeout(() => { const c = document.querySelector('#loPop .loPick[aria-pressed=true]'); LO_POP.open && c && !$('loPop').contains(document.activeElement) && c.focus({preventScroll: true}) }, 20);
 }
 function loPopClose() {
   const w = $('loPopW'); if (w) w.hidden = true;
