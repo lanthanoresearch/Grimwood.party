@@ -65,7 +65,7 @@ ok(val(r.revolver, 'Shot damage') === '140' && val(r.revolver, 'Holds') === '6',
 ok(val(r.shotgun, 'Shot damage') === '260' && +val(r.shotgun, 'Shot damage') > +val(r.revolver, 'Shot damage'), 'the shotgun card shows its bigger gun damage');
 ok(val(r.flaregun, 'Damage') === '6' && val(r.flaregun, 'Flares') === '3', 'the flare gun card shows its damage and flares');
 ok(r.flaregun.stats.some(s => s.l === 'Weight'), 'the flare gun card shows its weight');
-ok(val(r.bat, 'Weight') === '1 kg' && r.bat.stats.some(s => s.l === 'Walking noise'), 'the bat card shows weight and walking noise');
+ok(val(r.bat, 'Weight') === '2.2 lb' && r.bat.stats.some(s => s.l === 'Walking noise'), 'the bat card shows weight and walking noise');
 ok(r.mask.stats.some(s => s.l === 'Protection') && r.guard.mask > r.guard.bandana + 10, 'the hockey mask gives a little more protection than a bandana (' + r.guard.mask.toFixed(1) + '% vs ' + r.guard.bandana.toFixed(1) + '%)');
 ok(r.helmet.stats.some(s => s.l === 'Protection') && r.mask.stats.some(s => s.l === 'Protection'), 'helmet and hockey mask show protection on their cards');
 ok(/^−13%$/.test(val(r.barefoot, 'Walking noise') || ''), 'barefoot shows it is quieter than the baseline (' + val(r.barefoot, 'Walking noise') + ')');

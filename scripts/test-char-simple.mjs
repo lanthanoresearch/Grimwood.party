@@ -132,7 +132,7 @@ if (want('fit')) {
   console.log('fit');
   for (const [n, w, h] of SCREENS) for (const txt of [1, 2]) {
     await p.setViewportSize({width: w, height: h}); const at = `${n} text ${txt}`, bad = [];
-    await E(`dlgClose();S.txt=${txt};S.calm=1;accApply();setDev('${w > 1000 ? 'kb' : 'touch'}',1);if(MENU.mode=='cust')closeCust();ME.ap=cleanAp({ol:1});menuScene();show('menu');openCust('body');__fin();window.__page=()=>JSON.stringify([...document.querySelectorAll('#cust .cpanel *,#cust .cpanel,#spanel')].map(e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}).concat($('cbody').scrollTop));window.__p0=__page();0`);
+    await E(`dlgClose();S.txt=${txt};S.calm=1;accApply();setDev('${w > 1000 ? 'kb' : 'touch'}',1);if(MENU.mode=='cust')closeCust();ME.ap=cleanAp({ol:1});menuScene();show('menu');openCust('body');statsShow(true);__fin();window.__page=()=>JSON.stringify([...document.querySelectorAll('#cust .cpanel *,#cust .cpanel,#spanel')].map(e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]}).concat($('cbody').scrollTop));window.__p0=__page();0`);
     const check = async (s, what) => {
       await E('QB.t=-1e4;' + s + ';0'); await p.waitForTimeout(40);
       const L = await J(`(()=>{__fin();const D=document.querySelector('.dlg'),d=D.getBoundingClientRect(),c=document.querySelector('#cust .cpanel').getBoundingClientRect(),L=[];

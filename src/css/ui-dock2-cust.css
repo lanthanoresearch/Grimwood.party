@@ -1,0 +1,289 @@
+/* ===== Customize: the lists at the left, your person in the middle, your stats at the right =====
+   The whole layout of the character screen is here (docs/work/menus.md); what stands inside a list (tiles, sliders, colours)
+   is in menu.css and phone2-gear.css. The person gets the room:
+   - a computer: the lists 27.5% of the width, the stats a small card in the corner that is only as tall as what is in it, the
+     picked thing a card under it, and the person about half of the screen;
+   - a phone, either way up: the lists and nothing else. A small Stats button opens the stats when you want them (kept for
+     next time: 93b statsShow), and the picked thing is a small button too. The camera keeps clear of whatever is open
+     (91-menu-scene menuFree). */
+#cust{--edge:12px;--head:56px;--rail:132px;--lw:clamp(356px,27.5vw,500px);--sw:clamp(236px,19vw,310px);--k:1;
+ --face:linear-gradient(180deg,rgba(18,20,17,.965),rgba(9,11,9,.975))}
+:root.tx2 #cust{--k:1.12;--rail:146px;--lw:clamp(372px,29vw,520px);--sw:clamp(252px,20.5vw,330px)}
+#cust::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(4,6,5,.8) 0%,rgba(4,6,5,.62) 26%,rgba(4,6,5,0) 40%,rgba(4,6,5,0) 78%,rgba(4,6,5,.42) 100%),linear-gradient(180deg,rgba(4,6,5,.36) 0%,rgba(4,6,5,0) 12%,rgba(4,6,5,0) 90%,rgba(4,6,5,.4) 100%)}
+
+/* ---------- the lists ---------- */
+#cust .cpanel{position:absolute;z-index:2;left:calc(var(--edge) + var(--sl));top:calc(var(--edge) + var(--st));bottom:calc(var(--edge) + var(--sb));width:var(--lw);display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);pointer-events:auto;touch-action:pan-y;border:1px solid var(--pg-line);border-radius:var(--pg-r);background:var(--face);box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden;animation:slideL .4s var(--ease) both}
+/* a list that goes on fades out at its foot */
+#cust .cpanel::after{content:"";position:absolute;left:var(--rail);right:0;bottom:0;height:calc(46px + var(--sb));background:linear-gradient(rgba(9,11,9,0),rgba(9,11,9,.96) 82%);pointer-events:none;opacity:0;transition:opacity .2s}
+#cust .cpanel.below::after{opacity:1}
+
+/* the header, as on every page: Back, whose page it is, what you can do */
+#cust .chead{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:8px;min-height:var(--head);padding:7px 10px 7px 6px;border-bottom:1px solid var(--pg-line)}
+#cust .chead .back{flex:none;min-height:40px;padding:0 10px 0 4px;border-radius:10px;font:400 17px/1 var(--serif)}
+#cust .chead .back:hover{background:rgba(236,229,214,.07);color:var(--em2)}
+#cust #nm.nmttl{flex:1 1 0;height:auto;padding:0 2px;font:400 calc(19px*var(--k))/1.25 var(--serif)}
+#cust .chead .save{flex:none;min-height:40px;padding:0 14px;border-radius:10px;font:400 17px/1 var(--serif)}
+#cust .chead .save:disabled{opacity:.45;cursor:default;border-color:var(--line2)}
+#cust .chead .save.on{background:var(--em);border-color:var(--em);color:#160802;box-shadow:0 4px 16px rgba(232,105,43,.3)}
+#cust .chead .save.on:hover{background:var(--em2);border-color:var(--em2)}
+#cust .chead .ic{flex:none;width:40px;height:40px;border-radius:10px}
+#cust .chead .ic[aria-expanded=true]{border-color:var(--em);color:var(--em2);background:var(--pg-sel)}
+#cust .cbody .big,#cust .cbody button.sm{white-space:nowrap}
+/* its menu: the look of every pop-up */
+#cust .cmenu{position:absolute;right:8px;top:calc(100% - 3px);z-index:5;min-width:236px;display:grid;gap:2px;padding:8px;border:1px solid var(--pg-line);border-radius:var(--pg-r);background:var(--pg-bg);box-shadow:0 24px 70px rgba(0,0,0,.8);animation:mIn .16s var(--ease) both}
+#cust .cmenu button{min-height:44px;padding:0 14px 0 10px;border-radius:10px;font-size:var(--fs-m)}
+#cust .cmenu #bDice{position:relative;margin-top:9px;padding-top:0;border:0;border-radius:10px}
+#cust .cmenu #bDice::before{content:"";position:absolute;left:2px;right:2px;top:-6px;height:1px;background:var(--line2)}
+#cust .cmenu #bDice svg{color:var(--em2)}
+
+/* the kinds: one row each, in two groups; yours above, this loadout's below */
+#cust .ctabs{grid-column:1;grid-row:2;width:auto;display:flex;flex-direction:column;align-items:stretch;gap:2px;margin:0;padding:6px 6px 8px;border:0;border-right:1px solid var(--line2);background:rgba(0,0,0,.2);overflow:hidden auto;scrollbar-width:none;touch-action:pan-y}
+#cust .ctabs::-webkit-scrollbar{display:none}
+#cust .ctabs button[data-v]{flex:1 1 36px;min-height:32px;max-height:44px;display:flex;align-items:center;gap:8px;margin:0;padding:0 6px 0 8px;border:0;border-radius:10px;font-size:calc(13.5px*var(--k));line-height:1.1;text-align:left;white-space:nowrap;color:var(--dim)}
+#cust .ctabs button svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+#cust .ctabs button[data-v]:hover{color:var(--ink);background:rgba(236,229,214,.06)}
+#cust .ctabs button[aria-selected=true]{color:var(--ink);background:var(--pg-sel);box-shadow:inset 0 0 0 1.5px var(--pg-selb)}
+#cust .ctabs button[aria-selected=true] svg{color:var(--em2);opacity:1}
+#cust .ctabs button:focus-visible{outline-offset:-2px}
+#cust .ctabs .ctglabel{flex:none;display:grid;gap:1px;margin:0;padding:3px 8px 5px;border:0;font:400 11px/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--dim);white-space:nowrap}
+#cust .ctabs .ctglabel b{font:400 calc(16px*var(--k))/1.15 var(--serif);color:var(--ink)}
+#cust .ctabs .ctglabel[data-grp=loadout]{margin-top:7px;padding-top:10px;border-top:1px solid var(--pg-line)}
+/* Person and Loadouts as two tabs: a phone only, which has room for the kinds of one of them */
+#cust .ctabs .csec{display:none;padding:3px;gap:3px;border:1px solid var(--pg-line);border-radius:12px;background:rgba(0,0,0,.34)}
+#cust .ctabs .csec button{display:grid;place-items:center;min-height:36px;padding:0 4px;border-radius:9px;color:var(--dim);font:400 calc(16px*var(--k))/1.25 var(--serif)}
+#cust .ctabs .csec button[aria-pressed=true]{color:var(--ink);background:var(--pg-sel);box-shadow:inset 0 0 0 1.5px var(--pg-selb)}
+/* which loadout, and the way to the others */
+#cust .ctabs .lobar{flex:none;display:block;margin:0 0 3px;padding:0;max-width:none}
+#cust .ctabs .lobtn{display:flex;align-items:center;gap:5px;width:100%;max-width:none;min-height:40px;padding:4px 5px;border:1px solid var(--line);border-radius:10px;background:rgba(236,229,214,.055);font-size:calc(13.5px*var(--k));line-height:1.15;color:var(--ink);text-align:left}
+#cust .ctabs .lobtn:hover{border-color:var(--em)}
+#cust .ctabs .lobtn[aria-expanded=true]{border-color:var(--pg-selb);background:var(--pg-sel)}
+/* (its name has to fit: the picture stands without its disc here) */
+#cust .ctabs .loIco{width:20px;height:20px;background:none}
+#cust .ctabs .loIco svg{width:18px;height:18px;opacity:1}
+#cust .ctabs .loBtnN{flex:1;font-weight:400}
+#cust .ctabs .loCv{color:var(--dim)}
+#cust .ctabs .loCv svg{width:12px;height:12px}
+
+/* the list itself. What is in it follows its own width (@container), not the screen's */
+#cust .cbody{grid-column:2;grid-row:2;min-height:0;padding:var(--cpt,8px) 14px 20px;container:clist/inline-size}
+#cust .pbar{margin-left:-14px;margin-right:-14px;padding:10px 14px 8px;background:#0e100e}
+#cust .cbody .cf{border-bottom-color:var(--line2)}
+#cust .cbody .cf:last-child{border-bottom:0}
+#cust .cbody .kc{border-radius:10px;border-color:rgba(236,229,214,.12);background:rgba(255,248,235,.045)}
+#cust .cbody .kc:hover{border-color:rgba(232,105,43,.65);background:rgba(232,105,43,.08)}
+#cust .cbody .kc[aria-checked=true]{border-color:var(--em);background:var(--pg-sel);box-shadow:inset 0 0 0 1px var(--pg-selb)}
+#cust .chips button[aria-checked=true]{background:var(--pg-sel);border-color:var(--em);color:var(--ink);box-shadow:inset 0 0 0 1px var(--pg-selb)}
+#cust .gear .kitg{--pw:60px}
+#cust .feat .pips{display:flex}
+#cust .feat .fv.was{outline:0;color:var(--amber)}
+@container clist (max-width:300px){
+ /* a narrow list: the name and the value on a line, the slider or the buttons under them */
+ #cust .cf.sl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 34px;gap:0;padding:7px 0 3px}
+ #cust .cf.sl .cfh{display:flex;grid-area:1/1;justify-content:space-between;align-items:baseline;gap:8px}
+ #cust .cf.sl .cfv{grid-area:auto;flex:none}
+ #cust .cf.sl input{grid-area:2/1;width:100%;height:34px}
+ #cust .feat{grid-template-columns:38px minmax(0,1fr) 38px;gap:3px 10px;padding:8px 0 10px}
+ #cust .feat .fn{grid-area:1/1/2/3}#cust .feat .fv{grid-area:1/3;text-align:right}
+ #cust .feat .pips{grid-area:2/2;gap:4px}#cust .feat .pips i{flex:1;width:auto;height:14px}
+ #cust .feat .fb{grid-row:2;width:38px;height:36px}#cust .feat .fb:last-child{grid-column:3}
+}
+
+/* a computer: every name fits its tile, three in a row at the least */
+@media (min-height:501px) and (min-aspect-ratio:4/5){
+ #cust .gear .kitg{--pw:66px}
+ @container clist (max-width:230px){#cust .gear .kitg{--pw:54px;gap:5px}#cust .gear .kc.pk{padding-left:1px;padding-right:1px}#cust .gear .kc.pk b{font-size:13px}#cust .gear .kc.pk b.lg{font-size:12px;letter-spacing:-.03em}}
+}
+
+/* ---------- your stats ---------- */
+#cust .sside{position:absolute;right:calc(var(--edge) + var(--sr));top:calc(var(--edge) + var(--st));width:var(--sw);display:flex;flex-direction:column;gap:10px;pointer-events:none;--card:calc(130px*var(--k));animation:slideCol .45s .06s var(--ease) both}
+@keyframes slideCol{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+#cust .spanel{pointer-events:auto;overflow:hidden;padding:10px 14px 12px;border:1px solid var(--pg-line);border-radius:var(--pg-r);background:var(--face);box-shadow:0 20px 56px rgba(0,0,0,.5);
+ /* every line in sight: they share the room there is */
+ --rmax:calc(30px*var(--k));--sf:calc(14.5px*var(--k));--room:calc(100dvh - 2*var(--edge) - var(--st) - var(--sb) - var(--card) - 82px)}
+#cust .spanel .sttop{display:flex;align-items:center;gap:8px;min-height:32px;margin:0 0 8px}
+#cust .spanel h3{margin:0;font:400 calc(18px*var(--k))/1.2 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink);white-space:nowrap}
+#cust .sttabs{display:flex;gap:2px;margin-left:auto;padding:2px;border:1px solid var(--pg-line);border-radius:10px;background:rgba(0,0,0,.34);overflow:visible}
+#cust .sttabs button{min-height:28px;padding:0 9px;border:0;border-radius:8px;font:400 calc(13px*var(--k))/1 var(--sans);letter-spacing:0;color:var(--dim)}
+#cust .sttabs button:hover{color:var(--ink)}
+#cust .sttabs button[aria-selected=true]{color:var(--ink);background:var(--pg-sel);box-shadow:inset 0 0 0 1.5px var(--pg-selb)}
+#stats{--rh:min(var(--rmax),calc(var(--room)/var(--n,23)));display:grid;grid-auto-rows:var(--rh);margin:0}
+/* whole pixels, so every line sits the same */
+@supports(width:round(down,1.5px,1px)){#stats{--rh:min(var(--rmax),round(down,calc(var(--room)/var(--n,23)),1px))}}
+
+/* ---------- the thing you picked ---------- */
+#cust .tcard{position:relative;pointer-events:auto;height:var(--card);display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:46px minmax(0,1fr);align-items:center;gap:6px 12px;padding:10px 14px;border:1px solid var(--pg-line);border-radius:var(--pg-r);background:var(--face);box-shadow:0 20px 56px rgba(0,0,0,.5);overflow:hidden}
+#cust .tcard .tinfo{display:contents}
+#cust .tcard .tpic{width:46px;height:46px}#cust .tcard .tpic svg{width:34px;height:34px}
+#cust .tcard h3{height:46px;display:flex;align-items:center;font:400 calc(18px*var(--k))/1.15 var(--serif)}
+#cust .tcard .tstats{grid-column:1/-1;align-self:start;max-height:none;gap:1px 12px;font-size:calc(12.5px*var(--k));line-height:1.35}
+#cust .tcard .topen,#cust .stbtn{display:none}
+#cust .tstats .tnone{color:var(--dim)}
+
+#cust #dragHint{left:calc((var(--edge) + var(--lw) + 100% - var(--sw) - var(--edge))/2);bottom:calc(16px + var(--sb));text-align:center;color:var(--ink);opacity:.6;text-shadow:0 1px 6px #000}
+
+/* ---------- both kinds of phone: the stats behind a button, the thing as a button ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5),(max-aspect-ratio:4/5){
+ #cust{--head:48px;--bw:calc(128px*var(--k))}
+ #cust .ctabs .csec{display:grid;grid-template-columns:1fr 1fr}
+ #cust .ctabs[data-grp=person] button[data-grp=loadout],#cust .ctabs[data-grp=loadout] button[data-grp=person]{display:none}
+ /* (which group is on is said by the two tabs) */
+ #cust .ctabs .ctglabel{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+ #cust .ctabs button[data-v]{flex:none;height:44px;min-height:0;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:1px;font-size:calc(11.5px*var(--k));line-height:1.12;text-align:center}
+ #cust .ctabs button[data-v] svg{width:19px;height:19px}
+ #cust .ctabs button[data-v] span{white-space:normal}
+
+ #cust .stbtn{position:absolute;z-index:2;display:flex;align-items:center;gap:6px;width:var(--bw);height:40px;padding:0 9px 0 10px;border:1px solid var(--pg-line);border-radius:12px;background:rgba(12,14,12,.82);color:var(--ink);font:400 calc(13px*var(--k))/1.1 var(--sans);white-space:nowrap;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+ #cust .stbtn svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ #cust .stbtn .sg{color:var(--em2)}
+ #cust .stbtn .cv{position:absolute;right:9px;width:14px;height:14px;color:var(--dim);transition:transform .18s}#cust .stbtn:is(.good,.bad) .cv{opacity:0}
+ #cust[data-stats=open] .stbtn{padding-right:29px}
+ #cust .stbtn:hover{border-color:var(--em)}
+ #cust .stbtn.good b{color:var(--good)}#cust .stbtn.bad b{color:#ee7a63}#cust .stbtn b{flex:1;min-width:0;font-weight:400;text-align:left}
+ #cust[data-stats=open] .stbtn{width:auto;border-color:var(--pg-selb);background:var(--pg-sel);box-shadow:none}
+ #cust[data-stats=open] .stbtn .cv{transform:rotate(180deg)}
+ #cust[data-stats=shut] .spanel{display:none}
+ #cust .spanel h3{display:none}
+ #cust .spanel .sttop{position:absolute;min-height:40px;margin:0}
+ #cust .sttabs button{min-height:34px;padding:0 10px}
+
+ /* (as wide for every thing, and the Stats button for every word on it, so nothing here moves when you pick something) */
+ #cust .tcard{position:absolute;height:40px;width:calc(144px*var(--k));display:flex;gap:5px;padding:0 10px 0 5px;border-radius:12px;background:rgba(12,14,12,.82);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+ #cust .tcard .tpic{flex:none;width:36px;height:32px}#cust .tcard .tpic canvas{width:36px;height:32px}#cust .tcard .tpic svg{width:26px;height:26px}
+ #cust .tcard h3{flex:1;height:100%;font:400 calc(13px*var(--k))/1.1 var(--sans);max-height:none}
+ #cust .tcard .tstats{display:none}
+ #cust .tcard .topen{display:block;position:absolute;inset:0;border-radius:inherit}
+ #cust .tcard .topen svg{display:none}
+ #cust .tcard:hover{border-color:var(--em)}
+ #cust .tcard .topen:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+ #cust #dragHint{display:none}
+}
+
+/* ---------- a phone held sideways ---------- */
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ #cust{--edge:0px;--rail:104px;--lw:calc(clamp(266px,35.8vw,316px) + var(--sl));--sw:226px}
+ :root.tx2 #cust{--rail:112px;--lw:calc(clamp(272px,37vw,328px) + var(--sl));--sw:252px}
+ #cust::before{background:linear-gradient(90deg,rgba(4,6,5,.7) 0%,rgba(4,6,5,.55) 36%,rgba(4,6,5,0) 50%)}
+ #cust .cpanel{left:0;grid-template-columns:calc(var(--rail) + var(--sl)) minmax(0,1fr);border-width:0 1px 0 0;border-radius:0}
+ #cust .cpanel::after{left:calc(var(--rail) + var(--sl))}
+ #cust .chead{padding:4px 8px 4px calc(4px + var(--sl));gap:6px}
+ #cust .chead .back{padding-right:6px}
+ /* (a long name: smaller, then on two lines, never cut) */
+ #cust{--nmw:86px}
+ #cust #nm.nmttl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;font-size:clamp(12.5px,calc(var(--nmw)*1.9/var(--nl,9)),calc(17px*var(--k)));line-height:1.1}
+ #cust .chead .save{padding:0 11px;font-size:16px}
+ #cust .ctabs{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:3px;padding:5px 4px 4px calc(4px + var(--sl))}
+ #cust .ctabs button[data-v]{gap:0;font-size:calc(11.5px + (var(--k) - 1)*4px)}#cust .ctabs button[data-v] svg{width:16px;height:16px}
+ #cust .ctabs .csec{grid-column:1/-1;grid-template-columns:1fr;gap:2px;padding:2px;order:-2}
+ #cust .ctabs .csec button{min-height:clamp(30px,9.4dvh,36px);font-size:calc(15px*var(--k))}
+ #cust .ctabs .lobar{grid-column:1/-1;order:-1;margin:0}
+ #cust .ctabs[data-grp=person] .lobar{display:none}
+ #cust .ctabs .lobtn{min-height:34px;gap:4px;padding:2px 5px 2px 8px;font-size:calc(13px*var(--k))}
+ #cust .ctabs .loIco{display:none}
+ #cust .cbody{--cpt:2px;padding:2px 10px 12px}
+ #cust .pbar{margin-left:-10px;margin-right:-10px;padding:7px 10px 6px}
+ #cust .gear .kitg{--pw:50px}
+ #cust .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));justify-items:center;gap:4px}#cust .sw button{width:32px;height:32px}
+ #cust .sside{top:0;bottom:0;right:0;width:calc(var(--sw) + 16px + var(--sr));animation:fade .4s both}
+ #cust .stbtn{right:calc(8px + var(--sr));top:calc(8px + var(--st))}
+ #cust .tcard{right:calc(8px + var(--sr));bottom:calc(8px + var(--sb))}
+ #cust .spanel{position:absolute;right:calc(8px + var(--sr));top:calc(8px + var(--st));width:var(--sw);padding:46px 10px 7px;border-radius:12px;--rmax:calc(23px*var(--k));--sf:calc(13.5px*var(--k));--room:calc(100dvh - 118px - var(--st) - var(--sb))}
+ #cust .spanel .sttop{left:4px;top:1px}#cust .sttabs button{padding:0 7px}
+}
+
+/* ---------- a phone held upright: the header at the top as on every page, the person, and a low sheet ---------- */
+@media (max-aspect-ratio:4/5){
+ #cust{--edge:0px;--cp:clamp(268px,42dvh,440px)}
+ #cust::before{background:linear-gradient(180deg,rgba(4,6,5,.55) 0%,rgba(4,6,5,0) 16%)}
+ #cust .cpanel{left:0;right:0;top:auto;bottom:0;width:auto;height:calc(var(--cp) + var(--sb));padding:0 var(--sr) 0 var(--sl);grid-template-columns:minmax(0,1fr);border-width:1px 0 0;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.45);overflow:visible;animation:fade .35s ease both}
+ #cust .cpanel::after{left:0}
+ #cust .chead{position:absolute;left:0;right:0;top:calc(var(--cp) + var(--sb) - 100dvh - 1px);padding:calc(4px + var(--st)) calc(8px + var(--sr)) 4px calc(4px + var(--sl));border:0;min-height:calc(var(--head) + var(--st))}
+ #cust .chead :is(.save:not(.on),.ic){background:rgba(8,10,8,.62)}
+ #cust .ctabs{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 8px 6px;border:0;border-bottom:1px solid var(--line2);background:none;overflow:visible}
+ #cust .ctabs .csec{grid-column:span 2;order:-2}#cust .ctabs .csec button{font-size:16px}
+ #cust .ctabs .lobar{grid-column:span 2;order:-1;margin:0}
+ #cust .ctabs .lobtn{min-height:44px;gap:7px;padding:4px 10px 4px 7px;border-radius:12px;font-size:calc(15px*var(--k))}
+ #cust .cbody{grid-column:1;grid-row:2;--cpt:4px;padding:4px 14px calc(16px + var(--sb))}
+ #cust .pbar{padding:7px 14px 6px}
+ #cust .sside{left:0;right:0;top:auto;bottom:calc(var(--cp) + var(--sb));width:auto;display:block;animation:fade .4s both}
+ #cust .stbtn{left:calc(8px + var(--sl));bottom:8px}
+ #cust .tcard{right:calc(8px + var(--sr));bottom:8px}
+ /* open: a band on the sheet's back, the buttons still where they were */
+ #cust .spanel{padding:9px calc(12px + var(--sr)) 54px calc(12px + var(--sl));border-width:1px 0 0;border-radius:18px 18px 0 0;box-shadow:none;--rmax:calc(21px*var(--k));--sf:calc(13px*var(--k));--room:calc((100dvh - var(--cp))*.5)}
+ #cust[data-stats=open] .cpanel{border-radius:0;box-shadow:none}
+ #cust .spanel .sttop{left:calc(116px*var(--k) + var(--sl));bottom:8px}
+ #cust[data-stats=open] .tcard{width:auto;padding:0 3px}#cust[data-stats=open] .tcard h3{display:none}
+ #stats{--rh:min(var(--rmax),calc(var(--room)/var(--m,12)));grid-template-rows:repeat(var(--m,12),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:14px}
+}
+
+/* the narrowest header */
+@media (max-height:500px) and (max-width:760px){#cust{--nmw:66px}#cust .chead{gap:4px}#cust .chead .save{padding:0 8px}}
+
+/* a tablet: things as large as the wide sheet has room for */
+@media (max-aspect-ratio:4/5) and (min-width:600px){
+ #cust .gear .kitg{--pw:88px;gap:8px}#cust .gear .tpc{width:min(100%,74px)}#cust .gear .kc.pk{padding:4px 2px 5px}
+ #cust .gear .kc.pk b{font-size:14px}#cust .gear .kc.pk b.lg{font-size:13px}
+ #cust .sw{gap:10px}#cust .sw button{width:38px;height:38px}
+ #cust .ctabs button[data-v]{font-size:calc(13px*var(--k))}
+ #cust .namepane .nmchange{width:auto;justify-self:start;align-self:start;min-width:260px}
+}
+
+/* a short phone: closer lines, so the three sliders of Body are in sight */
+@media (max-aspect-ratio:4/5) and (max-height:700px){
+ #cust{--cp:clamp(266px,42dvh,300px)}
+ #cust .ctabs{gap:2px 4px;padding:5px 8px 3px}#cust .ctabs button[data-v]{height:40px}
+ #cust .ctabs .csec button{min-height:32px}#cust .ctabs .lobtn{min-height:40px}
+ #cust .cbody{--cpt:0px;padding-top:0}#cust .pbar{padding:5px 14px 4px}
+ #cust .namepane{gap:6px;padding:8px 0 0}
+ #cust .cbody .cf.sl{padding:0}#cust .cpanel::after{height:calc(26px + var(--sb))}
+}
+
+/* a message or an achievement comes up over your person, never over the lists or a button */
+body:has(#cust:not([hidden])) #toast{bottom:calc(clamp(268px,42dvh,440px) + var(--sb) + 60px)}
+@media (min-aspect-ratio:4/5){body:has(#cust:not([hidden])) :is(#toast,#achT){left:54vw}body:has(#cust:not([hidden])) #toast{bottom:44px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){body:has(#cust:not([hidden])) :is(#toast,#achT){left:69vw}body:has(#cust:not([hidden])) #toast{bottom:calc(56px + var(--sb));max-width:min(300px,54vw)}body:has(#cust:not([hidden])):has(#dlg:not([hidden],.qbw)) #toast{bottom:calc(8px + var(--sb))}}
+@media (max-aspect-ratio:4/5){body:has(#cust:not([hidden])):has(:is(#dlg:not([hidden],.qbw),#loPopW:not([hidden]))) #toast{top:calc(60px + var(--st));bottom:auto}}
+
+/* ---------- the loadouts: a pop-up like every other, over the lists so the person stays in sight ---------- */
+.lopopw{position:fixed;inset:0;z-index:15;display:grid;align-items:center;justify-items:start;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));background:rgba(3,5,4,.4);pointer-events:auto;animation:dfade .16s ease both}
+.lopop{display:flex;flex-direction:column;width:min(450px,100%);max-height:100%;min-height:0;border:1px solid var(--pg-line);border-radius:var(--pg-r);background:var(--pg-bg);box-shadow:0 30px 90px rgba(0,0,0,.75);overflow:hidden;color:var(--ink);animation:dlgIn .22s cubic-bezier(.2,.7,.2,1) both}
+.lopHead{flex:none;padding:18px 22px 4px}
+.lopHead h2{font:400 23px/1.2 var(--serif)}
+.loNote{margin:4px 0 0;font-size:var(--fs-s);line-height:1.35;color:var(--dim)}
+.loList{flex:1;min-height:76px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:12px 22px;display:grid;gap:8px;align-content:start;scrollbar-width:thin}
+.loCard{display:grid;gap:10px;padding:7px;border:1px solid var(--line2);border-radius:12px;background:rgba(236,229,214,.035)}
+.loCard.cur{border-color:var(--pg-selb);background:var(--pg-sel)}
+.loTop{display:flex;align-items:center;gap:6px}
+.loIco{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(232,105,43,.16);color:var(--em2)}
+.loIco svg,.loIc svg,.loCv svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lopop .loIco{width:32px;height:32px}
+.loPick{flex:1;display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:4px 8px 4px 5px;border-radius:9px;text-align:left;font-size:var(--fs-m)}
+.loPick:hover{background:rgba(236,229,214,.07)}
+.loPickN,.loBtnN{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loBadge{flex:none;margin-left:auto;font-size:12px;color:var(--em2);white-space:nowrap}
+.loCv{flex:none;display:grid;place-items:center}
+.loDel,.loEdit,.loSet{flex:none;min-height:40px;padding:0 12px;border-radius:9px;font-size:var(--fs-s)}
+.loEdit[aria-expanded=true]{border-color:var(--pg-selb);background:var(--pg-sel)}
+.loDel:disabled{opacity:.35;cursor:default}.loDel:disabled:hover{border-color:var(--line)}
+/* Edit: the name and the picture of one loadout; nothing changes until Set name */
+.loCard:not(.editing) :is(.loForm,.loErr,.loIcos){display:none}
+.loForm{display:flex;align-items:center;gap:6px;padding:0 3px}
+.loForm .loNameIn{flex:1;min-width:0;height:40px;padding:0 10px;border-radius:9px;font-size:var(--fs-m)}
+.loIcos{display:flex;flex-wrap:wrap;gap:6px;padding:0 3px 3px}
+.loIc{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);color:var(--dim);background:rgba(0,0,0,.22)}
+.loIc:hover{color:var(--ink);border-color:var(--em)}
+.loIc[aria-pressed=true]{border-color:var(--em);background:var(--pg-sel);color:var(--em2);box-shadow:inset 0 0 0 1px var(--pg-selb)}
+.loErr{margin:0;padding:0 3px;font-size:var(--fs-s);line-height:1.3;color:#ffb4a2}
+.loFoot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 22px 18px}
+.loFoot button{min-height:44px;padding:0 18px;border-radius:10px;font:400 17px/1 var(--serif)}
+.loAdd:disabled{opacity:.5;cursor:default}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .lopopw{padding:calc(8px + var(--st)) calc(8px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl))}.lopop{width:min(390px,56vw)}
+ .lopHead{padding:12px 14px 0}.loList{padding:8px 14px}.loFoot{padding:6px 14px 12px}.loFoot button{min-height:40px;padding:0 14px}
+}
+@media (max-aspect-ratio:4/5){
+ .lopopw{align-items:end;justify-items:center;padding:8px calc(8px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl))}
+ .lopop{width:min(520px,100%);max-height:min(62dvh,560px)}
+ .lopHead{padding:16px 16px 2px}.loList{padding:10px 16px}.loFoot{padding:8px 16px 14px}
+}
+@media (max-aspect-ratio:4/5) and (max-width:400px),(max-height:500px) and (max-width:760px){.loDel,.loEdit{padding:0 9px}.loBadge{display:none}}
+@media (prefers-reduced-motion:reduce){#cust .cpanel,#cust .sside,.lopopw,.lopop{animation:none}}

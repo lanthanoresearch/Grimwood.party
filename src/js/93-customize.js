@@ -112,7 +112,7 @@ function ensureCabUI() {
   const wrap = el('div', 'lopopw'); wrap.id = 'loPopW'; wrap.hidden = true;
   const pop = el('div', 'lopop'); pop.id = 'loPop';
   pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-labelledby', 'loPopT');
-  wrap.append(pop); $('cust').append(wrap);
+  wrap.append(pop); document.body.append(wrap);   // (a screen of its own to keys and controllers: 97b navTop)
   wrap.addEventListener('pointerdown', e => { if (e.target == wrap) loPopClose() });
 }
 function updateSaveBtn() {
@@ -125,11 +125,13 @@ function loPopOpen() {
   const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'true');
   buildLoadouts();
   loPopBuild(); /* always open clean: no editor left over from before it was closed */
+  /* (at once: keys and the controller would start on Done) */
+  if (DEV != 'touch') { const c = document.querySelector('#loPop .loPick[aria-pressed=true]'); c && c.focus({preventScroll: true}) }
 }
 function loPopClose() {
   const w = $('loPopW'); if (w) w.hidden = true;
-  LO_POP.open = false; LO_POP.edit = '';
-  const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'false');
+  const was = LO_POP.open; LO_POP.open = false; LO_POP.edit = '';
+  const b = $('loBtn'); if (b) { b.setAttribute('aria-expanded', 'false'); if (was && DEV != 'touch' && !$('cust').hidden) b.focus({preventScroll: true}) }
 }
 function loNameChanged(l, card) {
   const nm = l.name || 'Loadout';
@@ -142,7 +144,6 @@ function loNameChanged(l, card) {
   if (l.id == ME.cur) {
     if ($('loBtnN')) $('loBtnN').textContent = nm;
     const b = $('loBtn'); if (b) b.setAttribute('aria-label', 'Loadout: ' + nm + '. Open the loadouts list.');
-    const gl = document.querySelector('#ctabs .ctglabel[data-grp=loadout]'); if (gl) gl.textContent = 'Loadout — ' + nm;
   }
 }
 let LO_BAR_KEY = '';
@@ -168,9 +169,7 @@ function loPopBuild() {
   pop.textContent = '';
   const head = el('header', 'lopHead');
   const h = el('h2', null, 'Loadouts'); h.id = 'loPopT'; head.append(h);
-  const tools = el('div', 'loTools');
-  const x = el('button', 'ic loX'); x.id = 'loClose'; x.type = 'button'; x.title = 'Close'; x.setAttribute('aria-label', 'Close loadouts');
-  x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = loPopClose; tools.append(x); head.append(tools); pop.append(head);
+  head.append(el('p', 'loNote', 'Changes are kept when you press Save.')); pop.append(head);
   const list = el('div', 'loList'); list.id = 'loList'; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'Your loadouts');
   for (const [i, l] of ME.loadouts.entries()) {
     const ic = loIconPick(l, i), isCur = l.id == ME.cur, editing = LO_POP.edit == l.id, nmTxt = l.name || 'Loadout';
@@ -229,8 +228,11 @@ function loPopBuild() {
   const foot = el('footer', 'loFoot');
   const add = el('button', 'sm loAdd', ME.loadouts.length >= 4 ? '4 loadouts (the most)' : '+ New loadout'); add.id = 'loNew'; add.type = 'button'; add.setAttribute('aria-label', 'New loadout');
   add.disabled = ME.loadouts.length >= 4; add.onclick = newLoadout;
-  foot.append(add, el('span', 'loNote', 'Changes wait for Save.')); pop.append(foot);
+  const x = el('button', 'big', 'Done'); x.id = 'loClose'; x.type = 'button'; x.onclick = loPopClose;
+  foot.append(add, x); pop.append(foot);
   if (inPop && fid) { const f = document.getElementById(fid); if (f) f.focus({preventScroll: true}) }
+  /* the one being edited, else the one in use, whole and in sight */
+  { const c = list.querySelector('.editing') || list.querySelector('.cur'); if (c) list.scrollTop = c.offsetTop - list.offsetTop - max(8, list.clientHeight - c.offsetHeight - 8) }
 }
 function buildLoadouts() {
   ensureCabUI(); const bar = $('loBar') || LO_BAR_NODE; if (!bar) return;
@@ -264,7 +266,7 @@ function newLoadout() {
     while (names.has(('loadout ' + n).toLowerCase())) n++;
     let k = ME.loadouts.length + 1, id; const used = new Set(ME.loadouts.map(l => l.id));
     do { id = 'l' + k++; } while (used.has(id));
-    const usedIc = new Set(ME.loadouts.map(l => l.ic));
+    const usedIc = new Set(ME.loadouts.map((l, i) => loIconPick(l, i)[0]));   // (an old one has none of its own: what it shows counts)
     const ic = (LO_ICONS.find(x => !usedIc.has(x[0])) || LO_ICONS[ME.loadouts.length % LO_ICONS.length])[0];
     ME.loadouts.push({ id, name: 'Loadout ' + n, ic, ap: base });
     ME.cur = id; ME.ap = joinAp(sp.p, base); CUST.mine = null; refreshDraftView();
@@ -445,9 +447,11 @@ function custAsk(k) {
   custMore(false);
   if (CUST.tab == 'name') { openNameFlow(); return }
   const t = tabName();
+  /* (body: its looks stay when it is a random one) */
+  const what = k == 'rand' && bodyTab() ? 'your height, build and wits' : 'everything under ' + CTABS.find(t => t[0] == CUST.tab)[1], back = ' Undo brings yours back, and nothing is kept until you press Save.';
   const Q = {
-    rand: bodyTab() ? ['Randomize your body?', 'This replaces your saved height, build and wits with new ones. Your looks, clothes and points stay. You can undo it. Nothing is saved until you press Save.', 'Randomize', custRand] : ['Randomize your ' + t + '?', 'This replaces everything under ' + t + ' in this loadout with a new random pick. You can undo it. Nothing is saved until you press Save.', 'Randomize', custRand],
-    reset: ['Reset your ' + t + '?', 'This replaces everything under ' + t + ' in this loadout with the starting choice. You can undo it. Nothing is saved until you press Save.', 'Reset', custReset],
+    rand: ['Randomize your ' + t + '?', 'This picks ' + what + ' at random.' + back, 'Randomize', custRand],
+    reset: ['Reset your ' + t + '?', 'This puts ' + what + ' back to the starting choice.' + back, 'Reset', custReset],
   }[k];
   if (!Q) return;
   /* only ever on a yes: if the question cannot be shown, nothing changes */
@@ -456,7 +460,7 @@ function custAsk(k) {
 $('bUndo').onclick = () => { custUndo(); $('bUndo').disabled = !CUST.undo.length; if (!CUST.undo.length) custMore(false) };
 $('bReset').onclick = () => custAsk('reset');
 $('bRand').onclick = () => custAsk('rand');
-$('bDice').onclick = () => { custMore(false); dlgOpen({ title: 'Open Quick build?', text: 'Quick build can replace your saved person and loadout when you press Save. Your current person is kept until then.', returnFocus: $('bMore'), buttons: [['Cancel', 'txt'], ['Open', 'big', () => { qbOpen(); return false }]] }) };   // Quick build: whole people (93d)
+$('bDice').onclick = () => { custMore(false); dlgOpen({ title: 'Open Quick build?', text: 'It makes a new person for you to try on. Yours is kept until you press Save.', returnFocus: $('bMore'), buttons: [['Cancel', 'txt'], ['Open', 'big', () => { qbOpen(); return false }]] }) };   // Quick build: whole people (93d)
 $('bMore').onclick = e => { e.stopPropagation(); custMore() };
 addEventListener('pointerdown', e => { if (CUST.more && !e.target.closest('#cMore,#bMore')) custMore(false) }, true);
 
@@ -473,8 +477,6 @@ function custUI() {
   const tb = $('ctabs'); const loBar = $('loBar') || LO_BAR_NODE; tb.textContent = '';
   const grp = CUST.grp = tabGrp(CUST.tab); (CUST.grpTab = CUST.grpTab || {})[grp] = CUST.tab;
   tb.dataset.grp = grp; $('cust').dataset.sec = grp;
-  const loName = (ME.loadouts.find(l => l.id == ME.cur) || {}).name || 'Loadout';
-  let total = 0;
   /* your person and your loadouts, two clear sections. A phone has room for two tabs, Person and Loadouts, and shows the kinds
      of the one that is on; a computer has both in one rail, split by a line (the CSS decides). The loadout switch is part of the
      Loadout section, above its kinds. */
@@ -484,22 +486,21 @@ function custUI() {
     b.onclick = () => custSec(g); sec.append(b);
   }
   tb.append(sec);
-  for (const [g, glabel] of [['person', 'Person — shared'], ['loadout', 'Loadout — ' + loName]]) {
+  for (const [g, gn, gt] of [['person', 'Person', 'for every loadout'], ['loadout', 'Loadout', 'clothes and gear']]) {
     let first = true;
     for (const [v, n] of CTABS) {
       if (!tabKeys(v).length || tabGrp(v) != g) continue;
       if (first) {
-        const lab = el('div', 'ctglabel', glabel); lab.dataset.grp = g; lab.setAttribute('aria-hidden', 'true'); tb.append(lab);
+        const lab = el('div', 'ctglabel'); lab.append(el('b', null, gn), gt); lab.dataset.grp = g; lab.setAttribute('aria-hidden', 'true'); tb.append(lab);
         if (g == 'loadout' && loBar) tb.append(loBar);
         first = false;
       }
       const b = el('button'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TAB_IC[v] + '</svg>'; b.append(el('span', null, n));
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v; b.dataset.grp = g;
       b.onclick = () => { if (CUST.tab != v) custGo(v) };
-      tb.append(b); total++;
+      tb.append(b);
     }
   }
-  tb.style.setProperty('--k', total);
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
   if (CUST.tab == 'name') d.append(namePanel());
@@ -684,7 +685,8 @@ function featsUI(d) {
     for (const r of rows) {
       const v = ME.ap[r.k]; r.v.textContent = '+' + v; r.v.classList.toggle('was', v < want[r.k]);
       [...r.pts.children].forEach((p, i) => p.className = i < v ? 'on' : i < want[r.k] ? 'was' : '');
-      r.minus.disabled = v <= 0; r.plus.disabled = v >= 5 || L <= 0;
+      /* (still there for keys and a controller: one that went away under the frame would throw it somewhere else) */
+      r.minus.setAttribute('aria-disabled', v <= 0); r.plus.setAttribute('aria-disabled', v >= 5 || L <= 0);
     }
   });
 }
@@ -710,11 +712,11 @@ addEventListener('keydown', e => { if (G.phase == 'menu' && MENU.mode == 'home' 
 let custPad = [];
 function custPadTick(dt) {
   const g = padOf(); if (!g) return;
-  const B = g.buttons.map(b => b.pressed), P = i => B[i] && !custPad[i]; custPad = B;
+  const B = g.buttons.map(b => b.pressed), was = custPad, P = i => B[i] && !was[i]; custPad = B;
   /* B that just closed the settings over this screen should not also close the screen */
   const setWas = CUST.setOpen; CUST.setOpen = !$('set').hidden || !$('how').hidden || !!DLG.on || CUST.more;
   if (!custOpen()) return;
   /* (B, the bumpers and the triggers are the same on every screen: 97b navPad) */
-  if (P(3) && !setWas) custAsk('rand');
+  if (P(3) && !setWas && !LO_POP.open && CUST.tab != 'name') custAsk('rand');
   const x = g.axes[2] || 0; if (abs(x) > .2) { MENU.spin += x * 2.4 * dt; MENU.spinT = MENU.spin }
 }

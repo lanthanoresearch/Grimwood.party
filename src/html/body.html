@@ -39,7 +39,7 @@
  <div id="cust" hidden>
   <div class="cpanel">
    <header class="chead">
-    <button class="back" id="bCDone" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button>
+    <button class="back" id="bCDone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button>
     <div id="nm" class="nmttl">Your name</div>
     <button class="ic" id="bMore" aria-label="More: undo, randomize, reset, quick build" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3.2"/></svg></button>
     <div class="cmenu" id="cMore" role="menu" hidden>
@@ -54,8 +54,10 @@
   </div>
   <!-- two parts, never mixed: you, and the thing you have picked (93c-thing-card) -->
   <div class="sside" id="sside">
+  <!-- a phone only: the stats open and close with this (93b statsShow) -->
+  <button type="button" class="stbtn" id="stBtn" aria-controls="spanel" aria-expanded="false"><svg class="sg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h7"/></svg><b id="stBtnT">Stats</b><svg class="cv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
   <aside class="spanel" id="spanel" aria-label="Your stats">
-   <div class="sttop"><h3>You</h3><div class="sttabs" id="stTabs" role="tablist" aria-label="Stats view"><button type="button" role="tab" data-v="simple" id="stSimple" aria-selected="true">Simple</button><button type="button" role="tab" data-v="detailed" id="stDetailed" aria-selected="false" tabindex="-1">Detailed</button></div></div>
+   <div class="sttop"><h3>Your stats</h3><div class="sttabs" id="stTabs" role="tablist" aria-label="Stats view"><button type="button" role="tab" data-v="simple" id="stSimple" aria-selected="true">Simple</button><button type="button" role="tab" data-v="detailed" id="stDetailed" aria-selected="false" tabindex="-1">Detailed</button></div></div>
    <div id="stats" role="tabpanel"></div>
    <p class="said" id="sSay" aria-live="polite"></p>
   </aside>

@@ -11,6 +11,7 @@ const NEWS = [
     'Quiet, eerie music under the night. Turn it up, down or off in Settings, Audio.',
     'Every page and pop-up now shares one clean look, on computers, tablets and phones, and the tab you are in lights up.',
     'Create a game asks for its name, and public or code only. That stays until you leave. Friends can join at once, even while you are still setting it up.',
+    'Customize shows your person much bigger, from hat to toes, on every screen. On a phone your stats open from a small button.',
     'Friends and Find players show who played last first. Each person has one main button, and the rest is behind the three dots.',
     'How to play is a full page now: what to do, then every control for the way you play.',
     'In the lobby, dragging up and down looks the same way as it does in a night.',

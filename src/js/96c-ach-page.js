@@ -210,6 +210,7 @@ function achToastPlace(now) {
   const avoid = r => { if (r.height > 0 && r.right > x0 - 8 && r.left < x1 + 8) y = max(y, r.bottom + 8) };
   const tip = $('tip'); if (tip && !tip.hidden && G.phase == 'play' && !$('hud').hidden) avoid(tip.getBoundingClientRect());
   const nc = $('nc'); if (nc) for (const c of nc.children) avoid(c.getBoundingClientRect());
+  if (!$('cust').hidden) avoid(document.querySelector('#cust .chead').getBoundingClientRect());
   const top = y ? y + 'px' : '';
   if (T.style.top != top) { T.classList.toggle('mv', !now); T.style.top = top }
 }

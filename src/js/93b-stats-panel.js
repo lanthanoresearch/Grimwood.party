@@ -49,8 +49,8 @@ const STP_ICON = {good: '<path d="M1.6 5.6 4 8l4.6-5.6"/>', bad: '<path d="m2 2 
 /* a fresh start, nothing marked (the screen opens) */
 function statsReset() { clearTimeout(STP.settle); STP.now = STP.from = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null); statsTidy() }
 
-/* small sideways phones show short stat names, so the numbers stay readable beside the person */
-const STAT_SHORT = {speed: 'Speed', stamina: 'Stamina', health: 'Life', strength: 'Strength', footing: 'Footing', sight: 'Sight', warm: 'Warmth', reach: 'Reach', hands: 'Hands', night: 'Night', hearing: 'Hearing', calm: 'Nerve', hide: 'Hiding', seen: 'Seen', noise: 'Noise', heat: 'Heat', guard: 'Guard'};
+/* a phone held sideways: the same names, the longest a word shorter */
+const STAT_SHORT = {speed: 'Speed', warm: 'Warmth', noise: 'Noise'};
 const compactStats = () => innerHeight <= 500 && innerWidth > innerHeight;
 function statsTabsUI() {
   const box = $('stTabs'); if (!box) return;
@@ -61,6 +61,21 @@ function statsSetView(v) {
   STP.view = v; try { store.set('statview', v) } catch (e) {}
   STP.now = STP.from = null;
   statsTabsUI(); statsUI();
+}
+/* On a computer the stats are always there (its button is hidden). On a phone they would stand where your person does, so a small button opens and
+   closes them, as you left it last time. While they are closed the button itself says for a moment what a choice changed most */
+function statsShow(v) {
+  STP.open = !!v; store.set('statopen', STP.open ? 1 : 0); statsShut(); statsUI(); MENU.freeT = 0;
+}
+function statsShut() {
+  const v = STP.open; $('cust').dataset.stats = v ? 'open' : 'shut';
+  $('stBtn').setAttribute('aria-expanded', v ? 'true' : 'false'); statsBrief(null);
+}
+function statsBrief(d) {
+  clearTimeout(STP.brief); const b = $('stBtn'), t = d ? d.s.name.replace(/^(Run|Winter|Walking) (.)/, (m, w, c) => c.toUpperCase()) + ' ' + (d.dv > 0 ? '+' : '−') + statNum(d.s, abs(d.dv)) : 'Stats', T = $('stBtnT');
+  if (T.textContent != t) T.textContent = t;
+  b.classList.toggle('good', !!d && d.dv > 0 != statLower(d.s)); b.classList.toggle('bad', !!d && d.dv > 0 == statLower(d.s));
+  if (d) STP.brief = setTimeout(() => statsBrief(null), 2600);
 }
 function statsBuild(L) {
   const box = $('stats'); box.textContent = ''; STP.rows = {};
@@ -114,7 +129,7 @@ function statsUI() {
     o.fill.style.width = 100 * min(a, b) + '%';
     if (dv) { o.part.style.left = 100 * min(a, b) + '%'; o.part.style.width = 100 * abs(a - b) + '%'; o.part.classList.toggle('gone', b < a) }
   }
-  if (changed) statsLater();
+  if (changed) { statsLater(); if (!STP.open) statsBrief(statsDiff()[0]) }
   statsFit(); thingUI();
 }
 /* the letters are as large as the lines are tall and the longest line is wide: its name, the biggest mark there can be and
@@ -141,18 +156,21 @@ function statsLater() {
   if (STP.held) return;
   STP.settle = setTimeout(() => { statsSay(); STP.from = null }, 600);
 }
+/* what the change being made does to each stat, the biggest first */
+function statsDiff() {
+  const D = [];
+  if (STP.from && STP.now) for (const k in STP.now) {
+    const s = STP.now[k], z = STP.from[k]; if (!z) continue;
+    const v = statShown(s, s.total), dv = +(v.n - statShown(s, z.total).n).toFixed(s.fmt);
+    if (dv) D.push({s, v, dv, by: abs(statShare(s, s.total) - statShare(s, z.total))});
+  }
+  return D.sort((a, b) => b.by - a.by);
+}
 /* for a screen reader, once per change and never on every step of a drag: the few biggest changes, "Run speed 12.7 mph,
    up 0.4" */
 function statsSay() {
-  if (!STP.from || !STP.now) return;
-  const D = [];
-  for (const k in STP.now) {
-    const s = STP.now[k], z = STP.from[k]; if (!z) continue;
-    const v = statShown(s, s.total), dv = +(v.n - statShown(s, z.total).n).toFixed(s.fmt);
-    if (dv) D.push([abs(statShare(s, s.total) - statShare(s, z.total)), s.name + ' ' + v.t + v.u + ', ' + (dv > 0 ? 'up ' : 'down ') + statNum(s, abs(dv))]);
-  }
-  D.sort((a, b) => b[0] - a[0]);
-  $('sSay').textContent = D.slice(0, 4).map(x => x[1]).join('. ') + (D.length > 4 ? '. And ' + (D.length - 4) + ' more.' : D.length ? '.' : '');
+  const D = statsDiff(); if (!STP.from) return;
+  $('sSay').textContent = D.slice(0, 4).map(x => x.s.name + ' ' + x.v.t + x.v.u + ', ' + (x.dv > 0 ? 'up ' : 'down ') + statNum(x.s, abs(x.dv))).join('. ') + (D.length > 4 ? '. And ' + (D.length - 4) + ' more.' : D.length ? '.' : '');
 }
 /* while a finger is on a slider nothing is said */
 {
@@ -160,6 +178,8 @@ function statsSay() {
   body.addEventListener('pointerdown', e => { if (e.target.matches && e.target.matches('input[type=range]')) { clearTimeout(STP.settle); STP.held = true } }, true);
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (STP.held) { STP.held = false; if (STP.from) statsLater() } });
 }
+STP.open = !!store.get('statopen', 0); statsShut();
+$('stBtn').onclick = () => statsShow(!STP.open);
 /* Simple / Detailed: the chosen tab is kept for next time */
 {
   const tabs = $('stTabs');

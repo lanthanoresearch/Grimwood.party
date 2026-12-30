@@ -97,11 +97,11 @@ const re3 = await J(`return {tab:CUST.tab, view:STP.view, keys:[...$('stats').ch
 ok(re3.tab == 'body' && re3.view == 'detailed' && re3.sel == 'true' && re3.keys.includes('sight'), 'the stats tab stays Detailed after a page reload (and an explicit page still opens that page)');
 for (const [w, h] of [[1280, 720], [360, 740], [844, 390]]) {
   await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(120);
-  await E(`if(!$('cust').hidden)closeCustNow();menuScene();show('menu');openCust('body');0`); await p.waitForTimeout(80);
+  await E(`if(!$('cust').hidden)closeCustNow();menuScene();show('menu');openCust('body');statsShow(true);0`); await p.waitForTimeout(80);
   for (const view of ['simple', 'detailed']) {
     await E(`document.querySelector('#st${view == 'simple' ? 'Simple' : 'Detailed'}').click();0`); await p.waitForTimeout(80);
     const lay = await J(`const R=e=>e.getBoundingClientRect(),pn=R($('spanel')),tb=R($('stTabs')),rows=[...$('stats').children].map(R),W=innerWidth,H=innerHeight;
-      return {ok:pn.left>=-.5&&pn.top>=-.5&&pn.right<=W+.5&&pn.bottom<=H+.5,tabsIn:tb.left>=pn.left-.5&&tb.right<=pn.right+.5&&tb.top>=pn.top-.5&&tb.bottom<=pn.bottom+.5,noOverlap:rows.every(r=>r.top>=tb.bottom-.5),n:rows.length,sel:document.querySelector('#stTabs [aria-selected=true]').dataset.v}`);
+      return {ok:pn.left>=-.5&&pn.top>=-.5&&pn.right<=W+.5&&pn.bottom<=H+.5,tabsIn:tb.left>=pn.left-.5&&tb.right<=pn.right+.5&&tb.top>=pn.top-.5&&tb.bottom<=pn.bottom+.5,noOverlap:rows.every(r=>r.top>=tb.bottom-.5||r.bottom<=tb.top+.5),n:rows.length,sel:document.querySelector('#stTabs [aria-selected=true]').dataset.v}`);
     ok(lay.ok && lay.tabsIn && lay.noOverlap && lay.sel == view && lay.n == (view == 'simple' ? 8 : 17), w + 'x' + h + ' ' + view + ': the stats tabs and every row fit the panel', lay);
   }
 }

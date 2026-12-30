@@ -20,6 +20,9 @@ Owner messages 336 (this work), 49, 88, 112, 121, 142, 217, 219. Words of 336: "
 14. **How to play** (90b-how): written from ACTS, JOBS and the player's own keys, so a new control is in it by itself. A touch button needs its name in TNM and its picture in TIC (86-hud-touch).
 15. **A row of a person**: picture, name, one line about them, one button (Invite in a lobby, else Join, else Message), and the rest behind the dots. The dots open a list, one thing under the other (`dlgActs`, 95e-notices). A row that only opens the profile ends in an arrow. A message has the speech bubble; the handset is the phone you hold in a night (and the Chat button of a game).
 16. **Small news** (a friend's card, an achievement, the line about what you just did): one look, one pile, placed by 95e-notices where it covers no header, tab or main button. A phone shows one at a time. Never place one with CSS of its own in a menu.
+   Customize (`src/css/ui-dock2-cust.css` places everything, nothing else does): the person has at least 46 percent of the width on a
+   computer and more than half of the screen on a phone, hat to feet, and nothing lies over them. On a phone the stats are a
+   button that opens them; it remembers. The camera frames whatever is left free (`menuFree`). Test: `scripts/test-cust-room.mjs`.
 
 ## Look at it
 

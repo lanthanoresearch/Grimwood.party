@@ -82,12 +82,17 @@ function navFind(cur, list, x, y) {
   }
   if (W) return W;
   if (!Q.length && y) Q.push(...Z);
+  /* Customize with its lists at the side: up and down stay on the side you are on, left and right cross over */
+  if (y && innerWidth > innerHeight * .8 && cur.closest('#cust')) { const in_ = !!cur.closest('.cpanel'), S = Q.filter(k => !!k.e.closest('.cpanel') == in_); if (!S.length) return null; Q.splice(0, Q.length, ...S) }
   for (let p = cur.parentElement; p; p = p.parentElement) {
     const I = Q.filter(k => p.contains(k.e) && (y || !k.side)); if (!I.length) { if (p == document.body) break; continue }
     if (!y) return I.reduce((a, b) => b.f + abs(b.q.y - C.y) * .5 < a.f + abs(a.q.y - C.y) * .5 ? b : a).e;
     const n = I.reduce((a, b) => b.f < a.f - .5 || abs(b.f - a.f) < .5 && b.q.h < a.q.h ? b : a), row = I.filter(k => y > 0 ? k.q.t < n.q.b - n.q.h * .5 : k.q.b > n.q.t + n.q.h * .5);
     /* whole controls right under you and before that one: its group lies round them (the code at the top and Open lobby at the foot, the settings between), so not past them */
     if (Q.some(k => k.f + k.q.h <= n.f + 1 && !p.contains(k.e) && min(k.q.r, C.r) - max(k.q.l, C.l) > 8)) continue;
+    /* Customize on an upright phone: its header is at the top of the screen and its lists at the foot, and the small buttons over
+       your person are between the two */
+    if (p.classList.contains('cpanel') && Q.some(k => !p.contains(k.e) && k.f < n.f - 40)) continue;
     const s = k => navGap(ax, k.q.l, k.q.r) * 10 + abs(k.q.x - C.x) * .1;
     return row.reduce((a, b) => s(b) < s(a) ? b : a).e;
   }
@@ -285,6 +290,7 @@ function navBack(how) {
   const T = navTop(), r = T && T.screen; if (!r) return;
   if (DLG.on && r.id == 'dlg') { dlgCancel(); return }
   const P = $('chP'); if (r == P) { chpBack(); return }
+  if (LO_POP.open) { loPopClose(); return }   // the loadouts (93)
   if (CUST.more) { custMore(false); if (DEV != 'touch') $('bMore').focus({preventScroll: true}); return }
   if (r.id == 'how' && playing()) { if (how == 'pad') closeHow(0); else $('hwY').click(); return }
   if (r.id == 'pause') { togglePause(false); return }
