@@ -97,11 +97,11 @@ def carry(x, want):
         if audible(y) >= want * loud(y)[0]: break
     y = np.tanh(y / np.abs(y).max() * 1.6); return y
 
-def press(x, want):
-    """a hard first knock pressed until what follows it can be as loud as it has to be: `want` of the peak"""
+def press(x, want, i=0):
+    """a hard first knock pressed until what follows it can be as loud as it has to be: `want` of the peak (i: 0 the loudest moment, 1 all of it)"""
     for g in np.arange(1, 6, .25):
         y = np.tanh(x / np.abs(x).max() * g)
-        if loud(y)[0] / np.abs(y).max() >= want: break
+        if loud(y)[i] / np.abs(y).max() >= want: break
     return y
 
 # ---- what goes where ----
@@ -425,6 +425,7 @@ def pack():
             if want: x = carry(x, want)
             T = FIX.get(bank) or FIX.get('_'.join(bank.split('_')[:2])) or LV.get(TWIN.get(bank, bank)); s, l = loud(x); pk = np.abs(x).max()
             if not lp and T[0] / s > 1.2 * T[2] / pk: x = press(x, T[0] / (1.15 * T[2])); s, l = loud(x); pk = np.abs(x).max()
+            if lp and bank in ('L_camp', 'L_torch') and T[1] / l > 1.2 * T[2] / pk: x = press(x, T[1] / (1.15 * T[2]), 1); s, l = loud(x); pk = np.abs(x).max()
             k = T[1] / l if lp else T[0] / s
             k = min(k, 1.2 * T[2] / pk); y = x / pk * .8; k *= pk / .8 * TRIM.get(bank, 1)
             if lp: y = np.r_[y[-PAD:], y, y[:PAD]]

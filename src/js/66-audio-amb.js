@@ -42,12 +42,12 @@ function auAmbience(dt, ear, mons, S_) {
   /* over the edge of the world the forest falls away (31e says how far) */
   const rk = AUA.rimK, wk = st * (1 - .45 * ro) / (1 + 1.5 * rk), lk = bare * (1 - .6 * ro) / (1 + 3.5 * rk), rr = 1.06 - .2 * W.s;
   /* ---- beds, in your head ---- */
-  auEmit('wind0', 'L_wind', null, (.015 + .4 * b + .62 * gs) * wk, { i: 0, pan: -.6, send: 0, lp: inLP, tc: .6 });
-  auEmit('wind1', 'L_wind', null, (.015 + .4 * b + .6 * g2) * wk, { i: 1, pan: .6, send: 0, lp: inLP, tc: .6 });
-  auEmit('can0', 'L_canopy', null, (.06 * b + .5 * gs) * lk, { i: 0, pan: -.8, send: 0, lp: inLP, tc: .4 });
-  auEmit('can1', 'L_canopy', null, (.06 * b + .46 * g2) * lk, { i: 1, pan: .8, send: 0, lp: inLP, tc: .6 });
-  auEmit('rain0', 'L_rain', null, .62 * rn * (1 - .62 * ro), { i: 0, rate: rr, pan: -.7, send: 0, lp: inLP, tc: .5 });
-  auEmit('rain1', 'L_rain', null, .58 * rn * (1 - .62 * ro), { i: 1, rate: rr, pan: .7, send: 0, lp: inLP, tc: .5 });
+  auEmit('wind0', 'L_wind', null, (.015 + .46 * b + .7 * gs) * wk, { i: 0, pan: -.6, send: 0, lp: inLP, tc: .6 });
+  auEmit('wind1', 'L_wind', null, (.015 + .46 * b + .68 * g2) * wk, { i: 1, pan: .6, send: 0, lp: inLP, tc: .6 });
+  auEmit('can0', 'L_canopy', null, (.2 * b + 1.05 * gs) * lk, { i: 0, pan: -.8, send: 0, lp: inLP, tc: .4 });
+  auEmit('can1', 'L_canopy', null, (.2 * b + .98 * g2) * lk, { i: 1, pan: .8, send: 0, lp: inLP, tc: .6 });
+  auEmit('rain0', 'L_rain', null, .73 * rn * (1 - .62 * ro), { i: 0, rate: rr, pan: -.7, send: 0, lp: inLP, tc: .5 });
+  auEmit('rain1', 'L_rain', null, .69 * rn * (1 - .62 * ro), { i: 1, rate: rr, pan: .7, send: 0, lp: inLP, tc: .5 });
   auEmit('roof', 'L_roof', null, .8 * rn * ro, { i: 0, send: 0, tc: .4 });
   /* a storm howls: the wind once more, through a throat that opens with each gust */
   if (W.s > .02) auEmit('howl', 'L_wind', null, W.s * (.15 + 1.3 * gs * gs) * (1 - .4 * ro), { i: 1, ft: 'bandpass', q: 5, lp: 300 + 430 * gs, send: 0, tc: .6 });
