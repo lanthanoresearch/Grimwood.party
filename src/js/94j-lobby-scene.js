@@ -78,7 +78,7 @@ function lobFree(P, n) {
   let s = .12; for (const a of V) a.q.hid = 9; for (const a of V) { if (a.D < cz) s = min(s, abs(a.x) - .75 / cz - .3 / a.D + .05); for (const b of V) if (a.D < b.D - .3) { const o = abs(a.x - b.x) - .33 / a.D - .26 / b.D, up = b.face - a.top; const f = max(o, up > 0 ? min(up, .05) + o * .3 : -9); b.q.hid = min(b.q.hid, f); s = min(s, f) } }
   return s;
 }
-const lobAt = (x, z) => menuAt(x, LOB_Z + z);
+const lobAt = (x, z) => menuAt(x - 2.6, LOB_Z + z);   // (beside the lamp post, which stands behind it and to the right)
 
 /* ---------- who is here, and where they are going ----------
    Every person has a walker h._w: where they are on the ring (a: the way round, k: 1 on it, more outside), how fast, and
@@ -108,10 +108,10 @@ function lobSceneSync() {
       h = LOB_SC.ents.get(p.id);
       if (!h || !G.ents.includes(h)) {
         h = mkHunter({id: 300 + (++LOB_SC.seq), ap, name: '', show: 1});
-        h._lob = 1; h.state = 'ok'; h.ground = true; h.vel = [0, 0, 0];
+        h._lob = 1; h.state = 'ok'; h.ground = true; h.vel = [0, 0, 0]; const come = !open && !again && !S.calm, k = come ? 1 + 7.5 / lobRingR(P.length) : 1; h.pos = lobAt(L[i].x * k, L[i].z * k);
         lobDress(h, ap, sig); G.ents.push(h); LOB_SC.ents.set(p.id, h);
         /* whoever was here when the lobby opened stands in it; who comes later walks in out of the dark */
-        if (!open && !again && !S.calm) h._w = lobWalker(L[i], 1 + 7.5 / lobRingR(P.length), 1);
+        if (come) h._w = lobWalker(L[i], k, 1);
       } else if (h._apSig !== sig) lobDress(h, ap, sig);
     }
     h._p = p; h._i = i;
@@ -247,8 +247,8 @@ function lobLights(LC) {
   const R = LOB_SC.R || lobRingR(P.length), f = lobAt(0, 0), cam = MENU.camInfo && MENU.camInfo.cam, F = flick(771) * .75 + .28;
   const ux = cam ? cam[0] - f[0] : 0, uz = cam ? cam[2] - f[2] : 1, ul = hypot(ux, uz) || 1, u = [ux / ul, 0, uz / ul], sd = [u[2], 0, -u[0]];
   const at = (z, x, y) => [f[0] + u[0] * z + sd[0] * x, f[1] + y, f[2] + u[2] * z + sd[2] * x], k = .7 + R * .22;
-  LC.push({p: [f[0] + sin(T0 * 7) * .03, f[1] + 1.05, f[2] + cos(T0 * 9) * .03], c: [21 * F * k, 9.4 * F * k, 3.3 * F * k], r: R + 17, i: 771});
-  LC.push({p: at(R + 3.4, 1.9, 3.1), c: [7.6 * k, 6.7 * k, 5.6 * k], r: R * 2 + 11});
+  LC.push({p: [f[0] + sin(T0 * 7) * .03, f[1] + 1.05, f[2] + cos(T0 * 9) * .03], c: [13.5 * F * k, 6 * F * k, 2.1 * F * k], r: R + 15, i: 771});
+  LC.push({p: at(R + 3.4, 1.9, 3.1), c: [6.2 * k, 5.4 * k, 4.5 * k], r: R * 2 + 11});
   LC.push({p: at(R + 2.6, -2.6, 2.3), c: [3.0 * k, 3.0 * k, 3.1 * k], r: R * 2 + 9});
   LC.push({p: at(-R - 2.4, .6, 4.2), c: [2.6 * k, 3.4 * k, 4.8 * k], r: R * 2 + 9});
 }

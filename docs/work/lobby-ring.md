@@ -1,0 +1,42 @@
+# The lobby is a ring round a fire
+
+Owner message 347: "I want a huge ring of different people. And the more people join, people pose ... cool and fun to play, a great party
+game for friends". The code: `94j-lobby-scene.js` (ring, walks, camera, fire and light), `94k-lobby-poses.js` (who stands how, names, the
+Pose button), `11e-poses.js` (the poses themselves, in the game's own rig), `ui-play2-lobby.css`.
+
+## The picture
+- One fire in the clearing, everybody in one ring round it, 1 to 12. The ring grows with the people (`lobRingR`) and is wider or deeper with
+  the shape of the free part of the screen (`lobRingKx`). You are always one of the nearest, the others go on from you round the fire.
+- Three arrangements were photographed with 1, 2, 5, 8 and 12 people: everybody facing a point just before the ring; everybody facing the
+  fire; the near ones turned to you and the far ones to the fire. Facing the fire shows backs and half faces. The last two look nearly the
+  same, and the first one keeps every face turned to you and lit, so it is the one. Then the ring was made smaller and the camera higher until
+  people were as big as they can be and nobody was hidden.
+- `lobGroups` turns the whole ring by up to a third of a place so that nobody is behind anybody from the front (`lobFree` measures it).
+  Somebody low (sitting, kneeling) who would still be hidden stands, unless they chose to sit.
+- The camera fits the ring into the free part of the screen (`lobFit`), drifts a little when nobody touches it, and turns as before by
+  dragging, by the right stick, and back with a double tap on the ground.
+- Light: the fire (warm, the only one that throws shadows), a soft one from where you look so that faces can be read, a cold one from behind.
+
+## Poses
+- `POSES` in 11e: the number of a pose goes over the net and is remembered. **Add at the end, never move one.** The head of the file says how
+  one is written. The rig keeps feet where they stand, brings hands to a new place round the body, and goes on breathing, blinking and looking.
+- What is in the hands decides which poses there are (`fit`), and what is put away for one (`put`): on the belt or the back, a torch is stuck
+  in the ground beside them. A hand really goes there first.
+- Whoever has not chosen gets one by their gear, never the one of the person beside them, another one after a while. From four people on two
+  stand together (arm round a friend, back to back); the more people, the more of the wild ones. All of it is worked out from the lobby itself,
+  so every page shows the same party.
+- A joiner walks in out of the dark, the others make room and look, the joiner waves, then takes their pose. Who leaves walks off. A full
+  lobby and the start of the night are cheered.
+- Reduced motion (`S.calm`): everybody is simply in their place; no walks, no drift, no cheer.
+
+## Yours
+- Pose in your bar: the next one. Held, right-clicked, or its arrow: all of them in a row. Tapping yourself does the same as the button.
+- `po` (a small whole number) goes with `join`, in the host's `lob`, and at once to everybody as the message `pose`, not more than about three
+  times a second. Everybody checks it (`poseN`). Older pages ignore it.
+
+## Who is who
+- Names over heads (`lobNames`): never over a face or another name. First whoever talks, just came or is pointed at, then the nearest. The
+  host's crown, and the monster on whoever is it or wants to be it. A tap on a person is a tap on their row.
+
+## Tests
+- `scripts/test-lobby-ring.mjs` (no browser; `part=ring|who|net|poses|walk`), `scripts/test-lobby-people.mjs` (the page).

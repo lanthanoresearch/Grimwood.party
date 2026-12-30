@@ -173,6 +173,27 @@ const side = await lobby(844, 390, 6);
 ok(side.inlobby && side.extras == 5 && side.tags == 0 && side.stage[0] >= side.list[0] + side.list[2] - 2 && side.stage[2] > 300 && side.stage[3] > 200, 'sideways phone: the people scene gets its own room beside the list', side);
 const up = await lobby(360, 740, 6);
 ok(up.inlobby && up.extras == 5 && up.tags == 0 && up.stage[1] + up.stage[3] <= up.list[1] + 2 && up.stage[2] > 250, 'upright phone: the people scene sits above the list', up);
+/* your pose: a button for the next one, all of them when held or from its arrow, by mouse, finger and keys; remembered (docs/work/lobby-ring.md) */
+await lobby(1280, 720, 6); {
+  const st = () => J(`return {po:lobPo(),n:$('poseN').textContent,open:!$('poseBox').hidden,sent:0,stand:POSES[LOB_SC.roster[0].pose].name}`), a = await st();
+  await p.click('#bPose'); const b1 = await st(); await p.click('#bPose'); const b2 = await st(); ok(b1.po && b2.po && b1.po != b2.po && b2.n != a.n && b2.stand == b2.n && !b2.open, 'Pose goes to the next pose, and you stand in it', {a, b1, b2});
+  const bx = await (await p.$('#bPose')).boundingBox(); await p.mouse.move(bx.x + 40, bx.y + 20); await p.mouse.down(); await p.waitForTimeout(600); await p.mouse.up(); const h = await st(); ok(h.open && h.po == b2.po, 'held, it shows all of them and does not go on', h);
+  await p.click('#poseBox .poseb:nth-child(3)'); const c = await st(); ok(c.po && c.po != b2.po && c.open && await E(`store.get('pose',0)`) == c.po, 'one of them picked is worn and remembered', c);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(60); const d = await st(); ok(!d.open && await p.isVisible('#lobby'), 'Escape closes the row, not the lobby', d);
+  await p.focus('#bPoseAll'); await p.keyboard.press('Enter'); await p.waitForTimeout(60); const k = await J(`return {open:!$('poseBox').hidden,in:$('poseBox').contains(document.activeElement)}`); ok(k.open && k.in, 'the keys open it and stand in it', k); await p.keyboard.press('Escape'); await p.waitForTimeout(60);
+}
+/* names: only where they cover nobody's face and no other name; a tap on a person is a tap on their row */
+for (const [w, h, n] of [[1280, 720, 1], [1280, 720, 12], [390, 844, 12], [844, 390, 8]]) {
+  await lobby(w, h, n); await p.waitForTimeout(80);
+  const q = await J(`LB.players.forEach((x,i)=>{if(i)x.fc='ABCDE'+String.fromCharCode(65+i)});lobbyUI();S.calm=1;for(let i=0;i<3;i++)tick(1/30);const B=[...document.querySelectorAll('.wn.on')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,e.textContent]}),hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],s=$('lobStage').getBoundingClientRect(),F=LOB_SC.roster.map(p=>{const e=lobScenePlayerEnt(p),c=lobPx(e.rig.w.hea);return [c[0]-5,c[1]-5,c[0]+5,c[1]+5,p.name]});
+    const bad=[];B.forEach((a,i)=>{B.forEach((b,k)=>{if(k>i&&hit(a,b))bad.push([a[4],b[4]])});F.forEach(f=>{if(hit(a,f))bad.push([a[4],'face '+f[4]])});if(a[0]<s.left-1||a[2]>s.right+1||a[1]<s.top-8||a[3]>s.bottom+4)bad.push([a[4],'out'])});return {n:B.length,bad}`);
+  ok(q.n >= Math.min(n, 3) && !q.bad.length, `${w}x${h}, ${n} here: ${q.n} names, over no face and no other name`, q);
+}
+await lobby(1280, 720, 5); {
+  await E(`LB.players.forEach((x,i)=>{if(i)x.fc='ABCDE'+String.fromCharCode(65+i)});lobbyUI();window.__prof=[];profOpen=o=>{__prof.push(o.name)};for(let i=0;i<3;i++)tick(1/30);0`);
+  const at = await J(`const p=LOB_SC.roster.find(p=>!p.me&&!p.mate)||LOB_SC.roster[1],e=lobScenePlayerEnt(p),c=lobPx(e.rig.w.che);return {x:c[0],y:c[1],name:p.name,w:(lobWho(c[0],c[1])||{}).name}`); await p.mouse.click(at.x, at.y); await p.waitForTimeout(80);
+  const t = await J(`return {p:__prof,orb:LOB_SC.orb.yaw}`); ok(t.p.length == 1 && t.p[0] == at.w && t.orb == 0, 'a click on a person opens what their row opens', {at, t});
+}
 /* the countdown and a line of news stand in the woods, over no list and no button, at every size and with few or many people */
 for (const [w, h, n] of [[360, 640, 12], [390, 844, 2], [820, 1180, 5], [844, 390, 5], [640, 360, 12], [1280, 720, 5]]) {
   await lobby(w, h, n); await p.waitForTimeout(80);
