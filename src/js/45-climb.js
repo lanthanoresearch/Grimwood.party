@@ -212,6 +212,7 @@ Rig.prototype.climbHands = function (dt) {
       const o = sub(t, sh), D = len(o), r0 = .34 * (this.l[0] + this.l[1]), out = [cos(this.yaw0 ?? 0) * sg, 0, -sin(this.yaw0 ?? 0) * sg];
       if (D < 2 * r0) { const v = madd(o, out, (2 * r0 - D) * .45), L = len(v); t = madd(sh, v, (r0 + D * D / (4 * r0)) / max(L, 1e-3)) }
       t = add(sh, this.absorb('cw' + S, sub(t, sh), dt, !H.po, .1));
+      { const h = add(ha, sub(t, wr)), k = CF.on(h, sg); if (k.out < H.lo) { const p = sub(CF.grip(k.a, k.ang, sg, H.lo).p, h), A = this.ab['cw' + S]; t = add(t, p); A.p = add(A.p, p); A.off = add(A.off, p) } }   // (never into the wood for it)
       const u = norm(sub(t, sh)); pole = madd(pole, u, -dot(pole, u));
       if (H.po) { const p = carryV(H.po, H.u, u), c = clamp(dot(norm(pole), norm(p)), -1, 1), an = acos(c), mx = 7.5 * dt; if (an > mx) { let s = madd(norm(pole), norm(p), -c); if (len(s) < 1e-3) s = cross(u, p); pole = add(mul(norm(p), cos(mx)), mul(norm(s), sin(mx))) } }
       H.po = norm(pole); H.u = u;

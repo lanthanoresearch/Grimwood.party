@@ -12,7 +12,7 @@
 //   swim    swimming in deep water, it swipes at a hunter in the water with it (test-monster-swim.mjs)
 // Every frame it measures: the largest jump of any joint of anyone in the scene (warping), the gap between the
 // creature's hands and the held body, and prints the worst. Pictures every few frames go to out/.
-// Usage: node scripts/shots-monster-combat.mjs [only=swipe,grab] [out=.shots-gp/mcombat] [every=4] [shots=1] [gl=1]
+// Usage: node scripts/shots-monster-combat.mjs [only=swipe,grab] [out=.shots-gp/mcombat] [every=4] [shots=1] [gl=1] [pow=0]
 import {boot} from './lib-gp.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const ONLY = arg('only', 'swipe,group,smash,barge,stomp,grab,grab0,throw,slam,tree,swim').split(','), EVERY = +arg('every', 4), SHOTS = arg('shots', '1') == '1', VERB = arg('v', '0') == '1', TRACE = arg('trace', '0') == '1';
@@ -24,6 +24,7 @@ if (arg('gl', '') == '1') {
   g.shot = async name => { const u = await g.E(`$('c').toDataURL('image/png')`); const f = `${g.out}/${name}.png`; writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); console.log('shot', name); return f };
 }
 await g.E(`window.__NOPOST=1;for(const h of hunters())h.ai=null;0`);
+if (arg('pow', '') == '0') await g.E(`G.me.pow=0;0`);   // its sight off: the body itself is seen
 /* a flat open spot, everyone else far away */
 await g.E(`(()=>{const m=G.me;let best=null,bs=1e9;for(let i=0;i<900;i++){const x=m.pos[0]+(i%30-15)*7,z=m.pos[2]+(floor(i/30)-15)*7;let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<7)c++});const sl=abs(terrainH(x+4,z)-terrainH(x-4,z))+abs(terrainH(x,z+4)-terrainH(x,z-4));const s=c*3+sl*2+(propHit([x,terrainH(x,z)+1,z],6)?20:0)+(structAt(x,z)?50:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;
  for(const o of G.ents)if(o!==m){o.ai=null;o.pos=[best[0]+60+o.id*3,0,best[1]-60];o.pos[1]=terrainH(o.pos[0],o.pos[2]);o.vel=[0,0,0]}return best})()`);
