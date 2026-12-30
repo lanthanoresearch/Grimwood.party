@@ -20,7 +20,7 @@ function navHintList() {
   if (N[0]) H.push([[4, 5], 'Tabs']); if (N[1]) H.push([[6, 7], 'Parts']);
   /* a long page: Start goes to the button it is for */
   const g = T.list.length > 12 && T.list.find(e => e.matches('.big')); if (g && g !== a && g.textContent.length < 24) H.push([[9], g.textContent.trim()]);
-  if (T.screen.id == 'menu' && MENU.mode == 'cust') H.push([[3], 'Random']);
+  if (T.screen.id == 'menu' && MENU.mode == 'cust' && CUST.tab != 'name') H.push([[3], 'Random']);
   return H.filter(h => h[1]);
 }
 function navHints() {

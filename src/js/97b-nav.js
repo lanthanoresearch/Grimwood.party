@@ -80,6 +80,8 @@ function navFind(cur, list, x, y) {
   }
   if (W) return W;
   if (!Q.length && y) Q.push(...Z);
+  /* Customize with its lists at the side: up and down stay on the side you are on, left and right cross over */
+  if (y && innerWidth > innerHeight * .8 && cur.closest('#cust')) { const in_ = !!cur.closest('.cpanel'), S = Q.filter(k => !!k.e.closest('.cpanel') == in_); if (!S.length) return null; Q.splice(0, Q.length, ...S) }
   for (let p = cur.parentElement; p; p = p.parentElement) {
     const I = Q.filter(k => p.contains(k.e) && (y || !k.side)); if (!I.length) { if (p == document.body) break; continue }
     if (!y) return I.reduce((a, b) => b.f + abs(b.q.y - C.y) * .5 < a.f + abs(a.q.y - C.y) * .5 ? b : a).e;

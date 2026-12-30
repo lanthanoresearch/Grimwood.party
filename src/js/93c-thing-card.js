@@ -51,7 +51,7 @@ function thingStats(T) {
     const en = b.stamina.total - a.stamina.total;
     if (abs(en) >= .5) put('Stamina', (en > 0 ? '+' : '−') + round(abs(en)) + '%', en > 0 ? 1 : -1);
     const sp = b.speed.total - a.speed.total;
-    if (abs(sp) >= .02) put('Speed', (sp > 0 ? '+' : '−') + _tn1(abs(sp)) + ' m/s', sp > 0 ? 1 : -1);
+    if (abs(sp) >= .02) put('Speed', (sp > 0 ? '+' : '−') + fmtSpeed(abs(sp)), sp > 0 ? 1 : -1);
     const se = b.seen.total - a.seen.total;
     if (abs(se) >= .05) put('Easy to see', (se > 0 ? '+' : '−') + _tn1(abs(se)) + '%', se < 0 ? 1 : -1);
     const ht = b.heat.total - a.heat.total;
@@ -63,18 +63,18 @@ function thingStats(T) {
   if (!m || m == 'none') return out;
   const ck = CARRY[m] ? m : (CARRY_OF[m] || m), c = CARRY[ck] || CARRY.stick;
   /* what it weighs, and what carrying it does to how loud your steps are */
-  if (c.mass) put('Weight', _tn1(c.mass) + ' kg');
+  if (c.mass) put('Weight', fmtMass(c.mass));
   const loud = (c.noise || 0) + min(.3, c.mass * .02);
   if (loud > .005) put('Walking noise', '+' + round(loud * 100) + '%', -1);
   if (m == 'flaregun') { put('Damage', FLG.dmg); put('Burns people', FLG.hurt); put('Flares', FLG.n) }
   else if (GUNS[m]) {
-    put('Shot damage', MON_GUN[m] ?? 0); if (GUN_R[m]) put('Gun reach', GUN_R[m] + ' m');
+    put('Shot damage', MON_GUN[m] ?? 0); if (GUN_R[m]) put('Gun reach', fmtLen(GUN_R[m]));
     put('Holds', GUNS[m].cap); if (WPN[m]) put('Swing', WPN[m].d);
   } else if (WPN[m] && !['tq', 'map', 'decoy'].includes(m)) {
-    put('Damage', WPN[m].d); put('Reach', _tn1(WPN[m].r) + ' m'); if (THROWD[m]) put('Throw', THROWD[m]);
+    put('Damage', WPN[m].d); put('Reach', fmtLen(WPN[m].r)); if (THROWD[m]) put('Throw', THROWD[m]);
   }
-  if (m == 'torch' || m == 'flash') { put('Shows at', round(lightSeen(m)) + ' m'); put('Lasts', _tn1((m == 'torch' ? TORCH_T : FLASH_T) / 60) + ' min') }
-  if (m == 'nvg') put('Night sight', round(nightReach(true, null)) + ' m');
+  if (m == 'torch' || m == 'flash') { put('Seen from', fmtLen(lightSeen(m))); put('Lasts', _tn1((m == 'torch' ? TORCH_T : FLASH_T) / 60) + ' min') }
+  if (m == 'nvg') put('Night sight', fmtLen(nightReach(true, null)));
   if (m == 'thg') put('Sees', 'body heat');
   if (m == 'helm') put('Protection', '+' + round(biteGuard(AP0, true, 0) * GUARD_K.bite * 100) + '%', 1);
   if (m == 'decoy') put('Lasts', _tn1(DECOY_T / 60) + ' min');

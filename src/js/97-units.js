@@ -23,6 +23,8 @@ function fmtDist(m) {
 }
 /* a speed: 12.3 mph / 5.5 m/s */
 function fmtSpeed(v, dp = 1) { return metric() ? v.toFixed(dp) + ' m/s' : (v * 2.236936).toFixed(dp) + ' mph' }
+/* a weight: 2.2 lb / 1 kg */
+const fmtMass = kg => (metric() ? kg : kg * 2.20462).toFixed(1).replace(/\.0$/, '') + (metric() ? ' kg' : ' lb');
 /* the number and unit for one of the stats (39-stats.js units are metric) */
 function statVal(s, v) {
   if (s.unit == 'm/s') return metric() ? [v, ' m/s'] : [v * 2.236936, ' mph'];

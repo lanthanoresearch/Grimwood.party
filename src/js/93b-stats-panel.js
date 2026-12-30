@@ -49,8 +49,8 @@ const STP_ICON = {good: '<path d="M1.6 5.6 4 8l4.6-5.6"/>', bad: '<path d="m2 2 
 /* a fresh start, nothing marked (the screen opens) */
 function statsReset() { clearTimeout(STP.settle); STP.now = STP.from = null; STP.held = false; if (STP.rows) for (const k in STP.rows) statMark(STP.rows[k], null); statsTidy() }
 
-/* small sideways phones show short stat names, so the numbers stay readable beside the person */
-const STAT_SHORT = {speed: 'Speed', stamina: 'Stamina', health: 'Life', strength: 'Strength', footing: 'Footing', sight: 'Sight', warm: 'Warmth', reach: 'Reach', hands: 'Hands', night: 'Night', hearing: 'Hearing', calm: 'Nerve', hide: 'Hiding', seen: 'Seen', noise: 'Noise', heat: 'Heat', guard: 'Guard'};
+/* a phone held sideways: the same names, the longest a word shorter */
+const STAT_SHORT = {speed: 'Speed', warm: 'Warmth', noise: 'Noise'};
 const compactStats = () => innerHeight <= 500 && innerWidth > innerHeight;
 function statsTabsUI() {
   const box = $('stTabs'); if (!box) return;

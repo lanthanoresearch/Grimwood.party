@@ -187,6 +187,8 @@ function menuFree() {
   if (s.width && s.height) { if (up) y1 = min(y1, s.top); else x1 = min(x1, s.left) }
   /* upright, the header lies over the picture at the top */
   if (up) y0 = max(y0, restRect(document.querySelector('#cust .chead')).bottom);
+  /* on a computer the feet stand above the words at the foot of the picture */
+  { const d = restRect($('dragHint')); if (!up && d.height) y1 = min(y1, d.top + 4) }
   /* the small buttons at the foot of a phone's picture stand beside the feet, not under them */
   MENU.free = {x0, x1, y0: y0 + (up ? 4 : 8), y1: y1 - (up ? 14 : 8)}; MENU.freeT = T0 + .4;
   return MENU.free;

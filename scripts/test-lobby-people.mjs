@@ -32,14 +32,15 @@ ok(!beforeTap && afterTap.ctx && afterTap.state == 'running', 'the first tap any
 if (await E(`!$('cust').hidden`)) await E(`closeCustNow();menuScene();show('menu');0`);
 if (await E(`!$('dlg').hidden`)) await E(`dlgCancel();0`);
 
-/* ---- body sliders get their own full line on squeezed screens ---- */
+/* ---- body sliders have room: a full line sideways, beside their word on an upright phone (so all three stay in sight) ---- */
 for (const [w, h] of [[844, 390], [640, 360], [360, 740]]) {
   await p.setViewportSize({width: w, height: h});
   await E(`window.__T=1;S.calm=1;S.txt=1;accApply();menuScene();openCust('body');for(let i=0;i<8;i++)tick(1/30);
     for(const a of document.getAnimations())try{a.finish()}catch(e){};0`);
   await p.waitForTimeout(80);
-  const sl = await J(`const cb=$('cbody').getBoundingClientRect(),L=[...document.querySelectorAll('#cbody .cf.sl')].map(r=>{const h=r.querySelector('.cfh').getBoundingClientRect(),i=r.querySelector('input[type=range]').getBoundingClientRect();return {k:r.dataset.k,labBottom:h.bottom,inTop:i.top,inLeft:i.left,inW:i.width,inH:i.height,wantsAbove:h.bottom<=i.top+1,full:i.width>=cb.width*.72&&i.width>=140}});
+  const sl = await J(`const cb=$('cbody').getBoundingClientRect(),L=[...document.querySelectorAll('#cbody .cf.sl')].map(r=>{const h=r.querySelector('.cfh').getBoundingClientRect(),i=r.querySelector('input[type=range]').getBoundingClientRect();return {k:r.dataset.k,labBottom:h.bottom,clear:[...r.querySelectorAll('.cfl,.cfv')].every(e=>{const q=e.getBoundingClientRect();return q.width>0&&(q.right<=i.left+1||q.left>=i.right-1)}),inTop:i.top,inLeft:i.left,inW:i.width,inH:i.height,wantsAbove:h.bottom<=i.top+1,full:i.width>=cb.width*.72&&i.width>=140}});
     return {n:L.length, cbW:cb.width, L}`);
+  if (h > w) { ok(sl.n == 3 && sl.L.every(x => x.clear && x.inW >= 150 && x.inH >= 32), w + 'x' + h + ': each body slider is long enough, clear of its word and value', sl); continue }
   ok(sl.n == 3 && sl.L.every(x => x.wantsAbove), w + 'x' + h + ': the label and value sit above each body slider', sl);
   ok(sl.L.every(x => x.full && x.inH >= 26), w + 'x' + h + ': each body slider has a full line of its own (not squeezed)', sl);
   await E(`closeCustNow();0`);
