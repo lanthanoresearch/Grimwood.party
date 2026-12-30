@@ -52,7 +52,8 @@ function navBox(e, from) {
 }
 /* the one the focus is on. Reading on has scrolled it out of sight: it counts as being at the edge it left by */
 function navHere(e) {
-  const c = navBox(e, e); for (const p of navScr(e)) {
+  const c = navBox(e, e); if (e !== document.activeElement) return c;   // (a test asks for others: with them it would have scrolled there)
+  for (const p of navScr(e)) {
     const q = p.getBoundingClientRect(), y = c.b < q.top + 8 ? q.top : c.t > q.bottom - 8 ? q.bottom : null;
     if (y != null) return {...c, t: y, b: y, y, h: 0, p};
   }
