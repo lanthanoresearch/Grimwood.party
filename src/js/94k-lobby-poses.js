@@ -87,7 +87,10 @@ const lobTarget = (i, n) => LOB_SC.L && LOB_SC.L.length == n ? LOB_SC.L[i] : lob
    Which pose they are in now (a wave when they arrive, a cheer when the lobby is full or the night begins), what they put
    away or take up for it, where they look. */
 /* where a torch is stuck in the ground or a stone laid: beside them, behind two who stand together */
-function lobDown(h) { const lf = [cos(h.yaw), 0, -sin(h.yaw)], fw = [sin(h.yaw), 0, cos(h.yaw)], p = madd(madd(h.pos, lf, (lobKitHand(h) ? -1 : 1) * (h._p && h._p.mate ? .42 : .50)), fw, h._p && h._p.mate ? -.40 : -.04); p[1] = terrainH(p[0], p[2]); return p }
+function lobDown(h) {
+  const m = h._p && h._p.mate, y = m ? menuR.yaw : h.yaw, lf = [cos(y), 0, -sin(y)], fw = [sin(y), 0, cos(y)]; let g = lobKitHand(h) ? -1 : 1; if (m && cos(h.yaw - y) < 0) g = -g;
+  const p = madd(madd(h.pos, lf, g * (m ? .42 : .50)), fw, m ? -.42 : -.04); p[1] = terrainH(p[0], p[2]); return p;
+}
 function lobKitHand(h) { return h.kit0 && h.kit0.lt ? 0 : 1 }
 function lobTake(h, id, now) {
   const K = h.kit0 || (h.kit0 = {lt: h.lt, tool: h.tool}), was = [h.lt, h.tool]; h.psx.id0 = id;
