@@ -78,6 +78,8 @@ function echoEase(me, dt) {
   /* (switched to and fro in a hurry it turns round at most every .4 s: it must never flicker) */
   if ((ECHO.wt = (ECHO.wt || 0) + d) < .4) w = ECHO.w1 || 0; else if (w != (ECHO.w1 || 0)) { ECHO.w1 = w; ECHO.wt = 0 }
   ECHO.k = w > ECHO.k ? min(w, ECHO.k + d / .8) : max(w, ECHO.k - d / .5); if (!me || !isPale(me)) ECHO.k = 0;
+  /* nothing is inked before it is all white: until then bodies are still in the picture (echoHides), and a wave would draw who keeps still */
+  ECHO.i = echoHides() ? min(1, (ECHO.i || 0) + d / .3) : max(0, (ECHO.i || 0) - d / (w ? .12 : .4));
   echoPage(ECHO.k > .5 && G.phase == 'play');
   return ECHO.k * ECHO.k * (3 - 2 * ECHO.k);
 }
@@ -132,14 +134,14 @@ function echoU(S, R) {
     const l = hypot(x, y) || 1;
     A.set([x / l, y / l, min(1.2, q.I) * smooth(0, .12, age) * smooth(1.4, .25, age) * clamp(1.4 - d / (q.R * 3.2)), q.k], na * 4); na++;
   }
-  return {uEcho: k, uEk: env.ex, uEw: ECHO_W[S.calm ? 1 : 0], uEN: n, uER: U, uEI: I, uEW: W, uEAN: na, uEA: A, uMe: me.pos, uEb: T(R.eb, 6), uEbK: R.eb ? 1 : 0};
+  return {uEcho: k, uEin: ECHO.i || 0, uEk: env.ex, uEw: ECHO_W[S.calm ? 1 : 0], uEN: n, uER: U, uEI: I, uEW: W, uEAN: na, uEA: A, uMe: me.pos, uEb: T(R.eb, 6), uEbK: R.eb ? 1 : 0};
 }
 /* a composite of its own for whoever looks through it: the one everybody else has stays as small and quick as it was */
 const echoProg = k => k > .01 ? PR.cmE || (PR.cmE = prog(FSV, CMF, 'ECHO')) : PR.cm;
 /* the composite's part. uEk: the exposure the picture gets after it, so it looks the same on every night */
 function echoUni() { return `
 #ifdef ECHO
-uniform float uEcho,uEk,uEw,uEbK;uniform int uEN,uEAN;uniform vec4 uER[16],uEI[16],uEA[6];uniform vec2 uEW[16];uniform vec3 uMe;uniform sampler2D uEb;
+uniform float uEcho,uEin,uEk,uEw,uEbK;uniform int uEN,uEAN;uniform vec4 uER[16],uEI[16],uEA[6];uniform vec2 uEW[16];uniform vec3 uMe;uniform sampler2D uEb;
 /* the light that the last pass turns into this tone on the screen (30-render FNF: aces, then the 1/2.2) */
 vec3 echoTone(vec3 s){vec3 y=pow(clamp(s,0.,.97),vec3(2.2)),a=2.51-2.43*y,b=.59*y-.03;return (b+sqrt(b*b+.56*a*y))/(2.*a);}
 #endif
@@ -153,27 +155,30 @@ if(uEcho>0.){float z=sky?900.:L,zc=lz(d);vec2 pq=uPx*1.5;
   float ln=sky?0.:smoothstep(.035,.22,(max(zl-zc,0.)*step(zc,zl)+max(zr-zc,0.)+max(zd-zc,0.)+max(zu-zc,0.)-abs(zl-zr)*.5-abs(zd-zu)*.5)/zc);
   vec3 nn=normalize(cross(dFdx(P),dFdy(P))+1e-9);if(dot(nn,r)>0.)nn=-nn;nn=normalize(mix(nn,vec3(0.,1.,0.),.8*smoothstep(.35,.8,nn.y)));/* (the ground's small bumps are only noise here) */
   /* bark, leaves, stones: what is darker than what lies round it in the picture there was, whatever light that had */
-  float l0=dot(min(cA.rgb,vec3(60.)),vec3(.3,.5,.2)),la=0.;for(int i=0;i<4;i++){vec2 q=uPx*vec2(i<2?float(i)*6.-3.:0.,i<2?0.:float(i)*6.-15.);la+=dot(min(texture(uC,v+q).rgb,vec3(60.)),vec3(.3,.5,.2));}
-  float det=clamp(1.-l0/max(la*.25,1e-6),-.6,.8);
+  float l0=dot(min(cA.rgb,vec3(60.)),vec3(.3,.5,.2)),la=0.;vec2 dq=uPx*mix(4.5,2.,smoothstep(4.,30.,zc));for(int i=0;i<8;i++){float an=float(i)*.7854+.39;la+=dot(min(texture(uC,v+vec2(cos(an),sin(an))*dq*(i%2==0?1.:.5)).rgb,vec3(60.)),vec3(.3,.5,.2));}
+  float det=clamp(1.-l0/max(la*.125,1e-6),-.6,.8)*(1.-.45*smoothstep(.55,.9,nn.y));
+  /* (leaves are edges all over: they would only be grain) */
+  ln*=1.-.65*step(2.5,step(.03,abs(zl-zc)/zc)+step(.03,abs(zr-zc)/zc)+step(.03,abs(zd-zc)/zc)+step(.03,abs(zu-zc)/zc));
   /* the waves: ink for what they have washed over, a line where each front is now, a blot where a loud one came from */
-  float ink=0.,cold=0.,warm=0.,blot=0.,dm=sky?99.:length(P-uMe);
+  float ink=0.,cold=0.,warm=0.,blot=0.,dm=sky?99.:length(P-uMe-vec3(0.,clamp(P.y-uMe.y,0.,2.8),0.));
   for(int i=0;i<16;i++){if(i>=uEN)break;vec4 q=uER[i],k=uEI[i];float wk=uEW[i].x,own=k.w>1.5&&k.w<2.5?1.:0.;
    vec3 cq=q.xyz-uCam;float tq=dot(cq,r),age=q.w/k.y;
    if(own<.5&&tq>.5){float h=length(cq-r*tq),s=.30+k.z*.011+tq*.006;blot+=k.x*exp(-h*h/(s*s))*smoothstep(0.,.07,age)*exp(-age*3.2)*smoothstep(4.,24.,k.z);}
    if(sky)continue;vec3 w=P-q.xyz;float dd=length(w);if(dd>k.z)continue;float a=(q.w-dd)/k.y,far=1.-dd/k.z,I=k.x*far*sqrt(far);
    if(wk>0.)ink+=I*smoothstep(-.015,.09,a)*exp(-max(a,0.)/wk)*(.62+.38*dot(nn,-w/max(dd,.01)));
    float wd=.10+.022*q.w,x=(dd-q.w)/wd,x2=(dd-q.w+wd*3.1)/(wd*.8),f=I*(exp(-x*x)+.45*exp(-x2*x2));if(own>.5)cold+=f*1.1;else warm+=f;}
-  float sh=1.-exp(-ink*1.9);
-  /* and always a hint of what it stands on and what is within an arm's reach or two: its own skin and breath */
-  sh=max(sh,.34*exp(-dm*dm*.030)*smoothstep(4.2,2.4,P.y-uMe.y));
+  float sh=(1.-exp(-ink*1.9))*uEin;
+  /* and always a hint of what it stands on and what is within an arm's reach or two: its own skin and breath (until the ink is in: itself alone) */
+  sh=max(sh,.34*exp(-dm*dm*mix(.7,.030,uEin))*smoothstep(4.2,2.4,P.y-uMe.y));
   float pv=mix(.16,1.,exp(-z*.030)),fc=clamp(dot(nn,-r),0.,1.);
   float up=clamp(nn.y,0.,1.),dt=exp(-z*.045);
-  float t=sky?0.:(.20+.34*(1.-fc)+.26*(1.-up)*(1.-up)+det*.62*dt+.62*ln*(.35+.65*dt))*pv;t=clamp(t*1.5,0.,1.)*sh;
+  /* (close walls stay pale: in a small room everything is near, and it is to be white there too) */float nw=mix(.45,1.,smoothstep(1.,9.,zc));
+  float t=sky?0.:((.20+.34*(1.-fc)+.26*(1.-up)*(1.-up)+det*.62*dt)*nw+.62*ln*(.35+.65*dt))*pv;t=clamp(t*1.5,0.,1.)*sh;
   /* the paper: fog that hardly moves */
   float fg=texture(uNo,r.xz*.55/(1.2+abs(r.y))+uTime*vec2(.0021,.0013)).r*.6+texture(uNo,vec2(atan(r.x,r.z)*.9,r.y*1.3)+uTime*vec2(-.0016,.0009)).g*.4;
   vec3 pap=uEw*vec3(.985,1.,1.012)*(.93+.12*fg);
   vec3 col=mix(pap,vec3(.045,.060,.090),t);
-  float cf=1.-exp(-cold*.85),wf=1.-exp(-warm*1.15);
+  float cf=(1.-exp(-cold*.85))*uEin,wf=(1.-exp(-warm*1.15))*uEin;
   col=mix(col,vec3(.17,.22,.30),cf*.62*(.4+.6*pv));col=mix(col,vec3(.50,.17,.08),wf*.62*(.35+.65*pv));
   col=mix(col,vec3(.52,.16,.07),(1.-exp(-blot*.9))*.55);
   /* off the screen: that edge darkens */

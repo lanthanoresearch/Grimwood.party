@@ -73,6 +73,11 @@ if (P('sense')) {
   ok(E(`(__p.pow=1,monSees(__p,__at(3.5)))===paleSee(__p,__h)&&(__p.pow=0,monSees(__p,__h)===senseSee(__p,__h))`), 'with it off it sees by the light there is, as anybody');
   /* the plain sight of every kind: people's own times see (39b) */
   ok(E(`MTYPES.every(t=>t.see==1.25)&&senseSee.toString().includes('mtOf(v).see')`) && E(`(()=>{const h=__at(8,{vel:[2,0,0]}),o=hunters()[0];const p=__p.pow;__p.pow=0;const R=[];for(let d=4;d<90;d+=.5){__at(d,{vel:[2,0,0]},.1);R.push([d,senseSee(__p,h)])}__p.pow=p;return R.some(r=>r[1]>0)})()`), 'plain sight: 1.25 times a person\'s, for both');
+  /* it comes close: whoever keeps still for it holds their breath, before the Beast (or on the move) they may scream */
+  const scr = (k, o) => E(`(()=>{let n=0;const f=fxHook,h=__h,e0=emit;for(let j=0;j<40;j++){for(const x of hunters())if(x!==h){x.pos=[__p.pos[0]+400,0,__p.pos[2]];x.mSeen={}}__at(6,${o},.3);STIR.m.delete(h);h.vel=${o}.vel||[0,0,0];h.mSeen={};h.scrAt=null;h.stT=0;h.scrN=0;const m=__${k},p0=m.pos;m.pos=[...__p.pos];monFright(m,1/30);if(h.scrAt!=null)n++;h.scrAt=null;m.pos=p0}return n})()`);
+  const s0 = scr('p', '{}'), s1 = scr('p', '{vel:[4,0,0]}'), sb = scr('b', '{}'); ok(s0 === 0 && s1 > 5 && sb > 5, 'nobody who keeps still for it screams with fright as it comes close', [s0, s1, sb]);
+  /* the aiming dot does not find somebody it cannot see */
+  ok(E(`(()=>{const g0=G.me,p=__p;G.me=p;p.pow=p.eye=1;const h=__at(5),k0=ECHO.k,o=add(p.pos,[0,1,0]),r=()=>aimRay(o,[0,0,1],9,p,.8,echoSees).who===h;ECHO.k=1;const a=r();__at(5,{vel:[4,0,0]},.5);const b=r();ECHO.k=0;__at(5);const c=r();ECHO.k=k0;G.me=g0;return !a&&b&&c})()`), '  and its aiming dot goes through them');
   const hear = E(`(()=>{const h=__at(60);emit('shot',{p:add(h.pos,[0,1,0]),d:[0,0,1],sg:1,id:h.id});__p.ai={};__b.ai={};fxHook({type:'shot',p:h.pos,d:[0,0,1],sg:1,id:h.id});const s=paleHeard(__p,h);__p.ai=__b.ai=null;return s?1:0})()`);
   ok(hear == 1, 'a shot gives away the spot');
   ok(E(`(()=>{PALE_EAR.length=0;__p.ai={};fxHook({type:'snd',n:'crunch',v:1,p:__p.pos,id:__p.id});fxHook({type:'snd',n:'thud',v:1,p:__p.pos});const n=PALE_EAR.length;__p.ai=null;return n})()`) == 0, 'its own noises are nobody else\'s');
