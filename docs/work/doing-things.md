@@ -50,6 +50,9 @@ There are no doors to open in the game (they all stand open), and nothing to eat
 - `doClock` counts on between two messages from the host, so others see it as smoothly as the one who does it.
 - Bands stay in `rig.bnd` until the wound opens again. Tools and bands are drawn by `doProps`, what is laid down by `doLaid`.
 - Own eyes: `doGlance` turns the view to the work, as far as it takes to see the hands, and back after. The mouse or stick still turns it.
+- Own eyes, something quick (`D.vq`, 85 camFor): the eyes go down with the head as fast as the body bends, a little ahead of the collar, no
+  deeper than the old crouch did. They must stay within .9 m of the head, or 12-human draws your own head in front of you.
+- `doRoom`: no hand is sent nearer to its own shoulder than a folded arm lets it come. Closer than that the elbow whips round.
 - An elbow keeps to the place on its circle nearest to where it was and speeds up and slows down (`kneeTurn` in 11-rig).
 
 A new action: add a `DOK` function with the same name as `use.k` or `act.k`, a set-up in `scripts/lib-doing.mjs`, and run the two tools.
@@ -62,3 +65,8 @@ A new action: add a `DOK` function with the same name as `use.k` or `act.k`, a s
 - `node scripts/test-doing.mjs part=walk|bodies|odd|peer` walks through every action and checks that the hands are on it, no joint jumps
   between two frames, limbs keep their length, nobody sinks in, and they stand again; also broken off halfway, tall, small, heavy, on a
   slope, crouched, with one arm, with a torch, at 20 steps a second and on another player's page.
+
+## Not there yet
+
+- The tasks (radio, generator, call, search) have no thing of their own to work on: the table is empty. The hands work where it would be.
+- Starting the engine is done from outside the open door, so the hands are over the sill and not on the wheel.

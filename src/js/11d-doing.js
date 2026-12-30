@@ -407,7 +407,7 @@ function doingMeshes() {
   const r = new Mesh(); r.tube([[0, 0, -.055], [0, 0, .055]], [.0055, .0055], 8, 20, {cap: 20}); box(r, [0, -.008, 0], [.013, .006, .016], I3, 21); o.doRod = r.build();
   const b = new Mesh(); b.tube([[0, 0, -.026], [0, 0, .026]], [.021, .021], 12, 29, {cap: 29}); o.doRoll = b.build();
   const w = new Mesh(); w.tube([[0, 0, -.03], [0, 0, .14]], [.0075, .0065], 8, 20, {cap: 20}); for (const s of [-1, 1]) box(w, [s * .012, 0, .158], [.006, .005, .020], I3, 20); o.doWrench = w.build();
-  const c = new Mesh(); c.tube([[0, 0, -.05], [0, 0, .02], [0, 0, .035], [0, 0, .06]], [.013, .014, .024, .022], 10, 21, {cap: 21}); o.doMic = c.build();
+  const c = new Mesh(); c.tube([[0, 0, -.06], [0, 0, .045], [0, 0, .058]], [.014, .016, .026], 12, 21, {cap: 21}); c.tube([[0, 0, .058], [0, 0, .095], [0, 0, .108]], [.029, .029, .020], 12, 20, {cap: 20}); o.doMic = c.build();
   return o;
 }
 /* a band on a limb: how much of the way round (arc 0..1), how wide, how many turns lie on it */

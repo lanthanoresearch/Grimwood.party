@@ -36,7 +36,7 @@ for (const n of only) {
         await T.draw.shot(f, r == 'fp' ? {own: 1, w: W, h: H} : {from: c.map((x, i) => x - v[i] * D), at: c, fov: .5, w: W, h: H, cloth: +arg('cloth', 0)});
       } else {
         if (r != 'fp') await camAt(at0, yw, D, .62, -.22); else await E('CAMV.force=null;0');
-        await E('tick(.0001);tick(.0001);0'); await p.screenshot({path: f});
+        await E('tick(.0001);tick(.0001);0'); await p.screenshot({path: f, timeout: 180000});
       }
       files.push(f);
     }
