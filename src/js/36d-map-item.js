@@ -28,17 +28,24 @@ function mapStep(e, I) {
    eyes but not up: looking up, you look over it */
 function mapFrame(eye, yaw, pitch, k) {
   const p = clamp(pitch, -.95, .02), F = [sin(yaw) * cos(p), sin(p), cos(yaw) * cos(p)], R = [-cos(yaw), 0, sin(yaw)], U = cross(R, F), hx = CAMV.hx || .74, hy = CAMV.hy || .74, s = 2 * MAP_D * min(hx * .97, hy * .93);
-  const t = (1 - k) * 1.1, N = norm(add(mul(F, -cos(t)), mul(U, sin(t))));
-  return {c: madd(madd(eye, F, MAP_D), U, -(1 - k) * (hy * MAP_D + s * .55)), R, U: cross(N, R), N, s};
+  const u = 1 - smooth(0, .5, k), t = u * .9, N = norm(add(mul(F, -cos(t)), mul(U, sin(t))));
+  return {c: madd(madd(eye, F, MAP_D), U, -u * (hy * MAP_D * .75 + s * .4)), R, U: cross(N, R), N, s};
 }
 /* on somebody else: before the chest, turned up to the face */
 function mapChest(che, hea, fw, q) { const c = add(che, [fw[0] * .36 * q, .13 * q, fw[2] * .36 * q]), N = norm(sub(add(hea, [0, .06 * q, 0]), c)), R = norm(cross([0, 1, 0], N)); return {c, R, U: cross(N, R), N, s: .46 * q} }
-/* the hands, from 11-rig (in the rig's own scale): each at its own edge of the sheet. Returns where hand i goes, or null */
+/* the hands, from 11-rig (in the rig's own scale): each has its own edge of the sheet, thumb on the page, fingers behind it (15g GRIPS.mapO).
+   Returns where hand i goes, or null */
 Rig.prototype.mapHand = function (e, i, P, fw) {
-  const k = this.mpK || 0; if (k < .01) return null; const h = (e.hold || [])[i], lamp = h && h.r == 'light' && e.lt && e.lt.k == 'flash'; if (h && h.r != 'tool' && !lamp) return null;
-  const q = smooth(0, 1, k), z = this.k || 1, own = e.fpv && CAMV.eo, f = own ? mapFrame(add(mul(e.pos, z), CAMV.eo), IN.yaw, IN.pitch, q) : mapChest(P.che, P.hea, fw, 1), m = own ? 1 / z : 1, sg = i ? 1 : -1;
+  const k = this.mpK || 0, S = this.mpS; if (k < .01 || !S) return null; const h = (e.hold || [])[i], lamp = h && h.r == 'light' && e.lt && e.lt.k == 'flash'; if (h && h.r != 'tool' && !lamp) return null;
+  const q = smooth(0, .45, k), z = this.k || 1, own = e.fpv && CAMV.eo, f = mapMoved(own ? mapFrame(add(mul(e.pos, z), CAMV.eo), IN.yaw, IN.pitch, k) : mapChest(P.che, P.hea, fw, 1), S), m = own ? 1 / z : 1, sg = i ? 1 : -1;
   if (lamp) { /* a flashlight is held beside the sheet and turned on it */ const t = madd(madd(madd(f.c, f.R, sg * f.s * .74), f.U, -f.s * .62), f.N, .12); return {q, lamp, t: mul(t, m), grip: norm(sub(madd(f.c, f.R, sg * f.s * .1), t)), R: mul(f.R, sg)} }
-  return {q, t: madd(madd(mul(f.c, m), f.R, sg * (f.s * .5 + (own ? .012 : .0)) * m), f.U, -f.s * .27 * m), grip: f.U, R: mul(f.R, sg)};
+  const H = mapHoldAt(i, S.tall, S.one > .5), E = mapEdge(f, S, H), low = S.tall;
+  /* by a side: the fist's line runs up the edge; from below: along the lower edge, the thumb's side out */
+  const g = low ? norm(add(mul(E.in, -1), mul(E.up, .35))) : norm(add(E.up, mul(E.in, -.30)));
+  /* the wrist goes where the crook of the hand comes to lie on the edge (from how the hand was turned a frame ago) */
+  const s = i ? 'R' : 'L', J = this.J, G = GRIPS.mapO, Q = this.mpG || (this.mpG = [null, null]), W = this.mpO || (this.mpO = [null, null]); if (k > .2) Q[i] = G; const R0 = P['hR' + s]; let t = mul(E.p, m);
+  if (R0) { const o = m3v(R0, gripAt(sub(J['ha' + s], J['wr' + s]), i, G)); t = sub(t, W[i] = W[i] ? mix3(W[i], o, .5) : o) }
+  return {q, t, grip: g, R: mul(f.R, sg), low};
 };
 /* the light of a flashlight turned on the open sheet: a soft patch on the paper instead of a beam into the woods (null: the beam as
    ever). Everyone sees the paper lit; what is out in the dark is not lit meanwhile */
@@ -48,8 +55,9 @@ function mapLamp(e, b) {
 }
 /* the sheet itself, for heldProps (85): true if it is open (then nothing folded is drawn in the hand) */
 function mapSheet(e, P, props) {
-  const k = e.rig.mpK || 0; if (k < .12) return false; const q = smooth(0, 1, k), f = e.fpv && CAMV.pos ? mapFrame(CAMV.pos, IN.yaw, IN.pitch, q) : mapChest(P.che, P.hea, norm([P.fw[0], 0, P.fw[2]]), e.rig.k || 1);
-  props.push({m: 'mapO', p: f.c, q: m3q([...f.R, ...f.U, ...f.N]), s: [f.s * lerp(.26, 1, smooth(.1, .8, k)), f.s, f.s], ts: 1}); return true;
+  const k = e.rig.mpK || 0, S = e.rig.mpS; if (k < .10 || !S) return false; if (MAPG.at !== frameNo) { MAPG.at = frameNo; MAPG.i = 0 }
+  const f = mapMoved(e.fpv && CAMV.pos ? mapFrame(CAMV.pos, IN.yaw, IN.pitch, k) : mapChest(P.che, P.hea, norm([P.fw[0], 0, P.fw[2]]), e.rig.k || 1), S);
+  props.push({m: gl && CAMV.pos && dist(f.c, CAMV.pos) < 30 && MAPG.i < 8 ? mapBend(MAPG.i++, S) : 'mapO', p: f.c, q: m3q([...f.R, ...f.U, ...f.N]), s: [f.s, f.s, f.s], ts: 1, w: mapTold(S.W, S.st), sd: mapTurn(S.id)}); return true;
 }
 /* from your own shoulder to your own eyes and back, whichever way you play: the view glides, it does not jump */
 const MAPV = {fp: 0, k: 0, off: [0, 0, 0], last: null};
@@ -69,28 +77,7 @@ const MAP_NOTE = {classic: ['STAY ALIVE', 'OUTLAST IT'], night: ['LAST UNTIL', '
 const mapNote = () => { const S = G.mp && G.mp.S[0]; return S && S.k == 'jobs' ? ['CASES TO', 'DROP ZONE'] : MAP_NOTE[modeId()] || [] };
 /* cv: the land on its paper; top: the same with tonight's places on it, which goes to the graphics card (n: how often); wc: whose woods it is, mk: what is marked */
 const mapKey = () => G.worldCode + '|' + modeId() + (S.units == 'met' ? 'm' : '');
-const MAPT = {tex: null, wc: null, it: null, cv: null, top: null, blank: null, mk: '', at: 0, n: 0, wu: 0, t: null};
-/* wet paper (owner): out in rain or snow an open map soaks and its ink runs; inside or by a fire it dries again */
-function mapWetAt(e, dt) {
-  const t = e.tool; if (!t || t.k != 'map') return; let w = t.wet || 0; const S = shelterAt(e), wx = wxAt(), rain = (wx.r || 0) + .55 * (wx.sn || 0), fire = heatAt(e) > .3;
-  if (S == 2) w = max(0, w - dt * (fire ? .2 : .015));
-  else { const exp = rain * (S == 1 ? .45 : 1); if (exp > .05) w = min(1, w + dt * (.03 + .15 * exp) * (mapUp(e) ? 1 : .12)); else w = max(0, w - dt * (fire ? .12 : .004)) }
-  t.wet = w;
-}
-const mapWetLevel = me => { let w = me && me.tool && me.tool.k == 'map' ? me.tool.wet || 0 : 0; if (me) for (const e of G.ents) if (e !== me && !e.mon && mapUp(e) && e.tool && e.tool.k == 'map') w = max(w, e.tool.wet || 0); return w };
-/* the ink runs when the sheet is wet: soft copies dragged down and sideways, and grey damp paper */
-function mapSmear(T, w) {
-  if (!(w > .02)) return; const n = T.width, c = T.getContext('2d'), a = clamp(w), S = document.createElement('canvas'); S.width = S.height = n; const sc = S.getContext('2d'); try { sc.filter = 'blur(' + (.7 + 2.6 * a).toFixed(1) + 'px)' } catch (e) {}
-  sc.drawImage(T, 0, 0);
-  /* a little ink runs below the wettest lines, but the drawing stays clear */
-  c.save(); c.globalAlpha = .05 + .10 * a; c.drawImage(S, 1 + 3 * a, 2 + 5 * a); c.globalAlpha = .03 + .06 * a; c.drawImage(S, -(1 + 2 * a), 1 + 3 * a); c.restore();
-  /* damp patches (not one flat grey wash): smeared spots where rain hit the sheet, a darker edge where water dried */
-  c.save(); c.globalCompositeOperation = 'multiply';
-  for (let i = 0; i < 7; i++) { const x = hsh(i, 11, 4) * n, y = hsh(i, 17, 9) * n, r = (.12 + .15 * hsh(i, 23, 2)) * n, g = c.createRadialGradient(x, y, r * .15, x, y, r); g.addColorStop(0, 'rgba(205,193,168,' + (.16 + .26 * a * hsh(i, 29, 3)).toFixed(2) + ')'); g.addColorStop(.7, 'rgba(214,203,180,' + (.09 + .14 * a).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r * (1 + .4 * hsh(i, 31, 5)), r, hsh(i, 37, 1) * PI, 0, TAU); c.fill() }
-  c.restore();
-  /* water blurs a few patches only: keeps the ink and the X marks readable at any wetness */
-  c.save(); c.beginPath(); for (let i = 0; i < 5; i++) { const x = hsh(i, 41, 6) * n, y = hsh(i, 43, 8) * n, r = (.10 + .12 * hsh(i, 47, 4)) * n; c.moveTo(x + r, y); c.ellipse(x, y, r * 1.35, r, hsh(i, 53, 7) * PI, 0, TAU) } c.clip(); c.globalAlpha = .16 + .34 * a; c.drawImage(S, 0, 0); c.restore();
-}
+const MAPT = {tex: null, wc: null, it: null, cv: null, top: null, blank: null, mk: '', at: 0, n: 0, sp: null, spd: null};
 function mapTex() {
   if (MAPT.tex && MAPT.wc == mapKey()) return MAPT.tex;
   if (!MAPT.blank) { MAPT.blank = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, MAPT.blank); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([222, 208, 178, 255])) }
@@ -99,7 +86,6 @@ function mapTex() {
 function mapUpload() {
   const t = MAPT.tex || (MAPT.tex = gl.createTexture()), n = MAPT.cv.width; let T = MAPT.top; if (!T || T.width != n) { T = MAPT.top = document.createElement('canvas'); T.width = T.height = n }
   const c = T.getContext('2d'); c.globalAlpha = 1; c.drawImage(MAPT.cv, 0, 0); mapJot(c, nightPlaces(G.me));
-  const wet = mapWetLevel(G.me); mapSmear(T, wet); MAPT.wu = wet;
   gl.activeTexture(gl.TEXTURE0 + 14); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, T);
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); MAPT.wc = MAPT.for; MAPT.mk = mapMarks(); MAPT.n++;
 }
@@ -107,9 +93,10 @@ const mapMarks = () => nightPlaces(G.me).map(q => q.k + q.w + round(q.p[0]) + ',
 /* by hand on the sheet: tonight's places, and in the corner what the night is about. Bigger than the land's own signs, so that it can be
    read off a sheet no wider than a phone */
 function mapJot(c, L) {
-  const n = c.canvas.width, css = min(innerWidth * .97, innerHeight * .93), u = clamp(n / css, n / 760, n / 330), v = MAPT.u, N = mapNote(), h = clamp(8 * u, .018 * n, .0225 * n), R_ = gridRim(n, v), m = R_[2][2] + h * .2, w = max(0, ...N.map(l => inkWide(l, h)));
+  const n = c.canvas.width, css = min(innerWidth * .97, innerHeight * .93), u = clamp(n / css * 1.14, n / 700, n / 330), v = MAPT.u, N = mapNote(), h = clamp(8 * u, .018 * n, .0225 * n), R_ = gridRim(n, v), m = R_[2][2] + h * .2, w = max(0, ...N.map(l => inkWide(l, h)));
   const O = mapPlaces(c, MAP_V, u, L, [[0, 0, m + w + 4 * u, m + N.length * h * 1.45], [n - R_[2][2] - 46 * v, 0, 46 * v + R_[2][2], R_[2][2] + 66 * v], [0, n - R_[2][2] - 34 * v, .125 * n + 34 * v + R_[2][2], R_[2][2] + 34 * v], ...R_]);
-  c.fillStyle = INK; inkFill(c, () => N.forEach((l, i) => inkWrite(c, l, m, m + i * h * 1.45, h, h * .14, 31 + i))); return O;
+  const say = () => N.forEach((l, i) => inkWrite(c, l, m, m + i * h * 1.45, h, h * .16, 31 + i)); c.save(); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = PAPER; c.lineWidth = h * .7; c.beginPath(); say(); c.stroke(); c.restore();   // (on clean paper: it may lie over the edge of the woods)
+  c.fillStyle = INK; inkFill(c, say); return O;
 }
 /* the sheet on its paper, in slices */
 function* mapDraw() {
@@ -117,6 +104,7 @@ function* mapDraw() {
   const I = document.createElement('canvas'), rd = {willReadFrequently: true}, c = C.getContext('2d', rd); I.width = I.height = n; const w = ceil(n / 2), it = inkPaperGen(w, w); let r; do { r = it.next(); yield } while (!r.done); c.imageSmoothingEnabled = true; c.drawImage(r.value, 0, 0, n, n);
   /* (a canvas only notes down what is drawn on it and does it all when it is looked at, which would be one long stop at the end: so it is looked at now and then) */
   const i = I.getContext('2d', rd); let k = 0; for (const _ of inkSheetGen(i, MAP_V, u)) { if (++k % 12 == 0) i.getImageData(0, 0, 1, 1); yield } i.getImageData(0, 0, 1, 1); yield; c.drawImage(I, 0, 0); I.width = I.height = 1; MAPT.u = u;
+  if (!MAPT.spd) { const it = mapSpots(); let r; do { r = it.next(); yield } while (!r.done); MAPT.spd = r.value; if (MAPT.sp) { gl.deleteTexture(MAPT.sp); MAPT.sp = null } }
 }
 function mapTick() {
   /* behind your own open map you see no names, and nothing to pick up is offered over the drawing (main.css) */
@@ -124,9 +112,9 @@ function mapTick() {
   if (MAPT.wc !== null && MAPT.wc != mapKey() && !MAPT.it) { gl.deleteTexture(MAPT.tex); MAPT.tex = MAPT.cv = MAPT.top = MAPT.wc = null }
   if (MAPT.it && MAPT.for != mapKey()) { MAPT.it = MAPT.cv = null }
   const me = G.me; if (!me || G.phase != 'play' && G.phase != 'cut') return;
-  if (G.phase == 'play') { const dt = MAPT.t == null ? 0 : clamp(T0 - MAPT.t, 0, .1); MAPT.t = T0; if (dt > 0) for (const e of G.ents) if (!e.mon && e.tool && e.tool.k == 'map') mapWetAt(e, dt) }
+  for (const e of G.ents) if (mapUp(e) && dist(e.pos, me.pos) < 9) mapFlap(e);
   const need = mapHeld(me) || G.ents.some(e => mapUp(e) && dist(e.pos, me.pos) < 25);
-  if (MAPT.wc == mapKey()) { /* something was finished, or a new task or a wet sheet: marked at once if the sheet is in sight */ if (need && MAPT.cv) { const w = mapWetLevel(me); if (abs(w - (MAPT.wu || 0)) > .04) { MAPT.at = T0; mapUpload() } else if (!(abs(T0 - MAPT.at) < .4) && MAPT.mk != mapMarks()) { MAPT.at = T0; mapUpload() } } return }
+  if (MAPT.wc == mapKey()) { /* something was finished, or a new task: marked at once if the sheet is in sight */ if (need && MAPT.cv && !(abs(T0 - MAPT.at) < .4)) { MAPT.at = T0; if (MAPT.mk != mapMarks()) mapUpload() } return }
   if (!MAPT.it) { if (!need) return; MAPT.it = mapDraw(); MAPT.for = mapKey() }
   const t = performance.now(), ms = mapUp(me) ? 5 : 2; let end = false; do end = MAPT.it.next().done; while (!end && performance.now() - t < ms);
   if (end) { MAPT.it = null; mapUpload() }
