@@ -22,3 +22,6 @@ function skinTell(me, I) {
   else if (skinHeld(me) && SKW_TRY.some(k => I[k])) tell('a', 'Not as a person.', 4);
   const p = (me.fm || 0) >= 1; if (p && !SKT.p) tell('p', 'From afar you look like a person. You hit like one, too.', 90); SKT.p = p;
 }
+/* planks, ropes and logs give under it, and creak, only as much as under whoever it looks like (88-crossings, 88d) */
+{ const f = spansStep; spansStep = dt => skinSeen(() => f(dt)) }
+{ const f = spansFx; spansFx = dt => G.ents ? skinSeen(() => f(dt)) : f(dt) }
