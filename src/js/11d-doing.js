@@ -27,7 +27,7 @@ function doTask(p) { let b = null, bd = 2.6; try { const S = curStage(); for (co
 
 /* ---------- small things nobody has to wait for: seen from what changed on the person ----------
    A gun loaded, goggles pushed up or down, a helmet put on, a flare struck, something put away at the belt. */
-const DOGE = {load: .95, gog: .55, helm: .75, strike: .6, stow: .5};
+const DOGE = {load: .95, gog: .7, helm: .85, strike: .8, stow: .5};
 function doWatch(R, e, D, dt) {
   const t = inHand(e), p = e.pk || {}, W = D.wa, N = D.wa = {id: t && t.id, a: t && t.ammo | 0, up: e.nvg ? e.nvg.up ? 1 : 2 : 0, hm: e.helm ? 1 : 0, fl: e.fh && e.fh.k == 'flare' ? e.fh.id : 0, fg: p.fg | 0, pk: (p.med | 0) + (p.tq | 0) + (p.fkit | 0) + (p.rv | 0) + (p.sg | 0) + (p.hf | 0)};
   if (D.ge && ((D.ge.t += dt) >= D.ge.len || e.use || e.anim || e.brb || e.aim || e.state != 'ok' || e.act && D.ge.k != 'stow')) D.ge = null;
@@ -59,7 +59,7 @@ Rig.prototype.doing = function (e, dt, yaw, gy) {
     if (D.fresh) { D.it = D.task = null; D.r0 = random() }
     const role = i => (h[i] || {}).r, tool = [0, 1].findIndex(i => role(i) == 'tool'), fr = i => e.limb && okL(e, i) && role(i) != 'light';
     const m = tool >= 0 ? tool : fr(1) ? 1 : fr(0) ? 0 : okL(e, 1) ? 1 : 0;
-    const C = {e, D, R: this, P, k, u: D.u, t: D.t, len: D.len || 1, c: this.clk, y: e.pos[1], m, o: 1 - m, free: [fr(0), fr(1)], light: [0, 1].findIndex(i => role(i) == 'light' && okL(e, i)), gy, lie, g: e.useP ? [...e.useP] : null, use: u, act: a, fw: [sin(yaw), 0, cos(yaw)], lf: [cos(yaw), 0, -sin(yaw)]};
+    D.mm = m; const C = {e, D, R: this, P, k, u: D.u, t: D.t, len: D.len || 1, c: this.clk, y: e.pos[1], m, o: 1 - m, free: [fr(0), fr(1)], light: [0, 1].findIndex(i => role(i) == 'light' && okL(e, i)), gy, lie, g: e.useP ? [...e.useP] : null, use: u, act: a, fw: [sin(yaw), 0, cos(yaw)], lf: [cos(yaw), 0, -sin(yaw)]};
     /* the work's own frame: f from the person to it, l to their left of that */
     C.at = p => { const v = [p[0] - e.pos[0], 0, p[2] - e.pos[2]], l = len(v); C.g = p; C.f = l > .12 ? mul(v, 1 / l) : C.fw; C.l = [C.f[2], 0, -C.f[0]]; return C };
     C.A = (x, y, z) => [C.g[0] + C.l[0] * x + C.f[0] * z, C.g[1] + y, C.g[2] + C.l[2] * x + C.f[2] * z];
@@ -71,7 +71,7 @@ Rig.prototype.doing = function (e, dt, yaw, gy) {
   D.S = S;
   const bw = S && S.st != 'sit' && !S.arms && !lie ? 1 : 0, mv = hypot(e.vel[0], e.vel[2]) > .5, quick = a || g;
   /* a quick thing says itself when they are down and when up again; everything else goes by weight */
-  if (S && S.bw != null) { D.w = damp(D.w, lie ? 0 : S.bw, 70, dt); this.SP.dow = [D.w, 0] } else D.w = clamp(this.spr('dow', bw, bw ? quick ? 20 : 9.5 : mv ? 13 : quick || prev && /take|drop|swap/.test(prev) ? 11 : 8, dt));
+  if (S && S.bw != null) { if (D.fresh) D.wo = D.w - S.bw; D.wo = (D.wo || 0) * exp(-9 * dt); D.w = damp(D.w, lie ? 0 : clamp(S.bw + D.wo), 70, dt); this.SP.dow = [D.w, 0] } else D.w = clamp(this.spr('dow', bw, bw ? quick ? 20 : 9.5 : mv ? 13 : quick || prev && /take|drop|swap/.test(prev) ? 11 : 8, dt));
   D.act = K; D.lay = damp(D.lay, S && S.lay && tool_(h) ? 1 : 0, S ? 13 : 9, dt); if (D.lay < .004) D.lay = 0;
   D.lkw = clamp(this.spr('dolk', S && S.look !== 0 && !lie ? 1 : 0, S ? 10 : 7, dt));
   /* both hands: where they go, open or closed on what */
@@ -97,7 +97,7 @@ Rig.prototype.doBody = function (C, S, D, e, dt, yaw) {
   /* high work is done standing, low work on one knee; something quick on the ground with bent legs (S.st says which, else by its height) */
   D.kz = S.st == 'kneel' ? 1 : S.st == 'stand' || S.st == 'stoop' ? 0 : y < (D.fresh || kz == null ? .8 : kz ? .92 : .74) ? 1 : 0;
   const kn = D.kz, k2 = S.k2 ? 1 : 0, st = S.st == 'stoop', deep = st ? smooth(.75, .1, y) : 0, an = d > .15 ? clamp(wrapA(atan2(v[0], v[1]) - yaw), -1.1, 1.1) : 0, R = S.reach || .53, p0 = kn ? .30 : st ? .45 + .3 * deep : .10, mx = S.sf ?? (st ? .20 : max(kn ? .36 : .30, min(kn ? .62 : .6, d - (kn ? .60 : .85))));   // (what is far off is stepped or knelt up to)
-  let ho = kn ? lerp(.36, .485, smooth(k2 ? .3 : .05, k2 ? .8 : .35, y)) : st ? lerp(.46, .93, smooth(.05, 1, y)) : .95, best = 1e9, pi = p0, sf = 0;
+  let ho = kn ? lerp(.36, .485, smooth(k2 ? .3 : .05, k2 ? .8 : .35, y)) : st ? lerp(.40, .93, smooth(0, 1, y)) : .95, best = 1e9, pi = p0, sf = 0;
   if (S.ho != null) ho = S.ho;
   for (let a = 0; a <= 1.2 + .3 * deep; a += .075) for (let q = kn && S.back !== 0 ? -.14 : -.04; q <= mx + .001; q += max(.05, mx / 9)) {
     const fx = q + .455 * sin(a * .82), fy = ho + .455 * cos(a * .82), l = hypot(d - fx, y - fy), c = 60 * max(0, l - R) ** 2 + 30 * max(0, .43 - l) ** 2 + .16 * (a - p0) ** 2 + .5 * q * q;
@@ -114,12 +114,13 @@ Rig.prototype.doBody = function (C, S, D, e, dt, yaw) {
    d: where an open hand points, pm: what way its palm faces, el: where the elbow points, tip: p is where the end of what it already holds goes, w: how much, keep} */
 Rig.prototype.doHand = function (e, D, i, s, dt, H, S) {
   const Q = D.H[i], P = this.P, sh = P['sh' + (i ? 'R' : 'L')]; if (s && (!okL(e, i) || !s.p || !isFinite(s.p[0] + s.p[1] + s.p[2]))) s = null;
-  const w1 = s ? s.w ?? 1 : 0; Q.w = s && s.w != null ? damp(Q.w, w1, 45, dt) : clamp(this.spr('doh' + i, w1, s ? 13 : 10, dt)); if (s && s.w != null && this.SP && this.SP['doh' + i]) this.SP['doh' + i] = [Q.w, 0];
+  const w1 = s ? s.w ?? 1 : 0; /* (what follows straight on something else takes over from where the hand is) */ if (D.fresh) Q.wo = clamp(Q.w - w1, -1, 1); Q.wo = (Q.wo || 0) * exp(-9 * dt); Q.w = s && s.w != null ? damp(Q.w, clamp(w1 + Q.wo), 60, dt) : clamp(this.spr('doh' + i, w1, s ? s.tip ? 9 : 13 : 10, dt)); if (s && s.w != null && this.SP && this.SP['doh' + i]) this.SP['doh' + i] = [Q.w, 0];
   if (s) {
+    if (Q.p && !!s.tip != !!Q.tip) Q.p = madd(Q.p, Q.n || s.n, (s.tip ? 1 : -1) * DO_TIP / D.sc), Q.t = [...Q.p], this.doO && (this.doO[i] = null);   // (the same place, said of the torch's head instead of the fist, or back)
     if (!s.tip && s.p[1] < e.pos[1] + .3) { const y = D.gy(s.p[0], s.p[2]) + .03; if (s.p[1] < y) s.p = [s.p[0], y, s.p[2]] }   // (never into the ground)
-    if (!Q.p || Q.w < .03) { Q.p = [...s.p]; Q.v = [0, 0, 0] }
+    if (!Q.p || Q.w < .03) { Q.p = [...s.p]; Q.t = [...s.p]; Q.v = [0, 0, 0] }
     else { /* it goes there with weight: a spring, stepped so that it is steady at any frame rate */
-      const W = s.q || (S.quick ? 40 : 24), G1 = 1 + 2 * W * dt + W * W * dt * dt; for (let j = 0; j < 3; j++) { Q.v[j] = (Q.v[j] + W * W * (s.p[j] - Q.p[j]) * dt) / G1; Q.p[j] += Q.v[j] * dt } }
+      const W = s.q || (S.quick ? 44 : 30), z = s.q ? 0 : exp(-W * dt), G1 = 1 + 2 * W * dt + W * W * dt * dt; for (let j = 0; j < 3; j++) { Q.t[j] = s.p[j] + (Q.t[j] - s.p[j]) * z; Q.v[j] = (Q.v[j] + W * W * (Q.t[j] - Q.p[j]) * dt) / G1; Q.p[j] += Q.v[j] * dt } }
     const mixd = (a, b) => { if (!b) return null; b = norm(b); if (!a) return b; const q = mix3(b, a, exp(-15 * dt)); return len(q) > .1 ? norm(q) : b };
     Q.pm = mixd(Q.w > .05 && Q.pm, s.pm); Q.n = mixd(Q.w > .05 && Q.n, s.n); Q.d = mixd(Q.w > .05 && Q.d, s.d); Q.el = mixd(Q.w > .05 && Q.el, s.el); Q.r = s.r || 0; Q.G = s.r ? {r: s.r} : null; Q.f = s.f; Q.tip = s.tip ? DO_TIP / D.sc : 0; Q.keep = s.keep; Q.on = 1;
     if (sh) Q.o = sub(Q.p, sh);
@@ -144,10 +145,10 @@ Rig.prototype.doLeg = function (i, D, hip, an, ba, up, pole, yaw, gy) {
     let A, B, U, Pl;
     /* the thigh from the hip to a knee on the ground, as far ahead as it reaches from that height, the shin back from there */
     const kx = sqrt(max(.0, .43 ** 2 - max(0, D.y0 + D.ho - gy(hip[0], hip[2]) - .055) ** 2)) /* (from how low they kneel, not from where the hip is while getting up) */, kneel = () => {
-      A = add(hip, add(mul(f, kx - .43), mul(l, sg * (.03 + .05 * D.k2)))); A[1] = gy(A[0], A[2]) + .155; B = add(A, mul(f, -.05)); B[1] = gy(B[0], B[2]) + .028; U = norm(add(f, [0, .15, 0]));
-      const K = add(hip, add(mul(f, kx), mul(l, sg * .07 * D.k2))); K[1] = gy(K[0], K[2]) + .055; Pl = sub(K, mix3(hip, A, .5));
+      A = add(hip, add(mul(f, kx - .43), mul(l, sg * (.03 + .05 * D.k2)))); const gh = D.y0; A[1] = clamp(gy(A[0], A[2]), gh - .3, gh + .22) + .155; B = add(A, mul(f, -.05)); B[1] = clamp(gy(B[0], B[2]), gh - .3, gh + .22) + .028; U = norm(add(f, [0, .15, 0]));
+      const K = add(hip, add(mul(f, kx), mul(l, sg * .07 * D.k2))); K[1] = clamp(gy(K[0], K[2]), gh - .2, gh + .2) + .055; Pl = sub(K, mix3(hip, A, .5));
     };
-    if (i == D.ks || D.k2 > .99) kneel(); else { A = add(hip, add(mul(f, .33 + .12 * D.sf), mul(l, sg * .06))); const g0 = gy(A[0], A[2]), g1 = gy(A[0] + f[0] * .14, A[2] + f[2] * .14); A[1] = g0 + .091; B = add(A, mul(f, .14)); B[1] = g1 + .03; U = [0, 1, 0]; Pl = norm(add(mul(f, .7), add(mul(l, sg * .18), [0, .8, 0]))); if (D.k2 > .01) { const q = [A, B, U, Pl]; kneel(); [A, B, U, Pl] = q.map((v, j) => mix3(v, [A, B, U, norm(Pl)][j], D.k2)) } }
+    if (i == D.ks || D.k2 > .99) kneel(); else { /* (not up on what they kneel in front of: then it stays nearer) */ for (let r = .33 + .12 * D.sf; ; r -= .11) { A = add(hip, add(mul(f, r), mul(l, sg * .06))); if (r < .06 || max(gy(A[0], A[2]), gy(A[0] + f[0] * .14, A[2] + f[2] * .14)) < D.y0 + .24) break } const g0 = gy(A[0], A[2]), g1 = gy(A[0] + f[0] * .14, A[2] + f[2] * .14); A[1] = g0 + .091; B = add(A, mul(f, .14)); B[1] = g1 + .03; U = [0, 1, 0]; Pl = norm(add(mul(f, .7), add(mul(l, sg * .18), [0, .8, 0]))); if (D.k2 > .01) { const q = [A, B, U, Pl]; kneel(); [A, B, U, Pl] = q.map((v, j) => mix3(v, [A, B, U, norm(Pl)][j], D.k2)) } }
     const q = smooth(0, 1, kw), arc = .07 * sin(PI * q) * (i == D.ks ? .5 : 1); an = add(mix3(an, A, q), [0, arc, 0]); ba = add(mix3(ba, B, q), [0, arc, 0]); up = norm(mix3(up, U, q)); pole = norm(mix3(pole, norm(Pl), q));
   }
   const st_ = i == D.ks ? max(0, D.sf - .3) : D.sf * 1.25; if (sw > .005 && st_ > 0) { const s = mul(f, st_ * sw), g0 = gy(an[0], an[2]), g1 = gy(an[0] + s[0], an[2] + s[2]), A = [s[0], g1 - g0 + .05 * sin(PI * sw), s[2]]; an = add(an, A); ba = add(ba, A) }
@@ -204,13 +205,13 @@ DOK.mkfire = C => {
     const lay = (s, q) => mix3(A(s * .195, .22, -.22), A(s * .09, .10, -.06), q), st = i => { const v = doSeg(u, .305, .375), w = sin(v * TAU * 1.5 + i * 2.4); return A(sgOf(i) * (.085 + .02 * w), .12 + .05 * abs(w), -.05 + .03 * w) };
     const N = s => C.dir(s * .35, -.8, .5);
     O = {p: u < .305 ? lay(so, p1) : st(o), n: N(-so), r: .015, f: u < .245 ? .96 : u < .26 ? .3 : .6};
-    M = {p: u < .305 ? lay(sm, p2) : u < .375 ? st(m) : mix3(st(m), A(-.34, .06, -.02), re), n: N(-sm), r: .015, f: u < .30 ? .96 : .5};
+    M = {p: u < .305 ? lay(sm, p2) : u < .375 ? st(m) : mix3(st(m), A(sm * .34, .06, -.02), re), n: N(-sm), r: .015, f: u < .30 ? .96 : .5};
     if (u > .375) M = {...M, f: u < .4 ? .1 : .9};
   } else if (u < .855) { /* the steel held close over the grass, the flint struck down across it */
     let hit = 1, up = 0; for (const q of MF_HIT) { const z = (u - q) * C.len; if (z > -.21 && z < .30) { up = z < 0 ? smooth(-.21, -.085, z) * smooth(.012, -.085, z) : smooth(.06, .28, z) * .25; hit = z } }
     const jog = hit > 0 && hit < .1 ? sin(hit * 60) * .006 : 0;
     O = {p: A(so * .045, .135 + jog, -.075), n: C.dir(-so * .8, -.15, .55), r: .012, f: .93};
-    M = {p: A(sm * (.055 + .02 * up) - so * 0, .15 + .13 * up - (hit > 0 && hit < .06 ? .035 : 0), -.10 - .03 * up), n: C.dir(-sm * .5, -.55, .6), r: .014, f: .95}; foc = A(0, .13, -.09);
+    M = {q: u < .456 ? 0 : 60, p: A(sm * (.055 + .02 * up) - so * 0, .15 + .13 * up - (hit > 0 && hit < .06 ? .035 : 0), -.10 - .03 * up), n: C.dir(-sm * .5, -.55, .6), r: .014, f: .95}; foc = A(0, .13, -.09);
   } else { /* down with the face to it: hands cupped round, blowing */
     const v = doBell(.87, .925, u) + doBell(.93, .99, u); O = {p: A(so * .135, .075, -.06), d: C.dir(-so * .35, .15, .8), pm: C.dir(-so, .1, .1), f: .22}; M = {p: A(sm * .135, .075, -.06), d: C.dir(-sm * .35, .15, .8), pm: C.dir(-sm, .1, .1), f: .22}; foc = A(0, .04, -.16); pi = .24 + .03 * v; look = A(0, .05, .02);
   }
@@ -340,10 +341,12 @@ DOK.pitch = C => {
 DOK.take = C => {
   const {u, act: a, e, D} = C, H = e.hold || []; /* the hand that is free for it, when the other has a tool in it */
   if (D.fresh || D.ih == null) { D.ih = a.w ?? 1; const j = 1 - D.ih; if (H[D.ih] && H[D.ih].r == 'tool' && okL(e, j) && (!H[j] || H[j].r == 'off')) D.ih = j }
-  const i = D.ih, y = (a.y ?? .2), h = [null, null], w = smooth(0, .40, u) * smooth(1, .60, u), s = sgOf(i), j = 1 - i, P = C.P; if (!C.g) return null;
+  const i = D.ih, y = (a.y ?? .2), h = [null, null], w = smooth(0, .42, u) * smooth(1, .60, u), s = sgOf(i), j = 1 - i, P = C.P; if (!C.g) return null;
   h[i] = {p: add(C.g, [0, .02 + .25 * smooth(.5, 1, u), 0]), w: w > .985 ? 1 : w, d: C.dir(-s * .25, y < .75 ? -.75 : -.2, .7), pm: y < .75 ? C.dir(-s * .3, -.7, -.5) : C.dir(-s * .4, -.8, 0), q: 60};
   /* the other hand on the knee, if it has nothing to hold */ const kn = P[j ? 'knR' : 'knL']; if (kn && y < .5 && !(e.hold || [])[j] && okL(e, j)) h[j] = {p: add(kn, [0, .09, 0]), w: w * .9, d: C.dir(0, -.5, .8), pm: [0, -1, 0], f: .35};
-  return {h, foc: C.g, look: C.g, st: y < .75 ? 'stoop' : 'stand', quick: 1, reach: .57, bw: smooth(0, .42, u) * smooth(1, .56, u)};
+  /* a long thing in the other hand is held out beside them meanwhile, level */
+  if (H[j] && H[j].r == 'tool' && P['sh' + (j ? 'R' : 'L')]) h[j] = {p: add(P['sh' + (j ? 'R' : 'L')], add(mul(C.lf, sgOf(j) * .24), add(mul(C.fw, .06), [0, lerp(-.30, -.44, smooth(.3, .9, y)), 0]))), n: add(mul(C.fw, .95), add(mul(C.lf, sgOf(j) * .25), [0, -.05, 0])), keep: 1, w: w * .95};
+  return {h, foc: C.g, look: C.g, st: y < .75 ? 'stoop' : 'stand', quick: 1, reach: .57, bw: smooth(0, .34, u) * smooth(1, .56, u)};
 };
 /* let go of: held out low and put down, not dropped from the chest */
 DOK.drop = C => {
@@ -372,7 +375,7 @@ DOK.load = C => {
   return {h, arms: 1, look: m};
 };
 /* goggles pushed up or drawn down; a helmet or goggles put on with both hands */
-DOK.gog = C => { const {u, P, e} = C, i = [C.m, C.o].find(q => C.free[q] && !(e.hold || [])[q]) ?? (C.free[1] ? 1 : 0), s = sgOf(i), h = [null, null], w = smooth(0, .4, u) * smooth(1, .66, u); if (!P.hea || !P.Rh || !okL(e, i)) return null; const up = D => D.ge && D.ge.up, y = lerp(up(C.D) ? .05 : .16, up(C.D) ? .16 : .06, smooth(.35, .65, u)); h[i] = {p: add(P.hea, m3v(P.Rh, [s * .115, y, .155])), w, d: norm(m3v(P.Rh, [-s * .85, .35, -.2])), pm: m3v(P.Rh, [0, 0, -1]), f: .4, keep: (e.hold || [])[i] ? 1 : 0, q: 60}; return {h, arms: 1, look: 0} };
+DOK.gog = C => { const {u, P, e} = C, i = [C.m, C.o].find(q => C.free[q] && !(e.hold || [])[q]) ?? (C.free[1] ? 1 : 0), s = sgOf(i), h = [null, null], w = smooth(0, .4, u) * smooth(1, .66, u); if (!P.hea || !P.Rh || !okL(e, i)) return null; const up = D => D.ge && D.ge.up, y = lerp(up(C.D) ? .05 : .16, up(C.D) ? .16 : .06, smooth(.35, .65, u)); h[i] = {p: add(P.hea, m3v(P.Rh, [s * .115, y, .155])), w, el: norm(add(mul(C.lf, s), [0, -.55, 0])), d: norm(m3v(P.Rh, [-s * .85, .35, -.2])), pm: m3v(P.Rh, [0, 0, -1]), f: .4, keep: (e.hold || [])[i] ? 1 : 0, q: 60}; return {h, arms: 1, look: 0} };
 DOK.helm = C => { const {u, P, e} = C, h = [null, null], w = smooth(0, .35, u) * smooth(1, .7, u); if (!P.hea || !P.Rh) return null; for (let i = 0; i < 2; i++) if (okL(e, i) && !(e.hold || [])[i]) { const s = sgOf(i); h[i] = {p: add(P.hea, m3v(P.Rh, [s * .135, lerp(.24, .12, smooth(.3, .6, u)), .04])), w, d: norm(m3v(P.Rh, [-s * .3, .9, .1])), pm: m3v(P.Rh, [-s, 0, 0]), f: .3, q: 60} } return {h, arms: 1, look: 0} };
 /* a hand flare struck: held out, its cap drawn across the end */
 DOK.strike = C => { const {u, P, e} = C, H = e.hold || [], i = H.findIndex(q => q && q.r == 'tool'); if (i < 0 || !P.che) return null; const j = 1 - i, s = sgOf(i), h = [null, null], g = add(P.che, add(mul(C.fw, .42), add(mul(C.lf, s * .10), [0, -.02, 0]))), w = smooth(0, .22, u) * smooth(1, .7, u), n = norm(add(mul(C.lf, -s * .35), add(mul(C.fw, .7), [0, .55, 0]))); h[i] = {p: g, n, keep: 1, w}; if (okL(e, j) && !H[j]) h[j] = {p: add(madd(g, n, .16), add(mul(C.lf, -s * lerp(.03, .16, smooth(.35, .55, u))), [0, .03 + .06 * smooth(.35, .55, u), 0])), d: norm(add(mul(C.lf, s), mul(C.fw, .4))), f: .85, w}; return {h, arms: 1, look: g} };
