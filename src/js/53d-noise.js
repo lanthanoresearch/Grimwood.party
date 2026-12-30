@@ -7,20 +7,26 @@
    - the AI creature: with nobody in sight it may go and look (wildCurio). A real look tells it what it is, and then it
      leaves that group alone for a good while. Where animals took fright it searches: somebody may have scared them;
    - AI hunters: a crack in the brush or birds going up make them look, and a little more afraid;
-   - the Pale One, once it is here: waves in its sound sight (echoAdd, 87c) and rings on its map (MMAP, 86c). */
+   - a Pale One a person plays: waves in its own sight (echoAdd, 87c-echo), and the loud sounds as rings on its map too. */
 const NOISE = {rings: [], T: 2.2, by: null, h: {}};
 /* k: 'steps', 'fright' (animals off in a panic), 'call', 'splash'. o: g the group (0-5) or a name, by the id of who scared them */
 function noiseMade(p, R, k, o = {}) {
   R *= typeof wxEar == 'function' ? wxEar(p) : 1; if (!(R > 0)) return;
-  if (typeof echoAdd == 'function') echoAdd(p, min(R * .5, 60), k == 'steps' ? .6 : 1, k == 'splash' ? 3 : 0);
+  echoAdd(p, min(R * .5, 60), k == 'steps' ? .6 : 1, k == 'splash' ? 3 : 0);
   const me = G.me; if (me && me.mon && alive(me)) { const d = dist2(p, me.pos); if (d < R) noiseRing(p, d) }
   if (G.host && G.phase == 'play' && k != 'call') for (const e of G.ents) if (e.ai && alive(e)) { const d = dist2(p, e.pos); if (d < R && d > 1) noiseHeard(e, {p, k, d, ...o}) }
 }
 /* heard is not seen: a ring lands a little beside the truth, more so further off */
 function noiseRing(p, d) {
-  const a = random() * TAU, j = random() * d * .12, q = [p[0] + sin(a) * j, p[2] + cos(a) * j];
-  if (typeof MMAP == 'object') { MMAP.pings.push({p: q, t: G.t, k: 0}); if (MMAP.pings.length > 24) MMAP.pings.shift(); return }
+  const a = random() * TAU, j = random() * d * (isPale(G.me) ? .035 : .12), q = [p[0] + sin(a) * j, p[2] + cos(a) * j];
   NOISE.rings.push({p: q, t: G.t}); if (NOISE.rings.length > 24) NOISE.rings.shift();
+}
+/* a loud sound people make, as a ring on the Pale One's map (87c-echo): it hears where it came from */
+function paleMap(e) {
+  const me = G.me; if (!isPale(me) || !alive(me) || !e.p) return;
+  const by = e.id != null ? G.ents.find(x => x.id === e.id) : null; if (by && by.mon) return;
+  const r = e.type == 'shot' ? PALE_LOUD.shot : e.type == 'snd' ? (PALE_LOUD[e.n] || 0) * min(1.2, e.v ?? 1) : 0, d = dist(e.p, me.pos);
+  if (r && d > 2 && d < r * wxEar(e.p)) noiseRing(e.p, d);
 }
 /* on the creature's map (86-hud-touch): P turns a place into a point on it, k is pixels a metre */
 function noiseMap(c, P, k) {
@@ -29,11 +35,11 @@ function noiseMap(c, P, k) {
 }
 /* people's steps on the map of a creature a person plays: heard from as far as the AI creature hears them (noiseOf) */
 function noiseSteps() {
-  const me = G.me; if (!me || !me.mon || !alive(me) || typeof MMAP == 'object') return;
+  const me = G.me; if (!me || !me.mon || !alive(me)) return;
   for (const h of hunters()) {
     const v = hypot(h.vel[0], h.vel[2]); if (!alive(h) || v < .4) continue;
     const n = floor(G.t / (v > 3.2 ? .42 : .75) + h.id * .37); if (NOISE.h[h.id] == n) continue; NOISE.h[h.id] = n;
-    const d = dist2(h.pos, me.pos); if (d < noiseOf(h)) noiseRing(h.pos, d);
+    const d = dist2(h.pos, me.pos); if (d < noiseOf(h) * mtOf(me).hear) noiseRing(h.pos, d);
   }
 }
 
@@ -86,7 +92,7 @@ function noiseHeard(e, n) {
 const noiseAbout = n => { const er = n.d * .12; return [n.p[0] + (r01() - .5) * er, n.p[1], n.p[2] + (r01() - .5) * er] };
 /* a real look at an animal: near enough for what light there is (its heat sight sees further), before its eyes, nothing between */
 function wildSeen(m, q) {
-  const o = q.o, d = hypot(o.x - m.pos[0], o.z - m.pos[2]), R = (m.pow > 0 ? 30 : 13 + 22 * senseMoon(m.pos)) * (q.c.k == 'deer' ? 1 : .55) * (o.act == 'flee' ? 1.7 : 1); if (d > R) return 0;
+  const o = q.o, d = hypot(o.x - m.pos[0], o.z - m.pos[2]), R = (m.pow > 0 ? isPale(m) ? 12 : 30 : 13 + 22 * senseMoon(m.pos)) * (q.c.k == 'deer' ? 1 : .55) * (o.act == 'flee' ? 1.7 : 1); if (d > R) return 0;
   const f = dirOf(m.look), fc = ((o.x - m.pos[0]) * f[0] + (o.z - m.pos[2]) * f[2]) / max(.1, d); if (fc < .3 && d > 4) return 0;
   const l = lifeOf(q); return l && los(add(m.pos, [0, m.crouch ? 2 : 2.6, 0]), l.p) ? 1 : 0;
 }
@@ -103,7 +109,7 @@ function wildCurio(m, A, I, K, face) {
       const q = g.an.find(q => q.ok && !q.gone && wildSeen(m, q));
       if (q) { const go = W.go; wildKnow(W, g.i); W.see = T + .9; W.sp = lifeOf(q).p; if (go && go.g === g.i && go.fr) wildHint(K, go.p); break }
       /* a warm shape between the trees, too far off to say what it is */
-      if (m.pow > 0 && !W.go && WILS[g.i].k == 'deer' && !(W.dice.get(g.i) > T)) {
+      if (m.pow > 0 && !isPale(m) && !W.go && WILS[g.i].k == 'deer' && !(W.dice.get(g.i) > T)) {
         const p = g.an.find(q => { if (!q.ok || q.gone) return false; const l = lifeOf(q), v = sub(l.p, m.pos), d = hypot(v[0], v[2]); return d < 60 && dot(norm([v[0], 0, v[2]]), dirOf(m.look)) > .7 && los(add(m.pos, [0, 2.6, 0]), l.p) });
         if (p) { W.dice.set(g.i, T + 25); if (r01() < [.7, .5, .35, .2][hardOf()]) W.go = {g: g.i, p: [p.o.x, terrainH(p.o.x, p.o.z), p.o.z], t0: T, until: T + 20, fr: 0} }
       }

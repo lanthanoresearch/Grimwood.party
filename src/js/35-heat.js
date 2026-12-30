@@ -254,7 +254,7 @@ const MSI = {glare: 0, gain: 0, vis: new Map(), t: 0};
 function irBeams(LC, parts, cam) {
   MSI.ir = 0;
   const me = G.me; if (!me || (G.phase != 'play' && G.phase != 'over')) return;
-  const k = !alive(me) ? 0 : me.mon ? (me.eye || 0) : gogOn(me) == 'nvg' ? 1 : 0;
+  const k = !alive(me) ? 0 : me.mon ? (isPale(me) ? 0 : me.eye || 0) : gogOn(me) == 'nvg' ? 1 : 0;
   if (k < .02) return;
   for (const e of hunters()) {
     const W = e.rig && e.rig.w; if (gogOn(e) != 'nvg' || !alive(e) || e.headless || !W || !W.hea) continue;

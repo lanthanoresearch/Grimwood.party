@@ -1,8 +1,7 @@
 /* ===== Life: is it alive, where is its chest, how fast does its heart beat =====
    lifeOf(x) is the one place that says so, for people, monsters and animals alike:
    {p: [x, y, z], bpm, k: how strong 0..1} or null. LIFE_SRC lists where living things are found: people and monsters here;
-   animals add themselves with LIFE_SRC.push(() => list) (53d-noise), each with its own .life() giving the same three things.
-   (stream/three-monsters has this same file with the Pale One's part added below it: when they meet, take that one whole.) */
+   animals add themselves with LIFE_SRC.push(() => list) (53d-noise), each with its own .life() giving the same three things. */
 const LIFE_SRC = [() => G.ents || []];
 const HEARTS = {h: new WeakMap(), R: 35};                     // R: how far a heart carries, in metres
 /* how stirred up someone is, 0 (still and calm) to 1: running, wounds, fear. It comes on fast and takes a while to go:

@@ -57,7 +57,7 @@ function aiDecoy(e, I, A, th, age, td) {
   I.use = 1; I.mx = I.mz = 0; I.run = I.crouch = 0; A.why = 'decoy'; return true;
 }
 
-/* the AI monster with its heat sight on: a warm decoy it can see pulls it in, as if a person stood there; close up it
+/* the AI Beast with its heat sight on: a warm decoy it can see pulls it in, as if a person stood there; close up it
    sees what it is, tears it and loses interest (a person close to it still counts as a person) */
 function decoyLure(m, A, H) {
   A.fk = A.fk || new Set();
@@ -67,7 +67,7 @@ function decoyLure(m, A, H) {
     const d = dist(it.p, m.pos);
     /* close enough to see it is no one (heat sight or not) */
     if (d < 4.5) { A.fk.add(it.id); if (it.up) { it.cut = 1; it.up = 0; itemDirty(it); emit('snd', {n: 'tear', p: it.p}) } A.tk = 0; continue }
-    if (!(m.pow > 0)) continue;
+    if (!(m.pow > 0) || isPale(m)) continue;   /* (the Pale One sees no heat) */
     const h = decoyHeat(it); if (h < .3 || d > HEAT_R * h || d > bd) continue;
     if (!los(add(m.pos, [0, 2.4, 0]), add(it.p, [0, 1.1, 0]))) continue;
     best = it; bd = d;

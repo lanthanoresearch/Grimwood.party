@@ -8,9 +8,10 @@
    life, run, walk, leap, climb, hit: against the first one's. hear: how many times as far a noise reaches it. */
 const MTYPES = [
   {k: 'b', n: 'The Beast', s: 'Sees heat', life: 1, run: 1, walk: 1, leap: 1, climb: 1, hit: 1, stag: 1, hear: 1},
-  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.1, walk: 1.2, leap: 1.15, climb: 1.3, hit: .85, stag: 1.35, hear: 1.7}
+  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.1, walk: 1.2, leap: 1.15, climb: 1.3, hit: .85, stag: 1.35, hear: 1.5}
 ];
 const mtypeOf = m => m && (m.mtype === 1 || m.mt === 1) ? 1 : 0, mtOf = m => MTYPES[mtypeOf(m)];
+const rigFor = e => new Rig(e.mon ? isPale(e) ? 2 : true : false);
 const isPale = m => !!(m && m.mon && m.mtype === 1);
 /* the setup's choice for the night (SET.mk): b the Beast, p the Pale One, r either, each drawn by itself, o one of each
    (with two monsters or more). Anything else is the Beast, as before there was a choice. */
@@ -27,5 +28,9 @@ function kindName(i, L) {
   const same = L.filter(k => (k == 1 ? 1 : 0) == t).length, w = L.slice(0, i).filter(k => (k == 1 ? 1 : 0) == t).length;
   return same > 1 ? ['The first ', 'The second ', 'The third '][w] + (t ? 'Pale One' : 'Beast') : MTYPES[t].n;
 }
+/* the kinds in a night's results, by their number there */
+function resKinds(R) { const L = []; R.M.forEach((m, i) => { L[m.sk ?? i] = mtypeOf(m) }); for (let i = 0; i < L.length; i++) L[i] = L[i] || 0; return L }
 const kindsNow = () => monsters().slice().sort((a, b) => (a.skin || 0) - (b.skin || 0)).map(mtypeOf);
 const monCalled = m => { const L = kindsNow(); return kindName(clamp(m.skin | 0, 0, max(0, L.length - 1)), L.length ? L : [mtypeOf(m)]) };
+/* the setup's choice in a few words, for its folded line and the saved setups */
+const mkTxt = c => { const n = setMon(c), k = mkOf(c); return k == 'r' ? (n > 1 ? n == 2 ? 'two' : 'three' : 'one') + ' monster' + (n > 1 ? 's' : '') + ', random kind' + (n > 1 ? 's' : '') : k == 'o' ? n > 2 ? 'three monsters, both kinds' : 'one of each' : n > 1 ? (n == 2 ? 'two ' : 'three ') + (k == 'p' ? 'Pale Ones' : 'Beasts') : k == 'p' ? 'the Pale One' : 'the Beast' };

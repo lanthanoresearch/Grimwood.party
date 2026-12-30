@@ -10,7 +10,7 @@
    Lengths are in pixels from the top left; a left-handed layout is the same one, mirrored. */
 const TL_MIN = 44, TL_GAP = 7;
 /* the calm ones: they may go behind the More button (never what you need at once: attack, aim, run, jump, crouch, take) */
-const TL_CALM = {gog: 'Goggles on or off', sight: 'Monster: night sight', view: 'First or third person', torch: 'Torch higher or lower', light: 'Light', drop: 'Drop', flare: 'Belt', sback: 'Back', phone: 'Chat', mic: 'Mute your microphone'};
+const TL_CALM = {gog: 'Goggles on or off', sight: 'Monster: special sight', view: 'First or third person', torch: 'Torch higher or lower', light: 'Light', drop: 'Drop', flare: 'Belt', sback: 'Back', phone: 'Chat', mic: 'Mute your microphone'};
 const tlHit = (a, b, g = 0) => a[0] < b[2] + g && a[2] > b[0] - g && a[1] < b[3] + g && a[3] > b[1] - g;
 /* the free spot for a w by h box nearest to (x, y), inside B, clear of every box in T; null when there is none. pen: what a
    spot costs besides its distance */
