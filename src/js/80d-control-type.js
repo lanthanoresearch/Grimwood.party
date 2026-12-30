@@ -86,8 +86,10 @@ addEventListener('keydown', e => {
 /* a mouse that really goes somewhere, not one that trembles on the desk: how far it got from where it was within half a second */
 addEventListener('mousemove', e => {
   const t = performance.now(); if (e.sourceCapabilities?.firesTouchEvents || t - CT.tap < 900) return;
-  let m = CT.m; if (!m || t - m.t > 500) m = CT.m = {t, x: 0, y: 0, n: 0};
-  m.x += e.movementX; m.y += e.movementY; m.n++; if (m.n < 2 || abs(m.x) + abs(m.y) < 16) return;
+  let m = CT.m; if (!m || t - m.t > 500) m = CT.m = {t, x: 0, y: 0, big: 0};
+  m.x += e.movementX; m.y += e.movementY; m.big = max(m.big, abs(e.movementX) + abs(e.movementY));
+  /* (one single leap is the browser putting it somewhere, no hand) */
+  const l = abs(m.x) + abs(m.y); if (l < 20 || l - m.big < 5) return;
   CT.m = null; navMode(''); devUsed('kb', false, 'mouse');
   if (ctype() == 'pad') { document.body.classList.add('cms'); clearTimeout(CT.cms); CT.cms = setTimeout(() => document.body.classList.remove('cms'), 2500) }   // (its arrow is hidden while the controller plays)
 }, true);

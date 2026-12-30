@@ -50,22 +50,50 @@ function navBox(e, from) {
   for (const p of navScr(e)) { if (p.contains(from)) break; const q = p.getBoundingClientRect(); t = max(t, q.top); b = min(b, q.bottom); if (b - t < min(40, r.height * .5)) return null }
   return {l: r.left, r: r.right, t, b, w: r.width, h: b - t, x: r.left + r.width / 2, y: (t + b) / 2};
 }
+/* the one the focus is on. Reading on has scrolled it out of sight: it counts as being at the edge it left by */
+function navHere(e) {
+  const c = navBox(e, e); for (const p of navScr(e)) {
+    const q = p.getBoundingClientRect(), y = c.b < q.top + 8 ? q.top : c.t > q.bottom - 8 ? q.bottom : null;
+    if (y != null) return {...c, t: y, b: y, y, h: 0, p};
+  }
+  return c;
+}
 const navIn = (a, b) => a.l >= b.l - 1 && a.r <= b.r + 1 && a.t >= b.t - 1 && a.b <= b.b + 1;
 const navGap = (v, a, b) => v < a ? a - v : v > b ? v - b : 0;
 /* the next control that way. Looked for close by first (its own group, its section, its column), then further out:
    down goes to the next row, in it to what is nearest under you; sideways along the row, and with nothing beside it to
    the nearest thing on that side */
+/* categories standing under one another at the side of a page */
+const navSide = g => { const L = navList(g); return L.length > 2 && L[1].getBoundingClientRect().top >= L[0].getBoundingClientRect().bottom - 4 };
 function navFind(cur, list, x, y) {
+  const own = cur.closest('[role=tablist]');
+  /* up and down stay in the categories or in their page: across is left and right */
+  if (y) {
+    const G = [...new Set(list.map(b => b.closest('[role=tablist]')))].filter(g => g && navSide(g)), c = cur.getBoundingClientRect();
+    if (G.length) list = list.filter(b => { if (b === cur || b.closest('header')) return true; const g = b.closest('[role=tablist]'); if (g === own || !G.includes(g) && !G.includes(own)) return true; const r = b.getBoundingClientRect(); return min(r.right, c.right) - max(r.left, c.left) > 8 });
+  }
+  let t = navNear(cur, list, x, y);
+  /* left from below the last category: still to them */
+  if (x < 0 && !t && !own) { const l = cur.getBoundingClientRect().left; t = list.find(b => { const g = b.closest('[role=tablist]'); return g && b.getBoundingClientRect().right <= l + 4 && navSide(g) }) || null }
+  const g = x > 0 && t && own; if (!g || g.contains(t)) return t;
+  /* out of the categories at the left: to the top of their page, not to whatever lies at that height */
+  if (!navSide(g)) return t;
+  const f = list.find(b => g.compareDocumentPosition(b) & 4 && !g.contains(b) && !b.closest('header') && navBox(b, cur)); return f && f.getBoundingClientRect().left > g.getBoundingClientRect().left ? f : t;
+}
+function navNear(cur, list, x, y) {
   /* pictures that turn with left and right (More games), with their game's button beside them on a phone sideways: down goes to it */
   if (y > 0 && cur._arrow) { const g = cur.closest('.lzg'), a = g && g.querySelector('.lzgo'); if (a && list.includes(a)) return a }
   /* a person you can turn with left and right (a profile): up is the tabs, down is what is said beside them */
   if (y > 0 && cur.matches('.pfst .stage')) { const a = list.find(q => q.closest('.pfa,.pfi')); if (a) return a }
   /* a person's volume in the chat window turns with left and right, so down goes to the buttons beside it (mute first), and on from there */
   if (y > 0 && cur.type == 'range') { const g = cur.closest('.chpr'), a = g && [...g.querySelectorAll('button')].find(q => list.includes(q)); if (a) return a }
-  const C = navBox(cur, cur), ax = y ? NV.ax ?? C.x : C.x, Q = [], Z = [];   // Z: scrolled out of sight, only when there is nothing else
+  const C = navHere(cur), ax = y ? NV.ax ?? C.x : C.x, Q = [], Z = [];   // Z: scrolled out of sight, only when there is nothing else
+  /* (out of sight: on among what stands there, while there is any) */
+  const inn = y && C.p && list.some(e => { const r = e.getBoundingClientRect(); return e !== cur && C.p.contains(e) && (y > 0 ? r.top >= C.b : r.bottom <= C.t) });
   let W = null, wd = 1e9; const ci = list.indexOf(cur);
   for (const [i, e] of list.entries()) {
     if (e === cur || e.contains(cur) || cur.contains(e)) continue;
+    if (inn && !C.p.contains(e)) continue;
     const v = navBox(e, cur), q = v || navBox(e, e);
     /* marks lying half over one another (people who stood together, on the map of the results): by their middles */
     if (v && max(q.h, C.h) < 90 && max(q.w, C.w) < 260 && max(q.h, C.h) < min(q.h, C.h) * 1.7 && min(q.b, C.b) - max(q.t, C.t) > min(C.h, q.h) * .4 && min(q.r, C.r) - max(q.l, C.l) > min(C.w, q.w) * .3) {
@@ -90,10 +118,12 @@ function navFind(cur, list, x, y) {
     /* whole controls right under you and before that one: its group lies round them (the code at the top and Open lobby at the foot, the settings between), so not past them */
     if (Q.some(k => k.f + k.q.h <= n.f + 1 && !p.contains(k.e) && min(k.q.r, C.r) - max(k.q.l, C.l) > 8)) continue;
     const s = k => navGap(ax, k.q.l, k.q.r) * 10 + abs(k.q.x - C.x) * .1;
-    return row.reduce((a, b) => s(b) < s(a) ? b : a).e;
+    return row.reduce((a, b) => s(b) < s(a) ? b : a, n).e;
   }
-  /* sideways, nothing beside it: the nearest on that side */
-  return !Q.length && !Z.length ? null : [...Q, ...Z].reduce((a, b) => b.side * 1.5 + b.f < a.side * 1.5 + a.f ? b : a).e;
+  /* sideways, nothing beside it: the nearest on that side, if it is anywhere near that height (a leap from the foot of a
+     list to the head of the page is not what anybody means; up goes there) */
+  const N = y ? [...Q, ...Z] : [...Q, ...Z].filter(k => k.side < max(110, innerHeight * .2));
+  return N.length ? N.reduce((a, b) => b.side * 1.5 + b.f < a.side * 1.5 + a.f ? b : a).e : null;
 }
 /* coming into a row of choices or tabs from outside: onto the one that is chosen */
 function navInto(t, cur, y) {
@@ -137,12 +167,12 @@ function navReader(T, cur, y) {
   return [T.root, ...T.root.querySelectorAll('*')].filter(p => p.scrollHeight > p.clientHeight + 4 && p.clientHeight > 60 && navScrolls(p) && navShown(p) && can(p)).sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth)[0];
 }
 /* a press glides on; pressed again at once, or held, it moves on straight away: a glide that is started over and over never gets going */
-function navScroll(p, d) {
+function navScroll(p, d, n = 0) {
   const now = performance.now(), L = NV.sc, on = L && L.p == p && now - L.t < 260 && L.d * d > 0;
   if (!on) { NV.sc = {p, d, t: now, to: p.scrollTop + d}; p.scrollBy({top: d, behavior: S.calm ? 'auto' : 'smooth'}); return }
   L.t = now; L.d = d;
   /* the rest of the glide first (a little of it with each step), then on */
-  const go = d * .3, left = L.to - p.scrollTop; p.scrollTo({top: p.scrollTop + (left * d > 0 && abs(left) > abs(go) ? left * .5 : go), behavior: 'auto'}); L.to = p.scrollTop;
+  const go = d * (.3 + min(n, 30) * .02), left = L.to - p.scrollTop; p.scrollTo({top: p.scrollTop + (left * d > 0 && abs(left) > abs(go) ? left * .5 : go), behavior: 'auto'}); L.to = p.scrollTop;
 }
 /* one step that way; n: how many times it has repeated since it was pressed (0: a fresh press) */
 const padNav = (x, y) => navGo(x, y);   // its old name, in tests and in work that began before this file
@@ -157,11 +187,11 @@ function navGo(x, y, n = 0) {
   if (t && y && t.getBoundingClientRect().right < cur.getBoundingClientRect().left) t = (y > 0 ? cur.closest('.achf') && navList($('achL'))[0] : cur.closest('#achL') && $('achF').querySelector('[aria-pressed=true]')) || t;
   if (y) {
     /* something to read lies between here and there (or past the end): that is scrolled first */
-    const p = navReader(T, cur, y), c = cur.getBoundingClientRect();
+    const p = navReader(T, cur, y), k = navHere(cur), c = {top: k.t, bottom: k.b};
     if (p) {
       const q = p.getBoundingClientRect(), far = t && abs(t.getBoundingClientRect().top - c.top) > p.clientHeight * .9 && p.contains(cur);
       const past = t && !p.contains(t) && !p.contains(cur) && !navList(p).length && (y > 0 ? q.top >= c.top && t.getBoundingClientRect().top >= q.bottom - 4 : q.bottom <= c.bottom && t.getBoundingClientRect().bottom <= q.top + 4);
-      if (!t || far || past) { navScroll(p, y * p.clientHeight * .6); return }
+      if (!t || far || past) { navScroll(p, y * p.clientHeight * .6, n); return }
     }
   }
   if (!t) return;

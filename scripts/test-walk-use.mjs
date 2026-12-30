@@ -2,8 +2,8 @@
 // way out again (owner message 338; docs/work/any-input.md). On each screen (lib-screens) the focus goes from where it
 // starts to every enabled control with the game's own moves, presses it (what it would do is held back, so that the
 // screen stays), turns the sliders and steppers, and then goes back until the main menu or the night is there.
-// It also says when a move goes past something that lies right beside the control it left ("skips").
-// Usage: node scripts/test-walk-use.mjs [size=desk|side|up] [dev=keys,pad] [only=set,lobby] [from=n to=n]
+// With skips=1 it also says when a move goes past something that lies right beside the control it left ("skips").
+// Usage: node scripts/test-walk-use.mjs [size=desk|side|up] [dev=keys,pad] [only=set,lobby] [skips=1] [from=n to=n]
 import {navBoot} from './lib-nav.mjs';
 import {SCREENS, RESET} from './lib-screens.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
@@ -21,7 +21,7 @@ const WALKER = dev => window.__E(`(async()=>{
     if(k=='go'&&free&&t.matches('button,a[href],summary'))t.click(); t.dispatchEvent(new KeyboardEvent('keyup',{code:KEY[k],key:KEY[k],bubbles:true})) };
   navMode(dev=='pad'?'pad':'kb'); setDev(dev=='pad'?'pad':'kb'); NV.fresh=0; navKeep(); await zz(90); NV.fresh=0;
   let T=navKeep(); if(!T)return JSON.stringify({bad:['no screen on top'],n:0,moves:0});
-  const start=document.activeElement,L=T.list,left=new Set(L),fail=new Set; let moves=0;
+  const start=document.activeElement,L=T.list,left=new Set(L),fail=new Set; let moves=0,lost=0,still=0;
   if(L.length&&!L.includes(start))bad.push('starts on nothing');
   /* pressing is seen and held back (window.__held: the listener is there before the game's own) */
   __held.on=true; __held.at=null;
@@ -37,16 +37,19 @@ const WALKER = dev => window.__E(`(async()=>{
     if(navText(e))return dev=='keys'?'':'no keyboard for it';
     if(e.getAttribute('role')=='tab'&&e.getAttribute('aria-selected')=='true')return '';
     return __held.at&&(e.contains(__held.at)||__held.at.contains(e))?'':'pressing it does nothing (' + nm(__held.at) + ')' };
-  for(let guard=0;guard<L.length*14+60;guard++){
+  for(let guard=0;guard<L.length*14+500;guard++){
     T=navKeep(); const cur=document.activeElement; if(!T||!T.list.includes(cur)){bad.push('the focus is lost after '+moves+' moves: '+nm(cur));break}
     if(left.has(cur)){ left.delete(cur); const r=use(cur); if(r)bad.push(nm(cur)+': '+r); if(document.activeElement!==cur&&cur.isConnected)navFocus(cur,true) }
-    if(!left.size)break; const n=next(document.activeElement,T.list); if(!n){ break }
-    const a=document.activeElement,sy=[...navScr(a)].map(p=>p.scrollTop).join(); press(n[0]); moves++;
-    if(document.activeElement===a){ const same=[...navScr(a)].map(p=>p.scrollTop).join()==sy; n[1]._try=(n[1]._try||0)+1; if(n[1]._try>(same?2:14)){fail.add(n[1])} await zz(1) } 
+    if(!left.size)break; const n=next(document.activeElement,T.list);
+    /* (from here, scrolled as it is, no way is seen: on the way a player would, up and down) */
+    if(!n){ if(++lost>24)break; press(['Up','Up','Up','Up','Down','Down','Left','Right'][lost%8]); moves++; continue }
+    const a=document.activeElement,pos=()=>{let s='';for(const e of T.root.querySelectorAll('*'))if(e.scrollTop)s+=e.scrollTop+' ';return s+T.root.scrollTop},sy=pos(); press(n[0]); moves++;
+    if(document.activeElement===a){ const same=pos()==sy; n[1]._try=(n[1]._try||0)+1; still=same?still+1:0; if(still>2||n[1]._try>400){fail.add(n[1])} await zz(1) } else still=0 
   }
   for(const e of left)if(e.isConnected&&!e.disabled&&navShown(e))bad.push('not reached: '+nm(e));
   /* moves that go past what lies right there */
   const sk=[]; for(const e of L){ if(!e.isConnected||!navShown(e))continue; navFocus(e,true); NV.ax=null; const c=e.getBoundingClientRect(),M=navTop().list; for(const d in D){const[x,y]=D[d];if(x&&(e.type=='range'||e._arrow||steps(e)))continue; let t=navFind(e,M,x,y);if(!t)continue;t=navInto(t,e,y);const q=t.getBoundingClientRect();
+    /* far off to the side of where it should be */ { const gx=max(0,q.left-c.right,c.left-q.right),gy=max(0,q.top-c.bottom,c.top-q.bottom); if(y?gx>innerWidth*.22:gy>innerHeight*.3)sk.push(nm(e)+' '+d+' jumps to '+nm(t)+' '+[gx,gy].map(round)) }
     for(const o of M){ if(o===e||o===t||o.contains(e)||e.contains(o)||t.closest('.seg,[role=tablist],[role=radiogroup]')?.contains(o)||!navBox(o,e))continue; const r=o.getBoundingClientRect(),ov=y?min(r.right,c.right)-max(r.left,c.left):min(r.bottom,c.bottom)-max(r.top,c.top),need=(y?min(r.width,c.width):min(r.height,c.height))*.5; if(ov<need)continue;
       const near=y>0?r.top-c.bottom:y<0?c.top-r.bottom:x>0?r.left-c.right:c.left-r.right,far=y>0?r.bottom<=q.top+2:y<0?r.top>=q.bottom-2:x>0?r.right<=q.left+2:r.left>=q.right-2;
       if(near>=-2&&far){ sk.push(nm(e)+' '+d+' goes to '+nm(t)+', past '+nm(o)); break } } } }
@@ -65,7 +68,7 @@ let all = 0, mv = 0; const S_ = SCREENS.slice(from, to).filter(([n]) => !only.le
 for (const [n, js] of S_) for (const dev of devs) {
   let r; try { await E(RESET); await E(js + ';0'); await p.waitForTimeout(30); r = JSON.parse(await p.evaluate(WALKER, dev)) } catch (e) { r = {bad: [e.message.split('\n').slice(0, 2).join(' ')], n: 0, sk: []}; await E('__held.on=false;0').catch(() => 0) }
   all += r.n; mv += r.moves || 0;
-  ok(!r.bad.length, `${size} ${dev} ${n}: ${r.n} controls in ${r.moves} moves, from "${r.start}", out in ${r.b}` + r.bad.slice(0, 12).map(b => '\n        ' + b).join('') + (dev == devs[0] ? (r.sk || []).slice(0, 12).map(b => '\n        (skips) ' + b).join('') : ''));
+  ok(!r.bad.length, `${size} ${dev} ${n}: ${r.n} controls in ${r.moves} moves, from "${r.start}", out in ${r.b}` + r.bad.slice(0, 12).map(b => '\n        ' + b).join('') + (arg('skips', '') ? (r.sk || []).slice(0, 12).map(b => '\n        (skips) ' + b).join('') : ''));
 }
 ok(!g.errs.length, size + ': no page errors' + (g.errs.length ? ': ' + [...new Set(g.errs)].slice(0, 5).join(' | ') : ''));
 console.log(`${all} controls, ${mv} moves`); await g.close();

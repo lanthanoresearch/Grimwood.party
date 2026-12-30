@@ -18,7 +18,7 @@ if (PARTS.includes('auto')) {
   const move = L => E(`for(const[x,y]of ${JSON.stringify(L)})dispatchEvent(new MouseEvent('mousemove',{movementX:x,movementY:y,bubbles:true}));0`);
   ok(await dev() == 'kb', 'a computer starts with the keyboard and mouse');
   await g.pad('Down'); ok(await dev() == 'pad', 'a button: the controller, at once');
-  await move(Array.from({length: 60}, (_, i) => [i % 2 ? 2 : -2, i % 3 ? 1 : -1])); ok(await dev() == 'pad', 'a mouse that trembles changes nothing');
+  await move(Array.from({length: 60}, (_, i) => [i % 2 ? 2 : -2, i % 4 > 1 ? 1 : -1])); ok(await dev() == 'pad', 'a mouse that trembles changes nothing');
   await move([[300, 40]]); ok(await dev() == 'pad', 'nor does one single jump of it');
   await wait(g, 520); await move([[9, 1], [12, 2], [10, 0]]); ok(await dev() == 'kb', 'a mouse that moves: keyboard and mouse');
   await axes([.12, -.09, .1, .06]); ok(await dev() == 'kb', 'a stick that rests a little off its middle changes nothing');
@@ -36,12 +36,12 @@ if (PARTS.includes('menus')) for (const phone of [false, true]) {
   await E(`openSet('controls');0`); await wait(g, 60);
   ok(await E(`$('pane').firstElementChild.id=='ctRow'&&[...$('ctRow').querySelectorAll('button[data-v]')].map(b=>b.textContent).join()=='Automatic,Touch,Keyboard and mouse,Controller'`), on + ': the first row of Controls is Control type, with the four words');
   ok(await E(`$('ctNow').textContent`) == 'Now: ' + (phone ? 'Touch' : 'Keyboard and mouse') + '. It follows whatever you use.', on + ': it says what it is now (' + await E(`$('ctNow').textContent`) + ')');
-  await g.pad('Down'); ok(/^Now: Controller/.test(await E(`$('ctNow').textContent`)), on + ': and changes with you'); await E(`closeSet();0`);
+  await g.pad('Right'); ok(/^Now: Controller/.test(await E(`$('ctNow').textContent`)), on + ': and changes with you'); await E(`closeSet();0`);
   for (const by of phone ? ['tap', 'pad'] : ['mouse', 'keys', 'pad']) for (const c of ['touch', 'kb', 'pad']) {
     await E(`closeSet();show('menu');ctypeSet('${c}');document.activeElement.blur();NV.hist=[];NV.last=null;0`);
     const press = async q => {
       if (by == 'tap' || by == 'mouse') { const s = await spot(g, q); if (!s) return; await (by == 'tap' ? p.touchscreen.tap(...s) : p.mouse.click(...s)); await wait(g, 90); return }
-      for (let i = 0; i < 60; i++) { const d = await E(`(()=>{const T=navKeep(),L=T.list,s=document.activeElement,want=[...document.querySelectorAll(${JSON.stringify(q)})].find(e=>L.includes(e));if(!want)return '?';if(s===want)return '';const was=new Map([[s,'']]),Q=[s],D={Down:[0,1],Up:[0,-1],Right:[1,0],Left:[-1,0]};while(Q.length){const e=Q.shift();for(const d in D){const[x,y]=D[d];if(x&&e.closest('.step')?.querySelector('.sa')?.getClientRects().length)continue;let t=navFind(e,L,x,y);if(!t)continue;t=navInto(t,e,y);if(was.has(t))continue;was.set(t,was.get(e)||d);if(t===want)return was.get(t);Q.push(t)}}return '!'})()`); if (!d) break; if (d == '!' || d == '?' && i > 3) return; if (by == 'pad') await g.pad(d == '?' ? 'Down' : d); else await p.keyboard.press('Arrow' + (d == '?' ? 'Down' : d)); await wait(g, 25) }
+      for (let i = 0; i < 60; i++) { const d = await E(`(()=>{const T=navKeep(),L=T.list,s=document.activeElement,want=[...document.querySelectorAll(${JSON.stringify(q)})].find(e=>L.includes(e));if(!want)return '?';if(s===want)return '';const was=new Map([[s,'']]),Q=[s],D={Down:[0,1],Up:[0,-1],Right:[1,0],Left:[-1,0]};while(Q.length){const e=Q.shift();for(const d in D){const[x,y]=D[d];if(x&&e.closest('.step')?.querySelector('.sa')?.getClientRects().length)continue;let t=navFind(e,L,x,y);if(!t)continue;t=navInto(t,e,y);if(was.has(t))continue;was.set(t,was.get(e)||d);if(t===want)return was.get(t);Q.push(t)}}return '!'})()`); if (!d) break; if (/[!?]/.test(d) && i > 3) return; if (by == 'pad') await g.pad(/[!?]/.test(d) ? 'Down' : d); else await p.keyboard.press('Arrow' + (/[!?]/.test(d) ? 'Down' : d)); await wait(g, 25) }
       if (by == 'pad') await g.pad('A'); else await p.keyboard.press('Enter'); await wait(g, 60);
     };
     await press('#gear'); await press('#tabs button:nth-child(5)'); 

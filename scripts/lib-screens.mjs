@@ -3,6 +3,8 @@
 export const NIGHT = `if(G.phase=='menu'){SET.role='h';SET.soloWho='ai';hostGame(1);$('bGo').click();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null)}`;
 export const ROOMS = `[{code:'ABCD',name:'Late night run',host:'Mara',n:2,max:4,mon:1,len:20,at:Date.now()-120000},{code:'WXYZ',name:'',host:'Tobin',n:5,max:6,mon:2,len:45,at:Date.now()},{code:'QRST',name:'Campfire',host:'Ines',n:1,max:6,mon:1,len:30,at:Date.now()-900000}]`;
 export const HOSTED = `Net.kind='online';hostGame(0);LB.code='WXYZ';LB.players.push({id:'p2',pid:'dp2',name:'Mara',role:'h',ap:randAp()},{id:'p3',pid:'dp3',name:'Tobin',role:'e',ap:randAp()});lobbyUI()`;
+/* the open lobby, as people meet in it (not the setting up before it) */
+export const OPEN = `${HOSTED};LB.stage=1;createLobbyNow();LB.code='WXYZ';lobbyUI()`;
 export const FRIENDS = `Net.kind='online';ME.id='me1';ME.fc='ABC234';ACCT.ready=true;FR.got=1;FR.fr=[{id:'f1',fc:'DEF345',name:'Mara',on:1,st:'menu'},{id:'f2',fc:'GHJ456',name:'Tobin',on:0,at:Date.now()-3600e3},{id:'f3',fc:'KLM567',name:'Ines',on:1,st:'lobby',code:'QRST'}];FR.rin=[{id:'r1',fc:'NPQ678',name:'Oskar'}];FR.rout=[{id:'r2',fc:'RST789',name:'Lena'}]`;
 export const SCREENS = [
   ['menu', `show('menu')`],
@@ -18,8 +20,6 @@ export const SCREENS = [
   ['lobby-person', `${HOSTED};$('plist').querySelector('.prow,button')?.click()`],
   ['adv', `${HOSTED};openAdv()`],
   ['saved', `${HOSTED};$('bPre').click()`],
-  ...['body', 'feats', 'face', 'hair', 'clothing', 'kit'].map(t => ['cust-' + t, `openCust('${t}')`]),
-  ...[1, 2, 3, 4].map(n => ['cust-clothing-' + n, `openCust('clothing');document.querySelectorAll('.csubs button')[${n}]?.click()`]),
   ['cust-more', `openCust('body');custMore(true)`],
   ['cust-ask', `openCust('body');custAsk('rand')`],
   ...['game', 'graphics', 'display', 'sound', 'access', 'notify', 'account', 'voice'].map(t => ['set-' + t, `Net.kind='online';openSet('${t}')`]),
@@ -55,12 +55,13 @@ export const SCREENS = [
   ['play-offline', `Net.kind='off';openPlay()`],
   ['join-wait', `Net.kind='online';openPlay();playView('join');$('codeIn').value='WXYZ';joinCode('WXYZ')`],
   ['create', `Net.kind='online';openPlay();$('cCreate').click()`],
-  ['lobby-set', `${HOSTED};$('bLobbySet').click()`],
-  ['lobby-set-adv', `${HOSTED};$('bLobbySet').click();$('bSumAdv').click()`],
-  ['lobby-loadout', `${HOSTED};$('bLobLoad').click()`],
-  ['lobby-loadout-all', `${HOSTED};$('bLobLoad').click();lobLoDetail(ME.cur)`],
-  ['countdown', `${HOSTED};cdShow(5,1)`],
-  ...['name', 'points', 'head', 'mask', 'top', 'hands', 'legs', 'feet', 'held', 'belt'].map(t => ['cust-' + t, `openCust('${t}')`]),
+  ['lobby', OPEN],
+  ['lobby-set', `${OPEN};$('bLobbySet').click()`],
+  ['lobby-set-adv', `${OPEN};$('bLobbySet').click();$('bSumAdv').click()`],
+  ['lobby-loadout', `${OPEN};$('bLobLoad').click()`],
+  ['lobby-loadout-all', `${OPEN};$('bLobLoad').click();lobLoDetail(ME.cur)`],
+  ['countdown', `${OPEN};cdShow(5,1)`],
+  ...['name', 'body', 'points', 'face', 'head', 'mask', 'top', 'hands', 'legs', 'feet', 'held', 'belt'].map(t => ['cust-' + t, `openCust('${t}')`]),
   ['cust-loadouts', `openCust('top');loPopOpen()`],
   ['cust-loadouts-edit', `openCust('top');loPopOpen();LO_POP.edit=ME.cur;loPopBuild()`],
   ['quick', `openCust('body');qbOpen()`],
@@ -69,4 +70,4 @@ export const SCREENS = [
   ['card', `${FRIENDS};NC.list=[];$('nc').textContent='';ncReq({id:'r9',fc:'NPQ678',name:'Oskar'})`],
   ['how-menu', `openHow(0)`],
 ];
-export const RESET = `DLG.on&&dlgClose();document.querySelector('.navpick')?.remove();$('chP').hidden=true;custMore(false);waiting=0;paused=false;$('how').hidden=true;$('edit').hidden=true;$('pause').hidden=true;if(LO_POP.open)loPopClose();if(MENU.mode=='cust')closeCustNow();NC.list.slice().forEach(n=>ncDrop(n.id));lobPop('');cdHide();if(G.phase!='menu')toMenu(1);LB.in=false;LB.joining=null;LB.stage=0;LB.locked=0;LB.code='';LB.players=[];LB.host=false;LB.solo=false;Net.kind='off';show('menu');document.activeElement.blur();NV.hist=[];NV.last=null;NV.root=null;0`;
+export const RESET = `DLG.on&&dlgClose();document.querySelector('.navpick')?.remove();$('chP').hidden=true;custMore(false);waiting=0;paused=false;$('how').hidden=true;$('edit').hidden=true;$('pause').hidden=true;if(LO_POP.open)loPopClose();if(MENU.mode=='cust')closeCustNow();NC.list.slice().forEach(n=>ncDrop(n.id));lobPop('');cdHide();FR.rin=[];FR.rout=[];FR.fr=[];if(G.phase!='menu')toMenu(1);LB.in=false;LB.joining=null;LB.stage=0;LB.locked=0;LB.code='';LB.players=[];LB.host=false;LB.solo=false;Net.kind='off';show('menu');document.activeElement.blur();NV.hist=[];NV.last=null;NV.root=null;0`;
