@@ -1,19 +1,22 @@
 // The second monster, the Pale One (docs/work/monsters.md): how it is chosen and cast, what makes it different, its
 // senses and what is fair about them, its voice, and that old pages and saved nights still work. Logic only, in Node.
 // Usage: node scripts/test-pale.mjs [part=cast,body,sense,voice,net,night]
+import {readFileSync} from 'node:fs';
 import {bootNode} from './lib-node-game.mjs';
+const src = n => readFileSync(new URL(`../src/js/${n}.js`, import.meta.url), 'utf8');
 const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,body,sense,voice,net,night').split(','), P = k => PART.includes(k);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
-const g = await bootNode({role: 'h', seed: 5, day: false, pre: "SET.mon=2;SET.mk='o';SET.wake=0"});
+const g = await bootNode({role: 'h', seed: 5, day: false, pre: "SET.mon=2;SET.mk='o';SET.wake=0;globalThis.__ck=castKinds;castKinds=()=>[0,1]"});   // (of the three kinds, these two)
 const E = s => g.ev(s), J = s => JSON.parse(E(`JSON.stringify(${s})`));
 
+E(`castKinds=globalThis.__ck;0`);
 if (P('cast')) {
   ok(J(`monsters().map(m=>m.mtype?1:0).sort()`).join() == '0,1', 'one of each: a Beast and a Pale One');
   ok(J(`monsters().map(monCalled).sort()`).join() == 'The Beast,The Pale One', 'they are called by what they are', J(`monsters().map(monCalled)`));
   ok(E(`mwText(mwNight())`) == 'Monsters: the Beast and the Pale One', 'the sunset says which are about: ' + E(`mwText(mwNight())`));
   const cast = (k, n) => J(`castKinds('${k}',${n})`);
-  ok(cast('b', 3).join() == '0,0,0' && cast('p', 2).join() == '1,1' && cast('o', 2).sort().join() == '0,1' && [0, 1].every(t => cast('o', 3).includes(t)), 'the Beast, the Pale One, one of each: what was asked for');
-  const r = Array.from({length: 400}, () => cast('r', 1)[0]).filter(Boolean).length; ok(r > 150 && r < 250, `random: about half and half (${r} of 400)`);
+  ok(cast('b', 3).join() == '0,0,0' && cast('p', 2).join() == '1,1' && new Set(cast('o', 2)).size == 2 && cast('o', 3).sort().join() == '0,1,2', 'the Beast, the Pale One, one of each: what was asked for');
+  const r = Array.from({length: 600}, () => cast('r', 1)[0]), n = [0, 1, 2].map(k => r.filter(x => x == k).length); ok(n.every(x => x > 150 && x < 250), `random: about a third each (${n} of 600)`);
   ok(E(`mkOf({mon:1})`) == 'b' && E(`mkOf({mon:1,mk:'x'})`) == 'b' && E(`mkOf({mon:1,mk:'o'})`) == 'r' && E(`mkOf({mon:2,mk:'o'})`) == 'o', 'no choice, or one this page does not know, is the Beast; one of each needs two');
   ok(E(`SET_DEF.mk`) == 'b', 'a new game has the Beast, as before');
   /* people on a page from before there were two */
@@ -40,7 +43,7 @@ if (P('body')) {
   const L = J(`(()=>{const m=__p;__put(m,__O[0],__O[1],0);const o=[];__drive(m,40,i=>({mz:1,fw:1,run:1,q:i==22?1:0}));m.pow=0;m.eye=0;let mx=0;for(let i=0;i<40;i++){__drive(m,1,()=>({mz:1,fw:1,run:1,q:i==5?1:0}));o.push(hypot(m.vel[0],m.vel[2]))}for(let i=8;i<o.length;i++)mx=max(mx,abs(o[i]-o[i-1]));m.pow=0;m.eye=0;__put(m,__O[0]+300,__O[1],0);return [mx,o[39]/o[4]]})()`);
   ok(L[0] < .35 && L[1] > 1.07, 'turned on while it runs, the speed comes up smoothly', L);
   /* the page of whoever plays it reckons with the same numbers (72-netsync) */
-  ok(E(`['run','walk','leap'].every(k=>nsMonMove.toString().includes("monMul(m, '"+k+"')"))&&climbStep.toString().includes("monMul(m, 'climb')")`), 'its own page and the host use the same numbers');
+  ok(['run', 'walk', 'leap'].every(k => src('72-netsync').includes(`monMul(m, '${k}')`)) && src('45-climb').includes("monMul(m, 'climb')"), 'its own page and the host use the same numbers');
   const leap = k => E(`(()=>{const m=__${k};__put(m,__O[0],__O[1],0);__drive(m,20,i=>({jumpHeld:1,jump:i==0?1:0,pitch:.3}));__drive(m,1,()=>({jumpHeld:0,pitch:.3}));let mx=0;for(let i=0;i<60;i++){__drive(m,1,()=>({pitch:.3}));mx=max(mx,hypot(m.pos[0]-__O[0],m.pos[2]-__O[1]));if(m.ground&&i>8)break}__put(m,__O[0]+300+m.id*4,__O[1],0);return mx})()`), lb = leap('b'), lp = leap('p'); pow(1); const lo = leap('p'); pow(0);
   ok(Math.abs(lp / lb - 1) < .05 && lo > lb * 1.08, `leaps as far as the Beast, with its sight on further: ${lb.toFixed(1)}, ${lp.toFixed(1)}, ${lo.toFixed(1)} m`);
   ok(E(`mtOf(__p).hit==.85&&mtOf(__p).stag>1&&mtOf(__p).climb==1&&mtOf(__p).on.climb==1.15&&['run','walk','leap','climb','life','hit'].every(k=>mtOf(__b)[k]===1)&&!mtOf(__b).on`), 'lighter blows, staggers more, climbs quicker with its sight on; the Beast is as it was');
@@ -69,7 +72,7 @@ if (P('sense')) {
   ok(E(`(()=>{const h=__at(6);__p.pow=1;__p.eye=1;const K={q:2,t:G.t-2,v:[0,0,0],p:[...h.pos]};return paleLost(__p,h,K)})()`), 'its AI has lost somebody who went still, and does not strike at them');
   ok(E(`monSees(__p,__at(3.5))===paleSee(__p,__h)&&(__p.pow=0,monSees(__p,__h)===senseSee(__p,__h))`), 'with it off it sees by the light there is, as anybody');
   /* the plain sight of every kind: people's own times see (39b) */
-  ok(E(`MTYPES.every(t=>t.see==1.25)&&senseSee.toString().includes('mtOf(v).see')`) && E(`(()=>{const h=__at(8,{vel:[2,0,0]}),o=hunters()[0];const p=__p.pow;__p.pow=0;const R=[];for(let d=4;d<90;d+=.5){__at(d,{vel:[2,0,0]},.1);R.push([d,senseSee(__p,h)])}__p.pow=p;return R.some(r=>r[1]>0)})()`), 'plain sight: 1.25 times a person\'s, for both');
+  ok(E(`MTYPES[0].see==1.25&&MTYPES[1].see==1.25`) && src('53-sense').includes('mtOf(v).see') && E(`(()=>{const h=__at(8,{vel:[2,0,0]}),o=hunters()[0];const p=__p.pow;__p.pow=0;const R=[];for(let d=4;d<90;d+=.5){__at(d,{vel:[2,0,0]},.1);R.push([d,senseSee(__p,h)])}__p.pow=p;return R.some(r=>r[1]>0)})()`), 'plain sight: 1.25 times a person\'s, for both');
   const hear = E(`(()=>{const h=__at(60);emit('shot',{p:add(h.pos,[0,1,0]),d:[0,0,1],sg:1,id:h.id});__p.ai={};__b.ai={};fxHook({type:'shot',p:h.pos,d:[0,0,1],sg:1,id:h.id});const s=paleHeard(__p,h);__p.ai=__b.ai=null;return s?1:0})()`);
   ok(hear == 1, 'a shot gives away the spot');
   ok(E(`(()=>{PALE_EAR.length=0;__p.ai={};fxHook({type:'snd',n:'crunch',v:1,p:__p.pos,id:__p.id});fxHook({type:'snd',n:'thud',v:1,p:__p.pos});const n=PALE_EAR.length;__p.ai=null;return n})()`) == 0, 'its own noises are nobody else\'s');
