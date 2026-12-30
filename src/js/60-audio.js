@@ -146,12 +146,12 @@ function soundLab(){
  job('ir',i=>{const d=2.4,o=buf(d);for(let j=0;j<900;j++){const t=.008+Math.pow(rnd(),1.5)*2.2,s=t*SR|0,g=Math.exp(-t*2.6)*rr(.2,1)*(rnd()<.5?-1:1),f=Math.max(.04,.75*Math.exp(-t*1.6)),n=rr(.001,.008)*SR|0;let l=0;for(let k=0;k<n&&s+k<o.length;k++){l+=((rnd()*2-1)-l)*f;o[s+k]+=l*g}}return norm(o,.5)},2);
  return{J,out,put,SR,buf,noise,biq,envl,norm,fade,mix,drive,crack,modes,layer,vox,rr,rnd,job}}
 /* the lab with everybody's voices in it (69p-pale-voice) */
-const labFull=()=>{const L=soundLab();labPale(L);return L};
+const labFull=()=>{const L=soundLab();labPale(L);labSkin(L);return L};
 /* run it off the main thread where possible */
 const AU={ctx:null,raw:{},b:{}};
 /* wn: only winter's own sounds, made when a winter night is first wanted (30b); without it, all the others */
 const WNSND=/^(step_snow|step_ice)$/;
-function labStart(wn){let sl=0;const take=(n,x)=>{(AU.raw[n]=AU.raw[n]||[]).push(x);if(AU.ctx)toBuf(n)};try{const src='const L=('+soundLab+')();('+labPale+')(L);for(const[n,f,i]of L.J)if('+WNSND+'.test(n)=='+!!wn+'){const x=f(i);postMessage([n,x],[x.buffer])}postMessage(0);';const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));w.onmessage=e=>{if(e.data)take(...e.data);else{w.terminate();if(!wn)AU.done=1}};w.onerror=()=>slow()}catch(e){slow()}
+function labStart(wn){let sl=0;const take=(n,x)=>{(AU.raw[n]=AU.raw[n]||[]).push(x);if(AU.ctx)toBuf(n)};try{const src='const L=('+soundLab+')();('+labPale+')(L);('+labSkin+')(L);for(const[n,f,i]of L.J)if('+WNSND+'.test(n)=='+!!wn+'){const x=f(i);postMessage([n,x],[x.buffer])}postMessage(0);';const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));w.onmessage=e=>{if(e.data)take(...e.data);else{w.terminate();if(!wn)AU.done=1}};w.onerror=()=>slow()}catch(e){slow()}
  function slow(){if(sl)return;sl=1;if(!wn)AU.raw={};const L=labFull();L.J=L.J.filter(j=>WNSND.test(j[0])==!!wn);let i=0;const go=()=>{const t=performance.now();while(i<L.J.length&&performance.now()-t<12){const[n,f,k]=L.J[i++];take(n,f(k))}if(i<L.J.length)setTimeout(go,16)};go()}}
 /* the worker's copy of a sound is let go once it is in its audio buffer (all of them together are 37 MB); the list keeps its length, which says how many there are */
 function toBuf(n){const c=AU.ctx,r=AU.raw[n]||[],b=AU.b[n]=AU.b[n]||[];while(b.length<r.length){const x=r[b.length],q=c.createBuffer(1,x.length,32000);q.copyToChannel?q.copyToChannel(x,0):q.getChannelData(0).set(x);r[b.length]=0;b.push(q)}}

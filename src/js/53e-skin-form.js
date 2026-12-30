@@ -16,6 +16,7 @@ const SKW = {
   pain: 60,     // this much
   stop: .6,     // seconds a blow holds up the change back into itself
   wait: 2,      // seconds after a blow before it can take a person's shape again
+  hum: [40, 45], // as a person: seconds from one hum or call to the next, at least and up to so many more
   life: 66      // a person this well neither limps nor drags: what every rule for people is told about its health, at least
 };
 /* the things it picks up as a person: only what one hits with or throws, never a gun */
@@ -112,6 +113,8 @@ function skinTick(m, I, dt) {
   if (m.form && (!alive(m) || m.state == 'down' || m.state == 'kill')) { m.form = 0; skinClean(m) }
   const was = m.fm || 0; skinStepF(m, dt); if (was < .5 != m.fm < .5) { const a = m.tool; skinClean(m); m.tool = a; if (m.fm >= .5) { m.stag = 0; m.wv = [m.vel[0], m.vel[2]] } }
   m.pow = 0;
+  /* now and then, as a person, a hum or a short call that is not quite right (69q): heard only close by */
+  if (skinHeld(m) && can) { m.humT = (m.humT ?? 14 + random() * 20) - dt; if (m.humT <= 0) { m.humT = SKW.hum[0] + random() * SKW.hum[1]; emit('snd', {n: 'skhum', p: add(m.pos, [0, 1.5, 0]), id: m.id, v: 1}) } }
 }
 /* what its player (or its head) asks for while it is changing: only to walk and look */
 const skinIdle = I => ({...I, run: 0, atk: 0, ah: 0, grab: 0, gh: 0, f: 0, thr: 0, dodge: null, roar: 0, use: 0, jumpHeld: 0, jump: 0, g: 0, q: 0, crouch: 0, stance: 0, h: 0, x: 0, n: 0});
