@@ -62,7 +62,7 @@ function statsSetView(v) {
   STP.now = STP.from = null;
   statsTabsUI(); statsUI();
 }
-/* On a computer the stats are always there. On a phone they would stand where your person does, so a small button opens and
+/* On a computer the stats are always there (its button is hidden). On a phone they would stand where your person does, so a small button opens and
    closes them, as you left it last time. While they are closed the button itself says for a moment what a choice changed most */
 function statsShow(v) {
   STP.open = !!v; store.set('statopen', STP.open ? 1 : 0); statsShut(); statsUI(); MENU.freeT = 0;
@@ -72,7 +72,7 @@ function statsShut() {
   $('stBtn').setAttribute('aria-expanded', v ? 'true' : 'false'); statsBrief(null);
 }
 function statsBrief(d) {
-  clearTimeout(STP.brief); const b = $('stBtn'), t = d ? d.s.name + ' ' + (d.dv > 0 ? '+' : '−') + statNum(d.s, abs(d.dv)) : 'Stats', T = $('stBtnT');
+  clearTimeout(STP.brief); const b = $('stBtn'), t = d ? d.s.name.replace(/^(Run|Winter|Walking) (.)/, (m, w, c) => c.toUpperCase()) + ' ' + (d.dv > 0 ? '+' : '−') + statNum(d.s, abs(d.dv)) : 'Stats', T = $('stBtnT');
   if (T.textContent != t) T.textContent = t;
   b.classList.toggle('good', !!d && d.dv > 0 != statLower(d.s)); b.classList.toggle('bad', !!d && d.dv > 0 == statLower(d.s));
   if (d) STP.brief = setTimeout(() => statsBrief(null), 2600);

@@ -145,7 +145,7 @@ function monTick(m, cam, dt) {
    yaw/pitch: angle around the person, dof: depth-of-field strength */
 const FRAMES = {
   home: {y: 1.0, fit: 3.3, yaw: 0, pitch: .02, dof: .35},
-  body: {y: 1.0, fit: 2.22, yaw: .16, pitch: .04, dof: 1},    // hat to feet, filling the height (scripts/test-framing.mjs)
+  body: {y: .9, fit: 2.4,  yaw: .16, pitch: .04, dof: 1},    // hat to toes (they come out lower than the ankles), filling the height (scripts/test-framing.mjs)
   near: {y: 1.36, fit: 1.3, yaw: .1, pitch: .03, dof: 1},     // from the waist up (Quick build on an upright phone)
   face: {y: 1.6, fit: .74, yaw: -.32, pitch: .02, dof: 1},
   hands: {y: 1.02, fit: 2.0, yaw: .34, pitch: .07, dof: 1},
@@ -221,7 +221,7 @@ function menuCam(dt) {
   const cx = ((fz.x0 + fz.x1) / W - 1), cy = 1 - (fz.y0 + fz.y1) / H, hf = max(.2, (fz.y1 - fz.y0) / H);
   /* on the body view the frame is sized mostly for the tallest person, with the feet staying put, so a short person
      looks short and a tall one tall while the slider moves (F.hk eases in and out with the view) */
-  const h1 = sizeOf(c), hk = fr === FRAMES.body ? .5 : 0, hOf = k => lerp(h1, max(h1, 1 + TALL_SPAN), k), h = hOf(hk);
+  const h1 = sizeOf(c), hk = fr === FRAMES.body ? .35 : 0, hOf = k => lerp(h1, max(h1, 1 + TALL_SPAN), k), h = hOf(hk);
   /* far enough back that the person fits the free part of the screen both ways: their height, and their width with
      a torch held out (half the height), so a narrow gap between the panels never cuts an arm off */
   const wf = max(.15, (fz.x1 - fz.x0) / W);

@@ -42,7 +42,7 @@ try {
     ok(!hit(q.bt, q.t) && !hit(q.bt, q.c) && !hit(q.t, q.c) && !hit(q.bt, q.hd), at + ': the small buttons lie over nothing else');
     ok(q.cb.h >= 110, at + ': the list keeps its room', Math.round(q.cb.h));
     const b0 = q.bt; await E(`$('stBtn').click();${LOOK}0`); q = await J(BOX);
-    ok(q.s.w > 0 && q.n == 8 && Math.abs(q.bt.l - b0.l) < 1 && Math.abs(q.bt.t - b0.t) < 1, at + ': one press shows all of them and the button stays where it was', {s: q.s, bt: q.bt, b0});
+    ok(q.s.w > 0 && q.n == 8 && Math.abs(up ? q.bt.l - b0.l : q.bt.r - b0.r) < 1 && Math.abs(q.bt.t - b0.t) < 1, at + ': one press shows all of them and the button stays where it was', {s: q.s, bt: q.bt, b0});
     ok(q.top >= q.f.y0 && q.feet <= q.f.y1 + 1 && (up ? q.feet <= q.s.t : q.f.x1 <= q.s.l + 1), at + ': then the camera makes room: nothing covers your person', {top: q.top, feet: q.feet, f: q.f, s: q.s});
     ok(!hit(q.s, q.c) && !hit(q.t, q.st) && q.st.b <= q.s.b + .5, at + ': the open stats lie over nothing else', {s: q.s, c: q.c, t: q.t});
     await open(w, h); ok(await E(`$('cust').dataset.stats=='open'&&$('spanel').getBoundingClientRect().width>0`), at + ': they are still open the next time');

@@ -50,7 +50,7 @@
 #cust .ctabs .ctglabel[data-grp=loadout]{margin-top:7px;padding-top:10px;border-top:1px solid var(--pg-line)}
 /* Person and Loadouts as two tabs: a phone only, which has room for the kinds of one of them */
 #cust .ctabs .csec{display:none;padding:3px;gap:3px;border:1px solid var(--pg-line);border-radius:12px;background:rgba(0,0,0,.34)}
-#cust .ctabs .csec button{display:grid;place-items:center;min-height:36px;padding:0 4px;border-radius:9px;color:var(--dim);font:400 calc(16px*var(--k))/1 var(--serif)}
+#cust .ctabs .csec button{display:grid;place-items:center;min-height:36px;padding:0 4px;border-radius:9px;color:var(--dim);font:400 calc(16px*var(--k))/1.25 var(--serif)}
 #cust .ctabs .csec button[aria-pressed=true]{color:var(--ink);background:var(--pg-sel);box-shadow:inset 0 0 0 1.5px var(--pg-selb)}
 /* which loadout, and the way to the others */
 #cust .ctabs .lobar{flex:none;display:block;margin:0 0 3px;padding:0;max-width:none}
@@ -117,12 +117,12 @@
 
 /* ---------- both kinds of phone: the stats behind a button, the thing as a button ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-aspect-ratio:4/5){
- #cust{--head:48px;--bw:calc(150px*var(--k))}
+ #cust{--head:48px;--bw:calc(128px*var(--k))}
  #cust .ctabs .csec{display:grid;grid-template-columns:1fr 1fr}
  #cust .ctabs[data-grp=person] button[data-grp=loadout],#cust .ctabs[data-grp=loadout] button[data-grp=person]{display:none}
  /* (which group is on is said by the two tabs) */
  #cust .ctabs .ctglabel{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
- #cust .ctabs button[data-v]{flex:none;height:44px;min-height:0;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:1px;font-size:calc(11.5px*var(--k));line-height:1;text-align:center}
+ #cust .ctabs button[data-v]{flex:none;height:44px;min-height:0;max-height:none;flex-direction:column;justify-content:center;gap:2px;padding:1px;font-size:calc(11.5px*var(--k));line-height:1.12;text-align:center}
  #cust .ctabs button[data-v] svg{width:19px;height:19px}
  #cust .ctabs button[data-v] span{white-space:normal}
 
@@ -164,7 +164,7 @@
  #cust #nm.nmttl{font-size:calc(17px*var(--k))}
  #cust .chead .save{padding:0 11px;font-size:16px}
  #cust .ctabs{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:3px;padding:5px 4px 4px calc(4px + var(--sl))}
- #cust .ctabs button[data-v]{gap:1px;font-size:calc(11.5px + (var(--k) - 1)*4px)}#cust .ctabs button[data-v] svg{width:17px;height:17px}
+ #cust .ctabs button[data-v]{gap:0;font-size:calc(11.5px + (var(--k) - 1)*4px)}#cust .ctabs button[data-v] svg{width:16px;height:16px}
  #cust .ctabs .csec{grid-column:1/-1;grid-template-columns:1fr;gap:2px;padding:2px;order:-2}
  #cust .ctabs .csec button{min-height:30px;font-size:calc(15px*var(--k))}
  #cust .ctabs .lobar{grid-column:1/-1;order:-1;margin:0}

@@ -32,7 +32,8 @@ const BOXES = `(()=>{const F=[],R=e=>e.getBoundingClientRect(),hit=(a,b,g=0)=>a.
    for(const q of L)if(q!==o&&(hit(A,q.A,-1)||hit(A,q.V,-1)||hit(A,q.D,-1)))F.push(k+' and '+q.k+' overlap')}}
  L.forEach((o,i)=>o.d.innerHTML=keep[i]);
  const S=R($('spanel')),T=R($('thing')),P=R($('cust').querySelector('.cpanel'));inside('you',S);inside('the thing',T);
- if(hit(S,T))F.push('you and the thing overlap');if(hit(S,P))F.push('you and the lists overlap');if(hit(T,P))F.push('the thing and the lists overlap');
+ /* (upright, the button of the thing stands on the foot of the open stats, beside their tabs) */
+ if(hit(W<=H*.8?R($('stats')):S,T)||hit(R($('stTabs')),T))F.push('you and the thing overlap');if(hit(S,P))F.push('you and the lists overlap');if(hit(T,P))F.push('the thing and the lists overlap');
  const c=$('thing');if(c.scrollHeight>c.clientHeight+1||c.scrollWidth>c.clientWidth+1)F.push('the thing is cut off: '+$('thN').textContent);
  if($('thN').scrollWidth>$('thN').clientWidth+1)F.push('its name is cut off: '+$('thN').textContent);
  if(/\\d/.test($('thN').textContent))F.push('a number in the name of a thing: '+$('thN').textContent);
