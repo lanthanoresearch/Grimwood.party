@@ -68,13 +68,13 @@ function strangerAI(e, A, I, face) {
 
 /* ---------- its own mind ---------- */
 const SKM = {
-  in: [22, 80],      // metres to whoever it is after, between which it may take the shape
+  in: [20, 58],      // metres to whoever it is after, between which it may take the shape
   hid: 14,           // nobody nearer than this when it changes out of sight
-  jog: 48,           // farther than this, or while they have it out of sight, it runs when nobody can see it
+  jog: 34,           // farther than this, or while they have it out of sight, it runs when nobody can see it
   tail: [24, 32],    // how far behind a group it keeps
-  wait: 45,          // seconds behind a group before it tries its luck anyway
-  open: [6, 12],     // it shows itself this near
-  tired: 120         // seconds in the shape without getting anywhere: it goes back to hunting as it is
+  wait: 18,          // seconds behind a group before it tries its luck anyway
+  open: [5, 9],      // it shows itself this near
+  tired: 80          // seconds in the shape without getting anywhere: it goes back to hunting as it is
 };
 /* nobody has it in sight as far as it can tell: those it knows of are far, turned away, or behind something */
 const skinUnseen = m => !hunters().some(h => alive(h) && (dist(h.pos, m.pos) < SKM.hid || dist(h.pos, m.pos) < 70 && senseSee(h, m) > .04));
@@ -100,7 +100,7 @@ function skinMind(m, A, I, dt) {
   if (!(W.sel > G.t)) { W.sel = G.t + 2.5; W.tg = H.map(h => [dist2(at(h), m.pos) + 16 * mates(h) + (A.know.get(h.id)?.q == 2 && h.tool && h.tool.ammo > 0 ? 12 : 0) - (W.tg == h.id ? 10 : 0), h.id]).sort((a, b) => a[0] - b[0])[0][1] }
   const h = H.find(x => x.id == W.tg) || H[0], K = A.know.get(h.id), T = at(h), d = dist2(T, m.pos), n = mates(h), seen = K && K.q == 2 && G.t - K.t < 1.5;
   let c = 0, who = null; for (const o of H) { const q = skinCaught(m, o); if (q > c) { c = q; who = o } }
-  const face = (p, y) => { const [a, b] = lookAt(P, p, y); A.wy = a; A.wp = clamp(b, -.7, .7) }, show = o => { A.sww = null; A.swT = G.t + 40 + r01() * 40; A.bold = G.t + 24; A.tg = o.id; A.sel = G.t + 9; A.rest = 0; A.mode = 'strike'; A.mt = 0; A.pl = G.t; A.pt = null; I.q = 1 };
+  const face = (p, y) => { const [a, b] = lookAt(P, p, y); A.wy = a; A.wp = clamp(b, -.7, .7) }, show = o => { A.sww = null; A.swT = G.t + 25 + r01() * 35; A.bold = G.t + 30; A.tg = o.id; A.sel = G.t + 9; A.rest = 0; A.mode = 'strike'; A.mt = 0; A.pl = G.t; A.pt = null; I.q = 1 };
   /* found out: near enough to have them, it drops the shape; farther off, or with a gun on it, it gets behind something first */
   if (c) { const q = dist2(who.pos, m.pos); if (q < 20 && (q > 2.6 || c > 1 && q > 2)) { show(who); return } if (q >= 20) W.run = G.t + 6, W.from = [...who.pos] }
   if (W.run > G.t) { const v = norm([m.pos[0] - W.from[0], 0, m.pos[2] - W.from[2]]); go(P, I, madd(m.pos, v, 14), 1, 1); A.wy = atan2(I.mx, I.mz); A.wp = 0; if (skinUnseen(m)) W.run = 0; return }
