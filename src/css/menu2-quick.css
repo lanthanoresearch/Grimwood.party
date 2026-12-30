@@ -64,6 +64,10 @@
 /* a big screen: bigger pictures */
 @media(min-width:1600px) and (min-height:860px){.dlg.quick{--qm:600px}}
 /* a short upright phone */
-@media(max-aspect-ratio:4/5) and (max-height:700px){.qb[data-way=home] .qbm{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}.qbb{min-height:38px;margin:4px 0 0}.dlg.quick{grid-template-rows:38px minmax(0,1fr) auto;gap:4px 6px}.qbf{min-height:38px}.qbf .big,.qbf .sm{min-height:38px}
+@media(max-aspect-ratio:4/5) and (max-height:700px){.qb[data-way=home] .qbm{grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.qbb{min-height:38px;margin:4px 0 0}.dlg.quick{grid-template-rows:38px minmax(0,1fr) auto;gap:4px 6px}.qbf{min-height:38px}.qbf .big,.qbf .sm{min-height:38px}
  .qbt{height:calc(5*20px);grid-auto-rows:18px}
+ /* what they are good and bad at in two columns, so the two pictures keep their height */
+ .qb[data-way=random] .qbt{height:calc(3*20px);grid-template:repeat(3,18px)/1fr 1fr;grid-auto-flow:column;gap:2px 6px}
  .qb[data-way=end] .qbt{height:calc(5*22px)}.qb[data-way=end] .qbt>span{font-size:var(--fs-s)}.qb[data-way=end] .qbm .sm{min-height:36px}}
+/* a small phone held sideways: a narrow pop-up, so its longest words are a size smaller */
+@media(max-height:500px) and (min-aspect-ratio:4/5){.dlg.quick>#dlgT{font-size:17px}.qb[data-way=end] .qbf .sm{padding:0 4px;font-size:14px}}
