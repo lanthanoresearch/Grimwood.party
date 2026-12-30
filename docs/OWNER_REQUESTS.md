@@ -848,6 +848,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 > I'd also like the second monster too. The third can wait for now. And if there are buy fixes or quality improvements I had waiting that still need done, fix them up.
 > Do it well and fix and smooth out any inconsistencies you find from this ai.
 
+**338.** (while 336 and 337 were being worked on)
+
+> Amd once everything is done. Make sure that you can navigate the entirety of the menus and syuff with touch, keyboard, keyboard and mouse, controller. And add a way in settings to set which control type your using, or leave it automatic. But that way your never stuck if auto fails. And make sure that moving through buttons and stuff with controller feels natural and works. Same for keyboard only.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
