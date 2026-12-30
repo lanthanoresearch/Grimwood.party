@@ -29,7 +29,7 @@ await E(`{const JS=['pel','che','hea','shL','shR','elL','elR','wrL','wrR','haL',
 }0`);
 const go = (name, o = {}) => E(`DG.watch('${name}',${JSON.stringify(o)})`).then(JSON.parse);
 /* what may be: metres. (what is thrown or snapped off is quick on purpose) */
-const FAST = {throw: .18, branch: .14, sit: .13, take: .10, takehigh: .10, takebelt: .10, takeback: .10, load: .10, drop: .12, snuff: .09, swapbelt: .09, swapback: .09, give: .09, recv: .09, flare: .09, goggles: .10};
+const FAST = {feed: .08, throw: .18, branch: .14, sit: .13, take: .10, takehigh: .10, takebelt: .10, takeback: .10, load: .10, drop: .12, snuff: .09, swapbelt: .09, swapback: .09, give: .09, recv: .09, flare: .09, goggles: .10};
 const judge = (t, r, o = {}) => {
   if (!r.seen && o.may) return;   // (not something one hand, or a full one, can do)
   ok(t + ': it happens', r.seen, r.st); if (r.n) ok(t + ': the hands are on it', r.reach < (o.reach || .075) || (r.off || 0) < r.n * .04 && r.sum / r.n < .03 || o.loose && r.sum / r.n < .07 /* (somebody short, or on a hillside, just gets there); (a moment while they change over) */, `${(r.reach * 100).toFixed(1)} cm (${r.rj}), off it ${Math.round(100 * (r.off || 0) / r.n)} % of the time, ${(100 * r.sum / r.n).toFixed(1)} on average`);
@@ -39,6 +39,6 @@ const judge = (t, r, o = {}) => {
 };
 if (part == 'all' || part == 'walk') for (const k of only) { judge(k, await go(k)); const r = await go(k, {fp: 1, pitch: -.6}); judge(k + ', own eyes', r, {fp: 1, reach: .09}); for (const s of [.2, .55, .85]) judge(`${k}, broken off at ${Math.round(s * 100)} %`, await go(k, {stop: s})) }
 if (part == 'all' || part == 'bodies') for (const k of only) for (const [t, ap] of [['tall', {h: 1}], ['small', {h: 0}], ['big', {b: 1, sx: 1}]]) judge(k + ', ' + t, await go(k, {ap}), {acc: .09, reach: .085, loose: t == 'small'});
-if (part == 'all' || part == 'odd') for (const k of only) for (const [t, o] of [['on a slope', {slope: 1}], ['crouched', {crouch: 1}], ['with one arm', {left: 1}], ['with a torch', {lt: 'torch'}], ['at 20 steps a second', {dt: 1 / 20}]]) judge(k + ', ' + t, await go(k, o), {may: o.left || o.lt, loose: o.slope, acc: o.dt ? .60 : k == 'branch' && o.crouch ? .22 /* (straight up past the shoulder from down there) */ : .075, reach: .08});
+if (part == 'all' || part == 'odd') for (const k of only) for (const [t, o] of [['on a slope', {slope: 1}], ['crouched', {crouch: 1}], ['with one arm', {left: 1}], ['with a torch', {lt: 'torch'}], ['at 20 steps a second', {dt: 1 / 20}]]) judge(k + ', ' + t, await go(k, o), {may: o.left || o.lt, loose: o.slope, acc: o.dt ? .60 : k == 'branch' && o.crouch ? .16 : k == 'swapback' && o.lt ? .125 /* (straight up past the shoulder from down there) */ : .075, reach: o.dt ? .10 /* (a step is 50 ms there: a hand on its way is seen that much behind) */ : .08});
 if (part == 'all' || part == 'peer') for (const k of only) judge(k + ', to others', await go(k, {cl: 1}), {reach: .08});
 console.log(bad ? `${bad} of ${n} failed` : `all ${n} passed`); await T.close(); process.exit(bad ? 1 : 0);

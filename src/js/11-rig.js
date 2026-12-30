@@ -225,7 +225,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon?MJ:HJ;const J=this.J;this.B=n
     if(e.brb&&e.brb.ph>0&&role!='light'){/* both free hands round the branch; pulling, they work it down and back */
      const B=e.brb,u=B.ph==1?smooth(0,.4,B.t):1,pl=B.ph==2?smooth(0,.25,B.t):0,bs=(B.dir[0]*lf[0]+B.dir[2]*lf[2]>=0?1:-1)*sg/* each hand on its own side of the hold */,j=sin(c*7.3+i)*.035+sin(c*3.1)*.05;
      const g=add(B.g,[B.dir[0]*bs*.075-fw[0]*.01*pl,(-.012+j*.25)*pl+B.dir[1]*bs*.075,B.dir[2]*bs*.075-fw[2]*.01*pl]);/* the palm on the wood, not the wrist (as for a second hand on a shaft) */const R0=P['hR'+s],gg=R0?sub(g,m3v(R0,gripAt(sub(J['ha'+s],J['wr'+s]),i,brkGrip(e,i)))):g;
-     t=mix3(t,gg,u);pole=[lf[0]*sg*.6,-.6,lf[2]*sg*.6];grip=mul(B.dir,-bs*sg);
+     t=mix3(t,gg,u);if(B.ph==1)t=madd(t,fw,.30*sin(PI*u));/* (up in front of the face, not past its own shoulder) */pole=[lf[0]*sg*.6,-.6,lf[2]*sg*.6];grip=mul(B.dir,-bs*sg);
      /* open while reaching, then the fingers close hard round the wood */this.fcSet(i,B.ph==1?(B.t<.32?.04:.92):.97,.08)}
     if(BK&&BK.hand>0&&i==(!(e.hold||[])[1]?1:!(e.hold||[])[0]?0:-1)){/* a free hand to the forehead */const q=BK.hand;t=mix3(t,add(P.hea,m3v(P.Rh,[sg*.125,.045,.125])),q);if(q>.3){grip=null;hdW=norm(m3v(P.Rh,[-sg*.80,.50,.22]))}pole=mix3(pole,m3v(Rc,[sg*.8,-.7,.1]),q)}
     if(this.air>.01&&!held)t=mix3(t,CR([sg*.45,.12,.25]),smooth(0,1,this.air)*.7);

@@ -151,7 +151,7 @@ Rig.prototype.doLeg = function (i, D, hip, an, ba, up, pole, yaw, gy) {
       A = add(hip, add(mul(f, kx - .43), mul(l, sg * (.03 + .05 * D.k2)))); const gh = D.y0; A[1] = clamp(gy(A[0], A[2]), gh - .3, gh + .22) + .155; B = add(A, mul(f, -.05)); B[1] = clamp(gy(B[0], B[2]), gh - .3, gh + .22) + .028; U = norm(add(f, [0, .15, 0]));
       const K = add(hip, add(mul(f, kx), mul(l, sg * .07 * D.k2))); K[1] = clamp(gy(K[0], K[2]), gh - .2, gh + .2) + .055; Pl = sub(K, mix3(hip, A, .5));
     };
-    if (i == D.ks || D.k2 > .99) kneel(); else { /* (not up on what they kneel in front of: then it stays nearer) */ let r = .33 + .12 * D.sf; const at = r => add(hip, add(mul(f, r), mul(l, sg * .06))); for (; r > .06; r -= .11) { A = at(r); if (max(gy(A[0], A[2]), gy(A[0] + f[0] * .14, A[2] + f[2] * .14)) < D.y0 + .24) break } D.fr = D.fr == null || w < .03 ? r : damp(D.fr, r, 9, this.rdt || 0); A = at(D.fr); let g0 = gy(A[0], A[2]), g1 = gy(A[0] + f[0] * .14, A[2] + f[2] * .14); { /* (over an edge: up or down over a moment) */ const q = D.fg = D.fg && w >= .03 ? [damp(D.fg[0], g0 - D.y0, 13, this.rdt || 0), damp(D.fg[1], g1 - D.y0, 13, this.rdt || 0)] : [g0 - D.y0, g1 - D.y0]; g0 = D.y0 + q[0]; g1 = D.y0 + q[1] } A[1] = g0 + .091; B = add(A, mul(f, .14)); B[1] = g1 + .03; U = [0, 1, 0]; Pl = norm(add(mul(f, .7), add(mul(l, sg * .18), [0, .8, 0]))); if (D.k2 > .01) { const q = [A, B, U, Pl]; kneel(); [A, B, U, Pl] = q.map((v, j) => mix3(v, [A, B, U, norm(Pl)][j], D.k2)) } }
+    if (i == D.ks || D.k2 > .99) kneel(); else { /* (not up on what they kneel in front of: then it stays nearer) */ let r = .33 + .12 * D.sf; const at = r => add(hip, add(mul(f, r), mul(l, sg * .06))); for (; r > .06; r -= .11) { A = at(r); if (max(gy(A[0], A[2]), gy(A[0] + f[0] * .14, A[2] + f[2] * .14)) < D.y0 + .24) break } D.fr = D.fr == null || w < .03 ? r : damp(D.fr, r, 9, this.rdt || 0); A = at(D.fr); let g0 = gy(A[0], A[2]), g1 = gy(A[0] + f[0] * .14, A[2] + f[2] * .14); { /* (over an edge: up or down over a moment) */ const q = D.fg = D.fg && w >= .03 ? [damp(D.fg[0], g0 - D.y0, 9, this.rdt || 0), damp(D.fg[1], g1 - D.y0, 9, this.rdt || 0)] : [g0 - D.y0, g1 - D.y0]; g0 = D.y0 + q[0]; g1 = D.y0 + q[1] } A[1] = g0 + .091; B = add(A, mul(f, .14)); B[1] = g1 + .03; U = [0, 1, 0]; Pl = norm(add(mul(f, .7), add(mul(l, sg * .18), [0, .8, 0]))); if (D.k2 > .01) { const q = [A, B, U, Pl]; kneel(); [A, B, U, Pl] = q.map((v, j) => mix3(v, [A, B, U, norm(Pl)][j], D.k2)) } }
     const q = smooth(0, 1, kw), arc = .07 * sin(PI * q) * (i == D.ks ? .5 : 1); an = add(mix3(an, A, q), [0, arc, 0]); ba = add(mix3(ba, B, q), [0, arc, 0]); up = norm(mix3(up, U, q)); pole = norm(mix3(pole, norm(Pl), q));
   }
   const st_ = i == D.ks ? max(0, D.sf - .3) : D.sf * 1.25; if (sw > .005 && st_ > 0) { const s = mul(f, st_ * sw), g0 = gy(an[0], an[2]), g1 = gy(an[0] + s[0], an[2] + s[2]), A = [s[0], g1 - g0 + .05 * sin(PI * sw), s[2]]; an = add(an, A); ba = add(ba, A) }
@@ -161,7 +161,7 @@ Rig.prototype.doLeg = function (i, D, hip, an, ba, up, pole, yaw, gy) {
 /* ---------- the kinds ---------- */
 /* a spec for both hands, by which hand works (m) and which helps (o); a hand that holds the light keeps it unless given keep */
 /* no nearer to its own shoulder than a folded arm lets a hand come */
-const doRoom = (C, h) => { for (let i = 0; i < 2; i++) { const sh = C.P[i ? 'shR' : 'shL']; if (!h[i] || !h[i].p || !sh) continue; const v = sub(h[i].p, sh), d = len(v); if (d < .35 && d > .01) h[i].p = add(sh, mul(v, .35 / d)) } return h };
+const doRoom = (C, h, R = .35) => { for (let i = 0; i < 2; i++) { const sh = C.P[i ? 'shR' : 'shL']; if (!h[i] || !h[i].p || !sh) continue; const v = sub(h[i].p, sh), d = len(v); if (d < R && d > .01) h[i].p = add(sh, mul(v, R / d)) } return h };
 const doTwo = (C, m, o) => { const h = [null, null]; if (m && (C.free[C.m] || m.keep)) h[C.m] = m; if (o && (C.free[C.o] || o.keep)) h[C.o] = o; return doLight(C, doRoom(C, h)) };
 /* the light stays up beside the work and shines on it */
 function doLight(C, h) {
@@ -283,7 +283,7 @@ function doTieHands(C, L, kind) {
 DOK.treat = C => {
   const h = G.ents.find(x => x.id === C.use.h), L = h && doLimb(h, C.use.limb || 0, C.k, (C.P.che || add(C.e.pos, [0, 1.3, 0]))); if (!L) return null; C.at(L.c); C.D.who = h;
   const [M, O] = doTieHands(C, L, doTie(C.use));
-  return {h: doTwo(C, M, O), foc: madd(L.c, C.f, -.08), look: L.c, lay: 1, reach: .46, sf: clamp(hypot(L.c[0] - C.e.pos[0], L.c[2] - C.e.pos[2]) - .40, .10, .7), pi: -.10 * doBell(.34, .5, C.u)};
+  return {h: doTwo(C, M, O), foc: madd(L.c, C.f, -.08), look: L.c, lay: 1, reach: .46, sf: clamp(hypot(L.c[0] - C.e.pos[0], L.c[2] - C.e.pos[2]) - .33, .10, .75), pi: -.10 * doBell(.34, .5, C.u)};
 };
 /* one's own: sitting on the ground with the leg before them; an arm with the other hand and the teeth */
 DOK.self = C => {
@@ -315,7 +315,7 @@ DOK.tag = C => {
   const {e, u, P} = C, i = tagHand(e), j = 1 - i, h = [null, null], up = smooth(.40, .85, C.t); h[i] = {p: C.g, n: up > .5 ? null : null, ...(up < .5 ? {d: C.dir(0, -.8, .6), pm: C.dir(0, -.6, -.6)} : {d: C.dir(-sgOf(i) * .75, .55, .15), pm: C.dir(0, .15, -1)}), f: C.t < .35 ? .15 : .82, q: 16};
   const sj = P[j ? 'shR' : 'shL'], b = G.ents.find(x => x.id === C.use.b); if (b) { const p = mul(tagPos(b), 1 / C.k); C.at(p) } const kn = P[j ? 'knR' : 'knL'];
   if (kn && (C.free[j] || !(e.hold || [])[j])) { /* (bent far over it: further down, on the shin) */ const q = sj ? smooth(.42, .20, dist(kn, sj)) : 0; h[j] = {p: add(kn, add(add(mul(C.f, -.03 + .10 * q), mul(C.l, sgOf(j) * .10 * q)), [0, .085 - .32 * q, 0])), d: C.dir(-sgOf(j) * .2, -.35, .9), pm: [0, -1, 0], f: .35} }
-  return {h: doLight(C, h), foc: mix3(C.g, h[i].p, up), reach: lerp(.56, .44, up), /* (up with it, not bent over it) */ own: up > .3, w: 6, look: up > .5 ? h[i].p : C.g, st: C.lie ? null : 'kneel', lay: 0};
+  return {h: doLight(C, doRoom(C, h, .30)), foc: mix3(C.g, h[i].p, up), reach: lerp(.56, .44, up), /* (up with it, not bent over it) */ own: up > .3, w: 6, look: up > .5 ? h[i].p : C.g, st: C.lie ? null : 'kneel', lay: 0};
 };
 /* a hand held out for what somebody carries: come on, give it here */
 DOK.ask = C => { const {P, u, m, c} = C, i = C.free[C.m] ? C.m : C.o, s = sgOf(i), sh = P[i ? 'shR' : 'shL'], h = [null, null], v = sin(doSeg(u, .35, 1) * TAU * 1.5) * .02; if (sh && C.free[i] && !(C.e.hold || [])[i]) h[i] = {p: add(sh, add(mul(C.fw, .44), add(mul(C.lf, -s * .06), [0, -.20 + v, 0]))), d: add(C.fw, [0, .12 + v * 6, 0]), pm: [0, 1, 0], f: .1 + max(0, v) * 6}; else if (sh && C.free[i]) h[i] = {p: add(sh, add(mul(C.fw, .34), [0, -.22, 0])), keep: 1}; return {h: h, arms: 1, look: add(C.e.pos, add(mul(C.fw, 1.1), [0, 1.45, 0]))} };
