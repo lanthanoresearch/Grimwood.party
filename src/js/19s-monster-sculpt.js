@@ -3,7 +3,7 @@
    standing out under stretched hide, a sunken belly, hip bones, the spine's knobs and the shoulder blades; a long sinewy
    neck; a long bald skull with a narrow muzzle whose lips have shrunk back off the gums, so the whole row of long, uneven
    teeth shows; deep sockets with small white eyes far back in them; tall thin ears that stand up and listen. Thin arms with
-   a bony spur at each elbow and tendons down the forearms, huge long-fingered hands with black claws; thighs hardly thicker
+   a point of bone at each elbow and tendons down the forearms, huge long-fingered hands with black claws; thighs hardly thicker
    than the bone, a raised hock, long clawed toes. A few long white hairs hang from its scalp and down its spine.
    Everything is distance-field parts on the 18-bone rig (bones: see 10-characters.js), laid out round the first monster's
    joints (MJ) and then drawn in to its own (PALEJ, paleFit) at 1/MK of its living size. Each part carries:
@@ -97,7 +97,7 @@ function monsterBody() {
   M([.48, 1.68, .02], [.62, 1.38, -.025], .048, .034, 5, 0, .04, {fur: .7});
   M([.47, 1.72, -.095], [.63, 1.36, -.14], .054, .034, 5, 0, .04, {fur: .95});
   M([.665, 1.26, -.13], [.68, 1.2, -.158], .048, .034, 6, 0, .03, {fur: .5, tg: 2});              // the elbow
-  M([.68, 1.225, -.15], [.69, 1.31, -.235], .02, .003, 6, 11, .01, {tg: 6});                       // a horn spur off the elbow
+  M([.68, 1.225, -.15], [.69, 1.31, -.235], .024, .006, 6, 0, .014, {fur: 0, tg: 2});              // the bone pushes out behind it
   M([.68, 1.22, -.08], [.81, .665, .01], .056, .036, 6, 0, .045, {fur: .65});
   M([.69, 1.17, -.035], [.765, .92, -.005], .05, .03, 6, 0, .04, {fur: .45});
   M([.7, 1.17, -.125], [.775, .92, -.068], .044, .026, 6, 0, .04, {fur: .9});
@@ -108,6 +108,7 @@ function monsterBody() {
   for (let i = 0; i < 4; i++) {
     const z = -.04 + i * .062, sp = (i - 1.5) * .014, f = i == 0 ? .86 : i == 3 ? .9 : 1, L = i == 1 || i == 2 ? 1 : .9;
     const a = [.884, .418, z], b = [.912, .418 - .12 * L, z + sp + .012], d = [.902, b[1] - .1 * L, z + sp * 1.6 + .03], e = [.876, d[1] - .085 * L, z + sp * 2 + .05];
+    M([.846, .555, .03 + (i - 1.5) * .024], a, .026, .026 * f, 7, 0, .02, {fur: 0});                 // the bone in the palm that carries it
     M(a, a, .03 * f, .03 * f, 7, 0, .012, {fur: 0, tg: 2});
     M(a, b, .024 * f, .02 * f, 7, 0, .012, {fur: 0});
     M(b, b, .024 * f, .024 * f, 7, 0, .01, {fur: 0, tg: 2});
@@ -129,10 +130,13 @@ function monsterBody() {
   M([.2, .95, -.07], [.24, .7, .02], .07, .055, 11, 0, .05, {fur: .9});
   M([.25, .63, .178], [.25, .605, .18], .043, .043, 12, 0, .03, {fur: .45, tg: 2});               // kneecap
   M([.25, .585, .16], [.25, .27, -.055], .032, .028, 12, 0, .03, {fur: .45, tg: 2});               // the shin's edge
+  M([.247, .655, .105], [.25, .55, .07], .062, .062, 12, 0, .05, {fur: .7});                       // the hollow of the knee: thigh and calf stay one leg when it bends
+  M([.245, .69, .06], [.25, .5, .02], .04, .036, 12, 0, .05, {fur: .7});
   M([.25, .57, .06], [.25, .4, -.03], .064, .034, 12, 0, .05, {fur: .9});                          // calf, high and tight
   M([.25, .4, -.055], [.25, .265, -.145], .019, .017, 12, 0, .02, {fur: .3, tg: 1});              // the tendon to the hock
   M([.25, .27, -.115], [.25, .225, -.17], .034, .02, 13, 0, .03, {fur: .1, tg: 2});                // hock: a long heel bone
-  M([.25, .25, -.17], [.25, .34, -.215], .015, .003, 13, 11, .008, {tg: 6});                       // a spur off the hock
+  M([.25, .25, -.17], [.25, .34, -.215], .018, .006, 13, 0, .012, {fur: 0, tg: 2});           // and a point of bone off the hock
+  M([.25, .39, -.035], [.25, .27, -.095], .03, .036, 12, 0, .03, {fur: .3});                       // skin between shin and tendon (no gap to see through)
   M(J.anL, [.255, .18, -.06], .048, .046, 13, 0, .03, {fur: .1});
   M([.255, .18, -.06], [.26, .06, .075], .046, .042, 13, 0, .04, {s: [1.22, 1, 1], fur: .04});     // a long sloping foot: it walks on its toes
   for (let i = 0; i < 4; i++) {

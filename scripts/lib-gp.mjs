@@ -33,6 +33,8 @@ async function boot2(b, {out, role, w, h, day, quality, pre, seed, touch}) {
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
   if (quality) await E(`Q=QUAL['${quality}'];0`);
+  /* MK=p (or r, o): the same test with the other kind of monster, the Pale One (39b-monsters) */
+  if (process.env.MK) pre = `SET.mk='${process.env.MK}';` + pre;
   await E(`SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';${pre};hostGame(1)`);
   await E(`$('bGo').click()`);
   /* skip the cutscene without drawing it (drawing it only costs memory on a loaded test machine) */

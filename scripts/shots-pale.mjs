@@ -10,7 +10,8 @@ const only = arg('only', 'own'), pick = arg('shots', '').split(',').filter(Boole
 const g = await boot({out: arg('out', '.shots-pale'), role: own ? 'm' : 'h', w: +arg('w', 900), h: +arg('h', 506), day: false, quality: q, seed: 11, pre: `SET.mon=1;SET.mk='${arg('mk', 'p')}';SET.wake=0`});
 const save = (name, d) => { writeFileSync(`${g.out}/${name}.png`, Buffer.from(d.split(',')[1], 'base64')); console.log('shot', name) };
 const want = n => !pick.length || pick.includes(n);
-const snap = async (name, n = 1) => { if (!want(name)) return; await g.E(`for(let i=0;i<${n - 1};i++)tick(1/30);0`); save(name, await g.E(`(()=>{tick(1/30);return canvas.toDataURL('image/png')})()`)) };
+const snap = async (name, n = 1) => { if (!want(name)) return; await g.E(`for(let i=0;i<${n - 1};i++)tick(1/30);0`); if (arg('say', '')) console.log(await g.E(`(()=>{const U=echoU({post:{echo:1},cam:CAMV.pos,right:[1,0,0],up:[0,1,0]}),o=[];for(let i=0;i<U.uEN;i++)o.push([...U.uER.slice(i*4,i*4+4),'I',...U.uEI.slice(i*4,i*4+4)].map(v=>typeof v=='number'?+v.toFixed(2):v).join(' '));return G.me.pos+' cam '+CAMV.pos+'\\n'+o.join('\\n')})()`));
+  save(name, await g.E(`(()=>{tick(1/30);return canvas.toDataURL('image/png')})()`)) };
 if (await g.E(`G.ents.some(isPale)`)) await g.p.waitForFunction(() => window.__E('MS.pale'), null, {timeout: 200000, polling: 500});
 /* an open spot with trees round it, everybody quiet and without a mind of their own */
 await g.E(`(()=>{const m=window.__m=G.ents.find(e=>e.mon);for(const o of G.ents)o.ai=null;let best=null,bs=1e9;for(let i=0;i<900;i++){const x=(i%30-15)*9,z=(floor(i/30)-15)*9;let c=0;treesNear(x,z,t=>{const d=hypot(t.x-x,t.z-z);if(d<4)c+=3;else if(d<20)c-=.3});const s=c+abs(terrainH(x,z+15)-terrainH(x,z))*2+(structAt(x,z)?50:0)+(terrainH(x,z)<1?20:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;
