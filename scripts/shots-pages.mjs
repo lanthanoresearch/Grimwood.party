@@ -3,7 +3,8 @@
 // writes what does not fit (text cut off, buttons outside their card or the screen, small touch targets) to <size>.txt.
 // Usage: node scripts/shots-pages.mjs outDir size=desk|side|up|small [only=friends,lobby,...]
 //   fast=1: nothing is drawn in 3D (the woods and people stay black), for looking at layout: a part takes seconds
-//   parts: home play setup lobby friends cust set misc    Needs: node scripts/build.mjs; cd server && npm install
+//   pops=1: leave the notices that come by themselves (a friend asks, an achievement) over the pages; tx=2: large text
+//   parts: home play setup lobby friends cust set ctl misc    Needs: node scripts/build.mjs; cd server && npm install
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync, writeFileSync, readFileSync, readdirSync, symlinkSync, rmSync} from 'node:fs';
 import {resolve, join} from 'node:path';
@@ -13,7 +14,7 @@ import {navInit} from './lib-nav.mjs';
 const {chromium} = createRequire(import.meta.url)('playwright');
 const root = resolve(new URL('..', import.meta.url).pathname), WebSocket = createRequire(join(root, 'server/package.json'))('ws');
 const arg = k => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1);
-const out = resolve(process.argv[2]), sz = arg('size') || 'desk', fast = arg('fast') == '1', only = arg('only') ? arg('only').split(',') : null, want = k => !only || only.includes(k);
+const out = resolve(process.argv[2]), sz = arg('size') || 'desk', fast = arg('fast') == '1', pops = arg('pops') == '1', tx = +arg('tx') || 1, only = arg('only') ? arg('only').split(',') : null, want = k => !only || only.includes(k);
 mkdirSync(out, {recursive: true});
 const VIEW = {desk: [1440, 810, 0], side: [844, 390, 1], up: [390, 844, 1], small: [667, 375, 1], tiny: [360, 640, 1], tab: [820, 1180, 1]}[sz];
 const sleep = ms => new Promise(r => setTimeout(r, ms)), port = 30000 + Math.floor(Math.random() * 20000);
@@ -42,6 +43,8 @@ try {
   await p.addInitScript(() => { window.__T = 1; window.__NOAUDIO = 1; try { if (!localStorage.gw_q) { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_name', '"Ada"'); localStorage.setItem('gw_set', JSON.stringify({warn: 1, tut: 1})); localStorage.setItem('gw_age', '{"v":"a"}') } } catch (e) {} });
   await p.goto(`http://127.0.0.1:${port}/`); await p.waitForFunction(() => window.__E, null, {timeout: 180000}); await p.evaluate(() => window.__ready); if (fast) await p.evaluate(() => window.__E('PR.te||={p:{},u:new Proxy({},{get:()=>({})})};0'));
   const E = s => p.evaluate(s => window.__E(s), s);
+  if (!pops) await p.addStyleTag({content: '#nc,#achT,#toast{visibility:hidden!important}'});
+  if (tx == 2) await E('S.txt=2;accApply();0');
   const until = async (x, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(x).catch(() => 0)) return true; await sleep(120) } notes.push('timed out: ' + x); console.log('timed out', x, await E('JSON.stringify([Net.kind,NET_SERVER,Net.tried,ACCT.ready,ME.fc,document.hidden])').catch(e => e.message)); return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, fast ? 8000 : 60000);
   const settle = () => p.evaluate(() => { for (const a of document.getAnimations()) try { if (a.effect && a.effect.getTiming().iterations != Infinity) a.finish() } catch (e) {} });
@@ -113,10 +116,19 @@ try {
     await E(`toMenu();0`).catch(() => 0);
   }
   if (want('set')) { const T = await E(`setTabs().map(t=>t[0])`); for (const t of T) await step('set-' + t, `openSet(${JSON.stringify(t)})`, 200, 1); await E(`$('bDone').click();0`) }
+  if (want('ctl')) { /* the lists of Settings, Controls, and further down the long tabs */
+    for (const c of ['gen', 'touch', 'kb', 'pad']) { await step('ctl-' + c, `ctlTab='${c}';CTLM.open={touch:1,kb:1,pad:1};openSet('controls')`, 200, 1); if (c != 'gen') { await step('ctl-' + c + '2', `$('pane').scrollTop=$('pane').clientHeight*1.6`, 100, 1) } }
+    await step('ctl-jobs', `ctlTab='kb';JUI.open={use:1};openSet('controls');$('pane').querySelector('.jobs').scrollIntoView({block:'center'})`, 200, 1);
+    for (const t of ['graphics', 'voice', 'account', 'access']) await step('ctl-' + t + '2', `openSet('${t}');$('pane').scrollTop=1e4`, 200, 1);
+    await E(`JUI.open={};CTLM.open={};ctlTab=null;$('bDone').click();0`);
+  }
   if (want('misc')) {
     await step('ach', `achOpen()`, 500, 1); await E(`$('ach').hidden=true;0`); await step('news', `newsOpen()`, 500, 1); await E(`$('news').hidden=true;0`); await step('more', `moreOpen()`, 500, 1); await E(`$('more').hidden=true;0`);
-    await step('share', `$('bShare').click()`, 400, 1); await E(`DLG.on&&dlgClose();0`).catch(() => 0); await step('how', `openHow(0)`, 300, 1); await E(`$('how').hidden=true;0`);
+    await step('share', `$('bShare').click()`, 400, 1); await E(`DLG.on&&dlgClose();0`).catch(() => 0); await step('how', `openHow(0)`, 300, 1); await step('how2', `$('hwK').scrollTop=1e4`, 100, 1); await step('howm', `howDraw.side=true;howDraw()`, 100, 1);
+    for (const d of ['kb', 'pad', 'touch']) await step('how-' + d, `howDraw.side=false;DEV='${d}';howDraw()`, 100, 1); await step('how1', `DEV=TOUCH?'touch':'kb';openHow(1)`, 200, 1); await E(`openHow.f=0;$('how').hidden=true;paused=false;0`);
     await step('pause', `G.setup={code:'ABCD',open:false};pauseCode();show('pause')`, 200, 0); await step('wait', `show('wait');$('wt').textContent='Joining';$('wi').textContent='One moment.'`, 200, 0);
+    await step('line', `show('line');$('lnPos').textContent=12;$('lnOf').textContent='of 31 in line';$('lnEst').textContent='about 4 min'`, 200, 0);
+    await step('age', `show('warn');ageStep('ask')`, 200, 0); await step('age2', `ageStep('sure')`, 200, 0); await step('age3', `ageStep('parent')`, 200, 0);
   }
 } catch (e) { errs.push(e.stack.split('\n').slice(0, 3).join(' ')) }
 for (const c of bots) try { c.ws.close() } catch (e) {}

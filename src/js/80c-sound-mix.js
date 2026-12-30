@@ -9,7 +9,7 @@ for (const k of ['volSfx', 'volAmb', 'volMusic']) S[k] = typeof S[k] == 'number'
 S.vol = typeof S.vol == 'number' && S.vol >= 0 ? Math.min(1.5 * VOL_ALL, S.vol) : VOL_ALL;
 /* key: [name, the most, what it is now, set it, what it does] */
 const MIX = {
-  all: ['Everything', 1.5, () => S.vol / VOL_ALL, v => S.vol = v * VOL_ALL, 'All the sound of the game, voices too.'],
+  all: ['Everything', 1.5, () => S.vol / VOL_ALL, v => S.vol = v * VOL_ALL, 'All of the sound at once.'],
   voice: ['Voices', 2, () => vcs('vol'), v => vcSet('vol', v), 'Other people talking.'],
   sfx: ['Game sounds', 1.5, () => S.volSfx, v => S.volSfx = v, 'Steps, tools, blows, shots, the monster.'],
   amb: ['The woods', 1.5, () => S.volAmb, v => S.volAmb = v, 'Wind, rain, water, insects, animals, fires.'],
@@ -20,8 +20,8 @@ const MIX = {
 function volBar(label, most, val, set, done) {
   const c = el('div', 'srs vol'), w = el('span', 'volw'), i = el('input'), v = el('b'), show = x => { v.textContent = round(x * 100) + '%'; v.classList.toggle('n', abs(x - 1) < .001) };
   let t = 0, held = 0; const end = ms => { clearTimeout(t); if (done) t = setTimeout(done, ms) };
-  i.type = 'range'; i.min = 0; i.max = most; i.step = .05; i.value = val; i.setAttribute('aria-label', label); w.style.setProperty('--n', 1 / most); show(+i.value);
-  i.oninput = () => { set(+i.value); show(+i.value); if (!held) end(350) };
+  i.type = 'range'; i.min = 0; i.max = most; i.step = .05; i.value = val; i.setAttribute('aria-label', label); w.style.setProperty('--n', 1 / most); show(+i.value); sldFill(i);
+  i.oninput = () => { set(+i.value); show(+i.value); sldFill(i); if (!held) end(350) };
   i.onpointerdown = () => { held = 1; clearTimeout(t) }; i.onpointerup = i.onpointercancel = () => { held = 0 }; i.onchange = () => { held = 0; end(0) };
   w.append(i); c.append(w, v); return c;
 }

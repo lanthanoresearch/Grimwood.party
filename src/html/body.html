@@ -11,7 +11,7 @@
   </header>
   <!-- small tools in the corner: share, what's new, and the settings gear beside them -->
   <div class="mtools" role="group" aria-label="Share and updates">
-   <button type="button" class="ic" id="bShare" aria-label="Share game" title="Share game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg></button>
+   <button type="button" class="ic" id="bShare" aria-label="Share the game" title="Share the game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg></button>
    <button type="button" class="ic" id="bNews" aria-haspopup="dialog" aria-label="What's new" title="What's new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 4.500h10.500l2.500 2.500V19.500h-13z"/><path d="M8.500 9.500h7M8.500 13h7M8.500 16.500h4.500"/></svg><i class="mndot" id="newsDot" hidden></i></button>
   </div>
   <!-- the main dock: Play, the few other places to go, and the loadout your person is wearing -->
@@ -207,7 +207,7 @@
   <button class="sm ico frb" id="bFrP"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Friends</span><i class="badge" id="frBadgeP" hidden></i></button>
   <button class="sm ico achbtn" id="bAchP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.2 4.6 3.4 5M16.5 6h3c0 3-1.2 4.6-3.4 5M12 14v3.5M8.5 20.5h7l-1-3h-5z"/></svg><span>Achievements</span><small id="achNP"></small></button>
   <button class="sm ico" id="bHowP"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.5M12 16.9h.01"/></svg><span>How to play</span></button>
-  <button class="txt" id="bQuit">Leave game</button>
+  <button class="sm ico quit" id="bQuit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10.500M16.500 8l4 4-4 4"/></svg><span>Leave game</span></button>
  </nav>
 </div></section>
 <!-- create a game: the advanced options, over the waiting room -->
@@ -246,7 +246,12 @@
    </section>
   </div>
 </div></section>
-<section id="how" class="ui scr" hidden><div class="card w"><h2 id="hwT"></h2><p id="hwG"></p><div id="hwK"></div><div class="row"><button class="big" id="hwY"></button><button class="sm" id="hwS">Skip, I know how to play</button></div></div></section>
+<!-- how to play: 90b-how writes it; the foot is only there on a first night -->
+<section id="how" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="hwT"><div class="card w">
+ <header class="vh"><button class="back" id="hwB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="hwT">How to play</h2></header>
+ <div id="hwK"></div>
+ <div class="row hwf"><button class="sm" id="hwS">Skip</button><button class="big" id="hwY">Teach me as I go</button></div>
+</div></section>
 <!-- the site is full: a place in line, let in automatically when a place comes free -->
 <section id="line" class="ui scr" hidden><div class="card lncard" role="status" aria-live="polite">
  <p class="logo lsm" aria-hidden="true">Grimwood<em>Party</em></p>
@@ -266,8 +271,8 @@
 </div></section>
 <!-- the first question (96a-age writes it) -->
 <section id="warn" class="ui scr" hidden role="dialog" aria-modal="true" aria-label="Are you 18 or older?"><div class="card agecard"></div></section>
-<section id="set" class="ui" hidden><div class="in">
- <header class="shead"><button class="back" id="bDone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2><svg viewBox="0 0 24 24" aria-hidden="true"></svg>Settings</h2><p id="shint" aria-live="polite"></p></header>
+<section id="set" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="setH"><div class="card w">
+ <header class="shead"><button class="back" id="bDone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="setH">Settings</h2><p id="shint" aria-live="polite"></p></header>
  <div class="sbody"><nav id="tabs" role="tablist" aria-label="Settings"></nav><div id="pane" role="tabpanel"></div></div>
 </div></section>
 <div id="edit" hidden><div class="top"><p>Drag a button to move it. Tap one to change its size.</p><p class="dim" id="eW"></p><div class="ered"><div class="seg" role="group" aria-label="Whose buttons"><button id="eH" aria-pressed="true">Person</button><button id="eM" aria-pressed="false">Monster</button></div><label class="esz"><span id="eSt">All buttons</span><input type="range" id="eS" min=".6" max="1.8" step=".05" aria-label="Button size"></label></div><div class="row"><button class="sm" id="eD">Done</button><button class="txt" id="eR">Reset</button></div></div></div>
@@ -303,10 +308,10 @@
 <!-- achievements: every one, by category, with progress (96c-ach-page) -->
 <section id="ach" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="achH"><div class="card w achc">
  <header class="vh"><button class="back" id="bAchX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="achH">Achievements</h2>
-  <div class="achf" id="achF" role="group" aria-label="Show"><button data-f="all">All</button><button data-f="done">Done</button><button data-f="todo">Not yet</button></div>
   <div class="achsum" aria-live="polite"><b id="achPct">0%</b><span class="achsr"><span id="achCnt"></span><i class="achbar"><u id="achBar"></u></i></span></div>
  </header>
  <div class="achbody">
+ <div class="achf" id="achF" role="group" aria-label="Show"><button data-f="all">All</button><button data-f="done">Done</button><button data-f="todo">Not yet</button></div>
   <nav class="achcats" id="achCats" role="tablist" aria-label="Categories"></nav>
   <div class="achl" id="achL" role="list" aria-labelledby="achH"></div>
  </div>

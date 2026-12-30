@@ -30,7 +30,7 @@ const ACTS = [
   {id: 'ask', g: 'Hands', n: 'Ask a teammate for what they carry', c: 'h', k: []},
   {id: 'light', g: 'Light and gear', n: 'Light', c: 'h', k: ['KeyF'], p: ['b3']},
   {id: 'dropl', g: 'Light and gear', n: 'Drop your light', c: 'h', k: ['KeyX'], p: ['b14']},
-  {id: 'torch', g: 'Light and gear', n: 'Torch higher', c: 'h', k: ['KeyT', 'WU'], p: ['b12'], d: 'From high it goes round to low again (not with the wheel).'},
+  {id: 'torch', g: 'Light and gear', n: 'Torch higher', c: 'h', k: ['KeyT', 'WU'], p: ['b12'], d: 'From high it goes round to low again.'},
   {id: 'torchDn', g: 'Light and gear', n: 'Torch lower', c: 'h', k: ['WD']},
   {id: 'gogg', g: 'Light and gear', n: 'Goggles on or off', c: 'h', k: ['KeyQ'], p: ['b13']},
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
@@ -368,6 +368,7 @@ function padCaptPoll(g, B) {
 /* ---------- the lists in Settings, Controls ---------- */
 function drawBinds(p, dev) {
   jobPend(); jobMissing(p, dev); let g = '';
+  p.append(setHead(dev == 'kb' ? 'Keys' : 'Buttons'), setNote('Select a box, then press what you want. Each control takes two. "Jobs" shows all a control does, and gives any of it a control of its own.'));
   const row = (A, sub) => { p.append(bindRow(A, dev, sub)); if (BCON && BCON.dev == dev && BCON.a == A.id) p.append(bindTaken()) };
   /* a controller walks and looks with its sticks: buttons for that come last */
   const stick = A => dev == 'pad' && /^(fwd|back|left|right|look.)$/.test(A.id), L = ACTS.filter(A => !A.job && jobShown(A));
@@ -398,7 +399,7 @@ function bindRow(A, dev, sub) {
   else { z.setAttribute('aria-label', 'Put back ' + A.n); z.disabled = !bindMine(dev, A.id); z.onclick = () => { bindReset(dev, A.id); drawSet(); bindFocus(A.id, 0) } }
   r.append(z);
   const two = new Set([0, 1].flatMap(s => bindClash(dev, A.id, b[s]).map(([o]) => ACT[o].n))); if (two.size) r.firstChild.append(el('small', 'bad', 'Same ' + (dev == 'kb' ? 'key' : 'button') + ' as "' + [...two].join('", "') + '"'));
-  r.dataset.hint = on_ ? dev == 'kb' ? 'Press a key, a mouse button, or turn the wheel. Esc keeps the old one, Backspace leaves it empty.' : 'Press a button, or push a stick or trigger. Wait a few seconds to keep the old one. Backspace on a keyboard leaves it empty.' : sub ? 'It has a control of its own. The arrow puts it back where it came from.' : 'Select a box, then press what you want. Each takes two.' + (jobMany(A.id, dev) ? ' "Jobs" shows all it does, and gives any of it a control of its own.' : '');
+  if (on_) { r.classList.add('capt'); r.firstChild.append(el('small', 'say', dev == 'kb' ? 'Press a key, a mouse button, or turn the wheel. Esc keeps the old one, Backspace leaves it empty.' : 'Press a button, or push a stick or trigger. Wait a few seconds to keep the old one. Backspace on a keyboard leaves it empty.')) }
   return r;
 }
 /* the parts of Settings, Controls (80 drawSet) for the keyboard and mouse, and for a controller */
@@ -410,7 +411,7 @@ function drawKb(p) {
   p.append(segCtl('Layout', Object.entries(KBL).map(([k, v]) => [k, v[0]]), S.kbl, lay, 'Ready-made key layouts. Pick one, then change anything below.'),
     ...ctlEvery('kb'));
   ctlRest(p, 'kb', [sldCtl('Turning with keys', .3, 2.5, .05, ctlOf('ks', 'kb'), v => ctlSet('ks', 'kb', v), times, 'How fast the view turns with the look keys.')]); ctlBack(p, 'kb');
-  p.append(setNote('Any key, mouse button or turn of the wheel can do anything. Without a mouse: ' + klkWords() + '.'));
+  p.append(setNote('Without a mouse: ' + klkWords() + '.'));
   drawBinds(p, 'kb');
 }
 function drawPad(p) {

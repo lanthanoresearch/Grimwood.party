@@ -12,7 +12,7 @@
 #mHome{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;padding:calc(26px + var(--st)) 80px calc(22px + var(--sb)) calc(clamp(24px,5vw,72px) + var(--sl));background:linear-gradient(90deg,rgba(3,5,4,.84) 0%,rgba(3,5,4,.46) 26%,rgba(3,5,4,.08) 46%,transparent 58%);animation:fade .7s ease both}
 #mHome .mhead{display:grid;justify-items:start;gap:0;max-width:min(520px,52vw);animation:up .9s var(--ease) both}
 #mHome .mhead h1{font-size:clamp(52px,6.4vw,96px);line-height:.88}
-#mHome .tagline{font:italic 400 18px/1.35 var(--sans);color:var(--dim);margin-top:8px;max-width:22em;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+#mHome .tagline{font:italic 400 18px/1.35 var(--sans);color:var(--dim);margin-top:16px;max-width:22em;text-shadow:0 2px 12px rgba(0,0,0,.9)}
 #mHome .byline{margin-top:10px;font-size:12px;letter-spacing:.14em}
 .mtools{position:absolute;top:calc(12px + var(--st));right:calc(14px + var(--sr) + var(--hit) + 8px);display:flex;gap:8px;pointer-events:auto;animation:fade .7s .2s both}
 .mtools .ic{position:relative;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border-radius:var(--r)}
@@ -20,21 +20,21 @@
 .mndot{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--em2);box-shadow:0 0 0 2px rgba(12,14,12,.9),0 0 10px rgba(232,105,43,.85);animation:nwPulse 2.4s ease-in-out infinite}
 @keyframes nwPulse{50%{box-shadow:0 0 0 4px rgba(232,105,43,.08),0 0 14px rgba(232,105,43,.6)}}
 /* the dock: Play, three tiles, the loadout row, the online line */
-.mdock{pointer-events:auto;margin-top:auto;width:min(344px,33vw);display:grid;gap:8px;padding:12px;border-radius:20px;background:linear-gradient(180deg,rgba(15,17,15,.74),rgba(7,9,8,.84));border:1px solid rgba(236,229,214,.14);box-shadow:0 22px 60px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:up .9s .18s var(--ease) both}
+.mdock{pointer-events:auto;margin-top:auto;width:min(364px,33vw);display:grid;gap:8px;padding:12px;border-radius:20px;background:linear-gradient(180deg,rgba(15,17,15,.74),rgba(7,9,8,.84));border:1px solid rgba(236,229,214,.14);box-shadow:0 22px 60px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:up .9s .18s var(--ease) both}
 .mdock .mplay{width:100%;min-height:58px;font-size:27px;border-radius:14px;box-shadow:0 8px 26px rgba(232,105,43,.24)}
 .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mtile{position:relative;display:grid;grid-template-rows:24px auto 12px;justify-items:center;align-content:center;gap:4px;min-height:76px;padding:8px 4px 6px;border-radius:13px;border:1px solid rgba(236,229,214,.12);background:rgba(236,229,214,.045);color:var(--ink);text-align:center;transition:border-color .16s,background .16s,transform .16s var(--ease)}
+.mtile{position:relative;display:grid;grid-template-rows:24px auto 14px;justify-items:center;align-content:center;gap:4px;min-height:76px;padding:8px 4px 6px;border-radius:13px;border:1px solid rgba(236,229,214,.12);background:rgba(236,229,214,.045);color:var(--ink);text-align:center;transition:border-color .16s,background .16s,transform .16s var(--ease)}
 .mtile:hover,.mtile:focus-visible{border-color:rgba(232,105,43,.65);background:rgba(232,105,43,.12)}
 .mtile:active{transform:translateY(1px)}
 .mtile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--em2)}
 .mtile>span{font:400 15px/1.1 var(--serif);white-space:nowrap}
-.mtile small{font-size:10px;line-height:12px;min-height:12px;color:var(--dim);letter-spacing:.03em;white-space:nowrap}
+.mtile small{font-size:12px;line-height:14px;min-height:14px;color:var(--dim);letter-spacing:.03em;white-space:nowrap}
 .mtile .badge{top:5px;right:5px;min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px;box-shadow:0 0 0 2px #0d0f0d}
 #mHome #mloPick{position:static;left:auto;right:auto;bottom:auto;z-index:auto;display:flex;align-items:center;gap:4px;width:100%;margin:0;padding:3px 4px;border-radius:13px;border:1px solid rgba(236,229,214,.1);background:rgba(0,0,0,.28);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;animation:up .9s .26s var(--ease) both}
 #mHome .mlo .mloB{flex:none;width:40px;height:38px;border:0;border-radius:9px;background:none;color:var(--ink);font:400 25px/1 var(--serif)}
 #mHome .mlo .mloB:hover:not(:disabled),#mHome .mlo .mloB:focus-visible{color:var(--em2);background:rgba(255,248,235,.07)}
 #mHome .mloM{flex:1;min-width:0;text-align:center;line-height:1.1}
-#mHome .mloM small{display:block;color:var(--dim);font-size:10px;letter-spacing:.16em;text-transform:uppercase;line-height:1.25}
+#mHome .mloM small{display:block;color:var(--dim);font-size:12px;line-height:1.2}
 #mHome .mloM b{display:block;font:400 17px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mHome .mstat{font-size:12px;min-height:0;line-height:1.3;padding:0 4px;color:var(--dim);opacity:.9;animation:fade 1.2s .4s both}
 #mHome .mstat:empty{display:none}
@@ -221,22 +221,22 @@
 
 /* ---------- HOME on a sideways phone ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- #mHome{padding:calc(10px + var(--st)) 16px calc(10px + var(--sb)) calc(clamp(18px,4vw,40px) + var(--sl));background:linear-gradient(90deg,rgba(3,5,4,.86) 0%,rgba(3,5,4,.42) 30%,transparent 54%)}
+ #mHome{padding:calc(14px + var(--st)) 16px calc(10px + var(--sb)) calc(clamp(18px,4vw,40px) + var(--sl));background:linear-gradient(90deg,rgba(3,5,4,.86) 0%,rgba(3,5,4,.42) 30%,transparent 54%)}
  #mHome .mhead{max-width:min(340px,46vw)}
  #mHome .mhead h1{font-size:clamp(36px,12.5vh,52px)}
- #mHome .tagline{font-size:13px;margin-top:3px}
- #mHome .byline{margin-top:4px;font-size:10px}
- .mdock{width:min(300px,40vw);padding:8px;gap:6px;border-radius:15px}
+ #mHome .tagline{font-size:13px;margin-top:8px}
+ #mHome .byline{margin-top:4px;font-size:12px;letter-spacing:.08em}
+ .mdock{width:min(310px,44vw);padding:8px;gap:6px;border-radius:15px}
  .mdock .mplay{min-height:44px;font-size:22px;border-radius:11px}
  .mgrid{gap:6px}
  .mtile{min-height:54px;grid-template-rows:19px auto;gap:2px;padding:5px 3px;border-radius:10px}
- .mtile svg{width:19px;height:19px}.mtile>span{font-size:12.5px}
+ .mtile svg{width:19px;height:19px}.mtile>span{font-size:13px}
  .mtile small{display:none}
- .mtile .badge{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;font-size:10px;line-height:16px}
+ .mtile .badge{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;font-size:11px;line-height:16px}
  #mHome #mloPick{padding:2px 3px;border-radius:10px}
  #mHome .mlo .mloB{width:34px;height:30px;font-size:21px}
- #mHome .mloM small{font-size:8.5px}#mHome .mloM b{font-size:14px}
- #mHome .mstat{font-size:11px}
+ #mHome .mloM{display:flex;align-items:baseline;justify-content:center;gap:7px}#mHome .mloM b{font-size:15px}
+ #mHome .mstat{font-size:12px}
  .mtools{top:calc(8px + var(--st));right:calc(10px + var(--sr) + var(--hit) + 8px);gap:6px}
  .mtools .ic svg{width:21px;height:21px}
 }
@@ -246,16 +246,21 @@
  #mHome{padding:calc(18px + var(--st)) calc(14px + var(--sr)) calc(12px + var(--sb)) calc(14px + var(--sl));background:linear-gradient(180deg,rgba(3,5,4,.76) 0%,rgba(3,5,4,.2) 24%,transparent 46%,rgba(3,5,4,.52) 68%,rgba(3,5,4,.92) 100%);gap:0}
  #mHome .mhead{max-width:calc(100% - 148px)}
  #mHome .mhead h1{font-size:clamp(33px,9.5vw,56px)}
- #mHome .tagline{font-size:15px;margin-top:4px}
- #mHome .byline{margin-top:6px;font-size:11px}
+ #mHome .tagline{font-size:15px;margin-top:4px;width:max-content;max-width:calc(100vw - 32px)}
+ #mHome .byline{margin-top:6px;font-size:12px;letter-spacing:.1em}
  .mdock{margin-top:auto;width:100%;padding:10px;gap:8px;border-radius:20px}
  .mdock .mplay{min-height:54px;font-size:25px;border-radius:13px}
  .mgrid{gap:7px}
- .mtile{min-height:68px;grid-template-rows:22px auto 12px;gap:3px;padding:6px 3px 5px}
+ .mtile{min-height:68px;grid-template-rows:22px auto 14px;gap:3px;padding:6px 3px 5px}
  .mtile svg{width:22px;height:22px}.mtile>span{font-size:14px}
- .mtile small{font-size:10px}
  .mtools{top:calc(12px + var(--st));right:calc(14px + var(--sr) + var(--hit) + 8px);gap:6px}
  .mtools .ic svg{width:22px;height:22px}
+}
+/* an upright tablet: a bigger name, and the dock no wider than a hand reaches */
+@media (max-aspect-ratio:4/5) and (min-width:621px){
+ #mHome{padding:calc(28px + var(--st)) calc(28px + var(--sr)) calc(28px + var(--sb)) calc(28px + var(--sl))}
+ #mHome .mhead h1{font-size:80px}#mHome .tagline{font-size:18px;margin-top:14px}
+ .mdock{width:min(100%,560px);margin-inline:auto}
 }
 
 /* ---------- the item card pop-up (upright phone: a tap on the item picture) ---------- */

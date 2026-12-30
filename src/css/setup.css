@@ -146,8 +146,7 @@
 
 /* --- "Connection lost / Trying to get you back in" (and the other waits in a game): a small centred panel over
    the woods, with a turning ring, so it reads as the game working on it and not as stray text --- */
-#wait .card{width:min(420px,100%);justify-items:center;text-align:center;gap:8px;padding:22px 28px 16px;border-radius:12px;
- background:linear-gradient(180deg,rgba(23,24,20,.95),rgba(12,14,12,.95));border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.7)}
+#wait .card{width:min(420px,100%)}
 #wait .card::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid rgba(236,229,214,.22);border-top-color:var(--em);animation:spin .9s linear infinite;margin-bottom:4px}
 #wait #wt{margin:0}
 #wait #wi{margin:0;max-width:34ch}

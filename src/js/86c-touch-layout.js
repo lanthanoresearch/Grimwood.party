@@ -218,7 +218,7 @@ function drawEdit() {
   const E = $('edit'), mon = TEDIT.mon; if (E.hidden) return; E.querySelectorAll('.tb,.tgh').forEach(b => b.remove());
   $('eH').setAttribute('aria-pressed', !mon); $('eM').setAttribute('aria-pressed', mon); $('eW').textContent = tlUp() ? 'These are the places for upright. Turn your phone for the sideways ones.' : 'These are the places for sideways. Turn your phone for the upright ones.';
   if (TEDIT.id && !tBtns(mon, 1).includes(TEDIT.id)) TEDIT.id = null;
-  $('eS').value = TEDIT.id ? tlSized(TEDIT.id) : S.size; $('eSt').textContent = TEDIT.id ? TNM[TEDIT.id] : 'All buttons'; $('eS').setAttribute('aria-label', 'Size: ' + $('eSt').textContent);
+  $('eS').value = TEDIT.id ? tlSized(TEDIT.id) : S.size; $('eSt').textContent = TEDIT.id ? TNM[TEDIT.id] : 'All buttons'; $('eS').setAttribute('aria-label', 'Size: ' + $('eSt').textContent); sldFill($('eS'));
   const L = TEDIT.L = tlNow(mon), o = tlScreen(), ghost = (r, t) => { const g = el('i', 'tgh', t); g.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2] - r[0]}px;height:${r[3] - r[1]}px`; E.append(g) };
   /* what stays where it is: the menu, chat and mic buttons, the monster's map, the stick */
   for (let k = 0; k < 3; k++) ghost([o.W - o.sr - 14 - k * (o.hit + 10) - o.hit, o.st + 12, o.W - o.sr - 14 - k * (o.hit + 10), o.st + 12 + o.hit], '');
@@ -258,7 +258,7 @@ addEventListener('resize', () => { if (!$('edit').hidden) drawEdit() });
 
 /* ---------- Settings, Controls, Touch ---------- */
 function drawTouchSet(p, sv) {
-  const x = (k, n) => togCtl(n, S.x[k], sv(v => { S.x[k] = v; buildTouch() }), 'A button of its own for this. The main buttons already work out what you mean.');
+  const x = (k, n) => togCtl(n, S.x[k], sv(v => { S.x[k] = v; buildTouch() }));
   p.append(segCtl('Layout', Object.entries(TLY).map(([k, v]) => [k, v[0]]), S.tly, sv(v => { S.tly = v; Object.assign(S, JSON.parse(JSON.stringify(TLY[v][1]))); S.posU = {...S.pos}; buildTouch() }), 'Ready-made button layouts. Left-handed puts the stick on the right.'),
     btnCtl('Buttons', 'Move and resize', () => openEdit(), 'Drag each button where your thumbs want it. Tap one to change only its size. Upright and sideways each have their own places.'),
     ...ctlEvery('touch'));
@@ -269,12 +269,12 @@ function drawTouchSet(p, sv) {
   /* a button that lives behind the More button has no separate switch of its own (one place, never both) */
   const extras = [['drop', 'Drop'], ['throw', 'Throw'], ['light', 'Torch or flashlight'], ['bind', 'Tie off your wound'], ['view', 'First or third person'],
     ['prone', 'Lie down or get up'], ['ask', 'Ask a teammate for a thing'], ['dropl', 'Drop your light'], ['mkfire', 'Make a fire'], ['roar', 'Monster: roar'], ['map', 'Monster: show or hide its map']];
-  p.append(setHead('Extra buttons'), ...extras.filter(([k]) => !(g.on && g.ids.includes(k))).map(([k, n]) => x(k, n)));
+  p.append(setHead('Extra buttons'), setNote('A button of its own for each. The main buttons already work out what you mean.'), ...extras.filter(([k]) => !(g.on && g.ids.includes(k))).map(([k, n]) => x(k, n)));
   p.append(setHead('One button for several'), togCtl('More button', g.on, v => set({on: v, ids: g.ids.length ? g.ids : ['gog', 'view', 'drop', 'sight']}), 'Puts up to four calm buttons behind one. Tap it and they pop up round it. Attack, aim, run, jump and the like always stay out.'));
   if (g.on) for (const i in TL_CALM) if (!ageMinor() || i != 'mic') p.append(togCtl(i == 'phone' && ageMinor() ? 'Your phone' : TL_CALM[i], g.ids.includes(i), v => {
     const n = g.ids.filter(k => k != i); if (!v) { set({ids: n}); return }
     for (const m of [false, true]) if (grpCount([...n, i], m) > 4) { toast('Four fit behind the More button. Take one out first.', 4); return }
     set({ids: [...n, i]});
-  }, i == 'mic' ? 'Only with an open microphone. To talk with a button held, that button stays out.' : 'Behind the More button.'));
+  }, i == 'mic' ? 'Only with an open microphone. To talk with a button held, that button stays out.' : ''));
 }
 const grpCount = (ids, mon) => ids.filter(i => i == 'mic' ? !mon : i == 'sight' ? mon : i == 'view' ? true : !mon).length;

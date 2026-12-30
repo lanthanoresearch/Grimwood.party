@@ -19,6 +19,7 @@ function navDeep() {
 /* one step back: the thing on top first */
 function navStep() {
   if (DLG.on) { dlgCancel(); return }
+  if (!$('how').hidden && !openHow.f) { closeHow(0); return }   // how to play (90b-how), over Settings or the pause screen; on a first night it is the night's
   if (!$('more').hidden) { moreClose(); return }   // the maker's other games (96i-more-games)
   if (!$('ach').hidden) { achClose(); return }   // achievements (96c-ach-page)
   if (!$('news').hidden) { newsClose(); return }   // what's new (96e-news-page)
@@ -30,7 +31,6 @@ function navStep() {
   if (!$('line').hidden) { lineLeave(); return }
   if (endBack()) return;   // from a body back up to the map (92e)
   if (G.phase == 'res' && RS.hist) { $('bMenu').click(); return }   // a past night: back to the list
-  if (!$('how').hidden && G.phase == 'menu') { $('how').hidden = true; return }
   if (G.phase != 'menu') { askLeave(); return }                    // a night, its sunset, the sunrise, the results
   if (!$('wait').hidden) { $('bWL').click(); return }
   if (!$('lobby').hidden) { $('bLeave').click(); return }
