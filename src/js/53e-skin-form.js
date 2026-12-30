@@ -28,6 +28,8 @@ const skinHeld = e => isSkin(e) && ((e.fm || 0) > 0 || !!e.form);
 const skinBusy = e => isSkin(e) && (e.form ? (e.fm || 0) < 1 : (e.fm || 0) > 0);
 /* a creature as its victims meet it: not one that walks about as a person */
 const monShown = m => !skinIs(m);
+/* where to aim at a monster: y, or the chest of the person it is */
+const monMid = (m, y) => skinIs(m) ? 1.2 : y;
 
 /* ---------- the person ----------
    The creature seen as a person: what only people have is kept here (SKW_OWN), everything else is its own (where it is, how it

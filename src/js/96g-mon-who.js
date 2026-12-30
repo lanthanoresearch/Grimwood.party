@@ -75,7 +75,8 @@ const lowA = n => n[0].toLowerCase() + n.slice(1);
 /* the AI's kinds: 'the Pale One', 'the Beast and the Pale One', 'two Pale Ones' */
 function mwKinds(L) {
   const S = MTYPES.map(t => [t.n, L.filter(x => x.mt == t.n).length]).filter(s => s[1]);
-  return S.map(([n, c]) => c > 1 ? ['two', 'three'][c - 2] + ' ' + n.slice(4) + 's' : lowA(n)).join(' and ');
+  const W = S.map(([n, c]) => c > 1 ? ['two', 'three'][c - 2] + ' ' + n.slice(4) + 's' : lowA(n));
+  return W.length > 2 ? W.slice(0, -1).join(', ') + ' and ' + W[W.length - 1] : W.join(' and ');
 }
 const mwText = L => mwParts(L).map(p => p[1]).join('');
 /* write the sentence into an element (only when it changed) */
