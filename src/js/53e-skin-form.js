@@ -111,6 +111,7 @@ function skinHit(m) {
   if (m.fm < 1 || (m.stagV || 0) >= SKW.hurt || m.pain >= SKW.pain || m.state != 'ok') { if (m.tool) dropItem(m, 'tool'); skinClean(m); m.form = 0; emit('snd', {n: 'skturn', p: m.pos, id: m.id, v: .9}) }
 }
 { const f = hurtMon; hurtMon = (m, ...a) => { if (m && m.of) m = m.of; const l = m.life; f(m, ...a); if (isSkin(m) && m.life < l) skinHit(m) } }
+{ const f = burnMon; burnMon = (m, k, dt) => { const t = m.brT; f(m, k, dt); if (isSkin(m) && m.brT !== t) skinHit(m) } }   // so does fire
 /* how far the change has come: the same on the host and on every page between its words */
 const skinStepF = (m, dt) => { const g = m.form ? 1 : 0, f = m.fm = m.fm || 0; if (m.fcH > 0) { m.fcH -= dt; return } if (f != g) m.fm = g > f ? min(g, f + dt / SKW.t) : max(g, f - dt / SKW.t) };
 /* the shape's own clock, and its button (host) */

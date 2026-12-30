@@ -16,7 +16,7 @@ if (only == 'out') {
   const put = d => E(`(()=>{const m=monsters()[0],h=G.me;m.pos=[h.pos[0]-.4,terrainH(h.pos[0]-.4,h.pos[2]-${d}),h.pos[2]-${d}];m.vel=[0,0,0];IN.yaw=PI;m.yaw=m.look=0})();0`);
   for (const [f, n] of [[1, 'person'], [0, 'beast']]) { await E(`(()=>{const m=monsters()[0];if(${f}){m.dis=skinLook();m.form=1;m.fm=1}else{m.form=0;m.fm=0}})();0`); for (const d of [35, 15, 6]) { await put(d); await look(`${n}-${d}`, 6) } }
 } else {
-  await look('true'); await E(`S.fp=1;0`); await look('true-fp', 6); await E(`S.fp=0;0`);
+  await look('true'); await E(`S.fp=1;0`); await look('true-fp', 6); await E(`S.fp=0;0`); await look('true-2');
   await E(`IN.e.q=1;0`); await g.logic(22); await look('change-1'); await g.logic(14); await look('change-2'); await g.logic(14); await look('change-3'); await g.logic(22); await look('person', 6);
   await E(`S.fp=1;0`); await look('person-fp', 8); await E(`S.fp=0;IN.e.roar=1;0`); await g.tick(2); await look('person-hint', 1);
   console.log(await E(`JSON.stringify({fm:G.me.fm,eye:MSI.k||0,echo:echoOn(),cam:+(CAMV.pos[1]-G.me.pos[1]).toFixed(2),filter:getComputedStyle($('c')||document.querySelector('canvas')).filter})`));

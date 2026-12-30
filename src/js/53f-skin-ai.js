@@ -98,9 +98,13 @@ function skinMind(m, A, I, dt) {
   const at = h => { const K = A.know.get(h.id); return K ? K.p : h.pos }, mates = h => H.filter(o => o !== h && dist2(at(o), at(h)) < 13).length;
   /* whom: near, alone, and not the one with the gun */
   if (!(W.sel > G.t)) { W.sel = G.t + 2.5; W.tg = H.map(h => [dist2(at(h), m.pos) + 16 * mates(h) + (A.know.get(h.id)?.q == 2 && h.tool && h.tool.ammo > 0 ? 12 : 0) - (W.tg == h.id ? 10 : 0), h.id]).sort((a, b) => a[0] - b[0])[0][1] }
-  const h = H.find(x => x.id == W.tg) || H[0], K = A.know.get(h.id), T = at(h), d = dist2(T, m.pos), n = mates(h), seen = K && K.q == 2 && G.t - K.t < 1.5;
+  const h = H.find(x => x.id == W.tg) || H[0], K = A.know.get(h.id), seen = K && K.q == 2 && G.t - K.t < 1.5;
+  /* where it saw them last it goes and looks, all the way; only then does it guess */
+  if (seen) W.mem = {id: h.id, p: [...K.p], t: G.t}; else if (W.mem && (W.mem.id != h.id || G.t - W.mem.t > 25 || dist2(W.mem.p, m.pos) < 4 || K && K.q)) W.mem = null;
+  const T = W.mem ? W.mem.p : at(h), d = dist2(T, m.pos), n = mates(h);
   let c = 0, who = null; for (const o of H) { const q = skinCaught(m, o); if (q > c) { c = q; who = o } }
-  const face = (p, y) => { const [a, b] = lookAt(P, p, y); A.wy = a; A.wp = clamp(b, -.7, .7) }, show = o => { A.sww = null; A.swT = G.t + 25 + r01() * 35; A.bold = G.t + 30; A.tg = o.id; A.sel = G.t + 9; A.rest = 0; A.mode = 'strike'; A.mt = 0; A.pl = G.t; A.pt = null; I.q = 1 };
+  const face = (p, y) => { const [a, b] = lookAt(P, p, y); A.wy = a; A.wp = clamp(b, -.7, .7) }, show = o => { const k = A.know.get(o.id); if (k) Object.assign(k, {p: [...o.pos], q: 2, t: G.t + SKW.t, lt: G.t + SKW.t, lp: [...o.pos], m: 1.6});   /* (it was looking at them: it does not forget where they are while it changes) */
+    A.sww = null; A.swT = G.t + 25 + r01() * 35; A.bold = G.t + 30; A.tg = o.id; A.sel = G.t + 9; A.rest = 0; A.mode = 'strike'; A.mt = 0; A.pl = G.t; A.pt = null; I.q = 1 };
   /* found out: near enough to have them, it drops the shape; farther off, or with a gun on it, it gets behind something first */
   if (c) { const q = dist2(who.pos, m.pos); if (q < 20 && (q > 2.6 || c > 1 && q > 2)) { show(who); return } if (q >= 20) W.run = G.t + 6, W.from = [...who.pos] }
   if (W.run > G.t) { const v = norm([m.pos[0] - W.from[0], 0, m.pos[2] - W.from[2]]); go(P, I, madd(m.pos, v, 14), 1, 1); A.wy = atan2(I.mx, I.mz); A.wp = 0; if (skinUnseen(m)) W.run = 0; return }

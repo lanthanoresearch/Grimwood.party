@@ -74,7 +74,8 @@ const SKIN_VOICE = {roar: 'skroar', growl: 'skgrowl', mbreath: 'skrattle', sniff
 { const f = sfx; sfx = (n, p, v = 1, o = {}) => {
   if (SKIN_VOICE[n] || n == 'mstep') {
     const e = G.ents && (o.id != null ? G.ents.find(x => x.id === o.id) : p && G.ents.find(x => x.mon && dist2(x.pos, p) < 1));
-    if (isSkin(e)) { if (n != 'mstep') return f(SKIN_VOICE[n], p, v, o); if (SEA.n && o.s == 'snow') f('step', p, .7 * v + .15, {...o, mine: 0}); return v > .4 ? f('skstep', p, v, o) : f('skdrag', p, max(.5, v * 3), o) }
+    if (isSkin(e)) { if ((n == 'growl' || n == 'roar' || n == 'mhurt') && skinIs(e)) return;   /* as a person it cries out like one (skinHit) */
+      if (n != 'mstep') return f(SKIN_VOICE[n], p, v, o); if (SEA.n && o.s == 'snow') f('step', p, .7 * v + .15, {...o, mine: 0}); return v > .4 ? f('skstep', p, v, o) : f('skdrag', p, max(.5, v * 3), o) }
   }
   return f(n, p, v, o);
 } }
