@@ -62,10 +62,10 @@ function lobGroups() {
   const P = [...R].sort((a, b) => a.li - b.li); lobAssign(P); LOB_SC.epN = R.map(p => lobEpoch(0)).join();
   /* the ring is turned a little so that nobody is hidden from the front; as it was while that is good enough (nobody steps aside for nothing) */
   let L = null, best = -9; const now = LOB_PLC.n == n && LOB_SC.L ? LOB_PLC.off : null, st = TAU / n;
-  for (const off of n < 3 ? [0] : [now ?? 0, ...[0, .06, -.06, .12, -.12, .18, -.18, .24, -.24, .3, -.3].map(k => k * st).filter(o => abs(o - st / 2) < 1.05)]) { const T = lobTogether(R, lobPlaces(n, off)), s = lobFree(T, n) - (off === now ? 0 : .012) - abs(off) / st * .01; if (s > best) { best = s; L = T; L.off = off } if (off === now && s > 0) break }
+  for (const off of n < 3 ? [0] : [now ?? 0, ...[0, .06, -.06, .12, -.12, .18, -.18, .24, -.24, .3, -.3].map(k => k * st).filter(o => abs(o - st / 2) < 1.05)]) { const T = lobTogether(R, lobPlaces(n, off)), s = lobFree(T, n) - (off === now ? 0 : .012) - abs(off) / st * .01; if (s > best) { best = s; L = T; L.off = off } if (off === now && s > -.02) break }
   lobPlaces(n, L.off);
   /* somebody low behind somebody else, if they did not choose it, stands up instead */
-  R.forEach((p, i) => { if (L[i].low && L[i].hid < 0 && poseN(p.po) != p.pose) { const by = [R[(i + 1) % n].pose, R[(i + n - 1) % n].pose]; p.pose = ['easy', 'thumb', 'look'].map(k => poseOfK[k]).find(v => !by.includes(v) && poseFits(lobKit(p), v)) || 1; L[i].low = 0 } });
+  R.forEach((p, i) => { if (L[i].low && L[i].hid < -.02 && poseN(p.po) != p.pose) { const by = [R[(i + 1) % n].pose, R[(i + n - 1) % n].pose]; p.pose = ['easy', 'thumb', 'look'].map(k => poseOfK[k]).find(v => !by.includes(v) && poseFits(lobKit(p), v)) || 1; L[i].low = 0 } });
   LOB_SC.L = L; LOB_SC.ringOf = P;
 }
 /* the places with those who do something together moved to each other, and who faces where */

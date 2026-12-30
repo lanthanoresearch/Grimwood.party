@@ -77,7 +77,7 @@ function lobPlaces(n, off = LOB_PLC.n == n ? LOB_PLC.off : 0) {
    parts of the picture (P: their places, two together where they really stand) */
 function lobFree(P, n) {
   const R = lobRingR(n), el = lobRise(), d = R * 2.5 + 2.2, cz = cos(el) * d, cy = .85 + sin(el) * d, V = P.map(q => { const x = q.x + (q.ox || 0), z = q.z + (q.oz || 0), D = cz - z; return {x: x / D, D, top: ((q.low ? 1.35 : 1.8) - cy) / D, face: ((q.low ? 1.15 : 1.62) - cy) / D, q} });
-  let s = .12; for (const a of V) a.q.hid = 9; for (const a of V) { if (a.D > cz) s = min(s, abs(a.x) - .62 / cz - .2 / a.D + .03); for (const b of V) if (a.D < b.D - .3) { const o = abs(a.x - b.x) - .33 / a.D - .26 / b.D, up = b.face - a.top; const f = max(o, up > 0 ? min(up, .05) + o * .3 : -9); b.q.hid = min(b.q.hid, f); s = min(s, f) } }
+  let s = .12; for (const a of V) a.q.hid = 9; for (const a of V) { if (a.D > cz) s = min(s, abs(a.x) - .62 / cz - .2 / a.D + .03); for (const b of V) if (a.D < b.D - .3) { const o = abs(a.x - b.x) - .33 / a.D - .26 / b.D, up = b.face - a.top; const f = max(o, up > 0 ? min(up, .015) + o * .5 : -9); b.q.hid = min(b.q.hid, f); s = min(s, f) } }
   return s;
 }
 const lobAt = (x, z) => menuAt(x - 2.6, LOB_Z + z);   // (beside the menu's lamp post, which is not drawn while they stand here: 30-render)
