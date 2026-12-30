@@ -860,6 +860,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > How long. And definitely make those new additions
 
+**341.**
+
+> make sure that when it comes to monsters, you can assign who you want to be the monster and how you want them to be the monster, but you not only get to do that, but you also get to pick who could be the monster, and it's a nice seamless way of picking monster, AI, different things, and then choosing which monster's which. And then also, it's a small change, but on screens when there's only one monster in a game, have it say the monster. But if there's multiple, then it can say the first monster, the second monster, and stuff like that.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
