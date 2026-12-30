@@ -907,9 +907,11 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 **350.**
 
-**351.** "This app is saying friday evening is the point the usage will max out"
-
 > I want you to do whatever you can. Make sure you prioritize the ones that should be prioritized, and notice that you will probably run out of usage 8 o'clock tomorrow in the evening. So prioritize like that, with that in mind.
+
+**351.**
+
+> This app is saying friday evening is the point the usage will max out
 
 ## Appendix: owner messages recorded elsewhere
 
