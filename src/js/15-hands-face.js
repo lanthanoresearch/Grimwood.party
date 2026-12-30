@@ -46,7 +46,8 @@ Rig.prototype.fingers = function (e, dt) {
     this.fc[s] = damp(this.fc[s] ?? g, g, 12, dt);
     const C = this.fc[s], ch = (this.hf || HFING)[s ? 'R' : 'L'], hb = (s ? 10 : 7) * 16;
     /* a hand that lets go or takes hold changes pose over a moment, never in one frame */
-    const want = handPose(C, GR, _hp, GR && GR.trig), P = (this.hp || (this.hp = []))[s] || (this.hp[s] = Float32Array.from(want)), kq = 1 - exp(-16 * dt);
+    const want = handPose(C, GR, _hp, GR && GR.trig), PF = !GR && this.px && this.px.fg[s]; if (PF) for (let q = 0; q < 15; q++) want[q] = lerp(want[q], PF.a[q / 3 | 0][q % 3], PF.w);   // (a pose's own fingers: 11e-poses)
+    const P = (this.hp || (this.hp = []))[s] || (this.hp[s] = Float32Array.from(want)), kq = 1 - exp(-16 * dt);
     const live = this.rag ? 0 : 1, fear = (this.ex ? this.ex[0] : 0) * (GR ? .006 : .02), tr = GR || !live ? 0 : .012;
     for (let q = 0; q < 15; q++) P[q] += (want[q] - P[q]) * kq;
     for (let f = 0; f < 5; f++) {
