@@ -28,7 +28,7 @@ const chpOpen = (tab, id, open) => {
 /* ---------- the elements ---------- */
 {
   const mk = (tag, id, cls, html) => { const e = el(tag, cls); e.id = id; if (html) e.innerHTML = html; document.body.append(e); return e };
-  /* in the menus of a game the Chat and mic buttons sit in the screen itself (beside Leave in the lobby, under the
+  /* in the menus of a game the Chat and mic buttons sit in the screen itself (at the right of the header in the lobby, under the
      game code on the pause screen, with the buttons on the results), never over its controls */
   const D = mk('div', 'chDock', 'chdock'); D.hidden = true;
   const B = el('button', 'sm ico chopen'); B.id = 'chB'; B.innerHTML = svg('chat') + '<span>Chat</span><i class="badge" id="chBn" hidden></i>'; B.setAttribute('aria-label', 'Chat');
@@ -205,7 +205,7 @@ function chpVoice(B) {
       me.append(row('Your voice', seg('Your voice', [['off', 'No change'], ['m', 'Male'], ['f', 'Female']], vcs('mask'), v => vMaskSet(v))));
       const st = el('p', 'chvst');
       const tap = vcs('mode') == 'tap';
-      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'You are muted, and your microphone is off.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' ? (tap ? 'Tap' : 'Hold') + ' the mic button' : (tap ? 'Press ' : 'Hold ') + bindLbl('talk')) + ' to talk' + (tap ? ', and again to stop.' : '.') + (VC.mic ? '' : ' Your microphone is off until then.');
+      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'You are muted, and your microphone is off.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' || !talkSet() ? (tap ? DEV == 'touch' ? 'Tap' : 'Press' : 'Hold') + ' the mic button' : (tap ? 'Press ' : 'Hold ') + bindLbl('talk')) + ' to talk' + (tap ? ', and again to stop.' : '.') + (VC.mic ? '' : ' Your microphone is off until then.');
       me.append(st);
       if (vcs('mode') == 'open' && VC.live) me.append(frBtn(VC.selfMute ? 'Unmute me' : 'Mute me', 'sm', () => { VC.selfMute = !VC.selfMute; VC.micNo = false; if (!VC.selfMute) vMic(); vMeUI(); chpDraw() }, VC.selfMute ? 'mic' : 'micx'));
     }
@@ -288,7 +288,7 @@ function chatButtons() {
   D.hidden = panel || busy || !$('load').hidden || chatMon() || !(menus && game || onMenu);
   if (!D.hidden) {
     /* where the dock goes on this screen */
-    const slot = scr == 'lobby' ? [$('lobby').querySelector('.lhead'), $('bLeave').nextSibling] : scr == 'pause' ? [$('pause').querySelector('.pmain'), null] : scr == 'end' ? [$('end').querySelector('.rp .row'), null] : [document.body, null];
+    const slot = scr == 'lobby' ? [$('lobby').querySelector('.lhead'), null] : scr == 'pause' ? [$('pause').querySelector('.pmain'), null] : scr == 'end' ? [$('end').querySelector('.rp .row'), null] : [document.body, null];
     if (slot[0] && (D.parentNode != slot[0] || slot[1] && D.nextSibling != slot[1] && D != slot[1])) slot[0].insertBefore(D, slot[1]);
     D.dataset.at = scr || 'menu';
   }
@@ -318,6 +318,8 @@ const VMODES = [['ptt', 'Hold'], ['tap', 'Tap'], ['open', 'Open mic']];
 function vModeSet(v) { vcSet('mode', v); VC.selfMute = false; VC.ptt = false; vTalkTick(); vMeUI() }
 /* the microphone is on its way: a press (or an open mic) waits for the device */
 const vWaits = () => VC.live && !VC.mic && !!VC.micAsk && vMicWant();
+/* talking has a key or button of its own (a controller starts without one: the mic button is held instead) */
+const talkSet = () => bindsOf(DEV == 'pad' ? 'pad' : 'kb', 'talk').some(Boolean);
 function vMeUI() {
   const V = $('vB'), M = $('vM'); if (!V) return;
   const open = vcs('mode') == 'open', muted = open && VC.selfMute;
@@ -328,7 +330,7 @@ function vMeUI() {
   /* pressed, but the microphone is still starting: say so, so nobody talks into nothing. The small light on the icon
      is the microphone being on */
   const wait = vWaits(), on = !!VC.mic && !muted && vMicWant();   // kept ready between presses (MIC_TAIL) is not on
-  const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : (tap ? 'Press ' : 'Hold ') + bindLbl('talk');
+  const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : !talkSet() ? 'Talk' : (tap ? 'Press ' : 'Hold ') + bindLbl('talk');
   for (const X of [V, M]) { X.classList.toggle('wait', wait); X.classList.toggle('live', on) }
   M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + say + '</span>';
   M.setAttribute('aria-label', lab);

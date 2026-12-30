@@ -170,26 +170,7 @@
 @media (max-height:500px) and (min-aspect-ratio:4/5){.rwf.has>.rw .rs{padding-right:128px}.rwf.has.ai>.rw .rs{padding-right:110px}.rwfa{bottom:3px}}
 @media (max-width:600px) and (max-aspect-ratio:4/5){.rwf.has>.rw .rs{padding-right:92px}.rwf.has.ai>.rw .rs{padding-right:104px}.rwfa{bottom:3px}.rwf:not(.ai) .rwp>span{display:none}.rwp{padding:0 9px}}
 
-/* ---------- the lobby's code card (msg 64): a private game's code with Copy and Share; an open game, only Share ---------- */
-.codecard .cbt{display:flex;gap:8px;flex:none}
-.codecard .cbt .sm.ico{gap:7px}.codecard .cbt svg{width:18px;height:18px}
-#codeRow.open>div:first-child{flex:1}
-#codeRow.open .dim{color:var(--ink);font-size:var(--fs-m);line-height:1.35}
-.lhead #codeRow>.cbt{align-items:center}.lhead #bShareG{min-height:40px;padding:0 10px;font-size:13px}.lhead #bShareG svg{width:15px;height:15px}
-.lhead #codeRow.open .dim::before{content:'Open game'}
-.lhead #codeRow.open .dim{color:var(--dim)}
 .pcc[hidden]+.pco{flex:1}
-/* in the side column (desktop, tablets): the code on the left, Copy over Share on the right; the code shrinks to the
-   column so the buttons never sit on it, and the label stays on one line */
-@media (min-width:621px) and (min-height:501px){
- #codeRow{container-type:inline-size}
- #codeRow:not(.open){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
- #codeRow:not(.open)>div:first-child{min-width:0}
- #codeRow:not(.open) .dim{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #codeRow:not(.open) #code{font-size:clamp(34px,calc((100cqw - 150px) / 4),60px);white-space:nowrap}
- #codeRow:not(.open) .cbt{flex-direction:column;align-items:stretch;gap:6px}
- #codeRow:not(.open) .cbt .sm{min-height:40px;justify-content:center;padding:0 14px}
-}
 
 /* ---------- AI people (95c-ai-profiles): a cool blue mark that no person's profile has ---------- */
 .aibadge{display:inline-flex;align-items:center;justify-content:center;flex:none;font:700 11px/1 var(--sans);letter-spacing:.1em;padding:3px 6px 3px 7px;border-radius:4px;background:#9cc0e4;color:#0b1016;font-style:normal}

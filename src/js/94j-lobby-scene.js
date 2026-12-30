@@ -153,6 +153,7 @@ function lobCamTick(dt) {
   menuEnv();
   const W = innerWidth, H = innerHeight;
   const has = r && r.width > 40 && r.height > 30;
+  if (has) { const f = Math.round(H - r.bottom) + 'px'; if (f != LOB_SC.foot) document.documentElement.style.setProperty('--wfoot', LOB_SC.foot = f) }   // the news and the countdown stand on the foot of the woods (ui-play2-lobby.css)
   const sw = has ? r.width : W * .58, sh = has ? r.height : H * .76;
   /* the group sits a little low in the stage: room is kept above the heads for the tags */
   const aimF = clamp(.38 + 46 / max(1, sh), .58, .78);
@@ -178,7 +179,8 @@ function lobCamTick(dt) {
   LOB_SC.d = LOB_SC.d ? damp(LOB_SC.d, want, 2.4, dt || .016) : want;
   const d = LOB_SC.d;
   /* the camera walks around the group: a drag on the people area turns it, and the group stays still */
-  const orb = LOB_SC.orb, R = .85 + d;
+  const orb = LOB_SC.orb, R = .85 + d; lobPadTurn(dt || .016);
+  orb.lo = max(-.5, -(1.05 + d * .04) / (R * .8)); orb.pitch = max(orb.pitch, orb.lo);   // (no lower than just over the ground: a drag past that would do nothing on the way back)
   const cp = menuAt(sin(orb.yaw) * R, midZ0 + cos(orb.yaw) * R);
   let cam = [cp[0], gY + 1.5 + d * .04 + orb.pitch * R * .8, cp[2]];
   cam[1] = max(cam[1], terrainH(cam[0], cam[2]) + .45);
@@ -228,7 +230,15 @@ function lobLights(LC) {
 }
 
 /* the player's own choice for what they drag with (Settings, Controls: flip up and down) */
-const lobFlip = t => ctlOf('i', t == 'touch' || t == 'pen' ? 'touch' : 'kb') ? -1 : 1;
+const lobFlip = t => ctlOf('i', t == 'pad' ? 'pad' : t == 'touch' || t == 'pen' ? 'touch' : 'kb') ? -1 : 1;
+/* a controller: the right stick does the same, the same way round, while nothing is open over the lobby; pressed, it turns back to the front */
+const lobTurns = () => !!LOB_SC.on && !$('lobStage').hidden && !lobPopOn() && navTop()?.screen == $('lobby');
+function lobPadTurn(dt) {
+  const g = NV.mode == 'pad' && padOf(); if (!g || !lobTurns()) return;
+  const [x, y] = stickOut(...padRest(g, 1), .15), o = LOB_SC.orb, v = clamp(ctlOf('s', 'pad'), .5, 2);
+  if (g.buttons[11] && g.buttons[11].pressed) { o.yaw = o.pitch = 0; return }
+  o.yaw -= x * 1.9 * v * dt; o.pitch = clamp(o.pitch + y * .8 * v * dt * lobFlip('pad'), o.lo ?? -.5, .55);
+}
 
 /* the camera walks around the group: drag the people area to see everyone from every side */
 (function lobOrbitBind() {
@@ -248,7 +258,8 @@ const lobFlip = t => ctlOf('i', t == 'touch' || t == 'pen' ? 'touch' : 'kb') ? -
     LOB_SC.orb.yaw = drag.yaw - dx * .006;
     /* up and down as in a night: dragging down looks down on them (the camera rises), dragging up looks up (owner message 336);
        turned round for whoever flips up and down in Controls */
-    LOB_SC.orb.pitch = clamp(drag.pitch + dy * .0035 * lobFlip(e.pointerType), -.5, .55);
+    LOB_SC.orb.pitch = clamp(drag.pitch + dy * .0035 * lobFlip(e.pointerType), LOB_SC.orb.lo ?? -.5, .55);
+    if (LOB_SC.orb.pitch != drag.pitch + dy * .0035 * lobFlip(e.pointerType)) { drag.pitch = LOB_SC.orb.pitch; drag.y = e.clientY }   // at the end of the way: back again from here
   });
   const end = e => {
     if (!drag || e.pointerId !== drag.id) return;

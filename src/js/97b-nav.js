@@ -84,6 +84,8 @@ function navFind(cur, list, x, y) {
     const I = Q.filter(k => p.contains(k.e) && (y || !k.side)); if (!I.length) { if (p == document.body) break; continue }
     if (!y) return I.reduce((a, b) => b.f + abs(b.q.y - C.y) * .5 < a.f + abs(a.q.y - C.y) * .5 ? b : a).e;
     const n = I.reduce((a, b) => b.f < a.f - .5 || abs(b.f - a.f) < .5 && b.q.h < a.q.h ? b : a), row = I.filter(k => y > 0 ? k.q.t < n.q.b - n.q.h * .5 : k.q.b > n.q.t + n.q.h * .5);
+    /* whole controls right under you and before that one: its group lies round them (the code at the top and Open lobby at the foot, the settings between), so not past them */
+    if (Q.some(k => k.f + k.q.h <= n.f + 1 && !p.contains(k.e) && min(k.q.r, C.r) - max(k.q.l, C.l) > 8)) continue;
     const s = k => navGap(ax, k.q.l, k.q.r) * 10 + abs(k.q.x - C.x) * .1;
     return row.reduce((a, b) => s(b) < s(a) ? b : a).e;
   }
@@ -366,8 +368,8 @@ function navPad(B, was, g, dt) {
   if (!x && !y) { if (NV.rep) { NV.rep = null; navSlid() } }
   else if (NV.rep != d) { NV.rep = d; NV.repT = .36; NV.repN = 0; navGo(x, y, 0) }
   else if ((NV.repT -= dt) <= 0) { const t = document.activeElement; NV.repT = t && t.type == 'range' ? .045 : .11; navGo(x, y, ++NV.repN) }
-  /* the right stick scrolls what there is to read (it turns your person while customizing, 93) */
-  const ry = ax(3); if (abs(ry) > .25 && !(MENU.mode == 'cust' && G.phase == 'menu' && abs(ax(2)) > abs(ry))) { const T = NV.rd ? 0 : navTop(), p = NV.rd ||= T && navReader(T, document.activeElement, Math.sign(ry)); if (p) p.scrollTop += ry * 900 * dt } else NV.rd = null
+  /* the right stick scrolls what there is to read (it turns your person while customizing, 93, and the view of everyone in an open lobby, 94j) */
+  const ry = ax(3); if (abs(ry) > .25 && !lobTurns() && !(MENU.mode == 'cust' && G.phase == 'menu' && abs(ax(2)) > abs(ry))) { const T = NV.rd ? 0 : navTop(), p = NV.rd ||= T && navReader(T, document.activeElement, Math.sign(ry)); if (p) p.scrollTop += ry * 900 * dt } else NV.rd = null
   if (P(4)) navTab(-1); if (P(5)) navTab(1);
   if (P(6)) navTab(-1, 1) || navPage(-1); if (P(7)) navTab(1, 1) || navPage(1);
   if (P(0)) navPress(); else if (P(1)) navBack('pad');

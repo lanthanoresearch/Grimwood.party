@@ -48,7 +48,7 @@ async function way(kind) {
   await press('#dlgB .vispick [data-v="0"]', 'Code only', 150);
   await is(`!$('dlgR').querySelector('.big').disabled&&$('dlgB').querySelector('.vispick [data-v="0"]').getAttribute('aria-pressed')=='true'`, 'picked: Create game turns on');
   await press('#dlgR .big', 'Create game', 250);
-  await is(`!$('lobby').hidden&&!SET.open&&!$('sVis')&&!$('visRow')&&!/anyone|only with the code/i.test($('gsec').textContent)`, 'setting it up: code only, and the settings do not show or change who can join');
+  await is(`!$('lobby').hidden&&!SET.open&&!$('sVis')&&!$('visRow')&&!/anyone|only with the code/i.test($('psec').textContent)`, 'setting it up: code only, and the settings do not show or change who can join');
   await press('#sMode [data-v=night]', 'a mode'); await is(`SET.mode=='night'`, 'it is chosen');
   await press('#bAdv', 'Advanced options'); await is(`!$('adv').hidden`, 'they open'); await press('#adv .back', 'back from them'); await is(`$('adv').hidden&&!$('lobby').hidden`, 'to the game');
   await E(`LB.code='TEST';lobbyUI();0`);   // (the room the server would have given)

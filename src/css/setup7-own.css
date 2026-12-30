@@ -31,7 +31,7 @@
  .dlgw:has(.ownd){padding-block:6px}
  .dlg.ownd{width:min(820px,100%);padding:8px 14px 10px;gap:6px 12px;grid-template-columns:minmax(0,1fr) auto}.ownd h2{font-size:20px;align-self:center}
  .ownd>#dlgB{grid-column:1/-1;grid-row:2}.ownd>#dlgR{grid-column:2;grid-row:1;margin:0}.ownd #dlgR .big{min-height:40px;padding:0 18px}.ownd #dlgR .txt{min-height:40px}
- .ownb,.ownc,.ownp{gap:5px}.ownc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.ownw{display:grid}.ownn{display:none}.owna{padding-bottom:6px}
+ .ownb,.ownc,.ownp{gap:4px}.ownc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.ownw{display:grid}.ownn{display:none}.owna{padding-bottom:3px}
  .ownb .owna .tl{grid-template-columns:repeat(4,minmax(0,1fr))}.owna .tl>button{min-height:40px}
  .ownb .ownr{grid-template-columns:96px minmax(0,1fr)}.ownw{margin-left:104px}.ownb .f>span{font-size:13px;gap:5px}.ownr .tm{width:16px;height:16px}
 }
