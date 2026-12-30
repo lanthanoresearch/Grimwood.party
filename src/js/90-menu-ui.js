@@ -18,7 +18,7 @@ const roleOK = c => mon ? /[amu]/.test(c) : /[ahus]/.test(c);
 const hAll = el('p','eyebrow','Every control'); hAll.style.marginTop = '12px'; k.append(hAll);
 const seen = new Set();
 for (const A of ACTS) {
-  if (!roleOK(A.c || 'a')) continue;
+  if (!roleOK(A.c || 'a') || ageMinor() && /^(phone|talk)$/.test(A.id)) continue;   // (no chat under 18: nothing about it either)
   if (A.g == 'The monster' && !mon) continue;
   if (A.g != 'The monster' && A.g != 'Watching others, after you die' && A.c == 'm') continue;
   if (A.id == 'phone' && mon) continue;

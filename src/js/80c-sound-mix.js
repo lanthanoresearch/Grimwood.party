@@ -25,7 +25,7 @@ function volBar(label, most, val, set, done) {
   i.onpointerdown = () => { held = 1; clearTimeout(t) }; i.onpointerup = i.onpointercancel = () => { held = 0 }; i.onchange = () => { held = 0; end(0) };
   w.append(i); c.append(w, v); return c;
 }
-function mixRow(k, hint = true) { const [n, most, get, set, h] = MIX[k]; return setRow(n, volBar(n, most, get(), v => { set(v); saveAll(); mixApply() }, () => mixHear(k)), hint ? h : '', 'vl') }
+function mixRow(k, hint = true) { const [n, most, get, set, h] = MIX[k]; return setRow(n, volBar(n, most, get(), v => { set(v); saveAll(); mixApply() }, () => mixHear(k)), !hint ? '' : k == 'all' && ageState() != 'a' ? 'All the sound of the game.' : h, 'vl') }
 /* (nobody under 18 hears or sees anything of voices) */
 const mixKeys = () => Object.keys(MIX).filter(k => k != 'voice' || ageState() == 'a');
 function mixRows() {
