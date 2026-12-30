@@ -53,7 +53,7 @@
 .drb{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:13px;text-align:left;padding:6px 6px 6px 4px;border-radius:8px;transition:background .15s}
 .drb:hover{background:rgba(236,229,214,.05)}.drb:focus-visible{outline-offset:-2px}
 .drb .port.av{width:46px;height:46px}
-.drmore{grid-column:1/-1;justify-self:center;margin:var(--s3) 0;min-height:var(--hit-s);font-size:var(--fs-s)}
+.drmore{grid-column:1/-1;justify-self:center;margin:var(--s3) 0;min-height:40px;font-size:var(--fs-s)}
 
 /* ---------- a profile: the person on the left, everything about them on the right ---------- */
 .frprof{min-height:0}
@@ -67,22 +67,22 @@
 .port.stage.wait::before,.port.stage.none::before{content:"";position:absolute;inset:16% 26% 8%;opacity:.35;background:no-repeat center bottom/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 48'%3E%3Ccircle cx='12' cy='5' r='3.6' fill='%23574f43'/%3E%3Cpath d='M6.5 11.5h11l1.5 15h-2.5l-1-11-.5 31h-3l-.5-17-.5 17h-3L8 15.5l-1 11H4.5z' fill='%23574f43'/%3E%3C/svg%3E")}
 .port.stage.wait::before{animation:pfwait 1.6s ease-in-out infinite alternate}
 @keyframes pfwait{from{opacity:.15}to{opacity:.4}}
-.pfturn{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:var(--fs-xs);color:var(--dim);letter-spacing:.06em;pointer-events:none;z-index:2;opacity:.75}
+.pfturn{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:var(--fs-xs);color:var(--dim);letter-spacing:.06em;pointer-events:none;z-index:2}
 .pfi{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:2px 10px 28px 2px;display:flex;flex-direction:column;gap:var(--s3)}
 .pfi>*{flex:none}
 .pfi>.frh{margin:var(--s4) 0 -2px}
 .pfi>.frh.wb{align-items:center;min-height:40px}.frh.wb .pfmore{margin-left:auto}
 .pfh{display:grid;gap:5px}.pfh .eyebrow{margin:0}
 .pfn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font:400 calc(var(--fs-h2) * 1.15)/1.1 var(--serif);overflow-wrap:anywhere}.pfn .frtag{font-family:var(--sans)}
-.pfe{flex:none}.pfe svg{width:18px;height:18px}
-.pfl{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:var(--fs-s)}.pfl .dot{flex:none}
+.pfe.pfe{flex:none;width:40px;height:40px;margin:-4px 0 -4px -8px}.pfe svg{width:18px;height:18px}
+.pfl{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:var(--fs-s)}.pfl .dot{flex:none}.pfl .dot.off{display:none}
 .pfne{display:flex;gap:var(--s2);align-items:center}.pfne input[type=text]{flex:1;font:400 var(--fs-xl) var(--serif)}.pfne .sm{flex:none;min-height:var(--hit);padding:0 18px}
 .pfc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 8px 8px 14px;border-radius:10px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07)}
 .pfc>span{font-size:var(--fs-xs);color:var(--dim);letter-spacing:.04em}
 .pfc .fcode{margin:0 auto 0 4px}
 .pfc .sm{min-height:40px;padding:0 14px;font-size:var(--fs-s)}.pfc .sm svg{width:17px;height:17px}
 .pfa{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.pfa .sm{min-height:42px;padding:0 18px;font-size:var(--fs-s)}.pfa .sm .badge{position:static;margin-left:4px;box-shadow:none}
+.pfa .sm{min-height:42px;padding:0 18px;font-size:var(--fs-s)}.pfa .sm .badge{position:static;margin-left:4px;box-shadow:none}.pfa .go .badge{background:#160802;color:#ffd9bf}
 /* the quiet ones (remove, block, report) stand together at the end */
 .pfa .sm+.txt{margin-left:auto}
 .pfa .txt{min-height:42px;padding:0 8px;text-decoration:none;font-size:var(--fs-s);color:var(--dim)}.pfa .txt:hover{color:var(--ink)}
@@ -116,7 +116,7 @@
 .pftog:disabled{opacity:.5;cursor:default}
 .pfonr{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,auto);align-items:center;gap:var(--s3) var(--s5);padding:6px 0 4px}
 .pfonr .srl{display:grid;gap:2px}.pfonr .srl b{font-weight:400;font-size:var(--fs-m)}.pfonr .srl small{font-size:var(--fs-xs);color:var(--dim);line-height:1.3}
-.pfon button{font-size:var(--fs-s);min-height:var(--hit-s)}
+.pfon button{font-size:var(--fs-s);min-height:40px}
 
 /* ---------- the lobby and the results: a name that opens a profile ---------- */
 .pnb{display:inline-flex;align-items:center;gap:8px;min-width:0;text-align:left;border-radius:6px;padding:2px 4px;margin:-2px -4px;transition:background .15s}
@@ -124,6 +124,8 @@
 .pnb .port.av{width:30px;height:30px}
 .rwfa{position:absolute;right:12px;bottom:7px;display:flex;align-items:center;gap:6px}
 
+/* ---------- phones: no words under 12 px here ---------- */
+@media (max-height:500px),(max-width:620px){:root:not(.tx2) :is(#fr,#chP){--fs-xs:12px}}
 /* ---------- phones held sideways ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  #frTabs{padding:3px}#frTabs button{min-height:36px;padding:0 13px;font-size:var(--fs-m);gap:7px}.frtabs svg{display:none}
@@ -155,7 +157,7 @@
  #codeRow:not(.open) #bShareG span{display:none}#codeRow:not(.open) #bShareG{padding:0 12px}
  .frq{flex-wrap:wrap}.frsort{width:100%}
  .frdl{grid-template-columns:minmax(0,1fr)}
- .frmb{padding:0 12px}.frmb span{display:none}
+ .frmb:not(.icn){padding:0 14px}.frmb:not(.icn) svg{display:none}   /* (the word, not a sign to guess at) */
  /* a profile: the person at the left, who it is and what you can do beside them; the rest across the page */
  .frprof{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
  .pf{display:grid;grid-template-columns:minmax(118px,.62fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:var(--s3) var(--s4);height:auto}
@@ -167,6 +169,7 @@
  .pfl{align-items:baseline}
  .pfc{padding:9px 10px}.pfc>span{flex:1 1 100%}.pfc .fcode{margin:0;flex:1 1 100%}.pfc .sm{flex:1;padding:0 8px}
  .pfa .sm{flex:1 1 auto;padding:0 12px}.pfa .sm+.txt{margin-left:0}
+ .pfa::after{content:'';order:1;flex:1 0 100%;margin-top:-8px}.pfa .txt{order:2}   /* (the quiet ones on a line of their own) */
  .pfi>:last-child{margin-bottom:24px}
  .pft{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pfach{grid-template-columns:minmax(0,1fr)}

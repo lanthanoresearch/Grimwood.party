@@ -307,11 +307,11 @@ function presTxt(f) {
   const own = !f.g.pub && (f.g.hfc ? f.g.hfc == f.fc : h.name == cleanName(f.name));
   const game = own ? 'Hosting ' + (named || 'a game') : h.rel == 'you' ? 'In your game' + (named ? ', ' + named : '') : 'In ' + gameTitle(f.g) + (named && h.name && !f.g.pub ? ', hosted by ' + h.name : '');
   const keep = t => String(t).replace(/ /g, '\u00a0');   // a line breaks after a dot, never inside "2 of 7"
-  return [game, keep(PRES[f.st] || ''), f.g.full ? 'Full' : keep(n)].filter(Boolean).join('\u00a0· ');
+  return [game, [PRES[f.st], f.g.full ? 'Full' : n].filter(Boolean).map(keep).join('\u00a0·\u00a0')].filter(Boolean).join('\u00a0· ');
 }
 /* the same for a row of a list that already says Online or Offline over it: one short line */
 const upper1 = t => t.charAt(0).toUpperCase() + t.slice(1);
-const rowTxt = f => f.st == 'off' ? upper1(lpTxt(f) || (f.seen ? 'seen ' + ago(max(0, Date.now() - f.seen)) : 'offline')) : presTxt(f);
+const rowTxt = f => f.st == 'off' ? upper1(lpTxt(f) || (f.seen ? 'seen ' + ago(max(0, Date.now() - f.seen)) : 'offline')) : f.st == 'on' ? upper1(lpTxt(f) || 'online') : presTxt(f);
 const joinable = f => (f.st == 'lobby' || f.st == 'night' || f.st == 'res') && f.code && !(f.g && f.g.full) && !wasRemoved(f.code);
 const RANKF = {night: 0, lobby: 0, res: 0, solo: 1, on: 2, off: 3};
 /* friends: who is in a game, then who is on, then who is away; in each, whoever played last comes first */
@@ -541,7 +541,7 @@ function frDraw() {
     const inv = invLive();
     if (inv.length) {
       L.append(sec('Invites'));
-      for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', [invTxt(i).replace(/^i/, 'I'), !cleanTitle(g.name) ? '' : hostsIt(g, i.fc) ? 'their game' : hostTxt(g), PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby']].filter(Boolean).join(' · '), '',
+      for (const i of inv) { const g = i.g || {}; L.append(frRow(cleanName(i.name) || 'A friend', [upper1(invTxt(i)), !cleanTitle(g.name) || hostsIt(g, i.fc) ? '' : hostTxt(g), PRES[g.ph == 'night' ? 'night' : g.ph == 'res' ? 'res' : 'lobby']].filter(Boolean).join(' · '), '',
         [code == i.code ? el('span', 'frtag ok', 'You are in') : frBtn('Join', 'sm go', () => frJoin(i.code, i.name)), frBtn('', 'ic1', () => { FR.inv = FR.inv.filter(x => x !== i); frChanged() }, 'x', 'Dismiss')], '', {id: i.id, fc: i.fc, name: i.name, ap: (frById(i.id) || {}).ap})) }
     }
     if (FR.rin.length) {
@@ -572,9 +572,9 @@ function frDraw() {
       /* one thing to press: bring them into my game, else go into theirs, else write to them. The rest is behind the dots */
       const acts = [], u = frCanMsg() && DM.unread[f.id] || 0, nm = cleanName(f.name);
       if (code) { const sent = invOut(f, code), b = sent ? frBtn('Cancel invite', 'sm', () => frUninvite(f), null, 'Take back the invite to ' + nm) : frBtn('Invite', 'sm go', () => frInvite(f), null, 'Invite ' + nm); b.dataset.k = (sent ? 'u' : 'i') + f.id; acts.push(b) }
-      else if (joinable(f)) { const b = frBtn(justLeft(f.code) ? 'Go back in' : 'Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
+      else if (joinable(f) && !inv.some(i => i.id == f.id && i.code == f.code)) { const b = frBtn(justLeft(f.code) ? 'Go back in' : 'Join', 'sm go', () => frJoin(f.code, f.name)); b.dataset.k = 'j' + f.id; acts.push(b) }
       if (frCanMsg() && (u || !acts.length)) {
-        const mb = frBtn('Message', 'sm ico frmb' + (u ? ' unread' : '') + (acts.length ? ' icn' : ''), () => chpShow('dm', f.id), 'chat', 'Message ' + nm + (u ? ', ' + u + ' unread' : '')); if (u) mb.append(el('i', 'badge', String(u))); mb.dataset.k = 'c' + f.id; acts.push(mb);
+        const mb = frBtn('Message', 'sm ico frmb' + (u ? ' unread' : '') + (acts.length ? ' icn' : ''), () => chpShow('dm', f.id), 'msg', 'Message ' + nm + (u ? ', ' + u + ' unread' : '')); if (u) mb.append(el('i', 'badge', String(u))); mb.dataset.k = 'c' + f.id; acts.push(mb);
       }
       const mo = frBtn('', 'ic1', () => frMore(f), 'more', 'More for ' + nm); mo.dataset.k = 'm' + f.id; acts.push(mo);
       const row = frRow(nm || 'No name', rowTxt(f), f.st, acts, f.st == 'off' ? 'off' : '', f);
@@ -588,7 +588,7 @@ function frDraw() {
   $('frCode').disabled = $('bFrAdd').disabled = !on;
   $('frMsg').textContent = FR.msg || ''; $('frMsg').className = 'frmsg ' + (FR.msgK || '');
   if (on && FR.rout.length) {
-    const w = el('div', 'frdyn'); w.append(sec('Asked', FR.rout.length));
+    const w = el('div', 'frdyn'); w.append(sec('Requests you sent', FR.rout.length));
     for (const r of FR.rout) w.append(frRow(cleanName(r.name) || 'Someone', 'Waiting for an answer', '', [], '', r));
     R.append(w);
   }
@@ -609,7 +609,7 @@ function frMore(f) {
     ['user', 'Open profile', () => profOpen(f)],
     joinable(f) && ['door', justLeft(f.code) ? 'Go back into their game' : 'Join their game', () => frJoin(f.code, f.name)],
     code && !invOut(f, code) && ['mail', 'Invite to your game', () => frInvite(f)],
-    frCanMsg() && ['chat', 'Message', () => chpShow('dm', f.id)],
+    frCanMsg() && ['msg', 'Message', () => chpShow('dm', f.id)],
     [f.mute ? 'bell' : 'bell0', f.mute ? 'Turn notifications on' : 'Mute notifications', () => { Net.send('fr', {op: 'mute', id: f.id, v: f.mute ? 0 : 1}); toast(f.mute ? 'You will hear about ' + nm + ' again.' : 'No more notifications about ' + nm + '.') }],
     ['x', 'Remove friend', () => frRemove(f), 'bad']]);
 }
@@ -636,7 +636,7 @@ $('frCode').oninput = () => { const i = $('frCode'), v = i.value.toUpperCase().r
 $('frCode').onkeydown = e => { if (e.key == 'Enter') $('bFrAdd').click() };
 /* Esc: steps back like Back, but first leaves what you are typing (a name being changed, a search) */
 addEventListener('keydown', e => {
-  if (e.code != 'Escape' || $('fr').hidden || DLG.on) return;
+  if (e.code != 'Escape' || $('fr').hidden || DLG.on || !$('chP').hidden) return;   // (the chat over it steps back first)
   e.preventDefault(); e.stopImmediatePropagation();
   const t = e.target;
   if (PROF.edit && t && t.closest && t.closest('.pfne')) { PROF.edit = false; profDraw(); const b = $('frV3').querySelector('[data-k=name]'); b && b.focus({preventScroll: true}); return }

@@ -195,8 +195,8 @@ function profOpen(who, tab) {
   PROF.err = ''; PROF.edit = false; PROF.achAll = false;
   if (!inside) frOpen('prof'); else frView('prof');
   profAsk();
-  const f = $('frV3').querySelector('.pfa button:not(:disabled),.pfh button');
-  if (DEV != 'touch' && f) setTimeout(() => f.isConnected && f.focus({preventScroll: true}), 40);
+  /* (looked for when it is time: the server's answer may have drawn the page anew by then) */
+  if (DEV != 'touch') setTimeout(() => { const V = $('frV3'), a = document.activeElement; if (PROF.view != 'prof' || $('fr').hidden || DLG.on || V.querySelector('.pfi')?.contains(a)) return; const f = V.querySelector('.pfa button:not(:disabled)') || V.querySelector('.pfi button:not(:disabled)'); f && f.focus({preventScroll: true}) }, 40);
 }
 /* your own profile from what this device knows (before the server's answer, or offline) */
 function profMine() {
@@ -339,7 +339,7 @@ function profActs(p, rel) {
     const f = frById(p.id) || {}; let main = 0; const cls = () => main++ ? 'sm' : 'sm go';
     if (myGameCode() && f.id) { const sent = invOut(f, myGameCode()); if (sent) B('Cancel invite', 'sm', () => { frUninvite(f); profSync() }, 'x', 'uninv'); else B('Invite', cls(), () => { frInvite(f); profSync() }, 'mail', 'inv') }
     if (joinable(f)) B('Join', cls(), () => frJoin(f.code, f.name), 'door', 'join');
-    if (f.id && frCanMsg()) { const u = DM.unread[f.id] || 0, b = B('Message', cls(), () => chpShow('dm', f.id), 'chat', 'msg'); if (u) { b.append(el('i', 'badge', String(u))); b.setAttribute('aria-label', 'Message ' + nm + ', ' + u + ' unread') } }
+    if (f.id && frCanMsg()) { const u = DM.unread[f.id] || 0, b = B('Message', cls(), () => chpShow('dm', f.id), 'msg', 'msg'); if (u) { b.append(el('i', 'badge', String(u))); b.setAttribute('aria-label', 'Message ' + nm + ', ' + u + ' unread') } }
     B(f.mute ? 'Unmute' : 'Mute', 'sm', () => { Net.send('fr', {op: 'mute', id: p.id, v: f.mute ? 0 : 1}); toast(f.mute ? 'You will hear about ' + nm + ' again.' : 'No more notifications about ' + nm + '.') }, f.mute ? 'bell' : 'bell0', 'mute');
     B('Remove friend', 'txt', () => frRemove({id: p.id, name: p.name}), null, 'rm');
   } else if (rel == 'in') {
@@ -347,7 +347,7 @@ function profActs(p, rel) {
     B('Accept', 'sm go', () => frAnswer(r, true), 'check', 'ok');
     B('Decline', 'sm', () => { frAnswer(r, false); toast('Declined. ' + (cleanName(p.name) || 'They') + ' is not told.') }, null, 'no');
   } else if (rel == 'out') {
-    a.append(el('span', 'frtag', 'Asked'));
+    a.append(el('span', 'frtag', 'Request sent'));
     B('Cancel request', 'sm', () => { Net.send('fr', {op: 'cancel', id: p.id}); FR.rout = FR.rout.filter(x => x.id != p.id); if (p.fc) delete FR.pend[p.fc]; frChanged() }, null, 'cancel');
   } else if (rel == 'blk') {
     a.append(el('span', 'frtag bad', 'Blocked'));
@@ -383,8 +383,8 @@ function statTiles(st) {
   const g = el('div', 'pft'), n = st.n || 0;
   const mp = Object.entries(st.mp || {}).sort((a, b) => b[1] - a[1])[0], map = mp && MAP_TYPES[+mp[0]];
   const T = [[n, n == 1 ? 'Night played' : 'Nights played'], [st.s || 0, 'Survived', n ? round(100 * (st.s || 0) / n) + '% of nights' : ''],
-    [st.m || 0, 'As the monster'], [st.k || 0, st.k == 1 ? 'Kill as the monster' : 'Kills as the monster'],
-    [fmtTime(st.t), 'In the woods'], [fmtDist(st.w || 0), 'On foot'], [st.x || 0, st.x == 1 ? 'Hit landed' : 'Hits landed'], [map ? map[0] : '—', 'Favourite map']];
+    [st.m || 0, 'Nights as the monster'], [st.k || 0, st.k == 1 ? 'Kill as the monster' : 'Kills as the monster'],
+    [fmtTime(st.t), 'Time in the woods'], [fmtDist(st.w || 0), 'Walked'], [st.x || 0, st.x == 1 ? 'Hit landed' : 'Hits landed'], [map ? map[0] : '—', 'Favourite map']];
   for (const [v, k, s] of T) { const t = el('div', 'pftt' + (k == 'Favourite map' ? ' w' : '')); t.append(el('b', null, String(v)), el('span', null, k)); if (s) t.append(el('small', null, s)); g.append(t) }
   if (!n) g.classList.add('zero');
   return g;
@@ -446,7 +446,7 @@ function privBlock(p) {
   return out;
 }
 /* changing your name right here uses the shared flow (95a-name): it opens over the profile */
-function stageStop() { if (PROF.ro) { PROF.ro.disconnect(); PROF.ro = null } PROF.stage = null; PROF.stageKey = '' }
+function stageStop() { if (PROF.ro) { PROF.ro.disconnect(); PROF.ro = null } PROF.stage = null; PROF.stageKey = null/* (never '': that is somebody without a look, and the last person would stay standing there) */ }
 
 /* ---------- profiles from elsewhere: the lobby's people and the results ---------- */
 /* a person's name as a button that opens their profile (only for people with a friend code: everyone online) */

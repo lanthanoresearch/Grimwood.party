@@ -74,6 +74,8 @@ try {
     /* message: over this page, and back to it */
     await E(`$('frL').querySelector('[data-k^=c]').click();0`); await sleep(250); ok(await E(`!$('chP').hidden&&CHP.thread=='${id('Marabelle Quin')}'&&!$('fr').hidden&&$('chPT').hidden&&$('chPW').querySelector('b').textContent=='Marabelle Quin'`), 'Message: the conversation, with who it is in its header'); await P.shot(sz + '-chat');
     await E(`$('chPK').click();0`); ok(await E(`$('chP').hidden&&!$('fr').hidden`), 'Back: Friends again');
+    /* Esc: the chat steps back first, the page under it stays (and the focus is on the row's button again) */
+    await E(`$('frL').querySelector('[data-k^=c]').click();0`); await sleep(120); await P.p.keyboard.press('Escape'); await sleep(80); ok(await E(`$('chP').hidden&&!$('fr').hidden&&PROF.view=='friends'`), 'Esc in the chat: Friends again, not closed with it');
     if (sz != 'up') {
       await E(`$('frL').querySelector('[data-k^=c]').click();0`); await sleep(400); await E(`$('chP').querySelector('input.chin').value='Hello';0`); await P.p.mouse.click(20, h - 20); await sleep(100); ok(await E(`!$('chP').hidden&&$('chP').querySelector('input.chin').value=='Hello'&&!$('fr').hidden`), 'a tap beside the chat keeps words that are not sent');
       await E(`$('chP').querySelector('input.chin').value='';0`); await sleep(500); await P.p.mouse.click(20, h - 20); await sleep(100); ok(await E(`$('chP').hidden&&!$('fr').hidden&&!DLG.on&&PROF.view=='friends'`), 'with none it puts the chat away, and presses nothing under it');
@@ -95,6 +97,11 @@ try {
     /* ---- yours ---- */
     await E(`$('frTM').click();0`); await until(`PROF.p&&!PROF.p.local`, 'your profile'); await lit(P, 'me', 'Your profile'); await P.shot(sz + '-me');
     await E(`$('bFrX').click();0`); ok(await E(`$('fr').hidden`), 'Back from a tab closes the page');
+    /* ---- a person with no look yet: nobody else stands there in their place ---- */
+    await E(`frOpen('find');0`); await sleep(150); await E(`$('frTM').click();0`); await sleep(150); await E(`$('frTD').click();[...$('frDL').querySelectorAll('.drb')].find(b=>/Walker/.test(b.textContent)).click();0`); await until(`PROF.p&&!PROF.p.stub&&/Walker/.test(PROF.p.name)`, 'a Walker');
+    ok(!/Ada/.test(await E(`$('frV3').querySelector('.stage').getAttribute('aria-label')||''`)), 'somebody without a look: the last person shown is gone from the picture');
+    if (!touch) { await sleep(120); ok(await E(`document.activeElement.closest('#frV3 .pfa')!=null`), 'keys start on what you can do with them: ' + await E(`document.activeElement.textContent.slice(0,20)`)) }
+    await E(`frClose(true);0`);
     /* ---- the news ---- */
     const NEWS = `ncCard({id:'t1',k:'inv',title:'Mara invited you to her game',text:'Survive the night · 2 of 7',acts:[['Join','big'],['Not now','txt']],ttl:60});ncCard({id:'t2',k:'on',title:'Bram is online',ttl:60});$('achT').hidden=false;$('achT').textContent='';$('achT').append(el('i','achm'),el('div','achtt','Achievement unlocked'));toast('Copied ABC-DEF',60);notePlace()`;
     for (const [n, open] of [['home', `toMenu()`], ['friends', `$('fr').hidden=false;frView('find')`], ['play', `$('fr').hidden=true;openPlay()`], ['settings', `toMenu();openSet('game')`], ['news', `closeSet();newsOpen()`], ['lobby', `newsClose();createGame(false);LB.stage=2;lobbyUI()`]]) {

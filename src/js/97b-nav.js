@@ -57,6 +57,8 @@ const navGap = (v, a, b) => v < a ? a - v : v > b ? v - b : 0;
 function navFind(cur, list, x, y) {
   /* pictures that turn with left and right (More games), with their game's button beside them on a phone sideways: down goes to it */
   if (y > 0 && cur._arrow) { const g = cur.closest('.lzg'), a = g && g.querySelector('.lzgo'); if (a && list.includes(a)) return a }
+  /* a person you can turn with left and right (a profile): up is the tabs, down is what is said beside them */
+  if (y > 0 && cur.matches('.pfst .stage')) { const a = list.find(q => q.closest('.pfa,.pfi')); if (a) return a }
   /* a person's volume in the chat window turns with left and right, so down goes to the buttons beside it (mute first), and on from there */
   if (y > 0 && cur.type == 'range') { const g = cur.closest('.chpr'), a = g && [...g.querySelectorAll('button')].find(q => list.includes(q)); if (a) return a }
   const C = navBox(cur, cur), ax = y ? NV.ax ?? C.x : C.x, Q = [], Z = [];   // Z: scrolled out of sight, only when there is nothing else

@@ -9,6 +9,7 @@
    - Settings > Voice and chat: everything, organised: text chat, voice, masking, a voice test. (The age answer is under Account, 96a-age.) */
 Object.assign(IC, {
   chat: '<path d="M7.2 3.5 4.6 4.2c-1 .3-1.6 1.2-1.5 2.2.4 6.6 7.9 14.1 14.5 14.5 1 .1 1.9-.5 2.2-1.5l.7-2.6c.2-.7-.2-1.4-.9-1.7l-2.7-1.1c-.5-.2-1.1-.1-1.5.3l-1.2 1.2a12 12 0 0 1-4.6-4.6l1.2-1.2c.4-.4.5-1 .3-1.5L9.8 4.4c-.3-.7-1-1-1.7-.7z"/>',
+  msg: '<path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5V7a1.5 1.5 0 0 1 1.5-1.5z"/>',   // (words you write to people; the handset above is the phone of a night)
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   micx: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7M4 4l16 16"/>',
   spk: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
@@ -17,7 +18,7 @@ Object.assign(IC, {
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   send: '<path d="M4 12 20 4l-5 16-3.5-6.5z"/><path d="m11.5 13.5 8.5-9.5"/>',
   hush: '<path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5V7a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M3 3l18 18"/>'});
-NC_ICON.msg = 'chat';
+NC_ICON.msg = 'msg';
 const CHP = {tab: 'game', thread: null, draft: {}, err: '', ferr: ''};
 const chpOpen = (tab, id, open) => {
   if (open) { chpShow(tab, id); return true }
@@ -77,7 +78,7 @@ function chpShow(tab, id) {
 }
 function chpClose() { const p = $('chP'); if (p.hidden) return; p.hidden = true; CHP.draft = {}; CHP.err = ''; p.querySelectorAll('input.chin').forEach(i => i.value = '')/* closed is finished: it opens empty */; chatButtons(); const b = $('chB'); if (DEV != 'touch') { if (!$('fr').hidden) { const id = CHP.last, x = id && $('fr').querySelector('[data-k="c' + id + '"],[data-k="m' + id + '"],[data-k=msg]'); x && x.focus({preventScroll: true}) } else if (!$('chDock').hidden) b.focus({preventScroll: true}) } }
 /* one step back: from a conversation to the list of them, unless it was opened from the Friends page: then back there */
-function chpBack() { if (CHP.tab == 'friends' && CHP.thread && !CHP.solo) { CHP.thread = null; chpDraw(true) } else chpClose() }
+function chpBack() { if (CHP.tab == 'friends' && CHP.thread && !CHP.solo) { const id = CHP.thread; CHP.thread = null; chpDraw(true); const r = DEV != 'touch' && $('chPB').querySelector('[data-k="f' + id + '"]'); r && r.focus({preventScroll: true}) } else chpClose() }
 addEventListener('keydown', e => { if (e.code == 'Escape' && !$('chP').hidden && !DLG.on) { e.preventDefault(); e.stopImmediatePropagation(); chpBack() } }, true);
 
 /* ---------- drawing the panel ---------- */
@@ -85,11 +86,11 @@ function chpTabs() {
   const T = $('chPT'); T.textContent = '';
   const n = {game: CHAT.unread, friends: dmUnreadN(), voice: 0};
   /* out of a game there is only Friends (and the game tab while its last lines are still there) */
-  const tabs = chatGame() || CHAT.L.length ? [['game', 'This game', 'chat'], ['friends', 'Friends', 'friends'], ['voice', 'Voice', 'mic']] : [['friends', 'Friends', 'friends']];
+  const tabs = chatGame() || CHAT.L.length ? [['game', 'This game', 'msg'], ['friends', 'Friends', 'friends'], ['voice', 'Voice', 'mic']] : [['friends', 'Friends', 'friends']];
   if (!tabs.some(t => t[0] == CHP.tab)) { CHP.tab = 'friends' }
   /* one header: a conversation has Back and who it is with; else the tabs, or with nothing to pick between, the title */
   const th = CHP.tab == 'friends' && CHP.thread, W = $('chPW'); W.textContent = '';
-  $('chPK').hidden = !th; T.hidden = !!th || tabs.length == 1; W.hidden = !T.hidden;
+  $('chPK').hidden = !th; $('chPX').hidden = !!th && !!CHP.solo;/* (opened from Friends: Back goes there, and an X would do the same) */ T.hidden = !!th || tabs.length == 1; W.hidden = !T.hidden;
   if (th) chpWho(W, CHP.thread); else if (tabs.length == 1) W.append(el('h2', null, 'Messages'));
   if (T.hidden) return;
   for (const [v, t, ic] of tabs) {
@@ -248,7 +249,7 @@ function chpPersonRow(id) {
   const n = el('div', 'chprn'); n.append(frName(el('b', null, w.name), w.fc), el('span', null, [st, pplGet(id, 'mc') ? 'chat muted' : ''].filter(Boolean).join(' · ')));
   const mv = !!pplGet(id, 'mv'), mc = !!pplGet(id, 'mc');
   const vb = frBtn('', 'ic1' + (mv ? ' on' : ''), () => { pplSet(id, 'mv', mv ? 0 : 1); pplSet(id, 'n', w.name); vSendAll(); chpDraw() }, mv ? 'spkx' : 'spk', (mv ? 'Unmute ' : 'Mute ') + w.name + '\'s voice');
-  const cb = frBtn('', 'ic1' + (mc ? ' on' : ''), () => { pplSet(id, 'mc', mc ? 0 : 1); pplSet(id, 'n', w.name); chpDraw() }, mc ? 'hush' : 'chat', (mc ? 'Show ' : 'Hide ') + w.name + '\'s chat');
+  const cb = frBtn('', 'ic1' + (mc ? ' on' : ''), () => { pplSet(id, 'mc', mc ? 0 : 1); pplSet(id, 'n', w.name); chpDraw() }, mc ? 'hush' : 'msg', (mc ? 'Show ' : 'Hide ') + w.name + '\'s chat');
   const mo = frBtn('', 'ic1', () => chpPerson(id), 'more', 'More for ' + w.name);
   vb.dataset.k = 'v' + id; cb.dataset.k = 'c' + id; mo.dataset.k = 'm' + id;
   const vl = volBar(w.name + ' volume', 2, pplGet(id, 'vol') ?? 1, v => { pplSet(id, 'vol', v); pplSet(id, 'n', w.name) }), sl = vl.querySelector('input'); vl.classList.add('chvol'); sl.disabled = mv || !VC.live; sl.dataset.k = 's' + id;
@@ -261,7 +262,7 @@ function chpPerson(id) {
   const f = w.fc && rel == 'friend' && !ageMinor() && frByFc(w.fc);
   dlgActs(w.name, '', [
     w.fc && Net.kind == 'online' && ['user', 'Open profile', () => profOpen({fc: w.fc, name: w.name, ap: (LB.players.find(p => p.id == id) || {}).ap})],
-    f && ['chat', 'Message', () => chpShow('dm', f.id)],
+    f && ['msg', 'Message', () => chpShow('dm', f.id)],
     ['flag', 'Report', () => chpReport(id), 'bad'],
     ['block', 'Block', () => chpBlock(id), 'bad']]);
 }
