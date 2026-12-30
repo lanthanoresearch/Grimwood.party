@@ -175,8 +175,8 @@ function chpFriends(B) {
   for (const f of fr) {
     const last = dmLast(f.id), u = DM.unread[f.id] || 0;
     const r = el('button', 'chfr' + (u ? ' unread' : '')); r.dataset.k = 'f' + f.id;
-    const av = portEl(f.ap, {w: 40, h: 40, frame: 'bust'}, 'av'); av.append(el('i', 'dot ' + (f.st || 'off')));
-    const t = el('div', 'chfrt'); t.append(el('b', null, cleanName(f.name) || 'No name'), el('span', null, last ? (last.me ? 'You: ' : '') + (last.me ? last.x : cleanText(last.x, 60)) : f.st == 'off' ? rowTxt(f) : presTxt(f)));
+    const av = portEl(f.ap, {w: 40, h: 40, frame: 'bust'}, 'av'); if (on) av.append(el('i', 'dot ' + (f.st || 'off')));   // (cut off from the server: nobody knows who is on)
+    const t = el('div', 'chfrt'); t.append(el('b', null, cleanName(f.name) || 'No name'), el('span', null, last ? (last.me ? 'You: ' : '') + (last.me ? last.x : cleanText(last.x, 60)) : !on ? '' : f.st == 'off' ? rowTxt(f) : presTxt(f)));
     r.append(av, t); if (u) r.append(el('i', 'badge', String(u))); else if (last) r.append(el('time', null, chTime(last.at)));
     r.onclick = () => { CHP.thread = f.id; dmRead(f.id); chpDraw(true) };
     L.append(r);

@@ -196,7 +196,7 @@ function profOpen(who, tab) {
   if (!inside) frOpen('prof'); else frView('prof');
   profAsk();
   /* (looked for when it is time: the server's answer may have drawn the page anew by then) */
-  if (DEV != 'touch') setTimeout(() => { const V = $('frV3'), a = document.activeElement; if (PROF.view != 'prof' || $('fr').hidden || DLG.on || V.querySelector('.pfi')?.contains(a)) return; const f = V.querySelector('.pfa button:not(:disabled)') || V.querySelector('.pfi button:not(:disabled)'); f && f.focus({preventScroll: true}) }, 40);
+  if (DEV != 'touch') setTimeout(() => { const V = $('frV3'), a = document.activeElement; if (PROF.view != 'prof' || $('fr').hidden || DLG.on || V.querySelector('.pfa')?.contains(a)) return; const f = V.querySelector('.pfa button:not(:disabled)') || V.querySelector('.pfi button:not(:disabled)'); f && f.focus({preventScroll: true}) }, 40);
 }
 /* your own profile from what this device knows (before the server's answer, or offline) */
 function profMine() {
@@ -394,7 +394,7 @@ function achBlock(ach, mine) {
   const all = typeof achTotal == 'function' ? achTotal() : 0;
   const h = sec('Achievements', L.length ? (all ? L.length + ' of ' + all : L.length) : null);
   /* yours: the whole page of them, one press away */
-  if (mine && typeof achOpen == 'function') { const m = frBtn('Achievements page', 'sm ico pfmore', () => achOpen(), 'medal'); m.dataset.k = 'achpage'; h.append(m); h.classList.add('wb') }
+  if (mine && typeof achOpen == 'function') { const m = frBtn('See all', 'sm ico pfmore', () => achOpen(), 'medal', 'Open the achievements page'); m.dataset.k = 'achpage'; h.append(m); h.classList.add('wb') }
   if (!L.length) return [h, el('p', 'frempty', mine ? 'None yet. They come from playing: surviving, the monster, exploring, and many stranger things.' : 'None yet.')];
   const g = el('div', 'pfach'), lim = PROF.achAll ? L.length : 6;
   for (const [id, at] of L.slice(0, lim)) {
