@@ -32,8 +32,8 @@ const CASES = [
   ['the HUD', `__o=aimDot;aimDot=()=>{throw Error('BOOM-hud')}`, `aimDot=__o`],
 ];
 E(`window.__o=null;window.__vic=hunters().find(h=>h.ai).id;0`);
-/* audioTick returns at once without an AudioContext: give it one that does nothing, so the sound runs */
-E(`AU.ctx=AU.ctx||new Proxy({},{get:(t,k)=>k=='currentTime'?T0:k=='state'?'running':(()=>{const f=function(){return f};return new Proxy(f,{get:()=>f})})()});0`);
+/* audioTick returns at once while the AudioContext does not run (here it is a stub that does nothing): say it does */
+E(`AU.offline=1;0`);
 const N = 20;
 for (const [name, put, back] of CASES) {
   const tag = put.match(/BOOM-\w+/)[0];
