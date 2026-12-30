@@ -165,7 +165,7 @@ async function part2() {
   await A.E(`$('bGo').click()`);
   for (const P of [A, B, C]) await P.until(`G.phase=='play'`, 'night 1');
   await endNight(A, [A, B, C]);
-  await B.until(`[...$('tbl').querySelectorAll('.rwf')].some(w=>/Cleo/.test(w.textContent)&&w.querySelector('.rwp')&&!w.querySelector('.fmk'))`, 'the results open the profile of the people you played with');
+  await B.until(`[...$('tbl').querySelectorAll('.rwf')].some(w=>w.textContent.includes(${JSON.stringify(await C.E('ME.name'))})&&w.querySelector('.rwp')&&!w.querySelector('.fmk'))`, 'the results open the profile of the people you played with');
   ok(await B.E(`$('tbl').clientHeight>=$('tbl').scrollHeight-2||$('tbl').clientHeight>150`), 'the results list keeps its height on a phone held sideways: ' + await B.E(`$('tbl').clientHeight+' of '+$('tbl').scrollHeight`));
   await shot(B, '08-results-played-with-phone');
   ok(await B.E(`$('bAgain').textContent=='Back to the lobby'&&!$('bAgain').hidden`) && await A.E(`$('bAgain').textContent=='Play again'&&!$('bLobby').hidden`), 'the host has Play again and Change settings; the others Back to the lobby');
