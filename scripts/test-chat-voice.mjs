@@ -246,7 +246,7 @@ await B.E(`phOpen('type');$('phI').value='coming';0`); await sleep(200);
 ok(await B.E(`PH.st=='type'&&document.activeElement==$('phI')`), 'Enter takes the phone out, ready to type'); await B.E(`phClose()`);
 
 /* ---------- tap to start, tap to stop (owner msg 130); the button says it, no "You" on the screen ---------- */
-await A.E(`vModeSet('tap');0`); await sleep(200);
+await A.E(`if(G.phase=='cut')G.phase='play';vModeSet('tap');0`); await sleep(200);   // (out of the opening scene, as B above: the button is for the night itself)
 ok(await A.E(`!VC.talk&&!VC.ptt`), 'tap: silent until the first tap');
 await A.E(`vPttDown().then(()=>vPttUp());0`); await A.until(`VC.talk`, 'tap: one tap and let go, and you talk', 8000); await sleep(400);
 ok(await A.E(`VC.talk&&/Talking/.test($('vBt').textContent)&&$('vB').classList.contains('on')&&!$('vB').hidden`), 'tap: still talking after letting go, and the button says so (' + await A.E(`[VC.talk,$('vBt').textContent,$('vB').className,$('vB').hidden].join(' / ')`) + ')');
