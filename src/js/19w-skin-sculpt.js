@@ -138,7 +138,7 @@ function skinHeadParts() {
   M(H(.100, -.035, .120), H(.108, -.025, .03), .034, .030, hb, 0, .02, {sub: 1}); M(H(.125, .080, .03), H(.128, .070, -.02), .032, .026, hb, 0, .03, {sub: 1});
   /* eyes far back in holes much too big for them */
   M(H(.078, .050, .185), H(.062, .050, .125), .037, .030, hb, MON_GUM, .012, {sub: 1, tg: 3});
-  M(H(.060, .049, .118), H(.060, .049, .118), .0175, .0175, hb, MON_EYE, .001);
+  M(H(.058, .049, .124), H(.058, .049, .124), .0130, .0130, hb, MON_EYE, .001);
   M(H(.054, -.036, .14), H(.034, -.050, .380), .016, .013, hb, MON_GUM, .01); P(H(0, -.028, .12), H(0, -.044, .36), .040, .026, hb, MON_GUM, .01);
   /* teeth: long, yellow, some gone, a few grown the wrong way */
   const row = (side, upper) => {
