@@ -58,16 +58,8 @@ function wildNoise() {
     noiseMade([q.o.x, terrainH(q.o.x, q.o.z), q.o.z], wet ? max(L[0], 30) : L[run.length ? 0 : 1], wet ? 'splash' : 'steps', {g: g.i});
   }
 }
-/* their hearts: small ones fainter and faster, and faster still when they run or have just seen something */
-const WILD_HEART = {deer: [66, 190, .55], fox: [100, 240, .34], rabbit: [190, 310, .18], coon: [110, 230, .30]};
-function wilLifeOf() {
-  if (!this.ok || this.gone) return null;
-  const o = this.o, H = WILD_HEART[this.c.k], g = WIL.g[this.i], w = o.act == 'flee' ? 1 : o.act == 'back' || g && g.D && G.t > g.tf && G.t < g.tf + g.D ? .55 : o.v > .3 ? .15 : 0;
-  const dt = clamp(G.t - (this.ht ?? -9), 0, 9); this.ht = G.t; this.hb = this.hb == null ? w : damp(this.hb, w, w > this.hb ? 2 : .06, dt);
-  return {p: [o.x, terrainH(o.x, o.z) + .75 * WILD_SP[this.c.k].nk[0][1] / .8 * this.c.sc, o.z], bpm: lerp(H[0], H[1], this.hb), k: H[2] * (.55 + .45 * this.hb) * (this.c.sex == 'fawn' ? .6 : 1)};
-}
-const WILD_OWL = {owl: 1, life: () => { const O = WLF.owl; return O && G.t > O.t + O.T ? {p: add(O.b, [0, .24, 0]), bpm: 210, k: .1} : null }};
-LIFE_SRC.push(() => { const L = []; for (const g of WIL.g) if (g && g.awake) for (const q of g.an) if (q.ok && !q.gone) L.push(q); if (WLF.owl) L.push(WILD_OWL); return L });
+/* where an animal's chest is: what a look at it looks for */
+const wilChest = q => [q.o.x, terrainH(q.o.x, q.o.z) + .75 * WILD_SP[q.c.k].nk[0][1] / .8 * q.c.sc, q.o.z];
 
 /* --- the AI --- */
 /* what a creature makes of the animals. known: a group -> until when it does not fall for it; dice: when it next wonders about
@@ -90,11 +82,12 @@ function noiseHeard(e, n) {
   if (r01() < [.85, .7, .55, .4][hardOf()] + (scared ? .2 : 0)) W.go = {g: k, p: noiseAbout(n), t0: T, until: T + 24, fr: scared ? 1 : 0};
 }
 const noiseAbout = n => { const er = n.d * .12; return [n.p[0] + (r01() - .5) * er, n.p[1], n.p[2] + (r01() - .5) * er] };
-/* a real look at an animal: near enough for what light there is (its heat sight sees further), before its eyes, nothing between */
+/* a real look at an animal: near enough for what light there is (its heat sight sees further; the Pale One's sees only one that moves), before
+   its eyes, nothing between */
 function wildSeen(m, q) {
-  const o = q.o, d = hypot(o.x - m.pos[0], o.z - m.pos[2]), R = (m.pow > 0 ? isPale(m) ? 12 : 30 : 13 + 22 * senseMoon(m.pos)) * (q.c.k == 'deer' ? 1 : .55) * (o.act == 'flee' ? 1.7 : 1); if (d > R) return 0;
+  const o = q.o, d = hypot(o.x - m.pos[0], o.z - m.pos[2]), R = (m.pow > 0 ? isPale(m) ? o.v > 3 ? 14 : o.v > .15 ? 8 : 0 : 30 : 13 + 22 * senseMoon(m.pos)) * (q.c.k == 'deer' ? 1 : .55) * (o.act == 'flee' ? 1.7 : 1); if (d > R) return 0;
   const f = dirOf(m.look), fc = ((o.x - m.pos[0]) * f[0] + (o.z - m.pos[2]) * f[2]) / max(.1, d); if (fc < .3 && d > 4) return 0;
-  const l = lifeOf(q); return l && los(add(m.pos, [0, m.crouch ? 2 : 2.6, 0]), l.p) ? 1 : 0;
+  return los(add(m.pos, [0, m.crouch ? 2 : 2.6, 0]), wilChest(q)) ? 1 : 0;
 }
 /* it knows what they are now. Each time it was fooled by the same ones it falls for them later */
 function wildKnow(W, g) { W.known.set(g, G.t + 150 * (1 + W.n * .5)); W.n++; if (W.go && W.go.g === g) W.go = null }
@@ -107,10 +100,10 @@ function wildCurio(m, A, I, K, face) {
     for (const g of WIL.g) {
       if (!g || !g.awake || W.known.get(g.i) > T) continue;
       const q = g.an.find(q => q.ok && !q.gone && wildSeen(m, q));
-      if (q) { const go = W.go; wildKnow(W, g.i); W.see = T + .9; W.sp = lifeOf(q).p; if (go && go.g === g.i && go.fr) wildHint(K, go.p); break }
+      if (q) { const go = W.go; wildKnow(W, g.i); W.see = T + .9; W.sp = wilChest(q); if (go && go.g === g.i && go.fr) wildHint(K, go.p); break }
       /* a warm shape between the trees, too far off to say what it is */
       if (m.pow > 0 && !isPale(m) && !W.go && WILS[g.i].k == 'deer' && !(W.dice.get(g.i) > T)) {
-        const p = g.an.find(q => { if (!q.ok || q.gone) return false; const l = lifeOf(q), v = sub(l.p, m.pos), d = hypot(v[0], v[2]); return d < 60 && dot(norm([v[0], 0, v[2]]), dirOf(m.look)) > .7 && los(add(m.pos, [0, 2.6, 0]), l.p) });
+        const p = g.an.find(q => { if (!q.ok || q.gone) return false; const l = wilChest(q), v = sub(l, m.pos), d = hypot(v[0], v[2]); return d < 60 && dot(norm([v[0], 0, v[2]]), dirOf(m.look)) > .7 && los(add(m.pos, [0, 2.6, 0]), l) });
         if (p) { W.dice.set(g.i, T + 25); if (r01() < [.7, .5, .35, .2][hardOf()]) W.go = {g: g.i, p: [p.o.x, terrainH(p.o.x, p.o.z), p.o.z], t0: T, until: T + 20, fr: 0} }
       }
     }

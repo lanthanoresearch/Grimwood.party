@@ -26,11 +26,11 @@ const RUN = `{mz:-1,fw:1,run:1,yaw:PI}`, X = `{mx:1,mz:0,fw:1,run:1,yaw:PI/2}`, 
 await hush(); await go(40); await g.tick(28);
 await g.E(`__at(0,1.5,4);0`); await go(40); await hush(); await snap('still');                                     // 1: dark wood, standing still
 await go(4); await click(); await go(12); await snap('still4-click'); await go(16); await snap('still4-wake');     // somebody still at 4 m, its own click over them: nothing there
-await away(); await g.E(`__at(0,-6,12);0`); await go(26, `{0:${X}}`); await snap('run10', 1);
-await away(); await g.E(`__at(0,-6,31);0`); await go(30, `{0:${X}}`); await snap('run30', 1);
-await away(); await g.E(`__at(0,1.6,8.5);0`); await go(40, `{0:${CREEP}}`); await snap('creep', 1);
+await away(); await g.E(`__at(0,-12,12);0`); await go(24, `{0:${X}}`); await snap('run10', 1);
+await away(); await g.E(`__at(0,-14,31);0`); await go(30, `{0:${X}}`); await snap('run30', 1);
+await away(); await g.E(`__at(0,-6,8.5);0`); await go(40, `{0:${CREEP}}`); await snap('creep', 1);
 await away(); await click(); await go(8); await snap('click-a', 1); await go(12); await snap('click-b', 1); await go(26); await snap('click-c', 1);
-await away(); await g.E(`__at(0,-3,9);__at(1,4,16);__at(2,-9,24);__at(3,7,33);emit('shot',{p:add(hunters()[2].pos,[0,1.4,0]),d:[0,0,-1],sg:1,id:hunters()[2].id});0`);
+await away(); await g.E(`__at(0,-7,9);__at(1,-10,16);__at(2,-13,26);__at(3,12,30);emit('shot',{p:add(hunters()[2].pos,[0,1.4,0]),d:[0,0,-1],sg:1,id:hunters()[2].id});0`);
 await go(9, `{0:${X},1:${X},3:${RUN}}`); await g.E(`emit('snd',{n:'scream',p:[...hunters()[1].pos],v:1,id:hunters()[1].id});0`); await go(9, `{0:${X},1:${X},3:${RUN}}`); await snap('many', 1);
 await away(); await g.E(`__at(3,-3,-14);emit('snd',{n:'scream',p:[...hunters()[3].pos],v:1,id:hunters()[3].id});0`); await go(8); await snap('behind', 1);
 /* a lit fire and a house */
