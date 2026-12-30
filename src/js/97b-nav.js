@@ -278,6 +278,7 @@ function navBack(how) {
   const T = navTop(), r = T && T.screen; if (!r) return;
   if (DLG.on && r.id == 'dlg') { dlgCancel(); return }
   const P = $('chP'); if (r == P) { if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose(); return }
+  if (LO_POP.open) { loPopClose(); return }   // the loadouts (93)
   if (CUST.more) { custMore(false); if (DEV != 'touch') $('bMore').focus({preventScroll: true}); return }
   if (r.id == 'how' && playing()) { if (how == 'pad') closeHow(0); else $('hwY').click(); return }
   if (r.id == 'pause') { togglePause(false); return }

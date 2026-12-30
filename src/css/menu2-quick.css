@@ -1,7 +1,7 @@
 /* ===== Quick build (93d-quick-build.js): the button at the top of Body, its small first-time note, and the pop-up =====
    The pop-up lies over the panel of sliders and nothing else (--qx --qy --qw --qh: where that panel is, --qd how wide the pop-up may be, set by qbPlace),
    so the person and their stats stay in the clear at every size. It keeps one size whatever screen of it is showing. */
-.qbb{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:10px 0 4px;border-radius:8px;border:1px solid rgba(232,105,43,.6);background:rgba(232,105,43,.12);font:400 var(--fs-l)/1 var(--serif);transition:background .15s,border-color .15s}
+.qbb{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:10px 0 4px;border-radius:12px;border:1px solid rgba(232,105,43,.6);background:rgba(232,105,43,.12);font:400 var(--fs-l)/1 var(--serif);transition:background .15s,border-color .15s}
 .qbb:hover{background:rgba(232,105,43,.24);border-color:var(--em)}.qbb:active{background:rgba(232,105,43,.32)}
 .qbb svg{width:22px;height:22px;fill:none;stroke:var(--em2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* the first time ever: lit up, and it says where to start (inside the button, so nothing moves and nothing is covered) */
@@ -13,7 +13,7 @@
 /* the panel under it steps back */
 .dlgw.qbw::before{content:"";position:absolute;left:var(--qx);top:var(--qy);width:var(--qw);height:var(--qh);background:rgba(3,4,4,.74);pointer-events:auto}
 .dlg.quick{--g:12px;--qm:440px;position:absolute;left:calc(var(--qx) + var(--sl) + var(--g));width:calc(var(--qd) - var(--sl) - 2*var(--g));height:min(var(--qm),calc(var(--qh) - var(--st) - var(--sb) - 2*var(--g)));top:calc(var(--qy) + var(--st) + (var(--qh) - var(--st) - var(--sb) - min(var(--qm),calc(var(--qh) - var(--st) - var(--sb) - 2*var(--g))))/2);
- pointer-events:auto;overflow:hidden;padding:10px 14px 14px;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:var(--hit) minmax(0,1fr) auto;gap:10px 6px;border-color:rgba(236,229,214,.24)}
+ pointer-events:auto;overflow:hidden;padding:10px 14px 14px;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:var(--hit) minmax(0,1fr) auto;gap:10px 6px}
 .dlg.quick>#dlgT{grid-area:1/2;align-self:center;text-align:center;font-size:var(--fs-xl);white-space:nowrap;outline:0}
 .dlg.quick>#dlgB,.dlg.quick .qb{display:contents}.dlg.quick>#dlgR{display:none}
 /* Cancel on the right, Back on the left as wide, so the title is in the middle of the two */
@@ -24,10 +24,10 @@
 .qbf{grid-area:3/1/4/4;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:var(--hit)}
 .qbf .big{min-height:var(--hit);padding:0 26px;font-size:var(--fs-l)}.qb[data-way=home] .qbf .big,.qb[data-way=random] .qbf .big{flex:1}
 /* a choice: a figure on a bit of lit ground, and its name */
-.qbc{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:7px;min-height:0;padding:10px 6px;border-radius:8px;border:1px solid var(--line);background:radial-gradient(ellipse 85% 60% at 50% 74%,rgba(232,150,80,.15),transparent 72%),rgba(255,248,235,.03);overflow:hidden;transition:border-color .15s,background-color .15s}
+.qbc{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:7px;min-height:0;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:radial-gradient(ellipse 85% 60% at 50% 74%,rgba(232,150,80,.15),transparent 72%),rgba(255,248,235,.03);overflow:hidden;transition:border-color .15s,background-color .15s}
 .qbc b{font:400 var(--fs-l)/1.1 var(--serif);text-align:center;white-space:nowrap}
 .qbc:hover{border-color:rgba(232,105,43,.8);background-color:rgba(232,105,43,.09)}.qbc:active{background-color:rgba(232,105,43,.18)}/* where keys and controller are is a white ring: ember means chosen */.qbc:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
-.qbc[aria-pressed=true]{border-color:var(--em);background-color:rgba(232,105,43,.15);box-shadow:inset 0 0 0 1px var(--em)}
+.qbc[aria-pressed=true]{border-color:var(--em);background-color:var(--pg-sel);box-shadow:inset 0 0 0 1px var(--pg-selb)}
 .qba{display:block;width:100%;height:100%;min-height:0}
 /* held back a little until it is pointed at or chosen */
 .qba image{filter:brightness(.9)}.qbc:hover .qba image,.qbc[aria-pressed=true] .qba image{filter:brightness(1.12)}.qba .bk{filter:brightness(.62)}.qba ellipse{fill:rgba(0,0,0,.5)}
@@ -63,8 +63,7 @@
 }
 /* a big screen: bigger pictures */
 @media(min-width:1600px) and (min-height:860px){.dlg.quick{--qm:600px}}
-/* an upright phone: a sheet over a sheet, down to the edge */
-@media(max-aspect-ratio:4/5){.dlg.quick{border-radius:14px}}
+/* a short upright phone */
 @media(max-aspect-ratio:4/5) and (max-height:700px){.qb[data-way=home] .qbm{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}.qbb{min-height:38px;margin:4px 0 0}.dlg.quick{grid-template-rows:38px minmax(0,1fr) auto;gap:4px 6px}.qbf{min-height:38px}.qbf .big,.qbf .sm{min-height:38px}
  .qbt{height:calc(5*20px);grid-auto-rows:18px}
  .qb[data-way=end] .qbt{height:calc(5*22px)}.qb[data-way=end] .qbt>span{font-size:var(--fs-s)}.qb[data-way=end] .qbm .sm{min-height:36px}}

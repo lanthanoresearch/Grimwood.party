@@ -16,7 +16,7 @@ if (await p.isVisible('#wY')) await E(`$('wY').click();0`);
 await E(`S.calm=1;menuScene();openCust('body');0`);
 const base = await J(`return {btn:document.querySelectorAll('#loBar button').length, btnId:$('loBtn').id, popHidden:$('loPopW').hidden, groups:[...document.querySelectorAll('#ctabs .ctglabel')].map(e=>e.textContent)}`);
 ok(base.btn == 1 && base.btnId == 'loBtn' && base.popHidden, 'one Loadout button sits in the bar and the popup starts closed', base);
-ok(base.groups.length == 2 && /^Person/.test(base.groups[0]) && /^Loadout — /.test(base.groups[1]), 'the Person and Loadout tab groups stay clear', base);
+ok(base.groups.length == 2 && /^Person/.test(base.groups[0]) && /^Loadout\w/.test(base.groups[1]), 'the Person and Loadout tab groups stay clear', base);
 await E(`$('loBtn').click();0`);
 const opened = await J(`return {shown:!$('loPopW').hidden, cur:document.querySelectorAll('#loPop .loPick[aria-pressed=true]').length, ics:document.querySelectorAll('#loPop .loCard .loIc').length, sizes:document.querySelectorAll('#loPop .loSizes button,#loPop [data-sz]').length, edits:document.querySelectorAll('#loPop .loEdit').length, add:!$('loNew').disabled, del:$('loDel-l1').disabled}`);
 ok(opened.shown && opened.cur == 1 && opened.ics == 6 && opened.sizes == 0 && opened.edits == 1 && opened.add && opened.del, 'the popup shows one loadout marked in use, six icons, an Edit button, no size controls, Add and no Remove on the only one', opened);

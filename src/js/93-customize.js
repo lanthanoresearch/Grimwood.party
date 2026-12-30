@@ -112,7 +112,7 @@ function ensureCabUI() {
   const wrap = el('div', 'lopopw'); wrap.id = 'loPopW'; wrap.hidden = true;
   const pop = el('div', 'lopop'); pop.id = 'loPop';
   pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-labelledby', 'loPopT');
-  wrap.append(pop); $('cust').append(wrap);
+  wrap.append(pop); document.body.append(wrap);   // (a screen of its own to keys and controllers: 97b navTop)
   wrap.addEventListener('pointerdown', e => { if (e.target == wrap) loPopClose() });
 }
 function updateSaveBtn() {
@@ -125,11 +125,12 @@ function loPopOpen() {
   const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'true');
   buildLoadouts();
   loPopBuild(); /* always open clean: no editor left over from before it was closed */
+  if (DEV != 'touch') setTimeout(() => { const c = document.querySelector('#loPop .loPick[aria-pressed=true]'); LO_POP.open && c && c.focus({preventScroll: true}) }, 20);
 }
 function loPopClose() {
   const w = $('loPopW'); if (w) w.hidden = true;
-  LO_POP.open = false; LO_POP.edit = '';
-  const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'false');
+  const was = LO_POP.open; LO_POP.open = false; LO_POP.edit = '';
+  const b = $('loBtn'); if (b) { b.setAttribute('aria-expanded', 'false'); if (was && DEV != 'touch' && !$('cust').hidden) b.focus({preventScroll: true}) }
 }
 function loNameChanged(l, card) {
   const nm = l.name || 'Loadout';
@@ -142,7 +143,6 @@ function loNameChanged(l, card) {
   if (l.id == ME.cur) {
     if ($('loBtnN')) $('loBtnN').textContent = nm;
     const b = $('loBtn'); if (b) b.setAttribute('aria-label', 'Loadout: ' + nm + '. Open the loadouts list.');
-    const gl = document.querySelector('#ctabs .ctglabel[data-grp=loadout]'); if (gl) gl.textContent = 'Loadout — ' + nm;
   }
 }
 let LO_BAR_KEY = '';
@@ -168,9 +168,7 @@ function loPopBuild() {
   pop.textContent = '';
   const head = el('header', 'lopHead');
   const h = el('h2', null, 'Loadouts'); h.id = 'loPopT'; head.append(h);
-  const tools = el('div', 'loTools');
-  const x = el('button', 'ic loX'); x.id = 'loClose'; x.type = 'button'; x.title = 'Close'; x.setAttribute('aria-label', 'Close loadouts');
-  x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = loPopClose; tools.append(x); head.append(tools); pop.append(head);
+  head.append(el('p', 'loNote', 'Changes are kept when you press Save.')); pop.append(head);
   const list = el('div', 'loList'); list.id = 'loList'; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'Your loadouts');
   for (const [i, l] of ME.loadouts.entries()) {
     const ic = loIconPick(l, i), isCur = l.id == ME.cur, editing = LO_POP.edit == l.id, nmTxt = l.name || 'Loadout';
@@ -229,7 +227,8 @@ function loPopBuild() {
   const foot = el('footer', 'loFoot');
   const add = el('button', 'sm loAdd', ME.loadouts.length >= 4 ? '4 loadouts (the most)' : '+ New loadout'); add.id = 'loNew'; add.type = 'button'; add.setAttribute('aria-label', 'New loadout');
   add.disabled = ME.loadouts.length >= 4; add.onclick = newLoadout;
-  foot.append(add, el('span', 'loNote', 'Changes wait for Save.')); pop.append(foot);
+  const x = el('button', 'big', 'Done'); x.id = 'loClose'; x.type = 'button'; x.onclick = loPopClose;
+  foot.append(add, x); pop.append(foot);
   if (inPop && fid) { const f = document.getElementById(fid); if (f) f.focus({preventScroll: true}) }
 }
 function buildLoadouts() {
@@ -474,8 +473,6 @@ function custUI() {
   const tb = $('ctabs'); const loBar = $('loBar') || LO_BAR_NODE; tb.textContent = '';
   const grp = CUST.grp = tabGrp(CUST.tab); (CUST.grpTab = CUST.grpTab || {})[grp] = CUST.tab;
   tb.dataset.grp = grp; $('cust').dataset.sec = grp;
-  const loName = (ME.loadouts.find(l => l.id == ME.cur) || {}).name || 'Loadout';
-  let total = 0;
   /* your person and your loadouts, two clear sections. A phone has room for two tabs, Person and Loadouts, and shows the kinds
      of the one that is on; a computer has both in one rail, split by a line (the CSS decides). The loadout switch is part of the
      Loadout section, above its kinds. */
@@ -485,22 +482,21 @@ function custUI() {
     b.onclick = () => custSec(g); sec.append(b);
   }
   tb.append(sec);
-  for (const [g, glabel] of [['person', 'Person — shared'], ['loadout', 'Loadout — ' + loName]]) {
+  for (const [g, gn, gt] of [['person', 'Person', 'for every loadout'], ['loadout', 'Loadout', 'clothes and gear']]) {
     let first = true;
     for (const [v, n] of CTABS) {
       if (!tabKeys(v).length || tabGrp(v) != g) continue;
       if (first) {
-        const lab = el('div', 'ctglabel', glabel); lab.dataset.grp = g; lab.setAttribute('aria-hidden', 'true'); tb.append(lab);
+        const lab = el('div', 'ctglabel'); lab.append(el('b', null, gn), gt); lab.dataset.grp = g; lab.setAttribute('aria-hidden', 'true'); tb.append(lab);
         if (g == 'loadout' && loBar) tb.append(loBar);
         first = false;
       }
       const b = el('button'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TAB_IC[v] + '</svg>'; b.append(el('span', null, n));
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', v == CUST.tab); b.dataset.v = v; b.dataset.grp = g;
       b.onclick = () => { if (CUST.tab != v) custGo(v) };
-      tb.append(b); total++;
+      tb.append(b);
     }
   }
-  tb.style.setProperty('--k', total);
   custHead();
   const d = $('cbody'); d.textContent = ''; d.dataset.tab = CUST.tab;
   if (CUST.tab == 'name') d.append(namePanel());

@@ -13,6 +13,9 @@ Owner messages 336 (this work), 49, 88, 112, 121, 142, 217, 219. Words of 336: "
 7. **Sizes**: words never under 11 px (12 on a phone), touch targets at least 40 px (36 in a dense row), text aligned to one left edge, spaces from 4-8-12-16-24.
 8. **Works with** touch, mouse, keyboard and controller, upright and sideways, with large text (Settings, Accessibility).
 9. No model of ours in the way: in Customize and the lobby the people get the room; panels are as small as they can be and still easy.
+   Customize (`src/css/ui-dock2-cust.css` places everything, nothing else does): the person has at least 46 percent of the width on a
+   computer and more than half of the screen on a phone, hat to feet, and nothing lies over them. On a phone the stats are a
+   button that opens them; it remembers. The camera frames whatever is left free (`menuFree`). Test: `scripts/test-cust-room.mjs`.
 
 ## Look at it
 

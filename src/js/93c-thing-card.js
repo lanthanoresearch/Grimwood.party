@@ -16,7 +16,7 @@ function thingShown(A, tab, last) {
   } else if (pickf == 'st') {
     const k = START_KIT[i]; T.n = k == 'none' ? 'Bare hands' : T.n; T.ic = KIT_IC[k]; T.m = k == 'none' ? null : CARRY_TO[k] || k;
   } else if (pickf == 'so') {
-    const k = BELT_KIT[i]; T.m = k; if (!k) T.n = 'Your belt and a sleeve';
+    const k = BELT_KIT[i]; T.m = k; if (!k) T.n = 'Nothing on your belt';
   } else if (pickf == 'bo') {
     T.m = BELT_OUT[i]; if (!i) T.n = 'Nothing to pull out';
   } else if (pickf == 'sg' || pickf == 'fg') {
@@ -37,7 +37,7 @@ function thingStats(T) {
   const out = [], put = (l, v, good) => { if (v != null && v !== '') out.push({l, v: String(v), good: good || 0}) };
   const m = T.m;
   /* clothes, shoes, gloves, masks: the real difference this piece makes on an average person */
-  if (!m && TSTAT_F[T.f] && T.i) {
+  if (!m && TSTAT_F[T.f] && (T.i || T.f == 'sh')) {
     /* (shoes are compared with bare feet, the quietest: so every shoe says how much louder it is) */
     const bi = T.f == 'sh' ? (T.i == 3 ? 0 : 3) : 0;
     const base = cleanAp({...AP0, [T.f]: bi}), cur = cleanAp({...AP0, [T.f]: T.i});
@@ -96,7 +96,7 @@ function thingUI() {
   if (THG.stats != sk) {
     THG.stats = sk; const sb = $('thS'); sb.textContent = '';
     for (const q of S) { const sp = el('span', q.good > 0 ? 'g' : q.good < 0 ? 'b' : ''); sp.append(el('b', null, q.l), q.v); sb.append(sp) }
-    sb.hidden = !S.length;
+    if (!S.length) sb.append(el('span', 'tnone', 'Changes none of your stats'));
   }
   /* a carried thing by itself; clothes as they are on you, close up, with nothing over them, fading out at the edges.
      Gloves look the same on everybody and are lost beside a pair of trousers: they have the picture of their own button */
@@ -108,7 +108,7 @@ function thingUI() {
     if (!c && make) thingSoon(pk, () => cl ? clothPic(cl, ap) : thingDraw(T.m));
   }
 }
-/* the full card of the thing you picked, in a pop-up: on an upright phone the card in the corner is only its picture
+/* the full card of the thing you picked, in a pop-up: on a phone the card is a small button with its picture and name
    (so the person has the room), and a tap opens this (93c-thing-card; owner: docking and pop-ups) */
 function thingPopName(n) { const h = $('dlgT'); if (h && DLG.on && DLG.on.o.cls == 'thingpop') h.textContent = n }
 function thingPop() {
@@ -123,7 +123,7 @@ function thingPop() {
   }
   const sb = $('thS'), w = el('div', 'tstats');
   for (const q of sb.children) w.append(q.cloneNode(true));
-  if (w.childElementCount) body.append(w); else body.append(el('p', 'tnone', 'Nothing to show for this one.'));
+  body.append(w);
   THG.open = T.n;
   dlgOpen({ title: T.n, body, buttons: [['Close', 'txt']], cls: 'thingpop', focus: 0,
     closed: () => { THG.open = '' } });
