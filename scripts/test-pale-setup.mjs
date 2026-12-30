@@ -47,7 +47,7 @@ for (const k of ['b', 'p']) {
   await E(`TOUCH=true;document.documentElement.classList.add('tch');buildTouch();0`);
   const r = await J(`(()=>{openHow(0);const t=$('hwT').textContent+' | '+$('hwK').textContent;closeHow();return {me:isPale(G.me),b:TB.sight&&TB.sight.getAttribute('aria-label'),ic:TB.sight&&TB.sight.innerHTML.length,t,w:mwText(mwNight())}})()`);
   ok(r.me == (k == 'p') && r.b == (k == 'p' ? 'Sound vision' : 'Heat vision') && r.ic > 60, `as ${k == 'p' ? 'the Pale One' : 'the Beast'}: its sight button is its own`, r.b);
-  ok(k == 'p' ? /You are the Pale One/.test(r.t) && /See sound/.test(r.t) && r.w == 'You are the Pale One' : /You are the monster/.test(r.t) && !/See sound/.test(r.t) && r.w == 'You are the monster', '  the first card and the sunset say what you are: ' + r.w, r.t.slice(0, 200));
+  ok(k == 'p' ? /You are the Pale One/.test(r.t) && /Sound sight/.test(r.t) && r.w == 'You are the Pale One' : /You are the monster/.test(r.t) && !/Sound sight/.test(r.t) && r.w == 'You are the monster', '  the first card and the sunset say what you are: ' + r.w, r.t.slice(0, 200));
   await E(`toMenu();hostGame(1);0`);
 }
 ok(!errs.length, 'no page errors', errs.slice(0, 5));
