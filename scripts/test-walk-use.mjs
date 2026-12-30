@@ -26,7 +26,7 @@ const WALKER = dev => window.__E(`(async()=>{
   /* pressing is seen and held back (window.__held: the listener is there before the game's own) */
   __held.on=true; __held.at=null;
   const steps=e=>e.closest('.step')?.querySelector('.sa')?.getClientRects().length;
-  const next=(cur,L)=>{ const was=new Map([[cur,'']]),Q=[cur]; while(Q.length){const e=Q.shift();for(const d in D){const[x,y]=D[d];if(x&&(e.type=='range'||e._arrow||steps(e)))continue;let t=navFind(e,L,x,y);if(!t)continue;t=navInto(t,e,y);if(was.has(t))continue;const f=was.get(e)||d;was.set(t,f);if(left.has(t)&&!fail.has(t))return[f,t];Q.push(t)}}return null };
+  const next=(cur,L)=>{ NV.ax=NV.axEl=null; const was=new Map([[cur,'']]),Q=[cur]; while(Q.length){const e=Q.shift();for(const d in D){const[x,y]=D[d];if(x&&(e.type=='range'||e._arrow||steps(e)))continue;let t=navFind(e,L,x,y);if(!t)continue;t=navInto(t,e,y);if(was.has(t))continue;const f=was.get(e)||d;was.set(t,f);if(left.has(t)&&!fail.has(t))return[f,t];Q.push(t)}}return null };
   const use=e=>{ __held.at=null; let r='';
     if(e.type=='range'){ const v=e.value,ev=[];const f=()=>ev.push(1);e.addEventListener('input',f); press(+v<+(e.max===''?100:e.max)?'Right':'Left'); e.removeEventListener('input',f); r=ev.length?'':'does not turn'; if(e.value!=v){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))} NV.slid=null; return r }
     if(e._arrow||e._hold)return '';
@@ -37,14 +37,15 @@ const WALKER = dev => window.__E(`(async()=>{
     if(navText(e))return dev=='keys'?'':'no keyboard for it';
     if(e.getAttribute('role')=='tab'&&e.getAttribute('aria-selected')=='true')return '';
     return __held.at&&(e.contains(__held.at)||__held.at.contains(e))?'':'pressing it does nothing (' + nm(__held.at) + ')' };
+  const pos=()=>{let s='';for(const e of T.root.querySelectorAll('*'))if(e.scrollTop)s+=e.scrollTop+' ';return s+T.root.scrollTop};
   for(let guard=0;guard<L.length*14+500;guard++){
     T=navKeep(); const cur=document.activeElement; if(!T||!T.list.includes(cur)){bad.push('the focus is lost after '+moves+' moves: '+nm(cur));break}
     if(left.has(cur)){ left.delete(cur); const r=use(cur); if(r)bad.push(nm(cur)+': '+r); if(document.activeElement!==cur&&cur.isConnected)navFocus(cur,true) }
     if(!left.size)break; const n=next(document.activeElement,T.list);
-    /* (from here, scrolled as it is, no way is seen: on the way a player would, up and down) */
-    if(!n){ if(++lost>24)break; press(['Up','Up','Up','Up','Down','Down','Left','Right'][lost%8]); moves++; continue }
-    const a=document.activeElement,pos=()=>{let s='';for(const e of T.root.querySelectorAll('*'))if(e.scrollTop)s+=e.scrollTop+' ';return s+T.root.scrollTop},sy=pos(); press(n[0]); moves++;
-    if(document.activeElement===a){ const same=pos()==sy; n[1]._try=(n[1]._try||0)+1; still=same?still+1:0; if(still>2||n[1]._try>400){fail.add(n[1])} await zz(1) } else still=0 
+    /* (from here, scrolled as it is, no way is seen: as a player would, all the way up, or down) */
+    if(!n){ if(++lost>4)break; for(let k=0,st=0;k<300&&st<3;k++){const a=document.activeElement,sy=pos();press(lost%2?'Up':'Down');moves++;await zz(1);const b=document.activeElement;if(left.has(b)&&T.list.includes(b)){left.delete(b);const r=use(b);if(r)bad.push(nm(b)+': '+r);if(b.isConnected&&document.activeElement!==b)navFocus(b,true)}st=b===a&&pos()==sy?st+1:0} continue }
+    const a=document.activeElement,sy=pos(); press(n[0]); moves++;
+    if(document.activeElement===a){ const same=pos()==sy; n[1]._try=(n[1]._try||0)+1; still=same?still+1:0; if(still>8||n[1]._try>400){fail.add(n[1])} await zz(1) } else still=0 
   }
   for(const e of left)if(e.isConnected&&!e.disabled&&navShown(e))bad.push('not reached: '+nm(e));
   /* moves that go past what lies right there */

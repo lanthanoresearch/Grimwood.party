@@ -90,7 +90,7 @@ function navNear(cur, list, x, y) {
   const C = navHere(cur), ax = y ? NV.ax ?? C.x : C.x, Q = [], Z = [];   // Z: scrolled out of sight, only when there is nothing else
   /* (out of sight: on among what stands there, while there is any) */
   const inn = y && C.p && list.some(e => { const r = e.getBoundingClientRect(); return e !== cur && C.p.contains(e) && (y > 0 ? r.top >= C.b : r.bottom <= C.t) });
-  let W = null, wd = 1e9; const ci = list.indexOf(cur);
+  const S_ = navScr(cur); let W = null, wd = 1e9; const ci = list.indexOf(cur);
   for (const [i, e] of list.entries()) {
     if (e === cur || e.contains(cur) || cur.contains(e)) continue;
     if (inn && !C.p.contains(e)) continue;
@@ -116,7 +116,8 @@ function navNear(cur, list, x, y) {
     if (!y) return I.reduce((a, b) => b.f + abs(b.q.y - C.y) * .5 < a.f + abs(a.q.y - C.y) * .5 ? b : a).e;
     const n = I.reduce((a, b) => b.f < a.f - .5 || abs(b.f - a.f) < .5 && b.q.h < a.q.h ? b : a), row = I.filter(k => y > 0 ? k.q.t < n.q.b - n.q.h * .5 : k.q.b > n.q.t + n.q.h * .5);
     /* whole controls right under you and before that one: its group lies round them (the code at the top and Open lobby at the foot, the settings between), so not past them */
-    if (Q.some(k => k.f + k.q.h <= n.f + 1 && !p.contains(k.e) && min(k.q.r, C.r) - max(k.q.l, C.l) > 8)) continue;
+    /* (but a list you are in goes on out of sight: what stands round it comes after its end) */
+    if (Q.some(k => k.f + k.q.h <= n.f + 1 && !p.contains(k.e) && min(k.q.r, C.r) - max(k.q.l, C.l) > 8 && !S_.some(q => q.contains(n.e) && !q.contains(k.e)))) continue;
     const s = k => navGap(ax, k.q.l, k.q.r) * 10 + abs(k.q.x - C.x) * .1;
     return row.reduce((a, b) => s(b) < s(a) ? b : a, n).e;
   }

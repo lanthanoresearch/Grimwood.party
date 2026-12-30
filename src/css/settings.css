@@ -37,7 +37,7 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 .sh{margin:20px 0 0;padding-bottom:4px;font:600 12.5px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--em2)}
 #pane>.sh:first-child{margin-top:6px}
 #pane .note{font-size:var(--set-d);line-height:1.45;padding:8px 0 6px;max-width:88ch;text-wrap:pretty}
-/* the parts of Controls: General, Touch, Keyboard and mouse, Controller (a dot marks what you are using now) */
+/* the parts of Controls: Touch, Keyboard and mouse, Controller (a dot marks what you are using now) */
 .stabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;min-height:max-content;margin:14px 0 6px!important}.stabs::-webkit-scrollbar{display:none}
 .stabs button{flex:none;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .stabs button:focus-visible{outline-offset:-2px}

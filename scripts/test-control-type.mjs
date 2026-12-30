@@ -4,9 +4,11 @@
 //   menus  whatever is chosen, a finger, a mouse, keys and a controller each open Settings, Controls and set it back
 //   night  a fixed choice plays and is what is shown; another one in use is offered Automatic, by itself nothing changes;
 //          Esc and the controller's Menu open the night's menu; a controller that goes away opens it too
-// No pictures (lib-nav). Usage: node scripts/test-control-type.mjs [auto,menus,night]
+//   feel   categories open as you come onto them, a held move goes faster, Back returns to where you were, the right stick
+//          scrolls, the ring is there for keys and controllers only and never cut off, and a night is played by keys alone
+// No pictures (lib-nav). Usage: node scripts/test-control-type.mjs [auto,menus,night,feel] [outDir for the pictures of the line and the ring]
 import {navBoot} from './lib-nav.mjs';
-const PARTS = (process.argv[2] || 'auto,menus,night').split(',');
+const PARTS = (process.argv[2] || 'auto,menus,night,feel').split(',');
 let fails = 0; const T0 = Date.now();
 const ok = (c, m) => { if (!c) fails++; console.log(((Date.now() - T0) / 1000).toFixed(0).padStart(4) + 's ' + (c ? 'ok   ' : 'FAIL ') + m); return c };
 const NIGHT = `SET.role='h';SET.soloWho='ai';hostGame(1);$('bGo').click();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null);0`;
@@ -77,5 +79,38 @@ if (PARTS.includes('night')) for (const phone of [false, true]) {
     await g.pad('X'); await is(`DEV=='pad'`, 'the controller again'); await E(`__padOn=false;dispatchEvent(new Event('gamepaddisconnected'));0`); await is(`paused&&!$('pause').hidden&&DEV=='kb'`, 'it goes away: the menu of the night, and the keyboard'); await p.keyboard.press('Escape'); await is(`!paused`, 'on with keys');
   }
   ok(!g.errs.length, on + ', night: no page errors ' + g.errs.slice(0, 3)); await g.close();
+}
+if (PARTS.includes('feel')) {
+  const g = await navBoot({w: 1280, h: 720}), {E, p} = g, key = async (k, n = 1) => { for (let i = 0; i < n; i++) await p.keyboard.press(k) }, is = async (js, m) => { const v = await E(`JSON.stringify(${js})`); ok(v && v != 'false' && v != 'null' && v != '0', m + (v == 'true' ? '' : ' (' + v + ')')) };
+  const out = process.argv[3], tab = `$('tabs').querySelector('[aria-selected=true]')`, ring = `$('navR')&&!$('navR').hidden&&getComputedStyle($('navR')).opacity>0&&$('navR').getClientRects().length>0`;
+  const inside = `(()=>{const r=$('navR').getBoundingClientRect(),a=document.activeElement.getBoundingClientRect();return r.left<=a.left+1&&r.top<=a.top+1&&r.right>=a.right-1&&r.bottom>=a.bottom-1&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1})()`;
+  /* to the gear, in, through the categories, into a page and back out to the gear */
+  await E(`show('menu');navMode('kb');NV.fresh=0;navFocus($('gear'),true);0`); await key('Enter'); await wait(g, 80);
+  await is(`document.activeElement===${tab}`, 'Settings opens on the category that is open'); await is(ring, 'the ring is there for keys');
+  const t0 = await E(`${tab}.textContent`); await key('ArrowDown'); await wait(g, 30); await is(`${tab}===document.activeElement&&${tab}.textContent!=${JSON.stringify(t0)}`, 'down: the next category is open at once');
+  await key('ArrowRight'); await is(`$('pane').contains(document.activeElement)&&document.activeElement===navList($('pane'))[0]||document.activeElement.closest('.sr,.seg,.qn')===navList($('pane'))[0].closest('.sr,.seg,.qn')`, 'right: the top of its page');
+  await key('ArrowDown', 6); await is(ring + '&&' + inside, 'the ring lies whole round what it is on'); if (out) await g.shot('feel-ring', out);
+  const was = await E(`${tab}.textContent`); await key('ArrowLeft', 6); await is(`document.activeElement===${tab}&&${tab}.textContent==${JSON.stringify(was)}`, 'left: back on the same category');
+  await key('KeyE'); await is(`${tab}.textContent!=${JSON.stringify(was)}`, 'E: the next category'); await key('KeyQ'); await is(`${tab}.textContent==${JSON.stringify(was)}`, 'Q: the one before');
+  await key('KeyS'); await is(`document.activeElement===${tab}&&${tab}.textContent!=${JSON.stringify(was)}`, 'S moves like the arrow'); await key('KeyW');
+  await key('Escape'); await wait(g, 60); await is(`document.activeElement===$('gear')`, 'Back: on the gear again');
+  /* held: slowly, then faster. On the longest list there is */
+  await E(`ctlTab='kb';openSet('controls');0`); await wait(g, 60); await key('ArrowRight');
+  const seen = `window.__n=[];document.addEventListener('focusin',()=>__n.push(performance.now()));`; await E(seen + '0');
+  await E(`__padOn=true;__pad.buttons[13].pressed=true;__pad.buttons[13].value=1;window.__c=0;for(let i=0;i<30;i++)padPoll(.033);window.__a=__n.length;for(let i=0;i<30;i++)padPoll(.033);window.__b=__n.length-__a;__pad.buttons[13].pressed=false;__pad.buttons[13].value=0;padPoll(.016);0`);
+  await is('[__a,__b]', 'held on a controller: moves in the first second, and in the second'); await is('__a>=4&&__b>__a', 'it goes faster');
+  await E(`$('pane').scrollTop=0;__pad.axes=[0,0,0,.9];for(let i=0;i<30;i++)padPoll(.033);__pad.axes=[0,0,0,0];padPoll(.016);0`); await wait(g, 40); await is(`round($('pane').scrollTop||[...document.querySelectorAll('#set *')].reduce((a,e)=>max(a,e.scrollTop),0))`, 'the right stick scrolls the page');
+  await p.mouse.move(300, 300); for (let i = 1; i < 8; i++) await p.mouse.move(300 + i * 12, 300 + i * 6); await wait(g, 40); await is(`!(${ring})`, 'a mouse that moves: no ring');
+  await E(`closeSet();0`);
+  /* a night by keys alone */
+  await E(NIGHT); const N = n => E(`for(let i=0;i<${n};i++){T0+=.033;padPoll(.033);logic(.033)}0`); await E(`setDev('kb');0`); await N(2);
+  const s0 = JSON.parse(await E(`JSON.stringify([IN.yaw,IN.pitch,G.me.pos[0],G.me.pos[2]])`));
+  await p.keyboard.down('ArrowRight'); await N(8); await p.keyboard.up('ArrowRight'); await p.keyboard.down('ArrowUp'); await N(8); await p.keyboard.up('ArrowUp'); const s1 = JSON.parse(await E(`JSON.stringify([IN.yaw,IN.pitch])`));
+  ok(Math.abs(s1[0] - s0[0]) > .1 && Math.abs((s1[1] ?? 0) - (s0[1] ?? 1)) > .05, 'a night by keys: the arrows look round and up (' + [...s0.slice(0, 2), ...s1] + ')');
+  await p.keyboard.down('KeyW'); await N(20); const w = await E(`!!IN.d.fwd`); await p.keyboard.up('KeyW'); const s2 = JSON.parse(await E(`JSON.stringify([G.me.pos[0],G.me.pos[2]])`)); ok(w && Math.hypot(s2[0] - s0[2], s2[1] - s0[3]) > .3, 'W walks (' + s2 + ')');
+  await key('Escape'); await N(1); await is(`paused&&document.activeElement===$('bRes')`, 'Esc: the menu of the night, on Resume'); await key('ArrowDown'); await key('Enter'); await wait(g, 60); await is(`!$('set').hidden`, 'down and Enter: Settings'); await key('Escape'); await wait(g, 40); await is(`!$('pause').hidden&&document.activeElement===$('bSet')`, 'Back: on Settings in the menu again');
+  await key('Escape'); await N(1); await is(`!paused`, 'and on with the night');
+  if (out) { await E(`ctypeSet('pad');0`); await N(1); for (const k of ['KeyW', 'KeyA', 'KeyW']) await key(k); await is(`CT.box&&!CT.box.hidden`, 'the line'); await g.shot('feel-line', out) }
+  ok(!g.errs.length, 'feel: no page errors ' + g.errs.slice(0, 3)); await g.close();
 }
 console.log(fails ? fails + ' failed' : 'control-type ok'); process.exit(fails ? 1 : 0);
