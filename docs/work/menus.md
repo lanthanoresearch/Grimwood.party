@@ -16,9 +16,10 @@ Owner messages 336 (this work), 49, 88, 112, 121, 142, 217, 219. Words of 336: "
 10. Setting up a game, its Advanced options and the open lobby are one flow with one header: the way out, the title with a small line under it, the actions at the right. The open lobby is the woods with who is here at the side and one bar for you (what you want to be, your loadout, Start); its pop-ups (`.lpop`, 94-play-flow lobPop) look and close like every other one. What the lobby locks is changed with Change settings, never explained. CSS: `ui-play.css`, `ui-play2-lobby.css`; move or change a rule there, do not add an override elsewhere.
 11. What only the host decides is decided while setting up (`LB.stage`): the name of the game is in Advanced options, joining mid-game under People. Hide a choice there and no player can ever reach it.
 12. The view of everyone in the lobby turns as in a night: down looks down, for mouse, finger and right stick, and Flip up and down counts there too.
-
-10. **Settings** (80-settings, settings.css): one column in every tab, rows as wide as the page, what an option does under its name (13 px and up), a heading over each group. Every slider is `.srs` (lit up to the knob by `sldFill`). A new option goes through setRow, segCtl, togCtl, sldCtl or btnCtl and needs nothing else.
-11. **How to play** (90b-how): written from ACTS, JOBS and the player's own keys, so a new control is in it by itself. A touch button needs its name in TNM and its picture in TIC (86-hud-touch).
+13. **Settings** (80-settings, settings.css): one column in every tab, rows as wide as the page, what an option does under its name (13 px and up), a heading over each group. Every slider is `.srs` (lit up to the knob by `sldFill`). A new option goes through setRow, segCtl, togCtl, sldCtl or btnCtl and needs nothing else.
+14. **How to play** (90b-how): written from ACTS, JOBS and the player's own keys, so a new control is in it by itself. A touch button needs its name in TNM and its picture in TIC (86-hud-touch).
+15. **A row of a person**: picture, name, one line about them, one button (Invite in a lobby, else Join, else Message), and the rest behind the dots. The dots open a list, one thing under the other (`dlgActs`, 95e-notices). A row that only opens the profile ends in an arrow. A message has the speech bubble; the handset is the phone you hold in a night (and the Chat button of a game).
+16. **Small news** (a friend's card, an achievement, the line about what you just did): one look, one pile, placed by 95e-notices where it covers no header, tab or main button. A phone shows one at a time. Never place one with CSS of its own in a menu.
 
 ## Look at it
 

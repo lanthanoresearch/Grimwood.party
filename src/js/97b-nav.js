@@ -57,6 +57,8 @@ const navGap = (v, a, b) => v < a ? a - v : v > b ? v - b : 0;
 function navFind(cur, list, x, y) {
   /* pictures that turn with left and right (More games), with their game's button beside them on a phone sideways: down goes to it */
   if (y > 0 && cur._arrow) { const g = cur.closest('.lzg'), a = g && g.querySelector('.lzgo'); if (a && list.includes(a)) return a }
+  /* a person you can turn with left and right (a profile): up is the tabs, down is what is said beside them */
+  if (y > 0 && cur.matches('.pfst .stage')) { const a = list.find(q => q.closest('.pfa,.pfi')); if (a) return a }
   /* a person's volume in the chat window turns with left and right, so down goes to the buttons beside it (mute first), and on from there */
   if (y > 0 && cur.type == 'range') { const g = cur.closest('.chpr'), a = g && [...g.querySelectorAll('button')].find(q => list.includes(q)); if (a) return a }
   const C = navBox(cur, cur), ax = y ? NV.ax ?? C.x : C.x, Q = [], Z = [];   // Z: scrolled out of sight, only when there is nothing else
@@ -278,11 +280,11 @@ function navPress() {
 function navBack(how) {
   /* B always puts an open chat window away, even if its keyboard is up */
   const cP = $('chP');
-  if (cP && !cP.hidden && !DLG.on) { if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) oskClose(); if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose(); return }
+  if (cP && !cP.hidden && !DLG.on) { if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) oskClose(); chpBack(); return }
   if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) { oskClose(); return }
   const T = navTop(), r = T && T.screen; if (!r) return;
   if (DLG.on && r.id == 'dlg') { dlgCancel(); return }
-  const P = $('chP'); if (r == P) { if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose(); return }
+  const P = $('chP'); if (r == P) { chpBack(); return }
   if (CUST.more) { custMore(false); if (DEV != 'touch') $('bMore').focus({preventScroll: true}); return }
   if (r.id == 'how' && playing()) { if (how == 'pad') closeHow(0); else $('hwY').click(); return }
   if (r.id == 'pause') { togglePause(false); return }

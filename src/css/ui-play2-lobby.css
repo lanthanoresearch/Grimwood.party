@@ -127,9 +127,8 @@
 @media (max-width:960px){#cdMsg{display:none}#cd .cdbox{gap:8px;padding:6px 8px 6px 14px}}
 body:has(#cd:not([hidden])) .lbar #lnote{visibility:hidden}   /* (nobody waits any more) */
 /* (--wfoot, 94j-lobby-scene: how far the foot of the woods is from the foot of the window) */
-#lobby.inlobby:not([hidden])~:is(#cd,#toast){left:50%;right:auto;bottom:calc(var(--wfoot,118px) + 8px);transform:translateX(-50%)}
-#lobby.inlobby:not([hidden])~#cd:not([hidden])~#toast{bottom:calc(var(--wfoot,118px) + 72px)}
-@media (max-height:500px) and (min-aspect-ratio:4/5){#lobby.inlobby:not([hidden])~:is(#cd,#toast){left:65%;animation-name:toastIn}}
+#lobby.inlobby:not([hidden])~#cd{left:50%;right:auto;bottom:calc(var(--wfoot,118px) + 8px);transform:translateX(-50%)}
+@media (max-height:500px) and (min-aspect-ratio:4/5){#lobby.inlobby:not([hidden])~#cd{left:65%}}
 
 /* ---------- its pop-ups: as every other one (ui-pages.css), over a lobby that dims and waits ---------- */
 #lobby:is(:has(>.lpop:not([hidden])))::before{content:"";position:fixed;inset:0;z-index:69;background:rgba(2,3,3,.62)}

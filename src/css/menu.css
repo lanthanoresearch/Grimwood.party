@@ -247,8 +247,8 @@ button:disabled{cursor:default}
 
 /* profile loadout buttons */
 .pflo{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
-.pflo .pfloB{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.28);color:var(--ink);font:400 15px/1.2 var(--serif)}
-.pflo .pfloB[aria-pressed=true]{border-color:var(--em);color:#ffe3cc;background:rgba(232,105,43,.18)}
+.pflo .pfloB{min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.28);color:var(--ink);font:400 15px/1.2 var(--serif)}
+.pflo .pfloB[aria-pressed=true]{border-color:var(--pg-selb);background:var(--pg-sel)}
 /* sideways phones: the loadout picker stays compact so all of the main menu fits */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .mlo{padding:1px 4px;gap:4px}

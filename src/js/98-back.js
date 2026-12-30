@@ -12,7 +12,7 @@ const NAV = {on: !!(history.state && history.state.gw == 'guard'), self: 0};
 /* is there anything to go back from? */
 function navDeep() {
   if (!$('load').hidden || !$('warn').hidden) return false;
-  if (DLG.on || G.phase != 'menu') return true;
+  if (DLG.on || G.phase != 'menu' || !$('chP').hidden) return true;
   for (const id of ['play', 'lobby', 'hist', 'wait', 'line', 'set', 'adv', 'fr', 'ach', 'news', 'more', 'how', 'edit', 'cust', 'pause']) { const e = $(id); if (e && !e.hidden) return true }
   return false;
 }
@@ -20,6 +20,7 @@ function navDeep() {
 function navStep() {
   if (DLG.on) { dlgCancel(); return }
   if (!$('how').hidden && !openHow.f) { closeHow(0); return }   // how to play (90b-how), over Settings or the pause screen; on a first night it is the night's
+  if (!$('chP').hidden) { chpBack(); return }   // the chat (96f-chat-panel)
   if (!$('more').hidden) { moreClose(); return }   // the maker's other games (96i-more-games)
   if (!$('ach').hidden) { achClose(); return }   // achievements (96c-ach-page)
   if (!$('news').hidden) { newsClose(); return }   // what's new (96e-news-page)

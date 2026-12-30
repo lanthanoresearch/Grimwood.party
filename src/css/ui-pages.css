@@ -88,6 +88,11 @@ body:has(#fr:not([hidden]),#ach:not([hidden]),#news:not([hidden]),#more:not([hid
 .txt{padding:0 14px;text-decoration:none;color:var(--dim);transition:color .15s,background .15s}
 .txt:hover{color:var(--ink);background:rgba(236,229,214,.07)}
 
+/* a row of choices: the chosen one looks the same as a tab */
+.seg:not(.step) button[aria-pressed=true]{background:var(--pg-sel);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--pg-selb)}
+.seg:not(.step) button[aria-pressed=true]:first-child{border-radius:var(--r) 0 0 var(--r)}.seg:not(.step) button[aria-pressed=true]:last-child{border-radius:0 var(--r) var(--r) 0}
+.seg:not(.step) button[aria-pressed=true]:focus-visible{box-shadow:inset 0 0 0 2px var(--em)}
+
 /* ---------- pop-ups ---------- */
 .dlg,:is(#wait,#line,#warn,#pause)>.card{border-radius:var(--pg-r);padding:22px 24px 20px;gap:14px;background:var(--pg-bg);border:1px solid var(--pg-line);box-shadow:0 30px 90px rgba(0,0,0,.75)}
 .dlg>h2,.dlg #dlgT{font:400 23px/1.2 var(--serif);color:var(--ink)}
