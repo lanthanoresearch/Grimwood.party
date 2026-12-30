@@ -53,8 +53,8 @@ for (const q of process.argv[2] ? [process.argv[2]] : ['low', 'high']) {
   /* the same person always has the same voice, another one another */
   need(await E(`['scream_m','hurt_m','scream_f','hurt_f'].every(k=>{const v=w=>new Set(Array.from({length:12},()=>auPick(k,w).w)),s=new Set();for(let i=0;i<6;i++){if(v(i).size!=1)return false;s.add([...v(i)][0])}return s.size>1})`), `${q}: one person, one voice`);
   /* a very loud minute: no more voices than allowed, and all is given back */
-  const n = await E(`(()=>{let most=0;for(let k=0;k<40;k++){for(const s of ['roar','scream','snap','shot','step','mstep','growl','owl','thud','hurt'])sfx(s,[3+k%9,2,k%5],1,{id:k,s:'leaves'});audioTick(.025,__st);most=Math.max(most,AU.vs.filter(v=>!v.dying).length)}return most})()`);
-  need(n <= (low ? 24 : 56) + 8, `${q}: at most ${n} voices at once`);
+  const n = await E(`(()=>{let most=0;for(let k=0;k<40;k++){for(const s of ['roar','scream','snap','shot','step','mstep','growl','owl','thud','hurt'])sfx(s,[3+k%9,2,k%5],1,{id:k,s:'leaves'});audioTick(.025,__st);most=Math.max(most,AU.vs.filter(v=>!v.dying&&!(v.o.loop&&!v.pn)).length)}return most})()`);
+  need(n <= (low ? 24 : 56), `${q}: at most ${n} voices at once`);
   const hr = await E(`AU.vs.filter(v=>v.hr).length`); need(hr <= (low ? 4 : 16), `${q}: ${hr} full 3D voices`);
   await p.waitForTimeout(9000); await E('__go(.5);0'); const left = await E(`AU.vs.filter(v=>!v.o.loop&&v.o.bus!='music').length`); need(left < 12, `${q}: ${left} still sounding afterwards`);
   /* what it costs */

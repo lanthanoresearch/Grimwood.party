@@ -160,7 +160,7 @@ function auPlay(clip, o) {
   const cfg = auCfg(), ear = AU.ear || [0, 0, 0], d = o.pos ? dist(o.pos, ear) : 0, ref = o.ref || 2, roll = o.roll ?? 1, est = vol * auFall(d, ref, roll);
   if (!o.loop && est < .002) return null;
   /* full: the quietest, least important one makes room, if this one matters more */
-  let live = 0; for (const v of AU.vs) if (!v.dying) live++;       // (one that is being cut off already has given its place)
+  let live = 0; for (const v of AU.vs) if (!v.dying && !(v.o.loop && !v.pn)) live++;   // (not one that is being cut off already, nor the wind, rain and music that play in your head: they cost next to nothing, and on a windy night they would leave a phone no room for steps and cries)
   if (live >= cfg.voices) {
     let w = null, ws = 1e9; for (const v of AU.vs) { if (v.o.loop || v.dying) continue; const s = (v.o.pri ?? 2) + v.est * 4; if (s < ws) { ws = s; w = v } }
     if (!w || ws > (o.pri ?? 2) + est * 4) return null;

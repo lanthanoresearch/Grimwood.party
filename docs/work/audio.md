@@ -33,7 +33,7 @@ Rules that hold everywhere:
 - One person is one throat: a scream cuts a pant short, nobody pants ten times at once. One person keeps one voice.
 - Nothing goes round the mixer. `AU.ctx`, `AU.m`, `AU.x`, `AU.vg`, `auVols()`, `auDuck()` are what others use.
 - Between rounds, in the menus, no loop and no music plays.
-- A phone (`auLow()`): at most 24 sounds at once, 4 of them in full 3D, long recordings kept at 16 kHz.
+- A phone (`auLow()`): at most 24 sounds at once besides the wind, rain and music, 4 of them in full 3D, long recordings kept at 16 kHz.
   A loop that is silent for three seconds (no rain, no gust, no fire) ends and gives its place back.
 - The music tells nothing you could not notice yourself: the first-sight sting only when it stands in front of you within 20 m, nothing between.
 
@@ -72,7 +72,7 @@ much of the time the wave touches the ceiling: before, loud moments went over it
 | everything at once | 0.9 → -7.9 | 3.44 → 0.91 | 33 → 0.6 | 1.3 → 0.2 | 0.23 → 0.01 |
 
 What went over full scale before was cut off by the speaker, so the loud scenes were never as loud as their number says.
-On a phone all of it takes 79 MB while it plays, at most 24 sounds at once, and 0.1 ms of each frame (measured in software rendering).
+On a phone all of it takes 79 MB while it plays, at most 24 sounds at once besides the wind, rain and music, and 0.1 ms of each frame (measured in software rendering).
 
 ## Before and after, sound by sound
 
