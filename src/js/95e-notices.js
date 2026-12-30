@@ -14,6 +14,7 @@ function seenY() {
 /* what is on the screen now and how bad it is to cover it: [left, top, right, bottom, weight] */
 function noteTaken() {
   const R = [], W = innerWidth, H = innerHeight;
+  const P = $('chP'); if (!P.hidden) { const r = P.getBoundingClientRect(); R.push([r.left, r.top, r.right, r.bottom, 90]) }   // (the chat you write in, before what is dimmed behind it)
   for (const e of document.querySelectorAll('button,input,a,h1,h2,h3,[role=tab],p,b,label,.chlog>*')) {
     if (e.closest('#nc,#achT,#toast,#navR,#osk')) continue;
     const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
