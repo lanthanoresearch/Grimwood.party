@@ -1,5 +1,5 @@
-// The window with the first controls (90-menu-ui openHow) on every size of screen: it stands inside the screen, both buttons
-// are in view and can be pressed, nothing in it lies on something else, and where the list is longer than its room, keys, a
+// How to play (90b-how openHow), on a first night and from the menu, on every size of screen: it stands inside the screen, its
+// buttons (two on a first night, else Back) are in view and can be pressed, nothing in it lies on something else, and where the list is longer than its room, keys, a
 // controller and a finger or wheel reach its end. The page without its pictures (lib-nav).
 // Usage: node scripts/test-how-fits.mjs [shots]     (shots: pictures of a few in .shots-how)
 import {navBoot} from './lib-nav.mjs';
@@ -10,8 +10,7 @@ await E(`{const r=castNight();G.pids=r.pids;startMatch(r.setup);G.setup.solo=tru
 const see = () => E(`(()=>{const c=$('how').querySelector('.card').getBoundingClientRect(),k=$('hwK'),R=k.getBoundingClientRect(),out=[];
   if(c.top<-.5||c.left<-.5||c.bottom>innerHeight+.5||c.right>innerWidth+.5)out.push('the card is off the screen '+[c.left,c.top,c.right,c.bottom].map(Math.round));
   if($('how').scrollHeight>$('how').clientHeight+1)out.push('the whole page scrolls');
-  for(const i of ['hwY','hwS']){if($(i).hidden)continue;const r=$(i).getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(t!==$(i)||r.bottom>c.bottom||r.top<R.bottom-.5)out.push(i+' is not in view')}
-  if($('hwG').getBoundingClientRect().bottom>R.top+.5)out.push('the list lies on the words over it');
+  for(const i of openHow.f?['hwY','hwS']:['hwB']){const r=$(i).getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(!t||!$(i).contains(t)||r.bottom>c.bottom||(i=='hwB'?r.bottom>R.top+.5:r.top<R.bottom-.5))out.push(i+' is not in view')}
   if(R.height<60)out.push('no room for the list: '+Math.round(R.height));if(k.scrollWidth>k.clientWidth+1)out.push('the list is wider than its room');
   return{out,more:k.scrollHeight>k.clientHeight+3,mark:k.classList.contains('mdn'),h:Math.round(R.height)+' of '+k.scrollHeight,rows:k.children.length,bT:document.activeElement&&document.activeElement.id}})()`);
 for (const [w, h] of [[1280, 720], [960, 540], [932, 430], [844, 390], [740, 360], [640, 360], [568, 320], [430, 932], [390, 844], [360, 640], [320, 568], [1920, 1080]]) {
@@ -20,7 +19,7 @@ for (const [w, h] of [[1280, 720], [960, 540], [932, 430], [844, 390], [740, 360
     const name = `${w}x${h} ${dev} ${who == 'm' ? 'monster' : 'hunter'}${txt == 2 ? ' large text' : ''}${first ? '' : ' from the menu'}`; n++;
     await E(`S.txt=${txt};accApply();DEV='${dev}';TOUCH=${dev == 'touch'};G.me=${who == 'm' ? 'monsters' : 'hunters'}()[0];openHow(${first});0`); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     const q = await see(); for (const o of q.out) bad(name, o); if (q.more != q.mark) bad(name, 'the soft edge: ' + JSON.stringify(q));
-    if (dev != 'touch' && q.bT != 'hwY') bad(name, 'the focus is on ' + q.bT);
+    if (dev != 'touch' && q.bT != (first ? 'hwY' : 'hwB')) bad(name, 'the focus is on ' + q.bT);
     if (q.more) {
       scr.push(name.replace(`${w}x${h} `, '') + ' ' + q.h);
       const end = () => E(`(()=>{const k=$('hwK');return k.scrollTop+k.clientHeight>=k.scrollHeight-4&&!k.classList.contains('mdn')&&k.classList.contains('mup')})()`);

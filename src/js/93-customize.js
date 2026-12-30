@@ -321,10 +321,9 @@ function menuSync() {
 function menuLoadoutUI() {
   const bar = $('mloPick'); if (!bar || typeof myLoadouts != 'function') return;
   const L = myLoadouts(), l = L.find(x => x.id == ME.cur) || L[0];
-  if (!l) { bar.hidden = true; return }
-  bar.hidden = false;
+  /* with one loadout there is nothing to switch */
+  bar.hidden = !l || L.length < 2; if (bar.hidden) return;
   const n = $('mloName'); if (n.textContent != l.name) n.textContent = l.name;
-  $('mloPrev').disabled = $('mloNext').disabled = L.length < 2;
   bar.setAttribute('aria-label', 'Loadout to show: ' + l.name);
 }
 function menuLoadoutGo(d) {

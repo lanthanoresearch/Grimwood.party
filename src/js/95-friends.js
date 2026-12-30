@@ -180,6 +180,7 @@ function drawAccount(p) {
   /* your profile: what other players see, and the switches for the optional details */
   const pr = btnCtl('Your profile', 'Open', () => profOpen('me'), 'Your look, name, friend code, totals and achievements, as other players see them, and what else they may see.', svg('user'));
   p.append(pr);
+  p.append(setHead('Your devices'));
   const L = [
     btnCtl('Use this account on another device', 'Get a code', linkAsk, 'A code, a QR code and a link that sign another phone or computer in as you. Works once, for ten minutes.', svg('phone')),
     btnCtl('Sign in with another account', 'Sign in', () => signinAsk(), 'Use the account from another device here, with its sign-in code or your recovery code.', svg('key'))];

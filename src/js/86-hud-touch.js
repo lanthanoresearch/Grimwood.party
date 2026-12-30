@@ -74,5 +74,5 @@ function rumble(s,ms){if(DEV!='pad'||!S.vib)return;const g=padOf();try{g&&g.vibr
 const show=id=>{hudUnpack();grpClose();$('adv').hidden=true;$('fr').hidden=true;$('ach').hidden=true;$('news').hidden=true;$('more').hidden=true;for(const s of['menu','play','lobby','pause','end','wait','hist','warn','line'])$(s).hidden=s!=id;$('set').hidden=true;$('hud').hidden=!!id;$('touch').hidden=!(TOUCH&&!id);$('pz').hidden=!!id||!TOUCH;gearSync()};
 /* the settings gear: only on the main menu itself (not while customizing, not in a night; the pause screen has its own) */
 function gearSync(){const g=$('gear'),v=!$('menu').hidden&&G.phase=='menu'&&MENU.mode=='home'&&$('set').hidden;if(g.hidden==v)g.hidden=!v}
-$('gear').innerHTML=svg('gear');$('pz').innerHTML=svg('menu');$('bSet').firstChild.innerHTML=IC.gear;$('set').querySelector('h2 svg').innerHTML=IC.gear;$('gear').onclick=()=>openSet('game');
+$('gear').innerHTML=svg('gear');$('pz').innerHTML=svg('menu');$('bSet').firstChild.innerHTML=IC.gear;$('gear').onclick=()=>openSet('game');
 function closeSet(){if(BCAP||BCON){bindStop();jobPend()}$('set').hidden=true;capt=null;if(paused)$('pause').hidden=false;menuSync();gearSync();if(DEV!='touch'){const b=paused?$('bSet'):$('gear');b&&!b.hidden&&b.focus({preventScroll:true})}}$('bDone').onclick=closeSet;
