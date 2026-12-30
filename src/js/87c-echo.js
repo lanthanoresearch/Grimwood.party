@@ -1,26 +1,20 @@
-/* ===== The Pale One's own sight: sound made visible (39b-monsters, docs/work/monsters.md; owner messages 113, 114, 168) =====
-   With it off the Pale One sees the night as the Beast does without its heat. With it on (the sight button) light means next to
-   nothing to it: a dim grey shell of the world a few steps round it, and lamps and fires as smudges. What it sees is sound.
-   Every noise starts a wave that runs out from where it was made and lights what it washes over (ground, trunks, rocks,
-   bodies) as it passes; whoever made it glows for a moment. The louder the sound the further its wave runs, and it runs
-   through trees: a runner lights up at every step, somebody who creeps barely ripples, somebody still is not there at
-   all, but for the faint beat of the heart when it is near (53c-life), stronger when they have been running, are hurt or
-   afraid. A noise off to the side glows at that edge of the screen.
-   It clicks with its tongue every few seconds (53b paleClicks), and each click's own wave shows it the woods for a moment.
-   Its own noise costs it nothing more (message 168): it is half blind already.
-   Drawn in the composite pass (30-render CMF asks for the two pieces of GLSL below): each wave is a sphere in the world, the
-   depth buffer gives the world point under every pixel, so a front is lit where it meets real ground and bark. */
-const ECHO = {r: [], amb: 0, U: new Float32Array(64), I: new Float32Array(64), A: new Float32Array(24), Lf: new Float32Array(48), Lg: new Float32Array(48), ph: new WeakMap(), lk: new WeakMap()};
-/* a heart that has stopped is not gone from its sight at once: it beats slower and fainter for half a minute, as a body cools in the
-   Beast's (owner message 303: nothing ever tells a monster that somebody died) */
-const HEART_END = 35;
-function lifeFade(x, L, me) {
-  if (x === me || x.mon || x.state != 'dead' || x.out) return;
-  const k = 1 - (x.deadT || 0) / HEART_END; if (k <= 0) return;
-  const w = x.rig && x.rig.w && x.rig.w.che, p = w && dist2(w, x.pos) < 3 ? [...w] : add(x.pos, [0, .25, 0]), d = dist(p, me.pos), b = ECHO.lk.get(x) || {bpm: 90, k: .6};
-  if (d < HEART_R) L.push([x, {p, bpm: 30 + (b.bpm - 30) * k * k, k: b.k * k}, d]);
-}
-const ECHO_MAX = 16, ECHO_EDGE = 6, ECHO_LIFE = 12, HEART_R = 26;   // HEART_R: how far off it sees a heart, metres
+/* ===== The Pale One's own sight: sound made visible (39b-monsters, docs/work/monsters.md; owner messages 113, 168, 342, 345) =====
+   With it off the Pale One sees the night as the Beast does without its heat. With it on there is no light and no dark, only
+   white: soft, like fog or blank paper. Every noise sends a wave out into it, and what the wave washes over is drawn there
+   as if in charcoal (ground, trunks, rocks, houses), the near darker than the far, and then sinks back into the white.
+   Whoever moves or makes themselves heard stands in it as a dark ember-red figure, the only thing with a colour, as strong
+   as they stir (stirOf, 53e-stir). Whoever keeps still and quiet is not there at all: no figure, no gap, no shadow. So are
+   the dead, and things lying about. It clicks with its tongue every few seconds (53b paleClicks), and that shows it the wood
+   for a moment. A noise off to the side darkens that edge of the screen.
+
+   How: while it is on, nobody and nothing loose is in the scene the picture is made from (echoHides, 85), so there is
+   nothing to hide. The composite pass (30-render CMF asks for the two pieces of GLSL below) draws the paper and the
+   waves from the depth buffer: each wave is a sphere in the world, and what it has passed is inked for as long as its
+   wake lasts. The bodies are drawn into a picture of their own (echoBodies) and laid on top, fading as they come to rest.
+   It is the same on every night and at every Brightness: the white is a fixed tone, well under the screen's own (ECHO_W),
+   and comes up over most of a second; Less motion (S.calm) makes it dimmer still. */
+const ECHO = {r: [], amb: 0, fire: 0, k: 0, U: new Float32Array(64), I: new Float32Array(64), W: new Float32Array(32), A: new Float32Array(24), wake: new Map(), wild: new WeakMap()};
+const ECHO_MAX = 16, ECHO_EDGE = 6, ECHO_W = [.87, .70];   // the white, as the screen shows it (of 1): usual, with Less motion
 /* what it looks like in the monster's settings and on the touch button: a mouth, and rings of sound going out */
 IC.echo = '<circle cx="5.5" cy="12" r="2"/><path d="M10 8.600a4.800 4.800 0 0 1 0 6.800M13.400 5.600a9 9 0 0 1 0 12.800M16.800 2.800a13 13 0 0 1 0 18.400"/>';
 /* per sound: [how far its wave runs (m), how bright, whose: 0 people, 1 gunfire, 2 its own, 3 water, 4 a monster's] */
@@ -33,11 +27,14 @@ const ECHO_SND = {
 };
 /* footsteps: a crouched creep barely ripples, a walk a little, a run lights the woods round them */
 const echoStep = v => v < .25 ? [3.2, .4, 0] : v < .7 ? [10, .8, 0] : [24, 1.25, 0];
-/* (called for a sound of the wild too: 53d noiseMade) */
-function echoAdd(p, R, I, k, f) {
+/* a wave. id: whose foot it was (a step only). (Called for a sound of the wild too: 53d noiseMade) */
+function echoAdd(p, R, I, k, id) {
   if (!p || !(R > 0) || !echoOn()) return;
-  const r = ECHO.r;
-  r.push({p: [p[0], p[1] + (k == 1 ? 0 : .3), p[2]], t0: T0, R, I, k, f: f || 0, sp: k == 1 ? 70 : k == 2 ? 32 : 24 + R * .25});
+  /* wk: how long what it washed over stays drawn, seconds; 0: only the ring. Steps come fast: every one has its ring, but one body
+     inks the ground once in a while, not at every foot (it would flicker) */
+  const r = ECHO.r, w = ECHO.wake; let wk = lerp(.75, 1.5, smooth(8, 34, R));
+  if (id != null) { const l = w.get(id); if (l != null && T0 - l < .7 && T0 >= l) wk = 0; else { w.set(id, T0); wk = lerp(.7, 1, smooth(6, 24, R)) } }
+  r.push({p: [p[0], p[1] + (k == 1 ? 0 : .3), p[2]], t0: T0, R, I, k, wk, sp: k == 1 ? 70 : k == 2 ? R > 14 ? 30 : 13 : 24 + R * .25});
   if (r.length > 40) r.shift();
 }
 /* every sound there is, on every page alike (the fx hook sees them all) */
@@ -47,56 +44,78 @@ function echoEv(e) {
   if (e.type == 'smash') { echoAdd(e.p, 30, .8, 4); return }
   if (e.type != 'snd') return;
   const by = e.id != null ? G.ents.find(x => x.id === e.id) : null, mine = by === me && !!me;
+  if (by && !/step$/.test(e.n)) stirNoise(by, (ECHO_SND[e.n] || [0])[0] * min(1, e.v ?? 1));
   let D = e.n == 'step' ? echoStep(e.v ?? 1) : e.n == 'mstep' ? [e.v > .5 ? 22 : 8, .7, 4] : ECHO_SND[e.n];
   if (!D) return;
   /* its own: the clicks and a roar show it the woods; steps only the ground under it, a little further at a run */
   if (mine) D = e.n == 'mstep' ? (e.v ?? 1) > .5 ? [12, .34, 2] : [4, .3, 2] : [D[0], D[1] * (e.n == 'pclick' || e.n == 'sense' || e.n == 'roar' ? 1 : .6), 2];
-  echoAdd(e.p, D[0] * (e.n == 'step' ? wxEar(e.p) : min(1.4, .6 + .4 * (e.v ?? 1)) * (mine ? 1 : wxEar(e.p))), D[1], D[2], mine ? 1 : 0);
+  echoAdd(e.p, D[0] * (e.n == 'step' ? wxEar(e.p) : min(1.4, .6 + .4 * (e.v ?? 1)) * (mine ? 1 : wxEar(e.p))), D[1], D[2], /step$/.test(e.n) ? e.id ?? 'x' : null);
 }
-/* now and then a trunk creaks or a branch ticks, and it feels that too: never quite nothing to see */
+/* now and then a trunk creaks or a branch ticks, and it hears that too: never quite nothing to see. A fire crackles all the time */
 function echoAmbient(dt, me) {
+  if ((ECHO.fire -= dt) <= 0) {
+    ECHO.fire = .55 + random() * .5; const L = [], put = p => { const d = dist(p, me.pos); if (d < 48) L.push(p) };
+    for (const r of REGL) if (r.t == 'camp' && campLit(r)) put(fireP(r));
+    for (const p of PLIGHTS) if (p.fire) put([p.x, p.y + .5, p.z]);
+    for (const f of mfAll()) if (mfState(f) == 2) put(add(f.p, [0, .4, 0]));
+    if (L.length) echoAdd(L[random() * L.length | 0], 7 + random() * 3, .8, 2);
+  }
   ECHO.amb -= dt; if (ECHO.amb > 0) return;
   ECHO.amb = 1.1 + random() * 1.6;
   const a = random() * TAU, d = 8 + random() * 26, x = me.pos[0] + sin(a) * d, z = me.pos[2] + cos(a) * d;
   let best = null, bd = 1e9; treesNear(x, z, t => { const q = hypot(t.x - x, t.z - z); if (q < bd) { bd = q; best = t } });
-  if (best && bd < 10) echoAdd([best.x, terrainH(best.x, best.z) + 2 + random() * 5, best.z], 5 + random() * 5, .26, 2, 1);
+  if (best && bd < 10) echoAdd([best.x, terrainH(best.x, best.z) + 2 + random() * 5, best.z], 6 + random() * 6, .4, 2);
 }
 /* is this page looking through it? */
 const echoOn = () => !!(G.me && isPale(G.me) && alive(G.me) && (G.me.pow > 0 || G.me.eye > .02) && G.phase != 'menu');
-/* the hearts near it: where, how bright right now (two beats close together, then a rest), and how far out its ring has gone */
-function echoLife(me, dt) {
-  const F = ECHO.Lf, C = ECHO.Lg, L = [];
-  lifeNear(me, HEART_R, (x, l, d) => { L.push([x, l, d]); if (!x.mon && x.state) ECHO.lk.set(x, l) });
-  for (const x of G.ents) lifeFade(x, L, me);
-  L.sort((a, b) => a[2] - b[2]);
-  let n = 0; const eye = [me.pos[0], me.pos[1] + 2, me.pos[2]];
-  for (const [x, l, d] of L) {
-    if (n >= ECHO_LIFE) break;
-    let h = ECHO.ph.get(x); if (!h) ECHO.ph.set(x, h = {p: random(), wt: -9, w: 0, v: 0});
-    h.p += dt * l.bpm / 60; if (h.p >= 1) h.p %= 1;
-    if (T0 - h.wt > .3 || T0 < h.wt) { h.wt = T0; h.w = wallCut(eye, l.p) ? 0 : 1; if (h.v < .001) h.v = h.w * .01 }   // (nothing comes through the wall of a house)
-    h.v = damp(h.v, h.w, 6, dt);
-    const b = x => x < 0 ? 0 : smooth(0, .045, x) * exp(-max(0, x - .045) * 8.5), beat = b(h.p) + .62 * b(h.p - .27) + b(h.p + 1);
-    const I = pow(clamp(1 - d / HEART_R), 1.35) * l.k * h.v * (.2 + 1.15 * beat); if (I < .004) continue;
-    F.set([l.p[0], l.p[1], l.p[2], I], n * 4); C.set([(x.mon ? .42 : l.r || .24) * (1 + .12 * beat), clamp(h.p / .62), l.k, x.mon ? 1 : 0], n * 4); n++;
+/* how far the white has come up, 0 to 1. Slower than its eyes light (m.eye), so that it never hits the player's own */
+function echoEase(me, dt) {
+  const w = me && isPale(me) && alive(me) ? me.pow > 0 ? 1 : 0 : 0, d = clamp(dt, 0, .1);
+  ECHO.k = w > ECHO.k ? min(w, ECHO.k + d / .8) : max(w, ECHO.k - d / .5); if (!me || !isPale(me)) ECHO.k = 0;
+  echoPage(ECHO.k > .5 && G.phase == 'play');
+  return ECHO.k * ECHO.k * (3 - 2 * ECHO.k);
+}
+/* what lies over the picture is then written in dark (main.css html.white) */
+function echoPage(on) { if (on != !!ECHO.pg) { ECHO.pg = on; document.documentElement.classList.toggle('white', on) } }
+/* it is all white now: bodies, what they hold and what lies about are not drawn with the world (85-fx-camera-input) */
+const echoHides = () => ECHO.k > .97;
+/* may the picture (the dot, a see-through hole) show the one who plays it that e is there? */
+const echoSees = e => ECHO.k < .5 || !e || !isPale(G.me) || stirred(G.me, e);
+/* how strongly somebody stands in the white: by how much they stir and how far off they are. Creeping shows a few steps off, walking some
+   thirty metres, running or crying out through the whole wood */
+function echoAmt(v, d) { const R = 2.5 + 88 * pow(v, 1.6); return v <= 0 ? 0 : smooth(R, R * .4, d) * lerp(.34, 1, smooth(.12, .62, v)) * smooth(0, .1, v) }
+function echoWild(q) {
+  let s = ECHO.wild.get(q); if (!s) ECHO.wild.set(q, s = {v: 0, t: T0}); const dt = clamp(T0 - s.t, 0, .2); s.t = T0;
+  const v = q.o.v || 0, w = v > 3 ? 1 : v > .15 ? .5 : q.o.act == 'back' ? .3 : 0; s.v = damp(s.v, w, w > s.v ? STIR.up : STIR.down, dt); if (s.v < STIR.min && !w) s.v = 0; return s.v;
+}
+/* the bodies, each as strong as it stirs, into a picture of their own: red how strong, green how much it faces the eye. Same programs as heat sight (35-heat) */
+function echoBodies(S, R, VP) {
+  if (!(S.post.echo > .01)) return; heatPrograms();
+  if (!R.eb) { const h = Q === QUAL.low ? 1 : 0, w = max(2, R.w >> h), b = max(2, R.h >> h); R.eb = tex2(w, b, gl.RGBA8); R.tx.push(R.eb); R.ebf = fbo([R.eb]); R.fb.push(R.ebf); R.ebw = [w, b] }
+  const [W, H] = R.ebw, cam = S.cam, me = G.me; maskOpen(R.ebf, W, H);
+  const P = PR.chH, HU = {uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => echoAmt(e.id === me.vic ? 1 : stirOf(e), dist(e.pos, cam)); gl.useProgram(P.p); setU(P, HU);
+  for (const e of G.ents) {
+    if (e === me || !e.rig || !e.rig.B || !e.rig.w || !e.rig.w.pel) continue; const a = amt(e); if (a < .02) continue;
+    HU.uHeat = [1, 1, 1, -a]; FURP.heat = HU; gl.useProgram(P.p); setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, null, null, cam, [e]);
+    if (e.echoL && e.echoL.length && dist(e.pos, cam) < 60) maskProps(e.echoL, () => a, HU);
   }
-  return {uLN: n, uLf: F, uLg: C};
+  fenced('wild echo', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, HU, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110, (q, d) => echoAmt(echoWild(q), d)) });
+  maskShut();
 }
 /* what the composite pass is told: nothing at all for anybody else (uEcho 0) */
-function echoU(S) {
+function echoU(S, R) {
   const k = S.post.echo || 0;
   if (!(k > .01) || !G.me) { ECHO.lt = T0; return {uEcho: 0} }
-  const me = G.me, r = ECHO.r, U = ECHO.U, I = ECHO.I, A = ECHO.A, dt = min(.1, max(0, T0 - (ECHO.lt ?? T0))); ECHO.lt = T0;
+  const me = G.me, r = ECHO.r, U = ECHO.U, I = ECHO.I, W = ECHO.W, A = ECHO.A, dt = min(.1, max(0, T0 - (ECHO.lt ?? T0))); ECHO.lt = T0;
   echoAmbient(dt, me);
-  for (let i = r.length - 1; i >= 0; i--) { const q = r[i], rad = (T0 - q.t0) * q.sp; if (rad > q.R * 1.15 || T0 < q.t0 - 1) r.splice(i, 1) }
-  /* the strongest and nearest first when there are more than the pass can take (half as many on low) */
-  const L = r.map(q => [q, q.I * (1 - .8 * clamp((T0 - q.t0) * q.sp / q.R)) / (1 + dist(q.p, S.cam) / 60)]).sort((a, b) => b[1] - a[1]).slice(0, Q === QUAL.low ? 8 : ECHO_MAX);
+  const end = q => (T0 - q.t0 - q.R / q.sp) / (q.wk > 0 ? q.wk * 2.6 : .12);   // over 1: gone from the furthest it reached
+  for (let i = r.length - 1; i >= 0; i--) { const q = r[i]; if (end(q) > 1 || T0 < q.t0 - 1) r.splice(i, 1) }
+  /* the strongest and nearest first when there are more than the pass can take; one that has to go fades out first */
+  const n0 = Q === QUAL.low ? 9 : 13, L = r.map(q => [q, q.I * (1 - .7 * clamp(end(q))) * (q.wk > 0 ? 1 : .55) * (1 - .8 * clamp((T0 - q.t0) * q.sp / q.R - .2)) / (1 + dist(q.p, S.cam) / 60)]).sort((a, b) => b[1] - a[1]);
+  L.forEach(([q], i) => { q.v = damp(q.v ?? 0, i < n0 ? 1 : 0, 11, dt) });
   let n = 0;
-  for (const [q] of L) {
-    const rad = max(.01, (T0 - q.t0) * q.sp), u = rad / q.R, fade = pow(clamp(1 - u), 1.3) * smooth(0, .05, T0 - q.t0);
-    U.set([q.p[0], q.p[1], q.p[2], rad], n * 4); I.set([q.I * fade, .35 + rad * .05, q.R, q.k], n * 4); n++;
-  }
-  /* out of view: a glow at the edge towards it, for a second or so */
+  for (const [q] of L) { if (n >= ECHO_MAX) break; if (q.v < .02) continue; U.set([q.p[0], q.p[1], q.p[2], max(.01, (T0 - q.t0) * q.sp)], n * 4); I.set([q.I * q.v, q.sp, q.R, q.k], n * 4); W.set([q.wk, 0], n * 2); n++ }
+  /* out of view: that edge darkens towards it, for a second or so */
   let na = 0; const D = CAMV.D, Rt = S.right, Up = S.up;
   if (D) for (const q of r) {
     if (na >= ECHO_EDGE || q.k == 2 || q.R < 6) continue;
@@ -105,39 +124,62 @@ function echoU(S) {
     const z = dot(w, D), x = dot(w, Rt), y = dot(w, Up);
     if (z > 0 && abs(x / z) < (CAMV.hx || .9) * .9 && abs(y / z) < (CAMV.hy || .6) * .9) continue;   // on the screen: the wave itself shows it
     const l = hypot(x, y) || 1;
-    A.set([x / l, y / l, q.I * smooth(1.4, .2, age) * clamp(1.4 - d / (q.R * 3.2)), q.k], na * 4); na++;
+    A.set([x / l, y / l, min(1.2, q.I) * smooth(0, .12, age) * smooth(1.4, .25, age) * clamp(1.4 - d / (q.R * 3.2)), q.k], na * 4); na++;
   }
-  return {uEcho: k, uEk: env.ex, uEN: n, uER: U, uEI: I, uEAN: na, uEA: A, uMe: me.pos, ...echoLife(me, dt)};
+  return {uEcho: k, uEk: env.ex, uEw: ECHO_W[S.calm ? 1 : 0], uEN: n, uER: U, uEI: I, uEW: W, uEAN: na, uEA: A, uMe: me.pos, uEb: T(R.eb, 6), uEbK: R.eb ? 1 : 0};
 }
 /* a composite of its own for whoever looks through it: the one everybody else has stays as small and quick as it was */
 const echoProg = k => k > .01 ? PR.cmE || (PR.cmE = prog(FSV, CMF, 'ECHO')) : PR.cm;
 /* the composite's part. uEk: the exposure the picture gets after it, so it looks the same on every night */
-function echoUni() { return '\n#ifdef ECHO\nuniform float uEcho,uEk;uniform int uEN,uEAN,uLN;uniform vec4 uER[16],uEI[16],uEA[6],uLf[12],uLg[12];uniform vec3 uMe;\n#endif\n' }
+function echoUni() { return `
+#ifdef ECHO
+uniform float uEcho,uEk,uEw,uEbK;uniform int uEN,uEAN;uniform vec4 uER[16],uEI[16],uEA[6];uniform vec2 uEW[16];uniform vec3 uMe;uniform sampler2D uEb;
+/* the light that the last pass turns into this tone on the screen (30-render FNF: aces, then the 1/2.2) */
+vec3 echoTone(vec3 s){vec3 y=pow(clamp(s,0.,.97),vec3(2.2)),a=2.51-2.43*y,b=.59*y-.03;return (b+sqrt(b*b+.56*a*y))/(2.*a);}
+#endif
+` }
 function echoGLSL() {
   return `
 #ifdef ECHO
-if(uEcho>0.){vec3 nn=normalize(cross(dFdx(P),dFdy(P)));if(dot(nn,r)>0.)nn=-nn;float lum=dot(c,vec3(.3,.5,.2))*uEk,near=sky?0.:exp(-dot(P-uMe,P-uMe)*.012);
-  /* light: a shell a few steps deep, and what shines by itself as a smudge */
-  vec3 b=vec3(.42,.47,.55)*(1.-exp(-lum*7.))*.34*near+vec3(.75,.8,.88)*max(lum-.8,0.)*.10+vec3(.004,.006,.009);
-  /* the ground under it and what stands on it, felt more than seen, even on the blackest night */
-  if(!sky)b+=vec3(.040,.047,.060)*near*(.35+1.1*texture(uNo,P.xz*.23+P.y*.31).r)*(.7+.3*nn.y);
-  vec3 e=vec3(0);vec2 gx=dFdx(P.xz)*.35,gy=dFdy(P.xz)*.35;/* (taken here: inside the loop below neighbouring pixels go different ways) */
-  if(!sky)for(int i=0;i<16;i++){if(i>=uEN)break;vec4 q=uER[i],k=uEI[i];vec3 w=P-q.xyz;float d=length(w);if(d>q.w+k.y*3.&&d>2.6)continue;float x=(d-q.w)/k.y;
-   /* the front, a finer second one close behind it, and a thin wake: what it has passed goes dark again */
-   float x2=(d-q.w+k.y*2.6)/(k.y*.7),ring=exp(-x*x)+.28*exp(-x2*x2)+.07*exp(-max(-x,0.)*.9)*step(d,q.w);
-   /* whoever made it glows, a column where they stand, while it is fresh */
-   if(k.w<1.5||k.w>3.5){vec3 u=w-vec3(0,clamp(w.y,-.2,k.w>3.5?2.6:1.5),0);ring+=1.1*exp(-dot(u,u)*2.2)*smoothstep(1.,.1,q.w/max(k.z,1.));}
-   float sh=.3+.7*max(dot(nn,-w/max(d,.01)),0.),fl=.45+.62*textureGrad(uNo,P.xz*.35+q.xz,gx,gy).r;
-   vec3 col=k.w<.5?vec3(.72,.88,1.):k.w<1.5?vec3(1.,.82,.6):k.w<2.5?vec3(.30,.42,.66):k.w<3.5?vec3(.45,.85,.85):vec3(.95,.50,.42);
-   e+=col*ring*sh*fl*k.x*1.5;}
+if(uEcho>0.){float z=sky?900.:L,zc=lz(d);vec2 pq=uPx*1.5;
+  float zl=lz(texture(uD,v-vec2(pq.x,0.)).r),zr=lz(texture(uD,v+vec2(pq.x,0.)).r),zd=lz(texture(uD,v-vec2(0.,pq.y)).r),zu=lz(texture(uD,v+vec2(0.,pq.y)).r);
+  /* where one thing ends before another: a line, on the nearer one (a slope has none) */
+  float ln=sky?0.:smoothstep(.035,.22,(max(zl-zc,0.)*step(zc,zl)+max(zr-zc,0.)+max(zd-zc,0.)+max(zu-zc,0.)-abs(zl-zr)*.5-abs(zd-zu)*.5)/zc);
+  vec3 nn=normalize(cross(dFdx(P),dFdy(P))+1e-9);if(dot(nn,r)>0.)nn=-nn;
+  /* bark, leaves, stones: what is darker than what lies round it in the picture there was, whatever light that had */
+  float l0=dot(cA.rgb,vec3(.3,.5,.2)),la=0.;for(int i=0;i<4;i++){vec2 q=uPx*vec2(i<2?float(i)*6.-3.:0.,i<2?0.:float(i)*6.-15.);la+=dot(texture(uC,v+q).rgb,vec3(.3,.5,.2));}
+  float det=clamp(1.-l0/max(la*.25,1e-6),-.6,.8);
+  /* the waves: ink for what they have washed over, a line where each front is now, a blot where a loud one came from */
+  float ink=0.,cold=0.,warm=0.,blot=0.,dm=sky?99.:length(P-uMe);
+  for(int i=0;i<16;i++){if(i>=uEN)break;vec4 q=uER[i],k=uEI[i];float wk=uEW[i].x,own=k.w>1.5&&k.w<2.5?1.:0.;
+   vec3 cq=q.xyz-uCam;float tq=dot(cq,r),age=q.w/k.y;
+   if(own<.5&&tq>.5){float h=length(cq-r*tq),s=.30+k.z*.011+tq*.006;blot+=k.x*exp(-h*h/(s*s))*smoothstep(0.,.07,age)*exp(-age*3.2)*smoothstep(4.,24.,k.z);}
+   if(sky)continue;vec3 w=P-q.xyz;float dd=length(w);if(dd>k.z)continue;float a=(q.w-dd)/k.y,far=1.-dd/k.z,I=k.x*far*sqrt(far);
+   if(wk>0.)ink+=I*smoothstep(-.015,.09,a)*exp(-max(a,0.)/wk)*(.62+.38*dot(nn,-w/max(dd,.01)));
+   float wd=.10+.022*q.w,x=(dd-q.w)/wd,x2=(dd-q.w+wd*3.1)/(wd*.8),f=I*(exp(-x*x)+.45*exp(-x2*x2));if(own>.5)cold+=f*1.1;else warm+=f;}
+  float sh=1.-exp(-ink*1.9);
+  /* and always a hint of what it stands on and what is within an arm's reach or two: its own skin and breath */
+  sh=max(sh,.34*exp(-dm*dm*.030)*smoothstep(3.4,1.2,P.y-uMe.y));
+  float pv=mix(.16,1.,exp(-z*.030)),fc=clamp(dot(nn,-r),0.,1.);
+  float up=clamp(nn.y,0.,1.),dt=exp(-z*.045);
+  float t=sky?0.:(.20+.34*(1.-fc)+.26*(1.-up)*(1.-up)+det*.62*dt+.62*ln*(.35+.65*dt))*pv;t=clamp(t*1.15,0.,1.)*sh;
+  /* the paper: fog that hardly moves */
+  float fg=texture(uNo,r.xz*.55/(1.2+abs(r.y))+uTime*vec2(.0021,.0013)).r*.6+texture(uNo,vec2(atan(r.x,r.z)*.9,r.y*1.3)+uTime*vec2(-.0016,.0009)).g*.4;
+  vec3 pap=uEw*vec3(.985,1.,1.012)*(.93+.12*fg);
+  vec3 col=mix(pap,vec3(.045,.060,.090),t);
+  float cf=1.-exp(-cold*.85),wf=1.-exp(-warm*1.15);
+  col=mix(col,vec3(.24,.29,.36),cf*.55*(.4+.6*pv));col=mix(col,vec3(.50,.17,.08),wf*.62*(.35+.65*pv));
+  col=mix(col,vec3(.52,.16,.07),(1.-exp(-blot*.9))*.55);
+  /* off the screen: that edge darkens */
   float ed=max(abs(v.x*2.-1.),abs(v.y*2.-1.));vec2 sq=(v*2.-1.)*vec2(uPx.y/uPx.x,1.),sd=sq/max(length(sq),.001);
-  for(int i=0;i<6;i++){if(i>=uEAN)break;vec4 a=uEA[i];float m=pow(max(dot(sd,a.xy),0.),14.)*smoothstep(.62,1.,ed)*a.z;e+=(a.w<.5?vec3(.6,.8,1.):a.w<1.5?vec3(1.,.75,.5):a.w<3.5?vec3(.45,.85,.85):vec3(.95,.5,.42))*m*.8;}
-  /* hearts: a soft beat at the chest, and a ring going out from each beat. Through a trunk only a hint of it */
-  for(int i=0;i<12;i++){if(i>=uLN)break;vec4 q=uLf[i],g=uLg[i];vec3 w=q.xyz-uCam;float t=dot(w,r);if(t<.3)continue;float h=length(w-r*t),s=max(g.x,t*.015);if(h>s*9.)continue;
-   float rr=(h-s*(.9+3.3*g.y))/(s*(.30+.5*g.y)),oc=sky?1.:mix(.3,1.,smoothstep(1.3,.5,t-L));
-   e+=mix(vec3(1.,.56,.50),vec3(.95,.27,.22),g.w)*(exp(-h*h/(s*s*.36))*1.15+exp(-h*h/(s*s*2.2))*.28+exp(-h/(s*2.1))*.16+exp(-rr*rr)*(1.-g.y)*(1.-g.y)*.32*g.z)*q.w*oc;}
-  e/=1.+.8*max(0.,max(e.x,max(e.y,e.z))-.6);/* (many at once never wash the picture out) */
-  c=mix(c,(b+e)/max(uEk,1e-4),uEcho);}
+  for(int i=0;i<6;i++){if(i>=uEAN)break;vec4 a=uEA[i];float m=pow(max(dot(sd,a.xy),0.),12.)*smoothstep(.55,1.,ed)*a.z;col=mix(col,vec3(.42,.13,.06),min(m*.6,.6));}
+  /* who moves: ember where the body faces, near black at its edges, trembling a little as sound does */
+  if(uEbK>.5){vec2 e=1.2/vec2(textureSize(uEb,0));vec2 tr=(texture(uNo,v*vec2(3.1,2.3)+uTime*vec2(.9,.7)).rg-.5)*uPx*5.;vec2 u=v+tr;
+   vec2 b=(2.*texture(uEb,u).rg+texture(uEb,u+e).rg+texture(uEb,u-e).rg+texture(uEb,u+vec2(e.x,-e.y)).rg+texture(uEb,u+vec2(-e.x,e.y)).rg)/6.;float bk=smoothstep(.04,.62,b.x)*max(b.x,.0)/max(b.x,.62);bk=max(bk,b.x);
+   float ha=0.;for(int i=0;i<8;i++){float an=float(i)*.7854+.3;vec2 o=vec2(cos(an),sin(an))*uPx*(uPx.y>.0016?1.:2.);ha+=.6*texture(uEb,u+o*5.).r+.4*texture(uEb,u+o*13.).r;}
+   col=mix(col,vec3(.50,.20,.12),ha*.125*.42*(1.-bk));
+   float f=b.y/max(b.x,.01);col=mix(col,mix(vec3(.045,.014,.020),vec3(.60,.135,.045),f*f*f*.9),bk);}
+  c=mix(c,echoTone(col)/max(uEk,1e-4),uEcho);}
 #endif
 `;
 }
@@ -145,4 +187,4 @@ if(uEcho>0.){vec3 nn=normalize(cross(dFdx(P),dFdy(P)));if(dot(nn,r)>0.)nn=-nn;fl
 { const f = fxHook; fxHook = e => { f(e); if (G.ents && G.phase != 'menu') fenced('echo', () => { echoEv(e); paleEar(e); paleMap(e); paleTurn(e) }) } }
 { const f = waterEv; waterEv = (t, x, y, z, s) => { f(t, x, y, z, s); if (!echoOn() || !/^(splash|plunge|wade|swim)$/.test(t)) return;
   const own = hypot(x - G.me.pos[0], z - G.me.pos[2]) < 2.2, R = /^(sp|pl)/.test(t) ? 14 + 22 * clamp(s ?? 1) : 8;   // (its own wading shows it no more than its own steps do)
-  if (own) echoAdd([x, y, z], min(12, R * .6), .3, 2); else echoAdd([x, y, z], R, t == 'splash' ? .8 : .5, 3) } }
+  if (own) echoAdd([x, y, z], min(12, R * .6), .3, 2, 'wade'); else echoAdd([x, y, z], R, t == 'splash' ? .8 : .5, 3) } }

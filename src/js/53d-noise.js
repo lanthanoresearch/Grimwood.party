@@ -12,7 +12,7 @@ const NOISE = {rings: [], T: 2.2, by: null, h: {}};
 /* k: 'steps', 'fright' (animals off in a panic), 'call', 'splash'. o: g the group (0-5) or a name, by the id of who scared them */
 function noiseMade(p, R, k, o = {}) {
   R *= typeof wxEar == 'function' ? wxEar(p) : 1; if (!(R > 0)) return;
-  echoAdd(p, min(R * .5, 60), k == 'steps' ? .6 : 1, k == 'splash' ? 3 : 0);
+  echoAdd(p, min(R * .5, 60), k == 'steps' ? .6 : 1, k == 'splash' ? 3 : 0, k == 'steps' ? 'wild' + o.g : null);
   const me = G.me; if (me && me.mon && alive(me)) { const d = dist2(p, me.pos); if (d < R) noiseRing(p, d) }
   if (G.host && G.phase == 'play' && k != 'call') for (const e of G.ents) if (e.ai && alive(e)) { const d = dist2(p, e.pos); if (d < R && d > 1) noiseHeard(e, {p, k, d, ...o}) }
 }

@@ -134,7 +134,7 @@ function aimPoint(e) {
     e.aimO = CAMV.pos; e.aimD = CAMV.D;
     if (e.state == 'tree') return {p: U.p, who: null};   // it leaps off to there
     const H = !t && e.ground && stompTarget(e) || monTarget(e, t ? MA.range + .4 : MA.range);
-    if (H) return {p: add(H.pos, [0, lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H, lean: H !== U.who};
+    if (H && echoSees(H)/* (never on somebody it does not see: 87c) */) return {p: add(H.pos, [0, lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H, lean: H !== U.who};
     return {p: U.p, who: null, far: dist2(U.p, e.pos) > MC.reach + .8};
   }
   if (k == 'flaregun') return {p: U.p, who: U.who, far: U.open};   // up into the sky, or straight at something (54c)
@@ -167,7 +167,7 @@ function seeThrough(dt, me, a) {
   SEE.e = on ? me : null; if (!on) { SEE.h.length = 0; return }
   const W = me.rig.w, cam = CAMV.pos, cand = [];
   if (a && a.p && !a.who && !a.far) cand.push({id: 'dot', p: a.p, r: .4});
-  for (const h of hunters()) if (alive(h) && h.state != 'held' && h.state != 'pinned' && dist(h.pos, me.pos) < 45)
+  for (const h of hunters()) if (alive(h) && h.state != 'held' && h.state != 'pinned' && dist(h.pos, me.pos) < 45 && echoSees(h))
     cand.push({id: h.id, p: add(h.pos, [0, h.state == 'crawl' || h.state == 'down' || h.prone ? .35 : .95, 0]), r: h === (a && a.who) ? 1.15 : 1});
   const live = new Set();
   for (const c of cand) {

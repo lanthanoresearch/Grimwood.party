@@ -71,7 +71,7 @@ uniform vec4 uHeat;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.16+zf*.004)discard;/* (its fur stands off its skin) */
  float head=clamp(vHd,0.,1.),h=(.5+.08*head)*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP))));
- o=vec4(h*mix(uHeat.y,uHeat.x,head)*uHeat.w,0.,0.,1.);}`;
+ o=vec4(h*mix(uHeat.y,uHeat.x,head)*uHeat.w,0.,0.,1.);if(uHeat.w<0.)o=vec4(-uHeat.w,-uHeat.w*abs(dot(normalize(vN),normalize(uCam-vP))),0.,1.);}`;
 
 /* its programs, one for each pass of the people's (lit, depth, mask, heat) */
 const BEASTP = new Map();

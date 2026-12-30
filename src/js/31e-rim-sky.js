@@ -141,7 +141,7 @@ function rimSkySee(S, cam) {
     /* a camera over the shoulder stands a few metres behind (the creature's further): then it is where they stand that counts */
     if (ec > -20) g = smooth(-10, -6, max(ec, min(rimDist(S.me.pos[0], S.me.pos[2]), ec + 7)));
     g *= smooth(.45, .9, env.dk);                        /* it goes out with the dawn */
-    g *= 1 - clamp(S.post.sense || 0);                   /* heat, life and echo sight see what they always saw */
+    g *= 1 - clamp(max(S.post.sense || 0, S.post.echo || 0)); /* heat and sound sight see what they always saw */
     if (S.post.th) g *= 1 - S.post.th;
     if (S.post.nv) g *= .35;                             /* night glasses would only glare */
   }
