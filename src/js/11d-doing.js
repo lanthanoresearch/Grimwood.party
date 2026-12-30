@@ -149,7 +149,7 @@ Rig.prototype.doLeg = function (i, D, hip, an, ba, up, pole, yaw, gy) {
   if (kw > .005) {
     let A, B, U, Pl;
     /* the thigh from the hip to a knee on the ground, as far ahead as it reaches from that height, the shin back from there */
-    const k0 = (D.kx || (D.kx = [0, 0]))[i], k1 = D.kz ? sqrt(max(.0, .43 ** 2 - max(0, D.y0 + D.ho - gy(hip[0], hip[2]) - .055) ** 2)) : k0 /* (from how low they kneel, not from where the hip is while getting up) */, kx = D.kx[i] = w < .3 || !k0 && !k1 ? k1 : k0 + clamp(k1 - k0, -2.6 * (this.rdt || 0), 2.6 * (this.rdt || 0)) /* (it slides there: nearly upright on it, a hair of height is a hand of way) */, kneel = () => {
+    const k0 = (D.kx || (D.kx = [null, null]))[i], k1 = D.kz ? sqrt(max(.0, .43 ** 2 - max(0, D.y0 + D.ho - gy(hip[0], hip[2]) - .055) ** 2)) : k0 || 0 /* (from how low they kneel, not from where the hip is while getting up) */, kx = D.kx[i] = w < .3 || k0 == null ? k1 : k0 + clamp(k1 - k0, -2.6 * (this.rdt || 0), 2.6 * (this.rdt || 0)) /* (it slides there: nearly upright on it, a hair of height is a hand of way) */, kneel = () => {
       A = add(hip, add(mul(f, kx - .43), mul(l, sg * (.03 + .05 * D.k2)))); const gh = D.y0; A[1] = clamp(gy(A[0], A[2]), gh - .3, gh + .22) + .155; B = add(A, mul(f, -.05)); B[1] = clamp(gy(B[0], B[2]), gh - .3, gh + .22) + .028; U = norm(add(f, [0, .15, 0]));
       const K = add(hip, add(mul(f, kx), mul(l, sg * .07 * D.k2))); K[1] = clamp(gy(K[0], K[2]), gh - .2, gh + .2) + .055; Pl = sub(K, mix3(hip, A, .5));
     };
