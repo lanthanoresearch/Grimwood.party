@@ -108,7 +108,7 @@
 #cust .tcard{position:relative;pointer-events:auto;height:var(--card);display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:46px minmax(0,1fr);align-items:center;gap:6px 12px;padding:10px 14px;border:1px solid var(--pg-line);border-radius:var(--pg-r);background:var(--face);box-shadow:0 20px 56px rgba(0,0,0,.5);overflow:hidden}
 #cust .tcard .tinfo{display:contents}
 #cust .tcard .tpic{width:46px;height:46px}#cust .tcard .tpic svg{width:34px;height:34px}
-#cust .tcard h3{height:auto;max-height:46px;font:400 calc(18px*var(--k))/1.15 var(--serif)}
+#cust .tcard h3{height:46px;display:flex;align-items:center;font:400 calc(18px*var(--k))/1.15 var(--serif)}
 #cust .tcard .tstats{grid-column:1/-1;align-self:start;max-height:none;gap:1px 12px;font-size:calc(12.5px*var(--k));line-height:1.35}
 #cust .tcard .topen,#cust .stbtn{display:none}
 #cust .tstats .tnone{color:var(--dim)}
@@ -117,7 +117,7 @@
 
 /* ---------- both kinds of phone: the stats behind a button, the thing as a button ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-aspect-ratio:4/5){
- #cust{--head:48px}
+ #cust{--head:48px;--bw:calc(150px*var(--k))}
  #cust .ctabs .csec{display:grid;grid-template-columns:1fr 1fr}
  #cust .ctabs[data-grp=person] button[data-grp=loadout],#cust .ctabs[data-grp=loadout] button[data-grp=person]{display:none}
  /* (which group is on is said by the two tabs) */
@@ -126,22 +126,24 @@
  #cust .ctabs button[data-v] svg{width:19px;height:19px}
  #cust .ctabs button[data-v] span{white-space:normal}
 
- #cust .stbtn{position:absolute;z-index:2;display:flex;align-items:center;gap:6px;min-height:40px;max-width:180px;padding:0 9px 0 10px;border:1px solid var(--pg-line);border-radius:12px;background:rgba(12,14,12,.82);color:var(--ink);font:400 calc(14px*var(--k))/1.1 var(--sans);white-space:nowrap;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+ #cust .stbtn{position:absolute;z-index:2;display:flex;align-items:center;gap:6px;width:var(--bw);height:40px;padding:0 9px 0 10px;border:1px solid var(--pg-line);border-radius:12px;background:rgba(12,14,12,.82);color:var(--ink);font:400 calc(13px*var(--k))/1.1 var(--sans);white-space:nowrap;pointer-events:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)}
  #cust .stbtn svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  #cust .stbtn .sg{color:var(--em2)}
- #cust .stbtn .cv{width:14px;height:14px;color:var(--dim);transition:transform .18s}
+ #cust .stbtn .cv{position:absolute;right:9px;width:14px;height:14px;color:var(--dim);transition:transform .18s}#cust .stbtn:is(.good,.bad) .cv{opacity:0}
+ #cust[data-stats=open] .stbtn{padding-right:29px}
  #cust .stbtn:hover{border-color:var(--em)}
- #cust .stbtn.good b{color:var(--good)}#cust .stbtn.bad b{color:#ee7a63}#cust .stbtn b{font-weight:400}
- #cust[data-stats=open] .stbtn{border-color:var(--pg-selb);background:var(--pg-sel);box-shadow:none}
+ #cust .stbtn.good b{color:var(--good)}#cust .stbtn.bad b{color:#ee7a63}#cust .stbtn b{flex:1;min-width:0;font-weight:400;text-align:left}
+ #cust[data-stats=open] .stbtn{width:auto;border-color:var(--pg-selb);background:var(--pg-sel);box-shadow:none}
  #cust[data-stats=open] .stbtn .cv{transform:rotate(180deg)}
  #cust[data-stats=shut] .spanel{display:none}
  #cust .spanel h3{display:none}
  #cust .spanel .sttop{position:absolute;min-height:40px;margin:0}
  #cust .sttabs button{min-height:34px;padding:0 10px}
 
- #cust .tcard{position:absolute;height:40px;width:auto;max-width:148px;display:flex;gap:5px;padding:0 10px 0 5px;border-radius:12px;background:rgba(12,14,12,.82);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+ /* (as wide for every thing, and the Stats button for every word on it, so nothing here moves when you pick something) */
+ #cust .tcard{position:absolute;height:40px;width:calc(144px*var(--k));display:flex;gap:5px;padding:0 10px 0 5px;border-radius:12px;background:rgba(12,14,12,.82);box-shadow:0 6px 20px rgba(0,0,0,.4)}
  #cust .tcard .tpic{flex:none;width:36px;height:32px}#cust .tcard .tpic canvas{width:36px;height:32px}#cust .tcard .tpic svg{width:26px;height:26px}
- #cust .tcard h3{font:400 calc(13px*var(--k))/1.1 var(--sans);max-height:none}
+ #cust .tcard h3{flex:1;height:100%;font:400 calc(13px*var(--k))/1.1 var(--sans);max-height:none}
  #cust .tcard .tstats{display:none}
  #cust .tcard .topen{display:block;position:absolute;inset:0;border-radius:inherit}
  #cust .tcard .topen svg{display:none}
@@ -152,7 +154,7 @@
 
 /* ---------- a phone held sideways ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- #cust{--edge:0px;--rail:104px;--lw:calc(clamp(266px,35vw,312px) + var(--sl));--sw:226px}
+ #cust{--edge:0px;--rail:104px;--lw:calc(clamp(266px,35.8vw,316px) + var(--sl));--sw:226px}
  :root.tx2 #cust{--rail:112px;--lw:calc(clamp(272px,37vw,328px) + var(--sl));--sw:252px}
  #cust::before{background:linear-gradient(90deg,rgba(4,6,5,.7) 0%,rgba(4,6,5,.55) 36%,rgba(4,6,5,0) 50%)}
  #cust .cpanel{left:0;grid-template-columns:calc(var(--rail) + var(--sl)) minmax(0,1fr);border-width:0 1px 0 0;border-radius:0}
@@ -162,7 +164,7 @@
  #cust #nm.nmttl{font-size:calc(17px*var(--k))}
  #cust .chead .save{padding:0 11px;font-size:16px}
  #cust .ctabs{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:3px;padding:5px 4px 4px calc(4px + var(--sl))}
- #cust .ctabs button[data-v]{font-size:calc(11.5px + (var(--k) - 1)*4px)}
+ #cust .ctabs button[data-v]{gap:1px;font-size:calc(11.5px + (var(--k) - 1)*4px)}#cust .ctabs button[data-v] svg{width:17px;height:17px}
  #cust .ctabs .csec{grid-column:1/-1;grid-template-columns:1fr;gap:2px;padding:2px;order:-2}
  #cust .ctabs .csec button{min-height:30px;font-size:calc(15px*var(--k))}
  #cust .ctabs .lobar{grid-column:1/-1;order:-1;margin:0}
@@ -174,7 +176,7 @@
  #cust .gear .kitg{--pw:50px}
  #cust .sside{top:0;bottom:0;right:0;width:calc(var(--sw) + 16px + var(--sr));animation:fade .4s both}
  #cust .stbtn{right:calc(8px + var(--sr));top:calc(8px + var(--st))}
- #cust .tcard{right:calc(8px + var(--sr));bottom:calc(8px + var(--sb));max-width:200px}
+ #cust .tcard{right:calc(8px + var(--sr));bottom:calc(8px + var(--sb))}
  #cust .spanel{position:absolute;right:calc(8px + var(--sr));top:calc(8px + var(--st));width:var(--sw);padding:46px 10px 7px;border-radius:12px;--rmax:calc(23px*var(--k));--sf:calc(13.5px*var(--k));--room:calc(100dvh - 118px - var(--st) - var(--sb))}
  #cust .spanel .sttop{left:4px;top:1px}#cust .sttabs button{padding:0 7px}
 }
@@ -199,8 +201,8 @@
  /* open: a band on the sheet's back, the buttons still where they were */
  #cust .spanel{padding:9px calc(12px + var(--sr)) 54px calc(12px + var(--sl));border-width:1px 0 0;border-radius:18px 18px 0 0;box-shadow:none;--rmax:calc(21px*var(--k));--sf:calc(13px*var(--k));--room:calc((100dvh - var(--cp))*.5)}
  #cust[data-stats=open] .cpanel{border-radius:0;box-shadow:none}
- #cust .spanel .sttop{left:50%;bottom:8px;transform:translateX(-50%)}
- #cust[data-stats=open] .tcard{padding:0 3px}#cust[data-stats=open] .tcard h3{display:none}
+ #cust .spanel .sttop{left:calc(116px*var(--k) + var(--sl));bottom:8px}
+ #cust[data-stats=open] .tcard{width:auto;padding:0 3px}#cust[data-stats=open] .tcard h3{display:none}
  #stats{--rh:min(var(--rmax),calc(var(--room)/var(--m,12)));grid-template-rows:repeat(var(--m,12),var(--rh));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:14px}
 }
 

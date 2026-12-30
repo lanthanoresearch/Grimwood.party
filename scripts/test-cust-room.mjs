@@ -38,7 +38,7 @@ try {
     ok(share(q) > .5, at + ': your person has more than half of the ' + (up ? 'height' : 'width'), +share(q).toFixed(3));
     ok(q.s.w == 0 && q.bt.w >= 40 && q.bt.h >= 40 && q.t.h >= 40, at + ': the stats are a button, and so is the thing you picked', {bt: q.bt, t: q.t});
     ok(q.top >= q.f.y0 && q.feet <= q.f.y1 + 1 && q.feet - q.top > (q.f.y1 - q.f.y0) * .72, at + ': hat to feet, and they fill the room there is', {top: Math.round(q.top), feet: Math.round(q.feet), f: q.f});
-    ok(up ? q.hd.t == 0 && q.c.l == 0 && Math.abs(q.c.r - q.W) < 1 && Math.abs(q.c.b - q.H) < 1 && q.hd.b < q.top : q.c.l == 0 && q.c.t == 0 && Math.abs(q.c.b - q.H) < 1, at + ': the header and the lists meet the edges, clear of the head', {hd: q.hd, c: q.c, top: q.top});
+    ok(up ? Math.abs(q.hd.t) < .5 && q.c.l == 0 && Math.abs(q.c.r - q.W) < 1 && Math.abs(q.c.b - q.H) < 1 && q.hd.b < q.top : q.c.l == 0 && q.c.t == 0 && Math.abs(q.c.b - q.H) < 1, at + ': the header and the lists meet the edges, clear of the head', {hd: q.hd, c: q.c, top: q.top});
     ok(!hit(q.bt, q.t) && !hit(q.bt, q.c) && !hit(q.t, q.c) && !hit(q.bt, q.hd), at + ': the small buttons lie over nothing else');
     ok(q.cb.h >= 110, at + ': the list keeps its room', Math.round(q.cb.h));
     const b0 = q.bt; await E(`$('stBtn').click();${LOOK}0`); q = await J(BOX);

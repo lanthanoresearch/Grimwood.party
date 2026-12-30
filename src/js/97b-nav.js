@@ -84,6 +84,9 @@ function navFind(cur, list, x, y) {
     const I = Q.filter(k => p.contains(k.e) && (y || !k.side)); if (!I.length) { if (p == document.body) break; continue }
     if (!y) return I.reduce((a, b) => b.f + abs(b.q.y - C.y) * .5 < a.f + abs(a.q.y - C.y) * .5 ? b : a).e;
     const n = I.reduce((a, b) => b.f < a.f - .5 || abs(b.f - a.f) < .5 && b.q.h < a.q.h ? b : a), row = I.filter(k => y > 0 ? k.q.t < n.q.b - n.q.h * .5 : k.q.b > n.q.t + n.q.h * .5);
+    /* Customize on an upright phone: its header is at the top of the screen and its lists at the foot, and the small buttons over
+       your person are between the two */
+    if (p.classList.contains('cpanel') && Q.some(k => !p.contains(k.e) && k.f < n.f - 40)) continue;
     const s = k => navGap(ax, k.q.l, k.q.r) * 10 + abs(k.q.x - C.x) * .1;
     return row.reduce((a, b) => s(b) < s(a) ? b : a).e;
   }
