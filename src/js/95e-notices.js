@@ -14,14 +14,14 @@ function seenY() {
 /* what is on the screen now and how bad it is to cover it: [left, top, right, bottom, weight] */
 function noteTaken() {
   const R = [], W = innerWidth, H = innerHeight;
-  for (const e of document.querySelectorAll('button,input,a,h1,h2,h3,[role=tab],p,b,label')) {
+  for (const e of document.querySelectorAll('button,input,a,h1,h2,h3,[role=tab],p,b,label,.chlog>*')) {
     if (e.closest('#nc,#achT,#toast,#navR,#osk')) continue;
     const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
     const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; if (x < 0 || y < 0 || x >= W || y >= H) continue;
     if (e.checkVisibility && !e.checkVisibility({visibilityProperty: true, opacityProperty: true})) continue;
     const t = document.elementFromPoint(x, y); if (t && t != e && !e.contains(t) && !t.contains(e)) continue;   // something lies over it
     const head = e.closest('header,[role=tablist],.lhead'), act = e.matches('button,input,a');
-    R.push([r.left, r.top, r.right, r.bottom, head || e.matches('.big,.go,h1,h2') ? 120 : act ? 24 : 7]);
+    R.push([r.left, r.top, r.right, r.bottom, head || e.matches('.big,.go,h1,h2') ? 120 : act || e.closest('#chP,#dlg') ? 24 : 7]);
   }
   return R;
 }

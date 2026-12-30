@@ -158,7 +158,7 @@ function achToastOK() {
   /* falling off the world: that view first (21c rimFallCam) */
   if (G.phase == 'play' && G.me && !alive(G.me) && (G.me.deadT || 0) < 11 && rimOver(G.me.pos)) return false;
   /* a phone shows one card at a time (95e-notices): a friend's card first */
-  if (noteMenus() && noteSmall() && (NC.list.length || DLG.on)) return false;
+  if (noteMenus() && noteSmall() && (NC.list.length || DLG.on || !$('chP').hidden)) return false;
   /* on a phone the character screen has no room for it: it would lie over the stats you are watching, or over the
      choices. It comes when you are done there */
   if (!$('cust').hidden && (innerWidth < 700 || innerHeight < 501)) return false;

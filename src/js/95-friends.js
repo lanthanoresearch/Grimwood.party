@@ -546,7 +546,7 @@ function frDraw() {
     }
     if (FR.rin.length) {
       L.append(sec('Friend requests', FR.rin.length));
-      for (const r of FR.rin) L.append(frRow(cleanName(r.name) || 'Someone', 'Wants to be friends', '', [frBtn('Accept', 'sm go', () => frAnswer(r, true)), frBtn('Decline', 'sm', () => frAnswer(r, false))], '', r));
+      for (const r of FR.rin) L.append(frRow(cleanName(r.name) || 'Someone', 'Wants to be friends', '', [frBtn('Accept', 'sm go', () => frAnswer(r, true)), frBtn('Decline', 'sm', () => frAnswer(r, false))], 'rq', r));
     }
     /* the people in this game */
     const P = inGamePeople(), here = new Set(P.map(p => p.fc).filter(Boolean));
