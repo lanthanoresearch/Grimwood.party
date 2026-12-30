@@ -13,7 +13,7 @@ float skH(vec3 p,vec2 kf){float w=fb(p*5.),c=abs(fb(vec3(p.x*10.,p.y*5.5,p.z*10.
 vec3 skN(vec3 p,vec3 n,vec2 kf,float e,out float h0){vec3 a=normalize(cross(n,abs(n.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),b=cross(n,a);h0=skH(p,kf);return -((skH(p+a*e,kf)-h0)*a+(skH(p+b*e,kf)-h0)*b)/e;}
 /* its colour: ash grey, brown where it is thick, nearly black where it has sunk in and in the tears, whose dried edges curl up pale */
 vec3 skA(vec3 p,float h,float ao){float f=fb(p*4.+11.),q=fb(p*15.+5.);vec3 A=mix(vec3(.040,.031,.025),vec3(.108,.093,.077),smoothstep(.30,.68,f));A=mix(A,vec3(.105,.068,.045),smoothstep(.52,.72,q)*.6);
- A*=.62+.76*q;A=mix(A,vec3(.205,.185,.155),smoothstep(.0024,.0052,h)*.55);A*=mix(1.,.16,smoothstep(-.0022,-.0062,h));return A*mix(.45,1.,smoothstep(.25,.85,ao));}
+ A*=.52+.66*q;A=mix(A,vec3(.185,.185,.155),smoothstep(.0024,.0052,h)*.55);A*=mix(1.,.16,smoothstep(-.0022,-.0062,h));return A*mix(.45,1.,smoothstep(.25,.85,ao));}
 `;
 const SKIN_NOISE = `float v3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float n=i.x+i.y*57.+i.z*113.;vec4 a=fract(sin(vec4(n,n+1.,n+57.,n+58.))*43758.5),b=fract(sin(vec4(n+113.,n+114.,n+170.,n+171.))*43758.5);vec4 c=mix(a,b,f.z);vec2 d=mix(c.xz,c.yw,f.x);return mix(d.x,d.y,f.y);}
 float fb(vec3 p){return v3(p)*.55+v3(p*2.1+3.)*.28+v3(p*4.3+7.)*.17;}`;
@@ -73,20 +73,20 @@ void main(){vec3 p=vR;float gone=1.;if(uFm>0.){gone=skGone(p);if(gone<0.)discard
  else{
   vec2 kf=vec2(smoothstep(.0055,.0018,px),smoothstep(.0014,.0005,px))*(uFine>.5?1.:0.);float h;d=skN(p,nr,kf,max(px,.0012),h);float dep=1.-vAO;
   A=skA(p,h,vAO);R=.88+.1*v3(p*40.);
-  if(sin_>.01){/* dried sinew: dark cords */float s=v3(vec3(p.x*95.,p.y*13.,p.z*95.)+fb(p*9.)*2.);vec3 S=mix(vec3(.040,.018,.013),vec3(.150,.088,.058),smoothstep(.35,.8,s));A=mix(A,S,sin_*.85);d+=nz3(vec3(p.x*110.,p.y*16.,p.z*110.))*.7*sin_;R=mix(R,.68,sin_);}
+  if(sin_>.01){/* dried sinew: dark cords */float s=v3(vec3(p.x*95.,p.y*13.,p.z*95.)+fb(p*9.)*2.);vec3 S=mix(vec3(.034,.021,.016),vec3(.112,.074,.050),smoothstep(.35,.8,s));A=mix(A,S,sin_*.85);d+=nz3(vec3(p.x*110.,p.y*16.,p.z*110.))*.7*sin_;R=mix(R,.68,sin_);}
   if(bon>.01){/* bone: where the hide over it is worn through it is bare, brown at the edges; never everywhere */float wr=smoothstep(.43,.56,fb(p*13.+21.)+.10*vHd+.10*bon-.12*dep),ck=smoothstep(.86,1.,1.-abs(v3(mix(vec3(p.x*70.,p.y*11.,p.z*70.),vec3(p.x*70.,p.y*70.,p.z*11.),step(.5,vHd))+v3(p*16.)*1.6)*2.-1.))*smoothstep(.45,.7,v3(p*19.+2.)),b=bon*wr;vec3 B=mix(vec3(.245,.212,.155),vec3(.130,.094,.058),smoothstep(.35,.70,fb(p*22.+3.)))*(1.-.55*ck)*(.75+.4*v3(p*170.));A=mix(A,mix(vec3(.060,.040,.028),B,smoothstep(.15,.6,b)),smoothstep(.02,.35,b));d*=1.-.6*b;R=mix(R,.62,b);sp=mix(sp,.045,b);}
   if(cav>.01){/* inside: nothing but the dark, a little dried stuff on the walls */float s=fb(p*vec3(18.,9.,18.));A=mix(A,vec3(.0105,.0075,.0065)*(.5+1.2*s),cav);ao*=mix(1.,.30,cav);R=mix(R,.95,cav);sp*=1.-.8*cav;}
   if(gum>.01){A=mix(A,vec3(.040,.022,.017)*(.5+v3(p*80.)),gum);R=mix(R,.62,gum);ao*=mix(1.,.6,gum);}
   if(roo>.01){float s=v3(vec3(p.x*70.,p.y*24.,p.z*70.));A=mix(A,mix(vec3(.040,.029,.018),vec3(.098,.076,.050),s),roo);d=mix(d,nz3(p*90.)*.8,roo);R=mix(R,.92,roo);}
   /* earth and rotten leaves dried onto its hands and feet, and on what is up when it goes on all fours; dull moss up there */
   {float lo=smoothstep(.75,.15,p.y+.35*(fb(p*7.)-.5)),upw=smoothstep(.25,.8,-nr.z)*smoothstep(1.2,1.7,p.y),e=clamp(max(lo*.85,upw*smoothstep(.42,.62,fb(p*6.+31.))),0.,1.)*(1.-cav)*(1.-.5*ker);A=mix(A,vec3(.046,.034,.023)*(.6+.8*v3(p*60.)),e*.8);
-   float ms=upw*smoothstep(.56,.68,fb(p*8.+51.))*(1.-cav);A=mix(A,vec3(.036,.044,.018)*(.5+v3(p*190.)),ms*.8);d+=nz3(p*160.)*.9*ms*kf.x;}
+   float ms=upw*smoothstep(.56,.68,fb(p*8.+51.))*(1.-cav);A=mix(A,vec3(.030,.031,.017)*(.5+v3(p*190.)),ms*.8);d+=nz3(p*160.)*.9*ms*kf.x;}
   if(uFm>0.){/* the edge where the hide comes apart: thin as paper, dark, curling */float ed=smoothstep(.13,.0,gone);A=mix(A,vec3(.020,.012,.009),ed*.9);A=mix(A,vec3(.17,.14,.105),smoothstep(.018,.008,gone)*.7);}
  }
  A*=uTint;
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);A=mix(A,vec3(.036,.0032,.0024)*(.6+.8*v3(p*30.)),bl*.92*(1.-eye));R=mix(R,.45,bl);sp=mix(sp,.05,bl);
  {vec3 w=toW(d);w-=Ng*dot(w,Ng);float l=length(w);w*=min(1.,1.1/max(l,1e-4));N=normalize(Ng+w*.95);}
- if(uRw>.004){float k=smoothstep(0.,.3,uRw*1.35-.3*(1.-clamp(N.y*.5+.5,0.,1.))-.28*fb(p*5.+2.)),wv=fb(vec3(p.x*42.,p.y*6.+uTime*.35*uWf.y,p.z*42.)),dr=smoothstep(.56,.68,wv)*k;A*=1.-.45*k;R=mix(R,min(R,.46),k);sp=mix(sp,max(sp,.11),k);R=mix(R,.22,dr*.7);sp=mix(sp,.38,dr*.7);}
+ if(uRw>.004){float k=smoothstep(0.,.3,uRw*1.35-.3*(1.-clamp(N.y*.5+.5,0.,1.))-.28*fb(p*5.+2.)),wv=fb(vec3(p.x*42.,p.y*6.+uTime*.35*uWf.y,p.z*42.)),dr=smoothstep(.56,.68,wv)*k;A*=1.-.48*k;R=mix(R,min(R,.66),k);sp=mix(sp,max(sp,.045),k);R=mix(R,.42,dr*.6);sp=mix(sp,.12,dr*.6);/* (dead hide drinks the rain: darker, hardly a shine) */}
  if(uRw<-.004){float k=smoothstep(.62,.86,N.y*.62+fb(p*7.+3.)*.5+(-uRw-.5)*.42)*smoothstep(0.,.25,-uRw);A=mix(A,vec3(.24,.26,.29),k);R=mix(R,.8,k);}
  float ri=pow(1.-abs(dot(Ng,V)),3.2);em+=vec3(.42,.46,.55)*uAmU*ri*.16*ao*(1.-cav);
  o=vec4(lit(vP,N,Ng,A,R,ao,tr,sp)+em,1.);
@@ -129,7 +129,7 @@ const skinCharFS = () => {
   else{
    if(skin){/* first only grey, and flat: the blood is missing. Then hide, dried on a skull */float l=dot(A,vec3(.3,.55,.15));A=mix(A,vec3(.155,.146,.132)*(.72+.28*smoothstep(.02,.2,l)),w2*.80);tr*=1.-w2;sp*=1.-.5*w2;}
    /* how much of its own hide shows: everywhere there should be skin, and it comes out at the collar and the cuffs over the cloth */
-   float cl=smoothstep(.016,.0,length(vec2(ax,p.z+.005))-.088-.05*smoothstep(1.47,1.42,p.y))*smoothstep(1.405,1.45,p.y),cu=smoothstep(${n(HJ.wrL[0] - .075)},${n(HJ.wrL[0] - .035)},ax),nz=fb(p*26.+3.);
+   float cl=smoothstep(.016,.0,length(vec2(ax,p.z+.005))-.079-.05*smoothstep(1.47,1.42,p.y))*smoothstep(1.405,1.45,p.y),cu=smoothstep(${n(HJ.wrL[0] - .075)},${n(HJ.wrL[0] - .035)},ax),nz=fb(p*26.+3.);
    float hd=skin?w3*(.80+.35*smoothstep(.35,.6,nz)):w3*smoothstep(.50,.60,max(cl,cu)*(.42+.62*nz+.16*v3(p*90.))),hw=smoothstep(-.05,.10,uHid*1.25-fb(p*9.+13.)*.72-.28*v3(p*37.)-.02);hd=clamp(max(hd,hw),0.,1.);
    if(!skin){/* clothes that have lain in the ground */float dt=smoothstep(.42,.66,fb(p*7.+9.));A=mix(A,mix(A*.42,vec3(.045,.034,.024),.55),w2*(.35+.6*dt));A*=1.-.25*w3;}
    if(hd>.003){float h;vec2 kf=vec2(smoothstep(.0050,.0016,px),smoothstep(.0012,.0004,px));vec3 q=p*1.35+7.,dn=skN(q,normalize(vNr),kf,max(px*1.35,.0010),h),B=skA(q,h,.95);

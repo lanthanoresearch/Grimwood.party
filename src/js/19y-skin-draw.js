@@ -34,6 +34,8 @@ function drawSkinwalker(P, K, e, main, d) {
   if (!V) return;
   h.pos = e.pos; h.yaw = e.yaw; h.vel = e.vel; h.gore = e.gore; h.chr = e.chr; h.show = e.show; h.rw = e.rw;
   if (own) { for (const X of [V, FURP.get(V)]) { gl.useProgram(X.p); setU(X, {uWr: w, uHid: hid}) } }
+  /* through heat goggles a dead thing in clothes is as cold as it was before */
+  const H_ = K.heat && K.heat.uHeat; if (H_) { const w0 = H_[3]; H_[3] *= .7; setU(V, {uHeat: H_}); drawChars(V, K.vp, null, K.LU, K.cam, [h]); H_[3] = w0; setU(V, {uHeat: H_}) } else
   drawChars(V, K.vp, null, K.LU, K.cam, [h]);
   gl.useProgram(P.p); if (main) for (const l of [3, 4, 5, 6, 13]) gl.vertexAttrib3f(l, 0, 0, 0);
 }
