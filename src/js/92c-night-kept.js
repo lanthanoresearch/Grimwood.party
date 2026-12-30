@@ -82,7 +82,7 @@ function keptPack() {
     put('go', r2(e.gore || 0)); put('cx', r2(e.chr || 0)); put('tl', itWire(e.tool));
     if (e.mon) { o.m = 1; put('sk', e.skin); o.f = round(e.life); o.ml = e.maxLife; if (e.state == 'tree') Object.assign(o, {tree: e.tree, tr: e.tr, cl: e.climb, cp: e.cp, ta: e.ta}); return o }
     o.lb = e.limb.map(v => v ? 1 : 0); o.w = e.wound.map(r2); o.bk = e.brk.map(v => v ? 1 : 0); o.f = round(e.life);
-    put('lt', itWire(e.lt)); put('nv', itWire(e.nvg)); put('hm', itWire(e.helm)); put('bs', itWire(e.back)); put('wt', itWire(e.wt)); if (e.hip && e.hip.length) o.hp = e.hip.map(itWire); if (loopsOf(e)) o.pk = {...e.pk}; put('be', e.belt); put('sv', e.sleeve); put('hl', e.headless ? 1 : 0); put('to', e.torn); put('tg', e.tagAt && [...e.tagAt, e.tagA || 0]); put('c', e.crouch ? 1 : 0); put('pn', e.prone ? 1 : 0); put('se', e.seat); put('aw', e.away ? 1 : 0); put('hw', e.how);
+    put('lt', itWire(e.lt)); put('nv', itWire(e.nvg)); put('hm', itWire(e.helm)); put('bs', itWire(e.back)); put('wt', itWire(e.wt)); if (e.hip && e.hip.length) o.hp = e.hip.map(itWire); if (loopsOf(e)) o.pk = {...e.pk}; put('be', e.belt); put('sv', e.sleeve); put('bn', e.bnd && e.bnd.some(v => v) && e.bnd); put('hl', e.headless ? 1 : 0); put('to', e.torn); put('tg', e.tagAt && [...e.tagAt, e.tagA || 0]); put('c', e.crouch ? 1 : 0); put('pn', e.prone ? 1 : 0); put('se', e.seat); put('aw', e.away ? 1 : 0); put('hw', e.how);
     /* a body that has no line in the results (someone who left and came back as somebody new, 94c-leave) */
     if (!rows.has(e.id)) o.x = {n: e.name, ap: e.ap};
     return o;
@@ -133,7 +133,7 @@ function keptBuild(R, K) {
 function keptLay(e, o) {
   const moved = dist(e.pos, o.p) > .05 || e.rig.first;
   e.pos = [...o.p]; e.vel = [0, 0, 0]; e.gore = o.go || 0; e.chr = o.cx || 0; e.brn = 0; e.anim = null;
-  if (o.lb) { e.limb = [...o.lb]; e.brk = [...o.bk]; e.wound = [...o.w]; e.cut = o.lb.map(v => v ? 0 : 1); e.headless = o.hl || 0; e.torn = o.to || null; if (e.torn) e.tornG = 1; e.tagAt = Array.isArray(o.tg) && o.tg.length == 4 && o.tg.every(isFinite) ? o.tg.slice(0, 3) : null; e.tagA = o.tg ? o.tg[3] : 0 }
+  if (o.lb) { e.limb = [...o.lb]; e.brk = [...o.bk]; e.wound = [...o.w]; e.bnd = Array.isArray(o.bn) ? [...o.bn] : null; e.cut = o.lb.map(v => v ? 0 : 1); e.headless = o.hl || 0; e.torn = o.to || null; if (e.torn) e.tornG = 1; e.tagAt = Array.isArray(o.tg) && o.tg.length == 4 && o.tg.every(isFinite) ? o.tg.slice(0, 3) : null; e.tagA = o.tg ? o.tg[3] : 0 }
   if (!o.b) { if (moved) keptStand(e, o.y); return }
   e.state = o.s; bodyLay(e, o.p, o.b);
   e.brA = 0;   // (no breath in it yet: keptBreath)

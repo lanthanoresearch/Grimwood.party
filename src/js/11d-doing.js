@@ -100,10 +100,12 @@ Rig.prototype.doBody = function (C, S, D, e, dt, yaw) {
   const kn = D.kz, k2 = S.k2 ? 1 : 0, st = S.st == 'stoop', deep = st ? smooth(.75, .1, y) : 0, an = d > .15 ? clamp(wrapA(atan2(v[0], v[1]) - yaw), -1.1, 1.1) : 0, R = S.reach || .53, p0 = kn ? .30 : st ? .45 + .3 * deep : .10, mx = S.sf ?? (st ? .20 + .16 * deep : max(kn ? .36 : .30, min(kn ? .80 : .6, d - (kn ? .60 - .10 * smooth(.3, .1, y) : .85))));   // (what is far off is stepped or knelt up to)
   let ho = kn ? lerp(.36, .485, smooth(k2 ? .3 : .05, k2 ? .8 : .35, y)) : st ? lerp(.40, .93, smooth(0, 1, y)) : .95, best = 1e9, pi = p0, sf = 0;
   if (S.ho != null) ho = S.ho;
-  for (let a = 0; a <= 1.2 + .3 * deep; a += .075) for (let q = kn && S.back !== 0 ? -.14 : -.04; q <= mx + .001; q += max(.05, mx / 9)) {
+  const Z = D.sk, key = [y, d, ho, R, p0, mx, deep, S.back === 0 ? 1 : 0]; if (Z && key.every((v, i) => abs(v - Z[0][i]) < .002)) [pi, sf] = Z[1];   // (the same work in the same place: as just found)
+  else for (let a = 0; a <= 1.2 + .3 * deep; a += .075) for (let q = kn && S.back !== 0 ? -.14 : -.04; q <= mx + .001; q += max(.05, mx / 9)) {
     const fx = q + .455 * sin(a * .82), fy = ho + .455 * cos(a * .82), l = hypot(d - fx, y - fy), c = 60 * max(0, l - R) ** 2 + 30 * max(0, .43 - l) ** 2 + .16 * (a - p0) ** 2 + .5 * q * q;
     if (c < best) { best = c; pi = a; sf = q }
   }
+  if (best < 1e9) D.sk = [key, [pi, sf]];
   const T = {kn, k2, ho, pi: pi + (S.pi || 0), sf, an}, f0 = D.w < .02 && !(this.first && 0), w = S.quick ? 19 : S.w || 8;
   for (const q in T) { if (f0) (this.SP || (this.SP = {}))['do' + q] = [T[q], 0]; D[q] = this.spr('do' + q, T[q], q == 'kn' && f0 ? 60 : w, dt) }
   if (f0) D.ks = C.free[1] ? C.m : C.m;   // the knee on the side of the hand that works goes down
@@ -280,22 +282,26 @@ function doTieHands(C, L, kind) {
   if (u >= .34 && u < .46) { const z = smooth(.34, .46, u), via = s => { const q = lerp(1.85, 1.1, z), e_ = .012 + .03 * sin(PI * z); return {p: doRing(L, s * q, e_), ...lie(s * q), f: .6} }, mx_ = (a, b) => ({...b, p: mix3(a.p, b.p, z), pm: b.pm ? mix3(a.pm, b.pm, z) : a.pm, d: b.d ? mix3(a.d, b.d, z) : a.d}); M = mx_(via(sm), M); O = mx_(via(so), O) }
   return [M, O];
 }
+/* with what, for the whole of it: no belt left on either of them, then it is a strip off a sleeve (40-sim doUse) */
+const doWith = (C, h) => { const D = C.D; if (D.fresh || !D.tk) { D.tk = doTie(C.use); if (D.tk == 'own' && !h.belt && !C.e.belt) D.tk = 'slv' } return D.tk };
+/* the tourniquet in the hand is the one that goes on: it is not laid down first */
+const doHeldTq = C => { const t = inHand(C.e); return !!t && t.k == 'tq' };
 DOK.treat = C => {
   const h = G.ents.find(x => x.id === C.use.h), L = h && doLimb(h, C.use.limb || 0, C.k, (C.P.che || add(C.e.pos, [0, 1.3, 0]))); if (!L) return null; C.at(L.c); C.D.who = h;
-  const [M, O] = doTieHands(C, L, doTie(C.use));
-  return {h: doTwo(C, M, O), foc: madd(L.c, C.f, -.08), look: L.c, lay: 1, reach: .46, sf: clamp(hypot(L.c[0] - C.e.pos[0], L.c[2] - C.e.pos[2]) - .33, .10, .75), pi: -.10 * doBell(.34, .5, C.u)};
+  const [M, O] = doTieHands(C, L, doWith(C, h));
+  return {h: doTwo(C, M, O), foc: madd(L.c, C.f, -.08), look: L.c, lay: doHeldTq(C) ? 0 : 1, reach: .46, sf: clamp(hypot(L.c[0] - C.e.pos[0], L.c[2] - C.e.pos[2]) - .33, .10, .75), pi: -.10 * doBell(.34, .5, C.u)};
 };
 /* one's own: sitting on the ground with the leg before them; an arm with the other hand and the teeth */
 DOK.self = C => {
   const {e, P, R, k, u, m} = C, i = C.use.limb ?? 2; if (!P.hiL) return null; const S = i == 1 || i == 3 ? 'R' : 'L';
   const L = doLimb({own: 1, rig: {w: Object.fromEntries(['shL', 'shR', 'elL', 'elR', 'hiL', 'hiR', 'knL', 'knR'].map(q => [q, mul(P[q], k)])), k}, ap: e.ap, fat: e.fat}, i, k, add(P.hea, [0, .05, 0])); C.at(L.c); C.f = C.fw; C.l = C.lf; C.D.who = e;
-  if (i >= 2) { const [M, O] = doTieHands(C, L, doTie(C.use)), h = doTwo(C, M, O); return {h, st: 'sit', foc: L.c, look: L.c, lay: 1} }
-  const j = 1 - i, kind = doTie(C.use), T = C.D.tie = {L, kind, arc: smooth(.06, .3, u), turn: kind == 'med' ? 1 + 3 * doSeg(u, .34, .88) : 0, tw: 0, tight: smooth(.36, .5, u), rod: kind == 'tq' ? smooth(.5, .54, u) : 0}, h = [null, null];
+  if (i >= 2) { const [M, O] = doTieHands(C, L, doWith(C, e)), h = doTwo(C, M, O); return {h, st: 'sit', foc: L.c, look: L.c, lay: doHeldTq(C) ? 0 : 1} }
+  const j = 1 - i, kind = doWith(C, e), T = C.D.tie = {L, kind, arc: smooth(.06, .3, u), turn: kind == 'med' ? 1 + 3 * doSeg(u, .34, .88) : 0, tw: 0, tight: smooth(.36, .5, u), rod: kind == 'tq' ? smooth(.5, .54, u) : 0}, h = [null, null];
   /* the hurt arm rests on the thigh, still */ { const s = i ? 'R' : 'L'; if (!(e.hold || [])[i]) h[i] = {p: add(add(mix3(P['hi' + s], P['kn' + s], .55), [0, .12, 0]), mul(C.lf, -sgOf(i) * .13)), el: norm(add(mul(C.fw, .7), add(mul(C.lf, sgOf(i) * .25), [0, -.65, 0]))), d: C.dir(-sgOf(i) * .35, -.1, .9), pm: [0, -1, 0], f: .4} }
   const mouth = add(P.hea, m3v(P.Rh, [0, .045, .135])), sg = sgOf(j), q = u < .34 ? lerp(-1, 1.1, doSeg(u, .05, .3)) : u < .52 ? 0 : sin(doSeg(u, .52, .92) * TAU * (kind == 'med' ? 3 : 2)) * .9, th = doBell(.33, .54, u);
   if (kind == 'tq' && u > .55) { const tw = T.tw = smooth(.55, .92, u) * TAU * 1.5; h[j] = {p: add(doRing(L, 0, .034), add(mul(L.z, sin(tw) * .036), mul(L.ax, cos(tw) * .045))), n: add(mul(L.x, .55), mul(L.z, .6 * sg)), r: .0065, f: .92} }
   else h[j] = {p: mix3(doRing(L, q, .014), madd(mouth, m3v(P.Rh, [0, 0, 1]), .05), th), ...(th > .4 ? {d: m3v(P.Rh, [-sg * .8, .3, -.4])} : {d: norm(add(mul(L.z, q < 0 ? -1 : 1), mul(L.x, -.3))), pm: norm(sub(L.c, doRing(L, q, .2)))}), f: .8};
-  return {h, st: 'sit', foc: L.c, look: L.c, lay: 1};
+  return {h, st: 'sit', foc: L.c, look: L.c, lay: doHeldTq(C) ? 0 : 1};
 };
 /* being tied up by somebody: the arm held out to them; a hurt leg eased; the eyes on it */
 DOK.patient = C => {
@@ -325,10 +331,15 @@ DOK.team = C => { const {P, u} = C, i = C.free[C.m] && !(C.e.hold || [])[C.m] ? 
 /* ---------- places ---------- */
 /* a task of the night: gone through (search), mended with a tool that turns and pulls, or a set worked and spoken into */
 DOK.mode = C => {
-  const {c, u, m, o, D, t} = C, A = C.A, T = D.task || (D.task = doTask(mul(C.g, C.k)) || {k: 'search'}), sm = sgOf(m), so = sgOf(o); let M, O, foc = A(0, .05, -.10), look = A(0, 0, .02), lay = 1;
+  const {c, u, m, o, D, t} = C, A = C.A, T = D.task || (D.task = doTask(mul(C.g, C.k)) || {k: 'search'}), sm = sgOf(m), so = sgOf(o), th = T.p && tkOf(T); if (th) C.at([C.g[0], th.y / C.k, C.g[2]]); /* (on top of the thing that stands there: 55h) */ let M, O, foc = A(0, .05, -.10), look = A(0, 0, .02), lay = 1;
   if (T.k == 'search') { /* one hand moves things aside while the other goes in after what is under them */
     const v = t * .85 + D.r0, z = floor(v), q = v - z, s = z & 1 ? 1 : -1, r = i => hsh(z, i, 77) - .5, H = (i, sg, f0) => { const w = (f0 + q) % 1, up = doBell(0, 1, w), n = r(i), n1 = hsh(z + 1, i, 77) - .5, x = lerp(n, n1, smooth(.1, .9, q)); return {p: A(sg * (.13 + .06 * up) + x * .12, .045 + .10 * up, -.05 + .10 * lerp(r(i + 2), hsh(z + 1, i + 2, 77) - .5, smooth(.1, .9, q))), d: C.dir(-sg * .25, -.45 + .35 * up, .85), pm: C.dir(-sg * (.3 + .3 * up), -1, 0), f: up > .5 ? .7 : .25} }; M = H(1, sm, 0); O = H(5, so, .5);
-  } else if (T.k == 'fix' && /fuse|radio/.test(T.w || '')) { /* small parts pushed home one after another, the set held steady */
+  } else if (T.k == 'fix' && /valve/.test(T.w || '')) { /* both hands on the wheel: round with it, back, round again. The wheel goes with them (55h) */
+    const v = t * .62, z = floor(v), q = v - z, on = smooth(.08, .60, q), bk = smooth(.70, .97, q), a = -.55 + 1.1 * (on - bk), up = .035 * sin(PI * smooth(.62, 1, q)); if (th) T.wv = -1.1 * (z + on);
+    const R = s => ({p: A(s * .13 * cos(a), .012 + up, s * .13 * sin(a)), n: C.dir(-sin(a), 0, cos(a)), r: .0115, f: up > .008 ? .45 : .94}); M = R(sm); O = R(so); foc = A(0, .03, -.06);
+  } else if (T.k == 'fix' && /dig/.test(T.w || '')) { /* earth clawed away from the lid with one hand after the other, toward them and off to the side */
+    const S = (s, f0) => { const w = (t * .58 + f0) % 1, dn = smooth(0, .22, w) * smooth(.80, .62, w), z = lerp(.13, -.13, smooth(.18, .66, w)) + .26 * smooth(.76, 1, w), x = .07 + .13 * smooth(.4, .7, w) * smooth(1, .8, w); return {p: A(s * x, .11 - .085 * dn, z), d: C.dir(-s * .2, -.75, .6), pm: C.dir(-s * .15, -.45, -.9), f: .42} }; M = S(sm, 0); O = S(so, .5); foc = A(0, .06, -.12); look = A(0, 0, 0);
+  } else if (T.k == 'fix' && /fuse|radio|telephone/.test(T.w || '')) { /* small parts pushed home one after another, the set held steady */
     const v = t * .9 + .3, z = floor(v), q = v - z, x = (z % 3 - 1) * .05, dn = smooth(.25, .5, q) * smooth(1, .72, q); D.wr = 0; M = {p: A(sm * .07 + x, .10 - .055 * dn, -.09 + .05 * dn + .006 * sin(c * 23) * dn), d: C.dir(-sm * .25, -.5, .8), pm: C.dir(-sm * .4, -.7, -.3), f: .72}; O = {p: A(so * .15, .05, -.03), d: C.dir(-so * .3, -.1, .9), pm: C.dir(-so * .8, -.5, 0), f: .4};
   } else if (T.k == 'fix') { /* a wrench: set, pulled round, set again; now and then the other hand tries a wire */
     const v = t * .72, q = v - floor(v), a = lerp(-.75, .55, smooth(.18, .62, q)) * lerp(1, 0, smooth(.72, .98, q)) + lerp(0, -.75, smooth(.72, .98, q)), n = floor(v) % 3; M = {p: A(sm * (.10 + .13 * cos(a)), .06 + .15 * sin(a), -.08), n: C.dir(-sm * cos(a), -sin(a), .25), r: .011, f: .95}; D.wr = M; O = {p: n == 2 ? A(so * (.12 + .02 * sin(c * 5)), .10 + .03 * sin(c * 7), -.02) : A(so * .15, .02, -.05), d: C.dir(-so * .4, -.2, .9), pm: C.dir(-so * .5, -.8, 0), f: n == 2 ? .7 : .4};
@@ -403,7 +414,7 @@ function doingMeshes() {
     const quad = (a, b, c, d, n) => { const q = [a, b, c, d].map((p, i) => m.vt(p, n, i & 1, i >> 1, 1, 0, lay)); m.i.push(q[0], q[1], q[2], q[1], q[3], q[2]) };
     for (let i = 0; i < N; i++) { const [s0, c0] = V[i], [s1, c1] = V[i + 1], n = norm([s0 + s1, 0, c0 + c1]); quad([s0, -.5, c0], [s1, -.5, c1], [s0, .5, c0], [s1, .5, c1], n); quad([s0, .5, c0], [s1, .5, c1], [s0 * .9, .5, c0 * .9], [s1 * .9, .5, c1 * .9], [0, 1, 0]); quad([s0 * .9, -.5, c0 * .9], [s1 * .9, -.5, c1 * .9], [s0, -.5, c0], [s1, -.5, c1], [0, -1, 0]) }
     for (const i of [0, N]) { const [s, c] = V[i], n = i ? [c, 0, -s] : [-c, 0, s]; quad([s, -.5, c], [s * .9, -.5, c * .9], [s, .5, c], [s * .9, .5, c * .9], n) } return m };
-  o.doStrap = flat(24).build(); o.doWrap = flat(29).build(); o.doBelt = flat(4).build();
+  o.doStrap = flat(24).build(); o.doWrap = flat(29).build(); o.doBelt = flat(30).build();
   const r = new Mesh(); r.tube([[0, 0, -.055], [0, 0, .055]], [.0055, .0055], 8, 20, {cap: 20}); box(r, [0, -.008, 0], [.013, .006, .016], I3, 21); o.doRod = r.build();
   const b = new Mesh(); b.tube([[0, 0, -.026], [0, 0, .026]], [.021, .021], 12, 29, {cap: 29}); o.doRoll = b.build();
   const w = new Mesh(); w.tube([[0, 0, -.03], [0, 0, .14]], [.0075, .0065], 8, 20, {cap: 20}); for (const s of [-1, 1]) box(w, [s * .012, 0, .158], [.006, .005, .020], I3, 20); o.doWrench = w.build();
@@ -412,7 +423,7 @@ function doingMeshes() {
 }
 /* a band on a limb: how much of the way round (arc 0..1), how wide, how many turns lie on it */
 function doBand(props, L, k, kind, T) {
-  const n = ceil(8 * clamp(T.arc)); if (!n) return; const m = kind == 'med' ? 'doWrap' : kind == 'tq' ? 'doStrap' : 'doBelt', loose = .010 * (1 - (T.tight || 0)) * (kind == 'med' ? 0 : 1), r = (L.r + .004 + loose + .0015 * (T.turn || 0)) * k, h = (kind == 'med' ? .045 + .012 * min(3, T.turn || 0) : kind == 'tq' ? .036 : .032) * k, c = mul(L.c, k);
+  const n = ceil(8 * clamp(T.arc)); if (!n) return; const m = kind == 'med' || kind == 'slv' ? 'doWrap' : kind == 'tq' ? 'doStrap' : 'doBelt', loose = .010 * (1 - (T.tight || 0)) * (kind == 'med' ? 0 : 1), r = (L.r + .004 + loose + .0015 * (T.turn || 0)) * k, h = (kind == 'med' ? .045 + .012 * min(3, T.turn || 0) : kind == 'tq' ? .036 : .032) * k, c = mul(L.c, k);
   for (let i = 0; i < n; i++) { const a = (i & 1 ? -1 : 1) * ceil(i / 2) * TAU / 8 - TAU / 16, x = add(mul(L.x, cos(a)), mul(L.z, sin(a))), z = cross(x, L.ax); /* (its first edge at a, the arc running on from there) */const X = cross(L.ax, x); props.push({m, p: c, q: m3q([...X, ...L.ax, ...x]), s: [r, h, r], ts: 1}) }
   if (T.rod > .01) { const q = T.tw || 0, d = add(mul(L.ax, cos(q)), mul(L.z, sin(q))); props.push({m: 'doRod', p: add(c, mul(L.x, r + .010 * k)), q: m3q(basisZ(d, L.x)), s: [T.rod, T.rod, T.rod], ts: 1}) }
 }
@@ -421,12 +432,20 @@ const basisZ = (d, up) => { const z = norm(d); let y = madd(up, z, -dot(up, z));
 function doProps(e, props) {
   const R = e.rig, D = R.DO, P = R.w; if (!D || !P) return; const k = D.sc || 1, u = e.use;
   if (u && (D.k == 'treat' || D.k == 'self') && D.tie && D.on) {
-    const T = D.tie; doBand(props, T.L, k, T.kind, T); const h = D.who; if (h && D.u > .93 && h.rig) (h.rig.bnd || (h.rig.bnd = {}))[u.limb || 0] = T.kind;
+    const T = D.tie; doBand(props, T.L, k, T.kind, T);
     if (T.kind == 'med' && D.u < .88 && D.u > .3) { const i = R.DO.H[1].on && okL(e, 1) ? 1 : 0, q = P[i ? 'haR' : 'haL']; if (q) props.push({m: 'doRoll', p: q, q: m3q(basisZ(T.L.ax, T.L.x)), s: [1, 1, 1].map(v => v * (1.05 - .4 * D.u)), ts: 1}) }
   }
   if (u && u.k == 'mode' && D.on && D.task) { const i = tool_(e.hold) ? handOfSlot(e, 'tool') : D.H[1].on ? 1 : 0, s = i ? 'R' : 'L', q = P['ha' + s], g = P['gr' + s]; if (q && g && D.H[i].w > .6 && D.H[i].n) { if (D.task.k == 'fix' && D.wr) props.push({m: 'doWrench', p: q, q: dirQ(g), ts: 1}); else if (D.task.k == 'call' && !D.task.eng && D.mic) props.push({m: 'doMic', p: q, q: dirQ(g), ts: 1}) } }
-  /* what was tied stays on, until it is torn open again */
-  if (R.bnd && e.state != 'dead') for (const i in R.bnd) { if (!e.wound || e.wound[i] > .3 || u && u.k == 'self' && u.limb == i) { delete R.bnd[i]; continue } const L = doLimb(e, +i, k, add(mul(P.che, 1 / k), mul(P.fw, 2))); if (L) doBand(props, L, k, R.bnd[i], {arc: 1, tight: 1, turn: R.bnd[i] == 'med' ? 3 : 0, rod: R.bnd[i] == 'tq' ? 1 : 0, tw: .3}) }
+  doBands(e, props);
+}
+/* what was tied stays on until it is torn open again, on the dead too. e.bnd: for each limb what it is tied with (40-sim doUse, goes with the person: 70-net) */
+const BANDS = ['', 'tq', 'med', 'own', 'slv'], bandOn = (h, i, v) => { (h.bnd || (h.bnd = [0, 0, 0, 0]))[i] = v };
+function doBands(e, props) {
+  const R = e.rig, P = R && R.w, k = P && R.k || 1; if (!e.bnd || !P || !P.hiL || !P.shL || !P.che || e.mon) return; const u = e.use;
+  for (let i = 0; i < 4; i++) {
+    const n = BANDS[e.bnd[i]]; if (!n || e.wound && e.wound[i] > .3 || u && u.k == 'self' && u.limb == i) continue;
+    const L = doLimb(e, i, k, add(mul(P.che, 1 / k), mul(P.fw || [0, 0, 1], 2))); if (L) doBand(props, L, k, n, {arc: 1, tight: 1, turn: n == 'med' ? 3 : 0, rod: n == 'tq' ? 1 : 0, tw: .3});
+  }
 }
 /* what was in the hand lies beside the knee while both hands are busy: [where, how it is turned] on the way from the hand (85) */
 function doLaid(e, p, q) {

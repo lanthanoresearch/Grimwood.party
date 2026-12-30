@@ -3,7 +3,7 @@
 //   await prepare(g)                 once: the others out of the way, a flat clear spot, helpers on window (DG)
 //   await g.E(`DG.start('decoy')`)   sets one up; then DG.step(dt) for every step, DG.u() is how far it is (0..1, 2: over)
 // opt: {ap: look fields, lt: 'torch'|'flash'|null, slope: 1, crouch: 1, left: 1 (only the left arm), fp: 1}
-export const NAMES = ['decoy', 'fire', 'firetorch', 'feed', 'kindle', 'relight', 'lightit', 'tieleg', 'tiearm', 'medself', 'treatleg', 'treatarm', 'treatdown', 'med', 'help', 'tag', 'search', 'searchlow', 'fix', 'engine', 'call', 'tent', 'take', 'takehigh', 'takebelt', 'takeback', 'load', 'give', 'recv', 'drop', 'snuff', 'swapbelt', 'swapback', 'ask', 'team', 'flare', 'goggles', 'branch', 'sit', 'throw'];
+export const NAMES = ['decoy', 'fire', 'firetorch', 'feed', 'kindle', 'relight', 'lightit', 'tieleg', 'tiearm', 'medself', 'treatleg', 'treatarm', 'treatdown', 'med', 'help', 'tag', 'search', 'searchlow', 'fix', 'radio', 'line', 'valve', 'dig', 'beacon', 'engine', 'call', 'tent', 'take', 'takehigh', 'takebelt', 'takeback', 'load', 'give', 'recv', 'drop', 'snuff', 'swapbelt', 'swapback', 'ask', 'team', 'flare', 'goggles', 'branch', 'sit', 'throw'];
 export async function prepare(g) {
   await g.E(`{
   const DG=window.DG={};endGame=()=>{};
@@ -11,7 +11,7 @@ export async function prepare(g) {
   DG.B0=DG.spot(0);DG.B1=DG.spot(1);
   DG.h=G.me;DG.f=G.ents.find(e=>!e.mon&&e!==G.me);
   DG.away=()=>{let i=0;for(const e of G.ents)if(e!==G.me){if(!e.mon&&(e.state!='ok'||e.use)){DG.fresh(e,e.pos,0);e.gib=e.out=null;e.tagK=null;e.rig.rag=null}e.ai=null;const x=150+4*i++;e.pos=[x,terrainH(x,-150),-150];e.vel=[0,0,0]}};
-  DG.fresh=(e,p,yaw)=>{e.state='ok';e.st=0;e.life=100;e.wound=[0,0,0,0];e.limb=[1,1,1,1];e.pos=[...p];e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=yaw;e.pitch=0;e.lt=null;e.tool=null;e.wt=null;e.back=null;e.fh=null;e.hip=[];e.nvg=e.helm=null;e.pk={med:0,rv:0,sg:0,tq:0,fkit:0};e.use=e.act=e.anim=e.brb=e.seat=null;e.useP=null;e.usedE=0;e.dis=0;e.cd=0;e.bal=0;e.dz=0;e.belt=1;e.sleeve=1;e.stum=0;e.ground=true;e.en=100;e.helpBy=null;e.lie=null;e.crouch=e.prone=false;e.ask=null;e.asking=0;e.fnd=null;e.rig=new Rig(0);refreshHold(e)};
+  DG.fresh=(e,p,yaw)=>{e.state='ok';e.st=0;e.life=100;e.wound=[0,0,0,0];e.bnd=null;e.limb=[1,1,1,1];e.pos=[...p];e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=yaw;e.pitch=0;e.lt=null;e.tool=null;e.wt=null;e.back=null;e.fh=null;e.hip=[];e.nvg=e.helm=null;e.pk={med:0,rv:0,sg:0,tq:0,fkit:0};e.use=e.act=e.anim=e.brb=e.seat=null;e.useP=null;e.usedE=0;e.dis=0;e.cd=0;e.bal=0;e.dz=0;e.belt=1;e.sleeve=1;e.stum=0;e.ground=true;e.en=100;e.helpBy=null;e.lie=null;e.crouch=e.prone=false;e.ask=null;e.asking=0;e.fnd=null;e.rig=new Rig(0);refreshHold(e)};
   /* a real place with something to do at it */
   DG.place=(...T)=>REGL.filter(r=>T.includes(r.t)&&r.S&&rimDist(r.x,r.z)<-60).sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z))[0];
   DG.task=(k,T,o)=>{const r=DG.place(...T);if(!r)return null;const x=placeTk(k,r,o);G.setup.mode='obj';G.mp={S:[{k,T:[x],need:1,say:''}],P:[],rnd:Math.random,seed:G.setup.seed};G.md.st=0;G.md.d=[];return x};
@@ -39,6 +39,11 @@ export async function prepare(g) {
    search:(h)=>DG.do(h,DG.task('search',['cabin','house'],{t:3.2,has:1})),
    searchlow:(h)=>DG.do(h,DG.task('search',['camp'],{t:3.2,has:1})),
    fix:(h)=>DG.do(h,DG.task('fix',['barn'],{t:8,w:'fix the generator'})),
+   valve:(h)=>DG.do(h,DG.task('fix',['cabin'],{t:8,w:'close the gas valve'})),
+   line:(h)=>DG.do(h,DG.task('fix',['lamp'],{t:8,w:'mend the telephone line'})),
+   radio:(h)=>DG.do(h,DG.task('fix',['house'],{t:7,w:'fit the fuses into the radio'})),
+   dig:(h,f,B)=>DG.wood(h,'dig up the box'),
+   beacon:(h,f,B)=>DG.wood(h,'start the beacon'),
    engine:(h)=>DG.do(h,DG.task('call',['wreck'],{t:4,w:'start the engine',loud:1,eng:1})),
    call:(h)=>DG.do(h,DG.task('call',['cabin'],{t:5,w:'call for help',loud:1})),
    tent:(h)=>{const r=REGL.filter(r=>r.t=='camp').sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z))[0];tentSet(r,0);r.ct=null;tentDown(r,1,{vel:[1,0,.3]},.5,0);const q=toW(r,-1.75,.2);h.pos=[q[0],surf(q[0],q[1],r.h+1),q[1]];h.yaw=h.look=atan2(r.x-q[0],r.z-q[1]);DG.wait=60},
@@ -64,6 +69,7 @@ export async function prepare(g) {
   globalThis.askHand0=(a,b)=>{const mid=[(a.pos[0]+b.pos[0])/2,a.pos[1]+1.12,(a.pos[2]+b.pos[2])/2];b.ask=null;refreshHold(a);refreshHold(b);DG.gv=()=>{a.act={k:'give',t:0,len:.9,p:mid,w:handOfSlot(a,'lt'),sl:'lt',to:b.id};b.act={k:'recv',t:0,len:.9,p:mid,w:okL(b,0)?0:1}}};
   DG.gr=p=>[p[0],terrainH(p[0],p[2])+p[1],p[2]];
   DG.at=(h,p,d)=>{const[q,y]=DG.by(p,d);h.pos=q;h.yaw=h.look=y};
+  DG.wood=(h,w)=>{const p=[...DG.spot(0,40)];p[1]+=.1;const x=tk('fix',p,'the clearing',{t:8,w});G.setup.mode='obj';G.mp={S:[{k:'fix',T:[x],need:1,say:''}],P:[],rnd:Math.random,seed:G.setup.seed};G.md.st=0;G.md.d=[];DG.do(h,x)};
   DG.do=(h,x)=>{if(x)DG.at(h,x.p,.95)};
   DG.friend=(h,f,d)=>{const p=DG.gr([h.pos[0]+sin(h.yaw)*d,0,h.pos[2]+cos(h.yaw)*d]);DG.fresh(f,p,h.yaw+PI);if(DG.o.fap)f.ap=cleanAp({...AP0,...DG.o.fap})};
   DG.start=(n,o={})=>{DG.o=o;DG.n=n;DG.key='act';DG.tap=null;DG.tapv=null;DG.gv=null;DG.wait=0;DG.frz=null;DG.on=0;DG.end=0;DG.seen=0;mfAll().length=0;G.items.length=0;DG.away();IN.d={};IN.e={};IN.st=o.crouch?1:0;

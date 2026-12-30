@@ -84,7 +84,8 @@ function brkStop(e) { e.brb = null }
 /* each step while breaking a branch; returns the move input to use instead of the player's */
 function brkStep(e, I, dt) {
   const B = e.brb;
-  if (e.state != 'ok' || GONE.has(B.id) || e.tool || arms(e) == 0) { brkStop(e); return null }
+  /* (what the other pages know of it is not enough to go on with: a new host lets go of the branch) */
+  if (e.state != 'ok' || GONE.has(B.id) || e.tool || arms(e) == 0 || !B.g0 || !B.sp) { brkStop(e); return null }
   /* pushing hard in another direction lets go */
   const wl = hypot(I.mx || 0, I.mz || 0);
   if (wl > .6 && (B.ph > 0 || B.t > .3)) {

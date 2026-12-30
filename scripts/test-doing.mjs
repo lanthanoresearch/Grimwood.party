@@ -2,7 +2,8 @@
 // from the first moment until they stand again, and looked at every step: the hands are where the work is, no joint jumps from one step to the
 // next, limbs keep their length, nobody sinks into the ground, the eyes are not in their own chest; then broken off halfway; and then the same
 // with a tall and a small person, on a slope, crouched, with one arm, with a torch, at 20 steps a second, and on another player's page.
-// Usage: node scripts/test-doing.mjs [only=decoy,fire] [part=walk|bodies|odd|peer]   (part: split for a slow machine) [v=1]
+// part=cut: in the middle of each a new host takes over, the rig is made anew, they die, are knocked over, or the one they help dies.
+// Usage: node scripts/test-doing.mjs [only=decoy,fire] [part=walk|bodies|odd|peer|cut]   (part: split for a slow machine) [v=1]
 import {bootNode} from './lib-node-game.mjs';
 import {NAMES, prepare} from './lib-doing.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
@@ -41,4 +42,12 @@ if (part == 'all' || part == 'walk') for (const k of only) { judge(k, await go(k
 if (part == 'all' || part == 'bodies') for (const k of only) for (const [t, ap] of [['tall', {h: 1}], ['small', {h: 0}], ['big', {b: 1, sx: 1}]]) judge(k + ', ' + t, await go(k, {ap}), {acc: .09, reach: .085, loose: t == 'small'});
 if (part == 'all' || part == 'odd') for (const k of only) for (const [t, o] of [['on a slope', {slope: 1}], ['crouched', {crouch: 1}], ['with one arm', {left: 1}], ['with a torch', {lt: 'torch'}], ['at 20 steps a second', {dt: 1 / 20}]]) judge(k + ', ' + t, await go(k, o), {may: o.left || o.lt, loose: o.slope, acc: o.dt ? .60 : k == 'branch' && o.crouch ? .16 : k == 'swapback' && o.lt ? .125 /* (straight up past the shoulder from down there) */ : .075, reach: o.dt ? .10 /* (a step is 50 ms there: a hand on its way is seen that much behind) */ : .08});
 if (part == 'all' || part == 'peer') for (const k of only) judge(k + ', to others', await go(k, {cl: 1}), {reach: .08});
+if (part == 'all' || part == 'cut') {
+  await E(`DG.fin=()=>{const pr=[];for(const e of G.ents){const W=e.rig.w;for(const j in W)if(Array.isArray(W[j])&&!W[j].every(isFinite))return e.id+' '+j;if(e.state!='dead')heldProps(e,pr);else if(e.bnd)doBands(e,pr)}for(const p of pr)for(const v of[...p.p,...p.q,...(p.s||[])])if(!isFinite(v))return'prop '+p.m;return''};
+   DG.cut=(n,how)=>{DG.start(n,{});let i=0,x='';while(DG.u()<.5&&i++<900)DG.step(1/60);const h=G.me;if(how=='host')applyFull(JSON.parse(JSON.stringify(fullState())));else if(how=='rig')h.rig=new Rig(0);else if(how=='dies')killH(h,'bled');else if(how=='falls')fall(h,'trip');else if(DG.f){DG.frz=null;killH(DG.f,'bled')}
+    for(let k=0;k<90;k++){DG.raw(1/60,k<60?1:0);x=x||DG.fin()}const D=h.rig.DO;return JSON.stringify({x,left:h.state=='ok'?h.rig.DO.k&&!h.use?1:0:D?1:0})};0`);
+  for (const k of only) for (const how of ['host', 'rig', 'dies', 'falls', 'partner']) { const n0 = T.errs.length, r = JSON.parse(await E(`DG.cut('${k}','${how}')`)); ok(`${k}, ${how}: nothing breaks`, !r.x && !r.left && T.errs.length == n0, r.x + ' ' + r.left + ' ' + T.errs.slice(n0, n0 + 1).join('').slice(0, 200)) }
+  /* what was tied is known to whoever comes in later and to a new host, and stays on the dead */
+  for (const [k, who, b] of [['tieleg', 'G.me', 1], ['treatarm', 'DG.f', 3], ['med', 'DG.f', 2]]) { const r = JSON.parse(await E(`(()=>{DG.start('${k}',{});let i=0;while(DG.u()<2&&i++<1500)DG.step(1/60);applyFull(JSON.parse(JSON.stringify(fullState())));for(let j=0;j<5;j++)DG.raw(1/60,0);const e=${who},p=[],q=[];doBands(e,p);killH(e,'bled');for(let j=0;j<30;j++)DG.raw(1/60,0);doBands(e,q);return JSON.stringify([Math.max(...e.bnd||[0]),p.length,q.length])})()`)); ok(`${k}: the band stays, for a newcomer and on the dead`, r[0] == b && r[1] > 7 && r[2] > 7, r.join()) }
+}
 console.log(bad ? `${bad} of ${n} failed` : `all ${n} passed`); await T.close(); process.exit(bad ? 1 : 0);
