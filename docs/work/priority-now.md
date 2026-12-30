@@ -1,6 +1,6 @@
-# What comes first (Dec 30, owner message 350: usage probably ends Dec 31, 8 PM Central)
+# What comes first (Dec 30, owner message 350: usage probably ends Dec 31, 8 PM Central; message 351: the app says Friday evening, Jan 1)
 
-Small finished releases, in this order; whatever is not finished by 6 PM Central on Dec 31 is saved on backup branches with a note, never pushed live half done.
+Small finished releases, in this order; whatever is not finished by Friday afternoon, Jan 1 (Central) is saved on backup branches with a note, never pushed live half done.
 1. Menus (fix/menus), with Create a game asking the name and public or code only once (346).
 2. Sounds and animations (w336/audio, w336/anim).
 3. The Pale One, white sight (w336/mon2).
