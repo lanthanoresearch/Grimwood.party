@@ -32,7 +32,6 @@ function modesUI(c, al) {
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
   if (lateOff) t.setAttribute('aria-pressed', 'false');
   $('lateWhy').textContent = !M.late ? 'Not in ' + M.n + ': nobody joins once a night is on.' : bots ? 'Off while bots fill the empty places.' : M.lateT || '';
-  $('lateWhy').hidden = !$('lateWhy').textContent;
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub || setLocked();
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';

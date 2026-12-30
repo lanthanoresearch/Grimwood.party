@@ -62,12 +62,10 @@
  #lobby:not(.solo) .tonite .tnp{min-height:0}#lobby:not(.solo) .tonite .tnp .land{height:100%;aspect-ratio:auto;contain:size}
 }
 @container tonite (max-height:92px){#lobby:not(.solo) .tnp,#lobby:not(.solo) .tnt,#lobby:not(.solo) .tonite::before,#lobby:not(.solo) .tonite::after{display:none}}
-/* with people here: who plays beside the monsters, and the game itself under them, its two choices side by side */
+/* with people here: who plays and the monsters side by side */
 @media (min-width:1080px) and (min-height:501px),(min-width:700px) and (max-width:899.98px) and (min-height:501px){
  #hostOnly{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- #hostOnly>#modesec,#hostOnly>#mapsec,#hostOnly>#gsec{grid-column:1/-1}
- #hostOnly>#gsec{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-items:stretch}#hostOnly>#gsec>h3{grid-column:1/-1}
- #hostOnly>#gsec>#lateWhy{grid-column:2;margin:-2px 0 0 14px}
+ #hostOnly>#modesec,#hostOnly>#mapsec{grid-column:1/-1}
  /* what a card is about stands on its left, its choices beside it */
  #hostOnly>#modesec,#hostOnly>#mapsec{grid-template-columns:104px minmax(0,1fr);column-gap:14px}#modesec>h3,#mapsec>h3{grid-column:1;grid-row:1}#modesec>*,#mapsec>*{grid-column:2}
  #hostOnly>#modesec{grid-template-rows:auto auto}#hostOnly>#mapsec{grid-template-rows:none}

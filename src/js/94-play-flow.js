@@ -103,13 +103,15 @@ const svL = () => { if (setLocked()) { lobbyUI(); return } saveSet(); pushLobby(
 /* ---------- the play screen and its three choices ---------- */
 let pView = 'choose';
 function playView(v) {
+  const from = $('play').hidden ? '' : pView;
   pView = v;
   for (const [id, k] of [['pChoose', 'choose'], ['pJoin', 'join'], ['pOpen', 'open'], ['pGo', 'go']]) $(id).hidden = k != v;   // ('go': on the way in, 94d-join-go)
   clearInterval(playView.t);
   if (v == 'open') { listAsk(); playView.t = setInterval(() => { if (!$('play').hidden && pView == 'open') listAsk(); else clearInterval(playView.t) }, 6000) }
   if (v == 'join') { joinMsg(''); setTimeout(() => $('codeIn').focus(), 30) }
   netUI();
-  const f = $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : v == 'go' ? 'pGo' : 'pOpen').querySelector(v == 'choose' ? '.choice:not(:disabled)' : v == 'open' ? '#olist button:not(:disabled),#bOCreate' : 'input,button.og,button');
+  const back = v == 'choose' && {join: $('cJoin'), open: $('cOpen')}[from];
+  const f = back && !back.disabled ? back : v == 'open' ? $('olist').querySelector('button:not(:disabled)') || $('bOCreate') : $(v == 'choose' ? 'pChoose' : v == 'join' ? 'pJoin' : 'pGo').querySelector(v == 'choose' ? '.choice:not(:disabled)' : 'input,button');   // (back from one of the ways in: that way again)
   if (f && DEV != 'touch' && v != 'join') f.focus();
 }
 function openPlay() { audioInit(); show('play'); netUI(); playView('choose'); $('bBack2').hidden = !resumable(); if (!$('bBack2').hidden && DEV != 'touch') $('bBack2').focus() }
@@ -393,8 +395,8 @@ function lobbyUI() {
   $('soloH').textContent = stg ? (LB.locked ? 'Change settings' : 'Set up your game') : al ? 'Your night' : LB.host ? gameName() : LB.cfg ? gameTitle(lobMeta()) : 'A night in the woods';
   /* Leave only where it means leaving other people; from the open lobby the host goes back to its settings */
   $('bLeave').querySelector('span').textContent = al || LB.host && (!stg || !LB.locked && !othersHere()) ? 'Back' : 'Leave';
-  $('codeRow').hidden = al || stg && !LB.code; $('gnRow').hidden = $('gsec').hidden = al || stg || !LB.host; $('pbox').hidden = al || stg;
-  $('tFill').hidden = al; $('tSpec').hidden = al || !monNum();
+  $('codeRow').hidden = al || stg && !LB.code; $('gnRow').hidden = al || !LB.host; $('pbox').hidden = al || stg;
+  $('tFill').hidden = $('tLate').hidden = al; $('tSpec').hidden = al || !monNum();
   /* Who is the monster: alone it is simply what you play as; with others, the wish row only counts for Random */
   const who = al ? SET.soloWho : c.who || 'rand';
   $('lobby').classList.toggle('solo', al); placeCode();
@@ -493,7 +495,7 @@ function lobbyUI() {
   /* friends into this game: the Friends panel, with Invite next to each friend */
   $('bInv').hidden = al || stg || Net.kind != 'online' || !LB.code;
   modesUI(c, al);
-  $('lnote').textContent = stg ? (LB.code ? (LB.locked ? 'Editing settings. The lobby stays open: everyone stays in it and people can still join. Go Back to lobby when done.' : 'Set up the night. Your room is open already: friends can join with its code or under Open games while you edit. Press Open lobby when you are ready.') : 'Set up the night. Getting your room ready...') : lost ? 'The connection dropped. Getting it back...' : !LB.host ? 'Waiting for the host to start the night.' : Net.kind == 'online' ? (c.open ? 'Listed under Open games: anyone can join' : 'Only people with the code or link can join') + (c.fill ? ' until the night starts. Bots then take every empty place, and a game full of bots cannot be joined.' : c.late !== false ? ', even mid-night, while there are empty places.' : ', between nights.') : 'No game server: only other windows of this browser can join with the code.';
+  $('lnote').textContent = lost ? 'The connection dropped. Getting it back...' : LB.host ? 'Getting the code...' : 'Waiting for the host to start the night.';
   if (typeof mwLobbyLine == 'function') mwLobbyLine();   // who the monster is, as soon as it is decided (96g-mon-who)
   if (typeof lobSceneSync == 'function') lobSceneSync();   // the people in the woods, with their loadouts (94j)
 }
@@ -714,7 +716,7 @@ $('bStage').onclick = createLobbyNow;
 function editSettings() {
   if (!LB.host || LB.solo || LB.stage || !LB.locked) return;
   lobPop(''); if (LB.cd) cancelCountdown();   // (a night must not start under the settings)
-  LB.stage = 1; saveSet(); pushLobby(); lobbyUI();
+  LB.stage = 1; saveSet(); pushLobby(); lobbyUI(); $('hostOnly').scrollTop = 0;
   if (DEV != 'touch') $('bStage').focus({preventScroll: true});
 }
 function cdShow(n, host) {

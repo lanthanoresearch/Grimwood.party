@@ -73,8 +73,8 @@
 .tm{width:18px;height:18px;opacity:.85}
 .lopts .tog{gap:11px;min-height:50px;padding:5px 0;border-bottom:0;font-size:15px}.lopts .tog>span{flex:1;min-width:0}.lopts .tog+.tog{margin-top:-8px}
 .lopts .tog .tm{width:23px;height:23px;opacity:1}.lopts .tog[aria-pressed=false] .tm{color:var(--dim);opacity:.7}
-.lopts .tog small,.fhint,#lateWhy{font-size:12.5px;line-height:1.3;color:var(--dim);margin:1px 0 0}
-.tog.na{opacity:.5}
+.lopts .tog small,.fhint{font-size:12.5px;line-height:1.3;color:var(--dim);margin:1px 0 0}
+.tog.na{opacity:1}.tog.na>:is(.tm,i){opacity:.45}.tog.na>span{color:var(--dim)}
 .mapd{font-size:14px;line-height:1.3;color:var(--dim);margin:0}
 /* the chosen mode in a line, and the one choice that belongs to it, tied to the modes by an ember edge */
 .mown{display:grid;gap:8px;padding:9px 12px 10px;border-left:3px solid var(--em);border-radius:0 8px 8px 0;background:linear-gradient(90deg,rgba(232,105,43,.13),rgba(232,105,43,.03))}
@@ -108,7 +108,7 @@
 /* (six kinds in winter: two rows of three while there is no room for one) */
 #sWx.six{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}#sWx.six>button:nth-child(n){grid-column:auto}
 @container osec (min-width:600px){#sWx.six{grid-template-columns:repeat(6,minmax(0,1fr))}}
-#lateWhy{margin:-9px 0 2px 34px}
+
 /* how much of everything: the five words once, over their columns; then a row for each kind: its name with its symbol,
    and five piles. (Every button keeps its word for a screen reader.) */
 #amts{display:grid;gap:7px}

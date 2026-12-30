@@ -59,7 +59,7 @@
 .lbar>*{order:0!important}
 .lbar>.f{display:grid;gap:6px;min-width:0}
 .lbar>.f>span{font-size:var(--fs-s);line-height:1.15;color:var(--dim)}
-.lbar #roleRow{flex:0 1 330px}.lbar #loadRow{flex:0 1 230px}
+.lbar #roleRow{flex:0 1 410px}.lbar #loadRow{flex:0 1 230px}
 .lbar #roleRow .tl{gap:6px}
 .lbar #roleRow .tl>button{grid-auto-flow:column;justify-content:center;gap:7px;min-height:46px;padding:4px 6px;font-size:var(--fs-m)}.lbar #roleRow .ti{width:22px;height:22px}
 .lbar .lobloadb{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:9px;background:rgba(236,229,214,.04);color:var(--ink);font:400 var(--fs-m)/1.2 var(--sans);text-align:left}
@@ -73,7 +73,7 @@
 /* ---------- a phone held sideways ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  #lobby.inlobby{padding:var(--st) calc(10px + var(--sr)) calc(8px + var(--sb)) calc(10px + var(--sl))}
- #lobby.inlobby .lhead{margin-bottom:4px}
+ #lobby.inlobby .lhead{margin-bottom:4px}#lobby.inlobby .lhead>#codeRow{background:rgba(24,14,9,.93)}
  #lobby.inlobby .lcols{grid-template:"p s" minmax(0,1fr) "p b" auto/clamp(200px,31%,270px) minmax(0,1fr);gap:8px}
  #lobby.inlobby .lside{align-self:stretch;padding:6px 10px 8px;gap:6px}
  #lobby.inlobby .phead{margin-bottom:0}#lobby.inlobby #pcount{font-size:17px}#lobby.inlobby #bInv{padding:0 10px;font-size:var(--fs-s)}
@@ -122,9 +122,10 @@
 #cd .cdbox{display:flex;align-items:center;gap:12px;max-width:min(94vw,560px);padding:8px 12px 8px 16px;overflow:hidden;border:1px solid var(--pg-selb);border-radius:14px;background:var(--pg-bg);box-shadow:0 14px 40px rgba(0,0,0,.65);pointer-events:auto;color:var(--ink);font-size:var(--fs-m);line-height:1.2}
 #cd .cdlab{font:400 var(--fs-m)/1 var(--serif);color:var(--ink);white-space:nowrap}
 #cdNum{font:400 34px/1 var(--serif);min-width:22px;text-align:center;color:var(--em2)}
-#cdMsg{max-width:24ch;overflow:hidden;color:var(--dim);font:400 var(--fs-s)/1.25 var(--sans);text-overflow:ellipsis;white-space:nowrap}
+#cdMsg{overflow:hidden;color:var(--dim);font:400 var(--fs-s)/1.25 var(--sans);text-overflow:ellipsis;white-space:nowrap}
 #bCdX{flex:none;min-height:40px;white-space:nowrap}
 @media (max-width:960px){#cdMsg{display:none}#cd .cdbox{gap:8px;padding:6px 8px 6px 14px}}
+body:has(#cd:not([hidden])) .lbar #lnote{visibility:hidden}   /* (nobody waits any more) */
 /* (--wfoot, 94j-lobby-scene: how far the foot of the woods is from the foot of the window) */
 #lobby.inlobby:not([hidden])~:is(#cd,#toast){left:50%;right:auto;bottom:calc(var(--wfoot,118px) + 8px);transform:translateX(-50%)}
 #lobby.inlobby:not([hidden])~#cd:not([hidden])~#toast{bottom:calc(var(--wfoot,118px) + 72px)}
@@ -166,5 +167,6 @@
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .lpop{max-width:640px;padding:12px 18px;gap:8px}.lpop>h2{font-size:21px}.lph{font-size:var(--fs-s);margin-top:-4px}.sumrow,.lobdrow{padding:6px 0}.lpr>button{min-height:42px}
+ #sumAdv{columns:2;column-gap:22px}#sumAdv .sumrow{break-inside:avoid;grid-template-columns:112px minmax(0,1fr);border-top:0;border-bottom:1px solid var(--line2)}
 }
 @media (prefers-reduced-motion:reduce){.lpop{animation:none}}

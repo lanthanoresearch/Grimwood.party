@@ -75,9 +75,9 @@
   <!-- the public game: what is on, how long still, who is in, and what comes next (94e-public) -->
   <button class="choice pub" id="cPub"></button>
   <div class="choices">
-   <button class="choice" id="cCreate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Create a game</b><span>Pick the rules. Friends join with a code.</span></button>
-   <button class="choice" id="cJoin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h.01M10.5 12h.01M14 12h.01M17.5 12h.01" stroke-width="2.6"/></svg><b>Join with a code</b><span>Type the four letters a friend gives you.</span></button>
-   <button class="choice" id="cOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b>Open games</b><span id="cOpenS">Games anyone can join, no code needed.</span></button>
+   <button class="choice" id="cCreate"><i class="cpic" aria-hidden="true"></i><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create a game</b><span>Pick the rules. Friends join with a code.</span></button>
+   <button class="choice" id="cJoin"><i class="cpic" aria-hidden="true"></i><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h.01M10.5 12h.01M14 12h.01M17.5 12h.01" stroke-width="2.6"/></svg>Join with a code</b><span>Type the four letters a friend gives you.</span></button>
+   <button class="choice" id="cOpen"><i class="cpic" aria-hidden="true"></i><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Open games</b><span id="cOpenS">Games anyone can join, no code needed.</span></button>
   </div>
   <div class="solo"><button class="sm" id="bSolo">Play alone with AI</button><p id="nst" role="status"></p></div>
   </div>
@@ -146,6 +146,7 @@
    <section class="osec" id="psec"><h3>People</h3>
     <div class="f" id="maxRow"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
     <button class="tog" id="tFill"><span>Fill empty places with bots<small>A game full of bots cannot be joined</small></span><i></i></button>
+    <button class="tog" id="tLate"><span>Let people join mid-game<small id="lateWhy"></small></span><i></i></button>
    </section>
    <!-- how many monsters there are, who plays them and when they wake; how strong they are is under Advanced options (#advMon) -->
    <section class="osec" id="monsec"><h3>Monsters</h3>
@@ -156,10 +157,6 @@
     </div>
     <!-- its strength and its power: what they are now, and the way to them -->
     <button class="sm mstr" id="bMonAdv" aria-haspopup="dialog"><span>Strength and power</span><small id="monStr"></small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button>
-   </section>
-   <section class="osec" id="gsec"><h3>Who can join</h3>
-    <button class="tog" id="tLate"><span>Let people join mid-game</span><i></i></button>
-    <p class="osd" id="lateWhy" hidden></p>
    </section>
    <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
    <button class="sm ico advb" id="bPre" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 4v5h6V4M9 20v-6h6v6"/></svg><span>Saved setups</span><small id="preSum"></small></button>

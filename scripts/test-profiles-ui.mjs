@@ -163,7 +163,7 @@ async function part3() {
   const code = await A.E('LB.code');
   ok(await A.E(`!DLG.on&&SET.open&&$('codeRow').classList.contains('open')&&$('code').hidden&&$('bCopy').hidden&&!$('bShareG').hidden&&/Share link/.test($('bShareG').textContent)`), 'a public game is listed under Open games and shows no code, only Share link');
   ok(await A.E(`$('tLate').getAttribute('aria-pressed')=='true'`), '"Let people join mid-game" is on by default');
-  ok(await A.E(`!$('sVis')&&!$('visRow')&&!/anyone|only with the code|open games/i.test($('gsec').textContent+$('sumList').textContent)`), 'the settings do not show or change who can join');
+  ok(await A.E(`!$('sVis')&&!$('visRow')&&!/anyone|only with the code|open games/i.test($('psec').textContent+$('sumList').textContent)`), 'the settings do not show or change who can join');
   await shot(A, '08-lobby-open-desktop');
   /* the choice belongs to the game that was made: a code-only game shows its code and keeps it */
   await A.E(`lobbyLeave();` + made);
