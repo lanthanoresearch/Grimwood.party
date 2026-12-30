@@ -156,6 +156,7 @@ try {
   if (PARTS.includes(2)) {
     log('--- part 2: the host leaves mid-night, and after a hand-over');
     const code = await hostAndJoin(A, [B, C, D], 'Kestrel');
+    await A.E(`SET.fill=false;SET.late=true;0`);   // (where AI fills the empty places nobody comes in mid-night: lateOn, 94-play-flow)
     await A.E(`$('bGo').click()`);
     for (const P of [A, B, C, D]) await P.until(`G.phase=='play'`, P.name + ' night');
     await sleep(3000);
