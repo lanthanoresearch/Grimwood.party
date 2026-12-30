@@ -239,7 +239,7 @@ async function part3() {
   await D.p.fill('#dlg input', sc.slice(0, 4).toLowerCase() + ' ' + sc.slice(4).toLowerCase());
   await shot(D, '12-signin-box-upright');
   await D.E(`[...$('dlgR').children].find(b=>b.textContent=='Sign in').click()`);
-  await D.until(`ME.id==${JSON.stringify(await A.E('ME.id'))}&&ME.name=='Ada'`, 'the new device is Ada now (name and all)');
+  await D.until(`ME.id==${JSON.stringify(await A.E('ME.id'))}&&ME.name==${JSON.stringify(await A.E('ME.name'))}`, 'the new device is Ada now (name and all; the second Ada of a run has another name: names are unique)');
   await D.until(`FR.fr.some(f=>f.name=='Finn')`, 'with Ada\'s friends');
   ok(await D.E(`ACCT.accs.some(a=>a.id==${JSON.stringify(own)})`), 'the device keeps its own account to switch back to');
   await shot(D, '13-signed-in-upright');
