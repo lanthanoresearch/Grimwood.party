@@ -88,7 +88,8 @@ if (climb) {
   console.log(`climb: up ${climb.up.toFixed(2)} m in 2 s, down ${climb.dn.toFixed(2)} m in 1 s, leap off -> ${climb.left}, lands after ${climb.land.toFixed(2)} s ${climb.away.toFixed(1)} m from the bark (${climb.fin}); worst frame moves ${climb.j1.toFixed(3)}/${climb.j2.toFixed(3)}/${climb.j3.toFixed(3)} m`);
   ok(climb.up > 1.5 && climb.dn > .5, 'it climbs up and down the trunk');
   ok(climb.left == 'ok' && climb.land > .2 && climb.away > 1.2, 'a leap off flies clear of the trunk and lands');
-  ok(climb.j1 < .2 && climb.j2 < .2, 'climbing moves smoothly');
+  const cl = await g.E(`mtOf(G.me).climb`);   // the Pale One climbs quicker (39b-monsters): its hands move that much more in a frame
+  ok(climb.j1 < .2 * cl && climb.j2 < .2 * cl, 'climbing moves smoothly');
 }
 await g.close();
 if (fails.length) { console.log(`${fails.length} failed`); process.exitCode = 1 } else console.log('tree ok');

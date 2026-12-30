@@ -30,3 +30,12 @@ function paleTwitch(e, R, dt) {
   const c = R.clk, tr = .012 * calm;
   return [R.pty + sin(c * 23.1) * tr * .6, R.ptp + sin(c * 17.3 + 1) * tr * .5, R.ptr + sin(c * 13.7 + 2) * tr];
 }
+/* a long arm goes from one hold to another round the shoulder, never in past it (folded that far, the elbow would fly about):
+   from p to q by k, both seen from the shoulder; out: the side to go round by when they lie opposite each other */
+function armRound(sh, p, q, k, out) {
+  const a = sub(p, sh), b = sub(q, sh), la = len(a), lb = len(b); if (la < .05 || lb < .05) return mix3(p, q, k);
+  const u = mul(a, 1 / la), v = mul(b, 1 / lb), c = clamp(dot(u, v), -1, 1), w = acos(c), L = lerp(la, lb, k);
+  if (w > 2) { const m = norm(sub(out, mul(u, dot(out, u) * .5))); return k < .5 ? armRound(sh, p, add(sh, mul(m, (la + lb) / 2)), k * 2, out) : armRound(sh, add(sh, mul(m, (la + lb) / 2)), q, k * 2 - 1, out) }
+  if (w < .02) return mix3(p, q, k);
+  return madd(sh, add(mul(u, sin((1 - k) * w)), mul(v, sin(k * w))), L / sin(w));
+}
