@@ -167,13 +167,12 @@ void main(){
  o=vec4(1);
 #else
  /* the monster */
- vec3 Ng=normalize(vN);bool gore=!gl_FrontFacing;vec3 N=Ng,gN=Ng,nr=normalize(vNr);
+ vec3 Ng=normalize(vN);/* (it is never cut open: the inside of a deep fold is its hide too) */if(!gl_FrontFacing)Ng=-Ng;vec3 N=Ng,gN=Ng,nr=normalize(vNr);
  vec3 A=vec3(.1);float R=.8,sp=.045,tr=0.;vec3 em=vec3(0),dn=vec3(0),xs=vec3(0);
 ${MON_FS}
- if(gore){N=-Ng;gN=N;float f=fb(p*60.);A=mix(vec3(.055,.004,.004),vec3(.15,.025,.018),f);R=.2;sp=.15;dn=vec3(f-.5);if(uLess>.5){A=mix(vec3(.030,.017,.015),vec3(.058,.031,.027),f);R=.92;sp=.01;}tr=0.;}
  float bl=smoothstep(.98-uBlood*.5,1.04-uBlood*.42,fb(p*8.+3.)*.8+fb(p*31.)*.22)*step(.01,uBlood);A=mix(A,vec3(.040,.0028,.0022)*(.6+.8*v3(p*30.)),bl*.94);R=mix(R,.3,bl);sp=mix(sp,.08,bl);
  /* rest-space detail normal, carried into the world by the bone rotation */
- if(!gore){vec3 wd=qrot(vQ,dn);wd-=Ng*dot(wd,Ng);N=normalize(Ng+wd*.6);}
+ {vec3 wd=qrot(vQ,dn);wd-=Ng*dot(wd,Ng);N=normalize(Ng+wd*.6);}
  if(uRw>.004){/* rain: the coat and the hide go darker and run with water */float k=smoothstep(0.,.3,uRw*1.35-.3*(1.-clamp(N.y*.5+.5,0.,1.))-.28*fb(p*5.+2.)),wv=fb(vec3(p.x*42.,p.y*6.+uTime*.35*uWf.y,p.z*42.)),dr=smoothstep(.56,.68,wv)*k;
   A*=1.-.45*k;xs*=1.-.2*k;if(uSh<=0.){R=mix(R,min(R,.42),k);sp=mix(sp,max(sp,.12),k);R=mix(R,.2,dr*.7);sp=mix(sp,.4,dr*.7);}}
  o=vec4(lit(vP,N,gN,A,R,ao,tr,sp)+xs+em,1.);

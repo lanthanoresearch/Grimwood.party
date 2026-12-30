@@ -209,11 +209,14 @@ Rig.prototype.climbHands = function (dt) {
     if (this.pale) {
       /* arms as long as these never fold right up: a hand that has to pass the shoulder goes by on the outside of it, and the
          elbow turns after it at the speed an elbow can */
-      const o = sub(t, sh), D = len(o), r0 = .24 * (this.l[0] + this.l[1]), out = [cos(this.yaw0 ?? 0) * sg, 0, -sin(this.yaw0 ?? 0) * sg];
+      const o = sub(t, sh), D = len(o), r0 = .34 * (this.l[0] + this.l[1]), out = [cos(this.yaw0 ?? 0) * sg, 0, -sin(this.yaw0 ?? 0) * sg];
       if (D < 2 * r0) { const v = madd(o, out, (2 * r0 - D) * .45), L = len(v); t = madd(sh, v, (r0 + D * D / (4 * r0)) / max(L, 1e-3)) }
+      t = add(sh, this.absorb('cw' + S, sub(t, sh), dt, !H.po, .1));
       const u = norm(sub(t, sh)); pole = madd(pole, u, -dot(pole, u));
       if (H.po) { const p = carryV(H.po, H.u, u), c = clamp(dot(norm(pole), norm(p)), -1, 1), an = acos(c), mx = 7.5 * dt; if (an > mx) { let s = madd(norm(pole), norm(p), -c); if (len(s) < 1e-3) s = cross(u, p); pole = add(mul(norm(p), cos(mx)), mul(norm(s), sin(mx))) } }
       H.po = norm(pole); H.u = u;
+      const e0 = ik(sh, t, dist(sh, el), dist(el, wr), pole)[0], e1 = add(sh, this.absorb('ce' + S, sub(e0, sh), dt, H.n == null, .1)); H.n = 1;
+      if (dist(e0, e1) > .003) pole = sub(e1, madd(sh, u, dot(sub(e1, sh), u)));
     } else if (abs(wrapA(H.g - q.ang)) < 1e-3 && q.out >= H.lo) continue;
     const [e2, w2] = ik(sh, t, dist(sh, el), dist(el, wr), pole), d = sub(w2, wr);
     turn(b, rotTo(norm(sub(el, sh)), norm(sub(e2, sh))), sh, sh); turn(b + 1, rotTo(norm(sub(wr, el)), norm(sub(w2, e2))), el, e2);

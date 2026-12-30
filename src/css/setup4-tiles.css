@@ -138,8 +138,7 @@
  .monr>#wakeRow{grid-column:1/-1;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:none;gap:12px}
 }
 @container osec (min-width:780px){
- .monr{grid-template-columns:minmax(0,4fr) minmax(0,3.6fr) minmax(0,5.4fr)}
- .monr>#wakeRow{grid-column:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px}
+ .monr{grid-template-columns:minmax(0,4fr) minmax(0,5.2fr) minmax(0,3.8fr)}
 }
 @container osec (min-width:520px){#lobby:not(.solo) .monr{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
 #sMon small{font-size:12px;white-space:nowrap}

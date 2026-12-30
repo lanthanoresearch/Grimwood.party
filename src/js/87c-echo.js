@@ -122,8 +122,11 @@ function echoGLSL() {
   for(int i=0;i<12;i++){if(i>=uLN)break;vec4 q=uLf[i],g=uLg[i];vec3 w=q.xyz-uCam;float t=dot(w,r);if(t<.3)continue;float h=length(w-r*t),s=max(g.x,t*.015);if(h>s*9.)continue;
    float rr=(h-s*(.9+3.3*g.y))/(s*(.30+.5*g.y)),oc=sky?1.:mix(.3,1.,smoothstep(1.3,.5,t-L));
    e+=mix(vec3(1.,.56,.50),vec3(.95,.27,.22),g.w)*(exp(-h*h/(s*s*.36))*1.15+exp(-h*h/(s*s*2.2))*.28+exp(-h/(s*2.1))*.16+exp(-rr*rr)*(1.-g.y)*(1.-g.y)*.32*g.z)*q.w*oc;}
+  e/=1.+.8*max(0.,max(e.x,max(e.y,e.z))-.6);/* (many at once never wash the picture out) */
   c=mix(c,(b+e)/max(uEk,1e-4),uEcho);}`;
 }
 /* the same sounds for its AI (53b-pale-sense) and as rings on the map of whoever plays it (53d-noise) */
 { const f = fxHook; fxHook = e => { f(e); if (G.ents && G.phase != 'menu') fenced('echo', () => { echoEv(e); paleEar(e); paleMap(e) }) } }
-{ const f = waterEv; waterEv = (t, x, y, z, s) => { f(t, x, y, z, s); if (echoOn() && /^(splash|plunge|wade|swim)$/.test(t)) echoAdd([x, y, z], /^(sp|pl)/.test(t) ? 14 + 22 * clamp(s ?? 1) : 8, t == 'splash' ? .8 : .5, 3) } }
+{ const f = waterEv; waterEv = (t, x, y, z, s) => { f(t, x, y, z, s); if (!echoOn() || !/^(splash|plunge|wade|swim)$/.test(t)) return;
+  const own = hypot(x - G.me.pos[0], z - G.me.pos[2]) < 2.2, R = /^(sp|pl)/.test(t) ? 14 + 22 * clamp(s ?? 1) : 8;   // (its own wading shows it no more than its own steps do)
+  if (own) echoAdd([x, y, z], min(12, R * .6), .3, 2); else echoAdd([x, y, z], R, t == 'splash' ? .8 : .5, 3) } }
