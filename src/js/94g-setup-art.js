@@ -134,7 +134,7 @@ function setupArt() {
 setTimeout(setupArt);
 
 /* ---------- the people in the lobby: what somebody is or wants to be, as a symbol with its word ----------
-   Where there is no room for the words (five people or more: .many, .lots in setup.css) the symbol stays: a runner, dice,
+   Where there is no room for the words (a narrow list, or five people and more: .many in ui-play2-lobby.css) the symbol stays: a runner, dice,
    the monster; and a crown on the host. k: h, e, m. */
 function lobMark(k, words, c) {
   const s = el('span', c); if (!words) return s;
