@@ -84,7 +84,7 @@ function endHead(R) {
   if (off) { E.hidden = true; E.style.visibility = '' }
   return EN.hy;
 }
-function endDate(R) { const e = $('ek'); for (let n = 0; n < 4; n++) { resWords(R, n); if (e.scrollWidth <= e.clientWidth + 1) break } }
+function endDate(R) { const e = $('ek'); for (let n = 0; n < 5; n++) { resWords(R, n); if (e.scrollWidth <= e.clientWidth + 1) break } }
 /* the land of this night for this screen: started while the sun comes up, so it is there when the results open */
 function endLand(R) {
   const W = innerWidth, H = innerHeight, F = endFree(), key = [R.at, W, H, F.x, F.y, F.w, F.h, G.worldCode].join(); if (EN.key == key) return;
