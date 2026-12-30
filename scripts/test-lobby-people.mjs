@@ -128,6 +128,22 @@ ok(Math.abs(orb.yaw) > .6 && Math.abs(orb.pitch) > .1 && Math.hypot(orb.pos[0] -
 const orb2 = await J(`const st=$('lobStage'),r=st.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;const ev=(k,dx)=>new PointerEvent(k,{bubbles:true,pointerId:9,pointerType:'touch',button:0,buttons:1,clientX:x+dx,clientY:y});
  st.dispatchEvent(ev('pointerdown',0));st.dispatchEvent(ev('pointermove',520));st.dispatchEvent(ev('pointerup',520));tick(1/30);return {yaw:LOB_SC.orb.yaw,pos:CAMV.pos.slice()}`);
 ok(Math.abs(orb2.yaw - orb.yaw) > 1, 'the drag can go on around the whole group, not only a little way', {first: orb.yaw, second: orb2.yaw});
+/* up and down as in a night (owner message 336): dragging down looks down on them, up looks up; a real mouse, a real finger and
+   the right stick alike, and turned round for whoever flips up and down */
+{
+  const look = () => J(`LOB_SC.orb.yaw=LOB_SC.orb.pitch=0;tick(1/30);return {y:CAMV.pos[1],d:MENU.camInfo.D[1]}`), now = () => J(`tick(1/30);return {y:CAMV.pos[1],d:MENU.camInfo.D[1],yaw:LOB_SC.orb.yaw}`);
+  const [cx, cy] = await J(`const r=$('lobStage').getBoundingClientRect();return [r.left+r.width*.6,r.top+r.height/2]`), cdp = await p.context().newCDPSession(p);
+  const mouse = async dy => { await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx, cy + dy, {steps: 5}); await p.mouse.up() };
+  const finger = async dy => { const t = (type, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type == 'touchEnd' ? [] : [{x: cx, y}]}); await t('touchStart', cy); for (let i = 1; i < 6; i++) await t('touchMove', cy + dy * i / 5); await t('touchEnd') };
+  const stick = async dy => { await E(`window.__gp=navigator.getGamepads;navigator.getGamepads=()=>[{id:'pad',index:0,connected:true,mapping:'standard',timestamp:1,axes:[0,0,0,${Math.sign(dy)}],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}];PREST[1]={k:'0:pad',x:0,y:0,t:performance.now(),o:[0,0]};NV.mode='pad';for(let i=0;i<8;i++)tick(1/30);navigator.getGamepads=window.__gp;NV.mode='';0`) };
+  for (const [who, go, dev] of [['the mouse', mouse, 'kb'], ['a finger', finger, 'touch'], ['the right stick', stick, 'pad']]) for (const flip of [0, 1]) {
+    await E(`ctlSet('i','${dev}',${!!flip});0`); const a = await look(); await go(90); const down = await now(); await look(); await go(-90); const up = await now(); await E(`ctlSet('i','${dev}',null);0`);
+    const s = flip ? -1 : 1; ok((down.y - a.y) * s > .1 && (down.d - a.d) * s < -.01 && (up.y - a.y) * s < -.1 && (up.d - a.d) * s > .01, `${who}${flip ? ', flipped' : ''}: down looks ${flip ? 'up at' : 'down on'} them, up the other way`, {a, down, up});
+  }
+  /* dragged far past the end, the way back starts at once */
+  await look(); await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx, cy - 280, {steps: 6}); const lo = await now(); await p.mouse.move(cx, cy - 240, {steps: 3}); const bk = await now(); await p.mouse.up();
+  ok(bk.y > lo.y + .05, 'past the end of the way, dragging back moves the view at once', {lo, bk}); await look();
+}
 const still = await J(`return G.ents.filter(e=>e._lob).map(e=>[e.pos[0],e.pos[1],e.pos[2],e.yaw,e.look])`);
 ok(still.length == cam0.poses.length && still.every((q, i) => Math.hypot(q[0] - cam0.poses[i][0], q[2] - cam0.poses[i][2]) < .001 && Math.abs(q[3] - cam0.poses[i][3]) < .001 && Math.abs(q[4] - cam0.poses[i][4]) < .001), 'the people hold their pose while the camera goes around them (they do not move or turn)', {before: cam0.poses, after: still});
 ok(many.inlobby && many.extras == 11 && many.rigs == 11 && many.tags == 0 && many.kids == 0, 'twelve players fit in the lobby as figures (up to 12), with no tags over them', many);

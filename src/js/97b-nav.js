@@ -363,8 +363,8 @@ function navPad(B, was, g, dt) {
   if (!x && !y) { if (NV.rep) { NV.rep = null; navSlid() } }
   else if (NV.rep != d) { NV.rep = d; NV.repT = .36; NV.repN = 0; navGo(x, y, 0) }
   else if ((NV.repT -= dt) <= 0) { const t = document.activeElement; NV.repT = t && t.type == 'range' ? .045 : .11; navGo(x, y, ++NV.repN) }
-  /* the right stick scrolls what there is to read (it turns your person while customizing, 93) */
-  const ry = ax(3); if (abs(ry) > .25 && !(MENU.mode == 'cust' && G.phase == 'menu' && abs(ax(2)) > abs(ry))) { const T = NV.rd ? 0 : navTop(), p = NV.rd ||= T && navReader(T, document.activeElement, Math.sign(ry)); if (p) p.scrollTop += ry * 900 * dt } else NV.rd = null
+  /* the right stick scrolls what there is to read (it turns your person while customizing, 93, and the view of everyone in an open lobby, 94j) */
+  const ry = ax(3); if (abs(ry) > .25 && !lobTurns() && !(MENU.mode == 'cust' && G.phase == 'menu' && abs(ax(2)) > abs(ry))) { const T = NV.rd ? 0 : navTop(), p = NV.rd ||= T && navReader(T, document.activeElement, Math.sign(ry)); if (p) p.scrollTop += ry * 900 * dt } else NV.rd = null
   if (P(4)) navTab(-1); if (P(5)) navTab(1);
   if (P(6)) navTab(-1, 1) || navPage(-1); if (P(7)) navTab(1, 1) || navPage(1);
   if (P(0)) navPress(); else if (P(1)) navBack('pad');

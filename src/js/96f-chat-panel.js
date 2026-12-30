@@ -28,7 +28,7 @@ const chpOpen = (tab, id, open) => {
 /* ---------- the elements ---------- */
 {
   const mk = (tag, id, cls, html) => { const e = el(tag, cls); e.id = id; if (html) e.innerHTML = html; document.body.append(e); return e };
-  /* in the menus of a game the Chat and mic buttons sit in the screen itself (beside Leave in the lobby, under the
+  /* in the menus of a game the Chat and mic buttons sit in the screen itself (at the right of the header in the lobby, under the
      game code on the pause screen, with the buttons on the results), never over its controls */
   const D = mk('div', 'chDock', 'chdock'); D.hidden = true;
   const B = el('button', 'sm ico chopen'); B.id = 'chB'; B.innerHTML = svg('chat') + '<span>Chat</span><i class="badge" id="chBn" hidden></i>'; B.setAttribute('aria-label', 'Chat');
@@ -288,7 +288,7 @@ function chatButtons() {
   D.hidden = panel || busy || !$('load').hidden || chatMon() || !(menus && game || onMenu);
   if (!D.hidden) {
     /* where the dock goes on this screen */
-    const slot = scr == 'lobby' ? [$('lobby').querySelector('.lhead'), $('bLeave').nextSibling] : scr == 'pause' ? [$('pause').querySelector('.pmain'), null] : scr == 'end' ? [$('end').querySelector('.rp .row'), null] : [document.body, null];
+    const slot = scr == 'lobby' ? [$('lobby').querySelector('.lhead'), null] : scr == 'pause' ? [$('pause').querySelector('.pmain'), null] : scr == 'end' ? [$('end').querySelector('.rp .row'), null] : [document.body, null];
     if (slot[0] && (D.parentNode != slot[0] || slot[1] && D.nextSibling != slot[1] && D != slot[1])) slot[0].insertBefore(D, slot[1]);
     D.dataset.at = scr || 'menu';
   }

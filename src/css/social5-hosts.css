@@ -28,21 +28,14 @@
 /* a row of the lobby: a long name gives way, never the words after it (they ran into Friend) */
 #plist li:not(:has(.prow))>:first-child{margin-right:auto}
 #plist li>.dim,#plist li>.pm{flex:0 0 auto;max-width:9em;text-align:right;line-height:1.25}
-/* a phone held sideways: Create one instead sits in the header (94-play-flow placeCreate), and in a lobby the line of
-   news shows over the people's column, above Start, never over the options; on the results it is in the free left
-   corner above Chat, not over Play again */
+/* a phone held sideways: while a game is set up the line of news shows over the left column, above Start, never over the
+   options (in the open lobby: ui-play2-lobby.css); on the results it is in the free left corner above Chat, not over Play again */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- #pOpen .oft{display:none}#pOpen .vh .txt{font-size:var(--fs-s);white-space:nowrap;padding:0 12px}
- #olist{max-height:calc(100dvh - 84px - var(--st) - var(--sb))}
  #lobby:not([hidden])~#toast,#end:not([hidden])~#toast{left:calc(12px + var(--sl));right:auto;bottom:calc(62px + var(--sb));transform:none;width:max-content;max-width:min(300px,34vw);animation-name:toastSide;font-size:var(--fs-s)}
 }
 /* upright, Start is pinned to the bottom edge: the line of news shows above it */
-@media (max-width:600px) and (max-aspect-ratio:4/5){ #lobby:not([hidden])~#toast{bottom:calc(78px + var(--sb))} }
+@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){ #lobby:not([hidden])~#toast{bottom:calc(78px + var(--sb))} }
 @keyframes toastSide{from{opacity:0;transform:translateY(8px)}}
-/* small phones, sideways: beside Invite, how many are here has no room for "people" */
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:840px){ .phead:has(#bInv:not([hidden])) #pcount span{display:none} }
-/* the smallest phones, sideways: the game's name gets the header's last bit of room to itself */
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:800px){ .lhead:has(#codeRow) #lKind{display:none}}
-@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:720px){ #pcount span{display:none}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:720px){
  /* and a person's two buttons leave room for "Disconnected" in one piece */
  .frl .frr.pr{gap:6px}.frl .fra{gap:6px}.frl .fra .sm{padding:0 9px} }

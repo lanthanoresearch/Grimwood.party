@@ -70,6 +70,7 @@
 <section id="play" class="ui scr" hidden><div class="card w">
  <div id="pChoose" class="pv">
   <header class="vh"><button class="back" id="bPB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2>Play</h2><button class="txt" id="bHist">Past nights</button></header>
+  <div class="pbody">
   <button class="big" id="bBack2" hidden>Go back to your night</button>
   <!-- the public game: what is on, how long still, who is in, and what comes next (94e-public) -->
   <button class="choice pub" id="cPub"></button>
@@ -78,66 +79,45 @@
    <button class="choice" id="cJoin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h.01M10.5 12h.01M14 12h.01M17.5 12h.01" stroke-width="2.6"/></svg><b>Join with a code</b><span>Type the four letters a friend gives you.</span></button>
    <button class="choice" id="cOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><b>Open games</b><span id="cOpenS">Games anyone can join, no code needed.</span></button>
   </div>
-  <div class="solo"><button class="sm" id="bSolo">Play alone with AI</button><span class="dim">Works without internet.</span></div>
-  <p id="nst" role="status"></p>
+  <div class="solo"><button class="sm" id="bSolo">Play alone with AI</button><p id="nst" role="status"></p></div>
+  </div>
  </div>
  <div id="pJoin" class="pv" hidden>
   <header class="vh"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2>Join with a code</h2></header>
-  <p class="dim">Ask whoever made the game for its four-letter code.</p>
+  <div class="pbody">
+  <p class="dim">Type the four-letter code a friend gave you.</p>
   <input type="text" id="codeIn" maxlength="4" placeholder="----" aria-label="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
-  <div id="jn" class="jn" role="status" aria-live="polite"></div>
   <button class="big" id="bJoin">Join</button>
+  <div id="jn" class="jn" role="status" aria-live="polite"></div>
+  <p class="palt" id="pAlt"><span>No code?</span><button class="sm" id="bToOpen">See open games</button></p>
+  </div>
  </div>
  <!-- on the way into a game picked from a list, a friend or a link: which game, and how it is going (94d-join-go) -->
  <div id="pGo" class="pv" hidden>
-  <header class="vh"><button class="back" id="bGoB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button></header>
-  <div class="gobox"><h2 id="goT"></h2><p class="dim" id="goM"></p><div class="gobar" aria-hidden="true"><i></i></div><div id="goJn"></div><button class="sm" id="bGoL">Open games</button></div>
+  <header class="vh"><button class="back" id="bGoB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2>Joining</h2></header>
+  <div class="gobox"><h3 id="goT"></h3><p class="dim" id="goM"></p><div class="gobar" aria-hidden="true"><i></i></div><div id="goJn"></div><button class="sm" id="bGoL">Open games</button></div>
  </div>
  <div id="pOpen" class="pv" hidden>
-  <header class="vh"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2>Open games</h2><button class="sm ico" id="bRef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/></svg><span>Refresh</span></button></header>
-  <div id="olist" role="list"></div>
-  <div id="oEmpty" class="empty" hidden></div>
-  <div class="row oft"><button class="txt" id="bOCreate">Create one instead</button></div>
+  <header class="vh"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2>Open games</h2><button class="sm ico" id="bOCreate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Create<span class="rx"> a game</span></span></button><button class="sm ico" id="bRef" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/></svg><span>Refresh</span></button></header>
+  <div class="pbody"><div id="olist" role="list"></div>
+  <p id="oEmpty" class="empty" hidden></p></div>
  </div>
 </div></section>
 
 <!-- a game being set up: create-a-game options for the host, the waiting room for everyone -->
 <section id="lobby" class="ui scr" hidden><div class="card wl">
- <header class="lhead"><button class="back" id="bLeave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Leave</span></button><div class="ltit"><p class="eyebrow" id="lKind">Your game</p><h2 id="soloH">Your night</h2></div></header>
+ <header class="lhead"><button class="back" id="bLeave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Leave</span></button><div class="ltit"><h2 id="soloH">Your night</h2><p id="lKind"></p></div><button class="sm ico" id="bLobbySet" aria-haspopup="dialog" aria-controls="lobbySum" aria-expanded="false" aria-label="Game settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Game settings</span></button></header>
  <div class="lcols">
   <div class="lside">
    <!-- a private game shows its code (Copy, Share); an open one only a link to share (msg 64) -->
    <div class="codecard" id="codeRow"><div><p class="dim" id="codeL">Friends join with this code</p><div id="code"></div></div><div class="cbt"><button class="sm" id="bCopy">Copy</button><button class="sm ico" id="bShareG" aria-label="Share a link to this game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg><span>Share</span></button></div></div>
    <!-- only while the monster is drawn at random: everyone's wish counts in the draw -->
    <div class="f" id="roleRow"><span>You want to be</span><div class="seg" id="sRole"><button data-v="h">Hunted</button><button data-v="e">Either</button><button data-v="m">Monster</button></div></div>
-   <!-- each player picks their loadout here, before the host starts the night -->
-   <div class="f" id="loadRow" hidden><span>Loadout</span><div class="loadpick" id="sLoad" role="group" aria-label="Loadout"></div></div>
-   <div id="pbox"><div class="phead"><h3 id="pcount">People here</h3><button class="sm ico inv" id="bInv" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Invite<span class="ix"> friends</span></span></button></div><ul id="plist"></ul></div>
+   <div id="pbox"><div class="phead"><h3 id="pcount">People here</h3><button class="sm ico inv" id="bInv" aria-label="Invite friends" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.7-3.4 3-5.4 6-5.4s5.3 2 6 5.4"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16.2 14.2c2.6.1 4.3 1.9 4.8 4.8"/></svg><span>Invite<span class="ix"> friends</span></span></button></div><ul id="plist"></ul></div>
    <p class="dim" id="lnote"></p>
    <!-- the night as it is set up now, in one picture (94g-setup-art) -->
    <div class="tonite" id="tonite"></div>
-   <!-- once the lobby is open: a read-only summary of this game's settings (not the editable setup form) -->
-   <aside id="lobbySum" hidden aria-label="Game settings">
-    <div id="setHead"><div><span class="eyebrow">This game</span><b>Settings</b></div><button class="sm" id="bSetX" type="button">Close</button></div>
-    <p class="rohint" id="roHint">Settings are locked while the lobby is open. Leave the lobby to change them.</p>
-    <div id="sumList" class="sumlist"></div>
-    <button class="sm ico sumadvb" id="bSumAdv" type="button" aria-haspopup="dialog" aria-controls="lobAdvSum"><span>Advanced settings</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-   </aside>
-   <aside id="lobAdvSum" hidden aria-label="Advanced settings">
-    <div id="advHead"><div><span class="eyebrow">This game</span><b>Advanced settings</b></div><button class="sm" id="bAdvBack" type="button">Back</button></div>
-    <p class="rohint" id="roHintAdv">Read-only. Go back to the settings area to change these.</p>
-    <div id="sumAdv" class="sumlist"></div>
-   </aside>
-   <aside id="lobLo" hidden aria-label="Your loadouts">
-    <div class="lobhead"><div><span class="eyebrow">Your loadout</span><b>Loadouts</b></div><button class="sm" id="bLobLoX" type="button">Close</button></div>
-    <p class="lobhint">Pick the loadout for tonight. To change one, open Customize.</p>
-    <div id="lobLoList" class="loblist"></div>
-   </aside>
-   <aside id="lobLoD" hidden aria-label="Loadout details">
-    <div class="lobhead"><div><span class="eyebrow">Loadout</span><b id="lobLoDT">Loadout</b></div><button class="sm" id="bLobLoBack" type="button">Back</button></div>
-    <div id="lobLoDBody" class="lobdet"></div>
-   </aside>
-   <div id="sideBt"><button class="sm ico advb" id="bLobbySet" aria-haspopup="dialog" aria-controls="lobbySum" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Game settings</span><small>See what is set</small></button></div>
+   <div id="sideBt"></div>
    <button class="big" id="bStage" hidden>Create lobby</button>
    <button class="big" id="bGo">Start the night</button>
   </div>
@@ -158,7 +138,7 @@
     <div class="f" id="mapRow"><div class="seg maps" id="sMap" role="group" aria-label="Map"><button data-v="0">Deep Forest</button><button data-v="1">Woodland</button><button data-v="2">Meadows</button><button data-v="3">Mixed</button><button data-v="4">Farmland</button></div></div>
     <p class="mapd" id="mapD"></p>
     <div class="f" id="seaRow"><span>Season</span><div class="seg" id="sSea" role="group" aria-label="Season"><button data-v="0">Summer</button><button data-v="1">Winter</button></div></div>
-    <div class="f"><span>Weather</span><div class="seg" id="sWx"><button data-v="0">Changing</button><button data-v="1">Clear</button><button data-v="2">Rain</button><button data-v="3">Storm</button><button data-v="4">Fog</button><button data-v="5">Snow</button><button data-v="6">Blizzard</button></div></div>
+    <div class="f" id="wxRow"><span>Weather</span><div class="seg" id="sWx"><button data-v="0">Changing</button><button data-v="1">Clear</button><button data-v="2">Rain</button><button data-v="3">Storm</button><button data-v="4">Fog</button><button data-v="5">Snow</button><button data-v="6">Blizzard</button></div></div>
     <p class="fhint" id="wxD"></p>
     <!-- one amount for everything, or Custom: each its own, in a pop-up (94i-own-amounts), remembered while another one is chosen -->
     <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x">Custom</button></div><div class="mixr" id="mixRow" hidden><span id="mixS"></span><button class="sm" id="bMix" aria-haspopup="dialog" aria-label="Edit your own amounts">Edit</button></div></div>
@@ -184,10 +164,29 @@
    <button class="sm ico advb" id="bAdv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Advanced options</span><small id="advSum"></small></button>
    <button class="sm ico advb" id="bPre" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 4v5h6V4M9 20v-6h6v6"/></svg><span>Saved setups</span><small id="preSum"></small></button>
   </div>
-  <!-- the open lobby's people area: the figures stand in the woods behind this card, the labels sit over their heads -->
+  <!-- the open lobby's people area: the figures stand in the woods behind this card -->
   <div id="lobStage" hidden aria-hidden="true"></div>
+  <!-- and you: what you want to be and Start the night come here from the column (94-play-flow placeCode), beside your loadout -->
+  <div class="lbar" id="lbar" hidden>
+   <div class="f" id="loadRow" hidden><span>Your loadout</span><div class="loadpick" id="sLoad" role="group" aria-label="Loadout"></div></div>
+  </div>
  </div>
-</div></section>
+</div>
+<!-- the pop-ups of the open lobby (one shows at a time, the card behind it is inert): this game's settings, to read; the host's way
+     back to change them; and which loadout you take tonight -->
+<div class="lpop" id="lobbySum" hidden role="dialog" aria-labelledby="lobbySumT"><h2 id="lobbySumT">Game settings</h2>
+ <p class="lph" id="roHint"></p><div id="sumList" class="sumlist"></div>
+ <div class="lpr"><button class="sm" id="bSumAdv" type="button">Advanced</button><button class="sm" id="bSetX" type="button">Close</button><button class="big" id="bSumEdit" type="button">Change settings</button></div></div>
+<div class="lpop" id="lobAdvSum" hidden role="dialog" aria-labelledby="lobAdvT"><h2 id="lobAdvT">Advanced settings</h2>
+ <p class="lph" id="roHintAdv"></p><div id="sumAdv" class="sumlist"></div>
+ <div class="lpr"><button class="sm" id="bAdvBack" type="button">Back</button></div></div>
+<div class="lpop" id="lobLo" hidden role="dialog" aria-labelledby="lobLoT"><h2 id="lobLoT">Your loadout</h2>
+ <p class="lph">Pick one for tonight. To change one, open Customize.</p><div id="lobLoList" class="loblist"></div>
+ <div class="lpr"><button class="sm" id="bLobLoX" type="button">Close</button></div></div>
+<div class="lpop" id="lobLoD" hidden role="dialog" aria-labelledby="lobLoDT"><h2 id="lobLoDT">Loadout</h2>
+ <div id="lobLoDBody" class="lobdb"></div>
+ <div class="lpr"><button class="sm" id="bLobLoBack" type="button">Back</button></div></div>
+</section>
 
 <div id="cd" hidden role="status" aria-live="assertive"><div class="cdbox"><span class="cdlab">Starting in</span><b id="cdNum"></b><span id="cdMsg">You can still change your loadout.</span><button class="sm" id="bCdX" type="button" hidden>Cancel start</button></div></div>
 <div id="hud" hidden><canvas id="map" width="392" height="392" hidden></canvas><div id="mst" hidden><div class="mb"><i id="mhp"></i></div><div><span>Life</span><b id="mh"></b></div><div class="mb s"><i id="mlp"></i></div><div><span id="mn"></span></div><div><span id="mt"></span></div></div><div id="msg"></div><div id="pr"><span id="prt"></span><div id="use" hidden><i></i></div></div><div id="tip" hidden></div><div id="rot" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>Better with your phone sideways</div></div>
@@ -212,8 +211,9 @@
 </div></section>
 <!-- create a game: the advanced options, over the waiting room -->
 <section id="adv" class="ui scr" hidden role="dialog" aria-modal="true" aria-labelledby="advH"><div class="card w advc">
- <header class="vh"><button class="back" id="bAdvX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Done</span></button><h2 id="advH">Advanced options</h2><button class="sm ico" id="bAdvR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset<span class="rx"> to defaults</span></span></button><p class="rohint" id="roHint2" hidden>The host chooses.</p></header>
- <div id="advO" class="lopts">
+ <header class="vh"><button class="back" id="bAdvX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="advH">Advanced options</h2><button class="sm ico" id="bAdvR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Reset<span class="rx"> to defaults</span></span></button></header>
+ <p class="rohint" id="roHint2" hidden></p>
+ <div class="advs"><div id="advO" class="lopts">
    <section class="osec" id="advNight"><h3>The night</h3>
     <div class="f" id="gnRow"><span>Name of the game</span><input type="text" id="gName" maxlength="24" placeholder="" aria-label="Name of the game" autocomplete="off" spellcheck="false"></div>
     <div class="f"><span>How dark the night is</span><div class="seg" id="sDark"><button data-v="0">Moonlit</button><button data-v="1">Dark</button><button data-v="2">Very dark</button><button data-v="3">Pitch black</button></div></div>
@@ -244,7 +244,7 @@
    <section class="osec" id="advFind"><h3>Things to find</h3>
     <div id="opts"></div>
    </section>
-  </div>
+  </div></div>
 </div></section>
 <section id="how" class="ui scr" hidden><div class="card w"><h2 id="hwT"></h2><p id="hwG"></p><div id="hwK"></div><div class="row"><button class="big" id="hwY"></button><button class="sm" id="hwS">Skip, I know how to play</button></div></div></section>
 <!-- the site is full: a place in line, let in automatically when a place comes free -->
