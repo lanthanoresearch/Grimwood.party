@@ -2,15 +2,15 @@
 // situation that matters: still, a runner near and far, somebody still right in front (nothing there), creeping, its own click, a fire
 // and a house, many noises at once, a noise behind it, a shot; and the same places with the sight off.
 // Usage: node scripts/build.mjs && node scripts/shots-white.mjs [out=.shots-white] [q=low|med|high] [w=900 h=506]
-//        [shots=a,b] [pre="SET.sea=1"] [dark=0..3] [wx={"r":.8,"s":1}] [moon=0..1] [fp=1]
+//        [shots=a,b] [sea=1: winter] [dark=0..3] [wx={"r":.8,"s":1}] [moon=0..1] [fp=1] [touch=1: a phone's page] [hud=1: with what lies over it]
 import {writeFileSync} from 'node:fs';
 import {boot} from './lib-gp.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const pick = arg('shots', '').split(',').filter(Boolean);
-const g = await boot({out: arg('out', '.shots-white'), role: 'm', w: +arg('w', 900), h: +arg('h', 506), day: false, quality: arg('q', 'med'), seed: 11, pre: `SET.mon=1;SET.mk='${arg('mk', 'p')}';SET.wake=0;${arg('pre', '')}`});
+const g = await boot({out: arg('out', '.shots-white'), role: 'm', w: +arg('w', 900), h: +arg('h', 506), day: false, quality: arg('q', 'med'), seed: 11, touch: +arg('touch', 0), pre: `SET.mon=1;SET.mk='${arg('mk', 'p')}';SET.wake=0;SET.opt={...seaPick(SET.opt,${arg('sea', 0)}),map:1};${arg('pre', '')}`});
 const t0 = Date.now(), save = (name, d) => { writeFileSync(`${g.out}/${name}.png`, Buffer.from(d.split(',')[1], 'base64')); console.log('shot', name, ((Date.now() - t0) / 1000 | 0) + 's') };
 const want = n => !pick.length || pick.includes(n);
-const snap = async (name, n = 2) => { if (want(name)) save(name, await g.E(`(()=>{for(let i=0;i<${n};i++)tick(1/30);return canvas.toDataURL('image/png')})()`)) };
+const snap = async (name, n = 2) => { if (want(name) && +arg('hud', 0)) { await g.E(`(()=>{$('hud').hidden=false;for(let i=0;i<${n};i++)tick(1/30)})()`); await g.p.screenshot({path: `${g.out}/${name}.png`}); console.log('shot', name) } else if (want(name)) save(name, await g.E(`(()=>{for(let i=0;i<${n};i++)tick(1/30);return canvas.toDataURL('image/png')})()`)) };
 if (await g.E(`G.ents.some(isPale)`)) await g.p.waitForFunction(() => window.__E('MS.pale==2'), null, {timeout: 200000, polling: 500});
 await g.E(`(()=>{WX.settle=1;${arg('dark', '') ? `DARK.force=${arg('dark', '')};` : ''}${arg('wx', '') ? `WXN.force=${arg('wx', '')};` : ''}${arg('moon', '') ? `WX.force=${arg('moon', '')};` : ''}
  const m=window.__m=G.me;for(const o of G.ents)o.ai=null;let best=null,bs=1e9;for(let i=0;i<900;i++){const x=(i%30-15)*9,z=(floor(i/30)-15)*9;let c=0;treesNear(x,z,t=>{const d=hypot(t.x-x,t.z-z);if(d<4)c+=3;else if(d<20)c-=.3});for(let k=3;k<32;k+=3)treesNear(x,z+k,t=>{if(hypot(t.x-x,t.z-z-k)<1.6)c+=1.5});const s=c+abs(terrainH(x,z+15)-terrainH(x,z))*2+(structAt(x,z)?50:0)+(terrainH(x,z)<1?20:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;

@@ -74,7 +74,9 @@ function echoAmbient(dt, me) {
 const echoOn = () => !!(G.me && isPale(G.me) && alive(G.me) && (G.me.pow > 0 || G.me.eye > .02) && G.phase != 'menu');
 /* how far the white has come up, 0 to 1. Slower than its eyes light (m.eye), so that it never hits the player's own */
 function echoEase(me, dt) {
-  const w = me && isPale(me) && alive(me) ? me.pow > 0 ? 1 : 0 : 0, d = clamp(dt, 0, .1);
+  let w = me && isPale(me) && alive(me) ? me.pow > 0 ? 1 : 0 : 0; const d = clamp(dt, 0, .1);
+  /* (switched to and fro in a hurry it turns round at most every .4 s: it must never flicker) */
+  if ((ECHO.wt = (ECHO.wt || 0) + d) < .4) w = ECHO.w1 || 0; else if (w != (ECHO.w1 || 0)) { ECHO.w1 = w; ECHO.wt = 0 }
   ECHO.k = w > ECHO.k ? min(w, ECHO.k + d / .8) : max(w, ECHO.k - d / .5); if (!me || !isPale(me)) ECHO.k = 0;
   echoPage(ECHO.k > .5 && G.phase == 'play');
   return ECHO.k * ECHO.k * (3 - 2 * ECHO.k);
@@ -95,7 +97,7 @@ function echoWild(q) {
 /* the bodies, each as strong as it stirs, into a picture of their own: red how strong, green how much it faces the eye. Same programs as heat sight (35-heat) */
 function echoBodies(S, R, VP) {
   if (!(S.post.echo > .01)) return; heatPrograms();
-  if (!R.eb) { const h = Q === QUAL.low ? 1 : 0, w = max(2, R.w >> h), b = max(2, R.h >> h); R.eb = tex2(w, b, gl.RGBA8); R.tx.push(R.eb); R.ebf = fbo([R.eb]); R.fb.push(R.ebf); R.ebw = [w, b] }
+  if (!R.eb) { const w = R.w, b = R.h; R.eb = tex2(w, b, gl.RGBA8); R.tx.push(R.eb); R.ebf = fbo([R.eb]); R.fb.push(R.ebf); R.ebw = [w, b] }
   const [W, H] = R.ebw, cam = S.cam, me = G.me; maskOpen(R.ebf, W, H);
   const P = PR.chH, HU = {uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => echoAmt(e.id === me.vic ? 1 : stirOf(e), dist(e.pos, me.pos)); gl.useProgram(P.p); setU(P, HU);
   for (const e of G.ents) {
