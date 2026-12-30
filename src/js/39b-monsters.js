@@ -1,18 +1,23 @@
 /* ===== The kinds of monster (docs/work/monsters.md; owner messages 88, 113, 114, 168, 177) =====
    0 The Beast: the first one. Heavy, hairy, strong; sees heat (55c-monster-power).
-   1 The Pale One: white, starved, on two legs. A little faster, leaps further and climbs quicker, hears far better and more
-     exactly; sees sound (53b-pale-sense, 87c-echo). It has less life, its blows are lighter, it staggers and bleeds more
-     easily, and while it sees sound it hardly sees who is silent.
+   1 The Pale One: white, starved, on two legs. Moves as the Beast does; with its sight on it is a little faster, leaps a
+     little further and gets at people from a little further off (on, monMul, snapMul). It hears far better and more exactly
+     and sees sound (53b-pale-sense, 87c-echo). It has less life, its blows are lighter, it staggers and bleeds more
+     easily, and while it sees sound whoever is still and quiet is not there for it.
    A night can have any mix of them. m.mtype holds the kind (m.kind is already the ground under a body's feet); a monster
    without one, from an older page or an older saved night, is the Beast.
-   life, run, walk, leap, climb, hit: against the first one's. hear: how many times as far a noise reaches it. */
+   life, run, walk, leap, climb, hit: against the first one's. hear: how many times as far a noise reaches it. on: what its
+   sight adds to these while it is on; snap: how much further off it locks on to somebody (46-monster-play). */
 const MTYPES = [
   {k: 'b', n: 'The Beast', s: 'Sees heat', life: 1, run: 1, walk: 1, leap: 1, climb: 1, hit: 1, stag: 1, hear: 1},
-  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.1, walk: 1.2, leap: 1.15, climb: 1.3, hit: .85, stag: 1.35, hear: 1.5}
+  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1, walk: 1, leap: 1, climb: 1, hit: .85, stag: 1.35, hear: 1.5, on: {run: 1.12, walk: 1.12, leap: 1.15, climb: 1.15, snap: 1.3}}
 ];
 const mtypeOf = m => m && (m.mtype === 1 || m.mt === 1) ? 1 : 0, mtOf = m => MTYPES[mtypeOf(m)];
 const rigFor = e => new Rig(e.mon ? isPale(e) ? 2 : true : false);
 const isPale = m => !!(m && m.mon && m.mtype === 1);
+/* how fast it runs, walks, leaps or climbs right now, against the Beast. It comes and goes with its sight (eye, 0 to 1, which every
+   page has), so it never lurches */
+const monMul = (m, k) => { const T = mtOf(m); return (T[k] ?? 1) * (T.on ? lerp(1, T.on[k] ?? 1, clamp(m.eye || 0)) : 1) };
 /* the setup's choice for the night (SET.mk): b the Beast, p the Pale One, r either, each drawn by itself, o one of each
    (with two monsters or more). Anything else is the Beast, as before there was a choice. */
 const MK_KEYS = ['b', 'p', 'r', 'o'];
