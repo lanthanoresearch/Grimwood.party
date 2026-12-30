@@ -128,9 +128,9 @@ const skinCharFS = () => {
   if(ey){/* no white, no colour: wet and black */float k=smoothstep(.25,.85,uWr);A=mix(A,vec3(.0035,.003,.003),k);R=mix(R,.10,k);sp=mix(sp,.55,k);if(uHid>.5){A=vec3(.002);sp=.1;}}
   else{
    if(skin){/* first only grey, and flat: the blood is missing. Then hide, dried on a skull */float l=dot(A,vec3(.3,.55,.15));A=mix(A,vec3(.155,.146,.132)*(.72+.28*smoothstep(.02,.2,l)),w2*.80);tr*=1.-w2;sp*=1.-.5*w2;}
-   /* how much of its own hide shows: everywhere there should be skin, and it comes out at the collar and the cuffs over the cloth */
-   float cl=smoothstep(.016,.0,length(vec2(ax,p.z+.005))-.079-.05*smoothstep(1.47,1.42,p.y))*smoothstep(1.405,1.45,p.y),cu=smoothstep(${n(HJ.wrL[0] - .075)},${n(HJ.wrL[0] - .035)},ax),nz=fb(p*26.+3.);
-   float hd=skin?w3*(.80+.35*smoothstep(.35,.6,nz)):w3*smoothstep(.50,.60,max(cl,cu)*(.42+.62*nz+.16*v3(p*90.))),hw=smoothstep(-.05,.10,uHid*1.25-fb(p*9.+13.)*.72-.28*v3(p*37.)-.02);hd=clamp(max(hd,hw),0.,1.);
+   /* how much of its own hide shows: everywhere there should be skin, and it comes out at the cuffs over the cloth */
+   float cu=smoothstep(${n(HJ.wrL[0] - .075)},${n(HJ.wrL[0] - .035)},ax),nz=fb(p*26.+3.);
+   float hd=skin?w3*(.80+.35*smoothstep(.35,.6,nz)):w3*smoothstep(.50,.60,cu*(.42+.62*nz+.16*v3(p*90.))),hw=smoothstep(-.05,.10,uHid*1.25-fb(p*9.+13.)*.72-.28*v3(p*37.)-.02);hd=clamp(max(hd,hw),0.,1.);
    if(!skin){/* clothes that have lain in the ground */float dt=smoothstep(.42,.66,fb(p*7.+9.));A=mix(A,mix(A*.42,vec3(.045,.034,.024),.55),w2*(.35+.6*dt));A*=1.-.25*w3;}
    if(hd>.003){float h;vec2 kf=vec2(smoothstep(.0050,.0016,px),smoothstep(.0012,.0004,px));vec3 q=p*1.35+7.,dn=skN(q,normalize(vNr),kf,max(px*1.35,.0010),h),B=skA(q,h,.95);
     float pal=smoothstep(${n(L.chinY - .06)},${n(L.chinY)},p.y);B=mix(B,B*1.35+vec3(.018,.016,.013),pal*.7*(1.-hw));A=mix(A,B,hd);g=mix(g,vT*0.+dn*1.5,hd*.9);R=mix(R,.80,hd);sp=mix(sp,.030,hd);tr*=1.-hd;skin=skin&&hd<.5;

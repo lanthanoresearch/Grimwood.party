@@ -19,6 +19,12 @@ Owner messages 342 and 345. What it does (when it changes, what it can do, how s
 
 fm 0 .. .12 it shudders and doubles up; .08 .. .58 the limbs draw in first, the back last; .40 the person is there under the hide, still all hide itself; .44 .. .74 the hide comes apart from the belly round to the back; .56 .. .86 the person's own clothes and skin come through; it stands up straight. The other way is the same backwards, so it bursts out of its own back. It can turn round at any moment.
 
+## Checks
+
+- `node scripts/test-skin-body.mjs`: every pose in Node (sound numbers, nothing under the ground), the change there, back, broken off and while walking (no joint jumps, both bodies on the same joints), the person posed like anybody from far away, the same heat in both forms, higher than the Beast.
+- `node scripts/test-shaders-node.mjs`: its shaders compile.
+- `node scripts/shots-skin.mjs only=time`: how long a frame takes with it in view, next to the other two.
+
 ## Pictures
 
-`node scripts/build.mjs && node scripts/shots-skin.mjs only=sides,face,walk,run,blows,states,size,person,change` (the names are in the file).
+`node scripts/build.mjs && node scripts/shots-skin.mjs only=sides,face,walk,run,blows,states,size,person,change` (the names are in the file; `wood` is it in a real night: moon, torch, flashlight, heat goggles, up a tree, holding somebody, dead).

@@ -84,10 +84,10 @@ if (!only.length || only.some(n => n.startsWith('wood') || n == 'time')) {
    window.__go=(n,I)=>{const m=__m;for(let i=0;i<n;i++){T0+=1/30;G.rin=G.rin||{};m.own='x';G.rin[m.id]={...IDLE,...I(m)};logic(1/30)}};window.DAY=0;return 0})()`);
   if (want('time')) {/* how long a drawn frame takes with each of them filling the view (software drawing: only the comparison means anything) */
     if (!await g.E(`MS.pale==2`)) { await g.E(`paleBuild();0`); await g.p.waitForFunction(() => window.__E('MS.pale==2'), null, {timeout: 400000, polling: 300}) }
-    const o = {}; await g.E(`__cam(1.5,1.5,4.2);window.__time=()=>{const px=new Uint8Array(4),t=[];for(let i=0;i<13;i++){const a=performance.now();tick(1/30);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);t.push(performance.now()-a)}t.sort((a,b)=>a-b);return +t[4].toFixed(0)};0`);
-    for (const r of [1, 2]) for (const [n, mt, fm] of [['nobody', -1, 0], ['Beast', 0, 0], ['Pale One', 1, 0], ['Skinwalker', 2, 0], ['half way', 2, .55], ['as a person', 2, 1]]) { await g.E(`(()=>{const m=__m;m.mtype=${Math.max(0, mt)};m.fm=${fm};m.form=${fm ? 1 : 0};m.rig=rigFor(m);__put(m,__O[0]${mt < 0 ? '+60' : ''},__O[1],0);return 0})()`); await g.logic(2); if (r == 1) await g.E(`__time()`); (o[n] = o[n] || []).push(await g.E(`__time()`)) }
+    const o = {}; await g.p.setViewportSize({width: 640, height: 360}); await g.E(`__cam(1.5,1.5,4.2);window.__time=()=>{const px=new Uint8Array(4),t=[];for(let i=0;i<7;i++){const a=performance.now();tick(1/30);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);t.push(performance.now()-a)}t.sort((a,b)=>a-b);return +t[2].toFixed(0)};0`);
+    for (const r of [1, 2]) for (const [n, mt, fm] of [['nobody', -1, 0], ['Beast', 0, 0], ['Pale One', 1, 0], ['Skinwalker', 2, 0], ['half way', 2, .55], ['as a person', 2, 1]]) { await g.E(`(()=>{const m=__m;m.mtype=${Math.max(0, mt)};m.fm=${fm};m.form=${fm ? 1 : 0};m.rig=rigFor(m);__put(m,__O[0]${mt < 0 ? '+60' : ''},__O[1],0);return 0})()`); await g.logic(2); await g.E(`tick(1/30);0`); (o[n] = o[n] || []).push(await g.E(`__time()`)) }
     console.log('ms a frame', JSON.stringify(o)); await g.E(`(()=>{const m=__m;m.mtype=2;m.fm=m.form=0;m.rig=rigFor(m);__put(m,__O[0],__O[1],0);return 0})()`);
-    if (only.length == 1) return;
+    if (only.length == 1) return; await g.p.setViewportSize({width: 1200, height: 675});
   }
   await g.logic(20); await g.E(`__cam(1.8,1.5,4.6)`); await shot('wood-moon', 3);
   await g.E(`(()=>{const h=G.me;__put(h,__O[0]+1.5,__O[1]+5.2,PI+.25);h.lt={k:'torch',lit:1,fuel:300};IN.yaw=PI+.25;return 0})()`); await g.logic(8); await g.E(`__cam(2.6,1.7,5.4,.5,1.2)`); await shot('wood-torch', 3);
