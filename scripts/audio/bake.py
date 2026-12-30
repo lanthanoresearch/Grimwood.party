@@ -97,6 +97,13 @@ def carry(x, want):
         if audible(y) >= want * loud(y)[0]: break
     y = np.tanh(y / np.abs(y).max() * 1.6); return y
 
+def weight(x, pts, up=24):
+    """a shot in the open is over in a hundredth of a second for a microphone, not for an ear: the wood behind it is brought up
+    until it dies away along pts (seconds, dB under full), at most `up` dB"""
+    k = np.hanning(int(.03 * SR)); k /= k.sum(); sm = lambda v: np.convolve(np.pad(v, len(k) // 2, 'edge'), k, 'valid')[:len(v)]
+    e = np.sqrt(np.maximum(sm(x * x), 1e-12)); e /= e.max(); n = np.arange(len(x)) / SR
+    g = np.clip(np.interp(n, [p[0] for p in pts], [p[1] for p in pts]) - 20 * np.log10(e + 1e-4), -8, up)
+    return x * 10 ** (sm(g * np.clip((n - .006) / .03, 0, 1)) / 20)
 def press(x, want, i=0):
     """a hard first knock pressed until what follows it can be as loud as it has to be: `want` of the peak (i: 0 the loudest moment, 1 all of it)"""
     for g in np.arange(1, 6, .25):
@@ -258,8 +265,8 @@ def things():
     S = lambda x, o=.8: fade(x, .0005, o)
     # pressed, as every gun in a film is: the crack alone is over in a hundredth of a second, the weight is in what follows
     P = lambda x: np.tanh(x / np.abs(x).max() * 3.2)
-    put('things', 'shot_rev', [S(flt(P(shot(n, i, 2.0)), 30, 9000)) for n, i in (('B_16P', 0), ('B_24P', 1))])
-    put('things', 'shot_sg', [S(flt(P(shot(n, i, 2.4)), 28, 8500)) for n, i in (('N_26P', 1), ('K_22P', 1))])
+    put('things', 'shot_rev', [S(flt(P(weight(shot(n, i, 2.0), ((0, 0), (.06, -4), (.2, -9), (.4, -17), (.8, -26), (1.6, -40)))), 30, 8000)) for n, i in (('B_16P', 0), ('B_24P', 1))])
+    put('things', 'shot_sg', [S(flt(P(weight(shot(n, i, 2.4), ((0, 0), (.06, -3), (.2, -7), (.4, -14), (.8, -23), (1.6, -36)))), 28, 7500)) for n, i in (('N_26P', 1), ('K_22P', 1))])
     put('things', 'shot_far', [S(flt(shot(n, i, 3.0), 50, 1100), 1.2) for n, i in (('K_17P', 1), ('I_17P', 0))])
     put('things', 'caw', [fade(trim(flt(rd(p), 300)), .005, .05) for p in ('oga10/crow-caw/*.wav', 'oga1/crow/*.ogg', 'animals/animals/crow/*.flac') if glob.glob(os.path.join(SRC, p))]); put('things', 'frog', [fade(trim(flt(rd('oga1/frog-croaks/%s.mp3' % n), 120)), .005, .05) for n in ('croak_01_0', 'croak_03', 'croak_04')])
 
@@ -308,10 +315,10 @@ def gear():
     put('gear', 'shiv', [cold(2.0, .95, 7.5), cold(4.1, .85, 8.2), cold(5.8, 1.0, 7)])
     # the belt gun: one round of a real one; the trees after the last
     P = lambda x: np.tanh(x / np.abs(x).max() * 2.6)
-    put('gear', 'mg', [fade(flt(P(rate(gun(n, i, .5), r)), 34, 7500), .0005, .2) for n, i, r in (('C_29P', 0, .97), ('C_29P', 1, 1), ('C_28P', 0, .95), ('C_28P', 1, 1.02), ('C_27P', 1, .98))])
+    put('gear', 'mg', [fade(flt(P(weight(rate(gun(n, i, .5), r), ((0, 0), (.05, -4), (.12, -12), (.25, -24), (.5, -40)))), 34, 7000), .0005, .2) for n, i, r in (('C_29P', 0, .97), ('C_29P', 1, 1), ('C_28P', 0, .95), ('C_28P', 1, 1.02), ('C_27P', 1, .98))])
     put('gear', 'mgend', [fade(flt(near(gun(n, i, 2.1)[int(.09 * SR):], 700, 1.5), 60, 3600), .02, 1.1) for n, i in (('C_29P', 1), ('C_28P', 1))])
     # the flare gun: a hollow thump, the pop of the star far up
-    put('gear', 'fthump', [fade(near(flt(P(rate(gun(n, i, 1.6), .72)), 40, 1500), 350, 1.2), .0008, .7) for n, i in (('N_26P', 1), ('K_22P', 1))])
+    put('gear', 'fthump', [fade(near(flt(P(weight(rate(gun(n, i, 1.6), .72), ((0, 0), (.06, -4), (.2, -12), (.4, -22), (.8, -34), (1.6, -48)))), 40, 1500), 350, 1.2), .0008, .7) for n, i in (('N_26P', 1), ('K_22P', 1))])
     put('gear', 'fpop', [fade(mix((flt(rate(gun('B_16P', 0, 1.0), .85), 90, 2400), 0, .8), (cut(crk, a, a + .9), .05, .25)), .001, .5) for a in (5, 11)])
     bd = flt(rd('oga10/ambient-bird-sounds/*.ogg'), 1200, 8000); q = sorted((x for x in segs(bd, -26, .28, .2) if len(x) < 1.7 * SR), key=lambda x: -np.abs(x).max()); print('birds', [round(len(x) / SR, 2) for x in q[:8]]); put('gear', 'bird', [fade(trim(x, -30, -34), .008, .08) for x in q[:5]])
     # an old bridge: boards that give, beams that groan; ice that cracks underfoot
