@@ -295,7 +295,7 @@ function wilTick(dt) {
 /* --- the host's part: what startles them --- */
 /* how far away e scares this kind (seen: with a clear view of it) */
 function wilFear(M, e, noise, light) {
-  if (e.mon) return M.mon;
+  if (e.mon && monShown(e)) return M.mon;
   const v = hypot(e.vel[0], e.vel[2]), low = e.prone || e.state == 'crawl' ? .5 : e.crouch ? .66 : 1;
   return max(noise * M.ear, lerp(7, 15, clamp(light)) * low * (v > .4 ? 1 : .6) * M.eye, M.near);
 }

@@ -13,7 +13,7 @@ function lifeStir(e) {
   let w = v > 3.2 ? .8 : v > 1 ? .3 : 0;
   w = max(w, (1 - en) * .75);
   w += (1 - hp) * .55 + (!e.mon && e.wound && bleeding(e) ? .25 : 0) + (e.ai && e.ai.fear || 0) * .3;
-  if (!e.mon) { let d = 1e9; for (const m of monsters()) if (alive(m)) d = min(d, dist(m.pos, e.pos)); w += .12 * smooth(16, 5, d); if (e.state == 'held' || e.state == 'pinned') w = 1 }
+  if (!e.mon) { let d = 1e9; for (const m of monsters()) if (alive(m) && monShown(m)) d = min(d, dist(m.pos, e.pos)); w += .12 * smooth(16, 5, d); if (e.state == 'held' || e.state == 'pinned') w = 1 }
   w = clamp(w);
   s.v = s.n++ ? w > s.v ? damp(s.v, w, 1.6, dt) : damp(s.v, w, .075, dt) : w; s.t = G.t;
   return s.v;
@@ -28,5 +28,5 @@ function lifeOf(x) {
 }
 /* every living thing but v itself, within r of it: f(thing, its life, how far) */
 function lifeNear(v, r, f) {
-  for (const S of LIFE_SRC) for (const x of S()) { if (x === v) continue; const l = lifeOf(x); if (!l) continue; const d = dist(l.p, v.pos); if (d < r) f(x, l, d) }
+  for (const S of LIFE_SRC) for (const x of S()) { if (x === v) continue; const l = lifeOf(skinNow(x)); if (!l) continue; const d = dist(l.p, v.pos); if (d < r) f(x, l, d) }
 }

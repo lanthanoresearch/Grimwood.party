@@ -242,7 +242,7 @@ function huntHowls() {
   for (const m of monsters()) {
     if (!alive(m)) continue;
     if (m.hwN == null) { m.hwN = G.t + 25 + random() * 10; (G.md.hn ||= {})[m.id] = round(m.hwN) }
-    if (G.t >= m.hwN) { m.hwN = G.t + 38 + random() * 14; (G.md.hn ||= {})[m.id] = round(m.hwN); huntHeard(m, 1) }
+    if (G.t >= m.hwN && monShown(m)/* (not as a person: 53e) */) { m.hwN = G.t + 38 + random() * 14; (G.md.hn ||= {})[m.id] = round(m.hwN); huntHeard(m, 1) }
   }
 }
 /* the hunters know where it is now: it howled (1), or it was hit (0, no sound) */

@@ -46,16 +46,16 @@ function skinSelf(e) {
   const p = new Proxy(own, {
     get: (o, k) => k == 'ap' ? ap() : k == 'life' ? max(SKW.life, 100 * clamp(e.life / (e.maxLife || 1))) : SKW_OWN.has(k) ? o[k] : e[k],
     /* hurt as a person can be (a fall, a wall): as much life goes, never the last of it */
-    set: (o, k, v) => { if (k == 'life') { const d = max(SKW.life, 100 * clamp(e.life / (e.maxLife || 1))) - v; if (d > 0 && G.host && !NSY.mute) e.life = max(1, e.life - d) } else if (k == 'ap' || k == 'of') 0; else if (SKW_OWN.has(k)) o[k] = v; else e[k] = v; return true },
+    set: (o, k, v, r) => { if (r !== p) Object.defineProperty(r, k, {value: v, writable: true, configurable: true, enumerable: true})/* (something made from it: the rig's own scaled one) */; else if (k == 'life') { const d = max(SKW.life, 100 * clamp(e.life / (e.maxLife || 1))) - v; if (d > 0 && G.host && !NSY.mute) e.life = max(1, e.life - d) } else if (k == 'ap' || k == 'of') 0; else if (SKW_OWN.has(k)) o[k] = v; else e[k] = v; return true },
     has: (o, k) => k in o || k in e, deleteProperty: (o, k) => { if (SKW_OWN.has(k)) delete o[k]; else delete e[k]; return true }
   });
   Object.defineProperty(e, 'man', {value: p, writable: true, configurable: true, enumerable: false}); return p;
 }
 const skinMan = e => skinIs(e) ? skinSelf(e) : null;
 /* whoever it is right now: its person, else itself */
-const skinBody = e => skinIs(e) ? skinSelf(e) : e;
+const skinNow = e => skinIs(e) ? skinSelf(e) : e;
 /* run f with everybody in the night as the body they have */
-function skinSeen(f) { const L = G.ents; if (!L.some(skinIs)) return f(); G.ents = L.map(skinBody); try { return f() } finally { G.ents = L } }
+function skinSeen(f) { const L = G.ents; if (!L.some(skinIs)) return f(); G.ents = L.map(skinNow); try { return f() } finally { G.ents = L } }
 /* every page, every frame: the person's bones are posed from the start of the change on, so they stand properly by its middle */
 function skinRig(e, dt) { if (!isSkin(e) || !((e.fm || 0) > 0)) return; const p = skinSelf(e); refreshHold(p); p.fat = p.ap.b || 0; p.rig.update(p, dt, surf) }
 

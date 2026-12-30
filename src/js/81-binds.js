@@ -34,7 +34,7 @@ const ACTS = [
   {id: 'torchDn', g: 'Light and gear', n: 'Torch lower', c: 'h', k: ['WD']},
   {id: 'gogg', g: 'Light and gear', n: 'Goggles on or off', c: 'h', k: ['KeyQ'], p: ['b13']},
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
-  {id: 'sight', g: 'The monster', n: 'Special sight', c: 'm', k: ['KeyQ'], p: ['b3'], d: 'The Beast sees heat. The Pale One sees sound.'},
+  {id: 'sight', g: 'The monster', n: 'Special sight', c: 'm', k: ['KeyQ'], p: ['b3'], d: 'The Beast sees heat. The Pale One sees sound. The Skinwalker changes shape.'},
   {id: 'grab', g: 'The monster', n: 'Grab', c: 'm', k: ['KeyF'], d: 'Aim with empty hands grabs too.'},
   {id: 'roar', g: 'The monster', n: 'Roar', c: 'm', k: ['KeyR'], p: ['b11']},
   {id: 'map', g: 'The monster', n: 'Show or hide its map', c: 'm', k: ['KeyM'], p: ['b8']},

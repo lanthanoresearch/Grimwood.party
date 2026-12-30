@@ -21,7 +21,7 @@ const MPARTS = [['torso', 'che', 'nec', .2], ['torso', 'pel', 'che', .3], ['tors
 /* does the ray o, d meet the creature within reach w of its middle, or any part of it as it really stands (its head leans far out
    of the middle)? [is it hit, how far along] */
 function monRay(m, o, d, w) {
-  if (skinIs(m)) { m = skinBody(m); w = min(w, .4) }   // a person's body, while it has one (53e)
+  if (skinIs(m)) { m = skinNow(m); w = min(w, .4) }   // a person's body, while it has one (53e)
   const [q, t] = raySeg(o, d, add(m.pos, [0, .5, 0]), add(m.pos, m.state == 'down' ? [sin(m.yaw) * 2, .4, cos(m.yaw) * 2] : [0, m.mon ? 3.1 : m.prone ? .6 : 1.75 * sizeOf(m), 0])); if (q < w) return [true, t];
   const P = m.rig && m.rig.w; if (!P || !P.hea || q > 3) return [false, t];
   { const [a, c, r] = headSeg(m), h = raySeg(o, d, a, c); if (h[0] < r + .04) return [true, h[1]] }
@@ -30,7 +30,7 @@ function monRay(m, o, d, w) {
 }
 /* the part of the creature nearest to where the ray o, d passes */
 function monPart(m, o, d) {
-  m = skinBody(m);
+  m = skinNow(m);
   const P = m.rig && m.rig.w; let b = 'head', bq = 1e9; if (!P || !P.hea) return 'torso'; { const [a, c, r] = headSeg(m); bq = raySeg(o, d, a, c)[0] - r - .04 }
   for (const [n, a, c, r] of MPARTS) { if (!P[a] || !P[c]) continue; const q = raySeg(o, d, P[a], P[c])[0] - r; if (q < bq) { bq = q; b = n } }
   return b;

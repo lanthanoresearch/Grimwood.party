@@ -17,7 +17,7 @@ function hearNote(e) {
   const me = G.me, r0 = e.type == 'snd' ? HEAR_R[e.n] : e.type == 'smash' ? HEAR_R.smash : 0;
   if (!r0 || !me || me.mon || !e.p || G.phase != 'play' || !alive(me)) return;
   if (e.n == 'mstep' && !(e.v > .5)) return;                       // it is creeping: nobody hears that
-  if ((e.n == 'land' || e.n == 'bump') && !(G.ents.find(x => x.id == e.id) || {}).mon) return;
+  if (e.n == 'land' || e.n == 'bump') { const m = G.ents.find(x => x.id == e.id); if (!m || !m.mon || !monShown(m)) return }
   const h = statOf(me, 'hearing'), d = dist(e.p, me.pos), R = r0 * h;
   if (d > R || d < 2) return;
   const q = 1 - d / R, last = HEAR.L[HEAR.L.length - 1];

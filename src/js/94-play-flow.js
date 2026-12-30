@@ -400,7 +400,7 @@ function lobbyUI() {
   for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) tileRename($('sWho').querySelector(`[data-v=${v}]`), al ? a : b);
   /* no monster: nothing about it is asked. A mode that needs one (the hunt) says so on the button, which stays in its place */
   const nm = setMon(c), need = !!modeOf(c).one, m0 = $('sMon').querySelector('[data-v="0"]');
-  if (nm && mkOf(c) != 'b' && MS.beast) paleBuild();   // (made in slices while people wait: 19-monster)
+  if (nm && MS.beast) { const K = mkKinds(mkOf(c)); if (K.includes(1)) paleBuild(); if (K.includes(2) && typeof skinBuild == 'function') skinBuild() }   // (made in slices while people wait: 19-monster)
   $('kindRow').hidden = $('whoRow').hidden = $('wakeRow').hidden = $('advMon').hidden = !nm; $('kindL').textContent = nm > 1 ? 'Which monsters' : 'Which monster'; $('sKind').querySelector('[data-v=o]').hidden = nm < 2; $('monsec').classList.toggle('none', !nm); $('roleRow').hidden = al || stg || who != 'rand' || !nm;
   m0.classList.toggle('na', need); m0.setAttribute('aria-disabled', need); m0.lastChild.textContent = need ? 'Needs one' : '';
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = $('bShareG').disabled = !LB.code;

@@ -190,15 +190,15 @@ function drawChars(P, vp, f, LU, cam, ents) {
   gl.vertexAttrib4f(15, 0, 0, 0, 1);
   gl.vertexAttrib2f(12, 0, 0);   // nothing covered, unless a cut body says so (14d-cover)
   const main = !!LU, hq = Q === QUAL.high, K = {LU, vp, heat: P === PR.chH ? FURP.heat : null};   // K: what the fur program needs once a pass (19p)
-  for (const e of ents) try {
-    if (f && !f(e)) continue;
+  for (const e of typeof drawSkinwalker == 'function' ? ents : ents.map(skinNow)/* (until its body is there, a Skinwalker as a person is drawn as one: 53e) */) try {
+    if (f && !f(e.of || e)) continue;
     const r = e.rig; if (!r || !r.B) continue;
     /* someone the picture is about (your person on the menu and the character screen, a portrait: e.show) is drawn as they
        are from close by in the woods, however far back a long lens puts the camera: beyond a few metres the plain body,
        the light clothes with their open seams, the plain hands and shoes were all that showed (owner message 246) */
     const far = cam ? dist(e.pos, cam) : 0, d = e.show ? min(far, SHOWN_D) : far;
     /* only your own first-person view hides your head, and only once the camera is inside it */
-    const W = r.w, hide = main && e === CAMV.hide && W && W.hea && dist(cam, W.hea) < .5 * (r.k || 1) ? 1 : 0;
+    const W = r.w, hide = main && (e.of || e) === CAMV.hide && W && W.hea && dist(cam, W.hea) < .5 * (r.k || 1) ? 1 : 0;
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     K.hide = hide;
     if (main) setU(P, {uRw: wxBody(e)});
