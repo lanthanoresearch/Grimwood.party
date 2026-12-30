@@ -49,8 +49,17 @@ const chpOpen = (tab, id, open) => {
   }
   mk('div', 'vT', 'vt').setAttribute('aria-live', 'off');
   const P = mk('aside', 'chP', 'chp'); P.hidden = true; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'Chat');
-  P.innerHTML = '<header class="chph"><nav class="chpt" id="chPT" role="tablist" aria-label="Chat"></nav><button class="ic chpx" id="chPX" aria-label="Close the chat">' + svg('x') + '</button></header><div class="chpb" id="chPB"></div>';
-  $('chPX').onclick = () => chpClose();
+  P.innerHTML = '<header class="chph"><button class="back" id="chPK" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><div class="chpw" id="chPW"></div><nav class="chpt" id="chPT" role="tablist" aria-label="Chat"></nav><button class="ic chpx" id="chPX" aria-label="Close the chat">' + svg('x') + '</button></header><div class="chpb" id="chPB"></div>';
+  $('chPX').onclick = () => chpClose(); $('chPK').onclick = () => chpBack();
+  /* over the main menu, Friends or the results it is a pop-up: a tap beside it puts it away. In a lobby and on the pause
+     screen the rest stays in use */
+  addEventListener('pointerdown', e => { if (P.hidden || !P.classList.contains('over') || DLG.on || P.contains(e.target) || e.target.closest('#nc,#osk,#toast')) return; e.preventDefault(); e.stopImmediatePropagation(); chpClose.at = performance.now(); chpClose() }, true);
+  addEventListener('click', e => { if (chpClose.at && performance.now() - chpClose.at < 500 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); chpClose.at = 0 } }, true);   // (that tap presses nothing under it)
+  /* a phone's keyboard, or the controller's: the panel keeps to what is left of the screen, the newest line in sight */
+  const fit = () => { if (P.hidden) return; const [a, b] = seenY(), k = innerHeight - b, s = a + '|' + k; if (P.dataset.fit == s) return; P.dataset.fit = s;
+    P.style.setProperty('--kt', round(a) + 'px'); P.style.setProperty('--kb', round(k) + 'px'); P.classList.toggle('kbup', k > 90); const l = P.querySelector('.chlog'); if (l) l.scrollTop = l.scrollHeight };
+  if (window.visualViewport) for (const v of ['resize', 'scroll']) visualViewport.addEventListener(v, fit);
+  setInterval(fit, 200); chpShow.fit = fit;
 }
 function chpShow(tab, id) {
   if (ageMinor()) return;   // no chat of any kind under 18 (80b-age); blocking and reporting are in a player's profile (95b)
@@ -59,13 +68,16 @@ function chpShow(tab, id) {
   audioInit && audioInit();
   const p = $('chP');
   CHP.tab = tab == 'dm' ? 'friends' : tab || CHP.tab; CHP.thread = tab == 'dm' ? id : tab == 'friends' ? null : CHP.thread;
-  p.hidden = false; freePtr(); chatQuick(false);
-  if (CHP.tab == 'game') CHAT.unread = 0; if (CHP.thread) { dmRead(CHP.thread); if (typeof ncDrop == 'function') ncDrop('dm' + CHP.thread) }
+  p.classList.toggle('over', $('lobby').hidden && $('pause').hidden || !$('fr').hidden); p.dataset.fit = '';
+  p.hidden = false; chpShow.fit(); freePtr(); chatQuick(false);
+  if (CHP.tab == 'game') CHAT.unread = 0; CHP.last = CHP.thread; CHP.solo = tab == 'dm' && !$('fr').hidden; if (CHP.thread) { dmRead(CHP.thread); if (typeof ncDrop == 'function') ncDrop('dm' + CHP.thread) }
   const f = $('chF'); if (f) f.textContent = '';
   chpDraw(true); chatButtons();
 }
-function chpClose() { const p = $('chP'); if (p.hidden) return; p.hidden = true; CHP.draft = {}; CHP.err = ''; p.querySelectorAll('input.chin').forEach(i => i.value = '')/* closed is finished: it opens empty */; chatButtons(); const b = $('chB'); if (DEV != 'touch' && !$('chDock').hidden) b.focus({preventScroll: true}) }
-addEventListener('keydown', e => { if (e.code == 'Escape' && !$('chP').hidden && !DLG.on) { e.preventDefault(); e.stopImmediatePropagation(); if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose() } }, true);
+function chpClose() { const p = $('chP'); if (p.hidden) return; p.hidden = true; CHP.draft = {}; CHP.err = ''; p.querySelectorAll('input.chin').forEach(i => i.value = '')/* closed is finished: it opens empty */; chatButtons(); const b = $('chB'); if (DEV != 'touch') { if (!$('fr').hidden) { const id = CHP.last, x = id && $('fr').querySelector('[data-k="c' + id + '"],[data-k="m' + id + '"],[data-k=msg]'); x && x.focus({preventScroll: true}) } else if (!$('chDock').hidden) b.focus({preventScroll: true}) } }
+/* one step back: from a conversation to the list of them, unless it was opened from the Friends page: then back there */
+function chpBack() { if (CHP.tab == 'friends' && CHP.thread && !CHP.solo) { CHP.thread = null; chpDraw(true) } else chpClose() }
+addEventListener('keydown', e => { if (e.code == 'Escape' && !$('chP').hidden && !DLG.on) { e.preventDefault(); e.stopImmediatePropagation(); chpBack() } }, true);
 
 /* ---------- drawing the panel ---------- */
 function chpTabs() {
@@ -74,11 +86,15 @@ function chpTabs() {
   /* out of a game there is only Friends (and the game tab while its last lines are still there) */
   const tabs = chatGame() || CHAT.L.length ? [['game', 'This game', 'chat'], ['friends', 'Friends', 'friends'], ['voice', 'Voice', 'mic']] : [['friends', 'Friends', 'friends']];
   if (!tabs.some(t => t[0] == CHP.tab)) { CHP.tab = 'friends' }
+  /* one header: a conversation has Back and who it is with; else the tabs, or with nothing to pick between, the title */
+  const th = CHP.tab == 'friends' && CHP.thread, W = $('chPW'); W.textContent = '';
+  $('chPK').hidden = !th; T.hidden = !!th || tabs.length == 1; W.hidden = !T.hidden;
+  if (th) chpWho(W, CHP.thread); else if (tabs.length == 1) W.append(el('h2', null, 'Messages'));
+  if (T.hidden) return;
   for (const [v, t, ic] of tabs) {
     const b = el('button'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', CHP.tab == v); b.innerHTML = svg(ic); b.append(el('span', null, t));
     if (n[v]) { const i = el('i', 'badge', String(n[v])); b.append(i) }
     b.onclick = () => { if (CHP.tab == v && !(v == 'friends' && CHP.thread)) return; CHP.tab = v; CHP.thread = null; if (v == 'game') CHAT.unread = 0; chpDraw(true); chatButtons() };
-    if (tabs.length == 1) b.disabled = true;
     T.append(b);
   }
 }
@@ -145,7 +161,7 @@ function chpGame(B) {
   } else {
     B.append(chpComposer('g', 'Say something to everyone here', CHAT_MAX, t => chatSend(t)));
   }
-  B.append(el('p', 'chfine', 'Only players 18 and over in this game can read this, and it is gone when the game ends. Phone numbers, emails, addresses and links are blocked. Tap a name to block or report.'));
+  B.append(el('p', 'chfine', 'Read by players 18 and over in this game, and gone when it ends. Tap a name to block or report.'));
 }
 const dmLast = id => { const T = dmThread(id); return T[T.length - 1] };
 function chpFriends(B) {
@@ -153,30 +169,30 @@ function chpFriends(B) {
   const on = Net.kind == 'online' && ACCT.ready;
   if (!on) L.append(el('p', 'chempty', Net.kind == 'online' ? 'Signing in...' : 'Messages need the game server.'));
   const fr = [...FR.fr].sort((a, b) => (DM.unread[b.id] || 0) - (DM.unread[a.id] || 0) || ((dmLast(b.id) || {}).at || 0) - ((dmLast(a.id) || {}).at || 0) || (RANKF[a.st] ?? 3) - (RANKF[b.st] ?? 3));
-  if (on && !fr.length) L.append(el('p', 'chempty', 'No friends yet. Add the people you play with (Friends, or tap a person\'s name in This game or Voice), then message them here.'));
+  if (on && !fr.length) { const e = el('div', 'chempty'); e.append(el('p', null, 'No friends yet. Once somebody is your friend, you can write to them here.'), frBtn('Find players', 'sm', () => { chpClose(); frOpen('find') })); L.append(e) }
   for (const f of fr) {
     const last = dmLast(f.id), u = DM.unread[f.id] || 0;
     const r = el('button', 'chfr' + (u ? ' unread' : '')); r.dataset.k = 'f' + f.id;
     const av = portEl(f.ap, {w: 40, h: 40, frame: 'bust'}, 'av'); av.append(el('i', 'dot ' + (f.st || 'off')));
-    const t = el('div', 'chfrt'); t.append(el('b', null, cleanName(f.name) || 'No name'), el('span', null, last ? (last.me ? 'You: ' : '') + (last.me ? last.x : cleanText(last.x, 60)) : presTxt(f)));
+    const t = el('div', 'chfrt'); t.append(el('b', null, cleanName(f.name) || 'No name'), el('span', null, last ? (last.me ? 'You: ' : '') + (last.me ? last.x : cleanText(last.x, 60)) : f.st == 'off' ? rowTxt(f) : presTxt(f)));
     r.append(av, t); if (u) r.append(el('i', 'badge', String(u))); else if (last) r.append(el('time', null, chTime(last.at)));
     r.onclick = () => { CHP.thread = f.id; dmRead(f.id); chpDraw(true) };
     L.append(r);
   }
   B.append(L);
-  const fine = el('p', 'chfine lk'); fine.innerHTML = svg('lock') + '<span>Messages with friends are end-to-end encrypted: only you and your friend can read them. They are kept on your devices, not on the server.</span>'; B.append(fine);
+  const fine = el('p', 'chfine lk'); fine.innerHTML = svg('lock') + '<span>Only you and your friend can read your messages. They are kept on your devices.</span>'; B.append(fine);
+}
+/* who a conversation is with, in the panel's header */
+function chpWho(W, id) {
+  const f = frById(id), nm = el('div', 'chtht'), typing = DM.typing[id] && Date.now() - DM.typing[id] < 4000;
+  if (f) { const av = portEl(f.ap, {w: 34, h: 34, frame: 'bust'}, 'av'); av.append(el('i', 'dot ' + (f.st || 'off'))); W.append(av) }
+  nm.append(el('b', null, f ? cleanName(f.name) || 'No name' : 'Not a friend any more'), el('span', null, typing ? 'Typing...' : f ? presTxt(f) : ''));
+  W.append(nm);
 }
 function chpThread(B, id) {
   const f = frById(id), T = dmThread(id);
-  const h = el('div', 'chth');
-  const bk = el('button', 'back'); bk.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Friends</span>'; bk.onclick = () => { CHP.thread = null; chpDraw(true) };
-  const nm = el('div', 'chtht'); nm.append(el('b', null, f ? cleanName(f.name) || 'No name' : 'Not a friend any more'));
-  const typing = DM.typing[id] && Date.now() - DM.typing[id] < 4000;
-  const sub = el('span', null, typing ? 'typing...' : f ? presTxt(f) : ''); nm.append(sub);
-  const lk = el('span', 'chlock'); lk.innerHTML = svg('lock'); lk.title = 'End-to-end encrypted'; lk.setAttribute('aria-label', 'End-to-end encrypted');
-  h.append(bk, nm, lk); B.append(h);
   const log = el('div', 'chlog dm'); log.setAttribute('role', 'log');
-  if (!T.length) log.append(el('p', 'chempty', 'Say hello. Only the two of you can read this.'));
+  if (!T.length) log.append(el('p', 'chempty', 'Say hello. Only the two of you can read what you write here.'));
   let day = '';
   for (const l of T) {
     const d = new Date(l.at).toDateString(); if (d != day) { day = d; log.append(el('p', 'chday', new Date(l.at).toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'}))) }
@@ -241,13 +257,12 @@ function chpPersonRow(id) {
 /* one person's menu: their profile (adding a friend is in there), block, report */
 function chpPerson(id) {
   const w = chatWho(id), rel = w.fc ? frRel(w.fc) : '';
-  const btns = [];
-  if (w.fc && Net.kind == 'online') btns.push(['Profile', 'sm', () => setTimeout(() => profOpen({fc: w.fc, name: w.name, ap: (LB.players.find(p => p.id == id) || {}).ap}), 30)]);
-  if (w.fc && rel == 'friend' && !ageMinor()) { const f = frByFc(w.fc); if (f) btns.push(['Message', 'sm', () => chpShow('dm', f.id)]) }
-  btns.push(['Block', 'sm', () => setTimeout(() => chpBlock(id), 30)]);
-  btns.push(['Report', 'sm', () => setTimeout(() => chpReport(id), 30)]);
-  btns.push(['Close', 'txt']);
-  dlgOpen({title: w.name, text: 'Mute their voice or their chat with the buttons in the list. Blocking also stops them reaching you in any game, and ends a friendship.', buttons: btns, cls: 'ask frm'});
+  const f = w.fc && rel == 'friend' && !ageMinor() && frByFc(w.fc);
+  dlgActs(w.name, '', [
+    w.fc && Net.kind == 'online' && ['user', 'Open profile', () => profOpen({fc: w.fc, name: w.name, ap: (LB.players.find(p => p.id == id) || {}).ap})],
+    f && ['chat', 'Message', () => chpShow('dm', f.id)],
+    ['flag', 'Report', () => chpReport(id), 'bad'],
+    ['block', 'Block', () => chpBlock(id), 'bad']]);
 }
 function chpBlock(id) {
   const w = chatWho(id);

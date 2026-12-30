@@ -79,7 +79,10 @@
 @media (max-width:600px){#achT{border-radius:24px;width:max-content;max-width:min(380px,calc(100vw - 120px))}.achtt span{letter-spacing:.06em;white-space:normal}.achtt b{white-space:normal;text-wrap:balance;overflow:visible}}
 /* several at once: how many more on the medallion's rim */
 #achT .achplus{position:absolute;right:-6px;bottom:-4px;min-width:20px;padding:3px 5px;border-radius:999px;font:700 10px/1 var(--sans);font-style:normal;color:#160802;background:var(--em);box-shadow:0 0 0 2px #151310;text-align:center;font-variant-numeric:tabular-nums}
-/* moving below a friend's card that came while it was up */
+/* in the menus: the same card as the friends' ones, in their pile (95e-notices) */
+.notes #achT#achT{transform:none;padding:10px 16px 10px 13px;gap:12px;max-width:none;animation:ncIn .28s var(--ease) both}.notes #achT#achT.out{animation:ncOut .24s ease both}
+.notes #achT .achtt span{font-size:11px;letter-spacing:.1em}
+/* moving below the prompt that came while it was up */
 #achT.mv{transition:top .25s var(--ease)}
 @keyframes achIn{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}}
 @keyframes achOut{to{opacity:0;transform:translate(-50%,-10px)}}

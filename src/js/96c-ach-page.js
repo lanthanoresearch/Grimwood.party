@@ -139,7 +139,7 @@ achBtnSync();
 /* ---------- the toast ----------
    Unlocks that come together (the end of a night brings ten at once) are gathered into ONE card: the biggest
    one's name, and how many came with it. Never more than a card at a time, never over the sunrise, never over a
-   friend's invite (it slides below the cards and the context prompt). Settings (game tab): pop-ups during the
+   friend's invite (in the menus they make one pile: 95e-notices). Settings (game tab): pop-ups during the
    night, only after it, or off; the bell on or off. With the Achievements page open the page itself shows them. */
 /* how much a moment matters: the monster's fall and the rare ones go first and give the card its name */
 const ACH_BIG = new Set(['t_kill', 't_kgun', 't_krev', 't_kaxe', 't_kstick', 'x_fist', 'x_david', 't_ridic', 'm_sweep', 's_last', 's_all', 'n_achall', 'e_rim']);
@@ -157,6 +157,8 @@ function achToastOK() {
   if ((S.achT || 'on') == 'end' && G.phase == 'play') return false;
   /* falling off the world: that view first (21c rimFallCam) */
   if (G.phase == 'play' && G.me && !alive(G.me) && (G.me.deadT || 0) < 11 && rimOver(G.me.pos)) return false;
+  /* a phone shows one card at a time (95e-notices): a friend's card first */
+  if (noteMenus() && noteSmall() && (NC.list.length || DLG.on)) return false;
   /* on a phone the character screen has no room for it: it would lie over the stats you are watching, or over the
      choices. It comes when you are done there */
   if (!$('cust').hidden && (innerWidth < 700 || innerHeight < 501)) return false;
@@ -197,9 +199,10 @@ function achToastNext() {
     setTimeout(() => { clearInterval(ACHP.pT); T.hidden = true; T.classList.remove('out'); setTimeout(() => { ACHP.showing = 0; achToastPump() }, 450) }, 260);
   }, dur);
 }
-/* top centre, below anything already there: the friend notification cards (#nc) and the context prompt (#tip) */
+/* in a night: top centre, below the context prompt (#tip). In the menus it is one of the pile (95e-notices) */
 function achToastPlace(now) {
   const T = $('achT'); if (T.hidden) return;
+  if (noteMenus()) { notePlace(); return }
   if (HUDP.on && G.phase == 'play') return;   // (on a touch screen, in a night: a free place of its own, 86c)
   if (G.phase == 'res' && EN.mode == 'map') { T.style.top = ''; return }   // (over the edge of the map, off the heading: social6-end.css)
   const w = T.offsetWidth, x0 = (innerWidth - w) / 2, x1 = x0 + w;

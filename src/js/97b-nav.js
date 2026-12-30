@@ -273,11 +273,11 @@ function navPress() {
 function navBack(how) {
   /* B always puts an open chat window away, even if its keyboard is up */
   const cP = $('chP');
-  if (cP && !cP.hidden && !DLG.on) { if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) oskClose(); if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose(); return }
+  if (cP && !cP.hidden && !DLG.on) { if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) oskClose(); chpBack(); return }
   if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) { oskClose(); return }
   const T = navTop(), r = T && T.screen; if (!r) return;
   if (DLG.on && r.id == 'dlg') { dlgCancel(); return }
-  const P = $('chP'); if (r == P) { if (CHP.tab == 'friends' && CHP.thread) { CHP.thread = null; chpDraw(true) } else chpClose(); return }
+  const P = $('chP'); if (r == P) { chpBack(); return }
   if (CUST.more) { custMore(false); if (DEV != 'touch') $('bMore').focus({preventScroll: true}); return }
   if (r.id == 'how' && playing()) { if (how == 'pad') closeHow(0); else $('hwY').click(); return }
   if (r.id == 'pause') { togglePause(false); return }

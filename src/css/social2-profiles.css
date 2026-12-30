@@ -1,23 +1,18 @@
 /* ===== Profiles and the player directory (95b-profiles): the Friends panel's tabs, Find players, a profile =====
    Loaded after social.css (it is named so); the same type and spacing scale. */
 
-/* ---------- the panel's header: Back, the three tabs, your code (on the Friends tab) ---------- */
+/* ---------- the panel's header: Back and the three tabs (the tab is the title; a phone held upright has both) ---------- */
 #frH{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.frc .vh{position:relative}
-.frtabs{display:flex;align-items:stretch;gap:2px;margin-right:auto;align-self:stretch;margin-bottom:calc(-1 * var(--s3) - 1px)}
-.frtabs button{position:relative;display:inline-flex;align-items:center;gap:8px;padding:0 14px;min-height:var(--hit);color:var(--dim);font:400 var(--fs-l)/1 var(--serif);border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
-.frtabs button:hover{color:var(--ink)}
-.frtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--em)}
+.frtabs button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:color .15s,background .15s}
 .frtabs button:focus-visible{outline-offset:-3px}
 .frtabs svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.frtabs .badge{position:static;margin-left:4px;min-width:20px;height:20px;font-size:12px;line-height:20px;box-shadow:none}
+.frtabs .badge{position:static;min-width:20px;height:20px;padding:0 5px;font-size:12px;line-height:20px;box-shadow:none}
 .frav{width:26px;height:26px;flex:none;display:block}
-/* your friend code: at the top of the Friends tab's side column */
-/* a narrow column: the label on its own line, then the code with Share beside it (they never overlap) */
-.frside .frme{order:0;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;margin:var(--s1) 0 var(--s2);padding:8px 8px 10px 14px}
-.frside .frme>span{grid-column:1;grid-row:1;display:block;max-width:none;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
-.frside .frme b{grid-column:1;grid-row:2;min-width:0;white-space:nowrap;letter-spacing:.08em;overflow:hidden;text-overflow:clip}
-.frside .frme .sm{grid-row:1/3;grid-column:2;align-self:center}
+/* your friend code, at the top of the side column: the label, then the code with Share beside it */
+.frside .frme{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;margin:0 0 var(--s2);padding:10px 10px 10px 14px}
+.frside .frme>span{grid-column:1;font-size:var(--fs-xs)}
+.frside .frme b{grid-column:1;min-width:0;white-space:nowrap;letter-spacing:.08em}
+.frside .frme .sm{grid-row:1/3;grid-column:2;min-height:40px;padding:0 14px;font-size:var(--fs-s)}.frme .sm svg{width:17px;height:17px}
 .frme .sm span{font-size:inherit;color:inherit;line-height:inherit}
 /* the panel keeps its size whatever is in it (a long list scrolls inside; it never grows the panel off screen) */
 #fr{grid-template-rows:100%;grid-template-columns:100%}
@@ -28,14 +23,14 @@
 .port canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit;opacity:0;transition:opacity .3s ease}.port canvas[hidden]{display:none}.port canvas.lo{transition:none}
 .port.in canvas{opacity:1}
 .port.none::before,.port:not(.in):not(.stage)::before{content:"";position:absolute;inset:18% 20% 0;border-radius:inherit;opacity:.5;background:no-repeat center bottom/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.4' fill='%23574f43'/%3E%3Cpath d='M2.5 24c.6-6 4.4-9.4 9.5-9.4s8.9 3.4 9.5 9.4z' fill='%23574f43'/%3E%3C/svg%3E")}
-.port.av{width:38px;height:38px}
+.port.av{width:42px;height:42px}
 .port.mini{width:26px;height:26px}
 .port>.dot{position:absolute;right:-2px;bottom:-1px;width:11px;height:11px;border:2px solid #121310;box-sizing:content-box}
-.port>.dot.off{display:none}
+.port>.dot:not(.on,.solo,.lobby,.night,.res){display:none}
 
 /* ---------- Friends: a person's row opens their profile ---------- */
-.frr.pr{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:4px 4px 4px 2px}
-.frr.pr .frt{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:12px;text-align:left;padding:4px 6px 4px 4px;border-radius:8px;transition:background .15s}
+.frr.pr{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:4px 0}
+.frr.pr .frt{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:13px;text-align:left;padding:5px 6px 5px 4px;border-radius:8px;transition:background .15s}
 .frr.pr .frt:hover{background:rgba(236,229,214,.05)}.frr.pr .frt:focus-visible{outline-offset:-2px}
 .frtw{display:grid;gap:2px;min-width:0}
 .frtag.bad{color:#f0a07a;border-color:rgba(240,160,122,.35)}
@@ -48,11 +43,11 @@
 .frs input[type=text]{padding:0 44px 0 42px}
 .frqx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-content:center;color:var(--dim);border-radius:6px}.frqx:hover{color:var(--ink)}
 .frqx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.frsort{flex:none;width:min(280px,38%)}.frsort button{font-size:var(--fs-s)}.frsort.off{opacity:.45}
-.frdn{min-height:1.4em;font-size:var(--fs-s);line-height:1.35;padding:0 2px}.frdn.bad{color:#f0a07a}
-.frdl{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));column-gap:var(--s5);align-content:start;padding:0 4px 8px 0}
+.frsort{flex:none;width:320px}.frsort button{font-size:var(--fs-s);white-space:nowrap;padding:0 10px}.frsort button:disabled{cursor:default}.frsort.off{opacity:.4}
+.frdn{min-height:1.4em;font-size:var(--fs-s);line-height:1.35;padding:0 2px}.frdn.bad{color:#f0a07a}.frdn.none{padding:9vh 12px 0;text-align:center;font-size:var(--fs-m)}
+.frdl{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:var(--s5);align-content:start;padding:0 6px 24px 0}
 .dr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:64px;border-bottom:1px solid var(--line2);animation:up .3s var(--ease) both}
-.drb{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:12px;text-align:left;padding:6px 6px 6px 2px;border-radius:8px;transition:background .15s}
+.drb{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:13px;text-align:left;padding:6px 6px 6px 4px;border-radius:8px;transition:background .15s}
 .drb:hover{background:rgba(236,229,214,.05)}.drb:focus-visible{outline-offset:-2px}
 .drb .port.av{width:46px;height:46px}
 .drmore{grid-column:1/-1;justify-self:center;margin:var(--s3) 0;min-height:var(--hit-s);font-size:var(--fs-s)}
@@ -70,21 +65,25 @@
 .port.stage.wait::before{animation:pfwait 1.6s ease-in-out infinite alternate}
 @keyframes pfwait{from{opacity:.15}to{opacity:.4}}
 .pfturn{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:var(--fs-xs);color:var(--dim);letter-spacing:.06em;pointer-events:none;z-index:2;opacity:.75}
-.pfi{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:2px 8px 10px 2px;display:flex;flex-direction:column;gap:var(--s3)}
-.pfi>.frh{margin:var(--s3) 0 0}
-.pfh{display:grid;gap:4px}.pfh .eyebrow{margin:0}
-.pfn{display:flex;align-items:center;gap:6px;font:400 calc(var(--fs-h2) * 1.1)/1.05 var(--serif);overflow-wrap:anywhere}
+.pfi{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:2px 10px 28px 2px;display:flex;flex-direction:column;gap:var(--s3)}
+.pfi>*{flex:none}
+.pfi>.frh{margin:var(--s4) 0 -2px}
+.pfi>.frh.wb{align-items:center;min-height:40px}.frh.wb .pfmore{margin-left:auto}
+.pfh{display:grid;gap:5px}.pfh .eyebrow{margin:0}
+.pfn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font:400 calc(var(--fs-h2) * 1.15)/1.1 var(--serif);overflow-wrap:anywhere}.pfn .frtag{font-family:var(--sans)}
 .pfe{flex:none}.pfe svg{width:18px;height:18px}
 .pfl{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:var(--fs-s)}.pfl .dot{flex:none}
 .pfne{display:flex;gap:var(--s2);align-items:center}.pfne input[type=text]{flex:1;font:400 var(--fs-xl) var(--serif)}.pfne .sm{flex:none;min-height:var(--hit);padding:0 18px}
-.pfc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 8px 8px 14px;border-radius:8px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07)}
+.pfc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 8px 8px 14px;border-radius:10px;border:1px solid rgba(232,105,43,.35);background:rgba(232,105,43,.07)}
 .pfc>span{font-size:var(--fs-xs);color:var(--dim);letter-spacing:.04em}
-.pfc .fcode{margin-right:auto}
-.pfc .sm{min-height:var(--hit-s);padding:0 12px;font-size:var(--fs-s)}.pfc .sm svg{width:17px;height:17px}
+.pfc .fcode{margin:0 auto 0 4px}
+.pfc .sm{min-height:40px;padding:0 14px;font-size:var(--fs-s)}.pfc .sm svg{width:17px;height:17px}
 .pfa{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.pfa .sm{min-height:var(--hit-s);padding:0 16px;font-size:var(--fs-s)}.pfa .sm svg{width:17px;height:17px}
-.pfa .txt{min-height:var(--hit-s);font-size:var(--fs-s);color:var(--dim)}.pfa .txt:hover{color:var(--ink)}
-.pfa .frtag{min-height:var(--hit-s);padding:0 14px}
+.pfa .sm{min-height:42px;padding:0 18px;font-size:var(--fs-s)}.pfa .sm .badge{position:static;margin-left:4px;box-shadow:none}
+/* the quiet ones (remove, block, report) stand together at the end */
+.pfa .sm+.txt{margin-left:auto}
+.pfa .txt{min-height:42px;padding:0 8px;text-decoration:none;font-size:var(--fs-s);color:var(--dim)}.pfa .txt:hover{color:var(--ink)}
+.pfa .frtag{min-height:42px;padding:0 16px}
 .pfa-n{font-size:var(--fs-xs);color:var(--dim)}
 /* totals */
 .pft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -100,7 +99,7 @@
 .pfai{width:34px;height:34px;border-radius:50%;display:grid;place-content:center;background:rgba(232,105,43,.14);color:var(--em)}
 .pfai svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .pfa1>div{display:grid;gap:1px;min-width:0}.pfa1 b{font-weight:400;font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pfa1 span{font-size:var(--fs-xs);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pfmore{align-self:flex-start;font-size:var(--fs-s);min-height:var(--hit-s)}
+.pfmore{align-self:flex-start;font-size:var(--fs-s);min-height:40px;padding:0 16px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink)}.pfmore svg{width:17px;height:17px}
 /* the build */
 .pfb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px var(--s5)}
 .pfbr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px;border-bottom:1px solid var(--line2);font-size:var(--fs-s)}
@@ -124,43 +123,52 @@
 
 /* ---------- phones held sideways ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- .frtabs{margin-bottom:-7px}
- .frside .frme{margin:0 0 4px;padding:4px 4px 6px 10px}.frside .frme>span{display:block;font-size:10px}.frside .frme .sm span{display:inline}
- .frtabs button{min-height:38px;padding:0 10px;font-size:var(--fs-m);gap:6px}.frtabs svg{display:none}
+ .frtabs{padding:3px}.frtabs button{min-height:36px;padding:0 13px;font-size:var(--fs-m);gap:7px}.frtabs svg{display:none}
+ .frside .frme{padding:7px 7px 7px 12px}
  .frav{width:22px;height:22px}.port.mini{width:22px;height:22px}
- .frq{gap:var(--s2)}.frsort{width:200px}.frsort button{min-height:36px}
+ .frq{gap:var(--s2)}.frsort{width:270px}.frsort button{min-height:38px}
  .frs input[type=text]{height:38px}
  .frdl{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:var(--s4)}
  .dr{min-height:52px}.drb{grid-template-columns:38px minmax(0,1fr);gap:10px;padding:3px 4px 3px 2px}.drb .port.av{width:38px;height:38px}
- .frr.pr .frt{grid-template-columns:32px minmax(0,1fr);gap:10px;padding:2px 4px 2px 2px}.frr.pr .port.av{width:32px;height:32px}
+ .frr.pr .frt{grid-template-columns:36px minmax(0,1fr);gap:10px;padding:2px 4px 2px 2px}.frr.pr .port.av{width:36px;height:36px}
  .pf{grid-template-columns:minmax(150px,.55fr) minmax(0,1.6fr);gap:var(--s4)}
  .pfn{font-size:var(--fs-h2)}
  .pft{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pftt{padding:6px 8px}.pftt b{font-size:var(--fs-l)}
  .pfach{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.pfa1{padding:5px 8px;grid-template-columns:28px minmax(0,1fr)}.pfai{width:28px;height:28px}
- .pfc{padding:4px 6px 4px 12px}.pfc .sm,.pfa .sm,.pfa .txt,.pfa .frtag{min-height:34px}
+ .pfc{padding:5px 5px 5px 12px}.pfc .sm,.pfa .sm,.pfa .txt,.pfa .frtag{min-height:38px}
  .pfonr{grid-template-columns:minmax(0,1fr)}
  .pfturn{bottom:6px}
  .rwfa{right:8px}
 }
 /* ---------- phones held upright: one column; a profile scrolls as a whole, the person on top ---------- */
-@media (max-width:600px) and (max-aspect-ratio:4/5){
- .frc .vh{flex-wrap:wrap}
- .frtabs{order:4;flex:1 1 100%;margin:0 -4px -13px;justify-content:space-between}
- .frtabs button{flex:1 1 auto;justify-content:center;padding:0 4px;font-size:var(--fs-s);gap:5px}.frtabs svg{display:none}
- .frav,.port.mini{width:20px;height:20px}.frtabs .badge{min-width:18px;height:18px;line-height:18px;font-size:11px}
+@media (max-width:620px) and (max-aspect-ratio:4/5){
+ /* Back and the title, then the tabs across the whole width */
+ #fr>.card .vh.vh{flex-wrap:wrap;row-gap:6px;padding-bottom:10px}
+ #fr>.card .vh #frH{position:static;width:auto;height:auto;clip:auto}
+ #fr #frH.all{font-size:0}#fr #frH.all:after{content:"People";font-size:24px}
+ .frtabs.frtabs{flex:1 1 100%;margin:0}
+ .frtabs button{flex:1 1 auto;padding:0 6px;font-size:var(--fs-m);gap:6px}.frtabs :is(svg,.frav){display:none}
+ .port.mini{width:22px;height:22px}.frtabs .badge{min-width:18px;height:18px;line-height:18px;font-size:11px}
  #codeRow:not(.open) #bShareG span{display:none}#codeRow:not(.open) #bShareG{padding:0 12px}
  .frq{flex-wrap:wrap}.frsort{width:100%}
  .frdl{grid-template-columns:minmax(0,1fr)}
+ .frmb{padding:0 12px}.frmb span{display:none}
+ /* a profile: the person at the left, who it is and what you can do beside them; the rest across the page */
  .frprof{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
- .pf{display:block;height:auto}
- .pfst{height:min(48vh,380px);margin-bottom:var(--s4)}
- .pfi{overflow:visible;padding:0 2px 12px}
+ .pf{display:grid;grid-template-columns:minmax(118px,.62fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:var(--s3) var(--s4);height:auto}
+ .pf .pfi{display:contents}
+ .pfi>*{grid-column:1/-1}
+ .pfst{grid-column:1;grid-row:1/4;min-height:236px}.pfturn{font-size:11px}
+ .pfi>.pfh{grid-column:2;align-self:end}.pfi>.pfc{grid-column:2}.pfi>.pfa{grid-column:2;align-content:start}
+ .pfi>.frh{margin:var(--s3) 0 -2px}
+ .pfl{align-items:baseline}
+ .pfc{padding:9px 10px}.pfc>span{flex:1 1 100%}.pfc .fcode{margin:0;flex:1 1 100%}.pfc .sm{flex:1;padding:0 8px}
+ .pfa .sm{flex:1 1 auto;padding:0 12px}.pfa .sm+.txt{margin-left:0}
+ .pfi>:last-child{margin-bottom:24px}
  .pft{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pfach{grid-template-columns:minmax(0,1fr)}
  .pfb{grid-template-columns:minmax(0,1fr)}
  .pfonr{grid-template-columns:minmax(0,1fr)}
- /* a row's second line may take two lines here (a request's friend code is never cut off) */
- .frr.pr .frtw span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
 }
 /* (the lobby list and the results rows, after the sheets above) */
 #plist .pnb{flex:0 1 auto;overflow:hidden}
