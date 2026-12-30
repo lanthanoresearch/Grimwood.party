@@ -24,6 +24,8 @@ function noteTaken() {
     const head = e.closest('header,[role=tablist],.lhead'), act = e.matches('button,input,a');
     R.push([r.left, r.top, r.right, r.bottom, head || e.matches('.big,.go,h1,h2') ? 120 : act || e.closest('#chP,#dlg') ? 24 : 7]);
   }
+  /* in a lobby it stands in the woods, clear of the list, the bar and the countdown (94j) */
+  if (LOB_SC.on) for (const k of ['#lobby .lside', '#lbar', '#cd']) { const e = document.querySelector(k), r = e && e.getBoundingClientRect(); if (r && r.width > 4 && r.height > 4) R.push([r.left, r.top, r.right, r.bottom, 400]) }
   return R;
 }
 /* the best place for a pile this big: a little cost for what it covers, a little for being far from the lower right */

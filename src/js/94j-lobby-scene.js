@@ -105,6 +105,7 @@ function lobSceneSync() {
   P.forEach((p, i) => {
     const ap = cleanAp(p.ap || (p.me ? ME.ap : AP0 || {})), sig = JSON.stringify(ap); let h = own;
     keep.add(p.id);
+    if (p.me && (open || again)) { own.pos = lobAt(L[i].x, L[i].z); own.yaw = own.look = menuR.yaw + L[i].yaw; own.vel = [0, 0, 0]; if (own.rig) own.rig.first = 1 }
     if (p.me) { if (LOB_SC.mine.apSig !== sig) { LOB_SC.mine.apSig = sig; lobDress(own, ap, sig) } }
     else {
       h = LOB_SC.ents.get(p.id);
@@ -150,7 +151,7 @@ function lobStep(dt) {
     const v = hypot(h.vel[0], h.vel[2]), far = w.out ? 9 : hypot(da * r, dk * r);
     /* on the way they look where they go; the last steps are taken facing the others */
     const ty = v > .55 && far > .8 ? atan2(h.vel[0], h.vel[2]) : menuR.yaw + (q.face ?? q.yaw), y0 = first ? ty : h.yaw;
-    h.yaw = first ? ty : y0 + clamp(wrapA(ty - y0) * (1 - exp(-4.5 * dt)), -3.2 * dt, 3.2 * dt); w.v = v; w.far = far; w.at = !w.out && far < .12 && v < .2 && abs(wrapA(ty - h.yaw)) < .5;
+    h.yaw = first ? ty : y0 + clamp(wrapA(ty - y0) * (1 - exp(-4.5 * dt)), -3.2 * dt, 3.2 * dt); w.v = v; w.far = far; w.at = !w.out && far < (w.at ? .14 : .05) && v < .2 && abs(wrapA(ty - h.yaw)) < .5;
     if (first) { h.rig.first = 1; h.look = h.yaw }
     lobMind(h, w, dt);
   };
