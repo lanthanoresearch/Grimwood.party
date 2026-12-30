@@ -27,7 +27,7 @@ function doTask(p) { let b = null, bd = 2.6; try { const S = curStage(); for (co
 
 /* ---------- small things nobody has to wait for: seen from what changed on the person ----------
    A gun loaded, goggles pushed up or down, a helmet put on, a flare struck, something put away at the belt. */
-const DOGE = {load: .95, gog: .7, helm: .85, strike: .8, stow: .5};
+const DOGE = {load: .95, gog: .75, helm: .85, strike: .9, stow: .5};
 function doWatch(R, e, D, dt) {
   const t = inHand(e), p = e.pk || {}, W = D.wa, N = D.wa = {id: t && t.id, a: t && t.ammo | 0, up: e.nvg ? e.nvg.up ? 1 : 2 : 0, hm: e.helm ? 1 : 0, fl: e.fh && e.fh.k == 'flare' ? e.fh.id : 0, fg: p.fg | 0, pk: (p.med | 0) + (p.tq | 0) + (p.fkit | 0) + (p.rv | 0) + (p.sg | 0) + (p.hf | 0)};
   if (D.ge && ((D.ge.t += dt) >= D.ge.len || e.use || e.anim || e.brb || e.aim || e.state != 'ok' || e.act && D.ge.k != 'stow')) D.ge = null;
@@ -135,8 +135,8 @@ Rig.prototype.doArm = function (i, sh, t, pole, grip, lf) {
   const s = i ? 'R' : 'L', P = this.P, sg = i ? -1 : 1, w = Q.w; let g = Q.p;
   /* the palm on it, not the wrist: from where the hand was turned a frame ago */
   if (P['ha' + s] && P['wr' + s]) { let o = sub(P['ha' + s], P['wr' + s]); if (Q.tip && P['gr' + s]) o = madd(o, P['gr' + s], Q.tip); this.doO = this.doO || [null, null]; o = this.doO[i] = this.doO[i] && w > .05 ? mix3(this.doO[i], o, .5) : o; g = sub(g, o) }
-  const by = sin(PI * w) * (Q.on ? .07 : .04);
-  return {t: add(mix3(t, g, w), mul(lf, sg * by)), pole: mix3(norm(pole), Q.el || add(mul(lf, sg * .75), [0, -.75, 0]), w), n: Q.n, d: Q.d, pm: Q.pm, w, keep: Q.keep, tip: Q.tip};
+  const by = sin(PI * w) * (Q.on ? .07 : .04); let T = add(mix3(t, g, w), mul(lf, sg * by));
+  return {t: T, pole: mix3(norm(pole), Q.el || add(mul(lf, sg * .75), [0, -.75, 0]), w), n: Q.n, d: Q.d, pm: Q.pm, w, keep: Q.keep, tip: Q.tip};
 };
 /* (11-rig, legs) one knee on the ground, the other foot flat before them; or a step toward the work */
 Rig.prototype.doLeg = function (i, D, hip, an, ba, up, pole, yaw, gy) {
@@ -260,16 +260,18 @@ function doTieHands(C, L, kind) {
   const lie = q => { const s = q < 0 ? -1 : 1, x = add(mul(L.x, cos(q)), mul(L.z, sin(q))), t = add(mul(L.x, -sin(q) * s), mul(L.z, cos(q) * s)); return {d: norm(madd(t, x, -.25)), pm: mul(x, -1)} };
   const on = doSeg(u, .06, .14), rd = smooth(.12, .32, u);
   if (u < .34) { /* on, and round behind it: the hands go down the two sides and meet at the back */
-    const q = .25 + rd * 2.35, e_ = .035 * (1 - on); M = {p: doRing(L, sm * q, .012 + e_), ...lie(sm * q), f: .5}; O = {p: doRing(L, so * q, .012 + e_), ...lie(so * q), f: .5}; T.arc = lerp(.12, .95, rd) * on;
+    const q = .25 + rd * 1.75, e_ = .035 * (1 - on); M = {p: doRing(L, sm * q, .012 + e_), ...lie(sm * q), f: .5}; O = {p: doRing(L, so * q, .012 + e_), ...lie(so * q), f: .5}; T.arc = lerp(.12, .95, rd) * on;
   } else if (kind == 'med') { /* the roll carried round and round, from hand to hand */
-    const v = doSeg(u, .34, .88) * 3, z = v - floor(v), q = 2.6 * cos(z * TAU), fr = .5 + .5 * cos(z * TAU); T.arc = 1; T.turn = 1 + v; const e_ = u > .88 ? 0 : .02;
-    if (u < .88) { M = {p: doRing(L, sm * (.35 + 2.1 * (1 - fr)), .015 + e_), ...lie(sm), f: .7}; O = {p: doRing(L, so * (.35 + 2.1 * fr), .015), ...lie(so), f: .45} } else { const p = doBell(.9, .99, u) * .012; M = {p: doRing(L, sm * .3, .012 - p), ...lie(sm * .3), f: .35}; O = {p: doRing(L, so * .9, .012), ...lie(so * .9), f: .5} } T.turn = min(4, T.turn);
+    const v = doSeg(u, .42, .88) * 3, z = v - floor(v), q = 2.6 * cos(z * TAU), fr = .5 + .5 * cos(z * TAU); T.arc = 1; T.turn = 1 + v; const e_ = u > .88 ? 0 : .02;
+    if (u < .88) { M = {p: doRing(L, sm * (.35 + 1.65 * (1 - fr)), .015 + e_), ...lie(sm), f: .7}; O = {p: doRing(L, so * (.35 + 1.65 * fr), .015), ...lie(so), f: .45} } else { const p = doBell(.9, .99, u) * .012; M = {p: doRing(L, sm * .3, .012 - p), ...lie(sm * .3), f: .35}; O = {p: doRing(L, so * .9, .012), ...lie(so * .9), f: .5} } T.turn = min(4, T.turn);
   } else { /* drawn tight with both hands, a heave out to the sides; then the rod, or a knot */
-    const pl = doBell(.34, .50, u), tw = kind == 'tq' ? smooth(.52, .90, u) * TAU * 1.5 : 0; T.arc = 1; T.tight = smooth(.36, .46, u); T.tw = tw; T.rod = kind == 'tq' && u > .46 ? smooth(.46, .5, u) : 0;
+    const pl = doBell(.38, .52, u), tw = kind == 'tq' ? smooth(.52, .90, u) * TAU * 1.5 : 0; T.arc = 1; T.tight = smooth(.36, .46, u); T.tw = tw; T.rod = kind == 'tq' && u > .46 ? smooth(.46, .5, u) : 0;
     if (u < .5) { M = {p: add(doRing(L, sm * 1.2, .03 + .09 * pl), mul(L.x, .03)), ...lie(sm * .4), f: .95}; O = {p: add(doRing(L, so * 1.2, .03 + .09 * pl), mul(L.x, .03)), ...lie(so * .4), f: .95} }
     else if (kind == 'tq') { const rr = .045, q = add(doRing(L, 0, .034), add(mul(L.z, sin(tw) * rr * .8), mul(L.ax, cos(tw) * rr))); const lock = smooth(.9, .97, u); M = {p: mix3(q, doRing(L, sm * .3, .02), lock), n: add(mul(L.x, .55), mul(L.z, sm * .8)), r: .0065, f: .92}; O = {p: doRing(L, so * 1.35, .008), ...lie(so * 1.35), f: .6} }
     else { const v = sin(doSeg(u, .5, .92) * TAU * 2), y = doBell(.86, .98, u); M = {p: add(doRing(L, sm * (.22 + .1 * v + .5 * y), .018 + .03 * y), mul(L.ax, .02 * v)), ...lie(0), f: .85}; O = {p: add(doRing(L, so * (.22 - .1 * v + .5 * y), .018 + .03 * y), mul(L.ax, -.02 * v)), ...lie(0), f: .85} }
   }
+  /* from the back of it round to the front again, along the limb and not through it */
+  if (u >= .34 && u < .46) { const z = smooth(.34, .46, u), via = s => { const q = lerp(2.0, 1.1, z), e_ = .012 + .03 * sin(PI * z); return {p: doRing(L, s * q, e_), ...lie(s * q), f: .6} }, mx_ = (a, b) => ({...b, p: mix3(a.p, b.p, z), pm: b.pm ? mix3(a.pm, b.pm, z) : a.pm, d: b.d ? mix3(a.d, b.d, z) : a.d}); M = mx_(via(sm), M); O = mx_(via(so), O) }
   return [M, O];
 }
 DOK.treat = C => {
@@ -332,8 +334,9 @@ DOK.mode = C => {
 DOK.pitch = C => {
   const {u, m, o, c} = C, sm = sgOf(m), so = sgOf(o); const v0 = [C.g[0] - C.e.pos[0], C.g[2] - C.e.pos[2]], d = hypot(v0[0], v0[1]) || 1, b = [C.e.pos[0] + v0[0] / d * .62, 0, C.e.pos[2] + v0[1] / d * .62]; b[1] = C.gy(b[0], b[2]); C.at(b); const A = C.A; let M, O, foc, look;
   if (u < .62) { const q = smooth(.08, .5, u), sh = .03 * sin(c * 13) * doBell(.40, .62, u), y = lerp(.16, 1.32, q); M = {p: A(sm * .20, y + sh, -.04 - .06 * q), n: C.dir(-sm, .15, .1), r: .012, f: .95}; O = {p: A(so * .20, y - sh, -.04 - .06 * q), n: C.dir(-so, .15, .1), r: .012, f: .95}; foc = A(0, y - .04, -.05); look = A(0, y, .3) }
-  else { const v = doSeg(u, .66, 1) * 4, q = v - floor(v), dn = smooth(.25, .5, q) * smooth(1, .7, q); O = {p: A(so * .05, .10, -.10), n: [0, 1, 0], r: .011, f: .9}; M = {p: A(sm * .04, .34 - .20 * dn, -.10), d: C.dir(-sm * .3, -.3, .9), pm: [0, -1, 0], f: .85}; foc = A(0, .18, -.10); look = A(0, .06, -.1) }
-  return {h: doTwo(C, M, O), foc, look, lay: 1, w: 8};
+  else { const v = doSeg(u, .74, 1) * 3, q = v - floor(v), dn = smooth(.25, .5, q) * smooth(1, .7, q); O = {p: A(so * .05, .10, -.10), n: [0, 1, 0], r: .011, f: .9}; M = {p: A(sm * .04, .34 - .20 * dn, -.10), d: C.dir(-sm * .3, -.3, .9), pm: [0, -1, 0], f: .85}; foc = A(0, .18, -.10); look = A(0, .06, -.1);
+    /* (down with it from where it was held up) */ const z = smooth(.62, .76, u); if (z < 1) { const y = 1.32, up = s => A(s * .20, y, -.10); M = {...M, p: mix3(up(sm), M.p, z)}; O = {...O, p: mix3(up(so), O.p, z)}; foc = mix3(A(0, y - .04, -.05), foc, z) } }
+  return {h: doTwo(C, M, O), foc, look, lay: 1, w: 7};
 };
 
 /* ---------- one moment ---------- */
@@ -363,8 +366,9 @@ DOK.snuff = C => {
 };
 /* over the shoulder, or down to the belt (39m): the trunk turns after the hand */
 DOK.swap = C => {
-  const {u, act: a, P} = C, i = a.w ?? 1, s = sgOf(i), bk = a.sl == 'back', w = smooth(0, .42, u) * smooth(1, .6, u), h = [null, null]; if (!P.che || !P.Rc) return null;
-  C.D.tw = w * (bk ? .16 : -.14) * s; h[i] = {p: add(P.che, m3v(P.Rc, slotReach(a.sl, s))), w, el: norm(m3v(P.Rc, bk ? [s * .9, .75, -.1] : [s * .9, -.2, -.5])), q: 70, keep: 1, bare: 1}; return {h, arms: 1, look: bk ? 0 : add(P.pel, add(mul(C.fw, .3), mul(C.lf, s * .35)))};
+  const {u, act: a, P} = C, i = a.w ?? 1, s = sgOf(i), bk = a.sl == 'back', w = bk ? smooth(0, .30, u) * smooth(1, .70, u) : smooth(0, .42, u) * smooth(1, .6, u), h = [null, null], sh = P[i ? 'shR' : 'shL']; if (!P.che || !P.Rc) return null;
+  /* over the shoulder by way of the outside: past the joint, never through it, or the elbow flings about */ let p = add(P.che, m3v(P.Rc, slotReach(a.sl, s))); if (bk) p = mix3(add(sh, m3v(P.Rc, [s * .30, .10, .06])), p, smooth(.12, .42, u) * smooth(.88, .58, u));
+  C.D.tw = smooth(0, .42, u) * smooth(1, .6, u) * (bk ? .16 : -.14) * s; h[i] = {p, w, el: norm(m3v(P.Rc, bk ? [s * .9, -.3, .5] : [s * .9, -.2, -.5])), q: 70, keep: 1, bare: 1}; return {h, arms: 1, look: bk ? 0 : add(P.pel, add(mul(C.fw, .3), mul(C.lf, s * .35)))};
 };
 /* rounds pushed into a gun: it is brought up before the chest and tipped, the other hand goes to the belt and back to it, once or twice */
 DOK.load = C => {

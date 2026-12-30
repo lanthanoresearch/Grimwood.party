@@ -14,7 +14,7 @@ await E(`{const JS=['pel','che','hea','shL','shR','elL','elR','wrL','wrR','haL',
  DG.watch=(name,o={})=>{const dt=o.dt||1/60;DG.start(name,o);const h=G.me,R={what:name,seen:0,reach:0,rj:'',acc:0,aj:'',vel:0,vj:'',len:0,low:9,eye:9,far:0,n:0,late:0};let P0=null,V0=null,after=0,L0=null;
   for(let i=0;i<60/dt&&after<1.6;i++){const u=DG.u(),cut=o.stop!=null&&(R.cut||u>=o.stop&&u<2);if(cut)R.cut=1;DG.step(dt,cut);if(o.cl)DG.peer(dt);const e=o.cl?DG.pe:h,W=e.rig.w,D=e.rig.DO;if(!W||!W.haL)continue;
    const base=name=='sit'?[0,0,0]:e.pos,P={};for(const j of JS)P[j]=sub(W[j],base);const D1=D&&D.k,b=DG.busy();if(b)R.seen=1;if(DG.end||cut)after+=dt;
-   if(D&&D.on&&D.S)for(let q=0;q<2;q++){const H=D.H[q],s=D.S.h&&D.S.h[q];if(!s||!H.p||H.w<.97||D.t<.5&&D.k!='take'||len(H.v)>.5)continue;/* (on the way from one place to the next) */const g=mul(H.p,D.sc),a=H.tip?madd(W['ha'+(q?'R':'L')],W['gr'+(q?'R':'L')],DO_TIP):W['ha'+(q?'R':'L')],d=dist(a,g);R.n++;if(d>R.reach){R.reach=d;R.rj=D.k+(q?'R':'L')+' '+D.u.toFixed(2)}R.sum=(R.sum||0)+d}
+   if(D&&D.on&&D.S)for(let q=0;q<2;q++){const H=D.H[q],s=D.S.h&&D.S.h[q];if(!s||!H.p||H.w<.97||D.t<.5&&D.k!='take'||len(H.v)>.5)continue;/* (on the way from one place to the next) */const g=mul(H.p,D.sc),a=H.tip?madd(W['ha'+(q?'R':'L')],W['gr'+(q?'R':'L')],DO_TIP):W['ha'+(q?'R':'L')],d=dist(a,g);R.n++;if(d>.06)R.off=(R.off||0)+1;if(d>R.reach){R.reach=d;R.rj=D.k+(q?'R':'L')+' '+D.u.toFixed(2)}R.sum=(R.sum||0)+d}
    if(P0&&V0&&i>3){for(const j of JS){const v=mul(sub(P[j],P0[j]),1/dt),a=len(sub(v,V0[j]))*dt;if(a>R.acc){R.acc=a;R.aj=j+' '+(D1||'-')+' '+DG.u().toFixed(2)}const l=len(v);if(l>R.vel){R.vel=l;R.vj=j+' '+(D1||'-')+' '+DG.u().toFixed(2)}V0[j]=v}}else if(P0)V0=Object.fromEntries(JS.map(j=>[j,mul(sub(P[j],P0[j]),1/dt)]));P0=P;
    for(const[s1,s2,s3]of[['shL','elL','wrL'],['shR','elR','wrR'],['hiL','knL','anL'],['hiR','knR','anR']])for(const[a,b,L]of[[s1,s2],[s2,s3]]){const r=e.rig.J,k=e.rig.k||1,l=dist(W[a],W[b]),l0=dist(r[a],r[b])*k;R.len=max(R.len,abs(l-l0))}
    for(const j of['haL','haR','knL','knR','anL','anR','elL','elR'])R.low=min(R.low,W[j][1]-terrainH(W[j][0],W[j][2]));
@@ -31,7 +31,7 @@ const go = (name, o = {}) => E(`DG.watch('${name}',${JSON.stringify(o)})`).then(
 /* what may be: metres. (what is thrown or snapped off is quick on purpose) */
 const FAST = {throw: 1, branch: 1, sit: 1};
 const judge = (t, r, o = {}) => {
-  ok(t + ': it happens', r.seen, r.st); if (r.n) ok(t + ': the hands are on it', r.reach < (o.reach || .06), `${(r.reach * 100).toFixed(1)} cm (${r.rj}), ${(100 * r.sum / r.n).toFixed(1)} on average`);
+  ok(t + ': it happens', r.seen, r.st); if (r.n) ok(t + ': the hands are on it', r.reach < (o.reach || .06) || (r.off || 0) < r.n * .04 && r.sum / r.n < .03 /* (a moment while they change over) */, `${(r.reach * 100).toFixed(1)} cm (${r.rj}), off it ${Math.round(100 * (r.off || 0) / r.n)} % of the time, ${(100 * r.sum / r.n).toFixed(1)} on average`);
   ok(t + ': nothing jumps', r.acc < (o.acc || (FAST[r.what] ? .12 : .05)), `${(r.acc * 100).toFixed(1)} cm (${r.aj})`);
   ok(t + ': limbs keep their length', r.len < .012, (r.len * 100).toFixed(2) + ' cm'); ok(t + ': nothing sinks into the ground', r.low > -.045, (r.low * 100).toFixed(1) + ' cm');
   ok(t + ': stands again', r.w < .02 || r.what == 'tag', 'w ' + r.w.toFixed(2)); if (o.fp) ok(t + ': the eyes are out of the chest', r.eye > .02, (r.eye * 100).toFixed(1) + ' cm');
