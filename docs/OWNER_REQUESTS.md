@@ -891,6 +891,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 > The monsters normal view should be about what the humans see, but a bit better than normal, so they don't have any struggle. The beats and pale one can have pretty standard sight, so its in their favor to use their sight abilities. The others sight is better in general because it doesn't change. And the skin walker is slower in human form and way less dangerous, but can shift into the deadly original. It should take 2 or 3 seconds to shift. The flying one is weakest but can crush humans by faling out the sky on them.
 > They should all have distinct speeds and health
 
+**346.** (told that naming the game and joining mid-game could be reached again in setup)
+
+> you shouldn't be able to name your game or change those settings for public or private in setup or whatever. That is a complete thing when you first create your game. It should ask you, what do you want it named, and do you want this to be public or private, and then you can create your game, and from then that game settings are set until you leave the game and set up a new one. But then once you create the game, people can join it and stuff, even when you're setting up settings and things. And then once you create lobby, that kind of lets you see who everybody is and everything like that. So that is correct.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
