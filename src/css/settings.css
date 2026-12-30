@@ -16,7 +16,7 @@
 .sr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 24px;min-height:62px;padding:9px 0;border-bottom:1px solid var(--line2);text-align:left;width:100%}
 .srl{font-size:var(--fs-m);line-height:1.25;color:var(--ink)}
 .srl small{display:block;margin-top:3px;max-width:88ch;text-wrap:pretty;font-size:var(--set-d);line-height:1.38;color:var(--dim)}
-:root{--set-d:13.5px}
+:root{--set-d:13.5px}:root.tx2{--set-d:16px}
 .sr:hover>.srl{color:#fff}
 /* choices */
 .sr .seg{min-width:0}.sr .seg button[data-v]{flex:none;padding:0 14px;white-space:nowrap;min-height:34px;font-size:var(--fs-s)}
@@ -49,11 +49,15 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
  :root{--set-d:13px}
  #shint{display:none}
  .sr{min-height:54px;padding:7px 0;gap:6px 14px}
- .srl{font-size:15px}
+ :root.tx2{--set-d:15px}
  .sr.sb>.sm{min-width:0;padding:0 14px}
  .sh{margin-top:16px}
  .key{min-width:96px}
  #pane{padding-right:8px}
+}
+/* an upright tablet, a narrow window: a long choice goes under its name instead of squeezing the words */
+@media (min-width:621px) and (max-width:1000px) and (min-height:501px){
+ .sr.sg{display:flex;flex-wrap:wrap}.sr.sg>.srl{flex:1 1 240px;min-width:0}.srs{width:min(240px,27vw)}#pane .stabs button{flex:1 1 auto;justify-content:center;font-size:15px;padding:0 6px}
 }
 /* choices as steppers in the settings list too; two choices stay side by side */
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){

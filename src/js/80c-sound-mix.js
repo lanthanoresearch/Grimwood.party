@@ -9,7 +9,7 @@ for (const k of ['volSfx', 'volAmb', 'volMusic']) S[k] = typeof S[k] == 'number'
 S.vol = typeof S.vol == 'number' && S.vol >= 0 ? Math.min(1.5 * VOL_ALL, S.vol) : VOL_ALL;
 /* key: [name, the most, what it is now, set it, what it does] */
 const MIX = {
-  all: ['Everything', 1.5, () => S.vol / VOL_ALL, v => S.vol = v * VOL_ALL, 'All the sound of the game, voices too.'],
+  all: ['Everything', 1.5, () => S.vol / VOL_ALL, v => S.vol = v * VOL_ALL, 'All of the sound at once.'],
   voice: ['Voices', 2, () => vcs('vol'), v => vcSet('vol', v), 'Other people talking.'],
   sfx: ['Game sounds', 1.5, () => S.volSfx, v => S.volSfx = v, 'Steps, tools, blows, shots, the monster.'],
   amb: ['The woods', 1.5, () => S.volAmb, v => S.volAmb = v, 'Wind, rain, water, insects, animals, fires.'],

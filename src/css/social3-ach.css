@@ -74,7 +74,7 @@
 /* ---------- phones held sideways ---------- */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  .achsum{gap:9px}.achsum b{font-size:var(--fs-xl)}.achsr{width:130px;gap:4px}.achsr>span{font-size:12px}
- .achbody{grid-template-columns:clamp(150px,21vw,184px) minmax(0,1fr);gap:8px 16px}
+ .achbody{grid-template-columns:clamp(166px,22vw,190px) minmax(0,1fr);gap:8px 16px}
  .achg2{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
  .achh{margin:var(--s3) 0 6px}
  .acht{grid-template-columns:40px minmax(0,1fr);gap:10px;min-height:56px;padding:6px 10px 6px 6px}
@@ -84,7 +84,7 @@
 }
 /* ---------- phones held upright: the total over a row of categories that slides, then the filter ---------- */
 @media (max-width:620px) and (orientation:portrait){
- .achsum{gap:8px}.achsum b{min-width:0;font-size:20px}.achsr{width:auto}.achsr .achbar{display:none}
+ .achsum{gap:8px}.achsum b{min-width:0;font-size:20px}.achsr{width:auto}.achsr .achbar{display:none}:root.tx2 .achsum b{display:none}
  .achbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px}
  .achcats,.achf,.achl{grid-column:1;grid-row:auto}.achf{justify-self:stretch}.achf button{flex:1}
  .achg2{grid-template-columns:minmax(0,1fr);gap:6px}

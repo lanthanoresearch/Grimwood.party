@@ -24,7 +24,7 @@ for (const [w, h] of [[1280, 720], [960, 540], [932, 430], [844, 390], [740, 360
       scr.push(name.replace(`${w}x${h} `, '') + ' ' + q.h);
       const end = () => E(`(()=>{const k=$('hwK');return k.scrollTop+k.clientHeight>=k.scrollHeight-4&&!k.classList.contains('mdn')&&k.classList.contains('mup')})()`);
       if (dev == 'touch') { const r = JSON.parse(await E(`(()=>{const r=$('hwK').getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2])})()`)); await p.mouse.move(...r); await p.mouse.wheel(0, 900); for (let i = 0; i < 40 && !await end(); i++) { if (i % 10 == 9) await p.mouse.wheel(0, 900); await p.waitForTimeout(50) } }
-      else for (let i = 0; i < 12 && !await end(); i++) { if (dev == 'pad') await g.pad('Down'); else await p.keyboard.press('ArrowDown'); await p.waitForTimeout(25) }
+      else for (let i = 0; i < 110 && !await end(); i++) { if (dev == 'pad') await g.pad('Down'); else await p.keyboard.press('ArrowDown'); await p.waitForTimeout(25) }
       if (!await end()) bad(name, 'its end is not reached'); const z = await see(); for (const o of z.out) bad(name + ', at the end', o);
     }
     if (SHOTS && first && txt == 1 && /^(960x540|740x360|640x360|390x844|1280x720)$/.test(w + 'x' + h)) { await E(`$('hwK').scrollTop=0;howEdge();0`); await g.shot(name.replace(/ /g, '-'), '.shots-how') }

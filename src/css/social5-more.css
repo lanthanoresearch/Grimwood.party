@@ -6,7 +6,7 @@
 #mHome .byline:has(.lz:hover),#mHome .byline:has(.lz:focus-visible){opacity:.95}
 /* the page has the frame of every page (ui-pages.css); over the news it may be opened from */
 #more{z-index:7;grid-template-rows:100%;grid-template-columns:100%}
-.lzl{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));grid-auto-rows:minmax(max-content,1fr);gap:var(--s4)}
+.lzl{align-content:start;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));grid-auto-rows:max-content;gap:var(--s4)}
 .lzg{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.03)}
 /* the pictures: a strip that stops on each one; the ring of the focus is drawn over them */
 .lzs{position:relative;overflow:hidden;background:#07090a}

@@ -47,7 +47,7 @@ function howGoal(mon) {
   return (m == 'classic' && G.inf ? 'Outlast the others, or find weapons and kill it.' : m == 'hunt' ? 'Find weapons and kill it before the night is over.' : m == 'reach' ? 'Get to the red flares, or kill it.' : m == 'obj' ? 'Do the objectives and get out, or kill it.' : 'Stay alive until dawn' + (modeOf().monRe ? '.' : ', or find weapons and kill it.')) + ' It sees light and hears running. Fire only comes from other fire. If it grabs you, fight.' + cold;
 }
 /* the groups: [heading, rows of [control, words, more words]]; the lists of 81-binds and, on a touch screen, the buttons of 86 */
-const HOWG = {'Move': 'Move and look', 'Look': 'Move and look', 'Talk': 'Talk and menu', 'Menu': 'Talk and menu', 'Watching others, after you die': 'After you die'};
+const HOWG = {'Move': 'Move and look', 'Look': 'Move and look', 'Talk': 'Phone and menu', 'Menu': 'Phone and menu', 'Watching others, after you die': 'After you die'};
 function howGroups(mon) {
   const M = new Map(), put = (g, r) => { g = HOWG[g] || g; if (!M.has(g)) M.set(g, []); M.get(g).push(r) }, B = mon ? HOWM : HOWP, word = a => { const t = B.find(b => b[0] == a); return t && (typeof t[1] == 'function' ? t[1]() : t[1]) };
   put('Move', ['move', word('move')]); put('Move', ['look', word('look')]);
@@ -107,7 +107,7 @@ function openHow(first) {
   howDraw(); if (first) paused = true; freePtr();
   /* nothing of the sunset stays on screen behind it */
   if (typeof skipBtn == 'function') skipBtn(0); $('touch').hidden = true; $('pz').hidden = true;
-  if (DEV != 'touch') { const f = () => { if (!$('how').hidden && !$('how').contains(document.activeElement)) (first ? $('hwY') : $('hwB')).focus({preventScroll: true}) }; f(); setTimeout(f, 30) }
+  if (DEV != 'touch') { const f = () => { const a = document.activeElement; if (!$('how').hidden && (!$('how').contains(a) || !a.getClientRects().length)) (first ? $('hwY') : $('hwB')).focus({preventScroll: true}) }; f(); setTimeout(f, 30) }
 }
 /* the list alone scrolls, when a screen is too small for it; it fades at the end where more follows (ui-pages.css) */
 function howEdge() { const k = $('hwK'); k.classList.toggle('mup', k.scrollTop > 4); k.classList.toggle('mdn', k.scrollTop + k.clientHeight < k.scrollHeight - 4) }
