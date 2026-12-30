@@ -33,11 +33,11 @@ addEventListener('keydown',e=>{if(capt||e.code!='Escape'||e.defaultPrevented)ret
 function lockFail(){if(G.phase=='play'&&!paused&&!TOUCH&&!uiBlocked()&&document.pointerLockElement!=canvas)say('Click to look around.',4)}
 /* (a test's browser is not given the real lock: headless Chromium eats gigabytes of memory under it, on any page, until it is
    killed. Tests about the lock put their own requestPointerLock on the canvas.) */
-function lockPtr(){if(TOUCH||uiBlocked()||navigator.webdriver&&!Object.hasOwn(canvas,'requestPointerLock'))return;try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(lockFail)}catch(e){lockFail()}}
+function lockPtr(){if(TOUCH||!kbPlays()||uiBlocked()||navigator.webdriver&&!Object.hasOwn(canvas,'requestPointerLock'))return;try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(lockFail)}catch(e){lockFail()}}
 document.addEventListener('pointerlockerror',lockFail);
 /* d: with what ('kb' the mouse, 'pad', 'touch', 'keys'): each has its own speed (81c) */function look(dx,dy,s,d){if(G.phase!='play'||paused)return;if(typeof BLT!='undefined'&&BLT.open){beltPoint(dx,dy);return}const[u,v]=lookBy(d,CAMV.ai>.5).map(q=>q*mgTurn(G.me))/* the belt gun is heavy to turn (40b) */;IN.yaw=wrapA(IN.yaw-dx*s*u);IN.pitch=clamp(IN.pitch-dy*s*v,-1.25,1.25)}
-let drag=false;addEventListener('mousemove',e=>{if(document.pointerLockElement==canvas)look(e.movementX,e.movementY,.0021,'kb');else if(drag)look(e.movementX,e.movementY,.005,'kb')});
-$('c').addEventListener('mousedown',e=>{if(!playing()||paused||TOUCH)return;audioInit();const L_=document.pointerLockElement==canvas;if(!L_){lockPtr();drag=true}if(e.button)e.preventDefault();bindTok('kb','M'+e.button,1)});
+let drag=false;addEventListener('mousemove',e=>{if(!kbPlays())return;if(document.pointerLockElement==canvas)look(e.movementX,e.movementY,.0021,'kb');else if(drag)look(e.movementX,e.movementY,.005,'kb')});
+$('c').addEventListener('mousedown',e=>{if(!playing()||paused||DEV!='kb')return;audioInit();const L_=document.pointerLockElement==canvas;if(!L_){lockPtr();drag=true}if(e.button)e.preventDefault();bindTok('kb','M'+e.button,1)});
 addEventListener('mouseup',()=>{drag=false});addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement==canvas)G.hadLock=1;else if(G.hadLock&&G.phase=='play'&&!G.winner&&!paused){G.hadLock=0;togglePause(true)}});
 /* touch: four buttons by default (five for the monster). Position is measured from the bottom corner */
@@ -57,16 +57,16 @@ function buildTouch(){const T=$('touch'),held={},same=TOUCH&&G.me&&!!G.me.mon==T
 addEventListener('resize',()=>{if(TOUCH&&G.me&&G.phase!='menu')buildTouch();$('rot').hidden=true});
 /* controller: plays the game; the menus with it: 97b-nav */
 let padB=[];
-function padPoll(dt){bindTick(dt);/* 81 */const g=padOf();IN.pm=null;
+function padPoll(dt){ctypeTick();/* 80d */bindTick(dt);/* 81 */const g=padOf();IN.pm=null;
  /* it was unplugged, or fell asleep: everything it held is let go */
  if(!g){if(padTk.size){padTk=new Set;padB=[];bindFree()}specZoom(null,dt);return}
  const B=padHat(g,g.buttons.map(padDown)),was=padB,P=i=>B[i]&&!was[i];padB=B;const sw=padSwap(),zm=ctlOf('dzm','pad'),zl=ctlOf('dzl','pad');let a=stickOut(...padRest(g,0),sw?zl:zm),b=stickOut(...padRest(g,1),sw?zm:zl);if(sw)[a,b]=[b,a];
- if(B.some((v,i)=>v&&!was[i])||hypot(...a)>.5||hypot(...b)>.5)setDev('pad');
+ padUsed(B.some((v,i)=>v&&!was[i]),max(hypot(...a),hypot(...b)));/* 80d */
  /* the settings wait for a button (81 bindCapture) */if(BCAP&&padCaptPoll(g,B))return;
  /* a menu is up: the controller is the menus' (97b navPad), and only what is let go still counts for the night. Start is the menus' button there whatever it does in a night. (The camera of the results takes what it needs first: endPad) */
  const ps=padHit('pause',B,was)||!bindsOf('pad','pause').some(Boolean)&&P(9);
  if(navUi()||OSK.on&&!OSK.ph){padBinds(g,B,1);if(typeof endPad=='function'&&endPad(B,was,g,a,b,dt))return;const inP=!$('pause').hidden&&navTop()?.root==$('pause');if(!P(9)&&!(ps&&inP))navPad(B,was,g,dt);else if(OSK.on)oskDone();else if(!playing())navMode('pad'),navStart();else if(inP)togglePause(false);else navBack('pad');return}
- if(DEV!='pad'){padBinds(g,B,1);return}if(ps&&!OSK.ph){navMode('pad');togglePause();padBinds(g,B,1);return}if(!$('bSkip').hidden&&(P(0)||P(1))){$('bSkip').click();padBinds(g,B,1);return}
+ /* (the menu, a skip and the way back to Automatic are there for it whatever plays the night) */if(P(0)&&ctypeAsks('pad')){ctypeAuto();padBinds(g,B,1);return}if(ps&&!OSK.ph){navMode('pad');togglePause();padBinds(g,B,1);return}if(!$('bSkip').hidden&&(P(0)||P(1))){$('bSkip').click();padBinds(g,B,1);return}if(DEV!='pad'){padBinds(g,B,1);return}
  IN.pm=[a[0],-a[1]];const c=v=>v*(.35+.65*abs(v));if(b[0]||b[1])look(c(b[0])*1000*dt,c(b[1])*760*dt,.0030,'pad');
  /* the phone in your hand (96h): View takes it out; while it is up the buttons are its own (move and look still work) */const ph=phPad(B,was,g,dt);padBinds(g,B,ph);if(!ph)specZoom(g,dt)/* 92d */}
 function rumble(s,ms){if(DEV!='pad'||!S.vib)return;const g=padOf();try{g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s*S.vib,weakMagnitude:s*.6*S.vib})}catch(e){}}

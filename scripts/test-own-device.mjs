@@ -1,5 +1,5 @@
-// Each device keeps its own controls, screen and sound, and no choice of what to play with can lock anyone out (owner
-// message 149): an account set to Controller on the computer, signed in on a phone, left the phone with nothing that
+// Each device keeps its own controls, screen and sound, and no control type can lock anyone out (owner
+// messages 149 and 338; more in test-control-type): an account set to Controller on the computer, signed in on a phone, left the phone with nothing that
 // worked. A phone and a computer, real taps, keys and a made-up controller.
 // Usage: node scripts/test-own-device.mjs [root]
 import {createRequire} from 'node:module';
@@ -24,16 +24,17 @@ const PC = {input: 'pad', bright: 1.4, vol: .2, pick: false, op: .3, full: false
   ok(await E(`[S.input,S.bright,S.vol,S.pick,S.op,S.full,S.txt].join()`) == 'auto,1,0.9,true,1,true,1', 'signing in leaves this device\'s controls, screen, sound and prompts alone');
   ok(await E(`[ME.name,ME.ap.hair,S.units,S.fp,S.calm,S.keys.jump].join()`) == 'Ash,4,met,true,true,KeyJ', 'the name, the person and how you play come along');
   /* chosen by hand on the phone */
-  await E(`S.input='kb';setDev('kb',1);0`); await p.touchscreen.tap(5, 385); ok(await E(`TOUCH`), 'even set to Keyboard, a tap brings touch back');
+  await E(`ctypeSet('kb');setDev('kb',1);0`); await p.touchscreen.tap(5, 385); ok(await E(`TOUCH`), 'even set to Keyboard and mouse, the menus are for a finger at the first tap');
   await E(`{const r=castNight();G.pids=r.pids;startMatch(r.setup);G.ct=CUTL;T0+=.05;logic(.05);G.me=G.me||hunters()[0];S.input='pad';setDev('pad',1)}0`);
-  await p.touchscreen.tap(420, 60); ok(await E(`TOUCH&&!$('touch').hidden&&$('touch').querySelectorAll('.tb').length>3`), 'in a night set to Controller, a tap brings the touch buttons');
+  await E(`padPoll(.016);0`); await p.touchscreen.tap(420, 60); await p.touchscreen.tap(420, 80); ok(await E(`!TOUCH&&!!CT.box&&!CT.box.hidden`), 'in a night set to Controller, two taps bring the line that offers Automatic, and nothing else changes');
+  const o = await p.locator('#ctOffer').boundingBox(); await p.touchscreen.tap(o.x + o.width / 2, o.y + o.height / 2); await p.waitForTimeout(80); ok(await E(`S.input=='auto'&&TOUCH&&!$('touch').hidden&&$('touch').querySelectorAll('.tb').length>3`), 'a tap on it: the touch buttons');
   await c.close();
 }
 { const {c, p, E} = await open(false, {set: {input: 'pad'}});
   ok(await E(`DEV`) == 'kb', 'a computer kept on Controller, with none there, starts with the keyboard');
   await E(`window.__pads=[{connected:true,id:'pad',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}];0`);
   await p.evaluate(() => dispatchEvent(new Event('gamepadconnected'))); ok(await E(`DEV`) == 'pad', 'plugged in: the controller');
-  await p.keyboard.press('KeyL'); ok(await E(`DEV`) == 'pad', 'with it there the choice counts: a key does not change it');
+  await p.keyboard.press('KeyL'); ok(await E(`DEV+devShown()`) == 'kbpad', 'with it chosen, a key works the menus and the words stay those of the controller'); await E(`setDev('pad');0`);
   await E(`window.__pads=[];0`); await p.evaluate(() => dispatchEvent(new Event('gamepaddisconnected'))); ok(await E(`DEV`) == 'kb', 'pulled out: the keyboard again');
   await c.close();
 }

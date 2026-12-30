@@ -1,7 +1,8 @@
 /* ===== Keys and controllers (97b-nav, 97c-osk, 97d-nav-hints) ===== */
 /* the frame round what has the focus: one element of its own over everything, so nothing cuts it off */
 #navR{position:fixed;z-index:60;pointer-events:none;border:2px solid var(--em2);box-shadow:0 0 0 1.5px rgba(8,5,3,.85),inset 0 0 0 1px rgba(8,5,3,.6),0 0 16px 2px rgba(232,105,43,.5)}#navR.lt{border-color:var(--ink)}/* round an ember button */
-.nav :focus,.nav :focus-visible{outline:0!important}.nav .seg button:focus-visible{box-shadow:none}
+/* (the browser's own ring, and its guess when to show it, are never used: one look for all) */
+:focus,:focus-visible{outline:0!important}.nav .seg button:focus-visible{box-shadow:none}
 /* the controller's buttons at the foot of the screen */
 .hints{--sb:calc(env(safe-area-inset-bottom,0px) + 34px)}
 #navH{position:fixed;z-index:59;left:0;right:0;bottom:0;display:flex;justify-content:flex-end;gap:16px;align-items:center;pointer-events:none;padding:14px calc(14px + var(--sr)) calc(env(safe-area-inset-bottom,0px) + 6px);background:linear-gradient(0deg,rgba(4,6,5,.94) 55%,rgba(4,6,5,0));color:var(--ink);font-size:var(--fs-s);line-height:1;white-space:nowrap}
@@ -21,3 +22,8 @@
 #osk.no{animation:oskno .2s}@keyframes oskno{25%{translate:-5px}75%{translate:5px}}
 /* a list to pick from, as buttons */
 .navpick .nplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;overflow:auto;max-height:min(380px,60vh);padding:6px}.navpick .nplist button{padding-inline:4px;justify-content:center;text-align:center}.navpick .nplist [aria-checked=true]{background:var(--ink);color:#0b0d0b}
+/* another way of playing than the chosen one is in use: the way back to Automatic, in one line over the night (80d-control-type) */
+#ctOffer{position:fixed;z-index:23;left:50%;bottom:calc(70px + var(--sb));transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;max-width:calc(100vw - 28px);padding:6px 20px;border-radius:12px;border:1px solid var(--pg-selb);background:linear-gradient(180deg,rgba(26,26,21,.985),rgba(14,15,12,.985));box-shadow:0 10px 34px rgba(0,0,0,.6);color:var(--ink);font-size:var(--fs-m);line-height:1.25;text-align:center;cursor:pointer}#ctOffer[hidden]{display:none}
+#ctOffer:hover{border-color:var(--em2)}
+/* Controller chosen: no arrow of the mouse over the woods, unless the mouse moves */
+body.pd:not(.cms) #c{cursor:none}

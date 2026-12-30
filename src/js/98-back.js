@@ -28,7 +28,7 @@ function navStep() {
   if (!$('edit').hidden) { $('eD').click(); return }
   if (!$('set').hidden) { closeSet(); return }
   if (!$('adv').hidden) { closeAdv(); return }
-  if (!$('cust').hidden) { if (CUST.more) custMore(false); else closeCust(); return }
+  if (!$('cust').hidden) { if (LO_POP.open) loPopClose(); else if (CUST.more) custMore(false); else closeCust(); return }
   if (!$('line').hidden) { lineLeave(); return }
   if (endBack()) return;   // from a body back up to the map (92e)
   if (G.phase == 'res' && RS.hist) { $('bMenu').click(); return }   // a past night: back to the list

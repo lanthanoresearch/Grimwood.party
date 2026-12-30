@@ -10,7 +10,7 @@ const NV = {mode: '', root: null, last: null, ax: null, hist: [], rep: null, rep
 const NAV_SEL = 'button,input:not([type=hidden]):not([type=file]),select,textarea,a[href],summary,[role=button],[tabindex]:not([tabindex="-1"])';
 /* what belongs to playing, never to a menu */
 /* (.lza: the arrows and dots beside the pictures of More games; left and right on the pictures do the same, _arrow) */
-const NAV_NOT = '#hud,#touch,#c,#navR,#navH,.tb,.sa,.lza,script,style';
+const NAV_NOT = '#hud,#touch,#c,#navR,#navH,#ctOffer,.tb,.sa,.lza,script,style';
 
 /* ---------- what is on the page ---------- */
 const navShown = e => e.checkVisibility ? e.checkVisibility({visibilityProperty: true, checkVisibilityCSS: true}) : e.getClientRects().length > 0 && getComputedStyle(e).visibility != 'hidden';
@@ -32,7 +32,8 @@ function navTop() {
   all.sort((a, b) => b.z - a.z);
   const k = all.findIndex(q => q.big); if (k < 0) return null;
   let root = all[k].e;
-  const m = [...root.querySelectorAll('[role=menu]')].find(navShown); if (m) return {root: m, list: navList(m), screen: root};
+  /* (a pop-up inside a page, as the loadouts of Customize, too) */
+  const m = [...root.querySelectorAll('[role=menu],[role=dialog][aria-modal=true]')].filter(navShown).pop(); if (m) return {root: m, list: navList(m), screen: root};
   return {root, screen: root, list: [...navList(root), ...all.slice(0, k).flatMap(q => navList(q.e))]};
 }
 /* a menu is up (cheap: asked on every frame): not in a night, or something is over it */
@@ -167,8 +168,23 @@ function navGo(x, y, n = 0) {
   t = navInto(t, cur, y);
   /* going down a page of wide and narrow rows keeps to the column you started in */
   if (y) { if (NV.ax == null) { const r = cur.getBoundingClientRect(); NV.ax = r.left + r.width / 2 } NV.axEl = t }
-  navFocus(t, n > 0);
+  navFocus(t, n > 0); navOpens(t, n);
 }
+/* a tab or a category opens as you come onto it; held down, only the one you stop on */
+function navOpens(t, n) {
+  clearTimeout(NV.tabT); if (t.getAttribute('role') != 'tab' || t.getAttribute('aria-selected') == 'true' || !t.closest('[role=tablist]')) return;
+  const go = () => { if (document.activeElement !== t || !t.isConnected) return; t.click(); navKeep() };
+  if (n) NV.tabT = setTimeout(go, 170); else go();
+}
+/* pressed on the tab that is open: into its page */
+function navEnter(t) {
+  if (t.getAttribute('role') != 'tab' || t.getAttribute('aria-selected') != 'true') return false;
+  const g = t.closest('[role=tablist]'), T = navTop(), e = g && T && navPageOf(T, g); if (e) navFocus(e); return true;
+}
+/* the first control of the page a row of tabs is for */
+const navPageOf = (T, g) => { const e = T.list.find(b => g.compareDocumentPosition(b) & 4 && !g.contains(b) && !b.closest('header')); return e && navInto(e, g, 1) };
+/* how long until the next step while it is held: slow to begin with, so that one press is one step, then quicker */
+const navPace = (n, t) => t && t.type == 'range' ? .045 : n < 4 ? .14 : n < 12 ? .09 : .06;
 /* left and right on something that turns: a slider, a compact row of choices, a portrait. True: taken */
 function navTurn(e, x, n) {
   if (e._arrow && e._arrow(x)) return true;
@@ -233,7 +249,7 @@ function navKeep() {
   /* it was here and is gone: drawn again (the same, or its neighbour). Another screen, or another part of this one: where
      you last were on it, else where it starts */
   const here = s && s.root == T.root, hid = here && s.el.isConnected && !navShown(s.el);
-  const back = () => { const q = [...NV.hist].reverse().find(q => L.includes(q.el) && !q.el.closest('.back,.chpx')); return q && q.el };
+  const back = () => { for (const q of [...NV.hist].reverse()) { const e = L.includes(q.el) ? q.el : q.id && L.find(b => b.id == q.id); if (e && !e.closest('.back,.chpx')) return e } };
   navFocus(here && !hid && navAgain(L, s) || back() || navFirst(L), true);
   return T;
 }
@@ -247,7 +263,7 @@ function navMode(m) {
   navRing();
 }
 addEventListener('pointerdown', () => navMode(''), true);
-addEventListener('mousemove', e => { if (NV.mode && abs(e.movementX) + abs(e.movementY) > 6) navMode('') }, true);
+/* (a mouse that moves: 80d) */
 
 /* ---------- the frame ---------- */
 function navRing() {
@@ -273,7 +289,7 @@ function navPress() {
   if (e._hold) { NV.held = e; e._hold[0](); return }   // hold to talk
   if (navText(e) && typeof oskOpen == 'function') { oskOpen(e); return }
   if (e.tagName == 'SELECT' && typeof oskPick == 'function') { oskPick(e); return }
-  if (e.type == 'range') return;
+  if (e.type == 'range' || navEnter(e)) return;
   e.click(); queueMicrotask(navKeep);
 }
 /* one step back from whatever is on top. how: 'pad' or 'key' */
@@ -285,6 +301,7 @@ function navBack(how) {
   const T = navTop(), r = T && T.screen; if (!r) return;
   if (DLG.on && r.id == 'dlg') { dlgCancel(); return }
   const P = $('chP'); if (r == P) { chpBack(); return }
+  if (LO_POP.open) { loPopClose(); navKeep(); return }   // the loadouts, over Customize
   if (CUST.more) { custMore(false); if (DEV != 'touch') $('bMore').focus({preventScroll: true}); return }
   if (r.id == 'how' && playing()) { if (how == 'pad') closeHow(0); else $('hwY').click(); return }
   if (r.id == 'pause') { togglePause(false); return }
@@ -304,7 +321,7 @@ function navTab(d, k = 0) {
   n.click();
   /* from the tabs: on to the new tab; from inside the page: its first control */
   const T = navTop(), M = navTabs()[k] || [], s = M.find(b => b.getAttribute('aria-selected') == 'true') || M[0]; if (!T || !s) return true;
-  NV.fresh = 0; const e = on ? s : T.list.find(b => s.parentElement.compareDocumentPosition(b) & 4 && !s.parentElement.contains(b) && !b.closest('header')) || s;
+  NV.fresh = 0; const e = on ? s : navPageOf(T, s.closest('[role=tablist]')) || s;
   navFocus(e, true); return true;
 }
 /* a screenful up or down, and the focus with it */
@@ -323,7 +340,9 @@ addEventListener('keydown', e => {
   if (e._nav || navTyped(e) || capt || e.altKey || e.ctrlKey || e.metaKey) return;
   const c = e.code, t = e.target, text = navText(t) && t.getClientRects().length;
   if (DEV == 'touch' && text) return;   // a phone's own keyboard
-  const x = c == 'ArrowRight' ? 1 : c == 'ArrowLeft' ? -1 : 0, y = c == 'ArrowDown' ? 1 : c == 'ArrowUp' ? -1 : 0;
+  /* W A S D too, by where they are on the keyboard; not while writing */
+  const k = text || e.shiftKey ? c : {KeyD: 'ArrowRight', KeyA: 'ArrowLeft', KeyS: 'ArrowDown', KeyW: 'ArrowUp'}[c] || c;
+  const x = k == 'ArrowRight' ? 1 : k == 'ArrowLeft' ? -1 : 0, y = k == 'ArrowDown' ? 1 : k == 'ArrowUp' ? -1 : 0;
   const mine = x || y || /^(Tab|Enter|Space|NumpadEnter|PageUp|PageDown|Backspace|KeyQ|KeyE)$/.test(c); if (!mine || !navUi()) return;
   const stop = () => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation() };
   if (text) {
@@ -333,7 +352,12 @@ addEventListener('keydown', e => {
   }
   if (!navTop()) return;
   navMode('kb');
-  if (x || y) { stop(); NV.keyN = e.repeat ? (NV.keyN || 0) + 1 : 0; navGo(x, y, NV.keyN); return }
+  if (x || y) {
+    stop(); const now = performance.now();
+    /* held: at our own pace, not at that of the computer */
+    if (!e.repeat) NV.keyN = 0; else if (now - NV.keyT < navPace(NV.keyN, document.activeElement) * 1000) return; else NV.keyN++;
+    NV.keyT = now; navGo(x, y, NV.keyN); return;
+  }
   if (c == 'Tab') {
     /* Tab goes through the screen on top only, round and round */
     stop(); const T = navKeep(), L = T.list, i = L.indexOf(document.activeElement); if (NV.fresh) { NV.fresh = 0; return }
@@ -344,6 +368,7 @@ addEventListener('keydown', e => {
     if (NV.fresh) { stop(); NV.fresh = 0; return }
     const a = document.activeElement; if (a && a.tagName == 'SELECT') { stop(); if (!e.repeat) oskPick(a); return }
     if (e.repeat && a && a.tagName == 'BUTTON' && !a._hold) { stop(); return }   // held down: pressed once
+    if (a && navEnter(a)) { stop(); return }
     if (a && a.getAttribute('role') == 'button' && a.tagName != 'BUTTON' && !e.repeat) { stop(); a.click() }
     if (a && a.tagName == 'BUTTON') setTimeout(navKeep, 0);
     return;
@@ -353,7 +378,7 @@ addEventListener('keydown', e => {
   if (e.repeat || e.shiftKey) return;
   NV.fresh = 0; if (navTab(c == 'KeyE' ? 1 : -1)) stop();
 }, true);
-addEventListener('keyup', e => { if (/^Arrow(Left|Right)$/.test(e.code)) navSlid() });
+addEventListener('keyup', e => { if (/^(Arrow(Left|Right)|Key[AD])$/.test(e.code)) navSlid() });
 
 /* ---------- the controller ---------- */
 /* while a menu is up, padPoll (86) hands everything here: B now, was the frame before, g the controller */
@@ -362,16 +387,17 @@ function navPad(B, was, g, dt) {
   if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) { oskPad(B, was, g, dt); return }
   if (NV.held && !B[0]) { NV.held._hold[1](); NV.held = null }
   /* the pad and the left stick; held, it repeats after a pause */
-  const sx = ax(0), sy = ax(1), s = max(abs(sx), abs(sy)) > .55, x = B[15] ? 1 : B[14] ? -1 : s && abs(sx) > abs(sy) ? Math.sign(sx) : 0, y = x ? 0 : B[13] ? 1 : B[12] ? -1 : s ? Math.sign(sy) : 0;
-  if (B.some((v, i) => v && !was[i]) || s) navMode('pad');
+  const [sx, sy] = padRest(g, 0), s = max(abs(sx), abs(sy)) > .55, x = B[15] ? 1 : B[14] ? -1 : s && abs(sx) > abs(sy) ? Math.sign(sx) : 0, y = x ? 0 : B[13] ? 1 : B[12] ? -1 : s ? Math.sign(sy) : 0;
+  /* (whether it is in use, or only lies there with a stick off its middle: 80d padUsed) */
+  if (DEV == 'pad' && (B.some((v, i) => v && !was[i]) || s)) navMode('pad');
   if (NV.mode != 'pad') return;
   /* a stick just set as a button (81 padCaptPoll) comes back to the middle first */ if (NV.wait) { if (x || y) return; NV.wait = 0 }
   const d = x + ',' + y;
   if (!x && !y) { if (NV.rep) { NV.rep = null; navSlid() } }
   else if (NV.rep != d) { NV.rep = d; NV.repT = .36; NV.repN = 0; navGo(x, y, 0) }
-  else if ((NV.repT -= dt) <= 0) { const t = document.activeElement; NV.repT = t && t.type == 'range' ? .045 : .11; navGo(x, y, ++NV.repN) }
+  else if ((NV.repT -= dt) <= 0) { navGo(x, y, ++NV.repN); NV.repT = navPace(NV.repN, document.activeElement) }
   /* the right stick scrolls what there is to read (it turns your person while customizing, 93, and the view of everyone in an open lobby, 94j) */
-  const ry = ax(3); if (abs(ry) > .25 && !lobTurns() && !(MENU.mode == 'cust' && G.phase == 'menu' && abs(ax(2)) > abs(ry))) { const T = NV.rd ? 0 : navTop(), p = NV.rd ||= T && navReader(T, document.activeElement, Math.sign(ry)); if (p) p.scrollTop += ry * 900 * dt } else NV.rd = null
+  const ry = padRest(g, 1)[1]; if (abs(ry) > .25 && !lobTurns() && !(MENU.mode == 'cust' && G.phase == 'menu' && abs(ax(2)) > abs(ry))) { const T = NV.rd ? 0 : navTop(), p = NV.rd ||= T && navReader(T, document.activeElement, Math.sign(ry)); if (p) p.scrollTop += ry * 900 * dt } else NV.rd = null
   if (P(4)) navTab(-1); if (P(5)) navTab(1);
   if (P(6)) navTab(-1, 1) || navPage(-1); if (P(7)) navTab(1, 1) || navPage(1);
   if (P(0)) navPress(); else if (P(1)) navBack('pad');
