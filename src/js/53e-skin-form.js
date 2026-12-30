@@ -112,7 +112,7 @@ function skinHit(m) {
 }
 { const f = hurtMon; hurtMon = (m, ...a) => { if (m && m.of) m = m.of; const l = m.life; f(m, ...a); if (isSkin(m) && m.life < l) skinHit(m) } }
 /* how far the change has come: the same on the host and on every page between its words */
-const skinStepF = (m, dt) => { const g = m.form ? 1 : 0, f = m.fm || 0; if (m.fcH > 0) { m.fcH -= dt; return } if (f != g) m.fm = g > f ? min(g, f + dt / SKW.t) : max(g, f - dt / SKW.t) };
+const skinStepF = (m, dt) => { const g = m.form ? 1 : 0, f = m.fm = m.fm || 0; if (m.fcH > 0) { m.fcH -= dt; return } if (f != g) m.fm = g > f ? min(g, f + dt / SKW.t) : max(g, f - dt / SKW.t) };
 /* the shape's own clock, and its button (host) */
 function skinTick(m, I, dt) {
   const can = alive(m) && !monAsleep();

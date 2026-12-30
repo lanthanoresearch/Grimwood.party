@@ -25,6 +25,8 @@ if (P('cast')) {
   ok(c.length == 3 && c.every(([n, k]) => n == 'New' ? k == 2 : k == 0), 'somebody whose page does not know it plays the Beast', c);
 }
 if (P('beast')) {
+  const st = J(`(()=>{const m=mkMonster({id:9931,mtype:2,pos:[...__O[0]!=null?[__O[0],terrainH(__O[0],__O[1]),__O[1]]:[0,0,0]]});G.ents.push(m);__drive(m,8,i=>({atk:i==1?1:0}));const a=m.anim&&m.anim.n;G.ents=G.ents.filter(e=>e!==m);return [a,m.fm]})()`);
+  ok(st[0] == 'claw' && st[1] === 0, 'one that never changed yet strikes at the first press', st);
   ok(near(E(`__s.maxLife/__b.maxLife`), 850 / 700, .005) && E(`round(700*mtOf(__s).life)`) == 850, `life ${E(`__s.maxLife`)}, the Beast ${E(`__b.maxLife`)}`);
   const run = E(`(()=>{const m=__home(__s,0);__drive(m,60,()=>({mz:1,fw:1,run:1}));const v=hypot(m.vel[0],m.vel[2]);__away(m);return v})()`); ok(near(run, 7.8, .35), `runs ${run.toFixed(2)} m/s`);
   const leap = k => E(`(()=>{const m=__${k};if(isSkin(m))__home(m,0);__put(m,__O[0],__O[1],0);__drive(m,20,i=>({jumpHeld:1,jump:i==0?1:0,pitch:.3}));__drive(m,1,()=>({pitch:.3}));let mx=0;for(let i=0;i<60;i++){__drive(m,1,()=>({pitch:.3}));mx=max(mx,hypot(m.pos[0]-__O[0],m.pos[2]-__O[1]));if(m.ground&&i>8)break}__away(m);return mx})()`), ls = leap('s'), lb = leap('b');
