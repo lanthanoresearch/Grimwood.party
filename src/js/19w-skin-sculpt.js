@@ -198,8 +198,8 @@ async function skinMake() {
   SKN.body = B; SKN.head = Hd; for (const m of [B, Hd]) m.G = m.grad = null;
   skinPrograms(2); MS.skin = 1;
   if (Q !== QUAL.low) {
-    SKN.claws = await merge(claws, res); SKN.mouth = await merge(mouth, res * .8);
-    const b = await monMesh(bS, Q.res * (Q === QUAL.high ? .95 : 1.12), .1, false, skinLump), h = await monMesh(hS, Q === QUAL.high ? .0066 : .0085, .1, false, skinLumpHead);
+    SKN.claws = await merge(claws, res * 1.35); SKN.mouth = await merge(mouth, res * 1.1);
+    const b = await monMesh(bS, Q.res * (Q === QUAL.high ? 1.12 : 1.25), .1, false, skinLump), h = await monMesh(hS, Q === QUAL.high ? .0076 : .0092, .1, false, skinLumpHead);
     for (const m of [b, h]) m.G = m.grad = null; SKN.bodyF = b; SKN.headF = h;
   }
   MS.skin = 2;
