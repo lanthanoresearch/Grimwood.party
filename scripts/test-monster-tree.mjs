@@ -42,12 +42,12 @@ await g.E(`window.__leap=(t,off,s,dt)=>{const m=G.me,q=treesNear0(t),T=trunkOf(q
  for(let i=0;i<Math.round(3/dt);i++){const p0=[...m.pos],v0=[...m.vel];T0+=dt;logic(dt);
   const d=dist(p0,m.pos),allow=hypot(...v0)*dt*1.6+hypot(...m.vel)*dt*.6+.06;if(m.state!='tree'&&d>allow)jump=max(jump,d-allow);
   if(m.pos.some(x=>!isFinite(x)))nan=1;
-  const k=trunkNear(T,add(m.pos,[0,.85,0])),dd=k.d-k.r;minD=min(minD,dd);
+  const k=trunkNear(T,add(m.pos,[0,.85,0])),dd=k.d-k.r,near=m.state=='tree'?0:min(...[.55,1.1,1.65,2.2].map(y=>{const q=trunkNear(T,add(m.pos,[0,y,0]));return q.d-q.r}));/* (as the game asks: the bark at several heights of the body, 46c monTreeCatch: a trunk leans and bends) */minD=min(minD,dd);
   /* the angle it really meets the trunk at (the rule's own measure, the first frame within arm's reach of the bark):
      on a leaning or crooked trunk that is not quite the angle the leap was aimed at; none if it came down short) */
-  if(meet==null&&dd<1&&st=='air'&&!m.ground){const n=norm([k.c[0]-m.pos[0],0,k.c[2]-m.pos[2]]),sv=hypot(v0[0],v0[2]);meet=sv>.1?acos(clamp((v0[0]*n[0]+v0[2]*n[2])/sv,-1,1))*180/PI:0}if(dd< -.05&&m.state!='tree')inside=max(inside,-dd);
+  if(meet==null&&(near<1||m.state=='tree')&&st=='air'&&!m.ground){const n=norm([k.c[0]-m.pos[0],0,k.c[2]-m.pos[2]]),sv=hypot(v0[0],v0[2]);meet=sv>.1?acos(clamp((v0[0]*n[0]+v0[2]*n[2])/sv,-1,1))*180/PI:0}if(dd< -.05&&m.state!='tree')inside=max(inside,-dd);
   const W=m.rig.w,pel=W&&W.pel;if(pel){const B={};for(const n in W){const b=W[n];if(Array.isArray(b)&&b.length==3&&typeof b[0]=='number'&&!/^(fw|lf|gr|up|fx|U|N|top)/.test(n))B[n]=sub(b,pel)}if(B0&&B1){for(const n in B)if(B0[n]&&B1[n]){/* a snap: how far the bone is from where its own motion was taking it */const e=len(add(sub(B[n],mul(B0[n],2)),B1[n]));if(e>bone){bone=e;window.__bn=n+'@'+i+':'+m.state+(m.rig.xfB?'/xf':'')+(st!='air'?'/'+st:'')}}}B1=B0;B0=B}
-  if(st=='air'){if(m.state=='tree'){st=m.tree.x==t.x&&m.tree.z==t.z?'caught':'other';stT=i*dt;const kk=trunkNear(trunkOf(m.tree),add(m.pos,[0,.85,0]));far=kk.d-kk.r}else if(m.state=='down'){st='flop';stT=i*dt}else if(m.ground&&i*dt>.3){st='passed';stT=i*dt}}
+  if(st=='air'){if(m.state=='tree'){st=m.tree.x==t.x&&m.tree.z==t.z?'caught':'other';stT=i*dt;far=min(...[.55,1.1,1.65,2.2].map(y=>{const q=trunkNear(trunkOf(m.tree),add(m.pos,[0,y,0]));return q.d-q.r}))}else if(m.state=='down'){st='flop';stT=i*dt}else if(m.ground&&i*dt>.3){st='passed';stT=i*dt}}
   if(st=='flop'&&m.state=='ok'&&upT<0)upT=i*dt;
   if(st=='caught'&&m.state=='tree'&&i*dt>stT+.6){hug=max(hug,abs(dist(m.pos,trunkAt(T,m.tax).c)-(m.tr+HUG*MK)))}
   if(st=='caught'&&i*dt>stT+.8)break;if(st=='passed'&&i*dt>stT+.4)break;if(st=='flop'&&upT>=0&&i*dt>upT+.3)break}
@@ -68,7 +68,7 @@ const good = by(r => r.t.r >= .2 && r.off <= 45 && r.meet != null && r.meet <= 5
 ok(good.length > pick.length * 3 && good.every(r => r.st == 'caught'), `head-on, slanting or slow leaps catch the trunk (${good.length} that reach it)`);
 ok(by(r => r.s >= 9 && (r.meet == null || r.meet >= 64)).every(r => r.st == 'flop' || r.st == 'passed'), 'fast leaps that meet it at a bad angle do not catch (they flop off or fly past)');
 ok(by(r => r.off >= 72 && r.s >= 9).some(r => r.st == 'flop'), 'some of them flop against it');
-ok(by(r => r.st == 'flop').every(r => r.up != null && r.up < 1.8), 'a flop is a short tumble: up again within 1.8 s');
+ok(by(r => r.st == 'flop').every(r => r.up != null && r.up <= 1.85), 'a flop is a short tumble: up again within 1.85 s (at most 1.3 down, then it gets up)');
 ok(by(r => r.st == 'caught' || r.st == 'other').every(r => r.far < 1.05), 'never latches from further off than its arms reach (about a metre from the bark)');
 ok(by(r => r.st == 'caught').every(r => r.hug < .12), 'on the tree it hugs the bark');
 ok(rows.every(r => !r.nan), 'no NaN');

@@ -2,10 +2,11 @@
    Sculpt (monsterBody/monsterHead, monMesh) is in 19s-monster-sculpt.js, its surface in 19m-monster-shader.js, its few
    long hairs in 19f-monster-fur.js. Here: building it, breathing, eyes that glow white while it sees sound (e.eye
    eases to 1 while e.pow > 0), twitching lips, ears that turn, and strands of drool from the lips.
-   It is built only when something shows it (a night with one in it, its picture): paleBuild. */
+   It is built only when something shows it (a game that is set to have one, its picture): paleBuild. MS.pale: 1 there is enough to draw,
+   2 the fine parts for close up are there too. */
 const PALE_SKIN = [[1, 1, 1], [.80, .74, .64], [.62, .66, .72]].map(t => { const a = new Float32Array(48); a.set([.135 * t[0], .112 * t[1], .098 * t[2]]); return a });/* white; the second of its kind yellowed like old bone, the third grey */
 let paleP = null;
-const paleBuild = () => paleP || (paleP = (async () => { await monsterBuild(); monsterExtras(); MS.pale = 1 })().catch(x => { paleP = null; oops('pale one', x) }));
+const paleBuild = () => paleP || (paleP = monsterBuild(() => { monsterExtras(); MS.pale = 1 }).then(() => { MS.pale = 2 }).catch(x => { paleP = null; oops('pale one', x) }));
 let MDROOL = null;
 /* drool: thin wet ribbons hanging from the corners of the mouth, skinned to the jaw, swinging like hair */
 function monsterExtras() {
@@ -71,7 +72,7 @@ function drawMonster(e, P, main, d) {
   if (main && d < 14 && MS.monD) { part(MS.monD); if (head) part(MS.monHD) } else { part(MS.mon); if (head) part(MS.monH) }
   /* teeth, claws and spurs: their own small mesh, drawn as far as they can be made out (the long claws and fangs are
      the silhouette's worst part: they must not pop off), and into shadows close by */
-  if (d < (main ? 60 : 14)) { const fine = main && d < 14; part(fine ? MS.monK : MS.monKc); if (head) part(fine ? MS.monKH : MS.monKHc) }
+  if (d < (main ? 60 : 14)) { const fine = main && d < 14; part(fine && MS.monK || MS.monKc); if (head) part(fine && MS.monKH || MS.monKHc) }
   if (main && head && MDROOL && d < 12) part(MDROOL);
   drawMonsterFur(e, P, main, d, head);
 }

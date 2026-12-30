@@ -6,13 +6,23 @@
 /* is it on all fours? (fast, or creeping; a little slack so it does not get up and down at the line between) v: in the rig's scale */
 const paleLow = (R, e, v) => e.crouch || v > (R.plow ? 2.7 : 3.5) ? 1 : 0;
 
+/* a sound that is not its own turns the head of each one near enough to hear it, on every page alike: steps, voices, shots, things
+   that fall. Not at every step of somebody walking by: one look, then a second or two of its own */
+function paleTurn(e) {
+  if (e.type != 'shot' && e.type != 'snd' || !e.p) return;
+  const v = e.v ?? 1, r = e.type == 'shot' ? 160 : e.n == 'step' ? (v < .25 ? 4 : v < .7 ? 14 : 34) : (PALE_LOUD[e.n] || 0) * .7; if (!r) return;
+  for (const m of G.ents) {
+    if (!isPale(m) || !alive(m) || m.id === e.id || T0 - (m.earT ?? -9) < (r > 50 ? .5 : 1.8) && T0 >= m.earT) continue;
+    const x = e.p[0] - m.pos[0], z = e.p[2] - m.pos[2], d = hypot(x, z); if (d > .8 && d < r * wxEar(e.p)) { m.earA = atan2(x, z); m.earT = T0 }
+  }
+}
 /* its head's own movement: [turn, nod, tilt] */
 function paleTwitch(e, R, dt) {
   if (e.state == 'dead' || e.state == 'down') return [0, 0, 0];
   /* seen from its own eyes (first person) the head keeps almost still: the view must not jerk about */
   const calm = (1 - .8 * smooth(2.5, 6, R.sp || 0)) * (e.fpv ? .1 : 1);
   R.ptT = (R.ptT ?? 0) - dt;
-  /* a fresh sound close by: the near ear goes to it (e.earA: 53b-pale-sense) */
+  /* a fresh sound close by: the near ear goes to it (paleTurn) */
   if (e.earT != null && e.earT !== R.ptS) {
     R.ptS = e.earT; const a = wrapA(e.earA - (e.yaw || 0));
     R.ptY = clamp(a, -1.1, 1.1); R.ptR = a > 0 ? -.45 : .45; R.ptP = -.08; R.ptT = .9 + random() * .8; R.ptK = 30;

@@ -48,6 +48,12 @@ if (P('sense')) {
   ok(hear == 1, 'a shot gives away the spot');
   ok(E(`(()=>{PALE_EAR.length=0;__p.ai={};fxHook({type:'snd',n:'crunch',v:1,p:__p.pos,id:__p.id});fxHook({type:'snd',n:'thud',v:1,p:__p.pos});const n=PALE_EAR.length;__p.ai=null;return n})()`) == 0, 'its own noises are nobody else\'s');
   ok(E(`mtOf(__p).hear>1&&mtOf(__b).hear===1`), 'it hears further than the Beast');
+  /* its ears and head go to a sound, not to its own */
+  const turn = J(`(()=>{const p=__p.pos;__p.earT=null;__p.earA=0;paleTurn({type:'snd',n:'thud',v:1,p:[p[0]+8,p[1],p[2]],id:__p.id});const own=__p.earT;paleTurn({type:'snd',n:'thud',v:1,p:[p[0]+8,p[1],p[2]]});return {own,a:__p.earA,t:__p.earT!=null,b:__b.earT??null}})()`);
+  ok(turn.own == null && turn.t && Math.abs(turn.a - Math.PI / 2) < .01 && turn.b == null, 'its head goes to a sound, not to its own; the Beast stays as it was', turn);
+  /* a heart that stops fades from its sight, it does not go out */
+  const gone = J(`(()=>{const me=G.me,h=__at(6);G.me=__p;const see=()=>{const L=[];lifeNear(__p,HEART_R,(x,l,d)=>{if(x===h){L.push([x,l,d]);ECHO.lk.set(x,l)}});lifeFade(h,L,__p);return L.length?L[0][1].k:0};const o=[see()];h.state='dead';for(const t of [0,10,25,40]){h.deadT=t;o.push(see())}h.state='ok';h.deadT=0;G.me=me;return o})()`);
+  ok(gone[0] > 0 && Math.abs(gone[1] - gone[0]) < .02 && gone[2] < gone[1] && gone[3] < gone[2] && gone[3] > 0 && gone[4] == 0, 'a heart that stops fades over half a minute: nothing says that somebody died', gone);
   /* clicks, only with the sight on */
   const clicks = on => E(`(()=>{let n=0;const f=emit;const o=G.ev.length;__p.pow=${on};__p.clk=0;for(let i=0;i<300;i++)paleClicks(__p,1/30);return G.ev.slice(o).filter(e=>e.n=='pclick').length})()`);
   const c1 = clicks(1), c0 = clicks(0); ok(c1 >= 1 && c1 <= 4 && c0 == 0, `it clicks every few seconds while it sees sound (${c1} in ten seconds, ${c0} without)`);

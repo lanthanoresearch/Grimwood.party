@@ -311,7 +311,7 @@ function hostGame(alone, openChoice) {
   /* setting a game up is private: it gets its code and is shown to others only when the host presses Create lobby.
      (tests with __T skip the extra tap, so their setup-and-start scripts stay as they were) */
   LB.stage = !alone && !window.__T;
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), fc: ME.fc || undefined}];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, mk: 1, load: lobLoadName(), st: lobStMine(), fc: ME.fc || undefined}];
   if (!alone) askCode();   // the room and its code exist at once: friends can join while the host is still in settings
   show('lobby'); lobbyUI();
   if (DEV != 'touch') (LB.stage ? $('bStage') : $('bGo')).focus({preventScroll: true});
@@ -400,6 +400,7 @@ function lobbyUI() {
   for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) tileRename($('sWho').querySelector(`[data-v=${v}]`), al ? a : b);
   /* no monster: nothing about it is asked. A mode that needs one (the hunt) says so on the button, which stays in its place */
   const nm = setMon(c), need = !!modeOf(c).one, m0 = $('sMon').querySelector('[data-v="0"]');
+  if (nm && mkOf(c) != 'b' && MS.beast) paleBuild();   // (made in slices while people wait: 19-monster)
   $('kindRow').hidden = $('whoRow').hidden = $('wakeRow').hidden = $('advMon').hidden = !nm; $('kindL').textContent = nm > 1 ? 'Which monsters' : 'Which monster'; $('sKind').querySelector('[data-v=o]').hidden = nm < 2; $('monsec').classList.toggle('none', !nm); $('roleRow').hidden = al || stg || who != 'rand' || !nm;
   m0.classList.toggle('na', need); m0.setAttribute('aria-disabled', need); m0.lastChild.textContent = need ? 'Needs one' : '';
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = $('bShareG').disabled = !LB.code;
@@ -916,7 +917,7 @@ Object.assign(Net.on, {
   lob(m) {
     if (LB.host) return;
     LB.hostId = m.from; LB.lostAt = 0;   // inputs go to the host only
-    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), load: limitText(cleanName(p.load || ''), TITLE_MAX) || undefined, st: lobStClean(p.st), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined}));
+    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), mk: p.mk ? 1 : undefined, load: limitText(cleanName(p.load || ''), TITLE_MAX) || undefined, st: lobStClean(p.st), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined}));
     const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}};
     if (m.pids && typeof m.pids == 'object') LB.pids = m.pids;
     /* the host went back to the lobby while we look at the results: everyone stays together, so we go too */
@@ -988,7 +989,7 @@ Object.assign(Net.on, {
     if (rm > 0) unEnt(rm);
     if (G.ents.some(e => e.id == d.id)) return;
     G.setup.top = max(+G.setup.top || 0, d.id);
-    if (+m.ml > 0) for (const q of monsters()) { q.maxLife += +m.ml * mtOf(q).life }   // life itself comes with the next snapshot
+    if (+m.ml > 0) for (const q of monsters()) { q.maxLife += round(+m.ml * mtOf(q).life) }   // life itself comes with the next snapshot
     G.setup.ents.push(d);
     if (G.phase == 'rise' || G.phase == 'res') return;
     const e = mkLate(d, m.o.p || [0, 0, 0], +m.o.y || 0); G.ents.push(e); unpack(m.o, 1);
@@ -1003,7 +1004,7 @@ function lateJoin(p, rm = 0) {
   const id = newId(), S_ = lateSpot();
   /* what one more hunter at the start would have given (none when they take an AI's place: as many as before) */
   const nh = hunters().length, ml = rm ? 0 : round(monLife() * (monBonus(nh + 1) - monBonus(nh)));
-  for (const m of monsters()) { const k = ml * mtOf(m).life; m.maxLife += k; m.life += k }
+  for (const m of monsters()) { const k = round(ml * mtOf(m).life); m.maxLife += k; m.life += k }
   const d = {id, own: p.id, name: p.name, ap: outAp(p.ap), fc: p.fc};
   const e = mkLate(d, S_.p, S_.yaw); G.ents.push(e); G.rin[id] = {...IDLE, yaw: S_.yaw, pitch: 0};
   G.setup.ents.push({...d}); G.pids[p.pid] = id; G.setup.humans = (G.setup.humans || 0) + 1;
@@ -1069,7 +1070,7 @@ function admitBack(from, e, m) {
   e.own = from; e.left = 0; e.leaving = 0; if (was && alive(e) && !e.out && !G.winner) lvFreeze(e, 1); else lvBack(e);
   if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
   const d = G.setup.ents.find(d => d.id == e.id); if (d) { d.own = from; d.away = 0; d.left = 0 }
-  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h', st: lobStClean(m && m.st), fc: d && d.fc || undefined});   // (with their friend code: their profile)
+  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap, role: 'h', mk: m && m.mk ? 1 : undefined, st: lobStClean(m && m.st), fc: d && d.fc || undefined});   // (with their friend code: their profile)
   Net.send('resume', {to: from, setup: G.setup, full: {...fullState(), K: trkPack()}, eid: e.id, back: 1});
   pushLobby();
   /* everyone hears it (not for a page that only reconnected without anyone noticing it was gone) */
@@ -1106,7 +1107,7 @@ function nextNight() {
   if (LB.host) { Net.room = LB.code; meFresh(); pushLobby(); if (DEV != 'touch') $('bGo').focus({preventScroll: true}) }
 }
 /* the host's own entry, with the name, look and wish as they are now */
-function meFresh() { const me = LB.players.find(p => p.id == Net.id); if (me) Object.assign(me, {name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, st: lobStMine(), fc: ME.fc || undefined}) }
+function meFresh() { const me = LB.players.find(p => p.id == Net.id); if (me) Object.assign(me, {name: myName(), ap: lobLoadAp(), role: SET.role, mk: 1, load: lobLoadName() || undefined, st: lobStMine(), fc: ME.fc || undefined}) }
 function playAgain() {
   if (!LB.host) { nextNight(); return }
   if (!LB.solo && (LB.gone || !LB.code)) { toMenu(); return }
@@ -1176,7 +1177,7 @@ function becomeHost(old, who) {
   who = who && typeof who == 'object' ? who : {};
   const pidOf = id => { const e = G.phase != 'menu' && G.ents && G.setup && G.ents.find(e => e.own == id); return e && Object.keys(G.pids).find(k => G.pids[k] == e.id) || String(who[id] || id).slice(0, 60) };
   saveSet();
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, st: lobStMine(), fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id), st: lobStClean(p.st)}))];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, mk: 1, load: lobLoadName() || undefined, st: lobStMine(), fc: ME.fc || undefined}, ...LB.players.filter(p => p.id && p.id != Net.id && p.id != old).map(p => ({...p, pid: pidOf(p.id), st: lobStClean(p.st)}))];
   if (G.phase != 'menu' && G.setup) {
     nsFlush();   // everything still in the jitter buffer, and everyone where the newest snapshot had them (72-netsync)
     G.host = true; G.rin = {}; G.inp = {};
@@ -1340,7 +1341,7 @@ function partyHostBack(r) {
   joinStop(); clearTimeout(askCode.t);
   LB.host = true; LB.solo = false; LB.locked = 1; LB.joining = null; LB.gone = 0; LB.in = 1; LB.code = r.code; LB.key = hk.code == r.code && hk.key || rid(16);
   setTake(r.code);
-  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, load: lobLoadName() || undefined, st: lobStMine(), fc: ME.fc || undefined}];
+  LB.players = [{id: Net.id, pid: myPid(), name: myName(), ap: lobLoadAp(), role: SET.role, mk: 1, load: lobLoadName() || undefined, st: lobStMine(), fc: ME.fc || undefined}];
   Net.room = r.code; show('lobby'); pushLobby(); lobbyUI();
   toast('Back in your game');
 }

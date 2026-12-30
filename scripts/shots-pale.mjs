@@ -12,7 +12,7 @@ const save = (name, d) => { writeFileSync(`${g.out}/${name}.png`, Buffer.from(d.
 const want = n => !pick.length || pick.includes(n);
 const snap = async (name, n = 1) => { if (!want(name)) return; await g.E(`for(let i=0;i<${n - 1};i++)tick(1/30);0`); if (arg('say', '')) console.log(await g.E(`(()=>{const U=echoU({post:{echo:1},cam:CAMV.pos,right:[1,0,0],up:[0,1,0]}),o=[];for(let i=0;i<U.uEN;i++)o.push([...U.uER.slice(i*4,i*4+4),'I',...U.uEI.slice(i*4,i*4+4)].map(v=>typeof v=='number'?+v.toFixed(2):v).join(' '));return G.me.pos+' cam '+CAMV.pos+'\\n'+o.join('\\n')})()`));
   save(name, await g.E(`(()=>{tick(1/30);return canvas.toDataURL('image/png')})()`)) };
-if (await g.E(`G.ents.some(isPale)`)) await g.p.waitForFunction(() => window.__E('MS.pale'), null, {timeout: 200000, polling: 500});
+if (await g.E(`G.ents.some(isPale)`)) await g.p.waitForFunction(() => window.__E('MS.pale==2'), null, {timeout: 200000, polling: 500});
 /* an open spot with trees round it, everybody quiet and without a mind of their own */
 await g.E(`(()=>{const m=window.__m=G.ents.find(e=>e.mon);for(const o of G.ents)o.ai=null;let best=null,bs=1e9;for(let i=0;i<900;i++){const x=(i%30-15)*9,z=(floor(i/30)-15)*9;let c=0;treesNear(x,z,t=>{const d=hypot(t.x-x,t.z-z);if(d<4)c+=3;else if(d<20)c-=.3});const s=c+abs(terrainH(x,z+15)-terrainH(x,z))*2+(structAt(x,z)?50:0)+(terrainH(x,z)<1?20:0);if(s<bs){bs=s;best=[x,z]}}window.__O=best;
  window.__put=(e,x,z,yaw)=>{setState(e,'ok');e.pos=[x,terrainH(x,z),z];e.vel=[0,0,0];e.yaw=e.look=yaw;e.anim=null;return e};__put(m,best[0],best[1],0);IN.yaw=0;IN.pitch=-.10;S.fp=0;

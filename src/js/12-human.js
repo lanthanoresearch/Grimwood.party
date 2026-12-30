@@ -161,7 +161,7 @@ async function buildCharacters(tick) {
   kitReset();
   await tick('Waking something else', .85);
   await beastBuild();   // 19a-gorilla.js
-  { const had = MS.pale; MS.pale = 0; paleP = null; if (had) await paleBuild() }   // 19-monster.js: the Pale One, when something shows it
+  { const had = paleP; await had; MS.pale = 0; paleP = null; if (had) await paleBuild() }   // 19-monster.js: the Pale One, when something shows it
 }
 
 /* what an appearance asks of the body shader */

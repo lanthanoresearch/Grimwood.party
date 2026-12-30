@@ -10,7 +10,16 @@
    Its own noise costs it nothing more (message 168): it is half blind already.
    Drawn in the composite pass (30-render CMF asks for the two pieces of GLSL below): each wave is a sphere in the world, the
    depth buffer gives the world point under every pixel, so a front is lit where it meets real ground and bark. */
-const ECHO = {r: [], amb: 0, U: new Float32Array(64), I: new Float32Array(64), A: new Float32Array(24), Lf: new Float32Array(48), Lg: new Float32Array(48), ph: new WeakMap()};
+const ECHO = {r: [], amb: 0, U: new Float32Array(64), I: new Float32Array(64), A: new Float32Array(24), Lf: new Float32Array(48), Lg: new Float32Array(48), ph: new WeakMap(), lk: new WeakMap()};
+/* a heart that has stopped is not gone from its sight at once: it beats slower and fainter for half a minute, as a body cools in the
+   Beast's (owner message 303: nothing ever tells a monster that somebody died) */
+const HEART_END = 35;
+function lifeFade(x, L, me) {
+  if (x === me || x.mon || x.state != 'dead' || x.out) return;
+  const k = 1 - (x.deadT || 0) / HEART_END; if (k <= 0) return;
+  const w = x.rig && x.rig.w && x.rig.w.che, p = w && dist2(w, x.pos) < 3 ? [...w] : add(x.pos, [0, .25, 0]), d = dist(p, me.pos), b = ECHO.lk.get(x) || {bpm: 90, k: .6};
+  if (d < HEART_R) L.push([x, {p, bpm: 30 + (b.bpm - 30) * k * k, k: b.k * k}, d]);
+}
 const ECHO_MAX = 16, ECHO_EDGE = 6, ECHO_LIFE = 12, HEART_R = 26;   // HEART_R: how far off it sees a heart, metres
 /* what it looks like in the monster's settings and on the touch button: a mouth, and rings of sound going out */
 IC.echo = '<circle cx="5.5" cy="12" r="2"/><path d="M10 8.600a4.800 4.800 0 0 1 0 6.800M13.400 5.600a9 9 0 0 1 0 12.800M16.800 2.800a13 13 0 0 1 0 18.400"/>';
@@ -57,7 +66,8 @@ const echoOn = () => !!(G.me && isPale(G.me) && alive(G.me) && (G.me.pow > 0 || 
 /* the hearts near it: where, how bright right now (two beats close together, then a rest), and how far out its ring has gone */
 function echoLife(me, dt) {
   const F = ECHO.Lf, C = ECHO.Lg, L = [];
-  lifeNear(me, HEART_R, (x, l, d) => L.push([x, l, d]));
+  lifeNear(me, HEART_R, (x, l, d) => { L.push([x, l, d]); if (!x.mon && x.state) ECHO.lk.set(x, l) });
+  for (const x of G.ents) lifeFade(x, L, me);
   L.sort((a, b) => a[2] - b[2]);
   let n = 0; const eye = [me.pos[0], me.pos[1] + 2, me.pos[2]];
   for (const [x, l, d] of L) {
@@ -107,13 +117,13 @@ function echoGLSL() {
   vec3 b=vec3(.42,.47,.55)*(1.-exp(-lum*7.))*.34*near+vec3(.75,.8,.88)*max(lum-.8,0.)*.10+vec3(.004,.006,.009);
   /* the ground under it and what stands on it, felt more than seen, even on the blackest night */
   if(!sky)b+=vec3(.040,.047,.060)*near*(.35+1.1*texture(uNo,P.xz*.23+P.y*.31).r)*(.7+.3*nn.y);
-  vec3 e=vec3(0);
+  vec3 e=vec3(0);vec2 gx=dFdx(P.xz)*.35,gy=dFdy(P.xz)*.35;/* (taken here: inside the loop below neighbouring pixels go different ways) */
   if(!sky)for(int i=0;i<16;i++){if(i>=uEN)break;vec4 q=uER[i],k=uEI[i];vec3 w=P-q.xyz;float d=length(w);if(d>q.w+k.y*3.&&d>2.6)continue;float x=(d-q.w)/k.y;
    /* the front, a finer second one close behind it, and a thin wake: what it has passed goes dark again */
    float x2=(d-q.w+k.y*2.6)/(k.y*.7),ring=exp(-x*x)+.28*exp(-x2*x2)+.07*exp(-max(-x,0.)*.9)*step(d,q.w);
    /* whoever made it glows, a column where they stand, while it is fresh */
    if(k.w<1.5||k.w>3.5){vec3 u=w-vec3(0,clamp(w.y,-.2,k.w>3.5?2.6:1.5),0);ring+=1.1*exp(-dot(u,u)*2.2)*smoothstep(1.,.1,q.w/max(k.z,1.));}
-   float sh=.3+.7*max(dot(nn,-w/max(d,.01)),0.),fl=.45+.62*texture(uNo,P.xz*.35+q.xz).r;
+   float sh=.3+.7*max(dot(nn,-w/max(d,.01)),0.),fl=.45+.62*textureGrad(uNo,P.xz*.35+q.xz,gx,gy).r;
    vec3 col=k.w<.5?vec3(.72,.88,1.):k.w<1.5?vec3(1.,.82,.6):k.w<2.5?vec3(.30,.42,.66):k.w<3.5?vec3(.45,.85,.85):vec3(.95,.50,.42);
    e+=col*ring*sh*fl*k.x*1.5;}
   float ed=max(abs(v.x*2.-1.),abs(v.y*2.-1.));vec2 sq=(v*2.-1.)*vec2(uPx.y/uPx.x,1.),sd=sq/max(length(sq),.001);
@@ -126,7 +136,7 @@ function echoGLSL() {
   c=mix(c,(b+e)/max(uEk,1e-4),uEcho);}`;
 }
 /* the same sounds for its AI (53b-pale-sense) and as rings on the map of whoever plays it (53d-noise) */
-{ const f = fxHook; fxHook = e => { f(e); if (G.ents && G.phase != 'menu') fenced('echo', () => { echoEv(e); paleEar(e); paleMap(e) }) } }
+{ const f = fxHook; fxHook = e => { f(e); if (G.ents && G.phase != 'menu') fenced('echo', () => { echoEv(e); paleEar(e); paleMap(e); paleTurn(e) }) } }
 { const f = waterEv; waterEv = (t, x, y, z, s) => { f(t, x, y, z, s); if (!echoOn() || !/^(splash|plunge|wade|swim)$/.test(t)) return;
   const own = hypot(x - G.me.pos[0], z - G.me.pos[2]) < 2.2, R = /^(sp|pl)/.test(t) ? 14 + 22 * clamp(s ?? 1) : 8;   // (its own wading shows it no more than its own steps do)
   if (own) echoAdd([x, y, z], min(12, R * .6), .3, 2); else echoAdd([x, y, z], R, t == 'splash' ? .8 : .5, 3) } }

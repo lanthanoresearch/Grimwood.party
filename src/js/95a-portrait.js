@@ -96,7 +96,7 @@ function portFlame(cv, e, VP, W, Hh) {
    them (portDraw's yaw): turned themselves, a step at a time with no time to follow, their hips, legs and arms were still
    on the way round when the picture was made, twisted at the elbows and knees, and the clothes with them (owner message 246) */
 /* a look's key: a person's look, or a monster's ({mon: 1, sk: its skin}, for an AI monster's profile) */
-const portKey = ap => !ap ? '' : ap.mon ? 'mon' + (ap.sk | 0) + (ap.mt ? 'p' + (MS.pale ? 1 : 0) : '') : JSON.stringify(cleanAp(ap));
+const portKey = ap => !ap ? '' : ap.mon ? 'mon' + (ap.sk | 0) + (ap.mt ? 'p' + (MS.pale | 0) : '') : JSON.stringify(cleanAp(ap));
 function portPerson(ap) {
   const key = portKey(ap);
   let e = PORT.ent;

@@ -247,32 +247,40 @@ function monVAO(vtx, idx) {
 
 /* every mesh of the monster: the coarse sculpt (fur shells, shadows, distance), a finer one for close up, and
    its teeth, claws and spurs on a grid of their own, fine enough that each tooth is sharp and stands apart */
-async function monsterBuild() {
+/* the sculpt takes a phone seconds, and it is made while the game runs: a slice at a time, a frame drawn in between */
+let sculptT = 0;
+const sculptDue = () => performance.now() - sculptT > 12 && !document.hidden;
+const sculptRest = () => new Promise(r => setTimeout(() => { sculptT = performance.now(); r() }, 0));
+/* first: called when there is enough to draw (the coarse sculpt and claws); the fine ones for close up come after */
+async function monsterBuild(first) {
+  sculptT = performance.now(); MS.monD = MS.monHD = MS.monK = MS.monKH = null;
   const body = monsterBody(), head = monsterHead(), K = q => q.mat == 11 || q.mat == MON_EYE;/* the eyes too: carved out of the head's own coarse grid they were jagged lumps with a broken pupil */
   const bodyS = body.filter(q => !K(q)), headS = head.filter(q => !K(q));
   const LB = monLumpBody, LH = monLumpHead;
-  MS.mon = monMesh(bodyS, Q.res * 1.5, .1, false, LB); MS.monH = monMesh(headS, Q === QUAL.high ? .0085 : .0105, .1, false, LH);
-  if (Q !== QUAL.low) {
-    await new Promise(r => setTimeout(r, 0));
-    MS.monD = monMesh(bodyS, Q.res * (Q === QUAL.high ? .95 : 1.1), .1, false, LB); MS.monHD = monMesh(headS, Q === QUAL.high ? .0062 : .0075, .1, false, LH);
-  } else MS.monD = MS.monHD = null;
+  MS.mon = await monMesh(bodyS, Q.res * 1.5, .1, false, LB); MS.monH = await monMesh(headS, Q === QUAL.high ? .0085 : .0105, .1, false, LH);
   /* keratin: one small grid per bone (the mouth, each hand, each foot, the spurs), merged into one mesh */
   const groups = new Map();
   for (const q of [...body, ...head].filter(K)) { const g = q.mat == MON_EYE ? 'eye' : q.bone == 17 ? 4 : q.bone; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(q) }
   const res = Q === QUAL.low ? .006 : Q === QUAL.med ? .0042 : .0035;
-  const merge = (prs, r = res, eye) => {
-    const parts = prs.map(pr => monMesh(pr, r, .015, true)); if (eye) parts.push(monMesh(eye, min(r, .0055), .015, true));
+  const merge = async (prs, r = res, eye) => {
+    const parts = []; for (const pr of prs) parts.push(await monMesh(pr, r, .015, true)); if (eye) parts.push(await monMesh(eye, min(r, .0055), .015, true));
     let nv = 0, ni = 0; for (const m of parts) { nv += m.nv; ni += m.idx.length }
     const bytes = new Uint8Array(nv * KITV), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
     let v = 0, i = 0; for (const m of parts) { bytes.set(m.bytes, v * KITV); for (const k of m.idx) idx[i++] = k + v; v += m.nv }
     return {va: monVAO(bytes, idx), n: ni, t: nv > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT};
   };
   const eyes = r => merge([groups.get(4)], r, groups.get('eye'));
-  MS.monKH = eyes(res);   // teeth: hidden with the head in its own first-person view
   const rest = [...groups.keys()].filter(g => g != 4 && g != 'eye').map(g => groups.get(g));
-  MS.monK = merge(rest);
   /* far off and into shadows: the same keratin a few times coarser (a fang or claw is a few pixels there) */
-  MS.monKc = merge(rest, res * 2.6); MS.monKHc = eyes(res * 2.6);
+  MS.monKc = await merge(rest, res * 2.6); MS.monKHc = await eyes(res * 2.6);
+  if (first) first();
+  MS.monKH = await eyes(res);   // teeth: hidden with the head in its own first-person view
+  MS.monK = await merge(rest);
+  if (Q !== QUAL.low) {
+    const D = await monMesh(bodyS, Q.res * (Q === QUAL.high ? .95 : 1.1), .1, false, LB), H = await monMesh(headS, Q === QUAL.high ? .0062 : .0075, .1, false, LH);
+    if (first) for (const m of [D, H]) m.G = m.grad = null;   // (the grids are only for the hair to grow against)
+    MS.monD = D; MS.monHD = H;
+  }
 }
 
 /* a smooth 3-D value noise (0..1) for the sculpt's lumps */
@@ -293,7 +301,7 @@ const monLumpHead = (x, y, z) => {
 
 /* parts -> a skinned mesh (the KITV layout of sdfMesh), with fur (cM.y) and a skin tag (cM.z) per vertex.
    Normals and occlusion come from the grid itself (not from the parts again, which made big sculpts slow). */
-function monMesh(pr, res, pad = .1, noVAO = false, lump = null) {
+async function monMesh(pr, res, pad = .1, noVAO = false, lump = null) {
   /* the field on a grid: every part only over its own box */
   let lo = [9, 9, 9], hi = [-9, -9, -9];
   for (const q of pr) {
@@ -309,15 +317,15 @@ function monMesh(pr, res, pad = .1, noVAO = false, lump = null) {
   const g = new Float32Array(nx * ny * nz).fill(.2);
   for (const q of pr) {
     const a = [0, 1, 2].map(k => max(0, floor((q.lo[k] - lo[k]) / res) - 2)), b = [0, 1, 2].map(k => min(N[k] - 1, ceil((q.hi[k] - lo[k]) / res) + 2));
-    for (let z = a[2]; z <= b[2]; z++) for (let y = a[1]; y <= b[1]; y++) {
+    for (let z = a[2]; z <= b[2]; z++) { if (sculptDue()) await sculptRest(); for (let y = a[1]; y <= b[1]; y++) {
       let i = (z * ny + y) * nx + a[0];
       for (let x = a[0]; x <= b[0]; x++, i++) {
         const e = sdPrim(q, lo[0] + x * res, lo[1] + y * res, lo[2] + z * res);
         g[i] = q.sub ? -smin(-g[i], e, q.k) : smin(g[i], e, q.k);
       }
-    }
+    } }
   }
-  if (lump) for (let z = 0, i = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++, i++) if (abs(g[i]) < .016) g[i] += lump(lo[0] + x * res, lo[1] + y * res, lo[2] + z * res);
+  if (lump) for (let z = 0, i = 0; z < nz; z++) { if (sculptDue()) await sculptRest(); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++, i++) if (abs(g[i]) < .016) g[i] += lump(lo[0] + x * res, lo[1] + y * res, lo[2] + z * res) }
   /* trilinear field and gradient anywhere inside the grid */
   const G = (x, y, z) => {
     const fx = clamp((x - lo[0]) / res, 0, nx - 1.001), fy = clamp((y - lo[1]) / res, 0, ny - 1.001), fz = clamp((z - lo[2]) / res, 0, nz - 1.001);
@@ -328,7 +336,7 @@ function monMesh(pr, res, pad = .1, noVAO = false, lump = null) {
   const grad = (x, y, z) => { const e = res * .75; return norm([G(x + e, y, z) - G(x - e, y, z), G(x, y + e, z) - G(x, y - e, z), G(x, y, z + e) - G(x, y, z - e)]) };
   /* surface nets */
   const id = new Int32Array(nx * ny * nz).fill(-1), vs = [], ix = [];
-  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
+  for (let z = 0; z < nz - 1; z++) { if (sculptDue()) await sculptRest(); for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
     const i = (z * ny + y) * nx + x; let m = 0;
     for (let c = 0; c < 8; c++) if (g[i + (c & 1) + (c >> 1 & 1) * sy + (c >> 2) * sz] < 0) m |= 1 << c;
     if (!m || m == 255) continue;
@@ -339,19 +347,20 @@ function monMesh(pr, res, pad = .1, noVAO = false, lump = null) {
       X += (c & 1) + (b == 1 ? t : 0); Y += (c >> 1 & 1) + (b == 2 ? t : 0); Z += (c >> 2) + (b == 4 ? t : 0); n++;
     }
     id[i] = vs.length; vs.push([lo[0] + (x + X / n) * res, lo[1] + (y + Y / n) * res, lo[2] + (z + Z / n) * res]);
-  }
+  } }
   const q4 = (a, b, c, d, f) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; f ? ix.push(a, c, b, a, d, c) : ix.push(a, b, c, a, c, d) };
-  for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
+  for (let z = 1; z < nz - 1; z++) { if (sculptDue()) await sculptRest(); for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
     const i = (z * ny + y) * nx + x, s = g[i] < 0;
     if (s != g[i + 1] < 0) q4(id[i], id[i - sy], id[i - sy - sz], id[i - sz], !s);
     if (s != g[i + sy] < 0) q4(id[i], id[i - sz], id[i - sz - 1], id[i - 1], !s);
     if (s != g[i + sz] < 0) q4(id[i], id[i - 1], id[i - 1 - sy], id[i - sy], !s);
-  }
+  } }
   /* vertices: weights from the nearest part of each bone, material from the nearest part, fur blended over
      the nearby parts, tags from the nearest tagged part (or a carving part the point lies on) */
   const n = vs.length, B = new ArrayBuffer(n * KITV), f = new Float32Array(B), i8 = new Int8Array(B), u8 = new Uint8Array(B), FW = KITV / 4;
   const add_ = pr.filter(q => !q.sub), subs = pr.filter(q => q.sub), w = new Float32Array(BN), fur = new Float32Array(n);
   for (let i = 0; i < n; i++) {
+    if (!(i & 63) && sculptDue()) await sculptRest();
     const P = vs[i], [x, y, z] = P; let best = 9, mat = 0, bq = null; w.fill(9);
     const ds = [];
     for (const q of add_) {
