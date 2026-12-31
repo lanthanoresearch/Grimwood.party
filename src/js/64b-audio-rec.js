@@ -22,7 +22,7 @@ function auRecMon() { for (const e of G.ents || []) if (e.mon && AU_MONREC[e.mty
 async function auRecLoad(g) {
   const [size, ver, rate, banks] = AU_REC[g], r = await fetch('assets/audio/' + g + '.mp3?v=' + ver); if (!r.ok) throw 0;
   const raw = await r.arrayBuffer(); if (raw.byteLength != size) throw 0;   // cut off on the way
-  const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, want = rate || (auLow() && /^(water|wild|woods|more|pale|skin)$/.test(g) ? 16000 : auCfg().rate);   // (long and dull: a phone keeps them at half the memory)
+  const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, want = rate || (auLow() && /^(water|wild|woods|beast|gear)$/.test(g) ? 16000 : auCfg().rate);   // (long and dull: a phone keeps them at half the memory)
   let o; try { o = new O(1, 1, want) } catch (e) { o = AU.ctx }   // (an old browser knows only its own rate)
   auRecTake(g, banks, await new Promise((ok, no) => { const p = o.decodeAudioData(raw, ok, no); p && p.catch && p.catch(no) }));
 }
@@ -32,7 +32,7 @@ function auRecTake(g, banks, b) {
   if (i >= n) return; const t0 = i / sr - .05;
   for (const k in banks) {
     AU.rec[k] = banks[k].map(([off, dur, lv, w]) => ({ b, off: off + t0, dur, k: lv, w }));
-    for (const f of AU.labNo || []) f(k); if (k != 'L_wind') { delete AU.b[k]; delete AU.raw[k] }
+    for (const f of AU.labNo || []) f(k); delete AU.b[k]; delete AU.raw[k];
   }
   /* the cello plays: the lab's own music has done its part */
   if (g == 'music') for (const k of ['mu_menu', 'mu_mid']) { for (const f of AU.labNo || []) f(k); delete AU.b[k]; delete AU.raw[k] }

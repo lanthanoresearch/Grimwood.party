@@ -618,7 +618,7 @@ def pack():
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', *ar, '-c:a', 'libmp3lame', '-b:a', br, '-compression_level', '0', '-map_metadata', '-1', '-fflags', '+bitexact', os.path.join(ROOT, f)], input=raw.tobytes(), check=True)
         n = os.path.getsize(os.path.join(ROOT, f)); tot += n; out[g] = [n, '%08x' % zlib.crc32(open(os.path.join(ROOT, f), 'rb').read()), B]; print('%-7s %5.1f s %5d KB %3d clips' % (g, len(raw) / SR, n // 1024, len(L)))
     print('all %d KB' % (tot // 1024))
-    P = os.path.join(ROOT, 'src/js/64a-audio-recdata.js'); L = {g: '  %s: [%d, "%s", %d, {\n' % (g, n, crc, 12000 if g == 'music' else 0) + ''.join('    %s: %s,\n' % (b, re.sub(r'(?<!\d)0\.', '.', json.dumps(v, separators=(',', ':')))) for b, v in B.items()) + '  }],\n' for g, (n, crc, B) in out.items()}
+    P = os.path.join(ROOT, 'src/js/64a-audio-recdata.js'); L = {g: '  %s: [%d, "%s", %d, {\n' % (g, n, crc, {'music': 12000, 'skin': 12000, 'pale': 16000, 'more': 16000}.get(g, 0)) + ''.join('    %s: %s,\n' % (b, re.sub(r'(?<!\d)0\.', '.', json.dumps(v, separators=(',', ':')))) for b, v in B.items()) + '  }],\n' for g, (n, crc, B) in out.items()}
     if len(sys.argv) > 2:                              # only some parts: a try-out, unless --write puts them in their places in the table
         if '--write' not in sys.argv: return
         old = open(P).read(); L = {**{m[1]: m[0] for m in re.finditer(r'^  (\w+): \[.*?^  \}\],\n', old, re.S | re.M)}, **L}

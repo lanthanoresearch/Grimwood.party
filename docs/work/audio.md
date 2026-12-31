@@ -33,7 +33,7 @@ Rules that hold everywhere:
 - One person is one throat: a scream cuts a pant short, nobody pants ten times at once. One person keeps one voice.
 - Nothing goes round the mixer. `AU.ctx`, `AU.m`, `AU.x`, `AU.vg`, `auVols()`, `auDuck()` are what others use.
 - Between rounds, in the menus, no loop and no music plays.
-- A phone (`auLow()`): at most 24 sounds at once besides the wind, rain and music, 4 of them in full 3D, long recordings kept at 16 kHz.
+- A phone (`auLow()`): at most 24 sounds at once besides the wind, rain and music, 4 of them in full 3D, long and dull recordings kept at 16 kHz.
   A loop that is silent for three seconds (no rain, no gust, no fire) ends and gives its place back.
 - The music tells nothing you could not notice yourself: the first-sight sting only when it stands in front of you within 20 m, nothing between.
 
@@ -63,7 +63,7 @@ one sample to the next. Now:
   empty trunk for the Skinwalker; bones, cucumber and creaking wood for its change, a throat in it that runs backwards into the last break (2.3 s, as
   `SKW.t` ends); somebody's humming cut into the old tunes; a person's hello, backwards, for its call. Names, lengths and loudness are as they were.
 - The groups `pale` (302 KB) and `skin` (369 KB) are fetched with the first night that has one (`auRecMon` in 64b, once a second), before what is still waiting;
-  a phone keeps them at 16 kHz. `more` (307 KB, everybody): `more()`, what else was still generated and hissed.
+  they are kept at 16 and 12 kHz, there is nothing above that in them. `more` (307 KB, everybody): `more()`, what else was still generated and hissed.
 - Until they are there the lab's play: `vox` has `soft` (folds that close rounded, roughness that wanders), all at 16 kHz with a filter behind it, half the memory of
   before and no more time to make.
 - Still only the lab's: a cricket close by, a drop, the abyss, the Gatling gun's motor, the glass notes, mm-hm, uh-uh and murmuring, the bells and the phone's
