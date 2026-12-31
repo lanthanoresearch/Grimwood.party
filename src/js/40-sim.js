@@ -62,7 +62,7 @@ const aimDir=e=>[sin(e.look)*cos(e.pitch),sin(e.pitch),cos(e.look)*cos(e.pitch)]
 function setState(e,s){if(e.state!=s){e.state=s;e.ov=null;e.st=0;e.brb=null;if(s=='down')downReset(e);/* on the ground: the torch goes down beside you (42b-ground) */if(s=='down'||s=='crawl')groundEnter(e)}}
 function fall(e,why){if(e.state!='ok')return;cancelAct(e);e.bal=0;e.fallK=why=='trip'||why=='stagger'?tripK(e):[0,.3,0];setState(e,'down');e.deadDir=1;e.crouch=false;/* (off something high, the thud comes when they land: 42c-tumble) */if(e.ground)emit('snd',{n:'fall',p:e.pos,id:e.id});if(why=='trip'&&random()<.35&&e.lt)dropItem(e,'lt');if(why=='trip'&&random()<.25&&e.tool)dropItem(e,'tool')}
 /* --- damage to monster --- */
-function hurtMon(m,d,src,kind,b=bloodMon(kind)/* what it draws of its blood: 43b */){if(!alive(m))return;leftAnger(m,src);/* down, it is open; several at once, it cannot face them all (balance.md) */d*=(m.state=='down'?.75:1)*monGang(m,src);if(src){const q=min(d,m.life);src.sd=(src.sd||0)+q;src.sh=(src.sh||0)+1}m.life-=d;m.hitT=G.t;m.pain+=d;m.blood=min(1,m.blood+.25+d/110);m.gore=min(1,(m.gore||0)+d/700*b);/* it flinches, it does not stop */m.stagV=min(.8,(.12+d/190)*mtOf(m).stag);m.stag=max(m.stag,m.stagV);m.lastBy=src&&src.id;/* achievements (96b-ach) */achNote(src,'hm',{w:kind,d:round(d),kh:m.state=='kill'&&m.vic!=src?.id?1:0});emit('hitm',{p:add(m.pos,[0,1.9,0]),d,b,id:m.id,from:src?[...src.pos]:null});
+function hurtMon(m,d,src,kind,b=bloodMon(kind)/* what it draws of its blood: 43b */){if(!alive(m))return;leftAnger(m,src);/* down, it is open; several at once, it cannot face them all (balance.md) */d*=(m.state=='down'?.75:1)*monGang(m,src);if(src){const q=min(d,m.life);src.sd=(src.sd||0)+q;src.sh=(src.sh||0)+1}m.life-=d;m.hitT=G.t;m.pain+=d;m.blood=min(1,m.blood+.25+d/110);m.gore=min(1,(m.gore||0)+d/700*b);/* it flinches, it does not stop */m.stagV=min(.8,(.12+d/190)*mtOf(m).stag);m.stag=max(m.stag,m.stagV);m.lastBy=src&&src.id;fightHurt(m,d);/* achievements (96b-ach) */achNote(src,'hm',{w:kind,d:round(d),kh:m.state=='kill'&&m.vic!=src?.id?1:0});emit('hitm',{p:add(m.pos,[0,1.9,0]),d,b,id:m.id,from:src?[...src.pos]:null});
  /* hurt badly enough, it lets go of whoever it holds: a friend can save you */if(m.state=='kill'&&m.anim&&!m.fatal&&d>=15){const v=G.ents.find(x=>x.id==m.vic);releaseVictim(m,v)}if(m.state=='hold'&&d>=25){const v=G.ents.find(x=>x.id==m.vic);monRelease(m,v,'free')}
  if(m.state=='tree'){setState(m,'ok');m.ground=false;m.vel=[0,0,0]}
  if(m.life<=0){m.life=0;setState(m,'dead');m.deadDir=1;m.anim=null;m.ground=true;emit('mdead',{p:m.pos,id:m.id});achNote(src,'mk',{w:kind});return}
@@ -85,14 +85,14 @@ function raySeg(o,d,a,b){let best=9,bt=0;for(let i=0;i<=4;i++){const p=mix3(a,b,
 /* how well the AI plays: the creature's difficulty, and how capable your friends are */
 const hardOf=()=>(G.setup&&G.setup.opt&&G.setup.opt.hard)??1,compOf=()=>(G.setup&&G.setup.opt&&G.setup.opt.comp)??1;
 /* the creature's blows: 46c-monster-combat.js */
-function killStep(m,dt){const v=G.ents.find(x=>x.id==m.vic),t=m.anim.t,f=dirOf(m.yaw),fat=m.kv==2?2.7:2.35;if(!v){setState(m,'ok');m.anim=null;return}
- if(m.kv==2){const L=1.55;v.pos=[m.pos[0]+f[0]*L,0,m.pos[2]+f[2]*L];v.pos[1]=surf(v.pos[0],v.pos[2],m.pos[1]+.3);v.yaw=m.yaw+PI;m.kp=[v.pos[0],v.pos[1]+.22,v.pos[2]]}
+function killStep(m,dt){const v=G.ents.find(x=>x.id==m.vic),t=m.anim.t,f=dirOf(m.yaw),own=mfOf(m,'kill').mv/* 46e */,fat=m.kv==2&&!own?2.7:2.35;if(!v){setState(m,'ok');m.anim=null;return}
+ if(m.kv==2){const L=own?1.1:1.55;v.pos=[m.pos[0]+f[0]*L,0,m.pos[2]+f[2]*L];v.pos[1]=surf(v.pos[0],v.pos[2],m.pos[1]+.3);v.yaw=m.yaw+PI;m.kp=[v.pos[0],v.pos[1]+.22,v.pos[2]]}
  else if(t<3.2||!m.fatal){/* held up in its hands, where its hands are (46c holdPlace) */holdPlace(m,v);v.vel=[0,0,0]}
  if(!m.fatal&&t>=fat&&scarfSave(m,v))return;if(!m.fatal&&t>=fat){m.fatal=true;v.gore=1;m.gore=min(1,(m.gore||0)+.2);const hp=add(v.pos,[0,m.kv==2?.3:1.6,0]);emit('burst',{p:hp,n:1.4});emit('snd',{n:m.kv==1?'tear':'crunch',p:v.pos});
   if(m.kv==0){v.headless=1;emit('gib',{id:v.id,part:'head',p:hp,d:[f[2]*2,2.5,-f[0]*2]})}if(m.kv==1){v.torn=[0,-.02,0]}v.kst=1;v.life=0;v.deadAt=G.t;for(const s of['tool','lt'])if(v[s])dropItem(v,s)}
  
  if(m.kv==2&&m.fatal&&random()<dt*5)emit('burst',{p:add(v.pos,[0,.3,0]),n:.35});
- if(m.fatal&&t>(m.kv==2?3.9:3.05)&&v.state!='dead'){const T=v.torn;v.fallK=[f[0]*1.2,-.5,f[2]*1.2];killH(v,v.taken&&m.kv!=2?'taken':['head','half','neck'][m.kv],-1);if(T){v.torn=T;v.tornG=1}}
+ if(m.fatal&&t>(m.kv==2&&!own?3.9:3.05)&&v.state!='dead'){const T=v.torn;v.fallK=[f[0]*1.2,-.5,f[2]*1.2];killH(v,v.taken&&m.kv!=2?'taken':['head','half','neck'][m.kv],-1);if(T){v.torn=T;v.tornG=1}}
  if(m.anim.t>=m.anim.len){setState(m,'ok');m.anim=null;m.vic=null;m.cd=.6;emit('snd',{n:'roar',p:m.pos,id:m.id})}}
 /* --- people --- */
 function noiseOf(e){const v=hypot(e.vel[0],e.vel[2]);if(e.state=='dead')return 0;if(e.wsw)return(v<.3?6:24)*(e.mon?1:heroStatsOf(e).noise.total/100);const k=e.mon?1:heroStatsOf(e).noise.total/100;if(e.state=='crawl'||e.prone)return(v<.2?1:7)*k;return(v<.3?3:e.crouch?9:v<3?28:62)*k*(v>.3?1+.7*smooth(.05,.5,e.wr||0):1)}

@@ -38,7 +38,7 @@ const cb = await g.E(`(()=>{__reset();const h=hunters()[0];h.ai=null;const out=[
  /* a press, the blow lands (.6 s), they are stood back up in front of it and the next press comes in the combo window */
  up();__run(.2);for(let k=0;k<3;k++){up();const l0=h.life;IN.e.atk=1;let v=0;__run(.62,i=>{const a=G.me.anim;if(a&&a.n=='claw'&&a.v&&a.t<.2)v=a.v});out.push([v,+(l0-h.life).toFixed(1)])}return JSON.stringify(out)})()`).then(JSON.parse);
 console.log(`combo: ${cb.map(c => 'swipe ' + c[0] + ': ' + c[1]).join(', ')}`);
-ok(cb.map(c => c[0]).join() == '1,2,3' && cb[2][1] > 30, 'presses chain into the combo, and its last blow hits harder');
+ok(cb.map(c => c[0]).join() == '1,2,3' && cb[2][1] > (process.env.MK == 'p' ? 1.15 * Math.max(cb[0][1], cb[1][1]) : 30), 'presses chain into the combo, and its last blow hits harder');
 /* someone lying down is under the swing */
 const ly = await g.E(`(()=>{__reset();const h=hunters()[0];__put(h,2,0);setState(h,'down');h.downT=9;__run(.3);const l0=h.life;IN.e.atk=1;__run(1.1);return [G.me.anim?G.me.anim.n:'-',+(l0-h.life).toFixed(1)]})()`);
 console.log(`attack at someone lying in front: ${ly[1]} damage`);
@@ -52,14 +52,15 @@ ok(sm.n == 'smash' && sm.hurt.every(d => d > 15), 'holding attack winds up a sma
 /* 3. the barge: attack at a gallop */
 const bg = await g.E(`(()=>{__reset();const H=hunters().slice(0,2);IN.d.fwd=1;IN.d.run=1;let n='';__run(.9);/* two people in its path, one behind the other */__put(H[0],2.6,.06);__put(H[1],3.6,-.05);const l0=H.map(h=>h.life);IN.e.atk=1;__run(1.2,i=>{if(G.me.anim&&G.me.anim.n=='barge')n='barge'});IN.d={};__run(.5);return JSON.stringify({n,hurt:H.map((h,i)=>+(l0[i]-h.life).toFixed(1)),st:H.map(h=>h.state)})})()`).then(JSON.parse);
 console.log(`barge: ${bg.n || 'none'}; damage ${bg.hurt.join(', ')}; ${bg.st.join(', ')}`);
-ok(bg.n == 'barge' && bg.hurt.every(d => d > 10), 'attack at a gallop barges through everyone in the way');
+if (process.env.MK == 'p') ok(bg.n == 'barge' && bg.hurt.some(d => d > 10), 'attack at a run springs on one of them and takes them down (46e)');
+else ok(bg.n == 'barge' && bg.hurt.every(d => d > 10), 'attack at a gallop barges through everyone in the way');
 
 /* 4. the stomp */
 const st = await g.E(`(()=>{__reset();const h=hunters()[0];__put(h,2.4,.2);setState(h,'down');h.downT=30;__run(1.2);const l0=h.life;IN.e.atk=1;let n='',fd=9;
- __run(1.1,i=>{const a=G.me.anim;if(a&&a.n=='stomp'){n='stomp';if(a.t>.42&&a.t<.7){const W=G.me.rig.w,P=h.rig.w,s=W['ba'+(a.leg?'R':'L')],c=mix3(P.pel,P.che,.45);fd=min(fd,hypot(s[0]-c[0],s[2]-c[2]))}}});return JSON.stringify({n,hurt:+(l0-h.life).toFixed(1),fd:+fd.toFixed(2),st:h.state})})()`).then(JSON.parse);
+ __run(1.1,i=>{const a=G.me.anim;if(a&&a.n=='stomp'){n='stomp';if(a.t>.42&&a.t<.7){const W=G.me.rig.w,P=h.rig.w,c=mix3(P.pel,P.che,.45);/* (the Pale One: its hands, 46e) */for(const s of isPale(G.me)?[W.haL,W.haR]:[W['ba'+(a.leg?'R':'L')]])fd=min(fd,hypot(s[0]-c[0],s[2]-c[2]))}}});return JSON.stringify({n,hurt:+(l0-h.life).toFixed(1),fd:+fd.toFixed(2),st:h.state})})()`).then(JSON.parse);
 console.log(`stomp: ${st.n || 'none'}; damage ${st.hurt}; sole ${st.fd} m from their middle while planted; they are ${st.st}`);
 ok(st.n == 'stomp' && st.hurt > 20, 'attack at someone on the ground is a stomp that hurts them');
-ok(st.fd < .5, 'the sole comes down on the body');
+ok(st.fd < .5, process.env.MK == 'p' ? 'its hands come down on the body' : 'the sole comes down on the body');
 
 /* 5. grab, hold, and what follows */
 const grabCase = async (then) => g.E(`(()=>{__reset();const h=hunters()[0];__put(h,1.9,0);__run(.3);IN.e.grab=1;let held=0,gap=0,hurtM=0,far=0;const l0=G.me.life;
