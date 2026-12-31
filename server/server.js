@@ -223,6 +223,7 @@ const twins = (r, ws) => [...r.socks].filter(c => c !== ws && c.id === ws.id && 
 const banned = (r, ws, m) => !!(r && r.ban && r.ban.some(b => b.i === ws.id || b.a && b.a === ws.acc || b.p && b.p === m.pid || b.boot && b.d && b.d === ws.dv));   // (booted: the device too, signed in to another account)
 /* not on the list of a semi game (any more). If somebody stands there waiting for them, they are not coming */
 function shut(r, ws, m) {
+  DOORS.seen(r, ws, m.pid);
   if ((m.t === 'join' || m.t === 'back') && isBack(r, ws, m)) { if (typeof m.pid === 'string') ws.pid = m.pid.slice(0, 60); goneNote(r, ws, false); }
   no(ws, r.code, 'shut');
 }
@@ -566,7 +567,7 @@ function gameOf(code) {
   return {ph: m.ph || 'lobby', open: !!m.open || DOORS.isSemi(r) /* (only ever shown to those who may come in: no code asked) */, n: m.full ? Math.max(n, cap) : n, cap, name: m.name || '', host: m.host || '', hfc: m.hfc, mode: m.mode, pub: m.pub};
 }
 SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred, unban, mayIn: (code, acc) => DOORS.mayAcc(code, acc), NAME_MAX});
-DOORS = makeDoors({rooms, send, log, txt, idOfFc: fc => SOC.idOfFc(fc), leave, migrate, relay, goneNote, changed: r => SOC.doorsChanged(r), NAME_MAX});
+DOORS = makeDoors({rooms, send, log, txt, idOfFc: fc => SOC.idOfFc(fc), leave, migrate, relay, goneNote, changed: r => SOC.doorsChanged(r), all: () => wss.clients, NAME_MAX});
 CHAT = makeChat({send, log, SOC, txt, ROOT, DATA});
 server.listen(PORT, HOST, () => log(`Grimwood server on http://${HOST}:${PORT}  (game files from ${ROOT})`));
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { log('shutting down'); SOC.flush().finally(() => process.exit(0)); });

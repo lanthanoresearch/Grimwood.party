@@ -46,6 +46,7 @@ says so with `{t:'host', key, pid, lv}`; a page from before says nothing, and th
   never says that it was somebody's choice.
 - Taken off the list, still in the game, and then gone (a lost connection): refused too, and the host is told `gone`, so their
   person does not stand there for good.
+- `way:'ex'`: the device somebody left out was seen on is left out with them, so another account there changes nothing.
 - Whoever made the game can always come in. An invite (`fr inv`) from its host puts that person on the list; an invite from
   anybody else to somebody who may not come in is refused.
 - The lists stay with the game when its host changes. The next host never gets them and cannot change them; it is only told

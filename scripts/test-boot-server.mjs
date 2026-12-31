@@ -86,6 +86,10 @@ try {
   A.send('semi', {code: g.code, way: 'ex', only: [], ex: [C.me.fc]}); await A.sync();
   ok(await sees(D, g.code) && !await sees(C, g.code) && await joins(C, g.code) == 'shut' && await joins(D, g.code) == 'in', 'everyone except: open and shown to all but the one left out, who hears the same line');
   g.in = [A, B, D]; await g.lob();
+  { const C2 = await device('pcy2', 'Cy again', undefined, 'device-of-pcy'); ok(await joins(C2, g.code) == 'shut' && !await sees(C2, g.code), 'everyone except: nor on the same device with another account');
+    A.send('semi', {code: g.code, way: 'ex', only: [], ex: [C.me.fc, N.pid]}); await A.sync(); ok(await joins(C2, g.code) == 'shut', 'and not after the list changed for somebody else either');
+    A.send('semi', {code: g.code, way: 'ex', only: [], ex: []}); await A.sync(); ok(await joins(C2, g.code) == 'in', 'taken off the list of those left out: they come in'); C2.send('bye', {code: g.code}); await C2.sync(); C2.ws.close();
+    A.send('semi', {code: g.code, way: 'ex', only: [], ex: [C.me.fc]}); await A.sync() }
   /* the host leaves: the lists stay */
   B.clear(); D.clear(); A.send('bye', {code: g.code}); await A.sync();
   const mig = await B.wait('mig'); ok(mig && mig.host == B.id && mig.mk == A.pid && !(await D.wait('mig')).mk, 'the host leaves: the next one hears who made the game, and nobody else does');

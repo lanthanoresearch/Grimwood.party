@@ -3,7 +3,7 @@
 //
 // Semi games. The level is chosen when the game is made and stays with it (r.lv). Its host sends the two lists
 // ({t:'semi', way, only, ex}: friend codes, or a device id for someone without an account) and nobody else ever gets
-// them: r.semi {way: 'only' | 'ex', only: Set, ex: Set} of keys ('a' + account id, or the device id). A host that takes
+// them: r.semi {way: 'only' | 'ex', only: Set, ex: Set, dev: device -> key of those left out} of keys ('a' + account id, or the device id). A host that takes
 // over neither sees nor changes them. Whoever may not come in is told 'shut', which says nothing about why.
 //
 // Boots. The host's page runs the night, so it knows who killed whom and says so once for each kill ({t:'slew'}). The
@@ -21,9 +21,10 @@ const same = (w, ws) => !!w && (w.a ? w.a === ws.acc : !!w.i && w.i === ws.id ||
 
 /**
  * @param o.idOfFc  friend code -> account id
+ * @param o.all()  every connection there is
  * @param o.changed(r)  the people a game is shown to are others now: friends' lists follow
  */
-export function makeDoors({rooms, send, log, txt, idOfFc, leave, migrate, relay, goneNote, changed, NAME_MAX = 14}) {
+export function makeDoors({rooms, send, log, txt, idOfFc, leave, migrate, relay, goneNote, changed, all = () => [], NAME_MAX = 14}) {
   const isPub = r => !!r.pub0;   // (as its first 'lob' said: a later host's page cannot make it another kind of game)
   const isSemi = r => r.lv === 'semi';
   /* did they make it? By who they are, or the page or device it was made on (signed in to another account since) */
@@ -38,7 +39,7 @@ export function makeDoors({rooms, send, log, txt, idOfFc, leave, migrate, relay,
     if (r.lv) return;
     r.lv = lv === 'semi' || vis === 'semi' ? 'semi' : lv === 'pub' || !lv && open ? 'pub' : 'code';
     r.maker = isPid(mk) ? whoIs('', mk[0] === 'a' ? mk.slice(1) : '', mk[0] === 'd' ? mk : '') : whoIs(ws.id, ws.acc, ws.pid, ws.dv);
-    if (r.lv === 'semi') { r.semi = {way: 'only', only: new Set(), ex: new Set(), got: 0}; send(ws, {t: 'semi', from: 'server', to: ws.id, code: r.code, ask: 1}); }
+    if (r.lv === 'semi') { r.semi = {way: 'only', only: new Set(), ex: new Set(), dev: new Map(), got: 0}; send(ws, {t: 'semi', from: 'server', to: ws.id, code: r.code, ask: 1}); }
   }
   function mayKey(r, key) {
     if (!isSemi(r)) return true;
@@ -46,7 +47,10 @@ export function makeDoors({rooms, send, log, txt, idOfFc, leave, migrate, relay,
     return r.semi.way === 'only' ? r.semi.only.has(key) : !!key && !r.semi.ex.has(key);
   }
   /* may this connection come in? The same page on a second connection (a phone that changed networks) is no newcomer */
-  const may = (r, ws, pid) => !isSemi(r) || r.host === ws || [...r.socks].some(c => c !== ws && c.id === ws.id && c.acc === ws.acc) || maker(r, '', ws.id, ws.dv) || mayKey(r, keyOf(ws.acc, pid || ws.pid));
+  const may = (r, ws, pid) => !isSemi(r) || r.host === ws || [...r.socks].some(c => c !== ws && c.id === ws.id && c.acc === ws.acc) || maker(r, '', ws.id, ws.dv) || mayKey(r, keyOf(ws.acc, pid || ws.pid)) && !devOut(r, ws, pid);
+  /* 'everyone except': the device somebody left out was seen on is left out with them, so another account there changes nothing */
+  function devOut(r, ws, pid) { return r.semi.way === 'ex' && !!ws.dv && r.semi.dev.has(ws.dv) && !r.semi.only.has(keyOf(ws.acc, pid || ws.pid)); }
+  const devSeen = (r, ws, pid) => { const k = keyOf(ws.acc, pid || ws.pid); if (isSemi(r) && ws.dv && r.semi.dev.size < LIST_MAX && r.semi.ex.has(k)) r.semi.dev.set(ws.dv, k); };
   /* may somebody with this account see it (friends' lists, invites)? */
   const mayAcc = (code, acc) => { const r = rooms.get(code); return !r || mayKey(r, 'a' + acc); };
   const keysOf = L => new Set((Array.isArray(L) ? L : []).slice(0, LIST_MAX).map(x => { if (isDev(x)) return x; const id = typeof x === 'string' && /^[A-Z0-9]{6}$/.test(x) ? idOfFc(x) : ''; return id ? 'a' + id : ''; }).filter(Boolean));
@@ -55,7 +59,9 @@ export function makeDoors({rooms, send, log, txt, idOfFc, leave, migrate, relay,
     if (r.host !== ws || !isSemi(r)) return;
     // somebody who took the game over has never seen the lists: theirs count only when there are none (after a restart)
     if (r.semi.got && r.maker && !maker(r, keyOf(ws.acc, ws.pid), ws.id, ws.dv)) return;
-    r.semi = {way: m.way === 'ex' ? 'ex' : 'only', only: keysOf(m.only), ex: keysOf(m.ex), got: 1};
+    r.semi = {way: m.way === 'ex' ? 'ex' : 'only', only: keysOf(m.only), ex: keysOf(m.ex), dev: r.semi.dev, got: 1};
+    for (const [d, k] of r.semi.dev) if (!r.semi.ex.has(k)) r.semi.dev.delete(d);
+    for (const c of all()) devSeen(r, c);
     if (r.ban) for (const k of keysOf(m.un)) if (mayKey(r, k)) r.ban = r.ban.filter(b => b.boot || (k[0] === 'a' ? b.a !== k.slice(1) : b.p !== k));
     changed(r);
   }
@@ -123,5 +129,5 @@ export function makeDoors({rooms, send, log, txt, idOfFc, leave, migrate, relay,
   }
   const night = r => { r.slain = []; };   // the next one has begun: what was not answered is let go
   const madeBy = r => !isPub(r) && r.maker && isPid(r.maker.key) ? r.maker.key : undefined;   // for the next host's page
-  return {level, first, madeBy, may, mayAcc, lists, asked, slew, answer, again, booted, night, isSemi};
+  return {level, first, seen: devSeen, madeBy, may, mayAcc, lists, asked, slew, answer, again, booted, night, isSemi};
 }
