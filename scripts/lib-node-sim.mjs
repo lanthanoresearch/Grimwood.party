@@ -40,7 +40,7 @@ export function nodeNight({role = 'h', pre = '', seed} = {}) {
   const W = nodeWorld({seed}), E = W.ev;
   E('gl=document;0');   // the renderer's handle: a stub
   E(`LB.host=true;LB.solo=true;LB.players=[{id:Net.id,pid:'me',name:'Me',ap:ME.ap,role:'${role}'}];` +
-    `SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';SET.opt={...SET.opt};${pre};0`);
+    `SET.role='${role}';SET.soloWho='${role}'=='m'?'me':'ai';SET.opt={...SET.opt};${process.env.MK ? `SET.mk='${process.env.MK}';` : ''/* MK=p: with the Pale One (39b-monsters) */}${pre};0`);
   E(`{const r=castNight();startMatch(r.setup)}G.ct=CUTL;T0+=.05;logic(.05);0`);
   return {
     E,

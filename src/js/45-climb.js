@@ -122,11 +122,11 @@ const treeRef = t => ({x: t.x, z: t.z, y: t.y, r: t.r, H: t.H, sp: t.sp, s: t.s,
 /* the creature on a trunk: up and down along the trunk's axis, around it by compass angle */
 const CLIMB_UP = 3.4, CLIMB_ROUND = 1.9;
 function climbStep(m, I, dt) {
-  const T = trunkOf(m.tree), wl = m.tree.wl, fw = (I.fw || 0) * (wl ? wallPull(m, T) : 1), sd = wl ? 0 : I.sd || 0;
+  const T = trunkOf(m.tree), wl = m.tree.wl, fw = (I.fw || 0) * (wl ? wallPull(m, T) : 1), sd = wl ? 0 : I.sd || 0, MU = monMul(m, 'climb');
   m.climb = damp(m.climb || 0, clamp(abs(fw) + abs(sd)), 8, dt);
-  m.tax = clamp((m.tax ?? 1) + fw * CLIMB_UP * dt, .2, T.top);
-  m.cp += (fw * CLIMB_UP + abs(sd) * 2) * dt * .5;
-  m.ta += sd * CLIMB_ROUND * dt;
+  m.tax = clamp((m.tax ?? 1) + fw * CLIMB_UP * MU * dt, .2, T.top);
+  m.cp += (fw * CLIMB_UP * MU + abs(sd) * 2) * dt * .5;
+  m.ta += sd * CLIMB_ROUND * MU * dt;
   const k = trunkAt(T, m.tax), n = climbN(k.ax, m.ta), want = madd(k.c, n, k.r + HUG * MK), lk = m.st < .6 ? 10 : 40;
   /* the leap onto the trunk carries through, it does not snap */
   for (let i = 0; i < 3; i++) m.pos[i] = damp(m.pos[i], want[i], lk, dt);
@@ -205,9 +205,21 @@ Rig.prototype.climbHands = function (dt) {
        a tenth of a second (lo: the least it may be out now) */
     const H = G[S] || (G[S] = {g: q.ang, lo: min(q.out, .05)}), far = max(q.out, 0), cap = 4.5 / (q.r + far) * (1 + 12 * far) * dt;
     H.g = wrapA(H.g + clamp((q.out < .05 ? (q.ang > 0 ? q.ang : .8) - H.g : wrapA(q.ang - H.g)) * (1 - exp(-25 * dt)), -cap, cap)); H.lo = min(.05, H.lo + 3.5 * dt);
-    if (abs(wrapA(H.g - q.ang)) < 1e-3 && q.out >= H.lo) continue;
-    const t = add(wr, sub(CF.grip(q.a, H.g, sg, max(q.out, H.lo)).p, ha));
-    const [e2, w2] = ik(sh, t, dist(sh, el), dist(el, wr), sub(el, mix3(sh, wr, .5))), d = sub(w2, wr);
+    let t = add(wr, sub(CF.grip(q.a, H.g, sg, max(q.out, H.lo)).p, ha)), pole = sub(el, mix3(sh, wr, .5));
+    if (this.pale) {
+      /* arms as long as these never fold right up: a hand that has to pass the shoulder goes by on the outside of it, and the
+         elbow turns after it at the speed an elbow can */
+      const o = sub(t, sh), D = len(o), r0 = .34 * (this.l[0] + this.l[1]), out = [cos(this.yaw0 ?? 0) * sg, 0, -sin(this.yaw0 ?? 0) * sg];
+      if (D < 2 * r0) { const v = madd(o, out, (2 * r0 - D) * .45), L = len(v); t = madd(sh, v, (r0 + D * D / (4 * r0)) / max(L, 1e-3)) }
+      t = add(sh, this.absorb('cw' + S, sub(t, sh), dt, !H.po, .1));
+      { const h = add(ha, sub(t, wr)), k = CF.on(h, sg); if (k.out < H.lo) { const p = sub(CF.grip(k.a, k.ang, sg, H.lo).p, h), A = this.ab['cw' + S]; t = add(t, p); A.p = add(A.p, p); A.off = add(A.off, p) } }   // (never into the wood for it)
+      const u = norm(sub(t, sh)); pole = madd(pole, u, -dot(pole, u));
+      if (H.po) { const p = carryV(H.po, H.u, u), c = clamp(dot(norm(pole), norm(p)), -1, 1), an = acos(c), mx = 7.5 * dt; if (an > mx) { let s = madd(norm(pole), norm(p), -c); if (len(s) < 1e-3) s = cross(u, p); pole = add(mul(norm(p), cos(mx)), mul(norm(s), sin(mx))) } }
+      H.po = norm(pole); H.u = u;
+      const e0 = ik(sh, t, dist(sh, el), dist(el, wr), pole)[0], e1 = add(sh, this.absorb('ce' + S, sub(e0, sh), dt, H.n == null, .1)); H.n = 1;
+      if (dist(e0, e1) > .003) pole = sub(e1, madd(sh, u, dot(sub(e1, sh), u)));
+    } else if (abs(wrapA(H.g - q.ang)) < 1e-3 && q.out >= H.lo) continue;
+    const [e2, w2] = ik(sh, t, dist(sh, el), dist(el, wr), pole), d = sub(w2, wr);
     turn(b, rotTo(norm(sub(el, sh)), norm(sub(e2, sh))), sh, sh); turn(b + 1, rotTo(norm(sub(wr, el)), norm(sub(w2, e2))), el, e2);
     for (let q = -1; q < 15; q++) for (let i = 0, o = (q < 0 ? b + 2 : f + q) * 16 + 12; i < 3; i++) B[o + i] += d[i];   // the hand and its fingers go along
     P['el' + S] = e2; P['wr' + S] = w2; P['ha' + S] = add(ha, d);

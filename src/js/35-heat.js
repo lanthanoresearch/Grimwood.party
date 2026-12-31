@@ -72,14 +72,14 @@ vec3 monSight(vec3 c,vec2 u){
 }
 /* the heat-pass fragment shader: same vertex shader and varyings as the character shader (13-charshader) */
 const heatFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform int uKind;uniform vec4 uCut,uPart,uHeat;uniform float uTorn;uniform float uOnly,uHide;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
+uniform int uKind;uniform vec4 uCut,uPart,uHeat;uniform float uTorn;uniform float uOnly,uHide;uniform vec3 uCam;uniform sampler2D uDp;uniform float uThru;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){
  /* behind something solid: not seen (the scene's depth, with room for the body itself) */
  float zf=lin(gl_FragCoord.z);/* the room is only for the body's own front surface (this pass is half resolution against the full scene depth), so
     a person pressed to the far side of a wall or a trunk never shows through it; grass and leaves in front cut the
     body up where they are solid, which is the slight blocking foliage should give */
- if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+(uKind==2?.16:.07)+zf*.004)discard;/* the creature's fur stands off its skin */
+ float zs=lin(texture(uDp,gl_FragCoord.xy/uRs).r);if(zs>uThru&&zf>zs+(uKind==2?.16:.07)+zf*.004)discard;/* the creature's fur stands off its skin */
  if(uKind!=2){if(uOnly>-.5){if(vL[int(uOnly)]<.5)discard;}else for(int i=0;i<4;i++)if(uCut[i]>.5&&vL[i]>.5)discard;
   if(uPart.x>1.5){if(vHd<.5)discard;}else if(uPart.x<-1.5){if(vHd>.5)discard;}else if(uTorn!=0.&&vL.x+vL.y>.5){if(uTorn<0.)discard;}else if(uPart.x!=0.&&uPart.x*(vR.y-uPart.y)<0.)discard;}
  float limb=clamp(vL.x+vL.y+vL.z+vL.w,0.,1.),leg=clamp(vL.z+vL.w,0.,1.),head=clamp(vHd,0.,1.);
@@ -95,7 +95,7 @@ void main(){
   h*=1.-.18*leg*(1.-head);/* blood keeps the core warm; legs and feet run cooler */
   h*=mix(.96,1.03,head);}
  vec3 N=normalize(vN),V=normalize(uCam-vP);h*=.78+.22*abs(dot(N,V));/* grazing surfaces read a little cooler */
- o=vec4(h*zone*uHeat.w,0.,0.,1.);}`;
+ o=vec4(h*zone*uHeat.w,0.,0.,1.);if(uHeat.w<0.)o=vec4(-uHeat.w,-uHeat.w*abs(dot(N,V)),0.,1.);/* (the Pale One's sight: how strong, how much it faces the eye: 87c-echo) */}`;
 
 /* how hot a body is: [head, torso, limbs, overall] */
 const HEATB = new WeakMap();
@@ -201,50 +201,60 @@ function heatSprites(S, push) {
     glow(hd, .26 * px, 1.28 * k * hv[0]);
   }
 }
+/* things in somebody's hands or standing there, into the picture of bodies (heat here, sound in 87c-echo): L, a list of props; kOf(prop): how strong, 0 leaves it out.
+   Its instances have a buffer of their own: the frame's stream is still in use */
+function maskProps(L, kOf, U) {
+  const keep = instB; if (!HDEC.P) { HDEC.P = prog(hdecVS(), hdecFS()); HDEC.b = gl.createBuffer() }
+  gl.useProgram(HDEC.P.p); setU(HDEC.P, U); instB = HDEC.b;
+  for (const p of L) {
+    const k = kOf(p), s = p.s || [1, 1, 1]; if (!k || !MS[p.m]) continue;
+    HDEC.a.set([p.p[0], p.p[1], p.p[2], 1, ...p.q, s[0], s[1], s[2], 0]); gl.bindBuffer(gl.ARRAY_BUFFER, HDEC.b); gl.bufferData(gl.ARRAY_BUFFER, HDEC.a, gl.DYNAMIC_DRAW);
+    setU(HDEC.P, {uH: k}); drawI(MS[p.m], 0, 1);
+  }
+  instB = keep;
+}
 /* a heat decoy that is up, as a warm body: its own parts, each as hot as that part of a clothed person (the head like a
    bare face, the arms and legs cooler), so in heat sight the two are the same thing until you are close enough to see it
-   never moves. Its instances have a buffer of their own: the frame's stream is still in use */
+   never moves. */
 const HDEC = {b: null, P: null, a: new Float32Array(12)}, HDEC_H = {dcBody: .86, dcCap: .6};
 const hdecVS = () => `layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;layout(location=6)in vec4 iS;uniform mat4 uVP;out vec3 vP,vN;
 vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void main(){vec3 P=iP.xyz+qr(iQ,(aP+aN*.018)*iS.xyz);vP=P;vN=qr(iQ,aN);gl_Position=uVP*vec4(P,1.);}`;/* (a little fuller than the foil: clothes and flesh, not a dummy) */
-const hdecFS = () => `in vec3 vP,vN;out vec4 o;uniform float uH;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
+const hdecFS = () => `in vec3 vP,vN;out vec4 o;uniform float uH;uniform vec3 uCam;uniform sampler2D uDp;uniform float uThru;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
-void main(){float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.09+zf*.004)discard;o=vec4(uH*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP)))),0.,0.,1.);}`;
-function heatDecoys(VP, U, cam) {
-  const keep = instB;
+void main(){float zf=lin(gl_FragCoord.z);float zs=lin(texture(uDp,gl_FragCoord.xy/uRs).r);if(zs>uThru&&zf>zs+.09+zf*.004)discard;o=vec4(uH*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP)))),0.,0.,1.);}`;
+function heatDecoys(U, cam) {
   for (const it of G.items) {
     if (it.k != 'decoy' || !it.up || it.fly) continue; const h = decoyHeat(it) * wxHeat(); if (h < .02 || dist(it.p, cam) > 160) continue;
-    if (!HDEC.P) { HDEC.P = prog(hdecVS(), hdecFS()); HDEC.b = gl.createBuffer() }
-    const L = []; decoyProps({...it}, L); gl.useProgram(HDEC.P.p); setU(HDEC.P, U); instB = HDEC.b;
-    for (const p of L) {
-      const k = HDEC_H[p.m]; if (!k || !MS[p.m]) continue;
-      HDEC.a.set([p.p[0], p.p[1], p.p[2], 1, ...p.q, p.s[0], p.s[1], p.s[2], 0]); gl.bindBuffer(gl.ARRAY_BUFFER, HDEC.b); gl.bufferData(gl.ARRAY_BUFFER, HDEC.a, gl.DYNAMIC_DRAW);
-      setU(HDEC.P, {uH: k * h * heatCover(it)}); drawI(MS[p.m], 0, 1);
-    }
+    const L = [], c = heatCover(it); decoyProps({...it}, L); maskProps(L, p => (HDEC_H[p.m] || 0) * h * c, U);
   }
-  instB = keep;
 }
+/* the programs of the picture of bodies (the creatures in it too: made with the rest, not at the first look), and what every pass into one sets */
+function heatPrograms() { if (!PR.chH) { PR.chH = prog(charVS(CHNB), heatFS()); beastOf(PR.chH); furOf(PR.chH) } }
+function maskOpen(f, w, h) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX);
+}
+function maskShut() { gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true) }
 /* the heat pass itself: sprites, then bodies, into RTs.mk */
 function heatPass(S, R, VP, hsO, hsN) {
-  if (!PR.chH) { PR.chH = prog(charVS(CHNB), heatFS()); (thinMon() ? furOf : beastOf)(PR.chH) }   // (the creature in it too: made with the rest, not at the first look through heat goggles)
+  heatPrograms();
   if (!(S.post.sense > 0) && !(S.post.th > 0)) return;
   const W = R.w >> 1, H = R.h >> 1, cam = S.cam;
-  gl.bindFramebuffer(gl.FRAMEBUFFER, R.mkf); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND);
+  maskOpen(R.mkf, W, H);
   if (hsN) { gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(PR.pa.p);
     setU(PR.pa, {uVP: VP, uCam: cam, uRt: S.right, uUp: S.up, uD: T(R.d, 4), uNo: T(TNoise, 2), uRes: [W, H], uNF: [CAMN, CAMF], uTime: S.time}); drawI(MS.bill, hsO, hsN) }
   gl.blendEquation(gl.MAX);
-  const P = PR.chH; gl.useProgram(P.p); const HU = {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}; setU(P, HU);
+  const P = PR.chH; gl.useProgram(P.p); const HU = {uThru: 0, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}; setU(P, HU);
   for (const e of S.ents) {
     /* never your own body: in third person it would be the biggest warm thing on screen and hide the people
        you are looking for (it still shows, dim, as a cold shape like the trees) */
     if (e === CAMV.hide || e === G.me || !e.rig || !e.rig.B || dist(e.pos, cam) > 160) continue;
     HU.uHeat = heatVec(e); HU.uHeat[3] *= heatCover(e); FURP.heat = HU; setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
-  fenced('decoy heat', () => heatDecoys(VP, {uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, cam));
-  fenced('wild heat', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110) });
-  gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.depthMask(true);
+  fenced('decoy heat', () => heatDecoys({uThru: 0, uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, cam));
+  fenced('wild heat', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, {uThru: 0, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110) });
+  maskShut();
 }
 
 /* ---- the creature's sight on the CPU: night-vision gain, glare, and the infrared beams ---- */
@@ -254,7 +264,7 @@ const MSI = {glare: 0, gain: 0, vis: new Map(), t: 0};
 function irBeams(LC, parts, cam) {
   MSI.ir = 0;
   const me = G.me; if (!me || (G.phase != 'play' && G.phase != 'over')) return;
-  const k = !alive(me) ? 0 : me.mon ? (me.eye || 0) : gogOn(me) == 'nvg' ? 1 : 0;
+  const k = !alive(me) ? 0 : me.mon ? (isPale(me) ? 0 : me.eye || 0) : gogOn(me) == 'nvg' ? 1 : 0;
   if (k < .02) return;
   for (const e of hunters()) {
     const W = e.rig && e.rig.w; if (gogOn(e) != 'nvg' || !alive(e) || e.headless || !W || !W.hea) continue;
