@@ -373,7 +373,7 @@ function lobbySumUI(c, o, max, who, al) {
     ['Mode', [M.n, ownTxt(c)].filter(Boolean).join(' \u00b7 ')],
     ['Map', mapLine],
     ['Players', 'Up to ' + max + (c.fill || al ? ' \u00b7 bots fill empty places' : ' \u00b7 no bots')],
-    ['Monsters', n ? [up(monTxt(n)), (al ? WHO_ALONE : WHO_SAY)[who] || '', wake ? 'wakes ' + wakeTxt(wake) : 'awake at once', (c.mode || 'classic') == 'night' ? (c.monBack ? 'comes back a minute later if killed' : 'killing it ends the night') : ''].filter(Boolean).join(' \u00b7 ') : 'No monster'],
+    ['Monsters', n ? [up(monTxt(n)), whoSay(who, al, n), wake ? 'wakes ' + wakeTxt(wake) : 'awake at once', (c.mode || 'classic') == 'night' ? (c.monBack ? 'comes back a minute later if killed' : 'killing it ends the night') : ''].filter(Boolean).join(' \u00b7 ') : 'No monster'],
     ['When people can join', lateOn(c) ? 'Before and during the night' : 'Before the night'],
   ]);
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;

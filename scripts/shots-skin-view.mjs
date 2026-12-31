@@ -14,6 +14,7 @@ await E(`(()=>{const m=monsters()[0],h=hunters()[0],b=__flat(m.pos[0],m.pos[2]);
 for (let i = 0; i < 120 && !await E(`+!!MS.skin`); i++) { await g.tick(1); await new Promise(r => setTimeout(r, 250)) }   // its body is made in slices
 await g.tick(4);
 if (only == 'out') {
+  await E(`S.fp=1;0`);   // (its own eyes: a young tree may stand between the camera and its back)
   /* (they stand on the open ground, it comes along the clear line in front of them) */
   const put = d => E(`(()=>{const m=monsters()[0],h=G.me,b=__b;h.pos=[...b];h.vel=[0,0,0];h.yaw=h.look=0;m.pos=[b[0]+.5,terrainH(b[0]+.5,b[2]+${d}),b[2]+${d}];m.vel=[0,0,0];IN.yaw=0;m.yaw=m.look=PI})();0`);
   for (const [f, n] of [[1, 'person'], [0, 'beast']]) { await E(`(()=>{const m=monsters()[0];if(${f}){m.dis=skinLook();m.form=1;m.fm=1}else{m.form=0;m.fm=0}})();0`); for (const d of [35, 15, 6]) { await put(d); await look(`${n}-${d}`, 6) } }
