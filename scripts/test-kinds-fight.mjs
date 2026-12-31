@@ -7,6 +7,7 @@ import {bootNode} from './lib-node-game.mjs';
 const V = process.argv.includes('v=1'); let bad = 0; const ok = (c, s) => { console.log((c ? 'ok   ' : 'FAIL ') + s); if (!c) bad++ };
 const R = {};
 const ONLY = (process.argv.find(a => a.startsWith('only=')) || '').slice(5), KIND = (process.argv.find(a => a.startsWith('kind=')) || '').slice(5);   // (one kind, one attack: for looking closer)
+const HITS = +(process.argv.find(a => a.startsWith('hits=')) || '').slice(5) || 0, N = HITS || 8;   // hits=16: only how hard it hits, over so many tries (four are too few: the Beast's vary from 80 to 560)
 for (const kind of KIND ? [KIND] : ['b', 'p']) {
   const g = await bootNode({role: 'm', seed: 5, pre: `SET.mon=1;SET.mk='${kind}';SET.wake=0`}), E = s => g.ev(s);
   E(`window.__NOPOST=1;(()=>{const m=G.me;for(const e of G.ents)if(e!==m)e.ai=null;const spot=(X,Z,w)=>{let best=null,bs=1e9;for(let i=0;i<500;i++){const x=X+(random()-.5)*w,z=Z+(random()-.5)*w;let s=0;for(const[a,b]of[[6,0],[-6,0],[0,6],[0,-6],[0,12]])s+=abs(terrainH(x+a,z+b)-terrainH(x,z));treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<11)s+=3});if(waterAt(x,z)!=null||waterAt(x+6,z)!=null||structAt(x,z))s+=99;if(propHit([x,terrainH(x,z)+1,z],7))s+=20;if(s<bs){bs=s;best=[x,z]}}return best};window.__O=spot(m.pos[0],m.pos[2],300);
@@ -30,7 +31,7 @@ for (const kind of KIND ? [KIND] : ['b', 'p']) {
     missed: [40, 70, {0: 'IN.e.atk=1', 20: 'IN.e.atk=1'}], cancel: [2.6, 50, {0: 'IN.e.atk=1;IN.d.atkh=1', 25: 'IN.e.canc=1;IN.d.atkh=0'}]
   };
   for (const k in SC) {
-    if (ONLY && ONLY != k) continue; const [r, n, I, how] = SC[k];
+    if (HITS || ONLY && ONLY != k) continue; const [r, n, I, how] = SC[k];
     const o = JSON.parse(E(`(()=>{const h=__reset(${r}),m=G.me;${how == 'lie' ? `setState(h,'down');h.downT=30;h.stun=30;__run(80);` : how == 'fork' ? `m.tool={id:G.nid++,k:'fork'};` : how == 'axe' ? `m.tool={id:G.nid++,k:'axe'};` : ''}__run(14);${how == 'run' ? `IN.d.fwd=1;IN.d.run=1;for(let i=0;i<150&&dist2(h.pos,m.pos)>3.1;i++)__run(1);IN.e.atk=1;` : ''}
       __hits=[];window.__lw=null;const W={low:9,jump:0,in:9,nan:0,far:0,n:0,D:0,keys:{}};let q=0;
       for(let i=0;i<${n};i++){${Object.entries(I).map(([t, c]) => `if(i==${t}){${c}}`).join('')}__run(1);${how == 'run' ? 'IN.d={};' : ''}
@@ -39,14 +40,15 @@ for (const kind of KIND ? [KIND] : ['b', 'p']) {
       return JSON.stringify(W)})()`));
     (R[kind] = R[kind] || {})[k] = o; if (V) console.log(kind, k.padEnd(7), JSON.stringify(o, (a, b) => typeof b == 'number' ? +b.toFixed(3) : b));
   }
-  if (ONLY) continue;
-  if (kind == 'p') { const w = E(`['smash','ram','slam'].map(h=>[0,1,2].map(k=>mfHow({mon:1,mtype:k},h)).join()).join(' ')`); ok(w == 'smash,pounce,smash ram,pounce,ram slam,neck,slam', 'how they died is told as it was: ' + w + ' (the Beast, the Pale One, the Skinwalker, which fights as the Beast does)') }
-  /* what it takes in ten seconds of nothing but the attack button, from somebody who is stood up again each time (and never dies) */
-  for (const [k, js] of [['standing', `if(h.state!='ok'&&h.state!='held'&&h.st>.7){h.state='ok';h.rig.rag=null;h.pos=add(m.pos,mul(dirOf(m.yaw),2.2));h.pos[1]=terrainH(h.pos[0],h.pos[2])}`], ['lying', `if(h.state=='ok'||h.state=='crawl')setState(h,'down');h.stun=9;h.downT=30;`]])
-    R[kind][k] = +E(`(()=>{let D=0;for(let s=0;s<4;s++){__O=__Os[s];const h=__reset(2.2),m=G.me;${k == 'lying' ? `setState(h,'down');h.stun=9;__run(70);` : ''}__hits=[];__run(600,i=>{${js}h.life=100;h.limb=[1,1,1,1];h.wound=[0,0,0,0];h.brk=[0,0,0,0];if(i%5==0)IN.e.atk=1});const q=__hits.reduce((a,x)=>a+x.d,0);D+=q;(window.__each=window.__each||[]).push(Math.round(q))}return D/40})()`);
-  if (V) console.log(kind, 'at each place, standing then lying:', E('__each.join()'));
+  if (ONLY) continue; R[kind] = R[kind] || {};
+  if (kind == 'p' && !HITS) { const w = E(`['smash','ram','slam'].map(h=>[0,1,2].map(k=>mfHow({mon:1,mtype:k},h)).join()).join(' ')`); ok(w == 'smash,pounce,smash ram,pounce,ram slam,neck,slam', 'how they died is told as it was: ' + w + ' (the Beast, the Pale One, the Skinwalker, which fights as the Beast does)') }
+  /* what it takes in ten seconds of nothing but the attack button, from somebody who is stood up again each time (and never dies). A body lying
+     there rolls away under the blows: it steps after it, or the number says more about the ground than about the blows */
+  for (const [k, js] of [['standing', `if(h.state!='ok'&&h.state!='held'&&h.st>.7){h.state='ok';h.rig.rag=null;h.pos=add(m.pos,mul(dirOf(m.yaw),2.2));h.pos[1]=terrainH(h.pos[0],h.pos[2])}`], ['lying', `if(h.state=='ok'||h.state=='crawl')setState(h,'down');h.stun=9;h.downT=30;if(!m.anim&&dist2(h.pos,m.pos)>2.4){const q=add(h.pos,mul(dirOf(m.yaw),-2.2));m.pos=[q[0],terrainH(q[0],q[2]),q[2]]}`]])
+    R[kind][k] = +E(`(()=>{let D=0;for(let s=0;s<${N};s++){__O=__Os[s%4];const h=__reset(2.2),m=G.me;${k == 'lying' ? `setState(h,'down');h.stun=9;__run(70);` : ''}__hits=[];__run(600,i=>{${js}h.life=100;h.limb=[1,1,1,1];h.wound=[0,0,0,0];h.brk=[0,0,0,0];if(i%5==0)IN.e.atk=1});const q=__hits.reduce((a,x)=>a+x.d,0);D+=q;(window.__each=window.__each||[]).push(Math.round(q))}return D/${N * 10}})()`);
+  if (V || HITS) console.log(kind, R[kind].standing, R[kind].lying, 'each time, standing then lying:', E('__each.join()'));
 }
-if (ONLY || KIND) process.exit(0);
+if (ONLY || KIND || HITS) process.exit(0);
 const P = R.p, B = R.b;
 for (const k in P) if (typeof P[k] == 'object') {
   const o = P[k]; ok(!o.nan && o.low > -.12 && o.in > .10 && o.jump < 1.3, `${k} (${Object.keys(o.keys).join(', ')}): lowest ${o.low.toFixed(2)} m (${o.lowK}), nearest its own trunk ${o.in.toFixed(2)} (${o.inK || '-'}), most in a frame ${o.jump.toFixed(2)} (${o.jumpK})${o.far ? `, nails to the wound ${o.far.toFixed(2)} (${o.farK})` : ''}`);
