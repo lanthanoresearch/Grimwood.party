@@ -1054,3 +1054,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **379.** (Dec 31, about 12:29 PM Central)
 
 > Make sure on by default there's a toggle so that players joining your game or whatever can't necessarily tell which kind of monsters are playing. You can turn it off so everybody can see the monster and stuff. It might say this person as this monster, but it should be hidden by default.
+
+**380.** (Dec 31, about 3:03 PM Central)
+
+> on the main site, whenever I get a message, the phone icon, the icons, so just make sure that doesn't glitch out and happen.

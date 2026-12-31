@@ -13,6 +13,7 @@ const NEWS = [
     'The Pale One and the Skinwalker have new, real sounds: voices, breath, clicks, steps and the change. Rain on a roof and flares sound real too.',
     'New pictures on the buttons. Each one shows what it does.',
     'Birds and bats no longer freeze in the opening scene. Crows fly home across the sunset.',
+    'A new message on the main menu no longer puts its icon on top of the others.',
   ]},
   {id: '2026-12-31s', date: '2026-12-31', title: 'Walkie-talkies, and public or private', items: [
     'The walkie-talkie: it clips to your chest, and you just talk. Anyone else who has one hears you from far across the map, with a crackle. Close by you sound normal.',

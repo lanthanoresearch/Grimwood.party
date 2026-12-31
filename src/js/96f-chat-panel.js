@@ -342,7 +342,7 @@ function chatButtons() {
   D.hidden = panel || busy || !$('load').hidden || chatMon() || !(menus && game || onMenu);
   if (!D.hidden) {
     /* where the dock goes on this screen */
-    const slot = scr == 'lobby' ? [$('lobby').querySelector('.lhead'), null] : scr == 'pause' ? [$('pause').querySelector('.pmain'), null] : scr == 'end' ? [$('end').querySelector('.rp .row'), null] : [document.body, null];
+    const slot = scr == 'lobby' ? [$('lobby').querySelector('.lhead'), null] : scr == 'pause' ? [$('pause').querySelector('.pmain'), null] : scr == 'end' ? [$('end').querySelector('.rp .row'), null] : /* on the main menu it is one of the small tools in the corner, before the others, so that none of them moves (owner message 380) */[$('bShare').parentNode, $('bShare')];
     if (slot[0] && (D.parentNode != slot[0] || slot[1] && D.nextSibling != slot[1] && D != slot[1])) slot[0].insertBefore(D, slot[1]);
     D.dataset.at = scr || 'menu';
   }

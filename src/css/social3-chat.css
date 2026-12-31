@@ -24,11 +24,14 @@ body.tc #chF{bottom:auto;top:calc(56% + var(--st));width:min(380px,40vw)}
 .chdock[data-at=lobby]{margin-right:auto;align-self:center}
 .chdock[data-at=pause]{margin-top:var(--s3)}
 .chdock[data-at=end]{margin-left:auto}
-.chdock[data-at=menu]{position:fixed;top:calc(12px + var(--st));right:calc(14px + var(--sr) + 56px);z-index:7}
 .chdock .sm{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;padding:0 14px}
 @media (max-width:700px){.chdock{gap:6px}.chdock .sm{width:42px;height:42px;padding:0;justify-content:center}.chdock .sm span{display:none}.chdock[data-at=lobby]{margin-left:-4px}}
 @media (max-height:500px) and (max-width:720px) and (min-aspect-ratio:4/5){#end .row{gap:6px 8px}#end .row .big{padding:0 16px;font-size:18px}#end .row .sm{padding:0 12px}}
 .chdock svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chdock[data-at=menu] .sm.chopen{width:var(--hit);height:var(--hit);min-height:0;padding:0;justify-content:center;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border-radius:var(--r)}.chdock[data-at=menu] .sm span{display:none}.chdock[data-at=menu] svg{width:23px;height:23px;stroke-width:1.7}
+.chdock[data-at=menu] .badge{position:absolute;top:-7px;right:-7px;margin:0}
+/* a narrow phone: the name of the game needs the room beside the tools, so it hangs under the gear */
+@media (max-width:400px) and (max-aspect-ratio:4/5){.chdock[data-at=menu]{position:absolute;top:calc(100% + 8px);right:calc(-8px - var(--hit))}}
 .vm{touch-action:none;user-select:none;-webkit-user-select:none}
 .vm.on{border-color:var(--em);background:rgba(232,105,43,.22);box-shadow:0 0 18px rgba(232,105,43,.35)}
 .vm.muted{color:var(--dim);border-style:dashed}
