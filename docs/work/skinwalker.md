@@ -53,7 +53,7 @@ and keep away from strangers for the rest of the night. Before any doubt they ma
 somebody lost (runs only unseen), first all the way to where it last heard or saw them, keeps 24 to 32 m behind a group for up to 18 s, drops the
 shape 5 to 9 m from whoever is alone, or when it can see that it is found out: a gun on it, somebody running from it, a blow. Farther off it gets
 behind something first. After 20 s without hearing or seeing them, after 45 s if it came no nearer for 15 of them, or after 100 s in all, it goes back to hunting as itself, unseen. After it has been driven off it does it again.
-Over nights of 5 minutes with 7 people it killed 1 to 5, as a person about 30 to 45 % of the time; people know it from about 13 m.
+Over six nights of 5 minutes with 7 people it killed 1 to 4 a night, 3 on average (the Beast 2 to 7 over three of them), as a person 20 to 32 % of the time; people know it from about 14 m.
 
 **It dies** in whatever shape it has: a person falls as a person, and the dead body turns back into itself in the 2.5 s after. Its long arms slide
 out from under it (`flop`, 41), so that it lies flat within about 3 s and does not stay on its hands and knees.
