@@ -1109,3 +1109,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **392.** (Dec 31, about 5:42 PM Central)
 
 > Amd aiming too. So it was probably nothing? I did hit get newest update and it said I had it
+
+**393.** (Dec 31, about 5:47 PM Central; "the new 2": the Pale One and the Skinwalker)
+
+> And fix the Beast's head. Its mouth looks dislocated. The new 2 look great
