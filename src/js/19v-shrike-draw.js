@@ -91,9 +91,10 @@ function drawShrike(P, K, e, main, d) {
     const M = main ? {uBlood: (e.gore || 0) * goreK('skin'), uSee: seeU(e), uRw: wxBody(e), uFine: Q === QUAL.low ? 0 : 1, uTint: [1, .84, 1.16][(e.skin || 0) % 3]} : null, me = main && e === CAMV.hide;
     gl.useProgram(F.p); gl.vertexAttrib4f(5, 0, 0, 0, 0); gl.vertexAttrib4f(9, 0, 0, 0, 0);
     setU(F, {uHairT: T(HAIRT, 11), uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uCard: 0, uFm: 0, uTwist: 0}); if (M) setU(F, M);
-    /* through its own eyes: the neck goes with the head, drawn in to where it leaves the chest (its bones have no size) */
-    const own = me || e.noHead, NB = CHNB >= BN ? [SHRB.n2, SHRB.n3] : [3], keep = own && NB.map(b => r.B.slice(b * 16, b * 16 + 16));
-    if (own) { const o = r.B.subarray(3 * 16, 3 * 16 + 16), J = CHNB >= BN ? SHR_N2 : SHRJ.nec, q = [0, 1, 2].map(i => o[i] * J[0] + o[4 + i] * J[1] + o[8 + i] * J[2] + o[12 + i]); for (const b of NB) { r.B.fill(0, b * 16, b * 16 + 12); r.B.set(q, b * 16 + 12); r.B[b * 16 + 15] = 1 } setU(F, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16)}); NB.forEach((b, i) => r.B.set(keep[i], b * 16)) }
+    /* through its own eyes: the neck goes with the head, drawn in to where it leaves the chest (its bones have no size). In the air the trunk
+       goes too: it hangs under those eyes, and what it falls on would be behind its own back. Its wings and its feet are there */
+    const own = me || e.noHead, fly = own && e.wing && e.wing.k > .15, NB = [...(CHNB >= BN ? [SHRB.n2, SHRB.n3] : [3]), ...(fly ? [0, 1, 2, 3] : [])].filter((b, i, A) => A.indexOf(b) == i), keep = own && NB.map(b => r.B.slice(b * 16, b * 16 + 16));
+    if (own) { const o = r.B.subarray(3 * 16, 3 * 16 + 16), J = CHNB >= BN ? SHR_N2 : SHRJ.nec, q = [0, 1, 2].map(i => o[i] * J[0] + o[4 + i] * J[1] + o[8 + i] * J[2] + o[12 + i]); if (fly && r.w.che) q.splice(0, 3, ...madd(r.w.che, dirOf(e.yaw), -.3)); for (const b of NB) { r.B.fill(0, b * 16, b * 16 + 12); r.B.set(q, b * 16 + 12); r.B[b * 16 + 15] = 1 } setU(F, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16)}); NB.forEach((b, i) => r.B.set(keep[i], b * 16)) }
     const part = m => { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, m.t || gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3 }, head = !e.noHead && !me, fine = main && d < 14 && SHN.bodyF;
     part(fine ? SHN.bodyF : SHN.body); if (head) part(fine ? SHN.headF : SHN.head);
     if (d < (main ? 60 : 14)) { part(fine && SHN.claws || SHN.clawsC); if (head) { part(fine && SHN.mouth || SHN.mouthC); if (SHN.teeth && main && d < 25) part(SHN.teeth) } } else if (head && main) part(SHN.mouthC);

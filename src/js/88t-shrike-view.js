@@ -11,7 +11,7 @@ const flying = e => !!e && isShrike(e) && e.state != 'dead' && !!wingOf(e).air, 
   /* through its own eyes, looking down or falling: they are at the front of its head, or it would look at its own back */
   const W = e.rig && e.rig.w; if (own && fpNow(e) && W && W.hea && W.Rh && alive(e)) {
     const k = CAMV.wgE = damp(CAMV.wgE || 0, max(wingOf(e).dive ? 1 : 0, smooth(.15, .75, -r[1][1])), 7, dt) * a, h = sub(add(W.hea, m3v(W.Rh, [0, .10, .34])), e.pos), o = CAMV.wgH = CAMV.wgH && len(sub(h, CAMV.wgH)) < 2.5 ? CAMV.wgH.map((q, i) => damp(q, h[i], 14, dt)) : h;
-    if (k > .001) { const t = add(e.pos, madd(o, r[1], .22)); r[0] = mix3(r[0], t, k * sweep(r[0], t, .15)) }
+    if (k > .001) { const t = add(e.pos, madd(madd(o, r[1], .22), dirOf(e.yaw), .3)); r[0] = mix3(r[0], t, k * sweep(r[0], t, .15)) }
   }
   /* from behind: a little farther off and higher, so that the ground under it can be seen */
   if (!(own && fpNow(e)) && e.state != 'down') { const t = madd(r[0], r[1], -1.5 * a); t[1] += .7 * a; r[0] = mix3(r[0], t, sweep(r[0], t, .2)); const g = terrainH(r[0][0], r[0][2]) + .25; if (r[0][1] < g) r[0][1] = g }
