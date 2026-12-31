@@ -31,7 +31,7 @@ export const navInit = ({store, warned, ps}) => {
 };
 
 export async function navBoot({w = 1280, h = 720, touch = false, warned = true, store = {}, url = 'file://' + resolve('index.html'), browser = null, ps = false} = {}) {
-  const b = browser || await chromium.launch({args: ['--disable-gpu', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']});
+  const b = browser || await chromium.launch({args: ['--disable-gpu', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required', ...url.startsWith('file:') ? [] : ['--disable-features=LocalNetworkAccessChecks'] /* (a page handed over by the test may talk to the server on this machine) */]});
   const cx = await b.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce', serviceWorkers: 'block'});
   const p = await cx.newPage(), errs = [];
   p.setDefaultTimeout(400000);
@@ -40,6 +40,8 @@ export async function navBoot({w = 1280, h = 720, touch = false, warned = true, 
   await p.addInitScript(navInit, {store, warned, ps});
   /* the pictures are not made: nothing here looks at them */
   if (url.startsWith('file:')) await p.route('**/index.html*', r => r.fulfill({contentType: 'text/html', body: readFileSync(resolve('index.html'), 'utf8').replace('await buildAssets(tick)', 'await 0')}));
+  /* (from a server: the same, on the address it answers under) */
+  else await p.route(u => u.href == url, async r => { const q = await r.fetch(); await r.fulfill({contentType: 'text/html', body: (await q.text()).replace('await buildAssets(tick)', 'await 0')}) });
   await p.goto(url);
   await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);

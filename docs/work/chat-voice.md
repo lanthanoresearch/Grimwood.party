@@ -280,3 +280,24 @@ Round 4 (a second look at the merged branch):
   ended the tap: allow it, and nothing was on. A tap now waits for the answer (another window still ends it, within a
   second of the microphone coming), and a refused or lost microphone ends it, so the next tap tries again.
 - Run again after it: all voice and chat tests. An echo nobody expected is noticed after 5 s of talk (two runs of two).
+
+## Writing and reading on every device (owner message 359)
+What holds for the panel (96f), the phone in your hand (96h), game chat (96b) and private messages (96c). Voice: see above.
+- **No line is lost without a word.** A line has a number (`n`). It is sent again until the server answers (`chatPump`, `dmPump`),
+  also after the connection was gone; the server passes the same number on once and answers it again (`passed` in
+  `server/chat.js`), and the others' pages know it too. After about half a minute with a connection and no answer it says "Not sent"
+  with "Try again" (on the phone: tap it, or Send with nothing written, which then says "Again"). It goes once more by itself when a lost
+  connection comes back.
+- **A dropped connection does not close the chat** (`chatRoom`; voice keeps to `chatGame`). What others wrote meanwhile is kept nowhere (the
+  server forgets each line), so a line says that you were cut off.
+- **The box you write in is never taken off the page while you write** (`chpDraw` draws only the lines anew). Before, every line that came
+  in made it anew: a controller's keyboard closed, a half made word (IME) was lost, and a phone's keyboard could drop.
+- **Private messages**: the server keeps each one, in memory, until a device of the friend says `got`. So one sent to a phone that just lost its signal
+  is not lost, and "waiting for them" ends when they have it. The server forgets them when it is started anew (each update);
+  the writer's page sends those that still wait again once it is back. More than 80 waiting from one friend: refused, with a word.
+- **A phone's keyboard** (`seenY`, `kbUp`, `kbGuess` in 95e-notices): only what is seen shrinks (iPhone, Chrome, Samsung Internet), or the page itself does
+  (Firefox), or, full screen on some Android phones, the page may hear nothing: then the lower half counts as covered. While it is up the phone's
+  screen takes the room that is left, with keys for a thumb; the panel gives up its small print. Text boxes are 16 px or more.
+- What you had half written on the phone stays when something else put it away (a swing, a menu, the monster); putting it away yourself
+  empties it (owner message 291). Android's Back puts the phone away first.
+- Test: `scripts/test-chat-devices.mjs` (parts up, side, kb, pad, small, type, states, drop, friend).
