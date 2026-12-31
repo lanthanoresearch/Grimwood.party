@@ -6,6 +6,13 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31a', date: '2026-12-31', title: 'A real paper map', items: [
+    'The paper map is clear and easy to read, by day, at night and by torch or flashlight. You hold it by its edges like real paper.',
+    'The wind tugs at its corners, harder in a storm. Under a roof it lies still.',
+    'Rain leaves wet spots that grow the longer you have it out. Fold it away or get under a roof to keep it dry. It dries again, but the stains stay.',
+    'A flashlight can be held low, at your side or up by your head, just like a torch and with the same buttons.',
+    'A map on your belt no longer makes you run faster.'
+  ]},
   {id: '2026-12-30c', date: '2026-12-30', title: 'Nobody burns from the cold', items: [
     'On winter nights people caught fire just by breathing. That is fixed: only real fire burns you now.'
   ]},

@@ -61,7 +61,7 @@ function howGroups(mon) {
   }
   for (const A of ACTS) {
     if (/^(fwd|back|left|right|look.)$/.test(A.id) || !jobShown(A) || !(mon ? /[amu]/ : /[ahus]/).test(A.c) || mon && !powerKey(A.id) || ageMinor() && /^(phone|talk)$/.test(A.id)) continue;   // (no chat under 18: nothing about it either)
-    /* (nothing is on it, and another control does the same: Crouch lies down, Torch higher goes round) */
+    /* (nothing is on it, and another control does the same: Crouch lies down, the light higher goes round) */
     if (/^(prone|torchDn)$/.test(A.id) && !bindsOf(DEV == 'pad' ? 'pad' : 'kb', A.id).some(Boolean)) continue;
     const J = jobsOf(A.id, DEV).filter(j => howJob(j, mon)); if (!J.length && JOBS.some(j => jobOf(j).includes(A.id) && j.fix) && !A.d) continue;
     /* (the monster has one use for some of these, and it is not what they are called) */

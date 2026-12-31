@@ -55,6 +55,7 @@ ok(J(`(()=>{IN.e={};const r=[];for(const c of ['Digit1','Digit3','Digit5']){r.pu
 E(fl + ';0'); ok(hold('b14', 100) == '1,1,0,0,false,0,0', 'left on the d-pad is Back, at once'); ok(hold('KeyY', 50, '', 'kb') == '1,1,0,0,false,0,0', 'and Y');
 E(`G.me.lt={k:'torch',id:83,lit:1,fuel:99};0`); ok(hold('b14', 100) == '0,1,0,0,false,0,0' && hold('b14', 600) == '0,0,0,1,false,0,0', 'with a light, held it puts the light down');
 ok(hold('b12', 100) == '0,0,0,0,true,0,0' && hold('b12', 600) == '0,0,0,0,false,1,0', 'up on the d-pad: tapped the view, held the torch higher');
+E(`G.me.lt={k:'flash',id:84,lit:1,fuel:99};0`); ok(hold('b12', 100) == '0,0,0,0,true,0,0' && hold('b12', 600) == '0,0,0,0,false,1,0', 'and with a flashlight the same');
 E(`G.me.lt=null;0`); ok(hold('b12', 600) == '1,0,0,0,true,0,0', 'without a torch the view does not wait');
 ok(J(`(()=>{G.me.pk.fg=null;G.me.pk.hf=0;G.me.hip=[];return beltList(G.me).length})()`) == 0 && hold('b15', 600) == '0,0,1,0,false,0,0', 'nothing on the belt: nothing is shown');
 ok(J(`[bindLbl('flare'),bindLbl('sback'),(DEV='pad',bindLbl('dropl')),bindTxt('torch')]`).every((s, i) => i > 1 ? s.startsWith('Hold ') : s == 'RY'[i]) || J(`(DEV='kb',[bindLbl('flare'),bindLbl('sback')])`).join() == 'R,Y', 'and the hints say hold where it is held');

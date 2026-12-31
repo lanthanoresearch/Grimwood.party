@@ -50,6 +50,11 @@ for (const [w, h] of SZ.length ? SZ : [[640, 360], [844, 390], [360, 640], [390,
     await setUp(set, X, who); const ids = await E('Object.keys(TB)'); for (const i of ids) ok(L[i], at + 'no check here for the button ' + i); for (const i in L) ok(ids.includes(i), at + (who == 'H0' ? 'person ' : 'monster ') + i + ' did not come up');
     for (const i of ids) { if (!L[i]) continue; const [pre, during, after, steps, hold] = L[i]; await E(`__fresh(${who});${pre};hud(.03);0`); await press(at + (who == 'H0' ? 'person: ' : 'monster: ') + i, `#touch .tb[data-k=${i}]`, during, after, steps, hold) }
   }
+  /* a flashlight has the torch's button, with its own picture: a tap and a swipe; nothing else you carry has it */
+  { await setUp(set, XH, 'H0'); const q = '#touch .tb[data-k=torch]', pic = await E(`TB.torch.innerHTML`), F = `G.me.lt={id:779,k:'flash',lit:1,fuel:200};refreshHold(G.me);torchLevel();TQ.lv=0;hud(.03);`;
+    await E(F + '0'); ok(await E(`!TB.torch.hidden&&TB.torch.innerHTML!=${JSON.stringify(pic)}&&/^Flashlight/.test(TB.torch.getAttribute('aria-label'))`), at + 'the height button does not show the flashlight');
+    await press(at + 'person: flashlight higher', q, '', 'torchLevel()==1&&TB.torch.dataset.lv=="1"'); await E(F + '0'); const z = await E(`__at('${q}')`); if (ok(!z.no, at + 'flashlight, swipe ' + z.no)) { await T('touchStart', [{x: z.x, y: z.y}]); await T('touchMove', [{x: z.x, y: z.y - 20}]); await T('touchMove', [{x: z.x, y: z.y - 40}]); await T('touchEnd', []); await N(2); ok(await E('torchLevel()==1'), at + 'a swipe up does not raise the flashlight') }
+    await E(`G.me.lt=null;refreshHold(G.me);hud(.03);0`); ok(await E('TB.torch.hidden'), at + 'the height button is there with only an axe') }
   /* on the ground: Get up; asked for your torch: both lines over them, with everything else on */
   await setUp(set, XH, 'H0');
   /* (a try may fail and go back down, by the game's dice, and then the time here is not enough: after nine tries the next one always holds, 42-body pf) */
