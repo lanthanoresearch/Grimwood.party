@@ -1,3 +1,13 @@
+# Dec 31, noon Central: the app now says usage lasts until Friday morning (owner message 377: use what is needed)
+
+1. Beards that stretch (375): out on its own as soon as it is checked.
+2. The afternoon release (rel/dec31s): walkie-talkie, public or private, invite all, levels, Ability button, each monster's own difficulty; the Skinwalker's change if it is ready.
+3. The Shrike (w342/shrike, w342/shrike-body), started at noon.
+4. After the release: kills that differ and bodies that can be lifted and thrown; AI people who must find missions, ladders and cars for AI and monsters; then the rest of waiting.md.
+10 PM Central: every unfinished branch is saved to backup/ with notes, nothing big is started after that.
+
+---
+
 # Dec 31, 10:25 AM Central: owner message 372
 
 1. Monster picker, Skinwalker, levels, sharing (rel/dec31r): out as soon as its last check is in. The owner wants to play with it tonight.

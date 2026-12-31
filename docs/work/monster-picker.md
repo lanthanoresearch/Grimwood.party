@@ -27,5 +27,7 @@
 Its row in MTYPES (39b), its power in MON_PWR (55c), its drawing in MON_ART (94g), what it is told of itself in KIND_SAY (90b). The cards, lists,
 words and the draw come from the table, the public game's too (castKinds).
 
+Its own difficulty and numbers (373): mon-each.md.
+
 ## Tests
 `test-mon-cast` (the rules, no browser), `test-mon-pick` (a host and two guests on the real server).

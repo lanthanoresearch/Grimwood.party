@@ -115,7 +115,7 @@ function leapDo(m, A, I, T) {
   I.jumpHeld = 1; if (leapFar(max(.35, m.charge || 0), L.p, T[1] - m.pos[1], monMul(m, 'leap')) >= (d - .8) * L.k || m.charge >= 1) { if (m.charge > 0) { I.jumpHeld = 0; I.yaw = a; A.lj = null } } return true;
 }
 /* how well it judges it: easy nights less so */
-const leapEye = () => 1 + (r01() - .3) * [.7, .3, .14, .06][hardOf()];
+const leapEye = m => 1 + (r01() - .3) * [.7, .3, .14, .06][hardOf(m)];
 
 /* ---------- the ways to somebody ---------- */
 /* on whose roof are they? */

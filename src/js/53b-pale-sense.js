@@ -21,7 +21,7 @@ function paleEar(e) {
 function paleHeard(m, h) {
   for (let i = PALE_EAR.length - 1; i >= 0; i--) {
     const s = PALE_EAR[i]; if (G.t - s.t > .9) return null;
-    if ((s.id === h.id || s.id == null && dist(s.p, h.pos) < 3.5) && dist(s.p, m.pos) < s.r * wxEar(s.p)) return s;
+    if ((s.id === h.id || s.id == null && dist(s.p, h.pos) < 3.5) && dist(s.p, m.pos) < s.r * monSen(m) * wxEar(s.p)) return s;
   }
   return null;
 }
@@ -29,8 +29,8 @@ function paleHeard(m, h) {
 const PALE_R = 24;   // how far off it makes out somebody running, metres; whoever creeps only from a few
 function paleSee(v, h) {
   if (h.state == 'dead') return 0;
-  const d = dist(v.pos, h.pos); if (d < 1.25) return 1.2; if (d > PALE_R * 1.5) return 0;
-  const R = PALE_R * stirOf(h) * (h.mon ? 1 : clamp(heroStatsOf(h).noise.total / 100, .5, 1.5)), s = d < R ? 1.1 * (1 - .7 * d / R) : 0;
+  const d = dist(v.pos, h.pos), far = PALE_R * monSen(v); if (d < 1.25) return 1.2; if (d > far * 1.5) return 0;
+  const R = far * stirOf(h) * (h.mon ? 1 : clamp(heroStatsOf(h).noise.total / 100, .5, 1.5)), s = d < R ? 1.1 * (1 - .7 * d / R) : 0;
   return s > .08 && !wallCut(add(v.pos, [0, 2, 0]), add(h.pos, [0, h.prone || h.state == 'crawl' || h.state == 'down' ? .3 : 1, 0])) ? s : 0;
 }
 /* it hunts by sound and h has gone still and quiet: what it does not know. It goes to where it last had them, and finds them there
@@ -55,11 +55,11 @@ const monSees = (m, h) => !isPale(m) ? senseSee(m, h) : m.pow > 0 ? paleSee(m, h
    scream out of anybody: whoever stands still and quiet stays unseen, clicked at or not (message 342).
    rest, dark: seconds between two at will, with its sight on and off; v: how loud, which is also how everybody knows one */
 const CLICK = {rest: 3, dark: 5, show: 2, v: 2, hear: 44};
-const clicker = m => isPale(m) && monSightOn(), clickRest = m => m.pow > 0 ? CLICK.rest : CLICK.dark;
+const clicker = m => isPale(m) && monSightOn(m), clickRest = m => m.pow > 0 ? CLICK.rest : CLICK.dark;
 function paleClicks(m, dt, I) {
   if (!isPale(m)) return; m.clkR = max(0, (m.clkR || 0) - dt); m.clkJ = max(0, (m.clkJ || 0) - dt);
   if (!alive(m) || m.state == 'kill' || m.state == 'hold' || m.state == 'down') return;
-  if (I && (I.click && m.ai || I.roar && !m.ai) && !(m.clkR > 0) && monSightOn() && !monAsleep()) {
+  if (I && (I.click && m.ai || I.roar && !m.ai) && !(m.clkR > 0) && monSightOn(m) && !monAsleep()) {
     m.clkR = clickRest(m); m.clkJ = .3; m.clkT = G.t; m.clkP = G.t + CLICK.show; m.clk = 3.4 + random() * 2.2;
     emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: CLICK.v}); return;
   }

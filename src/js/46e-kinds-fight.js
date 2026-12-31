@@ -450,7 +450,7 @@ function fightAI(m, A, I, h, sees, gunner) {
     return false;
   }
   if (P.v && !a) {
-    const k = hardOf(), on = sees && h.id === P.id && h.state == 'ok' && !h.prone && dist2(h.pos, m.pos) < 6; P.v = 0;
+    const k = hardOf(m), on = sees && h.id === P.id && h.state == 'ok' && !h.prone && dist2(h.pos, m.pos) < 6; P.v = 0;
     if (on) { P.till = G.t + K.off[k] * (.8 + .5 * r01()); P.st = P.till + (gunner ? 0 : K.still[k] * (.6 + .9 * r01())); if (r01() < .6) A.dir *= -1; const b = atan2(m.pos[0] - h.pos[0], m.pos[2] - h.pos[2]) + A.dir * (.6 + .6 * r01()); P.a = b }
   }
   if (!(P.st > G.t)) return false;

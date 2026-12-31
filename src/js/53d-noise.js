@@ -39,7 +39,7 @@ function noiseSteps() {
   for (const h of hunters()) {
     const v = hypot(h.vel[0], h.vel[2]); if (!alive(h) || v < .4) continue;
     const n = floor(G.t / (v > 3.2 ? .42 : .75) + h.id * .37); if (NOISE.h[h.id] == n) continue; NOISE.h[h.id] = n;
-    const d = dist2(h.pos, me.pos); if (d < noiseOf(h) * mtOf(me).hear) noiseRing(h.pos, d);
+    const d = dist2(h.pos, me.pos); if (d < noiseOf(h) * mtOf(me).hear * monSen(me)) noiseRing(h.pos, d);
   }
 }
 
@@ -79,7 +79,7 @@ function noiseHeard(e, n) {
   W.gl = {p: n.p, t: T};
   if (W.go) { if (W.go.g === k && !W.go.fr && T - W.go.t0 < 8) W.go.p = noiseAbout(n); return }
   if (W.dice.get(k) > T) return; W.dice.set(k, T + 25);
-  if (r01() < [.85, .7, .55, .4][hardOf()] + (scared ? .2 : 0)) W.go = {g: k, p: noiseAbout(n), t0: T, until: T + 24, fr: scared ? 1 : 0};
+  if (r01() < [.85, .7, .55, .4][hardOf(e)] + (scared ? .2 : 0)) W.go = {g: k, p: noiseAbout(n), t0: T, until: T + 24, fr: scared ? 1 : 0};
 }
 const noiseAbout = n => { const er = n.d * .12; return [n.p[0] + (r01() - .5) * er, n.p[1], n.p[2] + (r01() - .5) * er] };
 /* a real look at an animal: near enough for what light there is (its heat sight sees further; the Pale One's sees only one that moves), before
@@ -104,7 +104,7 @@ function wildCurio(m, A, I, K, face) {
       /* a warm shape between the trees, too far off to say what it is */
       if (m.pow > 0 && !isPale(m) && !W.go && WILS[g.i].k == 'deer' && !(W.dice.get(g.i) > T)) {
         const p = g.an.find(q => { if (!q.ok || q.gone) return false; const l = wilChest(q), v = sub(l, m.pos), d = hypot(v[0], v[2]); return d < 60 && dot(norm([v[0], 0, v[2]]), dirOf(m.look)) > .7 && los(add(m.pos, [0, 2.6, 0]), l) });
-        if (p) { W.dice.set(g.i, T + 25); if (r01() < [.7, .5, .35, .2][hardOf()]) W.go = {g: g.i, p: [p.o.x, terrainH(p.o.x, p.o.z), p.o.z], t0: T, until: T + 20, fr: 0} }
+        if (p) { W.dice.set(g.i, T + 25); if (r01() < [.7, .5, .35, .2][hardOf(m)]) W.go = {g: g.i, p: [p.o.x, terrainH(p.o.x, p.o.z), p.o.z], t0: T, until: T + 20, fr: 0} }
       }
     }
   }

@@ -92,7 +92,7 @@ function skinWants(m, A) {
   let b = 1e9, w = null; for (const h of hunters()) if (alive(h) && !isLeft(h)) { const K = A.know.get(h.id); if (K && (K.q || G.t - (K.lt ?? -99) < 6)/* (heard or seen just now: it does not dress up for a guess) */) { const d = dist2(K.p, m.pos); if (d < b) { b = d; w = {id: h.id, p: [...K.p], t: G.t} } } }
   if (b < SKM.in[0] || b > SKM.in[1] || !skinUnseen(m)) return false;
   A.swT = G.t + 8; A.swm = w;   // (whom it means, and where: the change takes a while)
-  return r01() < [.7, .75, .6, .35][hardOf()];
+  return r01() < [.7, .75, .6, .35][hardOf(m)];
 }
 /* somebody has died under its hands while it was a person. It cannot be sure of that either (50d): it takes its own shape again there,
    over them, and goes on as it does with all the others. true: that is all it does now */

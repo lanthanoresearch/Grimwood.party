@@ -81,7 +81,7 @@ function skinLook() {
 /* ---------- changing ---------- */
 /* why it cannot change now, in a word or two; '' when it can, ' ' when there is nothing to say */
 function skinNo(m) {
-  if (!monSightOn()) return 'Not tonight.';
+  if (!monSightOn(m)) return 'Not tonight.';
   if (skinBusy(m)) return ' ';
   if (m.state == 'tree') return 'Not up here.';
   if (m.state == 'hold' || m.state == 'kill') return 'Let go first.';

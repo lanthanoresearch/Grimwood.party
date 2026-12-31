@@ -351,7 +351,7 @@ function achEnd(N, me, R) {
     }
     return;
   }
-  if (R.w == 'people' && N.dmg) { achGet('t_mob'); if (opt.tough == 3) achGet('t_ridic') }
+  if (R.w == 'people' && N.dmg) { achGet('t_mob'); if (monsters().length ? monsters().every(m => (mxV(m, 't') ?? opt.tough) == 3) : opt.tough == 3) achGet('t_ridic') }
   if (!lived(p) || !M.length) return;   // (nothing was out there: nothing survived)
   /* you saw the morning */
   achGet('s_1'); achCount('surv');
@@ -365,7 +365,7 @@ function achEnd(N, me, R) {
   if (p.lb && p.lb.some(x => !x)) achGet('s_limb');
   if ((R.len || R.t) >= 2700) achGet('s_long');
   if (M.length >= 2) achGet('s_two');
-  if (opt.hard == 3 && M.some(x => !x.n)) achGet('s_brutal');
+  if (M.some(x => !x.n) && M.every(x => x.n || (mxV(G.ents.find(e => e.id == x.id), 'h') ?? opt.hard) == 3)) achGet('s_brutal');
   if (N.close) achGet('s_close');
   if (N.md < 6) achGet('x_photo');
   if (N.lieT >= 60) achGet('x_sleep');

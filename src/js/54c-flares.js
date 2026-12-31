@@ -225,7 +225,7 @@ function flareNews(p, k, R) {
     if (d > R || d < 1) continue; const A = e.ai;
     if (!up && !los(add(e.pos, [0, e.mon ? 2.8 : 1.6, 0]), add(p, [0, 1.4, 0]))) continue;
     if (e.mon) {
-      const W = wildMind(A); if (r01() > [.95, .85, .7, .6][hardOf()]) continue;
+      const W = wildMind(A); if (r01() > [.95, .85, .7, .6][hardOf(e)]) continue;
       const er = 4 + d * .1; W.go = {g: 'flare', p: [p[0] + (r01() - .5) * 2 * er, p[1], p[2] + (r01() - .5) * 2 * er], t0: T, until: T + 20 + d / 4, fr: 0}; W.known.delete('flare'); continue;
     }
     if (up && !A.gz) A.gz = {p: add(p, [0, clamp(d * .5, 2, 60), 0]), t: 2 + r01()};

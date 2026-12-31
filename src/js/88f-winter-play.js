@@ -41,13 +41,13 @@ const coldHop = (e, A, I) => { const c = e.cold || 0; if (c < .55 || e.en < 45) 
 function crumbStep(e) {
   const T = e.trl || (e.trl = []), l = T[T.length - 1], p = e.pos; if (l && hypot(p[0] - l[0], p[2] - l[1]) < 3 || onSnow(e) < .035) return; T.push([p[0], p[2], G.t, snowFell(G.t)]); if (T.length > 50) T.shift();
 }
-const trailShows = c => snowFell(G.t) - c[3] < .06 && G.t - c[2] < WPL.old[hardOf()];
+const trailShows = (c, m) => snowFell(G.t) - c[3] < .06 && G.t - c[2] < WPL.old[hardOf(m)];
 /* coming across somebody's trail while it only knows roughly where they are, it follows it: its idea of where they are
    becomes the trail a few steps on. It still has to find them; a trail over rock, along a path or through a stream breaks off */
 function trailRead(m, A) {
   if (A.trT > G.t || m.state == 'tree' || !m.ground) return; A.trT = G.t + .3;
-  for (const h of hunters()) { const K = A.know.get(h.id), T = h.trl; if (!alive(h) || !K || !T || K.q == 2 || K.q == 1 && G.t - (K.lt || -9) < 2) continue; let b = -1; const R = WPL.see[hardOf()];
-    for (let i = T.length - 1; i >= 0; i--) if (trailShows(T[i]) && hypot(T[i][0] - m.pos[0], T[i][1] - m.pos[2]) < R) { b = i; break }
+  for (const h of hunters()) { const K = A.know.get(h.id), T = h.trl; if (!alive(h) || !K || !T || K.q == 2 || K.q == 1 && G.t - (K.lt || -9) < 2) continue; let b = -1; const R = WPL.see[hardOf(m)];
+    for (let i = T.length - 1; i >= 0; i--) if (trailShows(T[i], m) && hypot(T[i][0] - m.pos[0], T[i][1] - m.pos[2]) < R) { b = i; break }
     if (b < 0 || b >= T.length - 1 && G.t - T[b][2] > 3) continue; const c = T[min(T.length - 1, b + 3)]; K.p = [c[0], h.pos[1], c[1]]; K.v = [0, 0, 0]; K.t = G.t - 4; K.q = 0; K.trk = G.t }
 }
 /* and it knows what pond ice does under it: to its plans a frozen pond is still water (36 waterInfo asks WICE.mon) */

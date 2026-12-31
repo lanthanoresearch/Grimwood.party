@@ -151,7 +151,7 @@ const LV_WAIT = 180, LV_HITS = 3;
 function nightRole(R, id, wake) {
   const p = R.P.find(p => p.id == id), m = R.M.find(m => m.id == id), up = ['dawn', 'time'].includes(R.w), k = m && m.k || 0;
   const real = [...R.P.filter(x => !x.ai && (x.how != 'left' || x.at >= LV_WAIT)), ...R.M.filter(x => x.n)].some(x => x.id != id);
-  const weak = !m && R.M.every(x => !x.n) && (R.opt && R.opt.tough) === 0;   // (AI set to Weak is as easy with friends as alone)
+  const weak = !m && R.M.every(x => !x.n && (x.tf ?? (R.opt && R.opt.tough)) === 0);   // (AI set to Weak is as easy with friends as alone; tf: how much life it had of its own, 39bb)
   return {a: real && !weak ? 0 : 1, c: up && (R.t || 0) - (+wake || 0) < LV_WAIT ? 0 : 1,
     l: m ? k && k * 2 * R.M.length >= R.P.length ? 1 : 0 : lived(p) && p.how != 'left' ? 1 : 0,
     e: m ? k && k * R.M.length >= R.P.length ? 1 : 0 : p && p.how != 'left' && ((p.sh || 0) >= LV_HITS || p.gd > 0) ? 1 : 0};

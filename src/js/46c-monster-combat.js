@@ -269,7 +269,7 @@ function swipeStep(m, a) {
 /* dmg: life taken; dir: world direction it shoves them; kn: how hard it knocks (.5 a stagger, 1 down, 1.4 flying) */
 function monHitH(m, H, dmg, dir, kn, how, at) {
   if (!alive(H)) { if (canStrike(m, H)) { m.ate = G.t; m.hs = .07; bodyStruck(m, H, dmg, dir, at, 1, bloodOf(how)) } return }
-  dmg *= mtOf(m).hit; if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */ how = mfHow(m, how);
+  dmg *= mtOf(m).hit * monBlow(m); if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */ how = mfHow(m, how);
   const K = mfOf(m, 'hit');
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = K.stop;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
@@ -497,7 +497,7 @@ function monRelease(m, v, how) {
     const h = m.at ? norm([m.at[0] - v.pos[0], 0, m.at[2] - v.pos[2]]) : norm([m.pos[0] + h0[0] * D - v.pos[0], 0, m.pos[2] + h0[2] * D - v.pos[2]]), s = MC.throwV * (1 - .08 * bodyOf(v.ap).b);
     v.vel = [h[0] * s * cos(up), 3 + s * sin(up), h[2] * s * cos(up)]; v.fallK = [0, 0, 0]; v.flyT = 1.5; v.flyBy = m.id; v.flyP = null; v.flyH = h;
     emit('fling', {id: v.id, v: v.vel}); emit('snd', {n: 'scream', p: v.pos, id: v.id, v: 1}); emit('snd', {n: 'whoosh', p: v.pos, v: 1});
-    v.life -= MC.throwD; v.hurtT = G.t; v.lastHow = 't_body'; v.dz = min(1.5, (v.dz || 0) + .6);
+    v.life -= MC.throwD * monBlow(m); v.hurtT = G.t; v.lastHow = 't_body'; v.dz = min(1.5, (v.dz || 0) + .6);
     if (v.life <= 0) killH(v, 'thrown');
   } else if (how == 'slam') {
     v.vel = [f[0] * 1.5, -7, f[2] * 1.5]; v.fallK = [f[0], -1, f[2]];
@@ -541,7 +541,7 @@ function thrownImpact(m, h, dt) {
   const q = madd(c, v, .5), w = collide([...q], .3); if (!collide.n || collide.thin) return false;
   const what = structAt(q[0], q[2]) && HOUSE[structAt(q[0], q[2]).t] ? 'thrownWall' : (() => { let t = 0; treesNear(q[0], q[2], r => { if (hypot(r.x - q[0], r.z - q[2]) < r.r + .5) t = 1 }); return t })() ? 'thrownTree' : 'thrown';
   h.flyT = 0; h.flyP = null;
-  const dmg = clamp((sp - 4) * 5.5, 6, 70), at = madd(c, v, .3);
+  const dmg = clamp((sp - 4) * 5.5, 6, 70) * monBlow(m), at = madd(c, v, .3);
   h.lastMon = m.id; h.hurtT = G.t; h.lastHow = what; h.life -= dmg; const bl = bloodOn(h, what, dmg, dmg / 120);
   m.sd = (m.sd || 0) + dmg;
   emit('mhit', {p: at, d: norm(v), n: dmg / 35, b: bl, id: m.id, h: h.id}); emit('snd', {n: dmg > 30 ? 'crunch' : 'thud', p: at, v: 1}); emit('snd', {n: 'knock', p: at, v: 1});
