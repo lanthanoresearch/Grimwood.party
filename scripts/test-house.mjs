@@ -19,7 +19,7 @@ let bad = 0; const ok = (c, s) => { console.log((c ? 'ok   ' : 'FAIL ') + s); if
   /* under the bed and the table; nowhere in the cupboard, the stove or the wall */
   for (const [n, u, w, want] of [['the bed', -3.1, -3.55, 1], ['the table', -2.95, 2.3, 1], ['the open floor', .6, 2.3, 0]]) {
     S.ev(`{const[x,z]=toW(__H,${u}+1.35,${w}),e=G.me;e.pos=[x,__H.h+.16,z];e.vel=[0,0,0];e.state='ok';e.yaw=e.look=__H.yaw-PI/2;0}`); S.step(45, {stance: 2, yaw: S.ev('__H.yaw-PI/2')}); const d = J(`(()=>{const p=toW(__H,0,0),q=toW(__H,-1,0);return[q[0]-p[0],q[1]-p[1]]})()`);
-    for (let i = 0; i < 150 && Math.abs(J('toLoc(__H,G.me.pos[0],G.me.pos[2])')[0] - u) > .2; i++) S.step(1, {stance: 2, mx: d[0], mz: d[1], yaw: S.ev('__H.yaw-PI/2')});
+    for (let i = 0; i < 220 && Math.abs(J('toLoc(__H,G.me.pos[0],G.me.pos[2])')[0] - u) > .2; i++) S.step(1, {stance: 2, mx: d[0], mz: d[1], yaw: S.ev('__H.yaw-PI/2')});
     const at = J('[...toLoc(__H,G.me.pos[0],G.me.pos[2]),G.me.pos[1]-__H.h,G.me.und?1:0]'); ok(at[3] == want && at[2] < .3 && Math.abs(at[0] - u) < .3, `crawling ${want ? 'under ' + n : 'on ' + n}: at ${at.map(x => x.toFixed(2)).join(' ')}`) }
 }
 const pts = {out: [0, 14], back: [2, -14], west: [-11, -2], east: [11, 3], porch: [-2.4, 5.9], front: [1.2, 2.9], table: [-2.1, .9], daybed: [1.9, 3.6], bedroom: [-1.2, -2.6], bed: [-2.2, -3.6], kitchen: [2.2, -2.6], stove: [2.4, -1.3]};

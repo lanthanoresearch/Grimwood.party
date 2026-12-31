@@ -6,6 +6,15 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31k', date: '2026-12-31', title: 'Semi games, and boot or forgive', items: [
+    'A third kind of game: Semi. Pick who can join from your friends and people you played with, or let everyone in except the ones you pick.',
+    'Killed by somebody on your side? Boot them from the game or forgive them. When you set up a game you can turn this off, or have it done by itself.',
+    'A saved loadout can come on by itself for summer, for winter, or for a mode. Set it in Customize, Loadouts.',
+    'Many more farms, barns, cabins and camps in the woods, with more to find.',
+    'Writing on the in-game phone: your words are not lost when the connection drops, and it tells you if something was not sent.',
+    'You can stand normally in the lobby, and the other poses look more natural.',
+    'Games that only open with a code are now called Private.'
+  ]},
   {id: '2026-12-31j', date: '2026-12-31', title: 'Pictures at once', items: [
     'The pictures and icons in Customize are there when you open it, not after a wait. After an update much less has to load again.',
     'A long name shrinks until it fits on one line, everywhere names are shown.'
