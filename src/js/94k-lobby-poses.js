@@ -26,8 +26,12 @@ Net.on.pose = m => {
   const v = poseN(m.po); LOBPO.set(p.id, {v, t: performance.now()}); if (LOBPO.size > 40) LOBPO.delete(LOBPO.keys().next().value);
   p.po = v || undefined; if (LOB_SC.on) lobSceneSync();
 };
-/* what the host's list says of it; for a moment after somebody said it themselves, and with a host page that knows no poses, that counts */
-function lobPoOf(p) { const s = LOBPO.get(String(p.id)); return s && ('po' in p ? performance.now() - s.t < 4000 : 1) ? s.v : poseN(p.po) }
+/* what the host's list says of it; for a moment after somebody said it themselves, and with a host page that knows no poses, that counts
+   (or what was known of them before such a page took the game over) */
+function lobPoOf(p) {
+  const s = LOBPO.get(String(p.id)); if ('po' in p) return s && performance.now() - s.t < 4000 ? s.v : poseN(p.po);
+  if (s) return s.v; const q = LB.players.find(q => q.id == p.id); return q ? poseN(q.po) : 0;
+}
 
 /* ---------- everybody's pose ---------- */
 const LOB_CALM = {torch: ['high', 'easy', 'wave', 'watch', 'kneel', 'sit', 'thumb'], flash: ['high', 'easy', 'look', 'thumb', 'sit', 'watch'],

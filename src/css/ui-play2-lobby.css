@@ -71,6 +71,7 @@
 .lbar #roleRow{flex:0 1 410px}.lbar :is(#loadRow,#poseRow){flex:0 1 215px}
 .lbar #roleRow .tl{gap:6px}
 .lbar #roleRow .tl>button{grid-auto-flow:column;justify-content:center;gap:7px;min-height:46px;padding:4px 6px;font-size:var(--fs-m)}.lbar #roleRow .ti{width:22px;height:22px}
+@media (max-width:1180px) and (min-height:501px) and (min-aspect-ratio:4/5){.lbar #roleRow .tl>button{gap:4px;padding:4px 12px 4px 3px;font-size:var(--fs-s)}.lbar #roleRow .ti{width:18px;height:18px}}   /* the tick in the corner stays off the word */
 .lbar .lobloadb{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:9px;background:rgba(236,229,214,.04);color:var(--ink);font:400 var(--fs-m)/1.2 var(--sans);text-align:left}
 .lbar .lobloadb:hover,.lbar .lobloadb[aria-expanded=true]{border-color:var(--em)}
 .lbar .lobloadb .loIco{width:28px;height:28px}
