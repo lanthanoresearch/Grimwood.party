@@ -56,11 +56,20 @@ if (on('who')) {
   const r = J(`const o={n:0,alike:[],unfit:[],two:0,same:[],kinds:{},lone:0,seats:0};S.calm=true;
     for(let s=1;s<=400;s++){const n=2+s%11;LOB_SC.ep=s*977;const po=s%3?null:[...Array(n)].map((_,i)=>(s*7+i*5)%POSES.length*(i%2));__people(n,s,po);const mk=()=>LB.players.map((p,i)=>({...p,me:p.id==Net.id,li:i,po:po?po[i]:0}));const P=mk();lobAssign(P);const Q=mk();lobAssign(Q);
       if(P.map(p=>p.pose).join()!=Q.map(p=>p.pose).join())o.same.push(s);
-      P.forEach((p,i)=>{o.n++;const D=POSES[p.pose];o.kinds[D&&D.k]=1;if(!D||!poseFits(lobKit(p),p.pose))o.unfit.push([s,i,p.pose]);const q=P[(i+1)%n];if(n>1&&q.pose==p.pose&&p.mate!=q&&(!poseN(p.po)||!poseN(q.po)))o.alike.push([s,i,D&&D.k,p.po,q.po]);if(p.mate){o.two++;if(p.mate.mate!=p||p.mate.pose!=p.pose)o.lone++}else if(D&&D.pair)o.lone++;if(D&&D.k=='sit'&&!po&&n>2)o.seats++})}return o`);
-  ok(!r.alike.length, 'nobody stands like the one beside them (unless both chose it)', r.alike.slice(0, 8));
+      P.forEach((p,i)=>{o.n++;const D=POSES[p.pose];o.kinds[D&&D.k]=1;if(!D||!poseFits(lobKit(p),p.pose))o.unfit.push([s,i,p.pose]);const q=P[(i+1)%n];if(n>1&&q.pose==p.pose&&p.mate!=q&&[p,q].some(a=>!poseN(a.po)&&!(a.mate&&poseN(a.mate.po))))o.alike.push([s,i,D&&D.k,p.po,q.po]);if(p.mate){o.two++;if(p.mate.mate!=p||p.mate.pose!=p.pose)o.lone++}else if(D&&D.pair)o.lone++;if(D&&D.k=='sit'&&!po&&n>2)o.seats++})}return o`);
+  ok(!r.alike.length, 'nobody stands like the one beside them (unless both chose it, or their partners did)', r.alike.slice(0, 8));
   ok(!r.unfit.length, 'every pose fits what they carry', r.unfit.slice(0, 8)); ok(r.two > 100 && !r.lone, 'a pose for two always has two', r); ok(!r.same.length, 'the same lobby gives the same poses on every page', r.same);
   ok(Object.keys(r.kinds).length >= 20, 'over many lobbies ' + Object.keys(r.kinds).length + ' different poses are seen', r.kinds); ok(J(`return POSES.filter(Boolean).length`) >= 14, 'there are at least 14 poses');
   const c = J(`__people(6,5,[0,10,0,0,0,0],[1,1,1,1,1,1]);S.calm=true;lobSceneSync();return {a:LOB_SC.roster.find(p=>p.li==1).pose,b:LB.players.map(p=>p.po)}`); ok(c.a == 10, 'who chose a pose stands in it', c);
+}
+
+/* who chose Normal stands as the menu's own person does, whatever goes on around them */
+if (on('who')) {
+  const n = J(`const o={bad:[],pairs:0};S.calm=true;for(let s=1;s<=200;s++){const n=2+s%11,k=s%n;LOB_SC.ep=s*977;const po=[...Array(n)].map((_,i)=>i==k?P_NORMAL:s%2?0:[13,14,0][i%3]);__people(n,s,po);const P=LB.players.map((p,i)=>({...p,me:p.id==Net.id,li:i,po:po[i]}));lobAssign(P);if(P[k].pose!=P_NORMAL||P[k].mate)o.bad.push([s,k,P[k].pose]);if(P.some((p,i)=>i!=k&&!p.po&&p.pose==P_NORMAL))o.bad.push([s,'not asked'])}return o`);
+  ok(!n.bad.length, 'who chose Normal is never given another pose nor a partner, and nobody else is given it', n.bad.slice(0, 8));
+  const c = J(`S.calm=false;__screen(1280,720,[356,70,910,540]);lobSceneClear();LOB_PLC.k='';LOB_PLC.n=0;__people(5,3,[P_NORMAL,0,P_NORMAL,0,0],[0,1,4,6,0]);lobSceneSync();__step(30);LOB_SC.cheer=T0+3;const ids=new Set(),o=new Set();__step(60,1/30,()=>LOB_SC.roster.forEach(p=>(p.po==P_NORMAL?ids:o).add(lobScenePlayerEnt(p).psx.id)));
+    const h=lobScenePlayerEnt(LOB_SC.roster[0]);return {ids:[...ids],o:[...o],px:!!h.rig.px,kit:!!h.lt}`);
+  ok(c.ids.join() == '24' && c.o.includes(19), 'the others cheer, they stand on', c); ok(!c.px && c.kit, 'as on the main screen: no pose in the rig at all, their things in their hands', c);
 }
 
 /* ---------- over the net ---------- */
@@ -74,7 +83,13 @@ if (on('net')) {
   const kp = J(`const was=LB.players;LB.players=[{id:'k1',name:'K',ap:{},po:20}];const r=[lobPoOf({id:'k1'}),lobPoOf({id:'k1',po:0}),lobPoOf({id:'k2'})];LB.players=was;return r`); ok(kp.join() == '20,0,0', 'and when such a page takes the game over, the poses known before stay', kp);
   const c = J(`__people(3,9);__sent.length=0;Net.room=LB.code;LOB_SC.poT=0;LOB_SC.poAt=-1e9;for(let i=1;i<9;i++)lobPoseSet(i);const s=__sent.filter(x=>x[0]=='pose');return {n:s.length,first:s[0]&&s[0][1],kept:store.get('pose',0)}`);
   ok(c.n == 1 && c.kept == 8, 'tapping on and on says it once, not every time, and the last one is kept', c);
-  E(`LOB_SC.poT=0;0`); const d = J(`__people(2,9,[1,0],[1,1]);LB.players[0].ap.st=1;const s=[];for(let i=0;i<POSES.length;i++){lobPoseNext(1);s.push(lobPo())}return s`); ok(d.every(v => v > 0) && new Set(d).size >= 18, 'Pose goes round all the poses that fit what you carry', d);
+  E(`LOB_SC.poT=0;0`); const d = J(`__people(2,9,[1,0],[1,1]);LB.players[0].ap.st=1;const s=[];for(let i=0;i<POSES.length;i++){lobPoseNext(1);s.push(lobPo())}return s`); ok(new Set(d).size >= 18 && d.filter(v => !v).length == 1, 'Pose goes round all the poses that fit what you carry, and Surprise me once', d);
+  /* Normal: the stand of the main screen. A page from before knows its number as no choice at all */
+  const n = J(`const N=P_NORMAL;__people(3,9,[0,0,0],[1,1,1]);const L=lobPoseList('none'),first=lobPoseNow();LOB_SC.poT=0;lobPoseNext(1);const tap=lobPo();
+    LOBPO.clear();Net.on.pose({from:'p9_1',po:N});const o={i:N,last:N==POSES.findIndex(D=>D&&D.k=='normal'),first,tap,l0:L[0],hold:[lobPoOf({id:'p9_1',po:N})]};LOBPO.get('p9_1').t=-1e9;o.old=lobPoOf({id:'p9_1',po:0});Net.on.pose({from:'p9_1',po:0});LOBPO.get('p9_1').t=-1e9;o.back=lobPoOf({id:'p9_1',po:0});
+    __sent.length=0;LOB_SC.told='';const P=[{id:Net.id},{id:'q'}];lobPoseTell(P);lobPoseTell(P);o.say=__sent.map(x=>x[0]+x[1].po);__sent.length=0;P[0].po=N;LOB_SC.told='';lobPoseTell(P);o.quiet=__sent.length;store.set('pose',0);return o`);
+  ok(n.last && n.i == 24 && n.first === 0 && n.tap == n.i && n.l0 == n.i, 'Normal is first in the list and the first tap of whoever never chose', n);
+  ok(n.hold[0] == n.i && n.old == n.i && n.back == 0, 'a host page from before Normal does not take it from anybody, and they can choose again', n); ok(n.say.join() == 'pose' + n.i && !n.quiet, 'behind such a page we say it ourselves to whoever is new, once', n);
 }
 
 if (on('net')) {

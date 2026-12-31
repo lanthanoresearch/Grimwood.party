@@ -7,6 +7,7 @@
    both hands. The number of a pose goes over the net and is remembered: add new ones at the end, never move one.
      put: what has to be put away first: 'all', or 'tool' (a light stays in the hand); one: it takes one free hand
      fit: only for somebody who holds this; turn: 'fire' turned to it; seat: on a log
+     plain: 1: no pose at all: as people stand everywhere else in the game, so on the main screen too
      b(C): the body: side, up, fwd (hips), lean, roll, twist, hip (their turn), hy, hp, hr (head), kn (on one knee), ft: [left, right] foot [out, ahead, turned out]
      a(C): one hand, or null: as it is without a pose. t place, p elbow, f fingers point, n palm faces, g held thing points, c how closed, fg a finger pose */
 const FGP = {
@@ -97,6 +98,7 @@ const POSES = [null,
   {k: 'flex', name: 'Show some muscle', put: 'all', b: C => { const v = sin(C.t * .9); return {lean: -.06, hy: .34 * (smooth(-.3, .3, v) * 2 - 1), hp: .05, twist: .10 * v, up: -.02, ft: [[.10, .03, .2], [.10, -.02, .2]]} }, a: C => { const q = .012 * sin(C.t * 3.6); return {t: C.ch(.375 - q, 1.625 + q, .055), p: C.dc(1, .05, -.12), f: C.dc(-.42, .90, -.05), n: C.dc(-.70, -.35, -.45), c: 1} }},
   {k: 'look', name: 'Look out', one: 1, b: C => ({lean: .06, fwd: .02, hy: .62 * sin(C.t * .55 + C.r * 6), hp: .02, twist: .20 * sin(C.t * .55 + C.r * 6 - .35), ft: C.G ? [[.05, .16, .15], [.04, -.05, .2]] : [[.04, -.05, .2], [.05, .16, .15]]}), a: C => C.i == C.G ? {t: C.hd(.150, .135, .155), p: C.dc(.9, -.55, .05), f: C.dh(-.80, .10, .42), n: C.dh(-.10, -.94, .10), c: .06, fg: 'flat'} : C.held ? null : PP.hip(C)},
   {k: 'salute', name: 'Salute', one: 1, b: C => ({lean: -.03, hp: -.02, ft: [[-.03, 0, .12], [-.03, 0, .12]]}), a: C => { const o = C.t % 6.5, q = smooth(.15, .55, o) * smooth(5.2, 4.6, o); return C.i == C.G ? {t: q > .5 ? C.hd(lerp(.30, .188, q), lerp(-.35, .095, q), lerp(.20, .105, q)) : C.hd(lerp(.30, .188, q), lerp(-.35, .095, q), lerp(.20, .105, q)), p: C.dc(1, -.4, -.1), f: C.dh(-.72, .62, .12), n: C.dh(-.25, -.62, .62), c: .1, fg: 'flat'} : C.held ? null : PP.hang(C) }},
+  {k: 'normal', name: 'Normal', plain: 1},
 ];
 /* what goes over a shoulder (how much higher than the least the hand is), and what one can lean on:
    [the hand's height over the ground, from there to its lower end, +1 its far end up or -1 down] */
@@ -121,7 +123,7 @@ Rig.prototype.poseCtx = function (e, X, i) {
 const PXB = ['side', 'up', 'fwd', 'lean', 'roll', 'twist', 'hip', 'hy', 'hp', 'hr', 'kn', 'say'];
 /* once a frame, before the feet: which pose, how long, and what it does to the body */
 Rig.prototype.poseStep = function (e, dt, v, gy) {
-  let X = this.px; const want = e.psx && e.psx.id | 0;
+  let X = this.px, want = e.psx && e.psx.id | 0; if (want && POSES[want] && POSES[want].plain) want = 0;
   if (!want && !(X && (X.id || X.k > .001))) return this.px = null;
   if (!X) X = this.px = {id: 0, t: 0, k: 0, b: {}, A: [null, null], ft: null, fg: [null, null]};
   const id = want && POSES[want] && v < .3 && e.state == 'ok' && !e.act ? want : 0;
@@ -137,13 +139,14 @@ Rig.prototype.poseStep = function (e, dt, v, gy) {
 Rig.prototype.poseArm = function (e, i, sh, t, pole, grip, X, dt) {
   const P = this.P, Rc = P.Rc, D = POSES[X.id], C = D ? this.poseCtx(e, X, i) : null, q = D ? D.a(C) : null, sg = i ? -1 : 1, inv = m3t(Rc), S = X.A[i] || (X.A[i] = {u: 1, R: null, w: 0, sl: 0});
   let w = {t: q ? q.t : t, p: q ? q.p : pole, g: q ? q.g || null : grip}, R = q && q.f ? handR(i, q.f, q.n) : null;
-  if (X.sw) { S.u = this.first ? 1 : 0; S.o = S.last; if (i == 0) X.sw = 0 }
+  const own = (t, p, g) => ({t: m3v(inv, sub(t, P.che)), p: m3v(inv, p), g: g ? m3v(inv, g) : null});
+  if (X.sw) { S.u = this.first ? 1 : 0; S.o = S.last || own(t, pole, grip); if (i == 0) X.sw = 0 }   // (out of no pose: from where the arm is)
   S.u = min(1, S.u + dt / (i ? .62 : .70)); const u = smooth(0, 1, S.u);
   if (u < 1 && S.o) {
     const a = add(P.che, m3v(Rc, S.o.t)), far = clamp(dist(a, w.t) * 1.6), arc = sin(PI * u) * far;
     w = {t: add(mix3(a, w.t, u), m3v(Rc, [sg * .07 * arc, 0, .10 * arc])), p: mix3(m3v(Rc, S.o.p), w.p, u), g: w.g && S.o.g ? norm(mix3(m3v(Rc, S.o.g), w.g, u)) : w.g || (u < .4 && S.o.g ? m3v(Rc, S.o.g) : null)};
   }
-  S.last = {t: m3v(inv, sub(w.t, P.che)), p: m3v(inv, w.p), g: w.g ? m3v(inv, w.g) : null};
+  S.last = own(w.t, w.p, w.g);
   /* how the open hand is turned, eased in the chest's frame */
   S.w = this.first ? (R ? 1 : 0) : damp(S.w, R ? 1 : 0, 10, dt); if (R) { const Q = m3q(m3m(inv, R)); S.R = S.R && !this.first && S.w > .05 ? qnear(S.R, Q, 1 - exp(-11 * dt)) : Q }
   S.sl = this.first ? (q && q.sl || 0) : damp(S.sl, q && q.sl || 0, 7, dt); (this.slid || (this.slid = [0, 0]))[i] = S.sl;

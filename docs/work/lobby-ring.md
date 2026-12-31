@@ -31,6 +31,13 @@ Pose button), `11e-poses.js` (the poses themselves, in the game's own rig), `ui-
   one is written. The rig keeps feet where they stand, brings hands to a new place round the body, and goes on breathing, blinking and looking.
 - What is in the hands decides which poses there are (`fit`), and what is put away for one (`put`): on the belt or the back, a torch is stuck
   in the ground beside them. A hand really goes there first.
+- **Normal** (owner message 363) is the stand of the main screen, not a pose: the rig runs exactly as in the menu (`plain`), with their things
+  in their hands. First in the list, and the first tap of whoever never chose. Nobody who chose it is put into anything else: no wave on
+  arriving, no cheer, no partner, never the lobby's own choice.
+- 0 is no choice and is called **Surprise me**: the lobby picks and changes it now and then. Whoever never chose has this, because the owner likes
+  the ring full of posing people (message 347); one tap on Pose is enough to stand normally instead.
+- A page from before Normal (24) reads it as 0 and shows somebody posing; nothing breaks. If such a page hosts, it passes 0 on: `lobPoOf` keeps what
+  they said themselves, and `lobPoseTell` says it again when somebody new is in the list.
 - Whoever has not chosen gets one by their gear, never the one of the person beside them, another one after a while. From four people on two
   stand together (arm round a friend, back to back); the more people, the more of the wild ones. All of it is worked out from the lobby itself,
   so every page shows the same party.
@@ -39,7 +46,7 @@ Pose button), `11e-poses.js` (the poses themselves, in the game's own rig), `ui-
 - Reduced motion (`S.calm`): everybody is simply in their place; no walks, no drift, no cheer.
 
 ## Yours
-- Pose in your bar: the next one. Held, right-clicked, or its arrow: all of them in a row. Tapping yourself does the same as the button.
+- Pose in your bar: the next one. Held, right-clicked, or its arrow: all of them in a row, Normal and Surprise me first. Tapping yourself does the same as the button.
 - `po` (a small whole number) goes with `join`, in the host's `lob`, and at once to everybody as the message `pose`, not more than about three
   times a second. Everybody checks it (`poseN`). Older pages ignore it.
 
