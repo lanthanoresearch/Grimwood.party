@@ -30,8 +30,14 @@ One table: how it ended -> scene. Always show what ended it. Each scene chooses 
 - `54h-heli.js`: what it does and where it is. The host keeps one small record (`G.md.hl`, about 260 bytes, sent with the mode's state and saved with the night); the place, the tilt, the rope and everybody
   on it follow from that record and the night's clock, so every page and the next host work out the same. Over the woods it keeps 52 m above the highest ground about (the tallest trees are 45 m); over a
   flare place it comes down as low as the trees there let it (`heliTops`). Later messages count: no countdown anywhere, it wanders between the places with its light on the ground and zooms off across the map.
-- Escape has up to three flare places (the first one is where it always was); Objectives that end by air have one. Nobody is taken before they have waited 24 s; it usually arrives after 40 to 60 s.
-- On the rope: both hands free (what they held falls down there), 7 to 10 s, one every 2.7 s, four at a time; then it takes them away and is back about a minute later. Whoever is hit on the rope falls.
+- **It searches (owner message 383, which counts over the lines above).** From the first seconds of an Escape night it is there: it goes round the flares with its searchlight (16 to 24 s), comes down over them and
+  looks (8 to 13 s), flies off over the forest by one or two far places, and on to the flares it has not looked at for longest, or to those where people have waited for more than 20 s (their light is seen from afar).
+- It has to SEE people (`heliSees`), for a second or so: within 90 m of it, no roof over them, lit (by the flares, a light of their own, or its own light), no living crown in between. Right at the flares only a
+  roof hides anybody. Up to 40 m beside the flares it takes them from where they stand, if there is room for the rope.
+- While it sees more of them coming (nearer than a moment ago, within 65 m) it waits, 75 s at most. Four at a time, one every 2.7 s, 7 to 10 s each. With anybody aboard it flies 1250 m out over the edge of the world and
+  goes down 260 m below it before it is gone; it is back about 100 s later.
+- One person alone, at any of the flares, from any moment on, 90 times over five lands: on the rope after 55 s as a rule, 5 to 118 s. Ten nights of AI people with one monster: nine escapes, somebody dead in seven of them, all dead in one.
+- Escape has up to three flare places (the first one is where it always was); Objectives that end by air have one. On the rope both hands are free (what they held falls down there). Whoever is hit on it falls.
   The noise tells what hunts them where the people under it stand.
 - `54i-heli-look.js`: the model, the lamps, the searchlight, the blurred rotors, the wind (its own two shader programs: two draws for the hull and rotor, up to three for tail rotor, beam and rope).
 - `54j-heli-ride.js`: your own pick-up seen from outside, Skip, "You made it out.", then the others. `63d-audio-heli.js`: two loops made by the sound lab, near and far.

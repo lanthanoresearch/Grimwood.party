@@ -55,8 +55,8 @@ await part(3, () => {
   const r = S.json(`{at:__see(__f[0]+2,__f[2]),roof:__see(__f[0]+2,__f[2],{roof:1}),open:!!__open,light:__see(...__open,{lt:1}),dark:__see(...__open),thick:__thick?__see(...__thick,{lt:1}):null}`);
   ok(r.at && !r.roof, 'it sees whoever stands at the flares, but not under a roof'); ok(r.open && r.light && !r.dark, 'a little way off in the open: with a light, not in the dark', JSON.stringify(r)); ok(r.thick !== true, 'not through the crown of a living tree', r.thick == null ? 'none there' : undefined);
   /* seen beside the flares: it takes them from there */
-  const b = S.json(`(()=>{const e=__e;__see(...__open,{lt:1});e.ai=null;e.out=0;const p=[...e.pos];__come(0);for(let i=0;i<1500&&!e.out;i++){e.life=100;if(!heliUp(e)){e.lt=e.lt||{k:'torch',lit:1,fuel:99};if(!e.lt.lit)e.lt.lit=1}__frame(1/30,{});if(heliUp(e)&&!window.__b)window.__b=[G.md.hl.i,dist2(heliPlace(G.md.hl.i).f,p),dist2(heliPlace(G.md.hl.i).f,__f)]}return {out:!!e.out,b:window.__b}})()`);
-  ok(b.out && b.b && b.b[0] == 9 && b.b[1] < 9, `it takes them from beside the flares too (${b.b && b.b[2].toFixed(0)} m from there)`, JSON.stringify(b));
+  const b = S.json(`(()=>{const e=__e;__see(...__open,{lt:1});e.ai=null;e.out=0;const p=[...e.pos];__come(0);for(let i=0;i<1500&&!e.out;i++){e.life=100;if(!heliUp(e)){e.lt=e.lt||{k:'torch',lit:1,fuel:99};if(!e.lt.lit)e.lt.lit=1}__frame(1/30,{});if(heliUp(e)&&!window.__v){G.me=e;const v=heliView(.03);window.__v=!!v&&[...v.cam,...v.D].every(isFinite)&&v.cam[1]>terrainH(v.cam[0],v.cam[2])}if(heliUp(e)&&!window.__b)window.__b=[G.md.hl.i,dist2(heliPlace(G.md.hl.i).f,p),dist2(heliPlace(G.md.hl.i).f,__f)]}return {out:!!e.out,b:window.__b,v:!!window.__v}})()`);
+  ok(b.v, 'and there too you see yourself being drawn up'); ok(b.out && b.b && b.b[0] == 9 && b.b[1] < 9, `it takes them from beside the flares too (${b.b && b.b[2].toFixed(0)} m from there)`, JSON.stringify(b));
 });
 
 /* ---------- picked up ---------- */

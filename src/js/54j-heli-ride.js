@@ -33,7 +33,7 @@ function heliView(dt) {
   const x = heliUp(me), h = G.md && G.md.hl;
   if (x && (RV.id !== me.id || RV.t !== x[1] && RV.md !== G.md || RV.off)) {   // it begins
     const f = heliPlace(h.i).f, y = CAMV.pos ? atan2(CAMV.pos[0] - f[0], CAMV.pos[2] - f[2]) : 0;
-    Object.assign(RV, {id: me.id, md: G.md, t: x[1], skip: 0, end: 0, off: 0, f, dy: 0, t0: T0, said: 0}); const R = heliAt(G.t), T_ = heliW(R, HC.hook), hd = [T_[0] - R.p[0], T_[2] - R.p[2]], hl = hypot(...hd) || 1, P_ = heliStage().T[h.i].p, sm = [P_[0] - f[0], P_[2] - f[2]], sl = hypot(...sm) || 1;
+    Object.assign(RV, {id: me.id, md: G.md, t: x[1], skip: 0, end: 0, off: 0, f, dy: 0, t0: T0, said: 0}); const R = heliAt(G.t), T_ = heliW(R, HC.hook), hd = [T_[0] - R.p[0], T_[2] - R.p[2]], hl = hypot(...hd) || 1, P_ = heliStage().T[heliFlares(f)[0]].p, sm = [P_[0] - f[0], P_[2] - f[2]], sl = hypot(...sm) || 1;
     RV.top = max(6, T_[1] - f[1] - 9.5); RV.y = rideSide(f, y, hd.map(v => v / hl), RV.top, sl > .5 ? sm.map(v => v / sl) : [0, 0]); const o = [sin(RV.y), 0, cos(RV.y)], c = madd(f, o, RV.len); RV.base = [c[0], max(terrainH(c[0], c[2]) + .8, f[1] + 1.1), c[2]]; RV.cam = null;
     IN.d = {}; IN.e = {}; handsOff && handsOff(1);
   }
