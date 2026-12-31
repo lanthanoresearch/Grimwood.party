@@ -38,7 +38,10 @@ function refreshHold(e){if(e.mon)return;const h=[null,null];const L=okL(e,0),R_=
 const itemDirty=i=>G.dirty.set(i.id,i);
 function dropItem(e,slot,v){const it=e[slot];if(!it)return null;/* the fire kit is never dropped: it goes back into its pouch (39m, 54d) */if(it.k=='fkit'){e[slot]=null;refreshHold(e);return null}if(it.open)it.open=0;/* (36d: a map falls folded) */const W=e.rig.w,i=slot=='lt'?(e.hold[0]&&e.hold[0].r=='light'?0:1):(e.mon||e.hold[1]&&e.hold[1].r=='tool'?1:0);e[slot]=null;const has=W&&W.haR,S=i?'R':'L';let p=has?[...W['ha'+S]]:add(e.pos,[0,1,0]);const g=has&&W['gr'+S]?[...W['gr'+S]]:slot=='lt'?[.05,1,.05]:[sin(e.yaw),.1,cos(e.yaw)];
  if(HEADK[it.k]&&W&&W.hea)p=add(W.hea,[0,.12,0]);it.d=norm(g);it.p=madd(p,it.d,(ROD[it.k]||[0,0,0])[2]);it.lean=0;it.v=v||[e.vel[0]*.8+sin(e.yaw)*.7+(random()-.5)*.6,.35+e.vel[1]*.5,e.vel[2]*.8+cos(e.yaw)*.7+(random()-.5)*.6];it.w=v?3:1.6;launchItem(it,e.id);refreshHold(e);return it}
-function launchItem(it,by){delete it.o;/* (off the belt: 39m-slots) */it.fly=1;it.q=null;it.stuck=0;it.by=by;if(!G.items.includes(it))G.items.push(it);G.dirty.set(it.id,it)}
+/* a number of its own among what lies about: whoever comes back starts with the same numbers as the things their last body left,
+   and a new host counts from the start again. Two things with one number are one thing on everybody else's page */
+function idFree(it){while(G.items.some(o=>o!==it&&o.id==it.id))it.id=G.nid++}
+function launchItem(it,by){delete it.o;/* (off the belt: 39m-slots) */it.fly=1;it.q=null;it.stuck=0;it.by=by;idFree(it);if(!G.items.includes(it))G.items.push(it);G.dirty.set(it.id,it)}
 /* taking something up, and where it goes: takeItem in 39m-slots */
 /* --- movement --- */
 function trySurf(e,step){const s=surf(e.pos[0],e.pos[2],e.pos[1]);return s}

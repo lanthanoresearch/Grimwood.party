@@ -25,6 +25,11 @@ for (const [what, how, i] of die) {
     return[a,h.pk.fkit,l&&l.n,h.tool.ammo,q&&q.n]})()`);
   ok(v.join() == 'true,6,2,6,4', 'a tin of fires and a box of rounds: what does not fit stays, nothing is lost or made', v); }
 
+/* on everybody's page as well: a second life has the same numbers in its start kit as the first, and a new host counts from the start */
+{ const v = J(`(()=>{G.items=[];const d={id:910,own:'x',name:'R',ap:cleanAp({st:0,pg:0})},go=()=>{const h=mkLate(d,[...D0.pos],0);killH(h,'claw')};go();go();const a=G.items.filter(i=>i.k=='torch').length;G.nid=5000;for(const h of [mkLate({...d,id:911},[...D0.pos],0)]){fill(h);killH(h,'claw')}G.nid=5000;const h=mkLate({...d,id:912},[...D0.pos],0);fill(h);killH(h,'claw');
+    return[a,G.items.length,new Set(G.items.map(i=>i.id)).size]})()`);
+  ok(v[0] == 2 && v[1] > 30 && v[1] == v[2], 'two lives, two hosts: no two things on the ground share a number', v); }
+
 /* ---- the weight ---- */
 const sp = o => J(`(()=>{const h=${o.who || 'D9'};Object.assign(h,{tool:null,lt:null,back:null,wt:null,nvg:null,helm:null,hip:[],pk:{}},${o.k});const v=heroStatsOf(h).speed.total;return v})()`);
 E(`globalThis.D9=mkHunter({id:901,name:'W',ap:cleanAp({}),pos:[0,0,0],yaw:0});globalThis.DS=mkHunter({id:902,name:'S',ap:{...cleanAp({}),str:5,b:.6},pos:[0,0,0],yaw:0});0`);

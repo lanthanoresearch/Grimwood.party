@@ -1159,6 +1159,8 @@ function becomeHost(old, who) {
   if (G.phase != 'menu' && G.setup) {
     nsFlush();   // everything still in the jitter buffer, and everyone where the newest snapshot had them (72-netsync)
     G.host = true; G.rin = {}; G.inp = {};
+    /* new things get numbers after those the last host gave out */
+    G.nid = 1 + max(G.nid, ...[...G.items.map(i => i.id), ...mfAll().map(f => f.u)].filter(n => n < 3e4));
     let mi = 0;
     for (const e of G.ents) {
       if (e.mon) mi++;
