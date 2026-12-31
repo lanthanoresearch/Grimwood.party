@@ -113,7 +113,7 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 @container adv (min-width:1000px){#advO{columns:3}}
 @container osec (max-width:400px){#sWake{gap:5px}#sWake>button{font-size:12px;padding-inline:0;letter-spacing:-.02em}}
 @container osec (max-width:350px){
- .amtw,#amts .tl .tn{letter-spacing:-.06em}#sLeg .tn{letter-spacing:-.03em}#opts .tn{letter-spacing:-.03em}
+ .amtw,#amts .tl .tn{letter-spacing:-.06em}#sLeg .tn,#sLives .tn{letter-spacing:-.03em}#opts .tn{letter-spacing:-.03em}
  #sWake{gap:4px}#sWake>button{padding-inline:0;letter-spacing:-.03em}
 }
 #adv .tl.sym:not(.find)>button{min-height:62px}#adv #amts .tl>button{min-height:44px}

@@ -10,7 +10,7 @@ const N = +arg('n', 6), SECS = +arg('secs', 300), SEEDS = arg('seeds', '1,2,3').
 for (const hard of HARD) {
   const A = [];let dead = 0, all = 0, first = [];
   for (const seed of SEEDS) {
-    const S = nodeNight({role: 'h', seed: 'DIFF' + seed, pre: `SET.max=${N};SET.mon=1;SET.mode='${MODE}';SET.opt.hard=${hard};${PRE}`});
+    const S = nodeNight({role: 'h', seed: 'DIFF' + seed, pre: `globalThis.crypto={getRandomValues:a=>a.fill(${seed})};SET.max=${N};SET.mon=1;SET.mode='${MODE}';SET.opt.hard=${hard};${PRE}`});
     S.E(`{let s=${seed}*7919+${hard};Math.random=()=>(s=(s*16807)%2147483647)/2147483647}while(hunters().length<${N}){const b=hunters()[0],id=Math.max(...G.ents.map(e=>e.id))+1,e=mkLate({id,name:'P'+id,ap:randAp()},add(b.pos,[1.5*Math.sin(id*2.1),0,1.5*Math.cos(id*2.1)]),b.yaw);e.pos[1]=terrainH(e.pos[0],e.pos[2]);G.ents.push(e)}
       for(const h of hunters())if(!h.ai)h.ai=mkHumAI(h.id);if(${NEAR}){G.t=200;const m=monsters()[0],b=hunters()[0],a=random()*TAU;m.pos=[b.pos[0]+sin(a)*${NEAR},0,b.pos[2]+cos(a)*${NEAR}];m.pos[1]=terrainH(m.pos[0],m.pos[2]);if(!m.ai)m.ai=mkMonAI(0);m.ai.rest=0}0`);
     const r = JSON.parse(S.E(`(()=>{const EP=[],W=new Map(),D=[],e0=G.t+${SECS};

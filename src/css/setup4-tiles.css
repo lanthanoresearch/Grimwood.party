@@ -122,6 +122,7 @@
 #amts .tl>button::after{width:14px;height:14px;background-size:10px}
 /* the Gatling gun under the amounts, with words of its own: its name above them, so that the five have the whole width */
 #legRow{padding-top:9px;border-top:1px solid var(--line)}#legRow>span{color:var(--ink)}
+#sLives{gap:5px;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.4fr)}#sLives>button{padding:5px 3px;font-size:13px;min-height:48px}#sLives .tn{padding-inline:0}#sLives>button::after{width:14px;height:14px;background-size:10px}
 #sLeg{gap:5px}#sLeg>button{padding:5px 3px;font-size:13px;min-height:48px}#sLeg .tn{padding-inline:0}#sLeg>button::after{width:14px;height:14px;background-size:10px}
 /* the part of Advanced options somebody came for (openAdv) */
 #advO>.here{animation:mownIn 1.4s var(--ease)}

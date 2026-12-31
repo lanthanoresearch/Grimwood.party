@@ -265,7 +265,7 @@ const ROLE_ASK = [['h', 'Person', 'Play with the others.'], ['m', 'Monster', 'Hu
 const roleArt = () => {
   const back = m => `${LAND_SKY(m, 13, 6)}<path class="l1" d="${artFirs(48, artRow(16, -2, 122, 16, 28, 2))}M0 46h120v20H0z"/><path class="l2" d="M0 54q60-5 120 0v12H0z"/>`, near = `<path class="l3" d="${artFirs(68, [[4, 52], [17, 40], [104, 42], [117, 54]])}"/>`;
   const men = (...a) => `<g fill="#e9e0c6" opacity=".92">${a.map(q => artMan(...q, '')).join('')}</g>`, mon = (x, y, s) => `<g fill="#050706" stroke="none">${artMon(x, y, s)}</g>`;
-  return {h: back(94) + near + artFire(60, 60, .95) + men([42, 63, 1.35], [79, 63, 1.35]), m: back(60) + mon(38, 14, 2) + near, e: back(60) + near + men([38, 63, 1.35]) + mon(60, 18, 1.8)};
+  return {h: back(76) + near + artFire(60, 60, .95) + men([42, 63, 1.35], [79, 63, 1.35]), m: back(60) + mon(38, 14, 2) + near, e: back(60) + near + men([40, 63, 1.35]) + mon(52, 24, 1.55)};
 };
 function roleBuild() {
   const w = $('pRole').querySelector('.choices'); if (w.childElementCount) return;
