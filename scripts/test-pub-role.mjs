@@ -122,7 +122,7 @@ test('a good moment', () => {
 });
 test('leaves', () => {
   open('h'); run(.5); join(B, 'm'); wait(B); run(1); const m0 = mon(A); leaves(B); run(1); let m = mon(A);
-  ok(m.bot && m.ai && !m.own && m.s != 'dead' && !m.left && m.id == m0.id && /monster/.test(m.name) && !A.E('G.winner'), 'its player leaves: it does not fall dead, an AI plays it again', m); ok(said(A, /^Bram left the game\.$/) && !A.E(`Object.values(G.pids).includes(${m.id})`), '  and everybody hears they left', A.J('__said'));
+  ok(m.bot && m.ai && !m.own && m.s != 'dead' && !m.left && m.id == m0.id && /monster|Pale One/.test(m.name) && !A.E('G.winner'), 'its player leaves: it does not fall dead, an AI plays it again', m); ok(said(A, /^Bram left the game\.$/) && !A.E(`Object.values(G.pids).includes(${m.id})`), '  and everybody hears they left', A.J('__said'));
   join(C, 'm'); ok(C.E('G.me.mon') && C.E('G.me.id') == m0.id, '  the next one who wants it has it'); wait(C); agree('  then'); plays(C, '  and plays it');
   B.on = 1; join(B, 'm'); ok(!B.E('G.me.mon') && said(B, /taken/), '  whoever left comes in again as anyone new', B.J('__said')); leaves(C); run(.5); leaves(B); run(.5); join(B, 'h'); ok(!B.E('G.me.mon'), '  and as a person the time after, if they like'); agree('  then');
   ok(!P.some(q => q.on && q.E(`G.ents.some(e=>e.mon&&(e.left||e.away))`)), '  no monster stands frozen or lies there');
