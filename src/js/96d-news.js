@@ -6,6 +6,15 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31r', date: '2026-12-31', title: 'Walkie-talkies, and public or private', items: [
+    'The walkie-talkie: it clips to your chest, and you just talk. Anyone else who has one hears you from far across the map, with a crackle. Close by you sound normal.',
+    'Hills, low ground and silos break it up, and sometimes nothing gets through. Pick one on the Belt page, or find one in houses, barns, cabins, camps and wrecks.',
+    'Games are Public or Private, nothing else. Public: anyone can join. Private: only with the code or an invite.',
+    'Invite friends while you set up a private game, one by one or all of them with one press.',
+    'You have a level as a hunter, one as the monster, and one for each mode. Each takes five games. Winning counts most; staying alive and helping count too.',
+    'Boot or forgive is always on in public games. Booted by three different people in one day? No public games for a week. Private games still work.',
+    'People you block cannot join your games. They are not told.'
+  ]},
   {id: '2026-12-31q', date: '2026-12-31', title: 'Fair levels, and loadouts for your friends', items: [
     'Your level now comes from how often you win, how many games you have played, and the mode you play most. A few lucky wins no longer make you a Legend.',
     'Your level may have changed with this update, and it can go up or down with how you play. None of your nights are lost: they all still count.',
@@ -26,8 +35,7 @@ const NEWS = [
     'The Pale One fights in its own way now: three quick slashes, a spring with all four limbs, biting whoever is down, and dragging people off by a leg.',
     'Every kind of kill as a monster counts for your achievements now. Many did not before.'
   ]},
-  {id: '2026-12-31n', date: '2026-12-31', title: 'Semi games, and boot or forgive', items: [
-    'A third kind of game: Semi. Pick who can join from your friends and people you played with, or let everyone in except the ones you pick.',
+  {id: '2026-12-31n', date: '2026-12-31', title: 'Boot or forgive', items: [
     'Killed by somebody on your side? Boot them from the game or forgive them. When you set up a game you can turn this off, or have it done by itself.',
     'A saved loadout can come on by itself for summer, for winter, or for a mode. Set it in Customize, Loadouts.',
     'Many more farms, barns, cabins and camps in the woods, with more to find.',
