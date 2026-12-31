@@ -75,9 +75,11 @@ function helpGoal(c, L, K) {
   if (!HELP.in) return null; const S = curStage(), T = kpOpen(), i = T.findIndex((x, i) => !G.md.d[i] && K.T.has(kpK(x.p))); if (i < 0 || helpMay(L, S, T[i], i)) return null;
   const k = kpK(T[i].p), q = K.T.get(k), tp = K.tp || {};
   for (const h of realOnes(hunters())) { const s = K.S.get(h.id); if (alive(h) && !h.out && s && G.t - s.t < 240 && !tp[h.id + '|' + k] && dist2(s.p, L.pos) < 240 && !((c.tl ||= {})[h.id] > G.t)) { c.tl[h.id] = G.t + 120; return {k: 'tell', id: h.id, p: [...s.p], at: null, until: G.t + 25 + dist2(s.p, L.pos) * .9, dw: 7} } }
-  if (c.wk === k || r01() > .5 || dist2(q.p, L.pos) > 260) return null; c.wk = k;
-  const a = atan2(L.pos[0] - q.p[0], L.pos[2] - q.p[2]), x = q.p[0] + sin(a) * 7, z = q.p[2] + cos(a) * 7; if (worldAvoid(x, z) || waterAt(x, z) != null) return null;
-  return {k: 'watch', p: [x, surf(x, z, q.p[1] + 2), z], r: null, at: null, until: G.t + 50 + dist2(q.p, L.pos) * 1.1, dw: 30 + r01() * 25};
+  /* a way out: they wait near it for the others, a few steps short, and go out with them (helpMay). A job: half of them, once */
+  const fl = S.k == 'reach', R = fl ? 15 : 7;
+  if (!fl && (c.wk === k || r01() > .5) || dist2(q.p, L.pos) > (fl ? 900 : 260)) return null; c.wk = k;
+  const a = atan2(L.pos[0] - q.p[0], L.pos[2] - q.p[2]), x = q.p[0] + sin(a) * R, z = q.p[2] + cos(a) * R; if (worldAvoid(x, z) || waterAt(x, z) != null) return null;
+  return {k: 'watch', p: [x, surf(x, z, q.p[1] + 2), z], r: null, at: null, until: G.t + 50 + dist2(q.p, L.pos) * 1.1, dw: fl ? 90 : 30 + r01() * 25};
 }
 /* Nobody stands at the foot of a ladder or in a doorway for good: after some seconds there with nothing to do they step aside (50-ai aiThink) */
 function standClear(e, A, I, dt) {

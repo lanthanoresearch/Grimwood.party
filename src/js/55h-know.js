@@ -5,7 +5,7 @@
      T  tasks and ways out they have an idea of: {p where they think it is, sure 1 once they have really seen the place}
      E  those they know to be empty        P  buildings, camps, lamps and cars they have seen: {v when they were there, lit}
      C  the ground they have walked        S  people they have seen: {p, t}
-   Something gets into it only
+   At the start: the buildings and camps within 240 m of where they set out, nothing about tonight's jobs. More gets into it only
    - through their own eyes: before them, near enough, nothing between: the lamp or the flares through the trunks, or the smoke over
      the trees where the crowns let the sky through (55g-far-signs is what a player sees there; this is the same column). Smoke far
      off gives the direction and a guess at how far: the guess gets better the closer they come;
@@ -25,7 +25,11 @@ function knowNight() {
 }
 function knowOf(h) {
   knowNight(); let K = KN.by.get(h.id);
-  if (!K) KN.by.set(h.id, K = {T: new Map(), E: new Set(), P: new Map(), C: new Set(), S: new Map(), nx: 0, sk: 0, tt: 0, sy: 0, hm: {}, mp: 0});
+  if (!K) {
+    KN.by.set(h.id, K = {T: new Map(), E: new Set(), P: new Map(), C: new Set(), S: new Map(), nx: 0, sk: 0, tt: 0, sy: 0, hm: {}, mp: 0});
+    /* the houses and camps round where they set out from they know of, as anybody does who came here: that they stand there, not what is to be done where */
+    for (const r of KN.S) if (hypot(r.x - h.pos[0], r.z - h.pos[2]) < 240) placeSeen(K, r);
+  }
   return K;
 }
 const knowsTask = (h, x) => knowOf(h).T.has(kpK(x.p)), knowsPlace = (h, r) => knowOf(h).P.has(r);
