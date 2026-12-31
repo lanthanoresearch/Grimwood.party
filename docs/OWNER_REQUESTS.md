@@ -1058,3 +1058,11 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **380.** (Dec 31, about 3:03 PM Central)
 
 > on the main site, whenever I get a message, the phone icon, the icons, so just make sure that doesn't glitch out and happen.
+
+**381.** (Dec 31, about 3:42 PM Central)
+
+> Can you keep working on more updates till then?
+
+**382.** (Dec 31, about 3:50 PM Central; on trees that fall)
+
+> The monsters shouldnt be able to just knock trees down wly nilly. Only if there like dead and able.
