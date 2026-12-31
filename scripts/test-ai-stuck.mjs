@@ -3,7 +3,7 @@
 // different team sizes, monster counts and difficulties, samples every AI every 0.5 s of game time and flags:
 //   monster: holding a 2 m spot > 6 s while living hunters exist (unless its AI says it is deliberately
 //            waiting, A.why, and then only up to that design's limit), facing a dead or downed body > 4 s
-//            (outside a kill), switching between two modes back and forth, pushing into something, circling
+//            (outside a kill, and outside what 50d does over them: A.why 'over'), switching between two modes back and forth, pushing into something, circling
 //   hunters: pushing into something, circling, standing with no goal and nobody to be with for long
 // Prints a summary table, exits non-zero on failures.
 // Usage: node scripts/test-ai-stuck.mjs [--quick] [--only name] [--secs n]
@@ -15,7 +15,7 @@ const quick = args.includes('--quick'), only = arg('--only'), secsArg = +arg('--
 /* two bodies where the night starts, the creature beside them, everyone else (the player too) hiding without lights */
 const HIDE = `const H=hunters().filter(h=>h!==G.me);killH(H[0],'claw');killH(H[1],'claw');
 for(const h of [...H.slice(2),G.me]){h.ai=null;if(h.lt)h.lt.lit=0;const a=random()*TAU,r=40+random()*30;const x=h.pos[0]+sin(a)*r,z=h.pos[2]+cos(a)*r;h.pos=[x,surf(x,z,500),z];h.crouch=1}
-const m=monsters()[0];m.pos=[H[0].pos[0]+3,0,H[0].pos[2]+2];m.pos[1]=surf(m.pos[0],m.pos[2],500);m.ai.lastV=hunters().filter(alive).length+2`;
+const m=monsters()[0];m.pos=[H[0].pos[0]+3,0,H[0].pos[2]+2];m.pos[1]=surf(m.pos[0],m.pos[2],500)`;
 /* me: 'ai' gives the local player's character an AI too, 'idle' leaves it standing, 'run' walks it away from everyone */
 const SCEN = [
   {name: 'hunt-4-idle', role: 'h', pre: 'SET.max=4;SET.mon=1;SET.opt.hard=1;SET.opt.comp=1;SET.len=10', me: 'idle', secs: 300},

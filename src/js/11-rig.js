@@ -1,5 +1,5 @@
 /* the creature's moves that stand it up on its hind legs (46c-monster-combat) */
-const MUP={claw:1,throw:1,bash:1,grab:1,smash:1,barge:1,stomp:1,slam:1,mthrow:1,lift:1};
+const MUP={claw:1,throw:1,bash:1,grab:1,smash:1,barge:1,stomp:1,slam:1,mthrow:1,lift:1,hang:1};
 /* the person a creature has hold of (its rig places its hands on them) */
 const G_ents_vic=e=>e.vic!=null&&typeof G!='undefined'&&G.ents?G.ents.find(x=>x.id===e.vic):null;
 class Rig{constructor(mon){this.mon=mon;this.J=mon===2?PALEJ:mon?MJ:HJ;this.pale=mon===2;const J=this.J;this.B=new Float32Array(BN*16);this.ph=random();this.sp=0;this.st=0;this.first=1;this.lean=0;this.roll=0;this.hy=null;this.down=0;this.held=0;this.crouch=0;this.quad=0;this.clk=random()*50;this.P={};
@@ -86,6 +86,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon===2?PALEJ:mon?MJ:HJ;this.pale
   if(M&&e.state=='hold'){/* upright, the weight of someone held out in front */cp=lerp(cp,.12,.85);pel=add(pel,[-fw[0]*.05,-.04,-fw[2]*.05])}
   if(M&&a.n=='slam'){/* hauls them up over its head and drives them into the ground */const up=smooth(0,.36,at)*smooth(.5,.4,at),dn=smooth(.38,.5,at)*smooth(a.len,.75,at);cp+=-.36*up+.8*dn;pel=add(pel,[fw[0]*.3*dn,.05*up-.36*dn,fw[2]*.3*dn])}
   if(M&&a.n=='mthrow'){/* winds round, then hurls them */const w=smooth(0,.3,at)*smooth(.44,.32,at),r=smooth(.32,.46,at)*smooth(a.len,.62,at);cy+=.7*w-.45*r;cp+=-.12*w+.38*r;hipY+=.3*w-.2*r;pel=add(pel,[fw[0]*.25*r,-.1*r,fw[2]*.25*r])}
+  if(M&&(a.n=='hang'||a.n=='drag'||a.n=='paw')){/* a body in its hands (50d) */const q=mullBody(a,at);cp+=q[0];pel=add(pel,[fw[0]*q[0]*.18,q[1],fw[2]*q[0]*.18]);cy+=q[2]}
   if(M&&a.n=='bash'){/* rears back, then the whole body goes into the blow */const L=a.len/.8,w0=smooth(0,.2*L,at)*smooth(.32*L,.22*L,at),w1=smooth(.22*L,.36*L,at)*smooth(.8*L,.45*L,at);cp+=.42*w1-.22*w0;pel=add(pel,[fw[0]*.3*w1,-.12*w1,fw[2]*.3*w1])}
   if(M){const tg=[cy,cp,pr,hipY,...pel].map((v,j)=>v-bs0[j]),o=this.aBD||tg,w=clamp((this.anSw||0)/.16),d=tg.map((v,j)=>lerp(v,damp(o[j],v,10,dt),w));this.aBD=d;cy=bs0[0]+d[0];cp=bs0[1]+d[1];pr=bs0[2]+d[2];hipY=bs0[3]+d[3];pel=[bs0[4]+d[4],bs0[5]+d[5],bs0[6]+d[6]]}
   if(stg>0){cp-=.35*stg;pr+=sin(c*23)*.1*stg}
@@ -187,6 +188,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon===2?PALEJ:mon?MJ:HJ;this.pale
      if(a.n=='mthrow'){const w=smooth(0,.3,at),r=smooth(.3,.44,at);g=mix3(mix3(g,CR([sg*.24,.55,-.42]),w),CR([sg*.16,.42,1.42]),r)}
      t=g;hd=[-sg*.6,0,.8]}
     else if(a.n=='slam'||a.n=='mthrow'){/* empty hands follow through, then come back */const r=smooth(a.n=='slam'?.5:.44,a.len,at);t=mix3(a.n=='slam'?CR([sg*.22,-.95,1.25]):CR([sg*.18,.2,1.3]),t,r)}
+    if(a.n=='hang'||a.n=='drag'||a.n=='paw'){const q=this.mullHand(a,at,i,sh,t,CR,fw,lf,gy);if(q){t=q[0];hd=q[1];hdW=null}}/* 50d */
     /* (not while it has someone in its hands: off a bump or a ledge with them, the hands keep their hold) */if(i)this.airA=damp(this.airA||0,air&&e.state!='hold'&&e.state!='kill'?1:0,6,dt);if(this.airA>.01){/* the long arms swing up into the air and back down as the body lands over a moment, never in one frame */const g=CR([sg*.5,.45,.95]),k=smooth(0,1,this.airA);t=mix3(t,g,k);hd=k>.99||!hd?[0,0,1]:norm(mix3(hd,[0,0,1],k))}
     if(tree&&CF){/* hands round the trunk, hand over hand along its axis */const lh=cgH.lift[i],gw=PO&&!e.tree.wl,g=CF.grip(cgH.y[i],gw?1.2:1.5,sg,(gw?.07:.1)+.16*lh);if(gw){/* its hand is as long as a trunk is thick: the palm is laid on the bark with the wrist back on this side, turned in so that the fingers close round the wood */const y=cgH.y[i],N=CF.grip(y,0,sg,0),r=dist(N.p,CF.grip(y,PI,sg,0).p)/2;let T=norm(cross(g.d,g.U));if(dot(T,N.d)>0)T=mul(T,-1);const ca=clamp((r-.012)/(r+.07),.55,.97);gt=sub(mul(T,ca),mul(g.d,sqrt(1-ca*ca)));g.p=madd(g.p,gt,-len(sub(J['ha'+s],J['wr'+s])))}/* onto the trunk the hands reach from where they were over the moment the body moves across (trK), not in one frame; where they hold is kept relative to the shoulder for letting go */const kT=smooth(0,1,this.trK);t=kT>.995?g.p:PO?armRound(sh,t,g.p,kT,add(mul(lf,sg*.8),fw)):mix3(t,g.p,kT);(this.tgH||(this.tgH=[]))[i]=sub(t,sh);{const q=sub(g.d,mul(g.U,.5));pole=kT>.995?q:mix3(norm(pole),norm(q),kT)/* (the elbow turns over with the hand, not ahead of it) */}hd=null;grip=g.U}
     else if(M&&this.trK>.01&&this.tgH&&this.tgH[i]){/* off the trunk: the hands leave their hold over the same moment */t=mix3(t,add(sh,this.tgH[i]),smooth(0,1,this.trK))}

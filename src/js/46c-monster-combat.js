@@ -40,7 +40,7 @@ const MC_YAW = {claw: 1, grab: 1, bash: 1, stomp: 1, barge: 1};
    player's own prediction of it, 72-netsync nsMonMove, so the two agree) */
 function monAnimMul(m) {
   const n = m.anim && m.ground ? m.anim.n : '';
-  return n == 'claw' || n == 'grab' ? .55 : n == 'smash' ? .22 : n == 'slam' || n == 'mthrow' ? .3 : 1;
+  return n == 'claw' || n == 'grab' ? .55 : n == 'smash' ? .22 : n == 'slam' || n == 'mthrow' || n == 'hang' ? .3 : n == 'drag' ? .55 : n == 'paw' ? .4 : 1;
 }
 /* turning toward the look when not walking that way: that bulk swings round quickly, but not at any speed (a flick of the
    view behind it turns it over a few tenths of a second). Blows that steer the body themselves are left alone. */
@@ -270,6 +270,8 @@ function monHitH(m, H, dmg, dir, kn, how, at) {
   dmg *= mtOf(m).hit; if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = .07;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
+  /* (an AI creature does not always kill with it: 50c-left) */
+  if (dmg >= H.life && leftSpare(m, H)) { dmg = max(0, H.life - rnd(12, 26)); kn = max(kn, 1) }
   m.sd = (m.sd || 0) + min(dmg, max(0, H.life));/* damage dealt, for the results */
   H.life -= dmg; const bl = bloodOn(H, how, dmg, dmg / 140);
   emit('mhit', {p: at, d: dir, n: dmg / 30, b: bl, id: m.id, h: H.id});
@@ -588,7 +590,7 @@ function monPounce(m, dt) {
   const L = [m.pos[0] + m.vel[0] * T, 0, m.pos[2] + m.vel[2] * T], f = norm([m.vel[0], 0, m.vel[2]]);
   let best = null, bd = 9;
   for (const H of hunters()) {
-    if (!alive(H) || !lowBody(H) || H.state == 'held' || H.state == 'pinned') continue;
+    if (!alive(H) || !lowBody(H) || H.state == 'held' || H.state == 'pinned' || m.ai && isLeft(H)) continue;
     const P = H.rig && H.rig.w, c = P && P.pel ? mix3(P.pel, P.che || P.pel, .5) : H.pos;
     const d = hypot(c[0] - L[0], c[2] - L[2]); if (d > min(bd, 3.2 * snapMul(m, H))) continue;
     /* only someone ahead of the leap, not behind where it took off */

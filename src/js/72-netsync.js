@@ -344,6 +344,7 @@ function nsFrame(dt, I) {
     if (e.state == 'dead') e.deadT = (e.deadT || 0) + dt;
     e.st += dt; e.moveVis = damp(e.moveVis || 0, hypot(e.vel[0], e.vel[2]) > .35 ? 1 : 0, 5, dt);
   }
+  trailStep(dt);   // (92b)
 }
 /* drawn exactly on the path between snapshots; when the path itself jumps (new snapshots after a stall replace a
    guess, the render time caught up after a stall) the jump is hidden and glided away: quickly when it is small,
@@ -369,7 +370,7 @@ function nsGlide(e, q, dt, cj) {
 /* ---------- player: your own person ---------- */
 /* can this page move you itself right now? Only plain walking, running, crawling, jumping and leaping */
 function nsCanPredict(e) {
-  if (!alive(e) || e.kst || e.wsw || e.away) return false;
+  if (!alive(e) || e.kst || e.wsw || e.away || e.sub) return false;
   if (e.mon) {
     if (e.state != 'ok') return false;
     /* a lunge at someone, or a blow that steers the body itself (the stomp's step in, the committed barge): the host's
