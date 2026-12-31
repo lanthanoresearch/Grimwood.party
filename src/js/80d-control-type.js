@@ -16,7 +16,7 @@ const devShown = () => ctype() == 'auto' ? DEV : ctype();
 const inNight = () => playing() && !navUi();
 /* may keys and the mouse play the night? */
 const kbPlays = () => ctype() == 'auto' || ctype() == 'kb';
-const CT = {n: 0, at: 0, by: '', how: '', off: 0, box: null, tap: -1e9, m: null, far: false};
+const CT = {n: 0, at: 0, by: '', how: '', off: 0, box: null, tap: -1e9, m: null, far: false, len: 0, busy: -1e9};
 const devHas = d => d == 'pad' ? !!padOf() : d == 'touch' ? TOUCH0 || navigator.maxTouchPoints > 0 : true;
 
 function setDev(d, force) {
@@ -89,12 +89,14 @@ addEventListener('mousemove', e => {
   let m = CT.m; if (!m || t - m.t > 500) m = CT.m = {t, x: 0, y: 0, big: 0};
   m.x += e.movementX; m.y += e.movementY; m.big = max(m.big, abs(e.movementX) + abs(e.movementY));
   /* (one single leap is the browser putting it somewhere, no hand) */
-  const l = abs(m.x) + abs(m.y); if (l < 20 || l - m.big < 5) return;
+  /* (while the controller is being held and moved, a knock against the desk is not enough: it would stop you in the middle of a run) */
+  const l = abs(m.x) + abs(m.y); if (l < (DEV == 'pad' && t - CT.busy < 400 ? 160 : 20) || l - m.big < 5) return;
   CT.m = null; navMode(''); devUsed('kb', false, 'mouse');
   if (ctype() == 'pad') { document.body.classList.add('cms'); clearTimeout(CT.cms); CT.cms = setTimeout(() => document.body.classList.remove('cms'), 2500) }   // (its arrow is hidden while the controller plays)
 }, true);
 /* the controller (86 padPoll): a button, or a stick pushed out from its middle. One that rests off it, or is stuck, is no push */
 function padUsed(btn, l) {
+  if (btn || abs(l - CT.len) > .015) CT.busy = performance.now(); CT.len = l;
   const far = CT.far ? l > .3 : l > .5, push = far && !CT.far; CT.far = far;
   if (btn || push || far && DEV == 'pad') devUsed('pad', btn || push);
 }

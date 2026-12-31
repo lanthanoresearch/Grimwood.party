@@ -6,7 +6,7 @@
    - It is only there for keys and controllers: a touch, a click or a moved mouse takes it away.
    - A list that is drawn again keeps the focus: on the same control, or on its nearest neighbour.
    On-screen keyboard and choices for a controller: 97c-osk. The buttons shown at the bottom: 97d-nav-hints. */
-const NV = {mode: '', root: null, last: null, ax: null, hist: [], rep: null, repT: 0, repN: 0, ring: null, raf: 0};
+const NV = {mode: '', root: null, last: null, ax: null, hist: [], rep: null, repT: 0, repN: 0, stk: '', ring: null, raf: 0};
 const NAV_SEL = 'button,input:not([type=hidden]):not([type=file]),select,textarea,a[href],summary,[role=button],[tabindex]:not([tabindex="-1"])';
 /* what belongs to playing, never to a menu */
 /* (.lza: the arrows and dots beside the pictures of More games; left and right on the pictures do the same, _arrow) */
@@ -64,6 +64,12 @@ const navGap = (v, a, b) => v < a ? a - v : v > b ? v - b : 0;
 /* the next control that way. Looked for close by first (its own group, its section, its column), then further out:
    down goes to the next row, in it to what is nearest under you; sideways along the row, and with nothing beside it to
    the nearest thing on that side */
+/* the two blocks a page is split into between these two controls: how they stand to one another */
+function navBlocks(a, b) {
+  let A = a, B = b; while (A.parentElement && !A.parentElement.contains(b)) A = A.parentElement; const P = A.parentElement; while (B.parentElement && B.parentElement !== P) B = B.parentElement;
+  const p = A.getBoundingClientRect(), q = B.getBoundingClientRect(), w = min(p.right, q.right) - max(p.left, q.left), h = min(p.bottom, q.bottom) - max(p.top, q.top);
+  const tall = min(p.height, q.height); return {beside: w <= 4 && h > 0, over: h <= 4 + tall * .2 && w > 0, tall};
+}
 /* categories standing under one another at the side of a page */
 const navSide = g => { const L = navList(g); return L.length > 2 && L[1].getBoundingClientRect().top >= L[0].getBoundingClientRect().bottom - 4 };
 function navFind(cur, list, x, y) {
@@ -76,10 +82,10 @@ function navFind(cur, list, x, y) {
   let t = navNear(cur, list, x, y);
   /* left from below the last category: still to them */
   if (x < 0 && !t && !own) { const l = cur.getBoundingClientRect().left; t = list.find(b => { const g = b.closest('[role=tablist]'); return g && b.getBoundingClientRect().right <= l + 4 && navSide(g) }) || null }
-  const g = x > 0 && t && own; if (!g || g.contains(t)) return t;
+  const g = x > 0 && own; if (!g || t && g.contains(t)) return t;
   /* out of the categories at the left: to the top of their page, not to whatever lies at that height */
   if (!navSide(g)) return t;
-  const f = list.find(b => g.compareDocumentPosition(b) & 4 && !g.contains(b) && !b.closest('header') && navBox(b, cur)); return f && f.getBoundingClientRect().left > g.getBoundingClientRect().left ? f : t;
+  const f = list.find(b => g.compareDocumentPosition(b) & 4 && !g.contains(b) && !b.closest('header') && navBox(b, cur)); return f && f.getBoundingClientRect().left > g.getBoundingClientRect().left + 20 ? f : t;
 }
 function navNear(cur, list, x, y) {
   /* pictures that turn with left and right (More games), with their game's button beside them on a phone sideways: down goes to it */
@@ -92,6 +98,7 @@ function navNear(cur, list, x, y) {
   /* (out of sight: on among what stands there, while there is any) */
   const inn = y && C.p && list.some(e => { const r = e.getBoundingClientRect(); return e !== cur && C.p.contains(e) && (y > 0 ? r.top >= C.b : r.bottom <= C.t) });
   const S_ = navScr(cur); let W = null, wd = 1e9; const ci = list.indexOf(cur);
+  const F = [];   // up and down: in a column beside this one, only from a small block of its own (the words at the top of the main menu)
   for (const [i, e] of list.entries()) {
     if (e === cur || e.contains(cur) || cur.contains(e)) continue;
     if (inn && !C.p.contains(e)) continue;
@@ -110,10 +117,15 @@ function navNear(cur, list, x, y) {
     if (y && !v && navScr(e).some(p => { if (p.contains(cur)) return false; const r = p.getBoundingClientRect(); return y > 0 ? r.bottom <= C.b : r.top >= C.t })) continue;
     /* sideways: how far it is from being beside you (0: it is) */
     const o = min(q.b, C.b) - max(q.t, C.t);
-    (v ? Q : Z).push({e, q, f: max(0, f), side: y || o > min(q.h, C.h) * .25 ? 0 : max(0, -o) + 1});
+    const k = {e, q, f: max(0, f), side: y || o > min(q.h, C.h) * .25 ? 0 : max(0, -o) + 1};
+    /* a page in columns: down and up keep to theirs; and what stands in the row under you or over you is not at your side */
+    if (y ? min(q.r, C.r) - max(q.l, C.l) < 4 : k.side) { const b = navBlocks(cur, e); if (y && b.beside) { if (v && b.tall < 150) F.push(k); continue } if (x && b.over) continue }
+    (v ? Q : Z).push(k);
   }
   if (W) return W;
-  if (!Q.length && y) Q.push(...Z);
+  /* what is left of the list you are in, out of sight, comes before what stands round it in plain sight */
+  if (y) for (const p of S_) { if (Q.some(k => p.contains(k.e))) break; const I = Z.filter(k => p.contains(k.e)); if (I.length) { Q.splice(0, Q.length, ...I); break } }
+  if (!Q.length && y) Q.push(...Z.length ? Z : F);
   for (let p = cur.parentElement; p; p = p.parentElement) {
     const I = Q.filter(k => p.contains(k.e) && (y || !k.side)); if (!I.length) { if (p == document.body) break; continue }
     if (!y) return I.reduce((a, b) => b.f + abs(b.q.y - C.y) * .5 < a.f + abs(a.q.y - C.y) * .5 ? b : a).e;
@@ -122,7 +134,10 @@ function navNear(cur, list, x, y) {
     /* (but a list you are in goes on out of sight: what stands round it comes after its end) */
     if (Q.some(k => k.f + k.q.h <= n.f + 1 && !p.contains(k.e) && min(k.q.r, C.r) - max(k.q.l, C.l) > 8 && !S_.some(q => q.contains(n.e) && !q.contains(k.e)))) continue;
     const s = k => navGap(ax, k.q.l, k.q.r) * 10 + abs(k.q.x - C.x) * .1;
-    return row.reduce((a, b) => s(b) < s(a) ? b : a, n).e;
+    const t = row.reduce((a, b) => s(b) < s(a) ? b : a, n);
+    /* (the nearest row is far off to the side, and something else stands right over or under you: that) */
+    if (navGap(ax, t.q.l, t.q.r) > innerWidth * .35) { const u = Q.filter(k => min(k.q.r, C.r) - max(k.q.l, C.l) > 8); if (u.length) return u.reduce((a, b) => b.f < a.f ? b : a).e }
+    return t.e;
   }
   /* sideways, nothing beside it: the nearest on that side, if it is anywhere near that height (a leap from the foot of a
      list to the head of the page is not what anybody means; up goes there) */
@@ -131,7 +146,7 @@ function navNear(cur, list, x, y) {
 }
 /* coming into a row of choices or tabs from outside: onto the one that is chosen */
 function navInto(t, cur, y) {
-  const g = t.closest('[role=tablist],[role=radiogroup],.seg'); if (!g || g.contains(cur)) return t;
+  const g = t.closest('[role=tablist],[role=radiogroup],.seg,.achf'); if (!g || g.contains(cur)) return t;
   const on = navList(g).find(b => /true/.test(b.getAttribute('aria-selected') || b.getAttribute('aria-pressed') || b.getAttribute('aria-checked'))); if (!on) return t;
   if (g.getAttribute('role') == 'tablist') return on;
   return y && abs(on.getBoundingClientRect().top - t.getBoundingClientRect().top) < 6 && navBox(on, cur) ? on : t;
@@ -149,7 +164,7 @@ function navPinned(p, e, q) {
 }
 /* put the focus there, and bring it into sight with some room round it */
 function navFocus(e, quick) {
-  if (!e) return; e.focus({preventScroll: true});
+  if (!e) return; NV.stay = null; NV.go = 1; e.focus({preventScroll: true}); NV.go = 0;
   const how = quick || S.calm ? 'auto' : 'smooth';
   for (const p of navScr(e)) {
     const r = e.getBoundingClientRect(), q = p.getBoundingClientRect(), m = min(64, max(8, (q.height - r.height) * .3)), low = q.bottom - navPinned(p, e, q);
@@ -181,7 +196,7 @@ function navScroll(p, d, n = 0) {
 /* one step that way; n: how many times it has repeated since it was pressed (0: a fresh press) */
 const padNav = (x, y) => navGo(x, y);   // its old name, in tests and in work that began before this file
 function navGo(x, y, n = 0) {
-  const T = navKeep(); if (!T) return;
+  const T = navKeep(); if (!T) return; NV.stay = null;
   const cur = document.activeElement; if (!T.list.includes(cur)) return;
   if (NV.fresh) { NV.fresh = 0; return }   // the first press only shows where you are
   if (x && navTurn(cur, x, n)) return;
@@ -189,6 +204,8 @@ function navGo(x, y, n = 0) {
   /* the filter over the list of Achievements, with the categories at its left: down goes from it into the list and up
      from there back to it, not across to them */
   if (t && y && t.getBoundingClientRect().right < cur.getBoundingClientRect().left) t = (y > 0 ? cur.closest('.achf') && navList($('achL'))[0] : cur.closest('#achL') && $('achF').querySelector('[aria-pressed=true]')) || t;
+  /* the one you are on was scrolled away while reading, and lies that way: back to it before what stands past it */
+  if (y && t) { const p = navScr(cur)[0], r = cur.getBoundingClientRect(), q = p && p.getBoundingClientRect(), b = t.getBoundingClientRect(); if (q && (y < 0 ? r.bottom < q.top + 8 && b.top <= r.top + 4 : r.top > q.bottom - 8 && b.bottom >= r.bottom - 4)) t = cur }
   if (y) {
     /* something to read lies between here and there (or past the end): that is scrolled first */
     const p = navReader(T, cur, y), k = navHere(cur), c = {top: k.t, bottom: k.b};
@@ -204,10 +221,14 @@ function navGo(x, y, n = 0) {
   if (y) { if (NV.ax == null) { const r = cur.getBoundingClientRect(); NV.ax = r.left + r.width / 2 } NV.axEl = t }
   navFocus(t, n > 0); navOpens(t, n);
 }
+/* a page that puts the focus on something of its own when its tab is opened, or a moment after (the box to search in, to write in),
+   does not get it while you are walking along the tabs */
+function navHold(t) { const g = t.closest('[role=tablist]'); NV.stay = {t, gid: g.id, to: performance.now() + 150} }
+const navHeld = k => k.t.isConnected && navShown(k.t) ? k.t : k.gid && $(k.gid)?.querySelector('[aria-selected=true]');
 /* a tab or a category opens as you come onto it; held down, only the one you stop on */
 function navOpens(t, n) {
   clearTimeout(NV.tabT); if (t.getAttribute('role') != 'tab' || t.getAttribute('aria-selected') == 'true' || !t.closest('[role=tablist]')) return;
-  const go = () => { if (document.activeElement !== t || !t.isConnected) return; t.click(); navKeep() };
+  const go = () => { if (document.activeElement !== t || !t.isConnected) return; navHold(t); const k = NV.stay; t.click(); navKeep(); const h = navHeld(k); if (h && document.activeElement !== h && navTop()?.list.includes(h)) { NV.stay = null; navFocus(h, true); navHold(h) } };
   if (n) NV.tabT = setTimeout(go, 170); else go();
 }
 /* pressed on the tab that is open: into its page */
@@ -250,6 +271,9 @@ function navSig(e) {
 }
 addEventListener('focusin', e => {
   const t = e.target; if (!(t instanceof HTMLElement) || t == document.body || !navUi()) return;
+  const k = NV.stay; if (k && t !== k.t) { const h = navHeld(k); if (h !== t) { NV.stay = null; if (h && NV.mode && performance.now() < k.to) { navFocus(h, true); return } } }
+  /* put there by the page itself, in a part of a list that is out of sight: brought into it (not when a list was only drawn again) */
+  const was = NV.last; if (NV.mode && !NV.go && was && was.el !== t && (was.key != navSig(t).key || was.root != NV.root)) queueMicrotask(() => { if (document.activeElement === t && !navBox(t, document.body)) navFocus(t, true) });
   if (t !== NV.axEl) NV.ax = NV.axEl = null;
   NV.last = navSig(t); NV.hist = [...NV.hist.filter(q => q.el !== t), NV.last].slice(-24);
 });
@@ -355,8 +379,8 @@ function navTab(d, k = 0) {
   n.click();
   /* from the tabs: on to the new tab; from inside the page: its first control */
   const T = navTop(), M = navTabs()[k] || [], s = M.find(b => b.getAttribute('aria-selected') == 'true') || M[0]; if (!T || !s) return true;
-  NV.fresh = 0; const e = on ? s : navPageOf(T, s.closest('[role=tablist]')) || s;
-  navFocus(e, true); return true;
+  NV.fresh = 0; const e = on ? s : navPageOf(T, s.closest('[role=tablist]')) || s; NV.stay = null;
+  navFocus(e, true); if (on) navHold(s); return true;
 }
 /* a screenful up or down, and the focus with it */
 function navPage(d) {
@@ -420,8 +444,11 @@ function navPad(B, was, g, dt) {
   const P = i => B[i] && !was[i], ax = i => g.axes[i] || 0;
   if (typeof OSK != 'undefined' && OSK.on && !OSK.ph) { oskPad(B, was, g, dt); return }
   if (NV.held && !B[0]) { NV.held._hold[1](); NV.held = null }
-  /* the pad and the left stick; held, it repeats after a pause */
-  const [sx, sy] = padRest(g, 0), s = max(abs(sx), abs(sy)) > .55, x = B[15] ? 1 : B[14] ? -1 : s && abs(sx) > abs(sy) ? Math.sign(sx) : 0, y = x ? 0 : B[13] ? 1 : B[12] ? -1 : s ? Math.sign(sy) : 0;
+  /* the pad and the left stick; held, it repeats after a pause. A stick is let go well inside of where it was taken, and keeps to
+     its way until another is plainly meant: a thumb that shakes at the edge, or leans a little, makes no second step */
+  const [sx, sy] = padRest(g, 0), hx = abs(sx), hy = abs(sy), s = max(hx, hy) > (NV.stk ? .36 : .55);
+  NV.stk = !s ? '' : NV.stk == 'x' ? hy > hx * 1.4 ? 'y' : 'x' : NV.stk == 'y' ? hx > hy * 1.4 ? 'x' : 'y' : hx > hy ? 'x' : 'y';
+  const x = B[15] ? 1 : B[14] ? -1 : NV.stk == 'x' ? Math.sign(sx) : 0, y = x ? 0 : B[13] ? 1 : B[12] ? -1 : NV.stk == 'y' ? Math.sign(sy) : 0;
   /* (whether it is in use, or only lies there with a stick off its middle: 80d padUsed) */
   if (DEV == 'pad' && (B.some((v, i) => v && !was[i]) || s)) navMode('pad');
   if (NV.mode != 'pad') return;

@@ -8,6 +8,7 @@
 //          scrolls, the ring is there for keys and controllers only and never cut off, and a night is played by keys alone
 // No pictures (lib-nav). Usage: node scripts/test-control-type.mjs [auto,menus,night,feel] [outDir for the pictures of the line and the ring]
 import {navBoot} from './lib-nav.mjs';
+import {FRIENDS, HOSTED} from './lib-screens.mjs';
 const PARTS = (process.argv[2] || 'auto,menus,night,feel').split(',');
 let fails = 0; const T0 = Date.now();
 const ok = (c, m) => { if (!c) fails++; console.log(((Date.now() - T0) / 1000).toFixed(0).padStart(4) + 's ' + (c ? 'ok   ' : 'FAIL ') + m); return c };
@@ -99,9 +100,18 @@ if (PARTS.includes('feel')) {
   const seen = `window.__n=[];document.addEventListener('focusin',()=>__n.push(performance.now()));`; await E(seen + '0');
   await E(`__padOn=true;__pad.buttons[13].pressed=true;__pad.buttons[13].value=1;window.__c=0;for(let i=0;i<30;i++)padPoll(.033);window.__a=__n.length;for(let i=0;i<30;i++)padPoll(.033);window.__b=__n.length-__a;__pad.buttons[13].pressed=false;__pad.buttons[13].value=0;padPoll(.016);0`);
   await is('[__a,__b]', 'held on a controller: moves in the first second, and in the second'); await is('__a>=4&&__b>__a', 'it goes faster');
+  /* a thumb that shakes at the edge of the stick, or leans, makes one step */
+  await E(`openSet('game');navMode('pad');NV.fresh=0;0`); await wait(g, 60); await E(`navFocus($('tabs').firstElementChild,true);__n.length=0;for(const v of [.6,.5,.58,.52,.6,.45,.57])for(let i=0;i<2;i++){__pad.axes=[v*.7,v,0,0];padPoll(.016)}__pad.axes=[0,0,0,0];padPoll(.016);0`); await is(`document.activeElement===$('tabs').children[1]`, 'a stick that shakes at its edge: one step'); await E(`ctlTab='kb';openSet('controls');0`); await wait(g, 40);
   await E(`$('pane').scrollTop=0;__pad.axes=[0,0,0,.9];for(let i=0;i<30;i++)padPoll(.033);__pad.axes=[0,0,0,0];padPoll(.016);0`); await wait(g, 40); await is(`round($('pane').scrollTop||[...document.querySelectorAll('#set *')].reduce((a,e)=>max(a,e.scrollTop),0))`, 'the right stick scrolls the page');
   await p.mouse.move(300, 300); for (let i = 1; i < 8; i++) await p.mouse.move(300 + i * 12, 300 + i * 6); await wait(g, 40); await is(`!(${ring})`, 'a mouse that moves: no ring');
   await E(`closeSet();0`);
+  /* walking along tabs: the page behind does not take the focus, even a moment later; and a page in columns keeps to the column */
+  await E(`${FRIENDS};frOpen();navMode('kb');NV.fresh=0;0`); await wait(g, 80); await E(`navFocus($('frTabs').firstElementChild,true);0`);
+  await key('ArrowRight'); await wait(g, 120); await is(`document.activeElement===$('frTabs').children[1]`, 'on to Find players: still on the tab, not in its search box'); await key('ArrowRight'); await wait(g, 120); await is(`document.activeElement===$('frTabs').children[2]`, 'and on to Your profile');
+  await key('ArrowRight'); await is(`document.activeElement===$('frTabs').children[2]`, 'right from the last tab stays'); await key('ArrowDown'); await is(`$('frV3').contains(document.activeElement)`, 'down: into its page');
+  await key('ArrowDown', 9); await key('ArrowUp', 3); await is(`$('frV3').contains(document.activeElement)`, 'up from its foot: through the page again, what is out of sight too, not at once to the tabs'); await E(`frClose();0`);
+  await E(`openCust('hands');navMode('kb');NV.fresh=0;0`); await wait(g, 250); await E(`navFocus($('ctabs').querySelector('[aria-selected=true]'),true);0`); await key('ArrowRight'); await is(`$('cbody').contains(document.activeElement)`, 'Customize, a category far down with a short page: right goes into it'); await E(`closeCustNow();0`);
+  await E(`${HOSTED};openAdv();navMode('kb');NV.fresh=0;0`); await wait(g, 90); const x0 = await E(`document.activeElement.getBoundingClientRect().left`); await key('ArrowDown', 4); await is(`abs(document.activeElement.getBoundingClientRect().left-${x0})<250`, 'Advanced options: down stays in its column'); await E(`closeAdv();show('menu');0`);
   /* a night by keys alone */
   await E(NIGHT); const N = n => E(`for(let i=0;i<${n};i++){T0+=.033;padPoll(.033);logic(.033)}0`); await E(`setDev('kb');0`); await N(2);
   const s0 = JSON.parse(await E(`JSON.stringify([IN.yaw,IN.pitch,G.me.pos[0],G.me.pos[2]])`));
