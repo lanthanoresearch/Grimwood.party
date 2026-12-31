@@ -225,7 +225,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   if (e.kept) { this.ragWrite(e); return }
   const r = this.rag, M = this.mon, k = this.k || 1, h = 1 / 90, PS = this.ragPoses;
   r.acc = min(r.acc + dt, .06); r.t += dt;
-  const grab = e.state == 'held' || e.state == 'pinned', AN = grab ? e.an : null, live = e.state == 'down' || grab, dead = e.state == 'dead';
+  const grab = e.state == 'held' || e.state == 'pinned', AN = grab || e.anH && e.state == 'dead' /* a body in a monster's hands: 50d */ ? e.an : null, live = e.state == 'down' || grab, dead = e.state == 'dead';
   const p = r.p, o = r.o, w = r.w;
   /* time since death (a held body may have been in the ragdoll for a while before it died) */
   if (dead) r.dT = (r.dT || 0) + dt;
@@ -319,7 +319,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     }
   }
   /* held: kicking and pushing at the arms that hold them */
-  if (AN && !e.kst) {
+  if (AN && !e.kst && !dead) {
     const th = .45 + .75 * (e.thr || 0), C = ragFrames(p).C;
     for (const [S, q] of [['L', 1], ['R', -1]]) {
       /* the legs are moved, not flung: the kick is mostly a change of place (the old position goes along
@@ -405,9 +405,10 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* water: buoyancy, drag toward the flow, sliding over the bed (46-water-body) */
   const WT = this.ragWaterPrep(e);
   /* a creature's foot on the body: the body is pushed out from under it (46c ragPushers), so a sole never sinks through.
-     Only a foot that can reach the body counts: a creature standing beside it does not keep it from coming to rest */
+     Only a foot that can reach the body counts: a creature standing beside it does not keep it from coming to rest (and where
+     the host says it rests, r.at, only one that is really on it: 88p layGo) */
   const PU = typeof ragPushers == 'function' ? ragPushers(e).map(([A, B, R]) => [mul(A, 1 / k), mul(B, 1 / k), R / k])
-    .filter(([A, B, R]) => RAGK.some(q => { const a = p[q], n = r.rad[q] + R + .3 / k; return min(dist(a, A), dist(a, B), dist(a, mix3(A, B, .5))) < n })) : [];
+    .filter(([A, B, R]) => RAGK.some(q => { const a = p[q], n = r.rad[q] + R + (r.at ? 0 : .3) / k; return min(dist(a, A), dist(a, B), dist(a, mix3(A, B, .5))) < n })) : [];
   /* how far the trunk of a dead body is off the ground. Against a rock, over a creature's foot or on the bed of a lake, a body
      that is still propped up (sitting, kneeling, held off by its own limbs) is not brought to rest: it topples, slides and drapes under its own
      weight. On open ground it settles as it is: kept loose there, one in two was still toppling two seconds later */
@@ -422,7 +423,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* a body flung through the air (thrown, slammed: 85 'fling') keeps its speed until it lands: air barely slows a person */
   const damp_ = (r.fly || e.tb) && !grab ? .998 : GT ? lerp(.995, .955, gw) : live ? (AN || WT || (e.gp || 0) > 0 ? .99 : lerp(.99, .9, smooth(.7, 1.6, r.hit)))/* (winded, they lie still: a limb that was held off by another one kept swinging till they got up) */ : lerp(lerp(.995, .93, settle) * (1 - .4 * rest), .99, prop);
   /* a body in water never sleeps (the flow keeps moving it), nor one with a creature's foot on it */
-  if (!e.frozen && (WT || PU.length || (live && e.gp > 0))) r.sleep = 0;
+  if (!e.frozen && !r.lg && (WT || PU.length || (live && e.gp > 0))) r.sleep = 0;
   /* lost to sight, far below: let go of it */
   if (gone > 170 && dead) { r.sleep = 1; r.lost = 1 }
   /* resting: nothing left to simulate, the body stays exactly as it lies */

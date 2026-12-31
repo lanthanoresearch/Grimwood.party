@@ -217,7 +217,7 @@ async function net() {
   { const a = A.E('G.me.id'), c = C.E('G.me?G.me.id:0'), p0 = A.J('v2(G.me.pos)'); hold(C, {f: 1, run: 1}); run(1); const p1 = A.J('v2(G.me.pos)'), e = A.J(`(e=>e&&+hypot(e.vel[0],e.vel[2]).toFixed(1))(G.ents.find(e=>e.id==${c}))`); hold(C, {}); ok(c && a != c && Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) < .1 && e > 1, 'each device has a person of its own, and moves only that one', {a, c, e}) }
   migrate(C, A); byeOf(leaves(A), 1); run(.5); ok(C.E(`G.pids[myPid()]==G.me.id||Object.values(G.pids).includes(G.me.id)`) && C.E('!!G.me&&alive(G.me)'), 'and it plays on when the first one goes');
   log('--- net 8: out of the public game and in again');
-  open(); B.asleep = C.asleep = 1; A.E(`Net.kind='online';leaveGame();openPlay();$('cPub').onclick();Net.on.pub({t:'pub',from:'server',to:Net.id,code:'WXYZ'});0`);
+  open(); B.asleep = C.asleep = 1; A.E(`Net.kind='online';leaveGame();openPlay();$('cPub').onclick();$('pRole').querySelector('[data-v=h]').click();Net.on.pub({t:'pub',from:'server',to:Net.id,code:'WXYZ'});0`);
   ok(A.E('LB.joining') == 'WXYZ', 'who left goes in again (the game that was left is not still theirs)', A.J('[LB.code,LB.joining]')); A.E(`joinStop();Net.kind='tabs';0`);
   for (const q of P) if (q.g.errs.length) ok(false, q.n + ': no errors', [...new Set(q.g.errs)].slice(0, 4));
 }
@@ -246,7 +246,7 @@ async function live() {
     await until(`Net.kind=='online'&&ACCT.ready`, 'online'); return Q;
   };
   const DESK = {viewport: {width: 900, height: 500}}, PHONE = {viewport: {width: 844, height: 390}, isMobile: true, hasTouch: true, deviceScaleFactor: 1};
-  const jumpIn = async Q => { await Q.until(`Net.kind=='online'`, 'online'); await Q.E(`$('bPlay').click();$('cPub').click()`) }, inNight = Q => Q.until(`G.phase=='play'&&!!G.me&&!waiting`, 'in the public game');
+  const jumpIn = async Q => { await Q.until(`Net.kind=='online'`, 'online'); await Q.E(`$('bPlay').click();$('cPub').click();$('pRole').querySelector('[data-v=h]').click()`) }, inNight = Q => Q.until(`G.phase=='play'&&!!G.me&&!waiting`, 'in the public game');
   /* everybody's page agrees whose person is whose, and no two people are one */
   const agree = async when => {
     const all = P.filter(q => q.on); let r;

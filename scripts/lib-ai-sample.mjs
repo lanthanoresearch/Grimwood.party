@@ -79,7 +79,9 @@ export function night({role = 'h', pre = '', me = 'idle', scatter = 0, seed, pos
 
 /* stuck states in a night's samples (see scripts/test-ai-stuck.mjs) */
 /* how long a deliberate hold may last, by the reason the AI gives (A.why); anything else counts after 6 s */
-export const HOLD_OK = {group: 20, lead: 12, search: 12, fight: 30, bait: 42, climb: 4, stalk: 14, watched: 9, ambush: 40, lure: 75, rest: 45, hide: 30, guard: 60, wait: 40, seat: 60, help: 40, treat: 40, feed: 9, mourn: 8, follow: 999, buddy: 999, ask: 12, light: 25, item: 10};
+export const HOLD_OK = {group: 20, lead: 12, search: 12, fight: 30, bait: 42, climb: 4, stalk: 14, watched: 9, ambush: 40, lure: 75, rest: 45, hide: 30, guard: 60, wait: 40, seat: 60, help: 40, treat: 40, feed: 9, mourn: 8, follow: 999, buddy: 999, ask: 12, light: 25, item: 10,
+  /* over somebody on the ground, not sure of them (50d, owner message 360): on purpose, and never one thing for long (test-over-dead) */ over: 100};
+const STARE = s => s[F.why] == 'over' ? 25 : 4;
 
 export function analyse(S) {
   const by = new Map();
@@ -102,12 +104,12 @@ export function analyse(S) {
       }
     }
     /* 2. staring at a body (not during its own kill) */
-    let run = 0, rs = 0;
+    let run = 0, rs = 0, mx = 4;
     for (const s of L) {
       const stare = s[F.face] && s[F.bd] < 7 && s[F.v] < .8 && s[F.st] == 'ok' && (mon || s[F.bst] == 'dead');
-      if (stare) { if (!run) rs = s[F.t]; run += .5 } else { if (run > (mon ? 4 : 10)) issues.push({id, mon, kind: 'stare', t: rs, span: run, why: s[F.why] || '-', mode: s[F.mode]}); run = 0 }
+      if (stare) { if (!run) { rs = s[F.t]; mx = 4 } mx = Math.max(mx, STARE(s)); run += .5 } else { if (run > (mon ? mx : 10)) issues.push({id, mon, kind: 'stare', t: rs, span: run, why: s[F.why] || '-', mode: s[F.mode]}); run = 0 }
     }
-    if (run > (mon ? 4 : 10)) issues.push({id, mon, kind: 'stare', t: rs, span: run, why: '-', mode: L[L.length - 1][F.mode]});
+    if (run > (mon ? mx : 10)) issues.push({id, mon, kind: 'stare', t: rs, span: run, why: '-', mode: L[L.length - 1][F.mode]});
     /* 3. pushing into something: wants to move, does not */
     run = 0;
     for (const s of L) {

@@ -43,3 +43,6 @@ hiding from a monster is actually realistic, but you're not going to be able to 
   gentle ground first), 8 cells a step so no frame waits for it, and walks it point by point (A.dto.q). Solved: seed 7 with
   6 trips, -307,536 to -291,466, and seed 4's ridge at -955,-280. Seed 7's 215,417 to 205,337 is not stuck: it walks 900 m
   round by a ford, longer than the test allows.
+
+LATER (owner message 360): the monster stays over a body on purpose now, sometimes far too long (50d-over-the-dead.js, A.why 'over'), because leaving at once told everybody
+that somebody was dead. It always does something there and always goes; a monster that only stares is still a fault (test-ai-stuck, test-over-dead).
