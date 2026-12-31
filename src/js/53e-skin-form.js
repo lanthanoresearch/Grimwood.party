@@ -147,7 +147,7 @@ function skinStep(m, I, dt) {
   if (!skinIs(m)) { m.charge = 0; const p0 = [...m.pos]; f(m, skinIdle(I), dt); return skinGrow(m, p0, dt) }
   if (typeof m.dis != 'number') { const l = m.dis; m.dis = 0; m.skD = l } const l = m.skD; m.dis = l; const p = skinSelf(m); p.dis = m.skd || 0; p.en = 60; p.tired = false;
   nsHunMove(p, skinBusy(m) ? skinIdle(I) : skinAsk(I), dt); m.skd = p.dis } }
-{ const f = nsCanPredict; nsCanPredict = e => f(e) && !(skinIs(e) && (e.ov || e.psh)) }
+{ const f = nsCanPredict; nsCanPredict = e => f(e) && !(skinIs(e) && e.ov) }
 /* how fast: a run is SKW.run whoever it looks like, a walk is anybody's; both slower while it changes or is hurt */
 function skinMul(e, run) {
   const m = e.of; if (!m) return skinHeld(e) ? SKW.slow : 1; if (skinBusy(m)) return SKW.slow;

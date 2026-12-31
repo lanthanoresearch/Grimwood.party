@@ -89,7 +89,7 @@ function sbDrawTile(a, b) {
   const lod = Q === QUAL.high ? 0 : 1;
   const tr = SP.map(() => []), rk = [[], [], [], []], lg = [], lb = [], br = [[], [], []], pp = {};
   for (const c of cs) {
-    for (const t of c.trees) if (inT(t.x, t.y + t.H * .5, t.z, t.H * .6 + 4)) tr[t.sp].push(t);
+    for (const t of c.trees) if (!t.cu && inT(t.x, t.y + t.H * .5, t.z, t.H * .6 + 4)) tr[t.sp].push(t);
     for (const r of c.rocks) if (inT(r.x, r.y, r.z, max(...r.k) * 1.5 + 2)) rk[r.v].push(r);
     for (const l of c.logs) if (inT(l.x, l.a[1], l.z, l.l * .6 + 2)) lg.push(l);
     for (const l of c.limbs) if (inT(l.x, l.y, l.z, 4)) lb.push(l);

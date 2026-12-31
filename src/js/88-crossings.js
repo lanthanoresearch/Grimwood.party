@@ -169,18 +169,8 @@ function natStepE(e, I, dt) {
   }
   e.nsl = on;
 }
-/* the dead trees that lean over the water: who pushes, and when one goes (host) */
-function natStep(dt) {
-  for (const N of NATS) if (N.k == 'snag' && !N.st) {
-    /* (whoever is set against it: 88c), or a blow of the creature's */
-    let f = pushForce(N);
-    for (const e of G.ents) if (e.mon && !e.out && e.anim && e.anim.hit && abs(e.pos[0] - N.x) < 3.4 && abs(e.pos[2] - N.z) < 3.4) { const dx = N.x - e.pos[0], dz = N.z - e.pos[2], l = hypot(dx, dz) || 1; if (l < 3.3 && (sin(e.yaw) * dx + cos(e.yaw) * dz) / l > .5) f += 9 }
-    if (f && !(N.cr > G.t)) { N.cr = G.t + .8; emit('snag', { i: N.id, p: f > PUSH_NEED ? 2 : 1 }) }
-    N.pu = f > PUSH_NEED ? N.pu + dt * (f > 5 ? 4 : f > 2.5 ? 1.1 : .8) : max(0, N.pu - dt * .5);
-    if (N.pu > 1) { emit('snag', { i: N.id }); natGo(N) }
-  }
-  natTick();
-}
+/* (the dead trees that lean over the water are cut, or beaten down by the creature: 88t-trees) */
+function natStep() { natTick() }
 function natGo(N) { if (N.st) return; N.st = 1; N.t0 = G.t; N.T = 1.5 + N.l.l * .06; NATF.push(N) }
 /* one that has reached the other side is a log from now on (every page) */
 function natTick() { if (NATF.length) NATF = NATF.filter(N => { if (N.st == 1 && G.t - N.t0 >= N.T) natLand(N); return N.st == 1 }) }
@@ -198,7 +188,7 @@ function natEv(e) {
   if (e.p) { N.tv = (N.tv || 0) + .16 * e.p; N.tw = 1; if (!NATF.includes(N)) NATF.push(N); sfx(e.p > 1 ? 'groanw' : 'creakb', [N.x, N.y + 1.5, N.z], .5 * e.p); return }
   sfx('crackb', [N.x, N.y + .5, N.z], 1.5); sfx('groanw', [N.x, N.y + 2, N.z], 1.2); if (!G.host) natGo(N);
 }
-/* the sway of a snag being pushed, the give of a trunk in a jam (every page) */
+/* the sway of a snag being cut, the give of a trunk in a jam (every page) */
 function natFx(dt) {
   if (!NATF.length) return; if (!G.host) natTick();
   NATF = NATF.filter(N => {
@@ -305,8 +295,8 @@ function spansFx(dt) {
 /* the wobble, or losing your balance on the ground, whichever is worse: [how much, which way] (the rig, 11-rig) */
 function wobOf(e) { const w = abs(e.wb || 0) * .92 + (e.onl && !e.strd ? .1 : 0), b = e.bal || 0; return w > b ? [w, (e.wa || 0) + ((e.wb || 0) < 0 ? PI : 0)] : [b, e.balA] }
 /* over the wire (only while there is something to say) */
-const packCross = e => e.wb || e.onl || e.lgt > 0 || e.tb || e.psh || e.rp || e.cold > .3 || e.ov ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0, e.tb ? 1 : 0, e.psh || 0, e.rp || 0, e.psd || 0, e.cold > .3 ? r2(e.cold) : 0, packOver(e)] : 0;
-function unpackCross(e, q) { unpackOver(e, q && q[11]); e.cold = q && q[10] || (e === G.me ? min(e.cold || 0, .3) : 0)/* (below .3 a page works out its own: 55e) */; if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd, e.tb, e.psh, e.rp, e.psd] = q; else e.wb = e.lgt = e.onl = e.strd = e.tb = e.psh = e.rp = 0 }
+const packCross = e => e.wb || e.onl || e.lgt > 0 || e.tb || e.rp || e.cold > .3 || e.ov ? [r2(e.wb || 0), r2(e.wa || 0), e.lgt > 0 ? r2(e.lgt) : 0, e.lgi || 0, e.onl ? 1 : 0, e.strd ? 1 : 0, e.tb ? 1 : 0, 0, e.rp || 0, 0, e.cold > .3 ? r2(e.cold) : 0, packOver(e)] : 0;
+function unpackCross(e, q) { unpackOver(e, q && q[11]); e.cold = q && q[10] || (e === G.me ? min(e.cold || 0, .3) : 0)/* (below .3 a page works out its own: 55e) */; if (q) [e.wb, e.wa, e.lgt, e.lgi, e.onl, e.strd, e.tb, , e.rp] = q; else e.wb = e.lgt = e.onl = e.strd = e.tb = e.rp = 0 }
 
 /* ---------- an AI on something narrow or broken ---------- */
 function aiCross(e, I) {
