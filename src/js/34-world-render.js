@@ -8,17 +8,17 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
       if (!inFr(fr, p.x, p.y + T.r, p.z, T.r * 2.2)) continue;
       (pp[p.mk || p.k] || (pp[p.mk || p.k] = [])).push(p);
     }
-    if (c.d < 60 && c.stb) for (const b of c.stb) if (hypot(b.base[0] - cam[0], b.base[2] - cam[2]) < 45) stb[b.kind].push(b);
+    if (c.d < 60 && c.stb) for (const b of c.stb) if (!lobGlade(b.base[0], b.base[2]) && hypot(b.base[0] - cam[0], b.base[2] - cam[2]) < 45) stb[b.kind].push(b);
     if (c.d < 150) for (const b of c.br) {
       const d = hypot(b.base[0] - cam[0], b.base[2] - cam[2]);
-      if (d > 85 || !inFr(fr, b.base[0], b.base[1], b.base[2], b.len)) continue;
+      if (d > 85 || lobGlade(b.base[0], b.base[2]) || !inFr(fr, b.base[0], b.base[1], b.base[2], b.len)) continue;
       brs[b.kind * 2 + (d > 24 ? 1 : 0)].push(b);
     }
   }
   for (const c of near) {
     if (tp) {
       for (const p of c.props) if (hypot(p.x - tp[0], p.z - tp[2]) < 26) (pt[p.mk || p.k] || (pt[p.mk || p.k] = [])).push(p);
-      for (const b of c.br) if (hypot(b.base[0] - tp[0], b.base[2] - tp[2]) < 16) brT[b.kind].push(b);
+      for (const b of c.br) if (!lobGlade(b.base[0], b.base[2]) && hypot(b.base[0] - tp[0], b.base[2] - tp[2]) < 16) brT[b.kind].push(b);
     }
     if (!bk) {   /* while the sun is the light (dusk), static things still go in the per-frame map */
       for (const p of c.props) if (hypot(p.x - sunFoc[0], p.z - sunFoc[2]) < 45) (ps[p.mk || p.k] || (ps[p.mk || p.k] = [])).push(p);
