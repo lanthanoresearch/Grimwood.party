@@ -127,7 +127,7 @@
  .lbar .loCv,#bPose svg{display:none}#bPose{padding:4px 6px 4px 12px}#bPoseAll{width:40px}.lbar #roleRow .tl{gap:5px}.lbar #roleRow .tl>button{grid-auto-flow:row;gap:1px;padding:3px 1px;font-size:max(12px,var(--fs-xs))}.lbar #roleRow .ti{width:19px;height:19px}
 }
 /* (a long pose on two short lines: there is no room for one) */
-@media (max-height:500px) and (min-aspect-ratio:4/5){.lbar #bPose{padding:2px 4px 2px 9px}.lbar #bPose>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.1}.lbar #bPoseAll{width:34px}.lbar:has(#bGo[hidden]) #poseRow{flex-basis:150px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.lbar #bPose{padding:2px 4px 2px 9px}.lbar #bPose>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.1}.lbar:has(#bGo[hidden]) #poseRow{flex-basis:150px}}
 /* the smallest: the words go where a picture says it */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:640px){
  #lobby.inlobby .lcols{grid-template-columns:182px minmax(0,1fr)}
@@ -140,6 +140,7 @@
  .lbar #loadRow{flex:1 1 76px}.lbar>.f>span{white-space:nowrap}.lbar #bGo{flex-basis:96px}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:640px){.lbar #roleRow{flex-basis:138px}.lbar #poseRow,.lbar:has(#bGo[hidden]) #poseRow{flex-basis:66px}.lbar #bGo{flex-basis:80px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:880px){.lbar #bPoseAll{width:34px}}
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:600px){.lbar #poseRow,.lbar:has(#bGo[hidden]) #poseRow{flex-basis:40px}.lbar #bPose{border-radius:9px}.lbar #bPoseAll{display:none}}   /* (holding the pose opens them all) */
 @media (max-height:340px) and (min-aspect-ratio:4/5){.lbar>.f>span{display:none}#lobby.inlobby .mwho{display:none}}
 

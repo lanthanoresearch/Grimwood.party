@@ -160,7 +160,7 @@ async function net() {
     for (let i = 0; i < 80 && A.E('G.phase') != 'play'; i++) A.E(`G.ct=CUTL;T0+=.05;logic(.05);0`);
     calm(A); bus.length = 0; run(.5);
   };
-  const join = q => { q.E(`LB.code='PUBX';LB.joining='PUBX';Net.room='PUBX';LB.host=false;LB.solo=false;LB.in=0;Net.send('join',{pid:'d${q.n}',name:'${q.n}',ap:ME.ap,role:'h',code:'PUBX'});0`); deliver() };
+  const join = q => { q.E(`LB.code='PUBX';LB.joining='PUBX';Net.room='PUBX';LB.host=false;LB.solo=false;LB.in=0;Net.send('join',{pid:'d${q.n}',name:'${q.n}',ap:ME.ap,role:'h',dn:typeof DENS_V=='undefined'?0:DENS_V,code:'PUBX'});0`); deliver() };
   const migrate = (to, old) => { host = to; const who = {}; for (const q of P) who[q.E('Net.id')] = 'd' + q.n; for (const q of P) if (q.on) { q.E('globalThis').__m = {t: 'mig', from: 'server', code: 'PUBX', host: to.E('Net.id'), old: old.E('Net.id'), who}; q.E('Net.rx(__m)') } deliver(); };
   const leaves = q => { const id = q.E('Net.id'); q.E('toMenu()'); bus.length = 0; q.on = 0; return id };
   const byeOf = (id, drop) => { for (const q of P) if (q.on) { q.E('globalThis').__m = {t: 'bye', from: id, code: 'PUBX', ...(drop ? {drop: 1} : {})}; q.E('Net.rx(__m)') } deliver() };
@@ -204,7 +204,7 @@ async function net() {
   /* 5. a second page of the same player takes over: what the first one held is let go of */
   log('--- net 5: a second page of the same player');
   hold(B, {f: 1}); run(1); B.asleep = 1;
-  { C.E(`LB.code='PUBX';LB.joining='PUBX';Net.room='PUBX';LB.host=false;LB.solo=false;LB.in=0;Net.send('join',{pid:'dBram',name:'Bram',ap:ME.ap,role:'h',code:'PUBX'});0`); deliver(); run(.3); const a = st(A, 'Bram'); let w = 0; for (let i = 0; i < 10; i++) { run(.2); w = Math.max(w, st(A, 'Bram').v) } ok(a.own == 'p3' && w < .1, 'he stands until the new page moves him', {a, w}) }
+  { C.E(`LB.code='PUBX';LB.joining='PUBX';Net.room='PUBX';LB.host=false;LB.solo=false;LB.in=0;Net.send('join',{pid:'dBram',name:'Bram',ap:ME.ap,role:'h',dn:typeof DENS_V=='undefined'?0:DENS_V,code:'PUBX'});0`); deliver(); run(.3); const a = st(A, 'Bram'); let w = 0; for (let i = 0; i < 10; i++) { run(.2); w = Math.max(w, st(A, 'Bram').v) } ok(a.own == 'p3' && w < .1, 'he stands until the new page moves him', {a, w}) }
   B.asleep = 0; run(.5); ok(B.E(`G.phase=='menu'`), 'the first page has stepped out'); 
 
   /* 6. a dropped connection that is back at once: the stance is the player's own, not what the night made of it */
@@ -213,7 +213,7 @@ async function net() {
   B.E(`{const w=G.phase;window.__r=resumeIn;waiting=1}0`); deliver(); run(1.5); ok(st(A, 'Bram').c == 0 && !B.E('waiting'), 'he does not stay crouched for good because he was seen crouched as he came back', st(A, 'Bram'));
   /* 7. the player who hosts comes in on a second device as well (the same account): two hands, two people */
   log('--- net 7: the host\'s own second device');
-  open(); C.E(`LB.code='PUBX';LB.joining='PUBX';Net.room='PUBX';LB.host=false;LB.solo=false;LB.in=0;Net.send('join',{pid:'dAda',name:'Ada',ap:ME.ap,role:'h',code:'PUBX'});0`); deliver(); run(1);
+  open(); C.E(`LB.code='PUBX';LB.joining='PUBX';Net.room='PUBX';LB.host=false;LB.solo=false;LB.in=0;Net.send('join',{pid:'dAda',name:'Ada',ap:ME.ap,role:'h',dn:typeof DENS_V=='undefined'?0:DENS_V,code:'PUBX'});0`); deliver(); run(1);
   { const a = A.E('G.me.id'), c = C.E('G.me?G.me.id:0'), p0 = A.J('v2(G.me.pos)'); hold(C, {f: 1, run: 1}); run(1); const p1 = A.J('v2(G.me.pos)'), e = A.J(`(e=>e&&+hypot(e.vel[0],e.vel[2]).toFixed(1))(G.ents.find(e=>e.id==${c}))`); hold(C, {}); ok(c && a != c && Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) < .1 && e > 1, 'each device has a person of its own, and moves only that one', {a, c, e}) }
   migrate(C, A); byeOf(leaves(A), 1); run(.5); ok(C.E(`G.pids[myPid()]==G.me.id||Object.values(G.pids).includes(G.me.id)`) && C.E('!!G.me&&alive(G.me)'), 'and it plays on when the first one goes');
   log('--- net 8: out of the public game and in again');

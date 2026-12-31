@@ -84,7 +84,7 @@ test('the other kind', () => {
   ok(said(B, /You are the Pale One/), '  and hears so', B.J('__said')); plays(B, '  their stick moves it'); agree('  then');
   leaves(B); run(1); const m = mon(A); ok(m.bot && m.ai && A.E('isPale(monsters()[0])') && m.name == 'The Pale One', '  they leave: the AI has it again, under its own name', m);
   /* (a page that says nothing of the kinds it knows, from before there were two) */
-  A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: 'old', pid: 'dold', name: 'Old', ap: null, role: 'h', pw: 'm', ask: 1, to: 'p1'}; A.E('Net.rx(__m)'); bus.length = 0;
+  A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: 'old', pid: 'dold', name: 'Old', ap: null, role: 'h', dn: A.E("typeof DENS_V=='undefined'?0:DENS_V"), pw: 'm', ask: 1, to: 'p1'}; A.E('Net.rx(__m)'); bus.length = 0;
   ok(!A.E('monsters()[0].own') && A.E(`hunters().some(h=>h.own=='old')`), '  somebody on an old page cannot play it: a person', A.J('G.ents.map(e=>[e.name,e.own||0])'));
 });
 test('taken over', () => {
@@ -109,7 +109,7 @@ test('either', () => {
 test('no question', () => {
   open('h'); join(B, ''); ok(!B.E('G.me.mon') && !B.E('LB.pw') && B.J('__said').includes('You joined the night. Find the others.'), 'by a friend\'s link: no wish, a person, as before', B.J('__said'));
   /* an older page: its join says nothing about it, and it does not know the new message */
-  C.E(`LB.code=LB.joining='${A.E('LB.code')}';Net.room=LB.code;LB.host=false;LB.solo=false;LB.in=0;delete Net.on.mp;0`); C.E(`Net.send('join',{pid:myPid(),name:'Cleo',ap:ME.ap,role:'h'});0`); deliver(); run(.5); ok(C.E('G.phase=="play"&&!G.me.mon'), 'an older page: a person'); agree('  then');
+  C.E(`LB.code=LB.joining='${A.E('LB.code')}';Net.room=LB.code;LB.host=false;LB.solo=false;LB.in=0;delete Net.on.mp;0`); C.E(`Net.send('join',{pid:myPid(),name:'Cleo',ap:ME.ap,role:'h',dn:typeof DENS_V=='undefined'?0:DENS_V});0`); deliver(); run(.5); ok(C.E('G.phase=="play"&&!G.me.mon'), 'an older page: a person'); agree('  then');
   open('h', {mon: 0}); ok(!A.E('monsters().length'), 'a night without a monster'); join(B, 'm'); ok(!B.E('G.me.mon') && said(B, /^No monster is free right now\. You are a person\.$/), '  whoever wanted it is a person, and hears why', B.J('__said')); agree('  then');
 });
 test('a good moment', () => {
@@ -180,7 +180,7 @@ test('dead', () => {
 });
 test('full', () => {
   /* eight who are really there: only then nobody else, and whoever drops out keeps the place */
-  open('h'); const join1 = (i, w) => { A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: 'x' + i, pid: 'dx' + i, name: 'X' + i, ap: null, role: 'h', mk: 1, ...(w ? {pw: w, ask: 1} : {}), to: 'p1'}; A.E('Net.rx(__m)'); const r = bus.filter(([, m]) => m.to == 'x' + i).map(([, m]) => m.t + (m.why || '')); bus.length = 0; return r };
+  open('h'); const join1 = (i, w) => { A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: 'x' + i, pid: 'dx' + i, name: 'X' + i, ap: null, role: 'h', dn: A.E("typeof DENS_V=='undefined'?0:DENS_V"), mk: 1, ...(w ? {pw: w, ask: 1} : {}), to: 'p1'}; A.E('Net.rx(__m)'); const r = bus.filter(([, m]) => m.to == 'x' + i).map(([, m]) => m.t + (m.why || '')); bus.length = 0; return r };
   const r = []; for (let i = 0; i < 7; i++) { r.push(join1(i, i == 3 ? 'm' : i % 2 ? 'h' : '')); run(.3) } ok(r.every(x => x.join() == 'ok,resume'), 'seven more come in', r); ok(A.E('monsters()[0].own') == 'x3' && A.E('hunters().filter(h=>!h.left&&aiIsBot(h.id)).length') == 0, '  one of them the monster, and no AI is left', A.J('G.ents.map(e=>[e.name,e.own||0,e.left||0])'));
   ok(A.J('lobCfg().full') && A.J('lobCfg().mo') == 0 && A.J('lobCfg().po') == 0, '  the server hears that it is full'); ok(join1(9, 'm').join() == 'nofull', '  the ninth does not fit');
   open('h'); for (let i = 0; i < 6; i++) { join1(i, 'h'); run(.2) } ok(!A.J('lobCfg().full') && A.J('lobCfg().mo') == 1, 'seven people and the AI\'s monster: one more fits'); ok(join1(7, 'h').join() == 'ok,resume' && A.E(`hunters().some(h=>h.own=='x7')`), '  as a person if they like'); ok(A.E(`(()=>{const L=castNight().setup.ents;return L.length==9&&L.filter(d=>d.own).length==8&&L.filter(d=>d.mon).every(d=>d.ai)})()`), '  and the next game has all eight, with the AI\'s monster');

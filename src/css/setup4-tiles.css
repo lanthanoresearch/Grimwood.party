@@ -194,6 +194,8 @@
  .tl.find>button{font-size:12px;min-height:64px;padding:7px 2px 6px}
  .amtw{font-size:12px}
 }
+/* four words in a row, with friends: "Random" keeps its distance from the edge */
+@media (max-height:500px) and (min-aspect-ratio:4/5){#lobby:not(.solo) #sWho>button{font-size:12.2px;letter-spacing:-.02em}}
 /* (held sideways, five modes in a row: a touch smaller, so each keeps to one line and the lands stay in view) */
 @media (max-height:500px) and (min-aspect-ratio:4/5){@container osec (min-width:540px) and (max-width:640px){#sMode>button{font-size:12.4px}#sMode .tn{padding-inline:0}}}
 /* your wish beside the people here: low, the column is theirs */
