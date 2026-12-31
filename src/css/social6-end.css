@@ -139,3 +139,8 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
  #end:not(.look,.fly) .rp::after{content:'';background:linear-gradient(0deg,#0e0f0c 0%,#191a15 100%);position:absolute;inset:auto 0 0;height:calc(var(--enb,300px) + var(--sb) + 3px);z-index:-1}
  #end .rp :is(button,a,input,select,textarea){pointer-events:auto}
 }
+
+/* under a finger (owner message 356): the list takes a swipe and every button a tap, whichever way the phone is held */
+#tbl{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#end :is(button,a){touch-action:manipulation}#tbl :is(button,a){touch-action:pan-y}
+#end .rp>:is(.row,#tbl){position:relative;z-index:1;pointer-events:auto}

@@ -246,6 +246,11 @@ function enMapAt(op, cam) {
 const ENHAND = {n: new Set(), t: -1e9, next: 0};
 const endHands = () => { const d = performance.now() - ENHAND.t; return d < 320 || ENHAND.n.size > 0 && d < 4000 };
 const endTurn = () => G.phase != 'res' || performance.now() >= ENHAND.next && !endHands() && performance.now() - EN.t0 > 250;
+/* a phone or tablet: the map and its list have the device to themselves. The whole wood used to be drawn out of sight behind the
+   map as well, each time holding up every touch until it was done (owner message 356: the map there to see, and nothing on it
+   that scrolled or could be pressed). Now no picture is drawn that nobody sees, and the ground round the bodies is made only
+   after a while without a touch; what is still missing is made on the way down to somebody */
+const endCalm = () => TOUCH0 && performance.now() - max(ENHAND.t, EN.t0) < 2500;
 const endSpent = (ms, f = 1.5) => { ENHAND.next = performance.now() + clamp(ms * f, 8, 300) };
 for (const [n, d] of [['pointerdown', 1], ['pointermove', 0], ['pointerup', -1], ['pointercancel', -1], ['wheel', 0], ['scroll', 0], ['keydown', 0]]) $('end').addEventListener(n, e => {
   if (d > 0) ENHAND.n.add(e.pointerId); else if (d < 0) ENHAND.n.delete(e.pointerId); if (n == 'pointermove' && !e.buttons && e.pointerType == 'mouse') return; ENHAND.t = performance.now();
@@ -269,7 +274,7 @@ function endHome() {
 /* nothing under the map is seen: no light, no people, no woods are worked out for it, only the sound goes on */
 function endQuiet(dt, cam, D) {
   fenced('sound', audioTick, dt, {ear: cam, fwd: D, time: T0, torch: 0, dread: 0, live: false, mons: null}); fenced('hud', hud, dt); fenced('spec hud', specHud); fenced('aim dot', aimDot, dt); fenced('coach', dt => coach.tick(dt), dt);
-  if (endTurn()) { const t = performance.now(); fenced('kit', kitPump, 5); endSpent(performance.now() - t) }
+  if (endTurn() && !endCalm()) { const t = performance.now(); fenced('kit', kitPump, 5); endSpent(performance.now() - t) }
 }
 /* ...and the living only breathe now and then while nobody sees them */
 const endStill = () => G.phase == 'res' && EN.mode == 'map' && !!EN.cover && !EN.peek && !EN.cut && !!KEPT.laid && !!(EN.fr = (EN.fr || 0) + 1 & 7);
@@ -314,13 +319,13 @@ function endWarm() {
   let W = EN.warm; const lit = EN.L[EN.hi];
   if (lit && enCan(lit) && !EN.done.has(lit.i) && (!W || W.q !== lit)) { W = EN.warm = {q: lit, n: 0} }
   if (!W || EN.done.has(W.q.i)) { const L = EN.L.filter(enCan), q = EN.done.size < EN_AHEAD && [L.find(q => q.p.id == EN.R.me), ...L].find(q => q && !EN.done.has(q.i)); W = EN.warm = q ? {q, n: 0} : null }
-  if (!W || NMAP.land != 2 || !endTurn()) return W && W.cam ? W.cam : [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
+  if (!W || NMAP.land != 2 || !endTurn() || endCalm()) return W && W.cam ? W.cam : [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
   const t0 = performance.now(), v = endWarm1(W); endSpent(performance.now() - t0); return v;
 }
 function endWarm1(W) {
   if (!W.cam) { if (!endReady(W.q, 7)) return [add(W.q.e.pos, [0, 20, 0]), norm([0, -1, -.02])]; const S = orbSubject(W.q.e), y = orbBest(S, S.lying ? PI : S.lip ? S.face + PI : W.q.e.yaw + PI + .5, S.d, S.p, 1), D = orbDir(y, S.p); W.cam = [madd(S.a, D, -S.d), D]; W.S = S }
   orbSee(W.S); CAMV.see.meter = W.q; MET.f = 1;   // (how light it is where they lie is measured now, 92f)
-  EN.peek = W.n % 3 == 0 && performance.now() > (EN.pkt || 0) ? 1 : 0; if (EN.peek) EN.pkt = performance.now() + 160;
+  EN.peek = !TOUCH0 && W.n % 3 == 0 && performance.now() > (EN.pkt || 0) ? 1 : 0; if (EN.peek) EN.pkt = performance.now() + 160;
   if (++W.n > 90 || W.n > 9 && !KITQ.jobs.size) { EN.done.add(W.q.i); EN.warm = null }
   return W.cam;
 }
