@@ -62,7 +62,7 @@ const ROOM = () => max(1, CAP() - (LB.pub ? 0 : mcPlan(SET, LB.solo).filter(s =>
 const myName = () => limitText(ME.name, NAME_MAX) || 'Stranger';
 /* ---------- loadouts (93-customize): each player may pick one in the lobby ----------
    The helpers come from the loadout part of the character screen. Without them the lobby works as it always did. */
-const lobLoadList = () => { try { const L = typeof myLoadouts === 'function' ? myLoadouts() : []; return (Array.isArray(L) ? L : []).filter(l => l && l.id != null && l.ap && typeof l.ap == 'object').slice(0, 4) } catch (e) { return [] } };
+const lobLoadList = () => { try { const L = typeof myLoadouts === 'function' ? myLoadouts() : []; return (Array.isArray(L) ? L : []).filter(l => l && l.id != null && l.ap && typeof l.ap == 'object').slice(0, LO_MOST) } catch (e) { return [] } };
 /* the main-menu loadout is the default for a game; one that comes on by itself for this kind of night goes before it, and a pick
    by hand (LB.loadId) before both, for that game only (93e) */
 function lobLoadNow() {
@@ -487,7 +487,7 @@ function lobbyUI() {
   LB.players.forEach((p, i) => {
     const li = el('li'); li.dataset.id = p.id; if (was.has(p.id)) li.style.animation = 'none';
     const n = el('span', 'pn'); n.append(el('span', 'pnm', (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '')));
-    n.append(el('span', 'prk', lobRankName(p.st)));
+    n.append(el('span', 'prk', levelOf(p.st).tag));
     if (i == 0) n.append(lobHost());
     const mon = monWill(p); li.classList.toggle('mon', mon); li.classList.toggle('me', p.id == Net.id);
     const role = bar.includes(p.pid || p.id) ? 'h' : p.role;

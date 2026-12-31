@@ -138,7 +138,8 @@ function loWhenUI(l, card) {
     const say = el('p', 'loWs'); say.setAttribute('role', 'status');
     box.append(say, grp(sea), grp(W.filter(x => !sea.includes(x))));
   }
-  card.append(b, box);
+  const low = el('div', 'loLow'), sh = gftShareBtn(l); low.append(b); if (sh) low.append(sh);   // (to a friend: 95f)
+  card.append(low, box);
 }
 /* what is chosen, in every card as it is now. (Never built anew under the finger: the list would jump) */
 function loWhenPaint(said) {

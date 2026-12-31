@@ -25,7 +25,7 @@ Owner messages 336 (this work), 49, 88, 112, 121, 142, 217, 219. Words of 336: "
    button that opens them; it remembers. The camera frames whatever is left free (`menuFree`). Test: `scripts/test-cust-room.mjs`.
 17. **A name is one line** (353): a player's or loadout's name never wraps and never runs over; its letters shrink until it fits, down to 11 px, then dots. `90a-one-line.js` does it for every selector in ONEL.sel; a new place for a name goes in that list and needs nothing else. A name inside a sentence (a card, the title of a pop-up: ONEL.say) may leave the sentence on two lines, but is never broken itself. (The patch on a coat keeps its two lines: 248. A game's name may take two.)
 18. **Pictures are there before the page is** (353): the sheet of things (`picEl`) is asked for before all big files and unpacked at the start; the service worker keeps every model and picture by the checksum of what is in it, so an update fetches only what changed (and keeps nothing that does not match it); a drawn picture has the baked one, or a quiet tile, in its place at its final size until it is ready. Test: `scripts/test-one-line.mjs`.
-19. A loadout can come on by itself for a season or a mode (355): said in Customize, Loadouts, and wherever a loadout is shown in a game. docs/work/auto-loadout.md.
+19. A loadout can come on by itself for a season or a mode (355): said in Customize, Loadouts, and wherever a loadout is shown in a game. docs/work/auto-loadout.md. One can be shared with friends from the same window (370): docs/work/loadout-share.md.
 
 ## Look at it
 

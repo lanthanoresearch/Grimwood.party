@@ -121,7 +121,7 @@ function updateSaveBtn() {
 }
 function loPopOpen() {
   ensureCabUI(); const w = $('loPopW'); if (!w) return;
-  LO_POP.open = true; LO_POP.edit = LO_POP.when = ''; w.hidden = false;
+  LO_POP.open = true; LO_POP.edit = LO_POP.when = ''; w.hidden = false; ncDrop('gft');
   const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'true');
   buildLoadouts();
   loPopBuild(); /* always open clean: no editor left over from before it was closed */
@@ -160,6 +160,7 @@ function loBarBuild() {
   const cv = el('span', 'loCv'); cv.setAttribute('aria-hidden', 'true'); cv.innerHTML = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
   b.append(icn, nm, cv);
   b.onclick = () => LO_POP.open ? loPopClose() : loPopOpen();
+  if (GFT.L.length) { const n = el('i', 'badge', String(GFT.L.length)); b.insertBefore(n, cv); b.setAttribute('aria-label', b.getAttribute('aria-label') + ' ' + GFT.L.length + ' from friends.') }
   bar.append(b);
 }
 function loPopBuild() {
@@ -175,7 +176,7 @@ function loPopBuild() {
     const ic = loIconPick(l, i), isCur = l.id == ME.cur, editing = LO_POP.edit == l.id, nmTxt = l.name || 'Loadout';
     const card = el('div', 'loCard' + (isCur ? ' cur' : '') + (editing ? ' editing' : '')); card.dataset.loId = l.id;
     const top = el('div', 'loTop');
-    const pick = el('button', 'loPick'); pick.type = 'button'; pick.dataset.lo = l.id; pick.setAttribute('aria-pressed', isCur ? 'true' : 'false'); pick.setAttribute('aria-label', 'Use ' + nmTxt);
+    const pick = el('button', 'loPick'); pick.type = 'button'; pick.id = 'loPick-' + l.id; pick.dataset.lo = l.id; pick.setAttribute('aria-pressed', isCur ? 'true' : 'false'); pick.setAttribute('aria-label', 'Use ' + nmTxt);
     const pi = el('span', 'loIco'); pi.setAttribute('aria-hidden', 'true'); pi.innerHTML = '<svg viewBox="0 0 24 24">' + ic[2] + '</svg>';
     const pn = el('span', 'loPickN', nmTxt); pick.append(pi, pn);
     if (isCur) pick.append(el('span', 'loBadge', 'In use'));
@@ -225,10 +226,11 @@ function loPopBuild() {
     loWhenUI(l, card);
     list.append(card);
   }
+  gftCards(list);   // what friends sent (95f)
   pop.append(list); loWhenPaint();
   const foot = el('footer', 'loFoot');
-  const add = el('button', 'sm loAdd', ME.loadouts.length >= 4 ? '4 loadouts (the most)' : '+ New loadout'); add.id = 'loNew'; add.type = 'button'; add.setAttribute('aria-label', 'New loadout');
-  add.disabled = ME.loadouts.length >= 4; add.onclick = newLoadout;
+  const add = el('button', 'sm loAdd', ME.loadouts.length >= LO_MOST ? LO_MOST + ' loadouts (the most)' : '+ New loadout'); add.id = 'loNew'; add.type = 'button'; add.setAttribute('aria-label', 'New loadout');
+  add.disabled = ME.loadouts.length >= LO_MOST; add.onclick = newLoadout;
   const x = el('button', 'big', 'Done'); x.id = 'loClose'; x.type = 'button'; x.onclick = loPopClose;
   foot.append(add, x); pop.append(foot);
   if (inPop && fid) { const f = document.getElementById(fid); if (f) f.focus({preventScroll: true}) }
@@ -237,7 +239,7 @@ function loPopBuild() {
 }
 function buildLoadouts() {
   ensureCabUI(); const bar = $('loBar') || LO_BAR_NODE; if (!bar) return;
-  const key = JSON.stringify([ME.cur, ME.loadouts.map(l => [l.id, l.ic || '', l.name || ''])]);
+  const key = JSON.stringify([ME.cur, GFT.L.length, ME.loadouts.map(l => [l.id, l.ic || '', l.name || ''])]);
   if (key == LO_BAR_KEY && $('loBtn') && bar.contains($('loBtn'))) { updateSaveBtn(); return }
   LO_BAR_KEY = key; loBarBuild(); loPopBuild(); updateSaveBtn();
 }
@@ -260,7 +262,7 @@ function pickLoadout(id) {
   draftGate(() => { if (!loadoutUse(id)) return; refreshDraftView(); loPopClose(); });
 }
 function newLoadout() {
-  if (ME.loadouts.length >= 4) { toast('You can have up to 4 loadouts.'); return }
+  if (ME.loadouts.length >= LO_MOST) { toast('You can have up to ' + LO_MOST + ' loadouts.'); return }
   draftGate(() => {
     const sp = splitAp(ME.saved || ME.ap), base = JSON.parse(JSON.stringify(splitAp(ME.ap).l || {}));
     let n = 1; const names = new Set(ME.loadouts.map(l => String(l.name || '').toLowerCase()));

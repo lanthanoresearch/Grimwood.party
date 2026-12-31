@@ -34,9 +34,12 @@ const norm = (s, n) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').s
 const FC_RE = /^[A-Z0-9]{6}$/;
 const FRIENDS_MAX = 200, REQ_IN_MAX = 100, BLOCK_MAX = 500, ACH_MAX = 400;
 const REQ_TTL = 30 * 864e5;                             // a request (answered "no" or not at all) runs out after 30 days
+const LO_WAIT = 20, LO_WAIT_ONE = 3, LO_MANY = 10;       // shared loadouts: waiting for somebody at most, from one friend at most, friends at a time
 const DIR_PAGE = 24;                                    // people per page of the directory
 const PV0 = {made: 0, first: 0, nfr: 0, on: 'all'};      // profile privacy: the optional fields are off by default
 const ON_VIS = ['all', 'fr', 'no'];
+const NIGHTS_KEPT = 40;                                  // the last nights counted for an account, so none counts twice (a page keeps 30 waiting)
+const MODE_RE = /^[a-z]{2,12}$/;                        // a mode of the game, in the totals
 const ACH_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 /* names compared the way people type them: any case, accents and spacing ignored */
 const fold = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -87,9 +90,10 @@ function limiter() {
  * @param o.gameOf   gameOf(code) -> {ph, open, n, cap, name, host} for a live game, else null
  * @param o.barred   barred(code, account id) -> the host removed them from that game
  * @param o.unban    unban(code, host's account id, account id): that game's host asks them back in
+ * @param o.titleOf  titleOf(text) -> a typed title through the game's own filter (chat.js loadTitles)
  * @param o.mayIn    mayIn(code, account id): may they come into that game, and so see it? (semi games, doors.js)
  */
-export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred = () => false, unban = () => {}, mayIn = () => true, NAME_MAX = 14}) {
+export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred = () => false, unban = () => {}, mayIn = () => true, titleOf = () => '', NAME_MAX = 14}) {
   const FILE = join(DATA, 'accounts.json');
   let ACC = {byId: {}};
   const byTok = new Map(), byFc = new Map(), socks = new Map();   // token hash -> id, friend code -> id, id -> Set(ws)
@@ -105,7 +109,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     a.toks ||= {}; a.fr ||= {}; a.rin ||= {}; a.mute ||= {}; a.subs ||= []; a.np ||= {}; a.st ||= {n: 0, s: 0, k: 0};
     a.made ||= now0; a.seen ||= now0;
     // added with the directory and profiles: declined requests (kept quietly), blocks, privacy, achievements
-    a.dec = obj(a.dec); a.blk = obj(a.blk); a.pv = obj(a.pv); a.ach = obj(a.ach); a.st = stOf(a.st);
+    a.dec = obj(a.dec); a.blk = obj(a.blk); a.pv = obj(a.pv); a.ach = obj(a.ach); a.st = stOf(a.st); if (!Array.isArray(a.lo)) delete a.lo; a.ns = Array.isArray(a.ns) ? a.ns.filter(x => typeof x == 'string').slice(-NIGHTS_KEPT) : [];
     if (!a.fc || byFc.has(a.fc)) a.fc = freeFc();
     byFc.set(a.fc, a.id);
     for (const h of Object.keys(a.toks)) byTok.set(h, a.id);
@@ -123,12 +127,21 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     catch (e) { log('could not save accounts', e.message); }
   }
   /* play totals: n nights, s survived, k kills as the monster, m nights as the monster, t seconds in the woods,
-     w metres on foot, x hits landed, mp nights on each map, f the first night (when they started playing) */
+     w metres on foot, x hits landed, mp nights on each map, f the first night (when they started playing). For the levels (src/js/79-levels.js, levelSt says the same):
+     g games somebody could win, v how many of them were won, md both for each mode. Totals from before wins were counted: nights survived are
+     won, and as the monster every two kills are, one a night at most */
   function stOf(st) {
     st = obj(st);
-    const o = {n: 0, s: 0, k: 0, m: 0, t: 0, w: 0, x: 0, mp: {}, f: 0};
+    const o = {n: 0, s: 0, k: 0, m: 0, t: 0, w: 0, x: 0, mp: {}, f: 0, g: 0, v: 0, md: {}};
     for (const k of ['n', 's', 'k', 'm', 't', 'w', 'x', 'f']) o[k] = int(st[k], 0, 1e13);
     for (const [k, v] of Object.entries(obj(st.mp))) if (/^[0-9]$/.test(k)) o.mp[k] = int(v, 0, 1e7);
+    if (st.g == null) { const s = Math.min(o.s, o.n); o.g = o.n; o.v = s + Math.min(o.m, o.n - s, Math.floor(o.k / 2)); }
+    else { o.g = int(st.g, 0, o.n); o.v = int(st.v, 0, o.g); }
+    let left = o.g, won = o.v;
+    for (const [k, x] of Object.entries(obj(st.md)).slice(0, 12)) {
+      const n = int(obj(x).n, 0, left), v = int(obj(x).v, 0, Math.min(n, won)); if (!MODE_RE.test(k) || !n) continue;
+      o.md[k] = {n, v}; left -= n; won -= v;
+    }
     return o;
   }
   function freeFc() { for (let i = 0; i < 1000; i++) { const c = randCode(6); if (!byFc.has(c)) return c; } return randCode(8).slice(0, 6); }
@@ -301,6 +314,24 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     for (let n = F.reduce((q, k) => q + at(k), 0); n > 14; n--) { const k = F.reduce((m, f) => at(f) >= at(m) ? f : m, F[0]); o[k] = at(k) - 1 }
     return o;
   };
+  /* a loadout somebody shares: what is worn and carried, never the body or the feats behind it. Small whole numbers and nothing else;
+     the page that gets it makes a legal one of it for its own person (cleanAp), as with every look from somebody else */
+  const LO_BODY = new Set(['h', 'b', 'wi', 'sx', 'sk', 'hair', 'hc', 'beard', 'sp', 'str', 'ey', 'tg', 'sta', 'ft', 'wm']);
+  const loIn = v => {
+    const o = {}; if (!v || typeof v != 'object' || Array.isArray(v)) return null;
+    const L = Object.entries(v); if (L.length > 60) return null;
+    for (const [k, x] of L) if (/^[a-z][a-z0-9]{0,4}$/.test(k) && !LO_BODY.has(k) && Number.isInteger(x) && x >= 0 && x < 100) o[k] = x;
+    return Object.keys(o).length <= 40 ? o : null;
+  };
+  /* the loadouts waiting for somebody, only from who is a friend now (whoever is unfriended or blocked takes theirs along), for 30 days */
+  function loWait(a) {
+    if (!a.lo) return [];
+    const L = a.lo.filter(x => x && a.fr[x.id] && !a.blk[x.id] && ACC.byId[x.id] && Date.now() - x.at < REQ_TTL);
+    if (L.length != a.lo.length) { if (L.length) a.lo = L; else delete a.lo; save(); }
+    return L;
+  }
+  const loGone = a => { const n = a.lo && a.lo.length; if (n && loWait(a).length != n) tell(a, loSay(a)); };
+  const loSay = a => ({t: 'fr', from: 'server', op: 'lo', L: loWait(a).map(x => ({...x, n: ACC.byId[x.id].name || ''}))});
   const apOf = a => apIn(a.ap) || undefined;                // the look, for portraits
   const entry = (a, me) => ({id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), mute: me && me.mute[a.id] ? 1 : 0, ...presFor(a, me)});
   const said = new Map();   // id -> last presence sent to friends (JSON), so only changes go out
@@ -395,7 +426,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     const a = ACC.byId[id] = {id, fc, name, ap: apIn(m.ap), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
       rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, subs: [], np: {},
       dec: {}, blk: {}, pv: {}, ach: {}, nmc: {day: dayKey(now), n: 0}};
-    a.st = stOf(null); achAdd(a, m.ach);
+    a.st = stOf(null); a.ns = []; achAdd(a, m.ach);
     byTok.set(H(tok), id); byFc.set(fc, id); save();
     return {a, tok, code};
   }
@@ -560,7 +591,12 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     if (['np', 'sub', 'unsub', 'test'].includes(m.op)) return notify(ws, m);
     if (!a) return reply({err: 'Not signed in yet.'});
     const other = id => typeof id == 'string' && ACC.byId[id] || null;
-    if (m.op == 'list') return send(ws, snapshot(a));
+    if (m.op == 'list') { send(ws, snapshot(a)); if (loWait(a).length) send(ws, loSay(a)); return; }
+    if (m.op == 'logive') return loGive(ws, a, m);
+    if (m.op == 'lodone') {   // kept, or no thanks (which of the two is nobody else's to know)
+      const n = loWait(a).length; if (n) { a.lo = a.lo.filter(x => x.g !== m.g); if (a.lo.length != n) { if (!a.lo.length) delete a.lo; save(); tell(a, loSay(a)); } }
+      return;
+    }
     if (m.op == 'dir') return directory(ws, a, m);
     if (m.op == 'prof') return profile(ws, a, m);
     if (m.op == 'pv') return privacy(ws, a, m);
@@ -604,13 +640,13 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
       a.blk[b.id] = Date.now();
       delete a.fr[b.id]; delete b.fr[a.id]; delete a.mute[b.id]; delete b.mute[a.id];
       delete a.rin[b.id]; delete a.dec[b.id]; delete b.rin[a.id]; delete b.dec[a.id];
-      save();
+      save(); loGone(a); loGone(b);
       if (wasFr) { tell(a, {t: 'fr', from: 'server', op: 'gone', id: b.id}); tell(b, {t: 'fr', from: 'server', op: 'gone', id: a.id}); }
       tell(a, snapshot(a)); tell(b, snapshot(b));
       return reply({ok: 1, id: b.id, v: 1, name: b.name || ''});
     }
     if (m.op == 'rm') {
-      delete a.fr[b.id]; delete b.fr[a.id]; delete a.mute[b.id]; delete b.mute[a.id]; save();
+      delete a.fr[b.id]; delete b.fr[a.id]; delete a.mute[b.id]; delete b.mute[a.id]; save(); loGone(a); loGone(b);
       tell(a, {t: 'fr', from: 'server', op: 'gone', id: b.id}); tell(b, {t: 'fr', from: 'server', op: 'gone', id: a.id});
       return;
     }
@@ -645,6 +681,28 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
       return reply({ok: 1, id: b.id});
     }
     reply({err: 'Unknown request.'});
+  }
+  /* a loadout for friends: {ids, nm: its name, ic: its picture, ap}. They are asked whether they are friends here and now, one by one */
+  function loGive(ws, a, m) {
+    const reply = o => send(ws, {t: 'fr', from: 'server', op: 'logive', ...o});
+    const ap = loIn(m.ap), ids = [...new Set((Array.isArray(m.ids) ? m.ids : []).filter(x => typeof x == 'string'))];
+    if (!ap || !ids.length) return reply({err: 'That loadout cannot be shared.'});
+    if (ids.length > LO_MANY) return reply({err: 'Share it with up to ' + LO_MANY + ' friends at a time.'});
+    if (!ids.every(id => Object.hasOwn(a.fr, id) && ACC.byId[id])) return reply({err: 'You can only share loadouts with friends.'});
+    const nm = titleOf(typeof m.nm == 'string' ? m.nm.slice(0, 200) : ''), ic = /^[a-z]{1,12}$/.test(m.ic) ? m.ic : '', to = [], no = [];
+    for (const id of ids) {
+      const b = ACC.byId[id], L = loWait(b), n = b.name || 'Your friend';
+      if (!b.fr[a.id] || b.blk[a.id]) { no.push(n + ' cannot get it.'); continue; }
+      const same = L.find(x => x.id == a.id && x.nm == nm && JSON.stringify(x.ap) == JSON.stringify(ap));
+      if (same) { to.push(b.name || ''); continue; }   // it is there already
+      if (L.length >= LO_WAIT) { no.push(n + ' has too many loadouts waiting.'); continue; }
+      if (L.filter(x => x.id == a.id).length >= LO_WAIT_ONE) { no.push(n + ' has not looked at your last ' + LO_WAIT_ONE + ' yet.'); continue; }
+      if (!allow('lo:' + a.id + '>' + id, 6, 3600e3) || !allow('lo:' + a.id, 40, 3600e3)) { no.push('You have shared a lot. Try again in a while.'); break; }
+      (b.lo ||= []).push({g: randCode(10), id: a.id, nm, ic, ap, at: Date.now()});
+      to.push(b.name || ''); tell(b, loSay(b));
+    }
+    if (to.length) save();
+    reply({ok: to.length ? 1 : 0, sent: to /* (never 'to': that is an address) */, no: no.length ? no : undefined, err: to.length ? undefined : no[0]});
   }
   function notify(ws, m) {
     const a = accOf(ws), reply = o => send(ws, {t: 'fr', from: 'server', op: m.op, ...o});
@@ -750,13 +808,23 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     if (n) save();
   }, 6 * 3600e3).unref();
 
-  /* one night into an account's totals (at most one a minute counts) */
-  function statAdd(a, d) {
-    const st = a.st, took = !!d.n && allow('stat:' + a.id, 1, 50e3);
+  /* one night into an account's totals (at most one a minute counts; the host's word for somebody who is gone has a minute of its own).
+     d.id: which night it is. One that is there already counts as taken and changes nothing, so the page that waits for an answer is done */
+  function statAdd(a, d, host) {
+    const id = typeof d.id == 'string' && /^[\w-]{8,40}$/.test(d.id) ? d.id : '';
+    if (id && a.ns.includes(id)) return true;
+    const st = a.st, took = !!d.n && allow((host && id ? 'cred:' : 'stat:') + a.id, 1, 50e3);
     if (took) {
+      if (id) { a.ns.push(id); if (a.ns.length > NIGHTS_KEPT) a.ns.shift(); }
       st.n++; st.s += d.s ? 1 : 0; st.k += int(d.k, 0, 12); st.m += d.m ? 1 : 0;
       st.t += int(d.t, 0, 4000); st.w += int(d.w, 0, 40000); st.x += int(d.x, 0, 300);
       const mp = int(d.mp, -1, 9); if (mp >= 0) st.mp[mp] = (st.mp[mp] || 0) + 1;
+      /* v: 1 won, 0 not, -1 a night nobody could win; a page from before that says only who survived and what the monster got */
+      const v = d.v == null ? (d.s || d.m && int(d.k, 0, 12) >= 2 ? 1 : 0) : int(d.v, -1, 1);
+      if (v >= 0) {
+        st.g++; st.v += v; const mo = String(d.mo || '');
+        if (MODE_RE.test(mo) && (Object.hasOwn(st.md, mo) || Object.keys(st.md).length < 12)) { const x = st.md[mo] = Object.hasOwn(st.md, mo) ? st.md[mo] : {n: 0, v: 0}; x.n++; x.v += v; }
+      }
       if (!st.f) st.f = Date.now();
     }
     return took;
@@ -765,7 +833,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
   return {
     account, friends, notify,
     /* a night someone left part way (or was disconnected from at the end): the host's results count for their account */
-    credit: (id, d) => { const a = typeof id == 'string' && ACC.byId[id]; if (!a) return false; const t = statAdd(a, obj(d)); if (t) save(); return t; },
+    credit: (id, d) => { const a = typeof id == 'string' && ACC.byId[id]; if (!a) return false; const t = statAdd(a, obj(d), 1); if (t) save(); return t; },
     /* hooks from the relay */
     closed: ws => unbind(ws),
     moved: (ws, left) => { if (!ws.acc) return; if (left) leftAt.set(ws.acc + '>' + left, Date.now()); touch(ws.acc); },   // a socket went into or out of a game (left: the code it left)

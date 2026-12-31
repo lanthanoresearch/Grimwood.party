@@ -93,9 +93,10 @@ Net.on.acct = m => {
   else if (op == 'newcode') { acctSet('rc', m.code); ACCT.showRC = true; ACCT.msg = 'Here is your new recovery code. The old one no longer works.'; meFrom(m.me) }
   else if (op == 'others') { ACCT.msg = m.n ? (m.n == 1 ? 'One other device was' : m.n + ' other devices were') + ' signed out.' : 'No other device was signed in.'; meFrom(m.me) }
   else if (op == 'stat') {
-    /* not counted (another device of this account sent a night just before): it goes back in the queue for later */
-    if (m.took === 0 && statFlush.sent) { const Q = store.get('statq', []); Q.unshift(statFlush.sent); store.set('statq', Q.slice(-30)) }
-    statFlush.sent = null; meFrom(m.me);
+    /* took 0: not counted yet (another device of this account sent a night just before): it stays in the queue for later */
+    const x = statFlush.sent; statFlush.sent = null;
+    if (x && m.took !== 0) store.set('statq', store.get('statq', []).filter(q => q && q.d && q.d.id != x.d.id));
+    meFrom(m.me);
   }
   else if (op == 'look') frLinkLook(m);
   accRedraw();
@@ -388,6 +389,7 @@ Net.on.fr = m => {
     if (!$('fr').hidden && PROF.view == 'friends') frMsg(t + '.', 'good'); else if (!$('fr').hidden) toast(t + '.', 4); else ncCard({id: 'yes' + m.f.id, k: 'yes', title: t, ttl: 6});   // the open panel says it itself
     pushAskSoon(m.f.name); return;
   }
+  if (op == 'lo' || op == 'logive') { gftGot(m); return }   // loadouts from friends (95f)
   if (op == 'inv' && m.inv) { frInvIn(m.inv); return }
   /* a friend took their invite back */
   if (op == 'uninvd') { FR.inv = FR.inv.filter(x => !(x.id == m.id && x.code == m.code)); ncDrop('inv' + m.code); frChanged(); return }
@@ -414,7 +416,7 @@ Net.on.fr = m => {
 const NC = {list: [], later: []};
 const ncBusy = () => playing() && !paused;
 const ncPassive = () => playing() && !paused && !TOUCH;
-const NC_ICON = {inv: 'mail', req: 'addp', play: 'tree', yes: 'check'};
+const NC_ICON = {inv: 'mail', req: 'addp', play: 'tree', yes: 'check', gft: 'shirt'};
 function ncCard(o) {
   const box = $('nc'); if (!box) return;
   if (!$('fr').hidden && o.k != 'ask') return;   // the panel shows it already
@@ -830,13 +832,14 @@ try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('messa
 /* ---------- totals that follow the account ---------- */
 /* Every night counts, even one played offline or before signing in: it waits on this device (store 'statq') and
    goes to the account once the game reaches its server. The server takes one night a minute, so a backlog goes
-   out one at a time. */
+   out one at a time. A night leaves the queue only when the server has it; d.id says which night it is, and the server
+   counts a night once for each account, however often it hears of it (sent again, another tab, the host's word: 94c lvCred). */
 function acctStat(R) {
   if (!R) return;
   const p = R.P.find(p => p.id == R.me), m = R.M.find(p => p.id == R.me);
   if (!p && !m) return;
   const q = p || m, map = R.opt && R.opt.map;
-  const d = {n: 1, s: lived(p) && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: map != null ? +map : 1};
+  const d = {n: 1, s: lived(p) && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: map != null ? +map : 1, v: nightWin(R, R.me), mo: R.md && R.md.m || undefined /* who won, and the mode: 79-levels */, id: G.setup && G.setup.mid || 'q' + rid(20)};
   const Q = store.get('statq', []).filter(x => x && x.d); Q.push({d, id: ME.id || null, at: Date.now()});
   store.set('statq', Q.slice(-30));
   statFlush();
@@ -844,9 +847,10 @@ function acctStat(R) {
 function statFlush() {
   if (!ACCT.ready || !ME.tok || Net.kind != 'online') return;
   if (Date.now() - (statFlush.last || 0) < 55e3) return;
-  const Q = store.get('statq', []).filter(x => x && x.d), i = Q.findIndex(x => !x.id || x.id == ME.id);   // another account's nights wait for it
-  if (i < 0) return;
-  const x = Q.splice(i, 1)[0]; store.set('statq', Q);
+  const Q = store.get('statq', []).filter(x => x && x.d), x = Q.find(x => !x.id || x.id == ME.id);   // another account's nights wait for it
+  if (!x) return;
+  if (!x.d.id) x.d.id = 'q' + rid(20);   // (from before nights had one)
+  x.id = ME.id || null; store.set('statq', Q);   // (this account's from now on: it may have counted already when another one signs in)
   statFlush.last = Date.now(); statFlush.sent = x;
   acct('stat', {d: x.d, ago: x.at ? max(0, Date.now() - x.at) : 0, ach: typeof achMine == 'function' ? achMine() : undefined});   // achievements, when the game has them (typeof guard)
 }

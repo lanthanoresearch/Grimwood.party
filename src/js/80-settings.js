@@ -26,9 +26,10 @@ const PERSON_KEYS=new Set(['h','b','wi','sx','sk','hair','hc','beard',...(typeof
 function splitAp(ap){const a=outAp(ap)||{},p={},l={};for(const k in a)(PERSON_KEYS.has(k)?p:l)[k]=a[k];return {p,l}}
 function joinAp(p,l){return cleanAp({...p,...l})}
 const _bootAp=cleanAp(store.get('ap',null)||randAp());
+const LO_MOST=4;   /* loadouts somebody can have */
 let _los=store.get('loadouts',null),_person=store.get('person',null),_cur=store.get('loadout',null);
 if(!Array.isArray(_los)||!_los.length||!_person){const sp=splitAp(_bootAp);_los=[{id:'l1',name:'Loadout 1',ap:sp.l}];_person=sp.p;_cur='l1';store.set('loadouts',_los);store.set('person',_person);store.set('loadout',_cur)}
-_los=_los.slice(0,4).filter(l=>l&&typeof l=='object').map((l,i)=>({id:String(l.id||('l'+(i+1))),name:String(l.name||('Loadout '+(i+1))).slice(0,14),ic:String(l.ic||'').slice(0,12),ap:(l.ap&&typeof l.ap=='object')?l.ap:{},on:l.on/* when it comes on by itself: 93e */}));loOnClean(_los);
+_los=_los.slice(0,LO_MOST).filter(l=>l&&typeof l=='object').map((l,i)=>({id:String(l.id||('l'+(i+1))),name:String(l.name||('Loadout '+(i+1))).slice(0,TITLE_MAX),ic:String(l.ic||'').slice(0,12),ap:(l.ap&&typeof l.ap=='object')?l.ap:{},on:l.on/* when it comes on by itself: 93e */}));loOnClean(_los);
 if(!_los.length)_los=[{id:'l1',name:'Loadout 1',ap:{}}];
 if(!_los.some(l=>l.id==_cur))_cur=_los[0].id;
 const ME={name:store.get('name',''),ap:joinAp(_person,(_los.find(l=>l.id==_cur)||_los[0]).ap),saved:null,savedSnap:'',savedName:'',savedLo:null,savedCur:'',cur:_cur,person:_person,loadouts:_los,tok:store.get('tok',null),rc:store.get('rc',null),id:store.get('id',null),fc:store.get('fc',''),st:store.get('acst',null),at:store.get('at',0),dev:store.get('dev',null)||rid(16),devices:0,nm:store.get('nm',null)};
