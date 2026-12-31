@@ -43,7 +43,7 @@ function aimUnder(e, O = CAMV.pos, D = CAMV.D) {
   const k = O.map(v => v.toFixed(3)).join() + D.map(v => v.toFixed(4)).join() + e.id + '|' + G.t;
   if (UNDER.k == k) return UNDER.r;
   const eye = add(e.pos, [0, e.mon ? 2.9 : e.state == 'crawl' ? .4 : eyeY(e, 1.45), 0]);
-  const t0 = S.fp ? 0 : max(0, dot(sub(eye, O), D) + (e.mon ? .9 : .5)), r = aimRay(madd(O, D, t0), D, 70, e, e.mon ? .5 : .35);
+  const t0 = S.fp ? 0 : max(0, dot(sub(eye, O), D) + (e.mon ? .9 : .5)), r = aimRay(madd(O, D, t0), D, 70, e, e.mon ? .5 : .35, isPale(e) ? echoSees : null);
   UNDER.k = k; return UNDER.r = {p: r.p, t: r.t + t0, who: r.who, open: r.t > 69};
 }
 /* distance along a ray to the first solid thing, or null. Trunks are exact (rayTrunks, every piece of the real trunk);
@@ -65,11 +65,12 @@ function solidRay(o, d, maxT) {
   }
   return tr;
 }
-/* first solid thing along a ray: terrain, rocks/props, trunks, people. {p, t, who} */
-function aimRay(o, d, maxT, skip, wide = .35) {
+/* first solid thing along a ray: terrain, rocks/props, trunks, people. {p, t, who}. sees(e): false for somebody this page's player is
+   not to learn of (87c echoSees): the dot would give them away */
+function aimRay(o, d, maxT, skip, wide = .35, sees = null) {
   let who = null, bt = maxT;
   for (const e of G.ents) {
-    if (e === skip || !alive(e) || e.state == 'held') continue;
+    if (e === skip || !alive(e) || e.state == 'held' || sees && !sees(e)) continue;
     const top = e.mon ? (e.state == 'down' ? .8 : 3.1) : e.state == 'crawl' || e.state == 'down' || e.prone ? .45 : 1.75 * sizeOf(e);
     const [q, t] = raySeg(o, d, add(e.pos, [0, .15, 0]), add(e.pos, [0, top, 0]));
     if (q < (e.mon ? .75 : wide) && t > .3 && t < bt) { bt = t; who = e } else if (e.mon) { const [h, k] = monRay(e, o, d, 0); if (h && k > .3 && k < bt) { bt = k; who = e } }
@@ -117,7 +118,7 @@ const flyRad = t => t.k == 'boulder' ? (t.s || .7) * .62 : t.k == 'rock' && t.s 
 function aimPoint(e) {
   const U = aimUnder(e), t = inHand(e), k = t ? t.k : null, crawl = e.state == 'crawl'; e.at = U.p;
   /* a throw: worked out to come down on the dot, then flown the way the item will fly */
-  const thrown = (o, d, v, rad, mon, H, ax, w, ok) => { const r = aimArc(o, v, rad, e.id, mon, H, ax, w); r.far = !ok || dist(r.p, U.p) > max(1.3, .1 * dist(o, U.p)) && !(r.who && r.who === U.who); r.lean = r.far && ok; return r };
+  const thrown = (o, d, v, rad, mon, H, ax, w, ok) => { const r = aimArc(o, v, rad, e.id, mon, H, ax, w); if (r.who && !echoSees(r.who)) { r.p = U.p; r.who = null } r.far = !ok || dist(r.p, U.p) > max(1.3, .1 * dist(o, U.p)) && !(r.who && r.who === U.who); r.lean = r.far && ok; return r };
   if (e.mon) {
     if (t && throwAiming(e)) {
       const {o, sp, up, st} = throwHow(e), {d, ok} = throwAim(e), y = aimYaw(e);
@@ -134,7 +135,7 @@ function aimPoint(e) {
     e.aimO = CAMV.pos; e.aimD = CAMV.D;
     if (e.state == 'tree') return {p: U.p, who: null};   // it leaps off to there
     const H = !t && e.ground && stompTarget(e) || monTarget(e, t ? MA.range + .4 : MA.range);
-    if (H) return {p: add(H.pos, [0, lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H, lean: H !== U.who};
+    if (H && echoSees(H)/* (never on somebody it does not see: 87c) */) return {p: add(H.pos, [0, lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H, lean: H !== U.who};
     return {p: U.p, who: null, far: dist2(U.p, e.pos) > MC.reach + .8};
   }
   if (k == 'flaregun') return {p: U.p, who: U.who, far: U.open};   // up into the sky, or straight at something (54c)
@@ -167,7 +168,7 @@ function seeThrough(dt, me, a) {
   SEE.e = on ? me : null; if (!on) { SEE.h.length = 0; return }
   const W = me.rig.w, cam = CAMV.pos, cand = [];
   if (a && a.p && !a.who && !a.far) cand.push({id: 'dot', p: a.p, r: .4});
-  for (const h of hunters()) if (alive(h) && h.state != 'held' && h.state != 'pinned' && dist(h.pos, me.pos) < 45)
+  for (const h of hunters()) if (alive(h) && h.state != 'held' && h.state != 'pinned' && dist(h.pos, me.pos) < 45 && echoSees(h))
     cand.push({id: h.id, p: add(h.pos, [0, h.state == 'crawl' || h.state == 'down' || h.prone ? .35 : .95, 0]), r: h === (a && a.who) ? 1.15 : 1});
   const live = new Set();
   for (const c of cand) {

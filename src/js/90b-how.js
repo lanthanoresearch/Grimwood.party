@@ -11,7 +11,7 @@ const bindTxt = a => {
   const d = devShown() == 'pad' ? 'pad' : 'kb', t = bindsOf(d, a).find(Boolean); return (bindHeld(d, a, t) ? 'Hold ' : '') + tokName(d, t);
 };
 /* a control's touch button */
-const howIcon = (a, mon) => a == 'aim' ? mon ? 'grab' : 'throw' : a == 'use' ? mon ? 'claw' : 'hit' : a == 'act' ? mon ? 'climb' : 'grab' : a == 'cancel' ? 'callof' : a == 'gogg' ? 'goggles' : a == 'light' ? 'snuff' : TIC[a] || a;
+const howIcon = (a, mon) => a == 'aim' ? mon ? 'grab' : 'throw' : a == 'use' ? mon ? 'claw' : 'hit' : a == 'act' ? mon ? 'climb' : 'grab' : a == 'cancel' ? 'callof' : a == 'gogg' ? 'goggles' : a == 'light' ? 'snuff' : a == 'sight' && mon && isPale(G.me) ? powerOf(G.me).ic : TIC[a] || a;
 const howThumb = a => (a == 'move') != !!S.swap ? 'Left thumb' : 'Right thumb';
 /* one control, for the tips of a first night (coach) */
 function bindEl(a) {
@@ -38,13 +38,13 @@ function howCaps(a, mon) {
 }
 /* only what somebody needs in the first minutes, in a few plain words each */
 const HOWP = [['move', 'Walk'], ['look', 'Look around'], ['run', 'Run. It is loud, and it tires you'], ['jump', 'Jump'], ['crouch', () => devShown() == 'pad' || crouchToggles() ? 'Crouch, crawl, stand' : 'Hold: crouch. Tap twice: crawl'], ['act', 'Pick up, open, help somebody'], ['use', () => devShown() == 'touch' ? 'Use what you hold. A gun or a throw: hold to aim, let go' : 'Use what you hold: swing, fire, throw'], ['aim', 'Hold to aim'], ['bind', 'Tie off your own wound']];
-const HOWM = [['move', 'Walk. It is silent'], ['look', 'Look around'], ['run', 'Gallop'], ['jump', 'Hold, then let go: a long leap'], ['use', 'Strike. Hold: a heavy smash'], ['aim', 'Grab somebody'], ['act', 'Climb, or pick things up'], ['sight', 'Night sight. They can see your eyes']];
+const HOWM = [['move', 'Walk. It is silent'], ['look', 'Look around'], ['run', 'Gallop'], ['jump', 'Hold, then let go: a long leap'], ['use', 'Strike. Hold: a heavy smash'], ['aim', 'Grab somebody'], ['act', 'Climb, or pick things up'], ['sight', () => isPale(G.me) ? 'Sound sight: all white, but for what moves or makes a noise. They can hear you click' : 'Night sight. They can see your eyes']];
 /* what the night asks of you */
 function howGoal(mon) {
-  if (mon) return (G.inf ? 'Kill everyone.' : 'Kill everyone before dawn.') + ' The red circles on your map are only guesses, so use your ears. Enough blades and bullets can kill you.';
+  if (mon) return (G.inf ? 'Kill everyone.' : 'Kill everyone before dawn.') + ' The red circles on your map are only guesses, so use your ears. ' + (isPale(G.me) ? 'You hear far better than the Beast, and with your sight on you are faster too, but a bullet hurts you more. ' : '') + 'Enough blades and bullets can kill you.';
   const m = modeId(), cold = coldOn() ? ' It is winter: fire, shelter and moving keep the cold off. Jumping helps a little.' : '';
   if (noMon()) return ({classic: lastN() ? 'Outlast the others. It only gets colder.' : 'Walk where you like.', night: 'Stay alive until dawn, by the fires.', reach: 'Get to the red flares.', obj: 'Do the objectives and get out.'}[m] || '') + ' There is no monster tonight. Fire only comes from other fire.' + cold;
-  return (m == 'classic' && G.inf ? 'Outlast the others, or find weapons and kill it.' : m == 'hunt' ? 'Find weapons and kill it before the night is over.' : m == 'reach' ? 'Get to the red flares, or kill it.' : m == 'obj' ? 'Do the objectives and get out, or kill it.' : 'Stay alive until dawn' + (modeOf().monRe ? '.' : ', or find weapons and kill it.')) + ' It sees light and hears running. Fire only comes from other fire. If it grabs you, fight.' + cold;
+  return (m == 'classic' && G.inf ? 'Outlast the others, or find weapons and kill it.' : m == 'hunt' ? 'Find weapons and kill it before the night is over.' : m == 'reach' ? 'Get to the red flares, or kill it.' : m == 'obj' ? 'Do the objectives and get out, or kill it.' : 'Stay alive until dawn' + (modeOf().monRe ? '.' : ', or find weapons and kill it.')) + (G.ents && monsters().length && monsters().every(isPale) ? '' : ' It sees light and hears running.') + (G.ents && G.ents.some(isPale) ? ' The Pale One hears far. While its eyes shine white it sees only what moves or makes a noise: keep still.' : '') + ' Fire only comes from other fire. If it grabs you, fight.' + cold;
 }
 /* the groups: [heading, rows of [control, words, more words]]; the lists of 81-binds and, on a touch screen, the buttons of 86 */
 const HOWG = {'Move': 'Move and look', 'Look': 'Move and look', 'Talk': 'Phone and menu', 'Menu': 'Phone and menu', 'Watching others, after you die': 'After you die'};
@@ -77,7 +77,7 @@ const howBusy = mon => ACTS.filter(A => !A.job && (mon ? /[amu]/ : /[ahu]/).test
 function howDraw() {
   const mon = howDraw.mon = G.me && G.phase != 'menu' ? !!G.me.mon : !!howDraw.side, first = openHow.f, k = $('hwK'); k.textContent = '';
   const row = (a, t, more, lbl) => { const r = el('div', 'hwr'), w = el('span', 'hwx', t); if (more) w.append(el('small', null, more)); r.append(howCaps(a, mon), w); return r };
-  const lead = el('div', 'hwl'), h = el('h3', null, mon ? 'You are the monster' : 'You are being hunted'); h.id = 'hwW'; lead.append(h);
+  const lead = el('div', 'hwl'), h = el('h3', null, mon ? G.phase != 'menu' && isPale(G.me) ? 'You are the Pale One' : 'You are the monster' : 'You are being hunted'); h.id = 'hwW'; lead.append(h);
   if (G.phase == 'menu' && !first) {
     const s = el('div', 'seg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Which side');
     for (const [v, t] of [[0, 'Hunted'], [1, 'Monster']]) { const b = el('button', null, t); b.dataset.v = v; b.setAttribute('aria-pressed', !!v == mon); b.onclick = () => { howDraw.side = !!v; howDraw(); if (DEV != 'touch') $('hwK').querySelector('.seg [aria-pressed=true]').focus({preventScroll: true}) }; s.append(b) }

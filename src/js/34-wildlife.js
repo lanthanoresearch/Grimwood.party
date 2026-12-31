@@ -133,7 +133,7 @@ function wilSet(i, r) {
   if (o) o.prev = null;
   const g = WIL.g[i] = {...r, i, C, A: null, an: null, al: 0, prev: near ? o : null, gen: null, gq: null, cal: o ? o.cal : null};
   g.an = C.map((c, a) => { const x = r.x[a * 2], z = r.x[a * 2 + 1], keep = o && o.an && o.an[a];
-    return {c, a, i, n: 0, leg: null, L: [], life: wilLifeOf, x: (x ?? r.x[0]) / 10, z: (z ?? r.x[1]) / 10, yaw: r.d / 100, x0: (x ?? r.x[0]) / 10, z0: (z ?? r.x[1]) / 10, o: {}, rig: keep ? keep.rig : null, vy: keep ? keep.vy : null, gone: x == null} });
+    return {c, a, i, n: 0, leg: null, L: [], x: (x ?? r.x[0]) / 10, z: (z ?? r.x[1]) / 10, yaw: r.d / 100, x0: (x ?? r.x[0]) / 10, z0: (z ?? r.x[1]) / 10, o: {}, rig: keep ? keep.rig : null, vy: keep ? keep.vy : null, gone: x == null} });
   return g;
 }
 /* the group's clock: it stops while they stare */
