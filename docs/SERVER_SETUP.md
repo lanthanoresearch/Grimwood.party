@@ -140,9 +140,13 @@ with the accounts: new keys mean every device has to turn notifications on again
 `https://grimwood.party`) is the contact the push services see. Browsers only allow push on HTTPS (or localhost);
 on an iPhone it works once the game is added to the Home Screen.
 
-Voice chat goes straight between players' browsers and needs nothing set up. Players behind strict NATs (some phone
-networks, schools, offices) need a relay to hear each other: `bash /opt/grimwood/deploy/install-turn.sh` installs
-coturn on this server for that (optional; see `deploy/TURN.md`). Reports from players are appended to
+Voice chat needs nothing set up. It goes straight between players' browsers where their networks let it. Where they do not
+(some phone networks, schools, offices), and for the second or two until a connection is up, the game server passes the
+voice on over the connection the game already has: never stored, never logged, and left out first when a player's line is
+full. One person talking costs about 8 kB a second out for each listener who needs it this way (up to 15 with a browser that has
+no Opus encoder); `GW_VOICE_KBPS` (default 30000, in kbit/s; 0 switches it off) is the most the whole server spends on it.
+A relay of its own is better still (less delay, nothing for the game server to do): `bash
+/opt/grimwood/deploy/install-turn.sh` installs coturn on this server for that (optional; see `deploy/TURN.md`). Reports from players are appended to
 `/opt/grimwood/server/data/reports.jsonl`; game chat is never written anywhere.
 
 ## How many players it can take

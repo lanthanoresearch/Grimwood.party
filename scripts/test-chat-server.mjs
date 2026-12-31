@@ -6,6 +6,8 @@
 //     someone who blocked you (blocking works by friend code too), never another game; personal details are refused
 //     (phone, email, address, link, handle), long lines are cut, a flood is slowed; nothing is kept after the game;
 //   - in a night the monsters neither chat nor talk, and do not get the hunters' chat or voice (owner msg 94);
+//   - a voice through the server ('vr'): the same rules, as it is and only to those it names, a flood and a too big one stopped,
+//     nothing of it to a connection that cannot keep up while the game's own messages still arrive;
 //   - voice signalling: offers pass between two adults in the same game and nowhere else; STUN and TURN addresses,
 //     with coturn's time-limited HMAC credentials;
 //   - friend messages: device keys, only friends, sealed boxes passed as they are, kept for an offline friend and
@@ -122,6 +124,9 @@ try {
   ok(r && r.err == 'dead' && !A.has('chat', m => m.from == 'pb') && !G.has('chat', m => m.from == 'pb'), 'in a night a dead player\'s line is refused and reaches nobody, living or dead');
   A.send('chat', {code, x: 'where?', n: 'a3'}); r = await B.wait('chat', m => m.from == 'pa');
   ok(r && r.k == 'all', 'the dead still get what the living write');
+  B.send('vr', {code, to: ['pa'], q: 1, c: 0, d: ['QUJD']}); r = await B.wait('vr', m => m.from == 'server'); await sleep(100);
+  ok(r && r.err == 'dead' && !A.has('vr'), 'nor is the voice of the dead passed on'); A.send('vr', {code, to: ['pb'], q: 1, c: 0, d: ['QUJD']});
+  ok(await B.wait('vr', m => m.from == 'pa', 3000), 'they still hear the living');
   A.send('lob', {code, key: 'hostkey-123456', ph: 'night', P: lobP, cfg: {open: false, max: 6}, dead: ['pg']});
   await sleep(200); B.send('chat', {code, x: 'back on my feet', n: 'b3'}); r = await A.wait('chat', m => m.from == 'pb');
   ok(r && r.k == 'all', 'someone who comes back to life writes again');
@@ -139,6 +144,8 @@ try {
   ok(r && r.err == 'peer' && !G.has('rtc', m => m.from == 'pa'), 'nor to a monster');
   G.send('vs', {code, on: 1}); A.send('vs', {code, on: 1}); await sleep(250);
   ok(!A.has('vs', m => m.from == 'pg') && !G.has('vs', m => m.from == 'pa') && B.has('vs', m => m.from == 'pa'), 'voice presence neither from nor to a monster; the hunters still have theirs');
+  G.send('vr', {code, to: ['pa'], q: 1, c: 0, d: ['QUJD']}); r = await G.wait('vr', m => m.from == 'server'); A.send('vr', {code, to: ['pg', 'pb'], q: 1, c: 0, d: ['QUJD']}); await sleep(150);
+  ok(r && r.err == 'mon' && !A.has('vr', m => m.from == 'pg') && !G.has('vr', m => m.from == 'pa') && B.has('vr', m => m.from == 'pa'), 'nor any voice through the server, either way');
   /* the night's setup ('go') already names the monsters, before the host's next 'lob' */
   A.send('lob', {code, key: 'hostkey-123456', ph: 'lobby', P: lobP, cfg: {open: false, max: 6}}); await sleep(200);
   G.send('chat', {code, x: 'gg', n: 'm2'}); r = await G.wait('chat', m => m.from == 'server' && m.n == 'm2');
@@ -173,7 +180,22 @@ try {
   B.send('rtc', {code, to: 'pa', d: {type: 'offer', sdp: 'v=0'}}); r = await B.wait('rtc', m => m.from == 'server');
   ok(r && r.err == 'peer' && !A.has('rtc', m => m.from == 'pb'), 'never between people who blocked each other');
   G.send('vs', {code, s: 1}); r = await A.wait('vs', m => m.from == 'pg'); ok(r && r.s == 1 && !C.has('vs'), 'talking indicators go to adults only');
-  A.send('ice'); r = await A.wait('ice');
+  /* a voice through the server */
+  for (const c of [A, B, C, E, G]) c.clear(); const d = ['QUJDRA==', 'RUZHSA==']; await sleep(1100);
+  A.send('vr', {code, to: ['pg', 'pb', 'pc', 'pe', 'pa'], q: 7, c: 1, b: 1, d, x: 'extra'}); r = await G.wait('vr'); await sleep(150);
+  ok(r && r.from == 'pa' && r.q == 7 && r.c == 1 && r.b == 1 && r.d.join() == d.join() && !('to' in r) && !('x' in r), 'a voice goes through the server to who it names, as it is and without saying who else');
+  ok(![A, B, C, E].some(c => c.has('vr')), 'never to someone who blocked them, a minor, another game, or back');
+  C.send('vr', {code, to: ['pa'], q: 1, c: 0, d}); r = await C.wait('vr'); ok(r && r.err == 'minor' && !A.has('vr'), 'never from a minor');
+  G.send('vr', {code, to: [], q: 1, c: 0, d}); G.send('vr', {code, q: 1, c: 0, d}); G.send('vr', {code, to: ['pa'], c: 0, d: ['A'.repeat(1500)]}); G.send('vr', {code, to: ['pa'], c: 0, d: ['<b>']}); G.send('vr', {code, to: ['pa'], c: 0, d: 'QUJD'}); await sleep(200);
+  ok(!A.has('vr'), 'nothing named, too big, or not sound: dropped');
+  await sleep(1500); for (let i = 0; i < 200; i++) A.send('vr', {code, to: ['pg'], q: i, c: 0, d}); await sleep(400); n = G.got.filter(m => m.t == 'vr').length; ok(n >= 55 && n <= 75, 'a flood is cut to what a voice needs: ' + n + ' of 200');
+  /* somebody whose line stands still: their socket is not read. The voice stays out of the queue, the game's own messages wait in it */
+  await sleep(1600); G.clear(); G.ws._socket.pause(); const big = 'y'.repeat(200000); for (let i = 0; i < 40; i++) { A.send('zz', {code, to: 'pg', big}); if (i % 8 == 7) await sleep(100) } await sleep(400);
+  for (let i = 0; i < 30; i++) A.send('vr', {code, to: ['pg'], q: i, c: 0, d}); await sleep(300); A.send('zz', {code, to: 'pg', last: 1}); await sleep(200); G.ws._socket.resume(); r = await G.wait('zz', m => m.last);
+  ok(r && !G.has('vr') && G.got.filter(m => m.t == 'zz').length == 40, 'a connection that is backed up gets no voice, and every message of the game (' + G.got.filter(m => m.t == 'vr').length + ', ' + G.got.filter(m => m.t == 'zz').length + ')');
+  A.send('vr', {code, to: ['pg'], q: 1, c: 0, d}); ok(await G.wait('vr', () => true, 3000), 'and voice again once it is not');
+  ok(!/QUJD/.test(slog), 'nothing of a voice is in the server\'s log');
+  A.send('ice'); r = await A.wait('ice'); ok(r && r.vr == 1, 'the server says that it passes voices on');
   const turn = r && r.ice && r.ice.find(s => s.username);
   ok(r && r.ice.some(s => String(s.urls).includes('stun:')), 'STUN addresses for voice');
   ok(turn && turn.credential == createHmac('sha1', 'test-secret').update(turn.username).digest('base64') && +turn.username.split(':')[0] > Date.now() / 1e3, 'TURN on our own server with a time-limited coturn credential');

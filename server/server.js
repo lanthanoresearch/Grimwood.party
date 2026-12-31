@@ -5,7 +5,8 @@
 // - Keeps a public list of open games and answers "does this code exist" instantly.
 // - Keeps the accounts (one made automatically for every device), friends, presence, invites and push
 //   notifications (social.js; data/accounts.json, data/vapid.json).
-// - Game chat, end-to-end encrypted friend messages, voice signalling and TURN credentials, reports (chat.js).
+// - Game chat, end-to-end encrypted friend messages, voice signalling and TURN credentials, voices that cannot go straight
+//   from player to player, reports (chat.js).
 //
 // Run:  PORT=8080 node server.js        (put Caddy or nginx in front of it for HTTPS)
 // See docs/SERVER_SETUP.md for the full setup.
@@ -348,7 +349,7 @@ wss.on('connection', (ws, req) => {
     const code = m.code;
     if (!isCode(code)) return;
     // game chat and voice signalling: only inside a game the sender is in, only between adults (chat.js)
-    if (m.t === 'chat' || m.t === 'rtc' || m.t === 'vs') {
+    if (m.t === 'chat' || m.t === 'rtc' || m.t === 'vs' || m.t === 'vr') {
       const r = rooms.get(code);
       if (r && r.socks.has(ws)) try { CHAT.room(ws, r, m, raw); } catch (e) { log('chat error', m.t, e && e.stack || e); }
       return;
