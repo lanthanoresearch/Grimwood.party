@@ -184,7 +184,8 @@ function migrate(r, old, live) {
   // lost connection or a reload, by account or device and not by this connection
   const mig = {t: 'mig', from: 'server', code: r.code, host: next.id, old: old ? old.id : r.oldHost || ''}, who = {}, msg = JSON.stringify(mig);
   for (const c of r.socks) { const k = c.acc ? 'a' + c.acc : c.pid; if (c.id && k) who[c.id] = k; }
-  for (const c of r.socks) send(c, c === next ? JSON.stringify({...mig, who, mk: DOORS.madeBy(r)}) : msg);
+  // (sec: which monsters play and who plays them, when that is kept from everybody else)
+  for (const c of r.socks) send(c, c === next ? JSON.stringify({...mig, who, mk: DOORS.madeBy(r), sec: r.sec || undefined}) : msg);
   log('game', r.code, 'host moved to', next.id, '(' + r.socks.size + ' left)');
   return true;
 }
@@ -333,7 +334,7 @@ const wss = new WebSocketServer({server, path: '/ws', maxPayload: MAX_MSG, perMe
 function send(ws, o) { if (ws.readyState === 1) ws.send(typeof o === 'string' ? o : JSON.stringify(o)); }
 const isCode = c => typeof c === 'string' && c.length >= 3 && c.length <= 40 && /^[A-Za-z0-9_-]+$/.test(c);
 // relayed messages that only the host sends: from anyone else they are dropped
-const HOST_ONLY = new Set(['s', 'go', 'ok', 'resume', 'add', 'hold', 'hello', 'taken', 'bk', 'mp', 'rest']);
+const HOST_ONLY = new Set(['told', 's', 'go', 'ok', 'resume', 'add', 'hold', 'hello', 'taken', 'bk', 'mp', 'rest']);
 const no = (ws, code, why) => send(ws, {t: 'no', from: 'server', to: ws.id, code, why});
 wss.on('connection', (ws, req) => {
   // behind Caddy every socket comes from 127.0.0.1: the real address is in X-Forwarded-For (only trusted from there)
@@ -438,6 +439,8 @@ wss.on('connection', (ws, req) => {
       if (isBack(r, ws, m) && r.socks.size) { ws.pid = pid; goneNote(r, ws, false); if (wasHost) { migrate(r, ws); relay(r, null, {}, JSON.stringify({t: 'bye', from: ws.id, code})); } }
       return ack();
     }
+    // what the host keeps from the others (its plan for the monsters): held here for whoever hosts next, never passed on
+    if (m.t === 'sec') { const r = rooms.get(code); if (r && r.host === ws) r.sec = m.S && typeof m.S === 'object' ? clip(m.S, 8000) : null; return; }
     // Anything else goes to a game this socket is in. Getting into one any other way than 'join' (a player coming
     // back with 'back', a host reconnecting with its key in 'lob') still respects the site cap and the line, and only
     // a host's 'lob' may bring a game back under a code nobody holds (after a server restart).
@@ -493,6 +496,8 @@ wss.on('connection', (ws, req) => {
       r.dead = ph === 'night' && Array.isArray(m.dead) ? new Set(m.dead.slice(0, 32).map(x => String(x).slice(0, 40))) : null;
       if (CHAT) CHAT.roomLob(r, m, ph);   // and who plays a monster (no chat or voice for them in a night, owner msg 94)
       SOC.roomChanged(r);   // friends see the game's phase and size
+      delete m.mons;        // (only for this server)
+      if (!c.sec) r.sec = null;
       out = JSON.stringify(m);
     }
     if (HOST_ONLY.has(m.t) && liveHost(r) && r.host !== ws) return;
@@ -560,6 +565,12 @@ wss.on('connection', (ws, req) => {
 // Everything else (joining, the whole night for someone coming back, chat-like messages) always goes.
 const SLOW_BUF = 48 << 10;
 function relay(r, from, m, raw) {
+  // what somebody would like to be is between them and the host
+  if (!m.to && (m.t === 'role' || m.t === 'join' || m.t === 'back')) {
+    if (r.host && r.host !== from) send(r.host, raw);
+    if (m.t !== 'role') { const o = JSON.stringify({...m, role: undefined, pw: undefined, ask: undefined}); for (const c of r.socks) if (c !== from && c !== r.host) send(c, o); }
+    return;
+  }
   if (m.to) { for (const c of r.socks) if (c.id === m.to) { send(c, raw); return; } return; }
   const snap = m.t === 's';
   for (const c of r.socks) if (c !== from && !(snap && c.bufferedAmount > SLOW_BUF)) send(c, raw);

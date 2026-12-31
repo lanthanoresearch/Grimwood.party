@@ -32,7 +32,7 @@ function aiPeople() {
   }
   const M = G.ents.filter(e => e.mon);
   for (const e of G.ents) {
-    if (!aiIsBot(e.id)) continue;
+    if (!aiIsBot(e.id) || e.mon && monVeil()/* (that an AI plays it, and which it is: 94n) */) continue;
     L.push(e.mon ? {ai: e.id, name: cleanTitle(e.name) /* 'The second monster': longer than a player's name may be */ || monCalled(e), ap: {mon: 1, sk: e.skin || 0, mt: mtypeOf(e)}, mon: 1}
       : {ai: e.id, name: cleanName(e.name) || 'AI', ap: e.ap, mon: 0});
   }

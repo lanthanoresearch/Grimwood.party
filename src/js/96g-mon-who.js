@@ -5,7 +5,7 @@
    - The sunset: a card while the sun goes down: what the game is, big, and who the monster is under it (msg 110). Someone who joins mid-night gets the same card.
    - The pause screen and the results say it too.
    Every entity with e.mon counts as a monster (any kind). Friends come from the friends list (95-friends). */
-const MW = {mid: '', card: 0, cardAt: 0, last: null, pk: '', ek: ''};
+const MW = {mid: '', card: 0, cardAt: 0, last: null, pk: '', ek: '', met: new Set(), all: null};
 /* one monster, as this player sees it: k is 'you', 'friend', 'stranger' or 'ai' (away: a person who dropped out) */
 function mwPlayer(p) {
   if (p.id == Net.id) return {k: 'you', n: myName()};
@@ -28,10 +28,11 @@ function mwEnt(e) {
 }
 /* tonight's monsters, from the night itself */
 /* (which kind each is, 39b-monsters: only said when one of the others is among them; the Beast alone stays 'the monster') */
-const mwNight = () => { const M = G.ents ? G.ents.filter(e => e.mon) : [], w = M.some(mtypeOf); return M.map(e => ({...mwEnt(e), ...(w ? {mt: mtOf(e).n} : {}), ...(M.length > 1 ? {nth: monCalled(e)} : {})})) };
+const mwNight = all => { if (!all && monVeil()) return monsters().map(e => ({k: 's', ...(MW.met.has(e.id) ? {mt: mtOf(e).n} : {})})); const M = G.ents ? G.ents.filter(e => e.mon) : [], w = M.some(mtypeOf); return M.map(e => ({...mwEnt(e), ...(w ? {mt: mtOf(e).n} : {}), ...(M.length > 1 ? {nth: monCalled(e)} : {})})) };
 /* the lobby: null while all of them are still to be drawn, else who it will be, and who is drawn when the night starts (k: 'r') */
 const MT_ANY = 'Random kind';
 function mwLobby() {
+  if (monHid()) return secPlan().map(s => s.k == '?' ? {k: 's'} : {...mwPlayer({id: Net.id}), mt: (MTYPES[mcKind(s.k)] || {n: MT_ANY}).n});
   const L = mcNow(), al = LB.host && LB.solo, kd = !mcAllB(L.map(s => s.k)); if (!L.length) return [];   // no monster tonight
   if (!al && L.every(s => !mcWho(s) && s.w != 'a')) return null; if (al && L[0].w == 'r') return null;
   return L.map(s => { const p = mcWho(s), T = MTYPES[mcKind(s.k)], x = p ? mwPlayer(p) : {k: s.w == 'a' ? 'ai' : 'r'}; return kd ? {...x, mt: T ? T.n : MT_ANY} : x });
@@ -43,6 +44,12 @@ function mwParts(L) {
   const H = ['', one ? 'Monster: ' : 'Monsters: '];
   if (!L) return [H, ['b', 'random']];
   if (!L.length) return [['', 'No monster tonight']];
+  /* kept secret (94n): what has been met, and that there is more */
+  if (L.some(x => x.k == 's')) {
+    const me = L.find(x => x.k == 'you'), K = L.filter(x => x.k == 's' && x.mt), r = L.filter(x => x.k == 's' && !x.mt).length;
+    if (me) return [['', 'You are '], ['b', me.mt == MT_ANY ? 'a monster' : lowA(me.mt)], ['', '. The other' + (r > 1 ? 's are' : ' is') + ' secret']];
+    return K.length ? [H, ['b', mwKinds(K)], ...(r ? [['', r > 1 ? ' and two more' : ' and one more']] : [])] : [H, ['b', 'secret']];
+  }
   /* one of several: which one you are, and who the others are: "You are the second monster, with Mara and AI" */
   const mine = two && L.find(x => x.k == 'you' && x.nth); if (mine) {
     const P = [['', 'You are '], ['b', lowA(mine.nth)], ['', ', with ']], R = L.filter(x => x !== mine);
@@ -105,6 +112,11 @@ function mwCard(on) {
   if (on && C.hidden) { C.hidden = false; C.classList.remove('on'); requestAnimationFrame(() => requestAnimationFrame(() => C.classList.add('on'))) }
   else if (!on && !C.hidden && C.classList.contains('on')) { C.classList.remove('on'); clearTimeout(mwCard.t); mwCard.t = setTimeout(() => { if (!C.classList.contains('on')) C.hidden = true }, 900) }
 }
+/* met: it stood before them in plain sight, not as the person it can look like, or it has hurt them */
+function mwMeet() {
+  const me = G.me; if (G.phase != 'play' || paused || !me.pos) return; const ear = add(me.pos, [0, 1.6, 0]), fwd = dirOf(me.look, me.pitch || 0);
+  for (const m of monsters()) if (!MW.met.has(m.id) && (me.lastMon == m.id || alive(m) && monShown(m) && dist2(m.pos, me.pos) < 20 && auSees(ear, fwd, m))) MW.met.add(m.id);
+}
 /* the pause screen and the results: one line each */
 function mwLine(id, after) {
   let E = $(id);
@@ -115,7 +127,9 @@ function mwTick() {
   if (MW.hold) return;   // (the screenshot checks hold the card as it is)
   const inNight = typeof G != 'undefined' && G.setup && G.ents && (G.phase == 'cut' || G.phase == 'play') && !G.winner;
   if (inNight) {
-    const L = mwNight();
+    if (G.setup.mid != MW.mid) MW.met.clear();
+    if (monVeil()) mwMeet();
+    const L = mwNight(), all = MW.all = mwNight(1);   /* (all: for the results) */
     MW.last = L;
     /* a new night: the card during the sunset; joined mid-night: the card for a few seconds once you are in */
     if (G.setup.mid != MW.mid) { MW.mid = G.setup.mid; MW.card = G.phase == 'cut' ? 1 : 2; MW.cardAt = performance.now() }
@@ -131,6 +145,6 @@ function mwTick() {
   /* the pause screen */
   if (!$('pause').hidden) { const E = mwLine('pwho', $('pinfo')); if (E) { E.hidden = !MW.last; if (MW.last) mwWrite(E, MW.last) } }
   /* the results: who played the monster in the night that just ended */
-  if (!$('end').hidden) { const E = mwLine('ewho', $('es')); if (E) { E.hidden = !MW.last; if (MW.last) mwWrite(E, MW.last) } }
+  if (!$('end').hidden) { const E = mwLine('ewho', $('es')); if (E) { E.hidden = !MW.all; if (MW.all) mwWrite(E, MW.all) } }
 }
 setInterval(mwTick, 200);

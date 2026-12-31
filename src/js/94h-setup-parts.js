@@ -28,6 +28,7 @@ function partSay(id, c, o, max, who, al) {
   if (id == 'modesec') return [MODES[c.mode] ? MODES[c.mode].n : MODES.classic.n, ownTxt(c)];
   if (id == 'mapsec') { const v = amtAll(amtUp({...o})); return [(MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], seaOf(o) ? 'winter' : 'summer', v == 'x' ? mixSay(o, 2).replace(/^./, x => x.toLowerCase()) : v == 2 ? 'normal amount of things' : AMT_N[v].toLowerCase() + ' things'] }
   if (id == 'psec') return [max + ' players', al || c.fill ? 'bots fill empty places' : 'no bots'];
+  if (nm && monHid()) return [up(monTxt(nm)), 'kept secret', setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'];
   return nm ? [up(mcAllB(mcKinds(c)) ? monTxt(nm) : mkTxt(c)), mcWhoSay(), mxAny(c) ? nm > 1 ? 'own difficulties' : mxLine(mcPlan(c)[0]).toLowerCase() : '', setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'] : ['No monster'];
 }
 function partsUI(c, o, max, who, al) {
