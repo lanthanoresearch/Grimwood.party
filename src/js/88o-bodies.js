@@ -50,6 +50,8 @@ function bodyPush(ev) {
   if (!R || !R.p || !R.o || R.lost || h.kept) return;
   const k = h.rig.k || 1, q = mul(ev.p, 1 / k), v = (1.1 + 1.7 * ev.n) / 90 / k;
   h.frozen = 0; h.stir = G.t + 5; R.sleep = 0; R.calm = 0; R.still = 0; R.hit = min(R.hit || 0, .25); R.dT = min(R.dT || 0, .8);
+  /* (on its way through the air, thrown or driven down: the blow comes on top of the speed it has) */
+  if (R.fly) { for (const n in R.p) { const w = exp(-dist(R.p[n], q) * k / BODY.r); for (let i = 0; i < 3; i++) R.o[n][i] -= ev.d[i] * v * w } return }
   for (const n in R.p) { const w = exp(-dist(R.p[n], q) * k / BODY.r); R.o[n][0] = R.p[n][0] - ev.d[0] * v * w; R.o[n][1] = R.p[n][1] - max(.25, ev.d[1]) * v * w; R.o[n][2] = R.p[n][2] - ev.d[2] * v * w }
 }
 { const f = fxHook; fxHook = e => e.type == 'bhit' ? bodyPush(e) : f(e) }

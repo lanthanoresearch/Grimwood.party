@@ -229,3 +229,38 @@ Tests: `node scripts/test-kinds-fight.mjs` (hands where the wounds are, nothing 
 damage over time against the Beast), `node scripts/test-fights-net.mjs [old=<older version>] [host=old]` (the same on every page,
 an older page among them). Pictures: `node scripts/shots-fights.mjs only=quick,run views=side,vic,own kinds=b,p`. Danger of an AI
 of each kind: `node scripts/measure-fights.mjs kinds=b,p`.
+
+## Many ways to kill, and bodies in its hands (src/js/46f-ways-to-kill.js, src/js/46g-bodies-in-hand.js; messages 164, 165, 303, 360, 365)
+From the hold there are two endings at a time: Finish tapped, and Finish held down (.28 s). Which two depends on the kind and on
+how they were when it took hold of them (`END_BY`):
+
+| | From the front | From behind | Off the ground |
+|---|---|---|---|
+| Beast | bites the head off / tears in half | pulls the head off / crushes them | breaks the back over its knee / claws them in two |
+| Pale One | throat / head | bites the neck from behind / breaks the neck | throat / claws them in two |
+| Skinwalker | strangles / swipes the head off | breaks the neck / pulls the head off | strangles on the ground / claws them in two |
+
+`ENDS` has the times, sounds, cause and what comes off; the movements stand in `FMOV` with the rest (46e) and play on any kind; `END_CAM` is
+the view of each. On the wire it is still 'kill' with `anim.way`, and `kv` for older pages. No blood where nothing is opened
+(43b `BLOOD_BY`). Attack with a trunk or wall right in front (`dashAt`, 3.2 m) drives them into it instead of the ground. Thrown over a
+drop: `over`, the monster's kill. Coming down from 2.6 m or more on somebody standing: `pounce`.
+
+The AI (`wayHold`, `wayPick`, `wayDid`): whether it ends them is LEFT.bite as before; how, it takes from what the place offers,
+never its last two ways while another fits, and the more often it has used one the seldomer. A blow that would repeat one of them
+leaves them with a little life once (`waySpare`), and it takes hold of them instead. It fetches a thing it can club with (`wayClub`).
+
+A body can be grabbed and handled like anybody (46g): state 'hold' with a dead `vic`; each page lets its own rag body hang from the hands it
+draws (50d mullGrips). Let go by Drop, a leap, or a hard hit. Who dies in its hands stays there; 'limp' is the one sign of it.
+
+Tests: `test-kill-ways`, `test-handle-bodies`. How an AI kills: `node scripts/measure-ways.mjs kinds=b,p,s`. Pictures: `shots-fights.mjs
+only=pull,crush,knee,rend,choke,swipe,snap,press,nape,dash,body,bslam`.
+- Somebody lying right beside the monster's feet, or behind them, is stomped (stompTarget); before, the Beast clawed the air as soon
+  as a stomp had shoved the body round it, which hid how weak the Pale One's maul was. Over somebody lying: the Beast 53 life a second,
+  the Pale One 43 (82 %; its maul went from .18/.20/.41 to .30/.33/.68). Somebody who lay still is woken when hands take hold (41).
+- Shares of the ways after it (AI, hard 2, 4 nights of 200 s each): the Beast 18 deaths, 11 ways, most 17 %; the Skinwalker 23, 13 ways,
+  most 22 %; the Pale One 19, 8 ways, neck 32 % (measured with the maul at .27/.30/.62).
+- In its hands (checked with fresh eyes, Dec 31): `swung` (46f) says when who it holds goes with its hands instead of after them (slam, throw, over the knee);
+  before, the hands struck the ground while the body was still over its head. Whoever is held counts as off the ground (41: `r.hit = 0`): somebody taken
+  off the ground and then dropped, slammed or thrown used to stay hanging in the air. A throw may go down as steeply as `MC.throwLow` (it flew over
+  everybody nearer than ten metres), an AI aims with `wayLob`. A thrown body follows the host's as it flies (`bodyKeepUp`): it lay metres apart.
+  Taken from behind, they hang upright (`hangsUp`). Between pages: `test-kills-net`.

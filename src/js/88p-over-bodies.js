@@ -94,7 +94,7 @@ function layGo(ev) {
   r.at = r.sleep = 1; e.frozen = 0; if (m >= .02) r.lg = {from, to, t: 0, len: m > 6 ? 0 : clamp(m / 1.1, .35, 3)};
 }
 function layStep(e, g, dt) {
-  const r = g.rag, L = r && r.lg; if (r && !r.sleep) r.at = 0; if (!L) return; if (!r.sleep || e.state != 'dead') { r.lg = null; return }
+  const r = g.rag, L = r && r.lg; if (r && !r.sleep) r.at = 0; if (!L) { if (r) bodyKeepUp(e, r, dt);/* 46g */ return } if (!r.sleep || e.state != 'dead') { r.lg = null; return }
   L.t += dt; const u = L.len ? smooth(0, 1, L.t / L.len) : 1; for (const q of RAGK) { const a = mix3(L.from[q], L.to[q], u); r.p[q] = a; r.o[q] = [...a]; r.pp[q] = [...a] }
   r.still = 0; if (u >= 1) { r.lg = null; r.still = 1 }
 }

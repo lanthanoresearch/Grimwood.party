@@ -20,7 +20,7 @@ const MFIGHT = {
   /* attack at a run. hop: how it goes for them; ride: the share that is the bite once they are under it */
   barge: [{len: .8}, {mv: 'spring', len: 1.3, miss: .86, wide: 1.05, bite: .4, biteAt: .80}],
   /* somebody on the ground. off: how far behind them it stands; hits: [when, share of the blow, a bite] */
-  stomp: [{len: 1, off: .95, side: .34, by: .36}, {mv: 'maul', len: 1.36, off: 1.05, side: 0, by: .24, hits: [[.25, .18, 0], [.42, .20, 0], [.72, .41, 1]]}],
+  stomp: [{len: 1, off: .95, side: .34, by: .36}, {mv: 'maul', len: 1.36, off: 1.05, side: 0, by: .24, hits: [[.25, .30, 0], [.42, .33, 0], [.72, .68, 1]]}],
   /* held: dust and shake of it against the Beast's; at: how far in front it comes down; under: they go down where they stand */
   smash: [{fx: 1, at: 2.05}, {mv: 'fold', fx: .4, at: 1.6, under: 1}],
   /* stop: how near it goes to take hold of them */
@@ -214,11 +214,12 @@ const FMOV = {
     [.50, {}, 's']]
 };
 /* the same for every moment that says H, Hd or eH */
-for (const k in FMOV) for (const f of FMOV[k]) { const c = f[1]; for (const [h, a, b] of [['H', 'A', 'B'], ['VH', 'VA', 'VB'], ['Hd', 'Ad', 'Bd'], ['eH', 'eA', 'eB']]) if (c[h]) { c[a] = c[a] || c[h]; c[b] = c[b] || c[h] } }
+const moveBoth = k => { for (const f of FMOV[k]) { const c = f[1]; for (const [h, a, b] of [['H', 'A', 'B'], ['VH', 'VA', 'VB'], ['Hd', 'Ad', 'Bd'], ['eH', 'eA', 'eB']]) if (c[h]) { c[a] = c[a] || c[h]; c[b] = c[b] || c[h] } } };
+for (const k in FMOV) moveBoth(k);
 
 /* ---------- what it is doing now: the movement, how far into it, and who for ---------- */
 function fightNow(R, e, dt) {
-  const a = e.anim, ti = mtypeOf(e) || (R.pale ? 1 : 0); if (!ti || e.carryBig || e.wsw || e.state == 'tree' || !/^(ok|hold|kill)$/.test(e.state)) { R.fT = null; return null }
+  const a = e.anim, ti = mtypeOf(e) || (R.pale ? 1 : 0), en = wayMove(e); if (en) return en;/* 46f */ if (!ti || e.carryBig || e.wsw || e.state == 'tree' || !/^(ok|hold|kill)$/.test(e.state)) { R.fT = null; return null }
   const row = k => { const r = MFIGHT[k]; return r && r[ti] || {} }, arm = a && a.arm != null ? a.arm : 1;
   if (e.state == 'kill') { const m = row('kill').mv; return m ? {k: m[e.kv] || m[0], t: a ? a.t || 0 : 0, arm: 1, v: e.vic} : null }
   if (e.state == 'hold' || a && (a.n == 'slam' || a.n == 'mthrow')) {
@@ -415,7 +416,7 @@ function fightMaul(m, a) {
   let part = 'torso', bd = 9; const sp = a.bod ? a.pt : madd(m.pos, f, K.off);
   if (P && P.hea) for (const [n, A, B] of PARTS) { if (typeof n == 'number' && !H.limb[n]) continue; for (let i = 0; i <= 3; i++) { const p = mix3(P[A], P[B], i / 3), d = hypot(p[0] - sp[0], p[2] - sp[2]); if (d < bd) { bd = d; part = n } } }
   a.hit = 1; const at = P && P.che ? add(typeof part == 'number' && !q[2] ? mix3(P[PARTS.find(x => x[0] === part)[1]], P[PARTS.find(x => x[0] === part)[2]], .5) : mix3(P.che, P.nec, q[2] ? .7 : .2), [0, .06, 0]) : add(H.pos, [0, .3, 0]);
-  const D = MC.stompD * rnd(.9, 1.1) * q[1] * (typeof part == 'number' ? .5 : 1);
+  const D = MC.stompD * rnd(.9, 1.1) * q[1] * (typeof part == 'number' ? .5 : 1) * (m.ai && !m.human && alive(H) ? .6 : 1)/* (as hard as the Beast's foot when somebody plays it; an AI one stays with whoever is down far more than the Beast does, and took a third more life a night) */;
   if (!alive(H)) { m.ate = G.t; m.hs = .03; bodyStruck(m, H, D, [f[0] * .4, .2, f[2] * .4], at); return }
   if (q[2]) fightBite(m, H, D); else monHitH(m, H, D, norm([f[0] * .5 + f[2] * (a.hn % 2 ? .5 : -.5), -.3, f[2] * .5 - f[0] * (a.hn % 2 ? .5 : -.5)]), .3, 'claw', at);
   if (alive(H)) { if (H.state == 'crawl' || H.state == 'ok') { setState(H, 'down'); H.deadDir = 1; H.fallK = [0, -1, 0] } H.stun = max(H.stun || 0, q[2] ? 1.4 : .9); H.dz = min(1.5, (H.dz || 0) + .2) }
@@ -434,9 +435,9 @@ function fightDrag(m, v) {
 }
 /* where the body in its arms is held, on every page (85-fx grips): by the chest, or by an ankle */
 function fightGrip(m, v) {
-  const F = m.rig.F, W = m.rig.w; if (!F || F.end || !W.hug) return false;
+  const F = m.rig.F, W = m.rig.w; if (endGrip(m, v, F, W)) return true;/* 46f */ if (!F || F.end || !W.hug) return false;
   if (F.leg) { v.an = {anR: [...W.hug]}; return true }
-  v.an = {che: [...W.hug]}; if (m.state == 'kill' && F.t > 1.95 && !m.fatal) v.an.top = mix3(add(W.hug, [0, .45, 0]), add(W.hea, m3v(W.Rh, [0, -.10, .50])), smooth(1.95, 2.3, F.t));
+  v.an = {che: [...W.hug], ...hangsUp(m, v, W.hug)}; if (m.state == 'kill' && F.t > 1.95 && !m.fatal) v.an.top = mix3(add(W.hug, [0, .45, 0]), add(W.hea, m3v(W.Rh, [0, -.10, .50])), smooth(1.95, 2.3, F.t));
   return true;
 }
 

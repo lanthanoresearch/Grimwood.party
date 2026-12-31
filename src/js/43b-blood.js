@@ -9,6 +9,7 @@
 const BLOOD_BY = {
   claw: 1, head: 1, half: 1, neck: 1, taken: 1, shot: 1, stomp: .8, backhand: .5, pounce: .5, smash: .4, crush: .4, trample: .25,
   slam: .2, thrown: .25, thrownTree: .3, thrownWall: .3, ram: .15, bowled: .1, limb: .1, fell: .05,
+  pulled: 1, swiped: 1, rent: 1, nape: 1, dashTree: .3, dashWall: .3, over: .1, broken: 0, squeezed: 0, choked: 0, snapped: 0,
 };
 /* what is soft or light opens nothing (fists: a nose at most) */
 const BLOOD_SOFT = {none: .12, torch: .1, flash: .15, tq: 0, decoy: 0, med: 0, rounds: 0, shells: 0, fshell: 0, flare: 0, nvg: 0, thg: 0, body: 0};
@@ -40,10 +41,10 @@ function fallBlood(h, d) {
 function bloodDead(h, how) {
   const b = bloodOf(how), own = cutOpen(b), was = bleeding(h) ? .55 : 0, k = max(b, was);
   h.gore = own ? 1 : min(1, (h.gore || 0) + b);
-  if (how == 'fell' && rimOver(h.pos)) return;/* nothing has hit anybody in mid-air */
+  if (/^(fell|over)$/.test(how) && rimOver(h.pos)) return;/* nothing has hit anybody in mid-air */
   if (own || was) emit('blood', {p: h.pos, r: 1.5 * k});
   /* from the nose or the mouth: beside the head, once it lies still (deadBlood) */
-  else if (b > .02) { noseBleed(h, how == 'fell' ? .4 : .5 + b); h.nosR = .06 + .7 * b }
+  else if (b > .02) { noseBleed(h, how == 'fell' || how == 'over' ? .4 : .5 + b); h.nosR = .06 + .7 * b }
 }
 /* each step of a dead person */
 function deadBlood(h) {
