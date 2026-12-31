@@ -1,8 +1,8 @@
 // The fourth monster, the Shrike (docs/work/shrike.md, docs/work/four-monsters.md): its numbers, who gets it, and what it is
 // doing (53g wingOf) on every page; how it flies, what stops it, the fall that crushes, the snatch, being shot down. Logic only, in Node.
-// Usage: node scripts/test-shrike.mjs [part=cast,state,fly,cover,edge,fall,taken,carry,shot,off,each,secret]
+// Usage: node scripts/test-shrike.mjs [part=cast,state,fly,cover,edge,fall,taken,carry,shot,off,each,made,secret]
 import {bootNode} from './lib-node-game.mjs';
-const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,state,fly,cover,edge,fall,taken,carry,shot,off,each,secret').split(','), P = k => PART.includes(k);
+const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,state,fly,cover,edge,fall,taken,carry,shot,off,each,made,secret').split(','), P = k => PART.includes(k);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: 5, day: false, pre: "SET.mon=2;SET.mk='f';SET.wake=0;SET.wx=1"}), E = g.ev, J = s => JSON.parse(E(`JSON.stringify(${s})`));
 E(`window.__s=monsters()[0];window.__drive=(e,n,I)=>{for(let i=0;i<n;i++){T0+=1/30;for(const o of G.ents){o.ai=null;o.own=o===G.me?Net.id:'x'+o.id;G.rin[o.id]={...IDLE,yaw:o.look||0}}G.rin[e.id]={...IDLE,yaw:0,pitch:0,...I(i,e)};logic(1/30)}};
@@ -114,6 +114,11 @@ if (P('each')) {
   const o = J(`(()=>{const m=__s,[x,z]=__O,mx=m.mx,me=G.me,R={said:[]},s0=say;say=t=>{R.said.push(t)};m.mx={p:0};__at(m,x,z);m.wing=null;__drive(m,20,i=>({q:i<3?1:0,jumpHeld:i>10?1:0}));R.air=wingOf(m).air;R.other=monSightOn(monsters()[1]);const ai=mkMonAI(0,m);R.ai=shrikeAI(m,ai,{...IDLE},.05);G.me=m;R.how=howGoal(1);R.row=HOWM.map(([a,t])=>powerKey(a)?typeof t=='function'?t():t:'').join(' ');R.btn=typeof tBtns=='function'?tBtns(1).includes('sight'):0;R.aria=callOf(m).n;R.see=shrikeSay(m);G.me=me;const met=[...MW.met];G.setup.sec=1;MW.met.clear();R.un=howGoal(0);MW.met.add(m.id);R.met=howGoal(0);m.mx=mx;R.fly=howGoal(0);G.setup.sec=0;MW.met=new Set(met);say=s0;return R})()`);
   ok(!o.air && o.other && o.ai === false, 'its own ability off: it stays on the ground, played by the AI too; the other one still flies', o); ok(!/fly|wing|air|sky|above/i.test(o.how + o.row + o.see) && !o.btn && /jump down on people/.test(o.how), 'and nothing on its own screen says that it could', o);
   ok(!/Shrike|wings|flies|jumps down/.test(o.un) && /The Shrike jumps down on people/.test(o.met) && /The Shrike flies/.test(o.fly), 'a secret night: How to play names it once it is met, and then as it is tonight', o);
+}
+/* its body is made whether or not any other monster's is: alone, after the Skinwalker's, and the Skinwalker's after it (an invisible Shrike, once) */
+if (P('made')) {
+  const r = JSON.parse(await g.ev(`(async()=>{const o=[],n0=OOPS.size,see=()=>o.push([MS.shr|0,MS.skin|0,['body','head','hair','clawsC','mouthC'].every(k=>SHN[k])]);await shrikeBuild();see();await skinMake();see();await shrMake();see();return JSON.stringify({o,e:[...OOPS.values()].slice(n0).map(x=>x.k+' '+x.msg)})})()`));
+  ok(r.o[0].join() == '2,0,true' && r.o[1].join() == '2,2,true' && r.o[2].join() == '2,2,true' && !r.e.length, 'its body is made, with no other monster about and after another', r);
 }
 /* a secret night: until somebody has met it no word on their screen, and nothing anybody says, gives it away */
 if (P('secret')) {
