@@ -1062,7 +1062,7 @@ const backTxt = e => cleanName(e.name) + ' is back.';
 Net.on.bk = m => {
   if (LB.host || !G.ents) return; const e = G.ents.find(e => e.id == +m.id);
   /* who plays them now (a new connection after a reload): lists match them to the person by it (94c-leave) */
-  const d = G.setup && G.setup.ents.find(d => d.id == +m.id); if (d && typeof m.own == 'string') { d.own = m.own.slice(0, 40); d.away = 0; d.left = 0; if (e && e !== G.me) { e.own = d.own; e.left = 0 } }
+  const d = G.setup && G.setup.ents.find(d => d.id == +m.id); if (d && typeof m.own == 'string') { d.own = m.own.slice(0, 40); d.away = 0; d.left = 0; if (e && (e !== G.me || d.own == Net.id)) { e.own = d.own; e.left = 0 } }
   if (e && e !== G.me) toast(backTxt(e));
 };
 /* this night is being played on another page or device of ours now: this page steps out (the night is kept, so
