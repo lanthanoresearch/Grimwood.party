@@ -99,6 +99,12 @@ before; whether a really good person can is not shown by this.
 Escape, woods 1-4, good: out in 4 of 4 nights before, somebody out in 3 of 4 after (first out after about 250-300 s; before 185); idle: 13 AI people out before, 7 after, nearly all once the player was dead.
 Hunt, six woods, good: the people win none before and none after (the measured player is no better a shot than the AI); two of six last the whole 15 minutes now, none before.
 The numbers are small and one night differs much from the next: read them as directions.
-**When AI people may do a goal** (`HELP_T` in 55i-help.js): six seconds of a player standing at it, a part done by a player, or left for 170 / 240 / 330 / 430 s (Easy / Normal / Hard / Brutal) and then at
+Measured again by a second pair of eyes (woods 21-26, Normal, good), after three changes: few helpers stay together and with a player who is on the move instead of splitting up, they may be one part ahead
+of players who are out looking, and the measured player goes and lights a torch that went out (before, it stood waiting at the signal fires, so older "good" lines are too low on both sides):
+before 16 of 24 goals in 15 minutes, parts 6 by the player and 18 by AI, the player dead in 4 of 6 nights and out in 1; after 9 of 24, parts 11 and 6, the player dead in 3 of 6; with the whole 20 minutes
+of the night he gets out in 2 of the 3 he was still alive in. So it takes longer, he does most of it, and he fares no worse.
+Hard, woods 21-30, whole nights, after: 9 of 40 goals, somebody out in 2 (the player in 1, after 731 s). So Hard can be won, but this player seldom does; before, woods 21-26 in 15 minutes and with the
+old measured player: 11 of 24 goals (14 parts by AI, 5 by him), he himself never out. Escape, woods 21-26, Normal: the player out in 4 of 6 before and after, AI people out 16 before, 4 after.
+**When AI people may do a goal** (`HELP_T` in 55i-help.js): six seconds of a player standing at it, a part done or begun by a player, players out looking (one part ahead of theirs at most), or left for 170 / 240 / 330 / 430 s (Easy / Normal / Hard / Brutal) and then at
 most a third of the night's goals. With no player left alive they go on after 110 / 150 / 190 / 230 s, so the night ends. **The monster's last third** (`helpMon`): a blow of an AI person counts in full
 down to 45 % of its life, then less, 6 % from a third down, while a player is among the hunted.
