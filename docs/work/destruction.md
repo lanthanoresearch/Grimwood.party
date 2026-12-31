@@ -39,3 +39,21 @@ Host decides, everybody sees the same thing at the same moment; late joiners, a 
 Small messages (what, where, which way, when) and the same sum on every page, not positions of planks. Phones keep their speed:
 measured with ten trees and three houses down. AI people and creature walk round, over and through what has changed. Checked
 from outside, frame by frame, and in both kinds of eyes.
+
+## What is built (messages 298, 301)
+Files: 88t-trees (rules), 88ta-tree-looks (pictures), 88u-down (rules), 88ua-down-looks (pictures). Tests: test-trees-fall,
+test-houses-fall. Pictures: `node scripts/shots-falling.mjs only=cut,fall,run,beat,house,cabin,barn` (SEA=1: winter).
+- **Trees.** One list (TREEF) of what is cut and what is down. The chunks leave a felled tree out, so everything that asks for trees
+  knows; the lying trunk is a log like the others (natSolid). Blows of an axe: `treeBlows` (5 for a young one, 13 for a middling
+  one, 25 to 40 for a giant, 1.3 s each); a machete only up to 12 cm; the creature: `treeTough` (a run fells up to about 18 cm at once,
+  30 cm takes it 5 to 8 s of blows, 50 cm 15 s). It falls away from the side that was cut, turned a little when a thick trunk is in the way;
+  thinner ones it takes along; with no free way it lodges in the other. Dead trees over the water are cut or beaten, never pushed.
+- **Houses.** `downLeft` is what still carries: outer walls by length, inner ones for less than half, the barn's posts. Under .52 of it (or one
+  whole side gone and under .7) it comes down: 1.5 s of groaning and shaking, then the fall. A heavy tree on the roof counts as well.
+  From then on the place is of kind 'xbarn', 'xcabin', 'xhouse', which nothing takes for a building; `ruinTop` is the heap.
+  The creature needs half a minute or more for one, somebody with an axe several minutes; a crowbar does it slower still.
+- **Cheap.** At most 44 trunks lie about (the oldest goes where nobody is within 60 m), at most two heaps near the eye have their own mesh,
+  the others share one of two for their kind. Jobs that take long are done a few milliseconds a frame.
+- **Not built.** The silo stands whatever happens to its walls (its roof and stairs break). The computer's people do not use a felled tree as a
+  bridge (natural logs and the dead trees over the water they do). A kept night looked at later shows its bodies, not the fallen trees or
+  houses (nor did it show the holes before). The snow on a roof is gone from the first hole on, as before.

@@ -31,7 +31,7 @@
   hit makes it worse. You see and feel the wobble first and can save it by slowing or crouching; you can sit and shuffle across safely. Falling is a real
   tumble into what is below.
 - Stepping stones (jump or stride, slippery when wet), a beaver dam (slow, uneven), a gravel ford, ice-cold shallows, a leaning tree that makes a ramp, a rope or
-  vine to hold in fast water, a log jam that shifts. Sometimes you make one: push a leaning dead tree over (monster alone, or two hunters), and it falls
+  vine to hold in fast water, a log jam that shifts. Sometimes you make one: cut a leaning dead tree (or the monster beats it down; pushing is gone since message 301), and it falls
   across and stays.
 - Ravines and ditches get them too, not only water.
 

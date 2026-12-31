@@ -90,7 +90,7 @@ function treeWarn(F) {
 /* ---------- down it comes (every page) ---------- */
 /* it is no tree any more from this moment */
 function treeGoes(v) {
-  const T = treesOf(), k = v.i + '_' + v.j; if (T.fell.has(k)) return; const t = treeAt(v.i, v.j); if (!t) return; const c = T.cut.get(k), F = treeBase(t, {key: k, y: v.y, t0: v.t, h: v.h, w0: v.w, l: v.l, st: 1, ca: c ? c.a : v.y + PI, ax: v.w < .3 ? 1 : 0, sw: [0, .03 + v.w * .12, v.w], v}); T.cut.delete(k); T.fell.set(k, F); F.o = treeFoot(F);
+  const T = treesOf(), k = v.i + '_' + v.j; if (T.fell.has(k)) return; const t = treeAt(v.i, v.j); if (!t) return; const c = T.cut.get(k), F = treeBase(t, {key: k, y: v.y, t0: v.t, h: v.h, w0: v.w, l: v.l, st: 1, ca: c ? c.a : v.y + PI, ax: v.w < .3 ? 1 : 0, sw: [0, .03 + v.w * .12, v.w], v}); if (c) treeFineFree(c); T.cut.delete(k); T.fell.set(k, F); F.o = treeFoot(F);
   /* how long it takes, by the same steps as it falls */
   { const s = [0, .03 + v.w * .12, v.w]; while (s[1] < F.h && s[0] < 12) treeSwing(F, s); F.Tn = s[0]; F.vn = s[2] }
   const ch = chunks.get(floor(t.x / CH) * 4096 + floor(t.z / CH)), me = b => !(b.tree && b.tree.i == t.i && b.tree.j == t.j); if (ch) { const n = ch.tc.findIndex(q => q && q.i == t.i && q.j == t.j); if (n >= 0) ch.tc[n] = null; ch.trees = ch.trees.filter(q => q.i != t.i || q.j != t.j); for (const q of ['limbs', 'br', 'stb']) if (ch[q]) ch[q] = ch[q].filter(me) }
@@ -147,9 +147,11 @@ function treeSmash(F) {
 }
 /* it lies: a log from now on */
 function treeLies(F, quiet) {
-  if (F.st > 1) return; F.st = 2; F.quiet = quiet; const L = treeLine(F, F.h, F.o), t = F.t; F.logs = []; let i = 0;
+  if (F.st > 1) return; F.st = 2; F.quiet = quiet; const L = treeLine(F, F.h, F.o), t = F.t; F.logs = []; let i = 0; const S_ = TREES[t.sp], crown = !S_.dead && !(S_.f && SEA.n == WINTER);/* (nobody sees through green boughs) */
   /* straight pieces, each as thick as the trunk is there; the thin top is only twigs */
-  while (i < L.length - 1 && L[i][1] > .062) { let j = i + 1; while (j < L.length - 1 && L[j][1] > L[i][1] * .74 && dist(L[i][0], L[j][0]) < 6) j++; const a = L[i][0], b = L[j][0], l = hypot(b[0] - a[0], b[2] - a[2]); if (l > .3) F.logs.push({x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, l, r: L[i][1], yaw: atan2(b[0] - a[0], b[2] - a[2]), a: [...a], b: [...b], fe: 1}); i = j }
+  while (i < L.length - 1 && L[i][1] > .062) { let j = i + 1; while (j < L.length - 1 && L[j][1] > L[i][1] * .74 && dist(L[i][0], L[j][0]) < 6) j++; const a = L[i][0], b = L[j][0], l = hypot(b[0] - a[0], b[2] - a[2]); if (l > .3) F.logs.push({x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, l, r: L[i][1], yaw: atan2(b[0] - a[0], b[2] - a[2]), a: [...a], b: [...b], fe: 1, cw: crown && i >= L.length * .4 ? .8 : 0}); i = j }
+  /* and the stump is something to step up on */
+  { const r = F.R * 1.05, y = F.B[1] - r, [x, , z] = F.B; natSolid({x, z, l: r, r, yaw: 0, a: [x, y, z - r * .5], b: [x, y, z + r * .5], fe: 1}, 1) }
   for (const l of F.logs) { natSolid(l, 1); bakeDirty(l.x, l.z) } bakeDirty(t.x, t.z); WIL.gone = -1;
   if (!quiet) treeLandFx(F, L); if (!G.host || quiet) return;
   const E = L[L.length - 1][0]; noiseMade([t.x, t.y + 1, t.z], 170, 'steps', {g: 'treef' + F.key, by: F.by}); if (WIL.s) WIL.q.push({p: mix3(F.B, E, .5), r: 110});
@@ -160,13 +162,13 @@ function treeLies(F, quiet) {
 }
 /* so many lie about; past that the oldest goes, where nobody is near to see it */
 function treesLimit() { const T = TREEF, L = [...T.fell.values()].filter(F => F.st == 2); if (L.length <= T.max) return; for (const F of L) if (!G.ents.some(e => !e.out && dist2(e.pos, F.B) < 60)) { const e = {k: 'x', i: F.t.i, j: F.t.j}; treeClean(e); emit('tree', e); return } }
-function treeClean(v) { const F = treesOf().fell.get(v.i + '_' + v.j); if (!F || F.st > 2) return; F.st = 3; for (const l of F.logs || []) { for (const c of RCHUNK.values()) { const i = c.ends.indexOf(l); if (i >= 0) c.ends.splice(i, 1) } for (const c of chunks.values()) if (c.clogs) c.clogs = c.clogs.filter(o => o !== l); bakeDirty(l.x, l.z) } F.logs = [] }
+function treeClean(v) { const F = treesOf().fell.get(v.i + '_' + v.j); if (!F || F.st > 2) return; F.st = 3; treeFineFree(F); for (const l of F.logs || []) { for (const c of RCHUNK.values()) { const i = c.ends.indexOf(l); if (i >= 0) c.ends.splice(i, 1) } for (const c of chunks.values()) if (c.clogs) c.clogs = c.clogs.filter(o => o !== l); bakeDirty(l.x, l.z) } F.logs = [] }
 
 /* does a trunk that lies there hide b from a? (20-world rayTree) */
 function treeHides(a, b) {
   if (TREEF.of !== PROPS || !TREEF.fell.size) return false; const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], D2 = dx * dx + dz * dz || 1e-6;
   for (const F of TREEF.fell.values()) { if (F.st != 2) continue; const q = clamp(((F.B[0] - a[0]) * dx + (F.B[2] - a[2]) * dz) / D2); if (hypot(a[0] + dx * q - F.B[0], a[2] + dz * q - F.B[2]) > F.t.H + 2) continue;
-    for (const l of F.logs) { const lx = l.b[0] - l.a[0], lz = l.b[2] - l.a[2], den = dx * lz - dz * lx; if (abs(den) < 1e-6) continue; const ex = l.a[0] - a[0], ez = l.a[2] - a[2], u = (ex * lz - ez * lx) / den, v = (ex * dz - ez * dx) / den; if (u < .02 || u > .98 || v < 0 || v > 1) continue; const h = a[1] + dy * u - lerp(l.a[1], l.b[1], v); if (h < l.r * .92 && h > -l.r - .3/* (grass and twigs close the gap under it) */) return true } }
+    for (const l of F.logs) { const lx = l.b[0] - l.a[0], lz = l.b[2] - l.a[2], den = dx * lz - dz * lx; if (abs(den) < 1e-6) continue; const ex = l.a[0] - a[0], ez = l.a[2] - a[2], u = (ex * lz - ez * lx) / den, v = (ex * dz - ez * dx) / den; if (u < .02 || u > .98 || v < 0 || v > 1) continue; const h = a[1] + dy * u - lerp(l.a[1], l.b[1], v); if (h < max(l.r * .92, l.cw) && h > -l.r - .3/* (grass and twigs close the gap under it) */) return true } }
   return false;
 }
 /* the creature that fell out of its tree (host) */

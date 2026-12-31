@@ -171,7 +171,7 @@ const heapFree = H => { meshFree(H.m); H.m = null; if (H.pc) for (const x of H.p
 function smashFrame(cam, dt) {
   smashList(); let late = 0;
   /* the kinds that stand about are taken apart ahead of time, one a frame, while nobody is near one */
-  if (G.warm) { for (const k of new Set(REGL.map(r => r.t))) if (WALL_TOUGH[k]) wallModel(k); for (const k in VEH) vehParts(k); return }   /* (behind the loading screen) */
+  if (G.warm) { for (const k of new Set(REGL.map(r => r.t))) if (WALL_TOUGH[k]) wallModel(k); for (const D of downsOf()) if (D.st > 2) ruinWant(D.k, D.v, 1e4); for (const k in VEH) vehParts(k); return }   /* (behind the loading screen) */
   if (PROPS.bare) { for (const P of PROPS.bare) bakeDirty(P.x, P.z); PROPS.bare = null }
   if (!(dt > 0)) return; if (!PROPS.kinds) PROPS.kinds = [...new Set(PROPS.map(p => p.k))].filter(k => BREAKS[k] && !PIECES.has(k)); else if (PROPS.kinds.length && random() < .2) piecesOf(PROPS.kinds.pop());
   for (const H of HEAPS) {

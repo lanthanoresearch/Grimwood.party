@@ -45,6 +45,16 @@ function wallHack(e, k) {
 /* what the creature throws goes through a wall as well */
 { const f = smashHost; smashHost = dt => { f(dt); if (G.host && G.phase == 'play') for (const it of G.items) if (it.fly && it.v && it.thr && (it.k == 'boulder' || it.thr == 2 && bigCarry(it.k)) && !(it.wlT > G.t)) { const s = hypot(it.v[0], it.v[2]); if (s < 6) continue; const h = wallMet(it.p, [it.p[0] + it.v[0] * dt * 2.5, it.p[1], it.p[2] + it.v[2] * dt * 2.5]); if (!h || it.p[1] > h[0].h + 2.6) continue; it.wlT = G.t + .3; const by = src_(it); if (wallHurt(by, h, 3, it.v[0] / s, it.v[2] / s, s * .3)) { it.v[0] *= .5; it.v[2] *= .5; if (it.q) { it.q = null; it.d = norm(it.v) } } } } }
 
+/* a roof that hangs over a side that is mostly gone, or the ragged edge of a hole in it, carries nobody: people go through it as well */
+const roofSag = (r, u, w) => { const W = wallOf(r); return W && W.holes.length && !W.fall && sagOf(W) ? sagAt(W, u, w) : 0 };
+function roofThin(dt) {
+  if (!G.host || G.phase != 'play' || !PROPS.walls || !PROPS.walls.size) return; for (const e of G.ents) {
+    if (e.mon || e.out || !alive(e)) continue; if (!e.ground) { e.rfV = min(e.rfV || 0, e.vel[1]); continue } const v = e.rfV || 0; e.rfV = 0; const r = e.pos[1] > terrainH(e.pos[0], e.pos[2]) + 1.5 ? roofOf(e.pos) : null; if (!r || !wallOf(r)) { e.rfT = 0; continue }
+    const [u, w] = toLoc(r, e.pos[0], e.pos[2]), edge = [[.4, 0], [-.4, 0], [0, .4], [0, -.4]].some(([a, b]) => roofOpen(r, u + a, w + b)); if (roofOpen(r, u, w) || !(edge || roofSag(r, u, w) > .1)) { e.rfT = 0; continue }
+    e.rfT = (e.rfT || 0) + dt * (v < -4 ? 9 : 1); if (!(e.rfS > G.t)) { e.rfS = G.t + .5; emit('snd', {n: 'crackb', p: e.pos, v: .6}) } if (e.rfT > .8) { e.rfT = 0; e.fallY = e.pos[1]; roofBreak(r, u, w, null); e.ground = false }
+  }
+}
+
 /* ---------- it comes down (every page) ---------- */
 /* (88h wallDo, number 300) */
 function downDo(r, n, t, dx, dz, v, old) {
@@ -53,7 +63,7 @@ function downDo(r, n, t, dx, dz, v, old) {
 }
 /* the walls are gone: another kind of place from now on */
 function downDrop(D) {
-  const {r, W} = D, B = HOUSE[D.k], quiet = D.old; D.B = B; r.t = 'x' + D.k; r.ru = D; r.smk = 0; r.lamp = 0; W.seg = []; W.hol = []; W.way = null; W.rf = null;
+  const {r, W} = D, B = HOUSE[D.k], quiet = D.old; D.B = B; r.t = 'x' + D.k; r.ru = D; r.smk = 0; r.lamp = 0; if (XS.smkL) XS.smkL = XS.smkL.filter(q => q !== r);/* (no smoke from its chimney: 20c) */ W.seg = []; W.hol = []; W.way = null; W.rf = null;
   W.box = D.k == 'house' ? [['xhouse', 3.40, 1.2, .34, .80, 2.7], ['xhouse', 3.98, 1.2, .30, .56, 5.4]] : [];
   /* what stood in it is part of the heap; nothing is lost that somebody could want */
   const S = new Set(); for (let u = -B.w; u <= B.w + .1; u += B.w / 2) for (let w = -B.l; w <= B.l + 2.3; w += 1.5) { const [x, z] = toW(r, u, w); for (const P of propsAt(x, z)) S.add(P) } for (const P of S) { const [u, w] = toLoc(r, P.x, P.z); if (abs(u) < B.w + .5 && w > -B.l - .5 && w < B.l + (B.porch ? 2.4 : .5) && PT[P.k].r < 2.5 && P.k != 'silo') smashDo(P, 0, 0, -1) }
@@ -89,7 +99,7 @@ function ruinTop(r, u, w) { const D = r.ru, f = D.st > 2 ? 1 : smooth(HDOWN.drop
 function houseStep() {
   if (HDOWN.of !== PROPS) return; for (const D of HDOWN.L) { if (D.st > 2) continue; const t = G.t - D.t0; if (t < -1) { D.t0 = G.t; continue } if (D.st < 2 && t >= HDOWN.drop) { D.st = 2; downDrop(D) } if (t >= HDOWN.T) { D.st = 3; D.r.wob = null; if (G.host) downLoot(D); for (const e of G.ents) if (e.ai) e.ai.stT = 0; bakeDirty(D.r.x, D.r.z) } }
 }
-{ const f = simStep; simStep = (dt, I) => { f(dt, I); fenced('houses fall', houseStep) } }
+{ const f = simStep; simStep = (dt, I) => { f(dt, I); fenced('houses fall', houseStep); fenced('thin roofs', roofThin, dt) } }
 { const f = spansFx; spansFx = dt => { f(dt); if (!G.host) houseStep(); fenced('houses', downsFx, dt) } }
 /* does a heap hide b from a? (rayTree) */
 { const f = treeHides; treeHides = (a, b) => { if (f(a, b)) return true; if (HDOWN.of !== PROPS || !HDOWN.L.length) return false; for (const {r, st} of HDOWN.L) { if (!r.ru || abs(r.x - a[0]) > 90 || abs(r.z - a[2]) > 90) continue; const A = toLoc(r, a[0], a[2]), B_ = toLoc(r, b[0], b[2]); if (!segBox(A, B_, 5.6, 7.6)) continue; for (let i = 1; i < 14; i++) { const t = i / 14; if (lerp(a[1], b[1], t) - r.h < ruinTop(r, lerp(A[0], B_[0], t), lerp(A[1], B_[1], t)) - .1) return true } } return false } }

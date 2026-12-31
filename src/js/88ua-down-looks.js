@@ -43,25 +43,35 @@ function ruinPlace(k, v, x) {
 }
 /* the second row of what turns with q: how far each axis of the box stands up */
 const turnM_ = q => [2 * (q[0] * q[1] + q[2] * q[3]), 1 - 2 * (q[0] * q[0] + q[2] * q[2]), 2 * (q[1] * q[2] - q[0] * q[3])];
-/* it all as one mesh, lying there */
-function ruinBake(k, v, stay, L) {
-  const m = new Mesh(); for (const p of stay) for (const t of p.T) m.i.push(...t.map(a => { for (let q = 0; q < 12; q++) m.v.push(a[q]); return m.n++ }));
-  for (const x of L) { const P = x.e || ruinPlace(k, v, x), V = x.m.v, o = m.n; for (let i = 0; i < x.m.n; i++) { const j = i * 12, a = qTurn(P.q, [V[j], V[j + 1], V[j + 2]]), n = qTurn(P.q, [V[j + 3], V[j + 4], V[j + 5]]); m.vt([a[0] + P.p[0], a[1] + P.p[1], a[2] + P.p[2]], n, V[j + 6], V[j + 7], V[j + 8], V[j + 9], V[j + 10], V[j + 11]) } for (const i of x.m.i) m.i.push(i + o) } return m.build();
+/* it all as one mesh, lying there: a little at a time (every yield is a breath), the last value is the mesh. L: without the pieces, only what stays */
+function* ruinBake(k, v, stay, L) {
+  const m = new Mesh(); let n = 0; for (const p of stay) { for (const t of p.T) m.i.push(...t.map(a => { for (let q = 0; q < 12; q++) m.v.push(a[q]); return m.n++ })); if (++n % 40 == 0) yield }
+  for (const x of L) { const P = x.e || ruinPlace(k, v, x), V = x.m.v, o = m.n; for (let i = 0; i < x.m.n; i++) { const j = i * 12, a = qTurn(P.q, [V[j], V[j + 1], V[j + 2]]), n = qTurn(P.q, [V[j + 3], V[j + 4], V[j + 5]]); m.vt([a[0] + P.p[0], a[1] + P.p[1], a[2] + P.p[2]], n, V[j + 6], V[j + 7], V[j + 8], V[j + 9], V[j + 10], V[j + 11]) } for (const i of x.m.i) m.i.push(i + o); yield }
+  const g = m.buildG ? yield* m.buildG() : m.build(); g.nm = 1; return g;
 }
-/* the heap that all of a kind share */
-function ruinShared(k, v) { const key = k + v; let g = RUING.get(key); if (!g) { const [stay, go] = ruinParts(k), G_ = ruinSplit(k, go); let s; while (!(s = G_.next()).done); RUING.set(key, g = ruinBake(k, v, stay, s.value)) } return g }
-function ruinMesh(D) { return D.g || D.rest || D.st < 3 && D.W.g && D.W.g.m || ruinShared(D.k, D.v) }
+/* some of a long job: so many milliseconds of it, or all. The value when it is done */
+function ruinWork(g, ms) { const t0 = performance.now(); for (;;) { const s = g.next(); if (s.done) return {v: s.value}; if (performance.now() - t0 > ms) return null } }
+/* the heap that all of a kind share: made while it is still far off (until then nothing is drawn there) */
+const RUIN_NONE = {n: 0, va: null, t: 0};
+function* ruinSharedG(k, v) { const [stay, go] = ruinParts(k); yield; const L = yield* ruinSplit(k, go); return yield* ruinBake(k, v, stay, L) }
+function ruinShared(k, v) { const g = RUING.get(k + v); return g && g.m || RUIN_NONE }
+function ruinWant(k, v, ms) { const key = k + v; let g = RUING.get(key); if (!g) RUING.set(key, g = {G: ruinSharedG(k, v), m: null}); if (g.m) return 0; const s = ruinWork(g.G, ms); if (s) { g.m = s.v; g.G = null } return s ? 1 : -1 }
+function ruinMesh(D) { return D.g || D.rest || (D.st < 3 && D.W.g && D.W.g.m ? D.W.g.m : D.st < 2 ? MS[D.k] : ruinShared(D.k, D.v)) }
 
 /* ---------- a drawn frame, or a step where nothing is drawn (every page) ---------- */
 function downsFx(dt) {
-  if (HDOWN.of !== PROPS || !(dt > 0)) return; const cam = CAMV.pos || [0, 0, 0]; let own = 0;
+  if (HDOWN.of !== PROPS || !(dt > 0)) return; const cam = CAMV.pos || [0, 0, 0]; let own = 0, busy = 0;
   for (let i = HDOWN.L.length - 1; i >= 0; i--) {
     const D = HDOWN.L[i], {r} = D, t = G.t - D.t0, d = hypot(r.x - cam[0], r.z - cam[2]), p = [r.x, r.h + 1.5, r.z];
-    if (D.st > 2) { if (D.Ls) downDone(D); /* (one or two of their own are kept near the eye) */ if (D.g && (d > 95 || ++own > 2)) { meshFree(D.g); D.g = null } continue }
+    if (D.st > 2) {
+      if (D.Ls && !D.stay) downGone(D); /* (it was over before it was in pieces) */ if (D.Ls) { if (!D.B_) D.B_ = ruinBake(D.k, D.v, D.stay, D.Ls); const s = ruinWork(D.B_, 3); if (s) { D.g = s.v; downGone(D) } continue }
+      /* one or two of their own are kept near the eye, the others share theirs */
+      const mine = D.g && d < 95 && ++own < 3; if (!mine && d < 230 && !busy && RUING.get(D.k + D.v)?.m == null) { busy = 1; if (ruinWant(D.k, D.v, 3) > 0) bakeDirty(r.x, r.z) } if (D.g && !mine && ruinShared(D.k, D.v) !== RUIN_NONE) { meshFree(D.g); D.g = null } continue;
+    }
     if (d > 260 || G.sim) continue;
     /* taken apart while it still shakes, a little each frame */
-    if (!D.Ls && !D.G_) { const [stay, go] = ruinParts(D.k, D.W.g); D.stay = stay; D.G_ = ruinSplit(D.k, go) } if (D.G_) { const t0 = performance.now(); let s = {}; while (!s.done && (performance.now() - t0 < 5 || t > HDOWN.warn)) s = D.G_.next(); if (s.done) { D.Ls = s.value; D.G_ = null; D.bi = 0; for (const x of D.Ls) x.e = ruinPlace(D.k, D.v, x) } }
-    else if (D.bi < D.Ls.length) { for (let n = 0; D.bi < D.Ls.length && (n < 5 || t > HDOWN.warn - .1); n++) { const x = D.Ls[D.bi++]; x.g = x.m.build() } if (D.bi == D.Ls.length && D.stay) { const m = new Mesh(); for (const p of D.stay) for (const q of p.T) m.i.push(...q.map(a => { for (let j = 0; j < 12; j++) m.v.push(a[j]); return m.n++ })); D.floor = m.build() } }
+    if (!D.Ls && !D.G_) { const [stay, go] = ruinParts(D.k, D.W.g); D.stay = stay; D.G_ = ruinSplit(D.k, go) } if (D.G_) { const s = ruinWork(D.G_, t > HDOWN.warn - .3 ? 1e3 : 3); if (s) { D.Ls = s.v; D.G_ = null; D.bi = 0; for (const x of D.Ls) x.e = ruinPlace(D.k, D.v, x) } }
+    else if (D.bi < D.Ls.length) { for (let n = 0; D.bi < D.Ls.length && (n < 5 || t > HDOWN.warn - .1); n++) { const x = D.Ls[D.bi++]; x.g = x.m.build() } if (D.bi == D.Ls.length) D.F_ = ruinBake(D.k, D.v, D.stay, []) } else if (D.F_) { const s = ruinWork(D.F_, t > HDOWN.warn - .1 ? 1e3 : 3); if (s) { D.floor = s.v; D.F_ = null } }
     /* it shakes, and goes over to its weak side: as soon as it is in pieces they lean by themselves (ruinPose) and the floor stays where it is */
     const k = clamp(t / HDOWN.warn), a = .005 * sin(t * 31) * k + .006 * k, n = [sin(D.a), 0, cos(D.a)], q = [n[2] * sin(a / 2), 0, -n[0] * sin(a / 2), cos(a / 2)]; r.wob = D.rest || D.floor ? null : [qMul(qY(r.yaw), q), .012 * sin(t * 43) * k];
     if (t > (D.sn || .1)) { D.sn = t + .16 + random() * .3; sfx(['crackb', 'groanw', 'creakb', 'crunch'][floor(random() * 4)], add(p, [random() * 4 - 2, 1, random() * 4 - 2]), .7 + .6 * k); if (d < 90) downDust(D, 5, .5) }
@@ -71,14 +81,14 @@ function downsFx(dt) {
   }
 }
 /* everything lies: one mesh from now on */
-function downDone(D) { const L = D.Ls; D.g = D.stay ? ruinBake(D.k, D.v, D.stay, L) : null; for (const x of L) meshFree(x.g); meshFree(D.floor); D.Ls = D.rest = D.floor = D.stay = null; bakeDirty(D.r.x, D.r.z); if (D.W.g) { meshFree(D.W.g.m); D.W.g = null } D.r.wob = null }
+function downGone(D) { for (const x of D.Ls) meshFree(x.g); if (D.floor) meshFree(D.floor); D.Ls = D.rest = D.floor = D.stay = D.B_ = D.F_ = D.G_ = null; bakeDirty(D.r.x, D.r.z); if (D.W.g) { meshFree(D.W.g.m); D.W.g = null } D.r.wob = null }
 /* where a piece is at this moment, in the place's own frame */
 function ruinPose(D, x, t) {
   const e = x.e, k_ = min(1, t / HDOWN.warn), up = clamp(x.c[1] / HOUSE[D.k].h, 0, 1.5), sw = up * (.24 * k_ * k_ + .012 * sin(t * 33 + x.c[0]) * k_ * (t < HDOWN.warn ? 1 : 0)), cx = x.c[0] + sin(D.a) * sw, cz = x.c[2] + cos(D.a) * sw, s = t - HDOWN.warn - e.d * (D.k == 'barn' ? 1 : .8), y0 = x.c[1] - sagAt(D.W, x.c[0], x.c[2]) * .8 - .07 * up * k_ * k_, T = sqrt(max(.12, 2 * abs(y0 - e.p[1]) / 7.6)) + (x.w >= 0 ? .35 : .05), f = clamp(s / T), g = f * f, h = f ** 1.4, b = s > T && s < T + .5 ? .07 * abs(sin((s - T) * 11)) * exp(-(s - T) * 6) : 0, o = e.q, a = 2 * acos(clamp(o[3], -1, 1)) * (x.w >= 0 ? f ** 1.8 : f ** 1.5), l = hypot(o[0], o[1], o[2]) || 1, k = sin(a / 2) / l;
   return [[lerp(cx, e.p[0], h), lerp(y0, e.p[1], g) + b, lerp(cz, e.p[2], h)], [o[0] * k, o[1] * k, o[2] * k, cos(a / 2)]];
 }
 function downBatch(list, keep, o) {
-  if (HDOWN.of !== PROPS || !o) return; for (const D of HDOWN.L) if (D.rest && D.Ls && keep({x: D.r.x, z: D.r.z, y0: D.r.h + 2, hl: 9})) { const r = D.r, t = G.t - D.t0, qy = qY(r.yaw); for (const x of D.Ls) { if (!x.g) continue; const [p, q] = ruinPose(D, x, t), [X, Z] = toW(r, p[0], p[2]); list(x.g, () => push(X, r.h + p[1], Z, 1, qMul(qy, q), 1, 1, 1, .4), {...o}) } }
+  if (HDOWN.of !== PROPS || !o) return; for (const D of HDOWN.L) if (D.rest && D.Ls && keep({x: D.r.x, z: D.r.z, y0: D.r.h + 2, hl: 9})) { const r = D.r, t = G.t - D.t0, qy = qY(r.yaw); for (const x of D.Ls) { if (!x.g) continue; const [p, q] = ruinPose(D, x, t), [X, Z] = toW(r, p[0], p[2]); list(x.g, () => push(X, r.h + p[1], Z, 1, qMul(qy, q), 1, 1, 1, .4), {...o, nm: 1}) } }
 }
 { const f = spanBatch; spanBatch = (list, keep, o, far) => { f(list, keep, o, far); downBatch(list, keep, o) } }
 /* clouds of dust, slivers and old hay */

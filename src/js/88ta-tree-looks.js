@@ -3,7 +3,8 @@
    above it. Once it goes, the foot stays as a stump and the rest, branches and all, turns over as one. Each is cut from the tree's own
    mesh, once for a kind and a season (treeCutG), the first time one of that kind is struck. */
 const TREEG = new Map(), TREENW = .2;   /* (half the height of the neck) */
-function treeLooksFree() { for (const o of [...TREEF.cut.values(), ...TREEF.fell.values()]) if (o.g) { meshFree(o.g); o.g = null } }
+const treeFineFree = F => { if (F.g) meshFree(F.g); if (F.g2) meshFree(F.g2); F.g = F.g2 = null };
+function treeLooksFree() { for (const o of [...TREEF.cut.values(), ...TREEF.fell.values()]) treeFineFree(o) }
 /* all that lies above (s 1) or below (s -1) the height c: triangles, those across it cut */
 function treeSplit(m, c, s, out) {
   const V = m.v, I = m.i, id = new Map(), at = i => { let k = id.get(i); if (k == null) { k = out.n; id.set(i, k); for (let q = 0; q < 12; q++) out.v.push(V[i * 12 + q]); out.n++ } return k };
@@ -42,33 +43,44 @@ function treePart(sp, lod, n, rag = 0) {
   if (n == 'foot') treeSplit(g.m, TREEHC - TREENW, -1, m); else if (n == 'top') treeSplit(g.m, TREEHC + TREENW, 1, m); else { treeSplit(g.m, TREEHC, n == 'stump' ? -1 : 1, m); treeEnd(m, g.O[1], n == 'stump' ? 1 : -1, rag ? .34 : .07, sp * 7 + (n == 'stump' ? 3 : 5), rag ? 29 : L.RINGS) }
   return g.p[k] = treeMeshB(m);
 }
-/* the neck with its notch, for one tree */
-function treeNeck(o) {
-  const t = o.t, [A, , B] = treeCutG(t.sp, 0).O, K = A.length, N = 12, q = qTree(t), n = qTurn([-q[0], -q[1], -q[2], q[3]], [sin(o.a), 0, cos(o.a)]), D = .74 * o.d, hw = min(TREENW * .9, .05 + .13 * o.d), R = rng(t.i * 31 + t.j * 7 + 5), rough = o.x ? .05 : .2, m = new Mesh();
+/* the neck with its notch, for one tree: all of it while it stands (o.d: how deep), the lower or the upper half once it has gone (s 1, -1), with
+   the torn wood that held it to the last */
+function treeNeckG(t, o, s) {
+  const [A, , B] = treeCutG(t.sp, 0).O, K = A.length, N = 12, q = qTree(t), n = qTurn([-q[0], -q[1], -q[2], q[3]], [sin(o.a), 0, cos(o.a)]), D = (o.x || !s ? .74 : .42) * o.d, hw = min(TREENW * .9, .05 + .13 * o.d), R = rng(t.i * 31 + t.j * 7 + 5), rough = o.x ? .05 : .2, m = new Mesh(), lay = o.x ? L.RINGS : 29;
   const J = Array.from({length: (N + 1) * K}, () => (R() - .5) * rough), pt = (j, k) => {
     const f = j / N, a = A[k % K], b = B[k % K], v = a.map((x, i) => lerp(x, b[i], f)); v[10] = a[10]; if (abs(a[6] - b[6]) > .6) v[6] = a[6]; const cx = lerp(A.c[0], B.c[0], f), cz = lerp(A.c[1], B.c[1], f), r = lerp(A.R, B.R, f), h = max(0, 1 - abs(v[1] - TREEHC) / hw), X = r * (1 - 2 * D * h * (1 + J[j * K + k % K])), al = (v[0] - cx) * n[0] + (v[2] - cz) * n[2];
-    if (h <= 0 || al <= X) return [v, 0]; const Q = [cx - n[0] * r * .9, cz - n[2] * r * .9], s = (X + r * .9) / (al + r * .9); v[0] = lerp(Q[0], v[0], s); v[2] = lerp(Q[1], v[2], s); return [v, 1];
+    if (h <= 0 || al <= X) return [v, 0]; const Q = [cx - n[0] * r * .9, cz - n[2] * r * .9], u = (X + r * .9) / (al + r * .9); v[0] = lerp(Q[0], v[0], u); v[2] = lerp(Q[1], v[2], u); return [v, 1];
   };
-  for (let j = 0; j < N; j++) for (let k = 0; k < K; k++) {
+  for (let j = s < 0 ? N / 2 : 0; j < (s > 0 ? N / 2 : N); j++) for (let k = 0; k < K; k++) {
     const P = [pt(j, k), pt(j, k + 1), pt(j + 1, k), pt(j + 1, k + 1)], w = P[0][1] + P[1][1] + P[2][1] + P[3][1] > 1, p = P.map(x => x[0]); let i;
-    if (w) { let N_ = norm(cross(sub(p[1], p[0]), sub(p[2], p[0]))); if (N_[0] * n[0] + N_[2] * n[2] < 0) N_ = mul(N_, -1); i = p.map(v => m.vt(v, N_, v[0] * 2.2 + v[1] * 3, v[2] * 2.2, .55 + .4 * min(1, abs(v[1] - TREEHC) / hw), 0, o.x ? L.RINGS : 29)) } else { const u = p[0][6]; i = p.map(v => m.vt(v, [v[3], v[4], v[5]], abs(v[6] - u) > .8 ? u : v[6], v[7], v[8], 0, v[10])) }
+    if (w) { let N_ = norm(cross(sub(p[1], p[0]), sub(p[2], p[0]))); if (N_[0] * n[0] + N_[2] * n[2] < 0) N_ = mul(N_, -1); i = p.map(v => m.vt(v, N_, v[0] * 2.2 + v[1] * 3, v[2] * 2.2, .55 + .4 * min(1, abs(v[1] - TREEHC) / hw), 0, lay)) } else { const u = p[0][6]; i = p.map(v => m.vt(v, [v[3], v[4], v[5]], abs(v[6] - u) > .8 ? u : v[6], v[7], v[8], 0, v[10])) }
     m.i.push(i[0], i[1], i[2], i[1], i[3], i[2]);
   }
-  if (o.g) meshFree(o.g); o.g = treeMeshB(m); o.n = 0;
+  /* what was left between the notch and the bark behind it: torn, with splinters standing up from it */
+  if (s) {
+    const O = A.map((_, k) => pt(N / 2, k)[0]), c = [0, 0]; for (const v of O) { c[0] += v[0] / K; c[1] += v[2] / K } const rag = o.x ? .07 : .2, H = O.map(() => R() * rag * s), C = [c[0], TREEHC + .5 * rag * s, c[1]];
+    const tri = (p, q, r) => { let n = norm(cross(sub(q, p), sub(r, p))); if (n[1] * s < 0) { n = mul(n, -1); [q, r] = [r, q] } const i = [p, q, r].map(v => m.vt(v, n, v[0] * 2.2, v[2] * 2.2, .9, 0, 29)); m.i.push(...i) }, mid = k => { const v = O[k % K]; return [lerp(c[0], v[0], .55), TREEHC + (H[k % K] * 1.5 + rag * .1 * s), lerp(c[1], v[2], .55)] };
+    for (let k = 0; k < K; k++) { const a = O[k], b = O[(k + 1) % K], p = [a[0], a[1], a[2]], q = [b[0], b[1], b[2]]; tri(p, q, mid(k)); tri(q, mid(k + 1), mid(k)); tri(mid(k), mid(k + 1), C) }
+    for (let i = 0, I = o.x ? 7 : 15; i < I; i++) { const v = O[floor(R() * K)], q = .35 + .6 * R(), h = (.06 + (o.x ? .16 : .5) * R() * R()) * min(1.4, A.R * 4) * s, w = .008 + .014 * R(), p = [lerp(c[0], v[0], q), TREEHC - .02 * s, lerp(c[1], v[2], q)]; m.tube([p, add(p, [(R() - .5) * .04, h * .6, (R() - .5) * .04]), add(p, [(R() - .5) * .08, h, (R() - .5) * .08])], [w, w * .7, .002], 4, L.DEAD, {ur: 1, vs: .8}) }
+  } const g = treeMeshB(m); g.ns = 1; return g;
 }
+function treeNeck(o) { if (o.g) meshFree(o.g); o.g = treeNeckG(o.t, o, 0); o.n = 0 }
 /* where the fallen part is put: [middle of its foot, how it is turned] (its mesh stands on the tree's own foot) */
 function treePut(F) { const t = F.t, P = treePose(F), d = [sin(F.y), cos(F.y)], q = [d[1] * sin(P.th / 2), 0, -d[0] * sin(P.th / 2), cos(P.th / 2)]; return [add(add(F.B, P.o), qTurn(q, sub([t.x, t.y, t.z], F.B))), qMul(q, qTree(t)), P] }
 /* into the frame's batches and the still shadows, with the bridges (22b spanBatch) */
 function treeBatch(list, keep, o, far) {
-  const T = TREEF; if (T.of !== PROPS || !(T.cut.size + T.fell.size)) return; const by = new Map(), P = (g, tr, ...a) => { let q = by.get(g); if (!q) by.set(g, q = {tr, a: []}); q.a.push(a) }, sd = t => frac(t.a * 3.1), sm = o && (o.ts || o.sh) || !o ? 1 : 0;
+  const T = TREEF; if (T.of !== PROPS || !(T.cut.size + T.fell.size)) return; const by = new Map(), P = (g, tr, ...a) => { const k = tr < 0 ? 'n' : 's'; let m = by.get(g); if (!m) by.set(g, m = {}); (m[k] || (m[k] = {tr: tr > 0, nm: tr < 0 ? 1 : 0, a: []})).a.push(a) }, sd = t => frac(t.a * 3.1), sm = o && (o.ts || o.sh) || !o ? 1 : 0;
   for (const c of T.cut.values()) { const t = c.t; if (!keep({x: t.x, z: t.z, y0: t.y + t.H * .5, hl: t.H * .5})) continue; if (c.n || !c.g) treeNeck(c); const p = [t.x, t.y, t.z], q = qTree(t), l = sm || far && far({x: t.x, z: t.z, hl: 0}) ? 1 : 0; P(treePart(t.sp, l, 'foot'), 1, p, q, t.s, sd(t)); P(treePart(t.sp, l, 'top'), 1, p, q, t.s, sd(t)); P(c.g, 1, p, q, t.s, sd(t)) }
   for (const F of T.fell.values()) {
-    const t = F.t, rag = F.ax ? 0 : 1; if (keep({x: t.x, z: t.z, y0: t.y + .4, hl: 1}) && (sm || !far || hypot(t.x - CAMV.pos?.[0], t.z - CAMV.pos?.[2]) < 90 || !CAMV.pos)) P(treePart(t.sp, sm, 'stump', rag), 0, [t.x, t.y, t.z], qTree(t), t.s, sd(t));
+    const t = F.t, rag = F.ax ? 0 : 1, c = CAMV.pos, d = c ? hypot(t.x - c[0], t.z - c[2]) : 0, fine = o && !sm && d < 45;
+    /* (near by each has its own notch; further off, and for shadows, those of its kind share theirs) */
+    if (fine && !F.g) { const e = {a: F.ca, d: 1, x: F.ax}; F.g = treeNeckG(t, e, 1); F.g2 = treeNeckG(t, e, -1) } else if (F.g && o && !sm && d > 70) treeFineFree(F);
+    if (d < 90 && keep({x: t.x, z: t.z, y0: t.y + .4, hl: 1})) { const p = [t.x, t.y, t.z], q = qTree(t); if (fine) { P(treePart(t.sp, 0, 'foot'), 0, p, q, t.s, sd(t)); P(F.g, 0, p, q, t.s, sd(t)) } else P(treePart(t.sp, sm, 'stump', rag), 0, p, q, t.s, sd(t)) }
     if (F.st == 3 || !o && F.st == 1) continue; const h = F.st == 1 ? t.H * .55 : t.H * .5, m = F.st == 1 ? [t.x, t.y + t.H * .4, t.z] : [F.B[0] + sin(F.y) * h, F.B[1], F.B[2] + cos(F.y) * h]; if (!keep({x: m[0], z: m[2], y0: m[1], hl: h + (F.st == 1 ? t.H * .5 : 0)})) continue;
-    const [p, q] = treePut(F), l = sm || far && far({x: m[0], z: m[2], hl: h * .6}) ? 1 : 0; P(treePart(t.sp, l, 'butt', rag), 0, p, q, t.s, sd(t));
+    const [p, q] = treePut(F), l = sm || far && far({x: m[0], z: m[2], hl: h * .6}) ? 1 : 0; if (fine) { P(treePart(t.sp, l, 'top'), -1, p, q, t.s, sd(t)); P(F.g2, -1, p, q, t.s, sd(t)) } else P(treePart(t.sp, l, 'butt', rag), -1, p, q, t.s, sd(t));
   }
   for (const N of NATS) if (N.k == 'snag' && !N.st && N.cd && keep({x: N.x, z: N.z, y0: N.y + 1, hl: 1})) { const l = natPose(N), d = norm(sub(l.b, l.a)), n = [-sin(N.yaw), 0, -cos(N.yaw)], z = norm(cross(d, n)), k = 1.05 / max(.3, d[1]), f = .4 + .6 * N.cd; P(treeScar(), 0, madd(l.a, d, k), _nq(z, d, cross(z, d)), [N.r * .97, .3 * f, N.r * .97 + .012], .5) }
-  for (const [g, q] of by) list(g, () => { for (const [p, r, s, d] of q.a) Array.isArray(s) ? push(p[0], p[1], p[2], 1, r, ...s, d) : push(p[0], p[1], p[2], 1, r, s, s, s, d) }, q.tr ? {...o, tree: 1} : {...o});
+  for (const [g, m] of by) for (const q of Object.values(m)) list(g, () => { for (const [p, r, s, d] of q.a) Array.isArray(s) ? push(p[0], p[1], p[2], 1, r, ...s, d) : push(p[0], p[1], p[2], 1, r, s, s, s, d) }, q.tr ? {...o, tree: 1} : {...o, nm: q.nm});
 }
 /* a pale bite out of the bark of a trunk that has no mesh of its own */
 function treeScar() { let g = TREEG.get('scar'); if (g) return g; const m = new Mesh(), R = rng(5), K = 12, b = m.n; for (let j = 0; j <= 6; j++) for (let k = 0; k <= K; k++) { const a = (k / K - .5) * 2.1, y = j / 3 - 1, e = max(0, 1 - y * y - (a / 1.1) ** 2), r = 1.02 - .3 * e + R() * .02 * e; m.vt([sin(a) * r, y, cos(a) * r], norm([sin(a), -y * e, cos(a)]), a * .5, y * .5, .5 + .4 * (1 - e), 0, L.RINGS) } for (let j = 0; j < 6; j++) for (let k = 0; k < K; k++) { const a = b + j * (K + 1) + k; m.i.push(a, a + 1, a + K + 1, a + 1, a + K + 2, a + K + 1) } TREEG.set('scar', g = m.build()); return g }
