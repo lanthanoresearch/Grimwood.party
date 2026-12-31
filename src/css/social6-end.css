@@ -2,7 +2,7 @@
 #end{display:block;padding:0;overflow:hidden;pointer-events:auto;animation:none;touch-action:none;--pp:#e8dcc1;--k:#14100b;--kd:#5a4d3a;--kl:rgba(28,20,10,.42)}
 #end.look,#end.fly{background:none}
 /* the sheet: the paper (92e endPaper makes it), and in ink on it the land and everybody's way */
-#enS,#end:not(.look,.fly) .rp::before,#end:not(.look,.fly) .rp::after{background:var(--enpp,none) 0 0/100vw 100dvh no-repeat,radial-gradient(120% 120% at 50% 46%,#ebdfc5 55%,#d3c29e)}
+#enS{background:var(--enpp,none) 0 0/100% 100% no-repeat,radial-gradient(120% 120% at 50% 46%,#ebdfc5 55%,#d3c29e)}
 #enS{position:absolute;inset:0;overflow:hidden}
 #enI{position:absolute;inset:0}#end:not(.look,.fly) #enI{clip-path:var(--clip)}
 #enM,#enY{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
@@ -25,6 +25,11 @@
 /* the lives before the last one (55e): a smaller X, and the button on the row that goes through them (92e endLives) */
 .enm.old{transform:scale(.68);opacity:.85}.enm.old.on{transform:scale(1.05);opacity:1}
 #end #enZ{position:absolute;z-index:3;min-height:40px;padding:0 14px;color:var(--k);background:var(--pp);border-color:var(--k);font:400 16px/1 var(--serif)}
+/* closer, further, the whole night: at the lower right of the map, for a thumb (92e enQ) */
+#enQ{position:absolute;z-index:3;display:none;transform:translateY(-100%);border:1.500px solid var(--k);border-radius:12px;background:var(--pp);box-shadow:0 0 0 3px rgba(232,220,193,.55),0 2px 10px rgba(20,16,11,.35);overflow:hidden}#end.thumb #enQ:not([hidden]){display:grid}#end.thumb #enZ{display:none}
+#enQ button{width:46px;height:46px;display:grid;place-items:center;color:var(--k)}#enQ button+button{border-top:1px solid rgba(20,16,11,.4)}#enQ button:active{background:rgba(20,16,11,.18)}#enQ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#enQ button.no svg{opacity:.3}#enQ button:focus-visible{outline:2px solid var(--k);outline-offset:-4px}
+/* the page is zoomed: two fingers are the browser's until it is not (92g ehZoom) */
+#end.zoomed,#end.zoomed *{touch-action:auto!important}
 /* the panel: who won, everybody, and the way on */
 #end .rp{position:absolute;right:0;top:0;bottom:0;width:calc(var(--enp,440px) + var(--sr));max-height:none;padding:calc(22px + var(--st)) calc(22px + var(--sr)) calc(20px + var(--sb)) 34px;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;align-content:start}
 /* on the sheet the panel is its margin: the same paper, black on it */
@@ -155,3 +160,7 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 #tbl{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #end :is(button,a){touch-action:manipulation}#tbl :is(button,a){touch-action:pan-y}
 #end .rp>:is(.row,#tbl){position:relative;z-index:1;pointer-events:auto}
+/* the narrowest phones, upright: the three of the way on keep their words inside */
+@media (max-width:380px) and (max-aspect-ratio:4/5){#end .row .big{font-size:18px;padding:0 13px}#end .row .sm{font-size:14px;padding:0 9px}#end .row .txt{font-size:14px;padding:0 6px}}
+/* with somebody in view on an upright phone the card of an achievement hangs under the Map and chat buttons, not over them */
+@media (max-aspect-ratio:4/5){body:has(#end:not([hidden]):is(.look,.fly)) #achT{top:calc(72px + var(--st))!important}}

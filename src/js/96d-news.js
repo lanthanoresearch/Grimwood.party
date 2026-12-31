@@ -6,7 +6,20 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-31k', date: '2026-12-31', title: 'Semi games, and boot or forgive', items: [
+  {id: '2026-12-31p', date: '2026-12-31', title: 'Pick the monsters', items: [
+    'Every monster of the night has its own card: who plays it (a random person, AI, or somebody by name), and which kind it is. Everybody in the lobby sees it at once.',
+    'Choose who could be the monster, with a switch by each person. Would you rather be hunted? Say so in the lobby, and you are not drawn.',
+    'Random picks a real person now whenever somebody is willing, not the AI. If you had chosen Hunted before, it says Either once: change it back in the lobby if you like.',
+    'With one monster the game says the monster. With more, the first monster, the second monster.'
+  ]},
+  {id: '2026-12-31o', date: '2026-12-31', title: 'The Skinwalker', items: [
+    'A third monster. It is huge, slow and hard to kill, it looks dead, and heat goggles hardly show it.',
+    'It can take the shape of a person. That takes two or three seconds, and you can hear it. As a person it is slow and hits no harder than one.',
+    'Pick it when you set up a game, or meet it in the public game.',
+    'The Pale One fights in its own way now: three quick slashes, a spring with all four limbs, biting whoever is down, and dragging people off by a leg.',
+    'Every kind of kill as a monster counts for your achievements now. Many did not before.'
+  ]},
+  {id: '2026-12-31n', date: '2026-12-31', title: 'Semi games, and boot or forgive', items: [
     'A third kind of game: Semi. Pick who can join from your friends and people you played with, or let everyone in except the ones you pick.',
     'Killed by somebody on your side? Boot them from the game or forgive them. When you set up a game you can turn this off, or have it done by itself.',
     'A saved loadout can come on by itself for summer, for winter, or for a mode. Set it in Customize, Loadouts.',
@@ -14,6 +27,16 @@ const NEWS = [
     'Writing on the in-game phone: your words are not lost when the connection drops, and it tells you if something was not sent.',
     'You can stand normally in the lobby, and the other poses look more natural.',
     'Games that only open with a code are now called Private.'
+  ]},
+  {id: '2026-12-31m', date: '2026-12-31', title: 'More for the end map', items: [
+    'On phones the map at the end of a night has buttons for closer, further and the whole night. Two fingers work even if one of them is beside the map.',
+    'How to play no longer stays open over the results.',
+    'In the public game there is more time with the results: about 20 seconds at least.',
+    'Settings, Game shows your version, with a button to get the newest one. Playing alone, a waiting update installs when you press Play again.'
+  ]},
+  {id: '2026-12-31l', date: '2026-12-31', title: 'Poorer eyes, and a click of its own', items: [
+    'The Pale One sees about half as far as the Beast now. Use its sound sight to find people.',
+    'As the Pale One you can click whenever you want, with the button the Beast roars with. It shows you the woods for a moment, but people can hear it. With its sound sight on, it still clicks by itself.'
   ]},
   {id: '2026-12-31j', date: '2026-12-31', title: 'Pictures at once', items: [
     'The pictures and icons in Customize are there when you open it, not after a wait. After an update much less has to load again.',

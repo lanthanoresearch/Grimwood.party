@@ -4,6 +4,8 @@
    a column for each kind (39b-monsters MTYPES); a kind without a column of its own does it as the Beast does. To give a kind its
    own way: add its column here, and its movements to FMOV.
    0 The Beast: the huge ape. Its movements are in the rig itself (11-rig), its times and numbers in MC (46c).
+   2 The Skinwalker has no column yet: as itself it fights as the Beast does, with the arms its own rig gives it (11g); as a person
+     it does not come here at all, it hits as people do (53e-skin-form).
    1 The Pale One: starved, long-armed, sudden. It coils, whips, and is dead still. It is never a weight coming down on them: it
      slashes with stretched fingers, springs on them with all fours, crouches over whoever is down, clings and bites.
    Only the movement, the times and the sound are the kind's; on the wire an attack keeps the name it always had, so a page of
@@ -37,7 +39,7 @@ const MFIGHT = {
 const mfOf = (m, k) => { const r = MFIGHT[k]; return r[mtypeOf(m)] || r[0] };
 /* what killed them, where the Beast's own words would be wrong (46c MON_DIE) */
 const MF_DIE = {backhand: 'claw', smash: 'pounce', ram: 'pounce', crush: 'claw', slam: 'neck'};
-const mfHow = (m, how) => mtypeOf(m) && MF_DIE[how] || how;
+const mfHow = (m, how) => mfOf(m, 'claw').mv && MF_DIE[how] || how;   // (a kind that moves as the Beast kills as it does)
 
 /* ---------- the movements ----------
    A movement is moments [t, what, how it gets there]; between two of them everything glides, before the first and where nothing
@@ -84,7 +86,7 @@ const FMOV = {
   spring: [
     [0, {}],
     [.09, {u: .50, f: -.05, p: 1.2, np: -.3, j: .4, k: 1, q: 1, H: ['b', .40, .22, .20], Hd: [0, -.4, 1], eH: [1, .8, -.3]}, 'o'],
-    [.20, {u: 1.02, f: .15, p: .95, np: -.25, j: 1, k: 1, q: 0, H: ['b', .52, 1.42, 1.25], Hd: [.1, .15, 1], eH: [1, .5, 0], FA: [.36, .62, .42], FB: [.36, .54, .30]}, 'o'],
+    [.20, {u: 1.02, f: .15, p: .95, np: -.25, j: 1, k: 1, q: 0, H: ['b', .52, 1.42, 1.25], Hd: [.1, .15, 1], eH: [1, .5, 0], FA: [.36, .62, .42], FB: [.36, .54, .30]}, 's'],
     [.30, {u: 1.00, f: .20, p: .80, np: 0, j: 1, k: 1, q: 0, H: ['t', .20, .16, 0, 'che'], Hd: [-.3, -.1, 1], eH: [1, .6, 0], FA: [.30, .60, .66], FB: [.30, .52, .60]}, 's'],
     [.52, {u: .54, f: .08, p: 1.22, np: .8, j: .5, k: 1, q: 1, H: ['t', .24, .10, .04, 'che'], Hd: [-.2, -.7, .6], eH: [1, 1, 0], FA: [.42, .10, -.06], FB: [.42, .10, -.16]}, 's'],
     [.73, {u: .60, f: .02, p: 1.10, np: .4, j: 1.1, k: 1, q: 1, H: ['t', .24, .10, .04, 'che'], Hd: [-.2, -.7, .6], eH: [1, 1, 0], FA: [.42, .10, -.06], FB: [.42, .10, -.16]}, 'o'],
@@ -95,7 +97,7 @@ const FMOV = {
   spring0: [
     [0, {}],
     [.09, {u: .50, f: -.05, p: 1.2, np: -.3, j: .4, k: 1, q: 1, H: ['b', .40, .22, .20], Hd: [0, -.4, 1], eH: [1, .8, -.3]}, 'o'],
-    [.20, {u: 1.02, f: .15, p: .95, np: -.25, j: 1, k: 1, q: 0, H: ['b', .52, 1.42, 1.25], Hd: [.1, .15, 1], eH: [1, .5, 0], FA: [.36, .62, .42], FB: [.36, .54, .30]}, 'o'],
+    [.20, {u: 1.02, f: .15, p: .95, np: -.25, j: 1, k: 1, q: 0, H: ['b', .52, 1.42, 1.25], Hd: [.1, .15, 1], eH: [1, .5, 0], FA: [.36, .62, .42], FB: [.36, .54, .30]}, 's'],
     [.40, {u: .86, f: .12, p: 1.1, np: -.35, j: .8, k: 1, q: 0, H: ['b', .44, .62, 1.10], Hd: [0, -.5, 1], eH: [1, .8, 0], FA: [.38, .34, .10], FB: [.38, .30, .0]}, 's'],
     [.52, {u: .50, f: .02, p: 1.28, np: -.5, j: .3, k: 1, q: 1, H: ['g', .46, .86], Hd: [0, -.35, 1], eH: [1, 1, 0]}, 'i'],
     [.86, {q: 1}, 's']],
@@ -263,7 +265,9 @@ Rig.prototype.fight = function (e, dt) {
 const fightLow = (R, e, v) => R.F && !R.F.end && R.F.q != null ? R.F.q > .5 : !!paleLow(R, e, v);
 /* one number of the pose: between the two moments; where a moment does not say, the body's own (b) */
 const fNum = (F, k, b) => lerp(F.c0[k] ?? b, F.c1[k] ?? b, F.u);
-const fMix = F => F.fr ? smooth(0, F.end ? .16 : F.k == 'rear' ? .22 : F.k == 'pounce' ? .15 : .11, F.tb) : 1;
+/* (a blow that follows another starts where that one ended, often on its other side) */
+const FQUICK = /^(face|rake)$/, fMixT = F => F.end ? .16 : F.k == 'rear' ? .22 : F.k == 'pounce' || FQUICK.test(F.k) ? .14 : .11;
+const fMix = F => F.fr ? smooth(0, fMixT(F), F.tb) : 1;
 /* the body: [turned, bent, leaning, hips turned, hips] */
 Rig.prototype.fightBody = function (e, cy, cp, pr, hipY, pel, fw, lf) {
   const F = this.F, yaw = e.yaw, x = e.pos[0], z = e.pos[2], y = this.hy, rel = [pel[0] - x, pel[1] - y, pel[2] - z], sa = F.sa, c = this.clk;
@@ -331,7 +335,8 @@ Rig.prototype.fightArm = function (e, i, sh, t, pole, fw, lf, gy) {
     const d0 = F.c0[K + 'd'], d1 = F.c1[K + 'd'], D0 = d0 ? dirs(d0) : null, D1 = d1 ? dirs(d1) : null; w = lerp(D0 ? 1 : 0, D1 ? 1 : 0, u);
     if (D0 || D1) { d = D0 && D1 ? mix3(D0, D1, u) : D0 || D1; d = len(d) > .05 ? norm(d) : D1 }
   }
-  const o = F.fr && F.fr.a[i]; if (o) { const q = add(sh, [lf[0] * o[0] + fw[0] * o[2], o[1], lf[2] * o[0] + fw[2] * o[2]]); p = m < 1 ? fightArc(sh, q, p, m, add(mul(lf, sg), mul(fw, .5))) : p }
+  /* (there a hand with a long way to go takes a little longer; it is still there before the blow starts) */
+  const o = F.fr && F.fr.a[i]; if (o) { const q = add(sh, [lf[0] * o[0] + fw[0] * o[2], o[1], lf[2] * o[0] + fw[2] * o[2]]), far = F.fr.d || (F.fr.d = []); if (far[i] == null) far[i] = smooth(.7, 1.7, dist(q, p)); const m = smooth(0, fMixT(F) + (!F.end && FQUICK.test(F.k) ? .06 * far[i] : 0), F.tb); p = m < 1 ? fightArc(sh, q, p, m, add(mul(lf, sg), mul(fw, .5))) : p }
   /* (and never into the ground, however low the shoulders) */const g = gy(p[0], p[2]) + .11; if (p[1] < g) p = [p[0], g, p[2]];
   const r = sub(p, sh); F.now.a[i] = [r[0] * lf[0] + r[2] * lf[2], r[1], r[0] * fw[0] + r[2] * fw[2]];
   return [p, el, d, w];
@@ -458,7 +463,7 @@ const fightSide = (m, A, d, w) => { const s = mfOf(m, 'ai').side; return s && d 
 
 /* its own eyes go where its head goes, a part of the way and never at once: [forward, up], m; over somebody on the ground they are
    above them, not past them. With Less motion they hardly move */
-const FEYE = {maul: [-.2, .4], spring: [-.2, .35], fold: [-.2, .1], rear: [-.1, .3], rise: [-.1, -.3], pounce: [0, -.45], skit: [0, -.3], cling: [-.15, 0], snatch: [-.1, -.25]};
+const FEYE = {maul: [-.2, .4], spring: [-.2, .35], fold: [.3, .3], rear: [-.1, .3], rise: [-.1, -.3], pounce: [0, -.45], skit: [0, -.3], cling: [-.15, 0], snatch: [-.1, -.25]};
 function fightEye(e, dt) {
   const R = e.rig, F = R.F, q = F && !F.end && (F.k != 'spring' || F.t > .34) && FEYE[F.k] || [0, 0], k = .35 + .65 * clamp(S.shake ?? 1), o = R.eyF || (R.eyF = [0, 0]);
   for (let i = 0; i < 2; i++) o[i] = damp(o[i], q[i] * k, 7, dt); return o;

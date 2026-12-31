@@ -13,6 +13,18 @@ const EN_FOV = .5;
 /* every X on the map is ink on the sheet too: 44 m of paper across (the blood blot is 26 m), so it stays the same size
    against the land when the map is brought nearer, pushed about, or seen on a phone (owner: like ink and blood on the map) */
 const EN_MK = 44;
+/* the page on this screen: what is really seen of it, so without the bars a phone's browser lays over the page. A page that is zoomed
+   (WebKit then says the window is smaller) is measured as it is unzoomed; while words are typed it stays as it was: the keyboard is no
+   smaller screen */
+const endZoomed = () => { const v = window.visualViewport; return !!v && v.scale > 1.02 };
+function enBox() {
+  const v = window.visualViewport, d = document.documentElement, B = EN.box; if (B && EN.R && typing(document.activeElement)) return B;
+  if (!v || endZoomed()) return EN.box = [d.clientWidth || innerWidth, d.clientHeight || innerHeight];
+  return EN.box = [round(v.width), round(v.height), abs(v.height - innerHeight) > 1 || v.offsetTop > 1, round(v.offsetTop)];
+}
+/* (the results as large as that) */
+function endSize() { const [, H, own, t] = enBox(), s = $('end').style; s.top = own ? t + 'px' : ''; s.bottom = own ? 'auto' : ''; s.height = own ? H + 'px' : ''; $('end').classList.toggle('zoomed', endZoomed()) }
+let endLoose = () => {};
 const enUp = () => innerWidth / innerHeight < .8, enHy = () => EN_FOV * (innerWidth < innerHeight ? 1.18 : 1);
 /* how far above the ground the drawn map gives way to the real woods: where this quality still draws real trees */
 const enHand = () => { const l = max(Q.l1, EN_TREES); return [l * .5, l * .92] };
@@ -23,7 +35,7 @@ const EN_TREES = 60, enTrees = () => EN.mode == 'fly' && OC.c > Q.l1 * .4 ? max(
 /* ---------- opening and closing ---------- */
 function endOpen(R, hist) {
   EN.t0 = performance.now(); EN.stuck = EN.lit = 0; nmClean(R);
-  EN.R = R; EN.hi = EN.lf = EN.at = EN.from = -1; EN.pts.clear(); EN.g = null; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
+  EN.R = R; EN.hi = EN.lf = EN.at = EN.from = -1; endLoose(); EN.nr = null; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
   EN.L = [...R.P.map((p, i) => ({p, i, mon: 0, name: cleanName(p.n) || 'Someone', kind: p.out ? 'out' : p.ok ? 'live' : 'dead'})),
     ...R.M.map((p, i) => ({p, i: R.P.length + i, mon: 1, name: cleanName(p.n) || kindName(p.sk ?? i, resKinds(R)), kind: p.ok ? 'live' : 'dead'}))];
   endPlaces();
@@ -71,7 +83,7 @@ function endShut() { if (!EN.R) return; EN.R = null; NMAP.job++; EN.cut = null; 
 /* ---------- laying out the map ---------- */
 /* the free part of the screen, and the sizes the panel gets (menu css: --enp, --enh, --enb) */
 function endFree() {
-  const W = innerWidth, H = innerHeight, cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, l = v('--sl'), r = v('--sr'), t = v('--st'), b = v('--sb');
+  const [W, H] = enBox(), cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, l = v('--sl'), r = v('--sr'), t = v('--st'), b = v('--sb');
   const st = document.documentElement.style, short = H < 500;
   if (enUp()) { const top = max(92, ceil(endHead(EN.R || G.R)) + 12 - t), bot = round(H * .4); st.setProperty('--enh', top + 'px'); st.setProperty('--enb', bot + 'px'); return {x: 10, y: top + t, w: W - 20, h: H - top - t - bot - b - 8} }
   const p = round(short ? clamp(W * .45, 322, 420) : clamp(W * .36, 380, 500)); st.setProperty('--enp', p + 'px');
@@ -81,7 +93,7 @@ function endFree() {
    While the sun still comes up the results are laid out unseen for it. The date takes the short form where the long one would
    not fit on its line */
 function endHead(R) {
-  const E = $('end'), W = innerWidth, off = E.hidden, k = [R && R.at, W, innerHeight, off].join(); if (!R || off && EN.hk == k) return EN.hy || 0;
+  const E = $('end'), [W, H] = enBox(), off = E.hidden, k = [R && R.at, W, H, off].join(); if (!R || off && EN.hk == k) return EN.hy || 0;
   if (off) { E.style.visibility = 'hidden'; E.hidden = false; resWords(R) }
   mwTick(); endDate(R); const b = $('ewho'), e = b && !b.hidden ? b : $('es'); EN.hk = k; EN.hy = e.offsetTop + e.offsetHeight;
   if (off) { E.hidden = true; E.style.visibility = '' }
@@ -90,7 +102,7 @@ function endHead(R) {
 function endDate(R) { const e = $('ek'); for (let n = 0; n < 5; n++) { resWords(R, n); if (e.scrollWidth <= e.clientWidth + 1) break } }
 /* the land of this night for this screen: started while the sun comes up, so it is there when the results open */
 function endLand(R) {
-  const W = innerWidth, H = innerHeight, F = endFree(), key = [R.at, W, H, F.x, F.y, F.w, F.h, G.worldCode].join(); if (EN.key == key) return;
+  const [W, H] = enBox(), F = endFree(), key = [R.at, W, H, F.x, F.y, F.w, F.h, G.worldCode].join(); if (EN.key == key) return;
   EN.key = key; if (EN.at_ != R.at) { EN.at_ = R.at; NMAP.land = 0 }   // (another size of the same night: the old drawing stays until the new one is there)
   EN.V = EN.V0 = nmView(R, F, W, H); EN.ik = null; endInk();
 }
@@ -106,10 +118,11 @@ function endInk() {
   enMapAt(EN.mode == 'map' || !EN.mode ? 1 : 0, null);
 }
 function endLayout(first) {
-  const R = EN.R; if (!R) return; endDate(R); endLand(R); endPaper();
+  const R = EN.R; if (!R) return; endSize(); endDate(R); endLand(R); endPaper();
   const F = EN.V.F, f = $('enF').style; f.left = F.x + 'px'; f.top = F.y + 'px'; f.width = F.w + 'px'; f.height = F.h + 'px';
   $('enI').style.setProperty('--clip', `inset(${F.y}px ${EN.V.W - F.x - F.w}px ${EN.V.H - F.y - F.h}px ${F.x}px)`);
   $('enZ').style.left = F.x + 26 + 'px'; $('enZ').style.top = F.y + 26 + 'px';
+  { const s = $('enQ').style; s.right = EN.V.W - F.x - F.w + 8 + 'px'; s.top = F.y + F.h - 8 + 'px' }
   endMarks(); endDraw(); if (EN.mode == 'map' || first) enMapAt(1, null);
 }
 /* the marks at their places in the view as it is, exactly there, lying on each other if they must; with the map brought nearer, those
@@ -123,7 +136,7 @@ function endMarks() {
   /* the scale: a round length that fits */
   const im = S.units != 'met', to = im ? 3.28084 : 1, n = [10, 20, 50, 100, 200, 500, 1000, 2000].filter(n => n / to * V.k < min(150, F.w * .4)).pop() || 10, w = n / to * V.k + 'px'; if ($('enU').style.width != w) { $('enU').style.width = w; $('enU').lastChild.textContent = n + (im ? ' ft' : ' m') }
   endGrid(V);
-  $('enZ').hidden = EN.mode != 'map' || all; $('enF').classList.toggle('all', V.k < endK0() * 1.1);   // (the whole sheet: it has its own north and scale)
+  $('enZ').hidden = EN.mode != 'map' || all; $('enQi').classList.toggle('no', V.k > endK1() * .99); $('enQo').classList.toggle('no', V.k < endK0() * 1.01); $('enQw').classList.toggle('no', all); $('enF').classList.toggle('all', V.k < endK0() * 1.1);   // (the whole sheet: it has its own north and scale)
 }
 /* the grid's letters and numbers along the edge of the frame, so that they are there wherever the map has been pushed to; its lines are on the
    sheet itself (36f, owner message 314). Each in the middle of what is seen of its squares */
@@ -143,7 +156,7 @@ function endDraw() {
 }
 /* the paper: made once for a size of the screen, a few rows at a time; until then it is one plain colour */
 function endPaper() {
-  const w = ceil(innerWidth / 2.4), h = ceil(innerHeight / 2.4), k = w + 'x' + h; if (EN.pk == k) return; EN.pk = k; const it = inkPaperGen(w, h);
+  const [W, H] = enBox(), w = ceil(W / 2.4), h = ceil(H / 2.4), k = w + 'x' + h; if (EN.pk == k) return; EN.pk = k; const it = inkPaperGen(w, h);
   const go = () => setTimeout(() => { if (EN.pk != k || !EN.R) { if (!EN.R) EN.pk = ''; return } if (!endTurn()) return go(); const t = performance.now(); let r; do r = it.next(); while (!r.done && performance.now() - t < 6); endSpent(performance.now() - t, 1); if (!r.done) return go(); r.value.toBlob(b => { if (!b) return; if (EN.pu) URL.revokeObjectURL(EN.pu); document.documentElement.style.setProperty('--enpp', 'url(' + (EN.pu = URL.createObjectURL(b)) + ')') }, 'image/jpeg', .9) }, 12); go();
 }
 /* a row under the pointer or the keys lights up, and with it that person's way and X on the map */
@@ -232,7 +245,7 @@ function endStep(n) {
   const i = L.findIndex(q => q.i == EN.at), q = L[((i < 0 ? n > 0 ? -1 : 0 : i) + n + L.length) % L.length]; if (q.i != EN.at) endPick(q.i);
 }
 function endMode(m) {
-  EN.mode = m; const E = $('end').classList; E.toggle('fly', m == 'fly'); $('enZ').hidden = m != 'map' || !EN.V || endAt0(); if (m != 'map') EN.g = null; E.toggle('look', m == 'look' || m == 'fly' && EN.at >= 0); $('enL').hidden = !(m == 'look' || m == 'fly' && EN.at >= 0);
+  EN.mode = m; const E = $('end').classList; E.toggle('fly', m == 'fly'); E.toggle('thumb', TOUCH || TOUCH0 || navigator.maxTouchPoints > 0); $('enQ').hidden = m != 'map'; $('enZ').hidden = m != 'map' || !EN.V || endAt0(); if (m != 'map') EN.g = null; E.toggle('look', m == 'look' || m == 'fly' && EN.at >= 0); $('enL').hidden = !(m == 'look' || m == 'fly' && EN.at >= 0);
   const many = EN.L.filter(enCan).length > 1; $('enP').hidden = $('enN').hidden = !(many && (m == 'look' || m == 'fly' && EN.at >= 0)); $('enB').hidden = $('enL').hidden;
   if (!$('enL').hidden) endFit();
   if (m != 'map' && document.activeElement && $('end').contains(document.activeElement) && !$('enL').contains(document.activeElement) && !document.activeElement.closest('.row')) document.activeElement.blur();
@@ -265,6 +278,8 @@ function enMapAt(op, cam) {
 const ENHAND = {n: new Set(), t: -1e9, next: 0};
 const endHands = () => { const d = performance.now() - ENHAND.t; return d < 320 || ENHAND.n.size > 0 && d < 4000 };
 const endTurn = () => G.phase != 'res' || performance.now() >= ENHAND.next && !endHands() && performance.now() - EN.t0 > 250;
+/* (the map itself, for whoever looks at it: it goes on being drawn between one push and the next) */
+const endTurnMap = () => endTurn() || G.phase == 'res' && performance.now() >= ENHAND.next && !ENHAND.n.size && performance.now() - ENHAND.t > 90 && performance.now() - EN.t0 > 250;
 /* a phone or tablet: the map and its list have the device to themselves. The whole wood used to be drawn out of sight behind the
    map as well, each time holding up every touch until it was done (owner message 356: the map there to see, and nothing on it
    that scrolled or could be pressed). Now no picture is drawn that nobody sees, and the ground round the bodies is made only
@@ -272,7 +287,7 @@ const endTurn = () => G.phase != 'res' || performance.now() >= ENHAND.next && !e
 const endCalm = () => TOUCH0 && performance.now() - max(ENHAND.t, EN.t0) < 2500;
 const endSpent = (ms, f = 1.5) => { ENHAND.next = performance.now() + clamp(ms * f, 8, 300) };
 for (const [n, d] of [['pointerdown', 1], ['pointermove', 0], ['pointerup', -1], ['pointercancel', -1], ['wheel', 0], ['scroll', 0], ['keydown', 0]]) $('end').addEventListener(n, e => {
-  if (d > 0) ENHAND.n.add(e.pointerId); else if (d < 0) ENHAND.n.delete(e.pointerId); if (n == 'pointermove' && !e.buttons && e.pointerType == 'mouse') return; ENHAND.t = performance.now();
+  if (d > 0) { if (e.isPrimary) ENHAND.n.clear(); ENHAND.n.add(e.pointerId) } else if (d < 0) ENHAND.n.delete(e.pointerId); if (n == 'pointermove' && !e.buttons && e.pointerType == 'mouse') return; ENHAND.t = performance.now();
 }, {capture: true, passive: true});
 /* one frame. If anything in it throws, the map with its list is still there and everything on it can be pressed: the
    flight or the view that failed is given up */
@@ -351,38 +366,78 @@ function endWarm1(W) {
 function endWarmNow() { const q = EN.L[EN.at]; if (q && q.e) endReady(q, 40) }
 
 /* ---------- hands on it ---------- */
-addEventListener('resize', () => { if (EN.R && EN.V) endLayout() });
+/* (the size of what is seen changes in steps while a phone's bars slide away) */
+{ const o = () => { clearTimeout(EN.rz); EN.rz = setTimeout(() => { if (!EN.R || !EN.V) return; const a = (EN.box || []).join(), b = enBox().join(); endSize(); if (a != b || EN.V.W != EN.box[0] || EN.V.H != EN.box[1]) endLayout() }, 80) };
+  addEventListener('resize', () => { if (EN.R && EN.V) endLayout() }); if (window.visualViewport) for (const t of ['resize', 'scroll']) visualViewport.addEventListener(t, o);
+  /* the keyboard is gone again, and may have left the page pushed up */
+  $('end').addEventListener('focusout', () => setTimeout(() => { if (EN.R && !typing(document.activeElement)) { if (window.scrollY) scrollTo(0, 0); o() } }, 300)) }
 /* the heading got another line (its font came late, the chat's buttons took their room): the map makes way for it */
 if (window.ResizeObserver) { const o = new ResizeObserver(() => { if (!EN.R || !EN.V || EN.mode != 'map' || $('end').hidden) return; endDate(EN.R); if (enUp() && abs(endHead(EN.R) + 12 - EN.V.F.y) > 5) endLayout() }); for (const i of ['ek', 'et', 'es']) o.observe($(i)) }
-{ const E = $('end'), bg = t => t === E || t === $('enK') || t === $('enL') || t === $('enS') || t === $('enI');
-  /* on the map: one finger (or the mouse) pushes it, two bring it nearer. A tap on
-     it lets go of whoever is lit, two quick ones bring that place nearer, or the whole map back */
-  E.addEventListener('pointerdown', e => { EN.dragged = 0; if (EN.mode != 'map' || e.button > 0 || !bg(e.target)) return; if (!EN.pts.size) EN.g = {x: e.clientX, y: e.clientY, t: performance.now()}; EN.pts.set(e.pointerId, [e.clientX, e.clientY]); if (EN.pts.size > 1) EN.dragged = 1; EN.pd = 0 });
-  addEventListener('pointermove', e => {
-    const p = EN.pts.get(e.pointerId); if (!p || !EN.g || EN.mode != 'map' || !EN.V) return; if (e.pointerType == 'mouse' && !e.buttons) { EN.pts.clear(); EN.g = null; return }
-    if (!EN.dragged && hypot(e.clientX - EN.g.x, e.clientY - EN.g.y) < (e.pointerType == 'touch' ? 9 : 5)) return; EN.dragged = 1; const V = EN.V;
-    if (EN.pts.size == 1) { const x = V.wx - (e.clientX - p[0]) / V.k, z = V.wz - (e.clientY - p[1]) / V.k; p[0] = e.clientX; p[1] = e.clientY; endMove(V.k, x, z); return }
-    const mid = () => { const [a, b] = [...EN.pts.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, hypot(a[0] - b[0], a[1] - b[1])] }, a = mid(); p[0] = e.clientX; p[1] = e.clientY; const b = mid();
-    endMove(V.k, V.wx - (b[0] - a[0]) / V.k, V.wz - (b[1] - a[1]) / V.k); if (a[2] > 8 && b[2] > 8) endZoom(clamp(b[2] / a[2], .7, 1.4), b[0], b[1]);
-  });
-  const off = e => {
-    if (!EN.pts.delete(e.pointerId) || EN.pts.size) return; const g = EN.g; EN.g = null; if (!g || EN.mode != 'map' || e.type == 'pointercancel') return;
-    if (EN.dragged) { setTimeout(() => { EN.dragged = 0 }, 0); return }
-    const n = performance.now(), l = EN.tp; EN.tp = [n, g.x, g.y]; if (l && n - l[0] < 340 && hypot(l[1] - g.x, l[2] - g.y) < 30) { EN.tp = null; !endAt0() ? endWhole() : endZoom(2.6, g.x, g.y) } else endHi(-1);
+/* closer (f over 1) or further by the plain buttons: in a fifth of a second, however few pictures the phone makes in it */
+function endNear(f) {
+  if (!EN.V || EN.mode != 'map') return; const on = EN.nr; EN.nr = {to: clamp((on ? on.to : EN.V.k) * f, endK0(), endK1()), k: EN.V.k, t: performance.now()};
+  const go = () => {
+    const n = EN.nr, V = EN.V; if (!n || !V || EN.mode != 'map') { EN.nr = null; return } const u = S_calm() ? 1 : min(1, (performance.now() - n.t) / 180), F = V.F;
+    endZoom(n.k * pow(n.to / n.k, u) / V.k, F.x + F.w / 2, F.y + F.h / 2); if (u < 1) requestAnimationFrame(go); else EN.nr = null;
   };
-  addEventListener('pointerup', off); addEventListener('pointercancel', off); $('enZ').onclick = endWhole;
-  E.addEventListener('wheel', e => { if (EN.mode == 'map' && EN.V && bg(e.target)) endZoom(exp(-clamp(e.deltaY, -120, 120) * .0022), e.clientX, e.clientY) }, {passive: true});
+  if (!on) go();
+}
+/* for a thumb (owner message 363): closer, further and the whole night, plain buttons that need nothing but a click. Shown wherever there
+   is a touch screen, so that the map can be used even where a phone keeps two fingers for itself */
+{ const Q_ = el('div'); Q_.id = 'enQ'; Q_.setAttribute('role', 'group'); Q_.setAttribute('aria-label', 'Map');
+  for (const [id, t, d, f] of [['enQi', 'Closer', 'M12 5v14M5 12h14', () => endNear(1.7)], ['enQo', 'Further', 'M5 12h14', () => endNear(1 / 1.7)], ['enQw', 'The whole night', 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5', () => { EN.nr = null; endWhole() }]]) {
+    const b = el('button'); b.id = id; b.type = 'button'; b.setAttribute('aria-label', t); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; b.onclick = f; Q_.append(b);
+  }
+  $('enZ').after(Q_); }
+/* One table of the fingers (EN.pts: id -> where) moves the map and turns the view round somebody. One finger (or the mouse) pushes
+   the map, two bring it nearer; the second may land anywhere, on an upright phone the map is no higher than a thumb is long. A tap lets
+   go of whoever is lit, two quick ones bring that place nearer, or the whole map back.
+   The fingers are told twice, as pointer events and as touch events. The touch events say every time which fingers are really down,
+   so with them a finger whose lift got lost, or that the browser took over, can not stay in the table (it made every later drag a
+   pinch with a ghost); the pointer events are for the mouse, and for a browser without touch events. And the first finger of a
+   touch always finds the table empty. */
+{ const E = $('end'), P = EN.pts, bg = t => t === E || t === $('enK') || t === $('enL') || t === $('enS') || t === $('enI');
+  const free = () => { P.clear(); EN.g = null; EN.src = 0; if (EN.drag) { EN.drag = null; OC.hold = 0 } }; endLoose = free;
+  /* (the strip along the sides of a phone is the browser's: a swipe from there goes back a page) */
+  const grip = (t, x) => { const w = EN.V ? EN.V.W : innerWidth; return bg(t) && (EN.mode != 'map' || x >= 16 && x <= w - 16) };
+  const down = (id, x, y) => {
+    if (EN.mode != 'map' && EN.mode != 'look') return; const n = P.size; P.set(id, [x, y, performance.now()]); EN.nr = null;
+    if (n) EN.dragged = 1; else { EN.dragged = 0; EN.g = {x, y, t: performance.now()} }
+    if (EN.mode == 'look') { EN.drag = 1; OC.hold = 1 }
+  };
+  const move = (id, x, y, ty) => {
+    const p = P.get(id); if (!p) return; const n = performance.now(), dx = x - p[0], dy = y - p[1], dt = max(.008, (n - p[2]) / 1000), two = P.size > 1, L = [...P.values()], q = two && (L[0] === p ? L[1] : L[0]);
+    if (EN.mode == 'map' && !(EN.V && EN.g)) return; if (EN.mode == 'map' && !EN.dragged && hypot(x - EN.g.x, y - EN.g.y) < (ty == 'touch' ? 9 : 5)) return;
+    const d0 = two ? hypot(p[0] - q[0], p[1] - q[1]) : 0, d1 = two ? hypot(x - q[0], y - q[1]) : 0; p[0] = x; p[1] = y; p[2] = n; EN.dragged = 1; if (two && L.indexOf(p) > 1) return;
+    if (EN.mode == 'map') { const V = EN.V, s = two ? 2 : 1; endMove(V.k, V.wx - dx / s / V.k, V.wz - dy / s / V.k); if (d0 > 8 && d1 > 8) endZoom(clamp(d1 / d0, .7, 1.4), (x + q[0]) / 2, (y + q[1]) / 2) }
+    else if (EN.mode == 'look') { if (two) { if (d0 > 0 && d1 > 0) orbZoom(clamp(d0 / d1, .8, 1.25)) } else { const [u, v] = lookBy(ty == 'mouse' ? 'kb' : 'touch').map(k => k * .0058); orbTurn(-dx * u, -dy * v, dt) } }
+  };
+  const lift = (id, lost) => {
+    const p = P.get(id); if (!p) return; P.delete(id); if (P.size) return; const g = EN.g, n = performance.now(); EN.g = null;
+    if (EN.drag) { if (n - p[2] > 90) OC.vy = OC.vp = 0; EN.drag = null; OC.hold = 0 }
+    if (EN.dragged) { setTimeout(() => { EN.dragged = 0 }, 0); return } if (!g || EN.mode != 'map' || lost) return;
+    const l = EN.tp; EN.tp = [n, g.x, g.y]; if (l && n - l[0] < 340 && hypot(l[1] - g.x, l[2] - g.y) < 30) { EN.tp = null; !endAt0() ? endWhole() : endZoom(2.6, g.x, g.y) } else endHi(-1);
+  };
+  const T = e => e.pointerType == 'touch';
   E.addEventListener('pointerdown', e => {
-    if (!bg(e.target)) return; orbPinch.down(e); if (EN.mode == 'map') return;
-    if (EN.mode != 'look' || EN.drag) return; EN.drag = {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now()}; OC.hold = 1; try { E.setPointerCapture(e.pointerId) } catch (_) {}
+    if (e.isPrimary) free(); if (e.button > 0 || T(e) && EN.src || endZoomed()) return; if (!P.size && !(T(e) ? grip(e.target, e.clientX) : bg(e.target))) return;
+    down(e.pointerId, e.clientX, e.clientY); if (e.pointerType == 'mouse' && P.size) try { E.setPointerCapture(e.pointerId) } catch (_) {}
   });
-  E.addEventListener('pointermove', e => {
-    const two = orbPinch.move(e), d = EN.drag; if (!d || e.pointerId != d.id) return; const n = performance.now(), dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY;
-    if (two || EN.mode != 'look') return; const [u, v] = lookBy(e.pointerType == 'mouse' ? 'kb' : 'touch').map(k => k * .0058); orbTurn(-dx * u, -dy * v, max(.008, (n - d.t) / 1000)); d.t = n;
-  });
-  const up = e => { orbPinch.up(e); if (EN.drag && e.pointerId == EN.drag.id) { if (performance.now() - EN.drag.t > 90) OC.vy = OC.vp = 0; EN.drag = null; OC.hold = 0 } };
-  E.addEventListener('pointerup', up); E.addEventListener('pointercancel', up);
-  E.addEventListener('wheel', e => { if (EN.mode == 'look' && !(e.target.closest && e.target.closest('.rp'))) orbZoom(exp(clamp(e.deltaY, -120, 120) * .0016)) }, {passive: true});
+  addEventListener('pointermove', e => { if (T(e) && EN.src) return; if (e.pointerType == 'mouse' && !e.buttons) { if (P.has(e.pointerId)) free(); return } move(e.pointerId, e.clientX, e.clientY, e.pointerType) });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (!(T(e) && EN.src)) lift(e.pointerId, t == 'pointercancel') });
+  const id = t => 't' + t.identifier, real = (e, lost) => { for (const k of [...P.keys()]) if (![...e.touches].some(t => id(t) == k)) lift(k, lost) };
+  E.addEventListener('touchstart', e => {
+    if (endZoomed()) return; const L = [...e.changedTouches].filter(t => E.contains(t.target));
+    if (!EN.src) { if (!L.some(t => grip(t.target, t.clientX))) return; EN.src = 1; P.clear() }
+    real(e); for (const t of L) if (!P.has(id(t))) down(id(t), t.clientX, t.clientY);
+  }, {passive: true});
+  E.addEventListener('touchmove', e => { if (!EN.src) return; real(e, 1); for (const t of e.changedTouches) move(id(t), t.clientX, t.clientY, 'touch') }, {passive: true});
+  for (const t of ['touchend', 'touchcancel']) E.addEventListener(t, e => { if (!EN.src) return; real(e, t == 'touchcancel'); if (!e.touches.length) { P.clear(); EN.src = 0 } }, {passive: true});
+  $('enZ').onclick = endWhole;
+  /* (some WebKit browsers tell a finger's push once more as a wheel: that is no wheel) */
+  let tt = -1e9; for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) E.addEventListener(t, () => { tt = performance.now() }, {passive: true}); const echo = () => performance.now() - tt < 700;
+  E.addEventListener('wheel', e => { if (EN.mode == 'map' && EN.V && bg(e.target) && !echo()) endZoom(exp(-clamp(e.deltaY, -120, 120) * .0022), e.clientX, e.clientY) }, {passive: true});
+  E.addEventListener('wheel', e => { if (EN.mode == 'look' && !echo() && !(e.target.closest && e.target.closest('.rp'))) orbZoom(exp(clamp(e.deltaY, -120, 120) * .0016)) }, {passive: true});
   $('enP').onclick = () => endStep(-1); $('enN').onclick = () => endStep(1); $('enB').onclick = () => endUp();
   $('enB').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500zM9 3.500v14.500M15 6v14.500"/></svg><span>Map</span>'; }
 const endLooking = () => G.phase == 'res' && !$('end').hidden && (EN.mode == 'look' || EN.mode == 'fly') && EN.at >= 0;
