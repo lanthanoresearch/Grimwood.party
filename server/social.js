@@ -87,8 +87,9 @@ function limiter() {
  * @param o.gameOf   gameOf(code) -> {ph, open, n, cap, name, host} for a live game, else null
  * @param o.barred   barred(code, account id) -> the host removed them from that game
  * @param o.unban    unban(code, host's account id, account id): that game's host asks them back in
+ * @param o.mayIn    mayIn(code, account id): may they come into that game, and so see it? (semi games, doors.js)
  */
-export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred = () => false, unban = () => {}, NAME_MAX = 14}) {
+export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred = () => false, unban = () => {}, mayIn = () => true, NAME_MAX = 14}) {
   const FILE = join(DATA, 'accounts.json');
   let ACC = {byId: {}};
   const byTok = new Map(), byFc = new Map(), socks = new Map();   // token hash -> id, friend code -> id, id -> Set(ws)
@@ -285,7 +286,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
      played, and only if a shows it to everyone. */
   function presFor(a, viewer) {
     const on = pvOf(a).on;
-    if (viewer && a.fr[viewer.id]) return on == 'no' ? {st: 'off'} : {...presence(a), lp: lpOf(a)};
+    if (viewer && a.fr[viewer.id]) { if (on == 'no') return {st: 'off'}; const p = presence(a); return {...(p.code && !mayIn(p.code, viewer.id) ? {st: 'on'} : p) /* (a game they may not come into is not shown to them) */, lp: lpOf(a)}; }
     if (on != 'all' || viewer === a) return viewer === a ? presence(a) : null;
     const st = presence(a).st;
     return {st: st == 'off' ? 'off' : st == 'on' ? 'on' : 'play', lp: lpOf(a)};
@@ -335,7 +336,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
   const BOOT = Date.now(), BOOT_QUIET = +(process.env.GW_BOOT_QUIET_MS ?? 180e3);
   const inOrLeft = (f, code) => [...(socks.get(f.id) || [])].some(ws => ws.rooms && ws.rooms.has(code)) || Date.now() - (leftAt.get(f.id + '>' + code) || 0) < LEFT_MS;
   function playPush(f, a, p) {
-    if (!p.code || inOrLeft(f, p.code) || barred(p.code, f.id) || Date.now() - BOOT < BOOT_QUIET) return;
+    if (!p.code || inOrLeft(f, p.code) || barred(p.code, f.id) || !mayIn(p.code, f.id) || Date.now() - BOOT < BOOT_QUIET) return;
     const there = others(f).filter(x => !f.mute[x.id] && pvOf(x).on != 'no' && presence(x).code == p.code).map(x => x.id);
     if (!there.includes(a.id)) there.unshift(a.id);
     const g = p.g || {}, gk = 'playg:' + p.code + '>' + f.id;
@@ -624,7 +625,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
       if (g.cap && g.n >= g.cap) return reply({err: 'Your game is full.'});
       // someone the host removed from it: the host inviting them back lets them in again; nobody else can
       unban(code, a.id, b.id);
-      if (barred(code, b.id)) return reply({err: 'The host removed ' + (b.name || 'them') + ' from this game.'});
+      // (one line for whoever was removed, booted or left out: which it was is not theirs to know)
+      if (barred(code, b.id) || !mayIn(code, b.id)) return reply({err: (b.name || 'They') + ' cannot join this game.', id: b.id});
       if (!allow('inv:' + a.id + '>' + b.id, 1, 20e3)) return reply({err: 'You just invited ' + (b.name || 'them') + '.'});
       if (!allow('inv:' + a.id, 30, 600e3)) return reply({err: 'You have sent a lot of invites. Wait a few minutes.'});
       const inv = {id: a.id, fc: a.fc, name: a.name || '', code, g: {name: g.name, n: g.n, cap: g.cap, ph: g.ph, host: g.host, hfc: g.hfc, mode: g.mode, pub: g.pub}, at: Date.now()};
@@ -767,6 +769,9 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     /* hooks from the relay */
     closed: ws => unbind(ws),
     moved: (ws, left) => { if (!ws.acc) return; if (left) leftAt.set(ws.acc + '>' + left, Date.now()); touch(ws.acc); },   // a socket went into or out of a game (left: the code it left)
+    idOfFc: fc => byFc.get(fc) || '',
+    // the people a game may be seen by are others now: the friends of everyone in it hear what they may see
+    doorsChanged: r => { for (const id of new Set([...r.socks].map(ws => ws.acc).filter(Boolean))) { const a = ACC.byId[id]; if (a) for (const f of others(a)) if (isOn(f)) tell(f, {t: 'fr', op: 'up', f: entry(a, f)}); } },
     roomChanged: r => { for (const ws of r.socks) if (ws.acc) touch(ws.acc); },
     fcOf: ws => { const a = accOf(ws); return a ? a.fc : undefined; },
     /* for chat.js: text chat, friend messages and voice */
