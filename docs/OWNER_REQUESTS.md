@@ -1043,3 +1043,10 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **377.** (Dec 31, about 12:02 PM Central)
 
 > Its saying at this pace I run out tomorrow morning usage. Use whatever you need. Get the stuff done in the most efficient good way
+
+**378.** (Dec 31, about 12:25 PM Central)
+
+> Birds freeze in the opening scene?
+> The pale one should be able to click faster and all niose should act like eco visual thingy in areas. So if he's walking he can see a little ways, people moving should themsleves and the small area, and it can click and see a bit longer with each click. And it should fade away, not just disapear. And make the icons for the controls look better. The click icon is wierd.
+>
+> Make sure that each sound is as high quality and stuff like the upgraded sounds. The new sounds sound ruff?
