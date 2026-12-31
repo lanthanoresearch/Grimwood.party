@@ -253,14 +253,16 @@ function pcMeshes() {
   m.tube([[-.045, Y, .088], [-.042, Y - .002, .118], [.042, Y - .002, .118], [.045, Y, .088]], [.006, .007, .007, .006], 6, 20, {ur: 1}); MS.pcCase = m.build();
 }
 const PC_GONE = 24;   // (how long the last of the smoke goes on rising after it is put out)
-function pcLights(S, cam, LC, parts, props) {
-  const D = pcArr(G.md);
+function pcLights(S, cam, LC, parts, props, look) {
+  const D = pcArr(G.md), lh = look ? hypot(look[0], look[2]) : 0;
+  /* a column that is behind the camera or well to its side is not made at all: there can be ten (look: where the camera looks) */
+  const seen = (p, d) => !(lh > .55 && d > 60) || ((p[0] - cam[0]) * look[0] + (p[2] - cam[2]) * look[2]) / lh > d * .25 - 55;
   for (let i = 0; i < S.T.length; i++) {
     const x = S.T[i], pc = x.k == 'piece', open = !D.d[i], ds = dist(x.sg, cam);
     if (pc) {
       if (!open) continue;
       if (props && ds < 80) { pcMeshes(); props.push({m: 'pcCase', p: x.p, q: qY(i * 1.3), ts: 1}) }
-      taskSigns(x.sg, ds, cam, parts, LC, i, 0); continue;
+      if (seen(x.sg, ds)) taskSigns(x.sg, ds, cam, parts, LC, i, 0); continue;
     }
     if (open) {   /* the lantern at the work */
       const Ln = lanternAt(x), d = dist(x.p, cam), f = .82 + .18 * sin(T0 * 3.1 + i * 2) * sin(T0 * 11 + i), p = Ln.L, g = smooth(4, 30, d);
@@ -269,7 +271,7 @@ function pcLights(S, cam, LC, parts, props) {
         parts.push({p, s: .05 + d * .0055, t: 0, c: [2.2 * f * (.25 + .75 * g), 1.3 * f * (.25 + .75 * g), .55 * f * (.25 + .75 * g), 1]}) }
     }
     const out = D.sm[i]; if (props && ds < 80) { pcMeshes(); props.push({m: out ? 'pcOff' : 'pcOn', p: x.sg, q: qY(i * 1.7), ts: 1}) }
-    if (!out) { taskSigns(x.sg, ds, cam, parts, LC, i, 0); continue }
+    if (!seen(x.sg, ds)) continue; if (!out) { taskSigns(x.sg, ds, cam, parts, LC, i, 0); continue }
     /* put out: nothing new comes up, and the last of the column rises and is gone */
     const t = G.t - ((D.smT || 0)[i] ?? -99); if (t > PC_GONE || t < 0) continue;
     const q = []; taskSigns(x.sg, ds, cam, q, [], i, 0); for (const s of q) if (s.t == 3) { const y = s.p[1] - x.sg[1] - .4 - t * 4.2; if (y > 0) { s.c[3] *= smooth(0, 6, y); parts.push(s) } }

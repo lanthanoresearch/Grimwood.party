@@ -551,10 +551,10 @@ function lanternAt(x) {
   return x.lan = {p: [sx, y, sz], q: qY(a), L: loc(.4, 1.36, .03)};
 }
 /* lights at the tasks: the lanterns, and red flares where the way out is (seen from far off) */
-function modeLights(cam, LC, parts, dt, props) {
+function modeLights(cam, LC, parts, dt, props, look) {
   if (G.phase != 'play' || !G.md) return;
   const S = curStage(); taskThings(cam, LC, parts, props); if (!S || !S.T) return;
-  if (S.k == 'jobs') { pcLights(S, cam, LC, parts, props); return }
+  if (S.k == 'jobs') { pcLights(S, cam, LC, parts, props, look); return }
   S.T.forEach((x, i) => {
     if (G.md.d[i]) return;
     const d = dist(x.p, cam), id = i * 7 + G.md.st * 13;

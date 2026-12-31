@@ -29,10 +29,10 @@ function flareSigns(p, d, cam, parts, LC, i) {
 function taskSigns(p, d, cam, parts, LC, i, warm) {
   const wd = WX.wd, W = wxAt(), k = farClear(d, 900, 150), lean = .12 + .6 * clamp(W.w), fl = .92 + .08 * sin(T0 * 3.3 + i * 2);
   if (k < .01) return;
-  const N = 26, top = 80;
+  const far = d > 240, N = far ? 14 : 26, fs = far ? 1.35 : 1, top = 80;   /* (far off fewer and bigger ones do) */
   if (!warm) for (let n = 0; n < N; n++) {
     const u = frac(G.t * 4.2 / top + n / N + i * .41), y = u * top, a = smooth(0, .06, u) * (1 - smooth(.5, 1, u)), g = hsh(n, i, 93), h = hsh(n, i, 94), x = lean * y * (.6 + .4 * u) + (g - .5) * 4 * u, z = (h - .5) * 4 * u, lit = .018 + .025 * u, b = exp(-y / 30) * fl;
-    parts.push({p: [p[0] + wd[0] * x - wd[1] * z, p[1] + .4 + y, p[2] + wd[1] * x + wd[0] * z], s: .55 + 5.5 * u ** .8, t: 3, r: 1.25, a: (g - .5) * 1.2, sd: h, c: [lit + .06 * b, lit + .24 * b, lit + .8 * b, .75 * a * k]});
+    parts.push({p: [p[0] + wd[0] * x - wd[1] * z, p[1] + .4 + y, p[2] + wd[1] * x + wd[0] * z], s: (.55 + 5.5 * u ** .8) * fs, t: 3, r: 1.25, a: (g - .5) * 1.2, sd: h, c: [lit + .06 * b, lit + .24 * b, lit + .8 * b, .75 * a * k]});
   }
   /* the lamp at its foot, small and bright */
   const c = warm ? [1, .6, .24] : [.3, .62, 1.15], q = k * smooth(5, 30, d) * fl;
