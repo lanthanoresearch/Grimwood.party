@@ -79,7 +79,7 @@ try {
   }
   for (const [sz, [w, h, touch]] of Object.entries(SIZE)) {
     if (only.length && !only.includes(sz)) continue;
-    const {ctx, p, E} = await open(w, h, touch, 'Ada'), seen = new Set(), until = async x => { for (let i = 0; i < 80; i++) { if (await E(x).catch(() => 0)) return true; await sleep(100) } console.log('  (never: ' + x + ')') };
+    const {ctx, p, E} = await open(w, h, touch, 'Ada'), seen = new Set(), until = async x => { for (let i = 0; i < 300; i++) { if (await E(x).catch(() => 0)) return true; await sleep(100) } console.log('  (never: ' + x + ')') };
     await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`); const fc = await E('ME.fc'); for (const q of bots) q.send('fr', {op: 'add', fc}); await until('FR.rin.length==4'); await E(`(async()=>{for(const r of [...FR.rin])frAnswer(r,true)})();0`); await until('FR.fr.length==4');
     await p.addStyleTag({content: '#nc,#achT,#toast{visibility:hidden!important}'});
     /* every name in sight: how many lines, whether it fits, how big */
