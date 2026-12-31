@@ -3,7 +3,8 @@
    what you're doing."
    While somebody real is in the woods as one of the hunted, AI people know of a job (55h) and still leave it: they tell, stand guard
    by whoever works, light it, and look round. They do a part of it themselves when
-   - a player did a part of this one already (never more parts than the players did, plus one), or players did more of the night's parts than they;
+   - a player did a part of this one already, or is at one of its places working, or players do their part of the night, or are out looking for it
+     (HELP.far: not those who stand where the night began). Never more parts than the players did, plus one;
    - a player has stood at it for some seconds with nothing in hand (HELP.near);
    - a player they follow brought them there;
    - it has been left for minutes: that is their own doing, slow, and at most a third of the night's goals.
@@ -11,18 +12,18 @@
    Nobody real left in the woods: they carry on by themselves, slowly, so that the night still ends. A person as the monster, or nobody
    real at all: they do what the night asks as well as they can.
    The last of the monster's life takes a player too: helpMon. */
-const HELP = {md: null, st: -1, t0: 0, me: 0, ai: 0, own: 0, ownSt: -1, mT: 0, aT: 0, near: new Map(), gone: 0, any: 0, in: 0, outP: 0, mv: new Map()};
+const HELP = {md: null, st: -1, t0: 0, me: 0, ai: 0, own: 0, ownSt: -1, go: -1, far: 0, mT: 0, aT: 0, near: new Map(), gone: 0, any: 0, in: 0, outP: 0, mv: new Map()};
 const HELP_T = {near: 6, left: [170, 240, 330, 430], third: 3, gone: [110, 150, 190, 230], out: 240};
 const realOnes = H => H.filter(h => !h.ai && h.own && !h.away && !h.left);
 /* once a second (55h knowStep). H: who is alive and here */
 function helpStep(H) {
-  const D = G.md; if (HELP.md !== D) Object.assign(HELP, {md: D, st: -1, own: 0, ownSt: -1, gone: 0, any: 0, mT: 0, aT: 0});
+  const D = G.md; if (HELP.md !== D) Object.assign(HELP, {md: D, st: -1, own: 0, ownSt: -1, go: -1, far: 0, gone: 0, any: 0, mT: 0, aT: 0});
   if (HELP.st !== D.st) { Object.assign(HELP, {st: D.st, t0: G.t, me: 0, ai: 0}); HELP.near.clear() }
   const R = realOnes(H), all = realOnes(hunters()); if (all.length) HELP.any = 1;
   HELP.in = R.length || all.some(comingBack) ? 1 : 0; if (HELP.in) HELP.gone = 0; else if (HELP.any) HELP.gone ||= G.t;
-  for (const h of R) { const q = HELP.mv.get(h.id); if (!q || dist2(h.pos, q.p) > 15 || q.t > G.t) HELP.mv.set(h.id, {p: [...h.pos], t: G.t}) }
+  for (const h of R) { const q = HELP.mv.get(h.id); if (!q || dist2(h.pos, q.p) > 15 || q.t > G.t) { if (q && q.t <= G.t) HELP.far += 15; HELP.mv.set(h.id, {p: [...h.pos], t: G.t}) } }
   HELP.outP = all.some(h => h.out) ? 1 : 0;
-  kpOpen().forEach((x, i) => { const p = R.find(h => dist2(h.pos, x.p) < 7 && h.state == 'ok'); HELP.near.set(i, p ? p.use && p.use.k == 'mode' ? 0 : (HELP.near.get(i) || 0) + 1 : 0) });
+  kpOpen().forEach((x, i) => { const N = R.filter(h => dist2(h.pos, x.p) < 7 && h.state == 'ok'), at = N.some(p => p.use && p.use.k == 'mode'); if (at) HELP.go = D.st; HELP.near.set(i, N.length ? at ? 0 : (HELP.near.get(i) || 0) + 1 : 0) });
 }
 /* somebody did a part (55-modes modeDo, modeStep) */
 function helpDid(h) { if (HELP.md !== G.md) return; const k = h && !h.ai; k ? HELP.mT++ : HELP.aT++; if (HELP.st === G.md.st) k ? HELP.me++ : HELP.ai++ }
@@ -39,7 +40,7 @@ function helpMay(e, S, x, i) {
     /* (the few who go by themselves in the end) */
     const A = hunters().filter(h => h.ai); return open > HELP_T.out && A.filter(h => h.out).length < floor(A.length / 3);
   }
-  if (HELP.me > 0 && HELP.ai <= HELP.me || HELP.mT > HELP.aT) return true;
+  if ((HELP.me > 0 || HELP.go === HELP.st) && HELP.ai <= HELP.me || (HELP.mT > 0 || HELP.far > 150) && HELP.aT <= HELP.mT) return true;
   if ((HELP.near.get(i) || 0) >= HELP_T.near) return true;
   if (e.fw && dist2(e.pos, x.p) < 35) { const p = ent(e.fw); return !!p && !(p.use && p.use.k == 'mode') && dist2(p.pos, x.p) < 35 && (S.T.length > 1 || (HELP.near.get(i) || 0) > 2 || dist2(p.pos, x.p) > 7) }
   if (HELP.ownSt === HELP.st) return true;
@@ -71,6 +72,8 @@ function helpFw(e) {
   const S = curStage(); if (!S || !S.T || !HELP.any) return false; const K = knowOf(e);
   return S.T.some((x, i) => !G.md.d[i] && dist2(x.p, e.pos) < (S.k == 'reach' || S.k == 'board' ? 90 : 35) && K.T.has(kpK(x.p)) && helpMay(e, S, x, i));
 }
+/* is any player among the hunted going somewhere? */
+const helpMoving = () => !!HELP.in && realOnes(hunters()).some(h => { const q = HELP.mv.get(h.id); return alive(h) && !h.out && q && G.t - q.t < 40 });
 /* one crew goes along with a player who is on the move, for as long as they see them: a person who stands about they leave after a while */
 function helpAlong(c, L, K) {
   if (!HELP.in || G.t < (c.alN || 0)) return null; if (c.al && G.t - c.al > 260) { c.al = 0; c.alN = G.t + 60; return null }

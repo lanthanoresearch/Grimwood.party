@@ -13,7 +13,7 @@
    prompts, and the AI's spoken replies as 'team' events.
    A.why says why an AI stands still on purpose; scripts/test-ai-stuck.mjs allows that, for a limited time. */
 
-const CREW = {night: null, L: [], nx: 0, nid: 1, sp: 0, mg: 0, want: 1, wt: 0};
+const CREW = {night: null, L: [], nx: 0, nid: 1, sp: 0, mg: 0, want: 1, wt: G.t + 8};
 const ent = id => G.ents.find(x => x.id === id);
 const crewOf = e => e && e.ai && CREW.L.find(c => c.id === e.ai.cr) || null;
 /* the trait that stands out most */
@@ -40,6 +40,8 @@ function pickLead(c) {
 /* how many groups the AI wants now (asked again every few minutes, so groups split and merge over the night) */
 function wantCrews(n, was) {
   const r = r01();
+  /* few of them, and a player who is on the move: rather with them, all together, than here and there (55i helpAlong) */
+  if (n <= 4 && helpMoving()) return n > 2 && r < .2 ? 2 : 1;
   /* something to be found that nobody knows the place of: they spread out */
   if (n > 2 && hunters().every(h => !h.ai || !alive(h) || knowSeeks(h))) return n <= 4 ? r < .75 ? 2 : 1 : r < .45 ? 3 : 2;
   /* a big game: usually the other of 2 and 3 from last time, so the groups really do split and merge */
@@ -106,7 +108,7 @@ function pickGoal(c, L, avoid) {
 }
 
 function crewTick() {
-  if (CREW.night !== G.setup) Object.assign(CREW, {night: G.setup, L: [], nx: 0, nid: 1, sp: G.t + 22 + r01() * 16, mg: 0, want: 1, wt: 0});
+  if (CREW.night !== G.setup) Object.assign(CREW, {night: G.setup, L: [], nx: 0, nid: 1, sp: G.t + 22 + r01() * 16, mg: 0, want: 1, wt: G.t + 8});
   if (G.t < CREW.nx) return;
   CREW.nx = G.t + 1;
   const AI = hunters().filter(h => h.ai && alive(h) && !h.kst);
@@ -355,7 +357,7 @@ function dwell(e, A, I, c, g, face, scan) {
   }
   /* a spot on a ring round the place, facing out; the cautious sit when there is a seat */
   /* (each takes a spot round the place and moves to another now and then: people do not stand like posts) */
-  if (!(A.rs > G.t) || A.rsg !== g) { A.rs = G.t + 18 + r01() * 20; A.rsg = g; A.ro = (r01() - .5) * 1.6 }
+  if (!(A.rs > G.t) || A.rsg !== g) { A.rs = G.t + 18 + r01() * 20; A.rsg = g; A.ro = (r01() - .5) * (g.k == 'watch' ? 4.5 : 1.6) }   /* (a long wait: further round) */
   const n = c.m.length, k = c.m.indexOf(e.id), a = (k / max(1, n)) * TAU + c.id + A.ro, R = g.k == 'hold' ? 2.6 + (k % 2) * 1.4 : 3 + (k % 3);
   const T = [ctr[0] + sin(a) * R, ctr[1], ctr[2] + cos(a) * R];
   /* a sit, not the whole stay: up again after half a minute or so, to stand a turn on watch */

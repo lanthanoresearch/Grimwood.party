@@ -57,7 +57,7 @@ const siloIn = p => { for (const P of propsAt(p[0], p[2])) if (P.k == 'silo') { 
 function siloVia(e, T) {
   for (const P of SILOS) {
     const gone = siloCut(P);
-    if (hypot(P.x - e.pos[0], P.z - e.pos[2]) > 60 || hypot(P.x - T[0], P.z - T[2]) > 60) continue;
+    const far = hypot(P.x - e.pos[0], P.z - e.pos[2]); if (far > 60 || (e.mon || far > 4) && hypot(P.x - T[0], P.z - T[2]) > 60) continue;   /* (people on it or in it: by its stairs or its hole, however far away they want to be) */
     const S = SILO, m = (S.h0 + S.h1) / 2, R = e.mon ? 3.24 : 2.98;
     const at = p => { const [u, w] = pL(P, p[0], p[2]), r = hypot(u, w), y = p[1] - P.y; return {r, y, a: siloA(u, w), on: y > .5 && r < S.R + .3 && (r > S.r || y > S.H - .5), in: r < S.r && y < S.H - .5} };
     const pt = (a, r, y = 0) => { const [x, z] = pW(P, sin(a) * r, cos(a) * r); return [x, P.y + y, z] }, E = at(e.pos), G_ = at(T), go_ = p => { if (e.ai) e.ai.wst = G.t; return p }; if (G_.on && e.ai) e.ai.sv = G.t;   /* (what they are after is up here: 51b) */
