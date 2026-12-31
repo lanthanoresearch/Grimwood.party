@@ -45,7 +45,7 @@ function palePow(m, A, h, K, d) {
   return mv && d < 45 || K.q < 2 && d > 7 && d < 90 && r01() < .85;
 }
 /* what the AI's senses make of h: eyes, or the sight that is no sight; for a moment after a click at will both */
-const monSees = (m, h) => !isPale(m) ? senseSee(m, h) : m.pow > 0 ? paleSee(m, h) : m.clkP > G.t ? max(senseSee(m, h), paleSee(m, h)) : senseSee(m, h);
+let monSees = (m, h) => !isPale(m) ? senseSee(m, h) : m.pow > 0 ? paleSee(m, h) : m.clkP > G.t ? max(senseSee(m, h), paleSee(m, h)) : senseSee(m, h);
 /* ---------- its clicks ----------
    While it listens like that it clicks with its tongue every few seconds, and the clicks show it the woods (87c-echo). And it can
    click at will, on the button the Beast roars with (owner message 363): one hard click, its wave half as far again and stronger.

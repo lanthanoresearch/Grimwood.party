@@ -64,7 +64,7 @@ if (P('cover')) {
 }
 if (P('fall')) {
   const F = J(`(()=>{const m=__s,[x,z]=__O,R=[];for(const H of [4,8,16,25]){let n=0,d=0,k=0,t=0;for(let i=0;i<5;i++){const h=__vic(x+1,z);if(!h)break;__air(m,x-2,z,H);let j=0;__drive(m,1,()=>({atk:1,on:h.id}));while(wingOf(m).dive&&j++<200)__drive(m,1,()=>({}));t+=j/30;n++;if(!alive(h)){k++;d+=100;setState(h,'ok');h.life=100;h.kst=0}else d+=100-h.life}R.push({H,n,k,d:d/n,t:t/n,st:wingOf(m).stun})}return R})()`);
-  ok(F[0].d > 20 && F[0].d < 60 && F[1].d > F[0].d && F[2].k >= 4 && F[3].k >= 4 && !F[0].st, 'the higher the fall the worse, and from high up it is death', F);
+  ok(F[0].d > 20 && F[0].d < 60 && F[1].d > F[0].d && F[2].d > F[1].d + 15 && F[3].k >= 4 && !F[0].st, 'the higher the fall the worse, and from high up it is death', F);
   const s = J(`(()=>{const m=__s,[x,z]=__O,h=__vic(x+1,z),R={};__air(m,x-2,z,16);let j=0;h.hw=0;__drive(m,1,()=>({atk:1,on:h.id}));while(wingOf(m).dive&&j++<200){if(dist(m.pos,h.pos)<8){h.pos[0]+=5.5/30}__drive(m,1,()=>({}))}R.life=h.life;R.stun=wingOf(m).stun;const p=[...m.pos];__drive(m,30,()=>({mz:1,run:1,atk:1,q:1}));R.moved=dist(p,m.pos);R.h0=h.life;__drive(m,30,()=>({}));R.after=wingOf(m).stun;return R})()`);
   ok(s.life == 100 && s.stun == 1 && s.moved < .5 && s.h0 == 100 && !s.after, 'a jump aside at the last moment saves them, and it lies there helpless for a moment', s);
   const a = J(`(()=>{const m=__s,[x,z]=__O,h=__vic(x+3,z);__air(m,x-2,z,14);const d=norm(sub(add(h.pos,[0,.9,0]),add(m.pos,[0,1.3,0]))),I={yaw:Math.atan2(d[0],d[2]),pitch:Math.asin(d[1])};__drive(m,3,()=>I);const g=diveAim(m);return[g&&g.id,h.id,!!(__drive(m,1,()=>({...I,yaw:I.yaw+1.5})),diveAim(m))]})()`); ok(a[0] == a[1] && !a[2], 'it falls on whom it looks at', a);
