@@ -34,11 +34,12 @@ you can't start with them."
 
 ## Built (messages 133, 146)
 - **The suit** (`e.amr`, kind `armor`): six plates of 0 to 100 (chest, back, two arms, two legs), drawn from those six numbers in thirteen pieces that fall off one by one and stay lying for two minutes. No head piece: a
-  helmet is its own thing. In one of the old crates (40b), never the one with the big gun, about one night in nine.
+  helmet is its own thing. In one of the old crates (40b), never the one with the big gun.
   - It takes about two thirds of a claw, three quarters of a shot; a plate stops a broken limb. Nothing against throws, falls, fire, cold, water. Price: about 17 % slower, 30 % less stamina, half as loud again, bad in water,
     a coat or ghillie suit comes off for it (it keeps you as warm as a hunting jacket).
   - The creature that goes for the kill tears it off first: one try and a second. The dead leave it as it was.
   - Off: Drop with empty hands (touch too), or the key for goggles and helmet once those are off.
-- **Night and heat in one** (kind `duo`): the switch goes up, night, heat, up. On a table, seat or shelf over 200 m out, about one night in eight.
-- Both are laid out by the host at the start (`rareLay`) and told as things. Host's switches: Things to find, Rare finds.
+- **Night and heat in one** (kind `duo`): the switch goes up, night, heat, up. On a table, seat or shelf over 200 m out.
+- Both are laid out by the host at the start (`rareLay`) and told as things. Host's switches: Things to find, Legendary finds.
+- **One, at most two, in a night** (message 383): the Gatling gun, the suit and the goggles share it (`rarePick`). One in three nights of four, two in the fourth; the gun comes by its own odds and counts.
 - Not built: a sound or gleam of its own for a find; AI people put them on when they pass by, they do not go looking.

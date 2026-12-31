@@ -1,12 +1,18 @@
 /* ===== Rare finds: body armour, and night and heat vision in one pair of goggles (owner messages 133, 146) =====
    Only ever found, never chosen, and nobody starts with them (they are not in the character screen, cleanAp knows no such thing).
    The host lays them out when the night begins and tells everybody, like the fire kits (54d): the suit in one of the old crates far
-   from the start (40b), the goggles on a table, a seat or a shelf a long way out. Each in about one night of ten, by the world's own
-   number, each with a switch of its own in the list of things to find (94 ITEM_GROUPS). */
-const RARE = {armor: .11, duo: .13}, RARE_ID = 350000;
-const rareLuck = (k, o) => ((o || {}).items || {})[k] !== false && hsh(SEED & 4095, (SEED >> 12) & 4095, k == 'armor' ? 951 : 952) < RARE[k];
+   from the start (40b), the goggles on a table, a seat or a shelf a long way out. They and the Gatling gun (40b) are the legendary things:
+   one of them lies somewhere on the whole map in a night, now and then two, never three (message 383). The gun comes by its own odds, which
+   the host sets; when it is there it counts, and the others make up the number. By the world's own number; each has a switch in the list of
+   things to find (94 ITEM_GROUPS). */
+const RARE_TWO = .25, RARE_ID = 350000;
+/* which of the two lie out there tonight (gun: the Gatling gun does) */
+function rarePick(o, gun, crates = 1) {
+  const h = k => hsh(SEED & 4095, (SEED >> 12) & 4095, k), n = (h(951) < RARE_TWO ? 2 : 1) - (gun ? 1 : 0);
+  return (h(952) < .5 ? ['armor', 'duo'] : ['duo', 'armor']).filter(k => ((o || {}).items || {})[k] !== false && (k != 'armor' || crates)).slice(0, max(0, n));
+}
 function rareLay(all) {
-  const o = G.setup && G.setup.opt || {}, on = k => (o.items || {})[k] !== false && (all || rareLuck(k, o)) && !G.items.some(i => i.k == k);
+  const o = G.setup && G.setup.opt || {}, L0 = rarePick(o, G.items.some(i => i.k == 'lmg'), GCRATES.length), on = k => (all ? (o.items || {})[k] !== false : L0.includes(k)) && !G.items.some(i => i.k == k);
   if (G.items.some(i => i.id > RARE_ID && i.id < RARE_ID + 10)) return;
   const put = it => { G.items.push(it); G.dirty.set(it.id, it) };
   if (on('armor') && GCRATES.length) {
