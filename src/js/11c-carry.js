@@ -28,7 +28,7 @@ function longAim(e, P, D, lf, sg, fpv) {
     const k = e.rig.k || 1, up = norm(cross(cross(D, [0, 1, 0]), D));
     return add(madd(e.pos, CAMV.eo, 1 / k), add(mul(D, .25), add(mul(lf, sg * .015), mul(up, -.095))));
   }
-  return add(P.che, add(mul(D, .25 - .06 * clamp(abs(e.rig.mgK || 0) / .62)), add(mul(lf, sg * .135), [0, .195 * sizeOf(e), 0])));
+  return add(P.che, add(mul(D, .25 - .11 * clamp(abs(e.rig.mgK || 0) / .62)), add(mul(lf, sg * .135), [0, .195 * sizeOf(e), 0])));
 }
 /* where the hand of a carried thing is and which way the thing points: {t, grip, pole}, relaxed (nothing aimed).
    sw: this arm's swing, st: the stride's phase, two: the other hand is on it as well */

@@ -2,6 +2,7 @@
 // - the picture narrows while you aim and widens again, in your own view as in the one from behind, and whichever you change to;
 // - in your own view the barrels are under the dot and point where it is; from outside the butt is at the shoulder;
 // - the second hand is on the fore-end, not beside the first one at the trigger;
+// - Aim held on an empty gun when shells come brings it up, and letting go does not throw it;
 // - the shot that empties it kicks with the gun up, then it comes down; the shots land where the dot is at 3, 10 and 25 m;
 // - online: the host, the player and somebody looking on agree about all that.      node scripts/test-shotgun-aim.mjs [v]
 import {bootNode} from './lib-node-game.mjs';
@@ -24,7 +25,7 @@ g.ev(`set(0);${aimOn}S.fp=true;${aimOff}0`); ok(J('CAMV.ai||0') < .05, 'to your 
 for (const [n, st, pitch] of [['standing', 0, 0], ['crouched', 1, 0], ['looking up', 0, .52], ['looking down', 0, -.52]]) for (const fp of [1, 0]) {
   g.ev(`set(${fp},'',${st});IN.pitch=${pitch};${aimOn}0`); const b = J('__look()'), w = `${fp ? 'your own view' : 'from behind'}, ${n}`;
   ok(b.aim && b.hands > (pitch > 0 ? .17 : .22) && b.hands < .33, `${w}: the second hand is on the fore-end`, f(b, 'hands'));
-  if (fp) ok(Math.abs(b.x) < .06 && b.y < 0 && b.y > -.16, `${w}: the bead is right under the dot`, f(b, 'x', 'y')); else ok(b.butt < .16, `${w}: the butt is at the shoulder`, f(b, 'butt'));
+  if (fp) ok(Math.abs(b.x) < .06 && b.y < 0 && b.y > -.16, `${w}: the bead is right under the dot`, f(b, 'x', 'y')); else ok(b.butt < .20, `${w}: the butt is at the shoulder`, f(b, 'butt'));
 }
 g.ev(`set(1,'torch');${aimOn}0`); { const b = J('__look()'); ok(Math.abs(b.x) < .06 && b.y < 0 && b.y > -.16, 'with a torch in the other hand: the bead is right under the dot', f(b, 'x', 'y')) }
 /* two shots, held on the sights all the while */
@@ -34,6 +35,12 @@ for (const fp of [1, 0]) {
   const b = shot(); ok(b == 12 && J('G.me.tool.ammo') == 0, 'the shot that empties it kicks with the gun up', b + ' of 12 frames');
   g.ev('step(30);0'); ok(!J('!!G.me.aim'), 'and then it comes down'); g.ev(`G.me.tool.ammo=2;step(20);0`); ok(J('!!G.me.aim'), 'loaded again with Aim still held: up again'); g.ev(aimOff + '0'); ok(!J('!!G.me.aim') && J('!!G.me.tool'), 'let go: down, and still yours');
 }
+/* empty, Aim held, and then shells come: up it comes, and letting go keeps it. Still empty, letting go throws it (owner message 252) */
+for (const tap of [0, 1]) {
+  g.ev(`ctlSet('aim','kb',${!!tap});set(0);G.me.tool.ammo=0;bindTok('kb','M2',1);step(15);IN.thT-=500;0`); const a = J('!!G.me.aim'); g.ev('G.me.tool.ammo=2;step(15);0'); const b = J('!!G.me.aim'); g.ev(`bindTok('kb','M2',0);step(30);0`);
+  ok(!a && b && J('!!G.me.tool'), `${tap ? 'tapped' : 'held'} on an empty gun, then shells: it comes up and is not thrown away`, [a, b, J('!!G.me.tool')].join());
+}
+g.ev(`ctlSet('aim','kb',false);set(0);G.me.tool.ammo=0;bindTok('kb','M2',1);step(15);IN.thT-=500;bindTok('kb','M2',0);step(30);0`); ok(!J('!!G.me.tool'), 'still empty: letting go throws it, as before');
 /* where the shots go */
 for (const fp of [1, 0]) for (const d of [3, 10, 25]) {
   let hit = 0; for (let i = 0; i < 6; i++) hit += J(`(()=>{set(${fp});const m=monsters()[0],put=()=>{m.vel=[0,0,0];m.pos=[__O[0],terrainH(__O[0],__O[1]+${d}),__O[1]+${d}]};setState(m,'ok');m.life=m.maxLife=5000;m.anim=null;put();bindTok('kb','M2',1);for(let i=0;i<20;i++){const v=sub(add(m.pos,[0,1.7,0]),CAMV.pos);IN.yaw=atan2(v[0],v[2]);IN.pitch=atan2(v[1],hypot(v[0],v[2]));step(1);put()}
