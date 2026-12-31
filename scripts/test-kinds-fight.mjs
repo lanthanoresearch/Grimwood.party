@@ -9,7 +9,9 @@ const R = {};
 const ONLY = (process.argv.find(a => a.startsWith('only=')) || '').slice(5), KIND = (process.argv.find(a => a.startsWith('kind=')) || '').slice(5);   // (one kind, one attack: for looking closer)
 for (const kind of KIND ? [KIND] : ['b', 'p']) {
   const g = await bootNode({role: 'm', seed: 5, pre: `SET.mon=1;SET.mk='${kind}';SET.wake=0`}), E = s => g.ev(s);
-  E(`window.__NOPOST=1;(()=>{const m=G.me;for(const e of G.ents)if(e!==m)e.ai=null;let best=null,bs=1e9;for(let i=0;i<500;i++){const x=m.pos[0]+(random()-.5)*300,z=m.pos[2]+(random()-.5)*300;let s=0;for(const[a,b]of[[6,0],[-6,0],[0,6],[0,-6],[0,12]])s+=abs(terrainH(x+a,z+b)-terrainH(x,z));treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<11)s+=3});if(waterAt(x,z)!=null||waterAt(x+6,z)!=null||structAt(x,z))s+=99;if(propHit([x,terrainH(x,z)+1,z],7))s+=20;if(s<bs){bs=s;best=[x,z]}}window.__O=best;
+  E(`window.__NOPOST=1;(()=>{const m=G.me;for(const e of G.ents)if(e!==m)e.ai=null;const spot=(X,Z,w)=>{let best=null,bs=1e9;for(let i=0;i<500;i++){const x=X+(random()-.5)*w,z=Z+(random()-.5)*w;let s=0;for(const[a,b]of[[6,0],[-6,0],[0,6],[0,-6],[0,12]])s+=abs(terrainH(x+a,z+b)-terrainH(x,z));treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<11)s+=3});if(waterAt(x,z)!=null||waterAt(x+6,z)!=null||structAt(x,z))s+=99;if(propHit([x,terrainH(x,z)+1,z],7))s+=20;if(s<bs){bs=s;best=[x,z]}}return best};window.__O=spot(m.pos[0],m.pos[2],300);
+    /* four level places apart from each other: how hard it hits must not hang on one patch of ground */
+    window.__Os=[[120,0],[-120,0],[0,120],[0,-120]].map(q=>spot(q[0],q[1],160));
     window.__reset=r=>{const m=G.me;Object.assign(m,{state:'ok',anim:null,vic:null,vel:[0,0,0],cd:0,stag:0,combo:0,qAtk:0,hs:0,tool:null,charge:0,life:m.maxLife,hitT:-99,ground:true,pow:0,eye:0,pain:0});m.pos=[__O[0],terrainH(...__O),__O[1]];m.yaw=m.look=IN.yaw=0;IN.pitch=-.1;IN.d={};IN.e={};m.rig.first=1;m.rig.F=null;
       for(const h of hunters()){Object.assign(h,{state:'ok',st:0,life:maxLife(h),limb:[1,1,1,1],brk:[0,0,0,0],wound:[0,0,0,0],cut:[0,0,0,0],dz:0,bal:0,daze:0,kst:0,torn:0,headless:0,frozen:0,deadT:0,vel:[0,0,0],ground:true,by:null,grabT:0,prone:false,crouch:false,flyT:0,stun:0,fallK:null,tool:null,lt:null,hurtT:-9,scrN:0,how:null,lastMon:null,tmp:0,an:null});h.rig.rag=null;h.rig.first=1;h.ap=wornAp(cleanAp({...AP0}));h.pos=[__O[0]+300+h.id*7,0,__O[1]];h.pos[1]=terrainH(h.pos[0],h.pos[2])}
       const h=window.__h=hunters()[0];h.life=100;h.pos=[__O[0],terrainH(__O[0],__O[1]+r),__O[1]+r];h.yaw=h.look=PI;return h};
@@ -41,7 +43,8 @@ for (const kind of KIND ? [KIND] : ['b', 'p']) {
   if (kind == 'p') { const w = E(`['smash','ram','slam'].map(h=>[0,1,2].map(k=>mfHow({mon:1,mtype:k},h)).join()).join(' ')`); ok(w == 'smash,pounce,smash ram,pounce,ram slam,neck,slam', 'how they died is told as it was: ' + w + ' (the Beast, the Pale One, the Skinwalker, which fights as the Beast does)') }
   /* what it takes in ten seconds of nothing but the attack button, from somebody who is stood up again each time (and never dies) */
   for (const [k, js] of [['standing', `if(h.state!='ok'&&h.state!='held'&&h.st>.7){h.state='ok';h.rig.rag=null;h.pos=add(m.pos,mul(dirOf(m.yaw),2.2));h.pos[1]=terrainH(h.pos[0],h.pos[2])}`], ['lying', `if(h.state=='ok'||h.state=='crawl')setState(h,'down');h.stun=9;h.downT=30;`]])
-    R[kind][k] = +E(`(()=>{let D=0;for(let s=0;s<4;s++){const h=__reset(2.2),m=G.me;${k == 'lying' ? `setState(h,'down');h.stun=9;__run(70);` : ''}__hits=[];__run(600,i=>{${js}h.life=100;h.limb=[1,1,1,1];h.wound=[0,0,0,0];h.brk=[0,0,0,0];if(i%5==0)IN.e.atk=1});D+=__hits.reduce((a,x)=>a+x.d,0)}return D/40})()`);
+    R[kind][k] = +E(`(()=>{let D=0;for(let s=0;s<4;s++){__O=__Os[s];const h=__reset(2.2),m=G.me;${k == 'lying' ? `setState(h,'down');h.stun=9;__run(70);` : ''}__hits=[];__run(600,i=>{${js}h.life=100;h.limb=[1,1,1,1];h.wound=[0,0,0,0];h.brk=[0,0,0,0];if(i%5==0)IN.e.atk=1});const q=__hits.reduce((a,x)=>a+x.d,0);D+=q;(window.__each=window.__each||[]).push(Math.round(q))}return D/40})()`);
+  if (V) console.log(kind, 'at each place, standing then lying:', E('__each.join()'));
 }
 if (ONLY || KIND) process.exit(0);
 const P = R.p, B = R.b;

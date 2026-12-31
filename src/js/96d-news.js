@@ -6,6 +6,13 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31o', date: '2026-12-31', title: 'The Skinwalker', items: [
+    'A third monster. It is huge, slow and hard to kill, it looks dead, and heat goggles hardly show it.',
+    'It can take the shape of a person. That takes two or three seconds, and you can hear it. As a person it is slow and hits no harder than one.',
+    'Pick it when you set up a game, or meet it in the public game.',
+    'The Pale One fights in its own way now: three quick slashes, a spring with all four limbs, biting whoever is down, and dragging people off by a leg.',
+    'Every kind of kill as a monster counts for your achievements now. Many did not before.'
+  ]},
   {id: '2026-12-31n', date: '2026-12-31', title: 'Semi games, and boot or forgive', items: [
     'A third kind of game: Semi. Pick who can join from your friends and people you played with, or let everyone in except the ones you pick.',
     'Killed by somebody on your side? Boot them from the game or forgive them. When you set up a game you can turn this off, or have it done by itself.',
