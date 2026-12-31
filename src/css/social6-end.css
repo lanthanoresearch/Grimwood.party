@@ -45,7 +45,9 @@
 #tbl .rw{background:none;border-bottom:1px solid rgba(28,20,10,.16);border-radius:0}#tbl .rw.gone .ra b{color:var(--k)}#tbl .rw:hover{background:rgba(28,20,10,.06)}
 #tbl .rw[aria-pressed=true]{background:rgba(28,20,10,.12);box-shadow:inset 3px 0 0 var(--k)}
 /* chat and voice: icons in the corner (in the row of buttons they would push the way on off a phone) */
-#end .chdock{position:fixed;top:calc(12px + var(--st));right:calc(14px + var(--sr));z-index:4;margin:0;gap:6px}
+/* (the holder itself never takes a finger, and left and bottom are said: with them set elsewhere it once lay unseen over the whole
+   screen of every phone held sideways in an online game, and nothing on the results answered, message 363) */
+#end .chdock{position:fixed;inset:calc(12px + var(--st)) calc(14px + var(--sr)) auto auto;z-index:4;margin:0;gap:6px;pointer-events:none}#end .chdock>*{pointer-events:auto}
 #end .chdock .sm{width:42px;height:42px;min-height:42px;padding:0;justify-content:center}#end .chdock .sm span{display:none}
 #end .rp:has(.chdock:not([hidden])) :is(#ek,h1){padding-right:96px}
 /* people's rows: an AI's profile button is its badge, a person's an icon; Add friend keeps its words, under how it went for them */
