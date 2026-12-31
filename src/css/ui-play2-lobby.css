@@ -126,12 +126,21 @@
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
  .lbar .loCv,#bPose svg{display:none}#bPose{padding:4px 6px 4px 12px}#bPoseAll{width:38px}.lbar #roleRow .tl{gap:5px}.lbar #roleRow .tl>button{grid-auto-flow:row;gap:1px;padding:3px 1px;font-size:max(12px,var(--fs-xs))}.lbar #roleRow .ti{width:19px;height:19px}
 }
+/* (a long pose on two short lines: there is no room for one) */
+@media (max-height:500px) and (min-aspect-ratio:4/5){.lbar #bPose{padding:2px 4px 2px 9px}.lbar #bPose>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.1}.lbar #bPoseAll{width:34px}.lbar:has(#bGo[hidden]) #poseRow{flex-basis:150px}}
 /* the smallest: the words go where a picture says it */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:640px){
  #lobby.inlobby .lcols{grid-template-columns:182px minmax(0,1fr)}
  .lbar #roleRow{flex-basis:150px}.lbar #roleRow .tl{gap:3px}.lbar #loadRow{flex-basis:56px}.lbar #poseRow{flex-basis:84px}#bPoseAll{width:30px}#bPose{padding-inline:8px 2px}.lbar .lobloadb{padding:2px;font-size:13px;letter-spacing:-.02em}.lbar>.f>span{white-space:nowrap}.lbar #loadRow{overflow:hidden}.lbar #bGo{flex-basis:80px;font-size:17px}
  .lhead>#codeRow .dim::before{content:none}.lhead>#codeRow #bShareG span{display:none}.lhead>#codeRow{gap:6px}
 }
+/* (the pose is a picture there, you see it in the ring: its room goes to the name of your loadout) */
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:760px){
+ .lbar #roleRow{flex-basis:148px}.lbar #poseRow{flex:0 0 76px}.lbar:has(#bGo[hidden]) #poseRow{flex-basis:76px}.lbar #bPose{justify-content:center;padding:0}.lbar #bPose svg{display:block}.lbar #bPose>span{display:none}
+ .lbar #loadRow{flex:1 1 76px}.lbar>.f>span{white-space:nowrap}.lbar #bGo{flex-basis:96px}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:640px){.lbar #roleRow{flex-basis:138px}.lbar #poseRow,.lbar:has(#bGo[hidden]) #poseRow{flex-basis:66px}.lbar #bGo{flex-basis:80px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:600px){.lbar #poseRow,.lbar:has(#bGo[hidden]) #poseRow{flex-basis:40px}.lbar #bPose{border-radius:9px}.lbar #bPoseAll{display:none}}   /* (holding the pose opens them all) */
 @media (max-height:340px) and (min-aspect-ratio:4/5){.lbar>.f>span{display:none}#lobby.inlobby .mwho{display:none}}
 
 /* ---------- upright: the woods, who is here, you ---------- */
