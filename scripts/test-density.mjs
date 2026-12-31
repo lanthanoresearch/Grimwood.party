@@ -13,7 +13,7 @@ import {nodeWorld} from './lib-node-world.mjs';
 let fails = 0; const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const S = nodeSim({seed: 'DENS', rand: 5}), E = S.ev, J = s => JSON.parse(E(`JSON.stringify(${s})`)), NS = +process.argv[2] || 1, t0 = Date.now();
 const LAND = (S.W.ctx.__cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000 }, J('MAP_TYPES.map(m=>m[0])')), LV = ['None', 'Few', 'Normal', 'Many', 'A lot'], BLD = ['house', 'cabin', 'barn'], f0 = v => v.toFixed(0), avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-const N = (lv, o = {}) => ({nb: lv, nw: lv, na: lv, nm: lv, ng: lv, nl: lv, loot: 1, fg: true, dens: 1, ...o});
+const N = (lv, o = {}) => ({nb: lv, nw: lv, na: lv, nm: lv, ng: lv, nl: lv, loot: 1, fg: true, dens: 2, ...o});
 E(`globalThis.__land=(code,o,all)=>{chunks.clear();tiles.clear();GONE.clear();reseed(codeSeed(code));buildRegions(landOf(o),mapOf(o),objOf(o),amtLv(o,'nb'),typeof densOn=='function'&&densOn(o));if(all){itemsFor(o);G.items=ITEMS}return 0};
  globalThis.__sum=()=>{let h=7;const a=v=>{h=(Math.imul(h,31)+round(v*100))|0},t=s=>{for(const c of s)h=(Math.imul(h,31)+c.charCodeAt(0))|0};
   for(const r of REGL){t(r.t);a(r.i);a(r.j);a(r.x);a(r.z);a(r.yaw);if(r.S){a(r.h);a(r.R)}}for(const i of ITEMS){t(i.k);a(i.id);for(const v of i.p)a(v);a(i.ammo||0)}for(const p of PROPS){t(p.k);a(p.x);a(p.y);a(p.z);a(p.yaw)}for(const q of TRAILS)for(const p of q.pts){a(p[0]);a(p[1])}
@@ -76,7 +76,7 @@ ok(!shut.length, `${doors} doors tried: all can be walked in at${shut.length ? '
 { const o = JSON.stringify(N(4, {map: 3})), a = (E(`__land('TWICE',${o},1)`), J('__sum()').join(' ')); E(`__land('OTHER',${JSON.stringify(N(2, {map: 1}))},1);for(let i=0;i<4;i++)chunk(i,2)`); E(`__land('TWICE',${o},1)`); const b = J('__sum()').join(' '); ok(a == b, `the same seed and amounts: the same woods (${a})`);
   ok(E(`new Set(REGL.map(r=>r.i+','+r.j)).size==REGL.length&&REGL.every(r=>reg(r.i,r.j)===r)&&new Set(ITEMS.map(i=>i.id)).size==ITEMS.length`), 'every place and every thing has a number of its own');
   const r = J(`(()=>{const P0=LB.players,o=SET.opt,s0=LB.solo;LB.solo=false;const c=P=>{LB.players=[{id:Net.id,pid:'me',name:'Me',ap:{},role:'h',dn:DENS_V},...P];return castNight().setup.opt.dens||0},p=(id,dn)=>({id,pid:id,name:id,ap:{},role:'h',dn});const r=[c([]),c([p('a',DENS_V)]),c([p('a',DENS_V),p('b')])];LB.players=P0;LB.solo=s0;return r})()`);
-  ok(r.join() == '1,1,0', `the host marks the night, unless somebody is on a page from before (${r})`) }
+  ok(r.join() == '2,2,0', `the host marks the night, unless somebody is on a page from before (${r})`) }
 
 /* ---- another browser works out sin, cos and the like with another last digit now and then: still the same woods ---- */
 { const cm = `JSON.stringify([REGL.map(r=>[r.t,r.x,r.z,r.lamp||0,r.smk||0]),PROPS.map(p=>[p.k,p.x,p.z]),ITEMS.map(i=>[i.id,i.k,i.p[0],i.p[2]])])`, W = [['LIBM1', 1, 4], ['LIBM2', 3, 2], ['LIBM3', 0, 3]];

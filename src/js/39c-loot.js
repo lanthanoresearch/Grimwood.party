@@ -113,7 +113,7 @@ function lootLay(k, x, z, yaw) {
 }
 
 function lootItems(o) {
-  LOOTG = new Map(); LOOT_B = ITEMS; LOOT_T = o.dens >= DENS_V ? LOOT_N2 : LOOT_N;
+  LOOTG = new Map(); LOOT_B = ITEMS; LOOT_T = o.dens >= 1 ? LOOT_N2 : LOOT_N;
   const its = o.items || {}, off = k => its[k] === false || (k == 'flare' || k == 'fshell') && (o.fg == null || k == 'fshell' && !fgOn(o)) || o.guns === false && (GUNS[k] || AMMO_FOR[k]), KS = LGK.map(g => Object.keys(LOOT_K[g]).filter(k => !off(k))), LV = LGK.map((g, i) => KS[i].length ? amtLv(o, g) : 0), full = amtLv(o, 'na') > 0;
   /* (the old gun crates keep what 40b laid in them: all of it, or at Few now and then something) */
   const crate = i => LGK.some((g, j) => LOOT_K[g][i.k] && LV[j] && (LV[j] > 1 || hsh(i.id, 5, 889) < .3)) && GCRATES.some(c => hypot(c.x - i.p[0], c.z - i.p[2]) < .8);

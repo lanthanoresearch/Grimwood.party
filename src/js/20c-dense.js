@@ -9,7 +9,9 @@
    A place that is added is like any other (in REGL, S, its own walls, things, light), only that it is not one of the 150 m regions:
    it has numbers of its own (i from 100, so reg(i, j) finds it and the net can name it) and is looked up in a grid (sitesAt).
    The host marks the night (opt.dens, castNight 94). A night without the mark is made exactly as it always was: nothing here runs. */
-const DENS_V = 1, densOn = o => amtOn(o) && o.dens >= DENS_V && amtLv(o, 'nb') > 0;
+/* 2: the land itself is the same at every amount (20g-same-land); 1: it was another one at each, as pages from before make it. densOn: which
+   of the two a night is, 0 for neither */
+const DENS_V = 2, densOn = o => !amtOn(o) ? 0 : o.dens >= 2 ? 2 : o.dens >= 1 && amtLv(o, 'nb') > 0 ? 1 : 0;
 /* at None, Few, Normal, Many, A lot.  b: metres to the nearest building, on average over the woods; p: to the nearest place of any kind;
    first: how far at most from the start to the first building; way: how far a trail goes from a new door; yard: how many of the buildings have others beside them, and up to how many; camps: how many camps are more than one tent;
    lone: things standing by themselves; lit: how many buildings have a lamp at the door; smoke: how many chimneys smoke */
@@ -22,7 +24,7 @@ const DENS_K = [{cabin: .6, house: .3, barn: .1}, {cabin: .4, house: .36, barn: 
 /* round each: half its length and a step (nothing of its own on a path), its level ground, the ground without trees, and where its door leads out */
 const DENS_T = {barn: {f: 9.6, R: 13, clr: 17, door: [0, 9.2]}, house: {f: 9.4, R: 11, clr: 14, door: [0, 8.9]}, cabin: {f: 5.6, R: 8, clr: 9.5, door: [0, 5.2]}, camp: {f: 5.2, R: 6, clr: 9, door: [2.4, 3.4]}, wreck: {f: 3.6, R: 6, clr: 7, door: [2.4, 0]}, lamp: {f: 3, R: 6, clr: 7, door: [1, 2.6]}};
 /* on: this night has them. g: 64 m cells -> the places near; green: the open middles of yards and hamlets */
-const XS = {on: 0, lv: 0, g: new Map(), green: [], path: new Set(), NONE: []};
+const XS = {on: 0, v: 0, lv: 0, g: new Map(), green: [], path: new Set(), NONE: []};
 /* on one of the new trails? (nothing is put across the way to a door: 22-props free) */
 const xsPk = (x, z) => floor(x) * 65536 + floor(z), xsPath = (x, z, r) => { r = min(r, 1.6); for (let i = floor(x - r); i <= x + r; i++) for (let j = floor(z - r); j <= z + r; j++) if (XS.path.has(i * 65536 + j)) return true; return false };
 const XSC = 64, xsKey = (x, z) => floor(x / XSC) * 65536 + floor(z / XSC);
@@ -40,8 +42,8 @@ function siteOpen(x, z, m) { for (const r of sitesAt(x, z)) if (hypot(x - r.x, z
 function xsAdd(r) { const m = 45; for (let i = floor((r.x - m) / XSC); i <= floor((r.x + m) / XSC); i++) for (let j = floor((r.z - m) / XSC); j <= floor((r.z + m) / XSC); j++) { const k = i * 65536 + j; let a = XS.g.get(k); if (!a) XS.g.set(k, a = []); a.push(r) } }
 
 /* called at the end of the layout (20-world buildRegions), before the fields, the heights and the props */
-function densePlaces(map, lv) {
-  XS.on = 1; XS.lv = lv; XS.g = new Map(); XS.green = []; XS.path = new Set();
+function densePlaces(map, lv, v = 1) {
+  XS.on = 1; XS.v = v; XS.lv = lv; XS.g = new Map(); XS.green = []; XS.path = new Set();
   const R = rng((SEED * 3266489917 >>> 0) ^ 0xd15e), S = REGL.filter(r => r.S), T = DENS_T; let nr = 0;
   for (const r of S) {
     r.h = hFeat(r.x, r.z);
@@ -64,7 +66,7 @@ function densePlaces(map, lv) {
     const q = T[t], e = rimDist(x, z), d0 = hypot(x, z); if (e > -(q.R + 44) || d0 < 58 + q.R) return null;
     if (x < 0 && x > -190 && abs(z) < -x * .55 + 9 + q.R) return null;   /* the view of the sunset */
     for (const r of sitesAt(x, z)) { const d = hypot(r.x - x, r.z - z); if (own && own.includes(r) ? d < (T[r.t].f + q.f) * .98 : d < r.R + q.R + 33) return null }
-    if (pNear(x, z, q.f + 1).length) return null;
+    if (pNear(x, z, q.f + 1).length || v > 1 && !landFree(x, z, q.f)) return null;
     if (CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < q.R + 26)) return null;
     /* water, or a ditch, under it or under the slope that leads down from it */
     for (const [m, n] of [[0, 1], [q.R + 4, 8], [q.R + 18, 12]]) for (let i = 0; i < n; i++) { const a = i / n * TAU, X = x + sin(a) * m, Z = z + cos(a) * m; if (waterSample(X, Z, o, 0)) return null; const c = FGRID.get(fgk(X, Z)); if (c && c.gu.length) for (const s of c.gu) if (segD(s, X, Z) < 7) return null }
@@ -113,15 +115,15 @@ function densePlaces(map, lv) {
   for (const r of S.slice()) if (HOUSE[r.t] && !r.verge && hypot(r.x, r.z) > 90 && lv > 1) village(r);
   const W_ = DENS_K[map] || DENS_K[1];
   /* one that is found from the start without looking for long (none closer than 60 m: the first steps are woods) */
-  for (let k = 0; k < 160 && !S.some(r => HOUSE[r.t] && hypot(r.x, r.z) < DENS.first[lv]); k++) { const t = k < 90 ? pickK(W_) : 'cabin', q = R() * TAU, d = lerp(60 + T[t].R, DENS.first[lv], R()), x = sin(q) * d, z = cos(q) * d, h = fits(t, x, z, null, null, k < 60 ? 1 : 1.55); if (h != null) { const r = add_(t, x, z, atan2(-x, -z) + (R() - .5), h); near(r, 2); near(r, 3); if (lv > 1) village(r) } }
-  fill(2, DENS.b[lv], W_, village);
-  fill(3, DENS.p[lv], {camp: .42, wreck: .32, lamp: .26}, r => { if (r.t == 'camp' && R() < DENS.camps[lv]) yard(r, R() < .5 ? ['camp', 'camp'] : ['camp'], rad) });
+  if (lv) for (let k = 0; k < (v > 1 ? 480 : 160) && !S.some(r => HOUSE[r.t] && hypot(r.x, r.z) < DENS.first[lv]); k++) { const t = k < 90 ? pickK(W_) : 'cabin', q = R() * TAU, d = lerp(60 + T[t].R, DENS.first[lv], R()), x = sin(q) * d, z = cos(q) * d, h = fits(t, x, z, null, null, k < 60 ? 1 : 1.55); if (h != null) { const r = add_(t, x, z, atan2(-x, -z) + (R() - .5), h); near(r, 2); near(r, 3); if (lv > 1) village(r) } }
+  if (lv) fill(2, DENS.b[lv], W_, village);
+  if (lv) fill(3, DENS.p[lv], {camp: .42, wreck: .32, lamp: .26}, r => { if (r.t == 'camp' && R() < DENS.camps[lv]) yard(r, R() < .5 ? ['camp', 'camp'] : ['camp'], rad) });
   /* ---- a trail from every new door to the nearest path (or to the next door): dry, not over a ditch or a drop, not through a wall ---- */
   const open_ = (x, z) => !waterSample(x, z, o, 0) && !S.some(s => abs(s.x - x) < 12 && abs(s.z - z) < 12 && hypot(s.x - x, s.z - z) < T[s.t].f - 1.6) && !((FGRID.get(fgk(x, z)) || XS.NONE).gu || XS.NONE).some(s => segD(s, x, z) < 5);
   const way = (a, b, amp) => { const l = hypot(b[0] - a[0], b[1] - a[1]), n = max(2, ceil(l / 6)), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, ph = R() * 50, P = []; let y = null; for (let i = 0; i <= n; i++) { const t = i / n, w = sin(t * PI) * amp * l * n2(t * l / 45 + ph, 7), x = lerp(a[0], b[0], t) + nx * w, z = lerp(a[1], b[1], t) + nz * w, h = siteH(x, z, hFeat(x, z)); if (i && !open_(x, z) || y != null && abs(h - y) > l / n * .62) return null; y = h; P.push([x, z]) } return P };
   for (const r of S) {
     if (!r.xs || r.t == 'wreck' && R() < .5) continue; const D = T[r.t].door, a = toW(r, ...D), L = pNear(a[0], a[1], DENS.way[lv]), seen = []; let P = null;
-    for (const [, p] of L) { if (seen.some(s => hypot(s[0] - p[0], s[1] - p[1]) < 14)) continue; seen.push(p); if (seen.length > 9) break; if (hypot(p[0] - a[0], p[1] - a[1]) < 3) { P = []; break } P = way(a, p, .28) || way(a, p, 0); if (P) break }
+    for (const [, p] of L) { if (seen.some(s => hypot(s[0] - p[0], s[1] - p[1]) < 14)) continue; seen.push(p); if (seen.length > (v > 1 ? 18 : 9)) break; if (hypot(p[0] - a[0], p[1] - a[1]) < 3) { P = []; break } P = way(a, p, .28) || way(a, p, 0); if (P) break }
     if (P && P.length) { TRAILS.push({pts: P, w: .62 + R() * .25, xs: 1}); pAdd(P, 0); for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 8; k++) XS.path.add(xsPk(lerp(P[i][0], P[i + 1][0], k / 8), lerp(P[i][1], P[i + 1][1], k / 8))) } else if (!P) pAdd([a, [a[0] + .1, a[1]]], 0);
   }
   /* ---- somebody lives there, or did until tonight: a lamp at the door, a fire in the stove ---- */
@@ -175,7 +177,7 @@ function denseSmoke(cam, parts) {
 /* ---------- on the maps (36c-ink-map) ----------
    At Many and A lot the signs of all these places covered the whole sheet: no path, no water to be seen between them. So the further apart
    they are drawn (q: px of the drawing for a metre, for a line of 1), the nearer they come to their full size */
-const signSize = q => XS.on ? clamp(DENS.b[XS.lv] * q / 22, .5, 1) : 1;
+const signSize = q => XS.on && XS.lv ? clamp(DENS.b[XS.lv] * q / 22, .5, 1) : 1;
 /* and where one would lie on another (a farmyard is one spot on the whole sheet) only the first is drawn, buildings before the rest.
    m: metres that a line of 1 covers there. Gives a question: is this place, or something else standing at (x, z), shown? */
 function signsShown(m, small) {

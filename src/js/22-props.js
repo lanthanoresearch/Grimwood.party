@@ -290,7 +290,8 @@ const pL = (p, x, z) => { const X = x - p.x, Z = z - p.z; return [X * p.c - Z * 
 
 function buildProps(R, land, sites) {
   PROPS = []; PGRID = new Map(); PCH = new Map(); PLIGHTS = []; ROCKC = [];
-  const taken = [];          /* circles already used by something */
+  const same = XS.on && XS.v > 1, taken = same ? FIRSTL.taken.slice() : [];          /* circles already used by something */
+  if (same) ROCKC = FIRSTL.rocks;   /* (the land was there first: 20g) */
   /* (the cheap questions first: with places everywhere, 20c, this is asked thousands of times) */
   const free = (x, z, r, own) => hypot(x, z) > 20 && rimDist(x, z) < -30 && !(XS.on && xsPath(x, z, r)) &&
     taken.every(t => { const R = t[2] + r, a = t[0] - x, b = t[1] - z; return a > R || a < -R || b > R || b < -R || hypot(a, b) > R }) &&
@@ -339,7 +340,7 @@ function buildProps(R, land, sites) {
         put(R() < .12 ? 'fenceB' : 'fence', x, z, q[2] + PI / 2 + (R() - .5) * .06);
       }
     }
-    for (let k = 0, n = 3 + (R() * 3 | 0), t = 0; k < n && t < n * 5; t++) {
+    for (let k = 0, n = same ? round((3 + R() * 3) * [.5, .7, 1, 1.6, 2.4][XS.lv]) : 3 + (R() * 3 | 0), t = 0; k < n && t < n * 5; t++) {
       const q = along(P, 60 + R() * (Lr - 120)); if (!q) continue;
       const flip = R() < .25, sd = (R() < .5 ? 1 : -1) * (ROAD.w + (flip ? 4.5 : 1.6)), old = !flip && R() < .4;   /* an old pickup now and then (22e) */
       const [x, z] = side(q, sd);
@@ -413,6 +414,7 @@ function buildProps(R, land, sites) {
     }
   }
   /* bridges, each fitted to its own gap: 22b-spans */
+  if (!same) {
   spansBuild(R, sites, taken);
   /* rock outcrops: clusters of big boulders (chunks add the rocks) */
   for (let k = 0; k < 16; k++) {
@@ -425,6 +427,7 @@ function buildProps(R, land, sites) {
       const t = (R() - .5) * 2 * C.hs * .85, a = C.a + t, rr = C.R + C.up * (4 + R() * 6);
       ROCKC.push({ x: C.x + cos(a) * rr, z: C.z + sin(a) * rr, r: 3 + R() * 4, n: 2 + (R() * 3 | 0), s: .8 + R() * 1.2, seed: R() * 1e6 | 0 });
     }
+  }
   }
   /* old crates, a long walk from the start (40b) */
   gunCrates(R, spot, sites, free, slope);

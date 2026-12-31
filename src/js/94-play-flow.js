@@ -640,7 +640,7 @@ function castNight() {
   const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), pcs: 1/* all at once (55f-pieces) */, flares: setFlares(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: setWake(SET), monBack: MODES[SET.mode] && SET.mode == 'night' && !!SET.monBack, ents, opt: {...seaPick(SET.opt, seaOf(SET.opt)), lives: LB.pub ? 0 : setLives(SET)}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo, sec: secOn() ? 1 : undefined};
   setup.opt.loot = LOOT_V;   // how the woods are filled, the same on every page (39c-loot)
   /* and how many places there are in them (20c-dense). Somebody here on a page from before cannot make those: then the woods of before */
-  if (P.every((p, i) => !i || p.dn >= DENS_V)) setup.opt.dens = DENS_V; else delete setup.opt.dens;
+  setup.opt.dens = P.reduce((m, p, i) => i ? min(m, +p.dn || 0) : m, DENS_V); if (!setup.opt.dens) delete setup.opt.dens;
   pubCast(setup);   // the public game: its own woods, and when it ends (94e-public)
   Object.assign(setup.opt, {fg: true, leg: legNow(setup.opt, setup.seed)});   // is the Gatling gun out there tonight? (40b)
   return {setup, pids};
@@ -787,7 +787,7 @@ Object.assign(Net.on, {
     if (!G.setup || G.setup.code != LB.code) return;
     const back = roleBack(whoseBack(m), m);   // (in the public game they may let go of who they were, 94f)
     /* a page from before does not know these woods (20c): it waits, and is brought up to date meanwhile (99-update) */
-    if (densOn(G.setup.opt) && !(p.dn >= DENS_V)) { Net.send('hold', {to: m.from, why: 'next', ...pubCfg()}); return }
+    if (densOn(G.setup.opt) && !(p.dn >= G.setup.opt.dens)) { Net.send('hold', {to: m.from, why: 'next', ...pubCfg()}); return }
     /* "Let people join mid-game" off: someone new waits for the next night, which is cast afresh, so how full this one
        is does not matter, only whether the party has room for them. On the results they join the party now, so the
        next night (Play again) or the lobby (Change settings) comes with them. */
@@ -1053,7 +1053,7 @@ function admitBack(from, e, m) {
   e.own = from; e.left = 0; e.leaving = 0; if (was && alive(e) && !e.out && !G.winner) lvFreeze(e, 1); else lvBack(e);
   if (m) for (const k of backKeys(m)) if (k && G.pids[k] == null) G.pids[k] = e.id;
   const d = G.setup.ents.find(d => d.id == e.id); if (d) { d.own = from; d.away = 0; d.left = 0 }
-  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap || d && d.pap, role: 'e', mk: mkKnows(m && m.mk), st: lobStClean(m && m.st), fc: d && d.fc || undefined, dn: +(m && m.dn) || (densOn(G.setup.opt) ? DENS_V : 0), ...roleOf(m || {}, pidFrom(m || {from}))});   // (with their friend code: their profile)
+  if (!LB.players.some(p => p.id == from)) LB.players.push({id: from, pid: Object.keys(G.pids).find(k => G.pids[k] == e.id) || from, name: e.name, ap: e.ap || d && d.pap, role: 'e', mk: mkKnows(m && m.mk), st: lobStClean(m && m.st), fc: d && d.fc || undefined, dn: +(m && m.dn) || (densOn(G.setup.opt) ? G.setup.opt.dens : 0), ...roleOf(m || {}, pidFrom(m || {from}))});   // (with their friend code: their profile)
   Net.send('resume', {to: from, setup: G.setup, full: {...fullState(), K: trkPack()}, eid: e.id, back: 1});
   pushLobby();
   /* everyone hears it (not for a page that only reconnected without anyone noticing it was gone) */

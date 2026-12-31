@@ -38,8 +38,8 @@ await part('help', () => {
   const S = night('obj', 5, {n: 5, goals: 4}), J = S.J;
   S.E(`__step(2);globalThis.__a=hunters().find(h=>h.ai);globalThis.__may=()=>{const S=curStage(),i=0;return helpMay(__a,S,S.T[i],i)};globalThis.__know=()=>{for(const h of hunters())kpOpen().forEach(x=>knowOf(h).T.set(kpK(x.p),{p:x.p,sure:1,off:0,w:0}))};__know();0`);
   ok(!J('__may()'), 'a player in the woods: an AI person who knows of a job leaves it');
-  ok(J(`(()=>{const k=HELP.t0;HELP.t0=G.t-HELP_T.left[1]-1;const r=[__may(),HELP.own];HELP.ownSt=-1;const again=__may();HELP.t0=k;return r[0]&&r[1]==1&&!again})()`), 'left for minutes they do one by themselves, and with four goals no second');
-  ok(J(`(()=>{HELP.ownSt=-1;HELP.me=1;HELP.ai=0;const a=__may();HELP.ai=2;const b=__may();HELP.me=HELP.ai=0;return a&&!b})()`), 'a player did a part: they do one too, not all the rest');
+  ok(J(`(()=>{const k=HELP.t0;HELP.t0=G.t-HELP_T.left[1]-1;const r=[__may(),HELP.own];HELP.ownSt=HELP.ownI=-1;const again=__may();HELP.t0=k;return r[0]&&r[1]==1&&!again})()`), 'left for minutes they do one by themselves, and with four goals no second');
+  ok(J(`(()=>{HELP.ownSt=HELP.ownI=-1;HELP.me=1;HELP.ai=0;const a=__may();HELP.ai=2;const b=__may();HELP.me=HELP.ai=0;return a&&!b})()`), 'a player did a part: they do one too, not all the rest');
   ok(J(`(()=>{HELP.near.set(0,HELP_T.near);const a=__may();HELP.near.clear();return a})()`), 'a player stands at it doing nothing: they lend a hand');
   ok(J(`(()=>{const o=G.me.own,b=HELP.any;HELP.any=0;const a=__may();HELP.any=b;return a})()`), 'nobody real among the hunted: they do what the night asks');
   const g = J(`(()=>{const me=G.me,x=curStage().T.find(x=>/search|fix/.test(x.k)&&!lanternAt(x).in)||curStage().T[0];const[sx,,sz]=x.p;let q=null;for(let k=0;k<16&&!q;k++){const a=k*.4,X=sx+sin(a)*1.2,Z=sz+cos(a)*1.2;if(!worldAvoid(X,Z))q=[X,surf(X,Z,x.p[1]+.5),Z]}me.pos=q||[...x.p];const L=hunters().filter(h=>h.ai);L.forEach((h,i)=>{h.pos=[me.pos[0]+8+i*2,0,me.pos[2]+9];h.pos[1]=surf(h.pos[0],h.pos[2],me.pos[1]+2);h.state='ok';h.ai.goal=null;h.ai.gt=G.t+99});const keep=me.use;const end=G.t+9;__I={use:1};for(const x of curStage().T)x.t=99;while(G.t<end)__step(.05);__I={};const G_=L.filter(h=>h.ai.why=='guard').map(h=>[dist2(h.pos,me.pos),abs(wrapA(h.look-atan2(h.pos[0]-me.pos[0],h.pos[2]-me.pos[2])))]);me.use=null;return G_})()`);
@@ -72,8 +72,8 @@ await part('night', () => {
     const S = night(mode, seed, {n: 5, goals: 4}), J = S.J;
     S.E(`globalThis.__bad=[];globalThis.__go=0;0`);
     for (let t = 0; t < 230; t++) S.E(`__step(1);for(const h of hunters()){const A=h.ai;if(A&&alive(h)&&!h.out&&A.why=='task'){__go++;const S=curStage();if(S&&S.T&&!S.T.some((x,i)=>knowsTask(h,x)))__bad.push('goes about a job unknown to them')}}0`);
-    const r = J(`({bad:[...new Set(__bad)],st:G.md.st,d:G.md.d.filter(v=>v==1).length,out:hunters().filter(h=>h.out).length,know:hunters().filter(h=>h.ai&&kpOpen().some(x=>knowsTask(h,x))).length,oops:typeof OOPS=='undefined'?[]:[...OOPS.keys()]})`);
-    ok(!r.bad.length && !r.oops.length, `${mode}: nobody goes for what they cannot know of ${JSON.stringify(r)}`); ok(r.st + r.out <= 1, `${mode}: with a player who only stands there, nearly nothing is done after four minutes`);
+    const r = J(`({bad:[...new Set(__bad)],st:G.md.st,d:pcS()?pcDone():G.md.d.filter(v=>v==1).length,out:hunters().filter(h=>h.out).length,know:hunters().filter(h=>h.ai&&kpOpen().some(x=>knowsTask(h,x))).length,oops:typeof OOPS=='undefined'?[]:[...OOPS.keys()]})`);
+    ok(!r.bad.length && !r.oops.length, `${mode}: nobody goes for what they cannot know of ${JSON.stringify(r)}`); ok(r.st + r.out <= 1 && (mode != 'obj' || r.d <= 1), `${mode}: with a player who only stands there, nearly nothing is done after four minutes`);
   }
 });
 console.log(((Date.now() - t0) / 1000).toFixed(0) + ' s; ' + (bad ? bad + ' failed' : 'seekers ok')); process.exit(bad ? 1 : 0);
