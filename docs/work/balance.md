@@ -64,4 +64,6 @@ one nobody helped. A deadly blow only brings them down in about 80 / 65 / 40 / 1
 person playing the monster is not touched. `node scripts/test-left.mjs` checks the shares, `node scripts/measure-left.mjs` plays scenes.
 **Lives** (55e-lives.js) are one in every mode, Hunt too, unless Advanced options says otherwise; the public game has no end of them.
 **Hunt** (`WARY` in 50c-left.js): the AI monster does not walk into guns that point at it or into several armed people together. It circles, keeps to cover and
-picks who is alone, looks away or has an empty gun, but never waits longer than about 36 / 26 / 17 / 7 s for that. `node scripts/measure-hunt.mjs` plays whole hunts.
+picks who is alone, looks away or has an empty gun, but never waits longer than about 24 / 15 / 9 / 4 s for that. `node scripts/measure-hunt.mjs` plays whole hunts.
+Measured (four AI people with full revolvers, three woods each, Normal and Brutal; waits still 36 and 7 s then): they win every time, in 146 / 69 s on average with the
+wariness and 120 / 77 s without; people killed 1 and 3 against 1 and 2, attacks 2 and 3 against 6 and 6. The waits were shortened after that. Without guns the monster killed all four in five minutes on Normal.
