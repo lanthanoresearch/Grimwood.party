@@ -38,6 +38,8 @@ function labGear(L) {
   /* ---- in the hands ---- */
   /* a stiff sheet unfolded: dry crackles, thick at first */
   job('paper', () => { const o = buf(.7); for (let j = 0; j < 18; j++) { const d = rr(.012, .07), w = biq(biq(noise(d), 'bp', rr(1900, 4600), .8), 'hp', 900, .7); envl(w, [[0, 0], [d * .15, 1], [d, 0]]); mix(o, w, .62 * Math.pow(rnd(), 1.4), rr(.25, 1)) } return fade(norm(biq(o, 'lp', 7000, .6), .6), .004, .08) }, 3);
+  /* an open sheet in a gust: a few soft slaps of its edge, thick and slowing down, no crackle */
+  job('papflap', () => { const o = buf(1); let t = .01; const n = 4 + rnd() * 5 | 0; for (let j = 0; j < n; j++) { const d = rr(.03, .075), a = Math.sin(Math.PI * (j + .7) / (n + .6)) * rr(.6, 1), w = biq(biq(noise(d), 'bp', rr(520, 1100), .6), 'hp', 220, .7); envl(w, [[0, 0], [d * .22, 1], [d, 0]]); mix(o, w, t, a); const q = biq(noise(d * .7), 'bp', rr(1700, 3000), .8); envl(q, [[0, 0], [d * .1, 1], [d * .7, 0]]); mix(o, q, t + .004, a * .22); t += rr(.055, .105) * (1 + j * .06) } return fade(norm(biq(o, 'lp', 4200, .6), .6), .006, .12) }, 4);
   /* goggles swung down in front of the eyes, and up again: the hinge, then the stop */
   for (const [n, f, k] of [['gogdn', 1, 1], ['gogup', 1.24, .75]]) job(n, () => { const o = buf(.2), v = rr(.96, 1.04); modes(o, .004, [[850 * f * v, .007, .35], [1600 * f, .004, .25]], .35, .4); for (let j = 0; j < 5; j++) crack(o, .012 + j * .009, rr(1400, 2200), .0012, .07 * rnd()); modes(o, .062, [[1350 * f * v, .005, 1], [2800 * f, .0025, .6], [4600 * f, .0014, .25]], .9 * k, .7); modes(o, .074, [[560 * f, .009, .7]], .5 * k, .4); return fade(norm(o, .7), .001, .03) }, 2);
   /* a shell pushed home: it slides in, seats, the spring behind it answers */

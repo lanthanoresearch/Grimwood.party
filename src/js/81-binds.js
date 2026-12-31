@@ -30,8 +30,8 @@ const ACTS = [
   {id: 'ask', g: 'Hands', n: 'Ask a teammate for what they carry', c: 'h', k: []},
   {id: 'light', g: 'Light and gear', n: 'Light', c: 'h', k: ['KeyF'], p: ['b3']},
   {id: 'dropl', g: 'Light and gear', n: 'Drop your light', c: 'h', k: ['KeyX'], p: ['b14']},
-  {id: 'torch', g: 'Light and gear', n: 'Torch higher', c: 'h', k: ['KeyT', 'WU'], p: ['b12'], d: 'From high it goes round to low again.'},
-  {id: 'torchDn', g: 'Light and gear', n: 'Torch lower', c: 'h', k: ['WD']},
+  {id: 'torch', g: 'Light and gear', n: 'Torch or flashlight higher', c: 'h', k: ['KeyT', 'WU'], p: ['b12'], d: 'From high it goes round to low again.'},
+  {id: 'torchDn', g: 'Light and gear', n: 'Torch or flashlight lower', c: 'h', k: ['WD']},
   {id: 'gogg', g: 'Light and gear', n: 'Goggles on or off', c: 'h', k: ['KeyQ'], p: ['b13']},
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
   {id: 'sight', g: 'The monster', n: 'Night sight', c: 'm', k: ['KeyQ'], p: ['b3']},
@@ -44,7 +44,7 @@ const ACTS = [
   {id: 'lookU', g: 'Look', n: 'Look up', c: 'a', k: ['ArrowUp']},
   {id: 'lookD', g: 'Look', n: 'Look down', c: 'a', k: ['ArrowDown']},
   {id: 'phone', g: 'Talk', n: 'Phone (text chat in a night)', c: 'h', k: ['Enter'], p: ['b8']},
-  {id: 'talk', g: 'Talk', n: 'Talk (voice chat)', c: 'h', k: ['KeyB'], d: 'Hold it, or tap it: Settings, Voice and chat. With an open microphone it mutes you.'},
+  {id: 'talk', g: 'Talk', n: 'Talk (voice chat)', c: 'h', k: ['KeyB'], p: ['b8'], d: 'Hold it, or tap it: Settings, Voice and chat. With an open microphone it mutes you. On a controller it works in the lobby and the menus of a game too.'},
   {id: 'specN', g: 'Watching others, after you die', n: 'The next one', c: 's', k: ['M0', 'ArrowRight'], p: ['b5', 'b15']},
   {id: 'specP', g: 'Watching others, after you die', n: 'The one before', c: 's', k: ['M2', 'ArrowLeft'], p: ['b4', 'b14']},
   {id: 'specIn', g: 'Watching others, after you die', n: 'Closer', c: 's', k: ['WU', 'Equal'], p: ['b7']},
@@ -57,12 +57,12 @@ const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
    the monster's grab with the light */
 const ACT_OF = {gogg: 'sight', grab: 'light'};
 /* two actions made to share one input. Cancel only takes it while something is held back (85b), the monster roars with it the rest of the time, and Belt or Back can have it. And {held: tapped}, with how
-   long to hold: goggles switched or taken off, the view or the torch higher, Back or your light put down */
-const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450]};
+   long to hold: goggles switched or taken off, the view or the light in your hand higher, Back or your light put down, the phone or your voice (owner message 358) */
+const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450], talk: ['phone', 240]};
 const holdPair = (a, b) => !!HOLD_OF[a] && HOLD_OF[a][0] == b;
 const bindPair = (a, b) => /^cancel,(roar|flare|sback)$/.test([a, b].sort().join()) || holdPair(a, b) || holdPair(b, a);
 /* is there anything for the held one to do; without it the tapped one happens at once */
-const holdHas = (a, e) => a == 'head' ? !!e.nvg : a == 'torch' ? !!e.lt && e.lt.k == 'torch' : !!e.lt;
+const holdHas = (a, e) => a == 'talk' ? !!vcs('voice') : a == 'head' ? !!e.nvg : a == 'torch' ? !!lvKind(e) : !!e.lt;
 /* is this action held on this input, because the one it is tapped for is on it too */
 const bindHeld = (dev, a, t) => !!t && !!HOLD_OF[a] && bindHas(dev, HOLD_OF[a][0], t);
 
@@ -128,7 +128,7 @@ function tokName(dev, t) {
   return t == 'WU' ? 'Wheel up' : t == 'WD' ? 'Wheel down' : keyName(t);
 }
 /* an action's binding for what you are playing with now, short (prompts and hints) */
-function bindLbl(a) { const d = DEV == 'pad' ? 'pad' : 'kb', t = bindsOf(d, a).find(Boolean); return (bindHeld(d, a, t) ? 'Hold ' : '') + (t == 'M0' ? 'Click' : tokName(d, t)) }
+function bindLbl(a) { const d = devShown() == 'pad' ? 'pad' : 'kb', t = bindsOf(d, a).find(Boolean); return (bindHeld(d, a, t) ? 'Hold ' : '') + (t == 'M0' ? 'Click' : tokName(d, t)) }
 /* is this controller button (or key) one of an action's */
 const bindHas = (dev, a, t) => bindsOf(dev, a).includes(t);
 
@@ -187,7 +187,18 @@ function bindTok(dev, tok, on) {
 }
 /* everything held is let go, and nothing it would have done on letting go happens (the window lost, a menu, the phone, a
    controller unplugged): no shot, no throw, no leap (47b) */
-function bindFree() { beltShut(); letGoAll(); if (BH.has('talk')) vPttUp(); BH.clear() }
+/* a menu of a game is up (the lobby, the results, the pause): the controller talks there with the same button, held or tapped as in
+   a night. In a night bindTok has it */
+const PTK = {on: 0};
+const padTalkOk = () => DEV == 'pad' && navUi() && !!chatGame() && !chatMon() && !chatDead() && !!vcs('voice') && !BCAP;
+function padTalk(B, was) {
+  if (!PTK.on && padTalkOk() && padHit('talk', B, was)) { PTK.on = 1; vPttDown() }
+  else if (PTK.on && !bindsOf('pad', 'talk').some(t => t && t[0] == 'b' && B[+t.slice(1)])) padTalkEnd();
+}
+function padTalkEnd() { if (PTK.on) { PTK.on = 0; vPttUp() } }
+/* the controller is gone, or another way of playing took over: nobody is left talking */
+function padTalkTick() { if (PTK.on && (DEV != 'pad' || !padOf())) padTalkEnd() }
+function bindFree() { padTalkEnd(); beltShut(); letGoAll(); if (BH.has('talk')) vPttUp(); BH.clear() }
 /* what each action does when its input goes down */
 function actOn(a, dev, tok) {
   const me = G.me, j = ACT[a].job; if (j) { jobOn(j); return }
@@ -215,7 +226,7 @@ function actOn(a, dev, tok) {
     case 'grab': if (me.state == 'hold' && !jobHere('finish')) break; IN.e.grab = 1; IN.d.grab = 1; break;
     case 'roar': IN.e.roar = 1; break;
     case 'view': S.fp = !S.fp; saveAll(); break;
-    /* the wheel steps the torch without going round; a key or button goes from high back to low */
+    /* the wheel steps the light without going round; a key or button goes from high back to low */
     case 'torch': if (G.phase == 'play') torchNudge(1, !/^W/.test(tok)); break;
     case 'torchDn': if (G.phase == 'play') torchNudge(-1); break;
     case 'map': MONMAP.off = !MONMAP.off; break;
@@ -249,7 +260,8 @@ function bindTick(dt) {
   aimGuard();   // aiming never outlives what it was started with (47b)
   beltTick();   // the row of things on the belt (86d)
   keyLook(dt);  // turning with keys or buttons (97e)
-  for (const a in IN.hp) { const [h, t, tok] = IN.hp[a]; if (performance.now() - t > HOLD_OF[h][1]) { delete IN.hp[a]; actOn(h, DEV, tok) } }
+  for (const a in IN.hp) { const [h, t, tok] = IN.hp[a]; if (performance.now() - t > HOLD_OF[h][1]) { delete IN.hp[a]; if (h == 'talk') { const k = (/^b\d/.test(tok) ? 'pad:' : 'kb:') + tok; BH.set('talk', new Set([k])) }/* (it lasts until that button is let go) */ actOn(h, DEV, tok) } }
+  padTalkTick();
 }
 
 /* ---------- keys, mouse buttons and the wheel ---------- */
@@ -259,6 +271,7 @@ addEventListener('keydown', e => {
   /* (in a night no key is the browser's: Ctrl with a walking key would close the page) */
   if (night && (/Space|Tab|Arrow|Slash|Quote/.test(e.code) || e.ctrlKey || ACTS.some(A => bindHas('kb', A.id, e.code) && /^(F\d|Alt|Context|Backspace|Enter|Page|Home|End)/.test(e.code)))) e.preventDefault();
   if (e.repeat || !night && (e.ctrlKey || e.metaKey || e.altKey)) return;
+  if (night && !kbPlays()) return;   // (another way of playing is chosen: 80d)
   if (night && beltDigit(e.code)) return;
   if (night) audioInit(); bindTok('kb', e.code, 1);
 });
@@ -269,7 +282,7 @@ addEventListener('mousedown', e => { if (e.button && !capt && DEV == 'kb' && (!p
 addEventListener('mouseup', e => { if (e.button > 2 && playing()) e.preventDefault()/* back and forward are the game's here */; bindTok('kb', 'M' + e.button, 0) });
 let wheelT = 0;
 addEventListener('wheel', e => {
-  if (!playing() || navUi() || abs(e.deltaY) < 1 || capt) return;
+  if (!playing() || navUi() || abs(e.deltaY) < 1 || capt || !kbPlays()) return;
   const t = e.deltaY < 0 ? 'WU' : 'WD';
   if (BLT.open) { const now = performance.now(); if (now - wheelT > 90) { wheelT = now; beltStep(t == 'WU' ? -1 : 1) } return }
   /* watching others: as far as you turn it */

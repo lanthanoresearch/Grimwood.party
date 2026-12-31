@@ -29,4 +29,4 @@
  .job{grid-template-columns:minmax(0,1fr)}.jb{justify-content:flex-start;max-width:none}
 }
 .stabs .kbm{white-space:pre}
-@media (max-width:480px){.stabs .kbm{display:none}}
+@media (max-width:359px){.stabs .kbm{display:none}}

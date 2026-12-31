@@ -130,7 +130,7 @@ function portLight(cam, VP, up, mon = 0, turn = v => v) {
   const ls = mon || 1;
   L.forEach(([p, r, c], i) => { LP.set([...turn([p[0] * ls, i ? p[1] * ls : p[1], p[2] * ls]), r * ls], i * 4); LC.set(c.map(v => v * (mon ? ls * ls * .8 : 1)), i * 3); LD.set([0, 0, 0, -2], i * 4) });
   return {uNR: 0, uCam: cam, uSunD: [0, 1, 0], uSunC: [0, 0, 0], uAmU: [.15, .16, .185], uAmD: [.085, .085, .09], uNL: L.length, uLP: LP, uLC: LC, uLD: LD, uTL: -1, uTS: 0,
-    uSM: VP, uTM: VP, uShT: T(SH.sun, 3), uToT: T(SH.tor, 4), uTime: 0, uSunS: 0, ...sbUniforms(false), uMk: T(MASKTEX, 8), uPap: T(mapTex(), 14), uMW: MASK_W, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY), uN: T(TN, 1, gl.TEXTURE_2D_ARRAY), uNo: T(TNoise, 2), uVP: VP, uFl: 1};
+    uSM: VP, uTM: VP, uShT: T(SH.sun, 3), uToT: T(SH.tor, 4), uTime: 0, uSunS: 0, ...sbUniforms(false), uMk: T(MASKTEX, 8), uPap: T(mapTex(), 14), uWsp: T(mapSpotTex(), 13), uMW: MASK_W, uA: T(TA, 0, gl.TEXTURE_2D_ARRAY), uN: T(TN, 1, gl.TEXTURE_2D_ARRAY), uNo: T(TNoise, 2), uVP: VP, uFl: 1};
 }
 /* the picture drawn in F, as a 2D canvas (o.into: that one) */
 function portOut(F, W, Hh, o = {}) {

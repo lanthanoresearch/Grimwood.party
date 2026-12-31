@@ -54,7 +54,8 @@ const CARRY={
  med:{name:'First-aid kit',mass:.5,spd:1,sta:1,noise:0},
  fkit:{name:'Fire kit',mass:.2,spd:1,sta:1,noise:0},
  decoy:{name:'Heat decoy',mass:.7,spd:1,sta:1,noise:0},
- map:{name:'Map of the area',mass:.1,spd:1.12,sta:1,noise:0},
+ map:{name:'Map of the area',mass:.1,spd:1.12,sta:1,noise:0},/* (as light as empty hands, and only when it is all there is in them) */
+ mapb:{name:'Map of the area',mass:.1,spd:1,sta:1,noise:0},/* on the belt, or with something in the other hand: what is in the hands decides */
  nvg:{name:'Night vision goggles',mass:.6,spd:1,sta:1,noise:0},
  thg:{name:'Heat vision goggles',mass:.8,spd:1,sta:1,noise:0},
  helm:{name:'Helmet',mass:1.1,spd:.995,sta:.99,noise:0},
@@ -152,7 +153,7 @@ function heroStats(ap,kit=[]){
  return{list:STAT_DEF.map(d=>out[d.k]),by:out};
 }
 /* what a person in the woods is carrying, as CARRY keys */
-const kitOfEnt=e=>{const k=e.tool||e.lt?[]:['none'];for(const s of['tool','lt','nvg','helm','back','wt'])if(e[s]&&e[s].k)k.push(CARRY_OF[e[s].k]||e[s].k);for(const t of e.hip||[])k.push(CARRY_OF[t.k]||t.k);return k};
+const kitOfEnt=e=>{const k=e.tool||e.lt?[]:['none'];for(const s of['tool','lt','nvg','helm','back','wt'])if(e[s]&&e[s].k)k.push(e[s].k=='map'?s=='tool'&&!e.lt?'map':'mapb':CARRY_OF[e[s].k]||e[s].k);for(const t of e.hip||[])k.push(t.k=='map'?'mapb':CARRY_OF[t.k]||t.k);return k};
 /* the stats of a person as they are right now (cached until their feats or kit change) */
 function heroStatsOf(e){const kit=kitOfEnt(e),key=kit.join()+'|'+(e.ap?FEAT.map(f=>e.ap[f[0]]).join()+'|'+e.ap.h+'|'+e.ap.b+'|'+e.ap.wi+'|'+e.ap.sx+'|'+wearKey(apOn(e)):'');if(e._hsk!==key){e._hsk=key;e._hs=heroStats(apOn(e),kit).by}return e._hs}
 /* the monster has every stat at the top, without limits: endless stamina and night sight, the fastest and the strongest */

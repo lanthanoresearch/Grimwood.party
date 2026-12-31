@@ -194,6 +194,7 @@ function profOpen(who, tab) {
   PROF.p = ai ? aiProf(who.ai, PROF.want.g) : mine ? profMine() : {stub: 1, id: who.id, fc: who.fc, name: who.name || '', ap: who.ap, pr: who.pr};
   PROF.err = ''; PROF.edit = false; PROF.achAll = false;
   if (!inside) frOpen('prof'); else frView('prof');
+  for (const e of [$('frV3'), ...$('frV3').querySelectorAll('.pf,.pfi')]) e.scrollTop = 0;   // from its top, not where the last one was left
   profAsk();
   /* (looked for when it is time: the server's answer may have drawn the page anew by then) */
   if (DEV != 'touch') setTimeout(() => { const V = $('frV3'), a = document.activeElement; if (PROF.view != 'prof' || $('fr').hidden || DLG.on || V.querySelector('.pfa')?.contains(a)) return; const f = V.querySelector('.pfa button:not(:disabled)') || V.querySelector('.pfi button:not(:disabled)'); f && f.focus({preventScroll: true}) }, 40);
