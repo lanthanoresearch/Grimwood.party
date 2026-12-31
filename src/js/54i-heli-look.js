@@ -131,12 +131,12 @@ function heliBlur(S, R, VP) {
 /* ---------- its lights, and what its wind does ---------- */
 /* where the searchlight looks, from the clock: over the ground round the place, at whoever waits there, ahead of it on the way */
 function heliAim(H, h, t) {
-  const s = heliPlace(h.i), g = (x, z) => [x, terrainH(x, z) + .3, z];
+  const s = heliPlace(h.i, h), g = (x, z) => [x, terrainH(x, z) + .3, z];
   if (s && (h.k != 'fly' || H.hov > .5 || hypot(H.p[0] - s.f[0], H.p[2] - s.f[2]) < 55)) {
-    const W = h.q.some(q => q[0] == h.i) || h.k == 'hover' ? hunters().filter(e => alive(e) && !e.out && dist2(e.pos, s.f) < HC.near + 5 && !(e.hng > 0)) : [];
+    const W = h.rs || h.sn ? hunters().filter(e => alive(e) && !e.out && dist2(e.pos, s.f) < HC.near + 5 && !(e.hng > 0)) : [];
     if (h.k == 'hover' && h.up.length) { const e = G.ents.find(e => e.id === h.up[0][0]); if (e && e.hng > 0 && e.pos[1] - s.f[1] < 9) return g(s.f[0], s.f[2]) }
     if (W.length) return W.reduce((a, e) => add(a, mul(e.pos, 1 / W.length)), [0, .4, 0]);
-    const r = h.k == 'hover' ? 2 : 13; return g(s.f[0] + sin(t * .53) * r * (.6 + .4 * sin(t * .19)), s.f[2] + cos(t * .41 + 1) * r);
+    const r = h.k == 'hover' ? h.rs ? 2 : 17 : 24; return g(s.f[0] + sin(t * .53) * r * (.6 + .4 * sin(t * .19)), s.f[2] + cos(t * .41 + 1) * r);
   }
   const d = H.p[1] - terrainH(H.p[0], H.p[2]), f = [sin(H.yaw), cos(H.yaw)], q = sin(t * .6) * 16, k = d * .8 + 8 * sin(t * .37); return g(H.p[0] + f[0] * k + f[1] * q, H.p[2] + f[1] * k - f[0] * q);
 }
@@ -152,7 +152,7 @@ const heliBeam = (H, to) => { const p = heliW(H, [0, -1.17, 1.8]), d = norm(sub(
 /* called with the other lights of the frame (55 modeLights; the films at the end: 92a) */
 function heliLights(cam, LC, parts, dt) {
   const V = heliShow(dt); HV.spin += dt; if (!V) return; const H = V.H, d = dist(H.p, cam), t = T0; if (d > 1600) return;
-  const day = V.day ?? 1; if (S.hear && !(HV.cue > T0 && HV.cue < T0 + 9)) { HV.cue = T0 + 1.3; hearNote({type: 'snd', n: 'heli', p: H.p}) }   // (for those who cannot hear it: 88)
+  const day = (V.day ?? 1) * smooth(1450, 620, d)/* (far out it is lost in the dark) */; if (S.hear && !(HV.cue > T0 && HV.cue < T0 + 9)) { HV.cue = T0 + 1.3; hearNote({type: 'snd', n: 'heli', p: H.p}) }   // (for those who cannot hear it: 88)
   if (V.beam) {
     const B = V.beam, l = dist(B.p, B.to), k = day * clamp(l * l / 900, .35, 3.2);
     if (d < 160 || dist(B.to, cam) < 110) LC.push({p: B.p, c: [430 * k, 415 * k, 370 * k], r: max(60, l * 1.9), d: B.d, cw: .966, keep: 1, i: 9});

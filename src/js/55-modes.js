@@ -110,13 +110,13 @@ function modePlan(s) {
   const id = modeId(s), rnd = rng(codeSeed(String(s.seed) + 'plan')), P = modePlaces(s.seed), S = [];
   const take = n => P.splice(0, n);
   const flares = (minR, say, esc, from, maxR) => ({k: 'reach', T: [tk('reach', openFar(rnd, minR, from, maxR), 'the flares')], need: esc ? 1e9 : 1, esc, say});
-  if (id == 'reach') { const [, r0, r1, w] = FLARES[setFlares(s)]; S.push(flares(r0, 'Red flares are burning in a few places ' + w + '. A helicopter picks up whoever waits at one.', 1, null, r1)); /* more places, one helicopter for all of them (54h) */S[0].T.push(...heliSpots(s.seed, S[0].T[0].p, r0, r1, 2).map(p => tk('reach', p, 'the flares'))) }
+  if (id == 'reach') { const [, r0, r1, w] = FLARES[setFlares(s)]; S.push(flares(r0, 'Red flares are burning in a few places ' + w + '. A helicopter is searching for you: wait at the flares until it sees you.', 1, null, r1)); /* more places, one helicopter for all of them (54h) */S[0].T.push(...heliSpots(s.seed, S[0].T[0].p, r0, r1, 2).map(p => tk('reach', p, 'the flares'))) }
   if (id == 'obj') {
     /* as many objectives as were chosen: single jobs first, then the longer one that ends with the way out */
     let end = null;
     if (s.goals) { const n = setGoals(s); end = goalEnd(n, rnd(), P.length, P.filter(r => r.t == 'camp').length); const keep = P.splice(0, end[0] == 'fires' ? 0 : end[1] == 4 ? 6 : 0), keepC = end[0] == 'fires' ? P.filter(r => r.t == 'camp').slice(0, 2) : []; for (const r of keepC) P.splice(P.indexOf(r), 1); goalJobs(n - end[1], rnd, P, S); P.unshift(...keep, ...keepC) }
     const camps = P.filter(r => r.t == 'camp' && !r.cold), sc = end ? end[0] : camps.length >= 2 && rnd() < .34 ? 'fires' : P.length < 3 ? 'flares' : rnd() < .5 || P.length < 5 ? 'truck' : 'radio';
-    if (sc == 'flares') S.push(flares(400, 'Red flares are burning far out in the woods. A helicopter picks up whoever waits there.', 1));
+    if (sc == 'flares') S.push(flares(400, 'Red flares are burning far out in the woods. Wait there until the helicopter sees you.', 1));
     else if (sc == 'radio') {
       const L = take(5), has = L.map((_, i) => i < 3).sort(() => rnd() - .5);
       S.push({k: 'search', T: L.map((r, i) => placeTk('search', r, {t: 3.2, has: has[i] ? 1 : 0})), need: min(3, L.length), say: 'The radio needs three fuses. Search the places with a lantern burning: some are empty.', what: 'fuse'});
@@ -124,7 +124,7 @@ function modePlan(s) {
       S.push({k: 'fix', T: [placeTk('fix', R, {t: 7, w: 'fit the fuses into the radio'})], need: 1, say: 'You have the fuses. Fit them into the radio at ' + PLACE_NM[R.t] + '.'});
       S.push({k: 'call', T: [placeTk('call', R, {t: 5, w: 'call for help', loud: 1})], need: 1, say: 'The radio works. Call for help. It will hear you.'});
       S.push({k: 'wait', w: 75, say: 'Someone answered. They are coming. Hold out.'});
-      S.push(flares(200, 'They are coming. Get to the flares: the helicopter takes whoever waits there.', 1, [R.x, R.z]));
+      S.push(flares(200, 'They are coming. Get to the flares and wait until the helicopter sees you.', 1, [R.x, R.z]));
     } else if (sc == 'truck') {
       const R = P.find(r => r.t == 'wreck') || take(1)[0]; if (R && P.includes(R)) P.splice(P.indexOf(R), 1);
       const L = take(4), has = L.map((_, i) => i < 2).sort(() => rnd() - .5);
@@ -140,7 +140,7 @@ function modePlan(s) {
       const C = camps.slice(0, 3); for (const r of C) { r.cold = 1; P.splice(P.indexOf(r), 1) }
       S.push({k: 'fire', T: C.map(r => tk('fire', fireP(r), PLACE_NM.camp, {ri: [r.i, r.j]})), need: C.length, say: 'Light the signal fires at the dark campsites. You need a burning torch: torches catch at any fire or lamp.'});
       S.push({k: 'wait', w: 90, say: 'The fires are burning. Someone will see them. Hold out.'});
-      S.push(flares(220, 'They are here. Get to the flares: the helicopter takes whoever waits there.', 1));
+      S.push(flares(220, 'They are here. Get to the flares and wait until the helicopter sees you.', 1));
     }
     s.sc = sc;
   }
@@ -187,7 +187,7 @@ function goalOf(me) {
   const id = modeId();
   if (me.mon) return id == 'hunt' ? 'Survive' + (G.inf ? '' : ' until dawn') + '. The hunters are after you, and every so often you howl: they hear where you are. Keep moving.' : id == 'reach' || id == 'obj' ? 'They are trying to get out. Stop them.' : id == 'roam' ? 'Hunt them. They keep coming.' : 'Kill them all before ' + (id == 'night' ? 'morning' : G.inf ? 'they kill you' : 'dawn') + '.';
   if (id == 'classic' && pubEndT()) return noMon() ? 'Stay alive until the time is up.' : 'Stay alive until the time is up, or kill it together. Die and you come back.';
-  return ((noMon() && introAlone(id)) || {classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning.' + (coldOn() ? ' Stay near fire.' : ''), hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Get to a place with red flares and wait there: a helicopter picks you up.', obj: !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.');
+  return ((noMon() && introAlone(id)) || {classic: G.inf ? !lastN() ? 'Kill it before it kills you.' : lastN() == 1 ? 'Stay alive. The last one standing wins.' : 'Stay alive. The last ' + lastN() + ' standing win.' : 'Stay alive until dawn.', night: 'Stay alive until morning.' + (coldOn() ? ' Stay near fire.' : ''), hunt: 'Find it and kill it before the night is over. Listen for its howl.', reach: 'Find red flares and wait there until the helicopter sees you.', obj: !G.setup.goals ? 'Find out what needs doing.' : goalsOf() == 1 ? 'Do what it takes to get out.' : 'Do all ' + goalsOf() + ' objectives to get out.', roam: 'The open woods. Tasks keep coming.'}[id] || 'Stay alive until dawn.');
 }
 /* the same in a night without a monster: only where the words speak of it ('' for the rest) */
 const introAlone = id => id == 'classic' && G.inf ? !lastN() ? 'Nothing is out there tonight. The woods are yours.' : (lastN() == 1 ? 'The last one standing wins.' : 'The last ' + lastN() + ' standing win.') + (coldOn() ? ' It only gets colder, so stay near fire.' : ' Nothing is out there tonight.') : '';

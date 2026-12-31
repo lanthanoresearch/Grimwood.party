@@ -24,7 +24,7 @@ await A.E(`SET.mode='reach';SET.flares=1;SET.max=3;SET.mon=1;SET.fill=false;SET.
 await B.E(`joinCode('${code}');0`).catch(() => {}); ok(await A.until(`LB.players.length==2`), 'the guest is in the lobby');
 await A.E(`if(LB.stage)$('bStage').click();0`); await wait(300); await A.E(`startNight();0`);
 ok(await A.until(`G.phase=='play'`) && await B.until(`G.phase=='play'&&!!G.me`), 'the night is on, on both pages');
-await A.E(`window.__f=heliSite(curStage().T[0]).f;for(const m of monsters()){m.ai=null;m.pos=[-m.pos[0],m.pos[1],-m.pos[2]]}hunters().forEach((h,j)=>{h.ai=null;h.pos=[__f[0]+2+j,__f[1],__f[2]];h.vel=[0,0,0]});heliStep(.01);Object.assign(G.md.hl,{k:'hover',i:0,t:G.t,T:0,r:0,yb:.4});modeSend({e:'heli'});0`);
+await A.E(`window.__f=heliSite(curStage().T[0]).f;for(const m of monsters()){m.ai=null;m.pos=[-m.pos[0],m.pos[1],-m.pos[2]]}hunters().forEach((h,j)=>{h.ai=null;h.pos=[__f[0]+2+j,__f[1],__f[2]];h.vel=[0,0,0]});heliStep(.01);Object.assign(G.md.hl,{k:'hover',i:0,t:G.t,T:0,rs:G.t+1,r:0,go:0,yb:.4});modeSend({e:'heli'});0`);
 /* the guest is drawn up first */
 await A.E(`G.me.pos[0]+=30;G.me.pos[1]=terrainH(G.me.pos[0],G.me.pos[2]);0`);
 ok(await B.until(`!!heliUp(G.me)`, 150), 'the guest takes the rope');
