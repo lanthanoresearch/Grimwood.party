@@ -87,3 +87,4 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
 #ppcs li{display:grid;grid-template-columns:minmax(0,1fr);border-left:2px solid rgba(236,229,214,.2);padding-left:9px;min-width:0}
 #ppcs b{font-weight:600}#ppcs small{color:var(--dim);font-size:.9em;overflow-wrap:anywhere}
 #ppcs .dn{border-color:var(--em)}#ppcs .dn small{color:var(--ink)}
+@media (max-height:440px){#ppcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;margin-top:0;font-size:13px;line-height:1.2}}

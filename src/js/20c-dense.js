@@ -115,16 +115,19 @@ function densePlaces(map, lv, v = 1) {
   for (const r of S.slice()) if (HOUSE[r.t] && !r.verge && hypot(r.x, r.z) > 90 && lv > 1) village(r);
   const W_ = DENS_K[map] || DENS_K[1];
   /* one that is found from the start without looking for long (none closer than 60 m: the first steps are woods) */
-  if (lv) for (let k = 0; k < (v > 1 ? 480 : 160) && !S.some(r => HOUSE[r.t] && hypot(r.x, r.z) < DENS.first[lv]); k++) { const t = k < 90 ? pickK(W_) : 'cabin', q = R() * TAU, d = lerp(60 + T[t].R, DENS.first[lv], R()), x = sin(q) * d, z = cos(q) * d, h = fits(t, x, z, null, null, k < 60 ? 1 : 1.55); if (h != null) { const r = add_(t, x, z, atan2(-x, -z) + (R() - .5), h); near(r, 2); near(r, 3); if (lv > 1) village(r) } }
+  if (lv) for (let k = 0; k < (v > 1 ? 1200 : 160) && !S.some(r => HOUSE[r.t] && hypot(r.x, r.z) < DENS.first[lv]); k++) { const t = k < 90 ? pickK(W_) : 'cabin', q = R() * TAU, d = lerp(60 + T[t].R, DENS.first[lv] * (k < 160 ? 1 : 1.09), R()), x = sin(q) * d, z = cos(q) * d, h = fits(t, x, z, null, null, k < 60 ? 1 : k < 400 ? 1.55 : 2.2); if (h != null) { const r = add_(t, x, z, atan2(-x, -z) + (R() - .5), h); near(r, 2); near(r, 3); if (lv > 1) village(r) } }
   if (lv) fill(2, DENS.b[lv], W_, village);
   if (lv) fill(3, DENS.p[lv], {camp: .42, wreck: .32, lamp: .26}, r => { if (r.t == 'camp' && R() < DENS.camps[lv]) yard(r, R() < .5 ? ['camp', 'camp'] : ['camp'], rad) });
   /* ---- a trail from every new door to the nearest path (or to the next door): dry, not over a ditch or a drop, not through a wall ---- */
   const open_ = (x, z) => !waterSample(x, z, o, 0) && !S.some(s => abs(s.x - x) < 12 && abs(s.z - z) < 12 && hypot(s.x - x, s.z - z) < T[s.t].f - 1.6) && !((FGRID.get(fgk(x, z)) || XS.NONE).gu || XS.NONE).some(s => segD(s, x, z) < 5);
   const way = (a, b, amp) => { const l = hypot(b[0] - a[0], b[1] - a[1]), n = max(2, ceil(l / 6)), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, ph = R() * 50, P = []; let y = null; for (let i = 0; i <= n; i++) { const t = i / n, w = sin(t * PI) * amp * l * n2(t * l / 45 + ph, 7), x = lerp(a[0], b[0], t) + nx * w, z = lerp(a[1], b[1], t) + nz * w, h = siteH(x, z, hFeat(x, z)); if (i && !open_(x, z) || y != null && abs(h - y) > l / n * .62) return null; y = h; P.push([x, z]) } return P };
-  for (const r of S) {
-    if (!r.xs || r.t == 'wreck' && R() < .5) continue; const D = T[r.t].door, a = toW(r, ...D), L = pNear(a[0], a[1], DENS.way[lv]), seen = []; let P = null;
-    for (const [, p] of L) { if (seen.some(s => hypot(s[0] - p[0], s[1] - p[1]) < 14)) continue; seen.push(p); if (seen.length > (v > 1 ? 18 : 9)) break; if (hypot(p[0] - a[0], p[1] - a[1]) < 3) { P = []; break } P = way(a, p, .28) || way(a, p, 0); if (P) break }
-    if (P && P.length) { TRAILS.push({pts: P, w: .62 + R() * .25, xs: 1}); pAdd(P, 0); for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 8; k++) XS.path.add(xsPk(lerp(P[i][0], P[i + 1][0], k / 8), lerp(P[i][1], P[i + 1][1], k / 8))) } else if (!P) pAdd([a, [a[0] + .1, a[1]]], 0);
+  /* (a second round for those with no way yet: by then the others' ways are nearer) */
+  const led = new Set(), last = v > 1 ? S.length : 0, all = v > 1 ? [...S, ...S] : S;
+  for (let n = 0; n < all.length; n++) {
+    const r = all[n]; if (!r.xs || led.has(r) || r.t == 'wreck' && R() < .5 && led.add(r)) continue; const D = T[r.t].door, a = toW(r, ...D), L = pNear(a[0], a[1], DENS.way[lv]), seen = []; let P = null;
+    for (const [, p] of L) { if (seen.some(s => hypot(s[0] - p[0], s[1] - p[1]) < 14)) continue; seen.push(p); if (seen.length > (v > 1 ? 18 : 9)) break; if (hypot(p[0] - a[0], p[1] - a[1]) < 3) { P = []; break } P = way(a, p, .28) || way(a, p, 0) || v > 1 && (way(a, p, -.45) || way(a, p, .7)) || null; if (P) break }
+    if (P) led.add(r);
+    if (P && P.length) { TRAILS.push({pts: P, w: .62 + R() * .25, xs: 1}); pAdd(P, 0); for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 8; k++) XS.path.add(xsPk(lerp(P[i][0], P[i + 1][0], k / 8), lerp(P[i][1], P[i + 1][1], k / 8))) } else if (!P && n >= last) pAdd([a, [a[0] + .1, a[1]]], 0);
   }
   /* ---- somebody lives there, or did until tonight: a lamp at the door, a fire in the stove ---- */
   for (const r of S) if (HOUSE[r.t]) { if (R() < DENS.lit[lv]) r.lamp = 1 + floor(R() * 3); if (r.t != 'barn' && R() < DENS.smoke[lv]) r.smk = 1 }

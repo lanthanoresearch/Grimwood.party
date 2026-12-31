@@ -153,7 +153,8 @@
     <div class="f" id="wxRow"><span>Weather</span><div class="seg" id="sWx"><button data-v="0">Changing</button><button data-v="1">Clear</button><button data-v="2">Rain</button><button data-v="3">Storm</button><button data-v="4">Fog</button><button data-v="5">Snow</button><button data-v="6">Blizzard</button></div></div>
     <p class="fhint" id="wxD"></p>
     <!-- one amount for everything, or Custom: each its own, in a pop-up (94i-own-amounts), remembered while another one is chosen -->
-    <div class="f" id="amtRow"><span>Buildings and gear<small>What people built or left. The woods stay the same</small></span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x">Custom</button></div><div class="mixr" id="mixRow" hidden><span id="mixS"></span><button class="sm" id="bMix" aria-haspopup="dialog" aria-label="Edit your own amounts">Edit</button></div></div>
+    <div class="f" id="amtRow"><span>Buildings and gear</span><div class="seg own" id="sAll" role="group" aria-label="How much of everything"><button data-v="1">Few</button><button data-v="2">Normal</button><button data-v="3">Many</button><button data-v="4">A lot</button><button data-v="x">Custom</button></div><div class="mixr" id="mixRow" hidden><span id="mixS"></span><button class="sm" id="bMix" aria-haspopup="dialog" aria-label="Edit your own amounts">Edit</button></div></div>
+    <p class="fhint" id="amtD">What people built, left or lost. The woods stay the same.</p>
    </section>
    <section class="osec" id="psec"><h3>People</h3>
     <div class="f" id="maxRow"><span>Players in the game</span><div class="seg num" id="sMax" role="group" aria-label="Players"></div></div>
@@ -241,7 +242,7 @@
    </section>
    <!-- how much of everything: a row for each amount (94-play-flow, 39c-amounts) -->
    <section class="osec" id="amtsec"><h3>How much of everything</h3>
-    <p class="fhint">What people built or left behind. The woods and the land are the same at every amount.</p>
+    <p class="fhint">What people built, left or lost. The woods stay the same at every amount.</p>
     <div id="amts"></div>
     <!-- its steps are in 40b-belt-gun MG_ODDS -->
     <div class="f" id="legRow"><span>Gatling gun</span><div class="seg" id="sLeg" role="group" aria-label="Gatling gun"><button data-v="0">Off</button><button data-v="3">Very rare</button><button data-v="1">Rare</button><button data-v="4">Often</button><button data-v="2">Always</button></div></div>

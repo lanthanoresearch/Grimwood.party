@@ -84,7 +84,7 @@ function pcPlan(s, rnd, P) {
     J.push({j: k, pc: PC_KIND[k0].pc, r, p, sg: pcCan(p, r)});
   }
   const T = J.map(j => { const {at, pc, ...o} = PC_KIND[j.j]; return {...o, j: j.j, pc: j.pc, w: j.j == 'take' ? 'take ' + PC_NM[j.pc] : o.w, p: j.p, sg: j.sg, ri: j.r ? [j.r.i, j.r.j] : null, nm: j.r ? PLACE_NM[j.r.t] || 'there' : 'the crate', jb: 1} });
-  return {k: 'jobs', n, T: T.concat(T.map((x, i) => ({k: 'piece', i, pc: x.pc, p: [...x.p], sg: [...x.p], nm: PC_NM[x.pc]}))), need: 1e9, say: 'Do the work at a blue smoke and the piece is yours. Then put the smoke out by hand, so nobody goes there again.'};
+  return {k: 'jobs', n, T: T.concat(T.map((x, i) => ({k: 'piece', i, pc: x.pc, p: [...x.p], sg: [...x.p], nm: PC_NM[x.pc]}))), need: 1e9, say: 'Do the work there and its piece is yours. Then put the smoke out by hand, or leave it.'};
 }
 /* where the fallen ones lie, into S.T (after every change, on every page) */
 function pcSync() {
@@ -94,14 +94,14 @@ function pcSync() {
 
 /* ---------- doing them (host; the prompts on every page) ---------- */
 function pcAct(e, S) {
-  const D = G.md, near = (p, R) => { const d = dist2(p, e.pos); return d < R && abs(p[1] - e.pos[1]) < 2.2 ? d : 0 }; let b = null, bd = 9;
+  const D = G.md, near = (p, R) => { const d = dist2(p, e.pos); return d < R && abs(p[1] - e.pos[1]) < 2.2 ? d : 99 }; let b = null, bd = 9;
   for (let i = 0; i < S.T.length; i++) {
-    if (D.d[i]) continue; const x = S.T[i], d = near(x.p, x.k == 'piece' ? 1.9 : 2.3); if (!d || d > bd) continue; bd = d;
+    if (D.d[i]) continue; const x = S.T[i], d = near(x.p, x.k == 'piece' ? 1.9 : 2.3); if (d > bd) continue; bd = d;
     b = {a: 'mode', i, st: D.st, p: x.p, t: x.k == 'piece' ? PC_TAKE : x.k == 'fire' && e.lt && e.lt.k == 'torch' && e.lt.lit ? 2.4 : x.t, s: x.k == 'piece' ? 'Hold to pick up ' + PC_NM[x.pc] : 'Hold to ' + (x.w || 'search ' + x.nm)};
   }
   if (b) return b;
   for (let i = 0; i < S.n; i++) {
-    if (!D.d[i] || D.sm[i]) continue; const p = S.T[i].sg, d = near(p, 1.9); if (!d) continue;
+    if (!D.d[i] || D.sm[i]) continue; const p = S.T[i].sg, d = near(p, 1.9); if (d > 9) continue;
     const f = dirOf(e.look); if (d > .7 && ((p[0] - e.pos[0]) * f[0] + (p[2] - e.pos[2]) * f[2]) / d < .3) continue;
     const t = [p[0], p[1] + .2, p[2]];
     /* (never in the way of something on the ground that you look at more) */
@@ -172,7 +172,7 @@ function pcFx(ev) {
 /* the pause screen: every piece and how it stands; never where */
 function pcRows() {
   const S = pcS(), D = G.md, cap_ = t => t[0].toUpperCase() + t.slice(1);
-  return S.T.slice(0, S.n).map((x, i) => { const h = pcHeld(i); return {n: cap_(PC_NM[x.pc].replace(/^the /, '')), d: h ? 1 : 0, t: h ? h === G.me ? 'you have it' : (cleanName(h.name) || 'somebody') + ' has it' : D.d[i] ? 'fell to the ground' : cap_(x.k == 'search' && x.j == 'find' ? 'search a place' : x.w)} });
+  return S.T.slice(0, S.n).map((x, i) => { const h = pcHeld(i); return {n: cap_(PC_NM[x.pc].replace(/^the /, '')), d: h ? 1 : 0, t: h ? h === G.me ? 'You have it' : (cleanName(h.name) || 'Somebody') + ' has it' : D.d[i] ? 'Fell to the ground' : cap_(x.k == 'search' && x.j == 'find' ? 'search a place' : x.w)} });
 }
 function pcList() {
   const at = $('pinfo'), S = pcS(); let L = $('ppcs'); if (!at) return;
