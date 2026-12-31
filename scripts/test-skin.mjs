@@ -102,7 +102,7 @@ if (P('ai')) {
 }
 if (P('voice')) {
   const V = J(`(()=>{const L=labAll(labParts()),n={};for(const j of L.J)if(/^sk/.test(j[0]))n[j[0]]=(n[j[0]]||0)+1;const miss=['skroar','skgrowl','skrattle','skhurt','skturn','skpain','skhum','skstep','skdrag'].filter(k=>!SND[k]||!n[SND[k][0]]);return {n,miss}})()`); ok(!V.miss.length, 'every sound of it is made', V);
-  const h = J(`(()=>{const L=[],f0=fxHook;fxHook=e=>{if(e.type=='snd')L.push(e.n);return f0(e)};const run=(f,s)=>{L.length=0;const m=__home(__s,f);m.humT=f?2:null;__drive(m,s*30,()=>({mz:1}));return [...new Set(L)]};const a=run(1,5),b=run(0,5);L.length=0;const m=__home(__s,0);__drive(m,2,i=>({q:i==0}));const c=[...L];fxHook=f0;__away(m);return {a,b,c}})()`);
+  const h = J(`(()=>{const L=[],f0=fxHook;let W=null;/* (its own sounds: the other monsters of the night walk too) */fxHook=e=>{if(e.type=='snd'&&(W==null||e.id==null||e.id==W))L.push(e.n);return f0(e)};const run=(f,s)=>{L.length=0;const m=__home(__s,f);W=m.id;m.humT=f?2:null;__drive(m,s*30,()=>({mz:1}));return [...new Set(L)]};const a=run(1,5),b=run(0,5);L.length=0;const m=__home(__s,0);__drive(m,2,i=>({q:i==0}));const c=[...L];fxHook=f0;__away(m);return {a,b,c}})()`);
   ok(h.a.includes('step') && !h.a.some(n => /mstep|growl|roar|mbreath/.test(n)), 'as a person: a person\'s footsteps and nothing of the creature', h.a); ok(h.a.includes('skhum'), 'and now and then a hum'); ok(h.b.includes('mstep') && !h.b.includes('skhum'), 'as itself: its own heavy steps', h.b); ok(h.c.includes('skturn'), 'the change is heard', h.c);
   ok(E(`HEAR_R.skturn`) == 25 && E(`SKW.hear`) == 25, 'as far as 25 m');
 }

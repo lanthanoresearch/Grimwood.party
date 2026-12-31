@@ -513,7 +513,7 @@ def skin():
         if dip: x = shape(x, (0, .75), (dip - .25, .8), (dip, .22), (dip + .35, 1))
         x = body(flt(x, 40, 4200), f, .55); x = mix((np.tanh(x / np.abs(x).max() * 1.8), 0, 1), (bones(x, 1.9, 24, lambda q: q ** .8, 1, 3800), 2.25, .16)); out.append(P(near(cut(x, 0, 4.3), 420, 1.1), .6))
     put('skin', 'skroar', out)
-    put('skin', 'skgrowl', [P(near(cut(mix((body(np.tanh(shape(A(x, d), (0, 0), (d * .35, 1), (d, 0)) / np.abs(x).max() * 1.4), f, .5), 0, 1), (shape(A(rate(gm[g], .8), d), (0, 0), (d * .5, 1), (d, 0)), 0, .45), (bones(x, d * .75, 9, lambda q: q, 1, 3600), .15, .10)), 0, d), 350, 1.0), .3) for x, f, g, d in ((rate(wo, .62), 96, 0, 1.95), (rate(gs[1], .55), 88, 3, 2.1), (rate(be[0], .46), 104, 1, 2.25))])
+    put('skin', 'skgrowl', [P(near(cut(mix((body(np.tanh(shape(A(x, d), (0, 0), (d * .35, 1), (d, 0)) / np.abs(x).max() * w), f, .5), 0, 1), (shape(A(rate(gm[g], .8), d), (0, 0), (d * .5, 1), (d, 0)), 0, .45), (bones(x, d * .75, 9, lambda q: q, 1, 3600), .15, .10)), 0, d), 350, n), .3) for x, f, g, d, w, n in ((rate(wo, .62), 96, 0, 1.95, 2.4, 4), (rate(gs[1], .55), 88, 3, 2.1, 1.4, 1), (rate(be[0], .46), 104, 1, 2.25, 3, 8))])   # (w, n: the two deep ones would be gone on a phone)
     # its breath: drawn in through an empty trunk, a stop, and out over something loose
     put('skin', 'skrattle', [P(near(cut(mix((body(shape(rate(cut(gb, a, a + 1.1), .74), (0, 0), (1.05, 1), (1.45, 0)), f, 1.6, 7), 0, .42), (body(shape(A(rate(y, r), 1.95), (0, 0), (.22, 1), (1.1, .6), (1.9, 0)), f * .9, .5), 1.62, 1), (bones(gb, 1.6, 15, lambda q: q, 1, 3200), 1.75, .13)), 0, 3.65), 300, 1.3), .5, 60, 3400) for a, y, r, f in ((.4, cut(gh, .1, 2.1), .56, 150), (1.0, cut(zo, 3.7, 6.2), .82, 128), (1.7, cut(gh, 5.3, 7.4), .5, 168))])
     put('skin', 'skhurt', [P(near(cut(mix((flt(q, 60, 5000), 0, .55), (body(np.tanh(A(x, 1.5) / np.abs(x).max() * 1.6), 118, .45), .02, 1), (shape(A(rate(un[m], .72), 1.5), (0, 0), (.1, 1), (1.4, 0)), .03, .5)), 0, 1.5), 400, .9), .45) for q, x, m in ((db[0], rate(be[0], .62), 0), (db[6], rate(gs[2], .6), 1), (db[3], rate(cut(go, 0, 1.0), .6), 2))])
@@ -553,8 +553,9 @@ def skin():
     put('skin', 'skhum', out)
     # its weight comes down, and what it does not lift is dragged after
     dg = flt(rd('Free-SFX/Freesound/Foley/*digging*.opus'), 180, 3000); dr = [cut(dg, a, a + .75) for a in (.85, 1.95, 4.3, 6.3, 7.2)]; hit = [rd('oga12/37-hitspunches/**/*%02d*.flac' % i, 0) for i in (2, 6, 11, 14, 20)]; ru = [peakwin(flt(rd('oga12/20-rustles-dry-leaves/**/rustle%02d.flac' % i), 250, 5000, 1), .04, .3) for i in (1, 13, 14, 16, 19)]
+    def foot(x): i = int(np.argmax(env(x) > env(x).max() * .5)); return fade(x[max(0, i - int(.006 * SR)):], .003, .01)   # (from where it strikes: a step that comes late limps)
     dg_ = lambda i, d: shape(level(rate(dr[i], .9), .5)[:int(d * SR)], (0, 0), (d * .3, .8), (d * .55, 1), (d, 0))
-    put('skin', 'skstep', [fade(mix((rate(flt(cut(trim(hit[i]), 0, .5), 28, 1600), .55), .002, 1), (rate(ru[i], .72), 0, .5), (dg_(i, .6), .22, .22), (bones(dr[i], .12, 2, lambda q: q, 1, 3000), .03, .10))[:int(.86 * SR)], .003, .12) for i in range(5)])
+    put('skin', 'skstep', [fade(mix((rate(flt(cut(foot(hit[i]), 0, .5), 28, 1600), .55), .002, 1), (rate(ru[i][int(.028 * SR):], .72), 0, .5), (dg_(i, .6), .22, .22), (bones(dr[i], .12, 2, lambda q: q, 1, 3000), .03, .10))[:int(.86 * SR)], .003, .12) for i in range(5)])
     put('skin', 'skdrag', [fade(mix((dg_(i, .7), 0, 1), (rate(flt(cut(trim(hit[i]), 0, .3), 40, 900), .6), 0, .25))[:int(.74 * SR)], .012, .12) for i in range(4)])
 
 def more():

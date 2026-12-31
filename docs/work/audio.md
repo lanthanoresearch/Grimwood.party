@@ -62,6 +62,9 @@ one sample to the next. Now:
   snap and small bones for the clicks (with a few late, dull copies off the trunks near by); bears, a gorilla and moans played far too slowly through an
   empty trunk for the Skinwalker; bones, cucumber and creaking wood for its change, a throat in it that runs backwards into the last break (2.3 s, as
   `SKW.t` ends); somebody's humming cut into the old tunes; a person's hello, backwards, for its call. Names, lengths and loudness are as they were.
+- A foot is heard when it lands: the Skinwalker's steps strike within 15 ms of their start (`foot()`; cut like the Beast's, some struck only after 0.2 s). Its two deep
+  growls have more above 350 Hz than the bears gave, or a phone's speaker would play nothing of them; there they are now as loud as the Beast's.
+- `pale`, `skin` and `more` share one row of dice: make them in one go (`bake.py <folder> pale skin more --write`), or takes change that nobody touched.
 - The groups `pale` (302 KB) and `skin` (369 KB) are fetched with the first night that has one (`auRecMon` in 64b, once a second), before what is still waiting;
   they are kept at 16 and 12 kHz, there is nothing above that in them. `more` (307 KB, everybody): `more()`, what else was still generated and hissed.
 - Until they are there the lab's play: `vox` has `soft` (folds that close rounded, roughness that wanders), all at 16 kHz with a filter behind it, half the memory of
@@ -90,7 +93,7 @@ roar 0.05, 0.01, 0.00, 0.11; step_leaves 29, 6, 0.43, 0.10. Numbers and pictures
 | skturn | the change | 3 → 3 | 2.7 → 3.0 | -10 → -10 | 7.2 → 0.9 | 3.85 → 0.00 | 0.20 → 0.01 | 0.03 → 0.04 |
 | skpain | struck as a person | 3 → 3 | 0.9 → 0.9 | -11 → -11 | 29.1 → 0.1 | 13.84 → 0.00 | 0.37 → 0.00 | 0.01 → 0.07 |
 | skhum | hum and call | 5 → 5 | 1.9 → 1.9 | -12 → -14 | 5.2 → 0.0 | 2.41 → 0.00 | 0.23 → 0.00 | 0.18 → 0.10 |
-| skstep | steps | 5 → 5 | 0.8 → 0.8 | -18 → -18 | 1.5 → 3.0 | 0.36 → 0.17 | 0.26 → 0.18 | 0.02 → 0.08 |
+| skstep | steps | 5 → 5 | 0.8 → 0.9 | -18 → -18 | 1.5 → 2.0 | 0.36 → 0.10 | 0.26 → 0.22 | 0.02 → 0.09 |
 | skdrag | creeping | 4 → 4 | 0.7 → 0.7 | -14 → -15 | 11.0 → 5.8 | 2.28 → 0.07 | 0.28 → 0.09 | 0.04 → 0.12 |
 | L_roof | rain on a roof | 1 → 1 | 7.0 → 7.0 | -14 → -12 | 9.8 → 3.2 | 0.14 → 0.28 | 0.19 → 0.07 | 0.00 → 0.00 |
 | L_flare | a flare | 1 → 1 | 4.4 → 6.0 | -11 → -11 | 16.8 → 1.0 | 0.07 → 0.00 | 0.17 → 0.04 | 0.00 → 0.00 |
