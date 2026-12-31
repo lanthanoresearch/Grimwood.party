@@ -26,7 +26,7 @@ Code: `src/js/79-levels.js`; the numbers are one table at its top (`LV_PTS`, `LE
 The average of the points of somebody's games, with 10 ordinary games of 35 points in it from the start (so a few lucky ones move it little).
 - Hunter: won 60 (`nightWin`), lived through it on one life 20, did their part 20 (three hits on the monster, dressed or helped up somebody, or did a task).
 - Monster: won 50, at least half of the people 20, all of them 30.
-- With nobody but AI there: 50 for a win and nothing else, so never above Good. Somebody who left in the first three minutes was not there.
+- With nobody but AI there, or against AI set to Weak: 50 for a win and nothing else, so never above Good. Somebody who left in the first three minutes was not there.
 - A win by waiting (morning, or the time is up) with the monster awake for less than three minutes is no game.
 - Achievements do not count: each comes only once, and the page alone says so.
 
@@ -64,11 +64,19 @@ The average of the points of somebody's games, with 10 ordinary games of 35 poin
   meanwhile is an earlier night afterwards.
 - Earlier nights are the difference between `st` and `rl.c`. As a hunter they are true and count (a night lived through like one won alone, as nobody
   knows who was there); as the monster nobody wrote down which were won: they are only said. They are never put into a mode.
-- A page from before says nothing of who was there: its nights count as alone.
+- A page from before says nothing of who was there: its nights count as alone. One from before modes were sent counts like an earlier night.
+
+## Somebody who makes things up
+- The page says how a night went. The server only believes "with others" when it saw that account together with another one in that very night
+  (`together` in `server/server.js`: the night's id from `go` and `lob`, kept in memory). Otherwise it counts as alone: Good at most, one a minute.
+  After a restart of the server the same goes for a night whose page had not yet sent it in; a night still running is seen again at once.
+- The host speaks for those who left ('cred') only if they really were in that night, and once for each.
+- In the lobby the server puts in everybody's totals itself, so nobody shows a level they do not have.
+- Not caught: two devices of one person playing each other on and on.
 
 ## Once each
 Every night has a name (`d.id`: the night's own `setup.mid`, or a random one). A page keeps a night in its queue until the server has answered that
 it has it, and the server keeps the last 40 names for each account (`a.ns`): a night told again (the answer was lost, a second tab, the host's word
 for somebody who was cut off as it ended) counts once. Pages from before send no name and are held to one night a minute, as before.
 
-Tests: `node scripts/test-levels.mjs` (the rules, seconds), `node scripts/test-levels-live.mjs` (whole nights with four pages, minutes; `6` alone is light: two pages, two modes, both roles).
+Tests: `node scripts/test-levels.mjs` (the rules, seconds), `node scripts/test-levels-cheat.mjs` (made-up nights on the real server, two minutes), `node scripts/test-levels-live.mjs` (whole nights with four pages, minutes; `6` alone is light: two pages, two modes, both roles).

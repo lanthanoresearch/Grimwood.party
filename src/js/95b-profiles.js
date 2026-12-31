@@ -294,7 +294,7 @@ function profDraw() {
   if (mine && !frOnline()) info.append(el('p', 'frempty', Net.kind == 'tabs' ? 'There is no game server here. Your profile, friends and code live on the game server.' : 'You are offline. Your profile comes up to date when the game reaches its server.'));
   /* totals from play */
   const st = mine ? statWithQueue(p.st || ME.st || {}) : p.st;
-  if (st) info.append(sec('Levels'), levelBox(st), el('p', 'pfnote', 'Score, 0 to 100: winning counts most, then staying alive and helping out, or how many you get as the monster. Alone against AI, only winning counts.'), sec('Nights in the woods'), statTiles(st));
+  if (st) info.append(sec('Levels'), levelBox(st), el('p', 'pfnote', 'Score, 0 to 100: winning counts most, then staying alive and helping out, or how many you get as the monster. Alone, or against AI set to Weak, only winning counts.'), sec('Nights in the woods'), statTiles(st));
   /* achievements */
   if (p.ach) info.append(...achBlock(p.ach, mine));
   /* your loadouts: look at your person in each one (choosing one makes it the one you play) */

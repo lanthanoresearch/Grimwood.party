@@ -72,10 +72,11 @@ function levelRl(rl) {
 function levelAdd(st, d) {
   const o = levelSt(st), v = d.v == null ? (d.s || d.m && d.k >= LEVEL_KILLS ? 1 : 0) : +d.v, c = o.rl.c;
   o.n++; o.s += d.s ? 1 : 0; o.k += +d.k || 0; o.m += d.m ? 1 : 0;
-  c[0]++; c[1] += d.s ? 1 : 0; c[2] += d.m ? 1 : 0; c[3] += +d.k || 0;
+  const named = LV_MO.test(d.mo || '');   // (from a page that does not say the mode: like an earlier night)
+  if (named) { c[0]++; c[1] += d.s ? 1 : 0; c[2] += d.m ? 1 : 0; c[3] += +d.k || 0 }
   if (v < 0) return o;
-  o.g++; o.v += v ? 1 : 0; c[4]++;
-  const room = q => LV_MO.test(d.mo || '') && (Object.hasOwn(q, d.mo) || Object.keys(q).length < 12);
+  o.g++; o.v += v ? 1 : 0; if (named) c[4]++;
+  const room = q => named && (Object.hasOwn(q, d.mo) || Object.keys(q).length < 12);
   if (room(o.md)) { const x = o.md[d.mo] = Object.hasOwn(o.md, d.mo) ? o.md[d.mo] : {n: 0, v: 0}; x.n++; x.v += v ? 1 : 0 }
   const q = o.rl[d.m ? 'm' : 'h'];
   if (d.c !== 0 && room(q)) {
@@ -150,7 +151,8 @@ const LV_WAIT = 180, LV_HITS = 3;
 function nightRole(R, id, wake) {
   const p = R.P.find(p => p.id == id), m = R.M.find(m => m.id == id), up = ['dawn', 'time'].includes(R.w), k = m && m.k || 0;
   const real = [...R.P.filter(x => !x.ai && (x.how != 'left' || x.at >= LV_WAIT)), ...R.M.filter(x => x.n)].some(x => x.id != id);
-  return {a: real ? 0 : 1, c: up && (R.t || 0) - (+wake || 0) < LV_WAIT ? 0 : 1,
+  const weak = !m && R.M.every(x => !x.n) && (R.opt && R.opt.tough) === 0;   // (AI set to Weak is as easy with friends as alone)
+  return {a: real && !weak ? 0 : 1, c: up && (R.t || 0) - (+wake || 0) < LV_WAIT ? 0 : 1,
     l: m ? k && k * 2 * R.M.length >= R.P.length ? 1 : 0 : lived(p) && p.how != 'left' ? 1 : 0,
     e: m ? k && k * R.M.length >= R.P.length ? 1 : 0 : p && p.how != 'left' && ((p.sh || 0) >= LV_HITS || p.gd > 0) ? 1 : 0};
 }

@@ -71,6 +71,7 @@ ok(W(R('mleft', 'classic', [up], [{id: 9, ok: 0, lv: 1, k: 5}]), 9) == 0 && W(R(
   ok(q(two) == '0111' && q(two, 2) == '0011' && q(two, 3) == '0001' && q(two, 9) == '0101', 'lived, did their part; the monster: half, not all', [1, 2, 3, 9].map(i => q(two, i)));
   ok(q({P: [{id: 1, ok: 1}, {id: 2, ai: 1}], M: [{id: 9, k: 0, n: ''}]}) == '1101' && q({P: [{id: 1, ok: 1}, {id: 2, ok: 0, how: 'left', at: 20}], M: [{id: 9, n: ''}]}) == '1101' && q({P: [{id: 1, ok: 1}, {id: 2, ok: 0, how: 'left', at: 400}], M: [{id: 9, n: ''}]}) == '0101', 'alone: only AI, or who left at once');
   ok(q({...two, t: 200}, 1, 60) == '0110' && q({...two, t: 300}, 1, 60) == '0111' && q({...two, t: 60, w: 'people'}) == '0111' && q({P: two.P, M: [{id: 9, k: 3, n: ''}]}, 9) == '0111', 'a morning that came at once is no game; a quick kill is; all of them');
+  ok(q({...two, M: [{id: 9, n: ''}], opt: {tough: 0}}) == '1111' && q({...two, M: [{id: 9, n: ''}], opt: {tough: 1}}) == '0111' && q({...two, opt: {tough: 0}}) == '0111', 'AI set to Weak is as easy with friends as alone; a person is not');
   ok(q({P: [{id: 1, how: 'left', sh: 9}], M: [{id: 9, n: 'Mo'}]}) == '0001', 'who left did nothing');
 }
 
@@ -79,11 +80,14 @@ const D = mkdtempSync(join(tmpdir(), 'gw-lv-')), ds = [{n: 1, s: 1, v: 1, mo: 'h
 const olds = [{n: 50, s: 30, k: 4, m: 5}, {}, {n: 5, g: 99, v: 99, md: {hunt: {n: 99, v: 99}}}, {n: 200, g: 200, v: 120, md: {hunt: {n: 90, v: 54}}, rl: {c: [5, 1, 2, 3, 5], h: {hunt: [3, 2, 1, 1, 1]}, m: {obj: [2, 9, 0, 1]}}}, {n: 9, g: 9, v: 1, md: {hunt: {n: 5, v: 5}, obj: {n: 5, v: 5}}}];
 const byId = {}; olds.forEach((st, i) => ds.forEach((d, j) => { const id = 'u' + i + '_' + j; byId[id] = {id, st: {...st, rl: undefined}, rl: st.rl, toks: {}} }));
 writeFileSync(join(D, 'accounts.json'), J({byId}));
-const S = await makeSocial({DATA: D, send() {}, log() {}, txt: s => String(s || ''), clip: v => v, wss: {clients: new Set()}, gameOf: () => null});
+let together = true;
+const S = await makeSocial({with: () => together, DATA: D, send() {}, log() {}, txt: s => String(s || ''), clip: v => v, wss: {clients: new Set()}, gameOf: () => null});
 const pick = o => { const q = X.levelSt(o); return {g: o.g, v: o.v, md: o.md, n: o.n, s: o.s, k: o.k, m: o.m, rl: o.rl, same: same([q.g, q.v, q.md, q.rl], [o.g, o.v, o.md, o.rl])} };
 let bad = []; olds.forEach((st, i) => ds.forEach((d, j) => { const id = 'u' + i + '_' + j; S.credit(id, d); const A = S._acc().byId[id], a = pick({...A.st, rl: A.rl}), b = pick(X.levelAdd(st, {...d, v: d.v > 1 ? 1 : d.v})); if (!same(a, b) || !a.same) bad.push([st, d, a, b]) }));
 ok(!bad.length, 'server and page count every kind of night alike (' + olds.length * ds.length + ')', bad.slice(0, 2));
 { const u = S._acc().byId.u1_0, d = {n: 1, s: 1, v: 1, mo: 'hunt', id: 'mabcdefgh2345'}, n = u.st.n; S.credit('u1_0', d); S.credit('u1_0', d); S.credit('u1_0', {...d, v: 0}); ok(u.st.n == n + 1 && !JSON.stringify(u.st).includes('mabc'), 'the same night told three times counts once'); }
+{ let s = {}; for (let i = 0; i < 6; i++) s = X.levelAdd(s, {n: 1, s: 1}); ok(X.levelOf(s, 'h').n == 6 && X.levelOf(s, 'h').v == 6, 'nights from a page that knows no modes still count for the hunter', s) }
+{ const u = S._acc().byId.u1_1, d = {n: 1, s: 1, v: 1, a: 0, l: 1, e: 1, mo: 'reach', id: 'madeupnight1'}; together = false; S.credit('u1_1', d); ok(same(u.rl.h.reach, [1, 1, 1, 0, 0]), 'a night with others that the server knows nothing of counts as one alone', u.rl.h) }
 { const M = {}; for (const k of ['night', 'reach', 'obj', 'hunt', 'classic']) M[k] = [1234, 700, 50, 600, 600]; const z = J({c: [9999, 9999, 9999, 9999, 9999], h: M, m: M}).length; ok(z < 400, 'an account grows by little: ' + z + ' letters at most, about') }
 ok(!('n' in Object), 'a mode called constructor does no harm');
 await S.flush(); rmSync(D, {recursive: true, force: true});
