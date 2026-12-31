@@ -1,3 +1,17 @@
+# Dec 31, about 7 AM Central: the app now says usage runs out THIS EVENING (owner message 367)
+
+Nothing new is started. What is nearest to done goes out first, each as soon as it is checked:
+1. The map at the end of the night on phones (w363/endmap).
+2. Icons and names (w353/icons), with phone chat (w359/phone) if it is ready at the same time.
+3. Lives + the monster and the dead (rel/dec31h).
+4. More places (w352/plenty), Semi games and boot (w361/boot).
+5. The Pale One's eyes and clicks (w363/pale), Normal stand in the lobby (w363/stand).
+6. The Skinwalker (w336/skin), automatic loadouts (w355/auto).
+Put off until usage is back: the Pale One's own fighting moves (w366/moves, stopped at the owner's wish: other things first), monster picker (341), the Shrike, nicer poses, the rest.
+4:00 PM Central: whatever is not ready is saved on backup/ branches with a note; after that only releases of what is checked.
+
+---
+
 # Dec 31, 6:20 AM Central: owner message 363 goes in front
 
 First the map at the end of the night on phones (w363/endmap; the owner uses Brave), then the Pale One's poorer eyes and clicks at will (w363/pale), then standing normally in the lobby (w363/stand). Each is released as soon as its check is done. The rest stays in the order below.

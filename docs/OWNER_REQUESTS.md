@@ -996,3 +996,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **366.** (about 365, after a table of whom each kind goes for and how it behaves)
 
 > That's fine, but I meant more of like their actual fighting actions look different. Because I noticed with the pale one, it's literally the exact same moves as the beast.
+
+**367.** (after being told that the Pale One's own fighting moves had been started)
+
+> It doesn't have to be done, and I'd probably prefer some of the other stuff before that. But I would eventually like all of these updates in a timely manner, especially because it's now saying you're going to run out of usage this evening.
