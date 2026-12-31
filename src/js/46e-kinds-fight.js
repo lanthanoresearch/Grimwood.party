@@ -84,7 +84,7 @@ const FMOV = {
   spring: [
     [0, {}],
     [.09, {u: .50, f: -.05, p: 1.2, np: -.3, j: .4, k: 1, q: 1, H: ['b', .40, .22, .20], Hd: [0, -.4, 1], eH: [1, .8, -.3]}, 'o'],
-    [.20, {u: 1.02, f: .15, p: .95, np: -.25, j: 1, k: 1, q: 0, H: ['b', .52, 1.42, 1.25], Hd: [.1, .15, 1], eH: [1, .5, 0], FA: [.36, .62, .42], FB: [.36, .54, .30]}, 'o'],
+    [.20, {u: 1.02, f: .15, p: .95, np: -.25, j: 1, k: 1, q: 0, H: ['b', .52, 1.42, 1.25], Hd: [.1, .15, 1], eH: [1, .5, 0], FA: [.36, .62, .42], FB: [.36, .54, .30]}, 's'],
     [.30, {u: 1.00, f: .20, p: .80, np: 0, j: 1, k: 1, q: 0, H: ['t', .20, .16, 0, 'che'], Hd: [-.3, -.1, 1], eH: [1, .6, 0], FA: [.30, .60, .66], FB: [.30, .52, .60]}, 's'],
     [.52, {u: .54, f: .08, p: 1.22, np: .8, j: .5, k: 1, q: 1, H: ['t', .24, .10, .04, 'che'], Hd: [-.2, -.7, .6], eH: [1, 1, 0], FA: [.42, .10, -.06], FB: [.42, .10, -.16]}, 's'],
     [.73, {u: .60, f: .02, p: 1.10, np: .4, j: 1.1, k: 1, q: 1, H: ['t', .24, .10, .04, 'che'], Hd: [-.2, -.7, .6], eH: [1, 1, 0], FA: [.42, .10, -.06], FB: [.42, .10, -.16]}, 'o'],
@@ -95,7 +95,7 @@ const FMOV = {
   spring0: [
     [0, {}],
     [.09, {u: .50, f: -.05, p: 1.2, np: -.3, j: .4, k: 1, q: 1, H: ['b', .40, .22, .20], Hd: [0, -.4, 1], eH: [1, .8, -.3]}, 'o'],
-    [.20, {u: 1.02, f: .15, p: .95, np: -.25, j: 1, k: 1, q: 0, H: ['b', .52, 1.42, 1.25], Hd: [.1, .15, 1], eH: [1, .5, 0], FA: [.36, .62, .42], FB: [.36, .54, .30]}, 'o'],
+    [.20, {u: 1.02, f: .15, p: .95, np: -.25, j: 1, k: 1, q: 0, H: ['b', .52, 1.42, 1.25], Hd: [.1, .15, 1], eH: [1, .5, 0], FA: [.36, .62, .42], FB: [.36, .54, .30]}, 's'],
     [.40, {u: .86, f: .12, p: 1.1, np: -.35, j: .8, k: 1, q: 0, H: ['b', .44, .62, 1.10], Hd: [0, -.5, 1], eH: [1, .8, 0], FA: [.38, .34, .10], FB: [.38, .30, .0]}, 's'],
     [.52, {u: .50, f: .02, p: 1.28, np: -.5, j: .3, k: 1, q: 1, H: ['g', .46, .86], Hd: [0, -.35, 1], eH: [1, 1, 0]}, 'i'],
     [.86, {q: 1}, 's']],
@@ -263,7 +263,9 @@ Rig.prototype.fight = function (e, dt) {
 const fightLow = (R, e, v) => R.F && !R.F.end && R.F.q != null ? R.F.q > .5 : !!paleLow(R, e, v);
 /* one number of the pose: between the two moments; where a moment does not say, the body's own (b) */
 const fNum = (F, k, b) => lerp(F.c0[k] ?? b, F.c1[k] ?? b, F.u);
-const fMix = F => F.fr ? smooth(0, F.end ? .16 : F.k == 'rear' ? .22 : F.k == 'pounce' ? .15 : .11, F.tb) : 1;
+/* (a blow that follows another starts where that one ended, often on its other side) */
+const FQUICK = /^(face|rake)$/, fMixT = F => F.end ? .16 : F.k == 'rear' ? .22 : F.k == 'pounce' || FQUICK.test(F.k) ? .14 : .11;
+const fMix = F => F.fr ? smooth(0, fMixT(F), F.tb) : 1;
 /* the body: [turned, bent, leaning, hips turned, hips] */
 Rig.prototype.fightBody = function (e, cy, cp, pr, hipY, pel, fw, lf) {
   const F = this.F, yaw = e.yaw, x = e.pos[0], z = e.pos[2], y = this.hy, rel = [pel[0] - x, pel[1] - y, pel[2] - z], sa = F.sa, c = this.clk;
@@ -331,7 +333,8 @@ Rig.prototype.fightArm = function (e, i, sh, t, pole, fw, lf, gy) {
     const d0 = F.c0[K + 'd'], d1 = F.c1[K + 'd'], D0 = d0 ? dirs(d0) : null, D1 = d1 ? dirs(d1) : null; w = lerp(D0 ? 1 : 0, D1 ? 1 : 0, u);
     if (D0 || D1) { d = D0 && D1 ? mix3(D0, D1, u) : D0 || D1; d = len(d) > .05 ? norm(d) : D1 }
   }
-  const o = F.fr && F.fr.a[i]; if (o) { const q = add(sh, [lf[0] * o[0] + fw[0] * o[2], o[1], lf[2] * o[0] + fw[2] * o[2]]); p = m < 1 ? fightArc(sh, q, p, m, add(mul(lf, sg), mul(fw, .5))) : p }
+  /* (there a hand with a long way to go takes a little longer; it is still there before the blow starts) */
+  const o = F.fr && F.fr.a[i]; if (o) { const q = add(sh, [lf[0] * o[0] + fw[0] * o[2], o[1], lf[2] * o[0] + fw[2] * o[2]]), far = F.fr.d || (F.fr.d = []); if (far[i] == null) far[i] = smooth(.7, 1.7, dist(q, p)); const m = smooth(0, fMixT(F) + (!F.end && FQUICK.test(F.k) ? .06 * far[i] : 0), F.tb); p = m < 1 ? fightArc(sh, q, p, m, add(mul(lf, sg), mul(fw, .5))) : p }
   /* (and never into the ground, however low the shoulders) */const g = gy(p[0], p[2]) + .11; if (p[1] < g) p = [p[0], g, p[2]];
   const r = sub(p, sh); F.now.a[i] = [r[0] * lf[0] + r[2] * lf[2], r[1], r[0] * fw[0] + r[2] * fw[2]];
   return [p, el, d, w];
