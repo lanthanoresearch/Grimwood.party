@@ -83,6 +83,12 @@ prediction; 81, 80b, 86, 86c, 90, 90b for controls and words; 92c kept nights; 9
 - Through its own eyes in the air: the eyes go to the front of the head when it looks down or falls (88t), and the trunk is not drawn (`drawShrike`, `fly`), or its back hides what it hunts.
 - On a phone the words over the screen are plain (a `#` line is not shown there) and the button that does it lights up.
 
+**Broken on purpose by a second pair of eyes, and mended** (test-shrike parts `edge` and `taken`)
+- The host left in the middle of a fall: the new one knew nothing of how it began, and it hung there for the rest of the night. What only the host knows is now made again from `wingOf` (`flyDive`; `left` too).
+- Past the lip of the world "the ground" is hundreds of metres down, so it was drawn down over the edge. It is held over the land now (`rimJ`), in a fall too; who walked off can open its wings and comes back up.
+- `tmp` on somebody (whom it is just coming down on) was set and never read: its feet trampled them on top of the fall. Now read in 46c `trample`, for the Shrike alone. Whoever is right under it takes the whole fall, others pressed close half.
+- The bones of the wings were rows of bright specks from afar; the skin between its legs let too much light through. Far off its wing skin is made anew every second picture.
+
 A page with the bare kind already says that it knows it (`mk` 3): the bare kind must not go out in a release without the rest, or an open page would play the stand-in.
 
 ## Balance (nights of AIs, 6 people, 240 s, `qa-shrike-ai.mjs`)
@@ -90,11 +96,12 @@ A page with the bare kind already says that it knows it (`mk` 3): the bare kind 
 |---|---|---|
 | Normal, seeds 1 to 3 | Shrike 1.7, Beast 1.3, Skinwalker 3.3 | about 6 falls, most of them hit, 2 snatches |
 | Hard, seeds 4 to 6 | Shrike 2.0 (before it kept off guns 3.7), Beast 2.3 | about 4 falls, a third of them hit, 2 or 3 snatches |
+| Normal, seeds 11, 12, 13, 16, 300 s, after the second look | Shrike 2.8 (seeds 11 to 13: 3.3), Beast on seeds 11 to 13: 2.3 | about 6 falls, three quarters of them hit, 3 snatches; never 12 s in one place in the air |
 | Normal, everybody with a revolver from the start (`guns=1`) | Shrike 0.7, shot down once a night; the Beast was killed after 163 s in the one night measured | |
 
 Three nights each: a direction, no more. The first tries killed twice as many as the Beast: what brought it down was that it falls from `SKA.high` and not from wherever it is, that who runs gets away, and longer rests.
 
 ## Tests
-`node scripts/test-shrike.mjs [part=cast,state,fly,cover,fall,carry,shot,off]` (Node), `node scripts/test-shrike-net.mjs` (between pages), `node scripts/qa-shrike-ai.mjs` (nights of AIs, `mk=` for another kind on the same
+`node scripts/test-shrike.mjs [part=cast,state,fly,cover,edge,fall,taken,carry,shot,off]` (Node), `node scripts/test-shrike-net.mjs` (between pages), `node scripts/qa-shrike-ai.mjs` (nights of AIs, `mk=` for another kind on the same
 nights), `node scripts/shots-shrike-play.mjs` (pictures, `touch=1` a phone), `node scripts/shots-shrike-strip.mjs` (strips: `only=off,fly,fall,miss,snatch,land,perch,own,hit,die,foot`), `node
 scripts/shots-shrike-three.mjs` (three real pages: who flies, who is hunted, who looks on), `node scripts/test-shrike-body.mjs`, `node scripts/test-mon-cast.mjs` (the draw, also with nothing held back). Every monster test: `MK=f node scripts/test-monster-....mjs`.
