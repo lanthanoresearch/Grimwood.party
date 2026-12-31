@@ -18,7 +18,7 @@ function highOn(e) {
 const highUse = (P, e) => !hunters().some(o => o !== e && alive(o) && (o.lad && PROPS[o.lad.i] === P || o.ai && o.ai.lo && o.ai.lo.P === P));
 /* a crew's next goal: its leader up somewhere high near by. Somebody who looks for something does it far oftener */
 function lookoutGoal(c, L, sk) {
-  if (L.state != 'ok' || arms(L) < 2 || G.t < (c.hiT || 0) || r01() > (sk ? .55 : .1)) return null; let b = null, bd = 1e9;
+  if (L.state != 'ok' || L.ai && L.ai.sky && G.t - L.ai.sky.t < 60/* (wings about: not up there now) */ || arms(L) < 2 || G.t < (c.hiT || 0) || r01() > (sk ? .55 : .1)) return null; let b = null, bd = 1e9;
   for (const P of highSpots()) { const d = hypot(P.x - L.pos[0], P.z - L.pos[2]); if (d < (P.k == 'stand' ? 65 : 130) && d < bd && !(c.hi && c.hi.has(P.id)) && highUse(P, L) && !(L.ai.bad && L.ai.bad.get('hi' + P.id) > G.t) && dryLine(L.pos[0], L.pos[2], P.x, P.z)) { bd = d; b = P } }
   if (!b) return null; (c.hi || (c.hi = new Set())).add(b.id); c.hiT = G.t + 180; return {k: 'up', p: highFoot(b), r: null, P: b, at: null, until: G.t + 90 + bd * 1.1, dw: 55};
 }

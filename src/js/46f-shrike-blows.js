@@ -88,7 +88,7 @@ function airReach(m, dt) {
    It lifts them a short way, slowly, and lets go: any blow, Grab or Drop. After a few seconds it can hold them no longer. They fight
    free as from any grab, and fall then too */
 function airHold(m, I, dt) {
-  const K = MTYPES[3].fly.carry, v = G.ents.find(x => x.id == m.vic); dead = v && v.state == 'dead';/* (they stay in its claws: 46g) */ if (!v || (dead ? !bodyWhole(v) : v.state != 'held')) { monRelease(m, v && !dead && v.by !== m.id ? null : v, 'drop'); return }
+  const K = MTYPES[3].fly.carry, v = G.ents.find(x => x.id == m.vic), dead = v && v.state == 'dead';/* (they stay in its claws: 46g) */ if (!v || (dead ? !bodyWhole(v) : v.state != 'held')) { monRelease(m, v && !dead && v.by !== m.id ? null : v, 'drop'); return }
   if (dead) { v.by = m.id; bodyLimp(m, v) }
   m.ht = (m.ht || 0) + dt; m.hold0 = m.hold0 || 0; const w = wingOf(m); m.airH = (m.airH || 0) + dt;
   if (m.ht > .5 && (I.atk || I.thr || I.grab || I.g || I.use) || m.airH > K.t) { flyDrop(m, v); return }
