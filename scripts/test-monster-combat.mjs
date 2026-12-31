@@ -52,7 +52,8 @@ ok(sm.n == 'smash' && sm.hurt.every(d => d > 15), 'holding attack winds up a sma
 /* 3. the barge: attack at a gallop */
 const bg = await g.E(`(()=>{__reset();const H=hunters().slice(0,2);IN.d.fwd=1;IN.d.run=1;let n='';__run(.9);/* two people in its path, one behind the other */__put(H[0],2.6,.06);__put(H[1],3.6,-.05);const l0=H.map(h=>h.life);IN.e.atk=1;__run(1.2,i=>{if(G.me.anim&&G.me.anim.n=='barge')n='barge'});IN.d={};__run(.5);return JSON.stringify({n,hurt:H.map((h,i)=>+(l0[i]-h.life).toFixed(1)),st:H.map(h=>h.state)})})()`).then(JSON.parse);
 console.log(`barge: ${bg.n || 'none'}; damage ${bg.hurt.join(', ')}; ${bg.st.join(', ')}`);
-ok(bg.n == 'barge' && bg.hurt.every(d => d > 10), 'attack at a gallop barges through everyone in the way');
+if (process.env.MK == 'p') ok(bg.n == 'barge' && bg.hurt.some(d => d > 10), 'attack at a run springs on one of them and takes them down (46e)');
+else ok(bg.n == 'barge' && bg.hurt.every(d => d > 10), 'attack at a gallop barges through everyone in the way');
 
 /* 4. the stomp */
 const st = await g.E(`(()=>{__reset();const h=hunters()[0];__put(h,2.4,.2);setState(h,'down');h.downT=30;__run(1.2);const l0=h.life;IN.e.atk=1;let n='',fd=9;
