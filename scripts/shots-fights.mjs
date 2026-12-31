@@ -51,7 +51,7 @@ await Promise.all(KINDS.map(async kind => {
         else if(v=='front'){const c=mix3(m.pos,h.pos,.5),f=dirOf(m.yaw),o=add(add(c,mul(f,5)),[2.6,1.4,0]);CAMV.force=[o,norm(sub(add(c,[0,1.3,0]),o)),.42,4]}
         else if(v=='vic'){const e=add(hw.hea,mul(m3v(hw.Rh||[1,0,0,0,1,0,0,0,1],[0,.08,.30]),1)),t=mix3(P.che,P.hea,.5);CAMV.force=[e,norm(sub(t,e)),.75,2]}
         else CAMV.force=null;
-        S.fp=v=='own'?1:0;if(v=='own'){for(let q=0;q<3;q++)camFor(m,.1)}const hid=h.rig.B;draw(1/1000);S.fp=0;__sheet[v].drawImage(canvas,${W * k},0,${W},${H});__sheet[v].fillStyle='#ff6';__sheet[v].fillText('${kind} ${i} '+(a?a.n+(a.v||'')+' '+a.t.toFixed(2):'-')+' '+m.state+' life '+h.life.toFixed(0),${W * k}+4,12)}
+        S.fp=v=='own'?1:0;if(v=='own'){/* (as a player looks at who they go for) */const e=add(m.pos,[0,2.6,0]),t=sub(add(hw.che,[0,.15,0]),e);IN.yaw=atan2(t[0],t[2]);IN.pitch=clamp(atan2(t[1],hypot(t[0],t[2])),-.75,.2);for(let q=0;q<3;q++)camFor(m,.1)}const hid=h.rig.B;draw(1/1000);S.fp=0;__sheet[v].drawImage(canvas,${W * k},0,${W},${H});__sheet[v].fillStyle='#ff6';__sheet[v].fillText('${kind} ${i} '+(a?a.n+(a.v||'')+' '+a.t.toFixed(2):'-')+' '+m.state+' life '+h.life.toFixed(0),${W * k}+4,12)}
         const P=m.rig.w,low=min(P.haL[1],P.haR[1],P.elL[1],P.elR[1],P.hea[1])-m.pos[1];return ' ${i}:'+(a?a.n+a.t.toFixed(2):m.state)+' life '+h.life.toFixed(0)+' low '+low.toFixed(2)+' |'})()`);
       k++;
     }

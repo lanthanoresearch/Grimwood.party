@@ -245,7 +245,7 @@ function swipeStep(m, a) {
     /* pushed the way the claw was going, and away from it */
     const th = clamp(hb, -1.6, 1.6), tan = add(mul(fw, -sin(th) * sg), mul(lf, cos(th) * sg)), rad = add(mul(fw, cos(th)), mul(lf, sin(th)));
     const dir = norm(add(mul(tan, .8), mul(rad, .55)));
-    const P = H.rig && H.rig.w, at = P && P.che ? [...P.che] : add(H.pos, [0, 1.25, 0]);
+    const P = H.rig && H.rig.w, at = P && P.che ? [...P[mfOf(m, 'claw').at[a.v - 1]]] : add(H.pos, [0, 1.25, 0]);
     if (H.helm && full && random() < .25) { dropItem(H, 'helm', [dir[0] * 4, 3.5, dir[2] * 4]); emit('snd', {n: 'clang', p: H.pos}) }
     if (full) slotTorn(H, dir);   // (what hangs on the back or the belt: 39m-slots)
     monHitH(m, H, dmg, dir, lerp(.5, mfOf(m, 'claw').kn[a.v - 1], (k - MC.rakeK) / (1 - MC.rakeK)), a.v == 3 ? 'backhand' : 'claw', at);

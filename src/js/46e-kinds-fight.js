@@ -10,15 +10,15 @@
    an older version shows the Beast's movement for it and nothing breaks. */
 const MFIGHT = {
   /* mv: the movement; t0: how far into it a blow that follows another begins; chain: when the next may follow; len: how long it
-     lasts; from: its hand is there, and not before (46c swipeStep); kn: how hard it knocks (.95 and more: off their feet); D: what it takes, before the kind's own share (MTYPES hit) */
-  claw: [{from: .26, t0: [0, 0, 0], chain: [.58, .58, .58], len: [.9, .9, .9], kn: [1, 1, 1.35]},
+     lasts; from: its hand is there, and not before (46c swipeStep), at: and what it finds; kn: how hard it knocks (.95 and more: off their feet); D: what it takes, before the kind's own share (MTYPES hit) */
+  claw: [{from: .26, at: ['che', 'che', 'che'], t0: [0, 0, 0], chain: [.58, .58, .58], len: [.9, .9, .9], kn: [1, 1, 1.35]},
     /* the three together last as long as the Beast's three and take as much, but the first two come quick and only stagger;
        after the third it is still for a moment */
-    {mv: ['rise', 'face', 'rake'], t0: [0, .1, .1], chain: [.5, .52, .92], len: [.86, .86, 1.12], kn: [.6, .62, 1.05], from: .36}],
+    {mv: ['rise', 'face', 'rake'], t0: [0, .1, .1], chain: [.5, .52, .92], len: [.86, .86, 1.12], kn: [.6, .62, 1.05], from: .36, at: ['che', 'nec', 'nec']}],
   /* attack at a run. hop: how it goes for them; ride: the share that is the bite once they are under it */
   barge: [{len: .8}, {mv: 'spring', len: 1.3, miss: .86, wide: 1.05, bite: .4, biteAt: .80}],
   /* somebody on the ground. off: how far behind them it stands; hits: [when, share of the blow, a bite] */
-  stomp: [{len: 1, off: .95, side: .34, by: .36}, {mv: 'maul', len: 1.02, off: 1.05, side: 0, by: .24, hits: [[.25, .22, 0], [.42, .26, 0], [.72, .52, 1]]}],
+  stomp: [{len: 1, off: .95, side: .34, by: .36}, {mv: 'maul', len: 1.36, off: 1.05, side: 0, by: .24, hits: [[.25, .19, 0], [.42, .22, 0], [.72, .45, 1]]}],
   /* held: dust and shake of it against the Beast's; at: how far in front it comes down; under: they go down where they stand */
   smash: [{fx: 1, at: 2.05}, {mv: 'fold', fx: .4, at: 1.6, under: 1}],
   /* stop: how near it goes to take hold of them */
@@ -26,6 +26,9 @@ const MFIGHT = {
   lift: [{}, {mv: 'cling'}], hold: [{}, {mv: 'cling', go: 'haul'}],
   slam: [{}, {mv: 'shake', fx: .45}], mthrow: [{}, {mv: 'sling'}], kill: [{}, {mv: ['headb', 'throat', 'throat']}],
   bash: [{}, {mv: 'stab'}], throw: [{}, {mv: 'fling'}],
+  /* how an AI of this kind goes at somebody on their feet: side, how far round it comes in; then a few quick blows, off again for
+     so long, and still for so long [Easy .. Brutal], listening, before it comes again */
+  ai: [{}, {side: .75, cuts: [2, 3], off: [.95, .8, .6, .45], still: [1.5, .9, .4, .12]}],
   /* struck; down from a leap; on its way through the air */
   hurt: [{}, {mv: 'skit', side: 4.2}], land: [{}, {mv: 'pounce'}], air: [{}, {mv: 'fly'}],
   /* what a blow sounds like where it lands: [light, hard] */
@@ -45,33 +48,34 @@ const mfHow = (m, how) => mtypeOf(m) && MF_DIE[how] || how;
    A, B, or H for both alike: a hand: ['b', side, up, forward], at the ground under it ['g', side, forward], or on
      who it goes for ['t', side, up, forward, which part]; .d which way its fingers point [side, up, forward]
    FA, FB: a foot [side, up, forward]; eA, eB, eH: the elbow's side
+   VA, VB, VH: the same hand as its own eyes see it (first person): out where they are looking, not over or behind them
    How: i gathers speed, o arrives, s both, x snaps (faster than the eye), l even */
-const FEASE = {s: u => u * u * (3 - 2 * u), i: u => u * u * u, o: u => 1 - (1 - u) ** 3, x: u => { const q = min(1, u * 1.15); return q * q * q * (q * (6 * q - 15) + 10) }, l: u => u};
+const FEASE = {s: u => u * u * (3 - 2 * u), i: u => u * u, o: u => 1 - (1 - u) ** 2.2, x: u => { const q = min(1, u * 1.15); return q * q * q * (q * (6 * q - 15) + 10) }, l: u => u};
 const FMOV = {
   /* 1: down on one hand, the other drawn back low by its own foot; then up across them with a flick, and it stays there, stretched */
   rise: [
     [0, {}],
     [.15, {u: .66, f: -.10, p: 1.12, w: .62, h: .25, r: -.18, np: .15, nr: .35, j: .1, k: .8, q: 1, A: ['b', .74, .20, -.42], Ad: [.3, -.5, -.8], eA: [.9, .6, -.6], B: ['g', .44, .62], eB: [1, .8, 0]}, 'o'],
-    [.285, {u: .62, f: -.14, p: 1.16, w: .72, h: .3, r: -.22, np: .05, nr: .5, j: .2, k: .9, q: 1, A: ['b', .80, .16, -.52], Ad: [.3, -.5, -.8], eA: [.9, .6, -.6], B: ['g', .44, .62], eB: [1, .8, 0]}, 'l'],
-    [.375, {u: .86, f: .22, p: .72, w: -.30, h: -.1, r: .12, np: -.05, nr: -.1, j: .9, k: .6, q: 0, A: ['t', .10, -.05, 0, 'che'], Ad: [-.4, .5, .8], eA: [1, -.4, -.2], B: ['g', .44, .62], eB: [1, .8, 0]}, 'i'],
-    [.45, {u: 1.02, f: .20, p: .36, w: -.95, h: -.3, r: .30, np: .2, nr: -.35, j: .7, k: .4, q: 0, A: ['b', -.78, 1.95, .62], Ad: [-.5, .8, .3], eA: [.7, .3, .6], B: ['b', .60, .42, .10], Bd: [.3, -.9, -.2], eB: [1, .2, -.5]}, 'o'],
-    [.60, {u: 1.0, f: .18, p: .38, w: -.98, h: -.3, r: .30, np: .25, nr: -.45, j: .5, k: .4, q: 0, A: ['b', -.80, 1.98, .60], Ad: [-.5, .8, .3], eA: [.7, .3, .6], B: ['b', .62, .40, .06], Bd: [.3, -.9, -.2], eB: [1, .2, -.5]}, 'l'],
+    [.26, {u: .62, f: -.14, p: 1.16, w: .72, h: .3, r: -.22, np: .05, nr: .5, j: .2, k: .9, q: 1, A: ['b', .80, .16, -.52], Ad: [.3, -.5, -.8], eA: [.9, .6, -.6], B: ['g', .44, .62], eB: [1, .8, 0]}, 'l'],
+    [.36, {u: .86, f: .22, p: .72, w: -.30, h: -.1, r: .12, np: -.05, nr: -.1, j: .9, k: .6, q: 0, A: ['t', .10, -.05, 0, 'che'], Ad: [-.4, .5, .8], eA: [1, -.4, -.2], B: ['g', .44, .62], eB: [1, .8, 0]}, 'i'],
+    [.45, {u: 1.02, f: .20, p: .36, w: -.95, h: -.3, r: .30, np: .2, nr: -.35, j: .7, k: .4, q: 0, A: ['b', -.78, 1.95, .62], VA: ['b', -.30, 1.66, 1.34], Ad: [-.5, .8, .3], eA: [.7, .3, .6], B: ['b', .60, .42, .10], Bd: [.3, -.9, -.2], eB: [1, .2, -.5]}, 'o'],
+    [.60, {u: 1.0, f: .18, p: .38, w: -.98, h: -.3, r: .30, np: .25, nr: -.45, j: .5, k: .4, q: 0, A: ['b', -.80, 1.98, .60], VA: ['b', -.34, 1.68, 1.32], Ad: [-.5, .8, .3], eA: [.7, .3, .6], B: ['b', .62, .40, .06], Bd: [.3, -.9, -.2], eB: [1, .2, -.5]}, 'l'],
     [.86, {}, 's']],
   /* 2: the other arm, cocked back at the height of their face, elbow high; flat across it, the body flung round after the hand */
   face: [
     [.10, {}],
-    [.21, {u: .94, f: -.12, p: .30, w: .95, h: .3, r: .16, np: .12, ny: 0, nr: .4, j: .3, k: .5, q: 0, A: ['b', .92, 1.62, -.62], Ad: [.6, .5, -.5], eA: [.7, .9, -.4], B: ['b', .40, .74, .62], Bd: [-.2, -.6, .7], eB: [1, .2, 0]}, 'o'],
-    [.295, {u: .92, f: -.14, p: .30, w: 1.05, h: .34, r: .18, np: .12, ny: 0, nr: .5, j: .4, k: .5, q: 0, A: ['b', .92, 1.66, -.70], Ad: [.6, .5, -.5], eA: [.7, .9, -.4], B: ['b', .40, .70, .62], Bd: [-.2, -.6, .7], eB: [1, .2, 0]}, 'l'],
-    [.375, {u: .90, f: .24, p: .58, w: -.20, h: 0, r: 0, np: 0, nr: 0, j: .9, k: .5, q: 0, A: ['t', .12, .02, .02, 'hea'], Ad: [-.7, .05, .7], eA: [1, .5, .1], B: ['b', .56, .60, .10], Bd: [.3, -.8, -.3], eB: [1, .3, -.4]}, 'i'],
-    [.44, {u: .84, f: .26, p: .80, w: -1.05, h: -.35, r: -.2, np: -.1, ny: .1, nr: -.4, j: .6, k: .6, q: 0, A: ['b', -.95, .96, .42], Ad: [-.9, -.2, -.2], eA: [.4, .3, .9], B: ['b', .74, .62, -.40], Bd: [.4, -.7, -.6], eB: [1, .4, -.4]}, 'o'],
-    [.62, {u: .82, f: .24, p: .84, w: -1.08, h: -.35, r: -.2, np: -.15, ny: .15, nr: -.5, j: .4, k: .6, q: 0, A: ['b', -.96, .92, .38], Ad: [-.9, -.2, -.2], eA: [.4, .3, .9], B: ['b', .76, .60, -.42], Bd: [.4, -.7, -.6], eB: [1, .4, -.4]}, 'l'],
+    [.21, {u: .94, f: -.12, p: .30, w: .95, h: .3, r: .16, np: .12, ny: 0, nr: .4, j: .3, k: .5, q: 0, A: ['b', .92, 1.62, -.62], VA: ['b', .66, 1.62, 1.16], Ad: [.6, .5, -.5], eA: [.7, .9, -.4], B: ['b', .40, .74, .62], Bd: [-.2, -.6, .7], eB: [1, .2, 0]}, 'o'],
+    [.265, {u: .92, f: -.14, p: .30, w: 1.05, h: .34, r: .18, np: .12, ny: 0, nr: .5, j: .4, k: .5, q: 0, A: ['b', .92, 1.66, -.70], VA: ['b', .72, 1.66, 1.10], Ad: [.6, .5, -.5], eA: [.7, .9, -.4], B: ['b', .40, .70, .62], Bd: [-.2, -.6, .7], eB: [1, .2, 0]}, 'l'],
+    [.36, {u: .90, f: .24, p: .58, w: -.20, h: 0, r: 0, np: 0, nr: 0, j: .9, k: .5, q: 0, A: ['t', .12, .02, .02, 'hea'], Ad: [-.7, .05, .7], eA: [1, .5, .1], B: ['b', .56, .60, .10], Bd: [.3, -.8, -.3], eB: [1, .3, -.4]}, 'i'],
+    [.44, {u: .84, f: .26, p: .80, w: -1.05, h: -.35, r: -.2, np: -.1, ny: .1, nr: -.4, j: .6, k: .6, q: 0, A: ['b', -.95, .96, .42], VA: ['b', -.62, 1.20, 1.30], Ad: [-.9, -.2, -.2], eA: [.4, .3, .9], B: ['b', .74, .62, -.40], Bd: [.4, -.7, -.6], eB: [1, .4, -.4]}, 'o'],
+    [.62, {u: .82, f: .24, p: .84, w: -1.08, h: -.35, r: -.2, np: -.15, ny: .15, nr: -.5, j: .4, k: .6, q: 0, A: ['b', -.96, .92, .38], VA: ['b', -.70, 1.16, 1.26], Ad: [-.9, -.2, -.2], eA: [.4, .3, .9], B: ['b', .76, .60, -.42], Bd: [.4, -.7, -.6], eB: [1, .4, -.4]}, 'l'],
     [.86, {}, 's']],
   /* 3: up on its toes, both arms high; both hands down the front of them, and it is on all fours at their feet, looking up, not moving */
   rake: [
     [.10, {}],
-    [.24, {u: 1.13, f: -.06, p: -.12, w: 0, r: 0, np: .75, nr: 0, j: .9, k: .3, q: 0, H: ['b', .46, 2.72, .16], Hd: [.1, .75, .6], eH: [1, .3, .2]}, 'o'],
-    [.30, {u: 1.14, f: -.08, p: -.16, w: 0, r: 0, np: .8, nr: 0, j: 1, k: .3, q: 0, H: ['b', .50, 2.76, .08], Hd: [.1, .8, .5], eH: [1, .3, .2]}, 'l'],
-    [.38, {u: .96, f: .30, p: .62, w: 0, r: 0, np: .1, nr: 0, j: 1, k: .5, q: 0, H: ['t', .13, .10, .02, 'nec'], Hd: [-.1, -.55, .8], eH: [1, .4, 0]}, 'i'],
+    [.24, {u: 1.13, f: -.06, p: -.12, w: 0, r: 0, np: .75, nr: 0, j: .9, k: .3, q: 0, H: ['b', .46, 2.72, .16], VH: ['b', .42, 1.52, 1.34], Hd: [.1, .75, .6], eH: [1, .3, .2]}, 'o'],
+    [.275, {u: 1.14, f: -.08, p: -.16, w: 0, r: 0, np: .8, nr: 0, j: 1, k: .3, q: 0, H: ['b', .50, 2.76, .08], VH: ['b', .44, 1.58, 1.32], Hd: [.1, .8, .5], eH: [1, .3, .2]}, 'l'],
+    [.365, {u: .96, f: .30, p: .62, w: 0, r: 0, np: .1, nr: 0, j: 1, k: .5, q: 0, H: ['t', .13, .10, .02, 'nec'], Hd: [-.1, -.55, .8], eH: [1, .4, 0]}, 'i'],
     [.47, {u: .60, f: .22, p: 1.26, w: 0, r: 0, np: -.35, nr: 0, j: .6, k: 1, q: 1, H: ['g', .34, 1.02], Hd: [0, -.35, 1], eH: [1, .9, -.1]}, 'o'],
     [.92, {u: .56, f: .20, p: 1.28, w: 0, r: 0, np: -.5, nr: .45, j: .15, k: 1, q: 1, H: ['g', .34, 1.02], Hd: [0, -.35, 1], eH: [1, .9, -.1]}, 's'],
     [1.12, {}, 's']],
@@ -105,17 +109,19 @@ const FMOV = {
     [.58, {u: .70, f: -.02, p: .98, w: 0, r: 0, np: .45, nr: .2, j: 1.15, k: 1, q: 1, H: ['t', .24, .10, -.02, 'che'], Hd: [-.1, -.8, .5], eH: [1, 1, 0]}, 'o'],
     [.72, {u: .46, f: .16, p: 1.42, w: 0, r: 0, np: 1.3, nr: 0, j: .15, k: 1, q: 1, H: ['t', .24, .10, -.02, 'che'], Hd: [-.1, -.8, .5], eH: [1, 1, 0]}, 'i'],
     [.90, {u: .48, f: .14, p: 1.38, w: 0, r: 0, np: 1.2, nr: 0, j: .1, k: 1, q: 1, shake: .8, H: ['t', .24, .10, -.02, 'che'], Hd: [-.1, -.8, .5], eH: [1, 1, 0]}, 'l'],
-    [1.02, {q: 1}, 's']],
+    [1.0, {u: .62, f: .0, p: 1.05, w: 0, r: 0, np: -.35, nr: .3, j: .3, k: 1, q: 1, H: ['t', .24, .10, -.02, 'che'], Hd: [-.1, -.8, .5], eH: [1, 1, 0]}, 'x'],
+    [1.2, {u: .61, f: .0, p: 1.05, w: 0, r: 0, np: -.4, nr: -.4, j: .2, k: 1, q: 1, H: ['t', .24, .10, -.02, 'che'], Hd: [-.1, -.8, .5], eH: [1, 1, 0]}, 'l'],
+    [1.36, {q: 1}, 's']],
   /* held: it unfolds, taller than it ever stands, the arms out wide and hanging from the wrists, and sways (rear); let go, it folds up
      over them, arms and all, down to the ground (fold: times from there) */
   rear: [
     [0, {}],
     [.12, {u: .74, f: -.10, p: 1.0, np: .1, j: .1, k: .7, q: 0, H: ['b', .50, .34, .34], Hd: [0, -.9, .3], eH: [1, .5, -.3]}, 'o'],
-    [.42, {u: 1.18, f: -.08, p: -.22, np: .85, nr: .15, j: .7, k: .2, q: 0, H: ['b', 1.12, 2.30, .12], Hd: [.35, -.5, .75], eH: [.4, .9, -.3]}, 's'],
-    [1.1, {u: 1.20, f: -.10, p: -.28, np: .95, nr: -.25, j: 1.1, k: .2, q: 0, H: ['b', 1.05, 2.52, .10], Hd: [.25, -.4, .9], eH: [.4, .9, -.3]}, 'l'],
-    [9, {u: 1.20, f: -.10, p: -.28, np: .95, nr: -.25, j: 1.1, k: .2, q: 0, H: ['b', 1.05, 2.52, .10], Hd: [.25, -.4, .9], eH: [.4, .9, -.3]}, 'l']],
+    [.42, {u: 1.18, f: -.08, p: -.22, np: .85, nr: .15, j: .7, k: .2, q: 0, H: ['b', 1.12, 2.30, .12], VH: ['b', .58, 1.44, 1.34], Hd: [.35, -.5, .75], eH: [.4, .9, -.3]}, 's'],
+    [1.1, {u: 1.20, f: -.10, p: -.28, np: .95, nr: -.25, j: 1.1, k: .2, q: 0, H: ['b', 1.05, 2.52, .10], VH: ['b', .52, 1.46, 1.34], Hd: [.25, -.4, .9], eH: [.4, .9, -.3]}, 'l'],
+    [9, {u: 1.20, f: -.10, p: -.28, np: .95, nr: -.25, j: 1.1, k: .2, q: 0, H: ['b', 1.05, 2.52, .10], VH: ['b', .52, 1.46, 1.34], Hd: [.25, -.4, .9], eH: [.4, .9, -.3]}, 'l']],
   fold: [
-    [0, {u: 1.20, f: -.10, p: -.28, np: .95, nr: 0, j: 1.1, k: .2, q: 0, H: ['b', 1.05, 2.52, .10], Hd: [.25, -.4, .9], eH: [.4, .9, -.3]}],
+    [0, {u: 1.20, f: -.10, p: -.28, np: .95, nr: 0, j: 1.1, k: .2, q: 0, H: ['b', 1.05, 2.52, .10], VH: ['b', .52, 1.46, 1.34], Hd: [.25, -.4, .9], eH: [.4, .9, -.3]}],
     [.13, {u: 1.02, f: .22, p: .45, np: .5, nr: 0, j: 1.1, k: .5, q: 0, H: ['b', .80, 1.85, 1.05], Hd: [-.3, -.4, .9], eH: [1, .5, .1]}, 'i'],
     [.24, {u: .56, f: .34, p: 1.32, np: .9, nr: 0, j: .9, k: 1, q: 1, H: ['g', .30, 1.36], Hd: [-.35, -.55, .7], eH: [1, .7, .1]}, 'l'],
     [.34, {u: .46, f: .34, p: 1.44, np: 1.3, nr: 0, j: .2, k: 1, q: 1, H: ['g', .22, 1.10], Hd: [-.6, -.5, .1], eH: [1, .8, .1]}, 'o'],
@@ -152,7 +158,7 @@ const FMOV = {
   sling: [
     [0, {u: 1.0, f: -.08, p: .94, np: .5, ny: -.3, nr: .6, j: .35, k: .5, q: 0, A: ['v', -.16, .16, .15], B: ['v', -.18, -.10, .16], eH: [1, .35, .3], hug: [0, 1.0, .66]}],
     [.24, {u: .78, f: -.05, p: .92, w: 1.0, h: .4, r: -.2, np: -.05, ny: 0, nr: .2, j: .4, k: .8, q: 0, A: ['v', 0, .06, .10], B: ['v', .02, .02, .12], eA: [1, .4, -.4], eB: [.5, .5, .8], hug: [.66, .70, .10]}, 's'],
-    [.31, {u: .76, f: -.08, p: .94, w: 1.1, h: .45, r: -.2, np: -.05, ny: 0, nr: .2, j: .5, k: .8, q: 0, A: ['v', 0, .06, .10], B: ['v', .02, .02, .12], eA: [1, .4, -.4], eB: [.5, .5, .8], hug: [.68, .68, -.02]}, 'l'],
+    [.29, {u: .76, f: -.08, p: .94, w: 1.1, h: .45, r: -.2, np: -.05, ny: 0, nr: .2, j: .5, k: .8, q: 0, A: ['v', 0, .06, .10], B: ['v', .02, .02, .12], eA: [1, .4, -.4], eB: [.5, .5, .8], hug: [.68, .68, -.02]}, 'l'],
     [.42, {u: .94, f: .22, p: .60, w: -.55, h: -.2, r: .1, np: 0, ny: .2, nr: 0, j: 1, k: .5, q: 0, H: ['v', .10, .02, .02], Hd: [-.2, .2, 1], eH: [1, .2, 0], hug: [-.02, 1.12, 1.10]}, 'i'],
     [.54, {u: .86, f: .24, p: .86, w: -1.0, h: -.35, r: 0, np: -.1, ny: .1, nr: -.3, j: .7, k: .6, q: 0, A: ['b', -.80, .96, .80], Ad: [-.8, -.2, .5], eA: [.6, .4, .6], B: ['b', .72, .60, -.30], Bd: [.4, -.7, -.5], eB: [1, .4, -.4]}, 'o'],
     [1.0, {}, 's']],
@@ -187,8 +193,8 @@ const FMOV = {
   /* and is flung low, from the side, the arm like a whip */
   fling: [
     [0, {}],
-    [.18, {u: .78, f: -.10, p: .84, w: 1.0, h: .3, r: -.15, np: -.05, ny: 0, nr: .3, j: .2, k: .7, q: 0, A: ['b', .96, .72, -.56], Ad: [.5, -.2, -.7], eA: [.8, .6, -.4], B: ['b', .30, .64, .72], Bd: [-.2, -.5, .8], eB: [1, .4, 0]}, 'o'],
-    [.31, {u: .84, f: .20, p: .70, w: -.4, h: -.1, r: .1, np: 0, nr: 0, j: .8, k: .6, q: 0, A: ['b', .30, 1.30, 1.22], Ad: [-.4, .2, .9], eA: [1, .2, 0], B: ['b', .60, .56, .0], Bd: [.3, -.8, -.3], eB: [1, .3, -.4]}, 'i'],
+    [.18, {u: .78, f: -.10, p: .84, w: 1.0, h: .3, r: -.15, np: -.05, ny: 0, nr: .3, j: .2, k: .7, q: 0, A: ['b', 1.0, .78, -.50], Ad: [.5, -.2, -.7], eA: [.5, .5, .7], B: ['b', .30, .64, .72], Bd: [-.2, -.5, .8], eB: [1, .4, 0]}, 'o'],
+    [.31, {u: .84, f: .20, p: .70, w: -.4, h: -.1, r: .1, np: 0, nr: 0, j: .8, k: .6, q: 0, A: ['b', .30, 1.30, 1.22], Ad: [-.4, .2, .9], eA: [1, .3, .1], B: ['b', .60, .56, .0], Bd: [.3, -.8, -.3], eB: [1, .3, -.4]}, 'i'],
     [.40, {u: .82, f: .22, p: .82, w: -1.05, h: -.3, r: 0, np: -.1, ny: .1, nr: -.3, j: .5, k: .6, q: 0, A: ['b', -.86, 1.24, .56], Ad: [-.9, .1, .1], eA: [.5, .3, .7], B: ['b', .72, .56, -.32], Bd: [.4, -.7, -.5], eB: [1, .4, -.4]}, 'o'],
     [.85, {}, 's']],
   /* struck: it jerks away and down onto its hands, scuttles to the side, and is up again looking for who it was */
@@ -211,7 +217,7 @@ const FMOV = {
     [9, {p: 1.0, np: -.4, j: .8, k: 1, H: ['b', .56, 1.0, 1.08], Hd: [.1, -.1, 1], eH: [1, .6, 0], FA: [.40, .46, .30], FB: [.40, .38, .20]}, 's']]
 };
 /* the same for every moment that says H, Hd or eH */
-for (const k in FMOV) for (const f of FMOV[k]) { const c = f[1]; for (const [h, a, b] of [['H', 'A', 'B'], ['Hd', 'Ad', 'Bd'], ['eH', 'eA', 'eB']]) if (c[h]) { c[a] = c[a] || c[h]; c[b] = c[b] || c[h] } }
+for (const k in FMOV) for (const f of FMOV[k]) { const c = f[1]; for (const [h, a, b] of [['H', 'A', 'B'], ['VH', 'VA', 'VB'], ['Hd', 'Ad', 'Bd'], ['eH', 'eA', 'eB']]) if (c[h]) { c[a] = c[a] || c[h]; c[b] = c[b] || c[h] } }
 
 /* ---------- what it is doing now: the movement, how far into it, and who for ---------- */
 function fightNow(R, e, dt) {
@@ -251,7 +257,7 @@ Rig.prototype.fight = function (e, dt) {
   const K = FMOV[N.k]; let i = 0; while (i < K.length - 1 && N.t >= K[i + 1][0]) i++;
   const j = min(i + 1, K.length - 1), a = K[i], b = K[j], u = j == i ? 1 : clamp((N.t - a[0]) / (b[0] - a[0])), F = O || {};
   /* another movement than a moment ago (or this one from the start): out of the pose it was in, quickly */
-  if (!O || O.end || O.k != N.k || N.t < O.t - .06) { F.fr = O ? O.at : null; F.tb = 0; F.at = null; F.g = [null, null]; F.end = 0 } else F.tb += dt;
+  if (!O || O.end || O.k != N.k || N.t < O.t - .06) { F.fr = O ? O.at : this.ha && this.ha[0] && this.ha[1] ? {n: {}, a: this.ha.map(q => [...q])} : null; F.tb = 0; F.at = null; F.g = [null, null]; F.end = 0 } else F.tb += dt;
   F.k = N.k; F.t = N.t; F.sa = N.arm ? -1 : 1; F.c0 = N.t < K[0][0] ? {} : a[1]; F.c1 = N.t < K[0][0] ? {} : b[1]; F.u = FEASE[b[2] || 's'](u);
   F.V = N.v != null ? G.ents && G.ents.find(x => x.id === N.v) : null; F.sh = lerp(F.c0.shake || 0, F.c1.shake || 0, F.u);
   F.q = (F.u < .5 ? F.c0 : F.c1).q;
@@ -261,7 +267,7 @@ Rig.prototype.fight = function (e, dt) {
 const fightLow = (R, e, v) => R.F && !R.F.end && R.F.q != null ? R.F.q > .5 : !!paleLow(R, e, v);
 /* one number of the pose: between the two moments; where a moment does not say, the body's own (b) */
 const fNum = (F, k, b) => lerp(F.c0[k] ?? b, F.c1[k] ?? b, F.u);
-const fMix = F => F.fr ? smooth(0, F.end ? .16 : .075, F.tb) : 1;
+const fMix = F => F.fr ? smooth(0, F.end ? .16 : F.k == 'rear' ? .22 : .075, F.tb) : 1;
 /* the body: [turned, bent, leaning, hips turned, hips] */
 Rig.prototype.fightBody = function (e, cy, cp, pr, hipY, pel, fw, lf) {
   const F = this.F, yaw = e.yaw, x = e.pos[0], z = e.pos[2], y = this.hy, rel = [pel[0] - x, pel[1] - y, pel[2] - z], sa = F.sa, c = this.clk;
@@ -295,7 +301,7 @@ function fightArc(sh, p, q, k, out) {
 function fightTurn(sh, u, v, k, L) { const w = acos(clamp(dot(u, v), -1, 1)); if (w < .02 || w > 3.1) return madd(sh, norm(mix3(u, v, k)), L); return madd(sh, add(mul(u, sin((1 - k) * w)), mul(v, sin(k * w))), L / sin(w)) }
 /* where one hand is told to be (rig space), or null: wherever it would be anyway */
 Rig.prototype.fightHand = function (i, K, c, d, e, sh, fw, lf, gy) {
-  const F = this.F, q = c[K]; if (!q) return null;
+  const F = this.F, q = e.fpv && c['V' + K] || c[K]; if (!q) return null;
   const sg = i ? -1 : 1, si = K == 'A' ? 1 : -1, x = e.pos[0], y = e.pos[1], z = e.pos[2], reach = this.l[0] + this.l[1], hl = .24, sd = F.sa * si;
   const at = (s, u, f) => [x + lf[0] * sg * s + fw[0] * f, y + u, z + lf[2] * sg * s + fw[2] * f];
   let p;
@@ -323,6 +329,7 @@ Rig.prototype.fightArm = function (e, i, sh, t, pole, fw, lf, gy) {
     if (D0 || D1) { d = D0 && D1 ? mix3(D0, D1, u) : D0 || D1; d = len(d) > .05 ? norm(d) : D1 }
   }
   const o = F.fr && F.fr.a[i]; if (o) { const q = add(sh, [lf[0] * o[0] + fw[0] * o[2], o[1], lf[2] * o[0] + fw[2] * o[2]]); p = m < 1 ? fightArc(sh, q, p, m, add(mul(lf, sg), mul(fw, .5))) : p }
+  /* (and never into the ground, however low the shoulders) */const g = gy(p[0], p[2]) + .11; if (p[1] < g) p = [p[0], g, p[2]];
   const r = sub(p, sh); F.now.a[i] = [r[0] * lf[0] + r[2] * lf[2], r[1], r[0] * fw[0] + r[2] * fw[2]];
   return [p, el, d, w];
 };
@@ -397,7 +404,7 @@ function fightMaul(m, a) {
   let part = 'torso', bd = 9; const sp = a.bod ? a.pt : madd(m.pos, f, K.off);
   if (P && P.hea) for (const [n, A, B] of PARTS) { if (typeof n == 'number' && !H.limb[n]) continue; for (let i = 0; i <= 3; i++) { const p = mix3(P[A], P[B], i / 3), d = hypot(p[0] - sp[0], p[2] - sp[2]); if (d < bd) { bd = d; part = n } } }
   a.hit = 1; const at = P && P.che ? add(typeof part == 'number' && !q[2] ? mix3(P[PARTS.find(x => x[0] === part)[1]], P[PARTS.find(x => x[0] === part)[2]], .5) : mix3(P.che, P.nec, q[2] ? .7 : .2), [0, .06, 0]) : add(H.pos, [0, .3, 0]);
-  const D = MC.stompD * rnd(.9, 1.1) * q[1] * (typeof part == 'number' ? .6 : 1);
+  const D = MC.stompD * rnd(.9, 1.1) * q[1] * (typeof part == 'number' ? .5 : 1);
   if (!alive(H)) { m.ate = G.t; m.hs = .05; bodyStruck(m, H, D, [f[0] * .4, .2, f[2] * .4], at); return }
   if (q[2]) fightBite(m, H, D); else monHitH(m, H, D, norm([f[0] * .5 + f[2] * (a.hn % 2 ? .5 : -.5), -.3, f[2] * .5 - f[0] * (a.hn % 2 ? .5 : -.5)]), .3, 'claw', at);
   if (alive(H)) { if (H.state == 'crawl' || H.state == 'ok') { setState(H, 'down'); H.deadDir = 1; H.fallK = [0, -1, 0] } H.stun = max(H.stun || 0, q[2] ? 1.4 : .9); H.dz = min(1.5, (H.dz || 0) + .2) }
@@ -420,4 +427,34 @@ function fightGrip(m, v) {
   if (F.leg) { v.an = {anR: [...W.hug]}; return true }
   v.an = {che: [...W.hug]}; if (m.state == 'kill' && F.t > 1.95 && !m.fatal) v.an.top = mix3(add(W.hug, [0, .45, 0]), add(W.hea, m3v(W.Rh, [0, -.10, .50])), smooth(1.95, 2.3, F.t));
   return true;
+}
+
+/* ---------- an AI of its kind (50-ai, while it strikes) ----------
+   The Pale One never stands and trades: round to a side, low, two or three slashes as quick as they come, off a few steps, dead
+   still, its head going from ear to ear; and again from another side. Whoever is down it stays with. True: this frame is its own */
+function fightAI(m, A, I, h, sees, gunner) {
+  const K = mfOf(m, 'ai'), P = A.kf || (A.kf = {v: 0, till: 0, st: 0, n: 2}), a = m.anim; if (!K.off) return false;
+  if (a && a.n == 'claw' && a.v) {
+    if (P.v == 0) P.n = K.cuts[r01() < .6 ? 1 : 0]; P.v = max(P.v, a.v); P.id = h.id;
+    if (a.v < P.n && a.v >= P.v && (a.age || 0) > .12 && lowBody(h) == false) I.atk = 1;
+    return false;
+  }
+  if (P.v && !a) {
+    const k = hardOf(), on = sees && h.id === P.id && h.state == 'ok' && !h.prone && dist2(h.pos, m.pos) < 6; P.v = 0;
+    if (on) { P.till = G.t + K.off[k] * (.8 + .5 * r01()); P.st = P.till + (gunner ? 0 : K.still[k] * (.6 + .9 * r01())); if (r01() < .6) A.dir *= -1; const b = atan2(m.pos[0] - h.pos[0], m.pos[2] - h.pos[2]) + A.dir * (.6 + .6 * r01()); P.a = b }
+  }
+  if (!(P.st > G.t)) return false;
+  /* (they went down, or ran for it, or it was hit: no waiting) */
+  if (!sees || h.state != 'ok' || dist2(h.pos, m.pos) > 9.5 || G.t - m.hitT < .5) { P.st = 0; return false }
+  if (P.till > G.t) { I.mx = sin(P.a); I.mz = cos(P.a); I.run = 1 } else { I.mx = I.mz = 0; I.run = 0; I.crouch = 1 }
+  return true;
+}
+const fightSide = (m, A, d, w) => { const s = mfOf(m, 'ai').side; return s && d > 3.4 ? A.dir * s * smooth(3.4, 9, d) * smooth(26, 14, d) + w * .4 : w };
+
+/* its own eyes go where its head goes, a part of the way and never at once: [forward, up], m; over somebody on the ground they are
+   above them, not past them. With Less motion they hardly move */
+const FEYE = {maul: [-.2, .4], spring: [-.2, .35], fold: [-.2, .1], rear: [-.1, .3], rise: [-.1, -.3], pounce: [0, -.45], skit: [0, -.3], cling: [-.15, 0], snatch: [-.1, -.25]};
+function fightEye(e, dt) {
+  const R = e.rig, F = R.F, q = F && !F.end && (F.k != 'spring' || F.t > .34) && FEYE[F.k] || [0, 0], k = .35 + .65 * clamp(S.shake ?? 1), o = R.eyF || (R.eyF = [0, 0]);
+  for (let i = 0; i < 2; i++) o[i] = damp(o[i], q[i] * k, 7, dt); return o;
 }
