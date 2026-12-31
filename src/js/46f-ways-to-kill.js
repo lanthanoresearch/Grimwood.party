@@ -141,11 +141,11 @@ function wayMove(e) {
   return e.mon && a && a.n == 'slam' && a.dash && (e.state == 'hold' || e.state == 'ok') ? {k: 'dashed', t: a.t || 0, arm: 1, v: e.vic} : null;
 }
 /* (46e fightGrip, 85 grips) by the chest; by the neck; laid across; on the ground; a half in each hand */
-/* swung hard in its hands (over the knee, down into the ground, off through the air): they go with its hands and not after them. How far
-   its hands may go in a frame for that */
+/* swung hard in its hands (over the knee, down into the ground, off through the air): they go with its hands and not after them. How fast
+   they follow at most, m/s */
 function swung(e) {
   const m = e.by != null && G.ents.find(x => x.id === e.by), a = m && m.anim; if (!a || m.vic !== e.id) return 0; const E = endOf(m);
-  return E ? E.mv == 'knee' && a.t > 1.1 && a.t < 1.75 ? .7 : 0 : m.state == 'hold' && (a.n == 'slam' && a.t > .3 || a.n == 'mthrow' && a.t > .2) ? 2 : 0;
+  return E ? E.mv == 'knee' && a.t > 1.1 && a.t < 1.75 ? 30 : 0 : m.state == 'hold' && (a.n == 'slam' && a.t > .3 || a.n == 'mthrow' && a.t > .2) ? 25 : 0;
 }
 /* taken from behind they hang upright before it, back straight, hips under the chest (by the chest alone they doubled over forward) */
 const hangsUp = (m, v, c) => v.gs == 'b' && v.state != 'dead' ? {pel: add(c, [sin(m.yaw) * .07, -.4 * sizeOf(v), cos(m.yaw) * .07])} : null;
