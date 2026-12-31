@@ -7,28 +7,32 @@
 //      text, and again when the name, the window or the text size changes. Under 11 px it ends in dots, never before.
 // Usage: node scripts/build.mjs && node scripts/test-one-line.mjs [outDir] [size=desk,up,...]   (server: npm install)
 import {createRequire} from 'node:module'; import {mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync, mkdirSync, rmSync} from 'node:fs';
-import {join, dirname} from 'node:path'; import {tmpdir} from 'node:os'; import {spawn} from 'node:child_process'; import {fileURLToPath} from 'node:url'; import {navInit} from './lib-nav.mjs';
+import {createHash} from 'node:crypto'; import {join, dirname} from 'node:path'; import {tmpdir} from 'node:os'; import {spawn} from 'node:child_process'; import {fileURLToPath} from 'node:url'; import {navInit} from './lib-nav.mjs';
 const root = dirname(dirname(fileURLToPath(import.meta.url))), WebSocket = createRequire(join(root, 'server/package.json'))('ws'), {chromium} = createRequire(import.meta.url)('playwright');
 const out = process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '', only = (process.argv.find(a => a.startsWith('size=')) || '').slice(5).split(',').filter(Boolean), sleep = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (c, t) => { console.log((c ? '  ok   ' : '  FAIL ') + t); if (!c) bad++ };
 
 /* ---------- 1: the service worker, with a stand-in for the browser's caches ---------- */
 {
-  const O = 'https://x.test', full = q => typeof q == 'string' ? new URL(q, O + '/').href : q.url, stores = new Map(); let net = [];
-  class Store { m = new Map(); async match(q) { return this.m.get(full(q)) } async put(q, r) { this.m.set(full(q), r) } async delete(q) { return this.m.delete(full(q)) } async keys() { return [...this.m.keys()].map(url => ({url})) } async addAll() {} }
+  const O = 'https://x.test', full = q => typeof q == 'string' ? new URL(q, O + '/').href : q.url, stores = new Map(), sum = s => createHash('sha256').update(s).digest('hex').slice(0, 10); let net = [], disk = {}, old = {};
+  class Store { m = new Map(); async match(q) { const r = this.m.get(full(q)); return r && r.clone() } async put(q, r) { this.m.set(full(q), r) } async delete(q) { return this.m.delete(full(q)) } async keys() { return [...this.m.keys()].map(url => ({url})) } async addAll() {} }
   const caches = {open: async n => stores.get(n) || (stores.set(n, new Store()), stores.get(n)), keys: async () => [...stores.keys()], delete: async n => stores.delete(n), match: async q => { for (const s of stores.values()) { const r = await s.match(q); if (r) return r } }};
-  const worker = async (v, H) => {
-    const on = {}, src = readFileSync(join(root, 'src/sw.js'), 'utf8').replace('__VERSION__', v).replace('/*__HASH__*/', Object.entries(H).map(([k, h]) => `'${k}': '${h}'`).join(', ')).replace('/*__FILTER__*/', '');
-    new Function('self', 'caches', 'fetch', 'location', 'Request', src)({addEventListener: (k, f) => on[k] = f, skipWaiting() {}, clients: {claim() {}}, registration: {scope: O + '/'}}, caches, async (q, o) => { if (!o || o.cache != 'only-if-cached') net.push(full(q)); return {ok: true, status: 200, clone() { return this }} }, {origin: O}, class { constructor(u) { this.url = full(u) } });
+  /* (disk: what is on the server; old: what the browser's own cache still holds; F: what this version of the game was built with) */
+  const fetch = async (q, o) => { const p = new URL(full(q)).pathname.slice(1), mine = o && o.cache == 'only-if-cached'; if (!mine) net.push(p); return new Response((mine && old[p]) || disk[p] || '') };
+  const worker = async (v, F) => {
+    disk = F; const on = {}, src = readFileSync(join(root, 'src/sw.js'), 'utf8').replace('__VERSION__', v).replace('/*__HASH__*/', Object.entries(F).map(([k, s]) => `'${k}': '${sum(s)}'`).join(', ')).replace('/*__FILTER__*/', '');
+    new Function('self', 'caches', 'fetch', 'location', 'Request', src)({addEventListener: (k, f) => on[k] = f, skipWaiting() {}, clients: {claim() {}}, registration: {scope: O + '/'}}, caches, fetch, {origin: O}, class { constructor(u) { this.url = full(u) } });
     let p; on.activate({waitUntil: q => p = q}); await p;
-    const get = async u => { net = []; let p; on.fetch({request: {url: O + u, method: 'GET', mode: 'cors'}, respondWith: q => p = q}); await p; await sleep(5); return net.length };
+    const get = async u => { net = []; const L = []; let p; on.fetch({request: {url: O + u, method: 'GET', mode: 'cors'}, respondWith: q => p = q, waitUntil: q => L.push(q)}); const r = await p; get.got = await r.text(); await Promise.all(L); return net.length };
     get.keep = async L => { let p; on.message({data: {gw: 'keep', L: L.map(u => O + u)}, waitUntil: q => p = q}); await p }; return get;
   };
-  const P = '/assets/ui/things.webp?v=1', M = '/assets/models/human.bin?v=5', a = await worker('one', {'assets/ui/things.webp': 'aa', 'assets/models/human.bin': 'bb'}); await a(P); await a(M);
-  ok(await a(P) == 0, 'the second time the pictures come from the device');
+  const P = '/assets/ui/things.webp?v=1', M = '/assets/models/human.bin?v=5', F = '/assets/models/feet.bin?v=5', a = await worker('one', {'assets/ui/things.webp': 'aa', 'assets/models/human.bin': 'bb'}); await a(P); await a(M);
+  ok(await a(P) == 0 && a.got == 'aa', 'the second time the pictures come from the device');
   const b = await worker('two', {'assets/ui/things.webp': 'aa', 'assets/models/human.bin': 'cc', 'assets/models/feet.bin': 'dd'});
-  ok(await b(P) == 0, 'and after an update too, when they are the same'); ok(await b(M) == 1, 'a file that did change is fetched again, whatever its address says'); ok(await b(M) == 0, 'and is kept from then on');
-  await b.keep(['/assets/models/feet.bin?v=5']); ok(await b('/assets/models/feet.bin?v=5') == 0, 'what the page fetched on the first visit, before it was there, is kept too');
+  ok(await b(P) == 0 && b.got == 'aa', 'and after an update too, when they are the same'); old = {'assets/models/human.bin': 'bb'}; await b.keep([M]); ok(await b(M) == 1 && b.got == 'cc', 'a file that did change is fetched again, whatever its address says and whatever the browser still has'); ok(await b(M) == 0 && b.got == 'cc', 'and is kept from then on');
+  await b.keep([F]); ok(await b(F) == 0 && b.got == 'dd', 'what the page fetched on the first visit, before it was there, is kept too');
+  disk = {...disk, 'assets/models/human.bin': 'ee'}; const c = await worker('three', {'assets/ui/things.webp': 'aa', 'assets/models/human.bin': 'ee'}); const K = (await (await caches.open('grimwood-kept')).keys()).map(q => q.url);
+  ok(K.length == 1 && K[0].includes('things'), 'an update throws out what changed and what is no longer used, and nothing else'); disk = {'assets/models/human.bin': 'ff'}; await c(M); ok(await c(M) == 1, 'a file of the next version is not kept for this one');
   const built = readFileSync(join(root, 'sw.js'), 'utf8'); ok(/'assets\/ui\/things\.webp': '\w{10}'/.test(built), 'the built service worker knows what is in each file');
 }
 

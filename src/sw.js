@@ -7,13 +7,23 @@ const SOUND = 'grimwood-sound', isSound = u => u.pathname.startsWith('/assets/au
 // a new version fetches only what did change, and the pictures of the menus are there at once and never behind the big files
 const KEPT = 'grimwood-kept', HASH = {/*__HASH__*/};
 const keptKey = u => { const h = HASH[u.pathname.slice(1)]; return h ? u.origin + u.pathname + (u.search ? u.search + '&' : '?') + 'h=' + h : '' };
+// kept only when it is what HASH says: an old copy the browser still had, or a file of the next version, would stay for good. It takes
+// the place of the one before
+const keepIt = async (k, url, r) => {
+  const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (!sum.startsWith(HASH[url.pathname.slice(1)])) return;
+  for (const q of await k.keys()) if (new URL(q.url).pathname === url.pathname) await k.delete(q);
+  await k.put(keptKey(url), r);
+};
+// what this version has no use for goes
+const keptTidy = async () => { const k = await caches.open(KEPT); for (const q of await k.keys()) { const u = new URL(q.url); if (HASH[u.pathname.slice(1)] !== u.searchParams.get('h')) await k.delete(q); } };
 const CORE = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png', 'icons/badge-96.png', 'favicon.ico'];
 self.addEventListener('install', e => {
   // cache: 'reload' so a new version never copies stale files out of the browser's own cache
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('grimwood-') && k !== CACHE && k !== SOUND && k !== KEPT).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('grimwood-') && k !== CACHE && k !== SOUND && k !== KEPT).map(k => caches.delete(k)))).then(keptTidy).catch(() => {}).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
@@ -37,7 +47,7 @@ self.addEventListener('fetch', e => {
   const kept = keptKey(url);
   if (kept) {
     e.respondWith(caches.open(KEPT).then(k => k.match(kept).then(hit => hit || fetch(req, {cache: 'no-cache'}).then(r => {
-      if (r.status === 200) { const c = r.clone(); k.keys().then(L => Promise.all(L.filter(q => new URL(q.url).pathname === url.pathname).map(q => k.delete(q)))).then(() => k.put(kept, c)).catch(() => {}); }
+      if (r.status === 200) e.waitUntil(keepIt(k, url, r.clone()).catch(() => {}));
       return r;
     }))));
     return;
@@ -55,7 +65,7 @@ self.addEventListener('message', e => {
   e.waitUntil(caches.open(KEPT).then(async k => {
     for (const u of e.data.L.slice(0, 80)) try {
       const url = new URL(u), key = url.origin === location.origin && keptKey(url); if (!key || await k.match(key)) continue;
-      const r = await fetch(u, {cache: 'only-if-cached', mode: 'same-origin'}); if (r.status === 200) await k.put(key, r);
+      const r = await fetch(u, {cache: 'only-if-cached', mode: 'same-origin'}); if (r.status === 200) await keepIt(k, url, r);
     } catch (x) {}
   }));
 });
