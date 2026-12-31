@@ -44,6 +44,7 @@ function inkLay(p, r0, r1, R, I, s) {
 function inkMix(q, g, s, top) { const {a, s: S_, h} = EINK, k = g / (a[q] + g); S_[q] += (s - S_[q]) * k; h[q] += (top - h[q]) * k; a[q] += g }
 /* the ground round something that goes on sounding is kept at I, softly come up to; no more than that however long it lasts */
 function inkHold(p, R, I, s, dt) {
+  if (!(dt > 0)) return;
   const {a} = EINK, k = 1 - exp(-6 * dt);
   inkDisc(p[0], p[2], R, (q, d) => { const t = I * smooth(R, R * .25, d), o = t - a[q]; if (o > 0) inkMix(q, o * k + 1e-6, s, p[1] + 1 + sqrt(R * R - d * d)) });
 }
@@ -55,7 +56,7 @@ function inkDry(dt) {
   for (let q = 0, o = 0; q < n; q++, o += 2) {
     let v = a[q]; const t = b[q];
     if (v > 0) { v -= v * min(.5, dt / s[q]) + e; if (v < 0) v = 0 }
-    if (t > v) { const g = (t - v) * up, w = g / (v + g); s[q] += (2 - s[q]) * w; h[q] += (bh[q] - h[q]) * w; v += g }
+    if (t > v && up > 0) { const g = (t - v) * up, w = g / (v + g); s[q] += (2 - s[q]) * w; h[q] += (bh[q] - h[q]) * w; v += g }
     a[q] = v; px[o] = lut[v * k | 0]; const y = (h[q] - y0) * yk; px[o + 1] = y < 0 ? 0 : y > 255 ? 255 : y;
   }
 }

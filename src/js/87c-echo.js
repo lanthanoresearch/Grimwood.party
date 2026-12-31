@@ -253,7 +253,7 @@ if(uEcho>0.){float z=sky?900.:L,zc=lz(d);vec2 pq=uPx*1.5;
   col=mix(col,vec3(.52,.16,.07),(1.-exp(-blot*.9))*.55);
   /* off the screen: that edge darkens */
   float ed=max(abs(v.x*2.-1.),abs(v.y*2.-1.));vec2 sq=(v*2.-1.)*vec2(uPx.y/uPx.x,1.),sd=sq/max(length(sq),.001);
-  for(int i=0;i<6;i++){if(i>=uEAN)break;vec4 a=uEA[i];float m=pow(max(dot(sd,a.xy),0.),12.)*smoothstep(.55,1.,ed)*a.z;col=mix(col,vec3(.42,.13,.06),min(m*.4,.4));}
+  float es=0.;for(int i=0;i<6;i++){if(i>=uEAN)break;vec4 a=uEA[i];es+=pow(max(dot(sd,a.xy),0.),12.)*a.z;}col=mix(col,vec3(.42,.13,.06),.42*(1.-exp(-es*1.1))*smoothstep(.55,1.,ed));/* (many at once: no darker than one loud one) */
   /* who moves: ember where the body faces, near black at its edges, trembling a little as sound does */
   if(uEbK>.5){vec2 e=1.2/vec2(textureSize(uEb,0));vec2 tr=(texture(uNo,v*vec2(3.1,2.3)+uTime*vec2(.9,.7)).rg-.5)*uPx*5.;vec2 u=v+tr;
    vec2 b=(2.*texture(uEb,u).rg+texture(uEb,u+e).rg+texture(uEb,u-e).rg+texture(uEb,u+vec2(e.x,-e.y)).rg+texture(uEb,u+vec2(-e.x,e.y)).rg)/6.;float bk=smoothstep(.04,.62,b.x)*max(b.x,.0)/max(b.x,.62);bk=max(bk,b.x);
