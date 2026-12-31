@@ -37,6 +37,7 @@ const REQ_TTL = 30 * 864e5;                             // a request (answered "
 const DIR_PAGE = 24;                                    // people per page of the directory
 const PV0 = {made: 0, first: 0, nfr: 0, on: 'all'};      // profile privacy: the optional fields are off by default
 const ON_VIS = ['all', 'fr', 'no'];
+const MODE_RE = /^[a-z]{2,12}$/;                        // a mode of the game, in the totals
 const ACH_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 /* names compared the way people type them: any case, accents and spacing ignored */
 const fold = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -123,12 +124,21 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     catch (e) { log('could not save accounts', e.message); }
   }
   /* play totals: n nights, s survived, k kills as the monster, m nights as the monster, t seconds in the woods,
-     w metres on foot, x hits landed, mp nights on each map, f the first night (when they started playing) */
+     w metres on foot, x hits landed, mp nights on each map, f the first night (when they started playing). For the levels (src/js/79-levels.js, levelSt says the same):
+     g games somebody could win, v how many of them were won, md both for each mode. Totals from before wins were counted: nights survived are
+     won, and as the monster every two kills are, one a night at most */
   function stOf(st) {
     st = obj(st);
-    const o = {n: 0, s: 0, k: 0, m: 0, t: 0, w: 0, x: 0, mp: {}, f: 0};
+    const o = {n: 0, s: 0, k: 0, m: 0, t: 0, w: 0, x: 0, mp: {}, f: 0, g: 0, v: 0, md: {}};
     for (const k of ['n', 's', 'k', 'm', 't', 'w', 'x', 'f']) o[k] = int(st[k], 0, 1e13);
     for (const [k, v] of Object.entries(obj(st.mp))) if (/^[0-9]$/.test(k)) o.mp[k] = int(v, 0, 1e7);
+    if (st.g == null) { const s = Math.min(o.s, o.n); o.g = o.n; o.v = s + Math.min(o.m, o.n - s, Math.floor(o.k / 2)); }
+    else { o.g = int(st.g, 0, o.n); o.v = int(st.v, 0, o.g); }
+    let left = o.g, won = o.v;
+    for (const [k, x] of Object.entries(obj(st.md)).slice(0, 12)) {
+      const n = int(obj(x).n, 0, left), v = int(obj(x).v, 0, Math.min(n, won)); if (!MODE_RE.test(k) || !n) continue;
+      o.md[k] = {n, v}; left -= n; won -= v;
+    }
     return o;
   }
   function freeFc() { for (let i = 0; i < 1000; i++) { const c = randCode(6); if (!byFc.has(c)) return c; } return randCode(8).slice(0, 6); }
@@ -757,6 +767,12 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
       st.n++; st.s += d.s ? 1 : 0; st.k += int(d.k, 0, 12); st.m += d.m ? 1 : 0;
       st.t += int(d.t, 0, 4000); st.w += int(d.w, 0, 40000); st.x += int(d.x, 0, 300);
       const mp = int(d.mp, -1, 9); if (mp >= 0) st.mp[mp] = (st.mp[mp] || 0) + 1;
+      /* v: 1 won, 0 not, -1 a night nobody could win; a page from before that says only who survived and what the monster got */
+      const v = d.v == null ? (d.s || d.m && int(d.k, 0, 12) >= 2 ? 1 : 0) : int(d.v, -1, 1);
+      if (v >= 0) {
+        st.g++; st.v += v; const mo = String(d.mo || '');
+        if (MODE_RE.test(mo) && (Object.hasOwn(st.md, mo) || Object.keys(st.md).length < 12)) { const x = st.md[mo] = Object.hasOwn(st.md, mo) ? st.md[mo] : {n: 0, v: 0}; x.n++; x.v += v; }
+      }
       if (!st.f) st.f = Date.now();
     }
     return took;
