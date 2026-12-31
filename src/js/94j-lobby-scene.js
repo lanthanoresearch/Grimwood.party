@@ -220,7 +220,7 @@ function lobCamTick(dt) {
   }
   MENU.camInfo = {cam, D, hx, hy}; lobNames(dt);
   /* (a phone draws those farther off as far as they are: 12-human) */
-  for (const h of G.ents) if (h._w) { const far = dist(h.pos, cam); h.show = Q !== QUAL.low || far < (h.show ? 6.3 : 5.9) ? 1 : 0 }
+  for (const h of G.ents) if (h._w) { const far = dist(h.pos, cam); h.show = h !== own && PACE.lite && far > 3 ? 0 : Q !== QUAL.low || far < (h.show ? 6.3 : 5.9) ? 1 : 0 }
   DOF.focus = d; DOF.amt = 0; DOF.on = 1;
   const m = G.ents[0]; if (m && typeof monTick == 'function') { try { monTick(m, cam, dt) } catch (e) {} }
   return {cam, D, fov, foc: {pos: lobAt(0, 0), id: -1, rig: own.rig}};

@@ -82,9 +82,10 @@ function actUp(job){const e=G.me;if(IN.jd){IN.jd.delete(job||'act');if(IN.jd.siz
 function holdTick(e){/* holding Use with a light: put the torch out, click the flashlight */if(IN.uk&&!IN.uh&&performance.now()-IN.ut>620&&e.lt&&!e.mon&&(IN.uk=='bulb'||IN.uk=='hit')&&!e.anim&&!monNear(e)&&jobHere('hlight')){IN.uh=1;IN.e.f=1}if(IN.aid&&!interactAs(e,JBIT.help))IN.d.bind=1}
 function say(t,s=3){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,s*1000)}
 /* --- frame --- */
-let last=0,T0=0,running=false,paused=false,waiting=0,ftA=16,ftN=0,netT=0,inT=0,menuR=null;
+let last=0,T0=0,running=false,paused=false,waiting=0,netT=0,inT=0,menuR=null;
 function flick(i){const t=T0;return .86+.09*sin(t*11.3+i*7)+.07*sin(t*23.7+i*3)+.05*sin(t*5.1+i)}
-function frame(now){if(!running)return;requestAnimationFrame(frame);/* frame rate limit, Settings > Graphics (97-graphics) */if(GFX.fps&&now-last<1000/GFX.fps-3)return;const raw=now-last;last=now;const fk=GFX.fps?max(1,60/GFX.fps):1;if(raw>4&&raw<400*fk){ftA=lerp(ftA,raw/fk,.04);if(++ftN>70&&G.phase!='menu'&&!document.hidden){ftN=0;if(GFX.dyn&&ftA>27&&dynScale>.5)dynScale=max(.5,dynScale-.1);else if(ftA>45&&Q!==QUAL.low&&!G.slowMsg){G.slowMsg=1;say('Running slowly? Lower the graphics: menu, Settings, Graphics.',6)}else if(ftA<13.5&&dynScale<1)dynScale=min(1,dynScale+.05)}}/* nothing stops the night, alone or with others (owner msg 124): 'paused' only means that a menu is over it and you stand still */tick(min(.05,max(.001,raw/1000)))}
+/* the frame rate limit: Settings > Graphics; and how it keeps up, in the woods and while people wait (97-graphics, pace) */
+function frame(now){if(!running)return;requestAnimationFrame(frame);const lim=paceLim();if(lim&&now-last<1000/lim-3)return;const raw=now-last;last=now;pace(raw,lim?max(1,60/lim):1);/* nothing stops the night, alone or with others (owner msg 124): 'paused' only means that a menu is over it and you stand still */tick(min(.05,max(.001,raw/1000)))}
 const solo=()=>!!(G.setup&&G.setup.solo);const EDGE=['atk','thr','jump','f','g','x','n','q','roar','grab','canc','fk','hk','sb','sh'];
 /* each piece fenced (00-core): an exception in one never stops the rest of the frame, never freezes the screen */
 function tick(dt){T0+=dt;if(WIN.busy)fenced('winter',winTick);/* the winter wood, made while people choose (30b) */fenced('input',padPoll,dt);fenced('logic',logic,dt);/* achievements (96b-ach) */if(typeof achTick=='function')fenced('ach',achTick,dt);fenced('map',mapTick);fenced('draw',draw,dt)}
