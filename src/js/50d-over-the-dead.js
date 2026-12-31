@@ -53,8 +53,10 @@ function mullBegin(m, A) {
     const d = dist(h.pos, m.pos);
     if (h.state == 'dead') {
       if (D.has(h)) continue; D.add(h);
-      /* somebody who died far off, or long after: it does not know, and nothing about it changes */
-      if (!((h.deadT || 0) < 3) || d > 24 || !(G.t - (h.hurtT ?? -99) < 5 || h.by === m.id) || rimOver(h.pos) || h.under > .6) continue;
+      /* the one it is over anyway: it does not notice */
+      if (A.mu && A.mu.h === h) continue;
+      /* its own blow, or it was at them when the blood ran out; anybody else who dies (one it left, say) it knows nothing of, and nothing about it changes */
+      if (!((h.deadT || 0) < 3) || d > 24 || !(isMonHow(h.how) || A.tg === h.id && A.mode == 'strike') || rimOver(h.pos) || h.under > .6) continue;
       if (b) mullNote(A, b, 0); b = h;
     } else if (A.tg === h.id && A.mode == 'strike' && d < 5 && h.hurtT > (h.muB || 0) && G.t - h.hurtT > .25 && G.t - h.hurtT < 1.5 && !(m.anim && m.anim.t > .3) && !isLeft(h) && lowBody(h)) {
       /* one blow, one look (what the blow itself brought out of them does not count) */
@@ -113,6 +115,8 @@ function mullCall(m, A, H, V) {
   if (A.muc > G.t) return null; A.muc = G.t + .25; const k = hardOf(), T = mullKind(m); let best = null, bs = 0;
   for (const o of H) {
     if (o === V.h || isLeft(o)) continue; const K = A.know.get(o.id), d = dist(o.pos, m.pos), loud = o.loudT > G.t - .6;
+    /* one more lying there without a move: nothing to choose between them and the dead */
+    if (o.state != 'ok' && !loud && mullStillNow(o)) continue;
     if (!(K && K.q > 0 && G.t - K.t < .5) && !(loud && d < 90)) continue;
     const v = hypot(o.vel[0], o.vel[2]), see = K && K.q == 2, aims = gunHot(o) && o.aim && d < 34 && looksAt(o, m.pos, .97);
     let s = (see ? .25 : .06) + .7 * smooth(26, 5, d) + (v > 3.5 ? .3 : 0) + (lightOf(o) && d < 45 ? .2 : 0) + (aims ? .5 : 0); if (o.state != 'ok') s *= .6;
@@ -127,12 +131,14 @@ function mullCall(m, A, H, V) {
 }
 /* what it does next: never the same twice running, seldom one of the last two */
 function mullPick(m, V) {
-  const T = mullKind(m), W = V.n || V.vis ? MULL_ACTS : MULL_FIRST, L = []; let s = 0;
+  const T = mullKind(m), W = V.n || V.vis ? MULL_ACTS : MULL_FIRST, L = [], rim = worldAvoid(V.p[0], V.p[2]); let s = 0;
   for (const n in W) {
     let w = W[n] * T[n] * (n == V.old[0] ? 0 : n == V.old[1] ? .3 : 1);
     if (n == 'hit') w *= V.hits > 0 ? V.hard * (V.vis ? .5 : 1) : 0;
     if (n == 'lift' && V.calm) w *= .4;
     if (V.gone && !/stand|sniff|look|circle/.test(n)) w = 0;
+    /* (by the edge of the world: nothing that takes it round them or away with them, and no blow from the outer side) */
+    if (rim && (n == 'circle' || n == 'drag' || n == 'hit' && rimDist(m.pos[0], m.pos[2]) > rimDist(V.p[0], V.p[2]) - .4)) w = 0;
     if ((n == 'off' || n == 'drag') && V.end - G.t < 5) w = 0;
     /* (torn in two, or in the water: not one body to be lifted) */
     if ((n == 'lift' || n == 'drag') && (V.h.torn || V.h.wL != null || structAt(V.p[0], V.p[2]))) w = 0;
@@ -156,7 +162,7 @@ function mullDo(m, A, I, V, H, face, dt) {
   if (n != 'off' && n != 'look') body();
   if (n == 'hit') {
     if (m.anim) { if (m.anim.n == 'smash' && m.anim.rel == null) I.ah = V.gap > G.t ? 1 : 0; return false }
-    if (V.left < 1) return true;
+    if (V.left < 1 || G.t > V.a1) return true;
     /* mostly a foot; both fists; or its hands get hold of something and wrench at it */
     const fists = V.sty > .62 && V.sty < .8, pull = V.sty > .8;
     if (!near(fists ? 2.35 : 1.95)) return false;
@@ -220,14 +226,20 @@ function mullHaul(m, A, I, V) {
   A.wy = V.ang; A.wp = -.15; const p = [m.pos[0] + sin(V.ang) * 8, m.pos[1], m.pos[2] + cos(V.ang) * 8];
   go(m, I, p, 0, .5); if (A.nogo > G.t - .1 || worldAvoid(p[0], p[2])) { V.ang += 1.2; A.nogo = -9 }
 }
+/* what it does over them moves it by small steps that look for no way: never out over the edge of the world, nor into deep water */
+function mullEdge(m, I, V) {
+  const l = hypot(I.mx || 0, I.mz || 0); if (l < .05) return; const [x, , z] = m.pos, px = x + I.mx / l * 1.7, pz = z + I.mz / l * 1.7;
+  if (worldAvoid(px, pz)) { const r = hypot(x, z) || 1, o = (I.mx * x + I.mz * z) / r; if (o > -.05) { I.mx -= (o + .3) * x / r; I.mz -= (o + .3) * z / r; if (V.dir) V.dir *= -1 } return }
+  const w = waterAt(px, pz); if (w != null && w - terrainH(px, pz) > 1.1 && !(m.under > .3)) { I.mx = I.mz = 0; if (V.act == 'circle' && !(V.gap > G.t)) { V.dir *= -1; V.gap = G.t + 1 } }
+}
 /* from monAI, every step it is on its feet. true: this step is decided. H: everybody living; sc, press: as there */
 function mullStep(m, A, I, H, face, set, dt, sc, press) {
-  mullBegin(m, A); const V = A.mu, k = hardOf();
+  mullBegin(m, A); const V = A.mu, k = hardOf(); if (!V && A.mode == 'over') set('prowl');
   if (!V) return mullAgain(m, A, H, set, dt);
   A.why = 'over'; A.free = false; const h = V.h;
   /* something else decided for it: pain, a decoy, the great gun, somebody it had struck a moment ago */
-  if (A.mode != 'over' || m.state != 'ok' || m.wsw) { mullDrop(m, A); return false }
-  if (G.t - m.hitT < .25 && m.lastBy != null) { const o = H.find(o => o.id === m.lastBy); if (o && dist(o.pos, m.pos) < 55) { mullDrop(m, A); A.tg = o.id; A.sel = G.t + 6; A.rest = 0; const K = A.know.get(o.id); if (K) { K.p = [...o.pos]; K.t = G.t; K.q = max(K.q, 1); K.lp = [...o.pos]; K.lt = G.t } if (dist(o.pos, m.pos) < 24 || k > 1) set('strike', {pl: G.t}); else set('prowl', {rest: 0}); return false } }
+  if (A.mode != 'over' || m.state != 'ok' || m.wsw) { mullDrop(m, A); if (A.mode == 'over') set('prowl'); return false }
+  if (G.t - m.hitT < .25 && m.lastBy != null) { const o = H.find(o => o.id === m.lastBy); if (o) { mullDrop(m, A); A.tg = o.id; A.sel = G.t + 6; A.rest = 0; const K = A.know.get(o.id); if (K) { K.p = [...o.pos]; K.t = G.t; K.q = max(K.q, 1); K.lp = [...o.pos]; K.lt = G.t } if (dist(o.pos, m.pos) < (k > 1 ? 55 : 24)) set('strike', {pl: G.t}); else set('prowl', {rest: 0}); return false } }
   if (!V.gone && mullGone(V)) { V.gone = 1; V.end = min(V.end, G.t + 2.5 + r01() * 4); if (m.anim && /hang|drag|paw/.test(m.anim.n)) m.anim = null; V.act = '' }
   if (!V.gone && alive(h)) {
     if (h.state == 'held') return true;
@@ -244,6 +256,7 @@ function mullStep(m, A, I, H, face, set, dt, sc, press) {
   if (!V.act || mullDo(m, A, I, V, H, face, dt)) { if (V.act == 'look') V.see = null; mullAct(m, V, V.n || V.end - G.t > 2.2 ? mullPick(m, V) : r01() < .5 ? 'stand' : 'look') }
   /* over it, never on it */
   if (!V.gone && !m.anim && V.act != 'hit') { const c = mullAt(V), x = m.pos[0] - c[0], z = m.pos[2] - c[2], d = hypot(x, z); if (d < 1.05 && d > .01) { I.mx += x / d * .7; I.mz += z / d * .7 } }
+  if (V.act != 'off') mullEdge(m, I, V);
   return true;
 }
 /* not at anybody: does it go back to one it left; and one it took for dead who stirs has it back */
@@ -282,8 +295,10 @@ function mullGrips() {
   const N = new Set();
   for (const m of G.ents) {
     const a = m.mon && m.anim, W = a && (MULL_AN[a.n] || a.n == 'paw') && m.state == 'ok' ? m.rig.w : null; if (!W || !W.haR) continue;
-    const v = G.ents.find(x => x.id === a.vid), R = v && v.rig && v.rig.rag; if (!v || !R || v.state != 'dead' || v.kept || R.lost || dist2(bodyMid(v), m.pos) > 4.5) continue;
-    if (a.n == 'paw') { if (G.host && !a.hit && a.t > .46) { a.hit = 1; mullPaw(m, v) } continue }
+    const v = G.ents.find(x => x.id === a.vid), R = v && v.rig && v.rig.rag;
+    /* (a push is the same push, dead or not) */
+    if (a.n == 'paw') { if (G.host && v && !a.hit && a.t > .46 && (v.state == 'dead' ? bodyThere(v) : lowBody(v)) && dist2(bodyMid(v), m.pos) < 3) { a.hit = 1; mullPaw(m, v) } continue }
+    if (!v || !R || v.state != 'dead' || v.kept || R.lost || dist2(bodyMid(v), m.pos) > 4.5) continue;
     const drop = a.n == 'hang' && a.t > a.len - (a.k == 2 ? .78 : .5);
     if (a.t < .45 || drop || a.t > a.len - .1) { if (drop && a.k == 2 && v.anH) { const f = dirOf(m.yaw), s = [f[0] * 1.2, -5.5, f[2] * 1.2]; v.anH = 0; v.an = null; mullLoose(v); R.anS = R.anT = R.anP = null; for (const q in R.p) for (let i = 0; i < 3; i++) R.o[q][i] = R.p[q][i] - s[i] / v.rig.k / 90; R.fly = 1; if (G.host) { emit('snd', {n: 'thud', p: v.pos, v: 1}); emit('stomp', {id: -1, p: add(m.pos, mul(f, 1.3)), f: .8}) } } continue }
     v.an = a.n == 'hang' ? {che: mix3(W.haL, W.haR, .5)} : {[a.pt]: madd(W.haR, dirOf(m.yaw), .04)};

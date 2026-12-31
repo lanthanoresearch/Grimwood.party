@@ -3,7 +3,7 @@
 // the end; it goes on at the dead and walks off from the living; whoever moves or cries out has it back; the others can call it
 // off; hit, it turns on whoever did it; nobody left, and the night ends as before. In Node, no browser.
 //   node scripts/test-over-dead.mjs part=stay hard=0..3 [n=24] [log]    many deaths, one difficulty: about a minute each
-//   node scripts/test-over-dead.mjs part=still|wits|end|line            the rest, each on its own
+//   node scripts/test-over-dead.mjs part=still|wits|end|line|places|tells   the rest, each on its own
 import {nodeNight, nodeSim} from './lib-node-sim.mjs';
 const arg = (k, d) => { const a = process.argv.find(a => a.startsWith(k + '=')); return a ? a.slice(k.length + 1) : d }, LOG = process.argv.includes('log');
 const PART = arg('part', 'stay'), HARD = +arg('hard', 1), SEED = +arg('seed', 11), NAME = ['Easy', 'Normal', 'Hard', 'Brutal'];
@@ -16,7 +16,7 @@ globalThis.B0=[...hunters()[0].pos];{let bs=1e9,o=[...B0];for(let i=0;i<400;i++)
 globalThis.scene=(o={})=>{const m=M(),H=hunters(),h=H[0];G.winner=null;G.t=o.t||300;G.setup.opt.hard=o.hard??1;Object.assign(m,{state:'ok',anim:null,vic:null,life:m.maxLife,cd:0,hitT:-99,lastBy:null,ate:0,ai:mkMonAI(0)});m.ai.mode='strike';m.ai.rest=0;
  H.forEach((q,j)=>{put(q,B0[0]+(j?sin(j*2)*(o.far||160):0),B0[2]+(j?cos(j*2)*(o.far||160):0));Object.assign(q,{state:'ok',st:0,kst:0,life:100,lft:null,limb:[1,1,1,1],cut:[0,0,0,0],wound:[0,0,0,0],headless:0,torn:null,maul:null,deadT:0,frozen:0,anH:0,an:null,by:null,muB:0,muF:0,hurtT:-99,loudT:-99,lastMon:null,ai:null,prone:false,grabT:0});q.rig.rag=null;if(q.lt)q.lt.lit=0});
  put(m,B0[0]+1.7,B0[2]);m.yaw=m.look=-PI/2;for(let q=0;q<6;q++){T0+=.05;logic(.05)}
- if(o.kill)killH(h,'claw',m);else{h.life=o.life??5;h.spT=G.t+(o.life?-1:99);monHitH(m,h,o.dmg||40,[-1,0,0],1,'claw',add(h.pos,[0,1,0]))}m.ate=G.t;m.ai.tg=h.id;
+ if(o.kill){h.lastMon=m.id;h.hurtT=G.t;killH(h,'claw')}else{h.life=o.life??5;h.spT=G.t+(o.life?-1:99);monHitH(m,h,o.dmg||40,[-1,0,0],1,'claw',add(h.pos,[0,1,0]))}m.ate=G.t;m.ai.tg=h.id;
  const t0=G.t,L=[],S=[];let pa=null,was=null,out=0,stay=null;G.ev=[];
  while(G.t-t0<(o.max||110)&&out<(o.after||2)){T0+=.05;G.winner=null;if(o.each)o.each(m,h,G.t-t0,H);logic(.05);G.winner=null;const A=m.ai,q=A.mu;if(q&&was!==q.act+q.n){was=q.act+q.n;if(q.act)L.push([+(G.t-t0).toFixed(1),q.act])}
   if(m.anim&&m.anim!==pa&&q)S.push(m.anim.n);pa=m.anim;for(const n of HEARD)if(q)S.push('~'+n);HEARD.length=0;G.ev=[];
@@ -85,6 +85,31 @@ if (PART == 'end') {
   /* (last: after it the night stands still) the last one alive falls: the night is over at once, as ever, with it still busy there */
   const r = N.J(`(()=>{scene({max:.1});const m=M(),H=hunters();put(H[1],B0[0]+1.6,B0[2]);put(m,B0[0],B0[2]);G.winner=null;m.ai.mu=null;m.ai.mode='strike';H[1].life=1;H[1].spT=G.t+99;monHitH(m,H[1],60,[1,0,0],1,'claw',add(H[1].pos,[0,1,0]));let t=0,busy=0,seen=0;while(t<12){T0+=.05;logic(.05);t+=.05;if(G.winner&&!seen)seen=t;if(m.ai.mu)busy+=.05}return {w:G.winner,seen,busy,nan:m.pos.some(v=>v!==v),st:H[1].state}})()`);
   console.log('     ', JSON.stringify(r)); ok(r.st == 'dead' && r.w && r.seen < 1.5, 'nobody left: the night ends as it did'); ok(!r.nan, 'and it goes on being somewhere');
+}
+if (PART == 'places') {
+  /* somebody dies by deep water, by the edge of the world, by a house, in a wood, on a slope: it never falls in or over, the body is not flung about, and it gets away from there */
+  const N = night(2); const P = N.J(`(()=>{const o=B0,R={water:[],rim:[],house:[],trees:[],slope:[]};for(let a=.3;a<6;a+=2){let r=100;while(rimDist(sin(a)*r,cos(a)*r)<-2.2)r+=.5;R.rim.push([sin(a)*r,cos(a)*r])}const ok=(k,x,z)=>{if(R[k].length<3&&!R[k].some(q=>hypot(q[0]-x,q[1]-z)<30))R[k].push([x,z])};
+    for(let i=0;i<60000&&Object.values(R).some(l=>l.length<3);i++){const a=i*2.39996,r=5+sqrt(i)*4.2,x=sin(a)*r,z=cos(a)*r;if(rimDist(x,z)>-12||waterAt(x,z)!=null||worldAvoid(x,z)||rimOver([x,0,z]))continue;
+      const W=[[3,0],[-3,0],[0,3],[0,-3]].filter(([u,v])=>waterAt(x+u,z+v)!=null&&waterAt(x+u,z+v)-terrainH(x+u,z+v)>1.2);if(W.length)ok('water',x,z);
+      if(!structAt(x,z)&&[[2.6,0],[-2.6,0],[0,2.6],[0,-2.6]].some(([u,v])=>structAt(x+u,z+v)))ok('house',x,z);let c=0;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<4.5)c++});if(c>4)ok('trees',x,z);const g=hypot(terrainH(x+2,z)-terrainH(x-2,z),terrainH(x,z+2)-terrainH(x,z-2))/4;if(g>.55&&g<.9)ok('slope',x,z)}return R})()`);
+  const ONLY = arg('only', ''); for (const k in P) { if (ONLY && k != ONLY) continue; const R = N.J(`${JSON.stringify(P[k])}.flatMap((q,j)=>[0,1].map(u=>{B0=[q[0],0,q[1]];let fast=0,swim=0,over=0,pb=null,far=0,fall=0;const r=scene({kill:1,t:260+j*31+u*7,hard:1,max:60,after:16,each:(m,h,t)=>{if(m.ai.mu&&t<9&&m.ai.mu.end<G.t+3)m.ai.mu.end=G.t+9;const c=bodyMid(h);if(pb&&t>2.5)fast=max(fast,dist(c,pb)/.05);pb=[...c];if(m.wsw)swim+=.05;if(rimOver(m.pos))over+=.05;if(!m.ai.mu)far=max(far,dist2(c,m.pos));if(c.some(v=>v!==v)||m.pos.some(v=>v!==v))fall=1}});return [r.stay,+fast.toFixed(1),+swim.toFixed(1),+over.toFixed(1),+far.toFixed(0),r.moved,fall,r.L.map(a=>a[1]).join('+')]}))`);
+    console.log(`     ${k}, ${P[k].length} places: ` + R.map(r => r.slice(0, 6).join('/')).join('  ') + ' (stayed s / body at most m a s / swam s / over the edge s / then how far off m / body moved m)'); if (LOG) R.forEach(r => console.log('        ', r[7]));
+    ok(R.length && R.every(r => !r[6] && !r[3]), k + ': never over the edge'); ok(R.every(r => r[1] < 9), k + ': the body is not flung about'); ok(R.every(r => r[4] > 7), k + ': and it gets away from there'); }
+}
+if (PART == 'tells') {
+  const N = night(3);
+  /* one it left, who bleeds to death near by while it goes: it must not turn round, whatever it did to them before */
+  const a = N.J(`(()=>{let n=0;for(let i=0;i<16;i++){scene({life:95,dmg:1,max:.1,t:300+i*9});const m=M(),h=V(),A=m.ai;h.state='down';h.lastMon=m.id;h.by=m.id;h.hurtT=G.t-1;h.lft={go:1,t:G.t+99};A.mu=null;put(m,B0[0]+9,B0[2]);A.mode='flee';A.pt=null;A.fa=PI/2;A.tg=hunters()[1].id;for(let j=0;j<8;j++){T0+=.05;logic(.05)}killH(h,'bled');for(let j=0;j<30;j++){T0+=.05;G.winner=null;logic(.05);if(A.mu){n++;break}}}return n})()`);
+  ok(a === 0, `one it let go of who bleeds to death close by: it does not turn round (${a} of 16)`);
+  /* taken for dead, and then they do die while it stands there: what it had in mind stays as it was */
+  const b = N.J(`(()=>{let n=0;for(let i=0;i<16;i++){scene({life:95,dmg:1,max:.1,t:300+i*9});const m=M(),h=V(),A=m.ai;h.state='down';h.lastMon=m.id;h.hurtT=G.t-3;h.lft={go:0,t:G.t+99};A.mode='over';mullStart(m,A,h,0,0);A.mu.end=G.t+20;const V0=A.mu,e0=V0.end;for(let j=0;j<4;j++){T0+=.05;h.loudT=-99;h.vel=[0,0,0];logic(.05)}if(A.mu!==V0)continue;killH(h,'bled');for(let j=0;j<20;j++){T0+=.05;G.winner=null;logic(.05)}if(A.mu!==V0||V0.end!==e0)n++}return n})()`);
+  ok(b === 0, `they die under it: it goes on as it was (${b} of 16 changed its mind)`);
+  /* a push looks and sounds the same on the living and the dead */
+  const c = N.J(`[0,1].map(d=>{let n=0;for(let i=0;i<8;i++){scene({life:95,dmg:1,max:.1,t:300+i*9});const m=M(),h=V();if(d)killH(h,'claw');else fall(h,'hit');for(let j=0;j<40;j++){T0+=.05;G.winner=null;m.ai.mu=null;m.ai.mode='prowl';h.lft={go:1,t:G.t+99};put(m,h.pos[0]+9,h.pos[2]);logic(.05)}const c=bodyMid(h);put(m,c[0]+1.4,c[2]);m.yaw=m.look=-PI/2;if(!d&&h.state!='down')setState(h,'down');m.ai=null;G.ev=[];m.anim={n:'paw',t:0,len:1.2,vid:h.id,arm:1,k:1};let r=0;const E=[];const f=emit;emit=(t,o)=>{if(t=='bhit')r=1;return f(t,o)};for(let j=0;j<20;j++){T0+=.05;G.winner=null;logic(.05)}emit=f;n+=r}return n})`);
+  ok(c[0] >= 7 && c[1] >= 7, `a push of its hand moves the living and the dead alike (${c.join(' and ')} of 8)`);
+  /* no mode of that kind left behind when something else took it off them (water, a fall) */
+  const d = N.J(`(()=>{let n=0;for(let i=0;i<6;i++){scene({kill:1,max:1,t:300+i*9});const m=M(),A=m.ai;if(!A.mu)mullStart(m,A,V(),0,0);if(i%2){m.wsw=1;m.ground=false}else A.mu=null;const I={mx:0,mz:0};A.tk=1;monAI(m,A,I,.05);if(A.mode=='over'||A.mu)n++;m.wsw=0;m.ground=true}return n})()`);
+  ok(d === 0, 'taken off them by something else, it is not left with nothing to do');
 }
 if (PART == 'line') {
   /* a guest sees the same: the monster at the same thing, and the body in its hands and where it is let go */
