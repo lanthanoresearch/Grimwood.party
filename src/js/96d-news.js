@@ -6,6 +6,9 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31r', date: '2026-12-31', title: 'No more lines in front of faces', items: [
+    'Some people had long lines in front of their faces that never ended. It came from hoods, masks, goggles and buns under hats, and it is fixed.'
+  ]},
   {id: '2026-12-31q', date: '2026-12-31', title: 'Fair levels, and loadouts for your friends', items: [
     'Your level now comes from how often you win, how many games you have played, and the mode you play most. A few lucky wins no longer make you a Legend.',
     'Your level may have changed with this update, and it can go up or down with how you play. None of your nights are lost: they all still count.',
