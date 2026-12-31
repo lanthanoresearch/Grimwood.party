@@ -71,8 +71,8 @@ function mullStart(m, A, h, vis, sum, p) {
   if (vis) s *= .55; else if (r01() < MULL.hold[k]) s *= 4;
   if (!vis && r01() < MULL.go[k] + (hot ? .3 : 0)) s = .3 + r01() * 1.6;
   const V = A.mu = {h, p: [...(p || bodyMid(h))], t0: G.t, end: G.t + min(s, max(1, MULL.most[k] - sum)), sum, vis, n: 0, hits: 0, act: '', old: ['', ''], deep: .12 + 1.3 * r01() ** 1.4};   // (deep: how much gets through to it, this time)
-  /* as good as sure that it is done with them, or not at all; then it goes on striking */
-  V.calm = r01() < .5; if (!V.calm) V.hits = 3 + floor(r01() * r01() * 9);
+  /* as good as sure that it is done with them, or (oftener) not; then it goes on striking */
+  V.calm = r01() < .35; if (!V.calm) V.hits = 3 + floor(r01() * r01() * 9);
   /* how hard the last blow was: after one like that there is little left to do */
   V.hard = /head|half|neck|stomp|smash/.test(h.how || h.lastHow || '') ? .35 : 1;
   A.mode = 'over'; A.mt = 0; A.pt = null; A.lj = null; A.smT = 0; A.blood = 0; m.ate = 0; A.mul = 0; A.muc = G.t + .4 + r01() * .5;
