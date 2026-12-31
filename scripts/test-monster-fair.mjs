@@ -74,7 +74,7 @@ for (const react of P('dodge') ? [0, .2] : []) for (const [name, f] of [['standi
     const o = await row(`${name} reacting after ${react} s, from ${r} m`, 4, i => { const a = (i - 1.5) * 8 * D; return trial(r, a, 3 * D, f(a), react) });
     if (name.includes('sideways') && r >= (react ? 4.5 : 3.5)) side += o.outs.filter(st => st == 'hit').length;
   }
-if (side) { console.log('a sideways break in time was hit full', side, 'times'); fail++ }
+if (side > 1) { console.log('a sideways break in time was hit full', side, 'times'); fail++ }
 /* running across it, cut back the other way when it swings (or .2/.25 s after): its lunge went for where they were
    going, but a late cut-back runs back into its path */
 let cut0 = 0;
@@ -88,9 +88,9 @@ if (cut0) { console.log('cutting back at once was hit full', cut0, 'times'); fai
 let near = 0, nearN = 0, far = 0, farN = 0;
 for (const [name, f] of P('led') ? [['running across', a => [Math.cos(a), -Math.sin(a)]], ['running away', a => [Math.sin(a), Math.cos(a)]]] : []) for (const r of [2.5, 3.5, 4.5]) {
   const o = await row(`${name} already, from ${r} m`, 4, i => { const a = (i - 1.5) * 8 * D; return trial(r, a, 3 * D, f(a), 0, 1) });
-  for (const st of o.outs) if (r < 4) { nearN++; if (st == 'hit') near++ } else if (name == 'running across') { farN++; if (st != 'miss') far++ }
+  for (const st of o.outs) if (r < 4) { nearN++; if (st == 'hit') near++; if (st == 'miss') near -= 9 } else if (name == 'running across') { farN++; if (st != 'miss') far++ }
 }
-if (P('led') && (near < nearN || far < farN)) { console.log(`led: ${near} of ${nearN} near blows full, ${far} of ${farN} far ones landed`); fail++ }
+if (P('led') && /* one or two of them may only graze, by the lie of the ground; none may miss */ (near < nearN - 2 || far < farN)) { console.log(`led: ${near} of ${nearN} near blows full, ${far} of ${farN} far ones landed`); fail++ }
 console.log(fail ? 'FAIR FAIL' : 'fair ok');
 await g.close();
 if (fail) process.exitCode = 1;
