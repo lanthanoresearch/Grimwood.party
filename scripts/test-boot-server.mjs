@@ -42,7 +42,7 @@ async function device(id, name, tok) {
   const m = await c.wait('acct', m => m.op == 'hello'); c.me = m.me; c.tok = m.tok || tok; c.pid = 'a' + c.me.id; return c;
 }
 const joins = async (c, code) => { c.clear(); c.send('join', {code, name: c.id, pid: c.pid}); await c.sync(); const n = c.got.find(m => m.t == 'no'); return n ? n.why : 'in' };
-const peeks = async (c, code) => { c.clear(); c.send('peek', {code, pid: c.pid}); const m = await Promise.race([c.wait('peek'), c.wait('no')]); return m && (m.why || 'ok') };
+const peeks = async (c, code) => { c.clear(); c.send('peek', {code, pid: c.pid}); await c.sync(); const m = c.got.find(m => m.t == 'peek' || m.t == 'no'); return m && (m.why || 'ok') };
 const sees = async (c, code) => { c.clear(); c.send('list', {pid: c.pid}); const m = await c.wait('list'); return m.rooms.some(r => r.code == code) };
 /* a game: h hosts it. lob: what its page says of it (o.cfg on top), with everyone who is in as people of the night */
 async function game(h, {lv, cfg = {}, ph = 'lobby', key = 'key-of-' + h.id + '-00'} = {}) {
