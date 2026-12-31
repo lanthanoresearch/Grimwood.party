@@ -22,7 +22,7 @@ const run = (secs, each) => { for (let i = 0; i < secs * 30; i++) { now += 1000 
 const mon = g => g.J(`(m=>({k:mtypeOf(m),pale:isPale(m),rig:!!m.rig.pale,p:m.pos,c:!!m.crouch,own:m.own,ml:m.maxLife,s:m.state}))(monsters()[0])`), far = (a, b) => Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]);
 
 const A = await page('Ada', 0), B = await page('Bram', 1);
-A.ev(`Object.assign(SET,{mon:1,mk:'p',who:'pick',max:6,fill:false,late:true,len:20,mode:'hunt',wake:0});SET.opt={...SET.opt};hostGame(0);0`);
+A.ev(`Object.assign(SET,{sec:false,mon:1,mk:'p',who:'pick',max:6,fill:false,late:true,len:20,mode:'hunt',wake:0});SET.opt={...SET.opt};hostGame(0);0`);
 const code = A.ev('LB.code'); B.ev(`joinCode('${code}');0`); post();
 ok(A.ev(`LB.players.length`) == 2 && B.ev(`mkOf(LB.cfg)`) == 'p', 'the other page is in the lobby and is told which monster it will be');
 A.ev(`SET.who='pick';SET.pick=[LB.players[1].pid];startNight();0`); post(); run(1);

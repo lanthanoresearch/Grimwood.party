@@ -497,7 +497,7 @@ wss.on('connection', (ws, req) => {
       if (CHAT) CHAT.roomLob(r, m, ph);   // and who plays a monster (no chat or voice for them in a night, owner msg 94)
       SOC.roomChanged(r);   // friends see the game's phase and size
       delete m.mons;        // (only for this server)
-      if (!c.sec) r.sec = null;
+      if (c.sec) delete c.full; else r.sec = null;   // (full before every place is taken: an AI plays one of the monsters)
       out = JSON.stringify(m);
     }
     if (HOST_ONLY.has(m.t) && liveHost(r) && r.host !== ws) return;

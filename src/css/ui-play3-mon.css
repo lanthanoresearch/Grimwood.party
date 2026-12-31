@@ -69,4 +69,5 @@
 .monr>.tog{grid-column:1/-1;margin:0;min-height:50px;padding:6px 11px;border:1px solid rgba(236,229,214,.13);border-radius:8px;background:rgba(236,229,214,.045)}
 #lobMon>.tog{flex:none;gap:12px;min-height:50px;margin:0;padding:6px 0;border-top:1px solid rgba(236,229,214,.1);border-bottom:0;font-size:var(--fs-m)}#lobMon>.tog small{margin-top:1px;font-size:var(--fs-s);line-height:1.25;color:var(--dim)}
 #lobMon>.tog>span{flex:1;min-width:0}.monr>.tog[hidden],#lobMon>[hidden]{display:none}#secNote{flex:none;margin:0}
-@media (max-height:500px){#lobMon>.tog{min-height:44px;padding-block:3px}}
+#tSec small,#tSecL small{text-wrap:balance}
+@media (max-height:500px) and (min-aspect-ratio:4/5){#lobMon:not([hidden]){display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;gap:6px 18px}#lobMon>:is(h2,.mcbox){grid-column:1/-1}#lobMon>.lpr{grid-column:2;align-self:center}#lobMon>.tog{min-height:44px;padding-block:3px;border-top:0}#secNote{align-self:center}}
