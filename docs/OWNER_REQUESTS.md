@@ -917,6 +917,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > Looks and sounds amazing. The only thing I'll add is you don't need to be able to adjust the height of everything you carry. The touch and flashlight will do. And the map needs to be readable and clear in normal weather. It should look natural in your hands. And during rain, it should have noticeable wet spots, but still remain mostly readable, but get worse the more you have it out in the rain. And the wind should tug at the corners and stuff.
 
+**353.**
+
+> Eventually, please fix the icons taking forever to load on desktop and different things. For like the custom area, like icons take forever to load. And whenever I opened it up, the name area where it shows your name in custom, the text was long enough that it overflowed and wrapped to a different line. So in that scenario, I just shrink the text until it is on one line.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
