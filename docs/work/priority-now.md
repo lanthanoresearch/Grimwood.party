@@ -1,3 +1,13 @@
+# Dec 31, 10:25 AM Central: owner message 372
+
+1. Monster picker, Skinwalker, levels, sharing (rel/dec31r): out as soon as its last check is in. The owner wants to play with it tonight.
+2. Public and private only (Semi goes away again), boot or forgive in public games with a week out after three boots in a day,
+   blocked people can't join your games (w372/public).
+3. A level of its own for every side and mode: as a hunter, as the monster, each mode (w372/ranks).
+4. Walkie-talkie (w371/walkie, message 371).
+
+---
+
 # Dec 31, 6:50 AM Central: more machines (owner messages 368, 369)
 
 Test machines (cheap sessions that only run lists of tests): 1 and 2 on backup/rel-dec31h, 3 on backup/rel-dec31i (icons).
