@@ -378,9 +378,9 @@ Rig.prototype.mullHand = function (a, at, i, sh, t, CR, fw, lf, gy) {
     return [mix3(t, mix3(P || g, g, smooth(.45, 1.5, at)), w), [-sg * .2, -.9, -.4]];
   }
   const lo = P ? add(P, mul(lf, sg * .17)) : CR([sg * .2, -.95, 1.05]), S = a.k == 1 ? sin(at * 17) * smooth(1.6, 1.9, at) * smooth(L - .8, L - 1.1, at) * (.55 + .45 * sin(at * 2.6)) : .02 * sin(at * 2.3);
-  const hi = CR([sg * .19 + S * .07, (a.k == 2 ? .42 : .04) + abs(S) * .04, .98 + S * .07]), en = CR([sg * (a.k == 2 ? .2 : .42), a.k == 2 ? -.68 : -.25, 1.1]);
+  const hi = CR([sg * .19 + S * .07, (a.k == 2 ? this.skin ? .22 : .42 /* (the Skinwalker's arms are so long that it need not) */ : .04) + abs(S) * .04, .98 + S * .07]), en = CR([sg * (a.k == 2 ? .2 : .42), a.k == 2 ? -.68 : -.25, 1.1]);
   /* it comes up no faster than a body does; let go, the hands open, or go down with it */
-  const g = mix3(mix3(lo, hi, smooth(.5, a.k == 2 ? 2.4 : 1.8, at)), en, a.k == 2 ? smooth(L - .85, L - .4, at) : smooth(L - .56, L - .3, at));
+  const g = mix3(mix3(lo, hi, smooth(.5, a.k == 2 ? this.skin ? 2.7 : 2.4 : 1.8, at)), en, a.k == 2 ? smooth(L - .85, L - .4, at) : smooth(L - .56, L - .3, at));
   g[1] = max(g[1], gy(g[0], g[2]) + .14);   // (never into the ground)
   return [mix3(t, g, mullEnv(a, at)), [-sg * .5, -.2, .8]];
 };

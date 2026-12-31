@@ -141,7 +141,7 @@ function presetLoad(p) {
   const s = p.s || {}; mixKeep();
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
   SET.monBack = s.monBack === true;   // (a setup saved before it was kept: off)
-  if (!s.mk) SET.mk = 'b';   // saved before there were two kinds
+  if (!s.mk) SET.mk = 'b';   // saved before there was a choice
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKE_PICK.includes(+SET.wake)) SET.wake = 0;
   SET.max = clamp(round(+SET.max || 8), 2, GAME_MAX); SET.mon = monNum(SET.mon); SET.pick = [];
@@ -186,7 +186,7 @@ $('bPre').onclick = openPresets;
 /* game number n of the public game (55d-public) as this page's setup, with its AI and its places; the player's own setup
    waits (setKeep) and is back when we are out of it (setMine, 94-play-flow) */
 const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, vis: '', late: true, name: 'The public game', pick: []};
-/* which monster the public game has: 'r' either, drawn anew each game; 'b' only the Beast, 'p' only the Pale One (39b-monsters) */
+/* which monster the public game has: 'r' any of them, drawn anew each game; or the letter of one kind (39b-monsters) */
 const PUB_MK = 'r';
 function pubOn(n) {
   setKeep();

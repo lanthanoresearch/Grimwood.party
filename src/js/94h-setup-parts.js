@@ -34,6 +34,6 @@ function partSay(id, c, o, max, who, al) {
 function partsUI(c, o, max, who, al) {
   for (const id of PART_ORDER) { const e = $(id).querySelector('.osv'), t = partSay(id, c, o, max, who, al).filter(Boolean).join(' \u00b7 '); if (e && e.textContent != t) e.textContent = t }
   $('bMonAdv').hidden = !setMon(c);
-  $('monStr').textContent = [tileName($('sTough').querySelector(`[data-v="${o.tough ?? 1}"]`)), powersIn(mkOf(c)).filter(p => powerOn(p, o)).map(p => p.n.toLowerCase()).join(', ') || 'no power'].join(', ');
+  $('monStr').textContent = [tileName($('sTough').querySelector(`[data-v="${o.tough ?? 1}"]`)), (P => P.length > 2 ? 'powers on' : P.map(p => p.n.toLowerCase()).join(', '))(powersIn(mkOf(c)).filter(p => powerOn(p, o))) || 'no power'].join(', ');
 }
 $('bMonAdv').onclick = () => openAdv('advMon');

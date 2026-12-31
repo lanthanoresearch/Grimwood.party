@@ -45,8 +45,10 @@ const agree = when => {
 };
 const fresh = () => { for (const q of P) { q.asleep = 0; q.on = 1; q.E(`Net.id='${q.id}';ME.id=null;ME.dev='dev${q.n}';window.__hid=0;paused=false;waiting=0;toMenu();LB.code='';LB.joining=null;resumeIn.next=null;IN.d={};IN.mx=IN.my=0;LB.pids=null;LB.mt=null;LB.cfg=null;LB.players=[];Net.kind='tabs';__said.length=0;__give.length=0;0`) } bus.length = 0 };
 /* Ada answers and is the first one in. o: the game's mode and monsters for this case, and how strong the AI plays */
+let opens = 0;
 const open = (w, o = {}) => {
-  fresh(); host = A; const m = o.mode || 'classic', n = o.mon ?? 1;
+  fresh(); const kd = o.kind ?? opens++ % 2;   // (the Beast and the Pale One in turn; the Skinwalker in its own case)
+  A.E(`window.__ck=window.__ck||castKinds;castKinds=(k,n)=>Array(n).fill(${kd});0`); host = A; const m = o.mode || 'classic', n = o.mon ?? 1;
   for (const q of P) q.E(`window.__pg=window.__pg||pubGame;pubGame=n=>({...__pg(n),mode:'${m}',mon:${n},wake:0,hard:2});0`); A.E('openPlay();roleAsk();0');
   const asked = A.E('pView') == 'role'; if (asked != n > 0) ok(false, n ? 'the question comes before anything else' : 'no monster in any game: no question', A.E('pView'));
   if (asked) A.E(`roleSet('${w}');0`); for (let i = 0; i < 80 && phase(A) != 'play'; i++) A.E(`G.ct=CUTL;T0+=.05;logic(.05);0`);
@@ -79,13 +81,23 @@ test('the first one in', () => {
 });
 test('the other kind', () => {
   /* the Pale One (39b-monsters): the same body, its own words, and the AI's name for it when it is given back */
-  A.E('window.__ck=castKinds;castKinds=(k,n)=>Array(n).fill(1);0'); open('h'); A.E('castKinds=__ck;0'); run(1); const ml = A.E('monsters()[0].maxLife');
+  open('h', {kind: 1}); run(1); const ml = A.E('monsters()[0].maxLife');
   join(B, 'm'); wait(B); ok(A.E('isPale(monsters()[0])') && B.E('isPale(G.me)') && B.E('G.me.maxLife') == ml, 'a Pale One is taken over as a Pale One', [A.E('isPale(monsters()[0])'), B.E('isPale(G.me)'), ml, B.E('G.me.maxLife')]);
   ok(said(B, /You are the Pale One/), '  and hears so', B.J('__said')); plays(B, '  their stick moves it'); agree('  then');
   leaves(B); run(1); const m = mon(A); ok(m.bot && m.ai && A.E('isPale(monsters()[0])') && m.name == 'The Pale One', '  they leave: the AI has it again, under its own name', m);
   /* (a page that says nothing of the kinds it knows, from before there were two) */
   A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: 'old', pid: 'dold', name: 'Old', ap: null, role: 'h', dn: A.E("typeof DENS_V=='undefined'?0:DENS_V"), pw: 'm', ask: 1, to: 'p1'}; A.E('Net.rx(__m)'); bus.length = 0;
   ok(!A.E('monsters()[0].own') && A.E(`hunters().some(h=>h.own=='old')`), '  somebody on an old page cannot play it: a person', A.J('G.ents.map(e=>[e.name,e.own||0])'));
+});
+test('the Skinwalker', () => {
+  /* only a page that knows it may have it: one from before there were kinds, and one from the Pale One's time, are people */
+  open('h', {kind: 2}); run(1); const asks = (id, mk) => { A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: id, pid: 'd' + id, name: 'Old', ap: null, role: 'h', pw: 'm', ask: 1, ...(mk ? {mk} : {}), to: 'p1'}; A.E('Net.rx(__m)'); bus.length = 0; return !A.E('monsters()[0].own') && A.E(`hunters().some(h=>h.own=='${id}')`) };
+  ok(asks('old0') && asks('old1', 1), 'a page that does not know the Skinwalker does not get it: a person', A.J('G.ents.map(e=>[e.name,e.own||0])'));
+  /* somebody whose page does: it goes about as a person just then, close to somebody, and draws back before they have it */
+  open('h', {kind: 2}); run(1); A.E(`{const m=monsters()[0],h=G.me;m.form=1;m.fm=1;m.dis=skinLook();m.pos=[h.pos[0]+9,terrainH(h.pos[0]+9,h.pos[2]),h.pos[2]];m.swT=G.t+99}0`);
+  join(B, 'm'); wait(B); ok(A.E('isSkin(monsters()[0])') && B.E('isSkin(G.me)') && !B.E('G.me.sub') && said(B, /You are the Skinwalker/), 'somebody else is it, and hears so', [B.J('[G.me.mtype,G.me.sub||0]'), B.J('__said')]); gives('  at a good moment, though it went about as a person');
+  plays(B, '  their stick moves it'); agree('  then'); const f = A.E('monsters()[0].form|0'); B.E(`IN.e.q=1;0`); run(3.6); ok((A.E('monsters()[0].form|0') != f) && B.E('(G.me.form|0)==' + (1 - f)), '  and their button changes its shape', [f, A.J('[monsters()[0].form|0,monsters()[0].fm]'), B.J('[G.me.form|0,G.me.fm]')]);
+  leaves(B); run(1); const m = mon(A); ok(m.bot && m.ai && A.E('isSkin(monsters()[0])') && m.name == 'The Skinwalker', '  they leave: the AI has it again, under its own name', m);
 });
 test('taken over', () => {
   open('h'); run(1); A.E(`{const m=monsters()[0];m.life=Math.round(m.maxLife*.6);m.gore=.4}0`); const m0 = mon(A), ml = A.E('monsters()[0].maxLife');
@@ -180,7 +192,7 @@ test('dead', () => {
 });
 test('full', () => {
   /* eight who are really there: only then nobody else, and whoever drops out keeps the place */
-  open('h'); const join1 = (i, w) => { A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: 'x' + i, pid: 'dx' + i, name: 'X' + i, ap: null, role: 'h', dn: A.E("typeof DENS_V=='undefined'?0:DENS_V"), mk: 1, ...(w ? {pw: w, ask: 1} : {}), to: 'p1'}; A.E('Net.rx(__m)'); const r = bus.filter(([, m]) => m.to == 'x' + i).map(([, m]) => m.t + (m.why || '')); bus.length = 0; return r };
+  open('h'); const join1 = (i, w) => { A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: 'x' + i, pid: 'dx' + i, name: 'X' + i, ap: null, role: 'h', dn: A.E("typeof DENS_V=='undefined'?0:DENS_V"), mk: 2, ...(w ? {pw: w, ask: 1} : {}), to: 'p1'}; A.E('Net.rx(__m)'); const r = bus.filter(([, m]) => m.to == 'x' + i).map(([, m]) => m.t + (m.why || '')); bus.length = 0; return r };
   const r = []; for (let i = 0; i < 7; i++) { r.push(join1(i, i == 3 ? 'm' : i % 2 ? 'h' : '')); run(.3) } ok(r.every(x => x.join() == 'ok,resume'), 'seven more come in', r); ok(A.E('monsters()[0].own') == 'x3' && A.E('hunters().filter(h=>!h.left&&aiIsBot(h.id)).length') == 0, '  one of them the monster, and no AI is left', A.J('G.ents.map(e=>[e.name,e.own||0,e.left||0])'));
   ok(A.J('lobCfg().full') && A.J('lobCfg().mo') == 0 && A.J('lobCfg().po') == 0, '  the server hears that it is full'); ok(join1(9, 'm').join() == 'nofull', '  the ninth does not fit');
   open('h'); for (let i = 0; i < 6; i++) { join1(i, 'h'); run(.2) } ok(!A.J('lobCfg().full') && A.J('lobCfg().mo') == 1, 'seven people and the AI\'s monster: one more fits'); ok(join1(7, 'h').join() == 'ok,resume' && A.E(`hunters().some(h=>h.own=='x7')`), '  as a person if they like'); ok(A.E(`(()=>{const L=castNight().setup.ents;return L.length==9&&L.filter(d=>d.own).length==8&&L.filter(d=>d.mon).every(d=>d.ai)})()`), '  and the next game has all eight, with the AI\'s monster');

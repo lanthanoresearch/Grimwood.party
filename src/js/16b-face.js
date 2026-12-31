@@ -160,7 +160,7 @@ Rig.prototype.dread = function (e, dt) {
   this.drT = (this.drT ?? random() * .5) - dt;
   if (this.drT <= 0) {
     this.drT = .4; let v = 0;
-    if (G.phase == 'play') for (const m of G.ents) if (m.mon && m.state != 'dead') v = max(v, smooth(26, 6, dist(m.pos, e.pos)));
+    if (G.phase == 'play') for (const m of G.ents) if (m.mon && m.state != 'dead' && monShown(m)) v = max(v, smooth(26, 6, dist(m.pos, e.pos)));
     if ((e.life ?? 100) < 35) v = max(v, .35);
     this.dr = v;
   }
@@ -173,12 +173,12 @@ Rig.prototype.gaze = function (e, dt) {
   this.gzT = (this.gzT ?? random() * .4) - dt;
   if (this.gzT <= 0) {
     this.gzT = .3 + random() * .5; let v = .12; this.gz = null;   // (now and then nobody is worth a look)
-    for (const m of G.ents) {
-      if (m === e || !m.rig || !m.rig.w || !m.rig.w.hea) continue; const d = dist(m.pos, e.pos); if (d > (m.mon ? 30 : 9)) continue;
+    for (let m of G.ents) {
+      m = skinNow(m); if (m === e || !m.rig || !m.rig.w || !m.rig.w.hea) continue; const d = dist(m.pos, e.pos); if (d > (m.mon ? 30 : 9)) continue;
       const s = m.mon ? 3 - d / 15 : (1 - d / 9) * (.5 + random()); if (s > v) { v = s; this.gz = m }
     }
   }
-  const m = this.gz, h = m && m.rig && m.rig.w && m.rig.w.hea; if (!h || G.ents.indexOf(m) < 0) return null;
+  const m = this.gz, h = m && m.rig && m.rig.w && m.rig.w.hea; if (!h || G.ents.indexOf(m.of || m) < 0) return null;
   const q = m3v(m3t(Rh), norm(sub(h, W.hea))); if (q[2] < .55) return null;
   return [clamp(q[0] / q[2], -.6, .6), clamp(q[1] / q[2], -.4, .35)];
 };

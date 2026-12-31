@@ -71,8 +71,8 @@ function roleCast(P, nm) {
   for (const p of L) p.mt = LB.mt[p.pid] = LB.pn || 0;
   return L;
 }
-/* (a page from before there was a Pale One could not play it: 94-play-flow castNight, mk) */
-const roleKnows = (p, e) => !!p.mk || !isPale(e);
+/* (a page that does not know this kind of monster could not play it: 94-play-flow castNight, mk) */
+const roleKnows = (p, e) => (mkKnows(p.mk) || 0) >= mtypeOf(e);
 /* host: the monster this newcomer gets, or null (then they are a person) */
 function rolePick(p) {
   if (!roleNight() || !roleOK(p.pw) || p.pw == 'h') return null;
@@ -238,7 +238,7 @@ function roleAgain(c) {
 } }
 
 /* ---------- this page: in a few words, what we got ---------- */
-const roleKind = m => isPale(m) ? 'the Pale One' : 'the monster';
+const roleKind = m => mtypeOf(m) ? lowA(mtOf(m).n) : 'the monster';
 /* someone new mid-game (94-play-flow buildResume) */
 function roleLate() {
   const me = G.me; if (!me) return '';

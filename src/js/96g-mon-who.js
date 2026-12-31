@@ -28,8 +28,8 @@ function mwEnt(e) {
   return {k: 'ai'};
 }
 /* tonight's monsters, from the night itself */
-/* (which kind each is, 39b-monsters: only said when a Pale One is among them; the Beast alone stays 'the monster') */
-const mwNight = () => { const M = G.ents ? G.ents.filter(e => e.mon) : [], w = M.some(isPale); return M.map(e => w ? {...mwEnt(e), mt: mtOf(e).n} : mwEnt(e)) };
+/* (which kind each is, 39b-monsters: only said when one of the others is among them; the Beast alone stays 'the monster') */
+const mwNight = () => { const M = G.ents ? G.ents.filter(e => e.mon) : [], w = M.some(mtypeOf); return M.map(e => w ? {...mwEnt(e), mt: mtOf(e).n} : mwEnt(e)) };
 /* the lobby: null while it is still to be drawn (Random), else who it will be */
 function mwLobby() {
   const c = LB.host ? SET : LB.cfg || {}, nm = setMon(c);
@@ -75,7 +75,8 @@ const lowA = n => n[0].toLowerCase() + n.slice(1);
 /* the AI's kinds: 'the Pale One', 'the Beast and the Pale One', 'two Pale Ones' */
 function mwKinds(L) {
   const S = MTYPES.map(t => [t.n, L.filter(x => x.mt == t.n).length]).filter(s => s[1]);
-  return S.map(([n, c]) => c > 1 ? ['two', 'three'][c - 2] + ' ' + n.slice(4) + 's' : lowA(n)).join(' and ');
+  const W = S.map(([n, c]) => c > 1 ? ['two', 'three'][c - 2] + ' ' + n.slice(4) + 's' : lowA(n));
+  return W.length > 2 ? W.slice(0, -1).join(', ') + ' and ' + W[W.length - 1] : W.join(' and ');
 }
 const mwText = L => mwParts(L).map(p => p[1]).join('');
 /* write the sentence into an element (only when it changed) */

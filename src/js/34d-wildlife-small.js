@@ -78,8 +78,8 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;float 
 const wlfQ = (y, p, r = 0) => m3q(rotYXZ(y, -p, r));   // nose up by p
 function wlfPut(k, p, s, q, a = 0, b = 0, c = 0, d = 1) { (WLF.list[k] || (WLF.list[k] = [])).push(p[0], p[1], p[2], s, q[0], q[1], q[2], q[3], a, b, c, d); WLF.N++ }
 /* how close the creature is to a spot (1 right there, 0 far): the forest holds its breath around it */
-function wilHush(p) { let h = 0; if (G.phase == 'play') for (const m of monsters()) if (alive(m)) h = max(h, smooth(52, 34, dist2(m.pos, p))); return h }
-const wlfNear = (x, z, r) => G.ents.some(e => e.state != 'dead' && hypot(e.pos[0] - x, e.pos[2] - z) < r * (e.mon ? 2.2 : e.crouch || e.prone ? .6 : 1));
+function wilHush(p) { let h = 0; if (G.phase == 'play') for (const m of monsters()) if (alive(m) && monShown(m)) h = max(h, smooth(52, 34, dist2(m.pos, p))); return h }
+const wlfNear = (x, z, r) => G.ents.map(skinNow).some(e => e.state != 'dead' && hypot(e.pos[0] - x, e.pos[2] - z) < r * (e.mon ? 2.2 : e.crouch || e.prone ? .6 : 1));
 
 function wilLife(dt) {
   WLF.list = {}; WLF.N = 0; WLF.sit = null; if (!wilOn() || !WIL.s) return;
@@ -219,7 +219,7 @@ function wilSmallHeat(glow) { const l = WLF.list || {}; if (WLF.sit) glow(add(WL
 
 /* --- the host's part --- */
 function wilLifeHost(E, loud) {
-  const T = G.t, H = E.filter(e => !e.mon); if (!H.length) return;
+  E = E.map(skinNow); const T = G.t, H = E.filter(e => !e.mon); if (!H.length) return;
   /* birds: somebody runs under a roost, or a gun goes off near one. A tree in twenty is one, each only once a night */
   const roost = (x, z, R) => { let b = null, bd = R; for (const [a, c] of R > 12 ? [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14]] : [[0, 0]]) treesNear(x + a, z + c, t => { if (t.H < 8 || TREES[t.sp].dead || hsh(t.i, t.j, 401) > .05) return; const d = hypot(t.x - x, t.z - z), id = t.i + '_' + t.j; if (d < bd && !WLF.used.includes(id)) { bd = d; b = t } }); return b };
   const go = (t, x, z, e) => { WLF.used.push(t.i + '_' + t.j); WLF.bT = T + 14; const crow = hsh(t.i, t.j, 402) < .25; emit('wl', {i: 21, r: [r2(T), round(t.x * 10), round((t.y + min(t.H * .62, 11)) * 10), round(t.z * 10), round(atan2(t.x - x, t.z - z) * 100), crow ? 5 : 9 + floor(hsh(t.i, t.j, 403) * 8), crow ? 1 : 0, e ? e.id : -1]}) };

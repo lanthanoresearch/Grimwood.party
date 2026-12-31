@@ -147,7 +147,7 @@ function soundLab() {
 }
 /* jobs are seeded from their name so the result is the same whichever worker makes them */
 const labHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0 };
-const labParts = () => [labPeople, labThings, labNature, labWild, labGear, labPale];
+const labParts = () => [labPeople, labThings, labNature, labWild, labGear, labPale, labSkin];
 function labAll(parts) {
   const L = soundLab();
   for (const f of parts) f(L);

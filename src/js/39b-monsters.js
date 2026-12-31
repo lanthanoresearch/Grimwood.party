@@ -4,40 +4,54 @@
      little further and gets at people from a little further off (on, monMul, snapMul). It hears far better and more exactly
      and sees sound (53b-pale-sense, 87c-echo). It has less life, its blows are lighter, it staggers and bleeds more
      easily, and while it sees sound whoever is still and quiet is not there for it.
+   2 The Skinwalker: a huge hulking beast that looks dead. The slowest of them and the hardest to kill, with the heaviest
+     blows. It takes the shape of a person and back (53e-skin-form): then it goes at half its speed and hits as a person
+     does. It gives off hardly any heat in either shape (heat), and its sight is its plain one, better than the others' and
+     always the same. Close by, nobody takes it for a person (docs/work/skinwalker.md).
    A night can have any mix of them. m.mtype holds the kind (m.kind is already the ground under a body's feet); a monster
    without one, from an older page or an older saved night, is the Beast.
    life, run, walk, leap, climb, hit: against the first one's. hear: how many times as far a noise reaches it. see: how well it
    sees in the dark without its own sight, people 1 (31-weather WX.eyes and WX.poor, 53-sense): the Pale One half as far and half as clear
-   as the Beast, so its sound sight pays (owner message 363). on: the same numbers while its sight is
+   as the Beast, so its sound sight pays (owner message 363). heat: how much it glows to
+   whatever sees heat, against a living body (monHeat). on: the same numbers while its sight is
    on; snap: how much further off it locks on to somebody then (46-monster-play). */
 const MTYPES = [
   {k: 'b', n: 'The Beast', s: 'Sees heat', life: 1, run: 1, walk: 1, leap: 1, climb: 1, hit: 1, stag: 1, hear: 1, see: 1.25},
-  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .85, stag: 1.35, hear: 1.5, see: .625, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}}
+  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .85, stag: 1.35, hear: 1.5, see: .625, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}},
+  {k: 's', n: 'The Skinwalker', s: 'Looks human', life: 850 / 700, run: 7.8 / 8.6, walk: .95, leap: .9, climb: .9, hit: 1.1, stag: .8, hear: 1, see: 1.6, heat: .15}
 ];
-const mtypeOf = m => m && (m.mtype === 1 || m.mt === 1) ? 1 : 0, mtOf = m => MTYPES[mtypeOf(m)];
-const rigFor = e => new Rig(e.mon ? isPale(e) ? 2 : true : false);
-const isPale = m => !!(m && m.mon && m.mtype === 1);
+/* its kind by number: one this page does not know (from a newer one) is drawn and played as the Beast */
+const mtypeOf = m => { const k = m ? (m.mtype || m.mt) | 0 : 0; return MTYPES[k] ? k : 0 }, mtOf = m => MTYPES[mtypeOf(m)];
+const rigFor = e => isSkin(e) ? new SkinRig() : new Rig(e.mon ? isPale(e) ? 2 : true : false);
+const isPale = m => !!(m && m.mon && m.mtype === 1), isSkin = m => !!(m && m.mon && m.mtype === 2);
+/* how much heat it gives off */
+const monHeat = m => mtOf(m).heat ?? 1;
 /* how fast it runs, walks, leaps or climbs right now, against the Beast. It comes and goes with its sight (eye, 0 to 1, which every
    page has), so it never lurches */
 const monMul = (m, k) => { const T = mtOf(m); return T.on ? lerp(T[k], T.on[k] ?? T[k], clamp(m.eye || 0)) : T[k] };
-/* the setup's choice for the night (SET.mk): b the Beast, p the Pale One, r either, each drawn by itself, o one of each
+/* which kinds a page knows goes with whoever joins (mk): the last one's number. A page from before there was a choice says
+   nothing and plays the Beast, whatever was drawn; one from the Pale One's time says 1 */
+const MKN = MTYPES.length - 1, mkKnows = v => clamp(Math.floor(+v || 0), 0, 99) || undefined;
+/* the setup's choice for the night (SET.mk): the letter of one kind, r any of them, each drawn by itself, o all different
    (with two monsters or more). Anything else is the Beast, as before there was a choice. */
-const MK_KEYS = ['b', 'p', 'r', 'o'];
+const MK_KEYS = [...MTYPES.map(t => t.k), 'r', 'o'];
 const mkOf = c => { const k = c && c.mk; return MK_KEYS.includes(k) ? k == 'o' && setMon(c) < 2 ? 'r' : k : 'b' };
+/* the kinds a choice can bring */
+const mkKinds = k => k == 'r' || k == 'o' ? MTYPES.map((t, i) => i) : [max(0, MTYPES.findIndex(t => t.k == k))];
 function castKinds(k, n, r = random) {
-  const L = Array.from({length: n}, (_, i) => k == 'p' ? 1 : k == 'r' ? (r() < .5 ? 1 : 0) : k == 'o' ? i < 2 ? i : r() < .5 ? 1 : 0 : 0);
-  if (k == 'o') for (let i = n - 1; i > 0; i--) { const j = floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]] }
-  return L;
+  const A = mkKinds(k), any = () => A[min(A.length - 1, floor(r() * A.length))], B = [...A];
+  if (k == 'o') for (let i = B.length - 1; i > 0; i--) { const j = floor(r() * (i + 1)); [B[i], B[j]] = [B[j], B[i]] }
+  return Array.from({length: n}, (_, i) => k == 'o' && i < B.length ? B[i] : any());
 }
 /* what each of a night's monsters is called when nobody's name does it. L: the kinds of all of them, in order */
 function kindName(i, L) {
-  const n = L.length, t = L[i] == 1 ? 1 : 0; if (!L.some(k => k == 1)) return monName(i, n);
-  const same = L.filter(k => (k == 1 ? 1 : 0) == t).length, w = L.slice(0, i).filter(k => (k == 1 ? 1 : 0) == t).length;
-  return same > 1 ? ['The first ', 'The second ', 'The third '][w] + (t ? 'Pale One' : 'Beast') : MTYPES[t].n;
+  const K = L.map(k => MTYPES[k] ? k : 0), t = K[i] || 0; if (!K.some(k => k)) return monName(i, L.length);
+  const same = K.filter(k => k == t).length, w = K.slice(0, i).filter(k => k == t).length;
+  return same > 1 ? ['The first ', 'The second ', 'The third '][w] + MTYPES[t].n.slice(4) : MTYPES[t].n;
 }
 /* the kinds in a night's results, by their number there */
 function resKinds(R) { const L = []; R.M.forEach((m, i) => { L[m.sk ?? i] = mtypeOf(m) }); for (let i = 0; i < L.length; i++) L[i] = L[i] || 0; return L }
 const kindsNow = () => monsters().slice().sort((a, b) => (a.skin || 0) - (b.skin || 0)).map(mtypeOf);
 const monCalled = m => { const L = kindsNow(); return kindName(clamp(m.skin | 0, 0, max(0, L.length - 1)), L.length ? L : [mtypeOf(m)]) };
 /* the setup's choice in a few words, for its folded line and the saved setups */
-const mkTxt = c => { const n = setMon(c), k = mkOf(c); return k == 'r' ? (n > 1 ? n == 2 ? 'two' : 'three' : 'one') + ' monster' + (n > 1 ? 's' : '') + ', random kind' + (n > 1 ? 's' : '') : k == 'o' ? n > 2 ? 'three monsters, both kinds' : 'one of each' : n > 1 ? (n == 2 ? 'two ' : 'three ') + (k == 'p' ? 'Pale Ones' : 'Beasts') : k == 'p' ? 'the Pale One' : 'the Beast' };
+const mkTxt = c => { const n = setMon(c), k = mkOf(c), w = n > 2 ? 'three' : n > 1 ? 'two' : 'one', t = MTYPES[mkKinds(k)[0]].n; return k == 'r' ? w + ' monster' + (n > 1 ? 's' : '') + ', random kind' + (n > 1 ? 's' : '') : k == 'o' ? n < MTYPES.length ? w + ' different monsters' : 'one of each' : n > 1 ? w + ' ' + t.slice(4) + 's' : lowA(t) };

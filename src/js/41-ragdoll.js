@@ -413,7 +413,9 @@ Rig.prototype.ragStep = function (e, dt, G) {
      that is still propped up (sitting, kneeling, held off by its own limbs) is not brought to rest: it topples, slides and drapes under its own
      weight. On open ground it settles as it is: kept loose there, one in two was still toppling two seconds later */
   const high = max(p.hea[1] - gnd.hea - r.rad.hea, p.che[1] - gnd.che - r.rad.che, p.pel[1] - gnd.pel - r.rad.pel) * k;
-  const prop = slack && (r.steep || WT || PU.length) ? smooth(.07, .2, high) : 0;
+  /* the Skinwalker's arms are so long and heavy that it came to rest on its hands and knees, as if it were about to get up: they slide out from under it */
+  const flop = dead && M && !AN && !WT && isSkin(e) ? smooth(.25, .8, r.dT) * smooth(6, 4.5, r.dT) * smooth(.12, .3, high) * smooth(0, .3, r.hit) : 0;
+  const prop = max(flop, slack && (r.steep || WT || PU.length) ? smooth(.07, .2, high) : 0);
   /* air drag, and a body that has hit the ground loses its motion fast: once a dead body is down it comes
      to rest within a second or so instead of rocking on its springs */
   const settle = dead ? smooth(.05, .7, r.hit) : 0;
@@ -452,6 +454,10 @@ Rig.prototype.ragStep = function (e, dt, G) {
         const d = prop * .00028 * ((e.id || 0) & 1 ? 1 : -1) / sl / k;
         for (const q of ['che', 'spi', 'nec', 'hea', 'top', 'shL', 'shR', 'elL', 'elR', 'wrL', 'wrR', 'haL', 'haR']) { p[q][0] += sx * d; p[q][2] += sz * d }
       }
+    }
+    if (flop) for (const [sh, L] of [['shL', ['elL', 'wrL', 'haL']], ['shR', ['elR', 'wrR', 'haR']], ['hiL', ['knL']], ['hiR', ['knR']]]) {
+      const c = p[sh[0] == 's' ? 'che' : 'pel'], x = p[sh][0] - c[0], z = p[sh][2] - c[2], l = hypot(x, z) || 1, d = flop * .0011 / k;
+      for (const q of L) { p[q][0] += x / l * d; p[q][2] += z / l * d }
     }
     /* held off the ground, the legs swing from the hips and the swing dies away: they hang, they do not whip
        round over the head when the body is lifted or stopped */

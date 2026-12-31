@@ -42,7 +42,7 @@ const UNDER = {k: '', r: null};
 function aimUnder(e, O = CAMV.pos, D = CAMV.D) {
   const k = O.map(v => v.toFixed(3)).join() + D.map(v => v.toFixed(4)).join() + e.id + '|' + G.t;
   if (UNDER.k == k) return UNDER.r;
-  const eye = add(e.pos, [0, e.mon ? 2.9 : e.state == 'crawl' ? .4 : eyeY(e, 1.45), 0]);
+  e = skinNow(e); const eye = add(e.pos, [0, e.mon ? 2.9 : e.state == 'crawl' ? .4 : eyeY(e, 1.45), 0]);
   const t0 = S.fp ? 0 : max(0, dot(sub(eye, O), D) + (e.mon ? .9 : .5)), r = aimRay(madd(O, D, t0), D, 70, e, e.mon ? .5 : .35, isPale(e) ? echoSees : null);
   UNDER.k = k; return UNDER.r = {p: r.p, t: r.t + t0, who: r.who, open: r.t > 69};
 }
@@ -59,7 +59,7 @@ function solidRay(o, d, maxT) {
     const p = madd(o, d, t), above = p[1] - terrainH(p[0], p[2]);
     const car = above < 2.6 && carsNear(p, 4);
     if (above < 0 || propHit(p, 0) || car && inCar(p)) { let a = prev, b = t; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (groundAt(madd(o, d, m))) b = m; else a = m } return b }
-    if (t >= maxT) break;
+    if (!(t < maxT)) break;   // (this way round a length that is no number ends it too)
     prev = t;
     t = min(maxT, t + (car ? .09 : propsAt(p[0], p[2]).length ? .22 : min(1.1 / hl, max(.3, above * .6))));
   }
@@ -69,11 +69,11 @@ function solidRay(o, d, maxT) {
    not to learn of (87c echoSees): the dot would give them away */
 function aimRay(o, d, maxT, skip, wide = .35, sees = null) {
   let who = null, bt = maxT;
-  for (const e of G.ents) {
-    if (e === skip || !alive(e) || e.state == 'held' || sees && !sees(e)) continue;
+  for (const e0 of G.ents) {
+    const e = skinNow(e0); if (e0 === skip || e === skip || !alive(e) || e.state == 'held' || sees && !sees(e0)) continue;
     const top = e.mon ? (e.state == 'down' ? .8 : 3.1) : e.state == 'crawl' || e.state == 'down' || e.prone ? .45 : 1.75 * sizeOf(e);
     const [q, t] = raySeg(o, d, add(e.pos, [0, .15, 0]), add(e.pos, [0, top, 0]));
-    if (q < (e.mon ? .75 : wide) && t > .3 && t < bt) { bt = t; who = e } else if (e.mon) { const [h, k] = monRay(e, o, d, 0); if (h && k > .3 && k < bt) { bt = k; who = e } }
+    if (q < (e.mon ? .75 : wide) && t > .3 && t < bt) { bt = t; who = e0 } else if (e.mon) { const [h, k] = monRay(e, o, d, 0); if (h && k > .3 && k < bt) { bt = k; who = e0 } }
   }
   const t = solidRay(o, d, bt);
   if (t != null) return {p: madd(o, d, t), t, who: null};
@@ -103,10 +103,10 @@ function aimArc(p0, v0, rad, by, hitsMon, H = 0, ax = [1, 0, 0], w = 0) {
     const q = ce(), vq = mul(sub(q, mix3(E[0][1], E[1][1], .5)), 1 / h), hv = hypot(vq[0], vq[2]);
     if (wall && hv < hv0 * .6) return {p: q, who: null, trunk: 1};
     hv0 = hv;
-    for (const e of G.ents) {
-      if (e.id == by || !alive(e) || (hitsMon ? !e.mon : e.mon)) continue;
+    for (const e0 of G.ents) {
+      if (e0.id == by || !alive(e0) || (hitsMon ? !e0.mon : e0.mon)) continue; const e = skinNow(e0);
       const Ht = e.mon ? 3.2 : e.state == 'crawl' || e.state == 'down' ? .6 : 1.8 * sizeOf(e), rd = (e.mon ? .9 : .42) + (rad > .25 ? .45 : 0);
-      if (q[1] > e.pos[1] - .1 && q[1] < e.pos[1] + Ht + .1 && hypot(q[0] - e.pos[0], q[2] - e.pos[2]) < rd) return {p: q, who: e};
+      if (q[1] > e.pos[1] - .1 && q[1] < e.pos[1] + Ht + .1 && hypot(q[0] - e.pos[0], q[2] - e.pos[2]) < rd) return {p: q, who: e0};
     }
   }
   return {p: ce(), who: null};
@@ -116,6 +116,7 @@ const flyRad = t => t.k == 'boulder' ? (t.s || .7) * .62 : t.k == 'rock' && t.s 
 /* what your current action would hit: {p (where it really lands), who, far (not what the dot covers: out of reach, or
    something in the way), lean (the dot leans toward p), ring (metres)} */
 function aimPoint(e) {
+  e = skinNow(e);
   const U = aimUnder(e), t = inHand(e), k = t ? t.k : null, crawl = e.state == 'crawl'; e.at = U.p;
   /* a throw: worked out to come down on the dot, then flown the way the item will fly */
   const thrown = (o, d, v, rad, mon, H, ax, w, ok) => { const r = aimArc(o, v, rad, e.id, mon, H, ax, w); if (r.who && !echoSees(r.who)) { r.p = U.p; r.who = null } r.far = !ok || dist(r.p, U.p) > max(1.3, .1 * dist(o, U.p)) && !(r.who && r.who === U.who); r.lean = r.far && ok; return r };
@@ -154,7 +155,7 @@ function aimPoint(e) {
   }
   /* swinging something, or bare hands */
   const W = WPN[k || (e.lt ? e.lt.k : 'none')] || WPN.none, H = meleePick(e, W);
-  if (H) return {p: add(H.pos, [0, H.mon ? 1.8 : lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H, lean: H !== U.who};
+  if (H) return {p: add(H.pos, [0, H.mon && monShown(H) ? 1.8 : lowBody(H) ? .3 : 1.22 * sizeOf(H), 0]), who: H, lean: H !== U.who};
   return {p: U.p, who: null, far: dist(U.p, add(e.pos, [0, 1.2, 0])) > W.r * reachOf(e) + .4};
 }
 /* Your own creature in third person stands between the camera and what it goes for: a hunter right in front of it
@@ -164,7 +165,7 @@ function aimPoint(e) {
    SEE.h: {id, p (world point), r (metres round it), k (0..1 open)}; at most 3 at a time. */
 const SEE = {e: null, h: [], U: new Float32Array(12), Z: new Float32Array(12)};
 function seeThrough(dt, me, a) {
-  const on = me && me.mon && !S.fp && CAMV.pos && G.phase == 'play' && alive(me) && me.state != 'kill' && me.rig && me.rig.w && me.rig.w.che;
+  const on = me && me.mon && monShown(me) && !S.fp && CAMV.pos && G.phase == 'play' && alive(me) && me.state != 'kill' && me.rig && me.rig.w && me.rig.w.che;
   SEE.e = on ? me : null; if (!on) { SEE.h.length = 0; return }
   const W = me.rig.w, cam = CAMV.pos, cand = [];
   if (a && a.p && !a.who && !a.far) cand.push({id: 'dot', p: a.p, r: .4});
@@ -207,7 +208,7 @@ function aimDot(dt) {
   }
   const q = AIMD.s ? 1 - exp(-9 * dt) : 1; AIMD.x = lerp(AIMD.x, ox, q); AIMD.y = lerp(AIMD.y, oy, q); AIMD.s = 1;
   el.style.transform = `translate(${(W / 2 + AIMD.x).toFixed(1)}px,${(H / 2 + AIMD.y).toFixed(1)}px)`; el.style.opacity = a.far && !a.who ? .5 : .92;
-  const hot = !!a.who && a.who.mon != me.mon; el.style.backgroundColor = hot ? '#e8692b' : '#ece5d6';
+  const hot = !!a.who && a.who.mon != me.mon && (me.mon || monShown(a.who))/* somebody, for all one can tell (53e) */; el.style.backgroundColor = hot ? '#e8692b' : '#ece5d6';
   const rp = a.ring && z > .2 ? a.ring / (z * CAMV.hy) * .5 * H : 0;
   if (rp > 5) { const R = AIMD.ring; R.style.width = R.style.height = (rp * 2).toFixed(1) + 'px'; R.style.marginLeft = R.style.marginTop = (-rp).toFixed(1) + 'px'; R.style.transform = el.style.transform; R.style.opacity = 1 }
   else AIMD.ring.style.opacity = 0;

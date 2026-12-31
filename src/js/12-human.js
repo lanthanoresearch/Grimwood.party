@@ -162,6 +162,7 @@ async function buildCharacters(tick) {
   await tick('Waking something else', .85);
   await beastBuild();   // 19a-gorilla.js
   { const had = paleP; await had; MS.pale = 0; paleP = null; if (had) await paleBuild() }   // 19-monster.js: the Pale One, when something shows it
+  { const had = skinP; await had; MS.skin = 0; skinP = null; if (had || MS.skinW) await skinBuild() }   // 19w: the Skinwalker, the same
 }
 
 /* what an appearance asks of the body shader */
@@ -189,20 +190,20 @@ function drawChars(P, vp, f, LU, cam, ents) {
   for (const l of [3, 4, 5, 6, 13]) gl.vertexAttrib3f(l, 0, 0, 0);
   gl.vertexAttrib4f(15, 0, 0, 0, 1);
   gl.vertexAttrib2f(12, 0, 0);   // nothing covered, unless a cut body says so (14d-cover)
-  const main = !!LU, hq = Q === QUAL.high, K = {LU, vp, heat: P === PR.chH ? FURP.heat : null};   // K: what the fur program needs once a pass (19p)
-  for (const e of ents) try {
-    if (f && !f(e)) continue;
+  const main = !!LU, hq = Q === QUAL.high, K = {LU, vp, heat: P === PR.chH ? FURP.heat : null, cam};   // K: what the fur program needs once a pass (19p)
+  for (const e of typeof drawSkinwalker == 'function' ? ents : ents.map(skinNow)/* (until its body is there, a Skinwalker as a person is drawn as one: 53e) */) try {
+    if (f && !f(e.of || e)) continue;
     const r = e.rig; if (!r || !r.B) continue;
     /* someone the picture is about (your person on the menu and the character screen, a portrait: e.show) is drawn as they
        are from close by in the woods, however far back a long lens puts the camera: beyond a few metres the plain body,
        the light clothes with their open seams, the plain hands and shoes were all that showed (owner message 246) */
     const far = cam ? dist(e.pos, cam) : 0, d = e.show ? min(far, SHOWN_D) : far;
     /* only your own first-person view hides your head, and only once the camera is inside it */
-    const W = r.w, hide = main && e === CAMV.hide && W && W.hea && dist(cam, W.hea) < (e.fpv && r.DO && r.DO.w > .02 ? .9 /* bent over something, the eyes a little above the head */ : .5) * (r.k || 1) ? 1 : 0;
+    const W = r.w, hide = main && (e.of || e) === CAMV.hide && W && W.hea && dist(cam, W.hea) < (e.fpv && r.DO && r.DO.w > .02 ? .9 /* bent over something, the eyes a little above the head */ : .5) * (r.k || 1) ? 1 : 0;
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     K.hide = hide;
     if (main) setU(P, {uRw: wxBody(e)});
-    if (e.mon) { if (isPale(e)) { if (MS.pale) withFur(P, K, e, F => drawMonster(e, F, main, d)); else paleBuild() } else drawBeast(e, P, K, main, d); continue }
+    if (e.mon) { if (isPale(e)) { if (MS.pale) withFur(P, K, e, F => drawMonster(e, F, main, d)); else paleBuild() } else if (isSkin(e)) { if (MS.skin) drawSkinwalker(P, K, e, main, d); else skinBuild() } else drawBeast(e, P, K, main, d); continue }
     const A = apOn(e) || AP0, fem = A.sx ? 1 : 0;
     /* just arrived: shown once their worn things are built (a moment; 14-kit kitSoon) */
     if (!KITQ.now && kitWait(A)) continue;

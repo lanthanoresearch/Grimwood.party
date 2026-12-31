@@ -96,12 +96,12 @@ function portFlame(cv, e, VP, W, Hh) {
    them (portDraw's yaw): turned themselves, a step at a time with no time to follow, their hips, legs and arms were still
    on the way round when the picture was made, twisted at the elbows and knees, and the clothes with them (owner message 246) */
 /* a look's key: a person's look, or a monster's ({mon: 1, sk: its skin}, for an AI monster's profile) */
-const portKey = ap => !ap ? '' : ap.mon ? 'mon' + (ap.sk | 0) + (ap.mt ? 'p' + (MS.pale | 0) : '') : JSON.stringify(cleanAp(ap));
+const portKey = ap => !ap ? '' : ap.mon ? 'mon' + (ap.sk | 0) + (ap.mt == 2 ? 's' + (MS.skin | 0) + (ap.fm | 0) : ap.mt ? 'p' + (MS.pale | 0) : '') : JSON.stringify(cleanAp(ap));
 function portPerson(ap) {
   const key = portKey(ap);
   let e = PORT.ent;
   if (!e || PORT.key != key) {
-    if (ap.mon) e = mkMonster({id: 9991, mtype: mtypeOf(ap), skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35});
+    if (ap.mon) { e = mkMonster({id: 9991, mtype: mtypeOf(ap), skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35}); if (isSkin(e) && ap.fm) Object.assign(e, {fm: 1, form: 1, dis: ap.dis || AP0, wrD: 4}) }
     else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: '', show: 1}); menuEquip(e, e.ap.st, true) }   // (dressed, with what they start with in hand and on the belt, as on the main menu)
     PORT.ent = e; PORT.key = key; e.settled = 0;
   }
@@ -154,14 +154,18 @@ function portDraw(ap, o = {}) {
   const W = max(16, round(o.w * dpr)), Hh = max(16, round(o.h * dpr));
   const e = portPerson(ap), asp = W / Hh, yw = -(o.yaw || 0), turn = v => [v[0] * cos(yw) + v[2] * sin(yw), v[1], v[2] * cos(yw) - v[0] * sin(yw)];
   let k = sizeOf(e) * HUMAN_H, ty = fr.y * k;
-  if (e.mon) {
+  let hz = 0, hs = 0;   // hz, hs: how far before and beside its feet the head hangs
+  if (skinIs(e)) { k = HUMAN_H; ty = fr.y * k }
+  else if (e.mon) {
     /* a monster: the whole of it in the frame, as wide as it is (a tall narrow box backs the camera off) */
     const m = portMonSize(e), full = fr == PORT_FRAME.full, fit = full ? 1.02 * m.r / (fr.h * 1.2 * asp) : 0;
     k = max(m.h * (full ? 1.1 : 1), fit); ty = full ? .49 * m.h : fr.y * m.h;
+    /* (the Skinwalker's head hangs low and far out before it: its picture is of that) */
+    if (isSkin(e) && !full) { const h = e.rig.w.hea; ty = h[1] - .02 * k; hz = h[2] + 1.7; hs = h[0] * .8 }
   }
   /* the camera, in front of the person (who faces +z), looking a little down; yaw: how far they are turned in the picture (0: to the camera) */
   const hy = fr.h * 1.2, hx = hy * asp;
-  let cam = turn([0, ty + fr.d * fr.tilt * 4, fr.d * k / 1.76 + .1]), at = [0, ty, 0], half = hy * .42;
+  let cam = turn([hs, ty + fr.d * fr.tilt * 4, fr.d * k / 1.76 + .1 + hz]), at = turn([hs, ty, min(hz, 1)]), half = hy * .42;
   const cl = PORT_CLOSE[o.close];
   if (cl) {
     at = cl.at && e.rig.w && e.rig.w[cl.at] ? add(e.rig.w[cl.at], [cl.off || 0, 0, 0]) : [0, cl.y * k, 0];

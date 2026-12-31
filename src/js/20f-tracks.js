@@ -35,7 +35,7 @@ const trkGrounded = (e, x, y, z) => y - terrainH(x, z) < .3;
 /* each frame, for every person and creature on this page, after their legs have moved (85 frame) */
 function trkStep(dt) {
   if (SEA.n != WINTER || !(dt > 0) || G.phase != 'play' && G.phase != 'over') return;
-  for (const e of G.ents) {
+  for (const e0 of G.ents) { const e = skinNow(e0);/* a person's prints from a person's feet (53e) */
     if (e.out || e.away || !e.rig || !e.rig.w || e.climb || e.tree || e.state == 'seat') continue; const R = e.rig, p = e.pos;
     let S = TRK.last.get(e.id); if (!S || S.r !== R || hypot(p[0] - S.x, p[2] - S.z) > 6) { TRK.last.set(e.id, S = {r: R, x: p[0], z: p[2], f: [1, 1], h: [1, 1], st: e.state, d: 0, dn: 1}); continue }
     const lying = e.state != 'ok' && e.state != 'kill' && e.state != 'hold' && !(e.state == 'held'), low = lying || e.prone, bl = trkBleeds(e), k = e.mon ? 1 : sizeOf(e);

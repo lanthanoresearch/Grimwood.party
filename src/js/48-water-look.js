@@ -150,7 +150,7 @@ function waterFx(dt) {
     if (!W || !W.pel || dist2(e.pos, cam) > 80) { e._wf = null; continue }
     const q = wQ(W.pel[0], W.pel[2]) || wQ(e.pos[0], e.pos[2]);
     if (!q) { e._wf = null; continue }
-    const L = q.L, mk = e.mon ? 2.2 : 1, sp = hypot(e.vel[0], e.vel[2]);
+    const L = q.L, big_ = e.mon && monShown(e), mk = big_ ? 2.2 : 1, sp = hypot(e.vel[0], e.vel[2]);
     let F = e._wf;
     const first = !F;
     if (!F) F = e._wf = {y: new Float32Array(27), cd: new Float32Array(9), ft: [-1, -1], bt: 0, ut: 0, sw: e.wsw || 0};
@@ -181,10 +181,10 @@ function waterFx(dt) {
     if (R.ft && !e.wsw) for (let i = 0; i < 2; i++) {
       const s = R.ft[i].s, A = W[i ? 'anR' : 'anL'];
       if (F.ft[i] >= 0 && s < 0 && A && A[1] < L + .05) {
-        const d = L - A[1], st = clamp(.2 + sp * .15 + d * .4, 0, 1) * (e.mon ? 1.6 : 1);
+        const d = L - A[1], st = clamp(.2 + sp * .15 + d * .4, 0, 1) * (big_ ? 1.6 : 1);
         wEv({t: 'wade', x: A[0], y: L, z: A[2], s: st});
         wDisturb(A[0], A[2], min(1, .25 + sp * .1), .22 * mk);
-        if (d < .3 && sp > 2.2) wSplash(A[0], L, A[2], clamp(.1 + sp * .05, .1, .5) * (e.mon ? 1.5 : 1), e.vel[0] * .4, e.vel[2] * .4);
+        if (d < .3 && sp > 2.2) wSplash(A[0], L, A[2], clamp(.1 + sp * .05, .1, .5) * (big_ ? 1.5 : 1), e.vel[0] * .4, e.vel[2] * .4);
       }
       F.ft[i] = s;
     }
