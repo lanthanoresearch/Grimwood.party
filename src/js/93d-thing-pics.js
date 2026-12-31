@@ -53,7 +53,7 @@ function picLoad(n = 0) {
     im.onload = () => { const there = () => { root.style.setProperty('--things', `url("${u}")`); root.classList.add('pics'); ok() }; im.decode ? im.decode().then(there, there) : there() };
   });
   /* (as a blob of the page's own: a picture by its address is asked for again once the service worker has taken over) */
-  (file ? show(url) : fetch(url, {priority: 'high'}).then(r => r.ok ? r.blob() : Promise.reject()).then(b => show(URL.createObjectURL(b))))
+  (file ? show(url) : Promise.resolve().then(() => fetch(url, {priority: 'high'})).then(r => r.ok ? r.blob() : Promise.reject()).then(b => show(URL.createObjectURL(b))))
     .catch(() => { picLoad.on = 0; if (n < 6) setTimeout(() => picLoad(n + 1), 1500 * (n + 1)) });
 }
 /* a choice as a button: its picture and its word, the full name for whoever has the page read out */
