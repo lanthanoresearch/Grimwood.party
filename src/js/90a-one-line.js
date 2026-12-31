@@ -2,11 +2,15 @@
    Wherever somebody's name or a loadout's is shown, a long one gets smaller letters until it fits its place; it never goes
    on to a second line. Only when it would be smaller than ONEL.min does it end in three dots. A new place for a name needs
    its selector in ONEL.sel and nothing else (css: .one1 in name-rules.css).
+   Where the name stands in a sentence (ONEL.say: "... wants to be friends", the title of a pop-up) the sentence may take a second line,
+   the name is never broken: it gets smaller until its longest word fits.
    Measured once, just before it is first seen, and again only when its words, its place or the text size change. */
 const ONEL = {
   min: 11, was: new WeakMap(), ro: null,
   sel: '#nm,#soloH,.nmbig,#mloName,.loPickN,.loBtnN,.lobloadn,.lobcn,#lobLoDT,.pnm,.pfn,.acn>b,.frt b,.chfrt>b,.chtht>b,.chprn>b,#tbl .ra>b,#enW,#spName,.pct>b,.pfloB,.wnt',
+  say: '.nct>b,#dlgT,#goT,.ogn>b',
 };
+ONEL.all = ONEL.sel + ',' + ONEL.say;
 /* how wide the words are and how much room they have, in the page's own pixels (a pop-up may still be growing). Words with a
    badge beside them (a flex row) are measured without it: the badge goes on */
 function oneWide(e, cs) {
@@ -20,26 +24,26 @@ function oneRoom(e, cs) {
 function oneFit(L) {
   const key = e => e.textContent + '|' + e.childElementCount + '|' + e.clientWidth;
   L = L.filter(e => e.isConnected && e.clientWidth && ONEL.was.get(e) != key(e)); if (!L.length) return;
-  for (const e of L) { e.classList.add('one1'); if (e.style.fontSize) e.style.fontSize = e.style.lineHeight = '' }
+  for (const e of L) { e.classList.add(e.matches(ONEL.say) ? 'one2' : 'one1'); if (e.style.fontSize) e.style.fontSize = e.style.lineHeight = '' }
   let M = L.map(e => { const cs = getComputedStyle(e); return {e, cs, z: parseFloat(cs.fontSize), lh: cs.lineHeight} });
   for (let i = 0; i < 4 && M.length; i++) {   // (once is enough, but for a badge or letters that do not shrink evenly)
     M = M.map(m => ({...m, w: oneWide(m.e, m.cs), room: oneRoom(m.e, m.cs)})).filter(m => m.w > m.room + .05 && m.z > ONEL.min);
     /* its line stays as high as it was: nothing around it moves */
-    for (const m of M) { m.z = max(ONEL.min, floor((m.z * m.room / m.w - .02) * 20) / 20); m.e.style.setProperty('font-size', m.z + 'px', 'important'); if (m.lh != 'normal') m.e.style.lineHeight = m.lh }
+    for (const m of M) { m.z = max(ONEL.min, floor((m.z * m.room / m.w - .02) * 20) / 20); m.e.style.setProperty('font-size', m.z + 'px', 'important'); if (m.lh != 'normal' && !m.e.matches(ONEL.say)) m.e.style.lineHeight = m.lh }
   }
-  for (const e of L) ONEL.was.set(e, key(e));
+  for (const e of L) { e.classList.remove('one2'); ONEL.was.set(e, key(e)) }
 }
 /* all of them once more: another text size, a turned phone, the letters have loaded
    (those on a page that is closed when it opens) */
-function oneAll() { ONEL.was = new WeakMap(); oneFit([...document.querySelectorAll(ONEL.sel)]) }
+function oneAll() { ONEL.was = new WeakMap(); oneFit([...document.querySelectorAll(ONEL.all)]) }
 if (typeof ResizeObserver == 'function' && typeof MutationObserver == 'function') {
   const ro = ONEL.ro = new ResizeObserver(L => oneFit(L.map(x => x.target))), see = e => { ro.unobserve(e); ro.observe(e) };
-  document.querySelectorAll(ONEL.sel).forEach(see);
+  document.querySelectorAll(ONEL.all).forEach(see);
   /* a name that is new or changed is looked at again before the next picture is drawn */
   new MutationObserver(L => {
     const S = new Set(); for (const m of L) {
-      const p = m.target.nodeType == 1 ? m.target : m.target.parentElement, o = p && p.closest(ONEL.sel); if (o) S.add(o);
-      for (const n of m.addedNodes) if (n.nodeType == 1) { if (n.matches(ONEL.sel)) S.add(n); if (n.firstElementChild) for (const q of n.querySelectorAll(ONEL.sel)) S.add(q) }
+      const p = m.target.nodeType == 1 ? m.target : m.target.parentElement, o = p && p.closest(ONEL.all); if (o) S.add(o);
+      for (const n of m.addedNodes) if (n.nodeType == 1) { if (n.matches(ONEL.all)) S.add(n); if (n.firstElementChild) for (const q of n.querySelectorAll(ONEL.all)) S.add(q) }
     }
     for (const e of S) if (e.isConnected) see(e);
   }).observe(document.body, {childList: true, subtree: true, characterData: true});
