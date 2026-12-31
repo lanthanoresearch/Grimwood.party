@@ -287,9 +287,13 @@ function mullAgain(m, A, H, set, dt) {
 /* nobody left alive to go after (for good, or until somebody comes back): it is at the last of them as it was at the others, then off */
 function mullAlone(m, A, I, dt) {
   const face = (p, y) => { const [a, b] = lookAt(m, p, y); A.wy = a; A.wp = clamp(b, -1, 1) }, set = (s, o) => { if (A.mode != s) { A.mode = s; A.mt = 0; A.pt = null } Object.assign(A, o || {}) };
-  A.mt += dt; A.why = ''; if (m.state != 'ok' || !m.ground) return;
+  /* (a river took it off its feet: another way then) */
+  A.mt += dt; A.why = ''; if (m.state != 'ok') { A.pt = null; return } if (!m.ground && !m.wsw) return;
   if (mullStep(m, A, I, [], face, set, dt, 1, nightQ())) return;
-  if (!A.pt || A.nogo > G.t - .1 || dist2(A.pt, m.pos) < 5) { const a = r01() * TAU, R = 30 + r01() * 30; A.pt = [m.pos[0] + sin(a) * R, m.pos[1], m.pos[2] + cos(a) * R] }
+  if (!A.pt || A.nogo > G.t - .1 || dist2(A.pt, m.pos) < 5) for (let i = 0; i < 8; i++) {
+    const a = r01() * TAU, R = 30 + r01() * 30, on = q => [m.pos[0] + sin(a) * q, m.pos[2] + cos(a) * q]; A.pt = [on(R)[0], m.pos[1], on(R)[1]];
+    if (![3, 6, 10, 15].some(q => { const [x, z] = on(q), w = waterAt(x, z); return w != null && w - terrainH(x, z) > .7 })) break;
+  }
   go(m, I, A.pt, 0, 4); A.wy = atan2(I.mx, I.mz); A.wp = 0;
 }
 /* an AI person on the ground with the monster close by: some of them lie quite still for a while instead of crawling on. true: this one does */
