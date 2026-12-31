@@ -181,7 +181,7 @@ function wxSpots(cam, N, per) {
   /* the last 24 are on people: they go where the person goes, so these are set again every frame (4th number over 1: a small one, no ring) */
   for (let k = 0; k < 24; k++) {
     const i = (N - 24 + k) * 4, e = WXP.L[k % 3]; if (!e) { S[i + 3] = 0; continue }
-    const W = e.rig.w, h = W.hea, c = W.che || h, a = (k * .618 % 1) * TAU, y = e.look ?? e.yaw ?? 0, up = clamp((h[1] - c[1]) * 3.4), g = e.mon ? MK : 1, j = k / 3 | 0;
+    const W = e.rig.w, h = W.hea, c = W.che || h, a = (k * .618 % 1) * TAU, y = e.look ?? e.yaw ?? 0, up = clamp((h[1] - c[1]) * 3.4), g = e.mon && monShown(e) ? MK : 1, j = k / 3 | 0;
     if (j < 3) { S[i] = h[0] + cos(a) * .07 * g; S[i + 1] = h[1] + (.11 + .09 * up) * g; S[i + 2] = h[2] + sin(a) * .07 * g }
     else { const s = (j & 1 ? 1 : -1) * (.12 + .07 * (k * .37 % 1)) * g, f = lerp(.35, .62, up); S[i] = lerp(c[0], h[0], f) + cos(y) * s; S[i + 1] = lerp(c[1], h[1], f) + .03 * g; S[i + 2] = lerp(c[2], h[2], f) - sin(y) * s }
     S[i + 3] = 1.05 + .9 * (k * .618 % 1);

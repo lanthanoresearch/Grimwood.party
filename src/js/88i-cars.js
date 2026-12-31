@@ -90,7 +90,7 @@ function carBlow(m, C, r, pow, dx, dz, v) {
 }
 /* once a step: its weight on a roof, and boulders */
 function carHost() {
-  for (const m of G.ents) if (m.mon && alive(m) && m.ground && m.state != 'tree') for (const [to, , g, o] of vehNear(m.pos)) { const Q = VEH[o.k] ? VEH[o.k].roof : CARROOF; if (g & 4 || !Q) continue; const [u, y, w] = to(m.pos); if (abs(u) < Q.hu && abs(w - Q.w) < Q.hw && y > Q.y - .2 && y < Q.y + .3) carHurt(o, [u, 1.4, w], 9, m.vel[0], m.vel[2], 3, 1) }
+  for (const m of G.ents) if (m.mon && monShown(m) && alive(m) && m.ground && m.state != 'tree') for (const [to, , g, o] of vehNear(m.pos)) { const Q = VEH[o.k] ? VEH[o.k].roof : CARROOF; if (g & 4 || !Q) continue; const [u, y, w] = to(m.pos); if (abs(u) < Q.hu && abs(w - Q.w) < Q.hw && y > Q.y - .2 && y < Q.y + .3) carHurt(o, [u, 1.4, w], 9, m.vel[0], m.vel[2], 3, 1) }
   for (const it of G.items) if (it.fly && it.v && it.k == 'boulder') { const s = hypot(...it.v); if (s < 5) continue; for (const [to, , g, o] of vehNear(it.p)) { if (it.lastC === o) continue; const L = to(it.p); if (VEH[o.k] ? !carCol(o).some(c => abs(L[0] - c[0]) < c[2] + .5 && abs(L[2] - c[1]) < c[3] + .5 && L[1] < c[4] + .5) : !carIn(L[0], L[1], L[2], .5, g)) continue; it.lastC = o; carHurt(o, L, 4, it.v[0], it.v[2], min(7, s * .4), it.v[1] < -4 && L[1] > 1.1 || L[1] > (VEH[o.k] ? 1.6 : 1.35) || !VEH[o.k] && abs(L[0]) < .55) } }
 }
 { const f = fxHook; fxHook = e => { if (e.type == 'car' && !G.host) carDo(carFind(e.k), e.b, e.d[0], e.d[1], e.v); return f(e) } }

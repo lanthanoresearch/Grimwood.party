@@ -1,8 +1,8 @@
 // The third monster, the Skinwalker (docs/work/skinwalker.md, docs/work/four-monsters.md): its numbers, the change into a
 // person and back, what it can and cannot do as one, what gives it away and what does not. Logic only, in Node.
-// Usage: node scripts/test-skin.mjs [part=cast,beast,form,hit,sense,ai,voice]
+// Usage: node scripts/test-skin.mjs [part=cast,beast,form,world,hit,sense,ai,voice]
 import {bootNode} from './lib-node-game.mjs';
-const ALL = 'cast,beast,form,hit,sense,ai,voice', PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || ALL).split(','), P = k => PART.includes(k);
+const ALL = 'cast,beast,form,world,hit,sense,ai,voice', PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || ALL).split(','), P = k => PART.includes(k);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: 5, day: false, pre: "SET.mon=3;SET.mk='o';SET.wake=0;SET.wx=1"});
 const E = s => g.ev(s), J = s => JSON.parse(E(`JSON.stringify(${s})`)), near = (a, b, d) => Math.abs(a - b) <= d;
@@ -51,6 +51,16 @@ if (P('form')) {
   ok(own.t == 'axe' && !own.t2, 'it picks up an axe as a person, and lets it fall when it changes', own); console.log('     new on it after a walk as a person: ' + own.over.join(' '));
   const gun = E(`(()=>{const m=__home(__s,1);G.items.push({id:G.nid++,k:'revolver',ammo:6,p:add(m.pos,[.4,.1,.6]),d:[1,0,0]});__drive(m,40,i=>({use:i>5&&i<20?1:0}));const t=m.tool&&m.tool.k||'';__home(m,0);__away(m);return t})()`); ok(gun != 'revolver', 'it takes no gun', gun);
 }
+if (P('world')) {
+  /* the woods take it for a person while it is one: it flattens no tent by walking past, stands on a roof as light as anybody, and breaks no furniture */
+  const w = J(`(()=>{const m=__s,o={},C=REGL.filter(r=>r.t=='camp'&&tentK(r)==0),at=(r,u,w,f)=>{__home(m,f);const [x,z]=toW(r,u,w);m.pos=[x,r.h,z];m.yaw=m.look=0;return m};
+    if(C[0]){at(C[0],TENT.w+.4,0,1);__drive(m,20,()=>({}));o.t1=tentK(C[0]);at(C[0],TENT.w+.4,0,0);__drive(m,6,()=>({}));o.t0=tentK(C[0])}
+    const r=REGL.find(r=>ROOF_BAY[r.t]&&HOUSE[r.t]),B=r&&HOUSE[r.t];if(r){const up=f=>{at(r,B.w*.4,0,f);m.pos[1]=r.h+roofLine(B,B.w*.4)+.1;const n=(wallOf(r)||{holes:[]}).holes.length;__drive(m,75,()=>({}));return (wallOf(r)||{holes:[]}).holes.length-n};o.r1=up(1);o.r0=up(0)}
+    __away(m);return o})()`);
+  ok(w.t1 === 0 && w.t0 > 0, 'as a person it walks past a tent and the tent stands; as itself it flattens it', w); ok(w.r1 === 0 && w.r0 > 0, 'a roof holds the person, not the beast', w);
+  /* coming out of the person beside a wall it is not thrown aside in one frame */
+  const j = E(`(()=>{const m=__s,r=REGL.find(r=>r.t=='cabin')||REGL.find(r=>HOUSE[r.t]),B=HOUSE[r.t];let mx=0;for(const [u,w] of [[B.w-.5,0],[-B.w+.5,.8],[B.w+.5,0],[0,-B.l+.5]]){__home(m,1);const [x,z]=toW(r,u,w);m.pos=[x,r.h+.1,z];__drive(m,8,()=>({}));__drive(m,1,()=>({q:1}));for(let i=0;i<80;i++){const p=[...m.pos];__drive(m,1,()=>({}));mx=max(mx,hypot(m.pos[0]-p[0],m.pos[2]-p[2]))}}__away(m);return mx})()`); ok(j < .3, `beside a wall it grows without a jump (${j.toFixed(2)} m in a frame at most)`);
+}
 if (P('hit')) {
   const blow = tool => J(`(()=>{const m=__home(__s,1),h=__h;h.life=100;h.wound=[0,0,0,0];h.limb=[1,1,1,1];h.brk=[0,0,0,0];h.lastMon=null;__put(h,__O[0],__O[1]+1.3,PI);if('${tool}')m.tool={id:G.nid++,k:'${tool}'};const l=h.life;let n=0;__drive(m,1,()=>({atk:1}));while(h.life==l&&n<60){__drive(m,1,()=>({}));n++}const r=[l-h.life,n/30,h.lastMon==m.id,h.state];__drive(m,30,()=>({}));__away(h);h.life=100;setState(h,'ok');return r})()`);
   const want = k => E(`WPN['${k}'].d*1.25`), a = blow(''), b = blow('bar');
@@ -80,6 +90,7 @@ if (P('ai')) {
   const away = doubt(8, 12, `__h.x=0`), back = J(`(()=>{const h=__h,m=__home(__s,1);h.ai=mkHumAI(h.id);h.lt=null;__put(h,__O[0],__O[1]-9,PI);let f=1;for(let i=0;i<60;i++){G.t+=.143;SENSE.L.clear();if(!skinFooled(h,m))f=0}const k=h.ai.sws.get(m.id).k;h.ai=null;__away(h);return [f,k]})()`);
   ok(back[0] && back[1] < .05, 'behind somebody\'s back it is not found out', back);
   const told = J(`(()=>{const h=__h,m=__home(__s,1);h.ai=mkHumAI(h.id);__put(h,__O[0],__O[1]-18,0);const a=skinFooled(h,m);h.ai.threat={p:[...m.pos],v:[0,0,0],t:G.t,id:m.id,see:0};G.t+=.1;const b=skinFooled(h,m);h.ai=null;__away(h);return [a,b]})()`); ok(told[0] && !told[1], 'when somebody near cries out about it, they know too', told);
+  const dark = J(`(()=>{const h=__h,m=__home(__s,1);h.ai=mkHumAI(h.id);const s0=h.ai.shy||0;__put(h,__O[0],__O[1]-18,PI);h.ai.threat={p:[...m.pos],v:[0,0,0],t:G.t,id:m.id,see:0};let f=0;for(let i=0;i<8;i++){G.t+=.15;SENSE.L.clear();if(skinFooled(h,m))f++}const r=[f,(h.ai.shy||0)-s0];h.ai=null;__away(h);return r})()`); ok(dark[0] == 0 && dark[1] == 1, 'told with their back to it they know it all the same, and learn it once', dark);
   /* (one time in four it goes on as it is: it is asked again) */
   let w; for (let n = 0; n < 5 && !(w && w.o.length); n++) w = J(`(()=>{const m=__s,A=m.ai=mkMonAI(0);__home(m,0);for(const h of hunters())__away(h);const h=__put(__h,__O[0]+2,__O[1]+45,0);h.lt=null;A.rest=20;A.mode='prowl';A.mt=0;A.lull=G.t+30;A.know.set(h.id,{p:[...h.pos],v:[0,0,0],t:G.t,q:1});let t=0,o=[],mn=99,f=0;for(let i=0;i<30*90&&alive(h);i++){T0+=1/30;G.rin={};for(const e of G.ents){e.own=e===m?null:'x'+e.id;if(e!==m)G.rin[e.id]={...IDLE,yaw:e===h?0:0}}h.pos=[__O[0]+2,terrainH(__O[0]+2,__O[1]+45),__O[1]+45];logic(1/30);if((m.form||0)!=f){f=m.form||0;o.push([f?'person':'beast',+dist2(m.pos,h.pos).toFixed(1),+G.t.toFixed(0)])}}const r={o,dead:!alive(h),form:m.form||0};m.ai=null;m.own='x';__away(m);h.life=100;h.kst=null;setState(h,'ok');h.state='ok';__away(h);return r})()`);
   ok(w.o.length >= 2 && w.o[0][0] == 'person' && w.o[0][1] > 20 && w.o[1][0] == 'beast' && w.o[1][1] > 2.5 && w.o[1][1] < 14, 'the AI takes the shape out of sight, walks up to somebody alone, and drops it a few metres off: ' + JSON.stringify(w.o), w); ok(w.dead || w.o.length > 2, 'and has them', w);

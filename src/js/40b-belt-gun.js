@@ -250,7 +250,7 @@ function mgRound(e, L, F) {
   if (mine) mgKick(e, L);
   /* where it goes. The host's own dice decide what is hit; these only show dirt, bark and water where one like it lands */
   const o = add(e.pos, [0, e.state == 'crawl' || e.prone ? .4 : eyeY(e, 1.45), 0]), d = mgDir(e, aimFrom(e, o), random), R = GUN_R.lmg;
-  let far = R, mon = false; for (const m of monsters()) if (alive(m)) { const [q, k] = raySeg(o, d, add(m.pos, [0, .5, 0]), add(m.pos, [0, 3, 0])); if (q < .55 && k < far) { far = k; mon = true } }
+  let far = R, mon = false; for (const m of monsters()) if (alive(m)) { const as = skinIs(m), [q, k] = raySeg(o, d, add(m.pos, [0, .5, 0]), add(m.pos, [0, as ? 1.6 : 3, 0])); if (q < (as ? .35 : .55) && k < far) { far = k; mon = true } }
   const wall = solidRay(o, d, far), hit = wall ?? (mon ? far : null);
   /* every fourth round burns: a thread of light to where it lands */
   if (L.n % 4 == 1) { const Z = min(hit ?? R, 70); for (let i = 0; i < 7; i++) part({p: madd(mz, d, max(.5, Z * (i + random()) / 7)), v: mul(d, 60), life: .04, s: .035 + .02 * (i / 7), t: 2, c: [9, 3.2, .8, .8]}) }

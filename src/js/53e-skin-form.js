@@ -131,10 +131,13 @@ const skinIdle = I => ({...I, run: 0, atk: 0, ah: 0, grab: 0, gh: 0, f: 0, thr: 
 const skinAsk = I => ({mx: I.mx, mz: I.mz, yaw: I.yaw, pitch: I.pitch, fw: I.fw, sd: I.sd, at: I.at, fp: I.fp, jm: I.jm, run: I.run, atk: I.atk, thr: I.thr, use: I.use, jump: I.jump, g: I.g, canc: I.canc, stance: I.stance ?? (I.crouch ? 1 : 0), h: 0});
 
 /* ---------- its step ---------- */
+/* coming out of the person beside a wall, its body is suddenly so wide that the wall pushes it a metre aside: it goes there as it grows,
+   never in one frame */
+function skinGrow(m, p0, dt) { if (m.form || !((m.fm || 0) > .1)) return; const x = m.pos[0] - p0[0], z = m.pos[2] - p0[2], l = hypot(x, z), c = 4.5 * dt; if (l > c) { m.pos[0] = p0[0] + x * c / l; m.pos[2] = p0[2] + z * c / l } }
 { const f = monsterStep; monsterStep = (m, I, dt) => {
   if (!isSkin(m)) return f(m, I, dt);
   skinTick(m, I, dt); if (!skinHeld(m)) return f(m, {...I, q: 0}, dt);
-  m.noLatch = max(m.noLatch || 0, .3); f(m, skinIdle(I), dt);
+  m.noLatch = max(m.noLatch || 0, .3); const p0 = [...m.pos]; f(m, skinIdle(I), dt); skinGrow(m, p0, dt);
 } }
 /* as a person (40-sim simStep, in place of the creature's step) */
 function skinStep(m, I, dt) {
@@ -148,7 +151,7 @@ function skinStep(m, I, dt) {
 /* its own player's page moves it the same way before the host has said so (72-netsync) */
 { const f = nsMonMove; nsMonMove = (m, I, dt) => {
   if (!skinHeld(m)) return f(m, I, dt);
-  if (!skinIs(m)) { m.charge = 0; return f(m, skinIdle(I), dt) }
+  if (!skinIs(m)) { m.charge = 0; const p0 = [...m.pos]; f(m, skinIdle(I), dt); return skinGrow(m, p0, dt) }
   if (typeof m.dis != 'number') { const l = m.dis; m.dis = 0; m.skD = l } const l = m.skD; m.dis = l; const p = skinSelf(m); p.dis = m.skd || 0; p.en = 60; p.tired = false;
   nsHunMove(p, skinBusy(m) ? skinIdle(I) : skinAsk(I), dt); m.skd = p.dis } }
 { const f = nsCanPredict; nsCanPredict = e => f(e) && !(skinIs(e) && (e.ov || e.psh)) }
@@ -214,6 +217,6 @@ function skinBlow(p) {
 { const f = packEnt; packEnt = e => { const o = f(e); if (skinHeld(e)) { Object.assign(o, {fo: e.form ? 1 : 0, fm: round((e.fm || 0) * 50) / 50, dp: e.dis}); if (skinIs(e)) { o.ac = packAct(e) || undefined } } return o } }
 { const f = unpack; unpack = (o, full) => { f(o, full); const e = G.ents.find(x => x.id == o.i); if (!isSkin(e)) return;
   const fm = clamp(+o.fm || 0); e.form = o.fo ? 1 : 0; if (o.dp && typeof o.dp == 'object') { const k = JSON.stringify(o.dp); if (k != e.disK) { e.disK = k; e.dis = cleanAp(o.dp) } }
-  if (full || abs((e.fm || 0) - fm) > .2 || fm == e.form) e.fm = fm; if (skinIs(e)) { e.act = o.ac || null } else e.act = null } }
+  const q = fm - (e.fm || 0); if (full || abs(q) > .4) e.fm = fm; else if (abs(q) > .05) e.fm = clamp((e.fm || 0) + q * .25);/* (held up by a blow: it comes back to the host's word, it does not jump) */ if (skinIs(e)) { e.act = o.ac || null } else e.act = null } }
 /* on every page but the host's, between two words from it */
 { const f = nsFrame; nsFrame = (dt, I) => { f(dt, I); if (!G.host) for (const e of G.ents) if (isSkin(e)) skinStepF(e, dt) } }

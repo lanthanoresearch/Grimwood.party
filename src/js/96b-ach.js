@@ -170,7 +170,7 @@ function achLook(N, me, t) {
   /* lying flat, and hiding in tall grass with the monster close */
   if (me.prone) N.lieT += t; else N.lieT = 0;
   if (N.lieT >= 60) achGet('s_still');
-  const M = monsters().filter(achAlive);
+  const M = monsters().filter(m => achAlive(m) && monShown(m)/* (nothing says that it is there while it looks like a person: 53e) */);
   let md = 1e9; for (const m of M) md = min(md, achD2(m.pos, P));
   N.md = md;
   if (md < 3) N.close = 1;

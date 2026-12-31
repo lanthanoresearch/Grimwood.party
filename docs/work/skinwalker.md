@@ -43,11 +43,14 @@ Nothing from afar: no name over it (and no false one), no mark, no eye glow, no 
 scream of its own accord, a person's footsteps and prints. To heat goggles and to the Beast's sight it is as faint as it is as itself.
 Close by the body does it (skinwalker-body.md: from 36 m on, no doubt at 6 m), and a hum or a short call every 40 to 85 s that is not
 right (`skhum`, heard to about 10 m).
+The woods take it for a person too: while it is one it breaks no furniture, door frame, roof or silo ladder by going past, flattens no tent, and
+splashes no more than a person in water or rain (`monShown` in 88f, 88g, 88i, 88m, 88p, 48, 31c). Nor does it count as "the monster was near" for achievements,
+whose notice would tell on it (96b). Changing back beside a wall, its sudden width is eased out at 4.5 m/s at most (`skinGrow`), so it never jumps aside.
 
 ## The AI (53f-skin-ai.js)
 **People**: `skinFooled` keeps a doubt for each Skinwalker in sight. Past 21 m none; at 15 m about ten seconds in torchlight, at 6 m under
 one. Light, cover and where they look count (senseSee), the difficulty too. Half in doubt they stop, raise the torch, call out, step
-back. When they know they scream, and it is the monster to them until they have not seen it for 25 s. After that they doubt more quickly
+back. When they know they scream, and it is the monster to them until they have not seen it for 25 s (told by a cry or struck from behind: 25 s from then). After that they doubt more quickly
 and keep away from strangers for the rest of the night. Before any doubt they may call to it, wait for it, or walk over.
 **The Skinwalker**: takes the shape 20 to 48 m from somebody it has just heard or seen, when nobody has it in sight (`skinUnseen`), walks up like
 somebody lost (runs only unseen), first all the way to where it last heard or saw them, keeps 24 to 32 m behind a group for up to 18 s, drops the

@@ -80,7 +80,7 @@ function keptPack() {
     const r = e.rig.rag;
     if (r && e.state != 'ok' && e.state != 'crawl') o.b = bodyJoints(e, o.p);
     put('go', r2(e.gore || 0)); put('cx', r2(e.chr || 0)); put('tl', itWire(e.tool));
-    if (e.mon) { o.m = 1; put('mt', e.mtype); put('sk', e.skin); o.f = round(e.life); o.ml = e.maxLife; if (e.state == 'tree') Object.assign(o, {tree: e.tree, tr: e.tr, cl: e.climb, cp: e.cp, ta: e.ta}); return o }
+    if (e.mon) { o.m = 1; put('mt', e.mtype); put('sk', e.skin); if (skinIs(e) && e.form) o.dp = e.dis;/* a Skinwalker walks on as the person it was (53e) */ o.f = round(e.life); o.ml = e.maxLife; if (e.state == 'tree') Object.assign(o, {tree: e.tree, tr: e.tr, cl: e.climb, cp: e.cp, ta: e.ta}); return o }
     o.lb = e.limb.map(v => v ? 1 : 0); o.w = e.wound.map(r2); o.bk = e.brk.map(v => v ? 1 : 0); o.f = round(e.life);
     put('lt', itWire(e.lt)); put('nv', itWire(e.nvg)); put('hm', itWire(e.helm)); put('bs', itWire(e.back)); put('wt', itWire(e.wt)); if (e.hip && e.hip.length) o.hp = e.hip.map(itWire); if (loopsOf(e)) o.pk = {...e.pk}; put('be', e.belt); put('sv', e.sleeve); put('hl', e.headless ? 1 : 0); put('to', e.torn); put('tg', e.tagAt && [...e.tagAt, e.tagA || 0]); put('c', e.crouch ? 1 : 0); put('pn', e.prone ? 1 : 0); put('se', e.seat); put('aw', e.away ? 1 : 0); put('hw', e.how);
     /* a body that has no line in the results (someone who left and came back as somebody new, 94c-leave) */
@@ -114,7 +114,7 @@ function keptBuild(R, K) {
   if (!keptOK(K)) { G.ents = []; return }
   G.ents = K.E.map(o => {
     let e;
-    if (o.m) { e = mkMonster({id: o.i, mtype: mtypeOf(o), pos: [...o.p], yaw: o.y, life: o.f || 1, maxLife: o.ml || 100, skin: o.sk || 0}); Object.assign(e, {tree: o.tree, tr: o.tr, climb: o.cl, cp: o.cp, ta: o.ta}) }
+    if (o.m) { e = mkMonster({id: o.i, mtype: mtypeOf(o), pos: [...o.p], yaw: o.y, life: o.f || 1, maxLife: o.ml || 100, skin: o.sk || 0}); if (o.dp && isSkin(e)) Object.assign(e, {form: 1, fm: 1, dis: cleanAp(o.dp)}); Object.assign(e, {tree: o.tree, tr: o.tr, climb: o.cl, cp: o.cp, ta: o.ta}) }
     else {
       const p = R.P.find(p => p.id == o.i) || {n: o.x && o.x.n, ap: o.x && o.x.ap};
       e = mkHunter({id: o.i, ap: cleanAp(p.ap), name: p.n, pos: [...o.p], yaw: o.y}); e.lt = null;

@@ -183,7 +183,7 @@ class SkinRig extends Rig {
         put(B, i, R3, J[n], p);
       }
       /* the person's: thinner than anybody under their clothes, the hands longer */
-      { const thin = w * (m ? !i ? 0/* (its hair takes the size of the whole from this one, 19p dqOf) */ : i < 3 ? .10 : i == 3 ? .16 : foot ? 0 : .16 : 0), g = k_ * (1 - thin), q = m ? g : k_ * hs, y = m ? l / dist(HP[m], HP[n]) : q, R3 = m3m(dg(F, q, y, i < 3 ? k_ * (1 - 1.5 * thin) : q), m3t(Bh));
+      { const thin = w * (m ? !i ? 0/* (its hair takes the size of the whole from this one, 19p dqOf) */ : i == 1 ? .24 : i == 2 ? .15 : i == 3 ? .16 : foot ? 0 : i < 11 ? .22 : .18 : 0), g = k_ * (1 - thin), q = m ? g : k_ * hs, y = m ? l / dist(HP[m], HP[n]) : q, R3 = m3m(dg(F, q, y, i < 3 ? k_ * (1 - 1.5 * thin) : q), m3t(Bh));
         put(C, i, R3, HP[n], i == 17 ? skinAt(C, 4, HP.jaw) : W[n]); }
     }
     /* what hangs on another bone goes with it: [bone, the one it hangs on] */

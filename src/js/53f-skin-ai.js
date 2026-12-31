@@ -35,7 +35,8 @@ function skinFooled(e, m) {
   if (B.k < 1) return true;
   skinKnow(A, B); A.threat = {p: [...m.pos], v: [...m.vel], t: G.t, id: m.id, see: 1}; A.alarm = G.t; A.lastT = m.id; A.fear = min(1, A.fear + .3 * scareK(e)); emit('snd', {n: 'scream', p: e.pos, id: e.id}); return false;
 }
-function skinKnow(A, B) { if (!B.know) { B.know = 1; A.shy = (A.shy || 0) + 1 } B.k = 1 }
+/* (told, or struck from behind: it counts from then, though they have not set eyes on it) */
+function skinKnow(A, B) { B.see = G.t; if (!B.know) { B.know = 1; A.shy = (A.shy || 0) + 1 } B.k = 1 }
 /* a blow from it, or one that lands on it, says what it is */
 { const f = blowTo; blowTo = (h, d, by, ...a) => { const m = by && by.of || by; if (h && h.ai && !h.mon && isSkin(m)) skinKnow(h.ai, skinB(h, m)); return f(h, d, by, ...a) } }
 
