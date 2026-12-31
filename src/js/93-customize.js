@@ -126,7 +126,8 @@ function loPopOpen() {
   buildLoadouts();
   loPopBuild(); /* always open clean: no editor left over from before it was closed */
   /* (at once: keys and the controller would start on Done) */
-  if (DEV != 'touch') { const c = document.querySelector('#loPop .loPick[aria-pressed=true]'); c && c.focus({preventScroll: true}) }
+  if (GFT.L.length) $('loList').scrollTop = 0;   // (what friends sent stands at the top)
+  if (DEV != 'touch') { const c = document.querySelector(GFT.L.length ? '#loPop .gftb button' : '#loPop .loPick[aria-pressed=true]'); c && c.focus({preventScroll: true}) }
 }
 function loPopClose() {
   const w = $('loPopW'); if (w) w.hidden = true;
