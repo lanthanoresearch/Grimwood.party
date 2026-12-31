@@ -257,7 +257,7 @@ function achMine1(N, me, e) {
   }
 }
 /* the kinds of death, by the cause the game records (90-menu-ui DIE has the words) */
-const ACH_DIE = {head: 'd_head', half: 'd_half', neck: 'd_neck', claw: 'd_claw', backhand: 'd_claw', stomp: 'd_stomp', crush: 'd_crush', pounce: 'd_crush', ram: 'd_ram', trample: 'd_ram', pulled: 'd_head', swiped: 'd_head', rent: 'd_half', nape: 'd_neck', bled: 'd_bled', bledA: 'd_bledA', bledL: 'd_bledL', drowned: 'd_drown', shot: 'd_shot', t_boulder: 'd_boulder', limb: 'x_branch', t_torch: 'x_torch', sky: 'd_crush', dropped: 'd_fell', wing: 'd_claw', peck: 'd_claw'/* the Shrike's own (46f) */};
+const ACH_DIE = {head: 'd_head', half: 'd_half', neck: 'd_neck', claw: 'd_claw', backhand: 'd_claw', stomp: 'd_stomp', crush: 'd_crush', pounce: 'd_crush', ram: 'd_ram', trample: 'd_ram', pulled: 'd_head', swiped: 'd_head', rent: 'd_half', nape: 'd_neck', bled: 'd_bled', bledA: 'd_bledA', bledL: 'd_bledL', drowned: 'd_drown', shot: 'd_shot', t_boulder: 'd_boulder', limb: 'x_branch', t_torch: 'x_torch', sky: 'd_crush', dropped: 'd_fell', wing: 'd_claw', peck: 'd_claw', speared: 'd_neck', beaked: 'd_claw', ripped: 'd_half'/* the Shrike's own (46f) */};
 /* any way a monster of any kind kills (46c MON_DIE: a Skinwalker's as a person too, 53e), or lets somebody bleed out */
 const achMonHow = how => isMonHow(how) || /^bled/.test(how), ACH_TOOL = /^(mb_|sk_(?!none))/;   // ACH_TOOL: with something it picked up
 function achDead(N, me, e) {

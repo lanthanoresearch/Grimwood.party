@@ -17,11 +17,12 @@ await g.E(`(()=>{globalThis.M_=monsters()[0];const H=hunters().filter(h=>h!==G.m
   globalThis.shot_=(a=${A},h=1.6,half=.36,d=5.6,lt='studio')=>{const p=add(M_.pos,[0,0,.55]),L=__LT[lt];for(const q of L.L){q[0]=[...q[0]];q[0][1]+=M_.pos[1]}const o=add(p,[sin(a)*d,h,cos(a)*d]),P=__pic([M_,V_,...(globalThis.X_||[])],lt,o,add(p,[0,1.15,0]),half,${CW},${CH});for(const q of L.L)q[0][1]-=M_.pos[1];return P};return 0})()`);
 const save = (name, d) => { writeFileSync(`${g.out}/${name}.jpg`, Buffer.from(d.split(',')[1], 'base64')); console.log('shot', name) };
 const want = arg('only', '').split(',').filter(Boolean), on = n => !want.length || want.includes(n);
-const BY = JSON.parse(await g.E(`JSON.stringify([END_BY[3]||{f:[],b:[],l:[]},Object.fromEntries(Object.keys(ENDS).map(k=>[k,[ENDS[k].len,ENDS[k].mv]]))])`)), side = {};
+const BY = JSON.parse(await g.E(`JSON.stringify([END_BY[3]||{f:[],b:[],l:[]},Object.fromEntries(Object.keys(ENDS).map(k=>[k,[ENDS[k].len,ENDS[k].mv]]))])`)), side = {}, T0 = +arg('t0', .3), T1_ = +arg('t1', 0);
 for (const s in BY[0]) for (const w of BY[0][s]) side[w] = s;
 for (const w of new Set([...Object.keys(side), ...want.filter(w => BY[1][w])])) {
-  if (!on(w)) continue; const s = side[w] || arg('gs', 'f'), len = BY[1][w][0]; let c = 0; await g.E(`window.__c=[];fresh('${s}');monSeize(M_,V_);V_.gs='${s}';go_(50);const E0_=waysOf(M_)['${s}'];M_.ai={hp:{w:'${w}'}};monFinish(M_,V_,0);M_.ai=null;0`);
-  for (let i = 0; i < N; i++) { const t = +arg('t0', .15) + (+arg('t1', len) - .1 - +arg('t0', .15)) * i / (N - 1), n = Math.round(t * 60) - c; c += n; await g.E(`go_(${n});__c.push([shot_(),'${w} ${t.toFixed(2)} '+M_.state+' '+V_.state]);0`) }
+  if (!on(w)) continue; const s = side[w] || arg('gs', 'f'), len = BY[1][w][0], T1 = T1_ || len - .15; await g.E(`window.__c=[];fresh('${s}');monSeize(M_,V_);V_.gs='${s}';go_(50);const E0_=waysOf(M_)['${s}'];M_.ai={hp:{w:'${w}'}};monFinish(M_,V_,0);M_.ai=null;0`);
+  for (let i = 0; i < N; i++) { const t = T0 + (T1 - T0) * i / (N - 1);
+    await g.E(`for(let i=0;i<260&&M_.state=='kill'&&M_.anim.t<${t}||i<0;i++)go_(1);if(M_.state!='kill')go_(12);__c.push([shot_(),'${w} '+(M_.anim?M_.anim.t:9).toFixed(2)+' '+M_.state+' '+V_.state]);0`) }
   save(w, await g.E(`__sheet(__c,${COLS},${CW},${CH})`));
 }
 /* other things: [set up, then [frames, what is pressed] for each picture] */
