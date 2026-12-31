@@ -2,11 +2,15 @@
    A throat no longer than a person's and half as wide, dry, with hardly any low end: where the Beast rumbles, it wheezes, ticks
    and shrieks. The game goes on asking for a monster's sounds by their usual names (roar, growl, mdown, mbreath, mswing, mstep)
    and says whose they are; for a Pale One paleSnd turns them into its own.
-   labPale(L) is part of the sound lab (60-audio): it runs in the worker too, so it may use nothing from the game. */
+   What it sounds like once the page has fetched them are recordings (assets/audio/pale.mp3: scripts/audio/bake.py, pale()), wanted
+   when one of them is in the night (64b auRecMon). labPale(L), part of the sound lab (60-audio), makes what plays until then: it
+   runs in the worker too, so it may use nothing from the game. */
 function labPale(L) {
-  const {buf, noise, biq, envl, norm, fade, mix, drive, crack, modes, layer, vox, rr, rnd, job} = L;
+  const {buf, noise, biq, envl, norm, fade, mix, drive, crack, modes, layer, rr, rnd} = L;
+  /* every take is a little bigger or smaller than the one before (tk); at 16 kHz there is nothing to hiss */
+  let tk = 1; const job = (n, f, c) => L.job(n, i => { tk = [1, .9, 1.11, .95, 1.06][i % 5]; return f(i) }, c, 5, 16000), vox = o => biq( L.vox({soft: 1, ...o, f0: o.f0.map(([t, f]) => [t, f * tk]), len: Math.round(o.len / Math.sqrt(tk))}), 'lp', 4300, .6);
   /* one click of a dry tongue */
-  const tick = (o, t, g) => { modes(o, t, [[rr(1750, 2300), .0024, 1], [rr(3300, 4300), .0015, .8], [rr(860, 1100), .004, .5]], g, .9); for (let k = 0; k < 5; k++) crack(o, t + rnd() * .006, rr(2500, 8000), .0006, g * .3 * rnd()) };
+  const tick = (o, t, g) => { modes(o, t, [[rr(1750, 2300), .0024, 1], [rr(3300, 4300), .0015, .8], [rr(860, 1100), .004, .5]], g, .9); for (let k = 0; k < 5; k++) crack(o, t + rnd() * .006, rr(1900, 5200), .0006, g * .3 * rnd()) };
   /* its scream: up from a rasp into two notes that beat against each other, cracking, then the air running out */
   job('pshriek', i => {
     const d = 2.9, b = [305, 345, 275][i];
@@ -15,7 +19,7 @@ function labPale(L) {
     /* the breath drawn in before it, and what rattles in the chest after */
     const w = vox({dur: .5, len: 36, f0: [[0, 90], [.5, 130]], shape: [[0, 'i'], [.5, 'e']], amp: [[0, 0], [.4, 1], [.5, 0]], voice: .04, breath: 1.7, rough: .5});
     const o = layer([[w, 0, .22], [x, .34, 1], [y, .40, .55]], d + .5); for (let k = 0; k < 16; k++) tick(o, 2.5 + k * .045 + rnd() * .02, .10 * (1 - k / 17));
-    return fade(norm(biq(drive(biq(o, 'pk', 2400, 1, 5), 1.7), 'hp', 170, .7), .96), .01, .4);
+    return fade(norm(biq(drive(biq(o, 'pk', 2100, 1, 4), 1.4), 'hp', 170, .7), .96), .01, .4);
   }, 3);
   /* in place of a growl: ticking low in the throat, faster and faster, over a hiss of breath */
   job('pchit', i => {
@@ -37,10 +41,10 @@ function labPale(L) {
   /* the click at will: one hard clack of the tongue and a small one after it, the wood ringing with it */
   job('pclack', i => { const o = buf(.9), f = [1180, 1040, 1320][i]; for (const [t, g] of [[.004, 1], [.13 + .02 * i, .42]]) { tick(o, t, g); modes(o, t, [[f, .011, 1], [f * 1.94, .006, .7], [f * .46, .016, .6]], g * 1.2, .8); for (let k = 1; k < 9; k++) tick(o, t + .032 * k + rnd() * .016, g * .16 / k) } return fade(norm(drive(o, 1.3), .95), .001, .08) }, 3);
   /* a blow: long arms through the air and a hiss between its teeth */
-  job('pslash', i => { const d = .62, w = biq(noise(d), 'bp', 1100, .9), z = biq(noise(d), 'bp', 3400, 1.2); envl(w, [[0, 0], [.13, 1], [.26, .35], [d, 0]]); envl(z, [[0, 0], [.05, .5], [.15, 1], [.42, 0]]); const h = vox({dur: d, len: 34, f0: [[0, 210], [.16, 390], [d, 180]], shape: [[0, 'e'], [d, 'i']], amp: [[0, 0], [.08, 1], [.34, .4], [d, 0]], voice: .5, breath: 1.2, rough: .9}); return fade(norm(layer([[w, 0, .8], [z, 0, .3], [h, 0, .7]], d), .88), .004, .1) }, 3);
+  job('pslash', i => { const d = .62, w = biq(biq(noise(d), 'bp', 900, .9), 'lp', 2600, .6), z = biq(biq(noise(d), 'bp', 2700, 1.2), 'lp', 3800, .6); envl(w, [[0, 0], [.13, 1], [.26, .35], [d, 0]]); envl(z, [[0, 0], [.05, .5], [.15, 1], [.42, 0]]); const h = vox({dur: d, len: 34, f0: [[0, 210], [.16, 390], [d, 180]], shape: [[0, 'e'], [d, 'i']], amp: [[0, 0], [.08, 1], [.34, .4], [d, 0]], voice: .5, breath: 1.2, rough: .9}); return fade(norm(layer([[w, 0, .9], [z, 0, .14], [h, 0, .7]], d), .88), .004, .1) }, 3);
   /* a bare foot or an open hand, and the claws after it: a slap, not a thud (creeping: only the leaves) */
-  job('pstep', () => { const o = buf(.36); modes(o, .003, [[rr(118, 150), .02, .8], [rr(330, 420), .009, .6], [rr(820, 1050), .004, .35]], .7, .5); for (let i = 0; i < 46; i++) crack(o, .004 - Math.log(1 - rnd() * .96) * .03, rr(1400, 7600), rr(.0005, .0022), .30 * Math.pow(rnd(), 2)); for (let i = 0; i < 4; i++) modes(o, .024 + i * rr(.006, .013), [[rr(2100, 3300), .0014, 1]], .12, .4); return fade(norm(drive(o, 1.2), .85)) }, 5);
-  job('pcreep', () => { const o = buf(.4); for (let i = 0; i < 30; i++) crack(o, .01 + Math.pow(rnd(), 1.3) * .22, rr(1600, 6800), rr(.0006, .002), .3 * Math.pow(rnd(), 2)); modes(o, .02, [[rr(120, 150), .02, 1]], .2, .1); return fade(norm(o, .6)) }, 4);
+  job('pstep', () => { const o = buf(.36); modes(o, .003, [[rr(118, 150), .02, .8], [rr(330, 420), .009, .6], [rr(820, 1050), .004, .35]], .7, .5); for (let i = 0; i < 46; i++) crack(o, .004 - Math.log(1 - rnd() * .96) * .03, rr(1100, 4600), rr(.0005, .0022), .24 * Math.pow(rnd(), 2)); for (let i = 0; i < 4; i++) modes(o, .024 + i * rr(.006, .013), [[rr(2100, 3300), .0014, 1]], .12, .4); return fade(norm(drive(o, 1.2), .85)) }, 5);
+  job('pcreep', () => { const o = buf(.4); for (let i = 0; i < 30; i++) crack(o, .01 + Math.pow(rnd(), 1.3) * .22, rr(1100, 4400), rr(.0006, .002), .3 * Math.pow(rnd(), 2)); modes(o, .02, [[rr(120, 150), .02, 1]], .2, .1); return fade(norm(o, .6)) }, 4);
 }
 /* name: [what is played, volume, distance at full volume, rolloff] as SND (60-audio) */
 Object.assign(SND, {pshriek: ['pshriek', 2.2, 17, .92], pchit: ['pchit', 1.15, 6.5, 1], pwheeze: ['pwheeze', .8, 4.5, 1.2], pyelp: ['pyelp', 1.6, 10, 1], pclick: ['ptongue', .85, 8, 1], pclack: ['pclack', 1.75, 14, .95], pslash: ['pslash', 1, 5, 1.1], pstep: ['pstep', .62, 3, 1.15], pcreep: ['pcreep', .5, 2.4, 1.25]});

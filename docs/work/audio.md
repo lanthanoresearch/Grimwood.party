@@ -40,8 +40,8 @@ Rules that hold everywhere:
 ## Making the recordings
 
 `sh scripts/audio/fetch.sh <empty folder>`, then `python3 -I scripts/audio/bake.py <that folder>`: it cuts, layers, cleans, levels, writes the
-mp3 files and `64a-audio-recdata.js`. With names of groups behind it, only those are tried out and the table is not written. All together
-must stay under 6 MB (a test looks).
+mp3 files and `64a-audio-recdata.js`. With names of its parts behind it (`voices`, `steps`, `pale` ...), only those are made, and the table is
+written only with `--write` (the other groups stay as they are). What everybody fetches must stay under 6 MB (it is 5.9).
 
 ## Measuring it (nobody could listen while this was made)
 
@@ -50,6 +50,57 @@ must stay under 6 MB (a test looks).
 - `node scripts/soak-browser.mjs`: whole nights with the sound on; it prints how much sounds, lasts and is held.
 - `node scripts/test-audio-live.mjs`: in a running browser: sliders, memory, number of sounds, cost of a frame, leaving the app.
 - `node scripts/test-sound-sliders.mjs`, `node scripts/test-sound-cache.mjs`: the sliders; what the service worker keeps.
+
+## The monsters' own voices, and the last generated sounds (owner message 378: "the new sounds sound rough")
+
+What the Pale One (69p) and the Skinwalker (69q) made was only the lab's: throats with a hard edge in every pulse, pitch and strength that
+jumped from one pulse to the next, white noise as breath and grit up to 16 kHz, and takes that hardly differed. In numbers: up to 19 % of the
+energy above 8 kHz (the recorded voices: under 0.1 %), as flat as noise (0.2 to 0.38; recorded: under 0.05), a wave that jumped its whole height from
+one sample to the next. Now:
+
+- `pale()`, `skin()` in `bake.py`: recordings. A peacock, a screech somebody made and a ghoul's rattle for the shriek; a bat's chatter slowed to a throat's ticks; a finger's
+  snap and small bones for the clicks (with a few late, dull copies off the trunks near by); bears, a gorilla and moans played far too slowly through an
+  empty trunk for the Skinwalker; bones, cucumber and creaking wood for its change, a throat in it that runs backwards into the last break (2.3 s, as
+  `SKW.t` ends); somebody's humming cut into the old tunes; a person's hello, backwards, for its call. Names, lengths and loudness are as they were.
+- The groups `pale` (302 KB) and `skin` (369 KB) are fetched with the first night that has one (`auRecMon` in 64b, once a second), before what is still waiting;
+  a phone keeps them at 16 kHz. `more` (307 KB, everybody): `more()`, what else was still generated and hissed.
+- Until they are there the lab's play: `vox` has `soft` (folds that close rounded, roughness that wanders), all at 16 kHz with a filter behind it, half the memory of
+  before and no more time to make.
+- Still only the lab's: a cricket close by, a drop, the abyss, the Gatling gun's motor, the glass notes, mm-hm, uh-uh and murmuring, the bells and the phone's
+  beeps. They have nothing above 8 kHz and no hard edges (measured). The walkie-talkie is made to crackle (96d).
+
+Before → after: how many takes, length, loudest 60 ms, share above 4 and 8 kHz, how noise-like it is between 0.5 and 9 kHz (0 a voice, 1 white noise), how much the takes differ. Of recorded steps and voices for comparison: scream_f 4.1, 0.1, 0.01, 0.33;
+roar 0.05, 0.01, 0.00, 0.11; step_leaves 29, 6, 0.43, 0.10. Numbers and pictures only: nobody has listened to them.
+
+| Sound | What | Takes | Length s | Loudest dB | Above 4 kHz % | Above 8 kHz % | Like noise | Takes differ |
+|---|---|---|---|---|---|---|---|---|
+| pshriek | shriek | 3 → 3 | 3.3 → 3.2 | -6 → -6 | 8.8 → 7.5 | 3.32 → 0.01 | 0.11 → 0.01 | 0.01 → 0.06 |
+| pchit | in place of a growl | 3 → 3 | 1.9 → 1.8 | -15 → -15 | 37.2 → 5.2 | 19.32 → 0.00 | 0.29 → 0.01 | 0.01 → 0.12 |
+| pwheeze | breath | 3 → 3 | 2.9 → 2.6 | -13 → -13 | 13.5 → 3.3 | 0.46 → 0.01 | 0.14 → 0.00 | 0.02 → 0.22 |
+| pyelp | hurt | 3 → 3 | 1.2 → 1.2 | -6 → -7 | 15.3 → 7.6 | 6.41 → 0.07 | 0.18 → 0.04 | 0.01 → 0.03 |
+| ptongue | its clicks | 3 → 4 | 0.4 → 0.6 | -20 → -20 | 27.4 → 11.1 | 15.75 → 0.04 | 0.27 → 0.06 | 0.89 → 0.07 |
+| pclack | the click at will | 3 → 5 | 0.4 → 0.5 | -12 → -13 | 5.0 → 2.7 | 2.92 → 0.02 | 0.09 → 0.02 | 0.26 → 0.02 |
+| pslash | a blow | 3 → 4 | 0.6 → 0.6 | -9 → -9 | 32.1 → 2.8 | 12.30 → 0.03 | 0.38 → 0.07 | 0.01 → 0.06 |
+| pstep | feet | 5 → 5 | 0.1 → 0.2 | -14 → -14 | 6.2 → 10.9 | 1.73 → 0.14 | 0.37 → 0.15 | 0.12 → 0.07 |
+| pcreep | creeping | 4 → 4 | 0.2 → 0.3 | -18 → -18 | 11.7 → 15.0 | 2.91 → 0.06 | 0.38 → 0.11 | 0.92 → 0.07 |
+| skroar | roar | 3 → 3 | 4.2 → 4.2 | -8 → -8 | 5.3 → 0.1 | 2.39 → 0.00 | 0.21 → 0.00 | 0.00 → 0.03 |
+| skgrowl | growl | 3 → 3 | 2.0 → 1.8 | -10 → -10 | 13.3 → 0.0 | 6.25 → 0.00 | 0.32 → 0.00 | 0.00 → 0.04 |
+| skrattle | breath | 3 → 3 | 3.6 → 3.3 | -12 → -12 | 28.0 → 0.2 | 13.06 → 0.00 | 0.28 → 0.00 | 0.00 → 0.10 |
+| skhurt | hurt | 3 → 3 | 1.5 → 1.5 | -8 → -9 | 15.7 → 0.1 | 7.34 → 0.00 | 0.34 → 0.00 | 0.00 → 0.05 |
+| skturn | the change | 3 → 3 | 2.7 → 3.0 | -10 → -10 | 7.2 → 0.9 | 3.85 → 0.00 | 0.20 → 0.01 | 0.03 → 0.04 |
+| skpain | struck as a person | 3 → 3 | 0.9 → 0.9 | -11 → -11 | 29.1 → 0.1 | 13.84 → 0.00 | 0.37 → 0.00 | 0.01 → 0.07 |
+| skhum | hum and call | 5 → 5 | 1.9 → 1.9 | -12 → -14 | 5.2 → 0.0 | 2.41 → 0.00 | 0.23 → 0.00 | 0.18 → 0.10 |
+| skstep | steps | 5 → 5 | 0.8 → 0.8 | -18 → -18 | 1.5 → 3.0 | 0.36 → 0.17 | 0.26 → 0.18 | 0.02 → 0.08 |
+| skdrag | creeping | 4 → 4 | 0.7 → 0.7 | -14 → -15 | 11.0 → 5.8 | 2.28 → 0.07 | 0.28 → 0.09 | 0.04 → 0.12 |
+| L_roof | rain on a roof | 1 → 1 | 7.0 → 7.0 | -14 → -12 | 9.8 → 3.2 | 0.14 → 0.28 | 0.19 → 0.07 | 0.00 → 0.00 |
+| L_flare | a flare | 1 → 1 | 4.4 → 6.0 | -11 → -11 | 16.8 → 1.0 | 0.07 → 0.00 | 0.17 → 0.04 | 0.00 → 0.00 |
+| fburn | a flare, close | 3 → 3 | 1.6 → 1.6 | -10 → -11 | 16.4 → 0.9 | 0.07 → 0.00 | 0.17 → 0.03 | 0.00 → 0.02 |
+| fhiss | a flare flies | 2 → 2 | 2.9 → 3.0 | -9 → -8 | 14.4 → 1.1 | 0.05 → 0.00 | 0.14 → 0.04 | 0.00 → 0.00 |
+| burstb | a covey of birds | 3 → 3 | 2.5 → 2.7 | -12 → -13 | 2.6 → 5.5 | 0.51 → 0.69 | 0.12 → 0.06 | 0.02 → 0.01 |
+| papflap | paper in the wind | 4 → 4 | 0.4 → 0.6 | -15 → -15 | 2.6 → 7.0 | 0.03 → 0.01 | 0.07 → 0.07 | 0.70 → 0.18 |
+| frogb | bullfrog | 2 → 3 | 0.6 → 0.9 | -17 → -17 | 0.0 → 0.0 | 0.00 → 0.00 | 0.00 → 0.00 | 0.00 → 0.01 |
+| chitter | raccoon | 2 → 3 | 0.8 → 1.0 | -11 → -13 | 4.8 → 2.6 | 0.31 → 0.01 | 0.09 → 0.01 | 0.14 → 0.21 |
+| blow | a deer's alarm | 4 → 4 | 0.7 → 0.7 | -8 → -8 | 10.8 → 3.9 | 0.25 → 0.01 | 0.18 → 0.03 | 0.66 → 0.55 |
 
 ## Before and after, whole scenes
 

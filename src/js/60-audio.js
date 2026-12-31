@@ -97,7 +97,9 @@ function soundLab() {
   /* a smooth random wander in 0..1, one value per sample */
   const wander = (n, rate, k = .5) => { const y = new Float32Array(n); let v = .5, t = .5, c = 0; for (let i = 0; i < n; i++) { if (--c <= 0) { c = SR / rate * rr(.5, 1.5) | 0; t = .5 + (rnd() - .5) * 2 * k } v += (t - v) * (rate * 3 / SR); y[i] = v } return y };
 
-  /* ---- the throat: a 1-D waveguide (Kelly-Lochbaum) with a glottal pulse at one end ---- */
+  /* ---- the throat: a 1-D waveguide (Kelly-Lochbaum) with a glottal pulse at one end ----
+     soft: the folds close with a rounding off instead of a hard edge, and what is rough about it wanders from one pulse to the next
+     instead of jumping: a throat, not a buzzer (the monsters' own voices, 69p, 69q) */
   const SH = { a: [.6, .9, .75, .95, 1.9, 2.7, 2.5], A: [.7, 1.2, 1.0, 1.4, 2.8, 3.7, 3.6], e: [.6, 1.4, 1.7, 1.6, 1.3, 1.6, 2.0], i: [.6, 1.7, 2.1, 1.7, .8, .75, 1.6], o: [.6, 1.3, 1.2, 1.0, 1.6, 2.0, .95], u: [.6, 1.5, 1.8, 1.1, 1.5, 1.7, .55], m: [.6, 1.2, 1.4, 1.3, 1.3, 1.2, .14], l: [.6, 1.3, 1.5, 1.5, 1.2, .5, 1.3], r: [.8, 1.0, .45, 1.2, 1.6, 1.8, 1.5] };
   function vox(o) {
     const n = o.len || 33, N = Math.ceil(o.dur * SR), out = new Float32Array(N), R = new Float64Array(n + 1), L = new Float64Array(n + 1), jR = new Float64Array(n + 1), jL = new Float64Array(n + 1), A = new Float64Array(n), D = new Float64Array(n), K = new Float64Array(n + 1);
@@ -107,19 +109,20 @@ function soundLab() {
       const a = SH[S[i][1]], b = SH[(S[i + 1] || S[i])[1]], u = S[i + 1] ? (t - S[i][0]) / (S[i + 1][0] - S[i][0]) : 0, v = Math.max(0, Math.min(1, u)), w = v * v * (3 - 2 * v);
       for (let k = 0; k < n; k++) { const q = k / (n - 1) * 6, j = Math.min(5, q | 0), f = q - j; const da = a[j] + (a[j + 1] - a[j]) * f, db = b[j] + (b[j + 1] - b[j]) * f; D[k] = (da + (db - da) * w) * sc }
     };
-    let ph = 0, amp = 1, alt = 0, pr = 1, hp = 0, hx = 0, nb = 0, ph2 = 0, slow = 0, sl2 = 0;
-    const tense = o.tense ?? .6, jit = o.jit ?? .012, sh = o.shim ?? .08, dec = 32, sub = Math.round(64000 / SR);
+    let ph = 0, amp = 1, alt = 0, pr = 1, hp = 0, hx = 0, nb = 0, ph2 = 0, slow = 0, sl2 = 0, prS = 1, amS = 1;
+    const soft = o.soft ? 1 : 0, tense = o.tense ?? .6, jit = (o.jit ?? .012) * (soft ? .7 : 1), sh = o.shim ?? .08, dec = 32, sub = Math.round(64000 / SR);
     const val = (v, t, d) => v == null ? d : typeof v == 'number' ? v : key(v, t);
     for (let i = 0; i < N; i++) {
       const t = i / SR;
       if (i % dec == 0) { shp(t); for (let k = 0; k < n; k++) A[k] = Math.max(.004, D[k] * D[k]); for (let k = 1; k < n; k++) K[k] = (A[k - 1] - A[k]) / (A[k - 1] + A[k]); slow += (rnd() - .5) * .1; slow *= .97; sl2 += (rnd() - .5) * .02; sl2 *= .995 }
       const f0 = key(o.f0, t) * (1 + slow * (o.wob ?? .03) + sl2 * (o.wob ?? .03)) * pr, va = key(o.amp, t), br = val(o.breath, t, 0), ro = val(o.rough, t, 0);
       ph += f0 / SR;
-      if (ph >= 1) { ph -= 1; alt ^= 1; pr = 1 + (rnd() - .5) * 2 * jit * (1 + ro * 4); amp = (1 + (rnd() - .5) * 2 * sh * (1 + ro * 2)) * (alt ? 1 : 1 - ro * .75); if (ro > .5 && rnd() < ro * .1) amp *= .2 }
+      if (ph >= 1) { ph -= 1; alt ^= 1; pr = 1 + (rnd() - .5) * 2 * jit * (1 + ro * 4); amp = (1 + (rnd() - .5) * 2 * sh * (1 + ro * 2)) * (alt ? 1 : 1 - ro * .75); if (ro > .5 && !soft && rnd() < ro * .1) amp *= .2; if (soft) { pr = prS += (pr - prS) * .4; amp = amS += (amp - amS) * .55 } }
       /* Rosenberg-like glottal flow derivative and how open the glottis is (for breath noise) */
       const oq = .78 - .36 * tense, tp = oq * .64, tn = oq - tp; let g = 0, fl = 0;
       if (ph < tp) { g = .5 * Math.PI / tp * Math.sin(Math.PI * ph / tp) * .16; fl = .5 - .5 * Math.cos(Math.PI * ph / tp) }
       else if (ph < oq) { const u = (ph - tp) / tn; g = -.5 * Math.PI / tn * Math.sin(Math.PI * .5 * u) * .16; fl = Math.cos(Math.PI * .5 * u) }
+      else if (soft) g = -.5 * Math.PI / tn * .16 * Math.exp((oq - ph) * 26);
       const w = rnd() * 2 - 1; nb += (w - nb) * .45;
       const vo = val(o.voice, t, 1);
       let src = g * amp * vo * (1 - .2 * ro) + nb * (br * (.35 + .65 * fl) + ro * .16 * fl) * 1.1;

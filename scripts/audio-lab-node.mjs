@@ -1,4 +1,4 @@
-// Runs the sound lab (src/js/60..63c) in Node, outside the browser: times every job and reports levels.
+// Runs the sound lab (src/js/60..63c, the monsters' voices in 69p and 69q) in Node, outside the browser: times every job and reports levels.
 // Usage: node scripts/audio-lab-node.mjs [filter-regex]
 // Used by scripts/test-audio.mjs too (export runLab).
 import {readFileSync} from 'node:fs';
@@ -7,7 +7,9 @@ import {fileURLToPath} from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export function labSource() {
   const files = ['60-audio.js', '61-audio-voices.js', '62-audio-things.js', '63-audio-nature.js', '63b-audio-wild.js', '63c-audio-gear.js'];
-  return files.map(f => readFileSync(join(root, 'src/js', f), 'utf8')).join('\n');
+  // (of the monsters' own voices only the part for the lab: the rest of those files is for the game)
+  const own = [['69p-pale-voice.js', 'labPale'], ['69q-skin-voice.js', 'labSkin']].map(([f, n]) => { const s = readFileSync(join(root, 'src/js', f), 'utf8'), a = s.indexOf('function ' + n); return s.slice(a, s.indexOf('\n}\n', a) + 3) });
+  return [...files.map(f => readFileSync(join(root, 'src/js', f), 'utf8')), ...own].join('\n');
 }
 export function runLab(filter = null, onJob = null) {
   const src = labSource();
