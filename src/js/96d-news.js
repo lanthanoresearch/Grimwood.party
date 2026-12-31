@@ -13,6 +13,15 @@ const NEWS = [
     'A flashlight can be held low, at your side or up by your head, just like a torch and with the same buttons.',
     'A map on your belt no longer makes you run faster.'
   ]},
+  {id: '2026-12-30e', date: '2026-12-30', title: 'Talk with a controller', items: [
+    'Hold View (Share on a PlayStation controller) to talk. Tap it for your phone, as before.',
+    'It works in a night, in the lobby, in the menu of a game and on the results. Pick another button in Settings, Controls.'
+  ]},
+  {id: '2026-12-30d', date: '2026-12-30', title: 'The end map works on phones', items: [
+    'On a phone the end of the night has the whole phone to itself now: the list scrolls and the buttons answer at once.',
+    'A finger still down when the night ends no longer picks somebody by accident.',
+    'Say you are 18 or older, and chat, voice and private messages with your friends are on from the start. Private messages are only ever with friends.'
+  ]},
   {id: '2026-12-30c', date: '2026-12-30', title: 'Nobody burns from the cold', items: [
     'On winter nights people caught fire just by breathing. That is fixed: only real fire burns you now.'
   ]},

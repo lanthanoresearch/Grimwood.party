@@ -1,3 +1,18 @@
+# Order of work, Dec 30, 9:40 PM Central (owner: the best path to get everything done as soon as possible)
+
+What holds things up is testing on one 4-core machine, not building. So: no new builders until these are out, and finished
+branches are merged into a few batches, each with one test run, in place of a full run per branch.
+
+1. Tonight: paper map + flashlight heights (tests 42 of 105, none failed).
+2. Thursday morning: icons and names, shared-name fixes, phone chat and voice (359), ring lobby, control types.
+3. Thursday afternoon/evening: bug fixes, lives and the many places, the monster and the dead (360), Semi games and boot or forgive (361).
+4. Thursday night to Friday midday: Pale One, Skinwalker, monster picker (341), loadouts by themselves (355). Shrike only if there is time.
+5. After usage comes back: helicopter, caves, trees and houses coming down, the rest of waiting.md.
+
+Friday 3:30 PM: stop new work, release what is ready.
+
+---
+
 # What comes first (Dec 30, owner message 350: usage probably ends Dec 31, 8 PM Central; message 351: the app says Friday evening, Jan 1)
 
 Small finished releases, in this order; whatever is not finished by Friday afternoon, Jan 1 (Central) is saved on backup branches with a note, never pushed live half done.

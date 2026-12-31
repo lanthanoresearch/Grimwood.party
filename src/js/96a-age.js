@@ -64,6 +64,8 @@ function ageAfter(was) {
 function ageSet(v, k) {
   const was = ageState();
   Object.assign(AGE, {v, at: '', k: k || '', p: k ? 1 : 0, d: v == 'm' ? 1 : AGE.d, o: '', w: []});
+  /* 18 or older, said just now: chat, voice and private messages with friends are on (owner message 357); each can be switched off */
+  if (v == 'a' && was != 'a') { S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), chat: 1, feed: 1, dm: 1, voice: 1}; saveAll() }
   ageSave(); ageTell(); ageAfter(was);
 }
 let ageWait = null;                                                          // who waits for the server's answer to a code

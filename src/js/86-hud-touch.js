@@ -62,7 +62,7 @@ function padPoll(dt){bindTick(dt);/* 81 */const g=padOf();IN.pm=null;
  if(!g){if(padTk.size){padTk=new Set;padB=[];bindFree()}specZoom(null,dt);return}
  const B=padHat(g,g.buttons.map(padDown)),was=padB,P=i=>B[i]&&!was[i];padB=B;const sw=padSwap(),zm=ctlOf('dzm','pad'),zl=ctlOf('dzl','pad');let a=stickOut(...padRest(g,0),sw?zl:zm),b=stickOut(...padRest(g,1),sw?zm:zl);if(sw)[a,b]=[b,a];
  if(B.some((v,i)=>v&&!was[i])||hypot(...a)>.5||hypot(...b)>.5)setDev('pad');
- /* the settings wait for a button (81 bindCapture) */if(BCAP&&padCaptPoll(g,B))return;
+ /* the settings wait for a button (81 bindCapture) */if(BCAP&&padCaptPoll(g,B))return;padTalk(B,was);/* 81 */
  /* a menu is up: the controller is the menus' (97b navPad), and only what is let go still counts for the night. Start is the menus' button there whatever it does in a night. (The camera of the results takes what it needs first: endPad) */
  const ps=padHit('pause',B,was)||!bindsOf('pad','pause').some(Boolean)&&P(9);
  if(navUi()||OSK.on&&!OSK.ph){padBinds(g,B,1);if(typeof endPad=='function'&&endPad(B,was,g,a,b,dt))return;const inP=!$('pause').hidden&&navTop()?.root==$('pause');if(!P(9)&&!(ps&&inP))navPad(B,was,g,dt);else if(OSK.on)oskDone();else if(!playing())navMode('pad'),navStart();else if(inP)togglePause(false);else navBack('pad');return}

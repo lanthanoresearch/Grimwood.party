@@ -931,6 +931,34 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > And then eventually, whenever you can, I want you to add a feature where in your loadouts, you can set a loadout to automatically open for summer, or automatically start for winter, or automatically start for hunt, or any mode you want. That way, it'll automatically open and you don't have to go load your loadout, but you can.
 
+**356.**
+
+> Speed fix, please. Make the end of the game map actually usable by phones. Right now, all the players can see it. They can't scroll through anything and tap any button.
+
+**357.**
+
+> And then small thing, make sure for players who say they're over 18 and everything that chats and private chats and stuff like that are on by default with friends. You can't ever chat with somebody who isn't your friend, though.
+
+**358.**
+
+> And then also, like on controllers, you still have to tap a button to talk. So make sure that you can have full remote control with a controller.
+
+**359.** (answer to: should game chat and voice be for friends only too?)
+
+> The way it should work is you can't privately chat with anybody. Public games, you can voice chat and public chat in games with anybody. That's just the way the public chat works. And phone chats, like the voice, needs to be reliable and accessible for any device.
+
+**360.**
+
+> And because the game doesn't really tell you when someone's dead, the monster shouldn't just immediately leave someone when they are dead. So sometimes it can, sometimes it can't. It might leave them early, it might just spend way too much time on them. It should just be realistic and, like, not enticing, but, like, it should be an experience that you get hooked on. So, like, I don't know the word I'm looking for, pretty much engaging.
+
+**361.**
+
+> and then make a third level for games. So it's not public or private. You can have semi, and it should be open to everyone, but, and then you can specifically stop certain people from being able to join it. And then you should have the ability to, or the option to boot somebody if they kill you. And that should be a toggle on by default in settings, but you can turn it off if it's like a death match or you just don't care. And then if it's on, which is default, then somebody kills you, you have the option to boot them. It's a one-time option. You choose yes, they get booted. They choose no, they don't. The other option is forgive. If you forgive, they can go on, and you don't have the option to kill them again, or boot them, that is. There should be automatic boots, so that if you do kill somebody, it automatically boots you from the game. That should be a toggle off by default, but you can turn it on. And those options, automatic boot and stuff, should be on, or not automatic boot, but the in public games you should give people the option to boot the person who killed them, and the boot lasts the whole game.
+
+**362.** (after "Give me an update. When's everything looking like it's going to finish? What's everything looking like? And I want you to prioritize things based on the best path to get everything done by as soon as possible.")
+
+> And the third way to set up a game where you can exclude certain people, that should be an option. When you pick that game or whatever, or that style or level of publicity, the way it should work is by, at first or whatever, it's like, who would you like to be able to join this? And it gives you like the list of friends and recent players you've played with. And then If you want, you can do it by exclusion.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

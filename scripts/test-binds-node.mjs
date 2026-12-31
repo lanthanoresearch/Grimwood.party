@@ -86,4 +86,13 @@ ok(J(`(()=>{const a=padSwap();S.ply='south';const b=padSwap();ctlSet('swap','pad
 E(`setBind('kb','drop',0,'KeyP');setBind('pad','drop',0,'b3');jobSplit('punch');setBind('pad','oPunch',0,'b16');jobSplit('swing',2);ctlStd('kb');0`);
 ok(J(`[Object.keys(S.dv.kb).length,ctlOf('swap','pad'),bindsOf('kb','drop')[0],bindsOf('pad','drop')[0],JSON.stringify(S.sep)]`).join() == '0,false,KeyG,b3,{"punch":1}' && !J(`jobsDead('kb')`).length, 'back to standard for one leaves the other alone');
 E(`ctlStd('pad');ctlStd('touch');0`); ok(J(`!Object.keys(S.sep).length&&!Object.keys(S.pb).length&&S.ply=='std'&&!padSwap()`), 'and then the other');
+/* ---------- talking with a controller (owner message 358) ---------- */
+E(`__fresh();DEV='pad';S.vc={mode:'ptt'};window.__v=[];vPttDown=()=>__v.push('talk');vPttUp=()=>__v.push('quiet');phoneKey=()=>__v.push('phone');AGE.v='a';AGE.lk='';Net.kind='online';Net.room=LB.code='ABCD';LB.solo=false;LB.host=true;window.__ui=false;uiBlocked=()=>__ui;G.phase='play';G.winner=null;G.setup=G.setup||{};G.me=G.me||G.ents.find(e=>!e.mon);BH.clear();IN.hp={};0`);
+const wait = ms => new Promise(r => setTimeout(r, ms)), v = () => J(`__v.splice(0)`).join();
+E(`bindTok('pad','b8',1);0`); await wait(60); E(`bindTick(.02);bindTok('pad','b8',0);0`); ok(v() == 'phone', 'View tapped takes out the phone, and nobody talks');
+E(`bindTok('pad','b8',1);0`); await wait(300); E(`bindTick(.02);0`); const a1 = v(); E(`bindTick(.02);bindTok('pad','b8',0);0`); ok(a1 == 'talk' && v() == 'quiet', 'View held talks until it is let go, and no phone comes out');
+E(`LB.solo=true;bindTok('pad','b8',1);0`); ok(v() == 'phone', 'alone there is nobody to talk to: the phone at once'); E(`bindTok('pad','b8',0);LB.solo=false;0`); v();
+E(`__ui=true;window.__B=n=>Array.from({length:17},(x,i)=>i===n);padTalk(__B(8),__B(-1));0`); const b1 = v(); E(`padTalk(__B(8),__B(8));padTalk(__B(-1),__B(8));0`); ok(b1 == 'talk' && v() == 'quiet', 'and in the lobby, the results and the menus of a game');
+E(`padTalk(__B(8),__B(-1));DEV='kb';padTalkTick();0`); ok(v() == 'talk,quiet', 'the controller put away: nobody is left talking');
+
 console.log(fails ? fails + ' failed' : 'binds ok'); process.exit(fails ? 1 : 0);
