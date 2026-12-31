@@ -33,7 +33,7 @@ const chpOpen = (tab, id, open) => {
      game code on the pause screen, with the buttons on the results), never over its controls */
   const D = mk('div', 'chDock', 'chdock'); D.hidden = true;
   const B = el('button', 'sm ico chopen'); B.id = 'chB'; B.innerHTML = svg('chat') + '<span>Chat</span><i class="badge" id="chBn" hidden></i>'; B.setAttribute('aria-label', 'Chat');
-  B.onclick = () => chpShow(chatGame() ? 'game' : 'friends');
+  B.onclick = () => chpShow(chatRoom() ? 'game' : 'friends');
   const M = el('button', 'sm ico vm'); M.id = 'vM'; M.innerHTML = svg('mic') + '<span>Hold to talk</span>'; M.hidden = true;
   D.append(B, M);
   const T = mk('button', 'chT', 'ic cht', svg('chat') + '<kbd id="chTk" hidden></kbd><i class="badge" id="chTn" hidden></i>'); T.hidden = true; T.setAttribute('aria-label', 'Chat');
@@ -59,7 +59,7 @@ const chpOpen = (tab, id, open) => {
   addEventListener('click', e => { if (chpClose.at && performance.now() - chpClose.at < 500 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); chpClose.at = 0 } }, true);   // (that tap presses nothing under it)
   /* a phone's keyboard, or the controller's: the panel keeps to what is left of the screen, the newest line in sight */
   const fit = () => { if (P.hidden) return; const [a, b] = seenY(), k = innerHeight - b, s = a + '|' + k; if (P.dataset.fit == s) return; P.dataset.fit = s;
-    P.style.setProperty('--kt', round(a) + 'px'); P.style.setProperty('--kb', round(k) + 'px'); P.classList.toggle('kbup', k > 90); const l = P.querySelector('.chlog'); if (l) l.scrollTop = l.scrollHeight };
+    P.style.setProperty('--kt', round(a) + 'px'); P.style.setProperty('--kb', round(k) + 'px'); P.classList.toggle('kbup', k > 90 || kbUp(b - a)); P.classList.toggle('low', b - a < 260); const l = P.querySelector('.chlog'); if (l) l.scrollTop = l.scrollHeight };
   if (window.visualViewport) for (const v of ['resize', 'scroll']) visualViewport.addEventListener(v, fit);
   setInterval(fit, 200); chpShow.fit = fit;
 }
@@ -83,10 +83,10 @@ addEventListener('keydown', e => { if (e.code == 'Escape' && !$('chP').hidden &&
 
 /* ---------- drawing the panel ---------- */
 function chpTabs() {
-  const T = $('chPT'); T.textContent = '';
+  const T = $('chPT'), at = [...T.children].indexOf(document.activeElement); T.textContent = '';
   const n = {game: CHAT.unread, friends: dmUnreadN(), voice: 0};
   /* out of a game there is only Friends (and the game tab while its last lines are still there) */
-  const tabs = chatGame() || CHAT.L.length ? [['game', 'This game', 'msg'], ['friends', 'Friends', 'friends'], ['voice', 'Voice', 'mic']] : [['friends', 'Friends', 'friends']];
+  const tabs = chatRoom() || CHAT.L.length ? [['game', 'This game', 'msg'], ['friends', 'Friends', 'friends'], ['voice', 'Voice', 'mic']] : [['friends', 'Friends', 'friends']];
   if (!tabs.some(t => t[0] == CHP.tab)) { CHP.tab = 'friends' }
   /* one header: a conversation has Back and who it is with; else the tabs, or with nothing to pick between, the title */
   const th = CHP.tab == 'friends' && CHP.thread, W = $('chPW'); W.textContent = '';
@@ -99,13 +99,23 @@ function chpTabs() {
     b.onclick = () => { if (CHP.tab == v && !(v == 'friends' && CHP.thread)) return; CHP.tab = v; CHP.thread = null; if (v == 'game') CHAT.unread = 0; chpDraw(true); chatButtons() };
     T.append(b);
   }
+  if (at >= 0 && T.children[at]) T.children[at].focus({preventScroll: true});   // (a line that comes in takes the focus from nobody)
 }
 function chpDraw(focus) {
   const B = $('chPB'); if (!B || $('chP').hidden) return;
   chpTabs();
-  /* keep what is being typed and the focus through a redraw */
   const a = document.activeElement, keep = a && B.contains(a) ? a.dataset.k : null, sel = a && a.selectionStart;
-  const inp = B.querySelector('input.chin'); if (inp) CHP.draft[inp.dataset.k] = inp.value;
+  const inp = B.querySelector('input.chin'), th = CHP.tab == 'friends' && CHP.thread, was = B.querySelector('.chlog');
+  /* a line came in or went out: only the lines are drawn anew. The box you write in is not touched: taken off the page and put
+     back, it drops a phone's keyboard, half a word still being put together, and the controller's keys (97c) */
+  if (!focus && was && inp && inp.dataset.k == (th ? 'd' + th : CHP.tab == 'game' ? 'g' : '') && !(th ? dmWhy(frById(th)) : chatWhy())) {
+    const low = was.scrollHeight - was.scrollTop - was.clientHeight < 60, top = was.scrollTop, n = th ? chpThreadLog(th) : chpGameLog(), mine = n.lastElementChild && n.lastElementChild.classList.contains('me') && n.dataset.n != was.dataset.n;
+    was.replaceWith(n); n.scrollTop = low || mine ? n.scrollHeight : top;   // (reading further up: it stays where you read)
+    if (keep && keep != inp.dataset.k) { const t = n.querySelector('[data-k="' + keep + '"]'); if (t || DEV != 'touch') (t || inp).focus({preventScroll: true}) }
+    chpNet(); return;
+  }
+  /* keep what is being typed and the focus through a redraw */
+  if (inp) CHP.draft[inp.dataset.k] = inp.value;
   B.textContent = ''; B.dataset.tab = CHP.tab;
   if (CHP.tab == 'game') chpGame(B);
   else if (CHP.tab == 'friends') { if (CHP.thread) chpThread(B, CHP.thread); else chpFriends(B) }
@@ -114,51 +124,67 @@ function chpDraw(focus) {
   const k = keep || (focus && DEV != 'touch' ? (B.querySelector('input.chin') ? B.querySelector('input.chin').dataset.k : null) : null);
   if (k) { const t = B.querySelector('[data-k="' + k + '"]'); if (t) { t.focus({preventScroll: true}); if (sel != null && t.setSelectionRange && t.value) try { t.setSelectionRange(sel, sel) } catch (e) {} } }
 }
+/* with no connection: said over the box, where what you write waits for it */
+function chpNet() { const n = $('chPB').querySelector('.chnet'); if (n) n.hidden = Net.kind == 'online' }
 const chTime = at => new Date(at).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
 /* empties a box that was just sent; a phone's keyboard that was still at a word can put it back a moment later */
-function boxEmpty(i) { const x = i.value; i.value = ''; i._back = 0; if (x) for (const t of [0, 60, 200]) setTimeout(() => { if (i.value === x && !i._back) { i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})) } }, t) }
+function boxEmpty(i) {
+  const x = i.value, half = i._ime; i.value = ''; i._back = 0;   // (half: a word was still being put together: only that word may come back)
+  if (x) for (const t of [0, 60, 200]) setTimeout(() => { if (i.value && !i._back && (i.value === x || half && x.endsWith(i.value))) { i.value = ''; i.dispatchEvent(new Event('input', {bubbles: true})) } }, t);
+}
+for (const t of ['compositionstart', 'compositionend']) addEventListener(t, e => { e.target._ime = t == 'compositionstart' }, true);
+/* pressing Send leaves the box as it is: a phone's keyboard stays up, and nothing moves under the finger */
+const keepBox = b => { b.addEventListener('mousedown', e => e.preventDefault()); return b };
+/* a small button under a line that did not go */
+function chpAgain(l, go) { const b = el('button', 'chagain', 'Try again'); b.type = 'button'; b.dataset.k = 'r' + l.n; b.onclick = go; return b }
 /* a line of text to type into, with a Send button */
 function chpComposer(k, ph, max, send, onInput) {
   const f = el('form', 'chcomp'); f.setAttribute('autocomplete', 'off');
   const i = el('input', 'chin'); i.type = 'text'; i.maxLength = max; i.placeholder = ph; i.dataset.k = k; i.value = CHP.draft[k] || ''; i.setAttribute('aria-label', ph); i.setAttribute('enterkeyhint', 'send');
-  const b = el('button', 'sm ico chsend'); b.type = 'submit'; b.innerHTML = svg('send'); b.setAttribute('aria-label', 'Send');
+  const b = el('button', 'sm ico chsend'); b.type = 'submit'; b.innerHTML = svg('send'); b.setAttribute('aria-label', 'Send'); keepBox(b);
   const m = el('p', 'cherr'); m.setAttribute('role', 'status'); m.textContent = CHP.err && CHP.errK == k ? CHP.err : '';
   i.oninput = () => { CHP.draft[k] = i.value; if (m.textContent) { m.textContent = ''; CHP.err = '' } onInput && onInput() };
   i.addEventListener('keydown', e => e.stopPropagation());
   /* the box is empty the moment it is sent (owner message 291): the line that comes into the list draws the panel anew at once,
      and what stood in the box then was kept as not yet sent. Only what could not be sent comes back into it */
   f.onsubmit = async e => {
-    e.preventDefault(); const x = i.value; boxEmpty(i); CHP.draft[k] = ''; CHP.err = '';
+    e.preventDefault(); const x = i.value; boxEmpty(i); CHP.draft[k] = ''; CHP.err = m.textContent = '';
     const why = await send(x), now = () => $('chPB').querySelector('input.chin[data-k="' + k + '"]');
     if (why) { CHP.err = why; CHP.errK = k; const t = now(); if (t && !t.value) { t.value = CHP.draft[k] = x; t._back = 1/* (put back by us) */ } if (t === i) m.textContent = why; else chpDraw(); (now() || i).focus() }
     else { chpDraw(); const t = now(); if (t && DEV != 'touch') t.focus({preventScroll: true}) }
   };
   f.append(i, b);
-  const w = el('div', 'chcw'); w.append(f, m); return w;
+  const w = el('div', 'chcw'), nt = el('p', 'chnet', 'No connection. What you write goes as soon as it is back.'); nt.hidden = Net.kind == 'online'; w.append(nt, f, m); return w;
 }
 function chpNote(text, btn) { const d = el('div', 'chnote'); d.append(el('p', null, text)); if (btn) d.append(btn); return d }
-function chpGame(B) {
-  const why = chatWhy();
-  const log = el('div', 'chlog'); log.setAttribute('role', 'log');
-  if (!CHAT.L.length) log.append(el('p', 'chempty', !chatGame() ? 'Join a game with other people to chat with them.' : why ? '' : 'Nothing said yet. Say hello to the others in this game.'));
+function chpGameLog() {
+  const why = chatWhy(), log = el('div', 'chlog'); log.setAttribute('role', 'log'); log.dataset.n = CHAT.L.length ? CHAT.L[CHAT.L.length - 1].n : '';
+  if (!CHAT.L.length) log.append(el('p', 'chempty', !chatRoom() ? 'Join a game with other people to chat with them.' : why ? '' : 'Nothing said yet. Say hello to the others in this game.'));
   let last = '';
   for (const l of CHAT.L) {
+    if (l.sys) { log.append(el('p', 'chday', l.x)); last = ''; continue }
+    chatName(l);
     const r = el('div', 'chm' + (l.me ? ' me' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
     if (l.id != last) {
       const h = el('div', 'chmh');
       /* a name opens that person's menu (profile, block, report) */
-      if (l.me) h.append(el('b', null, 'You')); else { const nb = el('button', 'chwho', l.name); nb.title = 'Block, report or add ' + l.name; nb.onclick = () => chpPerson(l.id); h.append(nb) } h.append(el('time', null, chTime(l.at))); r.append(h) }
+      if (l.me) h.append(el('b', null, 'You')); else { const nb = el('button', 'chwho', l.name); nb.title = 'Block, report or add ' + l.name; nb.dataset.k = 'w' + l.n; nb.onclick = () => chpPerson(l.id); h.append(nb) } h.append(el('time', null, chTime(l.at))); r.append(h) }
     last = l.id;
     r.append(el('p', null, chatText(l)));
-    if (l.st == 'err') r.append(el('small', null, l.err || 'Not sent.'));
+    if (l.st == 'err') { const e = el('small', null, l.err || 'Not sent.'); if (l.net) e.append(' ', chpAgain(l, () => chatRetry(l))); r.append(e) }
+    else if (chatSlow(l)) r.append(el('small', 'dim', chatSlow(l)));
     else if (l.me && l.st == 'ok' && l.got === 0) r.append(el('small', 'dim', 'Nobody else here can read game chat right now.'));
     if (!l.me) r.oncontextmenu = e => { e.preventDefault(); chpPerson(l.id) };
     log.append(r);
   }
+  return log;
+}
+function chpGame(B) {
+  const why = chatWhy(), log = chpGameLog();
   B.append(log);
   if (why) {
     const btn = ageState() == 'a' && !vcs('chat') ? frBtn('Turn chat on', 'sm', () => { vcSet('chat', 1); chpDraw() }) : null;
-    if (chatGame()) B.append(chpNote(why, btn));
+    if (chatRoom()) B.append(chpNote(why, btn));
     return;
   } else {
     B.append(chpComposer('g', 'Say something to everyone here', CHAT_MAX, t => chatSend(t)));
@@ -191,20 +217,24 @@ function chpWho(W, id) {
   nm.append(el('b', null, f ? cleanName(f.name) || 'No name' : 'Not a friend any more'), el('span', null, typing ? 'Typing...' : f ? presTxt(f) : ''));
   W.append(nm);
 }
-function chpThread(B, id) {
-  const f = frById(id), T = dmThread(id);
-  const log = el('div', 'chlog dm'); log.setAttribute('role', 'log');
+function chpThreadLog(id) {
+  const T = dmThread(id);
+  const log = el('div', 'chlog dm'); log.setAttribute('role', 'log'); log.dataset.n = T.length ? T[T.length - 1].n : '';
   if (!T.length) log.append(el('p', 'chempty', 'Say hello. Only the two of you can read what you write here.'));
   let day = '';
   for (const l of T) {
     const d = new Date(l.at).toDateString(); if (d != day) { day = d; log.append(el('p', 'chday', new Date(l.at).toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'}))) }
     const r = el('div', 'chb' + (l.me ? ' me' : '') + (l.bad ? ' badm' : '') + (l.st == 'err' ? ' bad' : l.st == 'send' ? ' wait' : ''));
     r.append(el('p', null, l.me ? l.x : cleanText(l.x, DM_MAX)));
-    r.append(el('time', null, chTime(l.at) + (l.me ? l.st == 'wait' ? ' · waiting for them' : l.st == 'send' ? ' · sending' : '' : '')));
-    if (l.st == 'err') r.append(el('small', null, l.err || 'Not sent.'));
+    r.append(el('time', null, chTime(l.at) + (l.me && (chatSlow(l) || dmWaits(l)) ? ' · ' + (chatSlow(l) || dmWaits(l)).toLowerCase() : '')));
+    if (l.st == 'err') { const e = el('small', null, l.err || 'Not sent.'); if (l.net) e.append(' ', chpAgain(l, () => dmRetry(id, l))); r.append(e) }
     log.append(r);
   }
-  B.append(log);
+  return log;
+}
+function chpThread(B, id) {
+  const f = frById(id);
+  B.append(chpThreadLog(id));
   const why = dmWhy(f);
   if (why) B.append(chpNote(why)); else B.append(chpComposer('d' + id, 'Message ' + (cleanName(f.name) || 'your friend'), DM_MAX, t => dmSend(id, t), () => dmTypingSay(id)));
 }
@@ -298,7 +328,7 @@ Net.on.rep = m => { if (m.from != 'server') return; toast(m.ok ? 'Thanks. Your r
 /* ---------- buttons and lights on the screens ---------- */
 function chatButtons() {
   const B = $('chB'), T = $('chT'), V = $('vB'), D = $('chDock'), M = $('vM'); if (!B) return;
-  const panel = !$('chP').hidden, game = !!chatGame(), dmN = dmUnreadN(), n = CHAT.unread + dmN;
+  const panel = !$('chP').hidden, game = !!chatRoom(), dmN = dmUnreadN(), n = CHAT.unread + dmN;
   const scr = ['lobby', 'pause', 'end'].find(id => !$(id).hidden), menus = !!scr;
   const busy = !$('set').hidden || !$('fr').hidden || !$('adv').hidden || !!DLG.on || !$('how').hidden;
   const onMenu = !$('menu').hidden && $('cust').hidden && !!dmN;
