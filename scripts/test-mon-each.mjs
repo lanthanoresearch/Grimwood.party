@@ -53,7 +53,7 @@ if (part.includes('2')) {
   }
   try {
     const A = await player('Ada', {w: 1280, h: 720}), B = await player('Bram', {w: 390, h: 844, touch: true});
-    await A.until(`Net.kind=='online'`, 'the host is online'); await A.E(`hostGame(0);Object.assign(SET,{mode:'classic',mon:2,mk:'b',who:'ai',cast:null,max:8,fill:true,wake:0});lobbyUI();0`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'a game with a code');
+    await A.until(`Net.kind=='online'`, 'the host is online'); await A.E(`hostGame(0);Object.assign(SET,{mode:'classic',sec:false,mon:2,mk:'b',who:'ai',cast:null,max:8,fill:true,wake:0});lobbyUI();0`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)`, 'a game with a code');
     /* the card in the setup: one press */
     const card = (g, box, i) => g.J(`(()=>{const c=$('${box}').querySelectorAll('.mxc')[${i}];return {on:[...c.querySelectorAll('.mxs button')].filter(b=>b.getAttribute('aria-pressed')=='true').map(b=>b.textContent).join(),n:c.querySelector('.mxn').textContent,ro:c.querySelector('.mxs').hidden}})()`);
     let c = await card(A, 'mcSet', 0); ok(c.on == 'Same' && c.n == 'Same as the game', 'to begin with: the same as the game', c); ok(await A.E(`castNight().setup.ents.filter(d=>d.mon).every(d=>d.mx===undefined)&&!JSON.stringify(presetOf().cast).includes('"x"')`), 'and then nothing is sent or saved about it');

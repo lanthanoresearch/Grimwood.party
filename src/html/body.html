@@ -167,6 +167,7 @@
     <div class="f" id="whoRow"><span id="whoL">Who plays it</span><div class="seg" id="sWho"><button data-v="rand">Random</button><button data-v="me">Me</button><button data-v="ai">AI</button></div></div>
     <!-- each monster of the night: who plays it and which kind it is; and who may be drawn (94l-mon-pick) -->
     <div class="f mcrow" id="castRow"><span id="castL">The monster</span><div class="mcbox" id="mcSet"></div></div>
+    <button class="tog" id="tSec"><span>Keep the monsters secret<small></small></span><i></i></button>
     <div class="f" id="wakeRow"><span>It wakes<small id="wakeH" hidden>In the first half</small></span><div class="seg" id="sWake" role="group" aria-label="When it wakes"><button data-v="0">At once</button><button data-v="30">30 s</button><button data-v="60">1 min</button><button data-v="180">3 min</button><button data-v="240">4 min</button><button data-v="300">5 min</button></div></div>
     </div>
     <!-- its strength and its power: what they are now, and the way to them -->
@@ -197,6 +198,8 @@
  <div class="lpr"><button class="sm" id="bAdvBack" type="button">Back</button></div></div>
 <div class="lpop" id="lobMon" hidden role="dialog" aria-labelledby="lobMonT"><h2 id="lobMonT">Monsters</h2>
  <div class="mcbox" id="mcLob"></div>
+ <p class="lph" id="secNote" hidden></p>
+ <button class="tog" id="tSecL"><span>Keep the monsters secret<small></small></span><i></i></button>
  <div class="lpr"><button class="sm" id="bMonX" type="button">Close</button></div></div>
 <div class="lpop" id="lobLo" hidden role="dialog" aria-labelledby="lobLoT"><h2 id="lobLoT">Your loadout</h2>
  <p class="lph" id="lobLoP">Pick one for tonight. To change one, open Customize.</p><div id="lobLoList" class="loblist"></div>
