@@ -1035,3 +1035,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 
 > I wany the skinwalker form switching to not be a shrink down them expand, but a cursed direct transition between the 2. And the person shouldnt have bright clothes. It should look dead and just about like the walker but in human shape, so no clothes but also no nudity or anything like that.
 > Also, the beards sometimes get stretched or something because playeds havw like lines in front of their faces stretching for infinity or soething.
+
+**376.** (Dec 31, about 12:01 PM Central)
+
+> Amd make sude that for the monsters the sight button says ability or soemthing. It isn't always sight for each monster in the game
