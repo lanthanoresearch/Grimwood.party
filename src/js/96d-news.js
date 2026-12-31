@@ -6,6 +6,13 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31b', date: '2026-12-31', title: 'Play with whatever you like', items: [
+    'Settings, Controls starts with Control type: Automatic, Touch, Keyboard and mouse, or Controller. Automatic follows whatever you use.',
+    'Every menu works with touch, keyboard, mouse or controller, whatever you chose. Pick up something else in a night and one line offers Automatic.',
+    'Moving through menus feels right: tabs open as you reach them, up and down keep to their column, and holding goes faster. W A S D works too.',
+    'A worn stick no longer skips past buttons, and a bumped mouse no longer stops you while you run with a controller.',
+    'If your controller disconnects in a night, the menu opens so you can go on with something else.'
+  ]},
   {id: '2026-12-31a', date: '2026-12-31', title: 'A real paper map', items: [
     'The paper map is clear and easy to read, by day, at night and by torch or flashlight. You hold it by its edges like real paper.',
     'The wind tugs at its corners, harder in a storm. Under a roof it lies still.',
