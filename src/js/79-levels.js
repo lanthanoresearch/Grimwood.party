@@ -143,6 +143,7 @@ function nightWin(R, id) {
   if (!R.M.length || R.w == 'away' || mo == 'roam' || !p && !m) return -1;
   if (m) return !m.ok || m.lv ? 0 : ['monster', 'time', 'lost'].includes(R.w) || (m.k || 0) * 2 * R.M.length >= R.P.length && R.P.length ? 1 : 0;
   if (p.how == 'left' || ['monster', 'time', 'lost'].includes(R.w)) return 0;
+  if (R.w == 'set') return 1;   // (all the pieces: everybody's, also of who died for it, 55f)
   return (R.w == 'esc' ? p.out : R.w == 'people' && mo == 'hunt' || p.ok) ? 1 : 0;
 }
 /* the same night for the levels: {a, l, e, c} as levelAdd takes them. wake: the seconds the monster slept at the start.

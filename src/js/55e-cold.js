@@ -26,7 +26,7 @@ const coldHard = () => !!modeOf().cold || lastCold();
    of [x, y, z, size]: size 1 (or none) is a camp fire, .5 a small one, 2 a big one. More kinds of fire: WARMS.push(() => [...]).
    A storm lantern at a place to search is a very small one */
 const FIRE = {heat: 18, R: 3, more: 4, least: .35};   // heat: right by a camp fire, in the measure of coldRate (39w: 1 is what an average person loses); how far it reaches: R + more * size; least: the part of a fire's warmth that gets through whatever the weather
-const WARMS = [() => FIRES().map(fireP), () => { const S = G.md && curStage(); return S && S.T ? S.T.filter((x, i) => !G.md.d[i] && x.k != 'reach' && x.k != 'board').map(x => [...lanternAt(x).L, .08]) : [] },
+const WARMS = [() => FIRES().map(fireP), () => { const S = G.md && curStage(); return S && S.T ? S.T.filter((x, i) => !G.md.d[i] && x.k != 'reach' && x.k != 'board' && x.k != 'piece').map(x => [...lanternAt(x).L, .08]) : [] },
   /* the ones somebody made (54d): as big as they burn; what only glows warms who is right by it */
   () => mfAll().filter(f => mfState(f) > 0).map(f => [...f.p, mfState(f) == 2 ? .3 + .35 * mfSize(f) : .12])];
 const warmFires = () => WARMS.flatMap(f => f());

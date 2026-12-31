@@ -23,7 +23,7 @@ const doU = e => { const D = e.rig && e.rig.DO, u = e.use; return D && u && D.k 
 /* with what a wound is tied: the time it takes says so (40-sim, 39d) */
 const doTie = u => u.k == 'treat' ? u.len < 3 ? 'tq' : u.len < 3.8 ? 'med' : 'own' : [['tq', TIE_T.tq], ['med', TIE_T.med], ['own', TIE_T.own]].map(q => [q[0], min(abs(u.len - q[1]), abs(u.len - q[1] * 2.35))]).sort((a, b) => a[1] - b[1])[0][0];
 /* the task of the night's mode at this place (55-modes) */
-function doTask(p) { let b = null, bd = 2.6; try { const S = curStage(); for (const x of S && S.T || []) { const d = dist(x.p, p); if (d < bd) { bd = d; b = x } } } catch (x) {} return b }
+function doTask(p) { let b = null, bd = 2.6; try { const S = curStage(); for (const x of S && S.T || []) { if (x.k == 'piece') continue; const d = dist(x.p, p); if (d < bd) { bd = d; b = x } } } catch (x) {} return b }
 
 /* ---------- small things nobody has to wait for: seen from what changed on the person ----------
    A gun loaded, goggles pushed up or down, a helmet put on, a flare struck, something put away at the belt. */
@@ -331,7 +331,7 @@ DOK.team = C => { const {P, u} = C, i = C.free[C.m] && !(C.e.hold || [])[C.m] ? 
 /* ---------- places ---------- */
 /* a task of the night: gone through (search), mended with a tool that turns and pulls, or a set worked and spoken into */
 DOK.mode = C => {
-  const {c, u, m, o, D, t} = C, A = C.A, T = D.task || (D.task = doTask(mul(C.g, C.k)) || {k: 'search'}), sm = sgOf(m), so = sgOf(o), th = T.p && tkOf(T); if (th) C.at([C.g[0], th.y / C.k, C.g[2]]); /* (on top of the thing that stands there: 55h) */ let M, O, foc = A(0, .05, -.10), look = A(0, 0, .02), lay = 1;
+  if (D.task && D.task.k == 'fire') return DOK.kindle(C); const {c, u, m, o, D, t} = C, A = C.A, T = D.task || (D.task = doTask(mul(C.g, C.k)) || {k: 'search'}), sm = sgOf(m), so = sgOf(o), th = T.p && tkOf(T); if (th) C.at([C.g[0], th.y / C.k, C.g[2]]); /* (on top of the thing that stands there: 55h) */ let M, O, foc = A(0, .05, -.10), look = A(0, 0, .02), lay = 1;
   if (T.k == 'search') { /* one hand moves things aside while the other goes in after what is under them */
     const v = t * .85 + D.r0, z = floor(v), q = v - z, s = z & 1 ? 1 : -1, r = i => hsh(z, i, 77) - .5, H = (i, sg, f0) => { const w = (f0 + q) % 1, up = doBell(0, 1, w), n = r(i), n1 = hsh(z + 1, i, 77) - .5, x = lerp(n, n1, smooth(.1, .9, q)); return {p: A(sg * (.13 + .06 * up) + x * .12, .045 + .10 * up, -.05 + .10 * lerp(r(i + 2), hsh(z + 1, i + 2, 77) - .5, smooth(.1, .9, q))), d: C.dir(-sg * .25, -.45 + .35 * up, .85), pm: C.dir(-sg * (.3 + .3 * up), -1, 0), f: up > .5 ? .7 : .25} }; M = H(1, sm, 0); O = H(5, so, .5);
   } else if (T.k == 'fix' && /valve/.test(T.w || '')) { /* both hands on the wheel: round with it, back, round again. The wheel goes with them (55h) */

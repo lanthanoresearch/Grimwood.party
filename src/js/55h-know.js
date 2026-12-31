@@ -75,10 +75,10 @@ function taskSg(x) {
 function seeTask(x, o, d, sky) {
   const fl = x.k == 'reach', see = wxSee();
   if (d < (fl ? 260 : 150) * see) {
-    const Ln = fl ? null : lanternAt(x), p = fl ? add(x.p, [0, .9, 0]) : Ln.in ? add(taskSg(x), [0, 1.6, 0]) : Ln.L;
+    const pc = x.k == 'piece', Ln = fl || pc ? null : lanternAt(x), p = fl || pc ? add(x.p, [0, .9, 0]) : Ln.in ? add(taskSg(x), [0, 1.6, 0]) : Ln.L;
     if (eyeLine(o, p, 1.2)) return 2;
   }
-  if (!sky || x.k == 'fire') return 0;   /* (only a lamp there, no smoke) */
+  if (!sky || x.k == 'fire' && !x.jb) return 0;   /* (only a lamp there, no smoke) */
   /* the smoke, wherever it shows; the thinner it is so far off, the sooner it is overlooked */
   const k = farClear(d, fl ? 1500 : 900, fl ? 170 : 150); if (r01() > k * .7) return 0;
   const y = (fl ? 125 : 80) * (.25 + .5 * r01()), b = fl ? x.p : taskSg(x), wd = WX.wd || [1, 0], L = (.1 + .55 * clamp(wxAt().w)) * y * .8;
@@ -94,7 +94,7 @@ function knowEyes(h, K) {
     const k = kpK(x.p), d = dist2(x.p, h.pos), q = K.T.get(k);
     if (D[i]) { if (d < 14) K.E.add(k); return }
     if (q && q.sure) return;
-    if (read && !q) nu |= knowGuess(K, x, 6, 0);
+    if (read && !q && x.k != 'piece') nu |= knowGuess(K, x, 6, 0);
     if (d < 7 && abs(x.p[1] - h.pos[1]) < 4) { nu |= knowGuess(K, x, 0, 1); return }
     if (x.k == 'board' && d < 320 * wxEar(h.pos)) nu |= knowGuess(K, x, d * .1, 0);
     if (!front(x.p[0], x.p[2], d)) return;

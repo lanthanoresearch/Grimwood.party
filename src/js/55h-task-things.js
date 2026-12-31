@@ -5,7 +5,7 @@
    Nothing here can be bumped into or picked up. */
 const TKH = {tkTray: .07, tkRadio: .06, tkGen: .22, tkPhone: .06, tkValve: .24, tkBeacon: .10, tkDig: .03};
 const tkKind = x => {
-  const w = x.w || '';
+  const w = x.w || ''; if (x.k == 'piece') return null;
   if (x.k == 'search') return 'tkTray';
   if (x.k != 'fix' && x.k != 'call') return null;
   if (/valve/.test(w)) return 'tkValve'; if (/telephone/.test(w)) return 'tkPhone'; if (/beacon/.test(w)) return 'tkBeacon'; if (/dig/.test(w)) return 'tkDig';

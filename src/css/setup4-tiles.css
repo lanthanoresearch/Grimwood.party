@@ -89,15 +89,15 @@
 #sMap>button:nth-child(n+4) .land{aspect-ratio:120/43;object-fit:cover}
 #sMode small{display:none}
 .tl[style*="--n"],#sLen,#sMax,#sGoals{grid-auto-flow:row;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
-#sLen{--n:5}#sMax{--n:6}#sGoals{--n:4}
-@container osec (min-width:400px){#sGoals{--n:8}}
+#sLen{--n:5}#sMax{--n:6}#sGoals{--n:5}
+@container osec (min-width:400px){#sGoals{--n:9}}
 @container osec (min-width:430px){
  #sMode,#sMap{grid-template-columns:repeat(5,minmax(0,1fr))}
  #sMode>button:nth-child(n),#sMap>button:nth-child(n){grid-column:auto}#sMap>button:nth-child(n) .land{aspect-ratio:120/62}
  .mown>.f:not([hidden]){grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:12px}
 }
 @container osec (min-width:510px){#sMax{--n:11}}
-@container osec (min-width:430px) and (max-width:489px){#sGoals{--n:4}}
+@container osec (min-width:430px) and (max-width:489px){#sGoals{--n:5}}
 @container osec (min-width:600px){
  #sMode small{display:block}#sMode>button{padding:10px 4px 9px}
  .mown>.f>span{min-width:76px;white-space:nowrap}
