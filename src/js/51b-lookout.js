@@ -24,8 +24,10 @@ function lookoutGoal(c, L, sk) {
 }
 /* after it: up the nearest ladder, if it is nearer to them than to it, and only now and then */
 function highFlee(e, A, th, td, age) {
-  if (A.hiN > G.t || age > 3 || td > 42 || td < 8 || arms(e) < 2 || e.tired) return; A.hiN = G.t + 2.5; const gun = e.tool && e.tool.ammo > 0; if (modeOf().howl && !gun) return;
-  for (const P of highSpots()) { const f = highFoot(P), d = dist2(f, e.pos), T = P.k == 'stand' ? 3 : 7; if (d > 24 || dist2(f, th.p) < d + T + 2 || !highUse(P, e) || A.bad && A.bad.get('hi' + P.id) > G.t || r01() > (gun ? .9 : .35 + .5 * A.care)) continue; A.lo = {P, up: 1, t0: G.t, t1: G.t + 24 + r01() * 14, flee: 1}; return }
+  if (A.hiN > G.t || age > 3 || td > 45 || td < 14 || arms(e) < 2 || e.tired) return; A.hiN = G.t + 2.5; const gun = e.tool && e.tool.ammo > 0; if (modeOf().howl && !gun) return;
+  for (const P of highSpots()) { const f = highFoot(P), d = dist2(f, e.pos), T = P.k == 'stand' ? 3 : 7;
+    /* (a stand is no higher than it can reach: only for somebody who can shoot from it) */
+    if (P.k == 'stand' && !gun || d > 20 || dist2(f, th.p) < d * 1.6 + T * 2 || !highUse(P, e) || A.bad && A.bad.get('hi' + P.id) > G.t || r01() > (gun ? .6 : .1 + .35 * A.care)) continue; A.lo = {P, up: 1, t0: G.t, t1: G.t + 24 + r01() * 14, flee: 1}; return }
 }
 /* one step of it; true: nothing else to do now. Called before everything but being held or down (50-ai) */
 function lookoutAI(e, A, I, face) {
