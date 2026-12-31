@@ -8,6 +8,12 @@
      blows. It takes the shape of a person and back (53e-skin-form): then it goes at half its speed and hits as a person
      does. It gives off hardly any heat in either shape (heat), and its sight is its plain one, better than the others' and
      always the same. Close by, nobody takes it for a person (docs/work/skinwalker.md).
+   3 The Shrike: thin, with long folded wings. The weakest of them, and it flies (53g-shrike-fly, docs/work/shrike.md): as it likes and as
+     long as it likes. fly: its numbers in the air, in metres and seconds: run and walk how fast it goes there, up and down how fast it
+     rises and sinks, drift how far it goes on after letting go, off and land how long taking off and landing take, high how far over the
+     ground it gets, dive how fast it falls on somebody, crush from what height that hurts and from what height it is death, miss how long
+     it lies there when nobody was under it.
+   soon: a kind that is not finished. Nobody is offered it and no draw makes one (mtPool); a setup that says its letter has it.
    A night can have any mix of them. m.mtype holds the kind (m.kind is already the ground under a body's feet); a monster
    without one, from an older page or an older saved night, is the Beast.
    life, run, walk, leap, climb, hit: against the first one's. hear: how many times as far a noise reaches it. see: how well it
@@ -18,12 +24,16 @@
 const MTYPES = [
   {k: 'b', n: 'The Beast', s: 'Sees heat', life: 1, run: 1, walk: 1, leap: 1, climb: 1, hit: 1, stag: 1, hear: 1, see: 1.25},
   {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .85, stag: 1.35, hear: 1.5, see: .625, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}},
-  {k: 's', n: 'The Skinwalker', s: 'Looks human', life: 850 / 700, run: 7.8 / 8.6, walk: .95, leap: .9, climb: .9, hit: 1.1, stag: .8, hear: 1, see: 1.6, heat: .15}
+  {k: 's', n: 'The Skinwalker', s: 'Looks human', life: 850 / 700, run: 7.8 / 8.6, walk: .95, leap: .9, climb: .9, hit: 1.1, stag: .8, hear: 1, see: 1.6, heat: .15},
+  {k: 'f', n: 'The Shrike', s: 'Flies', life: 450 / 700, run: 7.1 / 8.6, walk: .95, leap: .9, climb: 1, hit: .7, stag: 1.5, hear: 1, see: 1.6, soon: 1,
+    fly: {run: 10.7, walk: 5.5, up: 5.5, down: 7, drift: .5, off: .7, land: .5, high: 45, dive: 30, crush: [3, 14], miss: 1.6}}
 ];
+/* the kinds that may be drawn by chance, by number, up to the last one that everybody's page knows */
+const mtPool = (last = MTYPES.length - 1) => MTYPES.map((t, i) => i).filter(i => i <= last && !MTYPES[i].soon);
 /* its kind by number: one this page does not know (from a newer one) is drawn and played as the Beast */
 const mtypeOf = m => { const k = m ? (m.mtype || m.mt) | 0 : 0; return MTYPES[k] ? k : 0 }, mtOf = m => MTYPES[mtypeOf(m)];
-const rigFor = e => isSkin(e) ? new SkinRig() : new Rig(e.mon ? isPale(e) ? 2 : true : false);
-const isPale = m => !!(m && m.mon && m.mtype === 1), isSkin = m => !!(m && m.mon && m.mtype === 2);
+const rigFor = e => isSkin(e) ? new SkinRig() : isShrike(e) ? new ShrikeRig() : new Rig(e.mon ? isPale(e) ? 2 : true : false);
+const isPale = m => !!(m && m.mon && m.mtype === 1), isSkin = m => !!(m && m.mon && m.mtype === 2), isShrike = m => !!(m && m.mon && m.mtype === 3);
 /* how much heat it gives off */
 const monHeat = m => mtOf(m).heat ?? 1;
 /* how fast it runs, walks, leaps or climbs right now, against the Beast. It comes and goes with its sight (eye, 0 to 1, which every
@@ -38,7 +48,7 @@ const MK_KEYS = [...MTYPES.map(t => t.k), 'r', 'o'];
 const mkOf = c => { const k = c && c.mk; return MK_KEYS.includes(k) ? k == 'o' && setMon(c) < 2 ? 'r' : k : 'b' };
 /* that choice drawn for n monsters (the public game; everybody else's go by 39ba). last: the last kind that everybody's page knows */
 function castKinds(k, n, r = random, last = MKN) {
-  const A = k == 'r' || k == 'o' ? MTYPES.map((t, i) => i).slice(0, last + 1) : [max(0, MTYPES.findIndex(t => t.k == k))], any = () => A[min(A.length - 1, floor(r() * A.length))], B = [...A];
+  const A = k == 'r' || k == 'o' ? mtPool(last) : [max(0, MTYPES.findIndex(t => t.k == k))], any = () => A[min(A.length - 1, floor(r() * A.length))], B = [...A];
   if (k == 'o') for (let i = B.length - 1; i > 0; i--) { const j = floor(r() * (i + 1)); [B[i], B[j]] = [B[j], B[i]] }
   return Array.from({length: n}, (_, i) => k == 'o' && i < B.length ? B[i] : any());
 }

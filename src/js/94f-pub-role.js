@@ -141,7 +141,7 @@ function roleSub(e) {
 /* it is its player's: free hands, eyes on */
 function roleGive(e) {
   e.sub = e.subN = 0; e.ai = null; e.subW = e.subF = e.subD = null; e.lvFrom = G.t; e.lvLive = G.t; e.charge = 0; e.qAtk = 0; e.aimD = null;
-  if (monSightOn() && alive(e)) e.pow = 1;
+  if (monSightOn() && alive(e) && powerEyes(e)) e.pow = 1;
   inDrop(e.id);
 }
 /* a new body for the same monster (55-modes respawnM) stays whose it was */

@@ -45,6 +45,7 @@ ok(M('!monAsleep() && G.md.wk==1'), 'the player monster wakes when a hunter come
 ok(M('G.me.pow===0 && G.me.eye<.01'), 'once awake, its night sight still starts off');
 M(`IN.e={q:1};0`); M(`for(let i=0;i<4;i++){T0+=.05;logic(.05)}0`);
 if (process.env.MK == 's') ok(M('G.me.pow===0 && G.me.form===1 && G.me.fm>0'), 'pressing it starts the change (the Skinwalker has no other sight)');
+else if (process.env.MK == 'f') ok(M('G.me.pow===0 && G.me.eye<.01'), 'pressing it turns on no other sight (the Shrike has none)');
 else ok(M('G.me.pow===1 && G.me.eye>.3'), 'pressing Night sight turns its night vision on');
 await mp.close();
 await g.close(); if (g.errs.length || mp.errs.length) fails++;

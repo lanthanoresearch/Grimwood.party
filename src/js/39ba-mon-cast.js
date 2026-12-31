@@ -60,8 +60,8 @@ function mcDraw(L, P, o) {
     const any = sh(P).sort((a, b) => (o.bar || []).includes(key(a)) - (o.bar || []).includes(key(b)));
     S = [{k: L[0].k, p: L.some(s => s.w != 'a') && P.length > 1 ? any[0] : null}];
   }
-  const all = mcEvery(P, o.me);
-  return S.map(s => { const t = mcKind(s.k); return {p: s.p, t: t < 0 ? floor(r() * (all + 1)) : s.p && t > mcEvery([s.p], o.me) ? 0 : t} });
+  const pool = mtPool(mcEvery(P, o.me));
+  return S.map(s => { const t = mcKind(s.k); return {p: s.p, t: t < 0 ? pool[floor(r() * pool.length)] : s.p && t > mcEvery([s.p], o.me) ? 0 : t} });
 }
 /* ---------- in words and pictures ---------- */
 /* the kinds of a setup, by their letters */
