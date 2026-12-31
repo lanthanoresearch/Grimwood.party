@@ -257,7 +257,7 @@ function achMine1(N, me, e) {
   }
 }
 /* the kinds of death, by the cause the game records (90-menu-ui DIE has the words) */
-const ACH_DIE = {head: 'd_head', half: 'd_half', neck: 'd_neck', claw: 'd_claw', backhand: 'd_claw', stomp: 'd_stomp', crush: 'd_crush', pounce: 'd_crush', ram: 'd_ram', trample: 'd_ram', bled: 'd_bled', bledA: 'd_bledA', bledL: 'd_bledL', drowned: 'd_drown', shot: 'd_shot', t_boulder: 'd_boulder', limb: 'x_branch', t_torch: 'x_torch'};
+const ACH_DIE = {head: 'd_head', half: 'd_half', neck: 'd_neck', claw: 'd_claw', backhand: 'd_claw', stomp: 'd_stomp', crush: 'd_crush', pounce: 'd_crush', ram: 'd_ram', trample: 'd_ram', pulled: 'd_head', swiped: 'd_head', rent: 'd_half', nape: 'd_neck', bled: 'd_bled', bledA: 'd_bledA', bledL: 'd_bledL', drowned: 'd_drown', shot: 'd_shot', t_boulder: 'd_boulder', limb: 'x_branch', t_torch: 'x_torch'};
 /* any way a monster of any kind kills (46c MON_DIE: a Skinwalker's as a person too, 53e), or lets somebody bleed out */
 const achMonHow = how => isMonHow(how) || /^bled/.test(how), ACH_TOOL = /^(mb_|sk_(?!none))/;   // ACH_TOOL: with something it picked up
 function achDead(N, me, e) {
@@ -281,7 +281,7 @@ function achDie(N, me, how, p) {
   let id = ACH_DIE[how];
   if (/^bled/.test(how)) achGet('d_bled');
   if (N.rimQ != null) achRim(N);
-  if (how == 'fell') id = rimDist(p[0], p[2]) > -3 || me.offEdge ? 'd_rim' : 'd_fell';
+  if (how == 'fell' || how == 'over') id = rimDist(p[0], p[2]) > -3 || me.offEdge ? 'd_rim' : 'd_fell';
   if (/^t_/.test(how) && how != 't_boulder' && how != 't_torch') {
     const k = me.killer != null && G.ents.find(x => x.id === me.killer);
     id = k && !k.mon ? null : 'd_thrown';
@@ -306,7 +306,7 @@ function achKill(N, me, v, how, p) {
   N.kills.push(G.t);
   if (N.kills.length >= 2 && G.t - N.kills[N.kills.length - 2] <= 20) achGet('m_double');
   if (N.kills.length >= 5) achGet('m_five');
-  const K = {head: 'm_head', half: 'm_half', stomp: 'm_stomp', crush: 'm_crush', pounce: 'm_crush', ram: 'm_ram', trample: 'm_ram'}[how];
+  const K = {head: 'm_head', half: 'm_half', stomp: 'm_stomp', crush: 'm_crush', pounce: 'm_crush', ram: 'm_ram', trample: 'm_ram', pulled: 'm_head', swiped: 'm_head', rent: 'm_half'}[how];
   if (K) achGet(K);
   if (/^t_/.test(how)) { achGet('m_throw'); if (how == 't_boulder') achGet('m_boulder') }
   if (ACH_TOOL.test(how)) achGet('m_bash');

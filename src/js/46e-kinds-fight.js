@@ -214,11 +214,12 @@ const FMOV = {
     [.50, {}, 's']]
 };
 /* the same for every moment that says H, Hd or eH */
-for (const k in FMOV) for (const f of FMOV[k]) { const c = f[1]; for (const [h, a, b] of [['H', 'A', 'B'], ['VH', 'VA', 'VB'], ['Hd', 'Ad', 'Bd'], ['eH', 'eA', 'eB']]) if (c[h]) { c[a] = c[a] || c[h]; c[b] = c[b] || c[h] } }
+const moveBoth = k => { for (const f of FMOV[k]) { const c = f[1]; for (const [h, a, b] of [['H', 'A', 'B'], ['VH', 'VA', 'VB'], ['Hd', 'Ad', 'Bd'], ['eH', 'eA', 'eB']]) if (c[h]) { c[a] = c[a] || c[h]; c[b] = c[b] || c[h] } } };
+for (const k in FMOV) moveBoth(k);
 
 /* ---------- what it is doing now: the movement, how far into it, and who for ---------- */
 function fightNow(R, e, dt) {
-  const a = e.anim, ti = mtypeOf(e) || (R.pale ? 1 : 0); if (!ti || e.carryBig || e.wsw || e.state == 'tree' || !/^(ok|hold|kill)$/.test(e.state)) { R.fT = null; return null }
+  const a = e.anim, ti = mtypeOf(e) || (R.pale ? 1 : 0), en = wayMove(e); if (en) return en;/* 46f */ if (!ti || e.carryBig || e.wsw || e.state == 'tree' || !/^(ok|hold|kill)$/.test(e.state)) { R.fT = null; return null }
   const row = k => { const r = MFIGHT[k]; return r && r[ti] || {} }, arm = a && a.arm != null ? a.arm : 1;
   if (e.state == 'kill') { const m = row('kill').mv; return m ? {k: m[e.kv] || m[0], t: a ? a.t || 0 : 0, arm: 1, v: e.vic} : null }
   if (e.state == 'hold' || a && (a.n == 'slam' || a.n == 'mthrow')) {
@@ -433,7 +434,7 @@ function fightDrag(m, v) {
 }
 /* where the body in its arms is held, on every page (85-fx grips): by the chest, or by an ankle */
 function fightGrip(m, v) {
-  const F = m.rig.F, W = m.rig.w; if (!F || F.end || !W.hug) return false;
+  const F = m.rig.F, W = m.rig.w; if (endGrip(m, v, F, W)) return true;/* 46f */ if (!F || F.end || !W.hug) return false;
   if (F.leg) { v.an = {anR: [...W.hug]}; return true }
   v.an = {che: [...W.hug]}; if (m.state == 'kill' && F.t > 1.95 && !m.fatal) v.an.top = mix3(add(W.hug, [0, .45, 0]), add(W.hea, m3v(W.Rh, [0, -.10, .50])), smooth(1.95, 2.3, F.t));
   return true;
