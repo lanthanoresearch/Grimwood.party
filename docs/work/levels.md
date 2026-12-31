@@ -22,4 +22,10 @@ Code: `src/js/79-levels.js`. The numbers are one table at its top. `levelOf` wor
 (`v`, `mo`). Totals from before: nights survived are the wins, and as the monster every two kills are one, one a night at most. Everything is
 cleaned on both sides: never more wins than games. Old pages and old servers simply lack the new numbers and are read as old totals.
 
-Test: `node scripts/test-levels.mjs`.
+## Once each
+Every night has a name (`d.id`: the night's own `setup.mid`, or a random one). A page keeps a night in its queue until the server has answered that
+it has it, and the server keeps the last 40 names for each account (`a.ns`): a night told again (the answer was lost, a second tab, the host's word
+for somebody who was cut off as it ended) counts once. Pages from before send no name and are held to one night a minute, as before.
+A server from before this can read the accounts and keeps all it knew; only `g`, `v` and `md` are lost, and are then worked out from the old totals again.
+
+Tests: `node scripts/test-levels.mjs` (the rules, seconds), `node scripts/test-levels-live.mjs` (whole nights with four pages, minutes).

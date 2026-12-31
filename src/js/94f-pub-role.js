@@ -207,7 +207,7 @@ const roleAI = e => !!e && !!e.mon && !e.left && G.host && pubNight() && !G.winn
 /* the night's end: those who played a monster and are not here any more (94c lvCred) */
 function roleCred(R) {
   const by = {}; for (const x of G.md && G.md.mk || []) { const b = by[x.k] = by[x.k] || {n: 0, w: 0}; b.n += x.n; b.w += x.w }
-  return Object.entries(by).map(([k, b]) => ({k, d: {n: 1, s: 0, k: b.n, m: 1, t: +R.t || 0, w: b.w, x: 0, mp: R.opt && R.opt.map != null ? +R.opt.map : 1, v: 0 /* (they left before the end) */, mo: R.md && R.md.m || undefined}}));
+  return Object.entries(by).map(([k, b]) => ({k, d: {n: 1, s: 0, k: b.n, m: 1, t: +R.t || 0, w: b.w, x: 0, mp: R.opt && R.opt.map != null ? +R.opt.map : 1, v: 0 /* (they left before the end) */, mo: R.md && R.md.m || undefined, id: G.setup.mid}}));
 }
 
 /* ---------- every page: who plays it now ---------- */

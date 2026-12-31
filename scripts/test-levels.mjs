@@ -27,6 +27,7 @@ ok(L['nothing yet'].pct === null && L['old: 7 nights, 3 survived'].name == 'Wand
 { let bad = ''; for (const k in P) { const l = L[k]; if (!l.need) continue; for (const mo of ['hunt', 'reach', 'classic', '']) { let st = P[k], w = l.need.w; for (let n = 0; n < l.need.g; n++) st = X.levelAdd(st, {n: 1, v: w-- > 0 ? 1 : 0, mo}); if (X.levelOf(st).i <= l.i && (!mo || !l.mode || l.mode.k == mo)) bad += k + ' ' + mo + '; ' } } ok(!bad, 'whoever does what it says gets to the next level', bad) }
 { const a = X.levelOf({n: 150, g: 150, v: 75, md: {hunt: {n: 50, v: 40}, obj: {n: 50, v: 10}}}), b = X.levelOf({n: 150, g: 150, v: 75, md: {hunt: {n: 49, v: 40}, obj: {n: 51, v: 10}}}); ok(a.i > b.i && a.mode.k == 'hunt' && b.mode.k == 'obj', 'the mode played most counts twice', [a, b]) }
 
+{ let bad = ''; for (let g = 0; g < 600; g += 5) for (let q = 0; q <= 10; q++) { const v = Math.round(g * q / 10), l = X.levelOf({n: g, g, v}), t = X.levelNext(l), m = t.match(/It takes (\d+) games, at least (\d+)%/); if (m) { const a = +m[1], w = Math.ceil(a * m[2] / 100 + .5) + 2; if (w >= v && w - v <= a - g && X.levelOf({n: a, g: a, v: w}).i <= l.i) bad += g + '/' + v + ' ' } } ok(!bad, 'what a far level is said to take is true', bad) }
 /* ---------- nonsense ---------- */
 for (const st of [null, 5, 'x', [], {n: -4, s: NaN, k: 'a'}, {n: 5, g: 99, v: 99, md: {hunt: {n: 99, v: 99}}}, {n: 1e99, g: 3, v: 4}, {n: 9, g: 9, v: 1, md: {hunt: {n: 5, v: 5}, obj: {n: 5, v: 5}}}, {n: 9, g: 9, md: {hunt: null, __proto__: {n: 1}, constructor: {n: 2, v: 2}, 'A b': {n: 3}}}, {n: 3, s: 9, k: 900}]) {
   const o = X.levelSt(st), l = X.levelOf(st), M = Object.values(o.md), sum = k => M.reduce((a, x) => a + x[k], 0);
@@ -51,6 +52,7 @@ const S = await makeSocial({DATA: D, send() {}, log() {}, txt: s => String(s || 
 const pick = o => { const q = X.levelSt(o); return {g: o.g, v: o.v, md: o.md, n: o.n, s: o.s, k: o.k, m: o.m, same: same([q.g, q.v, q.md], [o.g, o.v, o.md])} };
 let bad = []; olds.forEach((st, i) => ds.forEach((d, j) => { const id = 'u' + i + '_' + j; S.credit(id, d); const a = pick(S._acc().byId[id].st), b = pick(X.levelAdd(st, {...d, v: d.v > 1 ? 1 : d.v})); if (!same(a, b) || !a.same) bad.push([st, d, a, b]) }));
 ok(!bad.length, 'server and page count every kind of night alike (' + olds.length * ds.length + ')', bad.slice(0, 2));
+{ const u = S._acc().byId.u1_0, d = {n: 1, s: 1, v: 1, mo: 'hunt', id: 'mabcdefgh2345'}, n = u.st.n; S.credit('u1_0', d); S.credit('u1_0', d); S.credit('u1_0', {...d, v: 0}); ok(u.st.n == n + 1 && !JSON.stringify(u.st).includes('mabc'), 'the same night told three times counts once'); }
 ok(!('n' in Object), 'a mode called constructor does no harm');
 await S.flush(); rmSync(D, {recursive: true, force: true});
 console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);

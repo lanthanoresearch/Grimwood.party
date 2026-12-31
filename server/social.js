@@ -38,6 +38,7 @@ const LO_WAIT = 20, LO_WAIT_ONE = 3, LO_MANY = 10;       // shared loadouts: wai
 const DIR_PAGE = 24;                                    // people per page of the directory
 const PV0 = {made: 0, first: 0, nfr: 0, on: 'all'};      // profile privacy: the optional fields are off by default
 const ON_VIS = ['all', 'fr', 'no'];
+const NIGHTS_KEPT = 40;                                  // the last nights counted for an account, so none counts twice (a page keeps 30 waiting)
 const MODE_RE = /^[a-z]{2,12}$/;                        // a mode of the game, in the totals
 const ACH_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 /* names compared the way people type them: any case, accents and spacing ignored */
@@ -108,7 +109,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     a.toks ||= {}; a.fr ||= {}; a.rin ||= {}; a.mute ||= {}; a.subs ||= []; a.np ||= {}; a.st ||= {n: 0, s: 0, k: 0};
     a.made ||= now0; a.seen ||= now0;
     // added with the directory and profiles: declined requests (kept quietly), blocks, privacy, achievements
-    a.dec = obj(a.dec); a.blk = obj(a.blk); a.pv = obj(a.pv); a.ach = obj(a.ach); a.st = stOf(a.st); if (!Array.isArray(a.lo)) delete a.lo;
+    a.dec = obj(a.dec); a.blk = obj(a.blk); a.pv = obj(a.pv); a.ach = obj(a.ach); a.st = stOf(a.st); if (!Array.isArray(a.lo)) delete a.lo; a.ns = Array.isArray(a.ns) ? a.ns.filter(x => typeof x == 'string').slice(-NIGHTS_KEPT) : [];
     if (!a.fc || byFc.has(a.fc)) a.fc = freeFc();
     byFc.set(a.fc, a.id);
     for (const h of Object.keys(a.toks)) byTok.set(h, a.id);
@@ -425,7 +426,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     const a = ACC.byId[id] = {id, fc, name, ap: apIn(m.ap), set: clip(m.set, 20000), st: {n: 0, s: 0, k: 0},
       rc: H(norm(code, 16)), toks: {[H(tok)]: now}, made: now, seen: now, at: +m.at || now, fr: {}, rin: {}, mute: {}, subs: [], np: {},
       dec: {}, blk: {}, pv: {}, ach: {}, nmc: {day: dayKey(now), n: 0}};
-    a.st = stOf(null); achAdd(a, m.ach);
+    a.st = stOf(null); a.ns = []; achAdd(a, m.ach);
     byTok.set(H(tok), id); byFc.set(fc, id); save();
     return {a, tok, code};
   }
@@ -807,10 +808,14 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     if (n) save();
   }, 6 * 3600e3).unref();
 
-  /* one night into an account's totals (at most one a minute counts) */
-  function statAdd(a, d) {
-    const st = a.st, took = !!d.n && allow('stat:' + a.id, 1, 50e3);
+  /* one night into an account's totals (at most one a minute counts; the host's word for somebody who is gone has a minute of its own).
+     d.id: which night it is. One that is there already counts as taken and changes nothing, so the page that waits for an answer is done */
+  function statAdd(a, d, host) {
+    const id = typeof d.id == 'string' && /^[\w-]{8,40}$/.test(d.id) ? d.id : '';
+    if (id && a.ns.includes(id)) return true;
+    const st = a.st, took = !!d.n && allow((host && id ? 'cred:' : 'stat:') + a.id, 1, 50e3);
     if (took) {
+      if (id) { a.ns.push(id); if (a.ns.length > NIGHTS_KEPT) a.ns.shift(); }
       st.n++; st.s += d.s ? 1 : 0; st.k += int(d.k, 0, 12); st.m += d.m ? 1 : 0;
       st.t += int(d.t, 0, 4000); st.w += int(d.w, 0, 40000); st.x += int(d.x, 0, 300);
       const mp = int(d.mp, -1, 9); if (mp >= 0) st.mp[mp] = (st.mp[mp] || 0) + 1;
@@ -828,7 +833,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
   return {
     account, friends, notify,
     /* a night someone left part way (or was disconnected from at the end): the host's results count for their account */
-    credit: (id, d) => { const a = typeof id == 'string' && ACC.byId[id]; if (!a) return false; const t = statAdd(a, obj(d)); if (t) save(); return t; },
+    credit: (id, d) => { const a = typeof id == 'string' && ACC.byId[id]; if (!a) return false; const t = statAdd(a, obj(d), 1); if (t) save(); return t; },
     /* hooks from the relay */
     closed: ws => unbind(ws),
     moved: (ws, left) => { if (!ws.acc) return; if (left) leftAt.set(ws.acc + '>' + left, Date.now()); touch(ws.acc); },   // a socket went into or out of a game (left: the code it left)

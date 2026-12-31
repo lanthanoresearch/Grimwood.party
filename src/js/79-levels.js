@@ -75,8 +75,9 @@ function levelOf(st) {
 /* what is missing to the next level, in a few plain words */
 function levelNext(L) {
   if (!L.need) return 'The highest level there is.';
-  const {g, w, short, rate} = L.need, far = w && g > 60;   // (a long way: what to keep to, not a sum)
-  return 'Next: ' + L.next + '. ' + (far ? (short ? 'Play ' + short + ' more games and win' : 'Win more often:') + ' at least ' + rate + '%' + (short ? ' of them.' : ' of your games.') : !w ? 'Play ' + g + ' more ' + (g == 1 ? 'game.' : 'games.') : g == 1 ? 'Win your next game.' : 'Win ' + w + ' of your next ' + g + ' games.');
+  const {g, w, short, rate} = L.need, far = w && g > 60;   // (a long way: what the level takes, not a sum)
+  if (far) return 'Next: ' + L.next + '. ' + (short ? 'It takes ' + (L.g + short) + ' games, at least ' + rate + '% of them won.' : 'Win more often: at least ' + rate + '% of all your games.');
+  return 'Next: ' + L.next + '. ' + (!w ? 'Play ' + g + ' more ' + (g == 1 ? 'game.' : 'games.') : g == 1 ? 'Win your next game.' : 'Win ' + w + ' of your next ' + g + ' games.');
 }
 
 /* who won a night, for the totals: 1 this player did, 0 they did not, -1 nobody could (no monster in it, or everyone's line was gone).
