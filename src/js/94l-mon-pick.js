@@ -55,7 +55,7 @@ function mcLeft(p) {
 }
 
 /* ---------- the cards ---------- */
-const MC_AI = () => (setupArt.L || (setupArt.L = setupArtList())).sWho.ai.replace(/<\/svg>[^]*/, '</svg>') /* (alone it has a second picture, for Hunted) */, mcIc = k => { const s = el('span', 'mci'); s.innerHTML = k; return s };
+const MC_AI = () => (setupArt.L || (setupArt.L = setupArtList())).sWho.ai.replace(/<\/svg>[^]*/, '</svg>').replace('"ti fr"', '"ti"') /* (alone it has a second picture, for Hunted) */, mcIc = k => { const s = el('span', 'mci'); s.innerHTML = k; return s };
 const mcFace = p => { const f = p.ap ? portEl(cleanAp(p.ap), {w: 34, h: 34, frame: 'bust'}, 'av') : portEl(null, null, 'av'); return f };
 const mcKindN = k => (MTYPES[mcKind(k)] || {n: 'Random'}).n, mcKindI = k => mcIc(artSvg(monArt(k), 24, 24, 'ti'));
 const mcName = p => (p.id == Net.id ? myName() : cleanName(p.name)) + (p.id == Net.id ? ' (you)' : '');
@@ -74,7 +74,7 @@ function mcCards(B, inLob) {
     });
     B.append(B._mcc = el('div', 'mccould'));
   }
-  if (!B._mc[0]) return;   // (no page: the tests without a browser)
+  if (!Array.isArray(B._mc)) return;   // (no page: the tests without a browser)
   L.forEach((s, i) => {
     const [c, t, w, k, note] = B._mc[i], p = mcWho(s), nm = mcNth(i, n), gone = s.w == 'p' && !p;
     t.textContent = nm; c.setAttribute('role', 'group'); c.setAttribute('aria-label', nm);

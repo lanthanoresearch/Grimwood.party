@@ -22,7 +22,7 @@
 /* the monsters' card on a wide screen: strength and power in the line of its heading */
 @media (min-width:1080px) and (min-height:501px){
  #monsec{position:relative}#hostOnly>#monsec>.mstr{position:absolute;right:12px;top:8px;width:auto;min-height:40px;padding:0 12px;gap:8px}.mstr small{flex:none}
- #hostOnly>#monsec>h3{padding-right:340px}#hostOnly>:is(#psec,#monsec)>h3{min-height:30px;display:grid;align-items:center}
+ #hostOnly>#monsec>h3{padding-right:392px}#hostOnly>:is(#psec,#monsec)>h3{min-height:30px;display:grid;align-items:center}
  @container osec (max-width:760px){#monsec .osv{display:none}}
 }
 

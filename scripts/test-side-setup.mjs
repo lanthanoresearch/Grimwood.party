@@ -119,7 +119,7 @@ if (!only || only.includes('holes')) for (const [w, h] of [[390, 844], [360, 640
 await E(`SET.mon=1;SET.mode='classic';0`);
 /* the people, however many and on whatever screen: who is host, what each wants to be, and who is picked as
    the monster, all as symbols that show, with names long enough to tell apart */
-const ROWS = () => J(`JSON.stringify([...$('plist').children].map(l=>{const w=e=>e?e.getBoundingClientRect().width:0;const n=l.querySelector('.pnm');return{name:n.scrollWidth<=n.clientWidth+1?99:w(n),crown:w(l.querySelector('.hst .pi')),sym:w(l.querySelector('.dim>.pi,.pm>.pi,.pk>.pi')),mon:l.classList.contains('mon'),bg:getComputedStyle(l.querySelector('.pm,.pk')||l).backgroundColor}}))`);
+const ROWS = () => J(`JSON.stringify([...$('plist').children].map(l=>{const w=e=>e?e.getBoundingClientRect().width:0;const n=l.querySelector('.pnm');return{name:n.scrollWidth<=n.clientWidth+1?99:w(n),crown:w(l.querySelector('.hst .pi')),sym:w(l.querySelector('.dim>.pi,.pm>.pi,.pk>.pi')),mon:l.classList.contains('mon'),bg:getComputedStyle(l.querySelector('.pm')||l).backgroundColor+getComputedStyle(n).color}}))`);
 for (const n of [3, 4, 6]) for (const [w, h] of [[844, 390], [667, 331], [390, 844], [360, 640], [1280, 720]]) {
   await p.setViewportSize({width: w, height: h});
   await E(`menuScene();hostGame(0);LB.code='KRTM';for(let i=0;i<${n};i++)LB.players.push({...LB.players[0],id:'q'+i,pid:'z'+i,role:'hem'[i%3],fc:i==1?'ABC123':undefined,name:['Maple','Old Tom','Wren','Wilhelmina','Bee','Hollis'][i]});SET.who='rand';lobbyUI();0`);

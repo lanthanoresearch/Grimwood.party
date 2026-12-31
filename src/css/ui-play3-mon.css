@@ -16,6 +16,7 @@
 .mccould[hidden]{display:none}.mccould .mct{flex:none}.mccould>.mcb .mcn{text-align:right;color:var(--dim)}
 .mccould h3{margin:2px 0 6px;font:400 var(--fs-m)/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink)}
 @container mcbox (max-width:360px){.mcard{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:6px}.mcard .mcb{gap:6px;padding:5px 6px;font-size:var(--fs-s)}.mcard .mcv{display:none}.mcard .mci{width:24px}.mcard .mcb .av{width:28px;height:28px}}
+@container mcbox (max-width:270px){.mcard .mcb{gap:4px;padding-inline:4px}.mcard .mci{width:20px}.mcard .mci .ti{width:20px;height:20px}}
 @container mcbox (min-width:480px){.mcard{grid-template-columns:128px minmax(0,1fr) minmax(0,1fr)}.mct{grid-column:auto}.mcbox.one .mcard{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 #hostOnly .monr>.mcrow{grid-column:1/-1;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#castL[hidden]{display:none}.mcpt>small[hidden]{display:none}
 /* a list to choose from, and who could be */
