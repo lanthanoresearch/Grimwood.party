@@ -59,4 +59,9 @@ ev('light();fresh(me,P0);0'); for (let i = 0; i < 40; i++) { ev('me.pos=[...P0];
 const T = nodeSim({seed: 'FLARE1', land: 1, ai: 0, monsters: 1, hunters: 3, rand: 9}); const o = JSON.stringify(J('packEnt(me)')); T.ev(`G.host=0;unpack(${o},1);0`);
 ok('a guest sees them burn and scorched', Math.abs(T.json('G.me.brn') - J('me.brn')) < .02 && Math.abs(T.json('G.me.chr') - J('me.chr')) < .02, T.json('[G.me.brn,G.me.chr]').join(' ')); ok('an older host sends neither: nothing breaks', (T.ev(`{const o=${o};delete o.bu;delete o.cx;unpack(o,1)}0`), T.json('[G.me.brn,G.me.chr]')).join() == '0,0');
 ok('the same fires burn on both pages', (T.ev(`mfUnpack(${JSON.stringify(J('mfPack()'))});G.t=${J('G.t')};BRF.t=null;0`), T.json('flamesNow().filter(f=>f.f).length')) == 1 && J('(BRF.t=null,flamesNow().filter(f=>f.f).length)') == 1);
+/* ---- winter: breath at the mouth sets nobody alight (owner message 354) ---- */
+{ const W = nodeSim({seed: 'FLARE1', land: 1, ai: 0, monsters: 1, hunters: 3, rand: 7, sea: 1}), w = s => W.ev(s), R = s => W.json(s);
+  w(`G.items=G.items.filter(i=>!i.lit);globalThis.PF=0;env.amU=[.1,.1,.1];env.lightC=[1,1,1];env.lightI=.1;G.ents.forEach((e,i)=>{e.pos=[G.me.pos[0]+i*2.5,0,G.me.pos[2]];e.pos[1]=terrainH(e.pos[0],e.pos[2]);if(e!==G.me)e.ai=null;if(!e.mon)e.lt={id:900+i,k:'torch',fuel:300,lit:1}});globalThis.L0=G.ents.map(e=>e.life);globalThis.HOT=0;0`);
+  for (let i = 0; i < 20; i++) { w(`for(let k=0;k<30;k++){__frame(1/30,{});CAMV.pos=add(G.me.pos,[3,1.6,3]);Q=QUAL.med;FX.parts.length=0;winterBreath(1/30,[]);PF+=FX.parts.length;if(G.ents.some(e=>e.brn>0||e.brx>0||e.chr>0))HOT++}0`) }
+  ok('in winter one can see them breathe', R('PF') > 20, R('PF') + ' clouds in 20 s'); ok('and nobody burns from it, person or creature', !R('HOT') && R('G.ents.every((e,i)=>e.life>=L0[i]-.01)'), R('[HOT,G.ents.map((e,i)=>+(L0[i]-e.life).toFixed(1))]').join(' ')) }
 console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

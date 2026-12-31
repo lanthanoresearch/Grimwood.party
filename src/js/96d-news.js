@@ -6,6 +6,9 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-30c', date: '2026-12-30', title: 'Nobody burns from the cold', items: [
+    'On winter nights people caught fire just by breathing. That is fixed: only real fire burns you now.'
+  ]},
   {id: '2026-12-30b', date: '2026-12-30', title: 'See what everyone is doing', items: [
     'Everything you do with your hands is now shown, step by step: setting up the heat decoy, building and lighting a fire, tying a wound, helping somebody up, putting up a tent, searching, fixing and calling for help.',
     'Through your own eyes you see your hands do the work, and the view goes down with you when you pick something up.',
