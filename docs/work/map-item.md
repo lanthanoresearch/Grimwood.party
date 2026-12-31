@@ -1,4 +1,4 @@
-# The map of the area (owner messages 214, 216, 223, 290)
+# The map of the area (owner messages 214, 216, 223, 290, 352)
 
 One sheet, drawn by one function (`src/js/36c-ink-map.js` `inkSheetGen`). In play it has on it what stays in its place tonight; at the end of the night the same land has everybody's way and an X for the dead (docs/work/end-of-night.md).
 

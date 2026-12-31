@@ -91,6 +91,8 @@ function mapBend(i, S) {
 }
 /* what the shader is told of one sheet, folded or open: its wet and the most it ever was, in one number, and which way round its spots lie */
 const mapTold = (w, st) => 1 + floor(clamp(w) * 100) + 128 * floor(clamp(st) * 100), mapTurn = id => (hsh(id | 0, 6, 9) * 8 | 0) / 8 + .06;
+/* folded, in a hand or on the ground */
+const mapWetLook = t => t.k == 'map' && t.stn ? {w: mapTold(t.wet || 0, t.stn), sd: mapTurn(t.id)} : null;
 /* how wet the sheet has to be (0..1) before each point of it is: drops that fall one after the other, each spreading from then on until they
    join. Made once, with the drawing. n x n bytes, 255: never */
 function* mapSpots(n = 192) {
