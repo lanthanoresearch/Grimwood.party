@@ -239,7 +239,7 @@ function* buildHair(A, B, hs, bd, key) {
       if ((++lap & (S.fall ? 3 : 15)) == 0) yield;   // (long hair costs four times as much a strand)
       const {p, n} = R;
       const under = hatOn && p[1] > rimY(p) - .004;
-      if (under && !S.fall && !S.tail && hs != 6) continue;
+      if (under && !S.fall && !S.tail && (hs != 6 || p[2] > J.hea[2])) continue;   // (a bun is combed back from under the rim; in front its hair came through the hat)
       const edge = smooth(-.002, .012, R.f);          // thinner and shorter right at the hairline
       const side = smooth(.02, .07, abs(p[0])), low = smooth(J.hea[1] + .16, J.hea[1] + .07, p[1]);
       let dir, L = S.len * hl * (.8 + .4 * rnd()), lift = S.lift * (under ? .1 : 1), o = {underHat: under, fall: S.fall, ph: rnd() * 6.28, maxOff: S.off};
