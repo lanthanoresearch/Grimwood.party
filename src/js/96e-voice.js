@@ -13,7 +13,8 @@
      alive or dead) is not a voice participant at all (owner msg 94: "they roar and that's it"): its voice is off for
      the night, it does not hear the hunters, and every page hangs up on it until the results (the server also
      refuses voice signalling to and from it); the dead say nothing until the night is over (owner msg 132) and still
-     hear the living from where they watch.
+     hear the living from where they watch. Two living people who both carry a walkie-talkie
+     hear each other much farther, thin and crackling (96d-voice-walkie); close by it is the plain voice as ever.
    - Hold to talk (default; B, or the mic button on a phone), tap to start and tap to stop (owner msg 130), or an open
      mic that sends while you speak. Mute yourself,
      mute anyone, set anyone's volume (96f). Masking (96d) changes your voice before it leaves the device.
@@ -122,7 +123,7 @@ function vLevSet(P) {
   } catch (e) { P.lev = null }
   if (!P.lev) { P.lc = new (vLevelCore())(c.sampleRate, o.to, o.guess, o.known); P.lev = c.createGain(); P.lev.gain.value = P.lc.out }
   P.an.fftSize = P.lc ? 2048 : 512; P.buf = new Float32Array(P.an.fftSize);
-  P.lev.connect(P.lp); P.inn.connect(P.lev); vLevEnd(P, old);
+  P.lev.connect(P.lp); if (P.wn) P.lev.connect(P.wn); P.inn.connect(P.lev); vLevEnd(P, old);
 }
 function vLevEnd(P, n) { if (!n) return; try { P.inn.disconnect(n) } catch (e) {} try { n.disconnect(); n.port && n.port.postMessage({end: 1}) } catch (e) {} }
 function vBus() {
@@ -504,7 +505,7 @@ async function vSignal(m) {
 function vDrop(id, why) {
   const P = VC.peers.get(id); if (!P) return;
   VC.peers.delete(id); vNote(P, why); vUnlink(P); vrGone(P);
-  vLevEnd(P, P.lev);
+  vwOff(P); vLevEnd(P, P.lev);
   for (const n of [P.inn, P.lp, P.vol, P.pan, P.spat, P.flat, P.wet, P.an]) if (n) try { n.disconnect() } catch (e) {}
   vListUI();
 }
@@ -580,7 +581,7 @@ function vSendOne(P) {
   if (P.send && P.trk && P.send.track !== P.trk) P.send.replaceTrack(P.trk).catch(() => {});
   const r = vRule(Net.id, P.id);
   let ok = !!(r && !pplGet(P.id, 'mv'));
-  if (ok && r == 'near') { const a = vEnt(Net.id), b = vEnt(P.id); if (a && b && dist(a.pos, b.pos) > VOICE_R + 15) ok = false }
+  if (ok && r == 'near') { const a = vEnt(Net.id), b = vEnt(P.id); if (a && b && dist(a.pos, b.pos) > VOICE_R + 15 && !vwSends(P)) ok = false }
   const was = P.way; P.sending = ok; P.way = vWay(P); const d = ok && P.way == 'd'; if (!P.sg) return;
   if (d != !!P.sd1) { const t = P.sg.context.currentTime, g = P.sg.gain; P.sd1 = d; g.cancelScheduledValues(t); g.setTargetAtTime(d ? 1 : 0, t + (d && was == 's' && VC.talk ? .06 : 0), .01) }   // (in the middle of a word: what is still on its way through the server is that much later)
 }
@@ -771,8 +772,10 @@ function vTick() {
         sp = 1;
       }
     }
-    P.g = g * vol; P.rule = r;
-    P.vol.gain.setTargetAtTime(P.g, now, .05);
+    /* over the walkie-talkie (96d-voice-walkie): then not the plain one, and the change from one to the other is soft */
+    const wk = vwStep(P, r, g), ow = 1 - wk * wk; if (P.wn) P.wv.gain.setTargetAtTime(VW.vol * vol * wk, now, .04);
+    P.g = Math.max(g * ow, wk * Math.min(.6, (P.wqs || 0) * 2)) * vol; P.rule = r;
+    P.vol.gain.setTargetAtTime(g * ow * vol, now, .05);
     P.lp.frequency.setTargetAtTime(fc, now, .08);
     P.spat.gain.setTargetAtTime(sp, now, .05); P.flat.gain.setTargetAtTime(sp ? 0 : 1, now, .05);
     P.wet.gain.setTargetAtTime(sp ? wet : 0, now, .1);

@@ -122,6 +122,7 @@ const ITEM_ART = {
   tq: '<path d="M7.500 2v19h13c0-2.900-2-4.200-6-4.800V2"/><path class="f" stroke-width="0" d="M5.300 5.800h11.400v6.400H5.300z"/><path class="e" stroke-width="2.600" d="M2.500 9h17"/>',
   /* a small fire on two logs */
   fkit: '<path d="M4 21 20 17.500M4 17.500 20 21"/><path class="f" d="M12 3c.6 3 4.500 4.800 4.500 8.700a4.500 4.500 0 0 1-9 0c0-1.700.9-2.700 1.700-3.700.3 1.200.8 1.800 1.500 2C10.300 7.500 10.500 5 12 3z"/>',
+  walkie: '<path d="M7 8.500h10v12.500H7zM9.500 8.500V2.500M14 8.500V6.500h1.500v2"/><path class="e" d="M9.500 15h5M9.500 17.500h5"/><path class="f" d="M9.500 10.500h5v2.300h-5z"/>',
   nvg: artTubes('#9fd873'), thg: artTubes('var(--em)'),
 };
 for (const k of ['knife', 'machete', 'spear', 'bat', 'bar', 'fork']) KIT_IC[k] = ITEM_ART[k];/* (the start list, 93-customize) */ KIT_IC.axe = '<path d="M6 21 15 6M12.500 4.500c2.500-1.500 5.500-.5 7.500 2-1.500.3-3.500 1.500-4.500 3.500l-4.500-2.700z"/>';

@@ -313,4 +313,4 @@ function voiceGateWorklet() {
   return GWGate;
 }
 /* one module for these, the leveller (96d-voice-level) and the tap for voices through the server (96d-voice-relay); scripts/test-voice-mask.mjs runs the same code in Node */
-const voiceMaskSrc = () => '(' + voiceMaskWorklet + ')();(' + voiceGateWorklet + ')();' + voiceLevelSrc() + voiceTapSrc();
+const voiceMaskSrc = () => '(' + voiceMaskWorklet + ')();(' + voiceGateWorklet + ')();' + voiceLevelSrc() + voiceTapSrc() + voiceWalkieSrc();

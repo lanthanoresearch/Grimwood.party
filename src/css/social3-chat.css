@@ -122,7 +122,7 @@ html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 .chnote .sm{flex:none;display:inline-flex;align-items:center;gap:7px;padding:0 14px}
 .chpr{display:grid;grid-template-columns:minmax(0,1fr) 96px repeat(3,auto);align-items:center;gap:4px;min-height:52px;padding:4px 6px;border-radius:var(--r);border:1px solid transparent}
 .chpr.talk{border-color:rgba(232,105,43,.45);background:rgba(232,105,43,.07)}
-.chprn{display:grid}.chprn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chprn span{font-size:var(--fs-xs);color:var(--dim)}
+.chprn{display:grid}.chprn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chprn span{font-size:var(--fs-xs);color:var(--dim)}.chwk svg{width:15px;height:15px;margin-right:4px;vertical-align:-3px;color:var(--em2)}
 .chpr .ic1.on{color:var(--em2)}
 .ic1.unread{position:relative;color:var(--em2)}.ic1 .badge{top:-6px;right:-6px;min-width:17px;height:17px;font-size:10px;line-height:17px;padding:0 4px}
 /* the age question and reports */

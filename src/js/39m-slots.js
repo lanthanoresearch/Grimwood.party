@@ -6,6 +6,7 @@
        to pull out      e.hip [{k, ...}] revolver, knife, flashlight, heat decoy; e.pk.fg the flare gun (its shells); e.pk.hf flares;
                         e.pk.fkit the fire kit (its fires): out in the hand only while it is used (54d), and its loop stays kept for it
        for when hurt    e.pk.med, e.pk.tq: they wait there until somebody bleeds, and are never among the things to pull out
+   - e.pk.walkie  a walkie-talkie, clipped to the chest: no loop, never in the hands (39o)
    - e.wt     the main weapon while something else has the hands: it hangs on the body and comes back by itself (settle)
    - .o on a thing in the hand: it came off the belt, and its loop is kept for it
    - e.fh     the flare gun or a burning flare in the hand (54c), in front of e.tool
@@ -231,6 +232,7 @@ function takePlan(e, it) {
   if (k == 'med') return p.med >= PK_MAX.med ? null : belt(p.med > 0);
   if (k == 'tq') return pkTq(e) >= PK_MAX.tq ? null : belt(pkTq(e) > 0);
   if (k == 'fkit') return kitFull(e) ? null : belt(kitN(e) > 0);
+  if (k == 'walkie') return p.walkie ? null : belt(1);
   if (k == 'flare') return !(it.fuel > 0) || hfN(e) >= HFL.max ? null : belt(hfN(e) > 0);
   if (k == 'flaregun') return fgHas(e) ? it.ammo > 0 && fgN(e) < FLG.max ? {to: 'load', out: []} : null : belt(0);
   const w = whereIs(e, GUN1[k] ? GUN1 : k), mine = w == null ? null : atPlace(e, w);
@@ -277,7 +279,7 @@ function takeItem(e, it) {
   else if (P.same) { const m = atPlace(e, P.to), o = m.o, l = m.lit; layAt(e, P.to, at); if (o) it.o = o; if (k == 'flash') it.lit = l; if (typeof P.to == 'number') hipOf(e).splice(P.to, 0, it); else e[P.to] = it }
   else {
     for (const s of P.out) layAt(e, s, at);
-    if (P.to == 'belt') { if (k == 'med') p.med = (p.med | 0) + 1; else if (k == 'tq') p.tq = pkTq(e) + 1; else if (k == 'fkit') kitTakes(e, it); else { if (k == 'flare') p.hf = hfN(e) + 1; else if (k == 'flaregun') p.fg = it.ammo ?? 0; else toHip(e, it); p.l = k } }
+    if (P.to == 'belt') { if (k == 'med') p.med = (p.med | 0) + 1; else if (k == 'tq') p.tq = pkTq(e) + 1; else if (k == 'fkit') kitTakes(e, it); else if (k == 'walkie') p.walkie = 1; else { if (k == 'flare') p.hf = hfN(e) + 1; else if (k == 'flaregun') p.fg = it.ammo ?? 0; else toHip(e, it); p.l = k } }
     else if (P.to == 'back') e.back = it;
     else {
       if (P.to == 'tool') { if (P.junk) { fhOff(e); if (e.tool && (e.tool.o || JUNKT[e.tool.k])) toolAway(e); if (e.tool) { e.wt = e.tool; e.tool = null } } else handsBack(e) }
@@ -335,6 +337,7 @@ function slotsLeave(e) {
   for (; p.hf > 0; p.hf--) slotDrop(e, {id: G.nid++, k: 'flare', fuel: HFL.T, lit: 0}, out());
   for (; p.med > 0; p.med--) slotDrop(e, {id: G.nid++, k: 'med'}, out());
   for (; p.tq > 0; p.tq--) slotDrop(e, {id: G.nid++, k: 'tq'}, out());
+  if (p.walkie) wkDrop(e, out());
   /* the tin with the fires left in it, loose rounds and shells (an older night's), and what was on the head */
   for (const [c, k] of [['fkit', 'fkit'], ['rv', 'rounds'], ['sg', 'shells']]) if (p[c] > 0) { slotDrop(e, {id: G.nid++, k, n: p[c]}, out()); p[c] = 0 }
   for (const s of ['nvg', 'helm']) if (e[s]) { delete e[s].up; dropItem(e, s) }
@@ -344,6 +347,7 @@ function slotsLeave(e) {
 function slotTorn(e, dir) {
   const v = [dir[0] * 3.5, 2.6, dir[2] * 3.5], H = hipOf(e);
   if (e.back && random() < .22) return slotDrop(e, 'back', v);
+  if (e.pk && e.pk.walkie && random() < .1) return wkDrop(e, v);
   if (H.length && random() < .15) return slotDrop(e, floor(random() * H.length), v);
 }
 

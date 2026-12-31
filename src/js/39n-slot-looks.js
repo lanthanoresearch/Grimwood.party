@@ -62,5 +62,5 @@ function backProps(e, props) {
 }
 function carriedProps(e, P, props) {
   if (e.mon || !e.pk || !P.pel || !e.rig.B || e === CAMV.hide) return;
-  beltProps(e, P, props); backProps(e, props);
+  beltProps(e, P, props); backProps(e, props); walkieProps(e, props);
 }
