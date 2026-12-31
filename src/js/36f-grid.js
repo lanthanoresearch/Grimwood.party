@@ -20,7 +20,7 @@ function gridKeep(was, x, z) { const b = gridBox(was); return b && x > b[0] - GR
 /* ---------- on the sheet ----------
    Ruled by hand in the same ink, thin and light, so that the drawing stays in front; the letters along the top and the bottom, the
    numbers down both sides, just inside the border, on clean paper. (X, Y): the sheet's corner on the canvas, W: how wide it is there */
-const gridIn = u => 13.4 * u, gridH = (W, u) => clamp(W * .0235, 7.5 * u, 11 * u);   // the border's inner line; how high the letters are
+const gridIn = u => 13.4 * u, gridH = (W, u) => clamp(W * .029, 7.5 * u, 12.5 * u);   // the border's inner line; how high the letters are
 function gridRule(c, X, Y, W, u) {
   const cw = c.canvas.width, ch = c.canvas.height, e = gridIn(u), h = gridH(W, u), s = W / GRID_N, wob = (i, t, d) => (sin(t * .013 + i * 2.7 + d) * .5 + sin(t * .041 + i * 5.1) * .22) * u;
   c.save(); c.fillStyle = INK; c.globalAlpha = .40; c.beginPath();
@@ -37,8 +37,8 @@ function gridRule(c, X, Y, W, u) {
      two of them share each corner) */
   const L = []; for (let i = 0; i < GRID_N; i++) { const m = (max(i * s, e) + min((i + 1) * s, W - e)) / 2 + (i ? i == GRID_N - 1 ? -.62 * h : 0 : .62 * h); for (const t of [GRID_A[i], '' + (i + 1)]) { const w = inkWide(t, h), nu = t != GRID_A[i]; for (const far of [0, 1]) { const o = far ? W - e - 3.2 * u - (nu ? w : h) : e + 3.2 * u; L.push(nu ? [t, X + o, Y + m - h / 2, w, i, far] : [t, X + m - w / 2, Y + o, w, i, far]) } } }
   const V = L.filter(q => q[1] > -4 * h && q[2] > -4 * h && q[1] < cw + 4 * h && q[2] < ch + 4 * h);
-  c.lineJoin = c.lineCap = 'round'; c.strokeStyle = '#000'; c.lineWidth = 7 * u; inkCut(c, () => { for (const q of V) { c.beginPath(); inkWrite(c, q[0], q[1], q[2], h, .13 * h, q[4] * 3 + q[5]); c.stroke() } });
-  inkFill(c, () => { for (const q of V) inkWrite(c, q[0], q[1], q[2], h, .13 * h, q[4] * 3 + q[5]) }); c.restore(); return L;
+  c.lineJoin = c.lineCap = 'round'; c.strokeStyle = '#000'; c.lineWidth = 7 * u; inkCut(c, () => { for (const q of V) { c.beginPath(); inkWrite(c, q[0], q[1], q[2], h, .15 * h, q[4] * 3 + q[5]); c.stroke() } });
+  inkFill(c, () => { for (const q of V) inkWrite(c, q[0], q[1], q[2], h, .15 * h, q[4] * 3 + q[5]) }); c.restore(); return L;
 }
 /* where the letters stand, for whatever is written on the sheet after them: boxes round its four edges, in px of the canvas */
 const gridRim = (W, u) => { const d = gridIn(u) + gridH(W, u) + 6 * u; return [[0, 0, W, d], [0, W - d, W, d], [0, 0, d, W], [W - d, 0, d, W]] };

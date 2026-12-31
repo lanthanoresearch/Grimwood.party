@@ -599,7 +599,7 @@ function lobPop(id) {
   for (const i of ['bLobbySet', 'bLobLoad']) { const b = $(i); if (b) b.setAttribute('aria-expanded', !!id && LPOP[id][0] == i) }
   if (id) { for (const e of $(id).querySelectorAll('.sumlist,.loblist,.lobdb')) e.scrollTop = 0 }
   if (DEV == 'touch' || L.hidden) return;
-  const b = $(id ? LPOP[id][1] : LPOP[was][0]); if (b && !b.hidden) setTimeout(() => { if (lobPopOn() == id) b.focus({preventScroll: true}) }, id ? 30 : 0);
+  const b = id == 'lobLo' && $(id).querySelector('.lobpick[aria-pressed=true]') || $(id ? LPOP[id][1] : LPOP[was][0]); if (b && !b.hidden) setTimeout(() => { if (lobPopOn() == id) b.focus({preventScroll: true}) }, id ? 30 : 0);
 }
 const lobPopBack = () => lobPop({lobAdvSum: 'lobbySum', lobLoD: 'lobLo'}[lobPopOn()] || '');
 $('lobby').addEventListener('click', e => { if (e.target == $('lobby') && lobPopOn()) lobPop('') });

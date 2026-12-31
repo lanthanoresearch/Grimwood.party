@@ -11,6 +11,8 @@ export const PAD = {A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, View: 8,
 /* what runs in the page before the game: its store, and a WebGL that says yes to everything and draws nothing */
 export const navInit = ({store, warned, ps}) => {
     window.__T = 1; window.__NOAUDIO = 1;
+    /* with __held.on a press is seen and goes no further (test-walk-use) */
+    window.__held = {on: false, at: null}; addEventListener('click', e => { if (window.__held.on) { window.__held.at = e.target; e.preventDefault(); e.stopImmediatePropagation() } }, true);
     try { if (!localStorage.getItem('gw_q')) { localStorage.setItem('gw_q', '"low"'); if (warned) localStorage.setItem('gw_set', JSON.stringify({warn: 1, tut: 1})); if (warned) localStorage.setItem('gw_age', '{"v":"a"}'); for (const k in store) localStorage.setItem('gw_' + k, JSON.stringify(store[k])) } } catch (e) {}
     /* WebGL that says yes to everything and draws nothing */
     const num = {MAX_TEXTURE_SIZE: 4096, MAX_SAMPLES: 4, MAX_TEXTURE_MAX_ANISOTROPY_EXT: 4, MAX_VERTEX_UNIFORM_VECTORS: 1024, MAX_FRAGMENT_UNIFORM_VECTORS: 1024};

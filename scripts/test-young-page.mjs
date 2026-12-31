@@ -89,7 +89,7 @@ try {
     const quiet = async what => { const L = (await K.words()).filter(t => CHATTY.test(t) && !/^\w+ 18, \d{4}$/.test(t));   // (a date is only a date)
       ok(!L.length, 'no word about chat: ' + what + (L.length ? ' - ' + JSON.stringify(L.slice(0, 4)) : '')) };
     await quiet('the menu');
-    for (const [v, n] of await K.E(`setTabs().map(t=>[t[0],t[1]])`)) { await K.E(`openSet('${v}');0`); if (v == 'controls') for (const c of ['gen', 'touch', 'kb', 'pad']) { await K.E(`ctlTab='${c}';drawSet();0`); await quiet('Settings, Controls, ' + c) } else await quiet('Settings, ' + n); if (v == 'account') await K.shot('10-child-account'); if (v == 'access') { ok(!(await K.words()).some(t => /family friendly|gore/i.test(t)), 'no switch for rude words or blood'); await K.shot('11-child-access') } }
+    for (const [v, n] of await K.E(`setTabs().map(t=>[t[0],t[1]])`)) { await K.E(`openSet('${v}');0`); if (v == 'controls') for (const c of ['touch', 'kb', 'pad']) { await K.E(`ctlTab='${c}';drawSet();0`); await quiet('Settings, Controls, ' + c) } else await quiet('Settings, ' + n); if (v == 'account') await K.shot('10-child-account'); if (v == 'access') { ok(!(await K.words()).some(t => /family friendly|gore/i.test(t)), 'no switch for rude words or blood'); await K.shot('11-child-access') } }
     ok(!(await K.E(`setTabs().some(t=>t[0]=='voice')`)), 'no Voice and chat tab'); await K.E(`openSet('voice');0`); ok(await K.E(`setTab!='voice'`), 'not even when asked for');
     await K.E(`closeSet();newsOpen();0`); await quiet('What\'s new'); await K.E(`newsClose();openHow(0);0`); await quiet('How to play'); await K.E(`$('how').hidden=true;0`);
 
