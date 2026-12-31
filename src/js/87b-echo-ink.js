@@ -23,13 +23,13 @@ function inkMove(x, z) {
   }
   EINK.ix = i; EINK.iz = j;
 }
-/* every cell within R of (x, z) that is on the map: f(cell, distance). How high the ground lies there is asked once a cell, the first time */
-function inkDisc(x, z, R, f) {
-  const {N, C, g, h} = EINK, H = N / 2, R2 = R * R;
+/* every cell within R of (x, z), and no nearer than lo, that is on the map: f(cell, distance). How high the ground lies there is asked once a cell, the first time */
+function inkDisc(x, z, R, f, lo = 0) {
+  const {N, C, g, h} = EINK, H = N / 2, R2 = R * R, L2 = lo > 0 ? lo * lo : -1;
   const i0 = max(EINK.ix - H, floor((x - R) / C)), i1 = min(EINK.ix + H - 1, floor((x + R) / C)), j0 = max(EINK.iz - H, floor((z - R) / C)), j1 = min(EINK.iz + H - 1, floor((z + R) / C));
   for (let j = j0; j <= j1; j++) {
     const dz = (j + .5) * C - z, w = R2 - dz * dz; if (w <= 0) continue; const row = ((j % N + N) % N) * N, q = sqrt(w), a = max(i0, floor((x - q) / C)), b = min(i1, floor((x + q) / C));
-    for (let i = a; i <= b; i++) { const dx = (i + .5) * C - x, d2 = dx * dx + dz * dz; if (!(d2 < R2)) continue; const q = row + (i % N + N) % N; if (g[q] !== g[q]) h[q] = g[q] = terrainH((i + .5) * C, (j + .5) * C); f(q, sqrt(d2)) }
+    for (let i = a; i <= b; i++) { const dx = (i + .5) * C - x, d2 = dx * dx + dz * dz; if (!(d2 < R2 && d2 > L2)) continue; const q = row + (i % N + N) % N; if (g[q] !== g[q]) h[q] = g[q] = terrainH((i + .5) * C, (j + .5) * C); f(q, sqrt(d2)) }
   }
 }
 /* how much of what reaches up to top over cell q gets to the ground there: nothing from the foot of a cliff to the woods on it */
@@ -38,10 +38,10 @@ const inkUp = (q, top) => { const u = clamp((top - EINK.g[q] + 2.5) / 4.5); retu
 function inkLay(p, r0, r1, R, I, s) {
   const {a, max: M} = EINK, w = 1.6 + R * .02, F = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
   inkDisc(p[0], p[2], min(R, r1), (q, d) => {
-    if (d < r0 - w) return; const far = 1 - d / R, top = p[1] + sqrt(max(0, R * R - d * d)), g = I * .8 * far * sqrt(far) * (F((r1 - d) / w) - F((r0 - d) / w)) * inkUp(q, top); if (!(g > 0)) return;
+    const far = 1 - d / R, top = p[1] + sqrt(max(0, R * R - d * d)), g = I * .8 * far * sqrt(far) * (F((r1 - d) / w) - F((r0 - d) / w)) * inkUp(q, top); if (!(g > 0)) return;
     inkMix(q, g, s, top);
     if (a[q] > M) a[q] = M;
-  });
+  }, r0 - w);
 }
 /* (as high up as the ink reaches it stays until it has dried: a small noise under a tree must not wipe out its crown) */
 function inkMix(q, g, s, top) { const {a, s: S_, h} = EINK, k = g / (a[q] + g); S_[q] += (s - S_[q]) * k; if (top > h[q] || a[q] < .04) h[q] += (top - h[q]) * k; a[q] += g }

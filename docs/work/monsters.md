@@ -62,7 +62,7 @@ storm 9 to 4.5. On a bare slope, where nobody stands out against anything: fog 8
 **All noise shows its place** (message 378). The ink lies in a map of the ground, 160 by 160 cells of 1.25 m round it (`EINK`, 87b), which the shader reads
 once a dot; so any number of noises costs the same, and nothing goes out when a wave ends or is dropped. `inkLay`: what a wave's front passes. `inkHold`: the ground round
 whoever moves (`echoAuras`: itself 6 m creeping to 14 m running, people and animals 3 to 11 m, by `stirOf`; no pulse foot by foot). `inkBase`: what stands
-still and goes on sounding (`echoStill`: fires, water, lit flares, rain). It adds up and dries evenly in seconds, the louder the later. Sounds come in by the fx hook (`echoEv`)
+still and goes on sounding (`echoStill`: fires, water, lit flares, rain). It adds up and dries evenly in seconds, the louder the later. Each cell also knows how high its ink reaches and where the ground lies: a noise at the foot of a cliff inks nothing on top of it. Sounds come in by the fx hook (`echoEv`)
 and, for what each page plays by itself (animals, branches, thunder, gusts, belt gun), by a hook on `sfx` (`echoEar`). Voices of people talking: `rig.vo`.
 A figure fades over two or three seconds once it rests (`echoFig`); the lock-on and the AI go by `stirOf` as before. A held torch is too quiet to count.
 Pictures over time: `node scripts/shots-echoes.mjs`. Its cost with a crowd: `node scripts/qa-echo-frames.mjs`.
