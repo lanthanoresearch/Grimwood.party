@@ -254,3 +254,8 @@ draws (50d mullGrips). Let go by Drop, a leap, or a hard hit. Who dies in its ha
 
 Tests: `test-kill-ways`, `test-handle-bodies`. How an AI kills: `node scripts/measure-ways.mjs kinds=b,p,s`. Pictures: `shots-fights.mjs
 only=pull,crush,knee,rend,choke,swipe,snap,press,nape,dash,body,bslam`.
+- Somebody lying right beside the monster's feet, or behind them, is stomped (stompTarget); before, the Beast clawed the air as soon
+  as a stomp had shoved the body round it, which hid how weak the Pale One's maul was. Over somebody lying: the Beast 53 life a second,
+  the Pale One 43 (82 %; its maul went from .18/.20/.41 to .30/.33/.68). Somebody who lay still is woken when hands take hold (41).
+- Shares of the ways after it (AI, hard 2, 4 nights of 200 s each): the Beast 18 deaths, 11 ways, most 17 %; the Skinwalker 23, 13 ways,
+  most 22 %; the Pale One 19, 8 ways, neck 32 % (measured with the maul at .27/.30/.62).

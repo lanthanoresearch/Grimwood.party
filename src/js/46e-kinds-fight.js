@@ -20,7 +20,7 @@ const MFIGHT = {
   /* attack at a run. hop: how it goes for them; ride: the share that is the bite once they are under it */
   barge: [{len: .8}, {mv: 'spring', len: 1.3, miss: .86, wide: 1.05, bite: .4, biteAt: .80}],
   /* somebody on the ground. off: how far behind them it stands; hits: [when, share of the blow, a bite] */
-  stomp: [{len: 1, off: .95, side: .34, by: .36}, {mv: 'maul', len: 1.36, off: 1.05, side: 0, by: .24, hits: [[.25, .18, 0], [.42, .20, 0], [.72, .41, 1]]}],
+  stomp: [{len: 1, off: .95, side: .34, by: .36}, {mv: 'maul', len: 1.36, off: 1.05, side: 0, by: .24, hits: [[.25, .30, 0], [.42, .33, 0], [.72, .68, 1]]}],
   /* held: dust and shake of it against the Beast's; at: how far in front it comes down; under: they go down where they stand */
   smash: [{fx: 1, at: 2.05}, {mv: 'fold', fx: .4, at: 1.6, under: 1}],
   /* stop: how near it goes to take hold of them */
