@@ -23,7 +23,7 @@
 /* a list to pick from, as buttons */
 .navpick .nplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;overflow:auto;max-height:min(380px,60vh);padding:6px}.navpick .nplist button{padding-inline:4px;justify-content:center;text-align:center}.navpick .nplist [aria-checked=true]{background:var(--ink);color:#0b0d0b}
 /* another way of playing than the chosen one is in use: the way back to Automatic, in one line over the night (80d-control-type) */
-#ctOffer{position:fixed;z-index:23;left:50%;bottom:calc(70px + var(--sb));transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;max-width:calc(100vw - 28px);padding:6px 20px;border-radius:12px;border:1px solid var(--pg-selb);background:linear-gradient(180deg,rgba(26,26,21,.985),rgba(14,15,12,.985));box-shadow:0 10px 34px rgba(0,0,0,.6);color:var(--ink);font-size:var(--fs-m);line-height:1.25;text-align:center;cursor:pointer}#ctOffer[hidden]{display:none}
+#ctOffer{position:fixed;z-index:23;left:50%;bottom:calc(70px + var(--sb));transform:translateX(-50%);width:max-content;min-height:46px;max-width:calc(100vw - 28px);padding:8px 18px;border-radius:12px;border:1px solid var(--pg-selb);background:linear-gradient(180deg,rgba(26,26,21,.985),rgba(14,15,12,.985));box-shadow:0 10px 34px rgba(0,0,0,.6);color:var(--ink);font-size:var(--fs-m);line-height:1.25;text-align:center;cursor:pointer}#ctOffer[hidden]{display:none}#ctOffer .pg{vertical-align:middle;margin:0 3px}
 #ctOffer:hover{border-color:var(--em2)}
 /* Controller chosen: no arrow of the mouse over the woods, unless the mouse moves */
 body.pd:not(.cms) #c{cursor:none}

@@ -223,12 +223,12 @@ function navGo(x, y, n = 0) {
 }
 /* a page that puts the focus on something of its own when its tab is opened, or a moment after (the box to search in, to write in),
    does not get it while you are walking along the tabs */
-function navHold(t) { const g = t.closest('[role=tablist]'); NV.stay = {t, gid: g.id, to: performance.now() + 150} }
+function navHold(t) { const g = t.closest('[role=tablist]'); NV.stay = {t, gid: g.id, to: performance.now() + 250} }
 const navHeld = k => k.t.isConnected && navShown(k.t) ? k.t : k.gid && $(k.gid)?.querySelector('[aria-selected=true]');
 /* a tab or a category opens as you come onto it; held down, only the one you stop on */
 function navOpens(t, n) {
   clearTimeout(NV.tabT); if (t.getAttribute('role') != 'tab' || t.getAttribute('aria-selected') == 'true' || !t.closest('[role=tablist]')) return;
-  const go = () => { if (document.activeElement !== t || !t.isConnected) return; navHold(t); const k = NV.stay; t.click(); navKeep(); const h = navHeld(k); if (h && document.activeElement !== h && navTop()?.list.includes(h)) { NV.stay = null; navFocus(h, true); navHold(h) } };
+  const go = () => { if (document.activeElement !== t || !t.isConnected) return; navHold(t); const k = NV.stay; t.click(); navKeep(); const h = navHeld(k); if (!h || !navTop()?.list.includes(h)) return; if (document.activeElement !== h) navFocus(h, true); navHold(h) };   // (again: drawing the page took its time)
   if (n) NV.tabT = setTimeout(go, 170); else go();
 }
 /* pressed on the tab that is open: into its page */
