@@ -35,7 +35,13 @@ console.log(`  steady hands at 12 m: ${av(good, 'n').toFixed(0)} rounds, ${(100 
 check(J('MG.hit>=MON_GUN.revolver&&MG.man>=78'), 'every round does at least what a revolver bullet does');
 check(good.every(x => x.dead) && av(good, 'n') < 25, 'a short burst brings down one of the normal kind');
 check(tough.every(x => x.dead) && av(tough, 'n') < 40, 'and a tough one a moment later');
-check(av(poor, 'n') > av(good, 'n') * 1.12 && av(prone, 'n') > av(good, 'n') * 1.12, 'poor hands waste more of the belt');
+/* (thirty in each of eight runs of chance: one run of thirty for poor hands comes out anywhere from 8 to 15 rounds) */
+const r0 = S.randAt();
+const many = (...a) => [11, 12, 13, 14, 15, 16, 17, 18].flatMap(n => (S.rand(n), kill(...a)));
+const g8 = many({}, .35), p8 = many({d: 18}, .06), l8 = many({d: 18}, .1, {stance: 2});
+S.randAt(r0);
+console.log(`  240 of each: steady ${av(g8, 'n').toFixed(1)} rounds, poor ${av(p8, 'n').toFixed(1)}, poor lying down ${av(l8, 'n').toFixed(1)}`);
+check(av(p8, 'n') > av(g8, 'n') * 1.12 && av(l8, 'n') > av(g8, 'n') * 1.12, 'poor hands waste more of the belt');
 const dread = J(`(()=>{const out=[];for(let q=0;q<6;q++){__set({d:q%2?45:22,life:2500});const m=monsters()[0],h=G.me;m.ai=mkMonAI(0);const d0=dist(m.pos,h.pos);let min_=1e9,max_=0;const fire=q<3;let burst=0;
  for(let k=0;k<30*25;k++){const a=Math.atan2(m.pos[0]-h.pos[0],m.pos[2]-h.pos[2]);h.look=a;if(h.tool)h.tool.ammo=Math.max(60,h.tool.ammo);simStep(1/30,{[h.id]:{...IDLE,yaw:h.look+(fire?.9:0),pitch:.3,hf:fire&&k>30&&k<60?1:0}});const d=dist(m.pos,h.pos);min_=Math.min(min_,d);if(k>30*12)max_=Math.max(max_,d)}
  out.push({d0,min_,max_,m:m.ai.mode,life:h.life})}return out})()`);

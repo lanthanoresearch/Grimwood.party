@@ -24,7 +24,7 @@ export function nodeSim({seed = 'TEST', land = 1, ai = 0, monsters = 1, hunters 
     grips();for(const e of G.ents){if(e.state=='dead'&&e.frozen)continue;if(e.ap)e.fat=e.ap.b;e.rig.update(e,dt,surf);
      if(e.state=='dead'){const W=e.rig&&e.rig.w,hi=W&&W.hea&&W.che&&W.pel?Math.max(W.hea[1],W.che[1],W.pel[1])-surf(e.pos[0],e.pos[2],e.pos[1]+.35):9;if(e.frozen&&hi>.45)e.frozen=0;else if((e.rig.rag&&e.rig.rag.still>.8&&(e.deadT||0)>2.5||(e.deadT||0)>14&&!(e.stir>G.t))&&hi<.45&&!wDrift(e))e.frozen=1}}};0`);
   return {
-    ev, W, rand: W.rand,
+    ev, W, rand: W.rand, randAt: W.randAt,
     /* n frames of 1/30 s with my input I (world-axis move mx/mz, run, jump, stance...) */
     step: (n = 1, I = {}) => ev(`for(let i=0;i<${n};i++)__frame(1/30,${JSON.stringify(I)});0`),
     json: s => JSON.parse(ev(`JSON.stringify(${s})`)),
