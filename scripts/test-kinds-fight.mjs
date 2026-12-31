@@ -38,6 +38,7 @@ for (const kind of KIND ? [KIND] : ['b', 'p']) {
     (R[kind] = R[kind] || {})[k] = o; if (V) console.log(kind, k.padEnd(7), JSON.stringify(o, (a, b) => typeof b == 'number' ? +b.toFixed(3) : b));
   }
   if (ONLY) continue;
+  if (kind == 'p') { const w = E(`['smash','ram','slam'].map(h=>[0,1,2].map(k=>mfHow({mon:1,mtype:k},h)).join()).join(' ')`); ok(w == 'smash,pounce,smash ram,pounce,ram slam,neck,slam', 'how they died is told as it was: ' + w + ' (the Beast, the Pale One, the Skinwalker, which fights as the Beast does)') }
   /* what it takes in ten seconds of nothing but the attack button, from somebody who is stood up again each time (and never dies) */
   for (const [k, js] of [['standing', `if(h.state!='ok'&&h.state!='held'&&h.st>.7){h.state='ok';h.rig.rag=null;h.pos=add(m.pos,mul(dirOf(m.yaw),2.2));h.pos[1]=terrainH(h.pos[0],h.pos[2])}`], ['lying', `if(h.state=='ok'||h.state=='crawl')setState(h,'down');h.stun=9;h.downT=30;`]])
     R[kind][k] = +E(`(()=>{let D=0;for(let s=0;s<4;s++){const h=__reset(2.2),m=G.me;${k == 'lying' ? `setState(h,'down');h.stun=9;__run(70);` : ''}__hits=[];__run(600,i=>{${js}h.life=100;h.limb=[1,1,1,1];h.wound=[0,0,0,0];h.brk=[0,0,0,0];if(i%5==0)IN.e.atk=1});D+=__hits.reduce((a,x)=>a+x.d,0)}return D/40})()`);

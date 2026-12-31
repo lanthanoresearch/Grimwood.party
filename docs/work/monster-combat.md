@@ -220,7 +220,7 @@ On the wire an attack keeps its old name (claw, barge, stomp, smash, grab ..): a
 | a thing in its fist | a club, over the shoulder | stabs down; flings from the side |
 
 Times: its first blow falls when the Beast's does (.36 s after the press, later from further off), so the dodge is the same; its
-second and third come .12 s sooner, and after the third it is still for .4 s. A maul lasts 1.36 s, a stomp 1.2. Life taken a second (test-kinds-fight): standing 88 % of the Beast, lying 95 %.
+second and third come .12 s sooner, and after the third it is still for .4 s. A maul lasts 1.36 s, a stomp 1.2. Life taken a second (test-kinds-fight): standing 94 % of the Beast, lying 96 %.
 An AI Pale One (fightAI, the row `ai`): comes in round to a side, two or three slashes, off a few steps for half a second or so, still
 and listening (1.5 s on Easy, hardly on Brutal), and in again from the other side. Whoever is down it stays with.
 In its own eyes (first person) the hands are held where they are looking (VA, VB, VH) and the eyes follow the head a little

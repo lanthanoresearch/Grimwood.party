@@ -37,7 +37,7 @@ const MFIGHT = {
 const mfOf = (m, k) => { const r = MFIGHT[k]; return r[mtypeOf(m)] || r[0] };
 /* what killed them, where the Beast's own words would be wrong (46c MON_DIE) */
 const MF_DIE = {backhand: 'claw', smash: 'pounce', ram: 'pounce', crush: 'claw', slam: 'neck'};
-const mfHow = (m, how) => mtypeOf(m) && MF_DIE[how] || how;
+const mfHow = (m, how) => mfOf(m, 'claw') !== MFIGHT.claw[0] && MF_DIE[how] || how;   // (a kind that fights as the Beast does kills as it does)
 
 /* ---------- the movements ----------
    A movement is moments [t, what, how it gets there]; between two of them everything glides, before the first and where nothing
@@ -461,7 +461,7 @@ const fightSide = (m, A, d, w) => { const s = mfOf(m, 'ai').side; return s && d 
 
 /* its own eyes go where its head goes, a part of the way and never at once: [forward, up], m; over somebody on the ground they are
    above them, not past them. With Less motion they hardly move */
-const FEYE = {maul: [-.2, .4], spring: [-.2, .35], fold: [-.2, .1], rear: [-.1, .3], rise: [-.1, -.3], pounce: [0, -.45], skit: [0, -.3], cling: [-.15, 0], snatch: [-.1, -.25]};
+const FEYE = {maul: [-.2, .4], spring: [-.2, .35], fold: [.3, .3], rear: [-.1, .3], rise: [-.1, -.3], pounce: [0, -.45], skit: [0, -.3], cling: [-.15, 0], snatch: [-.1, -.25]};
 function fightEye(e, dt) {
   const R = e.rig, F = R.F, q = F && !F.end && (F.k != 'spring' || F.t > .34) && FEYE[F.k] || [0, 0], k = .35 + .65 * clamp(S.shake ?? 1), o = R.eyF || (R.eyF = [0, 0]);
   for (let i = 0; i < 2; i++) o[i] = damp(o[i], q[i] * k, 7, dt); return o;
