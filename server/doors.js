@@ -56,6 +56,8 @@ export function makeDoors({rooms, send, log, txt, idOfFc, leave, migrate, relay,
     if (r.ban) for (const k of keysOf(m.un)) if (mayKey(r, k)) r.ban = r.ban.filter(b => b.boot || (k[0] === 'a' ? b.a !== k.slice(1) : b.p !== k));
     changed(r);
   }
+  /* the lists that came with a game brought back after a restart, before anybody asks to come in */
+  const first = (r, ws, m) => { if (isSemi(r) && !r.semi.got && m && typeof m === 'object') lists(r, ws, m); };
   /* the host asked this account in: on the list of those who may, off the list of those who may not */
   function asked(code, by, acc) {
     const r = rooms.get(code); if (!r || !isSemi(r) || !r.host || r.host.acc !== by) return;
@@ -117,5 +119,5 @@ export function makeDoors({rooms, send, log, txt, idOfFc, leave, migrate, relay,
   }
   const night = r => { r.slain = []; };   // the next one has begun: what was not answered is let go
   const madeBy = r => !isPub(r) && r.maker && isPid(r.maker.key) ? r.maker.key : undefined;   // for the next host's page
-  return {level, madeBy, may, mayAcc, lists, asked, slew, answer, again, booted, night, isSemi};
+  return {level, first, madeBy, may, mayAcc, lists, asked, slew, answer, again, booted, night, isSemi};
 }

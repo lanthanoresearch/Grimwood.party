@@ -439,7 +439,7 @@ wss.on('connection', (ws, req) => {
       if (!r.key && k) r.key = k;
       r.host = ws; r.closed = 0; clearTimeout(r.graceT); r.graceT = null;
       if (!m.cfg || typeof m.cfg !== 'object') m.cfg = {};
-      DOORS.level(r, ws, '', m.cfg.vis, m.cfg.open, m.mk); delete m.mk;
+      DOORS.level(r, ws, '', m.cfg.vis, m.cfg.open, m.mk); if (m.semi) DOORS.first(r, ws, m.semi); delete m.mk; delete m.semi;
       const c = m.cfg, P = Array.isArray(m.P) ? m.P.slice(0, 32) : [];
       m.P = P;
       for (const p of P) if (p && typeof p === 'object') { p.name = txt(p.name, NAME_MAX); if (p.fc != null && !/^[A-Z0-9]{6}$/.test(String(p.fc))) delete p.fc; }

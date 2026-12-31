@@ -30,6 +30,44 @@ key and the same code and gets its game back.
 - The game closes when nobody is left: at once after the last `bye`, or 2 minutes after the last socket vanished
   (so a lone host can reload). The open-games list drops it as soon as it has no live host.
 
+## Who can join (`server/doors.js`)
+
+A game is public (`lv:'pub'`, listed), semi (`lv:'semi'`, its host chooses who) or private (`lv:'code'`), for good. The page
+says so with `{t:'host', key, pid, lv}`; a page from before says nothing, and the first `lob` decides (`cfg.vis:'semi'`, else
+`cfg.open`). A semi game has `cfg.open:false`, so pages and servers from before take it for a private one.
+
+- The server asks its host for the lists with `{t:'semi', ask:1}`. The host answers, and later changes them, with
+  `{t:'semi', code, way, only, ex, un?}`: friend codes, or a device id (`d...`) for somebody without an account. `way:'only'`:
+  only those in `only`; `way:'ex'`: everybody but those in `ex`. `un`: people let in again after a `kick`. Until the lists
+  are there, nobody comes in. They are never passed on. After its first `ask` a page also sends them as `semi` with every
+  `lob` (taken out before it is passed on), for a server that has just started again.
+- Whoever may not come in is answered `{t:'no', why:'shut'}` to `join`, `peek`, `back` and everything else, does not have the
+  game in their `list` or its count in `who`, and sees its players in friends' lists as online, without a game. The answer
+  never says that it was somebody's choice.
+- Whoever made the game can always come in. An invite (`fr inv`) from its host puts that person on the list; an invite from
+  anybody else to somebody who may not come in is refused.
+- The lists stay with the game when its host changes. The next host never gets them and cannot change them; it is only told
+  who made the game (`mk` in its `mig`), and says it back in its `lob`.
+
+## Boot or forgive (`server/doors.js`)
+
+Only the host's page knows who killed whom, so it reports each kill of a real player by another on the same side, once:
+`{t:'slew', code, v:{i,p}, k:{i,p}, vn, kn}` (who died, who did it: connection id and lasting id, and their names). From
+anybody but the host, or outside a night, it is nothing.
+
+| Message | Meaning |
+|---|---|
+| `boot {op:'ask', n, name}` to whoever died | Boot or forgive `name`? Sent again when their page comes back. |
+| `boot {n, yes}` from whoever died | 1: boot, 0: forgive. Only they can answer, and only once. |
+| `boot {op:'drop', n}` / `{op:'done', n, name}` | The question is over (answered on another page, or they are out already) / they are out. |
+| `kicked {why:'boot', n}` to the booted | They killed `n`. The others get a plain `bye`; a host who is booted hands over as when it leaves. |
+| `no {why:'booted'}` | The answer to everything they try from then on, until the game closes. No invite lifts it. |
+
+- `cfg.boot` (on unless false) and `cfg.autob` (off unless true: out at once, nobody is asked) are the host's two switches.
+  In the public game the first is always on and the second always off, whatever its host's page says; `kick` does nothing there.
+- Forgiven: this pair is never asked about again in this game. Whoever made the game is never asked about; the public game
+  was made by nobody. A new `go` lets open questions go.
+
 ## The site-wide cap and the line
 At most `GW_MAX_PLAYERS` real players (default 120, measured: see docs/SERVER_SETUP.md) are in games at once: sockets
 that are in at least one game, lobbies and nights alike. Playing alone with AI never uses the server and is not counted.

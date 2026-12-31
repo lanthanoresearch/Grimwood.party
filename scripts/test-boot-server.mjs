@@ -94,6 +94,15 @@ try {
   ok(await joins(C, g.code) == 'shut' && !await sees(C, g.code) && await joins(A, g.code) == 'in', 'a new host (an older page too) keeps the lists as they are, and the one who made it can always come back');
   for (const x of [A, B, D]) { x.send('bye', {code: g.code}); await x.sync() }
 
+  /* the server has just started again: the host's page brings its game back with a 'lob' under the code it had */
+  for (const x of [A, B]) x.clear();
+  const back = (h, code, o) => h.send('lob', {code, key: 'key-after-restart-0', ph: 'lobby', P: [{id: h.id, name: h.id}], cfg: {open: false, vis: 'semi', max: 8, cap: 8}, ...o});
+  back(A, 'ZZ22', {semi: {way: 'ex', only: [], ex: [C.me.fc]}}); await A.sync();
+  ok(await joins(C, 'ZZ22') == 'shut' && await joins(B, 'ZZ22') == 'in', 'after a restart of the server a semi game is back with its lists at once'); A.send('lob', {code: 'ZZ22', key: 'key-after-restart-0', ph: 'lobby', P: [], semi: {way: 'only', only: ['SECRET'], ex: []}, mk: A.pid, cfg: {vis: 'semi'}}); await A.sync(); await B.sync();
+  ok(B.has('lob') && !B.got.some(m => 'semi' in m || 'mk' in m) && await joins(D, 'ZZ22') == 'in', 'and neither the lists nor who made it go to the others with the lobby'); for (const x of [A, B, D]) { x.send('bye', {code: 'ZZ22'}); await x.sync() }
+  back(B, 'ZZ33', {mk: A.pid, semi: {way: 'only', only: [D.me.fc], ex: []}}); await B.sync();
+  ok(await joins(A, 'ZZ33') == 'in' && await joins(D, 'ZZ33') == 'in' && await joins(C, 'ZZ33') == 'shut', 'the same from somebody who had taken it over: the people who were in it, and whoever made it'); for (const x of [A, B, D]) { x.send('bye', {code: 'ZZ33'}); await x.sync() }
+
   /* ---------- code only and public, as they were; and an older page that says no level ---------- */
   for (const [lv, open] of [['code', false], ['pub', true], [undefined, true], [undefined, false]]) {
     const q = await game(A, {lv, cfg: {open}});
