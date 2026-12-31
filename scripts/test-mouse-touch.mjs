@@ -48,7 +48,7 @@ async function way(kind) {
   await press('#dlgB .vispick [data-v="0"]', 'Code only', 150);
   await is(`!$('dlgR').querySelector('.big').disabled&&$('dlgB').querySelector('.vispick [data-v="0"]').getAttribute('aria-pressed')=='true'`, 'picked: Create game turns on');
   await press('#dlgR .big', 'Create game', 250);
-  await is(`!$('lobby').hidden&&!SET.open&&!$('sVis')&&!$('visRow')&&!/anyone|only with the code/i.test($('gsec').textContent)`, 'setting it up: code only, and the settings do not show or change who can join');
+  await is(`!$('lobby').hidden&&!SET.open&&!$('sVis')&&!$('visRow')&&!/anyone|only with the code/i.test($('psec').textContent)`, 'setting it up: code only, and the settings do not show or change who can join');
   await press('#sMode [data-v=night]', 'a mode'); await is(`SET.mode=='night'`, 'it is chosen');
   await press('#bAdv', 'Advanced options'); await is(`!$('adv').hidden`, 'they open'); await press('#adv .back', 'back from them'); await is(`$('adv').hidden&&!$('lobby').hidden`, 'to the game');
   await E(`LB.code='TEST';lobbyUI();0`);   // (the room the server would have given)
@@ -76,13 +76,13 @@ async function way(kind) {
   /* a control changed */
   await press('#bSet', 'Settings'); await is(`!$('set').hidden`, 'they open'); await press('#tabs button:nth-child(5)', 'Controls');
   if (touch) {
-    await press('.stabs button:nth-child(2)', 'Touch'); await E(`{const f=[...$('pane').querySelectorAll('button')].find(b=>/Move and resize/.test(b.textContent));if(f)f.id='__mv'}0`);
+    await press('.stabs button:nth-child(1)', 'Touch'); await E(`{const f=[...$('pane').querySelectorAll('button')].find(b=>/Move and resize/.test(b.textContent));if(f)f.id='__mv'}0`);
     await press('#__mv', 'Move and resize'); await is(`!$('edit').hidden`, 'the editor');
     const r = await find('#edit .tb', 'a button to drag');
     if (r) { const s0 = await E('JSON.stringify(S)'); await T('touchStart', [{x: r.x, y: r.y}]); for (let i = 1; i < 6; i++) await T('touchMove', [{x: r.x - i * 8, y: r.y - i * 8}]); await T('touchEnd', []); await wait(400)/* (a tap within a tenth of a second of a swipe counts as part of the swipe in Chrome; nobody's thumb is that quick) */; ok(await E('JSON.stringify(S)') != s0, kind + ': it moves with the finger') }
     await press('#eD', 'Done'); await is(`$('edit').hidden&&!$('set').hidden`, 'back in the settings');
   } else {
-    await press('.stabs button:nth-child(3)', 'Keyboard and mouse'); await press('.key[data-a=fwd][data-s="1"]', 'a second one for walking forward'); await p.mouse.click(640, 300, {button: 'middle'}); await wait(80); await is(`bindsOf('kb','fwd')[1]=='M1'`, 'the wheel button walks now');
+    await press('.stabs button:nth-child(2)', 'Keyboard and mouse'); await press('.key[data-a=fwd][data-s="1"]', 'a second one for walking forward'); await p.mouse.click(640, 300, {button: 'middle'}); await wait(80); await is(`bindsOf('kb','fwd')[1]=='M1'`, 'the wheel button walks now');
     await press('.key[data-a=pause][data-s="1"]', 'and one for the menu');
     /* (the side button: Playwright has no name for it) */
     for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', {type, x: 640, y: 300, button: 'back', buttons: type == 'mousePressed' ? 8 : 0, clickCount: 1}); await wait(80);

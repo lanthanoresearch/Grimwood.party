@@ -23,10 +23,10 @@ const WILS = [
    gets to about 8 m from a deer, who creeps up on it to 5 or 6, who runs scares it from twenty): near = always runs from someone this close,
    nerve = how much of a sudden noise's reach (wilHear) makes it run */
 const WILM = {
-  deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 12, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 11, nerve: 1, ear: .30, eye: 1, mon: 42},
-  fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 14, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 10, nerve: 1, ear: .27, eye: .85, mon: 34},
-  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 18, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 7.5, nerve: .6, ear: .10, eye: .4, mon: 16},
-  coon:   {r: .25, walk: .8, amble: .5, flee: 8.2, acc: 15, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 10, nerve: .8, ear: .20, eye: .6, mon: 30},
+  deer:   {r: .5, walk: 1.05, amble: .62, flee: 11.5, acc: 12, far: [85, 125], roam: [18, 42], stay: [45, 95], still: [7, 20], near: 6.2, nerve: 1, ear: .30, eye: 1.1, mon: 42},
+  fox:    {r: .25, walk: 2.6, amble: 1.2, flee: 9.5, acc: 14, far: [60, 90], roam: [25, 60], stay: [6, 14], still: [2, 6], near: 6.5, nerve: 1, ear: .27, eye: .85, mon: 34},
+  rabbit: {r: .18, walk: 1.1, amble: .7, flee: 8.5, acc: 18, far: [26, 42], roam: [4, 10], stay: [40, 90], still: [8, 24], near: 4.6, nerve: .6, ear: .10, eye: .4, mon: 16},
+  coon:   {r: .25, walk: .8, amble: .5, flee: 8.2, acc: 15, far: [45, 70], roam: [5, 12], stay: [30, 60], still: [4, 11], near: 6, nerve: .8, ear: .20, eye: .6, mon: 30},
 };
 const wilR = (g, a, n, k) => h3((g.t * 8 | 0) + g.n * 131 + a * 17, n * 7 + k, (WIL.seed & 4095) + g.i * 61);
 const wilQ = v => round(v * 16) / 16;
@@ -318,7 +318,7 @@ function wilHost(dt) {
       /* a beam held on them */
       if (!e.mon && e.lt && e.lt.lit && e.lt.k == 'flash' && e.ld && d < 55) { const D = norm([n.o.x - e.pos[0], 0, n.o.z - e.pos[2]]); if (D[0] * e.ld[0] + D[2] * e.ld[2] > .97) R = max(R, 13 * M.eye) }
       const w = 1 / max(d * d, 4); if (d < R * 1.6) { from[0] += (n.o.x - e.pos[0]) * w; from[1] += (n.o.z - e.pos[2]) * w }
-      if (d < R) { al = max(al, 0) + dt * (.5 + 5 * (R - d) / R); if (d < M.near) flee = 1; if (d < .7 + M.r) hot = e }
+      if (d < R) { al = max(al, 0) + dt * (.5 + 5 * (R - d) / R); if (d < M.near * .8) flee = 1; if (d < .7 + M.r) hot = e }
       if (d < R * 1.7 && d / R < wd) { wd = d / R; look = e }
     }
     /* a noise close by sends them off; one a little further away only makes them look there */

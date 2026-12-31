@@ -58,6 +58,10 @@ shape 5 to 9 m from whoever is alone, or when it can see that it is found out: a
 behind something first. After 20 s without hearing or seeing them, after 45 s if it came no nearer for 15 of them, or after 100 s in all, it goes back to hunting as itself, unseen. After it has been driven off it does it again.
 Over six nights of 5 minutes with 7 people it killed 1 to 4 a night, 3 on average (the Beast 2 to 7 over three of them), as a person 20 to 32 % of the time; people know it from about 14 m.
 
+**The dead and the ones it left** (50c, 50d): as itself it stays over somebody as the others do, longer than they do (`MULL_KIND`). Somebody who dies under its
+hands while it is a person: it becomes itself over them and goes on from there (`skinOver`). As a person it does not walk up to whom it left for dead.
+**Taken over** in the public game (94f): only a page that knows the kind gets it (`roleKnows`, `mk`); one that goes about as a person draws back first and keeps the shape.
+
 **It dies** in whatever shape it has: a person falls as a person, and the dead body turns back into itself in the 2.5 s after. Its long arms slide
 out from under it (`flop`, 41), so that it lies flat within about 3 s and does not stay on its hands and knees.
 

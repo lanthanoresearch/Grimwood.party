@@ -100,7 +100,7 @@ function mgDread(m, A, H, set) {
   }
   if (o) {
     const fresh = !(A.dread > G.t); A.dread = G.t + DREAD.for * (loud ? 1.6 : 1); A.dreadP = [...o.pos]; aiBad(A, 'h' + o.id, DREAD.for);
-    if (fresh) { emit('snd', {n: 'mhurt', p: m.pos, id: m.id}); A.sel = 0 }
+    if (fresh) { emit('snd', {n: 'mdown', p: m.pos, id: m.id}); A.sel = 0 }
     if (A.mode != 'flee' || fresh) set('flee', {hurt: 0, fa: atan2(m.pos[0] - o.pos[0], m.pos[2] - o.pos[2]), pt: null});
     A.rest = max(A.rest, loud ? 34 : 18);
   } else if (A.dread > G.t && dist2(A.dreadP, m.pos) < DREAD.keep * 2) {/* not far enough yet */

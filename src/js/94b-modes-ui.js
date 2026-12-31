@@ -21,7 +21,7 @@ $('sTough').querySelectorAll('button[data-v]').forEach(b => { const v = MON_TOUG
 function modesUI(c, al) {
   const id = MODES[c.mode] ? c.mode : 'classic', M = MODES[id];
   pressed('sMode', id); wakeUI(c);
-  $('modeD').textContent = !setMon(c) && M.d0 || M.d;
+  $('modeD').textContent = (!setMon(c) && M.d0 || M.d) + (setLives(c) == 1 ? '' : ' ' + LIVES_SAY[setLives(c)]);   // (55e)
   /* the one choice that belongs to this mode, always in the same place */
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals'; $('flareRow').hidden = M.own != 'flares';
   $('tMonBack').hidden = !(id == 'night' && setMon(c) > 0); $('tMonBack').setAttribute('aria-pressed', id == 'night' && !!c.monBack);
@@ -32,7 +32,6 @@ function modesUI(c, al) {
   t.disabled = !LB.host || lateOff; t.classList.toggle('na', lateOff);
   if (lateOff) t.setAttribute('aria-pressed', 'false');
   $('lateWhy').textContent = !M.late ? 'Not in ' + M.n + ': nobody joins once a night is on.' : bots ? 'Off while bots fill the empty places.' : M.lateT || '';
-  $('lateWhy').hidden = !$('lateWhy').textContent;
   /* the public game has nothing to set up; saved setups are the host's */
   $('hostOnly').hidden = !!c.pub; $('bPre').hidden = !LB.host || !!c.pub || setLocked();
   const np_ = presets().length; $('preSum').textContent = np_ ? np_ + ' saved' : 'Name and keep this setup';
@@ -117,8 +116,8 @@ Net.on.kicked = m => {
 };
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
-/* (who can join is not here: it is chosen once, when a game is made, and stays with that game) */
-const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'max', 'mon', 'mk', 'who', 'fill', 'late', 'name', 'opt'];
+/* (its name and who can join are not here: they are chosen once, when a game is made, and stay with that game) */
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'mon', 'mk', 'who', 'fill', 'late', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return s }
 function presetSum(s) {
@@ -141,6 +140,7 @@ function presetLoad(p) {
   if (!LB.host) return;
   const s = p.s || {}; mixKeep();
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
+  SET.monBack = s.monBack === true;   // (a setup saved before it was kept: off)
   if (!s.mk) SET.mk = 'b';   // saved before there was a choice
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKE_PICK.includes(+SET.wake)) SET.wake = 0;
@@ -159,7 +159,7 @@ function openPresets() {
   if (!LB.host) return;
   const body = el('div', 'pre');
   const row = el('div', 'presave'), inp = el('input'); inp.type = 'text'; inp.maxLength = TITLE_MAX; inp.placeholder = 'Name this setup'; inp.setAttribute('aria-label', 'Name this setup'); inp.autocomplete = 'off'; inp.spellcheck = false;
-  inp.value = SET.name || [MODES[SET.mode].n, ownTxt(SET)].filter(Boolean).join(', ');
+  inp.value = [MODES[SET.mode].n, ownTxt(SET)].filter(Boolean).join(', ');
   const sv = el('button', 'sm', 'Save'); sv.type = 'button';
   const save = () => { if (presetSave(inp.value)) { dlgClose(true); openPresets() } else inp.focus() };
   sv.onclick = save; inp.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); save() } };
@@ -186,12 +186,12 @@ $('bPre').onclick = openPresets;
 /* game number n of the public game (55d-public) as this page's setup, with its AI and its places; the player's own setup
    waits (setKeep) and is back when we are out of it (setMine, 94-play-flow) */
 const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: []};
-/* which monster the public game has: 'r' either, drawn anew each game; 'b' only the Beast, 'p' only the Pale One (39b-monsters) */
+/* which monster the public game has: 'r' any of them, drawn anew each game; or the letter of one kind (39b-monsters) */
 const PUB_MK = 'r';
 function pubOn(n) {
   setKeep();
   const g = pubGame(n); LB.pub = 1; LB.pn = g.n;
-  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, mk: PUB_MK, last: g.last, goals: g.goals, flares: 2, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard}});
+  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, mk: PUB_MK, last: g.last, goals: g.goals, flares: 2, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard, lives: 0}});
 }
 function pubOff() { setMine(); LB.pub = 0; clearTimeout(pubFind.t) }
 /* Play > The public game: the server says where to go */
@@ -215,7 +215,7 @@ Net.on.pub = m => {
 };
 /* nobody is in the open woods: this page opens them, and the night starts as soon as the server gives a code */
 function pubHost() {
-  hostGame(0); pubOn(pubStartAt(pubTime()).n); LB.pubGo = 1; lobbyUI();
+  hostGame(0); LB.pw = PRL.pw || null; pubOn(pubStartAt(pubTime()).n); LB.pubGo = 1; lobbyUI();
   show('play'); goView('The public game'); joinMsg('On the way...', 'wait');   // (never the setup screen on the way in)
   if (LB.code) pubStart();
 }

@@ -10,7 +10,7 @@
    Lengths are in pixels from the top left; a left-handed layout is the same one, mirrored. */
 const TL_MIN = 44, TL_GAP = 7;
 /* the calm ones: they may go behind the More button (never what you need at once: attack, aim, run, jump, crouch, take) */
-const TL_CALM = {gog: 'Goggles on or off', sight: 'Monster: special sight', view: 'First or third person', torch: 'Torch higher or lower', light: 'Light', drop: 'Drop', flare: 'Belt', sback: 'Back', phone: 'Chat', mic: 'Mute your microphone'};
+const TL_CALM = {gog: 'Goggles on or off', sight: 'Monster: special sight', view: 'First or third person', torch: 'Torch or flashlight higher or lower', light: 'Light', drop: 'Drop', flare: 'Belt', sback: 'Back', phone: 'Chat', mic: 'Mute your microphone'};
 const tlHit = (a, b, g = 0) => a[0] < b[2] + g && a[2] > b[0] - g && a[1] < b[3] + g && a[3] > b[1] - g;
 /* the free spot for a w by h box nearest to (x, y), inside B, clear of every box in T; null when there is none. pen: what a
    spot costs besides its distance */
@@ -90,14 +90,14 @@ function place(x, id, L = TLAY.L) { const r = L.R[id]; if (!r) return; x.style.w
 /* ---------- a few calm buttons behind one ----------
    Off unless the player turns it on. A tap opens them round the button, each with its word; a tap on one does it and
    closes; a tap anywhere else, or four seconds, closes. */
-const GRPW = {gog: 'Goggles', sight: 'Sight', view: 'View', torch: 'Torch', light: 'Light', drop: 'Drop', flare: 'Belt', sback: 'Back', phone: 'Chat', mic: 'Mute'};
+const GRPW = {gog: 'Goggles', sight: 'Sight', view: 'View', torch: 'Height', light: 'Light', drop: 'Drop', flare: 'Belt', sback: 'Back', phone: 'Chat', mic: 'Mute'};
 function grpDo(i) {
   if (i == 'gog' || i == 'sight') IN.e.q = 1; else if (i == 'light') IN.e.f = 1; else if (i == 'drop') IN.e.g = 1; else if (i == 'flare') IN.e.sh = 1; else if (i == 'sback') IN.e.sb = 1;
   else if (i == 'view') { S.fp = !S.fp; saveAll() } else if (i == 'torch') torchNudge(1, 1);
   else if (i == 'phone') $('chT').onclick(); else if (i == 'mic') vPttDown();
 }
 /* what there is to do with it right now */
-const grpReady = (i, me) => i == 'gog' ? !!me.nvg : i == 'torch' ? !!(me.lt && me.lt.k == 'torch') : i == 'light' ? !!me.lt || !!me.nvg : i == 'drop' ? !!(me.tool || me.lt) : i == 'flare' ? !!beltPlan(me) : i == 'sback' ? !!backPlan(me) : i == 'phone' ? !chatMon() :/* (with nobody to write to it says where you are, 96h) */ i == 'mic' ? VC.live : true;
+const grpReady = (i, me) => i == 'gog' ? !!me.nvg : i == 'torch' ? !!lvKind(me) : i == 'light' ? !!me.lt || !!me.nvg : i == 'drop' ? !!(me.tool || me.lt) : i == 'flare' ? !!beltPlan(me) : i == 'sback' ? !!backPlan(me) : i == 'phone' ? !chatMon() :/* (with nobody to write to it says where you are, 96h) */ i == 'mic' ? VC.live : true;
 function grpClose() { if (!TLAY.fly) return; clearTimeout(TLAY.t); TLAY.fly.remove(); TLAY.fly = null; TLAY.fr = null; if (TB.more) { TB.more.classList.remove('on'); TB.more.setAttribute('aria-expanded', 'false') } }
 /* where the shortcuts go round the button at r: free of everything on the screen */
 function grpSpots(r, n, T, B, up) {
@@ -117,7 +117,7 @@ function grpOpen() {
   const F = TLAY.fly = el('div', 'tfly'); F.setAttribute('role', 'menu'); TLAY.fr = q;
   ids.forEach((i, k) => {
     const x = el('button', 'tfb'), r = q[k], rdy = grpReady(i, me); x.setAttribute('role', 'menuitem'); x.setAttribute('aria-label', i == 'phone' && chatWhy() ? 'Your phone' : TL_CALM[i]); x.dataset.id = i;
-    x.innerHTML = svg({gog: 'goggles', sight: 'eye', view: 'view', torch: 'torchlv', light: 'flame', drop: 'drop', flare: 'belt', sback: 'sback', phone: chatWhy() ? 'phone' : 'chat', mic: VC.selfMute ? 'micx' : 'mic'}[i]) + (r[3] - r[1] > 50 ? '<span>' + (i == 'mic' && VC.selfMute ? 'Unmute' : i == 'phone' && chatWhy() ? 'Phone' : GRPW[i]) + '</span>' : '');
+    x.innerHTML = svg({gog: 'goggles', sight: 'eye', view: 'view', torch: lvKind(G.me) == 'flash' ? 'flashlv' : 'torchlv', light: 'flame', drop: 'drop', flare: 'belt', sback: 'sback', phone: chatWhy() ? 'phone' : 'chat', mic: VC.selfMute ? 'micx' : 'mic'}[i]) + (r[3] - r[1] > 50 ? '<span>' + (i == 'mic' && VC.selfMute ? 'Unmute' : i == 'phone' && chatWhy() ? 'Phone' : GRPW[i]) + '</span>' : '');
     if (!rdy) x.classList.add('off');
     x.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2] - r[0]}px;height:${r[3] - r[1]}px`;
     x.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); x.classList.add('on') });
@@ -218,7 +218,7 @@ function drawEdit() {
   const E = $('edit'), mon = TEDIT.mon; if (E.hidden) return; E.querySelectorAll('.tb,.tgh').forEach(b => b.remove());
   $('eH').setAttribute('aria-pressed', !mon); $('eM').setAttribute('aria-pressed', mon); $('eW').textContent = tlUp() ? 'These are the places for upright. Turn your phone for the sideways ones.' : 'These are the places for sideways. Turn your phone for the upright ones.';
   if (TEDIT.id && !tBtns(mon, 1).includes(TEDIT.id)) TEDIT.id = null;
-  $('eS').value = TEDIT.id ? tlSized(TEDIT.id) : S.size; $('eSt').textContent = TEDIT.id ? TNM[TEDIT.id] : 'All buttons'; $('eS').setAttribute('aria-label', 'Size: ' + $('eSt').textContent);
+  $('eS').value = TEDIT.id ? tlSized(TEDIT.id) : S.size; $('eSt').textContent = TEDIT.id ? TNM[TEDIT.id] : 'All buttons'; $('eS').setAttribute('aria-label', 'Size: ' + $('eSt').textContent); sldFill($('eS'));
   const L = TEDIT.L = tlNow(mon), o = tlScreen(), ghost = (r, t) => { const g = el('i', 'tgh', t); g.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2] - r[0]}px;height:${r[3] - r[1]}px`; E.append(g) };
   /* what stays where it is: the menu, chat and mic buttons, the monster's map, the stick */
   for (let k = 0; k < 3; k++) ghost([o.W - o.sr - 14 - k * (o.hit + 10) - o.hit, o.st + 12, o.W - o.sr - 14 - k * (o.hit + 10), o.st + 12 + o.hit], '');
@@ -258,7 +258,7 @@ addEventListener('resize', () => { if (!$('edit').hidden) drawEdit() });
 
 /* ---------- Settings, Controls, Touch ---------- */
 function drawTouchSet(p, sv) {
-  const x = (k, n) => togCtl(n, S.x[k], sv(v => { S.x[k] = v; buildTouch() }), 'A button of its own for this. The main buttons already work out what you mean.');
+  const x = (k, n) => togCtl(n, S.x[k], sv(v => { S.x[k] = v; buildTouch() }));
   p.append(segCtl('Layout', Object.entries(TLY).map(([k, v]) => [k, v[0]]), S.tly, sv(v => { S.tly = v; Object.assign(S, JSON.parse(JSON.stringify(TLY[v][1]))); S.posU = {...S.pos}; buildTouch() }), 'Ready-made button layouts. Left-handed puts the stick on the right.'),
     btnCtl('Buttons', 'Move and resize', () => openEdit(), 'Drag each button where your thumbs want it. Tap one to change only its size. Upright and sideways each have their own places.'),
     ...ctlEvery('touch'));
@@ -269,12 +269,12 @@ function drawTouchSet(p, sv) {
   /* a button that lives behind the More button has no separate switch of its own (one place, never both) */
   const extras = [['drop', 'Drop'], ['throw', 'Throw'], ['light', 'Torch or flashlight'], ['bind', 'Tie off your wound'], ['view', 'First or third person'],
     ['prone', 'Lie down or get up'], ['ask', 'Ask a teammate for a thing'], ['dropl', 'Drop your light'], ['mkfire', 'Make a fire'], ['roar', 'Monster: roar'], ['map', 'Monster: show or hide its map']];
-  p.append(setHead('Extra buttons'), ...extras.filter(([k]) => !(g.on && g.ids.includes(k))).map(([k, n]) => x(k, n)));
+  p.append(setHead('Extra buttons'), setNote('A button of its own for each. The main buttons already work out what you mean.'), ...extras.filter(([k]) => !(g.on && g.ids.includes(k))).map(([k, n]) => x(k, n)));
   p.append(setHead('One button for several'), togCtl('More button', g.on, v => set({on: v, ids: g.ids.length ? g.ids : ['gog', 'view', 'drop', 'sight']}), 'Puts up to four calm buttons behind one. Tap it and they pop up round it. Attack, aim, run, jump and the like always stay out.'));
   if (g.on) for (const i in TL_CALM) if (!ageMinor() || i != 'mic') p.append(togCtl(i == 'phone' && ageMinor() ? 'Your phone' : TL_CALM[i], g.ids.includes(i), v => {
     const n = g.ids.filter(k => k != i); if (!v) { set({ids: n}); return }
     for (const m of [false, true]) if (grpCount([...n, i], m) > 4) { toast('Four fit behind the More button. Take one out first.', 4); return }
     set({ids: [...n, i]});
-  }, i == 'mic' ? 'Only with an open microphone. To talk with a button held, that button stays out.' : 'Behind the More button.'));
+  }, i == 'mic' ? 'Only with an open microphone. To talk with a button held, that button stays out.' : ''));
 }
 const grpCount = (ids, mon) => ids.filter(i => i == 'mic' ? !mon : i == 'sight' ? mon : i == 'view' ? true : !mon).length;

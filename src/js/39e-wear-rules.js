@@ -21,7 +21,11 @@ const KIND_OF = {hat: ['hat', 'sg'], sg: ['hat', 'sg'], f: ['f'], fg: ['fg']};
 const START_ANY = 0, START_NOGUN = 1, START_NONE = 5, START_TORCH = 6, START_FLASH = 7, START_FLARE = 8, START_GUN = 9;
 /* what the host can say about the start: their own picks (0), no guns (1), or one basic thing for everybody (5..8).
    Older saves: 2 and 3 (power items off) are no guns now, 4 is their own picks */
-const startRule = o => { const k = (o && o.kit) | 0; return k == 9 ? START_GUN : k == 5 ? START_NONE : k == 6 ? START_TORCH : k == 7 ? START_FLASH : k == 8 ? START_FLARE : k > 0 && k < 4 ? START_NOGUN : START_ANY };
+const startRule = o => { const k = (o && o.kit) | 0; if (k == 8 && o.hunt) return START_ANY; return k == 9 ? START_GUN : k == 5 ? START_NONE : k == 6 ? START_TORCH : k == 7 ? START_FLASH : k == 8 ? START_FLARE : k > 0 && k < 4 ? START_NOGUN : START_ANY };
+/* what the setup shows for it. In a hunt everybody has their gun anyway, so Everyone gets a gun says nothing new there, and nobody sets
+   out to hunt with a flare gun (owner message 320): those two are not offered (94-play-flow) */
+const HUNT_NOKIT = [START_FLARE, START_GUN];
+const startShown = c => { const r = startRule(c.opt); return c.mode == 'hunt' && HUNT_NOKIT.includes(r) ? START_ANY : r };
 /* what cannot be worn together: by: the field of the thing that stays, on: whether it is worn, off: the field it takes
    off, of: which of its choices (all when left out), why: a few words, read out. One thing on the head and one on the
    face at a time; goggles and a hat or a helmet go together, but for a brim. Everything else goes together:

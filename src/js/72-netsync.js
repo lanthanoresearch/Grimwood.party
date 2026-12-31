@@ -37,6 +37,8 @@ function nsReset(full) {
 /* what one person's packed state (packEnt in 70-net) looks like on the wire: speeds to 10 cm/s, stamina whole, life to a tenth */
 function nsWire(e) {
   const o = packEnt(e);
+  /* copies: the rules change limbs, wounds and what is carried in place, and what was sent last (nsDiff) must not change with them */
+  for (const k in o) if (o[k] && typeof o[k] == 'object') o[k] = Array.isArray(o[k]) ? o[k].slice() : {...o[k]};
   if (o.v) o.v = o.v.map(r1);
   if (o.en != null) o.en = round(o.en);
   if (o.f != null) o.f = r1(o.f);
@@ -342,6 +344,7 @@ function nsFrame(dt, I) {
     if (e.state == 'dead') e.deadT = (e.deadT || 0) + dt;
     e.st += dt; e.moveVis = damp(e.moveVis || 0, hypot(e.vel[0], e.vel[2]) > .35 ? 1 : 0, 5, dt);
   }
+  trailStep(dt);   // (92b)
 }
 /* drawn exactly on the path between snapshots; when the path itself jumps (new snapshots after a stall replace a
    guess, the render time caught up after a stall) the jump is hidden and glided away: quickly when it is small,
@@ -367,7 +370,7 @@ function nsGlide(e, q, dt, cj) {
 /* ---------- player: your own person ---------- */
 /* can this page move you itself right now? Only plain walking, running, crawling, jumping and leaping */
 function nsCanPredict(e) {
-  if (!alive(e) || e.kst || e.wsw || e.away) return false;
+  if (!alive(e) || e.kst || e.wsw || e.away || e.sub) return false;
   if (e.mon) {
     if (e.state != 'ok') return false;
     /* a lunge at someone, or a blow that steers the body itself (the stomp's step in, the committed barge): the host's

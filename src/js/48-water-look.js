@@ -111,7 +111,7 @@ const WPOSE = {
         g = at(.55 + .38 * cos(a), .36, -.5 + .3 * sin(a)); pl = add(mul(out, .7), mul(fw, -.4));
       } else if (role == 'light') {
         /* the light stays up out of the water */
-        g = at(.42, .24, .72 + .04 * sin(c * 2.3)); gr = [0, 1, 0]; pl = add(out, [0, -.3, -.3]);
+        g = at(.42, .24, .72 + .04 * sin(c * 2.3)); gr = hold.k == 'flash' && grip || [0, 1, 0]; pl = add(out, [0, -.3, -.3]);
       } else {
         const K = [[1.02, .12, -.28], [.82, .78, -.36], [.36, .3, -.7], [.48, .02, -.26], [1.02, .12, -.28]];
         const u = ph < .2 ? smooth(0, .2, ph) : ph < .35 ? 1 + smooth(.2, .35, ph) : ph < .5 ? 2 + smooth(.35, .5, ph) : ph < .68 ? 3 + smooth(.5, .68, ph) : 4;

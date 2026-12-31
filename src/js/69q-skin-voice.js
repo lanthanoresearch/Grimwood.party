@@ -69,6 +69,9 @@ function labSkin(L) {
 }
 /* name: [what is played, volume, distance at full volume, rolloff] as SND (60-audio) */
 Object.assign(SND, {skroar: ['skroar', 2.3, 19, .9], skgrowl: ['skgrowl', 1.2, 7, 1], skrattle: ['skrattle', .85, 5, 1.2], skhurt: ['skhurt', 1.5, 10, 1], skturn: ['skturn', 1.25, 6, 1.2], skpain: ['skpain', .9, 4.5, 1.1], skhum: ['skhum', .42, 2, 1.7], skstep: ['skstep', .95, 5, 1.1], skdrag: ['skdrag', .5, 2.6, 1.25]});
+/* the rest about them, as AU_SX and AU_RANK (69-audio-tick) say it for the Beast. The change and the hum are not turned down for anything */
+Object.assign(AU_SX, {skroar: {bus: 'voice', pri: 5, h: 2.4, duck: .4, dh: 1.6, send: .7, echo: 1}, skgrowl: {bus: 'voice', pri: 4, h: 2.4, duck: .1, send: .5}, skrattle: {bus: 'voice', h: 2.4}, skhurt: {bus: 'voice', pri: 4, h: 2.4, duck: .2, send: .6, echo: 1}, skturn: {pri: 4, h: 1.2, send: .5}, skpain: {bus: 'voice', pri: 3, h: 1.6}, skhum: {bus: 'voice', pri: 3, h: 1.6}, skstep: {h: 0}, skdrag: {h: 0, pri: 1}});
+Object.assign(AU_RANK, {skrattle: 0, skhum: 1});
 const SKIN_VOICE = {roar: 'skroar', growl: 'skgrowl', mbreath: 'skrattle', sniff: 'skrattle', clicks: 'skrattle', mdown: 'skhurt', mhurt: 'skhurt'};
 /* whose sound is it? By the number it came with, or by where it is (as paleSnd) */
 { const f = sfx; sfx = (n, p, v = 1, o = {}) => {

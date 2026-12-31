@@ -848,6 +848,117 @@ The players thay get hit go completely black. And stay that way to the end of th
 > I'd also like the second monster too. The third can wait for now. And if there are buy fixes or quality improvements I had waiting that still need done, fix them up.
 > Do it well and fix and smooth out any inconsistencies you find from this ai.
 
+**338.** (while 336 and 337 were being worked on)
+
+> Amd once everything is done. Make sure that you can navigate the entirety of the menus and syuff with touch, keyboard, keyboard and mouse, controller. And add a way in settings to set which control type your using, or leave it automatic. But that way your never stuck if auto fails. And make sure that moving through buttons and stuff with controller feels natural and works. Same for keyboard only.
+
+**339.** (about 338: the choices are Automatic, Touch, Keyboard and mouse, Controller)
+
+> It should be playable with just keyboard, but its not a settings choice, if you wanted that, just pick keyboard and mouse
+
+**340.** (told that the check of the old requests found 32 things not done, bugs first and the new features on a list for after)
+
+> How long. And definitely make those new additions
+
+**341.**
+
+> make sure that when it comes to monsters, you can assign who you want to be the monster and how you want them to be the monster, but you not only get to do that, but you also get to pick who could be the monster, and it's a nice seamless way of picking monster, AI, different things, and then choosing which monster's which. And then also, it's a small change, but on screens when there's only one monster in a game, have it say the monster. But if there's multiple, then it can say the first monster, the second monster, and stuff like that.
+
+**342.** (told what the monster picker will be)
+
+> I'm wanting this to be the list of monsters. Okay, 1's the classic. He sees in like heat vision / night vision, and he sees red is the classic. Okay, he's the one who's in the live game right now. 2 is the one you're working on. He's white, skinny, starved, and he sees in noise. Like his entire vision goes white, and he sees sound. It kind of works like echolocation. If nothing's moving, he can't see it. I want to make sure that that speed is the same as the classic monster until he's in night vision mode, and then he's a little bit faster so he can like launch and get people and stuff, and his snap range to people should be a little bit farther. I want another one called the Skinwalker, which is this ghoul thing. It looks like a dead animal, monstrous thing walking around, but its ability shapeshifts it into something that looks human from afar. But the closer you get, the more you realize that it is not a person. And I want to make sure, like, as a person thing, it can't attack, and it's half the speed. But it can see heartbeats while its doing it.
+> Then the flying thing, its ability is flight, no visual change.
+
+**343.** (while the Skinwalker was being started)
+
+> The ghoul shouldnt give off heat. And it shouldnt have a vision change either.
+
+**344.**
+
+> Give me a list of the monsters your going to add with a list of eachs ability and stats. So i can see the names and stuff and correct anything
+
+**345.** (after the list of the four monsters with their numbers: The Beast, The Pale One, The Skinwalker as a dead deer, The Shrike)
+
+> The skinwalker shouldn't be a dear. Just anything huge hulking beast that looks dead and barely gives off heat in either form. And it can transform into a human shaped monster. It can attack in both forms but hits like a human where shifted. No vision change, no heart beat thing either.
+> The shrike has no cool down. It just can either fly and walk or whatever.
+> They all give off heat, the skinwalker just gives off less.
+>
+> The Beast
+> The Pale One
+> Skin walker
+> Shrike
+>
+> The monsters normal view should be about what the humans see, but a bit better than normal, so they don't have any struggle. The beats and pale one can have pretty standard sight, so its in their favor to use their sight abilities. The others sight is better in general because it doesn't change. And the skin walker is slower in human form and way less dangerous, but can shift into the deadly original. It should take 2 or 3 seconds to shift. The flying one is weakest but can crush humans by faling out the sky on them.
+> They should all have distinct speeds and health
+
+**346.** (told that naming the game and joining mid-game could be reached again in setup)
+
+> you shouldn't be able to name your game or change those settings for public or private in setup or whatever. That is a complete thing when you first create your game. It should ask you, what do you want it named, and do you want this to be public or private, and then you can create your game, and from then that game settings are set until you leave the game and set up a new one. But then once you create the game, people can join it and stuff, even when you're setting up settings and things. And then once you create lobby, that kind of lets you see who everybody is and everything like that. So that is correct.
+
+**347.**
+
+> just kind of streamline how everything looks and goes and stuff. I like the feel and the way it is right now, but I want it polished and nice and modern and stuff. And I want the layout to be really good. Like, I want a huge ring of different people. And the more people join, people pose and stuff like that. Like, it should be cool and fun to play, a great party game for friends and stuff like that.
+
+**348.** just give me an update on how long everything's going to take and make sure it's good.
+
+**349.**
+
+> Make sure that you break down exactly what the 21 items are and give me an estimate on when everything will get done. And I pretty much want everything pretty good. Like, you don't have to take a huge amount of time into stuff that doesn't need it, but then make sure everything else is good quality.
+
+**350.**
+
+> I want you to do whatever you can. Make sure you prioritize the ones that should be prioritized, and notice that you will probably run out of usage 8 o'clock tomorrow in the evening. So prioritize like that, with that in mind.
+
+**351.**
+
+> This app is saying friday evening is the point the usage will max out
+
+**352.**
+
+> Looks and sounds amazing. The only thing I'll add is you don't need to be able to adjust the height of everything you carry. The touch and flashlight will do. And the map needs to be readable and clear in normal weather. It should look natural in your hands. And during rain, it should have noticeable wet spots, but still remain mostly readable, but get worse the more you have it out in the rain. And the wind should tug at the corners and stuff.
+
+**353.**
+
+> Eventually, please fix the icons taking forever to load on desktop and different things. For like the custom area, like icons take forever to load. And whenever I opened it up, the name area where it shows your name in custom, the text was long enough that it overflowed and wrapped to a different line. So in that scenario, I just shrink the text until it is on one line.
+
+**354.**
+
+> ASAP fix. People are on fire at night when they start with torches.
+
+(Cause: in winter the breath at the mouth used the same counters as burning. Fixed and live Dec 30, 8:43 PM Central.)
+
+**355.**
+
+> And then eventually, whenever you can, I want you to add a feature where in your loadouts, you can set a loadout to automatically open for summer, or automatically start for winter, or automatically start for hunt, or any mode you want. That way, it'll automatically open and you don't have to go load your loadout, but you can.
+
+**356.**
+
+> Speed fix, please. Make the end of the game map actually usable by phones. Right now, all the players can see it. They can't scroll through anything and tap any button.
+
+**357.**
+
+> And then small thing, make sure for players who say they're over 18 and everything that chats and private chats and stuff like that are on by default with friends. You can't ever chat with somebody who isn't your friend, though.
+
+**358.**
+
+> And then also, like on controllers, you still have to tap a button to talk. So make sure that you can have full remote control with a controller.
+
+**359.** (answer to: should game chat and voice be for friends only too?)
+
+> The way it should work is you can't privately chat with anybody. Public games, you can voice chat and public chat in games with anybody. That's just the way the public chat works. And phone chats, like the voice, needs to be reliable and accessible for any device.
+
+**360.**
+
+> And because the game doesn't really tell you when someone's dead, the monster shouldn't just immediately leave someone when they are dead. So sometimes it can, sometimes it can't. It might leave them early, it might just spend way too much time on them. It should just be realistic and, like, not enticing, but, like, it should be an experience that you get hooked on. So, like, I don't know the word I'm looking for, pretty much engaging.
+
+**361.**
+
+> and then make a third level for games. So it's not public or private. You can have semi, and it should be open to everyone, but, and then you can specifically stop certain people from being able to join it. And then you should have the ability to, or the option to boot somebody if they kill you. And that should be a toggle on by default in settings, but you can turn it off if it's like a death match or you just don't care. And then if it's on, which is default, then somebody kills you, you have the option to boot them. It's a one-time option. You choose yes, they get booted. They choose no, they don't. The other option is forgive. If you forgive, they can go on, and you don't have the option to kill them again, or boot them, that is. There should be automatic boots, so that if you do kill somebody, it automatically boots you from the game. That should be a toggle off by default, but you can turn it on. And those options, automatic boot and stuff, should be on, or not automatic boot, but the in public games you should give people the option to boot the person who killed them, and the boot lasts the whole game.
+
+**362.** (after "Give me an update. When's everything looking like it's going to finish? What's everything looking like? And I want you to prioritize things based on the best path to get everything done by as soon as possible.")
+
+> And the third way to set up a game where you can exclude certain people, that should be an option. When you pick that game or whatever, or that style or level of publicity, the way it should work is by, at first or whatever, it's like, who would you like to be able to join this? And it gives you like the list of friends and recent players you've played with. And then If you want, you can do it by exclusion.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
@@ -869,3 +980,33 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **A7.** (back button and leaving; docs/work/join-anytime.md) "make sure that while you're navigating stuff, the back button on browser or mobiles works the way you'd expect, and it goes back and stuff. The only caveat is when you're in a game, it's like, hey, are you sure you want to leave? Because if you leave, leave public game open as long as there's a player in it. As long as a player's in it, the server can keep it running and stuff, but as soon as there's no players left, the game closes. And so, like, if somebody goes to leave, like, let them know, like, hey, like, if they go to leave and there's somebody else playing, that's fine. If they go to leave and nobody else is playing, say, hey, this will close the entire game. Do you want to leave? They can say yes, and absolutely."
 
 **A8.** (player caps; coordinator session, quoted in docs/work/join-anytime.md) "Last thing, I want you to go ahead and cap the maximum number of players who can play on the website at a time, and I want you to cap each an individual game. So if you decide that 15 players is the max that can be supported on the website, make sure that you can have however many games with no more than 15 players across the entire site. If somebody tries to get in while it's capped, it says you have to wait in line till someone leaves. And then I want you to make the max number of players to be like 12 players in one game, or at least 8 players and up to 2 monsters."
+
+**363.**
+
+> make sure the second monster has about half the good eyesight it has now, so that you're actually incentivized to use its ability, and make sure it also has the ability to roar if you want to specifically, except it'll be clicks or whatever to use your echolocation. It should automatically click, but you can also force it to click. And make sure that you can use the map at the end of the game. On phones, it's still not working. Also, in the lobby, make sure that you can stand normal, like you'd see on the main screen or whatever, if you want. And that the poses look a little bit more natural, but that can be pushed down later.
+
+**364.** (asked which phone and browser, and what happens when touching the end map)
+
+> Brave browser
+
+**365.** (after being asked to try with Brave's Shields off)
+
+> The shields were not up on Brave, and another thing to fix eventually is make sure the monsters have different preferences and different ways they fight or whatever, so they're not just copies of each other.
+
+**366.** (about 365, after a table of whom each kind goes for and how it behaves)
+
+> That's fine, but I meant more of like their actual fighting actions look different. Because I noticed with the pale one, it's literally the exact same moves as the beast.
+
+**367.** (after being told that the Pale One's own fighting moves had been started)
+
+> It doesn't have to be done, and I'd probably prefer some of the other stuff before that. But I would eventually like all of these updates in a timely manner, especially because it's now saying you're going to run out of usage this evening.
+
+**368.** (after hearing that tests waiting for one machine are what holds things up)
+
+> Can you use more machines or cloud stuff? Or if that uses too much more, I want to do it, but if it can just speed it up, that might be worth it.
+
+> So are you saying that might make it where things go farther and cost less?
+
+**369.**
+
+> If you can do that, can you try getting pretty much everything running if you can? Obviously don't max out my usage early, but I'd like some of the bigger stuff done along with the fixes and stuff like that. But be experienced and realistic with it.

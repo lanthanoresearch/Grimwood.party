@@ -139,7 +139,7 @@ achBtnSync();
 /* ---------- the toast ----------
    Unlocks that come together (the end of a night brings ten at once) are gathered into ONE card: the biggest
    one's name, and how many came with it. Never more than a card at a time, never over the sunrise, never over a
-   friend's invite (it slides below the cards and the context prompt). Settings (game tab): pop-ups during the
+   friend's invite (in the menus they make one pile: 95e-notices). Settings (game tab): pop-ups during the
    night, only after it, or off; the bell on or off. With the Achievements page open the page itself shows them. */
 /* how much a moment matters: the monster's fall and the rare ones go first and give the card its name */
 const ACH_BIG = new Set(['t_kill', 't_kgun', 't_krev', 't_kaxe', 't_kstick', 'x_fist', 'x_david', 't_ridic', 'm_sweep', 's_last', 's_all', 'n_achall', 'e_rim']);
@@ -157,6 +157,8 @@ function achToastOK() {
   if ((S.achT || 'on') == 'end' && G.phase == 'play') return false;
   /* falling off the world: that view first (21c rimFallCam) */
   if (G.phase == 'play' && G.me && !alive(G.me) && (G.me.deadT || 0) < 11 && rimOver(G.me.pos)) return false;
+  /* a phone shows one card at a time (95e-notices): a friend's card first */
+  if (noteMenus() && noteSmall() && (NC.list.length || DLG.on || !$('chP').hidden)) return false;
   /* on a phone the character screen has no room for it: it would lie over the stats you are watching, or over the
      choices. It comes when you are done there */
   if (!$('cust').hidden && (innerWidth < 700 || innerHeight < 501)) return false;
@@ -197,9 +199,10 @@ function achToastNext() {
     setTimeout(() => { clearInterval(ACHP.pT); T.hidden = true; T.classList.remove('out'); setTimeout(() => { ACHP.showing = 0; achToastPump() }, 450) }, 260);
   }, dur);
 }
-/* top centre, below anything already there: the friend notification cards (#nc) and the context prompt (#tip) */
+/* in a night: top centre, below the context prompt (#tip). In the menus it is one of the pile (95e-notices) */
 function achToastPlace(now) {
   const T = $('achT'); if (T.hidden) return;
+  if (noteMenus()) { notePlace(); return }
   if (HUDP.on && G.phase == 'play') return;   // (on a touch screen, in a night: a free place of its own, 86c)
   if (G.phase == 'res' && EN.mode == 'map') { T.style.top = ''; return }   // (over the edge of the map, off the heading: social6-end.css)
   const w = T.offsetWidth, x0 = (innerWidth - w) / 2, x1 = x0 + w;
@@ -207,6 +210,7 @@ function achToastPlace(now) {
   const avoid = r => { if (r.height > 0 && r.right > x0 - 8 && r.left < x1 + 8) y = max(y, r.bottom + 8) };
   const tip = $('tip'); if (tip && !tip.hidden && G.phase == 'play' && !$('hud').hidden) avoid(tip.getBoundingClientRect());
   const nc = $('nc'); if (nc) for (const c of nc.children) avoid(c.getBoundingClientRect());
+  if (!$('cust').hidden) avoid(document.querySelector('#cust .chead').getBoundingClientRect());
   const top = y ? y + 'px' : '';
   if (T.style.top != top) { T.classList.toggle('mv', !now); T.style.top = top }
 }
@@ -222,19 +226,5 @@ function achToastPlace(now) {
       togCtl('Bell', S.achSnd !== false, sv(v => S.achSnd = v), 'A soft bell with each card.'));
   };
 }
-/* a soft, low bell: three partials of a struck bowl, the second note a fourth above (quiet, through the master volume) */
-function achChime() {
-  try {
-    const c = AU.ctx; if (!c || c.state != 'running' || !AU.m) return;
-    const t0 = c.currentTime + .02;
-    const ring = (t, f, v) => {
-      for (const [k, g, d] of [[1, 1, 1.5], [2.76, .32, .7], [5.4, .12, .35]]) {
-        const o = c.createOscillator(), e = c.createGain();
-        o.type = 'sine'; o.frequency.value = f * k;
-        e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(v * g, t + .006); e.gain.exponentialRampToValueAtTime(.0001, t + d);
-        o.connect(e); e.connect(AU.x.sfx); o.start(t); o.stop(t + d + .05);
-      }
-    };
-    ring(t0, 392, .07); ring(t0 + .14, 523.25, .055);
-  } catch (e) {}
-}
+/* a soft, low bell, the second note a fourth above */
+function achChime() { auBell('ach', [[392, 1, 0, 1.5], [523.25, .79, .14, 1.5]], .07) }

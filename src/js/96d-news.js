@@ -6,6 +6,94 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31i', date: '2026-12-31', title: 'The end map works on phones', items: [
+    'After a night with others, on a phone held sideways, nothing on the last screen answered. Now you can move the map, zoom it, scroll the list, and tap a name or a button.',
+    'Creating a game keeps the name you gave it, and whether it is public or code only.'
+  ]},
+  {id: '2026-12-31g', date: '2026-12-31', title: 'Lives, and left for dead', items: [
+    'Lives: one, two, three, five or unlimited in any game, under Advanced options, Rules. The Hunt has one life unless you change it.',
+    'The monster no longer knows who is dead. Lie still and it may check on you, wait near you, or walk away.',
+    'It does not always finish what it started. Left for dead, you can crawl away, tie off the wound, or hope somebody comes.',
+    'The map at the end shows every life you had, with an X where each one ended. Press the button next to a name to go through them.',
+    'The public game asks what you want to be: Person, Monster or Either. Players take turns as the monster.',
+    'In the Hunt, the monster is careful around several guns. It circles, and comes for whoever is alone or looks away.',
+    'A body now lies in the same place on everybody\'s screen, also after it was dragged.'
+  ]},
+  {id: '2026-12-31f', date: '2026-12-31', title: 'What the dead leave behind', items: [
+    'When somebody dies, everything they had lies around them, with what was really left in it. Take what you need.',
+    'Voice chat also works when your network blocks direct calls: it then goes through the game\'s server, and is never kept.',
+    'If your microphone is blocked or missing, the button tells you what to do, and you still hear everybody.',
+    'Fire kits can be found in houses and camps now. Before, they were there but nobody could see them. A fire kit and a stick also light a cold campfire.',
+    'The more you carry, the slower you are: about a quarter slower with everything. Strong people feel it less.',
+    'Deer and other animals let you come closer. Creep up slowly on a deer and it stays longer.',
+    'You no longer walk or crouch by yourself after a menu, a new night or a new body, and your first press always counts.',
+    'Things on the ground no longer vanish for some players after somebody comes back to life or the host changes.'
+  ]},
+  {id: '2026-12-31e', date: '2026-12-31', title: 'The Pale One', items: [
+    'A second monster: white, starved and fast. The host picks it when setting up the night: Monsters, Which monster. Or pick Random, or One of each.',
+    'It hunts by sound. With its sight on, everything goes white, and only what moves or makes a noise shows. It is faster then, too.',
+    'Its eyes shine white while it listens. Stand still and keep quiet, and you are not there.',
+    'It has less life than the Beast, and its blows are lighter.',
+    'It has a voice of its own: clicks, wheezes and a shriek.'
+  ]},
+  {id: '2026-12-31d', date: '2026-12-31', title: 'What you see is what happens', items: [
+    'In a game with others, an arm or leg that is torn off, or a bandage or flare that is used, shows for everyone at once.',
+    'Everyone sees a creature crouch low when it stalks. Before, only the host did.',
+    'People who are hit show the pain in their faces, for everyone.',
+    'Leaving a winter night and coming back to it keeps the footprints coming.',
+    'On a touch screen, the bar that fills while you hold a button at somebody fills the whole button again.'
+  ]},
+  {id: '2026-12-31c', date: '2026-12-31', title: 'Everybody round the fire', items: [
+    'The lobby is one big ring of everybody round a real fire, from 1 to 12 people, with faces you can see.',
+    'Everybody stands in a pose of their own. Press Pose for the next one, or hold it to pick from all of them.',
+    'Friends who join walk in out of the dark, and those who leave walk off. A full lobby cheers.',
+    'Names stand over people. Tap somebody to see who they are.'
+  ]},
+  {id: '2026-12-31b', date: '2026-12-31', title: 'Play with whatever you like', items: [
+    'Settings, Controls starts with Control type: Automatic, Touch, Keyboard and mouse, or Controller. Automatic follows whatever you use.',
+    'Every menu works with touch, keyboard, mouse or controller, whatever you chose. Pick up something else in a night and one line offers Automatic.',
+    'Moving through menus feels right: tabs open as you reach them, up and down keep to their column, and holding goes faster. W A S D works too.',
+    'A worn stick no longer skips past buttons, and a bumped mouse no longer stops you while you run with a controller.',
+    'If your controller disconnects in a night, the menu opens so you can go on with something else.'
+  ]},
+  {id: '2026-12-31a', date: '2026-12-31', title: 'A real paper map', items: [
+    'The paper map is clear and easy to read, by day, at night and by torch or flashlight. You hold it by its edges like real paper.',
+    'The wind tugs at its corners, harder in a storm. Under a roof it lies still.',
+    'Rain leaves wet spots that grow the longer you have it out. Fold it away or get under a roof to keep it dry. It dries again, but the stains stay.',
+    'A flashlight can be held low, at your side or up by your head, just like a torch and with the same buttons.',
+    'A map on your belt no longer makes you run faster.'
+  ]},
+  {id: '2026-12-30e', date: '2026-12-30', title: 'Talk with a controller', items: [
+    'Hold View (Share on a PlayStation controller) to talk. Tap it for your phone, as before.',
+    'It works in a night, in the lobby, in the menu of a game and on the results. Pick another button in Settings, Controls.'
+  ]},
+  {id: '2026-12-30d', date: '2026-12-30', title: 'The end map works on phones', items: [
+    'On a phone the end of the night has the whole phone to itself now: the list scrolls and the buttons answer at once.',
+    'A finger still down when the night ends no longer picks somebody by accident.',
+    'Say you are 18 or older, and chat, voice and private messages with your friends are on from the start. Private messages are only ever with friends.'
+  ]},
+  {id: '2026-12-30c', date: '2026-12-30', title: 'Nobody burns from the cold', items: [
+    'On winter nights people caught fire just by breathing. That is fixed: only real fire burns you now.'
+  ]},
+  {id: '2026-12-30b', date: '2026-12-30', title: 'See what everyone is doing', items: [
+    'Everything you do with your hands is now shown, step by step: setting up the heat decoy, building and lighting a fire, tying a wound, helping somebody up, putting up a tent, searching, fixing and calling for help.',
+    'Through your own eyes you see your hands do the work, and the view goes down with you when you pick something up.',
+    'Picking up, handing over, loading and changing what you carry have real movements, and stopping halfway no longer snaps.',
+    'Every task has something real to work on: a radio, a generator, a gas valve, a telephone line, a beacon, a buried box and crates to search.',
+    'A tourniquet, belt or bandage stays where it was tied, and everybody can see it.',
+    'The monster bends down for what it picks up.'
+  ]},
+  {id: '2026-12-30a', date: '2026-12-30', title: 'New sounds, and menus that fit together', items: [
+    'Better sounds for nearly everything: real screams, steps, shots, wind, rain, water, fires and animals. The monster sounds more real, and its roar echoes through the woods.',
+    'Quiet, eerie music under the night. Turn it up, down or off in Settings, Audio.',
+    'Every page and pop-up now shares one clean look, on computers, tablets and phones, and the tab you are in lights up.',
+    'Create a game asks for its name, and public or code only. That stays until you leave. Friends can join at once, even while you are still setting it up.',
+    'Customize shows your person much bigger, from hat to toes, on every screen. On a phone your stats open from a small button.',
+    'Friends and Find players show who played last first. Each person has one main button, and the rest is behind the three dots.',
+    'How to play is a full page now: what to do, then every control for the way you play.',
+    'In the lobby, dragging up and down looks the same way as it does in a night.',
+    'Back and Esc in a chat take you back to where you were, and small news stays out of the way of titles and buttons.'
+  ]},
   {id: '2026-12-28a', date: '2026-12-28', title: 'A clearer character screen, an open lobby, and many small fixes', items: [
     'The monster now wakes at once, after 30 seconds, or after 1, 3, 4 or 5 minutes. The odd one-to-three-minute choice is gone.',
     'In a Hunt, everyone starts with their gun full, and the host can turn that off if they want an empty-handed hunt.',

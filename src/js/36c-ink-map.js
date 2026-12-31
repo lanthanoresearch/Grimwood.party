@@ -8,7 +8,7 @@
    inkGen(c, V, u): the drawing in small pieces (yields after each), on the context c, which covers V = {x0, z0, w, h}
    (metres, z down the picture); u: how many pixels a line of 1 is. inkMap(V, pw, ph, u): all at once, a canvas.
    What people jot on it by hand is here too: inkWrite (words) and inkStain (blood that dried on it). */
-const INK = '#0c0a08';
+const INK = '#0c0a08', INK_WASH = .34;   // (water: the same ink, thinned)
 /* one stroke of a pen along P = [x, y, x, y, ...]: a little thicker here, thinner there, and pointed at its ends (a, b: how
    far in from each end, in px). Adds to the path that is open; many strokes, one fill */
 function inkPen(c, P, w, a = 0, b = 0, sd = 0) {
@@ -83,7 +83,7 @@ function inkTree(c, x, y, s, k, q, u) {
     const t = (r(3) - .5) * .16 * s; pen([x, y, x + t * .5, y - s * .5, x + t, y - s * .95], .85);
     for (let i = 0; i < 4; i++) { const h = .38 + .15 * i + .06 * r(11 + i), g = i & 1 ? 1 : -1, l = s * (.26 - .04 * i) * (.7 + .6 * r(23 + i)); pen([x + t * h, y - s * h, x + t * h + g * l * .6, y - s * h - l * .45, x + t * h + g * l * .8, y - s * h - l * 1.05], .6) }
   } else { for (let i = 0; i < 3; i++) pen([x + (i - 1) * s * .10, y, x + (i - 1) * s * .3 + (r(5 + i) - .5) * s * .1, y - s * (.34 + .12 * r(9 + i))], .6) }
-  inkFill(c, () => { for (const [P, w] of L) inkPen(c, P, w * u, 0, 2 * u, q) });
+  c.globalAlpha = .8; inkFill(c, () => { for (const [P, w] of L) inkPen(c, P, w * u, 0, 2 * u, q) }); c.globalAlpha = 1;
 }
 /* what a tree looks like on the map, from its kind in the woods (02-meshes TREES) */
 const inkKind = sp => { const T = TREES[sp]; return T.dead ? 2 : T.f ? 1 : T.H > 12 ? 0 : 1 };
@@ -118,7 +118,7 @@ function* inkGen(c, V, u = 1) {
           for (let q = 0; q + 3 < Q.length; q += 4) { c.moveTo(X(Q[q]), Y(Q[q + 1])); c.lineTo(X(Q[q + 2]), Y(Q[q + 3])) }
         }
       }
-      c.lineWidth = (main ? .62 : .38) * u; c.stroke();
+      c.lineWidth = (main ? .62 : .42) * u; c.globalAlpha = main ? .62 : .46; c.stroke(); c.globalAlpha = 1;   // (thin ink: the land lies behind what is to be read)
     }
     if (j % 3 == 2) yield;
   }
@@ -146,9 +146,9 @@ function* inkGen(c, V, u = 1) {
   for (const R of RIVERS) {
     const L = [], S = []; for (let i = 0; i < R.n; i += i + 2 < R.n || i == R.n - 1 ? 2 : 1) if (inn(R.X[i], R.Z[i], 50 + m)) { const l = S.length; if (!l || i - S[l - 1][S[l - 1].length - 1] > 2) S.push([i]); else S[l - 1].push(i) }
     for (const I of S) {
-      if (I.length < 2) continue; const side = f => { const P = []; for (const i of I) { const w = f < 0 ? R.WR[i] : R.WL[i], q = max(w, 1.5 * u / k) * f; P.push(X(R.X[i] - R.TZ[i] * q), Y(R.Z[i] + R.TX[i] * q)) } return inkCurve(P, 2) }, A = side(1), B = side(-1), hw = R.WL[I[I.length >> 1]] * k / u;
-      inkCut(c, () => { inkPath(c, A); for (let i = B.length - 2; i >= 0; i -= 2) c.lineTo(B[i], B[i + 1]); c.fill() });
-      inkFill(c, () => { inkPen(c, A, 1.25 * u, 0, 0, 1); inkPen(c, B, 1.25 * u, 0, 0, 2) }); yield;
+      if (I.length < 2) continue; const side = f => { const P = []; for (const i of I) { const w = f < 0 ? R.WR[i] : R.WL[i], q = max(w, 2.3 * u / k) * f; P.push(X(R.X[i] - R.TZ[i] * q), Y(R.Z[i] + R.TX[i] * q)) } return inkCurve(P, 2) }, A = side(1), B = side(-1), hw = R.WL[I[I.length >> 1]] * k / u;
+      inkCut(c, () => { inkPath(c, A); for (let i = B.length - 2; i >= 0; i -= 2) c.lineTo(B[i], B[i + 1]); c.fill() }); c.globalAlpha = INK_WASH; c.fill(); c.globalAlpha = 1;
+      inkFill(c, () => { inkPen(c, A, 1.6 * u, 0, 0, 1); inkPen(c, B, 1.6 * u, 0, 0, 2) }); yield;
       const fine = (f, w, d) => { inkPath(c, side(f)); c.lineWidth = w * u; c.setLineDash(d.map(v => v * u)); c.lineDashOffset = f * 31 * u; c.stroke(); c.setLineDash([]) };
       if (hw > 3) { fine(1 - 1.9 / hw, .5, [26, 3, 9, 4]); fine(-1 + 1.9 / hw, .5, [22, 4, 12, 3]) } if (hw > 5.5) { fine(1 - 4.2 / hw, .36, [14, 6, 5, 9]); fine(-1 + 4.2 / hw, .36, [12, 7, 7, 8]) } if (hw > 9) { fine(.12, .32, [9, 14]); fine(-.2, .32, [7, 17]) } yield;
     }
@@ -156,7 +156,7 @@ function* inkGen(c, V, u = 1) {
   for (const C of CREEKS) { if (!seen(C.pts)) continue; const P = inkCurve(px(C.pts), 3), w = clamp((C.segs[0] ? C.segs[C.segs.length >> 1].wb : 1) * k * .5, .9 * u, 2.4 * u); inkCut(c, () => { inkPath(c, P); c.lineWidth = w + 4 * u; c.stroke() }); inkFill(c, () => inkPen(c, P, w, 60 * u, 0, 3)); yield }
   const pond = (P, f) => { const O = []; for (let i = 0; i <= 18; i++) { const a = i % 18 / 18 * TAU; let r = P.R; for (let n = 0; n < 6; n++) r = lerp(r, P.R / (1 + .12 * n2((P.x + cos(a) * r) / 9 + P.k, (P.z + sin(a) * r) / 9)), .6); O.push(X(P.x + cos(a) * r * f), Y(P.z + sin(a) * r * f)) } return inkCurve(O, 4) };
   for (const P of PONDS) {
-    if (!inn(P.x, P.z, P.R * 1.4 + m)) continue; const r = P.R * k / u; inkCut(c, () => { inkPath(c, pond(P, 1)); c.fill() });
+    if (!inn(P.x, P.z, P.R * 1.4 + m)) continue; const r = P.R * k / u; inkCut(c, () => { inkPath(c, pond(P, 1)); c.fill() }); c.globalAlpha = INK_WASH; c.fill(); c.globalAlpha = 1;
     inkFill(c, () => inkPen(c, pond(P, 1), 1.3 * u, 0, 0, P.k)); for (const [d, w, D] of [[2, .5, [30, 3]], [4.6, .4, [18, 6, 7, 5]], [8, .34, [12, 11]], [12.5, .3, [8, 17]]]) if (r > d + 2) { inkPath(c, pond(P, 1 - d / r)); c.lineWidth = w * u; c.setLineDash(D.map(v => v * u)); c.stroke(); c.setLineDash([]) } yield;
   }
 
@@ -168,7 +168,7 @@ function* inkGen(c, V, u = 1) {
     /* is it wooded here? a few of the world's own trees in reach say so, and of what kind */
     let n = 0, sp = 0, D = 0; const R = max(TS, tx * .55); for (let t = 0; t < 4; t++) { const T_ = treeAt(floor((x + (hsh(i, j, 85 + t) - .5) * 2 * R) / TS), floor((z + (hsh(j, i, 85 + t) - .5) * 2 * R) / TS)); if (T_) { n++; if (n == 1 || q < .5) sp = T_.sp } }
     const gap = n2(x * k / u / 44 + 7, z * k / u / 34) + .45 * n2(x * k / u / 19, z * k / u / 17 + 5), y = Y(z);   // (groups of them with room between, never one even carpet)
-    if (n < 1 || n == 1 && q > .5 || gap < .02) { if (n < 2 && q < .035 && !way(x, z) && !wet(x, z)) inkTree(c, X(x), y, s * .8, 3, q, u); continue }
+    if (n < 1 || n == 1 && q > .5 || gap < .07) { if (n < 2 && q < .035 && !way(x, z) && !wet(x, z)) inkTree(c, X(x), y, s * .8, 3, q, u); continue }
     if ([0, .4, .8].some(f => way(x, z - f * s / k)) || [-.3, .3].some(f => way(x + f * s / k, z - .1 * s / k)) || wet(x, z)) continue;
     const r = regAt(x, z, 9 * u / k); if (r) continue;
     inkTree(c, X(x), y, s, hsh(i, j, 91) < .6 && inkKind(sp) == 2 && q < .34 ? 0 : inkKind(sp), q, u);
@@ -219,9 +219,9 @@ function inkThing(c, x, y, yaw, k, u, kind) {
 function inkPlace(c, x, y, r, k, u) {
   const B = HOUSE[r.t]; c.save(); c.translate(x, y);
   if (B) {
-    c.rotate(-r.yaw); const q = max(k, 5.2 * u / B.w), w = B.w * q, l = B.l * q, d = (B.door || .8) * q;
+    c.rotate(-r.yaw); const q = max(k, 5.6 * u / B.w), w = B.w * q, l = B.l * q, d = (B.door || .8) * q;
     inkCut(c, () => { c.beginPath(); c.rect(-w, -l, 2 * w, 2 * l); c.lineWidth = 4.5 * u; c.stroke(); c.fill() });
-    c.beginPath(); for (let i = -l + 1.6 * u; i < l; i += 2.1 * u) { c.moveTo(0, i); c.lineTo(w, i) } c.lineWidth = .7 * u; c.stroke();
+    c.beginPath(); c.rect(0, -l, w, 2 * l); c.fill();   // (one half of the roof lies in the shade)
     inkFill(c, () => { inkPen(c, [0, -l, 0, l], 1 * u); for (const P of [[-d, l, -w, l, -w, -l, w, -l, w, l, d, l]]) for (let i = 0; i < P.length - 2; i += 2) inkPen(c, [P[i], P[i + 1], P[i + 2], P[i + 3]], (i > 3 ? 2.2 : 1.6) * u, 0, 0, i) });
   } else if (r.t == 'camp') {
     const s = 4.6 * u; inkCut(c, () => { c.beginPath(); c.arc(0, -s * .2, s * 1.5, 0, TAU); c.fill() });
@@ -271,7 +271,7 @@ function* inkSheetGen(c, V, u = 1) {
   const m = 9 * u; c.lineWidth = 1.5 * u; c.strokeRect(X + m, Y + m, W - 2 * m, W - 2 * m); c.lineWidth = .7 * u; c.strokeRect(X + m + 3.4 * u, Y + m + 3.4 * u, W - 2 * m - 6.8 * u, W - 2 * m - 6.8 * u);
   /* the grid (36f), and north and the scale clear of its letters */
   yield; gridRule(c, X, Y, W, u); yield; const gl_ = gridH(W, u) + 5 * u;
-  const x = X + W - m - 24 * u - gl_, y = Y + m + 32 * u + gl_; inkCut(c, () => { c.beginPath(); c.arc(x, y - 4 * u, 27 * u, 0, TAU); c.fill() }); inkFill(c, () => { c.moveTo(x, y - 26 * u); c.lineTo(x + 7 * u, y + 5 * u); c.lineTo(x, y); c.lineTo(x - 7 * u, y + 5 * u); c.closePath(); inkWrite(c, 'N', x - 5 * u, y + 9 * u, 12 * u, 1.7 * u) });
+  const x = X + W - m - 24 * u - gl_, y = Y + m + 39 * u + gl_; inkCut(c, () => { c.beginPath(); c.arc(x, y - 4 * u, 27 * u, 0, TAU); c.fill() }); inkFill(c, () => { c.moveTo(x, y - 26 * u); c.lineTo(x + 7 * u, y + 5 * u); c.lineTo(x, y); c.lineTo(x - 7 * u, y + 5 * u); c.closePath(); inkWrite(c, 'N', x - 5 * u, y + 9 * u, 12 * u, 1.7 * u) });
   const ft = S.units != 'met', M = ft ? 1000 : 300, L = M / (ft ? 3.28084 : 1) * k, t = M + (ft ? ' FT' : ' M'), h = 9 * u, a = X + m + 10 * u + gl_, b = Y + W - m - 10 * u - gl_;
   inkCut(c, () => c.fillRect(a - 3 * u, b - 21 * u, max(L, inkWide(t, h)) + 6 * u, 25 * u));
   c.fillRect(a, b, L, 1.3 * u); c.fillRect(a, b - 2.4 * u, L / 2, 3 * u); for (const q of [0, .5, 1]) c.fillRect(a + L * q - .6 * u, b - 5 * u, 1.2 * u, 6 * u); inkFill(c, () => inkWrite(c, t, a + max(0, (L - inkWide(t, h)) / 2), b - 18 * u, h, 1.25 * u)); yield;

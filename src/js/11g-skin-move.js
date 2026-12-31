@@ -101,7 +101,7 @@ class SkinRig extends Rig {
     for (let i = 0; i < 2; i++) {
       const H = this.hd[i], on = this.quad > .5 && !low, sw = on && H.s >= 0, C = this.fc4[i]; let c1, c2, fan = .04;
       if (low) c1 = .30 + .06 * sin(this.clk * 1.7 + i), c2 = .45; else if (on) sw ? (c1 = .45, c2 = .55) : (c1 = .10, c2 = .16, fan = .17);
-      else if (e.state == 'tree') c1 = .62, c2 = .75, fan = .10; else if (e.state == 'hold' || e.state == 'kill' || a.n == 'slam' || a.n == 'mthrow') c1 = .70, c2 = .80;
+      else if (e.state == 'tree') c1 = .62, c2 = .75, fan = .10; else if (e.state == 'hold' || e.state == 'kill' || a.n == 'slam' || a.n == 'mthrow' || a.n == 'hang' || a.n == 'drag' && i) c1 = .70, c2 = .80;
       else if (a.n == 'claw' || a.n == 'grab') { const t = a.t || 0, k = smooth(.3, .42, t); c1 = lerp(-.25, a.n == 'grab' ? .75 : .35, k); c2 = lerp(.45, a.n == 'grab' ? .95 : .7, k); fan = .22 * (1 - k) + .08 }
       else if (a.n == 'smash') c1 = 1.25, c2 = 1.25; else if (e.carry && i) c1 = .8, c2 = .9; else if (this.air > .4) c1 = .05, c2 = .4, fan = .2; else c1 = .42, c2 = .55;
       C[0] = D(C[0], c1, 15); C[1] = D(C[1], c2, 15); this.fan[i] = D(this.fan[i], fan, 13);
@@ -135,9 +135,9 @@ class SkinRig extends Rig {
   }
   /* the person it goes about as: somebody with that look, who does what it does */
   person(e) {
-    let h = this.hu; if (!h || this.huA !== e.dis) { this.huA = e.dis; h = this.hu = mkHunter0({id: e.id, ap: e.dis, name: ''}); h.lt = h.tool = null; h.rig = this.hum; h.of = e; h.sk = 1 }
-    for (const k of ['pos', 'vel', 'yaw', 'look', 'pitch', 'ground', 'crouch', 'seed', 'land', 'jp', 'sv', 'deadDir', 'deadT', 'deadAt', 'tree', 'tr', 'cp', 'climb', 'offEdge', 'gore', 'stag', 'st', 'wade', 'wsw', 'wd', 'chr']) if (e[k] !== undefined) h[k] = e[k];
-    h.state = /^(dead|down)$/.test(e.state) ? e.state : 'ok'; h.anim = e.anim && !MUP[e.anim.n] ? e.anim : null; h.atP = e.atP; h.act = h.use = null; h.life = 100; h.id = e.id; h.fpv = e.fpv; h.fat = e.dis.b || 0; h.show = e.show; return h;
+    let hu = this.hu; if (!hu || this.huA !== e.dis) { this.huA = e.dis; hu = this.hu = mkHunter0({id: e.id, ap: e.dis, name: ''}); hu.lt = hu.tool = null; hu.rig = this.hum; hu.of = e; hu.sk = 1 }
+    for (const k of ['pos', 'vel', 'yaw', 'look', 'pitch', 'ground', 'crouch', 'seed', 'land', 'jp', 'sv', 'deadDir', 'deadT', 'deadAt', 'tree', 'tr', 'cp', 'climb', 'offEdge', 'gore', 'stag', 'st', 'wade', 'wsw', 'wd', 'chr']) if (e[k] !== undefined) hu[k] = e[k];
+    hu.state = /^(dead|down)$/.test(e.state) ? e.state : 'ok'; hu.anim = e.anim && !MUP[e.anim.n] ? e.anim : null; hu.atP = e.atP; hu.act = hu.use = null; hu.life = 100; hu.id = e.id; hu.fpv = e.fpv; hu.fat = e.dis.b || 0; hu.show = e.show; return hu;
   }
   /* both sets of bones, hung on joints that lie between the two bodies' own, the person's joints made wrong by w first */
   join(e, f, w) {

@@ -64,6 +64,8 @@ function ageAfter(was) {
 function ageSet(v, k) {
   const was = ageState();
   Object.assign(AGE, {v, at: '', k: k || '', p: k ? 1 : 0, d: v == 'm' ? 1 : AGE.d, o: '', w: []});
+  /* 18 or older, said just now: chat, voice and private messages with friends are on (owner message 357); each can be switched off */
+  if (v == 'a' && was != 'a') { S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), chat: 1, feed: 1, dm: 1, voice: 1}; saveAll() }
   ageSave(); ageTell(); ageAfter(was);
 }
 let ageWait = null;                                                          // who waits for the server's answer to a code
@@ -134,13 +136,13 @@ function ageForm() {
 const AGE_SURE = 'It cannot be changed later.';
 function ageStep(step) {
   const C = $('warn').querySelector('.card'); C.textContent = ''; C.dataset.step = step;
-  const row = L => { const r = el('div', 'agebtns'); for (const [t, cls, fn, id] of L) { const b = el('button', cls, t); if (id) b.id = id; b.onclick = fn; if (t == 'Go back') b.dataset.goback = 1; r.append(b) } return r };
+  const row = L => { const r = el('div', 'agebtns'); for (const [t, cls, fn, id] of L) { const b = el('button', cls, t); if (id) b.id = id; b.onclick = fn; if (t == 'Back') b.dataset.goback = 1; r.append(b) } return r };
   let first = null;
   const logo = el('p', 'logo lsm', 'Grimwood'); logo.append(el('em', null, 'Party')); logo.setAttribute('aria-hidden', 'true'); C.append(logo);
-  if (step == 'sure') C.append(el('h2', null, 'You are under 18. Is that right?'), el('p', null, AGE_SURE), row([['Yes, that is right', 'sm', () => ageSet('m')], ['Go back', 'txt', () => ageStep('ask')]]));
+  if (step == 'sure') C.append(el('h2', null, 'You are under 18. Is that right?'), el('p', null, AGE_SURE), row([['Yes, that is right', 'sm', () => ageSet('m')], ['Back', 'txt', () => ageStep('ask')]]));
   else if (step == 'parent') {
     const f = ageForm(), done = () => f.go(); f.on = done; first = DEV == 'touch' ? null : f.first;
-    C.append(el('h2', null, 'Set it up for your child'), f.box, row([['Done', 'big', done], ['Go back', 'txt', () => ageStep('ask')]]));
+    C.append(el('h2', null, 'Set it up for your child'), f.box, row([['Done', 'big', done], ['Back', 'txt', () => ageStep('ask')]]));
   } else C.append(el('h2', null, 'Are you 18 or older?'), el('p', null, 'This game is meant to be scary. Your answer sets it up for you.'),
     row([['I am 18 or older', 'sm', () => ageSet('a'), 'wY'], ['I am under 18', 'sm', () => ageStep('sure'), 'wM'], ...(ageCan() ? [['I am a parent setting this up for my child', 'txt', () => ageStep('parent'), 'wP']] : [])]));
   if (step != 'ask' && !first && DEV != 'touch') first = C.querySelector('button');

@@ -46,7 +46,6 @@ const SCREENS = [
   ['set-display', `openSet('display')`, 2],
   ['set-sound', `openSet('sound')`, 2],
   ['set-controls', `ctlTab=null;openSet('controls')`, 2],
-  ['set-controls-gen', `ctlTab='gen';openSet('controls')`, 2],
   ['set-controls-kb', `ctlTab='kb';openSet('controls')`, 2],
   ['set-controls-pad', `ctlTab='pad';openSet('controls')`, 2],
   ['set-access', `openSet('access')`, 2],

@@ -16,7 +16,7 @@ if (await p.isVisible('#wY')) await E(`$('wY').click();0`);
 await E(`S.calm=1;menuScene();openCust('body');0`);
 const base = await J(`return {btn:document.querySelectorAll('#loBar button').length, btnId:$('loBtn').id, popHidden:$('loPopW').hidden, groups:[...document.querySelectorAll('#ctabs .ctglabel')].map(e=>e.textContent)}`);
 ok(base.btn == 1 && base.btnId == 'loBtn' && base.popHidden, 'one Loadout button sits in the bar and the popup starts closed', base);
-ok(base.groups.length == 2 && /^Person/.test(base.groups[0]) && /^Loadout — /.test(base.groups[1]), 'the Person and Loadout tab groups stay clear', base);
+ok(base.groups.length == 2 && /^Person/.test(base.groups[0]) && /^Loadout\w/.test(base.groups[1]), 'the Person and Loadout tab groups stay clear', base);
 await E(`$('loBtn').click();0`);
 const opened = await J(`return {shown:!$('loPopW').hidden, cur:document.querySelectorAll('#loPop .loPick[aria-pressed=true]').length, ics:document.querySelectorAll('#loPop .loCard .loIc').length, sizes:document.querySelectorAll('#loPop .loSizes button,#loPop [data-sz]').length, edits:document.querySelectorAll('#loPop .loEdit').length, add:!$('loNew').disabled, del:$('loDel-l1').disabled}`);
 ok(opened.shown && opened.cur == 1 && opened.ics == 6 && opened.sizes == 0 && opened.edits == 1 && opened.add && opened.del, 'the popup shows one loadout marked in use, six icons, an Edit button, no size controls, Add and no Remove on the only one', opened);
@@ -33,9 +33,9 @@ await E(`$('loSet-l1').click();0`);
 const picked = await J(`return {name:ME.loadouts[0].name, ic:ME.loadouts[0].ic, pressed:document.querySelector('#loIc-l1-leaf').getAttribute('aria-pressed'), btnIcon:$('loBtn').querySelector('.loIco svg').innerHTML.includes('M5 19C5 10'), dirty:!$('bCSave').disabled, stored:(JSON.parse(localStorage.getItem('gw_loadouts'))||[])[0].ic||'', icos:getComputedStyle(document.querySelector('#loPop .loIcos')).display}`);
 ok(picked.name == 'Winter' && picked.ic == 'leaf' && picked.pressed == 'true' && picked.btnIcon && picked.dirty && picked.stored == before.stored && picked.icos == 'none', 'Set name applies the new name and icon together, closes Edit, and is a draft until Save', picked);
 /* one fixed window: no size controls, and the same width after closing and opening again */
-const w1 = await E(`$('loPop').getBoundingClientRect().width`);
+const w1 = await E(`$('loPop').offsetWidth`);/* (not its rectangle: it grows a little as it opens) */
 await E(`$('loClose').click();$('loBtn').click();0`);
-const fixed = await J(`return {sizes:document.querySelectorAll('#loPop .loSizes button,#loPop [data-sz]').length, w:$('loPop').getBoundingClientRect().width, stored:localStorage.getItem('gw_losize')}`);
+const fixed = await J(`return {sizes:document.querySelectorAll('#loPop .loSizes button,#loPop [data-sz]').length, w:$('loPop').offsetWidth, stored:localStorage.getItem('gw_losize')}`);
 ok(fixed.sizes == 0 && Math.abs(fixed.w - w1) < 1 && fixed.stored == null, 'the popup is one fixed window with no size controls (' + Math.round(w1) + 'px)', fixed);
 /* add up to four: New with unsaved changes asks first, Save in that question keeps the icon and adds the loadout */
 await E(`$('loNew').click();0`);

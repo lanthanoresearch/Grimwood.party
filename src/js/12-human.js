@@ -199,7 +199,7 @@ function drawChars(P, vp, f, LU, cam, ents) {
        the light clothes with their open seams, the plain hands and shoes were all that showed (owner message 246) */
     const far = cam ? dist(e.pos, cam) : 0, d = e.show ? min(far, SHOWN_D) : far;
     /* only your own first-person view hides your head, and only once the camera is inside it */
-    const W = r.w, hide = main && (e.of || e) === CAMV.hide && W && W.hea && dist(cam, W.hea) < .5 * (r.k || 1) ? 1 : 0;
+    const W = r.w, hide = main && (e.of || e) === CAMV.hide && W && W.hea && dist(cam, W.hea) < (e.fpv && r.DO && r.DO.w > .02 ? .9 /* bent over something, the eyes a little above the head */ : .5) * (r.k || 1) ? 1 : 0;
     setU(P, {uB: CHNB >= BN ? r.B : r.B.subarray(0, CHNB * 16), uHide: hide, uCut: e.cut || [0, 0, 0, 0], uOnly: e.only ?? -1, uTorn: 0, uPart: e.part || [0, 0, 0, 0]});
     K.hide = hide;
     if (main) setU(P, {uRw: wxBody(e)});

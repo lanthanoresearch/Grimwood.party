@@ -280,3 +280,32 @@ Round 4 (a second look at the merged branch):
   ended the tap: allow it, and nothing was on. A tap now waits for the answer (another window still ends it, within a
   second of the microphone coming), and a refused or lost microphone ends it, so the next tap tries again.
 - Run again after it: all voice and chat tests. An echo nobody expected is noticed after 5 s of talk (two runs of two).
+
+## Voice everywhere (owner message 359): stream w359/voice
+Any two adults in one game hear each other, on any device and network the game itself works on. Where a direct connection
+does not carry a voice, it goes through the game's own server on the connection the game already has
+(`src/js/96d-voice-relay.js`, `server/chat.js`, `vr` in docs/PROTOCOL.md). Per person and direction, never both at once;
+direct as soon as it works. Never stored or logged; the same rules as every other voice.
+
+Each way a voice can fail, and what happens now:
+- No direct connection and no TURN, or no WebRTC at all: through the server from the first word.
+- Connected but carrying nothing: noticed after two to a few seconds (each side says whose voice really arrives), then through the server.
+- Offer, answer, request or addresses lost, or both calling at once: sent again after 4 s; the server carries the voice meanwhile.
+- Coming in late, the host leaving, the game's connection dropping, another network: the voice comes back by itself, and a
+  talk button still held goes on talking.
+- Page hidden: nothing is sent to it; seen again, it is heard again.
+- Sound not started, interrupted (a call on an iPhone), or a clock that says it runs and stands still: started again; where
+  the browser wants a press, one line asks for it.
+- Microphone refused, missing, taken by another app, unplugged, silent: one sentence at the button on what to do; the others
+  are still heard. An ended microphone is opened anew by itself.
+- Let go before the microphone opened: it does not stay on. A finger that slides off the button still talks until it lifts.
+
+Tests: `test-voice-link` (all of these on a made-up network, in Node), `test-voice-relay` (the sums), `test-chat-server`
+(the server's rules and limits), `test-voice-fallback` (real pages in Chromium).
+Not tried on a real phone, in Safari, Firefox or Samsung's browser, with Bluetooth, or on real mobile networks. An iPhone
+that is on silent may still play nothing: the Voice tab says so.
+- A listener's line that can hardly carry the game: voices are left out one at a time, whole ones, before the game gets late
+  (`vrFits` in `server/chat.js`, `scripts/test-voice-slow.mjs`). Before that rule four people talking made the game 7 s late there.
+- The mic button hidden or moved while it is held (the game cut off, the night starting): letting go counts anywhere.
+- A page too busy to keep up (a slow phone while a night loads) stutters on the way through the server: that way is worked by the
+  page itself. A direct connection does not have that.

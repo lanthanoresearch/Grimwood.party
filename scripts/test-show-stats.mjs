@@ -108,7 +108,7 @@ for (const f of readdirSync('src/js').filter(f => /^(3[5-9]|4\d|5\d|8[5-7])/.tes
    damage of a bat or a gun, protection, warmth, weight and walking noise). The name itself has no numbers. */
 for (const f of FIELDS.filter(f => !f.look)) for (const i of f.list) {
   const T = J(`thingShown(wornAp(cleanAp(${JSON.stringify({...plain, [f.k]: i})})),'${f.tab}','${f.k}')`), c = T, st = J(`thingStats(thingShown(wornAp(cleanAp(${JSON.stringify({...plain, [f.k]: i})})),'${f.tab}','${f.k}'))`);
-  const none = !/^(Bare|None|Nothing|No scarf|Your belt|The paper map)/.test(c.n) && !(c.f == 'st' && c.n == 'Nothing') && !(c.f == 'bo' && !c.i) && !(c.f == 'so' && !c.i);
+  const none = !/^(Bare|None|Nothing|No scarf|The paper map)/.test(c.n) && !(c.f == 'st' && c.n == 'Nothing') && !(c.f == 'bo' && !c.i) && !(c.f == 'so' && !c.i);
   check(c.n && !/\d|%/.test(c.n), ` the name on the card of ${f.name} ${i} has no numbers: ${c.n}`);
   /* (a purely cosmetic option changes no number anywhere, so its card has none to show) */
   const quietOne = quiet.includes(`${f.name}: ${f.opts[i] || 'colour ' + (i + 1)}`);

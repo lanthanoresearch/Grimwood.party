@@ -43,6 +43,9 @@ function labPale(L) {
 /* name: [what is played, volume, distance at full volume, rolloff] as SND (60-audio) */
 Object.assign(SND, {pshriek: ['pshriek', 2.2, 17, .92], pchit: ['pchit', 1.15, 6.5, 1], pwheeze: ['pwheeze', .8, 4.5, 1.2], pyelp: ['pyelp', 1.6, 10, 1], pclick: ['ptongue', .85, 8, 1], pslash: ['pslash', 1, 5, 1.1], pstep: ['pstep', .62, 3, 1.15], pcreep: ['pcreep', .5, 2.4, 1.25]});
 if (!SND.mhurt) SND.mhurt = SND.mdown;
+/* the rest about them, as AU_SX and AU_RANK (69-audio-tick) say it for the Beast; its throat is lower down: it stands lower */
+Object.assign(AU_SX, {pshriek: {bus: 'voice', pri: 5, h: 1.9, duck: .4, dh: 1.6, send: .7, echo: 1}, pchit: {bus: 'voice', pri: 4, h: 1.9, duck: .1, send: .5}, pwheeze: {bus: 'voice', h: 1.9}, pyelp: {bus: 'voice', pri: 4, h: 1.9, duck: .2, send: .6, echo: 1}, pclick: {bus: 'voice', h: 1.9}, pslash: {bus: 'voice', pri: 3}, pstep: {h: 0}, pcreep: {h: 0, pri: 1}});
+Object.assign(AU_RANK, {pwheeze: 0, pclick: 1});
 const PALE_VOICE = {roar: 'pshriek', growl: 'pchit', mbreath: 'pwheeze', sniff: 'pwheeze', clicks: 'pchit', mdown: 'pyelp', mhurt: 'pyelp', sense: 'pclick', mswing: 'pslash'};
 /* whose sound is it? By the number it came with, or by where it is */
 function paleSnd(n, p, v, id) {

@@ -114,7 +114,7 @@ const lateBot = () => pubEndT() > 0 && modeId() == 'classic' && 2 * lastLeft() <
 function lateRuleOK() {
   if (pubEndT()) return pubLeft() >= PUB_LATE;   // the public game takes people in until the next one is close (55d-public)
   const id = modeId(), H = hunters().filter(h => !h.left);
-  if (id == 'classic') { const L = H.filter(h => alive(h) && !h.kst), n = L.length; return !G.inf ? G.t < G.len * .5 : n * 2 > H.length && n > lastN() + 1 || pubEndT() > 0 && n > lastN() && L.some(h => h.ai && !h.own && aiIsBot(h.id)) || n == H.length/* nobody is gone yet: a game of two turned everybody away from the first second */ }
+  if (id == 'classic') { const L = H.filter(inIt), n = L.length; return !G.inf ? G.t < G.len * .5 : n * 2 > H.length && n > lastN() + 1 || pubEndT() > 0 && n > lastN() && L.some(h => h.ai && !h.own && aiIsBot(h.id)) || n == H.length/* nobody is gone yet: a game of two turned everybody away from the first second */ }
   if (id == 'obj') return goalsOf() < 2 || goalsDone() < goalsOf() - 1 || pubEndT() > 0 && !H.some(h => h.out);
   if (id == 'hunt') return G.inf || G.len - G.t > min(120, G.len * .15);
   return true;

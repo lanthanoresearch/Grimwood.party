@@ -1,13 +1,14 @@
 /* ===== The end of the night: the map first, then each of them where they are (docs/work/end-of-night.md) =====
    After the sunrise the results open on the map of the night, black ink on old paper (92b): the way each person went, and an X on
-   a blood stain where somebody died, exactly there. Nobody who lived, no monster and no way of a monster is on it, no words, and
+   a blood stain where somebody died, exactly there; every life of everybody, where people had more than one (message 276: the
+   button on their row goes through them one by one, endLives). Nobody who lived, no monster and no way of a monster is on it, no words, and
    nothing on it can be pressed (owner message 250). It can be pushed about and brought nearer. Beside it (below it on an
    upright phone) is the list: a row under the pointer or the keys lights up that person's way and X (the rest go faint);
    pressed, the camera leaves the map: the ink gives way to the real woods from above, and in one move it comes down through
    the trees to them, where and how they really lie (92c). There you can turn round them
    (92d, the same camera as spectating), go to the next one, or back up to the map.
    EN.mode: 'map', 'fly' (up, down or across) or 'look'. EN.at is who it is at or on the way to, EN.hi who is lit up. */
-const EN = {mode: '', L: [], hi: -1, at: -1, V: null, key: '', cover: 0, peek: 0, warm: null, cut: null, drag: null, R: null, from: -1, pts: new Map(), g: null};
+const EN = {mode: '', L: [], hi: -1, lf: -1, at: -1, V: null, key: '', cover: 0, peek: 0, warm: null, cut: null, drag: null, R: null, from: -1, pts: new Map(), g: null};
 const EN_FOV = .5;
 /* every X on the map is ink on the sheet too: 44 m of paper across (the blood blot is 26 m), so it stays the same size
    against the land when the map is brought nearer, pushed about, or seen on a phone (owner: like ink and blood on the map) */
@@ -22,7 +23,7 @@ const EN_TREES = 60, enTrees = () => EN.mode == 'fly' && OC.c > Q.l1 * .4 ? max(
 /* ---------- opening and closing ---------- */
 function endOpen(R, hist) {
   EN.t0 = performance.now(); EN.stuck = EN.lit = 0; nmClean(R);
-  EN.R = R; EN.hi = EN.at = EN.from = -1; EN.pts.clear(); EN.g = null; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
+  EN.R = R; EN.hi = EN.lf = EN.at = EN.from = -1; EN.pts.clear(); EN.g = null; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
   EN.L = [...R.P.map((p, i) => ({p, i, mon: 0, name: cleanName(p.n) || 'Someone', kind: p.out ? 'out' : p.ok ? 'live' : 'dead'})),
     ...R.M.map((p, i) => ({p, i: R.P.length + i, mon: 1, name: cleanName(p.n) || kindName(p.sk ?? i, resKinds(R)), kind: p.ok ? 'live' : 'dead'}))];
   endPlaces();
@@ -33,6 +34,8 @@ function endOpen(R, hist) {
   });
   const K = $('enK'); K.textContent = '';
   for (const q of EN.L) {
+    q.lv = q.mon ? [] : (q.p.lvs || []).map((e, n) => ({i: q.i, n, old: 1, at: e.dp || null})).filter(x => x.at); endLives(q);
+    for (const x of q.lv) { const b = x.mk = el('i', 'enm old'); b.setAttribute('aria-hidden', 'true'); b.innerHTML = enGlyph({i: q.i + x.n * 7 + 3, kind: 'dead'}); K.append(b) }
     if (!q.at || q.mon || q.kind != 'dead') { q.mk = null; continue }
     const b = q.mk = el('i', 'enm'); b.setAttribute('aria-hidden', 'true'); b.innerHTML = enGlyph(q); K.append(b);
   }
@@ -84,7 +87,7 @@ function endHead(R) {
   if (off) { E.hidden = true; E.style.visibility = '' }
   return EN.hy;
 }
-function endDate(R) { const e = $('ek'); for (let n = 0; n < 4; n++) { resWords(R, n); if (e.scrollWidth <= e.clientWidth + 1) break } }
+function endDate(R) { const e = $('ek'); for (let n = 0; n < 5; n++) { resWords(R, n); if (e.scrollWidth <= e.clientWidth + 1) break } }
 /* the land of this night for this screen: started while the sun comes up, so it is there when the results open */
 function endLand(R) {
   const W = innerWidth, H = innerHeight, F = endFree(), key = [R.at, W, H, F.x, F.y, F.w, F.h, G.worldCode].join(); if (EN.key == key) return;
@@ -113,7 +116,7 @@ function endLayout(first) {
    outside its frame are not there */
 function endMarks() {
   const V = EN.V, F = V.F, all = endAt0();
-  for (const q of EN.L) {
+  for (const q of EN.L.flatMap(q => [...q.lv, q])) {
     if (!q.mk) continue; q.sx = V.X(q.at[0]); q.sy = V.Y(q.at[1]); if (all) { q.sx = clamp(q.sx, F.x, F.x + F.w); q.sy = clamp(q.sy, F.y, F.y + F.h) }
     const inn = q.sx >= F.x - 2 && q.sy >= F.y - 2 && q.sx <= F.x + F.w + 2 && q.sy <= F.y + F.h + 2; if (q.mk.hidden == inn) q.mk.hidden = !inn; q.mk.style.setProperty('--ew', (EN_MK * V.k).toFixed(2) + 'px'); if (inn) { q.mk.style.left = q.sx + 'px'; q.mk.style.top = q.sy + 'px' }
   }
@@ -136,7 +139,7 @@ const endAt0 = () => EN.V === EN.V0 || abs(EN.V.k / EN.V0.k - 1) < .02 && hypot(
 /* how far out it goes: the whole sheet */
 const endK0 = () => min(EN.V0.k, min(EN.V0.F.w, EN.V0.F.h) / 2 / INK_SHEET), endK1 = () => max(EN.V0.k, min(EN.V0.k * 12, 9));
 function endDraw() {
-  if (!EN.R || !EN.V) return; const C = $('enY'), V = EN.V, o = 1 + 2 * NM_OVER, w = round(V.W * o * EN.q), h = round(V.H * o * EN.q); if (C.width != w || C.height != h) { C.width = w; C.height = h } nmWays(C, V, EN.R, EN.hi, EN.L.filter(q => q.kind == 'dead' && q.mk && !q.mk.hidden && !q.p.ov && !q.p.lv && q.p.how != 'left').map(q => ({i: q.i, x: q.sx, y: q.sy, sd: q.i * 13 + (EN.R.at || 0) % 997}))); if (EN.mode == 'map') enMapAt(1, null);
+  if (!EN.R || !EN.V) return; const C = $('enY'), V = EN.V, o = 1 + 2 * NM_OVER, w = round(V.W * o * EN.q), h = round(V.H * o * EN.q); if (C.width != w || C.height != h) { C.width = w; C.height = h } nmWays(C, V, EN.R, EN.hi, EN.L.flatMap(q => [...q.lv, q.kind == 'dead' && !q.p.ov && !q.p.lv && q.p.how != 'left' && q]).filter(q => q && q.mk && !q.mk.hidden).map(q => ({i: q.i, n: q.old ? q.n : q.p.lvs ? q.p.lvs.length : 0, old: q.old, x: q.sx, y: q.sy, sd: q.i * 13 + (q.old ? q.n * 5 + 2 : 0) + (EN.R.at || 0) % 997})), EN.lf); if (EN.mode == 'map') enMapAt(1, null);
 }
 /* the paper: made once for a size of the screen, a few rows at a time; until then it is one plain colour */
 function endPaper() {
@@ -145,10 +148,26 @@ function endPaper() {
 }
 /* a row under the pointer or the keys lights up, and with it that person's way and X on the map */
 function endLight(b, i) { b.addEventListener('pointerenter', e => { if (e.pointerType != 'touch' && !EN.g) endHi(i) }); b.addEventListener('pointerleave', e => { if (e.pointerType != 'touch' && EN.hi == i && !EN.g) endHi(-1) }); b.addEventListener('focus', () => { if (DEV != 'touch') endHi(i) }) }
-function endHi(i) {
-  if (EN.mode != 'map' || EN.hi == i) return; EN.hi = i;
-  for (const q of EN.L) { q.mk && q.mk.classList.toggle('on', q.i == i); q.row && q.row.setAttribute('aria-pressed', q.i == i) }
+function endHi(i, lf = -1) {
+  if (EN.mode != 'map' || EN.hi == i && EN.lf == lf) return; EN.hi = i; EN.lf = lf;
+  for (const q of EN.L) { for (const x of [...q.lv, q]) x.mk && x.mk.classList.toggle('on', q.i == i && (lf < 0 || (x.old ? x.n : (q.p.lvs || []).length) == lf)); endLives(q, 1); q.row && q.row.setAttribute('aria-pressed', q.i == i) }
   $('enK').classList.toggle('one', !!EN.L[i] && !EN.L[i].mon); cancelAnimationFrame(EN.raf); EN.raf = requestAnimationFrame(() => fenced('night map', endDraw));
+}
+/* Somebody who had more than one life: a small button on their row goes through the ways of them on the map, all together, then
+   the first, the second and so on, and all together again (owner message 276) */
+function endLives(q, say) {
+  const n = q.mon ? 0 : (q.p.lvs || []).length + 1; if (n < 2 || !q.row) return;
+  let b = q.lvb; const k = EN.hi == q.i && EN.lf >= 0 ? EN.lf : -1;
+  if (!say) {
+    const W = q.row.closest('.rwf') || (() => { const w = el('div', 'rwf'); q.row.replaceWith(w); w.append(q.row); return w })(); W.classList.add('lvs');
+    b = q.lvb = el('button', 'rwlv'); b.type = 'button'; b.append(el('span'), el('i')); b.lastChild.setAttribute('aria-hidden', 'true');
+    b.onclick = e => { e.stopPropagation(); if (EN.mode != 'map') return; const k = EN.hi == q.i ? EN.lf : -1; endHi(q.i, k + 1 < n ? k + 1 : -1) };
+    b.addEventListener('focus', () => { if (DEV != 'touch' && EN.hi != q.i) endHi(q.i) }); b.addEventListener('pointerenter', e => { if (e.pointerType != 'touch' && !EN.g && EN.hi != q.i) endHi(q.i) });
+    b.addEventListener('pointerleave', e => { if (e.pointerType != 'touch' && !EN.g && EN.lf < 0 && EN.hi == q.i) endHi(-1) });   // (one of their lives stays lit until another row is)
+    q.row.after(b);
+  }
+  if (!b) return; const t = k < 0 ? n + ' lives' : 'Life ' + (k + 1) + ' of ' + n; if (b.firstChild.textContent != t) b.firstChild.textContent = t;
+  b.classList.toggle('on', k >= 0); b.setAttribute('aria-label', q.name + ': ' + (k < 0 ? 'show each of the ' + n + ' lives on the map' : t));
 }
 /* ---------- moving the map ---------- */
 /* k px a metre with (wx, wz) in the middle (mid: of the free part, not of the screen), kept to the sheet */
@@ -202,7 +221,7 @@ function endThere() { endMode('look'); OC.dT = EN.want || OC.dT; OC.turned = 0 }
 function endUp() {
   if (EN.mode != 'look' && EN.mode != 'fly' || EN.cut || EN.mode == 'fly' && EN.at < 0) return;
   const back = EN.at; EN.from = back; EN.at = RS.f = -1;
-  const land = () => { endMode('map'); EN.hi = -1; endHi(back); if (DEV != 'touch' && EN.L[back] && EN.L[back].row) EN.L[back].row.focus({preventScroll: false}) };
+  const land = () => { endMode('map'); EN.hi = EN.lf = -1; endHi(back); if (DEV != 'touch' && EN.L[back] && EN.L[back].row) EN.L[back].row.focus({preventScroll: false}) };
   if (S_calm()) { endBlink(land); return }
   const [h0] = enHand(); FLY_ALT[0] = h0 * .32; FLY_ALT[1] = h0 * .95;
   endMode('fly'); orbFly({a: [EN.V.wx, OC.aim[1], EN.V.wz], y: PI, p: -1.553, d: enMapH()}, 1.2, 0, land);
@@ -246,6 +265,11 @@ function enMapAt(op, cam) {
 const ENHAND = {n: new Set(), t: -1e9, next: 0};
 const endHands = () => { const d = performance.now() - ENHAND.t; return d < 320 || ENHAND.n.size > 0 && d < 4000 };
 const endTurn = () => G.phase != 'res' || performance.now() >= ENHAND.next && !endHands() && performance.now() - EN.t0 > 250;
+/* a phone or tablet: the map and its list have the device to themselves. The whole wood used to be drawn out of sight behind the
+   map as well, each time holding up every touch until it was done (owner message 356: the map there to see, and nothing on it
+   that scrolled or could be pressed). Now no picture is drawn that nobody sees, and the ground round the bodies is made only
+   after a while without a touch; what is still missing is made on the way down to somebody */
+const endCalm = () => TOUCH0 && performance.now() - max(ENHAND.t, EN.t0) < 2500;
 const endSpent = (ms, f = 1.5) => { ENHAND.next = performance.now() + clamp(ms * f, 8, 300) };
 for (const [n, d] of [['pointerdown', 1], ['pointermove', 0], ['pointerup', -1], ['pointercancel', -1], ['wheel', 0], ['scroll', 0], ['keydown', 0]]) $('end').addEventListener(n, e => {
   if (d > 0) ENHAND.n.add(e.pointerId); else if (d < 0) ENHAND.n.delete(e.pointerId); if (n == 'pointermove' && !e.buttons && e.pointerType == 'mouse') return; ENHAND.t = performance.now();
@@ -269,7 +293,7 @@ function endHome() {
 /* nothing under the map is seen: no light, no people, no woods are worked out for it, only the sound goes on */
 function endQuiet(dt, cam, D) {
   fenced('sound', audioTick, dt, {ear: cam, fwd: D, time: T0, torch: 0, dread: 0, live: false, mons: null}); fenced('hud', hud, dt); fenced('spec hud', specHud); fenced('aim dot', aimDot, dt); fenced('coach', dt => coach.tick(dt), dt);
-  if (endTurn()) { const t = performance.now(); fenced('kit', kitPump, 5); endSpent(performance.now() - t) }
+  if (endTurn() && !endCalm()) { const t = performance.now(); fenced('kit', kitPump, 5); endSpent(performance.now() - t) }
 }
 /* ...and the living only breathe now and then while nobody sees them */
 const endStill = () => G.phase == 'res' && EN.mode == 'map' && !!EN.cover && !EN.peek && !EN.cut && !!KEPT.laid && !!(EN.fr = (EN.fr || 0) + 1 & 7);
@@ -314,13 +338,13 @@ function endWarm() {
   let W = EN.warm; const lit = EN.L[EN.hi];
   if (lit && enCan(lit) && !EN.done.has(lit.i) && (!W || W.q !== lit)) { W = EN.warm = {q: lit, n: 0} }
   if (!W || EN.done.has(W.q.i)) { const L = EN.L.filter(enCan), q = EN.done.size < EN_AHEAD && [L.find(q => q.p.id == EN.R.me), ...L].find(q => q && !EN.done.has(q.i)); W = EN.warm = q ? {q, n: 0} : null }
-  if (!W || NMAP.land != 2 || !endTurn()) return W && W.cam ? W.cam : [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
+  if (!W || NMAP.land != 2 || !endTurn() || endCalm()) return W && W.cam ? W.cam : [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
   const t0 = performance.now(), v = endWarm1(W); endSpent(performance.now() - t0); return v;
 }
 function endWarm1(W) {
   if (!W.cam) { if (!endReady(W.q, 7)) return [add(W.q.e.pos, [0, 20, 0]), norm([0, -1, -.02])]; const S = orbSubject(W.q.e), y = orbBest(S, S.lying ? PI : S.lip ? S.face + PI : W.q.e.yaw + PI + .5, S.d, S.p, 1), D = orbDir(y, S.p); W.cam = [madd(S.a, D, -S.d), D]; W.S = S }
   orbSee(W.S); CAMV.see.meter = W.q; MET.f = 1;   // (how light it is where they lie is measured now, 92f)
-  EN.peek = W.n % 3 == 0 && performance.now() > (EN.pkt || 0) ? 1 : 0; if (EN.peek) EN.pkt = performance.now() + 160;
+  EN.peek = !TOUCH0 && W.n % 3 == 0 && performance.now() > (EN.pkt || 0) ? 1 : 0; if (EN.peek) EN.pkt = performance.now() + 160;
   if (++W.n > 90 || W.n > 9 && !KITQ.jobs.size) { EN.done.add(W.q.i); EN.warm = null }
   return W.cam;
 }
@@ -412,16 +436,9 @@ const enIndoors = () => !!(EN.mode && OC.on && (enIn(CAMV.pos[0], CAMV.pos[2]) &
 function endMist(parts) {
   if (EN.cover || enIndoors()) return; const c = OC.aim; for (let i = 0; i < 12; i++) { const a = h3(i, 5, 3) * TAU, r = 5 + h3(i, 6, 1) * 16, x = round(c[0] / 9) * 9 + cos(a + T0 * .008) * r, z = round(c[2] / 9) * 9 + sin(a + T0 * .008) * r, d = hypot(x - CAMV.pos[0], z - CAMV.pos[2]); if (waterAt(x, z) == null && !enIn(x, z)) parts.push({p: [x, terrainH(x, z) + .35, z], s: 3.5 + h3(i, 2, 8) * 3, r: .22, a: 0, t: 3, c: [env.fogC[0] * 1.5 + .02, env.fogC[1] * 1.45 + .018, env.fogC[2] * 1.4 + .014, .075 * smooth(2.5, 7, d)], sd: h3(i, 9, 4)}) }
 }
-/* a few birds, made here once (a small whistled phrase each): the first light has them, the night has not (60-audio) */
-SND.bird = ['bird', .16, 6, .8];
+/* a few birds: the first light has them, the night has not */
 function endBirds(dt) {
-  const c = AU.ctx; if (!c || !AU.b || c.state != 'running') return;
-  if (!AU.b.bird) AU.b.bird = [];
-  if (AU.b.bird.length < 5) {
-    const i = AU.b.bird.length, r = rng(911 + i * 77), sr = c.sampleRate, n = 3 + floor(r() * 5), f0 = 2300 + r() * 1900, B = c.createBuffer(1, sr * 1.5 | 0, sr), d = B.getChannelData(0); let t = .02;
-    for (let k = 0; k < n && t < 1.3; k++) { const l = .05 + r() * .11, a = f0 * (.86 + r() * .34), b = a * (.8 + r() * .5), m = r() < .3 ? 28 : 0, s = t * sr | 0, N = l * sr | 0; let ph = 0; for (let j = 0; j < N && s + j < d.length; j++) { const u = j / N; ph += TAU * (lerp(a, b, u) + m * 9 * sin(TAU * m * j / sr)) / sr; d[s + j] = sin(PI * u) ** 1.4 * (sin(ph) + .12 * sin(2 * ph)) * .6 } t += l + .03 + r() * .09 }
-    AU.b.bird.push(B); return;
-  }
+  if (!auLive()) return;
   { const w = wxAt(), p = CAMV.pos; if (w.wet > .2 && w.r < .25 && random() < dt * 1.3 * w.wet * (1 - canopyAt(p[0], p[2]))) { const a = random() * TAU, r = 1.5 + random() * 7; sfx('drip', [p[0] + cos(a) * r, terrainH(p[0], p[2]) + 1, p[2] + sin(a) * r], .3 + .5 * random()) } }   // (the trees still drip after a wet night)
   EN.bird = (EN.bird ?? 1.5) - dt; if (EN.bird > 0) return; EN.bird = .7 + random() * 3.2;
   const p = CAMV.pos, a = random() * TAU, d = 14 + random() * 45; sfx('bird', [p[0] + cos(a) * d, terrainH(p[0], p[2]) + 7 + random() * 9, p[2] + sin(a) * d], .5 + random() * .5);

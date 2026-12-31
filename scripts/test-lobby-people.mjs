@@ -32,14 +32,15 @@ ok(!beforeTap && afterTap.ctx && afterTap.state == 'running', 'the first tap any
 if (await E(`!$('cust').hidden`)) await E(`closeCustNow();menuScene();show('menu');0`);
 if (await E(`!$('dlg').hidden`)) await E(`dlgCancel();0`);
 
-/* ---- body sliders get their own full line on squeezed screens ---- */
+/* ---- body sliders have room: a full line sideways, beside their word on an upright phone (so all three stay in sight) ---- */
 for (const [w, h] of [[844, 390], [640, 360], [360, 740]]) {
   await p.setViewportSize({width: w, height: h});
   await E(`window.__T=1;S.calm=1;S.txt=1;accApply();menuScene();openCust('body');for(let i=0;i<8;i++)tick(1/30);
     for(const a of document.getAnimations())try{a.finish()}catch(e){};0`);
   await p.waitForTimeout(80);
-  const sl = await J(`const cb=$('cbody').getBoundingClientRect(),L=[...document.querySelectorAll('#cbody .cf.sl')].map(r=>{const h=r.querySelector('.cfh').getBoundingClientRect(),i=r.querySelector('input[type=range]').getBoundingClientRect();return {k:r.dataset.k,labBottom:h.bottom,inTop:i.top,inLeft:i.left,inW:i.width,inH:i.height,wantsAbove:h.bottom<=i.top+1,full:i.width>=cb.width*.72&&i.width>=140}});
+  const sl = await J(`const cb=$('cbody').getBoundingClientRect(),L=[...document.querySelectorAll('#cbody .cf.sl')].map(r=>{const h=r.querySelector('.cfh').getBoundingClientRect(),i=r.querySelector('input[type=range]').getBoundingClientRect();return {k:r.dataset.k,labBottom:h.bottom,clear:[...r.querySelectorAll('.cfl,.cfv')].every(e=>{const q=e.getBoundingClientRect();return q.width>0&&(q.right<=i.left+1||q.left>=i.right-1)}),inTop:i.top,inLeft:i.left,inW:i.width,inH:i.height,wantsAbove:h.bottom<=i.top+1,full:i.width>=cb.width*.72&&i.width>=140}});
     return {n:L.length, cbW:cb.width, L}`);
+  if (h > w) { ok(sl.n == 3 && sl.L.every(x => x.clear && x.inW >= 150 && x.inH >= 32), w + 'x' + h + ': each body slider is long enough, clear of its word and value', sl); continue }
   ok(sl.n == 3 && sl.L.every(x => x.wantsAbove), w + 'x' + h + ': the label and value sit above each body slider', sl);
   ok(sl.L.every(x => x.full && x.inH >= 26), w + 'x' + h + ': each body slider has a full line of its own (not squeezed)', sl);
   await E(`closeCustNow();0`);
@@ -78,12 +79,12 @@ async function lobby(w, h, n) {
     for(let i=0;i<2;i++){tick(1/30)}
     0`);
   await p.waitForTimeout(100);
-  return J(`const st=$('lobStage').getBoundingClientRect(),pr=$('pbox').getBoundingClientRect();
+  return J(`const N0=${n},st=$('lobStage').getBoundingClientRect(),pr=$('pbox').getBoundingClientRect();
     const tags=document.querySelectorAll('#lobTags,.ltag,.lnm,.lrk,.lsw,.lld,.myload').length,kids=[...$('lobStage').querySelectorAll('*')].length;
     return {inlobby:$('lobby').classList.contains('inlobby'),ents:G.ents.length,extras:G.ents.filter(e=>e._lob).length,rigs:G.ents.filter(e=>e._lob&&e.rig&&e.rig.w&&e.rig.w.pel).length,
-      cols:LOB_SC.cols,rows:LOB_SC.rows,d:LOB_SC.d,tags,kids,plist:$('plist').textContent,
+      d:LOB_SC.d,tags,kids,plist:$('plist').textContent,
       stage:[st.left,st.top,st.width,st.height],list:[pr.left,pr.top,pr.width,pr.height],stageTxt:$('lobStage').textContent,
-      mid:[menuAt(0,LOB_RINGZ)[0],menuAt(0,LOB_RINGZ)[2]], kx:lobRingKx(), poses:G.ents.filter(e=>e._lob).map(e=>[e.pos[0],e.pos[2],e.yaw,e.look]),
+      R:lobRingR(N0),kx:lobRingKx(),ring:LOB_SC.L.map((q,i)=>{const e=lobScenePlayerEnt(LOB_SC.roster[i]),a=lobAt(q.x,q.z),b=lobAt(q.x+q.ox,q.z+q.oz),h=lobPx(add(e.rig.w.hea,[0,.12,0])),f=lobPx(e.pos);return {x:q.x,z:q.z,p:[e.pos[0],e.pos[2]],off:Math.hypot(e.pos[0]-b[0],e.pos[2]-b[2]),pair:!!LOB_SC.roster[i].mate,yaw:wrapA(e.yaw-menuR.yaw),h,f}}),
       noLo:!/loadout/i.test($('plist').textContent+' '+$('lobStage').textContent),
       loadRaw:/fucking/i.test($('plist').textContent+' '+$('lobStage').textContent)}`);
 }
@@ -128,18 +129,32 @@ ok(Math.abs(orb.yaw) > .6 && Math.abs(orb.pitch) > .1 && Math.hypot(orb.pos[0] -
 const orb2 = await J(`const st=$('lobStage'),r=st.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;const ev=(k,dx)=>new PointerEvent(k,{bubbles:true,pointerId:9,pointerType:'touch',button:0,buttons:1,clientX:x+dx,clientY:y});
  st.dispatchEvent(ev('pointerdown',0));st.dispatchEvent(ev('pointermove',520));st.dispatchEvent(ev('pointerup',520));tick(1/30);return {yaw:LOB_SC.orb.yaw,pos:CAMV.pos.slice()}`);
 ok(Math.abs(orb2.yaw - orb.yaw) > 1, 'the drag can go on around the whole group, not only a little way', {first: orb.yaw, second: orb2.yaw});
+/* up and down as in a night (owner message 336): dragging down looks down on them, up looks up; a real mouse, a real finger and
+   the right stick alike, and turned round for whoever flips up and down */
+{
+  const look = () => J(`LOB_SC.orb.yaw=LOB_SC.orb.pitch=0;tick(1/30);return {y:CAMV.pos[1],d:MENU.camInfo.D[1]}`), now = () => J(`tick(1/30);return {y:CAMV.pos[1],d:MENU.camInfo.D[1],yaw:LOB_SC.orb.yaw}`);
+  const [cx, cy] = await J(`const r=$('lobStage').getBoundingClientRect();return [r.left+r.width*.6,r.top+r.height/2]`), cdp = await p.context().newCDPSession(p);
+  const mouse = async dy => { await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx, cy + dy, {steps: 5}); await p.mouse.up() };
+  const finger = async dy => { const t = (type, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type == 'touchEnd' ? [] : [{x: cx, y}]}); await t('touchStart', cy); for (let i = 1; i < 6; i++) await t('touchMove', cy + dy * i / 5); await t('touchEnd') };
+  const stick = async dy => { await E(`window.__gp=navigator.getGamepads;navigator.getGamepads=()=>[{id:'pad',index:0,connected:true,mapping:'standard',timestamp:1,axes:[0,0,0,${Math.sign(dy)}],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}];PREST[1]={k:'0:pad',x:0,y:0,t:performance.now(),o:[0,0]};NV.mode='pad';for(let i=0;i<8;i++)tick(1/30);navigator.getGamepads=window.__gp;NV.mode='';0`) };
+  for (const [who, go, dev] of [['the mouse', mouse, 'kb'], ['a finger', finger, 'touch'], ['the right stick', stick, 'pad']]) for (const flip of [0, 1]) {
+    await E(`ctlSet('i','${dev}',${!!flip});0`); const a = await look(); await go(90); const down = await now(); await look(); await go(-90); const up = await now(); await E(`ctlSet('i','${dev}',null);0`);
+    const s = flip ? -1 : 1; ok((down.y - a.y) * s > .1 && (down.d - a.d) * s < -.01 && (up.y - a.y) * s < -.1 && (up.d - a.d) * s > .01, `${who}${flip ? ', flipped' : ''}: down looks ${flip ? 'up at' : 'down on'} them, up the other way`, {a, down, up});
+  }
+  /* dragged far past the end, the way back starts at once */
+  await look(); await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx, cy - 280, {steps: 6}); const lo = await now(); await p.mouse.move(cx, cy - 240, {steps: 3}); const bk = await now(); await p.mouse.up();
+  ok(bk.y > lo.y + .05, 'past the end of the way, dragging back moves the view at once', {lo, bk}); await look();
+}
 const still = await J(`return G.ents.filter(e=>e._lob).map(e=>[e.pos[0],e.pos[1],e.pos[2],e.yaw,e.look])`);
-ok(still.length == cam0.poses.length && still.every((q, i) => Math.hypot(q[0] - cam0.poses[i][0], q[2] - cam0.poses[i][2]) < .001 && Math.abs(q[3] - cam0.poses[i][3]) < .001 && Math.abs(q[4] - cam0.poses[i][4]) < .001), 'the people hold their pose while the camera goes around them (they do not move or turn)', {before: cam0.poses, after: still});
+ok(still.length == cam0.poses.length && still.every((q, i) => Math.hypot(q[0] - cam0.poses[i][0], q[2] - cam0.poses[i][2]) < .001 && Math.abs(q[3] - cam0.poses[i][3]) < .001), 'the people stay where they stand while the camera goes around them (they look about, but do not move or turn)', {before: cam0.poses, after: still});
 ok(many.inlobby && many.extras == 11 && many.rigs == 11 && many.tags == 0 && many.kids == 0, 'twelve players fit in the lobby as figures (up to 12), with no tags over them', many);
-const ring = {rad: many.poses.map(q => Math.hypot((q[0] - many.mid[0]) / many.kx, q[1] - many.mid[1])), face: many.poses.map(q => Math.atan2((q[0] - many.mid[0]) / many.kx, q[1] - many.mid[1])), yaw: many.poses.map(q => q[2])};
-const radMin = Math.min(...ring.rad), radMax = Math.max(...ring.rad), gap = Math.min(...ring.rad.map((r, i) => ring.rad.map((s, j) => i == j ? 9 : Math.hypot(many.poses[i][0] - many.poses[j][0], many.poses[i][1] - many.poses[j][1]))).flat());
-ok(radMax - radMin < .06 && radMin > 1.5 && gap > .8, 'the group poses in one circle, spread out with room between each person', {radMin, radMax, gap});
-ok(ring.face.every((f, i) => Math.abs(Math.atan2(Math.sin(f - ring.yaw[i]), Math.cos(f - ring.yaw[i]))) < .01), 'each person faces out of the circle', ring);
+/* one wide ring round the fire (docs/work/lobby-ring.md); two together stand closer to each other than the rest */
+const rad = many.ring.map(q => Math.hypot(q.x / many.kx, q.z) / many.R), gaps = many.ring.flatMap((a, i) => many.ring.slice(i + 1).map(b => ({d: Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]), two: a.pair && b.pair})));
+ok(Math.max(...rad) - Math.min(...rad) < .06 && many.R > 3 && many.ring.every(q => q.off < .05) && gaps.every(g => g.d > (g.two ? .38 : .8)), 'the group stands in one wide ring, each at their place, with room between them', {rad, R: many.R, off: many.ring.map(q => q.off), gaps: gaps.map(g => +g.d.toFixed(2)).sort((a, b) => a - b).slice(0, 5)});
+ok(many.ring.every(q => Math.abs(q.yaw) < 1.75), 'nobody has their back to you', many.ring.map(q => q.yaw));
 ok(many.d > one.d * 1.45, 'the camera pulls back as more players join (1 player d=' + one.d.toFixed(2) + ', 12 players d=' + many.d.toFixed(2) + ')', {one: one.d, many: many.d});
 ok(many.tags == 0 && many.kids == 0 && many.stage[2] > 300 && many.stage[3] > 300, 'nothing floats over the people: the stage holds only the woods scene', {tags: many.tags, kids: many.kids, stage: many.stage});
-const ctr = await J(`const st=$('lobStage').getBoundingClientRect(),mp=menuAt(0,LOB_RINGZ),q=nahPix([mp[0],terrainH(mp[0],mp[2])+.9,mp[2]]);
-  const f=Math.min(.78,Math.max(.58,.38+LOB_SC.rows*46/st.height));return {dx:q[0]-(st.left+st.width/2),dy:q[1]-(st.top+st.height*f),f}`);
-ok(Math.abs(ctr.dx) < 6 && Math.abs(ctr.dy) < 6 && ctr.f >= .58, 'the group sits in the stage area with room above the heads', ctr);
+ok(many.ring.every(q => q.h && q.f && q.h[0] > many.stage[0] && q.h[0] < many.stage[0] + many.stage[2] && q.h[1] > many.stage[1] && q.f[1] < many.stage[1] + many.stage[3]), 'all twelve are in the free part of the screen, from head to foot', {stage: many.stage, at: many.ring.map(q => [q.h, q.f])});
 /* stats carried over the wire (make room for the two newcomers) */
 await E(`LB.players.length=10;SET.max=12;Net.send=((s)=>(t,d)=>{window.__sent=window.__sent||{};window.__sent[t]=d})(Net.send);Net.on.join({from:'zz',pid:'pzz',name:'Mara',code:LB.code,t:'join',st:{n:9,s:4,k:2}});Net.on.join({from:'yy',pid:'pyy',name:'Evil',code:LB.code,t:'join',st:{n:-5,s:1e20,k:'x'}});0`);
 const joined = await J(`return {a:LB.players.find(p=>p.id=='zz'),b:LB.players.find(p=>p.id=='yy'),push:(__sent.lob&&__sent.lob.P||[]).find(p=>p.id=='zz')}`);
@@ -159,6 +174,36 @@ const side = await lobby(844, 390, 6);
 ok(side.inlobby && side.extras == 5 && side.tags == 0 && side.stage[0] >= side.list[0] + side.list[2] - 2 && side.stage[2] > 300 && side.stage[3] > 200, 'sideways phone: the people scene gets its own room beside the list', side);
 const up = await lobby(360, 740, 6);
 ok(up.inlobby && up.extras == 5 && up.tags == 0 && up.stage[1] + up.stage[3] <= up.list[1] + 2 && up.stage[2] > 250, 'upright phone: the people scene sits above the list', up);
+/* your pose: a button for the next one, all of them when held or from its arrow, by mouse, finger and keys; remembered (docs/work/lobby-ring.md) */
+await lobby(1280, 720, 6); {
+  const st = () => J(`return {po:lobPo(),n:$('poseN').textContent,open:!$('poseBox').hidden,sent:0,stand:POSES[LOB_SC.roster[0].pose].name}`), a = await st();
+  await p.click('#bPose'); const b1 = await st(); await p.click('#bPose'); const b2 = await st(); ok(b1.po && b2.po && b1.po != b2.po && b2.n != a.n && b2.stand == b2.n && !b2.open, 'Pose goes to the next pose, and you stand in it', {a, b1, b2});
+  const bx = await (await p.$('#bPose')).boundingBox(); await p.mouse.move(bx.x + 40, bx.y + 20); await p.mouse.down(); await p.waitForTimeout(600); await p.mouse.up(); const h = await st(); ok(h.open && h.po == b2.po, 'held, it shows all of them and does not go on', h);
+  await p.click('#poseBox .poseb[aria-pressed=false]:nth-child(n+3)'); const c = await st(); ok(c.po && c.po != b2.po && c.open && await E(`store.get('pose',0)`) == c.po, 'one of them picked is worn and remembered', c);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(60); const d = await st(); ok(!d.open && await p.isVisible('#lobby'), 'Escape closes the row, not the lobby', d);
+  await p.focus('#bPoseAll'); await p.keyboard.press('Enter'); await p.waitForTimeout(60); const k = await J(`return {open:!$('poseBox').hidden,in:$('poseBox').contains(document.activeElement)}`); ok(k.open && k.in, 'the keys open it and stand in it', k); await p.keyboard.press('Escape'); await p.waitForTimeout(60);
+}
+/* names: only where they cover nobody's face and no other name; a tap on a person is a tap on their row */
+for (const [w, h, n] of [[1280, 720, 1], [1280, 720, 12], [390, 844, 12], [844, 390, 8]]) {
+  await lobby(w, h, n); await p.waitForTimeout(80);
+  const q = await J(`LB.players.forEach((x,i)=>{if(i)x.fc='ABCDE'+String.fromCharCode(65+i)});lobbyUI();S.calm=1;for(let i=0;i<3;i++)tick(1/30);const B=[...document.querySelectorAll('.wn.on')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,e.textContent]}),hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],s=$('lobStage').getBoundingClientRect(),F=LOB_SC.roster.map(p=>{const e=lobScenePlayerEnt(p),c=lobPx(e.rig.w.hea);return [c[0]-5,c[1]-5,c[0]+5,c[1]+5,p.name]});
+    const bad=[];B.forEach((a,i)=>{B.forEach((b,k)=>{if(k>i&&hit(a,b))bad.push([a[4],b[4]])});F.forEach(f=>{if(hit(a,f))bad.push([a[4],'face '+f[4]])});if(a[0]<s.left-1||a[2]>s.right+1||a[1]<s.top-8||a[3]>s.bottom+4)bad.push([a[4],'out'])});return {n:B.length,bad}`);
+  ok(q.n >= Math.min(n, 3) && !q.bad.length, `${w}x${h}, ${n} here: ${q.n} names, over no face and no other name`, q);
+}
+await lobby(1280, 720, 5); {
+  await E(`LB.players.forEach((x,i)=>{if(i)x.fc='ABCDE'+String.fromCharCode(65+i)});lobbyUI();window.__prof=[];profOpen=o=>{__prof.push(o.name)};for(let i=0;i<3;i++)tick(1/30);0`);
+  const at = await J(`const p=LOB_SC.roster.find(p=>!p.me&&!p.mate)||LOB_SC.roster[1],e=lobScenePlayerEnt(p),c=lobPx(e.rig.w.che);return {x:c[0],y:c[1],name:p.name,w:(lobWho(c[0],c[1])||{}).name}`); await p.mouse.click(at.x, at.y); await p.waitForTimeout(80);
+  const t = await J(`return {p:__prof,orb:LOB_SC.orb.yaw}`); ok(t.p.length == 1 && t.p[0] == at.w && t.orb == 0, 'a click on a person opens what their row opens', {at, t});
+}
+/* the countdown and a line of news stand in the woods, over no list and no button, at every size and with few or many people */
+for (const [w, h, n] of [[360, 640, 12], [390, 844, 2], [820, 1180, 5], [844, 390, 5], [640, 360, 12], [1280, 720, 5]]) {
+  await lobby(w, h, n); await p.waitForTimeout(80);
+  await E(`LOB_SC.d=0;tick(1/30);cdShow(3,true);toast('Mara joined');0`); await p.waitForTimeout(320);   // (95e-notices puts the line in its place a moment later)
+  const r = await J(`const B=i=>{const r=$(i).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)},hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+    const c=B('cd'),t=B('toast'),o={cd:c,toast:t,stage:B('lobStage'),side:(()=>{const r=document.querySelector('#lobby .lside').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)})(),bar:B('lbar')};cdHide();$('toast').hidden=true;
+    o.ok=!hit(c,t)&&[c,t].every(x=>!hit(x,o.side)&&!hit(x,o.bar)&&x[1]>=o.stage[1]-1&&x[0]>=0&&x[2]<=innerWidth);return o`);
+  ok(r.ok, `${w}x${h}, ${n} here: the countdown and the news stand in the woods, over nothing else`, r);
+}
 } catch (e) { fails++; console.log('FAIL threw: ' + (e && e.stack || e)); }
 await b.close(); if (errs.length) { fails++; console.log('FAIL page errors: ' + errs.slice(0, 4).join(' | ')) }
 console.log(fails ? fails + ' failed' : 'lobby people and follow-ups ok'); process.exit(fails ? 1 : 0);

@@ -152,7 +152,7 @@ Rig.prototype.mood = function (e, dt) {
     /* small things cross a calm face too */
     w[0] = max(w[0], .10 * max(0, sin(c * .31 + (e.seed || 0) * 9))); w[1] = max(w[1], .12 * max(0, sin(c * .23 + (e.seed || 0) * 5) - .3));
   }
-  w[2] = this.said || 0;
+  w[2] = max(this.said || 0, this.px ? this.px.b.say || 0 : 0);
   for (let k = 0; k < 3; k++) X[k] = damp(X[k], w[k], k == 2 ? 14 : 5, dt);
 };
 /* how frightened: the monster close by and in the open */

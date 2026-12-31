@@ -12,7 +12,12 @@ const GRIPS = {
   flaregun: {r: .0150, c: [0, -.034, -.049], a: [0, .92, .39], fwd: 1, trig: 1}, flare: {r: .0152, c: [0, 0, -.045]},
   shotgun: {r: .0165, c: [0, -.013, -.099], a: [0, .42, .908], fwd: 1, trig: 1},
   lmg: {r: .0178, c: [0, -.045, -.030], a: [0, .94, .33], fwd: 1, trig: 1},   // (its pistol grip and the wood under its barrel: 40c)
-  rock: {r: .0585, ball: 1, s: [.066, .054, .062]}, decoy: {r: .0378, s: [.86, .86, .86]}, tq: {r: .0165}, phone: {r: .012}, map: {r: .012}, fkit: {r: .026, s: [.85, .85, .85]},
+  rock: {r: .0585, ball: 1, s: [.066, .054, .062]}, decoy: {r: .0378, s: [.86, .86, .86]}, tq: {r: .0165}, phone: {r: .012}, map: {r: .012},
+  /* the open map (36d): its edge lies in the crook of the hand, the fingers flat behind the page, the thumb on it. o: where, out from the palm and towards the fingers;
+     pose: the bends as they are, thumb first */
+  mapO: {r: .006, o: [.010, .006], pose: [[.30, .36, .20], [.84, .05, .03], [.86, .05, .03], [.88, .05, .03], [.84, .06, .04]]},
+  mapL: {r: .006, o: [.010, .006], pose: [[.62, .45, .48], [.55, .03, .02], [.57, .03, .02], [.60, .03, .02], [.64, .04, .03]]},   // (by its lower edge, the fingers up behind it)
+  fkit: {r: .026, s: [.85, .85, .85]},
 };
 const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0218, z: .27, under: 1, more: [[0, .029, .0235]]}, lmg: {r: .0245, z: .275, more: [[0, .058, .0425]]}};
 /* the branch someone is breaking off is held like a shaft of its own thickness (44-branch) */
@@ -28,7 +33,7 @@ const gripOut = r => clamp(r - PALMD, -.006, .07);
 const GRIPFWD = .004;
 /* from the wrist to the middle of what is held (rest pose) */
 /* (a round thing lies in the hollow of the hand, further towards the fingers) */
-const gripAt = (rh, i, G) => madd(madd(rh, palmN(i), gripOut(G.r)), handDir(i), G.ball ? .012 : GRIPFWD);
+const gripAt = (rh, i, G) => G.o ? madd(madd(rh, palmN(i), G.o[0]), handDir(i), G.o[1]) : madd(madd(rh, palmN(i), gripOut(G.r)), handDir(i), G.ball ? .012 : GRIPFWD);
 const handDir = i => { const d = HUMHAND.dir; return i ? [-d[0], d[1], d[2]] : d };
 /* the palm's normal in the rest pose (left; the right is its mirror) */
 const palmN = i => { const p = HUMHAND.pn; return i ? [-p[0], p[1], p[2]] : p };
@@ -104,7 +109,7 @@ const HANDPOSE = {
 };
 /* the bends for how closed a hand is (0 open, .3 at rest, 1 a fist), or closed on G (GRIPS) */
 function handPose(C, G, out, trig) {
-  const P = HANDPOSE, A = G ? P.open : C < .3 ? P.open : P.rest, B = G ? gripFit(G) : C < .3 ? P.rest : P.fist;
+  const P = HANDPOSE, A = G ? P.open : C < .3 ? P.open : P.rest, B = G ? G.pose || gripFit(G) : C < .3 ? P.rest : P.fist;
   const u = G ? smooth(0, .9, C) : C < .3 ? C / .3 : (C - .3) / .7;
   for (let f = 0; f < 5; f++) for (let k = 0; k < 3; k++) out[f * 3 + k] = lerp(A[f][k], B[f][k], u);
   /* the first finger lies along the trigger guard */

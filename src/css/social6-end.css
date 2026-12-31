@@ -19,9 +19,11 @@
 /* a mark: jet black, with a little clean paper round it so that it stands out on hatching and trees */
 .enm{position:absolute;width:var(--ew,40px);height:var(--ew,40px);margin:calc(var(--ew,40px)/-2) 0 0 calc(var(--ew,40px)/-2);transition:opacity .15s,transform .15s var(--ease,ease);display:grid;place-items:center;border-radius:50%}
 .enm svg,.eng svg{width:23px;height:23px;fill:var(--k);overflow:visible}
-.enm svg{width:calc(var(--ew,40px)*.575);height:calc(var(--ew,40px)*.575)}.enm .o{fill:var(--pp);stroke:var(--pp);stroke-width:5;stroke-linejoin:round;opacity:.9}.eng .o{display:none}
+.enm svg{width:calc(var(--ew,40px)*.575);height:calc(var(--ew,40px)*.575)}.enm .o{fill:var(--pp);stroke:var(--pp);stroke-width:5;stroke-linejoin:round;opacity:.9}.eng svg{fill:#c9bfa8}.eng .o{display:none}
 #enK.one .enm:not(.on){opacity:.32}
 .enm.on{z-index:3;transform:scale(1.36)}
+/* the lives before the last one (55e): a smaller X, and the button on the row that goes through them (92e endLives) */
+.enm.old{transform:scale(.68);opacity:.85}.enm.old.on{transform:scale(1.05);opacity:1}
 #end #enZ{position:absolute;z-index:3;min-height:40px;padding:0 14px;color:var(--k);background:var(--pp);border-color:var(--k);font:400 16px/1 var(--serif)}
 /* the panel: who won, everybody, and the way on */
 #end .rp{position:absolute;right:0;top:0;bottom:0;width:calc(var(--enp,440px) + var(--sr));max-height:none;padding:calc(22px + var(--st)) calc(22px + var(--sr)) calc(20px + var(--sb)) 34px;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;align-content:start}
@@ -43,7 +45,9 @@
 #tbl .rw{background:none;border-bottom:1px solid rgba(28,20,10,.16);border-radius:0}#tbl .rw.gone .ra b{color:var(--k)}#tbl .rw:hover{background:rgba(28,20,10,.06)}
 #tbl .rw[aria-pressed=true]{background:rgba(28,20,10,.12);box-shadow:inset 3px 0 0 var(--k)}
 /* chat and voice: icons in the corner (in the row of buttons they would push the way on off a phone) */
-#end .chdock{position:fixed;top:calc(12px + var(--st));right:calc(14px + var(--sr));z-index:4;margin:0;gap:6px}
+/* (the holder itself never takes a finger, and left and bottom are said: with them set elsewhere it once lay unseen over the whole
+   screen of every phone held sideways in an online game, and nothing on the results answered, message 363) */
+#end .chdock{position:fixed;inset:calc(12px + var(--st)) calc(14px + var(--sr)) auto auto;z-index:4;margin:0;gap:6px;pointer-events:none}#end .chdock>*{pointer-events:auto}
 #end .chdock .sm{width:42px;height:42px;min-height:42px;padding:0;justify-content:center}#end .chdock .sm span{display:none}
 #end .rp:has(.chdock:not([hidden])) :is(#ek,h1){padding-right:96px}
 /* people's rows: an AI's profile button is its badge, a person's an icon; Add friend keeps its words, under how it went for them */
@@ -87,7 +91,7 @@
  #end:not(.look,.fly) .rp::before{inset:0 0 auto;height:calc(var(--enh,120px) + var(--st) - 5px);background-position:0 0}
  #end:not(.look,.fly) .rp::after{content:'';position:absolute;inset:auto 0 0;height:calc(var(--enb,300px) + var(--sb) + 3px);z-index:-1;background-position:0 100%}
  #end .rp>.row,#tbl{pointer-events:auto}
- #end h1{font-size:clamp(30px,9.4vw,60px)}#es{font-size:14px;line-height:1.3}#ek{font-size:10px;margin:0}
+ #end h1{font-size:clamp(30px,9.4vw,60px)}#es{font-size:14px;line-height:1.3}#ek{font-size:11px;margin:0}
  #tbl{margin-top:auto;height:calc(var(--enb,300px) - 78px);flex:none;touch-action:pan-y}#end .row{margin-top:8px}
  #tbl .rw{padding:8px 10px 8px 42px}
  #end:not(.look) .row,#end.look .row{flex-wrap:nowrap;gap:8px;justify-content:center}#end .row .big{font-size:20px;min-height:46px;padding:0 18px;white-space:nowrap}#end .row .sm{min-height:46px;font-size:15px;padding:0 12px;white-space:nowrap}#end .row .txt{font-size:15px;white-space:nowrap}
@@ -98,7 +102,7 @@
 }
 @media (min-width:900px) and (max-aspect-ratio:4/5){#tbl .rw{padding:12px 14px 12px 50px}}
 /* the smallest phones, sideways */
-@media (max-width:720px) and (max-height:500px){#end:not(.look) .rp{padding-left:20px;padding-right:calc(8px + var(--sr))}#end .row,#end:not(.look) .row,#end.look .row{gap:5px}#end .row .big,#end.look .row .big{font-size:16px;padding:0 10px}#end .row .sm{font-size:13px;padding:0 8px}#end .row .txt{font-size:13px;padding:0 3px}#enL{max-width:40vw}#ek{letter-spacing:.03em;font-size:9.5px}}
+@media (max-width:720px) and (max-height:500px){#end:not(.look) .rp{padding-left:20px;padding-right:calc(8px + var(--sr))}#end .row,#end:not(.look) .row,#end.look .row{gap:5px}#end .row .big,#end.look .row .big{font-size:16px;padding:0 10px}#end .row .sm{font-size:13px;padding:0 8px}#end .row .txt{font-size:13px;padding:0 3px}#enL{max-width:40vw}#ek{letter-spacing:.02em;font-size:11px}}
 #ek{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* short messages ("Mara disconnected.") and the card of an achievement: at the lower edge of the map, never over the heading,
    the list or the buttons; with one of them in view, the card at the top and the message over their name */
@@ -129,7 +133,7 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 #end:not(.look,.fly) .rwfa button{background:none;border-color:rgba(236,228,208,.24);color:#ece4d0}
 #end:not(.look,.fly) .aibadge{background:none;color:#ece4d0;box-shadow:inset 0 0 0 1px #e8dcc1}
 #end:not(.look,.fly) .rp :focus-visible{outline-color:#e8dcc1}
-@media(max-width:420px){#end:not(.look,.fly) #ek{letter-spacing:.04em;font-size:9.5px}}
+@media(max-width:420px){#end:not(.look,.fly) #ek{letter-spacing:.02em;font-size:11px}}
 
 /* on a phone held upright the map lives between the heading and the list: the panel itself must not paint over the paper,
    only the two dark bands behind the heading and the list do (owner: the map is visible and its buttons work) */
@@ -139,3 +143,15 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
  #end:not(.look,.fly) .rp::after{content:'';background:linear-gradient(0deg,#0e0f0c 0%,#191a15 100%);position:absolute;inset:auto 0 0;height:calc(var(--enb,300px) + var(--sb) + 3px);z-index:-1}
  #end .rp :is(button,a,input,select,textarea){pointer-events:auto}
 }
+
+/* how many lives somebody had, and which of them the map shows: at the right of their name (92e endLives) */
+#end .rwf.lvs>.rw{padding-right:124px;min-height:82px}#end .rwf.lvs.ai>.rw{padding-right:178px;min-height:0}#end .rwf.lvs.has:not(.ai)>.rw .rs{padding-right:44px}#end .rwf.lvs.ai .rwlv{right:64px;top:50%;translate:0 -50%}
+#end .rwlv{position:absolute;right:10px;top:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:104px;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid rgba(236,228,208,.3);background:rgba(236,228,208,.08);color:#ece4d0;font-size:13px;white-space:nowrap;pointer-events:auto}
+#end .rwlv i{width:6px;height:6px;border-right:1.800px solid currentColor;border-bottom:1.800px solid currentColor;transform:rotate(-45deg)}
+#end .rwlv:hover{border-color:#ece4d0}#end .rwlv.on{background:var(--pg-sel,rgba(232,105,43,.2));border-color:var(--pg-selb,#e8692b)}
+#end:is(.look,.fly) .rwlv{display:none}
+@media (max-width:620px),(max-height:500px){#end .rwlv{top:4px;right:6px;min-height:40px}#end .rwf.lvs.ai .rwlv{right:58px;top:50%}}
+/* under a finger (owner message 356): the list takes a swipe and every button a tap, whichever way the phone is held */
+#tbl{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#end :is(button,a){touch-action:manipulation}#tbl :is(button,a){touch-action:pan-y}
+#end .rp>:is(.row,#tbl){position:relative;z-index:1;pointer-events:auto}

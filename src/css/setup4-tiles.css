@@ -60,12 +60,11 @@
 #opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 7px}#opts .igrp{display:grid;gap:6px;align-content:start;grid-column:1/-1}
 #opts .igrp .find{grid-template-columns:repeat(4,minmax(0,1fr))}
 #opts .igrp:nth-child(2),#opts .igrp:nth-child(3){grid-column:span 2}#opts .igrp:nth-child(2) .find,#opts .igrp:nth-child(3) .find{grid-template-columns:repeat(2,minmax(0,1fr))}
-@container osec (min-width:350px){
+@container osec (min-width:400px){
  #opts{grid-template-columns:repeat(5,minmax(0,1fr))}#opts .igrp .find{grid-template-columns:repeat(5,minmax(0,1fr))}
  #opts .igrp:nth-child(2n){grid-column:span 2}#opts .igrp:nth-child(2n) .find{grid-template-columns:repeat(2,minmax(0,1fr))}
  #opts .igrp:nth-child(2n+3){grid-column:span 3}#opts .igrp:nth-child(2n+3) .find{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@container osec (min-width:350px) and (max-width:400px){#opts{column-gap:5px}#opts .igrp .find{gap:5px}}   /* (just wide enough for five: the longest names keep off the edge) */
 #opts h4{font:600 12px/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin:0}
 
 /* ---------- a row: what it is, then its choices; beside each other where there is room ---------- */
@@ -74,8 +73,8 @@
 .tm{width:18px;height:18px;opacity:.85}
 .lopts .tog{gap:11px;min-height:50px;padding:5px 0;border-bottom:0;font-size:15px}.lopts .tog>span{flex:1;min-width:0}.lopts .tog+.tog{margin-top:-8px}
 .lopts .tog .tm{width:23px;height:23px;opacity:1}.lopts .tog[aria-pressed=false] .tm{color:var(--dim);opacity:.7}
-.lopts .tog small,.fhint,#lateWhy{font-size:12.5px;line-height:1.3;color:var(--dim);margin:1px 0 0}
-.tog.na{opacity:.5}
+.lopts .tog small,.fhint{font-size:12.5px;line-height:1.3;color:var(--dim);margin:1px 0 0}
+.tog.na{opacity:1}.tog.na>:is(.tm,i){opacity:.45}.tog.na>span{color:var(--dim)}
 .mapd{font-size:14px;line-height:1.3;color:var(--dim);margin:0}
 /* the chosen mode in a line, and the one choice that belongs to it, tied to the modes by an ember edge */
 .mown{display:grid;gap:8px;padding:9px 12px 10px;border-left:3px solid var(--em);border-radius:0 8px 8px 0;background:linear-gradient(90deg,rgba(232,105,43,.13),rgba(232,105,43,.03))}
@@ -109,7 +108,7 @@
 /* (six kinds in winter: two rows of three while there is no room for one) */
 #sWx.six{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}#sWx.six>button:nth-child(n){grid-column:auto}
 @container osec (min-width:600px){#sWx.six{grid-template-columns:repeat(6,minmax(0,1fr))}}
-#lateWhy{margin:-9px 0 2px 34px}
+
 /* how much of everything: the five words once, over their columns; then a row for each kind: its name with its symbol,
    and five piles. (Every button keeps its word for a screen reader.) */
 #amts{display:grid;gap:7px}
@@ -123,10 +122,10 @@
 #amts .tl>button::after{width:14px;height:14px;background-size:10px}
 /* the Gatling gun under the amounts, with words of its own: its name above them, so that the five have the whole width */
 #legRow{padding-top:9px;border-top:1px solid var(--line)}#legRow>span{color:var(--ink)}
+#sLives{gap:5px;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.4fr)}#sLives>button{padding:5px 3px;font-size:13px;min-height:48px}#sLives .tn{padding-inline:0}#sLives>button::after{width:14px;height:14px;background-size:10px}
 #sLeg{gap:5px}#sLeg>button{padding:5px 3px;font-size:13px;min-height:48px}#sLeg .tn{padding-inline:0}#sLeg>button::after{width:14px;height:14px;background-size:10px}
 /* the part of Advanced options somebody came for (openAdv) */
 #advO>.here{animation:mownIn 1.4s var(--ease)}
-#gName{width:100%;min-width:0}
 /* alone, who plays the monster is what you play as: Hunted, Monster, Either (each with its own picture) */
 .solo .fr,#lobby:not(.solo) .al{display:none}
 .solo #sWho [data-v=ai]{order:-2}.solo #sWho [data-v=me]{order:-1}
@@ -210,10 +209,7 @@
 .vispick>button{min-height:136px;padding:14px 10px 12px;gap:8px;font-size:16px}
 .vispick .ti{width:44px;height:44px}
 .vispick small{font-size:13px;line-height:1.3;max-width:25ch}
-.dlg.create #dlgR{align-items:center}
-.dlg.create #dlgR .big{flex:1 1 auto;min-height:var(--hit-big)}
 @media (max-width:420px){
- .dlg.create{padding:16px 14px;gap:10px}
  .vispick{gap:8px}.vispick>button{min-height:124px;padding:11px 6px 10px;gap:6px;font-size:15px}
  .vispick .ti{width:38px;height:38px}.vispick small{font-size:12px}
 }
@@ -221,6 +217,5 @@
  .dlg.create{gap:8px;padding-block:12px}
  .vispick>button{min-height:100px;padding:8px;gap:5px;font-size:14px}
  .vispick .ti{width:34px;height:34px}.vispick small{font-size:12px}
- .dlg.create #dlgR .big{min-height:var(--hit)}
 }
 @media (prefers-reduced-motion:reduce){.tl>button{transition:none}.mown.new,.mown.new>.f{animation:none}}

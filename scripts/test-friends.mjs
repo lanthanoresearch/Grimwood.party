@@ -165,7 +165,7 @@ async function part2() {
   await A.E(`$('bGo').click()`);
   for (const P of [A, B, C]) await P.until(`G.phase=='play'`, 'night 1');
   await endNight(A, [A, B, C]);
-  await B.until(`[...$('tbl').querySelectorAll('.rwf')].some(w=>/Cleo/.test(w.textContent)&&w.querySelector('.rwp')&&!w.querySelector('.fmk'))`, 'the results open the profile of the people you played with');
+  await B.until(`[...$('tbl').querySelectorAll('.rwf')].some(w=>w.textContent.includes(${JSON.stringify(await C.E('ME.name'))})&&w.querySelector('.rwp')&&!w.querySelector('.fmk'))`, 'the results open the profile of the people you played with');
   ok(await B.E(`$('tbl').clientHeight>=$('tbl').scrollHeight-2||$('tbl').clientHeight>150`), 'the results list keeps its height on a phone held sideways: ' + await B.E(`$('tbl').clientHeight+' of '+$('tbl').scrollHeight`));
   await shot(B, '08-results-played-with-phone');
   ok(await B.E(`$('bAgain').textContent=='Back to the lobby'&&!$('bAgain').hidden`) && await A.E(`$('bAgain').textContent=='Play again'&&!$('bLobby').hidden`), 'the host has Play again and Change settings; the others Back to the lobby');
@@ -189,7 +189,7 @@ async function part2() {
   /* the page reloads (or Android throws the tab away): straight back into the party */
   await C.p.reload(); await C.p.waitForFunction(() => window.__E, null, {timeout: 180000 * SLOW}); await C.p.evaluate(() => window.__ready);
   await C.until(`G.phase=='menu'&&!$('lobby').hidden&&LB.in&&LB.code==${JSON.stringify(code)}`, 'Cleo reloads the page in the lobby: she is back in the party by herself', 40000);
-  await A.until(`LB.players.length==3&&LB.players.some(p=>p.name=='Cleo')`, 'and the host lists her again');
+  await A.until(`LB.players.length==3&&LB.players.some(p=>p.name==${JSON.stringify(await C.E('ME.name'))})`, 'and the host lists her again');
   /* a member leaves on their own */
   await C.E(`lobbyLeave()`);
   await A.until(`LB.players.length==2`, 'Cleo leaving on her own: the party goes on without her');
@@ -239,7 +239,7 @@ async function part3() {
   await D.p.fill('#dlg input', sc.slice(0, 4).toLowerCase() + ' ' + sc.slice(4).toLowerCase());
   await shot(D, '12-signin-box-upright');
   await D.E(`[...$('dlgR').children].find(b=>b.textContent=='Sign in').click()`);
-  await D.until(`ME.id==${JSON.stringify(await A.E('ME.id'))}&&ME.name=='Ada'`, 'the new device is Ada now (name and all)');
+  await D.until(`ME.id==${JSON.stringify(await A.E('ME.id'))}&&ME.name==${JSON.stringify(await A.E('ME.name'))}`, 'the new device is Ada now (name and all; the second Ada of a run has another name: names are unique)');
   await D.until(`FR.fr.some(f=>f.name=='Finn')`, 'with Ada\'s friends');
   ok(await D.E(`ACCT.accs.some(a=>a.id==${JSON.stringify(own)})`), 'the device keeps its own account to switch back to');
   await shot(D, '13-signed-in-upright');
@@ -291,7 +291,7 @@ async function part4() {
   await sw.evaluate(async () => { self.__inv = (await self.registration.getNotifications()).find(n => n.tag == 'invABCD') });
   await A.p.goto(url, {timeout: 180000}); await A.p.waitForFunction(() => window.__E, null, {timeout: 180000}); await A.p.evaluate(() => window.__ready); await A.until(`Net.kind=='online'&&ACCT.ready`, 'the game is open again', 60000);
   await sw.evaluate(async () => { self.dispatchEvent(new NotificationEvent('notificationclick', {notification: self.__inv, action: 'join'})) });
-  await A.until(`!$('play').hidden&&LB.joining=='ABCD'||/no game with that code/.test($('jn').textContent)`, 'tapping the invite brings the game into joining that code');
+  await A.until(`!$('play').hidden&&LB.joining=='ABCD'||/no game with that code|not there any more/.test($('jn').textContent)`, 'tapping the invite brings the game into joining that code');
   await close(A);
 }
 

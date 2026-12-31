@@ -32,7 +32,7 @@ function drawSkinwalker(P, K, e, main, d) {
   /* as a person: the same as everybody from afar, in its own shaders once anything about it is wrong */
   const h = r.hu, w = r.wrong, hid = 1 - smooth(SKIN_OWN[1], SKIN_OWN[2], f), own = main && P === PR.ch && (w > 0 || hid > 0), V = own ? SKNV : P;
   if (!V) return;
-  h.pos = e.pos; h.yaw = e.yaw; h.vel = e.vel; h.gore = e.gore; h.chr = e.chr; h.show = e.show; h.rw = e.rw;
+  for (const k of ['pos', 'yaw', 'vel', 'gore', 'chr', 'show', 'rw']) h[k] = e[k];
   if (own) { for (const X of [V, FURP.get(V)]) { gl.useProgram(X.p); setU(X, {uWr: w, uHid: hid}) } }
   /* through heat goggles a dead thing in clothes is as cold as it was before */
   const H_ = K.heat && K.heat.uHeat; if (H_) { const w0 = H_[3]; H_[3] *= .7; setU(V, {uHeat: H_}); drawChars(V, K.vp, null, K.LU, K.cam, [h]); H_[3] = w0; setU(V, {uHeat: H_}) } else

@@ -1,12 +1,12 @@
 /* ===== The parts of the setup screen (owner message 217: "different sections need to be obviously different sections") =====
-   Mode, Map, People, Monsters, Who can join: each is a card of its own with a heading that also says what is chosen in it.
+   Mode, Map, People, Monsters: each is a card of its own with a heading that also says what is chosen in it.
    On a phone the card folds: folded, the whole setup is a few lines that can be read at a glance; open, the choices. More
    than one can be open, and it stays the way the player left it. On bigger screens everything shows and nothing folds. */
-const PART_ORDER = ['modesec', 'mapsec', 'psec', 'monsec', 'gsec'];
+const PART_ORDER = ['modesec', 'mapsec', 'psec', 'monsec'];
 const LOB_FOLD = matchMedia('(max-height:500px) and (min-aspect-ratio:4/5),(max-width:699.98px)');
 const partOpen = {modesec: 1, ...store.get('parts', {})};
 function partHeads() {
-  const IC = {modesec: ACH_IC.flag, mapsec: ACH_IC.map, psec: ACH_IC.people, monsec: artMon(), gsec: ACH_IC.door};
+  const IC = {modesec: ACH_IC.flag, mapsec: ACH_IC.map, psec: ACH_IC.people, monsec: artMon()};
   for (const id of PART_ORDER) {
     const h = $(id).querySelector(':scope>h3'), b = el('button', 'osh'), t = el('span', 'ost', h.textContent), w = el('span', 'osw');
     b.type = 'button'; b.innerHTML = artSvg(IC[id], 24, 24, 'tm'); w.append(t, el('small', 'osv')); b.append(w);
@@ -29,8 +29,7 @@ function partSay(id, c, o, max, who, al) {
   if (id == 'modesec') return [MODES[c.mode] ? MODES[c.mode].n : MODES.classic.n, ownTxt(c)];
   if (id == 'mapsec') { const v = amtAll(amtUp({...o})); return [(MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[0], seaOf(o) ? 'winter' : 'summer', v == 'x' ? mixSay(o, 2).replace(/^./, x => x.toLowerCase()) : v == 2 ? 'normal amount of things' : AMT_N[v].toLowerCase() + ' things'] }
   if (id == 'psec') return [max + ' players', al || c.fill ? 'bots fill empty places' : 'no bots'];
-  if (id == 'monsec') return nm ? [up(mkOf(c) == 'b' ? monTxt(nm) : mkTxt(c)), (al ? WHO_ALONE : WHO_SAY)[who], setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'] : ['No monster'];
-  return [!lateOn(c) || !modeOf(c).late ? 'before the night' : 'also mid-game'];   // (who can join is chosen only when a game is made: never shown or changed in the settings)
+  return nm ? [up(mkOf(c) == 'b' ? monTxt(nm) : mkTxt(c)), (al ? WHO_ALONE : WHO_SAY)[who], setWake(c) ? 'wakes ' + wakeTxt(setWake(c)) : 'awake at once'] : ['No monster'];
 }
 function partsUI(c, o, max, who, al) {
   for (const id of PART_ORDER) { const e = $(id).querySelector('.osv'), t = partSay(id, c, o, max, who, al).filter(Boolean).join(' \u00b7 '); if (e && e.textContent != t) e.textContent = t }

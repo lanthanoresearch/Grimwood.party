@@ -32,10 +32,10 @@ const keys = async field => {
 };
 /* (the test boot hides the screens with visibility, and a field that cannot be seen cannot take the keyboard) */
 await E(`document.querySelectorAll('#warn,.scr').forEach(x=>x.style.visibility='');0`);
-/* (alone and offline, the game's name and the friends search are not offered: the field and what holds it are shown
+/* (alone and offline, the friends search is not offered: the field and what holds it are shown
    by hand, as they are in an online game) */
 const reveal = f => `(()=>{const i=$('${f}');i.disabled=false;for(let e=i;e;e=e.parentElement)e.hidden=false})()`;
-for (const [field, open] of [['codeIn', `show('play');playView('join')`], ['gName', `show('lobby');${reveal('gName')}`], ['frQ', `frOpen('find');${reveal('frQ')}`]]) {
+for (const [field, open] of [['codeIn', `show('play');playView('join')`], ['cgName', `show('play');playView('choose');Net.kind='tabs';askCreate()`], ['frQ', `frOpen('find');${reveal('frQ')}`]]) {
   await E(`${open};$('${field}').focus();0`);
   const had = await E(`document.activeElement&&document.activeElement.id`);
   ok(had == field, `${field} has the keyboard before the night goes on (${JSON.stringify(had)})`);

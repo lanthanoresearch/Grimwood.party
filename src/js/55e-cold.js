@@ -139,7 +139,7 @@ const coldCap = e => enMax(e) * (1 - .34 * coldIn(e));
 /* they sink down where they are, and lie there: nothing struck them. */
 function coldDie(h) {
   const g = h.gore || 0; h.by = h.use = h.act = h.useP = h.seat = null;
-  for (const s of ['tool', 'lt']) if (h[s]) { const it = dropItem(h, s, [h.vel[0] * .4, 0, h.vel[2] * .4]); if (it) it.w = .8 }
+  slotsLeave(h);   // 39m
   h.crouch = h.prone = h.aim = false; h.state = 'dead'; h.wsw = 0; h.deadDir = 1; lvLimp(h); h.how = h.lastHow = 'cold'; h.vel = h.vel.map(v => v * .4); h.gore = g;
   emit('dead', {id: h.id, p: [...h.pos], how: 'cold'}); emit('snd', {n: 'cloth', p: h.pos, v: .4});
 }

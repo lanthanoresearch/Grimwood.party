@@ -210,9 +210,8 @@ function rimSkyPass(S, R, SU, cam) {
    to almost nothing. Made when it is first needed and let go again when you have left */
 function rimSkySound(k, time) {
   const c = AU.ctx, dt = clamp(time - (RSK.at ?? time), 0, .1); RSK.at = time;
+  AUA.rimK = max(0, k);                                // leaves and the wind in the trees draw back (66-audio-amb)
   if (k <= 0 && !RSK.au || !c || c.state != 'running') return;
-  /* leaves, the wind in the trees and the low drone draw back (60-audio brings them home by itself) */
-  if (k > 0 && AU.L) for (const [n, q] of [['L_leaves0', 7], ['L_leaves1', 7], ['L_wind0', 2.5], ['L_wind1', 2.5]]) if (AU.L[n]) AU.L[n].gain.value *= exp(-dt * q * k);
   let A = RSK.au;
   if (!A && k > .05) {
     A = RSK.au = { t: 0, e: 0, n: [] };
@@ -224,8 +223,8 @@ function rimSkySound(k, time) {
       if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = s * .55; g.connect(p); p.connect(lp) } else g.connect(lp);
       o.start(); A.n.push(o);
     }
-    const w = AU.b.L_wind && AU.b.L_wind[0];
-    if (w) { const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = w; s.loop = true; s.playbackRate.value = .62; f.type = 'lowpass'; f.frequency.value = 520; A.w = c.createGain(); A.w.gain.value = 0; s.connect(f); f.connect(A.w); A.w.connect(AU.x.bed); s.start(0, random() * 8); A.n.push(s) }
+    const w = auPick('L_wind');
+    if (w) { const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = w.b || w; s.loop = true; if (w.dur) { s.loopStart = w.off; s.loopEnd = w.off + w.dur } s.playbackRate.value = .62; f.type = 'lowpass'; f.frequency.value = 520; A.w = c.createGain(); A.w.gain.value = 0; s.connect(f); f.connect(A.w); A.w.connect(AU.x.bed); s.start(0, (w.off || 0) + random() * 8); A.n.push(s) }
   }
   if (!A) return;
   A.t += dt; A.e = damp(A.e, k, k > A.e ? 1.2 : 1.6, dt);

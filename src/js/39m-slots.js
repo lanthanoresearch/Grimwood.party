@@ -321,18 +321,23 @@ function slotDrop(e, s, v) {
   t.p = madd([...at], [sin(a), 0, cos(a)], .16); t.d = norm([cos(a), .2, -sin(a)]); t.lean = 0; t.v = v || [e.vel[0] * .6 + sin(a) * .8, .4, e.vel[2] * .6 + cos(a) * .8]; t.w = 1.2;
   launchItem(t, e.id); return t;
 }
-/* the dead leave everything they had, wherever it was (40-sim killH) */
+/* the dead leave everything they had, wherever it was, with its true count: whoever finds it can take it (owner message 147; 40-sim killH, 55e coldDie, 94c) */
 function slotsLeave(e) {
-  if (e.mon) return; const p = pkOf(e);
+  if (e.mon) return; const p = pkOf(e), a0 = random() * TAU; let n = 0;
+  /* they roll out all round, so that each can be seen and none lies on another */
+  const out = () => { const a = a0 + n++ * 2.4, q = 1.3 + (n % 3) * .35; return [e.vel[0] * .6 + sin(a) * q, .6, e.vel[2] * .6 + cos(a) * q] };
   if (e.fh) fhOff(e);
   if (e.tool && e.tool.k == 'fkit') e.tool = null;   // the tin goes with its pouch (54d)
   for (const s of ['tool', 'lt']) if (e[s]) { if (e[s].k == 'flash') e[s].lit = e[s].lit ? 1 : 0; dropItem(e, s) }
-  for (const s of ['wt', 'back']) if (e[s]) slotDrop(e, s);
-  while (hipOf(e).length) slotDrop(e, 0);
-  if (fgHas(e)) { slotDrop(e, {id: G.nid++, k: 'flaregun', ammo: fgN(e)}); delete p.fg }
-  for (; p.hf > 0; p.hf--) slotDrop(e, {id: G.nid++, k: 'flare', fuel: HFL.T, lit: 0});
-  for (; p.med > 0; p.med--) slotDrop(e, {id: G.nid++, k: 'med'});
-  for (; p.tq > 0; p.tq--) slotDrop(e, {id: G.nid++, k: 'tq'});
+  for (const s of ['wt', 'back']) if (e[s]) slotDrop(e, s, out());
+  while (hipOf(e).length) slotDrop(e, 0, out());
+  if (fgHas(e)) { slotDrop(e, {id: G.nid++, k: 'flaregun', ammo: fgN(e)}, out()); delete p.fg }
+  for (; p.hf > 0; p.hf--) slotDrop(e, {id: G.nid++, k: 'flare', fuel: HFL.T, lit: 0}, out());
+  for (; p.med > 0; p.med--) slotDrop(e, {id: G.nid++, k: 'med'}, out());
+  for (; p.tq > 0; p.tq--) slotDrop(e, {id: G.nid++, k: 'tq'}, out());
+  /* the tin with the fires left in it, loose rounds and shells (an older night's), and what was on the head */
+  for (const [c, k] of [['fkit', 'fkit'], ['rv', 'rounds'], ['sg', 'shells']]) if (p[c] > 0) { slotDrop(e, {id: G.nid++, k, n: p[c]}, out()); p[c] = 0 }
+  for (const s of ['nvg', 'helm']) if (e[s]) { delete e[s].up; dropItem(e, s) }
   refreshHold(e);
 }
 /* a hard blow of the creature tears loose what hangs on the back or the belt, now and then (46c) */

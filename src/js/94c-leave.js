@@ -151,7 +151,7 @@ function lvHost() {
       const q = G.t - heard;
       if (q > LV_IDLE) lvFreeze(e, 1); else if (q > LV_LOST && G.rin && G.rin[e.id]) { delete G.rin[e.id]; delete G.inp[e.id] }
     } else {
-      if (G.t - e.lvFrom > LV_LOST && G.rin && G.rin[e.id]) { delete G.rin[e.id]; if (G.inp) delete G.inp[e.id]; NSI.delete(e.id) }   // (nothing heard yet: nobody holds anything)
+      if (G.t - e.lvFrom > LV_LOST && G.rin && G.rin[e.id]) inDrop(e.id);   // (nothing heard yet: nobody holds anything)
       if (G.t - e.lvFrom > LV_NEW) lvFreeze(e, 1);
     }
   }
@@ -184,10 +184,10 @@ Net.on.aw = m => {
    clock). True: the night was ended here. */
 function lvEnd() {
   if (!G.setup || G.setup.solo || modeId() == 'roam') return false;
-  /* the hunted: those alive, and where the dead come back (Hunt) everyone who has not left */
+  /* the hunted: those alive, and those who have a life left (55e) */
   const re = livesOn(), all = hunters(), H = all.filter(h => !h.left && !h.out && inIt(h)), M = monsters(), Ml = M.filter(alive);
   if (M.length && !Ml.length && M.some(m => m.left) && !(monReturnOn() && M.some(m => !m.left))) { endGame('mleft'); return true }
-  if (re && all.length && !H.length) { endGame('monster'); return true }
+  if (re && all.length && !H.length && !all.some(h => h.out)) { endGame(M.length ? 'monster' : 'lost'); return true }   // (somebody got out: the mode's own rules, 55 modeEnd)
   const on = e => !e.away, plays = [...H, ...Ml].some(e => e.own && on(e)), none = !H.some(on) && !H.some(alive);
   /* (a night without a monster goes on for as long as anyone at all, a bot too, can: the cold, the dawn or the way out ends it) */
   if (!H.length || (M.length ? !Ml.length || (plays || H.some(on) && Ml.some(on)) && !none : H.some(on))) { LV.stuck = 0; LV.said = 0; return false }
@@ -212,6 +212,7 @@ function lvResult(out) {
     const S = L.filter(y => y.K.some(k => x.K.includes(k))), t = S.find(y => !y.e.left) || S.reduce((a, b) => (b.e.deadAt || 0) > (a.e.deadAt || 0) ? b : a);
     if (t === x) continue;
     for (const k of ['sd', 'sh', 'wl', 'dn']) if (x.p[k]) t.p[k] = (t.p[k] || 0) + x.p[k];
+    t.p.lvs = [...(x.p.lvs || []), {p0: x.p.p0, dp: x.p.dp, tr: lifeThin(x.p.tr || [], LIFE_PTS)}, ...(t.p.lvs || [])].slice(-LIFE_MAX);   // (the way they had gone before they left: one more of theirs on the map)
     out.P.splice(out.P.indexOf(x.p), 1);
   }
 }
@@ -250,7 +251,7 @@ function lvClient() {
   const me = G.me; LV.fr = performance.now();
   /* (once, and only the way they face: taking it over again every frame, height and all, walked the view up into the black
      sky and left it there, owner messages 200, 209) */
-  if (I && me && me.away) { if (!LV.took) { LV.took = 1; IN.yaw = I.yaw = me.look } lvClient() } else LV.took = 0;
+  if (I && me && (me.away || me.sub)) { if (!LV.took) { LV.took = 1; IN.yaw = I.yaw = me.look } lvClient() } else LV.took = 0;
   return n0(dt, I);
 } }
 
@@ -373,5 +374,6 @@ function lvCred(R) {
     const mp = R.opt && R.opt.map;
     L.push({k: k.replace('-', ''), d: {n: 1, s: lived(p) && R.w != 'away' && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1}});
   }
+  L.push(...roleCred(R));   // (those who gave a monster back, 94f)
   if (L.length) Net.send('cred', {L});
 }

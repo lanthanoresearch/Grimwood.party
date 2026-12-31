@@ -76,8 +76,8 @@ const night = async (fill, max) => {
 log('--- 1: a full night');
 let code = await night(true, 4);
 ok(await A.E(`G.ents.length`) == 4 && await A.E(`nightFull()`), 'the night holds 4 (Ada, two bots, the monster): every place is taken');
-/* a bot makes way for a person (94b-modes-ui), so count these two as people for the rest of this night */
-await A.E(`G.setup.ents.forEach(d=>{const e=G.ents.find(e=>e.id==d.id);if(d.ai&&!e.mon)d.ai=0});pushLobby()`); await sleep(1500);
+/* a bot makes way for a person (94b-modes-ui), and nobody comes in mid-night where AI fills the places (lateOn, 94), so count these two as people for the rest of this night */
+await A.E(`G.setup.ents.forEach(d=>{const e=G.ents.find(e=>e.id==d.id);if(d.ai&&!e.mon)d.ai=0});SET.fill=false;pushLobby()`); await sleep(1500);
 ok(await A.E(`placesNow().full&&!botToFade()`), 'and nobody in it can make way');
 await B.E(`openPlay();playView('open')`);
 await B.until(`[...document.querySelectorAll('#olist .og')].some(b=>b.dataset.code=='${code}')`, 'the game is listed');

@@ -133,7 +133,7 @@ function giveStartKit(e, opt) {
   const fullGun = !!o.gunfull;
   const id = 40000 + e.id * 4;
   e.lt = null; e.tool = null; e.nvg = null; e.helm = null; e.pk = {med: 0, rv: 0, sg: 0, tq: 0, fkit: 0}; e.rl = 0; e.back = e.wt = null; e.hip = [];
-  if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: typeof winterOn == 'function' && winterOn() && !(opt && opt.lit === 0) ? 1 : 0};
+  if (k == 'torch') e.lt = {id, k: 'torch', fuel: TORCH_T, lit: opt && opt.lit === 0 ? 0 : 1};   // (burning in both seasons: owner messages 64, 137)
   else if (k == 'flashlight') e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
   else if (k != 'none' && k != 'decoy') e.tool = {id: id + 1, k, ...(GUNS[k] ? {ammo: fullGun ? GUNS[k].cap : 0} : {})};
   headPicks(A).forEach((hk, i) => e[HEADK[hk]] = {id: id + 2 + i, k: hk, ...(hk == 'nvg' || hk == 'thg' ? {up: 1} : {})});
@@ -141,7 +141,7 @@ function giveStartKit(e, opt) {
   /* some AI people carry a fire kit of their own (54d) */ if (!so && e.ai && !e.human && hsh(e.id, SEED & 1023, 61) < .2) e.pk.fkit = MKF.kit;
   flareKit(e, o);   // 54c
   /* one basic thing for everybody, when the host says so (39e startRule) */
-  if (rule == START_TORCH) e.lt = {id, k: 'torch', fuel: TORCH_T, lit: typeof winterOn == 'function' && winterOn() ? 1 : 0};
+  if (rule == START_TORCH) e.lt = {id, k: 'torch', fuel: TORCH_T, lit: 1};
   else if (rule == START_FLASH) e.lt = {id, k: 'flash', fuel: FLASH_T, lit: 1};
   else if (rule == START_FLARE) { e.pk.fg = FLG.n; e.fh = {id: id + 1, k: 'flaregun'}; }
   if (A.bo == 3 || k == 'decoy') e.hip.push({id: 46000 + e.id, k: 'decoy'});
@@ -234,7 +234,7 @@ function gearMeshes() {
      round the middle (lying about it is a loose ring, 02-meshes tqMesh) */
   const tq = M(); for (let i = 0; i < 4; i++) { const y = -.0105 + i * .007; tq.tube([[0, y, -.058 + (i & 1) * .004], [0, y + .001, 0], [0, y, .058 - (i & 1) * .004]], [.0165, .0172, .0165], 8, 24, {cap: 24, ur: 1, flare: (t, a) => .22 + .78 * abs(cos(a))}) }
   tq.tube([[0, .0165, -.045], [0, .0165, .045]], [.0052, .0052], 8, 20, {cap: 20}); box(tq, [0, .001, 0], [.0185, .0165, .011], I3, 21);
-  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), ...decoyMeshes(), ...fl_, ...madeFireMeshes()};
+  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), ...decoyMeshes(), ...fl_, ...madeFireMeshes(), ...doingMeshes()};
 }
 
 /* what you carry out of sight, small in a corner while playing. Not what is in your hands, and never how many bullets

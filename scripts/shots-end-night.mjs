@@ -9,6 +9,8 @@ const g = await boot({out: arg('out', '.shots-gp/end'), role: 'h', w, h, day: fa
 const {E, p} = g, wait = ms => new Promise(r => setTimeout(r, ms));
 await E(END_SCENE); if (touch) await E(`TOUCH=true;DEV='touch';document.body.classList.add('touch');0`); if (arg('calm', '')) await E('S.calm=true;0');
 console.log(await E(`__end.make({${dead ? 'dead:' + dead + ',' : ''}mdead:${arg('mdead', 0)}${arg('over', '') ? ',over:' + arg('over', '') : ''}})`));
+/* lives=2,1: the first person had two lives before the last one, the second one; do=lives goes through the first one's */
+if (arg('lives', '')) await E(`{const N=[${arg('lives', '')}];G.setup.opt.lives=5;N.forEach((n,i)=>{const h=hunters()[i];h.lvs=[];for(let k=0;k<n;k++){const a=i*2+k*2.1,q=[h.trail[0][0]+sin(a)*240,h.trail[0][1]+cos(a)*240],b=k?h.lvs[k-1].dp:[0,0],s=k?[q[0]*.4-b[0]*.6,q[1]*.4-b[1]*.6]:h.trail[0],T=[];for(let j=0;j<=24;j++){const u=j/24;T.push(round(lerp(s[0],q[0],u)+sin(u*8+a)*14),round(lerp(s[1],q[1],u)+cos(u*6)*12))}h.lvs.push({p0:[T[0],T[1]],dp:[T[48],T[49]],tr:T,at:100*k+90})}const l=h.lvs[n-1].dp,o=h.trail;h.trail=o.map((q,j)=>[round(lerp(-l[0]*.5,q[0],j/(o.length-1))),round(lerp(-l[1]*.5,q[1],j/(o.length-1)))]);h.p0=h.trail[0]})}0`);
 if (arg('at', '')) await E(`G.t=G.len*${arg('at', '')};0`);   // (part of the night gone when it ends)
 await E(`__end.over(${arg('w', "'dawn'")})`);
 /* the sunrise, not drawn; its slices of work run in between, as they do between frames */
@@ -20,6 +22,7 @@ const warm = await E(`(()=>{const L=[];for(let i=0;i<260&&(EN.warm||i<4);i++){co
 if (DO.includes('time')) console.log('ms', await E(`(()=>{const o={},q=EN.L[${WHO[0]}],T=(k,f)=>{const t=performance.now();const r=f();o[k]=+(performance.now()-t).toFixed(1);return r};const S=T('subject',()=>orbSubject(q.e));T('best view',()=>orbBest(S,1,S.d,S.p,1));T('one step',()=>{orbSet(S.a,1,S.p,S.d);orbStep(.016,S)});OC.on=0;const x=q.e.pos[0]+400,z=q.e.pos[2];const c=T('chunk',()=>chunk(floor(x/CH),floor(z/CH)));T('its ground',()=>terrainMesh(c,Q.tgrid));T('tile',()=>tile(floor(x/TL),floor(z/TL)));T('map marks',endDraw);T('layout',endLayout);return JSON.stringify(o)})()`));
 const name = i => E(`EN.L[${i}].name+' '+EN.L[${i}].kind`);
 if (DO.includes('map')) { await wait(900); await g.tick(1); await g.shot(tag + '-map'); await E(`endHi(${WHO[0]});0`); await wait(120); await g.shot(tag + '-map-lit'); await E('endHi(-1);0') }
+if (DO.includes('lives')) for (let k = 0; k < 4; k++) { await E(`EN.L[0].lvb.click();0`); await wait(150); console.log('lives', k, await E(`EN.L[0].lvb.textContent+' '+EN.lf`)); await g.shot(tag + '-lives' + k) }
 if (DO.includes('sheet')) { await E(`endZoom(.001,EN.V0.F.x+EN.V0.F.w/2,EN.V0.F.y+EN.V0.F.h/2);0`); for (let i = 0; i < 200 && await E(`EN.mv||$('enM').inkV!=EN.V?1:0`); i++) await wait(50); await wait(900); await g.shot(tag + '-sheet'); await E(`endWhole();0`); await wait(1500) }
 if (DO.includes('near')) { await E(`{const q=EN.L[${WHO[0]}];endZoom(${arg('z', 4)},EN.V.X(q.at[0]),EN.V.Y(q.at[1]))}0`); await wait(700); for (let i = 0; i < 200 && await E(`EN.mv||NMAP.job!=(window.__j||(window.__j=NMAP.job))?1:0`); i++) await wait(50); await wait(3500); await g.shot(tag + '-near'); await E('endWhole();0'); await wait(400) }
 let first = 1;

@@ -305,11 +305,11 @@ function phPad(B, was, g, dt) {
 /* ---------- beeps: short and quiet, like an old handset's ---------- */
 function phBeep(k) {
   const c = AU.ctx; if (!c || c.state != 'running' || !AU.m) return;
-  const now = c.currentTime, out = c.createGain(); out.gain.value = k == 'key' ? .035 : .07; out.connect(AU.x.sfx);
-  const tone = (f, t0, d, type = 'square') => {
+  const now = c.currentTime, out = c.createGain(); out.gain.value = k == 'key' ? .055 : .11; out.connect(AU.x.sfx);
+  const tone = (f, t0, d, type = 'triangle') => {
     const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(0, now + t0); g.gain.linearRampToValueAtTime(1, now + t0 + .004); g.gain.setValueAtTime(1, now + t0 + d - .01); g.gain.linearRampToValueAtTime(0, now + t0 + d);
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;   // a tiny speaker
+    g.gain.setValueAtTime(0, now + t0); g.gain.linearRampToValueAtTime(1, now + t0 + .006); g.gain.setValueAtTime(1, now + t0 + d - .016); g.gain.linearRampToValueAtTime(0, now + t0 + d);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;   // a tiny speaker
     o.connect(g); g.connect(lp); lp.connect(out); o.start(now + t0); o.stop(now + t0 + d + .02);
   };
   if (k == 'key') tone(1400 + Math.random() * 120, 0, .03);

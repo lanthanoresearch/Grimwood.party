@@ -103,7 +103,7 @@ if (P('voice')) {
   ok(E(`paleSnd('mbreath',__p.pos,1,null)`) == 'pwheeze' && E(`paleSnd('mbreath',__b.pos,1,null)`) == 'mbreath', 'known by where it is when no number comes with it');
   ok(S('mstep', 'p', .2) == 'pcreep' && S('mstep', 'p', 1) == 'pstep', 'creeping is quieter than running');
   /* every sound of it is made, loud enough and clean */
-  const L = J(`(()=>{const L=labFull(),M=new Map();for(const [n,make,i] of L.J)if(/^(pshriek|pchit|pwheeze|pyelp|ptongue|pslash|pstep|pcreep)$/.test(n)){const x=make(i);let p=0,e=0,b=0;for(const v of x){const a=Math.abs(v);if(!(a<=1.001))b++;p=Math.max(p,a);e+=v*v}M.set(n,[...(M.get(n)||[]),[+(x.length/L.SR).toFixed(2),+p.toFixed(2),+Math.sqrt(e/x.length).toFixed(3),b]])}return [...M]})()`);
+  const L = J(`(()=>{const L=labAll(labParts()),M=new Map();for(const [n,make,i] of L.J)if(/^(pshriek|pchit|pwheeze|pyelp|ptongue|pslash|pstep|pcreep)$/.test(n)){const x=make(i);let p=0,e=0,b=0;for(const v of x){const a=Math.abs(v);if(!(a<=1.001))b++;p=Math.max(p,a);e+=v*v}M.set(n,[...(M.get(n)||[]),[+(x.length/L.SR).toFixed(2),+p.toFixed(2),+Math.sqrt(e/x.length).toFixed(3),b]])}return [...M]})()`);
   ok(L.length == 8 && L.every(([, v]) => v.length >= 3 && v.every(([d, p, e, b]) => d > .2 && p > .4 && e > .01 && !b)), 'every sound is there in at least three takes, none silent or broken', L);
   ok(new Set(Object.values(J(`Object.fromEntries(Object.entries(SND).filter(([k])=>/^p(shriek|chit|wheeze|yelp|click|slash|step|creep)$/.test(k)).map(([k,v])=>[k,v[0]]))`))).size == 8, 'and each has its place in the list of sounds');
 }

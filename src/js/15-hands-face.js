@@ -31,7 +31,7 @@ Rig.prototype.fingers = function (e, dt) {
   for (let s = 0; s < 2; s++) {
     const H = (e.hold || [])[s], role = H && H.r;
     let g = .28 + .16 * run + .05 * sin(c * .7 + s * 2);   // relaxed, a looser fist when running
-    const GR = role && !(typeof phMine == 'function' && phMine(e, s)) ? gripOf(H) || {r: .018} : brkGrip(e, s);   // (15g-grip)
+    const GR0 = role && !(typeof phMine == 'function' && phMine(e, s)) ? gripOf(H) || {r: .018} : brkGrip(e, s), DG = this.mpG && this.mpG[s] || doGrip(e, s), GR = DG ? DG.none ? null : DG : GR0;   // (15g-grip; 11d-doing: closed on what the work needs, not on what it holds)
     if (GR) g = .95;
     if (e.state == 'tree') g = .72;
     if (e.state == 'held' || e.state == 'pinned') g = .25 + .65 * abs(sin(c * 5.5 + s * 1.3));
@@ -39,14 +39,15 @@ Rig.prototype.fingers = function (e, dt) {
     if (e.cut && e.cut[s]) g = .5;
     /* reaching for something: open, then close on it */
     const A = e.act;
-    if (A && (A.k == 'take' || A.k == 'snuff') && s == (A.w ?? (A.k == 'snuff' ? 0 : 1))) { const q = A.t / A.len; g = q < .45 ? lerp(g, .05, smooth(0, .25, q)) : lerp(.05, .85, smooth(.45, .6, q)) }
+    if (A && A.k == 'take' && s == (A.w ?? 1)) { const q = A.t / A.len; g = q < .45 ? lerp(g, .05, smooth(0, .25, q)) : lerp(.05, .85, smooth(.45, .6, q)) }
     if (e.use && e.use.k == 'branch' && !role) g = .2 + .7 * smooth(.25, .5, e.use.t || 0);
     if (a.n == 'claw' || (a.n == 'stab' && !role)) g = .95;
     const o = this.fo && this.fo[s]; if (o) { g = o.v; o.t -= dt; if (o.t <= 0) this.fo[s] = null }
     this.fc[s] = damp(this.fc[s] ?? g, g, 12, dt);
     const C = this.fc[s], ch = (this.hf || HFING)[s ? 'R' : 'L'], hb = (s ? 10 : 7) * 16;
     /* a hand that lets go or takes hold changes pose over a moment, never in one frame */
-    const want = handPose(C, GR, _hp, GR && GR.trig), P = (this.hp || (this.hp = []))[s] || (this.hp[s] = Float32Array.from(want)), kq = 1 - exp(-16 * dt);
+    const want = handPose(C, GR, _hp, GR && GR.trig), PF = !GR && this.px && this.px.fg[s]; if (PF) for (let q = 0; q < 15; q++) want[q] = lerp(want[q], PF.a[q / 3 | 0][q % 3], PF.w);   // (a pose's own fingers: 11e-poses)
+    const P = (this.hp || (this.hp = []))[s] || (this.hp[s] = Float32Array.from(want)), kq = 1 - exp(-16 * dt);
     const live = this.rag ? 0 : 1, fear = (this.ex ? this.ex[0] : 0) * (GR ? .006 : .02), tr = GR || !live ? 0 : .012;
     for (let q = 0; q < 15; q++) P[q] += (want[q] - P[q]) * kq;
     for (let f = 0; f < 5; f++) {

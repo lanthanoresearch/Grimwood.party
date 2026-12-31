@@ -22,7 +22,7 @@ const BOXES = `(()=>{const F=[],R=e=>e.getBoundingClientRect(),hit=(a,b,g=0)=>a.
  /* the letters themselves: a line's box has room above the capitals and below the longest tail */
  const ink=e=>{const r=words(e);return{left:r.left,right:r.right,top:r.top+.2*r.height,bottom:r.bottom-.06*r.height}};
  /* the widest mark a line can have, on every line at once, both ways */
- const L=[...$('stats').children].map(r=>({r,k:r.dataset.k,a:r.querySelector('.stn'),d:r.querySelector('.std'),v:r.querySelector('.stv')})),keep=L.map(o=>o.d.innerHTML);
+ const L=(R($('spanel')).width?[...$('stats').children]:[]).map(r=>({r,k:r.dataset.k,a:r.querySelector('.stn'),d:r.querySelector('.std'),v:r.querySelector('.stv')})),keep=L.map(o=>o.d.innerHTML);
  for(const t of ['+','−']){
   for(const o of L)o.d.innerHTML='<svg viewBox="0 0 10 10">'+STP_ICON.good+'</svg>'+t+(o.k=='speed'?'2.2':'88');
   for(const o of L){o.A=ink(o.a);o.D=ink(o.d);o.V=ink(o.v);o.B=R(o.r);o.cut=o.a.scrollWidth>o.a.clientWidth+1}
@@ -32,7 +32,8 @@ const BOXES = `(()=>{const F=[],R=e=>e.getBoundingClientRect(),hit=(a,b,g=0)=>a.
    for(const q of L)if(q!==o&&(hit(A,q.A,-1)||hit(A,q.V,-1)||hit(A,q.D,-1)))F.push(k+' and '+q.k+' overlap')}}
  L.forEach((o,i)=>o.d.innerHTML=keep[i]);
  const S=R($('spanel')),T=R($('thing')),P=R($('cust').querySelector('.cpanel'));inside('you',S);inside('the thing',T);
- if(hit(S,T))F.push('you and the thing overlap');if(hit(S,P))F.push('you and the lists overlap');if(hit(T,P))F.push('the thing and the lists overlap');
+ /* (upright, the button of the thing stands on the foot of the open stats, beside their tabs) */
+ if(hit(W<=H*.8?R($('stats')):S,T)||hit(R($('stTabs')),T))F.push('you and the thing overlap');if(hit(S,P))F.push('you and the lists overlap');if(hit(T,P))F.push('the thing and the lists overlap');
  const c=$('thing');if(c.scrollHeight>c.clientHeight+1||c.scrollWidth>c.clientWidth+1)F.push('the thing is cut off: '+$('thN').textContent);
  if($('thN').scrollWidth>$('thN').clientWidth+1)F.push('its name is cut off: '+$('thN').textContent);
  if(/\\d/.test($('thN').textContent))F.push('a number in the name of a thing: '+$('thN').textContent);
@@ -56,10 +57,11 @@ const LOOKS = [
 for (const [w, h] of SCREENS) for (const txt of [1, 2]) {
   await p.setViewportSize({width: w, height: h});
   await E(`S.txt=${txt};accApply();resize();0`);
+  /* (the stats of a phone open and shut in turn: everything there is with them open, the things you can pick with them shut too) */
   /* all of it in one go in the page; the person is taken out of the scene meanwhile, or every tap would dress them */
   const r = JSON.parse(await E(`(()=>{const ents=G.ents,F=[];let n=0;G.ents=[];const still=()=>{for(const a of document.getAnimations())try{a.finish()}catch(e){}},LOOKS=[${LOOKS.join()}],look=at=>{n++;for(const f of ${BOXES})F.push(at+': '+f)};
-   for(const [i,L] of LOOKS.entries())for(const t of [...$('ctabs').querySelectorAll('button[data-v]')].map(b=>b.dataset.v)){ME.ap=cleanAp({...AP0,...L});CUST.lk=null;menuSync();custGo(t);still();look(t+' look '+i);
-    if(!i)for(const k of [...$('cbody').querySelectorAll('.kc')]){k.click();look(t+' '+k.closest('.cf').dataset.k+' '+k.textContent)}}
+   for(const [i,L] of LOOKS.entries())for(const t of [...$('ctabs').querySelectorAll('button[data-v]')].map(b=>b.dataset.v)){ME.ap=cleanAp({...AP0,...L});CUST.lk=null;statsShow(!(i%2));menuSync();custGo(t);still();look(t+' look '+i);
+    if(!i||i==1&&innerWidth<900)for(const k of [...$('cbody').querySelectorAll('.kc')]){k.click();look(t+' '+k.closest('.cf').dataset.k+' '+k.textContent)}}
    G.ents=ents;return JSON.stringify([n,F])})()`));
   n += r[0]; for (const f of r[1]) fails.push(`${w}x${h} text ${txt} ${f}`);
   if (out) {

@@ -26,7 +26,7 @@ const inSight = `JSON.stringify(['h','b','wi'].map(k=>{const i=document.querySel
 for (const [w, h] of [[390, 844], [360, 640]]) for (const txt of [1, 2]) {
   if (!`phone-${w}-t${txt}`.includes(only)) continue;
   const {b, c, p, E, draw} = await open(w, h, true), at = `${w}x${h} text ${txt}`;
-  await E(`S.txt=${txt};accApply();ME.ap=cleanAp({});menuScene();store.set('achap',null);0`); await p.waitForFunction(() => window.__E(`store.get('achap',null)!=null`)); await p.tap('#bCust'); await p.waitForTimeout(700); await E(`custGo('body');0`); await p.waitForTimeout(300); await draw(); await p.screenshot({path: `${out}/up-${w}-t${txt}.png`});
+  await E(`S.txt=${txt};accApply();ME.ap=cleanAp({});menuScene();store.set('achap',null);0`); await p.waitForFunction(() => window.__E(`store.get('achap',null)!=null`)); await p.tap('#bCust'); await p.waitForTimeout(700); await p.tap('#stBtn'); await E(`custGo('body');0`); await p.waitForTimeout(300); await draw(); await p.screenshot({path: `${out}/up-${w}-t${txt}.png`});
   ok(JSON.parse(await E(inSight)).every(Boolean), at + ': Height, Build and Wits are all in sight with every stat as the screen opens');
   if (txt == 1) {
     /* a real finger drags Build; no card may lie on the stats, then or in the six seconds after */

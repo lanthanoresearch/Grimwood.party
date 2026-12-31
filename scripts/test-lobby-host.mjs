@@ -73,7 +73,7 @@ async function player(name, ctxOpt = DESK) {
   const E = s => p.evaluate(s => window.__E(s), s);
   if (await p.isVisible('#wY')) await E(`$('wY').click()`);
   await E(`S.tut=1`); await E(DRIVE); await E(SPY);
-  const until = async (expr, what, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(200) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,host:LB.host,code:LB.code,in:LB.in,toast:$('toast').hidden?'':$('toast').textContent,fr:FR.fr.map(f=>f.name+':'+f.st+':'+(f.code||'')),nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
+  const until = async (expr, what, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms * SLOW) { try { if (await E(expr)) return true } catch (e) {} await p.waitForTimeout(200) } ok(false, name + ': ' + what + ' (timed out)'); try { log('   state', await E(`JSON.stringify({ph:G.phase,hold:LB.hold||"",host:LB.host,code:LB.code,in:LB.in,toast:$('toast').hidden?'':$('toast').textContent,fr:FR.fr.map(f=>f.name+':'+f.st+':'+(f.code||'')),nc:NC.list.map(n=>n.id),screens:['menu','play','lobby','end','wait','fr','dlg'].filter(i=>!$(i).hidden)})`)) } catch (e) {} return false };
   await until(`Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'signed in', 90000);
   return {p, E, until, name};
 }
@@ -156,6 +156,7 @@ try {
   if (PARTS.includes(2)) {
     log('--- part 2: the host leaves mid-night, and after a hand-over');
     const code = await hostAndJoin(A, [B, C, D], 'Kestrel');
+    await A.E(`SET.fill=false;SET.late=true;pushLobby();0`);   // (where AI fills the empty places nobody comes in mid-night: lateOn, 94-play-flow; told to the others as the buttons do, or the next host still has the old rule)
     await A.E(`$('bGo').click()`);
     for (const P of [A, B, C, D]) await P.until(`G.phase=='play'`, P.name + ' night');
     await sleep(3000);
@@ -324,7 +325,7 @@ try {
     await H.E(`lobbyLeave()`); await O.until('LB.host', O.name + ' hosts it next');
     await H.E(`openPlay();$('cCreate').click();$('dlgB').querySelector('.vispick [data-v="0"]').click();$('dlgR').querySelector('.big').click()`); await H.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&LB.code!='${code}'`, H.name + ' makes a game');
     const code2 = await H.E('LB.code');
-    ok(await H.E(`$('soloH').textContent=="${H.name}'s night"&&!SET.open&&SET.opt.map==1&&$('gName').value==''`), `${H.name}'s own game: ${H.name}'s night, not listed, their own map`);
+    ok(await H.E(`$('soloH').textContent=="${H.name}'s night"&&!SET.open&&SET.opt.map==1&&SET.name==''`), `${H.name}'s own game: ${H.name}'s night, not listed, their own map`);
     await shot(H, '11-own-next-game');
     await A.until(`NC.list.some(n=>n.id=='pl${code2}')`, 'Ada hears about the new game');
     const card = await A.E(`NC.list.find(n=>n.id=='pl${code2}').o.title`), cards = (await seen(A, t)).filter(s => s.k == 'card');
@@ -383,7 +384,7 @@ try {
     log('--- part 9: in a night: the host leaves, a connection drops, someone is removed');
     await freeAll(A, B, C, D);
     const code = await hostAndJoin(A, [B, C, D]);
-    await A.E(`SET.late=true;SET.mode='hunt';svL();$('bGo').click()`);
+    await A.E(`SET.fill=false;SET.late=true;SET.mode='hunt';svL();$('bGo').click()`);
     for (const P of [A, B, C, D]) await P.until(`G.phase=='play'`, P.name + ' night');
     await sleep(3000);
     const who = async (P, n) => JSON.parse(await P.E(`JSON.stringify((L=>L.map(e=>({id:e.id,s:e.state,how:e.how||'',away:!!e.away,left:!!e.left,ai:!!e.ai})))(G.ents.filter(e=>e.name==${JSON.stringify(n)})))`));

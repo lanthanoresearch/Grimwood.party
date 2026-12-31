@@ -88,15 +88,33 @@ function skinCaught(m, h) {
 }
 /* does it go as a person now? Out of sight, with somebody to walk up to, and not in the middle of a hunt */
 function skinWants(m, A) {
-  if (m.form || skinNo(m) || G.t < (A.swT || 0) || monAsleep()) return false; if (A.mode == 'strike' || A.mode == 'fetch' || m.tool || G.t - (m.hitT ?? -99) < 6) return false;
-  let b = 1e9; for (const h of hunters()) if (alive(h)) { const K = A.know.get(h.id); if (K && (K.q || G.t - (K.lt ?? -99) < 6)/* (heard or seen just now: it does not dress up for a guess) */) b = min(b, dist2(K.p, m.pos)) }
+  if (m.form || skinNo(m) || G.t < (A.swT || 0) || monAsleep()) return false; if (A.mode == 'strike' || A.mode == 'fetch' || A.mode == 'over' || m.tool || G.t - (m.hitT ?? -99) < 6) return false;
+  let b = 1e9, w = null; for (const h of hunters()) if (alive(h) && !isLeft(h)) { const K = A.know.get(h.id); if (K && (K.q || G.t - (K.lt ?? -99) < 6)/* (heard or seen just now: it does not dress up for a guess) */) { const d = dist2(K.p, m.pos); if (d < b) { b = d; w = {id: h.id, p: [...K.p], t: G.t} } } }
   if (b < SKM.in[0] || b > SKM.in[1] || !skinUnseen(m)) return false;
-  A.swT = G.t + 8; return r01() < [.7, .75, .6, .35][hardOf()];
+  A.swT = G.t + 8; A.swm = w;   // (whom it means, and where: the change takes a while)
+  return r01() < [.7, .75, .6, .35][hardOf()];
+}
+/* somebody has died under its hands while it was a person. It cannot be sure of that either (50d): it takes its own shape again there,
+   over them, and goes on as it does with all the others. true: that is all it does now */
+function skinOver(m, A, I, P) {
+  if (!A.mu) {
+    const D = A.mud || (A.mud = new WeakSet()), h = hunters().find(h => h.state == 'dead' && h.lastMon === m.id && !D.has(h) && (h.deadT || 0) < 3 && isMonHow(h.how) && !h.out && !h.left && dist(h.pos, m.pos) < 5 && !(h.under > .6) && !rimOver(h.pos));
+    if (!h) return false; D.add(h); mullStart(m, A, h, 0, 0); A.mu.end += SKW.t; A.sww = null;
+  }
+  const [a, b] = lookAt(P, mullAt(A.mu), .1); A.wy = a; A.wp = clamp(b, -.9, .5); A.why = 'over';
+  if (G.t > A.mu.end) { mullDrop(m, A); A.mode = 'prowl'; A.mt = 0; A.swT = G.t + 20 }
+  if (!skinNo(m)) I.q = 1; return true;
 }
 /* as a person: P is the body it has, so its ways are a person's ways */
 function skinMind(m, A, I, dt) {
-  const P = skinMan(m) || m, H = hunters().filter(h => alive(h) && !h.kst), W = A.sww || (A.sww = {t0: G.t, t: 0, open: lerp(...SKM.open, r01()), pause: G.t + 5 + r01() * 5}); A.why = 'person';
-  monKnow(m, A, H, nightQ()); if (!H.length) return;
+  const P = skinMan(m) || m, H0 = hunters().filter(h => alive(h) && !h.kst), H = H0.filter(h => !isLeft(h))/* (not whom it left for dead: 50c) */, W = A.sww || (A.sww = {t0: G.t, t: 0, open: lerp(...SKM.open, r01()), pause: G.t + 5 + r01() * 5, ...(A.swm && G.t - A.swm.t < 10 ? {mem: {...A.swm, t: G.t}, tg: A.swm.id, sel: G.t + 6} : {})}); A.why = 'person';
+  monKnow(m, A, H0, nightQ()); if (skinOver(m, A, I, P)) return;
+  /* nobody left to walk up to: itself again, away from those it left */
+  if (!H.length) { if (!H0.length || skinUnseen(m)) { if (!skinNo(m)) I.q = 1; return } W.run = G.t + 1 }
+  /* (a player waits to take it over, 94f-pub-role: it draws back from everybody) */
+  if (m.sub && m.subF != null) W.run = G.t + 1;
+  const off = () => { const v = norm([m.pos[0] - W.from[0], 0, m.pos[2] - W.from[2]]); go(P, I, madd(m.pos, v, 14), 1, 1); A.wy = atan2(I.mx, I.mz); A.wp = 0; if (skinUnseen(m)) W.run = 0 };
+  if (W.run > G.t && (!H.length || m.sub)) { const n = [...H0].sort((a, b) => dist2(a.pos, m.pos) - dist2(b.pos, m.pos))[0]; W.from = n ? [...n.pos] : [m.pos[0] + 1, 0, m.pos[2]]; off(); return }
   const at = h => { const K = A.know.get(h.id); return K ? K.p : h.pos }, mates = h => H.filter(o => o !== h && dist2(at(o), at(h)) < 13).length;
   /* whom: near, alone, and not the one with the gun */
   if (!(W.sel > G.t)) { W.sel = G.t + 2.5; W.tg = H.map(h => [dist2(at(h), m.pos) + 16 * mates(h) + (A.know.get(h.id)?.q == 2 && h.tool && h.tool.ammo > 0 ? 12 : 0) - (W.tg == h.id ? 10 : 0), h.id]).sort((a, b) => a[0] - b[0])[0][1] }
@@ -109,7 +127,7 @@ function skinMind(m, A, I, dt) {
     A.sww = null; A.swT = G.t + 25 + r01() * 35; A.bold = G.t + 30; A.tg = o.id; A.sel = G.t + 9; A.rest = 0; A.mode = 'strike'; A.mt = 0; A.pl = G.t; A.pt = null; I.q = 1 };
   /* found out: near enough to have them, it drops the shape; farther off, or with a gun on it, it gets behind something first */
   if (c) { const q = dist2(who.pos, m.pos); if (q < 20 && (q > 2.6 || c > 1 && q > 2)) { show(who); return } if (q >= 20) W.run = G.t + 6, W.from = [...who.pos] }
-  if (W.run > G.t) { const v = norm([m.pos[0] - W.from[0], 0, m.pos[2] - W.from[2]]); go(P, I, madd(m.pos, v, 14), 1, 1); A.wy = atan2(I.mx, I.mz); A.wp = 0; if (skinUnseen(m)) W.run = 0; return }
+  if (W.run > G.t) { off(); return }
   const near = H.map(o => [dist2(o.pos, m.pos), o]).filter(([q, o]) => q < 14 && monSees(m, o) > 0).sort((a, b) => a[0] - b[0])[0];
   /* right on top of somebody there is no time to change: it hits them as it is */
   if (near && near[0] < 2.3) { face(near[1].pos, 1.2); if (abs(wrapA(A.wy - I.yaw)) < .4) I.atk = m.cd > 0 ? 0 : 1; W.near = (W.near || 0) + dt; if (W.near > 2.5) show(near[1]); else if (near[0] > 1.1) go(P, I, near[1].pos, 0, 1); return }
