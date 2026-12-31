@@ -259,3 +259,8 @@ only=pull,crush,knee,rend,choke,swipe,snap,press,nape,dash,body,bslam`.
   the Pale One 43 (82 %; its maul went from .18/.20/.41 to .30/.33/.68). Somebody who lay still is woken when hands take hold (41).
 - Shares of the ways after it (AI, hard 2, 4 nights of 200 s each): the Beast 18 deaths, 11 ways, most 17 %; the Skinwalker 23, 13 ways,
   most 22 %; the Pale One 19, 8 ways, neck 32 % (measured with the maul at .27/.30/.62).
+- In its hands (checked with fresh eyes, Dec 31): `swung` (46f) says when who it holds goes with its hands instead of after them (slam, throw, over the knee);
+  before, the hands struck the ground while the body was still over its head. Whoever is held counts as off the ground (41: `r.hit = 0`): somebody taken
+  off the ground and then dropped, slammed or thrown used to stay hanging in the air. A throw may go down as steeply as `MC.throwLow` (it flew over
+  everybody nearer than ten metres), an AI aims with `wayLob`. A thrown body follows the host's as it flies (`bodyKeepUp`): it lay metres apart.
+  Taken from behind, they hang upright (`hangsUp`). Between pages: `test-kills-net`.

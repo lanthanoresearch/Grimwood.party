@@ -415,7 +415,7 @@ function fightMaul(m, a) {
   let part = 'torso', bd = 9; const sp = a.bod ? a.pt : madd(m.pos, f, K.off);
   if (P && P.hea) for (const [n, A, B] of PARTS) { if (typeof n == 'number' && !H.limb[n]) continue; for (let i = 0; i <= 3; i++) { const p = mix3(P[A], P[B], i / 3), d = hypot(p[0] - sp[0], p[2] - sp[2]); if (d < bd) { bd = d; part = n } } }
   a.hit = 1; const at = P && P.che ? add(typeof part == 'number' && !q[2] ? mix3(P[PARTS.find(x => x[0] === part)[1]], P[PARTS.find(x => x[0] === part)[2]], .5) : mix3(P.che, P.nec, q[2] ? .7 : .2), [0, .06, 0]) : add(H.pos, [0, .3, 0]);
-  const D = MC.stompD * rnd(.9, 1.1) * q[1] * (typeof part == 'number' ? .5 : 1);
+  const D = MC.stompD * rnd(.9, 1.1) * q[1] * (typeof part == 'number' ? .5 : 1) * (m.ai && !m.human && alive(H) ? .6 : 1)/* (as hard as the Beast's foot when somebody plays it; an AI one stays with whoever is down far more than the Beast does, and took a third more life a night) */;
   if (!alive(H)) { m.ate = G.t; m.hs = .03; bodyStruck(m, H, D, [f[0] * .4, .2, f[2] * .4], at); return }
   if (q[2]) fightBite(m, H, D); else monHitH(m, H, D, norm([f[0] * .5 + f[2] * (a.hn % 2 ? .5 : -.5), -.3, f[2] * .5 - f[0] * (a.hn % 2 ? .5 : -.5)]), .3, 'claw', at);
   if (alive(H)) { if (H.state == 'crawl' || H.state == 'ok') { setState(H, 'down'); H.deadDir = 1; H.fallK = [0, -1, 0] } H.stun = max(H.stun || 0, q[2] ? 1.4 : .9); H.dz = min(1.5, (H.dz || 0) + .2) }
