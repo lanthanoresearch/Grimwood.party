@@ -215,6 +215,8 @@ function flareFx(e) {
 /* ---------- who notices ----------
    A light and a bang like that call everyone. The creature comes to look at where it went up, roughly, and has no idea who it
    was. People who are free turn their heads, and one or two of them go there. */
+/* somebody who has something to do: the task of the night (55 modeCrew), or a fire to reach before they freeze. They look up, and go on */
+const flareBusy = e => !!e.ai && (!!e.ai.warm || e.ai.why == 'task' || modeOnCrew(e));
 function flareNews(p, k, R) {
   noiseMade(p, k == 'fgun' ? 120 : 16, k);
   if (!G.host) return; const T = G.t, up = k == 'fgun'; let go = 0;
@@ -227,7 +229,7 @@ function flareNews(p, k, R) {
       const er = 4 + d * .1; W.go = {g: 'flare', p: [p[0] + (r01() - .5) * 2 * er, p[1], p[2] + (r01() - .5) * 2 * er], t0: T, until: T + 20 + d / 4, fr: 0}; W.known.delete('flare'); continue;
     }
     if (up && !A.gz) A.gz = {p: add(p, [0, clamp(d * .5, 2, 60), 0]), t: 2 + r01()};
-    if (up && go < 2 && d > 14 && d < 300 && e.state == 'ok' && !(A.gone > T) && !(A.threat && T - A.threat.t < 12) && !bleeding(e) && r01() < .35 + .5 * A.loyal) { go++; A.goal = {k: 'flare', p: [...p], t0: T}; A.gt = T + 25 + d / 1.5 }
+    if (up && go < 2 && d > 14 && d < 300 && e.state == 'ok' && !flareBusy(e) && !(A.gone > T) && !(A.threat && T - A.threat.t < 12) && !bleeding(e) && r01() < .35 + .5 * A.loyal) { go++; A.goal = {k: 'flare', p: [...p], t0: T}; A.gt = T + 25 + d / 1.5 }
   }
 }
 /* An AI person who has been alone for a while, or is hurt with nobody near, sends one up: hardly ever two in a night from
@@ -244,10 +246,10 @@ function flareAI(e, A, I, dt) {
   }
   if ((A.fgk = (A.fgk || 0) - dt) > 0) return; A.fgk = 1 + r01();
   const H = hunters().filter(h => h !== e && alive(h) && !h.out && !h.kst); let nr = 1e9; for (const h of H) nr = min(nr, dist2(h.pos, e.pos));
-  A.fal = nr > 45 ? (A.fal || 0) + 1.5 : 0;
+  A.fal = nr > 45 ? (A.fal || 0) + 1.5 : 0;   /* (sent off on a task they are alone on purpose) */
   if (fgN(e) < 1 || !H.length || e.fh || e.use || e.act || e.seat || e.wsw || nr < 45 || A.threat && T - A.threat.t < 20 || A.goal && A.goal.k == 'flare') return;
   if (T < (G.flAI || 45) || T < (A.fgn || 0) || wxUnder(e.pos)) return;
-  const need = bleeding(e) || e.life < maxLife(e) * .4 || e.state == 'crawl'; if (!(need && A.fal > 9 || A.fal > 70) || r01() > .4) return;
+  const need = bleeding(e) || e.life < maxLife(e) * .4 || e.state == 'crawl'; if (!(need && A.fal > 9 || A.fal > 70 && !flareBusy(e)) || r01() > .4) return;
   G.flAI = T + 100; A.fgn = T + 300; A.fgo = {t: T, y: e.look, n: fgN(e)};
 }
 /* what the eyes of the AI make of it (53-sense): how much light falls on a place, and how bright it is all around (31) */

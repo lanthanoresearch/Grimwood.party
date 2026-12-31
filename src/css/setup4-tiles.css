@@ -221,3 +221,4 @@
  .vispick .ti{width:34px;height:34px}.vispick small{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.tl>button{transition:none}.mown.new,.mown.new>.f{animation:none}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){#lobby:not(.solo) #sWho>button{font-size:12.2px;letter-spacing:-.02em}}

@@ -92,10 +92,10 @@ function nmLand(V, sw, sh, q, done) {
   const job = ++NMAP.job, wc = G.worldCode, first = !NMAP.land, cv = first ? $('enM') : document.createElement('canvas'); cv.width = sw; cv.height = sh; cv.inkV = V;
   let it; const on = () => job == NMAP.job && G.worldCode == wc;   // (stops if another drawing begins or another night's woods are loaded)
   const later = () => setTimeout(() => {
-    if (!on()) return; if (!endTurn()) return later();
+    if (!on()) return; if (!endTurnMap()) return later();
     const t = performance.now(), ms = G.phase == 'rise' ? 4 : first ? 8 : 5; let end = false;
     try { it = it || inkSheetGen(cv.getContext('2d'), V, q); do end = it.next().done; while (!end && performance.now() - t < ms) } catch (x) { oops('night map', x); end = true }   // (what is drawn by then stays)
-    endSpent(performance.now() - t, first ? .6 : 1.5); if (end) done(cv, first); else later();
+    endSpent(performance.now() - t, first ? .6 : 1); if (end) done(cv, first); else later();
   }, 12);
   if (first) NMAP.land = 1; later();
 }
