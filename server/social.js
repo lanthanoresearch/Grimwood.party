@@ -32,6 +32,7 @@ const tokFor = () => randomBytes(24).toString('base64url');
 const rcFor = () => randCode(16).replace(/(.{4})(?!$)/g, '$1-');
 const norm = (s, n) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, n);
 const FC_RE = /^[A-Z0-9]{6}$/;
+const INV_OUT = 900e3, INV_LOTS = 5;                    // an invite stands for 15 minutes; all friends at once: 5 times in 10 minutes
 const FRIENDS_MAX = 200, REQ_IN_MAX = 100, BLOCK_MAX = 500, ACH_MAX = 400;
 const REQ_TTL = 30 * 864e5;                             // a request (answered "no" or not at all) runs out after 30 days
 const LO_WAIT = 20, LO_WAIT_ONE = 3, LO_MANY = 10;       // shared loadouts: waiting for somebody at most, from one friend at most, friends at a time
@@ -76,7 +77,7 @@ function limiter() {
     if (v.length >= n) { hits.set(key, v); return false; }
     v.push(now); hits.set(key, v); return true;
   };
-  allow.drop = key => hits.delete(key);   // forget one key (an invite taken back may be sent again at once)
+  allow.drop = key => hits.delete(key);   // forget one key (an invite taken back may be sent again at once); true: it was there
   return allow;
 }
 
@@ -591,9 +592,10 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     }
     if (['np', 'sub', 'unsub', 'test'].includes(m.op)) return notify(ws, m);
     if (!a) return reply({err: 'Not signed in yet.'});
-    const other = id => typeof id == 'string' && ACC.byId[id] || null;
     if (m.op == 'list') { send(ws, snapshot(a)); if (loWait(a).length) send(ws, loSay(a)); return; }
     if (m.op == 'logive') return loGive(ws, a, m);
+    if (m.op == 'invall') return invAll(ws, a, m);
+    if (m.op == 'uninvall') return uninvAll(ws, a, m);
     if (m.op == 'lodone') {   // kept, or no thanks (which of the two is nobody else's to know)
       const n = loWait(a).length; if (n) { a.lo = a.lo.filter(x => x.g !== m.g); if (a.lo.length != n) { if (!a.lo.length) delete a.lo; save(); tell(a, loSay(a)); } }
       return;
@@ -666,9 +668,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
       if (barred(code, b.id) || !mayIn(code, b.id)) return reply({err: (b.name || 'They') + ' cannot join this game.', id: b.id});
       if (!allow('inv:' + a.id + '>' + b.id, 1, 20e3)) return reply({err: 'You just invited ' + (b.name || 'them') + '.'});
       if (!allow('inv:' + a.id, 30, 600e3)) return reply({err: 'You have sent a lot of invites. Wait a few minutes.'});
-      const inv = {id: a.id, fc: a.fc, name: a.name || '', code, g: {name: g.name, n: g.n, cap: g.cap, ph: g.ph, host: g.host, hfc: g.hfc, mode: g.mode, pub: g.pub}, at: Date.now()};
-      tell(b, {t: 'fr', from: 'server', op: 'inv', inv});
-      const pushed = !isLooking(b) && !b.mute[a.id] ? pushTo(b, 'inv', {id: a.id, n: a.name || 'A friend', c: code, g: g.ph, gn: g.name || '', h: g.host || '', own: g.hfc == a.fc && !g.pub ? 1 : undefined, o: g.open ? 1 : undefined}) : null;
+      allow(invKey(a, b, code), 1, INV_OUT);   // (they have it: inviting all friends leaves them out)
+      const pushed = invGive(a, b, code, g, true);
       reply({ok: 1, id: b.id, name: b.name || '', on: isOn(b) ? 1 : 0});
       if (pushed) pushed.catch(() => {});
       return;
@@ -678,11 +679,51 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
       const code = String(m.code || '').slice(0, 8);
       if (!allow('uninv:' + a.id, 30, 600e3)) return reply({err: 'Wait a few minutes.'});
       tell(b, {t: 'fr', from: 'server', op: 'uninvd', id: a.id, code});
-      allow.drop('inv:' + a.id + '>' + b.id);   // taken back by mistake: inviting again works at once (still 30 in 10 min)
+      allow.drop(invKey(a, b, code)); allow.drop('inv:' + a.id + '>' + b.id);   // taken back by mistake: inviting again works at once (still 30 in 10 min)
       return reply({ok: 1, id: b.id});
     }
     reply({err: 'Unknown request.'});
   }
+  /* one invite: the card where they have the game open, else (and if they turned it on) a notification */
+  function invGive(a, b, code, g, push) {
+    tell(b, {t: 'fr', from: 'server', op: 'inv', inv: {id: a.id, fc: a.fc, name: a.name || '', code, g: {name: g.name, n: g.n, cap: g.cap, ph: g.ph, host: g.host, hfc: g.hfc, mode: g.mode, pub: g.pub}, at: Date.now()}});
+    return push && !isLooking(b) && !b.mute[a.id] ? pushTo(b, 'inv', {id: a.id, n: a.name || 'A friend', c: code, g: g.ph, gn: g.name || '', h: g.host || '', own: g.hfc == a.fc && !g.pub ? 1 : undefined, o: g.open ? 1 : undefined}) : null;
+  }
+  const invKey = (a, b, code) => 'invout:' + a.id + '>' + b.id + ':' + code, inIt = (f, code) => [...(socks.get(f.id) || [])].some(ws => ws.rooms && ws.rooms.has(code));
+  /* all friends at once, into the private game this one hosts: everybody who has no invite to it yet and is not in it. The same rules
+     as for one; whoever the host removed stays out (only asking them by name lets them back in). The lot counts, not the friends in it */
+  function invAll(ws, a, m) {
+    const reply = o => send(ws, {t: 'fr', from: 'server', op: 'invall', code, ...o}), code = String(m.code || '').slice(0, 8);
+    if (!ws.rooms || !ws.rooms.has(code)) return reply({err: 'Join or make a game first.'});
+    const g = gameOf(code);
+    if (!g) return reply({err: 'Your game is not running.'});
+    if (g.open || g.pub || g.hfc != a.fc) return reply({err: 'Only the host of a private game can invite all friends.'});
+    if (g.cap && g.n >= g.cap) return reply({err: 'Your game is full.'});
+    if (!allow('invall:' + a.id, INV_LOTS, 600e3)) return reply({err: 'You have sent a lot of invites. Wait a few minutes.'});
+    const ids = [], no = []; let n = 0;
+    for (const id of Object.keys(a.fr)) {
+      const b = other(id); if (!b || !b.fr[a.id] || inIt(b, code)) continue;
+      if (barred(code, id) || !mayIn(code, id)) { no.push(id); continue; }
+      ids.push(id); if (!allow(invKey(a, b, code), 1, INV_OUT)) continue;   // (they have it already)
+      const one = 'inv:' + a.id + '>' + id; allow.drop(one); allow(one, 1, 20e3); n++;
+      const p = invGive(a, b, code, g, allow('invring:' + a.id + '>' + id + ':' + code, 1, 600e3));   // (taken back and sent again: their phone does not ring twice)
+      if (p) p.catch(() => {});
+    }
+    reply({ok: 1, n, ids, no: no.length ? no : undefined});
+  }
+  /* and back: from everybody who has one and is not in the game (ids: who the page knows of, should this server have started since) */
+  function uninvAll(ws, a, m) {
+    const reply = o => send(ws, {t: 'fr', from: 'server', op: 'uninvall', code, ...o}), code = String(m.code || '').slice(0, 8);
+    if (!allow('uninvall:' + a.id, 20, 600e3)) return reply({err: 'Wait a few minutes.'});
+    const know = new Set(Array.isArray(m.ids) ? m.ids.slice(0, FRIENDS_MAX) : []);
+    for (const id of Object.keys(a.fr)) {
+      const b = other(id); if (!b || inIt(b, code)) continue;
+      if (!allow.drop(invKey(a, b, code)) && !know.has(id)) continue;
+      allow.drop('inv:' + a.id + '>' + id); tell(b, {t: 'fr', from: 'server', op: 'uninvd', id: a.id, code});
+    }
+    reply({ok: 1});
+  }
+  const other = id => typeof id == 'string' && Object.hasOwn(ACC.byId, id) && ACC.byId[id] || null;
   /* a loadout for friends: {ids, nm: its name, ic: its picture, ap}. They are asked whether they are friends here and now, one by one */
   function loGive(ws, a, m) {
     const reply = o => send(ws, {t: 'fr', from: 'server', op: 'logive', ...o});

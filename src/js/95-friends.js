@@ -278,6 +278,40 @@ function frUninvite(f) {
   delete FR.invTo[f.id]; Net.send('fr', {op: 'uninv', id: f.id, code: i.code}); toast('Invite to ' + (cleanName(f.name) || 'your friend') + ' taken back'); frChanged();
 }
 const invOut = (f, c) => { const i = FR.invTo[f.id]; return i && i.code == c && Date.now() - i.at < 900e3 };
+/* a private game being set up: one box for all friends (owner message 374). It is on while everybody who is not here has an invite,
+   so it is always true, whoever was invited or taken back by hand. Off for each new game: nobody is asked by surprise. */
+const invOff = (f, c) => !invOut(f, c) && (FR.invNo && FR.invNo.code == c && FR.invNo.ids.includes(f.id) || LB.kicked && LB.kickedIn == c && LB.kicked.has('a' + f.id));   // (cannot come into this game)
+function invLot(c) { const here = new Set(inGamePeople().map(p => p.fc)); return FR.fr.filter(f => !here.has(f.fc) && !(c && f.code == c) && !invOff(f, c)) }
+function invAllUI() {
+  const b = $('tInvAll'), c = myGameCode(), can = LB.host && !LB.solo && LB.stage && !LB.pub && !SET.open && Net.kind == 'online' && ACCT.ready, L = can ? invLot(c) : [], n = L.length, k = c ? L.filter(f => invOut(f, c)).length : 0, w = FR.lot;
+  b.hidden = !n; { const t = can && FR.got && !FR.fr.length ? 'Add friends' : 'Invite friends'; $('bInvS').querySelector('span').textContent = t; $('bInvS').setAttribute('aria-label', t) }   // (none yet: the same button, and its page says how)
+  if (!n) return;
+  b.setAttribute('aria-pressed', w ? !!w.on : k == n); b.querySelector('small').textContent = w && w.on ? 'Inviting ' + n + '...' : k ? (k == n ? (n > 1 ? 'All ' + n : '1 friend') : k + ' of ' + n) + ' invited' : n + (n > 1 ? ' friends' : ' friend');
+}
+/* sent once the game has its code, as only then somebody can come in; the server does the lot in one go and says so once */
+function invAllGo() {
+  const w = FR.lot, c = myGameCode(); if (!w || w.sent) return;
+  if (!LB.host || LB.solo || SET.open || w.key != LB.key) { FR.lot = null; return }
+  if (!c) return;
+  w.sent = c; Net.send('fr', w.on ? {op: 'invall', code: c} : {op: 'uninvall', code: c, ids: FR.fr.filter(f => invOut(f, c)).map(f => f.id)});
+  setTimeout(() => { if (FR.lot == w) { FR.lot = null; if (myGameCode() == c) toast('That did not get through. Try again.', 4); frChanged() } }, 6000);
+}
+$('tInvAll').onclick = () => {
+  if (FR.lot && FR.lot.sent) return;   // (on its way)
+  FR.lot = FR.lot ? null : {on: $('tInvAll').getAttribute('aria-pressed') != 'true', key: LB.key}; invAllGo(); invAllUI();
+};
+function invAllGot(m) {
+  if (!FR.lot || FR.lot.sent != m.code) return; FR.lot = null;
+  if (m.err) toast(m.err, 4);
+  else if (m.op == 'uninvall') { for (const id in FR.invTo) if (FR.invTo[id].code == m.code) delete FR.invTo[id]; toast('Invites taken back') }
+  else {
+    const ids = Array.isArray(m.ids) ? m.ids : [], off = ids.filter(id => (frById(id) || {}).st == 'off').length, now = Date.now(); FR.invNo = {code: m.code, ids: Array.isArray(m.no) ? m.no : []};
+    for (const id of ids) if (!(FR.invTo[id] && FR.invTo[id].code == m.code && now - FR.invTo[id].at < 900e3)) FR.invTo[id] = {code: m.code, at: now};
+    toast(!m.n ? ids.length ? 'They all have an invite already.' : 'Nobody to invite right now.' : 'Invited ' + (m.n > 1 ? m.n + ' friends' : '1 friend') + '.' + (off ? ' ' + (off == ids.length ? 'They are' : off > 1 ? off + ' are' : 'One is') + ' offline: they get a notification if they turned them on.' : ''), off ? 5 : 3);
+    if (m.n && typeof achGet == 'function') achGet('so_invite');
+  }
+  frChanged();
+}
 /* join a friend's game: from a card, the Friends panel or a notification. Leaving the game you are in asks first. */
 function frJoin(code, who) {
   if (!/^[A-Z0-9]{4}$/.test(String(code))) return;
@@ -393,6 +427,7 @@ Net.on.fr = m => {
   if (op == 'inv' && m.inv) { frInvIn(m.inv); return }
   /* a friend took their invite back */
   if (op == 'uninvd') { FR.inv = FR.inv.filter(x => !(x.id == m.id && x.code == m.code)); ncDrop('inv' + m.code); frChanged(); return }
+  if (op == 'invall' || op == 'uninvall') { invAllGot(m); return }
   if (op == 'uninv') { if (m.err) toast(m.err, 4); return }
   if (op == 'inv') { if (m.err) toast(m.err, 4); else toast('Invite sent to ' + (cleanName(m.name) || 'your friend') + (m.on ? '' : '. They are offline: they get a notification if they turned them on.'), m.on ? 3 : 5); return }
   if (op == 'add') {

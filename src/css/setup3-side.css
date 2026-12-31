@@ -160,7 +160,7 @@
  .lcols{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none;scroll-padding:10px 0 84px;padding-right:10px;margin-right:-10px}.lside{display:contents}.lcols>*,.lside>*{flex:none}
  /* the people two to a row: what you came for, the choices, starts higher */
  #plist{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));column-gap:24px}
- #codeRow{order:1}#roleRow{order:2}#pbox{order:3}#hostOnly{order:4}#lnote{order:5}
+ #codeRow,#tInvAll{order:1}#roleRow{order:2}#pbox{order:3}#hostOnly{order:4}#lnote{order:5}
  #bGo{order:6;position:sticky;bottom:0;z-index:2;min-height:54px;margin-top:auto;box-shadow:0 -10px 16px 6px rgba(5,7,6,.9)}#bGo:focus-visible{outline:2px solid #160802;outline-offset:-6px}
 }
 /* phones, both ways: the cards a little tighter, the width is the choices' */

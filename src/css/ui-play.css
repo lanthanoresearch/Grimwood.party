@@ -82,6 +82,7 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 /* (the narrow column beside the choices: Share is its symbol) */
 .lside>#codeRow:not(.open) #bShareG{width:42px;padding:0;justify-content:center}.lside>#codeRow:not(.open) #bShareG span{display:none}
 #bInvS{grid-column:1/-1;justify-content:center;min-height:42px;gap:8px;font-size:var(--fs-s)}#bInvS svg{width:18px;height:18px}#bInvS[hidden]{display:none}
+.tog.invall{box-sizing:border-box;min-height:50px;padding:6px 14px;border:1px solid rgba(236,229,214,.13);border-radius:10px;background:var(--card);font-size:var(--fs-m)}.tog.invall[hidden]{display:none}.tog.invall>span{min-width:0}.tog.invall small{font-size:var(--fs-s);line-height:1.25;margin-top:1px}
 .lhead>#codeRow #bInvS{min-height:40px;margin-left:-8px;padding:0 11px;border-width:0 0 0 1px;border-radius:0 9px 9px 0;background:none}.lhead>#codeRow #bInvS span{display:none}.lhead>#codeRow:has(#bInvS:not([hidden])) .cbt .sm:last-child{border-radius:0}
 @media (min-width:900px) and (min-height:501px){
  #lobby:not(.inlobby) .lside>#codeRow:not(.open){row-gap:2px}#lobby:not(.inlobby) .lside>#codeRow:not(.open)>div:first-child{display:contents}
