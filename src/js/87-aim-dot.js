@@ -59,7 +59,7 @@ function solidRay(o, d, maxT) {
     const p = madd(o, d, t), above = p[1] - terrainH(p[0], p[2]);
     const car = above < 2.6 && carsNear(p, 4);
     if (above < 0 || propHit(p, 0) || car && inCar(p)) { let a = prev, b = t; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (groundAt(madd(o, d, m))) b = m; else a = m } return b }
-    if (t >= maxT) break;
+    if (!(t < maxT)) break;   // (this way round a length that is no number ends it too)
     prev = t;
     t = min(maxT, t + (car ? .09 : propsAt(p[0], p[2]).length ? .22 : min(1.1 / hl, max(.3, above * .6))));
   }

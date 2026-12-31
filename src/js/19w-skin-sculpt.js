@@ -176,7 +176,8 @@ const skinLumpHead = (x, y, z) => { const e = smooth(.022, .045, hypot(abs(x) - 
 /* ---------- building it: slices of a few milliseconds while people wait (sculptDue, 19s) ---------- */
 let skinP = null;
 /* MS.skin: 1 there is enough to draw, 2 the fine parts for close up are there too */
-const skinBuild = () => skinP || (skinP = skinMake().catch(x => { skinP = null; oops('skinwalker', x) }));
+/* (its person is made of the people's own body: a night that starts before they are there has it built right after them, 12-human) */
+const skinBuild = () => !HUMLAND ? (MS.skinW = 1, null) : skinP || (skinP = skinMake().catch(x => { skinP = null; oops('skinwalker', x) }));
 /* a graphics card with few places for bones gets the 18 every creature has: the rest go with the bone they hang on */
 const SKIN_ON = b => b < 18 || CHNB >= BN ? b : b == SKB.n2 || b == SKB.dew ? 3 : b < SKB.fR ? 7 : b < SKB.flL ? 10 : 2;
 async function skinMake() {

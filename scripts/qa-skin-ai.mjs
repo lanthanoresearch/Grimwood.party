@@ -1,12 +1,12 @@
 // The AI Skinwalker among AI people (53f-skin-ai, docs/work/skinwalker.md): whole nights in Node, everybody an AI. Prints a line each time
 // it changes shape (how far the nearest person was, and whether anybody had it in sight), each time somebody comes to know what it is
 // (from how far, after how long in sight), those who went to meet it, and who was killed in which shape.
-// Usage: node scripts/qa-skin-ai.mjs [secs=300] [seeds=1,2,3] [ppl=7] [hard=1] [say=1]
+// Usage: node scripts/qa-skin-ai.mjs [secs=300] [seeds=1,2,3] [ppl=7] [hard=1] [say=1] [mk=s] (b, p: the same nights with another monster)
 import {nodeNight} from './lib-node-sim.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const secs = +arg('secs', 300), seeds = arg('seeds', '1,2,3').split(',').map(Number), ppl = +arg('ppl', 7), say = +arg('say', 1), S = {turn: 0, unseen: 0, know: [], openD: [], meet: 0, doubt: 0, dead: 0, first: [], asP: 0, n: 0};
 for (const seed of seeds) {
-  const N = nodeNight({role: 'h', seed, pre: `SET.mk='s';SET.max=${ppl + 1};SET.mon=1;SET.len=20;SET.wake=0;SET.mode='night';SET.opt.hard=${+arg('hard', 1)}`});
+  const N = nodeNight({role: 'h', seed, pre: `SET.mk='${arg('mk', 's')}';SET.max=${ppl + 1};SET.mon=1;SET.len=20;SET.wake=0;SET.mode='night';SET.opt.hard=${+arg('hard', 1)}`});
   const r = JSON.parse(N.E(`(()=>{paused=false;G.howNext=0;G.me.ai=mkHumAI(G.me.id);const m=monsters()[0],H=hunters(),L=[];let form=0,asP=0,tot=0,first=0,meet=0,doubt=0;const t0=G.t,st=new Map(),nr=()=>H.filter(alive).map(h=>[dist(h.pos,m.pos),h]).sort((a,b)=>a[0]-b[0])[0]||[99];
     while(G.t-t0<${secs}&&!G.winner&&alive(m)){T0+=1/20;logic(1/20);tot++;if(skinIs(m))asP++;const T=round(G.t-t0);
       if((m.form||0)!=form){form=m.form||0;L.push({t:T,k:form?'to person':'to beast',d:+nr()[0].toFixed(1),seen:H.filter(h=>alive(h)&&senseSee(h,m)>.04).length,mode:m.ai.mode,hit:G.t-(m.hitT??-99)<1?1:0})}
