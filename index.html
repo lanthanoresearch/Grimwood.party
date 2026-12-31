@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="fc1592bc4567">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="6bf06703eb67">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -2536,6 +2536,11 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
  #end:not(.look,.fly) .rp::after{content:'';background:linear-gradient(0deg,#0e0f0c 0%,#191a15 100%);position:absolute;inset:auto 0 0;height:calc(var(--enb,300px) + var(--sb) + 3px);z-index:-1}
  #end .rp :is(button,a,input,select,textarea){pointer-events:auto}
 }
+
+/* under a finger (owner message 356): the list takes a swipe and every button a tap, whichever way the phone is held */
+#tbl{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#end :is(button,a){touch-action:manipulation}#tbl :is(button,a){touch-action:pan-y}
+#end .rp>:is(.row,#tbl){position:relative;z-index:1;pointer-events:auto}
 /* ---------- names above heads (52u-names-above): plain, small, steady ---------- */
 #nah{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 #nah b{position:absolute;left:0;top:0;font:500 13px/1.15 var(--sans);white-space:nowrap;color:rgba(238,233,222,.94);text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.85);opacity:0;will-change:transform,opacity;letter-spacing:.01em}
@@ -34917,6 +34922,8 @@ function restorePre(){if(!TRN.pre)return;const pre=TRN.pre;TRN.pre=null;scrChip(
 /* when the switch is on, every tap or click in a night tries to get back to full screen; when it is off, the game never asks */
 function keepFull(e,force){if(window.__T&&!window.__scr||capt||e&&e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  /* (paused, the browser's own bar may be wanted: only the way back into the night takes full screen) */
+ /* (nor on the results: the page would change its size under the finger, and that press would be lost; the next night asks again) */
+ if(!force&&!TRN.going&&playNow()&&G.phase=='res'&&!fsOn())return;
  if(!playNow()&&!TRN.going||paused&&!force&&!(e&&e.target&&e.target.closest&&e.target.closest('#bRes')))return;notePre();
  if(fsOn()){scrHold();return}
  if(scrApp())scrHold();
@@ -40022,6 +40029,11 @@ function enMapAt(op, cam) {
 const ENHAND = {n: new Set(), t: -1e9, next: 0};
 const endHands = () => { const d = performance.now() - ENHAND.t; return d < 320 || ENHAND.n.size > 0 && d < 4000 };
 const endTurn = () => G.phase != 'res' || performance.now() >= ENHAND.next && !endHands() && performance.now() - EN.t0 > 250;
+/* a phone or tablet: the map and its list have the device to themselves. The whole wood used to be drawn out of sight behind the
+   map as well, each time holding up every touch until it was done (owner message 356: the map there to see, and nothing on it
+   that scrolled or could be pressed). Now no picture is drawn that nobody sees, and the ground round the bodies is made only
+   after a while without a touch; what is still missing is made on the way down to somebody */
+const endCalm = () => TOUCH0 && performance.now() - max(ENHAND.t, EN.t0) < 2500;
 const endSpent = (ms, f = 1.5) => { ENHAND.next = performance.now() + clamp(ms * f, 8, 300) };
 for (const [n, d] of [['pointerdown', 1], ['pointermove', 0], ['pointerup', -1], ['pointercancel', -1], ['wheel', 0], ['scroll', 0], ['keydown', 0]]) $('end').addEventListener(n, e => {
   if (d > 0) ENHAND.n.add(e.pointerId); else if (d < 0) ENHAND.n.delete(e.pointerId); if (n == 'pointermove' && !e.buttons && e.pointerType == 'mouse') return; ENHAND.t = performance.now();
@@ -40045,7 +40057,7 @@ function endHome() {
 /* nothing under the map is seen: no light, no people, no woods are worked out for it, only the sound goes on */
 function endQuiet(dt, cam, D) {
   fenced('sound', audioTick, dt, {ear: cam, fwd: D, time: T0, torch: 0, dread: 0, live: false, mons: null}); fenced('hud', hud, dt); fenced('spec hud', specHud); fenced('aim dot', aimDot, dt); fenced('coach', dt => coach.tick(dt), dt);
-  if (endTurn()) { const t = performance.now(); fenced('kit', kitPump, 5); endSpent(performance.now() - t) }
+  if (endTurn() && !endCalm()) { const t = performance.now(); fenced('kit', kitPump, 5); endSpent(performance.now() - t) }
 }
 /* ...and the living only breathe now and then while nobody sees them */
 const endStill = () => G.phase == 'res' && EN.mode == 'map' && !!EN.cover && !EN.peek && !EN.cut && !!KEPT.laid && !!(EN.fr = (EN.fr || 0) + 1 & 7);
@@ -40090,13 +40102,13 @@ function endWarm() {
   let W = EN.warm; const lit = EN.L[EN.hi];
   if (lit && enCan(lit) && !EN.done.has(lit.i) && (!W || W.q !== lit)) { W = EN.warm = {q: lit, n: 0} }
   if (!W || EN.done.has(W.q.i)) { const L = EN.L.filter(enCan), q = EN.done.size < EN_AHEAD && [L.find(q => q.p.id == EN.R.me), ...L].find(q => q && !EN.done.has(q.i)); W = EN.warm = q ? {q, n: 0} : null }
-  if (!W || NMAP.land != 2 || !endTurn()) return W && W.cam ? W.cam : [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
+  if (!W || NMAP.land != 2 || !endTurn() || endCalm()) return W && W.cam ? W.cam : [[EN.V.wx, terrainH(EN.V.wx, EN.V.wz) + 30, EN.V.wz], norm([0, -1, -.02])];
   const t0 = performance.now(), v = endWarm1(W); endSpent(performance.now() - t0); return v;
 }
 function endWarm1(W) {
   if (!W.cam) { if (!endReady(W.q, 7)) return [add(W.q.e.pos, [0, 20, 0]), norm([0, -1, -.02])]; const S = orbSubject(W.q.e), y = orbBest(S, S.lying ? PI : S.lip ? S.face + PI : W.q.e.yaw + PI + .5, S.d, S.p, 1), D = orbDir(y, S.p); W.cam = [madd(S.a, D, -S.d), D]; W.S = S }
   orbSee(W.S); CAMV.see.meter = W.q; MET.f = 1;   // (how light it is where they lie is measured now, 92f)
-  EN.peek = W.n % 3 == 0 && performance.now() > (EN.pkt || 0) ? 1 : 0; if (EN.peek) EN.pkt = performance.now() + 160;
+  EN.peek = !TOUCH0 && W.n % 3 == 0 && performance.now() > (EN.pkt || 0) ? 1 : 0; if (EN.peek) EN.pkt = performance.now() + 160;
   if (++W.n > 90 || W.n > 9 && !KITQ.jobs.size) { EN.done.add(W.q.i); EN.warm = null }
   return W.cam;
 }
@@ -40237,6 +40249,57 @@ function endFill(LC) {
   const s = CAMV.see; if (!s || EN.cover && !EN.peek) return;
   const a = s.p, d = CAMV.pos, x = d[0] - a[0], z = d[2] - a[2], l = hypot(x, z) || 1, k = a[3] > 1.5 && s.lie ? 1.5 : 1, on = smooth(22, 7, dist(d, a));
   if (on > 0) LC.push({p: [a[0] + x / l * 1.1 * k, a[1] + 2.7 * k, a[2] + z / l * 1.1 * k], c: [5.2 * on * k * k, 5 * on * k * k, 4.5 * on * k * k], r: 11, f: 1});
+}
+/* ===== The results under a finger, whatever the phone does with it (owner message 356) =====
+   The list scrolls and every button answers by the browser's own means. This is for when those fail, as they did on phones:
+   - nothing left over from the night lies over the results (its buttons, the stick, a pop-up, the chat, a hint);
+   - a finger that went down and up on a button and got no click from the browser presses it all the same;
+   - a list the browser does not move under a finger is moved by hand;
+   - a finger still down from the night presses nothing when it is lifted. */
+const EH = {b: null, id: 0, x: 0, y: 0, t: 0, on: 0, L: null, y0: 0, s0: 0, own: 0, at: 0, not: null, nt: 0, wait: 0};
+const EH_NIGHT = ['touch', 'pz', 'pause', 'rot', 'turnB', 'tip', 'spP', 'spN'];
+const ehHide = () => { for (const i of EH_NIGHT) { const e = $(i); if (e && !e.hidden && !$('end').contains(e)) e.hidden = true } };
+const ehUp = () => G.phase == 'res' && !$('end').hidden;
+/* what belongs to the night is put away, and a finger still down on it lets go */
+function ehClear() {
+  ehHide(); bindFree(); IN.mx = IN.my = 0; EN.pts.clear(); EN.g = null; ENHAND.n.clear();
+  if (typeof grpClose == 'function') grpClose(); if (typeof phClose == 'function' && PH.st) phClose(); if (!$('chP').hidden) chpClose();
+}
+{ const o0 = endOpen; endOpen = (...a) => { fenced('results', ehClear); return o0(...a) } }
+/* now and then, while the results show: nothing of the night has come back, and the way on is really on top */
+setInterval(() => {
+  if (!ehUp() || document.hidden) return; ehHide(); if (DLG.on) return; const b = ['bAgain', 'bMenu'].map($).find(b => !b.hidden && b.getClientRects().length); if (!b) return;
+  const r = b.getBoundingClientRect(); let e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (!e || $('end').contains(e) || e === document.body || e === document.documentElement) return;
+  while (e.parentElement && e.parentElement !== document.body) e = e.parentElement;
+  if (EH.over != e.id) { EH.over = e.id; console.warn('Grimwood.Party: ' + (e.id || e.className) + ' lies over the results') }
+}, 600);
+{ const E = $('end'), drop = () => { EH.b = EH.L = null; EH.own = 0 };
+  E.addEventListener('pointerdown', e => {
+    EH.at = performance.now(); EH.not = null;   // (another press is another press)
+    if (e.pointerType == 'mouse' || EH.on) { if (e.pointerId != EH.id) drop(); return }
+    EH.on = 1; EH.id = e.pointerId; EH.x = e.clientX; EH.y = e.clientY; EH.t = performance.now(); EH.own = 0;
+    const b = e.target.closest('button,a[href]'); EH.b = b && !b.disabled && !b._hold ? b : null;   // (one that is held, to talk, is no tap)
+    const L = e.target.closest('#tbl'); EH.L = L && L.scrollHeight > L.clientHeight + 1 ? L : null; EH.s0 = L ? L.scrollTop : 0; EH.y0 = e.clientY;
+  }, {capture: true, passive: true});
+  addEventListener('pointermove', e => {
+    if (!EH.on || e.pointerId != EH.id) return; const dy = e.clientY - EH.y0;
+    if (hypot(e.clientX - EH.x, e.clientY - EH.y) > 12) EH.b = null;
+    if (!EH.L) return;
+    if (!EH.own) { if (abs(dy) < 26) return; if (abs(EH.L.scrollTop - EH.s0) > 1) { EH.L = null; return } EH.own = 1 }   // (the browser moves it: it is left to it)
+    EH.L.scrollTop = EH.s0 - dy;
+  }, {capture: true, passive: true});
+  addEventListener('pointercancel', e => { if (e.pointerId == EH.id) { EH.on = 0; drop() } }, {capture: true, passive: true});   // (the browser took the finger over: it scrolls)
+  addEventListener('pointerup', e => {
+    if (e.pointerId != EH.id) return; const b = EH.b, own = EH.own; EH.on = 0; drop(); if (!b || own || performance.now() - EH.t > 900) return;
+    clearTimeout(EH.wait); EH.wait = setTimeout(() => { EH.wait = 0; if (!ehUp() || !b.isConnected || !b.getClientRects().length || DLG.on && !b.closest('.dlgw')) return; EH.nt = performance.now(); EH.not = b; b.click() }, 260);
+  }, {capture: true, passive: true});
+  /* the browser's own click came after all: once is enough */
+  addEventListener('click', e => {
+    if (!e.isTrusted) return;
+    if (TOUCH && e.detail && ehUp() && E.contains(e.target) && EH.at < EN.t0 && performance.now() - EN.t0 < 1500) { e.preventDefault(); e.stopImmediatePropagation(); return }
+    if (EH.wait) { clearTimeout(EH.wait); EH.wait = 0 }
+    if (EH.not && performance.now() - EH.nt < 700 && EH.not.contains(e.target)) { EH.not = null; e.preventDefault(); e.stopImmediatePropagation() }
+  }, true);
 }
 /* ===== Character screen =====
    Built only from LOOK_FIELDS (every appearance field, described for the UI) and FEAT (feats), so new fields appear
@@ -47136,6 +47199,8 @@ function ageAfter(was) {
 function ageSet(v, k) {
   const was = ageState();
   Object.assign(AGE, {v, at: '', k: k || '', p: k ? 1 : 0, d: v == 'm' ? 1 : AGE.d, o: '', w: []});
+  /* 18 or older, said just now: chat, voice and private messages with friends are on (owner message 357); each can be switched off */
+  if (v == 'a' && was != 'a') { S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), chat: 1, feed: 1, dm: 1, voice: 1}; saveAll() }
   ageSave(); ageTell(); ageAfter(was);
 }
 let ageWait = null;                                                          // who waits for the server's answer to a code
@@ -48238,6 +48303,11 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-30d', date: '2026-12-30', title: 'The end map works on phones', items: [
+    'On a phone the end of the night has the whole phone to itself now: the list scrolls and the buttons answer at once.',
+    'A finger still down when the night ends no longer picks somebody by accident.',
+    'Say you are 18 or older, and chat, voice and private messages with your friends are on from the start. Private messages are only ever with friends.'
+  ]},
   {id: '2026-12-30c', date: '2026-12-30', title: 'Nobody burns from the cold', items: [
     'On winter nights people caught fire just by breathing. That is fixed: only real fire burns you now.'
   ]},
