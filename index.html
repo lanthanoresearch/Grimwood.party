@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="6f63a3f14655">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="0d70b65d7069">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -152,7 +152,7 @@ body.tc.lh #map{left:auto;right:calc(14px + var(--sr));top:calc(22px + var(--st)
 .small{font-size:13px}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes pop{0%{opacity:0;transform:translateY(-50%) scale(.85)}100%{opacity:1;transform:translateY(-50%) scale(1)}}
+@keyframes hotIn{0%{opacity:0;transform:translateY(-50%) scale(.85)}100%{opacity:1;transform:translateY(-50%) scale(1)}}
 .scr>.card{animation:up .38s var(--ease) both}
 button:disabled{cursor:default}
 .sm:disabled{opacity:.45}.sm:disabled:hover{border-color:var(--line)}
@@ -168,7 +168,7 @@ button:disabled{cursor:default}
 .mnav .big{min-height:62px;font-size:28px}
 .mnav .sm{min-height:52px;font:400 21px/1 var(--serif);background:rgba(0,0,0,.42);backdrop-filter:blur(4px)}
 .mstat{font-size:14px;min-height:20px;animation:fade 1.2s .4s both}.mstat.on::before,#nst.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:9px;vertical-align:1px;box-shadow:0 0 8px var(--good)}
-.hot{position:fixed;pointer-events:auto;z-index:2;transform:translateY(-50%);display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:rgba(10,12,10,.72);border:1px solid rgba(232,105,43,.7);color:#ffe3cc;font:400 19px/1 var(--serif);box-shadow:0 0 0 4px rgba(232,105,43,.12),0 8px 30px rgba(0,0,0,.5);animation:pop .25s var(--ease) both;backdrop-filter:blur(6px)}
+.hot{position:fixed;pointer-events:auto;z-index:2;transform:translateY(-50%);display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:rgba(10,12,10,.72);border:1px solid rgba(232,105,43,.7);color:#ffe3cc;font:400 19px/1 var(--serif);box-shadow:0 0 0 4px rgba(232,105,43,.12),0 8px 30px rgba(0,0,0,.5);animation:hotIn .25s var(--ease) both;backdrop-filter:blur(6px)}
 .hot::before{content:"";width:0;height:0;border:7px solid transparent;border-right-color:rgba(232,105,43,.85);margin-left:-27px;margin-right:6px}
 .hot:hover,.hot:focus-visible{background:rgba(232,105,43,.9);color:#160802}
 #gear{background:rgba(0,0,0,.45);backdrop-filter:blur(4px)}
@@ -640,8 +640,8 @@ body.pd:not(.cms) #c{cursor:none}
 .gear .kc.pk[aria-checked=true] b{color:var(--ink)}.gear .kc.pk[aria-checked=true]{background:rgba(232,105,43,.2);box-shadow:inset 0 0 0 1px var(--em)}
 .gear .kc.pk b.lg{letter-spacing:-.025em;font-size:13px}
 /* what picking this one takes off stands struck through in its corner */
-.bar{position:absolute;right:2px;top:2px;width:30px;aspect-ratio:4/3;background:var(--things) no-repeat;border-radius:4px;background-color:rgba(12,10,8,.7);box-shadow:0 0 0 1px rgba(232,105,43,.45)}
-.bar::after{content:'';position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--em) calc(50% - 1px),var(--em) calc(50% + 1px),transparent calc(50% + 1px));opacity:.85}
+.kc .bar{position:absolute;right:2px;top:2px;width:30px;aspect-ratio:4/3;background:var(--things) no-repeat;border-radius:4px;background-color:rgba(12,10,8,.7);box-shadow:0 0 0 1px rgba(232,105,43,.45)}
+.kc .bar::after{content:'';position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--em) calc(50% - 1px),var(--em) calc(50% + 1px),transparent calc(50% + 1px));opacity:.85}
 /* which of the two for your hands you start with: the two you picked, side by side; the lit one, with the tick, is it */
 .prefg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pfp{display:grid;justify-items:center;width:100%}.gear .kc.pf{width:auto}.gear .kc.pf b{justify-self:stretch}
@@ -652,14 +652,14 @@ body.pd:not(.cms) #c{cursor:none}
 .tpic.worn canvas{-webkit-mask-image:radial-gradient(closest-side,#000 68%,transparent);mask-image:radial-gradient(closest-side,#000 68%,transparent)}
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  /* sideways on a phone: a whole list in sight at once */
- .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,54px)}.gear .kc.pk b{font-size:12px}.gear .kc.pk b.lg{font-size:11.5px}.bar{width:23px}
+ .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,54px)}.gear .kc.pk b{font-size:12px}.gear .kc.pk b.lg{font-size:11.5px}.kc .bar{width:23px}
  .kit .cfh{min-height:16px}.gear .kc.pf[aria-checked=true]::after{width:18px;height:17px;background-size:12px}
 }
 /* (a narrow one: still four in a row; the narrowest has three, so no word is cut) */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:661px) and (max-width:760px){.gear .kitg{--pw:48px}.gear .kc.pk b.lg{font-size:11px;letter-spacing:-.04em}}
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:8.6px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gear .cfh{gap:4px}}
 @media(max-aspect-ratio:4/5){
- .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.bar{width:24px}
+ .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.kc .bar{width:24px}
  .gear.cf{gap:5px;padding:6px 0}
 }
 /* owner fix: a long colour name never wraps the item header, so pressing an item does not move the list */
@@ -11903,7 +11903,7 @@ const ICE_LOOK = `
 const TRK = {N: 12000, A: null, n: 0, up: 0, near: null, far: null, P: null, cum: null, cumT: null, last: new Map()};
 /* kinds of marks */
 const TK = {boot: 0, bare: 1, claw: 2, hand: 3, drag: 4, fall: 5, hoof: 6, paw: 7, knee: 8, drop: 9};
-function trkReset() { TRK.n = TRK.up = 0; TRK.cum = null; TRK.last.clear(); for (const m of [TRK.near, TRK.far]) if (m) m.c = null }
+function trkReset() { TRK.n = TRK.up = 0; TRK.cum = TRK.cumT = null; TRK.last.clear(); for (const m of [TRK.near, TRK.far]) if (m) m.c = null }
 
 /* metres of new snow since the night began: 10 cm in four minutes of blizzard */
 function snowFell(t) {
@@ -33753,8 +33753,8 @@ const codeSeed=c=>{let h=2166136261;for(const x of String(c))h=Math.imul(h^x.cha
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[floor(random()*31)]).join('');
 const r2=v=>round(v*100)/100,v2=a=>a.map(r2);
 const packAct=e=>{const a=e.act;return a?{k:a.k,t:r2(a.t),len:a.len,w:a.w,sl:a.k=='swap'?a.sl:undefined,y:a.y&&r2(a.y),p:a.p&&v2(a.p)}:0},packUse=e=>{const u=e.use;return u?{k:u.k,t:r2(u.t),len:u.len,limb:u.limb,h:u.h,b:u.b}:0};
-function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e),bu:e.brn>0?r2(e.brn):undefined,cx:e.chr>.02?round(e.chr*50)/50:undefined,ld:packLad(e)};if(e.mon)Object.assign(o,{m:1,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'||e.how=='cold'?e.how:undefined/* its player left, or the cold took them: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,bn:e.bnd&&e.bnd.some(v=>v)?e.bnd:undefined/* what their limbs are tied with (11d) */,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,...(e.tagAt?{ta:[...e.tagAt,e.tagA||0]}:{})/* where their steel tag fell (52w) */,b:e.belt,sv:e.sleeve,pk:e.pk,fh:e.fh?itWire(e.fh):0,ob:itWire(e.back),hp:e.hip&&e.hip.length?e.hip.map(itWire):0,wt:itWire(e.wt)||0/* 39m-slots */,u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),ru:e.rush?r2(e.rush):undefined,gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,...(e.ank>0?{an:r2(e.ank)}:{}),so:e.sore>.02?r2(e.sore):undefined,fi:G.t-(e.mgT??-9)<.2?1:undefined/* the belt gun fires (40b) */,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir),e.brb.id,round((e.brb.bd||0)*1e3)/1e3,...v2(e.brb.ax||[0,0,1]),r2(e.brb.th||.03)]:0});return o}
-function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;e.life=o.f;e.gore=o.go;e.tool=flareIn(o.tl);e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);e.brn=o.bu||0;e.chr=o.cx||0;if(e.mon)Object.assign(e,{tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:bigCarry(o.ca),tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{unpackLad(e,o.ld);Object.assign(e,{lt:o.lt,sore:o.so||0,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,bnd:o.bn||null,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,tagAt:o.ta?o.ta.slice(0,3):null,tagA:o.ta?o.ta[3]:0,belt:o.b,sleeve:o.sv,pk:o.pk,fh:flareIn(o.fh&&{...o.fh})||null,back:o.ob,hip:o.hp?o.hp.map(t=>({...t})):[],wt:o.wt||null,old:full?1:0,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,rush:o.ru||0,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
+function packEnt(e){const o={i:e.id,p:v2(e.pos),v:v2(e.vel),y:r2(e.yaw),l:r2(e.look),q:r2(e.pitch),s:e.state,st:r2(e.st),g:e.ground?1:0,a:e.anim&&{...e.anim,t:r2(e.anim.t)},f:r2(e.life),go:r2(e.gore||0),tl:itWire(e.tool),kst:e.kst,rt:r2(e.roarT||0),bm:r2(e.bmp||0),bs:e.bms,sm:r2(e.stum||0),sn:e.stun?1:0,pn:e.prone?1:0,se:e.seat,aw:e.away?e.afk?2:1:0,tm:packTeam(e),fk:e.fallK&&v2(e.fallK),wa:packWater(e),bu:e.brn>0?r2(e.brn):undefined,cx:e.chr>.02?round(e.chr*50)/50:undefined,ld:packLad(e)};if(e.mon)Object.assign(o,{m:1,c:e.crouch?1:0,tn:e.tn,tr:e.tr,kv:e.kv,vic:e.vic,kp:e.kp,ft:e.fatal,sg:e.stag,bl:r2(e.blood),pw:e.pow,ey:r2(e.eye),sl:r2(e.slow),cl:e.climb,cp:e.cp,ch:e.charge,jw:e.jaw,ca:e.carry,tree:e.tree,ta:e.ta,mb:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ml:r2(e.land||0),tx:e.tax!=null?r2(e.tax):null,hw:e.how=='left'||e.how=='cold'?e.how:undefined/* its player left, or the cold took them: the soft fall, on every page (41-ragdoll) */});else Object.assign(o,{lt:itWire(e.lt),nv:itWire(e.nvg),hm:itWire(e.helm),lb:e.limb,kl:e.killer,hw:e.how,bk:e.brk,es:r2(e.esc||0),sk:r2(e.sk||0),tr:r2(e.thr||0),by:e.by,w:e.wound,bn:e.bnd&&e.bnd.some(v=>v)?e.bnd:undefined/* what their limbs are tied with (11d) */,en:r2(e.en),c:e.crouch?1:0,d:e.deadDir,dz:r2(e.dz),hl:e.headless,to:e.torn,...(e.tagAt?{ta:[...e.tagAt,e.tagA||0]}:{})/* where their steel tag fell (52w) */,b:e.belt,sv:e.sleeve,pk:e.pk,fh:e.fh?itWire(e.fh):0,ob:itWire(e.back),hp:e.hip&&e.hip.length?e.hip.map(itWire):0,wt:itWire(e.wt)||0/* 39m-slots */,u:packUse(e),ac:packAct(e),up:e.useP&&v2(e.useP),am:e.aim?1:0,ti:e.tired?1:0,how:e.how,da:e.deadAt,fl:r2(e.fl||0),ln:r2(e.land||0),ru:e.rush?r2(e.rush):undefined,gu:r2(e.getup||0),jp:r2(e.jp||0),ds:r2(e.dis||0),gd:packDown(e),ba:e.bal>.02?[r2(e.bal),r2(e.balA||0)]:0,ak:e.ask?[e.ask.by,e.ask.k,r2(e.ask.t)]:0,as:e.asking||0,th:e.th,oe:e.offEdge?1:0,...(e.ank>0?{an:r2(e.ank)}:{}),so:e.sore>.02?r2(e.sore):undefined,fi:G.t-(e.mgT??-9)<.2?1:undefined/* the belt gun fires (40b) */,bb:e.brb?[e.brb.ph,r2(e.brb.t),...v2(e.brb.g),...v2(e.brb.dir),e.brb.id,round((e.brb.bd||0)*1e3)/1e3,...v2(e.brb.ax||[0,0,1]),r2(e.brb.th||.03)]:0});return o}
+function unpack(o,full){const e=G.ents.find(x=>x.id==o.i);if(!e)return;e.np=o.p;e.vel=o.v;if(full||dist(e.pos,o.p)>5)e.pos=[...o.p];e.ny=o.y;if(full)e.yaw=o.y;if(full||e!==G.me||e.look==null||o.aw){e.look=o.l;e.pitch=o.q}e.state=o.s;e.st=o.st;e.ground=!!o.g;e.anim=o.a;if(!full&&o.f<e.life-2)e.hurtT=G.t;/* a blow: the pain in their face and hands (15, 16b) */e.life=o.f;e.gore=o.go;e.tool=flareIn(o.tl);e.kst=o.kst;e.roarT=o.rt;e.bmp=o.bm;e.bms=o.bs;e.stum=o.sm;e.prone=!!o.pn;e.seat=o.se;e.away=!!o.aw;e.afk=o.aw==2?1:0;unpackTeam(e,o.tm);e.fallK=o.fk;unpackWater(e,o.wa);e.brn=o.bu||0;e.chr=o.cx||0;if(e.mon)Object.assign(e,{crouch:!!o.c,tn:o.tn,tr:o.tr,kv:o.kv,vic:o.vic,kp:o.kp,fatal:o.ft,stag:o.sg,blood:o.bl,pow:o.pw,eye:o.ey,slow:o.sl,climb:o.cl,cp:o.cp,charge:o.ch,jaw:o.jw,carry:o.ca,carryBig:bigCarry(o.ca),tree:o.tree,ta:o.ta,bal:o.mb?o.mb[0]:0,balA:o.mb?o.mb[1]:e.balA,land:o.ml||0,tax:o.tx,how:o.hw});else{unpackLad(e,o.ld);Object.assign(e,{lt:o.lt,sore:o.so||0,nvg:o.nv,helm:o.hm,limb:o.lb,killer:o.kl,how:o.hw,brk:o.bk,esc:o.es,sk:o.sk,thr:o.tr,by:o.by,wound:o.w,bnd:o.bn||null,en:o.en,crouch:!!o.c,deadDir:o.d,dz:o.dz,headless:o.hl,torn:o.to,tagAt:o.ta?o.ta.slice(0,3):null,tagA:o.ta?o.ta[3]:0,belt:o.b,sleeve:o.sv,pk:o.pk,fh:flareIn(o.fh&&{...o.fh})||null,back:o.ob,hip:o.hp?o.hp.map(t=>({...t})):[],wt:o.wt||null,old:full?1:0,use:o.u||null,act:o.ac||null,useP:o.up,aim:!!o.am,tired:!!o.ti,how:o.how,deadAt:o.da,fl:o.fl,land:o.ln,rush:o.ru||0,getup:o.gu,jp:o.jp,dis:o.ds});unpackGame(e,o);e.cut=e.limb.map(v=>v?0:1);refreshHold(e)}}
 /* whole match in one object: for someone coming back, or the host reopening the page */
 const fullState=()=>({t:r2(G.t),E:G.ents.map(e=>{const o=packEnt(e);if(e.state=='dead'){const b=bodyJoints(e,o.p);if(b)o.lj=b}return o}),GB:gibsPack(),D:[...G.chg].map(([i,v])=>[i,v&&itWire(v)]),R:[...GONE],B:G.blood.slice(-110).map(b=>[...v2(b.p),r2(b.r)]),C:campsLit(),TN:tentsPack(),BR:smashPack(),HL:hurlPack(),WL:wallPack(),CR:carPack(),W:wilState(),M:typeof modeWire=='function'?modeWire():null,FL:flarePack(),MF:mfPack(),X:spansPack()/* what has become of the bridges (88-crossings) */});
 function putItem(i,v){const x=G.items.findIndex(q=>q.id==i);if(x>=0)G.items.splice(x,1);if(v)G.items.push(flareIn(v))}
@@ -33977,6 +33977,8 @@ function nsReset(full) {
 /* what one person's packed state (packEnt in 70-net) looks like on the wire: speeds to 10 cm/s, stamina whole, life to a tenth */
 function nsWire(e) {
   const o = packEnt(e);
+  /* copies: the rules change limbs, wounds and what is carried in place, and what was sent last (nsDiff) must not change with them */
+  for (const k in o) if (o[k] && typeof o[k] == 'object') o[k] = Array.isArray(o[k]) ? o[k].slice() : {...o[k]};
   if (o.v) o.v = o.v.map(r1);
   if (o.en != null) o.en = round(o.en);
   if (o.f != null) o.f = r1(o.f);
@@ -49131,6 +49133,13 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31d', date: '2026-12-31', title: 'What you see is what happens', items: [
+    'In a game with others, an arm or leg that is torn off, or a bandage or flare that is used, shows for everyone at once.',
+    'Everyone sees a creature crouch low when it stalks. Before, only the host did.',
+    'People who are hit show the pain in their faces, for everyone.',
+    'Leaving a winter night and coming back to it keeps the footprints coming.',
+    'On a touch screen, the bar that fills while you hold a button at somebody fills the whole button again.'
+  ]},
   {id: '2026-12-31c', date: '2026-12-31', title: 'Everybody round the fire', items: [
     'The lobby is one big ring of everybody round a real fire, from 1 to 12 people, with faces you can see.',
     'Everybody stands in a pose of their own. Press Pose for the next one, or hold it to pick from all of them.',
