@@ -160,3 +160,5 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 #tbl{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #end :is(button,a){touch-action:manipulation}#tbl :is(button,a){touch-action:pan-y}
 #end .rp>:is(.row,#tbl){position:relative;z-index:1;pointer-events:auto}
+/* the narrowest phones, upright: the three of the way on keep their words inside */
+@media (max-width:380px) and (max-aspect-ratio:4/5){#end .row .big{font-size:18px;padding:0 13px}#end .row .sm{font-size:14px;padding:0 9px}#end .row .txt{font-size:14px;padding:0 6px}}
