@@ -58,7 +58,7 @@ const chpOpen = (tab, id, open) => {
     const i = P.querySelector('input.chin'); if (i && i.value.trim()) i.blur(); else chpClose() }, true);   // (words not sent yet are kept: the tap only puts the keyboard away)
   addEventListener('click', e => { if (chpClose.at && performance.now() - chpClose.at < 500 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); chpClose.at = 0 } }, true);   // (that tap presses nothing under it)
   /* a phone's keyboard, or the controller's: the panel keeps to what is left of the screen, the newest line in sight */
-  const fit = () => { if (P.hidden) return; const [a, b] = seenY(), k = innerHeight - b, s = a + '|' + k; if (P.dataset.fit == s) return; P.dataset.fit = s;
+  const fit = () => { if (P.hidden) return; const [a, b] = seenY(), k = innerHeight - b, s = a + '|' + b + '|' + k; if (P.dataset.fit == s) return; P.dataset.fit = s;
     P.style.setProperty('--kt', round(a) + 'px'); P.style.setProperty('--kb', round(k) + 'px'); P.classList.toggle('kbup', k > 90 || kbUp(b - a)); P.classList.toggle('low', b - a < 260); const l = P.querySelector('.chlog'); if (l) l.scrollTop = l.scrollHeight };
   if (window.visualViewport) for (const v of ['resize', 'scroll']) visualViewport.addEventListener(v, fit);
   setInterval(fit, 200); chpShow.fit = fit;
@@ -136,7 +136,7 @@ for (const t of ['compositionstart', 'compositionend']) addEventListener(t, e =>
 /* pressing Send leaves the box as it is: a phone's keyboard stays up, and nothing moves under the finger */
 const keepBox = b => { b.addEventListener('mousedown', e => e.preventDefault()); return b };
 /* a small button under a line that did not go */
-function chpAgain(l, go) { const b = el('button', 'chagain', 'Try again'); b.type = 'button'; b.dataset.k = 'r' + l.n; b.onclick = go; return b }
+function chpAgain(l, go) { const b = el('button', 'chagain', 'Try again'); b.type = 'button'; b.dataset.k = 'r' + l.n; b.onclick = go; keepBox(b); return b }
 /* a line of text to type into, with a Send button */
 function chpComposer(k, ph, max, send, onInput) {
   const f = el('form', 'chcomp'); f.setAttribute('autocomplete', 'off');

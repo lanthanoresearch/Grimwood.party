@@ -170,6 +170,7 @@ setInterval(() => {
     chpClose(); PH.night = phNightId(); if (x && !to) $('phI').value = limitText(x, CHAT_MAX); else if (x) PH.drafts[to] = x;
   }
   CHAT.night = night;
+  if (CHAT.L.some(l => !l.me && !l.sys && l.name == 'Someone' && chatName(l) != 'Someone')) chatChanged();   // (their name is here now)
   chatButtons();
 }, 400);
 /* something changed: redraw what shows it */
