@@ -6,8 +6,6 @@
    A new kind of monster adds its power here and its kind to MON_PWR. */
 const POWERS = {heat: {n: 'Heat vision', opt: 'mnv', key: 'sight', ic: 'eye'}, echo: {n: 'Sound vision', opt: 'mnv', key: 'sight', ic: 'echo'},
   form: {n: 'Change shape', opt: 'mnv', key: 'sight', ic: 'shape'}};
-/* the button before it is known which monster it is for (the lists of controls, arranging the buttons): not an eye, not all of them see with it */
-IC.ability = '<path d="M12 2.800l2.100 6.100 6.100 2.100-6.100 2.100L12 19.200l-2.100-6.100L3.800 11l6.100-2.100z"/><path d="M19 16.500v4M17 18.500h4"/>';
 const MON_PWR = ['heat', 'echo', 'form'];   // by kind of monster (39b-monsters)
 /* the other button of the monster's: its voice, by kind and by what the night lets it do. The Beast roars; the Pale One clicks to see (53b), and shrieks
    where there is no sound sight tonight */
