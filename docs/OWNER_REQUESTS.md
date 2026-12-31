@@ -931,6 +931,18 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > And then eventually, whenever you can, I want you to add a feature where in your loadouts, you can set a loadout to automatically open for summer, or automatically start for winter, or automatically start for hunt, or any mode you want. That way, it'll automatically open and you don't have to go load your loadout, but you can.
 
+**356.**
+
+> Speed fix, please. Make the end of the game map actually usable by phones. Right now, all the players can see it. They can't scroll through anything and tap any button.
+
+**357.**
+
+> And then small thing, make sure for players who say they're over 18 and everything that chats and private chats and stuff like that are on by default with friends. You can't ever chat with somebody who isn't your friend, though.
+
+**358.**
+
+> And then also, like on controllers, you still have to tap a button to talk. So make sure that you can have full remote control with a controller.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
