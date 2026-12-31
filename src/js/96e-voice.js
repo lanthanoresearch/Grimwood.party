@@ -657,7 +657,7 @@ async function vPttDown() {
   if (ageMinor()) return;
   if (vcs('mode') == 'tap' && VC.ptt) { vPttEnd(); return }
   if (chatDead()) { vTip(CHAT_OUT); return }
-  VC.micNo = false; VC.down = true;
+  VC.micNo = false; VC.down = vcs('mode') == 'ptt';
   if (VC.mic && VC.mic.st.getAudioTracks()[0].muted) vMicStop();   // (another app has had it: ask for it anew)
   /* the usual case first, with nothing in between: the microphone is open, tell the gate now */
   if (VC.live && VC.mic && vcs('mode') != 'open') { VC.ptt = true; vTalkTick(); vRoute(); vWake(); return }

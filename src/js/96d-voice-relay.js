@@ -5,8 +5,8 @@
    works, this works. 96e (vWay) decides for each person which of the two carries it, never both.
    - Your voice is taken where it goes out to everybody (VC.sendBus: after the mask and the gate), cut into pieces of 20 ms,
      and sent two at a time as {t:'vr', to, q, c, b, d} (docs/PROTOCOL.md), only while there is sound in it.
-   - c 1: Opus, by the browser's own encoder (WebCodecs), about 4 kB a second. c 0: IMA ADPCM at 16 kHz, worked out here,
-     about 11 kB a second: every browser can. Which one goes by what everybody it is meant for can play ('r' in their 'vs').
+   - c 1: Opus, by the browser's own encoder (WebCodecs), about 7 kB a second. c 0: IMA ADPCM at 16 kHz, worked out here,
+     about 13 kB a second: every browser can. Which one goes by what everybody it is meant for can play ('r' in their 'vs').
    - It comes in to the same place as a direct voice (P.inn), so distance, walls, volume and mute work the same.
    - The jitter buffer: pieces are lined up to play 60 ms ahead, more on a line that turns out to be bumpy, less again when it
      is calm. What piled up behind a hiccup is let go of in the next quiet moment (or at once, if it is a lot), so a voice
