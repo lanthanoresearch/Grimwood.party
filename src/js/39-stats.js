@@ -158,9 +158,9 @@ function heroStats(ap,kit=[]){
 }
 /* what a person in the woods is carrying, as CARRY keys */
 const kitOfEnt=e=>{const k=e.tool||e.lt?[]:['none'];for(const s of['tool','lt','nvg','helm','back','wt'])if(e[s]&&e[s].k)k.push(CARRY_OF[e[s].k]||e[s].k);for(const t of e.hip||[])k.push(CARRY_OF[t.k]||t.k);return k};
-/* and what is in the pouches on the belt */
-const pouchOf=e=>{const p=e.pk,k=[];if(!p)return k;for(const[c,n]of[['med',p.med],['tq',p.tq],['fkit',p.fkit>0?1:0],['flaregun',p.fg!=null?1:0],['flare',p.hf]])for(let i=0;i<(n|0);i++)k.push(c);return k};
 /* the stats of a person as they are right now (cached until their feats or kit change) */
 function heroStatsOf(e){const kit=[...kitOfEnt(e),...pouchOf(e)],key=kit.join()+'|'+(e.ap?FEAT.map(f=>e.ap[f[0]]).join()+'|'+e.ap.h+'|'+e.ap.b+'|'+e.ap.wi+'|'+e.ap.sx+'|'+wearKey(apOn(e)):'');if(e._hsk!==key){e._hsk=key;e._hs=heroStats(apOn(e),kit).by}return e._hs}
 /* the monster has every stat at the top, without limits: endless stamina and night sight, the fastest and the strongest */
 const MONSTER_STATS={stamina:Infinity,nightSight:Infinity,speedMul:1,allMax:true,life:700,run:8.6,walk:2.35,strength:1.6,footing:1.1};
+/* what is in the pouches on the belt of a person in the woods, as CARRY keys (beside kitOfEnt) */
+const pouchOf=e=>{const p=e.pk,k=[];if(!p)return k;for(const[c,n]of[['med',p.med],['tq',p.tq],['fkit',p.fkit>0?1:0],['flaregun',p.fg!=null?1:0],['flare',p.hf]])for(let i=0;i<(n|0);i++)k.push(c);return k};
