@@ -62,6 +62,13 @@ First measurement, six people, seven minutes, woods 1: Easy 3 dead, Normal 5, Ha
 hundred (Easy / Normal / Hard / Brutal). It goes for somebody else, or on the easier nights often back into the dark, and it may come back later for
 one nobody helped. A deadly blow only brings them down in about 80 / 65 / 40 / 15 in a hundred. Shooting or stabbing it from the ground draws it back. A
 person playing the monster is not touched. `node scripts/test-left.mjs` checks the shares, `node scripts/measure-left.mjs` plays scenes.
+**Over somebody on the ground** (`MULL` in 50d-over-the-dead.js, owner message 360): the AI monster cannot tell whether whoever it struck down is dead. It
+used to know, and turned away that instant, which told everybody. Now it is gone at once in about 25 to 40 in a hundred, else stays about 15 / 12 / 8 / 5 s in the
+middle (Easy / Normal / Hard / Brutal), now and then four times that, and never over 95 / 80 / 50 / 28 s for one body, coming back included. It strikes,
+stamps, lifts and shakes, drags, pushes, sniffs, stands and listens, goes round, looks up, walks off and comes back, in no order and never one thing twice running.
+Nothing that chooses for it asks `alive()`: somebody living who lies still gets the same. People near by, light, shots and screams call it off by chance (within
+4.5 m at once), a blow or a shot always. A death far off or long after its blow means nothing to it. `MULL_KIND` gives each kind of monster its own temper by a row of
+numbers (m.mtype). `node scripts/test-over-dead.mjs` (parts) checks it, `node scripts/measure-over.mjs` plays whole nights, `node scripts/shots-over-dead.mjs` makes the pictures.
 **Lives** (55e-lives.js) are one in every mode, Hunt too, unless Advanced options says otherwise; the public game has no end of them.
 **Hunt** (`WARY` in 50c-left.js): the AI monster does not walk into guns that point at it or into several armed people together. It circles, keeps to cover and
 picks who is alone, looks away or has an empty gun, but never waits longer than about 36 / 26 / 17 / 7 s for that. `node scripts/measure-hunt.mjs` plays whole hunts.

@@ -40,7 +40,7 @@ const MC_YAW = {claw: 1, grab: 1, bash: 1, stomp: 1, barge: 1};
    player's own prediction of it, 72-netsync nsMonMove, so the two agree) */
 function monAnimMul(m) {
   const n = m.anim && m.ground ? m.anim.n : '';
-  return n == 'claw' || n == 'grab' ? .55 : n == 'smash' ? .22 : n == 'slam' || n == 'mthrow' ? .3 : 1;
+  return n == 'claw' || n == 'grab' ? .55 : n == 'smash' ? .22 : n == 'slam' || n == 'mthrow' || n == 'hang' ? .3 : n == 'drag' ? .55 : n == 'paw' ? .4 : 1;
 }
 /* turning toward the look when not walking that way: that bulk swings round quickly, but not at any speed (a flick of the
    view behind it turns it over a few tenths of a second). Blows that steer the body themselves are left alone. */

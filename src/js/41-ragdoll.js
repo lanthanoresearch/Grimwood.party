@@ -225,7 +225,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   if (e.kept) { this.ragWrite(e); return }
   const r = this.rag, M = this.mon, k = this.k || 1, h = 1 / 90, PS = this.ragPoses;
   r.acc = min(r.acc + dt, .06); r.t += dt;
-  const grab = e.state == 'held' || e.state == 'pinned', AN = grab ? e.an : null, live = e.state == 'down' || grab, dead = e.state == 'dead';
+  const grab = e.state == 'held' || e.state == 'pinned', AN = grab || e.anH && e.state == 'dead' /* a body in a monster's hands: 50d */ ? e.an : null, live = e.state == 'down' || grab, dead = e.state == 'dead';
   const p = r.p, o = r.o, w = r.w;
   /* time since death (a held body may have been in the ragdoll for a while before it died) */
   if (dead) r.dT = (r.dT || 0) + dt;
@@ -319,7 +319,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
     }
   }
   /* held: kicking and pushing at the arms that hold them */
-  if (AN && !e.kst) {
+  if (AN && !e.kst && !dead) {
     const th = .45 + .75 * (e.thr || 0), C = ragFrames(p).C;
     for (const [S, q] of [['L', 1], ['R', -1]]) {
       /* the legs are moved, not flung: the kick is mostly a change of place (the old position goes along

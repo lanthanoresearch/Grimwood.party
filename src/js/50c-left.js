@@ -53,7 +53,7 @@ function leftStep(m, A, H, set) {
    gets down out of a tree or lets go of what it was about to throw. true: this step is decided */
 function leftLurk(m, A, I, H, h, d, tp, face, set) {
   if (!isLeft(h) || A.mode == 'flee' && m.state == 'ok') return false;
-  A.lastV = H.length; A.why = 'left'; A.free = false; I.crouch = 1; if (m.state == 'tree') return true;
+  A.why = 'left'; A.free = false; I.crouch = 1; if (m.state == 'tree') return true;
   if (A.mode != 'prowl') set('prowl', {rest: max(A.rest, 8)}); if (m.tool) I.g = 1;
   if (!A.pt || A.mt > A.pn || A.nogo > G.t - .1) { A.pn = A.mt + 4 + r01() * 5; const a = atan2(m.pos[0] - tp[0], m.pos[2] - tp[2]) + A.dir * (.4 + r01() * .5), R = 36 + r01() * 14; A.pt = [tp[0] + sin(a) * R, m.pos[1], tp[2] + cos(a) * R] }
   go(m, I, A.pt, d < 20 ? 1 : 0, 2); if (d < 60) face(tp, 1.4); return true;
