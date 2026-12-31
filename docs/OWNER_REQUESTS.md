@@ -984,3 +984,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **363.**
 
 > make sure the second monster has about half the good eyesight it has now, so that you're actually incentivized to use its ability, and make sure it also has the ability to roar if you want to specifically, except it'll be clicks or whatever to use your echolocation. It should automatically click, but you can also force it to click. And make sure that you can use the map at the end of the game. On phones, it's still not working. Also, in the lobby, make sure that you can stand normal, like you'd see on the main screen or whatever, if you want. And that the poses look a little bit more natural, but that can be pushed down later.
+
+**364.** (asked which phone and browser, and what happens when touching the end map)
+
+> Brave browser

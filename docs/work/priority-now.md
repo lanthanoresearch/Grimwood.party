@@ -1,3 +1,9 @@
+# Dec 31, 6:20 AM Central: owner message 363 goes in front
+
+First the map at the end of the night on phones (w363/endmap; the owner uses Brave), then the Pale One's poorer eyes and clicks at will (w363/pale), then standing normally in the lobby (w363/stand). Each is released as soon as its check is done. The rest stays in the order below.
+
+---
+
 # Order of work, Dec 30, 9:40 PM Central (owner: the best path to get everything done as soon as possible)
 
 What holds things up is testing on one 4-core machine, not building. So: no new builders until these are out, and finished
