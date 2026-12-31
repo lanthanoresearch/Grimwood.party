@@ -29,7 +29,7 @@ function mapSkin(x, y, K) {
   Z += (.05 * L + .035 * K.st) * C + (.3 * L + .7 * K.st) * .0034 * (sin(x * 27 + K.sd) * sin(y * 21 + K.sd * 1.7) + .6 * sin(x * 47 - y * 31 + K.sd));   // curled corners, cockles
   const g = K.g; if (g > .004) {
     const p = (x * K.wx + y * K.wy) * 8.5 - K.ph, k = F * g * (.005 + .0125 * g), q = C * g * (.030 + .098 * g) * (.6 * K.wn + .72 * sin(K.ph * 1.63 + (x > 0 ? 1.9 : 0) + (y > 0 ? .8 : 4)));
-    Z += K.wn * g * F * F * .062 + k * (sin(p) + .5 * sin(p * 2.3 + x * 4 + K.sd)) + q; X += K.wx * g * F * F * .011 - Math.sign(x) * abs(q) * .4; Y += K.wy * g * F * F * .008 - Math.sign(y) * abs(q) * .4;
+    Z += K.wn * g * F * F * .062 + k * (sin(p) + .5 * sin(p * 2.3 + x * 4 + K.sd)) + q; X += K.wx * g * F * F * .011 - Math.sign(x) * abs(q) * .62; Y += K.wy * g * F * F * .008 - Math.sign(y) * abs(q) * .62;
   }
   if (K.fo > 0) { X *= cos(K.fo); Z += (A - .5) * .25 * sin(K.fo) }   // drawn together like an accordion
   if (K.th > 0 && y > 0) { Z -= Y * sin(K.th); Y *= cos(K.th) }       // and its upper half folded down behind
@@ -46,7 +46,7 @@ function mapAir(e) {
 function mapRise(R, e, dt) {
   const on = mapUp(e), k = R.mpK = clamp((R.mpK || 0) + (on ? dt / .62 : -dt / .4)); if (!(k > .2)) R.mpG = null; if (!(k > 0)) { R.mpS = R.mpO = null; return 0 }
   const own = !!(e.fpv && CAMV.eo), t = e.tool && e.tool.k == 'map' ? e.tool : null, S = R.mpS || (R.mpS = {g: 0, ph: (e.id || 0) * 1.7, L: t ? t.wet || 0 : 0, W: t ? t.wet || 0 : 0, st: t ? t.stn || 0 : 0, sd: t ? hsh(t.id | 0, 5, 9) * 6 : 0, y: IN.yaw, ly: 0, w: 0, b: 0, one: 0, hs: []});
-  const g0 = mapAir(e), g = 1 - exp(-.62 * g0); S.g = damp(S.g, g, 5, dt); S.ph += dt * (3.6 + 15 * S.g); S.g0 = g0;
+  const g0 = mapAir(e), g = 1 - exp(-.95 * g0); S.g = damp(S.g, g, 5, dt); S.ph += dt * (3.6 + 15 * S.g); S.g0 = g0;
   if (t) { S.W = damp(S.W, t.wet || 0, 1.6, dt); S.st = max(S.W, t.stn || 0); S.L = smooth(.12, 1, S.W); S.id = t.id }
   S.tall = own && (CAMV.hx || .74) < (CAMV.hy || .74); const h = e.hold || [], lamp = [0, 1].map(i => !!(h[i] && h[i].r == 'light')), ok_ = i => !e.limb || okL(e, i), i1 = lamp[1] || !ok_(1) ? 0 : 1, one = lamp[0] || lamp[1] || !ok_(0) || !ok_(1);   // (the other hand has a light in it, or that arm is broken or gone)
  
@@ -131,6 +131,6 @@ function mapWetOne(e, t, dt, open) {
 /* ---------- its sound ---------- */
 /* a gust gets at a sheet near you: it flaps, softly */
 function mapFlap(e) {
-  const S = e.rig && e.rig.mpS; if (!S || !(e.rig.mpK > .9) || S.g < .24) return; if (S.nx > T0 && S.nx < T0 + 6) return;
-  if (S.nx) sfx('papflap', madd(e.pos, [0, 1, 0], .1), clamp(.12 + .9 * (S.g - .24) ** 1.2) * (1 - .4 * S.L)); S.nx = T0 + .55 + (.4 + 2.4 * random()) * (1.15 - S.g);
+  const S = e.rig && e.rig.mpS; if (!S || !(e.rig.mpK > .9) || S.g < .34) return; if (S.nx > T0 && S.nx < T0 + 6) return;
+  if (S.nx) sfx('papflap', madd(e.pos, [0, 1, 0], .1), clamp(.12 + .9 * (S.g - .34) ** 1.2) * (1 - .4 * S.L)); S.nx = T0 + .55 + (.4 + 2.4 * random()) * (1.15 - S.g);
 }
