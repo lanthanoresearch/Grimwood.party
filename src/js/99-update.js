@@ -1,7 +1,8 @@
 /* ===== Updates: always run the newest game =====
    The page carries its build id (<meta name="gw-build">). On opening, on coming back to the tab, every few minutes,
    and whenever the server says so, the game compares it with version.json. A newer build installs at once from the
-   menus (with a progress bar) or, during a night, right after it. If the server announces a restart ('maint'),
+   menus (with a progress bar) or, during a night, when you leave its results (Play again alone too: the page starts anew
+   and goes on with the next night by itself). Which build this is, and a button to get the newest: Settings, Game. If the server announces a restart ('maint'),
    everyone sees "The game is updating" with a time bar; if it takes longer, "The game is down for an update". */
 const GW_BUILD=(document.querySelector('meta[name=gw-build]')||{}).content||'';
 const GWUPD={busy:0,pending:null,told:0,down:null,el:null};
@@ -32,7 +33,7 @@ async function updCheck(){
 function updSaw(b){
  if(!b||!GW_BUILD||GW_BUILD.startsWith('__')||b==GW_BUILD)return;
  GWUPD.pending=b;
- if(updInMatch()){if(!GWUPD.told){GWUPD.told=1;try{toast('A new version of the game is ready. It installs when this night ends.')}catch(e){}}return}
+ if(updInMatch()){if(!GWUPD.told){GWUPD.told=1;try{toast(LB.solo?'A new version of the game is ready. It installs after this night.':'A new version of the game is ready. It installs when you are back in the lobby or the menu.')}catch(e){}}return}
  updInstall();
 }
 /* download the new page (showing real progress), refresh the service worker, then restart into it */
@@ -50,7 +51,22 @@ async function updInstall(){
   if(reg)await reg.update().catch(()=>{});
   updBar(1);
  }catch(e){}
- setTimeout(()=>location.reload(),350);
+ setTimeout(reloadIn,350);
+}
+/* alone, on Play again: the new version first, then the next night. (With others the host's next night would stand still for
+   everyone, so there it waits for the lobby or the menu) */
+{const p0=playAgain;playAgain=()=>{if(GWUPD.pending&&LB.host&&LB.solo&&!GWUPD.busy&&updOnline()){store.set('again',Date.now());updInstall();return}p0()};
+ const at=+store.get('again',0)||0;if(at)store.del('again');
+ if(at&&Date.now()-at<3*60e3){let n=0;const iv=setInterval(()=>{if(++n>600||G.phase!='menu'||LB.code||LB.joining||LB.in){clearInterval(iv);return}if(!$('load').hidden||$('menu').hidden||DLG.on)return;clearInterval(iv);hostGame(1);startNight()},200)}}
+/* Settings, Game: which build this page is, and the newest one now (a night goes on where it was: reloadIn) */
+async function updGet(b){
+ if(GWUPD.busy)return;b.disabled=true;let v='';
+ try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});v=r.ok&&(await r.json()).build||''}catch(e){}
+ b.disabled=false;
+ if(!v){toast('The game could not be reached. Try again in a moment.');return}
+ if(v==GW_BUILD){toast('You have the newest version.');return}
+ GWUPD.pending=v;if(updInMatch()&&!playing()){toast('The newest version installs when you leave the results.');return}
+ updInstall();
 }
 /* the server is about to restart for an update */
 function updMaint(eta){

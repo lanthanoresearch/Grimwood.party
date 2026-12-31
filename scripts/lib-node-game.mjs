@@ -25,7 +25,7 @@ export async function bootNode({role = 'h', seed = 0, quality = 'low', day = tru
     Float32Array, Float64Array, Uint8Array, Uint16Array, Uint32Array, Int8Array, Int16Array, Int32Array, Uint8ClampedArray, ArrayBuffer, DataView,
     setTimeout: () => 0, clearTimeout: () => 0, setInterval: () => 0, clearInterval: () => 0, requestAnimationFrame: () => 0, performance: {now: () => Date.now()},
     parseInt, parseFloat, isNaN, isFinite, encodeURIComponent, decodeURIComponent, atob: s => Buffer.from(s, 'base64').toString('binary'), btoa: s => Buffer.from(s, 'binary').toString('base64'),
-    TextEncoder, TextDecoder, URL, URLSearchParams, structuredClone};
+    TextEncoder, TextDecoder, URL: class extends URL { static createObjectURL() { return 'blob:node' } }, URLSearchParams, structuredClone};
   for (const k of ['document', 'navigator', 'localStorage', 'sessionStorage', 'location', 'history', 'screen', 'AudioContext', 'webkitAudioContext', 'WebSocket', 'Image', 'fetch', 'matchMedia', 'addEventListener', 'removeEventListener', 'dispatchEvent', 'Event', 'CustomEvent', 'indexedDB', 'caches', 'visualViewport', 'devicePixelRatio', 'innerWidth', 'innerHeight', 'getComputedStyle', 'ResizeObserver', 'MutationObserver', 'OffscreenCanvas', 'crypto', 'XMLHttpRequest', 'BroadcastChannel', 'Notification']) ctx[k] = stub;
   /* a working storage, so what the game keeps between nights (the history of nights, settings) behaves */
   const mkStore = () => { const m = new Map(); return {getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)) }, removeItem: k => { m.delete(k) }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size }} };

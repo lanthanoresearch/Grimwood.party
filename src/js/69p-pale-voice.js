@@ -34,6 +34,8 @@ function labPale(L) {
   job('pyelp', i => { const d = 1.25, b = rr(390, 460), x = vox({dur: d, len: 34, f0: [[0, b], [.09, b * 2.3], [.45, b * 1.75], [d, b * .7]], shape: [[0, 'e'], [.1, 'A'], [.55, 'i'], [d, 'e']], amp: [[0, 0], [.025, 1], [.55, .7], [d, 0]], tense: 1, breath: [[0, .2], [.5, .3], [d, .9]], rough: [[0, .2], [.5, .5], [d, .8]], jit: .02, wob: .15}); return fade(norm(biq(drive(x, 1.6), 'hp', 200, .7), .95), .004, .25) }, 3);
   /* the clicks it listens to: three to five, each a little echo of the wood in it */
   job('ptongue', i => { const o = buf(.8); let t = .005; for (let j = 0; j < 3 + i; j++) { const g = rr(.7, 1); tick(o, t, g); for (let k = 1; k < 5; k++) tick(o, t + .021 * k + rnd() * .012, g * .10 / k); t += rr(.075, .12) } return fade(norm(o, .85), .001, .05) }, 3);
+  /* the click at will: one hard clack of the tongue and a small one after it, the wood ringing with it */
+  job('pclack', i => { const o = buf(.9), f = [1180, 1040, 1320][i]; for (const [t, g] of [[.004, 1], [.13 + .02 * i, .42]]) { tick(o, t, g); modes(o, t, [[f, .011, 1], [f * 1.94, .006, .7], [f * .46, .016, .6]], g * 1.2, .8); for (let k = 1; k < 9; k++) tick(o, t + .032 * k + rnd() * .016, g * .16 / k) } return fade(norm(drive(o, 1.3), .95), .001, .08) }, 3);
   /* a blow: long arms through the air and a hiss between its teeth */
   job('pslash', i => { const d = .62, w = biq(noise(d), 'bp', 1100, .9), z = biq(noise(d), 'bp', 3400, 1.2); envl(w, [[0, 0], [.13, 1], [.26, .35], [d, 0]]); envl(z, [[0, 0], [.05, .5], [.15, 1], [.42, 0]]); const h = vox({dur: d, len: 34, f0: [[0, 210], [.16, 390], [d, 180]], shape: [[0, 'e'], [d, 'i']], amp: [[0, 0], [.08, 1], [.34, .4], [d, 0]], voice: .5, breath: 1.2, rough: .9}); return fade(norm(layer([[w, 0, .8], [z, 0, .3], [h, 0, .7]], d), .88), .004, .1) }, 3);
   /* a bare foot or an open hand, and the claws after it: a slap, not a thud (creeping: only the leaves) */
@@ -41,16 +43,17 @@ function labPale(L) {
   job('pcreep', () => { const o = buf(.4); for (let i = 0; i < 30; i++) crack(o, .01 + Math.pow(rnd(), 1.3) * .22, rr(1600, 6800), rr(.0006, .002), .3 * Math.pow(rnd(), 2)); modes(o, .02, [[rr(120, 150), .02, 1]], .2, .1); return fade(norm(o, .6)) }, 4);
 }
 /* name: [what is played, volume, distance at full volume, rolloff] as SND (60-audio) */
-Object.assign(SND, {pshriek: ['pshriek', 2.2, 17, .92], pchit: ['pchit', 1.15, 6.5, 1], pwheeze: ['pwheeze', .8, 4.5, 1.2], pyelp: ['pyelp', 1.6, 10, 1], pclick: ['ptongue', .85, 8, 1], pslash: ['pslash', 1, 5, 1.1], pstep: ['pstep', .62, 3, 1.15], pcreep: ['pcreep', .5, 2.4, 1.25]});
+Object.assign(SND, {pshriek: ['pshriek', 2.2, 17, .92], pchit: ['pchit', 1.15, 6.5, 1], pwheeze: ['pwheeze', .8, 4.5, 1.2], pyelp: ['pyelp', 1.6, 10, 1], pclick: ['ptongue', .85, 8, 1], pclack: ['pclack', 1.75, 14, .95], pslash: ['pslash', 1, 5, 1.1], pstep: ['pstep', .62, 3, 1.15], pcreep: ['pcreep', .5, 2.4, 1.25]});
 if (!SND.mhurt) SND.mhurt = SND.mdown;
 /* the rest about them, as AU_SX and AU_RANK (69-audio-tick) say it for the Beast; its throat is lower down: it stands lower */
-Object.assign(AU_SX, {pshriek: {bus: 'voice', pri: 5, h: 1.9, duck: .4, dh: 1.6, send: .7, echo: 1}, pchit: {bus: 'voice', pri: 4, h: 1.9, duck: .1, send: .5}, pwheeze: {bus: 'voice', h: 1.9}, pyelp: {bus: 'voice', pri: 4, h: 1.9, duck: .2, send: .6, echo: 1}, pclick: {bus: 'voice', h: 1.9}, pslash: {bus: 'voice', pri: 3}, pstep: {h: 0}, pcreep: {h: 0, pri: 1}});
+Object.assign(AU_SX, {pshriek: {bus: 'voice', pri: 5, h: 1.9, duck: .4, dh: 1.6, send: .7, echo: 1}, pchit: {bus: 'voice', pri: 4, h: 1.9, duck: .1, send: .5}, pwheeze: {bus: 'voice', h: 1.9}, pyelp: {bus: 'voice', pri: 4, h: 1.9, duck: .2, send: .6, echo: 1}, pclick: {bus: 'voice', h: 1.9}, pclack: {bus: 'voice', pri: 4, h: 1.9, send: .6, echo: 1}, pslash: {bus: 'voice', pri: 3}, pstep: {h: 0}, pcreep: {h: 0, pri: 1}});
 Object.assign(AU_RANK, {pwheeze: 0, pclick: 1});
 const PALE_VOICE = {roar: 'pshriek', growl: 'pchit', mbreath: 'pwheeze', sniff: 'pwheeze', clicks: 'pchit', mdown: 'pyelp', mhurt: 'pyelp', sense: 'pclick', mswing: 'pslash'};
 /* whose sound is it? By the number it came with, or by where it is */
 function paleSnd(n, p, v, id) {
+  if (n == 'pclick') return v > 1.2 ? 'pclack' : n;   // one at will (53b clickHard)
   if (!PALE_VOICE[n] && n != 'mstep' || !G.ents) return n;
   const e = id != null ? G.ents.find(x => x.id === id) : p && G.ents.find(x => x.mon && dist2(x.pos, p) < 1);
   return !isPale(e) ? n : n == 'mstep' ? v > .4 ? 'pstep' : 'pcreep' : PALE_VOICE[n];
 }
-{ const f = sfx; sfx = (n, p, v = 1, o = {}) => { const m = paleSnd(n, p, v, o.id); if (n == 'mstep' && m != n && SEA.n && o.s == 'snow') f('step', p, .7 * v + .15, {...o, mine: 0}); return f(m, p, m == 'pcreep' ? max(.5, v * 3) : v, o) } }
+{ const f = sfx; sfx = (n, p, v = 1, o = {}) => { const m = paleSnd(n, p, v, o.id); if (n == 'mstep' && m != n && SEA.n && o.s == 'snow') f('step', p, .7 * v + .15, {...o, mine: 0}); return f(m, p, m == 'pcreep' ? max(.5, v * 3) : m == 'pclack' ? 1 : v, o) } }

@@ -36,7 +36,7 @@ const ACTS = [
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
   {id: 'sight', g: 'The monster', n: 'Special sight', c: 'm', k: ['KeyQ'], p: ['b3'], d: 'The Beast sees heat. The Pale One sees sound.'},
   {id: 'grab', g: 'The monster', n: 'Grab', c: 'm', k: ['KeyF'], d: 'Aim with empty hands grabs too.'},
-  {id: 'roar', g: 'The monster', n: 'Roar', c: 'm', k: ['KeyR'], p: ['b11']},
+  {id: 'roar', g: 'The monster', get n() { return callWord() }, c: 'm', k: ['KeyR'], p: ['b11'], d: 'The Beast roars. The Pale One clicks: the sound shows it the woods.'},
   {id: 'map', g: 'The monster', n: 'Show or hide its map', c: 'm', k: ['KeyM'], p: ['b8']},
   {id: 'view', g: 'Look', n: 'First or third person', c: 'a', k: ['KeyV'], p: ['b12']},
   {id: 'lookL', g: 'Look', n: 'Look left', c: 'a', k: ['ArrowLeft']},

@@ -7,11 +7,12 @@
    A night can have any mix of them. m.mtype holds the kind (m.kind is already the ground under a body's feet); a monster
    without one, from an older page or an older saved night, is the Beast.
    life, run, walk, leap, climb, hit: against the first one's. hear: how many times as far a noise reaches it. see: how well it
-   sees in the dark without its own sight, people 1 (31-weather wxEyes, 53-sense). on: the same numbers while its sight is
+   sees in the dark without its own sight, people 1 (31-weather WX.eyes and WX.poor, 53-sense): the Pale One half as far and half as clear
+   as the Beast, so its sound sight pays (owner message 363). on: the same numbers while its sight is
    on; snap: how much further off it locks on to somebody then (46-monster-play). */
 const MTYPES = [
   {k: 'b', n: 'The Beast', s: 'Sees heat', life: 1, run: 1, walk: 1, leap: 1, climb: 1, hit: 1, stag: 1, hear: 1, see: 1.25},
-  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .85, stag: 1.35, hear: 1.5, see: 1.25, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}}
+  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .85, stag: 1.35, hear: 1.5, see: .625, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}}
 ];
 const mtypeOf = m => m && (m.mtype === 1 || m.mt === 1) ? 1 : 0, mtOf = m => MTYPES[mtypeOf(m)];
 const rigFor = e => new Rig(e.mon ? isPale(e) ? 2 : true : false);
