@@ -5,7 +5,7 @@
 | Look | heavy, black hair, gorilla-like | white, skinny, starved | huge hulking beast that looks dead (NOT a deer, no antlers) | thin, long folded wings |
 | Ability | heat sight | sound sight | turns into a human-shaped thing | flies |
 | View with it on | red, warm bodies | ALL WHITE, only movement and sound | no change at all, no heartbeats | no change at all |
-| Plain view (people's own = 1) | about 1.25: standard, so the ability pays | about 1.25 | about 1.6: clearly better, it has nothing else | about 1.6 |
+| Plain view (people's own = 1) | about 1.25: standard, so the ability pays | about .6: half the Beast's (363) | about 1.6: clearly better, it has nothing else | about 1.6 |
 | Life at normal toughness | 700 | 560 | 850 | 450 |
 | Blows | 1 | .85 | 1.1; as a human exactly a person's | .7; falling on somebody crushes them |
 | Run | 8.6 m/s (19 mph) | 8.9 (20); sight on 9.8 (22) | 7.8 (17.5); as a human half, 3.9 | 7.1 (16) on foot; 10.7 (24) flying |
@@ -16,7 +16,7 @@ Every kind has its own speed and its own life; no two are the same (345). All nu
 
 ## Sight without the ability (345)
 "should be about what the humans see, but a bit better than normal, so they don't have any struggle." Nobody who plays a monster should fumble in the
-dark; but the Beast and the Pale One are better off using their ability. The Skinwalker and the Shrike see better in general because their view never changes.
+dark; but the Beast and the Pale One are better off using their ability. Newer (363): the Pale One's plain eyes are half as good as the Beast's, and it can click at will. The Skinwalker and the Shrike see better in general because their view never changes.
 
 ## The Pale One
 - With its sight on the WHOLE view is white, like fog or blank paper; sound and movement are drawn into it as echoes. Easy on the eyes, no flashing.

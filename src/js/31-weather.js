@@ -19,6 +19,7 @@ const WX = {
   U: new Float32Array(64), C: [1, 0, 0, 0], M: [0, 0, 700, .94], O: [0, 0, 0, 0],
   near: 0, nearB: 0, nb: 0, nf: 0, lt: [.04, .6], sk: 1,   // light by the camera, and what the eyes make of it (wxApply)
   eyes: 1,              // how well the eyes that look do in the dark: people 1, a monster better (MTYPES.see, set by draw each frame)
+  poor: 0,              // and how much of a monster's good eyes one with poor eyes lacks, 0 to 1 (the Pale One without its sight; it blurs too: 95-dof)
 };
 const WX_H = 700, WX_STEP = 4, WX_J = 22;   // cloud layer height (m), schedule sample step (s), edge raggedness (s)
 
@@ -218,6 +219,9 @@ function wxApply(cam, dt) {
      and the dim things near it better; what is lit already hardly changes, and the haze itself stays as dark as it was. It has no
      light to carry, so it gets most where people need one most: on the blackest nights (b) and in the rain it still finds its way */
   if (ey > 1) { const q = ey - 1, b = 1 - min(1, lv.amb); WX.fd2 /= (1 + q * (1 + 4.4 * b + 1.6 * W.r)) ** 2; WX.nb += k * q * (8 + 50 * b / (1 + q * .9) + 9 * W.r); env.fd /= 1 + q * .8; WX.gf /= 1 + q * .8; env.fogC = env.fogC.map(v => v / (1 + q * .7)); env.ex *= 1 + q * 1.2 * k }
+  /* poor eyes: whatever the night, the dark, the haze and what a light falls on close in at that part of the way, so more Brightness cannot
+     bring them back. What is within a few steps stays: it has to find its way between the trees */
+  if (WX.poor > 0) { const h = 1 - WX.poor; WX.fd2 /= h * h; env.fd /= h ** 1.35; WX.gf /= h ** 1.35/* (dark shapes stand out of pale fog further than of the dark) */; WX.lt[0] /= h * h; WX.lt[1] /= h * h; WX.nb *= 1 + .7 * WX.poor; env.ex *= lerp(1, h, .45) }
   env.ex *= WX.adapt;
 }
 
