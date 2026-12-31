@@ -96,7 +96,7 @@
 @media (min-width:1600px) and (min-height:900px){
  .lcols{grid-template-columns:420px minmax(0,1fr);gap:30px}#hostOnly{--land:76px}
  .tonite .tnt b{font-size:28px}.tonite .tnt span,.tonite .tnr>div{font-size:16px}
- #hostOnly .tl.sym>button,#hostOnly .tl.pic>button,.lside>#psec .tl>button{font-size:16px}#hostOnly .monr .tl>button{font-size:15px}#lobby:not(.solo) :is(#sWho,#sKind)>button{font-size:13px}#hostOnly .ti{width:32px;height:32px}#hostOnly .ti.wide{width:48px}#hostOnly .ti.wide[viewBox="0 0 48 24"]{width:64px}#hostOnly .ti.mode{width:78px;height:50px}#hostOnly .tl small{font-size:13px}
+ #hostOnly .tl.sym>button,#hostOnly .tl.pic>button,.lside>#psec .tl>button{font-size:16px}#hostOnly .monr .tl>button{font-size:15px}#lobby:not(.solo) #sWho>button{font-size:12.2px;letter-spacing:-.02em}#hostOnly .ti{width:32px;height:32px}#hostOnly .ti.wide{width:48px}#hostOnly .ti.wide[viewBox="0 0 48 24"]{width:64px}#hostOnly .ti.mode{width:78px;height:50px}#hostOnly .tl small{font-size:13px}
  .lopts .f>span,.lside>#psec>.f>span,.mapd{font-size:15px}
  #adv .tl>button{min-height:78px}#adv #amts .tl>button{min-height:58px}#adv .tl.sym>button{font-size:16px}#adv #sWx>button{font-size:15px}#adv .tl.find>button{font-size:14px;min-height:88px}#adv .tl .ti{width:44px;height:44px}#adv .tl.find>button .tn::before{width:50px;bottom:calc(100% + 26px)}#adv .lopts .tog{font-size:17px}#adv #amts .f>span{font-size:15px}#adv #amts .f{grid-template-columns:124px minmax(0,1fr)}
 }
