@@ -20,9 +20,12 @@ function lowMove(e, I, wx, wz, dt) {
   if (e.gdn > .1 || e.getup > .3) { e.tv = 0; return [wx, wz] }
   /* backward: the way one looks stays, and one shoves oneself back */
   const go = wl > .1 ? atan2(wx, wz) : null, back = go != null && abs(wrapA(go - look)) > 1.9 && (I.fp || abs(wrapA(go - e.yaw)) > 1.9 && abs(wrapA(look - e.yaw)) < .7);
-  let to = e.yaw; if (busy) to = aimYaw(e); else if (I.fp) to = look; else if (back) to = look; else if (go != null) to = go; else if (abs(wrapA(look - e.yaw)) > 1.15 || e.turn) { to = look; e.turn = abs(wrapA(look - e.yaw)) > .2 } if (go != null) e.turn = false;
+  /* up against something: round it (42d lieRound) */
+  const rd = go == null || back ? go : lieRound(e, go);
+  let to = e.yaw; if (busy) to = aimYaw(e); else if (rd !== go) to = rd; else if (I.fp) to = look; else if (back) to = look; else if (go != null) to = go; else if (abs(wrapA(look - e.yaw)) > 1.15 || e.turn) { to = look; e.turn = abs(wrapA(look - e.yaw)) > .2 } if (go != null) e.turn = false;
   const [m, ac] = hurt ? LOWT.hurt : LOWT.prone, k = a2 >= 4 ? 1 : a2 == 3 ? .75 : .5; easeTurn(e, to, [m * k * (e.gtf ? .3 : 1), ac], dt);
   if (go == null) return [0, 0];
+  if (rd !== go) { wx = sin(rd) * wl; wz = cos(rd) * wl }
   const f = [sin(e.yaw), cos(e.yaw)], l = min(1, wl), c = (wx * f[0] + wz * f[1]) / wl, s = (wx * f[1] - wz * f[0]) / wl;
   /* along the body: ahead, less while it still has to come round; back at half; sideways a slow shuffle */
   const al = c > 0 ? l * (.25 + .75 * c * c) : back ? l * .5 * c : l * .18, sd = I.fp || busy ? l * .4 * s : 0;
