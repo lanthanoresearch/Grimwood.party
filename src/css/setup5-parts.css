@@ -48,5 +48,5 @@
  #hostOnly>section>:last-child{margin-bottom:0}
  #sWake>button{font-size:12px}
 }
-@media (max-width:699.98px) and (max-aspect-ratio:4/5){#monsec .osv{white-space:normal;text-wrap:pretty}}
+@media (max-width:699.98px) and (max-aspect-ratio:4/5){#monsec.shut .osv{white-space:normal;text-wrap:pretty}}
 @media (prefers-reduced-motion:reduce){.osc{transition:none!important}}
