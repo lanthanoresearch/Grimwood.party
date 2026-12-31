@@ -181,10 +181,10 @@ function portDraw(ap, o = {}) {
 }
 /* Portraits stay on this device from one visit to the next: to dress somebody takes a second or so each, and a list of
    friends is full of them. One made by an older version of the game is shown at once and quietly made again */
-const PKEEP = {db: null, n: 0, max: 160, v: (document.querySelector('meta[name=gw-build]') || {}).content || '', off: typeof indexedDB == 'undefined' || !!window.__T && !window.__PKEEP};
+const PKEEP = {db: null, n: 0, max: 160, wait: 1500, v: (document.querySelector('meta[name=gw-build]') || {}).content || '', off: typeof indexedDB == 'undefined' || !!window.__T && !window.__PKEEP};
 const portDb = () => PKEEP.db ||= new Promise(ok => {
-  const no = () => { PKEEP.off = true; ok(null) }, tm = setTimeout(no, 1500);
-  try { const r = indexedDB.open('gw-port', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', {keyPath: 'k'}).createIndex('at', 'at'); r.onsuccess = () => { clearTimeout(tm); ok(r.result) }; r.onerror = r.onblocked = no } catch (e) { no() }
+  const no = () => { PKEEP.off = true; ok(null) }, tm = setTimeout(no, PKEEP.wait);   // (a slow device: this one is drawn; when it does open, it is used after all)
+  try { const r = indexedDB.open('gw-port', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', {keyPath: 'k'}).createIndex('at', 'at'); r.onsuccess = () => { clearTimeout(tm); PKEEP.off = false; PKEEP.db = Promise.resolve(r.result); ok(r.result) }; r.onerror = r.onblocked = no } catch (e) { no() }
 });
 async function portKept(k) {
   const db = await portDb(), q = db && await new Promise(ok => { const r = db.transaction('p').objectStore('p').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null) }); if (!q) return null;
