@@ -241,7 +241,7 @@ function swipeStep(m, a) {
        arm only passes: it still catches everyone it sweeps through, as a rake that staggers. So whoever it went for
        and stood is caught, and a hunter who broke sideways in time is only raked (the dodge, test-monster-fair.mjs) */
     const core = 1 - smooth(MC.core, MC.core + .17, abs(r * sin(hb))), D = a.v == 3 ? MC.backD : MC.swipeD;
-    const k = r <= MC.reach + .2 ? lerp(MC.rakeK, 1, core) : MC.rakeK, full = k > .95, dmg = rnd(D[0], D[1]) * k;
+    const k = r <= MC.reach + .2 ? lerp(MC.rakeK, 1, core) : MC.rakeK, full = k > .95, dmg = rnd(D[0], D[1]) * k * mfOf(m, 'claw').D[a.v - 1];
     /* pushed the way the claw was going, and away from it */
     const th = clamp(hb, -1.6, 1.6), tan = add(mul(fw, -sin(th) * sg), mul(lf, cos(th) * sg)), rad = add(mul(fw, cos(th)), mul(lf, sin(th)));
     const dir = norm(add(mul(tan, .8), mul(rad, .55)));

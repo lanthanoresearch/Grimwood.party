@@ -10,11 +10,11 @@
    an older version shows the Beast's movement for it and nothing breaks. */
 const MFIGHT = {
   /* mv: the movement; t0: how far into it a blow that follows another begins; chain: when the next may follow; len: how long it
-     lasts; from: its hand is there, and not before (46c swipeStep), at: and what it finds; kn: how hard it knocks (.95 and more: off their feet); D: what it takes, before the kind's own share (MTYPES hit) */
-  claw: [{from: .26, at: ['che', 'che', 'che'], t0: [0, 0, 0], chain: [.58, .58, .58], len: [.9, .9, .9], kn: [1, 1, 1.35]},
+     lasts; from: its hand is there, and not before (46c swipeStep), at: and what it finds; D: its share of what a claw takes (MC); kn: how hard it knocks (.95 and more: off their feet); all before the kind's own share (MTYPES hit) */
+  claw: [{from: .26, at: ['che', 'che', 'che'], t0: [0, 0, 0], chain: [.58, .58, .58], len: [.9, .9, .9], kn: [1, 1, 1.35], D: [1, 1, 1]},
     /* the three together last as long as the Beast's three and take as much, but the first two come quick and only stagger;
        after the third it is still for a moment */
-    {mv: ['rise', 'face', 'rake'], t0: [0, .1, .1], chain: [.5, .52, .92], len: [.86, .86, 1.12], kn: [.6, .62, 1.05], from: .36, at: ['che', 'nec', 'nec']}],
+    {mv: ['rise', 'face', 'rake'], t0: [0, .1, .1], chain: [.5, .52, .92], len: [.86, .86, 1.12], kn: [.5, .42, 1.05], D: [.88, .84, .95], from: .36, at: ['che', 'nec', 'nec']}],
   /* attack at a run. hop: how it goes for them; ride: the share that is the bite once they are under it */
   barge: [{len: .8}, {mv: 'spring', len: 1.3, miss: .86, wide: 1.05, bite: .4, biteAt: .80}],
   /* somebody on the ground. off: how far behind them it stands; hits: [when, share of the blow, a bite] */
@@ -29,8 +29,8 @@ const MFIGHT = {
   /* how an AI of this kind goes at somebody on their feet: side, how far round it comes in; then a few quick blows, off again for
      so long, and still for so long [Easy .. Brutal], listening, before it comes again */
   ai: [{}, {side: .75, cuts: [2, 3], off: [.95, .8, .6, .45], still: [1.5, .9, .4, .12]}],
-  /* struck; down from a leap; on its way through the air */
-  hurt: [{}, {mv: 'skit', side: 4.2}], land: [{}, {mv: 'pounce'}], air: [{}, {mv: 'fly'}],
+  /* struck; down from a leap */
+  hurt: [{}, {mv: 'skit', side: 4.2}], land: [{}, {mv: 'pounce'}],
   /* what a blow sounds like where it lands: [light, hard] */
   hit: [['thud', 'crunch'], ['tear', 'tear']]
 };
@@ -124,8 +124,8 @@ const FMOV = {
     [0, {u: 1.20, f: -.10, p: -.28, np: .95, nr: 0, j: 1.1, k: .2, q: 0, H: ['b', 1.05, 2.52, .10], VH: ['b', .52, 1.46, 1.34], Hd: [.25, -.4, .9], eH: [.4, .9, -.3]}],
     [.13, {u: 1.02, f: .22, p: .45, np: .5, nr: 0, j: 1.1, k: .5, q: 0, H: ['b', .80, 1.85, 1.05], Hd: [-.3, -.4, .9], eH: [1, .5, .1]}, 'i'],
     [.24, {u: .56, f: .34, p: 1.32, np: .9, nr: 0, j: .9, k: 1, q: 1, H: ['g', .30, 1.36], Hd: [-.35, -.55, .7], eH: [1, .7, .1]}, 'l'],
-    [.34, {u: .46, f: .34, p: 1.44, np: 1.3, nr: 0, j: .2, k: 1, q: 1, H: ['g', .22, 1.10], Hd: [-.6, -.5, .1], eH: [1, .8, .1]}, 'o'],
-    [.60, {u: .46, f: .32, p: 1.42, np: 1.2, nr: 0, j: .2, k: 1, q: 1, shake: .5, H: ['g', .22, 1.10], Hd: [-.6, -.5, .1], eH: [1, .8, .1]}, 'l'],
+    [.34, {u: .52, f: .34, p: 1.44, np: 1.3, nr: 0, j: .2, k: 1, q: 1, H: ['g', .22, 1.10], Hd: [-.6, -.5, .1], eH: [1, .8, .1]}, 'o'],
+    [.60, {u: .52, f: .32, p: 1.42, np: 1.2, nr: 0, j: .2, k: 1, q: 1, shake: .5, H: ['g', .22, 1.10], Hd: [-.6, -.5, .1], eH: [1, .8, .1]}, 'l'],
     [.85, {}, 's']],
   /* the grab: low, both arms shot out at once, long as they are */
   snatch: [
@@ -206,15 +206,10 @@ const FMOV = {
     [.55, {}, 's']],
   /* down from a leap: flat to the ground on hands and feet, knees and elbows up, still for a breath */
   pounce: [
-    [0, {u: .60, p: 1.15, np: -.3, j: .5, k: 1, q: 1, H: ['g', .42, .86], Hd: [0, -.35, 1], eH: [1, 1, 0]}],
-    [.07, {u: .36, p: 1.36, np: -.6, j: .7, k: 1, q: 1, H: ['g', .42, .86], Hd: [0, -.35, 1], eH: [1, 1.2, 0]}, 'o'],
-    [.26, {u: .42, p: 1.34, np: -.65, nr: .35, j: .2, k: 1, q: 1, H: ['g', .42, .86], Hd: [0, -.35, 1], eH: [1, 1.2, 0]}, 's'],
-    [.50, {}, 's']],
-  /* through the air: spread, hands before it */
-  fly: [
-    [.06, {}],
-    [.28, {p: .85, np: -.35, j: .6, k: 1, H: ['b', .62, 1.20, 1.02], Hd: [.15, .1, 1], eH: [1, .6, 0], FA: [.42, .50, .16], FB: [.42, .42, -.06]}, 's'],
-    [9, {p: 1.0, np: -.4, j: .8, k: 1, H: ['b', .56, 1.0, 1.08], Hd: [.1, -.1, 1], eH: [1, .6, 0], FA: [.40, .46, .30], FB: [.40, .38, .20]}, 's']]
+    [0, {u: .72, p: 1.15, np: -.3, j: .5, k: .8, q: 1, H: ['g', .42, .86], Hd: [0, -.35, 1], eH: [1, 1, 0]}],
+    [.10, {u: .65, p: 1.34, np: -.6, j: .7, k: .8, q: 1, H: ['g', .42, .86], Hd: [0, -.35, 1], eH: [1, 1.2, 0]}, 'o'],
+    [.28, {u: .66, p: 1.32, np: -.65, nr: .35, j: .2, k: .8, q: 1, H: ['g', .42, .86], Hd: [0, -.35, 1], eH: [1, 1.2, 0]}, 's'],
+    [.50, {}, 's']]
 };
 /* the same for every moment that says H, Hd or eH */
 for (const k in FMOV) for (const f of FMOV[k]) { const c = f[1]; for (const [h, a, b] of [['H', 'A', 'B'], ['VH', 'VA', 'VB'], ['Hd', 'Ad', 'Bd'], ['eH', 'eA', 'eB']]) if (c[h]) { c[a] = c[a] || c[h]; c[b] = c[b] || c[h] } }
@@ -241,12 +236,13 @@ function fightNow(R, e, dt) {
     return M.mv ? {k: M.mv, t, arm: a.n == 'bash' || a.n == 'throw' ? 1 : a.leg != null ? a.leg : arm, v: a.vid ?? a.tg} : null;
   }
   /* struck, or just down from a leap: the body's own answer to it, on every page by itself */
-  const S = R.fT || (R.fT = {s: 0, k: null, t: 0, air: 0}), up = !e.ground;
+  if (R.mix > 0) { R.fT = null; return null }   // (still getting up)
+  const S = R.fT || (R.fT = {s: e.stag || 0, k: null, t: 0, air: 0}), up = !e.ground;
   S.t += dt; S.air = up ? S.air + dt : S.air;
   if ((e.stag || 0) > S.s + .04 && !up && row('hurt').mv) { S.k = 'hurt'; S.t = 0; S.arm = e.vel[0] * cos(e.yaw) - e.vel[2] * sin(e.yaw) > 0 ? 1 : 0 }
   S.s = e.stag || 0;
   if (!up && S.air > .22 && row('land').mv) { S.k = 'land'; S.t = 0; S.arm = 1 } if (!up) S.air = 0;
-  if (up && S.air > .06 && row('air').mv) return {k: row('air').mv, t: S.air, arm: 1, v: null};
+  if (up) { S.k = null; return null }
   if (S.k) { const mv = row(S.k).mv, K = FMOV[mv]; if (S.t < K[K.length - 1][0]) return {k: mv, t: S.t, arm: S.arm, v: null}; S.k = null }
   return null;
 }
@@ -267,7 +263,7 @@ Rig.prototype.fight = function (e, dt) {
 const fightLow = (R, e, v) => R.F && !R.F.end && R.F.q != null ? R.F.q > .5 : !!paleLow(R, e, v);
 /* one number of the pose: between the two moments; where a moment does not say, the body's own (b) */
 const fNum = (F, k, b) => lerp(F.c0[k] ?? b, F.c1[k] ?? b, F.u);
-const fMix = F => F.fr ? smooth(0, F.end ? .16 : F.k == 'rear' ? .22 : .075, F.tb) : 1;
+const fMix = F => F.fr ? smooth(0, F.end ? .16 : F.k == 'rear' ? .22 : F.k == 'pounce' ? .15 : .075, F.tb) : 1;
 /* the body: [turned, bent, leaning, hips turned, hips] */
 Rig.prototype.fightBody = function (e, cy, cp, pr, hipY, pel, fw, lf) {
   const F = this.F, yaw = e.yaw, x = e.pos[0], z = e.pos[2], y = this.hy, rel = [pel[0] - x, pel[1] - y, pel[2] - z], sa = F.sa, c = this.clk;
@@ -275,6 +271,7 @@ Rig.prototype.fightBody = function (e, cy, cp, pr, hipY, pel, fw, lf) {
   const v = F.end ? {...B} : {w: sa * fNum(F, 'w', sa * B.w), h: sa * fNum(F, 'h', sa * B.h), p: fNum(F, 'p', B.p), r: sa * fNum(F, 'r', sa * B.r), s: sa * fNum(F, 's', sa * B.s), u: fNum(F, 'u', B.u), f: fNum(F, 'f', B.f)};
   /* the head shaken goes through the shoulders; and it is never quite still */
   if (F.sh) { v.w += F.sh * .16 * sin(c * 31); v.r += F.sh * .10 * sin(c * 31 + 1) }
+  if (F.fr && !F.fr.b) F.fr.b = {...B};   // (out of the body's own pose)
   const m = fMix(F), o = F.fr && F.fr.b; if (o) for (const k in v) v[k] = lerp(o[k], v[k], m);
   (F.now = {b: v, a: [], l: []}).n = {}; F.at0 = F.at; F.at = F.now;
   return [yaw + v.w, v.p, v.r, yaw + v.h, [x + lf[0] * v.s + fw[0] * v.f, y + v.u, z + lf[2] * v.s + fw[2] * v.f]];
@@ -283,6 +280,7 @@ Rig.prototype.fightBody = function (e, cy, cp, pr, hipY, pel, fw, lf) {
 Rig.prototype.fightHead = function (hp, hy, hr, jaw) {
   const F = this.F, sa = F.sa, c = this.clk, v = F.end ? [hp, hy, hr, jaw] : [fNum(F, 'np', hp), sa * fNum(F, 'ny', sa * hy) - F.now.b.w * .7, sa * fNum(F, 'nr', sa * hr), fNum(F, 'j', jaw)];
   if (F.sh) { v[1] += F.sh * .42 * sin(c * 31 + .6); v[2] += F.sh * .30 * sin(c * 31 + 1.4) }
+  if (F.fr && !F.fr.n.h) F.fr.n.h = [hp, hy, hr, jaw];
   const o = F.fr && F.fr.n.h, m = fMix(F); if (o) for (let i = 0; i < 4; i++) v[i] = lerp(o[i], v[i], m);
   F.now.n.h = v; F.jaw = v[3]; return v;
 };
@@ -292,11 +290,11 @@ Rig.prototype.fightAt = function (part) { const W = this.F.V && this.F.V.rig && 
 function fightArc(sh, p, q, k, out) {
   const a = sub(p, sh), b = sub(q, sh), la = len(a), lb = len(b); if (la < .05 || lb < .05) return mix3(p, q, k);
   const u = mul(a, 1 / la), v = mul(b, 1 / lb), c = clamp(dot(u, v), -1, 1), w = acos(c), L = lerp(la, lb, k); if (w < .02) return mix3(p, q, k);
-  if (w > 2) {/* nearly opposite: by way of its own side */
-    let m = madd(out, u, -dot(out, u)); if (len(m) < .15) m = madd([0, -1, 0], u, u[1]); m = norm(m);
-    return k < .5 ? fightTurn(sh, u, m, k * 2, L) : fightTurn(sh, m, v, k * 2 - 1, L);
-  }
-  return fightTurn(sh, u, v, k, L);
+  const s = smooth(1.8, 2.7, w); if (s <= 0) return fightTurn(sh, u, v, k, L);
+  /* the nearer they are to opposite each other, the more by way of its own side */
+  let m = madd(out, u, -dot(out, u)); if (len(m) < .15) m = madd([0, -1, 0], u, u[1]); m = norm(m);
+  const r = k < .5 ? fightTurn(sh, u, m, k * 2, L) : fightTurn(sh, m, v, k * 2 - 1, L); if (s >= 1) return r;
+  const d = sub(mix3(fightTurn(sh, u, v, k, L), r, s), sh); return len(d) > .05 ? madd(sh, norm(d), L) : r;
 }
 function fightTurn(sh, u, v, k, L) { const w = acos(clamp(dot(u, v), -1, 1)); if (w < .02 || w > 3.1) return madd(sh, norm(mix3(u, v, k)), L); return madd(sh, add(mul(u, sin((1 - k) * w)), mul(v, sin(k * w))), L / sin(w)) }
 /* where one hand is told to be (rig space), or null: wherever it would be anyway */
@@ -306,7 +304,12 @@ Rig.prototype.fightHand = function (i, K, c, d, e, sh, fw, lf, gy) {
   const at = (s, u, f) => [x + lf[0] * sg * s + fw[0] * f, y + u, z + lf[2] * sg * s + fw[2] * f];
   let p;
   if (q[0] == 'g') {/* on the ground, and it stays there while the body moves over it */
-    const L = F.g[i]; if (L && (L.q === q || L.q[1] === q[1] && L.q[2] === q[2]) && dist2(L.p, sh) < reach * .98) p = L.p; else { p = at(q[1], 0, q[2]); p[1] = gy(p[0], p[2]) + .13; F.g[i] = {q, p} }
+    const h = at(q[1], 0, q[2]), L = F.g[i]; h[1] = gy(h[0], h[2]) + .13;
+    if (!L || L.q !== q && (L.q[1] !== q[1] || L.q[2] !== q[2])) { p = h; F.g[i] = {q, p, T: this.clk} }
+    else {/* the body has gone on without it: a quick step of the hand after it, never a jump */
+      const d = dist2(L.p, h), dt = L.T === this.clk ? 0 : this.rdt; L.T = this.clk; if (d > .40) L.go = 1; else if (d < .03) L.go = 0;
+      if (L.go) { const v = min(1, 9 * dt / max(d, .01)), x1 = lerp(L.p[0], h[0], v), z1 = lerp(L.p[2], h[2], v); L.p = [x1, gy(x1, z1) + .13 + .10 * clamp(d * 4), z1] } p = L.p;
+    }
   } else if (q[0] == 'v') {/* on whoever it holds, past the middle of them: their back is away from it */
     const h = F.hug || at(0, 1, .7); p = [h[0] + lf[0] * sg * q[1] + fw[0] * q[3], h[1] + q[2], h[2] + lf[2] * sg * q[1] + fw[2] * q[3]];
   } else if (q[0] == 't') {
@@ -335,9 +338,11 @@ Rig.prototype.fightArm = function (e, i, sh, t, pole, fw, lf, gy) {
 };
 /* a foot: [ankle, ball] or null when it stands as it stands */
 Rig.prototype.fightLeg = function (e, i, an, ba, fw, lf, gy) {
-  const F = this.F; if (F.end) return null; const K = (i ? -1 : 1) == F.sa ? 'FA' : 'FB', a = F.c0[K], b = F.c1[K]; if (!a && !b) return null;
+  const F = this.F, K = (i ? -1 : 1) == F.sa ? 'FA' : 'FB', a = F.end ? null : F.c0[K], b = F.end ? null : F.c1[K], P = this.P.pel, was = F.fr && F.fr.l && F.fr.l[i], m = was ? smooth(0, .16, F.tb) : 1; if (!a && !b && m >= 1) return null;
   const sg = i ? -1 : 1, at = q => q ? [e.pos[0] + lf[0] * sg * q[0] + fw[0] * q[2], e.pos[1] + q[1] + .16, e.pos[2] + lf[2] * sg * q[0] + fw[2] * q[2]] : an, p = mix3(at(a), at(b), F.u);
-  p[1] = max(p[1], gy(p[0], p[2]) + .16); const w = lerp(a ? 1 : 0, b ? 1 : 0, F.u), toe = add(p, add(mul(fw, .16), [0, -.14, 0])); return [p, mix3(ba, toe, w), w];
+  p[1] = max(p[1], gy(p[0], p[2]) + .16); const w = lerp(a ? 1 : 0, b ? 1 : 0, F.u); if (!a && !b) { p[0] = an[0]; p[1] = an[1]; p[2] = an[2] }
+  /* (a foot it had off the ground comes down over a moment) */
+  if (m < 1) for (let j = 0; j < 3; j++) p[j] = lerp(P[j] + was[j], p[j], m); F.now.l[i] = sub(p, P); const toe = add(p, add(mul(fw, .16), [0, -.14, 0])); return [p, mix3(add(ba, sub(p, an)), toe, w), w];
 };
 /* where whoever is in its arms is held, seen from its own body; F.leg: by an ankle, not round the chest */
 Rig.prototype.fightHug = function (e, fw, lf) {

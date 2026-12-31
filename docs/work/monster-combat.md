@@ -193,3 +193,39 @@ where he can tell where things are or stuff a little bit better."
   - Revolvers lying in the woods hold 6 rounds (owner message 83; the gear stream adds ammo to find).
   - Monster toughness has a line under it: its life in revolver shots and axe blows, and that it holds whoever plays
     the monster (AI monster is only how well the AI plays). Pictures: scripts/shots-monster-toughness.mjs.
+
+## Added later (owner messages 365, 366): each kind fights in its own way
+Owner: "make sure the monsters have different preferences and different ways they fight or whatever, so they're not just copies of
+each other" and "I meant more of like their actual fighting actions look different. Because I noticed with the pale one, it's
+literally the exact same moves as the beast."
+Code: src/js/46e-kinds-fight.js. **MFIGHT** is one table: a row for each input, a column for each kind (MTYPES in 39b-monsters);
+a kind without a column does it as the Beast does. **FMOV** holds the movements as moments in time (hips, bend, twist, head, jaw,
+knees, both hands, feet), so a new kind needs a column and its moments, no new code for the pose. The Beast's own movements stay in
+11-rig and its numbers in MC (46c); nothing about it changed (test-monster-combat prints the same numbers as before).
+The rig asks `Rig.fight` what it is in the middle of (FK in 11-rig) and lets fightBody, fightHead, fightArm, fightLeg place the body.
+On the wire an attack keeps its old name (claw, barge, stomp, smash, grab ..): an older page shows the Beast's movement for it.
+
+| Input | The Beast | The Pale One |
+|---|---|---|
+| quick blow | trunk swings left, right, a backhand; the first knocks you down | three slashes: up from the ground, flat across the face, both hands raking down onto all fours, then still. The first two stagger, the third puts you down |
+| at a run | shoulder, everybody in the way | springs on one person with all four limbs, goes down with them, bites |
+| somebody lying | a stomp | over them on all fours: a hand, the other hand, the teeth, the head shaken |
+| held | both fists down | unfolds to its full height, arms wide, then folds over them |
+| grab | lifts them in front of its chest | clings: arms right round them, its mouth at their neck |
+| walking with them | carried | by a leg, along the ground behind it (the held one's `an` is an ankle: fightGrip, fightDrag) |
+| slam / throw | over its head and down / hurled | shaken like a rat and snapped down / drawn round behind it and jerked away |
+| the end | head off, or torn in two | the throat, on the ground (65 %), or the head, in its arms |
+| hurt | rears back | jerks, drops onto its hands, a step and a half to the side |
+| down from a leap | | flat on all fours, still for a breath |
+| a thing in its fist | a club, over the shoulder | stabs down; flings from the side |
+
+Times: its first blow falls when the Beast's does (.36 s after the press, later from further off), so the dodge is the same; its
+second and third come .12 s sooner, and after the third it is still for .4 s. A maul lasts 1.36 s, a stomp 1.2.
+An AI Pale One (fightAI, the row `ai`): comes in round to a side, two or three slashes, off a few steps for half a second or so, still
+and listening (1.5 s on Easy, hardly on Brutal), and in again from the other side. Whoever is down it stays with.
+In its own eyes (first person) the hands are held where they are looking (VA, VB, VH) and the eyes follow the head a little
+(fightEye; less with the camera shake turned down).
+Tests: `node scripts/test-kinds-fight.mjs` (hands where the wounds are, nothing in the ground or through its own trunk, no jumps,
+damage over time against the Beast), `node scripts/test-fights-net.mjs [old=<older version>] [host=old]` (the same on every page,
+an older page among them). Pictures: `node scripts/shots-fights.mjs only=quick,run views=side,vic,own kinds=b,p`. Danger of an AI
+of each kind: `node scripts/measure-fights.mjs kinds=b,p`.
