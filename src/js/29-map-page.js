@@ -3,7 +3,7 @@
    more light through, and the ink has run out into the fibres; where it dried a thin brown line stays, and the ink stays a little soft */
 const MAP_GLSL = `uniform sampler2D uWsp;
 vec3 mapPage(vec2 u,float back,float k,float sd,inout vec3 N,inout float R,inout float sp){
- float q=max(k-1.,0.),wet=mod(q,128.)/100.,st=max(floor(q/128.)/100.,wet);vec2 px=vec2(textureSize(uPap,0)),dx=dFdx(u)*px,dy=dFdy(u)*px;float lo=max(0.,.5*log2(max(1e-6,min(dot(dx,dx),dot(dy,dy)))));
+ float q=floor(max(k-1.,0.)+.5),wet=mod(q,128.)/100.,st=max(floor(q/128.)/100.,wet);vec2 px=vec2(textureSize(uPap,0)),dx=dFdx(u)*px,dy=dFdy(u)*px;float lo=max(0.,.5*log2(max(1e-6,min(dot(dx,dx),dot(dy,dy)))));
  vec3 n=texture(uNo,u*2.7).rgb,c=back>.5?vec3(.86,.80,.67)*(.90+.18*texture(uNo,u*1.3).r):texture(uPap,u,-.7).rgb;if(st<.005)return c;
  vec2 p=u-.5;float t=floor(sd*8.);if(mod(t,2.)>.5)p.x=-p.x;if(mod(floor(t*.5),2.)>.5)p.y=-p.y;if(t>3.5)p=p.yx;
  float T=texture(uWsp,p+.5).r+(n.r-.5)*.05+(texture(uNo,u*9.).g-.5)*.02,w=wet-T,o=st-T,s=smoothstep(0.,.055,w)*step(.005,wet),dp=clamp(w*2.,0.,1.)*s,od=smoothstep(0.,.03,o),bl=max(s*(.35+.65*dp),od*(.25+.3*clamp(o*2.,0.,1.)));

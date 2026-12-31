@@ -36,17 +36,18 @@ function mapChest(che, hea, fw, q) { const c = add(che, [fw[0] * .36 * q, .13 * 
 /* the hands, from 11-rig (in the rig's own scale): each has its own edge of the sheet, thumb on the page, fingers behind it (15g GRIPS.mapO).
    Returns where hand i goes, or null */
 Rig.prototype.mapHand = function (e, i, P, fw) {
-  const k = this.mpK || 0, S = this.mpS; if (k < .01 || !S) return null; const h = (e.hold || [])[i], lamp = h && h.r == 'light' && e.lt && e.lt.k == 'flash'; if (h && h.r != 'tool' && !lamp) return null;
-  const q = smooth(0, .45, k), z = this.k || 1, own = e.fpv && CAMV.eo, f = mapMoved(own ? mapFrame(add(mul(e.pos, z), CAMV.eo), IN.yaw, IN.pitch, k) : mapChest(P.che, P.hea, fw, 1), S), m = own ? 1 / z : 1, sg = i ? 1 : -1;
+  const k = this.mpK || 0, S = this.mpS; if (this.mpG) this.mpG[i] = null; if (k < .01 || !S || e.limb && !okL(e, i)) return null; const h = (e.hold || [])[i], lamp = h && h.r == 'light' && e.lt && e.lt.k == 'flash'; if (h && h.r != 'tool' && !lamp) return null;
+  const q = smooth(0, .45, k), z = this.k || 1, own = e.fpv && CAMV.eo, f = mapMoved(own ? mapFrame(add(mul(e.pos, z), CAMV.eo), IN.yaw, IN.pitch, k) : mapChest(P.che, P.hea, fw, 1), S), m = own ? 1 / z : 1, sg = i ? 1 : -1; if (own) { S.f = f; S.fT = T0 }
   if (lamp) { /* a flashlight is held beside the sheet and turned on it */ const t = madd(madd(madd(f.c, f.R, sg * f.s * .74), f.U, -f.s * .62), f.N, .12); return {q, lamp, t: mul(t, m), grip: norm(sub(madd(f.c, f.R, sg * f.s * .1), t)), R: mul(f.R, sg)} }
   const H = mapHoldAt(i, S.tall, S.one > .5), E = mapEdge(f, S, H), low = S.tall;
+  let N = cross(E.in, E.up); if (dot(N, f.N) < 0) N = mul(N, -1);
   /* by a side: the fist's line runs up the edge; from below: along the lower edge, the thumb's side out */
-  const g = low ? norm(add(mul(E.in, -1), mul(E.up, .35))) : norm(add(E.up, mul(E.in, -.30)));
+  const g = low ? norm(add(mul(E.in, -1), mul(E.up, .35))) : norm(add(add(E.up, mul(E.in, -.30)), mul(N, .15)));   // (its lower side a little further back, or the glove looks through the paper)
   /* the wrist goes where the crook of the hand comes to lie on the edge (from how the hand was turned a frame ago) */
   const s = i ? 'R' : 'L', J = this.J, G = low ? GRIPS.mapL : GRIPS.mapO, Q = this.mpG || (this.mpG = [null, null]), W = this.mpO || (this.mpO = [null, null]); if (k > .2) Q[i] = G; const R0 = P['hR' + s]; let t = mul(E.p, m);
   if (R0) { const o = m3v(R0, gripAt(sub(J['ha' + s], J['wr' + s]), i, G)); t = sub(t, W[i] = W[i] ? mix3(W[i], o, .5) : o) }
   /* and the hand is turned to the page, not to the forearm */
-  let N = cross(E.in, E.up); if (dot(N, f.N) < 0) N = mul(N, -1); (this.mpD || (this.mpD = [null, null]))[i] = norm(add(add(mul(E.in, low ? .07 : .36), mul(E.up, low ? .62 : .27)), mul(N, low ? -.78 : -.90)));
+  (this.mpD || (this.mpD = [null, null]))[i] = norm(add(add(mul(E.in, low ? .07 : .36), mul(E.up, low ? .62 : .27)), mul(N, low ? -.78 : -.90)));
   return {q, t, grip: g, R: mul(f.R, sg), low};
 };
 /* the light of a flashlight turned on the open sheet: a soft patch on the paper instead of a beam into the woods (null: the beam as
@@ -58,9 +59,13 @@ function mapLamp(e, b) {
 /* the sheet itself, for heldProps (85): true if it is open (then nothing folded is drawn in the hand) */
 function mapSheet(e, P, props) {
   const k = e.rig.mpK || 0, S = e.rig.mpS; if (k < .10 || !S) return false; if (MAPG.at !== frameNo) { MAPG.at = frameNo; MAPG.i = 0 }
-  const f = mapMoved(e.fpv && CAMV.pos ? mapFrame(CAMV.pos, IN.yaw, IN.pitch, k) : mapChest(P.che, P.hea, norm([P.fw[0], 0, P.fw[2]]), e.rig.k || 1), S);
+  const f = e.fpv && S.f && abs(T0 - S.fT) < .06 ? S.f/* (where the hands have it: your eyes are a frame further on) */ : mapMoved(e.fpv && CAMV.pos ? mapFrame(CAMV.pos, IN.yaw, IN.pitch, k) : mapChest(P.che, P.hea, norm([P.fw[0], 0, P.fw[2]]), e.rig.k || 1), S);
   props.push({m: gl && CAMV.pos && dist(f.c, CAMV.pos) < 30 && MAPG.i < 8 ? mapBend(MAPG.i++, S) : 'mapO', p: f.c, q: m3q([...f.R, ...f.U, ...f.N]), s: [f.s, f.s, f.s], ts: 1, w: mapTold(S.W, S.st), sd: mapTurn(S.id)}); return true;
 }
+/* your own open sheet, and you behind it, are drawn before whatever else is that close: a trunk or a twig you stand against does not cut the map in two.
+   f draws; gl.depthRange makes it nearer than it is, for the comparing of depths only */
+const mapNear = () => !!(G.me && G.me.fpv && G.me.rig && (G.me.rig.mpK || 0) > .3), MAP_NEAR = .75;
+const mapNearer = f => { gl.depthRange(0, MAP_NEAR); try { f() } finally { gl.depthRange(0, 1) } };
 /* from your own shoulder to your own eyes and back, whichever way you play: the view glides, it does not jump */
 const MAPV = {fp: 0, k: 0, off: [0, 0, 0], last: null};
 const fpNow = e => !!S.fp || mapUp(e) && e === G.me;
@@ -96,7 +101,7 @@ const mapMarks = () => nightPlaces(G.me).map(q => q.k + q.w + round(q.p[0]) + ',
    read off a sheet no wider than a phone */
 function mapJot(c, L) {
   const n = c.canvas.width, css = min(innerWidth * .97, innerHeight * .93), u = clamp(n / css * 1.14, n / 700, n / 330), v = MAPT.u, N = mapNote(), h = clamp(8 * u, .018 * n, .0225 * n), R_ = gridRim(n, v), m = R_[2][2] + h * .2, w = max(0, ...N.map(l => inkWide(l, h)));
-  const O = mapPlaces(c, MAP_V, u, L, [[0, 0, m + w + 4 * u, m + N.length * h * 1.45], [n - R_[2][2] - 46 * v, 0, 46 * v + R_[2][2], R_[2][2] + 66 * v], [0, n - R_[2][2] - 34 * v, .125 * n + 34 * v + R_[2][2], R_[2][2] + 34 * v], ...R_]);
+  const O = mapPlaces(c, MAP_V, u, L, [[0, 0, m + w + 4 * u, m + N.length * h * 1.45], [n - R_[2][2] - 46 * v, 0, 46 * v + R_[2][2], R_[2][2] + 73 * v], [0, n - R_[2][2] - 34 * v, .125 * n + 34 * v + R_[2][2], R_[2][2] + 34 * v], ...R_]);
   const say = () => N.forEach((l, i) => inkWrite(c, l, m, m + i * h * 1.45, h, h * .16, 31 + i)); c.save(); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = PAPER; c.lineWidth = h * .7; c.beginPath(); say(); c.stroke(); c.restore();   // (on clean paper: it may lie over the edge of the woods)
   c.fillStyle = INK; inkFill(c, say); return O;
 }

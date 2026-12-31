@@ -7,13 +7,13 @@
    Wet: `wet` (0 dry .. 1 soaked) and `stn` (the wettest it has ever been) are on the item, in hundredths, so they go wherever it goes: to the
    other pages, latecomers, saved nights, whoever has it next. The host counts them (mapWet). The spots themselves are one small picture, the
    same everywhere (mapSpots): how wet the sheet has to be for each point of it to be wet. */
-const MAPW = {id: new Map(), full: 130, dry: 300, fire: 45, sag: 1};   // (full: seconds of the hardest rain until about two thirds of it are wet)
+const MAPW = {id: new Map(), full: 130, dry: 300, fire: 45};   // (full: seconds of the hardest rain until about two thirds of it are wet)
 const mapTri = v => abs(frac(v + .5) - .5) * 2;
 
 /* ---------- where it is held ---------- */
 /* hand i (1 the right one); tall: your own view on an upright screen, where the sheet is as wide as the picture: then the hands
    have it by its lower edge, or they would be out of sight. one: the other hand has a light in it */
-const mapHoldAt = (i, tall, one) => { const g = i ? 1 : -1; return tall ? [g * (one ? .24 : .32), -.5] : [g * .5, one ? -.24 : -.17] };
+const mapHoldAt = (i, tall, one) => { const g = i ? 1 : -1; return tall ? [g * (one ? .24 : .32), -.5] : [g * .5, one ? -.275 : -.17] };
 
 /* ---------- its shape ---------- */
 /* K: hs where it is held (one or two places, [x, y]), one 0..1 by one hand only, fo and th how far it is still folded (sideways, in half),
@@ -48,8 +48,9 @@ function mapRise(R, e, dt) {
   const own = !!(e.fpv && CAMV.eo), t = e.tool && e.tool.k == 'map' ? e.tool : null, S = R.mpS || (R.mpS = {g: 0, ph: (e.id || 0) * 1.7, L: t ? t.wet || 0 : 0, W: t ? t.wet || 0 : 0, st: t ? t.stn || 0 : 0, sd: t ? hsh(t.id | 0, 5, 9) * 6 : 0, y: IN.yaw, ly: 0, w: 0, b: 0, one: 0, hs: []});
   const g0 = mapAir(e), g = 1 - exp(-.62 * g0); S.g = damp(S.g, g, 5, dt); S.ph += dt * (3.6 + 15 * S.g); S.g0 = g0;
   if (t) { S.W = damp(S.W, t.wet || 0, 1.6, dt); S.st = max(S.W, t.stn || 0); S.L = smooth(.12, 1, S.W); S.id = t.id }
-  S.tall = own && (CAMV.hx || .74) < (CAMV.hy || .74); const h = e.hold || [], lamp = [0, 1].map(i => !!(h[i] && h[i].r == 'light')), one = lamp[0] || lamp[1];
-  S.one = damp(S.one, one ? 1 : 0, 10, dt); S.hs = one ? [mapHoldAt(lamp[1] ? 0 : 1, S.tall, 1)] : [mapHoldAt(0, S.tall), mapHoldAt(1, S.tall)];
+  S.tall = own && (CAMV.hx || .74) < (CAMV.hy || .74); const h = e.hold || [], lamp = [0, 1].map(i => !!(h[i] && h[i].r == 'light')), ok_ = i => !e.limb || okL(e, i), i1 = lamp[1] || !ok_(1) ? 0 : 1, one = lamp[0] || lamp[1] || !ok_(0) || !ok_(1);   // (the other hand has a light in it, or that arm is broken or gone)
+ 
+  S.one = damp(S.one, one ? 1 : 0, 10, dt); S.hs = one ? [mapHoldAt(i1, S.tall, 1)] : [mapHoldAt(0, S.tall), mapHoldAt(1, S.tall)];
   /* first up and out of its fold, then drawn open by both hands */
   S.th = 2.9 * (1 - smooth(.12, .62, k)); S.fo = 1.42 * (1 - smooth(.34, .98, k));
   /* breath, steps, and it comes a moment after your eyes when you turn */
@@ -116,6 +117,7 @@ function mapSpotTex() {
 function mapRain(e) { const W = wxAt(); if (!(W.r > .03 || W.sn > .03)) return [0, 0]; mapAir(e); const k = e.mpc.u ? 0 : (.03 + .97 * smooth(.30, .72, e.mpc.c)) * (shelterAt(e) ? .5 : 1); return [W.r * k, W.sn * k] }
 /* the host's, every step, for every map a person has on them. Only open does it get wet, unless they swim with it */
 function mapWet(e, dt) {
+  if (!G.host) return;
   if (mapHeld(e)) mapWetOne(e, e.tool, dt, mapUp(e)); if (e.hip) for (const t of e.hip) if (t.k == 'map') mapWetOne(e, t, dt, false);
 }
 function mapWetOne(e, t, dt, open) {
