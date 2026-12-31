@@ -142,7 +142,7 @@ function torchFpClear(eye, D, t, grip, side, low) {
 
 /* ---------- the flashlight ---------- */
 /* hand offsets in the chest frame, as TORCH_POSE; in your own view the raised one is a place in the picture (15f) */
-const FLASH_POSE = [[.29, -.41, .15], [.27, -.14, .36], [.27, .43, .14]], FLASH_FP = [[.96, .82, .36], [1.5, .84, .36]];
+const FLASH_POSE = [[.29, -.41, .15], [.27, -.14, .36], [.27, .43, .14]], FLASH_FP = [[.96, .82, .36], [2.3, .84, .30]];
 /* where the hand goes (11-rig, role 'light'): t in the rig's space, D the way it shines, hi 0..1 how far up beside the head.
    i the hand, at(v) from the chest frame to the rig's space, own() the place it is carried in your own view. While the hand has
    something else to do (the map, work, the ground, the water) it goes there from the side, as ever */

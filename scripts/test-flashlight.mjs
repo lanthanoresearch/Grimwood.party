@@ -22,6 +22,9 @@ for (const fp of [false, true]) for (const [who, h] of [['average', 1], ['shorte
   const z = r[1].k; need(r[0].y > .74 * z && r[0].y < 1.06 * z && r[0].up < -.45 * z, `${n0}: low is at the hip (${r[0].y.toFixed(2)} m)`); need(r[2].up > .02 * z && r[2].out > .14 && r[2].fwd > -.02, `${n0}: raised is beside the head, not in it (${r[2].up.toFixed(2)} up, ${r[2].out.toFixed(2)} out)`);
   need(r[1].y > r[0].y + .15 && r[2].y > r[1].y + .15, `${n0}: three heights`); need(r[0].fist > .8 && r[1].fist > .8 && r[2].fist < -.8, `${n0}: overhand when raised, and only then (${r.map(x => x.fist.toFixed(2))})`);
 }
+/* your own eyes on an upright phone: a high one is beside the head as well, not in front of the face */
+S.ev('S.fp=true;G.me.ap={...G.me.ap,h:1};canvas={clientWidth:390,clientHeight:844};0'); give('flash'); for (const n of [0, 1, 2]) { lv(n); run(20); const m = run(50), a = at(); console.log('upright phone', W[n], `${a.y.toFixed(2)} m up, ${a.out.toFixed(2)} out, ${a.fwd.toFixed(2)} ahead`); need(m.off < 9 && (n != 2 || a.out > .26 && a.up > .1) && (n || a.up < -.45), `upright phone, ${W[n]}: where it should be (${a.out.toFixed(2)} out, ${a.up.toFixed(2)} from the head, ${m.off.toFixed(1)} deg)`) }
+S.ev('canvas={clientWidth:1280,clientHeight:720};0');
 /* looking about, walking and running, high and low: on what you look at, and nothing jumps */
 S.ev('S.fp=false;G.me.ap={...G.me.ap,h:1};0');
 for (const fp of [false, true]) { S.ev(`S.fp=${fp};0`); for (const n of [0, 1, 2]) { give('flash'); lv(n); run(50);
