@@ -6,7 +6,7 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-31r', date: '2026-12-31', title: 'Walkie-talkies, and public or private', items: [
+  {id: '2026-12-31s', date: '2026-12-31', title: 'Walkie-talkies, and public or private', items: [
     'The walkie-talkie: it clips to your chest, and you just talk. Anyone else who has one hears you from far across the map, with a crackle. Close by you sound normal.',
     'Hills, low ground and silos break it up, and sometimes nothing gets through. Pick one on the Belt page, or find one in houses, barns, cabins, camps and wrecks.',
     'Games are Public or Private, nothing else. Public: anyone can join. Private: only with the code or an invite.',
