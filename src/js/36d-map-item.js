@@ -43,8 +43,10 @@ Rig.prototype.mapHand = function (e, i, P, fw) {
   /* by a side: the fist's line runs up the edge; from below: along the lower edge, the thumb's side out */
   const g = low ? norm(add(mul(E.in, -1), mul(E.up, .35))) : norm(add(E.up, mul(E.in, -.30)));
   /* the wrist goes where the crook of the hand comes to lie on the edge (from how the hand was turned a frame ago) */
-  const s = i ? 'R' : 'L', J = this.J, G = GRIPS.mapO, Q = this.mpG || (this.mpG = [null, null]), W = this.mpO || (this.mpO = [null, null]); if (k > .2) Q[i] = G; const R0 = P['hR' + s]; let t = mul(E.p, m);
+  const s = i ? 'R' : 'L', J = this.J, G = low ? GRIPS.mapL : GRIPS.mapO, Q = this.mpG || (this.mpG = [null, null]), W = this.mpO || (this.mpO = [null, null]); if (k > .2) Q[i] = G; const R0 = P['hR' + s]; let t = mul(E.p, m);
   if (R0) { const o = m3v(R0, gripAt(sub(J['ha' + s], J['wr' + s]), i, G)); t = sub(t, W[i] = W[i] ? mix3(W[i], o, .5) : o) }
+  /* and the hand is turned to the page, not to the forearm */
+  let N = cross(E.in, E.up); if (dot(N, f.N) < 0) N = mul(N, -1); (this.mpD || (this.mpD = [null, null]))[i] = norm(add(add(mul(E.in, low ? .07 : .36), mul(E.up, low ? .62 : .27)), mul(N, low ? -.78 : -.90)));
   return {q, t, grip: g, R: mul(f.R, sg), low};
 };
 /* the light of a flashlight turned on the open sheet: a soft patch on the paper instead of a beam into the woods (null: the beam as

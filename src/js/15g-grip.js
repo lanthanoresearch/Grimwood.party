@@ -15,7 +15,9 @@ const GRIPS = {
   rock: {r: .0585, ball: 1, s: [.066, .054, .062]}, decoy: {r: .0378, s: [.86, .86, .86]}, tq: {r: .0165}, phone: {r: .012}, map: {r: .012},
   /* the open map (36d): its edge lies in the crook of the hand, the fingers flat behind the page, the thumb on it. o: where, out from the palm and towards the fingers;
      pose: the bends as they are, thumb first */
-  mapO: {r: .006, o: [.010, .006], pose: [[.62, .45, .48], [.84, .05, .03], [.86, .05, .03], [.90, .05, .03], [.95, .06, .04]]}, fkit: {r: .026, s: [.85, .85, .85]},
+  mapO: {r: .006, o: [.010, .006], pose: [[.30, .36, .20], [.84, .05, .03], [.86, .05, .03], [.90, .05, .03], [.95, .06, .04]]},
+  mapL: {r: .006, o: [.010, .006], pose: [[.62, .45, .48], [.55, .03, .02], [.57, .03, .02], [.60, .03, .02], [.64, .04, .03]]},   // (by its lower edge, the fingers up behind it)
+  fkit: {r: .026, s: [.85, .85, .85]},
 };
 const GRIPOFF = {fork: {r: .0165}, axe: {r: .0165}, shotgun: {r: .0218, z: .27, under: 1, more: [[0, .029, .0235]]}, lmg: {r: .0245, z: .275, more: [[0, .058, .0425]]}};
 /* the branch someone is breaking off is held like a shaft of its own thickness (44-branch) */
