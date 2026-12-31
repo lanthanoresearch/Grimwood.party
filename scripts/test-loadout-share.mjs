@@ -117,6 +117,9 @@ if (!only || only == 'game') {
   /* one that comes now */
   await ada.E(`G.ents.forEach(e=>{if(e.mon){e.ai=null;e.pos=[e.pos[0]+300,e.pos[1],e.pos[2]]}});0`); await sleep(500); await bea.E(`__toasts.length=0;0`);
   await cal.give(['uada'], {nm: 'Night kit'}); await until(ada, `GFT.L.length==1`); await sleep(400); q = await J(ada, `return [G.phase,!paused,NC.list.map(n=>n.id),NC.later.map(n=>n.id),__toasts,DLG.on]`); ok(q[0] == 'play' && q[1] && !q[2].includes('gft') && q[3].includes('gft') && !q[4].some(t => /kit|Cal/.test(t)) && !q[5], 'during a night nothing comes up', q);
+  q = await ada.E(`JSON.stringify(G.me.ap)`); await ada.E(`togglePause(true);0`); ok(await until(ada, `/Night kit from Cal/.test($('nc').textContent)`), 'on the pause screen it is there'); await ada.p.click('#nc .k-gft .go'); await sleep(200); if (shots) await ada.p.screenshot({path: join(shots, 'game-pause-look.png')});
+  ok(await ada.E(`$('dlgT').textContent`) == 'Night kit', 'Look works there too'); await ada.p.click('#dlgR .big'); await sleep(200); ok(await ada.E(`ME.loadouts.length+'/'+paused+'/'+!!DLG.on+'/'+G.phase`) == '3/true/false/play' && await ada.E(`JSON.stringify(G.me.ap)`) == q, 'and Keep, with nothing changed in the night', await J(ada, `return [ME.loadouts.length,paused,DLG.on,G.phase,G.me.ap]`));
+  await ada.E(`togglePause(false);0`); await cal.give(['uada'], {nm: 'Night kit', ap: {top: 1}}); await until(ada, `GFT.L.length==1`);
   await ada.E(`toMenu();0`); ok(await until(ada, `G.phase=='menu'&&/Night kit from Cal/.test($('nc').textContent)`), 'back in the menus it is there', await J(ada, `return [G.phase,NC.later,$('nc').textContent]`));
   for (const g of [ada, bea]) ok(!g.errs.filter(e => !/WebSocket|ERR_|favicon/.test(e)).length, 'no page errors', g.errs.slice(0, 3)); s.p.kill();
 }
