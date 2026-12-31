@@ -116,6 +116,7 @@ function skinHit(m) {
 const skinStepF = (m, dt) => { const g = m.form ? 1 : 0, f = m.fm = m.fm || 0; if (m.fcH > 0) { m.fcH -= dt; return } if (f != g) m.fm = g > f ? min(g, f + dt / SKW.t) : max(g, f - dt / SKW.t) };
 /* the shape's own clock, and its button (host) */
 function skinTick(m, I, dt) {
+  if (m.skT === G.t) return; m.skT = G.t;   // (once a step: hurt or dead as a person it goes on by the creature's rules, below)
   const can = alive(m) && !monAsleep();
   if (I.q && can && !skinNo(m)) skinTurn(m, m.form ? 0 : 1);
   if (m.form && (!alive(m) || m.state == 'down' || m.state == 'kill')) { m.form = 0; skinClean(m) }
@@ -137,7 +138,7 @@ const skinAsk = I => ({mx: I.mx, mz: I.mz, yaw: I.yaw, pitch: I.pitch, fw: I.fw,
 } }
 /* as a person (40-sim simStep, in place of the creature's step) */
 function skinStep(m, I, dt) {
-  skinTick(m, I, dt); if (!alive(m) || m.state != 'ok') return monsterStep(m, {...I, q: 0}, 0);
+  skinTick(m, I, dt); if (!alive(m) || m.state != 'ok') return monsterStep(m, {...I, q: 0}, dt);
   monLeak(m, dt); m.blood = max(0, m.blood - dt * .16); m.slow = max(0, m.slow - dt); m.stag = max(0, m.stag - dt * 3); m.pain = max(0, m.pain - dt * 11); m.roarT = 0; m.jaw = 0; m.eye = damp(m.eye, 0, 6, dt); m.hs = 0; m.usedR = 0;
   if (!monAsleep()) { monRegen(m, dt); monFright(m, dt) } if (!alive(m)) return;
   m.carry = m.tool ? m.tool.k : null; m.carryBig = false;

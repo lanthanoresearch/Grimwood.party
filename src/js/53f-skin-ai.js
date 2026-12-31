@@ -74,7 +74,8 @@ const SKM = {
   tail: [24, 32],    // how far behind a group it keeps
   wait: 18,          // seconds behind a group before it tries its luck anyway
   open: [5, 9],      // it shows itself this near
-  tired: 80          // seconds in the shape without getting anywhere: it goes back to hunting as it is
+  tired: 50,         // seconds in the shape without getting anywhere: it goes back to hunting as it is
+  lost: 14           // and this many without a trace of anybody
 };
 /* nobody has it in sight as far as it can tell: those it knows of are far, turned away, or behind something */
 const skinUnseen = m => !hunters().some(h => alive(h) && (dist(h.pos, m.pos) < SKM.hid || dist(h.pos, m.pos) < 70 && senseSee(h, m) > .04));
@@ -87,7 +88,7 @@ function skinCaught(m, h) {
 /* does it go as a person now? Out of sight, with somebody to walk up to, and not in the middle of a hunt */
 function skinWants(m, A) {
   if (m.form || skinNo(m) || G.t < (A.swT || 0) || monAsleep()) return false; if (A.mode == 'strike' || A.mode == 'fetch' || m.tool || G.t - (m.hitT ?? -99) < 6) return false;
-  let b = 1e9; for (const h of hunters()) if (alive(h)) { const K = A.know.get(h.id); if (K) b = min(b, dist2(K.p, m.pos)) }
+  let b = 1e9; for (const h of hunters()) if (alive(h)) { const K = A.know.get(h.id); if (K && (K.q || G.t - (K.lt ?? -99) < 6)/* (heard or seen just now: it does not dress up for a guess) */) b = min(b, dist2(K.p, m.pos)) }
   if (b < SKM.in[0] || b > SKM.in[1] || !skinUnseen(m)) return false;
   A.swT = G.t + 8; return r01() < [.7, .75, .6, .35][hardOf()];
 }
@@ -99,8 +100,8 @@ function skinMind(m, A, I, dt) {
   /* whom: near, alone, and not the one with the gun */
   if (!(W.sel > G.t)) { W.sel = G.t + 2.5; W.tg = H.map(h => [dist2(at(h), m.pos) + 16 * mates(h) + (A.know.get(h.id)?.q == 2 && h.tool && h.tool.ammo > 0 ? 12 : 0) - (W.tg == h.id ? 10 : 0), h.id]).sort((a, b) => a[0] - b[0])[0][1] }
   const h = H.find(x => x.id == W.tg) || H[0], K = A.know.get(h.id), seen = K && K.q == 2 && G.t - K.t < 1.5;
-  /* where it saw them last it goes and looks, all the way; only then does it guess */
-  if (seen) W.mem = {id: h.id, p: [...K.p], t: G.t}; else if (W.mem && (W.mem.id != h.id || G.t - W.mem.t > 25 || dist2(W.mem.p, m.pos) < 4 || K && K.q)) W.mem = null;
+  /* where it saw or heard them last it goes and looks, all the way; only then does it guess */
+  if (seen || K && K.q) W.mem = {id: h.id, p: [...K.p], t: G.t}; else if (W.mem && (W.mem.id != h.id || G.t - W.mem.t > 35 || dist2(W.mem.p, m.pos) < 4)) W.mem = null;
   const T = W.mem ? W.mem.p : at(h), d = dist2(T, m.pos), n = mates(h);
   let c = 0, who = null; for (const o of H) { const q = skinCaught(m, o); if (q > c) { c = q; who = o } }
   const face = (p, y) => { const [a, b] = lookAt(P, p, y); A.wy = a; A.wp = clamp(b, -.7, .7) }, show = o => { const k = A.know.get(o.id); if (k) Object.assign(k, {p: [...o.pos], q: 2, t: G.t + SKW.t, lt: G.t + SKW.t, lp: [...o.pos], m: 1.6});   /* (it was looking at them: it does not forget where they are while it changes) */
@@ -112,7 +113,8 @@ function skinMind(m, A, I, dt) {
   /* right on top of somebody there is no time to change: it hits them as it is */
   if (near && near[0] < 2.3) { face(near[1].pos, 1.2); if (abs(wrapA(A.wy - I.yaw)) < .4) I.atk = m.cd > 0 ? 0 : 1; W.near = (W.near || 0) + dt; if (W.near > 2.5) show(near[1]); else if (near[0] > 1.1) go(P, I, near[1].pos, 0, 1); return }
   if (near && near[0] < W.open && (n < 2 || G.t - W.t0 > SKM.wait)) { show(near[1]); return }
-  if (G.t - W.t0 > SKM.tired && skinUnseen(m)) { A.sww = null; A.swT = G.t + 40; I.q = 1; return }
+  W.lost = W.mem || K && K.q ? 0 : (W.lost || 0) + dt;
+  if ((G.t - W.t0 > SKM.tired || W.lost > SKM.lost) && skinUnseen(m)) { A.sww = null; A.swT = G.t + (W.lost > SKM.lost ? 12 : 40); I.q = 1; return }
   /* a group: a way behind it, for whoever drops back, until it has waited long enough */
   const tail = n >= 2 && G.t - W.t0 < SKM.wait;
   if (tail && d < SKM.tail[1] + (W.tl ? 5 : 0) && K && G.t - (K.lt ?? -99) < 5) {
