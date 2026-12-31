@@ -17,7 +17,9 @@ const part = async (k, f) => { if (ONLY.includes(k)) { const t = Date.now(); awa
 /* ---------- eyes, telling, maps, being wrong ---------- */
 await part('know', () => {
   const S = night('obj', 3, {n: 6}), J = S.J; S.E(`globalThis.__H=hunters();globalThis.__a=__H.find(h=>h.ai);globalThis.__b=__H.filter(h=>h.ai)[1];globalThis.__x=kpOpen()[0];globalThis.__look=(h,n)=>{for(let i=0;i<n;i++){knowOf(h).sk=0;knowEyes(h,knowOf(h))}};0`);
-  ok(J(`hunters().filter(h=>h.ai).every(h=>!kpOpen().some(x=>knowsTask(h,x)))||G.t>1`), 'at the start nobody knows where anything is');
+  /* (the night has run one step: somebody may have seen smoke in it already, as a player might; that is a guess, never the place itself from afar) */
+  ok(J(`hunters().filter(h=>h.ai).every(h=>kpOpen().every(x=>{const q=knowOf(h).T.get(kpK(x.p));return !q||(q.sure?dist2(x.p,h.pos)<150:q.off>5)}))`), 'after the first moment they know at most what smoke in sight shows, and that only roughly');
+  ok(J(`(()=>{KN.night=null;knowNight();return hunters().filter(h=>h.ai).every(h=>!kpOpen().some(x=>knowsTask(h,x)))})()`), 'before anybody has looked, nobody knows where anything is');
   const n = J(`(()=>{let see=0,back=0;for(let k=0;k<12;k++)for(const w of[0,1]){__clear();__put(__a,taskSg(__x),12,k*.52,w);__look(__a,8);const q=knowOf(__a).T.get(kpK(__x.p));if(w?q&&dist2(__a.pos,__x.p)>7:q)w?back++:see++}return[see,back]})()`);
   ok(n[0] >= 10, `a job 12 m in front of them is seen (${n[0]} of 12 sides)`); ok(n[1] <= 3, `with their back to it, it is not (${n[1]} of 12)`);
   const far = J(`[60,150,300,600,1100].map(d=>{let s=0;for(let k=0;k<24;k++){__clear();__put(__a,taskSg(__x),d,k*.262);__look(__a,2);if(knowsTask(__a,__x))s++}return s})`);
