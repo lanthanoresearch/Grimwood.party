@@ -1096,3 +1096,8 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **389.** (Dec 31, about 5:24 PM Central)
 
 > Aiming with shotgun is broken too
+
+**390.** (Dec 31, about 5:30 PM Central)
+
+> Amd a whole camp and stuff is into the ground because the ground is a hill.
+> Fix the big issues first
