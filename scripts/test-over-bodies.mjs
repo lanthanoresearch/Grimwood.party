@@ -36,7 +36,7 @@ const over = (S, who, a, I, n) => { S.ev(`__put(${who},${a},1.7);0`); const o = 
   for (let k = 0; k < 6; k++) {
     S.ev(`{const c=bodyShape(V_).c;Object.assign(U_,{state:'ok',st:0,life:100,vel:[0,0,0],deadT:0,frozen:0,how:null,headless:0,maul:null,fallK:null,ground:true});U_.rig.rag=null;U_.rig.first=1;U_.yaw=U_.look=${k}*1.05;U_.pos=[c[0],0,c[2]];U_.pos[1]=surf(c[0],c[2],V_.pos[1]+.5)}0`);
     S.step(5); dead(S, 'U_'); S.step(120);
-    falls.push(S.json(`(()=>{const a=bodyShape(U_),b=bodyShape(V_);let m=0;for(const[p,q,r]of a.C)for(const[s,t,u]of b.C)for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const x=mix3(p,q,i/4),y=mix3(s,t,j/4);m=max(m,r+u-dist(x,y))}return{m,z:!!U_.rig.rag.sleep,up:a.y1-b.y1}})()`));
+    falls.push(S.json(`(()=>{const a=bodyShape(U_),b=bodyShape(V_);let m=0;for(const[p,q,r]of a.C)for(const[s,t,u]of b.C)for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const x=mix3(p,q,i/4),y=mix3(s,t,j/4);m=max(m,r+u-dist(x,y))}return{m,z:!!(U_.rig.rag.sleep||U_.frozen)/* (either way it no longer moves at all) */,up:a.y1-b.y1}})()`));
   }
   console.log('     falls: ' + falls.map(q => `${q.up >= 0 ? '+' : ''}${q.up.toFixed(2)} m, ${q.m.toFixed(2)} pressed, ${q.z ? 'still' : 'MOVING'}`).join('; '));
   const on = falls.filter(q => q.z && q.up > .03).length, worst = Math.max(...falls.map(q => q.m));
