@@ -286,7 +286,7 @@ function invAllUI() {
   const b = $('tInvAll'), c = myGameCode(), can = LB.host && !LB.solo && LB.stage && !LB.pub && !SET.open && Net.kind == 'online' && ACCT.ready, L = can ? invLot(c) : [], n = L.length, k = c ? L.filter(f => invOut(f, c)).length : 0, w = FR.lot;
   b.hidden = !n; { const t = can && FR.got && !FR.fr.length ? 'Add friends' : 'Invite friends'; $('bInvS').querySelector('span').textContent = t; $('bInvS').setAttribute('aria-label', t) }   // (none yet: the same button, and its page says how)
   if (!n) return;
-  b.setAttribute('aria-pressed', w ? !!w.on : k == n); b.querySelector('small').textContent = w && w.on ? 'Inviting ' + n + '...' : k ? (k == n ? (n > 1 ? 'All ' + n : '1 friend') : k + ' of ' + n) + ' invited' : n + (n > 1 ? ' friends' : ' friend');
+  b.setAttribute('aria-pressed', w ? !!w.on : k == n); b.querySelector('small').textContent = w && w.on ? 'Inviting ' + n + '...' : k ? (k < n ? k + ' of ' + n : n > 1 ? n + ' friends' : '1 friend') + ' invited' : n + (n > 1 ? ' friends' : ' friend');
 }
 /* sent once the game has its code, as only then somebody can come in; the server does the lot in one go and says so once */
 function invAllGo() {
@@ -301,7 +301,7 @@ $('tInvAll').onclick = () => {
   FR.lot = FR.lot ? null : {on: $('tInvAll').getAttribute('aria-pressed') != 'true', key: LB.key}; invAllGo(); invAllUI();
 };
 function invAllGot(m) {
-  if (!FR.lot || FR.lot.sent != m.code) return; FR.lot = null;
+  FR.lot = null; if (m.code != myGameCode()) return;   // (an answer that took too long still counts)
   if (m.err) toast(m.err, 4);
   else if (m.op == 'uninvall') { for (const id in FR.invTo) if (FR.invTo[id].code == m.code) delete FR.invTo[id]; toast('Invites taken back') }
   else {
