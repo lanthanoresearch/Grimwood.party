@@ -8,7 +8,7 @@ import {LOOK_JS, BODIES, apOf, morphW} from './lib-cloth.mjs';
 const arg = (k, d = '') => (process.argv.find(a => a.startsWith(k + '=')) || k + '=' + d).slice(k.length + 1), has = k => process.argv.includes(k);
 const T = k => `{id:${7e5 + (T.n = (T.n || 0) + 1)},k:'${k}',ammo:2,fuel:200}`, B = (...a) => `[${a.map(T)}]`;
 const LOADS = {
-  none: '{}', back: `{back:${T('shotgun')}}`, full: `{tool:${T('axe')},back:${T('shotgun')},hip:${B('revolver', 'knife')},pk:{med:1,fg:3,hf:3,tq:0,sg:4}}`, belt: `{hip:${B('decoy', 'flash')},pk:{med:2,tq:1,hf:2,rv:3},back:${T('axe')}}`,
+  none: '{}', walkie: '{pk:{walkie:1}}', back: `{back:${T('shotgun')}}`, full: `{tool:${T('axe')},back:${T('shotgun')},hip:${B('revolver', 'knife')},pk:{med:1,fg:3,hf:3,tq:0,sg:4}}`, belt: `{hip:${B('decoy', 'flash')},pk:{med:2,tq:1,hf:2,rv:3},back:${T('axe')}}`,
   gat: `{back:${T('lmg')},tool:${T('axe')},pk:{med:1,fg:2}}`, fork: `{back:${T('fork')},pk:{med:1,fg:3}}`, spear: `{back:${T('spear')}}`, bat: `{back:${T('bat')}}`, bar: `{back:${T('bar')}}`, machete: `{back:${T('machete')}}`, axe: `{back:${T('axe')}}`,
   two: `{back:${T('axe')},tool:${T('shotgun')},fh:{k:'flaregun'},pk:{fg:3,med:1},hip:${B('revolver', 'decoy')}}`, gun: `{tool:${T('shotgun')},pk:{med:1,fg:3}}`, reachb: `{tool:${T('shotgun')},back:${T('axe')},act:'back'}`, reachh: `{tool:${T('shotgun')},hip:${B('flash')},pk:{fg:3},act:'belt'}`,
 };

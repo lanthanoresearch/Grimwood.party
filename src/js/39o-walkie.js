@@ -34,22 +34,22 @@ function wkLay(any) {
 /* ---------- on the chest ----------
    The front of the chest there, on the resting body (measured: scripts/test-walkie.mjs says when it goes in or stands off), and what
    each coat adds; its top leans back with the chest and it is turned a little outward */
-const WKP = {x: .098, y: 1.352, z: .118, ol: [0, .03, .03, .012, .012, .016, .03, .010, .034], s: .86};
+const WKP = {x: .104, y: 1.368, z: .146, ol: [0, .012, .014, .007, .009, .010, .013, .007, .015], s: .86};
 function walkieProps(e, props) {
-  if (!wkOn(e) || !MS.walkie) return; const ap = apOn(e) || AP0, b = buildOf(ap), n = norm([.24, .30, 1]), up = norm([-.05, 1, -.30]);
-  const c = [WKP.x * (1 + .10 * max(0, b)), WKP.y, WKP.z + (b > 0 ? .040 : .020) * b + (WKP.ol[ap.ol | 0] || 0)]; props.push({m: 'walkie', ...boneAt(e, 2, c, n, up), s: [WKP.s, WKP.s, WKP.s], ts: 1});
+  if (!wkOn(e) || !MS.walkie) return; const ap = apOn(e) || AP0, b = buildOf(ap), n = norm([.20, .38, 1]), up = norm([-.04, 1, -.38]);
+  const c = [WKP.x * (1 + .10 * max(0, b)), WKP.y, WKP.z + (b > 0 ? .021 : .031) * b + (ap.ol ? WKP.ol[ap.ol] - .006 * min(0, b) : 0)]; props.push({m: 'walkie', ...boneAt(e, 2, c, n, up), s: [WKP.s, WKP.s, WKP.s], ts: 1});
 }
 /* its middle at the back of its case, the front along z, up along y: a black case with a grille, a small window, a knob, a short aerial,
    the key on its side and the clip behind */
 function walkieMesh() {
-  const m = new Mesh(), K = 21, R = 20, W = .0265, H = .050, D = .0135, T = q => rotYXZ(0, 0, q);
+  const m = new Mesh(), K = 22, R = 26, W = .0265, H = .050, D = .0135;
   box(m, [0, 0, .004 + D], [W, H, D], I3, K); box(m, [0, 0, .004 + D], [W + .0022, H - .007, D - .003], I3, R); box(m, [0, 0, .004 + D], [W - .003, H + .0022, D - .003], I3, R);
-  /* the grille: slots with something paler under them */
-  box(m, [0, -.017, .0040 + 2 * D], [.0185, .0195, .0010], I3, 23); for (let i = 0; i < 6; i++) box(m, [0, -.0335 + i * .0066, .0052 + 2 * D], [.0195, .0019, .0016], I3, R);
+  /* the grille: pale slats over a dark opening */
+  box(m, [0, -.017, .0040 + 2 * D], [.0195, .0200, .0010], I3, K); for (let i = 0; i < 6; i++) box(m, [0, -.0335 + i * .0066, .0052 + 2 * D], [.0180, .0017, .0016], I3, R);
   /* the window, its frame, a red light and a coloured band by which it is known from far */
-  box(m, [-.004, .0245, .0042 + 2 * D], [.0165, .0110, .0010], I3, R); box(m, [-.004, .0245, .0052 + 2 * D], [.0135, .0078, .0008], I3, 25); box(m, [.0185, .0290, .0046 + 2 * D], [.0024, .0024, .0014], I3, 47); box(m, [0, .0410, .0044 + 2 * D], [W - .003, .0022, .0008], I3, 47);
+  box(m, [-.004, .0245, .0042 + 2 * D], [.0165, .0110, .0010], I3, R); box(m, [-.004, .0245, .0052 + 2 * D], [.0135, .0078, .0008], I3, 48); box(m, [.0185, .0290, .0046 + 2 * D], [.0024, .0024, .0014], I3, 47); box(m, [0, .0410, .0044 + 2 * D], [W - .003, .0022, .0008], I3, 47);
   /* the aerial and the knob on top, the key at the side, the clip */
-  m.tube([[-.0165, H, .004 + D], [-.0165, H + .010, .004 + D], [-.0165, H + .013, .004 + D], [-.0165, H + .062, .004 + D], [-.0165, H + .066, .004 + D]], [.0068, .0068, .0050, .0040, .0022], 10, R, {cap: R});
-  m.tube([[.0120, H, .004 + D], [.0120, H + .010, .004 + D]], [.0072, .0066], 10, 23, {cap: 23}); box(m, [W + .0030, .012, .004 + D], [.0022, .0150, .0060], T(0), 23);
-  box(m, [0, .010, .0012], [.0100, .0300, .0014], I3, 23); return m.build();
+  m.tube([[-.0165, H, .004 + D], [-.0165, H + .010, .004 + D], [-.0165, H + .013, .004 + D], [-.0165, H + .062, .004 + D], [-.0165, H + .066, .004 + D]], [.0068, .0068, .0050, .0040, .0022], 10, K, {cap: K});
+  m.tube([[.0120, H, .004 + D], [.0120, H + .010, .004 + D]], [.0072, .0066], 10, R, {cap: R}); box(m, [W + .0030, .012, .004 + D], [.0022, .0150, .0060], I3, K);
+  box(m, [0, .010, .0012], [.0100, .0300, .0014], I3, R); return m.build();
 }
