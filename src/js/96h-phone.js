@@ -67,15 +67,17 @@ function phCan() {
 function phOpen(st) {
   if (chatMon()) { toast(chatWhy(), 4); return }
   if (!phCan()) return;
-  if (PH.night !== phNightId()) { PH.night = phNightId(); $('phI').value = ''; PH.drafts = {} }   // (words from another night)
+  if (PH.night !== phNightId()) { PH.night = phNightId(); $('phI').value = ''; PH.drafts = {}; PH.back = PH.lastDm = null }   // (words from another night)
   /* nobody to write to: it comes out to be looked at, and the same button puts it away. (Why there is no chat is said once a night, in a game with others) */
   if (!phChat()) { if (PH.st == 'up') return phClose(); st = 'up'; if (chatGame() && PH.whyAt !== G.setup) { PH.whyAt = G.setup; toast(chatWhy(), 4) } }
   audioInit && audioInit();
   const was = PH.st; if (DEV == 'pad' && phChat()) st = 'type';
   if (was == 'down') {
-    /* something new waits: read it first (the game's, else a friend's) */
-    const dm = !CHAT.unread && phWaiting();
-    if (st == 'type' && DEV != 'pad' && (CHAT.unread || dm)) st = 'up';
+    PH.fitV = null; PH.fitS = 0;   // (its box was measured while it was out of sight)
+    /* you were writing to a friend when something else took it away: back to them, never to everyone with an empty box.
+       Else something new that waits is read first (the game's, else a friend's) */
+    const back = PH.back && frById(PH.back) && (PH.drafts[PH.back] || '').trim() && PH.back, dm = !back && !CHAT.unread && phWaiting(); PH.back = null;
+    if (back) { phTo(back); PH.lastDm = back } else if (st == 'type' && DEV != 'pad' && (CHAT.unread || dm)) st = 'up';
     if (dm) { phTo(dm); PH.lastDm = dm }
   }
   phPop(); PH.st = st; PH.idleT = 0; phGps(1); if (!PH.thread) CHAT.unread = 0; else dmRead(PH.thread); PH.upAt = performance.now();
@@ -89,7 +91,7 @@ const phNightId = () => G.setup && (G.setup.mid || G.setup);
 /* keep: not you put it away, so what you were writing stays for the next time */
 function phClose(keep) {
   if (PH.st == 'down') return;
-  PH.st = 'down'; phKeys(); phTo(null); if (keep !== true) { PH.drafts = {}; $('phI').value = '' } $('phI').blur(); phBeep('close'); phWake(); chatButtons();
+  PH.st = 'down'; phKeys(); PH.back = keep === true ? PH.thread : null; phTo(null); if (keep !== true) { PH.drafts = {}; $('phI').value = '' } $('phI').blur(); phBeep('close'); phWake(); chatButtons();
 }
 /* whom you write to: a friend's id, or null for everyone in the game. What is written and not sent stays with the one it
    was for (words meant for a friend must never sit ready to go to everyone) */
@@ -144,9 +146,10 @@ function phDraw() {
   $('phH').classList.toggle('dm', !!th);
   /* a private message waiting while you read the game's shows as a line that opens it; the same line leads back */
   const wait = !th && phWaiting(), nm = id => { const w = frById(id); return cleanName(w && w.name) || 'a friend' };
-  const W = $('phW'), key = DEV == 'pad' ? padName(5) + ': ' : DEV == 'kb' ? 'Tab: ' : '', end = key ? '' : ' >'; W.hidden = !th && !wait;
+  const W = $('phW'), key = DEV == 'pad' ? padName(5) + ': ' : DEV == 'kb' ? 'Tab: ' : '', end = key ? '' : ' >', back = !th && !wait && PH.lastDm && frById(PH.lastDm) && PH.lastDm; W.hidden = !th && !wait && !back;
   if (th) { W.dataset.id = ''; W.textContent = key + (CHAT.unread ? 'new in the game' : 'the game\'s messages') + end }
   else if (wait) { W.dataset.id = wait; W.textContent = key + 'new from ' + nm(wait) + end }
+  else if (back) { W.dataset.id = back; W.textContent = key + 'messages with ' + nm(back) + end }   // (the one you just wrote with: the way back to them)
   const slow = l => !l.me ? '' : chatSlow(l) || (th ? dmWaits(l) : ''), k = (th || '') + '|' + lines.map(l => (l.n || l.at) + l.st + slow(l) + (l.err || '')).join() + '|' + lines.length;
   if (k != PH.key) {
     PH.key = k; L.textContent = '';
@@ -168,7 +171,8 @@ function phDraw() {
   /* the line being typed */
   const typing = PH.st == 'type', v = $('phI').value;
   $('phC').classList.toggle('on', typing);
-  $('phI').placeholder = typing ? 'Write a message' : DEV == 'touch' ? 'Tap to write' : 'Press ' + bindLbl('phone') + ' to write';
+  $('phI').setAttribute('aria-label', th ? 'Write a private message to ' + fn : 'Write a message to everyone in this game');
+  $('phI').placeholder = typing ? th ? 'Write to ' + fn : 'Write a message' : DEV == 'touch' ? 'Tap to write' : 'Press ' + bindLbl('phone') + ' to write';
   if (PH.fitV != v + '|' + typing) { PH.fitV = v + '|' + typing; phFit() }
   kt($('phK1'), 1, pad && v ? 'Clear' : th ? 'Back' : 'Close'); kt($('phK2'), 9, phAgain() ? 'Again' : typing || pad ? 'Send' : 'Write');
   phKeys();
@@ -393,12 +397,11 @@ function phFrame(now) {
   phKeys();   // the controller was picked up, or put down, with the phone out
   if (PH.st == 'up') { PH.idleT += dt; if (PH.idleT > 30) PH.st = 'down' }
   if (PH.fp != !!S.fp) phSide();   // the view was changed with the phone out
-  if (PH.st != was) { if (PH.st == 'down') phTo(null); chatButtons() }   // next time it opens on the game's messages
+  if (PH.st != was) { if (PH.st == 'down') { PH.back = PH.back || PH.thread; phTo(null) } chatButtons() }   // next time it opens on the game's messages
   /* the springs (the slide, and the lag behind the look) in small steps, so a long frame never overshoots */
   const g = phGeo(), was0 = PH.geo && !R.hidden && PH.slide < .98 ? PH.geo : null;
   if (was0) { const k = 1 - Math.exp(-dt * 13); for (const i of ['s', 'H', 'Wd', 'x', 'y']) g[i] = was0[i] + (g[i] - was0[i]) * k }   // from one place to another it glides
   PH.geo = g; if (PH.tt != g.tt) { PH.tt = g.tt; $('phB').classList.toggle('tt', !!g.tt); $('phB').classList.toggle('low', g.tt == 2); const L = $('phL'); L.scrollTop = L.scrollHeight }
-  if (PH.st != 'down' && Math.abs(g.s - (PH.fitS || 0)) > .01) { PH.fitS = g.s; phFit() }   // (another size of screen: the words break elsewhere)
   const want = PH.st == 'down' ? 1 : 0;
   const yaw = IN.yaw, pit = IN.pitch;
   let dy = PH.yawP == null ? 0 : wrapA(yaw - PH.yawP), dp = PH.pitP == null ? 0 : pit - PH.pitP; PH.yawP = yaw; PH.pitP = pit;
@@ -439,6 +442,7 @@ function phFrame(now) {
   y += PH.slide * (g.V - g.y + 30);
   rz += PH.slide * 9 * sd; rx += PH.slide * 10;
   M.style.cssText = `width:${g.Wd.toFixed(1)}px;height:${g.H.toFixed(1)}px;--u:${s.toFixed(3)}px;--fs:${Math.max(11, 12.2 * s).toFixed(1)}px;transform:translate3d(${(g.x + x).toFixed(1)}px,${(g.y + y).toFixed(1)}px,0) rotateZ(${rz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+  if (PH.st != 'down' && Math.abs(g.s - (PH.fitS || 0)) > .01) { PH.fitS = g.s; phFit() }   // (another size of screen: the words break elsewhere)
   if (PH.st != was || Math.floor(PH.t * 4) != Math.floor((PH.t - dt) * 4)) { phStatus(); phTouchClear(DEV == 'touch' && PH.slide < .9) }
   /* lit: held up (2, the body raises it, 11-rig) or on its way down (1) */
   phLit(PH.slide < .6 ? (PH.st == 'up' || PH.st == 'type' ? 2 : 1) : 0);

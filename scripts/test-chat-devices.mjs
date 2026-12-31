@@ -6,8 +6,10 @@
 //   up, side, kb, pad: that device. small: small phones, what is in sight and big enough. type: a phone's keyboard that puts
 //   words together itself (IME), its Enter, pasting. states: sitting, crawling, in water, holding things...; what you type
 //   moves nobody. drop: the connection goes while a line is on its way, stays away, comes back; an answer that is lost; another
-//   host; the filter. friend: private messages: away, the server started anew, somebody who is no friend.
-// Usage: node scripts/build.mjs && node scripts/test-chat-devices.mjs [parts=up,side,kb,pad,small,type,states,drop,friend] [out=folder for pictures] [game=another copy to try]
+//   host; the filter. friend: private messages: away, the server started anew, somebody who is no friend. mixed: many lines written
+//   without a connection; a keyboard put away with Back; an iPhone that moves the page up; words for a friend and words for everyone
+//   side by side in a night; dead; another account on the same device.
+// Usage: node scripts/build.mjs && node scripts/test-chat-devices.mjs [parts=up,side,kb,pad,small,type,states,drop,friend,mixed] [out=folder for pictures] [game=another copy to try]
 //   about half a minute a part. Needs: cd server && npm install
 import {spawn} from 'node:child_process';
 import {mkdtempSync} from 'node:fs';
@@ -17,7 +19,7 @@ import net from 'node:net';
 import {createRequire} from 'node:module';
 import {navBoot} from './lib-nav.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d, root = resolve(arg('game', new URL('..', import.meta.url).pathname));
-const PARTS = arg('parts', 'up,side,kb,pad,small,type,states,drop,friend').split(','), OUT = arg('out', '');
+const PARTS = arg('parts', 'up,side,kb,pad,small,type,states,drop,friend,mixed').split(','), OUT = arg('out', '');
 let req; try { req = createRequire(join(root, 'server/package.json')); req.resolve('ws') } catch (e) { req = createRequire('/home/user/Grimwood.party/server/package.json') }
 const WebSocket = req('ws'), {subtle} = crypto, T0 = Date.now();
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log(((Date.now() - T0) / 1000).toFixed(0).padStart(4) + 's ' + (c ? 'ok   ' : 'FAIL ') + t); return c };
@@ -50,7 +52,7 @@ async function player(name, tok) {
 
 /* ---------- the page ---------- */
 /* a phone's keyboard: kb px of the screen (only what is seen gets smaller) */
-const VV = `(()=>{const v=new EventTarget;window.__kb=0;Object.defineProperties(v,{height:{get:()=>innerHeight-window.__kb},width:{get:()=>innerWidth},offsetTop:{get:()=>0},offsetLeft:{get:()=>0},scale:{get:()=>1}});Object.defineProperty(window,'visualViewport',{configurable:true,get:()=>v});window.__kbd=n=>{window.__kb=n;v.dispatchEvent(new Event('resize'))};addEventListener('resize',()=>v.dispatchEvent(new Event('resize')))})()`;
+const VV = `(()=>{const v=new EventTarget;window.__kb=0;Object.defineProperties(v,{height:{get:()=>innerHeight-window.__kb},width:{get:()=>innerWidth},offsetTop:{get:()=>window.__ot||0},offsetLeft:{get:()=>0},scale:{get:()=>1}});Object.defineProperty(window,'visualViewport',{configurable:true,get:()=>v});window.__kbd=n=>{window.__kb=n;v.dispatchEvent(new Event('resize'))};addEventListener('resize',()=>v.dispatchEvent(new Event('resize')))})()`;
 let g, E, p, page = {};
 async function boot(o) {
   if (g) await g.close(); g = await navBoot({url, ...o}); ({E, p} = g); page = {dev: o.touch ? 'touch' : o.pad ? 'pad' : 'kb'}; await p.evaluate(VV);
@@ -64,7 +66,7 @@ const night = async () => { await E(`{const r=castNight();r.setup.code=LB.code;G
   ok(await until(() => E(`G.phase=='play'&&!navUi()&&!!chatGame()&&!G.me.mon&&phCan()`)), 'a night with others') };
 const results = async () => { await E(`endGame('dawn');fenced('r',resScene,G.R||result('dawn'),false);LB.solo=false;Net.room=LB.code;setDev('${page.dev}',1);pushLobby();chatButtons();0`); ok(await until(() => E(`G.phase=='res'&&!$('end').hidden`)), 'the results') };
 /* where something is, and whether a finger lands on it */
-const at = s => E(`JSON.stringify((()=>{const e=document.querySelector(${JSON.stringify(s)});if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2,t=document.elementFromPoint(x,y);return {x,y,l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height,free:!!t&&(t==e||e.contains(t)||t.contains(e)&&!t.matches('button')),v:innerHeight-window.__kb}})())`).then(JSON.parse);
+const at = s => E(`JSON.stringify((()=>{const e=document.querySelector(${JSON.stringify(s)});if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2,t=document.elementFromPoint(x,y);return {x,y,l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height,free:!!t&&(t==e||e.contains(t)||t.contains(e)&&!t.matches('button')),v:innerHeight-window.__kb+(window.__ot||0)}})())`).then(JSON.parse);
 async function tap(s, big = 34) { const q = await at(s); if (!q || !q.free || q.y > q.v || Math.max(q.w, q.h) < big || Math.min(q.w, q.h) < big - 6) ok(0, `${s} can be tapped: ${JSON.stringify(q)}`); if (q) await p.touchscreen.tap(q.x, q.y); await sleep(120); return q }
 const val = s => E(`(document.querySelector(${JSON.stringify(s)})||{}).value`), shot = n => OUT && g.shot(n, OUT);
 /* the box, Send and the newest line are over the keyboard */
@@ -206,6 +208,29 @@ if (PARTS.includes('friend')) {
   /* theirs, twice, and one while the page is not looking: the count is true */
   await E(`chpClose();0`); const seal = async (x, n) => { const keys = (w.send('dm', {op: 'keys', id: me.id}), await w.wait('dm', m => m.op == 'keys')).keys, k = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12)), c = await subtle.encrypt({name: 'AES-GCM', iv, additionalData: enc('gw-dm|' + wid + '>' + me.id)}, await subtle.importKey('raw', k, 'AES-GCM', false, ['encrypt']), enc(JSON.stringify({x}))), wr = {}; for (const q of keys) { const wi = crypto.getRandomValues(new Uint8Array(12)); wr[q.d] = [b64(wi), b64(new Uint8Array(await subtle.encrypt({name: 'AES-GCM', iv: wi}, await wrap(q.k, q.d), k)))] } w.send('dm', {op: 'send', id: me.id, n, box: {v: 1, s: dev, k: pub, iv: b64(iv), c: b64(new Uint8Array(c)), w: wr}}); return w.wait('dm', m => m.op == 'send' && m.n == n) };
   await seal('good night', 'w1'); await seal('good night', 'w1'); await until(() => E(`dmUnreadN()`)); await sleep(600); ok(await E(`dmUnreadN()`) == 1 && await E(`dmThread('${wid}').filter(l=>l.x=='good night').length`) == 1, 'a message of theirs that comes twice counts once'); ok(await w.wait('dm', m => m.op == 'send' && m.live == 1 && m.n == 'w1'), 'and they hear that it is here'); await E(`chpShow('dm','${wid}');0`); ok(await E(`dmUnreadN()`) == 0, 'read: nothing new any more'); w.ws.close();
+}
+/* ---------- side by side, and odd moments ---------- */
+if (PARTS.includes('mixed')) {
+  console.log('--- mixed'); await boot({w: 390, h: 844, touch: true}); const J = s => E(`JSON.stringify(${s})`).then(JSON.parse), m = await lobby(), fid = m.me.id, box = '#chPB input.chin', abc = [...'abcdefghijkl'], me = await J(`({id:ME.id,fc:ME.fc})`);
+  const befriend = async fc => { m.send('fr', {op: 'add', fc}); await until(() => E(`FR.rin.length`)); await E(`Net.send('fr',{op:'ok',id:'${fid}'});0`); await until(() => E(`!!frById('${fid}')`)) }; m.send('dm', {op: 'key', dev: 'devmara1', pub: 'B' + 'A'.repeat(86), acks: 1}); await befriend(me.fc);
+  await tap('#chB'); await tap(box); gate.open = 0; cut(); await until(() => E(`Net.kind!='online'`)); for (const c of abc) { await p.keyboard.type('line ' + c); await p.keyboard.press('Enter') } gate.open = 1;
+  await until(() => m.said().length >= 12, 40000); ok(m.said().join() == abc.map(c => 'line ' + c).join(), `twelve lines written without a connection all arrive, in order (${m.said().length})`); await tap('#chPX');
+  /* a sideways iPhone moves the page up for its keyboard */
+  await p.setViewportSize({width: 844, height: 390}); await tap('#chB'); await tap(box); await E(`window.__ot=120;__kbd(209);0`); await sleep(500); const x = await at('#chPX'); ok(x && x.t >= 119 && x.b < 301, `an iPhone that moves the page up: the panel's X is in what is seen (${x && Math.round(x.t)}, seen from 120)`); await sight('the same', box, '#chPB .chsend', '#chPB .chlog > :last-child'); await shot('mixed-moved-up'); await E(`document.activeElement.blur();window.__ot=0;__kbd(0);0`); await tap('#chPX'); await p.setViewportSize({width: 390, height: 844});
+  /* half written to a friend as the night begins */
+  await E(`dmPut('${fid}',{me:0,x:'psst',at:Date.now(),mid:'q1',n:'q1',st:'ok'});chpShow('dm','${fid}');0`); await tap(box); await p.keyboard.type('secret for you'); await night(); await sleep(500); m.got.length = 0;
+  await tap('#chT'); await phUp(); await sleep(400); ok(await E(`PH.thread`) == fid && await val('#phI') == 'secret for you' && await E(`$('phH').textContent.includes('private')`), 'a night begins while you write to a friend: the phone comes out on that friend, with the words'); const c = await at('#phC'); ok(c.h < 60, `and its box is as high as they need (${Math.round(c.h)})`); await shot('mixed-friend');
+  await tap('#phW', 14); ok(await E(`PH.thread`) == null && await val('#phI') === '', 'over to the game: its box is empty'); await tap('#phW', 14); ok(await E(`PH.thread`) == fid && await val('#phI') == 'secret for you', 'and back to the friend: the words are there');
+  await E(`PH.st='up';IN.ut=performance.now()+9;0`); await phDown(); await E(`IN.ut=0;0`); await tap('#chT'); await phUp(); ok(await E(`PH.thread`) == fid && await val('#phI') == 'secret for you', 'a swing puts it away: it comes out on the friend again'); if (await E(`PH.st!='type'`)) await tap('#phK2', 26); await tap('#phK2', 26); await sleep(1200); ok(!m.said().length && await E(`dmThread('${fid}').some(l=>l.me&&l.x=='secret for you')`), 'sent to the friend, and to nobody else');
+  await E(`PH.st='up';0`); await tap('#phK1', 26); await tap('#phK1', 26); await phDown();
+  /* full screen: the keyboard is put away with Back, and the box keeps the focus */
+  await E(`Object.defineProperty(document,'fullscreenElement',{configurable:true,get:()=>document.body});0`); await tap('#chT'); if (await E(`PH.st!='type'`)) await tap('#phK2', 26); await phUp(); await E(`__kbd(336);0`); await sleep(1300); const a = await at('#phC'); await E(`__kbd(0);0`); await sleep(2000); const b = await at('#phC'); ok(a.b < 508 && b.b > 844 * .6, `a keyboard put away with Back: the phone goes down again (${Math.round(a.b)}, then ${Math.round(b.b)})`); await tap('#phK1', 26); await phDown(); await E(`delete document.fullscreenElement;0`);
+  /* dead */
+  gate.open = 0; cut(); await until(() => E(`Net.kind!='online'`)); await E(`chatSend('too late');G.me.state='dead';G.me.life=0;0`); gate.open = 1; await until(() => E(`!!chatGame()`), 20000); await sleep(1500); await E(`chatRetry();phOpen('type');chpShow('game');0`); await sleep(700); ok(!m.said().includes('too late') && await E(`PH.st=='down'&&!$('chPB').querySelector('input,.chsend')&&!!chatSend('x')`), 'dead: nothing on its way goes any more, and there is nothing to write with'); m.ws.close();
+  /* somebody else signs in on this device while a private message waits for the connection */
+  await boot({w: 390, h: 844, touch: true}); const w = await player('Wren'), o = await player('Other'), id = w.me.id, fr = async () => { w.send('fr', {op: 'add', fc: await E(`ME.fc`)}); await until(() => E(`FR.rin.length`)); await E(`Net.send('fr',{op:'ok',id:'${id}'});0`); return until(() => E(`!!frById('${id}')`)) };
+  w.send('dm', {op: 'key', dev: 'devwren2', pub: 'B' + 'A'.repeat(86), acks: 1}); await fr(); gate.open = 0; cut(); await until(() => E(`Net.kind!='online'`)); await E(`ACCT.ready=true;dmSend('${id}','from the first one');0`); await E(`acctSet('tok','${o.tok}');acctSet('id',null);acctSet('fc',null);window.__s=[];Net.send=(f=>function(t,d){if(t=='dm'&&d.op=='keys')__s.push(ME.id);return f.call(this,t,d)})(Net.send);0`); gate.open = 1;
+  await until(() => E(`Net.kind=='online'&&ME.id=='${o.me.id}'&&!!DM.up`), 20000); ok(await fr(), 'another account on this device, a friend of the same person'); await sleep(2500); ok(!(await J(`window.__s`)).length && await E(`dmThread('${id}').some(l=>l.x=='from the first one'&&l.st=='send')`), 'what the first one wrote does not go under the second one\'s name'); w.ws.close(); o.ws.close();
 }
 const errs = g ? g.errs.filter(x => !/WebSocket|ERR_|Failed to load/.test(x)) : []; if (errs.length) { bad++; console.log('FAIL errors on the page:\n' + errs.slice(0, 4).join('\n')) }
 if (g) await g.close(); srv.kill(); door.close();

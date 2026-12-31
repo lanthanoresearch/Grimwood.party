@@ -115,7 +115,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     if (was) return send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, ok: 1, n: m.n, got: was.got});
     if (isMon(r, ws)) return err('mon');
     const x = txt(m.x, CHAT_MAX);
-    if (!x) return;
+    if (!x) return err('empty');
     if (flooding(ws, x)) return err('no');
     if (!piiFind) return err('off');
     const p = piiFind(x);

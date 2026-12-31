@@ -95,7 +95,7 @@ function dmPut(id, l) {
   return l;
 }
 function dmSave(id) {
-  const T = dmThread(id); store.set('dm_' + id, T.map(({me, x, at, mid, n, st, bad, err, net}) => ({me, x, at, mid, n, st, bad, err: err || undefined, net: net || undefined})));
+  const T = dmThread(id); store.set('dm_' + id, T.map(({me, x, at, mid, n, st, bad, err, net, by}) => ({me, x, at, mid, n, st, bad, by, err: err || undefined, net: net || undefined})));
   /* the friends something is still on its way to (also after a reload) */
   const o = T.some(l => l.me && (l.st == 'send' || l.st == 'wait')); if (o != !!DM.out[id]) { if (o) DM.out[id] = 1; else delete DM.out[id]; store.set('dmo', DM.out) }
 }
@@ -118,7 +118,7 @@ function dmNo(id, x) {
 }
 async function dmSend(id, text) {
   const x = limitText(text, DM_MAX), why = dmNo(id, x); if (why || !x) return why;
-  const at = Date.now(); dmPut(id, {me: 1, x, at, n: 'd' + (++DM.seq).toString(36) + rid(6), st: 'send'});
+  const at = Date.now(); dmPut(id, {me: 1, x, at, by: ME.id, n: 'd' + (++DM.seq).toString(36) + rid(6), st: 'send'});
   dmPump(); chatChanged(); return '';
 }
 /* seal it and hand it to the server. again: it waits for them already, and only goes again in case the server forgot */
@@ -142,7 +142,9 @@ function dmPump() {
   if (Net.kind != 'online' || !ACCT.ready || !DM.up) return dmSlow();
   const now = Date.now();
   for (const id in DM.out) {
-    const T = dmThread(id), l = T.find(l => l.me && l.st == 'send');
+    if (chatDead() && dmWhy(frById(id)) == CHAT_OUT) continue;   // (dead in the night they are in: it goes when that is over)
+    /* (by: another account on this device wrote it. It never goes under this one's name) */
+    const T = dmThread(id).filter(l => !l.by || l.by == ME.id), l = T.find(l => l.me && l.st == 'send');
     if (l && now >= (l.next || 0)) { if (l.tries > 4) { l.st = 'err'; l.err = NO_NET; l.net = 1; chatFail(l, id); dmSave(id); chatChanged() } else dmTry(id, l) }
     /* waiting for them: once on each connection */
     else if (!l && now - DM.up > 4000 && now - DM.busy > 1200) { const w = T.find(l => l.me && l.st == 'wait' && l.on != DM.up && now - l.at < 3 * 864e5); if (w) { w.on = DM.up; DM.busy = now; dmTry(id, w, 1) } }

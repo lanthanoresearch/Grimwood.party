@@ -24,7 +24,7 @@ const VC0 = {chat: 1, feed: 1, pop: 0, dm: 1, voice: 1, mode: 'ptt', key: '', ck
 const VC_ADULT = {chat: 1, feed: 1, pop: 1, dm: 1, voice: 1};
 const vcs = k => k in VC_ADULT && ageMinor() ? false : (S.vc && typeof S.vc == 'object' && k in S.vc ? S.vc : VC0)[k];
 function vcSet(k, v) { S.vc = {...(S.vc && typeof S.vc == 'object' ? S.vc : {}), [k]: v}; saveAll() }
-const CHAT = {code: '', L: [], unread: 0, seq: 0, quick: false, err: '', got: [], down: 0};
+const CHAT = {code: '', L: [], unread: 0, seq: 0, quick: false, err: '', got: [], out: [], down: 0};
 /* the game I am in with other people (not alone, not offline) */
 const gameCode = () => Net.kind == 'online' && !LB.solo && LB.code && (LB.host || LB.in) && Net.room == LB.code ? LB.code : '';
 /* ... as far as chat and voice go: never under 18 */
@@ -100,15 +100,19 @@ const NO_NET = 'Not sent: no connection.';
 function chatFail(l, id) { if (l.st == 'err' && !chpOpen(id ? 'dm' : 'game', id) && !(PH.st != 'down' && (PH.thread || '') == (id || ''))) toast('Your last message was not sent. Open the chat to see it.', 4) }
 /* hand it to the server, and when to try again if nothing is heard */
 const CHAT_AGAIN = [2500, 3000, 4000, 5000];
+/* (no more at once than the server takes from one person: what was written without a connection would run into its limit for spam) */
+const chatPace = () => { const now = Date.now(); CHAT.out = CHAT.out.filter(t => now - t < 8500); return CHAT.out.length < 5 };
 function chatPut(l) {
-  if (!chatGame()) return;   // (it waits for the connection)
-  l.next = Date.now() + (CHAT_AGAIN[l.tries++] || 6000); Net.send('chat', {x: l.x, k: 'all', n: l.n});
+  if (!chatGame() || !chatPace()) return;   // (it waits for the connection)
+  CHAT.out.push(Date.now()); l.next = Date.now() + (CHAT_AGAIN[l.tries++] || 6000); Net.send('chat', {x: l.x, k: 'all', n: l.n});
 }
 /* is it taking long: the line says what it waits for */
 const chatSlow = l => l.st != 'send' ? '' : Net.kind != 'online' ? 'Waiting for the connection' : Date.now() - (l.t0 || l.at) > 3000 ? 'Sending...' : '';
 /* lines on their way: sent again until the server answers, one at a time and in their order; about half a minute with a connection */
 function chatPump() {
   const now = Date.now(), W = CHAT.L.filter(l => l.me && l.st == 'send'); if (!W.length) return;
+  /* dead, or a monster: what was still on its way does not go any more */
+  if (chatMon() || G.me && chatDead()) { for (const l of W) Object.assign(l, {st: 'err', net: 1, auto: 1, err: 'Not sent. ' + (chatMon() ? 'Monsters do not talk.' : CHAT_OUT)}); chatChanged(); return }
   const l = W[0], why = W.map(chatSlow).join();
   if (chatGame() && now >= l.next) { if (l.tries > 7) { l.st = 'err'; l.err = NO_NET; l.net = 1; chatFail(l); chatChanged(); return } chatPut(l) }
   if (why != CHAT.slow) { CHAT.slow = why; chatChanged() }
@@ -116,7 +120,7 @@ function chatPump() {
 setInterval(chatPump, 500);
 /* one press: a line that did not go (or all of them that a second try can help) goes again */
 const chatFailed = L => L.filter(l => l.me && l.st == 'err' && l.net);
-function chatRetry(l) { for (const x of l ? [l] : chatFailed(CHAT.L)) Object.assign(x, {st: 'send', err: '', net: 0, tries: 0, next: 0, t0: Date.now()}); chatPump(); chatChanged() }
+function chatRetry(l) { const no = chatWhy(); if (no) { toast(no, 4); return } for (const x of l ? [l] : chatFailed(CHAT.L)) Object.assign(x, {st: 'send', err: '', net: 0, tries: 0, next: 0, t0: Date.now()}); chatPump(); chatChanged() }
 const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Not sent.', age: 'Answer the age question first.', sign: 'Still signing in. Try again in a moment.',
   dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
@@ -167,7 +171,7 @@ setInterval(() => {
   const night = typeof phNight == 'function' && phNight();
   if (night && !CHAT.night && !mon && !$('chP').hidden && $('pause').hidden) {
     const i = $('chPB').querySelector('input.chin'), x = i ? i.value : '', to = CHP.tab == 'friends' && CHP.thread || '';
-    chpClose(); PH.night = phNightId(); if (x && !to) $('phI').value = limitText(x, CHAT_MAX); else if (x) PH.drafts[to] = x;
+    chpClose(); PH.night = phNightId(); if (x && !to) $('phI').value = limitText(x, CHAT_MAX); else if (x) { PH.drafts[to] = x; PH.back = to }
   }
   CHAT.night = night;
   if (CHAT.L.some(l => !l.me && !l.sys && l.name == 'Someone' && chatName(l) != 'Someone')) chatChanged();   // (their name is here now)

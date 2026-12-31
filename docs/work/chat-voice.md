@@ -296,10 +296,17 @@ What holds for the panel (96f), the phone in your hand (96h), game chat (96b) an
   is not lost, and "waiting for them" ends when they have it. The server forgets them when it is started anew (each update);
   the writer's page sends those that still wait again once it is back. More than 80 waiting from one friend: refused, with a word.
 - **A phone's keyboard** (`seenY`, `kbUp`, `kbGuess` in 95e-notices): only what is seen shrinks (iPhone, Chrome, Samsung Internet), or the page itself does
-  (Firefox), or, full screen on some Android phones, the page may hear nothing: then the lower half counts as covered. While it is up the phone's
+  (Firefox), or, full screen on some Android phones, the page may hear nothing: then the lower half counts as covered (not once a keyboard was heard of in full
+  screen: Back puts it away and the box keeps the focus). While it is up the phone's
   screen takes the room that is left, with keys for a thumb; the panel gives up its small print. Text boxes are 16 px or more.
 - What you had half written on the phone stays when something else put it away (a swing, a menu, the monster); putting it away yourself
   empties it (owner message 291). Android's Back puts the phone away first.
 - **Small news** ("Mara joined", an achievement) keeps off the box and Send while the panel is open, in the lobby and on the results (`noteMenus`,
   `noteTaken` in 95e-notices). On a phone an achievement waits until the panel is closed or you stop writing.
-- Test: `scripts/test-chat-devices.mjs` (parts up, side, kb, pad, small, type, states, drop, friend).
+- **Many lines at once** go no faster than the server takes them from one person (`chatPace`, 5 in 8.5 s; its limit for spam is 6 in 8 s). Before,
+  the seventh line written without a connection was refused, and more of them made you quiet for two minutes.
+- **Words for a friend stay with the friend**: a phone that something else put away (or a night that began while you wrote to them) comes out on
+  that friend again (`PH.back`), and the line under the phone's title leads both ways.
+- What waits for a friend belongs to the account that wrote it (`by`): it never goes under the name of another one on the same device.
+- Dead or a monster: a line still on its way does not go any more, nor by Try again (the server refuses it too).
+- Test: `scripts/test-chat-devices.mjs` (parts up, side, kb, pad, small, type, states, drop, friend, mixed).
