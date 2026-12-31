@@ -103,7 +103,8 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 #advO>section{align-content:start}
 #sKit{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}#sKit>button{min-height:64px}
 #adv #sKit .tn{line-height:1.12}
-@container osec (min-width:640px){#sKit{grid-template-columns:repeat(7,minmax(0,1fr))}}
+#sKit.five{grid-template-columns:repeat(3,minmax(0,1fr))}
+@container osec (min-width:640px){#sKit{grid-template-columns:repeat(7,minmax(0,1fr))}#sKit.five{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @container adv (min-width:640px){
  #advO{display:block;columns:2;column-gap:12px}
  #advO>section{break-inside:avoid;margin:0 0 12px}

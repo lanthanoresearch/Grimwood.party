@@ -22,6 +22,7 @@ const devHas = d => d == 'pad' ? !!padOf() : d == 'touch' ? TOUCH0 || navigator.
 function setDev(d, force) {
   if (DEV == d && !force) return;
   DEV = d; TOUCH = d == 'touch'; howDev(); ctypeSay();
+  if (typeof G != 'undefined') handsOff();   // another thing in the hands: what the last one held is let go of (86d)
   document.body.classList.toggle('tc', TOUCH); document.body.classList.toggle('pd', d == 'pad');
   if (typeof G != 'undefined' && G.me && G.phase != 'menu') { buildTouch(); const on = TOUCH && !navUi(); $('touch').hidden = !on; if (playing()) $('pz').hidden = !on }
 }
