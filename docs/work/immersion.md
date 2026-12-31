@@ -38,8 +38,3 @@ Write one list of everything that can show during a night (grep say(, toast(, co
 ## Proof
 - A test that plays a night with everything happening and lists all that appeared, by class: nothing outside the table; Realistic: only Game.
 - Pictures of a minute of play at 844x390, 390x844 and 1280x720, normal and Realistic, first and third person, hunter and all monsters.
-
-## Built: the switch (message 121, part 2)
-Settings, Game, Realistic (`80r-realistic.js`, `S.realistic`), off by default, kept on the device. A hunter's screen then has no pick-up hint, no words at a person, no names, no belt words, no bar while something is done, no line about
-what is in the hands. Left on purpose: the aim dot, what the game itself says, the first night's lessons, somebody asking for your thing, the sound arcs of Accessibility. The touch buttons stay as they are (each can be faded or
-moved in Controls); fading them away by themselves is not built. The monster's display never changes. Test: `scripts/test-realistic.mjs`.
