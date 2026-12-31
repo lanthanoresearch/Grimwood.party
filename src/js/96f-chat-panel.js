@@ -49,6 +49,7 @@ const chpOpen = (tab, id, open) => {
     X.addEventListener('keyup', e => { if (e.code == 'Space' || e.code == 'Enter') { e.preventDefault(); vPttUp() } });
   }
   mk('div', 'vT', 'vt').setAttribute('aria-live', 'off');
+  const K = mk('div', 'vTip', 'vtip'); K.hidden = true; K.setAttribute('role', 'alert'); K.onclick = () => vTipOff();
   const P = mk('aside', 'chP', 'chp'); P.hidden = true; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'Chat');
   P.innerHTML = '<header class="chph"><button class="back" id="chPK" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><div class="chpw" id="chPW"></div><nav class="chpt" id="chPT" role="tablist" aria-label="Chat"></nav><button class="ic chpx" id="chPX" aria-label="Close the chat">' + svg('x') + '</button></header><div class="chpb" id="chPB"></div>';
   $('chPX').onclick = () => chpClose(); $('chPK').onclick = () => chpBack();
@@ -223,7 +224,7 @@ function chpVoice(B) {
       me.append(row('Your voice', seg('Your voice', [['off', 'No change'], ['m', 'Male'], ['f', 'Female']], vcs('mask'), v => vMaskSet(v))));
       const st = el('p', 'chvst');
       const tap = vcs('mode') == 'tap';
-      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'You are muted, and your microphone is off.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' || !talkSet() ? (tap ? DEV == 'touch' ? 'Tap' : 'Press' : 'Hold') + ' the mic button' : talkHow(tap)) + ' to talk' + (tap ? ', and again to stop.' : '.') + (VC.mic ? '' : ' Your microphone is off until then.');
+      st.textContent = VC.err ? VC.err + (VC.mic ? '' : ' You still hear the others.') : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'You are muted, and your microphone is off.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' || !talkSet() ? (tap ? DEV == 'touch' ? 'Tap' : 'Press' : 'Hold') + ' the mic button' : talkHow(tap)) + ' to talk' + (tap ? ', and again to stop.' : '.') + (VC.mic ? '' : ' Your microphone is off until then.');
       me.append(st);
       if (vcs('mode') == 'open' && VC.live) me.append(frBtn(VC.selfMute ? 'Unmute me' : 'Mute me', 'sm', () => { VC.selfMute = !VC.selfMute; VC.micNo = false; if (!VC.selfMute) vMic(); vMeUI(); chpDraw() }, VC.selfMute ? 'mic' : 'micx'));
     }
@@ -240,12 +241,13 @@ function chpVoice(B) {
   /* a connection that would not come up, and why */
   const bad = P.map(p => vFailWhy(p.id)).filter(Boolean);
   if (VC.live && bad.length) B.append(chpNote(bad[0]));
-  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and nobody talks once they are dead. Voice goes straight between players, encrypted.'));
+  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and nobody talks once they are dead. Voice goes straight between players where their networks let it, and through the game\'s server where they do not. It is encrypted on the way and never kept.'));
+  if (a == 'a' && /iP(hone|ad|od)/.test(navigator.userAgent)) B.append(el('p', 'chfine', 'Hear nobody? See that your phone is not on silent.'));
 }
 function chpPersonRow(id) {
   const w = chatWho(id), P = VC.peers.get(id), vs = VC.vs[id] || {};
   const r = el('div', 'chpr' + (P && P.talk ? ' talk' : ''));
-  const st = !VC.live ? '' : P && P.pc.connectionState == 'connected' ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Out of earshot' : 'Voice connected') : vs.on ? VC.fail[id] ? 'Could not connect, trying again' : 'Connecting...' : 'Voice off';
+  const st = !VC.live ? '' : P && vReach(P) ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Out of earshot' : 'Voice connected') : vs.on ? VC.fail[id] ? 'Could not connect, trying again' : 'Connecting...' : 'Voice off';
   const n = el('div', 'chprn'); n.append(frName(el('b', null, w.name), w.fc), el('span', null, [st, pplGet(id, 'mc') ? 'chat muted' : ''].filter(Boolean).join(' · ')));
   const mv = !!pplGet(id, 'mv'), mc = !!pplGet(id, 'mc');
   const vb = frBtn('', 'ic1' + (mv ? ' on' : ''), () => { pplSet(id, 'mv', mv ? 0 : 1); pplSet(id, 'n', w.name); vSendAll(); chpDraw() }, mv ? 'spkx' : 'spk', (mv ? 'Unmute ' : 'Mute ') + w.name + '\'s voice');
@@ -324,7 +326,7 @@ function chatButtons() {
   N.textContent = tn; N.hidden = !tn; T.setAttribute('aria-label', gps ? 'Your phone' : tn ? 'Chat, ' + tn + ' new' : 'Chat');
   /* the mic button: phones during a night; everyone in the lobby and on the results */
   /* ... and with a keyboard or a controller while you are talking (or the microphone is starting for it): the button is what says so (owner msg 130) */
-  V.hidden = !VC.live || panel || busy || !play || DEV != 'touch' && !VC.talk && !(VC.ptt && vWaits());
+  V.hidden = !VC.live || panel || busy || !play || DEV != 'touch' && !VC.talk && !(VC.ptt && vWaits()) && !vTip.on;
   V.classList.toggle('kb', DEV != 'touch');
   V.classList.toggle('open', vcs('mode') == 'open');
   const fb = $('chF'); if (fb) fb.classList.toggle('menus', menus || !$('menu').hidden);
@@ -357,6 +359,17 @@ function vMeUI() {
   V.setAttribute('aria-label', lab);
   vListUI(); chatButtons();
 }
+/* what is wrong with your voice and what to do about it: one sentence at the mic button (with a key or a controller in a night the
+   button shows for as long). Without a button on the screen it is said where everything is */
+function vTip(text) {
+  vTip.on = 1; clearTimeout(vTip.t); chatButtons();
+  const b = [$('vB'), $('vM')].find(b => b && !b.hidden && b.offsetWidth), T = $('vTip'); if (!b) { vTip.on = 0; T.hidden = true; toast(text, 6); return }
+  T.textContent = text; T.hidden = false;
+  const r = b.getBoundingClientRect(), w = T.offsetWidth, h = T.offsetHeight, x = clamp(r.left + r.width / 2 - w / 2, 10, innerWidth - w - 10), under = r.bottom + 10 + h < innerHeight - 6;
+  T.style.left = round(x) + 'px'; T.style.top = round(under ? r.bottom + 10 : r.top - h - 10) + 'px'; T.style.setProperty('--ax', round(r.left + r.width / 2 - x) + 'px'); T.classList.toggle('up', !under);
+  vTip.t = setTimeout(vTipOff, 7000);
+}
+function vTipOff() { clearTimeout(vTip.t); if (!vTip.on) return; vTip.on = 0; $('vTip').hidden = true; chatButtons() }
 /* names of the people whose voice reaches you while they talk */
 function vListUI() {
   const T = $('vT'); if (!T) return;
@@ -417,7 +430,7 @@ function drawVoiceSet(p) {
 async function vTest() {
   if (VC.test) return;
   audioInit(); const c = AU.ctx; if (!c || !window.MediaRecorder) { toast('This browser cannot record a test.', 4); return }
-  let st; try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}) } catch (e) { toast('The microphone is blocked. Allow it for this site, then try again.', 5); return }
+  let st; try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}) } catch (e) { toast(vMicWhy(e), 6); return }
   VC.test = true; drawSet();
   const src = c.createMediaStreamSource(st), dst = c.createMediaStreamDestination();
   let m = null, l = null;
