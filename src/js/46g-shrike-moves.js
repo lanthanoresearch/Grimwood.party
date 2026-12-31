@@ -4,13 +4,13 @@
    (46f), which these only have to fit: a claw is on them from .26 to .5 s, a smash .24 s after it is let go, a grab at .36,
    somebody let go of at .5 (dashed down) and .42 (thrown). What it does to somebody it finishes is the rig's own (11-rig).
    In the air none of this is seen: there it strikes with its feet (11h airPose). */
-const SHR_MOVE = {claw: ['wslash', 'wcross', 'wpeck'], barge: 'wram', stomp: 'wtalon', smash: ['wrear', 'wfold'], grab: 'wsnatch', hold: 'whug', slam: 'wdash', mthrow: 'whurl', hurt: 'wflinch', land: 'wland'};
+const SHR_MOVE = {claw: ['wslash', 'wcross', 'wpeck'], barge: 'wram', stomp: 'wtalon', smash: ['wrear', 'wfold'], grab: 'wsnatch', hold: 'whug', slam: 'wdash', mthrow: 'whurl', hurt: 'wflinch', land: 'wland', bash: 'wpeck', call: 'wscreech'};
 Object.assign(FMOV, {
   /* 1: up off one hand; the other, claws and the edge of a half open wing, round and through them like a scythe */
   wslash: [
     [0, {}],
-    [.16, {u: .80, f: -.12, p: .62, w: .85, h: .3, r: -.12, np: .1, nr: .3, j: .35, k: .7, q: 0, A: ['b', .82, 1.30, -.46], Ad: [.7, .3, -.6], eA: [.6, .8, -.5], B: ['g', .42, .56], eB: [1, .5, -.2], woA: .75, woB: .1}, 'o'],
-    [.25, {u: .79, f: -.15, p: .62, w: .98, h: .34, r: -.15, np: .1, nr: .45, j: .45, k: .7, q: 0, A: ['b', .84, 1.34, -.54], Ad: [.7, .4, -.6], eA: [.6, .8, -.5], B: ['g', .42, .56], eB: [1, .5, -.2], woA: .85, woB: .1}, 'l'],
+    [.16, {u: .80, f: -.12, p: .62, w: .85, h: .3, r: -.12, np: .1, nr: .3, j: .35, k: .7, q: 0, A: ['b', .82, 1.30, -.46], VA: ['b', .84, 1.62, 1.10], Ad: [.7, .3, -.6], eA: [.6, .8, -.5], B: ['g', .42, .56], eB: [1, .5, -.2], woA: .75, woB: .1}, 'o'],
+    [.25, {u: .79, f: -.15, p: .62, w: .98, h: .34, r: -.15, np: .1, nr: .45, j: .45, k: .7, q: 0, A: ['b', .84, 1.34, -.54], VA: ['b', .90, 1.68, 1.04], Ad: [.7, .4, -.6], eA: [.6, .8, -.5], B: ['g', .42, .56], eB: [1, .5, -.2], woA: .85, woB: .1}, 'l'],
     [.36, {u: .86, f: .22, p: .66, w: -.15, h: 0, r: 0, np: .05, nr: 0, j: .9, k: .6, q: 0, A: ['t', .10, .05, .02, 'che'], Ad: [-.6, -.1, .7], eA: [1, .5, .1], B: ['g', .42, .56], eB: [1, .5, -.2], woA: 1, woB: .15}, 'i'],
     [.47, {u: .78, f: .24, p: .90, w: -.95, h: -.3, r: .1, np: .1, nr: -.35, j: .6, k: .7, q: 0, A: ['b', -.66, .70, .52], VA: ['b', -.40, 1.05, 1.00], Ad: [-.9, -.2, .1], eA: [.5, .5, .6], B: ['g', .42, .56], eB: [1, .5, -.2], woA: .75, woB: .2}, 'o'],
     [.62, {u: .77, f: .22, p: .92, w: -.98, h: -.3, r: .1, np: .1, nr: -.45, j: .4, k: .7, q: 0, A: ['b', -.68, .66, .48], VA: ['b', -.45, 1.00, .95], Ad: [-.9, -.2, .1], eA: [.5, .5, .6], B: ['g', .42, .56], eB: [1, .5, -.2], woA: .5, woB: .15}, 'l'],
@@ -94,6 +94,14 @@ Object.assign(FMOV, {
     [.42, {u: .92, f: .20, p: .46, w: -.5, h: -.2, r: .1, nk: .6, np: .1, ny: .2, nr: 0, j: 1, k: .5, q: 0, H: ['v', .10, .02, .02], Hd: [-.2, .2, 1], eH: [1, .2, 0], hug: [0, 1.18, .98], wo: .9}, 'i'],
     [.56, {u: .88, f: .16, p: .62, w: -.7, h: -.3, r: 0, nk: .9, np: .1, ny: .1, nr: -.3, j: .8, k: .5, q: 0, H: ['b', .84, 1.30, .25], Hd: [.7, .3, .4], eH: [.6, .4, -.5], wo: 1}, 'o'],
     [1.0, {}, 's']],
+  /* it screeches: drawn back, then everything thrown open and forward, as big as it can be */
+  wscreech: [
+    [0, {}],
+    [.20, {u: .84, f: -.10, p: .40, nk: -.25, np: .10, j: .2, k: .5, q: 0, H: ['b', .74, 1.05, .05], VH: ['b', .70, 1.40, 1.0], Hd: [.7, .0, .2], eH: [.7, .5, -.5], wo: .6}, 'o'],
+    [.38, {u: .84, f: .16, p: .86, nk: 1.10, np: -.18, j: 1.2, k: .6, q: 0, H: ['b', .98, 1.62, -.10], VH: ['b', .78, 1.66, .95], Hd: [.7, .6, -.2], eH: [.5, .1, -.8], wo: 1}, 'i'],
+    [.80, {u: .85, f: .15, p: .82, w: .10, nk: 1.02, np: -.20, nr: .22, j: 1.15, k: .6, q: 0, H: ['b', .98, 1.70, -.14], VH: ['b', .78, 1.72, .95], Hd: [.7, .6, -.2], eH: [.5, .1, -.8], wo: 1}, 's'],
+    [1.20, {u: .83, f: .16, p: .86, w: -.10, nk: 1.12, np: -.15, nr: -.22, j: 1.0, k: .6, q: 0, H: ['b', .96, 1.56, -.10], VH: ['b', .76, 1.60, .95], Hd: [.7, .5, -.2], eH: [.5, .1, -.8], wo: .95}, 's'],
+    [1.6, {}, 's']],
   /* struck: the wings jerk open, the head is flung back; down on its knuckles, turned from it */
   wflinch: [
     [0, {}],
@@ -106,7 +114,9 @@ Object.assign(FMOV, {
     [.12, {u: .44, p: 1.20, nk: .8, np: .1, j: .5, k: .9, q: 1, H: ['g', .46, .62], eH: [1, .8, -.2], wo: .5}, 'o'],
     [.5, {}, 's']]
 });
-for (const k in FMOV) if (k[0] == 'w') for (const f of FMOV[k]) { const c = f[1]; for (const [h, a, b] of [['H', 'A', 'B'], ['VH', 'VA', 'VB'], ['Hd', 'Ad', 'Bd'], ['eH', 'eA', 'eB']]) if (c[h]) { c[a] = c[a] || c[h]; c[b] = c[b] || c[h] } }
+for (const k in FMOV) if (k[0] == 'w') for (const f of FMOV[k]) { const c = f[1]; for (const [h, a, b] of [['H', 'A', 'B'], ['VH', 'VA', 'VB'], ['Hd', 'Ad', 'Bd'], ['eH', 'eA', 'eB']]) if (c[h]) { c[a] = c[a] || c[h]; c[b] = c[b] || c[h] }
+  /* seen from its own eyes (85) a blow goes through the picture, not below it */
+  for (const a of ['VA', 'VB']) if (c[a] && c[a][0] == 'b') c[a] = ['b', c[a][1] * .8, max(1.50, c[a][2] + .12), max(1.12, c[a][3] + .15)] }
 Object.assign(FEYE, {wtalon: [-.1, .3], wfold: [.2, .2], wrear: [-.1, .2], wland: [0, -.3], whug: [-.1, .1], wpeck: [.1, 0]});
 
 /* what it is doing now, as 46e fightNow: {k: the movement, t, arm, v} or null */
@@ -121,6 +131,7 @@ function shrNow(R, e, dt) {
     return {k: M, t, arm: a.leg != null ? a.leg : arm, v: a.vid ?? a.tg};
   }
   if (R.mix > 0) { R.fT = null; return null }
+  if (e.roarT > 0 && e.ground && hypot(e.vel[0], e.vel[2]) < 3 && e.state == 'ok') return {k: SHR_MOVE.call, t: max(0, 1.6 - e.roarT), arm: 1, v: null};
   const S = R.fT || (R.fT = {s: e.stag || 0, k: null, t: 0, air: 0}), up = !e.ground; S.t += dt; S.air = up ? S.air + dt : S.air;
   if ((e.stag || 0) > S.s + .04 && !up) { S.k = SHR_MOVE.hurt; S.t = 0; S.arm = e.vel[0] * cos(e.yaw) - e.vel[2] * sin(e.yaw) > 0 ? 1 : 0 } S.s = e.stag || 0;
   if (!up && S.air > .22) { S.k = SHR_MOVE.land; S.t = 0; S.arm = 1 } if (!up) S.air = 0; else S.k = null;

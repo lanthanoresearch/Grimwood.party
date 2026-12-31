@@ -16,21 +16,21 @@ function shrParts() {
 function shrBody() {
   const {p, P, M} = shrParts(), J = SHRJ, rnd = rng32(733), at = (a, b, t) => mix3(J[a], J[b], t);
   /* ---- the trunk ---- */
-  P([0, .955, -.02], [0, 1.04, -.045], .066, .066, 0, 0, .05, {s: [1.10, 1, .92]});
+  P([0, .955, -.02], [0, 1.04, -.045], .066, .066, 0, 0, .05, {s: [1.10, 1, .92], hair: .95});   // from the loins down to the knees it is ragged with quills, like a bird's breeches
   M([.045, 1.07, .015], [.118, 1.005, -.01], .021, .017, 0, 0, .035, {tg: 2}); M([.118, 1.005, -.01], [.105, .955, -.06], .017, .018, 0, 0, .03, {tg: 2});
-  P([0, 1.03, -.05], [0, 1.25, -.075], .060, .078, 1, 0, .05, {s: [1.12, 1, .86]});
+  P([0, 1.03, -.05], [0, 1.25, -.075], .056, .074, 1, 0, .05, {s: [1.12, 1, .82], hair: .55});
   P([0, 1.30, -.075], [0, 1.56, -.085], .122, .148, 2, 0, .07, {s: [1.10, 1, 1.0]});
-  P([0, 1.27, .045], [0, 1.50, .118], .018, .030, 2, 0, .045, {tg: 2}); P([0, 1.50, .118], [0, 1.67, .055], .030, .022, 2, 0, .045, {tg: 2});   // the keel its wing muscles hang from
-  M([.035, 1.44, .085], [.185, 1.60, .02], .058, .052, 2, 0, .045); M([.05, 1.36, .055], [.17, 1.52, .015], .036, .040, 2, 0, .04);
+  P([0, 1.20, .010], [0, 1.46, .108], .016, .026, 2, 0, .06, {tg: 2, hair: .3}); P([0, 1.46, .108], [0, 1.67, .052], .026, .022, 2, 0, .06, {tg: 2, hair: .5});   // the keel its wing muscles hang from
+  M([.055, 1.42, .020], [.190, 1.61, .000], .044, .048, 2, 0, .05); M([.020, 1.49, .088], [.150, 1.64, .030], .022, .028, 2, 0, .05, {tg: 1});   // (thin straps of muscle from the keel to the arms, no chest like a person's)
   M([.03, 1.655, .050], [.205, 1.660, .005], .013, .013, 2, 0, .020, {tg: 2});                                    // collar bones
   M([.045, 1.67, -.03], [.20, 1.645, -.03], .062, .056, 2, 0, .05);
   M([.115, 1.50, -.09], [.195, 1.60, -.055], .052, .05, 2, 0, .05);
   M([.060, 1.68, -.150], [.135, 1.40, -.178], .022, .013, 2, 0, .035, {tg: 2, hair: .5}); M([.060, 1.68, -.150], [.20, 1.665, -.06], .018, .016, 2, 0, .03, {tg: 2, hair: .5});   // shoulder blades like the stumps of other wings
   const arc = (sg, i, t) => { const y0 = 1.585 - i * .040, w = sin((i + 1.6) / 9.6 * PI), rx = .112 + .045 * w, rz = .118 + .040 * w; return [sg * rx * sin(t), y0 + .055 * (t / 2.7) ** 1.4 - .055 * cos(t), -.082 + rz * cos(t)] };
-  for (let i = 0; i < 8; i++) for (const sg of [1, -1]) { const t0 = .55 + (i > 4 ? (i - 4) * .30 : 0); let a = arc(sg, i, t0); for (let k = 0; k < 6; k++) { const b = arc(sg, i, t0 + (2.75 - t0) * (k + 1) / 6); P(a, b, .0092, .0092, i > 6 ? 1 : 2, 0, .011, {tg: 2}); a = b } }
+  for (let i = 0; i < 8; i++) for (const sg of [1, -1]) { const t0 = .34 + (i > 4 ? (i - 4) * .30 : 0); let a = arc(sg, i, t0); for (let k = 0; k < 6; k++) { const b = arc(sg, i, t0 + (2.75 - t0) * (k + 1) / 6); P(a, b, .0092, .0092, i > 6 ? 1 : 2, 0, .011, {tg: 2}); a = b } }
   /* the spine: knobs, and over the shoulders and up the neck long broken quills of horn */
   const back = (y, x = 0) => { let z = -.5; for (let it = 0; it < 60; it++) { const d = sdAll(p, x, y, z); if (d < .001) break; z += d * .85 } return z };
-  for (let i = 0; i < 17; i++) { const y = .97 + i * .044, z = back(y), h = smooth(1.36, 1.60, y), b = y < 1.09 ? 0 : y < 1.29 ? 1 : 2, L = .014 + h * (.045 + .05 * rnd()); P([0, y, z + .012], [(rnd() - .5) * .02 * h, y - .012 - .05 * h, z - L], .0155, lerp(.010, .003, h), b, 0, .014, {tg: 2, hair: h * .6}); }
+  for (let i = 0; i < 17; i++) { const y = .97 + i * .044, z = back(y), h = smooth(1.36, 1.60, y), b = y < 1.09 ? 0 : y < 1.29 ? 1 : 2, L = .014 + h * (.045 + .05 * rnd()); P([0, y, z + .012], [(rnd() - .5) * .02 * h, y - .012 - .05 * h, z - L], .0165, lerp(.010, .0035, h), b, 0, .014, {tg: 2, hair: h * .6, fin: h > .2 ? 5 : 0}); }
   P([0, .95, -.075], [0, .76, -.150], .026, .015, 0, 0, .03, {tg: 2}); P([0, .76, -.150], [0, .54, -.215], .015, .004, 0, 0, .01, {tg: 2}); for (let i = 0; i < 6; i++) P([0, .90 - i * .058, -.112 - i * .0175], [0, .885 - i * .058, -.130 - i * .0175], .0135 - i * .001, .004, 0, 0, .010, {tg: 2});   // the stump of a tail
   /* ---- the neck: long, cords and knobs, the windpipe standing out in front ---- */
   const N = [J.nec, SHR_N2, SHR_N3, J.hea], nb = [3, SHRB.n2, SHRB.n3], nr = [.054, .036, .032, .040];
@@ -38,7 +38,7 @@ function shrBody() {
   for (let i = 0; i < 3; i++) { P(N[i], N[i + 1], nr[i], nr[i + 1], nb[i], 0, .035, {s: [.92, 1, 1.05], hair: .75});
     const ax = norm(sub(N[i + 1], N[i])), bk = norm(cross([1, 0, 0], ax)), o = (q, x, z) => add(q, add([x, 0, 0], mul(bk, z)));   // (bk: to the front)
     const s = dot(bk, [0, 0, 1]) > 0 ? 1 : -1; M(o(N[i], .027, s * .036), o(N[i + 1], .020, s * .027), .0105, .0088, nb[i], 0, .012, {tg: 1}); M(o(N[i], .041, -s * .010), o(N[i + 1], .028, -s * .007), .0105, .0088, nb[i], 0, .014, {tg: 1}); P(o(N[i], 0, s * .046), o(N[i + 1], 0, s * .034), .0140, .0118, nb[i], 0, .012, {tg: 1});
-    for (let k = 0; k < 3; k++) { const q = mix3(N[i], N[i + 1], (k + .3) / 3), r = lerp(nr[i], nr[i + 1], (k + .3) / 3); P(o(q, 0, -s * r * .85), add(o(q, (rnd() - .5) * .014, -s * (r + .018 + .030 * rnd())), [0, -.020, 0]), .0125, .0035, nb[i], 0, .012, {tg: 2, hair: .9}) } }
+    for (let k = 0; k < 3; k++) { const q = mix3(N[i], N[i + 1], (k + .3) / 3), r = lerp(nr[i], nr[i + 1], (k + .3) / 3); P(o(q, 0, -s * r * .85), add(o(q, (rnd() - .5) * .014, -s * (r + .018 + .030 * rnd())), [0, -.020, 0]), .0125, .0036, nb[i], 0, .012, {tg: 2, hair: .9, fin: 6 + i}) } }
   /* ---- the arms ---- */
   M([.175, 1.645, -.025], J.shL, .056, .058, 5, 0, .045); M(J.shL, at('shL', 'elL', .55), .056, .040, 5, 0, .04); M(at('shL', 'elL', .4), J.elL, .042, .030, 5, 0, .03);
   M([.245, 1.58, .020], [.375, 1.24, -.095], .026, .014, 5, 0, .025, {tg: 1}); M([.245, 1.60, -.065], [.40, 1.21, -.175], .024, .013, 5, 0, .025, {tg: 1});
@@ -53,7 +53,7 @@ function shrBody() {
   /* a thumb's hook at the wrist, forward: it climbs by it */
   M([.462, .575, .0], [.455, .560, .050], .016, .012, 7, 0, .012, {tg: 2}); M([.455, .560, .045], [.450, .525, .085], .0115, .007, 7, 11, .004, {tg: 6}); M([.450, .525, .085], [.448, .478, .083], .007, .001, 7, 11, .004, {tg: 6});
   /* ---- the legs: a bird's, bone below the knee ---- */
-  M([.080, .985, -.03], [.112, .90, .005], .060, .052, 11, 0, .05); M([.112, .90, .005], at('hiL', 'knL', .75), .058, .040, 11, 0, .04); M([.125, .86, .05], [.150, .60, .135], .020, .013, 11, 0, .02, {tg: 1}); M(J.knL, J.knL, .035, .035, 12, 0, .02, {tg: 2});
+  M([.080, .985, -.03], [.112, .90, .005], .060, .052, 11, 0, .05, {hair: .95}); M([.112, .90, .005], at('hiL', 'knL', .75), .058, .040, 11, 0, .04, {hair: .85}); M([.125, .86, .05], [.150, .60, .135], .020, .013, 11, 0, .02, {tg: 1}); M(J.knL, J.knL, .035, .035, 12, 0, .02, {tg: 2});
   M([.150, .55, .125], at('knL', 'anL', .45), .036, .024, 12, 0, .025); M([.150, .55, .140], J.anL, .017, .015, 12, 0, .015, {tg: 2}); M([.150, .50, .07], [.146, .19, -.090], .013, .010, 12, 0, .012, {tg: 1});
   M(J.anL, J.anL, .024, .024, 13, 0, .015, {tg: 4}); M([.145, .165, -.095], [.145, .195, -.150], .012, .002, 13, 0, .010, {tg: 2});
   M(J.anL, [.150, .052, .070], .021, .024, 13, 0, .016, {tg: 4}); M([.150, .048, .075], [.150, .046, .082], .027, .025, 13, 0, .014, {tg: 4});
@@ -104,9 +104,10 @@ const shrikeReady = () => MS.shr | 0;
 const SHR_ON = b => b < 18 || CHNB >= BN ? b : b == SHRB.n2 || b == SHRB.n3 ? 3 : b < SHRB.fR ? 7 : b < SHRB.tL ? 10 : b == SHRB.tL ? 13 : 16;
 async function shrMake() {
   sculptT = performance.now(); MS.shr = 0; for (const k in SHN) SHN[k] = null; shrPrograms(1);
-  const on = q => ({...q, bone: SHR_ON(q.bone), fur: q.hair || 0}), body = shrBody().map(on), head = shrHeadParts().map(on), K = q => q.mat == 11 || q.mat == MON_EYE;
+  const lowQ = Q === QUAL.low, on = q => ({...q, thin: q.fin || (lowQ && q.bone >= SHRB.fL && q.bone < SHRB.n ? q.bone < SHRB.fR ? 1 : q.bone < SHRB.tL ? 2 : q.bone - 21 : 0), bone: SHR_ON(q.bone), fur: q.hair || 0}),   // (thin: quills, and in the coarse body fingers and toes: they would come apart in it. Made with the claws, those of one number together)
+    body = shrBody().map(on), head = shrHeadParts().map(on), K = q => q.mat == 11 || q.mat == MON_EYE || q.thin;
   const bS = body.filter(q => !K(q)), hS = head.filter(q => !K(q)), B = await monMesh(bS, Q.res * 1.15, .06, false, shrLump), Hd = await monMesh(hS, Q === QUAL.high ? .0072 : .0088, .05, false, shrLumpHead);
-  const groups = new Map(); for (const q of body.filter(K)) { if (!groups.has(q.bone)) groups.set(q.bone, []); groups.get(q.bone).push(q) }
+  const groups = new Map(); for (const q of body.filter(K)) { const g = q.thin && q.mat != 11 ? 't' + q.thin : q.bone; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(q) }
   const merge = async (prs, r) => { const L = []; for (const pr of prs) if (pr.length) L.push(await monMesh(pr, r, .012, true)); let nv = 0, ni = 0; for (const m of L) { nv += m.nv; ni += m.idx.length } const by = new Uint8Array(nv * KITV), ix = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, i = 0; for (const m of L) { by.set(m.bytes, v * KITV); for (const k of m.idx) ix[i++] = k + v; v += m.nv } return {va: monVAO(by, ix), n: ni, t: nv > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT} };
   const claws = [...groups.values()], beak = head.filter(q => q.mat == 11 && q.tg == 6 && q.bone == 4), teeth = b => head.filter(q => q.mat == 11 && !q.tg && q.bone == b), low = head.filter(q => q.mat == 11 && q.tg == 6 && q.bone == 17), eyes = head.filter(q => q.mat == MON_EYE), res = Q === QUAL.low ? .0072 : Q === QUAL.med ? .0055 : .0046;
   SHN.clawsC = await merge(claws, res * 1.25); SHN.mouthC = await merge([beak, low, eyes], res * 1.1); SHN.hair = await skinHairMesh([B, Hd], 1);

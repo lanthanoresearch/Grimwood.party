@@ -101,7 +101,7 @@ function portPerson(ap) {
   const key = portKey(ap);
   let e = PORT.ent;
   if (!e || PORT.key != key) {
-    if (ap.mon) { e = mkMonster({id: 9991, mtype: mtypeOf(ap), skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35}); if (isSkin(e) && ap.fm) Object.assign(e, {fm: 1, form: 1, dis: ap.dis || AP0, wrD: 4}) }
+    if (ap.mon) { e = mkMonster({id: 9991, mtype: mtypeOf(ap), skin: clamp(ap.sk | 0, 0, PALM.length - 1), eye: .35}); if (isShrike(e)) e.look = (e.yaw || 0) + .8/* a beak is seen from the side */; if (isSkin(e) && ap.fm) Object.assign(e, {fm: 1, form: 1, dis: ap.dis || AP0, wrD: 4}) }
     else { e = mkHunter0({id: 9990, ap: cleanAp(ap), name: '', show: 1}); menuEquip(e, e.ap.st, true) }   // (dressed, with what they start with in hand and on the belt, as on the main menu)
     PORT.ent = e; PORT.key = key; e.settled = 0;
   }
@@ -163,7 +163,7 @@ function portDraw(ap, o = {}) {
     /* (the Skinwalker's head hangs low and far out before it: its picture is of that) */
     if (isSkin(e) && !full) { const h = e.rig.w.hea; ty = h[1] - .02 * k; hz = h[2] + 1.7; hs = h[0] * .8 }
     /* (the Shrike's is small, on a neck like a bird's: nearer) */
-    if (isShrike(e) && !full) { const h = e.rig.w.hea; k = .80 * m.h; ty = h[1] - .10 * k; hz = h[2]; hs = h[0] * .8 }
+    if (isShrike(e) && !full) { const h = e.rig.w.hea; k = 1.12 * m.h; ty = h[1] - .07 * k; hz = h[2]; hs = h[0] + e.rig.w.Rh[6] * .24 }
   }
   /* the camera, in front of the person (who faces +z), looking a little down; yaw: how far they are turned in the picture (0: to the camera) */
   const hy = fr.h * 1.2, hx = hy * asp;

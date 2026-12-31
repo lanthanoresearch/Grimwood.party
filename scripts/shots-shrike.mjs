@@ -67,7 +67,7 @@ await sheet('stun', 4, strip(`(()=>{const m=__sh();__go(m,20);m.wing.stun=1;m.wi
 await sheet('hit', 4, strip(`__go(Object.assign(__sh(),{pos:[0,9,0]}),80,{${up}})`, 8, 5, `(t,m)=>({vel:[0,max(-9,-(t-1.33)*12),1],wing:{air:1,hit:1}})`, by(6.5, 1, 4.5, 1.0), .42), 460, 400);
 await sheet('perch', 3, [[.6, 'front left'], [1.57, 'left'], [2.6, 'behind']].map(([a, t]) => [`(()=>{const m=window.__pc||(window.__pc=__go(__sh(),90,{wing:{perch:3}}));return[[m],'studio',${ang(a, 5.4, 1.6, .85, .32)}]})()`, t]));
 /* through its own eyes, where the game puts them (85 camFor) */
-const own = (js, q, l) => [`(()=>{const m=${js};m.fpv=1;const W=m.rig.w,hp=add(W.hea,m3v(W.Rh,[0,.2*MK,.62*MK])),fe=fightEye(m,1/60),st=add(m.pos,[0,lerp(2.75,2.2,m.rig.quad)+fe[1],1+fe[0]]),o=window.shrEye?shrEye(m,st,hp):madd(st,sub(hp,st),.35);window.__eyes=(window.__eyes||'')+'${l}: '+o.map((v,i)=>(v-m.pos[i]).toFixed(2))+' head '+W.hea.map((v,i)=>(v-m.pos[i]).toFixed(2))+' | ';m.noHead=1;setTimeout(()=>{m.noHead=0;m.fpv=0},0);return[[m],'day',o,add(o,[0,Math.sin(${q}),Math.cos(${q})]),.72]})()`, l];
+const own = (js, q, l) => [`(()=>{const m=${js};m.fpv=1;const W=m.rig.w,hp=add(W.hea,m3v(W.Rh,[0,.2*MK,.62*MK])),fe=fightEye(m,1/60),st=add(m.pos,[0,lerp(2.75,2.2,m.rig.quad)+fe[1],(window.__ff??(.30-(.42+.45*smooth(2,8,m.rig.sp||0))*(m.rig.wa||0)))+fe[0]]),o=window.shrEye?shrEye(m,st,hp):madd(st,sub(hp,st),.35);window.__eyes=(window.__eyes||'')+'${l}: '+o.map((v,i)=>(v-m.pos[i]).toFixed(2))+' head '+W.hea.map((v,i)=>(v-m.pos[i]).toFixed(2))+' | ';m.noHead=1;setTimeout(()=>{m.noHead=0;m.fpv=0},0);return[[m],'day',o,add(o,[0,Math.sin(${q}),Math.cos(${q})]),.72]})()`, l];
 const fp = (o, n, a, air) => `(()=>{const m=__go(Object.assign(__sh(),{pos:[0,${air?3:0},0],fpv:1}),${air?117:60},${air?`{${up}}`:'{}'});${a||''};return __go(m,${n},${o})})()`;
 const blow = (n, len, t, x, air) => own(fp(air?`{${up}}`:'{}', Math.round(t*60), `m.anim={n:'${n}',t:0,len:${len},hits:[],arm:0,dir:1,side:1,v:1${x||''}}`, air), -.15, `${n} ${t}${air?' flying':''}`);
 await sheet('own', 4, [own(fp('{}', 9), 0, 'on foot'), own(fp('{}', 9), -.8, 'looking down'), own(fp(`{vel:[0,0,7]}`, 40), -.1, 'running'), own(fp(`{vel:[0,0,7]}`, 52), -.1, 'running 2'),
@@ -80,8 +80,8 @@ await sheet('blows', 4, [...[1, 2, 3].flatMap(v => act('claw', .9, [.16, .3, .4,
 await sheet('blows2', 4, [...act('barge', .9, [.15, .3, .5, .7]), ...act('stomp', 1.0, [.2, .4, .55, .8], ',leg:0,pt:[0,0,1]'), ...act('slam', 1.1, [.2, .45, .6, .8]), ...act('mthrow', .9, [.2, .4, .5, .7]), ...act('claw', .9, [.12, .25, .4, .6], '', 1)], 460, 420);
 await sheet('states', 4, [
   [`(()=>{const m=__go(__sh(),50);m.crouch=true;__go(m,40);return[[m],'studio',${ang(.8, 6, 1.8, .8, .36)}]})()`, 'creeping'],
-  [`(()=>{const m=__go(__sh(),50);m.roarT=2;__go(m,40);return[[m],'studio',${ang(.6, 7, 1.8, 1.4, .46)}]})()`, 'roaring'],
-  [`(()=>{const m=__go(__sh(),50);m.state='kill';m.stT=.6;__go(m,30);return[[m],'studio',${ang(.8, 6, 1.8, 1.0, .36)}]})()`, 'killing'],
+  [`(()=>{const m=__go(__sh(),50);m.roarT=1.6;__go(m,36,(t,m)=>({roarT:m.roarT-1/60}));return[[m],'studio',${ang(.6, 7, 1.8, 1.4, .46)}]})()`, 'roaring'],
+  [`(()=>{const m=__go(__sh(),50);m.state='kill';m.kv=0;m.anim={n:'kill',t:0,len:3.7};__go(m,80);return[[m],'studio',${ang(.8, 6, 1.8, 1.0, .36)}]})()`, 'killing'],
   [`(()=>{const m=__go(__sh(),50);m.stag=1;__go(m,14);return[[m],'studio',${ang(.8, 6, 1.8, 1.0, .36)}]})()`, 'reeling'],
   [`(()=>{const m=__go(__sh(),50);m.state='dead';m.life=0;m.deadDir=1;__go(m,220);return[[m],'studio',${ang(.8, 6, 2.6, .4, .36)}]})()`, 'dead'],
   [`(()=>{const m=__go(Object.assign(__sh(),{pos:[0,5,0]}),100,{${up}});m.state='dead';m.life=0;m.wing.air=0;__go(m,24,(t,m)=>({vel:[0,m.vel[1]-.16,0]}));const p=m.rig.w.pel;return[[m],'studio',add(p,[4,1,5]),p,.40]})()`, 'shot down'],
@@ -89,6 +89,8 @@ await sheet('states', 4, [
   [`(()=>{const m=__go(Object.assign(__sh(),{pos:[0,3,0]}),100,{${up}});m.state='hold';__go(m,60,{${up}});const p=m.pos;return[[m],'studio',add(p,[5,.6,5]),add(p,[0,1,0]),.42]})()`, 'carrying']], 460, 420);
 await sheet('size', 1, [[`(()=>{const a=${idle},b=mkMonster({id:78,mtype:0}),c=mkMonster({id:79,mtype:1}),d=mkMonster({id:80,mtype:2}),h=mkHunter0({id:9991,ap:{...AP0},show:1});[b,c,d].forEach((m,i)=>{m.pos=[[-1.9,0,0],[2.1,0,0],[4.2,0,0]][i];m.vel=[0,0,0];for(let k=0;k<60;k++)m.rig.update(m,1/30,()=>0)});h.pos=[-3.3,0,0];for(let k=0;k<40;k++)h.rig.update(h,1/30,()=>0);return[[a,b,c,d,h],'studio',[.6,1.7,8.6],[.6,1.25,0],.30]})()`, '']], 1700, 760);
 await sheet('low', 2, [[`[[${idle}],'day',${ang(.62, 14.5, 1.6, 1.0, .13)}]`, 'far'], [`[[${idle}],'day',${ang(.62, 5.2, 1.35, 1.0, .34)}]`, 'near']], 900, 700);
+/* its picture on cards, on a profile and in a list */
+if (want('port')) save('port', await g.E(`(()=>{const L=[['full',420,560],['bust',420,420],['bust',160,160]].map(([f,w,h])=>portDraw({mon:1,mt:3,sk:0},{w,h,frame:f,dpr:1})),o=document.createElement('canvas');o.width=1000;o.height=560;const x=o.getContext('2d');x.fillStyle='#1d2126';x.fillRect(0,0,1000,560);let X=0;for(const c of L){if(c)x.drawImage(c,X,0);X+=c?c.width:0}return o.toDataURL('image/jpeg',.93)})()`));
 say('done');
 }
 if (import.meta.url === `file://${process.argv[1]}`) { const g = await start(); await run(g, arg('only', '').split(',').filter(Boolean)); console.log('oops', await g.E(`typeof OOPS=='object'?JSON.stringify(OOPS).slice(0,1500):''`), g.errs.slice(0, 5)); await g.close(); process.exit(0) }

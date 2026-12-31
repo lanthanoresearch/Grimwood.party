@@ -217,11 +217,11 @@ async function skinHairMesh(meshes, shr) {
       if (!(i & 63) && sculptDue()) await sculptRest();
       const o = i * KITV, x = f[i * FW], y = f[i * FW + 1], z = f[i * FW + 2], fur = m.fur[i]; if (fur < .22 || u8[o + 18] == 3) continue;
       /* it grows in patches; between them the hide is bare */
-      const pt = monN3(x * 5.5 + 40, y * 5.5, z * 5.5), th = lerp(.72, .34, fur); if (pt < th) continue;
-      const arm = u8[o + 24] >= 5 && u8[o + 24] < 11, leaf = !shr && rnd() < .018; if (rnd() > .42 * dens * smooth(th, th + .10, pt)) continue;
-      const n = norm([i8[o + 12], i8[o + 13], i8[o + 14]]), L = leaf ? .035 + .03 * rnd() : (shr ? .05 + .13 * rnd() * rnd() : arm ? .10 + .10 * rnd() : hd ? .06 + .08 * rnd() : .10 + .20 * rnd() * rnd() + .06 * rnd()) * (.7 + .5 * fur);
+      const pt = monN3(x * 5.5 + 40, y * 5.5, z * 5.5), th = lerp(.72, .34, fur); if (pt < th && !(shr && fur > .8)) continue;
+      const arm = u8[o + 24] >= 5 && u8[o + 24] < 11, leaf = !shr && rnd() < .018; if (rnd() > (shr && fur > .8 ? .5 * dens : .42 * dens * smooth(th, th + .10, pt))) continue;
+      const n = norm([i8[o + 12], i8[o + 13], i8[o + 14]]), L = leaf ? .035 + .03 * rnd() : (shr ? (y < 1.2 ? .07 + .10 * rnd() : .05 + .13 * rnd() * rnd()) : arm ? .10 + .10 * rnd() : hd ? .06 + .08 * rnd() : .10 + .20 * rnd() * rnd() + .06 * rnd()) * (.7 + .5 * fur);
       /* on all fours its belly (+z) is down: the hair falls that way over the flanks, and back along the spine */
-      const fall = shr ? [n[0] * .4, -.55, -.8] : arm ? [0, -1, -.35] : [n[0] * .3, -.75, .55], seg = leaf ? 1 : L > .13 ? 4 : 3; let d = norm(madd(madd(fall, n, .75), [rnd() - .5, rnd() - .5, rnd() - .5], .7)), q = madd([x, y, z], n, -.006); const pts = [q];
+      const fall = shr ? n[2] > .1 && y < 1.4 ? [n[0] * .5, -1, .12] : [n[0] * .4, -.55, -.8] : arm ? [0, -1, -.35] : [n[0] * .3, -.75, .55], seg = leaf ? 1 : L > .13 ? 4 : 3; let d = norm(madd(madd(fall, n, .75), [rnd() - .5, rnd() - .5, rnd() - .5], .7)), q = madd([x, y, z], n, -.006); const pts = [q];
       for (let k = 1; k <= seg; k++) { d = norm(madd(madd(d, fall, .30), [rnd() - .5, rnd() - .5, rnd() - .5], .35)); q = madd(q, d, L / seg); const [e, mm] = sd(q), of = .008 + .012 * k / seg; if (e < of && mm) { const g = mm.grad(q[0], q[1], q[2]); q = madd(q, g, of - e) } pts.push(q) }
       const st = norm(cross(d, n)), side = norm(madd(mul(st, 1), n, (rnd() - .5) * 1.2)), loose = rnd() < .45;
       S.push({pts, side, n, L, w: leaf ? L * .6 : (loose ? .030 : .017) * (.7 + .7 * rnd()), col: loose ? 3 : 1 + floor(rnd() * 2), leaf, b: [0, 1, 2, 3].map(k => u8[o + 24 + k]), g: [0, 1, 2, 3].map(k => u8[o + 20 + k]), r: floor(rnd() * 250) - 125});
