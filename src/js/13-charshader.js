@@ -11,6 +11,10 @@ layout(location=3)in vec3 m0;layout(location=4)in vec3 m1;layout(location=5)in v
 layout(location=12)in vec2 cV;/* under clothes (14d-cover): x drawn in under the cloth, y held behind it */
 uniform mat4 uVP,uB[${nb}];
 uniform int uKind;
+/* a direction of no length stays one with no length: 0/0 is no number, and a point that is no number draws a line from
+   the body to the end of the world (a hood's lining at the nostrils, owner message 375) */
+vec3 nrm0(vec3 v){float l=dot(v,v);return l>1e-20?v*inversesqrt(l):vec3(0.);}
+#define normalize nrm0
 layout(location=15)in vec4 cF;/* near people (16b-face): where on the face's skin map, and how much of it is there */
 uniform vec4 uMorph,uHair,uCover,uEx;uniform float uFace,uBr;
 uniform float uBlink,uTime,uTorn;uniform vec4 uSway;
@@ -56,6 +60,8 @@ void main(){
  /* loose cloth (14b-outfit: ghillie strips, scarf ends, hems; cM.y = how loose) lifts and flutters with movement */
  if(uKind==1&&cM.y>0.){float t=cM.y*cM.y,ph=dot(cP,vec3(31.,17.,23.));int Mk=int(cM.x*255.+.5);vec3 od=normalize(mat3(m)*(Mk==22?vec3(0.,-.2,1.):n));
   P.xyz+=od*t*(.003+.03*uSway.w)*(.7+.3*sin(uTime*(7.+3.*uSway.w)+ph))-uSway.xyz*t*.004+vec3(sin(uTime*2.1+ph),0.,cos(uTime*1.7+ph*1.3))*t*.003;}
+ /* nothing that swells, hangs or flutters ends far from where the bones put it; whatever does (or is no number) lies there */
+ {vec3 P0=(m*vec4(cP,1.)).xyz,D_=P.xyz-P0;float q_=dot(D_,D_);if(badF(q_)||q_>4.)P.xyz=P0;}
  vec3 tr_=uKind==0?(cB.x>cA.w?normalize(vec3(sign(cP.x)*.3,-1.,.2)):normalize(cP-vec3(0.,${(HUMLAND.top-.03).toFixed(3)},${HUMLAND.zc.toFixed(3)}))):normalize(vec3(0.,-1.,-.3));if(uKind==0&&cM.x*255.>1.5&&cM.x*255.<3.5)tr_=vec3(0.,0.,1.);/* (in the mouth: which way the face looks) */vT=mat3(m)*tr_;vNr=n;
  vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;vA=cA;vB=cB;vC=cC;vD=cD;vL=L;vHd=hd;gl_Position=uVP*P;
  /* depth only: a covered part of the body counts as a little further away than it is, and the scarf a little nearer,
