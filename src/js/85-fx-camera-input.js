@@ -89,6 +89,7 @@ const solo=()=>!!(G.setup&&G.setup.solo);const EDGE=['atk','thr','jump','f','g',
 function tick(dt){T0+=dt;if(WIN.busy)fenced('winter',winTick);/* the winter wood, made while people choose (30b) */fenced('input',padPoll,dt);fenced('logic',logic,dt);/* achievements (96b-ach) */if(typeof achTick=='function')fenced('ach',achTick,dt);fenced('map',mapTick);fenced('draw',draw,dt)}
 /* where its hands actually are decides where the person in them is */
 function grips(){for(const m of G.ents){if(m.mon&&m.anim&&(m.anim.n=='claw'||m.anim.n=='grab')){if(m.anim.t<.1||!m.atH){let b=3.9;m.atH=null;for(const h of hunters()){if(!alive(h))continue;const q=dist2(h.pos,m.pos);if(q<b&&dot(norm([h.pos[0]-m.pos[0],0,h.pos[2]-m.pos[2]]),dirOf(m.yaw))>.3){b=q;m.atH=h}}}const c=m.atH&&m.atH.rig.w.che;m.atP=c?[...c]:null}else if(m.mon)m.atH=m.atP=null;if(!m.mon||m.state!='kill'&&m.state!='hold')continue;const v=G.ents.find(x=>x.id==m.vic),W=m.rig.w;if(!v||!W||!W.haR)continue;const t=m.anim?m.anim.t:0,mouth=add(W.hea,m3v(W.Rh,[0,-.10,.50]));v.hd2=add(W.hea,m3v(W.Rh,[0,.02,.3]));
+  if(fightGrip(m,v))continue;/* (46e) */
   if(m.state=='hold'){/* chest between its hands, the hips hanging under (46c holdPlace) */const mid=mix3(W.haL,W.haR,.5);v.an={che:mid};continue}
   if(m.kv==0){const mid=mix3(W.haL,W.haR,.5);v.an={che:mid,spi:add(mid,[0,-.2,0])};if(t>1.95&&!m.fatal)v.an.top=mix3(add(mid,[0,.45,0]),mouth,smooth(1.95,2.3,t))}
   else if(m.kv==1)v.an=t<.5?{che:mix3(W.haL,W.haR,.4)}:{che:[...W.haL],pel:[...W.haR]};

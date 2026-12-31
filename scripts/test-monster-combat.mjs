@@ -56,10 +56,10 @@ ok(bg.n == 'barge' && bg.hurt.every(d => d > 10), 'attack at a gallop barges thr
 
 /* 4. the stomp */
 const st = await g.E(`(()=>{__reset();const h=hunters()[0];__put(h,2.4,.2);setState(h,'down');h.downT=30;__run(1.2);const l0=h.life;IN.e.atk=1;let n='',fd=9;
- __run(1.1,i=>{const a=G.me.anim;if(a&&a.n=='stomp'){n='stomp';if(a.t>.42&&a.t<.7){const W=G.me.rig.w,P=h.rig.w,s=W['ba'+(a.leg?'R':'L')],c=mix3(P.pel,P.che,.45);fd=min(fd,hypot(s[0]-c[0],s[2]-c[2]))}}});return JSON.stringify({n,hurt:+(l0-h.life).toFixed(1),fd:+fd.toFixed(2),st:h.state})})()`).then(JSON.parse);
+ __run(1.1,i=>{const a=G.me.anim;if(a&&a.n=='stomp'){n='stomp';if(a.t>.42&&a.t<.7){const W=G.me.rig.w,P=h.rig.w,c=mix3(P.pel,P.che,.45);/* (the Pale One: its hands, 46e) */for(const s of isPale(G.me)?[W.haL,W.haR]:[W['ba'+(a.leg?'R':'L')]])fd=min(fd,hypot(s[0]-c[0],s[2]-c[2]))}}});return JSON.stringify({n,hurt:+(l0-h.life).toFixed(1),fd:+fd.toFixed(2),st:h.state})})()`).then(JSON.parse);
 console.log(`stomp: ${st.n || 'none'}; damage ${st.hurt}; sole ${st.fd} m from their middle while planted; they are ${st.st}`);
 ok(st.n == 'stomp' && st.hurt > 20, 'attack at someone on the ground is a stomp that hurts them');
-ok(st.fd < .5, 'the sole comes down on the body');
+ok(st.fd < .5, process.env.MK == 'p' ? 'its hands come down on the body' : 'the sole comes down on the body');
 
 /* 5. grab, hold, and what follows */
 const grabCase = async (then) => g.E(`(()=>{__reset();const h=hunters()[0];__put(h,1.9,0);__run(.3);IN.e.grab=1;let held=0,gap=0,hurtM=0,far=0;const l0=G.me.life;

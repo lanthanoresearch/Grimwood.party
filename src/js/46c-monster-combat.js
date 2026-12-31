@@ -205,7 +205,9 @@ function monSwipe(m) {
   const H = monTarget(m);
   /* 1: the left arm comes across, 2: the right arm across, 3: the right arm back the other way, harder */
   const arm = m.combo == 1 ? 0 : 1, dir = m.combo == 3 ? -1 : 1;
-  m.anim = {n: 'claw', t: 0, len: .9, v: m.combo, arm, dir, tg: H ? H.id : null, rt: 0, hits: []}; m.cd = .1;
+  /* (each kind's own times: 46e. The movement of a blow that follows another begins further in, and its clock with it) */
+  const K = mfOf(m, 'claw'), i = m.combo - 1, t0 = K.t0[i];
+  m.anim = {n: 'claw', t: t0, len: K.len[i], v: m.combo, arm, dir, tg: H ? H.id : null, rt: t0, hits: []}; m.cd = .1;
   if (H) {
     let r = hypot(H.pos[0] - m.pos[0], H.pos[2] - m.pos[2]), th = monHitAt(r), L = monLead(H, th);
     /* it turns into the blow fast, but it turns: a heading, not a snap (monLunge, monCombatStep) */
@@ -223,7 +225,7 @@ function swipeBearing(a, t) {
 }
 /* this frame's slice of the arc: every hunter it passes through gets hit, once per swing */
 function swipeStep(m, a) {
-  if (a.t < .26 || a.t > .58) return;
+  if (a.t < mfOf(m, 'claw').from || a.t > .58) return;
   const b0 = a.bp ?? swipeBearing(a, .26), b1 = swipeBearing(a, min(a.t, .53)); a.bp = b1;
   const lo = min(b0, b1), hi = max(b0, b1), sg = Math.sign(b1 - b0) || 1, fw = dirOf(m.yaw), lf = [fw[2], 0, -fw[0]];
   for (const H of hunters()) {
@@ -246,7 +248,7 @@ function swipeStep(m, a) {
     const P = H.rig && H.rig.w, at = P && P.che ? [...P.che] : add(H.pos, [0, 1.25, 0]);
     if (H.helm && full && random() < .25) { dropItem(H, 'helm', [dir[0] * 4, 3.5, dir[2] * 4]); emit('snd', {n: 'clang', p: H.pos}) }
     if (full) slotTorn(H, dir);   // (what hangs on the back or the belt: 39m-slots)
-    monHitH(m, H, dmg, dir, lerp(.5, a.v == 3 ? 1.35 : 1.0, (k - MC.rakeK) / (1 - MC.rakeK)), a.v == 3 ? 'backhand' : 'claw', at);
+    monHitH(m, H, dmg, dir, lerp(.5, mfOf(m, 'claw').kn[a.v - 1], (k - MC.rakeK) / (1 - MC.rakeK)), a.v == 3 ? 'backhand' : 'claw', at);
     if (alive(H) && full && a.v == 3 && random() < .2) breakLimb(H, random() < .5 ? 0 : 1);
   }
   /* furniture, a fence, a bench: it comes apart (88g-smash) */
@@ -267,7 +269,7 @@ function swipeStep(m, a) {
 /* dmg: life taken; dir: world direction it shoves them; kn: how hard it knocks (.5 a stagger, 1 down, 1.4 flying) */
 function monHitH(m, H, dmg, dir, kn, how, at) {
   if (!alive(H)) { if (canStrike(m, H)) { m.ate = G.t; m.hs = .07; bodyStruck(m, H, dmg, dir, at) } return }
-  dmg *= mtOf(m).hit; if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */
+  dmg *= mtOf(m).hit; if (CLAWS.has(how)) dmg *= 1 - clawTake(H);/* cloth and leather take the edge off (39h-wear-guard) */ how = mfHow(m, how);
   H.lastMon = m.id; H.killer = null; m.ate = G.t; m.hs = .07;/* hit-stop: its swing hangs for a moment on the impact */
   cancelAct(H); H.fl = 1; H.hurtT = G.t; H.lastHow = how;
   /* (an AI creature does not always kill with it: 50c-left) */
@@ -275,7 +277,7 @@ function monHitH(m, H, dmg, dir, kn, how, at) {
   m.sd = (m.sd || 0) + min(dmg, max(0, H.life));/* damage dealt, for the results */
   H.life -= dmg; H.gore = min(1, (H.gore || 0) + dmg / 140);
   emit('mhit', {p: at, d: dir, n: dmg / 30, id: m.id, h: H.id});
-  emit('snd', {n: dmg > 34 ? 'crunch' : 'thud', p: at, v: 1});
+  emit('snd', {n: mfOf(m, 'hit')[dmg > 34 ? 1 : 0], p: at, v: mtypeOf(m) ? .7 : 1});
   /* a hard blow tears a scream out of them; a lighter one a cry (46d-screams) */
   if (!((dmg > 26 || kn >= .95) && H.life > 0 && random() < .7 && scream(H))) emit('snd', {n: 'hurt', p: H.pos, id: H.id});
   if (H.life <= 0) { H.fallK = [dir[0] * (1 + kn * 1.5), .3, dir[2] * (1 + kn * 1.5)]; H.vel = add(mul(dir, 2 + kn * 2.5), [0, 1 + kn, 0]); killH(H, how); return }
@@ -293,9 +295,9 @@ function monHitH(m, H, dmg, dir, kn, how, at) {
 
 /* ---------- the overhead smash ---------- */
 function smashHit(m, a) {
-  const f = dirOf(m.yaw), C = add(m.pos, [f[0] * 2.05, 0, f[2] * 2.05]); C[1] = surf(C[0], C[2], m.pos[1] + .5);
+  const f = dirOf(m.yaw), K = mfOf(m, 'smash'), C = add(m.pos, [f[0] * K.at, 0, f[2] * K.at]); C[1] = surf(C[0], C[2], m.pos[1] + .5);
   const ch = a.ch || 0, D = lerp(MC.smashD[0], MC.smashD[1], ch), R = MC.smashR * (.85 + .25 * ch);
-  emit('smash', {p: C, r: R, n: .6 + .6 * ch, id: m.id});
+  const fx = K.fx; emit('smash', {p: C, r: R * (.4 + .6 * fx), n: (.6 + .6 * ch) * fx, id: m.id});
   smashAt(m, C, R * .7, 3 + 2 * ch, f[0], f[2], 4 + 2 * ch);
   let n = 0;
   for (const H of hunters()) {
@@ -303,7 +305,7 @@ function smashHit(m, a) {
     const v = sub(alive(H) ? H.pos : bodyMid(H), C), r = hypot(v[0], v[2]); if (r > R || abs(v[1]) > 1.8) continue;
     /* the fists come down on this side of a wall: nobody behind it is touched */
     if (!monCanTouch(m, H) || !monCanTouch(m, H, add(C, [0, .6, 0]))) continue;
-    const k = 1 - .55 * clamp((r - .7) / (R - .7)), dir = r > .2 ? norm([v[0], 0, v[2]]) : f;
+    const k = 1 - .55 * clamp((r - .7) / (R - .7)), dir = K.under ? norm([v[0] * .3 + f[0] * .3, -1, v[2] * .3 + f[2] * .3]) : r > .2 ? norm([v[0], 0, v[2]]) : f;
     const P = H.rig && H.rig.w, at = P && P.che ? [...P.che] : add(H.pos, [0, lowBody(H) ? .3 : 1.2, 0]);
     monHitH(m, H, D * k, dir, lowBody(H) ? .6 : .8 + .7 * k, 'smash', at); n++;
     if (lowBody(H) && alive(H)) emit('stomp', {id: H.id, p: at, f: .7 * k});
@@ -315,10 +317,12 @@ function smashHit(m, a) {
 
 /* ---------- the barge ---------- */
 function monBarge(m, v) {
+  if (mfOf(m, 'barge').mv) { fightSpring(m, v); return }
   m.anim = {n: 'barge', t: 0, len: .8, v0: v, hits: [], side: random() < .5 ? 1 : -1}; m.cd = .3; m.yaw = atan2(m.vel[0], m.vel[2]);
   emit('snd', {n: 'growl', p: m.pos, id: m.id});
 }
 function bargeStep(m, a) {
+  if (mfOf(m, 'barge').mv) { fightRide(m, a); return }
   if (a.t < .04 || a.t > .46) return;
   const f = dirOf(m.yaw), lf = [f[2], 0, -f[0]], sp = hypot(m.vel[0], m.vel[2]);
   for (const H of hunters()) {
@@ -338,7 +342,7 @@ function bargeStep(m, a) {
 function monStomp(m, H) {
   const P = H.rig && H.rig.w, body = !alive(H) && P && P.pel ? bodyAim(m, H) : null, c = body ? body.p : P && P.pel ? mix3(P.pel, P.che || P.pel, .45) : add(H.pos, [0, .2, 0]);
   const v = sub(c, m.pos), lf = dirOf(m.yaw + PI / 2);
-  m.anim = {n: 'stomp', t: 0, len: 1.0, vid: H.id, bod: body ? 1 : 0, leg: v[0] * lf[0] + v[2] * lf[2] >= 0 ? 0 : 1, pt: c}; m.cd = .2;
+  m.anim = {n: 'stomp', t: 0, len: mfOf(m, 'stomp').len, vid: H.id, bod: body ? 1 : 0, leg: v[0] * lf[0] + v[2] * lf[2] >= 0 ? 0 : 1, pt: c}; m.cd = .2;
   emit('snd', {n: 'growl', p: m.pos, id: m.id, v: .7});
 }
 /* where it stands to bring that foot down: the body ~1 m in front of it, a little to that leg's side */
@@ -347,13 +351,13 @@ function stompMove(m, a, dt) {
   if (H && !a.bod && a.t < MC.stompAt - .05) { const P = H.rig && H.rig.w; if (P && P.pel) a.pt = mix3(P.pel, P.che || P.pel, .45) }
   const want = atan2(a.pt[0] - m.pos[0], a.pt[2] - m.pos[2]);
   if (a.t < .34) m.yaw = dampA(m.yaw, want, 10, dt);
-  if (a.t > .36) return [0, 0, 0];
+  const K = mfOf(m, 'stomp'); if (a.t > K.by) return [0, 0, 0];
   const f = dirOf(m.yaw), lf = [f[2], 0, -f[0]], s = a.leg ? -1 : 1;
-  const T = sub(sub(a.pt, mul(f, .95)), mul(lf, s * .34)), v = [T[0] - m.pos[0], 0, T[2] - m.pos[2]], d = hypot(v[0], v[2]);
+  const T = sub(sub(a.pt, mul(f, K.off)), mul(lf, s * K.side)), v = [T[0] - m.pos[0], 0, T[2] - m.pos[2]], d = hypot(v[0], v[2]);
   if (d < .08) return [0, 0, 0];
   /* it steps in at once (as a lunge does, 46-monster-play monLunge), not by accelerating into it: by the time the foot
      comes down it stands over them */
-  const sp = min(6.5, d / max(.08, .36 - a.t));
+  const sp = min(6.5 * .36 / K.by, d / max(.08, K.by - a.t));
   m.vel[0] = v[0] / d * sp; m.vel[2] = v[2] / d * sp; m.wv = [m.vel[0], m.vel[2]];
   return [v[0] / d, v[2] / d, sp];
 }
@@ -421,6 +425,7 @@ function heldFirm(e, t) {
 /* where its hands hold someone: between them (the rig's real hands), else in front of its chest */
 function holdPoint(m) {
   const W = m.rig && m.rig.w;
+  if (W && W.hug) return [...W.hug];   // (its own way of holding: 46e)
   if (W && W.haL && W.haR && m.rig.P && m.rig.P.pel) return mix3(W.haL, W.haR, .5);
   const f = dirOf(m.yaw); return add(m.pos, [f[0] * 1.15, 2.2, f[2] * 1.15]);
 }
@@ -447,6 +452,7 @@ function monWallHold(m) {
 function holdPlace(m, v) {
   monWallHold(m);
   const c = holdPoint(m), h = sizeOf(v);
+  if (fightDrag(m, v)) return;   // (by a leg, along the ground: 46e)
   v.pos = [c[0], c[1] - 1.22 * h, c[2]]; v.yaw = m.yaw + PI; v.vel = [m.vel[0], m.vel[1], m.vel[2]]; v.ground = false;
 }
 function monHoldStep(m, I, dt) {
@@ -496,7 +502,7 @@ function monRelease(m, v, how) {
     v.vel = [f[0] * 1.5, -7, f[2] * 1.5]; v.fallK = [f[0], -1, f[2]];
     emit('fling', {id: v.id, v: v.vel});
     const g = add(m.pos, [f[0] * 1.7, 0, f[2] * 1.7]); g[1] = surf(g[0], g[2], m.pos[1] + .5);
-    emit('smash', {p: g, r: 1.6, n: .7, id: m.id}); m.hs = .09; m.ate = G.t;
+    const fx = mfOf(m, 'slam').fx ?? 1; emit('smash', {p: g, r: 1.6 * fx, n: .7 * fx, id: m.id}); m.hs = .09; m.ate = G.t;
     const P = v.rig && v.rig.w, at = P && P.che ? [...P.che] : add(g, [0, .4, 0]);
     monHitH(m, v, MC.slamD * rnd(.9, 1.15), [0, -1, 0], .3, 'slam', at);
     if (alive(v)) { v.stun = max(v.stun || 0, 2); v.dz = min(1.5, (v.dz || 0) + .7); if (random() < .3) breakLimb(v, floor(random() * 4)) }
@@ -553,7 +559,7 @@ function thrownImpact(m, h, dt) {
 function trample(m) {
   m.airS = 0;/* on the ground: the next leap starts afresh (monTreeCatch) */
   const R = m.rig, W = R && R.w; if (!R || !R.ft || !W || !W.baL) return;
-  if (m.anim && m.anim.n == 'stomp') { m.ftWas = null; return }/* the deliberate stomp has its own blow (stompHit) */
+  if (m.anim && (m.anim.n == 'stomp' || m.anim.n == 'barge' && m.anim.vid != null)) { m.ftWas = null; return }/* the deliberate stomp has its own blow (stompHit) */
   const was = m.ftWas || (m.ftWas = [0, 0, 0, 0]);
   const v = hypot(m.vel[0], m.vel[2]), run = smooth(2, 7, v);
   const leap = G.t - (m.landT ?? -9) < .3 ? clamp((m.landV || 0) / 9) : 0;
@@ -651,7 +657,7 @@ const isMonHow = how => how in MON_DIE || /^mb_/.test(how);
    torn in two (kv 1); the parts stay in its hands. */
 function monFinish(m, v) {
   const kv = m.kvWant != null ? m.kvWant : random() < .5 ? 0 : 1;
-  m.kv = kv == 2 ? 1 : kv; m.fatal = false; m.kp = [...v.pos];
+  m.kv = mfOf(m, 'kill').mv ? m.kvWant == null ? (random() < .65 ? 2 : 0) : kv ? 2 : 0 : kv == 2 ? 1 : kv; m.fatal = false; m.kp = [...v.pos];
   /* carried well away from where it took them: that is a death of its own */
   v.taken = v.grabP && hypot(v.pos[0] - v.grabP[0], v.pos[2] - v.grabP[2]) > 25 ? 1 : 0;
   setState(m, 'kill'); m.anim = {n: 'kill', t: 0, len: 3.7, sp: monKillSpeed(m, v)}; m.vel = [0, 0, 0];
@@ -727,14 +733,14 @@ function monCombatStep(m, I, dt) {
     if (a.v == 1 && !a.hits.length && a.t < .3 && m.ground && I.ah) { a.ht = (a.ht || 0) + dt; if (a.ht >= MC.chargeT) { m.anim = {n: 'smash', t: a.t, len: 9, ch: 0, rel: null}; emit('snd', {n: 'growl', p: m.pos, id: m.id}); return } }
     swipeStep(m, a);
     /* a press during the swing (not the one that started it) is kept for the chain; the window for the next press runs from the end of the blow */
-    a.age = (a.age || 0) + dt; if (a.t >= .53) m.comboT = G.t;
+    a.age = (a.age || 0) + dt; if (a.t >= mfOf(m, 'claw').chain[a.v - 1] - .05) m.comboT = G.t;
     if (I.atk && a.age > .08) m.qAtk = 1;
-    if (m.qAtk && a.t >= MC.chainAt) { m.qAtk = 0; m.anim = null; monAttack(m, I); return }
+    if (m.qAtk && a.t >= mfOf(m, 'claw').chain[a.v - 1]) { m.qAtk = 0; m.anim = null; monAttack(m, I); return }
   } else if (a.n == 'smash') {
     if (a.rel == null) { a.ch = clamp((a.t - .1) / 1.0); if (!I.ah || a.t > 1.7) { a.rel = a.t; a.len = a.t + .85; emit('snd', {n: 'mswing', p: m.pos, id: m.id}) } }
     else if (!a.hit && a.t >= a.rel + MC.smashAt) { a.hit = 1; smashHit(m, a) }
   } else if (a.n == 'barge') bargeStep(m, a);
-  else if (a.n == 'stomp') { if (!a.hit && a.t >= MC.stompAt) { a.hit = 1; stompHit(m, a) } }
+  else if (a.n == 'stomp') { if (a.vid >= 0 && mfOf(m, 'stomp').hits) fightMaul(m, a); else if (!a.hit && a.t >= MC.stompAt) { a.hit = 1; stompHit(m, a) } }
   else if (a.n == 'grab') grabStep(m, a);
   if (I.atk && !m.qAtk && m.anim && m.anim.n != 'claw' && m.anim.t > m.anim.len - .4) m.qAtk = 1;
 }
