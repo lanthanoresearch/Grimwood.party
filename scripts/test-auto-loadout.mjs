@@ -82,6 +82,20 @@ meta = {...meta, ph: 'night'}; log = []; B.ev(`joinCode('ABCD');0`); pump(3); ok
 /* the public game: during its results they are dressed for the next one already */
 pump(); const pub = J(B, `LB.in=1;LB.joining=null;LB.code='ABCD';LB.loadId='';let n=100;while(pubGame(n+1).mode!='hunt'||pubGame(n).mode=='hunt')n++;PB.off=(900*n+600)*1000-Date.now();PB.at=0;G.phase='play';LB.cfg={pub:1,pn:n,mode:pubGame(n).mode,opt:{sea:0}};const a=loNow(myLoadouts()).id;G.phase='res';const b=loNow(myLoadouts()).id;PB.off=0;G.phase='menu';return [a,b]`);
 ok(pub.join() == 'l1,l3', 'the public game goes on to a hunt: the hunter is on before it begins', pub);
+const beh = J(B, `LB.in=1;LB.joining=null;LB.code='ABCD';let n=100;while(pubGame(n).mode!='hunt'||pubGame(n+1).mode=='hunt')n++;G.phase='res';G.setup={pub:{n:n-1}};LB.cfg={pub:1,pn:n,mode:'hunt',opt:{sea:0}};const a=loNow(myLoadouts()).id;G.setup=null;G.phase='menu';return a`);
+ok(beh == 'l3', 'the next one is on and this page is behind: dressed for that one, not for the one after', beh);
+/* who comes in during the results of the public game, before the lobby is ever seen: in the next night in the right clothes */
+B.ev(`__out.length=0;LB.host=false;LB.in=0;LB.hold=null;PB.wait=null;LB.code=LB.joining='ABCD';Net.room='ABCD';LB.loadId='';LOA.hand=null;let n=100;while(pubGame(n+1).mode!='hunt'||pubGame(n).mode=='hunt')n++;window.__n=n;PB.off=(900*n+600)*1000-Date.now();LB.peek={code:'ABCD',meta:{mode:pubGame(n).mode}};joinAsk('ABCD');0`);
+const d0 = B.ev(`__out.splice(0)`).map(x => JSON.parse(x)); const lobR = `Net.on.lob({from:'A',ph:'res',P:[{id:'A',name:'Ada'},{id:'B',name:'Bea',ap:{st:1}}],cfg:{pub:1,pn:__n,left:30,mode:pubGame(__n).mode,opt:{sea:0},mon:1}});0`;
+B.ev(`Net.on.ok({from:'A',res:1,nx:1});0`); B.ev(lobR); B.ev(lobR); const d1 = B.ev(`__out.splice(0)`).map(x => JSON.parse(x)).filter(m => m.t == 'load');
+ok(d0[0].load == 'Everyday' && d1.length == 1 && d1[0].load == 'Hunter', 'into the public game during its results: dressed for the next one, told once', [d0.map(m => m.load), d1.map(m => m.load)]);
+/* somebody else hosts, or the line was down: said once more, in case it got lost */
+B.ev(`Net.on.mig({from:'server',code:'ABCD',host:'C',old:'A'});0`); B.ev(lobR); B.ev(lobR); const d2 = B.ev(`__out.splice(0)`).filter(x => JSON.parse(x).t == 'load'); ok(d2.length == 1, 'another host: told once more, not more often', d2.length);
+/* held at the door while the next night begins: what kind it is now is asked again */
+B.ev(`window.__later=[];window.setTimeout=f=>{__later.push(f);return 1};PB.off=0;LB.in=0;LB.cfg=null;LB.joining=LB.code='ABCD';LB.peek=LOA.used={code:'ABCD',meta:{mode:'classic'}};Net.on.hold({from:'A',why:'cut'});__later.splice(0).forEach(f=>f());0`);
+const d3 = B.ev(`__out.splice(0)`).map(x => JSON.parse(x).t); B.ev(`Net.on.peek({from:'server',code:'ABCD',meta:{mode:'hunt'}});0`); const d4 = B.ev(`__out.splice(0)`).map(x => JSON.parse(x));
+ok(d3.join() == 'peek' && d4.length == 1 && d4[0].t == 'join' && d4[0].load == 'Hunter', 'held at the door as another night begins: asked again, and dressed for that one', [d3, d4.map(m => [m.t, m.load])]);
+B.ev(`LB.joining=null;LB.hold=null;LB.code='';window.setTimeout=()=>0;0`);
 /* said once in a night nobody saw it before, and never to the monster */
 const say = J(B, `LOA.why='sea1';LOA.name='Cold gear';LOA.said='';G.me={mon:1};const m=loLine();G.me={};const a=loLine(),b=loLine();G.me=null;return [m,a,b]`);
 ok(say.join('|') == '|Cold gear is on for Winter.|', 'into a night without having seen it: said once, not to the monster', say);

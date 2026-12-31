@@ -26,7 +26,7 @@ const boot = async (size, name, on) => { const [w, h, touch] = {desk: [1440, 810
 try {
 for (const size of ['desk', 'side', 'up'].filter(s => !only || s == only)) {
   console.log('--- ' + size);
-  const g = await boot(size, 'Ada'), press = s => size == 'desk' ? g.p.click(s) : g.p.tap(s);
+  /* (a name is one person's: another one for each size) */ const g = await boot(size, 'Ada ' + size), press = s => size == 'desk' ? g.p.click(s) : g.p.tap(s);
   /* ---------- Customize ---------- */
   await g.E(`openCust('top');0`); await press('#loBtn'); await shot(g, size + '-1-list');
   ok(await g.E(`[...document.querySelectorAll('.loWhenV')].map(e=>e.textContent).join()`) == 'Never,Never,Never', 'each loadout says when it comes on: never, to begin with');
@@ -52,15 +52,19 @@ for (const size of ['desk', 'side', 'up'].filter(s => !only || s == only)) {
   await g.E(`lobbyLeave();toMenu();0`);
   /* ---------- a host and somebody who joins ---------- */
   await g.E(`SET.mode='classic';SET.fill=false;saveSet();hostGame(0,false,'');0`); await until(g, `LB.code`); await g.E(`LB.locked=1;pushLobby();lobbyUI();0`);
-  const j = await boot(size, 'Bea', {l3: ['hunt'], l2: ['sea1']}), code = await g.E('LB.code');
+  const j = await boot(size, 'Bea ' + size, {l3: ['hunt'], l2: ['sea1']}), code = await g.E('LB.code');
   await j.E(`window.__sent=[];{const s=Net.send;Net.send=function(t,...a){__sent.push(t);return s.call(this,t,...a)}}window.__ring=[];{const s=lobDress;lobDress=(h,ap,sig)=>{if(h===G.ents[1])__ring.push(ap.st);s(h,ap,sig)}}joinCode('${code}');0`);
-  ok(await until(j, `!$('lobby').hidden&&LB.players.length==2`) && await until(g, `(LB.players.find(p=>p.name=='Bea')||{}).load=='Cold gear'`), 'somebody comes into a winter lobby and everybody sees them dressed for it', await J(g, `return LB.players.map(p=>[p.name,p.load])`));
+  ok(await until(j, `!$('lobby').hidden&&LB.players.length==2`) && await until(g, `(LB.players.find(p=>/^Bea/.test(p.name))||{}).load=='Cold gear'`), 'somebody comes into a winter lobby and everybody sees them dressed for it', await J(g, `return LB.players.map(p=>[p.name,p.load])`));
   ok((await J(j, `return [$('bLobLoad').textContent,__ring.join(),__sent.filter(t=>t=='load').length]`)).join('|') == 'Cold gearFor Winter|2|0', 'dressed once, nothing to change', await J(j, `return [$('bLobLoad').textContent,__ring,__sent]`));
   bad = await fit(j, '#loadRow'); ok(!bad.length, 'your bar fits', bad); await shot(j, size + '-7-lobby');
-  await g.E(`SET.mode='hunt';svL();0`); ok(await until(g, `LB.players.find(p=>p.name=='Bea').load=='The big hunter'`), 'the host makes it a hunt: the hunter comes on');
+  await g.E(`SET.mode='hunt';svL();0`); ok(await until(g, `LB.players.find(p=>/^Bea/.test(p.name)).load=='The big hunter'`), 'the host makes it a hunt: the hunter comes on');
   await sleep(3500); ok((await J(j, `return [$('bLobLoad').textContent,__ring.join(),__sent.filter(t=>t=='load').length]`)).join('|') == 'The big hunterFor Hunt the monster|2,3|1', 'changed once in the ring, told once', await J(j, `return [$('bLobLoad').textContent,__ring,__sent]`));
   await shot(j, size + '-8-lobby-hunt'); bad = await fit(j, '#loadRow'); ok(!bad.length, 'your bar fits', bad);
   await (size == 'desk' ? j.p.click('#bLobLoad') : j.p.tap('#bLobLoad')); await shot(j, size + '-9-lobby-pick'); bad = await fit(j, '#lobLo'); ok(!bad.length, 'the list fits', bad); await j.E(`lobPop('');0`);
+  if (size == 'desk') {   // the first one into the public game: never saw a lobby, so it is said as the night begins
+    await g.E(`lobbyLeave();toMenu();{const m=pubGame(pubStartAt(pubTime()).n).mode;for(const l of ME.loadouts)delete l.on;loGive(ME.loadouts,'l3',m);lookSave()}openPlay();pubFind();0`);
+    ok(await until(g, `G.phase=='cut'&&G.me`, 90000) && (await J(g, `$('toast').hidden=true;modeIntro();return [G.me.ap.st,$('toast').hidden,$('toast').textContent]`)).join('|').startsWith('3|false|The big hunter is on for '), 'the first into the public game: dressed for it, and told once', await J(g, `return [G.phase,G.me&&G.me.ap.st,$('toast').hidden,$('toast').textContent]`));
+  }
   for (const q of [g, j]) { ok(!q.errs.filter(e => !/WebSocket|ERR_|favicon/.test(e)).length, 'no page errors', q.errs.slice(0, 3)); await q.p.context().close() }
 }
 } catch (e) { ok(false, e.stack.split('\n').slice(0, 4).join(' ')); if (shots) for (const [i, g] of all.entries()) await g.p.screenshot({path: join(shots, 'failed-' + i + '.png')}).catch(() => 0) }

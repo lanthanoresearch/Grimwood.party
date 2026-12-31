@@ -13,8 +13,9 @@ but you can." The code: `src/js/93e-auto-loadout.js`.
   came on. Whoever goes into a night without having seen it (the public game, one that is running) is told once, in one line.
 
 ## What was decided
-- **Picked by hand stays** for that game, also after a reload and when you go out and in again. It gives way only when the night becomes one that has *another*
-  loadout of its own than when you picked. Back in the kind of night you picked it in, it is yours again. Picking the one that came on by itself is as if
+- **Picked by hand stays** for that game, also after a reload and when you go out and in again. It gives way only when the host makes it a season or mode with
+  a loadout of its own (the same one you had put aside in another kind of night, too). Back in the kind of night you picked it in,
+  it is yours again. Picking the one that came on by itself is as if
   you had picked nothing.
 - **Nothing of yours is changed.** What you wear in a game is worked out each time from three things: your pick, the kind of night, and the loadout of the
   main menu. The loadout of the main menu stays what it was; so there is nothing to put back when you leave, and an unsaved look is never touched.
@@ -28,6 +29,9 @@ but you can." The code: `src/js/93e-auto-loadout.js`.
 - Going in by a code, a link or a friend, the page first asks the server what kind of night it is (`peek`), only if you have such a loadout: into a running
   night you come dressed for it. No answer in 1.5 s: in you go.
 - The public game goes from its results straight into the next one: during the results everybody is dressed for that one already, so the host takes `load` then too.
+  Who comes in during those results stands at the door until the next one: dressed for that one as well (`LB.cfg.ph`, `.of`).
+- Held at the door while a night begins (`hold`, `cut`): the server is asked again what kind of night it is.
+- After a lost line, or when somebody else hosts, it is said once more (`loAgain`): what was said last may never have arrived.
 
 ## Tests
 - `scripts/test-auto-loadout.mjs`: the rules, and a host with a joiner, in Node. `scripts/test-auto-loadout-ui.mjs size=desk|side|up [shots=dir]`: the screen.

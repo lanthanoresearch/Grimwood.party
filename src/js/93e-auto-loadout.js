@@ -46,14 +46,20 @@ const LOA = {told: '', why: '', name: '', said: '', ask: null, t: 0, used: null,
 /* the kind of night this is or will be, as far as it is known here */
 function loKind() {
   const of = c => ({mode: c.mode || 'classic', sea: c.opt && typeof c.opt == 'object' ? seaOf(c.opt) : +c.sea ? WINTER : SUMMER});
+  const pub = n => of({...pubGame(n), opt: SET_DEF.opt});
   if (LB.host) return of(SET);
-  if (LB.joining) {   // on the way in: the next public game when we are held for it, else what the server said of it
-    if (LB.hold && PB.wait) return of(pubGame(PB.wait.n));
+  const c = LB.in && LB.code && LB.cfg;
+  if (LB.joining && !(c && c.of == LB.joining)) {   // on the way in: the next public game when we are held for it, else what the server said of it
+    if (LB.hold && PB.wait) return pub(PB.wait.n);
     const p = LB.peek; return p && p.code == LB.joining && p.meta && p.meta.mode ? of(p.meta) : null;
   }
-  const c = LB.in && LB.code && LB.cfg; if (!c) return null;
-  /* the public game goes from its results straight into the next one: dressed for that one already */
-  if (c.pub && (G.winner || G.phase == 'rise' || G.phase == 'res')) return of(pubGame(pubStartAt(pubTime() + (PB.at ? max(0, (PB.at - performance.now()) / 1000) : 0), +c.pn || 0).n));
+  if (!c) return null;
+  /* the public game goes from its results straight into the next one: dressed for that one already (also who came in during
+     them and still stands at the door; not when the next one is on and this page is behind) */
+  if (c.pub) {
+    const door = G.phase == 'menu', left = door ? +c.left || 0 : PB.at ? max(0, (PB.at - performance.now()) / 1000) : 0;
+    if (door ? c.ph == 'res' : (G.winner || G.phase == 'rise' || G.phase == 'res') && !(G.setup && G.setup.pub && +c.pn > +G.setup.pub.n)) return pub(pubStartAt(pubTime() + left, +c.pn || 0).n);
+  }
   return of(c);
 }
 /* what was picked by hand in this game (kept with its code, so it is still so after a reload or going back in) */
@@ -76,12 +82,15 @@ function loTold(l) {
 /* in step with the kind of night: your own page shows what you wear at once, whatever older list the host still sends, and the others
    are told once for each change (never again for the same thing, so nothing can go back and forth over the net) */
 function loSync() {
-  if (!LB.host && (!LB.in || LB.joining || LB.hold)) return;
+  if (!LB.host && (!LB.in || LB.hold || LB.joining && G.phase == 'menu' && !(LB.cfg && LB.cfg.ph == 'res'))) return;
   const me = LB.players.find(p => p.id == Net.id), l = me && lobLoadNow(); if (!l) return;
   me.ap = cleanAp(l.ap); me.load = limitText(String(l.name || 'Loadout'), TITLE_MAX);
   if (LOA.told == loSig(l)) return;
   loTold(l); if (LB.host) pushLobby(); else Net.send('load', {ap: me.ap, load: me.load});
 }
+/* the line was down, or somebody else hosts now: what we said last may never have arrived, so it is said once more */
+const loAgain = () => { LOA.told = '' };
+{ const u0 = netUp; netUp = () => { loAgain(); u0() } }
 /* going in by a code, a link or a friend, with loadouts that come on by themselves: what kind of night it is is asked first, or
    somebody who comes into a running one would stand there in the wrong clothes. No answer: in we go */
 function loAsk(c, then) {
@@ -99,7 +108,9 @@ function loAsked(m) {
 
 /* ---------- what you see of it ---------- */
 /* 'For Winter', under its name where the loadout is shown in a game ('' when it did not come on by itself) */
-function loWhy() { const k = loNow(lobLoadList()).k; if (k) LOA.said = LB.code + k; return k ? 'For ' + loWhenName(k) : '' }
+function loWhy() { const k = loNow(lobLoadList()).k; return k ? 'For ' + loWhenName(k) : '' }
+/* it stands on the screen now: nobody has to be told again (the page behind the way into the public game does not count) */
+function loSeen() { if (!$('lobby').hidden && !$('loadRow').hidden) { const k = loNow(lobLoadList()).k; if (k) LOA.said = LB.code + k } }
 /* alone, the button with your loadout stands over Start; in a lobby it is in your bar */
 function loRowAt(al) { const r = $('loadRow'), B = $('lbar'); if (al == (r.parentNode == B)) (al ? $('bGo') : $('poseRow')).before(r) }
 /* into a night without having seen it (the public game, one that is running): said once */

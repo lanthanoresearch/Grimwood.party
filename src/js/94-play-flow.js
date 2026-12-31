@@ -454,7 +454,7 @@ function lobbyUI() {
   $('poseRow').hidden = !inlobby; if (!inlobby) lobPoseBox(false);
   /* loadouts are chosen in the lobby, never before it; alone there is no lobby, so when one comes on by itself it says so over Start */
   const why = LL.length ? loWhy() : '';
-  $('loadRow').hidden = !LL.length || !inlobby && !(al && (why || LB.loadId)); loRowAt(al);
+  $('loadRow').hidden = !LL.length || !inlobby && !(al && (why || LB.loadId)); loRowAt(al); loSeen();
   if (LL.length) {
     segL.textContent = '';
     const l = curL || LL[0], i = Math.max(0, LL.indexOf(l)), nm = cleanTitle(String(l.name || 'Loadout')) || 'Loadout';
@@ -829,7 +829,7 @@ Object.assign(Net.on, {
     lateJoin(p, rm);
   },
   /* a host keeping us waiting: the sunset is on, or they are on the results */
-  hold(m) { if (LB.host || !LB.joining || G.phase != 'menu') return; LB.hold = HOLD[m.why] ? m.why : 'res'; LB.in = 0; joinMsg(HOLD[LB.hold], 'wait'); const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), LB.hold == 'next' || LB.hold == 'mode' || LB.hold == 'half' ? 6000 : 2500); clearTimeout(joinCode.t) },
+  hold(m) { if (LB.host || !LB.joining || G.phase != 'menu') return; LB.hold = HOLD[m.why] ? m.why : 'res'; LB.in = 0; joinMsg(HOLD[LB.hold], 'wait'); const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => m.why == 'cut' ? loAsk(c, () => joinAsk(c))/* (it can be another kind of night than when we first asked) */ : joinAsk(c), LB.hold == 'next' || LB.hold == 'mode' || LB.hold == 'half' ? 6000 : 2500); clearTimeout(joinCode.t) },
   ok(m) {
     LB.hostId = m.from; LB.in = 1; LB.hold = null; clearTimeout(joinCode.r); clearTimeout(joinCode.t);
     /* let in to a night that is on: the whole night comes next ('resume'), and building it takes a moment */
@@ -907,15 +907,15 @@ Object.assign(Net.on, {
     if (LB.host) return;
     LB.hostId = m.from; LB.lostAt = 0;   // inputs go to the host only
     const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), mk: p.mk ? 1 : undefined, load: limitText(cleanName(p.load || ''), TITLE_MAX) || undefined, st: lobStClean(p.st), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined, po: lobPoOf(p) || undefined}));
-    const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}};
+    const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}, ph: m.ph, of: LB.code};   // (ph, of: where the game is and whose this is, 93e)
     if (m.pids && typeof m.pids == 'object') LB.pids = m.pids;
     /* the host went back to the lobby while we look at the results: everyone stays together, so we go too */
     if (m.ph == 'lobby' && G.phase == 'res' && LB.in && !LB.gone && LB.code && $('end').hidden == false && !RS.hist) { LB.players = P; LB.cfg = cfg; nextNight(); toast('Back in the lobby with everyone'); return }
     /* a night or the results: the lobby screen is not for now (someone held at the door keeps waiting) */
     if (m.ph && m.ph != 'lobby' || G.phase != 'menu') { if (LB.in || G.phase != 'menu') { LB.players = P; LB.cfg = cfg; loSync() } return }
+    LB.in = 1; LB.players = P; LB.cfg = cfg;
     if (LB.hold) { LB.hold = null; joinAsk(LB.joining) }   // the host is back in the lobby: in we go
-    LB.in = 1; LB.joining = null; clearTimeout(joinCode.t);
-    LB.players = P; LB.cfg = cfg;
+    LB.joining = null; clearTimeout(joinCode.t);
     /* the host's list has lost us (the host's page reloaded and took the game back): say we are here again */
     if (!P.some(p => p.id == Net.id) && Date.now() - (LB.rejoinAt || 0) > 4000) { LB.rejoinAt = Date.now(); rejoinSay() }
     if ($('lobby').hidden) show('lobby');
@@ -930,7 +930,7 @@ Object.assign(Net.on, {
   /* the host left: the server made someone else host (maybe us). The code stays the same. */
   mig(m) {
     if (m.from != 'server' || !LB.code || m.code != LB.code) return;
-    LB.hostId = m.host;
+    LB.hostId = m.host; loAgain();
     if (m.host == Net.id) { becomeHost(String(m.old || ''), m.who); return }
     /* still knocking: the old host may never have seen it, so ask the new one */
     if (LB.joining && !LB.in && G.phase == 'menu') { const c = LB.joining; clearTimeout(joinCode.r); joinCode.r = setTimeout(() => joinAsk(c), 400); return }
