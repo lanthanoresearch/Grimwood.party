@@ -14,8 +14,8 @@ if (P('cast')) {
   ok(J(`monsters().map(monCalled).sort()`).join() == 'The Beast,The Pale One', 'they are called by what they are', J(`monsters().map(monCalled)`));
   ok(E(`mwText(mwNight())`) == 'Monsters: the Beast and the Pale One', 'the sunset says which are about: ' + E(`mwText(mwNight())`));
   const cast = (k, n) => J(`castKinds('${k}',${n})`);
-  ok(cast('b', 3).join() == '0,0,0' && cast('p', 2).join() == '1,1' && new Set(cast('o', 2)).size == 2 && cast('o', 3).sort().join() == '0,1,2', 'the Beast, the Pale One, one of each: what was asked for');
-  const r = Array.from({length: 600}, () => cast('r', 1)[0]), n = [0, 1, 2].map(k => r.filter(x => x == k).length); ok(n.every(x => x > 150 && x < 250), `random: about a third each (${n} of 600)`);
+  ok(cast('b', 3).join() == '0,0,0' && cast('p', 2).join() == '1,1' && new Set(cast('o', 2)).size == 2 && new Set(cast('o', 3)).size == 3, 'the Beast, the Pale One, one of each: what was asked for');
+  const r = Array.from({length: 600}, () => cast('r', 1)[0]), n = [0, 1, 2, 3].map(k => r.filter(x => x == k).length); ok(n.every(x => x > 105 && x < 200), `random: about a quarter each (${n} of 600)`);
   ok(E(`mkOf({mon:1})`) == 'b' && E(`mkOf({mon:1,mk:'x'})`) == 'b' && E(`mkOf({mon:1,mk:'o'})`) == 'r' && E(`mkOf({mon:2,mk:'o'})`) == 'o', 'no choice, or one this page does not know, is the Beast; one of each needs two');
   ok(E(`SET_DEF.mk`) == 'b', 'a new game has the Beast, as before');
   /* people on a page from before there were two */

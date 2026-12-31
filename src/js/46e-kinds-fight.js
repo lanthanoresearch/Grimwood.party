@@ -39,7 +39,7 @@ const MFIGHT = {
 const mfOf = (m, k) => { const r = MFIGHT[k]; return r[mtypeOf(m)] || r[0] };
 /* what killed them, where the Beast's own words would be wrong (46c MON_DIE) */
 const MF_DIE = {backhand: 'claw', smash: 'pounce', ram: 'pounce', crush: 'claw', slam: 'neck'};
-const mfHow = (m, how) => mfOf(m, 'claw').mv && MF_DIE[how] || how;   // (a kind that moves as the Beast kills as it does)
+let mfHow = (m, how) => mfOf(m, 'claw').mv && MF_DIE[how] || how;   // (a kind that moves as the Beast kills as it does)
 
 /* ---------- the movements ----------
    A movement is moments [t, what, how it gets there]; between two of them everything glides, before the first and where nothing

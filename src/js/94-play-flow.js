@@ -414,7 +414,7 @@ function lobbyUI() {
   for (const [v, a, b] of [['rand', 'Either', 'Random'], ['me', 'Monster', 'Me'], ['ai', 'Hunted', 'AI']]) tileRename($('sWho').querySelector(`[data-v=${v}]`), al ? a : b);
   /* no monster: nothing about it is asked. A mode that needs one (the hunt) says so on the button, which stays in its place */
   const nm = setMon(c), need = !!modeOf(c).one, m0 = $('sMon').querySelector('[data-v="0"]');
-  if (nm && MS.beast) { const K = mcKinds(c), has = k => K.includes(k) || K.includes('r'); if (has('p')) paleBuild(); if (has('s')) skinBuild() }   // (made in slices while people wait: 19-monster)
+  if (nm && MS.beast) { const K = mcKinds(c), has = k => K.includes(k) || K.includes('r'); if (has('p')) paleBuild(); if (has('s')) skinBuild(); if (K.includes('f')) shrikeBuild() }   // (made in slices while people wait: 19-monster)
   $('whoRow').hidden = $('wakeRow').hidden = $('advMon').hidden = !nm; $('monsec').classList.toggle('none', !nm); $('roleRow').hidden = al || stg || !mcChance();
   m0.classList.toggle('na', need); m0.setAttribute('aria-disabled', need); m0.lastChild.textContent = need ? 'Needs one' : '';
   $('code').textContent = LB.code || '····'; $('bCopy').disabled = $('bShareG').disabled = !LB.code;
@@ -1370,7 +1370,7 @@ function advSum(c, o) {
   const pick = (id, v) => { const b = $(id).querySelector(`button[data-v="${v}"]`); return tileName(b) };
   const off = ITEM_GROUPS.flatMap(g => g[1]).filter(([k]) => (o.items || {})[k] === false).length;
   /* what that much life (40-sim MON_TOUGH; the tile says how much) means in shots (MON_GUN) */
-  { const n = t => ceil((MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1]) * t.life / MON_GUN.revolver), L = mcPlan(c), F = L.filter(s => mxV({mx: s.x}, 't') == null)/* (those with a life of their own: 94m) */, K = F.map(s => s.k), T = MTYPES.filter(t => K.includes(t.k) || K.includes('r'));
+  { const n = t => ceil((MON_TOUGH[o.tough ?? 1] || MON_TOUGH[1]) * t.life / MON_GUN.revolver), L = mcPlan(c), F = L.filter(s => mxV({mx: s.x}, 't') == null)/* (those with a life of their own: 94m) */, K = F.map(s => s.k), T = MTYPES.filter(t => K.includes(t.k) || K.includes('r') && !t.soon);
     $('toughH').textContent = L.length && !F.length ? (L.length > 1 ? 'Each has' : 'It has') + ' its own, under Monsters' : (T.length > 1 ? 'About ' + T.map((t, i) => n(t) + (i ? '' : ' revolver shots to kill') + (i ? ' for ' : ' ') + lowA(t.n)).join(', ') : `About ${n(T[0] || MTYPES[0])} revolver shots to kill ${F.length < L.length && T[0] ? lowA(T[0].n) : 'it'}`) }
   $('wxD').textContent = wxSay(seaOf(o), o.wx | 0);
   /* how well the AI plays it counts only when it can be the AI */

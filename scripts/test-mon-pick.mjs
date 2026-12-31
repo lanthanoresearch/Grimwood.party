@@ -27,7 +27,7 @@ try {
   await A.E(`$('lwho').click();0`); await C.E(`$('lwho').click();0`); ok(await A.E(`lobPopOn()`) == 'lobMon' && (await cards(A)).join() == 'The monster / Random person / The Beast', 'one monster: one card, called the monster', await cards(A));
   ok(Object.values(await could(A)).every(x => x == 'true '), 'everybody may be drawn to begin with', await could(A));
   const names = await choose(A, 0, 'who', 'Bram'); ok(names.join() == 'Random person,AI,Ada (you),Bram,Cleo', 'who: by chance, the AI, or anybody here', names);
-  const kinds = await choose(A, 0, 'kind', 'The Pale One'), table = await A.J(`MTYPES.map(t=>t.n)`); ok(kinds.join() == [...table, 'Random'].join(), 'which: every kind in the table, and random', kinds);
+  const kinds = await choose(A, 0, 'kind', 'The Pale One'), table = await A.J(`MTYPES.filter(t=>!t.soon).map(t=>t.n)`); ok(kinds.join() == [...table, 'Random'].join(), 'which: every finished kind in the table, and random', kinds);
   await C.until(`$('mcLob').textContent.includes('Bram')&&$('mcLob').textContent.includes('The Pale One')`, 'the others see it at once'); await B.until(`$('mcLob').textContent.includes('Bram (you)')&&monWill(LB.players.find(p=>p.id==Net.id))`, 'and Bram reads that it is them');
   ok(await C.E(`[...$('mcLob').querySelectorAll('button')].every(b=>b.disabled)&&(mcAskWho(0),!DLG.on)`), 'a guest changes nothing'); ok(await A.E(`castNight().setup.ents.filter(d=>d.mon).map(d=>d.name+d.mtype).join()`) == 'Bram1', 'the night has just that');
   /* two, one of them drawn; who could be */

@@ -129,7 +129,7 @@ function mcAskWho(i) {
 }
 function mcAskKind(i) {
   if (!mcCan()) return; const L = mcNow(), k = L[i].k, put = k => () => { const L = mcNow(); if (L[i]) { L[i] = {...L[i], k}; mcSet(L) } };
-  mcList('Which is ' + lowA(mcNth(i, L.length)) + '?', '', [...MTYPES.map(t => [mcKindI(t.k), t.n, t.s, k == t.k, put(t.k)]), [mcKindI('r'), 'Random', 'Any of them', k == 'r', put('r')]]);
+  mcList('Which is ' + lowA(mcNth(i, L.length)) + '?', '', [...MTYPES.filter(t => !t.soon || k == t.k).map(t => [mcKindI(t.k), t.n, t.s, k == t.k, put(t.k)]), [mcKindI('r'), 'Random', 'Any of them', k == 'r', put('r')]]);
 }
 function mcAskCould() {
   const B = el('div', 'mcpl'); mcPeople(B); dlgOpen({title: 'Who could be the monster?', body: B, buttons: [['Done', 'big']], cls: 'ask acts', focus: DEV == 'touch' ? undefined : B.querySelector('button:not(:disabled)') || undefined});

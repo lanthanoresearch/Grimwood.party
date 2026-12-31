@@ -2,7 +2,7 @@
    How much a person makes of the sounds of the woods is part of who they are. Sharp wits (39-stats hearing) hear steps,
    breath and rustling out there louder, clearer and from further off; the unwary hear them faint, dull and late. It is
    in the sound itself (earFor, used by sfx in 60-audio) and nothing is drawn for it. */
-const EAR_OF = new Set(['mstep', 'step', 'land', 'latch', 'leap', 'growl', 'mbreath', 'clicks', 'sniff', 'sense', 'rustle', 'twig', 'bump', 'pstep', 'pcreep', 'pchit', 'pwheeze', 'pclick', 'pclack', 'pclacks', 'skturn', 'skgrowl', 'skrattle', 'skstep', 'skdrag', 'skhum']);
+const EAR_OF = new Set(['mstep', 'step', 'land', 'latch', 'leap', 'growl', 'mbreath', 'clicks', 'sniff', 'sense', 'rustle', 'twig', 'bump', 'pstep', 'pcreep', 'pchit', 'pwheeze', 'pclick', 'pclack', 'pclacks', 'skturn', 'skgrowl', 'skrattle', 'skstep', 'skdrag', 'skhum', 'shrattle', 'shhiss', 'shflap', 'shwaft', 'shfold', 'shstoop', 'shcrash', 'shstep']);
 /* how good the ears of the person you play are for this sound: 1 is average */
 const earFor = n => { const m = G.me; return isPale(m) && alive(m) && (n == 'step' || PALE_LOUD[n] && n != 'shot') ? 1.5 /* the Pale One hears people as sharply as that (53b) */ : EAR_OF.has(n) && G.phase == 'play' && m && !m.mon && alive(m) ? statOf(m, 'hearing') : 1 };
 /* Settings, Accessibility, 'See where sounds come from' (off until it is turned on: a night shows nothing on screen).

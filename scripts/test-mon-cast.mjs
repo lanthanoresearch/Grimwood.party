@@ -5,9 +5,9 @@
 import {readFileSync} from 'node:fs'; import {dirname, join} from 'node:path'; import {fileURLToPath} from 'node:url';
 const js = join(dirname(dirname(fileURLToPath(import.meta.url))), 'src/js'), src = f => readFileSync(join(js, f), 'utf8');
 const rules = src('39b-monsters.js') + src('39ba-mon-cast.js') + src('39bb-mon-each.js');
-const make = kinds => new Function('kinds', `const {min, max, floor, random} = Math, clamp = (x, a = 0, b = 1) => min(max(x, a), b), lerp = (a, b, t) => a + (b - a) * t, monName = (i, n) => n > 1 ? ['The first monster', 'The second monster', 'The third monster'][i] : 'The monster', setMon = c => c.mon ?? 1, monsters = () => [];
-${rules.replace(/\n\];/, ',\n  ...kinds\n];')} return {MTYPES, mcPlan, mcOld, mcW, mcDraw, mcMay, mcNameless, mcNth, mcEvery, kindName, mkTxt, castKinds}`)(kinds);
-const A = make([]), B = make([{k: 'f', n: 'The Shrike'}]);   // B: a fourth kind has nothing but its row in the table
+const make = all => new Function(`const {min, max, floor, random} = Math, clamp = (x, a = 0, b = 1) => min(max(x, a), b), lerp = (a, b, t) => a + (b - a) * t, monName = (i, n) => n > 1 ? ['The first monster', 'The second monster', 'The third monster'][i] : 'The monster', setMon = c => c.mon ?? 1, monsters = () => [];
+${all ? rules.replace(/, soon: 1/g, '') : rules} return {MTYPES, mcPlan, mcOld, mcW, mcDraw, mcMay, mcNameless, mcNth, mcEvery, kindName, mkTxt, castKinds}`)();
+const A = make(0), B = make(1);   // A: the table as it is; B: the same with nothing in it held back as not finished yet (39b soon)
 let fails = 0; const ok = (c, what, more) => { console.log((c ? 'ok   ' : 'FAIL ') + what + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
 const P = (...L) => L.map(([id, role = 'e', mk = 9]) => ({id, pid: 'p' + id, role, mk})), W = L => L.map(s => s.w + (s.p ? ':' + s.p : '') + '/' + s.k).join(' ');
 const draw = (G, L, people, o = {}) => G.mcDraw(L, people, {cap: 8, bar: [], me: 'h', ...o}), who = D => D.map(d => d.p ? d.p.id : 'ai').join(), N = 400;
@@ -47,6 +47,9 @@ ok(draw(B, [IS('a', 'f')], P(['h'], ['a', 'e', 1]))[0].t == 0 && draw(B, [IS('a'
 ok(B.mcOld([AI('f'), AI('f')], 'ph').mk == 'f' && B.mcOld([AI('b'), AI('p'), AI('s')], 'ph').mk == 'o' && W(B.mcPlan({mon: 2, who: 'ai', mk: 'r', cast: {w: 'ai|', k: 'r', L: [AI('f'), AI('r')]}})) == 'a/f a/r', 'a new kind goes into the older setting too, and a mix is kept beside it');
 { const s = new Set(), D = P(['h', 'e', 0], ['a', 'e', 1], ['b']); for (let i = 0; i < N; i++) for (const d of draw(B, [AI('r'), IS('b', 'r')], D)) s.add(d.t); ok([...s].sort().join() == '0,1' && draw(B, [AI('f')], D)[0].t == 3, 'somebody here on a page that knows two: random is one of those for everybody, a kind that was picked stays', [...s]); }
 { const s = new Set(B.castKinds('r', 300)); ok(s.size == 4 && B.castKinds('r', 300, Math.random, B.mcEvery(P(['h', 'e', 0], ['a', 'e', 1]), 'h')).every(k => k < 2), 'the public game draws from the whole table too, as far as everybody\'s page goes'); }
+/* a kind that is not finished is never drawn, but whoever asks for it by its letter has it */
+{ const no = A.MTYPES.map((t, i) => t.soon ? i : -1).filter(i => i >= 0), s = new Set([...A.castKinds('r', N), ...A.castKinds('o', 3)]); for (let i = 0; i < N; i++) for (const d of draw(A, [AI('r'), IS('a', 'r')], P(['h'], ['a']))) s.add(d.t);
+  ok(no.every(i => !s.has(i)) && s.size == A.MTYPES.length - no.length && no.every(i => A.castKinds(A.MTYPES[i].k, 1)[0] == i && draw(A, [AI(A.MTYPES[i].k)], P(['h']))[0].t == i), 'not finished, not in Random or the public game: ' + (no.map(i => A.MTYPES[i].n).join(', ') || 'none left'), [...s]); }
 /* the words */
 ok(A.kindName(0, [0]) == 'The monster' && A.kindName(1, [0, 0]) == 'The second monster' && A.kindName(0, [1]) == 'The Pale One' && A.kindName(2, [1, 0, 1]) == 'The second Pale One' && B.kindName(1, [2, 3]) == 'The Shrike', 'one is the monster; more are the first, the second; a kind has its name');
 ok(A.mcNth(0, 1) == 'The monster' && A.mcNth(1, 2) == 'The second monster', 'the cards say the same');

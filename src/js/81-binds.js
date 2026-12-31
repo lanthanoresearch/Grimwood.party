@@ -34,9 +34,9 @@ const ACTS = [
   {id: 'torchDn', g: 'Light and gear', n: 'Torch or flashlight lower', c: 'h', k: ['WD']},
   {id: 'gogg', g: 'Light and gear', n: 'Goggles on or off', c: 'h', k: ['KeyQ'], p: ['b13']},
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
-  {id: 'sight', g: 'The monster', n: 'Ability', c: 'm', k: ['KeyQ'], p: ['b3'], d: 'What your monster can do. The Beast sees heat. The Pale One sees sound. The Skinwalker changes shape.'},
+  {id: 'sight', g: 'The monster', n: 'Ability', c: 'm', k: ['KeyQ'], p: ['b3'], d: 'What your monster can do. The Beast sees heat. The Pale One sees sound. The Skinwalker changes shape.' + (MTYPES[3].soon ? '' : ' The Shrike takes off and lands.')},
   {id: 'grab', g: 'The monster', n: 'Grab', c: 'm', k: ['KeyF'], d: 'Aim with empty hands grabs too.'},
-  {id: 'roar', g: 'The monster', get n() { return callWord() }, c: 'm', k: ['KeyR'], p: ['b11'], d: 'The Beast roars. The Pale One clicks: the sound shows it the woods.'},
+  {id: 'roar', g: 'The monster', get n() { return callWord() }, c: 'm', k: ['KeyR'], p: ['b11'], d: 'The Beast roars, the Shrike screeches. The Pale One clicks: the sound shows it the woods.'},
   {id: 'map', g: 'The monster', n: 'Show or hide its map', c: 'm', k: ['KeyM'], p: ['b8']},
   {id: 'view', g: 'Look', n: 'First or third person', c: 'a', k: ['KeyV'], p: ['b12']},
   {id: 'lookL', g: 'Look', n: 'Look left', c: 'a', k: ['ArrowLeft']},
@@ -207,7 +207,7 @@ function actOn(a, dev, tok) {
     case 'jump': if (/down|crawl/.test(me.state) && !jobHere('getup')) break; IN.e.jump = 1; IN.d.jump = 1; break;
     case 'run': runDown(); break;   // stops aiming first (47b)
     /* on a controller every press is a step, at once (47, owner message 284); the monster crouches and stands */
-    case 'crouch': if (dev != 'pad') crDown(); else if (me.mon) IN.cr = !IN.cr; else crStep(); break;
+    case 'crouch': if (dev != 'pad') crDown(); else if (flying(me)) IN.d.crouch = 1; /* (down, as long as it is held: 88t) */ else if (me.mon) IN.cr = !IN.cr; else crStep(); break;
     /* straight down to lying flat, or back up */
     case 'prone': stanceSet(IN.st == 2 ? 0 : 2); break;
     case 'use': IN.touchUse = 0; useDown(); break;
@@ -243,7 +243,7 @@ function actOff(a, dev) {
   /* let go before it was held long enough: the tap */
   if (IN.hp && a in IN.hp) { const t = IN.hp[a][2]; delete IN.hp[a]; actOn(a, dev, t) }
   switch (a) {
-    case 'crouch': if (dev != 'pad') crUp(); break;
+    case 'crouch': if (dev != 'pad') crUp(); else IN.d.crouch = 0; break;
     case 'use': useUp(); break;
     case 'flare': beltUp(); break;
     case 'aim': aimUp(); break;
