@@ -10,7 +10,7 @@ const NEWS = [
     'The walkie-talkie: it clips to your chest, and you just talk. Anyone else who has one hears you from far across the map, with a crackle. Close by you sound normal.',
     'Hills, low ground and silos break it up, and sometimes nothing gets through. Pick one on the Belt page, or find one in houses, barns, cabins, camps and wrecks.',
     'Games are Public or Private, nothing else. Public: anyone can join. Private: only with the code or an invite.',
-    'Invite friends while you set up a private game, one by one or all of them with one press.',
+    'Setting up a private game: turn on Invite all my friends and every friend gets an invite at once, or pick them one by one.',
     'You have a level as a hunter, one as the monster, and one for each mode. Each takes five games. Winning counts most; staying alive and helping count too.',
     'Boot or forgive is always on in public games. Booted by three different people in one day? No public games for a week. Private games still work.',
     'People you block cannot join your games. They are not told.',
