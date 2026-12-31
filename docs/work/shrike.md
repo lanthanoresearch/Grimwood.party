@@ -16,6 +16,9 @@ its body, without its outline sight, tiring wings and heartbeats: those are drop
 - **Struck down**: one blow of 50, or enough pain in a short time, and it drops like a stone and lies 1.7 s.
 - **Its mind** (53h): circles, sits on tree tops and listens, goes for who stands in the open and alone, from as high as `SKA.high`; waits outside a roof or trees, then somebody else, or on foot; goes off when hurt.
 - **People** (53h): hear its wings (22 m gliding, 52 m climbing; 12 m in the fall; nothing when it sits), get under a tree or a roof and wait there, shoot at it, jump aside.
+  Up on a tower, a stand or a silo when it comes: down again by the way they came (under a roof up there they stay), no jumping aside and no running for a tree over the edge, and nobody goes up a ladder to get
+  away from it. It falls on them and snatches them up there and off the ladder too. In the Hunt nobody with empty guns stands under the tree it sits on; it does not sit there for ever either.
+- **A body in its claws**: carried through the air like anybody (`airHold`), let go by any blow. An AI lets go at once.
 - **Controls** (88t): on touch Jump turns into an arrow up while it flies and an arrow down stands beside it; on a controller Crouch is down while held. The camera hangs a little farther off and higher. What it
   could do to somebody under it is said at the bottom.
 
@@ -103,6 +106,6 @@ A page with the bare kind already says that it knows it (`mk` 3): the bare kind 
 Three nights each: a direction, no more. The first tries killed twice as many as the Beast: what brought it down was that it falls from `SKA.high` and not from wherever it is, that who runs gets away, and longer rests.
 
 ## Tests
-`node scripts/test-shrike.mjs [part=cast,state,fly,cover,edge,fall,taken,carry,shot,off]` (Node), `node scripts/test-shrike-net.mjs` (between pages), `node scripts/qa-shrike-ai.mjs` (nights of AIs, `mk=` for another kind on the same
+`node scripts/test-shrike.mjs [part=cast,state,fly,cover,edge,fall,taken,carry,shot,off,each,made,secret]` (Node), `node scripts/test-shrike-net.mjs` (between pages), `node scripts/test-seekers.mjs parts=sky` (people up high), `node scripts/qa-mixed-nights.mjs kinds=fb mode=hunt close=1` (any monsters together, every mode), `node scripts/qa-mixed-page.mjs` (each kind in the real page), `node scripts/qa-shrike-ai.mjs` (nights of AIs, `mk=` for another kind on the same
 nights), `node scripts/shots-shrike-play.mjs` (pictures, `touch=1` a phone), `node scripts/shots-shrike-strip.mjs` (strips: `only=off,fly,fall,miss,snatch,land,perch,own,hit,die,foot`), `node
 scripts/shots-shrike-three.mjs` (three real pages: who flies, who is hunted, who looks on), `node scripts/test-shrike-body.mjs`, `node scripts/test-mon-cast.mjs` (the draw, also with nothing held back). Every monster test: `MK=f node scripts/test-monster-....mjs`.

@@ -25,6 +25,7 @@ const ECHO_SND = {
   crunch: [26, .9, 0], knock: [30, .8, 0], snap: [22, .75, 0], twig: [16, .6, 0], crackb: [30, .8, 0], icec: [24, .8, 0], creak: [10, .45, 0], ignite: [10, .5, 0], snuff: [8, .45, 0], hiss: [10, .5, 0],
   pick: [6, .45, 0], cloth: [5, .35, 0], paper: [5, .35, 0], rustle: [11, .55, 0], jump: [8, .5, 0], whoosh: [10, .5, 0], click: [8, .5, 0], load: [10, .5, 0], rip: [24, .8, 0], tear: [24, .8, 0],
   roar: [60, .9, 4], growl: [16, .5, 4], pclick: [30, .8, 4], sense: [30, .8, 4], latch: [12, .5, 4], leap: [14, .55, 4], mswing: [10, .45, 4], mdown: [26, .7, 4], mimic: [30, .7, 4], skturn: [26, .7, 4], skpain: [14, .5, 0], skhum: [9, .4, 0],
+  shflap: [26, .75, 4], shwaft: [12, .5, 4], shfold: [7, .45, 4], shstoop: [28, .8, 4], shcrash: [28, .8, 4], limp: [8, .45, 0],/* the Shrike's wings (69r); the last breath of somebody in its hands (46g) */
   mbreath: [5, .35, 4], sniff: [6, .4, 4], clicks: [10, .5, 4], gogup: [5, .35, 0], gogdn: [5, .35, 0], papflap: [5, .35, 0],
   /* the wood itself, and what each page plays for itself (echoEar) */
   cricket: [3, .3, 2], frog: [6, .4, 2], frogb: [8, .45, 2], song: [7, .35, 2], bird: [7, .35, 2], owl: [18, .45, 2], caw: [18, .5, 2], coyote: [40, .4, 2], fox: [22, .55, 0], chitter: [10, .45, 0], blow: [26, .7, 0], hoof: [12, .5, 0],
@@ -82,10 +83,12 @@ function echoEar(n, p, v, o) {
 }
 /* how wide and how dark the ground round a body that stirs by v is drawn: a few steps for whoever creeps, ten metres and more at a run */
 const echoRound = (v, own) => own ? [3.4 + 11 * pow(v, 1.25), .5 + .4 * v] : [2.4 + 8.6 * pow(v, 1.3), .55 + .4 * v];
+/* somebody in its own hands kicks, and it feels them there; a body only hangs */
+const echoStir = e => e.id !== G.me.vic ? stirOf(e) : e.state == 'dead' ? .3 : 1;
 /* whoever moves draws the wood round them as they go: people, monsters, animals, and it itself. Whoever stands still and is quiet draws nothing */
 function echoAuras(dt, me) {
   for (const e of G.ents) {
-    const own = e === me, v = own || e.id !== me.vic ? stirOf(e) : 1; if (!own && !e.mon) echoVoice(e, dt, me); if (!(v > .06)) continue;
+    const own = e === me, v = own ? stirOf(e) : echoStir(e); if (!own && !e.mon) echoVoice(e, dt, me); if (!(v > .06)) continue;
     const d = own ? 0 : dist(e.pos, me.pos), a = own ? 1 : min(1, echoAmt(v, d) * 1.3); if (a < .03) continue; const [R, I] = echoRound(v, own);
     inkHold(e.pos, R, I * a, 1.5 + v, dt);
   }
@@ -160,7 +163,7 @@ function echoBodies(S, R, VP) {
   if (!R.eb) { const w = R.w, b = R.h; R.eb = tex2(w, b, gl.RGBA8); R.tx.push(R.eb); R.ebf = fbo([R.eb]); R.fb.push(R.ebf); R.ebw = [w, b] }
   /* (leaves and branches between the camera and its own back hide nobody: without ink there is nothing to see that they are in the way) */
   const [W, H] = R.ebw, cam = S.cam, me = G.me, thru = clamp(dist(cam, add(me.pos, [0, 2, 0])) * .85, .6, 5); maskOpen(R.ebf, W, H);
-  const P = PR.chH, HU = {uVP: VP, uThru: thru, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => echoFig(e, echoAmt(e.id === me.vic ? 1 : stirOf(e), dist(e.pos, me.pos))); gl.useProgram(P.p); setU(P, HU);
+  const P = PR.chH, HU = {uVP: VP, uThru: thru, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => echoFig(e, echoAmt(echoStir(e), dist(e.pos, me.pos))); gl.useProgram(P.p); setU(P, HU);
   for (const e of G.ents) {
     if (e === me || !e.rig || !e.rig.B || !e.rig.w || !e.rig.w.pel) continue; const a = amt(e); if (a < .02) continue;
     HU.uHeat = [1, 1, 1, -a]; FURP.heat = HU; gl.useProgram(P.p); setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, null, null, cam, [e]);
