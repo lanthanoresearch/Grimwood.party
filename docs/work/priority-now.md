@@ -1,3 +1,11 @@
+# Dec 31, 6:50 AM Central: more machines (owner messages 368, 369)
+
+Test machines (cheap sessions that only run lists of tests): 1 and 2 on backup/rel-dec31h, 3 on backup/rel-dec31i (icons).
+Builders on machines of their own, back in at the owner's wish: the Pale One's own fighting moves (pushes to backup/w366-moves), picking who is the monster and which one (backup/w341-picker). Both are asked for a whole state by 3:30 PM Central.
+Left for when usage is back: the Shrike, helicopter, caves, trees and houses coming down, the rest of waiting.md.
+
+---
+
 # Dec 31, about 7 AM Central: the app now says usage runs out THIS EVENING (owner message 367)
 
 Nothing new is started. What is nearest to done goes out first, each as soon as it is checked:

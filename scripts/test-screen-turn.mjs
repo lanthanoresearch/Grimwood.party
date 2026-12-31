@@ -36,7 +36,7 @@ async function phone(o) {
   await p.goto('file://' + resolve(process.argv[2] || '.', 'index.html')); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s), w = ms => p.waitForTimeout(ms);
   /* a tap somewhere harmless: what the listeners on the window see */
-  const tap = () => p.evaluate(() => { const T = document.body; T.dispatchEvent(new Event('touchend', {bubbles: true})); T.dispatchEvent(new MouseEvent('click', {bubbles: true})) });
+  const tap = () => p.evaluate(() => { const T = document.body; { const e = new Event('touchend', {bubbles: true}); e.touches = []; T.dispatchEvent(e) }; T.dispatchEvent(new MouseEvent('click', {bubbles: true})) });
   return {c, p, E, w, tap, D: () => p.evaluate(() => ({way: __D.shown, flips: __D.flips.splice(0).join(), locks: __D.locks, fs: !!__D.fs})), hold: h => p.evaluate(h => { __D.hold = h; __D.go() }, h),
     night: () => E(`{const r=castNight();G.pids=r.pids;startMatch(r.setup);G.me=G.me||hunters()[0];0}`), play: () => E(`G.ct=CUTL;T0+=.05;logic(.05);$('how').hidden=true;G.howNext=0;G.phase`),
     die: () => E(`G.me=G.me||hunters()[0];G.me.state='dead';G.me.deadT=4;hud(.1);0`), results: () => E(`G.winner='m';G.phase='res';0`),
