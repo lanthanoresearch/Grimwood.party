@@ -395,11 +395,17 @@ Rig.prototype.ragStep = function (e, dt, G) {
     let g = G(a[0], a[2], a[1] + .35);
     surf.und = null;
     if (LO.length) for (const l of LO) { const [A, B] = l, x = B[0] - A[0], z = B[2] - A[2], t = clamp(((a[0] - A[0]) * x + (a[2] - A[2]) * z) / (x * x + z * z)); if (a[1] < lerp(A[1], B[1], t)) (lo[q] || (lo[q] = [])).push(l) }
-    /* someone who left the game and sinks down by a log or a stone: a foot or a head that slides against its side stops
-       there. (Taken for the ground under it, the top would snatch it up onto the log in one frame, then let it go again) */
-    if (r.lay) {
-      const L = r.gx || (r.gx = {}), b = o[q];
-      if (L[q] && g > a[1] - r.rad[q] + .12 / k) { a[0] = b[0] = L[q][0]; a[2] = b[2] = L[q][1]; g = min(g, G(a[0], a[2], a[1] + .35)) } else L[q] = [a[0], a[2]];
+    /* the top of a thing beside it is no ground. (Asked for a foot, whatever is less than a step up counts: the eaves of a cabin, a table,
+       the roof of a car snatched up a head that was beside them in one frame, and the bones flung the whole body metres into the air.)
+       A stone or a log has only one top: what slides against its side stops there */
+    if (!GT && g > a[1] + .25 / k) {
+      const l0 = collide.low; collide.low = r.rad[q] * k; for (const d of [.35, 0, -.2, -.4]) if (g > a[1] + .25 / k) g = min(g, G(a[0], a[2], a[1] + d / k)); collide.low = l0;
+    }
+    if (!GT) {
+      const L = r.gx || (r.gx = {}), b = o[q], m = a[1] - r.rad[q] + .12 / k, t = g > m ? terrainH(a[0] * k, a[2] * k) / k + .05 : 0, l = L[q];
+      if (g > m && g > t && l && (l[2] += dt) < (r.lay ? 99 : .5)) { a[0] = b[0] = l[0]; a[2] = b[2] = l[1]; g = min(g, G(a[0], a[2], a[1])) } else if (!(g > m && g > t)) L[q] = [a[0], a[2], 0];
+      /* and what is in it for good comes up out of it bit by bit */
+      if (g > m && g > t) g = max(t, min(g, a[1] - r.rad[q] + .07 / k));
     }
     gnd[q] = g;
     /* which way is down here, and how steep: a slack body slides off the side of a rock (it does not stick where it touched) */
@@ -566,10 +572,13 @@ Rig.prototype.ragStep = function (e, dt, G) {
     /* never fall asleep in the air (or hung high on something): a dead body that is still up off the ground must come down */
     let hi = 0; for (const q of ['pel', 'che', 'hea']) { const a = p[q]; hi = max(hi, a[1] - G(a[0], a[2], a[1] + .35)) }
     /* (in water a body floats at the surface, high over the bed: it still settles there) */
-    if ((r.calm > .25 || r.dT > 9 && !gone || ebb == 1) && (hi < .95 && !r.up || !!WT) && !(prop > .08 && r.dT < 15)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
+    if ((r.calm > .25 || r.dT > 9 && !gone || ebb == 1) && (hi < .95 && !r.up || !!WT) && !(prop > .08 && r.dT < 15 && ebb < 1/* (held where it is by then: nothing topples any more, and only a body that sleeps is told to the others) */)) { r.sleep = 1; for (const q of RAGK) { o[q] = [...p[q]]; r.pp[q] = [...p[q]] } }
   }
   /* trunks, walls and props: pushed out sideways, once a frame */
-  if (r.still < .4 || GT) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); let dx = a[0] - x0, dz = a[2] - z0; if (dx || dz) { /* a dead body slides out of a seat, log or rock at its own pace, never teleported across the ground in a frame */ if (dead) { const d = hypot(dx, dz), cap = .06 / k; if (d > cap) { dx *= cap / d; dz *= cap / d; a[0] = x0 + dx; a[2] = z0 + dz } } o[q][0] = a[0] - dx * .1; o[q][2] = a[2] - dz * .1 } }
+  let out = 0;
+  if ((r.still < .4 || GT) && ebb < 1) for (const q of RAGK) { const a = p[q], x0 = a[0], z0 = a[2]; clearOf(a, r.rad[q], k); let dx = a[0] - x0, dz = a[2] - z0; if (dx || dz) { out = 1; /* a dead body slides out of a seat, log or rock at its own pace, never teleported across the ground in a frame */ if (dead) { const d = hypot(dx, dz), cap = .06 / k; if (d > cap) { dx *= cap / d; dz *= cap / d; a[0] = x0 + dx; a[2] = z0 + dz } } o[q][0] = a[0] - dx * .1; o[q][2] = a[2] - dz * .1 } }
+  /* (and the rest of it comes along: an arm on the far side of a post was drawn out like rubber) */
+  if (out && dead && !AN) for (let n = 0; n < 3; n++) ragBones(r, e);
   /* a dead body does not lie in a campfire: it slides off the ring of stones to the side it is nearer (at a body's own pace,
      never thrown out in a frame) */
   if (dead) {

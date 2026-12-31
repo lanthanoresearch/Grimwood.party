@@ -9,9 +9,9 @@ const TOOLS = `
 globalThis.BL={P:['pel','che','hea'],
  /* what is under a point: the ground, a floor, a log, or another body */
  under(e,p,up=.3){const L=G.ents.filter(h=>h!==e&&h.state=='dead'&&h.rig&&h.rig.rag&&h.rig.w.pel&&!h.mon).map(bodyShape).filter(s=>hypot(s.c[0]-p[0],s.c[2]-p[2])<s.R+.4);
-  const b=surf.bod,m=surf.bodM;surf.bod=null;let h=surf(p[0],p[2],p[1]+up);surf.bod=b;if(L.length){surf.bod=L;surf.bodM=0;h=bodyTop(p[0],p[2],p[1]+up,h);surf.bod=b;surf.bodM=m}return h},
+  const b=surf.bod,m=surf.bodM,l0=collide.low;surf.bod=null;collide.low=.06;let h=surf(p[0],p[2],p[1]+up);if(h>p[1]+.25)h=surf(p[0],p[2],p[1]-.4);collide.low=l0;surf.bod=b;if(L.length){surf.bod=L;surf.bodM=0;h=bodyTop(p[0],p[2],p[1]+up,h);surf.bod=b;surf.bodM=m}return h},
  look(e){const g=e.rig,r=g.rag,W=g.w,k=g.k||1;if(!r||r.lost)return null;const o={},w=q=>mul(r.p[q],k),at={},gap={};let lo=9,deep=0,wall=0;
-  for(const q of RAGK){const p=at[q]=w(q),R=r.rad[q]*k;gap[q]=p[1]-R-BL.under(e,p);lo=min(lo,gap[q]);deep=max(deep,surf(p[0],p[2],p[1]+.3)-p[1]+R*.0);const c=[...p];collide.low=R;clearOf(c,R,1);wall=max(wall,min(hypot(c[0]-p[0],c[2]-p[2]),9))}
+  for(const q of RAGK){const p=at[q]=w(q),R=r.rad[q]*k;gap[q]=p[1]-R-BL.under(e,p);lo=min(lo,gap[q]);{const l0=collide.low;collide.low=R;let h=9e9;for(const d of[.2,0,-.2,-.4])if(h>p[1]+.25)h=surf(p[0],p[2],p[1]+d);collide.low=l0;if(h>p[1]+.25)h=terrainH(p[0],p[2]);deep=max(deep,h-p[1])}const c=[...p];collide.low=R;clearOf(c,R,1);wall=max(wall,min(hypot(c[0]-p[0],c[2]-p[2]),9))}
   /* the middles of the bones as well: a body hung over an edge touches with them */
   const B=[['pel','spi',.1],['spi','che',.11],['che','nec',.09],['hiL','knL',.07],['hiR','knR',.07],['knL','anL',.05],['knR','anR',.05],['shL','elL',.05],['shR','elR',.05]];let mid=9;
   for(const[a,b,R]of B)for(const u of[.25,.5,.75]){const p=mix3(at[a],at[b],u);mid=min(mid,p[1]-R*k-BL.under(e,p))}
@@ -30,10 +30,10 @@ globalThis.BL={P:['pel','che','hea'],
   o.hback=e.headless?0:-dot(norm(sub(at.hea,at.nec)),F.C.y);
   /* stretched or squashed bones */
   let st=0;for(const[a,b]of[['pel','spi'],['spi','che'],['che','nec'],['nec','hea'],['shL','elL'],['elL','wrL'],['shR','elR'],['elR','wrR'],['hiL','knL'],['knL','anL'],['hiR','knR'],['knR','anR']]){if(e.torn&&a=='pel')continue;st=max(st,abs(dist(r.p[a],r.p[b])/dist(g.J[a],g.J[b])-1))}o.str=st;
-  o.sl=r.sleep?1:0;o.fz=e.frozen?1:0;o.wet=e.wL!=null&&e.wL>at.pel[1]?1:0;o.lay=e.rig.rag.at?1:0;o.nl=globalThis.LAYS?(LAYS[e.id]||[]).slice(-3):0;o.at=at.pel.map(v=>+v.toFixed(2));o.c=mix3(at.pel,at.che,.5);o.J=RAGK.map(q=>at[q]);o.fy=F.C.z[1];return o},
+  o.sl=r.sleep?1:0;o.fz=e.frozen?1:0;{const q=waterAt(at.pel[0],at.pel[2]);o.wet=q!=null&&q>at.pel[1]-.1?1:0};o.lay=e.rig.rag.at?1:0;o.nl=globalThis.LAYS?(LAYS[e.id]||[]).slice(-3):0;o.at=at.pel.map(v=>+v.toFixed(2));o.c=mix3(at.pel,at.che,.5);o.J=RAGK.map(q=>at[q]);o.fy=F.C.z[1];return o},
  /* every frame: how far any joint moved, and in the frame it was fixed */
  T:new Map(),
- track(){for(const e of G.ents){if(e.state!='dead'||!e.rig.rag||e.rig.rag.lost||!e.rig.w.pel){BL.T.delete(e.id);continue}let t=BL.T.get(e.id);const W=RAGK.map(q=>[...(e.rig.w[q]||e.rig.w.pel)]),f=e.rig.rag.sleep||e.frozen?1:0;if(!t){BL.T.set(e.id,{W,f,mv:[],fix:0,n:0});continue}
+ track(){for(const e of G.ents){if(e.state!='dead'||!e.rig.rag||e.rig.rag.lost||!e.rig.w.pel){BL.T.delete(e.id);continue}let t=BL.T.get(e.id);const W=RAGK.map(q=>[...(e.rig.w[q]||e.rig.w.pel)]),f=e.rig.rag.sleep&&!e.rig.rag.lg||e.frozen?1:0;if(!t){BL.T.set(e.id,{W,f,mv:[],fix:0,n:0,y:W[0][1],fly:0});continue}t.fly=max(t.fly,W[0][1]-t.y);
    let m=0,j=0;W.forEach((p,i)=>{const d=dist(p,t.W[i]);if(d>m){m=d;j=i}});t.mv.push(m);t.jk=RAGK[j];if(f&&!t.f)t.fix=max(t.fix,m);t.W=W;t.f=f;t.n++}}};0`;
 
 /* the host's page only: places, and how to put somebody there and kill them */
@@ -125,4 +125,4 @@ export function judge(m, t) {
   return o;
 }
 /* the body on this page: numbers and the last frames */
-export const look = (g, id) => g.J(`(()=>{const e=G.ents.find(e=>e.id==${id});if(!e||e.state!='dead'||!e.rig.rag||e.rig.rag.lost)return null;const o=BL.look(e),t=BL.T.get(e.id);if(o&&t){o.tr=max(0,...t.mv.slice(-15));o.fix=t.fix;o.jk=t.jk;let j=0;t.mv.slice(90).forEach(v=>j=max(j,v));o.jump=j}return o})()`);
+export const look = (g, id) => g.J(`(()=>{const e=G.ents.find(e=>e.id==${id});if(!e||e.state!='dead'||!e.rig.rag||e.rig.rag.lost)return null;const o=BL.look(e),t=BL.T.get(e.id);if(o&&t){o.tr=max(0,...t.mv.slice(-15));o.fix=t.fix;o.fly=t.fly;o.jk=t.jk;let j=0;t.mv.slice(90).forEach(v=>j=max(j,v));o.jump=j}return o})()`);

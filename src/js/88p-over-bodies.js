@@ -105,7 +105,8 @@ function bodyStill(e, dt) {
   if (!e.frozen || e.kept) return !!e.frozen;
   const r = e.rig.rag; if (!r) return true; if (!r.sleep || r.lg) { e.frozen = 0; return false }
   layTell(e, e.rig); if ((r.spT = (r.spT || 0) - dt) > 0) return true; r.spT = .2 + .1 * random();
-  if (bodyHeldUp(e, r)) return true; bodyStir(e); return false;
+  if (!G.host || bodyHeldUp(e, r)) return true;   /* (the host sees it and tells the others: each for itself, one fell and the other not) */
+  emit('stir', {h: e.id}); bodyStir(e); return false;
 }
 /* is what held up each part of it as it came to rest still there? */
 function bodyHeldUp(e, r) {
@@ -129,7 +130,7 @@ function layStep(e, g, dt) {
   const r = g.rag, L = r && r.lg; if (r && !r.sleep) r.at = 0; if (!L) { if (r) bodyKeepUp(e, r, dt);/* 46g */ return } if (!r.sleep || e.state != 'dead') { r.lg = null; return }
   /* from where each part is, at most as fast as a body slides; its bones keep their length on the way (straight from one pose to the
      other a turned body shrank to a bundle and grew again) and only the last bit goes just as the host has it */
-  L.t += dt; const k = g.k || 1, end = !L.len || L.t > L.len + 1.5, left = max(L.len - L.t, .08), cap = 2.2 / k * dt, was = {}; let m = 0;
+  L.t += dt; const k = g.k || 1, end = !L.len || L.t > L.len + 1.5, left = max(L.len - L.t, .08), cap = 2.2 / k * dt * min(1, .25 + 3 * L.t), was = {}; let m = 0;
   for (const q of RAGK) { const a = was[q] = r.p[q], d = sub(L.to[q], a), l = len(d); m = max(m, l); r.p[q] = end || l < .004 ? [...L.to[q]] : madd(a, d, min(1, 2 * dt / left/* (slower towards the end) */, cap / l)) }
   if (!end && L.t < L.len * .8) for (let n = 0; n < 4; n++) ragBones(r, e);
   for (const q of RAGK) { const d = sub(r.p[q], was[q]), l = len(d), c = cap * 1.4; if (!end && l > c) r.p[q] = madd(was[q], d, c / l); r.o[q] = [...r.p[q]]; r.pp[q] = [...r.p[q]] }
@@ -137,4 +138,4 @@ function layStep(e, g, dt) {
 }
 /* what lies on a body that is moved wakes with it */
 const bodyWake = ev => { const h = G.ents.find(x => x.id == ev.h), s = h && h.rig && h.rig.rag && h.rig.w.pel && bodyShape(h); if (s) for (const e of G.ents) if (e !== h && e.state == 'dead' && e.rig && e.rig.rag && e.rig.w.pel && !e.rig.rag.lost && hypot(e.rig.w.pel[0] - s.c[0], e.rig.w.pel[2] - s.c[2]) < s.R + .5) bodyStir(e) };
-{ const f = fxHook; fxHook = e => { if (e.type == 'lay') return layGo(e); f(e); if (e.type == 'bhit') bodyWake(e) } }
+{ const f = fxHook; fxHook = e => { if (e.type == 'lay') return layGo(e); if (e.type == 'stir') { const h = !G.host && G.ents.find(x => x.id == e.h); if (h && h.state == 'dead') bodyStir(h); return } f(e); if (e.type == 'bhit') bodyWake(e) } }
