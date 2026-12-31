@@ -52,6 +52,14 @@ r = J(`const e=G.me,R=e.rig,pos=e.pos,o={};wx({});put('map');at(OPEN);G.me.tool.
    for(let k=1;k<5;k++)for(const v of F[k])q[0]=max(q[0],dot(v,N));const t=F[0][3];q[1]=min(q[1],dot(t,N));q[2]=min(q[2],dot(t,S.tall?E.up:E.in));q[3]=max(q[3],len(sub(P['wr'+s],p0)))}}
  [e.fpv,CAMV.eo,CAMV.hx,CAMV.hy,IN.pitch,IN.yaw]=keep;return o`);
 for (const n in r) ok(r[n][0] < -.009/* (a finger is that thick) */ && r[n][1] > .002 && r[n][1] < .03 && r[n][2] > .01 && r[n][3] < .13, `${n}: fingers behind the page (${(r[n][0] * 100).toFixed(1)} cm), thumb on it (${(r[n][1] * 100).toFixed(1)} off it, ${(r[n][2] * 100).toFixed(1)} in from the edge)`);
+/* and they stay on it while you turn, look down and walk off: sheet and hands swing round together */
+r = J(`const e=G.me,R=e.rig,o={};wx({});put('map');at(OPEN);e.tool.open=1;const keep=[CAMV.eo,CAMV.hx,CAMV.hy];CAMV.hx=1.3;CAMV.hy=.74;
+ const st=()=>{e.fpv=1;CAMV.eo=[.1*sin(IN.yaw),1.62,.1*cos(IN.yaw)];T0+=1/60;__aim();logic(1/60);monsters().forEach(m=>{m.pos=[900,terrainH(900,0),0]});const P=R.P,S=R.mpS,z=R.k||1;return max(...[0,1].map(i=>{const s=i?'R':'L',E=mapEdge(S.f,S,mapHoldAt(i,S.tall)),c=add(P['wr'+s],m3v(P['hR'+s],gripAt(sub(R.J['ha'+s],R.J['wr'+s]),i,R.mpG[i])));return dist(mul(c,z),E.p)}))};
+ e.fpv=1;CAMV.eo=[0,1.62,0];for(let i=0;i<60;i++){T0+=1/60;e.fpv=1;__aim();logic(1/60)}
+ for(const [n,w] of [['slow turn',2],['quick turn',9],['about face',16]]){let m=0;for(let i=0;i<40;i++){if(i<14)IN.yaw+=w/60;m=max(m,st())}o[n]=m}
+ {let m=0;for(let i=0;i<40;i++){IN.pitch=max(-.9,IN.pitch-.06);m=max(m,st())}o['look down']=m;IN.pitch=-.05;for(let i=0;i<30;i++)st();m=0;IN.my=1;for(let i=0;i<50;i++)m=max(m,st());IN.my=0;o.walk=m;o.up=mapUp(e)?0:1}
+ e.fpv=0;[CAMV.eo,CAMV.hx,CAMV.hy]=keep;return o`);
+ok(Object.values(r).every(v => v < .006), 'and they stay on its edge: ' + Object.entries(r).map(([n, v]) => n + ' ' + (v * 100).toFixed(1) + ' cm').join(', '));
 /* a light taken up while it is open, or an arm that is broken: that hand lets go, and only the other one holds the sheet */
 r = J(`const e=G.me,R=e.rig,o={},go=()=>{for(let i=0;i<30;i++){T0+=1/30;R.pose(e,1/30,(x,z)=>terrainH(x,z))}return [!!(R.mpG&&R.mpG[0]),!!(R.mpG&&R.mpG[1]),R.mpS.hs.length,Math.sign(R.mpS.hs[0][0])]};wx({});put('map');at(OPEN);e.tool.open=1;e.fpv=0;o.both=go();e.lt={id:77041,k:'torch',fuel:300,lit:1};refreshHold(e);o.torch=go();e.lt=null;refreshHold(e);o.again=go();
  for(const [n,i] of [['noLeft',0],['noRight',1]]){e.brk=[0,0,0,0].map((v,j)=>j==i?1:0);refreshHold(e);o[n]=go()}e.brk=[0,0,0,0];refreshHold(e);return o`);

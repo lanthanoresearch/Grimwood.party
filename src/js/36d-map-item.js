@@ -37,15 +37,15 @@ function mapChest(che, hea, fw, q) { const c = add(che, [fw[0] * .36 * q, .13 * 
    Returns where hand i goes, or null */
 Rig.prototype.mapHand = function (e, i, P, fw) {
   const k = this.mpK || 0, S = this.mpS; if (this.mpG) this.mpG[i] = null; if (k < .01 || !S || e.limb && !okL(e, i)) return null; const h = (e.hold || [])[i], lamp = h && h.r == 'light' && e.lt && e.lt.k == 'flash'; if (h && h.r != 'tool' && !lamp) return null;
-  const q = smooth(0, .45, k), z = this.k || 1, own = e.fpv && CAMV.eo, f = mapMoved(own ? mapFrame(add(mul(e.pos, z), CAMV.eo), IN.yaw, IN.pitch, k) : mapChest(P.che, P.hea, fw, 1), S), m = own ? 1 / z : 1, sg = i ? 1 : -1; if (own) { S.f = f; S.fT = T0 }
+  const q = smooth(0, .45, k), z = this.k || 1, own = e.fpv && CAMV.eo, f = mapMoved(own ? mapFrame(add(mul(e.pos, z), CAMV.eo), IN.yaw + S.ly, IN.pitch + S.lp, k) : mapChest(P.che, P.hea, fw, 1), S), m = own ? 1 / z : 1, sg = i ? 1 : -1; if (own) { S.f = f; S.fT = T0 }
   if (lamp) { /* a flashlight is held beside the sheet and turned on it */ const t = madd(madd(madd(f.c, f.R, sg * f.s * .74), f.U, -f.s * .62), f.N, .12); return {q, lamp, t: mul(t, m), grip: norm(sub(madd(f.c, f.R, sg * f.s * .1), t)), R: mul(f.R, sg)} }
   const H = mapHoldAt(i, S.tall, S.one > .5), E = mapEdge(f, S, H), low = S.tall;
   let N = cross(E.in, E.up); if (dot(N, f.N) < 0) N = mul(N, -1);
   /* by a side: the fist's line runs up the edge; from below: along the lower edge, the thumb's side out */
   const g = low ? norm(add(mul(E.in, -1), mul(E.up, .35))) : norm(add(add(E.up, mul(E.in, -.30)), mul(N, .15)));   // (its lower side a little further back, or the glove looks through the paper)
-  /* the wrist goes where the crook of the hand comes to lie on the edge (from how the hand was turned a frame ago) */
+  /* the wrist goes where the crook of the hand comes to lie on the edge (from how the hand was turned against the sheet a frame ago) */
   const s = i ? 'R' : 'L', J = this.J, G = low ? GRIPS.mapL : GRIPS.mapO, Q = this.mpG || (this.mpG = [null, null]), W = this.mpO || (this.mpO = [null, null]); if (k > .2) Q[i] = G; const R0 = P['hR' + s]; let t = mul(E.p, m);
-  if (R0) { const o = m3v(R0, gripAt(sub(J['ha' + s], J['wr' + s]), i, G)); t = sub(t, W[i] = W[i] ? mix3(W[i], o, .5) : o) }
+  if (R0) { const o = m3v(R0, gripAt(sub(J['ha' + s], J['wr' + s]), i, G)); const B = W[i] ? W[i].B : f, l = [dot(o, B.R), dot(o, B.U), dot(o, B.N)], w = W[i] = W[i] ? mix3(W[i], l, .5) : l; w.B = f; t = sub(t, add(add(mul(f.R, w[0]), mul(f.U, w[1])), mul(f.N, w[2]))) }
   /* and the hand is turned to the page, not to the forearm */
   (this.mpD || (this.mpD = [null, null]))[i] = norm(add(add(mul(E.in, low ? .07 : .36), mul(E.up, low ? .62 : .27)), mul(N, low ? -.78 : -.90)));
   return {q, t, grip: g, R: mul(f.R, sg), low};
@@ -59,7 +59,7 @@ function mapLamp(e, b) {
 /* the sheet itself, for heldProps (85): true if it is open (then nothing folded is drawn in the hand) */
 function mapSheet(e, P, props) {
   const k = e.rig.mpK || 0, S = e.rig.mpS; if (k < .10 || !S) return false; if (MAPG.at !== frameNo) { MAPG.at = frameNo; MAPG.i = 0 }
-  const f = e.fpv && S.f && abs(T0 - S.fT) < .06 ? S.f/* (where the hands have it: your eyes are a frame further on) */ : mapMoved(e.fpv && CAMV.pos ? mapFrame(CAMV.pos, IN.yaw, IN.pitch, k) : mapChest(P.che, P.hea, norm([P.fw[0], 0, P.fw[2]]), e.rig.k || 1), S);
+  const f = e.fpv && S.f && abs(T0 - S.fT) < .06 ? S.f/* (where the hands have it: your eyes are a frame further on) */ : mapMoved(e.fpv && CAMV.pos ? mapFrame(CAMV.pos, IN.yaw + S.ly, IN.pitch + S.lp, k) : mapChest(P.che, P.hea, norm([P.fw[0], 0, P.fw[2]]), e.rig.k || 1), S);
   props.push({m: gl && CAMV.pos && dist(f.c, CAMV.pos) < 30 && MAPG.i < 8 ? mapBend(MAPG.i++, S) : 'mapO', p: f.c, q: m3q([...f.R, ...f.U, ...f.N]), s: [f.s, f.s, f.s], ts: 1, w: mapTold(S.W, S.st), sd: mapTurn(S.id)}); return true;
 }
 /* your own open sheet, and you behind it, are drawn before whatever else is that close: a trunk or a twig you stand against does not cut the map in two.

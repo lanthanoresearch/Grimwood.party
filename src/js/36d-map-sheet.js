@@ -53,18 +53,18 @@ function mapRise(R, e, dt) {
   S.one = damp(S.one, one ? 1 : 0, 10, dt); S.hs = one ? [mapHoldAt(i1, S.tall, 1)] : [mapHoldAt(0, S.tall), mapHoldAt(1, S.tall)];
   /* first up and out of its fold, then drawn open by both hands */
   S.th = 2.9 * (1 - smooth(.12, .62, k)); S.fo = 1.42 * (1 - smooth(.34, .98, k));
-  /* breath, steps, and it comes a moment after your eyes when you turn */
+  /* breath, steps, and it comes with your arms, a moment after your eyes when you turn (as fast as the body does: 40-sim), never faster than hands can follow */
   const v = min(hypot(e.vel[0], e.vel[2]), 2), c = R.clk || 0; S.w += v * dt * 4.4; S.b = damp(S.b, v / 1.35, 6, dt);
-  if (own) { const d = wrapA(IN.yaw - S.y); S.y = IN.yaw; S.ly = clamp(damp(S.ly - (abs(d) < .5 ? d : 0), 0, 11, dt), -.06, .06) } else S.ly = 0;
+  if (own) { const d = wrapA(IN.yaw - S.y); S.y = IN.yaw; const p = clamp(IN.pitch, -.95, .02), u = p - (S.p ?? p); S.p = p; S.ly = clamp(damp(S.ly - d, 0, 11, dt), -1.4, 1.4); S.lp = clamp(damp((S.lp || 0) - u, 0, 14, dt), -.6, .6) } else { S.ly = S.lp = 0; S.p = null }
   S.mv = [S.b * .004 * sin(S.w) + .0012 * sin(c * .83), .0028 * sin(c * 1.35) + S.b * .0055 * sin(S.w * 2 + .6) + S.g * .002 * sin(S.ph * .5), S.b * .010 * sin(S.w) + .004 * sin(c * .7 + 1) + S.g * .008 * sin(S.ph * .37), .010 * sin(c * 1.35 + .5)];
   return k;
 }
 /* that on the frame the sheet hangs in (36d mapFrame, mapChest), and its wind as the page sees it */
 function mapMoved(f, S) {
   const [x, y, r, t] = S.mv, d = WX.wd || [1, 0], c = cos(r), s = sin(r); let R = add(mul(f.R, c), mul(f.U, s)), U = add(mul(f.U, c), mul(f.R, -s)), N = f.N;
-  N = norm(madd(N, U, t)); U = norm(madd(U, N, -dot(U, N))); if (S.ly) { N = norm(madd(N, R, -S.ly)); R = norm(cross(U, N)) }
+  N = norm(madd(N, U, t)); U = norm(madd(U, N, -dot(U, N)));
   S.wn = N[0] * d[0] + N[2] * d[1]; S.wx = R[0] * d[0] + R[2] * d[1]; S.wy = U[0] * d[0] + U[2] * d[1];
-  return {c: madd(madd(madd(f.c, f.R, x + S.ly * .3), f.U, y), N, 0), R, U, N, s: f.s};
+  return {c: madd(madd(madd(f.c, f.R, x), f.U, y), N, 0), R, U, N, s: f.s};
 }
 /* a point of it in the world, and which way its paper runs there */
 const mapPut = (f, q) => madd(madd(madd(f.c, f.R, q[0] * f.s), f.U, q[1] * f.s), f.N, q[2] * f.s);
