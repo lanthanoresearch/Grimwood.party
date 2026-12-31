@@ -5,7 +5,7 @@
    Measured once, just before it is first seen, and again only when its words, its place or the text size change. */
 const ONEL = {
   min: 11, was: new WeakMap(), ro: null,
-  sel: '#nm,#soloH,.nmbig,#mloName,.loPickN,.loBtnN,.lobloadn,.lobcn,#lobLoDT,.pnm,.pfn,.acn>b,.frt b,.chfrt>b,.chtht>b,.chprn>b,#tbl .ra>b,#enW,#spName,.pct>b',
+  sel: '#nm,#soloH,.nmbig,#mloName,.loPickN,.loBtnN,.lobloadn,.lobcn,#lobLoDT,.pnm,.pfn,.acn>b,.frt b,.chfrt>b,.chtht>b,.chprn>b,#tbl .ra>b,#enW,#spName,.pct>b,.pfloB,.wnt',
 };
 /* how wide the words are and how much room they have, in the page's own pixels (a pop-up may still be growing). Words with a
    badge beside them (a flex row) are measured without it: the badge goes on */
