@@ -70,7 +70,7 @@ function thingStats(T) {
   else if (GUNS[m]) {
     put('Shot damage', MON_GUN[m] ?? 0); if (GUN_R[m]) put('Gun reach', fmtLen(GUN_R[m]));
     put('Holds', GUNS[m].cap); if (WPN[m]) put('Swing', WPN[m].d);
-  } else if (WPN[m] && !['tq', 'map', 'decoy'].includes(m)) {
+  } else if (WPN[m] && !['tq', 'map', 'decoy', 'walkie'].includes(m)) {
     put('Damage', WPN[m].d); put('Reach', fmtLen(WPN[m].r)); if (THROWD[m]) put('Throw', THROWD[m]);
   }
   if (m == 'torch' || m == 'flash') { put('Seen from', fmtLen(lightSeen(m))); put('Lasts', _tn1((m == 'torch' ? TORCH_T : FLASH_T) / 60) + ' min') }
@@ -82,6 +82,7 @@ function thingStats(T) {
   if (m == 'tq') { put('Bandages', TIES.tq); put('Time', _tn1(TIE_T.tq) + ' s') }
   if (m == 'map') put('Opens', 'the paper map');
   if (m == 'flare') { put('Burns people', FLG.hurt); put('Lasts', round(FLG.hang) + ' s') }
+  if (m == 'walkie') { put('Your voice', 'ten times as far'); put('To', 'others with one'); put('Use', 'none, just talk') }
   if (m == 'fkit') { put('Lights', 'a fire'); put('Fires', MKF.kit); put('Use', 'off the belt, with a stick') }
   return out;
 }
@@ -132,7 +133,7 @@ if ($('thOpen')) $('thOpen').onclick = () => { if (G.phase == 'menu' && !$('cust
 /* a picture of a carried thing: its own mesh under the portraits' studio lights (95a-portrait), made once and kept */
 const THPICS = new Map();
 /* how each is held up to the camera: turned about the upright axis, then tipped; the camera frames its whole size */
-const THVIEW = {knife: [1.45, -.5], machete: [1.45, -.6], spear: [1.3, -.85], bat: [.9, -.8], bar: [1.35, -.7], fork: [.9, -.95], axe: [1.4, -.7], torch: [.5, -1.25], flash: [1.05, -.35], revolver: [1.5, -.06], shotgun: [1.32, -.5], flaregun: [1.5, -.06], flare: [.9, -.6], lmg: [1.32, -.3], stick: [.6, -.9], rock: [.5, 0], nvg: [.6, -.1], thg: [.6, -.1], helm: [.6, -.12], decoy: [.9, -.5], med: [.5, .5], tq: [.4, .7], fkit: [.55, .75]};
+const THVIEW = {knife: [1.45, -.5], machete: [1.45, -.6], spear: [1.3, -.85], bat: [.9, -.8], bar: [1.35, -.7], fork: [.9, -.95], axe: [1.4, -.7], torch: [.5, -1.25], flash: [1.05, -.35], revolver: [1.5, -.06], shotgun: [1.32, -.5], flaregun: [1.5, -.06], flare: [.9, -.6], lmg: [1.32, -.3], stick: [.6, -.9], rock: [.5, 0], nvg: [.6, -.1], thg: [.6, -.1], helm: [.6, -.12], decoy: [.9, -.5], med: [.5, .5], tq: [.4, .7], fkit: [.55, .75], walkie: [.5, .1]};
 /* made between frames, once whatever it needs is there (clothes are built a few ms at a time, as for a portrait), unless
    something else has been picked in the meantime */
 function thingSoon(pk, make, n = 0) {

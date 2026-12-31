@@ -97,7 +97,7 @@ function grpDo(i) {
   else if (i == 'phone') $('chT').onclick(); else if (i == 'mic') vPttDown();
 }
 /* what there is to do with it right now */
-const grpReady = (i, me) => i == 'gog' ? !!me.nvg : i == 'torch' ? !!lvKind(me) : i == 'light' ? !!me.lt || !!me.nvg : i == 'drop' ? !!(me.tool || me.lt) : i == 'flare' ? !!beltPlan(me) : i == 'sback' ? !!backPlan(me) : i == 'phone' ? !chatMon() :/* (with nobody to write to it says where you are, 96h) */ i == 'mic' ? VC.live : true;
+const grpReady = (i, me) => i == 'gog' ? !!me.nvg : i == 'torch' ? !!lvKind(me) : i == 'light' ? !!me.lt || !!me.nvg : i == 'drop' ? !!(me.tool || me.lt || wkCanDrop(me)) : i == 'flare' ? !!beltPlan(me) : i == 'sback' ? !!backPlan(me) : i == 'phone' ? !chatMon() :/* (with nobody to write to it says where you are, 96h) */ i == 'mic' ? VC.live : true;
 function grpClose() { if (!TLAY.fly) return; clearTimeout(TLAY.t); TLAY.fly.remove(); TLAY.fly = null; TLAY.fr = null; if (TB.more) { TB.more.classList.remove('on'); TB.more.setAttribute('aria-expanded', 'false') } }
 /* where the shortcuts go round the button at r: free of everything on the screen */
 function grpSpots(r, n, T, B, up) {

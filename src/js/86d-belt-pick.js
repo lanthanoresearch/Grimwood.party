@@ -107,7 +107,7 @@ function carryList(e) {
   for (const k of beltList(e)) if (!H.includes(k)) B.push([k, k == 'flare' ? hfN(e) : k == 'fkit' ? kitN(e) : 1]);
   if (p.med > 0) M.push(['med', p.med]); if (pkTq(e) > 0) M.push(['tq', pkTq(e)]);
   const K = [e.back, e.fh ? e.tool : e.wt].filter(Boolean).map(t => [t.k, 1]);
-  return [['Hands', H.map(k => [k, 1])], ['Back', K.filter(q => LONGT[q[0]])], ['Belt', [...K.filter(q => !LONGT[q[0]] && !B.some(b => b[0] == q[0])), ...B, ...M]]].filter(q => q[1].length);
+  return [['Hands', H.map(k => [k, 1])], ['Chest', wkOn(e) ? [['walkie', 1]] : []], ['Back', K.filter(q => LONGT[q[0]])], ['Belt', [...K.filter(q => !LONGT[q[0]] && !B.some(b => b[0] == q[0])), ...B, ...M]]].filter(q => q[1].length);
 }
 /* in pictures, under the words of the night */
 function carryShow(e) {

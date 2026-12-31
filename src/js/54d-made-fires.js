@@ -150,7 +150,7 @@ function mfTell(f, k) { f.told = f.end; emit('mfire', {k, f: mfRow(f)}) }
 
 /* ---------- every step of the host ---------- */
 function mfStep(dt) {
-  const L = mfAll(); if (!MFS.kits) { MFS.kits = 1; if (G.host && G.t < 2) mfKits() }
+  const L = mfAll(); if (!MFS.kits) { MFS.kits = 1; if (G.host && G.t < 2) { mfKits(); wkLay() } }
   if (!L.length) return;
   for (const f of L) {
     if (mfState(f) != 2) continue;

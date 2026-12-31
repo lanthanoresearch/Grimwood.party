@@ -48,7 +48,7 @@ function menuEquip(c, st, now) {
   menuHeadGear(c);
   refreshHold(c);
 }
-function menuHeadGear(c) { const A = c.ap || ME.ap; headGearOf(c, A); /* and what is on the belt */c.pk = {...(c.pk || {}), tq: A.so == 1 ? 1 : 0, med: A.so == 2 ? 1 : 0, fkit: A.so == 3 ? MKF.kit : 0, fg: A.bo == 1 ? FLG.n : undefined, hf: A.bo == 2 ? HFL.max : 0}; c.hip = (A.bo | 0) == 3 || (KIT_OF_ST(A.st) == 'decoy') ? [{id: 46000, k: 'decoy'}] : (A.bo | 0) == 4 ? [{id: 46100, k: 'map'}] : [] }
+function menuHeadGear(c) { const A = c.ap || ME.ap; headGearOf(c, A); /* and what is on the belt */c.pk = {...(c.pk || {}), tq: A.so == 1 ? 1 : 0, med: A.so == 2 ? 1 : 0, fkit: A.so == 3 ? MKF.kit : 0, walkie: A.so == 4 ? 1 : 0, fg: A.bo == 1 ? FLG.n : undefined, hf: A.bo == 2 ? HFL.max : 0}; c.hip = (A.bo | 0) == 3 || (KIT_OF_ST(A.st) == 'decoy') ? [{id: 46000, k: 'decoy'}] : (A.bo | 0) == 4 ? [{id: 46100, k: 'map'}] : [] }
 const handOf = (c, k) => k == 'torch' || k == 'flashlight' ? 0 : k == 'none' ? -1 : 1;
 /* hand to the hip, let go, take the next thing, bring it up; a torch is lit once it is up */
 function menuSwapKit(st) {

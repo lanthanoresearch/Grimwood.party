@@ -148,8 +148,8 @@ function giveStartKit(e, opt) {
   if (A.bo == 4) e.hip.push({id: 46100 + e.id, k: 'map'});
   refreshHold(e);
 }
-/* what is on the belt or in a pouch, by APN.so */
-const BELT_KIT = [null, 'tq', 'med', 'fkit'];
+/* what is on the belt, in a pouch or clipped on, by APN.so */
+const BELT_KIT = [null, 'tq', 'med', 'fkit', 'walkie'];
 /* sim item kinds by their CARRY name */
 const CARRY_TO = {flashlight: 'flash'};
 /* guns: how many they hold, how long between two shots (s), and what their ammo is called (ammo is found in the woods, below) */
@@ -189,7 +189,7 @@ function beltTake(e, it) {
 const medN = e => e.pk ? e.pk.med | 0 : 0;
 /* what the take prompt says for these */
 const takeTxt = it => flareTxt(it) || (AMMO_FOR[it.k] ? 'Load the ' + AMMO_FOR[it.k]
-  : it.k == 'med' ? 'Pick up first-aid kit' : it.k == 'fkit' ? 'Pick up fire kit' : it.k == 'decoy' ? 'Pick up heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null);
+  : it.k == 'med' ? 'Pick up first-aid kit' : it.k == 'fkit' ? 'Pick up fire kit' : it.k == 'walkie' ? 'Pick up walkie-talkie' : it.k == 'decoy' ? 'Pick up heat decoy' + (it.on != null ? decoyHeat(it) > .2 ? ' (warm)' : ' (cold)' : '') : null);
 /* the woods' extra things: ammunition, first-aid kits and decoys (after applyOpts in loadWorld), by the host's options */
 function gearItems(o) {
   o = o || {}; const a = ammoOf(o), its = o.items || {}, gunsOff = o.guns === false;
@@ -234,7 +234,7 @@ function gearMeshes() {
      round the middle (lying about it is a loose ring, 02-meshes tqMesh) */
   const tq = M(); for (let i = 0; i < 4; i++) { const y = -.0105 + i * .007; tq.tube([[0, y, -.058 + (i & 1) * .004], [0, y + .001, 0], [0, y, .058 - (i & 1) * .004]], [.0165, .0172, .0165], 8, 24, {cap: 24, ur: 1, flare: (t, a) => .22 + .78 * abs(cos(a))}) }
   tq.tube([[0, .0165, -.045], [0, .0165, .045]], [.0052, .0052], 8, 20, {cap: 20}); box(tq, [0, .001, 0], [.0185, .0165, .011], I3, 21);
-  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), ...decoyMeshes(), ...fl_, ...madeFireMeshes(), ...doingMeshes()};
+  return {tqr: tq.build(), rounds: r.build(), shells: sh.build(), med: md.build(), ...decoyMeshes(), ...fl_, ...madeFireMeshes(), ...doingMeshes(), walkie: walkieMesh()};
 }
 
 /* what you carry out of sight, small in a corner while playing. Not what is in your hands, and never how many bullets
