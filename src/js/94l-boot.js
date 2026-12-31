@@ -72,7 +72,7 @@ function bfUI() {
   /* alive again before it was answered (a mode with lives): it waits in the pause. (Not in the moment after the shot: the
      question can be here before this page hears that you are dead) */
   if (q && G.me && !alive(G.me)) q.dead = 1;
-  if (q && !q.told && G.phase == 'play' && G.me && alive(G.me) && !G.winner && (q.dead || performance.now() - q.t > 5000)) { q.told = 1; toast('Pause to boot or forgive ' + q.name + '.', 5) }
+  if (q && !q.told && G.phase == 'play' && G.me && alive(G.me) && !G.winner && (q.dead || performance.now() - q.t > 5000)) { q.told = 1; toast('Pause to boot or forgive ' + q.name + '.', 5, 1) }
   if (!w) return;
   /* part of the page in the pause (over the game's code) and on the results (first in the list): over nothing there. By
      itself, over the lower edge, only while watching */

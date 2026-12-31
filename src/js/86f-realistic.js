@@ -37,16 +37,17 @@ function hiddenIn(e) {
   const low = e.crouch || e.prone || e.state == 'crawl' || e.state == 'down', sh = senseShape(e), c = max(nookCover(e, sh.ht), senseCover(e.pos, sh.ht / sizeOf(e)));
   return low ? smooth(.2, .5, c) : 0;
 }
-const realNo = e => { if (S.realistic && e === G.me) atAnswer(e, 'no') };
+const realNo = e => { if (S.realistic && e === G.me) { e.nod = {k: 'no', t: G.t}; sfx('no', headAt(e), .7, {id: e.id}) } };
 
 /* ---------- a thing near you brightens ----------
    How bright this one is now, 0..1. Slow (once in about three seconds, dark for a good part of it), only what is of use to you, only from
    near: nobody finds their way by it, and nothing round it is lit */
-const GLOWR = 6;
+const GLOWR = 6, GLOWU = new Map();   // (thing's id -> [until when, of use to you?]: never on the thing itself, which goes to the others and into the saved night)
 function glowNow(it, me) {
   if (!tells('glow') || !me || me.mon || !alive(me) || it.fly || it.lit || it.k == 'stick' || it.k == 'boulder' || decoyStands(it) || G.phase != 'play') return 0;
-  const d = dist2(it.p, me.pos), g = d < GLOWR ? sin(((T0 * .34 + (it.id % 5) * .04) % 1) * PI * 1.55) : 0; if (g < .02 || it.glt > T0 && !it.gls) return 0;
-  if (!(it.glt > T0)) { it.glt = T0 + .5; it.gls = !!takePlan(me, it); if (!it.gls) return 0 }
+  const d = dist2(it.p, me.pos), g = d < GLOWR ? sin(((T0 * .34 + (it.id % 5) * .04) % 1) * PI * 1.55) : 0; if (g < .02) return 0;
+  let u = GLOWU.get(it.id); if (!u || u[0] < T0 || u[0] > T0 + 1) { if (GLOWU.size > 200) GLOWU.clear(); GLOWU.set(it.id, u = [T0 + .5, !!takePlan(me, it)]) }
+  if (!u[1]) return 0;
   return g * g * smooth(GLOWR, GLOWR * .55, d);
 }
 
@@ -109,9 +110,9 @@ function carryAmmo(e, k) {
 }
 /* how they are, in one line, the worst first */
 function howYouAre(e) {
-  const l = lifeSeen(e) / maxLife(e), w = e.wound || [], L = [], c = e.cold || 0, legs = (w[2] || 0) > .2 || (w[3] || 0) > .2;
+  const l = lifeSeen(e) / maxLife(e), w = e.wound || [], L = [], c = e.cold || 0, lg = legs(e), bad = (w[2] || 0) > .2 || (w[3] || 0) > .2;
   L.push(l < .3 ? 'badly hurt' : l < .6 ? 'hurt' : l < .88 ? 'a little hurt' : 'not hurt');
-  if (bleeding(e)) L.push('bleeding'); if (arms(e) < 2) L.push(arms(e) ? 'one arm only' : 'no use of your arms'); if (e.ank > 0) L.push('a twisted ankle'); else if (legs) L.push('a bad leg');
+  if (bleeding(e)) L.push('bleeding'); if (arms(e) < 2) L.push(arms(e) ? 'one arm only' : 'no use of your arms'); if (e.ank > 0) L.push('a twisted ankle'); else if (lg < 2) L.push(lg ? 'a leg that will not carry you' : 'no use of your legs'); else if (bad) L.push('a bad leg');
   const s = e.en / enMax(e); if (e.tired || s < .2) L.push('out of breath'); else if (s < .55) L.push('short of breath');
   if (c > .9) L.push('freezing'); else if (c > .6) L.push('very cold'); else if (c > .3) L.push('cold'); if ((e.wet || 0) > .4) L.push('wet');
   const h = upA(L[0]) + (L.length > 1 ? ', ' + L.slice(1).join(', ') : '');

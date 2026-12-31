@@ -30,7 +30,7 @@ addEventListener('keydown',e=>{if(capt||e.code!='Escape'||e.defaultPrevented)ret
 /* the browser can refuse the mouse (for a moment after Esc let go of it, so a Resume pressed at once gets nothing; a
    frame without the permission): the view would not turn and nothing would say why. Holding a button down still turns
    it (drag), and the next click asks again */
-function lockFail(){if(G.phase=='play'&&!paused&&!TOUCH&&!uiBlocked()&&document.pointerLockElement!=canvas)say('Click to look around.',4)}
+function lockFail(){if(G.phase=='play'&&!paused&&!TOUCH&&!uiBlocked()&&document.pointerLockElement!=canvas)say('Click to look around.',4,1)}
 /* (a test's browser is not given the real lock: headless Chromium eats gigabytes of memory under it, on any page, until it is
    killed. Tests about the lock put their own requestPointerLock on the canvas.) */
 function lockPtr(){if(TOUCH||!kbPlays()||uiBlocked()||navigator.webdriver&&!Object.hasOwn(canvas,'requestPointerLock'))return;try{const p=canvas.requestPointerLock();p&&p.catch&&p.catch(lockFail)}catch(e){lockFail()}}

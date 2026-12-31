@@ -45,8 +45,8 @@ Write one list of everything that can show during a night (grep say(, toast(, co
   line, card or badge is hidden without doing anything; something that must be seen all the same (a lost connection) says so: `toast(t, s, 1)`, `say(t, s, 1)`.
   Whether a single switch counts is asked with `tells('pick')`, never with `S.pick`: realistic mode goes before them all, and they keep their own value.
 - What stays: the pause button and the touch controls (without words, counters, pictures of what you carry, or lighting up), pages and questions, somebody asking for what is in your hands (six seconds to
-  answer, and Use would give it away), a lost connection, chat once you open it, your own open microphone, and "See where sounds come from" for whoever turned it on. The monster keeps its radar, life, dot, arrow and the
-  time until it wakes (239); its words of help go.
+  answer, and Use would give it away), a lost connection, why something you just tried with chat, the microphone or the mouse did not work, the way back to a control type that works, chat once you open it, your own open microphone, and "See where sounds come from" for whoever turned it on. The monster keeps its radar, life, dot, arrow and the
+  time until it wakes (239); its words of help go, the bar of what it is doing stays.
 - No dot either: a gun is aimed over its sights, everything else goes where the middle of the picture is.
 - Belt pressed brings the next thing of the belt, one after the other; held it shows no pictures.
 - Signs for what only words told: your head turns to what you could take; well hidden, the edges of the picture close in; nothing in the place you searched, you shake your head and mutter. The rest was

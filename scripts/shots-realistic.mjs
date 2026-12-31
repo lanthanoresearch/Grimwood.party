@@ -1,10 +1,10 @@
 /* Pictures of realistic mode, of what you just took, and of things that light up (owner message 383).
-   node scripts/build.mjs && node scripts/shots-realistic.mjs <out> size=desk|up|side what=play|glow|pause|set [day=1] [fp=1] [tx=2] */
+   node scripts/build.mjs && node scripts/shots-realistic.mjs <out> size=desk|up|side what=play|glow|pause|set [day=1: first light] [fp=1] [tx=2] */
 import {boot} from './lib-gp.mjs';
 import {execFileSync} from 'node:child_process';
 const A = Object.fromEntries(process.argv.slice(3).map(a => a.split('='))), out = process.argv[2] || '.shots-real', size = A.size || 'desk', what = A.what || 'play';
 const [w, h, touch] = {desk: [1280, 720, 0], up: [390, 844, 1], side: [844, 390, 1]}[size], day = !!A.day, N = `${size}${day ? '-day' : ''}${A.fp ? '-fp' : ''}${A.tx ? '-big' : ''}-`;
-const g = await boot({out, role: 'h', w, h, day, seed: 5, touch, dpr: touch ? 2 : 1, quality: A.q || 'low'}), {E, p} = g, wait = ms => new Promise(r => setTimeout(r, ms));
+const g = await boot({out, role: 'h', w, h, day: false, seed: 5, touch, dpr: touch ? 2 : 1, quality: A.q || 'low'}), {E, p} = g, wait = ms => new Promise(r => setTimeout(r, ms));
 await E(`S.fp=${!!A.fp};S.txt=${A.tx || 1};S.tut=1;if(typeof accApply=='function')accApply();{const s=document.createElement('style');s.textContent='#grb.in{animation:none!important}';document.head.append(s)}$('how').hidden=true;coach.on=0;0`);
 /* a quiet open place, the monster far off, one friend near */
 await E(`(()=>{const e=G.me;for(const m of monsters()){m.pos=[300,terrainH(300,0),0];m.ai=null}clearTimeout(modeIntro.t);clearTimeout(say.t);$('msg').style.opacity=0;
@@ -12,6 +12,7 @@ await E(`(()=>{const e=G.me;for(const m of monsters()){m.pos=[300,terrainH(300,0
   window.__give=(o)=>{for(const k of['tool','lt','back','wt','fh','helm','nvg'])e[k]=null;e.hip=[];e.pk={med:0,rv:0,sg:0,tq:0};Object.assign(e,o);refreshHold(e)};
   window.__put=(k,f,s,x)=>{const y=IN.yaw,it={id:8e5+(__put.n=(__put.n||0)+1),k,p:[e.pos[0]+sin(y)*f-cos(y)*s,0,e.pos[2]+cos(y)*f+sin(y)*s],yaw:.7,d:norm([.8,.02,.5]),...x};it.p[1]=surf(it.p[0],it.p[2],e.pos[1]+1)+.05;G.items.push(it);return it};
   G.items=[];return 0})()`);
+if (day) await E(`G.inf=false;G.len=1e5;G.t=.997e5;0`);
 const press = k => E(`IN.e.${k};0`), still = () => E(`for(const h of __nm){h.vel=[0,0,0]}0`);
 const settle = async (n = 14) => { await g.logic(n); await g.tick(2) };
 if (what == 'glow') {

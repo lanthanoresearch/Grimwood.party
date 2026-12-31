@@ -97,7 +97,7 @@ function chatSend(text) {
 }
 const NO_NET = 'Not sent: no connection.';
 /* a line did not go, and nobody is looking at it: said once (id: the friend it was for) */
-function chatFail(l, id) { if (l.st == 'err' && !chpOpen(id ? 'dm' : 'game', id) && !(PH.st != 'down' && (PH.thread || '') == (id || ''))) toast('Your last message was not sent. Open the chat to see it.', 4) }
+function chatFail(l, id) { if (l.st == 'err' && !chpOpen(id ? 'dm' : 'game', id) && !(PH.st != 'down' && (PH.thread || '') == (id || ''))) toast('Your last message was not sent. Open the chat to see it.', 4, 1) }
 /* hand it to the server, and when to try again if nothing is heard */
 const CHAT_AGAIN = [2500, 3000, 4000, 5000];
 /* (no more at once than the server takes from one person: what was written without a connection would run into its limit for spam) */
@@ -120,7 +120,7 @@ function chatPump() {
 setInterval(chatPump, 500);
 /* one press: a line that did not go (or all of them that a second try can help) goes again */
 const chatFailed = L => L.filter(l => l.me && l.st == 'err' && l.net);
-function chatRetry(l) { const no = chatWhy(); if (no) { toast(no, 4); return } for (const x of l ? [l] : chatFailed(CHAT.L)) Object.assign(x, {st: 'send', err: '', net: 0, tries: 0, next: 0, t0: Date.now()}); chatPump(); chatChanged() }
+function chatRetry(l) { const no = chatWhy(); if (no) { toast(no, 4, 1); return } for (const x of l ? [l] : chatFailed(CHAT.L)) Object.assign(x, {st: 'send', err: '', net: 0, tries: 0, next: 0, t0: Date.now()}); chatPump(); chatChanged() }
 const CHAT_ERR = {banned: 'Game chat is closed to you after reports from other players.', minor: 'Not sent.', age: 'Answer the age question first.', sign: 'Still signing in. Try again in a moment.',
   dead: CHAT_OUT, mon: 'Monsters do not talk. Your roar is your only voice tonight.', off: 'Chat is not available on this server right now.', pii: 'Not sent: that looks like personal details.'};
 Net.on.chat = m => {
@@ -204,7 +204,7 @@ function chatQuick(on) {
   if (on && ageMinor()) return;
   const q = $('chQ'), i = $('chQi');
   if (on) {
-    const why = chatWhy(); if (why) { toast(why, 4); return }
+    const why = chatWhy(); if (why) { toast(why, 4, 1); return }
     CHAT.quick = true; q.hidden = false; i.value = ''; $('chQh').textContent = 'Enter to send, Esc to cancel';
     bindFree();
     setTimeout(() => i.focus({preventScroll: true}), 0);
