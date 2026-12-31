@@ -37,18 +37,18 @@ function mxPut(i, k, v) {
 }
 /* a row of choices: Same, then the steps */
 function mxSeg(names, say, fn) {
-  const g = el('div', 'seg mxs'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', say);
+  const g = el('div', 'tl num mxs'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', say);
   ['Same', ...names].forEach((n, i) => { const b = el('button', null, n); b.type = 'button'; b.dataset.v = i - 1; if (!i) b.setAttribute('aria-label', 'Same as the game'); b.onclick = () => fn(i ? i - 1 : null); g.append(b) }); return g;
 }
 const mxMark = (g, v, can) => { for (const b of g.children) { b.setAttribute('aria-pressed', b.dataset.v == (v ?? -1)); b.disabled = !can } };
 /* the part of a card (94l mcCards) */
 function mxCard(i) {
-  const c = el('div', 'mxc'), h = el('span', 'mct', 'Difficulty'), n = el('small', 'mxn'), g = mxSeg(MX_N, '', v => mxPut(i, 'l', v)), b = el('button', 'sm mxm', 'More');
+  const c = el('div', 'mxc'), h = el('span', 'mxh', 'Difficulty'), n = el('small', 'mxn'), g = mxSeg(MX_N, '', v => mxPut(i, 'l', v)), b = el('button', 'sm mxm', 'More');
   b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.onclick = () => mxAsk(i); c.append(h, n, b, g); return c;
 }
 function mxCardUI(c, s, nm, can) {
   const [, n, b, g] = c.children, own = mxOwn(s), t = can ? own.length ? 'Changed: ' + own.join(', ') : mxLevel(s) ? '' : 'Same as the game' : mxLine(s);
-  c.classList.toggle('ro', !can); g.hidden = b.hidden = !can; g.setAttribute('aria-label', nm + ', difficulty'); mxMark(g, s.x && s.x.l, can);
+  c.classList.toggle('ro', !can); g.hidden = b.hidden = b.disabled = !can; g.setAttribute('aria-label', nm + ', difficulty'); mxMark(g, s.x && s.x.l, can);
   b.setAttribute('aria-label', 'More about ' + lowA(nm)); if (n.textContent != t) n.textContent = t; n.classList.toggle('own', !!own.length);
 }
 /* everything about one monster */
@@ -61,6 +61,6 @@ function mxAsk(i) {
 }
 function mxAskUI(B) {
   const s = mcNow()[+B.dataset.i]; if (!s || !mcCan()) { if (DLG.on && B.isConnected) dlgClose(); return }
-  for (const r of B.children) { const k = r.dataset.k, t = r.querySelector('small'), x = mxSay(s, k); mxMark(r.querySelector('.seg'), (s.x || {})[k], true); if (t.textContent != x) t.textContent = x }
-  if (B.isConnected) { const t = 'Same: ' + (mxLevel(s) ? 'as its difficulty says (' + mxLevel(s).toLowerCase() + ').' : 'as the game has it.'), b = $('dlgR').firstElementChild; if ($('dlgP').textContent != t) $('dlgP').textContent = t; if (b) b.disabled = !s.x }
+  for (const r of B.children) { const k = r.dataset.k, t = r.querySelector('small'), x = mxSay(s, k); mxMark(r.querySelector('.mxs'), (s.x || {})[k], true); if (t.textContent != x) t.textContent = x }
+  if (B.isConnected) { const t = 'Same: ' + (mxLevel(s) ? 'as its difficulty says (' + mxLevel(s).toLowerCase() + ').' : 'as the game has it.'); if ($('dlgP').textContent != t) $('dlgP').textContent = t }
 }
