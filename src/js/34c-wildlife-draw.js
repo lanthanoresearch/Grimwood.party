@@ -68,7 +68,7 @@ function wilBuild() {
 
 /* poses the animals near the camera: what the mind says (34-wildlife) into what the body does */
 function wilRigs(dt) {
-  const cam = CAMV.pos || [0, 0, 0], far = WILD_FAR(), t = G.t, D = CAMV.D || [0, 0, 0], cx = D[0], cz = D[2];   // D: the way the camera looks
+  const cam = CAMV.pos || [0, 0, 0], far = WILD_FAR(), t = max(G.t, wlfNow()), D = CAMV.D || [0, 0, 0], cx = D[0], cz = D[2];   // D: the way the camera looks
   for (const g of WIL.g) {
     if (!g) continue; const stare = g.awake && g.D > 0 && t > g.tf && t < g.tf + g.D;
     for (const q of g.an) {
