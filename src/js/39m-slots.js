@@ -321,7 +321,7 @@ function slotDrop(e, s, v) {
   t.p = madd([...at], [sin(a), 0, cos(a)], .16); t.d = norm([cos(a), .2, -sin(a)]); t.lean = 0; t.v = v || [e.vel[0] * .6 + sin(a) * .8, .4, e.vel[2] * .6 + cos(a) * .8]; t.w = 1.2;
   launchItem(t, e.id); return t;
 }
-/* the dead leave everything they had, wherever it was (40-sim killH) */
+/* the dead leave everything they had, wherever it was, with its true count: whoever finds it can take it (owner message 147; 40-sim killH, 55e coldDie, 94c) */
 function slotsLeave(e) {
   if (e.mon) return; const p = pkOf(e);
   if (e.fh) fhOff(e);
@@ -333,6 +333,9 @@ function slotsLeave(e) {
   for (; p.hf > 0; p.hf--) slotDrop(e, {id: G.nid++, k: 'flare', fuel: HFL.T, lit: 0});
   for (; p.med > 0; p.med--) slotDrop(e, {id: G.nid++, k: 'med'});
   for (; p.tq > 0; p.tq--) slotDrop(e, {id: G.nid++, k: 'tq'});
+  /* the tin with the fires left in it, loose rounds and shells (an older night's), and what was on the head */
+  for (const [c, k] of [['fkit', 'fkit'], ['rv', 'rounds'], ['sg', 'shells']]) if (p[c] > 0) { slotDrop(e, {id: G.nid++, k, n: p[c]}); p[c] = 0 }
+  for (const s of ['nvg', 'helm']) if (e[s]) { delete e[s].up; dropItem(e, s) }
   refreshHold(e);
 }
 /* a hard blow of the creature tears loose what hangs on the back or the belt, now and then (46c) */

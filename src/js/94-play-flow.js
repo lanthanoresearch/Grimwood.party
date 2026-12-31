@@ -380,7 +380,7 @@ function lobbySumUI(c, o, max, who, al) {
     n ? ['Monster strength', val('sTough', o.tough ?? 1)] : null,
     n && !(whoC == 'me' && n < 2) ? ['AI monster', val('sHard', o.hard ?? 1)] : null,
     n ? ['Monster power', pw || 'No power'] : null,
-    ['People start with', val('sKit', startRule(o))],
+    ['People start with', val('sKit', startShown(c))],
     ['Guns start full', fullGuns(c) ? 'Yes' : 'No'],
     ['Gatling gun', val('sLeg', o.leg ?? 1)],
     ['Friendly fire', o.ff === false ? 'Off' : 'On'],
@@ -425,7 +425,7 @@ function lobbyUI() {
   $('mapD').textContent = (MAP_TYPES[o.map ?? 1] || MAP_TYPES[1])[1];
   /* alone: 'Who is the monster' is you or the AI */
   $('sWho').querySelector('[data-v=pick]').hidden = al;
-  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); pressed('sKit', startRule(o)); tog('tLate', lateOn(c));
+  tog('tFill', c.fill); tog('tSpec', o.specM !== false); tog('tMnv', o.mnv !== false); $('pwN').textContent = powersIn().map(p => p.n).join(', '); tog('tFF', o.ff !== false); { const g = $('sKit'), h = c.mode == 'hunt'; for (const k of HUNT_NOKIT) g.querySelector(`[data-v="${k}"]`).hidden = h; g.classList.toggle('five', h) } pressed('sKit', startShown(c)); tog('tLate', lateOn(c));
   tog('tGunFull', fullGuns(c)); $('tGunFull').classList.remove('na'); $('tGunFull').setAttribute('aria-disabled', 'false');
   /* the things to find, grouped */
   const op = $('opts');
@@ -1126,7 +1126,7 @@ function askLeave(then = leaveGame) {
     : n ? dies + 'The game keeps going for the others.' + (LB.host ? ' Someone else will host it.' : '')
     : 'This will close the entire game.';
   /* the night goes on while it asks (owner msg 124): you stand still, and Stay gives the mouse back to the game */
-  bindFree(); IN.mx = IN.my = 0;
+  handsOff();
   const stay = () => { dlgClose(true); if (night && playing() && !paused) lockPtr() };
   /* keys and controllers start on Stay: a reflex press of Enter or A must not quit the game */
   dlgOpen({title: 'Leave the game?', text, buttons: [['Stay', 'txt', stay], ['Leave', 'big', () => { then() }]], cancel: stay, cls: 'ask leave', focus: 0});

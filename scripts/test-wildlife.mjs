@@ -35,7 +35,7 @@ for (let n = 0; n < N; n++) {
   console.log(`night ${n}: ${looks} looks, ${JSON.stringify(seen)}, nearest ${Object.entries(near).map(([k, v]) => k + ' ' + v.toFixed(1)).join(' ')}, ${evs} words ${(bytes / Math.max(1, evs)).toFixed(0)} bytes each, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   if (nP) console.log(Object.entries(probs).slice(0, 8));
   check(looks > 500, 'there are animals about'); check(nP < looks * .002, `on open ground (${nP} bad of ${looks})`); check(jump < 1.45, `no jumps (most ${jump.toFixed(2)} m in 0.1 s)`);
-  check(!(near.deer < 7) && !(near.fox < 6) && !(near.coon < 5) && !(near.rabbit < 2.5), 'nobody reaches one'); check(sync > 300 && diff < .05, `two machines agree (${sync} looks, ${diff.toFixed(3)} m)`); check(dl < .05, `and one that joins late (${dl.toFixed(3)} m)`);
+  check(!(near.deer < 3.8) && !(near.fox < 3) && !(near.coon < 2.5) && !(near.rabbit < 1.2), 'nobody reaches one')/* (how close they let you come: test-animals-close) */; check(sync > 300 && diff < .05, `two machines agree (${sync} looks, ${diff.toFixed(3)} m)`); check(dl < .05, `and one that joins late (${dl.toFixed(3)} m)`);
   const ck = [A, B].map(S => S.json('[__clk.back,__clk.stop]')); check(ck.every(c => c[0] < .02 && !c[1]), `a group's clock never goes back (${Math.max(ck[0][0], ck[1][0]).toFixed(3)} s), nothing stops a flight that has just begun (${ck[0][1] + ck[1][1]})`);
   check(bytes / SECS < 60, `few bytes (${(bytes / SECS).toFixed(1)} a second)`);
 }

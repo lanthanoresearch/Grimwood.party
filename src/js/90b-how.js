@@ -36,15 +36,16 @@ function howCaps(a, mon) {
   }
   return w;
 }
-/* only what somebody needs in the first minutes, in a few plain words each */
+/* what somebody needs in the first minutes, in a few plain words each: the basics of a first night, and the words of these controls in the full list */
 const HOWP = [['move', 'Walk'], ['look', 'Look around'], ['run', 'Run. It is loud, and it tires you'], ['jump', 'Jump'], ['crouch', () => DEV == 'pad' || crouchToggles() ? 'Crouch, crawl, stand' : 'Hold: crouch. Tap twice: crawl'], ['act', 'Pick up, open, help somebody'], ['use', () => DEV == 'touch' ? 'Use what you hold. A gun or a throw: hold to aim, let go' : 'Use what you hold: swing, fire, throw'], ['aim', 'Hold to aim'], ['bind', 'Tie off your own wound']];
 const HOWM = [['move', 'Walk. It is silent'], ['look', 'Look around'], ['run', 'Gallop'], ['jump', 'Hold, then let go: a long leap'], ['use', 'Strike. Hold: a heavy smash'], ['aim', 'Grab somebody'], ['act', 'Climb, or pick things up'], ['sight', 'Night sight. They can see your eyes']];
 /* what the night asks of you */
 function howGoal(mon) {
   if (mon) return (G.inf ? 'Kill everyone.' : 'Kill everyone before dawn.') + ' The red circles on your map are only guesses, so use your ears. Enough blades and bullets can kill you.';
-  const m = modeId(), cold = coldOn() ? ' It is winter: fire, shelter and moving keep the cold off. Jumping helps a little.' : '';
-  if (noMon()) return ({classic: lastN() ? 'Outlast the others. It only gets colder.' : 'Walk where you like.', night: 'Stay alive until dawn, by the fires.', reach: 'Get to the red flares.', obj: 'Do the objectives and get out.'}[m] || '') + ' There is no monster tonight. Fire only comes from other fire.' + cold;
-  return (m == 'classic' && G.inf ? 'Outlast the others, or find weapons and kill it.' : m == 'hunt' ? 'Find weapons and kill it before the night is over.' : m == 'reach' ? 'Get to the red flares, or kill it.' : m == 'obj' ? 'Do the objectives and get out, or kill it.' : 'Stay alive until dawn' + (modeOf().monRe ? '.' : ', or find weapons and kill it.')) + ' It sees light and hears running. Fire only comes from other fire. If it grabs you, fight.' + cold;
+  const m = modeId(), fire = ' Light a torch at any fire, or make your own with a fire kit and a stick.', r = startRule(G.setup && G.setup.opt), gun = r == START_ANY || r == START_GUN;
+  const cold = coldOn() ? ' It is winter: fire, shelter and moving keep the cold off. Jumping helps a little.' : '';
+  if (noMon()) return ({classic: lastN() ? 'Outlast the others.' + (coldOn() ? ' It only gets colder.' : '') : 'Walk where you like.', night: 'Stay alive until dawn' + (coldOn() ? ', by the fires.' : '.'), reach: 'Get to the red flares.', obj: 'Do the objectives and get out.'}[m] || '') + ' There is no monster tonight.' + fire + cold;
+  return (m == 'classic' && G.inf ? 'Outlast the others, or find weapons and kill it.' : m == 'hunt' ? (gun ? 'You start with your gun. Find it' : 'Find weapons') + ' and kill it before the night is over.' : m == 'reach' ? 'Get to the red flares, or kill it.' : m == 'obj' ? 'Do the objectives and get out, or kill it.' : 'Stay alive until dawn' + (monReturnOn() ? '. If you kill it, it comes back a minute later.' : ', or find weapons and kill it.')) + ' It sees light and hears running. If it grabs you, fight.' + fire + cold;
 }
 /* the groups: [heading, rows of [control, words, more words]]; the lists of 81-binds and, on a touch screen, the buttons of 86 */
 const HOWG = {'Move': 'Move and look', 'Look': 'Move and look', 'Talk': 'Phone and menu', 'Menu': 'Phone and menu', 'Watching others, after you die': 'After you die'};

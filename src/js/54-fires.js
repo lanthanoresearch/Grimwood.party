@@ -5,7 +5,7 @@
    full state carries the camps lit so far (70-net). A lit camp is marked with the night (G.setup) it was lit in. */
 const campCold = r => r && r.t == 'camp' && !campLit(r);
 function campSet(r) { if (r) r.lit = G.setup || 1 }
-/* the cold campfire within reach of someone with a burning torch (the fire kit is never spent here: it makes its own fire, 54d) */
+/* the cold campfire within reach of someone with a burning torch (with the fire kit in the hand and a stick: 54d mfCamp) */
 function kindleFor(e) {
   if (!(e.lt && e.lt.k == 'torch' && e.lt.lit && e.lt.fuel >= 8)) return null;
   const r = structNear(e.pos[0], e.pos[2], 9);
@@ -18,7 +18,7 @@ function kindle(e, x) {
   campSet(x.r);
   emit('camp', {i: x.r.i, j: x.r.j});
   emit('snd', {n: 'ignite', p: x.p});
-  if (e.lt) e.lt.fuel = max(0, e.lt.fuel - 4);
+  if (e.lt && !x.kit) e.lt.fuel = max(0, e.lt.fuel - 4);
 }
 /* network: a camp lit on the host, and the ones lit before someone joined */
 function campFx(ev) { campSet(reg(ev.i, ev.j)) }

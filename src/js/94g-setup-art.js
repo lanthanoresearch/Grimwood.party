@@ -86,8 +86,8 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sComp: [S(bot('<path class="e" d="M17 4.500a2.200 2.200 0 1 1 3 2c-.7.4-.9.8-.9 1.700M19.100 11h.01"/>')), S(bot('')), S(bot('<path class="ef" d="m19 3 1 2.300 2.500.2-1.900 1.600.6 2.400-2.200-1.300-2.200 1.300.6-2.400-1.900-1.600 2.500-.2z"/>'))],
     /* how often the Gatling gun lies out there: struck out, then one to four marks (40b MG_ODDS has their order) */
     sLeg: Object.fromEntries(MG_ODDS.map(([v], n) => [v, S('<g transform="translate(0 -3)">' + MG_IC + '</g>' + (n ? [0, 1, 2, 3].map(i => `<rect class="${i < n ? 'ef' : 'gh'}" x="${3.3 + i * 4.600}" y="19.500" width="3.200" height="2.600" rx=".7" stroke-width=".8"/>`).join('') : no))])),
-    /* what people start with: anything (a gun and a torch), no guns, nothing at all: an empty hand */
-    sKit: {0: wide(`<g transform="translate(0 1)">${K.revolver}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 1: wide(`<g transform="translate(0 1)"><g class="gh">${K.revolver}</g>${no}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 5: S(K.none), 6: S(K.torch), 7: S(K.torch), 8: S(K.revolver)},
+    /* what people start with: anything (a gun and a torch), no guns, their gun (either one), one light or a flare gun, nothing at all: an empty hand */
+    sKit: {0: wide(`<g transform="translate(0 1)">${K.revolver}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 1: wide(`<g transform="translate(0 1)"><g class="gh">${K.revolver}</g>${no}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 5: S(K.none), 6: S(K.torch), 7: S(K.flashlight), 8: S(IC.signal), 9: wide(`<g transform="translate(0 -4)">${K.revolver}</g><g transform="translate(13 7)">${K.shotgun}</g>`)},
   };
   for (const [k] of AMTS) L['s_' + k] = pile;
   return L };
