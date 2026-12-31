@@ -34,7 +34,7 @@ const roleParty = () => roleOK(LB.pw) ? {pw: LB.pw, pub: 1} : {};
 if (PARTY0 && PARTY0.pub && roleOK(PARTY0.pw)) { LB.pw = PARTY0.pw; PRL.code = PARTY0.code }
 /* the wish belongs to the public game: any other way into a game drops it */
 { const j0 = joinCode; joinCode = (c, typed) => { if (String(c || '').toUpperCase() != PRL.code) roleDrop(); return j0(c, typed) } }
-{ const h0 = hostGame; hostGame = a => { roleDrop(); return h0(a) } }
+{ const h0 = hostGame; hostGame = function () { roleDrop(); return h0.apply(this, arguments) } }
 { const t0 = toMenu; toMenu = function () { roleDrop(); PRL.lost = ''; return t0.apply(this, arguments) } }
 { const l0 = lobbyLeave; lobbyLeave = () => { roleDrop(); return l0() } }
 { const o0 = Net.on.ok; Net.on.ok = m => { PRL.fresh = 0; return o0(m) } }
