@@ -34,7 +34,7 @@ function shrikeAI(m, A, I, dt) {
   const sc = temper('sc'), up = w.air || w.perch && w.perch != 2; S.t += dt; S.n = max(0, S.n - dt);
   /* somebody in its claws: up, away from the others, and let go */
   if (m.state == 'hold') {
-    A.hq = 0; if (!w.air) { if (S.car == null) S.car = r01() < .75 && !flyNo(m) ? 1 : 0; if (!S.car) return false; if (m.ht > .4) I.q = 1; return true }
+    A.hq = 0; const v = G.ents.find(x => x.id == m.vic); if (v && v.state == 'dead') { if (w.air) I.atk = 1; return !!w.air }/* (a body: 46g bodyAI, on foot) */ if (!w.air) { if (S.car == null) S.car = r01() < .75 && !flyNo(m) ? 1 : 0; if (!S.car) return false; if (m.ht > .4) I.q = 1; return true }
     const h = m.pos[1] - flyFloor(m.pos); I.jumpHeld = 1; const o = H.filter(x => x.id != m.vic).sort((a, b) => dist(a.pos, m.pos) - dist(b.pos, m.pos))[0], a = o ? atan2(m.pos[0] - o.pos[0], m.pos[2] - o.pos[2]) : m.yaw; I.mx = sin(a); I.mz = cos(a); A.wy = a; A.wp = 0;
     if (S.dropH == null) S.dropH = [4.5, 5.5, 6.6, 7.4][k]; if (h > S.dropH || m.airH > 4.5) { I.atk = 1; S.dropH = null; S.n = SKA.rest[k] * (.7 + .6 * r01()); set('go') } return true;
   }
@@ -58,7 +58,7 @@ function shrikeAI(m, A, I, dt) {
       const s = 2 - dist2(K.p, m.pos) / 60 + (seen ? 1 : 0) - (seen ? [0, .9, 1.8][c] : .4) - n * .25 - armedN(H, h.pos, 14) * .6 - (monsters().some(o => o != m && alive(o) && o.ai && (o.ai.sk ? o.ai.sk.id : o.ai.tg) === h.id) ? 1.3 : 0) + (S.id == h.id ? .5 : 0) - (A.bad && A.bad.get('h' + h.id) > G.t ? 3 : 0) + leftVal(m, h, []) * .5; if (s > bs) { bs = s; b = h }
     } S.id = b ? b.id : null; A.tg = S.id;
   }
-  const h = H.find(x => x.id == S.id) || H[0], K = A.know.get(h.id) || {p: h.pos, t: -99, q: 0, v: [0, 0, 0]}, seen = K.q == 2 && G.t - K.t < 1.2, cov = coverNow(h), D = dist2(h.pos, m.pos), Y = m.pos[1] - h.pos[1]; A.wp = -.35; A.why = S.k;
+  const h = H.find(x => x.id == S.id) || H[0], K = A.know.get(h.id) || {p: h.pos, t: -99, q: 0, v: [0, 0, 0]}, seen = K.q == 2 && G.t - K.t < 1.2, cov = coverNow(h), D = dist2(h.pos, m.pos), Y = m.pos[1] - h.pos[1], on = max(0, h.pos[1] - terrainH(h.pos[0], h.pos[2]));/* (they stand on something: from higher up) */ A.wp = -.35; A.why = S.k;
   if (S.k == 'off') { if (w.perch) { I.q = 1; return true } skyTo(m, A, I, [m.pos[0] + sin(S.fa) * 30, 0, m.pos[2] + cos(S.fa) * 30], 1, S.hv + 6); if (rimDist(m.pos[0], m.pos[2]) > -30) S.fa += dt * 2; if (S.t > S.T1) set('go'); return true }
   const can = seen && !cov && A.rest <= 0 && S.n <= 0 && h.state != 'held' && !(isLeft(h) && k < 3);
   /* --- at them --- */
@@ -68,10 +68,10 @@ function shrikeAI(m, A, I, dt) {
     const c = add(h.pos, [0, .9, 0]); A.wy = atan2(c[0] - m.pos[0], c[2] - m.pos[2]); A.wp = clamp(-atan2(Y, max(.5, D)), -1.4, .3);
     if (w.perch) { if (Y > 6 && Y < SKA.high[k] * 1.6 && D < Y * 1.2 && flyClear(add(m.pos, [0, flyMid, 0]), c)) { I.atk = 1; I.on = h.id; S.n = SKA.rest[k] * (.7 + .8 * r01()) } else if (w.t > .5) I.q = 1; return true }
     if (S.snag) {
-      const wy = A.wy, wp = A.wp; skyTo(m, A, I, h.pos, 1, D > 12 ? 7 : 2.4); A.wy = wy; A.wp = wp; if (D < 5.5 && Y < 5 && abs(wrapA(wy - m.yaw)) < .6 && m.cd <= 0 && !m.anim) { I.grab = 1; I.on = h.id; S.n = SKA.rest[k] * (.6 + .6 * r01()); S.tr = (S.tr || 0) + 1; if (S.tr > 2) { S.tr = 0; set('off', {fa: r01() * TAU, T1: 3}) } } return true;
+      const wy = A.wy, wp = A.wp; skyTo(m, A, I, h.pos, 1, on + (D > 12 ? 7 : 2.4)); A.wy = wy; A.wp = wp; if (D < 5.5 && Y < 5 && abs(wrapA(wy - m.yaw)) < .6 && m.cd <= 0 && !m.anim) { I.grab = 1; I.on = h.id; S.n = SKA.rest[k] * (.6 + .6 * r01()); S.tr = (S.tr || 0) + 1; if (S.tr > 2) { S.tr = 0; set('off', {fa: r01() * TAU, T1: 3}) } } return true;
     }
     /* up over them, a little to one side, and down */
-    const hy = SKA.high[k] * (1 + .25 * sin(S.idx + S.ang)), T = [h.pos[0] + sin(S.ang) * 5, 0, h.pos[2] + cos(S.ang) * 5], wy = A.wy, wp = A.wp; skyTo(m, A, I, T, D > 9 ? 1 : 0, hy); A.wy = wy; A.wp = wp;
+    const hy = SKA.high[k] * (1 + .25 * sin(S.idx + S.ang)), T = [h.pos[0] + sin(S.ang) * 5, 0, h.pos[2] + cos(S.ang) * 5], wy = A.wy, wp = A.wp; skyTo(m, A, I, T, D > 9 ? 1 : 0, on + hy); A.wy = wy; A.wp = wp;
     if (Y > hy * .85 && Y < hy * 1.3 && D < Y * .8 && S.t > .8 && flyClear(add(m.pos, [0, flyMid, 0]), c)) { I.atk = 1; I.on = h.id; S.n = SKA.rest[k] * (.7 + .8 * r01()); S.ang += 1.5 + r01() * 2; set('go') } return true;
   }
   /* --- they are under a roof or a tree: near, but not over them --- */
@@ -79,10 +79,13 @@ function shrikeAI(m, A, I, dt) {
   if (S.k == 'wait') {
     if (S.t > S.T1) { const a = armedN(H, h.pos, 16); if (D < 45 && a < 1 + (k > 1 ? 1 : 0) && r01() < [.35, .5, .65, .85][k] && A.rest <= 0) { S.foot = G.t + SKA.foot * (.7 + .6 * r01()); A.sel = G.t + 5; A.mode = 'prowl'; A.pt = null; set('land'); return true } aiBad(A, 'h' + h.id, 18 + 14 * r01()); S.sel = 0; set('go'); return true }
   }
-  if (S.k == 'land') { if (w.perch) I.q = 1; else { I.crouch = 1; if (S.t > 6) { const a = S.idx + S.t; I.mx = sin(a); I.mz = cos(a) } if (S.t > 14) set('go') } return true }
+  if (S.k == 'land') {/* (over a tree it would only sit down on it again: to an open spot first) */
+    if (w.perch) { I.q = 1; S.T = null; return true } S.T = S.T || skyRoom(m); const l = S.T ? dist2(S.T, m.pos) : 0; if (l > 1 && S.t < 9) { const k = min(1, l / 4) / l; I.mx = (S.T[0] - m.pos[0]) * k; I.mz = (S.T[2] - m.pos[2]) * k; I.crouch = 0; return true }
+    { I.crouch = 1; if (S.t > 6) { const a = S.idx + S.t; I.mx = sin(a); I.mz = cos(a) } if (S.t > 14) set('go') } return true
+  }
   /* --- round where they may be; now and then on a tree top, quite still, listening --- */
   const age = G.t - (K.lt ?? -99), C = S.k == 'wait' ? h.pos : age < 40 ? K.lp : (() => { const f = fuzz(h); return [f[0], h.pos[1], f[1]] })();
-  if (w.perch) { if (w.t > (S.sT ??= lerp(...SKA.sit, r01())) || dist2(C, m.pos) > 60) { S.sT = null; I.q = 1; S.nS = G.t + 10 + 16 * r01() } A.wy = (A.wy ?? m.yaw) + sin(G.t * .7 + S.idx) * dt * .8; if (age < 6) A.wy = atan2(C[0] - m.pos[0], C[2] - m.pos[2]); return true }
+  if (w.perch) { S.tree = null; if (w.t > (S.sT ??= lerp(...SKA.sit, r01())) || dist2(C, m.pos) > 60) { S.sT = null; I.q = 1; S.nS = G.t + 10 + 16 * r01() } A.wy = (A.wy ?? m.yaw) + sin(G.t * .7 + S.idx) * dt * .8; if (age < 6) A.wy = atan2(C[0] - m.pos[0], C[2] - m.pos[2]); return true }
   if (S.tree) {
     const t = S.tree, d = skyTo(m, A, I, [t.x, 0, t.z], hypot(t.x - m.pos[0], t.z - m.pos[2]) > 10 ? 1 : 0, max(t.H + 2.5, 14)), over = m.pos[1] - t.y - t.H; if (d < 1.8) { I.crouch = 1; I.jumpHeld = 0 } S.tT -= dt; if (S.tT < 0) { aiBad(A, 't' + t.x + ',' + t.z, 90); S.tree = null; S.nS = G.t + 5 } return true;
   }
@@ -108,16 +111,25 @@ function skyShelter(e, A) {
   const r = structNear(e.pos[0], e.pos[2], 34); if (r && HOUSE[r.t] && hypot(r.x - e.pos[0], r.z - e.pos[2]) < bs * 1.3 + 4) return [r.x, r.h, r.z];
   if (!b) return null; const v = norm([e.pos[0] - b.x + .01, 0, e.pos[2] - b.z]), q = b.r + .55; return [b.x + v[0] * q, b.y, b.z + v[2] * q];
 }
+/* it is after them, and they know that it flies: no ladder up is a way out (51b) */
+const skyKnown = A => { const m = A.threat && monsters().find(x => x.id == A.threat.id); return !!m && isShrike(m) && monSightOn(m) };
+/* Hunt: they close in on it with whatever they have; but not on one that is up out of reach, with nothing loaded: they go on looking for something better */
+const skyOut = (e, A) => { if (!modeOf().howl || !A.threat || e.state != 'ok' || e.tool && e.tool.ammo > 0) return false; const m = monsters().find(x => x.id == A.threat.id); if (!m || !isShrike(m)) return false; const w = wingOf(m); return !!(w.air || w.perch) && !w.dive && m.pos[1] - e.pos[1] > 3.5 };
 function skyMind(e, A, I, dt) {
-  if (e.state != 'ok' || !A.sky) return; const m = monsters().find(x => x.id == A.sky.id && alive(x)); if (!m) return; const w = wingOf(m), k = compOf(), th = A.threat, seen = th && th.id == m.id && th.see && G.t - th.t < .6; if (!w.air || G.t - A.sky.t > 5 + 5 * A.care) { A.shel = null; return }
+  if (e.state != 'ok' || !A.sky) return; const m = monsters().find(x => x.id == A.sky.id && alive(x)); if (!m) return; const w = wingOf(m), k = compOf(), th = A.threat, seen = th && th.id == m.id && th.see && G.t - th.t < .6; const top = !w.air && (w.perch == 1 || w.perch == 3); if (!w.air && !top || G.t - A.sky.t > 5 + 5 * A.care && !(top && seen)) { A.shel = null; return }
+  /* up on something (51b): down again, by the way they came; its roof, if it has one, is as good as a tree. No jumping aside up there, and
+     no running for a tree: that would be over the edge. Not up there yet: not now */
+  const up = highOn(e), cov = coverNow(e), O = A.lo; if (O && O.up) { if (!up) { A.lo = null; aiBad(A, 'hi' + O.P.id, 60) } else if (e.lad || !cov) { O.up = 0; O.td = G.t } } if (e.lad) return;
   const d = dist2(m.pos, e.pos), clear = () => { for (const q of ['atk', 'thr', 'use', 'jump', 'run', 'crouch', 'h', 'aim']) I[q] = 0; I.stance = undefined; I.mx = I.mz = 0 };
   /* it falls on them: aside, those who are quick enough, at the last moment */
-  if (w.dive && d < 9 && m.pos[1] - e.pos[1] > 0) { if (A.dvN != m.dvY) { A.dvN = m.dvY; A.dvG = r01() < [.35, .55, .75][k] * (e.tired ? .5 : 1) ? (r01() < .5 ? 1 : -1) : 0; A.dvW = .6 + .45 * r01() } if (A.dvG && dist(m.pos, e.pos) < 30 * A.dvW + 3) { clear(); const a = atan2(m.pos[0] - e.pos[0], m.pos[2] - e.pos[2]) + A.dvG * PI / 2; I.mx = sin(a); I.mz = cos(a); I.run = 1; A.why = 'jump'; return } }
-  const gun = e.tool && e.tool.ammo > 0, cov = coverNow(e);
+  if (!up && w.dive && d < 9 && m.pos[1] - e.pos[1] > 0) { if (A.dvN != m.dvY) { A.dvN = m.dvY; A.dvG = r01() < [.35, .55, .75][k] * (e.tired ? .5 : 1) ? (r01() < .5 ? 1 : -1) : 0; A.dvW = .6 + .45 * r01() } if (A.dvG && dist(m.pos, e.pos) < 30 * A.dvW + 3) { clear(); const a = atan2(m.pos[0] - e.pos[0], m.pos[2] - e.pos[2]) + A.dvG * PI / 2; I.mx = sin(a); I.mz = cos(a); I.run = 1; A.why = 'jump'; return } }
+  const gun = e.tool && e.tool.ammo > 0;
   if (gun && seen && dist(m.pos, e.pos) < (e.tool.k == 'shotgun' ? 13 : 26) && !e.use) {
     clear(); if (!(A.jtT > G.t)) {/* a thing in the night sky is hard to hit, the more so far off and fast */ A.jtT = G.t + .45; const j = (.25 + .035 * dist(m.pos, e.pos) + .07 * len(m.vel)) * [1.5, 1, .65][k]; A.jt = [0, 0, 0].map(() => (r01() + r01() - 1) * 2 * j) }
     const q = add(madd(m.pos, m.vel, .1), A.jt), [a, b] = lookAt(e, q, 1.3); A.wy = a; A.wp = clamp(b, -.7, 1.35); A.snap = 1; A.why = 'fight'; I.aim = 1; const err = abs(wrapA(A.wy - I.yaw)) + abs(A.wp - I.pitch); A.at = err < .09 ? (A.at || 0) + dt : 0; if (A.at > (.22 + A.fear * .25) * [1.7, 1, .6][k]) { I.atk = 1; A.at = 0 } if (cov) return;
   }
+  if (top) return;/* (it only sits there: they do as with any other) */
+  if (up) { if (!I.aim) A.why = cov ? 'cover' : 'lookout'; return }
   if (e.use || A.dare > G.t) return;
   if (cov) {/* here they are safe from it: not out into the open while it is about, for as long as their patience lasts */
     A.shW = (A.shW || 0) + dt; if (A.shW > 10 + 16 * A.care) { A.shW = 0; A.dare = G.t + 12 + 10 * r01(); return }
@@ -126,4 +138,4 @@ function skyMind(e, A, I, dt) {
   if (!A.shel || !(A.shelT > G.t) || dist2(A.shel, e.pos) < .8) { A.shel = skyShelter(e, A); A.shelT = G.t + 6; if (!A.shel) A.shelT = G.t + 2 }
   const dn = dist(m.pos, e.pos); if (A.shel && (dn < 60 || !A.goal)) { const aim = I.aim; if (!aim) clear(); go(e, I, A.shel, dn < 40 && e.en > 6 ? 1 : 0, .7); A.why = aim ? 'fight' : 'cover'; if (!aim) { A.wy = atan2(I.mx, I.mz); A.wp = 0 } }
 }
-{ const f = humAI; humAI = (e, A, I, dt) => { if (alive(e) && MTYPES.length > 3 && G.ents.some(isShrike)) { skyHeard(e, A); f(e, A, I, dt); if (alive(e) && !A.mad) skyMind(e, A, I, dt) } else f(e, A, I, dt) } }
+{ const f = humAI; humAI = (e, A, I, dt) => { if (alive(e) && MTYPES.length > 3 && G.ents.some(isShrike)) { skyHeard(e, A); const th = A.threat; if (skyOut(e, A)) A.threat = null; f(e, A, I, dt); if (!A.threat) A.threat = th; if (alive(e) && !A.mad) skyMind(e, A, I, dt) } else f(e, A, I, dt) } }

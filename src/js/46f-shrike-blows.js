@@ -88,10 +88,11 @@ function airReach(m, dt) {
    It lifts them a short way, slowly, and lets go: any blow, Grab or Drop. After a few seconds it can hold them no longer. They fight
    free as from any grab, and fall then too */
 function airHold(m, I, dt) {
-  const K = MTYPES[3].fly.carry, v = G.ents.find(x => x.id == m.vic); if (!v || !alive(v) || v.state != 'held') { monRelease(m, v, 'drop'); return }
+  const K = MTYPES[3].fly.carry, v = G.ents.find(x => x.id == m.vic); dead = v && v.state == 'dead';/* (they stay in its claws: 46g) */ if (!v || (dead ? !bodyWhole(v) : v.state != 'held')) { monRelease(m, v && !dead && v.by !== m.id ? null : v, 'drop'); return }
+  if (dead) { v.by = m.id; bodyLimp(m, v) }
   m.ht = (m.ht || 0) + dt; m.hold0 = m.hold0 || 0; const w = wingOf(m); m.airH = (m.airH || 0) + dt;
   if (m.ht > .5 && (I.atk || I.thr || I.grab || I.g || I.use) || m.airH > K.t) { flyDrop(m, v); return }
-  flyTurn(m, dt); const r = flyMove(m, I, dt, {run: K.run, up: K.up, down: 4, high: K.high}); holdPlace(m, v);
+  flyTurn(m, dt); const r = flyMove(m, I, dt, {run: K.run, up: K.up, down: 4, high: K.high}); if (!dead) holdPlace(m, v);
   if (r.floor && (I.crouch || w.ld) && !deepAt(m.pos)) flyDown(m);
 }
 function flyDrop(m, v) { const f = [m.vel[0], 0, m.vel[2]]; m.airH = 0; monRelease(m, v, 'drop'); m.cd = .8; if (alive(v)) { v.vel = [f[0] * .7, -.5, f[2] * .7]; if (v.scrN < G.t + 1) { v.scrN = 0; scream(v, 1) } } }

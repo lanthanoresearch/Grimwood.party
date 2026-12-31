@@ -1,10 +1,10 @@
 // AI people have to find what the night is about, tell each other, and leave the goals to the player; and they use ladders (owner messages 164,
-// 226, 265, 289; src/js/55h-know.js, 55i-help.js, 51b-lookout.js). In Node, about a minute.  node scripts/test-seekers.mjs [parts=know,help,high,night]
+// 226, 265, 289; src/js/55h-know.js, 55i-help.js, 51b-lookout.js). In Node, about a minute.  node scripts/test-seekers.mjs [parts=know,help,high,sky,night]
 import {nodeNight} from './lib-node-sim.mjs';
-const ONLY = (process.argv.find(a => a.startsWith('parts=')) || 'parts=know,help,high,night').slice(6).split(','), t0 = Date.now();
+const ONLY = (process.argv.find(a => a.startsWith('parts=')) || 'parts=know,help,high,sky,night').slice(6).split(','), t0 = Date.now();
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++ };
 const night = (mode, seed, o = {}) => {
-  const S = nodeNight({role: 'h', seed: 'SEEK' + seed, pre: `globalThis.crypto={getRandomValues:a=>a.fill(${seed * 91})};SET.fill=true;SET.max=${(o.n || 5) + (o.mon || 0)};SET.mon=${o.mon || 0};SET.mode='${mode}';SET.len=20;SET.wake=0;SET.goals=${o.goals || 4};SET.flares=2;SET.mk='b';Object.assign(SET.opt,{hard:1${o.land != null ? ',land:' + o.land : ''}})`});
+  const S = nodeNight({role: 'h', seed: 'SEEK' + seed, pre: `globalThis.crypto={getRandomValues:a=>a.fill(${seed * 91})};SET.fill=true;SET.max=${(o.n || 5) + (o.mon || 0)};SET.mon=${o.mon || 0};SET.mode='${mode}';SET.len=20;SET.wake=0;SET.goals=${o.goals || 4};SET.flares=2;SET.mk='${o.mk || 'b'}';Object.assign(SET.opt,{hard:1${o.land != null ? ',land:' + o.land : ''}})`});
   S.J = s => JSON.parse(S.E(`JSON.stringify(${s})`));
   S.E(`{let s=${seed}*7919+1;Math.random=()=>(s=(s*16807)%2147483647)/2147483647}paused=false;G.howNext=0;globalThis.__I={};readInput=e=>({...IDLE,yaw:e.look,pitch:0,...__I});
     globalThis.__step=(secs,stop)=>{const end=G.t+secs;while(G.t<end&&!G.winner&&!(stop&&stop())){T0+=.05;const me=G.me;simStep(.05,me&&!me.ai?{[me.id]:readInput(me)}:{});globalThis.__evs?.push(...G.ev);G.ev.length=0;for(const e of G.ents)if(e.state!='ok'&&!e.out&&!e.frozen||monsters().some(m=>alive(m)&&m!==e&&dist2(m.pos,e.pos)<20))e.rig.update(e,.05,surf)}return G.t};
@@ -17,7 +17,7 @@ const part = async (k, f) => { if (ONLY.includes(k)) { const t = Date.now(); awa
 /* ---------- eyes, telling, maps, being wrong ---------- */
 await part('know', () => {
   const S = night('obj', 3, {n: 6}), J = S.J; S.E(`globalThis.__H=hunters();globalThis.__a=__H.find(h=>h.ai);globalThis.__b=__H.filter(h=>h.ai)[1];globalThis.__x=kpOpen()[0];globalThis.__look=(h,n)=>{for(let i=0;i<n;i++){knowOf(h).sk=0;knowEyes(h,knowOf(h))}};0`);
-  ok(J(`hunters().filter(h=>h.ai).every(h=>!kpOpen().some(x=>knowsTask(h,x)))||G.t>1`), 'at the start nobody knows where anything is');
+  ok(J(`hunters().filter(h=>h.ai).every(h=>!kpOpen().some(x=>(knowOf(h).T.get(kpK(x.p))||{}).sure))`), 'at the start nobody knows where anything is (smoke over the trees is a guess)');
   const n = J(`(()=>{let see=0,back=0;for(let k=0;k<12;k++)for(const w of[0,1]){__clear();__put(__a,taskSg(__x),12,k*.52,w);__look(__a,8);const q=knowOf(__a).T.get(kpK(__x.p));if(w?q&&dist2(__a.pos,__x.p)>7:q)w?back++:see++}return[see,back]})()`);
   ok(n[0] >= 10, `a job 12 m in front of them is seen (${n[0]} of 12 sides)`); ok(n[1] <= 3, `with their back to it, it is not (${n[1]} of 12)`);
   const far = J(`[60,150,300,600,1100].map(d=>{let s=0;for(let k=0;k<24;k++){__clear();__put(__a,taskSg(__x),d,k*.262);__look(__a,2);if(knowsTask(__a,__x))s++}return s})`);
@@ -68,6 +68,39 @@ await part('high', () => {
   ok(fl[1] > 4 && fl[1] < 20 && !fl[2], `chased with a stand at hand and a loaded gun, ${fl[1]} of ${fl[0]} times they go up it; with nothing to shoot, never (${fl[2]}): it is no higher than the monster can reach`);
   const d = J(`(()=>{const a=__a,P=highSpots().find(P=>P.k=='stand'),f=highFoot(P);a.pos=[...f];a.vel=[0,0,0];a.ai.lo=null;a.ai.sc=0;const I=a.ai.I={...IDLE,yaw:0};let t=0;for(;t<200;t++){I.mx=I.mz=0;I.use=0;standClear(a,a.ai,I,.05);if(I.mx||I.mz)break;G.t+=.05}return r2(t*.05)})()`);
   ok(d > 3 && d < 9, `standing at the foot of a ladder with nothing to do they step aside after ${d} s`);
+});
+
+/* ---------- up there when the monster that flies comes ---------- */
+await part('sky', () => {
+  const S = night('obj', 7, {n: 3, land: 4, mon: 1, mk: 'f'}), J = S.J;
+  S.E(`globalThis.__a=hunters().find(h=>h.ai);globalThis.__m=monsters()[0];RISK.k=0;for(const h of hunters())if(h!==__a){h.pos=[h.pos[0]-200,0,h.pos[2]];h.pos[1]=terrainH(h.pos[0],h.pos[2])}
+    globalThis.__up=(P,how)=>{const a=__a,L=ladderSpec(P),p=how=='rung'?ladderPos(P,L,L.y1*.6):highTop(P);Object.assign(a,{pos:[...p],vel:[0,0,0],life:100,limb:[1,1,1,1],wound:[0,0,0,0],brk:[0,0,0,0],state:'ok',lad:how=='rung'?{i:P.id,h:L.y1*.6,dir:1,snd:0}:null,en:90,use:null,act:null,ground:true,tool:null,kst:0,headless:0,by:null,grabT:0,stun:0,dz:0,fl:0,flT:0,anim:null});a.fallY=a.pos[1];const A=a.ai;A.goal=null;A.gt=G.t+999;A.bad=null;A.sky=null;A.threat=null;A.shW=0;A.dare=0;A.mad=null;A.gone=0;A.lo={P,up:1,t0:G.t,t1:G.t+30};return a};
+    globalThis.__fly=(P,h,d)=>{const m=__m;m.pos=[P.x+P.s*d,P.y+h,P.z+P.c*d];m.vel=[0,0,0];m.wv=[0,0];m.anim=null;m.cd=0;m.stag=0;m.pain=0;m.vic=null;m.life=m.maxLife;setState(m,'ok');m.wing=null;shrikeSet(m,{air:1});m.wing.k=1;m.ai.sk=null;return m};0`);
+  for (const k of ['stand', 'tower', 'silo']) {
+    if (!J(`highSpots().some(P=>P.k=='${k}')`)) { ok(k != 'stand', `no ${k} in this wood`); continue }
+    const P = `highSpots().find(P=>P.k=='${k}')`;
+    /* it hangs there and does nothing: they hear it, and come down as they went up */
+    const c = J(`(()=>{const P=${P},a=__up(P,'top'),m=__fly(P,22,14),b=m.ai;m.ai=null;const y0=a.pos[1]-P.y,t0=G.t;let y=y0,fall=0;__step(60,()=>{m.pos=[P.x+P.s*14,P.y+22,P.z+P.c*14];m.vel=[0,6,0];wingOf(m).hard=1;const q=a.pos[1]-P.y;fall=max(fall,y-q);y=q;a.ai.gt=G.t+999;return y<1.2&&!a.lad||coverNow(a)&&G.t-t0>4});m.ai=b;return{t:r2(G.t-t0),y0:r2(y0),y:r2(y),fall:r2(fall),life:a.life,st:a.state,cov:coverNow(a),why:a.ai.why}})()`);
+    ok((c.y < 1.2 || c.cov) && c.life == 100 && c.st == 'ok' && c.fall < 1.5, `${k}: it is in the air over them: they ${c.y < 1.2 ? 'come down in ' + c.t + ' s, on their feet' : 'stay under its roof'} (${JSON.stringify(c)})`);
+    for (const how of k == 'silo' ? ['top'] : ['top', 'rung']) {
+      /* snatched, and fallen on, by its own hand */
+      const g = J(`(()=>{const P=${P},a=__up(P,'${how}'),m=__fly(P,a.pos[1]-P.y+3,5),b=m.ai;m.ai=null;a.ai.lo=null;const ai=a.ai;a.ai=null;const o={};m.yaw=m.look=atan2(a.pos[0]-m.pos[0],a.pos[2]-m.pos[2]);G.rin=G.rin||{};let t0=G.t;for(let i=0;i<60&&m.state!='hold';i++){T0+=1/30;simStep(1/30,{[m.id]:{...IDLE,yaw:m.look,pitch:-.4,grab:i==1?1:0,on:a.id}});G.ev.length=0}o.st=m.state;o.lad=!!a.lad;for(let i=0;i<30&&m.state=='hold';i++){T0+=1/30;simStep(1/30,{[m.id]:{...IDLE,yaw:m.look,jumpHeld:1}});G.ev.length=0;for(const e of[m,a])e.rig.update(e,1/30,surf)}o.off=r2(dist2(a.pos,m.pos));o.fin=a.pos.every(isFinite);for(let i=0;i<150;i++){T0+=1/30;simStep(1/30,{[m.id]:{...IDLE,yaw:m.look,atk:i==1?1:0,mx:P.s,mz:P.c}});G.ev.length=0;for(const e of[m,a])e.rig.update(e,1/30,surf)}o.end=a.state;o.h=r2(a.pos[1]-surf(a.pos[0],a.pos[2],a.pos[1]+.4));o.how=a.lastHow;m.ai=b;a.ai=ai;return o})()`);
+      ok(g.st == 'hold' && !g.lad && g.off < 3 && g.fin && g.h < .7, `  snatched ${how == 'top' ? 'from the top' : 'off the ladder'}: off it with them, and they fall when it lets go (${JSON.stringify(g)})`);
+      const d = J(`(()=>{const P=${P},a=__up(P,'${how}'),m=__fly(P,a.pos[1]-P.y+13,5),b=m.ai;m.ai=null;const ai=a.ai;a.ai=null;const o={};o.cov=coverOver(a.pos);for(let i=0;i<260&&!(i>110&&a.pos[1]-surf(a.pos[0],a.pos[2],a.pos[1]+.4)<.5);i++){T0+=1/30;simStep(1/30,{[m.id]:{...IDLE,yaw:m.look,atk:i==1?1:0,on:a.id}});G.ev.length=0;for(const e of[m,a])e.rig.update(e,1/30,surf);if(o.t==null&&i>3&&!wingOf(m).dive){o.t=i;o.stun=wingOf(m).stun;o.my=r2(m.pos[1]-P.y)}}o.life=round(a.life);o.st=a.state;o.lad=!!a.lad;o.h=r2(a.pos[1]-surf(a.pos[0],a.pos[2],a.pos[1]+.4));o.mh=r2(m.pos[1]-surf(m.pos[0],m.pos[2],m.pos[1]+.4));o.air=wingOf(m).air;o.fin=a.pos.every(isFinite)&&m.pos.every(isFinite);m.ai=b;a.ai=ai;return o})()`);
+      ok(d.fin && (d.cov || d.life < 80) && (!d.lad || d.life == 100) && d.h < .7 && (d.mh < .7 || d.air), `  fallen on ${how == 'top' ? 'up there' : 'on the ladder'}: ${d.cov ? 'something is over them' : 'it hurts, and nobody hangs in the air'} (${JSON.stringify(d)})`);
+    }
+    /* its own mind: it goes for them up there */
+    const m = J(`(()=>{const P=${P};let hit=0,n=0,seen=[];for(let k=0;k<3;k++){const a=__up(P,'top'),m=__fly(P,20,22);const ai=a.ai;a.ai=null;const cov=coverOver(a.pos);if(cov){a.ai=ai;return{cov}}n++;const K=()=>{const A=m.ai;A.rest=0;if(A.sk)A.sk.n=0;A.know&&A.know.set(a.id,{p:[...a.pos],lp:[...a.pos],t:G.t,lt:G.t,q:2,v:[0,0,0]})};__step(35,()=>{K();return a.life<99||m.state=='hold'||a.state!='ok'});if(a.life<99||m.state=='hold'||a.state!='ok')hit++;seen.push(m.ai.sk&&m.ai.sk.k,m.state);a.ai=ai;if(m.state=='hold')monRelease(m,a,'drop')}return{n,hit,seen}})()`);
+    ok(m.cov || m.hit >= 2, `  left to itself it gets them up there ${m.cov ? '(under a roof: it waits)' : m.hit + ' of ' + m.n + ' times'} ${JSON.stringify(m)}`);
+  }
+  const fl = J(`(()=>{let n=0;const P=highSpots().find(P=>P.k=='tower')||highSpots().find(P=>P.k=='stand'),f=highFoot(P),a=__a;for(let k=0;k<40;k++){a.pos=[f[0]+P.s*6,f[1],f[2]+P.c*6];a.state='ok';a.tired=false;a.ai.lo=null;a.ai.hiN=0;a.ai.bad=null;a.tool={id:900000+k,k:'revolver',ammo:6};a.ai.threat={p:[a.pos[0]+P.s*30,a.pos[1],a.pos[2]+P.c*30],t:G.t,id:__m.id,v:[0,0,0]};highFlee(a,a.ai,a.ai.threat,30,0);if(a.ai.lo)n++}a.tool=null;a.ai.lo=null;return n})()`);
+  ok(fl == 0, `hunted by one that flies nobody goes up a ladder to get away (${fl} of 40)`);
+  ok(!J(`[...OOPS.values()].map(o=>o.k+' '+o.msg)`).length, 'no errors on the way');
+  /* the hunt: it sits on a tree right over them and their guns are empty: they do not stand under it for ever, and it does not sit there for ever */
+  const H = night('hunt', 9, {n: 4, mon: 1, mk: 'f'}), h = H.J(`(()=>{const m=monsters()[0],L=hunters().filter(h=>h.ai);let t=null;for(let i=0;i<60&&!t;i++){const a=i*2.4,r=20+i*4;treesNear(L[0].pos[0]+sin(a)*r,L[0].pos[2]+cos(a)*r,q=>{if(!t&&crowned(q)&&q.H>14&&!structNear(q.x,q.z,20)&&waterAt(q.x,q.z)==null)t=q})}
+    L.forEach((h,i)=>{h.pos=[t.x+sin(i*2)*2.5,0,t.z+cos(i*2)*2.5];h.pos[1]=surf(h.pos[0],h.pos[2],t.y+1);h.tool={id:910000+i,k:'revolver',ammo:0};h.hip=[];h.belt={};h.ai.goal=null});m.sit=[t.x,t.y+t.H*.97,t.z];m.pos=[...m.sit];m.wing=null;shrikeSet(m,{perch:1});setState(m,'ok');const o={under:0,up:0};
+    for(let i=0;i<70;i++){__step(1);o.under+=L.filter(h=>alive(h)&&h.ai.why=='fight'&&h.tool&&!h.tool.ammo&&dist2(h.pos,m.pos)<5&&m.pos[1]-h.pos[1]>3.5).length;if(dist2(m.pos,[t.x,0,t.z])<1&&wingOf(m).perch)o.up++}return o})()`);
+  ok(h.under < 12 && h.up < 45, `the hunt, it sits over them on a tree and their guns are empty: they go for something better, and it goes too (${JSON.stringify(h)})`);
 });
 
 /* ---------- a whole stretch of night with a player who does nothing ---------- */
