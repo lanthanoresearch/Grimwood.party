@@ -63,14 +63,16 @@ function flyMove(m, I, dt, o = {}) {
   const F = MTYPES[3].fly, w = wingOf(m), sl = (m.slow > 0 ? .8 : 1) * (1 - .4 * clamp(m.stag || 0)); let x = I.mx || 0, z = I.mz || 0; const l = hypot(x, z); if (l > 1) { x /= l; z /= l }
   const sp = (o.run ?? (I.run ? F.run : F.walk)) * sl, down = I.crouch || w.ld, up = I.jumpHeld;
   let want = o.v || [x * sp, up && !down ? (o.up ?? F.up) * sl : down && !up ? -(o.down ?? F.down) : 0, z * sp];
-  const fl = flyFloor(m.pos), h = m.pos[1] - fl, high = o.high ?? F.high; want = [...want];
+  const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e;
+  /* (how high it is: over the land, also where that has just ended under it) */
+  const fl = j > -1 ? max(flyFloor(m.pos), hFeat(m.pos[0], m.pos[2], 1)) : flyFloor(m.pos), h = m.pos[1] - fl, high = o.high ?? F.high; want = [...want];
   if (!o.v) {
     if (want[1] > 0) want[1] *= clamp((high - h) / 3); else if (h > high + .5) want[1] = -min(F.up, h - high);
     /* close over the ground it keeps its feet off it, uphill too; coming down it comes down softly */
-    if (!down && h < .9) want[1] = max(want[1], (.9 - h) * 6); else if (down) want[1] = max(want[1], -1.6 - h * 2.2);
+    if (!down && h < .9) want[1] = max(want[1], min(F.up + 1, (.9 - h) * 6)); else if (down) want[1] = max(want[1], -1.6 - h * 2.2);
   }
   /* the end of the world is as far as it goes */
-  const e = rimDist(m.pos[0], m.pos[2]); if (e > -8) { const r = hypot(m.pos[0], m.pos[2]) || 1, nx = m.pos[0] / r, nz = m.pos[2] / r, out = want[0] * nx + want[2] * nz, most = -(e + 2) * 1.5; if (out > most) { want[0] -= nx * (out - most); want[2] -= nz * (out - most) } }
+  if (j > -8) { const r = hypot(m.pos[0], m.pos[2]) || 1, nx = m.pos[0] / r, nz = m.pos[2] / r, out = want[0] * nx + want[2] * nz, most = -(j + 2) * 1.5; if (out > most) { want[0] -= nx * (out - most); want[2] -= nz * (out - most) } }
   /* half a metre to a stop from its fastest: F.drift. Getting up to speed takes a wing beat */
   const v0 = hypot(m.vel[0], m.vel[2]), v1 = hypot(want[0], want[2]), kh = F.run / F.drift; const a = 1 - exp(-(v1 < v0 || v0 > 3 ? kh : 9) * dt), b = 1 - exp(-(abs(want[1]) < abs(m.vel[1]) ? 16 : 8) * dt);
   m.vel[0] += (want[0] - m.vel[0]) * a; m.vel[2] += (want[2] - m.vel[2]) * a; m.vel[1] += (want[1] - m.vel[1]) * b;
@@ -89,6 +91,8 @@ function flyGo(m, dt, down) {
     const c = C(g); collide(c, rad); if (collide.n && !collide.thin) { r.hit = 1; const k = collide.n, vn = m.vel[0] * k[0] + m.vel[2] * k[1]; if (vn < 0) { m.vel[0] -= k[0] * vn; m.vel[2] -= k[1] * vn } }
     const N = crownPush(c, .7); if (N) { const vn = dot(m.vel, N); if (vn < 0) m.vel = madd(m.vel, N, -vn); r.crown = 1; if (N[1] > .75) r.top = 1 }
     m.pos[0] = c[0]; m.pos[1] = c[1] - flyMid; m.pos[2] = c[2];
+    /* (falling on somebody or carried on by its speed, neither: 21-layout rimJ, 0 where the land ends) */
+    { const e = rimDist(m.pos[0], m.pos[2]), j = e > -14 ? rimJ(m.pos[0], m.pos[2], e) : e; if (j > -1 && m.pos[1] > hFeat(m.pos[0], m.pos[2], 1) - 1) { const l = hypot(m.pos[0], m.pos[2]), k = (l - min(j + 1, .6)) / l; m.pos[0] *= k; m.pos[2] *= k; r.hit = 1 } }
     const s = flyFloor(m.pos); if (m.pos[1] <= s + .04) { m.pos[1] = s; r.floor = 1; if (m.vel[1] < 0) { r.v = -m.vel[1]; m.vel[1] = 0 } if (down) break }
   }
   m.ground = false; return r;
@@ -161,7 +165,7 @@ function perchStep(m, I, dt) {
   if (w.air && (m.state == 'ok' || m.state == 'hold') && !monAsleep()) return airStep(m, I, dt);
   if (w.air) shrikeSet(m, {air: 0, dive: 0, ld: 0});
   if (w.perch && w.perch != 2 && m.state == 'ok') return perchStep(m, I, dt);
-  if (w.stun) { w.left -= dt; if (w.left <= 0 || m.state != 'ok') shrikeSet(m, {stun: 0, left: 0}) }
+  if (w.stun) { w.left = (w.left > 0 ? w.left : max(dt, MTYPES[3].fly.miss - w.t)) - dt;/* (the second: a page that has just taken over the night) */ if (w.left <= 0 || m.state != 'ok') shrikeSet(m, {stun: 0, left: 0}) }
   if (w.hit && (m.wsw || m.state == 'down')) shrikeSet(m, {hit: 0});
   const idle = w.stun || w.hit;
   if (I.q && !idle && !monAsleep() && !flyNo(m)) { flyOff(m); return airStep(m, {...I, q: 0}, dt) }
@@ -203,6 +207,6 @@ const wingBits = w => (w.air ? 1 : 0) | (w.dive ? 2 : 0) | (w.stun ? 4 : 0) | (w
 { const f = packEnt; packEnt = e => { const o = f(e); if (isShrike(e)) { const w = wingOf(e), b = wingBits(w); if (b) o.wg = w.dive ? [b, round(w.from), w.at ?? -1] : b } return o } }
 { const f = unpack; unpack = (o, full) => { f(o, full); const e = G.ents.find(x => x.id == o.i); if (!isShrike(e)) return;
   const g = o.wg, A = Array.isArray(g), b = (A ? g[0] : g) | 0;
-  const w = shrikeSet(e, {air: b & 1, dive: b >> 1 & 1, stun: b >> 2 & 1, hit: b >> 3 & 1, perch: b >> 4 & 3, ld: b >> 6 & 1, from: A ? +g[1] || 0 : 0, at: A && g[2] >= 0 ? g[2] : null}); if (full) { w.k = w.air; w.t = 9 } } }
+  const w = shrikeSet(e, {air: b & 1, dive: b >> 1 & 1, stun: b >> 2 & 1, hit: b >> 3 & 1, perch: b >> 4 & 3, ld: b >> 6 & 1, from: A ? +g[1] || 0 : 0, at: A && g[2] >= 0 ? g[2] : null}); e.dvF = null; if (full) { w.k = w.air; w.t = 9 } } }
 /* on every page but the host's, between two words from it */
 { const f = nsFrame; nsFrame = (dt, I) => { f(dt, I); if (!G.host) for (const e of G.ents) if (isShrike(e)) wingStep(e, dt) } }

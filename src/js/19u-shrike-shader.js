@@ -91,7 +91,8 @@ void main(){float w=worn(vQ,vM),aw=1.;
 #else
  vec2 q=vQ;vec3 V=normalize(uCam-vP),N=normalize(vN),A;if(dot(N,V)<0.)N=-N;float ao=mix(.3,1.,vM.w),R,sp,thin=0.,px=length(fwidth(q)),fin=vM.y;vec3 Ng=N;
  if(fin>.75){A=mix(vec3(.030,.027,.027),vec3(.17,.15,.11),v3(vec3(q*90.,3.)));R=.42;sp=.06;}
- else if(fin>.25){float g=v3(vec3(q.x*300.,q.y*24.,3.)),j=v3(vec3(q*vec2(20.,60.),1.));A=mix(vec3(.034,.034,.040),vec3(.105,.098,.096),g*.6+.4*j);R=.5;sp=.05;N=normalize(N+(g-.5)*.25*uFine);}
+ else if(fin>.25){float g=v3(vec3(q.x*300.,q.y*24.,3.)),j=v3(vec3(q*vec2(20.,60.),1.));A=mix(vec3(.034,.034,.040),vec3(.105,.098,.096),g*.6+.4*j);R=.5;sp=.05;N=normalize(N+(g-.5)*.25*uFine);
+  /* thinner than a dot of the screen it would be a row of bright specks: there it is as dark as the skin */{float k=smoothstep(.005,.014,px);A=mix(A,vec3(.030,.025,.027),k);sp*=1.-k;R=mix(R,.8,k);ao*=1.-.4*k;}}
  else{
   float f=fb(vec3(q*3.2,5.)),g=fb(vec3(q*14.,8.)),k1=smoothstep(.012,.003,px);
   /* veins: thick ones run out from the arm and part, finer ones make a net between them */

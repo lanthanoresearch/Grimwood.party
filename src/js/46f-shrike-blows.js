@@ -29,6 +29,8 @@ function diveAt(m, I) {
 }
 function flyDive(m, dt) {
   const w = wingOf(m), F = MTYPES[3].fly, H = w.at != null ? G.ents.find(x => x.id == w.at) : null, sp = len(m.vel);
+  /* a page that has taken over the night in the middle of a fall knows only what every page knows */
+  if (m.dvF == null) { m.dvF = w.t; m.dvY = (H ? H.pos[1] : flyFloor(m.pos)) + w.from; m.dvD = sp > 1 ? norm(m.vel) : null; m.dvP = null }
   if (H) H.tmp = max(H.tmp || 0, G.t + .3);
   /* at them, a little ahead of who walks; the last part of the way it can no longer turn: who runs flat out just then gets away */
   let T = H && H.state != 'held' ? add(H.pos, mul([H.vel[0], 0, H.vel[2]], min(1, dist(H.pos, m.pos) / F.dive) * .3)) : m.dvP; if (!T) T = m.dvP = m.dvD ? madd(m.pos, m.dvD, 40) : add(m.pos, [0, -40, 0]);
@@ -45,10 +47,10 @@ function flyDive(m, dt) {
 }
 /* everybody it came down on from h metres; true when there was somebody */
 function crushUnder(m, h) {
-  const F = MTYPES[3].fly, [a, b] = F.crush; let n = 0; if (h < a) return false; const u = clamp((h - a) / (b - a));
+  const F = MTYPES[3].fly, [a, b] = F.crush; let n = 0; if (h < a) return false; const u = clamp((h - a) / (b - a)), main = hunters().filter(H => alive(H) && !H.kst).sort((p, q) => dist2(p.pos, m.pos) - dist2(q.pos, m.pos))[0];   // (whoever is under it takes its whole weight, those pressed close by half of it)
   for (const H of hunters()) {
     if (!alive(H) || H.kst || H.state == 'held' && H.by == m.id || H.state == 'pinned' || dist2(H.pos, m.pos) > F.hit + (H.state == 'ok' ? 0 : .3) || abs(H.pos[1] - m.pos[1]) > 1.6 || !monCanTouch(m, H)) continue;
-    n++; H.tmp = G.t + 1.2;/* (what follows is not its foot: 46c trample) */ const P = H.rig && H.rig.w, at = P && P.che ? [...P.che] : add(H.pos, [0, .9, 0]), D = u >= 1 ? 400 : lerp(...F.hurt, u) * rnd(.93, 1.07), f = dirOf(m.yaw); m.crN = u;
+    n++; H.tmp = G.t + 1.2;/* (what follows is not its foot: 46c trample) */ const P = H.rig && H.rig.w, at = P && P.che ? [...P.che] : add(H.pos, [0, .9, 0]), D = (u >= 1 && H === main ? 400 : lerp(...F.hurt, u) * rnd(.93, 1.07)) * (H === main ? 1 : .5), f = dirOf(m.yaw); m.crN = u;
     H.ground && (H.vel = [0, -2, 0]); monHitH(m, H, D / mtOf(m).hit, [f[0] * .25, -.95, f[2] * .25], u > .25 ? 1 : .96, 'sky', at); H.fallK = [f[0] * .5, -1, f[2] * .5];
     if (alive(H)) { H.stun = max(H.stun || 0, .8 + 1.2 * u); if (random() < u * .8) breakLimb(H, floor(random() * 4)) } else emit('snd', {n: 'crunch', p: at});
   }

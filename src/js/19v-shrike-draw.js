@@ -16,7 +16,7 @@ const SHR_WID = [0, 1, 2].map(n => { const A = SHR_FIN[n], B = SHR_FIN[n + 1]; r
 
 /* a place to put it: kept with the rig, taken over from one that has not been drawn for some seconds */
 const SHRM = [];
-function shrWingMesh(r) {
+function shrWingMesh(r, d = 0) {
   const t = performance.now(); let m = SHRM.find(q => q.r === r); if (!m) m = SHRM.find(q => t - q.t > 4000);
   if (!m) {
     const f = new Float32Array(2 * SHR_NVERT * SHRWV / 4); m = {f, i8: new Int8Array(f.buffer), u8: new Uint8Array(f.buffer), va: gl.createVertexArray(), vb: gl.createBuffer(), n: SHR_IDX.length}; SHRM.push(m);
@@ -24,7 +24,8 @@ function shrWingMesh(r) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, SHR_IDX, gl.STATIC_DRAW); gl.bindVertexArray(null);
   }
   if (m.r !== r) { m.r = r; m.s = -1 } m.t = t;
-  if (m.s !== r.wn) { m.s = r.wn; shrWingFill(m, r); gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.f) }
+  /* (far off, every second picture will do: it is half a millisecond of work) */
+  if (m.s !== r.wn && !(d > 24 && m.s === r.wn - 1)) { m.s = r.wn; shrWingFill(m, r); gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.f) }
   return m;
 }
 function shrWingFill(m, r) {
@@ -67,9 +68,9 @@ function shrWingFill(m, r) {
       const o2 = v, fr = mix3(sh, W.nec, .25), nk = [fr, mix3(fr, wr, .33), mix3(fr, wr, .66), wr], hk = [sh, mix3(sh, el, .75), mix3(el, wr, .3), wr];
       for (let i = 0; i <= 4; i++) for (let j = 0; j <= 3; j++) { const u = i / 4, a = hk[j], b0 = nk[j], b = mix3(a, b0, min(1, .20 * MK / max(.01, dist(a, b0)))); put(mix3(a, b, u), 12 + 3 * w + j * .2, u * .25, 1, 0, 1 - u * .6, 1) }
       faces(o2, 4, 3, N);
-      /* ---- between the legs ---- */
+      /* ---- between the legs (thick: hardly any light comes through it) ---- */
       const o3 = v, [tl, th] = SHR_TAIL.map(Q_ => Q_.map(([b, q]) => skinAt(B, w && b > 4 ? b + 3 : b, m_(q)))), Rp = boneF(B, 0), nb = norm([Rp[6], Rp[7], Rp[8]]);
-      for (let i = 0; i <= 5; i++) for (let j = 0; j <= 5; j++) { const u = i / 5, bow = 4 * u * (1 - u), t = j / 5 * (1 - .16 * bow - .03 * sin(u * 13 + w)), a = along(tl, t), b = along(th, t), sl = max(0, .30 * MK * t - dist(a, b)); put(madd(madd(mix3(a, b, u), [0, -1, 0], .3 * sl * bow), nb, .035 * MK * t * sin(u * PI * 3) * bow), 15 + 3 * w + u * .3, t * .55, (1 - t) * .55, 0, 1 - bow, .8) }
+      for (let i = 0; i <= 5; i++) for (let j = 0; j <= 5; j++) { const u = i / 5, bow = 4 * u * (1 - u), t = j / 5 * (1 - .16 * bow - .03 * sin(u * 13 + w)), a = along(tl, t), b = along(th, t), sl = max(0, .30 * MK * t - dist(a, b)); put(madd(madd(mix3(a, b, u), [0, -1, 0], .3 * sl * bow), nb, .035 * MK * t * sin(u * PI * 3) * bow), 15 + 3 * w + u * .3, t * .55, (1 - t) * .55, 0, 1 - bow, .55) }
       faces(o3, 5, 5, nb);
     }
     /* ---- the fingers themselves: a bone with a knuckle at each joint, a short claw at its end ---- */
@@ -102,7 +103,7 @@ function drawShrike(P, K, e, main, d) {
     if (hr && P !== PR.chH && d < (main ? 60 : 14) && !me) { const n = floor(hr.n / 3 * (main ? lerp(1, .3, smooth(7, 40, d)) * (Q === QUAL.low ? .7 : 1) : .5)) * 3; setU(F, {uCard: 1, uSway: hairSway(e)}); if (a2c) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(hr.va); gl.drawElements(gl.TRIANGLES, n, hr.t, 0); if (a2c) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); ST.dc++; ST.tri += n / 3 }
     /* the wings: seen from both sides */
     if (r.wn && !e.noWing) {
-      gl.useProgram(G_.p); if (M) setU(G_, M); const m = shrWingMesh(r), cu = gl.isEnabled(gl.CULL_FACE); if (cu) gl.disable(gl.CULL_FACE); if (a2c) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+      gl.useProgram(G_.p); if (M) setU(G_, M); const m = shrWingMesh(r, d), cu = gl.isEnabled(gl.CULL_FACE); if (cu) gl.disable(gl.CULL_FACE); if (a2c) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); ST.dc++; ST.tri += m.n / 3; if (a2c) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); if (cu) gl.enable(gl.CULL_FACE);
     }
   } finally { gl.useProgram(P.p) }

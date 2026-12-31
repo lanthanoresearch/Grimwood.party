@@ -576,7 +576,7 @@ function trample(m) {
     const force = (.45 + .55 * run + 1.1 * leap) * (foot ? 1 : .7);
     for (const h of G.ents) {
       if (h.mon || h.state == 'held' || h.state == 'pinned' || !(h.state == 'down' || h.state == 'crawl' || h.prone || h.state == 'dead')) continue;
-      if (dist2(h.pos, m.pos) > 9) continue;
+      if (dist2(h.pos, m.pos) > 9 || h.tmp > G.t && isShrike(m)) continue;   // (whom it has just come down on has had its weight: 46f)
       const P = h.rig && h.rig.w; if (!P || !P.hea) continue;
       const hit = footOn(sole, h, P); if (!hit) continue;
       emit('stomp', {id: h.id, p: hit.at, f: min(1.2, .35 + .5 * force), m: m.id});

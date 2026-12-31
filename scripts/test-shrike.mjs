@@ -1,8 +1,8 @@
 // The fourth monster, the Shrike (docs/work/shrike.md, docs/work/four-monsters.md): its numbers, who gets it, and what it is
 // doing (53g wingOf) on every page; how it flies, what stops it, the fall that crushes, the snatch, being shot down. Logic only, in Node.
-// Usage: node scripts/test-shrike.mjs [part=cast,state,fly,cover,fall,carry,shot,off]
+// Usage: node scripts/test-shrike.mjs [part=cast,state,fly,cover,edge,fall,taken,carry,shot,off]
 import {bootNode} from './lib-node-game.mjs';
-const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,state,fly,cover,fall,carry,shot,off').split(','), P = k => PART.includes(k);
+const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,state,fly,cover,edge,fall,taken,carry,shot,off').split(','), P = k => PART.includes(k);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: 5, day: false, pre: "SET.mon=2;SET.mk='f';SET.wake=0;SET.wx=1"}), E = g.ev, J = s => JSON.parse(E(`JSON.stringify(${s})`));
 E(`window.__s=monsters()[0];window.__drive=(e,n,I)=>{for(let i=0;i<n;i++){T0+=1/30;for(const o of G.ents){o.ai=null;o.own=o===G.me?Net.id:'x'+o.id;G.rin[o.id]={...IDLE,yaw:o.look||0}}G.rin[e.id]={...IDLE,yaw:0,pitch:0,...I(i,e)};logic(1/30)}};
@@ -63,12 +63,28 @@ if (P('cover')) {
   if (b) ok(b.c == 2 && b.h == 100 && b.y > b.B - .5, 'a roof stops it: whoever is under it is safe', b);
   const e = J(`(()=>{const m=__s,R=rimR(1,0);__air(m,R-20,0,14);__drive(m,240,()=>({mx:1,yaw:PI/2,run:1}));return{e:rimDist(m.pos[0],m.pos[2]),st:m.state,air:wingOf(m).air}})()`); ok(e.st == 'ok' && e.air && e.e < 0 && e.e > -9, 'the end of the world holds it', e);
 }
+if (P('edge')) {
+  /* flying at the end of the world, falling on something out there, walking off it and opening its wings */
+  const r = J(`(()=>{const m=__s,R=[];for(let k=0;k<12;k++){const a=k*TAU/12+.1,dx=sin(a),dz=cos(a),rr=rimR(dx*1e3,dz*1e3),st=()=>[rimJ(m.pos[0],m.pos[2],rimDist(m.pos[0],m.pos[2])),m.pos[1]-hFeat(m.pos[0],m.pos[2],1),alive(m)?1:0],put=(q,y,air)=>{const x=dx*q,z=dz*q;__at(m,x,z);m.pos[1]=hFeat(x,z,1)+y;m.wing=null;m.ground=!air;if(air)shrikeSet(m,{air:1})},b=[];
+   put(rr-20,8,1);__drive(m,100,()=>({mx:dx,mz:dz,run:1}));b.push(st());put(rr-14,14,1);__drive(m,1,()=>({mx:dx,mz:dz,atk:1,yaw:a,pitch:-.5}));__drive(m,60,()=>({yaw:a}));b.push(st());
+   put(rr-9,.1,0);let j=0;while(!(st()[0]>0&&st()[1]<-1)&&j++<200)__drive(m,1,()=>({mx:dx,mz:dz,run:1}));__drive(m,1,()=>({q:1}));__drive(m,110,()=>({}));b.push(st());if(b.some(s=>!s[2]||s[0]>0||s[1]<-.5))R.push([k,b])}return R})()`);
+  ok(!r.length, 'at the end of the world it stays over the land, in a fall too, and off the edge its wings save it', r);
+}
 if (P('fall')) {
   const F = J(`(()=>{const m=__s,[x,z]=__O,R=[];for(const H of [4,8,16,25]){let n=0,d=0,k=0,t=0;for(let i=0;i<5;i++){const h=__vic(x+1,z);if(!h)break;__air(m,x-2,z,H);let j=0;__drive(m,1,()=>({atk:1,on:h.id}));while(wingOf(m).dive&&j++<200)__drive(m,1,()=>({}));t+=j/30;n++;if(!alive(h)){k++;d+=100;setState(h,'ok');h.life=100;h.kst=0}else d+=100-h.life}R.push({H,n,k,d:d/n,t:t/n,st:wingOf(m).stun})}return R})()`);
   ok(F[0].d > 20 && F[0].d < 60 && F[1].d > F[0].d && F[2].d > F[1].d + 15 && F[3].k >= 4 && !F[0].st, 'the higher the fall the worse, and from high up it is death', F);
   const s = J(`(()=>{const m=__s,[x,z]=__O,h=__vic(x+1,z),R={};__air(m,x-2,z,16);let j=0;h.hw=0;__drive(m,1,()=>({atk:1,on:h.id}));while(wingOf(m).dive&&j++<200){if(dist(m.pos,h.pos)<8){h.pos[0]+=5.5/30}__drive(m,1,()=>({}))}R.life=h.life;R.stun=wingOf(m).stun;const p=[...m.pos];__drive(m,30,()=>({mz:1,run:1,atk:1,q:1}));R.moved=dist(p,m.pos);R.h0=h.life;__drive(m,30,()=>({}));R.after=wingOf(m).stun;return R})()`);
   ok(s.life == 100 && s.stun == 1 && s.moved < .5 && s.h0 == 100 && !s.after, 'a jump aside at the last moment saves them, and it lies there helpless for a moment', s);
   const a = J(`(()=>{const m=__s,[x,z]=__O,h=__vic(x+3,z);__air(m,x-2,z,14);const d=norm(sub(add(h.pos,[0,.9,0]),add(m.pos,[0,1.3,0]))),I={yaw:Math.atan2(d[0],d[2]),pitch:Math.asin(d[1])};__drive(m,3,()=>I);const g=diveAim(m);return[g&&g.id,h.id,!!(__drive(m,1,()=>({...I,yaw:I.yaw+1.5})),diveAim(m))]})()`); ok(a[0] == a[1] && !a[2], 'it falls on whom it looks at', a);
+}
+if (P('taken')) {
+  /* the page that runs the night goes while it falls: whoever takes over knows only what every page knows (53g wingOf) */
+  const r = J(`(()=>{const m=__s,[x,z]=__O,R=[];for(const stop of [4,14]){const h=__vic(x+1,z);__air(m,x-2,z,22);__drive(m,1,()=>({atk:1,on:h.id}));__drive(m,stop,()=>({}));const p=JSON.parse(JSON.stringify(packEnt(m)));for(const k of ['dvF','dvY','dvP','dvD'])delete m[k];m.wing=null;unpack(p,0);let j=0;while(wingOf(m).dive&&j++<120)__drive(m,1,()=>({}));R.push([j,alive(h)?h.life:0,wingOf(m).stun]);setState(h,'ok')}
+   __at(m,x,z);m.wing=null;shrikeSet(m,{stun:1});__drive(m,20,()=>({}));const a=wingOf(m).stun;__drive(m,40,()=>({}));return [R,a,wingOf(m).stun]})()`);
+  ok(r[0].every(q => q[0] < 60 && q[1] === 0 && !q[2]) && r[1] && !r[2], 'a fall goes on, and hits as hard, when somebody else takes over the night', r);
+  /* everybody pressed close, and what comes after: its feet do not trample whom it has just crushed */
+  const c = J(`(()=>{const m=__s,[x,z]=__O,R=[];for(let i=0;i<4;i++){const h=__vic(x+1,z),o=hunters()[1],was=[...o.pos];o.kst=0;__at(o,x+1.7,z);o.life=100;__air(m,x-2,z,13);__drive(m,1,()=>({atk:1,on:h.id}));let j=0;while(wingOf(m).dive&&j++<120)__drive(m,1,()=>({}));const a=[h.life,o.life];__drive(m,20,()=>({mz:1}));R.push([...a,h.life,o.life].map(round));setState(h,'ok');setState(o,'ok');o.pos=was}return R})()`);
+  ok(c.every(q => q[0] > 5 && q[0] < 60 && q[1] > 50 && q[2] > q[0] - 12 && q[3] > q[1] - 12), 'whom it falls on takes it all, somebody close by half, and nobody is trampled on top of it', c);
 }
 if (P('carry')) {
   const c = J(`(()=>{const m=__s,[x,z]=__O,h=__vic(x,z+4),R={};__air(m,x,z,3);let j=0;__drive(m,1,()=>({grab:1}));while(m.state!='hold'&&j++<40)__drive(m,1,()=>({}));R.t=j/30;R.st=m.state;R.air=wingOf(m).air;let top=0;__drive(m,75,()=>({jumpHeld:1}));R.h=__h(m);R.held=h.state;R.d=dist(h.pos,m.pos);__drive(m,1,()=>({atk:1}));R.rel=h.state;h.life=100;__drive(m,90,()=>({}));R.life=h.life;R.how=h.lastHow;R.al=alive(h);R.v=wingOf(m).air;if(!alive(h)){setState(h,'ok');h.life=100;h.kst=0}return R})()`);
