@@ -117,7 +117,7 @@ try {
   }
   if (want('set')) { const T = await E(`setTabs().map(t=>t[0])`); for (const t of T) await step('set-' + t, `openSet(${JSON.stringify(t)})`, 200, 1); await E(`$('bDone').click();0`) }
   if (want('ctl')) { /* the lists of Settings, Controls, and further down the long tabs */
-    for (const c of ['gen', 'touch', 'kb', 'pad']) { await step('ctl-' + c, `ctlTab='${c}';CTLM.open={touch:1,kb:1,pad:1};openSet('controls')`, 200, 1); if (c != 'gen') { await step('ctl-' + c + '2', `$('pane').scrollTop=$('pane').clientHeight*1.6`, 100, 1) } }
+    for (const c of ['touch', 'kb', 'pad']) { await step('ctl-' + c, `ctlTab='${c}';CTLM.open={touch:1,kb:1,pad:1};openSet('controls')`, 200, 1); { await step('ctl-' + c + '2', `$('pane').scrollTop=$('pane').clientHeight*1.6`, 100, 1) } }
     await step('ctl-jobs', `ctlTab='kb';JUI.open={use:1};openSet('controls');$('pane').querySelector('.jobs').scrollIntoView({block:'center'})`, 200, 1);
     for (const t of ['graphics', 'voice', 'account', 'access']) await step('ctl-' + t + '2', `openSet('${t}');$('pane').scrollTop=1e4`, 200, 1);
     await E(`JUI.open={};CTLM.open={};ctlTab=null;$('bDone').click();0`);

@@ -14,7 +14,7 @@ function snowQ(x, z) {
 
 /* ---------- breath ---------- */
 /* every breath out is a small cloud: more of it and quicker the harder they run. It is lit like the air (31c airLight):
-   it never glows in the dark, a torch near it shows it warm */
+   it never glows in the dark, a torch near it shows it warm. (wbt, wbx, wbn, wbl, wbI are the breath's own: brn and brx mean on fire, 54e) */
 const airC = (p, k) => { const c = [0, 1, 2].map(i => env.amU[i] * 1.25 + (env.lightI > .001 ? env.lightC[i] * env.lightI * .10 : 0)); for (const l of WBR.L) { const d = dist2(l.p, p), a = d < l.r ? k / (1.6 + .5 * d * d) : 0; if (a) for (let i = 0; i < 3; i++) c[i] += l.c[i] * a } const g = c[0] * .35 + c[1] * .5 + c[2] * .15; return c.map(v => lerp(g, v, .45)) };
 const WBR = {L: []};
 function winterBreath(dt, LC) {
@@ -22,13 +22,13 @@ function winterBreath(dt, LC) {
   const puff = (p, f, v, s, a, own) => { const c = airC(p, .06); part({p, v: [f[0] * .55 + v[0] * .8, f[1] * .3 + .06, f[2] * .55 + v[2] * .8], g: -.04, life: own ? .7 : 1.1 + .5 * random(), s, gr: own ? .16 : .24, t: 3, c: [c[0], c[1], c[2], a]}) };
   for (const e of G.ents) {
     if (e.state == 'dead' || e.out || e.headless || (e.under || 0) > .3) continue; const W = e.rig && e.rig.w; if (!W || !W.hea || !W.Rh) continue; const d = dist(W.hea, cam); if (d > (low ? 22 : 40)) continue;
-    const v = hypot(e.vel[0], e.vel[2]), x = clamp(max(v / 5, 1 - (e.en ?? 100) / 60)); e.brx = damp(e.brx || 0, x, .5, dt); const T = lerp(3.4, 1.15, e.brx) * (e.mon ? 1.35 : 1);
-    const r = e.rig, C = !e.mon && r.brV != null, st = C ? r.brV && !e.brI : 0; if (C) e.brI = r.brV;/* with the chest: 16c */
-    e.brt = (e.brt ?? random() * T) + dt; if (C ? st : e.brt > T) { e.brt = 0; e.brn = low ? 2 : 4 } if (!(e.brn > 0) || e.brt < (e.brl || 0)) continue;
-    if (e.brt === 0) e.brl = 0; e.brl = e.brt + .1; e.brn--; const k = e.mon ? MK : sizeOf(e), own = e === CAMV.hide, f = [W.Rh[6], W.Rh[7], W.Rh[8]], p = add(W.hea, m3v(W.Rh, [0, (own ? -.09 : -.04) * k, (e.mon ? .3 : .13) * k]));
-    puff(own ? madd(p, f, .25) : p, f, e.vel, (e.mon ? .1 : .035) * (1 + .5 * e.brx), (own ? .07 : e.mon ? .30 : .24) * (.6 + .5 * e.brx), own);
+    const v = hypot(e.vel[0], e.vel[2]), x = clamp(max(v / 5, 1 - (e.en ?? 100) / 60)); e.wbx = damp(e.wbx || 0, x, .5, dt); const T = lerp(3.4, 1.15, e.wbx) * (e.mon ? 1.35 : 1);
+    const r = e.rig, C = !e.mon && r.brV != null, st = C ? r.brV && !e.wbI : 0; if (C) e.wbI = r.brV;/* with the chest: 16c */
+    e.wbt = (e.wbt ?? random() * T) + dt; if (C ? st : e.wbt > T) { e.wbt = 0; e.wbn = low ? 2 : 4 } if (!(e.wbn > 0) || e.wbt < (e.wbl || 0)) continue;
+    if (e.wbt === 0) e.wbl = 0; e.wbl = e.wbt + .1; e.wbn--; const k = e.mon ? MK : sizeOf(e), own = e === CAMV.hide, f = [W.Rh[6], W.Rh[7], W.Rh[8]], p = add(W.hea, m3v(W.Rh, [0, (own ? -.09 : -.04) * k, (e.mon ? .3 : .13) * k]));
+    puff(own ? madd(p, f, .25) : p, f, e.vel, (e.mon ? .1 : .035) * (1 + .5 * e.wbx), (own ? .07 : e.mon ? .30 : .24) * (.6 + .5 * e.wbx), own);
   }
-  if (!low) for (const g of WIL.g) if (g && g.awake) for (const q of g.an) { const E = q.rig && q.rig.w && q.rig.w.eyes; if (!q.ok || !E || q.d > 24 || q.c.k == 'rabbit') continue; q.brt = (q.brt ?? random() * 3) + dt; if (q.brt < 3.4) continue; q.brt = 0; const a = q.o.yaw || 0, e0 = Array.isArray(E[0]) ? E[0] : E; if (e0 && isFinite(e0[1])) puff(add(e0, [sin(a) * .16, -.08, cos(a) * .16]), [sin(a), -.2, cos(a)], [0, 0, 0], .04, .2) }
+  if (!low) for (const g of WIL.g) if (g && g.awake) for (const q of g.an) { const E = q.rig && q.rig.w && q.rig.w.eyes; if (!q.ok || !E || q.d > 24 || q.c.k == 'rabbit') continue; q.wbt = (q.wbt ?? random() * 3) + dt; if (q.wbt < 3.4) continue; q.wbt = 0; const a = q.o.yaw || 0, e0 = Array.isArray(E[0]) ? E[0] : E; if (e0 && isFinite(e0[1])) puff(add(e0, [sin(a) * .16, -.08, cos(a) * .16]), [sin(a), -.2, cos(a)], [0, 0, 0], .04, .2) }
 }
 
 /* ---------- people in winter ---------- */

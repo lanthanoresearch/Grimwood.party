@@ -36,7 +36,6 @@ input[type=range]{width:100%;accent-color:var(--em);height:32px;touch-action:non
 .seg{display:flex;border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.4);overflow:hidden}.seg button{flex:1;min-height:var(--hit);padding:0 6px;border-right:1px solid var(--line);font-size:var(--fs-m);line-height:1.15}.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--ink);color:#0b0d0b}.seg button:hover:not([aria-pressed=true]):not(:disabled){background:rgba(236,229,214,.06)}
 .tog{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:var(--hit);width:100%;text-align:left;border-bottom:1px solid var(--line2);line-height:1.25}.tog i{flex:none;width:44px;height:25px;border-radius:13px;background:#37342d;position:relative;transition:background .15s}.tog i::after{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#b9b1a0;transition:left .15s,background .15s}.tog[aria-pressed=true] i{background:var(--em)}.tog[aria-pressed=true] i::after{left:22px;background:#fff}
 .ic{width:var(--hit);height:var(--hit);display:grid;place-content:center;border:1px solid var(--line);border-radius:var(--r);background:rgba(0,0,0,.35);color:var(--ink);transition:border-color .15s,background .15s}.ic:hover{border-color:var(--em)}.ic svg,.tb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.pd :focus{outline:2px solid var(--em);outline-offset:3px}
 #load{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;text-align:center;gap:20px;padding:24px;z-index:9}#load h1{font-size:clamp(48px,min(9vw,15vh),84px);text-align:left}#bar{width:min(300px,70vw);height:2px;background:#26231d;margin:auto}#bar i{display:block;height:100%;width:0;background:var(--em);transition:width .25s}#lt{font-size:var(--fs-s)}
 /* corner buttons: settings on the main menu, the menu button in a night on touch screens */
 #gear,#pz{position:fixed;right:calc(14px + var(--sr));top:calc(12px + var(--st));pointer-events:auto;z-index:3;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -110,10 +109,10 @@ html.calm *{transition:none!important;animation:none!important}
 }/* the sunset cutscene: only the film and the Skip button (class set in logic(), 85-fx-camera-input) */
 body.cine #hud,body.cine #touch,body.cine #pz{display:none!important}
 /* the creature's life filling back up (46c monRegen) */#mhp.rg{animation:mrg 1.6s ease-in-out infinite}@keyframes mrg{50%{filter:brightness(1.6);box-shadow:0 0 6px rgba(232,105,43,.7)}}
-/* the touch torch button: a small bar beside it shows how high the torch is held (48-torch.js) */
-/* three marks, lit up to the height the torch is held: low, side, raised */
+/* the touch button for a torch or flashlight: a small bar beside it shows how high it is held (48-torch.js) */
+/* three marks, lit up to that height: low, side, raised */
 .tb[data-lv]::after{content:"";position:absolute;right:-10px;top:12%;width:6px;height:76%;border-radius:2px;background:linear-gradient(to top,rgba(245,150,60,.95) calc((var(--tl) + 1) * 33.4%),rgba(255,255,255,.25) 0);-webkit-mask:repeating-linear-gradient(to top,#000 0 29%,transparent 29% 35.5%);mask:repeating-linear-gradient(to top,#000 0 29%,transparent 29% 35.5%)}
-/* keyboard and controller: a brief cue of the torch height when it changes (48-torch.js) */
+/* keyboard and controller: a brief cue of the height when it changes (48-torch.js) */
 #tcue{position:fixed;left:50%;bottom:17%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:5px 12px;border-radius:14px;background:rgba(0,0,0,.38);color:#f3dcc2;font-size:14px;letter-spacing:.02em;opacity:0;transition:opacity .35s;pointer-events:none;text-shadow:0 1px 4px #000}
 #tcue.on{opacity:1;transition:opacity .12s}
 #tcue i{display:flex;flex-direction:column-reverse;gap:2px}

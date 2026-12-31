@@ -149,3 +149,7 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 #end .rwlv:hover{border-color:#ece4d0}#end .rwlv.on{background:var(--pg-sel,rgba(232,105,43,.2));border-color:var(--pg-selb,#e8692b)}
 #end:is(.look,.fly) .rwlv{display:none}
 @media (max-width:620px),(max-height:500px){#end .rwlv{top:4px;right:6px;min-height:40px}#end .rwf.lvs.ai .rwlv{right:58px}}
+/* under a finger (owner message 356): the list takes a swipe and every button a tap, whichever way the phone is held */
+#tbl{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#end :is(button,a){touch-action:manipulation}#tbl :is(button,a){touch-action:pan-y}
+#end .rp>:is(.row,#tbl){position:relative;z-index:1;pointer-events:auto}
