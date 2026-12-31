@@ -1,8 +1,8 @@
 // Pictures of somebody getting up onto a car (88r-car-climb), from the side at each stage, up there, and through their own eyes; the
-// creature on it. Usage: node scripts/shots-car-climb.mjs [out] [low|med|high] [up,top,eyes,mon]
+// creature on it. Usage: node scripts/shots-car-climb.mjs [out] [low|med|high] [up,top,eyes,mon] [640x480]
 import {boot} from './lib-gp.mjs';
 const [, , out = '.shots-car', quality = 'med', only = ''] = process.argv, want = n => !only || only.split(',').includes(n);
-const T = await boot({out, quality, w: 640, h: 480, day: false, seed: 11, pre: 'SET.max=2;SET.mon=1'}), {E, tick, camAt, shot} = T;
+const T = await boot({out, quality, w: +(process.argv[5] || '640x480').split('x')[0], h: +(process.argv[5] || '640x480').split('x')[1], day: false, seed: 11, pre: 'SET.max=2;SET.mon=1'}), {E, tick, camAt, shot} = T;
 await E(`document.head.append(Object.assign(document.createElement('style'),{textContent:'body>*:not(canvas){visibility:hidden!important}'}));window.DAY=1;{const L=REGL.filter(r=>r.t=='wreck').map(r=>{let n=0;treesNear(r.x,r.z,q=>{if(hypot(q.x-r.x,q.z-r.z)<7)n++});return[n,r]}).sort((a,b)=>a[0]-b[0]);window.L0=L.map(q=>q[1]);window.R0=L0[0]}for(const e of G.ents){e.ai=null;if(e!==G.me)e.pos=[180,terrainH(180,-160),-160]}
  window.__put=(u,w,tu,tw)=>{const o=G.me,[x,z]=toW(R0,u,w),q=toW(R0,tu,tw);o.pos=[x,surf(x,z,R0.h+.5),z];o.vel=[0,0,0];o.ov=null;o.state='ok';o.look=o.yaw=IN.yaw=atan2(q[0]-x,q[1]-z);IN.pitch=0;o.lt=null;o.tool=null;refreshHold(o)};for(const r of L0){R0=r;__put(-1.45,-.3,0,-.3);const o=carUp(G.me,sin(IN.yaw),cos(IN.yaw));if(o&&o.b[1]-r.h>1.3)break}window.C0=[R0.x,R0.h+1.2,R0.z];0`);
 const yaw = +await E(`R0.yaw`);

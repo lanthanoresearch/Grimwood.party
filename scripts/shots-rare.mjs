@@ -1,8 +1,8 @@
 // Pictures of the rare finds (39p-armor, 39q-rare): the suit in its crate, worn, coming apart, through your own eyes; the goggles
-// with both pictures. Usage: node scripts/shots-rare.mjs [out] [low|med|high] [only these, comma separated]
+// with both pictures. Usage: node scripts/shots-rare.mjs [out] [low|med|high] [only these, comma separated] [800x500]
 import {boot} from './lib-gp.mjs';
 const [, , out = '.shots-rare', quality = 'med', only = ''] = process.argv, want = n => !only || only.split(',').includes(n);
-const T = await boot({out, quality, w: 800, h: 500, day: false, seed: 11, pre: 'SET.max=3;SET.mon=1'}), {E, tick, camAt, shot} = T;
+const T = await boot({out, quality, w: +(process.argv[5] || '800x500').split('x')[0], h: +(process.argv[5] || '800x500').split('x')[1], day: false, seed: 11, pre: 'SET.max=3;SET.mon=1'}), {E, tick, camAt, shot} = T;
 await E(`document.head.append(Object.assign(document.createElement('style'),{textContent:'body>*:not(canvas){visibility:hidden!important}'}));WXN.force={r:0,w:.42,f:0,s:0,calm:0,shut:0,wet:0,hush:0,fl:0};G.items=G.items.filter(i=>i.k!='armor'&&i.k!='duo');rareLay(1);0`);
 const day = v => E(`window.DAY=${v};0`), me = 'add(G.me.pos,[0,1,0])';
 if (want('crate')) { await E(`{const i=G.items.find(i=>i.k=='armor');window.K0=[...i.p];for(const e of G.ents){e.ai=null}G.me.pos=[K0[0]+1.3,terrainH(K0[0]+1.3,K0[2]),K0[2]];G.me.vel=[0,0,0]}0`); await T.logic(6); await day(1); await camAt('K0', 2.4, 2.1, .6, -.75); await tick(4); await shot('crate'); await day(0); await E('CAMV.force=null;S.fp=true;IN.pitch=-.7;IN.yaw=G.me.yaw=G.me.look=-PI/2'); await tick(6); await shot('crate-own-eyes'); await E('S.fp=false') }
