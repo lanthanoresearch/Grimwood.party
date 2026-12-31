@@ -2,14 +2,17 @@
    Your pose is yours: the Pose button in your bar goes to the next one, held (or its arrow) it shows them all. It is remembered
    (store 'pose'), travels as a small number (`po`: 94-play-flow join and lob; at once: the message 'pose'), and everybody's page
    checks it (poseN, 11e-poses). A page from before knows nothing of it and shows people as they stood.
-   Whoever has not chosen stands in one that fits what they hold and their neighbours do not have, another one now and then; the
+   Normal is the stand of the main screen, and nobody who chose it is ever put into anything else: no wave, no cheer, no partner.
+   Whoever has not chosen (0: Surprise me) stands in one that fits what they hold and their neighbours do not have, another one now and then; the
    more people, the more they do together. Every page works this out from the same lobby, so everybody sees the same party. */
 
+const P_NORMAL = POSES.findIndex(D => D && D.plain);
 const LOBPO = new Map();                       // what somebody said themselves, till the host's list has it: id -> {v, t}
 const lobPo = () => poseN(store.get('pose', 0));
 const lobKit = p => START_KIT[(wornAp(cleanAp(p.ap || AP0 || {})).st | 0)] || 'none';
 /* the ones to choose from with this in the hands, in the order of the list; a pose for two only when somebody else is here */
-const lobPoseList = k => POSES.map((_, i) => i).filter(i => i && poseFits(k, i) && (!POSES[i].pair || LB.players.length > 1));
+const lobPoseList = k => [P_NORMAL, ...POSES.map((_, i) => i).filter(i => i && i != P_NORMAL && poseFits(k, i) && (!POSES[i].pair || LB.players.length > 1))];
+const lobPoseName = v => POSES[v] ? POSES[v].name : 'Surprise me';
 function lobPoseSet(v) {
   v = poseN(v); store.set('pose', v); const me = LB.players.find(p => p.id == Net.id); if (me) me.po = v || undefined;
   /* said at once, but not more than a few times a second however quickly somebody taps */
@@ -18,8 +21,14 @@ function lobPoseSet(v) {
   lobPoseUI(); if (LOB_SC.on) lobSceneSync();
 }
 /* (one that does not go with what you carry now is kept for later: the button names how you really stand) */
-const lobPoseNow = () => { const p = LOB_SC.roster && LOB_SC.roster.find(p => p.me), v = lobPo(); return v && lobPoseList(lobKit(p || {ap: ME.ap})).includes(v) ? v : p && p.pose || 1 };
-function lobPoseNext(d = 1) { const me = LB.players.find(p => p.id == Net.id), L = lobPoseList(lobKit(me || {ap: ME.ap})), i = L.indexOf(lobPoseNow()); lobPoseSet(L[(i + d + L.length) % L.length]) }
+const lobPoseNow = () => { const p = LOB_SC.roster && LOB_SC.roster.find(p => p.me), v = lobPo(); return !v || lobPoseList(lobKit(p || {ap: ME.ap})).includes(v) ? v : p && p.pose || P_NORMAL };
+/* the next one; the first after Surprise me, so the first tap of whoever never chose, is Normal */
+function lobPoseNext(d = 1) { const me = LB.players.find(p => p.id == Net.id), L = [...lobPoseList(lobKit(me || {ap: ME.ap})), 0], i = L.indexOf(lobPoseNow()); lobPoseSet(L[(i + d + L.length) % L.length]) }
+/* a host page from before Normal passes it on as no choice: whoever is new to its list hears it from us */
+function lobPoseTell(P) {
+  const ids = P.map(p => p && p.id).join(), me = P.find(p => p && p.id == Net.id); if (!me || lobPo() != P_NORMAL || poseN(me.po) == P_NORMAL || LOB_SC.told == ids) return;
+  LOB_SC.told = ids; Net.send('pose', {po: P_NORMAL});
+}
 /* somebody said how they stand (70-net) */
 Net.on.pose = m => {
   const p = LB.players.find(p => p.id == m.from); if (!p) return;
@@ -29,7 +38,7 @@ Net.on.pose = m => {
 /* what the host's list says of it; for a moment after somebody said it themselves, and with a host page that knows no poses, that counts
    (or what was known of them before such a page took the game over) */
 function lobPoOf(p) {
-  const s = LOBPO.get(String(p.id)); if ('po' in p) return s && performance.now() - s.t < 4000 ? s.v : poseN(p.po);
+  const s = LOBPO.get(String(p.id)); if ('po' in p) return s && (performance.now() - s.t < 4000 || s.v == P_NORMAL && !poseN(p.po)) ? s.v : poseN(p.po);   // (a host page from before Normal knows it only as no choice)
   if (s) return s.v; const q = LB.players.find(q => q.id == p.id); return q ? poseN(q.po) : 0;
 }
 
@@ -54,9 +63,11 @@ function lobAssign(P) {
     if (LONGT[K[i]] || LONGT[K[j]] || nb(i).some(a => a != j && P[a].mate) || nb(j).some(a => a != i && P[a].mate)) continue;
     pair(i, j, poseOfK[two % 2 ? 'mates' : 'back']); two--;
   }
+  /* (crossed arms cut through what hangs loose over them, a poncho or a cloak: only for who asks for them) */
+  const loose = p => { const o = wornAp(cleanAp(p.ap || AP0 || {})).ol | 0; return o == 1 || o == 6 };
   const wild = Math.floor(n / 3); let w = 0; P.forEach((p, i) => {
-    if (p.pose) return; const k = K[i], e = lobEpoch(H(i, 1)), kind = k == 'torch' ? 'torch' : k == 'flashlight' ? 'flash' : k == 'shotgun' || k == 'fork' || k == 'spear' || k == 'axe' ? 'long' : SHOULDERED[k] ? 'arm' : k == 'none' || k == 'decoy' ? 'none' : 'small';
-    const by = nb(i).map(j => P[j].pose), pool = [...LOB_CALM[kind], ...(n > 3 && w < wild && H(i, e) < .5 ? LOB_WILD : [])].map(k => poseOfK[k]).filter(v => poseFits(k, v));
+    if (p.pose) return; const lo = p.loose ?? (p.loose = loose(p)), k = K[i], e = lobEpoch(H(i, 1)), kind = k == 'torch' ? 'torch' : k == 'flashlight' ? 'flash' : k == 'shotgun' || k == 'fork' || k == 'spear' || k == 'axe' ? 'long' : SHOULDERED[k] ? 'arm' : k == 'none' || k == 'decoy' ? 'none' : 'small';
+    const by = nb(i).map(j => P[j].pose), pool = [...LOB_CALM[kind], ...(n > 3 && w < wild && H(i, e) < .5 ? LOB_WILD : [])].map(k => poseOfK[k]).filter(v => poseFits(k, v) && !(lo && POSES[v].k == 'cross'));
     let b = 1, s = 1e9; pool.forEach((v, q) => { const c = H(i, e * 13 + v) * 2 + (used[v] || 0) * 3 + (by.includes(v) ? 90 : 0) + (v == 5 && (n < 3 || used[5] > 0) ? 50 : 0) + (q < LOB_CALM[kind].length ? .3 : 0); if (c < s) { s = c; b = v } });
     if (POSES[b] && LOB_WILD.includes(POSES[b].k)) w++; put(i, b);
   });
@@ -118,7 +129,7 @@ function lobMind(h, w, dt) {
   if (w.new == 1 && w.at) { w.new = 2; w.hi = T0 + 4.2; LOB_SC.news = {h, t: T0} }
   /* now: their own, a wave on arriving, or everybody's cheer */
   let id = p.pose || 1; x.m = null; x.sd = null; x.go = 1; const kit = lobKit(p), busy = LOB_SC.cheer > T0;
-  if (busy && !S.calm) { id = poseOfK.cheer; x.go = smooth(LOB_SC.cheer, LOB_SC.cheer - .8, T0) }
+  if (busy && !S.calm && id != P_NORMAL) { id = poseOfK.cheer; x.go = smooth(LOB_SC.cheer, LOB_SC.cheer - .8, T0) }
   else if (w.hi > T0 && !(p.po > 0) && !TWO[kit]) id = poseOfK.wave;
   else if (p.mate && q) { const m = lobScenePlayerEnt(p.mate); if (m && m._w && !m._w.come) { x.m = m; x.sd = q.sd; x.go = 1 } else id = poseOfK[id == poseOfK.back ? 'cross' : 'easy'] }
   if (h._act != null) { const A = h.act; if (A) { A.t += dt; if (A.t > A.len * .5 && !A.mid) { A.mid = 1; const ps = x.stuck; poseHold(h, h._act); if (ps && x.stuck != ps) x.fade = null } if (A.t >= A.len) { h.act = null; h.useP = null } } if (!h.act) { x.id = h._act; h._act = null } }
@@ -165,10 +176,10 @@ function lobPoseBox(on) {
   if (on) { const a = B.querySelector('[aria-pressed=true]') || B.firstChild; if (a) { a.scrollIntoView({block: 'nearest', inline: 'center'}); if (DEV != 'touch') a.focus({preventScroll: true}) } } else if (DEV != 'touch' && B.contains(document.activeElement)) $('bPoseAll').focus({preventScroll: true});
 }
 function lobPoseUI() {
-  const b = $('bPose'); if (!b || $('poseRow').hidden) return; const me = LB.players.find(p => p.id == Net.id), k = lobKit(me || {ap: ME.ap}), now = lobPoseNow(), D = POSES[now];
-  $('poseN').textContent = D ? D.name : 'Easy'; b.setAttribute('aria-label', 'Pose: ' + (D ? D.name : 'Easy') + '. Next pose.');
-  const B = $('poseBox'); if (B.hidden) return; const L = lobPoseList(k), sig = L.join() + '|' + now; if (B.dataset.sig == sig) return; const had = B.contains(document.activeElement) ? document.activeElement.dataset.v : null;
-  if (B.dataset.l != L.join()) { B.textContent = ''; for (const i of L) { const c = el('button', 'poseb', POSES[i].name); c.type = 'button'; c.dataset.v = i; B.append(c) } B.dataset.l = L.join(); if (had) B.querySelector(`[data-v="${had}"]`)?.focus({preventScroll: true}) }
+  const b = $('bPose'); if (!b || $('poseRow').hidden) return; const me = LB.players.find(p => p.id == Net.id), k = lobKit(me || {ap: ME.ap}), now = lobPoseNow(), name = lobPoseName(now);
+  $('poseN').textContent = name; b.setAttribute('aria-label', 'Pose: ' + name + '. Next pose.');
+  const B = $('poseBox'); if (B.hidden) return; const L = lobPoseList(k); L.splice(1, 0, 0); const sig = L.join() + '|' + now; if (B.dataset.sig == sig) return; const had = B.contains(document.activeElement) ? document.activeElement.dataset.v : null;
+  if (B.dataset.l != L.join()) { B.textContent = ''; for (const i of L) { const c = el('button', 'poseb', lobPoseName(i)); c.type = 'button'; c.dataset.v = i; B.append(c) } B.dataset.l = L.join(); if (had) B.querySelector(`[data-v="${had}"]`)?.focus({preventScroll: true}) }
   B.dataset.sig = sig; for (const c of B.children) c.setAttribute('aria-pressed', c.dataset.v == now);
 }
 (function lobPoseBind() {

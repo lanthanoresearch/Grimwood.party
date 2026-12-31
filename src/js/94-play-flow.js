@@ -914,7 +914,7 @@ Object.assign(Net.on, {
     /* the host's list has lost us (the host's page reloaded and took the game back): say we are here again */
     if (!P.some(p => p.id == Net.id) && Date.now() - (LB.rejoinAt || 0) > 4000) { LB.rejoinAt = Date.now(); rejoinSay() }
     if ($('lobby').hidden) show('lobby');
-    lobbyUI();
+    lobPoseTell(P); lobbyUI();
   },
   go(m) {
     if (LB.host || !LB.in || LB.hold || G.phase == 'cut' || G.phase == 'play' || !m.setup) return;
