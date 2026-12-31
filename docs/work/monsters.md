@@ -37,7 +37,7 @@ walking, turning, aiming, reloading, using something, a cough or a cry, hard bre
 the aiming dot all ask there. It goes up at once and down in about 1.5 s. At 0 there is nothing at all: with the white up, no body, held
 thing, loose thing, shadow or blood is drawn with the world (`echoHides`), and whoever stirs is drawn apart and laid on top
 (`echoBodies`). So there is never a gap where somebody stands. The dead who lie still are not there either. Nobody sees hearts any more.
-Whoever keeps still when it comes close does not scream with fright (46d-screams), as they do before the Beast; its roar can still get a
+Whoever stands still when it comes close, even turning to look, does not scream with fright (46d-screams), as they do before the Beast; its roar can still get a
 scream out of them. The aiming dot goes through them as if they were not there. Its own noise costs it nothing (message 168). `ECHO_SND` says how far each sound's wave runs: a new sound people make needs one line there
 and, if an AI Pale One should hear it, one in `PALE_LOUD` (53b-pale-sense.js).
 Bodies are drawn through whatever is nearer the camera than its own back (`uThru`): leaves it cannot see hide nobody.

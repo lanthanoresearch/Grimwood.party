@@ -23,7 +23,7 @@ await g.E(`(()=>{WX.settle=1;${arg('dark', '') ? `DARK.force=${arg('dark', '')};
 const go = (n, W = '{}') => g.E(`__go(${n},${W});0`), away = () => g.E(`__away();ECHO.r.length=0;0`);
 const click = () => g.E(`emit('snd',{n:'pclick',p:[...G.me.pos],v:.9,id:G.me.id});0`), hush = () => g.E(`__m.clk=99;0`);
 const RUN = `{mz:-1,fw:1,run:1,yaw:PI}`, X = `{mx:1,mz:0,fw:1,run:1,yaw:PI/2}`, CREEP = `{mz:-1,fw:1,crouch:1,yaw:PI}`;
-await hush(); await go(40); await g.tick(28);
+await hush(); await go(40); await g.tick(45);   // (drawn frames: until it is all white nothing is inked)
 await g.E(`__at(0,1.5,4);0`); await go(40); await hush(); await snap('still');                                     // 1: dark wood, standing still
 await go(4); await click(); await go(12); await snap('still4-click'); await go(16); await snap('still4-wake');     // somebody still at 4 m, its own click over them: nothing there
 await away(); await g.E(`__at(0,-12,12);0`); await go(24, `{0:${X}}`); await snap('run10', 1);

@@ -59,9 +59,9 @@ function monFright(m, dt) {
       const seen = d < 3.5 || los(add(h.pos, [0, eyeY(h), 0]), add(m.pos, [0, 2, 0]));
       if (seen) {
         const gone = G.t - (S[m.id] ?? -99);
-        /* (whoever keeps still for the Pale One holds their breath: it sees only what moves or makes a noise, and a scream nobody chose would
+        /* (whoever stands still for the Pale One, even turning to look, holds their breath: it sees only what moves or makes a noise, and a scream nobody chose would
            undo the one thing that saves them, owner message 342. Its roar still gets it out of them) */
-        if (d < SCR.startleR && gone > SCR.startleGone && !(isPale(m) && stirOf(h) <= .06) && random() < clamp(.65 * frightK(h), 0, .95)) h.scrAt = G.t + .1 + random() * .25;
+        if (d < SCR.startleR && gone > SCR.startleGone && !(isPale(m) && hypot(h.vel[0], h.vel[2]) < .5) && random() < clamp(.65 * frightK(h), 0, .95)) h.scrAt = G.t + .1 + random() * .25;
         S[m.id] = G.t;
       }
     }
