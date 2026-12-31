@@ -988,3 +988,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **364.** (asked which phone and browser, and what happens when touching the end map)
 
 > Brave browser
+
+**365.** (after being asked to try with Brave's Shields off)
+
+> The shields were not up on Brave, and another thing to fix eventually is make sure the monsters have different preferences and different ways they fight or whatever, so they're not just copies of each other.
