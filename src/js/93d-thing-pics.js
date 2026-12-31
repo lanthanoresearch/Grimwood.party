@@ -30,7 +30,7 @@ const THWORD = {
   f: ['Bare', 'Bandana', 'Hockey', 'Gas mask', 'Balaclava', 'Glasses', 'Shades', 'Dust', 'Outlaw', 'Sack'], fg: ['None', 'Night', 'Heat'], sc: ['None', 'Scarf'],
   top: ['Work', 'Flannel', 'Sweater', 'Camo'], ol: ['Nothing', 'Poncho', 'Ghillie', 'Hunting', 'Rain shell', 'Wool coat', 'Cloak', 'Hi-vis', 'Giant coat'],
   gl: ['Bare', 'Work', 'Wool', 'Fingerless'], sh: ['Work', 'Runners', 'Hiking', 'Barefoot'], st: ['Torch', 'Nothing', 'Stick', 'Rock', 'Flashlight', 'Revolver', 'Shotgun', 'Decoy', 'Knife', 'Bat', 'Machete', 'Crowbar', 'Spear', 'Pitchfork', 'Axe'],
-  hp: ['', 'Revolver', 'Shotgun'], so: ['Nothing', 'Tourniquet', 'First aid', 'Fire kit', 'Walkie-talkie'], bo: ['Nothing', 'Flare gun', 'Flares', 'Decoy', 'Map'], beard: ['None', 'Moustache', 'Beard', 'Long'],
+  hp: ['', 'Revolver', 'Shotgun'], so: ['Nothing', 'Tourniquet', 'First aid', 'Fire kit', 'Walkie'], bo: ['Nothing', 'Flare gun', 'Flares', 'Decoy', 'Map'], beard: ['None', 'Moustache', 'Beard', 'Long'],
 };
 const NONE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M6.7 17.3 17.3 6.7"/></svg>';
 /* the picture as an element; a sign when there is no such thing. All pictures share one background (--things) */
