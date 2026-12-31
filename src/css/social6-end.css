@@ -162,3 +162,5 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 #end .rp>:is(.row,#tbl){position:relative;z-index:1;pointer-events:auto}
 /* the narrowest phones, upright: the three of the way on keep their words inside */
 @media (max-width:380px) and (max-aspect-ratio:4/5){#end .row .big{font-size:18px;padding:0 13px}#end .row .sm{font-size:14px;padding:0 9px}#end .row .txt{font-size:14px;padding:0 6px}}
+/* with somebody in view on an upright phone the card of an achievement hangs under the Map and chat buttons, not over them */
+@media (max-aspect-ratio:4/5){body:has(#end:not([hidden]):is(.look,.fly)) #achT{top:calc(72px + var(--st))!important}}
