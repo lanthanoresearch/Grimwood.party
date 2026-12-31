@@ -107,7 +107,7 @@ function startRise() {
       if (v > gs) { gs = v; go = f }
     }
   }
-  Object.assign(RISE, {t: 0, hold: 0, subj, C, cam0: best, mon, go, live: live.length, shown: 0});
+  Object.assign(RISE, {t: 0, ft: 0, hold: 0, subj, C, cam0: best, mon, go, live: live.length, shown: 0});
   for (const e of subj) if (!e.mon) { e.anim = null; e.use = null; e.act = null }
   allStill();
   G.phase = 'rise'; G.ct = 0;
@@ -122,7 +122,9 @@ function startRise() {
 function allStill(but) { for (const e of G.ents) if (e !== but && e.state != 'dead') { e.vel = [0, 0, 0]; e.aim = 0; e.run = 0 } }
 function riseCam(dt) {
   allStill(RISE.mon);
-  const s = RISE; s.t += dt; const t = s.t;
+  /* (it takes as long on every phone: the frame loop counts no frame as more than .05 s, and a slow phone came to the results when
+     they were nearly over) */
+  const s = RISE, n = performance.now(), real = s.ft ? min(1, (n - s.ft) / 1000) : 0; s.ft = n; s.t += running && dt >= .05 ? max(dt, real) : dt; const t = s.t;
   if (t > .3) fenced('night map', endLand, G.R);   // the map is drawn while the sun comes up (a little a frame)
   fenced('birds', endBirds, t > 5 ? dt : 0);
   /* the sky warms and the sun climbs out of the trees */
