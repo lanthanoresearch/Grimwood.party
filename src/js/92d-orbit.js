@@ -165,7 +165,7 @@ const specFade = () => 1 - smooth(0, .35, OC.blink || 0) * .9;
 { const n = el('div'); n.id = 'spName'; n.hidden = true; document.body.append(n) }
 function specName() {
   const e = watching() && !paused && CAMV.who != null && CAMV.who != G.me.id && G.ents.find(x => x.id == CAMV.who);
-  const t = !e ? '' : e.mon && (e.ai || !e.own) ? monName(e.skin || 0, 2) : cleanName(e.name) || 'Someone', n = $('spName');
+  const t = !e ? '' : e.mon && (e.ai || !e.own) ? monCalled(e) : cleanName(e.name) || 'Someone', n = $('spName');
   if (n.textContent != t) n.textContent = t; if (n.hidden == !!t) n.hidden = !t;
 }
 function specHud() { specName(); const on = TOUCH && watching() && !paused && $('phP').hidden && !(CAMV.who == G.me.id && G.me.deadT < 9 && rimOver(G.me.pos))/* (nothing over that view while it lasts: 21c) */; for (const id of ['spP', 'spN']) if ($(id).hidden == on) $(id).hidden = !on }

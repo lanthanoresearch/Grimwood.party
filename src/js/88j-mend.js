@@ -27,7 +27,7 @@ const rigBad = r => { const B = r.B; let s = 0; for (let i = 0; i < B.length; i+
     if (!rigBad(this)) return;
     oops('lost body', Error((e.mon ? 'monster ' : 'person ') + e.state + ' ' + ((e.anim || {}).n || '')));
     for (const k of Object.keys(this)) delete this[k];
-    Object.assign(this, new Rig(e.mon));
+    Object.assign(this, rigFor(e));
     if (e.state == 'dead') { e.deadT = max(e.deadT || 0, 9); e.frozen = 0 }
     mendEnt(e); f.call(this, e, dt, G);
   } }

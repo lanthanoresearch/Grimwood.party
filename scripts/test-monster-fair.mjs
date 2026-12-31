@@ -47,7 +47,7 @@ const trial = (r, ang, ey, mv, react, pre = 0, cut = 0) => g.E(`(()=>{const m=G.
  window.__fell=null;window.__hw=[];aim();IN.e.atk=1;const l0=h.life;let st='miss',t=0;
  for(let i=0;i<40;i++){const go=t>=${react}-1e-6;if(${cut})G.rin[h.id]=h.state!='ok'?still:go?back_:run;else if(${pre}||go)G.rin[h.id]=h.state=='ok'?run:still;T0+=1/30;logic(1/30);t+=1/30;
    aim();if(!m.anim)break}
- G.rin={};if(h.life<l0)st=l0-h.life>=20?'hit':'rake';return {st,fell:window.__fell,r0:+r0.toFixed(1),hw:__hw.join('+')+(Math.round(l0-h.life)>__hw.reduce((s,x)=>s+ +x.split(':')[1],0)+1?'+other:'+Math.round(l0-h.life-__hw.reduce((s,x)=>s+ +x.split(':')[1],0)):'')}})()`);
+ G.rin={};if(h.life<l0)st=l0-h.life>=20*mtOf(m).hit?'hit':'rake'/* (the Pale One's blows are lighter: full for it) */;return {st,fell:window.__fell,r0:+r0.toFixed(1),hw:__hw.join('+')+(Math.round(l0-h.life)>__hw.reduce((s,x)=>s+ +x.split(':')[1],0)+1?'+other:'+Math.round(l0-h.life-__hw.reduce((s,x)=>s+ +x.split(':')[1],0)):'')}})()`);
 const D = Math.PI / 180;
 /* cache=file keeps finished rows, so a run killed by a crashing browser picks up where it stopped */
 const CACHE = (process.argv.find(a => a.startsWith('cache=')) || '').slice(6);
@@ -83,13 +83,14 @@ for (const react of P('cut') ? [0, .2, .25] : []) for (const r of [2.5, 3.5, 4.5
   if (react == 0 && r >= 4.5) cut0 += o.outs.filter(st => st == 'hit').length;
 }
 if (cut0) { console.log('cutting back at once was hit full', cut0, 'times'); fail++ }
-/* running already, not reacting: across (perpendicular) or away, at sprint speed; the lunge leads them */
-let led = 0, ledN = 0;
+/* running already, not reacting: across (perpendicular) or away, at sprint speed; the lunge leads them. From 3.5 m and nearer
+   every blow is full; from 4.5 m across it falls right where a full blow turns into a graze (12 degrees off), so there it only has to land */
+let near = 0, nearN = 0, far = 0, farN = 0;
 for (const [name, f] of P('led') ? [['running across', a => [Math.cos(a), -Math.sin(a)]], ['running away', a => [Math.sin(a), Math.cos(a)]]] : []) for (const r of [2.5, 3.5, 4.5]) {
   const o = await row(`${name} already, from ${r} m`, 4, i => { const a = (i - 1.5) * 8 * D; return trial(r, a, 3 * D, f(a), 0, 1) });
-  for (const st of o.outs) { ledN++; if (st == 'hit') led++ }
+  for (const st of o.outs) if (r < 4) { nearN++; if (st == 'hit') near++ } else if (name == 'running across') { farN++; if (st != 'miss') far++ }
 }
-if (P('led') && led < ledN * .75) fail++;
+if (P('led') && (near < nearN || far < farN)) { console.log(`led: ${near} of ${nearN} near blows full, ${far} of ${farN} far ones landed`); fail++ }
 console.log(fail ? 'FAIR FAIL' : 'fair ok');
 await g.close();
 if (fail) process.exitCode = 1;

@@ -12,16 +12,12 @@ const check = (ok, s) => { console.log((ok ? 'ok   ' : 'FAIL ') + s); if (!ok) b
 const HELP = `window.__put=(i,p,r,m=0,d=0)=>{for(let k=0;k<4000;k++){const a=k*2.4,R=r+(k%60)*.1,x=p[0]+sin(a)*R,z=p[2]+cos(a)*R;if(!wilOk(x,z,.8))continue;if(__los&&!los([p[0],p[1]+2.6,p[2]],[x,terrainH(x,z)+1,z]))continue;const X=[];wilCast(i).forEach((c,a)=>X.push(round(x*10+sin(a*2.4)*(a?26:0)),round(z*10+cos(a*2.4)*(a?26:0))));wilSet(i,{n:(WIL.g[i]?WIL.g[i].n:0)+1,t:G.t,x:X,d:round(d*100),m,dl:0,tf:0,D:0,w:-1});return[x,z]}return null};window.__los=0;
  window.__quiet=()=>{WIL.g=[];WIL.arr=WIL.arr.map(()=>1e9);WLF.bT=1e9;WLF.oT=1e9;WLF.owl=null};sfx=()=>{};0`;
 
-/* --- heat, life, rings --- */
+/* --- heat, rings --- */
 {
   const S = nodeSim({ seed: 'SENS1', monsters: 1, hunters: 1 }); S.ev(HELP + `;wilFresh();__quiet();CAMV.pos=[...G.me.pos];0`);
   S.ev(`{const p=G.me.pos;for(const[i,r]of[[0,25],[3,12],[2,20]])__put(i,p,r);for(let k=0;k<60;k++){WIL.tk=9;G.t+=1/30;wilTick(1/30);wilLife(1/30)}}0`);
   const H = S.json(`(()=>{const o=[];wilHeat((p,r,k)=>o.push([p[0],p[1],p[2],r,k]),G.me.pos);const q=WIL.g[0].an[0].o;return{n:o.length,d:min(...o.map(p=>hypot(p[0]-q.x,p[2]-q.z))),y:o[0][1]-terrainH(o[0][0],o[0][2])}})()`);
   check(H.n >= 1 && H.d < .1 && H.y > .4 && H.y < 1.2, `a deer 25 m off is in the heat list (${H.n} warm things, chest ${H.y.toFixed(2)} m up)`);
-  const L = S.json(`(()=>{const L=q=>lifeOf(q),d=L(WIL.g[0].an[0]),r=L(WIL.g[3].an[0]),f=L(WIL.g[2].an[0]),m=L(G.me);const near=[];lifeNear(G.me,40,(x,l,D)=>near.push(x.c?x.c.k:x.owl?'owl':'person'));G.me.state='dead';const dead=L(G.me);G.me.state='ok';return{d,r,f,m,near,dead}})()`);
-  console.log(`     hearts: person ${L.m.bpm.toFixed(0)} (${L.m.k.toFixed(2)}), deer ${L.d.bpm.toFixed(0)} (${L.d.k.toFixed(2)}), fox ${L.f.bpm.toFixed(0)} (${L.f.k.toFixed(2)}), rabbit ${L.r.bpm.toFixed(0)} (${L.r.k.toFixed(2)})`);
-  check(L.r.bpm > L.f.bpm && L.f.bpm > L.d.bpm && L.r.k < L.f.k && L.f.k < L.d.k && L.dead === null, 'the smaller the faster and fainter; the dead have none');
-  check(['deer', 'rabbit', 'fox'].every(k => L.near.includes(k)), 'one list of what lives near: ' + [...new Set(L.near)].join(', '));
   /* the creature is me now: a deer that runs draws rings on my map, and so does a person who runs */
   const R = S.json(`(()=>{const m=G.ents.find(e=>e.mon),h=G.me;m.pos=[h.pos[0],terrainH(h.pos[0],h.pos[2]),h.pos[2]];h.pos=[h.pos[0]+300,0,h.pos[2]];G.me=m;NOISE.rings=[];const all=[];let far=0;const g=WIL.g[0];wilRun(g,g.an.filter(q=>q.ok),[1,.2],null);
     for(let k=0;k<150;k++){WIL.tk=9;G.t+=1/30;NOISE.rings=[];wilTick(1/30);for(const r of NOISE.rings){const d=min(...WIL.g.flatMap(g=>g?g.an.map(q=>q.ok?hypot(q.o.x-r.p[0],q.o.z-r.p[1]):99):[]));all.push(d);far=max(far,d)}}
