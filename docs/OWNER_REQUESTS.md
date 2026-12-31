@@ -1030,3 +1030,8 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **374.** (Dec 31, about 11:18 AM Central)
 
 > And when you're setting up a private game, there should be a checkbox or whatever that you can check that says invite all my friends.
+
+**375.** (Dec 31, about 11:58 AM Central)
+
+> I wany the skinwalker form switching to not be a shrink down them expand, but a cursed direct transition between the 2. And the person shouldnt have bright clothes. It should look dead and just about like the walker but in human shape, so no clothes but also no nudity or anything like that.
+> Also, the beards sometimes get stretched or something because playeds havw like lines in front of their faces stretching for infinity or soething.
