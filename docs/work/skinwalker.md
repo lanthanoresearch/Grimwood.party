@@ -55,7 +55,8 @@ shape 5 to 9 m from whoever is alone, or when it can see that it is found out: a
 behind something first. After 20 s without hearing or seeing them, or 50 s in all, it goes back to hunting as itself, unseen. After it has been driven off it does it again.
 Over nights of 5 minutes with 7 people it killed 1 to 5, as a person about 30 to 45 % of the time; people know it from about 13 m.
 
-**It dies** in whatever shape it has: a person falls as a person, and the dead body turns back into itself in the 2.5 s after.
+**It dies** in whatever shape it has: a person falls as a person, and the dead body turns back into itself in the 2.5 s after. Its long arms slide
+out from under it (`flop`, 41), so that it lies flat within about 3 s and does not stay on its hands and knees.
 
 ## Sounds (69q-skin-voice.js)
 `skroar` hollow roar, `skgrowl`, `skrattle` breath, `skhurt`, `skstep` and `skdrag` steps, `skturn` the change, `skpain` struck as a person, `skhum`.
