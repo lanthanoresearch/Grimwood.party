@@ -96,7 +96,7 @@ function knowEyes(h, K) {
     if (q && q.sure) return;
     if (read && !q) nu |= knowGuess(K, x, 6, 0);
     if (d < 7 && abs(x.p[1] - h.pos[1]) < 4) { nu |= knowGuess(K, x, 0, 1); return }
-    if (x.k == 'board' && d < 170 * wxEar(h.pos)) nu |= knowGuess(K, x, d * .1, 0);
+    if (x.k == 'board' && d < 320 * wxEar(h.pos)) nu |= knowGuess(K, x, d * .1, 0);
     if (!front(x.p[0], x.p[2], d)) return;
     const s = seeTask(x, o, d, sky); if (s == 2) nu |= knowGuess(K, x, 0, 1); else if (s) nu |= knowGuess(K, x, min(60, d * .16), 0);
   });

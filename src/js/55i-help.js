@@ -11,7 +11,7 @@
    Nobody real left in the woods: they carry on by themselves, slowly, so that the night still ends. A person as the monster, or nobody
    real at all: they do what the night asks as well as they can.
    The last of the monster's life takes a player too: helpMon. */
-const HELP = {md: null, st: -1, t0: 0, me: 0, ai: 0, own: 0, ownSt: -1, near: new Map(), gone: 0, any: 0, in: 0, outP: 0};
+const HELP = {md: null, st: -1, t0: 0, me: 0, ai: 0, own: 0, ownSt: -1, near: new Map(), gone: 0, any: 0, in: 0, outP: 0, mv: new Map()};
 const HELP_T = {near: 6, left: [170, 240, 330, 430], third: 3, gone: [110, 150, 190, 230], out: 240};
 const realOnes = H => H.filter(h => !h.ai && h.own && !h.away && !h.left);
 /* once a second (55h knowStep). H: who is alive and here */
@@ -20,6 +20,7 @@ function helpStep(H) {
   if (HELP.st !== D.st) { Object.assign(HELP, {st: D.st, t0: G.t, me: 0, ai: 0}); HELP.near.clear() }
   const R = realOnes(H), all = realOnes(hunters()); if (all.length) HELP.any = 1;
   HELP.in = R.length || all.some(comingBack) ? 1 : 0; if (HELP.in) HELP.gone = 0; else if (HELP.any) HELP.gone ||= G.t;
+  for (const h of R) { const q = HELP.mv.get(h.id); if (!q || dist2(h.pos, q.p) > 15 || q.t > G.t) HELP.mv.set(h.id, {p: [...h.pos], t: G.t}) }
   HELP.outP = all.some(h => h.out) ? 1 : 0;
   kpOpen().forEach((x, i) => { const p = R.find(h => dist2(h.pos, x.p) < 7 && h.state == 'ok'); HELP.near.set(i, p ? p.use && p.use.k == 'mode' ? 0 : (HELP.near.get(i) || 0) + 1 : 0) });
 }
@@ -70,9 +71,19 @@ function helpFw(e) {
   const S = curStage(); if (!S || !S.T || !HELP.any) return false; const K = knowOf(e);
   return S.T.some((x, i) => !G.md.d[i] && dist2(x.p, e.pos) < (S.k == 'reach' || S.k == 'board' ? 90 : 35) && K.T.has(kpK(x.p)) && helpMay(e, S, x, i));
 }
+/* one crew goes along with a player who is on the move, for as long as they see them: a person who stands about they leave after a while */
+function helpAlong(c, L, K) {
+  if (!HELP.in || G.t < (c.alN || 0)) return null; if (c.al && G.t - c.al > 260) { c.al = 0; c.alN = G.t + 60; return null }
+  for (const h of realOnes(hunters())) {
+    const s = K.S.get(h.id), q = HELP.mv.get(h.id); if (!alive(h) || h.out || !s || !q || G.t - s.t > 40 || G.t - q.t > 40 || dist2(s.p, L.pos) > 150 || CREW.L.some(o => o !== c && o.g && o.g.al === h.id)) continue;
+    c.al ||= G.t; return {k: 'tell', id: h.id, al: h.id, p: [...s.p], at: null, until: G.t + 25 + dist2(s.p, L.pos) * .7, dw: 2};
+  }
+  return null;
+}
 /* what a crew that knows of a job does when it is not theirs to do: to the player they saw last, to say so; or they keep it lit and watched for a while */
 function helpGoal(c, L, K) {
-  if (!HELP.in) return null; const S = curStage(), T = kpOpen(), i = T.findIndex((x, i) => !G.md.d[i] && K.T.has(kpK(x.p))); if (i < 0 || helpMay(L, S, T[i], i)) return null;
+  if (!HELP.in) return null; const al = helpAlong(c, L, K); if (al) return al;
+  const S = curStage(), T = kpOpen(), i = T.findIndex((x, i) => !G.md.d[i] && K.T.has(kpK(x.p))); if (i < 0 || helpMay(L, S, T[i], i)) return null;
   const k = kpK(T[i].p), q = K.T.get(k), tp = K.tp || {};
   for (const h of realOnes(hunters())) { const s = K.S.get(h.id); if (alive(h) && !h.out && s && G.t - s.t < 240 && !tp[h.id + '|' + k] && dist2(s.p, L.pos) < 240 && !((c.tl ||= {})[h.id] > G.t)) { c.tl[h.id] = G.t + 120; return {k: 'tell', id: h.id, p: [...s.p], at: null, until: G.t + 25 + dist2(s.p, L.pos) * .9, dw: 7} } }
   /* a way out: they wait near it for the others, a few steps short, and go out with them (helpMay). A job: half of them, once */
