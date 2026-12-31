@@ -6,6 +6,13 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31q', date: '2026-12-31', title: 'Fair levels, and loadouts for your friends', items: [
+    'Your level now comes from how often you win, how many games you have played, and the mode you play most. A few lucky wins no longer make you a Legend.',
+    'Your level may have changed with this update, and it can go up or down with how you play. None of your nights are lost: they all still count.',
+    'The mode you play most stands next to your level. Your profile shows how often you win, and what the next level takes.',
+    'Share your loadouts with friends. In Customize, open Loadouts, press Share and pick up to ten friends. Only friends can send you one.',
+    'Look at yourself in a loadout a friend sent, then keep it or say no thanks. If you are away, it waits for you.'
+  ]},
   {id: '2026-12-31p', date: '2026-12-31', title: 'Pick the monsters', items: [
     'Every monster of the night has its own card: who plays it (a random person, AI, or somebody by name), and which kind it is. Everybody in the lobby sees it at once.',
     'Choose who could be the monster, with a switch by each person. Would you rather be hunted? Say so in the lobby, and you are not drawn.',
