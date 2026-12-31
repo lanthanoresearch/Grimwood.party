@@ -1074,3 +1074,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **384.** (Dec 31, about 4:10 PM Central)
 
 > Make sure multiple people chopping the same tree speeds it up. And kind of the reason for adding it is I don't want monsters in hunt mode to be able to escape from people just by climbing a tree. And so pretty much there's nowhere the people can hide, but there's nowhere a monster can hide either. At least not from guns.
+
+**385.** (Dec 31, about 4:27 PM Central)
+
+> How long is the shrike going to take? And why not work on the other stuff first? They don't need another monster. They have 3. If you can do the other stuff, unless it's really quick.
