@@ -32,14 +32,13 @@ const monMul = (m, k) => { const T = mtOf(m); return T.on ? lerp(T[k], T.on[k] ?
 /* which kinds a page knows goes with whoever joins (mk): the last one's number. A page from before there was a choice says
    nothing and plays the Beast, whatever was drawn; one from the Pale One's time says 1 */
 const MKN = MTYPES.length - 1, mkKnows = v => clamp(Math.floor(+v || 0), 0, 99) || undefined;
-/* the setup's choice for the night (SET.mk): the letter of one kind, r any of them, each drawn by itself, o all different
-   (with two monsters or more). Anything else is the Beast, as before there was a choice. */
+/* the older setting for the night's kinds (SET.mk): the letter of one kind, r any of them, each drawn by itself, o all different
+   (with two monsters or more). Anything else is the Beast, as before there was a choice. What is picked for each monster: 39ba. */
 const MK_KEYS = [...MTYPES.map(t => t.k), 'r', 'o'];
 const mkOf = c => { const k = c && c.mk; return MK_KEYS.includes(k) ? k == 'o' && setMon(c) < 2 ? 'r' : k : 'b' };
-/* the kinds a choice can bring */
-const mkKinds = k => k == 'r' || k == 'o' ? MTYPES.map((t, i) => i) : [max(0, MTYPES.findIndex(t => t.k == k))];
-function castKinds(k, n, r = random) {
-  const A = mkKinds(k), any = () => A[min(A.length - 1, floor(r() * A.length))], B = [...A];
+/* that choice drawn for n monsters (the public game; everybody else's go by 39ba). last: the last kind that everybody's page knows */
+function castKinds(k, n, r = random, last = MKN) {
+  const A = k == 'r' || k == 'o' ? MTYPES.map((t, i) => i).slice(0, last + 1) : [max(0, MTYPES.findIndex(t => t.k == k))], any = () => A[min(A.length - 1, floor(r() * A.length))], B = [...A];
   if (k == 'o') for (let i = B.length - 1; i > 0; i--) { const j = floor(r() * (i + 1)); [B[i], B[j]] = [B[j], B[i]] }
   return Array.from({length: n}, (_, i) => k == 'o' && i < B.length ? B[i] : any());
 }
@@ -53,5 +52,9 @@ function kindName(i, L) {
 function resKinds(R) { const L = []; R.M.forEach((m, i) => { L[m.sk ?? i] = mtypeOf(m) }); for (let i = 0; i < L.length; i++) L[i] = L[i] || 0; return L }
 const kindsNow = () => monsters().slice().sort((a, b) => (a.skin || 0) - (b.skin || 0)).map(mtypeOf);
 const monCalled = m => { const L = kindsNow(); return kindName(clamp(m.skin | 0, 0, max(0, L.length - 1)), L.length ? L : [mtypeOf(m)]) };
-/* the setup's choice in a few words, for its folded line and the saved setups */
-const mkTxt = c => { const n = setMon(c), k = mkOf(c), w = n > 2 ? 'three' : n > 1 ? 'two' : 'one', t = MTYPES[mkKinds(k)[0]].n; return k == 'r' ? w + ' monster' + (n > 1 ? 's' : '') + ', random kind' + (n > 1 ? 's' : '') : k == 'o' ? n < MTYPES.length ? w + ' different monsters' : 'one of each' : n > 1 ? w + ' ' + t.slice(4) + 's' : lowA(t) };
+/* the setup's kinds in a few words, for its folded line and the saved setups: 'two Beasts', 'the Beast and the Pale One' */
+function mkTxt(c) {
+  const K = mcKinds(c), n = K.length, num = x => NUMS[x]; if (K.every(k => k == 'r')) return n > 1 ? num(n) + ' monsters, random kinds' : 'one monster, random kind';
+  const L = [...new Set(K)].sort((a, b) => (a == 'r') - (b == 'r')).map(k => { const x = K.filter(q => q == k).length, T = MTYPES[mcKind(k)]; return T ? x > 1 ? num(x) + ' ' + T.n.slice(4) + 's' : T.n.replace(/^The/, 'the') : num(x) + ' by chance' });
+  return L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0];
+}

@@ -136,14 +136,10 @@
  .monr{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:11px 18px}.monr>.f{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px}
  .monr>#wakeRow{grid-column:1/-1;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:none;gap:12px}
 }
-@container osec (min-width:960px){
- .solo .monr{grid-template-columns:minmax(0,3.3fr) minmax(0,6.6fr) minmax(0,3fr)}
+@container osec (min-width:780px){
+ .monr{grid-template-columns:minmax(0,4fr) minmax(0,3.6fr)}
 }
 @container osec (min-width:520px){#lobby:not(.solo) .monr{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
-/* which kinds: a line of their own, or two lines where one is too short for their names */
-#sKind.tl{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}#sKind.tl:has([data-v=o][hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
-@container osec (min-width:520px){.monr{grid-auto-flow:row dense}.monr>#kindRow{grid-column:1/-1}#sKind.tl,#sKind.tl:has([data-v=o][hidden]){grid-auto-flow:column;grid-template-columns:none}}
-@container osec (min-width:960px){.solo .monr>#kindRow{grid-column:auto}}
 #sMon small{font-size:12px;white-space:nowrap}
 #monsec.none .monr{grid-template-columns:minmax(0,1fr)}
 #sTough small{white-space:nowrap}
@@ -198,8 +194,6 @@
  .tl.find>button{font-size:12px;min-height:64px;padding:7px 2px 6px}
  .amtw{font-size:12px}
 }
-/* four words in a row, with friends: "Random" keeps its distance from the edge */
-@media (max-height:500px) and (min-aspect-ratio:4/5){#lobby:not(.solo) #sWho>button{font-size:12.2px;letter-spacing:-.02em}}
 /* (held sideways, five modes in a row: a touch smaller, so each keeps to one line and the lands stay in view) */
 @media (max-height:500px) and (min-aspect-ratio:4/5){@container osec (min-width:540px) and (max-width:640px){#sMode>button{font-size:12.4px}#sMode .tn{padding-inline:0}}}
 /* your wish beside the people here: low, the column is theirs */

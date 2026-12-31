@@ -71,7 +71,7 @@ try {
   const code = await A.E('LB.code');
   for (const P of [B, C]) { await P.E(`openPlay();playView('join');joinCode('${code}')`); await P.until(`LB.in&&!$('lobby').hidden`, 'in the lobby') }
   await A.until(`LB.players.length==3`, 'three people in the lobby');
-  await A.E(`SET.pick=[LB.players.find(p=>p.name=='Cleo').pid];$('bGo').click()`);
+  await A.E(`SET.who='pick';SET.pick=[LB.players.find(p=>p.name=='Cleo').pid];$('bGo').click()`);
   for (const P of [A, B, C]) await P.until(`G.phase=='play'&&!!G.me`, 'the night is on', 120000);
   ok(await A.E(`${ent('Cleo')}.mon&&monsters().length==2&&aiIsBot(monsters().find(m=>m.name!='Cleo').id)`), 'Cleo is a monster, an AI the second');
   const bram = await A.E(`${ent('Bram')}.id`);

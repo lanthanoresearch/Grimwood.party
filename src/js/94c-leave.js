@@ -219,8 +219,8 @@ function lvResult(out) {
 /* how many walked out of it: not someone who was standing in the woods, disconnected */
 const lvOut = R => R.P.filter(p => p.ok && !p.aw).length;
 /* the results' words for those two (92-cutscenes riseHead, riseLine) */
-const lvWho = R => (R.M || []).filter(m => m.lv).map(m => cleanName(m.n) || 'The monster');
-const lvHead = R => R.w == 'mleft' ? 'The monster left' : R.w == 'away' ? 'Nobody came back' : R.w == 'monster' && R.P.length && R.P.every(p => p.how == 'left') ? 'Everyone left' : null;
+const lvWho = R => (R.M || []).filter(m => m.lv).map(m => cleanName(m.n) || kindName(m.sk ?? R.M.indexOf(m), resKinds(R)));
+const lvHead = R => R.w == 'mleft' ? (R.M || []).length > 1 ? 'The monsters left' : 'The monster left' : R.w == 'away' ? 'Nobody came back' : R.w == 'monster' && R.P.length && R.P.every(p => p.how == 'left') ? 'Everyone left' : null;
 function lvLine(R) {
   const s = lvOut(R), n = lvWho(R);
   if (R.w == 'mleft') return (n.length > 1 ? n.join(' and ') : n[0] || 'The monster') + ' left the game after ' + clk(R.t) + ', so the night ends here.' + (s ? ' ' + (s == 1 ? 'One person' : s + ' people') + ' walked out.' : '');

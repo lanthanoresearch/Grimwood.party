@@ -76,9 +76,9 @@ come, else at the sunset. `paleTurn` (11e) turns its head and ears to what it he
 finds them there only by touch or by opening its plain eyes.
 **Its voice** (69p-pale-voice.js): the game asks for the usual names; `paleSnd` turns them into its own when the monster is a Pale One.
 
-**Choosing it**: Setup, Monsters, "Which monster": The Beast, The Pale One, The Skinwalker, Random, One of each (two monsters or more). `SET.mk` b, p, s, r, o;
-default b. Drawn when the night starts (`castKinds`). A page from before this sends no `mk: 1` when it joins: whoever plays on one is
-always cast as the Beast, and sees a Pale One of somebody else as a Beast. The public game: `PUB_MK` in 94b-modes-ui.js, one word
+**Choosing it**: Setup, Monsters: a card for each monster, who plays it and which kind (monster-picker.md). The older setting `SET.mk` (b, p, s, r any,
+o all different) is still written and read. A page from before this sends no `mk` when it joins: whoever plays on one is always cast as the
+Beast, and sees another kind of somebody else as a Beast; Random keeps to the kinds that everybody's page knows. The public game: `PUB_MK` in 94b-modes-ui.js, one word
 ('r': any of them, drawn for each game).
 **Where it is said**: the sunset, pause and results name the kinds only when another than the Beast is about; a Beast alone stays "the monster".
 

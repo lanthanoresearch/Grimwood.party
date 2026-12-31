@@ -6,10 +6,9 @@ import {bootNode} from './lib-node-game.mjs';
 const src = n => readFileSync(new URL(`../src/js/${n}.js`, import.meta.url), 'utf8');
 const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,body,sense,click,voice,net,night').split(','), P = k => PART.includes(k);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
-const g = await bootNode({role: 'h', seed: 5, day: false, pre: "SET.mon=2;SET.mk='o';SET.wake=0;globalThis.__ck=castKinds;castKinds=()=>[0,1]"});   // (of the three kinds, these two)
+const g = await bootNode({role: 'h', seed: 5, day: false, pre: "SET.mon=2;SET.mk='o';SET.wake=0"});   // (the first two kinds, one of each)
 const E = s => g.ev(s), J = s => JSON.parse(E(`JSON.stringify(${s})`));
 
-E(`castKinds=globalThis.__ck;0`);
 if (P('cast')) {
   ok(J(`monsters().map(m=>m.mtype?1:0).sort()`).join() == '0,1', 'one of each: a Beast and a Pale One');
   ok(J(`monsters().map(monCalled).sort()`).join() == 'The Beast,The Pale One', 'they are called by what they are', J(`monsters().map(monCalled)`));

@@ -38,10 +38,10 @@ function howCaps(a, mon) {
 }
 /* what somebody needs in the first minutes, in a few plain words each: the basics of a first night, and the words of these controls in the full list */
 const HOWP = [['move', 'Walk'], ['look', 'Look around'], ['run', 'Run. It is loud, and it tires you'], ['jump', 'Jump'], ['crouch', () => devShown() == 'pad' || crouchToggles() ? 'Crouch, crawl, stand' : 'Hold: crouch. Tap twice: crawl'], ['act', 'Pick up, open, help somebody'], ['use', () => devShown() == 'touch' ? 'Use what you hold. A gun or a throw: hold to aim, let go' : 'Use what you hold: swing, fire, throw'], ['aim', 'Hold to aim'], ['bind', 'Tie off your own wound']];
-/* what each kind is told of itself (39b MTYPES, in that order): the title of How to play, a line about it, its own button there and in the first steps */
-const KIND_SAY=[{t:'You are the monster',w:'',how:'Night sight. They can see your eyes',tip:'to see in the dark. Your eyes will shine.',ok:m=>m.pow>0},
- {t:'You are the Pale One',w:'Your eyes are poor. You hear far better than the Beast, and with your sight on you are faster too, but a bullet hurts you more. ',how:'Sound sight: all white, but for what moves or makes a noise. It clicks by itself, and they can hear it',tip:'to see sound. Whoever keeps still and quiet is not there.',ok:m=>m.pow>0},
- {t:'You are the Skinwalker',w:'You can take the shape of a person. From afar they see one of their own; close by they see what is wrong. In that shape you are slow and hit like a person. ',how:'Change shape. It takes a moment, and they can hear it',tip:'to look like a person. Do it where nobody sees you.',ok:m=>!!m.form||(m.fm||0)>0}];
+/* what each kind is told of itself (39b MTYPES, in that order; its name comes from there): a line about it, its own button there and in the first steps */
+const KIND_SAY=[{w:'',how:'Night sight. They can see your eyes',tip:'to see in the dark. Your eyes will shine.',ok:m=>m.pow>0},
+ {w:'Your eyes are poor. You hear far better than the Beast, and with your sight on you are faster too, but a bullet hurts you more. ',how:'Sound sight: all white, but for what moves or makes a noise. It clicks by itself, and they can hear it',tip:'to see sound. Whoever keeps still and quiet is not there.',ok:m=>m.pow>0},
+ {w:'You can take the shape of a person. From afar they see one of their own; close by they see what is wrong. In that shape you are slow and hit like a person. ',how:'Change shape. It takes a moment, and they can hear it',tip:'to look like a person. Do it where nobody sees you.',ok:m=>!!m.form||(m.fm||0)>0}];
 const kindSay=()=>KIND_SAY[mtypeOf(G.me)]||KIND_SAY[0];
 const HOWM = [['move', 'Walk. It is silent'], ['look', 'Look around'], ['run', 'Gallop'], ['jump', 'Hold, then let go: a long leap'], ['use', () => isPale(G.me) ? 'Slash, three in a row. Hold: rear up, then fold over them' : 'Strike. Hold: a heavy smash'], ['aim', 'Grab somebody'], ['act', 'Climb, or pick things up'], ['sight', () => kindSay().how], ['roar', () => G.phase == 'menu' ? 'Roar: everybody near hears it. The Pale One clicks instead: the sound shows it the woods' : callOf(G.me).w]];
 /* what the night asks of you */
@@ -83,7 +83,7 @@ const howBusy = mon => ACTS.filter(A => !A.job && (mon ? /[amu]/ : /[ahu]/).test
 function howDraw() {
   const mon = howDraw.mon = G.me && G.phase != 'menu' ? !!G.me.mon : !!howDraw.side, first = openHow.f, k = $('hwK'); k.textContent = '';
   const row = (a, t, more, lbl) => { const r = el('div', 'hwr'), w = el('span', 'hwx', t); if (more) w.append(el('small', null, more)); r.append(howCaps(a, mon), w); return r };
-  const lead = el('div', 'hwl'), h = el('h3', null, mon ? G.phase != 'menu' ? kindSay().t : 'You are the monster' : 'You are being hunted'); h.id = 'hwW'; lead.append(h);
+  const lead = el('div', 'hwl'), h = el('h3', null, mon ? 'You are ' + (G.phase != 'menu' && G.me ? lowA(monCalled(G.me)) : 'the monster') : 'You are being hunted'); h.id = 'hwW'; lead.append(h);
   if (G.phase == 'menu' && !first) {
     const s = el('div', 'seg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Which side');
     for (const [v, t] of [[0, 'Hunted'], [1, 'Monster']]) { const b = el('button', null, t); b.dataset.v = v; b.setAttribute('aria-pressed', !!v == mon); b.onclick = () => { howDraw.side = !!v; howDraw(); if (DEV != 'touch') $('hwK').querySelector('.seg [aria-pressed=true]').focus({preventScroll: true}) }; s.append(b) }

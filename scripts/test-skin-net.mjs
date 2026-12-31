@@ -25,7 +25,7 @@ const A = await page('Ada', 0), B = await page('Bram', 1);
 A.ev(`Object.assign(SET,{mon:1,mk:'s',who:'pick',max:6,fill:false,late:true,len:20,mode:'hunt',wake:0});SET.opt={...SET.opt};hostGame(0);0`);
 const code = A.ev('LB.code'); B.ev(`joinCode('${code}');0`); post();
 ok(A.ev(`LB.players.length`) == 2 && B.ev(`mkOf(LB.cfg)`) == 's', 'the other page is in the lobby and is told which monster it will be');
-A.ev(`SET.pick=[LB.players[1].pid];startNight();0`); post(); run(1);
+A.ev(`SET.who='pick';SET.pick=[LB.players[1].pid];startNight();0`); post(); run(1);
 let a = mon(A), b = mon(B);
 ok(a.k == 2 && b.k == 2 && B.ev(`isSkin(G.me)`), 'who was picked plays the Skinwalker, and both pages have it', [a, b]);
 ok(a.ml == b.ml, `the same life on both (${a.ml})`);

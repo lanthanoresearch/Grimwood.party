@@ -117,20 +117,20 @@ if (!only || only.includes('holes')) for (const [w, h] of [[390, 844], [360, 640
   ok(!bad.length, `${w}x${h}: nothing large is left empty, alone and with 2, 5 and 8 people (at most ${(most * 100).toFixed(0)}% of the window in one piece: ${mostAt})`, bad.slice(0, 6));
 }
 await E(`SET.mon=1;SET.mode='classic';0`);
-/* the people, however many and on whatever screen: who is host, what each wants to be, and with Pick a button to make somebody
+/* the people, however many and on whatever screen: who is host, what each wants to be, and who is picked as
    the monster, all as symbols that show, with names long enough to tell apart */
-const ROWS = () => J(`JSON.stringify([...$('plist').children].map(l=>{const w=e=>e?e.getBoundingClientRect().width:0;const n=l.querySelector('.pnm');return{name:n.scrollWidth<=n.clientWidth+1?99:w(n),crown:w(l.querySelector('.hst .pi')),sym:w(l.querySelector('.dim>.pi,.pm>.pi,.pk>.pi')),mon:l.classList.contains('mon'),bg:getComputedStyle(l.querySelector('.pm,.pk')||l).backgroundColor}}))`);
+const ROWS = () => J(`JSON.stringify([...$('plist').children].map(l=>{const w=e=>e?e.getBoundingClientRect().width:0;const n=l.querySelector('.pnm');return{name:n.scrollWidth<=n.clientWidth+1?99:w(n),crown:w(l.querySelector('.hst .pi')),sym:w(l.querySelector('.dim>.pi,.pm>.pi,.pk>.pi')),mon:l.classList.contains('mon'),bg:getComputedStyle(l.querySelector('.pm')||l).backgroundColor+getComputedStyle(n).color}}))`);
 for (const n of [3, 4, 6]) for (const [w, h] of [[844, 390], [667, 331], [390, 844], [360, 640], [1280, 720]]) {
   await p.setViewportSize({width: w, height: h});
   await E(`menuScene();hostGame(0);LB.code='KRTM';for(let i=0;i<${n};i++)LB.players.push({...LB.players[0],id:'q'+i,pid:'z'+i,role:'hem'[i%3],fc:i==1?'ABC123':undefined,name:['Maple','Old Tom','Wren','Wilhelmina','Bee','Hollis'][i]});SET.who='rand';lobbyUI();0`);
-  const a = await ROWS(); await E(`SET.who='pick';SET.pick=[];lobbyUI();$('plist').querySelectorAll('.prow')[2].click();0`); const b2 = await ROWS();
-  ok(a.concat(b2).every(r => r.name >= 34 && r.sym >= 15) && a[0].crown >= 14 && a.slice(1).every(r => !r.crown) && b2.filter(r => r.mon).length == 1 && b2[2].mon && b2[2].bg != b2[1].bg, `${n + 1} people, ${w}x${h}: a crown on the host, a symbol on everyone, the one who was picked stands out`, [a, b2].map(q => q.map(r => [r.name | 0, r.sym | 0, r.mon])));
+  const a = await ROWS(); await E(`mcSet([{w:'p',p:'z1',n:'x',k:'b'}]);0`); const b2 = await ROWS();
+  ok(a.concat(b2).every(r => r.name >= 34) && a.concat(b2.filter(r => r.mon)).every(r => r.sym >= 15) && a[0].crown >= 14 && a.slice(1).every(r => !r.crown) && b2.filter(r => r.mon).length == 1 && b2[2].mon && b2[2].bg != b2[1].bg, `${n + 1} people, ${w}x${h}: a crown on the host, a symbol on everyone, the one who was picked stands out`, [a, b2].map(q => q.map(r => [r.name | 0, r.sym | 0, r.mon])));
   if (out && n == 4) await p.screenshot({path: `${out}/people-${w}x${h}.png`});
 }
-ok(await E(`SET.pick=[];lobbyUI();$('lwho').textContent`) == 'Monster: nobody picked yet', 'the host, who picks, reads that nobody is picked yet');
+ok(await E(`LB.locked=1;LB.stage=0;mcSet([{w:'p',p:'gone',n:'Wren',k:'b'}]);$('lwho').textContent+'|'+$('mcLob').querySelector('.mcw').textContent`) == 'MonsterRandom|Wren left. Somebody is drawn by chance.', 'picked and gone: the lobby says that it is drawn by chance now');
 /* a mode nobody can join halfway says so beside the dead switch, sideways too */
 await p.setViewportSize({width: 844, height: 390});
-ok(await E(`SET.mode='night';lobbyUI();$('lateWhy').getBoundingClientRect().height>10&&$('tLate').disabled`), 'a switch that cannot be used says why');
+ok(await E(`LB.locked=0;SET.mode='night';lobbyUI();$('lateWhy').getBoundingClientRect().height>10&&$('tLate').disabled`), 'a switch that cannot be used says why');
 /* the picture of tonight: what stands in each land (its lit windows, its trees) is above the words, not under them */
 await E(`menuScene();hostGame(1);0`);
 for (const [w, h] of [[844, 390], [844, 340], [740, 340], [740, 300], [667, 331], [568, 270], [932, 430], [1280, 720], [1920, 1080]]) {

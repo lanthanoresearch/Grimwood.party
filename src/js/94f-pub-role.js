@@ -118,7 +118,7 @@ function roleTake(p, e) {
   store.set('match', {at: Date.now(), host: 1, setup: G.setup, pids: G.pids, full: fullState()});
   Net.send('ok', {to: p.id, late: 1});
   Net.send('resume', {to: p.id, setup: G.setup, full: fullState(), eid: e.id, late: 1});
-  pushLobby(); toast(cleanName(p.name) + ' is the monster now.'); modeTone('join');
+  pushLobby(); toast(cleanName(p.name) + ' is ' + roleKind(e) + ' now.'); modeTone('join');
 }
 /* its player left for good: it is the AI's again, where it stands */
 function roleLet(e) {
@@ -222,7 +222,7 @@ Net.on.mp = m => {
   /* this page was gone for so long that somebody else has it by now */
   if (e === G.me && own != Net.id) { PRL.lost = LB.code; return }
   if (own == Net.id || G.phase != 'play') return;
-  if (m.on) { toast(cleanName(name) + ' is the monster now.'); modeTone('join') }
+  if (m.on) { toast(cleanName(name) + ' is ' + roleKind(e) + ' now.'); modeTone('join') }
   else if (m.off) { const us = lvNewHost(e); toast(cleanName(m.off) + ' left the game.' + us, us ? 5 : 3); modeTone('leave') }
 };
 /* into the public game again, as somebody new (who we were is somebody else's by now) */
@@ -238,13 +238,13 @@ function roleAgain(c) {
 } }
 
 /* ---------- this page: in a few words, what we got ---------- */
-const roleKind = m => mtypeOf(m) ? lowA(mtOf(m).n) : 'the monster';
+const roleKind = m => lowA(monCalled(m));   // 'the monster', 'the second monster', 'the Pale One'
 /* someone new mid-game (94-play-flow buildResume) */
 function roleLate() {
   const me = G.me; if (!me) return '';
   if (me.mon) return 'You are ' + roleKind(me) + '.' + (me.sub ? ' You take over in a moment.' : '');
   if (LB.pw != 'm') return '';
-  return (G.ents.some(e => e.mon && e.own) ? 'The monster was taken.' : 'No monster is free right now.') + ' You are a person.';
+  return (G.ents.some(e => e.mon && e.own) ? (monsters().length > 1 ? 'The monsters were taken.' : 'The monster was taken.') : 'No monster is free right now.') + ' You are a person.';
 }
 function roleUI() {
   if (G.phase == 'play') PRL.fresh = 0;   // (answered and in: from here on we are who we are)
@@ -254,11 +254,11 @@ function roleUI() {
   if (PRL.mid != mid) {
     PRL.mid = mid; PRL.sub = 0;
     /* a new game: wanted to be it, and it is somebody else's turn */
-    if (!me.mon && LB.pw == 'm' && G.t < 20 && G.ents.some(e => e.mon && e.own)) toast('Somebody else is the monster this time. You are a person.', 4.5);
+    if (!me.mon && LB.pw == 'm' && G.t < 20 && G.ents.some(e => e.mon && e.own)) toast((monsters().length > 1 ? 'Others are the monsters' : 'Somebody else is the monster') + ' this time. You are a person.', 4.5);
   }
   if (!me.mon) return;
   if (me.sub) { if (!paused && !waiting && alive(me) && (!PRL.sub || performance.now() - PRL.at > 3000)) { PRL.at = performance.now(); if (PRL.sub) say('You take over in a moment.', 3.4) } PRL.sub = 1 }
-  else { if (PRL.sub && alive(me)) { G.acc = {}; say(PRL.had == mid ? 'The monster is yours again.' : 'You are ' + roleKind(me) + ' now.', 3) } PRL.sub = 0; PRL.had = mid }
+  else { if (PRL.sub && alive(me)) { G.acc = {}; say(PRL.had == mid ? monCalled(me) + ' is yours again.' : 'You are ' + roleKind(me) + ' now.', 3) } PRL.sub = 0; PRL.had = mid }
 }
 setInterval(roleUI, 250);
 

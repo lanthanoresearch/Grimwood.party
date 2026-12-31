@@ -91,7 +91,7 @@ test('the other kind', () => {
 });
 test('the Skinwalker', () => {
   /* only a page that knows it may have it: one from before there were kinds, and one from the Pale One's time, are people */
-  open('h', {kind: 2}); run(1); const asks = (id, mk) => { A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: id, pid: 'd' + id, name: 'Old', ap: null, role: 'h', pw: 'm', ask: 1, ...(mk ? {mk} : {}), to: 'p1'}; A.E('Net.rx(__m)'); bus.length = 0; return !A.E('monsters()[0].own') && A.E(`hunters().some(h=>h.own=='${id}')`) };
+  open('h', {kind: 2}); run(1); const asks = (id, mk) => { A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: id, pid: 'd' + id, name: 'Old', ap: null, role: 'h', dn: A.E("typeof DENS_V=='undefined'?0:DENS_V"), pw: 'm', ask: 1, ...(mk ? {mk} : {}), to: 'p1'}; A.E('Net.rx(__m)'); bus.length = 0; return !A.E('monsters()[0].own') && A.E(`hunters().some(h=>h.own=='${id}')`) };
   ok(asks('old0') && asks('old1', 1), 'a page that does not know the Skinwalker does not get it: a person', A.J('G.ents.map(e=>[e.name,e.own||0])'));
   /* somebody whose page does: it goes about as a person just then, close to somebody, and draws back before they have it */
   open('h', {kind: 2}); run(1); A.E(`{const m=monsters()[0],h=G.me;m.form=1;m.fm=1;m.dis=skinLook();m.pos=[h.pos[0]+9,terrainH(h.pos[0]+9,h.pos[2]),h.pos[2]];m.swT=G.t+99}0`);
@@ -105,7 +105,7 @@ test('taken over', () => {
   run(3, {slow: [B]}); ok(mon(A).ai && A.J('__give').length == 0, '  for as long as that takes'); ok(A.E('G.ents.filter(e=>!e.left).length') == A.E('G.setup.ents.length') && !B.E('G.me&&G.me.mon&&0'), '  nobody new is added');
   const l0 = mon(A).life; wait(B); const m2 = mon(A); ok(B.E('!!G.me&&!!G.me.mon&&!G.me.sub') && !m2.ai && !m2.sub && m2.id == m0.id, 'then it is theirs, the same one', m2);
   ok(Math.abs(m2.life - l0) < ml * .25 && m2.life < ml, `  with its wounds (${m0.life}, ${m2.life} of ${ml})`); ok(m2.pow && m2.name == 'Bram' && mon(B).name == 'Bram' && !A.E('aiIsBot(monsters()[0].id)'), '  under their name, with night sight');
-  ok(said(B, /You are the (monster|Pale One)/) && said(A, /^Bram is the monster now\.$/), '  and everybody hears it', [B.J('__said'), A.J('__said')]); gives('  at a good moment'); plays(B, '  their stick moves it'); agree('  then');
+  ok(said(B, /You are the (monster|Pale One)/) && said(A, /^Bram is the (monster|Pale One) now\.$/), '  and everybody hears it', [B.J('__said'), A.J('__said')]); gives('  at a good moment'); plays(B, '  their stick moves it'); agree('  then');
   ok(B.E('nsCanPredict(G.me)||G.me.state!="ok"') && B.E('chatWho&&G.me.mon'), '  and on their own screen it answers at once');
   join(C, 'h'); ok(!C.E('G.me.mon') && !said(C, /taken/), 'a person who asked for a person: a person'); ok(C.J('monsters().map(m=>[m.name,m.own])')[0][1] == 'p2', '  who knows who the monster is'); agree('  three');
 });
