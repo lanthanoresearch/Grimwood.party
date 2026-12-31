@@ -110,7 +110,7 @@ try {
     await H.E(`escape(${ent('Bram')});0`); await sleep(800); await gone(H, 'Dora'); await over(B, D);
     want('Ada', plus('Ada', 0), 'the host who left'); want('Bram', plus('Bram', 1), 'out'); want('Dora', plus('Dora', 0), 'dead'); want('Cleo', plus('Cleo', 1 - 1, 1, 1), 'the monster, page closed before the end'); await check('Escape');
     /* her page comes up again: nothing is counted a second time */
-    if (H != C) { const n = st('Cleo').n; C.p = await C.ctx.newPage(); await C.p.goto(url); await C.p.waitForFunction(() => window.__E); await C.p.waitForTimeout(8000); ok(st('Cleo').n == n && await C.p.evaluate(() => window.__E(`ME.st.n`)) == n, 'Cleo opens the game again: the night is there once') }
+    if (H != C) { const n = st('Cleo').n; C.p = await C.ctx.newPage(); await C.p.goto(url); await C.p.waitForFunction(() => window.__E); await C.p.waitForFunction(() => window.__E(`Net.kind=='online'&&ACCT.ready&&ME.st?1:0`), null, {timeout: 60000}).catch(() => {}); await C.p.waitForTimeout(8000); const m = await C.p.evaluate(() => window.__E(`ME.st&&ME.st.n`)); ok(st('Cleo').n == n && m == n, 'Cleo opens the game again: the night is there once ' + J([n, st('Cleo').n, m])) }
   }
   for (const P of [A, B, C, D]) if (P) await P.ctx.close();
   if (has(4)) {
