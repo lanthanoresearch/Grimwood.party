@@ -26,10 +26,11 @@ function navHintList() {
   return H.filter(h => h[1]);
 }
 function navHints() {
-  const on = NV.mode == 'pad' && (navUi() || OSK.on && !OSK.ph), L = on ? navHintList() : [];
+  /* (Controller chosen: they stay while the mouse helps out) */
+  const on = (NV.mode == 'pad' || ctype() == 'pad' && !NV.mode && !!padOf()) && (navUi() || OSK.on && !OSK.ph), L = on ? navHintList() : [];
   let H = NH.box; if (!H) { if (!L.length) return; H = NH.box = el('div'); H.id = 'navH'; H.setAttribute('aria-hidden', 'true'); document.body.append(H) }
   const k = L.length ? JSON.stringify(L) + padName(0) : '';
   if (k != NH.k) { NH.k = k; H.textContent = ''; for (const [B, t] of L) { const s = el('span'); s.append(...B.map(navGlyph), t); H.append(s) } }
   H.hidden = !k; document.documentElement.classList.toggle('hints', !!k); H.className = OSK.on && !OSK.ph ? 'mid' : '';
 }
-setInterval(() => { if (NV.mode == 'pad' || NH.box && !NH.box.hidden) navHints() }, 200);
+setInterval(() => { if (NV.mode == 'pad' || S.input == 'pad' || NH.box && !NH.box.hidden) navHints() }, 200);

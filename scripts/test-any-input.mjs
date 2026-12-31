@@ -7,65 +7,13 @@
 // No graphics are drawn (lib-nav): about a minute a part.
 // Usage: node scripts/test-any-input.mjs [outDir] [parts=pc,side,up,keys,pad,tab] [only=lobby,set] [shots]
 import {navBoot} from './lib-nav.mjs';
+import {ROOMS, SCREENS, RESET} from './lib-screens.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const out = process.argv[2] && !process.argv[2].includes('=') ? process.argv[2] : '.shots-any-input';
 const PARTS = arg('parts', 'pc,side,up,keys,pad,tab').split(','), only = arg('only', '').split(',').filter(Boolean), shots = process.argv.includes('shots');
 let fails = 0; const T0 = Date.now();
 const ok = (c, what) => { if (!c) fails++; console.log(((Date.now() - T0) / 1000).toFixed(0).padStart(4) + 's ' + (c ? 'ok   ' : 'FAIL ') + what); return c };
 
-const NIGHT = `if(G.phase=='menu'){SET.role='h';SET.soloWho='ai';hostGame(1);$('bGo').click();for(let i=0;i<60&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}if(!$('how').hidden)closeHow(0);paused=false;show(null)}`;
-const ROOMS = `[{code:'ABCD',name:'Late night run',host:'Mara',n:2,max:4,mon:1,len:20,at:Date.now()-120000},{code:'WXYZ',name:'',host:'Tobin',n:5,max:6,mon:2,len:45,at:Date.now()},{code:'QRST',name:'Campfire',host:'Ines',n:1,max:6,mon:1,len:30,at:Date.now()-900000}]`;
-const HOSTED = `Net.kind='online';hostGame(0);LB.code='WXYZ';LB.players.push({id:'p2',pid:'dp2',name:'Mara',role:'h',ap:randAp()},{id:'p3',pid:'dp3',name:'Tobin',role:'e',ap:randAp()});lobbyUI()`;
-const FRIENDS = `Net.kind='online';ME.id='me1';ME.fc='ABC234';ACCT.ready=true;FR.got=1;FR.fr=[{id:'f1',fc:'DEF345',name:'Mara',on:1,st:'menu'},{id:'f2',fc:'GHJ456',name:'Tobin',on:0,at:Date.now()-3600e3},{id:'f3',fc:'KLM567',name:'Ines',on:1,st:'lobby',code:'QRST'}];FR.rin=[{id:'r1',fc:'NPQ678',name:'Oskar'}];FR.rout=[{id:'r2',fc:'RST789',name:'Lena'}]`;
-const SCREENS = [
-  ['menu', `show('menu')`],
-  ['warn', `show('warn')`],
-  ['play', `Net.kind='online';Net.who={n:5,g:1,open:2};openPlay()`],
-  ['join', `openPlay();playView('join')`],
-  ['open', `Net.kind='online';openPlay();playView('open');openList(${ROOMS})`],
-  ['open-empty', `Net.kind='online';openPlay();playView('open');openList([])`],
-  ['solo', `hostGame(1)`],
-  ...['classic', 'night', 'hunt', 'reach', 'obj'].map(m => ['lobby-' + m, `${HOSTED};$('sMode').querySelector('[data-v=${m}]').click()`]),
-  ['lobby-monster', `${HOSTED};$('sWho').querySelector('[data-v=pick]').click()`],
-  ['lobby-guest', `Net.kind='online';LB.host=false;LB.code='ABCD';LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:4,fill:true,mon:1,len:20,opt:{},open:true,name:'Late night run'};show('lobby');lobbyUI()`],
-  ['lobby-person', `${HOSTED};$('plist').querySelector('.prow,button')?.click()`],
-  ['adv', `${HOSTED};openAdv()`],
-  ['saved', `${HOSTED};$('bPre').click()`],
-  ...['body', 'feats', 'face', 'hair', 'clothing', 'kit'].map(t => ['cust-' + t, `openCust('${t}')`]),
-  ...[1, 2, 3, 4].map(n => ['cust-clothing-' + n, `openCust('clothing');document.querySelectorAll('.csubs button')[${n}]?.click()`]),
-  ['cust-more', `openCust('body');custMore(true)`],
-  ['cust-ask', `openCust('body');custAsk('rand')`],
-  ...['game', 'graphics', 'display', 'sound', 'access', 'notify', 'account', 'voice'].map(t => ['set-' + t, `Net.kind='online';openSet('${t}')`]),
-  ...['gen', 'touch', 'kb', 'pad'].map(t => ['set-controls-' + t, `ctlTab='${t}';openSet('controls')`]),
-  ['touch-edit', `openSet('controls');openEdit()`],
-  ['more', `document.querySelector('#menu [data-lz]').click()`],
-  ['friends', `${FRIENDS};frOpen()`],
-  ['friends-find', `${FRIENDS};frOpen();$('frTD').click();PROF.dir={q:'',L:[{id:'a1',fc:'DEF345',name:'Mara',on:1},{id:'a2',fc:'GHJ456',name:'Tobin'},{id:'a3',fc:'KLM567',name:'Ines',on:1}],n:3,more:1};dirDraw()`],
-  ['friends-me', `${FRIENDS};frOpen();$('frTM').click()`],
-  ['achievements', `achOpen()`],
-  ['news', `newsOpen()`],
-  ['chat', `Net.kind='online';LB.code=Net.room='ABCD';LB.solo=false;LB.in=true;LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:4,fill:true,mon:1,len:20,opt:{},open:true};show('lobby');lobbyUI();chatButtons();chpShow('game')`],
-  ['chat-friends', `${FRIENDS};chpShow('friends')`],
-  ['chat-voice', `Net.kind='online';LB.code=Net.room='ABCD';LB.solo=false;LB.in=true;LB.players=[{id:'x',name:'Mara',role:'m'},{id:Net.id,name:'You',role:'h'}];LB.cfg={ppl:4,fill:true,mon:1,len:20,opt:{},open:true};show('lobby');lobbyUI();chatButtons();chpShow('voice')`],
-  ['report', `LB.players=[{id:'x',name:'Mara',role:'m'}];chpReport('x')`],
-  ['warn-sure', `show('warn');ageStep('sure')`],
-  ['warn-parent', `show('warn');ageStep('parent')`],
-  ['age-parent', `openSet('account');[...$('pane').querySelectorAll('button')].find(b=>b.textContent=='Set up').click()`],
-  ['own-amounts', `${HOSTED};amtPop()`],
-  ['share', `dlgOpen({title:'Share',text:'A link',buttons:[['Close','txt'],['Copy','big']]})`],
-  ['hist', `store.set('hist',[1,2,3].map(i=>({at:Date.now()-i*1e6,t:900,len:1200,w:'dawn',me:1,P:[{id:1,n:'You',ok:1,lb:[1,1,1,1],bk:[0,0,0,0],lf:90,wl:1400,at:900}],M:[{id:9,n:'The monster',ok:1,k:2,lf:500,ml:900}]})));openHist()`],
-  ['line', `show('line')`],
-  ['wait', `waiting=1;show('wait')`],
-  ['how', `${NIGHT};openHow(1)`],
-  ['pause', `${NIGHT};togglePause(true)`],
-  ['pause-set', `${NIGHT};togglePause(true);$('bSet').click()`],
-  ['pause-friends', `${NIGHT};togglePause(true);${FRIENDS};frOpen()`],
-  ['leave', `${NIGHT};togglePause(true);askLeave()`],
-  ['end', `${NIGHT};resScene(result('people'),false)`],
-  /* everybody in one heap: their marks on the map lie over one another */
-  ['end-heap', `${NIGHT};const A=hunters();A.forEach((h,i)=>{h.pos=[A[0].pos[0]+(i%3)*1.5,A[0].pos[1],A[0].pos[2]+(i>>1)*2];if(i%3==1){h.state='dead';h.deadT=3}});resScene(result('people'),false)`],
-];
-const RESET = `DLG.on&&dlgClose();document.querySelector('.navpick')?.remove();$('chP').hidden=true;custMore(false);waiting=0;paused=false;$('how').hidden=true;$('edit').hidden=true;$('pause').hidden=true;if(MENU.mode=='cust')closeCust();if(G.phase!='menu')toMenu(1);LB.in=false;LB.code='';LB.players=[];LB.host=false;LB.solo=false;Net.kind='off';show('menu');document.activeElement.blur();NV.hist=[];NV.last=null;NV.root=null;0`;
 /* on the page: the whole map of one screen, and what is wrong with it */
 const WALK = () => window.__E(`(async()=>{
   const bad=[],T=navKeep(); if(!T)return JSON.stringify({bad:['no screen on top'],n:0});
@@ -173,7 +121,7 @@ async function ways(kind) {
 
   /* a control changed, with nothing but itself: a taken one asks, the answer is picked, and the row is put back */
   const my = kind == 'pad' ? 'pad' : 'kb', of = a => E(`bindsOf('${my}','${a}').join()`);
-  await press('#gear', 'the settings'); await press('#tabs button:nth-child(5)', 'Controls'); await press(`.stabs button:nth-child(${kind == 'pad' ? 4 : 3})`, 'its own list'); await go('.key[data-a=drop][data-s="1"]', 'to the second box of Drop'); const d0 = await of('drop'), l0 = await of('view'); await dev.press(); await wait(90);
+  await press('#gear', 'the settings'); await press('#tabs button:nth-child(5)', 'Controls'); await press(`.stabs button:nth-child(${kind == 'pad' ? 3 : 2})`, 'its own list'); await go('.key[data-a=drop][data-s="1"]', 'to the second box of Drop'); const d0 = await of('drop'), l0 = await of('view'); await dev.press(); await wait(90);
   ok(await E('!!BCAP'), kind + ': it waits for ' + (kind == 'pad' ? 'a button' : 'a key')); if (kind == 'pad') { await g.step(2); await g.pad('Up'); await g.step(2) } else await key('KeyV'); await wait(90);
   ok(await E(`!!BCON&&!!document.activeElement.closest('.bcon')`), kind + ': a taken one asks, and you are on the question (' + await g.at() + ')'); await dev.press(); await wait(90);
   ok((await of('drop')).endsWith(kind == 'pad' ? 'b12' : 'KeyV') && await of('view') != l0 && await on('.key[data-a=drop]'), kind + ': it is Drop now, and you are back on its box'); await E(`bindReset('${my}');drawSet();0`); ok(await of('drop') == d0 && await of('view') == l0, kind + ': and back');

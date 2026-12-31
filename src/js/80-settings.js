@@ -85,11 +85,11 @@ const KEYNM={ShiftLeft:'Left Shift',ShiftRight:'Right Shift',ControlLeft:'Left C
 const keyName=c=>!c?'Not set':KEYNM[c]||c.replace(/^Key|^Digit/,'').replace(/^Arrow(.*)/,(m,d)=>'Arrow '+d.toLowerCase()).replace(/^Numpad/,'Num ');
 /* full screen, and which way up the game is: 81-screen-turn.js */
 function openSet(tab){setTab=tab||setTab;if(!setTabs().some(t=>t[0]==setTab))setTab='game';$('set').hidden=false;drawSet();$('pane').scrollTop=0;gearSync();/* the focus is on the tab at once; later only if it got lost, never away from where somebody has moved to meanwhile */if(DEV!='touch'){const f=()=>{const b=$('tabs').querySelector('[aria-selected=true]');b&&b.focus({preventScroll:true})};f();setTimeout(()=>{if(!$('set').hidden&&!$('set').contains(document.activeElement))f()},30)}}
-/* which part of the controls is showing: 'gen' (for everything) or one way to play */
+/* which part of the controls is showing: one way to play, or null: the one you use now */
 let ctlTab=null;
 /* the categories, each with its icon, and what each one is for (at the right of the header, where there is room) */
 const SETTABS=[['game','Game','moon'],['graphics','Graphics','gfx'],['display','Display','sun'],['sound','Audio','snd'],['controls','Controls','pad'],['access','Accessibility','acc'],['notify','Notifications','bell'],['account','Account','user']];
-const SETHINT={game:'How the game looks to you and how it measures things.',graphics:'Quality and speed. Lower keeps a device cool.',display:'Brightness, full screen, and which way up the game is.',sound:'How loud each kind of sound is.',controls:'Touch, keyboard and mouse, and controllers each keep their own setup.',access:'Make the game easier to watch and kinder to read.',notify:'What friends and achievements tell you, in the game and when it is closed.',account:'Your account, your friend code, and using it on another device.'};
+const SETHINT={game:'How the game looks to you and how it measures things.',graphics:'Quality and speed. Lower keeps a device cool.',display:'Brightness, full screen, and which way up the game is.',sound:'How loud each kind of sound is.',controls:'What you play with, and every key and button.',access:'Make the game easier to watch and kinder to read.',notify:'What friends and achievements tell you, in the game and when it is closed.',account:'Your account, your friend code, and using it on another device.'};
 /* nobody under 18 sees a tab about chat (80b-age) */
 const setTabs=()=>ageMinor()?SETTABS.filter(t=>t[0]!='voice'):SETTABS;
 function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('tabs');t.textContent='';for(const[v,n,ic]of setTabs()){const b=el('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',v==setTab);b.innerHTML=svg(ic);b.append(el('span',null,n));b.onclick=()=>{if(setTab==v)return;setTab=v;drawSet();$('pane').scrollTop=0};t.append(b)}
@@ -128,13 +128,11 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   togCtl('Soft lightning',!!S.softl,sv(v=>{S.softl=v}),'Lightning in a storm is a slow, dim glow, never a flash.'),
   ...(ageMinor()?[]:[setHead('Words and blood'),togCtl('Family friendly',S.ff!==false,sv(v=>{S.ff=v;npSay()}),'Hides rude words in names, game names and chat.')/* 71-filter.js */,
    togCtl('Less blood and gore',!!S.less,sv(v=>S.less=v),'Less blood on people and on the ground, and no bone.')/* 80b-age.js */]))}
- if(setTab=='controls'){const dev=inputNow()=='auto'?DEV:S.input,c=ctlTab||dev;
-  /* sub-tabs: what is common to every way of playing, then each one's own setup */
-  const sb=el('div','stabs');sb.setAttribute('role','tablist');sb.setAttribute('aria-label','Controls');for(const[v,n]of[['gen','General'],['touch','Touch'],['kb','Keyboard and mouse'],['pad','Controller']]){const b=el('button',null,v=='kb'?null:n);if(v=='kb'){const w=el('span',null,'Keyboard');w.append(el('span','kbm',' and mouse'));b.append(w)}/* (no room for it on an upright phone) */b.setAttribute('role','tab');b.setAttribute('aria-selected',c==v);if(v==dev)b.append(el('i','now'));b.onclick=()=>{ctlTab=v;bindStop();drawSet()};sb.append(b)}p.append(sb);
-  if(c=='gen'){p.append(
-   segCtl('Play with',[['auto','Auto'],['touch','Touch'],['kb','Keyboard'],['pad','Controller']],S.input,sv(v=>{S.input=v;fsFail=0;setDev(v=='auto'?(TOUCH0?'touch':padOf()?'pad':'kb'):v,1)}),'For this device only. Auto uses whatever you last touched, and so does any other choice while that thing is not connected.'),
-   setNote('Look speed, hold or tap, and every key and button: each way of playing has its own, in the lists beside this one.'))}
-  else if(c=='touch')drawTouchSet(p,sv);/* 86c-touch-layout.js */
+ if(setTab=='controls'){const dev=devShown(),c=/^(touch|kb|pad)$/.test(ctlTab)?ctlTab:dev;
+  /* what you play with, then each way of playing with its own setup */
+  p.append(ctypeRow());
+  const sb=el('div','stabs');sb.setAttribute('role','tablist');sb.setAttribute('aria-label','Controls');for(const[v,n]of CTYPES.slice(1)){const b=el('button',null,v=='kb'?null:n);if(v=='kb'){const w=el('span',null,'Keyboard');w.append(el('span','kbm',' and mouse'));b.append(w)}/* (no room for it on an upright phone) */b.setAttribute('role','tab');b.setAttribute('aria-selected',c==v);if(v==dev)b.append(el('i','now'));b.onclick=()=>{ctlTab=v;bindStop();drawSet()};sb.append(b)}p.append(sb);
+  if(c=='touch')drawTouchSet(p,sv);/* 86c-touch-layout.js */
   else(c=='kb'?drawKb:drawPad)(p)}/* 81-binds */
  if(setTab=='account')drawAccount(p);
  if(setTab=='voice')drawVoiceSet(p);/* 96f-chat-panel.js */
@@ -153,11 +151,5 @@ const padSwap=()=>!!(ctlOf('swap','pad')??(PLY[S.ply]||PLY.std)[1].swap);   // w
 const padName=t=>{if(t==null||t==='')return'Not set';if(typeof t=='number')t='b'+t;const g=padOf(),id=g?g.id:'',ps=/054c|dualsense|dualshock|playstation/i.test(id),nx=/057e|nintendo|joy-con/i.test(id),a=/^a(\d+)([+-])$/.exec(t);
  if(a){const i=+a[1],u=a[2]=='+';return i<4?(i<2?'Left':'Right')+' stick '+(i%2?u?'down':'up':u?'right':'left'):'Stick '+(i+1)+(u?' +':' -')}
  const i=+t.slice(1);return(ps?['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Share','Options','L3','R3']:nx?['B','A','Y','X','L','R','ZL','ZR','Minus','Plus','Press left stick','Press right stick']:['A','B','X','Y','LB','RB','LT','RT','View','Menu','Press left stick','Press right stick'])[i]||['D-pad up','D-pad down','D-pad left','D-pad right','Home'][i-12]||'Button '+(i+1)};
-/* 'Play with' can never lock anyone out (owner msg 149: an account set to Controller on the computer left the phone with
-   nothing that worked). The choice counts only while that thing is here, and a finger on the glass always works */
-const devHas=d=>d=='pad'?!!padOf():d=='touch'?TOUCH0||navigator.maxTouchPoints>0:true;
-const inputNow=()=>S.input!='auto'&&devHas(S.input)?S.input:'auto';
-function setDev(d,force){const c=inputNow();if(c!='auto'&&d!=c&&d!='touch')return;if(DEV==d&&!force)return;DEV=d;TOUCH=d=='touch';howDev();document.body.classList.toggle('tc',TOUCH);document.body.classList.toggle('pd',d=='pad');if(typeof G!='undefined'&&G.me&&G.phase!='menu'){buildTouch();$('touch').hidden=!(TOUCH&&$('pause').hidden&&$('set').hidden&&$('end').hidden)}}
-addEventListener('pointerdown',e=>setDev(e.pointerType=='touch'||e.pointerType=='pen'?'touch':'kb'),true);addEventListener('keydown',e=>{if(e._nav)return;/* (made by the controller's own keyboard, 97c) *//* a phone's own on-screen keyboard is not a keyboard: Android reports its keys as 'Unidentified' (keyCode 229), and any key typed into a text field on a touch screen stays touch (96h-phone) */if(e.isComposing||e.keyCode==229||e.key=='Unidentified'||DEV=='touch'&&e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;setDev('kb')},true);addEventListener('mousemove',e=>{if(abs(e.movementX)+abs(e.movementY)>6&&!e.sourceCapabilities?.firesTouchEvents&&DEV=='pad')setDev('kb')},true);addEventListener('gamepadconnected',()=>{setDev('pad');toast('Controller connected')});addEventListener('gamepaddisconnected',()=>{if(!padOf())setDev(TOUCH0?'touch':'kb')});
-if(S.input!='auto')setTimeout(()=>{if(inputNow()!='auto')setDev(S.input,1)},0);
+/* which of them is in use, and the choice between them: 80d-control-type */
 

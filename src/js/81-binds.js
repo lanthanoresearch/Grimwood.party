@@ -128,7 +128,7 @@ function tokName(dev, t) {
   return t == 'WU' ? 'Wheel up' : t == 'WD' ? 'Wheel down' : keyName(t);
 }
 /* an action's binding for what you are playing with now, short (prompts and hints) */
-function bindLbl(a) { const d = DEV == 'pad' ? 'pad' : 'kb', t = bindsOf(d, a).find(Boolean); return (bindHeld(d, a, t) ? 'Hold ' : '') + (t == 'M0' ? 'Click' : tokName(d, t)) }
+function bindLbl(a) { const d = devShown() == 'pad' ? 'pad' : 'kb', t = bindsOf(d, a).find(Boolean); return (bindHeld(d, a, t) ? 'Hold ' : '') + (t == 'M0' ? 'Click' : tokName(d, t)) }
 /* is this controller button (or key) one of an action's */
 const bindHas = (dev, a, t) => bindsOf(dev, a).includes(t);
 
@@ -271,6 +271,7 @@ addEventListener('keydown', e => {
   /* (in a night no key is the browser's: Ctrl with a walking key would close the page) */
   if (night && (/Space|Tab|Arrow|Slash|Quote/.test(e.code) || e.ctrlKey || ACTS.some(A => bindHas('kb', A.id, e.code) && /^(F\d|Alt|Context|Backspace|Enter|Page|Home|End)/.test(e.code)))) e.preventDefault();
   if (e.repeat || !night && (e.ctrlKey || e.metaKey || e.altKey)) return;
+  if (night && !kbPlays()) return;   // (another way of playing is chosen: 80d)
   if (night && beltDigit(e.code)) return;
   if (night) audioInit(); bindTok('kb', e.code, 1);
 });
@@ -281,7 +282,7 @@ addEventListener('mousedown', e => { if (e.button && !capt && DEV == 'kb' && (!p
 addEventListener('mouseup', e => { if (e.button > 2 && playing()) e.preventDefault()/* back and forward are the game's here */; bindTok('kb', 'M' + e.button, 0) });
 let wheelT = 0;
 addEventListener('wheel', e => {
-  if (!playing() || navUi() || abs(e.deltaY) < 1 || capt) return;
+  if (!playing() || navUi() || abs(e.deltaY) < 1 || capt || !kbPlays()) return;
   const t = e.deltaY < 0 ? 'WU' : 'WD';
   if (BLT.open) { const now = performance.now(); if (now - wheelT > 90) { wheelT = now; beltStep(t == 'WU' ? -1 : 1) } return }
   /* watching others: as far as you turn it */

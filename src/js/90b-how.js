@@ -4,11 +4,11 @@
    On a first night it comes by itself with the basics alone, and two buttons: learn as you go, or skip.
    Opened from the main menu it can show either side; in a night it shows yours. */
 const bindTxt = a => {
-  if (DEV == 'touch') return a == 'phone' ? chatWhy() ? 'Phone button' : 'Chat button' : null;
+  if (devShown() == 'touch') return a == 'phone' ? chatWhy() ? 'Phone button' : 'Chat button' : null;
   /* the keys and buttons as they are set (81-binds) */
-  if (a == 'move') return DEV == 'pad' ? (padSwap() ? 'Right stick' : 'Left stick') : ['fwd', 'left', 'back', 'right'].map(bindLbl).join(' ');
-  if (a == 'look') return DEV == 'pad' ? (padSwap() ? 'Left stick' : 'Right stick') : 'Mouse';
-  const d = DEV == 'pad' ? 'pad' : 'kb', t = bindsOf(d, a).find(Boolean); return (bindHeld(d, a, t) ? 'Hold ' : '') + tokName(d, t);
+  if (a == 'move') return devShown() == 'pad' ? (padSwap() ? 'Right stick' : 'Left stick') : ['fwd', 'left', 'back', 'right'].map(bindLbl).join(' ');
+  if (a == 'look') return devShown() == 'pad' ? (padSwap() ? 'Left stick' : 'Right stick') : 'Mouse';
+  const d = devShown() == 'pad' ? 'pad' : 'kb', t = bindsOf(d, a).find(Boolean); return (bindHeld(d, a, t) ? 'Hold ' : '') + tokName(d, t);
 };
 /* a control's touch button */
 const howIcon = (a, mon) => a == 'aim' ? mon ? 'grab' : 'throw' : a == 'use' ? mon ? 'claw' : 'hit' : a == 'act' ? mon ? 'climb' : 'grab' : a == 'cancel' ? 'callof' : a == 'gogg' ? 'goggles' : a == 'light' ? 'snuff' : TIC[a] || a;
@@ -21,12 +21,12 @@ function bindEl(a) {
 /* the same as key caps */
 function howCaps(a, mon) {
   const w = el('span', 'kcs'), cap = (t, c) => w.append(el('kbd', 'kcap' + (c ? ' ' + c : ''), t));
-  if (DEV == 'touch') {
+  if (devShown() == 'touch') {
     if (a == 'move' || a == 'look') cap(howThumb(a));
     else { const k = el('kbd', 'kcap ti'), i = !/^(use|act)$/.test(a) && TIC[a] || howIcon(a, mon); k.innerHTML = svg(IC[i] ? i : 'more'); w.append(k) }
     return w;
   }
-  const d = DEV == 'pad' ? 'pad' : 'kb';
+  const d = devShown() == 'pad' ? 'pad' : 'kb';
   if (a == 'move' && d == 'kb') for (const k of ['fwd', 'left', 'back', 'right']) cap(tokName(d, bindsOf(d, k).find(Boolean)));
   else if (a == 'move' || a == 'look') cap(bindTxt(a));
   else {
@@ -37,7 +37,7 @@ function howCaps(a, mon) {
   return w;
 }
 /* only what somebody needs in the first minutes, in a few plain words each */
-const HOWP = [['move', 'Walk'], ['look', 'Look around'], ['run', 'Run. It is loud, and it tires you'], ['jump', 'Jump'], ['crouch', () => DEV == 'pad' || crouchToggles() ? 'Crouch, crawl, stand' : 'Hold: crouch. Tap twice: crawl'], ['act', 'Pick up, open, help somebody'], ['use', () => DEV == 'touch' ? 'Use what you hold. A gun or a throw: hold to aim, let go' : 'Use what you hold: swing, fire, throw'], ['aim', 'Hold to aim'], ['bind', 'Tie off your own wound']];
+const HOWP = [['move', 'Walk'], ['look', 'Look around'], ['run', 'Run. It is loud, and it tires you'], ['jump', 'Jump'], ['crouch', () => devShown() == 'pad' || crouchToggles() ? 'Crouch, crawl, stand' : 'Hold: crouch. Tap twice: crawl'], ['act', 'Pick up, open, help somebody'], ['use', () => devShown() == 'touch' ? 'Use what you hold. A gun or a throw: hold to aim, let go' : 'Use what you hold: swing, fire, throw'], ['aim', 'Hold to aim'], ['bind', 'Tie off your own wound']];
 const HOWM = [['move', 'Walk. It is silent'], ['look', 'Look around'], ['run', 'Gallop'], ['jump', 'Hold, then let go: a long leap'], ['use', 'Strike. Hold: a heavy smash'], ['aim', 'Grab somebody'], ['act', 'Climb, or pick things up'], ['sight', 'Night sight. They can see your eyes']];
 /* what the night asks of you */
 function howGoal(mon) {
@@ -51,7 +51,7 @@ const HOWG = {'Move': 'Move and look', 'Look': 'Move and look', 'Talk': 'Phone a
 function howGroups(mon) {
   const M = new Map(), put = (g, r) => { g = HOWG[g] || g; if (!M.has(g)) M.set(g, []); M.get(g).push(r) }, B = mon ? HOWM : HOWP, word = a => { const t = B.find(b => b[0] == a); return t && (typeof t[1] == 'function' ? t[1]() : t[1]) };
   put('Move', ['move', word('move')]); put('Move', ['look', word('look')]);
-  if (DEV == 'touch') {
+  if (devShown() == 'touch') {
     const on = tBtns(mon, 1), g = i => /^(run|jump|crouch|prone|view|mview)$/.test(i) ? 'Move' : /^(light|torch|gog|dropl|mkfire)$/.test(i) ? 'Light and gear' : /^(sight|roar|map)$/.test(i) ? 'The monster' : 'Hands';
     for (const i of on) if (i != 'more') put(g(i), [i, word(i) || TNM[i], i == 'flare' ? ACT.flare.d.replace(/ 1 to 5.*/, '') : i == 'sback' ? ACT.sback.d : '']);
     const off = ['drop', 'throw', 'light', 'bind', 'view', 'prone', 'ask', 'dropl', 'mkfire', 'roar', 'map'].filter(i => !on.includes(i) && (mon ? /^(drop|roar|map|view)$/.test(i) : !/^(roar|map)$/.test(i)));
@@ -62,8 +62,8 @@ function howGroups(mon) {
   for (const A of ACTS) {
     if (/^(fwd|back|left|right|look.)$/.test(A.id) || !jobShown(A) || !(mon ? /[amu]/ : /[ahus]/).test(A.c) || mon && !powerKey(A.id) || ageMinor() && /^(phone|talk)$/.test(A.id)) continue;   // (no chat under 18: nothing about it either)
     /* (nothing is on it, and another control does the same: Crouch lies down, the light higher goes round) */
-    if (/^(prone|torchDn)$/.test(A.id) && !bindsOf(DEV == 'pad' ? 'pad' : 'kb', A.id).some(Boolean)) continue;
-    const J = jobsOf(A.id, DEV).filter(j => howJob(j, mon)); if (!J.length && JOBS.some(j => jobOf(j).includes(A.id) && j.fix) && !A.d) continue;
+    if (/^(prone|torchDn)$/.test(A.id) && !bindsOf(devShown() == 'pad' ? 'pad' : 'kb', A.id).some(Boolean)) continue;
+    const J = jobsOf(A.id, devShown()).filter(j => howJob(j, mon)); if (!J.length && JOBS.some(j => jobOf(j).includes(A.id) && j.fix) && !A.d) continue;
     /* (the monster has one use for some of these, and it is not what they are called) */
     const only = mon && !word(A.id) && J.length == 1 && J[0];
     put(A.job ? ACT[jobOf(JOB[A.job])[0]].g : A.g, [A.id, word(A.id) || (only || A).n, A.job ? JOB[A.job].w : only ? only.w : A.d || (J.length == 1 && J[0].n != A.n ? J[0].w : '')]);
@@ -72,7 +72,7 @@ function howGroups(mon) {
 }
 const howJob = (j, mon) => (mon ? /[am]/ : /[ah]/).test(j.r) && (j.fix || jobHere(j.id));
 /* what a busy control does, job by job */
-const howBusy = mon => ACTS.filter(A => !A.job && (mon ? /[amu]/ : /[ahu]/).test(A.c) && (DEV != 'touch' || tBtns(mon, 1).includes(A.id))).map(A => [A, jobsOf(A.id, DEV).filter(j => howJob(j, mon))]).filter(([A, L]) => L.length > 1);
+const howBusy = mon => ACTS.filter(A => !A.job && (mon ? /[amu]/ : /[ahu]/).test(A.c) && (devShown() != 'touch' || tBtns(mon, 1).includes(A.id))).map(A => [A, jobsOf(A.id, devShown()).filter(j => howJob(j, mon))]).filter(([A, L]) => L.length > 1);
 
 function howDraw() {
   const mon = howDraw.mon = G.me && G.phase != 'menu' ? !!G.me.mon : !!howDraw.side, first = openHow.f, k = $('hwK'); k.textContent = '';
@@ -86,8 +86,8 @@ function howDraw() {
   const p = el('p', null, howGoal(mon)); p.id = 'hwG'; lead.append(p); k.append(lead);
   const G_ = el('div', 'hwgs'), group = (t, rows, say) => { const g = el('section', 'hwg'); g.append(el('h3', 'sh', t)); if (say) g.append(el('p', 'dim', say)); g.append(...rows); G_.append(g) };
   if (first) {
-    k.append(el('h3', 'sh hwb', 'The basics')); G_.classList.add('one'); G_.append(...(mon ? HOWM : HOWP).filter(([a]) => !(mon && !powerKey(a)) && !(DEV == 'touch' && (a == 'bind' || a == 'aim' && !mon && !S.x.throw))/* (Pick up does the first there, Use the second) */).map(([a, t]) => row(a, typeof t == 'function' ? t() : t)));
-    k.append(G_, el('p', 'dim hwn', 'Every control is under Menu, How to play. Change any of them in Settings, Controls.'));
+    k.append(el('h3', 'sh hwb', 'The basics')); G_.classList.add('one'); G_.append(...(mon ? HOWM : HOWP).filter(([a]) => !(mon && !powerKey(a)) && !(devShown() == 'touch' && (a == 'bind' || a == 'aim' && !mon && !S.x.throw))/* (Pick up does the first there, Use the second) */).map(([a, t]) => row(a, typeof t == 'function' ? t() : t)));
+    k.append(G_, el('p', 'dim hwn', 'Every control is under Menu, How to play. Your control type, and every key and button: Settings, Controls.'));
   } else {
     for (const [t, L] of howGroups(mon)) group(t, L.map(r => row(...r)), L.say);
     k.append(G_);
@@ -99,16 +99,16 @@ function howDraw() {
         g.append(t, u); W.append(g);
       }
     }
-    k.append(el('p', 'dim hwn', 'Change any of these in Settings, Controls.'));
+    k.append(el('p', 'dim hwn', 'Control type: ' + (ctype() == 'auto' ? 'Automatic, now ' : '') + ctypeName(devShown()) + '. Change it, or any of these, in Settings, Controls.'));
   }
-  k.dataset.dev = DEV; k.scrollTop = 0;
+  k.dataset.dev = devShown(); k.scrollTop = 0;
 }
 /* somebody puts the mouse down and takes the controller: the page shows that one's buttons (a moment later, so that the press
    that changed it still lands on what it was meant for) */
 function howDev() {
   clearTimeout(howDev.t);
   howDev.t = setTimeout(() => {
-    const k = $('hwK'); if ($('how').hidden || k.dataset.dev == DEV) return;
+    const k = $('hwK'); if ($('how').hidden || k.dataset.dev == devShown()) return;
     const y = k.scrollTop, at = k.contains(document.activeElement); howDraw(); k.scrollTop = y;
     if (at) (k.querySelector('.seg [aria-pressed=true]') || $('hwB')).focus({preventScroll: true});
   }, 350);
