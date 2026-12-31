@@ -6,9 +6,13 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-31h', date: '2026-12-31', title: 'Pictures at once', items: [
+  {id: '2026-12-31j', date: '2026-12-31', title: 'Pictures at once', items: [
     'The pictures and icons in Customize are there when you open it, not after a wait. After an update much less has to load again.',
     'A long name shrinks until it fits on one line, everywhere names are shown.'
+  ]},
+  {id: '2026-12-31i', date: '2026-12-31', title: 'The end map works on phones', items: [
+    'After a night with others, on a phone held sideways, nothing on the last screen answered. Now you can move the map, zoom it, scroll the list, and tap a name or a button.',
+    'Creating a game keeps the name you gave it, and whether it is public or code only.'
   ]},
   {id: '2026-12-31g', date: '2026-12-31', title: 'Lives, and left for dead', items: [
     'Lives: one, two, three, five or unlimited in any game, under Advanced options, Rules. The Hunt has one life unless you change it.',
