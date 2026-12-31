@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="6bf06703eb67">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="7064eb08ba65">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -34485,7 +34485,7 @@ const ACTS = [
   {id: 'lookU', g: 'Look', n: 'Look up', c: 'a', k: ['ArrowUp']},
   {id: 'lookD', g: 'Look', n: 'Look down', c: 'a', k: ['ArrowDown']},
   {id: 'phone', g: 'Talk', n: 'Phone (text chat in a night)', c: 'h', k: ['Enter'], p: ['b8']},
-  {id: 'talk', g: 'Talk', n: 'Talk (voice chat)', c: 'h', k: ['KeyB'], d: 'Hold it, or tap it: Settings, Voice and chat. With an open microphone it mutes you.'},
+  {id: 'talk', g: 'Talk', n: 'Talk (voice chat)', c: 'h', k: ['KeyB'], p: ['b8'], d: 'Hold it, or tap it: Settings, Voice and chat. With an open microphone it mutes you. On a controller it works in the lobby and the menus of a game too.'},
   {id: 'specN', g: 'Watching others, after you die', n: 'The next one', c: 's', k: ['M0', 'ArrowRight'], p: ['b5', 'b15']},
   {id: 'specP', g: 'Watching others, after you die', n: 'The one before', c: 's', k: ['M2', 'ArrowLeft'], p: ['b4', 'b14']},
   {id: 'specIn', g: 'Watching others, after you die', n: 'Closer', c: 's', k: ['WU', 'Equal'], p: ['b7']},
@@ -34498,12 +34498,12 @@ const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
    the monster's grab with the light */
 const ACT_OF = {gogg: 'sight', grab: 'light'};
 /* two actions made to share one input. Cancel only takes it while something is held back (85b), the monster roars with it the rest of the time, and Belt or Back can have it. And {held: tapped}, with how
-   long to hold: goggles switched or taken off, the view or the torch higher, Back or your light put down */
-const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450]};
+   long to hold: goggles switched or taken off, the view or the torch higher, Back or your light put down, the phone or your voice (owner message 358) */
+const HOLD_OF = {head: ['gogg', 550], torch: ['view', 380], dropl: ['sback', 450], talk: ['phone', 240]};
 const holdPair = (a, b) => !!HOLD_OF[a] && HOLD_OF[a][0] == b;
 const bindPair = (a, b) => /^cancel,(roar|flare|sback)$/.test([a, b].sort().join()) || holdPair(a, b) || holdPair(b, a);
 /* is there anything for the held one to do; without it the tapped one happens at once */
-const holdHas = (a, e) => a == 'head' ? !!e.nvg : a == 'torch' ? !!e.lt && e.lt.k == 'torch' : !!e.lt;
+const holdHas = (a, e) => a == 'talk' ? !!vcs('voice') : a == 'head' ? !!e.nvg : a == 'torch' ? !!e.lt && e.lt.k == 'torch' : !!e.lt;
 /* is this action held on this input, because the one it is tapped for is on it too */
 const bindHeld = (dev, a, t) => !!t && !!HOLD_OF[a] && bindHas(dev, HOLD_OF[a][0], t);
 
@@ -34628,7 +34628,18 @@ function bindTok(dev, tok, on) {
 }
 /* everything held is let go, and nothing it would have done on letting go happens (the window lost, a menu, the phone, a
    controller unplugged): no shot, no throw, no leap (47b) */
-function bindFree() { beltShut(); letGoAll(); if (BH.has('talk')) vPttUp(); BH.clear() }
+/* a menu of a game is up (the lobby, the results, the pause): the controller talks there with the same button, held or tapped as in
+   a night. In a night bindTok has it */
+const PTK = {on: 0};
+const padTalkOk = () => DEV == 'pad' && navUi() && !!chatGame() && !chatMon() && !chatDead() && !!vcs('voice') && !BCAP;
+function padTalk(B, was) {
+  if (!PTK.on && padTalkOk() && padHit('talk', B, was)) { PTK.on = 1; vPttDown() }
+  else if (PTK.on && !bindsOf('pad', 'talk').some(t => t && t[0] == 'b' && B[+t.slice(1)])) padTalkEnd();
+}
+function padTalkEnd() { if (PTK.on) { PTK.on = 0; vPttUp() } }
+/* the controller is gone, or another way of playing took over: nobody is left talking */
+function padTalkTick() { if (PTK.on && (DEV != 'pad' || !padOf())) padTalkEnd() }
+function bindFree() { padTalkEnd(); beltShut(); letGoAll(); if (BH.has('talk')) vPttUp(); BH.clear() }
 /* what each action does when its input goes down */
 function actOn(a, dev, tok) {
   const me = G.me, j = ACT[a].job; if (j) { jobOn(j); return }
@@ -34690,7 +34701,8 @@ function bindTick(dt) {
   aimGuard();   // aiming never outlives what it was started with (47b)
   beltTick();   // the row of things on the belt (86d)
   keyLook(dt);  // turning with keys or buttons (97e)
-  for (const a in IN.hp) { const [h, t, tok] = IN.hp[a]; if (performance.now() - t > HOLD_OF[h][1]) { delete IN.hp[a]; actOn(h, DEV, tok) } }
+  for (const a in IN.hp) { const [h, t, tok] = IN.hp[a]; if (performance.now() - t > HOLD_OF[h][1]) { delete IN.hp[a]; if (h == 'talk') { const k = (/^b\d/.test(tok) ? 'pad:' : 'kb:') + tok; BH.set('talk', new Set([k])) }/* (it lasts until that button is let go) */ actOn(h, DEV, tok) } }
+  padTalkTick();
 }
 
 /* ---------- keys, mouse buttons and the wheel ---------- */
@@ -35485,7 +35497,7 @@ function padPoll(dt){bindTick(dt);/* 81 */const g=padOf();IN.pm=null;
  if(!g){if(padTk.size){padTk=new Set;padB=[];bindFree()}specZoom(null,dt);return}
  const B=padHat(g,g.buttons.map(padDown)),was=padB,P=i=>B[i]&&!was[i];padB=B;const sw=padSwap(),zm=ctlOf('dzm','pad'),zl=ctlOf('dzl','pad');let a=stickOut(...padRest(g,0),sw?zl:zm),b=stickOut(...padRest(g,1),sw?zm:zl);if(sw)[a,b]=[b,a];
  if(B.some((v,i)=>v&&!was[i])||hypot(...a)>.5||hypot(...b)>.5)setDev('pad');
- /* the settings wait for a button (81 bindCapture) */if(BCAP&&padCaptPoll(g,B))return;
+ /* the settings wait for a button (81 bindCapture) */if(BCAP&&padCaptPoll(g,B))return;padTalk(B,was);/* 81 */
  /* a menu is up: the controller is the menus' (97b navPad), and only what is let go still counts for the night. Start is the menus' button there whatever it does in a night. (The camera of the results takes what it needs first: endPad) */
  const ps=padHit('pause',B,was)||!bindsOf('pad','pause').some(Boolean)&&P(9);
  if(navUi()||OSK.on&&!OSK.ph){padBinds(g,B,1);if(typeof endPad=='function'&&endPad(B,was,g,a,b,dt))return;const inP=!$('pause').hidden&&navTop()?.root==$('pause');if(!P(9)&&!(ps&&inP))navPad(B,was,g,dt);else if(OSK.on)oskDone();else if(!playing())navMode('pad'),navStart();else if(inP)togglePause(false);else navBack('pad');return}
@@ -48303,6 +48315,10 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-30e', date: '2026-12-30', title: 'Talk with a controller', items: [
+    'Hold View (Share on a PlayStation controller) to talk. Tap it for your phone, as before.',
+    'It works in a night, in the lobby, in the menu of a game and on the results. Pick another button in Settings, Controls.'
+  ]},
   {id: '2026-12-30d', date: '2026-12-30', title: 'The end map works on phones', items: [
     'On a phone the end of the night has the whole phone to itself now: the list scrolls and the buttons answer at once.',
     'A finger still down when the night ends no longer picks somebody by accident.',
@@ -50299,7 +50315,7 @@ function chpVoice(B) {
       me.append(row('Your voice', seg('Your voice', [['off', 'No change'], ['m', 'Male'], ['f', 'Female']], vcs('mask'), v => vMaskSet(v))));
       const st = el('p', 'chvst');
       const tap = vcs('mode') == 'tap';
-      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'You are muted, and your microphone is off.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' || !talkSet() ? (tap ? DEV == 'touch' ? 'Tap' : 'Press' : 'Hold') + ' the mic button' : (tap ? 'Press ' : 'Hold ') + bindLbl('talk')) + ' to talk' + (tap ? ', and again to stop.' : '.') + (VC.mic ? '' : ' Your microphone is off until then.');
+      st.textContent = VC.err ? VC.err : !VC.live ? why : vcs('mode') == 'open' ? VC.selfMute ? 'You are muted, and your microphone is off.' : VC.mic ? 'Open mic: you are heard when you speak.' : 'Open mic: allow the microphone to be heard.' : (DEV == 'touch' || !talkSet() ? (tap ? DEV == 'touch' ? 'Tap' : 'Press' : 'Hold') + ' the mic button' : talkHow(tap)) + ' to talk' + (tap ? ', and again to stop.' : '.') + (VC.mic ? '' : ' Your microphone is off until then.');
       me.append(st);
       if (vcs('mode') == 'open' && VC.live) me.append(frBtn(VC.selfMute ? 'Unmute me' : 'Mute me', 'sm', () => { VC.selfMute = !VC.selfMute; VC.micNo = false; if (!VC.selfMute) vMic(); vMeUI(); chpDraw() }, VC.selfMute ? 'mic' : 'micx'));
     }
@@ -50412,6 +50428,8 @@ function vModeSet(v) { vcSet('mode', v); VC.selfMute = false; VC.ptt = false; vT
 /* the microphone is on its way: a press (or an open mic) waits for the device */
 const vWaits = () => VC.live && !VC.mic && !!VC.micAsk && vMicWant();
 /* talking has a key or button of its own (a controller starts without one: the mic button is held instead) */
+/* 'Hold B', 'Press B', or 'Hold View' where that button has the phone when it is tapped */
+const talkHow = tap => { const l = bindLbl('talk'); return /^Hold /.test(l) ? l : (tap ? 'Press ' : 'Hold ') + l };
 const talkSet = () => bindsOf(DEV == 'pad' ? 'pad' : 'kb', 'talk').some(Boolean);
 function vMeUI() {
   const V = $('vB'), M = $('vM'); if (!V) return;
@@ -50423,7 +50441,7 @@ function vMeUI() {
   /* pressed, but the microphone is still starting: say so, so nobody talks into nothing. The small light on the icon
      is the microphone being on */
   const wait = vWaits(), on = !!VC.mic && !muted && vMicWant();   // kept ready between presses (MIC_TAIL) is not on
-  const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : !talkSet() ? 'Talk' : (tap ? 'Press ' : 'Hold ') + bindLbl('talk');
+  const say = wait ? 'Mic starting' : open ? muted ? 'Muted' : VC.talk ? 'Talking' : VC.mic ? 'Mic on' : 'Mic off' : VC.talk ? 'Talking' : DEV == 'touch' ? tap ? 'Tap to talk' : 'Hold to talk' : !talkSet() ? 'Talk' : talkHow(tap);
   for (const X of [V, M]) { X.classList.toggle('wait', wait); X.classList.toggle('live', on) }
   M.innerHTML = svg(muted ? 'micx' : 'mic') + '<span>' + say + '</span>';
   M.setAttribute('aria-label', lab);
@@ -51974,6 +51992,7 @@ function navHintList() {
   /* a long page: Start goes to the button it is for */
   const g = T.list.length > 12 && T.list.find(e => e.matches('.big')); if (g && g !== a && g.textContent.length < 24) H.push([[9], g.textContent.trim()]);
   if (T.screen.id == 'menu' && MENU.mode == 'cust' && CUST.tab != 'name') H.push([[3], 'Random']);
+  if (padTalkOk()) { const t = bindsOf('pad', 'talk').find(t => t && t[0] == 'b'); if (t) H.push([[+t.slice(1)], PTK.on || VC.ptt ? 'Talking' : vcs('mode') == 'ptt' ? 'Hold to talk' : 'Talk']) }
   if (lobTurns()) H.push([['rs'], 'Look round']);
   return H.filter(h => h[1]);
 }
