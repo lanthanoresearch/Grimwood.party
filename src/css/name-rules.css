@@ -4,7 +4,11 @@
 /* the Name tab */
 .namepane{display:grid;gap:10px;padding:14px 0;align-items:start}
 .namepane .cfl{color:var(--dim);font-size:15px}
-.nmbig{font:400 34px/1.1 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.nmbig{font:400 34px/1.1 var(--serif);color:var(--ink);justify-self:stretch;min-width:0}
+/* a name anywhere: one line, smaller letters when it is long (90a-one-line) */
+.one1{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}.pfn.one1{overflow:visible}
+/* (one2: only while it is measured) */
+.one2{overflow-wrap:normal!important}:is(.dlg #dlgT,.nct>b){overflow-wrap:anywhere}
 .nmnote{margin:0;font-size:14px;line-height:1.4;color:var(--dim)}
 .nmchange{justify-self:start;min-height:46px;padding:0 20px;font-size:18px}
 /* the dialog: one box for the new name, live status, rule */

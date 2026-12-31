@@ -197,6 +197,7 @@ async function ageReset() {
   /* no connection: the account goes the next time there is one */
   if (!gone) try { localStorage.setItem('gw_fgt', JSON.stringify([tok])) } catch (e) {}
   await new Promise(ok => { try { const r = indexedDB.deleteDatabase('gw-keys'); r.onsuccess = r.onerror = r.onblocked = ok } catch (e) { ok() } setTimeout(ok, 1500) });
+  try { indexedDB.deleteDatabase('gw-port') } catch (e) {}
   location.replace(location.pathname);
 }
 /* a reset that had no connection: that account is deleted now */
