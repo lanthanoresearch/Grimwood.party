@@ -28,7 +28,7 @@ const isPale = m => !!(m && m.mon && m.mtype === 1), isSkin = m => !!(m && m.mon
 const monHeat = m => mtOf(m).heat ?? 1;
 /* how fast it runs, walks, leaps or climbs right now, against the Beast. It comes and goes with its sight (eye, 0 to 1, which every
    page has), so it never lurches */
-const monMul = (m, k) => { const T = mtOf(m); return T.on ? lerp(T[k], T.on[k] ?? T[k], clamp(m.eye || 0)) : T[k] };
+const monMul = (m, k) => { const T = mtOf(m); return (T.on ? lerp(T[k], T.on[k] ?? T[k], clamp(m.eye || 0)) : T[k]) * (k == 'leap' ? 1 : monRun(m)/* its own speed: 39bb */) };
 /* which kinds a page knows goes with whoever joins (mk): the last one's number. A page from before there was a choice says
    nothing and plays the Beast, whatever was drawn; one from the Pale One's time says 1 */
 const MKN = MTYPES.length - 1, mkKnows = v => clamp(Math.floor(+v || 0), 0, 99) || undefined;

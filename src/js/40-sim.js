@@ -22,8 +22,8 @@ function mkHunter(o){const e=mkHunter0(o);e.life=maxLife(e);e.en=enMax(e);return
 function mkHunter0(o){return{mon:false,pos:[0,0,0],vel:[0,0,0],yaw:PI,look:PI,pitch:0,ground:true,state:'ok',st:0,anim:null,life:100,en:100,tool:null,lt:{id:G.nid++,k:'torch',fuel:TORCH_T,lit:0},nvg:null,helm:null,limb:[1,1,1,1],wound:[0,0,0,0],brk:[0,0,0,0],belt:1,sleeve:1,hold:[null,null],cut:[0,0,0,0],skin:0,seed:random()*9,crouch:false,gore:0,cd:0,tripT:0,dz:0,rig:new Rig(false),...o,...(o&&o.ap?{ap:wornAp(o.ap)}:{})/* what they wear of what they picked (39e-wear-rules) */}}
 /* how much life the monster has: the host's Monster toughness in game setup (owner msg 93: Weak, Normal around 700, Tough, Ridiculous) */
 /* the monster's night (heat) sight can be switched off for the night in Advanced options (on unless the host says no) */
-const monSightOn=()=>!(G.setup&&G.setup.opt&&G.setup.opt.mnv===false);
-const MON_TOUGH=[400,700,1100,2500],monLife=()=>MON_TOUGH[(G.setup&&G.setup.opt&&G.setup.opt.tough)??1]||MONSTER_STATS.life;
+const monSightOn=m=>{const v=mxV(m,'p')/* its own: 39bb */;return v!=null?!!v:!(G.setup&&G.setup.opt&&G.setup.opt.mnv===false)};
+const MON_TOUGH=[400,700,1100,2500],monLife=m=>MON_TOUGH[mxV(m,'t')??(G.setup&&G.setup.opt&&G.setup.opt.tough)??1]||MONSTER_STATS.life;
 /* what each thing does to the monster when it hits: hands almost nothing, a stick very little, heavy tools real harm; guns (fire) do a ton */
 const MON_MELEE={none:1.5,tq:1.5,flash:4,torch:6,stick:5,rock:8,revolver:9,shotgun:12,bar:18,fork:30,axe:45};
 /* thrown at the monster: less than the same thing swung (no weight behind it), except what flies point or blade first:
@@ -31,7 +31,7 @@ const MON_MELEE={none:1.5,tq:1.5,flash:4,torch:6,stick:5,rock:8,revolver:9,shotg
 const MON_THROW={tq:1,flash:2,stick:3,rock:6,torch:5,revolver:4,shotgun:6,bar:12,fork:26,axe:32,boulder:40};
 /* a gun fired into it: a revolver bullet, a shotgun blast up close (both the same whether you stand or are in its hands) */
 const MON_GUN={revolver:140,shotgun:260};
-function mkMonster(o){const L=round(monLife()*mtOf(o).life);return{mon:true,pos:[0,0,0],vel:[0,0,0],yaw:0,look:0,pitch:0,ground:true,state:'ok',st:0,anim:null,life:L,maxLife:L,en:100,tool:null,stag:0,slow:0,blood:0,pain:0,hitT:-99,pow:0,powCd:0,eye:0,skin:0,mtype:0,seed:random()*9,cd:0,rig:rigFor({...o,mon:1}),charge:0,...o}}
+function mkMonster(o){const L=round(monLife(o)*mtOf(o).life);return{mon:true,pos:[0,0,0],vel:[0,0,0],yaw:0,look:0,pitch:0,ground:true,state:'ok',st:0,anim:null,life:L,maxLife:L,en:100,tool:null,stag:0,slow:0,blood:0,pain:0,hitT:-99,pow:0,powCd:0,eye:0,skin:0,mtype:0,seed:random()*9,cd:0,rig:rigFor({...o,mon:1}),charge:0,...o}}
 const okL=(e,i)=>e.limb[i]&&!(e.brk&&e.brk[i])?1:0,arms=e=>okL(e,0)+okL(e,1),legs=e=>okL(e,2)+okL(e,3);
 const canStand=e=>legs(e)==2,canUse=e=>arms(e)>0&&legs(e)>0&&(e.state=='ok'||e.state=='crawl');
 function refreshHold(e){if(e.mon)return;const h=[null,null];const L=okL(e,0),R_=okL(e,1),T_=inHand(e)/* (54c-flares) */;if(T_){const i=R_?1:0;h[i]={r:'tool',k:T_.k,vr:T_.vr};if(TWO[T_.k]&&L&&R_&&!e.lt)h[0]={r:'off',k:e.tool.k}}if(e.lt){const i=h[0]||!L?1:0;if(!h[i])h[i]={r:'light',k:e.lt.k}}e.hold=h}
@@ -83,7 +83,7 @@ function blowTo(h,d,src,how){if(h.state=='dead')return;if(src){wrongDone(src,h,m
 const PARTS=[['head','nec','hea'],['torso','pel','che'],['torso','che','nec'],[0,'elL','wrL'],[0,'shL','elL'],[1,'elR','wrR'],[1,'shR','elR'],[2,'hiL','knL'],[2,'knL','anL'],[3,'hiR','knR'],[3,'knR','anR']];
 function raySeg(o,d,a,b){let best=9,bt=0;for(let i=0;i<=4;i++){const p=mix3(a,b,i/4),t=max(0,dot(sub(p,o),d)),q=dist(madd(o,d,t),p);if(q<best){best=q;bt=t}}return[best,bt]}
 /* how well the AI plays: the creature's difficulty, and how capable your friends are */
-const hardOf=()=>(G.setup&&G.setup.opt&&G.setup.opt.hard)??1,compOf=()=>(G.setup&&G.setup.opt&&G.setup.opt.comp)??1;
+/* (m: that monster's own, if it has one) */const hardOf=m=>mxV(m,'h')??(G.setup&&G.setup.opt&&G.setup.opt.hard)??1,compOf=()=>(G.setup&&G.setup.opt&&G.setup.opt.comp)??1;
 /* the creature's blows: 46c-monster-combat.js */
 function killStep(m,dt){const v=G.ents.find(x=>x.id==m.vic),t=m.anim.t,f=dirOf(m.yaw),own=mfOf(m,'kill').mv/* 46e */,fat=m.kv==2&&!own?2.7:2.35;if(!v){setState(m,'ok');m.anim=null;return}
  if(m.kv==2){const L=own?1.1:1.55;v.pos=[m.pos[0]+f[0]*L,0,m.pos[2]+f[2]*L];v.pos[1]=surf(v.pos[0],v.pos[2],m.pos[1]+.3);v.yaw=m.yaw+PI;m.kp=[v.pos[0],v.pos[1]+.22,v.pos[2]]}
@@ -205,7 +205,7 @@ function monsterStep(m,I,dt){m.jm=I.jm;monLeak(m,dt);m.st+=dt;m.cd=max(0,m.cd-dt
  if(asleep){m.pow=0;m.qAtk=0;m.charge=0;if(m.anim)m.anim=null;m.wasAsleep=1}
  else if(m.wasAsleep)m.wasAsleep=0
  /* heals to full when left alone (46c-monster-combat) */if(!asleep)monRegen(m,dt);/* people it frightens scream (46d-screams) */if(!asleep)monFright(m,dt);
- if(I.q&&!asleep&&m.state!='down'&&monSightOn()){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);paleClicks(m,dt,I);
+ if(I.q&&!asleep&&m.state!='down'&&monSightOn(m)){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);paleClicks(m,dt,I);
  m.look=I.yaw;m.pitch=I.pitch;m.aimO=I.ao;m.aimD=I.ad;/* where its player's dot is, and a wind-up called off (40b-aim-turn) */m.at=I.at||null;if(I.canc)monCancel(m);/* hit-stop: a blow hangs for a moment where it lands */m.hs=max(0,(m.hs||0)-dt);if(m.anim){m.anim.t+=dt*(m.anim.sp||1)*(m.hs>0?.15:1);if(m.state!='kill'&&m.anim.t>m.anim.len)m.anim=null}
  m.carry=m.tool?m.tool.k:null;m.carryBig=bigCarry(m.carry);
  waterStep(m,dt);if(m.state=='dead')return;
@@ -261,7 +261,7 @@ function struggle(e,I,dt){const m=G.ents.find(x=>x.id==e.by);e.sk=max(0,(e.sk||0
    else if(t){emit('snd',{n:'stab',p:face});/* a cramped blow from in its hands: less than a free swing with the same thing */hurtMon(m,(MON_MELEE[t.k]??5)*.7*strOf(e),e,'struggle',bloodOf('m_'+t.k));g=.16+W.d*.0055}
    else if(e.lt&&e.lt.lit&&e.lt.k=='torch'){emit('snd',{n:'ignite',p:face,v:.6});hurtMon(m,6,e,'fire');g=.24}
    else{emit('snd',{n:'bump',p:face,v:.6});g=.09}}
-  e.esc+=g*(m.ai?[1.6,1,.8,.6][hardOf()]:1)}
+  e.esc+=g*(m.ai?[1.6,1,.8,.6][hardOf(m)]:1)}
  if(e.esc>=1&&(m.state=='kill'||m.state=='hold')&&!m.fatal){e.esc=0;/* wriggled free: it just loses its grip */if(m.state=='kill')releaseVictim(m,e);else monRelease(m,e,'free');m.cd=1.4;m.stag=max(m.stag,.4);m.slow=max(m.slow,1.2);e.grabT=G.t+3}}
 const IDLE={mx:0,mz:0,yaw:0,pitch:0};
 /* doing nothing, exactly as they are: looking the same way, still standing, crouched or lying (a paused page, one that stopped sending, someone disconnected: 94c-leave) */

@@ -267,7 +267,7 @@ function wantJoin(c, typed) {   // typed: from the code screen (joinCode)
    is harmless: the host knows us by our lasting id. */
 function joinAsk(c) {
   if (LB.joining != c || LB.host) return;
-  Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), po: lobPo() || undefined, dn: DENS_V, mk: MKN, rv: 1, ...roleSay()});
+  Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), po: lobPo() || undefined, dn: DENS_V, mk: MKN, px: MX_PAGE, rv: 1, ...roleSay()});
   clearTimeout(joinCode.t); clearTimeout(joinCode.r);
   const on = Net.kind == 'online';
   joinCode.t = setTimeout(() => {
@@ -277,7 +277,7 @@ function joinAsk(c) {
   }, on ? 7000 : 2200);
 }
 /* still in this game's lobby: say so to its host (they know us by our lasting id) */
-const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), po: lobPo() || undefined, dn: DENS_V, mk: MKN, rv: 1, ...roleSay()});
+const rejoinSay = () => Net.send('join', {name: myName(), pid: myPid(), ap: lobLoadAp(), role: SET.role, load: lobLoadName(), st: lobStMine(), po: lobPo() || undefined, dn: DENS_V, mk: MKN, px: MX_PAGE, rv: 1, ...roleSay()});
 $('bJoin').onclick = () => joinCode($('codeIn').value, 1);
 
 /* ---------- open games ---------- */
@@ -382,7 +382,7 @@ function lobbySumUI(c, o, max, who, al) {
     ['How dark', val('sDark', o.dark ?? 1)],
     ['Buildings and gear', [val('sAll', amtAll(amtUp({...o}))), amtSum(o)].filter(Boolean).join(' \u00b7 ')],
     ['Bots', val('sComp', o.comp ?? 1)],
-    n ? ['Monster strength', val('sTough', o.tough ?? 1)] : null,
+    n ? ['Monster strength', val('sTough', o.tough ?? 1) + (mxAny(c) ? '. ' + mcPlan(c).map((s, i, L) => mcNth(i, L.length) + ': ' + mxLine(s).toLowerCase()).join('. ') : '')] : null,
     n && mcMayAI() ? ['AI monster', val('sHard', o.hard ?? 1)] : null,
     n ? ['Monster power', pw || 'No power'] : null,
     ['People start with', val('sKit', startShown(c))],
@@ -559,7 +559,7 @@ setInterval(() => { if (LB.host && !LB.solo && LB.code && hostRuns()) pushLobby(
 $('sRole').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (!v) return; SET.role = v; saveSet(); const p = LB.players.find(p => p.id == Net.id); if (p) p.role = v; LB.host ? pushLobby() : Net.send('role', {role: v}); lobbyUI() };
 const segV = e => e.target.closest('button[data-v]')?.dataset.v;
 for (const [i, k] of [['sMon', 'mon'], ['sLen', 'len'], ['sLast', 'last'], ['sGoals', 'goals'], ['sFlares', 'flares'], ['sMax', 'max'], ['sWake', 'wake']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked() && !(k == 'mon' && v == '0' && modeOf(SET).one)) { const L = k == 'mon' && mcPlan({...SET, mon: +v}, LB.solo); SET[k] = +v; if (L && L.length) mcPut(L); svL() } };
-$('sWho').onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) mcSet(mcPlan(SET, LB.solo).map((s, i) => ({k: s.k, w: v == 'rand' ? LB.solo && i ? 'a' : 'r' : v == 'me' && !i ? 'm' : 'a'}))) };
+$('sWho').onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) mcSet(mcPlan(SET, LB.solo).map((s, i) => ({k: s.k, w: v == 'rand' ? LB.solo && i ? 'a' : 'r' : v == 'me' && !i ? 'm' : 'a', x: s.x}))) };
 for (const [i, k] of [['sMap', 'map'], ['sComp', 'comp'], ['sHard', 'hard'], ['sTough', 'tough'], ['sDark', 'dark'], ['sWx', 'wx'], ...AMTS.map(([k]) => ['s_' + k, k]), ['sLeg', 'leg'], ['sLives', 'lives'], ['sKit', 'kit']]) $(i).onclick = e => { const v = segV(e); if (v && LB.host && !setLocked()) { SET.opt = {...SET.opt, [k]: +v}; if (i.startsWith('s_')) mixKeep(); svL() } };
 $('sAll').onclick = e => {
   const v = segV(e); if (!v || !LB.host || setLocked()) return;
@@ -639,7 +639,7 @@ function castNight() {
   const NM = sh(['Wes', 'Mara', 'Tobin', 'Ines', 'Callum', 'Ruth', 'Dale', 'Noor', 'Silas', 'June', 'Hale', 'Petra']).filter(n => !P.some(p => nOK(p.name) == n));
   for (let i = 0; i < ai; i++) ents.push({id: id++, ai: 1, name: NM[i % NM.length], ap: outAp(forSeason(aiAp()))});
   const KD = D.map(d => d.t);
-  for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, mtype: KD[i] || undefined, own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : kindName(i, KD), skin: i, fc: p ? p.fc : undefined, pap: p ? p.ap : undefined}) }
+  for (let i = 0; i < nmAll; i++) { const p = mons[i]; if (p) pids[p.pid] = id; ents.push({id: id++, mon: 1, mtype: KD[i] || undefined, mx: LB.pub ? undefined : mxFor(D[i].x, p, p && p.id == Net.id), own: p && p.id, ai: p ? 0 : 1, name: p ? nOK(p.name) : kindName(i, KD), skin: i, fc: p ? p.fc : undefined, pap: p ? p.ap : undefined}) }
   /* mid names this one night (used inside the page); code is the game's, the same every night */
   const setup = {mid: 'm' + rid(20), max: CAP(), code: LB.solo ? '' : LB.code, open: !LB.solo && !!SET.open, vis: !LB.solo && SET.vis || undefined, seed: rid(10), len: setLen(SET) * 60, last: setLast(SET), goals: setGoals(SET), flares: setFlares(SET), mode: MODES[SET.mode] ? SET.mode : 'classic', wake: setWake(SET), monBack: MODES[SET.mode] && SET.mode == 'night' && !!SET.monBack, ents, opt: {...seaPick(SET.opt, seaOf(SET.opt)), lives: LB.pub ? 0 : setLives(SET)}, a: random() * 1.6 - .8, humans: P.length, solo: !!LB.solo};
   setup.opt.loot = LOOT_V;   // how the woods are filled, the same on every page (39c-loot)
@@ -902,7 +902,7 @@ Object.assign(Net.on, {
   lob(m) {
     if (LB.host) return;
     LB.hostId = m.from; LB.lostAt = 0;   // inputs go to the host only
-    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), mk: mkKnows(p.mk), load: limitText(cleanName(p.load || ''), TITLE_MAX) || undefined, st: lobStClean(p.st), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined, pw: ['h', 'e', 'm'].includes(p.pw) ? p.pw : undefined, mt: +p.mt || undefined, po: lobPoOf(p) || undefined, dn: +p.dn || 0}));
+    const P = (Array.isArray(m.P) ? m.P : []).slice(0, 16).map(p => ({id: String(p.id || ''), name: nOK(p.name), ap: p.ap, role: rOK(p.role), mk: mkKnows(p.mk), load: limitText(cleanName(p.load || ''), TITLE_MAX) || undefined, st: lobStClean(p.st), fc: /^[A-Z0-9]{6}$/.test(String(p.fc)) ? p.fc : undefined, pw: ['h', 'e', 'm'].includes(p.pw) ? p.pw : undefined, mt: +p.mt || undefined, po: lobPoOf(p) || undefined, dn: +p.dn || 0, px: +p.px || 0}));
     const c = m.cfg && typeof m.cfg == 'object' ? m.cfg : {}, cfg = {...c, ...mcClean(c), name: limitText(c.name, TITLE_MAX), opt: c.opt && typeof c.opt == 'object' ? c.opt : {}, ph: m.ph, of: LB.code};   // (ph, of: where the game is and whose this is, 93e)
     if (m.pids && typeof m.pids == 'object') LB.pids = m.pids;
     /* the host went back to the lobby while we look at the results: everyone stays together, so we go too */
@@ -974,7 +974,7 @@ Object.assign(Net.on, {
     if (rm > 0) unEnt(rm);
     if (G.ents.some(e => e.id == d.id)) return;
     G.setup.top = max(+G.setup.top || 0, d.id);
-    if (+m.ml > 0) for (const q of monsters()) { q.maxLife += round(+m.ml * mtOf(q).life) }   // life itself comes with the next snapshot
+    if (+m.ml > 0) for (const q of monsters()) { q.maxLife += round(+m.ml * mtOf(q).life * monLife(q) / monLife()) }   // life itself comes with the next snapshot
     G.setup.ents.push(d);
     if (G.phase == 'rise' || G.phase == 'res') return;
     const e = mkLate(d, m.o.p || [0, 0, 0], +m.o.y || 0); G.ents.push(e); unpack(m.o, 1);
@@ -989,7 +989,7 @@ function lateJoin(p, rm = 0) {
   const id = newId(), S_ = lateSpot();
   /* what one more hunter at the start would have given (none when they take an AI's place: as many as before) */
   const nh = hunters().length, ml = rm ? 0 : round(monLife() * (monBonus(nh + 1) - monBonus(nh)));
-  for (const m of monsters()) { const k = round(ml * mtOf(m).life); m.maxLife += k; m.life += k }
+  for (const m of monsters()) { const k = round(ml * mtOf(m).life * monLife(m) / monLife()); m.maxLife += k; m.life += k }
   const d = {id, own: p.id, name: p.name, ap: outAp(p.ap), fc: p.fc};
   const e = mkLate(d, S_.p, S_.yaw); G.ents.push(e); G.rin[id] = {...IDLE, yaw: S_.yaw, pitch: 0};
   livesCarry(e, G.pids['-' + p.pid]);   // (55e)
@@ -1181,7 +1181,7 @@ function becomeHost(old, who) {
       if (real) { if (e.afk) lvFreeze(e, 1); else lvBack(e); continue }
       if (e.own) { e.ex = e.own; e.own = null }
       /* a bot stays a bot; a person who is not here any more is frozen, or lies where they left */
-      if (aiIsBot(e.id)) { if (!e.ai) e.ai = e.mon ? mkMonAI(mi - 1) : mkHumAI(e.id) } else lvFreeze(e);
+      if (aiIsBot(e.id)) { if (!e.ai) e.ai = e.mon ? mkMonAI(mi - 1, e) : mkHumAI(e.id) } else lvFreeze(e);
     }
     store.set('match', {at: Date.now(), host: 1, setup: G.setup, pids: G.pids, full: fullState()});
   }

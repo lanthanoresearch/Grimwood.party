@@ -4,6 +4,7 @@
      w: who plays it. 'r' anybody by chance among those who may, 'a' the AI, 'm' the host, 'p' somebody (p their account, n
         their name; between pages id, their connection, instead of p)
      k: its kind, by its letter in MTYPES, or 'r' for any of them
+     x: numbers of its own, if it has any (39bb-mon-each)
    The older settings (who, mk, pick) go on working: a plan is read out of them (mcPlan) and written back into them as well
    as they can say it (mcOld). What they cannot say is in cast = {w, k, L}: w and k are what the older ones said when it was
    written, so whoever changes only those has changed the plan too. */
@@ -13,7 +14,7 @@ function mcPlan(c, solo) {
   const n = setMon(c), who = solo ? c.soloWho : c.who || 'rand', mk = mkOf(c), C = c.cast && Array.isArray(c.cast.L) ? c.cast : null, pk = who == 'pick' ? c.pick || c.pickIds || [] : [];
   const W = C && (C.w == null || C.w == mcW(c, solo)) ? C.L : null, K = C && (C.k == null || C.k == c.mk) ? C.L : null;
   return Array.from({length: n}, (_, i) => {
-    const w = W && W[i], k = K && K[i], s = {k: k && mcKind(k.k) >= 0 ? k.k : k ? 'r' : mk == 'o' ? (MTYPES[i] || {k: 'r'}).k : mk};
+    const w = W && W[i], k = K && K[i], x = C && mxClean((C.L[i] || {}).x), s = {...(x ? {x} : {}), k: k && mcKind(k.k) >= 0 ? k.k : k ? 'r' : mk == 'o' ? (MTYPES[i] || {k: 'r'}).k : mk};
     if (w && ['r', 'a', 'm'].includes(w.w)) return {...s, w: w.w};
     if (w && w.w == 'p' && (w.p || w.id)) return {...s, w: 'p', ...(w.p ? {p: String(w.p)} : {id: String(w.id)}), n: String(w.n || '')};
     if (who == 'rand') return {...s, w: solo && i ? 'a' : 'r'};
@@ -28,12 +29,12 @@ function mcOld(L, me, solo) {
     mk: K.every(k => k == K[0]) ? MK_KEYS.includes(K[0]) ? K[0] : 'r' : K.every((k, i) => k == (MTYPES[i] || {k: 'r'}).k) ? 'o' : K.includes('r') || new Set(K).size < K.length ? 'r' : 'o'};
 }
 /* a plan without the names in it, for a saved setup and for a new game: who was named is somebody by chance */
-const mcNameless = L => L.map(s => ({w: s.w == 'p' ? 'r' : s.w, k: s.k}));
+const mcNameless = L => L.map(s => ({w: s.w == 'p' ? 'r' : s.w, k: s.k, ...(s.x ? {x: s.x} : {})}));
 /* may be drawn: whoever has not said that they would rather be hunted, and whom the host has not taken out (bar) */
 const mcMay = (p, bar) => p.role != 'h' && !(bar || []).includes(p.pid || p.id);
 /* the last kind that everybody's page knows (each says its own last one, mk: 39b MKN); me: the host's connection, this very page */
 const mcEvery = (P, me) => P.reduce((a, p) => p.id == me ? a : min(a, p.mk | 0), MKN);
-/* the draw: [{p: the player or null for the AI, t: the kind's number}], one for each monster there will be. P: everybody
+/* the draw: [{p: the player or null for the AI, t: the kind's number, x: its own numbers}], one for each monster there will be. P: everybody
    here. o.me the host's connection, o.solo alone with the AI (no wishes then), o.bar, o.cap how many can be in a night, r the dice.
    - whoever was named and is here is it; whoever was named and has gone is replaced by chance
    - by chance: those who asked for it first, then the others who may. Somebody stays hunted, as long as not everybody
@@ -46,8 +47,8 @@ function mcDraw(L, P, o) {
   const r = o.r || random, key = p => p.pid || p.id, sh = a => a.map(v => [r(), v]).sort((a, b) => a[0] - b[0]).map(a => a[1]), used = new Set();
   let S = L.map(s => {
     const p = s.w == 'm' ? P.find(p => p.id == o.me) : s.w == 'p' ? P.find(p => key(p) == s.p) : null;
-    if (p && !used.has(p)) { used.add(p); return {k: s.k, w: 'p', p} }
-    return {k: s.k, w: s.w == 'a' ? 'a' : 'r', p: null};
+    if (p && !used.has(p)) { used.add(p); return {k: s.k, x: s.x, w: 'p', p} }
+    return {k: s.k, x: s.x, w: s.w == 'a' ? 'a' : 'r', p: null};
   });
   const may = P.filter(p => !used.has(p) && (o.solo || mcMay(p, o.bar))), Q = [...sh(may.filter(p => p.role == 'm')), ...sh(may.filter(p => p.role != 'm'))];
   for (const s of S) if (s.w == 'r' && Q.length) {
@@ -58,10 +59,10 @@ function mcDraw(L, P, o) {
   for (const w of ['r', 'a']) for (let i = S.length - 1; i >= 0 && ai > room; i--) if (!S[i].p && S[i].w == w) { S.splice(i, 1); ai-- }
   if (n && !S.length) {
     const any = sh(P).sort((a, b) => (o.bar || []).includes(key(a)) - (o.bar || []).includes(key(b)));
-    S = [{k: L[0].k, p: L.some(s => s.w != 'a') && P.length > 1 ? any[0] : null}];
+    S = [{k: L[0].k, x: L[0].x, p: L.some(s => s.w != 'a') && P.length > 1 ? any[0] : null}];
   }
   const all = mcEvery(P, o.me);
-  return S.map(s => { const t = mcKind(s.k); return {p: s.p, t: t < 0 ? floor(r() * (all + 1)) : s.p && t > mcEvery([s.p], o.me) ? 0 : t} });
+  return S.map(s => { const t = mcKind(s.k); return {p: s.p, x: s.x, t: t < 0 ? floor(r() * (all + 1)) : s.p && t > mcEvery([s.p], o.me) ? 0 : t} });
 }
 /* ---------- in words and pictures ---------- */
 /* the kinds of a setup, by their letters */

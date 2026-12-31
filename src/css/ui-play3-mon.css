@@ -47,3 +47,13 @@
  #lobby.inlobby .phead .mwho+.inv{margin-left:8px}#lobby.inlobby .phead .mwho:not([hidden])+.inv .ix{display:none}
 }
 @media (prefers-reduced-motion:reduce){.mcp>i,.mcp>i::after{transition:none}}
+/* its own difficulty (94m-mon-each): a line with More, then the choices; what was set apart from it is lit */
+.mxc{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.mxc>.mct{grid-column:auto}.mxn{min-width:0;color:var(--dim);font-size:var(--fs-s);line-height:1.2}.mxn.own{color:var(--em2)}
+.mxc>.mxm{min-width:64px;min-height:40px;padding:0 12px}.mxc>.mxs{grid-column:1/-1}.mxc>[hidden]{display:none}.mxc.ro{padding-bottom:2px}.mxc.ro>.mxn{color:var(--ink)}
+.mxs{min-width:0}.mxs button{flex:1 1 auto;min-width:0;min-height:40px;padding:0 4px;font-size:var(--fs-s);white-space:nowrap}
+.mxl{display:grid;gap:0;text-align:left;container:mxl/inline-size}
+.mxr{display:grid;gap:5px;padding:9px 0;border-bottom:1px solid var(--line2)}.mxr:last-child{border-bottom:0}
+.mxr>.mcpt>b{color:var(--ink)}.mxr>.mcpt>small{white-space:normal}
+@container mxl (min-width:560px){.mxr{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:14px;padding:7px 0}}
+@media (min-width:700px){.dlg.mxd{width:min(680px,100%)}}

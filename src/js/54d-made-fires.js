@@ -209,7 +209,7 @@ function mfLure(m, A) {
   if (!b) return; const eye = add(m.pos, [0, m.crouch ? 2 : 2.8, 0]);
   if (!los(eye, add(b.p, [0, .7, 0])) && !los(eye, add(b.p, [0, 2.2, 0]))) return;
   if (bd < 6) { K.set(b.u, 1); return }   // it stands beside it already
-  if (r01() > [.95, .85, .7, .5][hardOf()]) { K.set(b.u, T + 45); return }
+  if (r01() > [.95, .85, .7, .5][hardOf(m)]) { K.set(b.u, T + 45); return }
   const v = norm([m.pos[0] - b.p[0], 0, m.pos[2] - b.p[2]]), g = 'mfire' + b.u; W.known.delete(g);
   W.go = {g, p: madd(b.p, v, 3), t0: T, until: T + 22 + bd / 3.5, fr: 0}; A.mfw = {g, u: b.u};
 }
