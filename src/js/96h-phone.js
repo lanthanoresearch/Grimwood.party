@@ -65,11 +65,11 @@ function phCan() {
 }
 /* take it out: 'type' (typing at once, or reading first when something new waits), 'up' (held, reading) */
 function phOpen(st) {
-  if (chatMon()) { toast(chatWhy(), 4); return }
+  if (chatMon()) { toast(chatWhy(), 4, 1); return }
   if (!phCan()) return;
   if (PH.night !== phNightId()) { PH.night = phNightId(); $('phI').value = ''; PH.drafts = {}; PH.back = PH.lastDm = null }   // (words from another night)
   /* nobody to write to: it comes out to be looked at, and the same button puts it away. (Why there is no chat is said once a night, in a game with others) */
-  if (!phChat()) { if (PH.st == 'up') return phClose(); st = 'up'; if (chatGame() && PH.whyAt !== G.setup) { PH.whyAt = G.setup; toast(chatWhy(), 4) } }
+  if (!phChat()) { if (PH.st == 'up') return phClose(); st = 'up'; if (chatGame() && PH.whyAt !== G.setup) { PH.whyAt = G.setup; toast(chatWhy(), 4, 1) } }
   audioInit && audioInit();
   const was = PH.st; if (DEV == 'pad' && phChat()) st = 'type';
   if (was == 'down') {

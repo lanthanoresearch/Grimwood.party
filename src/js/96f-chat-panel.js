@@ -398,7 +398,7 @@ function vMeUI() {
    button shows for as long). Without a button on the screen it is said where everything is */
 function vTip(text) {
   vTip.on = 1; clearTimeout(vTip.t); chatButtons();
-  const b = [$('vB'), $('vM')].find(b => b && !b.hidden && b.offsetWidth), T = $('vTip'); if (!b) { vTip.on = 0; T.hidden = true; toast(text, 6); return }
+  const b = [$('vB'), $('vM')].find(b => b && !b.hidden && b.offsetWidth), T = $('vTip'); if (!b) { vTip.on = 0; T.hidden = true; toast(text, 6, 1); return }
   T.textContent = text; T.hidden = false;
   const r = b.getBoundingClientRect(), w = T.offsetWidth, h = T.offsetHeight, x = clamp(r.left + r.width / 2 - w / 2, 10, innerWidth - w - 10), under = r.bottom + 10 + h < innerHeight - 6;
   T.style.left = round(x) + 'px'; T.style.top = round(under ? r.bottom + 10 : r.top - h - 10) + 'px'; T.style.setProperty('--ax', round(r.left + r.width / 2 - x) + 'px'); T.classList.toggle('up', !under);

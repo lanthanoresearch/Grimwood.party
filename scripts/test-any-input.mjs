@@ -117,7 +117,7 @@ async function ways(kind) {
   await press('#bNews', 'What is new'); await press('#news [data-lz]', 'the maker\'s name', 400)/* (below all the news: the page is long, and is read on the way) */; await wait(60); ok(await vis('more'), kind + ': More games opens over it'); await go('#moreL>:last-child a[href]', 'to the last game'); await go('#moreL>:first-child a[href]', 'and to the first');
   if (kind == 'keys') await key('Escape'); else await dev.back(); await wait(80); ok(!await vis('more') && await vis('news'), kind + ': back closes More games first'); ok(await on('#news [data-lz]'), kind + ': on the name again (' + await g.at() + ')'); if (kind == 'keys') await key('Escape'); else await dev.back(); await wait(80); ok(!await vis('news') && await vis('menu'), kind + ': then What is new');
   /* a switch in the settings, drawn again under you */
-  await press('#gear', 'the settings'); await go('#pane .tog', 'to a switch'); const k0 = await g.at(), pick = await E('S.pick'); await dev.press(); await wait(60); ok(await E('S.pick') != pick && await g.at() == k0, kind + ': a switch turns and keeps the focus'); await dev.press(); await dev.back(); await wait(50);
+  await press('#gear', 'the settings'); await go('#pane .tog', 'to a switch')/* (the first is realistic mode, 383) */; const k0 = await g.at(), pick = await E('S.realistic'); await dev.press(); await wait(60); ok(await E('S.realistic') != pick && await g.at() == k0, kind + ': a switch turns and keeps the focus'); await dev.press(); await dev.back(); await wait(50);
 
   /* a control changed, with nothing but itself: a taken one asks, the answer is picked, and the row is put back */
   const my = kind == 'pad' ? 'pad' : 'kb', of = a => E(`bindsOf('${my}','${a}').join()`);

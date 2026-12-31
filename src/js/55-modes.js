@@ -437,7 +437,7 @@ function modeFx(ev) {
   switch (ev.e) {
     case 'wake': if (me) say(me.mon ? 'You are awake. Hunt.' : 'Something woke up out there.', 4); break;
     case 'found': { const S = curStage(), n = G.md.d.filter(v => v == 1).length; modeTone('find', ev.i); if (S && S.k == 'search') say(byN + ' found ' + ({fuse: 'a fuse', part: n == 1 ? 'a can of fuel' : 'a battery', sup: 'the supplies', pack: 'the pack', keys: 'the keys'}[S.what] || 'something') + '.' + (S.need > 1 ? ' ' + n + ' of ' + S.need + '.' : ''), 3.5); break }
-    case 'empty': mapEmpty(ev.i, ev.by); if (by === me) say('Nothing here.', 2.5); break;
+    case 'empty': mapEmpty(ev.i, ev.by); if (by === me) { say('Nothing here.', 2.5); realNo(me) } break;
     case 'done': modeTone('done'); if (by && by !== me) toast(byN + ' did it'); break;
     case 'esc': { const h = G.ents.find(x => x.id == ev.id); if (h) h.out = h.out || 1; modeTone('out'); if (h === me) say('You got out.', 5); else if (h) toast(cleanName(h.name) + ' got out'); break }
     case 'resp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkLate(ev.d, ev.o.p, +ev.o.y || 0); e.late = 0; if (old) { lifeKeep(old, e); replaceEnt(old, e) } else G.ents.push(e); unpack(ev.o, 1) }
@@ -460,7 +460,7 @@ function modeTick(dt) {
   modeHud(dt); coldFx(dt);
   if (G.phase != 'play' || !G.md) return;
   /* the monster player waiting to wake: a countdown */
-  const me = G.me; if (me && me.mon && monAsleep()) { const s = ceil(G.setup.wake - G.t); if (s != modeTick.s) { modeTick.s = s; say('You wake in ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 1.5) } }
+  const me = G.me; if (me && me.mon && monAsleep()) { const s = ceil(G.setup.wake - G.t); if (s != modeTick.s) { modeTick.s = s; say('You wake in ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 1.5, 1/* (its own display: also in realistic mode, 86f) */) } }
 }
 /* what to do now, or what just happened: a line at the bottom for a few seconds, then it is gone */
 function modeNote(t, s = 5) { say(t, min(s, 6)) }

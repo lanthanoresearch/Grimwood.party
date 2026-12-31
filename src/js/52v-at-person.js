@@ -4,7 +4,7 @@
    bottom of the screen. One line, or two when a short press and a hold do different things. The ring round the key fills while
    it is held. On touch the button that does it lights up and the line says only what it does (msg 247: "tap" had people tapping
    the words, so that works too: atTap), with Hold before what takes longer. No name is in it: who they are is on their tag (14t) and over their head (52u).
-   It is part of 'Show what you can pick up' (S.pick).
+   It is part of 'Show what you can pick up' (S.pick). In realistic mode only a question put to you is left: it cannot wait.
    What they answer is not written anywhere: a murmur and a nod or a shake of the head (askFx, teamFx). Only with 'See where
    sounds come from' on (S.hear, Accessibility) is it written over them too. */
 const ATP = {el: null, x: null, rows: [], a: 0, who: null, s: ''};
@@ -55,7 +55,7 @@ const AT_RING = 2 * Math.PI * 15;
 /* each frame, once the camera stands (85 draw) */
 function atHud() {
   const me = G.me, on = G.phase == 'play' && !paused && me && alive(me) && !me.mon && !$('hud').hidden && CAMV.rt && !(TAG.look && !TAG.look.t1 && me.use);
-  let L = on && !G.winner ? atLines(me, ATP.x) : null; if (L && !(S.pick && !S.realistic || coach.on || me.ask || L.note)) L = null;
+  let L = on && !G.winner ? atLines(me, ATP.x) : null; if (L && !(me.ask || tells('pick') || !S.realistic && (coach.on || L.note))) L = null;
   const now = performance.now() / 1000, dt = clamp(now - (ATP.t || now), 0, .1); ATP.t = now;
   if (!ATP.el) { if (!L && !ASKUI.msg) return; ATP.el = el('div'); ATP.el.id = 'atp'; ATP.cap = el('div'); ATP.cap.id = 'atc'; ATP.cap.setAttribute('aria-live', 'polite'); document.body.append(ATP.el, ATP.cap) }
   if (L) {

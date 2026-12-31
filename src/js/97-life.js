@@ -48,7 +48,7 @@ function appBack() {
   if (!LIFE.away) return;
   LIFE.away = 0;
   lifeUnmute();
-  if (lifeInNight() && !paused && DEV == 'kb' && G.phase == 'play') say('Click to look around.', 3);
+  if (lifeInNight() && !paused && DEV == 'kb' && G.phase == 'play') say('Click to look around.', 3, 1);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) appLeave(); else appBack() });
 addEventListener('pagehide', appLeave);
