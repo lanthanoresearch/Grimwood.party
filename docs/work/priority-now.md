@@ -53,3 +53,10 @@ Small finished releases, in this order; whatever is not finished by Friday after
 7. Bugs first in waiting.md that players notice: carried things that make you faster, animals, what the dead leave, first press in a new body.
 8. Quick additions with a finished branch: lives in any game and left for dead (fix/lives), Person/Monster/Either (fix/pubrole), more buildings (fix/plenty), monsters hurting each other, climbing cars.
 9. The Shrike, then the rest of waiting.md.
+
+
+## Thu Dec 31, 9:30 AM Central: where each release stands
+- Live: 59db524 (the Pale One's eyes and clicks, more for the end map).
+- Release 2 = backup/rel-dec31k (34bd3b7): Semi games, boot or forgive, automatic loadouts, more houses, phone chat, standing in the lobby. The AI people are as good as live again. On machines 1 and 3: the must list in two halves.
+- Release 3 = backup/rel-dec31q (77ca90d) = release 2 + Skinwalker, the Pale One's moves, the monster picker. On machine 2.
+- Release 4 = backup/w370-levels: levels and sharing loadouts (message 370); two reviewers in w370/lev and w370/shr. The server restarts with it.
