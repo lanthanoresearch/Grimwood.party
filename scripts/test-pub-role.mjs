@@ -91,7 +91,7 @@ test('the other kind', () => {
 });
 test('the Skinwalker', () => {
   /* only a page that knows it may have it: one from before there were kinds, and one from the Pale One's time, are people */
-  open('h', {kind: 2}); run(1); const asks = (id, mk) => { A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: id, pid: 'd' + id, name: 'Old', ap: null, role: 'h', pw: 'm', ask: 1, ...(mk ? {mk} : {}), to: 'p1'}; A.E('Net.rx(__m)'); bus.length = 0; return !A.E('monsters()[0].own') && A.E(`hunters().some(h=>h.own=='${id}')`) };
+  open('h', {kind: 2}); run(1); const asks = (id, mk) => { A.E('globalThis').__m = {t: 'join', code: A.E('Net.room'), from: id, pid: 'd' + id, name: 'Old', ap: null, role: 'h', dn: A.E("typeof DENS_V=='undefined'?0:DENS_V"), pw: 'm', ask: 1, ...(mk ? {mk} : {}), to: 'p1'}; A.E('Net.rx(__m)'); bus.length = 0; return !A.E('monsters()[0].own') && A.E(`hunters().some(h=>h.own=='${id}')`) };
   ok(asks('old0') && asks('old1', 1), 'a page that does not know the Skinwalker does not get it: a person', A.J('G.ents.map(e=>[e.name,e.own||0])'));
   /* somebody whose page does: it goes about as a person just then, close to somebody, and draws back before they have it */
   open('h', {kind: 2}); run(1); A.E(`{const m=monsters()[0],h=G.me;m.form=1;m.fm=1;m.dis=skinLook();m.pos=[h.pos[0]+9,terrainH(h.pos[0]+9,h.pos[2]),h.pos[2]];m.swT=G.t+99}0`);
