@@ -72,14 +72,14 @@ vec3 monSight(vec3 c,vec2 u){
 }
 /* the heat-pass fragment shader: same vertex shader and varyings as the character shader (13-charshader) */
 const heatFS = () => `in vec3 vP,vN,vR,vT,vNr;in vec4 vA,vB,vC,vD,vM,vL;in float vAO,vHd;out vec4 o;
-uniform int uKind;uniform vec4 uCut,uPart,uHeat;uniform float uTorn;uniform float uOnly,uHide;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
+uniform int uKind;uniform vec4 uCut,uPart,uHeat;uniform float uTorn;uniform float uOnly,uHide;uniform vec3 uCam;uniform sampler2D uDp;uniform float uThru;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
 void main(){
  /* behind something solid: not seen (the scene's depth, with room for the body itself) */
  float zf=lin(gl_FragCoord.z);/* the room is only for the body's own front surface (this pass is half resolution against the full scene depth), so
     a person pressed to the far side of a wall or a trunk never shows through it; grass and leaves in front cut the
     body up where they are solid, which is the slight blocking foliage should give */
- if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+(uKind==2?.16:.07)+zf*.004)discard;/* the creature's fur stands off its skin */
+ float zs=lin(texture(uDp,gl_FragCoord.xy/uRs).r);if(zs>uThru&&zf>zs+(uKind==2?.16:.07)+zf*.004)discard;/* the creature's fur stands off its skin */
  if(uKind!=2){if(uOnly>-.5){if(vL[int(uOnly)]<.5)discard;}else for(int i=0;i<4;i++)if(uCut[i]>.5&&vL[i]>.5)discard;
   if(uPart.x>1.5){if(vHd<.5)discard;}else if(uPart.x<-1.5){if(vHd>.5)discard;}else if(uTorn!=0.&&vL.x+vL.y>.5){if(uTorn<0.)discard;}else if(uPart.x!=0.&&uPart.x*(vR.y-uPart.y)<0.)discard;}
  float limb=clamp(vL.x+vL.y+vL.z+vL.w,0.,1.),leg=clamp(vL.z+vL.w,0.,1.),head=clamp(vHd,0.,1.);
@@ -220,9 +220,9 @@ const HDEC = {b: null, P: null, a: new Float32Array(12)}, HDEC_H = {dcBody: .86,
 const hdecVS = () => `layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=4)in vec4 iP;layout(location=5)in vec4 iQ;layout(location=6)in vec4 iS;uniform mat4 uVP;out vec3 vP,vN;
 vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void main(){vec3 P=iP.xyz+qr(iQ,(aP+aN*.018)*iS.xyz);vP=P;vN=qr(iQ,aN);gl_Position=uVP*vec4(P,1.);}`;/* (a little fuller than the foil: clothes and flesh, not a dummy) */
-const hdecFS = () => `in vec3 vP,vN;out vec4 o;uniform float uH;uniform vec3 uCam;uniform sampler2D uDp;uniform vec2 uRs,uNF;
+const hdecFS = () => `in vec3 vP,vN;out vec4 o;uniform float uH;uniform vec3 uCam;uniform sampler2D uDp;uniform float uThru;uniform vec2 uRs,uNF;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
-void main(){float zf=lin(gl_FragCoord.z);if(zf>lin(texture(uDp,gl_FragCoord.xy/uRs).r)+.09+zf*.004)discard;o=vec4(uH*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP)))),0.,0.,1.);}`;
+void main(){float zf=lin(gl_FragCoord.z);float zs=lin(texture(uDp,gl_FragCoord.xy/uRs).r);if(zs>uThru&&zf>zs+.09+zf*.004)discard;o=vec4(uH*(.78+.22*abs(dot(normalize(vN),normalize(uCam-vP)))),0.,0.,1.);}`;
 function heatDecoys(U, cam) {
   for (const it of G.items) {
     if (it.k != 'decoy' || !it.up || it.fly) continue; const h = decoyHeat(it) * wxHeat(); if (h < .02 || dist(it.p, cam) > 160) continue;
@@ -245,15 +245,15 @@ function heatPass(S, R, VP, hsO, hsN) {
   if (hsN) { gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(PR.pa.p);
     setU(PR.pa, {uVP: VP, uCam: cam, uRt: S.right, uUp: S.up, uD: T(R.d, 4), uNo: T(TNoise, 2), uRes: [W, H], uNF: [CAMN, CAMF], uTime: S.time}); drawI(MS.bill, hsO, hsN) }
   gl.blendEquation(gl.MAX);
-  const P = PR.chH; gl.useProgram(P.p); const HU = {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}; setU(P, HU);
+  const P = PR.chH; gl.useProgram(P.p); const HU = {uThru: 0, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}; setU(P, HU);
   for (const e of S.ents) {
     /* never your own body: in third person it would be the biggest warm thing on screen and hide the people
        you are looking for (it still shows, dim, as a cold shape like the trees) */
     if (e === CAMV.hide || e === G.me || !e.rig || !e.rig.B || dist(e.pos, cam) > 160) continue;
     HU.uHeat = heatVec(e); HU.uHeat[3] *= heatCover(e); FURP.heat = HU; setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, x => x === e, null, cam, S.ents);
   }
-  fenced('decoy heat', () => heatDecoys({uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, cam));
-  fenced('wild heat', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, {uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110) });
+  fenced('decoy heat', () => heatDecoys({uThru: 0, uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, cam));
+  fenced('wild heat', () => { const f = M4.planes(VP); wilDraw(WILM_.H, VP, {uThru: 0, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, (x, y, z, r) => inFr(f, x, y, z, r), cam, 110) });
   maskShut();
 }
 

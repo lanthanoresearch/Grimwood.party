@@ -40,6 +40,7 @@ thing, loose thing, shadow or blood is drawn with the world (`echoHides`), and w
 Whoever keeps still when it comes close does not scream with fright (46d-screams), as they do before the Beast; its roar can still get a
 scream out of them. The aiming dot goes through them as if they were not there. Its own noise costs it nothing (message 168). `ECHO_SND` says how far each sound's wave runs: a new sound people make needs one line there
 and, if an AI Pale One should hear it, one in `PALE_LOUD` (53b-pale-sense.js).
+Bodies are drawn through whatever is nearer the camera than its own back (`uThru`): leaves it cannot see hide nobody.
 Its shader is a composite of its own (`echoProg`, the define ECHO): people who are not the Pale One do not pay for it.
 What lies over the picture turns dark by `html.white` (main.css); what has a plate of its own gets a darker plate.
 

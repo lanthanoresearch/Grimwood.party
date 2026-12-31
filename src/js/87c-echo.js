@@ -100,8 +100,9 @@ function echoWild(q) {
 function echoBodies(S, R, VP) {
   if (!(S.post.echo > .01)) return; heatPrograms();
   if (!R.eb) { const w = R.w, b = R.h; R.eb = tex2(w, b, gl.RGBA8); R.tx.push(R.eb); R.ebf = fbo([R.eb]); R.fb.push(R.ebf); R.ebw = [w, b] }
-  const [W, H] = R.ebw, cam = S.cam, me = G.me; maskOpen(R.ebf, W, H);
-  const P = PR.chH, HU = {uVP: VP, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => echoAmt(e.id === me.vic ? 1 : stirOf(e), dist(e.pos, me.pos)); gl.useProgram(P.p); setU(P, HU);
+  /* (leaves and branches between the camera and its own back hide nobody: without ink there is nothing to see that they are in the way) */
+  const [W, H] = R.ebw, cam = S.cam, me = G.me, thru = clamp(dist(cam, add(me.pos, [0, 2, 0])) * .85, .6, 5); maskOpen(R.ebf, W, H);
+  const P = PR.chH, HU = {uVP: VP, uThru: thru, uDp: T(R.d, 4), uRs: [W, H], uNF: [CAMN, CAMF], uCam: cam}, amt = e => echoAmt(e.id === me.vic ? 1 : stirOf(e), dist(e.pos, me.pos)); gl.useProgram(P.p); setU(P, HU);
   for (const e of G.ents) {
     if (e === me || !e.rig || !e.rig.B || !e.rig.w || !e.rig.w.pel) continue; const a = amt(e); if (a < .02) continue;
     HU.uHeat = [1, 1, 1, -a]; FURP.heat = HU; gl.useProgram(P.p); setU(P, {uHeat: HU.uHeat}); drawChars(P, VP, null, null, cam, [e]);
