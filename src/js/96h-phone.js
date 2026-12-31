@@ -73,7 +73,7 @@ function phOpen(st) {
   audioInit && audioInit();
   const was = PH.st; if (DEV == 'pad' && phChat()) st = 'type';
   if (was == 'down') {
-    PH.fitV = null; PH.fitS = 0;   // (its box was measured while it was out of sight)
+    PH.fitV = null; PH.fitS = 0; PH.low = true;   // (its box was measured while it was out of sight)
     /* you were writing to a friend when something else took it away: back to them, never to everyone with an empty box.
        Else something new that waits is read first (the game's, else a friend's) */
     const back = PH.back && frById(PH.back) && (PH.drafts[PH.back] || '').trim() && PH.back, dm = !back && !CHAT.unread && phWaiting(); PH.back = null;
@@ -166,7 +166,7 @@ function phDraw() {
       if (th && !l.me) b.classList.add('dm');
       L.append(b);
     }
-    L.scrollTop = L.scrollHeight;
+    L.scrollTop = L.scrollHeight; PH.low = true;
   }
   /* the line being typed */
   const typing = PH.st == 'type', v = $('phI').value;
@@ -253,7 +253,11 @@ $('phI').addEventListener('input', e => {
   PH.idleT = 0; phDraw();
 });
 /* what you write takes more lines, or a keyboard takes room: the newest line stays in sight, unless you read further up */
-PH.low = true; $('phL').addEventListener('scroll', () => { const L = $('phL'); PH.low = L.scrollHeight - L.scrollTop - L.clientHeight < 30 });
+PH.low = true; $('phL').addEventListener('scroll', () => {
+  const L = $('phL'), size = L.clientHeight + '|' + L.scrollHeight, low = L.scrollHeight - L.scrollTop - L.clientHeight < 30;
+  if (low || size == PH.lowS) PH.low = low;   // (a list that only got another size was not scrolled by you)
+  PH.lowS = size;
+});
 if (window.ResizeObserver) new ResizeObserver(() => { const L = $('phL'); if (PH.low) L.scrollTop = L.scrollHeight }).observe($('phL'));
 /* the box grows with what you write, up to four lines, then scrolls */
 function phFit() {
@@ -365,7 +369,7 @@ function phGeo() {
   const y = lcdBot - (PH_LCD[1] + PH_LCD[3] - PH_VB[1]) * s;
   const portrait = W < V;
   /* on a touch screen held sideways it keeps clear of the column of buttons at the right edge (attack, light, drop) */
-  const x = typingTouch && W < V * 1.3 ? (W - 344 * s) / 2 : PH.lsd ? W * .045 : portrait ? W - Wd * .86 : DEV == 'touch' ? W - Wd * .86 - Math.max(96, W * .12) : W - Wd - W * .045;
+  const x = typingTouch && W < V * 1.3 ? (W - 344 * s) / 2 : PH.lsd ? W * .045 : portrait ? W - Wd * .86 : DEV == 'touch' ? W - Wd * .86 - Math.max(96, W * .12, typingTouch && PH.top ? W - PH.top + 12 : 0) /* (and, up there over a keyboard, of the mic and the buttons beside it) */ : W - Wd - W * .045;
   return {s, H, Wd, x, y, V: top0 + V, tt: typingTouch ? lcdH < 200 ? 2 : 1 : 0};
 }
 /* which hand takes it out: a free one, so what you carry stays in the other (phHand). In first person with a keyboard
@@ -451,6 +455,8 @@ function phFrame(now) {
 /* on a touch screen the buttons the phone lies over are put aside while it is out (the stick and the rest stay) */
 function phTouchClear(on) {
   const T = $('touch'); if (!T) return;
+  /* where the row of buttons at the top right begins */
+  PH.top = 0; if (on) for (const i of ['vB', 'chT']) { const q = $(i).getBoundingClientRect(); if (q.width && q.top < 90 && q.left > innerWidth * .6) PH.top = Math.min(PH.top || 1e9, q.left) }
   const r = on ? $('phB').getBoundingClientRect() : null;
   for (const b of T.querySelectorAll('.tb')) {
     let hit = false;

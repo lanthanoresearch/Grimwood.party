@@ -17,9 +17,13 @@ addEventListener('focusin', e => { KB.at = kbBox(e.target) ? performance.now() :
 addEventListener('focusout', () => { KB.at = 0 });
 function kbUp(h) {
   if (KB.w != innerWidth) { KB.w = innerWidth; KB.full = 0 } KB.full = max(KB.full, innerHeight);
-  const up = !!KB.at && h < KB.full * .82; if (up && document.fullscreenElement) KB.told = 1; return up;
+  return !!KB.at && h < KB.full * .82;
 }
-const kbGuess = h => KB.at && !kbUp(h) && !KB.told && document.fullscreenElement && performance.now() - KB.at > 700 && kbBox(document.activeElement) ? innerHeight * (innerWidth < innerHeight ? .45 : .56) : 0;
+function kbGuess(h) {   // (h: what is really seen, before any guess)
+  if (!KB.at || !document.fullscreenElement) return 0;
+  if (kbUp(h)) { KB.told = 1; return 0 }
+  return !KB.told && performance.now() - KB.at > 700 && kbBox(document.activeElement) ? innerHeight * (innerWidth < innerHeight ? .45 : .56) : 0;
+}
 /* the part of the page a phone's own keyboard, or the controller's, leaves free: [top, bottom] */
 function seenY() {
   const v = window.visualViewport, o = typeof OSK != 'undefined' && OSK.on && !OSK.ph && OSK.box, t = v ? v.offsetTop : 0, h = v ? v.height : innerHeight, b = min(innerHeight, t + h) - kbGuess(h);
