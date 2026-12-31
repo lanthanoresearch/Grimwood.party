@@ -33,6 +33,9 @@ const DEF=Object.fromEntries(STAT_DEF.map(d=>[d.k,d]));
 /* (sta: a table, because the points above average have to be felt: 11 seconds of running for the average person, 14, 18 and 21 with one, two and three points more. Owner message 222) */
 const STA_PT=[.84,.92,1,1.3,1.6,1.9];
 const FEAT_K={sp:.022,tg:.075,str:.07,ey:.09,ft:.08};
+/* every kilo beside the heaviest thing you carry, wherever it hangs, takes this much of your run (owner message 327: the more you carry
+   the slower you are, about a quarter with everything; strong people less) */
+const LOADK=.023;
 /* what carrying a thing does to you. mass in kg; spd/sta are multipliers; noise adds to how far you are heard */
 const CARRY={
  none:{name:'Nothing',mass:0,spd:1.14,sta:1,noise:0},
@@ -59,6 +62,8 @@ const CARRY={
  nvg:{name:'Night vision goggles',mass:.6,spd:1,sta:1,noise:0},
  thg:{name:'Heat vision goggles',mass:.8,spd:1,sta:1,noise:0},
  helm:{name:'Helmet',mass:1.1,spd:.995,sta:.99,noise:0},
+ flare:{name:'Flare',mass:.2,spd:1,sta:1,noise:0},
+ flaregun:{name:'Flare gun',mass:.8,spd:1,sta:1,noise:0},
 };
 /* item kinds in the simulation that go by another name here */
 const CARRY_OF={flash:'flashlight'};
@@ -130,7 +135,7 @@ function heroStats(ap,kit=[]){
  const staK=c.reduce((m,x)=>m*x.sta,1),massK=c.reduce((s,x)=>s+(x.mass||0),0),noiseK=c.reduce((s,x)=>s+x.noise,0);
  const f=k=>featOf(ap,k),out={},B=bodyMul(ap);
  /* strong people are slowed less by what they carry, weak ones more */
- const strK=B.strength*(1+f('str')*FEAT_K.str),load=c.reduce((m,x)=>m*(x.spd<1?1-(1-x.spd)/strK:x.spd),1);
+ const strK=B.strength*(1+f('str')*FEAT_K.str),moreK=massK-(ks.includes('you')?0:c.reduce((m,x)=>max(m,x.mass||0),0))/* (on the character screen they hold something already) */,load=c.reduce((m,x)=>m*(x.spd<1?1-(1-x.spd)/strK:x.spd),1)*max(.6,1-moreK*LOADK/strK/max(1,strK));
  /* K: what the kit and the clothes make of the number with feats and body */
  const mk=(d,base,withFeat,K)=>{const withBody=withFeat*(B[d.k]??1),total=K(withBody);return{...d,base,feat:withFeat-base,body:withBody-withFeat,kit:total-withBody,total}};
  /* clothes and shoes (39b-gear wearOf) */
@@ -155,6 +160,8 @@ function heroStats(ap,kit=[]){
 /* what a person in the woods is carrying, as CARRY keys */
 const kitOfEnt=e=>{const k=e.tool||e.lt?[]:['none'];for(const s of['tool','lt','nvg','helm','back','wt'])if(e[s]&&e[s].k)k.push(e[s].k=='map'?s=='tool'&&!e.lt?'map':'mapb':CARRY_OF[e[s].k]||e[s].k);for(const t of e.hip||[])k.push(t.k=='map'?'mapb':CARRY_OF[t.k]||t.k);return k};
 /* the stats of a person as they are right now (cached until their feats or kit change) */
-function heroStatsOf(e){const kit=kitOfEnt(e),key=kit.join()+'|'+(e.ap?FEAT.map(f=>e.ap[f[0]]).join()+'|'+e.ap.h+'|'+e.ap.b+'|'+e.ap.wi+'|'+e.ap.sx+'|'+wearKey(apOn(e)):'');if(e._hsk!==key){e._hsk=key;e._hs=heroStats(apOn(e),kit).by}return e._hs}
+function heroStatsOf(e){const kit=[...kitOfEnt(e),...pouchOf(e)],key=kit.join()+'|'+(e.ap?FEAT.map(f=>e.ap[f[0]]).join()+'|'+e.ap.h+'|'+e.ap.b+'|'+e.ap.wi+'|'+e.ap.sx+'|'+wearKey(apOn(e)):'');if(e._hsk!==key){e._hsk=key;e._hs=heroStats(apOn(e),kit).by}return e._hs}
 /* the monster has every stat at the top, without limits: endless stamina and night sight, the fastest and the strongest */
 const MONSTER_STATS={stamina:Infinity,nightSight:Infinity,speedMul:1,allMax:true,life:700,run:8.6,walk:2.35,strength:1.6,footing:1.1};
+/* what is in the pouches on the belt of a person in the woods, as CARRY keys (beside kitOfEnt) */
+const pouchOf=e=>{const p=e.pk,k=[];if(!p)return k;for(const[c,n]of[['med',p.med],['tq',p.tq],['fkit',p.fkit>0?1:0],['flaregun',p.fg!=null?1:0],['flare',p.hf]])for(let i=0;i<(n|0);i++)k.push(c);return k};

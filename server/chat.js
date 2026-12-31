@@ -15,6 +15,10 @@
 //   offers between two adults in the same game, and hands out STUN/TURN addresses ({t:'ice'}). TURN credentials are
 //   short-lived HMACs of a secret shared with coturn (deploy/turnserver.conf, the "REST API" scheme), so a relay
 //   on our own server serves only our players.
+// - Voice that cannot go straight ({t:'vr'}: small pieces of sound, src/js/96d-voice-relay.js) is passed on here: to the
+//   people it names, in the same game, by the same rules as the offers (and never from the dead in a night). It is never
+//   kept, written down or logged. It has hard limits for a player, a listener, a game and the whole server, and it is the
+//   first thing left out: a line that is full or slow to answer (vrFits) gets no voice, so the night is not held up by it.
 // - Reports ({t:'rep'}) are appended to data/reports.jsonl for a person to read: who reported whom, why, and the few
 //   lines of chat the reporter chose to attach (what they saw on their own screen). `node server/reports.mjs` lists
 //   them; `node server/reports.mjs ban <account>` takes someone out of game chat and voice (data/chat-bans.json,
@@ -31,6 +35,17 @@ const BOX_MAX = 6000;                        // bytes of one sealed friend messa
 const QUEUE_MAX = 100, QUEUE_MS = 3 * 864e5; // friend messages kept for someone offline
 const KEYS_MAX = 8;                          // devices with a message key per account
 const RTC_MAX = 16000;                       // one WebRTC offer or answer
+/* voice through the server. A message is 40 ms of sound (25 a second), about 250 bytes (Opus) or 600 (ADPCM), and goes to as
+   many as need it: with nobody connected directly, one person talking to eleven costs 60 to 160 kB a second out */
+const VR_MAX = 1700, VR_D = 1400;            // characters: the whole message, and the sound in it
+const VR_SLOW = 4096;                        // bytes still waiting for a connection: no voice for it until they are gone
+const VR_SOFT = 250, VR_HARD = 600, VR_ASK = 400, VR_VOICES = 8;   // ms, and voices at once (vrFits)
+const VR_PLAYER = [24e3, 48e3], VR_PLAYER_N = [40, 60];   // a second, and at once: characters in from one player, and messages
+const VR_EAR = [60e3, 90e3];                 // and out to one listener: four to eight voices at once
+const VR_ROOM = 400e3;                       // characters a second out for one game
+const VR_ALL = Math.max(0, +(process.env.GW_VOICE_KBPS || 30000)) * 125;   // and for the whole server (kbit/s; 0: no voice through it)
+/* a bucket: rate a second, at most top. Takes n out of it, or says no */
+const vrPour = (o, k, rate, top, n) => { const now = Date.now(), b = o[k] || (o[k] = {n: top, at: now}); b.n = Math.min(top, b.n + (now - b.at) * rate / 1e3); b.at = now; if (b.n < n) return false; b.n -= n; return true; };
 
 function limiter() {
   const hits = new Map();
@@ -137,11 +152,49 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     if (raw.length > 400 || !adult(ws) || isMon(r, ws) || !allow('v:' + ws.id, 40, 2e3)) return;
     for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws) && !isMon(r, c)) send(c, raw);
   }
+  /* a piece of a voice for the people who have no direct connection to the one who talks: {to:[ids], q, c, b, d:[base64]}.
+     Who may not hear it does not get it; the sender is told only what stands in their own way, now and then */
+  const vrAll = {};
+  /* does one more voice fit on the line to c? What waits for a slow line waits mostly in the system's own buffers, where bufferedAmount
+     does not see it, and every message of the game after it waits too. A ping goes the same way behind all of it, and every
+     browser answers it by itself. Later than this line's best by VR_SOFT, twice: one voice fewer at a time (who began first is
+     kept whole, instead of all of them in shreds). By VR_HARD: none until it answers in time, and if that comes again soon none for a while.
+     More again after some seconds, longer each time it proves too much */
+  function vrFits(c, id) {
+    const now = Date.now(); let p = c.vrP;
+    const cut = n => { if (n >= p.max) return; p.hold = now - p.cut < 3 * p.hold ? Math.min(60e3, 2 * p.hold) : 3e3; p.max = n; p.cut = p.up = now; };
+    if (!p) { p = c.vrP = {at: 0, wait: false, n: 0, best: 800, rtt: 0, soft: 0, hard: 0, max: VR_VOICES, hold: 3e3, cut: 0, up: 0, who: new Map()};
+      c.on('pong', d => { if (!p.wait || String(d) !== 'v' + p.n) return; p.wait = false; p.rtt = Date.now() - p.at; p.best = Math.min(p.best, p.rtt); p.soft = p.rtt > p.best + VR_SOFT ? p.soft + 1 : 0; }); }
+    if (!p.wait && now - p.at > VR_ASK) { if (now - p.at > 3e3) p.rtt = p.soft = 0; p.wait = true; p.at = now; try { c.ping('v' + ++p.n); } catch (e) {} }
+    for (const [k, t] of p.who) if (now - t > 700) p.who.delete(k);
+    p.who.set(id, now);
+    if (Math.max(p.rtt, p.wait ? now - p.at : 0) > p.best + VR_HARD) { if (now - p.hard > 1500) { if (now - p.hard < 10e3) cut(0); p.hard = now; } return false; }
+    if (p.soft >= 2) { p.soft = 0; cut(Math.max(1, Math.min(p.who.size, p.max) - 1)); }
+    if (p.max < VR_VOICES && now - p.up > p.hold) { p.max++; p.up = now; }
+    let i = 0; for (const k of p.who.keys()) { if (k === id) break; i++; }
+    return i < p.max;
+  }
+  function roomVr(ws, r, m, raw) {
+    const no = why => { if (Date.now() - (ws.vrNo || 0) > 5e3) { ws.vrNo = Date.now(); send(ws, {t: 'vr', from: 'server', to: ws.id, code: r.code, err: why}); } };
+    if (!VR_ALL || raw.length > VR_MAX || !Array.isArray(m.to) || !Array.isArray(m.d) || !m.d.length || m.d.length > 4) return;
+    if (!vrPour(ws, 'vrN', ...VR_PLAYER_N, 1) || !vrPour(ws, 'vrB', ...VR_PLAYER, raw.length)) return;
+    if (!adult(ws)) return no(notWhy(ws));
+    if (isMon(r, ws)) return no('mon');
+    if (r.meta && r.meta.ph === 'night' && r.dead && r.dead.has(ws.id)) return no('dead');
+    let n = 0; for (const x of m.d) { if (typeof x !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(x)) return; n += x.length; }
+    if (n > VR_D) return;
+    const to = new Set(m.to.slice(0, 16)), L = [], out = JSON.stringify({t: 'vr', from: ws.id, code: r.code, q: m.q & 65535, c: m.c === 1 ? 1 : 0, b: m.b ? 1 : undefined, d: m.d});
+    for (const c of r.socks) if (c !== ws && to.has(c.id) && c.readyState === 1 && c.bufferedAmount < VR_SLOW && adult(c) && !apart(c, ws) && !isMon(r, c) && vrFits(c, ws.id) && vrPour(c, 'vrE', ...VR_EAR, out.length)) L.push(c);
+    if (!L.length) return;
+    if (!vrPour(r, 'vrB', VR_ROOM, VR_ROOM, out.length * L.length) || !vrPour(vrAll, 'b', VR_ALL, VR_ALL, out.length * L.length)) return no('busy');
+    for (const c of L) send(c, out);
+  }
   /* returns true when the message was one of ours (handled or dropped), false to let the relay carry on */
   function room(ws, r, m, raw) {
     if (m.t === 'chat') { roomChat(ws, r, m); return true; }
     if (m.t === 'rtc') { roomRtc(ws, r, m, raw); return true; }
     if (m.t === 'vs') { roomVs(ws, r, m, raw); return true; }
+    if (m.t === 'vr') { roomVr(ws, r, m, raw); return true; }
     return false;
   }
   /* a game that closed takes its chat with it (there was nothing stored; this forgets who chatted there) */
@@ -185,7 +238,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
       const username = (Math.floor(Date.now() / 1e3) + TURN_TTL) + ':' + (ws.acc || ws.id);
       L.push({urls: TURN, username, credential: createHmac('sha1', TURN_SECRET).update(username).digest('base64')});
     }
-    send(ws, {t: 'ice', from: 'server', to: ws.id, ice: L, ttl: TURN_TTL});
+    send(ws, {t: 'ice', from: 'server', to: ws.id, ice: L, ttl: TURN_TTL, vr: VR_ALL ? 1 : undefined});
   }
 
   /* ---------- friend messages (end-to-end encrypted by the pages) ---------- */

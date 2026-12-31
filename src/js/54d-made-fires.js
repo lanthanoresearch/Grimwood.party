@@ -38,7 +38,11 @@ const madeFirePts = () => mfAll().filter(f => mfState(f) == 2).map(f => add(f.p,
 /* ---------- the kit ---------- */
 const kitN = e => e.pk && !e.mon ? e.pk.fkit | 0 : 0;
 const kitFull = e => kitN(e) > MKF.kitMax - MKF.kit;
-function kitTakes(e, it) { e.pk.fkit = min(MKF.kitMax, kitN(e) + (it.n || MKF.kit)); return true }
+/* (what does not fit stays in the tin where it lies) */
+function kitTakes(e, it) {
+  const n = it.n || MKF.kit, t = min(n, MKF.kitMax - kitN(e)); e.pk.fkit = kitN(e) + t;
+  if (n > t) { it.n = n - t; G.items.push(it); G.dirty.set(it.id, it) } return true;
+}
 const hasStick = e => !!e.tool && e.tool.k == 'stick' && !e.fh;
 /* the fire kit in the hand, and the stick it is used with (the stick waits in e.wt while the kit is out) */
 const kitHeld = e => !!(e.tool && e.tool.k == 'fkit' && !e.fh);
@@ -80,6 +84,14 @@ function mfFor(e) {
   const tr = kit ? 0 : 1;
   return {a: 'mkfire', b: {id: 'n'}, g, tr, t: on ? u.len : (tr ? MKF.tTorch : MKF.t) * (1 + .9 * mfRain(g)), s: tr ? 'Hold to make a fire' : 'Hold to break the stick and make a fire', p: add(g, [0, .1, 0])};
 }
+/* the kit in the hand and a stick, at a cold campfire (40-sim interact): the same work at the edge of its ring lights that one */
+function mfCamp(e) {
+  if (!kitHeld(e) || !mfCould(e)) return null;
+  const r = structNear(e.pos[0], e.pos[2], 9); if (!campCold(r)) return null;
+  const c = fireP(r), u = e.use, on = u && u.k == 'mkfire' && u.sp, d = dist2(c, e.pos); if (d > 2.5 || abs(c[1] - e.pos[1]) > 2 || !on && hypot(e.vel[0], e.vel[2]) > 2.6) return null;
+  const q = min(1, .95 / max(d, .01)), x = lerp(e.pos[0], c[0], q), z = lerp(e.pos[2], c[2], q), g = on ? u.sp : [x, surf(x, z, e.pos[1] + .6), z];
+  return {a: 'mkfire', b: {id: 'n'}, camp: r, g, tr: 0, t: on ? u.len : MKF.t * (1 + .9 * mfRain(g)), s: 'Hold to light the campfire', p: add(g, [0, .1, 0])};
+}
 const lookFlat = (e, p) => { const d = hypot(p[0] - e.pos[0], p[2] - e.pos[2]); return d < .4 ? 0 : abs(wrapA(atan2(p[0] - e.pos[0], p[2] - e.pos[2]) - (e.look ?? e.yaw))) };
 /* on an old black spot, exactly there */
 function mfSnap(p) { for (const f of mfAll()) if (!mfState(f) && dist2(f.p, p) < .9 && abs(f.p[1] - p[1]) < .6) return [...f.p]; return p }
@@ -118,7 +130,7 @@ function mfCatch(e, x) {
 function mfMake(e, x) {
   if (x.tr) { if (!hasStick(e) || !torchLit(e)) return; e.tool = null }
   else { if (!kitHeld(e) || !stickFor(e)) return; e.pk.fkit = max(0, kitN(e) - 1); e.wt = null; e.tool = null }   // (the tin goes back on the belt, the stick is gone)
-  refreshHold(e); settle(e); mfLight(x.g, e.id);
+  refreshHold(e); settle(e); if (x.camp) kindle(e, {r: x.camp, p: fireP(x.camp), kit: 1}); else mfLight(x.g, e.id);
 }
 function mfLight(p, by) {
   const L = mfAll(), old = L.find(f => !mfState(f) && dist2(f.p, p) < .9);

@@ -3,9 +3,9 @@
 Voice chat goes straight between players' browsers (WebRTC, encrypted). The game server only passes the
 connection offers between adults in the same game (`rtc` messages, see docs/PROTOCOL.md) and hands out the
 addresses to try (`ice`). Most connections work with STUN alone. When a player is behind a strict NAT (phones on
-mobile data behind carrier NAT, offices, schools) the audio needs a relay: a TURN server. Without one those players
-do not hear each other (the Voice tab and a message tell them the connection could not be made, and it retries);
-nothing else breaks.
+mobile data behind carrier NAT, offices, schools) the audio needs a relay: a TURN server. Without one, or while it does
+not answer, the game server itself passes their voices on over the websocket (`vr` messages), so they still hear each
+other; TURN is quicker (UDP: a lost packet does not hold up the ones after it) and keeps that work off the game server.
 
 ## On our own server (installed by install.sh)
 
