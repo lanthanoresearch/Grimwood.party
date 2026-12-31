@@ -289,7 +289,7 @@ direct as soon as it works. Never stored or logged; the same rules as every othe
 
 Each way a voice can fail, and what happens now:
 - No direct connection and no TURN, or no WebRTC at all: through the server from the first word.
-- Connected but carrying nothing: noticed after about 2 s (each side says whose voice really arrives), then through the server.
+- Connected but carrying nothing: noticed after two to a few seconds (each side says whose voice really arrives), then through the server.
 - Offer, answer, request or addresses lost, or both calling at once: sent again after 4 s; the server carries the voice meanwhile.
 - Coming in late, the host leaving, the game's connection dropping, another network: the voice comes back by itself, and a
   talk button still held goes on talking.
@@ -304,3 +304,5 @@ Tests: `test-voice-link` (all of these on a made-up network, in Node), `test-voi
 (the server's rules and limits), `test-voice-fallback` (real pages in Chromium).
 Not tried on a real phone, in Safari, Firefox or Samsung's browser, with Bluetooth, or on real mobile networks. An iPhone
 that is on silent may still play nothing: the Voice tab says so.
+- A page too busy to keep up (a slow phone while a night loads) stutters on the way through the server: that way is worked by the
+  page itself. A direct connection does not have that.

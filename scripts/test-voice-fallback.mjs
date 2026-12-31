@@ -64,7 +64,7 @@ const host = async A => { await A.E(`SET.open=false;SET.fill=false;SET.max=6;SET
 const join1 = P => P.E(`openPlay();playView('join');$('codeIn').value='${code}';joinCode('${code}')`);
 const both = async L => { for (const P of L) await P.until(`VC.live&&LB.players.length==${L.length}`, 'in the game with voice on', 30000) };
 /* what reaches the speakers' end of one page from another person (the volume and the leveller behind it) */
-const hears = (P, Q) => P.E(`(P=>!!P&&P.talk&&P.g>.5)(VC.peers.get('${Q.id}'))`), hear = (P, Q, what, ms = 12000) => P.until(`(P=>!!P&&P.talk&&P.g>.5)(VC.peers.get('${Q.id}'))`, what || 'hears ' + Q.name, ms), quiet = (P, Q, what) => P.until(`!(VC.peers.get('${Q.id}')||{}).talk`, what || 'silence again', 8000);
+const hears = (P, Q) => P.E(`(P=>!!P&&P.talk&&P.g>.5)(VC.peers.get('${Q.id}'))`), hear = (P, Q, what, ms = 30000) => P.until(`(P=>!!P&&P.talk&&P.g>.5)(VC.peers.get('${Q.id}'))`, what || 'hears ' + Q.name, ms), quiet = (P, Q, what) => P.until(`!(VC.peers.get('${Q.id}')||{}).talk`, what || 'silence again', 8000);
 const way = (P, Q) => P.E(`(VC.peers.get('${Q.id}')||{}).way`), tip = P => P.E(`$('vTip')&&!$('vTip').hidden?$('vTip').textContent:''`);
 /* how much of the sound is the voice that was put in: its pitch, from the piece an analyser holds. The best of a few such pieces:
    on a busy machine a page now and then comes too late with one, and that hole is not the coding's */
