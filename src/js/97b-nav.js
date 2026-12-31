@@ -123,8 +123,6 @@ function navNear(cur, list, x, y) {
     (v ? Q : Z).push(k);
   }
   if (W) return W;
-  /* what is left of the list you are in, out of sight, comes before what stands round it in plain sight */
-  if (y) for (const p of S_) { if (Q.some(k => p.contains(k.e))) break; const I = Z.filter(k => p.contains(k.e)); if (I.length) { Q.splice(0, Q.length, ...I); break } }
   if (!Q.length && y) Q.push(...Z.length ? Z : F);
   for (let p = cur.parentElement; p; p = p.parentElement) {
     const I = Q.filter(k => p.contains(k.e) && (y || !k.side)); if (!I.length) { if (p == document.body) break; continue }
@@ -135,8 +133,8 @@ function navNear(cur, list, x, y) {
     if (Q.some(k => k.f + k.q.h <= n.f + 1 && !p.contains(k.e) && min(k.q.r, C.r) - max(k.q.l, C.l) > 8 && !S_.some(q => q.contains(n.e) && !q.contains(k.e)))) continue;
     const s = k => navGap(ax, k.q.l, k.q.r) * 10 + abs(k.q.x - C.x) * .1;
     const t = row.reduce((a, b) => s(b) < s(a) ? b : a, n);
-    /* (the nearest row is far off to the side, and something else stands right over or under you: that) */
-    if (navGap(ax, t.q.l, t.q.r) > innerWidth * .35) { const u = Q.filter(k => min(k.q.r, C.r) - max(k.q.l, C.l) > 8); if (u.length) return u.reduce((a, b) => b.f < a.f ? b : a).e }
+    /* (the nearest row is far off to the side, and something else stands right over or under you: that. Not in a page that scrolls: it is gone through row by row) */
+    if (navGap(ax, t.q.l, t.q.r) > innerWidth * .35 && !S_.some(q => q.contains(t.e))) { const u = Q.filter(k => min(k.q.r, C.r) - max(k.q.l, C.l) > 8); if (u.length) return u.reduce((a, b) => b.f < a.f ? b : a).e }
     return t.e;
   }
   /* sideways, nothing beside it: the nearest on that side, if it is anywhere near that height (a leap from the foot of a
