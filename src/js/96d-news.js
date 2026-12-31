@@ -6,6 +6,14 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31t', date: '2026-12-31', title: 'The Skinwalker turns, the Pale One hears', items: [
+    'The Skinwalker changes in a new way: its body twists straight into a person\'s, joint by joint. As a person it wears no clothes and looks as dead as the monster.',
+    'The Pale One sees by sound. Every noise shows what is around it for a while, and people who move give themselves away. It clicks as fast as you press, and each click reaches further.',
+    'Who the monsters are, and which kind, is a secret from the others now. You can turn that off when you set up a game.',
+    'The Pale One and the Skinwalker have new, real sounds: voices, breath, clicks, steps and the change. Rain on a roof and flares sound real too.',
+    'New pictures on the buttons. Each one shows what it does.',
+    'Birds and bats no longer freeze in the opening scene. Crows fly home across the sunset.',
+  ]},
   {id: '2026-12-31s', date: '2026-12-31', title: 'Walkie-talkies, and public or private', items: [
     'The walkie-talkie: it clips to your chest, and you just talk. Anyone else who has one hears you from far across the map, with a crackle. Close by you sound normal.',
     'Hills, low ground and silos break it up, and sometimes nothing gets through. Pick one on the Belt page, or find one in houses, barns, cabins, camps and wrecks.',
