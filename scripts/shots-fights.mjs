@@ -1,6 +1,6 @@
 // How each kind of monster fights, as strips to judge by eye: eight moments of an attack in a row, from the side, from the
 // victim's eyes and from its own, the Beast's (upper rows) over the Pale One's (lower rows).
-// Usage: node scripts/build.mjs && node scripts/shots-fights.mjs [only=quick,run,down,held,grab,bite,throat,shake,fling,drag,hit,leap,stab,hurl] [kinds=b,p] [views=side,vic,own] [out=.shots-gp/fights] [w=300 h=270] [n=8] [q=low]
+// Usage: node scripts/build.mjs && node scripts/shots-fights.mjs [only=quick,run,down,held,grab,bite,throat,shake,fling,drag,hit,leap,stab,hurl] [kinds=b,p] [views=side,vic,own] [out=.shots-gp/fights] [fov=.42] [w=300 h=270] [n=8] [q=low]
 //   one picture a scene: out/<scene>.png
 import {writeFileSync} from 'node:fs';
 import {boot} from './lib-gp.mjs';
@@ -22,7 +22,7 @@ const SC = {
   hit: {r: 5, at: [0, 42], I: {1: `hurtMon(G.me,40,h,'revolver')`}},
   leap: {r: 9, js: lie, wait: 90, at: [18, 90], I: {0: 'IN.d.jump=1', 14: 'IN.d.jump=0'}},
   /* the finishing moves (46f): a tap or the control held down, from the front, from behind, off the ground */
-  ...Object.fromEntries([['choke', 'f', 0, 235], ['swipe', 'f', 1, 190], ['pull', 'b', 0, 220], ['crush', 'b', 1, 220], ['snap', 'b', 0, 160], ['nape', 'b', 0, 220], ['knee', 'l', 0, 180], ['rend', 'l', 1, 220], ['press', 'l', 0, 210], ['lthroat', 'l', 0, 220]].map(([k, g, big, to]) =>
+  ...Object.fromEntries([['choke', 'f', 0, 110], ['swipe', 'f', 1, 105], ['pull', 'b', 0, 86], ['crush', 'b', 1, 105], ['snap', 'b', 0, 60], ['nape', 'b', 0, 90], ['knee', 'l', 0, 70], ['rend', 'l', 1, 105], ['press', 'l', 0, 90], ['lthroat', 'l', 0, 100]].map(([k, g, big, to]) =>
     [k, {r: g == 'l' ? 1.9 : 2.3, js: g == 'l' ? lie : g == 'b' ? 'h.yaw=h.look=0' : '', wait: g == 'l' ? 90 : 14, at: [80, 80 + to], I: {0: 'IN.e.grab=1', 80: `m.ai=null;IN.e.grab=1;IN.d.grab=${big}`, 110: 'IN.d.grab=0'}}])),
   dash: {r: 2.3, js: `h.yaw=h.look=PI;window.__tr={i:991,x:m.pos[0]+.1,y:m.pos[1],z:m.pos[2]+4.2}`, tree: 1, at: [66, 130], I: {0: 'IN.e.grab=1', 64: 'IN.e.atk=1'}},
   body: {r: 2.0, js: lie + `;h.life=1`, wait: 90, at: [10, 300], I: {0: `killH(h,'claw')`, 60: 'IN.e.grab=1', 130: 'IN.d.fwd=1', 200: 'IN.d.fwd=0', 230: 'IN.e.thr=1'}},
@@ -54,7 +54,7 @@ await Promise.all(KINDS.map(async kind => {
       await g.E('__step(1);0');
       if (i != T[k]) continue;
       log += await g.E(`(()=>{const m=G.me,h=__h,a=m.anim;for(const v in __sheet){const P=m.rig.w,hw=h.rig.w;
-        if(v=='side'){const c=mix3(m.pos,h.pos,dist2(m.pos,h.pos)>5?.25:.5),o=add(c,[6.4,1.7,-.4]);o[1]=max(o[1],terrainH(o[0],o[2])+.5);CAMV.force=[o,norm(sub(add(c,[0,1.25,0]),o)),.42,4]}
+        if(v=='side'){const c=mix3(m.pos,h.pos,dist2(m.pos,h.pos)>5?.25:.5),o=add(c,[6.4,1.7,-.4]);o[1]=max(o[1],terrainH(o[0],o[2])+.5);CAMV.force=[o,norm(sub(add(c,[0,1.25,0]),o)),${+arg('fov', .42)},4]}
         else if(v=='front'){const c=mix3(m.pos,h.pos,.5),f=dirOf(m.yaw),o=add(add(c,mul(f,5)),[2.6,1.4,0]);CAMV.force=[o,norm(sub(add(c,[0,1.3,0]),o)),.42,4]}
         else if(v=='vic'){const e=add(hw.hea,mul(m3v(hw.Rh||[1,0,0,0,1,0,0,0,1],[0,.08,.30]),1)),t=mix3(P.che,P.hea,.5);CAMV.force=[e,norm(sub(t,e)),.75,2]}
         else CAMV.force=null;
