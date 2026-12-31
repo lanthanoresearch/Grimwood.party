@@ -48,6 +48,18 @@ self.addEventListener('fetch', e => {
   })));
 });
 
+/* what the page had fetched before there was a service worker (its first visit): taken over from the browser's own cache, never
+   from the network, so the second visit starts from the device and playing without a connection works (99-boot) */
+self.addEventListener('message', e => {
+  if (!e.data || e.data.gw !== 'keep' || !Array.isArray(e.data.L)) return;
+  e.waitUntil(caches.open(KEPT).then(async k => {
+    for (const u of e.data.L.slice(0, 80)) try {
+      const url = new URL(u), key = url.origin === location.origin && keptKey(url); if (!key || await k.match(key)) continue;
+      const r = await fetch(u, {cache: 'only-if-cached', mode: 'same-origin'}); if (r.status === 200) await k.put(key, r);
+    } catch (x) {}
+  }));
+});
+
 /* ---------- notifications from friends (Web Push; server/social.js sends them) ----------
    The text is made here from what the server sends ({k: inv|req|play|on|test, n: name, c: game code, id, fc, yes}).
    Names go through the same family-friendly filter as in the game when the player has it on (ff). */

@@ -19,14 +19,16 @@ let bad = 0; const ok = (c, t) => { console.log((c ? '  ok   ' : '  FAIL ') + t)
   const caches = {open: async n => stores.get(n) || (stores.set(n, new Store()), stores.get(n)), keys: async () => [...stores.keys()], delete: async n => stores.delete(n), match: async q => { for (const s of stores.values()) { const r = await s.match(q); if (r) return r } }};
   const worker = async (v, H) => {
     const on = {}, src = readFileSync(join(root, 'src/sw.js'), 'utf8').replace('__VERSION__', v).replace('/*__HASH__*/', Object.entries(H).map(([k, h]) => `'${k}': '${h}'`).join(', ')).replace('/*__FILTER__*/', '');
-    new Function('self', 'caches', 'fetch', 'location', 'Request', src)({addEventListener: (k, f) => on[k] = f, skipWaiting() {}, clients: {claim() {}}, registration: {scope: O + '/'}}, caches, async q => { net.push(full(q)); return {ok: true, status: 200, clone() { return this }} }, {origin: O}, class { constructor(u) { this.url = full(u) } });
+    new Function('self', 'caches', 'fetch', 'location', 'Request', src)({addEventListener: (k, f) => on[k] = f, skipWaiting() {}, clients: {claim() {}}, registration: {scope: O + '/'}}, caches, async (q, o) => { if (!o || o.cache != 'only-if-cached') net.push(full(q)); return {ok: true, status: 200, clone() { return this }} }, {origin: O}, class { constructor(u) { this.url = full(u) } });
     let p; on.activate({waitUntil: q => p = q}); await p;
-    return async u => { net = []; let p; on.fetch({request: {url: O + u, method: 'GET', mode: 'cors'}, respondWith: q => p = q}); await p; await sleep(5); return net.length };
+    const get = async u => { net = []; let p; on.fetch({request: {url: O + u, method: 'GET', mode: 'cors'}, respondWith: q => p = q}); await p; await sleep(5); return net.length };
+    get.keep = async L => { let p; on.message({data: {gw: 'keep', L: L.map(u => O + u)}, waitUntil: q => p = q}); await p }; return get;
   };
   const P = '/assets/ui/things.webp?v=1', M = '/assets/models/human.bin?v=5', a = await worker('one', {'assets/ui/things.webp': 'aa', 'assets/models/human.bin': 'bb'}); await a(P); await a(M);
   ok(await a(P) == 0, 'the second time the pictures come from the device');
-  const b = await worker('two', {'assets/ui/things.webp': 'aa', 'assets/models/human.bin': 'cc'});
+  const b = await worker('two', {'assets/ui/things.webp': 'aa', 'assets/models/human.bin': 'cc', 'assets/models/feet.bin': 'dd'});
   ok(await b(P) == 0, 'and after an update too, when they are the same'); ok(await b(M) == 1, 'a file that did change is fetched again, whatever its address says'); ok(await b(M) == 0, 'and is kept from then on');
+  await b.keep(['/assets/models/feet.bin?v=5']); ok(await b('/assets/models/feet.bin?v=5') == 0, 'what the page fetched on the first visit, before it was there, is kept too');
   const built = readFileSync(join(root, 'sw.js'), 'utf8'); ok(/'assets\/ui\/things\.webp': '\w{10}'/.test(built), 'the built service worker knows what is in each file');
 }
 
@@ -60,7 +62,7 @@ try {
     const ctx = await b.newContext({serviceWorkers: 'block'}), one = async v => {
       const p = await ctx.newPage(); await p.addInitScript(navInit, {store: {name: 'Ada'}, warned: true, ps: false}); await p.addInitScript(() => { window.__T = window.__PKEEP = window.__NOAUDIO = 1; try { localStorage.setItem('gw_age', '{"v":"a"}') } catch (e) {} });
       await p.goto(url, {waitUntil: 'commit'}); await p.waitForFunction(() => window.__E); await p.evaluate(() => window.__ready);
-      const n = await p.evaluate(v => window.__E(`(async()=>{let n=0;PKEEP.v='${v}';HUM={};PR.ch=1;portDraw=()=>{n++;const c=document.createElement('canvas');c.width=c.height=92;c.getContext('2d').fillRect(9,9,60,60);return c};const e=portEl(AP0,{w:46,h:46,frame:'bust'},'av');document.body.append(e);for(let i=0;i<60&&!e.classList.contains('in');i++)await new Promise(r=>setTimeout(r,25));const in1=e.classList.contains('in'),q=e.querySelectorAll('canvas').length;await new Promise(r=>setTimeout(r,300));return[in1,n,q,e.querySelectorAll('canvas').length]})()`), v); await p.close(); return n.join();
+      const n = await p.evaluate(v => window.__E(`(async()=>{let n=0;PKEEP.v='${v}';HUM={};PR.ch=1;portDraw=()=>{n++;const c=document.createElement('canvas');c.width=c.height=92;c.getContext('2d').fillRect(9,9,60,60);return c};const e=portEl(AP0,{w:46,h:46,frame:'bust'},'av');document.body.append(e);for(let i=0;i<60&&!e.classList.contains('in');i++)await new Promise(r=>setTimeout(r,25));const in1=e.classList.contains('in'),q=e.querySelectorAll('canvas').length;for(let i=0;i<200;i++){const k=await portKept('bust46x46'+portKey(AP0));if(k&&!k.old)break;await new Promise(r=>setTimeout(r,50))}return[in1,n,q,e.querySelectorAll('canvas').length]})()`), v); await p.close(); return n.join();
     };
     const a = [await one('1'), await one('1'), await one('2'), await one('2')]; ok(a.join(' ') == 'true,1,1,1 true,0,1,1 true,1,1,1 true,0,1,1', 'a portrait is drawn once and kept; after an update it is shown and made again ' + a.join(' ')); await ctx.close();
   }
@@ -95,7 +97,7 @@ try {
       await E(`openCust('head');loPopOpen();0`); await sleep(250); await E(`document.querySelectorAll('.loPickN,.loBtnN').forEach(e=>e.textContent='WWWWWWWWWWWW');0`); await check('loadouts' + T, 'loPickN'); await E(`loPopClose();closeCust();0`);
       await E(`DLG.on&&dlgClose();show('menu');$('mloPick').hidden=false;$('mloName').textContent='WWWWWWWWWWWW';0`); await sleep(150); await check('home' + T, '#mloName');
       await nm(W); await E(`createGame(false);LB.stage=1;lobbyUI();$('bStage').click();0`); await sleep(300);
-      await E(`LB.players=LB.players.filter(p=>p.id==Net.id);LB.players.push(...['${W}','Night Stalker','Marabelle Quin'].map((name,i)=>({id:'x'+i,pid:'x'+i,name,ap:null,role:'ehe'[i],fc:i?'':FR.fr[0].fc})));lobbyUI();0`); await sleep(200); await check('lobby' + T, '.pnm');
+      await E(`LB.players=LB.players.filter(p=>p.id==Net.id);LB.players.push(...['${W}','Night Stalker','Marabelle Quin'].map((name,i)=>({id:'x'+i,pid:'x'+i,name,ap:null,role:'ehe'[i],fc:i?'':FR.fr[0].fc})));lobbyUI();0`); await sleep(200); await check('lobby' + T, '#soloH');
       await E(`$('bLobLoad').click();0`); await sleep(200); await E(`document.querySelectorAll('.lobcn,.lobloadn,#lobLoDT').forEach(e=>e.textContent='WWWWWWWWWWWW');0`); await check('lobby loadouts' + T); await E(`$('bLobLoX').click();lobbyLeave();toMenu();0`); await sleep(150);
       await E(`frOpen();0`); await sleep(500); await check('friends' + T, '.frt b'); await E(`$('frTD').click();0`); await until('PROF.dir&&PROF.dir.L.length>0'); await sleep(250); await check('find players' + T, '.frt b');
       await E(`profOpen({id:${JSON.stringify(bots[0].me.id)}});0`); await until('PROF.p&&!PROF.p.stub'); await sleep(250); await check('profile' + T, '.pfn'); await E(`frClose(true);chpShow('dm',FR.fr[0].id);0`); await sleep(300); await check('chat' + T); await E(`chpClose();0`).catch(() => 0);

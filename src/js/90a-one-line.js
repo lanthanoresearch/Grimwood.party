@@ -5,7 +5,7 @@
    Measured once, just before it is first seen, and again only when its words, its place or the text size change. */
 const ONEL = {
   min: 11, was: new WeakMap(), ro: null,
-  sel: '#nm,.nmbig,#mloName,.loPickN,.loBtnN,.lobloadn,.lobcn,#lobLoDT,.pnm,.pfn,.acn>b,.frt b,.chfrt>b,.chtht>b,.chprn>b,#tbl .ra>b,#enW,#spName,.pct>b',
+  sel: '#nm,#soloH,.nmbig,#mloName,.loPickN,.loBtnN,.lobloadn,.lobcn,#lobLoDT,.pnm,.pfn,.acn>b,.frt b,.chfrt>b,.chtht>b,.chprn>b,#tbl .ra>b,#enW,#spName,.pct>b',
 };
 /* how wide the words are and how much room they have, in the page's own pixels (a pop-up may still be growing). Words with a
    badge beside them (a flex row) are measured without it: the badge goes on */
@@ -25,7 +25,7 @@ function oneFit(L) {
   for (let i = 0; i < 4 && M.length; i++) {   // (once is enough, but for a badge or letters that do not shrink evenly)
     M = M.map(m => ({...m, w: oneWide(m.e, m.cs), room: oneRoom(m.e, m.cs)})).filter(m => m.w > m.room + .05 && m.z > ONEL.min);
     /* its line stays as high as it was: nothing around it moves */
-    for (const m of M) { m.z = max(ONEL.min, floor((m.z * m.room / m.w - .02) * 20) / 20); m.e.style.fontSize = m.z + 'px'; if (m.lh != 'normal') m.e.style.lineHeight = m.lh }
+    for (const m of M) { m.z = max(ONEL.min, floor((m.z * m.room / m.w - .02) * 20) / 20); m.e.style.setProperty('font-size', m.z + 'px', 'important'); if (m.lh != 'normal') m.e.style.lineHeight = m.lh }
   }
   for (const e of L) ONEL.was.set(e, key(e));
 }
@@ -45,5 +45,5 @@ if (typeof ResizeObserver == 'function' && typeof MutationObserver == 'function'
   }).observe(document.body, {childList: true, subtree: true, characterData: true});
   let t = 0; const later = () => { cancelAnimationFrame(t); t = requestAnimationFrame(oneAll) };
   addEventListener('resize', later); new MutationObserver(later).observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
-  document.fonts && document.fonts.ready.then(later);
+  document.fonts && document.fonts.addEventListener('loadingdone', later);
 }
