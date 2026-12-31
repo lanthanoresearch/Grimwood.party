@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31l', date: '2026-12-31', title: 'Poorer eyes, and a click of its own', items: [
+    'The Pale One sees about half as far as the Beast now. Use its sound sight to find people.',
+    'As the Pale One you can click whenever you want, with the button the Beast roars with. It shows you the woods for a moment, but people can hear it. With its sound sight on, it still clicks by itself.'
+  ]},
   {id: '2026-12-31j', date: '2026-12-31', title: 'Pictures at once', items: [
     'The pictures and icons in Customize are there when you open it, not after a wait. After an update much less has to load again.',
     'A long name shrinks until it fits on one line, everywhere names are shown.'
