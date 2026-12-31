@@ -1105,3 +1105,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **391.** (Dec 31, about 5:40 PM Central; the freeze fix was not live yet)
 
 > Now lobby seems fine
+
+**392.** (Dec 31, about 5:42 PM Central)
+
+> Amd aiming too. So it was probably nothing? I did hit get newest update and it said I had it
