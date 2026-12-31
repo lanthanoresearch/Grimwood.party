@@ -1,8 +1,8 @@
 // The fourth monster, the Shrike (docs/work/shrike.md, docs/work/four-monsters.md): its numbers, who gets it, and what it is
 // doing (53g wingOf) on every page; how it flies, what stops it, the fall that crushes, the snatch, being shot down. Logic only, in Node.
-// Usage: node scripts/test-shrike.mjs [part=cast,state,fly,cover,edge,fall,taken,carry,shot,off,body,each,secret]
+// Usage: node scripts/test-shrike.mjs [part=cast,state,fly,cover,edge,fall,taken,carry,shot,off,each,secret]
 import {bootNode} from './lib-node-game.mjs';
-const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,state,fly,cover,edge,fall,taken,carry,shot,off,body,each,secret').split(','), P = k => PART.includes(k);
+const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,state,fly,cover,edge,fall,taken,carry,shot,off,each,secret').split(','), P = k => PART.includes(k);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: 5, day: false, pre: "SET.mon=2;SET.mk='f';SET.wake=0;SET.wx=1"}), E = g.ev, J = s => JSON.parse(E(`JSON.stringify(${s})`));
 E(`window.__s=monsters()[0];window.__drive=(e,n,I)=>{for(let i=0;i<n;i++){T0+=1/30;for(const o of G.ents){o.ai=null;o.own=o===G.me?Net.id:'x'+o.id;G.rin[o.id]={...IDLE,yaw:o.look||0}}G.rin[e.id]={...IDLE,yaw:0,pitch:0,...I(i,e)};logic(1/30)}};
@@ -103,6 +103,25 @@ if (P('shot')) {
 if (P('off')) {
   const r = J(`(()=>{const m=__s,[x,z]=__O,R={},o=G.setup.opt,was=o.mnv;o.mnv=false;R.on=monSightOn();__at(m,x,z);m.wing=null;__drive(m,10,i=>({q:i==0}));R.air=wingOf(m).air;const h=__vic(x,z);__at(m,x,z,9);m.pos[0]+=.3;m.ground=false;let j=0;while(!m.ground&&j++<90)__drive(m,1,()=>({}));R.life=h.life;R.st=m.state;o.mnv=was;return R})()`);
   ok(!r.air && r.life < 70 && r.st == 'ok', 'without its power it stays on foot, and still comes down on people', r);
+}
+/* its own difficulty (39bb): in the air as on foot */
+if (P('each')) {
+  const r = J(`(()=>{const m=__s,[x,z]=__O,mx=m.mx,R={L:[],hit:[],fall:[],foot:[],air:[],up:[],sen:[]};for(const l of [0,1,3]){m.mx={l};R.L.push(mkMonster({mtype:3,mx:{l}}).maxLife);R.sen.push(monSen(m));
+    let h=__vic(x,z+2);monHitH(m,h,20,[0,0,1],.3,'claw',[...h.pos]);R.hit.push(100-h.life);h=__vic(x,z);h.life=1e4;__air(m,x,z,9);m.pos[0]+=.3;__drive(m,1,()=>({atk:1,on:h.id}));let j=0;while(wingOf(m).dive&&j++<120)__drive(m,1,()=>({}));R.fall.push((1e4-h.life)/lerp(...MTYPES[3].fly.hurt,clamp((9-3)/17)));h.pos[0]+=60;
+    __at(m,x,z);m.wing=null;let v=0;for(let i=0;i<50;i++){__drive(m,1,()=>({mz:1,run:1}));v=max(v,hypot(m.vel[0],m.vel[2]))}R.foot.push(v);__air(m,x,z,20);v=0;let u=0;for(let i=0;i<40;i++){__drive(m,1,()=>({mz:1,run:1}));v=max(v,hypot(m.vel[0],m.vel[2]))}for(let i=0;i<20;i++){__drive(m,1,()=>({jumpHeld:1}));u=max(u,m.vel[1])}R.air.push(v);R.up.push(u);setState(h,'ok');h.life=100}m.mx=mx;return R})()`);
+  const q = (a, i) => a[i] / a[1], near = (v, w, e = .06) => Math.abs(v - w) < e; ok(r.L[0] < r.L[1] && r.L[2] / r.L[1] > 3.4, 'its own difficulty: life', r.L); ok(near(q(r.hit, 0), .7) && near(q(r.hit, 2), 1.6), 'blows', r.hit); ok(near(q(r.fall, 0), .7, .15) && near(q(r.fall, 2), 1.6, .32), 'the fall too', r.fall);
+  ok(near(q(r.foot, 0), .9) && near(q(r.foot, 2), 1.15) && near(q(r.air, 0), .9) && near(q(r.air, 2), 1.15) && near(q(r.up, 0), .9) && near(q(r.up, 2), 1.15), 'speed, on foot, through the air and up', [r.foot, r.air, r.up]); ok(r.sen.join() == '0.75,1,1.5', 'senses');
+  const o = J(`(()=>{const m=__s,[x,z]=__O,mx=m.mx,me=G.me,R={said:[]},s0=say;say=t=>{R.said.push(t)};m.mx={p:0};__at(m,x,z);m.wing=null;__drive(m,20,i=>({q:i<3?1:0,jumpHeld:i>10?1:0}));R.air=wingOf(m).air;R.other=monSightOn(monsters()[1]);const ai=mkMonAI(0,m);R.ai=shrikeAI(m,ai,{...IDLE},.05);G.me=m;R.how=howGoal(1);R.row=HOWM.map(([a,t])=>powerKey(a)?typeof t=='function'?t():t:'').join(' ');R.btn=typeof tBtns=='function'?tBtns(1).includes('sight'):0;R.aria=callOf(m).n;R.see=shrikeSay(m);G.me=me;const met=[...MW.met];G.setup.sec=1;MW.met.clear();R.un=howGoal(0);MW.met.add(m.id);R.met=howGoal(0);m.mx=mx;R.fly=howGoal(0);G.setup.sec=0;MW.met=new Set(met);say=s0;return R})()`);
+  ok(!o.air && o.other && o.ai === false, 'its own ability off: it stays on the ground, played by the AI too; the other one still flies', o); ok(!/fly|wing|air|sky|above/i.test(o.how + o.row + o.see) && !o.btn && /jump down on people/.test(o.how), 'and nothing on its own screen says that it could', o);
+  ok(!/Shrike|wings|flies|jumps down/.test(o.un) && /The Shrike jumps down on people/.test(o.met) && /The Shrike flies/.test(o.fly), 'a secret night: How to play names it once it is met, and then as it is tonight', o);
+}
+/* a secret night: until somebody has met it no word on their screen, and nothing anybody says, gives it away */
+if (P('secret')) {
+  const r = J(`(()=>{const said=[],me=G.me,keep=[say,toast,atAnswer],hear=S.hear;S.hear=1;say=t=>{said.push(['say',t])};toast=t=>{said.push(['toast',t])};atAnswer=(h,k,l)=>{if(l)said.push(['answer',l])};G.setup.sec=1;MW.met.clear();me.lastMon=null;
+    const [x,z]=__O,H=hunters();setState(me,'ok');me.life=100;H.forEach((h,i)=>{h.own=h===me?Net.id:null;if(h!==me){setState(h,'ok');h.life=100;h.kst=0;h.ai=mkHumAI(h.id);__at(h,x+i*2,z+3)}});me.ai=null;__at(me,x+30,z+30);monsters().forEach((m,i)=>{__at(m,x+20*i,z-24);m.wing=null;m.ai=mkMonAI(i,m);m.own=null});G.rin={};let t=0,dead=0;
+    for(;t<1500;t++){T0+=1/20;me.life=100;if(me.state=='ok')G.rin[me.id]={...IDLE,yaw:me.look};logic(1/20);const L=ASKUI.msg&&ASKUI.msg.line;if(L&&said[said.length-1]?.[1]!=L)said.push(['line',L]);mwMeet();if(MW.met.size||!alive(me))break;if(t%100==0){said.push(['how',howGoal(0)],['who',mwText(mwNight())]);if(t%500==0){howDraw();said.push(['page',$('hwK')?.textContent||''])}}}
+    dead=H.filter(h=>!alive(h)).length;[say,toast,atAnswer]=keep;S.hear=hear;G.setup.sec=0;return {t:r2(t/20),dead,met:MW.met.size,al:alive(me),said:[...new Set(said.map(x=>x.join(': ')))]}})()`);
+  const bad = r.said.filter(x => /Shrike|\bwings?\b|\bfl(y|ies|ying)\b|\bsky\b|from above|talon|beak/i.test(x)); ok(r.t > 5 && r.said.length > 1 && !bad.length, `a secret night, ${r.t} s with two of them about${r.dead ? ', ' + r.dead + ' dead' : ''}: not a word of it (${r.said.length} different things said)`, bad); if (process.argv.includes('say=1')) console.log(r.said.join('\n'));
 }
 ok(!g.errs || !g.errs.length, 'no errors', (g.errs || []).slice(0, 3));
 console.log(fails ? fails + ' failed' : 'shrike ok'); process.exit(fails || process.exitCode ? 1 : 0);
