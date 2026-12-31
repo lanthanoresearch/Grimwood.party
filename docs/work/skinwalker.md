@@ -29,6 +29,7 @@ for the season, never near to anybody who is there, with a bare face; drawn anew
 monster. Everything written for people (hunterStep, camFor, readInput, melee, tracks, walls, water) works on it as it is. From fm .5 it is
 the body in use: `skinIs(m)`. `skinNow(e)` gives whichever body someone has; `skinMan(e)` the person or null; `monShown(m)` is false
 while it is a person: whatever tells people of a monster near them asks that.
+As itself it has no column in the fighting table yet (46e `MFIGHT`): it strikes, grabs and kills with the Beast's times, numbers and words, and its own rig's arms (11g). As a person nothing asks that table.
 Its results (blows, kills) are the monster's own: `skinBlow`, causes `sk_none`, `sk_axe` and so on.
 
 **On the net**: `fo`, `fm`, `dp` (the look) and `ac` go with its snapshot while it is anything but itself. A page moves fm on by itself between
@@ -57,6 +58,7 @@ somebody lost (runs only unseen), first all the way to where it last heard or sa
 shape 5 to 9 m from whoever is alone, or when it can see that it is found out: a gun on it, somebody running from it, a blow. Farther off it gets
 behind something first. After 20 s without hearing or seeing them, after 45 s if it came no nearer for 15 of them, or after 100 s in all, it goes back to hunting as itself, unseen. After it has been driven off it does it again.
 Over six nights of 5 minutes with 7 people it killed 1 to 4 a night, 3 on average (the Beast 2 to 7 over three of them), as a person 20 to 32 % of the time; people know it from about 14 m.
+With everything joined on Dec 31 (three nights of 5 minutes, 7 people, Normal): 1.3 killed a night, the Beast 1.7 on the same nights; as a person 40 % of the time, known from 19 m.
 
 **The dead and the ones it left** (50c, 50d): as itself it stays over somebody as the others do, longer than they do (`MULL_KIND`). Somebody who dies under its
 hands while it is a person: it becomes itself over them and goes on from there (`skinOver`). As a person it does not walk up to whom it left for dead.

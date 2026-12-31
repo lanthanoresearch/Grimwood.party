@@ -15,6 +15,8 @@ E(`for(const e of G.ents)e.ai=null;window.__b=monsters().find(m=>mtypeOf(m)==0);
  window.__home=(m,f)=>{for(const i of G.items)i.lit=0;m.brn=0;__put(m,__O[0],__O[1],0);m.form=f;m.fm=f;m.fcN=0;m.pain=0;m.stagV=0;m.stag=0;m.tool=null;m.life=m.maxLife;skinClean(m);if(f)m.dis=skinLook();return m};0`);
 
 if (P('cast')) {
+  ok(J(`(()=>{const me=G.me,o=G.setup.opt,v=o.mnv;G.me=__s;const f=()=>[/shape of a person/.test(howGoal(true)),/like one of you/.test(howGoal(false))];o.mnv=true;const a=f();o.mnv=false;const b=f();o.mnv=v;G.me=me;return [...a,...b]})()`).join() == 'true,true,false,false', 'How to play tells of its shape, but not in a night without it');
+  ok(E(`['backhand','smash','ram','crush','slam','sk_axe'].every(h=>mfHow(__s,h)==h&&!!monDieTxt(h))&&Object.values(MFIGHT).every(r=>r.length<3)&&Object.keys(MFIGHT).every(k=>mfOf(__s,k)===(MFIGHT[k][2]||MFIGHT[k][0]))`), 'it fights and kills as the Beast does until it has a way of its own, in the Beast\'s words');
   ok(J(`monsters().map(mtypeOf).sort()`).join() == '0,1,2', 'one of each, with three monsters: all three');
   ok(E(`mwText(mwNight())`).includes('Skinwalker'), 'the sunset says which are about: ' + E(`mwText(mwNight())`));
   const cast = (k, n) => J(`castKinds('${k}',${n})`);
