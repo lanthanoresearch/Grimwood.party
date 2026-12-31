@@ -91,7 +91,7 @@ function limiter() {
  * @param o.barred   barred(code, account id) -> the host removed them from that game
  * @param o.unban    unban(code, host's account id, account id): that game's host asks them back in
  * @param o.titleOf  titleOf(text) -> a typed title through the game's own filter (chat.js loadTitles)
- * @param o.mayIn    mayIn(code, account id): may they come into that game, and so see it? (semi games, doors.js)
+ * @param o.mayIn    mayIn(code, account id): may they come into that game, and so see it? (a game of somebody who blocked them: doors.js)
  */
 export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred = () => false, unban = () => {}, mayIn = () => true, titleOf = () => '', NAME_MAX = 14}) {
   const FILE = join(DATA, 'accounts.json');
@@ -838,9 +838,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     /* hooks from the relay */
     closed: ws => unbind(ws),
     moved: (ws, left) => { if (!ws.acc) return; if (left) leftAt.set(ws.acc + '>' + left, Date.now()); touch(ws.acc); },   // a socket went into or out of a game (left: the code it left)
-    idOfFc: fc => byFc.get(fc) || '',
     // the people a game may be seen by are others now: the friends of everyone in it hear what they may see
-    doorsChanged: r => { for (const id of new Set([...r.socks].map(ws => ws.acc).filter(Boolean))) { const a = ACC.byId[id]; if (a) for (const f of others(a)) if (isOn(f)) tell(f, {t: 'fr', op: 'up', f: entry(a, f)}); } },
     roomChanged: r => { for (const ws of r.socks) if (ws.acc) touch(ws.acc); },
     fcOf: ws => { const a = accOf(ws); return a ? a.fc : undefined; },
     /* for chat.js: text chat, friend messages and voice */
@@ -849,6 +847,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     accOf, byId: id => typeof id == 'string' && ACC.byId[id] || null, byFc: fc => ACC.byId[byFc.get(norm(fc, 6))] || null,
     socksOf: id => socks.get(id) || new Set(),
     areFriends: (x, y) => !!(x && y && ACC.byId[x] && ACC.byId[x].fr[y]),
+    hasBlocked: (x, y) => !!(x && y && ACC.byId[x] && ACC.byId[x].blk[y]),
     blocked: (x, y) => !!(x && y && (ACC.byId[x] && ACC.byId[x].blk[y] || ACC.byId[y] && ACC.byId[y].blk[x])),
     save: () => save(),
     flush: () => { clearTimeout(saveT); return flush(); },

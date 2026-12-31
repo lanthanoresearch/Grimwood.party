@@ -1,15 +1,16 @@
-// Server tests for semi games and for booting whoever killed you (owner messages 361, 362), no browser: starts
-// server/server.js on a random port with a fresh data folder and made-up pages (sockets), and checks:
-//   - semi, 'only people I pick': the picked see it in the open list and in friends' lists and come in; anybody else is
-//     refused with one neutral answer, by code, peek, 'back' or the list; the lists never reach another page;
-//   - 'everyone except': the other way round; the lists of a game stay when its host changes; an invite of the host lets in;
+// Server tests for who may come into a game and for booting whoever killed you (owner messages 361, 362, 372), no browser:
+// starts server/server.js on a random port with a fresh data folder and made-up pages (sockets), and checks:
+//   - two kinds of game: public (listed) and private (code or invite); a 'semi' game of a page from before is a private one;
+//   - blocks: whoever the host blocked cannot come in and does not see the game, and is only told that it is full; the
+//     public game keeps people apart only when there is another one;
 //   - boot: only a kill the host's page reported, only the answer of the one who died, once; out for good (code, another
 //     tab, 'back', invite), also when they left before the answer, also the host's own page (the game is handed over);
-//   - forgive: never asked about that person again; whoever made the game cannot be booted out of it, but in the public
-//     game anybody can; the two switches; a device without an account; pages from before any of this.
+//   - forgive: never asked about that person again; whoever made a private game cannot be booted out of it, in a public one
+//     anybody can; the two switches of a private game; a device without an account; pages from before any of this;
+//   - three boots within a day in public games: a week out of those; what counts and what does not; the owner lifts it.
 // Usage: node scripts/test-boot-server.mjs        Needs: cd server && npm install
-import {spawn} from 'node:child_process';
-import {mkdtempSync} from 'node:fs';
+import {spawn, spawnSync} from 'node:child_process';
+import {mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createRequire} from 'node:module';
@@ -23,8 +24,9 @@ for (let i = 0; i < 100 && !slog.includes('server on'); i++) await new Promise(r
 let fails = 0;
 const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function client(id) {
-  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`), got = [];
+let ipN = 0;
+async function client(id, ip) {   // (everybody at an address of their own, as behind the real server's front)
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`, {headers: {'x-forwarded-for': ip || '10.0.' + (++ipN >> 8) + '.' + (ipN & 255)}}), got = [];
   await new Promise(r => ws.on('open', r));
   ws.on('message', d => { try { got.push(JSON.parse(d)) } catch (e) {} });
   const c = {id, ws, got, pid: 'd' + id + '00000',
@@ -37,8 +39,8 @@ async function client(id) {
   await c.sync();
   return c;
 }
-async function device(id, name, tok, dv) {   // dv: which phone or computer it is (one that signs in to another account keeps it)
-  const c = await client(id); c.send('acct', {op: 'hello', tok, name, dv: dv || 'device-of-' + id});
+async function device(id, name, tok, dv, ip) {   // dv: which phone or computer it is (one that signs in to another account keeps it)
+  const c = await client(id, ip); c.send('acct', {op: 'hello', tok, name, dv: dv || 'device-of-' + id});
   const m = await c.wait('acct', m => m.op == 'hello'); c.me = m.me; c.tok = m.tok || tok; c.pid = 'a' + c.me.id; return c;
 }
 const joins = async (c, code) => { c.clear(); c.send('join', {code, name: c.id, pid: c.pid}); await c.sync(); const n = c.got.find(m => m.t == 'no'); return n ? n.why : 'in' };
@@ -59,58 +61,42 @@ try {
   const A = await device('pada', 'Ada'), B = await device('pbo', 'Bo'), C = await device('pcy', 'Cy'), D = await device('pdi', 'Di'), N = await client('pnoacc');
   for (const x of [B, C, D]) await befriend(A, x);
 
-  /* ---------- semi: only the people picked ---------- */
+  /* ---------- a page from before that still makes a semi game ---------- */
   let g = await game(A, {lv: 'semi'});
-  ok(!!await A.wait('semi', m => m.ask == 1 && m.code == g.code), 'semi: the host\'s page is asked for its lists');
-  ok(await joins(B, g.code) == 'shut' && !await sees(B, g.code), 'semi, nobody picked yet: nobody comes in, and nobody sees it');
-  for (const x of [B, C]) x.clear();
-  A.send('semi', {code: g.code, way: 'only', only: [B.me.fc, N.pid], ex: [C.me.fc]}); await A.sync(); await B.sync(); await C.sync();
-  ok(B.has('fr', m => m.op == 'up' && m.f.code == g.code) && !C.has('fr', m => m.op == 'up' && m.f.code), 'semi: a friend who was picked sees the game at once, one who was not sees only that Ada is online');
-  ok(await sees(B, g.code) && !await sees(C, g.code) && !await sees(N, 'none') && await sees(N, g.code), 'semi: it is under Open games for the picked alone (a device without an account too)');
-  { const b = await shows(B, A), c = await shows(C, A); ok(b.code == g.code && b.g.open === true && c.st == 'on' && !c.code && !c.g, 'semi: friends\' lists: the picked can join, the others see no game') }
-  ok(await peeks(C, g.code) == 'shut' && await joins(C, g.code) == 'shut' && await peeks(B, g.code) == 'ok', 'semi: code or no code, somebody not picked is refused, and only told "shut"');
-  C.clear(); C.send('back', {code: g.code, pid: C.pid}); C.send('role', {code: g.code, role: 'm'}); await C.sync();
-  ok(C.got.filter(m => m.t == 'no' && m.why == 'shut').length == 2 && !C.has('lob'), 'semi: nor in by "back", nor by any other message');
-  await g.add(B, N);
-  for (const x of [A, B, N]) x.clear();
-  A.send('semi', {code: g.code, way: 'only', only: [B.me.fc], ex: []}); await A.sync(); await B.sync();
-  ok(!B.has('semi') && !N.has('semi') && !JSON.stringify(B.got).includes('"only"'), 'semi: the lists reach no other page');
-  B.send('semi', {code: g.code, way: 'ex', only: [], ex: []}); await B.sync();
-  ok(await joins(D, g.code) == 'shut', 'semi: a player who is not the host changes nothing');
-  { A.clear(); B.send('fr', {op: 'inv', id: A.me.id, code: g.code}); await B.sync(); B.clear(); }
-  await befriend(B, D); B.clear(); B.send('fr', {op: 'inv', id: D.me.id, code: g.code}); { const m = await B.wait('fr', m => m.op == 'inv'); ok(m.err == 'Di cannot join this game.', 'semi: only the host can ask in somebody who was not picked: ' + m.err) }
-  A.clear(); A.send('fr', {op: 'inv', id: D.me.id, code: g.code}); { const m = await A.wait('fr', m => m.op == 'inv'); ok(m.ok && await joins(D, g.code) == 'in', 'semi: an invite of the host lets them in') }
-  D.send('bye', {code: g.code}); await D.sync();
+  A.send('semi', {code: g.code, way: 'only', only: [B.me.fc], ex: []}); await A.sync();
+  ok(!A.has('semi') && !await sees(B, g.code) && !await sees(C, g.code) && await joins(B, g.code) == 'in' && await joins(C, g.code) == 'in', 'a semi game of a page from before is a private one: not listed, and the code lets in');
+  g.in = [A, B, C]; B.clear(); A.send('lob', {code: g.code, key: g.key, ph: 'lobby', P: [{id: A.id, name: 'x'}], semi: {way: 'only', only: ['SECRET'], ex: []}, mk: A.pid, cfg: {vis: 'semi', open: true, max: 8, cap: 8}}); await A.sync(); await B.sync();
+  ok(B.has('lob') && !B.got.some(m => 'semi' in m || 'mk' in m || m.cfg && 'vis' in m.cfg) && !await sees(D, g.code), 'nothing of its lists is passed on, and it can never become a public one');
+  for (const x of [A, B, C]) { x.send('bye', {code: g.code}); await x.sync() }
+  A.send('lob', {code: 'ZZ22', key: 'key-after-restart-0', ph: 'lobby', P: [{id: A.id, name: 'x'}], cfg: {open: false, vis: 'semi', max: 8, cap: 8}, semi: {way: 'ex', only: [], ex: []}}); await A.sync();
+  ok(!await sees(C, 'ZZ22') && await joins(C, 'ZZ22') == 'in', 'the same when the server has just started again'); for (const x of [A, C]) { x.send('bye', {code: 'ZZ22'}); await x.sync() }
+  g = await game(A, {lv: 'code'}); { A.clear(); A.send('fr', {op: 'inv', id: B.me.id, code: g.code}); const m = await A.wait('fr', m => m.op == 'inv'), i = await B.wait('fr', m => m.op == 'inv'); ok(m.ok && i.inv.code == g.code && await joins(B, i.inv.code) == 'in', 'a private game: friends come in by invite') } for (const x of [A, B]) { x.send('bye', {code: g.code}); await x.sync() }
 
-  /* ---------- semi: everyone except ---------- */
-  A.send('semi', {code: g.code, way: 'ex', only: [], ex: [C.me.fc]}); await A.sync();
-  ok(await sees(D, g.code) && !await sees(C, g.code) && await joins(C, g.code) == 'shut' && await joins(D, g.code) == 'in', 'everyone except: open and shown to all but the one left out, who hears the same line');
-  g.in = [A, B, D]; await g.lob();
-  { const C2 = await device('pcy2', 'Cy again', undefined, 'device-of-pcy'); ok(await joins(C2, g.code) == 'shut' && !await sees(C2, g.code), 'everyone except: nor on the same device with another account');
-    A.send('semi', {code: g.code, way: 'ex', only: [], ex: [C.me.fc, N.pid]}); await A.sync(); ok(await joins(C2, g.code) == 'shut', 'and not after the list changed for somebody else either');
-    A.send('semi', {code: g.code, way: 'ex', only: [], ex: []}); await A.sync(); ok(await joins(C2, g.code) == 'in', 'taken off the list of those left out: they come in'); C2.send('bye', {code: g.code}); await C2.sync(); C2.ws.close();
-    A.send('semi', {code: g.code, way: 'ex', only: [], ex: [C.me.fc]}); await A.sync() }
-  /* the host leaves: the lists stay */
-  B.clear(); D.clear(); A.send('bye', {code: g.code}); await A.sync();
-  const mig = await B.wait('mig'); ok(mig && mig.host == B.id && mig.mk == A.pid && !(await D.wait('mig')).mk, 'the host leaves: the next one hears who made the game, and nobody else does');
-  Object.assign(g, {h: B, key: 'key-of-the-next-host', in: [B, D], mk: mig.mk, cfg: {open: true, vis: undefined}}); await g.lob();
-  B.send('semi', {code: g.code, way: 'ex', only: [], ex: []}); await B.sync();
-  ok(await joins(C, g.code) == 'shut' && !await sees(C, g.code) && await joins(A, g.code) == 'in', 'a new host (an older page too) keeps the lists as they are, and the one who made it can always come back');
-  for (const x of [A, B, D]) { x.send('bye', {code: g.code}); await x.sync() }
-
-  /* the server has just started again: the host's page brings its game back with a 'lob' under the code it had */
-  for (const x of [A, B]) x.clear();
-  const back = (h, code, o) => h.send('lob', {code, key: 'key-after-restart-0', ph: 'lobby', P: [{id: h.id, name: h.id}], cfg: {open: false, vis: 'semi', max: 8, cap: 8}, ...o});
-  back(A, 'ZZ22', {semi: {way: 'ex', only: [], ex: [C.me.fc]}}); await A.sync();
-  ok(await joins(C, 'ZZ22') == 'shut' && await joins(B, 'ZZ22') == 'in', 'after a restart of the server a semi game is back with its lists at once'); A.send('lob', {code: 'ZZ22', key: 'key-after-restart-0', ph: 'lobby', P: [], semi: {way: 'only', only: ['SECRET'], ex: []}, mk: A.pid, cfg: {vis: 'semi'}}); await A.sync(); await B.sync();
-  ok(B.has('lob') && !B.got.some(m => 'semi' in m || 'mk' in m) && await joins(D, 'ZZ22') == 'in', 'and neither the lists nor who made it go to the others with the lobby'); for (const x of [A, B, D]) { x.send('bye', {code: 'ZZ22'}); await x.sync() }
-  back(B, 'ZZ33', {mk: A.pid, semi: {way: 'only', only: [D.me.fc], ex: []}}); await B.sync();
-  ok(await joins(A, 'ZZ33') == 'in' && await joins(D, 'ZZ33') == 'in' && await joins(C, 'ZZ33') == 'shut', 'the same from somebody who had taken it over: the people who were in it, and whoever made it'); for (const x of [A, B, D]) { x.send('bye', {code: 'ZZ33'}); await x.sync() }
+  /* ---------- blocked by the host ---------- */
+  const X = await device('pxan', 'Xan'), Y = await device('pyve', 'Yve');
+  A.send('fr', {op: 'blk', id: X.me.id, v: 1}); await A.sync();
+  for (const lv of ['pub', 'code']) {
+    g = await game(A, {lv});
+    ok(await joins(X, g.code) == 'full' && await peeks(X, g.code) == 'full' && !await sees(X, g.code) && await sees(Y, g.code) == (lv == 'pub'), 'blocked by the host, ' + lv + ': not in, not listed, and told what a full game says');
+    X.clear(); X.send('back', {code: g.code, pid: X.pid}); X.send('role', {code: g.code, role: 'm'}); await X.sync(); ok(X.got.filter(m => m.t == 'no' && m.why == 'full').length == 2 && !X.has('lob'), 'nor by "back" or any other message');
+    ok(await joins(Y, g.code) == 'in', 'somebody else comes in'); A.send('bye', {code: g.code}); await A.sync();
+    ok(!!await Y.wait('mig') && await joins(X, g.code) == 'in', 'and when another hosts it, so does the blocked one'); for (const x of [X, Y]) { x.send('bye', {code: g.code}); await x.sync() }
+  }
+  g = await game(X, {lv: 'pub'}); ok(await sees(A, g.code) && await joins(A, g.code) == 'in', 'whoever blocked somebody may still choose to join their game'); await g.lob(); for (const x of [A, X]) { x.send('bye', {code: g.code}); await x.sync() }
+  /* a host who only took the game over: whoever is in its night comes back to it all the same */
+  g = await game(Y, {lv: 'code'}); await g.add(A, X); await g.night(); A.clear(); Y.send('bye', {code: g.code}); await Y.sync(); await A.wait('mig'); Object.assign(g, {h: A, key: 'key-of-ada-0000', in: [A, X]}); await g.lob(); X.ws.close(); await sleep(60);
+  { const x2 = await device('pxan2', 'Xan', X.tok, 'device-of-pxan'); x2.send('back', {code: g.code, pid: x2.pid}); await x2.sync(); ok(!x2.has('no') && !!await A.wait('back', m => m.from == 'pxan2'), 'back into a night they are in, though a new host blocked them'); x2.send('bye', {code: g.code}); await x2.sync(); Object.assign(X, x2, {tok: X.tok}) }
+  A.send('bye', {code: g.code}); await A.sync();
+  /* the public game: another one first, else the one there is */
+  { const pub = async (h, key) => { const q = await game(h, {cfg: {pub: 1, open: true, pn: 5}, key}); return q }, to = async c => { c.clear(); c.send('pub', {pid: c.pid}); return (await c.wait('pub')).code };
+    const p1 = await pub(A, 'key-public-one'); await p1.add(B); ok(await to(X) == p1.code && await joins(X, p1.code) == 'in', 'the public game: with nowhere else to go, blocked or not, the one there is'); X.send('bye', {code: p1.code}); await X.sync();
+    const p2 = await pub(Y, 'key-public-two'); ok(await to(X) == p2.code && await to(C) == p1.code && await to(A) == p2.code, 'with another one: not together, and everyone else to the fullest');
+    for (const [q, L] of [[p1, [A, B]], [p2, [Y]]]) for (const x of L) { x.send('bye', {code: q.code}); await x.sync() } }
 
   /* ---------- code only and public, as they were; and an older page that says no level ---------- */
   for (const [lv, open] of [['code', false], ['pub', true], [undefined, true], [undefined, false]]) {
     const q = await game(A, {lv, cfg: {open}});
-    ok(await sees(C, q.code) == open && await joins(C, q.code) == 'in' && !A.has('semi'), (lv || 'an older page') + (open ? ', open: listed and open to everyone' : ', code only: not listed, and the code lets in'));
+    ok(await sees(C, q.code) == open && await joins(C, q.code) == 'in' , (lv || 'an older page') + (open ? ', open: listed and open to everyone' : ', code only: not listed, and the code lets in'));
     for (const x of [A, C]) { x.send('bye', {code: q.code}); await x.sync() }
   }
 
@@ -168,13 +154,6 @@ try {
   q = await g.kill(N, D); N.ws.close(); F.ws.close(); await sleep(60); D.send('boot', {code: g.code, n: q.n, yes: 1}); await D.sync();
   { const f2 = await device('pfay2', 'Fay', F.tok, 'device-of-pfay'); f2.send('lob', {code: g.code, key: g.key, ph: 'night', P: [{id: f2.id}], pids: {[f2.pid]: 1, [N.pid]: 3}, cfg: {}}); f2.send('s', {code: g.code}); await f2.sync(); ok(f2.has('gone', m => m.pid == N.pid && !m.drop), 'booted while the host was away for a moment: told once it is back'); F.ws = f2.ws; for (const x of [f2, D]) { x.send('bye', {code: g.code}); await x.sync() } Object.assign(F, {id: f2.id, got: f2.got, send: f2.send, sync: f2.sync, wait: f2.wait, has: f2.has, clear: f2.clear}) }
 
-  /* ---------- semi: off the list, left in the game, and then their connection drops ---------- */
-  g = await game(A, {lv: 'semi'}); A.send('semi', {code: g.code, way: 'only', only: [D.me.fc, F.me.fc], ex: []}); await A.sync(); await g.add(D, F); await g.night();
-  A.send('semi', {code: g.code, way: 'only', only: [F.me.fc], ex: []}); await A.sync(); D.ws.close(); await sleep(60); A.clear();
-  { const d2 = await device('pdi4', 'Di', D.tok, 'device-of-pdi'); d2.send('back', {code: g.code, pid: d2.pid}); await d2.sync(); A.send('s', {code: g.code}); await A.sync(); ok(d2.has('no', m => m.why == 'shut') && A.has('gone', m => m.acc == D.me.id && !m.drop), 'taken off the list, then dropped out: not back in, and the host hears that nobody comes for their person'); d2.ws.close() }
-  { const a3 = await device('pada3', 'Ada C', undefined, 'device-of-pada'); ok(await joins(a3, g.code) == 'in', 'semi: whoever made it can come in with another account of theirs'); a3.send('bye', {code: g.code}); await a3.sync(); a3.ws.close() }
-  for (const x of [A, F]) { x.send('bye', {code: g.code}); await x.sync() }
-
   /* ---------- the switches ---------- */
   g = await game(A, {lv: 'code', cfg: {boot: false}}); await g.add(E, F); await g.night();
   ok(!await g.kill(E, F), '"Boot whoever kills you" off: nothing is asked');
@@ -191,6 +170,48 @@ try {
   ok(!!await A.wait('kicked') && !!await E.wait('mig'), 'the public game: the hosting page is out and the game goes on with another');
   Object.assign(g, {h: E, key: 'key-of-ed-public', in: [E, F], cfg: {pub: 0, open: true}}); await g.lob(); F.clear(); E.send('kick', {code: g.code, to: F.id}); await E.sync(); await F.sync(); ok(!F.has('kicked'), 'the public game: a page that hosts it and says it is not public removes nobody either');
   A.clear(); A.send('pub', {pid: A.pid}); { const p = await A.wait('pub'); ok(p && p.code != g.code, 'and "The public game" never sends them back into that one') }
+  for (const x of [E, F]) { x.send('bye', {code: g.code}); await x.sync() }
+
+  /* ---------- a public game somebody made: always asked, about whoever made it too ---------- */
+  g = await game(A, {lv: 'pub', cfg: {boot: false, autob: true}}); await g.add(E, F); await g.night();
+  q = await g.kill(E, F); ok(!!q && !E.has('kicked'), 'a public game: boot or forgive is on and never by itself, whatever its host set'); F.send('boot', {code: g.code, n: q.n, yes: 0}); await F.sync();
+  q = await g.kill(A, F); A.clear(); F.send('boot', {code: g.code, n: q.n, yes: 1}); await F.sync(); { const k = await A.wait('kicked'); ok(k && k.why == 'boot' && k.b == 2 && !k.till, 'and its maker is out like anybody else (told: the second today)') }
+  for (const x of [E, F]) { x.send('bye', {code: g.code}); await x.sync() }
+
+  /* ---------- three boots within a day: a week out of public games ---------- */
+  const FILE = join(DATA, 'public-boots.json'), file = () => JSON.parse(readFileSync(FILE, 'utf8')), tool = (...a) => spawnSync(process.execPath, [join(root, 'server/reports.mjs'), ...a], {env: {...process.env, DATA_DIR: DATA}, encoding: 'utf8'}).stdout;
+  const H1 = await device('phost', 'Hal'), K = await device('pkim', 'Kim'), V = []; for (let i = 0; i < 5; i++) V.push(await device('pvic' + i, 'V' + i));
+  /* one boot of k by v in a new game. o.lv; o.hit: did k's page send an attack? */
+  const once = async (k, v, o = {}) => {
+    const q = await game(H1, {lv: o.lv || 'pub', cfg: o.cfg, key: 'key-of-hal-0000'}); await q.add(k, v); await q.night();
+    if (o.hit !== 0) { k.send('in', {code: q.code, eid: 2, I: {atk: 1, mx: 0}, to: H1.id}); await k.sync() }
+    const a = await q.kill(k, v); k.clear(); v.send('boot', {code: q.code, n: a.n, yes: 1}); await v.sync(); const m = await k.wait('kicked');
+    for (const x of [H1, v]) { x.send('bye', {code: q.code}); await x.sync() } return m };
+  let k = await once(K, V[0]); ok(k.b == 1 && !k.till, 'the first boot in a public game counts');
+  k = await once(K, V[0]); ok(k.b == 1, 'a second one by the same person does not');
+  k = await once(K, V[1], {hit: 0}); ok(k && !k.b, 'nor one after a "kill" by somebody whose page never attacked: they are out of that game, and that is all');
+  k = await once(K, V[1], {lv: 'code'}); ok(k && !k.b, 'nor one in a private game');
+  { const v = await device('pv0b', 'V0 b', undefined, 'device-of-pvic0'); k = await once(K, v); ok(k.b == 1, 'nor by the same device with another account'); v.ws.close();
+    const w = await device('pv0c', 'V0 c', undefined, undefined, '10.9.9.9'), x = await device('pv0d', 'V0 d', undefined, undefined, '10.9.9.9'); k = await once(K, w); ok(k.b == 2, 'somebody else counts'); k = await once(K, x); ok(k.b == 2, 'but not two people at one address'); w.ws.close(); x.ws.close() }
+  { const L = file().by[K.pid].L; ok(L.length == 2 && !JSON.stringify(file()).includes('10.9.9.9') && !JSON.stringify(file()).includes('device-of'), 'addresses and devices are not written down as they are') }
+  k = await once(K, V[2], {cfg: {pub: 1, open: true, pn: 5}, lv: undefined}); { const d = (k.till - Date.now()) / 864e5; ok(k.b == 3 && d > 6.99 && d <= 7, 'the third within a day, in any public game: out of them for a week, and told until when') }
+  const why = async (c, t, o) => { c.clear(); c.send(t, {pid: c.pid, ...o}); await c.sync(); return c.got.find(m => m.t == 'no') || {} };
+  g = await game(H1, {lv: 'pub'});
+  { const a = await why(K, 'join', {code: g.code, name: 'K'}), b = await why(K, 'pub'), c = await why(K, 'host', {key: 'key-of-kim-0000', lv: 'pub'}); ok([a, b, c].every(m => m.why == 'week' && m.till == k.till) && !K.has('code'), 'joining a public game, the public game, making one: told that they are out, and until when') }
+  ok(await peeks(K, g.code) == 'week', 'looking one up says the same');
+  { const t = await device('pkim2', 'Kim', K.tok, 'device-of-new'); ok(await joins(t, g.code) == 'week', 'on another device of theirs too'); t.ws.close();
+    const n = await device('pkim3', 'Kimmy', undefined, 'device-of-pkim'); ok(await joins(n, g.code) == 'week', 'a new account on the same device is still them'); n.ws.close() }
+  { const o = await device('pvic1', 'V1', V[1].tok, 'device-of-pkim'); ok(await joins(o, g.code) == 'in', 'but not somebody else\'s own account there'); o.send('bye', {code: g.code}); await o.sync(); o.ws.close() }
+  H1.send('bye', {code: g.code}); await H1.sync();
+  g = await game(H1, {lv: 'code'}); ok(await joins(K, g.code) == 'in', 'private games still work'); for (const x of [H1, K]) { x.send('bye', {code: g.code}); await x.sync() }
+  { const q = await game(K, {lv: 'code', key: 'key-of-kim-0000'}); ok(/^[A-Z0-9]{4}$/.test(q.code), 'making them too'); K.send('bye', {code: q.code}); await K.sync() }
+  /* the owner lifts it; and a week that is over leaves nothing behind */
+  ok(/pkim \[/.test(tool('boots')) && /may play/.test(tool('letin', K.me.id)) && /Nobody/.test(tool('boots')), 'the owner sees who is out, and lets them in again');
+  g = await game(H1, {lv: 'pub'}); ok(await joins(K, g.code) == 'in', 'at once, without a restart'); for (const x of [H1, K]) { x.send('bye', {code: g.code}); await x.sync() }
+  k = await once(K, V[3]); ok(k.b == 1, 'and they start again from nothing');
+  { const j = file(); j.by[K.pid] = {name: 'Kim', L: [], at: Date.now() - 7 * 864e5, till: Date.now() + 1500}; writeFileSync(FILE, JSON.stringify(j)); g = await game(H1, {lv: 'pub'}); const was = await joins(K, g.code); await sleep(1600); ok(was == 'week' && await joins(K, g.code) == 'in', 'when the week is over they come in by themselves'); for (const x of [H1, K]) { x.send('bye', {code: g.code}); await x.sync() }
+    k = await once(K, V[3]); ok(k.b == 1, 'with a clean count') }
+  { const j = file(); j.by[K.pid].L[0].at -= 864e5; writeFileSync(FILE, JSON.stringify(j)); k = await once(K, V[4]); ok(k.b == 1, 'a boot more than a day old no longer counts') }
 } catch (e) { console.log('FAIL', e); fails++ }
 srv.kill();
 if (/error/i.test(slog)) { console.log(slog.split('\n').filter(l => /error/i.test(l)).slice(0, 5).join('\n')); fails++ }
