@@ -41,7 +41,7 @@ const MULL_FIRST = {hit: 2.6, lift: .3, drag: .1, paw: .5, stand: 1.6, sniff: .3
 /* where they lie; and is there anything left lying there */
 const mullAt = V => V.gone ? V.p : V.h.state == 'held' ? V.h.pos : bodyMid(V.h);
 /* (it sees where they roll or slide to; found somewhere else than it left them, they are gone) */
-const mullGone = V => { const p = mullAt(V), g = !G.ents.includes(V.h) || V.h.out || V.h.left || dist2(p, V.p) > 3; if (!g) V.p = [...p]; return g };
+const mullGone = V => { const p = mullAt(V), g = !G.ents.includes(V.h) || V.h.out || V.h.left || dist2(p, V.p) > 3 || rimOver(p) > 0; if (!g) V.p = [...p]; return g };
 /* somebody living, on the ground and as still as the dead */
 const mullStillNow = (h, t) => lowBody(h) && hypot(h.vel[0], h.vel[2]) < .3 && !((h.gp || 0) > .06) && !h.use && !(h.loudT > (t ?? G.t - .8));
 /* everybody it struck down just now: does it stop over them. true: it does, from this step on */
@@ -60,7 +60,8 @@ function mullBegin(m, A) {
       if (b) mullNote(A, b, 0); b = h;
     } else if (A.tg === h.id && A.mode == 'strike' && d < 5 && h.hurtT > (h.muB || 0) && G.t - h.hurtT > .25 && G.t - h.hurtT < 1.5 && !(m.anim && m.anim.t > .3) && !isLeft(h) && lowBody(h)) {
       /* one blow, one look (what the blow itself brought out of them does not count) */
-      h.muB = G.t; if (mullStillNow(h, h.hurtT + .2) && r01() < MULL.fool[k] && !b) { b = h; m.anim = null }
+      const st = mullStillNow(h, h.hurtT + .2); if (!st && G.t - h.hurtT < 1.2) continue;   // (still rolling)
+      h.muB = G.t; if (st && r01() < MULL.fool[k] && !b) { b = h; m.anim = null }
     }
   }
   if (!b) return false;
@@ -108,7 +109,7 @@ function mullLeave(m, A, H, set, sc, press) {
   if (k > 2) { A.rest = 0; set('prowl'); return }
   const rest = max(5, (26 + r01() * 26) * sc * (1 - .6 * press) - was * .8);
   if (r01() < .45) { A.rest = rest; A.lull = G.t + rest * .55; set('prowl') }
-  else { A.rest = rest; set('flee', {pt: null, fa: nx ? atan2(m.pos[0] - nx[1].pos[0], m.pos[2] - nx[1].pos[2]) + (r01() - .5) * 1.2 : r01() * TAU}) }
+  else { A.rest = rest; set('flee', {pt: null, fa: worldAvoid(m.pos[0], m.pos[2]) ? atan2(-m.pos[0], -m.pos[2]) : nx ? atan2(m.pos[0] - nx[1].pos[0], m.pos[2] - nx[1].pos[2]) + (r01() - .5) * 1.2 : r01() * TAU}) }
 }
 /* somebody else near by: noticed, are they worth leaving this for. The one it goes for, or null; the one it looks up at goes into V.at */
 function mullCall(m, A, H, V) {
@@ -131,14 +132,14 @@ function mullCall(m, A, H, V) {
 }
 /* what it does next: never the same twice running, seldom one of the last two */
 function mullPick(m, V) {
-  const T = mullKind(m), W = V.n || V.vis ? MULL_ACTS : MULL_FIRST, L = [], rim = worldAvoid(V.p[0], V.p[2]); let s = 0;
+  const T = mullKind(m), W = V.n || V.vis ? MULL_ACTS : MULL_FIRST, L = [], rim = worldAvoid(V.p[0], V.p[2]), lip = rim ? rimJ(V.p[0], V.p[2]) : -99; let s = 0;
   for (const n in W) {
     let w = W[n] * T[n] * (n == V.old[0] ? 0 : n == V.old[1] ? .3 : 1);
     if (n == 'hit') w *= V.hits > 0 ? V.hard * (V.vis ? .5 : 1) : 0;
     if (n == 'lift' && V.calm) w *= .4;
     if (V.gone && !/stand|sniff|look|circle/.test(n)) w = 0;
-    /* (by the edge of the world: nothing that takes it round them or away with them, and no blow from the outer side) */
-    if (rim && (n == 'circle' || n == 'drag' || n == 'hit' && rimDist(m.pos[0], m.pos[2]) > rimDist(V.p[0], V.p[2]) - .4)) w = 0;
+    /* (by the edge of the world: nothing that takes it round them or off with them, and right at the edge no stamping either) */
+    if (rim && (n == 'circle' || n == 'drag' || n == 'off' || n == 'hit' && lip > -4 || lip > -2 && !/stand|look|roar/.test(n))) w = 0;
     if ((n == 'off' || n == 'drag') && V.end - G.t < 5) w = 0;
     /* (torn in two, or in the water: not one body to be lifted) */
     if ((n == 'lift' || n == 'drag') && (V.h.torn || V.h.wL != null || structAt(V.p[0], V.p[2]))) w = 0;
@@ -152,12 +153,13 @@ function mullAct(m, V, n) {
   V.a1 = n == 'stand' ? S(1.6, 5.5) : n == 'sniff' ? S(1.4, 3) : n == 'circle' ? S(2.5, 6.5) : n == 'look' ? S(1, 3) : n == 'roar' ? S(1.5, 2.2) : S(9, 12);
   if (n == 'hit') V.left = V.sty > .8 ? 1 : 1 + floor(r01() * r01() * 5);
   if (n == 'circle') V.R = 2.5 + r01() * 1.6;
-  if (n == 'off') { const a = atan2(m.pos[0] - c[0], m.pos[2] - c[2]) + (r01() - .5) * 2, R = 8 + r01() * 7; V.q = [c[0] + sin(a) * R, c[1], c[2] + cos(a) * R]; V.wt = 1 + r01() * 4 }
+  /* (a dry spot, and none by the edge of the world) */
+  if (n == 'off') for (let i = 0; i < 8; i++) { const a = atan2(m.pos[0] - c[0], m.pos[2] - c[2]) + (r01() - .5) * (2 + i * .6), R = 8 + r01() * 7, x = c[0] + sin(a) * R, z = c[2] + cos(a) * R; V.q = [x, c[1], z]; V.wt = 1 + r01() * 4; if (!worldAvoid(x, z) && waterAt(x, z) == null) break; if (i == 7) V.q = [...m.pos] }
 }
 /* a step of what it is doing. true: done with it */
 function mullDo(m, A, I, V, H, face, dt) {
   const h = V.h, c = mullAt(V), x = c[0] - m.pos[0], z = c[2] - m.pos[2], d = hypot(x, z), a = atan2(x, z), n = V.act, t = G.t - V.a0, on = d < 3 && abs(wrapA(a - I.yaw)) < .4;
-  const near = r => { if (d <= r || m.anim) return true; go(m, I, c, d > 9 && !V.n ? 1 : 0, r - .15); return false }, body = () => face(c, .1);
+  const near = r => { if (d <= r || m.anim || V.lip > G.t - .5) return true; go(m, I, c, d > 9 && !V.n ? 1 : 0, r - .15); return false }, body = () => face(c, .1);
   const back = r => { if (d < r) { I.mx = -sin(a) * .8; I.mz = -cos(a) * .8; I.run = 0 } };
   if (n != 'off' && n != 'look') body();
   if (n == 'hit') {
@@ -228,11 +230,17 @@ function mullHaul(m, A, I, V) {
   /* no faster than they come along: it waits for the weight to follow its hand */
   const H = m.rig && m.rig.w && m.rig.w.haR, q = V.h.rig.w && V.h.rig.w[m.anim.pt], w = H && q ? clamp(1.7 - dist(H, q) * 3.2) : 1; I.mx *= w; I.mz *= w; if (w < .6) A.wy = I.yaw;
 }
-/* what it does over them moves it by small steps that look for no way: never out over the edge of the world, nor into deep water */
+/* never a step out over the edge of the world, and back from it where the ground begins to give (V: it is busy with somebody, by small steps
+   that look for no way: nor into deep water then). Going for somebody it goes where they are, as ever */
 function mullEdge(m, I, V) {
-  const l = hypot(I.mx || 0, I.mz || 0); if (l < .05) return; const [x, , z] = m.pos, px = x + I.mx / l * 1.7, pz = z + I.mz / l * 1.7;
-  if (worldAvoid(px, pz)) { const r = hypot(x, z) || 1, o = (I.mx * x + I.mz * z) / r; if (o > -.05) { I.mx -= (o + .3) * x / r; I.mz -= (o + .3) * z / r; if (V.dir) V.dir *= -1 } return }
-  const w = waterAt(px, pz); if (w != null && w - terrainH(px, pz) > 1.1 && !(m.under > .3)) { I.mx = I.mz = 0; if (V.act == 'circle' && !(V.gap > G.t)) { V.dir *= -1; V.gap = G.t + 1 } }
+  if (m.state != 'ok' || !V && m.ai.mode == 'strike') return; const [x, , z] = m.pos, r = hypot(x, z), l = hypot(I.mx || 0, I.mz || 0);
+  if (rimDist(x, z) > -18) {
+    const j = rimJ(x, z), a = 1.7 + hypot(m.vel[0], m.vel[2]) * .4, k = l > .05 ? rimJ(x + I.mx / l * a, z + I.mz / l * a) : -99;
+    /* (done here: straight away from it; so close to the edge the way it looks for leads it back and forth) */
+    if (!V) { if (j > -5) { I.mx = -x / r; I.mz = -z / r; m.ai.wy = atan2(I.mx, I.mz) } return }
+    if (j > -1.4 || k > -1.2 && k > j) { const s = j > -1.4 ? .7 : 0; I.mx = -x / r * s; I.mz = -z / r * s; I.run = 0; V.lip = G.t; if (V.dir) V.dir *= -1; return }
+  }
+  if (!V || l < .05) return; const px = x + I.mx / l * 1.7, pz = z + I.mz / l * 1.7, w = waterAt(px, pz); if (w != null && w - terrainH(px, pz) > 1.1 && !(m.under > .3)) { I.mx = I.mz = 0; if (V.act == 'circle' && !(V.gap > G.t)) { V.dir *= -1; V.gap = G.t + 1 } }
 }
 /* from monAI, every step it is on its feet. true: this step is decided. H: everybody living; sc, press: as there */
 function mullStep(m, A, I, H, face, set, dt, sc, press) {
@@ -258,7 +266,7 @@ function mullStep(m, A, I, H, face, set, dt, sc, press) {
   if (!V.act || mullDo(m, A, I, V, H, face, dt)) { if (V.act == 'look') V.see = null; mullAct(m, V, V.n || V.end - G.t > 2.2 ? mullPick(m, V) : r01() < .5 ? 'stand' : 'look') }
   /* over it, never on it */
   if (!V.gone && !m.anim && V.act != 'hit') { const c = mullAt(V), x = m.pos[0] - c[0], z = m.pos[2] - c[2], d = hypot(x, z); if (d < 1.05 && d > .01) { I.mx += x / d * .7; I.mz += z / d * .7 } }
-  if (V.act != 'off') mullEdge(m, I, V);
+  mullEdge(m, I, V);
   return true;
 }
 /* not at anybody: does it go back to one it left; and one it took for dead who stirs has it back */
