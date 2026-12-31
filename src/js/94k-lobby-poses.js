@@ -63,9 +63,11 @@ function lobAssign(P) {
     if (LONGT[K[i]] || LONGT[K[j]] || nb(i).some(a => a != j && P[a].mate) || nb(j).some(a => a != i && P[a].mate)) continue;
     pair(i, j, poseOfK[two % 2 ? 'mates' : 'back']); two--;
   }
+  /* (crossed arms cut through what hangs loose over them, a poncho or a cloak: only for who asks for them) */
+  const loose = p => { const o = wornAp(cleanAp(p.ap || AP0 || {})).ol | 0; return o == 1 || o == 6 };
   const wild = Math.floor(n / 3); let w = 0; P.forEach((p, i) => {
-    if (p.pose) return; const k = K[i], e = lobEpoch(H(i, 1)), kind = k == 'torch' ? 'torch' : k == 'flashlight' ? 'flash' : k == 'shotgun' || k == 'fork' || k == 'spear' || k == 'axe' ? 'long' : SHOULDERED[k] ? 'arm' : k == 'none' || k == 'decoy' ? 'none' : 'small';
-    const by = nb(i).map(j => P[j].pose), pool = [...LOB_CALM[kind], ...(n > 3 && w < wild && H(i, e) < .5 ? LOB_WILD : [])].map(k => poseOfK[k]).filter(v => poseFits(k, v));
+    if (p.pose) return; const lo = p.loose ?? (p.loose = loose(p)), k = K[i], e = lobEpoch(H(i, 1)), kind = k == 'torch' ? 'torch' : k == 'flashlight' ? 'flash' : k == 'shotgun' || k == 'fork' || k == 'spear' || k == 'axe' ? 'long' : SHOULDERED[k] ? 'arm' : k == 'none' || k == 'decoy' ? 'none' : 'small';
+    const by = nb(i).map(j => P[j].pose), pool = [...LOB_CALM[kind], ...(n > 3 && w < wild && H(i, e) < .5 ? LOB_WILD : [])].map(k => poseOfK[k]).filter(v => poseFits(k, v) && !(lo && POSES[v].k == 'cross'));
     let b = 1, s = 1e9; pool.forEach((v, q) => { const c = H(i, e * 13 + v) * 2 + (used[v] || 0) * 3 + (by.includes(v) ? 90 : 0) + (v == 5 && (n < 3 || used[5] > 0) ? 50 : 0) + (q < LOB_CALM[kind].length ? .3 : 0); if (c < s) { s = c; b = v } });
     if (POSES[b] && LOB_WILD.includes(POSES[b].k)) w++; put(i, b);
   });
