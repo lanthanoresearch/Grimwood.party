@@ -23,11 +23,11 @@ const pre = await J(`return {inlobby:$('lobby').classList.contains('inlobby'), d
 ok(!pre.inlobby && pre.dis && pre.stage && !pre.set, 'before the lobby is opened the host can still set everything up', pre);
 const preEarly = await J(`return {code:LB.code,room:Net.room,loadHidden:$('loadRow').hidden}`);
 ok(!!preEarly.code && preEarly.room==preEarly.code && preEarly.loadHidden, 'the game gets its code as soon as the settings open, so it can be joined, while loadout choice waits for the lobby', preEarly);
-/* joining mid-game is chosen here (it was hidden for everyone but the tests once); the name and public or code only are not: Create a game asks them */
+/* joining mid-game is chosen here (it was hidden for everyone but the tests once); the name and public, semi or private are not: Create a game asks them */
 const late = await J(`const f0=SET.fill;SET.fill=false;SET.mode='classic';lobbyUI();const t=$('tLate'),r={late:!t.hidden,on:t.getAttribute('aria-pressed')};t.click();r.off=t.getAttribute('aria-pressed');t.click();SET.fill=f0;lobbyUI();return r`);
 ok(late.late && late.on == 'true' && late.off == 'false', 'while setting up, joining mid-game can be turned on and off', late);
 const once = await J(`const w=$('lobby').textContent+$('adv').textContent;return {name:/name of the game/i.test(w),inputs:[...document.querySelectorAll('#hostOnly input,#adv input')].filter(i=>i.type=='text').length,kind:$('lKind').textContent}`);
-ok(!once.name && !once.inputs && /Public|Code only/.test(once.kind), 'the name and who can join are shown, and cannot be changed in the settings', once);
+ok(!once.name && !once.inputs && /Public|Semi|Private/.test(once.kind), 'the name and who can join are shown, and cannot be changed in the settings', once);
 {
   await E(`{const L=LB.code;hostGame(0,true,'Night owls');LB.stage=1;lobbyUI()}0`);
   const n = await J(`return {name:SET.name,open:SET.open,kind:$('lKind').textContent,cfg:[lobCfg().name,lobCfg().open],code:!!LB.code}`);

@@ -183,7 +183,7 @@ $('bPre').onclick = openPresets;
 /* ---------- the always-on public game ---------- */
 /* game number n of the public game (55d-public) as this page's setup, with its AI and its places; the player's own setup
    waits (setKeep) and is back when we are out of it (setMine, 94-play-flow) */
-const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: []};
+const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, vis: '', late: true, name: 'The public game', pick: []};
 function pubOn(n) {
   setKeep();
   const g = pubGame(n); LB.pub = 1; LB.pn = g.n;
