@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="a70e21ea53f0">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="2a224bb03ba3">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -6813,6 +6813,10 @@ layout(location=3)in vec3 m0;layout(location=4)in vec3 m1;layout(location=5)in v
 layout(location=12)in vec2 cV;/* under clothes (14d-cover): x drawn in under the cloth, y held behind it */
 uniform mat4 uVP,uB[${nb}];
 uniform int uKind;
+/* a direction of no length stays one with no length: 0/0 is no number, and a point that is no number draws a line from
+   the body to the end of the world (a hood's lining at the nostrils, owner message 375) */
+vec3 nrm0(vec3 v){float l=dot(v,v);return l>1e-20?v*inversesqrt(l):vec3(0.);}
+#define normalize nrm0
 layout(location=15)in vec4 cF;/* near people (16b-face): where on the face's skin map, and how much of it is there */
 uniform vec4 uMorph,uHair,uCover,uEx;uniform float uFace,uBr;
 uniform float uBlink,uTime,uTorn;uniform vec4 uSway;
@@ -6858,6 +6862,8 @@ void main(){
  /* loose cloth (14b-outfit: ghillie strips, scarf ends, hems; cM.y = how loose) lifts and flutters with movement */
  if(uKind==1&&cM.y>0.){float t=cM.y*cM.y,ph=dot(cP,vec3(31.,17.,23.));int Mk=int(cM.x*255.+.5);vec3 od=normalize(mat3(m)*(Mk==22?vec3(0.,-.2,1.):n));
   P.xyz+=od*t*(.003+.03*uSway.w)*(.7+.3*sin(uTime*(7.+3.*uSway.w)+ph))-uSway.xyz*t*.004+vec3(sin(uTime*2.1+ph),0.,cos(uTime*1.7+ph*1.3))*t*.003;}
+ /* nothing that swells, hangs or flutters ends far from where the bones put it; whatever does (or is no number) lies there */
+ {vec3 P0=(m*vec4(cP,1.)).xyz,D_=P.xyz-P0;float q_=dot(D_,D_);if(badF(q_)||q_>4.)P.xyz=P0;}
  vec3 tr_=uKind==0?(cB.x>cA.w?normalize(vec3(sign(cP.x)*.3,-1.,.2)):normalize(cP-vec3(0.,${(HUMLAND.top-.03).toFixed(3)},${HUMLAND.zc.toFixed(3)}))):normalize(vec3(0.,-1.,-.3));if(uKind==0&&cM.x*255.>1.5&&cM.x*255.<3.5)tr_=vec3(0.,0.,1.);/* (in the mouth: which way the face looks) */vT=mat3(m)*tr_;vNr=n;
  vP=P.xyz;vR=cP;vAO=cN.w;vM=cM;vA=cA;vB=cB;vC=cC;vD=cD;vL=L;vHd=hd;gl_Position=uVP*P;
  /* depth only: a covered part of the body counts as a little further away than it is, and the scarf a little nearer,
@@ -7576,6 +7582,8 @@ function obBytes(o) {
   for (let i = 0; i < n; i++) {
     const q = i * HUMV;
     for (let k = 0; k < 3; k++) { f[i * FW + k] = o.p[i * 3 + k]; i8[q + 12 + k] = clamp(o.n[i * 3 + k], -1, 1) * 127 }
+    /* (where cloth is drawn together into a point it faces nowhere: the way the skin under it does, or out in front) */
+    if (!i8[q + 12] && !i8[q + 13] && !i8[q + 14]) { const j = o.m[i] >= 0 ? o.m[i] * HUMV + 12 : -1; for (let k = 0; k < 3; k++) i8[q + 12 + k] = j < 0 ? k == 2 ? 127 : 0 : HUM.cpu.vtx[j + k] }
     i8[q + 15] = clamp(o.ao[i]) * 127; u8[q + 16] = o.mat[i]; u8[q + 17] = clamp(o.tip[i]) * 255; u8[q + 18] = clamp(o.vr[i]) * 255; u8[q + 19] = clamp(o.bl.get(i) ?? 1) * 255;
     let s = 0, top = 0; for (let k = 0; k < 4; k++) { const w = round(o.w[i * 4 + k]); u8[q + 20 + k] = w; s += w; u8[q + 24 + k] = o.b[i * 4 + k]; if (w > u8[q + 20 + top]) top = k }
     u8[q + 20 + top] += 255 - s;   // what rounding left over, to the biggest (a zero would wrap round to 255 and fling the vertex away)
@@ -10419,14 +10427,16 @@ function* buildHair(A, B, hs, bd, key) {
     const tie = [0, J.hea[1] + .135, H.back + .012], bun = [0, H.top - .052, H.back - .012];   // (up on the back of the crown, sitting on the head, not sunk into it)
     /* under a hat, a helmet or the straps of goggles it is tied low instead: it stood out through the top of them */
     if (S.flow == 'bun' && (hatOn || gogH)) {
-      bun[1] = min(bun[1], (hatOn ? rimY([0, 0, -.3]) : gogY - .05) - .036); bun[2] = -.3;
-      for (let i = 0; i < 40; i++) { const dd = H.sdf(bun)[0]; if (dd < .021) break; bun[2] += max(.002, (dd - .02) * .7) }
+      bun[1] = min(bun[1], (hatOn ? rimY([0, 0, -.3]) : gogY - .05) - .036); bun[2] = H.back - .06;
+      /* (in to the head from behind it; where nothing is near, sdf says 1: a step of that size went right through the head
+         and on for 27 m, and locks drawn to it were long lines out in front of the face, owner message 375) */
+      for (let i = 0; i < 60; i++) { const dd = H.sdf(bun)[0]; if (dd < .021 || bun[2] > J.nec[2] - .02) break; bun[2] += dd > .5 ? .01 : max(.002, (dd - .02) * .7) }
     }
     for (const R of roots) {
       if ((++lap & (S.fall ? 3 : 15)) == 0) yield;   // (long hair costs four times as much a strand)
       const {p, n} = R;
       const under = hatOn && p[1] > rimY(p) - .004;
-      if (under && !S.fall && !S.tail && hs != 6) continue;
+      if (under && !S.fall && !S.tail && (hs != 6 || p[2] > J.hea[2])) continue;   // (a bun is combed back from under the rim; in front its hair came through the hat)
       const edge = smooth(-.002, .012, R.f);          // thinner and shorter right at the hairline
       const side = smooth(.02, .07, abs(p[0])), low = smooth(J.hea[1] + .16, J.hea[1] + .07, p[1]);
       let dir, L = S.len * hl * (.8 + .4 * rnd()), lift = S.lift * (under ? .1 : 1), o = {underHat: under, fall: S.fall, ph: rnd() * 6.28, maxOff: S.off};
@@ -10604,6 +10614,9 @@ function* hairMesh(strands, key, J) {
 function hairSway(e) {
   const W = e.rig && e.rig.w; if (!W || !W.hea) return [0, 0, 0, .3];
   const s = e._hairSw || (e._hairSw = {p: [...W.hea], v: [0, 0, 0], o: [0, 0, 0], t: performance.now()});
+  /* no number, or further off than a tip can swing: from rest again (once it was no number it stayed so for good) */
+  if (!W.hea.every(isFinite)) return [0, 0, 0, .3];
+  if (![...s.p, ...s.v, ...s.o].every(isFinite) || len(s.o) > .2) { s.p = [...W.hea]; s.v = [0, 0, 0]; s.o = [0, 0, 0] }
   const now = performance.now(), h = clamp((now - s.t) / 1000, 0, .1); s.t = now;
   if (h > 0) {
     let v = mul(sub(W.hea, s.p), 1 / h); s.p = [...W.hea];
@@ -11138,9 +11151,9 @@ void main(){
   vec4 r=uQ[int(b)*2],d=uQ[int(b)*2+1];float bs=b==4u||b==17u?uHs:1.;hs+=w*bs;
   if(uKind==0)S+=w*(qrot(r,p*bs)+2.*(r.w*d.xyz-d.w*r.xyz+cross(r.xyz,d.xyz)));
   if(dot(r,q0)<0.)w=-w;qr+=r*w;qd+=d*w;}
- float ql=length(qr);qr/=ql;qd/=ql;
+ float ql=max(length(qr),1e-6);qr/=ql;qd/=ql;
  vec3 P=uK*(uKind==0?S:qrot(qr,p*hs)+2.*(qr.w*qd.xyz-qd.w*qr.xyz+cross(qr.xyz,qd.xyz)));
- vN=qrot(qr,n);
+ vN=qrot(qr,n);vec3 P0=P;
  if(uKind==3){/* tips trail behind the head's motion and stir in the wind */float s=cU.w;P+=uSway.xyz*s*s;
   P+=vec3(sin(uTime*1.9+cP.y*31.+cP.x*17.),0.,cos(uTime*1.6+cP.z*23.))*uSway.w*.006*s*s;
   if(abs(cM.x*255.-30.)<.5){${MON_VS_CARD}}}
@@ -11148,6 +11161,7 @@ void main(){
   float F_=127.*${HUMF.toFixed(4)},x_=abs(p.x),bw=.004*smoothstep(.03,.068,x_);
   float l=uShL.x*smoothstep(-.001,.008,cA.y*F_)*mix(.25,1.,smoothstep(1.45,.95,atan(x_,p.z-uLand.w)))*smoothstep(uLand.y-.115,uLand.y-.09,p.y)+uShL.y*smoothstep(-.003,.008,cA.x*F_)+uShL.z*smoothstep(-.0015+bw,.003+bw,cA.z*F_)+uShL.w*smoothstep(.5,.6,cU.y)*mix(1.,.35,smoothstep(.010,.028,x_));
   P+=vN*l*uSh*uK;P.y-=l*uSh*uSh*.35*uK;}
+ {vec3 D_=P-P0;float q_=dot(D_,D_);if(badF(q_)||q_>.25)P=P0;}/* (no lock of hair ends far from its root: as 13-charshader) */
 
  vP=P;vR=p;vNr=n;vQ=qr;vM=cM;vA=cA;vL=L;vU=cU;vE=vec2(cN.w,hd);
  gl_Position=uVP*vec4(P,1.);}`;
@@ -54136,6 +54150,9 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31r', date: '2026-12-31', title: 'No more lines in front of faces', items: [
+    'Some people had long lines in front of their faces that never ended. It was hair in a bun under a hat, stretched out far too long. It is fixed.'
+  ]},
   {id: '2026-12-31q', date: '2026-12-31', title: 'Fair levels, and loadouts for your friends', items: [
     'Your level now comes from how often you win, how many games you have played, and the mode you play most. A few lucky wins no longer make you a Legend.',
     'Your level may have changed with this update, and it can go up or down with how you play. None of your nights are lost: they all still count.',
