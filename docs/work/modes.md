@@ -115,3 +115,10 @@ This is how it is now; where the lines above differ, these count.
   plain cards. Setups from before make the land they always made.
 - Tests: `test-mode-rules`, `test-public-clock`, `test-amounts` (Node), `test-join-ways`, `test-modes-live` part 2 (real
   browsers); `scripts/survey-lands.mjs` measures the lands.
+
+## What AI people know and do about the goals (owner messages 164, 289)
+- 55h-know.js: every person has a memory of their own (`knowOf(h)`): tasks and ways out they have an idea of, places seen, ground walked. It fills by their own eyes (lamp, flares, smoke
+  over the trees), by a paper map they have read, by an engine they hear, and by what somebody within 11 m tells them (a player too). Smoke far off is only a guess, so they
+  sometimes arrive and find nothing. `modeAI`, `modeCrew` and `pickGoal` use nothing else. The host keeps it; after a change of host they look round again.
+- 55i-help.js: `helpMay` says when an AI person may do a part while a player is in the woods. Otherwise they tell the player, watch the job for a while, or stand guard by whoever works.
+- Asked to come along (the Follow command) they say which way the job is as far as they know, or that they know nothing.

@@ -50,6 +50,8 @@ has fire:1 and nothing reads it. Start from these and measure; the numbers below
 
 ## 2. Helpers
 "they're not doing the game for you, they're not completing all the missions ... they're going to help you and stuff, but ... it matters what you're doing."
+Built in 55h-know.js (what each person knows), 55i-help.js (when AI people may do a goal, guarding, the last third of the monster's life) and 51b-lookout.js (ladders);
+numbers in balance.md, `node scripts/measure-goals.mjs`, `node scripts/test-seekers.mjs`. There are no doors that open in this game, so nobody holds one.
 Measure first: objectives, Escape, Hunt and Classic with a player who does nothing and one who plays well: who does what, who wins, how fast.
 - With people playing, AI helpers do not finish goals on their own: they go along, carry, light, guard, look around, tell what they saw, hold a door, and do a part when a player started it, is near it or asks (a ping).
   Two people's jobs need a person. Left idle, the goals stay mostly undone (at most about a third of them, slowly) and the night goes badly; with a player who does their part the helpers clearly help.
