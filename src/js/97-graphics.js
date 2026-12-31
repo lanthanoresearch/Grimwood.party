@@ -60,6 +60,50 @@ function gfxApply() {
   GFX.fps = o.fps | 0; GFX.dyn = !!o.dyn; GFX.dof = !!o.dof;
   if (!GFX.dyn && typeof dynScale != 'undefined') dynScale = 1;
 }
+/* ---------- keeping up ----------
+   How long a picture takes, measured all the time. While it takes too long the resolution goes down, by more the slower it is;
+   once it has been quick for a while it comes back up, and waits longer each time it turns out to be too much.
+   This ran in the woods only: in the lobby, where every person who comes adds what a night has far fewer of so near, a graphics
+   card that could not keep up was never helped, and the page stood still (owner message 387: frozen with about five people).
+   There, when the resolution alone does not do it, everybody is drawn as they are seen from that far in the woods (PACE.lite, 94j). */
+const PACE = {a: 16, n: 0, t: 0, hid: 0, lite: 0, wait: 8000, okT: 0, upT: -1e9};
+/* pictures a second at most: the choice in Settings; while people wait 60 are enough on any screen, and 30 under an open page of settings */
+const paceLim = (page = !$('set').hidden) => { const m = G.phase == 'menu' || G.phase == 'res', l = m ? page ? 30 : 60 : 0; return GFX.fps && l ? min(GFX.fps, l) : GFX.fps || l };
+if (typeof document.addEventListener == 'function') document.addEventListener('visibilitychange', () => { PACE.hid = 1 });
+function pace(raw, fk, t = performance.now()) {
+  if (document.hidden === true) return; if (PACE.hid) { PACE.hid = 0; PACE.n = 0; PACE.t = t; return }   // (the first picture after another tab says nothing)
+  if (!(raw > 4)) return;
+  const menu = G.phase == 'menu'; PACE.a = lerp(PACE.a, min(raw / fk, 250), raw > 120 ? .12 : .04);   // (one long moment, somebody's clothes being made, is not a slow card)
+  if (++PACE.n < 70 && !(PACE.n > 7 && t - PACE.t > 1600)) return; PACE.n = 0; PACE.t = t;
+  const a = PACE.a, low = .5;
+  if (GFX.dyn && a > 27) {
+    PACE.okT = t; if (t - PACE.upT < 15000) PACE.wait = min(120000, PACE.wait * 2);
+    if (dynScale > low) dynScale = max(low, dynScale - (a > 70 ? .3 : a > 45 ? .2 : .1)); else if (menu) PACE.lite = 1;
+    if (menu && a > 70) PACE.lite = 1;
+  } else if (a > 45 && Q !== QUAL.low && !menu && !G.slowMsg) { G.slowMsg = 1; say('Running slowly? Lower the graphics: menu, Settings, Graphics.', 6) }
+  else if (a > 18.5) PACE.okT = t;
+  else if (dynScale < 1 && t - PACE.okT > (a < 13.5 ? 1000 : PACE.wait)) { dynScale = min(1, dynScale + (a < 13.5 ? .05 : .1)); PACE.okT = PACE.upT = t }
+}
+/* ---------- if the game stops by itself ----------
+   While it runs, a line about now is kept on this device: where, how many people, how quick. Whoever closes the page takes it away again; one that
+   is still there at the next start was left by a page that stood still or was thrown out. Settings, Graphics shows it, so that a
+   player can say what happened (owner message 387). Nothing of it is sent anywhere. */
+const BEAT = {gpu: '', was: null, n: 0, lost: 0};
+function beatNow() {
+  if (document.hidden === true) return store.set('beat', 0);   // (a phone may throw out a page nobody looks at: that is no fault)
+  store.set('beat', {at: Date.now(), ph: (LB.in || LB.code) && G.phase == 'menu' ? 'lobby' : G.phase == 'menu' ? 'menu' : 'night', n: G.phase == 'menu' ? LB.players.length : G.ents.length, ms: Math.round(PACE.a), sc: +dynScale.toFixed(2), set: $('set').hidden ? 0 : 1, q: GFX.boot && GFX.boot.tier, lost: BEAT.lost});
+}
+function beatStart(gpu) {
+  BEAT.gpu = String(gpu || '').slice(0, 120); const b = store.get('beat', 0); store.set('beat', 0);
+  if (b && b.at && Date.now() - b.at < 12 * 3600e3) store.set('froze', {...b, gpu: BEAT.gpu});
+  if (typeof window.__T == 'undefined' || window.__BEAT) { setInterval(() => fenced('beat', beatNow), 2000); addEventListener('pagehide', () => store.set('beat', 0)); document.addEventListener('visibilitychange', () => fenced('beat', beatNow)) }
+}
+/* the line in Settings, or nothing: for a week */
+function frozeLine() {
+  const f = store.get('froze', null); if (!f || !f.at || Date.now() - f.at > 7 * 864e5) return '';
+  return 'The game last stopped by itself ' + new Date(f.at).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'}) + ', ' + (f.ph == 'lobby' ? 'in a lobby of ' + f.n : f.ph == 'night' ? 'in a night with ' + f.n : 'in the menu') + (f.set ? ', settings open' : '')
+    + '. ' + Math.round(1000 / max(1, f.ms)) + ' pictures a second' + (f.lost ? ', the graphics card had reset' : '') + '. ' + (f.gpu ? f.gpu.replace(/^ANGLE \(|\)$/g, '') : '') + '. If it happens again, a lower choice above helps.';
+}
 /* is something waiting for a restart? */
 const gfxPending = () => { if (!GFX.boot) return false; const o = gfxCur(); return o.tier != GFX.boot.tier || o.shadow != GFX.boot.shadow || (o.aa | 0) != GFX.boot.aa };
 function gfxSet(p) { S.gfx = {p}; saveAll(); gfxApply() }

@@ -110,7 +110,7 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   /* the preset, across the whole list, with what it is for under its name */
   const q=segCtl('Quality',[...GFXP,...(pr=='custom'?[['custom','Custom']]:[])],pr,v=>gfxSet(v),'Pick a preset, or change any option below.');q.classList.add('wide');q.firstChild.append(el('small',null,GFXP_HINT[pr]||''));p.append(q);
   if(gfxPending()){const r=btnCtl('Some changes need a restart','Restart now',gfxRestart,'Detail, shadow detail and smooth edges are built when the game loads. A night in progress carries on after the restart.');r.classList.add('warn');p.append(r)}
-  for(const[k,n,h,opts]of GFXO){if(GFXH[k])p.append(setHead(GFXH[k]));p.append(opts===GFX_ON?togCtl(n,o[k],v=>gfxOpt(k,v),h):segCtl(n,opts,o[k],v=>gfxOpt(k,v),h))}}
+  for(const[k,n,h,opts]of GFXO){if(GFXH[k])p.append(setHead(GFXH[k]));p.append(opts===GFX_ON?togCtl(n,o[k],v=>gfxOpt(k,v),h):segCtl(n,opts,o[k],v=>gfxOpt(k,v),h))}const fz=frozeLine();if(fz)p.append(setNote(fz))}
  if(setTab=='display'){p.append(
   sldCtl('Brightness',.6,1.8,.05,S.bright||1,sv(v=>S.bright=v),x=>(x>=1?'+':'')+round((x-1)*100)+'%','The night should be dark, but you should still make out the ground and the trees without a light.'),
   togCtl('Full screen when playing',S.full,v=>{S.full=v;saveAll();fsFail=0;goFull(v)},'Menus stay the way you hold your device. Full screen only takes over while you play, and goes back afterwards.'),
