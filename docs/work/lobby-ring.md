@@ -23,6 +23,8 @@ Pose button), `11e-poses.js` (the poses themselves, in the game's own rig), `ui-
 - The ring stands in a glade (`lobGlade`, `lobPlant`): no tree within 21 m of the fire, so no branch hangs before the lens; no plants, sticks or
   stones where people stand. The plants go down as the ring opens.
 - Two together in a small ring stand beside the fire, never before it.
+- All of it is put away at once when the lobby is no longer what is seen (`menuCam`) and when a night starts (`startMatch`): the glade must
+  never be left in the main menu or in a night, where it would take trees away.
 
 ## Poses
 - `POSES` in 11e: the number of a pose goes over the net and is remembered. **Add at the end, never move one.** The head of the file says how

@@ -209,6 +209,7 @@ function menuEnv() {
 function menuCam(dt) {
   const c = G.ents[1], m = G.ents[0];
   if (typeof lobSceneActive == 'function' && lobSceneActive()) return lobCamTick(dt);
+  if (LOB_SC.on) lobSceneClear();   // the lobby is left, or another page is over it: the menu's own person again, the trees back (94j)
   menuEnv();
   const asp = canvas.clientWidth / max(1, canvas.clientHeight);
   const fr = FRAMES[MENU.mode == 'cust' && !$('menu').hidden ? MENU.view : 'home'] || FRAMES.home;
