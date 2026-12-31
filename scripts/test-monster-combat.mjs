@@ -38,7 +38,7 @@ const cb = await g.E(`(()=>{__reset();const h=hunters()[0];h.ai=null;const out=[
  /* a press, the blow lands (.6 s), they are stood back up in front of it and the next press comes in the combo window */
  up();__run(.2);for(let k=0;k<3;k++){up();const l0=h.life;IN.e.atk=1;let v=0;__run(.62,i=>{const a=G.me.anim;if(a&&a.n=='claw'&&a.v&&a.t<.2)v=a.v});out.push([v,+(l0-h.life).toFixed(1)])}return JSON.stringify(out)})()`).then(JSON.parse);
 console.log(`combo: ${cb.map(c => 'swipe ' + c[0] + ': ' + c[1]).join(', ')}`);
-ok(cb.map(c => c[0]).join() == '1,2,3' && cb[2][1] > 30, 'presses chain into the combo, and its last blow hits harder');
+ok(cb.map(c => c[0]).join() == '1,2,3' && cb[2][1] > (process.env.MK == 'p' ? 1.15 * Math.max(cb[0][1], cb[1][1]) : 30), 'presses chain into the combo, and its last blow hits harder');
 /* someone lying down is under the swing */
 const ly = await g.E(`(()=>{__reset();const h=hunters()[0];__put(h,2,0);setState(h,'down');h.downT=9;__run(.3);const l0=h.life;IN.e.atk=1;__run(1.1);return [G.me.anim?G.me.anim.n:'-',+(l0-h.life).toFixed(1)]})()`);
 console.log(`attack at someone lying in front: ${ly[1]} damage`);
