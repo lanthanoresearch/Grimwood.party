@@ -68,13 +68,13 @@ function strangerAI(e, A, I, face) {
 
 /* ---------- its own mind ---------- */
 const SKM = {
-  in: [20, 58],      // metres to whoever it is after, between which it may take the shape
+  in: [20, 48],      // metres to whoever it is after, between which it may take the shape
   hid: 14,           // nobody nearer than this when it changes out of sight
   jog: 34,           // farther than this, or while they have it out of sight, it runs when nobody can see it
   tail: [24, 32],    // how far behind a group it keeps
   wait: 18,          // seconds behind a group before it tries its luck anyway
   open: [5, 9],      // it shows itself this near
-  tired: 50,         // seconds in the shape without getting anywhere: it goes back to hunting as it is
+  tired: [45, 15, 100], // it goes back to hunting as it is after this many seconds in the shape, if for so many it came no nearer; or after so many, whatever comes
   lost: 20           // and this many without having heard or seen them
 };
 /* nobody has it in sight as far as it can tell: those it knows of are far, turned away, or behind something */
@@ -113,8 +113,8 @@ function skinMind(m, A, I, dt) {
   /* right on top of somebody there is no time to change: it hits them as it is */
   if (near && near[0] < 2.3) { face(near[1].pos, 1.2); if (abs(wrapA(A.wy - I.yaw)) < .4) I.atk = m.cd > 0 ? 0 : 1; W.near = (W.near || 0) + dt; if (W.near > 2.5) show(near[1]); else if (near[0] > 1.1) go(P, I, near[1].pos, 0, 1); return }
   if (near && near[0] < W.open && (n < 2 || G.t - W.t0 > SKM.wait)) { show(near[1]); return }
-  W.lost = K && K.q ? 0 : (W.lost || 0) + dt;
-  if ((G.t - W.t0 > SKM.tired || W.lost > SKM.lost) && skinUnseen(m)) { A.sww = null; A.swT = G.t + (W.lost > SKM.lost ? 12 : 40); I.q = 1; return }
+  W.lost = K && K.q ? 0 : (W.lost || 0) + dt; if (W.gt != h.id || d < W.gd - 1.5) { W.gt = h.id; W.gd = d; W.gain = G.t }   // (when it last came nearer to them)
+  const on = G.t - W.t0; if ((on > SKM.tired[0] && G.t - W.gain > SKM.tired[1] || on > SKM.tired[2] || W.lost > SKM.lost) && skinUnseen(m)) { A.sww = null; A.swT = G.t + (W.lost > SKM.lost ? 12 : 40); I.q = 1; return }
   /* a group: a way behind it, for whoever drops back, until it has waited long enough */
   const tail = n >= 2 && G.t - W.t0 < SKM.wait;
   if (tail && d < SKM.tail[1] + (W.tl ? 5 : 0) && K && G.t - (K.lt ?? -99) < 5) {

@@ -49,10 +49,10 @@ right (`skhum`, heard to about 10 m).
 one. Light, cover and where they look count (senseSee), the difficulty too. Half in doubt they stop, raise the torch, call out, step
 back. When they know they scream, and it is the monster to them until they have not seen it for 25 s. After that they doubt more quickly
 and keep away from strangers for the rest of the night. Before any doubt they may call to it, wait for it, or walk over.
-**The Skinwalker**: takes the shape 20 to 58 m from somebody it has just heard or seen, when nobody has it in sight (`skinUnseen`), walks up like
+**The Skinwalker**: takes the shape 20 to 48 m from somebody it has just heard or seen, when nobody has it in sight (`skinUnseen`), walks up like
 somebody lost (runs only unseen), first all the way to where it last heard or saw them, keeps 24 to 32 m behind a group for up to 18 s, drops the
 shape 5 to 9 m from whoever is alone, or when it can see that it is found out: a gun on it, somebody running from it, a blow. Farther off it gets
-behind something first. After 20 s without hearing or seeing them, or 50 s in all, it goes back to hunting as itself, unseen. After it has been driven off it does it again.
+behind something first. After 20 s without hearing or seeing them, after 45 s if it came no nearer for 15 of them, or after 100 s in all, it goes back to hunting as itself, unseen. After it has been driven off it does it again.
 Over nights of 5 minutes with 7 people it killed 1 to 5, as a person about 30 to 45 % of the time; people know it from about 13 m.
 
 **It dies** in whatever shape it has: a person falls as a person, and the dead body turns back into itself in the 2.5 s after. Its long arms slide
@@ -65,6 +65,6 @@ The game asks for the usual names; the file turns them into its own.
 ## Tests
 `node scripts/test-skin.mjs` (Node, by part: cast, beast, form, hit, sense, ai, voice), `node scripts/test-skin-net.mjs` (Node: several pages, late join,
 host change in the middle of a change, older pages), `node scripts/test-pale-setup.mjs` (browser: choosing any of them), `node scripts/qa-skin-ai.mjs`
-(whole nights: how often it changes, from how far it is known). Every monster test: `MK=s node scripts/test-monster-....mjs`.
+(whole nights: how often it changes, from how far it is known; `mk=b` the same nights with the Beast). Every monster test: `MK=s node scripts/test-monster-....mjs`.
 Pictures of what its player sees: `node scripts/shots-skin-view.mjs only=desk|phone|up|out`; of all it does, one after the other, from its own page or
 from the page of the one it hunts: `node scripts/shots-skin-play.mjs [from=victim] [only=sneak,strike,shot,person,dead0,dead1,deadm,deadb,port]`.
