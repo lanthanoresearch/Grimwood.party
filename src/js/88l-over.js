@@ -64,14 +64,14 @@ function overStep(e, dt) {
   return true;
 }
 /* over the wire: how it is done, how far along, over what, from which side and where along it */
-const packOver = e => e.ov ? [e.ov.k, r2(e.ov.q), e.ov.i, e.ov.sd, r2(e.ov.u)] : 0;
+const packOver = e => e.ov ? e.ov.k == 3 ? packCarUp(e) /* (88r) */ : [e.ov.k, r2(e.ov.q), e.ov.i, e.ov.sd, r2(e.ov.u)] : 0;
 function unpackOver(e, w) {
   if (!w) { e.ov = null; return } const P = PROPS[w[2]]; if (!P || !OVERS[P.k]) return; const [x, z] = pW(P, w[4], 0); e.ov = {k: w[0], q: w[1], i: w[2], sd: w[3], u: w[4], P, r: [x, propY(P, w[4], 0) + OVERS[P.k][0], z], n: [-w[3] * P.s, 0, -w[3] * P.c]};
 }
 
 /* ---------- how it looks (the rig, 11-rig): how far into it the body is, and where feet and hands go ---------- */
 function overPose(rg, e, dt) {
-  const o = e.ov && !e.ov.k && e.state == 'ok' ? e.ov : null, k = rg.k || 1; if (o) { const S = rg.ovS; if (!S || S.i != o.i || o.q < S.q - .4) rg.ovS = {i: o.i, q: o.q, l: rg.ft[0].p && rg.ft[1].p && dot(sub(rg.ft[0].p, rg.ft[1].p), o.n) < 0 ? 0 : 1}; const V = rg.ovS; /* (guests hear of it a few times a second: in between it goes on by itself) */ V.q = o.T ? o.q : max(V.q + dt / 1.5, o.q - .02); if (!o.T && V.q > o.q + .12) V.q = o.q + .12; V.r = mul(o.r, 1 / k); V.n = o.n }
+  const o = e.ov && (!e.ov.k || e.ov.k == 3) && e.state == 'ok' ? e.ov : null, k = rg.k || 1; if (o) { const S = rg.ovS; if (!S || S.i != o.i || o.q < S.q - .4) rg.ovS = {i: o.i, q: o.q, l: rg.ft[0].p && rg.ft[1].p && dot(sub(rg.ft[0].p, rg.ft[1].p), o.n) < 0 ? 0 : 1}; const V = rg.ovS; /* (guests hear of it a few times a second: in between it goes on by itself) */ V.q = o.T ? o.q : max(V.q + dt / 1.5, o.q - .02); if (!o.T && V.q > o.q + .12) V.q = o.q + .12; V.r = mul(o.r, 1 / k); V.n = o.n; V.up = o.k == 3 }
   else if (rg.ovS) rg.ovS.q = min(1, rg.ovS.q + dt / 1.5);
   rg.ovK = damp(rg.ovK || 0, o ? 1 : 0, o ? 14 : 9, dt); if (rg.ovK < .01 && !o) rg.ovS = null; return rg.ovS ? rg.ovK : 0;
 }
@@ -79,9 +79,9 @@ const overUp = q => smooth(.08, .36, q) * smooth(.95, .68, q);
 /* a foot: [ankle, ball, knee]. One leg goes up and over first; the other stands on the low rail until it follows */
 function overLeg(rg, i, sg, lf, gy) {
   const V = rg.ovS, {r, n, q} = V, at = (s, y, o = .12) => [r[0] + n[0] * s + lf[0] * sg * o, y, r[2] + n[2] * s + lf[2] * sg * o], g = p => { p[1] = gy(p[0], p[2]) + .085; return p }, A = g(at(-.4, 0)), B = g(at(.5, 0)), X = at(0, r[1] + .2, .16), lo = r[1] - .4;
-  const K = i == V.l ? [[.1, A], [.33, X], [.52, at(.14, lo)], [.66, at(.14, lo)], [.84, B]] : [[.03, A], [.18, at(-.1, lo)], [.5, at(-.1, lo)], [.68, X], [.93, B]];
+  const T = (s, z) => at(s, r[1] + z, .1), K = V.up ? /* up onto something (88r) */ i == V.l ? [[.08, A], [.40, T(-.02, .24)], [.54, T(.18, .085)]] : [[.34, A], [.66, T(-.04, .22)], [.84, T(.16, .085)]] : i == V.l ? [[.1, A], [.33, X], [.52, at(.14, lo)], [.66, at(.14, lo)], [.84, B]] : [[.03, A], [.18, at(-.1, lo)], [.5, at(-.1, lo)], [.68, X], [.93, B]];
   let an = K[0][1]; for (let j = 1; j < K.length; j++) if (q > K[j - 1][0]) an = mix3(K[j - 1][1], K[j][1], smooth(K[j - 1][0], K[j][0], q));
-  const F = rg.ft[i]; if (rg.ovK > .6) { F.p = [an[0], gy(an[0], an[2]), an[2]]; F.s = -1; F.cu = 0; F.skip = 0; F.yaw = atan2(n[0], n[2]) }
+  const F = rg.ft[i]; if (rg.ovK > .6) { F.p = [an[0], V.up ? an[1] - .085 : gy(an[0], an[2]), an[2]]; F.s = -1; F.cu = 0; F.skip = 0; F.yaw = atan2(n[0], n[2]) }
   return [an, [an[0] + n[0] * .12, an[1] - .06, an[2] + n[2] * .12], norm([n[0] + lf[0] * sg * .55, .35, n[2] + lf[2] * sg * .55])];
 }
 /* a hand on the top rail: [where, how much] */

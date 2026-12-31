@@ -49,3 +49,10 @@ Lobby, friends, open games, menu during a night, results, recent players, invite
 - The app's notifications (push, the ones you turn on) never come in on a device that is in a game, and not on your other devices
   either while you play. The server does not send them to someone in a game; the service worker drops one that arrives
   while the game page is open and visible. What was missed waits quietly inside the game (the bell, the phone's number).
+
+## Built (message 126, parts 1 and 2)
+- Per friend: Everything, Only invites, Nothing (`95g-quiet.js`, server `a.mute` nothing, `a.oi` only invites). Set in the dots of a friend, their profile and Settings, Notifications. They are never told. New friends: Everything.
+  "Only invites" also keeps their messages and loadouts quiet: the number shows in Friends.
+- Quiet hours: `S.np.q` {on, a, b}, sent with the time zone's name (`np` op); `quietIn` on the server lets no push out (Settings' own test excepted) and shortens how long one may wait when they are about to begin. In the
+  game a card still comes, without a sound. Every day; no days to choose, no "let invites through", no morning summary: left out to keep it to three rows.
+- Test: `scripts/test-quiet-hours.mjs`.

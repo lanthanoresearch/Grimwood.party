@@ -69,6 +69,7 @@ body:has(#lobby:not([hidden])) #fr.scr{background:rgba(3,5,4,.88)}   /* (the lob
 .actl button{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:rgba(236,229,214,.035);font-size:var(--fs-m);text-align:left;transition:background .15s,border-color .15s}
 .actl button:hover{background:rgba(236,229,214,.08);border-color:var(--line)}
 .actl svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--em);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hearl button{padding:8px 16px}.hearl small{display:block;color:var(--dim);font-size:13px;line-height:1.35;white-space:normal}.actl button[aria-pressed=true]{background:var(--pg-sel);border-color:var(--pg-selb)}
 .actl .bad{color:#f0b195}.actl .bad svg{stroke:#f0a07a}
 
 /* ---------- the small news: a friend's card, an achievement, a line about what you did (95e-notices) ----------

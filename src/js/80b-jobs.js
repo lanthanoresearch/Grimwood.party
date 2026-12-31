@@ -74,7 +74,7 @@ const JOBS = [
   {id: 'back', of: 'sback', fix: 1, r: 'h', s: 'Swap', n: 'Swap what you hold with what is on your back', w: 'With empty hands it comes into them; with nothing on your back, what you hold goes there.'},
   /* Goggles and helmet */
   {id: 'nvg', of: 'head', fix: 1, r: 'h', s: 'Take off goggles', n: 'Take off night goggles', w: 'Switching them on and off has a control of its own.'},
-  {id: 'helm', of: 'head', own: 'oHelm', r: 'h', s: 'Take off a helmet', n: 'Take off a helmet', w: 'Once the goggles are off.'},
+  {id: 'helm', of: 'head', own: 'oHelm', r: 'h', s: 'Take off a helmet', n: 'Take off a helmet, then body armour', w: 'Once the goggles are off. With empty hands Drop takes armour off too.'},
 ];
 const JOB = Object.fromEntries(JOBS.map(j => [j.id, j]));
 /* the actions made for jobs that had none: only there, and only listed, once you ask for one */

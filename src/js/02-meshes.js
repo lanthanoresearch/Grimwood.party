@@ -158,7 +158,7 @@ function* netsGen(pr,res){let lo=[9,9,9],hi=[-9,-9,-9];for(const q of pr){if(q.s
  yield;for(let z=1;z<nz-1;z++,yield)for(let y=1;y<ny-1;y++)for(let x=1;x<nx-1;x++){const i=(z*ny+y)*nx+x,s=g[i]<0;if(s!=g[i+1]<0)q4(id[i],id[i-sy],id[i-sy-sz],id[i-sz],!s);if(s!=g[i+sy]<0)q4(id[i],id[i-sz],id[i-sz-1],id[i-1],!s);if(s!=g[i+sz]<0)q4(id[i],id[i-1],id[i-1-sy],id[i-sy],!s)}
  return[vs,ix]}
 function sdN(pr,p){const e=.003;return norm([sdAll(pr,p[0]+e,p[1],p[2])-sdAll(pr,p[0]-e,p[1],p[2]),sdAll(pr,p[0],p[1]+e,p[2])-sdAll(pr,p[0],p[1]-e,p[2]),sdAll(pr,p[0],p[1],p[2]+e)-sdAll(pr,p[0],p[1],p[2]-e)])}
-const CAR={w:.92,l:2.25,h:1.42};
+const CAR={w:.92,l:2.25,h:1.42},CARUN=.36/* the room under it for somebody lying (88u) */,CAR_WHEELS=[-1,1].flatMap(s=>[-1.38,1.38].map(z=>[s*.78,z,.13,.36]));
 /* (the car itself: 02c-car.js) */
 function flashMesh(){const m=new Mesh();m.tube([[0,0,-.1],[0,0,.06],[0,0,.075],[0,0,.12]],[.016,.016,.024,.027],12,20,{ur:1,cap:20});/* the lens is at its front only: the disc at its back looked like the beam came out of the wrong end */m.tube([[0,0,.11],[0,0,.1204]],[.0245,.0245],12,20,{ur:1,cap:25});return m}
 function barMesh(){const m=new Mesh();m.tube([[0,0,-.22],[0,0,.36],[0,.012,.42],[0,.045,.455],[0,.075,.44]],[.0105,.0105,.0105,.010,.006],8,20,{ur:1,cap:20});m.tube([[0,0,-.22],[0,-.004,-.26],[0,-.02,-.30]],[.0105,.010,.005],8,20,{ur:1,cap:20});return m}

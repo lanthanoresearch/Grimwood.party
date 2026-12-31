@@ -116,8 +116,8 @@ function wornAp(ap, opt) {
    drawn from it is built twice */
 const BAREC = new WeakMap();
 function apOn(e) {
-  const a = e.ap; if (!a || !e.helm && !e.nvg) return a;
-  const k = (e.helm ? 1 : 0) + (e.nvg ? 2 : 0);
+  const a = e.ap; if (!a || !e.helm && !e.nvg && !e.amr) return a;
+  const k = (e.helm ? 1 : 0) + (e.nvg ? 2 : 0) + (e.amr ? 4 : 0);
   let m = BAREC.get(a); if (!m) BAREC.set(a, m = {});
   if (m[k]) return m[k];
   const b = {...a}; Object.defineProperty(b, '_p', {value: picksOf(a)});
@@ -127,5 +127,7 @@ function apOn(e) {
   if (e.helm) { b.helm = 1; if (b.hair == 5) b.hair = 2 }
   /* and the bands of goggles press the hair flat (17-hair) */
   if (e.nvg) b.gog = 1;
+  /* body armour goes on over the shirt: a coat, a ghillie suit or a vest comes off for it (39p) */
+  if (e.amr) b.ol = 0;
   return m[k] = b;
 }

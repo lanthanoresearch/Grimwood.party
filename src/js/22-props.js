@@ -239,7 +239,7 @@ const PT = {
   lampdead: { mesh: () => lamppostMesh(0), r: 1, clear: 1.4, col: [{ c: [0, 0], r: .14, top: 4.6 }], far: 1 },
   fire:     { mesh: () => fireMesh(1), r: 2, clear: 3.5, col: [[0, 1.58, .95, .22, .44, 1]], seats: [[-.3, .44, 1.58, PI], [.45, .44, 1.6, PI]], fire: [0, .05, 0] },
   fireCold: { mesh: () => fireMesh(0), r: 2, clear: 3.5, col: [[0, 1.58, .95, .22, .44, 1]], seats: [[-.3, .44, 1.58, PI]] },
-  car:      { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, .92, 1], [0, -.33, .64, .78, 1.4, 1], [1.13, .60, .2, .1, .95], [1.5, .43, .2, .1, .95]] },
+  car:      { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, .92, 1, .35, CARUN], [0, -.33, .64, .78, 1.4, 1, .35, CARUN], [1.13, .60, .2, .1, .95, 0, 0, CARUN], [1.5, .43, .2, .1, .95, 0, 0, CARUN], ...CAR_WHEELS.map(([x, z, X, Z]) => [x, z, X, Z, .7, 0])] },
   carFlip:  { mesh: null, r: 2.6, clear: 3.5, col: [[0, 0, CAR.w, CAR.l, 1.05, 1]] },
   outhouse: { mesh: outhouseMesh, r: 1.2, clear: 2.4, col: [[-.63, 0, .03, .65, 2.3, 0], [.63, 0, .03, .65, 2.3, 0], [0, -.63, .66, .03, 2.3, 0], [-.53, .63, .11, .03, 2.3, 0], [.53, .63, .11, .03, 2.3, 0], [-.68, 1.03, .03, .4, 1.95, 0], [0, -.4, .6, .2, .45, 1], [0, 0, .7, .75, 2.4, 1, .35, 2]], seats: [[0, .45, -.34, 0]] },
   stand:    { mesh: standMesh, r: 2, clear: 3.5, col: [{ c: [-1, -1], r: .09, top: 4.4 }, { c: [1, -1], r: .09, top: 4.4 }, { c: [-1, 1], r: .09, top: 4.4 }, { c: [1, 1], r: .09, top: 4.4 }, [0, 0, .85, .85, 3.42, 2]], ladder: LADDER_STAND, far: 1 },
@@ -482,7 +482,7 @@ function propSurf(x, z, y, h) {
   let k = null;
   for (const P of propsAt(x, z)) {
     const T = PT[P.k], [u, w] = pL(P, x, z), Y = propY(P, u, w);
-    if (P.k == 'car') { const c = carStand(u, w, carThing && y < Y + 1.55, carG(P)); if (c != null) { const t = Y + c; if (y > t - .7 && t > h && !lieOver(t, h)) { h = t; k = 'metal' } } continue }
+    if (P.k == 'car') { if (lowOf() < 1 && y < Y + .6) continue;   /* (lying under it: 88u) */ const c = carStand(u, w, carThing && y < Y + 1.55, carG(P)); if (c != null) { const t = Y + c; if (y > t - .7 && t > h && !lieOver(t, h)) { h = t; k = 'metal' } } continue }
     if (T.sf) { const c = T.sf(u, w, y - P.y, P); if (c != null && P.y + c > h && !lieOver(P.y + c, h)) { h = P.y + c; k = T.sk || 'metal' } }
     for (const q of carCol(P)) {
       if (!Array.isArray(q) || !q[5]) continue;
@@ -499,6 +499,7 @@ function propSurf(x, z, y, h) {
    the AI took the end of a footbridge for a wall and walked round in circles beside it) */
 function propHit(p, rad, feet, thru) {
   for (const P of propsAt(p[0], p[2])) {
+    if (sweep.car && VEH[P.k]) continue;
     if (thru && BREAKS[P.k]) continue;   /* the creature at a run goes through it (88g) */
     const T = PT[P.k], [u, w] = pL(P, p[0], p[2]), Y = propY(P, u, w), y = p[1] - Y;
     if (y > T.r * 4 + 2 || y < -1) continue;

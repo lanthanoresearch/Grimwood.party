@@ -313,7 +313,7 @@ function tagDraw(VP, LU, cam, ents, see, cx) {
     const nm = tagName(e), uv = nm && tagSlot(nm); if (!uv) continue; const S = tagSeatOf(e, e.ap || AP0); if (!S) continue;
     const B = e.rig.B, bre = e.rig.bre || 0, tn = e.torn, gore = clamp(e.gore || 0), wet = clamp(wxBody(e) || 0), look = e.id === lid ? lk : 0, f = max(clamp((far - d) / fb), look);
     k = n * TAG_NV * TAG_F; bias = S.near;
-    const nx = TAG.nx, ny = TAG.ny, sc = e.rig.k || 1, T_ = tagPose(S, B, bre, tn, sc); S.pts.forEach((_, q) => { const r = q * 6; put(T_[r], T_[r + 1], T_[r + 2], T_[r + 3], T_[r + 4], T_[r + 5], (q % (nx + 1)) / nx, ((q / (nx + 1)) | 0) / ny, uv[0], uv[1], f, 0, gore, wet) });
+    const nx = TAG.nx, ny = TAG.ny, sc = e.rig.k || 1, SA = armTagSeat(e), T_ = tagPose(SA || S, B, SA ? 0 : bre, tn, sc); S.pts.forEach((_, q) => { const r = q * 6; put(T_[r], T_[r + 1], T_[r + 2], T_[r + 3], T_[r + 4], T_[r + 5], (q % (nx + 1)) / nx, ((q / (nx + 1)) | 0) / ny, uv[0], uv[1], f, 0, gore, wet) });
     /* the chain and the steel tag (not on your own chest seen through your own eyes: it would swing before them) */
     const own = e === CAMV.hide, at = e.tagAt, no = !at && (!S.chain || own);
     if (no) { V.fill(0, k, k + (TAG.nk * 4 + 4) * TAG_F); n++; continue }

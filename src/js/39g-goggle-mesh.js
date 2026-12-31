@@ -35,11 +35,11 @@ function lathe(m, c, pr, sides, layer, R = I3) {
 const lens = (m, c, r, h, R) => lathe(m, c, [[0, r], [h * .4, r * .82], [h * .75, r * .55], [h * .95, r * .25], [h, .0002]], 20, 26, R);
 
 /* the goggles themselves. The origin is between the eyes, on the plane they stand off the face by; the hinge is at
-   GOG_HINGE. nvg: two tubes side by side under a bridge; thg: one square camera with one big eye, set to the side */
+   GOG_HINGE. nvg: two tubes side by side under a bridge; thg: one square camera with one big eye, set to the side; duo: the two tubes with a small heat camera above */
 const GOG_HINGE = [0, .063, .021];
 function gogBody(k) {
   const m = new Mesh(), H = GOG_HINGE;
-  if (k == 'nvg') {
+  if (k == 'nvg' || k == 'duo') {
     for (const s of [-1, 1]) {
       const c = [s * .0325, 0, 0];
       /* the rubber cup at the eye, the barrel with its focus ring, the knurled objective, the glass sunk into it */
@@ -53,6 +53,12 @@ function gogBody(k) {
     }
     rbox(m, [0, .0275, .029], [.026, .0075, .0115], .0035, 22);
     rbox(m, [.031, .029, .029], [.0055, .0052, .0052], .002, 22); lathe(m, [-.03, .0285, .029], [[-.0045, .0002], [-.0045, .0055], [-.0045, .0055], [.0045, .0055], [.0045, .0055], [.0045, .0002]], 12, 22, rotYXZ(PI / 2, 0, 0));
+    if (k == 'duo') {
+      /* both in one: over the two tubes a small heat camera with a big eye of its own, in a bright steel collar */
+      rbox(m, [0, .0385, .049], [.0225, .0145, .0125], .004, 22); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) rbox(m, [s * .0232, .031 + i * .005, .049], [.0014, .0013, .0095], .0005, 22, I3, 1);
+      lathe(m, [0, .0385, 0], [[.060, .0128], [.066, .0128], [.066, .0128], [.066, .0138], [.0665, .0142], [.074, .0142], [.0745, .0138], [.0745, .0118], [.0745, .0118], [.070, .0112]], 24, 20); lens(m, [0, .0385, .0695], .0114, .0042);
+      for (const s of [-1, 1]) lathe(m, [s * .0325, 0, 0], [[.0545, .0216], [.0545, .0224], [.0575, .0224], [.0575, .0216]], 22, 20);
+    }
   } else {
     /* the rubber hood that keeps the picture's light off the face, the camera's body with ribs that shed its warmth */
     rbox(m, [0, -.001, .005], [.053, .0275, .0075], .007, 24);
