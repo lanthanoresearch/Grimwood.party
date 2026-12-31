@@ -3,7 +3,8 @@
    three pictures (231) from the games themselves to flip through (swipe; the arrows beside them; left and right on a keyboard or a
    controller), the game's own icon, and a button that opens its website in a new tab, so this game stays where it is.
    Back, Esc, the controller's B and the browser's Back close it (98-back). The pictures are in assets/games and are
-   fetched when the page first opens. They never move by themselves: one of the games is all flicker and stripes. */
+   fetched in a quiet moment on the menu, or as soon as the way in is pointed at.
+   They never move by themselves: one of the games is all flicker and stripes. */
 const MOREG = [
   {n: 'Ballpit.Party', u: 'https://ballpit.party/', i: 'ballpit', t: 'Roll through huge hand-drawn worlds, alone or with friends, and find the hidden finish flag.', k: ['With friends', 'Platformer'],
     p: ['The ball climbs a stack of crates beside a wooden tower', 'The ball knocks over a pile of crates beside tall crystals', 'The ball leaps over orange autumn trees']},
@@ -46,9 +47,8 @@ function moreShots(g) {
   return box;
 }
 let moreFrom = null;
-function moreOpen(from) {
-  const L = $('moreL'), fresh = !L.firstChild;
-  if (fresh) for (const g of MOREG) {
+function moreFill() {
+  const L = $('moreL'); if (!L.firstChild) for (const g of MOREG) {
     const c = el('article', 'lzg'), h = el('h3', null, g.n), ic = el('img', 'lzi'), k = el('div', 'lzk'), a = el('a', 'lzgo big');
     ic.src = 'assets/games/' + g.i + '-icon.webp'; ic.alt = ''; ic.width = ic.height = 144;
     for (const t of g.k) k.append(t[0] == '!' ? el('em', 'w', t.slice(1)) : el('em', null, t));
@@ -56,6 +56,9 @@ function moreOpen(from) {
     const b = el('div', 'lzb'), hd = el('div', 'lzh'), ht = el('div'); ht.append(h, k); hd.append(ic, ht); b.append(hd, el('p', 'lzt', g.t), a);
     c.append(moreShots(g), b); L.append(c);
   }
+}
+function moreOpen(from) {
+  const L = $('moreL'); moreFill();
   moreFrom = from || null; $('more').hidden = false; L.scrollTop = 0; for (const x of L.querySelectorAll('.lzs')) x._first();
   if (DEV != 'touch') { const f = () => $('more').hidden || $('more').contains(document.activeElement) || L.querySelector('.lzv').focus({preventScroll: true}); f(); setTimeout(f, 30) }   // (at once: 96e newsOpen)
 }
@@ -64,7 +67,8 @@ function moreClose() {
   $('more').hidden = true;
   if (DEV != 'touch' && moreFrom && moreFrom.offsetParent) moreFrom.focus({preventScroll: true});
 }
-for (const b of document.querySelectorAll('[data-lz]')) b.onclick = () => moreOpen(b);
+for (const b of document.querySelectorAll('[data-lz]')) { b.onclick = () => moreOpen(b); b.onpointerenter = b.onfocus = moreFill }
+if (!window.__T) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (G.phase == 'menu' && !document.hidden && !(navigator.connection && navigator.connection.saveData)) moreFill() }), 20000);
 $('bMoreX').onclick = () => moreClose();
 addEventListener('keydown', e => {
   if (e.code != 'Escape' || $('more').hidden || DLG.on) return;

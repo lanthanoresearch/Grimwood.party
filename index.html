@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="625f9b3764a0">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="79d3889e32aa">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -473,7 +473,11 @@ button:disabled{cursor:default}
 /* the Name tab */
 .namepane{display:grid;gap:10px;padding:14px 0;align-items:start}
 .namepane .cfl{color:var(--dim);font-size:15px}
-.nmbig{font:400 34px/1.1 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.nmbig{font:400 34px/1.1 var(--serif);color:var(--ink);justify-self:stretch;min-width:0}
+/* a name anywhere: one line, smaller letters when it is long (90a-one-line) */
+.one1{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}.pfn.one1{overflow:visible}
+/* (one2: only while it is measured) */
+.one2{overflow-wrap:normal!important}:is(.dlg #dlgT,.nct>b){overflow-wrap:anywhere}
 .nmnote{margin:0;font-size:14px;line-height:1.4;color:var(--dim)}
 .nmchange{justify-self:start;min-height:46px;padding:0 20px;font-size:18px}
 /* the dialog: one box for the new name, live status, rule */
@@ -642,6 +646,8 @@ body.pd:not(.cms) #c{cursor:none}
 .gear .kitg{--pw:66px;grid-template-columns:repeat(auto-fill,minmax(var(--pw),1fr));gap:7px}
 .gear .kc.pk{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;justify-items:center;align-content:center;gap:1px;min-height:0;padding:4px 2px 5px;text-align:center}
 .tpc{display:block;width:min(100%,74px);aspect-ratio:4/3;background:var(--things) no-repeat;filter:brightness(1.08)}.tpc.non{background:none}
+/* (the sheet is not there yet: a quiet tile of the same size) */
+:root:not(.pics) :is(.tpc:not(.non),.spc:not(.ic)){background:rgba(236,229,214,.07);border-radius:8px;filter:none}
 .pic.non{display:grid;place-items:center;background:none}.pic.non svg{width:46%;height:auto;stroke-width:1.2;color:var(--dim);opacity:.7}
 .gear .kc.pk b{font-size:14px;line-height:1.15;white-space:nowrap;color:rgba(236,229,214,.86)}
 .gear .kc.pk[aria-checked=true] b{color:var(--ink)}.gear .kc.pk[aria-checked=true]{background:rgba(232,105,43,.2);box-shadow:inset 0 0 0 1px var(--em)}
@@ -2374,7 +2380,7 @@ html.calm .phpop{animation:none}
 .lzl{align-content:start;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));grid-auto-rows:max-content;gap:var(--s4)}
 .lzg{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.03)}
 /* the pictures: a strip that stops on each one; the ring of the focus is drawn over them */
-.lzs{position:relative;overflow:hidden;background:#07090a}
+.lzs{position:relative;overflow:hidden;background:#141712}
 .lzv{display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;outline:none;cursor:pointer}
 .lzv::-webkit-scrollbar{display:none}
 .lzv img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;-webkit-user-drag:none}
@@ -2647,7 +2653,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
  .mtile .badge{top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;font-size:11px;line-height:16px}
  #mHome #mloPick{padding:2px 3px;border-radius:10px}
  #mHome .mlo .mloB{width:34px;height:30px;font-size:21px}
- #mHome .mloM{display:flex;align-items:baseline;justify-content:center;gap:7px}#mHome .mloM b{font-size:15px}
+ #mHome .mloM{display:flex;align-items:baseline;justify-content:center;gap:7px}#mHome .mloM small{flex:none}#mHome .mloM b{min-width:0;font-size:15px}
  #mHome .mstat{font-size:12px}
  .mtools{top:calc(8px + var(--st));right:calc(10px + var(--sr) + var(--hit) + 8px);gap:6px}
  .mtools .ic svg{width:21px;height:21px}
@@ -2857,9 +2863,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
  #cust .cpanel::after{left:calc(var(--rail) + var(--sl))}
  #cust .chead{padding:4px 8px 4px calc(4px + var(--sl));gap:6px}
  #cust .chead .back{padding-right:6px}
- /* (a long name: smaller, then on two lines, never cut) */
- #cust{--nmw:86px}
- #cust #nm.nmttl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;font-size:clamp(12.5px,calc(var(--nmw)*1.9/var(--nl,9)),calc(17px*var(--k)));line-height:1.1}
+ #cust #nm.nmttl{font-size:calc(17px*var(--k))}
  #cust .chead .save{padding:0 11px;font-size:16px}
  #cust .ctabs{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:3px;padding:5px 4px 4px calc(4px + var(--sl))}
  #cust .ctabs button[data-v]{gap:0;font-size:calc(11.5px + (var(--k) - 1)*4px)}#cust .ctabs button[data-v] svg{width:16px;height:16px}
@@ -2906,7 +2910,7 @@ body:has(#pause:not([hidden])) #nah{display:none}
 }
 
 /* the narrowest header */
-@media (max-height:500px) and (max-width:760px){#cust{--nmw:66px}#cust .chead{gap:4px}#cust .chead .save{padding:0 8px}}
+@media (max-height:500px) and (max-width:760px){#cust .chead{gap:4px}#cust .chead .save{padding:0 8px}}
 
 /* a tablet: things as large as the wide sheet has room for */
 @media (max-aspect-ratio:4/5) and (min-width:600px){
@@ -40191,12 +40195,67 @@ $('bHist').onclick=openHist;$('hb').onclick=()=>{openPlay();if(DEV!='touch')$('b
 function toMenu(lost){document.body.classList.remove('cine');if(Net.room)Net.send('bye',{host:LB.host,drop:lost?1:undefined});LB.host=false;Net.room=null;paused=false;waiting=0;if(AU.ctx&&AU.ctx.state!='running')AU.ctx.resume();lifeUnmute();clearInterval(waitFor.t);menuScene();show('menu')}
 /* a host's night goes on while its tab is hidden, or its graphics are lost (no frames then): the sunset too, or it would never end and nobody's night would start */
 setInterval(()=>{if((document.hidden||GLX.lost)&&G.host&&(G.phase=='play'||G.phase=='cut'))for(let i=0;i<20;i++)logic(.05)},1000);
-async function boot(){const tick=(t,f)=>{$('lt').textContent=t;$('bar').firstChild.style.width=(boot.p=max(boot.p||0,f*(t.startsWith('Paint')?.5:.5)+(t.startsWith('Paint')?0:.5)))*100+'%';return new Promise(r=>setTimeout(r,0))};
+async function boot(){picLoad();/* (before the big files) */const tick=(t,f)=>{$('lt').textContent=t;$('bar').firstChild.style.width=(boot.p=max(boot.p||0,f*(t.startsWith('Paint')?.5:.5)+(t.startsWith('Paint')?0:.5)))*100+'%';return new Promise(r=>setTimeout(r,0))};
  let gpu='';try{const g=document.createElement('canvas').getContext('webgl'),x=g.getExtension('WEBGL_debug_renderer_info');gpu=g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)+'';const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}
  const big=/nvidia|geforce|rtx|radeon (rx|pro)|apple m\d/i.test(gpu);/* the quality to build with: Settings, Graphics (97-graphics) */gfxBoot(big);
  if(!initGL($('c'))){$('lt').textContent='This browser cannot run the game. It needs WebGL 2.';return}
  $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();glLost()});$('c').addEventListener('webglcontextrestored',()=>reloadIn());
  try{reseed(7);await tick('Painting bark, leaves and stone',0);await buildAssets(tick);Net.init();/* tests that need no sound skip the sound bank (its synthesis is the biggest memory user while it runs) */if(!window.__NOAUDIO)labStart();/* you stand on the menu in your clothes from the first moment on (14d dressed); a slow phone does not wait for them for ever */if(!window.__T||window.__KITLAZY)for(const t0=performance.now();!dressed(wornAp(ME.ap))&&performance.now()-t0<6000;){kitPump(40);await tick('Getting dressed',.98)}menuScene();$('load').hidden=true;show(AGE.v?'menu':'warn');menuSync();const auto=store.get('auto',0);store.del('auto');if(window.__T)return;running=true;last=performance.now();requestAnimationFrame(frame);if(auto&&resumable())setTimeout(()=>$('bBack2').onclick(),Net.kind=='tabs'?50:900)}catch(e){console.error(e);$('lt').textContent='Something went wrong while loading: '+String(e.message||e).slice(0,160)}}
+/* ===== A name stays on one line (owner message 353) =====
+   Wherever somebody's name or a loadout's is shown, a long one gets smaller letters until it fits its place; it never goes
+   on to a second line. Only when it would be smaller than ONEL.min does it end in three dots. A new place for a name needs
+   its selector in ONEL.sel and nothing else (css: .one1 in name-rules.css).
+   Where the name stands in a sentence (ONEL.say: "... wants to be friends", the title of a pop-up) the sentence may take a second line,
+   the name is never broken: it gets smaller until its longest word fits.
+   Measured once, just before it is first seen, and again only when its words, its place or the text size change. */
+const ONEL = {
+  min: 11, was: new WeakMap(), ro: null,
+  sel: '#nm,#soloH,.nmbig,#mloName,.loPickN,.loBtnN,.lobloadn,.lobcn,#lobLoDT,.pnm,.pfn,.acn>b,.frt b,.chfrt>b,.chtht>b,.chprn>b,#tbl .ra>b,#enW,#spName,.pct>b,.pfloB,.wnt',
+  say: '.nct>b,#dlgT,#goT,.ogn>b',
+};
+ONEL.all = ONEL.sel + ',' + ONEL.say;
+/* how wide the words are and how much room they have, in the page's own pixels (a pop-up may still be growing). Words with a
+   badge beside them (a flex row) are measured without it: the badge goes on */
+function oneWide(e, cs) {
+  const r = document.createRange(), t = cs.display.endsWith('flex') && [...e.childNodes].find(n => n.nodeType == 3 && n.data.trim()); t ? r.selectNode(t) : r.selectNodeContents(e);
+  return r.getBoundingClientRect().width * e.offsetWidth / (e.getBoundingClientRect().width || 1);
+}
+function oneRoom(e, cs) {
+  const n = k => parseFloat(cs[k]) || 0, pad = n('paddingLeft') + n('paddingRight'), w = parseFloat(cs.width);
+  return w >= 0 ? w - (cs.boxSizing == 'border-box' ? pad + n('borderLeftWidth') + n('borderRightWidth') : 0) : e.clientWidth - pad;
+}
+function oneFit(L) {
+  const key = e => e.textContent + '|' + e.childElementCount + '|' + e.clientWidth;
+  L = L.filter(e => e.isConnected && e.clientWidth && ONEL.was.get(e) != key(e)); if (!L.length) return;
+  for (const e of L) { e.classList.add(e.matches(ONEL.say) ? 'one2' : 'one1'); if (e.style.fontSize) e.style.fontSize = e.style.lineHeight = '' }
+  let M = L.map(e => { const cs = getComputedStyle(e); return {e, cs, z: parseFloat(cs.fontSize), lh: cs.lineHeight} });
+  for (let i = 0; i < 4 && M.length; i++) {   // (once is enough, but for a badge or letters that do not shrink evenly)
+    M = M.map(m => ({...m, w: oneWide(m.e, m.cs), room: oneRoom(m.e, m.cs)})).filter(m => m.w > m.room + .05 && m.z > ONEL.min);
+    /* its line stays as high as it was: nothing around it moves */
+    for (const m of M) { m.z = max(ONEL.min, floor((m.z * m.room / m.w - .02) * 20) / 20); m.e.style.setProperty('font-size', m.z + 'px', 'important'); if (m.lh != 'normal' && !m.e.matches(ONEL.say)) m.e.style.lineHeight = m.lh }
+  }
+  /* (a game's name of 24 wide letters in a sentence does not fit even so: as large as ever, and broken) */
+  for (const e of L) if (e.style.fontSize && e.matches(ONEL.say)) { const cs = getComputedStyle(e); if (oneWide(e, cs) > oneRoom(e, cs) + .5) e.style.fontSize = '' }
+  for (const e of L) { e.classList.remove('one2'); ONEL.was.set(e, key(e)) }
+}
+/* all of them once more: another text size, a turned phone, the letters have loaded
+   (those on a page that is closed when it opens) */
+function oneAll() { ONEL.was = new WeakMap(); oneFit([...document.querySelectorAll(ONEL.all)]) }
+if (typeof ResizeObserver == 'function' && typeof MutationObserver == 'function') {
+  const ro = ONEL.ro = new ResizeObserver(L => oneFit(L.map(x => x.target))), see = e => { ro.unobserve(e); ro.observe(e) };
+  document.querySelectorAll(ONEL.all).forEach(see);
+  /* a name that is new or changed is looked at again before the next picture is drawn */
+  new MutationObserver(L => {
+    const S = new Set(); for (const m of L) {
+      const p = m.target.nodeType == 1 ? m.target : m.target.parentElement, o = p && p.closest(ONEL.all); if (o) S.add(o);
+      for (const n of m.addedNodes) if (n.nodeType == 1) { if (n.matches(ONEL.all)) S.add(n); if (n.firstElementChild) for (const q of n.querySelectorAll(ONEL.all)) S.add(q) }
+    }
+    for (const e of S) if (e.isConnected) see(e);
+  }).observe(document.body, {childList: true, subtree: true, characterData: true});
+  let t = 0; const later = () => { cancelAnimationFrame(t); t = requestAnimationFrame(oneAll) };
+  addEventListener('resize', later); new MutationObserver(later).observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
+  document.fonts && document.fonts.addEventListener('loadingdone', later);
+}
 /* ===== The part of a page that scrolls =====
    It fades out where more follows, above (mup) and below (mdn), and --sw is how wide its scrollbar is, so that what is in
    it ends at the header's line with a scrollbar or without one (ui-pages.css). */
@@ -43056,13 +43115,13 @@ function thingUI() {
     for (const q of S) { const sp = el('span', q.good > 0 ? 'g' : q.good < 0 ? 'b' : ''); sp.append(el('b', null, q.l), q.v); sb.append(sp) }
     if (!S.length) sb.append(el('span', 'tnone', 'Changes none of your stats'));
   }
-  /* a carried thing by itself; clothes as they are on you, close up, with nothing over them, fading out at the edges.
-     Gloves look the same on everybody and are lost beside a pair of trousers: they have the picture of their own button */
-  const own = T.f == 'gl' && picKeyOf('gl', T.i), cl = !T.m && !own && PORT_CLOSE[T.f] ? T.f : '', ap = cl && wornOnly(cl), pk = cl ? cl + portKey(ap) : T.m || T.f + T.i, make = cl || T.m;
+  /* a carried thing has the picture of its own button, and so have gloves (they look the same on everybody and are lost
+     beside a pair of trousers); clothes are shown as they are on you, close up, with nothing over them, fading out at the edges */
+  const pic = picKeyOf(T.f, T.i), has = THPIC.of.includes(pic), own = has && (T.m || T.f == 'gl') && pic, cl = !T.m && !own && PORT_CLOSE[T.f] ? T.f : '', ap = cl && wornOnly(cl), pk = cl ? cl + portKey(ap) : T.m || T.f + T.i, make = cl || !own && T.m;
   if (THG.pic != pk) {
     THG.pic = pk; const p = $('thPic'), c = make && THPICS.get(pk); p.textContent = ''; p.classList.toggle('worn', !!cl);
-    if (own) p.append(picEl(own)); else if (c) p.append(c); else p.innerHTML = '<svg viewBox="0 0 24 24">' + (T.ic || '') + '</svg>';
-    /* its picture is made once the page has answered the tap; until then its line picture stands there */
+    if (!c && has) p.append(picEl(pic)); else if (c) p.append(c); else p.innerHTML = '<svg viewBox="0 0 24 24">' + (T.ic || '') + '</svg>';
+    /* its picture is made once the page has answered the tap; until then the picture of its button (or its line picture) stands there */
     if (!c && make) thingSoon(pk, () => cl ? clothPic(cl, ap) : thingDraw(T.m));
   }
 }
@@ -43504,9 +43563,19 @@ function picEl(key, cls = 'tpc') {
   return p;
 }
 const picAt = i => { const c = THPIC.cols, r = ceil(THPIC.of.length / c); return (i % c) / (c - 1) * 100 + '% ' + floor(i / c) / (r - 1) * 100 + '%' };
-function picLoad() {
-  if (picLoad.on) return; picLoad.on = 1;
-  document.documentElement.style.setProperty('--things', `url("assets/ui/things.webp${location.protocol == 'file:' ? '' : '?v=' + THPIC.v}")`);
+/* the sheet is asked for once, as the first of all files (boot, 90-menu-ui), and unpacked beforehand: a page of pictures is
+   there when it is opened, whatever else is still on its way. Until then every picture is a quiet empty tile of its own size
+   (:root without .pics). Lost on the way, it is asked for again */
+function picLoad(n = 0) {
+  if (picLoad.on || typeof Image == 'undefined') return; picLoad.on = 1;
+  const file = location.protocol == 'file:', url = 'assets/ui/things.webp' + (file ? '' : '?v=' + THPIC.v), root = document.documentElement;
+  const show = u => new Promise((ok, no) => {
+    const im = picLoad.im = new Image(); im.onerror = no; im.src = u;   // (held on to: it stays unpacked)
+    im.onload = () => { const there = () => { root.style.setProperty('--things', `url("${u}")`); root.classList.add('pics'); ok() }; im.decode ? im.decode().then(there, there) : there() };
+  });
+  /* (as a blob of the page's own: a picture by its address is asked for again once the service worker has taken over) */
+  (file ? show(url) : Promise.resolve().then(() => fetch(url, {priority: 'high'})).then(r => r.ok ? r.blob() : Promise.reject()).then(b => show(URL.createObjectURL(b))))
+    .catch(() => { picLoad.on = 0; if (n < 6) setTimeout(() => picLoad(n + 1), 1500 * (n + 1)) });
 }
 /* a choice as a button: its picture and its word, the full name for whoever has the page read out */
 function picBtn(f, i, name) {
@@ -47935,8 +48004,7 @@ function namePanelFill(w) {
 }
 function nameUIUpdate() {
   const h = $('nm');
-  /* (nl: its longest word, so a narrow header can make it fit) */
-  if (h) { h.textContent = cleanName(ME.name) || 'Your name'; h.style.setProperty('--nl', Math.max(...h.textContent.split(' ').map(w => w.length))) }
+  if (h) h.textContent = cleanName(ME.name) || 'Your name';
   document.querySelectorAll('.namepane').forEach(namePanelFill);
 }
 /* everyone starts with a random name; the server gives the same kind of name to a new account (and keeps it unique) */
@@ -47948,7 +48016,7 @@ if (typeof nameUIUpdate == 'function') nameUIUpdate();
    from the front right, a gentle rim from behind and plenty of base light, so the face, clothes and legs show
    clearly from every side. The picture is read back, tone-mapped like the game's own frame, and handed out as a 2D
    canvas the page can show anywhere (the player directory, profiles, the Friends panel).
-   Portraits are cached by look and framing, made one at a time between frames (a list of 24 never stalls the
+   Portraits are cached by look and framing, on this device too (portKeep), made one at a time between frames (a list of 24 never stalls the
    menu), and the profile's large one can be turned by dragging (drawn again as it turns). */
 const PORT = {fbs: new Map(), cache: new Map(), queue: [], busy: false, ent: null, key: ''};
 /* framings: where the camera looks (in person heights) and how wide */
@@ -48123,13 +48191,34 @@ function portDraw(ap, o = {}) {
   if (!e.mon && e.lt && e.lt.lit && e.lt.k == 'torch') { try { portFlame(out, e, VP, W, Hh) } catch (x) {} }
   return out;
 }
-/* a portrait for a look, from the cache or made soon. Calls back with a canvas (null if it cannot be drawn) */
+/* Portraits stay on this device from one visit to the next: to dress somebody takes a second or so each, and a list of
+   friends is full of them. One made by an older version of the game is shown at once and quietly made again */
+const PKEEP = {db: null, n: 0, max: 160, wait: 1500, v: (document.querySelector('meta[name=gw-build]') || {}).content || '', off: typeof indexedDB == 'undefined' || !!window.__T && !window.__PKEEP};
+const portDb = () => PKEEP.db ||= new Promise(ok => {
+  const no = () => { PKEEP.off = true; ok(null) }, tm = setTimeout(no, PKEEP.wait);   // (a slow device: this one is drawn; when it does open, it is used after all)
+  try { const r = indexedDB.open('gw-port', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', {keyPath: 'k'}).createIndex('at', 'at'); r.onsuccess = () => { clearTimeout(tm); PKEEP.off = false; PKEEP.db = Promise.resolve(r.result); ok(r.result) }; r.onerror = r.onblocked = no } catch (e) { no() }
+});
+async function portKept(k) {
+  const db = await portDb(), q = db && await new Promise(ok => { const r = db.transaction('p').objectStore('p').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null) }); if (!q) return null;
+  const im = await createImageBitmap(q.b), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); im.close(); return {c, old: q.v != PKEEP.v};
+}
+function portKeep(k, c) {
+  if (PKEEP.off) return;
+  c.toBlob(async b => { try {
+    const db = b && await portDb(); if (!db) return; const s = db.transaction('p', 'readwrite').objectStore('p'); s.put({k, b, v: PKEEP.v, at: Date.now()});
+    /* the oldest go */
+    if (PKEEP.n++ % 20 == 0) s.count().onsuccess = e => { let n = e.target.result - PKEEP.max; if (n > 0) s.index('at').openCursor().onsuccess = e => { const q = e.target.result; if (q && n-- > 0) { q.delete(); q.continue() } } };
+  } catch (e) {} }, 'image/webp', .92);
+}
+const portPut = (k, c) => { PORT.cache.set(k, c); while (PORT.cache.size > 60) PORT.cache.delete(PORT.cache.keys().next().value) };
+/* a portrait for a look, from the cache or made soon. Calls back with a canvas (null if it cannot be drawn), and once more
+   when an old one has been made again */
 function portrait(ap, o, cb) {
   const key = (o.frame || 'bust') + o.w + 'x' + o.h + portKey(ap);
   const c = PORT.cache.get(key);
   if (c) { PORT.cache.delete(key); PORT.cache.set(key, c); cb(c); return }   // most recently used last
-  PORT.queue.push({key, ap, o, cb});
-  portPump();
+  const j = {key, ap, o, cb}, make = () => { PORT.queue.push(j); portPump() }; if (PKEEP.off) return make();
+  portKept(key).catch(() => null).then(h => { if (h) { portPut(key, h.c); try { cb(h.c) } catch (e) {} if (!h.old) return; j.again = 1 } make() });
 }
 function portPump() {
   if (PORT.busy || !PORT.queue.length) return;
@@ -48139,15 +48228,15 @@ function portPump() {
     PORT.busy = false;
     const t0 = performance.now();
     do {
-      const j = PORT.queue[0]; if (!j) break;
-      let c = PORT.cache.get(j.key);
+      const at = max(0, PORT.queue.findIndex(j => !j.again)), j = PORT.queue[at]; if (!j) break;   // (what has a picture already comes last)
+      let c = j.again ? null : PORT.cache.get(j.key);
       /* the fine worn things are built a few ms at a time first (made all at once, they held the page for a second
          or more on a phone, in the middle of a night if the list was opened from the pause menu) */
       if (!c && j.ap && !j.ap.mon) { const A = wornAp(cleanAp(j.ap)); if (!dressed(A)) { kitPump(max(1, 8 - (performance.now() - t0))); if (!dressed(A)) break } }
-      PORT.queue.shift();
+      PORT.queue.splice(at, 1);
       if (!c) {
         try { c = portDraw(j.ap, j.o) } catch (e) { console.warn('portrait:', e && e.message); c = null }
-        if (c) { PORT.cache.set(j.key, c); while (PORT.cache.size > 60) PORT.cache.delete(PORT.cache.keys().next().value) }
+        if (c) { portPut(j.key, c); portKeep(j.key, c) } else if (j.again) continue;
       }
       try { j.cb(c) } catch (e) {}
     } while (PORT.queue.length && performance.now() - t0 < 8);
@@ -48159,12 +48248,14 @@ function portEl(ap, o, cls) {
   const box = el('div', 'port' + (cls ? ' ' + cls : ''));
   box.setAttribute('aria-hidden', 'true');
   if (!ap) { box.classList.add('none'); return box }
+  let now = 1;   // (one that is there already does not fade in again each time its list is filled)
   portrait(ap, o, c => {
     if (!c) { box.classList.add('none'); return }
+    const was = box.querySelector('canvas'); if (was) { was.width = c.width; was.height = c.height; was.getContext('2d').drawImage(c, 0, 0); return }
     const v = document.createElement('canvas'); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0);
-    box.append(v); requestAnimationFrame(() => box.classList.add('in'));
+    box.append(v); if (now) { v.style.transition = 'none'; box.classList.add('in') } else requestAnimationFrame(() => box.classList.add('in'));
   });
-  return box;
+  now = 0; return box;
 }
 /* the large, turnable portrait of a profile: drag (or a stick, or arrow keys while it has focus) to turn the person */
 function portStage(box, ap, o) {
@@ -49659,6 +49750,7 @@ async function ageReset() {
   /* no connection: the account goes the next time there is one */
   if (!gone) try { localStorage.setItem('gw_fgt', JSON.stringify([tok])) } catch (e) {}
   await new Promise(ok => { try { const r = indexedDB.deleteDatabase('gw-keys'); r.onsuccess = r.onerror = r.onblocked = ok } catch (e) { ok() } setTimeout(ok, 1500) });
+  try { indexedDB.deleteDatabase('gw-port') } catch (e) {}
   location.replace(location.pathname);
 }
 /* a reset that had no connection: that account is deleted now */
@@ -50630,6 +50722,10 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31j', date: '2026-12-31', title: 'Pictures at once', items: [
+    'The pictures and icons in Customize are there when you open it, not after a wait. After an update much less has to load again.',
+    'A long name shrinks until it fits on one line, everywhere names are shown.'
+  ]},
   {id: '2026-12-31i', date: '2026-12-31', title: 'The end map works on phones', items: [
     'After a night with others, on a phone held sideways, nothing on the last screen answered. Now you can move the map, zoom it, scroll the list, and tap a name or a button.',
     'Creating a game keeps the name you gave it, and whether it is public or code only.'
@@ -53885,7 +53981,8 @@ setInterval(() => {
    three pictures (231) from the games themselves to flip through (swipe; the arrows beside them; left and right on a keyboard or a
    controller), the game's own icon, and a button that opens its website in a new tab, so this game stays where it is.
    Back, Esc, the controller's B and the browser's Back close it (98-back). The pictures are in assets/games and are
-   fetched when the page first opens. They never move by themselves: one of the games is all flicker and stripes. */
+   fetched in a quiet moment on the menu, or as soon as the way in is pointed at.
+   They never move by themselves: one of the games is all flicker and stripes. */
 const MOREG = [
   {n: 'Ballpit.Party', u: 'https://ballpit.party/', i: 'ballpit', t: 'Roll through huge hand-drawn worlds, alone or with friends, and find the hidden finish flag.', k: ['With friends', 'Platformer'],
     p: ['The ball climbs a stack of crates beside a wooden tower', 'The ball knocks over a pile of crates beside tall crystals', 'The ball leaps over orange autumn trees']},
@@ -53928,9 +54025,8 @@ function moreShots(g) {
   return box;
 }
 let moreFrom = null;
-function moreOpen(from) {
-  const L = $('moreL'), fresh = !L.firstChild;
-  if (fresh) for (const g of MOREG) {
+function moreFill() {
+  const L = $('moreL'); if (!L.firstChild) for (const g of MOREG) {
     const c = el('article', 'lzg'), h = el('h3', null, g.n), ic = el('img', 'lzi'), k = el('div', 'lzk'), a = el('a', 'lzgo big');
     ic.src = 'assets/games/' + g.i + '-icon.webp'; ic.alt = ''; ic.width = ic.height = 144;
     for (const t of g.k) k.append(t[0] == '!' ? el('em', 'w', t.slice(1)) : el('em', null, t));
@@ -53938,6 +54034,9 @@ function moreOpen(from) {
     const b = el('div', 'lzb'), hd = el('div', 'lzh'), ht = el('div'); ht.append(h, k); hd.append(ic, ht); b.append(hd, el('p', 'lzt', g.t), a);
     c.append(moreShots(g), b); L.append(c);
   }
+}
+function moreOpen(from) {
+  const L = $('moreL'); moreFill();
   moreFrom = from || null; $('more').hidden = false; L.scrollTop = 0; for (const x of L.querySelectorAll('.lzs')) x._first();
   if (DEV != 'touch') { const f = () => $('more').hidden || $('more').contains(document.activeElement) || L.querySelector('.lzv').focus({preventScroll: true}); f(); setTimeout(f, 30) }   // (at once: 96e newsOpen)
 }
@@ -53946,7 +54045,8 @@ function moreClose() {
   $('more').hidden = true;
   if (DEV != 'touch' && moreFrom && moreFrom.offsetParent) moreFrom.focus({preventScroll: true});
 }
-for (const b of document.querySelectorAll('[data-lz]')) b.onclick = () => moreOpen(b);
+for (const b of document.querySelectorAll('[data-lz]')) { b.onclick = () => moreOpen(b); b.onpointerenter = b.onfocus = moreFill }
+if (!window.__T) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (G.phase == 'menu' && !document.hidden && !(navigator.connection && navigator.connection.saveData)) moreFill() }), 20000);
 $('bMoreX').onclick = () => moreClose();
 addEventListener('keydown', e => {
   if (e.code != 'Escape' || $('more').hidden || DLG.on) return;
@@ -54912,8 +55012,9 @@ function twoAsk() {
 function twoBack() { DEV2.out = false; const h = DEV2.held; DEV2.held = false; if (h && paused) setTimeout(() => togglePause(false), 0); twoTick() }
 setInterval(twoTick, 1000);
 if(window.__T)window.__E=s=>eval(s);window.__ready=boot();
-/* installable app: register the service worker when served over http(s) */
-if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!window.__T)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* installable app: register the service worker when served over http(s), once the menu is there: it fetches the page once more for
+   playing without a connection, which on a slow line would hold up what the menu still needs */
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&!window.__T)addEventListener('load',()=>window.__ready.finally(()=>{const sw=navigator.serviceWorker;sw.register('sw.js').catch(()=>{});/* (what is here already it need not fetch again: src/sw.js) */sw.ready.then(r=>setTimeout(()=>r.active&&r.active.postMessage({gw:'keep',L:performance.getEntriesByType('resource').map(e=>e.name).filter(u=>/\/assets\/(?!audio)/.test(u))}),3000))}));
 /* remember the browser's install offer so a menu button can show it */
 let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;window.dispatchEvent(new Event('gw-installable'))});
 /* ===== Updates: always run the newest game =====
