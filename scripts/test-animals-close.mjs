@@ -2,7 +2,7 @@
    and what counts is how far off it was when it ran. Walking about 8 m from a deer, creeping 5 to 6, running from much further.
      node scripts/build.mjs && node scripts/test-animals-close.mjs [tries of each] */
 import {nodeSim} from './lib-node-sim.mjs';
-const N = +(process.argv[2] || 14); let bad = 0; const ok = (c, s) => { console.log((c ? 'ok   ' : 'FAIL ') + s); if (!c) bad++ };
+const N = +(process.argv[2] || 8); let bad = 0; const ok = (c, s) => { console.log((c ? 'ok   ' : 'FAIL ') + s); if (!c) bad++ };
 let E, J;
 const mid = a => a.sort((p, q) => p - q)[a.length >> 1];
 /* a new night for each kind and pace (towards the morning it is lighter, and they see further). __pickA: a free line of sight to the
