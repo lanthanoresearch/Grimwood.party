@@ -232,14 +232,15 @@ function* buildHair(A, B, hs, bd, key) {
     /* under a hat, a helmet or the straps of goggles it is tied low instead: it stood out through the top of them */
     if (S.flow == 'bun' && (hatOn || gogH)) {
       bun[1] = min(bun[1], (hatOn ? rimY([0, 0, -.3]) : gogY - .05) - .036); bun[2] = H.back - .06;
-      /* (in to the head from behind it; where nothing is near, sdf says 1: a step of that size went right through the head and on for 27 m) */
+      /* (in to the head from behind it; where nothing is near, sdf says 1: a step of that size went right through the head
+         and on for 27 m, and locks drawn to it were long lines out in front of the face, owner message 375) */
       for (let i = 0; i < 60; i++) { const dd = H.sdf(bun)[0]; if (dd < .021 || bun[2] > J.nec[2] - .02) break; bun[2] += dd > .5 ? .01 : max(.002, (dd - .02) * .7) }
     }
     for (const R of roots) {
       if ((++lap & (S.fall ? 3 : 15)) == 0) yield;   // (long hair costs four times as much a strand)
       const {p, n} = R;
       const under = hatOn && p[1] > rimY(p) - .004;
-      if (under && !S.fall && !S.tail && hs != 6) continue;
+      if (under && !S.fall && !S.tail && (hs != 6 || p[2] > J.hea[2])) continue;   // (a bun is combed back from under the rim; in front its hair came through the hat)
       const edge = smooth(-.002, .012, R.f);          // thinner and shorter right at the hairline
       const side = smooth(.02, .07, abs(p[0])), low = smooth(J.hea[1] + .16, J.hea[1] + .07, p[1]);
       let dir, L = S.len * hl * (.8 + .4 * rnd()), lift = S.lift * (under ? .1 : 1), o = {underHat: under, fall: S.fall, ph: rnd() * 6.28, maxOff: S.off};

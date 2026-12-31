@@ -18,7 +18,7 @@ const NEWS = [
     'The monster\'s button for its special power is called Ability now. Not every monster sees with it.'
   ]},
   {id: '2026-12-31r', date: '2026-12-31', title: 'No more lines in front of faces', items: [
-    'Some people had long lines in front of their faces that never ended. It came from hoods, masks, goggles and buns under hats, and it is fixed.'
+    'Some people had long lines in front of their faces that never ended. It was hair in a bun under a hat, stretched out far too long. It is fixed.'
   ]},
   {id: '2026-12-31q', date: '2026-12-31', title: 'Fair levels, and loadouts for your friends', items: [
     'Your level now comes from how often you win, how many games you have played, and the mode you play most. A few lucky wins no longer make you a Legend.',
