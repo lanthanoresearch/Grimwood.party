@@ -7,6 +7,7 @@ const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slic
 const out = arg('out', '.shots-skin-play'), only = arg('only', 'sneak,strike,shot,person,dead0,dead1,deadm,deadb').split(','), P = k => only.includes(k), V = arg('from', '') == 'victim';
 /* a second one, asleep on its feet far off: the night goes on when the first is dead */
 const g = await boot({out, role: V ? 'h' : 'm', w: 960, h: 540, day: false, quality: arg('q', 'low'), seed: +arg('seed', 5), pre: "SET.mk='s';SET.max=6;SET.mon=2;SET.wake=0;SET.opt={...SET.opt,dark:0,wx:1}"});
+g.p.on('crash', () => { console.log('the page crashed'); process.exit(3) });
 const E = g.E, J = async s => JSON.parse(await E(`JSON.stringify(${s})`));
 await E(`globalThis.__m=monsters().find(m=>m===G.me)||monsters()[0];for(const e of G.ents)if(e!==G.me){e.ai=null;e.own='x'+e.id}__m.own=__m===G.me?__m.own:'x'+__m.id;coach.on=0;$('tip').hidden=true;SKT.t={a:1e9,c:1e9,p:1e9};0`);
 await E(`globalThis.__free=(x,z)=>{let f=1;treesNear(x,z,t=>{if(hypot(t.x-x,t.z-z)<1.8)f=0});return f};globalThis.__flat=(x0,z0)=>{let b=null,bs=1e9;for(let r=0;r<420;r+=9)for(let a=0;a<18;a++){const x=x0+sin(a*.35+r)*r,z=z0+cos(a*.35+r)*r;let c=r*.004;const y=terrainH(x,z);for(let q=-9;q<22&&c<bs;q+=3)for(let w=-8;w<9;w+=4){if(worldAvoid(x+w,z+q)||waterAt(x+w,z+q)!=null)c+=9;c+=abs(terrainH(x+w,z+q)-y)*(abs(w)<5?1:.5)+(__free(x+w,z+q)?0:1.2)+(propHit([x+w,terrainH(x+w,z+q)+.5,z+q],1)?1:0)}if(c<bs){bs=c;b=[x,z]}}return b};
