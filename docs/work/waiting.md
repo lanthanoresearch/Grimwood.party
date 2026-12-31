@@ -19,6 +19,7 @@ Owner message 340: "definitely make those new additions". Order: bugs and qualit
 
 ## New additions
 
+- [ ] **A loadout that comes on by itself for a season or a mode: summer, winter, Hunt or any other; you can still change it by hand** (msg 355, medium, missing). Loadouts are in src/js/93-customize.js.
 - [ ] **Far more buildings and things to find for every bit of walking** (msg 263, 225, medium, missing). Finished on branch fix/plenty (bfbe7b9, 20c-dense.js), not merged into HEAD; no such file in src/js. The probe wood of seed USE has 6 cabins, 6 barns, 3 houses, 4 wrecks, 4 camps.
 - [x] **The monster sometimes leaves somebody for dead instead of always finishing them** (msg 264, medium, missing). Done on w352/lives: 50c-left.js; also keeps clear of several guns in the Hunt, never for longer than about half a minute.
 - [x] **The number of lives is a choice in any game, and hunters get no free extra lives** (msg 266, medium, missing). Done on w352/lives: 55e-lives.js, Lives under Advanced options, Rules; one life unless the host says more, the public game stays unlimited.
@@ -38,7 +39,7 @@ Owner message 340: "definitely make those new additions". Order: bugs and qualit
 - [ ] **Right- or left-handed people** (msg 118, medium, missing). No setting. The only trace is src/js/93d-quick-build.js:173 reading a field 'lh' that nothing sets.
 - [ ] **Word suggestions on the controller keyboard, and a choice whether the phone's keyboard opens by itself** (msg 160, 285, small, missing). src/js/97c-osk.js has no suggestions; there is no such setting in 80-settings.js.
 - [ ] **Notifications chosen per friend, and quiet hours** (msg 126, medium, missing). Nothing for it in src/js/95-friends.js or server/social.js.
-- [ ] **Hold any weapon higher or lower, not only the torch** (msg 102, small, missing). Only the torch has a height (src/js/48-torch.js, S.torch; the action 'torch' in 81-binds.js is 'Torch higher').
+- [x] DROPPED by the owner (msg 352: "The torch and flashlight will do"): **Hold any weapon higher or lower, not only the torch** (msg 102, small, missing). Only the torch has a height (src/js/48-torch.js, S.torch; the action 'torch' in 81-binds.js is 'Torch higher'). The flashlight gets the same heights as the torch instead (w352/flash).
 - [ ] **Developer controls behind a secret code, with players told when something is changed** (msg 136, large, missing). No such code in src/js or server/.
 
 ## Inconsistencies to smooth out

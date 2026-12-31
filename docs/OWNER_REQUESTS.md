@@ -913,6 +913,44 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > This app is saying friday evening is the point the usage will max out
 
+**352.**
+
+> Looks and sounds amazing. The only thing I'll add is you don't need to be able to adjust the height of everything you carry. The touch and flashlight will do. And the map needs to be readable and clear in normal weather. It should look natural in your hands. And during rain, it should have noticeable wet spots, but still remain mostly readable, but get worse the more you have it out in the rain. And the wind should tug at the corners and stuff.
+
+**353.**
+
+> Eventually, please fix the icons taking forever to load on desktop and different things. For like the custom area, like icons take forever to load. And whenever I opened it up, the name area where it shows your name in custom, the text was long enough that it overflowed and wrapped to a different line. So in that scenario, I just shrink the text until it is on one line.
+
+**354.**
+
+> ASAP fix. People are on fire at night when they start with torches.
+
+(Cause: in winter the breath at the mouth used the same counters as burning. Fixed and live Dec 30, 8:43 PM Central.)
+
+**355.**
+
+> And then eventually, whenever you can, I want you to add a feature where in your loadouts, you can set a loadout to automatically open for summer, or automatically start for winter, or automatically start for hunt, or any mode you want. That way, it'll automatically open and you don't have to go load your loadout, but you can.
+
+**356.**
+
+> Speed fix, please. Make the end of the game map actually usable by phones. Right now, all the players can see it. They can't scroll through anything and tap any button.
+
+**357.**
+
+> And then small thing, make sure for players who say they're over 18 and everything that chats and private chats and stuff like that are on by default with friends. You can't ever chat with somebody who isn't your friend, though.
+
+**358.**
+
+> And then also, like on controllers, you still have to tap a button to talk. So make sure that you can have full remote control with a controller.
+
+**359.** (answer to: should game chat and voice be for friends only too?)
+
+> The way it should work is you can't privately chat with anybody. Public games, you can voice chat and public chat in games with anybody. That's just the way the public chat works. And phone chats, like the voice, needs to be reliable and accessible for any device.
+
+**360.**
+
+> And because the game doesn't really tell you when someone's dead, the monster shouldn't just immediately leave someone when they are dead. So sometimes it can, sometimes it can't. It might leave them early, it might just spend way too much time on them. It should just be realistic and, like, not enticing, but, like, it should be an experience that you get hooked on. So, like, I don't know the word I'm looking for, pretty much engaging.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
