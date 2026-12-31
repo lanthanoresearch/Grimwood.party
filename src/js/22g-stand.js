@@ -26,16 +26,22 @@ function siteSettle(r, S) {
     for (const f of [.5, .8, 1]) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, X = x + sin(a) * m * f, Z = z + cos(a) * m * f; if (!dry(X, Z, 3)) return false; const c = FGRID.get(fgk(X, Z)); if (c && c.gu.length) for (const s of c.gu) if (segD(s, X, Z) < 5) return false }
     return true;
   };
+  /* the land on twelve lines out from there, every two metres, each asked for once however many slopes are tried on it (as siteWalk, 20c) */
+  const N = 23, H = new Float64Array(12 * N), at = (x, z, i, k) => { const q = i * N + k, a = i / 12 * TAU; return H[q] < 1e8 ? H[q] : H[q] = hFeat(x + sin(a) * k * 2, z + cos(a) * k * 2) };
+  const walk = (x, z, y, L, B) => { for (let j = 0; j < 12; j++) { const i = j * 5 % 12; let y0 = y, n0 = null; for (let k = floor(L / 2); k * 2 <= L + B + 1; k++) { const g = at(x, z, i, k), h = lerp(g, y, 1 - smooth(L, L + B, k * 2)); if (n0 != null && abs(h - y0) > 1.4 && abs(h - y0) > abs(g - n0) * 1.05) return false; y0 = h; n0 = g } } return true };
   const ways = (x, z, B_) => {
-    const h = hFeat(x, z), R = r.R; let av = 0; for (let i = 0; i < 12; i++) av += hFeat(x + sin(i / 12 * TAU) * (R + 5), z + cos(i / 12 * TAU) * (R + 5)) / 12;
-    for (const B of B_) { if (B > 16 && !room(x, z, flat[flat.length - 1] + B)) break; for (const L of flat) if (L + B < 44) for (const y of [h, (h + av) / 2, av]) if (siteWalk(x, z, y, L, B)) return [y, L, B] }
+    H.fill(1e9); const h = hFeat(x, z), m = ceil(r.R / 2) + 2, d = m * 4; let av = 0;
+    /* (steeper than any of these slopes could make good: no need to look closer) */
+    if (abs(at(x, z, 0, m) - at(x, z, 6, m)) > d * .5 || abs(at(x, z, 3, m) - at(x, z, 9, m)) > d * .5) return null;
+    for (let i = 0; i < 12; i++) av += at(x, z, i, m) / 12;
+    for (const B of B_) { if (B > 16 && !room(x, z, flat[flat.length - 1] + B)) break; for (const L of flat) if (L + B < 44) for (const y of [h, av, (h + av) / 2]) if (walk(x, z, y, L, B)) return [y, L, B] }
     return null;
   };
   const set = (q, x, z) => { r.x = x; r.z = z; r.h0 = r.h = q[0]; if (q[1] != r.R) r.lR = q[1]; if (q[2] != 16) r.B = q[2]; return true };
   let q = ways(r.x, r.z, [16, 21, 27, 33]); if (q) return set(q, r.x, r.z);
   if (!r.verge) {
     const T = TRAILS.filter(t => [t.pts[0], t.pts[t.pts.length - 1]].some(p => hypot(p[0] - r.x, p[1] - r.z) < .01)), d0 = hypot(r.x, r.z);
-    for (let k = 1; k <= 16; k++) for (let a = 0; a < 14; a++) {
+    for (let k = 1; k <= 26; k++) for (let a = 0; a < 14; a++) {
       const g = a / 14 * TAU + k * .7, x = r.x + sin(g) * k * 4, z = r.z + cos(g) * k * 4, R = r.R;
       if (hypot(x, z) < min(d0, 70) || rimDist(x, z) > -(R + 60) || x < 0 && x > -190 && abs(z) < -x * .55 + 9 + R) continue;
       if (S.some(s => s !== r && hypot(s.x - x, s.z - z) < s.R + R + 34) || CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < R + 26) || ROAD && polyDist(ROAD.pts, x, z)[0] < R + 7 || !room(x, z, R + 14)) continue;
@@ -47,7 +53,10 @@ function siteSettle(r, S) {
   }
   /* (a building is level in any case, and was: then its slope is steep) */
   if (!SITE_FLAT[r.t]) return false;
-  const L = SITE_FLAT[r.t], h = hFeat(r.x, r.z); let B = 16; for (const b of [21, 27, 33]) if (room(r.x, r.z, L + b)) B = b; set([h, L, B], r.x, r.z); return false;
+  /* (nowhere: of all the slopes there is room for, the one whose steepest step is the smallest) */
+  const L = SITE_FLAT[r.t], h = hFeat(r.x, r.z); let q0 = null, s0 = 1e9, av = 0; H.fill(1e9); for (let i = 0; i < 12; i++) av += at(r.x, r.z, i, 5) / 12;
+  for (const B of [16, 21, 27, 33]) { if (B > 16 && !room(r.x, r.z, L + B)) break; for (const y of [h, av, (h + av) / 2]) { let s = 0; for (let i = 0; i < 12; i++) { let p = y; for (let k = floor(L / 2); k * 2 <= L + B + 1; k++) { const v = lerp(at(r.x, r.z, i, k), y, 1 - smooth(L, L + B, k * 2)); s = max(s, abs(v - p)); p = v } } if (s < s0 - .01) { s0 = s; q0 = [y, L, B] } } }
+  set(q0, r.x, r.z); return false;
 }
 /* two that stand closer together than their slopes are long (by the road): the slope of one may not tilt the floor of the other */
 function sitesApart(S) {
@@ -73,35 +82,43 @@ function siloPads(S) {
   for (const p of SILOS) padAdd(p.pad);
 }
 
-/* where a thing touches the ground, in its own frame */
+/* where a thing touches the ground, in its own frame: its posts, else the corners and the middles of the sides of all it covers. The same for
+   every one of its kind. [hu, hw]: how far they reach */
+const FEET = {};
 function standFeet(p) {
-  const T = PT[p.k], F = []; if (p.k == 'silo') return T.foot;
-  if (p.k == 'gcrate') return [[-.32, -.68], [.32, -.68], [-.32, .68], [.32, .68], [0, 0], [-.32, 0], [.32, 0]];
-  for (const q of T.foot || []) F.push(q);
-  if (STAND_LAID(p.k)) F.mid = 1;                               // (nor may the ground come up through its middle)
-  for (const q of T.col) if (!Array.isArray(q)) p.k == 'well' ? F.push([.95, 0], [-.95, 0], [0, .95], [0, -.95]) : F.push(q.c); else if (!(q[7] > .6)) F.push([q[0] - q[2], q[1] - q[3]], [q[0] + q[2], q[1] - q[3]], [q[0] - q[2], q[1] + q[3]], [q[0] + q[2], q[1] + q[3]]);
+  if (FEET[p.k]) return FEET[p.k]; const T = PT[p.k], F = FEET[p.k] = [], C = T.col.filter(q => !Array.isArray(q)).map(q => q.c), B = T.col.filter(q => Array.isArray(q) && !(q[7] > .6));
+  const rect = (a, b, c, d) => F.push([a, c], [b, c], [a, d], [b, d], [(a + b) / 2, c], [(a + b) / 2, d], [a, (c + d) / 2], [b, (c + d) / 2]);
+  if (p.k == 'silo') F.push(...T.foot); else if (p.k == 'gcrate') rect(-.32, .32, -.68, .68); else if (p.k == 'well') F.push([.95, 0], [-.95, 0], [0, .95], [0, -.95]); else if (C.length) F.push(...C);
+  else rect(min(...B.map(q => q[0] - q[2])), max(...B.map(q => q[0] + q[2])), min(...B.map(q => q[1] - q[3])), max(...B.map(q => q[1] + q[3])));
   if (p.k == 'fire' || p.k == 'fireCold') for (let i = 0; i < 6; i++) F.push([sin(i / 6 * TAU) * .62, cos(i / 6 * TAU) * .62]);
   if (LADDER_FOOT[p.k]) F.push(LADDER_FOOT[p.k]);
-  return F;
+  F.hu = max(.2, ...F.map(f => abs(f[0]))); F.hw = max(.2, ...F.map(f => abs(f[1]))); return F;
 }
 const LADDER_FOOT = {stand: [0, 1.9], tower: [0, 3.05]};       // (the lowest rung too is within reach)
-const STAND_LAID = k => LAID.has(k) || k == 'woodpile';
+const STAND_LAID = k => LAID.has(k) || k == 'woodpile', standCap = k => VEH[k] || k == 'car' ? .22 : k == 'woodpile' ? .16 : k == 'picnic' || k == 'bench' ? .26 : .34;
+/* how far the feet of what stands upright go down */
+const standDeep = k => DEEP[k] ? k == 'outhouse' ? .3 : DEEP[k] - .15 : .3;
+/* plainly too steep for it there? (asked first of every spot that is tried: two or four heights instead of ten) */
+function standSteep(p) {
+  const F = standFeet(p), laid = STAND_LAID(p.k), m = laid ? STAND.in + STAND.over : STAND.in + standDeep(p.k), c = laid ? standCap(p.k) * 2 : 0;
+  return abs(terrainH(p.x + p.c * F.hu, p.z - p.s * F.hu) - terrainH(p.x - p.c * F.hu, p.z + p.s * F.hu)) > m + c * F.hu || abs(terrainH(p.x + p.s * F.hw, p.z + p.c * F.hw) - terrainH(p.x - p.s * F.hw, p.z - p.c * F.hw)) > m + c * F.hw;
+}
 /* its height and lie at (p.x, p.z); returns how far it is from standing right there (0: it does) */
 function standLay(p) {
   const F = standFeet(p), H = F.map(f => { const [x, z] = pW(p, f[0], f[1]); return terrainH(x, z) }); let lo = 1e9, hi = -1e9;
   if (STAND_LAID(p.k)) {
     /* the plane that lies best on it, and no steeper than the thing could */
-    const cap = VEH[p.k] || p.k == 'car' ? .22 : p.k == 'woodpile' ? .16 : p.k == 'picnic' || p.k == 'bench' ? .26 : .34; let mu = 0, mw = 0, mh = 0; const n = F.length || 1;
+    const cap = standCap(p.k); let mu = 0, mw = 0, mh = 0; const n = F.length || 1;
     F.forEach((f, i) => { mu += f[0] / n; mw += f[1] / n; mh += H[i] / n }); let a = .02, b = 0, c = .02, d = 0, e = 0;
     F.forEach((f, i) => { const u = f[0] - mu, w = f[1] - mw, h = H[i] - mh; a += u * u; b += u * w; c += w * w; d += u * h; e += w * h }); const q = a * c - b * b;
     if (n > 2) { p.gu = clamp((d * c - e * b) / q, -cap, cap); p.gw = clamp((e * a - d * b) / q, -cap, cap) } else { const h = .4, T = (u, w) => terrainH(...pW(p, u, w)); p.gu = clamp((T(h, 0) - T(-h, 0)) / (2 * h), -cap, cap); p.gw = clamp((T(0, h) - T(0, -h)) / (2 * h), -cap, cap) }
     F.forEach((f, i) => { const v = H[i] - p.gu * f[0] - p.gw * f[1]; lo = min(lo, v); hi = max(hi, v) });
-    if (F.mid) hi = max(hi, terrainH(p.x, p.z));
+    hi = max(hi, terrainH(p.x, p.z));   /* (nor may the ground come up through its middle) */
     p.y = min((lo + hi) / 2 - .01, lo + STAND.over); const off = max(0, hi - p.y - STAND.in); if (p.k == 'carFlip') p.y += 1.42; return off;
   }
   for (const h of H) { lo = min(lo, h); hi = max(hi, h) }
   if (p.k == 'gcrate') { p.y = crateY(p); return max(0, hi - lo - .3) }                     // (its lowest boards reach down that far: 40c)
-  const D = DEEP[p.k] ? p.k == 'outhouse' ? .3 : DEEP[p.k] - .15 : .3;                       // how far its feet go down
+  const D = standDeep(p.k);
   p.y = min(hi - .02, lo + D); return max(0, hi - p.y - STAND.in);
 }
 /* all of them, at the end of buildProps: laid where they are, else moved a little, else left out (p.off, as the panels of a fence over a drop:
@@ -122,7 +139,7 @@ function standAll(S) {
       if (CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 5 + T.r)) return false;
       return ways.every(([P, m]) => polyDist(P, x, z)[0] >= m - .01);
     };
-    let ok = 0; for (let d = .8, k = 0; d <= far && !ok; d += big ? 1.6 : .9, k++) for (let i = 0; i < 12 && !ok; i++) { const a = (i + (k & 1) * .5) / 12 * TAU, x = x0 + sin(a) * d, z = z0 + cos(a) * d; if (!clear(x, z)) continue; p.x = x; p.z = z; if (!(standLay(p) > 0)) ok = 1 }
+    let ok = 0; for (let d = .8, k = 0; d <= far && !ok; d += big ? 2 : 1.2, k++) for (let i = 0; i < 9 && !ok; i++) { const a = (i + (k & 1) * .5) / 9 * TAU; p.x = x0 + sin(a) * d; p.z = z0 + cos(a) * d; if (!standSteep(p) && clear(p.x, p.z) && !(standLay(p) > 0)) ok = 1 }
     if (ok) { for (const l of p.loot || []) { l[1] += p.x - x0; l[2] += p.z - z0 } } else { p.x = x0; p.z = z0; standLay(p); p.off = 1; p.loot = null; out.add(p) }
   }
   if (out.size) { PLIGHTS = PLIGHTS.filter(p => !out.has(p)); GCRATES = GCRATES.filter(p => !out.has(p)) }
