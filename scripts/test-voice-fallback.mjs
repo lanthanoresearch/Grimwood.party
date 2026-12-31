@@ -58,7 +58,7 @@ async function player(name, o = {}) {
   const E = s => p.evaluate(s => window.__E(s), s);
   await E(`ME.name=${JSON.stringify(name)};audioInit();AU.ctx.resume();window.__AU=AU;MIC_TAIL=250;0`);
   const until = async (x, what, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(x)) return Date.now() - t + 1; await sleep(60) } ok(false, name + ': ' + what); log('  ', name, await E(DUMP)); return 0 };
-  const key = d => E(`dispatchEvent(new KeyboardEvent('key${d}',{code:bindsOf("kb","talk")[0]}));0`), P = {name, p, cx, E, until, down: () => key('down'), up: () => key('up'), say: v => E(`if(window.__g)__g.gain.value=${v ? .3 : 0};0`)};
+  const key = d => E(`document.body.dispatchEvent(new KeyboardEvent('key${d}',{code:bindsOf("kb","talk")[0],bubbles:true}));0`), P = {name, p, cx, E, until, down: () => key('down'), up: () => key('up'), say: v => E(`if(window.__g)__g.gain.value=${v ? .3 : 0};0`)};
   await until(`Net.kind=='online'&&ACCT.ready`, 'online and signed in', 60000); P.id = await E('Net.id'); return P;
 }
 let code = '';
@@ -117,7 +117,7 @@ const PARTS = {
     await B.down(); await B.until('VC.talk', 'talking'); await B.say(1); ok(await hear(A, B), 'and she still hears the other'); ok(!await A.E('VC.ptt||VC.talk'), 'she is not left talking into nothing');
     for (const [n, m, re] of [['NotFoundError', 'x', /No microphone found/], ['NotReadableError', 'x', /Another app/], ['NotAllowedError', 'Permission dismissed', /pick Allow/], ['NotAllowedError', 'Permission denied by system', /settings/]]) { await A.E(`window.__um=${JSON.stringify([n, m])};0`); await A.down(); await sleep(350); t = await tip(A); ok(re.test(t), n + ', ' + m + ': "' + t + '"'); await A.up() }
     await A.E('window.__um=null;0'); await A.down(); await A.until('VC.talk', 'allowed: the next press works'); await A.say(1); ok(await hear(B, A), 'allowed again: the next press works, and is heard');
-    await A.E(`for(const t of VC.mic.st.getTracks()){t.stop();t.onended()}0`); ok(await A.until('VC.mic&&VC.talk', 'another one is opened', 5000) && await hear(B, A), 'unplugged while talking: the next one is opened by itself'); await A.say(0); await sleep(4800); t = await tip(A); ok(/No sound/.test(t), 'a microphone that gives nothing: "' + t + '"'); await A.up();
+    await A.E(`for(const t of VC.mic.st.getTracks()){t.stop();t.onended()}0`); ok(await A.until('VC.mic&&VC.talk', 'another one is opened', 5000) && await hear(B, A), 'unplugged while talking: the next one is opened by itself'); await A.say(0); for (let i = 0; i < 40 && !/No sound/.test(t = await tip(A)); i++) await sleep(500); ok(/No sound/.test(t), 'a microphone that gives nothing: "' + t + '"'); await A.up();
     /* let go before it opened */
     await A.until('!VC.mic', 'closed'); await A.E('window.__umDelay=900;0'); await A.down(); await sleep(150); await A.up(); await sleep(1400); ok(!await A.E('!!VC.mic||VC.talk||VC.ptt'), 'let go before it opened: it does not stay on'); await A.E('window.__umDelay=0;0');
     /* a finger on the button that slides off it, and lets go there */

@@ -254,7 +254,8 @@ function mullStep(m, A, I, H, face, set, dt, sc, press) {
   if (!V.gone && alive(h)) {
     if (h.state == 'held') return true;
     const up = h.state == 'ok' && !h.prone, loud = h.loudT > V.t0 + .15 && h.loudT > G.t - .9;
-    if ((up || loud || !mullStillNow(h, max(G.t - .8, V.t0 + .15))) && r01() < dt * MULL.see[k] * (up ? 3 : loud ? 2 : 1) * (abs(wrapA(atan2(h.pos[0] - m.pos[0], h.pos[2] - m.pos[2]) - I.yaw)) < 1 ? 1 : .35)) { mullAlive(m, A, h, set); return false }
+    /* (on their feet again, but still and quiet: the Pale One does not know, 53e) */
+    if (!paleBlind(m, h) && (up || loud || !mullStillNow(h, max(G.t - .8, V.t0 + .15))) && r01() < dt * MULL.see[k] * (up ? 3 : loud ? 2 : 1) * (abs(wrapA(atan2(h.pos[0] - m.pos[0], h.pos[2] - m.pos[2]) - I.yaw)) < 1 ? 1 : .35)) { mullAlive(m, A, h, set); return false }
   } else if (V.gone && G.ents.includes(h) && alive(h)) { const K = A.know.get(h.id); if (K && K.q == 2 && G.t - K.t < .3 && r01() < dt * MULL.see[k]) { mullAlive(m, A, h, set); return false } }
   const o = mullCall(m, A, H, V);
   if (o) { mullDrop(m, A); A.tg = o.id; A.sel = G.t + 7; A.rest = 0; if (r01() < .35) emit('snd', {n: 'growl', p: m.pos, id: m.id}); set('strike', {pl: G.t}); return false }

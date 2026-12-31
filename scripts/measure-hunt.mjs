@@ -1,13 +1,13 @@
 // Hunt the monster, whole nights with everybody played by the AI: who wins and when, how long between the creature's attacks, how
 // long it stays away at most, how many die, how many shots land.
-//   node scripts/measure-hunt.mjs [n=4,8] [hard=0,1,2,3] [wary=1: 0 it goes for them as in any other game] [seeds=1,2] [len=10] [lives=1] [near=0]
+//   node scripts/measure-hunt.mjs [n=4,8] [hard=0,1,2,3] [wary=1: 0 it goes for them as in any other game] [seeds=1,2] [len=10] [lives=1] [near=0] [mk=b: p the Pale One]
 import {nodeNight} from './lib-node-sim.mjs';
 const arg = (k, d) => { const a = process.argv.find(a => a.startsWith(k + '=')); return a ? a.slice(k.length + 1) : d }, L = (k, d) => arg(k, d).split(',');
 const LEN = +arg('len', 10), LIVES = +arg('lives', 1), NAME = ['Easy', 'Normal', 'Hard', 'Brutal'], NEAR = +arg('near', 0), WARY = +arg('wary', 1);
 for (const n of L('n', '4,8')) for (const hard of L('hard', '0,1,2,3')) {
   const T = [];
   for (const seed of L('seeds', '1,2')) {
-    const S = nodeNight({role: 'h', seed: 'HUNT' + seed, pre: `globalThis.crypto={getRandomValues:a=>a.fill(${seed})};SET.max=${+n + 1};SET.mon=1;SET.mode='hunt';SET.len=${LEN};Object.assign(SET.opt,{hard:${hard},lives:${LIVES},gunfull:true,gunfullSet:true})`});
+    const S = nodeNight({role: 'h', seed: 'HUNT' + seed, pre: `globalThis.crypto={getRandomValues:a=>a.fill(${seed})};SET.max=${+n + 1};SET.mon=1;SET.mode='hunt';SET.mk='${arg('mk', 'b')}';SET.len=${LEN};Object.assign(SET.opt,{hard:${hard},lives:${LIVES},gunfull:true,gunfullSet:true})`});
     const r = JSON.parse(S.E(`(()=>{let s=${seed}*7919+${hard};Math.random=()=>(s=(s*16807)%2147483647)/2147483647;for(const h of hunters())if(!h.ai)h.ai=mkHumAI(h.id);const m=monsters()[0];${WARY ? '' : 'huntWary=()=>false;leftVal=(m,o)=>isLeft(o)?-5:0;'}if(!m.ai)m.ai=mkMonAI(0);
       if(${NEAR}){const b=hunters()[0];G.t=60;m.pos=[b.pos[0]+${NEAR},0,b.pos[2]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.ai.rest=5}
       const A=[],M={};let was='',idle=0,shots=0,ammo=0,met=null,still=0,n=0;
