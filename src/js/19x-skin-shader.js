@@ -131,9 +131,9 @@ const skinCharFS = () => {
    /* how much of its own hide shows: everywhere there should be skin, and it comes out at the cuffs over the cloth */
    float cu=smoothstep(${n(HJ.wrL[0] - .075)},${n(HJ.wrL[0] - .035)},ax),nz=fb(p*26.+3.);
    float hd=skin?w3*(.80+.35*smoothstep(.35,.6,nz)):w3*smoothstep(.50,.60,cu*(.42+.62*nz+.16*v3(p*90.))),hw=smoothstep(-.05,.10,uHid*1.25-fb(p*9.+13.)*.72-.28*v3(p*37.)-.02);hd=clamp(max(hd,hw),0.,1.);
-   if(!skin){/* clothes that have lain in the ground */float dt=smoothstep(.42,.66,fb(p*7.+9.));A=mix(A,mix(A*.42,vec3(.045,.034,.024),.55),w2*(.35+.6*dt));A*=1.-.25*w3;}
+   if(!skin){/* clothes that have lain in the ground */float dt=smoothstep(.42,.66,fb(p*7.+9.));A=mix(A,mix(A*.55,vec3(.040,.032,.024),.42),w2*(.25+.7*dt));A*=1.-.22*w3;}
    if(hd>.003){float h;vec2 kf=vec2(smoothstep(.0050,.0016,px),smoothstep(.0012,.0004,px));vec3 q=p*1.35+7.,dn=skN(q,normalize(vNr),kf,max(px*1.35,.0010),h),B=skA(q,h,.95);
-    float pal=smoothstep(${n(L.chinY - .06)},${n(L.chinY)},p.y);B=mix(B,B*1.35+vec3(.018,.016,.013),pal*.7*(1.-hw));if(p.y>1.3)B*=1.-.34*w3*(1.-pal)*(1.-hw);/* (the throat no paler than the face) */A=mix(A,B,hd);g=mix(g,vT*0.+dn*1.5,hd*.9);R=mix(R,.80,hd);sp=mix(sp,.030,hd);tr*=1.-hd;skin=skin&&hd<.5;
+    float pal=smoothstep(${n(L.chinY - .06)},${n(L.chinY)},p.y);B=mix(B,B*1.35+vec3(.018,.016,.013),pal*.7*(1.-hw));A=mix(A,B,hd);if(p.y>1.3)A*=1.-.50*w3*(1.-pal)*(1.-hw);/* (the throat no paler than the face) */g=mix(g,vT*0.+dn*1.5,hd*.9);R=mix(R,.80,hd);sp=mix(sp,.030,hd);tr*=1.-hd;skin=skin&&hd<.5;
     if(uKind==0&&ax>.47&&p.y<1.10&&p.y>.9)A*=mix(1.,.45+.75*SKNUCK(p),w3*smoothstep(1.075,1.045,p.y));
     if(pal>.5&&w3>0.&&uKind==0){/* the skull shows: black round the eyes, dark under the cheekbones, lips split back from teeth */vec3 e=vec3(ax-${n(E[0])},p.y-${n(E[1])},p.z-${n(E[2])});float so=smoothstep(.026,.010,length(e.xy*vec2(.85,1.)))*step(0.,p.z-${n(L.zc)});A*=1.-.88*so*w3;ao*=1.-.5*so*w3;
      float ck=exp(-(P2((ax-.046)/.014)+P2((p.y-${n(L.mouthY + .022)})/.022)));A*=1.-.62*ck*w3;
