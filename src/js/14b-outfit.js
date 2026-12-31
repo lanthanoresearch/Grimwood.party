@@ -170,6 +170,8 @@ function obBytes(o) {
   for (let i = 0; i < n; i++) {
     const q = i * HUMV;
     for (let k = 0; k < 3; k++) { f[i * FW + k] = o.p[i * 3 + k]; i8[q + 12 + k] = clamp(o.n[i * 3 + k], -1, 1) * 127 }
+    /* (where cloth is drawn together into a point it faces nowhere: the way the skin under it does, or out in front) */
+    if (!i8[q + 12] && !i8[q + 13] && !i8[q + 14]) { const j = o.m[i] >= 0 ? o.m[i] * HUMV + 12 : -1; for (let k = 0; k < 3; k++) i8[q + 12 + k] = j < 0 ? k == 2 ? 127 : 0 : HUM.cpu.vtx[j + k] }
     i8[q + 15] = clamp(o.ao[i]) * 127; u8[q + 16] = o.mat[i]; u8[q + 17] = clamp(o.tip[i]) * 255; u8[q + 18] = clamp(o.vr[i]) * 255; u8[q + 19] = clamp(o.bl.get(i) ?? 1) * 255;
     let s = 0, top = 0; for (let k = 0; k < 4; k++) { const w = round(o.w[i * 4 + k]); u8[q + 20 + k] = w; s += w; u8[q + 24 + k] = o.b[i * 4 + k]; if (w > u8[q + 20 + top]) top = k }
     u8[q + 20 + top] += 255 - s;   // what rounding left over, to the biggest (a zero would wrap round to 255 and fling the vertex away)
