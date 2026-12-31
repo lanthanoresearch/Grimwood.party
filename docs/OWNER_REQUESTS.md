@@ -1039,3 +1039,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **376.** (Dec 31, about 12:01 PM Central)
 
 > Amd make sude that for the monsters the sight button says ability or soemthing. It isn't always sight for each monster in the game
+
+**377.** (Dec 31, about 12:02 PM Central)
+
+> Its saying at this pace I run out tomorrow morning usage. Use whatever you need. Get the stuff done in the most efficient good way
