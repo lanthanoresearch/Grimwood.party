@@ -1,6 +1,6 @@
 /* Grimwood.Party service worker: makes the game installable, loads it fast and lets single player work offline.
    The page itself is fetched network-first (so updates arrive at once); assets are cache-first. */
-const VERSION = '6f63a3f14655', CACHE = 'grimwood-' + VERSION;
+const VERSION = '0d70b65d7069', CACHE = 'grimwood-' + VERSION;
 // the recordings (under six megabytes) stay from one version of the game to the next: their address ends in their own checksum
 const SOUND = 'grimwood-sound', isSound = u => u.pathname.startsWith('/assets/audio/') && u.search;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png?v=a271196e', 'icons/icon-512.png?v=a271196e', 'icons/favicon-32.png?v=a271196e', 'icons/badge-96.png?v=a271196e', 'favicon.ico'];
