@@ -13,7 +13,16 @@
 #lobby.inlobby .lcols{display:grid;grid-template:"p s" minmax(0,1fr) "b b" auto/330px minmax(0,1fr);gap:12px;min-height:0;height:100%;margin:0;padding:0;overflow:hidden}
 #lobby.inlobby :is(#hostOnly,#sideBt,.tonite){display:none}
 #lobby.inlobby #lobStage{display:block;grid-area:s;min-width:0;min-height:0;position:relative;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#lobby.inlobby #lobStage.dragging{cursor:grabbing}
+#lobby.inlobby #lobStage.one{cursor:pointer}#lobby.inlobby #lobStage.dragging{cursor:grabbing}
+/* the names over the people (94k): quiet, brighter on whoever talks or is pointed at */
+#lobNames{display:none}
+#lobby.inlobby #lobNames{display:block;grid-area:s;position:relative;min-width:0;min-height:0;overflow:visible;pointer-events:none}
+.wn{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;max-width:150px;padding:1px 4px;border-radius:7px;font:400 var(--fs-s)/1.25 var(--sans);color:var(--ink);text-shadow:0 1px 2px #000,0 0 7px rgba(0,0,0,.95);white-space:nowrap;opacity:0;transition:opacity .25s,background .2s}
+.wn.on{opacity:.94}.wn.on:is(.tk,.hov){opacity:1;background:rgba(8,10,9,.74)}
+.wnt{overflow:hidden;text-overflow:ellipsis}.wn.me .wnt{color:#ffc79a}
+.wn .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wn .pi{width:14px;height:14px;filter:drop-shadow(0 1px 2px #000)}.wn .hst{display:flex;margin:0;color:var(--em2)}.wn :is(.pm,.pw){display:flex;color:var(--em)}.wn .pw{opacity:.8}
+.wn.tk::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#7fd08a;box-shadow:0 0 0 3px rgba(127,208,138,.28)}
 #lobby.inlobby :is(.lside,.lbar){box-sizing:border-box;border:1px solid var(--pg-line);border-radius:14px;background:var(--pg-bg);box-shadow:0 12px 40px rgba(0,0,0,.45)}
 
 /* ---------- who is here ---------- */
@@ -59,12 +68,26 @@
 .lbar>*{order:0!important}
 .lbar>.f{display:grid;gap:6px;min-width:0}
 .lbar>.f>span{font-size:var(--fs-s);line-height:1.15;color:var(--dim)}
-.lbar #roleRow{flex:0 1 410px}.lbar #loadRow{flex:0 1 230px}
+.lbar #roleRow{flex:0 1 410px}.lbar :is(#loadRow,#poseRow){flex:0 1 215px}
 .lbar #roleRow .tl{gap:6px}
 .lbar #roleRow .tl>button{grid-auto-flow:column;justify-content:center;gap:7px;min-height:46px;padding:4px 6px;font-size:var(--fs-m)}.lbar #roleRow .ti{width:22px;height:22px}
+@media (max-width:1180px) and (min-height:501px) and (min-aspect-ratio:4/5){.lbar #roleRow .tl>button{gap:4px;padding:4px 12px 4px 3px;font-size:var(--fs-s)}.lbar #roleRow .ti{width:18px;height:18px}}   /* the tick in the corner stays off the word */
 .lbar .lobloadb{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:9px;background:rgba(236,229,214,.04);color:var(--ink);font:400 var(--fs-m)/1.2 var(--sans);text-align:left}
 .lbar .lobloadb:hover,.lbar .lobloadb[aria-expanded=true]{border-color:var(--em)}
 .lbar .lobloadb .loIco{width:28px;height:28px}
+.posep{display:flex;min-width:0}
+.posep button{display:flex;align-items:center;gap:8px;min-height:46px;margin:0;border:1px solid var(--line);background:rgba(236,229,214,.04);color:var(--ink);font:400 var(--fs-m)/1.2 var(--sans);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.posep button:hover,.posep [aria-expanded=true]{border-color:var(--em)}
+#bPose{flex:1 1 auto;min-width:0;padding:4px 10px 4px 8px;border-radius:9px 0 0 9px;text-align:left}#bPose>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bPoseAll{flex:none;justify-content:center;width:44px;padding:0;margin-left:-1px;border-radius:0 9px 9px 0;color:var(--dim)}#bPoseAll[aria-expanded=true] svg{transform:rotate(180deg)}
+.posep svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#bPoseAll svg{width:18px;height:18px}
+/* all the poses, in one row at the foot of the woods */
+#poseBox{display:none}
+#lobby.inlobby #poseBox:not([hidden]){grid-area:s;align-self:end;justify-self:end;z-index:3;box-sizing:border-box;display:flex;gap:6px;max-width:100%;padding:8px;overflow:auto hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;border:1px solid var(--pg-line);border-radius:14px;background:var(--pg-bg);animation:poseIn .18s ease-out}
+.poseb{flex:none;min-height:44px;margin:0;padding:0 14px;border:1px solid transparent;border-radius:9px;background:rgba(236,229,214,.05);color:var(--ink);font:400 var(--fs-m)/1.2 var(--sans);white-space:nowrap;cursor:pointer}
+.poseb:hover{background:rgba(236,229,214,.1)}.poseb[aria-pressed=true]{border-color:var(--pg-selb);background:var(--pg-sel)}
+@keyframes poseIn{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){#poseBox{animation:none!important}.wn{transition:none}}
 .lobloadn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbar .loCv{flex:none;color:var(--dim)}
 .lbar #bGo{order:0;position:static;flex:0 1 300px;width:auto;min-width:170px;min-height:58px;margin:0 0 0 auto;padding:0 18px;font-size:25px;box-shadow:none}
@@ -81,22 +104,23 @@
  #lobby.inlobby .mwho{margin-top:4px;font-size:max(12px,var(--fs-xs))}
  #lobby.inlobby .lbar{align-items:stretch;gap:8px;padding:6px 8px 8px}
  .lbar>.f{gap:3px}.lbar>.f>span{font-size:max(12px,var(--fs-xs))}
- .lbar #roleRow{flex:0 1 222px}.lbar #loadRow{flex:1 1 130px}
+ .lbar #roleRow{flex:0 1 200px}.lbar :is(#loadRow,#poseRow){flex:1 1 130px}.posep button{min-height:42px;font-size:var(--fs-s)}
  .lbar #roleRow .tl>button,.lbar .lobloadb{min-height:42px}.lbar .lobloadb{padding:2px 7px;font-size:var(--fs-s);gap:6px}.lbar .lobloadb .loIco{width:24px;height:24px}
- .lbar #bGo{flex:0 1 200px;min-width:120px;min-height:0;font-size:19px;padding:0 10px}
+ .lbar #poseRow{flex-grow:1.6}.lbar #bGo{flex:0 0 148px;min-width:0;min-height:0;font-size:19px;padding:0 10px}
  .lbar #lnote{align-self:center;font-size:var(--fs-s)}
 }
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:900px){.lbar .lobloadb .loIco{display:none}}
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:760px){
  #lobby.inlobby #bInv{width:42px;padding:0;justify-content:center}#bInv>span{display:none}
- .lbar #roleRow{flex:0 0 174px}.lbar #loadRow{flex:1 1 104px}.lbar #lnote{flex:1 1 90px}.lbar #bGo{flex:0 0 112px;min-width:0;padding:0 8px;line-height:1.1;white-space:normal;font-size:18px}
+ .lbar #roleRow{flex:0 0 160px}.lbar #loadRow{flex:1 1 60px}.lbar #poseRow{flex:1 1 104px}.lbar #lnote{flex:1 1 90px}.lbar #bGo{flex:0 0 112px;min-width:0;padding:0 8px;line-height:1.1;white-space:normal;font-size:18px}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
- .lbar .loCv{display:none}.lbar #roleRow .tl{gap:5px}.lbar #roleRow .tl>button{grid-auto-flow:row;gap:1px;padding:3px 1px;font-size:max(12px,var(--fs-xs))}.lbar #roleRow .ti{width:19px;height:19px}
+ .lbar .loCv,#bPose svg{display:none}#bPose{padding:4px 6px 4px 12px}#bPoseAll{width:38px}.lbar #roleRow .tl{gap:5px}.lbar #roleRow .tl>button{grid-auto-flow:row;gap:1px;padding:3px 1px;font-size:max(12px,var(--fs-xs))}.lbar #roleRow .ti{width:19px;height:19px}
 }
 /* the smallest: the words go where a picture says it */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:640px){
  #lobby.inlobby .lcols{grid-template-columns:182px minmax(0,1fr)}
- .lbar #roleRow{flex-basis:150px}.lbar #roleRow .tl{gap:3px}.lbar #loadRow{flex-basis:70px}.lbar .lobloadb .loIco{display:none}.lbar #bGo{flex-basis:86px;font-size:17px}
+ .lbar #roleRow{flex-basis:150px}.lbar #roleRow .tl{gap:3px}.lbar #loadRow{flex-basis:56px}.lbar #poseRow{flex-basis:84px}#bPoseAll{width:30px}#bPose{padding-inline:8px 2px}.lbar .lobloadb{padding:2px;font-size:13px;letter-spacing:-.02em}.lbar>.f>span{white-space:nowrap}.lbar #loadRow{overflow:hidden}.lbar #bGo{flex-basis:80px;font-size:17px}
  .lhead>#codeRow .dim::before{content:none}.lhead>#codeRow #bShareG span{display:none}.lhead>#codeRow{gap:6px}
 }
 @media (max-height:340px) and (min-aspect-ratio:4/5){.lbar>.f>span{display:none}#lobby.inlobby .mwho{display:none}}
@@ -108,7 +132,7 @@
  #lobby.inlobby .lcols{grid-template:"s" minmax(var(--wood),1fr) "p" minmax(0,auto) "b" auto/minmax(0,1fr);gap:8px}
  #lobby.inlobby .lside{align-self:stretch;padding:10px 12px;gap:8px}
  #lobby.inlobby .lbar{flex-wrap:wrap;gap:10px;padding:8px 12px 12px}
- .lbar #roleRow{flex:3 1 170px}.lbar #loadRow{flex:2 1 110px}
+ .lbar #roleRow{flex:1 0 100%}.lbar :is(#loadRow,#poseRow){flex:1 1 120px}.lbar :is(#loadRow,#poseRow)>span{display:none}
  .lbar #bGo{flex:1 0 100%;min-height:54px;margin:0}
  .lbar #lnote{flex:1 0 100%;text-align:center;padding:4px 0}
 }
