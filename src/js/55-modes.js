@@ -361,6 +361,8 @@ function modeCrew(S, T, e) {
   }
   return best;
 }
+/* is this one of those who do what the night asks for now? */
+const modeOnCrew = e => { const C = MODE_CREW; return !!C && C.md === G.md && C.S === curStage() && Object.values(C.by).some(L => L.includes(e.id)) };
 function modeAI(e, A, I, face, scan, dt) {
   const S = curStage(), M = modeOf(); if (!G.md || G.winner) return false;
   /* the cold: to a lit campfire in good time (a fire can be 400 m off: they set out at half cold), and stay until warm;

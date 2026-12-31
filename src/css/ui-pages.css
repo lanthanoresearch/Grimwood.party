@@ -26,8 +26,8 @@ body:has(#fr:not([hidden]),#ach:not([hidden]),#news:not([hidden]),#more:not([hid
 /* ---------- the part that scrolls ----------
    As wide as the header's line, its scrollbar in the frame's edge (--sw: its width, 90a-page-lists), and it fades out
    where more follows, above and below. */
-:is(#pane,#hwK,.nwl,.achl,#moreL,#hl){--fu:0px;--fd:0px;margin:0 -14px 0 -4px;padding-left:4px;padding-right:max(2px,calc(14px - var(--sw,0px)));-webkit-mask-image:linear-gradient(transparent,#000 var(--fu),#000 calc(100% - var(--fd)),transparent);mask-image:linear-gradient(transparent,#000 var(--fu),#000 calc(100% - var(--fd)),transparent)}
-:is(#pane,#hwK,.nwl,.achl,#moreL,#hl).mup{--fu:26px}:is(#pane,#hwK,.nwl,.achl,#moreL,#hl).mdn{--fd:26px}
+:is(#pane,#hwK,.nwl,.achl,#moreL,#hl,.wjl){--fu:0px;--fd:0px;margin:0 -14px 0 -4px;padding-left:4px;padding-right:max(2px,calc(14px - var(--sw,0px)));-webkit-mask-image:linear-gradient(transparent,#000 var(--fu),#000 calc(100% - var(--fd)),transparent);mask-image:linear-gradient(transparent,#000 var(--fu),#000 calc(100% - var(--fd)),transparent)}
+:is(#pane,#hwK,.nwl,.achl,#moreL,#hl,.wjl).mup{--fu:26px}:is(#pane,#hwK,.nwl,.achl,#moreL,#hl,.wjl).mdn{--fd:26px}
 
 /* ---------- the header ---------- */
 :is(#play,#fr,#ach,#news,#more,#hist,#adv,#set,#how)>.card :is(.vh,.shead){box-sizing:border-box;display:flex;flex-wrap:nowrap;align-items:center;gap:14px;min-height:var(--pg-head);padding:8px 0;margin:0 0 14px;border-bottom:1px solid var(--pg-line)}

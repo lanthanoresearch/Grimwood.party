@@ -159,6 +159,8 @@ function achToastOK() {
   if (G.phase == 'play' && G.me && !alive(G.me) && (G.me.deadT || 0) < 11 && rimOver(G.me.pos)) return false;
   /* a phone shows one card at a time (95e-notices): a friend's card first */
   if (noteMenus() && noteSmall() && (NC.list.length || DLG.on || !$('chP').hidden)) return false;
+  /* you are writing on the phone in your hand (96h): not over that on a small screen; when it is put away */
+  if (PH.st == 'type' && noteSmall()) return false;
   /* on a phone the character screen has no room for it: it would lie over the stats you are watching, or over the
      choices. It comes when you are done there */
   if (!$('cust').hidden && (innerWidth < 700 || innerHeight < 501)) return false;

@@ -64,6 +64,7 @@ export const SCREENS = [
   ...['name', 'body', 'points', 'face', 'head', 'mask', 'top', 'hands', 'legs', 'feet', 'held', 'belt'].map(t => ['cust-' + t, `openCust('${t}')`]),
   ['cust-loadouts', `openCust('top');loPopOpen()`],
   ['cust-loadouts-edit', `openCust('top');loPopOpen();LO_POP.edit=ME.cur;loPopBuild()`],
+  ['cust-loadouts-when', `openCust('top');loPopOpen();LO_POP.when=ME.cur;loPopBuild()`],
   ['quick', `openCust('body');qbOpen()`],
   ['friends-more', `${FRIENDS};frOpen();frMore(FR.fr[0])`],
   ['profile', `${FRIENDS};frOpen();profOpen({id:'f1',fc:'DEF345',name:'Mara'})`],

@@ -101,7 +101,7 @@ const LO_ICONS = [
 ];
 const loIconPick = (l, i) => LO_ICONS.find(x => x[0] == (l && l.ic)) || LO_ICONS[(i || 0) % LO_ICONS.length];
 /* one fixed, simple loadouts window (owner: no resizing it: pick a loadout, or open Edit for its name and icon) */
-const LO_POP = {open: false, edit: ''};
+const LO_POP = {open: false, edit: '', when: ''};   // when: the one whose own times are open (93e)
 function ensureCabUI() {
   if ($('bCSave')) return;
   const h = document.querySelector('#cust .chead');
@@ -121,7 +121,7 @@ function updateSaveBtn() {
 }
 function loPopOpen() {
   ensureCabUI(); const w = $('loPopW'); if (!w) return;
-  LO_POP.open = true; LO_POP.edit = ''; w.hidden = false;
+  LO_POP.open = true; LO_POP.edit = LO_POP.when = ''; w.hidden = false;
   const b = $('loBtn'); if (b) b.setAttribute('aria-expanded', 'true');
   buildLoadouts();
   loPopBuild(); /* always open clean: no editor left over from before it was closed */
@@ -130,7 +130,7 @@ function loPopOpen() {
 }
 function loPopClose() {
   const w = $('loPopW'); if (w) w.hidden = true;
-  const was = LO_POP.open; LO_POP.open = false; LO_POP.edit = '';
+  const was = LO_POP.open; LO_POP.open = false; LO_POP.edit = LO_POP.when = '';
   const b = $('loBtn'); if (b) { b.setAttribute('aria-expanded', 'false'); if (was && DEV != 'touch' && !$('cust').hidden) b.focus({preventScroll: true}) }
 }
 function loNameChanged(l, card) {
@@ -181,7 +181,7 @@ function loPopBuild() {
     if (isCur) pick.append(el('span', 'loBadge', 'In use'));
     pick.onclick = () => pickLoadout(l.id); top.append(pick);
     const ed = el('button', 'sm loEdit', 'Edit'); ed.type = 'button'; ed.id = 'loEdit-' + l.id; ed.dataset.edit = l.id; ed.setAttribute('aria-label', 'Edit ' + nmTxt); ed.setAttribute('aria-expanded', editing ? 'true' : 'false');
-    ed.onclick = () => { LO_POP.edit = editing ? '' : l.id; loPopBuild(); if (LO_POP.edit) { const f = pop.querySelector('.loCard.editing .loNameIn'); if (f) f.focus() } };
+    ed.onclick = () => { LO_POP.edit = editing ? '' : l.id; LO_POP.when = ''; loPopBuild(); if (LO_POP.edit) { const f = pop.querySelector('.loCard.editing .loNameIn'); if (f) f.focus() } };
     top.append(ed);
     const del = el('button', 'sm loDel', 'Remove'); del.type = 'button'; del.id = 'loDel-' + l.id; del.dataset.del = l.id; del.setAttribute('aria-label', 'Remove ' + nmTxt);
     if (ME.loadouts.length <= 1) del.disabled = true; else del.onclick = () => deleteLoadout(l.id);
@@ -222,9 +222,10 @@ function loPopBuild() {
     nm.oninput = () => { err.hidden = true };
     nm.onkeydown = e => { if (e.key == 'Enter') { e.preventDefault(); submitName() } if (e.key == 'Escape') { e.preventDefault(); LO_POP.edit = ''; loPopBuild() } };
     setB.onclick = submitName;
+    loWhenUI(l, card);
     list.append(card);
   }
-  pop.append(list);
+  pop.append(list); loWhenPaint();
   const foot = el('footer', 'loFoot');
   const add = el('button', 'sm loAdd', ME.loadouts.length >= 4 ? '4 loadouts (the most)' : '+ New loadout'); add.id = 'loNew'; add.type = 'button'; add.setAttribute('aria-label', 'New loadout');
   add.disabled = ME.loadouts.length >= 4; add.onclick = newLoadout;
@@ -232,7 +233,7 @@ function loPopBuild() {
   foot.append(add, x); pop.append(foot);
   if (inPop && fid) { const f = document.getElementById(fid); if (f) f.focus({preventScroll: true}) }
   /* the one being edited, else the one in use, whole and in sight */
-  { const c = list.querySelector('.editing') || list.querySelector('.cur'); if (c) list.scrollTop = c.offsetTop - list.offsetTop - max(8, list.clientHeight - c.offsetHeight - 8) }
+  { const c = list.querySelector('.editing,.whening') || list.querySelector('.cur'); if (c) list.scrollTop = c.offsetTop - list.offsetTop - max(8, list.clientHeight - c.offsetHeight - 8) }
 }
 function buildLoadouts() {
   ensureCabUI(); const bar = $('loBar') || LO_BAR_NODE; if (!bar) return;

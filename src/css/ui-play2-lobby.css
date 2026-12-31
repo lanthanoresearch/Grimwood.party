@@ -72,9 +72,9 @@
 .lbar #roleRow .tl{gap:6px}
 .lbar #roleRow .tl>button{grid-auto-flow:column;justify-content:center;gap:7px;min-height:46px;padding:4px 6px;font-size:var(--fs-m)}.lbar #roleRow .ti{width:22px;height:22px}
 @media (max-width:1180px) and (min-height:501px) and (min-aspect-ratio:4/5){.lbar #roleRow .tl>button{gap:4px;padding:4px 12px 4px 3px;font-size:var(--fs-s)}.lbar #roleRow .ti{width:18px;height:18px}}   /* the tick in the corner stays off the word */
-.lbar .lobloadb{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:9px;background:rgba(236,229,214,.04);color:var(--ink);font:400 var(--fs-m)/1.2 var(--sans);text-align:left}
-.lbar .lobloadb:hover,.lbar .lobloadb[aria-expanded=true]{border-color:var(--em)}
-.lbar .lobloadb .loIco{width:28px;height:28px}
+.lobloadb{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:9px;background:rgba(236,229,214,.04);color:var(--ink);font:400 var(--fs-m)/1.2 var(--sans);text-align:left}
+.lobloadb:hover,.lobloadb[aria-expanded=true]{border-color:var(--em)}
+.lobloadb .loIco{width:28px;height:28px}
 .posep{display:flex;min-width:0}
 .posep button{display:flex;align-items:center;gap:8px;min-height:46px;margin:0;border:1px solid var(--line);background:rgba(236,229,214,.04);color:var(--ink);font:400 var(--fs-m)/1.2 var(--sans);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .posep button:hover,.posep [aria-expanded=true]{border-color:var(--em)}
@@ -88,8 +88,16 @@
 .poseb:hover{background:rgba(236,229,214,.1)}.poseb[aria-pressed=true]{border-color:var(--pg-selb);background:var(--pg-sel)}
 @keyframes poseIn{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){#poseBox{animation:none!important}.wn{transition:none}}
+.lobloadw{flex:1 1 auto;display:grid;gap:1px;min-width:0}
+.lobloadw small{overflow:hidden;color:var(--em2);font:400 12px/1.2 var(--sans);letter-spacing:0;text-overflow:ellipsis;white-space:nowrap}   /* what it came on for (93e) */
+/* alone: over Start, only when one came on by itself */
+.lside>#loadRow{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin:0}
+.lside>#loadRow[hidden]{display:none}
+@media (max-width:899.98px) and (min-height:501px),(max-aspect-ratio:4/5) and (max-height:500px){   /* (upright: it stays over Start, so that nothing jumps when a mode or season brings it) */
+ .lside>#loadRow{order:5;position:sticky;bottom:62px;z-index:2;border-radius:9px;background:#0a0d0b;box-shadow:0 0 0 8px #0a0d0b,0 -10px 14px 8px rgba(9,11,9,.92)}
+}
 .lobloadn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lbar .loCv{flex:none;color:var(--dim)}
+.lobloadb .loCv{flex:none;color:var(--dim)}
 .lbar #bGo{order:0;position:static;flex:0 1 300px;width:auto;min-width:170px;min-height:58px;margin:0 0 0 auto;padding:0 18px;font-size:25px;box-shadow:none}
 .lbar #lnote{flex:1 1 auto;margin:0;padding:6px 0;text-align:right;font-size:var(--fs-m);line-height:1.35;color:var(--ink)}
 
@@ -109,6 +117,7 @@
  .lbar #poseRow{flex-grow:1.6}.lbar #bGo{flex:0 0 148px;min-width:0;min-height:0;font-size:19px;padding:0 10px}
  .lbar #lnote{align-self:center;font-size:var(--fs-s)}
 }
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:761px){.lbar #loadRow:has(small){flex:1.3 0 124px}}
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:900px){.lbar .lobloadb .loIco{display:none}}
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:760px){
  #lobby.inlobby #bInv{width:42px;padding:0;justify-content:center}#bInv>span{display:none}
@@ -117,12 +126,22 @@
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
  .lbar .loCv,#bPose svg{display:none}#bPose{padding:4px 6px 4px 12px}#bPoseAll{width:40px}.lbar #roleRow .tl{gap:5px}.lbar #roleRow .tl>button{grid-auto-flow:row;gap:1px;padding:3px 1px;font-size:max(12px,var(--fs-xs))}.lbar #roleRow .ti{width:19px;height:19px}
 }
+/* (a long pose on two short lines: there is no room for one) */
+@media (max-height:500px) and (min-aspect-ratio:4/5){.lbar #bPose{padding:2px 4px 2px 9px}.lbar #bPose>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.1}.lbar:has(#bGo[hidden]) #poseRow{flex-basis:150px}}
 /* the smallest: the words go where a picture says it */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:640px){
  #lobby.inlobby .lcols{grid-template-columns:182px minmax(0,1fr)}
  .lbar #roleRow{flex-basis:150px}.lbar #roleRow .tl{gap:3px}.lbar #loadRow{flex-basis:56px}.lbar #poseRow{flex-basis:84px}#bPoseAll{width:30px}#bPose{padding-inline:8px 2px}.lbar .lobloadb{padding:2px;font-size:13px;letter-spacing:-.02em}.lbar>.f>span{white-space:nowrap}.lbar #loadRow{overflow:hidden}.lbar #bGo{flex-basis:80px;font-size:17px}
  .lhead>#codeRow .dim::before{content:none}.lhead>#codeRow #bShareG span{display:none}.lhead>#codeRow{gap:6px}
 }
+/* (the pose is a picture there, you see it in the ring: its room goes to the name of your loadout) */
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:760px){
+ .lbar #roleRow{flex-basis:148px}.lbar #poseRow{flex:0 0 76px}.lbar:has(#bGo[hidden]) #poseRow{flex-basis:76px}.lbar #bPose{justify-content:center;padding:0}.lbar #bPose svg{display:block}.lbar #bPose>span{display:none}
+ .lbar #loadRow{flex:1 1 76px}.lbar>.f>span{white-space:nowrap}.lbar #bGo{flex-basis:96px}
+}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:640px){.lbar #roleRow{flex-basis:138px}.lbar #poseRow,.lbar:has(#bGo[hidden]) #poseRow{flex-basis:66px}.lbar #bGo{flex-basis:80px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:880px){.lbar #bPoseAll{width:34px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:600px){.lbar #poseRow,.lbar:has(#bGo[hidden]) #poseRow{flex-basis:40px}.lbar #bPose{border-radius:9px}.lbar #bPoseAll{display:none}}   /* (holding the pose opens them all) */
 @media (max-height:340px) and (min-aspect-ratio:4/5){.lbar>.f>span{display:none}#lobby.inlobby .mwho{display:none}}
 
 /* ---------- upright: the woods, who is here, you ---------- */

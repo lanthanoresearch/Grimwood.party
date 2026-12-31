@@ -11,7 +11,7 @@ export async function prepare(g) {
   DG.B0=DG.spot(0);DG.B1=DG.spot(1);
   DG.h=G.me;DG.f=G.ents.find(e=>!e.mon&&e!==G.me);
   DG.away=()=>{let i=0;for(const e of G.ents)if(e!==G.me){if(!e.mon&&(e.state!='ok'||e.use)){DG.fresh(e,e.pos,0);e.gib=e.out=null;e.tagK=null;e.rig.rag=null}e.ai=null;const x=150+4*i++;e.pos=[x,terrainH(x,-150),-150];e.vel=[0,0,0]}};
-  DG.fresh=(e,p,yaw)=>{e.state='ok';e.st=0;e.life=100;e.wound=[0,0,0,0];e.bnd=null;e.limb=[1,1,1,1];e.pos=[...p];e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=yaw;e.pitch=0;e.lt=null;e.tool=null;e.wt=null;e.back=null;e.fh=null;e.hip=[];e.nvg=e.helm=null;e.pk={med:0,rv:0,sg:0,tq:0,fkit:0};e.use=e.act=e.anim=e.brb=e.seat=null;e.useP=null;e.usedE=0;e.dis=0;e.cd=0;e.bal=0;e.dz=0;e.belt=1;e.sleeve=1;e.stum=0;e.ground=true;e.en=100;e.helpBy=null;e.lie=null;e.crouch=e.prone=false;e.ask=null;e.asking=0;e.fnd=null;e.rig=new Rig(0);refreshHold(e)};
+  DG.fresh=(e,p,yaw)=>{e.state='ok';e.st=0;e.life=100;e.wound=[0,0,0,0];e.bnd=null;e.limb=[1,1,1,1];e.pos=[...p];e.vel=[0,0,0];e.wv=[0,0];e.yaw=e.look=yaw;e.pitch=0;e.lt=null;e.tool=null;e.wt=null;e.back=null;e.fh=null;e.hip=[];e.nvg=e.helm=null;e.pk={med:0,rv:0,sg:0,tq:0,fkit:0};e.use=e.act=e.anim=e.brb=e.seat=null;e.useP=null;e.usedE=0;e.dis=0;e.cd=0;e.bal=0;e.dz=0;e.belt=1;e.sleeve=1;e.stum=0;e.ground=true;e.en=100;e.helpBy=null;e.lie=null;e.fpv=0;e.crouch=e.prone=false;e.ask=null;e.asking=0;e.fnd=null;e.rig=new Rig(0);refreshHold(e)};
   /* a real place with something to do at it */
   DG.place=(...T)=>REGL.filter(r=>T.includes(r.t)&&r.S&&rimDist(r.x,r.z)<-60).sort((a,b)=>hypot(a.x,a.z)-hypot(b.x,b.z))[0];
   DG.task=(k,T,o)=>{const r=DG.place(...T);if(!r)return null;const x=placeTk(k,r,o);G.setup.mode='obj';G.mp={S:[{k,T:[x],need:1,say:''}],P:[],rnd:Math.random,seed:G.setup.seed};G.md.st=0;G.md.d=[];return x};
@@ -73,7 +73,7 @@ export async function prepare(g) {
   DG.do=(h,x)=>{if(x)DG.at(h,x.p,.95)};
   DG.friend=(h,f,d)=>{const p=DG.gr([h.pos[0]+sin(h.yaw)*d,0,h.pos[2]+cos(h.yaw)*d]);DG.fresh(f,p,h.yaw+PI);if(DG.o.fap)f.ap=cleanAp({...AP0,...DG.o.fap})};
   DG.start=(n,o={})=>{DG.o=o;DG.n=n;DG.key='act';DG.tap=null;DG.tapv=null;DG.gv=null;DG.wait=0;DG.frz=null;DG.on=0;DG.end=0;DG.seen=0;mfAll().length=0;G.items.length=0;DG.away();IN.d={};IN.e={};IN.st=o.crouch?1:0;
-   const h=DG.h=G.me;if(o.ap)h.ap=cleanAp({...AP0,...o.ap});DG.fresh(h,o.slope?DG.B1:DG.B0,o.yaw??.3);if(G.mp)G.mp.S=[];S[n](h,DG.f,h.pos);
+   const h=DG.h=G.me;DG.ap0=DG.ap0||h.ap;h.ap=o.ap?cleanAp({...AP0,...o.ap}):DG.ap0;DG.fresh(h,o.slope?DG.B1:DG.B0,o.yaw??.3);if(G.mp)G.mp.S=[];S[n](h,DG.f,h.pos);
    if(o.lt&&!h.lt&&!h.tool&&!h.wt||o.lt&&n=='decoy')h.lt=it(o.lt,{lit:1,fuel:200});if(o.gun&&!h.tool)h.tool=it(o.gun,{ammo:0});if(o.left){h.limb=[1,0,1,1];h.cut=[0,1,0,0]}refreshHold(h);if(DG.f)refreshHold(DG.f);
    IN.yaw=h.look;IN.pitch=o.pitch??-.35;h.pitch=IN.pitch;CAMV.bp=null;S_fp(o.fp);
    for(let i=0;i<8+DG.wait;i++)DG.raw(1/30,0);/* (where the fall has left them: one goes up to them and looks at them) */if(n=='help'||n=='tag'){const p=DG.f.rig.w[n=='tag'?'che':'pel'];DG.at(h,p,.9);IN.yaw=h.look;for(let i=0;i<20;i++)DG.raw(1/30,0)}DG.t0=G.t;return DG.what()};

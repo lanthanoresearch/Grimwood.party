@@ -15,7 +15,7 @@ function bonk(e, n, vn) {
   const s = clamp((vn - BONK.v) / 2), again = (e.dz || 0) > .55;
   e.bkN = G.t + 1.6; cancelAct(e);
   e.vel[0] = n[0] * (1.5 + s); e.vel[2] = n[1] * (1.5 + s); e.wv = [0, 0]; e.dis = max(e.dis || 0, .8);
-  e.dz = max(e.dz || 0, .62 + .25 * s); e.fl = 1; e.hurtT = G.t; if (e.life > 12) { e.life -= 2 + 3 * s; e.lastHow = 'limb' }
+  e.dz = max(e.dz || 0, .62 + .25 * s); e.fl = 1; e.hurtT = G.t; if (e.life > 12) { e.life -= 2 + 3 * s; e.lastHow = 'limb' } if (random() < .3 + .5 * s) noseBleed(e, .25 + .3 * s);
   emit('snd', {n: 'knock', p: add(e.pos, [0, 1.6 * sizeOf(e), 0]), v: 1}); emit('snd', {n: 'bump', p: e.pos, v: 1, id: e.id}); emit('snd', {n: 'hurt', p: e.pos, id: e.id});
   emit('bonk', {id: e.id, s: .55 + .45 * s});
   if (again) { fall(e, 'limb'); e.fallK = [n[0] * 2, .2, n[1] * 2] }

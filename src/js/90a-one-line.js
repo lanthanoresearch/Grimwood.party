@@ -7,7 +7,7 @@
    Measured once, just before it is first seen, and again only when its words, its place or the text size change. */
 const ONEL = {
   min: 11, was: new WeakMap(), ro: null,
-  sel: '#nm,#soloH,.nmbig,#mloName,.loPickN,.loBtnN,.lobloadn,.lobcn,#lobLoDT,.pnm,.pfn,.acn>b,.frt b,.chfrt>b,.chtht>b,.chprn>b,#tbl .ra>b,#enW,#spName,.pct>b,.pfloB,.wnt',
+  sel: '#nm,#soloH,.nmbig,#mloName,.loPickN,.loBtnN,.lobloadn,.lobloadw>small,.lobcn,#lobLoDT,.pnm,.pfn,.acn>b,.frt b,.chfrt>b,.chtht>b,.chprn>b,#tbl .ra>b,#enW,#spName,.pct>b,.pfloB,.wnt',
   say: '.nct>b,#dlgT,#goT,.ogn>b',
 };
 ONEL.all = ONEL.sel + ',' + ONEL.say;

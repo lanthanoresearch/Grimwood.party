@@ -92,7 +92,7 @@ body:has(#lobby:not([hidden])) #fr.scr{background:rgba(3,5,4,.88)}   /* (the lob
 .ncp{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--em);opacity:.55;transform-origin:left;transition:transform .25s linear}
 .ncard.k-on,.ncard.k-yes{border-left-color:var(--good)}.ncard.k-on .nci,.ncard.k-yes .nci{background:rgba(143,196,106,.13);color:var(--good)}.ncard.k-on .ncp,.ncard.k-yes .ncp{background:var(--good)}
 /* the line about what you just did, in the pile */
-.notes #toast#toast{transform:none;padding:12px 18px 12px 15px;text-align:left;font-size:var(--fs-m);animation:ncIn .22s var(--ease) both;z-index:22}
+.notes #toast#toast#toast{transform:none;padding:12px 18px 12px 15px;text-align:left;font-size:var(--fs-m);animation:ncIn .22s var(--ease) both;z-index:22}
 
 /* ---------- the results: Add friend on a person's row ---------- */
 .rwf{position:relative;display:grid}

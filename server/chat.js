@@ -10,7 +10,9 @@
 //   (src/js/71-filter.js, piiFind), in case a page was changed to skip it.
 // - Friend messages ({t:'dm'}) are end-to-end encrypted by the pages (WebCrypto: ECDH P-256 per device, AES-GCM).
 //   The server only sees who sends to whom and a sealed box it cannot open. It routes them between friends, and
-//   keeps a few for a friend who is offline, in memory only (gone after 3 days or a restart).
+//   keeps each one, in memory only, until a device of theirs says it has it ('got'; gone after 3 days or a restart: the
+//   sender's page still knows which ones nobody has had yet, and sends those again). The same message sent twice (n: its
+//   page's own number for it, for game chat too) is passed on once.
 // - Voice ({t:'rtc'}) is peer to peer (WebRTC, encrypted with DTLS-SRTP). The server only passes the connection
 //   offers between two adults in the same game, and hands out STUN/TURN addresses ({t:'ice'}). TURN credentials are
 //   short-lived HMACs of a secret shared with coturn (deploy/turnserver.conf, the "REST API" scheme), so a relay
@@ -32,7 +34,7 @@ import vm from 'node:vm';
 
 const CHAT_MAX = 160;                       // characters in one game chat line (CHAT_MAX in the page)
 const BOX_MAX = 6000;                        // bytes of one sealed friend message (the text is at most 1000 characters)
-const QUEUE_MAX = 100, QUEUE_MS = 3 * 864e5; // friend messages kept for someone offline
+const QUEUE_MAX = 200, QUEUE_FROM = 80, QUEUE_MS = 3 * 864e5; // friend messages kept for someone offline: in all, from one friend
 const KEYS_MAX = 8;                          // devices with a message key per account
 const RTC_MAX = 16000;                       // one WebRTC offer or answer
 /* voice through the server. A message is 40 ms of sound (25 a second), about 250 bytes (Opus) or 600 (ADPCM), and goes to as
@@ -80,6 +82,12 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
   const queue = new Map();                   // account id -> [{at, msg}] friend messages waiting for them
   const recent = new Map();                  // room code -> Map(socket id -> account id) of everyone who chatted there (for reports)
   let seq = 0;
+  /* what was passed on lately, by who sent it and its number there: a page that heard no answer (its line dropped, the
+     answer came too late) sends it again with the same number, and hears the first answer again. Never the words */
+  const passed = new Map();
+  const did = (who, n) => { const v = n && passed.get(who + ' ' + n); return v && Date.now() - v.at < v.ms ? v : null; };
+  const didIt = (who, n, v, ms) => { if (n) { passed.set(who + ' ' + n, {...v, at: Date.now(), ms}); if (passed.size > 40000) passed.delete(passed.keys().next().value); } };
+  setInterval(() => { const now = Date.now(); for (const [k, v] of passed) if (now - v.at >= v.ms) passed.delete(k); }, 60e3).unref();
   /* accounts kept out of game chat and voice by the owner (server/reports.mjs ban) */
   const BANS = join(DATA, 'chat-bans.json');
   let bans = new Set(), bansAt = -1;
@@ -118,9 +126,11 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     const err = (why, extra) => send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, err: why, n: m.n, ...extra});
     if (!ws.acc) return err('sign');
     if (!adult(ws)) return err(notWhy(ws));
+    const num = typeof m.n == 'string' ? m.n.slice(0, 24) : '', was = did(r.code + ' ' + ws.id, num);
+    if (was) return send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, ok: 1, n: m.n, got: was.got});
     if (isMon(r, ws)) return err('mon');
     const x = txt(m.x, CHAT_MAX);
-    if (!x) return;
+    if (!x) return err('empty');
     if (flooding(ws, x)) return err('no');
     if (!piiFind) return err('off');
     const p = piiFind(x);
@@ -133,6 +143,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     for (const c of r.socks) if (c !== ws && adult(c) && !apart(c, ws) && !isMon(r, c)) { send(c, out); got++; }
     if (!recent.has(r.code)) recent.set(r.code, new Map());
     recent.get(r.code).set(ws.id, ws.acc);
+    didIt(r.code + ' ' + ws.id, num, {got: got ? 1 : 0}, 600e3);
     send(ws, {t: 'chat', from: 'server', to: ws.id, code: r.code, ok: 1, n: m.n, got: got ? 1 : 0});   // (somebody or nobody: a number would tell who cannot read it)
   }
   /* ---------- voice signalling: offers, answers and ICE candidates between two adults in one game ---------- */
@@ -249,12 +260,24 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
   const shut = b => SOC.ageOfId(b.id) === 'm' || !!(b.set && b.set.vc && typeof b.set.vc == 'object' && 'dm' in b.set.vc && !b.set.vc.dm);
   /* live only to connections that gave their key (ws.dev). One that did not takes no messages, such as a child's locked
      device signed in to a grown-up's account: they wait then, for a device that does */
+  const waiting = id => { const q = (queue.get(id) || []).filter(x => Date.now() - x.at < QUEUE_MS); if (q.length) queue.set(id, q); else queue.delete(id); return q; };
+  /* kept until a device of theirs says it has it ('got'): a phone that lost its signal a moment ago still counts as here.
+     A page from before says nothing back: what it was handed counts as had */
   function deliver(b, msg) {
-    const S = [...SOC.socksOf(b.id)].filter(c => c.dev);
-    if (S.length && SOC.ageOfId(b.id) === 'a') { for (const c of S) send(c, msg); return true; }
-    const q = (queue.get(b.id) || []).filter(x => Date.now() - x.at < QUEUE_MS);
-    q.push({at: Date.now(), msg}); if (q.length > QUEUE_MAX) q.splice(0, q.length - QUEUE_MAX);
-    queue.set(b.id, q); return false;
+    const S = SOC.ageOfId(b.id) === 'a' ? [...SOC.socksOf(b.id)].filter(c => c.dev) : [];
+    for (const c of S) send(c, msg);
+    if (S.some(c => !c.acks)) return true;
+    const q = waiting(b.id); q.push({at: Date.now(), msg}); queue.set(b.id, q);
+    return false;
+  }
+  /* a device has them: the ones they are from hear it (their 'waiting' ends) */
+  function gotIt(b, mids) {
+    const q = waiting(b.id), had = q.filter(x => mids.includes(x.msg.mid)); if (!had.length) return;
+    const left = q.filter(x => !had.includes(x)); if (left.length) queue.set(b.id, left); else queue.delete(b.id);
+    for (const {msg} of had) {
+      const v = did('dm ' + msg.f, msg.n); if (v) v.live = 1;
+      for (const c of SOC.socksOf(msg.f)) send(c, {t: 'dm', from: 'server', op: 'send', to: c.id, ok: 1, n: msg.n, mid: msg.mid, at: msg.at, live: 1});
+    }
   }
   function dm(ws, m) {
     const reply = o => send(ws, {t: 'dm', from: 'server', to: ws.id, op: m.op, ...o});
@@ -267,7 +290,7 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
       a.keys[m.dev] = {k: m.pub, at: Date.now()};
       const ks = Object.entries(a.keys).sort((x, y) => y[1].at - x[1].at);
       if (ks.length > KEYS_MAX) for (const [d] of ks.slice(KEYS_MAX)) delete a.keys[d];
-      SOC.save(); ws.dev = m.dev;
+      SOC.save(); ws.dev = m.dev; ws.acks = !!m.acks;
       return reply({ok: 1});
     }
     /* nobody under 18 writes or gets messages (owner msg 183); what waited for them is dropped. Who has not answered
@@ -286,23 +309,31 @@ export function makeChat({send, log, SOC, txt, ROOT, DATA}) {
     }
     // messages that waited while this account was away
     if (m.op === 'pull') {
-      const q = (queue.get(a.id) || []).filter(x => Date.now() - x.at < QUEUE_MS); queue.delete(a.id);
+      /* (from somebody who is their friend no more, or blocked, since: never handed over) */
+      const q = waiting(a.id).filter(x => SOC.areFriends(a.id, x.msg.f) && !SOC.blocked(a.id, x.msg.f));
+      if (ws.acks && q.length) queue.set(a.id, q); else queue.delete(a.id);
       for (const x of q) send(ws, x.msg);
       return reply({ok: 1, n: q.length});
     }
+    if (m.op === 'got') { if (Array.isArray(m.ids)) gotIt(a, m.ids.slice(0, QUEUE_MAX)); return; }
     if (m.op === 'send') {
       const b = SOC.byId(m.id);
       if (!b || !SOC.areFriends(a.id, b.id) || SOC.blocked(a.id, b.id)) return reply({err: 'friend', n: m.n});
       if (shut(b)) return reply({err: 'closed', n: m.n});
+      const n = String(m.n || '').slice(0, 24), was = did('dm ' + a.id, n);
+      if (was) return reply({ok: 1, n, mid: was.mid, at: was.at0, live: was.live});
       const box = m.box;
       let size = 0; try { size = JSON.stringify(box).length; } catch (e) {}
       if (!box || typeof box != 'object' || !size || size > BOX_MAX) return reply({err: 'big', n: m.n});
       if (!allow('d:' + a.id, 20, 10e3) || !allow('dh:' + a.id, 400, 3600e3)) return reply({err: 'no', n: m.n});
-      const n = String(m.n || '').slice(0, 24), at = Date.now(), id = 'm' + (++seq).toString(36) + randomBytes(3).toString('hex');
+      const q = waiting(b.id);
+      if (q.length >= QUEUE_MAX || q.filter(x => x.msg.f === a.id).length >= QUEUE_FROM) return reply({err: 'full', n: m.n});
+      const at = Date.now(), id = 'm' + (++seq).toString(36) + randomBytes(3).toString('hex');
       const msg = {t: 'dm', from: 'server', op: 'msg', f: a.id, id: b.id, mid: id, n, at, box};
-      const live = deliver(b, msg);
+      const live = deliver(b, msg) ? 1 : 0;
+      didIt('dm ' + a.id, n, {mid: id, at0: at, live}, QUEUE_MS);
       for (const c of SOC.socksOf(a.id)) if (c !== ws) send(c, msg);   // your other devices see what you sent
-      return reply({ok: 1, n, mid: id, at, live: live ? 1 : 0});
+      return reply({ok: 1, n, mid: id, at, live});
     }
     if (m.op === 'typing') {
       const b = SOC.byId(m.id);

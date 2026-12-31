@@ -52,6 +52,7 @@
 .phm1.bad{border-color:#7a1d06}.phm1 small{display:block;font-size:.72em;color:#f3a37a}.phm1:not(.me) small{color:#7a1d06}
 @keyframes phIn{from{opacity:0;transform:translateY(.4em)}}
 .phe,.pherr{margin:auto 0 0;font-size:.82em;text-align:center;opacity:.6}
+.phe.sys{margin:0;padding:.1em .3em}
 .pherr{margin:0;opacity:1;color:#6e1a05;text-align:left;font-size:.78em;border-left:.2em solid #6e1a05;padding-left:.35em}
 /* what you write wraps over up to four lines, like an old phone's message box */
 .phc{display:flex;align-items:flex-end;gap:.3em;margin:0;padding:.2em .4em;border-top:.1em solid rgba(42,21,5,.45);flex:0 0 auto}
@@ -62,7 +63,11 @@
 .phsk{display:flex;justify-content:space-between;border-top:.1em solid rgba(42,21,5,.45)}
 .phsk button{all:unset;cursor:pointer;font:700 .82em/1 var(--mono);color:#2a1505;padding:.36em .55em .34em;letter-spacing:.04em;text-transform:uppercase}
 .phsk button:focus-visible{background:#2a1505;color:#f6d690}
-body.tc .phsk button{padding:.55em .7em}
+/* (easier to hit than they look, without taking room from the words) */
+body.tc .phsk button{padding:.55em .7em;box-sizing:border-box;display:inline-flex;align-items:center;position:relative}body.tc .phsk button::after{content:'';position:absolute;inset:-3px -4px -12px}
+/* a phone's own keyboard is up (phGeo): keys for a thumb, and in little room only what you write with */
+.phb.tt .phsk button{min-height:40px;min-width:4.6em;justify-content:center}.phb.tt .phsk button:last-child{justify-content:flex-end}
+.phb.low :is(.phst,.phnv){display:none}.phb.low .phsk button{min-height:34px}.phb.low .phc textarea{max-height:2.7em}
 .phb.no{animation:shake .3s}
 html.calm .phm1{animation:none}
 .tb.phoff{opacity:0!important;pointer-events:none}

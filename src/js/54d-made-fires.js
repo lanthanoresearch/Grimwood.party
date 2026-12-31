@@ -230,8 +230,8 @@ function mfStamped(p) { for (const f of mfAll()) if (mfState(f) == 2 && dist2(f.
 function mfAI(e, A, I, dt) {
   const T = G.t, q = A.mfg;
   if (q) {
-    const end = () => { A.mfg = null; A.mfn = T + 150 + r01() * 120 };
-    if (T > q.t + 26 || e.state != 'ok' || A.threat && T - A.threat.t < 3 || q.u && !e.tool && !e.use && !hasStick(e) || kitN(e) < 1 && !torchLit(e)) { end(); return }
+    /* (never got as far as the kit: another try soon, further on) */const end = () => { A.mfg = null; if (q.u || kitHeld(e)) A.mfn = T + 150 + r01() * 120; else { A.mfn = T + 8; G.mfAI = T + 8 } };
+    if (T > q.t + 26 || T > q.t + 11 && !hasStick(e) && !kitHeld(e) && !q.u && !e.act || e.state != 'ok' || A.threat && T - A.threat.t < 3 || q.u && !e.tool && !e.use && !hasStick(e) || kitN(e) < 1 && !torchLit(e)) { end(); return }
     I.run = I.atk = I.thr = I.h = 0; A.why = 'make a fire';
     if (kitN(e) > 0 && !kitHeld(e)) {
       /* the stick first (in the hand), then the kit off the belt; the stick waits in the other hand while the kit is out */

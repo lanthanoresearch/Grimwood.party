@@ -29,17 +29,28 @@ Pose button), `11e-poses.js` (the poses themselves, in the game's own rig), `ui-
 ## Poses
 - `POSES` in 11e: the number of a pose goes over the net and is remembered. **Add at the end, never move one.** The head of the file says how
   one is written. The rig keeps feet where they stand, brings hands to a new place round the body, and goes on breathing, blinking and looking.
+- How somebody in a pose stands comes from `poseStand`: the weight on one leg, that hip up and over its foot, the shoulders turned against it, the
+  other knee loose and its foot ahead and turned out; now and then the weight changes sides. A pose says how much (`st`, 0 to 1) and may say
+  which leg (`wl`). Everybody has their own side and pace, so no two move in step. A hand at rest is curled a little (`c` .3), a fist is `fg: 'fist'`.
 - What is in the hands decides which poses there are (`fit`), and what is put away for one (`put`): on the belt or the back, a torch is stuck
   in the ground beside them. A hand really goes there first.
+- **Normal** (owner message 363) is the stand of the main screen, not a pose: the rig runs exactly as in the menu (`plain`), with their things
+  in their hands. First in the list, and the first tap of whoever never chose. Nobody who chose it is put into anything else: no wave on
+  arriving, no cheer, no partner, never the lobby's own choice.
+- 0 is no choice and is called **Surprise me**: the lobby picks and changes it now and then. Whoever never chose has this, because the owner likes
+  the ring full of posing people (message 347); one tap on Pose is enough to stand normally instead.
+- A page from before Normal (24) reads it as 0 and shows somebody posing; nothing breaks. If such a page hosts, it passes 0 on: `lobPoOf` keeps what
+  they said themselves, and `lobPoseTell` says it again when somebody new is in the list.
 - Whoever has not chosen gets one by their gear, never the one of the person beside them, another one after a while. From four people on two
   stand together (arm round a friend, back to back); the more people, the more of the wild ones. All of it is worked out from the lobby itself,
   so every page shows the same party.
+- Crossed arms cut through a poncho or a thermal cloak: the lobby never picks them for whoever wears one, they can still be chosen.
 - A joiner comes out of the dark behind the fire, where the list hides nobody, and goes round outside the ring to their place (5 to 9 s); the others make room and look, the joiner waves, then takes their pose. Who leaves walks off. A full
   lobby and the start of the night are cheered.
 - Reduced motion (`S.calm`): everybody is simply in their place; no walks, no drift, no cheer.
 
 ## Yours
-- Pose in your bar: the next one. Held, right-clicked, or its arrow: all of them in a row. Tapping yourself does the same as the button.
+- Pose in your bar: the next one. Held, right-clicked, or its arrow: all of them in a row, Normal and Surprise me first. Tapping yourself does the same as the button.
 - `po` (a small whole number) goes with `join`, in the host's `lob`, and at once to everybody as the message `pose`, not more than about three
   times a second. Everybody checks it (`poseN`). Older pages ignore it.
 

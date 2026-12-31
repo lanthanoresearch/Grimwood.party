@@ -431,9 +431,11 @@ Rig.prototype.ragWaterSub = function (W, h) {
 };
 
 /* ---------- things in the water ---------- */
+/* what lies on dry land and does not move stays dry: with thousands of things about (20c) it is looked at once, not twice a second */
+const W_DRY = new WeakMap(), dryAt = it => W_DRY.get(it) === it.p[0] + it.p[2] * 7;
 function waterItem(it, dt) {
   const q = wQ(it.p[0], it.p[2]);
-  if (!q) { if (it.wf) { it.wf = 0; it.p[1] = surf(it.p[0], it.p[2], it.p[1] + .3) + .03; itemDirty(it) } return }
+  if (!q) { if (it.wf) { it.wf = 0; it.p[1] = surf(it.p[0], it.p[2], it.p[1] + .3) + .03; itemDirty(it) } W_DRY.set(it, it.p[0] + it.p[2] * 7); return }
   const L = q.L, fl = W_FLOAT[it.k];
   /* a torch put into the water goes out */
   if (it.k == 'torch' && it.lit) { const hd = madd(it.p, itAxis(it), .3); if (hd[1] < L + .02 || it.wf) { it.lit = 0; emit('snd', {n: 'snuff', p: it.p}); itemDirty(it) } }
