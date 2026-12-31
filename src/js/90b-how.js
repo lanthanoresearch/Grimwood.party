@@ -11,7 +11,7 @@ const bindTxt = a => {
   const d = devShown() == 'pad' ? 'pad' : 'kb', t = bindsOf(d, a).find(Boolean); return (bindHeld(d, a, t) ? 'Hold ' : '') + tokName(d, t);
 };
 /* a control's touch button */
-const howIcon = (a, mon) => a == 'aim' ? mon ? 'grab' : 'throw' : a == 'use' ? mon ? 'claw' : 'hit' : a == 'act' ? mon ? 'climb' : 'grab' : a == 'cancel' ? 'callof' : a == 'gogg' ? 'goggles' : a == 'light' ? 'snuff' : a == 'sight' && mon && mtypeOf(G.me) ? powerOf(G.me).ic : a == 'roar' && mon ? callOf(G.me).ic : TIC[a] || a;
+const howIcon = (a, mon) => a == 'aim' ? mon ? 'grab' : 'throw' : a == 'use' ? mon ? 'claw' : 'hit' : a == 'act' ? mon ? 'climb' : 'grab' : a == 'cancel' ? 'callof' : a == 'gogg' ? 'goggles' : a == 'light' ? 'snuff' : a == 'sight' && mon && G.me && G.phase != 'menu' ? powerOf(G.me).ic : a == 'roar' && mon ? callOf(G.me).ic : TIC[a] || a;
 const howThumb = a => (a == 'move') != !!S.swap ? 'Left thumb' : 'Right thumb';
 /* one control, for the tips of a first night (coach) */
 function bindEl(a) {
@@ -23,7 +23,7 @@ function howCaps(a, mon) {
   const w = el('span', 'kcs'), cap = (t, c) => w.append(el('kbd', 'kcap' + (c ? ' ' + c : ''), t));
   if (devShown() == 'touch') {
     if (a == 'move' || a == 'look') cap(howThumb(a));
-    else { const k = el('kbd', 'kcap ti'), i = !/^(use|act|roar)$/.test(a) && TIC[a] || howIcon(a, mon); k.innerHTML = svg(IC[i] ? i : 'more'); w.append(k) }
+    else { const k = el('kbd', 'kcap ti'), i = !/^(use|act|roar|sight)$/.test(a) && TIC[a] || howIcon(a, mon); k.innerHTML = svg(IC[i] ? i : 'more'); w.append(k) }
     return w;
   }
   const d = devShown() == 'pad' ? 'pad' : 'kb';
@@ -50,7 +50,7 @@ function howGoal(mon) {
   const m = modeId(), fire = ' Light a torch at any fire, or make your own with a fire kit and a stick.', r = startRule(G.setup && G.setup.opt), gun = r == START_ANY || r == START_GUN;
   const cold = coldOn() ? ' It is winter: fire, shelter and moving keep the cold off. Jumping helps a little.' : '';
   if (noMon()) return ({classic: lastN() ? 'Outlast the others.' + (coldOn() ? ' It only gets colder.' : '') : 'Walk where you like.', night: 'Stay alive until dawn' + (coldOn() ? ', by the fires.' : '.'), reach: 'Get to the red flares.', obj: 'Do the objectives and get out.'}[m] || '') + ' There is no monster tonight.' + fire + cold;
-  return (m == 'classic' && G.inf ? 'Outlast the others, or find weapons and kill it.' : m == 'hunt' ? (gun ? 'You start with your gun. Find it' : 'Find weapons') + ' and kill it before the night is over.' : m == 'reach' ? 'Get to the red flares, or kill it.' : m == 'obj' ? 'Do the objectives and get out, or kill it.' : 'Stay alive until dawn' + (monReturnOn() ? '. If you kill it, it comes back a minute later.' : ', or find weapons and kill it.')) + (G.ents && monsters().length && monsters().every(isPale) ? '' : ' It sees light and hears running.') + (G.ents && G.ents.some(isPale) ? ' The Pale One hears far.' + (powerOn(POWERS.echo) ? ' While its eyes shine white it sees only what moves or makes a noise: keep still.' : '') : '') + (G.ents && G.ents.some(isSkin) && powerOn(POWERS.form) ? ' The Skinwalker can look like one of you. Up close you can tell.' : '') + ' If it grabs you, fight.' + fire + cold;
+  return (m == 'classic' && G.inf ? 'Outlast the others, or find weapons and kill it.' : m == 'hunt' ? (gun ? 'You start with your gun. Find it' : 'Find weapons') + ' and kill it before the night is over.' : m == 'reach' ? 'Get to the red flares, or kill it.' : m == 'obj' ? 'Do the objectives and get out, or kill it.' : 'Stay alive until dawn' + (monReturnOn() ? monsters().every(monReturnOn) ? '. If you kill it, it comes back a minute later.' : ', or find weapons and kill the monsters. Not all of them stay dead.' : ', or find weapons and kill it.')) + (G.ents && monsters().length && monsters().every(isPale) ? '' : ' It sees light and hears running.') + (G.ents && G.ents.some(isPale) ? ' The Pale One hears far.' + (G.ents.some(m => isPale(m) && monSightOn(m)) ? ' While its eyes shine white it sees only what moves or makes a noise: keep still.' : '') : '') + (G.ents && G.ents.some(m => isSkin(m) && monSightOn(m)) ? ' The Skinwalker can look like one of you. Up close you can tell.' : '') + ' If it grabs you, fight.' + fire + cold;
 }
 /* the groups: [heading, rows of [control, words, more words]]; the lists of 81-binds and, on a touch screen, the buttons of 86 */
 const HOWG = {'Move': 'Move and look', 'Look': 'Move and look', 'Talk': 'Phone and menu', 'Menu': 'Phone and menu', 'Watching others, after you die': 'After you die'};

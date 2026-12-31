@@ -186,7 +186,7 @@ function lvEnd() {
   if (!G.setup || G.setup.solo || modeId() == 'roam') return false;
   /* the hunted: those alive, and those who have a life left (55e) */
   const re = livesOn(), all = hunters(), H = all.filter(h => !h.left && !h.out && inIt(h)), M = monsters(), Ml = M.filter(alive);
-  if (M.length && !Ml.length && M.some(m => m.left) && !(monReturnOn() && M.some(m => !m.left))) { endGame('mleft'); return true }
+  if (M.length && !Ml.length && M.some(m => m.left) && !M.some(m => !m.left && monReturnOn(m))) { endGame('mleft'); return true }
   if (re && all.length && !H.length && !all.some(h => h.out)) { endGame(M.length ? 'monster' : 'lost'); return true }   // (somebody got out: the mode's own rules, 55 modeEnd)
   const on = e => !e.away, plays = [...H, ...Ml].some(e => e.own && on(e)), none = !H.some(on) && !H.some(alive);
   /* (a night without a monster goes on for as long as anyone at all, a bot too, can: the cold, the dawn or the way out ends it) */
@@ -211,7 +211,7 @@ function lvResult(out) {
     /* the person they were last: the one still theirs, else the last one they left */
     const S = L.filter(y => y.K.some(k => x.K.includes(k))), t = S.find(y => !y.e.left) || S.reduce((a, b) => (b.e.deadAt || 0) > (a.e.deadAt || 0) ? b : a);
     if (t === x) continue;
-    for (const k of ['sd', 'sh', 'wl', 'dn']) if (x.p[k]) t.p[k] = (t.p[k] || 0) + x.p[k];
+    for (const k of ['sd', 'sh', 'wl', 'dn', 'gd']) if (x.p[k]) t.p[k] = (t.p[k] || 0) + x.p[k];
     t.p.lvs = [...(x.p.lvs || []), {p0: x.p.p0, dp: x.p.dp, tr: lifeThin(x.p.tr || [], LIFE_PTS)}, ...(t.p.lvs || [])].slice(-LIFE_MAX);   // (the way they had gone before they left: one more of theirs on the map)
     out.P.splice(out.P.indexOf(x.p), 1);
   }
@@ -372,7 +372,7 @@ function lvCred(R) {
     const k = Object.keys(G.pids).find(k => G.pids[k] == d.id && /^-?a/.test(k)); if (!k) continue;
     const p = R.P.find(p => p.id == d.id), m = R.M.find(p => p.id == d.id), q = p || m; if (!q) continue;
     const mp = R.opt && R.opt.map;
-    L.push({k: k.replace('-', ''), d: {n: 1, s: lived(p) && R.w != 'away' && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1, v: nightWin(R, d.id), mo: R.md && R.md.m || undefined, id: G.setup.mid}});
+    L.push({k: k.replace('-', ''), d: {n: 1, s: lived(p) && R.w != 'away' && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1, v: nightWin(R, d.id), mo: R.md && R.md.m || undefined, ...nightRole(R, d.id, G.setup.wake), id: G.setup.mid}});
   }
   L.push(...roleCred(R));   // (those who gave a monster back, 94f)
   if (L.length) Net.send('cred', {L});

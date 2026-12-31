@@ -47,7 +47,7 @@ const mullStillNow = (h, t) => lowBody(h) && hypot(h.vel[0], h.vel[2]) < .3 && !
 /* everybody it struck down just now: does it stop over them. true: it does, from this step on */
 function mullBegin(m, A) {
   if (m.state != 'ok' || !m.ground || m.wsw) return false;
-  const D = A.mud || (A.mud = new WeakSet()), k = hardOf(); let b = null;
+  const D = A.mud || (A.mud = new WeakSet()), k = hardOf(m); let b = null;
   for (const h of hunters()) {
     if (h.lastMon !== m.id || h.out || h.left) continue;
     const d = dist(h.pos, m.pos);
@@ -57,7 +57,7 @@ function mullBegin(m, A) {
       if (A.mu && A.mu.h === h) continue;
       /* its own blow, or it was at them when the blood ran out; anybody else who dies (one it left, say) it knows nothing of, and nothing about it changes */
       if (!((h.deadT || 0) < 3) || d > 24 || !(isMonHow(h.how) || A.tg === h.id && A.mode == 'strike') || rimOver(h.pos) || h.under > .6) continue;
-      if (b) mullNote(A, b, 0); b = h;
+      if (b) mullNote(m, A, b, 0); b = h;
     } else if (A.tg === h.id && A.mode == 'strike' && d < 5 && h.hurtT > (h.muB || 0) && G.t - h.hurtT > .25 && G.t - h.hurtT < 1.5 && !(m.anim && m.anim.t > .3) && !isLeft(h) && lowBody(h)) {
       /* one blow, one look (what the blow itself brought out of them does not count) */
       const st = mullStillNow(h, h.hurtT + .2); if (!st && G.t - h.hurtT < 1.2) continue;   // (still rolling)
@@ -65,11 +65,11 @@ function mullBegin(m, A) {
     }
   }
   if (!b) return false;
-  if (A.mu) { if (r01() < .5) { mullNote(A, b, 0); return false } mullNote(A, A.mu.h, G.t - A.mu.t0) }
+  if (A.mu) { if (r01() < .5) { mullNote(m, A, b, 0); return false } mullNote(m, A, A.mu.h, G.t - A.mu.t0) }
   mullStart(m, A, b, 0, 0); return true;
 }
 function mullStart(m, A, h, vis, sum, p) {
-  const k = hardOf(), T = mullKind(m), n = r01() + r01() + r01() + r01() - 2, hot = G.t - m.hitT < 4;
+  const k = hardOf(m), T = mullKind(m), n = r01() + r01() + r01() + r01() - 2, hot = G.t - m.hitT < 4;
   let s = MULL.mid[k] * T.stay * exp(n * 1.73 * MULL.wide) * lerp(1, .75, nightQ()) * (isHunted() ? .5 : 1);
   if (vis) s *= .55; else if (r01() < MULL.hold[k]) s *= 4;
   if (!vis && r01() < MULL.go[k] + (hot ? .3 : 0)) s = .3 + r01() * 1.6;
@@ -81,8 +81,8 @@ function mullStart(m, A, h, vis, sum, p) {
   A.mode = 'over'; A.mt = 0; A.pt = null; A.lj = null; A.smT = 0; A.blood = 0; m.ate = 0; A.mul = 0; A.muc = G.t + .4 + r01() * .5;
 }
 /* it means to look again, some time */
-function mullNote(A, h, sum) {
-  const k = hardOf(), M = A.mum || (A.mum = []); if (sum > MULL.most[k] * .8 || r01() > MULL.back[k]) return;
+function mullNote(m, A, h, sum) {
+  const k = hardOf(m), M = A.mum || (A.mum = []); if (sum > MULL.most[k] * .8 || r01() > MULL.back[k]) return;
   const o = M.find(q => q.h === h), n = o ? o.n + 1 : 0; if (o) M.splice(M.indexOf(o), 1); if (n > 1) return;
   M.push({h, p: [...bodyMid(h)], t: G.t + MULL.when[k] * (1 + r01() * 1.5), sum, n}); if (M.length > 4) M.shift();
 }
@@ -90,8 +90,8 @@ function mullNote(A, h, sum) {
 function mullDrop(m, A) {
   const V = A.mu; if (!V) return; A.mu = null; if (m.anim && (m.anim.n == 'hang' || m.anim.n == 'drag' || m.anim.n == 'paw')) m.anim = null;
   if (V.gone) return;
-  mullNote(A, V.h, V.sum + G.t - V.t0);
-  if (alive(V.h) && V.h.state != 'ok') V.h.lft = {go: 1, t: G.t + LEFT.away[hardOf()] * (1 + r01()), bel: 1};
+  mullNote(m, A, V.h, V.sum + G.t - V.t0);
+  if (alive(V.h) && V.h.state != 'ok') V.h.lft = {go: 1, t: G.t + LEFT.away[hardOf(m)] * (1 + r01()), bel: 1};
 }
 /* they live after all */
 function mullAlive(m, A, h, set) {
@@ -103,7 +103,7 @@ function mullLeave(m, A, H, set, sc, press) {
   const V = A.mu, h = V.h, miss = V.gone && G.ents.includes(h) && alive(h), was = G.t - V.t0, p = V.p, vis = V.vis; mullDrop(m, A); A.sel = 0;
   /* whoever lay here is not here any more */
   if (miss) { const K = A.know.get(h.id); if (K) { K.lp = [p[0] + (r01() - .5) * 5, p[1], p[2] + (r01() - .5) * 5]; K.lt = G.t; K.t = G.t; K.q = 0 } A.tg = h.id; A.sel = G.t + 12; A.rest = 0; emit('snd', {n: 'growl', p: m.pos, id: m.id}); set('prowl'); return }
-  const kn = o => { const K = A.know.get(o.id); return K && K.q > 0 && G.t - K.t < 6 }, nx = H.filter(o => !isLeft(o)).map(o => [dist(o.pos, m.pos), o]).sort((a, b) => a[0] - b[0])[0], k = hardOf();
+  const kn = o => { const K = A.know.get(o.id); return K && K.q > 0 && G.t - K.t < 6 }, nx = H.filter(o => !isLeft(o)).map(o => [dist(o.pos, m.pos), o]).sort((a, b) => a[0] - b[0])[0], k = hardOf(m);
   if (nx && kn(nx[1]) && (k > 2 ? nx[0] < 60 : nx[0] < 13 && G.t - m.hitT > 7 && !(nx[1].tool && nx[1].state == 'ok'))) { A.tg = nx[1].id; A.sel = G.t + 6; A.rest = 0; set('strike', {pl: G.t}); return }
   if (vis) { A.rest = max(A.rest, 1 + r01() * 4); set('prowl'); return }
   if (k > 2) { A.rest = 0; set('prowl'); return }
@@ -113,7 +113,7 @@ function mullLeave(m, A, H, set, sc, press) {
 }
 /* somebody else near by: noticed, are they worth leaving this for. The one it goes for, or null; the one it looks up at goes into V.at */
 function mullCall(m, A, H, V) {
-  if (A.muc > G.t) return null; A.muc = G.t + .25; const k = hardOf(), T = mullKind(m); let best = null, bs = 0;
+  if (A.muc > G.t) return null; A.muc = G.t + .25; const k = hardOf(m), T = mullKind(m); let best = null, bs = 0;
   for (const o of H) {
     if (o === V.h || isLeft(o)) continue; const K = A.know.get(o.id), d = dist(o.pos, m.pos), loud = o.loudT > G.t - .6;
     /* one more lying there without a move: nothing to choose between them and the dead */
@@ -244,7 +244,7 @@ function mullEdge(m, I, V) {
 }
 /* from monAI, every step it is on its feet. true: this step is decided. H: everybody living; sc, press: as there */
 function mullStep(m, A, I, H, face, set, dt, sc, press) {
-  mullBegin(m, A); const V = A.mu, k = hardOf(); if (!V && A.mode == 'over') set('prowl');
+  mullBegin(m, A); const V = A.mu, k = hardOf(m); if (!V && A.mode == 'over') set('prowl');
   if (!V) return mullAgain(m, A, H, set, dt);
   A.why = 'over'; A.free = false; const h = V.h;
   /* something else decided for it: pain, a decoy, the great gun, somebody it had struck a moment ago */
@@ -272,7 +272,7 @@ function mullStep(m, A, I, H, face, set, dt, sc, press) {
 }
 /* not at anybody: does it go back to one it left; and one it took for dead who stirs has it back */
 function mullAgain(m, A, H, set, dt) {
-  const k = hardOf();
+  const k = hardOf(m);
   for (const h of H) {
     const L = h.lft; if (!L || !L.bel || !L.go || h.state == 'ok' && !h.prone || A.mode == 'strike' && dist(m.pos, h.pos) > 9) continue;
     const K = A.know.get(h.id), loud = h.loudT > G.t - .6, d = dist(h.pos, m.pos);

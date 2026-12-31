@@ -88,10 +88,10 @@ async function lobby(w, h, n) {
       noLo:!/loadout/i.test($('plist').textContent+' '+$('lobStage').textContent),
       loadRaw:/fucking/i.test($('plist').textContent+' '+$('lobStage').textContent)}`);
 }
-ok(await E(`levelOf({n:0}).tag=='Newcomer' && levelOf({n:7,s:3,k:1}).tag=='Wanderer' && levelOf(lobStClean({n:200,g:200,v:120,md:{hunt:{n:90,v:54},obj:{n:4,v:4}}})).tag=='Old Hand, Hunt'`), 'the level comes from wins, games and the mode played most, also after its way over the net (the rest: test-levels)');
+ok(await E(`levelTag({n:0},'h')=='New player' && levelTag({n:7,s:3,k:1},'h')=='Camper, hunter' && levelTag(lobStClean({n:60,g:60,v:40,rl:{c:[60,40,0,0,60],h:{hunt:[50,32,0,30,30],obj:[10,8,0,4,4]}}}),'h','hunt')=='Survivor, hunter (Hunt)'`), 'the level comes from the games of the role and the mode, also after its way over the net (the rest: test-levels)');
 const one = await lobby(1280, 720, 1), few = await lobby(1280, 720, 4), many = await lobby(1280, 720, 12);
-ok(one.inlobby && one.extras == 0 && one.tags == 0 && one.kids == 0 && /Wanderer/.test(one.plist) && one.noLo, 'one player in the lobby: your own figure in the woods, and nothing floating over it', one);
-ok(few.inlobby && few.extras == 3 && few.rigs == 3 && few.tags == 0 && few.kids == 0 && /Wanderer/.test(few.plist) && /Newcomer/.test(few.plist), 'four players in the lobby: everyone stands in the woods and the list shows names and ranks', few);
+ok(one.inlobby && one.extras == 0 && one.tags == 0 && one.kids == 0 && /Camper, hunter/.test(one.plist) && one.noLo, 'one player in the lobby: your own figure in the woods, and nothing floating over it', one);
+ok(few.inlobby && few.extras == 3 && few.rigs == 3 && few.tags == 0 && few.kids == 0 && /Camper, hunter/.test(few.plist) && /New player/.test(few.plist), 'four players in the lobby: everyone stands in the woods and the list shows names and ranks', few);
 ok(!few.loadRaw && few.noLo && !/loadout/i.test(few.stageTxt), 'no loadout name shows in the people list or over the figures (the outfits are seen on the figures), so a rude one has nowhere to show', {plist: few.plist, stage: few.stageTxt});
 /* your loadout: a button with icon and name in the sidebar (it opens the sheet); no tag over your head or anyone else's */
 const lo0 = await J(`const b=$('bLobLoad'),L=lobLoadList();return {b:!!b, icon:!!(b&&b.querySelector('.loIco svg')), txt:b?b.textContent:'', n:L.length, tags:document.querySelectorAll('#lobTags,.ltag,.lsw,.lld,.myload').length, kids:[...$('lobStage').querySelectorAll('*')].length}`);

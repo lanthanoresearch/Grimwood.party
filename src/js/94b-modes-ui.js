@@ -122,12 +122,12 @@ const presets = () => { const L = store.get('presets', []); return Array.isArray
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return Object.assign(s, mcSaved()) }
 function presetSum(s) {
   const M = MODES[s.mode] || MODES.classic, map = (MAP_TYPES[(s.opt || {}).map ?? 1] || [])[0];
-  const tg = ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '', n = setMon(s);
+  const tg = mxWord(s, ['weak', '', 'tough', 'ridiculous'][(s.opt || {}).tough ?? 1] || '').toLowerCase(), n = setMon(s);
   return [M.n, ownTxt(s), map, n && !mcAllB(mcKinds(s)) ? [mkTxt(s), tg].filter(Boolean).join(', ') : monTxt(n, n ? tg : ''), (s.max || 8) + ' players'].filter(Boolean).join(' · ');
 }
 /* a setup as a picture: its land under its own moon and weather, its mode's symbol, and how many people and monsters */
 function presetCard(s, name) {
-  const o = s.opt || {}, M = MODES[s.mode] ? s.mode : 'classic', own = ownTxt(s), tg = ['Weak', '', 'Tough', 'Ridiculous'][o.tough ?? 1] || '', nm = setMon(s);
+  const o = s.opt || {}, M = MODES[s.mode] ? s.mode : 'classic', own = ownTxt(s), tg = mxWord(s, ['Weak', '', 'Tough', 'Ridiculous'][o.tough ?? 1] || ''), nm = setMon(s);
   const c = el('span', 'pcd'), th = el('span', 'pth sky'), t = el('span', 'pct'), m = el('span', 'pcm'), w = el('span', 'pcw');
   th.dataset.d = o.dark ?? 1; th.dataset.w = o.wx | 0; th.dataset.s = seaOf(o) ? 'w' : ''; th.innerHTML = skyArt(o.map ?? 1);
   m.innerHTML = artSvg(MODE_ART[M], 56, 36, 'ti'); m.append(el('span', null, M == 'obj' ? own : [MODES[M].n, own.replace(/ (?=min\b)/, '\u00a0')].filter(Boolean).join(', ')));
@@ -184,7 +184,7 @@ $('bPre').onclick = openPresets;
 /* ---------- the always-on public game ---------- */
 /* game number n of the public game (55d-public) as this page's setup, with its AI and its places; the player's own setup
    waits (setKeep) and is back when we are out of it (setMine, 94-play-flow) */
-const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, vis: '', late: true, name: 'The public game', pick: [], cast: null, bar: []};
+const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, name: 'The public game', pick: [], cast: null, bar: []};
 /* which monster the public game has: 'r' any of them, drawn anew each game; or the letter of one kind (39b-monsters) */
 const PUB_MK = 'r';
 function pubOn(n) {

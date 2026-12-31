@@ -190,8 +190,8 @@ function flareLies(it, dt) { if (it.k == 'flare' && it.lit) { it.fuel -= dt; if 
 /* ---------- the wire ----------
    A page from before the flares gets things it knows: a hand flare as a torch, a flare shell as shotgun shells, each with a
    mark by which a page of today turns it back (70-net itWire, putItem). */
-function flareOut(o) { if (o.k == 'flaregun' && o.p) { o.k = 'revolver'; o.fg = 1 } else if (o.k == 'flare') { o.k = 'torch'; o.hf = 1; o.fuel = ceil(o.fuel || 0) } else if (o.k == 'fshell') { o.k = 'shells'; o.fs = 1 } else if (o.k == 'fkit') { o.k = 'tq'; o.fk = 1 } return o }
-function flareIn(v) { if (v && v.fg && v.k == 'revolver') { v.k = 'flaregun'; delete v.fg } else if (v && v.hf && v.k == 'torch') { v.k = 'flare'; delete v.hf } else if (v && v.fs && v.k == 'shells') { v.k = 'fshell'; delete v.fs } else if (v && v.fk && v.k == 'tq') { v.k = 'fkit'; delete v.fk } return v }
+function flareOut(o) { if (o.k == 'flaregun' && o.p) { o.k = 'revolver'; o.fg = 1 } else if (o.k == 'flare') { o.k = 'torch'; o.hf = 1; o.fuel = ceil(o.fuel || 0) } else if (o.k == 'fshell') { o.k = 'shells'; o.fs = 1 } else if (o.k == 'fkit') { o.k = 'tq'; o.fk = 1 } else if (o.k == 'walkie') { o.k = 'tq'; o.wk = 1 } return o }
+function flareIn(v) { if (v && v.fg && v.k == 'revolver') { v.k = 'flaregun'; delete v.fg } else if (v && v.hf && v.k == 'torch') { v.k = 'flare'; delete v.hf } else if (v && v.fs && v.k == 'shells') { v.k = 'fshell'; delete v.fs } else if (v && v.fk && v.k == 'tq') { v.k = 'fkit'; delete v.fk } else if (v && v.wk && v.k == 'tq') { v.k = 'walkie'; delete v.wk } return v }
 const flarePack = () => skyFlares().map(f => [f.u, f.id, f.t, f.w, f.end, f.S]);
 function flareUnpack(L) { skyFlares().length = 0; if (Array.isArray(L)) for (const a of L) if (Array.isArray(a) && Array.isArray(a[5]) && a[5].length) skyFlares().push({u: a[0], id: a[1], t: a[2], w: a[3] || [0, 0], end: a[4] || 0, S: a[5], nb: 5, roof: 0}) }
 /* the events: one shot, one turning somewhere, one struck (85 fxHook). Your own come at once, a moment before the clock of
@@ -225,7 +225,7 @@ function flareNews(p, k, R) {
     if (d > R || d < 1) continue; const A = e.ai;
     if (!up && !los(add(e.pos, [0, e.mon ? 2.8 : 1.6, 0]), add(p, [0, 1.4, 0]))) continue;
     if (e.mon) {
-      const W = wildMind(A); if (r01() > [.95, .85, .7, .6][hardOf()]) continue;
+      const W = wildMind(A); if (r01() > [.95, .85, .7, .6][hardOf(e)]) continue;
       const er = 4 + d * .1; W.go = {g: 'flare', p: [p[0] + (r01() - .5) * 2 * er, p[1], p[2] + (r01() - .5) * 2 * er], t0: T, until: T + 20 + d / 4, fr: 0}; W.known.delete('flare'); continue;
     }
     if (up && !A.gz) A.gz = {p: add(p, [0, clamp(d * .5, 2, 60), 0]), t: 2 + r01()};

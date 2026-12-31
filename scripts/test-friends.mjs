@@ -18,7 +18,9 @@
 //   6. Cards: nothing comes up during a night, an invite waits for the pause screen; the
 //      Friends panel takes over from the cards; a card's time stops while the pointer is on it, and runs out in calm
 //      mode (no animations) too.
-// Each part runs in a browser of its own. Usage: node scripts/test-friends.mjs [outDir] [parts=1,2,3,4,5,6]
+//   7. Invite all my friends (owner message 374): the box in a private game's setup, with a friend online, one offline, one who
+//      blocked the host; by mouse, keyboard, touch and controller; the box follows what is done by hand; no box in a public game.
+// Each part runs in a browser of its own. Usage: node scripts/test-friends.mjs [outDir] [parts=1,2,3,4,5,6,7]
 // Needs: node scripts/build.mjs first, and server dependencies (cd server && npm install).
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync, existsSync, readFileSync} from 'node:fs';
@@ -29,7 +31,7 @@ const require = createRequire(import.meta.url);
 const SLOW = +process.env.SLOW || 1;   // SLOW=4 on a very busy machine: every wait is that much longer
 const {chromium} = require('playwright');
 const out = resolve(process.argv[2] || '.shots-friends'); mkdirSync(out, {recursive: true});
-const PARTS = (process.argv[3] || '1,2,3,4,5,6').split(',').map(Number);
+const PARTS = (process.argv[3] || '1,2,3,4,5,6,7').split(',').map(Number);
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000);
 const url = `http://127.0.0.1:${port}/`;
@@ -357,8 +359,56 @@ async function part6() {
   await close(A, D);
 }
 
+/* 7. all friends at once into a private game */
+async function part7() {
+  log('--- part 7: invite all my friends');   // (names of their own: the server gives a name out once)
+  const A = await player('Nell', {...DESK, hasTouch: true}), B = await player('Otto', UPRIGHT), D = await player('Pia', PHONE), X = await player('Quin', PHONE), P = A.p, box = `$('tInvAll')`;
+  const at = () => A.E(`JSON.stringify([!${box}.hidden,${box}.getAttribute('aria-pressed'),${box}.querySelector('small').textContent])`), is = async (on, small, what) => { await A.until(`!FR.lot`, 'answered'); const v = await at(); ok(v == JSON.stringify([true, String(on), small]), what + ' ' + v) };
+  const make = async open => { await A.E(`toMenu();createGame(${open},'Owls');LB.stage=1;LB.locked=0;lobbyUI()`); await A.until(`/^[A-Z0-9]{4}$/.test(LB.code)&&Net.room==LB.code`, 'a code'); return A.E('LB.code') };
+  const cards = async (Q, n, what) => { await sleep(500); ok(await Q.E(`FR.inv.length`) == n, what) };
+  await A.E(`window.toasts=[];{const t0=toast;toast=(...a)=>{window.toasts.push(a[0]);return t0(...a)}}`); const said = () => A.E(`window.toasts.splice(0).join(' | ')`);
+  /* nobody yet */
+  await make(false); ok(await A.E(`${box}.hidden&&!$('bInvS').hidden&&$('bInvS').textContent=='Add friends'`), 'no friends yet: no box, and the button says Add friends');
+  await P.click('#bInvS'); ok(await A.E(`!$('fr').hidden&&!!$('frL').querySelector('[data-k=nfind]')`), 'which opens the ways to find some'); await A.E(`frClose()`);
+  for (const Q of [B, D, X]) { await Q.E(`frAddFc('${await A.E('ME.fc')}','Nell')`); await A.until(`FR.rin.length`, 'asked'); await A.E(`frAnswer(FR.rin[0],true)`); await Q.until(`FR.fr.length==1`, 'friends') }
+  await A.until(`FR.fr.length==3&&!${box}.hidden`, 'the box is there with the first friend'); await is(false, '3 friends', 'off by default, with how many it reaches');
+  await X.E(`Net.send('fr',{op:'blk',id:FR.fr[0].id,v:1})`); await D.p.context().close(); await A.until(`FR.fr.length==2&&FR.fr.some(f=>f.st=='off')`, 'Quin blocks Nell, Pia goes offline'); await is(false, '2 friends', 'the number follows'); await said();
+  /* in every size, with large text */
+  for (const [w, h] of [[360, 740], [390, 844], [844, 390], [1280, 720]]) for (const t of [0, 2]) {
+    await P.setViewportSize({width: w, height: h}); await A.E(`S.txt=${t || 1};document.documentElement.classList.toggle('tx1',false);document.documentElement.classList.toggle('tx2',${!!t});lobbyUI()`); await sleep(250);
+    const v = await A.E(`(()=>{const b=${box},r=b.getBoundingClientRect(),s=b.querySelector('span'),i=b.querySelector('i').getBoundingClientRect(),o=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return JSON.stringify({in:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,h:r.height,cut:s.scrollWidth>s.clientWidth+1||i.right>r.right||b.scrollHeight>b.clientHeight+3,top:!!o&&b.contains(o)})})()`), j = JSON.parse(v);
+    ok(j.in && j.h >= 44 && !j.cut && j.top, `${w}x${h}${t ? ', large text' : ''}: the box is whole and can be pressed ${v}`); await shot(A, `70-box-${w}x${h}${t ? '-big' : ''}`);
+  }
+  await A.E(`document.documentElement.classList.remove('tx2');S.txt=1`);
+  /* the mouse: at once, one message, once each */
+  await P.click('#tInvAll'); await is(true, '2 friends invited', 'ticked: everybody is invited'); const s1 = await said(); ok(/^Invited 2 friends\. One is offline[^|]*$/.test(s1), 'one message for all: ' + s1);
+  await B.until(`NC.list.some(n=>n.id.startsWith('inv'))`, 'Otto has the usual card'); await shot(A, '71-ticked'); await cards(B, 1, 'one invite'); await cards(X, 0, 'nothing for Quin, who blocked Nell');
+  /* by hand: the box says so */
+  const otto = `FR.fr.find(f=>f.name=='Otto')`; await A.E(`frUninvite(${otto})`); await is(false, '1 of 2 invited', 'Otto taken back by hand: the box is off and says how many'); await cards(B, 0, 'his is gone');
+  await A.E(`frInvite(${otto})`); await is(true, '2 friends invited', 'and by hand again: on'); await cards(B, 1, 'he has it'); await said();
+  /* one the server refuses is not shown as sent (asked twice within 20 seconds) */
+  await A.E(`{const f=${otto};delete FR.invTo[f.id];frInvite(f)}`); await A.until(`!FR.invTo[${otto}.id]`, 'a refused invite'); await is(false, '1 of 2 invited', 'refused: the box does not count it'); await said();
+  await P.click('#tInvAll'); await is(true, '2 friends invited', 'ticked again: true again'); await cards(B, 1, 'still one'); await said();
+  /* the keyboard: all taken back */
+  await A.E(`${box}.focus()`); await P.keyboard.press('Space'); await is(false, '2 friends', 'Space: taken back'); ok(await said() == 'Invites taken back', 'and said once'); await cards(B, 0, 'Otto\'s is gone');
+  /* one by hand, then the rest: he gets no second one */
+  await A.E(`frInvite(${otto})`); await sleep(300); await B.E(`window.got=0;{const f0=frInvIn;frInvIn=i=>{window.got++;f0(i)}}`); await P.touchscreen.tap(...await A.E(`(r=>[r.x+40,r.y+20])(${box}.getBoundingClientRect())`)); await is(true, '2 friends invited', 'a finger: the rest too'); await sleep(300); ok(await B.E(`window.got`) == 0, 'Otto, who had one, does not get a second');
+  /* he comes in; taking the rest back leaves him there */
+  await clickCard(B, 'inv', 'Join'); await A.until(`LB.players.some(p=>p.name=='Otto')`, 'Otto comes in while the game is still being set up'); await is(true, '1 friend invited', 'who is here is not counted any more');
+  const pad = `(()=>{const g=navigator.getGamepads,p={id:'Test pad (STANDARD GAMEPAD)',index:0,connected:true,mapping:'standard',timestamp:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[p];setDev('pad',1);${box}.focus();for(const v of [0,1,0]){p.buttons[0].pressed=!!v;p.buttons[0].value=v;for(let i=0;i<3;i++)padPoll(.05)}navigator.getGamepads=g;setDev('kb',1);return 0})()`;
+  await A.E(pad); await is(false, '1 friend', 'the controller\'s A: taken back from who has not come'); ok(await B.E(`LB.in&&LB.code==${JSON.stringify(await A.E('LB.code'))}`), 'Otto is still in');
+  /* a new game: off again. Ticked before it has its code, it waits for that */
+  await B.E(`lobbyLeave()`); await sleep(300); await make(false); await is(false, '2 friends', 'the next private game starts with it off');
+  await A.E(`toMenu();createGame(false,'Quick');LB.stage=1;lobbyUI();if(LB.code)throw 1;${box}.click()`); await A.until(`LB.code&&!FR.lot`, 'code and invites'); await is(true, '2 friends invited', 'ticked before the code was there: sent once it is'); const q = await A.E('LB.code');
+  await B.until(`FR.inv.some(i=>i.code=='${q}')`, 'Otto\'s invite has the code of the new game'); await B.E(`frJoin('${q}','Nell')`); await A.until(`LB.players.some(p=>p.name=='Otto')`, 'and it lets him in');
+  /* more friends than places: who comes too late is told so */
+  await A.E(`while(ROOM()>2&&SET.max>2)SET.max--;lobbyUI();pushLobby()`); await X.E(`frJoin('${q}','Nell')`); await X.until(`!LB.joining&&/That game is full/.test(document.body.innerText)`, 'the last place taken: the next one is told that it is full'); ok(await A.E(`LB.players.length`) == 2, 'and only two are in');
+  await make(true); ok(await A.E(`${box}.hidden`), 'a public game has no such box');
+  await close(A, B, X);
+}
+
 try {
-  for (const [i, f] of [[1, part1], [2, part2], [3, part3], [4, part4], [5, part5], [6, part6]]) {
+  for (const [i, f] of [[1, part1], [2, part2], [3, part3], [4, part4], [5, part5], [6, part6], [7, part7]]) {
     if (!PARTS.includes(i)) continue;
     b = await launch(i == 4);
     try { await f() } catch (e) { fails++; log('FAIL part ' + i + ' threw: ' + (e.stack || e).toString().split('\n').slice(0, 4).join(' | ')) }

@@ -10,6 +10,7 @@ One way of carrying for everybody: every device, AI people, guests. Where the ow
 | Only in the hands | pitchfork, spear, Gatling gun, boulder: too long or too heavy for belt and back; put down to use something else | |
 | **Belt**, for when you are hurt | first-aid kits, tourniquets | they wait there; their own button, and only when there is a wound to see to, yours or a friend's |
 | | the belt has **five** loops for both kinds together, one kind of thing to a loop (kits, tourniquets and flares in small numbers on theirs) | |
+| **Chest** | walkie-talkie (371, [walkie.md](walkie.md)): one, takes no loop | nothing to press; Drop with empty hands puts it down |
 | Worn | helmet or hat, goggles or mask | goes on by itself; goggles have their own button |
 | Pockets | rounds, shells, flare shells, phone | reload; phone button |
 

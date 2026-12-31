@@ -56,6 +56,7 @@ const CARRY={
  tq:{name:'Tourniquet',mass:.1,spd:1,sta:1,noise:0},
  med:{name:'First-aid kit',mass:.5,spd:1,sta:1,noise:0},
  fkit:{name:'Fire kit',mass:.2,spd:1,sta:1,noise:0},
+ walkie:{name:'Walkie-talkie',mass:.3,spd:1,sta:1,noise:0},
  decoy:{name:'Heat decoy',mass:.7,spd:1,sta:1,noise:0},
  map:{name:'Map of the area',mass:.1,spd:1.12,sta:1,noise:0},/* (as light as empty hands, and only when it is all there is in them) */
  mapb:{name:'Map of the area',mass:.1,spd:1,sta:1,noise:0},/* on the belt, or with something in the other hand: what is in the hands decides */
@@ -164,4 +165,4 @@ function heroStatsOf(e){const kit=[...kitOfEnt(e),...pouchOf(e)],key=kit.join()+
 /* the monster has every stat at the top, without limits: endless stamina and night sight, the fastest and the strongest */
 const MONSTER_STATS={stamina:Infinity,nightSight:Infinity,speedMul:1,allMax:true,life:700,run:8.6,walk:2.35,strength:1.6,footing:1.1};
 /* what is in the pouches on the belt of a person in the woods, as CARRY keys (beside kitOfEnt) */
-const pouchOf=e=>{const p=e.pk,k=[];if(!p)return k;for(const[c,n]of[['med',p.med],['tq',p.tq],['fkit',p.fkit>0?1:0],['flaregun',p.fg!=null?1:0],['flare',p.hf]])for(let i=0;i<(n|0);i++)k.push(c);return k};
+const pouchOf=e=>{const p=e.pk,k=[];if(!p)return k;for(const[c,n]of[['med',p.med],['tq',p.tq],['fkit',p.fkit>0?1:0],['walkie',p.walkie?1:0],['flaregun',p.fg!=null?1:0],['flare',p.hf]])for(let i=0;i<(n|0);i++)k.push(c);return k};

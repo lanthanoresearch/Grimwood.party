@@ -25,7 +25,11 @@ const WebSocket = createRequire(join(root, 'server/package.json'))('ws');
 const port = 30000 + Math.floor(Math.random() * 20000), pport = port + 1;
 const DATA = mkdtempSync(join(tmpdir(), 'gw-soc-'));
 /* an account made by hand before accounts were automatic: it must keep working */
-writeFileSync(join(DATA, 'accounts.json'), JSON.stringify({byId: {uold: {id: 'uold', name: 'Oldtimer', toks: {[(await import('node:crypto')).createHash('sha256').update('old-token-123').digest('hex')]: 1}}}}));
+const tokOf = async t => ({[(await import('node:crypto')).createHash('sha256').update(t).digest('hex')]: 1});
+/* and Hal, who has 36 friends (for inviting all of them at once): Fay 0 to Fay 35 */
+const HAL = Array.from({length: 36}, (_, i) => 'ufay' + i), many = {uhal: {id: 'uhal', name: 'Hal', toks: await tokOf('hal-token'), fr: Object.fromEntries(HAL.map(id => [id, 1]))}};
+for (const [i, id] of HAL.entries()) many[id] = {id, name: 'Fay ' + i, toks: await tokOf('fay-token-' + i), fr: {uhal: 1}};
+writeFileSync(join(DATA, 'accounts.json'), JSON.stringify({byId: {uold: {id: 'uold', name: 'Oldtimer', toks: await tokOf('old-token-123')}, ...many}}));
 
 /* ---- a local push service: records what it is sent ---- */
 const pushed = [];
@@ -280,6 +284,31 @@ try {
     n3.send('acct', {op: 'play', tok: n1.tok, on: 0}); await sleep(100); n2.send('acct', {op: 'play', tok: n1.tok, on: 1}); ok(await quiet(n2) && await quiet(n3, 0), 'that night over: the other device plays, and nobody is asked');
     n2.ws.close(); n3.ws.close(); await sleep(200);
   }
+  /* ---- a private game: all friends at once ---- */
+  { const h = await device('hal', 'Hal', 'hal-token'), F = []; for (let i = 0; i < 6; i++) F.push(await device('fay' + i, 'Fay ' + i, 'fay-token-' + i));
+    const [f0, f1, f2, f3, f4, f5] = F, lot = async (op, o = {}) => { h.clear(); h.fr(op, {code: hc, ...o}); return h.wait('fr', m => m.op == op) }, got = async (f, op = 'inv') => { await sleep(120); const n = f.got.filter(m => m.t == 'fr' && m.op == op && (m.inv ? m.inv.code == hc : m.code == hc)).length; f.clear(); return n };
+    const sub = newSub('fay3'); f3.fr('sub', {sub: sub.json}); await f3.wait('fr', m => m.op == 'sub'); f3.ws.close();   // Fay 3: offline, with notifications
+    f4.fr('blk', {id: 'uhal', v: 1}); await f4.wait('fr', m => m.op == 'blk');                                            // Fay 4 blocked Hal
+    let hc = 'ZZZZ'; ok(/Join or make/.test((await lot('invall')).err || ''), 'all friends: not without a game');
+    h.send('host', {key: 'keyHal-12345', lv: 'code'}); hc = (await h.wait('code')).code;
+    const lob = (n, open) => h.send('lob', {code: hc, key: 'keyHal-12345', ph: 'lobby', P: [{id: 'hal', name: 'Hal'}, ...(n > 1 ? [{id: 'fay2', name: 'Fay 2'}] : [])], cfg: {ppl: 6, cap: 6, mon: 1, open, name: 'Owls'}}); lob(1);
+    f2.send('join', {code: hc, name: 'Fay 2', pid: 'dfay2'}); await h.wait('join'); lob(2);                                                                           // Fay 2 is in it already
+    f5.send('join', {code: hc, name: 'Fay 5', pid: 'dfay5'}); await h.wait('join', m => m.from == 'fay5'); h.send('kick', {code: hc, to: 'fay5'}); await f5.wait('kicked');   // Fay 5 was removed
+    f2.fr('invall', {code: hc}); ok(/Only the host/.test((await f2.wait('fr', m => m.op == 'invall')).err || ''), 'only the host can invite all');
+    h.fr('inv', {id: f0.me.id, code: hc}); await h.wait('fr', m => m.op == 'inv' && m.ok); ok(await got(f0) == 1, 'Fay 0 was invited by hand before'); for (const f of F) f.clear(); pushed.length = 0;
+    const r = await lot('invall');
+    ok(r.ok && r.ids.length == 33 && r.n == 32 && r.no.length == 1 && r.no[0] == f5.me.id, 'all friends at once: 36, without one who blocked the host, one here, one removed; one had an invite: ' + JSON.stringify([r.n, r.ids.length, r.no]));
+    ok(await got(f1) == 1 && await got(f0) == 0 && await got(f2) == 0 && await got(f4) == 0 && await got(f5) == 0, 'the usual invite, once, only to who has none and may come in');
+    const pw = await waitPush('fay3'), pm = pw && decrypt(pw.body, sub); ok(pm && pm.k == 'inv' && pm.c == hc && pm.n == 'Hal', 'the one who is offline gets it on the phone');
+    const r2 = await lot('invall'); ok(r2.ok && r2.n == 0 && r2.ids.length == 33 && await got(f1) == 0, 'asked again: nobody gets it twice');
+    f1.send('join', {code: hc, name: 'Fay 1', pid: 'dfay1'}); await sleep(100); f1.clear();
+    ok((await lot('uninvall')).ok && await got(f0, 'uninvd') == 1 && await got(f1, 'uninvd') == 0 && await got(f4, 'uninvd') == 0, 'taken back from everybody who did not come');
+    pushed.length = 0; const r3 = await lot('invall'); ok(r3.n == 32 && await got(f0) == 1 && !(await waitPush('fay3', 600)), 'and sent again, without a second ring on the phone');
+    f0.ws.close(); const sub0 = newSub('fay0'), f0b = await device('fay0', 'Fay 0', 'fay-token-0'); f0b.fr('sub', {sub: sub0.json}); await f0b.wait('fr', m => m.op == 'sub'); f0b.ws.close(); await sleep(150);
+    await lot('uninvall'); pushed.length = 0; await lot('invall'); ok(!!(await waitPush('fay0')), 'who had only a card before and has the game closed now does get a notification');
+    h.clear(); h.fr('inv', {id: f5.me.id, code: 'ZZZZ'}); const bad = await h.wait('fr', m => m.op == 'inv'); ok(bad.err && bad.id == f5.me.id, 'an invite that cannot be sent says whose it was');
+    await lot('invall'); ok(/a lot of invites/.test((await lot('invall')).err || ''), 'five lots in ten minutes, no more');
+    for (const f of [h, ...F]) f.ws.close(); await sleep(200) }
   /* remove */
   b.fr('rm', {id: c.me.id}); ok(!!(await c.wait('fr', m => m.op == 'gone' && m.id == b.me.id)), 'Bram removes Cleo: she hears it');
 } catch (e) { console.error(e); fails++ }

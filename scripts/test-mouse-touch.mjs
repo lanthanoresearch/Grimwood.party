@@ -41,7 +41,7 @@ async function way(kind) {
   await press('#bCDone', 'Done', 250); await is(`MENU.mode=='home'`, 'back to the menu');
   /* a game of your own */
   await E(`Net.kind='online';0`); await press('#bPlay', 'Play'); await press('#cCreate', 'Create a game', 250);
-  await is(`!!DLG.on&&$('dlgT').textContent=='Create a game'&&/public/i.test($('dlgP').textContent)&&$('dlgB').querySelectorAll('.vispick button[data-v]').length==3&&$('dlgB').querySelectorAll('.vispick svg.ti').length==3&&[...$('dlgB').querySelectorAll('.vispick button[data-v]')].every(b=>b.getAttribute('aria-pressed')=='false')&&$('dlgR').querySelector('.big').textContent=='Create game'&&$('dlgR').querySelector('.big').disabled`, 'asked first, a picture for each: public, semi or private; Create game waits for a pick');
+  await is(`!!DLG.on&&$('dlgT').textContent=='Create a game'&&/public/i.test($('dlgP').textContent)&&$('dlgB').querySelectorAll('.vispick button[data-v]').length==2&&$('dlgB').querySelectorAll('.vispick svg.ti').length==2&&[...$('dlgB').querySelectorAll('.vispick button[data-v]')].every(b=>b.getAttribute('aria-pressed')=='false')&&$('dlgR').querySelector('.big').textContent=='Create game'&&$('dlgR').querySelector('.big').disabled`, 'asked first, a picture for each: public or private; Create game waits for a pick');
   await press('#dlgR button:nth-child(1)', 'cancel on that'); await is(`!DLG.on&&$('lobby').hidden`, 'cancel: no game is made');
   await press('#cCreate', 'Create a game again', 250);
   await is(`$('dlgR').querySelector('.big').disabled`, 'nothing picked: Create game is still off');

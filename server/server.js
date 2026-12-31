@@ -20,6 +20,7 @@ import {WebSocketServer} from 'ws';
 import {makeSocial} from './social.js';
 import {makeChat, loadTitles} from './chat.js';
 import {makeDoors} from './doors.js';
+import {makeBoots} from './boots.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = normalize(process.env.GAME_ROOT || join(HERE, '..'));
@@ -134,6 +135,16 @@ function freeCode() {
 }
 /* in and out of a game; 'active' counts sockets that are in at least one game (the site-wide cap counts these) */
 let active = 0;
+/* which accounts were together in a night, as this server saw it (its id is setup.mid; the host says it with 'go', and with its 'lob's
+   for who came later). What a page says of a night counts as played with others only if they are here (social.js statAdd), and a host
+   speaks only for somebody who really was in its night ('cred'). One new night a game every 10 s, so nobody can push the others out */
+const TOGETHER = new Map(), TOGETHER_MAX = 5000;
+function together(r, mid) {
+  if (typeof mid === 'string' && mid !== r.mid && /^[\w-]{8,40}$/.test(mid) && Date.now() - (r.midAt || 0) > 10e3) { r.mid = mid; r.midAt = Date.now(); }
+  if (!r.mid || mid !== r.mid) return;
+  let s = TOGETHER.get(mid); if (!s) { TOGETHER.set(mid, s = new Set()); if (TOGETHER.size > TOGETHER_MAX) TOGETHER.delete(TOGETHER.keys().next().value); }
+  for (const c of r.socks) if (c.acc && s.size < 60) s.add(c.acc);
+}
 let SOC = null;                              // social.js: accounts, friends, presence (made once the relay is up)
 let DOORS = null;                            // doors.js: who may come in, boot or forgive
 let CHAT = null;                             // chat.js: game chat, friend messages, voice signalling, reports
@@ -147,7 +158,7 @@ function leave(ws, code, quiet) {
   const r = rooms.get(code); if (!r || !r.socks.has(ws)) return r;
   r.socks.delete(ws); ws.rooms.delete(code);
   if (!ws.rooms.size) { active--; freed(); }
-  if (r.host === ws) r.host = null;
+  if (r.host === ws) { r.host = null; r.hacc = ws.acc; }   // (hacc: whose game it is while its host is away for a moment)
   if (!r.socks.size) { clearTimeout(r.graceT); if (r.key && !quiet) r.empty = Date.now(); else { rooms.delete(code); if (CHAT) CHAT.roomGone(code); } }
   if (SOC) SOC.moved(ws, code);
   return r;
@@ -187,8 +198,8 @@ function openList(ws, q = {}) {
   const out = [];
   for (const r of rooms.values()) {
     const m = r.meta;
-    if (!m || !liveHost(r) || !(m.open || ws && DOORS.isSemi(r) && DOORS.may(r, ws, q.pid))) continue;   // (a semi game: only to those who may come in)
-    out.push({code: r.code, name: m.name, host: m.host, hfc: m.hfc, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, mode: typeof m.mode == 'string' ? m.mode.slice(0, 12) : undefined, ph: m.ph, map: m.map, sea: m.sea || undefined, late: m.late, pub: m.pub || undefined, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, last: m.last, goals: m.goals, flares: m.flares, back: ws && isBack(r, ws, q) ? 1 : undefined, out: ws && banned(r, ws, q) ? 1 : undefined, semi: DOORS.isSemi(r) ? 1 : undefined});
+    if (!m || !liveHost(r) || !m.open || ws && DOORS.shutTo(r, ws, isBack(r, ws, q))) continue;   // (not to somebody its host has blocked)
+    out.push({code: r.code, name: m.name, host: m.host, hfc: m.hfc, n: m.n, max: m.max, cap: m.cap, mon: m.mon, len: m.len, mode: typeof m.mode == 'string' ? m.mode.slice(0, 12) : undefined, ph: m.ph, map: m.map, sea: m.sea || undefined, late: m.late, pub: m.pub || undefined, at: r.at, full: m.full ? 1 : 0, taken: m.taken, places: m.places, last: m.last, goals: m.goals, flares: m.flares, back: ws && isBack(r, ws, q) ? 1 : undefined, out: ws && banned(r, ws, q) ? 1 : undefined});
   }
   return out.sort((a, b) => b.at - a.at).slice(0, 50);
 }
@@ -225,17 +236,20 @@ const twins = (r, ws) => [...r.socks].filter(c => c !== ws && c.id === ws.id && 
 /* someone the host removed from a game ({i, a, p} in r.ban): by socket id, account, or the page's device id. For this
    game only (a new game is a new room), and until its host invites them back in (social.js asks unban) */
 const banned = (r, ws, m) => !!(r && r.ban && r.ban.some(b => b.i === ws.id || b.a && b.a === ws.acc || b.p && b.p === m.pid || b.boot && b.d && b.d === ws.dv));   // (booted: the device too, signed in to another account)
-/* not on the list of a semi game (any more). If somebody stands there waiting for them, they are not coming */
-function shut(r, ws, m) {
-  DOORS.seen(r, ws, m.pid);
-  if ((m.t === 'join' || m.t === 'back') && isBack(r, ws, m)) { if (typeof m.pid === 'string') ws.pid = m.pid.slice(0, 60); goneNote(r, ws, false); }
-  no(ws, r.code, 'shut');
+/* may they come in? Not into a public game while they are out of those, and not where the host has blocked them (told as a
+   full game: a block is never told). If somebody stands there waiting for them, they are not coming. true: they were told no */
+function kept(r, ws, m) {
+  const till = DOORS.outTill(r, ws, typeof m.pid === 'string' ? m.pid.slice(0, 60) : ''), mine = isBack(r, ws, m);
+  if (!till && !DOORS.shutTo(r, ws, mine)) return false;
+  if ((m.t === 'join' || m.t === 'back') && mine) { if (typeof m.pid === 'string') ws.pid = m.pid.slice(0, 60); goneNote(r, ws, false); }
+  if (till) weekOut(ws, r.code, till); else no(ws, r.code, 'full');
+  return true;
 }
+const weekOut = (ws, code, till) => send(ws, {t: 'no', from: 'server', to: ws.id, code, why: 'week', till});
 const barred = (code, acc) => { const r = rooms.get(code); return !!(r && r.ban && r.ban.some(b => b.a === acc)); };
 function unban(code, by, acc) {
   const r = rooms.get(code);
   if (r && r.ban && r.host && r.host.acc === by) r.ban = r.ban.filter(b => b.boot || b.a !== acc);   // (not whoever was booted: that lasts the whole game)
-  DOORS.asked(code, by, acc);
 }
 
 /* ---------------- the open woods: the public game that is always on ----------------
@@ -252,8 +266,11 @@ function pubGoing() {
   const r = pubRooms().filter(r => r.meta.pn >= 0).sort((a, b) => !!a.meta.full - !!b.meta.full || b.socks.size - a.socks.size || a.at - b.at)[0];
   return r ? {n: r.meta.pn, left: Math.max(0, Math.round(r.meta.left - (Date.now() - r.meta.at) / 1e3)), shut: r.meta.shut, mo: r.meta.mo, po: r.meta.po} : undefined;
 }
+/* is somebody in there who blocked them, or whom they blocked? Then another one comes first, when there is another */
+const apart = (r, ws) => [...r.socks].some(c => SOC.blocked(c.acc, ws.acc)) ? 1 : 0;
 function pubAsk(ws, m) {
-  const P = pubRooms().filter(r => !r.socks.has(ws) && (!r.meta.full || isBack(r, ws, m)) && r.socks.size < Math.min(ROOM_MAX, r.meta.cap || GAME_MAX) && !banned(r, ws, m)).sort((a, b) => b.socks.size - a.socks.size || a.at - b.at);
+  const till = DOORS.outTill(null, ws, typeof m.pid === 'string' ? m.pid.slice(0, 60) : ''); if (till) return weekOut(ws, '', till);
+  const P = pubRooms().filter(r => !r.socks.has(ws) && (!r.meta.full || isBack(r, ws, m)) && r.socks.size < Math.min(ROOM_MAX, r.meta.cap || GAME_MAX) && !banned(r, ws, m)).sort((a, b) => apart(a, ws) - apart(b, ws) || b.socks.size - a.socks.size || a.at - b.at);
   if (P.length) return send(ws, {t: 'pub', from: 'server', to: ws.id, code: P[0].code});
   const o = pubOpener;
   if (o && o.ws !== ws && o.ws.readyState === 1 && Date.now() - o.at < PUB_WAIT && !pubRooms().some(r => r.host === o.ws || !r.meta.full)) return send(ws, {t: 'pub', from: 'server', to: ws.id, wait: 1});
@@ -354,6 +371,8 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'pub') return pubAsk(ws, m);
     // a new game: the server picks its code (or, with the site full, a place in line)
     if (m.t === 'host') {
+      // (somebody out of public games does not make one either)
+      const till = m.lv === 'pub' && DOORS.outTill(null, ws, typeof m.pid === 'string' ? m.pid.slice(0, 60) : ''); if (till) return weekOut(ws, '', till);
       if (!admit(ws, {t: 'host'})) return;
       const code = freeCode(); if (!code) return no(ws, '', 'busy');
       const r = roomOf(code); r.host = ws; r.key = keyOf(m.key);
@@ -377,7 +396,7 @@ wss.on('connection', (ws, req) => {
       const r = rooms.get(code);
       if (!liveHost(r) && !(r && r.graceT && r.socks.size)) return no(ws, code, 'none');
       if (banned(r, ws, m)) return no(ws, code, DOORS.booted(r, ws, m.pid) ? 'booted' : 'kicked');
-      if (!r.socks.has(ws) && !DOORS.may(r, ws, m.pid)) return shut(r, ws, m);
+      if (!r.socks.has(ws) && !twins(r, ws).length && kept(r, ws, m)) return;
       const mine = isBack(r, ws, m);
       if (!r.socks.has(ws) && (r.socks.size >= ROOM_MAX || hostFull(r) && !mine)) return no(ws, code, 'full');
       if (m.t === 'peek') return send(ws, {t: 'peek', from: 'server', to: ws.id, code, ok: 1, meta: r.meta && {...r.meta, ids: undefined, back: mine ? 1 : undefined}});
@@ -429,7 +448,7 @@ wss.on('connection', (ws, req) => {
       if (m.t === 'lob' && r && r.key && keyOf(m.key) !== r.key) return no(ws, code, 'nothost');
       if (r && r.socks.size >= ROOM_MAX) return no(ws, code, 'full');
       if (r && banned(r, ws, m)) return no(ws, code, DOORS.booted(r, ws, m.pid) ? 'booted' : 'kicked');
-      if (r && m.t !== 'lob' && !DOORS.may(r, ws, m.pid)) return shut(r, ws, m);   // (a 'lob' got here with the host's own key)
+      if (r && m.t !== 'lob' && !twins(r, ws).length && kept(r, ws, m)) return;   // (a 'lob' got here with the host's own key)
       if (m.t !== 'join' && !admit(ws, m.t === 'lob' ? {t: 'host'} : {t: 'join', code})) return;
       r = roomOf(code); enter(ws, r);
     }
@@ -439,7 +458,7 @@ wss.on('connection', (ws, req) => {
     if ((m.t === 'join' || m.t === 'back') && typeof m.pid === 'string' && m.pid.length <= 60) ws.pid = m.pid;
     if (m.t === 'join' || m.t === 'back') DOORS.again(r, ws);
     if ((m.t === 'join' || m.t === 'back') && r.gone) r.gone = r.gone.filter(q => !sameWho(q, ws, m.pid));
-    if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); m.fc = SOC.fcOf(ws); m.acc = ws.acc || undefined; out = JSON.stringify(m); }
+    if (m.t === 'join') { m.name = txt(m.name, NAME_MAX); m.fc = SOC.fcOf(ws); m.st = SOC.totalsOf(ws) /* (for their level: the server's own word) */; m.acc = ws.acc || undefined; out = JSON.stringify(m); }
     // who is coming back, by their account (a page cannot claim to be someone else): the host gives them their own person
     if (m.t === 'back') { m.acc = ws.acc || undefined; out = JSON.stringify(m); }
     if (m.t === 'lob') {
@@ -450,24 +469,26 @@ wss.on('connection', (ws, req) => {
       if (!r.key && k) r.key = k;
       r.host = ws; r.closed = 0; clearTimeout(r.graceT); r.graceT = null;
       if (!m.cfg || typeof m.cfg !== 'object') m.cfg = {};
-      DOORS.level(r, ws, '', m.cfg.vis, m.cfg.open, m.mk, m.cfg.pub); if (m.semi) DOORS.first(r, ws, m.semi); delete m.mk; delete m.semi;
+      DOORS.level(r, ws, '', m.cfg.vis, m.cfg.open, m.mk, m.cfg.pub); delete m.mk; delete m.semi; delete m.cfg.vis;   // (semi, vis: a page from before, whose semi game is a private one)
+      // (a page that never said it would be public: somebody out of public games does not get one this way either)
+      if (!r.meta) { const till = DOORS.outTill(r, ws); if (till) { leave(ws, code, true); return weekOut(ws, code, till); } }
       const c = m.cfg, P = Array.isArray(m.P) ? m.P.slice(0, 32) : [];
       m.P = P;
-      for (const p of P) if (p && typeof p === 'object') { p.name = txt(p.name, NAME_MAX); if (p.fc != null && !/^[A-Z0-9]{6}$/.test(String(p.fc))) delete p.fc; }
+      for (const p of P) if (p && typeof p === 'object') { p.name = txt(p.name, NAME_MAX); if (p.fc != null && !/^[A-Z0-9]{6}$/.test(String(p.fc))) delete p.fc; if (p.id === ws.id) p.st = SOC.totalsOf(ws); }
       c.name = txt(c.name, TITLE_MAX);
       const ph = ['lobby', 'night', 'res'].includes(m.ph) ? m.ph : 'lobby'; m.ph = ph;
       // full: every place in the night is taken (a bot's place counts as free in modes where bots make way)
       // who hosts it, as people see it (the open games list, a peek, friends' cards): the host's own row, else the first
       r.names = new Map(P.filter(p => p && p.id).map(p => [String(p.id), p.name]));
       const hp = P.find(p => p && p.id === ws.id) || P[0];
-      r.meta = {open: !!c.open && r.lv !== 'semi', boot: c.boot === false ? 0 : 1, autob: c.autob ? 1 : 0, name: c.name, host: (hp && hp.name) || 'Someone', hfc: SOC.fcOf(ws), n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: c.mon == null || !(+c.mon >= 0) ? 1 : Math.min(3, Math.round(+c.mon)) /* 0: a game without a monster */, len: +c.len || 0, map: +c.map || 0, sea: +c.sea === 1 ? 1 : undefined /* winter */, ph, late: c.late === false ? 0 : 1, pub: c.pub ? 1 : 0,
+      r.meta = {open: !!c.open && DOORS.open(r), boot: c.boot === false ? 0 : 1, autob: c.autob ? 1 : 0, name: c.name, host: (hp && hp.name) || 'Someone', hfc: SOC.fcOf(ws), n: P.length, max: +c.ppl || 0, cap: Math.max(0, Math.min(GAME_MAX, +c.cap || GAME_MAX)), mon: c.mon == null || !(+c.mon >= 0) ? 1 : Math.min(3, Math.round(+c.mon)) /* 0: a game without a monster */, len: +c.len || 0, map: +c.map || 0, sea: +c.sea === 1 ? 1 : undefined /* winter */, ph, late: c.late === false ? 0 : 1, pub: c.pub && DOORS.isPub(r) ? 1 : 0,
         full: !!c.full, taken: Math.max(0, Math.min(GAME_MAX, +c.taken || 0)), places: Math.max(0, Math.min(GAME_MAX, +c.max || 0)),
         mode: typeof c.mode == 'string' && /^\w{1,12}$/.test(c.mode) ? c.mode : undefined, last: +c.last || undefined, goals: +c.goals || undefined, flares: +c.flares || undefined, pn: c.pub && +c.pn >= 0 ? Math.floor(+c.pn) : undefined, left: Math.max(0, Math.min(3600, +c.left || 0)), shut: c.shut ? 1 : undefined, mo: c.pub && +c.mo >= 0 ? Math.min(3, Math.floor(+c.mo)) : undefined, po: c.pub && +c.po >= 0 ? Math.min(GAME_MAX, Math.floor(+c.po)) : undefined /* the public game: monsters and people an AI plays, free to be taken over */, at: Date.now(),   // (what is played, and that mode's own choice)
         ids: P.map(p => p && String(p.id || '')).filter(Boolean).slice(0, 16)};
       // who has a person in the night (lasting ids: 'a' + account, or 'd' + device), so they can always come back.
       // '-' in front: who that person was before they left the game for good (they have nobody to come back to)
       r.back = ph !== 'lobby' && m.pids && typeof m.pids === 'object' ? new Set(Object.keys(m.pids).slice(0, 32).map(k => String(k).slice(0, 60))) : null;
-      if (ph === 'lobby') r.playing = false; else if (ph === 'night') r.playing = true;
+      if (ph === 'lobby') r.playing = false; else if (ph === 'night') { r.playing = true; together(r, m.mid || r.mid); }
       // who is dead or watching in the night (chat.js keeps the dead's chat among the dead)
       r.dead = ph === 'night' && Array.isArray(m.dead) ? new Set(m.dead.slice(0, 32).map(x => String(x).slice(0, 40))) : null;
       if (CHAT) CHAT.roomLob(r, m, ph);   // and who plays a monster (no chat or voice for them in a night, owner msg 94)
@@ -477,8 +498,9 @@ wss.on('connection', (ws, req) => {
     if (HOST_ONLY.has(m.t) && liveHost(r) && r.host !== ws) return;
     if (r.host === ws && (m.t === 's' || m.t === 'lob')) r.hostAt = now;   // the host's night is running (see HOST_SILENT)
     if (m.t === 's' && r.host === ws && r.gone && r.gone.length) goneTell(r);
-    // the lists of a semi game, a kill among people, and what whoever died answers (doors.js): never passed on
-    if (m.t === 'semi') return DOORS.lists(r, ws, m);
+    if (m.t === 'in') DOORS.hit(r, ws, m.I);   // (that they attacked, for a boot that counts: doors.js)
+    // a kill among people, and what whoever died answers (doors.js): never passed on. ('semi': the lists of a page from before)
+    if (m.t === 'semi') return;
     if (m.t === 'slew') return DOORS.slew(r, ws, m);
     if (m.t === 'boot') return DOORS.answer(r, ws, m);
     // the host removes someone: out of this game, and kept out of it (by socket id, account and device)
@@ -495,7 +517,7 @@ wss.on('connection', (ws, req) => {
       log('game', code, 'host removed', k.id);
       return;
     }
-    if (m.t === 'go') { if (r.host === ws) DOORS.night(r); r.playing = true; r.gone = null; if (CHAT) CHAT.roomGo(r, m); }
+    if (m.t === 'go') { if (r.host === ws) { DOORS.night(r); together(r, m.setup && m.setup.mid); } r.playing = true; r.gone = null; if (CHAT) CHAT.roomGo(r, m); }
     // the night is over: the host's results count for the accounts of those who are not here any more (left, or
     // still disconnected). Only for accounts that had a person in this night and are not here now (they count their own nights).
     if (m.t === 'cred') {
@@ -504,7 +526,8 @@ wss.on('connection', (ws, req) => {
       for (const x of m.L.slice(0, 16)) {
         const k = x && typeof x.k === 'string' ? x.k : '';
         if (k[0] !== 'a' || !(r.back.has(k) || r.back.has('-' + k)) || here.has(k.slice(1))) continue;
-        if (SOC.credit(k.slice(1), x.d)) log('game', code, 'night counted for an account that left');
+        if (!r.mid || !(TOGETHER.get(r.mid) || new Set()).has(k.slice(1))) continue;   // (once for each night: its id is this game's own)
+        if (SOC.credit(k.slice(1), {...x.d, id: r.mid})) log('game', code, 'night counted for an account that left');
       }
       return;
     }
@@ -546,9 +569,7 @@ setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminat
 setInterval(() => {
   let g = 0; for (const r of rooms.values()) if (r.playing && r.socks.size) g++;
   const O = {t: 'who', from: 'server', n: wss.clients.size, g, open: openList().filter(r => !r.pub).length, act: active, cap: SITE_MAX, line: line.length, pub: pubPeople(), at: Date.now(), pg: pubGoing()}, who = JSON.stringify(O);
-  // (how many are open: with the semi games this one may come into)
-  const S = [...rooms.values()].filter(r => DOORS.isSemi(r) && r.meta && liveHost(r));
-  for (const ws of wss.clients) { const k = S.length ? S.filter(r => DOORS.may(r, ws)).length : 0; send(ws, k ? JSON.stringify({...O, open: O.open + k}) : who); }
+  for (const ws of wss.clients) send(ws, who);
   if (line.length) lineTell();
 }, 4000);
 
@@ -568,10 +589,10 @@ function gameOf(code) {
   const m = r.meta || {};
   // a full night (bots in every empty place) shows as full to friends, and takes no invites
   const n = m.n || r.socks.size, cap = m.cap || GAME_MAX;
-  return {ph: m.ph || 'lobby', open: !!m.open || DOORS.isSemi(r) /* (only ever shown to those who may come in: no code asked) */, n: m.full ? Math.max(n, cap) : n, cap, name: m.name || '', host: m.host || '', hfc: m.hfc, mode: m.mode, pub: m.pub};
+  return {ph: m.ph || 'lobby', open: !!m.open, n: m.full ? Math.max(n, cap) : n, cap, name: m.name || '', host: m.host || '', hfc: m.hfc, mode: m.mode, pub: m.pub};
 }
-SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred, unban, mayIn: (code, acc) => DOORS.mayAcc(code, acc), titleOf: loadTitles(ROOT, log), NAME_MAX});
-DOORS = makeDoors({rooms, send, log, txt, idOfFc: fc => SOC.idOfFc(fc), leave, migrate, relay, goneNote, changed: r => SOC.doorsChanged(r), all: () => wss.clients, NAME_MAX});
+SOC = await makeSocial({with: (mid, acc) => { const s = TOGETHER.get(mid); return !!s && s.size > 1 && s.has(acc); }, DATA, send, log, txt, clip, wss, gameOf, barred, unban, mayIn: (code, acc) => DOORS.mayAcc(code, acc), titleOf: loadTitles(ROOT, log), NAME_MAX});
+DOORS = makeDoors({rooms, send, log, txt, hasBlocked: (x, y) => SOC.hasBlocked(x, y), boots: makeBoots({DATA, log, madeAt: id => (SOC.byId(id) || {}).made || 0}), leave, migrate, relay, goneNote, NAME_MAX});
 CHAT = makeChat({send, log, SOC, txt, ROOT, DATA});
 server.listen(PORT, HOST, () => log(`Grimwood server on http://${HOST}:${PORT}  (game files from ${ROOT})`));
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { log('shutting down'); SOC.flush().finally(() => process.exit(0)); });

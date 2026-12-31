@@ -18,7 +18,7 @@ const isLeft = h => !!h && !!h.lft && !!h.lft.go && G.t < h.lft.t;
 /* a blow of an AI creature that is more than the rest of somebody's life: they go down with a little of it left. Not twice
    in a row, and not when it had already decided to finish them */
 function leftSpare(m, H) {
-  if (!m.ai || !H.life || H.state != 'ok' || H.spT > G.t || H.lft && !H.lft.go || random() > LEFT.spare[hardOf()]) return false;
+  if (!m.ai || !H.life || H.state != 'ok' || H.spT > G.t || H.lft && !H.lft.go || random() > LEFT.spare[hardOf(m)]) return false;
   H.spT = G.t + 60; return true;
 }
 /* blood runs slower out of somebody lying down with little of it left, so there is time to crawl off, tie it up or be found */
@@ -30,7 +30,7 @@ function leftAnger(m, src) {
 }
 /* from monAI, every step (H: everybody alive; set: its change of mind) */
 function leftStep(m, A, H, set) {
-  const k = hardOf();
+  const k = hardOf(m);
   for (const h of H) {
     const L = h.lft, low = h.state != 'ok' && h.state != 'held' && h.state != 'pinned';
     if (L) {
@@ -46,7 +46,7 @@ function leftStep(m, A, H, set) {
     A.blood = 0; m.ate = 0;
     if (nx && r01() < LEFT.next[k]) { A.tg = nx.id; A.sel = G.t + 7; A.rest = 0; set('strike', {pl: G.t}) }
     else if (k > 2) { A.sel = 0; A.rest = 0; set('prowl') }
-    else { A.sel = 0; set('flee', {pt: null, rest: (12 + r01() * 14) * temper('sc'), fa: atan2(m.pos[0] - h.pos[0], m.pos[2] - h.pos[2]) + (r01() - .5)}) }
+    else { A.sel = 0; set('flee', {pt: null, rest: (12 + r01() * 14) * temper('sc', m), fa: atan2(m.pos[0] - h.pos[0], m.pos[2] - h.pos[2]) + (r01() - .5)}) }
   }
 }
 /* the one it would go for now is one it left: nobody better is about. It keeps well away in the dark, slowly round them, and
@@ -111,12 +111,12 @@ function huntWary(m, A, I, H, h, d, face, set, dt) {
   if (A.mode == 'strike' && d < 6) { A.hwT = 0; A.shy = 0; return false }
   A.hwT = (A.hwT || 0) + (d < 65 ? dt : 0);
   if (A.hgo > G.t) return false;
-  if (A.hwT > WARY.wait[hardOf()] * (A.hwR || (A.hwR = .7 + r01() * .6)) && d < 45 && !isLeft(h)) { A.hwT = 0; A.hwR = 0; A.shy = 0; A.rest = 0; A.hgo = G.t + 9; set('strike', {pl: G.t}); return false }
+  if (A.hwT > WARY.wait[hardOf(m)] * (A.hwR || (A.hwR = .7 + r01() * .6)) && d < 45 && !isLeft(h)) { A.hwT = 0; A.hwR = 0; A.shy = 0; A.rest = 0; A.hgo = G.t + 9; set('strike', {pl: G.t}); return false }
   const T = huntAimers(m, H), P0 = H.filter(o => gunHot(o) && dist(o.pos, h.pos) < 16), pack = P0.length, wide = T.length || pack > 1;
   if (!(A.shy > G.t)) {
     /* several with guns together: it does not even come near in the open */
     if (!(T.length && d > 6 || pack > 1 && d > 9 && d < 40)) return false;
-    if (hardOf() > 2 && r01() < .6) { A.hgo = G.t + 4; return false }
+    if (hardOf(m) > 2 && r01() < .6) { A.hgo = G.t + 4; return false }
     A.shy = G.t + 4 + r01() * 4; A.sp = null; set('prowl');
   }
   A.why = 'wary';

@@ -2,10 +2,11 @@
    When a real player on your own side kills you, you are asked once: boot them from this game, or forgive them. Booted: out
    until the game closes. Forgiven: they stay, and you are not asked about them again. Never for a monster, played or not,
    nor for the AI, a fall, the cold or your own doing. Two switches of the setup (opt.boot, on; opt.autob, off: whoever
-   kills a teammate is out at once). The public game always asks.
+   kills a teammate is out at once). In a public game it always asks, and neither can be changed.
    The host's page only says who killed whom ('slew', once for each kill); the server asks, takes the answer and keeps them
-   out (server/doors.js), so no page can boot anybody by itself. Whoever made a game is never asked about. */
-const bootSet = c => !!c && (!!c.pub || (c.opt || {}).ff !== false && (c.opt || {}).boot !== false), autobSet = c => !!c && !c.pub && (c.opt || {}).ff !== false && (c.opt || {}).autob === true;
+   out (server/doors.js), so no page can boot anybody by itself. Whoever made a private game is never asked about.
+   Booted by three different people within a day in public games: out of those for a week (server/boots.js; owner message 372). */
+const bootSet = c => !!c && (!!c.pub || (c.opt || {}).ff !== false && (!!c.open || (c.opt || {}).boot !== false)), autobSet = c => !!c && !c.pub && !c.open && (c.opt || {}).ff !== false && (c.opt || {}).autob === true;
 
 /* ---------- the host: who did it ---------- */
 const BF = {src: null, q: [], el: null, at: 0, hold: null, key: '', was: false, told: 0};
@@ -26,7 +27,7 @@ function bfWho(h, how) {
 }
 function bfKilled(h, how) {
   if (!G.host || !LB.host || LB.solo || !LB.code || G.winner || !G.setup || G.setup.solo || Net.kind != 'online' || h.mon) return;
-  const c = {pub: LB.pub, opt: G.setup.opt}; if (!bootSet(c) && !autobSet(c)) return;
+  const c = {pub: LB.pub, open: G.setup.open, opt: G.setup.opt}; if (!bootSet(c) && !autobSet(c)) return;
   const k = bfWho(h, how); if (!k || k === h || !bfReal(k) || !bfReal(h) || h.left) return;
   const P = Object.keys(G.pids || {}), say = e => ({i: e.own || e.ex || '', p: P.find(p => p[0] != '-' && G.pids[p] == e.id) || (P.find(p => p[0] == '-' && G.pids[p] == e.id) || '').slice(1) || (e.own == Net.id ? myPid() : '')});
   Net.send('slew', {v: say(h), k: say(k), vn: h.name, kn: k.name});
@@ -104,4 +105,24 @@ setInterval(() => { if (BF.q.length || BF.el && !BF.el.hidden) bfUI() }, 300);  
 
 /* ---------- whoever is booted ---------- */
 WHY.booted = 'You killed somebody in that game and are out of it.';
-{ const k0 = Net.on.kicked; Net.on.kicked = m => { k0(m); if (m.from == 'server' && m.why == 'boot') { BF.q = []; toast('You killed ' + (cleanName(m.n) || 'somebody') + ' and are out of this game.', 7) } } }
+{ const k0 = Net.on.kicked; Net.on.kicked = m => {
+  k0(m); if (m.from != 'server' || m.why != 'boot') return;
+  BF.q = []; const who = cleanName(m.n) || 'Somebody', n = +m.b || 0;
+  if (+m.till > Date.now()) { $('toast').hidden = true; weekTell(+m.till, 1); return }
+  toast(who + ' booted you for killing them. You are out of this game.' + (n == 2 ? ' One more today and you are out of public games for a week.' : ''), n == 2 ? 10 : 7);
+} }
+/* out of public games for a week: said on the way out, and again whenever they press to join or make one */
+function weekTell(till, now) {
+  const at = new Date(till), day = at.toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'}), t = at.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+  dlgOpen({title: 'No public games for ' + (now ? 'a week' : 'now'), text: (now ? 'You were booted by three people in one day.' : 'Three people booted you in one day.') + ' You can play public games again on ' + day + ' at ' + t + '. Private games and playing alone still work.', cls: 'ask', buttons: [['OK', 'big']]});
+}
+{ const n0 = Net.on.no; Net.on.no = m => {
+  if (m.why != 'week') { n0(m); return }
+  if (m.from != 'server') return;
+  clearTimeout(askCode.t); clearTimeout(pubFind.t); pubFind.at = 0; store.del('party'); const c = m.code;   // (party: the way back in after a reload)
+  if (G.phase != 'menu' || !$('wait').hidden) { store.del('match'); toMenu(1) }
+  else if (c && c == $('codeIn').value && !LB.joining && pView == 'join') joinMsg('That is a public game.', 'bad');   // (a code typed: only looked up so far)
+  else if (LB.host && LB.code && c != LB.code) return;
+  else { joinStop(); pubOff(); LB.host = false; LB.in = 0; LB.code = ''; Net.room = null; openPlay() }
+  weekTell(+m.till || Date.now());
+} }

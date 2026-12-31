@@ -29,7 +29,7 @@ const roleSay = () => roleOK(LB.pw) ? {pw: LB.pw, ask: PRL.fresh ? 1 : undefined
 /* the host's own entry in the list */
 const roleOwn = () => ({pw: roleOK(LB.pw) ? LB.pw : undefined, mt: (LB.mt || {})[myPid()] || (LB.players.find(p => p.id == Net.id) || {}).mt});
 /* somebody else's, from their message; mt: the number of the last public game they were the monster in */
-const roleOf = (m, pid) => ({pw: roleOK(m.pw) ? m.pw : undefined, mt: (LB.mt || {})[pid] || (LB.players.find(p => p.id == m.from) || {}).mt});
+const roleOf = (m, pid) => ({px: +m.px || 0 /* 39bb */, pw: roleOK(m.pw) ? m.pw : undefined, mt: (LB.mt || {})[pid] || (LB.players.find(p => p.id == m.from) || {}).mt});
 const roleParty = () => roleOK(LB.pw) ? {pw: LB.pw, pub: 1} : {};
 if (PARTY0 && PARTY0.pub && roleOK(PARTY0.pw)) { LB.pw = PARTY0.pw; PRL.code = PARTY0.code }
 /* the wish belongs to the public game: any other way into a game drops it */
@@ -110,7 +110,7 @@ function roleClear(e) {
 function roleTake(p, e) {
   const d = G.setup.ents.find(d => d.id == e.id);
   roleClear(e);
-  Object.assign(e, {own: p.id, name: p.name, sub: 1, subN: 1, subAt: G.t, subW: null, subF: null, subD: null, lvFrom: G.t, lvLive: null}); if (!e.ai) e.ai = mkMonAI(e.skin || 0);
+  Object.assign(e, {own: p.id, name: p.name, sub: 1, subN: 1, subAt: G.t, subW: null, subF: null, subD: null, lvFrom: G.t, lvLive: null}); if (!e.ai) e.ai = mkMonAI(e.skin || 0, e);
   Object.assign(d, {own: p.id, ai: 0, name: p.name, fc: p.fc, pap: p.ap, left: 0, away: 0});
   G.pids[p.pid] = e.id; G.setup.humans = (G.setup.humans || 0) + 1; NSY.full = 1;
   p.mt = (LB.mt = LB.mt || {})[p.pid] = G.setup.pub.n;
@@ -124,7 +124,7 @@ function roleTake(p, e) {
 function roleLet(e) {
   const d = G.setup.ents.find(d => d.id == e.id), was = cleanName(e.name), us = LV.us;
   roleClear(e);
-  Object.assign(e, {own: null, name: monCalled(e), sub: 0, subN: 0, subW: null, subF: null, subD: null, ai: mkMonAI(e.skin || 0)});
+  Object.assign(e, {own: null, name: monCalled(e), sub: 0, subN: 0, subW: null, subF: null, subD: null, ai: mkMonAI(e.skin || 0, e)});
   Object.assign(d, {own: null, ai: 1, name: e.name, fc: undefined, pap: undefined, left: 0, away: 0}); NSY.full = 1;
   roleSend(e, d, {off: was}); pushLobby();
   toast(was + ' left the game.' + us, us ? 5 : 3); modeTone('leave');
@@ -132,7 +132,7 @@ function roleLet(e) {
 const roleSend = (e, d, o) => Net.send('mp', {id: e.id, own: d.own || undefined, ai: d.ai ? 1 : 0, name: d.name, fc: d.fc, pap: d.pap, ...o});
 /* an AI stands in for its player */
 function roleSub(e) {
-  if (!e.ai) e.ai = mkMonAI(e.skin || 0);
+  if (!e.ai) e.ai = mkMonAI(e.skin || 0, e);
   e.away = false; e.afk = 0;
   if (!e.own) e.subD = e.subD ?? G.t; else e.subD = null;
   if (e.sub) return;
@@ -141,7 +141,7 @@ function roleSub(e) {
 /* it is its player's: free hands, eyes on */
 function roleGive(e) {
   e.sub = e.subN = 0; e.ai = null; e.subW = e.subF = e.subD = null; e.lvFrom = G.t; e.lvLive = G.t; e.charge = 0; e.qAtk = 0; e.aimD = null;
-  if (monSightOn() && alive(e)) e.pow = 1;
+  if (monSightOn(e) && alive(e)) e.pow = 1;
   inDrop(e.id);
 }
 /* a new body for the same monster (55-modes respawnM) stays whose it was */
@@ -172,7 +172,7 @@ function roleTick() {
   for (const e of [...monsters()]) {
     if (e.left) continue;
     const mine = e.own == Net.id, here = mine && !document.hidden && !paused;
-    if (!e.own) { if (!aiIsBot(e.id)) roleSub(e); else if (!e.ai) e.ai = mkMonAI(e.skin || 0) }
+    if (!e.own) { if (!aiIsBot(e.id)) roleSub(e); else if (!e.ai) e.ai = mkMonAI(e.skin || 0, e) }
     if (mine) { if (!paused) e.pzAt = null; else { e.pzAt = e.pzAt ?? G.t; if (G.t - e.pzAt > ROLE_PAUSE) roleSub(e) } }
     if (!e.sub) continue;
     if (!e.ai) roleSub(e);   // (this page hosts only now)
@@ -207,7 +207,7 @@ const roleAI = e => !!e && !!e.mon && !e.left && G.host && pubNight() && !G.winn
 /* the night's end: those who played a monster and are not here any more (94c lvCred) */
 function roleCred(R) {
   const by = {}; for (const x of G.md && G.md.mk || []) { const b = by[x.k] = by[x.k] || {n: 0, w: 0}; b.n += x.n; b.w += x.w }
-  return Object.entries(by).map(([k, b]) => ({k, d: {n: 1, s: 0, k: b.n, m: 1, t: +R.t || 0, w: b.w, x: 0, mp: R.opt && R.opt.map != null ? +R.opt.map : 1, v: 0 /* (they left before the end) */, mo: R.md && R.md.m || undefined, id: G.setup.mid}}));
+  return Object.entries(by).map(([k, b]) => ({k, d: {n: 1, s: 0, k: b.n, m: 1, t: +R.t || 0, w: b.w, x: 0, mp: R.opt && R.opt.map != null ? +R.opt.map : 1, v: 0 /* (they left before the end) */, a: 0, l: 0, e: 0, mo: R.md && R.md.m || undefined, id: G.setup.mid}}));
 }
 
 /* ---------- every page: who plays it now ---------- */

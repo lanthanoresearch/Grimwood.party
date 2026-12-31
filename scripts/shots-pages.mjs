@@ -81,7 +81,6 @@ try {
     await step('play-open', `openList([{code:'AAAA',name:'Night owls',host:'Bram',hfc:'BRAM22',n:3,max:8,cap:7,ph:'lobby',mode:'classic',map:0,mon:1,len:20,at:Date.now()-60e3},{code:'BBBB',name:'The long dark weekend',host:'Marabelle Q',hfc:'WWWW22',n:9,max:12,cap:11,ph:'night',mode:'hunt',map:2,mon:2,len:30,late:0,taken:9,places:12,at:Date.now()-4e6},{code:'QQ22',name:'',host:'Sam',n:1,max:8,cap:7,ph:'lobby',mode:'reach',map:1,mon:1,len:20,at:Date.now()}])`);
     await step('history', `playView('choose');$('bHist').click()`, 300); await E(`$('hist').hidden=true;0`);
     await step('create-ask', `show('play');playView('choose');$('cCreate').click()`, 500); await E(`typeof dlgClose=='function'&&DLG.on&&dlgClose();0`);
-    if (want('friends')) { await step('who-joins', `askCreate();$('dlgB').querySelector('.vispick [data-v=s]').click();$('dlgR').querySelector('.big').click()`, 500); await step('who-picked', `[...document.querySelectorAll('.wjr')].slice(1,4).forEach(b=>b.click())`, 100); await step('who-except', `$('dlgB').querySelector('.wjt [data-v=ex]').click();[...document.querySelectorAll('.wjr')].slice(0,2).forEach(b=>b.click())`, 100); await E(`dlgClose();0`) }
   }
   if (want('setup') || want('lobby')) {
     await step('setup', `createGame(false);LB.stage=1;lobbyUI()`, 700, 10);

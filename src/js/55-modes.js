@@ -36,7 +36,8 @@ const wakeTxt = s => !s ? 'At once' : s < 60 ? s + ' s later' : s / 60 + ' min l
 const monAsleep = () => !!(G.setup && G.setup.wake > 0 && !(G.md && G.md.wk) && G.t < G.setup.wake);
 /* does a killed monster come back? Open woods always; Survive the night only when the host turned it on (setup.monBack).
    Default: no - killing it ends the night and the players win. */
-const monReturnOn = () => modeId() == 'roam' || modeId() == 'night' && !!(G.setup && G.setup.monBack);
+/* m: that one (its own word, 39bb, else the night's); nobody: any of them */
+const monReturnOn = m => modeId() == 'roam' || modeId() == 'night' && (m ? !!(mxV(m, 'b') ?? (G.setup && G.setup.monBack)) : monsters().length ? monsters().some(monReturnOn) : !!(G.setup && G.setup.monBack));
 const monReturnWait = () => modeId() == 'night' ? 60 : 40;
 /* may someone new come into the night that is on? (host; anyone coming back to their own person always may)
    Never into a win that is already made (lateRuleOK, 55b-mode-rules). */
@@ -214,14 +215,14 @@ function modeStep(dt) {
      when they are here again (94c-leave) */
   if (livesOn()) for (const h of hunters()) if (h.state == 'dead' && !h.away && comingBack(h) && G.t - (h.deadAt ?? G.t) > livesWait()) respawnH(h);
   pubHurry(hunters());
-  if (monReturnOn()) for (const m of monsters()) if (m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > monReturnWait()) respawnM(m) }
+  if (monReturnOn()) for (const m of monsters()) if (monReturnOn(m) && m.state == 'dead' && !m.left && !m.away) { m.deadAt ??= G.t; if (G.t - m.deadAt > monReturnWait()) respawnM(m) }
   if (M.howl) huntHowls();
   const S = curStage(); if (!S) return;
   let ch = 0;
   if (S.k == 'fire') S.T.forEach((x, i) => { const r = reg(x.ri[0], x.ri[1]); if (!D.d[i] && r && r.lit === G.setup) { D.d[i] = 1; ch = 1; modeSend({e: 'done', i}) } });
   if (S.k == 'reach') for (const h of hunters()) {
     if (!alive(h) || h.kst || h.state == 'held') continue;
-    S.T.forEach((x, i) => { if (dist2(x.p, h.pos) < 6) { if (S.esc) escape(h); else if (!D.d[i]) { D.d[i] = 1; ch = 1; modeSend({e: 'done', i, by: h.id}) } } });
+    S.T.forEach((x, i) => { if (dist2(x.p, h.pos) < 6) { if (S.esc) escape(h); else if (!D.d[i]) { D.d[i] = 1; ch = 1; h.gd = (h.gd || 0) + 1; modeSend({e: 'done', i, by: h.id}) } } });
   }
   if ((S.k == 'wait' || S.k == 'board') && !D.wt) D.wt = G.t + S.w;
   if ((S.k == 'wait' || S.k == 'board') && G.t >= D.wt) {
@@ -281,9 +282,9 @@ function modeDo(e, x) {
   if (T.k == 'search') {
     /* (never a search that cannot be finished: when the places left are fewer than what is still missing, it is here) */
     const left = S.T.filter((q, i) => !D.d[i]).length, miss = S.need - D.d.filter(v => v == 1).length, has = T.has || left <= miss;
-    D.d[x.i] = has ? 1 : 2; modeSend({e: has ? 'found' : 'empty', i: x.i, by: e.id});
+    D.d[x.i] = has ? 1 : 2; if (has) e.gd = (e.gd || 0) + 1; modeSend({e: has ? 'found' : 'empty', i: x.i, by: e.id});
   }
-  else { D.d[x.i] = 1; modeSend({e: 'done', i: x.i, by: e.id}) }
+  else { D.d[x.i] = 1; e.gd = (e.gd || 0) + 1; modeSend({e: 'done', i: x.i, by: e.id}) }
   if (T.loud) { emit('snd', {n: 'shout', p: e.pos, id: e.id}); e.fr = min(e.fr || 40, 5); e.fz = [e.pos[0], e.pos[2]] }   // it hears it: the circle on its map closes in
   if (D.d.filter(v => v == 1).length >= S.need) stageNext();
 }
@@ -320,7 +321,7 @@ function replaceEnt(old, e) {
 function respawnH(h) {
   const S_ = respawnSpot(), d = {id: h.id, own: h.own, name: h.name, ap: h.ap};
   const e = mkLate(d, S_.p, S_.yaw); e.late = 0;
-  Object.assign(e, {away: h.away, afk: h.afk, left: h.left, sd: h.sd, sh: h.sh, wl: h.wl});
+  Object.assign(e, {away: h.away, afk: h.afk, left: h.left, sd: h.sd, sh: h.sh, wl: h.wl, gd: h.gd});
   if (h.ai) e.ai = mkHumAI(e.id);
   livesOver(h, e);
   G.md.dn[h.id] = (G.md.dn[h.id] || 0) + 1;
@@ -333,10 +334,10 @@ function respawnM(m, keep) {
   let q = null;
   for (let t = 0; t < 120 && !q; t++) { const a = random() * TAU, r = 160 + random() * 160, x = cos(a) * r, z = sin(a) * r; if (spotOK(x, z) && !H.some(h => dist2(h.pos, [x, 0, z]) < 140)) q = [x, z] }
   q = q || farSpot(G.setup.seed + random(), 0) || [200, 0];
-  const e = mkMonster({id: m.id, mtype: m.mtype, own: m.own, name: m.name, skin: m.skin, pos: [q[0], terrainH(q[0], q[1]), q[1]], yaw: atan2(-q[0], -q[1]), life: keep ? m.life : m.maxLife, maxLife: m.maxLife});
-  e.look = e.yaw; e.away = m.away; e.afk = m.afk; if (keep) e.gore = m.gore; roleKeep(m, e); if (m.ai) e.ai = mkMonAI(m.skin || 0);
+  const e = mkMonster({id: m.id, mtype: m.mtype, mx: m.mx, own: m.own, name: m.name, skin: m.skin, pos: [q[0], terrainH(q[0], q[1]), q[1]], yaw: atan2(-q[0], -q[1]), life: keep ? m.life : m.maxLife, maxLife: m.maxLife});
+  e.look = e.yaw; e.away = m.away; e.afk = m.afk; if (keep) e.gore = m.gore; roleKeep(m, e); if (m.ai) e.ai = mkMonAI(m.skin || 0, e);
   replaceEnt(m, e);
-  modeSend({e: 'mresp', id: e.id, d: {own: m.own, name: m.name, skin: m.skin, mtype: m.mtype || undefined}, o: packEnt(e)});
+  modeSend({e: 'mresp', id: e.id, d: {own: m.own, name: m.name, skin: m.skin, mtype: m.mtype || undefined, mx: m.mx}, o: packEnt(e)});
   if (!keep) emit('snd', {n: 'roar', p: e.pos, id: e.id});
 }
 
@@ -437,7 +438,7 @@ function modeFx(ev) {
     case 'esc': { const h = G.ents.find(x => x.id == ev.id); if (h) h.out = h.out || 1; modeTone('out'); if (h === me) say('You got out.', 5); else if (h) toast(cleanName(h.name) + ' got out'); break }
     case 'resp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkLate(ev.d, ev.o.p, +ev.o.y || 0); e.late = 0; if (old) { lifeKeep(old, e); replaceEnt(old, e) } else G.ents.push(e); unpack(ev.o, 1) }
       { const e = G.ents.find(x => x.id == ev.id); if (e && e === G.me) say('You are back, somewhere else.', 3.5) } break;
-    case 'mresp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkMonster({id: ev.id, mtype: mtypeOf(ev.d), own: ev.d.own, name: ev.d.name, skin: ev.d.skin, pos: [...ev.o.p], yaw: +ev.o.y || 0}); if (old) { e.maxLife = old.maxLife; replaceEnt(old, e) } else G.ents.push(e); unpack(ev.o, 1) }
+    case 'mresp': if (!G.host) { const old = G.ents.find(x => x.id == ev.id), e = mkMonster({id: ev.id, mtype: mtypeOf(ev.d), mx: mxClean(ev.d.mx), own: ev.d.own, name: ev.d.name, skin: ev.d.skin, pos: [...ev.o.p], yaw: +ev.o.y || 0}); if (old) { e.maxLife = old.maxLife; replaceEnt(old, e) } else G.ents.push(e); unpack(ev.o, 1) }
       if (me) say(me.mon ? 'You are back. Hunt.' : modeId() == 'night' ? 'It is not dead. It is out there again.' : 'It came back.', 4); break;
     case 'howl': {
       const m = G.ents.find(x => x.id == ev.id), hk = G.md.hk; if (!me || !hk) break;

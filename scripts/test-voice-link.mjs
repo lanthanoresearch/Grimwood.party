@@ -8,7 +8,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import vm from 'node:vm';
-const src = f => readFileSync(new URL('src/js/' + f, process.env.GAME ? pathToFileURL(resolve(process.env.GAME) + '/') : new URL('..', import.meta.url)), 'utf8'), relay = () => { try { return src('96d-voice-relay.js') } catch (e) { return 'const VR={sent:0},voiceTapSrc=()=>""' } }, CODE = [src('96d-voice-level.js').split('/* once: whoever')[0], src('96d-voice-mask.js'), relay(), src('96e-voice.js')].join('\n');
+const src = f => readFileSync(new URL('src/js/' + f, process.env.GAME ? pathToFileURL(resolve(process.env.GAME) + '/') : new URL('..', import.meta.url)), 'utf8'), relay = () => { try { return src('96d-voice-relay.js') } catch (e) { return 'const VR={sent:0},voiceTapSrc=()=>""' } }, walkie = () => { try { return '\n' + src('96d-voice-walkie.js') } catch (e) { return '' } }, CODE = [src('96d-voice-level.js').split('/* once: whoever')[0], src('96d-voice-mask.js') + walkie(), relay(), src('96e-voice.js')].join('\n');
 let bad = 0; const only = process.argv.slice(2).join(' ').toLowerCase(), ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; return c };
 
 /* one world: its clock, its network (ways: what gets through), its people */

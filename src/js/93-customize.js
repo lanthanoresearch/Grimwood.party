@@ -620,7 +620,7 @@ function gearField(f) {
   const B = L.map(([k, i]) => {
     const n = APN[k][i], b = picBtn(k, i, n); b.setAttribute('role', 'radio');
     b.onclick = () => setAp(putOn(ME.ap, k, i), [k]);
-    b.addEventListener('focusin', () => MENU.view = f.cam || TAB_CAM[CUST.tab]);
+    b.addEventListener('focusin', () => MENU.view = k == 'so' && BELT_KIT[i] == 'walkie' ? 'near' : f.cam || TAB_CAM[CUST.tab]);   // (that one is on the chest)
     g.append(b); return [b, k, i, n];
   });
   r.append(g);
