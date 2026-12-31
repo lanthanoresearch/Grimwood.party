@@ -921,6 +921,16 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > Eventually, please fix the icons taking forever to load on desktop and different things. For like the custom area, like icons take forever to load. And whenever I opened it up, the name area where it shows your name in custom, the text was long enough that it overflowed and wrapped to a different line. So in that scenario, I just shrink the text until it is on one line.
 
+**354.**
+
+> ASAP fix. People are on fire at night when they start with torches.
+
+(Cause: in winter the breath at the mouth used the same counters as burning. Fixed and live Dec 30, 8:43 PM Central.)
+
+**355.**
+
+> And then eventually, whenever you can, I want you to add a feature where in your loadouts, you can set a loadout to automatically open for summer, or automatically start for winter, or automatically start for hunt, or any mode you want. That way, it'll automatically open and you don't have to go load your loadout, but you can.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were

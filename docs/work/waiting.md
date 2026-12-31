@@ -19,6 +19,7 @@ Owner message 340: "definitely make those new additions". Order: bugs and qualit
 
 ## New additions
 
+- [ ] **A loadout that comes on by itself for a season or a mode: summer, winter, Hunt or any other; you can still change it by hand** (msg 355, medium, missing). Loadouts are in src/js/93-customize.js.
 - [ ] **Far more buildings and things to find for every bit of walking** (msg 263, 225, medium, missing). Finished on branch fix/plenty (bfbe7b9, 20c-dense.js), not merged into HEAD; no such file in src/js. The probe wood of seed USE has 6 cabins, 6 barns, 3 houses, 4 wrecks, 4 camps.
 - [ ] **The monster sometimes leaves somebody for dead instead of always finishing them** (msg 264, medium, missing). Branch fix/lives (8c74004, 50c-left.js) not merged. src/js/50-ai.js monAI case 'strike' keeps on until the person is dead; only on Easy is there a chance to run off after a bite.
 - [ ] **The number of lives is a choice in any game, and hunters get no free extra lives** (msg 266, medium, missing). Branch fix/lives (55e-lives.js) not merged. src/js/55-modes.js MODES.hunt still has re:9, so everybody in a private Hunt comes back without limit; 55d-public.js livesOn depends only on the mode or the public game. No lives choice in setup.
