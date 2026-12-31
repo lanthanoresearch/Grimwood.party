@@ -9,6 +9,7 @@
 //  - thousands of things cost next to nothing in a step, a look round and what is sent.
 // Usage: node scripts/test-density.mjs [seeds=1, of each land]      (sums: node scripts/test-density.mjs sums, prints them)
 import {nodeSim} from './lib-node-sim.mjs';
+import {nodeWorld} from './lib-node-world.mjs';
 let fails = 0; const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++ };
 const S = nodeSim({seed: 'DENS', rand: 5}), E = S.ev, J = s => JSON.parse(E(`JSON.stringify(${s})`)), NS = +process.argv[2] || 1, t0 = Date.now();
 const LAND = (S.W.ctx.__cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000 }, J('MAP_TYPES.map(m=>m[0])')), LV = ['None', 'Few', 'Normal', 'Many', 'A lot'], BLD = ['house', 'cabin', 'barn'], f0 = v => v.toFixed(0), avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
@@ -76,6 +77,15 @@ ok(!shut.length, `${doors} doors tried: all can be walked in at${shut.length ? '
   ok(E(`new Set(REGL.map(r=>r.i+','+r.j)).size==REGL.length&&REGL.every(r=>reg(r.i,r.j)===r)&&new Set(ITEMS.map(i=>i.id)).size==ITEMS.length`), 'every place and every thing has a number of its own');
   const r = J(`(()=>{const P0=LB.players,o=SET.opt,s0=LB.solo;LB.solo=false;const c=P=>{LB.players=[{id:Net.id,pid:'me',name:'Me',ap:{},role:'h',dn:DENS_V},...P];return castNight().setup.opt.dens||0},p=(id,dn)=>({id,pid:id,name:id,ap:{},role:'h',dn});const r=[c([]),c([p('a',DENS_V)]),c([p('a',DENS_V),p('b')])];LB.players=P0;LB.solo=s0;return r})()`);
   ok(r.join() == '1,1,0', `the host marks the night, unless somebody is on a page from before (${r})`) }
+
+/* ---- another browser works out sin, cos and the like with another last digit now and then: still the same woods ---- */
+{ const cm = `JSON.stringify([REGL.map(r=>[r.t,r.x,r.z,r.lamp||0,r.smk||0]),PROPS.map(p=>[p.k,p.x,p.z]),ITEMS.map(i=>[i.id,i.k,i.p[0],i.p[2]])])`, W = [['LIBM1', 1, 4], ['LIBM2', 3, 2], ['LIBM3', 0, 3]];
+  const all = w => W.map(([c, m, v]) => { w.ev(`{const o=${JSON.stringify(N(v, {map: m}))};reseed(codeSeed('${c}'));buildRegions(landOf(o),mapOf(o),objOf(o),amtLv(o,'nb'),densOn(o));itemsFor(o)}`); return JSON.parse(w.ev(cm)) }), A = all(nodeWorld({seed: 7}));
+  const b = new Float64Array(1), u = new BigInt64Array(b.buffer), keep = {}; let q = 1;
+  for (const k of ['sin', 'cos', 'atan2', 'exp', 'pow', 'hypot']) { const f = keep[k] = Math[k]; Math[k] = (...a) => { const v = f(...a); if (!isFinite(v) || Number.isInteger(v)) return v; q = Math.imul(q, 1103515245) + 12345 >>> 0; const r = (q >>> 16) % 3; if (!r) return v; b[0] = v; u[0] += r == 1 ? 1n : -1n; return b[0] } }
+  const B = all(nodeWorld({seed: 7})); Object.assign(Math, keep);
+  const off = A.map((w, i) => w.reduce((n, L, j) => n + Math.abs(L.length - B[i][j].length) + L.filter((x, k) => !B[i][j][k] || x.some((v, m) => typeof v == 'number' ? !(Math.abs(v - B[i][j][k][m]) < .01) : v !== B[i][j][k][m])).length, 0));
+  ok(off.every(n => !n) && JSON.stringify(A) != JSON.stringify(B), `a browser with another last digit in its sums makes the same woods (${A.map(w => w.map(L => L.length).join('/')).join(', ')}; off: ${off})`) }
 
 /* ---- what it costs: a step over all things, a look round, the whole night as it is sent ---- */
 { const r = J(`(()=>{__land('TWICE',${JSON.stringify(N(4, {map: 3}))},1);const e=G.me,h=REGL.find(r=>r.xs&&r.t=='house'),[x,z]=toW(h,-1.6,2.6);e.pos=[x,surf(x,z,h.h+.5),z];/* (the page's own processor time, the quickest of twenty goes: the machine may be busy) */const best=(n,f)=>{let b=1e9;for(let k=0;k<20;k++){const t=__cpu();for(let i=0;i<n;i++)f(i);b=min(b,(__cpu()-t)/n)}return b};

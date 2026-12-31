@@ -57,3 +57,5 @@
 - On the maps (the paper one and the one at the end of a night, 36c): at Many and A lot the signs of all these places covered the whole
   sheet. They are now smaller the more there are (signSize; full size again when the map is looked at from close), and a sign that would lie
   on another is left out (signsShown). At Normal and below nothing changed.
+- Every browser works out sin, cos and the like with its own last digit: with those digits shaken in a second copy of the game, three woods
+  came out the same to the centimetre (checked in test-density), so players on different phones share one wood.
