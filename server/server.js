@@ -349,8 +349,7 @@ wss.on('connection', (ws, req) => {
     // token bucket: 400 burst, refills 200/s. The host sends ~20 state packets a second.
     const now = Date.now(); ws.tokens = Math.min(400, ws.tokens + (now - ws.last) * .2); ws.last = now;
     if (--ws.tokens < 0) return;
-    const raw = data.toString();
-    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    let raw = data.toString(), m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
     if (typeof m.from === 'string' && m.from.length <= 40 && m.from !== 'server') { if (!ws.id) ws.id = m.from; else if (m.from !== ws.id) return; }
     if (!ws.id) return;
@@ -385,6 +384,8 @@ wss.on('connection', (ws, req) => {
     }
     const code = m.code;
     if (!isCode(code)) return;
+    // who it is from is never the page's own word: without it, or as 'server', a changed page got what is meant for others
+    if (m.from !== ws.id) { m.from = ws.id; raw = JSON.stringify(m); }
     // game chat and voice signalling: only inside a game the sender is in, only between adults (chat.js)
     if (m.t === 'chat' || m.t === 'rtc' || m.t === 'vs' || m.t === 'vr') {
       const r = rooms.get(code);
@@ -565,6 +566,7 @@ wss.on('connection', (ws, req) => {
 // Everything else (joining, the whole night for someone coming back, chat-like messages) always goes.
 const SLOW_BUF = 48 << 10;
 function relay(r, from, m, raw) {
+  if (m.t === 'told' && !m.to) return;   // (which monster somebody is to be: for them alone)
   // what somebody would like to be is between them and the host
   if (!m.to && (m.t === 'role' || m.t === 'join' || m.t === 'back')) {
     if (r.host && r.host !== from) send(r.host, raw);

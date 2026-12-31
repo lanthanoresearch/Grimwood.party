@@ -282,7 +282,7 @@ function chpVoice(B) {
 function chpPersonRow(id) {
   const w = chatWho(id), P = VC.peers.get(id), vs = VC.vs[id] || {};
   const r = el('div', 'chpr' + (P && P.talk ? ' talk' : '')), far = !!(P && P.wk > .5);   // (far off, over the walkie-talkie)
-  const st = !VC.live ? '' : P && vReach(P) ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (far ? '' : P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Out of earshot' : 'Voice connected') : vs.on ? VC.fail[id] ? 'Could not connect, trying again' : 'Connecting...' : 'Voice off';
+  const st = !VC.live ? '' : monVeil() && (vs.on || vs.no) && (vEnt(id) || {}).mon ? 'Out of earshot'/* (no voice line to a monster: 'Voice off' would say who it is, 94n) */ : P && vReach(P) ? (P.g > .01 ? P.talk ? 'Talking' : 'Can hear you' + (far ? '' : P.rule == 'near' ? ' nearby' : '') : chatNight() ? 'Out of earshot' : 'Voice connected') : vs.on ? VC.fail[id] ? 'Could not connect, trying again' : 'Connecting...' : 'Voice off';
   const n = el('div', 'chprn'); n.append(frName(el('b', null, w.name), w.fc), el('span', null, [st, pplGet(id, 'mc') ? 'chat muted' : ''].filter(Boolean).join(' · ')));
   if (far) { const i = el('i', 'chwk'); i.setAttribute('role', 'img'); i.setAttribute('aria-label', 'Over the walkie-talkie'); i.title = 'Over the walkie-talkie'; i.innerHTML = svg('walkie'); n.lastChild.prepend(i) }
   const mv = !!pplGet(id, 'mv'), mc = !!pplGet(id, 'mc');

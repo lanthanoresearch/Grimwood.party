@@ -13,6 +13,7 @@ it off so everybody can see ... it should be hidden by default."
 - **The server** passes `role`, and the wish in `join` and `back`, to the host alone, and drops `mons` from what it passes on. What a next host needs comes in
   `sec` (never passed on) and goes out in the `mig` of whoever hosts next. Lost: the monsters are drawn by chance and the new host alone reads so; the
   others tell the new host again what they would like to be.
+  Who a message is from the server writes itself (`from`): a changed page that left it out was once told of the AI's monster, and everybody with it.
 - **In the night** (`setup.sec`, `monVeil()`): to somebody hunted and still in it, the opening card, the pause screen, How to play and the list of who is here
   say only that there is a monster. A kind is named once they have met it (seen in plain sight within 20 m, not as the person it can look like, or hurt by it),
   who plays it never. Monsters, whoever watches, and the results have everything as before.

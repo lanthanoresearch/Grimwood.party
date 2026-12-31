@@ -36,7 +36,7 @@ function secSend(c) {
   if (Net.kind == 'online') Net.send('sec', {to: 'server', S: secOn() ? secKeep(c) : null});
   if (G.phase != 'menu' || LB.pub) return;
   const L = secOn() ? mcPlan(SET) : [], T = LB.toldTo && LB.toldTo.of == LB.code ? LB.toldTo : LB.toldTo = {of: LB.code, m: new Map()};
-  for (const p of LB.players) if (p.id != Net.id) {
+  for (const p of LB.players) if (p.id && p.id != Net.id) {
     const i = L.findIndex(s => (mcWho(s) || {}).id == p.id), k = i < 0 ? '' : JSON.stringify({i, k: L[i].k, x: L[i].x}); if (T.m.get(p.id) === k) continue;
     T.m.set(p.id, k); Net.send('told', {to: p.id, m: k ? JSON.parse(k) : null});
   }
