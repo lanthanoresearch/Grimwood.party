@@ -11,9 +11,10 @@ The flying one (three-monsters.md) is not built and nowhere shown.
 | Moves | gallops | stalks upright, runs and creeps low on all fours with the elbows out, twitches its head to a sound |
 | Speed, leap, climbing | 1 | sight off: run and walk 1.035, leap and climb 1; sight on: run and walk 1.14, leap and climb 1.15 |
 | Locks on to somebody from | 5.2 m | the same; sight on 6.8 m (1.3), and only to somebody who stirs |
-| Plain sight (`see`, people 1) | 1.25 | 1.25 |
+| Plain sight (`see`, people 1) | 1.25 | .625: half as far, dimmer and blurred (message 363) |
 | Life, blows, stagger | 1 | life .8, blows .85, staggers 1.35 times as far |
 | Special sight | heat; red eyes | sound; white eyes; it clicks every 3 to 6 s and people hear that |
+| R, touch button, right stick press | roars | clicks at will (a night without special sight: shrieks) |
 | Hearing | noiseOf | 1.5 times as far, places it over 3 times as well |
 | Heat decoy | fooled with its sight on | never fooled |
 All numbers: `MTYPES` in 39b-monsters.js. Everything else (blows, grabs, kills, doors, fire, sleep, no dodging of bullets, no word that
@@ -48,6 +49,25 @@ What lies over the picture turns dark by `html.white` (main.css); what has a pla
 `senseSee` multiplies by it, and `WX.eyes` (31-weather wxApply) opens the picture by it: the dark closes in further off, haze is thinner, dim things near
 it come up; most on the blackest nights and in rain, because it has no light to carry; lit things and the haze itself do not get brighter. It has nothing to do with the Brightness setting. As a special
 sight comes on, `WX.eyes` goes back to 1, so heat looks as it did.
+
+**Poor eyes** (message 363: "about half the good eyesight it has now, so that you're actually incentivized to use its ability"). `see` below
+the Beast's opens the picture as for the Beast and then takes away that share again (`WX.poor`, .5): the dark, the haze, the ground fog and
+lit things all close in at half the way, the picture is about a quarter darker, and what is past a few metres is blurred (95-dof `dofPass`; never its own body
+or what is in front). All of it is distance, not brightness, so the Brightness setting does not undo it. The ground and trunks within a few steps
+stay: it finds its way. `senseSee` halves the AI's reach by the same number.
+Measured (`shots-see.mjs all=1`: how far off somebody standing in the open is told apart; before, it was the Beast's): a usual night 17 m to 8, full moon
+60 to about 28, fog 22 to about 10, storm 36 and more to 8, with Brightness at 1.8 36 to 17. The AI: clear 45 m to 24, a usual night 11 to 5.5, fog and
+storm 9 to 4.5.
+
+**Clicks at will** (message 363; 53b `CLICK`, `paleClicks`). The button the Beast roars with. One hard click: a wave of 46 m (its own ones 30), stronger,
+at once. It is the sound `pclick` with a loudness of 2, so older pages play and draw it too; `clickHard(e)` knows it, `pclack` is what it sounds like
+(with echoes off the rocks). Rest: 3 s with its sight on, 5 s with it off; the button is dim meanwhile, as the Beast's is after a roar.
+With the sight off the white comes up for that one wave, about two seconds (`ECHO.pk`), with whoever is moving just then in it, and goes again. No speed, no longer
+reach, and most of the time still the poor eyes: switching it on pays. It costs: people hear it far off, and AI people within 44 m know roughly where it is
+(`m.clkT`, 50-ai). It frightens no scream out of anybody, so whoever stands still and quiet stays unseen, clicked at or not. The touch button is there for the
+Pale One without turning it on in Settings. Its AI (`paleCalls`) clicks when it has just lost somebody and now and then on a search; with its sight off a click shows
+it for two seconds what its sight would. Its shriek stays: after a kill, as it wakes, as it gets up after being knocked down, and in its AI's feints.
+`callOf(m)`, `callWord()` (55c) are the name, picture and words of the button everywhere.
 
 **Its body** is made in the page (19s) in slices of about 12 ms, first coarse, then fine (`MS.pale` 1, 2), from the lobby on if it may
 come, else at the sunset. `paleTurn` (11e) turns its head and ears to what it hears. A monster's creeping travels as `c`.

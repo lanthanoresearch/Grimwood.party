@@ -37,6 +37,13 @@ ok(sp > 5 && worst < 2.2 && !snaps, `it runs where its player runs it (${sp.toFi
 B.ev(`IN.d={fwd:1,crouch:1};0`); run(1.2); a = mon(A); b = mon(B); ok(a.c && b.c, 'creeping: low on both pages', [a.c, b.c]);
 B.ev(`IN.d={};0`); run(1); ok(!mon(A).c && !mon(B).c, 'and up again on both');
 const p0 = A.ev(`monsters()[0].pow>0`); B.ev(`IN.e.q=1;0`); run(.6); if (p0) { B.ev(`IN.e.q=1;0`); run(.6) } ok(A.ev(`monsters()[0].pow>0`) && B.ev(`echoOn()`), 'its sight comes on for both');
+/* a click at will, sent by its player (owner message 363): once, loud, at the same place on both pages; with the sight off the white comes for one wave */
+for (const g of [A, B]) g.ev(`window.__ck=[];{const f=fxHook;fxHook=e=>{if(clickHard(e))__ck.push([...e.p,e.v,e.id]);f(e)}};0`);
+B.ev(`IN.e.roar=1;0`); run(.5); B.ev(`IN.e.roar=1;0`); run(.5); const k1 = A.J('__ck'), k2 = B.J('__ck');
+ok(k1.length == 1 && k2.length == 1 && Math.hypot(k1[0][0] - k2[0][0], k1[0][2] - k2[0][2]) < .1 && B.ev(`callWait(G.me)`), 'a click at will is one loud click on both pages, at the same place, and its button rests', [k1, k2]);
+B.ev(`IN.e.q=1;0`); run(5); B.ev(`IN.e.roar=1;0`); let up = 0, last = 1; run(3, (g, i) => { if (g === B) { last = g.ev(`echoEase(G.me,1/30);ECHO.k`); up = Math.max(up, last) } });
+ok(!(A.ev(`monsters()[0].pow`) > 0) && up > .97 && last < .01, 'with the sight off its own page is white for the one wave and then as it was', [up, last]);
+B.ev(`IN.e.q=1;0`); run(.6);
 /* somebody new comes in */
 const C = await page('Cleo', 2); C.ev(`joinCode('${code}');0`); post(); run(1);
 const c = mon(C); a = mon(A); b = mon(B); ok(C.ev(`G.phase`) == 'play' && c.pale && c.rig && c.ml == a.ml && Math.abs(b.ml - a.ml) <= 1, 'somebody who comes in late sees the Pale One, with the same life', [a, b, c]);
