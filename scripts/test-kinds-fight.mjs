@@ -33,7 +33,7 @@ for (const kind of KIND ? [KIND] : ['b', 'p']) {
       __hits=[];window.__lw=null;const W={low:9,jump:0,in:9,nan:0,far:0,n:0,D:0,keys:{}};let q=0;
       for(let i=0;i<${n};i++){${Object.entries(I).map(([t, c]) => `if(i==${t}){${c}}`).join('')}__run(1);${how == 'run' ? 'IN.d={};' : ''}
         const o=__watch(),t=m.rig.F?m.rig.F.k:(m.anim?m.anim.n:'-');W.keys[t]=1;if(o.low<W.low){W.low=o.low;W.lowK=o.lowK+' '+t+' @'+i}if(o.jump>W.jump){W.jump=o.jump;W.jumpK=o.jumpK+' '+t+' @'+i}if(m.rig.F&&!m.rig.F.end&&o.in<W.in){W.in=o.in;W.inK=o.inK+' '+t+' @'+i}W.nan|=o.nan;
-        for(;q<__hits.length;q++){const H=__hits[q],P=m.rig.w,tip=s=>madd(P['ha'+s],norm(sub(P['ha'+s],P['wr'+s])),.22),jaw=add(P.hea,m3v(P.Rh,[0,-.1,.35])),d=min(...['L','R'].map(s=>min(dist(H.at,P['ha'+s]),dist(H.at,tip(s)))),dist(H.at,jaw));W.n++;W.D+=H.d;if(/claw|neck|pounce/.test(H.how)&&d>W.far){W.far=d;W.farK=H.how+' @'+i}}}
+        for(;q<__hits.length;q++){const H=__hits[q],P=m.rig.w,tip=s=>madd(P['ha'+s],norm(sub(P['ha'+s],P['wr'+s])),.22),jaw=add(P.hea,m3v(P.Rh,[0,-.1,.35])),d=min(...['L','R'].map(s=>min(dist(H.at,P['ha'+s]),dist(H.at,tip(s)))),dist(H.at,jaw));W.n++;W.D+=H.d;if(/claw|neck/.test(H.how)&&d>W.far){W.far=d;W.farK=H.how+' @'+i}}}
       return JSON.stringify(W)})()`));
     (R[kind] = R[kind] || {})[k] = o; if (V) console.log(kind, k.padEnd(7), JSON.stringify(o, (a, b) => typeof b == 'number' ? +b.toFixed(3) : b));
   }

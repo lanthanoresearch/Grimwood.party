@@ -98,4 +98,16 @@ for (const [tough, want] of [[3, true], [1, false]]) {
   N.E(`ME.ap={...ME.ap,sp:4,str:5};achMenu();0`);
   ok(has(N, 'l_feat'), 'raising a feat to 5 yourself: Specialist');
 }
+/* the monster's own: every way any kind kills is a kill of its player's, the Skinwalker's as a person too; what they died of has its place */
+{
+  const N = nodeNight({role: 'm', pre: `SET.max=4;SET.mon=1;SET.mk='s'`, seed: 11});
+  N.E(`ACHS.got={};ACHS.c={};ACHS.sets={};ACHS.N=null;achToast=()=>{};G.host=1;G.phase='play';achTick(.3);0`);
+  const bad = JSON.parse(N.E(`JSON.stringify([...Object.keys(MON_DIE),'mb_axe','mb_boulder'].filter(how=>{const v=hunters()[0],n=achVal('kills');v.by=null;v.killer=null;v.lastMon=G.me.id;v.pos=[...G.me.pos];fxHook({type:'dead',id:v.id,p:[...v.pos],how});return achVal('kills')!=n+1}))`));
+  ok(!bad.length, 'every way a monster kills counts as its kill ' + bad.join(', '));
+  ok(has(N, 'm_bash') && has(N, 'm_crush') && has(N, 'm_ram'), 'Tool User, Death From Above and Freight Train can be had');
+  N.E(`ACHS.got={};0`); N.E(`{const v=hunters()[0];v.pos=[...G.me.pos];fxHook({type:'dead',id:v.id,p:[...v.pos],how:'sk_none'});0}`);
+  ok(!has(N, 'm_bash') && has(N, 'm_1'), 'bare hands are no tool');
+  const H = night(); H.E(`fxHook({type:'dead',id:G.me.id,p:[...G.me.pos],how:'sk_axe'});0`);
+  ok(has(H, 'd_bash'), 'struck down with an axe by a monster: Improvised');
+}
 console.log(fails ? `FAIL: ${fails}` : 'achievements (node) ok'); process.exit(fails ? 1 : 0);
