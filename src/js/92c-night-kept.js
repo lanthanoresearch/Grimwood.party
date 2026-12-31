@@ -118,7 +118,7 @@ function keptBuild(R, K) {
     else {
       const p = R.P.find(p => p.id == o.i) || {n: o.x && o.x.n, ap: o.x && o.x.ap};
       e = mkHunter({id: o.i, ap: cleanAp(p.ap), name: p.n, pos: [...o.p], yaw: o.y}); e.lt = null;
-      Object.assign(e, {lt: o.lt || null, nvg: o.nv || null, helm: o.hm || null, amr: o.ar || null, back: o.bs || null, wt: o.wt || null, hip: o.hp || [], ...(o.pk ? {pk: {...o.pk}} : {}), belt: o.be || 0, sleeve: o.sv || 0, life: o.f || 0, crouch: !!o.c, prone: !!o.pn, seat: o.se || null, away: !!o.aw, how: o.hw});
+      Object.assign(e, {lt: o.lt || null, nvg: flareIn(o.nv) || null, helm: o.hm || null, amr: flareIn(o.ar) || null, back: o.bs || null, wt: o.wt || null, hip: o.hp || [], ...(o.pk ? {pk: {...o.pk}} : {}), belt: o.be || 0, sleeve: o.sv || 0, life: o.f || 0, crouch: !!o.c, prone: !!o.pn, seat: o.se || null, away: !!o.aw, how: o.hw});
       kitSoon(e.ap);
     }
     e.look = e.yaw; e.vel = [0, 0, 0]; e.tool = o.tl || null; e.state = o.s; e.end = {p: [...o.p], y: o.y};
