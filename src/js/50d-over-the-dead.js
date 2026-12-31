@@ -314,7 +314,11 @@ function mullGrips() {
     /* driven into the ground: all of them goes down with its hands */
     if (drop && a.k == 2 && v.anH && a.t < a.len - .36) {
       const c = mix3(W.haL, W.haR, .5), dt = T0 - (v.anT ?? T0), u = v.anC, k = v.rig.k || 1; if (v.an) { v.an = null; mullLoose(v); R.anS = R.anT = R.anP = null; R.fly = 1 } v.anT = T0; v.anC = c; N.add(v);
-      if (u && dt > .001) for (let i = 0; i < 3; i++) { const s = clamp((c[i] - u[i]) / dt + (c[i] - v.rig.w.che[i]) * 7, -8, i == 1 ? .5 : 3) / k / 90; for (const q in R.p) R.o[q][i] = R.p[q][i] - s }
+      if (u && dt > .001) {
+        /* (straight down with them, whichever way it faces: hardly to a side) */
+        const s = [0, 1, 2].map(i => (c[i] - u[i]) / dt + (c[i] - v.rig.w.che[i]) * 7), f = min(1, 3 / max(hypot(s[0], s[2]), .01)); s[0] *= f; s[2] *= f; s[1] = clamp(s[1], -8, .5);
+        for (const q in R.p) for (let i = 0; i < 3; i++) R.o[q][i] = R.p[q][i] - s[i] / k / 90;
+      }
       if (G.host && !a.dn && a.t > a.len - .5) { a.dn = 1; emit('snd', {n: 'thud', p: v.pos, v: 1}); emit('stomp', {id: -1, p: madd(m.pos, dirOf(m.yaw), 1.3), f: .8}) }
       continue;
     }

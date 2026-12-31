@@ -103,9 +103,10 @@ if (PART == 'hands') {
     const R = N.J(`[0,1,2,3,4,5,6,7].map(q=>{scene({max:.1,t:300+q*37,life:100,dmg:.1});const m=M(),h=V(),st=()=>{T0+=1/30;G.winner=null;logic(1/30)};m.ai=null;m.anim=null;h.state='ok';h.fallK=null;h.vel=[sin(h.yaw)*(q%2?2:-2),0,cos(h.yaw)*(q%2?2:-2)];killH(h,'claw',q%2?1:-1);for(let i=0;i<110;i++)st();
       const c=bodyMid(h),a=q*TAU/8;put(m,c[0]+sin(a)*1.35,c[2]+cos(a)*1.35);for(let i=0;i<20;i++){m.yaw=m.look=atan2(c[0]-m.pos[0],c[2]-m.pos[2]);st()}
       let b='anL',bd=9;for(const j of ['anL','anR']){const e=dist2(h.rig.w[j],m.pos);if(e<bd){bd=e;b=j}}m.anim={n:'${an}',t:0,len:${len},k:${k},vid:h.id,pt:b};
-      let up=-9,gap=0,sp=0,pp=null;for(let i=0;i<${Math.round((len + 1) * 30)};i++){st();const W=h.rig.w,H=m.rig.w,A=m.anim;if(i>60)up=max(up,min(W.anL[1],W.anR[1])-W.che[1]);if(h.anH&&A&&A.t>1&&A.t<A.len-.5)gap=max(gap,dist('${an}'=='drag'?H.haR:mix3(H.haL,H.haR,.5),W['${an}'=='drag'?b:'che']));if(pp&&i>32&&!h.anH)sp=max(sp,dist(pp,W.pel)*30);pp=[...W.pel]}return [+up.toFixed(1),+gap.toFixed(2),+sp.toFixed(1)]})`);
-    console.log(`     ${n}: (both feet over the chest by at most m / hands to body m / fastest once let go m a s) ` + R.map(r => r.join('/')).join('  '));
-    ok(R.every(r => r[0] < .45), n + ': never feet up'); ok(R.every(r => r[1] < (n == 'shake' ? .4 : .75)), n + ': in its hands'); ok(R.every(r => r[2] < 7.5), n + ': let go, it only falls'); }
+      let up=-9,gap=0,sp=0,sd=0,pp=null;for(let i=0;i<${Math.round((len + 1) * 30)};i++){st();const W=h.rig.w,H=m.rig.w,A=m.anim;if(i>60)up=max(up,min(W.anL[1],W.anR[1])-W.che[1]);if(h.anH&&A&&A.t>1&&A.t<A.len-.5)gap=max(gap,dist('${an}'=='drag'?H.haR:mix3(H.haL,H.haR,.5),W['${an}'=='drag'?b:'che']));if(pp&&i>32&&!h.anH)sp=max(sp,dist(pp,W.pel)*30);if(pp&&A&&h.anH&&A.t>A.len-.8)sd=max(sd,dist2(pp,W.pel)*30);pp=[...W.pel]}return [+up.toFixed(1),+gap.toFixed(2),+sp.toFixed(1),+sd.toFixed(1)]})`);
+    console.log(`     ${n}: (both feet over the chest by at most m / hands to body m / fastest once let go m a s / fastest to a side with the hands as they come down m a s) ` + R.map(r => r.join('/')).join('  '));
+    ok(R.every(r => r[0] < .45), n + ': never feet up'); ok(R.every(r => r[1] < (n == 'shake' ? .4 : .75)), n + ': in its hands'); ok(R.every(r => r[2] < 7.5), n + ': let go, it only falls');
+    if (n == 'slam') ok(R.every(r => r[3] < 5), n + ': down into the ground, whichever way it faces, not off to a side'); }
 }
 if (PART == 'tells') {
   const N = night(3);
@@ -115,8 +116,8 @@ if (PART == 'tells') {
   /* taken for dead, and then they do die while it stands there: what it had in mind stays as it was */
   const b = N.J(`(()=>{let n=0;for(let i=0;i<16;i++){scene({life:95,dmg:1,max:.1,t:300+i*9});const m=M(),h=V(),A=m.ai;h.state='down';h.lastMon=m.id;h.hurtT=G.t-3;h.lft={go:0,t:G.t+99};A.mode='over';mullStart(m,A,h,0,0);A.mu.end=G.t+20;const V0=A.mu,e0=V0.end;for(let j=0;j<4;j++){T0+=.05;h.loudT=-99;h.vel=[0,0,0];logic(.05)}if(A.mu!==V0)continue;killH(h,'bled');for(let j=0;j<20;j++){T0+=.05;G.winner=null;logic(.05)}if(A.mu!==V0||V0.end!==e0)n++}return n})()`);
   ok(b === 0, `they die under it: it goes on as it was (${b} of 16 changed its mind)`);
-  /* a push looks and sounds the same on the living and the dead */
-  const c = N.J(`[0,1].map(d=>{let n=0;for(let i=0;i<8;i++){scene({life:95,dmg:1,max:.1,t:300+i*9});const m=M(),h=V();if(d)killH(h,'claw');else fall(h,'hit');for(let j=0;j<40;j++){T0+=.05;G.winner=null;m.ai.mu=null;m.ai.mode='prowl';h.lft={go:1,t:G.t+99};put(m,h.pos[0]+9,h.pos[2]);logic(.05)}const c=bodyMid(h);put(m,c[0]+1.4,c[2]);m.yaw=m.look=-PI/2;if(!d&&h.state!='down')setState(h,'down');m.ai=null;G.ev=[];m.anim={n:'paw',t:0,len:1.2,vid:h.id,arm:1,k:1};let r=0;const E=[];const f=emit;emit=(t,o)=>{if(t=='bhit')r=1;return f(t,o)};for(let j=0;j<20;j++){T0+=.05;G.winner=null;logic(.05)}emit=f;n+=r}return n})`);
+  /* a push looks and sounds the same on the living and the dead. (Nobody steers the monster meanwhile: it seizes them now and then, before the push) */
+  const c = N.J(`[0,1].map(d=>{let n=0;for(let i=0;i<8;i++){scene({life:95,dmg:1,max:.1,t:300+i*9});const m=M(),h=V();Object.assign(m,{ai:null,anim:null,state:'ok',vic:null});if(h.state=='held')Object.assign(h,{state:'ok',by:null});if(d)killH(h,'claw');else fall(h,'hit');for(let j=0;j<40;j++){T0+=.05;G.winner=null;put(m,h.pos[0]+9,h.pos[2]);logic(.05)}const c=bodyMid(h);put(m,c[0]+1.4,c[2]);m.yaw=m.look=-PI/2;if(!d&&h.state!='down')setState(h,'down');G.ev=[];m.anim={n:'paw',t:0,len:1.2,vid:h.id,arm:1,k:1};let r=0;const E=[];const f=emit;emit=(t,o)=>{if(t=='bhit')r=1;return f(t,o)};for(let j=0;j<20;j++){T0+=.05;G.winner=null;logic(.05)}emit=f;n+=r}return n})`);
   ok(c[0] >= 7 && c[1] >= 7, `a push of its hand moves the living and the dead alike (${c.join(' and ')} of 8)`);
   /* no mode of that kind left behind when something else took it off them (water, a fall) */
   const d = N.J(`(()=>{let n=0;for(let i=0;i<6;i++){scene({kill:1,max:1,t:300+i*9});const m=M(),A=m.ai;if(!A.mu)mullStart(m,A,V(),0,0);if(i%2){m.wsw=1;m.ground=false}else A.mu=null;const I={mx:0,mz:0};A.tk=1;monAI(m,A,I,.05);if(A.mode=='over'||A.mu)n++;m.wsw=0;m.ground=true}return n})()`);
@@ -124,7 +125,7 @@ if (PART == 'tells') {
 }
 if (PART == 'line') {
   /* a guest sees the same: the monster at the same thing, and the body in its hands and where it is let go */
-  const o = {seed: 'OVL', land: 1, ai: 1, monsters: 1, hunters: 3, rand: 7}, H = nodeSim(o), C = nodeSim(o); H.ev(SCENE); C.ev(`globalThis.M=()=>monsters()[0];globalThis.V=()=>hunters()[0];0`);
+  const o = {seed: 'OVL', land: 1, ai: 1, monsters: 1, hunters: 3, rand: +arg('rand', 7)}, H = nodeSim(o), C = nodeSim(o); H.ev(SCENE); C.ev(`globalThis.M=()=>monsters()[0];globalThis.V=()=>hunters()[0];0`);
   H.ev(`G.setup.solo=false;globalThis.__sent=[];globalThis.__evs=[];Net.send=(t,d)=>{if(t=='s')__sent.push(JSON.stringify(d))};NSY.full=1;G.ents.find(e=>e.id==2).own='r2';0`);
   C.ev(`G.setup.solo=false;LB.host=false;G.host=0;Net.id='r2';Net.send=()=>{};G.me=G.ents.find(e=>e.id==2);for(const e of G.ents)e.ai=null;nsReset();globalThis.__now=0;performance.now=()=>__now*1000;0`);
   let T = 0; const rows = [], Q = [];
@@ -133,10 +134,12 @@ if (PART == 'line') {
   H.ev(`{const m=M(),h=V();hunters().forEach((q,j)=>{q.ai=null;put(q,B0[0]+(j?90+j*4:0),B0[2])});put(m,B0[0]+1.6,B0[2]);m.yaw=m.look=-PI/2;m.ai=null}0`); for (let i = 0; i < 20; i++) step(); H.ev(`killH(V(),'claw');0`); for (let i = 0; i < 90; i++) step();
   for (const a of [`{n:'hang',len:3.6,k:1}`, `{n:'hang',len:4.2,k:2}`, `{n:'drag',len:3.4,pt:'anL'}`, `{n:'paw',len:1.2,arm:1,k:1}`]) {
     H.ev(`{const m=M(),h=V(),c=bodyMid(h);put(m,c[0]+1.3,c[2]);m.yaw=m.look=-PI/2;m.anim=null}0`); for (let i = 0; i < 8; i++) step(); H.ev(`M().anim={t:0,vid:V().id,...${a}};0`);
-    let seen = 0, up = 0, gap = 0, k = 0; for (let i = 0; i < 175; i++) { step(); const s = C.json(`(()=>{const m=M(),h=V(),W=m.rig.w;return [m.anim?m.anim.n:'',h.anH?1:0,h.anH&&m.anim&&m.anim.t>1.3&&m.anim.t<m.anim.len-.9?dist(m.anim.n=='drag'?W.haR:mix3(W.haL,W.haR,.5),h.rig.w[m.anim.n=='drag'?m.anim.pt:'che']):0,bodyMid(h)[1]-terrainH(bodyMid(h)[0],bodyMid(h)[2])]})()`); if (s[0]) seen++; if (s[1]) k++; gap = Math.max(gap, s[2]); up = Math.max(up, s[3]) }
-    const d = H.json('bodyMid(V())'), e = C.json('bodyMid(V())'); rows.push([a.slice(4, 8), seen, k, +gap.toFixed(2), +up.toFixed(2), +Math.hypot(d[0] - e[0], d[2] - e[2]).toFixed(2)]);
+    let seen = 0, up = 0, gap = 0, k = 0; for (let i = 0; i < 175; i++) { step(); const s = C.json(`(()=>{const m=M(),h=V(),W=m.rig.w;return [m.anim?m.anim.n:'',h.anH?1:0,h.anH&&m.anim&&m.anim.t>1.7&&m.anim.t<m.anim.len-.9?dist(m.anim.n=='drag'?W.haR:mix3(W.haL,W.haR,.5),h.rig.w[m.anim.n=='drag'?m.anim.pt:'che']):0,bodyMid(h)[1]-terrainH(bodyMid(h)[0],bodyMid(h)[2])]})()`); if (s[0]) seen++; if (s[1]) k++; gap = Math.max(gap, s[2]); up = Math.max(up, s[3]) }
+    /* (a moment longer, till it has come to rest and the guest's has gone where it lies) */
+    const off = () => { const d = H.json('bodyMid(V())'), e = C.json('bodyMid(V())'); return Math.hypot(d[0] - e[0], d[2] - e[2]) }; let w = 0; while (off() > .05 && w < 150) { step(); w++ }
+    rows.push([a.slice(4, 8), seen, k, +gap.toFixed(2), +up.toFixed(2), +off().toFixed(2), +(w * .033).toFixed(1)]);
   }
-  console.log('      (what, steps the guest saw it, steps the body hung there, hands to body, how high, bodies apart at the end)', JSON.stringify(rows));
-  ok(rows.every(r => r[1] > 20), 'a guest sees each of them'); ok(rows.slice(0, 3).every(r => r[2] > 25 && r[3] < .55), 'with the body in its hands'); ok(rows.every(r => r[5] < .6), 'and it lies in the same place on both pages');
+  console.log('      (what, steps the guest saw it, steps the body hung there, hands to body, how high, bodies apart at the end, how much longer that took s)', JSON.stringify(rows));
+  ok(rows.every(r => r[1] > 20), 'a guest sees each of them'); ok(rows.slice(0, 3).every(r => r[2] > 25 && r[3] < .4), 'with the body in its hands'); ok(rows.every(r => r[5] < .05), 'and it lies in the same place on both pages, with the monster standing right over it too');
 }
 console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);
