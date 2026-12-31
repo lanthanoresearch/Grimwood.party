@@ -1000,3 +1000,9 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **367.** (after being told that the Pale One's own fighting moves had been started)
 
 > It doesn't have to be done, and I'd probably prefer some of the other stuff before that. But I would eventually like all of these updates in a timely manner, especially because it's now saying you're going to run out of usage this evening.
+
+**368.** (after hearing that tests waiting for one machine are what holds things up)
+
+> Can you use more machines or cloud stuff? Or if that uses too much more, I want to do it, but if it can just speed it up, that might be worth it.
+
+> So are you saying that might make it where things go farther and cost less?
