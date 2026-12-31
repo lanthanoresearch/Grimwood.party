@@ -1,10 +1,9 @@
 # The Shrike
 
 The fourth monster (39b-monsters.js, kind 3, key `f`, `isShrike(m)`). four-monsters.md decides (and owner messages 345, 365, 366); three-monsters.md part 3 has the feel of its flight and
-its body, without its outline sight, tiring wings and heartbeats: those are dropped. Its body will have its own paper, shrike-body.md.
+its body, without its outline sight, tiring wings and heartbeats: those are dropped. Its body has its own paper, shrike-body.md.
 
-**Now**: the rules are in: it flies, falls on people, snatches and drops them, is shot down, has its own mind, and people know what to do about it. Its body, voice and movements come from the other
-half; until then it is drawn as the Pale One. `soon: 1` in its row of MTYPES keeps it out of the cards, Random and the public game. A setup that says its letter has it: `SET.mk='f'`.
+**Now**: both halves are joined and it is a monster like the others: in the cards, in Random (a quarter each) and in the public game. Its body, movements and voice: shrike-body.md. By name in a test: `SET.mk='f'`.
 
 ## How it plays
 - **Flight** (53g): its button takes off (a hop up, wings open) and lands. Move goes where you look, always level; Jump up, Crouch down (down onto the ground is landing too). It hovers, stops within half a
@@ -62,7 +61,7 @@ Nobody opens the other's files. Something needed there: say it in the report.
 | scripts/test-shrike, qa-shrike-ai, shots-shrike-play | scripts/test-shrike-body, shots-shrike |
 | docs/work/shrike.md | docs/work/shrike-body.md |
 
-Camera, input and touch are changed by wrapping them in 88t, not in 85. `release-gate.sh`: test-shrike is in; test-shrike-body is added by whoever joins the two halves.
+Camera, input and touch are changed by wrapping them in 88t, not in 85. `release-gate.sh` runs test-shrike, test-shrike-net and test-shrike-body.
 
 ## Every place that knows the kinds
 **Done with the bare kind** (look there first when something of it seems missing)
@@ -75,17 +74,16 @@ Camera, input and touch are changed by wrapping them in 88t, not in 85. `release
 **Done by the rules**: 53g, 46f, 53h, 88t; 39b numbers; 40e `monTall` (what a shot can hit in the air), 40b-belt-gun, 54c; 53b `monSees` (leaves and roofs hide from above); 88g; 72 and 53g for the net and
 prediction; 81, 80b, 86, 86c, 90, 90b for controls and words; 92c kept nights; 96b which deaths and kills count as what.
 
-**Still to do: the rules** (small)
+**Still to do** (small)
 - 92b night map: its way through the air is drawn as a walk. Achievements of its own. Birds going up from under it, a hush (31b already goes by distance).
 - Pads of light under it, a shadow on the ground: the body's, if wanted.
 
-**Still to do: the body**
-- 11-rig: `SK` and `PO` mark what the Skinwalker and the Pale One do another way; `this.pale ? this.fight` must let it in. 46e `FEYE`. 45-climb `this.pale`. 39b `rigFor` needs no change.
-- 12-human, after a change of quality: its meshes made again (beside `paleP` and `skinP`). 19s `sculptMs`. 41 how it comes to rest, wings folded or spread. 95a how it is framed. 87c echo and 35-heat draw it with the heat program: both must take its wings.
-- 69r by `wingOf(m).n` on every page; `SND`, `AU_SX`, `AU_RANK`, a `SHRIKE_VOICE` as 69q; 67 its own breath; 88-hear-cue `EAR_OF` for who asked to see sounds; 55c `callOf` its call.
+**Seen in play and mended when the halves were joined**
+- A fall that a fence, a rock or a car stops right beside its victim still lands on them; stopped low over the ground it is a miss, and it never hangs there (`flyDive`).
+- Through its own eyes in the air: the eyes go to the front of the head when it looks down or falls (88t), and the trunk is not drawn (`drawShrike`, `fly`), or its back hides what it hunts.
+- On a phone the words over the screen are plain (a `#` line is not shown there) and the button that does it lights up.
 
-**When it is good**: take `soon: 1` out of 39b; words in 81-binds; NEWS; test-pale-setup (its lists of names and `EACH`), test-pub-role, test-skin and test-pale (random: a quarter each) then know four. Until
-then nothing of it shows to players. A page with the bare kind already says that it knows it (`mk` 3), so do not put this in a release long before the rest: an open page would play the stand-in.
+A page with the bare kind already says that it knows it (`mk` 3): the bare kind must not go out in a release without the rest, or an open page would play the stand-in.
 
 ## Balance (nights of AIs, 6 people, 240 s, `qa-shrike-ai.mjs`)
 | night | dead on average | |
@@ -98,4 +96,5 @@ Three nights each: a direction, no more. The first tries killed twice as many as
 
 ## Tests
 `node scripts/test-shrike.mjs [part=cast,state,fly,cover,fall,carry,shot,off]` (Node), `node scripts/test-shrike-net.mjs` (between pages), `node scripts/qa-shrike-ai.mjs` (nights of AIs, `mk=` for another kind on the same
-nights), `node scripts/shots-shrike-play.mjs` (pictures, `touch=1` a phone), `node scripts/test-mon-cast.mjs` (the draw, also with nothing held back). Every monster test: `MK=f node scripts/test-monster-....mjs`.
+nights), `node scripts/shots-shrike-play.mjs` (pictures, `touch=1` a phone), `node scripts/shots-shrike-strip.mjs` (strips: `only=off,fly,fall,miss,snatch,land,perch,own,hit,die,foot`), `node
+scripts/shots-shrike-three.mjs` (three real pages: who flies, who is hunted, who looks on), `node scripts/test-shrike-body.mjs`, `node scripts/test-mon-cast.mjs` (the draw, also with nothing held back). Every monster test: `MK=f node scripts/test-monster-....mjs`.
