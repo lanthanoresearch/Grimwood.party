@@ -143,12 +143,12 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 }
 
 /* how many lives somebody had, and which of them the map shows: at the right of their name (92e endLives) */
-#end .rwf.lvs>.rw{padding-right:124px;min-height:82px}#end .rwf.lvs.ai>.rw{padding-right:178px;min-height:0}#end .rwf.lvs.has:not(.ai)>.rw .rs{padding-right:44px}#end .rwf.lvs.ai .rwlv{right:64px}
+#end .rwf.lvs>.rw{padding-right:124px;min-height:82px}#end .rwf.lvs.ai>.rw{padding-right:178px;min-height:0}#end .rwf.lvs.has:not(.ai)>.rw .rs{padding-right:44px}#end .rwf.lvs.ai .rwlv{right:64px;top:50%;translate:0 -50%}
 #end .rwlv{position:absolute;right:10px;top:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:104px;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid rgba(236,228,208,.3);background:rgba(236,228,208,.08);color:#ece4d0;font-size:13px;white-space:nowrap;pointer-events:auto}
 #end .rwlv i{width:6px;height:6px;border-right:1.800px solid currentColor;border-bottom:1.800px solid currentColor;transform:rotate(-45deg)}
 #end .rwlv:hover{border-color:#ece4d0}#end .rwlv.on{background:var(--pg-sel,rgba(232,105,43,.2));border-color:var(--pg-selb,#e8692b)}
 #end:is(.look,.fly) .rwlv{display:none}
-@media (max-width:620px),(max-height:500px){#end .rwlv{top:4px;right:6px;min-height:40px}#end .rwf.lvs.ai .rwlv{right:58px}}
+@media (max-width:620px),(max-height:500px){#end .rwlv{top:4px;right:6px;min-height:40px}#end .rwf.lvs.ai .rwlv{right:58px;top:50%}}
 /* under a finger (owner message 356): the list takes a swipe and every button a tap, whichever way the phone is held */
 #tbl{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #end :is(button,a){touch-action:manipulation}#tbl :is(button,a){touch-action:pan-y}

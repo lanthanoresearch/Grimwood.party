@@ -269,7 +269,7 @@ const roleArt = () => {
 };
 function roleBuild() {
   const w = $('pRole').querySelector('.choices'); if (w.childElementCount) return;
-  const A = roleArt(); for (const [k, n, t] of ROLE_ASK) { const b = el('button', 'choice'); b.type = 'button'; b.dataset.v = k; b.innerHTML = '<i class="cpic" aria-hidden="true">' + artSvg(A[k], 120, 66, 'land').replace('<svg', '<svg preserveAspectRatio="xMidYMax slice"') + '</i>'; b.append(el('b', null, n), el('span', null, t)); b.onclick = () => roleSet(k); w.append(b) }
+  const A = roleArt(); for (const [k, n, t] of ROLE_ASK) { const b = el('button', 'choice'); b.type = 'button'; b.dataset.v = k; b.innerHTML = '<i class="cpic" aria-hidden="true">' + artSvg(A[k], 120, 66, 'land').replace('<svg', '<svg preserveAspectRatio="xMidYMax slice"') + '</i>'; b.append(el('b', null, n), el('span', null, t)); b.onclick = () => roleSet(k); b.onpointermove = e => { if (e.pointerType == 'mouse' && (e.movementX || e.movementY) && document.activeElement != b) b.focus({preventScroll: true}) }/* (one card lit, not two) */; w.append(b) }
 }
 /* does the answer matter? With a server (or another window) and a monster in this game or the next. (Every public game
    has one: the first in may be it, and whoever comes later may take it over now or be it in the next) */

@@ -69,3 +69,6 @@ Measured with four AI people with full revolvers, with the wariness against with
 against 2. Woods 1-3 alone looked worse with it (1 attack against 6), woods 4-6 and 8 did not (6 against 6, 3 killed against 1): too few to say it is more or less dangerous. Woods 7 and 9 were cut off
 on one side each and are left out. Brutal, three woods: it wins one against none, 5 killed against 2, 4 attacks against 6. An earlier, longer wait (36 / 26 / 17 / 7 s) gave fewer attacks on both (2 and 3).
 Without guns it killed all four in five minutes on Normal (one wood).
+Measured again from the moment it meets them (`near=60`: it starts 60 m away), Normal, woods 11-16, each with and without: with the wariness it lives longer in all six (115-218 s, on average
+165, against 73-109, on average 82) and gets to attack 6 times against 1; one person killed on each side. So it is no less dangerous for it, and the hunt lasts about twice as long. Four AI people
+with full revolvers still win every one of them on Normal.
