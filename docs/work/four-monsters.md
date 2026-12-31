@@ -26,7 +26,7 @@ dark; but the Beast and the Pale One are better off using their ability. Newer (
 ## The Skinwalker
 - True form: "anything huge hulking beast that looks dead". Bigger than the Beast, slower, the most life. "the deadly original".
 - The ability button shifts it into a human shape and back: 2 to 3 seconds (2.5), seen and heard; it cannot attack during the shift.
-- As a human: from afar somebody in clothes; the nearer, the plainer that it is no person (35 m nothing, 15 m something is off, 6 m no doubt). Slower, far less dangerous,
+- As a human: from afar the outline and the walk of a person (owner message 375: no clothes, the same dead hide as its own body); the nearer, the plainer that it is no person (35 m nothing, 15 m something is off, 6 m no doubt). Slower, far less dangerous,
   but it CAN attack: it hits like a human does, not like a monster.
 - No change of view and no heartbeats, in either form. Barely any heat in either form.
 - Nothing in the game gives it away from afar (no name, no mark, no word), and nothing hides the truth close by.

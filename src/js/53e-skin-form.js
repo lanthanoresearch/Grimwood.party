@@ -1,7 +1,6 @@
 /* ===== The Skinwalker: taking the shape of a person, and back (docs/work/skinwalker.md; owner messages 342 to 345) =====
    What it is stands in 39b-monsters (kind 2). Its button is Change shape. m.form is what it wants to be: 0 itself, 1 a
-   person; m.fm how far it has got, 0 to 1; m.dis what it looks like as a person, an appearance like any player's (e.ap).
-   All three go over the network with it, so everybody sees the same person.
+   person; m.fm how far it has got, 0 to 1; m.dis its size as a person, in the form of a player's look (e.ap). All three go over the network with it.
    As a person it is one for every rule: from the middle of the change on it is moved, sized, heard and hit as people are,
    by the very code that moves people (skinMan is it, seen as one). It strikes as a person does, with bare hands or with
    something it picked up, and runs half as fast as the beast. What only the beast has (its claws, its grab, its leap, its
@@ -67,16 +66,10 @@ function skinRig(e, dt) {
   p.rig.update(p, dt, surf);
 }
 
-/* what it looks like: a hunter dressed for the season, drawn anew each time it changes, and never one of those who are here.
-   Its face is bare: whoever comes close enough can see what is wrong with it */
-function skinLook() {
-  const near = (a, b) => ['top', 'tc', 'hat', 'hair', 'hc'].filter(k => (a[k] | 0) == (b[k] | 0)).length; let best = null, bn = 9;
-  for (let i = 0; i < 30 && bn > 2; i++) {
-    let a = aiAp(); if (SEA.n == WINTER) a = winterAp(a); a = cleanAp({...outAp(a), f: 0, bo: 0, hp: 0, gn: 0});
-    const n = max(0, ...G.ents.filter(h => !h.mon && h.ap).map(h => near(a, h.ap))); if (n < bn) { bn = n; best = a }
-  }
-  return best;
-}
+/* what it looks like: always the same dead figure without clothes (19wm), so what is kept here only gives it a person's size and
+   what every rule for people asks for; an older page, which would dress it, dresses it in the dullest things there are */
+const SKIN_AP = {sx: 0, h: 1, b: 0, sk: 6, hair: 0, hc: 0, beard: 0, f: 0, hat: 0, tc: 5, top: 0, c1: 11, pc: 7, bc: 0, ol: 0, oc: 0, sc: 0, sh: 0, gl: 0, sg: 0, fg: 0, hp: 0, pg: 0, bo: 0};
+const skinLook = () => cleanAp({...AP0, ...SKIN_AP});
 
 /* ---------- changing ---------- */
 /* why it cannot change now, in a word or two; '' when it can, ' ' when there is nothing to say */
