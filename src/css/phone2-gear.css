@@ -42,8 +42,8 @@
 .gear .kc.pk[aria-checked=true] b{color:var(--ink)}.gear .kc.pk[aria-checked=true]{background:rgba(232,105,43,.2);box-shadow:inset 0 0 0 1px var(--em)}
 .gear .kc.pk b.lg{letter-spacing:-.025em;font-size:13px}
 /* what picking this one takes off stands struck through in its corner */
-.bar{position:absolute;right:2px;top:2px;width:30px;aspect-ratio:4/3;background:var(--things) no-repeat;border-radius:4px;background-color:rgba(12,10,8,.7);box-shadow:0 0 0 1px rgba(232,105,43,.45)}
-.bar::after{content:'';position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--em) calc(50% - 1px),var(--em) calc(50% + 1px),transparent calc(50% + 1px));opacity:.85}
+.kc .bar{position:absolute;right:2px;top:2px;width:30px;aspect-ratio:4/3;background:var(--things) no-repeat;border-radius:4px;background-color:rgba(12,10,8,.7);box-shadow:0 0 0 1px rgba(232,105,43,.45)}
+.kc .bar::after{content:'';position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--em) calc(50% - 1px),var(--em) calc(50% + 1px),transparent calc(50% + 1px));opacity:.85}
 /* which of the two for your hands you start with: the two you picked, side by side; the lit one, with the tick, is it */
 .prefg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pfp{display:grid;justify-items:center;width:100%}.gear .kc.pf{width:auto}.gear .kc.pf b{justify-self:stretch}
@@ -54,14 +54,14 @@
 .tpic.worn canvas{-webkit-mask-image:radial-gradient(closest-side,#000 68%,transparent);mask-image:radial-gradient(closest-side,#000 68%,transparent)}
 @media (max-height:500px) and (min-aspect-ratio:4/5){
  /* sideways on a phone: a whole list in sight at once */
- .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,54px)}.gear .kc.pk b{font-size:12px}.gear .kc.pk b.lg{font-size:11.5px}.bar{width:23px}
+ .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,54px)}.gear .kc.pk b{font-size:12px}.gear .kc.pk b.lg{font-size:11.5px}.kc .bar{width:23px}
  .kit .cfh{min-height:16px}.gear .kc.pf[aria-checked=true]::after{width:18px;height:17px;background-size:12px}
 }
 /* (a narrow one: still four in a row; the narrowest has three, so no word is cut) */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (min-width:661px) and (max-width:760px){.gear .kitg{--pw:48px}.gear .kc.pk b.lg{font-size:11px;letter-spacing:-.04em}}
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:660px){.gear .cfw{font-size:8.6px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gear .cfh{gap:4px}}
 @media(max-aspect-ratio:4/5){
- .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.bar{width:24px}
+ .gear .kitg{--pw:58px;gap:5px}.gear .kc.pk{padding:2px 1px 3px;gap:0}.tpc{width:min(100%,52px)}.gear .kc.pk b{font-size:12.5px}.gear .kc.pk b.lg{font-size:12px}.kc .bar{width:24px}
  .gear.cf{gap:5px;padding:6px 0}
 }
 /* owner fix: a long colour name never wraps the item header, so pressing an item does not move the list */
