@@ -3,8 +3,9 @@
 //   1. Last man standing: a dead one, two alive, the monster with a third of them.   2. Hunt: one reloads on the way, one leaves early, the monster dies.
 //   3. Escape: the host leaves, a guest goes on as the host; one is out, one dies, the monster's page is closed before the end.
 //   4. The public game, two players.   5. A night offline before there is an account; the same night sent again, and from two tabs.
-// GW_ROOT=<folder>: the page of another version (the live one) on this server; parts 5 only.
-// Usage: node scripts/test-levels-live.mjs [parts=1,2,3,4,5]   (after node scripts/build.mjs; cd server && npm install). 6 to 10 minutes.
+//   6. Two players change places: Survive to the morning, then Escape, each once a hunter and once the monster (light: for a busy machine).
+// GW_ROOT=<folder>: the page of another version (the live one) on this server; part 5 only.
+// Usage: node scripts/test-levels-live.mjs [parts=1,2,3,4,5,6]   (after node scripts/build.mjs; cd server && npm install). 6 to 10 minutes.
 import {createRequire} from 'node:module';
 import {mkdtempSync, readFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
@@ -12,7 +13,7 @@ import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
-const PARTS = (process.argv[2] || '1,2,3,4,5').split(',').map(Number), DATA = mkdtempSync(join(tmpdir(), 'gw-lvl-'));
+const PARTS = (process.argv[2] || '1,2,3,4,5,6').split(',').map(Number), DATA = mkdtempSync(join(tmpdir(), 'gw-lvl-'));
 const root = resolve(new URL('..', import.meta.url).pathname);
 const port = 20000 + Math.floor(Math.random() * 20000), url = `http://127.0.0.1:${port}/`;
 const T0 = Date.now(), log = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's', ...a);
@@ -137,6 +138,16 @@ try {
     /* what a page can make up */
     await sleep(52000); await E.E(`acct('stat',{d:{n:900,s:50,k:1e9,m:9,v:1e6,mo:'night',t:1e99,w:-5,x:'a',id:{}}})`); await sleep(2500);
     const x = st(nm); ok(x.n == 2 && x.g == 2 && x.v == v + 1 && x.v <= x.g && x.k <= 12 && same(x.mm, {night: [1, 1, 1, 0, 0]}), 'a made-up night is one night at most: ' + J(x));
+  }
+  if (has(6)) {
+    log('--- 6. two players change places');
+    const Q = await player('Quin'), R = await player('Rosa', PHONE), lead = async () => { for (const P of [Q, R]) if (await P.E('G.host&&LB.host')) return P; return Q };   // (a slow machine may hand the hosting over)
+    await night(Q, [R], {mode: 'night', max: 3}, 'Rosa'); await (await lead()).E(`{const h=${ent('Quin')};h.life=100;h.sh=3;G.t=G.len-.5;0}`); await over(Q, R);
+    want('Quin', {n: 1, g: 1, v: 1, h: {night: [1, 1, 0, 1, 1]}, mm: {}}, 'saw the morning, hit it three times'); want('Rosa', {n: 1, g: 1, v: 0, m: 1, h: {}, mm: {night: [1, 0, 0, 0, 0]}}, 'the monster, got nobody'); await check('Survive');
+    await night(await lead() == R ? R : Q, [await lead() == R ? Q : R], {mode: 'reach', max: 3}, 'Quin'); const H = await lead(); await gone(H, 'Rosa'); await over(Q, R);
+    want('Quin', {n: 2, g: 2, v: 2, m: 1, k: 1, h: {night: [1, 1, 0, 1, 1]}, mm: {reach: [1, 1, 0, 1, 1]}}, 'the monster, got everybody'); want('Rosa', {n: 2, g: 2, v: 0, h: {reach: [1, 0, 0, 0, 0]}, mm: {night: [1, 0, 0, 0, 0]}}, 'dead'); await check('Escape');
+    for (const P of [Q, R]) { await sleep(500); const t = await P.E(`JSON.stringify([ME.st.rl.h,ME.st.rl.m,store.get('statq',[]).length,levelTag(lobStMine(),'h','night')])`); ok(t == J([st(P.name).h, st(P.name).mm, 0, 'New player']), P.name + ' has it on the page too: ' + t) }
+    await Q.ctx.close(); await R.ctx.close();
   }
   ok(!errs.length, 'no errors in the pages' + (errs.length ? ': ' + errs.slice(0, 5).join(' | ') : ''));
 } catch (e) { fails++; console.error(e) }

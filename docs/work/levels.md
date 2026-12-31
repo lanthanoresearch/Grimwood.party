@@ -71,4 +71,4 @@ Every night has a name (`d.id`: the night's own `setup.mid`, or a random one). A
 it has it, and the server keeps the last 40 names for each account (`a.ns`): a night told again (the answer was lost, a second tab, the host's word
 for somebody who was cut off as it ended) counts once. Pages from before send no name and are held to one night a minute, as before.
 
-Tests: `node scripts/test-levels.mjs` (the rules, seconds), `node scripts/test-levels-live.mjs` (whole nights with four pages, minutes).
+Tests: `node scripts/test-levels.mjs` (the rules, seconds), `node scripts/test-levels-live.mjs` (whole nights with four pages, minutes; `6` alone is light: two pages, two modes, both roles).
