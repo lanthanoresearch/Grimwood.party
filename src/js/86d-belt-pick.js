@@ -27,7 +27,7 @@ function beltShut() { BLT.on = BLT.open = 0; if (BLT.el) { BLT.el.remove(); BLT.
 /* every frame (81-binds bindTick) */
 function beltTick() {
   if (!BLT.on) return; const e = beltMine(); if (!e || paused || navUi() || BLT.dev != 'touch' && DEV == 'touch') { beltShut(); return }
-  if (!BLT.open) { if (performance.now() - BLT.t > BLT_HOLD && BLT.L.length) beltOpen(e); return }
+  if (!BLT.open) { if (!S.realistic/* (no pictures: each press brings the next one, 39m beltPlan) */ && performance.now() - BLT.t > BLT_HOLD && BLT.L.length) beltOpen(e); return }
   const L = beltList(e); if (L.join() != BLT.L.join()) { const k = BLT.L[BLT.sel]; BLT.L = L; if (!L.length) { beltShut(); return } beltDraw(); beltSel(L.indexOf(k)) }
 }
 function beltOpen(e) {
@@ -93,10 +93,11 @@ function slotHud(me) {
   slotBtn('sback', !!Q, Q ? (Q.in || Q.out || Q.small).k : '', Q && !Q.in, free);
 }
 function slotBtn(id, on, k, away, free) {
+  if (S.realistic) { k = ''; away = 0 }/* what hangs there is not told: 86f */
   const b = TB[id]; if (!b) return; const s = (on ? 1 : 0) + k + (away ? 1 : 0);
   if (b.dataset.sl != s) {
     const vis = b.style.display != 'none'; b.dataset.sl = s; b.style.display = on ? '' : 'none'; if (vis != !!on) TLAY.n++;/* the words move over: 86c hudPack */
-    b.textContent = ''; if (k) b.append(slotPic(k)); b.insertAdjacentHTML('beforeend', '<i class="sg">' + svg(id == 'flare' ? 'belt' : 'sback') + '</i>'); b.classList.toggle('aw', !!away);
+    b.textContent = ''; const ic = svg(id == 'flare' ? 'belt' : 'sback'); if (k) b.append(slotPic(k)); b.insertAdjacentHTML('beforeend', k ? '<i class="sg">' + ic + '</i>' : ic); b.classList.toggle('aw', !!away);
   }
   if (b.classList.contains('off') == !!free) b.classList.toggle('off', !free);
 }
@@ -109,8 +110,4 @@ function carryList(e) {
   const K = [e.back, e.fh ? e.tool : e.wt].filter(Boolean).map(t => [t.k, 1]);
   return [['Hands', H.map(k => [k, 1])], ['Chest', wkOn(e) ? [['walkie', 1]] : []], ['Back', K.filter(q => LONGT[q[0]])], ['Belt', [...K.filter(q => !LONGT[q[0]] && !B.some(b => b[0] == q[0])), ...B, ...M]]].filter(q => q[1].length);
 }
-/* in pictures, under the words of the night */
-function carryShow(e) {
-  const L = e && alive(e) ? carryList(e) : [], w = $('pcar'), s = JSON.stringify(L); w.hidden = !L.length; if (w.dataset.s == s) return; w.dataset.s = s; w.textContent = '';
-  for (const [n, T] of L) { const r = el('div', 'pcr'), q = el('span'); q.setAttribute('role', 'list'); for (const [k, c] of T) { const i = el('span', 'pci'); i.setAttribute('role', 'listitem'); i.setAttribute('aria-label', NAMES[k] + (c > 1 ? ', ' + c : '')); i.title = NAMES[k]; i.append(slotPic(k)); if (c > 1) i.append(el('i', null, c)); q.append(i) } r.append(el('b', null, n), q); w.append(r) }
-}
+/* (shown there: 86f carryShow) */

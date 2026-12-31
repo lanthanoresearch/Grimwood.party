@@ -138,8 +138,6 @@ function beltDo(e, code) {
     else { const it = hipOf(e).splice(hipAt(e, k), 1)[0]; if (!it) return false; if (e.tool) e.wt = e.tool; it.o = 1; e.tool = it; e.pk.u = k }
   }
   e.cd = max(e.cd || 0, .25); e.rl = 0; refreshHold(e);
-  /* tell this player what is in their hands now (85-fx-camera-input 'hand') */
-  emit('hand', {id: e.id, k: (inHand(e) || e.lt || {}).k || ''});
   if (k != 'flare') emit('snd', {n: 'pick', p: e.pos, id: e.id});
   return true;
 }

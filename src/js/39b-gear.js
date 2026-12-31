@@ -222,13 +222,13 @@ function gearMeshes() {
   /* revolver rounds: a small carton, a dark band round it */
   const r = M(); box(r, [0, .016, 0], [.038, .016, .026], I3, 29); box(r, [0, .016, 0], [.039, .006, .027], I3, 21);
   /* shotgun shells: a bigger carton with a pale label and a row of brass ends showing at the open top */
-  const sh = M(); box(sh, [0, .024, 0], [.052, .024, .034], I3, 30); box(sh, [0, .03, .0345], [.04, .01, .001], I3, 25);
+  const sh = M(); box(sh, [0, .024, 0], [.052, .024, .034], I3, 30); box(sh, [0, .03, .0345], [.04, .01, .001], I3, 29);
   for (let i = 0; i < 4; i++) sh.tube([[-.03 + i * .02, .046, -.012], [-.03 + i * .02, .052, -.012]], [.0085, .0085], 8, 26, {cap: 26});
   /* first-aid kit: a red tin with a lid, a white cross on top and on both long sides (it hangs on edge at a belt), two
      clasps and a handle */
   const md = M(), RED = 47; box(md, [0, .0215, 0], [.085, .0215, .055], I3, RED); box(md, [0, .0445, 0], [.083, .0025, .053], I3, 21); box(md, [0, .0575, 0], [.086, .0115, .056], I3, RED);
-  box(md, [0, .0695, 0], [.012, .001, .034], I3, 25); box(md, [0, .0695, 0], [.034, .001, .012], I3, 25);
-  for (const z of [-1, 1]) { box(md, [0, .034, z * .0562], [.0085, .025, .001], I3, 25); box(md, [0, .034, z * .0562], [.025, .0085, .001], I3, 25); for (const x of [-.06, .06]) box(md, [x, .046, z * .0565], [.007, .01, .002], I3, 20) }
+  box(md, [0, .0695, 0], [.012, .001, .034], I3, 29); box(md, [0, .0695, 0], [.034, .001, .012], I3, 29);
+  for (const z of [-1, 1]) { box(md, [0, .034, z * .0562], [.0085, .025, .001], I3, 29); box(md, [0, .034, z * .0562], [.025, .0085, .001], I3, 29); for (const x of [-.06, .06]) box(md, [x, .046, z * .0565], [.007, .01, .002], I3, 20) }
   md.tube([[-.03, .069, 0], [-.025, .084, 0], [.025, .084, 0], [.03, .069, 0]], [.0055, .0055, .0055, .0055], 8, 21);
   /* a tourniquet as it is carried: the strap folded back and forth into a flat bundle, its rod along it and the buckle
      round the middle (lying about it is a loose ring, 02-meshes tqMesh) */
@@ -242,7 +242,7 @@ function gearMeshes() {
 let kitrS = null;
 function gearHud(me, al) {
   let t = '';
-  if (al && me && !me.mon && S.kitw && !S.realistic) {
+  if (al && me && !me.mon && tells('kitw')) {
     t = carryList(me).filter(q => q[0] != 'Hands').map(([w, L]) => w + ': ' + L.map(([k, n]) => NAMES[k] + (n > 1 ? ' (' + n + ')' : '')).join(', ')).join('   ');   // (86d)
     if (mapHeld(me) && G.mapSay !== me.tool.id) { G.mapSay = me.tool.id; say((TOUCH ? 'The Use button' : bindLbl('use')) + ' opens the map and folds it again', 4) }   // (once: how it works)
   }

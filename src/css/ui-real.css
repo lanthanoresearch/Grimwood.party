@@ -1,0 +1,32 @@
+/* ===== Realistic mode (86f-realistic): while a night is played nothing stands over the woods but what is named here =====
+   Everything else goes, also what is added later. The monster keeps its own display. */
+body.real>:not(canvas,script,style,section,#hud,#touch,#pz,#bSkip,#stall,#load,#dlg,#cd,#edit,#osk,#navR,#navH,#ph,#chQ,#chP,#chT,#vB,#bfc,#spP,#spN,#turnB,#ctOffer,#atp,#atc,#aimdot,#aimring,.must){display:none!important}
+body.real:not(.realm)>:is(#aimdot,#aimring){display:none!important}
+body.real:not(.ears)>#atc{display:none!important}
+body.real>#chT.kb,body.real>#chT .cht,body.real #chTn,body.real #vB span{display:none!important}
+body.real #hud>:not(#map,#mst,#hitf,.must){display:none!important}
+body.real.ears #hud>#hear{display:block!important}
+/* the touch controls: quiet, without words, counters or anything that lights up to tell you something */
+body.real #touch .bltp,body.real .tb[data-n]::before,body.real .tb[data-lv]::after,body.real .tfb span{display:none!important}
+body.real:not(.realm) .tb{background:rgba(10,12,10,.24);border-color:rgba(235,228,214,.2);color:rgba(241,234,217,.72)}
+body.real:not(.realm) .tb.can{box-shadow:none;opacity:inherit}
+body.real:not(.realm) .tb.on{background:rgba(235,228,214,.24)}
+html.white body.real:not(.realm) .tb{background:rgba(12,14,18,.5)}
+.gup svg{display:none;width:30px;height:30px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.real .gup{min-width:66px;min-height:66px;padding:0;border-radius:50%;background:rgba(10,12,10,.34);border-color:rgba(235,228,214,.3);color:#f1ead9;box-shadow:none}body.real .gup span{display:none}body.real .gup svg{display:block}
+
+/* what you just took in your hands: low at the right, under the hands; on a touch screen by the Belt button (86c hudPack) */
+#grb{position:absolute;left:80%;bottom:calc(26px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:9px;width:max-content;max-width:min(280px,44vw);padding:5px 14px 5px 8px;border-radius:10px;background:rgba(8,10,8,.62);color:#f3ecdd;text-shadow:0 1px 3px #000}
+#grb[hidden]{display:none}#grb .spc{width:52px;flex:none}#grb b{font:400 var(--fs-m)/1.2 var(--sans)}#grb small{display:block;font-size:max(12px,var(--fs-xs));line-height:1.25;color:rgba(243,236,221,.74)}
+#grb.in{animation:grbIn 2s linear both}@keyframes grbIn{0%{opacity:0}6%,88%{opacity:1}100%{opacity:0}}
+.tc #grb .spc{width:44px}.tc #grb{padding:4px 11px 4px 7px;gap:7px}
+body.blt #grb{visibility:hidden}body:not(.tc):has(#ph:not([hidden])) #grb{left:20%}
+
+/* the pause page: what you carry, with its names, and how you are */
+.pcr>.pcy{align-self:center;font-size:var(--fs-s);line-height:1.35;color:var(--ink)}
+
+.pcr>b{flex:none}.pci{width:auto;display:flex;align-items:center;gap:6px;padding-right:9px}.pci .spc{width:42px;flex:none}
+.pcn{font-size:var(--fs-s);line-height:1.15;color:var(--ink)}.pcn small{display:block;font-size:max(12px,var(--fs-xs));color:var(--dim)}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.pmain:has(#pcar:not([hidden])) .lsm{display:none}.pmain{gap:4px}}
+/* a switch realistic mode goes before */
+.sr.over>*{opacity:.5}.sr.over,.sr.over button{cursor:default}
