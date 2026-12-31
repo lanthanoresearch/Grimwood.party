@@ -106,9 +106,9 @@ void main(){float w=worn(vQ,vM),aw=1.;
  if(uRw>.004){A*=1.-.25*uRw;R=mix(R,.30,uRw);sp=mix(sp,.10,uRw);}if(uRw<-.004){float k=smoothstep(.55,.9,vN.y*.5+fb(vec3(q*7.,3.))*.6)*smoothstep(0.,.25,-uRw);A=mix(A,vec3(.24,.26,.29),k);thin*=1.-.8*k;}
  vec3 C=lit(vP,N,Ng,A,R,ao,0.,sp);
  /* what comes through from behind it: red and orange, darker where it is thick. (lKn has been set by lit) */
- if(thin>0.){vec3 T=vec3(.36,.075,.034)*thin*smoothstep(.45,1.,vM.w),S=vec3(0);float b=-dot(Ng,uSunD);if(b>0.)S+=uSunC*shSun(vP,-Ng)*(wxMoon(vP)+7.*uWf.z)*b*(.35+.65*pow(max(dot(-V,uSunD),0.),3.));
+ if(thin>0.){vec3 T=vec3(.30,.078,.044)*thin*smoothstep(.45,1.,vM.w),S=vec3(0);float b=-dot(Ng,uSunD);if(b>0.)S+=uSunC*shSun(vP,-Ng)*(wxMoon(vP)+7.*uWf.z)*b*(.35+.65*pow(max(dot(-V,uSunD),0.),3.));
   for(int i=0;i<uNL;i++){vec3 L=uLP[i].xyz-vP;float d2=dot(L,L),r=uLP[i].w;if(d2>r*r)continue;L*=inversesqrt(d2);float nb=-dot(Ng,L);if(nb<=0.)continue;float at=lAt(i,d2,r);if(uLD[i].w>-1.){float c=dot(-L,uLD[i].xyz),w=uLD[i].w;at*=smoothstep(w,w+.05,c)*(.45+.55*smoothstep(w+.04,1.,c));}S+=uLC[i]*at*sqrt(nb);}
-  C+=T*S*.42;C+=T*vec3(.5,.7,1.)*(N.y<0.?uAmU:uAmD)*.22;}
+  S/=1.+.30*max(S.r,max(S.g,S.b));/* (a torch right behind it does not wash the veins out) */C+=T*S*.42;C+=T*vec3(.5,.7,1.)*(N.y<0.?uAmU:uAmD)*.22;}
  float ri=pow(1.-abs(dot(Ng,V)),3.);C+=vec3(.42,.46,.55)*uAmU*ri*.12*ao;
  o=vec4(C,aw);
 #endif

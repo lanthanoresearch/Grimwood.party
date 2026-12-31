@@ -21,7 +21,7 @@ if (P('cast')) {
   ok(E(`mwText(mwNight())`).includes('Skinwalker'), 'the sunset says which are about: ' + E(`mwText(mwNight())`));
   const cast = (k, n) => J(`castKinds('${k}',${n})`);
   ok(cast('s', 2).join() == '2,2' && new Set(cast('o', 2)).size == 2, 'the Skinwalker alone; one of each with two are two different ones');
-  const r = Array.from({length: 600}, () => cast('r', 1)[0]), n = [0, 1, 2].map(k => r.filter(x => x == k).length); ok(n.every(x => x > 140 && x < 260), `random: about a third each (${n.join(', ')} of 600)`);
+  const r = Array.from({length: 600}, () => cast('r', 1)[0]), n = [0, 1, 2, 3].map(k => r.filter(x => x == k).length); ok(n.every(x => x > 105 && x < 200), `random: about a quarter each (${n.join(', ')} of 600)`);
   ok(E(`mkOf({mon:1,mk:'s'})`) == 's' && E(`mkOf({mon:1,mk:'x'})`) == 'b', 'its letter is known, an unknown one is the Beast');
   const c = J(`(()=>{const P0=LB.players,S0={...SET},so=LB.solo;LB.solo=0;SET.mk='s';SET.mon=3;SET.who='pick';SET.pick=['z1','z2','z3'];LB.players=[P0[0],{...P0[0],id:'q1',pid:'z1',name:'Old',mk:undefined},{...P0[0],id:'q2',pid:'z2',name:'Mid',mk:1},{...P0[0],id:'q3',pid:'z3',name:'New',mk:MKN}];const L=castNight().setup.ents.filter(d=>d.mon).map(d=>[d.name,d.mtype|0]);LB.players=P0;Object.assign(SET,S0);LB.solo=so;return L})()`);
   ok(c.length == 3 && c.every(([n, k]) => n == 'New' ? k == 2 : k == 0), 'somebody whose page does not know it plays the Beast', c);
