@@ -331,7 +331,8 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     return L;
   }
   const loGone = a => { const n = a.lo && a.lo.length; if (n && loWait(a).length != n) tell(a, loSay(a)); };
-  const loSay = a => ({t: 'fr', from: 'server', op: 'lo', L: loWait(a).map(x => ({...x, n: ACC.byId[x.id].name || ''}))});
+  /* its name is words from one person to another: only between adults, as with every chat (owner msg 183). Else it goes without one */
+  const loSay = a => ({t: 'fr', from: 'server', op: 'lo', L: loWait(a).map(x => ({...x, nm: ageOfAcc(a) == 'a' && ageOfAcc(ACC.byId[x.id]) == 'a' ? x.nm : '', n: ACC.byId[x.id].name || ''}))});
   const apOf = a => apIn(a.ap) || undefined;                // the look, for portraits
   const entry = (a, me) => ({id: a.id, fc: a.fc, name: a.name || '', ap: apOf(a), mute: me && me.mute[a.id] ? 1 : 0, ...presFor(a, me)});
   const said = new Map();   // id -> last presence sent to friends (JSON), so only changes go out
@@ -689,7 +690,7 @@ export async function makeSocial({DATA, send, log, txt, clip, wss, gameOf, barre
     if (!ap || !ids.length) return reply({err: 'That loadout cannot be shared.'});
     if (ids.length > LO_MANY) return reply({err: 'Share it with up to ' + LO_MANY + ' friends at a time.'});
     if (!ids.every(id => Object.hasOwn(a.fr, id) && ACC.byId[id])) return reply({err: 'You can only share loadouts with friends.'});
-    const nm = titleOf(typeof m.nm == 'string' ? m.nm.slice(0, 200) : ''), ic = /^[a-z]{1,12}$/.test(m.ic) ? m.ic : '', to = [], no = [];
+    const nm = titleOf(typeof m.nm == 'string' ? m.nm.slice(0, 200) : ''), ic = typeof m.ic == 'string' && /^[a-z]{1,12}$/.test(m.ic) ? m.ic : '', to = [], no = [];
     for (const id of ids) {
       const b = ACC.byId[id], L = loWait(b), n = b.name || 'Your friend';
       if (!b.fr[a.id] || b.blk[a.id]) { no.push(n + ' cannot get it.'); continue; }
