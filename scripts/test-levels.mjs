@@ -72,6 +72,7 @@ ok(W(R('mleft', 'classic', [up], [{id: 9, ok: 0, lv: 1, k: 5}]), 9) == 0 && W(R(
   ok(q({P: [{id: 1, ok: 1}, {id: 2, ai: 1}], M: [{id: 9, k: 0, n: ''}]}) == '1101' && q({P: [{id: 1, ok: 1}, {id: 2, ok: 0, how: 'left', at: 20}], M: [{id: 9, n: ''}]}) == '1101' && q({P: [{id: 1, ok: 1}, {id: 2, ok: 0, how: 'left', at: 400}], M: [{id: 9, n: ''}]}) == '0101', 'alone: only AI, or who left at once');
   ok(q({...two, t: 200}, 1, 60) == '0110' && q({...two, t: 300}, 1, 60) == '0111' && q({...two, t: 60, w: 'people'}) == '0111' && q({P: two.P, M: [{id: 9, k: 3, n: ''}]}, 9) == '0111', 'a morning that came at once is no game; a quick kill is; all of them');
   ok(q({...two, M: [{id: 9, n: ''}], opt: {tough: 0}}) == '1111' && q({...two, M: [{id: 9, n: ''}], opt: {tough: 1}}) == '0111' && q({...two, opt: {tough: 0}}) == '0111', 'AI set to Weak is as easy with friends as alone; a person is not');
+  ok(q({...two, M: [{id: 9, n: '', tf: 0}], opt: {tough: 1}}) == '1111' && q({...two, M: [{id: 9, n: '', tf: 0}, {id: 8, n: '', tf: 3}], opt: {tough: 0}})[0] == '0' && q({...two, M: [{id: 9, n: '', tf: 3}], opt: {tough: 0}})[0] == '0', 'Weak on the card of each monster counts the same, and one that is not weak is enough');
   ok(q({P: [{id: 1, how: 'left', sh: 9}], M: [{id: 9, n: 'Mo'}]}) == '0001', 'who left did nothing');
 }
 

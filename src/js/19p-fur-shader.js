@@ -24,9 +24,9 @@ void main(){
   vec4 r=uQ[int(b)*2],d=uQ[int(b)*2+1];float bs=b==4u||b==17u?uHs:1.;hs+=w*bs;
   if(uKind==0)S+=w*(qrot(r,p*bs)+2.*(r.w*d.xyz-d.w*r.xyz+cross(r.xyz,d.xyz)));
   if(dot(r,q0)<0.)w=-w;qr+=r*w;qd+=d*w;}
- float ql=length(qr);qr/=ql;qd/=ql;
+ float ql=max(length(qr),1e-6);qr/=ql;qd/=ql;
  vec3 P=uK*(uKind==0?S:qrot(qr,p*hs)+2.*(qr.w*qd.xyz-qd.w*qr.xyz+cross(qr.xyz,qd.xyz)));
- vN=qrot(qr,n);
+ vN=qrot(qr,n);vec3 P0=P;
  if(uKind==3){/* tips trail behind the head's motion and stir in the wind */float s=cU.w;P+=uSway.xyz*s*s;
   P+=vec3(sin(uTime*1.9+cP.y*31.+cP.x*17.),0.,cos(uTime*1.6+cP.z*23.))*uSway.w*.006*s*s;
   if(abs(cM.x*255.-30.)<.5){${MON_VS_CARD}}}
@@ -34,6 +34,7 @@ void main(){
   float F_=127.*${HUMF.toFixed(4)},x_=abs(p.x),bw=.004*smoothstep(.03,.068,x_);
   float l=uShL.x*smoothstep(-.001,.008,cA.y*F_)*mix(.25,1.,smoothstep(1.45,.95,atan(x_,p.z-uLand.w)))*smoothstep(uLand.y-.115,uLand.y-.09,p.y)+uShL.y*smoothstep(-.003,.008,cA.x*F_)+uShL.z*smoothstep(-.0015+bw,.003+bw,cA.z*F_)+uShL.w*smoothstep(.5,.6,cU.y)*mix(1.,.35,smoothstep(.010,.028,x_));
   P+=vN*l*uSh*uK;P.y-=l*uSh*uSh*.35*uK;}
+ {vec3 D_=P-P0;float q_=dot(D_,D_);if(badF(q_)||q_>.25)P=P0;}/* (no lock of hair ends far from its root: as 13-charshader) */
 
  vP=P;vR=p;vNr=n;vQ=qr;vM=cM;vA=cA;vL=L;vU=cU;vE=vec2(cN.w,hd);
  gl_Position=uVP*vec4(P,1.);}`;
