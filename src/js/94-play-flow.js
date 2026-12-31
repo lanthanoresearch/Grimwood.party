@@ -1254,7 +1254,8 @@ function buildResume(m) {
   /* someone coming back hears where they stand; someone new is told to find the others */
   const me = G.me;
   if (m.back && me) { G.inAt = performance.now(); say(alive(me) ? 'You are back. ' + (me.mon ? 'Hunt on.' : 'Stay with the others.') : comingBack(me) ? 'You are back in a moment.' : 'You died tonight. You are watching the others.', 4) }
-  else if (m.late) { G.inAt = performance.now(); { const t = loLine(); say(roleLate() || 'You joined the night. Find the others.' + (t && ' ' + t), t ? 6 : 4) } }
+  else if (m.late) { G.inAt = performance.now(); { const t = loLine(); say(roleLate() || 'You joined the night. Find the others.' + (t && ' ' + t), t ? 6 : 4) }
+    if (!S.tut) setTimeout(() => { if (G.phase == 'play' && G.me === me && !S.tut && !coach.on) coach.start() }, 5000) }   // (never played: the tips of a first night; the page How to play would cover a night that is on)
 }
 function lineLeave(then) { Net.send('unline'); LB.line = null; LB.host = false; LB.joining = null; LB.code = ''; Net.room = null; then ? then() : openPlay() }
 $('lnX').onclick = () => lineLeave();

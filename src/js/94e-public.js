@@ -11,7 +11,10 @@ const pubTime = () => (Date.now() + (PB.off || 0)) / 1000;
 const pubName = g => MODES[g.mode].n, pubLand = g => (MAP_TYPES[g.map] || [''])[0], pubTxt = g => pubName(g) + ' · ' + pubLand(g);
 /* what is on: game n, seconds until the next, how many people */
 function pubNow() {
-  const w = Net.who, c = pubClock(pubTime()), pg = w && w.pub && w.pg;
+  const w = Net.who, pg = w && w.pub && w.pg;
+  /* nobody in it: the one that begins when somebody goes in (never one that is nearly over: 55d) */
+  if (!pg && !(w && w.pub)) { const q = pubStartAt(pubTime()); return {n: q.n, left: q.len + PUB_REST, ppl: 0, fresh: 1} }
+  const c = pubClock(pubTime());
   return pg ? {n: pg.n, left: max(0, pg.left - (performance.now() - PB.on) / 1000), ppl: w.pub, shut: pg.shut, mo: pg.mo} : {...c, ppl: w && w.pub || 0};
 }
 const pubNextN = P => max(P.n + 1, pubClock(pubTime() + P.left + 1).n);
@@ -20,7 +23,7 @@ const pubMin = s => s > 90 ? round(s / 60) + ' min left' : 'Nearly over';
 /* ---------- the card: on Play, and first in the open list ---------- */
 function pubCard(b) {
   const P = pubNow(), on = Net.kind == 'online', any = on || Net.kind == 'tabs', g = pubGame(P.n), x = pubGame(pubNextN(P));
-  const T = [any ? pubTxt(g) : 'Needs the game server', any ? (P.shut ? 'Nearly over' : pubMin(P.left)) + (P.ppl ? ' · ' + P.ppl + ' playing' : '') : '', any ? 'Next: ' + pubTxt(x) : ''];
+  const T = [any ? pubTxt(g) : 'Needs the game server', any ? P.fresh ? 'Starts when you jump in' : (P.shut ? 'Nearly over' : pubMin(P.left)) + (P.ppl ? ' · ' + P.ppl + ' playing' : '') : '', any ? 'Next: ' + pubTxt(x) : ''];
   if (!b.querySelector('.pbt')) {
     b.textContent = ''; const ic = el('span', 'pbi'), t = el('span', 'pbt'); ic.setAttribute('aria-hidden', 'true');
     t.append(el('b', null, 'The public game'), el('span', 'pb0'), el('span', 'pb1'), el('span', 'pb2'));
