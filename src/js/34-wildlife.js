@@ -266,7 +266,7 @@ function wilApply(s) { wilFresh(); if (!s || !Array.isArray(s.g)) return; WILS.f
 function wilTick(dt) {
   if (!wilOn()) return; wilFresh();
   if (WIL.gone != GONE.size) { WIL.gone = GONE.size; WIL.cells.clear() }
-  const cam = CAMV.pos || [0, 0, 0], t = G.t, L = WIL.g.filter(g => g);
+  const cam = CAMV.pos || [0, 0, 0], t = max(G.t, wlfNow()), L = WIL.g.filter(g => g);
   for (const g of L) {
     const c = g.c = wilClock(g, t), S = wilStop(g, c); g.near = min(dist2([S.x, 0, S.z], cam), dist2([g.x[0] / 10, 0, g.x[1] / 10], cam)); let d = g.near;
     if (G.host) for (const h of G.ents) if (alive(h)) d = min(d, hypot(h.pos[0] - S.x, h.pos[2] - S.z), hypot(h.pos[0] - g.x[0] / 10, h.pos[2] - g.x[1] / 10));

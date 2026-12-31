@@ -67,6 +67,11 @@ resets, and separate touch layouts for upright and sideways with a first editor.
    - Defaults stay simple: nothing is separated until the player asks for it.
 4. The same screens work fully with keyboard, mouse, controller and touch, fit every phone size, and text never overflows.
 
+## The icons (owner messages 121, 378)
+All pictures of controls are in `80i-control-icons.js`, one family: a grid of 24 with 2 free all round, the page's own line, people with
+solid heads and limbs of 2.5, what matters most solid. Look at every new one at 22 px on a dark screen first. The rest of `IC` (chat,
+microphone, menus) is where its part of the game is.
+
 ## In the game now (81-binds, 80b-jobs, 81a-jobs-ui, 47b-aim-stop)
 - Any key, mouse button, wheel turn (keyboard and mouse) or button, trigger or stick push (controller) for every action, two
   for each. `ACTS` in 81-binds.js is the list with its defaults; the ready-made layouts are `KBL` and `PLY` in 80-settings.js.

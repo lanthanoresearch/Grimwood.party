@@ -15,10 +15,6 @@
    and comes up over most of a second; Less motion (S.calm) makes it dimmer still. */
 const ECHO = {r: [], amb: 0, fire: 0, k: 0, pk: -1, U: new Float32Array(64), I: new Float32Array(64), W: new Float32Array(32), A: new Float32Array(24), wake: new Map(), wild: new WeakMap()};
 const ECHO_MAX = 16, ECHO_EDGE = 6, ECHO_W = [.87, .70];   // the white, as the screen shows it (of 1): usual, with Less motion
-/* what it looks like in the monster's settings and on the touch button: a mouth, and rings of sound going out */
-IC.echo = '<circle cx="5.5" cy="12" r="2"/><path d="M10 8.600a4.800 4.800 0 0 1 0 6.800M13.400 5.600a9 9 0 0 1 0 12.800M16.800 2.800a13 13 0 0 1 0 18.400"/>';
-/* and its click: the mouth, and short strokes out of it */
-IC.click = '<path d="M3.500 13.500c2.200-3.800 7-3.800 9.200 0-2.200 3.400-7 3.400-9.200 0z"/><path d="M5.800 13.500h4.600M15.200 5.800l1.200-3M18 9.200l3-1.400M18.600 13.500h3"/>';
 /* per sound: [how far its wave runs (m), how bright, whose: 0 people, 1 gunfire, 2 its own, 3 water, 4 a monster's] */
 const ECHO_SND = {
   scream: [60, 1, 0], shout: [48, .9, 0], hurt: [32, .8, 0], gasp: [14, .55, 0], sob: [12, .5, 0], grunt: [12, .5, 0], pant: [8, .4, 0], shiv: [6, .4, 0],
