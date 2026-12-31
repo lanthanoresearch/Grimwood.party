@@ -135,7 +135,7 @@ function wilLife(dt) {
 function wlfPlaces() {
   WLF.air = REGL.filter(r => RT[r.t].clr > 14 && h3(r.i, r.j, WIL.seed & 1023) < .5).map((r, k) => ({x: r.x, z: r.z, R: clrOf(r) * .6, i: k})); PONDS.forEach((P, k) => WLF.air.push({x: P.x, z: P.z, R: P.R, i: 90 + k}));
   WLF.frogs = [];
-  PONDS.forEach((P, k) => { for (let i = 0; i < 6; i++) { const a = i * 1.05 + h3(k, i, 5) * .8; let r = P.R * .3, x, z, ok = 0; for (; r < P.R * 1.8; r += .25) { x = P.x + sin(a) * r; z = P.z + cos(a) * r; if (!waterInfo(x, z)) { ok = 1; break } } if (!ok || structNear(x, z, 8)) continue; WLF.frogs.push({x: x + sin(a) * .25, z: z + cos(a) * .25, y: 0, a: a + PI, wx: x - sin(a) * .8, wz: z - cos(a) * .8, i, k, gone: 0, q: 0}) } });
+  PONDS.forEach((P, k) => { for (let i = 0; i < 6; i++) { const a = i * 1.05 + h3(k, i, 5) * .8; let r = P.R * .3, x, z, ok = 0; for (; r < P.R * 1.8; r += .25) { x = P.x + sin(a) * r; z = P.z + cos(a) * r; if (!waterInfo(x, z)) { ok = 1; break } } if (!ok || structNear(x, z, 8)) continue; WLF.frogs.push({x: x + sin(a) * .25, z: z + cos(a) * .25, y: 0, a: a + PI, wx: x - sin(a) * .8, wz: z - cos(a) * .8, i, k, gone: -99, q: 0}) } });
   for (const f of WLF.frogs) f.y = terrainH(f.x, f.z);
 }
 /* fish in the clear shallows, frogs on the bank */
@@ -144,7 +144,7 @@ function wlfWater(dt, cam, t, low) {
   const me = G.me, lights = []; for (const h of hunters()) if (h.lt && h.lt.lit && h.lp && dist(h.lp, cam) < 45) lights.push(h);
   if ((WLF.fc -= dt) <= 0) {/* which fish are near enough to matter: one place looked at per cell of 7 m */
     WLF.fc = .7; const C = 7, R = low ? 2 : 3, cx = floor(cam[0] / C), cz = floor(cam[2] / C), keep = new Map(WLF.fish.map(f => [f.id, f])), out = [];
-    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const X = cx + i, Z = cz + j, id = X + '_' + Z; if (keep.has(id)) { out.push(keep.get(id)); continue } if (hsh(X, Z, 311) > .55) continue; const x = (X + hsh(X, Z, 312)) * C, z = (Z + hsh(X, Z, 313)) * C, w = waterInfo(x, z); if (!w || w.d < .28 || w.turb > .4 || w.spd > 1.8) continue; const n = 1 + floor(hsh(X, Z, 314) * 3); out.push({id, x, z, L: w.L, d: w.d, yaw: w.spd > .05 ? atan2(-w.vx, -w.vz) : hsh(X, Z, 315) * TAU, sp: w.spd, F: Array.from({length: n}, (_, k) => ({ox: 0, oz: 0, tx: 0, tz: 0, s: .26 + .20 * hsh(X, Z, 320 + k), k, ph: k * 2, fr: 0, yw: null}))}) }
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const X = cx + i, Z = cz + j, id = X + '_' + Z; if (keep.has(id)) { out.push(keep.get(id)); continue } if (hsh(X, Z, 311) > .55) continue; const x = (X + hsh(X, Z, 312)) * C, z = (Z + hsh(X, Z, 313)) * C, w = waterInfo(x, z); if (!w || w.d < .28 || w.turb > .4 || w.spd > 1.8) continue; const n = 1 + floor(hsh(X, Z, 314) * 3); out.push({id, x, z, L: w.L, d: w.d, yaw: w.spd > .05 ? atan2(-w.vx, -w.vz) : hsh(X, Z, 315) * TAU, sp: w.spd, F: Array.from({length: n}, (_, k) => ({ox: 0, oz: 0, tx: 0, tz: 0, s: .26 + .20 * hsh(X, Z, 320 + k), k, ph: k * 2, fr: -99, yw: null}))}) }
     WLF.fish = out;
   }
   for (const S of WLF.fish) for (const f of S.F) {
