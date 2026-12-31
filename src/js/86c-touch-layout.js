@@ -160,13 +160,13 @@ function hudPack(force) {
   if (!TOUCH || !TLAY.L || $('hud').hidden || G.phase != 'play') { if (HUDP.on) hudUnpack(); return }
   let s = TLAY.n + '|' + (TLAY.fly ? 1 : 0) + BLT.open + document.body.classList.contains('gone') + document.body.classList.contains('onground') + $('map').hidden + ' ';
   /* the row at the top right can fill up while words are already standing there */
-  for (const i of ['pz', 'chT', 'vB', 'spP']) s += $(i).offsetWidth + ',';
+  for (const i of ['pz', 'chT', 'vB', 'spP', 'bfc']) s += ($(i) ? $(i).offsetWidth : 0) + ',';   // (bfc: boot or forgive, 94l)
   for (const [id] of HUDT) { const e = $(id); if (hudSeen(e)) s += '|' + id + e.textContent + (id == 'mobj' || id == 'pr' ? e.querySelectorAll('[hidden]').length : '') }
   if (s == HUDP.s && !force) return; HUDP.s = s; HUDP.on = 1;
   NAH.bx = null; askPlace.k = '';   // (the words over people look again at what is in their way)
   const o = tlScreen(), L = TLAY.L, B = [o.sl + 8, o.st + 6, o.W - o.sr - 8, o.H - o.sb - 6], mid = [o.W / 2 - 24, o.H / 2 - 24, o.W / 2 + 24, o.H / 2 + 24], T = [];
   const box = e => { const r = e.getBoundingClientRect(); return r.width ? [r.left, r.top, r.right, r.bottom] : null }, put = e => { const r = e && !e.hidden && box(e); if (r) T.push(r) };
-  for (const i of ['pz', 'chT', 'vB', 'spP', 'spN']) put($(i)); if (!$('map').hidden) { put($('map')); put($('mst')) }
+  for (const i of ['pz', 'chT', 'vB', 'spP', 'spN', 'bfc']) put($(i)); if (!$('map').hidden) { put($('map')); put($('mst')) }
   if (BLT.open && BLT.dev == 'touch') T.push(...BLT.R);
   for (const k in TB) put(TB[k]); if (TLAY.fr) T.push(...TLAY.fr); if (S.stick == 'fixed' && S.vis) put($('stk')); T.push(mid);
   for (const [id, ax, hy] of HUDT) {

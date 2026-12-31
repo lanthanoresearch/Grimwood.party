@@ -1,0 +1,49 @@
+/* ===== 'Who can join?' of a Semi game (94k-who-joins) and the question 'Boot or forgive' (94l-boot) ===== */
+.dlg.wjd{width:min(560px,100%);display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:min(720px,100%);overflow:hidden}
+.wjd>#dlgB{min-height:0;min-width:0;display:grid}
+.wj{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(96px,1fr);gap:10px;min-height:0}
+.wjt button{flex:1 1 0;min-width:0;min-height:46px;padding:5px 10px;font-size:var(--fs-m);line-height:1.2;white-space:normal;text-wrap:balance}
+.wjs{margin:0;font-size:var(--fs-m);line-height:1.35;color:var(--dim)}.wjs.low{color:var(--em2)}
+.wjb{display:flex;gap:8px}.wjb[hidden]{display:none}.wjb input{flex:1;min-width:0;min-height:42px;box-sizing:border-box}.wjb .sm{flex:none;min-height:42px;padding:0 16px;font-size:var(--fs-s)}
+.wjb .sm[aria-pressed=true]{background:var(--pg-sel);border-color:var(--pg-selb);color:var(--ink)}
+.wjl{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;display:grid;grid-auto-rows:max-content;gap:5px;padding:2px 2px 10px}
+.wjl h3{margin:8px 2px 1px;font:600 var(--fs-xs)/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}.wjl h3:first-child{margin-top:0}
+.wjr{display:grid;grid-template-columns:38px minmax(0,1fr) 28px;align-items:center;gap:12px;width:100%;min-height:52px;padding:5px 12px 5px 8px;border-radius:10px;border:1px solid var(--line2);background:rgba(236,229,214,.035);text-align:left;font-size:var(--fs-m);transition:background .15s,border-color .15s}
+.wjr:is([hidden]),.wjl h3[hidden],.wjz[hidden]{display:none}
+.wjr:hover{background:rgba(236,229,214,.08)}.wjr .port{width:38px;height:38px}
+.wjn{display:grid;gap:1px;min-width:0}.wjn b{font-weight:400;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wjn small{font-size:max(12px,var(--fs-xs));line-height:1.25;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wjr[aria-pressed=true]{background:var(--pg-sel);border-color:var(--pg-selb)}
+.wjc{display:grid;place-items:center;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--line)}
+.wjc svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.wjr[aria-pressed=true] .wjc{border-color:var(--em);background:var(--em);color:#1a0f08}.wjr[aria-pressed=true] .wjc svg{visibility:visible}
+.wjl .n,.wjl.ex .y{display:none}.wjl.ex .n{display:inline}
+.wjz{margin:14px 6px;color:var(--dim);font-size:var(--fs-m);text-align:center;line-height:1.4}
+/* Create a game: three to pick from */
+.vispick{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row}
+/* the card of a Semi game: its line, Share, and who can join */
+#codeRow.semi .dim{color:var(--ink)}#bWho[hidden],#pcWho[hidden]{display:none}
+/* (what it says first, then its two buttons: beside it where there is room, else under it and as wide as the card) */
+.pcbox:has(#pcWho:not([hidden])),:not(.lhead)>#codeRow.semi{display:flex;flex-flow:row wrap;align-items:center;gap:8px 10px}
+.pcbox:has(#pcWho:not([hidden])) .pcl{flex:0 0 auto}.pcbox:has(#pcWho:not([hidden])) .pco{order:0;flex:999 1 150px;padding:0}.pcbox:has(#pcWho:not([hidden])) .sm{order:1;flex:1 1 auto;justify-content:center}
+:not(.lhead)>#codeRow.semi>div:first-child{flex:999 1 120px;min-width:0}:not(.lhead)>#codeRow.semi .cbt{flex:1 1 auto}:not(.lhead)>#codeRow.semi .cbt .sm{flex:1 1 auto;justify-content:center}
+@media (max-width:420px){.wjt button{padding:5px 6px;font-size:var(--fs-s)}.wjr{gap:10px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){
+ .dlg.wjd{width:min(760px,100%);padding:10px 16px;gap:8px 14px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+ .wjd h2{align-self:center;font-size:20px}.wjd>#dlgB{grid-column:1/-1;grid-row:2}.wjd>#dlgR{grid-column:2;grid-row:1;margin:0}.wjd #dlgR>button{min-height:40px;min-width:88px;flex:none}
+ .wj{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto 1fr;gap:8px 14px}.wjt{flex-direction:column}.wjt button{min-height:44px;flex:none;border-right:0}
+ .wj>.wjl{grid-column:2;grid-row:1/-1}.wjb{align-self:start;flex-wrap:wrap}.wjr{min-height:46px}.wjr .port{width:34px;height:34px}
+}
+/* boot or forgive: a small card, low in the middle while watching (over the name of whoever is watched, between the edges
+   that step to the next one); in the pause and on the results it is part of the page */
+#bfc{position:fixed;z-index:62;left:50%;bottom:calc(62px + var(--sb));transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(400px,calc(100vw - 20px));display:grid;gap:2px;padding:11px 14px 12px;border-radius:12px;background:rgba(14,16,12,.94);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.6);text-align:center;animation:fade .3s both}
+#bfc:is([data-at=pause],[data-at=end]){position:static;transform:none;width:auto;max-width:none;box-shadow:none;background:rgba(14,16,12,.6)}#bfc[data-at=end]{margin:2px 2px 8px}
+/* a short message while the question is up: over it, not across it */
+body:has(>#bfc[data-at=watch]:not([hidden])) #toast{bottom:calc(192px + var(--sb))}
+#bfc[hidden]{display:none}#bfc .bft{font:400 var(--fs-l)/1.25 var(--serif);color:var(--ink);overflow-wrap:anywhere}#bfc .bfs{font-size:max(12px,var(--fs-xs));line-height:1.3;color:var(--dim)}
+.bfr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;justify-content:center}
+.bfr .sm{position:relative;overflow:hidden;min-height:44px;padding:0 16px;gap:8px;display:inline-flex;align-items:center;justify-content:center;font-size:var(--fs-m);flex:1 1 auto;white-space:nowrap}
+.bfr span{position:relative}.bfr .bfk[hidden]{display:none}
+.bfh{position:absolute;inset:0;background:var(--pg-sel);transform:scaleX(var(--h,0));transform-origin:left}
+.bfr kbd{display:inline-block;min-width:22px;padding:3px 6px;border-radius:5px;border:1px solid var(--line);font:600 13px/1 var(--sans);box-sizing:border-box}
+@media (max-width:420px){.bfr .sm{padding:0 11px}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){#bfc{bottom:calc(46px + var(--sb));padding:7px 12px 9px}body:has(>#bfc[data-at=watch]:not([hidden])) #toast{bottom:calc(158px + var(--sb))}.bfr{margin-top:5px}.bfr .sm{min-height:40px;padding:0 9px}#bfc .bft{font-size:var(--fs-m)}}

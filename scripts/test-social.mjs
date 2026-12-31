@@ -176,7 +176,7 @@ try {
     h.send('kick', {code: hc, to: 'x1'}); ok(!!(await x.wait('kicked')), 'the host removes Xena');
     x.send('list', {pid: 'dx1'}); const L = await x.wait('list', m => m.rooms.some(r => r.code == hc)); ok(L && L.rooms.find(r => r.code == hc).out == 1, 'her list marks that game as one she cannot go back into');
     g.send('list'); const L2 = await g.wait('list', m => m.rooms.some(r => r.code == hc)); ok(L2 && !L2.rooms.find(r => r.code == hc).out, 'nobody else\'s does');
-    g.fr('inv', {id: x.me.id, code: hc}); const gi = await g.wait('fr', m => m.op == 'inv' && (m.ok || m.err)); ok(gi && /removed Xena/.test(gi.err || ''), 'another player cannot invite her back in: ' + (gi && gi.err));
+    g.fr('inv', {id: x.me.id, code: hc}); const gi = await g.wait('fr', m => m.op == 'inv' && (m.ok || m.err)); ok(gi && /^Xena cannot join this game/.test(gi.err || ''), 'another player cannot invite her back in: ' + (gi && gi.err));
     h.fr('inv', {id: x.me.id, code: hc}); const hi = await h.wait('fr', m => m.op == 'inv' && (m.ok || m.err)); ok(hi && hi.ok, 'the host can');
     x.send('join', {code: hc, name: 'Xena', pid: 'dx1'}); ok(!!(await h.wait('join', m => m.from == 'x1')), 'and then she gets in again');
     /* the same for someone removed while their connection was gone: the host names them by account */

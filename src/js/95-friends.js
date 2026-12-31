@@ -25,11 +25,13 @@ Object.assign(IC, {
 
 /* ---------- the account ---------- */
 const ACCT = {ready: false, msg: '', showRC: false, adopt: false, link: null, accs: store.get('accs', [])};
+/* this device, whatever account it is signed in to: for the server alone, which keeps whoever is booted out of a game (94l) */
+const DEV_ID = store.get('dv', '') || (() => { const d = rid(20); store.set('dv', d); return d })();
 /* hello: this device's token, or make it an account. adopt: take the account's name, look and settings (after a switch) */
 function acctHello(adopt) {
   if (Net.kind != 'online') return;
   ACCT.adopt = !!adopt;
-  acct('hello', {name: ME.name, ap: outAp(ME.ap), set: S, at: ME.at});
+  acct('hello', {name: ME.name, ap: outAp(ME.ap), set: S, at: ME.at, dv: DEV_ID});
 }
 function acctSet(k, v) { ME[k] = v; if (v == null) store.del(k == 'st' ? 'acst' : k); else store.set(k == 'st' ? 'acst' : k, v) }
 /* what the server says about the account */
