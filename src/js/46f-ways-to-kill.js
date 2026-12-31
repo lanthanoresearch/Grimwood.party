@@ -165,9 +165,11 @@ function endCam(e, dt) {
 
 /* what a player reads while it has somebody (86-hud): the two ways there are now, tapped or held down */
 const END_SAY = {bite: 'bite', half: 'tear in two', throat: 'bite the throat', pull: 'pull the head off', crush: 'crush', knee: 'break the back', rend: 'claw apart', choke: 'strangle', press: 'strangle', snap: 'break the neck', swipe: 'swipe the head off', nape: 'bite the neck'};
-let holdD = {t: -9, d: null};
+let holdD = {t: -9, d: null}, holdV = null;
 function holdLine(m) {
   const v = G.ents.find(x => x.id === m.vic), E = waysOf(m)[v && v.gs || 'f'], dead = v && v.state == 'dead'; if (abs(T0 - holdD.t) > .15) holdD = {t: T0, d: dashAt(m)};
+  /* (a phone has pictures on its buttons, no line of keys: a word, for each new one) */
+  if (DEV == 'touch' && holdV !== m.vic && !dead && v && v.gs) { holdV = m.vic; say('Grab again to ' + END_SAY[E[0]] + ', or hold it to ' + END_SAY[E[1]] + '.', 3) }
   return '#' + jobLbl('slam') + '|' + (holdD.d ? 'Slam into the ' + (holdD.d.how == 'dashTree' ? 'tree' : 'wall') : 'Slam them down') + '. ' + jobLbl('athrow') + ': throw. ' + jobLbl('finish') + ': ' + (dead ? 'wrench' : END_SAY[E[0]] + ', hold to ' + END_SAY[E[1]]) + '. ' + jobLbl('mrel') + ': let go';
 }
 
@@ -274,7 +276,7 @@ function wayPick(m, L) {
 const END_HOW = w => ENDS[w] ? ENDS[w].how : w == 'bite' ? 'head' : w == 'half' ? 'half' : w == 'throat' ? 'neck' : w;
 /* somebody in its hands: what it does with them, from where they are. Whether it ends them there: 50c LEFT.bite */
 function wayHold(m, A, v) {
-  const k = hardOf(m), end = r01() < LEFT.bite[k], O = hunters().filter(o => alive(o) && o !== v && !isLeft(o) && dist(o.pos, m.pos) < 24), L = [], P = {t0: G.t}, E = waysOf(m)[v.gs || 'f'], home = structAt(m.pos[0], m.pos[2]);
+  const k = hardOf(m), end = v.wsp > G.t - 20/* (a blow would have ended them: waySpare) */ || r01() < LEFT.bite[k], O = hunters().filter(o => alive(o) && o !== v && !isLeft(o) && dist(o.pos, m.pos) < 24), L = [], P = {t0: G.t}, E = waysOf(m)[v.gs || 'f'], home = structAt(m.pos[0], m.pos[2]);
   const mate = O.filter(o => o.state == 'ok' && dist(o.pos, m.pos) < 14 && dist(o.pos, m.pos) > 2.5 && los(add(m.pos, [0, 1.8, 0]), add(o.pos, [0, 1.2, 0]))).sort((a, b) => dist(a.pos, m.pos) - dist(b.pos, m.pos))[0];
   const edge = home ? null : wayEdge(m); let near = null, far = null, nd = 7, fd = 11;
   if (!home) treesNear(m.pos[0], m.pos[2], t => { const d = hypot(t.x - m.pos[0], t.z - m.pos[2]), q = [t.x, m.pos[1], t.z]; if (t.r < .15) return; if (d > 1.3 && d < nd) { nd = d; near = q } if (d > 3.2 && d < fd && !rayTree(add(m.pos, [0, 1.6, 0]), add(mix3(m.pos, q, (d - t.r - .6) / d), [0, 1.6, 0]))) { fd = d; far = q } });
@@ -309,8 +311,8 @@ function wayHeld(m, A, I, dt) {
 }
 /* a blow would end them, and it ended the last ones like that: it stays its hand, and takes hold of them instead (46c monHitH) */
 function waySpare(m, H, how) {
-  if (!m.ai || m.human || !(H.life > 0) || H.wsp > G.t - 20 || !wayUsed(m, how) || (H.state != 'ok' && r01() < .3)) return false;
-  H.wsp = G.t; H.lft = {go: 0, t: G.t + 40}; const A = m.ai; A.tg = H.id; A.sel = G.t + 7; A.wg = G.t + 8; A.rest = 0; return true;
+  if (!m.ai || m.human || !(H.life > 0) || !wayUsed(m, how) || (H.wsp > G.t - 20 && H.wsn > 1)) return false;
+  H.wsn = H.wsp > G.t - 20 ? H.wsn + 1 : 1; H.wsp = G.t; H.lft = {go: 0, t: G.t + 40}; const A = m.ai; A.tg = H.id; A.sel = G.t + 7; A.wg = G.t + 8; A.rest = 0; return true;
 }
 /* does it take hold of them instead of striking (50-ai, while it strikes). p: how readily it would anyway */
 function wayGrabs(m, A, h, p) {

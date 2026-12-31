@@ -191,7 +191,8 @@ function stompTarget(m) {
     const P = h.rig && h.rig.w, c = P && P.pel ? mix3(P.pel, P.che || P.pel, .5) : h.pos;
     const v = sub(c, m.pos), r = hypot(v[0], v[2]); if (r > MC.stompR + (lowBody(h) ? 0 : .6) || abs(h.pos[1] - m.pos[1]) > 1.6) continue;
     if (!monCanTouch(m, h)) continue;
-    const cs = r < 1.1 ? 1 : (v[0] * f[0] + v[2] * f[2]) / r, s = (1 - cs) * 5 + r * .3;
+    /* (right at its feet, to a side or behind: a stomp shoves them round it, and it struck at the air in front of it) */
+    const c0 = (v[0] * f[0] + v[2] * f[2]) / max(r, .01), cs = r < 1.35 ? max(c0, .6) : c0, s = (1 - cs) * 5 + r * .3;
     if (lowBody(h)) { if (cs > .35 && s < bs) { bs = s; best = h } }
     else if (cs > .62 && s < st) st = s;
   }

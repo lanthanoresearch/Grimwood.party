@@ -425,7 +425,7 @@ Rig.prototype.ragStep = function (e, dt, G) {
   /* a body flung through the air (thrown, slammed: 85 'fling') keeps its speed until it lands: air barely slows a person */
   const damp_ = (r.fly || e.tb) && !grab ? .998 : GT ? lerp(.995, .955, gw) : live ? (AN || WT || (e.gp || 0) > 0 ? .99 : lerp(.99, .9, smooth(.7, 1.6, r.hit)))/* (winded, they lie still: a limb that was held off by another one kept swinging till they got up) */ : lerp(lerp(.995, .93, settle) * (1 - .4 * rest), .99, prop);
   /* a body in water never sleeps (the flow keeps moving it), nor one with a creature's foot on it */
-  if (!e.frozen && !r.lg && (WT || PU.length || (live && e.gp > 0))) r.sleep = 0;
+  if (!e.frozen && !r.lg && (AN/* (taken hold of where they lay still: they stayed on the ground under its hands) */ || WT || PU.length || (live && e.gp > 0))) r.sleep = 0;
   /* lost to sight, far below: let go of it */
   if (gone > 170 && dead) { r.sleep = 1; r.lost = 1 }
   /* resting: nothing left to simulate, the body stays exactly as it lies */
