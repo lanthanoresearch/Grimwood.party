@@ -88,8 +88,7 @@ async function lobby(w, h, n) {
       noLo:!/loadout/i.test($('plist').textContent+' '+$('lobStage').textContent),
       loadRaw:/fucking/i.test($('plist').textContent+' '+$('lobStage').textContent)}`);
 }
-ok(await E(`lobRankName({n:0})=='Newcomer' && lobRankName({n:7,s:3,k:1})=='Wanderer' && lobRank({n:50,s:30,k:4}).pts > lobRank({n:7,s:3,k:1}).pts`), 'the rank grows with nights played, survived and monster kills');
-ok(await E(`lobRankName({n:500,s:500,k:500})=='Legend' && lobRank({n:1}).name=='Newcomer'`), 'ranks have a top tier and a starting tier');
+ok(await E(`levelOf({n:0}).tag=='Newcomer' && levelOf({n:7,s:3,k:1}).tag=='Wanderer' && levelOf(lobStClean({n:200,g:200,v:120,md:{hunt:{n:90,v:54},obj:{n:4,v:4}}})).tag=='Old Hand, Hunt'`), 'the level comes from wins, games and the mode played most, also after its way over the net (the rest: test-levels)');
 const one = await lobby(1280, 720, 1), few = await lobby(1280, 720, 4), many = await lobby(1280, 720, 12);
 ok(one.inlobby && one.extras == 0 && one.tags == 0 && one.kids == 0 && /Wanderer/.test(one.plist) && one.noLo, 'one player in the lobby: your own figure in the woods, and nothing floating over it', one);
 ok(few.inlobby && few.extras == 3 && few.rigs == 3 && few.tags == 0 && few.kids == 0 && /Wanderer/.test(few.plist) && /Newcomer/.test(few.plist), 'four players in the lobby: everyone stands in the woods and the list shows names and ranks', few);

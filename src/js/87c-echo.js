@@ -25,7 +25,7 @@ const ECHO_SND = {
   yes: [8, .45, 0], no: [8, .45, 0], talk: [12, .5, 0], land: [30, .9, 0], fall: [24, .8, 0], bump: [12, .6, 0], thud: [22, .7, 0], clang: [34, .8, 0], stab: [16, .7, 0],
   crunch: [26, .9, 0], knock: [30, .8, 0], snap: [22, .75, 0], twig: [16, .6, 0], crackb: [30, .8, 0], icec: [24, .8, 0], creak: [10, .45, 0], ignite: [10, .5, 0], snuff: [8, .45, 0], hiss: [10, .5, 0],
   pick: [6, .45, 0], cloth: [5, .35, 0], paper: [5, .35, 0], rustle: [11, .55, 0], jump: [8, .5, 0], whoosh: [10, .5, 0], click: [8, .5, 0], load: [10, .5, 0], rip: [24, .8, 0], tear: [24, .8, 0],
-  roar: [60, .9, 4], growl: [16, .5, 4], pclick: [30, .8, 4], sense: [30, .8, 4], latch: [12, .5, 4], leap: [14, .55, 4], mswing: [10, .45, 4], mdown: [26, .7, 4], mimic: [30, .7, 4]
+  roar: [60, .9, 4], growl: [16, .5, 4], pclick: [30, .8, 4], sense: [30, .8, 4], latch: [12, .5, 4], leap: [14, .55, 4], mswing: [10, .45, 4], mdown: [26, .7, 4], mimic: [30, .7, 4], skturn: [26, .7, 4], skpain: [14, .5, 0], skhum: [9, .4, 0]
 };
 /* footsteps: a crouched creep barely ripples, a walk a little, a run lights the woods round them */
 const echoStep = v => v < .25 ? [3.2, .4, 0] : v < .7 ? [10, .8, 0] : [24, 1.25, 0];

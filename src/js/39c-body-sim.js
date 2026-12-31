@@ -30,7 +30,7 @@ const scareK=e=>e.mon?1:1/statOf(e,'calm');
 function scaredOf(e){
  if(e.mon||!alive(e))return 0;
  let s=0;
- for(const m of monsters()){if(!alive(m))continue;const d=dist(m.pos,e.pos);if(d<30)s=max(s,smooth(30,5,d)*(m.state=='down'?.4:1))}
+ for(const m of monsters()){if(!alive(m)||!monShown(m))continue;const d=dist(m.pos,e.pos);if(d<30)s=max(s,smooth(30,5,d)*(m.state=='down'?.4:1))}
  if(!s)return 0;
  if(!hunters().some(o=>o!==e&&alive(o)&&dist2(o.pos,e.pos)<12))s*=1.25;
  s*=1+.4*clamp(1-e.life/max(1,maxLife(e)));

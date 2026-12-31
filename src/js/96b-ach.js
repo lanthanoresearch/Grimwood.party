@@ -170,7 +170,7 @@ function achLook(N, me, t) {
   /* lying flat, and hiding in tall grass with the monster close */
   if (me.prone) N.lieT += t; else N.lieT = 0;
   if (N.lieT >= 60) achGet('s_still');
-  const M = monsters().filter(achAlive);
+  const M = monsters().filter(m => achAlive(m) && monShown(m)/* (nothing says that it is there while it looks like a person: 53e) */);
   let md = 1e9; for (const m of M) md = min(md, achD2(m.pos, P));
   N.md = md;
   if (md < 3) N.close = 1;
@@ -257,8 +257,9 @@ function achMine1(N, me, e) {
   }
 }
 /* the kinds of death, by the cause the game records (90-menu-ui DIE has the words) */
-const ACH_DIE = {head: 'd_head', half: 'd_half', neck: 'd_neck', claw: 'd_claw', stomp: 'd_stomp', crush: 'd_crush', ram: 'd_ram', bled: 'd_bled', bledA: 'd_bledA', bledL: 'd_bledL', drowned: 'd_drown', shot: 'd_shot', t_boulder: 'd_boulder', limb: 'x_branch', t_torch: 'x_torch'};
-const ACH_MONHOW = /^(head|half|neck|stomp|crush|ram|claw|bled)/;
+const ACH_DIE = {head: 'd_head', half: 'd_half', neck: 'd_neck', claw: 'd_claw', backhand: 'd_claw', stomp: 'd_stomp', crush: 'd_crush', pounce: 'd_crush', ram: 'd_ram', trample: 'd_ram', bled: 'd_bled', bledA: 'd_bledA', bledL: 'd_bledL', drowned: 'd_drown', shot: 'd_shot', t_boulder: 'd_boulder', limb: 'x_branch', t_torch: 'x_torch'};
+/* any way a monster of any kind kills (46c MON_DIE: a Skinwalker's as a person too, 53e), or lets somebody bleed out */
+const achMonHow = how => isMonHow(how) || /^bled/.test(how), ACH_TOOL = /^(mb_|sk_(?!none))/;   // ACH_TOOL: with something it picked up
 function achDead(N, me, e) {
   const v = G.ents.find(x => x.id === e.id), how = String(e.how || ''), p = e.p || (v && v.pos) || [0, 0, 0];
   if (e.id === me.id) { if (!me.mon) achDie(N, me, how, p); return }
@@ -268,7 +269,7 @@ function achDead(N, me, e) {
   if (!me.mon || !achAlive(me)) return;
   /* was it you? Held in your jaws, or you are the monster nearest to them */
   let mine = v.by === me.id;
-  if (!mine && (ACH_MONHOW.test(how) || /^(t_|m_|fell|drowned)/.test(how))) {
+  if (!mine && (achMonHow(how) || /^(t_|fell|drowned)/.test(how))) {
     const M = monsters().filter(m => m !== me && achAlive(m));
     const d = achD2(me.pos, p), far = /^bled/.test(how) ? 40 : 14;
     mine = d < far && M.every(m => achD2(m.pos, p) > d) && !(v.killer != null && G.ents.some(x => x.id === v.killer && !x.mon));
@@ -286,7 +287,7 @@ function achDie(N, me, how, p) {
     id = k && !k.mon ? null : 'd_thrown';
   }
   if (how == 't_boulder' || how == 't_torch') { const k = me.killer != null && G.ents.find(x => x.id === me.killer); if (!k || k.mon) achGet('d_thrown') }
-  if (/^m_/.test(how) && monsters().some(m => achD2(m.pos, p) < 6)) id = 'd_bash';
+  if (ACH_TOOL.test(how)) id = 'd_bash';
   if (id) { achGet(id); achMark('dkinds', id) }
   achCount('deaths');
   /* when and where */
@@ -296,7 +297,7 @@ function achDie(N, me, how, p) {
   if (G.len && G.len - G.t < 30 && G.len - G.t >= -1) achGet('d_dawn');
   if (achCampAt(p)) achGet('d_camp');
   if (G.t - N.hidAt < 1.5 && me.prone) achGet('d_grass');
-  if ((me.wsw || me.under > .3) && ACH_MONHOW.test(how)) achGet('d_swim');
+  if ((me.wsw || me.under > .3) && achMonHow(how)) achGet('d_swim');
   if (me.limb && me.limb.filter(x => !x).length >= 2) achGet('d_limbs');
 }
 /* you, the monster, got someone */
@@ -305,10 +306,10 @@ function achKill(N, me, v, how, p) {
   N.kills.push(G.t);
   if (N.kills.length >= 2 && G.t - N.kills[N.kills.length - 2] <= 20) achGet('m_double');
   if (N.kills.length >= 5) achGet('m_five');
-  const K = {head: 'm_head', half: 'm_half', stomp: 'm_stomp', crush: 'm_crush', ram: 'm_ram'}[how];
+  const K = {head: 'm_head', half: 'm_half', stomp: 'm_stomp', crush: 'm_crush', pounce: 'm_crush', ram: 'm_ram', trample: 'm_ram'}[how];
   if (K) achGet(K);
   if (/^t_/.test(how)) { achGet('m_throw'); if (how == 't_boulder') achGet('m_boulder') }
-  if (/^m_/.test(how)) achGet('m_bash');
+  if (ACH_TOOL.test(how)) achGet('m_bash');
   if (!hunters().some(h => h !== v && achAlive(h) && achD2(h.pos, p) < 40)) achGet('m_alone');
   if (achCampAt(p)) achGet('m_camp');
   if (v.wsw || v.under > .3) achGet('m_water');

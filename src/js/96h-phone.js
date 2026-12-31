@@ -428,7 +428,7 @@ function phFrame(now) {
   if (me) { if (PH.life != null && me.life < PH.life - .5) PH.hurt = Math.min(1.4, PH.hurt + .5 + (PH.life - me.life) * .04); PH.life = me.life }
   PH.hurt = Math.max(0, PH.hurt - dt * 1.6);
   let fear = 0;
-  if (me && alive(me) && G.ents) for (const m of G.ents) if (m.mon && alive(m)) { const d = dist(m.pos, me.pos); fear = Math.max(fear, clamp(1 - (d - 4) / 26)) }
+  if (me && alive(me) && G.ents) for (const m of G.ents) if (m.mon && alive(m) && monShown(m)) { const d = dist(m.pos, me.pos); fear = Math.max(fear, clamp(1 - (d - 4) / 26)) }
   PH.fear += (fear * fear - PH.fear) * Math.min(1, dt * 2);
   const s = g.s, t = PH.t, st = PH.step;
   const amp = (.5 + .5 * mv + run * .9) * s * cm;

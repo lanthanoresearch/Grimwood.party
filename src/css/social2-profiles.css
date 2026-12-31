@@ -88,6 +88,12 @@
 .pfa .txt{min-height:42px;padding:0 8px;text-decoration:none;font-size:var(--fs-s);color:var(--dim)}.pfa .txt:hover{color:var(--ink)}
 .pfa .frtag{min-height:42px;padding:0 16px}
 .pfa-n{font-size:var(--fs-xs);color:var(--dim)}
+/* the level: its name and what it is made of, one mark for each level there is, and the way to the next */
+.pflv{display:grid;gap:8px;padding:12px 14px;border-radius:8px;background:rgba(236,229,214,.035);border:1px solid var(--line2)}
+.pflvt{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px}
+.pflvt b{font:400 var(--fs-xl)/1.1 var(--serif);color:#fff}.pflvt span{font-size:var(--fs-s);color:#f6c3a3}
+.pflvb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;height:4px}.pflvb i{border-radius:2px;background:var(--line)}.pflvb i.on{background:var(--em)}
+.pflvs,.pflv p{margin:0;font-size:var(--fs-s);line-height:1.35;color:var(--dim)}.pflv p{color:var(--ink)}
 /* totals */
 .pft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .pftt{display:grid;align-content:start;gap:3px;padding:10px 12px;border-radius:8px;background:rgba(236,229,214,.035);border:1px solid var(--line2);min-width:0}

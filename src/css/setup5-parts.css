@@ -24,6 +24,7 @@
  #monsec{position:relative}#hostOnly>#monsec>.mstr{position:absolute;right:12px;top:8px;width:auto;min-height:40px;padding:0 12px;gap:8px}.mstr small{flex:none}
  #hostOnly>#monsec>h3{padding-right:340px}#hostOnly>:is(#psec,#monsec)>h3{min-height:30px;display:grid;align-items:center}
  @container osec (max-width:760px){#monsec .osv{display:none}}
+ @container osec (min-width:760.02px){#hostOnly>#monsec>h3{padding-right:392px}}
 }
 
 @media (min-width:900px) and (min-height:501px) and (max-height:860px){
@@ -47,4 +48,5 @@
  #hostOnly>section>:last-child{margin-bottom:0}
  #sWake>button{font-size:12px}
 }
+@media (max-width:699.98px) and (max-aspect-ratio:4/5){#monsec.shut .osv{white-space:normal;text-wrap:pretty}}
 @media (prefers-reduced-motion:reduce){.osc{transition:none!important}}

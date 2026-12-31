@@ -198,7 +198,7 @@ function lobPoseUI() {
    First whoever talks, just came or is pointed at, then those nearest to you. A tap on a person is a tap on their row. */
 const LOBN = {el: new Map(), sig: '', at: []};
 function lobNameEls() {
-  const B = $('lobNames'), R = LOB_SC.roster || [], c = LB.host ? SET : LB.cfg || SET, wish = (LB.host ? SET.who : c.who || 'rand') == 'rand' && setMon(c) > 0;
+  const B = $('lobNames'), R = LOB_SC.roster || [], c = LB.host ? SET : LB.cfg || SET, wish = mcChance();
   const boss = LB.players[0] && LB.players[0].id, sig = JSON.stringify(R.map(p => [p.id, p.name, p.role, p.id == boss, monWill(p)])) + wish; if (sig == LOBN.sig) return; LOBN.sig = sig;
   const was = LOBN.el; LOBN.el = new Map(); B.textContent = '';
   for (const p of R) { const o = was.get(p.id) || {on: 0, pos: 0}, e = el('span', 'wn' + (p.me ? ' me' : '')); e.append(el('span', 'wnt', p.me ? 'You' : p.name)); if (p.id == boss && R.length > 1) e.append(lobHost());

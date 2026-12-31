@@ -250,7 +250,7 @@ function monVAO(vtx, idx) {
 /* the sculpt takes a phone seconds, and it is made while the game runs: a slice at a time, a frame drawn in between */
 let sculptT = 0;
 /* the night needs it and it is not there yet (a slow phone at the end of the sunset, somebody who comes in late): longer slices, never an unseen monster for long */
-const sculptMs = () => MS.pale || !G ? 12 : G.phase == 'play' ? 250 : G.phase == 'cut' && G.ct > CUTL - 5 ? 60 : 12;
+const sculptMs = () => MS.pale || MS.skin || !G ? 12 : G.phase == 'play' ? 250 : G.phase == 'cut' && G.ct > CUTL - 5 ? 60 : 12;
 const sculptDue = () => performance.now() - sculptT > sculptMs() && !document.hidden;
 const sculptRest = () => new Promise(r => setTimeout(() => { sculptT = performance.now(); r() }, 0));
 /* first: called when there is enough to draw (the coarse sculpt and claws); the fine ones for close up come after */

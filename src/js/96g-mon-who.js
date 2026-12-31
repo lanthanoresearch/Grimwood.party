@@ -1,8 +1,7 @@
 /* ===== Who plays the monster tonight (owner msg 94) =====
    Everyone in a game is told who plays each monster, as a short label: "Monster: Mara", "Monster: AI"; with two
    monsters both are named.
-   - The lobby roster says it as soon as it is decided (the host, picked people or the AI; Random is drawn when the
-     night starts): mwLobbyLine(), called once at the end of lobbyUI (94-play-flow).
+   - The lobby shows each monster and who plays it under the list of people (94l-mon-pick).
    - The sunset: a card while the sun goes down: what the game is, big, and who the monster is under it (msg 110). Someone who joins mid-night gets the same card.
    - The pause screen and the results say it too.
    Every entity with e.mon counts as a monster (any kind). Friends come from the friends list (95-friends). */
@@ -28,35 +27,32 @@ function mwEnt(e) {
   return {k: 'ai'};
 }
 /* tonight's monsters, from the night itself */
-/* (which kind each is, 39b-monsters: only said when a Pale One is among them; the Beast alone stays 'the monster') */
-const mwNight = () => { const M = G.ents ? G.ents.filter(e => e.mon) : [], w = M.some(isPale); return M.map(e => w ? {...mwEnt(e), mt: mtOf(e).n} : mwEnt(e)) };
-/* the lobby: null while it is still to be drawn (Random), else who it will be */
+/* (which kind each is, 39b-monsters: only said when one of the others is among them; the Beast alone stays 'the monster') */
+const mwNight = () => { const M = G.ents ? G.ents.filter(e => e.mon) : [], w = M.some(mtypeOf); return M.map(e => ({...mwEnt(e), ...(w ? {mt: mtOf(e).n} : {}), ...(M.length > 1 ? {nth: monCalled(e)} : {})})) };
+/* the lobby: null while all of them are still to be drawn, else who it will be, and who is drawn when the night starts (k: 'r') */
+const MT_ANY = 'Random kind';
 function mwLobby() {
-  const c = LB.host ? SET : LB.cfg || {}, nm = setMon(c);
-  if (!nm) return [];   // no monster tonight
-  if (LB.solo) { const w = SET.soloWho; return w == 'me' ? [{k: 'you', n: myName()}] : w == 'ai' ? Array.from({length: nm}, () => ({k: 'ai'})) : null }
-  const who = c.who || 'rand';
-  if (who == 'rand') return null;
-  const L = who == 'ai' ? [] : LB.players.filter(p => monWill(p)).map(mwPlayer);
-  if (who == 'pick' && !L.length) return 'pick';
-  /* the places left go to the AI, as castNight does, while there is room in the night */
-  const cap = clamp(+(c.max || c.ppl) || 8, 2, GAME_MAX);
-  const ai = who == 'ai' ? nm : max(0, min(nm - L.length, cap - LB.players.length));
-  for (let i = 0; i < ai; i++) L.push({k: 'ai'});
-  return L;
+  const L = mcNow(), al = LB.host && LB.solo, kd = !mcAllB(L.map(s => s.k)); if (!L.length) return [];   // no monster tonight
+  if (!al && L.every(s => !mcWho(s) && s.w != 'a')) return null; if (al && L[0].w == 'r') return null;
+  return L.map(s => { const p = mcWho(s), T = MTYPES[mcKind(s.k)], x = p ? mwPlayer(p) : {k: s.w == 'a' ? 'ai' : 'r'}; return kd ? {...x, mt: T ? T.n : MT_ANY} : x });
 }
 /* one short label, as parts: ['', text] plain, ['b', name] a name, ['i', note] a quiet note (owner msg 110: say what it
    is, never how it works): "Monster: Mara", "Monster: AI", "Monsters: you and Mara", "You are the monster" */
 function mwParts(L) {
   const two = Array.isArray(L) && L.length > 1, one = !(two || !Array.isArray(L) && setMon(LB.host ? SET : LB.cfg || {}) > 1);
   const H = ['', one ? 'Monster: ' : 'Monsters: '];
-  if (L == 'pick') return [H, ['b', LB.host ? 'nobody picked yet' : 'the host picks']];
   if (!L) return [H, ['b', 'random']];
   if (!L.length) return [['', 'No monster tonight']];
+  /* one of several: which one you are, and who the others are: "You are the second monster, with Mara and AI" */
+  const mine = two && L.find(x => x.k == 'you' && x.nth); if (mine) {
+    const P = [['', 'You are '], ['b', lowA(mine.nth)], ['', ', with ']], R = L.filter(x => x !== mine);
+    R.forEach((x, i) => { if (i) P.push(['', ' and ']); P.push(['b', x.k == 'ai' ? 'AI' : x.n]); if (x.mt || x.away) P.push(['i', ' (' + [x.mt && lowA(x.mt), x.away && 'away'].filter(Boolean).join(', ') + ')']) });
+    return P;
+  }
   if (L.some(x => x.mt)) {   // kinds: "Monster: the Pale One, played by Mara"
-    if (!two && L[0].k == 'you') return [['', 'You are '], ['b', lowA(L[0].mt)]];
+    if (!two && L[0].k == 'you') return [['', 'You are '], ['b', L[0].mt == MT_ANY ? 'the monster' : lowA(L[0].mt)], ...(L[0].mt == MT_ANY ? [['i', ' (random kind)']] : [])];
     if (L.every(x => x.k == 'ai')) return [H, ['b', mwKinds(L)]];
-    const P = [H]; L.forEach((x, i) => { if (i) P.push(['', i == L.length - 1 ? ' and ' : ', ']); P.push(['b', x.k == 'you' ? 'you' : x.k == 'ai' ? 'AI' : x.n], ['i', ' (' + lowA(x.mt) + (x.away ? ', away' : '') + ')']) });
+    const P = [H]; L.forEach((x, i) => { if (i) P.push(['', i == L.length - 1 ? ' and ' : ', ']); P.push(['b', x.k == 'you' ? 'you' : x.k == 'ai' ? 'AI' : x.k == 'r' ? 'somebody by chance' : x.n], ['i', ' (' + lowA(x.mt) + (x.away ? ', away' : '') + ')']) });
     return P;
   }
   if (L.every(x => x.k == 'ai')) return [H, ['b', 'AI']];
@@ -66,7 +62,7 @@ function mwParts(L) {
   const na = L.filter(x => x.k == 'ai').length, S = [...L.filter(x => x.k != 'ai'), ...na ? [{k: 'ai'}] : []];
   S.forEach((x, i) => {
     if (i) P.push(['', i == S.length - 1 ? ' and ' : ', ']);
-    P.push(['b', x.k == 'you' ? 'you' : x.k == 'ai' ? na > 1 ? na + ' AI' : 'AI' : x.n]);
+    P.push(['b', x.k == 'you' ? 'you' : x.k == 'ai' ? na > 1 ? na + ' AI' : 'AI' : x.k == 'r' ? 'somebody by chance' : x.n]);
     if (x.away) P.push(['i', ' (away)']);
   });
   return P;
@@ -74,8 +70,9 @@ function mwParts(L) {
 const lowA = n => n[0].toLowerCase() + n.slice(1);
 /* the AI's kinds: 'the Pale One', 'the Beast and the Pale One', 'two Pale Ones' */
 function mwKinds(L) {
-  const S = MTYPES.map(t => [t.n, L.filter(x => x.mt == t.n).length]).filter(s => s[1]);
-  return S.map(([n, c]) => c > 1 ? ['two', 'three'][c - 2] + ' ' + n.slice(4) + 's' : lowA(n)).join(' and ');
+  const S = [...MTYPES, {n: MT_ANY}].map(t => [t.n, L.filter(x => x.mt == t.n).length]).filter(s => s[1]);
+  const W = S.map(([n, c]) => n == MT_ANY ? c > 1 ? NUMS[c] + ' random kinds' : 'a random kind' : c > 1 ? NUMS[c] + ' ' + n.slice(4) + 's' : lowA(n));
+  return W.length > 2 ? W.slice(0, -1).join(', ') + ' and ' + W[W.length - 1] : W.join(' and ');
 }
 const mwText = L => mwParts(L).map(p => p[1]).join('');
 /* write the sentence into an element (only when it changed) */
@@ -83,15 +80,6 @@ function mwWrite(E, L) {
   const P = mwParts(L), k = JSON.stringify(P);
   if (E.dataset.k == k) return; E.dataset.k = k; E.textContent = '';
   for (const [t, x] of P) E.append(t ? el(t, null, x) : document.createTextNode(x));
-}
-
-/* ---------- the lobby roster: one line under the people ---------- */
-function mwLobbyLine() {
-  let E = $('lwho');
-  if (!E) { const ul = $('plist'); if (!ul) return; E = el('p', 'mwho'); E.id = 'lwho'; E.setAttribute('aria-live', 'polite'); ul.after(E) }
-  /* alone with AI the setup row already says what you play */
-  E.hidden = !!LB.solo;
-  if (!LB.solo) mwWrite(E, mwLobby());
 }
 
 /* ---------- the sunset card (and the same for someone who joins mid-night) ---------- */

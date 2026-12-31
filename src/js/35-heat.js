@@ -102,7 +102,8 @@ const HEATB = new WeakMap();
 function heatVec(e) {
   let hd = 1, to = 1, li = 1, w = 1;
   if (e.gib) { if (!HEATB.has(e)) HEATB.set(e, T0); return [1, 1, 1, .62 * exp(-(T0 - HEATB.get(e)) / 70)] }
-  if (e.mon) w = .95;
+  if (e.of) e = e.of;/* a Skinwalker as a person is as cold as itself (53e) */
+  if (e.mon) w = .95 * monHeat(e);
   else if (e.state == 'dead') w = .82 * exp(-max(0, G.t - (e.deadAt ?? G.t)) / 75) + .04;
   if (!e.mon && typeof heatOf == 'function') {
     const r = heatOf(e);

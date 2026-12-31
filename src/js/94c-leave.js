@@ -219,8 +219,8 @@ function lvResult(out) {
 /* how many walked out of it: not someone who was standing in the woods, disconnected */
 const lvOut = R => R.P.filter(p => p.ok && !p.aw).length;
 /* the results' words for those two (92-cutscenes riseHead, riseLine) */
-const lvWho = R => (R.M || []).filter(m => m.lv).map(m => cleanName(m.n) || 'The monster');
-const lvHead = R => R.w == 'mleft' ? 'The monster left' : R.w == 'away' ? 'Nobody came back' : R.w == 'monster' && R.P.length && R.P.every(p => p.how == 'left') ? 'Everyone left' : null;
+const lvWho = R => (R.M || []).filter(m => m.lv).map(m => cleanName(m.n) || kindName(m.sk ?? R.M.indexOf(m), resKinds(R)));
+const lvHead = R => R.w == 'mleft' ? (R.M || []).length > 1 ? 'The monsters left' : 'The monster left' : R.w == 'away' ? 'Nobody came back' : R.w == 'monster' && R.P.length && R.P.every(p => p.how == 'left') ? 'Everyone left' : null;
 function lvLine(R) {
   const s = lvOut(R), n = lvWho(R);
   if (R.w == 'mleft') return (n.length > 1 ? n.join(' and ') : n[0] || 'The monster') + ' left the game after ' + clk(R.t) + ', so the night ends here.' + (s ? ' ' + (s == 1 ? 'One person' : s + ' people') + ' walked out.' : '');
@@ -372,7 +372,7 @@ function lvCred(R) {
     const k = Object.keys(G.pids).find(k => G.pids[k] == d.id && /^-?a/.test(k)); if (!k) continue;
     const p = R.P.find(p => p.id == d.id), m = R.M.find(p => p.id == d.id), q = p || m; if (!q) continue;
     const mp = R.opt && R.opt.map;
-    L.push({k: k.replace('-', ''), d: {n: 1, s: lived(p) && R.w != 'away' && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1}});
+    L.push({k: k.replace('-', ''), d: {n: 1, s: lived(p) && R.w != 'away' && R.M.length ? 1 : 0 /* (nothing to survive without a monster) */, k: m ? m.k || 0 : 0, m: m ? 1 : 0, t: +R.t || 0, w: q.wl || 0, x: p ? p.sh || 0 : 0, mp: mp != null ? +mp : 1, v: nightWin(R, d.id), mo: R.md && R.md.m || undefined, id: G.setup.mid}});
   }
   L.push(...roleCred(R));   // (those who gave a monster back, 94f)
   if (L.length) Net.send('cred', {L});

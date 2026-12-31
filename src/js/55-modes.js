@@ -176,7 +176,7 @@ function modeStart(s) {
 /* the words at the start, when the sunset is over (85: replaces 'Stay alive until dawn.') */
 function modeIntro() {
   const me = G.me, id = modeId(); if (!me) return;
-  const w = G.setup.wake > 0 ? ' It wakes in ' + (G.setup.wake < 60 ? G.setup.wake + ' seconds.' : G.setup.wake / 60 + (G.setup.wake == 60 ? ' minute.' : ' minutes.')) : '';
+  const w = G.setup.wake > 0 ? (monsters().length > 1 ? ' They wake in ' : ' It wakes in ') + (G.setup.wake < 60 ? G.setup.wake + ' seconds.' : G.setup.wake / 60 + (G.setup.wake == 60 ? ' minute.' : ' minutes.')) : '';
   clearTimeout(modeIntro.t); modeIntro.t = setTimeout(() => modeTell(1), 5200);
   if (me.mon) { say(G.setup.wake > 0 ? 'You are waking up. Wait.' : goalOf(me), 4.5); return }
   say(goalOf(me) + w, 5);
@@ -242,7 +242,7 @@ function huntHowls() {
   for (const m of monsters()) {
     if (!alive(m)) continue;
     if (m.hwN == null) { m.hwN = G.t + 25 + random() * 10; (G.md.hn ||= {})[m.id] = round(m.hwN) }
-    if (G.t >= m.hwN) { m.hwN = G.t + 38 + random() * 14; (G.md.hn ||= {})[m.id] = round(m.hwN); huntHeard(m, 1) }
+    if (G.t >= m.hwN && monShown(m)/* (not as a person: 53e) */) { m.hwN = G.t + 38 + random() * 14; (G.md.hn ||= {})[m.id] = round(m.hwN); huntHeard(m, 1) }
   }
 }
 /* the hunters know where it is now: it howled (1), or it was hit (0, no sound) */
@@ -595,9 +595,9 @@ const monWon = R => /^(monster|time|lost)$/.test(R.w);
 function modeHead(R) {
   const id = R.md && R.md.m; if (!id) return null;
   if (R.w == 'last') return R.P.filter(p => p.ok).length > 1 ? 'Last ones standing' : 'Last one standing';
-  if (id == 'hunt' && R.w == 'monster') return 'It hunted them down';
+  if (id == 'hunt' && R.w == 'monster') return (R.M.length > 1 ? 'They' : 'It') + ' hunted them down';
   if (id == 'classic') return R.w == 'lost' ? 'The night had you all' : null;
-  return ({esc: 'They got out', time: R.M.length > 1 ? 'The monsters got away' : 'The monster got away', lost: id == 'night' ? 'The night had you all' : 'Nobody got out', people: id == 'hunt' ? 'They hunted it down' : null, dawn: id == 'night' ? 'Morning' : null}[R.w]) || null;
+  return ({esc: 'They got out', time: R.M.length > 1 ? 'The monsters got away' : 'The monster got away', lost: id == 'night' ? 'The night had you all' : 'Nobody got out', people: id == 'hunt' ? 'They hunted ' + (R.M.length > 1 ? 'them all' : 'it') + ' down' : null, dawn: id == 'night' ? 'Morning' : null}[R.w]) || null;
 }
 function modeLine(R) {
   const id = R.md && R.md.m; if (!id) return null;
@@ -606,8 +606,8 @@ function modeLine(R) {
   if (id == 'classic') return null;
   const o = R.P.filter(p => p.out).length, n = R.P.length, dn = R.P.reduce((a, p) => a + (p.dn || (p.ok ? 0 : 1)), 0);
   if (R.w == 'esc') return (id == 'obj' && R.md.gn > 1 ? (R.md.gn == 2 ? 'Both' : 'All ' + R.md.gn) + ' objectives done. ' : '') + o + ' of ' + n + (o == 1 ? ' made it out in ' : ' made it out in ') + clk(R.t) + '.';
-  if (R.w == 'monster' && id == 'obj' && R.md.gn) return R.md.gd + ' of ' + R.md.gn + ' objectives done before it got them all.';
-  if (R.w == 'monster' && id == 'hunt') return 'Nobody was left to hunt it after ' + clk(R.t) + '.';
+  if (R.w == 'monster' && id == 'obj' && R.md.gn) return R.md.gd + ' of ' + R.md.gn + ' objectives done before ' + (R.M.length > 1 ? 'the monsters' : 'it') + ' got them all.';
+  if (R.w == 'monster' && id == 'hunt') return 'Nobody was left to hunt ' + (R.M.length > 1 ? 'them' : 'it') + ' after ' + clk(R.t) + '.';
   if (R.w == 'time') return (R.M.length > 1 ? 'They lived through the night.' : 'It lived through the night.') + (dn ? ' The hunters died ' + dn + (dn == 1 ? ' time.' : ' times.') : '');
   if (R.w == 'lost') return id == 'night' ? 'Everyone who was really there was dead after ' + clk(R.t) + '.' : R.len ? 'Dawn came and nobody had got out.' : 'Time was up and nobody had got out.';
   if (R.w == 'people' && id == 'hunt') return 'It took ' + clk(R.t) + ' and ' + dn + (dn == 1 ? ' death.' : ' deaths.');

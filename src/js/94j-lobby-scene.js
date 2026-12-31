@@ -1,5 +1,5 @@
 /* ===== The lobby people area =====
-   Ranks (a simple name from the nights a player has played, survived and won as the monster), and the open lobby as a
+   What a lobby knows of somebody's totals (their level: 79-levels), and the open lobby as a
    party in the woods (docs/work/lobby-ring.md): a big fire in the clearing and everybody in one wide ring round it, in the
    loadout and the pose they picked (11e-poses, 94k). The ring opens up as people come: they walk in out of the dark and take
    their place, and walk off again when they leave. You stand nearest the camera, which fits the whole ring to the free part of
@@ -7,20 +7,10 @@
    The scene only lives while the lobby is open: the menu's own person and monster are kept as they are and restored
    when it closes. */
 
-const LOB_RANKS = [
-  {name: 'Newcomer', at: 0},
-  {name: 'Wanderer', at: 30},
-  {name: 'Woodsman', at: 80},
-  {name: 'Tracker', at: 160},
-  {name: 'Nightwatch', at: 280},
-  {name: 'Survivor', at: 440},
-  {name: 'Old Hand', at: 650},
-  {name: 'Legend', at: 900},
-];
+/* somebody's totals, as they travel with a lobby: what their level needs (79-levels), of the modes only the one played most */
 function lobStClean(st) {
-  st = st && typeof st == 'object' ? st : {};
-  const c = v => { const n = Math.floor(+v); return Number.isFinite(n) ? Math.max(0, Math.min(1e9, n)) : 0 };
-  return {n: c(st.n), s: c(st.s), k: c(st.k)};
+  const o = levelSt(st), f = levelMode(o);
+  return {n: o.n, s: o.s, k: o.k, m: o.m, g: o.g, v: o.v, md: f ? {[f.k]: {n: f.n, v: f.v}} : undefined};
 }
 /* your own totals, with the nights still waiting on this device to reach the server */
 function lobStMine() {
@@ -28,15 +18,6 @@ function lobStMine() {
   try { if (typeof statWithQueue == 'function') st = statWithQueue(st || {}); } catch (e) {}
   return lobStClean(st);
 }
-/* nights played count, and surviving and killing as the monster count more */
-function lobRank(st) {
-  const s = lobStClean(st), pts = s.n * 6 + s.s * 8 + s.k * 10;
-  let i = 0; while (i + 1 < LOB_RANKS.length && pts >= LOB_RANKS[i + 1].at) i++;
-  const cur = LOB_RANKS[i], next = LOB_RANKS[i + 1] || null;
-  const pct = next ? Math.max(0, Math.min(1, (pts - cur.at) / (next.at - cur.at))) : 1;
-  return {name: cur.name, tier: i, pts, next: next ? next.name : '', pct, n: s.n, s: s.s, k: s.k};
-}
-const lobRankName = st => lobRank(st).name;
 
 const LOB_SC = {on: 0, sig: '', roster: null, ents: new Map(), gone: [], mine: null, seq: 0, d: 0, R: 0, orb: {yaw: 0, pitch: 0}, idle: 0, sway: 0, fire: null};
 const LOB_Z = 5.4;          // the fire: in front of the menu's lamp post

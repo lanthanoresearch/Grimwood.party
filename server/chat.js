@@ -59,6 +59,15 @@ function limiter() {
   };
 }
 
+/* the page's own filter for a title somebody typed (a shared loadout's name), as a player with the family-friendly filter on sees it:
+   cleaned, and nothing at all when it holds personal details. '' for everything when the file cannot be read */
+export function loadTitles(root, log) {
+  try {
+    const ctx = vm.createContext({atob: s => Buffer.from(s, 'base64').toString('binary'), Buffer});
+    return vm.runInContext(readFileSync(join(root, 'src/js/71-filter.js'), 'utf8') + '\n;(s => { const t = limitText(s, TITLE_MAX); return piiFind(t) ? "" : cleanTitle(t) })', ctx);
+  } catch (e) { log('names of shared loadouts: the filter is unavailable (' + e.message + '), they go without one'); return () => ''; }
+}
+
 /* the page's own personal-details detector, so both sides agree on what is refused */
 function loadPii(root, log) {
   try {

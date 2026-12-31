@@ -40,8 +40,8 @@ function tentMove(e) {
 /* the host, once a step: who runs, falls, is thrown or walks as a giant into it */
 function tentsHost(dt) {
   if (!G.host) return;
-  for (const e of G.ents) {
-    if (e.state == 'held' || e.state == 'pinned') continue;
+  for (const e0 of G.ents) {
+    const e = skinNow(e0); if (e.state == 'held' || e.state == 'pinned') continue;
     const r = structAt(e.pos[0], e.pos[2]); if (!r || r.t != 'camp') continue;
     const k = tentK(r); if (k > 1) continue;
     const [u, w] = toLoc(r, e.pos[0], e.pos[2]), y = e.pos[1] - r.h, a = abs(u), b = abs(w), v = hypot(e.vel[0], e.vel[2]); if (y > 1.35) continue;
@@ -130,7 +130,7 @@ function tentStep(t, dt, B) {
 /* the bodies near it, as balls in its frame */
 function tentBalls(r) {
   const B = [], put = (q, R, up) => { if (!q) return; const [u, w] = toLoc(r, q[0], q[2]); if (abs(u) < 2.4 && abs(w) < 2.6) B.push([u, q[1] - r.h, w, R, up]) };
-  for (const e of G.ents) { if (hypot(e.pos[0] - r.x, e.pos[2] - r.z) > (e.mon ? 5 : 3.4)) continue; const P = e.rig && e.rig.w; if (!P || !P.pel) continue; const k = e.mon ? 2.3 : 1;
+  for (const e0 of G.ents) { const e = skinNow(e0); if (hypot(e.pos[0] - r.x, e.pos[2] - r.z) > (e.mon ? 5 : 3.4)) continue; const P = e.rig && e.rig.w; if (!P || !P.pel) continue; const k = e.mon ? 2.3 : 1;
     if (!e.mon && tentK(r) && e.state == 'ok' && !e.crouch) { put([P.pel[0], P.hea ? P.hea[1] : P.pel[1] + .7, P.pel[2]], .27, 1); continue }
     for (const [n, R] of [['hea', .14], ['che', .21], ['pel', .2], ['knL', .1], ['knR', .1], ['anL', .1], ['anR', .1], ['wrL', .08], ['wrR', .08], ['elL', .08], ['elR', .08]]) put(P[n], R * k) }
   return B;

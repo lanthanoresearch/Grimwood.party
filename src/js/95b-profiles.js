@@ -294,7 +294,7 @@ function profDraw() {
   if (mine && !frOnline()) info.append(el('p', 'frempty', Net.kind == 'tabs' ? 'There is no game server here. Your profile, friends and code live on the game server.' : 'You are offline. Your profile comes up to date when the game reaches its server.'));
   /* totals from play */
   const st = mine ? statWithQueue(p.st || ME.st || {}) : p.st;
-  if (st) info.append(sec('Nights in the woods'), statTiles(st));
+  if (st) info.append(sec('Level'), levelBox(st), sec('Nights in the woods'), statTiles(st));
   /* achievements */
   if (p.ach) info.append(...achBlock(p.ach, mine));
   /* your loadouts: look at your person in each one (choosing one makes it the one you play) */
@@ -372,12 +372,23 @@ function blkAsk(p) {
 function statWithQueue(st) {
   const Q = store.get('statq', []).filter(x => x && x.d && (!x.id || x.id == ME.id));
   if (!Q.length) return st;
-  const o = {...st, mp: {...(st.mp || {})}};
+  let o = {...st, mp: {...(st.mp || {})}};
   for (const {d} of Q) {
-    for (const k of ['n', 's', 'k', 'm', 't', 'w', 'x']) o[k] = (+o[k] || 0) + (+d[k] || 0);
+    o = {...o, ...levelAdd(o, d)};
+    for (const k of ['t', 'w', 'x']) o[k] = (+o[k] || 0) + (+d[k] || 0);
     if (d.mp != null) o.mp[d.mp] = (o.mp[d.mp] || 0) + 1;
   }
   return o;
+}
+/* the level, what it is made of, and what is missing to the next one (79-levels) */
+function levelBox(st) {
+  const L = levelOf(st), b = el('div', 'pflv'), t = el('div', 'pflvt'), say = el('div', 'pflvs');
+  const pc = (v, n) => round(100 * v / n) + '%', games = n => n + (n == 1 ? ' game' : ' games');
+  t.append(el('b', null, L.name), el('span', null, L.pct == null ? 'No games yet' : L.pct + '% won in ' + games(L.g)));
+  say.append(el('span', null, L.mode ? 'Plays ' + L.mode.name + ' most: ' + pc(L.mode.v, L.mode.n) + ' won in ' + games(L.mode.n) : L.g ? 'No favourite mode yet' : 'Play a game to start.'));
+  const bar = el('div', 'pflvb'); bar.setAttribute('aria-hidden', 'true'); bar.append(...LEVELS.map((x, i) => el('i', i <= L.i ? 'on' : '')));
+  b.append(t, bar, say, el('p', null, levelNext(L)));
+  return b;
 }
 /* the totals, as tiles: the big number and what it counts */
 function statTiles(st) {

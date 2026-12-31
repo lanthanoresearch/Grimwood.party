@@ -47,10 +47,12 @@ await tap('sMon', 3); ok(await seen('whoRow') && await E(`castNight().setup.ents
 /* what is the monster's own is under Advanced options, and goes back with the rest */
 ok(await E(`(()=>{openAdv();const a=$('advMon').getBoundingClientRect().height>0;$('sTough').querySelector('[data-v="3"]').click();$('tMnv').click();const b=!$('bAdvR').disabled&&SET.opt.tough==3&&SET.opt.mnv===false;advReset();const c=SET.opt.tough==1&&SET.opt.mnv===undefined&&$('bAdvR').disabled;$('sTough').querySelector('[data-v="2"]').click();closeAdv();return a&&b&&c&&/Tough monsters/.test($('advSum').textContent)&&!$('hostOnly').querySelector('#sTough')})()`), 'its strength and its power are under Advanced options, and Reset brings them back');
 /* with friends: picked by hand, up to as many as there are */
-await E(`menuScene();hostGame(0);LB.code='KRTM';for(let i=0;i<4;i++)LB.players.push({...LB.players[0],id:'q'+i,pid:'z'+i,role:'m',name:'P'+i});SET.who='pick';SET.mon=3;SET.pick=[];lobbyUI();for(let i=1;i<5;i++)$('plist').querySelectorAll('.prow')[i].click();0`);
-ok(await E(`SET.pick.join()`) == 'z1,z2,z3' && await E(`$('lwho').textContent`) == 'Monsters: P1, P2 and P3', 'with friends: the last three who were tapped are the three', await J(`[SET.pick,$('lwho').textContent]`));
-await tap('sMon', 0); ok(await E(`!$('plist').querySelector('.prow,.mon')&&$('lwho').textContent=='No monster tonight'`) && !await seen('roleRow'), '  none: nobody can be picked, and the list says so', await E(`$('lwho').textContent`)); await shot('friends-none');
-await tap('sMon', 2); ok(await E(`SET.pick.join()`) == 'z2,z3', '  two: the last two of them');
+const card = (i, nm) => E(`mcAskWho(${i});[...$('dlgB').querySelectorAll('.mcl button')].find(b=>b.querySelector('b').textContent=='${nm}').click();0`);   // (94l: the card's button, then somebody in the list)
+await E(`menuScene();hostGame(0);LB.code='KRTM';for(let i=0;i<4;i++)LB.players.push({...LB.players[0],id:'q'+i,pid:'z'+i,role:'m',name:'P'+i});SET.who='ai';SET.mon=3;SET.pick=[];lobbyUI();0`); for (const i of [1, 2, 3]) await card(i - 1, 'P' + i);
+ok(await E(`SET.pick.join()`) == 'z1,z2,z3' && await E(`mwText(mwLobby())`) == 'Monsters: P1, P2 and P3', 'with friends: three people picked, one for each monster', await J(`[SET.pick,mwText(mwLobby())]`));
+await card(0, 'P3'); ok(await E(`SET.pick.join()`) == 'z3,z2,z1', '  somebody who is another one already changes places', await J(`SET.pick`));
+await tap('sMon', 2); ok(await E(`SET.pick.join()`) == 'z3,z2', '  two: the first two of them');
+await E(`LB.locked=1;LB.stage=0;SET.mon=0;lobbyUI();0`); ok(await E(`!$('plist').querySelector('.mon')&&$('lwho').textContent=='No monster tonight'&&$('lwho').disabled`) && !await seen('roleRow'), '  none: nobody can be picked, and the lobby says so', await E(`$('lwho').textContent`)); await shot('friends-none');
 //@more
 ok(!errs.length, 'no page errors', errs.slice(0, 5));
 await b.close(); console.log(fails ? fails + ' failed' : 'monster setup ok'); process.exit(fails ? 1 : 0);

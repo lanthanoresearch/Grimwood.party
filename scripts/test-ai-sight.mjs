@@ -64,6 +64,7 @@ if (!only || only == 'dist') {
     check(r('monster/open/moon/prone') < r('monster/open/moon/stand') * .6, 'lying down is much harder to see than standing');
     check(r('monster/open/moon/walk') >= r('monster/open/moon/stand'), 'moving is easier to see than keeping still');
     if (process.env.MK == 'p') check(r('heat/open/dark/stand') <= r('monster/open/dark/stand') + 6, `its sight shows sounds: a silent body in the dark is no plainer than to its eyes (${r('heat/open/dark/stand')} m)`);
+    else if (process.env.MK == 's') check(R['heat/open/dark/stand'] === R['monster/open/dark/stand'] && r('monster/open/dark/stand') > r('hunter/open/dark/stand'), `it has no other sight, and its own is better than a person's (${r('monster/open/dark/stand')} m in the dark)`);
     else {
       check(r('heat/open/dark/stand') >= 40, `its heat sight finds a warm body in the dark (${r('heat/open/dark/stand')} m)`);
       check(r('heat/grass/dark/prone') < r('heat/open/dark/prone'), 'cover still helps against heat sight');

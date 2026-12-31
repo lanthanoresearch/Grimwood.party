@@ -2,8 +2,8 @@
 
 Owner message 88 (verbatim in docs/OWNER_REQUESTS.md).
 
-## What is built: two kinds (owner messages 88, 113, 114, 168, 177, 178, 337, 342, 345)
-The flying one (three-monsters.md) is not built and nowhere shown.
+## What is built (owner messages 88, 113, 114, 168, 177, 178, 337, 342, 345)
+The Skinwalker has its own notes: skinwalker.md. The flying one (four-monsters.md) is not built and nowhere shown. This page is about the first two.
 
 | | The Beast | The Pale One |
 |---|---|---|
@@ -76,11 +76,11 @@ come, else at the sunset. `paleTurn` (11e) turns its head and ears to what it he
 finds them there only by touch or by opening its plain eyes.
 **Its voice** (69p-pale-voice.js): the game asks for the usual names; `paleSnd` turns them into its own when the monster is a Pale One.
 
-**Choosing it**: Setup, Monsters, "Which monster": The Beast, The Pale One, Random, One of each (two monsters or more). `SET.mk` b, p, r, o;
-default b. Drawn when the night starts (`castKinds`). A page from before this sends no `mk: 1` when it joins: whoever plays on one is
-always cast as the Beast, and sees a Pale One of somebody else as a Beast. The public game: `PUB_MK` in 94b-modes-ui.js, one word
-('r': either, drawn for each game).
-**Where it is said**: the sunset, pause and results name the kinds only when a Pale One is about; a Beast alone stays "the monster".
+**Choosing it**: Setup, Monsters: a card for each monster, who plays it and which kind (monster-picker.md). The older setting `SET.mk` (b, p, s, r any,
+o all different) is still written and read. A page from before this sends no `mk` when it joins: whoever plays on one is always cast as the
+Beast, and sees another kind of somebody else as a Beast; Random keeps to the kinds that everybody's page knows. The public game: `PUB_MK` in 94b-modes-ui.js, one word
+('r': any of them, drawn for each game).
+**Where it is said**: the sunset, pause and results name the kinds only when another than the Beast is about; a Beast alone stays "the monster".
 
 Tests: `node scripts/test-pale.mjs` (Node), `node scripts/test-pale-net.mjs` (Node: four pages, late join, host change, an older page), `node scripts/test-pale-setup.mjs` (browser). Every monster test runs with it too: `MK=p node scripts/test-monster-....mjs`.
 Pictures: `node scripts/shots-white.mjs` (its sight, every situation), `node scripts/shots-see.mjs` (plain eyes of a person, the Beast and the

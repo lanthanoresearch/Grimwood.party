@@ -258,7 +258,7 @@ function wxHeat() { const W = wxAt(); return (1 - .28 * W.r) * (1 - .22 * smooth
 /* insects and frogs near a listener: silent in a hush, in rain, and round a monster (0 singing .. 1 silent) */
 function wxHush(p) {
   const W = wxAt(); let h = max(W.hush, .7 * smooth(.6, .95, W.w));
-  if (G.phase == 'play') for (const m of monsters()) if (alive(m)) h = max(h, smooth(52, 24, dist(m.pos, p)));
+  if (G.phase == 'play') for (const m of monsters()) if (alive(m) && monShown(m)) h = max(h, smooth(52, 24, dist(m.pos, p)));
   return h;
 }
 

@@ -75,6 +75,7 @@ function monLead(H, t) {
 function monLunge(m, dt) {
   const a = m.anim; if (!a) return null;
   /* a barge keeps its gallop going; a stomp walks it into place over the body (46c-monster-combat) */
+  if (a.n == 'barge' && mfOf(m, 'barge').mv) return fightSpringMove(m, a, dt);
   if (a.n == 'barge') return a.t < .5 ? [sin(m.yaw), cos(m.yaw), max(MC.bargeV, a.v0 * (1 - .35 * a.t))] : null;
   if (a.n == 'stomp') return m.ground ? stompMove(m, a, dt) : null;
   if (a.n != 'claw' && a.n != 'bash' && a.n != 'grab') return null;
@@ -94,7 +95,7 @@ function monLunge(m, dt) {
   else m.yaw = dampA(m.yaw, a.hd, 20, dt);
   if (m.at) m.yaw = y0;
   /* run on along the heading until where they will be is within reach */
-  const v = sub(L, m.pos), reach = a.n == 'bash' ? 2.1 : a.n == 'claw' ? 1.75 /* a swipe wants room for the arm to come round */ : MA.stop, hx = sin(a.hd), hz = cos(a.hd), ahead = v[0] * hx + v[2] * hz;
+  const v = sub(L, m.pos), reach = a.n == 'bash' ? 2.1 : a.n == 'claw' ? 1.75 /* a swipe wants room for the arm to come round */ : mfOf(m, 'grab').stop, hx = sin(a.hd), hz = cos(a.hd), ahead = v[0] * hx + v[2] * hz;
   if (ahead <= reach) return [0, 0, 0];
   const sp = min(MA.lunge, (ahead - reach) / left);
   m.vel[0] = hx * sp; m.vel[2] = hz * sp; m.wv = [m.vel[0], m.vel[2]];
