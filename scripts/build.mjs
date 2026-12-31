@@ -24,9 +24,10 @@ const raw = [strip(rd('src/html/head.html')), '<style>', css, '</style></head><b
   '<script>', '{', js, '}', '</script></body></html>'].join('\n') + '\n';
 // The build id is a hash of the page and the assets. The page carries it (<meta name="gw-build">), version.json
 // publishes it, and the service worker's cache is named after it, so a running game can tell when a newer one is out.
-let assetsSig = '';
+let assetsSig = '', hashes = '';
 try { const walk = d => readdirSync(join(root, d), {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
-  assetsSig = walk('assets').sort().map(f => f + readFileSync(join(root, f)).length).join(); } catch (e) {}
+  const H = walk('assets').sort().map(f => [f, createHash('sha256').update(readFileSync(join(root, f))).digest('hex').slice(0, 10)]);
+  assetsSig = H.join(); hashes = H.filter(([f]) => /\.(webp|bin)$/.test(f)).map(([f, h]) => `'${f}': '${h}'`).join(', '); } catch (e) {}   // (the service worker's: src/sw.js)
 // Icons keep their file names, so every reference to them carries ?v=<hash of the icon files>. When the icons
 // change, the addresses change, and browsers, the service worker and installed apps fetch the new ones.
 const iconFiles = readdirSync(join(root, 'icons')).filter(f => f.endsWith('.png')).sort();
@@ -35,7 +36,7 @@ const withIconV = s => s.replace(/(icons\/[\w.-]+\.png)(\?v=\w+)?/g, `$1?v=${ico
 const build = createHash('sha256').update(raw + assetsSig + iconV).digest('hex').slice(0, 12);
 const out = withIconV(raw.replace('__BUILD__', build));
 // the service worker shows friends' names in notifications through the game's own family-friendly filter
-const sw = withIconV(rd('src/sw.js').replace('__VERSION__', build).replace('/*__FILTER__*/', () => strip(rd('src/js/71-filter.js'))));
+const sw = withIconV(rd('src/sw.js').replace('__VERSION__', build).replace('/*__HASH__*/', hashes).replace('/*__FILTER__*/', () => strip(rd('src/js/71-filter.js'))));
 const manifest = withIconV(rd('manifest.webmanifest'));
 // favicon.ico (browsers ask for it on their own): an ICO holding the 32 and 64 px PNGs
 const ico = (() => { const pngs = ['favicon-32.png', 'favicon-64.png'].map(f => readFileSync(join(root, 'icons', f)));

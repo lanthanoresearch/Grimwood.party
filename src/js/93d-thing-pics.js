@@ -42,9 +42,19 @@ function picEl(key, cls = 'tpc') {
   return p;
 }
 const picAt = i => { const c = THPIC.cols, r = ceil(THPIC.of.length / c); return (i % c) / (c - 1) * 100 + '% ' + floor(i / c) / (r - 1) * 100 + '%' };
-function picLoad() {
-  if (picLoad.on) return; picLoad.on = 1;
-  document.documentElement.style.setProperty('--things', `url("assets/ui/things.webp${location.protocol == 'file:' ? '' : '?v=' + THPIC.v}")`);
+/* the sheet is asked for once, as the first of all files (boot, 90-menu-ui), and unpacked beforehand: a page of pictures is
+   there when it is opened, whatever else is still on its way. Until then every picture is a quiet empty tile of its own size
+   (:root without .pics). Lost on the way, it is asked for again */
+function picLoad(n = 0) {
+  if (picLoad.on || typeof Image == 'undefined') return; picLoad.on = 1;
+  const file = location.protocol == 'file:', url = 'assets/ui/things.webp' + (file ? '' : '?v=' + THPIC.v), root = document.documentElement;
+  const show = u => new Promise((ok, no) => {
+    const im = picLoad.im = new Image(); im.onerror = no; im.src = u;   // (held on to: it stays unpacked)
+    im.onload = () => { const there = () => { root.style.setProperty('--things', `url("${u}")`); root.classList.add('pics'); ok() }; im.decode ? im.decode().then(there, there) : there() };
+  });
+  /* (as a blob of the page's own: a picture by its address is asked for again once the service worker has taken over) */
+  (file ? show(url) : Promise.resolve().then(() => fetch(url, {priority: 'high'})).then(r => r.ok ? r.blob() : Promise.reject()).then(b => show(URL.createObjectURL(b))))
+    .catch(() => { picLoad.on = 0; if (n < 6) setTimeout(() => picLoad(n + 1), 1500 * (n + 1)) });
 }
 /* a choice as a button: its picture and its word, the full name for whoever has the page read out */
 function picBtn(f, i, name) {

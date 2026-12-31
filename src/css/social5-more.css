@@ -9,7 +9,7 @@
 .lzl{align-content:start;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));grid-auto-rows:max-content;gap:var(--s4)}
 .lzg{position:relative;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.03)}
 /* the pictures: a strip that stops on each one; the ring of the focus is drawn over them */
-.lzs{position:relative;overflow:hidden;background:#07090a}
+.lzs{position:relative;overflow:hidden;background:#141712}
 .lzv{display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;outline:none;cursor:pointer}
 .lzv::-webkit-scrollbar{display:none}
 .lzv img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;-webkit-user-drag:none}
