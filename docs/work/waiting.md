@@ -40,7 +40,7 @@ Owner message 340: "definitely make those new additions". Order: bugs and qualit
 - [ ] **Rare finds: full body armour, and heat and night goggles in one** (msg 146, 133, medium, missing). No armour anywhere in src/js. nvg and thg are still two separate goggles (HEADK in 39b-gear.js). Of the rare finds only the Gatling gun is in.
 - [ ] **Right- or left-handed people** (msg 118, medium, missing). No setting. The only trace is src/js/93d-quick-build.js:173 reading a field 'lh' that nothing sets.
 - [ ] **Word suggestions on the controller keyboard, and a choice whether the phone's keyboard opens by itself** (msg 160, 285, small, missing). src/js/97c-osk.js has no suggestions; there is no such setting in 80-settings.js.
-- [ ] **Notifications chosen per friend, and quiet hours** (msg 126, medium, missing). Nothing for it in src/js/95-friends.js or server/social.js.
+- [x] **Notifications chosen per friend, and quiet hours** (msg 126). **Done:** for every friend Everything, Only invites or Nothing (their dots, their profile, Settings); quiet hours with the account, by its own clock, decided on the server (95g-quiet.js, social.js quietIn, scripts/test-quiet-hours.mjs).
 - [x] DROPPED by the owner (msg 352: "The torch and flashlight will do"): **Hold any weapon higher or lower, not only the torch** (msg 102, small, missing). Only the torch has a height (src/js/48-torch.js, S.torch; the action 'torch' in 81-binds.js is 'Torch higher'). The flashlight gets the same heights as the torch instead (w352/flash).
 - [ ] **Developer controls behind a secret code, with players told when something is changed** (msg 136, large, missing). No such code in src/js or server/.
 

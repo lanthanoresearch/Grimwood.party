@@ -108,10 +108,11 @@ function phLine(l) {
 }
 /* something new: a beep, a shake of the handset in your hand, a nudge of the controller or touch phone, and the chat
    button's number (96f). seen: it is on the screen you are reading */
-function phNew(seen) {
-  phBeep('in');
+function phNew(seen, hush) {
+  if (!hush) phBeep('in');
   const B = $('phB'); B.classList.remove('new'); void B.offsetWidth; B.classList.add('new');   // the little light blinks
   if (PH.st != 'down') { PH.buzz = seen ? .5 : 1; return }
+  if (hush) return;
   if (DEV == 'pad' && typeof rumble == 'function') rumble(.25, 120); else if (DEV == 'touch' && S.shake && navigator.vibrate) try { navigator.vibrate(35) } catch (e) {}
 }
 /* Settings, Voice and chat, 'Show new messages during a night' (off unless you turn it on; owner msg 117): what came in
@@ -291,7 +292,7 @@ function phDm(id) {
   if (!phNight() || chatWhy()) return false;
   const on = PH.st != 'down' && PH.thread == id;
   if (on) dmRead(id);
-  phNew(on); if (!on) { const f = frById(id), l = dmLast(id); phPop((cleanName(f && f.name) || 'A friend') + ' (private)', l && !l.bad ? cleanText(l.x, CHAT_MAX) : 'New message') }
+  phNew(on, !mayRing(id)); if (!on && hearsAll(id)) { const f = frById(id), l = dmLast(id); phPop((cleanName(f && f.name) || 'A friend') + ' (private)', l && !l.bad ? cleanText(l.x, CHAT_MAX) : 'New message') }
   phDraw(); return true;
 }
 keepBox($('phK2')).onclick = () => { if (PH.st == 'type' && ($('phI').value.trim() || phAgain())) $('phC').requestSubmit(); else phOpen('type') };

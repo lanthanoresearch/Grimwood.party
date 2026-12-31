@@ -341,7 +341,7 @@ function profActs(p, rel) {
     if (myGameCode() && f.id) { const sent = invOut(f, myGameCode()); if (sent) B('Cancel invite', 'sm', () => { frUninvite(f); profSync() }, 'x', 'uninv'); else B('Invite', cls(), () => { frInvite(f); profSync() }, 'mail', 'inv') }
     if (joinable(f)) B('Join', cls(), () => frJoin(f.code, f.name), 'door', 'join');
     if (f.id && frCanMsg()) { const u = DM.unread[f.id] || 0, b = B('Message', cls(), () => chpShow('dm', f.id), 'msg', 'msg'); if (u) { b.append(el('i', 'badge', String(u))); b.setAttribute('aria-label', 'Message ' + nm + ', ' + u + ' unread') } }
-    B(f.mute ? 'Unmute' : 'Mute', 'sm', () => { Net.send('fr', {op: 'mute', id: p.id, v: f.mute ? 0 : 1}); toast(f.mute ? 'You will hear about ' + nm + ' again.' : 'No more notifications about ' + nm + '.') }, f.mute ? 'bell' : 'bell0', 'mute');
+    B(f.id && hearOf(f) != 'all' ? f.mute ? 'You hear nothing' : 'Only invites' : 'Notifications', 'sm', () => hearAsk({id: p.id, name: p.name, ...f}), f.mute ? 'bell0' : 'bell', 'mute');
     B('Remove friend', 'txt', () => frRemove({id: p.id, name: p.name}), null, 'rm');
   } else if (rel == 'in') {
     const r = FR.rin.find(r => r.id == p.id) || {id: p.id, fc: p.fc, name: p.name};
