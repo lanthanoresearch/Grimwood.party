@@ -44,6 +44,9 @@ function vwStep(P, r, g) {
   if (P.wk > 0) { P.wkAt = now; vwOn(P) } else if (P.wn && now - P.wkAt > 8) vwOff(P);
   return P.wk;
 }
+/* where the one takes over from the other it is no louder than the plain voice was there, and at its full strength once that is
+   nearly gone (some 50 m in the open): walking apart, nobody suddenly shouts */
+const vwEase = g => .42 + .58 * (1 - smooth(.09, VW.near, g));
 /* its way to the ears: behind the leveller, past distance, walls and direction, to where all the voices go */
 function vwOn(P) {
   const c = VC.ctx, q = Math.round((P.wqs || 0) * 50) / 50;
@@ -72,8 +75,8 @@ function vwCore() {
     run(x, y) {
       const N = y.length, sr = this.sr; let e = 0; if (x) for (let i = 0; i < N; i++) e += x[i] * x[i];
       e = Math.sqrt(e / N); this.lvl += (e - this.lvl) * (e > this.lvl ? .8 : Math.min(1, N / sr / .05));
-      /* somebody speaks: it opens at once, and shuts a third of a second after the last sound */
-      if (this.lvl > .012) { if (!this.open) { this.open = 1; this.age = 0; this.clk = 1 } this.hold = .34 * sr } else if (this.open && (this.hold -= N) <= 0) { this.open = 0; this.tail = .13 * sr }
+      /* somebody speaks: it opens at once, and shuts half a second after the last sound (not with every breath) */
+      if (this.lvl > .012) { if (!this.open) { this.open = 1; this.age = 0; this.clk = 1 } this.hold = .5 * sr } else if (this.open && (this.hold -= N) <= 0) { this.open = 0; this.tail = .13 * sr }
       if (!this.open && this.tail <= 0) { y.fill(0); if (this.hiss) { this.z.fill(0); this.hiss = this.v = this.cr = 0 } return }
       const q = this.q, bad = 1 - q, got = lim(q / .22, 0, 1), miss = lim((.78 - q) / .7, 0, 1), miss2 = miss * miss * .55 + miss * .3;   // got: does anything get there at all; miss2: how much of the time is lost
       const loud = .35 + .65 * lim(q / .3, 0, 1), hs = (.010 + .075 * bad * bad) * loud, crP = (5 + 85 * bad) / sr, crA = (.10 + .42 * bad) * loud, bits = 40 - 24 * bad, step = sr / (8800 - 2600 * bad);

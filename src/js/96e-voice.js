@@ -773,7 +773,7 @@ function vTick() {
       }
     }
     /* over the walkie-talkie (96d-voice-walkie): then not the plain one, and the change from one to the other is soft */
-    const wk = vwStep(P, r, g), ow = 1 - wk * wk; if (P.wn) P.wv.gain.setTargetAtTime(VW.vol * vol * wk, now, .04);
+    const wk = vwStep(P, r, g), ow = 1 - wk * wk; if (P.wn) P.wv.gain.setTargetAtTime(VW.vol * vwEase(g) * vol * wk, now, .04);
     P.g = Math.max(g * ow, wk * Math.min(.6, (P.wqs || 0) * 2)) * vol; P.rule = r;
     P.vol.gain.setTargetAtTime(g * ow * vol, now, .05);
     P.lp.frequency.setTargetAtTime(fc, now, .08);

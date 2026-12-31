@@ -67,6 +67,7 @@ if (has('rules') || has('thing')) {
     /* walking away and back, a metre at a time */
     E(W(1, 1, 0) + ';wat(B,0,8);wgo();window.WALK=[];for(const s of[1,-1])for(let i=0;i<=40;i++){wat(B,0,s>0?8+i:48-i);wat(C,3,s>0?8+i:48-i);const r=wgo(20);WALK.push([B.pos[2],r.b.plain,r.b.wk,r.c.plain])}0');
     const walk = J('WALK'), outW = walk.slice(0, 41), back = walk.slice(41), chg = L => L.slice(1).filter((w, i) => (w[2] > w[1]) != (L[i][2] > L[i][1])), a1 = chg(outW), b1 = chg(back); ok(a1.length == 1 && b1.length == 1 && a1[0][0] > b1[0][0] + 3, `walking off it changes once, at ${a1[0]?.[0]} m, and coming back once, at ${b1[0]?.[0]} m`);
+    ok(a1[0]?.[2] < .48 && outW.at(-1)[2] > .7, 'where it takes over it is softer, so that nobody suddenly shouts', `${a1[0]?.[2]} there, ${outW.at(-1)[2]} at ${outW.at(-1)[0]} m`);
     ok(outW.every(w => w[1] + w[2] > .2), 'never a hole between the two'); ok(walk.every(w => w[3] > 0 && Math.abs(w[3] - E(`voiceNear(hypot(3,${w[0]}))`)) < .03), 'and somebody without one is heard at every step as ever');
     E('wat(B,0,20);wgo();window.FL=0;window.F0=VC.peers.get("bb").far;for(let i=0;i<200;i++){wat(B,0,20+3.4*sin(i*.9));wgo(2);const f=VC.peers.get("bb").far;if(f!=F0){FL++;F0=f}}0'); ok(E('FL') <= 1, 'stepping to and fro at the edge: no flipping', E('FL') + ' changes in 200 steps');
     E('wat(B,0,14);vOcc=()=>({walls:2,hill:0,trees:0});0'); r = go(''); ok(r.b.wk > .5 && !r.b.plain, 'fourteen metres off but behind two walls: over the walkie-talkie'); E('vOcc=()=>({walls:0,hill:0,trees:0});0');

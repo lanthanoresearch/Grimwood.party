@@ -30,7 +30,9 @@ as they always do (hold to talk, tap, open mic) is heard by everybody else with 
   amount of gear; often two together, one alone is no use), but only in online games.
 - AI people never pick or look for one, and what they carry is not changed.
 - Drop with empty hands puts it down. A hard blow can tear it off (1 in 10). The dead leave it.
-- It changes over at about 24 m in the open going away and at 16 m coming back; through walls sooner. If it hardly gets through
+- It changes over at about 24 m in the open going away and at 16 m coming back; through walls sooner. There it is about as loud as the plain
+  voice was, and grows to its full strength by about 50 m (`vwEase`), so walking apart never makes anybody louder at one step. It shuts half a
+  second after the last sound: a breath between two sentences makes no click. If it hardly gets through
   and the plain voice still does, the plain voice stays: nobody is worse off for having one.
 - No names of talkers in a night (owner message 121), so nothing on the screen says who it is; the Voice page's list does.
 - The server's limits did not change: it already lets everybody in a game talk to everybody (the lobby does).

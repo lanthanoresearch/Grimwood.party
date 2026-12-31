@@ -70,7 +70,7 @@ function thingStats(T) {
   else if (GUNS[m]) {
     put('Shot damage', MON_GUN[m] ?? 0); if (GUN_R[m]) put('Gun reach', fmtLen(GUN_R[m]));
     put('Holds', GUNS[m].cap); if (WPN[m]) put('Swing', WPN[m].d);
-  } else if (WPN[m] && !['tq', 'map', 'decoy'].includes(m)) {
+  } else if (WPN[m] && !['tq', 'map', 'decoy', 'walkie'].includes(m)) {
     put('Damage', WPN[m].d); put('Reach', fmtLen(WPN[m].r)); if (THROWD[m]) put('Throw', THROWD[m]);
   }
   if (m == 'torch' || m == 'flash') { put('Seen from', fmtLen(lightSeen(m))); put('Lasts', _tn1((m == 'torch' ? TORCH_T : FLASH_T) / 60) + ' min') }
