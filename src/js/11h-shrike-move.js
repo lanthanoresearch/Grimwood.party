@@ -26,12 +26,6 @@ const shrLimb = (R, i, a, b, h) => { const M = m3m(basis(sub(b, a), h), R.rb[i])
 
 class ShrikeRig extends Rig {
   constructor() { super(4); this.d = {}; this.wo = [0, 0]; this.wb = [null, null]; this.wv = [null, null] }
-  /* carrying somebody through the air it has them in its feet: the hold is there, not between its hands (46e fightGrip, 46c holdPoint) */
-  fight(e, dt) {
-    if (e.state == 'hold' && (e.wing || SHR_W0).air) { const m = {hug: [0, .3, .1]}, F = this.F && this.F.k == 'aloft' ? this.F : {k: 'aloft', t: 0}; F.t += dt; return this.F = Object.assign(F, {end: 0, sa: 1, c0: m, c1: m, u: 1, V: null, sh: 0, q: 0, tb: 9, fr: null, at: null, g: [null, null]}) }
-    if (this.F && this.F.k == 'aloft') this.F = null;
-    return super.fight(e, dt);
-  }
   pose(e, dt, G) { const one = this.first; super.pose(e, dt, G); if (this.P.pel) this.own(e, dt, G, one) }
 
   own(e, dt, G, one) {
@@ -56,7 +50,7 @@ class ShrikeRig extends Rig {
     } else if (!low) { this.fs = null; X.np = this.groundNeck(e, FK, cp0, nod) }
     /* ---- the neck: an S from the chest into the back of the head; the head goes on looking where it looked ---- */
     const Rc = boneF(B, 2), Rh = this.Rh_ && any > .001 && !low ? this.Rh_ : boneF(B, 4), LN = dist(J.nec, J.hea);
-    if (!low) { const T = this.neckTwitch(e, dt, FK || any > .6 && !pk ? 1 : 0), np = X.np, hd = yaw + (this.nyw = D('ny', clamp(wrapA((e.look ?? yaw) - yaw), -1.2, 1.2) * .45, 10)) + T[0] * .5;
+    if (!low) { const T = this.neckTwitch(e, dt, FK || any > .6 && !pk ? 1 : 0), np = X.np = low ? X.np : D('np', X.np, FK ? 34 : 12), hd = yaw + (this.nyw = D('ny', clamp(wrapA((e.look ?? yaw) - yaw), -1.2, 1.2) * .45, 10)) + T[0] * .5;
       const Rh1 = m3m(Rh, rotYXZ(T[0], T[1], T[2])), nd = [sin(hd) * sin(np), cos(np), cos(hd) * sin(np)];
       P.hea = madd(P.nec, nd, LN * .97); P.Rh = Rh1; this.set(4, Rh1, J.hea, P.hea);
       const jw = FK ? clamp(FK.jaw ?? 0, 0, 1.2) : clamp((e.jaw || 0) + (e.state == 'kill' ? .4 : 0) + .05 + .035 * sin(c * 1.5) + X.jaw, 0, 1.15); this.set(17, m3m(Rh1, rotYXZ(0, jw * .62, 0)), J.jaw, add(P.hea, m3v(Rh1, sub(J.jaw, J.hea)))) }
@@ -88,8 +82,8 @@ class ShrikeRig extends Rig {
   rear(Rc, x, k) { return [-Rc[3] - k * Rc[6], -Rc[4] - k * Rc[7], -Rc[5] - k * Rc[8]] }
   /* on foot the wings are folded: they stir, open a little as it runs or strikes, and wide when it threatens (46g: wo) */
   groundOpen(e, w, FK, i, c) { const run = smooth(3, 7, this.sp || 0); let o = .03 + .02 * sin(c * .9 + i * 2) + .10 * run * (1 + sin(this.ph * TAU + i * PI)) + .5 * (this.mbal || 0) + .25 * smooth(0, .6, e.land || 0) + .5 * smooth(.1, .8, e.stag || 0);
-    if (FK) o = max(o, fNum(FK, 'wo', .10)); if (e.roarT > 0) o = max(o, .85); if (e.ground === false && e.state != 'tree' && !w.air) o = max(o, .42 * (this.air || 0)); return o }
-  groundNeck(e, FK, cp, nod) { return FK ? clamp(cp * .75 + nod * .75 - .12, -.2, 2.2) : lerp(.90, 1.16, smooth(3, 7, this.sp || 0)) + .22 * this.crouch + .25 * clamp(-(e.pitch || 0)) + .02 * sin(this.clk * .8) }
+    if (FK) o = lerp(o, fNum(FK, 'wo' + ((i ? -1 : 1) == FK.sa ? 'A' : 'B'), fNum(FK, 'wo', .10)), clamp(FK.tb / .1)); if (e.roarT > 0) o = max(o, .85); if (e.ground === false && e.state != 'tree' && !w.air) o = max(o, .42 * (this.air || 0)); return o }
+  groundNeck(e, FK, cp, nod) { return FK ? fNum(FK, 'nk', clamp(cp * .75 + nod * .75 - .12, -.2, 2.2)) : lerp(.90, 1.16, smooth(3, 7, this.sp || 0)) + .22 * this.crouch + .25 * clamp(-(e.pitch || 0)) + .02 * sin(this.clk * .8) }
   /* its head goes like a bird's: still, then at once somewhere else */
   neckTwitch(e, dt, busy) {
     const T = this.nt || (this.nt = {t: .5, y: 0, p: 0, r: 0, a: [0, 0, 0]}), calm = (e.fpv ? .08 : 1) * (1 - .85 * busy) * (1 - .7 * smooth(2, 6, this.sp || 0)); T.t -= dt;
@@ -162,7 +156,7 @@ class ShrikeRig extends Rig {
     const look = clamp(e.pitch || 0, -1.3, 1); let X = {pel, Rp, Rs, Rc, arm, leg, hp: -look * .85 + .10 - .1 * rch, hy: 0, hr: pr * -.25, np: lerp(.42, 1.08, lvl) + .30 * max(0, -look) - .35 * max(0, look) * lvl + .15 * rch - .06 * hard * sb, jaw: .10 * hard * smooth(.2, .6, w.k)};
     if (dv > .001) {
       /* head first with everything folded; the last of it feet first */
-      const tl = w.dive ? hgt / max(4, -vy) : 1, q = this.d.dvQ = damp(this.d.dvQ || 0, w.dive && w.t > .12 && tl < .34 ? 1 : 0, 13, dt); this.d.dvT = q; const cq = lerp(2.45, .42, q);
+      const tl = w.dive ? hgt / max(4, -vy) : 1, q = this.d.dvQ = damp(this.d.dvQ || 0, w.dive && w.t > .12 && tl < .27 ? 1 : 0, 13, dt); this.d.dvT = q; const cq = lerp(2.45, .42, q);
       const Y = {pel: add(e.pos, [0, lerp(1.35, .92, q), 0]), Rp: rotYXZ(yw, cq + lerp(.05, -.35, q), 0), Rs: rotYXZ(yw, cq, 0), Rc: rotYXZ(yw, cq - .05, 0), arm, leg, hp: lerp(1.15, .75, q), hy: 0, hr: 0, np: lerp(2.05, .75, q), jaw: .35 + .5 * q}; X = shrMix(X, Y, dv, 1);
       for (let i = 0; i < 2; i++) { const d = sub(X.pel, pel); X.leg[i] = {...X.leg[i], an: add(leg[i].an, d), ba: add(leg[i].ba, d)}; for (const n of ['an', 'ba']) { const p = X.leg[i][n]; p[1] = max(p[1], G(p[0], p[2], p[1] + .6) + (n == 'an' ? .13 : .035)) } }
     } else { this.d.dvQ = 0; this.d.dvT = 0 }
@@ -171,11 +165,11 @@ class ShrikeRig extends Rig {
   }
   /* sitting up high: folded up on its feet, the wrists at its shoulders, the wings hanging down round it */
   perchPose(e, dt, G, w, fw, lf) {
-    const c = this.clk, yw = e.yaw, br = .012 * sin(c * 1.7), post = w.perch == 3 ? .5 : 1, pel = add(add(e.pos, mul(fw, -.10)), [.01 * sin(c * .8), .50 + br, 0]), cp = .50 + .03 * sin(c * .6), pr = .04 * sin(c * .5), arm = [], leg = [];
+    const c = this.clk, yw = e.yaw, br = .012 * sin(c * 1.7), post = w.perch == 3 ? .5 : 1, pel = add(add(e.pos, mul(fw, -.10)), [.01 * sin(c * .8), (.46 + br), 0]), cp = .80 + .03 * sin(c * .6), pr = .04 * sin(c * .5), arm = [], leg = [];
     const Rp = rotYXZ(yw, cp * .55, pr), Rs = rotYXZ(yw, cp * .9, pr), Rc = rotYXZ(yw, cp + .12, pr * .5);
-    for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1, v = add(add(mul(lf, sg * .17), [0, -.34 + br, 0]), mul(fw, .20)); arm[i] = {v, po: add(add(mul(fw, -1), [0, -.55, 0]), mul(lf, sg * .35)), d: norm(add(mul(fw, .5), [0, -.75, 0])), op: .02 + .03 * sin(c * .7 + i), B: add(mul(fw, -1), mul(lf, sg * .45)), tw: 0};
+    for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1, v = add(add(mul(lf, sg * .13), [0, -.50 + br, 0]), mul(fw, .16)); arm[i] = {v, po: add(add(mul(fw, -1), [0, -.55, 0]), mul(lf, sg * .35)), d: norm(add(mul(fw, .5), [0, -.75, 0])), op: .02 + .03 * sin(c * .7 + i), B: add(mul(fw, -1), mul(lf, sg * .45)), tw: 0};
       const an = add(add(e.pos, mul(lf, sg * .13 * post)), add(mul(fw, -.05), [0, .15, 0])); leg[i] = {an, ba: add(an, add(mul(fw, .15), [0, -.10, 0])), po: add(mul(fw, 1), add(mul(lf, sg * .55), [0, .5, 0])), up: [0, 1, 0]} }
-    const look = clamp(e.pitch || 0, -1.2, .9); return {pel, Rp, Rs, Rc, arm, leg, hp: -look * .85 + .12, hy: 0, hr: 0, np: .52 + .45 * max(0, -look), jaw: 0};
+    const look = clamp(e.pitch || 0, -1.2, .9); return {pel, Rp, Rs, Rc, arm, leg, hp: -look * .85 + .12, hy: 0, hr: 0, np: .66 + .45 * max(0, -look), jaw: 0};
   }
   /* it came down on nobody: flat on its front with its wings all over the ground, shaking, trying to get its hands under it */
   stunPose(e, dt, G, w, fw, lf) {
@@ -183,7 +177,7 @@ class ShrikeRig extends Rig {
     const Rp = rotYXZ(yw, 1.54, .06), Rs = rotYXZ(yw, cp + .02, .02), Rc = rotYXZ(yw, cp, tr * 3), chest = add(pel, m3v(Rs, [0, .60, 0]));
     for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1, sh_ = add(chest, mul(lf, sg * .22)), p = add(add(sh_, mul(lf, sg * lerp(.86, .60, smooth(.6, 1.2, t)))), mul(fw, (i ? .20 : .42) + .05 * sin(c * 3 + i))); p[1] = gy(p) + .07 + max(0, .03 * sin(c * 11 + i)); arm[i] = {v: sub(p, sh_), po: add(mul(lf, sg * .2), add([0, .7, 0], mul(fw, -.6))), d: norm(add(mul(lf, sg * .5), mul(fw, .8))), op: (i ? .60 : .74) - .15 * smooth(.6, 1.2, t) + tr * 2, B: add(mul(fw, -1), [0, .10, 0]), tw: 0, abs: p};
       const an = add(add(pel, mul(lf, sg * .30)), mul(fw, i ? -.62 : -.42)); an[1] = gy(an) + .11; const ba = add(an, add(mul(fw, -.14), mul(lf, sg * .05))); ba[1] = gy(ba) + .05; leg[i] = {an, ba, po: add(mul(lf, sg), add([0, .25, 0], mul(fw, .5))), up: [0, -.6, 0].map((v, j) => v + fw[j] * .5)} }
-    return {pel, Rp, Rs, Rc, arm, leg, hp: 1.05 - .55 * smooth(.6, 1.2, t) + tr, hy: .5 - .4 * smooth(.5, 1, t), hr: .5 * (1 - smooth(.5, 1.1, t)), np: 1.62 - .30 * smooth(.6, 1.2, t), jaw: .55};
+    return {pel, Rp, Rs, Rc, arm, leg, hp: .34 - .22 * smooth(.6, 1.2, t) + tr, hy: .5 - .4 * smooth(.5, 1, t), hr: .5 * (1 - smooth(.5, 1.1, t)), np: 1.62 - .30 * smooth(.6, 1.2, t), jaw: .55};
   }
   /* a pose made of the bones: the trunk from its turns, the limbs from where they end */
   lay(e, Q, G, fw, lf) {

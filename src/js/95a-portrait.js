@@ -162,6 +162,8 @@ function portDraw(ap, o = {}) {
     k = max(m.h * (full ? 1.1 : 1), fit); ty = full ? .49 * m.h : fr.y * m.h;
     /* (the Skinwalker's head hangs low and far out before it: its picture is of that) */
     if (isSkin(e) && !full) { const h = e.rig.w.hea; ty = h[1] - .02 * k; hz = h[2] + 1.7; hs = h[0] * .8 }
+    /* (the Shrike's is small, on a neck like a bird's: nearer) */
+    if (isShrike(e) && !full) { const h = e.rig.w.hea; k = .80 * m.h; ty = h[1] - .10 * k; hz = h[2]; hs = h[0] * .8 }
   }
   /* the camera, in front of the person (who faces +z), looking a little down; yaw: how far they are turned in the picture (0: to the camera) */
   const hy = fr.h * 1.2, hx = hy * asp;

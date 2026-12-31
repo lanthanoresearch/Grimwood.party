@@ -106,7 +106,7 @@ const RIG = `(()=>{
 /* the game's sound bank (soundLab, 60-audio), made here and kept until its code changes: in the page it takes a minute */
 function soundBank(html) {
   const a = html.indexOf('function soundLab('), old = html.indexOf('function labAll(') < 0,    // (the other monsters' voices have files of their own: 69p, 69q)
-     src = html.slice(a, html.indexOf(old ? 'const AU=' : 'const AU_CFG = [', a)) + ['labPale', 'labSkin'].map(n => html.indexOf('function ' + n + '(')).map(p => p < 0 ? '' : html.slice(p, html.indexOf('\n}', p) + 3)).join(''),   // (old: a build from before the lab had parts)
+     src = html.slice(a, html.indexOf(old ? 'const AU=' : 'const AU_CFG = [', a)) + ['labPale', 'labSkin', 'labShrike'].map(n => html.indexOf('function ' + n + '(')).map(p => p < 0 ? '' : html.slice(p, html.indexOf('\n}', p) + 3)).join(''),   // (old: a build from before the lab had parts)
      dir = join(tmpdir(), 'grimwood-sounds'), f = join(dir, createHash('sha256').update(src).digest('hex').slice(0, 20) + '.bin');
   if (existsSync(f)) return readFileSync(f);
   const head = [], data = []; const [L, hash] = new Function(src + (old ? ';return [soundLab()]' : ';return [labAll(labParts()),labHash]'))();

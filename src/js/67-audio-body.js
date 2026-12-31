@@ -74,5 +74,5 @@ function auBody(dt, me, fear, firstPerson) {
 function auMonsterSelf(dt, me) {
   if (!me || !me.mon || !alive(me) || G.phase != 'play') return;
   AUB.mb -= dt; const v = hypot(me.vel[0], me.vel[2]);
-  if (AUB.mb <= 0 && v > 5) { AUB.mb = 2.6 + random(); auPlay(auPick(isPale(me) ? 'pwheeze' : 'mbreath'), { bus: 'voice', vol: .2, send: .1, rate: .95 + .1 * random(), pri: 3 }) }
+  if (AUB.mb <= 0 && v > 5) { AUB.mb = 2.6 + random(); auPlay(auPick(isPale(me) ? 'pwheeze' : isShrike(me) ? 'shhiss' : 'mbreath'), { bus: 'voice', vol: .2, send: .1, rate: .95 + .1 * random(), pri: 3 }) }
 }
