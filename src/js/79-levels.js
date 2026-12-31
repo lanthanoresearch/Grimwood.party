@@ -68,7 +68,8 @@ function levelOf(st) {
   if (i + 1 < LEVELS.length) {
     const t = LEVELS[i + 1][2], wins = n => Math.max(0, Math.ceil(t * (g + n) - v - 1e-9), Math.ceil((t * (g + 2 * n) - v) / 2 - 1e-9));   // (true whether they play their own mode, which counts twice, or others)
     let n = Math.max(1, LEVELS[i + 1][1] - o.g); while (n < 1e5 && wins(n) > Math.ceil(n * 2 / 3)) n++;
-    need = {g: n, w: wins(n), short: Math.max(0, LEVELS[i + 1][1] - o.g), rate: Math.round(t * 100)};
+    const all = Math.max(o.g, LEVELS[i + 1][1]);   // rate: of so many games in all, with the start everybody has taken in
+    need = {g: n, w: wins(n), short: all - o.g, rate: Math.ceil(100 * (t * (all + LEVEL_PULL) - LEVEL_MID * LEVEL_PULL) / all - 1e-9)};
   }
   return {i, name: LEVELS[i][0], tag: LEVELS[i][0] + (mode ? ', ' + mode.name : ''), g: o.g, v: o.v, pct: o.g ? Math.round(100 * o.v / o.g) : null, mode, next: need ? LEVELS[i + 1][0] : '', need};
 }

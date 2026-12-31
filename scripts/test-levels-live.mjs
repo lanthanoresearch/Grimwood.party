@@ -35,7 +35,7 @@ async function player(name, ctxOpt = DESK, off = 0) {
   const ctx = await b.newContext(ctxOpt), p = await ctx.newPage();
   p.on('pageerror', e => errs.push(name + ' pageerror: ' + e.message));
   p.on('console', m => m.type() == 'error' && !/WebSocket|ERR_|favicon|AudioContext/.test(m.text()) && errs.push(name + ' console: ' + m.text()));
-  await p.addInitScript(n => { window.__T = 1; window.__NOAUDIO = 1; try { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
+  await ctx.addInitScript(n => { window.__T = 1; window.__NOAUDIO = 1; try { localStorage.setItem('gw_q', '"low"'); localStorage.setItem('gw_name', JSON.stringify(n)) } catch (e) {} }, name);
   if (off) await p.addInitScript(() => { const W = WebSocket; window.__off = 1; window.WebSocket = new Proxy(W, {construct: (T, a) => { if (window.__off) throw new Error('no line'); return new T(...a) }}) });
   await p.goto(url, {timeout: 180000});
   await p.waitForFunction(() => window.__E, null, {timeout: 180000});
@@ -50,7 +50,7 @@ async function player(name, ctxOpt = DESK, off = 0) {
 const ent = n => `G.ents.find(e=>e.name=='${n}')`;
 /* what the server has written down for a name */
 const J = JSON.stringify, acc = n => { try { return Object.values(JSON.parse(readFileSync(join(DATA, 'accounts.json'), 'utf8')).byId).find(a => a.name == n) } catch (e) { return null } };
-const st = n => { const s = (acc(n) || {}).st || {}; return {n: s.n, g: s.g, v: s.v, s: s.s, m: s.m, k: s.k, md: s.md} };
+const st = n => { const s = {n: 0, g: 0, v: 0, s: 0, m: 0, k: 0, md: {}, ...(acc(n) || {}).st}; return {n: s.n, g: s.g, v: s.v, s: s.s, m: s.m, k: s.k, md: s.md} };
 const same = (a, b) => J(a) == J(b);
 /* the totals somebody should have; the server takes one night a minute, so there is time, and then a while longer in which nothing may be added */
 const WANT = [];
