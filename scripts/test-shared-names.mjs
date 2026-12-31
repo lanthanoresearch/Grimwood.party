@@ -9,8 +9,8 @@ const src = join(dirname(dirname(fileURLToPath(import.meta.url))), 'src'), bare 
 const files = (d, x) => readdirSync(join(src, d)).filter(f => f.endsWith(x)).sort().map(f => [f, bare(readFileSync(join(src, d, f), 'utf8'))]);
 let fails = 0; const check = (c, s) => { console.log((c ? '  ok   ' : '  FAIL ') + s); if (!c) fails++ };
 
-/* 36d: opening the map takes your hands for a moment (e.cd), on purpose */
-const RULES = 'life state brn brx chr wound gore dz bal cold wL wd limb brk sore stum stun dis cd vic en esc tool lt pk deadT deadAt how killer fallK pow blood'.split(' '), MAY = ['36d-map-item.js e.cd'];
+/* 36d: opening the map takes your hands for a moment (e.cd), on purpose. 11e poseHold: only the figures round the lobby fire (94k), nobody in a night */
+const RULES = 'life state brn brx chr wound gore dz bal cold wL wd limb brk sore stum stun dis cd vic en esc tool lt pk deadT deadAt how killer fallK pow blood'.split(' '), MAY = ['36d-map-item.js e.cd', '11e-poses.js e.lt', '11e-poses.js e.tool'];
 const DRAWS = /^(1[1-9]|20f|3[0-8]|48-water-look|6[4-9]|8[67]|88n)/, W = new RegExp(`(?<![.\\w])((?:e|m|h|me|G\\.me)\\.(?:${RULES.join('|')}))\\s*(?:[-+*/|&?]{0,2}=(?![=>])|\\+\\+|--)`, 'g'), bad = [];
 const D = files('js', '.js').filter(([f]) => DRAWS.test(f));
 for (const [f, s] of D) for (const m of s.matchAll(W)) if (!MAY.includes(f + ' ' + m[1])) bad.push(`${f}:${s.slice(0, m.index).split('\n').length} ${m[1]}`);
