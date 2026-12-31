@@ -71,7 +71,7 @@ if (part == 'menus') {
   ok(await E(`presetOf().opt.boot===false&&presetOf().opt.autob===true`), 'a saved setup keeps them');
   await tap('#tFF'); v = await T(); ok(v.every(x => x[0] == 'false' && x[1]), 'friendly fire off: both off and greyed out', v); await tap('#tFF'); v = await T(); ok(v[1][0] == 'true', 'and as they were when it is on again');
   await E(`advReset();0`); v = await T(); ok(v[0][0] == 'true' && v[1][0] == 'false', 'Back to the defaults: on and off'); await E(`closeAdv();0`);
-  await E(`LB.stage=0;LB.locked=1;lobbyUI();0`); ok(await E(`/Boot whoever kills youOn/.test($('sumAdv').textContent)&&/Kind of gameSemi/.test($('sumList').textContent)`), 'everybody in the lobby can read them');
+  await E(`LB.stage=0;LB.locked=1;lobbyUI();0`); ok(await E(`/Boot whoever kills youOn/.test($('sumAdv').textContent)&&!/Kind of game|Semi/.test($('sumList').textContent)`), 'everybody in the lobby can read them');
   /* the pause */
   await E(NIGHT); await E(`SEMI.code='TEST';G.setup.vis='semi';SET.vis='semi';show('pause');pauseCode();0`); ok(await E(`!$('pcWho').hidden&&$('pcCode').hidden&&/can join/.test($('pcOpen').textContent)`), 'the pause has it too'); await pic('pause'); await tap('#pcWho'); ok(await E(`$('dlgT').textContent=='Who can join?'`), 'and opens the page'); await E(`dlgClose();0`);
   ok(!g.errs.length, 'no page errors', g.errs); await g.close();

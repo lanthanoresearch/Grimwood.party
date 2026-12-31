@@ -369,7 +369,6 @@ function lobbySumUI(c, o, max, who, al) {
   const sea = seaOf(o), mapLine = [val('sMap', o.map ?? 1), val('sSea', sea), (o.wx | 0) ? val('sWx', o.wx | 0) : 'Changing weather', amtAll(amtUp({...o})) != 2 && partSay('mapsec', c, o)[2]].filter(Boolean).join(' \u00b7 ');
   sumRows($('sumList'), [
     ['Name', nm],
-    al ? null : ['Kind of game', lvlTxt(c)],
     ['Mode', [M.n, ownTxt(c)].filter(Boolean).join(' \u00b7 ')],
     ['Map', mapLine],
     ['Players', 'Up to ' + max + (c.fill || al ? ' \u00b7 bots fill empty places' : ' \u00b7 no bots')],
