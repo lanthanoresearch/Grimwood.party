@@ -92,6 +92,8 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
     sComp: [S(bot('<path class="e" d="M17 4.500a2.200 2.200 0 1 1 3 2c-.7.4-.9.8-.9 1.700M19.100 11h.01"/>')), S(bot('')), S(bot('<path class="ef" d="m19 3 1 2.300 2.500.2-1.900 1.600.6 2.400-2.200-1.300-2.200 1.300.6-2.400-1.900-1.600 2.500-.2z"/>'))],
     /* how often the Gatling gun lies out there: struck out, then one to four marks (40b MG_ODDS has their order) */
     sLeg: Object.fromEntries(MG_ODDS.map(([v], n) => [v, S('<g transform="translate(0 -3)">' + MG_IC + '</g>' + (n ? [0, 1, 2, 3].map(i => `<rect class="${i < n ? 'ef' : 'gh'}" x="${3.3 + i * 4.600}" y="19.500" width="3.200" height="2.600" rx=".7" stroke-width=".8"/>`).join('') : no))])),
+    /* one, two, three, five people; no end of them */
+    sLives: {...Object.fromEntries([1, 2, 3, 5].map(n => [n, wide(Array.from({length: n}, (_, i) => artMan((n > 3 ? 4.5 : 6) + i * (n > 3 ? 8.300 : 11), 21.500, n > 3 ? .85 : 1)).join(''), (n > 3 ? 9 : 12) + (n - 1) * (n > 3 ? 8.300 : 11))])), 0: S('<path class="e" stroke-width="2.200" d="M12 12c-2-2.700-3.600-4-5.500-4a4 4 0 0 0 0 8c1.900 0 3.500-1.300 5.500-4s3.600-4 5.500-4a4 4 0 0 1 0 8c-1.900 0-3.500-1.300-5.500-4z"/>')},
     /* what people start with: anything (a gun and a torch), no guns, their gun (either one), one light or a flare gun, nothing at all: an empty hand */
     sKit: {0: wide(`<g transform="translate(0 1)">${K.revolver}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 1: wide(`<g transform="translate(0 1)"><g class="gh">${K.revolver}</g>${no}</g><g transform="translate(15.500 0)">${K.torch}</g>`), 5: S(K.none), 6: S(K.torch), 7: S(K.flashlight), 8: S(IC.signal), 9: wide(`<g transform="translate(0 -4)">${K.revolver}</g><g transform="translate(13 7)">${K.shotgun}</g>`)},
   };
@@ -101,7 +103,7 @@ const setupArtList = () => { const A = ACH_IC, K = KIT_IC, S = d => artSvg(d), w
 const MG_IC = '<path d="M10 8.500h11.500M10 11h11.500M10 13.500h11.500M13.500 7.500v7M19 7.500v7M10 6.500v9H4v-9zM4 9H2M6.500 6.500V4h3M5.500 15.500 4.500 20h2.700l1-4.500"/>';
 /* the small symbol in front of a row's name, and in front of a switch; by the id of the row's choice or of the switch */
 const setupMarks = () => ({sLen: ACH_IC.hourglass, sMax: ACH_IC.people, sGoals: ACH_IC.flag, sFlares: ACH_IC.flame, sWake: ACH_IC.moon, s_nb: ACH_IC.cabin, s_nw: ACH_IC.axe, s_na: ITEM_ART.rounds, s_nm: ACH_IC.cross, s_ng: ACH_IC.helmet, s_nl: KIT_IC.flashlight,
-  tFill: '<circle cx="9" cy="8.500" r="3.300"/><path d="M3 20c.7-3.600 3-5.600 6-5.600s5.300 2 6 5.600"/><path class="e" d="M18.500 6v6M15.500 9h6"/>', tLate: ACH_IC.door, tFF: ACH_IC.aim, sLeg: MG_IC, tSpec: ACH_IC.eye, tMnv: ACH_IC.flame});
+  tFill: '<circle cx="9" cy="8.500" r="3.300"/><path d="M3 20c.7-3.600 3-5.600 6-5.600s5.300 2 6 5.600"/><path class="e" d="M18.500 6v6M15.500 9h6"/>', tLate: ACH_IC.door, tFF: ACH_IC.aim, sLives: ACH_IC.cross, sLeg: MG_IC, tSpec: ACH_IC.eye, tMnv: ACH_IC.flame});
 /* ---------- the things to find ---------- */
 const ITEM_ART = {
   fshell: '<rect x="6" y="5" width="5" height="11" rx="1"/><path class="f" d="M5.500 16h6v3h-6z"/><rect x="13.500" y="5" width="5" height="11" rx="1"/><path class="f" d="M13 16h6v3h-6z"/>', flare: '<path d="m5 19 8-8 2 2-8 8zM11 13l2 2"/><path class="ef" d="M17.500 3.500l.6 2.400 2.400.6-2.400.6-.6 2.400-.6-2.400-2.400-.6 2.400-.6z"/>',

@@ -1,13 +1,14 @@
 /* ===== The end of the night: the map first, then each of them where they are (docs/work/end-of-night.md) =====
    After the sunrise the results open on the map of the night, black ink on old paper (92b): the way each person went, and an X on
-   a blood stain where somebody died, exactly there. Nobody who lived, no monster and no way of a monster is on it, no words, and
+   a blood stain where somebody died, exactly there; every life of everybody, where people had more than one (message 276: the
+   button on their row goes through them one by one, endLives). Nobody who lived, no monster and no way of a monster is on it, no words, and
    nothing on it can be pressed (owner message 250). It can be pushed about and brought nearer. Beside it (below it on an
    upright phone) is the list: a row under the pointer or the keys lights up that person's way and X (the rest go faint);
    pressed, the camera leaves the map: the ink gives way to the real woods from above, and in one move it comes down through
    the trees to them, where and how they really lie (92c). There you can turn round them
    (92d, the same camera as spectating), go to the next one, or back up to the map.
    EN.mode: 'map', 'fly' (up, down or across) or 'look'. EN.at is who it is at or on the way to, EN.hi who is lit up. */
-const EN = {mode: '', L: [], hi: -1, at: -1, V: null, key: '', cover: 0, peek: 0, warm: null, cut: null, drag: null, R: null, from: -1, pts: new Map(), g: null};
+const EN = {mode: '', L: [], hi: -1, lf: -1, at: -1, V: null, key: '', cover: 0, peek: 0, warm: null, cut: null, drag: null, R: null, from: -1, pts: new Map(), g: null};
 const EN_FOV = .5;
 /* every X on the map is ink on the sheet too: 44 m of paper across (the blood blot is 26 m), so it stays the same size
    against the land when the map is brought nearer, pushed about, or seen on a phone (owner: like ink and blood on the map) */
@@ -22,7 +23,7 @@ const EN_TREES = 60, enTrees = () => EN.mode == 'fly' && OC.c > Q.l1 * .4 ? max(
 /* ---------- opening and closing ---------- */
 function endOpen(R, hist) {
   EN.t0 = performance.now(); EN.stuck = EN.lit = 0; nmClean(R);
-  EN.R = R; EN.hi = EN.at = EN.from = -1; EN.pts.clear(); EN.g = null; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
+  EN.R = R; EN.hi = EN.lf = EN.at = EN.from = -1; EN.pts.clear(); EN.g = null; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
   EN.L = [...R.P.map((p, i) => ({p, i, mon: 0, name: cleanName(p.n) || 'Someone', kind: p.out ? 'out' : p.ok ? 'live' : 'dead'})),
     ...R.M.map((p, i) => ({p, i: R.P.length + i, mon: 1, name: cleanName(p.n) || kindName(p.sk ?? i, resKinds(R)), kind: p.ok ? 'live' : 'dead'}))];
   endPlaces();
@@ -33,6 +34,8 @@ function endOpen(R, hist) {
   });
   const K = $('enK'); K.textContent = '';
   for (const q of EN.L) {
+    q.lv = q.mon ? [] : (q.p.lvs || []).map((e, n) => ({i: q.i, n, old: 1, at: e.dp || null})).filter(x => x.at); endLives(q);
+    for (const x of q.lv) { const b = x.mk = el('i', 'enm old'); b.setAttribute('aria-hidden', 'true'); b.innerHTML = enGlyph({i: q.i + x.n * 7 + 3, kind: 'dead'}); K.append(b) }
     if (!q.at || q.mon || q.kind != 'dead') { q.mk = null; continue }
     const b = q.mk = el('i', 'enm'); b.setAttribute('aria-hidden', 'true'); b.innerHTML = enGlyph(q); K.append(b);
   }
@@ -113,7 +116,7 @@ function endLayout(first) {
    outside its frame are not there */
 function endMarks() {
   const V = EN.V, F = V.F, all = endAt0();
-  for (const q of EN.L) {
+  for (const q of EN.L.flatMap(q => [...q.lv, q])) {
     if (!q.mk) continue; q.sx = V.X(q.at[0]); q.sy = V.Y(q.at[1]); if (all) { q.sx = clamp(q.sx, F.x, F.x + F.w); q.sy = clamp(q.sy, F.y, F.y + F.h) }
     const inn = q.sx >= F.x - 2 && q.sy >= F.y - 2 && q.sx <= F.x + F.w + 2 && q.sy <= F.y + F.h + 2; if (q.mk.hidden == inn) q.mk.hidden = !inn; q.mk.style.setProperty('--ew', (EN_MK * V.k).toFixed(2) + 'px'); if (inn) { q.mk.style.left = q.sx + 'px'; q.mk.style.top = q.sy + 'px' }
   }
@@ -136,7 +139,7 @@ const endAt0 = () => EN.V === EN.V0 || abs(EN.V.k / EN.V0.k - 1) < .02 && hypot(
 /* how far out it goes: the whole sheet */
 const endK0 = () => min(EN.V0.k, min(EN.V0.F.w, EN.V0.F.h) / 2 / INK_SHEET), endK1 = () => max(EN.V0.k, min(EN.V0.k * 12, 9));
 function endDraw() {
-  if (!EN.R || !EN.V) return; const C = $('enY'), V = EN.V, o = 1 + 2 * NM_OVER, w = round(V.W * o * EN.q), h = round(V.H * o * EN.q); if (C.width != w || C.height != h) { C.width = w; C.height = h } nmWays(C, V, EN.R, EN.hi, EN.L.filter(q => q.kind == 'dead' && q.mk && !q.mk.hidden && !q.p.ov && !q.p.lv && q.p.how != 'left').map(q => ({i: q.i, x: q.sx, y: q.sy, sd: q.i * 13 + (EN.R.at || 0) % 997}))); if (EN.mode == 'map') enMapAt(1, null);
+  if (!EN.R || !EN.V) return; const C = $('enY'), V = EN.V, o = 1 + 2 * NM_OVER, w = round(V.W * o * EN.q), h = round(V.H * o * EN.q); if (C.width != w || C.height != h) { C.width = w; C.height = h } nmWays(C, V, EN.R, EN.hi, EN.L.flatMap(q => [...q.lv, q.kind == 'dead' && !q.p.ov && !q.p.lv && q.p.how != 'left' && q]).filter(q => q && q.mk && !q.mk.hidden).map(q => ({i: q.i, n: q.old ? q.n : q.p.lvs ? q.p.lvs.length : 0, old: q.old, x: q.sx, y: q.sy, sd: q.i * 13 + (q.old ? q.n * 5 + 2 : 0) + (EN.R.at || 0) % 997})), EN.lf); if (EN.mode == 'map') enMapAt(1, null);
 }
 /* the paper: made once for a size of the screen, a few rows at a time; until then it is one plain colour */
 function endPaper() {
@@ -145,10 +148,26 @@ function endPaper() {
 }
 /* a row under the pointer or the keys lights up, and with it that person's way and X on the map */
 function endLight(b, i) { b.addEventListener('pointerenter', e => { if (e.pointerType != 'touch' && !EN.g) endHi(i) }); b.addEventListener('pointerleave', e => { if (e.pointerType != 'touch' && EN.hi == i && !EN.g) endHi(-1) }); b.addEventListener('focus', () => { if (DEV != 'touch') endHi(i) }) }
-function endHi(i) {
-  if (EN.mode != 'map' || EN.hi == i) return; EN.hi = i;
-  for (const q of EN.L) { q.mk && q.mk.classList.toggle('on', q.i == i); q.row && q.row.setAttribute('aria-pressed', q.i == i) }
+function endHi(i, lf = -1) {
+  if (EN.mode != 'map' || EN.hi == i && EN.lf == lf) return; EN.hi = i; EN.lf = lf;
+  for (const q of EN.L) { for (const x of [...q.lv, q]) x.mk && x.mk.classList.toggle('on', q.i == i && (lf < 0 || (x.old ? x.n : (q.p.lvs || []).length) == lf)); endLives(q, 1); q.row && q.row.setAttribute('aria-pressed', q.i == i) }
   $('enK').classList.toggle('one', !!EN.L[i] && !EN.L[i].mon); cancelAnimationFrame(EN.raf); EN.raf = requestAnimationFrame(() => fenced('night map', endDraw));
+}
+/* Somebody who had more than one life: a small button on their row goes through the ways of them on the map, all together, then
+   the first, the second and so on, and all together again (owner message 276) */
+function endLives(q, say) {
+  const n = q.mon ? 0 : (q.p.lvs || []).length + 1; if (n < 2 || !q.row) return;
+  let b = q.lvb; const k = EN.hi == q.i && EN.lf >= 0 ? EN.lf : -1;
+  if (!say) {
+    const W = q.row.closest('.rwf') || (() => { const w = el('div', 'rwf'); q.row.replaceWith(w); w.append(q.row); return w })(); W.classList.add('lvs');
+    b = q.lvb = el('button', 'rwlv'); b.type = 'button'; b.append(el('span'), el('i')); b.lastChild.setAttribute('aria-hidden', 'true');
+    b.onclick = e => { e.stopPropagation(); if (EN.mode != 'map') return; const k = EN.hi == q.i ? EN.lf : -1; endHi(q.i, k + 1 < n ? k + 1 : -1) };
+    b.addEventListener('focus', () => { if (DEV != 'touch' && EN.hi != q.i) endHi(q.i) }); b.addEventListener('pointerenter', e => { if (e.pointerType != 'touch' && !EN.g && EN.hi != q.i) endHi(q.i) });
+    b.addEventListener('pointerleave', e => { if (e.pointerType != 'touch' && !EN.g && EN.lf < 0 && EN.hi == q.i) endHi(-1) });   // (one of their lives stays lit until another row is)
+    q.row.after(b);
+  }
+  if (!b) return; const t = k < 0 ? n + ' lives' : 'Life ' + (k + 1) + ' of ' + n; if (b.firstChild.textContent != t) b.firstChild.textContent = t;
+  b.classList.toggle('on', k >= 0); b.setAttribute('aria-label', q.name + ': ' + (k < 0 ? 'show each of the ' + n + ' lives on the map' : t));
 }
 /* ---------- moving the map ---------- */
 /* k px a metre with (wx, wz) in the middle (mid: of the free part, not of the screen), kept to the sheet */
@@ -202,7 +221,7 @@ function endThere() { endMode('look'); OC.dT = EN.want || OC.dT; OC.turned = 0 }
 function endUp() {
   if (EN.mode != 'look' && EN.mode != 'fly' || EN.cut || EN.mode == 'fly' && EN.at < 0) return;
   const back = EN.at; EN.from = back; EN.at = RS.f = -1;
-  const land = () => { endMode('map'); EN.hi = -1; endHi(back); if (DEV != 'touch' && EN.L[back] && EN.L[back].row) EN.L[back].row.focus({preventScroll: false}) };
+  const land = () => { endMode('map'); EN.hi = EN.lf = -1; endHi(back); if (DEV != 'touch' && EN.L[back] && EN.L[back].row) EN.L[back].row.focus({preventScroll: false}) };
   if (S_calm()) { endBlink(land); return }
   const [h0] = enHand(); FLY_ALT[0] = h0 * .32; FLY_ALT[1] = h0 * .95;
   endMode('fly'); orbFly({a: [EN.V.wx, OC.aim[1], EN.V.wz], y: PI, p: -1.553, d: enMapH()}, 1.2, 0, land);
