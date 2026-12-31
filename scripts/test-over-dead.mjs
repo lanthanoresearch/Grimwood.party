@@ -44,11 +44,11 @@ if (PART == 'stay') {
 if (PART == 'still') {
   const N = night(2);
   /* struck down with half a life left, and not to be spared: whether they lie still or crawl is all the difference */
-  const run = (hard, still, n = 12) => { const o = {killed: 0, fooled: 0, spared: 0, st: []}; for (let i = 0; i < n; i++) {
-    const r = N.J(`(()=>{let fool=0;const r=scene({hard:${hard},t:${200 + i * 13},life:92,dmg:60,max:15,after:6,each:(m,h,t)=>{if(alive(h)){if(h.state=='ok'&&!h.prone||h.state=='down'||h.state=='crawl'){h.state=h.state=='ok'?'crawl':h.state;h.lft={go:0,t:G.t+99}}h.wound=[0,0,0,0];if(${still ? 0 : 1}&&t>1){h.vel[0]=.9;h.pos[0]+=.045;if(random()<.02)h.loudT=G.t}}if(m.ai.mu&&alive(h))fool=1}});return {...r,fool}})()`);
+  const run = (hard, still, n = 16) => { const o = {killed: 0, fooled: 0, spared: 0, st: []}; for (let i = 0; i < n; i++) {
+    const r = N.J(`(()=>{let fool=0;const r=scene({hard:${hard},t:${200 + i * 13},life:92,dmg:60,max:13,after:5,each:(m,h,t)=>{if(alive(h)){if(h.state=='ok'&&!h.prone||h.state=='down'||h.state=='crawl'){h.state=h.state=='ok'?'crawl':h.state;h.lft={go:0,t:G.t+99}}h.wound=[0,0,0,0];if(${still ? 0 : 1}&&t>1){h.vel[0]=.9;h.pos[0]+=.045;if(random()<.02)h.loudT=G.t}}if(m.ai.mu&&alive(h))fool=1}});return {...r,fool}})()`);
     if (r.st == 'dead') o.killed++; if (r.fool) o.fooled++; if (r.st != 'dead' && r.fool) o.spared++; o.st.push(r.st[0] + r.stay) } return o };
   const a = run(1, 1), b = run(1, 0), c = run(3, 1); if (LOG) console.log(a, b, c);
-  console.log(`     lying still (Normal): it stopped to look at ${a.fooled} of 12, ${a.killed} killed all the same, ${a.spared} it let be; crawling on and crying: ${b.fooled}, ${b.killed}, ${b.spared}; lying still on Brutal: ${c.fooled}, ${c.killed}, ${c.spared}`);
+  console.log(`     lying still (Normal): it stopped to look at ${a.fooled} of 16, ${a.killed} killed all the same, ${a.spared} it let be; crawling on and crying: ${b.fooled}, ${b.killed}, ${b.spared}; lying still on Brutal: ${c.fooled}, ${c.killed}, ${c.spared}`);
   ok(a.spared > 0 && a.killed > 0, 'whoever lies still is sometimes taken for dead and sometimes not');
   ok(b.killed > a.killed || b.spared < a.spared, 'whoever moves and cries out has it back sooner'); ok(c.killed >= a.killed - 1, 'on Brutal it is not fooled oftener');
   /* the living and the dead are the same to it: how long it stays and what it does do not say which. (No fault of chance: many starts, no steps) */
@@ -67,18 +67,18 @@ if (PART == 'wits') {
   const a = near(9), b = near(30), f = L => L.map(r => r.t1 == null ? 'no' : r.t1.toFixed(1)).join(' '), md = L => pct(L.map(r => r.t1 == null ? 99 : r.t1), .5);
   console.log(`     somebody running about 9 m off calls it away after ${f(a)} s; 30 m off: ${f(b)} s`);
   ok(a.filter(r => r.t1 != null).length >= 7 && md(a) < md(b), 'somebody running close by gets it off them, mostly; far off, less so'); ok(new Set(a.map(r => Math.round((r.t1 ?? 99) * 2))).size > 3, 'not always at once, not always the same');
-  const cry = many(9, `{max:16,hard:1,each:(m,h,t,H)=>{const o=H[1];if(m.ai.mu)m.ai.mu.end=G.t+30;put(o,B0[0]+40,B0[2]);if(t>4&&t%4<.06){o.loudT=G.t;o.loudR=90}}}`);
-  console.log(`     screams 40 m off: away after ${f(cry)} s; looked up in ${cry.filter(r => r.L.some(a => a[1] == 'look')).length} of 9`); ok(cry.some(r => r.t1 != null) && cry.some(r => r.t1 == null || r.t1 > 4), 'a scream may fetch it, or only make it look up');
+  const cry = many(12, `{max:19,hard:1,each:(m,h,t,H)=>{const o=H[1];if(m.ai.mu)m.ai.mu.end=G.t+30;put(o,B0[0]+40,B0[2]);if(t>4&&t%4<.06){o.loudT=G.t;o.loudR=90}}}`);
+  console.log(`     screams 40 m off: away after ${f(cry)} s; looked up in ${cry.filter(r => r.L.some(a => a[1] == 'look')).length} of 12`); ok(cry.some(r => r.t1 != null) && cry.some(r => r.t1 == null || r.t1 > 4), 'a scream may fetch it, or only make it look up');
 }
 if (PART == 'end') {
-  /* the last one alive falls: the night is over at once, as ever, with it still busy there */
-  const N = night(3), r = N.J(`(()=>{scene({max:.1});const m=M(),H=hunters();put(H[1],B0[0]+1.6,B0[2]);put(m,B0[0],B0[2]);G.winner=null;m.ai.mu=null;m.ai.mode='strike';H[1].life=1;H[1].spT=G.t+99;monHitH(m,H[1],60,[1,0,0],1,'claw',add(H[1].pos,[0,1,0]));let t=0,busy=0,seen=0;while(t<12){T0+=.05;logic(.05);t+=.05;if(G.winner&&!seen)seen=t;if(m.ai.mu)busy+=.05}return {w:G.winner,seen,busy,nan:m.pos.some(v=>v!==v),st:H[1].state}})()`);
-  console.log('     ', JSON.stringify(r)); ok(r.st == 'dead' && r.w && r.seen < 1.5, 'nobody left: the night ends as it did'); ok(!r.nan, 'and it goes on being somewhere');
   /* a mode where the dead come back: the body goes from under it, whoever comes back is somebody else to it */
-  const L = N.J(`(()=>{const R=[];for(let i=0;i<8;i++){scene({max:1.2});const m=M(),h=V();if(!m.ai.mu)mullStart(m,m.ai,h,0,0);m.ai.mu.end=G.t+60;if(i%2){m.anim={n:'hang',t:0,len:3,k:1,vid:h.id}}for(let j=0;j<16;j++){T0+=.05;G.winner=null;logic(.05)}const e=mkLate({id:h.id,name:h.name,ap:h.ap},[B0[0]+70,terrainH(B0[0]+70,B0[2]),B0[2]],0);replaceEnt(h,e);let t=0,held=0;while(t<12&&m.ai.mu){T0+=.05;G.winner=null;logic(.05);t+=.05;if(e.anH||e.state!='ok')held++}R.push([+t.toFixed(1),held,e.state,G.ents.includes(h)?1:0])}return R})()`);
+  const N = night(3), L = N.J(`(()=>{const R=[];for(let i=0;i<8;i++){scene({max:1.2});const m=M(),h=V();if(!m.ai.mu)mullStart(m,m.ai,h,0,0);m.ai.mu.end=G.t+60;if(i%2){m.anim={n:'hang',t:0,len:3,k:1,vid:h.id}}for(let j=0;j<16;j++){T0+=.05;G.winner=null;logic(.05)}const e=mkLate({id:h.id,name:h.name,ap:h.ap},[B0[0]+70,terrainH(B0[0]+70,B0[2]),B0[2]],0);replaceEnt(h,e);let t=0,held=0;while(t<12&&m.ai.mu){T0+=.05;G.winner=null;logic(.05);t+=.05;if(e.anH||e.state!='ok')held++}R.push([+t.toFixed(1),held,e.state,G.ents.includes(h)?1:0])}return R})()`);
   console.log('     ', JSON.stringify(L)); ok(L.every(a => a[0] < 11 && !a[1] && a[2] == 'ok'), 'the body gone from under it, it looks about and leaves; whoever came back is not dragged into it');
   /* a monster somebody plays, and people played by the AI: nothing of this */
   ok(N.J(`(()=>{const m=M();killH(V(),'claw');m.ai=null;return canStrike(m,V())===!!bodyThere(V())})()`) && N.J(`(()=>{const h=hunters()[1];h.ai={};return !!canStrike(h,V())})()`) === false, 'a monster played by somebody does as it likes, AI people leave the dead alone');
+  /* (last: after it the night stands still) the last one alive falls: the night is over at once, as ever, with it still busy there */
+  const r = N.J(`(()=>{scene({max:.1});const m=M(),H=hunters();put(H[1],B0[0]+1.6,B0[2]);put(m,B0[0],B0[2]);G.winner=null;m.ai.mu=null;m.ai.mode='strike';H[1].life=1;H[1].spT=G.t+99;monHitH(m,H[1],60,[1,0,0],1,'claw',add(H[1].pos,[0,1,0]));let t=0,busy=0,seen=0;while(t<12){T0+=.05;logic(.05);t+=.05;if(G.winner&&!seen)seen=t;if(m.ai.mu)busy+=.05}return {w:G.winner,seen,busy,nan:m.pos.some(v=>v!==v),st:H[1].state}})()`);
+  console.log('     ', JSON.stringify(r)); ok(r.st == 'dead' && r.w && r.seen < 1.5, 'nobody left: the night ends as it did'); ok(!r.nan, 'and it goes on being somewhere');
 }
 if (PART == 'line') {
   /* a guest sees the same: the monster at the same thing, and the body in its hands and where it is let go */
