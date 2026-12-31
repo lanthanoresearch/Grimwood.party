@@ -82,6 +82,9 @@ meta = {...meta, ph: 'night'}; log = []; B.ev(`joinCode('ABCD');0`); pump(3); ok
 /* the public game: during its results they are dressed for the next one already */
 pump(); const pub = J(B, `LB.in=1;LB.joining=null;LB.code='ABCD';LB.loadId='';let n=100;while(pubGame(n+1).mode!='hunt'||pubGame(n).mode=='hunt')n++;PB.off=(900*n+600)*1000-Date.now();PB.at=0;G.phase='play';LB.cfg={pub:1,pn:n,mode:pubGame(n).mode,opt:{sea:0}};const a=loNow(myLoadouts()).id;G.phase='res';const b=loNow(myLoadouts()).id;PB.off=0;G.phase='menu';return [a,b]`);
 ok(pub.join() == 'l1,l3', 'the public game goes on to a hunt: the hunter is on before it begins', pub);
+/* said once in a night nobody saw it before, and never to the monster */
+const say = J(B, `LOA.why='sea1';LOA.name='Cold gear';LOA.said='';G.me={mon:1};const m=loLine();G.me={};const a=loLine(),b=loLine();G.me=null;return [m,a,b]`);
+ok(say.join('|') == '|Cold gear is on for Winter.|', 'into a night without having seen it: said once, not to the monster', say);
 /* a page without the server's answer */
 const as = J(B, `Net.kind='online';LB.joining='WXYZ';LB.peek=null;let k=0;loAsk('WXYZ',()=>k++);const a=k;loAsked();loAsked();return [a,k]`);
 ok(as.join() == '0,1', 'the server does not answer: you go in all the same, once', as);
