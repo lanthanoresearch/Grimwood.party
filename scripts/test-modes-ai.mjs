@@ -54,10 +54,10 @@ if (ONLY.includes('night')) {
   ok(night('night', 'm') == 'play', 'survive the night: as the monster, AI hunters');
   E('SEA.n=1;0'); /* (a winter night) */
   /* six minutes from warm to frozen in the open: half cold they set out for a fire, and sit by it until warm */
-  let warmed = 0;
-  run(420, 10, () => { warmed = Math.max(warmed, E(`hunters().filter(h=>alive(h)&&warmAt(h)==2).length`)) });
+  let warmed = 0, coldest = 0;   // (with a torch in the hand nobody gets cold, and nobody has to go to a fire)
+  run(420, 10, () => { warmed = Math.max(warmed, E(`hunters().filter(h=>alive(h)&&warmAt(h)==2).length`)); coldest = Math.max(coldest, E(`Math.max(0,...hunters().filter(alive).map(h=>h.cold||0))`)) });
   const c = E(`hunters().filter(alive).map(h=>h.cold||0)`);
-  ok(warmed > 0, 'survive the night: AI hunters reach a fire to warm up (' + warmed + ' at once)');
+  ok(warmed > 0 || coldest < .3, 'survive the night: AI hunters reach a fire to warm up, or are never cold (' + warmed + ' at once, the coldest ' + coldest.toFixed(2) + ')');
   ok(c.length && c.every(v => v < 1), 'survive the night: after 7 min nobody is frozen through (' + c.map(v => v.toFixed(2)).join(' ') + ')');
 }
 if (ONLY.includes('classic2')) {

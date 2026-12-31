@@ -5,7 +5,7 @@
    Whoever moves or makes themselves heard stands in it as a dark ember-red figure, the only thing with a colour, as strong
    as they stir (stirOf, 53e-stir). Whoever keeps still and quiet is not there at all: no figure, no gap, no shadow. So are
    the dead, and things lying about. It clicks with its tongue every few seconds (53b paleClicks), and that shows it the wood
-   for a moment. A noise off to the side darkens that edge of the screen.
+   for a moment; a click at will does so further and stronger, and with the sight off the white comes up for that one wave and goes again (ECHO.pk). A noise off to the side darkens that edge of the screen.
 
    How: while it is on, nobody and nothing loose is in the scene the picture is made from (echoHides, 85), so there is
    nothing to hide. The composite pass (30-render CMF asks for the two pieces of GLSL below) draws the paper and the
@@ -13,10 +13,12 @@
    wake lasts. The bodies are drawn into a picture of their own (echoBodies) and laid on top, fading as they come to rest.
    It is the same on every night and at every Brightness: the white is a fixed tone, well under the screen's own (ECHO_W),
    and comes up over most of a second; Less motion (S.calm) makes it dimmer still. */
-const ECHO = {r: [], amb: 0, fire: 0, k: 0, U: new Float32Array(64), I: new Float32Array(64), W: new Float32Array(32), A: new Float32Array(24), wake: new Map(), wild: new WeakMap()};
+const ECHO = {r: [], amb: 0, fire: 0, k: 0, pk: -1, U: new Float32Array(64), I: new Float32Array(64), W: new Float32Array(32), A: new Float32Array(24), wake: new Map(), wild: new WeakMap()};
 const ECHO_MAX = 16, ECHO_EDGE = 6, ECHO_W = [.87, .70];   // the white, as the screen shows it (of 1): usual, with Less motion
 /* what it looks like in the monster's settings and on the touch button: a mouth, and rings of sound going out */
 IC.echo = '<circle cx="5.5" cy="12" r="2"/><path d="M10 8.600a4.800 4.800 0 0 1 0 6.800M13.400 5.600a9 9 0 0 1 0 12.800M16.800 2.800a13 13 0 0 1 0 18.400"/>';
+/* and its click: the mouth, and short strokes out of it */
+IC.click = '<path d="M3.500 13.500c2.200-3.800 7-3.800 9.200 0-2.200 3.400-7 3.400-9.200 0z"/><path d="M5.800 13.500h4.600M15.200 5.800l1.200-3M18 9.200l3-1.400M18.600 13.500h3"/>';
 /* per sound: [how far its wave runs (m), how bright, whose: 0 people, 1 gunfire, 2 its own, 3 water, 4 a monster's] */
 const ECHO_SND = {
   scream: [60, 1, 0], shout: [48, .9, 0], hurt: [32, .8, 0], gasp: [14, .55, 0], sob: [12, .5, 0], grunt: [12, .5, 0], pant: [8, .4, 0], shiv: [6, .4, 0],
@@ -27,14 +29,14 @@ const ECHO_SND = {
 };
 /* footsteps: a crouched creep barely ripples, a walk a little, a run lights the woods round them */
 const echoStep = v => v < .25 ? [3.2, .4, 0] : v < .7 ? [10, .8, 0] : [24, 1.25, 0];
-/* a wave. id: whose foot it was (a step only). (Called for a sound of the wild too: 53d noiseMade) */
-function echoAdd(p, R, I, k, id) {
+/* a wave. id: whose foot it was (a step only); wait: it sets out in so many seconds. (Called for a sound of the wild too: 53d noiseMade) */
+function echoAdd(p, R, I, k, id, wait = 0) {
   if (!p || !(R > 0) || !echoOn()) return;
   /* wk: how long what it washed over stays drawn, seconds; 0: only the ring. Steps come fast: every one has its ring, but one body
      inks the ground once in a while, not at every foot (it would flicker) */
   const r = ECHO.r, w = ECHO.wake; let wk = lerp(.75, 1.5, smooth(8, 34, R));
   if (id != null) { const l = w.get(id); if (l != null && T0 - l < .7 && T0 >= l) wk = 0; else { w.set(id, T0); wk = lerp(.7, 1, smooth(6, 24, R)) } }
-  r.push({p: [p[0], p[1] + (k == 1 ? 0 : .3), p[2]], t0: T0, R, I, k, wk, sp: k == 1 ? 70 : k == 2 ? R > 14 ? 30 : 13 : 24 + R * .25});
+  r.push({p: [p[0], p[1] + (k == 1 ? 0 : .3), p[2]], t0: T0 + wait, R, I, k, wk, sp: k == 1 ? 70 : k == 2 ? R > 14 ? 30 : 13 : 24 + R * .25});
   if (r.length > 40) r.shift();
 }
 /* whoever makes a noise stirs (53e): on every page, the host's too, whoever looks */
@@ -44,13 +46,17 @@ function stirEar(e) {
 }
 /* every sound there is, on every page alike (the fx hook sees them all) */
 function echoEv(e) {
-  const me = G.me; if (!e.p || !echoOn()) return;
+  const me = G.me, hard = e.type == 'snd' && clickHard(e); if (!e.p) return;
+  if (hard) { const by = ent(e.id); if (by) { by.clkAt = T0; by.clkL = clickRest(by) } if (by && by === me && isPale(me)) { if (!(me.pow > 0)) ECHO.pk = T0 + CLICK.show; if (!(G.pwN > T0)) { G.pwN = T0 + 60; say('They can hear you click.', 3.2) } } }
+  if (!echoOn()) return;
   if (e.type == 'shot') { echoAdd(e.p, 110, 1.3, 1); return }
   if (e.type == 'smash') { echoAdd(e.p, 30, .8, 4); return }
   if (e.type != 'snd') return;
   const by = e.id != null ? G.ents.find(x => x.id === e.id) : null, mine = by === me && !!me;
   let D = e.n == 'step' ? echoStep(e.v ?? 1) : e.n == 'mstep' ? [e.v > .5 ? 22 : 8, .7, 4] : ECHO_SND[e.n];
   if (!D) return;
+  /* (from the dark it waits until the white is up, or it would be gone before it is seen) */
+  if (hard) { echoAdd(e.p, mine ? 46 : 46 * wxEar(e.p), 1.25, mine ? 2 : 4, null, mine ? max(0, .45 - ECHO.k * .5) : 0); return }
   /* its own: the clicks and a roar show it the woods; steps only the ground under it, a little further at a run */
   if (mine) D = e.n == 'mstep' ? (e.v ?? 1) > .5 ? [12, .34, 2] : [4, .3, 2] : [D[0], D[1] * (e.n == 'pclick' || e.n == 'sense' || e.n == 'roar' ? 1 : .6), 2];
   echoAdd(e.p, D[0] * (e.n == 'step' ? wxEar(e.p) : min(1.4, .6 + .4 * (e.v ?? 1)) * (mine ? 1 : wxEar(e.p))), D[1], D[2], /step$/.test(e.n) ? e.id ?? 'x' : null);
@@ -71,13 +77,13 @@ function echoAmbient(dt, me) {
   if (best && bd < 10) echoAdd([best.x, terrainH(best.x, best.z) + 2 + random() * 5, best.z], 6 + random() * 6, .4, 2);
 }
 /* is this page looking through it? */
-const echoOn = () => !!(G.me && isPale(G.me) && alive(G.me) && (G.me.pow > 0 || G.me.eye > .02) && G.phase != 'menu');
+const echoOn = () => !!(G.me && isPale(G.me) && alive(G.me) && (G.me.pow > 0 || G.me.eye > .02 || ECHO.k > .02 || T0 < ECHO.pk) && G.phase != 'menu');
 /* how far the white has come up, 0 to 1. Slower than its eyes light (m.eye), so that it never hits the player's own */
 function echoEase(me, dt) {
-  let w = me && isPale(me) && alive(me) ? me.pow > 0 ? 1 : 0 : 0; const d = clamp(dt, 0, .1);
+  const pk = T0 < ECHO.pk && !(me && me.pow > 0); let w = me && isPale(me) && alive(me) ? me.pow > 0 || pk ? 1 : 0 : 0; const d = clamp(dt, 0, .1);
   /* (switched to and fro in a hurry it turns round at most every .4 s: it must never flicker) */
   if ((ECHO.wt = (ECHO.wt || 0) + d) < .4) w = ECHO.w1 || 0; else if (w != (ECHO.w1 || 0)) { ECHO.w1 = w; ECHO.wt = 0 }
-  ECHO.k = w > ECHO.k ? min(w, ECHO.k + d / .8) : max(w, ECHO.k - d / .5); if (!me || !isPale(me)) ECHO.k = 0;
+  ECHO.k = w > ECHO.k ? min(w, ECHO.k + d / (pk ? .5 : .8)) : max(w, ECHO.k - d / .5); if (!me || !isPale(me)) ECHO.k = 0;
   /* nothing is inked before it is all white: until then bodies are still in the picture (echoHides), and a wave would draw who keeps still */
   ECHO.i = echoHides() ? min(1, (ECHO.i || 0) + d / .3) : max(0, (ECHO.i || 0) - d / (w ? .12 : .4));
   echoPage(ECHO.k > .5 && G.phase == 'play');
@@ -123,7 +129,7 @@ function echoU(S, R) {
   const n0 = Q === QUAL.low ? 9 : 13, L = r.map(q => [q, q.I * (1 - .7 * clamp(end(q))) * (q.wk > 0 ? 1 : .55) * (1 - .8 * clamp((T0 - q.t0) * q.sp / q.R - .2)) / (1 + dist(q.p, S.cam) / 60)]).sort((a, b) => b[1] - a[1]);
   L.forEach(([q], i) => { q.v = damp(q.v ?? 0, i < n0 ? 1 : 0, 11, dt) });
   let n = 0;
-  for (const [q] of L) { if (n >= ECHO_MAX) break; if (q.v < .02) continue; U.set([q.p[0], q.p[1], q.p[2], max(.01, (T0 - q.t0) * q.sp)], n * 4); I.set([q.I * q.v, q.sp, q.R, q.k], n * 4); W.set([q.wk, 0], n * 2); n++ }
+  for (const [q] of L) { if (n >= ECHO_MAX) break; if (q.v < .02) continue; U.set([q.p[0], q.p[1], q.p[2], max(.01, (T0 - q.t0) * q.sp)], n * 4); I.set([T0 < q.t0 ? 0 : q.I * q.v, q.sp, q.R, q.k], n * 4); W.set([q.wk, 0], n * 2); n++ }
   /* out of view: that edge darkens towards it, for a second or so */
   let na = 0; const D = CAMV.D, Rt = S.right, Up = S.up;
   if (D) for (const q of r) {

@@ -671,7 +671,9 @@ async function vPttDown() {
   if (VC.ptt && DEV == 'touch') try { navigator.vibrate && navigator.vibrate(15) } catch (e) {}
 }
 function vPttUp() { if (vcs('mode') == 'ptt') vPttEnd() }
-function vPttEnd() { VC.down = false; if (!VC.ptt) return; VC.ptt = false; vTalkTick(); vRoute(); vMeUI() }
+/* the button went away while it was held (the game cut off) and another one took its place: lifting the finger is no press of that one */
+addEventListener('click', e => { if (VC.eat > Date.now()) { VC.eat = 0; e.preventDefault(); e.stopImmediatePropagation() } }, true);
+function vPttEnd() { if (VC.down && !VC.live) VC.eat = Date.now() + 400; VC.down = false; if (!VC.ptt) return; VC.ptt = false; vTalkTick(); vRoute(); vMeUI() }
 /* (its key or button: 81-binds 'talk'. With an open mic it mutes you, and the next press ends that) */
 /* away from the game: never left talking. But the browser's own question about the microphone takes the focus too: a tap
    waits for its answer, and goes on only if the page has the focus back then (vMicTick) */

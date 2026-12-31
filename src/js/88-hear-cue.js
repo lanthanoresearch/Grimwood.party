@@ -2,7 +2,7 @@
    How much a person makes of the sounds of the woods is part of who they are. Sharp wits (39-stats hearing) hear steps,
    breath and rustling out there louder, clearer and from further off; the unwary hear them faint, dull and late. It is
    in the sound itself (earFor, used by sfx in 60-audio) and nothing is drawn for it. */
-const EAR_OF = new Set(['mstep', 'step', 'land', 'latch', 'leap', 'growl', 'mbreath', 'clicks', 'sniff', 'sense', 'rustle', 'twig', 'bump', 'pstep', 'pcreep', 'pchit', 'pwheeze', 'pclick']);
+const EAR_OF = new Set(['mstep', 'step', 'land', 'latch', 'leap', 'growl', 'mbreath', 'clicks', 'sniff', 'sense', 'rustle', 'twig', 'bump', 'pstep', 'pcreep', 'pchit', 'pwheeze', 'pclick', 'pclack']);
 /* how good the ears of the person you play are for this sound: 1 is average */
 const earFor = n => { const m = G.me; return isPale(m) && alive(m) && (n == 'step' || PALE_LOUD[n] && n != 'shot') ? 1.5 /* the Pale One hears people as sharply as that (53b) */ : EAR_OF.has(n) && G.phase == 'play' && m && !m.mon && alive(m) ? statOf(m, 'hearing') : 1 };
 /* Settings, Accessibility, 'See where sounds come from' (off until it is turned on: a night shows nothing on screen).
@@ -14,7 +14,7 @@ const HEAR = {L: [], box: null, el: []};
 const HEAR_R = {mstep: 42, land: 50, roar: 130, growl: 26, smash: 60, leap: 36, latch: 30, bump: 40, pclick: 34};
 function hearNote(e) {
   if (!S.hear) return;
-  const me = G.me, r0 = e.type == 'snd' ? HEAR_R[e.n] : e.type == 'smash' ? HEAR_R.smash : 0;
+  const me = G.me, r0 = e.type == 'snd' ? HEAR_R[e.n] * (clickHard(e) ? 1.8 : 1) : e.type == 'smash' ? HEAR_R.smash : 0;
   if (!r0 || !me || me.mon || !e.p || G.phase != 'play' || !alive(me)) return;
   if (e.n == 'mstep' && !(e.v > .5)) return;                       // it is creeping: nobody hears that
   if ((e.n == 'land' || e.n == 'bump') && !(G.ents.find(x => x.id == e.id) || {}).mon) return;
