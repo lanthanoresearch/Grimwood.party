@@ -225,6 +225,8 @@ function mullHaul(m, A, I, V) {
   const t = m.anim.t; if (t < 1.1) return;
   A.wy = V.ang; A.wp = -.15; const p = [m.pos[0] + sin(V.ang) * 8, m.pos[1], m.pos[2] + cos(V.ang) * 8];
   go(m, I, p, 0, .5); if (A.nogo > G.t - .1 || worldAvoid(p[0], p[2])) { V.ang += 1.2; A.nogo = -9 }
+  /* no faster than they come along: it waits for the weight to follow its hand */
+  const H = m.rig && m.rig.w && m.rig.w.haR, q = V.h.rig.w && V.h.rig.w[m.anim.pt], w = H && q ? clamp(1.7 - dist(H, q) * 3.2) : 1; I.mx *= w; I.mz *= w; if (w < .6) A.wy = I.yaw;
 }
 /* what it does over them moves it by small steps that look for no way: never out over the edge of the world, nor into deep water */
 function mullEdge(m, I, V) {
