@@ -360,15 +360,17 @@ let MODE_CREW = null;
 function modeCrew(S, T, e) {
   const able = h => h && h.ai && alive(h) && !h.out && !h.fw && h.state == 'ok';
   let C = MODE_CREW;
-  if (!C || C.md !== G.md || C.S !== S) C = MODE_CREW = {md: G.md, S, by: {}};
+  if (!C || C.md !== G.md || C.S !== S) C = MODE_CREW = {md: G.md, S, by: {}, u: {}};
   const H = hunters(), byId = new Map(H.map(h => [h.id, h]));
   const keep = id => { const h = byId.get(id); if (able(h)) { h.ai.mcd = 0; return true } if (!h || !alive(h) || h.out || h.fw || !h.ai) return false; h.ai.mcd = h.ai.mcd || G.t; return G.t - h.ai.mcd < 20 };
   /* (Objectives, 55f: many at once. One each, a second only when there are hands to spare) */
   const two = S.k != 'jobs' || H.filter(able).length >= 2 * T.length ? 2 : 1;
   let best = null, bd = 1e18;
   for (const [x, i] of T) {
-    const ids = C.by[i] = (C.by[i] || []).filter(keep);
-    if (ids.length < two) for (const h of H.filter(h => able(h) && !ids.includes(h.id) && knowsTask(h, x) && !(S.k == 'jobs' && Object.entries(C.by).some(([k, L]) => +k !== i && !G.md.d[k] && L.includes(h.id)))).sort((a, b) => dist2(a.pos, x.p) - dist2(b.pos, x.p))) { if (ids.length >= two) break; ids.push(h.id) }
+    /* (Objectives: whoever does not get there in good time lets somebody else try, and tries another one) */
+    const jb = S.k == 'jobs', late = id => { const k = i + '|' + id, u = C.u[k]; return jb && u && G.t > u && (G.t < u + 150 || (C.u[k] = 0, false)) };
+    const ids = C.by[i] = (C.by[i] || []).filter(id => keep(id) && !late(id));
+    if (ids.length < two) for (const h of H.filter(h => able(h) && !ids.includes(h.id) && knowsTask(h, x) && !(S.k == 'jobs' && Object.entries(C.by).some(([k, L]) => +k !== i && !G.md.d[k] && L.includes(h.id))) && !late(h.id)).sort((a, b) => dist2(a.pos, x.p) - dist2(b.pos, x.p))) { if (ids.length >= two) break; ids.push(h.id); if (jb) C.u[i + '|' + h.id] = G.t + 90 + dist2(h.pos, x.p) * 1.3 }
     if (ids.includes(e.id)) { const d = dist2(x.p, e.pos); if (d < bd) { bd = d; best = [x, i, d] } }
   }
   return best;

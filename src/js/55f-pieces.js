@@ -149,6 +149,14 @@ function pcStep(S) {
     pcSync(); if (p) emit('snd', {n: 'drop', p}); modeSend({e: 'pcd', L, by: +id || 0});
   }
 }
+/* nobody real is in the woods any more and the AI people have found nothing for four minutes: one of them gets a rough idea (sixty metres out)
+   of the nearest place left, so that a night never goes on for ever (once a second, 55h knowStep) */
+function pcHelpEnd(H) {
+  const S = pcS(), D = G.md; if (!S || HELP.in || G.t - HELP.la < 240 || D.nud > G.t) return;
+  const L = H.filter(h => h.ai && h.state == 'ok'), T = S.T.filter((x, i) => !D.d[i]); if (!L.length || T.some(x => L.some(h => knowsTask(h, x)))) return;
+  let b = null, bd = 1e9; for (const x of T) for (const h of L) { const d = dist2(h.pos, x.p); if (d < bd) { bd = d; b = [h, x] } }
+  if (b) { knowGuess(knowOf(b[0]), b[1], 60, 0); D.nud = G.t + 100 }
+}
 /* won: the living have all of them */
 const pcAll = () => { const n = pcN(); return n > 0 && pcHave() == n };
 

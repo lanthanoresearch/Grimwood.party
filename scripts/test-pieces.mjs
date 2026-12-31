@@ -92,5 +92,8 @@ await part('ai', () => {
 });
 await part('ai2', () => {
   const S = night(6, 33, {ai: 1, n: 5, mon: 0}), {E} = S; E('__step(240)'); ok(E('pcDone()') <= 2, `a player who stands there: after four minutes the others have done ${E('pcDone()')} of 6, not all of it`);
+  /* nobody real left and nothing found for four minutes: a rough idea for one of them, never while a player is in the woods */
+  const r = S.J(`(()=>{const T=()=>hunters().some(h=>h.ai&&kpOpen().some((x,i)=>!G.md.d[i]&&knowsTask(h,x)));for(const h of hunters())knowOf(h).T.clear();HELP.la=G.t-300;const L=hunters().filter(alive);pcHelpEnd(L);const a=T();HELP.in=0;pcHelpEnd(L);const b=T(),q=L.flatMap(h=>[...knowOf(h).T.values()])[0];return[a,b,q&&q.sure]})()`);
+  ok(!r[0] && r[1] && !r[2], 'found nothing for minutes with no player left: one of them gets a rough idea of where; with a player there nobody does');
 });
 console.log(((Date.now() - t00) / 1000).toFixed(0) + ' s; ' + (bad ? bad + ' FAILED' : 'pieces ok')); process.exit(bad ? 1 : 0);

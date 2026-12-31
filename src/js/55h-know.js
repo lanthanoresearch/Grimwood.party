@@ -173,7 +173,7 @@ function knowStep() {
   if (KN.st !== G.md.st) { KN.st = G.md.st; KN.stT = G.t }
   const H = hunters().filter(h => alive(h) && !h.kst && !h.out);
   for (const h of H) { const K = knowOf(h); if (G.t < K.nx && K.nx < G.t + 1) continue; K.nx = G.t + .42 + r01() * .2; knowEyes(h, K) }
-  if (G.t > KN.tl) { KN.tl = G.t + 1; knowTalk(H); helpStep(H) }
+  if (G.t > KN.tl) { KN.tl = G.t + 1; knowTalk(H); helpStep(H); pcHelpEnd(H) }
 }
 
 /* ---------- where to look next ---------- */
