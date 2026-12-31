@@ -118,7 +118,7 @@ function roleTake(p, e) {
   store.set('match', {at: Date.now(), host: 1, setup: G.setup, pids: G.pids, full: fullState()});
   Net.send('ok', {to: p.id, late: 1});
   Net.send('resume', {to: p.id, setup: G.setup, full: fullState(), eid: e.id, late: 1});
-  pushLobby(); toast(cleanName(p.name) + ' is ' + roleKind(e) + ' now.'); modeTone('join');
+  pushLobby(); toast(cleanName(p.name) + (monVeil() ? ' joined' : ' is ' + roleKind(e) + ' now.')); modeTone('join');
 }
 /* its player left for good: it is the AI's again, where it stands */
 function roleLet(e) {
@@ -222,7 +222,7 @@ Net.on.mp = m => {
   /* this page was gone for so long that somebody else has it by now */
   if (e === G.me && own != Net.id) { PRL.lost = LB.code; return }
   if (own == Net.id || G.phase != 'play') return;
-  if (m.on) { toast(cleanName(name) + ' is ' + roleKind(e) + ' now.'); modeTone('join') }
+  if (m.on) { toast(cleanName(name) + (monVeil() ? ' joined' : ' is ' + roleKind(e) + ' now.')); modeTone('join') }
   else if (m.off) { const us = lvNewHost(e); toast(cleanName(m.off) + ' left the game.' + us, us ? 5 : 3); modeTone('leave') }
 };
 /* into the public game again, as somebody new (who we were is somebody else's by now) */

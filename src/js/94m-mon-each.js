@@ -48,7 +48,7 @@ function mxCard(i) {
   b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.onclick = () => mxAsk(i); c.append(h, n, b, g); return c;
 }
 function mxCardUI(c, s, nm, can) {
-  const [, n, b, g] = c.children, own = mxOwn(s), t = can ? own.length ? 'Changed: ' + own.join(', ') : mxLevel(s) ? '' : 'Same as the game' : mxLine(s);
+  const [, n, b, g] = c.children, own = mxOwn(s), t = can ? own.length ? 'Changed: ' + own.join(', ') : mxLevel(s) ? '' : 'Same as the game' : s.k == '?' ? 'Secret' : mxLine(s);
   c.classList.toggle('ro', !can); g.hidden = b.hidden = b.disabled = !can; g.setAttribute('aria-label', nm + ', difficulty'); mxMark(g, s.x && s.x.l, can);
   b.setAttribute('aria-label', 'More about ' + lowA(nm)); if (n.textContent != t) n.textContent = t; n.classList.toggle('own', !!own.length);
 }

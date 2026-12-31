@@ -250,7 +250,8 @@ function fightNow(R, e, dt) {
 }
 /* the moment of the movement: R.F = {c0, c1: the two moments it is between, u: how far from one to the other} */
 Rig.prototype.fight = function (e, dt) {
-  const N = this.mon && !this.rag ? fightNow(this, e, dt) : null, O = this.F;
+  let N = this.mon && !this.rag ? fightNow(this, e, dt) : null; const O = this.F;
+  if (N && !FMOV[N.k]) N = null;   // (a movement nobody knows, heard over the network in the moment a monster changes hands: the ordinary body, not a stopped picture)
   if (!N) { if (!O) return null; if (!O.end) { O.end = 1; O.tb = 0; O.fr = O.at } O.tb += dt; O.u = 0; O.c0 = O.c1 = {}; if (O.tb >= .16 || !/^(ok|hold|kill)$/.test(e.state)) { this.F = null; return null } O.sh = 0; return O }
   const K = FMOV[N.k]; let i = 0; while (i < K.length - 1 && N.t >= K[i + 1][0]) i++;
   const j = min(i + 1, K.length - 1), a = K[i], b = K[j], u = j == i ? 1 : clamp((N.t - a[0]) / (b[0] - a[0])), F = O || {};
