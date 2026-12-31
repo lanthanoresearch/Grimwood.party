@@ -119,8 +119,8 @@ function weekTell(till, now) {
 { const n0 = Net.on.no; Net.on.no = m => {
   if (m.why != 'week') { n0(m); return }
   if (m.from != 'server') return;
-  clearTimeout(askCode.t); clearTimeout(pubFind.t); pubFind.at = 0; const c = m.code;
-  if (G.phase != 'menu' || !$('wait').hidden) { store.del('match'); store.del('party'); toMenu(1) }
+  clearTimeout(askCode.t); clearTimeout(pubFind.t); pubFind.at = 0; store.del('party'); const c = m.code;   // (party: the way back in after a reload)
+  if (G.phase != 'menu' || !$('wait').hidden) { store.del('match'); toMenu(1) }
   else if (c && c == $('codeIn').value && !LB.joining && pView == 'join') joinMsg('That is a public game.', 'bad');   // (a code typed: only looked up so far)
   else if (LB.host && LB.code) return;
   else { joinStop(); pubOff(); LB.host = false; LB.in = 0; LB.code = ''; Net.room = null; openPlay() }
