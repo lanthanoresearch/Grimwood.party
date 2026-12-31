@@ -37,19 +37,40 @@ function paleSee(v, h) {
    only by touch; it does not strike at what is not there */
 const paleLost = (m, h, K) => paleBlind(m, h) && !(K.q > 0 && G.t - K.t < .5);
 /* when its AI looks with it: to search, and for the rush at somebody who moves (faster, further); somebody still it has to look for by
-   the light there is, so close to where it lost them it opens its eyes */
+   the light there is, so close to where it lost them it opens its eyes. They are poor eyes: the rest of the time it listens */
 function palePow(m, A, h, K, d) {
   if (A.mode == 'bait' || A.mode == 'lure') return false;
   const mv = K.q > 0 && G.t - K.t < 1.5 && hypot(K.v[0], K.v[2]) > .6;
   if (A.mode == 'strike') return !paleLost(m, h, K) && (mv || d > 12);
-  return mv && d < 40 || K.q < 2 && d > 9 && d < 75 && r01() < .75;
+  return mv && d < 45 || K.q < 2 && d > 7 && d < 90 && r01() < .85;
 }
-/* what the AI's senses make of h: eyes, or the sight that is no sight */
-const monSees = (m, h) => isPale(m) && m.pow > 0 ? paleSee(m, h) : senseSee(m, h);
-/* while it listens like that it clicks with its tongue every few seconds, and the clicks show it the woods (87c-echo). People
-   hear them too: that is the price. Softer when it creeps */
-function paleClicks(m, dt) {
-  if (!isPale(m) || !(m.pow > 0) || !alive(m) || m.state == 'kill' || m.state == 'hold' || m.state == 'down') return;
+/* what the AI's senses make of h: eyes, or the sight that is no sight; for a moment after a click at will both */
+const monSees = (m, h) => !isPale(m) ? senseSee(m, h) : m.pow > 0 ? paleSee(m, h) : m.clkP > G.t ? max(senseSee(m, h), paleSee(m, h)) : senseSee(m, h);
+/* ---------- its clicks ----------
+   While it listens like that it clicks with its tongue every few seconds, and the clicks show it the woods (87c-echo). And it can
+   click at will, on the button the Beast roars with (owner message 363): one hard click, its wave half as far again and stronger.
+   With its sight off the white comes up for that one wave and goes again (87c ECHO.pk): the wood, and whoever is moving just then. No more speed,
+   no longer reach and a longer rest than with the sight on, so switching it on still pays.
+   People hear every click: that is the price, and one at will is heard far off (hear: how far an AI person makes out where it came from). It frightens no
+   scream out of anybody: whoever stands still and quiet stays unseen, clicked at or not (message 342).
+   rest, dark: seconds between two at will, with its sight on and off; v: how loud, which is also how everybody knows one */
+const CLICK = {rest: 3, dark: 5, show: 2, v: 2, hear: 44};
+const clicker = m => isPale(m) && monSightOn(), clickRest = m => m.pow > 0 ? CLICK.rest : CLICK.dark;
+function paleClicks(m, dt, I) {
+  if (!isPale(m)) return; m.clkR = max(0, (m.clkR || 0) - dt); m.clkJ = max(0, (m.clkJ || 0) - dt);
+  if (!alive(m) || m.state == 'kill' || m.state == 'hold' || m.state == 'down') return;
+  if (I && (I.click && m.ai || I.roar && !m.ai) && !(m.clkR > 0) && monSightOn() && !monAsleep()) {
+    m.clkR = clickRest(m); m.clkJ = .3; m.clkT = G.t; m.clkP = G.t + CLICK.show; m.clk = 3.4 + random() * 2.2;
+    emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: CLICK.v}); return;
+  }
+  if (!(m.pow > 0)) return;
   m.clk = (m.clk ?? 3) - dt; if (m.clk > 0) return;
   m.clk = 3.4 + random() * 2.2; emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: m.crouch ? .4 : .9});
+}
+const clickHard = e => e.n == 'pclick' && e.v > 1.2;
+/* its AI clicks at will when it has just lost somebody, and now and then while it looks for them; never when it knows where they are or lies in wait */
+function paleCalls(m, A, I, h, K, d) {
+  I.click = 0; if (!clicker(m) || A.clT > G.t) return;
+  const lost = A.mode == 'strike' && K.q < 2 && G.t - K.t > .8, look = A.mode == 'prowl' && A.rest <= 0 && (K.q == 0 || G.t - K.t > 5) && d < 70;
+  if (lost || look) { A.clT = G.t + (lost ? 7 + r01() * 5 : 15 + r01() * 15); I.click = 1 }
 }

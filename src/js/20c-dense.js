@@ -30,7 +30,9 @@ const sitesAt = (x, z) => XS.g.get(xsKey(x, z)) || XS.NONE;
 /* the nearest place within R metres (R no more than 45: that is as far as the grid knows them) */
 function siteWithin(x, z, R) { let b = null; for (const r of sitesAt(x, z)) { const d = hypot(x - r.x, z - r.z); if (d < R && !r.gn) { R = d; b = r } } return b }
 /* the ground of each place is level, and eases into the land round it (20-world terrainH) */
-function siteH(x, z, h) { for (const r of sitesAt(x, z)) { if (r.gn) continue; const d = hypot(x - r.x, z - r.z); if (d < r.R + 16) h = lerp(h, r.h, 1 - smooth(r.R, r.R + 16, d)) } return h }
+function siteH(x, z, h) { for (const r of sitesAt(x, z)) { if (r.gn) continue; const d = hypot(x - r.x, z - r.z), R = r.lR ?? r.R; if (d < R + 16) h = lerp(h, r.h, 1 - smooth(R, R + 16, d)) } return h }
+/* can the slope from level ground (R metres round x,z, at height h) into the hillside still be walked up? Nobody runs into a bank that was not there */
+function siteWalk(x, z, h, R) { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; let y0 = h, n0 = null; for (let m = max(0, R); m <= R + 16; m += 2) { const g = hFeat(x + sin(a) * m, z + cos(a) * m), y = lerp(g, h, 1 - smooth(R, R + 16, m)); if (n0 != null && abs(y - y0) > 1.4 && abs(y - y0) > abs(g - n0) * 1.05) return false; y0 = y; n0 = g } } return true }
 /* no trees on the ground of an added place, nor on a green */
 function siteClear(x, z) { for (const r of sitesAt(x, z)) if (r.clr && hypot(x - r.x, z - r.z) + (r.clr < 12 ? 2.4 : 4) * n2(x / 16, z / 16) < r.clr) return true; return false }
 /* no rocks, logs or stumps on it */
@@ -41,7 +43,15 @@ function xsAdd(r) { const m = 45; for (let i = floor((r.x - m) / XSC); i <= floo
 function densePlaces(map, lv) {
   XS.on = 1; XS.lv = lv; XS.g = new Map(); XS.green = []; XS.path = new Set();
   const R = rng((SEED * 3266489917 >>> 0) ^ 0xd15e), S = REGL.filter(r => r.S), T = DENS_T; let nr = 0;
-  for (const r of S) { r.h = hFeat(r.x, r.z); xsAdd(r) }
+  for (const r of S) {
+    r.h = hFeat(r.x, r.z);
+    /* on a ridge or a hillside: a little higher or lower, else (a lamp, a tent, a wreck) hardly any level ground, so that one can still walk past it */
+    if (!siteWalk(r.x, r.z, r.h, r.R)) {
+      let av = 0; for (let i = 0; i < 12; i++) av += hFeat(r.x + sin(i / 12 * TAU) * (r.R + 5), r.z + cos(i / 12 * TAU) * (r.R + 5)) / 12;
+      const c = [[(r.h + av) / 2, r.R], [av, r.R], ...(HOUSE[r.t] ? [] : [[r.h, 0], [av, 0], [r.h, -16]])].find(c => siteWalk(r.x, r.z, ...c)); if (c) { r.h0 = r.h = c[0]; if (c[1] != r.R) r.lR = c[1] }
+    }
+    xsAdd(r);
+  }
   /* ---- the paths, for keeping off them and for finding the way to them ---- */
   const PC = 16, PG = new Map(), pk = (x, z) => floor(x / PC) * 65536 + floor(z / PC);
   const pAdd = (P, w) => { for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], n = max(1, ceil(hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (let k = 0; k < n; k++) { const x = lerp(a[0], b[0], k / n), z = lerp(a[1], b[1], k / n), q = pk(x, z); let c = PG.get(q); if (!c) PG.set(q, c = []); c.push([x, z, w]) } } };
@@ -60,7 +70,9 @@ function densePlaces(map, lv) {
     for (const [m, n] of [[0, 1], [q.R + 4, 8], [q.R + 18, 12]]) for (let i = 0; i < n; i++) { const a = i / n * TAU, X = x + sin(a) * m, Z = z + cos(a) * m; if (waterSample(X, Z, o, 0)) return null; const c = FGRID.get(fgk(X, Z)); if (c && c.gu.length) for (const s of c.gu) if (segD(s, X, Z) < 7) return null }
     /* level enough: what has to be cut away or filled in is no more than a step here and there (a barn's slope is longer, so it may be higher) */
     k *= min(1.4, q.R / 8); const H = []; let av = 0, n = 0; for (const [f, c, m] of RG) for (let i = 0; i < c; i++) { const a = (i + f) / c * TAU, h = hFeat(x + sin(a) * q.R * f, z + cos(a) * q.R * f); H.push([h, m]); if (f <= 1) { av += h; n++ } }
-    const h = h0 ?? av / n; for (const [y, m] of H) if (m && abs(y - h) > m * k * (h0 == null ? 1 : 1.25)) return null; return h;
+    const h = h0 ?? av / n; for (const [y, m] of H) if (m && abs(y - h) > m * k * (h0 == null ? 1 : 1.25)) return null;
+    if (!siteWalk(x, z, h, q.R)) return null;   /* and nobody runs into a bank */
+    return h;
   };
   const add_ = (t, x, z, yaw, h, o_ = {}) => { const r = {i: 100 + floor(nr / 40), j: nr % 40, t, x, z, yaw, h, S: true, R: T[t].R, clr: T[t].clr, xs: 1, ...o_}; nr++; regs.set(r.i * 1000 + r.j, r); REGL.push(r); S.push(r); xsAdd(r); return r };
   /* ---- the way to the nearest place, over the whole of the woods ---- */

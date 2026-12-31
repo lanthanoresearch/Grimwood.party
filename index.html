@@ -3,7 +3,7 @@
 <meta name="author" content="LanTHANZero"><meta name="description" content="A night-time monster party game in a huge dark forest. One of you is the thing in the trees.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060807"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Grimwood.Party"><meta name="application-name" content="Grimwood.Party"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="grimwood-server" content=""><meta name="gw-build" content="79d3889e32aa">
+<meta name="grimwood-server" content=""><meta name="gw-build" content="0793e1eb1311">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a271196e"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=a271196e"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=a271196e">
 <style>
@@ -87,7 +87,7 @@ body.mapup :is(#pr,#atp,#nah){visibility:hidden}
 #mst{position:absolute;left:calc(14px + var(--sl));top:calc(20px + var(--st) + clamp(96px,min(19vw,30vh),196px));width:clamp(96px,min(19vw,30vh),196px);font-size:var(--fs-s);line-height:1.35;text-shadow:0 1px 3px #000;display:grid;gap:3px}#mst>div{display:flex;justify-content:space-between}#mst b{font-weight:400}.mb{height:7px;background:rgba(236,229,214,.16)}.mb i{display:block;height:100%;background:#b3261a}.mb.s{height:3px}.mb.s i{background:#d9cfae}#map{position:absolute;left:calc(14px + var(--sl));top:calc(12px + var(--st));width:clamp(96px,min(19vw,30vh),196px);aspect-ratio:1;opacity:.88}
 #rot{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:12px;background:var(--pan);padding:18px 24px;border-radius:8px;transition:opacity .6s;font-size:var(--fs-m)}#rot svg{width:44px;height:44px;fill:none;stroke:var(--em);stroke-width:1.7;animation:tip 1.8s ease-in-out infinite}@keyframes tip{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
 #touch{position:fixed;inset:0;touch-action:none}#stk{position:absolute;width:112px;height:112px;border-radius:50%;border:1.5px solid rgba(255,255,255,.24);transform:translate(-50%,-50%);pointer-events:none}#stk i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(235,228,214,.3)}#stk.inv{opacity:0}
-.tb{position:absolute;width:66px;height:66px;border-radius:50%;background:rgba(10,12,10,.4);border:1.5px solid rgba(235,228,214,.34);display:grid;place-content:center;touch-action:none;color:#f1ead9;transition:background .12s,border-color .12s}.tb svg{width:44%;height:44%;min-width:24px;min-height:24px;filter:drop-shadow(0 0 3px #000)}.tb.on{background:rgba(232,105,43,.55)}.tb.can{border-color:var(--em2);color:#fff;background:rgba(232,105,43,.5);box-shadow:0 0 18px rgba(232,105,43,.6);opacity:1!important}.tb.off{opacity:.4}
+.tb{position:absolute;width:66px;height:66px;border-radius:50%;background:rgba(10,12,10,.4);border:1.5px solid rgba(235,228,214,.34);display:grid;place-content:center;touch-action:none;color:#f1ead9;transition:background .12s,border-color .12s}.tb svg{width:44%;height:44%;min-width:24px;min-height:24px;filter:drop-shadow(0 0 3px #000)}.tb.on{background:rgba(232,105,43,.55)}.tb.can{border-color:var(--em2);color:#fff;background:rgba(232,105,43,.5);box-shadow:0 0 18px rgba(232,105,43,.6);opacity:1!important}.tb.off{opacity:.4}.tb[data-k=roar].off svg{opacity:.3}/* it rests: the button's own clearness is set on it, so its picture dims */
 /* calling off what is loading (85b-cancel): the X above the thumb, lit when letting go cancels; a button under it makes room */
 .cxs{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-content:center;pointer-events:none;color:rgba(241,234,217,.8);background:rgba(10,12,10,.5);border:1.5px dashed rgba(235,228,214,.45);transition:transform .12s,background .12s,border-color .12s}.cxs[hidden]{display:none}.cxs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.cxs.on{color:#fff;background:rgba(200,58,34,.88);border:1.5px solid #ffd9b8;transform:translate(-50%,-50%) scale(1.18)}.tb.mkr{opacity:0!important}
 #edit{position:fixed;inset:0;background:rgba(4,6,5,.6);touch-action:none;z-index:5}
@@ -1389,6 +1389,7 @@ body.gone #touch .tb,body.gone #stk{display:none!important}
  .vispick .ti{width:34px;height:34px}.vispick small{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.tl>button{transition:none}.mown.new,.mown.new>.f{animation:none}}
+@media (max-height:500px) and (min-aspect-ratio:4/5){#lobby:not(.solo) #sWho>button{font-size:12.2px;letter-spacing:-.02em}}
 /* ===== The parts of the setup: a card each, a heading that says what is chosen, a panel for each question (msg 217) =====
    94h-setup-parts.js fills the headings and folds the cards where LOB_FOLD says so (its media query is the one here). */
 .osh{display:flex;align-items:center;gap:11px;width:100%;min-width:0;color:var(--ink);text-align:left;font:inherit}
@@ -2418,7 +2419,7 @@ html.calm .phpop{animation:none}
 #end{display:block;padding:0;overflow:hidden;pointer-events:auto;animation:none;touch-action:none;--pp:#e8dcc1;--k:#14100b;--kd:#5a4d3a;--kl:rgba(28,20,10,.42)}
 #end.look,#end.fly{background:none}
 /* the sheet: the paper (92e endPaper makes it), and in ink on it the land and everybody's way */
-#enS,#end:not(.look,.fly) .rp::before,#end:not(.look,.fly) .rp::after{background:var(--enpp,none) 0 0/100vw 100dvh no-repeat,radial-gradient(120% 120% at 50% 46%,#ebdfc5 55%,#d3c29e)}
+#enS{background:var(--enpp,none) 0 0/100% 100% no-repeat,radial-gradient(120% 120% at 50% 46%,#ebdfc5 55%,#d3c29e)}
 #enS{position:absolute;inset:0;overflow:hidden}
 #enI{position:absolute;inset:0}#end:not(.look,.fly) #enI{clip-path:var(--clip)}
 #enM,#enY{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
@@ -2441,6 +2442,11 @@ html.calm .phpop{animation:none}
 /* the lives before the last one (55e): a smaller X, and the button on the row that goes through them (92e endLives) */
 .enm.old{transform:scale(.68);opacity:.85}.enm.old.on{transform:scale(1.05);opacity:1}
 #end #enZ{position:absolute;z-index:3;min-height:40px;padding:0 14px;color:var(--k);background:var(--pp);border-color:var(--k);font:400 16px/1 var(--serif)}
+/* closer, further, the whole night: at the lower right of the map, for a thumb (92e enQ) */
+#enQ{position:absolute;z-index:3;display:none;transform:translateY(-100%);border:1.500px solid var(--k);border-radius:12px;background:var(--pp);box-shadow:0 0 0 3px rgba(232,220,193,.55),0 2px 10px rgba(20,16,11,.35);overflow:hidden}#end.thumb #enQ:not([hidden]){display:grid}#end.thumb #enZ{display:none}
+#enQ button{width:46px;height:46px;display:grid;place-items:center;color:var(--k)}#enQ button+button{border-top:1px solid rgba(20,16,11,.4)}#enQ button:active{background:rgba(20,16,11,.18)}#enQ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#enQ button.no svg{opacity:.3}#enQ button:focus-visible{outline:2px solid var(--k);outline-offset:-4px}
+/* the page is zoomed: two fingers are the browser's until it is not (92g ehZoom) */
+#end.zoomed,#end.zoomed *{touch-action:auto!important}
 /* the panel: who won, everybody, and the way on */
 #end .rp{position:absolute;right:0;top:0;bottom:0;width:calc(var(--enp,440px) + var(--sr));max-height:none;padding:calc(22px + var(--st)) calc(22px + var(--sr)) calc(20px + var(--sb)) 34px;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;align-content:start}
 /* on the sheet the panel is its margin: the same paper, black on it */
@@ -2571,6 +2577,10 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
 #tbl{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #end :is(button,a){touch-action:manipulation}#tbl :is(button,a){touch-action:pan-y}
 #end .rp>:is(.row,#tbl){position:relative;z-index:1;pointer-events:auto}
+/* the narrowest phones, upright: the three of the way on keep their words inside */
+@media (max-width:380px) and (max-aspect-ratio:4/5){#end .row .big{font-size:18px;padding:0 13px}#end .row .sm{font-size:14px;padding:0 9px}#end .row .txt{font-size:14px;padding:0 6px}}
+/* with somebody in view on an upright phone the card of an achievement hangs under the Map and chat buttons, not over them */
+@media (max-aspect-ratio:4/5){body:has(#end:not([hidden]):is(.look,.fly)) #achT{top:calc(72px + var(--st))!important}}
 /* ---------- names above heads (52u-names-above): plain, small, steady ---------- */
 #nah{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 #nah b{position:absolute;left:0;top:0;font:500 13px/1.15 var(--sans);white-space:nowrap;color:rgba(238,233,222,.94);text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.85);opacity:0;will-change:transform,opacity;letter-spacing:.01em}
@@ -15599,6 +15609,7 @@ const WX = {
   U: new Float32Array(64), C: [1, 0, 0, 0], M: [0, 0, 700, .94], O: [0, 0, 0, 0],
   near: 0, nearB: 0, nb: 0, nf: 0, lt: [.04, .6], sk: 1,   // light by the camera, and what the eyes make of it (wxApply)
   eyes: 1,              // how well the eyes that look do in the dark: people 1, a monster better (MTYPES.see, set by draw each frame)
+  poor: 0,              // and how much of a monster's good eyes one with poor eyes lacks, 0 to 1 (the Pale One without its sight; it blurs too: 95-dof)
 };
 const WX_H = 700, WX_STEP = 4, WX_J = 22;   // cloud layer height (m), schedule sample step (s), edge raggedness (s)
 
@@ -15798,6 +15809,9 @@ function wxApply(cam, dt) {
      and the dim things near it better; what is lit already hardly changes, and the haze itself stays as dark as it was. It has no
      light to carry, so it gets most where people need one most: on the blackest nights (b) and in the rain it still finds its way */
   if (ey > 1) { const q = ey - 1, b = 1 - min(1, lv.amb); WX.fd2 /= (1 + q * (1 + 4.4 * b + 1.6 * W.r)) ** 2; WX.nb += k * q * (8 + 50 * b / (1 + q * .9) + 9 * W.r); env.fd /= 1 + q * .8; WX.gf /= 1 + q * .8; env.fogC = env.fogC.map(v => v / (1 + q * .7)); env.ex *= 1 + q * 1.2 * k }
+  /* poor eyes: whatever the night, the dark, the haze and what a light falls on close in at that part of the way, so more Brightness cannot
+     bring them back. What is within a few steps stays: it has to find its way between the trees */
+  if (WX.poor > 0) { const h = 1 - WX.poor; WX.fd2 /= h * h; env.fd /= h ** 1.35; WX.gf /= h ** 1.35/* (dark shapes stand out of pale fog further than of the dark) */; WX.lt[0] /= h * h; WX.lt[1] /= h * h; WX.nb *= 1 + .7 * WX.poor; env.ex *= lerp(1, h, .45) }
   env.ex *= WX.adapt;
 }
 
@@ -21310,11 +21324,12 @@ const pkTq = e => e.pk ? e.pk.tq | 0 : 0;
    A night can have any mix of them. m.mtype holds the kind (m.kind is already the ground under a body's feet); a monster
    without one, from an older page or an older saved night, is the Beast.
    life, run, walk, leap, climb, hit: against the first one's. hear: how many times as far a noise reaches it. see: how well it
-   sees in the dark without its own sight, people 1 (31-weather wxEyes, 53-sense). on: the same numbers while its sight is
+   sees in the dark without its own sight, people 1 (31-weather WX.eyes and WX.poor, 53-sense): the Pale One half as far and half as clear
+   as the Beast, so its sound sight pays (owner message 363). on: the same numbers while its sight is
    on; snap: how much further off it locks on to somebody then (46-monster-play). */
 const MTYPES = [
   {k: 'b', n: 'The Beast', s: 'Sees heat', life: 1, run: 1, walk: 1, leap: 1, climb: 1, hit: 1, stag: 1, hear: 1, see: 1.25},
-  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .85, stag: 1.35, hear: 1.5, see: 1.25, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}}
+  {k: 'p', n: 'The Pale One', s: 'Sees sound', life: .8, run: 1.035, walk: 1.035, leap: 1, climb: 1, hit: .85, stag: 1.35, hear: 1.5, see: .625, on: {run: 1.14, walk: 1.14, leap: 1.15, climb: 1.15, snap: 1.3}}
 ];
 const mtypeOf = m => m && (m.mtype === 1 || m.mt === 1) ? 1 : 0, mtOf = m => MTYPES[mtypeOf(m)];
 const rigFor = e => new Rig(e.mon ? isPale(e) ? 2 : true : false);
@@ -23008,13 +23023,13 @@ function findTree(m,r){let b=null,bd=r;const q=add(m.pos,[0,.85,0]);treesNear(m.
 function latch(m,t){setState(m,'tree');m.tree=treeRef(t);const T=trunkOf(m.tree),k=trunkNear(T,add(m.pos,[0,.85,0]));m.tax=clamp(k.a-.85,.2,T.top);m.ta=atan2(m.pos[0]-k.c[0],m.pos[2]-k.c[2]);m.tn=[sin(m.ta),cos(m.ta)];m.tr=k.r;m.vel=[0,0,0];m.ground=false;m.cp=0;emit('snd',{n:'latch',p:m.pos,id:m.id})}
 function monInteract(m){if(m.state!='ok'||!jOk(m,'take'))return null;/* it uses nothing as a tool: holding something, E has nothing to do (46-monster-play.js) */if(m.tool)return null;let rk=null,b=0;solids(m.pos[0],m.pos[2],3,c=>{for(const r of c.rocks){const s=max(...r.k);if(!r.st&&s<1.05&&s>.28&&hypot(r.x-m.pos[0],r.z-m.pos[2])<2.2+s&&s>b){rk=r;b=s}}});/* it can take hold of anything that lies about (message 196); the worst thing to be hit with first */let it=null,iw=-1;for(const i of G.items)if(!i.fly&&dist(i.p,m.pos)<2.6&&NAMES[i.k]&&(!m.ai||THROWD[i.k]>10)&&(THROWD[i.k]||1)>iw){it=i;iw=THROWD[i.k]||1}
  if(it)return{a:'mtake',it,t:0,s:'Pick up '+NAMES[it.k]};if(rk)return{a:'mrock',r:rk,t:0,s:b>.45?'Lift boulder':'Pick up rock'};/* a loose stone or stick: only one it looks at, and never in place of the tree in front of it */if(!m.ai&&!findTree(m,1.3)){let q=null,qd=.4;looseNear(m.pos,3,o=>{const d=lookOff(m,[o[1],o[2],o[3]]);if(d<qd){qd=d;q=o}});if(q){const r=looseR(q);return{a:'mrock',r,t:0,s:r.loose==3?'Pick up stick':'Pick up stone'}}}return null}
-function monsterStep(m,I,dt){m.jm=I.jm;monLeak(m,dt);m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-dt*.16);m.slow=max(0,m.slow-dt);m.stag=max(0,m.stag-dt*3);m.pain=max(0,m.pain-dt*11);m.jaw=damp(m.jaw||0,m.roarT>0?.9:m.anim&&m.anim.n=='claw'?.7:0,9,dt);m.roarT=max(0,(m.roarT||0)-dt);if(m.state=='dead'){if(rimGoneOver(m,dt))return;/* (dead up a tree or in a leap: down to the ground, as people do) */const s=surf(m.pos[0],m.pos[2],m.pos[1]);m.pos[1]=max(s,m.pos[1]-dt*(m.wL!=null?.7:6));waterDead(m,dt);return}
+function monsterStep(m,I,dt){m.jm=I.jm;monLeak(m,dt);m.st+=dt;m.cd=max(0,m.cd-dt);m.blood=max(0,m.blood-dt*.16);m.slow=max(0,m.slow-dt);m.stag=max(0,m.stag-dt*3);m.pain=max(0,m.pain-dt*11);m.jaw=damp(m.jaw||0,m.roarT>0?.9:m.clkJ>0?.45:m.anim&&m.anim.n=='claw'?.7:0,9,dt);m.roarT=max(0,(m.roarT||0)-dt);if(m.state=='dead'){if(rimGoneOver(m,dt))return;/* (dead up a tree or in a leap: down to the ground, as people do) */const s=surf(m.pos[0],m.pos[2],m.pos[1]);m.pos[1]=max(s,m.pos[1]-dt*(m.wL!=null?.7:6));waterDead(m,dt);return}
  /* asleep at the start (55-modes): normal sight only, no powers or blows until it wakes */
  const asleep=monAsleep();
  if(asleep){m.pow=0;m.qAtk=0;m.charge=0;if(m.anim)m.anim=null;m.wasAsleep=1}
  else if(m.wasAsleep)m.wasAsleep=0
  /* heals to full when left alone (46c-monster-combat) */if(!asleep)monRegen(m,dt);/* people it frightens scream (46d-screams) */if(!asleep)monFright(m,dt);
- if(I.q&&!asleep&&m.state!='down'&&monSightOn()){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);paleClicks(m,dt);
+ if(I.q&&!asleep&&m.state!='down'&&monSightOn()){/* night sight stays on for as long as it likes, and its eyes shine for as long as it is on */m.pow=m.pow>0?0:1;if(m.pow)emit('snd',{n:'sense',p:m.pos,id:m.id})}if(m.tool&&m.tool.lit)m.tool.lit=0;m.eye=damp(m.eye,m.pow>0?1:0,6,dt);paleClicks(m,dt,I);
  m.look=I.yaw;m.pitch=I.pitch;m.aimO=I.ao;m.aimD=I.ad;/* where its player's dot is, and a wind-up called off (40b-aim-turn) */m.at=I.at||null;if(I.canc)monCancel(m);/* hit-stop: a blow hangs for a moment where it lands */m.hs=max(0,(m.hs||0)-dt);if(m.anim){m.anim.t+=dt*(m.anim.sp||1)*(m.hs>0?.15:1);if(m.state!='kill'&&m.anim.t>m.anim.len)m.anim=null}
  m.carry=m.tool?m.tool.k:null;m.carryBig=bigCarry(m.carry);
  waterStep(m,dt);if(m.state=='dead')return;
@@ -23040,7 +23055,7 @@ function monsterStep(m,I,dt){m.jm=I.jm;monLeak(m,dt);m.st+=dt;m.cd=max(0,m.cd-dt
  /* (a blow called off is only its arms coming down: the next one can start) */if((I.atk||I.grab)&&m.anim&&m.anim.cx!=null)m.anim=null;if((I.atk||m.qAtk&&!m.anim)&&m.cd<=0&&!m.anim&&m.stag<.3){m.qAtk=0;monAttack(m,I)}else if(I.grab&&!m.tool&&m.cd<=0&&!m.anim&&m.stag<.3)monGrab(m);
  if(m.anim&&m.anim.n=='bash'&&!m.anim.hit&&m.anim.cx==null&&m.anim.t>(m.carryBig?.42:.3)){m.anim.hit=1;bashHit(m)}
  monCombatStep(m,I,dt);
- if(I.roar&&m.roarT<=0){m.roarT=1.6;emit('snd',{n:'roar',p:m.pos,id:m.id});monRoar(m)}}
+ if(I.roar&&m.roarT<=0&&!(clicker(m)&&!m.ai)/* that button is the Pale One's click (53b paleClicks) */){m.roarT=1.6;emit('snd',{n:'roar',p:m.pos,id:m.id});monRoar(m)}}
 /* --- flying things --- */
 function bodyStep(it,dt,hit){const c=carThing;carThing=it.k=='boulder'?0:1;try{return bodyStep_(it,dt,hit)}finally{carThing=c}}
 function bodyStep_(it,dt,hit){/* a rod made of two weighted ends: it topples, bounces, rolls downhill and settles on its side */const[H,r0]=ROD[it.k]||[.1,.05],r=it.k=='boulder'?(it.s||.7)*.62:it.k=='rock'&&it.s?it.s*.6:r0;if(!it.q){const d=itAxis(it),sd=norm(cross(d,[.3,.2,.9])),w=it.w??1.5,h=1/120;const a=madd(it.p,d,H),b=madd(it.p,d,-H);it.q={a,b,pa:madd(madd(a,it.v,-h),sd,-w*H*h),pb:madd(madd(b,it.v,-h),sd,w*H*h),s:0,t:0,acc:0,bn:0}}const q=it.q,h=1/120;q.acc=min(q.acc+dt,.1);q.t+=dt;
@@ -24815,7 +24830,10 @@ function monDownStep(m, dt) {
   if (m.away) { m.gp = max(0, m.gp - dt * .6); return }   // disconnected: it stays down (94c-leave)
   const left = max(m.flopT > G.t ? .55 : .7, (m.downT || 2.8) - m.st + .4);
   m.gp = min(1, m.gp + dt / left);
-  if (m.gp >= 1) { standUp(m); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
+  if (m.gp >= 1) { standUp(m);
+    /* the Pale One comes up shrieking (its button clicks, 53b), but not from a mere tumble off a trunk */
+    const sh = isPale(m) && !(m.flopT > G.t); if (sh) m.roarT = 1.6; emit('snd', {n: sh ? 'roar' : 'growl', p: m.pos, id: m.id});
+  }
 }
 /* push the creature's balance by s toward world angle a (adds to what it has already lost, the way people's does) */
 function monTip(m, s, a) {
@@ -28373,7 +28391,7 @@ function mkHumAI(i){const c=compOf(),q=v=>clamp(v+(c-1)*.28);return{brave:q(.25+
 /* can hunter h make out the creature m at all right now (53-sense: light, cover, posture, facing, line of sight) */
 function canSee(h,m){return senseSee(h,m)>.05}
 function humAI(e,A,I,dt){A.why='';if(!alive(e))return;crewTick();/* Hunt (55-modes): they are the hunters now, and come back when they die: no running off, no hiding, they close in */const HU=!!modeOf().howl;if(e.state=='held'||e.state=='pinned'){A.mash=(A.mash||0)-dt;if(A.mash<=0){A.mash=.16+r01()*.3;I.atk=1;I.jump=1}return}const H=hunters().filter(alive),M=monsters().filter(alive);
- /* perception (sharp wits: notices sooner, hears further and more exactly, 39-stats hearing) */const hr=statOf(e,'hearing');if(A.tk<=0){A.tk=.14+r01()*.08;for(const m of M){const d=dist(e.pos,m.pos);const sv=senseSee(e,m),wk=hr*wxEar(m.pos)/* the weather covers or carries its steps: 31b */;if(sv>.05){A.ct=(A.ct||0)+.22*min(1.4,sv);if(A.ct*hr>(.25+(1-A.care)*.4)*[1.8,1,.5][compOf()]||d<7&&sv>.4)A.threat={p:[...m.pos],v:[...m.vel],t:G.t,id:m.id,see:1}}else{A.ct=max(0,(A.ct||0)-.06);const v=hypot(m.vel[0],m.vel[2]);if(m.ground&&v>4&&d<42*wk||m.state=='kill'&&d<50*wk){if(!A.threat||G.t-A.threat.t>.6){const er=d*.18/hr;A.threat={p:[m.pos[0]+(r01()-.5)*er,m.pos[1],m.pos[2]+(r01()-.5)*er],v:[0,0,0],t:G.t,id:m.id,see:0}}}}}
+ /* perception (sharp wits: notices sooner, hears further and more exactly, 39-stats hearing) */const hr=statOf(e,'hearing');if(A.tk<=0){A.tk=.14+r01()*.08;for(const m of M){const d=dist(e.pos,m.pos);const sv=senseSee(e,m),wk=hr*wxEar(m.pos)/* the weather covers or carries its steps: 31b */;if(sv>.05){A.ct=(A.ct||0)+.22*min(1.4,sv);if(A.ct*hr>(.25+(1-A.care)*.4)*[1.8,1,.5][compOf()]||d<7&&sv>.4)A.threat={p:[...m.pos],v:[...m.vel],t:G.t,id:m.id,see:1}}else{A.ct=max(0,(A.ct||0)-.06);const v=hypot(m.vel[0],m.vel[2]);if(m.ground&&v>4&&d<42*wk||m.state=='kill'&&d<50*wk||G.t-m.clkT<.6&&d<CLICK.hear*wk/* a click at will gives it away (53b) */){if(!A.threat||G.t-A.threat.t>.6){const er=d*.18/hr;A.threat={p:[m.pos[0]+(r01()-.5)*er,m.pos[1],m.pos[2]+(r01()-.5)*er],v:[0,0,0],t:G.t,id:m.id,see:0}}}}}
   if(A.threat&&!A.threat.see)A.ct=0;for(const o of H)if(o!==e&&o.ai&&o.ai.threat&&dist(o.pos,e.pos)<22&&(!A.threat||o.ai.threat.t>A.threat.t+.7)&&o.ai.threat.see)A.threat={...o.ai.threat,t:o.ai.threat.t,see:0};
   for(const o of hunters())if(!alive(o)&&!A.seen.has(o.id)&&dist(o.pos,e.pos)<9){A.seen.add(o.id);A.fear=min(1,A.fear+.35*scareK(e));A.gz={p:[...o.pos],t:1.6};emit('snd',{n:'gasp',p:e.pos,id:e.id})}}
  A.fear=max(0,A.fear-dt*[.007,.012,.025][compOf()]);
@@ -28469,7 +28487,7 @@ function monAI(m,A,I,dt){const H=hunters().filter(h=>alive(h)&&!h.kst);if(m.stat
  const face=(p,y)=>{const[a,b]=lookAt(m,p,y);A.wy=a;A.wp=clamp(b,-1,1)};
  /* pain changes plans: a hard wound (more than a revolver bullet early in the night, two later; balance.md) sends it off to lick it, not every scratch, and not for long: it heals only slowly (46c monRegen), so it comes back still hurt */if(m.life<(A.ll??m.life)){A.hurt+=A.ll-m.life}A.ll=m.life;A.hurt=max(0,A.hurt-dt*5);const limit=m.maxLife*lerp(.15,.26,press)*temper('pain');if(A.hurt>limit&&A.mode!='flee'&&m.state!='down'){set('flee',{hurt:0,rest:(16+r01()*16)*sc*(1-.5*press),fa:atan2(m.pos[0]-tp[0],m.pos[2]-tp[2])})}
  if(m.state=='down')return;mgDread(m,A,H,set);/* the great gun: 40b */if(mullStep(m,A,I,H,face,set,dt,sc,press))return;/* busy with somebody on the ground, dead or not: 50d */if(leftLurk(m,A,I,H,h,d,tp,face,set)||huntWary(m,A,I,H,h,d,face,set,dt))return;
- /* lights its eyes up to search, shuts them off to come close */if(!(A.qt>G.t)){A.qt=G.t+2.5+r01()*5;const w=isPale(m)?palePow(m,A,h,K,d):K.q<2&&d>19&&d<110&&A.mode!='bait'&&A.mode!='lure'&&r01()<.75;if(w!=(m.pow>0))I.q=1}else if(m.pow>0&&!isPale(m)&&d<15&&A.mode!='strike')I.q=1;
+ /* lights its eyes up to search, shuts them off to come close */if(!(A.qt>G.t)){A.qt=G.t+2.5+r01()*5;const w=isPale(m)?palePow(m,A,h,K,d):K.q<2&&d>19&&d<110&&A.mode!='bait'&&A.mode!='lure'&&r01()<.75;if(w!=(m.pow>0))I.q=1}else if(m.pow>0&&!isPale(m)&&d<15&&A.mode!='strike')I.q=1;paleCalls(m,A,I,h,K,d);/* the Pale One clicks to find them (53b) */
  const bold=A.rest<=0;const gunner=H.find(o=>o.tool&&o.tool.ammo>0&&o.aim&&dist(o.pos,m.pos)<30);
  if(A.hop>G.t&&m.state!='tree'){if(!m.ground){I.jumpHeld=1;return}A.hop=0}
  /* --- in a tree --- */
@@ -30456,21 +30474,42 @@ function paleSee(v, h) {
    only by touch; it does not strike at what is not there */
 const paleLost = (m, h, K) => paleBlind(m, h) && !(K.q > 0 && G.t - K.t < .5);
 /* when its AI looks with it: to search, and for the rush at somebody who moves (faster, further); somebody still it has to look for by
-   the light there is, so close to where it lost them it opens its eyes */
+   the light there is, so close to where it lost them it opens its eyes. They are poor eyes: the rest of the time it listens */
 function palePow(m, A, h, K, d) {
   if (A.mode == 'bait' || A.mode == 'lure') return false;
   const mv = K.q > 0 && G.t - K.t < 1.5 && hypot(K.v[0], K.v[2]) > .6;
   if (A.mode == 'strike') return !paleLost(m, h, K) && (mv || d > 12);
-  return mv && d < 40 || K.q < 2 && d > 9 && d < 75 && r01() < .75;
+  return mv && d < 45 || K.q < 2 && d > 7 && d < 90 && r01() < .85;
 }
-/* what the AI's senses make of h: eyes, or the sight that is no sight */
-const monSees = (m, h) => isPale(m) && m.pow > 0 ? paleSee(m, h) : senseSee(m, h);
-/* while it listens like that it clicks with its tongue every few seconds, and the clicks show it the woods (87c-echo). People
-   hear them too: that is the price. Softer when it creeps */
-function paleClicks(m, dt) {
-  if (!isPale(m) || !(m.pow > 0) || !alive(m) || m.state == 'kill' || m.state == 'hold' || m.state == 'down') return;
+/* what the AI's senses make of h: eyes, or the sight that is no sight; for a moment after a click at will both */
+const monSees = (m, h) => !isPale(m) ? senseSee(m, h) : m.pow > 0 ? paleSee(m, h) : m.clkP > G.t ? max(senseSee(m, h), paleSee(m, h)) : senseSee(m, h);
+/* ---------- its clicks ----------
+   While it listens like that it clicks with its tongue every few seconds, and the clicks show it the woods (87c-echo). And it can
+   click at will, on the button the Beast roars with (owner message 363): one hard click, its wave half as far again and stronger.
+   With its sight off the white comes up for that one wave and goes again (87c ECHO.pk): the wood, and whoever is moving just then. No more speed,
+   no longer reach and a longer rest than with the sight on, so switching it on still pays.
+   People hear every click: that is the price, and one at will is heard far off (hear: how far an AI person makes out where it came from). It frightens no
+   scream out of anybody: whoever stands still and quiet stays unseen, clicked at or not (message 342).
+   rest, dark: seconds between two at will, with its sight on and off; v: how loud, which is also how everybody knows one */
+const CLICK = {rest: 3, dark: 5, show: 2, v: 2, hear: 44};
+const clicker = m => isPale(m) && monSightOn(), clickRest = m => m.pow > 0 ? CLICK.rest : CLICK.dark;
+function paleClicks(m, dt, I) {
+  if (!isPale(m)) return; m.clkR = max(0, (m.clkR || 0) - dt); m.clkJ = max(0, (m.clkJ || 0) - dt);
+  if (!alive(m) || m.state == 'kill' || m.state == 'hold' || m.state == 'down') return;
+  if (I && (I.click && m.ai || I.roar && !m.ai) && !(m.clkR > 0) && monSightOn() && !monAsleep()) {
+    m.clkR = clickRest(m); m.clkJ = .3; m.clkT = G.t; m.clkP = G.t + CLICK.show; m.clk = 3.4 + random() * 2.2;
+    emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: CLICK.v}); return;
+  }
+  if (!(m.pow > 0)) return;
   m.clk = (m.clk ?? 3) - dt; if (m.clk > 0) return;
   m.clk = 3.4 + random() * 2.2; emit('snd', {n: 'pclick', p: m.pos, id: m.id, v: m.crouch ? .4 : .9});
+}
+const clickHard = e => e.n == 'pclick' && e.v > 1.2;
+/* its AI clicks at will when it has just lost somebody, and now and then while it looks for them; never when it knows where they are or lies in wait */
+function paleCalls(m, A, I, h, K, d) {
+  I.click = 0; if (!clicker(m) || A.clT > G.t) return;
+  const lost = A.mode == 'strike' && K.q < 2 && G.t - K.t > .8, look = A.mode == 'prowl' && A.rest <= 0 && (K.q == 0 || G.t - K.t > 5) && d < 70;
+  if (lost || look) { A.clT = G.t + (lost ? 7 + r01() * 5 : 15 + r01() * 15); I.click = 1 }
 }
 /* ===== Noise: what is heard in the woods, and who made it =====
    Owner message 115: animals "are heat, life and noise", so no sign is certain. An animal's steps, wing beats, calls and
@@ -32300,6 +32339,14 @@ function allDone(H) {
    A new kind of monster adds its power here and its kind to MON_PWR. */
 const POWERS = {heat: {n: 'Heat vision', opt: 'mnv', key: 'sight', ic: 'eye'}, echo: {n: 'Sound vision', opt: 'mnv', key: 'sight', ic: 'echo'}};
 const MON_PWR = ['heat', 'echo'];   // by kind of monster (39b-monsters)
+/* the other button of the monster's: its voice, by kind and by what the night lets it do. The Beast roars; the Pale One clicks to see (53b), and shrieks
+   where there is no sound sight tonight */
+const CALLS = {roar: {n: 'Roar', ic: 'roar', w: 'Roar. Everybody near hears it, and some scream'}, click: {n: 'Click', ic: 'click', w: 'Click. The sound shows you the woods for a moment, and who moves. They hear it too'}, shriek: {n: 'Shriek', ic: 'roar', w: 'Shriek. Everybody near hears it, and some scream'}};
+const callOf = m => CALLS[!isPale(m) ? 'roar' : clicker(m) ? 'click' : 'shriek'];
+/* ... in words for the lists: in a night yours, in the menus both */
+const callWord = () => G.phase != 'menu' && G.me && G.me.mon ? callOf(G.me).n : 'Roar or click';
+/* not yet again: its button is dim */
+const callWait = m => m.roarT > 0 || clicker(m) && T0 - (m.clkAt ?? -99) < m.clkL;
 const powerOf = m => POWERS[MON_PWR[mtypeOf(m)]];
 const powerOn = (P, o) => (o || G.setup && G.setup.opt || {})[P.opt] !== false;
 /* the powers a setup's monsters have (one line each in the monster's section). k: the setup's choice (39b mkOf) */
@@ -34574,6 +34621,8 @@ function labPale(L) {
   job('pyelp', i => { const d = 1.25, b = rr(390, 460), x = vox({dur: d, len: 34, f0: [[0, b], [.09, b * 2.3], [.45, b * 1.75], [d, b * .7]], shape: [[0, 'e'], [.1, 'A'], [.55, 'i'], [d, 'e']], amp: [[0, 0], [.025, 1], [.55, .7], [d, 0]], tense: 1, breath: [[0, .2], [.5, .3], [d, .9]], rough: [[0, .2], [.5, .5], [d, .8]], jit: .02, wob: .15}); return fade(norm(biq(drive(x, 1.6), 'hp', 200, .7), .95), .004, .25) }, 3);
   /* the clicks it listens to: three to five, each a little echo of the wood in it */
   job('ptongue', i => { const o = buf(.8); let t = .005; for (let j = 0; j < 3 + i; j++) { const g = rr(.7, 1); tick(o, t, g); for (let k = 1; k < 5; k++) tick(o, t + .021 * k + rnd() * .012, g * .10 / k); t += rr(.075, .12) } return fade(norm(o, .85), .001, .05) }, 3);
+  /* the click at will: one hard clack of the tongue and a small one after it, the wood ringing with it */
+  job('pclack', i => { const o = buf(.9), f = [1180, 1040, 1320][i]; for (const [t, g] of [[.004, 1], [.13 + .02 * i, .42]]) { tick(o, t, g); modes(o, t, [[f, .011, 1], [f * 1.94, .006, .7], [f * .46, .016, .6]], g * 1.2, .8); for (let k = 1; k < 9; k++) tick(o, t + .032 * k + rnd() * .016, g * .16 / k) } return fade(norm(drive(o, 1.3), .95), .001, .08) }, 3);
   /* a blow: long arms through the air and a hiss between its teeth */
   job('pslash', i => { const d = .62, w = biq(noise(d), 'bp', 1100, .9), z = biq(noise(d), 'bp', 3400, 1.2); envl(w, [[0, 0], [.13, 1], [.26, .35], [d, 0]]); envl(z, [[0, 0], [.05, .5], [.15, 1], [.42, 0]]); const h = vox({dur: d, len: 34, f0: [[0, 210], [.16, 390], [d, 180]], shape: [[0, 'e'], [d, 'i']], amp: [[0, 0], [.08, 1], [.34, .4], [d, 0]], voice: .5, breath: 1.2, rough: .9}); return fade(norm(layer([[w, 0, .8], [z, 0, .3], [h, 0, .7]], d), .88), .004, .1) }, 3);
   /* a bare foot or an open hand, and the claws after it: a slap, not a thud (creeping: only the leaves) */
@@ -34581,19 +34630,20 @@ function labPale(L) {
   job('pcreep', () => { const o = buf(.4); for (let i = 0; i < 30; i++) crack(o, .01 + Math.pow(rnd(), 1.3) * .22, rr(1600, 6800), rr(.0006, .002), .3 * Math.pow(rnd(), 2)); modes(o, .02, [[rr(120, 150), .02, 1]], .2, .1); return fade(norm(o, .6)) }, 4);
 }
 /* name: [what is played, volume, distance at full volume, rolloff] as SND (60-audio) */
-Object.assign(SND, {pshriek: ['pshriek', 2.2, 17, .92], pchit: ['pchit', 1.15, 6.5, 1], pwheeze: ['pwheeze', .8, 4.5, 1.2], pyelp: ['pyelp', 1.6, 10, 1], pclick: ['ptongue', .85, 8, 1], pslash: ['pslash', 1, 5, 1.1], pstep: ['pstep', .62, 3, 1.15], pcreep: ['pcreep', .5, 2.4, 1.25]});
+Object.assign(SND, {pshriek: ['pshriek', 2.2, 17, .92], pchit: ['pchit', 1.15, 6.5, 1], pwheeze: ['pwheeze', .8, 4.5, 1.2], pyelp: ['pyelp', 1.6, 10, 1], pclick: ['ptongue', .85, 8, 1], pclack: ['pclack', 1.75, 14, .95], pslash: ['pslash', 1, 5, 1.1], pstep: ['pstep', .62, 3, 1.15], pcreep: ['pcreep', .5, 2.4, 1.25]});
 if (!SND.mhurt) SND.mhurt = SND.mdown;
 /* the rest about them, as AU_SX and AU_RANK (69-audio-tick) say it for the Beast; its throat is lower down: it stands lower */
-Object.assign(AU_SX, {pshriek: {bus: 'voice', pri: 5, h: 1.9, duck: .4, dh: 1.6, send: .7, echo: 1}, pchit: {bus: 'voice', pri: 4, h: 1.9, duck: .1, send: .5}, pwheeze: {bus: 'voice', h: 1.9}, pyelp: {bus: 'voice', pri: 4, h: 1.9, duck: .2, send: .6, echo: 1}, pclick: {bus: 'voice', h: 1.9}, pslash: {bus: 'voice', pri: 3}, pstep: {h: 0}, pcreep: {h: 0, pri: 1}});
+Object.assign(AU_SX, {pshriek: {bus: 'voice', pri: 5, h: 1.9, duck: .4, dh: 1.6, send: .7, echo: 1}, pchit: {bus: 'voice', pri: 4, h: 1.9, duck: .1, send: .5}, pwheeze: {bus: 'voice', h: 1.9}, pyelp: {bus: 'voice', pri: 4, h: 1.9, duck: .2, send: .6, echo: 1}, pclick: {bus: 'voice', h: 1.9}, pclack: {bus: 'voice', pri: 4, h: 1.9, send: .6, echo: 1}, pslash: {bus: 'voice', pri: 3}, pstep: {h: 0}, pcreep: {h: 0, pri: 1}});
 Object.assign(AU_RANK, {pwheeze: 0, pclick: 1});
 const PALE_VOICE = {roar: 'pshriek', growl: 'pchit', mbreath: 'pwheeze', sniff: 'pwheeze', clicks: 'pchit', mdown: 'pyelp', mhurt: 'pyelp', sense: 'pclick', mswing: 'pslash'};
 /* whose sound is it? By the number it came with, or by where it is */
 function paleSnd(n, p, v, id) {
+  if (n == 'pclick') return v > 1.2 ? 'pclack' : n;   // one at will (53b clickHard)
   if (!PALE_VOICE[n] && n != 'mstep' || !G.ents) return n;
   const e = id != null ? G.ents.find(x => x.id === id) : p && G.ents.find(x => x.mon && dist2(x.pos, p) < 1);
   return !isPale(e) ? n : n == 'mstep' ? v > .4 ? 'pstep' : 'pcreep' : PALE_VOICE[n];
 }
-{ const f = sfx; sfx = (n, p, v = 1, o = {}) => { const m = paleSnd(n, p, v, o.id); if (n == 'mstep' && m != n && SEA.n && o.s == 'snow') f('step', p, .7 * v + .15, {...o, mine: 0}); return f(m, p, m == 'pcreep' ? max(.5, v * 3) : v, o) } }
+{ const f = sfx; sfx = (n, p, v = 1, o = {}) => { const m = paleSnd(n, p, v, o.id); if (n == 'mstep' && m != n && SEA.n && o.s == 'snow') f('step', p, .7 * v + .15, {...o, mine: 0}); return f(m, p, m == 'pcreep' ? max(.5, v * 3) : m == 'pclack' ? 1 : v, o) } }
 SND.sting=['sting',.5,1,1];
 
 /* ===== Networking =====
@@ -35449,7 +35499,8 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   togCtl('Show what you can pick up',S.pick,sv(v=>S.pick=v),'Shows when you can pick up, climb or use something.'),
   togCtl('Show what is on your belt',S.kitw,sv(v=>S.kitw=v),'In words in a corner: what you carry on your belt and your back. Off, you look down at yourself.'),
   segCtl('Torch and flashlight position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=TQ.ot=null}),'How high you hold them. '+(DEV=='touch'?'Their button changes':'T, the mouse wheel or the D-pad change')+' it in a night.'),
-  btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'))}
+  btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'));
+  if(GW_BUILD){const v=btnCtl('Version '+GW_BUILD,'Get the newest',e=>updGet(e.currentTarget),'The game gets new versions by itself. This looks for one now.');v.querySelector('button').hidden=!updOnline();p.append(v)}}
  if(setTab=='graphics'){const o=gfxCur(),pr=gfxPre();
   /* the preset, across the whole list, with what it is for under its name */
   const q=segCtl('Quality',[...GFXP,...(pr=='custom'?[['custom','Custom']]:[])],pr,v=>gfxSet(v),'Pick a preset, or change any option below.');q.classList.add('wide');q.firstChild.append(el('small',null,GFXP_HINT[pr]||''));p.append(q);
@@ -35881,7 +35932,7 @@ const ACTS = [
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
   {id: 'sight', g: 'The monster', n: 'Special sight', c: 'm', k: ['KeyQ'], p: ['b3'], d: 'The Beast sees heat. The Pale One sees sound.'},
   {id: 'grab', g: 'The monster', n: 'Grab', c: 'm', k: ['KeyF'], d: 'Aim with empty hands grabs too.'},
-  {id: 'roar', g: 'The monster', n: 'Roar', c: 'm', k: ['KeyR'], p: ['b11']},
+  {id: 'roar', g: 'The monster', get n() { return callWord() }, c: 'm', k: ['KeyR'], p: ['b11'], d: 'The Beast roars. The Pale One clicks: the sound shows it the woods.'},
   {id: 'map', g: 'The monster', n: 'Show or hide its map', c: 'm', k: ['KeyM'], p: ['b8']},
   {id: 'view', g: 'Look', n: 'First or third person', c: 'a', k: ['KeyV'], p: ['b12']},
   {id: 'lookL', g: 'Look', n: 'Look left', c: 'a', k: ['ArrowLeft']},
@@ -36676,12 +36727,12 @@ function specList(){const me=G.me,sm=G.setup&&(G.setup.solo||G.setup.opt.specM!=
 /* remembers who, not which number, so a death does not throw you onto someone else */
 function specOf(){const L=specList();let e=L.find(x=>x.id==CAMV.who);if(!e){e=L[0];CAMV.who=e&&e.id}return e||G.me}
 function specGo(n){const L=specList(),i=L.findIndex(x=>x.id==CAMV.who);const e=L[((i<0?0:i)+n+L.length)%L.length];if(!e)return;CAMV.who=e.id;CAMV.bp=null;CAMV.y=null;CAMV.h=null;CAMV.nmT=T0+2.5}
-function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me;WX.eyes=1;if(!me||!me.mon||!alive(me))echoEase(null,dt);const post={mon:0,blood:0,sense:0,hurt:0,dz:0,nv:0,fade:1};
+function draw(dt){const me=G.me;CAMV.see=null;let cam,D,fov=.6,up=[0,1,0],roll=0,fade=1,foc=me;WX.eyes=1;WX.poor=0;if(!me||!me.mon||!alive(me))echoEase(null,dt);const post={mon:0,blood:0,sense:0,hurt:0,dz:0,nv:0,fade:1};
  /* the camera: if working it out throws, last frame's camera (never no frame at all) */try{
  if(G.phase=='menu'||G.phase=='res'||G.phase=='cut'||G.phase=='rise'){const v=stageCam(dt);cam=v.cam;D=v.D;fov=v.fov;foc=v.foc;fade=v.fade??1}/* 92-cutscenes.js */
  else{const q=clamp(G.t/G.len);const dn=smooth(.955,1,q);let e=me;if(!e||!alive(e))e=specOf();foc=e;setEnv(1-dn*.8,lerp(-.12,HZ+.03,dn),dn>0);if(me&&!alive(me)&&(me.deadT||0)>2&&!rimOver(me.pos))env.ex*=1+1.1*smooth(2,4,me.deadT);
   [cam,D]=me&&!alive(me)&&!G.winner?specCam(e,dt)/* 92d-orbit */:(OC.on=0,camFor(e,dt));cam=mapEase(e,cam,dt);fov=e.mon?lerp(.72,.82,e.rig.quad):lerp(fpNow(e)?.74:.66,fpNow(e)?.56:.5,CAMV.ai||0)+.05*smooth(3,5.5,e.rig.sp);
-  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=alive(me)&&!isPale(me)?me.eye:0;post.echo=echoEase(me,dt);WX.eyes=lerp(mtOf(me).see,1,max(post.sense,post.echo))/* how well its own eyes do in the dark: 31-weather */}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):lifeSeen(me),low=smooth(48,8,lf),chill=me.frz||me.how=='cold',bleeds=(me.gore||0)>.02||(me.wound||[]).some(w=>w>.05)||me.state=='held';post.hurt=chill||!bleeds?0:clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));/* dead: whoever looks at their own body sees it clearly, no swaying, no blur, no panting (owner msg 161) */const gone=alive(me)?1:smooth(1.4,.2,me.deadT||0);post.tir=(me.tired?1:smooth(45,5,me.en)*.7)*gone;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz??0,low*.75)*(.25+.75*S.shake)*gone;fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);/* the head hit something (88e-bonk): double and blurred, the ground tips one way and the other */const bk=alive(me)?bonkNow():0;if(bk>0){post.dz=min(1.75,post.dz+bk*1.15);const q=bk*(.2+.8*S.shake),a=T0-BKV.t;roll+=q*(sin(a*3.1)*.20+sin(a*5.3+1)*.06);fov*=1+q*.06*sin(a*4.2)}/* downhill faster than the legs can follow: the view widens and rocks, you gasp, the pad shakes; ease off or fall (42b slopeRush) */const rw=alive(me)&&me.state=='ok'?rushWarn(me):0;if(rw>0){fov*=1+.11*rw;roll+=rw*(.3+.7*S.shake)*.06*sin(T0*10.5);if(T0>(CAMV.rwT||0)){CAMV.rwT=T0+lerp(.75,.4,rw);sfx(CAMV.rwN?'pant':'grunt',null,.5+.5*rw,{id:me.id,mine:1});CAMV.rwN=1;rumble(.25+.6*rw,160)}}else CAMV.rwN=0;if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}const gk=gogOn(me);/* pulled down or pushed up: a blink, not a cut */CAMV.gn=damp(CAMV.gn||0,gk=='nvg'?1:0,22,dt);CAMV.gt=damp(CAMV.gt||0,gk=='thg'?1:0,22,dt);post.nv=CAMV.gn>.02?CAMV.gn:0;post.th=CAMV.gt>.02?CAMV.gt:0;nvFill(post);if(gk)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */if(alive(me)){const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
+  if(me&&e===me){if(me.mon){/* its normal sight is plain night sight; Q is the special sight (35-heat) */post.mon=0;post.blood=me.blood;post.sense=alive(me)&&!isPale(me)?me.eye:0;post.echo=echoEase(me,dt);{const s=max(post.sense,post.echo),e=mtOf(me).see;WX.eyes=lerp(max(e,MON_EYES),1,s);WX.poor=clamp(1-e/MON_EYES)*(1-s)}/* how well its own eyes do in the dark: 31-weather */}else{/* (someone who fell off the world is not hurt: no red, no swaying) */const lf=!alive(me)&&rimOver(me.pos)?maxLife(me):lifeSeen(me),low=smooth(48,8,lf),chill=me.frz||me.how=='cold',bleeds=(me.gore||0)>.02||(me.wound||[]).some(w=>w>.05)||me.state=='held';post.hurt=chill||!bleeds?0:clamp((70-lf/maxLife(me)*100)/70)*.85*(alive(me)?1:smooth(2.2,.3,me.deadT||0));/* dead: whoever looks at their own body sees it clearly, no swaying, no blur, no panting (owner msg 161) */const gone=alive(me)?1:smooth(1.4,.2,me.deadT||0);post.tir=(me.tired?1:smooth(45,5,me.en)*.7)*gone;env.ex*=(1+(heroStatsOf(me).sight.total/100-1)*.95);if(me.en<30&&T0>(CAMV.pn||0)&&me.state=='ok'){CAMV.pn=T0+2.3;sfx('pant',null,me.tired?.9:.5,{id:me.id,mine:1})}const z=max(me.daze??me.dz??0,low*.75)*(.25+.75*S.shake)*gone;fov*=1+.035*z*sin(T0*1.15)+.02*z*sin(T0*2.7+1);if(low>0&&T0>(CAMV.br||0)&&alive(me)&&me.state!='held'){CAMV.br=T0+lerp(5,2.2,low);sfx('pant',null,.5+.5*low,{id:me.id,mine:1})}post.dz=clamp(z*1.1);/* the head hit something (88e-bonk): double and blurred, the ground tips one way and the other */const bk=alive(me)?bonkNow():0;if(bk>0){post.dz=min(1.75,post.dz+bk*1.15);const q=bk*(.2+.8*S.shake),a=T0-BKV.t;roll+=q*(sin(a*3.1)*.20+sin(a*5.3+1)*.06);fov*=1+q*.06*sin(a*4.2)}/* downhill faster than the legs can follow: the view widens and rocks, you gasp, the pad shakes; ease off or fall (42b slopeRush) */const rw=alive(me)&&me.state=='ok'?rushWarn(me):0;if(rw>0){fov*=1+.11*rw;roll+=rw*(.3+.7*S.shake)*.06*sin(T0*10.5);if(T0>(CAMV.rwT||0)){CAMV.rwT=T0+lerp(.75,.4,rw);sfx(CAMV.rwN?'pant':'grunt',null,.5+.5*rw,{id:me.id,mine:1});CAMV.rwN=1;rumble(.25+.6*rw,160)}}else CAMV.rwN=0;if(z>.05){const ep=smooth(.55,1,sin(T0*.37)*.5+.5)*smooth(.4,.9,z);roll=sin(T0*.9)*.11*z+sin(T0*.43+1)*.10*z+ep*sin(T0*2.1)*.65}const gk=gogOn(me);/* pulled down or pushed up: a blink, not a cut */CAMV.gn=damp(CAMV.gn||0,gk=='nvg'?1:0,22,dt);CAMV.gt=damp(CAMV.gt||0,gk=='thg'?1:0,22,dt);post.nv=CAMV.gn>.02?CAMV.gn:0;post.th=CAMV.gt>.02?CAMV.gt:0;nvFill(post);if(gk)post.dz*=.5;/* losing your balance on a log: the view goes over with you (88b) */if(alive(me)){const[r,d]=wobView(me,cam,D,dt);roll+=r;D=d}if(me.state=='held'||me.state=='pinned'){FX.shake=max(FX.shake,.22);post.hurt=max(post.hurt,.5)}}}
   if(G.winner)fade=smooth(6000,3200,performance.now()-G.endAt)*.82+.18;if(G.inAt)fade*=smooth(0,1600,performance.now()-G.inAt);fade*=specFade();
   /* under water: murk, darkness closing in as the breath runs out (48-water-look) */waterView(e,cam,D,post,dt)}
   if(!mendView(cam,D,fov)){cam=CAMV.pos;D=CAMV.D;fov=.6;if(!cam||!D)return}/* 88j */
@@ -36850,7 +36901,7 @@ let mstS='';function hud(dt){const me=G.me,on=G.phase=='play'&&me&&!G.winner,al=
  fenced('cancel sign',cancelHud,dt);/* while something is loading: how to call it off, the first few times (85b) */{const q=al&&cancelHint();if(q)s=q}
  const pl=TOUCH?'':bindLbl(pk);if(s+pl!=prS){prS=s+pl;const p=$('prt');p.textContent='';if(s){const m=s.match(/^#([^|]+)\|(.*)/);const b=document.createElement('b');b.textContent=m?m[1]:pl;if(!TOUCH&&s[0]!='~')p.append(b);p.append(m?m[2]:s.replace(/^~/,''))}}
  if(TB.gog)TB.gog.style.display=al&&me.nvg?'':'none';/* there only while a pair of goggles is worn (39f) */
- if(TB.use&&al){const k=useKind(me),i=k;if(i!=useI){useI=i;TB.use.innerHTML=svg(i);TB.use.setAttribute('aria-label',{gun:'Fire',hit:'Swing or hit',throw:'Throw',light:'Light or put out',bulb:'Flashlight on or off',aid:'Treat wound',map:'Open or fold the map',claw:'Claw',grab:'Grab'}[i]||'Use')}if(TB.throw&&me.mon){/* with empty hands it is the creature's Grab button */const q=me.tool||me.state=='hold'?'throw':'grab';if(TB.throw.dataset.ic!=q){TB.throw.dataset.ic=q;TB.throw.innerHTML=svg(q);TB.throw.setAttribute('aria-label',q=='grab'?'Grab':'Throw')}}if(ai!=actI){actI=ai;TB.act.innerHTML=svg(ai);TB.act.setAttribute('aria-label',{grab:'Pick up, help or drop',aid:'Help or treat',flame:'Light a fire',climb:'Climb',drop:'Drop'}[ai]||'Action')}TB.act.classList.toggle('can'/* never 'hot': the main menu's sign over your figure is .hot, and its half a step up put this button on the one above it each time there was something to take */,ai!='drop');TB.act.classList.toggle('off',ai=='drop'&&!me.tool&&!me.lt);if(TB.crouch){const q=['stand','crouch','prone'][stanceNow()];if(q!=stI){stI=q;TB.crouch.innerHTML=svg(q)}}if(TB.run)TB.run.classList.toggle('on',!!(IN.trun||IN.d.run));if(TB.sight)TB.sight.classList.toggle('on',me.pow>0);if(TB.torch)torchTouchHud(TB.torch,me)}
+ if(TB.use&&al){const k=useKind(me),i=k;if(i!=useI){useI=i;TB.use.innerHTML=svg(i);TB.use.setAttribute('aria-label',{gun:'Fire',hit:'Swing or hit',throw:'Throw',light:'Light or put out',bulb:'Flashlight on or off',aid:'Treat wound',map:'Open or fold the map',claw:'Claw',grab:'Grab'}[i]||'Use')}if(TB.throw&&me.mon){/* with empty hands it is the creature's Grab button */const q=me.tool||me.state=='hold'?'throw':'grab';if(TB.throw.dataset.ic!=q){TB.throw.dataset.ic=q;TB.throw.innerHTML=svg(q);TB.throw.setAttribute('aria-label',q=='grab'?'Grab':'Throw')}}if(ai!=actI){actI=ai;TB.act.innerHTML=svg(ai);TB.act.setAttribute('aria-label',{grab:'Pick up, help or drop',aid:'Help or treat',flame:'Light a fire',climb:'Climb',drop:'Drop'}[ai]||'Action')}TB.act.classList.toggle('can'/* never 'hot': the main menu's sign over your figure is .hot, and its half a step up put this button on the one above it each time there was something to take */,ai!='drop');TB.act.classList.toggle('off',ai=='drop'&&!me.tool&&!me.lt);if(TB.crouch){const q=['stand','crouch','prone'][stanceNow()];if(q!=stI){stI=q;TB.crouch.innerHTML=svg(q)}}if(TB.run)TB.run.classList.toggle('on',!!(IN.trun||IN.d.run));if(TB.sight)TB.sight.classList.toggle('on',me.pow>0);if(TB.roar)TB.roar.classList.toggle('off',callWait(me));if(TB.torch)torchTouchHud(TB.torch,me)}
  const u=al&&me.use&&!AT_ACT[me.use.k]&&(S.pick||coach.on||me.mon);$('use').hidden=!u;if(u)$('use').firstChild.style.width=clamp(me.use.t/me.use.len)*100+'%';
  mapT-=dt;if(al&&me.mon&&mapT<=0){mapT=.1;drawMap(me)}/* on the ground: the panel and the Get up button (86b-ground-hud) */groundHud(al?me:null);fenced('hud places',hudPack)/* no word on a button (86c) */}
 function drawMap(me){const c=mapC,S=392,H=S/2,R=270,k=(H-14)/R;c.clearRect(0,0,S,S);c.save();c.beginPath();c.arc(H,H,H-4,0,TAU);const wn=SEA.n==WINTER;c.fillStyle=wn?'rgba(15,19,26,.8)':'rgba(9,12,9,.78)';c.fill();c.clip();c.translate(H,H);c.rotate(PI+IN.yaw);const X=p=>-0+(p[0]-me.pos[0])*k,Z=p=>(p[2]-me.pos[2])*k;const P=(p)=>[(p[0]-me.pos[0])*k,(p[2]-me.pos[2])*k];
@@ -36884,13 +36935,13 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 /* touch: four buttons by default (five for the monster). Position is measured from the bottom corner */
 /* the creature's view button sits beside its night sight (its own, never in place of it) */
 const TBL={use:[26,30,1.32],act:[30,134,1],jump:[130,26,1],run:[132,112,1],sight:[42,218,.92],gog:[112,262,.82],mview:[112,262,.82],crouch:[220,30,.86],drop:[222,104,.82],throw:[124,196,.82],light:[206,166,.82],bind:[286,140,.82],view:[300,24,.82],roar:[200,178,.82],torch:[40,214,.74],more:[206,226,.82],prone:[292,82,.82],ask:[112,328,.82],mkfire:[40,328,.82],dropl:[286,198,.82],map:[286,140,.82],flare:[212,104,.86],sback:[208,182,.86]};
-const TIC={use:'hit',act:'grab',jump:'jump',run:'run',sight:'eye',gog:'goggles',mview:'view',crouch:'crouch',drop:'drop',throw:'throw',light:'flame',bind:'aid',view:'view',roar:'roar',torch:'torchlv',more:'more',prone:'prone',ask:'askfor',mkfire:'campfire',dropl:'dropl',map:'map',flare:'belt',sback:'sback'},TNM={use:'Use',act:'Pick up, help or drop',jump:'Jump',run:'Run',sight:'Special sight',gog:'Goggles on or off',mview:'First or third person',crouch:'Crouch',drop:'Drop',throw:'Throw',light:'Light',bind:'Tie off wound',view:'Change view',roar:'Roar',torch:'Torch or flashlight higher or lower',more:'More buttons',prone:'Lie down or get up',ask:'Ask a teammate for what they carry',mkfire:'Make a fire, or feed it',dropl:'Drop your light',map:'Show or hide the map',flare:'Belt. Hold: choose',sback:'Back'};
+const TIC={use:'hit',act:'grab',jump:'jump',run:'run',sight:'eye',gog:'goggles',mview:'view',crouch:'crouch',drop:'drop',throw:'throw',light:'flame',bind:'aid',view:'view',roar:'roar',torch:'torchlv',more:'more',prone:'prone',ask:'askfor',mkfire:'campfire',dropl:'dropl',map:'map',flare:'belt',sback:'sback'},TNM={use:'Use',act:'Pick up, help or drop',jump:'Jump',run:'Run',sight:'Special sight',gog:'Goggles on or off',mview:'First or third person',crouch:'Crouch',drop:'Drop',throw:'Throw',light:'Light',bind:'Tie off wound',view:'Change view',roar:'Roar or click',torch:'Torch or flashlight higher or lower',more:'More buttons',prone:'Lie down or get up',ask:'Ask a teammate for what they carry',mkfire:'Make a fire, or feed it',dropl:'Drop your light',map:'Show or hide the map',flare:'Belt. Hold: choose',sback:'Back'};
 /* where each goes, the More button, the editor and the words between them: 86c-touch-layout.js */
 /* Built again whenever a button comes or goes (a flare picked up, goggles put on) and when the screen turns. A button a finger
    is on right then stays the same one: taken away under the thumb it is up to the browser whether its letting go
    is still heard, and it no longer showed as pressed (322). One that is really gone lets go of what it held */
 function buildTouch(){const T=$('touch'),held={},kd=mtypeOf(G.me),same=TOUCH&&G.me&&!!G.me.mon==TLAY.mon&&TLAY.kd===kd,has=same?tBtns(TLAY.mon):[];T.querySelectorAll('.tb').forEach(b=>{if(b._pid!=null&&has.includes(b.dataset.k)){held[b.dataset.k]=b;return}if(b._off)b._off();b.remove()});for(const k in TB)delete TB[k];grpClose();TLAY.L=null;TLAY.n++;useI=actI=stI='';document.body.classList.toggle('tc',TOUCH);document.body.classList.toggle('lh',!!S.swap);if(!TOUCH||!G.me)return;const mon=!!G.me.mon;TLAY.mon=mon;TLAY.kd=kd;TLAY.nvg=!!G.me.nvg;TLAY.flr=flareBtn();beltShut();TLAY.L=tlNow(mon);const A={use:[()=>{IN.touchUse=1;useDown()},useUp],act:[()=>{ATP.h=null;actDown(1)},()=>atRelease()],jump:[()=>{IN.e.jump=1;IN.d.jump=1},()=>IN.d.jump=0],run:[()=>{if(ctlOf('run','touch'))IN.trun=!IN.trun;else IN.d.run=1},()=>IN.d.run=0],sight:[()=>IN.e.q=1],gog:[()=>IN.e.q=1],crouch:[crDown,crUp],drop:[()=>IN.e.g=1],throw:[()=>{throwAimDown();if(IN.thw||G.me&&gunUp(G.me))IN.rmb=1/* a loaded gun is aimed with it, and Use fires (252); the creature's empty hands grab (87 throwAimDown) */},()=>{IN.d.grab=0;IN.rmb=0;throwAimUp()}],light:[()=>IN.e.f=1],bind:[()=>IN.d.bind=1,()=>IN.d.bind=0],view:[()=>{S.fp=!S.fp;saveAll()}],mview:[()=>{S.fp=!S.fp;saveAll()}],roar:[()=>IN.e.roar=1],torch:[()=>{}],more:[grpOpen],prone:[()=>actOn('prone','touch')],ask:[()=>actDown(0,'ask'),()=>actUp('ask')],mkfire:[()=>actDown(0,'mkfire'),()=>actUp('mkfire')],dropl:[()=>IN.e.x=1],map:[()=>{MONMAP.off=!MONMAP.off}],flare:[()=>beltDown('touch'),beltUp],sback:[()=>IN.e.sb=1]};
- for(const id of tBtns(mon)){if(held[id]){const h=held[id];h.style.opacity=S.op;place(h,id);delete h.dataset.ic;TB[id]=h;continue}const x=el('button','tb');x.setAttribute('aria-label',id=='sight'?powerOf(G.me).n:TNM[id]);x.innerHTML=svg(id=='sight'?powerOf(G.me).ic:TIC[id]);x.dataset.k=id;x.style.opacity=S.op;place(x,id);const[dn,up]=A[id];x.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{x.setPointerCapture(e.pointerId)}catch(_){}if(id!='run'&&id!='more')x.classList.add('on');audioInit();cxDown(x,e);x._pid=e.pointerId;dn()});const u=e=>{e.stopPropagation();/* (once for each press: the end of the capture comes after it too) */if(x._pid==null||e.pointerId!=x._pid||e.type=='lostpointercapture'&&e.target!=x)return;x._pid=null;if(id!='run'&&id!='more')x.classList.remove('on');if(id=='flare'&&e.type=='pointercancel')beltShut();/* slid up: called off (85b-cancel) */cxUp(x,e);up&&up()};for(const t of['pointerup','pointercancel','lostpointercapture'])x.addEventListener(t,u);x._off=()=>u({pointerId:x._pid,stopPropagation(){}});
+ for(const id of tBtns(mon)){if(held[id]){const h=held[id];h.style.opacity=S.op;place(h,id);delete h.dataset.ic;TB[id]=h;continue}const x=el('button','tb');x.setAttribute('aria-label',id=='sight'?powerOf(G.me).n:id=='roar'?callOf(G.me).n:TNM[id]);x.innerHTML=svg(id=='sight'?powerOf(G.me).ic:id=='roar'?callOf(G.me).ic:TIC[id]);x.dataset.k=id;x.style.opacity=S.op;place(x,id);const[dn,up]=A[id];x.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{x.setPointerCapture(e.pointerId)}catch(_){}if(id!='run'&&id!='more')x.classList.add('on');audioInit();cxDown(x,e);x._pid=e.pointerId;dn()});const u=e=>{e.stopPropagation();/* (once for each press: the end of the capture comes after it too) */if(x._pid==null||e.pointerId!=x._pid||e.type=='lostpointercapture'&&e.target!=x)return;x._pid=null;if(id!='run'&&id!='more')x.classList.remove('on');if(id=='flare'&&e.type=='pointercancel')beltShut();/* slid up: called off (85b-cancel) */cxUp(x,e);up&&up()};for(const t of['pointerup','pointercancel','lostpointercapture'])x.addEventListener(t,u);x._off=()=>u({pointerId:x._pid,stopPropagation(){}});
   /* a thumb resting on a button can still look around (not on the torch button: a swipe on it raises or lowers the torch, and must not tilt the view too) */let lx=0,ly=0;if(id!='torch'){x.addEventListener('pointerdown',e=>{lx=e.clientX;ly=e.clientY});x.addEventListener('pointermove',e=>{if(id=='flare'&&BLT.on){beltSlide(e);lx=e.clientX;ly=e.clientY}else if(e.buttons||e.pressure){cxMove(x,e,lx,ly);lx=e.clientX;ly=e.clientY}})}if(id=='torch')torchTouchBtn(x);T.append(x);TB[id]=x}stkHome()}
 {const T=$('touch'),K=$('stk');let L_=null,R_=null;T.addEventListener('pointerdown',e=>{if(e.target!=T)return;audioInit();const left=S.swap?e.clientX>innerWidth*.5:e.clientX<innerWidth*.5;if(left&&!L_){if(S.stick=='fixed'){const r=K.getBoundingClientRect();L_={id:e.pointerId,x:r.left+r.width/2,y:r.top+r.height/2}}else{L_={id:e.pointerId,x:e.clientX,y:e.clientY};K.hidden=false;K.style.left=e.clientX+'px';K.style.top=e.clientY+'px'}}else if(!R_){R_={id:e.pointerId,x:e.clientX,y:e.clientY};}});
  T.addEventListener('pointermove',e=>{if(L_&&e.pointerId==L_.id){let x=(e.clientX-L_.x)/52,y=(e.clientY-L_.y)/52;const l=hypot(x,y);if(l>1){x/=l;y/=l}IN.mx=x;IN.my=-y;K.firstChild.style.transform=`translate(${x*46}px,${y*46}px)`}else if(R_&&e.pointerId==R_.id){look(e.clientX-R_.x,e.clientY-R_.y,.0058,'touch');R_.x=e.clientX;R_.y=e.clientY}});
@@ -37055,7 +37106,7 @@ function grpOf(mon) { const g = S.grp; return g && g.on ? (g.ids || []).filter(i
 const grpFits = (i, mon) => ageMinor() && i == 'mic' ? false : i == 'phone' ? !mon : i == 'mic' ? !mon && vcs('mode') == 'open' : i == 'sight' ? mon && monSightOn() : i == 'view' ? true : i == 'drop' ? !mon : !mon;
 /* the buttons this side has. all: the ones that come and go too (goggles), so that nothing jumps when they do */
 function tBtns(mon, all) {
-  const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn() ? ['sight'] : []) : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : []), 'flare', 'sback']), ...(mon && S.x.view ? ['mview'] : []), ...['drop', 'throw', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'mkfire'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? /^(drop|throw|roar|map)$/.test(k) : !/roar|map/.test(k)))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
+  const g = grpOf(mon), own = ['use', 'act', 'jump', 'run', ...(mon ? (monSightOn() ? ['sight'] : []) : ['crouch', 'torch', ...(all || G.me && G.me.nvg ? ['gog'] : []), 'flare', 'sback']), ...(mon && S.x.view ? ['mview'] : []), ...(mon && !S.x.roar && G.me && clicker(G.me) ? ['roar'] : [])/* (the Pale One sees by its click: always there) */, ...['drop', 'throw', 'light', 'bind', 'view', 'roar', 'prone', 'ask', 'dropl', 'map', 'mkfire'].filter(k => (S.x[k] || mon && k == 'throw') && (mon ? /^(drop|throw|roar|map)$/.test(k) : !/roar|map/.test(k)))];/* the creature always has Throw: with something in its fist, that and clubbing are all it can do */
   return [...own.filter(k => !g.includes(k == 'mview' ? 'view' : k)), ...(g.length ? ['more'] : [])];
 }
 function tlNow(mon) { return tlPlace({...tlScreen(), mon, swap: S.swap, size: S.size, ids: tBtns(mon, 1), pos: tlPos(), fixed: S.stick == 'fixed'}) }
@@ -37243,7 +37294,7 @@ function drawTouchSet(p, sv) {
   const g = S.grp || {on: false, ids: []}, set = o => { S.grp = {...g, ...o}; saveAll(); buildTouch() };
   /* a button that lives behind the More button has no separate switch of its own (one place, never both) */
   const extras = [['drop', 'Drop'], ['throw', 'Throw'], ['light', 'Torch or flashlight'], ['bind', 'Tie off your wound'], ['view', 'First or third person'],
-    ['prone', 'Lie down or get up'], ['ask', 'Ask a teammate for a thing'], ['dropl', 'Drop your light'], ['mkfire', 'Make a fire'], ['roar', 'Monster: roar'], ['map', 'Monster: show or hide its map']];
+    ['prone', 'Lie down or get up'], ['ask', 'Ask a teammate for a thing'], ['dropl', 'Drop your light'], ['mkfire', 'Make a fire'], ['roar', 'Monster: roar (the Pale One always has its click)'], ['map', 'Monster: show or hide its map']];
   p.append(setHead('Extra buttons'), setNote('A button of its own for each. The main buttons already work out what you mean.'), ...extras.filter(([k]) => !(g.on && g.ids.includes(k))).map(([k, n]) => x(k, n)));
   p.append(setHead('One button for several'), togCtl('More button', g.on, v => set({on: v, ids: g.ids.length ? g.ids : ['gog', 'view', 'drop', 'sight']}), 'Puts up to four calm buttons behind one. Tap it and they pop up round it. Attack, aim, run, jump and the like always stay out.'));
   if (g.on) for (const i in TL_CALM) if (!ageMinor() || i != 'mic') p.append(togCtl(i == 'phone' && ageMinor() ? 'Your phone' : TL_CALM[i], g.ids.includes(i), v => {
@@ -37684,7 +37735,7 @@ function aimDot(dt) {
    Whoever moves or makes themselves heard stands in it as a dark ember-red figure, the only thing with a colour, as strong
    as they stir (stirOf, 53e-stir). Whoever keeps still and quiet is not there at all: no figure, no gap, no shadow. So are
    the dead, and things lying about. It clicks with its tongue every few seconds (53b paleClicks), and that shows it the wood
-   for a moment. A noise off to the side darkens that edge of the screen.
+   for a moment; a click at will does so further and stronger, and with the sight off the white comes up for that one wave and goes again (ECHO.pk). A noise off to the side darkens that edge of the screen.
 
    How: while it is on, nobody and nothing loose is in the scene the picture is made from (echoHides, 85), so there is
    nothing to hide. The composite pass (30-render CMF asks for the two pieces of GLSL below) draws the paper and the
@@ -37692,10 +37743,12 @@ function aimDot(dt) {
    wake lasts. The bodies are drawn into a picture of their own (echoBodies) and laid on top, fading as they come to rest.
    It is the same on every night and at every Brightness: the white is a fixed tone, well under the screen's own (ECHO_W),
    and comes up over most of a second; Less motion (S.calm) makes it dimmer still. */
-const ECHO = {r: [], amb: 0, fire: 0, k: 0, U: new Float32Array(64), I: new Float32Array(64), W: new Float32Array(32), A: new Float32Array(24), wake: new Map(), wild: new WeakMap()};
+const ECHO = {r: [], amb: 0, fire: 0, k: 0, pk: -1, U: new Float32Array(64), I: new Float32Array(64), W: new Float32Array(32), A: new Float32Array(24), wake: new Map(), wild: new WeakMap()};
 const ECHO_MAX = 16, ECHO_EDGE = 6, ECHO_W = [.87, .70];   // the white, as the screen shows it (of 1): usual, with Less motion
 /* what it looks like in the monster's settings and on the touch button: a mouth, and rings of sound going out */
 IC.echo = '<circle cx="5.5" cy="12" r="2"/><path d="M10 8.600a4.800 4.800 0 0 1 0 6.800M13.400 5.600a9 9 0 0 1 0 12.800M16.800 2.800a13 13 0 0 1 0 18.400"/>';
+/* and its click: the mouth, and short strokes out of it */
+IC.click = '<path d="M3.500 13.500c2.200-3.800 7-3.800 9.200 0-2.200 3.400-7 3.400-9.200 0z"/><path d="M5.800 13.500h4.600M15.200 5.800l1.200-3M18 9.200l3-1.400M18.600 13.500h3"/>';
 /* per sound: [how far its wave runs (m), how bright, whose: 0 people, 1 gunfire, 2 its own, 3 water, 4 a monster's] */
 const ECHO_SND = {
   scream: [60, 1, 0], shout: [48, .9, 0], hurt: [32, .8, 0], gasp: [14, .55, 0], sob: [12, .5, 0], grunt: [12, .5, 0], pant: [8, .4, 0], shiv: [6, .4, 0],
@@ -37706,14 +37759,14 @@ const ECHO_SND = {
 };
 /* footsteps: a crouched creep barely ripples, a walk a little, a run lights the woods round them */
 const echoStep = v => v < .25 ? [3.2, .4, 0] : v < .7 ? [10, .8, 0] : [24, 1.25, 0];
-/* a wave. id: whose foot it was (a step only). (Called for a sound of the wild too: 53d noiseMade) */
-function echoAdd(p, R, I, k, id) {
+/* a wave. id: whose foot it was (a step only); wait: it sets out in so many seconds. (Called for a sound of the wild too: 53d noiseMade) */
+function echoAdd(p, R, I, k, id, wait = 0) {
   if (!p || !(R > 0) || !echoOn()) return;
   /* wk: how long what it washed over stays drawn, seconds; 0: only the ring. Steps come fast: every one has its ring, but one body
      inks the ground once in a while, not at every foot (it would flicker) */
   const r = ECHO.r, w = ECHO.wake; let wk = lerp(.75, 1.5, smooth(8, 34, R));
   if (id != null) { const l = w.get(id); if (l != null && T0 - l < .7 && T0 >= l) wk = 0; else { w.set(id, T0); wk = lerp(.7, 1, smooth(6, 24, R)) } }
-  r.push({p: [p[0], p[1] + (k == 1 ? 0 : .3), p[2]], t0: T0, R, I, k, wk, sp: k == 1 ? 70 : k == 2 ? R > 14 ? 30 : 13 : 24 + R * .25});
+  r.push({p: [p[0], p[1] + (k == 1 ? 0 : .3), p[2]], t0: T0 + wait, R, I, k, wk, sp: k == 1 ? 70 : k == 2 ? R > 14 ? 30 : 13 : 24 + R * .25});
   if (r.length > 40) r.shift();
 }
 /* whoever makes a noise stirs (53e): on every page, the host's too, whoever looks */
@@ -37723,13 +37776,17 @@ function stirEar(e) {
 }
 /* every sound there is, on every page alike (the fx hook sees them all) */
 function echoEv(e) {
-  const me = G.me; if (!e.p || !echoOn()) return;
+  const me = G.me, hard = e.type == 'snd' && clickHard(e); if (!e.p) return;
+  if (hard) { const by = ent(e.id); if (by) { by.clkAt = T0; by.clkL = clickRest(by) } if (by && by === me && isPale(me)) { if (!(me.pow > 0)) ECHO.pk = T0 + CLICK.show; if (!(G.pwN > T0)) { G.pwN = T0 + 60; say('They can hear you click.', 3.2) } } }
+  if (!echoOn()) return;
   if (e.type == 'shot') { echoAdd(e.p, 110, 1.3, 1); return }
   if (e.type == 'smash') { echoAdd(e.p, 30, .8, 4); return }
   if (e.type != 'snd') return;
   const by = e.id != null ? G.ents.find(x => x.id === e.id) : null, mine = by === me && !!me;
   let D = e.n == 'step' ? echoStep(e.v ?? 1) : e.n == 'mstep' ? [e.v > .5 ? 22 : 8, .7, 4] : ECHO_SND[e.n];
   if (!D) return;
+  /* (from the dark it waits until the white is up, or it would be gone before it is seen) */
+  if (hard) { echoAdd(e.p, mine ? 46 : 46 * wxEar(e.p), 1.25, mine ? 2 : 4, null, mine ? max(0, .45 - ECHO.k * .5) : 0); return }
   /* its own: the clicks and a roar show it the woods; steps only the ground under it, a little further at a run */
   if (mine) D = e.n == 'mstep' ? (e.v ?? 1) > .5 ? [12, .34, 2] : [4, .3, 2] : [D[0], D[1] * (e.n == 'pclick' || e.n == 'sense' || e.n == 'roar' ? 1 : .6), 2];
   echoAdd(e.p, D[0] * (e.n == 'step' ? wxEar(e.p) : min(1.4, .6 + .4 * (e.v ?? 1)) * (mine ? 1 : wxEar(e.p))), D[1], D[2], /step$/.test(e.n) ? e.id ?? 'x' : null);
@@ -37750,13 +37807,13 @@ function echoAmbient(dt, me) {
   if (best && bd < 10) echoAdd([best.x, terrainH(best.x, best.z) + 2 + random() * 5, best.z], 6 + random() * 6, .4, 2);
 }
 /* is this page looking through it? */
-const echoOn = () => !!(G.me && isPale(G.me) && alive(G.me) && (G.me.pow > 0 || G.me.eye > .02) && G.phase != 'menu');
+const echoOn = () => !!(G.me && isPale(G.me) && alive(G.me) && (G.me.pow > 0 || G.me.eye > .02 || ECHO.k > .02 || T0 < ECHO.pk) && G.phase != 'menu');
 /* how far the white has come up, 0 to 1. Slower than its eyes light (m.eye), so that it never hits the player's own */
 function echoEase(me, dt) {
-  let w = me && isPale(me) && alive(me) ? me.pow > 0 ? 1 : 0 : 0; const d = clamp(dt, 0, .1);
+  const pk = T0 < ECHO.pk && !(me && me.pow > 0); let w = me && isPale(me) && alive(me) ? me.pow > 0 || pk ? 1 : 0 : 0; const d = clamp(dt, 0, .1);
   /* (switched to and fro in a hurry it turns round at most every .4 s: it must never flicker) */
   if ((ECHO.wt = (ECHO.wt || 0) + d) < .4) w = ECHO.w1 || 0; else if (w != (ECHO.w1 || 0)) { ECHO.w1 = w; ECHO.wt = 0 }
-  ECHO.k = w > ECHO.k ? min(w, ECHO.k + d / .8) : max(w, ECHO.k - d / .5); if (!me || !isPale(me)) ECHO.k = 0;
+  ECHO.k = w > ECHO.k ? min(w, ECHO.k + d / (pk ? .5 : .8)) : max(w, ECHO.k - d / .5); if (!me || !isPale(me)) ECHO.k = 0;
   /* nothing is inked before it is all white: until then bodies are still in the picture (echoHides), and a wave would draw who keeps still */
   ECHO.i = echoHides() ? min(1, (ECHO.i || 0) + d / .3) : max(0, (ECHO.i || 0) - d / (w ? .12 : .4));
   echoPage(ECHO.k > .5 && G.phase == 'play');
@@ -37802,7 +37859,7 @@ function echoU(S, R) {
   const n0 = Q === QUAL.low ? 9 : 13, L = r.map(q => [q, q.I * (1 - .7 * clamp(end(q))) * (q.wk > 0 ? 1 : .55) * (1 - .8 * clamp((T0 - q.t0) * q.sp / q.R - .2)) / (1 + dist(q.p, S.cam) / 60)]).sort((a, b) => b[1] - a[1]);
   L.forEach(([q], i) => { q.v = damp(q.v ?? 0, i < n0 ? 1 : 0, 11, dt) });
   let n = 0;
-  for (const [q] of L) { if (n >= ECHO_MAX) break; if (q.v < .02) continue; U.set([q.p[0], q.p[1], q.p[2], max(.01, (T0 - q.t0) * q.sp)], n * 4); I.set([q.I * q.v, q.sp, q.R, q.k], n * 4); W.set([q.wk, 0], n * 2); n++ }
+  for (const [q] of L) { if (n >= ECHO_MAX) break; if (q.v < .02) continue; U.set([q.p[0], q.p[1], q.p[2], max(.01, (T0 - q.t0) * q.sp)], n * 4); I.set([T0 < q.t0 ? 0 : q.I * q.v, q.sp, q.R, q.k], n * 4); W.set([q.wk, 0], n * 2); n++ }
   /* out of view: that edge darkens towards it, for a second or so */
   let na = 0; const D = CAMV.D, Rt = S.right, Up = S.up;
   if (D) for (const q of r) {
@@ -38243,7 +38300,7 @@ function spanSound(S, e) {
    How much a person makes of the sounds of the woods is part of who they are. Sharp wits (39-stats hearing) hear steps,
    breath and rustling out there louder, clearer and from further off; the unwary hear them faint, dull and late. It is
    in the sound itself (earFor, used by sfx in 60-audio) and nothing is drawn for it. */
-const EAR_OF = new Set(['mstep', 'step', 'land', 'latch', 'leap', 'growl', 'mbreath', 'clicks', 'sniff', 'sense', 'rustle', 'twig', 'bump', 'pstep', 'pcreep', 'pchit', 'pwheeze', 'pclick']);
+const EAR_OF = new Set(['mstep', 'step', 'land', 'latch', 'leap', 'growl', 'mbreath', 'clicks', 'sniff', 'sense', 'rustle', 'twig', 'bump', 'pstep', 'pcreep', 'pchit', 'pwheeze', 'pclick', 'pclack']);
 /* how good the ears of the person you play are for this sound: 1 is average */
 const earFor = n => { const m = G.me; return isPale(m) && alive(m) && (n == 'step' || PALE_LOUD[n] && n != 'shot') ? 1.5 /* the Pale One hears people as sharply as that (53b) */ : EAR_OF.has(n) && G.phase == 'play' && m && !m.mon && alive(m) ? statOf(m, 'hearing') : 1 };
 /* Settings, Accessibility, 'See where sounds come from' (off until it is turned on: a night shows nothing on screen).
@@ -38255,7 +38312,7 @@ const HEAR = {L: [], box: null, el: []};
 const HEAR_R = {mstep: 42, land: 50, roar: 130, growl: 26, smash: 60, leap: 36, latch: 30, bump: 40, pclick: 34};
 function hearNote(e) {
   if (!S.hear) return;
-  const me = G.me, r0 = e.type == 'snd' ? HEAR_R[e.n] : e.type == 'smash' ? HEAR_R.smash : 0;
+  const me = G.me, r0 = e.type == 'snd' ? HEAR_R[e.n] * (clickHard(e) ? 1.8 : 1) : e.type == 'smash' ? HEAR_R.smash : 0;
   if (!r0 || !me || me.mon || !e.p || G.phase != 'play' || !alive(me)) return;
   if (e.n == 'mstep' && !(e.v > .5)) return;                       // it is creeping: nobody hears that
   if ((e.n == 'land' || e.n == 'bump') && !(G.ents.find(x => x.id == e.id) || {}).mon) return;
@@ -40142,7 +40199,7 @@ Object.assign(Net.on,{in(m){const e=G.ents&&G.ents.find(e=>e.id==m.eid&&e.own==m
  resume(m){resumeIn(m)},hello(){if(!LB.host&&waiting)askBack()}});
 /* (how to play: 90b-how) */
 const coach={on:0,i:0,t:0,start(){this.on=1;this.i=0;this.t=0;this.L=G.me&&G.me.mon?
-  [['move','to walk. Nobody hears you walking.',m=>m.rig.sp>1],['jump','Hold to load a leap, then let go.',m=>!m.ground&&m.state=='ok'],['act','next to a tree to climb it.',m=>m.state=='tree'],['sight',isPale(G.me)?'to see sound. Whoever keeps still and quiet is not there.':'to see in the dark. Your eyes will shine.',m=>m.pow>0],['use','to grab. Aim for the head or the body.',m=>m.anim&&m.anim.n=='claw']].filter(l=>powerKey(l[0])):
+  [['move','to walk. Nobody hears you walking.',m=>m.rig.sp>1],['jump','Hold to load a leap, then let go.',m=>!m.ground&&m.state=='ok'],['act','next to a tree to climb it.',m=>m.state=='tree'],['sight',isPale(G.me)?'to see sound. Whoever keeps still and quiet is not there.':'to see in the dark. Your eyes will shine.',m=>m.pow>0],...(clicker(G.me)?[['roar','to click when you want. The sound shows you the woods for a moment. They hear it too.',m=>T0-(m.clkAt??-99)<3]]:[]),['use','to grab. Aim for the head or the body.',m=>m.anim&&m.anim.n=='claw']].filter(l=>powerKey(l[0])):
   [['move','to walk.',m=>hypot(m.vel[0],m.vel[2])>1.2],['run','while you walk to run. Watch your footing.',m=>hypot(m.vel[0],m.vel[2])>4],['crouch',()=>crouchToggles()?'to crouch, again to crawl, again to stand.':'held down to crouch. Twice quickly to crawl, or to get up.',m=>m.crouch||m.prone],['use','to swing what you are holding.',m=>m.anim&&m.anim.n=='stab'],['act','by a stick, a rock or a tree to arm yourself.',m=>!!m.tool],['use','Hold it when you only carry a torch to put it out. You will need another flame to light it again.',m=>m.lt&&!m.lt.lit||!m.lt]]},
  tick(dt){if(!this.on||!G.me||G.phase!='play'||!alive(G.me))return;const s=this.L[this.i],T=$('tip');if(!s){this.on=0;T.hidden=true;say(G.me.mon?'Now hunt.':'Stay close to the others.',4);return}if(this.sh!=this.i+DEV){this.sh=this.i+DEV;T.textContent='';T.append(bindEl(s[0]),el('span',null,typeof s[1]=='function'?s[1]():s[1]));T.hidden=false}this.t+=dt;if(this.ok||s[2](G.me)&&this.t>.8)this.ok=(this.ok||0)+dt;if(this.ok>1||this.t>16){this.i++;this.t=0;this.ok=0}}};
 /* --- coming back to a night in progress --- */
@@ -40283,7 +40340,7 @@ const bindTxt = a => {
   const d = devShown() == 'pad' ? 'pad' : 'kb', t = bindsOf(d, a).find(Boolean); return (bindHeld(d, a, t) ? 'Hold ' : '') + tokName(d, t);
 };
 /* a control's touch button */
-const howIcon = (a, mon) => a == 'aim' ? mon ? 'grab' : 'throw' : a == 'use' ? mon ? 'claw' : 'hit' : a == 'act' ? mon ? 'climb' : 'grab' : a == 'cancel' ? 'callof' : a == 'gogg' ? 'goggles' : a == 'light' ? 'snuff' : a == 'sight' && mon && isPale(G.me) ? powerOf(G.me).ic : TIC[a] || a;
+const howIcon = (a, mon) => a == 'aim' ? mon ? 'grab' : 'throw' : a == 'use' ? mon ? 'claw' : 'hit' : a == 'act' ? mon ? 'climb' : 'grab' : a == 'cancel' ? 'callof' : a == 'gogg' ? 'goggles' : a == 'light' ? 'snuff' : a == 'sight' && mon && isPale(G.me) ? powerOf(G.me).ic : a == 'roar' && mon ? callOf(G.me).ic : TIC[a] || a;
 const howThumb = a => (a == 'move') != !!S.swap ? 'Left thumb' : 'Right thumb';
 /* one control, for the tips of a first night (coach) */
 function bindEl(a) {
@@ -40295,7 +40352,7 @@ function howCaps(a, mon) {
   const w = el('span', 'kcs'), cap = (t, c) => w.append(el('kbd', 'kcap' + (c ? ' ' + c : ''), t));
   if (devShown() == 'touch') {
     if (a == 'move' || a == 'look') cap(howThumb(a));
-    else { const k = el('kbd', 'kcap ti'), i = !/^(use|act)$/.test(a) && TIC[a] || howIcon(a, mon); k.innerHTML = svg(IC[i] ? i : 'more'); w.append(k) }
+    else { const k = el('kbd', 'kcap ti'), i = !/^(use|act|roar)$/.test(a) && TIC[a] || howIcon(a, mon); k.innerHTML = svg(IC[i] ? i : 'more'); w.append(k) }
     return w;
   }
   const d = devShown() == 'pad' ? 'pad' : 'kb';
@@ -40310,10 +40367,10 @@ function howCaps(a, mon) {
 }
 /* what somebody needs in the first minutes, in a few plain words each: the basics of a first night, and the words of these controls in the full list */
 const HOWP = [['move', 'Walk'], ['look', 'Look around'], ['run', 'Run. It is loud, and it tires you'], ['jump', 'Jump'], ['crouch', () => devShown() == 'pad' || crouchToggles() ? 'Crouch, crawl, stand' : 'Hold: crouch. Tap twice: crawl'], ['act', 'Pick up, open, help somebody'], ['use', () => devShown() == 'touch' ? 'Use what you hold. A gun or a throw: hold to aim, let go' : 'Use what you hold: swing, fire, throw'], ['aim', 'Hold to aim'], ['bind', 'Tie off your own wound']];
-const HOWM = [['move', 'Walk. It is silent'], ['look', 'Look around'], ['run', 'Gallop'], ['jump', 'Hold, then let go: a long leap'], ['use', 'Strike. Hold: a heavy smash'], ['aim', 'Grab somebody'], ['act', 'Climb, or pick things up'], ['sight', () => isPale(G.me) ? 'Sound sight: all white, but for what moves or makes a noise. They can hear you click' : 'Night sight. They can see your eyes']];
+const HOWM = [['move', 'Walk. It is silent'], ['look', 'Look around'], ['run', 'Gallop'], ['jump', 'Hold, then let go: a long leap'], ['use', 'Strike. Hold: a heavy smash'], ['aim', 'Grab somebody'], ['act', 'Climb, or pick things up'], ['sight', () => isPale(G.me) ? 'Sound sight: all white, but for what moves or makes a noise. It clicks by itself, and they can hear it' : 'Night sight. They can see your eyes'], ['roar', () => G.phase == 'menu' ? 'Roar: everybody near hears it. The Pale One clicks instead: the sound shows it the woods' : callOf(G.me).w]];
 /* what the night asks of you */
 function howGoal(mon) {
-  if (mon) return (G.inf ? 'Kill everyone.' : 'Kill everyone before dawn.') + ' The red circles on your map are only guesses, so use your ears. ' + (isPale(G.me) ? 'You hear far better than the Beast, and with your sight on you are faster too, but a bullet hurts you more. ' : '') + 'Enough blades and bullets can kill you.';
+  if (mon) return (G.inf ? 'Kill everyone.' : 'Kill everyone before dawn.') + ' The red circles on your map are only guesses, so use your ears. ' + (isPale(G.me) ? 'Your eyes are poor. You hear far better than the Beast, and with your sight on you are faster too, but a bullet hurts you more. ' : '') + 'Enough blades and bullets can kill you.';
   const m = modeId(), fire = ' Light a torch at any fire, or make your own with a fire kit and a stick.', r = startRule(G.setup && G.setup.opt), gun = r == START_ANY || r == START_GUN;
   const cold = coldOn() ? ' It is winter: fire, shelter and moving keep the cold off. Jumping helps a little.' : '';
   if (noMon()) return ({classic: lastN() ? 'Outlast the others.' + (coldOn() ? ' It only gets colder.' : '') : 'Walk where you like.', night: 'Stay alive until dawn' + (coldOn() ? ', by the fires.' : '.'), reach: 'Get to the red flares.', obj: 'Do the objectives and get out.'}[m] || '') + ' There is no monster tonight.' + fire + cold;
@@ -40359,7 +40416,7 @@ function howDraw() {
   const p = el('p', null, howGoal(mon)); p.id = 'hwG'; lead.append(p); k.append(lead);
   const G_ = el('div', 'hwgs'), group = (t, rows, say) => { const g = el('section', 'hwg'); g.append(el('h3', 'sh', t)); if (say) g.append(el('p', 'dim', say)); g.append(...rows); G_.append(g) };
   if (first) {
-    k.append(el('h3', 'sh hwb', 'The basics')); G_.classList.add('one'); G_.append(...(mon ? HOWM : HOWP).filter(([a]) => !(mon && !powerKey(a)) && !(devShown() == 'touch' && (a == 'bind' || a == 'aim' && !mon && !S.x.throw))/* (Pick up does the first there, Use the second) */).map(([a, t]) => row(a, typeof t == 'function' ? t() : t)));
+    k.append(el('h3', 'sh hwb', 'The basics')); G_.classList.add('one'); G_.append(...(mon ? HOWM : HOWP).filter(([a]) => !(mon && !powerKey(a)) && !(a == 'roar' && !clicker(G.me)) && !(devShown() == 'touch' && (a == 'bind' || a == 'aim' && !mon && !S.x.throw))/* (Pick up does the first there, Use the second) */).map(([a, t]) => row(a, typeof t == 'function' ? t() : t)));
     k.append(G_, el('p', 'dim hwn', 'Every control is under Menu, How to play. Your control type, and every key and button: Settings, Controls.'));
   } else {
     for (const [t, L] of howGroups(mon)) group(t, L.map(r => row(...r)), L.say);
@@ -40854,7 +40911,7 @@ function startRise() {
       if (v > gs) { gs = v; go = f }
     }
   }
-  Object.assign(RISE, {t: 0, hold: 0, subj, C, cam0: best, mon, go, live: live.length, shown: 0});
+  Object.assign(RISE, {t: 0, ft: 0, hold: 0, subj, C, cam0: best, mon, go, live: live.length, shown: 0});
   for (const e of subj) if (!e.mon) { e.anim = null; e.use = null; e.act = null }
   allStill();
   G.phase = 'rise'; G.ct = 0;
@@ -40869,7 +40926,9 @@ function startRise() {
 function allStill(but) { for (const e of G.ents) if (e !== but && e.state != 'dead') { e.vel = [0, 0, 0]; e.aim = 0; e.run = 0 } }
 function riseCam(dt) {
   allStill(RISE.mon);
-  const s = RISE; s.t += dt; const t = s.t;
+  /* (it takes as long on every phone: the frame loop counts no frame as more than .05 s, and a slow phone came to the results when
+     they were nearly over) */
+  const s = RISE, n = performance.now(), real = s.ft ? min(1, (n - s.ft) / 1000) : 0; s.ft = n; s.t += running && dt >= .05 ? max(dt, real) : dt; const t = s.t;
   if (t > .3) fenced('night map', endLand, G.R);   // the map is drawn while the sun comes up (a little a frame)
   fenced('birds', endBirds, t > 5 ? dt : 0);
   /* the sky warms and the sun climbs out of the trees */
@@ -41093,10 +41152,10 @@ function nmLand(V, sw, sh, q, done) {
   const job = ++NMAP.job, wc = G.worldCode, first = !NMAP.land, cv = first ? $('enM') : document.createElement('canvas'); cv.width = sw; cv.height = sh; cv.inkV = V;
   let it; const on = () => job == NMAP.job && G.worldCode == wc;   // (stops if another drawing begins or another night's woods are loaded)
   const later = () => setTimeout(() => {
-    if (!on()) return; if (!endTurn()) return later();
+    if (!on()) return; if (!endTurnMap()) return later();
     const t = performance.now(), ms = G.phase == 'rise' ? 4 : first ? 8 : 5; let end = false;
     try { it = it || inkSheetGen(cv.getContext('2d'), V, q); do end = it.next().done; while (!end && performance.now() - t < ms) } catch (x) { oops('night map', x); end = true }   // (what is drawn by then stays)
-    endSpent(performance.now() - t, first ? .6 : 1.5); if (end) done(cv, first); else later();
+    endSpent(performance.now() - t, first ? .6 : 1); if (end) done(cv, first); else later();
   }, 12);
   if (first) NMAP.land = 1; later();
 }
@@ -41551,6 +41610,18 @@ const EN_FOV = .5;
 /* every X on the map is ink on the sheet too: 44 m of paper across (the blood blot is 26 m), so it stays the same size
    against the land when the map is brought nearer, pushed about, or seen on a phone (owner: like ink and blood on the map) */
 const EN_MK = 44;
+/* the page on this screen: what is really seen of it, so without the bars a phone's browser lays over the page. A page that is zoomed
+   (WebKit then says the window is smaller) is measured as it is unzoomed; while words are typed it stays as it was: the keyboard is no
+   smaller screen */
+const endZoomed = () => { const v = window.visualViewport; return !!v && v.scale > 1.02 };
+function enBox() {
+  const v = window.visualViewport, d = document.documentElement, B = EN.box; if (B && EN.R && typing(document.activeElement)) return B;
+  if (!v || endZoomed()) return EN.box = [d.clientWidth || innerWidth, d.clientHeight || innerHeight];
+  return EN.box = [round(v.width), round(v.height), abs(v.height - innerHeight) > 1 || v.offsetTop > 1, round(v.offsetTop)];
+}
+/* (the results as large as that) */
+function endSize() { const [, H, own, t] = enBox(), s = $('end').style; s.top = own ? t + 'px' : ''; s.bottom = own ? 'auto' : ''; s.height = own ? H + 'px' : ''; $('end').classList.toggle('zoomed', endZoomed()) }
+let endLoose = () => {};
 const enUp = () => innerWidth / innerHeight < .8, enHy = () => EN_FOV * (innerWidth < innerHeight ? 1.18 : 1);
 /* how far above the ground the drawn map gives way to the real woods: where this quality still draws real trees */
 const enHand = () => { const l = max(Q.l1, EN_TREES); return [l * .5, l * .92] };
@@ -41561,7 +41632,7 @@ const EN_TREES = 60, enTrees = () => EN.mode == 'fly' && OC.c > Q.l1 * .4 ? max(
 /* ---------- opening and closing ---------- */
 function endOpen(R, hist) {
   EN.t0 = performance.now(); EN.stuck = EN.lit = 0; nmClean(R);
-  EN.R = R; EN.hi = EN.lf = EN.at = EN.from = -1; EN.pts.clear(); EN.g = null; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
+  EN.R = R; EN.hi = EN.lf = EN.at = EN.from = -1; endLoose(); EN.nr = null; EN.mode = 'map'; EN.cut = null; EN.warm = null; EN.done = new Set(); OC.fly = null; OC.on = 0;
   EN.L = [...R.P.map((p, i) => ({p, i, mon: 0, name: cleanName(p.n) || 'Someone', kind: p.out ? 'out' : p.ok ? 'live' : 'dead'})),
     ...R.M.map((p, i) => ({p, i: R.P.length + i, mon: 1, name: cleanName(p.n) || kindName(p.sk ?? i, resKinds(R)), kind: p.ok ? 'live' : 'dead'}))];
   endPlaces();
@@ -41609,7 +41680,7 @@ function endShut() { if (!EN.R) return; EN.R = null; NMAP.job++; EN.cut = null; 
 /* ---------- laying out the map ---------- */
 /* the free part of the screen, and the sizes the panel gets (menu css: --enp, --enh, --enb) */
 function endFree() {
-  const W = innerWidth, H = innerHeight, cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, l = v('--sl'), r = v('--sr'), t = v('--st'), b = v('--sb');
+  const [W, H] = enBox(), cs = getComputedStyle(document.documentElement), v = k => parseFloat(cs.getPropertyValue(k)) || 0, l = v('--sl'), r = v('--sr'), t = v('--st'), b = v('--sb');
   const st = document.documentElement.style, short = H < 500;
   if (enUp()) { const top = max(92, ceil(endHead(EN.R || G.R)) + 12 - t), bot = round(H * .4); st.setProperty('--enh', top + 'px'); st.setProperty('--enb', bot + 'px'); return {x: 10, y: top + t, w: W - 20, h: H - top - t - bot - b - 8} }
   const p = round(short ? clamp(W * .45, 322, 420) : clamp(W * .36, 380, 500)); st.setProperty('--enp', p + 'px');
@@ -41619,7 +41690,7 @@ function endFree() {
    While the sun still comes up the results are laid out unseen for it. The date takes the short form where the long one would
    not fit on its line */
 function endHead(R) {
-  const E = $('end'), W = innerWidth, off = E.hidden, k = [R && R.at, W, innerHeight, off].join(); if (!R || off && EN.hk == k) return EN.hy || 0;
+  const E = $('end'), [W, H] = enBox(), off = E.hidden, k = [R && R.at, W, H, off].join(); if (!R || off && EN.hk == k) return EN.hy || 0;
   if (off) { E.style.visibility = 'hidden'; E.hidden = false; resWords(R) }
   mwTick(); endDate(R); const b = $('ewho'), e = b && !b.hidden ? b : $('es'); EN.hk = k; EN.hy = e.offsetTop + e.offsetHeight;
   if (off) { E.hidden = true; E.style.visibility = '' }
@@ -41628,7 +41699,7 @@ function endHead(R) {
 function endDate(R) { const e = $('ek'); for (let n = 0; n < 5; n++) { resWords(R, n); if (e.scrollWidth <= e.clientWidth + 1) break } }
 /* the land of this night for this screen: started while the sun comes up, so it is there when the results open */
 function endLand(R) {
-  const W = innerWidth, H = innerHeight, F = endFree(), key = [R.at, W, H, F.x, F.y, F.w, F.h, G.worldCode].join(); if (EN.key == key) return;
+  const [W, H] = enBox(), F = endFree(), key = [R.at, W, H, F.x, F.y, F.w, F.h, G.worldCode].join(); if (EN.key == key) return;
   EN.key = key; if (EN.at_ != R.at) { EN.at_ = R.at; NMAP.land = 0 }   // (another size of the same night: the old drawing stays until the new one is there)
   EN.V = EN.V0 = nmView(R, F, W, H); EN.ik = null; endInk();
 }
@@ -41644,10 +41715,11 @@ function endInk() {
   enMapAt(EN.mode == 'map' || !EN.mode ? 1 : 0, null);
 }
 function endLayout(first) {
-  const R = EN.R; if (!R) return; endDate(R); endLand(R); endPaper();
+  const R = EN.R; if (!R) return; endSize(); endDate(R); endLand(R); endPaper();
   const F = EN.V.F, f = $('enF').style; f.left = F.x + 'px'; f.top = F.y + 'px'; f.width = F.w + 'px'; f.height = F.h + 'px';
   $('enI').style.setProperty('--clip', `inset(${F.y}px ${EN.V.W - F.x - F.w}px ${EN.V.H - F.y - F.h}px ${F.x}px)`);
   $('enZ').style.left = F.x + 26 + 'px'; $('enZ').style.top = F.y + 26 + 'px';
+  { const s = $('enQ').style; s.right = EN.V.W - F.x - F.w + 8 + 'px'; s.top = F.y + F.h - 8 + 'px' }
   endMarks(); endDraw(); if (EN.mode == 'map' || first) enMapAt(1, null);
 }
 /* the marks at their places in the view as it is, exactly there, lying on each other if they must; with the map brought nearer, those
@@ -41661,7 +41733,7 @@ function endMarks() {
   /* the scale: a round length that fits */
   const im = S.units != 'met', to = im ? 3.28084 : 1, n = [10, 20, 50, 100, 200, 500, 1000, 2000].filter(n => n / to * V.k < min(150, F.w * .4)).pop() || 10, w = n / to * V.k + 'px'; if ($('enU').style.width != w) { $('enU').style.width = w; $('enU').lastChild.textContent = n + (im ? ' ft' : ' m') }
   endGrid(V);
-  $('enZ').hidden = EN.mode != 'map' || all; $('enF').classList.toggle('all', V.k < endK0() * 1.1);   // (the whole sheet: it has its own north and scale)
+  $('enZ').hidden = EN.mode != 'map' || all; $('enQi').classList.toggle('no', V.k > endK1() * .99); $('enQo').classList.toggle('no', V.k < endK0() * 1.01); $('enQw').classList.toggle('no', all); $('enF').classList.toggle('all', V.k < endK0() * 1.1);   // (the whole sheet: it has its own north and scale)
 }
 /* the grid's letters and numbers along the edge of the frame, so that they are there wherever the map has been pushed to; its lines are on the
    sheet itself (36f, owner message 314). Each in the middle of what is seen of its squares */
@@ -41681,7 +41753,7 @@ function endDraw() {
 }
 /* the paper: made once for a size of the screen, a few rows at a time; until then it is one plain colour */
 function endPaper() {
-  const w = ceil(innerWidth / 2.4), h = ceil(innerHeight / 2.4), k = w + 'x' + h; if (EN.pk == k) return; EN.pk = k; const it = inkPaperGen(w, h);
+  const [W, H] = enBox(), w = ceil(W / 2.4), h = ceil(H / 2.4), k = w + 'x' + h; if (EN.pk == k) return; EN.pk = k; const it = inkPaperGen(w, h);
   const go = () => setTimeout(() => { if (EN.pk != k || !EN.R) { if (!EN.R) EN.pk = ''; return } if (!endTurn()) return go(); const t = performance.now(); let r; do r = it.next(); while (!r.done && performance.now() - t < 6); endSpent(performance.now() - t, 1); if (!r.done) return go(); r.value.toBlob(b => { if (!b) return; if (EN.pu) URL.revokeObjectURL(EN.pu); document.documentElement.style.setProperty('--enpp', 'url(' + (EN.pu = URL.createObjectURL(b)) + ')') }, 'image/jpeg', .9) }, 12); go();
 }
 /* a row under the pointer or the keys lights up, and with it that person's way and X on the map */
@@ -41770,7 +41842,7 @@ function endStep(n) {
   const i = L.findIndex(q => q.i == EN.at), q = L[((i < 0 ? n > 0 ? -1 : 0 : i) + n + L.length) % L.length]; if (q.i != EN.at) endPick(q.i);
 }
 function endMode(m) {
-  EN.mode = m; const E = $('end').classList; E.toggle('fly', m == 'fly'); $('enZ').hidden = m != 'map' || !EN.V || endAt0(); if (m != 'map') EN.g = null; E.toggle('look', m == 'look' || m == 'fly' && EN.at >= 0); $('enL').hidden = !(m == 'look' || m == 'fly' && EN.at >= 0);
+  EN.mode = m; const E = $('end').classList; E.toggle('fly', m == 'fly'); E.toggle('thumb', TOUCH || TOUCH0 || navigator.maxTouchPoints > 0); $('enQ').hidden = m != 'map'; $('enZ').hidden = m != 'map' || !EN.V || endAt0(); if (m != 'map') EN.g = null; E.toggle('look', m == 'look' || m == 'fly' && EN.at >= 0); $('enL').hidden = !(m == 'look' || m == 'fly' && EN.at >= 0);
   const many = EN.L.filter(enCan).length > 1; $('enP').hidden = $('enN').hidden = !(many && (m == 'look' || m == 'fly' && EN.at >= 0)); $('enB').hidden = $('enL').hidden;
   if (!$('enL').hidden) endFit();
   if (m != 'map' && document.activeElement && $('end').contains(document.activeElement) && !$('enL').contains(document.activeElement) && !document.activeElement.closest('.row')) document.activeElement.blur();
@@ -41803,6 +41875,8 @@ function enMapAt(op, cam) {
 const ENHAND = {n: new Set(), t: -1e9, next: 0};
 const endHands = () => { const d = performance.now() - ENHAND.t; return d < 320 || ENHAND.n.size > 0 && d < 4000 };
 const endTurn = () => G.phase != 'res' || performance.now() >= ENHAND.next && !endHands() && performance.now() - EN.t0 > 250;
+/* (the map itself, for whoever looks at it: it goes on being drawn between one push and the next) */
+const endTurnMap = () => endTurn() || G.phase == 'res' && performance.now() >= ENHAND.next && !ENHAND.n.size && performance.now() - ENHAND.t > 90 && performance.now() - EN.t0 > 250;
 /* a phone or tablet: the map and its list have the device to themselves. The whole wood used to be drawn out of sight behind the
    map as well, each time holding up every touch until it was done (owner message 356: the map there to see, and nothing on it
    that scrolled or could be pressed). Now no picture is drawn that nobody sees, and the ground round the bodies is made only
@@ -41810,7 +41884,7 @@ const endTurn = () => G.phase != 'res' || performance.now() >= ENHAND.next && !e
 const endCalm = () => TOUCH0 && performance.now() - max(ENHAND.t, EN.t0) < 2500;
 const endSpent = (ms, f = 1.5) => { ENHAND.next = performance.now() + clamp(ms * f, 8, 300) };
 for (const [n, d] of [['pointerdown', 1], ['pointermove', 0], ['pointerup', -1], ['pointercancel', -1], ['wheel', 0], ['scroll', 0], ['keydown', 0]]) $('end').addEventListener(n, e => {
-  if (d > 0) ENHAND.n.add(e.pointerId); else if (d < 0) ENHAND.n.delete(e.pointerId); if (n == 'pointermove' && !e.buttons && e.pointerType == 'mouse') return; ENHAND.t = performance.now();
+  if (d > 0) { if (e.isPrimary) ENHAND.n.clear(); ENHAND.n.add(e.pointerId) } else if (d < 0) ENHAND.n.delete(e.pointerId); if (n == 'pointermove' && !e.buttons && e.pointerType == 'mouse') return; ENHAND.t = performance.now();
 }, {capture: true, passive: true});
 /* one frame. If anything in it throws, the map with its list is still there and everything on it can be pressed: the
    flight or the view that failed is given up */
@@ -41889,38 +41963,78 @@ function endWarm1(W) {
 function endWarmNow() { const q = EN.L[EN.at]; if (q && q.e) endReady(q, 40) }
 
 /* ---------- hands on it ---------- */
-addEventListener('resize', () => { if (EN.R && EN.V) endLayout() });
+/* (the size of what is seen changes in steps while a phone's bars slide away) */
+{ const o = () => { clearTimeout(EN.rz); EN.rz = setTimeout(() => { if (!EN.R || !EN.V) return; const a = (EN.box || []).join(), b = enBox().join(); endSize(); if (a != b || EN.V.W != EN.box[0] || EN.V.H != EN.box[1]) endLayout() }, 80) };
+  addEventListener('resize', () => { if (EN.R && EN.V) endLayout() }); if (window.visualViewport) for (const t of ['resize', 'scroll']) visualViewport.addEventListener(t, o);
+  /* the keyboard is gone again, and may have left the page pushed up */
+  $('end').addEventListener('focusout', () => setTimeout(() => { if (EN.R && !typing(document.activeElement)) { if (window.scrollY) scrollTo(0, 0); o() } }, 300)) }
 /* the heading got another line (its font came late, the chat's buttons took their room): the map makes way for it */
 if (window.ResizeObserver) { const o = new ResizeObserver(() => { if (!EN.R || !EN.V || EN.mode != 'map' || $('end').hidden) return; endDate(EN.R); if (enUp() && abs(endHead(EN.R) + 12 - EN.V.F.y) > 5) endLayout() }); for (const i of ['ek', 'et', 'es']) o.observe($(i)) }
-{ const E = $('end'), bg = t => t === E || t === $('enK') || t === $('enL') || t === $('enS') || t === $('enI');
-  /* on the map: one finger (or the mouse) pushes it, two bring it nearer. A tap on
-     it lets go of whoever is lit, two quick ones bring that place nearer, or the whole map back */
-  E.addEventListener('pointerdown', e => { EN.dragged = 0; if (EN.mode != 'map' || e.button > 0 || !bg(e.target)) return; if (!EN.pts.size) EN.g = {x: e.clientX, y: e.clientY, t: performance.now()}; EN.pts.set(e.pointerId, [e.clientX, e.clientY]); if (EN.pts.size > 1) EN.dragged = 1; EN.pd = 0 });
-  addEventListener('pointermove', e => {
-    const p = EN.pts.get(e.pointerId); if (!p || !EN.g || EN.mode != 'map' || !EN.V) return; if (e.pointerType == 'mouse' && !e.buttons) { EN.pts.clear(); EN.g = null; return }
-    if (!EN.dragged && hypot(e.clientX - EN.g.x, e.clientY - EN.g.y) < (e.pointerType == 'touch' ? 9 : 5)) return; EN.dragged = 1; const V = EN.V;
-    if (EN.pts.size == 1) { const x = V.wx - (e.clientX - p[0]) / V.k, z = V.wz - (e.clientY - p[1]) / V.k; p[0] = e.clientX; p[1] = e.clientY; endMove(V.k, x, z); return }
-    const mid = () => { const [a, b] = [...EN.pts.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, hypot(a[0] - b[0], a[1] - b[1])] }, a = mid(); p[0] = e.clientX; p[1] = e.clientY; const b = mid();
-    endMove(V.k, V.wx - (b[0] - a[0]) / V.k, V.wz - (b[1] - a[1]) / V.k); if (a[2] > 8 && b[2] > 8) endZoom(clamp(b[2] / a[2], .7, 1.4), b[0], b[1]);
-  });
-  const off = e => {
-    if (!EN.pts.delete(e.pointerId) || EN.pts.size) return; const g = EN.g; EN.g = null; if (!g || EN.mode != 'map' || e.type == 'pointercancel') return;
-    if (EN.dragged) { setTimeout(() => { EN.dragged = 0 }, 0); return }
-    const n = performance.now(), l = EN.tp; EN.tp = [n, g.x, g.y]; if (l && n - l[0] < 340 && hypot(l[1] - g.x, l[2] - g.y) < 30) { EN.tp = null; !endAt0() ? endWhole() : endZoom(2.6, g.x, g.y) } else endHi(-1);
+/* closer (f over 1) or further by the plain buttons: in a fifth of a second, however few pictures the phone makes in it */
+function endNear(f) {
+  if (!EN.V || EN.mode != 'map') return; const on = EN.nr; EN.nr = {to: clamp((on ? on.to : EN.V.k) * f, endK0(), endK1()), k: EN.V.k, t: performance.now()};
+  const go = () => {
+    const n = EN.nr, V = EN.V; if (!n || !V || EN.mode != 'map') { EN.nr = null; return } const u = S_calm() ? 1 : min(1, (performance.now() - n.t) / 180), F = V.F;
+    endZoom(n.k * pow(n.to / n.k, u) / V.k, F.x + F.w / 2, F.y + F.h / 2); if (u < 1) requestAnimationFrame(go); else EN.nr = null;
   };
-  addEventListener('pointerup', off); addEventListener('pointercancel', off); $('enZ').onclick = endWhole;
-  E.addEventListener('wheel', e => { if (EN.mode == 'map' && EN.V && bg(e.target)) endZoom(exp(-clamp(e.deltaY, -120, 120) * .0022), e.clientX, e.clientY) }, {passive: true});
+  if (!on) go();
+}
+/* for a thumb (owner message 363): closer, further and the whole night, plain buttons that need nothing but a click. Shown wherever there
+   is a touch screen, so that the map can be used even where a phone keeps two fingers for itself */
+{ const Q_ = el('div'); Q_.id = 'enQ'; Q_.setAttribute('role', 'group'); Q_.setAttribute('aria-label', 'Map');
+  for (const [id, t, d, f] of [['enQi', 'Closer', 'M12 5v14M5 12h14', () => endNear(1.7)], ['enQo', 'Further', 'M5 12h14', () => endNear(1 / 1.7)], ['enQw', 'The whole night', 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5', () => { EN.nr = null; endWhole() }]]) {
+    const b = el('button'); b.id = id; b.type = 'button'; b.setAttribute('aria-label', t); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; b.onclick = f; Q_.append(b);
+  }
+  $('enZ').after(Q_); }
+/* One table of the fingers (EN.pts: id -> where) moves the map and turns the view round somebody. One finger (or the mouse) pushes
+   the map, two bring it nearer; the second may land anywhere, on an upright phone the map is no higher than a thumb is long. A tap lets
+   go of whoever is lit, two quick ones bring that place nearer, or the whole map back.
+   The fingers are told twice, as pointer events and as touch events. The touch events say every time which fingers are really down,
+   so with them a finger whose lift got lost, or that the browser took over, can not stay in the table (it made every later drag a
+   pinch with a ghost); the pointer events are for the mouse, and for a browser without touch events. And the first finger of a
+   touch always finds the table empty. */
+{ const E = $('end'), P = EN.pts, bg = t => t === E || t === $('enK') || t === $('enL') || t === $('enS') || t === $('enI');
+  const free = () => { P.clear(); EN.g = null; EN.src = 0; if (EN.drag) { EN.drag = null; OC.hold = 0 } }; endLoose = free;
+  /* (the strip along the sides of a phone is the browser's: a swipe from there goes back a page) */
+  const grip = (t, x) => { const w = EN.V ? EN.V.W : innerWidth; return bg(t) && (EN.mode != 'map' || x >= 16 && x <= w - 16) };
+  const down = (id, x, y) => {
+    if (EN.mode != 'map' && EN.mode != 'look') return; const n = P.size; P.set(id, [x, y, performance.now()]); EN.nr = null;
+    if (n) EN.dragged = 1; else { EN.dragged = 0; EN.g = {x, y, t: performance.now()} }
+    if (EN.mode == 'look') { EN.drag = 1; OC.hold = 1 }
+  };
+  const move = (id, x, y, ty) => {
+    const p = P.get(id); if (!p) return; const n = performance.now(), dx = x - p[0], dy = y - p[1], dt = max(.008, (n - p[2]) / 1000), two = P.size > 1, L = [...P.values()], q = two && (L[0] === p ? L[1] : L[0]);
+    if (EN.mode == 'map' && !(EN.V && EN.g)) return; if (EN.mode == 'map' && !EN.dragged && hypot(x - EN.g.x, y - EN.g.y) < (ty == 'touch' ? 9 : 5)) return;
+    const d0 = two ? hypot(p[0] - q[0], p[1] - q[1]) : 0, d1 = two ? hypot(x - q[0], y - q[1]) : 0; p[0] = x; p[1] = y; p[2] = n; EN.dragged = 1; if (two && L.indexOf(p) > 1) return;
+    if (EN.mode == 'map') { const V = EN.V, s = two ? 2 : 1; endMove(V.k, V.wx - dx / s / V.k, V.wz - dy / s / V.k); if (d0 > 8 && d1 > 8) endZoom(clamp(d1 / d0, .7, 1.4), (x + q[0]) / 2, (y + q[1]) / 2) }
+    else if (EN.mode == 'look') { if (two) { if (d0 > 0 && d1 > 0) orbZoom(clamp(d0 / d1, .8, 1.25)) } else { const [u, v] = lookBy(ty == 'mouse' ? 'kb' : 'touch').map(k => k * .0058); orbTurn(-dx * u, -dy * v, dt) } }
+  };
+  const lift = (id, lost) => {
+    const p = P.get(id); if (!p) return; P.delete(id); if (P.size) return; const g = EN.g, n = performance.now(); EN.g = null;
+    if (EN.drag) { if (n - p[2] > 90) OC.vy = OC.vp = 0; EN.drag = null; OC.hold = 0 }
+    if (EN.dragged) { setTimeout(() => { EN.dragged = 0 }, 0); return } if (!g || EN.mode != 'map' || lost) return;
+    const l = EN.tp; EN.tp = [n, g.x, g.y]; if (l && n - l[0] < 340 && hypot(l[1] - g.x, l[2] - g.y) < 30) { EN.tp = null; !endAt0() ? endWhole() : endZoom(2.6, g.x, g.y) } else endHi(-1);
+  };
+  const T = e => e.pointerType == 'touch';
   E.addEventListener('pointerdown', e => {
-    if (!bg(e.target)) return; orbPinch.down(e); if (EN.mode == 'map') return;
-    if (EN.mode != 'look' || EN.drag) return; EN.drag = {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now()}; OC.hold = 1; try { E.setPointerCapture(e.pointerId) } catch (_) {}
+    if (e.isPrimary) free(); if (e.button > 0 || T(e) && EN.src || endZoomed()) return; if (!P.size && !(T(e) ? grip(e.target, e.clientX) : bg(e.target))) return;
+    down(e.pointerId, e.clientX, e.clientY); if (e.pointerType == 'mouse' && P.size) try { E.setPointerCapture(e.pointerId) } catch (_) {}
   });
-  E.addEventListener('pointermove', e => {
-    const two = orbPinch.move(e), d = EN.drag; if (!d || e.pointerId != d.id) return; const n = performance.now(), dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY;
-    if (two || EN.mode != 'look') return; const [u, v] = lookBy(e.pointerType == 'mouse' ? 'kb' : 'touch').map(k => k * .0058); orbTurn(-dx * u, -dy * v, max(.008, (n - d.t) / 1000)); d.t = n;
-  });
-  const up = e => { orbPinch.up(e); if (EN.drag && e.pointerId == EN.drag.id) { if (performance.now() - EN.drag.t > 90) OC.vy = OC.vp = 0; EN.drag = null; OC.hold = 0 } };
-  E.addEventListener('pointerup', up); E.addEventListener('pointercancel', up);
-  E.addEventListener('wheel', e => { if (EN.mode == 'look' && !(e.target.closest && e.target.closest('.rp'))) orbZoom(exp(clamp(e.deltaY, -120, 120) * .0016)) }, {passive: true});
+  addEventListener('pointermove', e => { if (T(e) && EN.src) return; if (e.pointerType == 'mouse' && !e.buttons) { if (P.has(e.pointerId)) free(); return } move(e.pointerId, e.clientX, e.clientY, e.pointerType) });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (!(T(e) && EN.src)) lift(e.pointerId, t == 'pointercancel') });
+  const id = t => 't' + t.identifier, real = (e, lost) => { for (const k of [...P.keys()]) if (![...e.touches].some(t => id(t) == k)) lift(k, lost) };
+  E.addEventListener('touchstart', e => {
+    if (endZoomed()) return; const L = [...e.changedTouches].filter(t => E.contains(t.target));
+    if (!EN.src) { if (!L.some(t => grip(t.target, t.clientX))) return; EN.src = 1; P.clear() }
+    real(e); for (const t of L) if (!P.has(id(t))) down(id(t), t.clientX, t.clientY);
+  }, {passive: true});
+  E.addEventListener('touchmove', e => { if (!EN.src) return; real(e, 1); for (const t of e.changedTouches) move(id(t), t.clientX, t.clientY, 'touch') }, {passive: true});
+  for (const t of ['touchend', 'touchcancel']) E.addEventListener(t, e => { if (!EN.src) return; real(e, t == 'touchcancel'); if (!e.touches.length) { P.clear(); EN.src = 0 } }, {passive: true});
+  $('enZ').onclick = endWhole;
+  /* (some WebKit browsers tell a finger's push once more as a wheel: that is no wheel) */
+  let tt = -1e9; for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) E.addEventListener(t, () => { tt = performance.now() }, {passive: true}); const echo = () => performance.now() - tt < 700;
+  E.addEventListener('wheel', e => { if (EN.mode == 'map' && EN.V && bg(e.target) && !echo()) endZoom(exp(-clamp(e.deltaY, -120, 120) * .0022), e.clientX, e.clientY) }, {passive: true});
+  E.addEventListener('wheel', e => { if (EN.mode == 'look' && !echo() && !(e.target.closest && e.target.closest('.rp'))) orbZoom(exp(clamp(e.deltaY, -120, 120) * .0016)) }, {passive: true});
   $('enP').onclick = () => endStep(-1); $('enN').onclick = () => endStep(1); $('enB').onclick = () => endUp();
   $('enB').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500zM9 3.500v14.500M15 6v14.500"/></svg><span>Map</span>'; }
 const endLooking = () => G.phase == 'res' && !$('end').hidden && (EN.mode == 'look' || EN.mode == 'fly') && EN.at >= 0;
@@ -42024,32 +42138,61 @@ function endFill(LC) {
   const a = s.p, d = CAMV.pos, x = d[0] - a[0], z = d[2] - a[2], l = hypot(x, z) || 1, k = a[3] > 1.5 && s.lie ? 1.5 : 1, on = smooth(22, 7, dist(d, a));
   if (on > 0) LC.push({p: [a[0] + x / l * 1.1 * k, a[1] + 2.7 * k, a[2] + z / l * 1.1 * k], c: [5.2 * on * k * k, 5 * on * k * k, 4.5 * on * k * k], r: 11, f: 1});
 }
-/* ===== The results under a finger, whatever the phone does with it (owner message 356) =====
+/* ===== The results under a finger, whatever the phone does with it (owner messages 356, 363) =====
    The list scrolls and every button answers by the browser's own means. This is for when those fail, as they did on phones:
-   - nothing left over from the night lies over the results (its buttons, the stick, a pop-up, the chat, a hint);
+   - nothing left over from the night lies over the results (its buttons, the stick, a pop-up, the chat, a hint), and nothing unseen;
    - a finger that went down and up on a button and got no click from the browser presses it all the same;
    - a list the browser does not move under a finger is moved by hand;
    - a finger still down from the night presses nothing when it is lifted. */
-const EH = {b: null, id: 0, x: 0, y: 0, t: 0, on: 0, L: null, y0: 0, s0: 0, own: 0, at: 0, not: null, nt: 0, wait: 0};
+const EH = {b: null, id: 0, x: 0, y: 0, t: 0, on: 0, L: null, y0: 0, s0: 0, own: 0, at: 0, not: null, nt: 0, wait: 0, off: new Set()};
 const EH_NIGHT = ['touch', 'pz', 'pause', 'rot', 'turnB', 'tip', 'spP', 'spN'];
 const ehHide = () => { for (const i of EH_NIGHT) { const e = $(i); if (e && !e.hidden && !$('end').contains(e)) e.hidden = true } };
 const ehUp = () => G.phase == 'res' && !$('end').hidden;
 /* what belongs to the night is put away, and a finger still down on it lets go */
 function ehClear() {
-  ehHide(); bindFree(); IN.mx = IN.my = 0; EN.pts.clear(); EN.g = null; ENHAND.n.clear();
+  /* read while the night ended (online it goes on meanwhile): How to play, and the page where the touch buttons are moved */
+  if (!$('how').hidden) { if (openHow.f) closeHow(0); else $('how').hidden = true } if (!$('edit').hidden) { $('edit').hidden = true; saveAll() } paused = false;
+  ehHide(); bindFree(); IN.mx = IN.my = 0; endLoose(); ENHAND.n.clear(); ehBack();
   if (typeof grpClose == 'function') grpClose(); if (typeof phClose == 'function' && PH.st) phClose(); if (!$('chP').hidden) chpClose();
 }
-{ const o0 = endOpen; endOpen = (...a) => { fenced('results', ehClear); return o0(...a) } }
-/* now and then, while the results show: nothing of the night has come back, and the way on is really on top */
-setInterval(() => {
-  if (!ehUp() || document.hidden) return; ehHide(); if (DLG.on) return; const b = ['bAgain', 'bMenu'].map($).find(b => !b.hidden && b.getClientRects().length); if (!b) return;
-  const r = b.getBoundingClientRect(); let e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (!e || $('end').contains(e) || e === document.body || e === document.documentElement) return;
-  while (e.parentElement && e.parentElement !== document.body) e = e.parentElement;
-  if (EH.over != e.id) { EH.over = e.id; console.warn('Grimwood.Party: ' + (e.id || e.className) + ' lies over the results') }
-}, 600);
+{ const o0 = endOpen; endOpen = (...a) => { fenced('results', ehClear); const r = o0(...a); fenced('results', ehZoom); return r }
+  const s0 = endShut; endShut = () => { ehBack(); s0() } }
+/* A page that was zoomed in the night (an iPhone lets you, whatever the page says) left the results as a corner of themselves, with
+   nothing on them to zoom back with. It is put back to its size; where the browser will not, two fingers are the browser's again
+   until it is (.zoomed, 92e endSize) */
+function ehZoom() {
+  if (!endZoomed()) return; const m = document.querySelector('meta[name=viewport]'), c = m && m.content; if (!m || EH.meta) return;
+  EH.meta = 1; m.content = c + ',minimum-scale=1'; setTimeout(() => { m.content = c; EH.meta = 0 }, 400);
+}
+for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => { if (!endZoomed()) e.preventDefault() }, {passive: false});   // (Safari's own two fingers: the page never gets zoomed at all)
+/* what lies over something that must answer, and is no page or question somebody opened: it lets fingers through until the results are gone
+   (never the map itself or the panel: they are what is under a button on its way in or out) */
+const EH_PAGE = '.scr,.dlgw,#chP,#load,#upd,#osk,#ph,#nc,#cust,#lobby,#menu';
+function ehBack() { for (const e of EH.off) e.style.pointerEvents = ''; EH.off.clear() }
+function ehThrough(x, y, fine) {
+  const E = $('end');
+  for (let n = 0; n < 4; n++) {
+    let e = document.elementFromPoint(x, y); if (!e || fine(e) || e === document.body || e === document.documentElement || e.closest(EH_PAGE)) return;
+    if (E.contains(e)) { if (e === E || $('enS').contains(e) || e.matches('#enL,#enK') || e.closest('.rp') && !e.closest('.chdock') || e.closest('button,a,input,#tbl,.row')) return } else while (e.parentElement && e.parentElement !== document.body) e = e.parentElement;
+    if (EH.off.has(e)) return; EH.off.add(e); e.style.pointerEvents = 'none'; console.warn('Grimwood.Party: ' + (e.id || e.className) + ' lay over the results');
+  }
+}
+/* now and then, while the results show: nothing of the night has come back, and the map, the first of the list and every button of the
+   way on are really on top */
+function ehWatch() {
+  if (!ehUp() || document.hidden) return; ehHide(); if (DLG.on) return;
+  for (const b of [...['bAgain', 'bLobby', 'bMenu', 'enB', 'enQi', 'enQo', 'enQw'].map($), EN.mode == 'map' && $('tbl').querySelector('.rw')]) {
+    if (!b || b.hidden || !b.getClientRects().length) continue; const r = b.getBoundingClientRect(); ehThrough(r.x + r.width / 2, r.y + r.height / 2, e => b.contains(e) || b.closest('#tbl') && !!e.closest('#tbl'));
+  }
+  if (EN.mode == 'map' && EN.V) { const F = EN.V.F, E = $('end').getBoundingClientRect(); ehThrough(E.x + F.x + F.w / 2, E.y + F.y + F.h / 2, e => $('enS').contains(e)) }
+}
+setInterval(() => fenced('results', ehWatch), 600);
+/* a finger whose lift never came (a call, another app, the browser's own swipe) is down no longer */
+function ehLost() { EH.on = 0; EH.b = EH.L = null; EH.own = 0; endLoose(); ENHAND.n.clear() }
+addEventListener('blur', () => { if (ehUp()) ehLost() }); document.addEventListener('visibilitychange', () => { if (document.hidden) ehLost() });
 { const E = $('end'), drop = () => { EH.b = EH.L = null; EH.own = 0 };
   E.addEventListener('pointerdown', e => {
-    EH.at = performance.now(); EH.not = null;   // (another press is another press)
+    EH.at = performance.now(); EH.not = null; if (e.isPrimary) EH.on = 0;   // (another press is another press, and the first finger of a touch: no other is down)
     if (e.pointerType == 'mouse' || EH.on) { if (e.pointerId != EH.id) drop(); return }
     EH.on = 1; EH.id = e.pointerId; EH.x = e.clientX; EH.y = e.clientY; EH.t = performance.now(); EH.own = 0;
     const b = e.target.closest('button,a[href]'); EH.b = b && !b.disabled && !b._hold ? b : null;   // (one that is held, to talk, is no tap)
@@ -45778,8 +45921,10 @@ function pubTick() {
     if (performance.now() - PB.lag > 8000) { const c = LB.code; PB.lag = PB.at = 0; pubEndUI(); LB.code = ''; menuScene(); joinCode(c); GOV.title = 'The public game'; goHead(); return }
   } else PB.lag = 0;
   const end = G.winner || G.phase == 'rise' || G.phase == 'res';
-  if (!end) { PB.at = 0; pubEndUI(); return }
+  if (!end) { PB.at = PB.saw = 0; pubEndUI(); return }
   if (!PB.at) PB.at = performance.now() + PUB_REST * 1000;
+  /* (whoever comes to the results late still has a while with them; the host's clock is the one that counts) */
+  if (G.phase == 'res' && !PB.saw) { PB.saw = 1; PB.at = max(PB.at, performance.now() + 20e3) }
   const s = (PB.at - performance.now()) / 1000; pubEndUI(s);
   if (s > 0) return;
   if (pubIdle()) { leaveGame(); toast('You were away, so you left the public game.', 6); return }
@@ -46945,12 +47090,13 @@ for (const [ev, on] of [['pointerover', 1], ['pointerleave', 0], ['focusin', 1],
    A cheap gather blur on the lit frame: each pixel's blur radius grows with how far it is behind the focus
    distance (a little for things in front). Samples on a golden-angle spiral; sharp things in front are not
    smeared into the blurred background behind them, so the character keeps a clean outline. Bright points
-   (the lamp, a torch, eyes in the dark) open into soft discs. Used by the menu; off during play.
+   (the lamp, a torch, eyes in the dark) open into soft discs. Used by the menu, and in a night for a monster
+   with poor eyes (WX.poor, 31-weather): what is past itself is blurred, nothing in front.
    Hook: renderScene calls dofPass(R) after the particles, before bloom. */
 const DOF = {on: 0, amt: 0, focus: 3, P: null, fb: null, fbTex: null};
-const DOFF = `in vec2 v;out vec4 o;uniform sampler2D uC,uD;uniform vec2 uPx,uNF;uniform float uF,uA,uR;
+const DOFF = `in vec2 v;out vec4 o;uniform sampler2D uC,uD;uniform vec2 uPx,uNF;uniform float uF,uA,uR,uN;
 float lin(float d){return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-(d*2.-1.)*(uNF.y-uNF.x));}
-float coc(float z){float b=clamp((z-uF)/(uF*1.1+.6),0.,1.);float f=clamp((uF-z)/(uF*.6),0.,1.)*.5;return max(b*b*(3.-2.*b),f)*uA*uR;}
+float coc(float z){float b=clamp((z-uF)/(uF*1.1+.6),0.,1.);float f=clamp((uF-z)/(uF*.6),0.,1.)*uN;return max(b*b*(3.-2.*b),f)*uA*uR;}
 void main(){vec3 c0=texture(uC,v).rgb;float z0=lin(texture(uD,v).r);float r0=coc(z0);
  if(r0<.6){o=vec4(c0,1.);return;}
  vec3 acc=c0;float w=1.;
@@ -46961,13 +47107,15 @@ void main(){vec3 c0=texture(uC,v).rgb;float z0=lin(texture(uD,v).r);float r0=coc
   acc+=s*ww;w+=ww;}
  o=vec4(acc/w,1.);}`;
 function dofPass(R) {
-  if (!DOF.on || DOF.amt < .02 || G.phase != 'menu') { DOF.on = 0; return }
+  const poor = G.phase != 'menu' && G.me && WX.k > 0 ? WX.poor : 0;
+  if (poor > .02) { DOF.on = 1; DOF.amt = 1.3 * poor; DOF.focus = fpNow(G.me) ? 3 : max(3, dist(CAMV.pos, G.me.pos) + 1.2) }
+  if (!DOF.on || DOF.amt < .02 || G.phase != 'menu' && !poor) { DOF.on = 0; return }
   DOF.on = 0;
   /* fewer taps on the low setting (phones); rebuilt when the setting changes */
   if (!DOF.P || DOF.q !== Q) { DOF.q = Q; DOF.P = prog(FSV, DOFF, Q === QUAL.low ? 'N 14' : Q === QUAL.high ? 'N 32' : 'N 22') }
   if (DOF.fbTex !== R.c) { if (DOF.fb) gl.deleteFramebuffer(DOF.fb); DOF.fb = fbo([R.c]); DOF.fbTex = R.c }
   gl.bindFramebuffer(gl.FRAMEBUFFER, DOF.fb); gl.viewport(0, 0, R.w, R.h);
-  fsq(DOF.P, {uC: T(R.c2, 3), uD: T(R.d, 4), uPx: [1 / R.w, 1 / R.h], uNF: [CAMN, CAMF], uF: DOF.focus, uA: DOF.amt, uR: R.h * .011});
+  fsq(DOF.P, {uC: T(R.c2, 3), uD: T(R.d, 4), uPx: [1 / R.w, 1 / R.h], uNF: [CAMN, CAMF], uF: DOF.focus, uA: DOF.amt, uR: R.h * .011, uN: poor ? 0 : .5});
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, DOF.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, R.f2);
   gl.blitFramebuffer(0, 0, R.w, R.h, 0, 0, R.w, R.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -50722,6 +50870,16 @@ function dmTypingSay(id) { if (Date.now() - dmTypingAt > 3000 && Net.kind == 'on
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31m', date: '2026-12-31', title: 'More for the end map', items: [
+    'On phones the map at the end of a night has buttons for closer, further and the whole night. Two fingers work even if one of them is beside the map.',
+    'How to play no longer stays open over the results.',
+    'In the public game there is more time with the results: about 20 seconds at least.',
+    'Settings, Game shows your version, with a button to get the newest one. Playing alone, a waiting update installs when you press Play again.'
+  ]},
+  {id: '2026-12-31l', date: '2026-12-31', title: 'Poorer eyes, and a click of its own', items: [
+    'The Pale One sees about half as far as the Beast now. Use its sound sight to find people.',
+    'As the Pale One you can click whenever you want, with the button the Beast roars with. It shows you the woods for a moment, but people can hear it. With its sound sight on, it still clicks by itself.'
+  ]},
   {id: '2026-12-31j', date: '2026-12-31', title: 'Pictures at once', items: [
     'The pictures and icons in Customize are there when you open it, not after a wait. After an update much less has to load again.',
     'A long name shrinks until it fits on one line, everywhere names are shown.'
@@ -55020,7 +55178,8 @@ let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault()
 /* ===== Updates: always run the newest game =====
    The page carries its build id (<meta name="gw-build">). On opening, on coming back to the tab, every few minutes,
    and whenever the server says so, the game compares it with version.json. A newer build installs at once from the
-   menus (with a progress bar) or, during a night, right after it. If the server announces a restart ('maint'),
+   menus (with a progress bar) or, during a night, when you leave its results (Play again alone too: the page starts anew
+   and goes on with the next night by itself). Which build this is, and a button to get the newest: Settings, Game. If the server announces a restart ('maint'),
    everyone sees "The game is updating" with a time bar; if it takes longer, "The game is down for an update". */
 const GW_BUILD=(document.querySelector('meta[name=gw-build]')||{}).content||'';
 const GWUPD={busy:0,pending:null,told:0,down:null,el:null};
@@ -55051,7 +55210,7 @@ async function updCheck(){
 function updSaw(b){
  if(!b||!GW_BUILD||GW_BUILD.startsWith('__')||b==GW_BUILD)return;
  GWUPD.pending=b;
- if(updInMatch()){if(!GWUPD.told){GWUPD.told=1;try{toast('A new version of the game is ready. It installs when this night ends.')}catch(e){}}return}
+ if(updInMatch()){if(!GWUPD.told){GWUPD.told=1;try{toast(LB.solo?'A new version of the game is ready. It installs after this night.':'A new version of the game is ready. It installs when you are back in the lobby or the menu.')}catch(e){}}return}
  updInstall();
 }
 /* download the new page (showing real progress), refresh the service worker, then restart into it */
@@ -55069,7 +55228,22 @@ async function updInstall(){
   if(reg)await reg.update().catch(()=>{});
   updBar(1);
  }catch(e){}
- setTimeout(()=>location.reload(),350);
+ setTimeout(reloadIn,350);
+}
+/* alone, on Play again: the new version first, then the next night. (With others the host's next night would stand still for
+   everyone, so there it waits for the lobby or the menu) */
+{const p0=playAgain;playAgain=()=>{if(GWUPD.pending&&LB.host&&LB.solo&&!GWUPD.busy&&updOnline()){store.set('again',Date.now());updInstall();return}p0()};
+ const at=+store.get('again',0)||0;if(at)store.del('again');
+ if(at&&Date.now()-at<3*60e3){let n=0;const iv=setInterval(()=>{if(++n>600||G.phase!='menu'||LB.code||LB.joining||LB.in){clearInterval(iv);return}if(!$('load').hidden||$('menu').hidden||DLG.on)return;clearInterval(iv);hostGame(1);startNight()},200)}}
+/* Settings, Game: which build this page is, and the newest one now (a night goes on where it was: reloadIn) */
+async function updGet(b){
+ if(GWUPD.busy)return;b.disabled=true;let v='';
+ try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});v=r.ok&&(await r.json()).build||''}catch(e){}
+ b.disabled=false;
+ if(!v){toast('The game could not be reached. Try again in a moment.');return}
+ if(v==GW_BUILD){toast('You have the newest version.');return}
+ GWUPD.pending=v;if(updInMatch()&&!playing()){toast('The newest version installs when you leave the results.');return}
+ updInstall();
 }
 /* the server is about to restart for an update */
 function updMaint(eta){

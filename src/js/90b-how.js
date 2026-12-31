@@ -11,7 +11,7 @@ const bindTxt = a => {
   const d = devShown() == 'pad' ? 'pad' : 'kb', t = bindsOf(d, a).find(Boolean); return (bindHeld(d, a, t) ? 'Hold ' : '') + tokName(d, t);
 };
 /* a control's touch button */
-const howIcon = (a, mon) => a == 'aim' ? mon ? 'grab' : 'throw' : a == 'use' ? mon ? 'claw' : 'hit' : a == 'act' ? mon ? 'climb' : 'grab' : a == 'cancel' ? 'callof' : a == 'gogg' ? 'goggles' : a == 'light' ? 'snuff' : a == 'sight' && mon && isPale(G.me) ? powerOf(G.me).ic : TIC[a] || a;
+const howIcon = (a, mon) => a == 'aim' ? mon ? 'grab' : 'throw' : a == 'use' ? mon ? 'claw' : 'hit' : a == 'act' ? mon ? 'climb' : 'grab' : a == 'cancel' ? 'callof' : a == 'gogg' ? 'goggles' : a == 'light' ? 'snuff' : a == 'sight' && mon && isPale(G.me) ? powerOf(G.me).ic : a == 'roar' && mon ? callOf(G.me).ic : TIC[a] || a;
 const howThumb = a => (a == 'move') != !!S.swap ? 'Left thumb' : 'Right thumb';
 /* one control, for the tips of a first night (coach) */
 function bindEl(a) {
@@ -23,7 +23,7 @@ function howCaps(a, mon) {
   const w = el('span', 'kcs'), cap = (t, c) => w.append(el('kbd', 'kcap' + (c ? ' ' + c : ''), t));
   if (devShown() == 'touch') {
     if (a == 'move' || a == 'look') cap(howThumb(a));
-    else { const k = el('kbd', 'kcap ti'), i = !/^(use|act)$/.test(a) && TIC[a] || howIcon(a, mon); k.innerHTML = svg(IC[i] ? i : 'more'); w.append(k) }
+    else { const k = el('kbd', 'kcap ti'), i = !/^(use|act|roar)$/.test(a) && TIC[a] || howIcon(a, mon); k.innerHTML = svg(IC[i] ? i : 'more'); w.append(k) }
     return w;
   }
   const d = devShown() == 'pad' ? 'pad' : 'kb';
@@ -38,10 +38,10 @@ function howCaps(a, mon) {
 }
 /* what somebody needs in the first minutes, in a few plain words each: the basics of a first night, and the words of these controls in the full list */
 const HOWP = [['move', 'Walk'], ['look', 'Look around'], ['run', 'Run. It is loud, and it tires you'], ['jump', 'Jump'], ['crouch', () => devShown() == 'pad' || crouchToggles() ? 'Crouch, crawl, stand' : 'Hold: crouch. Tap twice: crawl'], ['act', 'Pick up, open, help somebody'], ['use', () => devShown() == 'touch' ? 'Use what you hold. A gun or a throw: hold to aim, let go' : 'Use what you hold: swing, fire, throw'], ['aim', 'Hold to aim'], ['bind', 'Tie off your own wound']];
-const HOWM = [['move', 'Walk. It is silent'], ['look', 'Look around'], ['run', 'Gallop'], ['jump', 'Hold, then let go: a long leap'], ['use', 'Strike. Hold: a heavy smash'], ['aim', 'Grab somebody'], ['act', 'Climb, or pick things up'], ['sight', () => isPale(G.me) ? 'Sound sight: all white, but for what moves or makes a noise. They can hear you click' : 'Night sight. They can see your eyes']];
+const HOWM = [['move', 'Walk. It is silent'], ['look', 'Look around'], ['run', 'Gallop'], ['jump', 'Hold, then let go: a long leap'], ['use', 'Strike. Hold: a heavy smash'], ['aim', 'Grab somebody'], ['act', 'Climb, or pick things up'], ['sight', () => isPale(G.me) ? 'Sound sight: all white, but for what moves or makes a noise. It clicks by itself, and they can hear it' : 'Night sight. They can see your eyes'], ['roar', () => G.phase == 'menu' ? 'Roar: everybody near hears it. The Pale One clicks instead: the sound shows it the woods' : callOf(G.me).w]];
 /* what the night asks of you */
 function howGoal(mon) {
-  if (mon) return (G.inf ? 'Kill everyone.' : 'Kill everyone before dawn.') + ' The red circles on your map are only guesses, so use your ears. ' + (isPale(G.me) ? 'You hear far better than the Beast, and with your sight on you are faster too, but a bullet hurts you more. ' : '') + 'Enough blades and bullets can kill you.';
+  if (mon) return (G.inf ? 'Kill everyone.' : 'Kill everyone before dawn.') + ' The red circles on your map are only guesses, so use your ears. ' + (isPale(G.me) ? 'Your eyes are poor. You hear far better than the Beast, and with your sight on you are faster too, but a bullet hurts you more. ' : '') + 'Enough blades and bullets can kill you.';
   const m = modeId(), fire = ' Light a torch at any fire, or make your own with a fire kit and a stick.', r = startRule(G.setup && G.setup.opt), gun = r == START_ANY || r == START_GUN;
   const cold = coldOn() ? ' It is winter: fire, shelter and moving keep the cold off. Jumping helps a little.' : '';
   if (noMon()) return ({classic: lastN() ? 'Outlast the others.' + (coldOn() ? ' It only gets colder.' : '') : 'Walk where you like.', night: 'Stay alive until dawn' + (coldOn() ? ', by the fires.' : '.'), reach: 'Get to the red flares.', obj: 'Do the objectives and get out.'}[m] || '') + ' There is no monster tonight.' + fire + cold;
@@ -87,7 +87,7 @@ function howDraw() {
   const p = el('p', null, howGoal(mon)); p.id = 'hwG'; lead.append(p); k.append(lead);
   const G_ = el('div', 'hwgs'), group = (t, rows, say) => { const g = el('section', 'hwg'); g.append(el('h3', 'sh', t)); if (say) g.append(el('p', 'dim', say)); g.append(...rows); G_.append(g) };
   if (first) {
-    k.append(el('h3', 'sh hwb', 'The basics')); G_.classList.add('one'); G_.append(...(mon ? HOWM : HOWP).filter(([a]) => !(mon && !powerKey(a)) && !(devShown() == 'touch' && (a == 'bind' || a == 'aim' && !mon && !S.x.throw))/* (Pick up does the first there, Use the second) */).map(([a, t]) => row(a, typeof t == 'function' ? t() : t)));
+    k.append(el('h3', 'sh hwb', 'The basics')); G_.classList.add('one'); G_.append(...(mon ? HOWM : HOWP).filter(([a]) => !(mon && !powerKey(a)) && !(a == 'roar' && !clicker(G.me)) && !(devShown() == 'touch' && (a == 'bind' || a == 'aim' && !mon && !S.x.throw))/* (Pick up does the first there, Use the second) */).map(([a, t]) => row(a, typeof t == 'function' ? t() : t)));
     k.append(G_, el('p', 'dim hwn', 'Every control is under Menu, How to play. Your control type, and every key and button: Settings, Controls.'));
   } else {
     for (const [t, L] of howGroups(mon)) group(t, L.map(r => row(...r)), L.say);

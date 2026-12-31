@@ -104,7 +104,8 @@ function drawSet(){if(!setTabs().some(t=>t[0]==setTab))setTab='game';const t=$('
   togCtl('Show what you can pick up',S.pick,sv(v=>S.pick=v),'Shows when you can pick up, climb or use something.'),
   togCtl('Show what is on your belt',S.kitw,sv(v=>S.kitw=v),'In words in a corner: what you carry on your belt and your back. Off, you look down at yourself.'),
   segCtl('Torch and flashlight position',[['raised','Raised'],['side','Side'],['low','Low']],S.torch,sv(v=>{S.torch=v;TQ.lv=TQ.ot=null}),'How high you hold them. '+(DEV=='touch'?'Their button changes':'T, the mouse wheel or the D-pad change')+' it in a night.'),
-  btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'))}
+  btnCtl('How to play','Show',()=>openHow(0),'What to do, and every control for the way you play.'));
+  if(GW_BUILD){const v=btnCtl('Version '+GW_BUILD,'Get the newest',e=>updGet(e.currentTarget),'The game gets new versions by itself. This looks for one now.');v.querySelector('button').hidden=!updOnline();p.append(v)}}
  if(setTab=='graphics'){const o=gfxCur(),pr=gfxPre();
   /* the preset, across the whole list, with what it is for under its name */
   const q=segCtl('Quality',[...GFXP,...(pr=='custom'?[['custom','Custom']]:[])],pr,v=>gfxSet(v),'Pick a preset, or change any option below.');q.classList.add('wide');q.firstChild.append(el('small',null,GFXP_HINT[pr]||''));p.append(q);

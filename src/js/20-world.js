@@ -48,7 +48,7 @@ function buildRegions(land=1,map=1,obj=land,nb=null,dens=0){regs=new Map();XS.on
  const w=ring.filter(r=>r.i>-1||r.j).sort((a,b)=>hsh(a.i,a.j,15)-hsh(b.i,b.j,15));(v2?NB_RING[nb]:land==0?['cabin','wreck','lamp','camp']:land==2?['barn','wreck','lamp','cabin','camp','cabin']:['barn','wreck','lamp','cabin','camp']).forEach((t,k)=>w[k].t=t);const wt=MAPK.w||'pine';reg(-1,0).t=wt;
  /* two rings out there is nothing built: the first walk is through the woods */
  for(const r of REGL){const k=max(abs(r.i),abs(r.j));if(k==2&&RT[r.t].clr&&r.t!='field'&&r.t!='meadow'&&!dens/* (with places added everywhere, 20c, they may stay) */&&hsh(r.i,r.j,16)<.6)r.t=MAPK.w||(hsh(r.i,r.j,17)<.5?'dead':'pine');if(rimDist(r.x,r.z)>-130&&RT[r.t].clr)r.t=wt;r.S=/barn|wreck|lamp|camp|cabin/.test(r.t);if(r.S)r.R=r.t=='barn'?13:r.t=='cabin'?8:6}farmhouses(map);
- const fld=v2&&map==4;if(fld)fieldHome(ring);buildLayout(land);if(dens)densePlaces(map,nb);/* and many more places (20c) */fieldsBuild(fld);/* real fields (20b) */for(const r of REGL)if(r.S&&!r.xs)r.h=hFeat(r.x,r.z);
+ const fld=v2&&map==4;if(fld)fieldHome(ring);buildLayout(land);if(dens)densePlaces(map,nb);/* and many more places (20c) */fieldsBuild(fld);/* real fields (20b) */for(const r of REGL)if(r.S&&!r.xs)r.h=r.h0??hFeat(r.x,r.z);
  ITEMS=[];let id=0;const loc=(r,x,z,y)=>{const c=cos(r.yaw),s=sin(r.yaw);return[r.x+x*c+z*s,r.h+y,r.z-x*s+z*c]};const it=(k,p,o={})=>ITEMS.push({id:id++,k,p,yaw:hsh(id,3,5)*TAU,...o});
  const nv=REGL.filter(r=>r.S&&r.t!='lamp'&&hypot(r.x,r.z)>200&&hypot(r.x,r.z)<620).sort((a,b)=>hsh(a.i,a.j,90)-hsh(b.i,b.j,90))[0];if(nv)it('nvg',nv.t=='barn'?loc(nv,-2.4,-5.2,.65):nv.t=='wreck'?loc(nv,.1,-.8,.78):loc(nv,.3,-.4,.08));
  const inner=r=>max(abs(r.i),abs(r.j))==1;let gun=0;
