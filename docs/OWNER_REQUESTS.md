@@ -1010,3 +1010,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **369.**
 
 > If you can do that, can you try getting pretty much everything running if you can? Obviously don't max out my usage early, but I'd like some of the bigger stuff done along with the fixes and stuff like that. But be experienced and realistic with it.
+
+**370.** (Dec 31, 8:44 AM Central)
+
+> One thing I would like is the level. You know how people have levels and stuff, and it shows like they're a tracker or something. Those should actually be based off of like your winning percentage, how many games you've played, and what game mode you play the most. So like if you haven't played that many and you have a high win percentage, it doesn't necessarily bump you to amazing stats or anything. And also make sure there's a way of sharing your loadouts with other players so they don't have to create their own, but only with friends.
