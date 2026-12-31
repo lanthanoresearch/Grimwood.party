@@ -9,7 +9,7 @@ const bootSet = c => !!c && (!!c.pub || (c.opt || {}).ff !== false && (c.opt || 
 
 /* ---------- the host: who did it ---------- */
 const BF = {src: null, q: [], el: null, at: 0, hold: null, key: '', was: false, told: 0};
-const bfReal = e => !!e && !e.mon && !e.ai && !e.left && !!(e.own || e.away) && !aiIsBot(e.id);
+const bfReal = e => !!e && !e.mon && !e.ai && !!(e.own || e.away || e.left) && !aiIsBot(e.id);   // (left: whoever shot somebody and walked out before they bled to death)
 /* whoever's blow is landing just now, and who opened each wound: bleeding to death is theirs only when every open wound is,
    and nothing else has got at them since */
 {
@@ -27,8 +27,8 @@ function bfWho(h, how) {
 function bfKilled(h, how) {
   if (!G.host || !LB.host || LB.solo || !LB.code || G.winner || !G.setup || G.setup.solo || Net.kind != 'online' || h.mon) return;
   const c = {pub: LB.pub, opt: G.setup.opt}; if (!bootSet(c) && !autobSet(c)) return;
-  const k = bfWho(h, how); if (!k || k === h || !bfReal(k) || !bfReal(h)) return;
-  const say = e => ({i: e.own || e.ex || '', p: Object.keys(G.pids || {}).find(p => p[0] != '-' && G.pids[p] == e.id) || (e.own == Net.id ? myPid() : '')});
+  const k = bfWho(h, how); if (!k || k === h || !bfReal(k) || !bfReal(h) || h.left) return;
+  const P = Object.keys(G.pids || {}), say = e => ({i: e.own || e.ex || '', p: P.find(p => p[0] != '-' && G.pids[p] == e.id) || (P.find(p => p[0] == '-' && G.pids[p] == e.id) || '').slice(1) || (e.own == Net.id ? myPid() : '')});
   Net.send('slew', {v: say(h), k: say(k), vn: h.name, kn: k.name});
 }
 
@@ -45,8 +45,8 @@ function bfSay(yes) {
   Net.send('boot', {code: q.code, n: q.n, yes: yes ? 1 : 0}); if (!yes) toast(q.name + ' is forgiven.', 3);
   const inb = BF.el.contains(document.activeElement); bfUI(); if (inb && DEV != 'touch') { const T = navTop(); T && T.list[0] && navFocus(T.list[0], true) }
 }
-/* where it can be answered now: while you watch the others, on the results, and in the pause */
-const bfWhere = () => !$('pause').hidden && !DLG.on && $('set').hidden && $('fr').hidden ? 'pause' : !$('end').hidden && !DLG.on && $('fr').hidden ? 'end' : watching() && !navUi() ? 'watch' : '';
+/* where it can be answered now: while you watch the others (not over an open phone), on the results, and in the pause */
+const bfWhere = () => !$('pause').hidden && !DLG.on && $('set').hidden && $('fr').hidden ? 'pause' : !$('end').hidden && !DLG.on && $('fr').hidden ? 'end' : watching() && !navUi() && $('phP').hidden ? 'watch' : '';
 /* the key or button to hold for each answer while watching: two that do nothing for the dead (81-binds) */
 function bfToks() {
   const dev = DEV == 'pad' ? 'pad' : 'kb', live = ACTS.filter(a => /^(spec|look|phone|talk|pause)/.test(a.id)).flatMap(a => bindsOf(dev, a.id)), out = [];
@@ -84,7 +84,7 @@ function bfUI() {
 }
 /* holding a key or a button while watching */
 const BFK = new Set();
-addEventListener('keydown', e => { if (!e.repeat) BFK.add(e.code) }, true); addEventListener('keyup', e => BFK.delete(e.code), true); addEventListener('blur', () => BFK.clear());
+addEventListener('keydown', e => { if (!e.repeat && !(e.target && e.target.closest && e.target.closest('input,textarea'))) BFK.add(e.code) }, true); addEventListener('keyup', e => BFK.delete(e.code), true); addEventListener('blur', () => BFK.clear());
 function bfTick() {
   bfUI(); if (!BF.el || BF.el.hidden) { BF.down = null; return }
   const now = performance.now(), T = BF.el.dataset.at == 'watch' && DEV != 'touch' ? bfToks() : [], g = DEV == 'pad' && padOf();

@@ -44,6 +44,8 @@ says so with `{t:'host', key, pid, lv}`; a page from before says nothing, and th
 - Whoever may not come in is answered `{t:'no', why:'shut'}` to `join`, `peek`, `back` and everything else, does not have the
   game in their `list` or its count in `who`, and sees its players in friends' lists as online, without a game. The answer
   never says that it was somebody's choice.
+- Taken off the list, still in the game, and then gone (a lost connection): refused too, and the host is told `gone`, so their
+  person does not stand there for good.
 - Whoever made the game can always come in. An invite (`fr inv`) from its host puts that person on the list; an invite from
   anybody else to somebody who may not come in is refused.
 - The lists stay with the game when its host changes. The next host never gets them and cannot change them; it is only told
@@ -66,7 +68,11 @@ anybody but the host, or outside a night, it is nothing.
 - `cfg.boot` (on unless false) and `cfg.autob` (off unless true: out at once, nobody is asked) are the host's two switches.
   In the public game the first is always on and the second always off, whatever its host's page says; `kick` does nothing there.
 - Forgiven: this pair is never asked about again in this game. Whoever made the game is never asked about; the public game
-  was made by nobody. A new `go` lets open questions go.
+  was made by nobody. A new `go` lets open questions go. Killed by the same person again before the answer: still the one
+  question (the same `n`).
+- Which device a page is on (`dv` in its `acct hello`, never passed on) is part of a boot, and of who made a game: signing
+  in to another account changes neither.
+- Whether it is the public game is what its first `lob` said; a later host's page cannot change it.
 
 ## The site-wide cap and the line
 At most `GW_MAX_PLAYERS` real players (default 120, measured: see docs/SERVER_SETUP.md) are in games at once: sockets

@@ -89,7 +89,8 @@ function semiPop(make) {
     semiOut(inGamePeople().filter(p => { const k = semiKey(p); return !p.left && k && may(was, k) && !may(S, k) }));
     return DLG.on && DLG.on.o.cls != 'wjd' ? false : undefined;   // (a question took its place)
   };
-  dlgOpen({title: 'Who can join?', body: B, cls: 'wjd', buttons: [[make ? 'Back' : 'Cancel', 'txt', make ? () => { askCreate(1); return false } : null], [make ? 'Create game' : 'Done', 'big', done]], back: make ? () => { askCreate(1); return true } : undefined, focus: DEV == 'touch' ? undefined : T.querySelector('[aria-pressed=true]')});
+  const back = () => { Object.assign(SEMI, {way: S.way, only: S.only, ex: S.ex}); semiSave(); askCreate(1) };   // (what was picked is still picked when they come here again)
+  dlgOpen({title: 'Who can join?', body: B, cls: 'wjd', buttons: [[make ? 'Back' : 'Cancel', 'txt', make ? () => { back(); return false } : null], [make ? 'Create game' : 'Done', 'big', done]], back: make ? () => { back(); return true } : undefined, focus: DEV == 'touch' ? undefined : T.querySelector('[aria-pressed=true]')});
 }
 /* people taken off the list while they are in the game: once, for all of them, whether they leave now */
 function semiOut(L) {

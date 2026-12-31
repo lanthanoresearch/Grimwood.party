@@ -220,7 +220,12 @@ const twins = (r, ws) => [...r.socks].filter(c => c !== ws && c.id === ws.id && 
 
 /* someone the host removed from a game ({i, a, p} in r.ban): by socket id, account, or the page's device id. For this
    game only (a new game is a new room), and until its host invites them back in (social.js asks unban) */
-const banned = (r, ws, m) => !!(r && r.ban && r.ban.some(b => b.i === ws.id || b.a && b.a === ws.acc || b.p && b.p === m.pid));
+const banned = (r, ws, m) => !!(r && r.ban && r.ban.some(b => b.i === ws.id || b.a && b.a === ws.acc || b.p && b.p === m.pid || b.boot && b.d && b.d === ws.dv));   // (booted: the device too, signed in to another account)
+/* not on the list of a semi game (any more). If somebody stands there waiting for them, they are not coming */
+function shut(r, ws, m) {
+  if ((m.t === 'join' || m.t === 'back') && isBack(r, ws, m)) { if (typeof m.pid === 'string') ws.pid = m.pid.slice(0, 60); goneNote(r, ws, false); }
+  no(ws, r.code, 'shut');
+}
 const barred = (code, acc) => { const r = rooms.get(code); return !!(r && r.ban && r.ban.some(b => b.a === acc)); };
 function unban(code, by, acc) {
   const r = rooms.get(code);
@@ -328,6 +333,7 @@ wss.on('connection', (ws, req) => {
     if (!ws.id) return;
     // accounts and friends: a bad message (or a bug) answers with an error instead of taking the server down
     if (m.t === 'acct' || m.t === 'fr') {
+      if (m.op === 'hello' && typeof m.dv === 'string' && /^[\w-]{8,40}$/.test(m.dv)) ws.dv = m.dv;   // which device it is, for boots (doors.js): never passed on
       try { return m.t === 'acct' ? SOC.account(ws, m) : SOC.friends(ws, m); }
       catch (e) { log('social error', m.t, m.op, e && e.stack || e); return send(ws, {t: m.t, from: 'server', op: String(m.op || '').slice(0, 12), err: 'Something went wrong. Try again.'}); }
     }
@@ -366,7 +372,7 @@ wss.on('connection', (ws, req) => {
       const r = rooms.get(code);
       if (!liveHost(r) && !(r && r.graceT && r.socks.size)) return no(ws, code, 'none');
       if (banned(r, ws, m)) return no(ws, code, DOORS.booted(r, ws, m.pid) ? 'booted' : 'kicked');
-      if (!r.socks.has(ws) && !DOORS.may(r, ws, m.pid)) return no(ws, code, 'shut');
+      if (!r.socks.has(ws) && !DOORS.may(r, ws, m.pid)) return shut(r, ws, m);
       const mine = isBack(r, ws, m);
       if (!r.socks.has(ws) && (r.socks.size >= ROOM_MAX || hostFull(r) && !mine)) return no(ws, code, 'full');
       if (m.t === 'peek') return send(ws, {t: 'peek', from: 'server', to: ws.id, code, ok: 1, meta: r.meta && {...r.meta, ids: undefined, back: mine ? 1 : undefined}});
@@ -418,7 +424,7 @@ wss.on('connection', (ws, req) => {
       if (m.t === 'lob' && r && r.key && keyOf(m.key) !== r.key) return no(ws, code, 'nothost');
       if (r && r.socks.size >= ROOM_MAX) return no(ws, code, 'full');
       if (r && banned(r, ws, m)) return no(ws, code, DOORS.booted(r, ws, m.pid) ? 'booted' : 'kicked');
-      if (r && m.t !== 'lob' && !DOORS.may(r, ws, m.pid)) return no(ws, code, 'shut');   // (a 'lob' got here with the host's own key)
+      if (r && m.t !== 'lob' && !DOORS.may(r, ws, m.pid)) return shut(r, ws, m);   // (a 'lob' got here with the host's own key)
       if (m.t !== 'join' && !admit(ws, m.t === 'lob' ? {t: 'host'} : {t: 'join', code})) return;
       r = roomOf(code); enter(ws, r);
     }
@@ -439,7 +445,7 @@ wss.on('connection', (ws, req) => {
       if (!r.key && k) r.key = k;
       r.host = ws; r.closed = 0; clearTimeout(r.graceT); r.graceT = null;
       if (!m.cfg || typeof m.cfg !== 'object') m.cfg = {};
-      DOORS.level(r, ws, '', m.cfg.vis, m.cfg.open, m.mk); if (m.semi) DOORS.first(r, ws, m.semi); delete m.mk; delete m.semi;
+      DOORS.level(r, ws, '', m.cfg.vis, m.cfg.open, m.mk, m.cfg.pub); if (m.semi) DOORS.first(r, ws, m.semi); delete m.mk; delete m.semi;
       const c = m.cfg, P = Array.isArray(m.P) ? m.P.slice(0, 32) : [];
       m.P = P;
       for (const p of P) if (p && typeof p === 'object') { p.name = txt(p.name, NAME_MAX); if (p.fc != null && !/^[A-Z0-9]{6}$/.test(String(p.fc))) delete p.fc; }
@@ -472,7 +478,7 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'boot') return DOORS.answer(r, ws, m);
     // the host removes someone: out of this game, and kept out of it (by socket id, account and device)
     if (m.t === 'kick') {
-      if (r.host !== ws || typeof m.to !== 'string' || m.to === ws.id || r.meta && r.meta.pub) return;   // (nobody owns the public game: its host removes nobody)
+      if (r.host !== ws || typeof m.to !== 'string' || m.to === ws.id || r.pub0) return;   // (nobody owns the public game: its host removes nobody)
       const ban = b => { (r.ban || (r.ban = [])).push(b); if (r.ban.length > 100) r.ban.shift(); };
       const k = [...r.socks].find(c => c.id === m.to);
       // someone disconnected: nobody to tell, but their account or device (as the host's pids name them) stays out

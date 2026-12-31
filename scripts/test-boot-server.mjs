@@ -37,8 +37,8 @@ async function client(id) {
   await c.sync();
   return c;
 }
-async function device(id, name, tok) {
-  const c = await client(id); c.send('acct', {op: 'hello', tok, name});
+async function device(id, name, tok, dv) {   // dv: which phone or computer it is (one that signs in to another account keeps it)
+  const c = await client(id); c.send('acct', {op: 'hello', tok, name, dv: dv || 'device-of-' + id});
   const m = await c.wait('acct', m => m.op == 'hello'); c.me = m.me; c.tok = m.tok || tok; c.pid = 'a' + c.me.id; return c;
 }
 const joins = async (c, code) => { c.clear(); c.send('join', {code, name: c.id, pid: c.pid}); await c.sync(); const n = c.got.find(m => m.t == 'no'); return n ? n.why : 'in' };
@@ -130,10 +130,16 @@ try {
   ok(!!await A.wait('bye', m => m.from == D.id && !m.drop) && C.has('bye', m => m.from == D.id) && !C.has('boot') && !!await B.wait('boot', m => m.op == 'done'), 'the others hear that they left, and nothing more');
   ok(await joins(D, g.code) == 'booted' && await peeks(D, g.code) == 'booted', 'not back in by the code');
   { const t = await device('pdi2', 'Di', D.tok); ok(await joins(t, g.code) == 'booted', 'nor in another tab'); t.clear(); t.send('back', {code: g.code, pid: t.pid}); await t.sync(); ok(t.has('no', m => m.why == 'booted'), 'nor as somebody coming back'); t.ws.close() }
+  { const t = await device('pdi3', 'Dina', undefined, 'device-of-pdi'); ok(t.me.id != D.me.id && await joins(t, g.code) == 'booted' && await peeks(t, g.code) == 'booted', 'nor signed in to another account on the same device'); B.clear(); t.send('slew', {code: g.code, v: {p: B.pid}, k: {p: C.pid}}); await t.sync(); ok(!B.has('boot', m => m.op == 'ask'), 'nor can they say anything there'); t.ws.close() }
   A.clear(); A.send('fr', {op: 'inv', id: D.me.id, code: g.code}); ok(!!(await A.wait('fr', m => m.op == 'inv')).err && await joins(D, g.code) == 'booted', 'not even the host can ask them back');
   g.in = [A, B, C]; await g.lob({ph: 'res'}); await g.lob({ph: 'lobby'}); await g.night(); ok(await joins(D, g.code) == 'booted', 'and nights after it too');
+  /* killed by the same person twice before it is answered: still the one question */
+  q = await g.kill(B, C); { const q2 = await g.kill(B, C); ok(q && q2 && q2.n == q.n, 'killed by them again before the answer: the same question, not a second one'); C.clear(); await C.sync() }
   /* the one who made it */
   ok(!await g.kill(A, B), 'whoever made the game cannot be booted out of it: nothing is asked');
+  { const mk = await device('pada2', 'Ada B', undefined, 'device-of-pada'); await g.add(mk); ok(!await g.kill(mk, B), 'nor when they come in with another account of theirs'); mk.send('bye', {code: g.code}); await mk.sync(); mk.ws.close(); g.in = g.in.filter(c => c != mk); await g.lob() }
+  /* a later host's page cannot call it the public game to get round that */
+  await g.lob({cfg: {pub: 1}}); ok(!await g.kill(A, B), 'a page that calls it the public game half way changes nothing'); await g.lob({cfg: {}});
   /* they leave before the answer; and a device with no account */
   await g.add(N); q = await g.kill(N, B); N.send('bye', {code: g.code}); await N.sync();
   A.clear(); B.send('boot', {code: g.code, n: q.n, yes: 1}); await B.sync(); await A.sync();
@@ -153,7 +159,17 @@ try {
   q = await g.kill(E, F); F.clear(); D.clear(); F.send('boot', {code: g.code, n: q.n, yes: 1}); await F.sync();
   ok(!!await E.wait('kicked') && !!await F.wait('mig', m => m.host == F.id) && !!await F.wait('bye', m => m.from == E.id && !m.drop), 'a host who took the game over can be booted: it is handed over as when a host leaves');
   E.clear(); E.send('lob', {code: g.code, key: g.key, ph: 'night', P: [], cfg: {}}); await E.sync(); ok(E.got.some(m => m.t == 'no') && await joins(E, g.code) == 'booted', 'and cannot take it back with its key');
-  for (const x of [F, D]) { x.send('bye', {code: g.code}); await x.sync() }
+  /* whoever hosts is gone for a moment (a reload) as somebody is booted who had left: the next host hears that they are not coming */
+  D.clear(); D.send('back', {code: g.code, pid: D.pid}); await D.sync(); Object.assign(g, {h: F, key: 'key-of-fay-00000', in: [F, D]}); await g.lob(); await g.night(); await joins(N, g.code); g.in.push(N); await g.lob();
+  q = await g.kill(N, D); N.ws.close(); F.ws.close(); await sleep(60); D.send('boot', {code: g.code, n: q.n, yes: 1}); await D.sync();
+  { const f2 = await device('pfay2', 'Fay', F.tok, 'device-of-pfay'); f2.send('lob', {code: g.code, key: g.key, ph: 'night', P: [{id: f2.id}], pids: {[f2.pid]: 1, [N.pid]: 3}, cfg: {}}); f2.send('s', {code: g.code}); await f2.sync(); ok(f2.has('gone', m => m.pid == N.pid && !m.drop), 'booted while the host was away for a moment: told once it is back'); F.ws = f2.ws; for (const x of [f2, D]) { x.send('bye', {code: g.code}); await x.sync() } Object.assign(F, {id: f2.id, got: f2.got, send: f2.send, sync: f2.sync, wait: f2.wait, has: f2.has, clear: f2.clear}) }
+
+  /* ---------- semi: off the list, left in the game, and then their connection drops ---------- */
+  g = await game(A, {lv: 'semi'}); A.send('semi', {code: g.code, way: 'only', only: [D.me.fc, F.me.fc], ex: []}); await A.sync(); await g.add(D, F); await g.night();
+  A.send('semi', {code: g.code, way: 'only', only: [F.me.fc], ex: []}); await A.sync(); D.ws.close(); await sleep(60); A.clear();
+  { const d2 = await device('pdi4', 'Di', D.tok, 'device-of-pdi'); d2.send('back', {code: g.code, pid: d2.pid}); await d2.sync(); A.send('s', {code: g.code}); await A.sync(); ok(d2.has('no', m => m.why == 'shut') && A.has('gone', m => m.acc == D.me.id && !m.drop), 'taken off the list, then dropped out: not back in, and the host hears that nobody comes for their person'); d2.ws.close() }
+  { const a3 = await device('pada3', 'Ada C', undefined, 'device-of-pada'); ok(await joins(a3, g.code) == 'in', 'semi: whoever made it can come in with another account of theirs'); a3.send('bye', {code: g.code}); await a3.sync(); a3.ws.close() }
+  for (const x of [A, F]) { x.send('bye', {code: g.code}); await x.sync() }
 
   /* ---------- the switches ---------- */
   g = await game(A, {lv: 'code', cfg: {boot: false}}); await g.add(E, F); await g.night();
@@ -169,6 +185,7 @@ try {
   q = await g.kill(A, E); ok(!!q, 'the public game: always asked, whatever its host\'s page says, and about whoever hosts too');
   E.clear(); F.clear(); A.clear(); E.send('boot', {code: g.code, n: q.n, yes: 1}); await E.sync();
   ok(!!await A.wait('kicked') && !!await E.wait('mig'), 'the public game: the hosting page is out and the game goes on with another');
+  Object.assign(g, {h: E, key: 'key-of-ed-public', in: [E, F], cfg: {pub: 0, open: true}}); await g.lob(); F.clear(); E.send('kick', {code: g.code, to: F.id}); await E.sync(); await F.sync(); ok(!F.has('kicked'), 'the public game: a page that hosts it and says it is not public removes nobody either');
   A.clear(); A.send('pub', {pid: A.pid}); { const p = await A.wait('pub'); ok(p && p.code != g.code, 'and "The public game" never sends them back into that one') }
 } catch (e) { console.log('FAIL', e); fails++ }
 srv.kill();

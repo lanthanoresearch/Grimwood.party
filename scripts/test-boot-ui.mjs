@@ -2,9 +2,10 @@
 //   part=menus  making each kind of game, the 'Who can join?' page both ways, opening it again in the lobby and the pause,
 //               somebody taken off the list while in the game, the two switches (and what friendly fire off does to them)
 //   part=card   the question itself by touch, keys and controller, watching, in the pause and on the results
-//   part=net    the real server and three pages: a Semi game, a kill, Boot, Forgive, and the public game's rules
+//   part=net    the real server and three pages: a Semi game, a kill, Boot
+//   part=pub    the same in the public game: Forgive, then the page that hosts it is booted, and the night goes on
 // (Which deaths count as a kill at all: test-boot-kills.mjs; the server's part: test-boot-server.mjs)
-// Usage: node scripts/test-boot-ui.mjs part=menus|card|net [out=dir]     Needs: node scripts/build.mjs; for net: cd server && npm install
+// Usage: node scripts/test-boot-ui.mjs part=menus|card|net|pub [out=dir]     Needs: node scripts/build.mjs; for net and pub: cd server && npm install
 import {navBoot} from './lib-nav.mjs';
 import {END_SCENE} from './lib-end-night.mjs';
 import {mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync, rmSync} from 'node:fs';
@@ -48,9 +49,9 @@ if (part == 'menus') {
   ok(await E(`document.querySelector('.wjs').textContent=='Everyone except 1 person.'`), 'one left out'); await tap('.wjt [data-v=only]'); ok(await E(`document.querySelectorAll('.wjr[aria-pressed=true]').length==2`), 'and back: the first picks are still there');
   /* Back keeps what was typed */
   await tap('#dlgR .txt'); ok(await E(`$('dlgT').textContent=='Create a game'&&$('cgName').value=='Night owls'&&document.querySelector('.vispick [data-v=s]').getAttribute('aria-pressed')=='true'`), 'Back: Create a game again, as it was');
-  await tap('#dlgR .big'); for (const k of ['MARA22', 'DALE22']) if (await E(`document.querySelector('.wjr[data-key=${k}]').getAttribute('aria-pressed')!='true'`)) await tap(`.wjr[data-key=${k}]`);
+  await tap('#dlgR .big'); ok(await E(`[...document.querySelectorAll('.wjr[aria-pressed=true]')].map(b=>b.dataset.key).join()=='MARA22,DALE22'`), 'and who was picked still is');
   await tap('#dlgR .big'); ok((await sent(g, 'host'))[0].lv == 'semi' && await E(`isSemi(SET)&&!SET.open&&!DLG.on&&!$('lobby').hidden`), 'Create game: a Semi game (and to a page from before, a private one)');
-  await E(`useCode('SEMI');__sent=[];Net.on.semi({from:'server',code:'SEMI',ask:1});LB.stage=1;lobbyUI();0`); v = (await sent(g, 'semi'))[0]; ok(v && v.way == 'only' && v.only.join() == 'MARA22,DALE22' && !v.ex.length, 'the server gets the lists when it asks', v);
+  await E(`useCode('SEMI');__sent=[];Net.on.semi({from:'server',code:'SEMI',ask:1});LB.stage=1;lobbyUI();0`); v = (await sent(g, 'semi'))[0]; ok(v && v.way == 'only' && v.only.sort().join() == 'DALE22,MARA22' && v.ex.join() == 'INES22', 'the server gets the lists when it asks', v);
   ok(!JSON.stringify((await sent(g, 'lob')).map(m => m.cfg)).includes('MARA22'), 'what goes to the other pages has no list in it');
   ok(await E(`!$('bWho').hidden&&$('codeL').textContent=='2 people can join'&&$('code').hidden`), 'the setup: how many can join, and the way back to the list'); await pic('setup');
   /* somebody in the game is taken off the list: asked once */
@@ -111,7 +112,7 @@ if (part == 'card') {
   }
 }
 
-if (part == 'net') {
+if (part == 'net' || part == 'pub') {
   const root = resolve(new URL('..', import.meta.url).pathname), port = 20000 + Math.floor(Math.random() * 20000), dir = mkdtempSync(join(tmpdir(), 'gw-bu-'));
   for (const f of readdirSync(root)) if (f != 'index.html' && f != '.git') symlinkSync(join(root, f), join(dir, f)); writeFileSync(join(dir, 'index.html'), readFileSync(join(root, 'index.html'), 'utf8').replace('await buildAssets(tick)', 'await 0'));
   const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...process.env, PORT: String(port), BIND: '127.0.0.1', GAME_ROOT: dir, DATA_DIR: mkdtempSync(join(tmpdir(), 'gw-bd-'))}, stdio: ['ignore', 'pipe', 'pipe']}); let sl = ''; srv.stdout.on('data', d => sl += d); srv.stderr.on('data', d => sl += d); for (let i = 0; i < 100 && !sl.includes('server on'); i++) await sleep(100);
@@ -120,6 +121,21 @@ if (part == 'net') {
     for (const n of ['Ada', 'Bram', 'Cleo']) { const g = P[n] = await navBoot({w: 900, h: 560, store: {name: n}, url: `http://127.0.0.1:${port}/`, browser: b}); b = b || g.b; await g.E(`S.tut=1;AGE.v='a';window.__toasts=[];{const t0=toast;toast=(t,s)=>{__toasts.push(String(t));return t0(t,s)}};(function drive(){const t=performance.now();try{if(G.phase!='menu'&&G.phase!='res'){if(G.phase=='cut')G.ct=max(G.ct,CUTL);T0+=.05;logic(.05);specHud()}}catch(e){console.error(e.stack||e)}setTimeout(drive,max(50,2*(performance.now()-t)))})();0`) }
     const until = async (g, x, what, ms = 25000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await g.E(x).catch(() => 0)) { ok(true, what); return true } await sleep(100) } ok(false, what, await g.E(`JSON.stringify([G.phase,LB.code,$('jn').textContent,__toasts.slice(-4)])`)); return false };
     const {Ada: A, Bram: B, Cleo: C} = P; for (const g of [A, B, C]) await until(g, `Net.kind=='online'&&ACCT.ready&&/^[A-Z0-9]{6}$/.test(ME.fc)`, 'online');
+    if (part == 'pub') {
+      const M = `G.ents.forEach(e=>{if(e.mon){e.ai=null;e.pos=[e.pos[0]+300,e.pos[1],e.pos[2]]}});0`;
+      await A.E(`PRL.pw='h';pubFind();0`); await until(A, `G.phase=='play'&&LB.pub&&LB.host`, 'Ada opens the public game'); await A.E(M);
+      for (const g of [B, C]) { await g.E(`PRL.pw='h';pubFind();0`); await until(g, `G.phase=='play'&&!!G.me&&!G.me.mon&&LB.code=='${await J(A, 'LB.code')}'`, 'and somebody else comes in') }
+      const code = await J(A, 'LB.code'), id = n => J(A, `G.ents.find(e=>e.name=='${n}'&&!e.mon&&e.own).id`), ia = await id('Ada'), ib = await id('Bram'), ic = await id('Cleo'), kill = (v, k) => A.E(`${M.slice(0, -1)};shotPerson(G.ents.find(e=>e.id==${v}),'torso',500,G.ents.find(e=>e.id==${k}));0`);
+      await sleep(1200); ok(await J(A, 'LB.host'), '(Ada still hosts)');
+      await kill(ic, ib); await until(C, 'BF.q.length==1&&!BF.el.hidden', 'Bram kills Cleo: she is asked'); await sleep(500); await C.p.locator('#bfc .bfn').click(); await until(C, `!BF.q.length&&__toasts.some(t=>/Bram is forgiven/.test(t))`, 'she forgives him'); ok(await B.E(`G.phase=='play'&&!__toasts.some(t=>/killed/.test(t))`), 'he plays on, and hears nothing of it');
+      await until(C, `alive(G.me)`, 'she comes back to life (the public game has no end of lives)', 40000); await kill(ic, ib); await sleep(1500); ok(await C.E('!BF.q.length'), 'killed by him again: not asked again');
+      await kill(ib, ia); await until(B, 'BF.q.length==1&&!BF.el.hidden', 'Ada, whose page hosts, kills Bram: he is asked'); if (out) await B.shot('pub-ask', out);
+      await sleep(500); await B.p.locator('#bfc .bfy').click(); await until(A, `G.phase=='menu'&&__toasts.some(t=>/^You killed Bram and are out of this game/.test(t))`, 'Boot: the page that hosted is out'); if (out) await A.shot('pub-booted', out);
+      for (let i = 0; i < 100 && !(await B.E('!!LB.host') || await C.E('!!LB.host')); i++) await sleep(100); const h = await B.E('!!LB.host') ? B : C, o = h == B ? C : B; ok(await h.E('LB.host&&G.host'), 'somebody else hosts now');
+      const t0 = await J(o, 'G.t'); await sleep(3000); ok(await o.E(`G.phase=='play'&&G.t>${t0}+1&&LB.code=='${code}'`), 'and the night goes on for the others', await J(o, '[G.phase,G.t,LB.code]')); ok(await h.E(`(e=>e.left&&e.state=='dead'||!e.own)(G.ents.find(e=>e.id==${ia}))`), 'nobody plays her person any more'); await until(B, `alive(G.me)`, 'Bram comes back to life there', 40000);
+      await A.E(`PRL.pw='h';pubFind();0`); await until(A, `LB.code&&LB.code!='${code}'&&G.phase=='play'`, 'The public game: it takes her to another one, not back into that'); await A.E(`toMenu();0`); await sleep(300); await A.E(`openPlay();joinCode('${code}');0`); await until(A, `/are out of it/.test($('jn').textContent)`, 'nor does the code');
+      const errs = [A, B, C].flatMap(g => g.errs).filter(e => !/WebSocket|ERR_|favicon/.test(e)); ok(!errs.length, 'no page errors', errs); await b.close(); throw 0;
+    }
     const fc = await J(P.Bram, 'ME.fc'), fcC = await J(C, 'ME.fc');
     await A.E(`Object.assign(SEMI,{way:'only',only:[{k:'${fc}',name:'Bram'}],ex:[]});createGame(false,'Night owls','semi');SET.fill=false;SET.mon=1;SET.who='ai';SET.mode='classic';0`); await until(A, `/^[A-Z0-9]{4}$/.test(LB.code)`, 'a Semi game'); const code = await J(A, 'LB.code'); await sleep(500);
     await C.E(`openPlay();joinCode('${code}');0`); await until(C, `/cannot join this game/.test($('jn').textContent)`, 'somebody not picked is told, in one plain line');
@@ -134,7 +150,7 @@ if (part == 'net') {
     await sleep(500); await B.p.locator('#bfc .bfy').click(); await until(C, `G.phase=='menu'&&__toasts.some(t=>/^You killed Bram and are out of this game/.test(t))`, 'Boot: Cleo is out, and reads why'); await until(A, `__toasts.some(t=>/Cleo left/.test(t))||G.ents.find(e=>e.id==${ic}).left`, 'the others see that she left');
     if (out) await C.shot('net-booted', out); await C.E(`joinCode('${code}');0`); await until(C, `/are out of it/.test($('jn').textContent)`, 'and she does not get back in'); ok(await A.E(`G.phase=='play'&&!$('lobby').offsetParent`), 'the night goes on');
     const errs = [A, B, C].flatMap(g => g.errs).filter(e => !/WebSocket|ERR_|favicon/.test(e)); ok(!errs.length, 'no page errors', errs); await b.close();
-  } catch (e) { ok(false, 'the test ran: ' + e.message.slice(0, 300)) }
+  } catch (e) { if (e) ok(false, 'the test ran: ' + e.message.slice(0, 300)) }
   srv.kill(); rmSync(dir, {recursive: true, force: true}); if (/error/i.test(sl)) ok(false, 'the server had no errors', sl.split('\n').filter(l => /error/i.test(l)).slice(0, 3));
 }
 console.log(fails ? fails + ' failed' : 'all good'); process.exit(fails ? 1 : 0);
