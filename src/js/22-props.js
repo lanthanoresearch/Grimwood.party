@@ -291,9 +291,11 @@ const pL = (p, x, z) => { const X = x - p.x, Z = z - p.z; return [X * p.c - Z * 
 function buildProps(R, land, sites) {
   PROPS = []; PGRID = new Map(); PCH = new Map(); PLIGHTS = []; ROCKC = [];
   const taken = [];          /* circles already used by something */
-  const free = (x, z, r, own) => hypot(x, z) > 20 && rimDist(x, z) < -30 && waterAt(x, z) == null &&
-    taken.every(t => hypot(t[0] - x, t[1] - z) > t[2] + r) && sites.every(s => s === own || hypot(s.x - x, s.z - z) > (s.R || 8) + r + 4) &&
-    !CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 9 + r);
+  /* (the cheap questions first: with places everywhere, 20c, this is asked thousands of times) */
+  const free = (x, z, r, own) => hypot(x, z) > 20 && rimDist(x, z) < -30 && !(XS.on && xsPath(x, z, r)) &&
+    taken.every(t => { const R = t[2] + r, a = t[0] - x, b = t[1] - z; return a > R || a < -R || b > R || b < -R || hypot(a, b) > R }) &&
+    sites.every(s => { const R = (s.R || 8) + r + 4, a = s.x - x, b = s.z - z; return a > R || a < -R || b > R || b < -R || s === own || hypot(a, b) > R }) &&
+    !CLIFFS.some(C => abs(hypot(x - C.x, z - C.z) - C.R) < 9 + r) && waterAt(x, z) == null;
   const slope = (x, z) => abs(hPre(x + 2, z) - hPre(x - 2, z)) + abs(hPre(x, z + 2) - hPre(x, z - 2));
   const put = (k, x, z, yaw, o) => { const p = addProp(k, x, z, yaw, o); taken.push([x, z, PT[k].r]); return p };
   const along = (P, d) => {   /* point and heading at distance d along a polyline */
@@ -365,6 +367,7 @@ function buildProps(R, land, sites) {
   }
   houseProps(R, sites, put, free, slope);   /* the farmhouses' furniture and yard (22f) */
   farmProps(R, sites, put, free, slope);   /* silos, tractors, wagons, pickups (22e) */
+  if (XS.on) denseProps(R, sites, put, free, slope);   /* yards and what stands about by itself (20c) */
   /* landmarks out in the woods */
   const spot = (r0, r1, rad, tries = 60) => {
     for (let i = 0; i < tries; i++) {
@@ -479,12 +482,12 @@ function propSurf(x, z, y, h) {
   let k = null;
   for (const P of propsAt(x, z)) {
     const T = PT[P.k], [u, w] = pL(P, x, z), Y = propY(P, u, w);
-    if (P.k == 'car') { const c = carStand(u, w, carThing && y < Y + 1.55, carG(P)); if (c != null) { const t = Y + c; if (y > t - .7 && t > h) { h = t; k = 'metal' } } continue }
-    if (T.sf) { const c = T.sf(u, w, y - P.y, P); if (c != null && P.y + c > h) { h = P.y + c; k = T.sk || 'metal' } }
+    if (P.k == 'car') { const c = carStand(u, w, carThing && y < Y + 1.55, carG(P)); if (c != null) { const t = Y + c; if (y > t - .7 && t > h && !lieOver(t, h)) { h = t; k = 'metal' } } continue }
+    if (T.sf) { const c = T.sf(u, w, y - P.y, P); if (c != null && P.y + c > h && !lieOver(P.y + c, h)) { h = P.y + c; k = T.sk || 'metal' } }
     for (const q of carCol(P)) {
       if (!Array.isArray(q) || !q[5]) continue;
       const [cx, cz, hx, hz, top] = q; if (q[7] && (lowOf() < 1 ? y < Y + top - .12 : y + lowOf() < Y + q[7])) continue;   /* lying under it, not on it */
-      if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = Y + top; if (y > t - .7 && t > h) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
+      if (abs(u - cx) < hx && abs(w - cz) < hz) { const t = Y + top; if (y > t - .7 && t > h && !lieOver(t, h)) { h = t; k = P.k == 'car' || P.k == 'carFlip' ? 'metal' : 'wood' } }
     }
   }
   h = spanSurf(x, z, y, h); if (spanSurf.kind) k = spanSurf.kind; h = natSurf(x, z, h); if (natSurf.kind) k = natSurf.kind;
@@ -531,9 +534,11 @@ function worldLights(cam, LC, parts, T0) {
       }
     } else {
       const T = PT[p.k], [x, z] = pW(p, T.light[0], T.light[2]), y = p.y + T.light[1];
+      if (T.gl && !doorLit()) continue;
       const n = p.flick ? (sin(T0 * 23 + p.id) * sin(T0 * 5.1 + p.id * 2) > .55 ? .25 : 1) : 1, f = n * (.95 + .05 * sin(T0 * 41 + p.id));
-      LC.push({ p: [x, y - .08, z], c: [26 * f, 16 * f, 6.8 * f], r: 34, i: p.id + 300 });
-      parts.push({ p: [x, y - .06, z], s: .9 + d * .018, t: 0, c: [.8 * f, .45 * f, .16 * f, 1] });
+      const g = T.gl || 1;   /* (a small lantern at a door, 20c: less of it) */
+      LC.push({ p: [x, y - .08, z], c: [26 * f * g, 16 * f * g, 6.8 * f * g], r: g < 1 ? 20 : 34, i: p.id + 300 });
+      parts.push({ p: [x, y - .06, z], s: (.9 + d * .018) * (g < 1 ? .3 + min(.7, d * .008) : 1), t: 0, c: [.8 * f, .45 * f, .16 * f, 1] });
     }
   }
 }

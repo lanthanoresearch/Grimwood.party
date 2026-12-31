@@ -248,6 +248,12 @@ monster party game in a huge dark forest, one player is the thing in the trees. 
   where you were hit (arm, leg, torso). Wounds darken and swell over time. They show on other players too.
 - Blood is clean, realistic and readable: drips and small spatters where it makes sense, wet on the wound and clothing. No buckets of blood
   dumped on the ground for every hit.
+- What hurt you decides whether there is blood at all (43b-blood): claws, bites, tears, bullets and blades open the skin and bleed a lot;
+  a club, a rock or a slam gives a little, from the nose or the head; a fall mostly breaks bones, at most a graze or a bloody nose;
+  cold, water, hunger, burns, trips and twisted ankles give none, on the ground, on the body or on the screen. Who was bleeding before
+  goes on bleeding.
+- Somebody lying down or crawling stays out of trunks, stumps, rocks, logs, walls and furniture with the whole body: they stop or go
+  round, the limbs bend out of the way, and clothes lie along the body (42d-lying, 11b-crawl, 13b-hang).
 - Bleeding leaves a **blood trail**: drops along the ground behind a bleeding person, heavy for a severed limb with no tourniquet,
   far lighter once bound. Trail drops persist for a while and slowly dry and fade.
 - In the monster's night/heat vision, blood on the ground and on people glows clearly, so the monster can track a wounded person's trail.

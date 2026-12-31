@@ -29,5 +29,5 @@ export function nodeWorld({seed} = {}) {
   vm.runInContext('{' + js + '\n;globalThis.__E=s=>eval(s)}', ctx, {filename: 'game.js'});
   const ev = s => ctx.__E(s);
   /* rand: start the repeatable numbers again from n (each trip of a test on its own) */
-  return {ctx, ev, rand: n => { a = n * 7919 >>> 0 }, gen: (code = "TEST", land = 1) => ev(`reseed(codeSeed(${JSON.stringify(code)}));buildRegions(${land});applyOpts({});RIVERS.length`)};
+  return {ctx, ev, rand: n => { a = n * 7919 >>> 0 }, randAt: v => v == null ? a : a = v /* where they are now; back to there */, gen: (code = "TEST", land = 1) => ev(`reseed(codeSeed(${JSON.stringify(code)}));buildRegions(${land});applyOpts({});RIVERS.length`)};
 }

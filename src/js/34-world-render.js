@@ -4,7 +4,7 @@ function worldBatches(S, cam, fr, vis, near, list, bk, tp) {
   for (const c of vis) {
     for (const p of c.props) {
       const T = PT[p.k], d = hypot(p.x - cam[0], p.z - cam[2]);
-      if (d > (T.far == 2 ? Q.R + 40 : T.far ? 240 : 160)) continue;
+      if (d > (p.ri ? 75 : T.far == 2 ? Q.R + 40 : T.far ? 240 : 160)) continue;   /* (ri: furniture, inside: from further off only the walls are seen) */
       if (!inFr(fr, p.x, p.y + T.r, p.z, T.r * 2.2)) continue;
       (pp[p.mk || p.k] || (pp[p.mk || p.k] = [])).push(p);
     }

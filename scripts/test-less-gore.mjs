@@ -33,12 +33,17 @@ await both('drops', `add(G.gibs[0].pos,[0,.1,0])`, '1.2', 1.6, .55, -.2);
 await g.E(`killH(G.me,'half');G.me.torn=1;0`); await g.E(`for(let i=0;i<150;i++){T0+=1/60;logic(1/60)}0`);
 await both('torn', `add(G.me.rig.w.pel,[0,.1,0])`, '.6', 2.6, .6, -.5);
 await both('torn2', `add(G.me.rig.w.pel,[0,.1,0])`, '3.4', 1.7, .55, -.35);
+/* (a torch burning beside them: in the shade the red was too dark to be counted, on some runs) */
+const torchBy = c => g.E(`{const c=${c},x=c[0]+1.5,z=c[2]-.9;G.items.push({id:G.nid++,k:'torch',lit:1,fuel:200,p:[x,terrainH(x,z)+.05,z],yaw:0,fly:0,v:[0,0,0],d:[1,0,0]})}0`);
+await torchBy(`G.me.rig.w.pel`);
 await both('stains', `[...G.me.pos]`, '2.1', 6, .6, -.75);
 await both('gib', `G.gibs[0].pos`, '.3', 1.1, .5, -.5);
 /* a head shot away: with less gore it stays on */
 await g.E(`(()=>{const h=window.__h2=hunters().find(e=>e!==G.me);h.ai=null;h.lt=null;h.helm=null;h.pos=add(G.me.pos,[7,0,3]);h.pos[1]=terrainH(h.pos[0],h.pos[2]);h.rig.first=1;for(let i=0;i<20;i++){T0+=1/60;logic(1/60)}return 0})()`);
 await g.camAt(`__h2.pos`, '.9', 3, .6, -.3); await g.tick(2, .016);   // (drawn once: its bones are there)
 await g.E(`(()=>{const h=__h2;shotPerson(h,'head',200,G.ents.find(x=>x.mon),1);emit('gib',{id:h.id,part:'head',d:[.5,1.2,.6]});for(let i=0;i<120;i++){T0+=1/60;logic(1/60)}return 0})()`);
+ok(await g.E(`__h2.gore==1`), 'and the blood is on them');
 ok(await g.E(`__h2.headless==1`), 'the head is gone in the game itself');
+await torchBy(`__h2.rig.w.hea`);
 await both('head', `__h2.rig.w.hea`, '.9', 1.2, .6, -.8);
 await g.close(); console.log(fails ? fails + ' FAILED' : 'less gore ok'); process.exit(fails || process.exitCode ? 1 : 0);
