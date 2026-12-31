@@ -21,7 +21,7 @@ $('sTough').querySelectorAll('button[data-v]').forEach(b => { const v = MON_TOUG
 function modesUI(c, al) {
   const id = MODES[c.mode] ? c.mode : 'classic', M = MODES[id];
   pressed('sMode', id); wakeUI(c);
-  $('modeD').textContent = !setMon(c) && M.d0 || M.d;
+  $('modeD').textContent = (!setMon(c) && M.d0 || M.d) + (setLives(c) == 1 ? '' : ' ' + LIVES_SAY[setLives(c)]);   // (55e)
   /* the one choice that belongs to this mode, always in the same place */
   $('lenRow').hidden = M.own != 'len'; $('lastRow').hidden = M.own != 'last'; $('goalRow').hidden = M.own != 'goals'; $('flareRow').hidden = M.own != 'flares';
   $('tMonBack').hidden = !(id == 'night' && setMon(c) > 0); $('tMonBack').setAttribute('aria-pressed', id == 'night' && !!c.monBack);
@@ -187,7 +187,7 @@ const PUB_SET = {len: 0, max: 8, who: 'ai', fill: true, open: true, late: true, 
 function pubOn(n) {
   setKeep();
   const g = pubGame(n); LB.pub = 1; LB.pn = g.n;
-  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, last: g.last, goals: g.goals, flares: 2, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard}});
+  Object.assign(SET, JSON.parse(JSON.stringify(PUB_SET)), {mode: g.mode, mon: g.mon, last: g.last, goals: g.goals, flares: 2, wake: g.wake, role: SET.role, opt: {...SET_DEF.opt, nb: g.amt, nw: g.amt, na: g.amt, nm: g.amt, ng: g.amt, nl: g.amt, comp: 2, map: g.map, wx: g.wx, dark: g.dark, tough: g.tough, hard: g.hard, lives: 0}});
 }
 function pubOff() { setMine(); LB.pub = 0; clearTimeout(pubFind.t) }
 /* Play > The public game: the server says where to go */
@@ -211,7 +211,7 @@ Net.on.pub = m => {
 };
 /* nobody is in the open woods: this page opens them, and the night starts as soon as the server gives a code */
 function pubHost() {
-  hostGame(0); pubOn(pubStartAt(pubTime()).n); LB.pubGo = 1; lobbyUI();
+  hostGame(0); LB.pw = PRL.pw || null; pubOn(pubStartAt(pubTime()).n); LB.pubGo = 1; lobbyUI();
   show('play'); goView('The public game'); joinMsg('On the way...', 'wait');   // (never the setup screen on the way in)
   if (LB.code) pubStart();
 }

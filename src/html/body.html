@@ -94,6 +94,14 @@
   <p class="palt" id="pAlt"><span>No code?</span><button class="sm" id="bToOpen">See open games</button></p>
   </div>
  </div>
+ <!-- the public game asks: what do you want to be? (94f-pub-role) -->
+ <div id="pRole" class="pv" hidden>
+  <header class="vh"><button class="back" id="bRoB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2 id="roT">What do you want to be?</h2></header>
+  <div class="pbody">
+  <p class="dim" id="roG"></p>
+  <div class="choices" role="group" aria-labelledby="roT"></div>
+  </div>
+ </div>
  <!-- on the way into a game picked from a list, a friend or a link: which game, and how it is going (94d-join-go) -->
  <div id="pGo" class="pv" hidden>
   <header class="vh"><button class="back" id="bGoB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>Back</span></button><h2>Joining</h2></header>
@@ -231,6 +239,7 @@
     <button class="tog" id="tMonBack"><span>It comes back a minute later<small>Off: killing it wins the night</small></span><i></i></button>
    </section>
    <section class="osec" id="advRules"><h3>Rules</h3>
+    <div class="f" id="livesRow"><span>Lives</span><div class="seg" id="sLives" role="group" aria-label="Lives"><button data-v="1">One</button><button data-v="2">Two</button><button data-v="3">Three</button><button data-v="5">Five</button><button data-v="0">Unlimited</button></div></div>
     <button class="tog" id="tFF"><span>Friendly fire</span><i></i></button>
     <button class="tog" id="tSpec"><span>The dead can watch the monster</span><i></i></button>
    </section>

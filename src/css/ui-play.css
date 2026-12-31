@@ -20,7 +20,9 @@
 .choices .choice:is(:hover:not(:disabled),:focus-visible){background:#120f0b}
 .cpic{position:relative;flex:1 1 0;min-height:0;margin:0 -18px 6px;overflow:hidden}.cpic::after{content:"";position:absolute;inset:auto 0 -1px;height:38%;background:linear-gradient(transparent,#0b110f)}
 .choice .cpic .land{width:100%;height:100%;aspect-ratio:auto;margin:0;stroke:none;stroke-width:1;border-radius:0;transition:transform .5s var(--ease)}
-#pChoose .choices .choice:not(:disabled):hover .land{transform:scale(1.04)}
+/* the public game asks person, monster or either: the same cards, under one line (94f-pub-role) */
+#pRole .pbody{display:flex;flex-direction:column;gap:14px}#pRole #roG{margin:0}#pRole .choices{flex:1 1 auto;min-height:150px;max-height:min(400px,40vw)}
+#pRole .choices .choice:hover .land,#pChoose .choices .choice:not(:disabled):hover .land{transform:scale(1.04)}
 .choices .choice b{display:flex;align-items:center;gap:10px}.choice b svg{flex:none;width:22px;height:22px;margin:0}
 div.solo{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;margin-top:auto!important;padding-top:14px;border-top:1px solid var(--line2)}
 div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--serif)}
@@ -140,7 +142,7 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 }
 /* sideways: the code, its field and Join beside each other's line, so all of it stays over the phone's keyboard */
 @media (max-height:500px) and (min-aspect-ratio:4/5){
- #pChoose .choices{min-height:0}#pChoose .choice.pub .pbi svg{width:64px}
+ :is(#pChoose,#pRole) .choices{min-height:0}#pRole .pbody{gap:8px}#pChoose .choice.pub .pbi svg{width:64px}
  #pJoin .pbody{padding-top:6px}
  /* the left column has nobody in it yet: tonight's picture stands there */
  #lobby.staging .tonite{display:grid}
@@ -149,7 +151,7 @@ div.solo .sm{flex:none;min-height:46px;padding:0 18px;font:400 18px/1 var(--seri
 @media (max-width:620px) and (min-height:501px){
  /* one below the other: a picture at the left, its words beside it */
  .vh .rx{display:none}
- #pChoose .choices{flex:none;max-height:none;min-height:0;grid-template-columns:minmax(0,1fr)}
+ :is(#pChoose,#pRole) .choices{flex:none;max-height:none;min-height:0;grid-template-columns:minmax(0,1fr)}#pRole .choices .choice{min-height:112px}
  .choices .choice{display:grid;grid-template:1fr 1fr/104px minmax(0,1fr);gap:2px 14px;min-height:88px;padding:8px 12px 8px 0}
  .cpic{grid-row:1/span 2;align-self:stretch;height:auto;margin:-8px 0}.cpic .land{position:absolute;inset:0}.cpic::after{inset:0 -1px 0 auto;width:40%;height:auto;background:linear-gradient(90deg,transparent,#0b110f)}
  .choices .choice b{align-self:end}.choice b svg{display:none}.choices .choice span{align-self:start}

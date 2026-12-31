@@ -34,6 +34,18 @@ function trailPack(e, ok) {
   return {p0: e.p0 || T[0], dp: ok ? (e.out ? p : 0) : e.dp || p, tr: out};
 }
 
+/* the lives before the last one (55e-lives, owner message 276): each with its own way, start and end, the first one first. n:
+   how many points one gets, fewer the more of them there are, so that a night of many lives is no bigger to send */
+const LIFE_MAX = 20, LIFE_PTS = 60;
+const lifePack = h => { const q = trailPack(h, false); return {p0: q.p0, dp: q.dp, tr: lifeThin(q.tr, LIFE_PTS)} };
+function lifeThin(t, n) {
+  const m = t.length / 2; if (m <= n) return t; const o = [];
+  for (let i = 0; i < n; i++) { const k = round(i * (m - 1) / (n - 1)) * 2; o.push(t[k], t[k + 1]) } return o;
+}
+const livesPack = L => { const n = clamp(floor(260 / L.length), 10, LIFE_PTS); return L.slice(-LIFE_MAX).map(q => ({...q, tr: lifeThin(q.tr, n)})) };
+/* every way of somebody: [{p0, dp, tr}], the last life last */
+const nmLives = e => [...(e.lvs || []), e];
+
 /* ---- where it is on the screen ---- */
 const NMAP = {land: 0, job: 0};   // land: there is a drawing of this night (it may still be growing)
 /* A place on the map that is no place (a body the physics lost, a hole in what came over the network) or that lies far
@@ -43,9 +55,12 @@ const NM_FAR = 1300, nmNum = v => typeof v == 'number' && v > -1e7 && v < 1e7, n
 function nmClean(R) {
   if (!Array.isArray(R.P)) R.P = []; if (!Array.isArray(R.M)) R.M = []; R.P = R.P.filter(p => p && typeof p == 'object').slice(0, 40); R.M = R.M.filter(p => p && typeof p == 'object').slice(0, 8);
   for (const e of [...R.P, ...R.M]) {
-    e.p0 = nmPt(e.p0); e.dp = nmPt(e.dp); const t = Array.isArray(e.tr) ? e.tr : [], o = [];
-    for (let i = 0; i + 1 < t.length && o.length < 400; i += 2) { const q = nmPt([t[i], t[i + 1]]); if (q) o.push(q[0], q[1]) }
-    e.tr = o.length ? o : 0;
+    if (e.lvs) e.lvs = (Array.isArray(e.lvs) ? e.lvs : []).filter(q => q && typeof q == 'object').slice(-2 * LIFE_MAX);
+    for (const q of nmLives(e)) {
+      q.p0 = nmPt(q.p0); q.dp = nmPt(q.dp); const t = Array.isArray(q.tr) ? q.tr : [], o = [];
+      for (let i = 0; i + 1 < t.length && o.length < 400; i += 2) { const p = nmPt([t[i], t[i + 1]]); if (p) o.push(p[0], p[1]) }
+      q.tr = o.length ? o : 0;
+    }
   }
   return R;
 }
@@ -53,7 +68,7 @@ function nmClean(R) {
 function nmBox(R) {
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, n = 0;
   const take = (x, z) => { x0 = min(x0, x); x1 = max(x1, x); z0 = min(z0, z); z1 = max(z1, z); n++ };
-  for (const e of R.P.length ? R.P : R.M) { if (e.p0) take(e.p0[0], e.p0[1]); if (e.dp) take(e.dp[0], e.dp[1]); const t = e.tr || []; for (let i = 0; i < t.length; i += 2) take(t[i], t[i + 1]) }
+  for (const e of (R.P.length ? R.P : R.M).flatMap(nmLives)) { if (e.p0) take(e.p0[0], e.p0[1]); if (e.dp) take(e.dp[0], e.dp[1]); const t = e.tr || []; for (let i = 0; i < t.length; i += 2) take(t[i], t[i + 1]) }
   if (!n || !isFinite(x0 + x1 + z0 + z1)) return {cx: 0, cz: 0, hw: 260, hh: 260, none: 1};
   return {cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hw: (x1 - x0) / 2 + 26, hh: (z1 - z0) / 2 + 26};
 }
@@ -85,9 +100,9 @@ function nmLand(V, sw, sh, q, done) {
 /* ---- the ways ----
    Everybody's way through the night over the land, on cv (its own view V, NM_OVER round the screen), each one unbroken line. Never a
    monster's, and no words (owner message 250: only the ways, and an X where somebody died). hi: the one picked in the list, drawn
-   firmly while the rest go faint (-1: none) */
-function nmWays(cv, V, R, hi, L) {
-  const c = cv.getContext('2d'), S = cv.width / (V.W * (1 + 2 * NM_OVER)), k = V.k * S, u = S, all = R.P.map((e, i) => ({e, i}));
+   firmly while the rest go faint (-1: none). lf: only that one of their lives (nmLives; -1: all of them) */
+function nmWays(cv, V, R, hi, L, lf = -1) {
+  const c = cv.getContext('2d'), S = cv.width / (V.W * (1 + 2 * NM_OVER)), k = V.k * S, u = S, all = R.P.flatMap((e, i) => { const S = nmLives(e); return S.map((e, n) => ({e, i, n, old: n < S.length - 1})) });
   cv.inkV = V; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, cv.width, cv.height); c.lineJoin = c.lineCap = 'round'; c.fillStyle = INK;
   const line = (q, w) => {
     const t = q.e.tr; if (!t || t.length < 4) return; let P = []; for (let i = 0; i < t.length; i += 2) { const x = (t[i] - V.x0) * k, y = (t[i + 1] - V.z0) * k, n = P.length; if (!n || hypot(x - P[n - 2], y - P[n - 1]) > 2.5 * u || i == t.length - 2) P.push(x, y) } if (P.length < 4) return; P = inkCurve(P, 3);
@@ -96,10 +111,11 @@ function nmWays(cv, V, R, hi, L) {
     c.beginPath(); inkPen(c, P, w * u, 0, 0, q.i);
     c.fill();
   };
-  const lit = hi >= 0 && hi < all.length; c.globalAlpha = lit ? .26 : 1; for (const q of all) if (q.i != hi) line(q, lit ? 1 : all.length > 7 ? 1.25 : 1.5);
-  c.globalAlpha = 1; const one = all.find(q => q.i == hi); if (one) line(one, 2.5);
-  if (one && one.e.p0) { const x = (one.e.p0[0] - V.x0) * k, y = (one.e.p0[1] - V.z0) * k; c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, 5.6 * u, 0, TAU); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 3.2 * u, 0, TAU); c.fill() }   // (where they began)
+  const lit = hi >= 0 && hi < all.length; c.globalAlpha = lit ? .26 : 1; for (const q of all) if (q.i != hi) { if (!lit) c.globalAlpha = q.old ? .6 : 1; line(q, lit ? 1 : all.length > 7 ? 1.25 : 1.5) }
+  const own = all.filter(q => q.i == hi), on = q => lf < 0 || q.n == lf; c.globalAlpha = .7; for (const q of own) if (!on(q)) line(q, 1.2);
+  c.globalAlpha = 1; for (const q of own) if (on(q)) line(q, 2.5);
+  for (const one of own) if (on(one) && one.e.p0) { const x = (one.e.p0[0] - V.x0) * k, y = (one.e.p0[1] - V.z0) * k; c.fillStyle = PAPER; c.beginPath(); c.arc(x, y, 5.6 * u, 0, TAU); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 3.2 * u, 0, TAU); c.fill() }   // (where they began)
   /* the blood of the dead, over ink and paper alike. L: whose, where (px of the page) */
-  for (const q of L || []) { c.globalAlpha = lit && hi != q.i ? .4 : 1; inkStain(c, (q.x + V.W * NM_OVER) * S, (q.y + V.H * NM_OVER) * S, 13 * u, q.sd, goreK('stain'))/* (less of it with less gore on: 80b) */ } c.globalAlpha = 1;
+  for (const q of L || []) { c.globalAlpha = lit && (hi != q.i || lf >= 0 && q.n != lf) ? .4 : 1; inkStain(c, (q.x + V.W * NM_OVER) * S, (q.y + V.H * NM_OVER) * S, (q.old ? 9 : 13) * u, q.sd, goreK('stain'))/* (less of it with less gore on: 80b) */ } c.globalAlpha = 1;
 }
 const PAPER = '#e6d9bd';

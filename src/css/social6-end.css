@@ -22,6 +22,8 @@
 .enm svg{width:calc(var(--ew,40px)*.575);height:calc(var(--ew,40px)*.575)}.enm .o{fill:var(--pp);stroke:var(--pp);stroke-width:5;stroke-linejoin:round;opacity:.9}.eng svg{fill:#c9bfa8}.eng .o{display:none}
 #enK.one .enm:not(.on){opacity:.32}
 .enm.on{z-index:3;transform:scale(1.36)}
+/* the lives before the last one (55e): a smaller X, and the button on the row that goes through them (92e endLives) */
+.enm.old{transform:scale(.68);opacity:.85}.enm.old.on{transform:scale(1.05);opacity:1}
 #end #enZ{position:absolute;z-index:3;min-height:40px;padding:0 14px;color:var(--k);background:var(--pp);border-color:var(--k);font:400 16px/1 var(--serif)}
 /* the panel: who won, everybody, and the way on */
 #end .rp{position:absolute;right:0;top:0;bottom:0;width:calc(var(--enp,440px) + var(--sr));max-height:none;padding:calc(22px + var(--st)) calc(22px + var(--sr)) calc(20px + var(--sb)) 34px;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;align-content:start}
@@ -139,3 +141,11 @@ body:has(#end:not([hidden],.look,.fly)) #toast{bottom:calc(var(--enb,300px) + va
  #end:not(.look,.fly) .rp::after{content:'';background:linear-gradient(0deg,#0e0f0c 0%,#191a15 100%);position:absolute;inset:auto 0 0;height:calc(var(--enb,300px) + var(--sb) + 3px);z-index:-1}
  #end .rp :is(button,a,input,select,textarea){pointer-events:auto}
 }
+
+/* how many lives somebody had, and which of them the map shows: at the right of their name (92e endLives) */
+#end .rwf.lvs>.rw{padding-right:124px;min-height:82px}#end .rwf.lvs.ai>.rw{padding-right:178px;min-height:0}#end .rwf.lvs.has:not(.ai)>.rw .rs{padding-right:44px}#end .rwf.lvs.ai .rwlv{right:64px}
+#end .rwlv{position:absolute;right:10px;top:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:104px;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid rgba(236,228,208,.3);background:rgba(236,228,208,.08);color:#ece4d0;font-size:13px;white-space:nowrap;pointer-events:auto}
+#end .rwlv i{width:6px;height:6px;border-right:1.800px solid currentColor;border-bottom:1.800px solid currentColor;transform:rotate(-45deg)}
+#end .rwlv:hover{border-color:#ece4d0}#end .rwlv.on{background:var(--pg-sel,rgba(232,105,43,.2));border-color:var(--pg-selb,#e8692b)}
+#end:is(.look,.fly) .rwlv{display:none}
+@media (max-width:620px),(max-height:500px){#end .rwlv{top:4px;right:6px;min-height:40px}#end .rwf.lvs.ai .rwlv{right:58px}}

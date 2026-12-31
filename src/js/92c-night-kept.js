@@ -207,13 +207,14 @@ function keptSave(R, K) {
   if (!R || !R.at || RS.hist) return;
   const L = (store.get('kn', []) || []).filter(at => at != R.at); L.unshift(R.at);
   for (const at of L.splice(KEPT_NIGHTS)) store.del('kn_' + at);
-  store.set('kn', L); store.set(keptKey(R), {K, tr: [...R.P, ...R.M].map(p => p.tr || 0)});
+  store.set('kn', L); store.set(keptKey(R), {K, tr: [...R.P, ...R.M].map(p => p.tr || 0), lvs: R.P.map(p => p.lvs || 0)});
 }
 /* a night's end goes on the list without its paths (they are in the entry beside it) */
-const keptLight = R => ({...R, P: R.P.map(({tr, ...p}) => p), M: R.M.map(({tr, ...m}) => m)});
+const keptLight = R => ({...R, P: R.P.map(({tr, lvs, ...p}) => p), M: R.M.map(({tr, ...m}) => m)});
 function keptLoad(R) {
   const x = store.get(keptKey(R), null); if (!x) return null;
   if (Array.isArray(x.tr)) [...R.P, ...R.M].forEach((p, i) => { if (Array.isArray(x.tr[i])) p.tr = x.tr[i] });
+  if (Array.isArray(x.lvs)) R.P.forEach((p, i) => { if (Array.isArray(x.lvs[i])) p.lvs = x.lvs[i] });
   return keptOK(x.K) ? x.K : null;
 }
 /* "Forget all of them" (90-menu-ui) */

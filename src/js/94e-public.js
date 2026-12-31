@@ -12,7 +12,7 @@ const pubName = g => MODES[g.mode].n, pubLand = g => (MAP_TYPES[g.map] || [''])[
 /* what is on: game n, seconds until the next, how many people */
 function pubNow() {
   const w = Net.who, c = pubClock(pubTime()), pg = w && w.pub && w.pg;
-  return pg ? {n: pg.n, left: max(0, pg.left - (performance.now() - PB.on) / 1000), ppl: w.pub, shut: pg.shut} : {...c, ppl: w && w.pub || 0};
+  return pg ? {n: pg.n, left: max(0, pg.left - (performance.now() - PB.on) / 1000), ppl: w.pub, shut: pg.shut, mo: pg.mo} : {...c, ppl: w && w.pub || 0};
 }
 const pubNextN = P => max(P.n + 1, pubClock(pubTime() + P.left + 1).n);
 const pubMin = s => s > 90 ? round(s / 60) + ' min left' : 'Nearly over';
@@ -43,7 +43,7 @@ function pubUI() { if ($('play').hidden) return; if (pView == 'open') pubCard(PB
 { const w0 = Net.on.who; Net.on.who = m => {
   w0(m); if (!Net.who) return;
   PB.on = performance.now(); if (+m.at > 1e12) PB.off = +m.at - Date.now();
-  Net.who.pub = +m.pub || 0; const g = m.pg; Net.who.pg = g && +g.n >= 0 && +g.left >= 0 ? {n: +g.n, left: min(+g.left, 3600), shut: +g.shut || 0} : null;
+  Net.who.pub = +m.pub || 0; const g = m.pg; Net.who.pg = g && +g.n >= 0 && +g.left >= 0 ? {n: +g.n, left: min(+g.left, 3600), shut: +g.shut || 0, mo: +g.mo >= 0 ? +g.mo : undefined} : null;
   pubUI();
 } }
 { const n0 = netUI; netUI = () => { n0(); pubUI() } }
