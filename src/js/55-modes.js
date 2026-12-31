@@ -456,7 +456,7 @@ function modeTick(dt) {
   modeHud(dt); coldFx(dt);
   if (G.phase != 'play' || !G.md) return;
   /* the monster player waiting to wake: a countdown */
-  const me = G.me; if (me && me.mon && monAsleep()) { const s = ceil(G.setup.wake - G.t); if (s != modeTick.s) { modeTick.s = s; say('You wake in ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 1.5) } }
+  const me = G.me; if (me && me.mon && monAsleep()) { const s = ceil(G.setup.wake - G.t); if (s != modeTick.s) { modeTick.s = s; say('You wake in ' + floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), 1.5, 1/* (its own display: also in realistic mode, 86f) */) } }
 }
 /* what to do now, or what just happened: a line at the bottom for a few seconds, then it is gone */
 function modeNote(t, s = 5) { say(t, min(s, 6)) }

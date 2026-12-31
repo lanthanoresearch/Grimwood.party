@@ -10,8 +10,9 @@ const SEE = `[...document.body.querySelectorAll('*')].filter(x=>{
   const own=[...x.childNodes].some(n=>n.nodeType==3&&n.textContent.trim()),s=getComputedStyle(x);return own||/^(svg|canvas|img|button)$/i.test(x.tagName)||s.backgroundImage!='none'||!/^rgba\\(0, 0, 0, 0\\)$/.test(s.backgroundColor)})`;
 const top_ = `x=>{let p=x;while(p.parentElement&&!['hud','touch'].includes(p.parentElement.id)&&p.parentElement!=document.body)p=p.parentElement;return (p.dataset.k?'tb:'+p.dataset.k:p.id||p.className||p.tagName)}`;
 async function run(name, o, f) {
-  const g = await boot({out: '.shots-real', w: 1280, h: 720, day: true, seed: 5, pre: 'S.realistic=true;', ...o}), E = g.E;
+  const g = await boot({out: '.shots-real', w: 960, h: 540, day: true, seed: 5, pre: 'S.realistic=true;', ...o}), E = g.E;
   const seen = async () => [...new Set(await E(`${SEE}.map(${top_})`))], words = () => E(`${SEE}.map(x=>[...x.childNodes].filter(n=>n.nodeType==3).map(n=>n.textContent.trim()).join('')).filter(Boolean)`);
+  /* (nothing half faded in while it is looked at) */await E(`{const s=document.createElement('style');s.textContent='*{animation:none!important;transition:none!important}';document.head.append(s)}0`);
   try { await f({...g, seen, words, name}) } catch (e) { ok(0, name + ': ' + e.message.split('\n')[0]) }
   ok(!g.errs.length, name + ': no errors ' + (g.errs[0] || '')); await g.b?.close?.(); await g.close();
 }
@@ -20,7 +21,7 @@ const SET_UP = `(()=>{const e=G.me;coach.on=0;$('how').hidden=true;for(const m o
   window.__put=(k,f)=>{const y=IN.yaw,it={id:8e5+(__put.n=(__put.n||0)+1),k,p:[e.pos[0]+sin(y)*f,0,e.pos[2]+cos(y)*f],yaw:.7,d:norm([.8,.02,.5]),ammo:2,fuel:200};it.p[1]=surf(it.p[0],it.p[2],e.pos[1]+1)+.05;G.items.push(it);return it};return 0})()`;
 /* the states of a night for a person: what is there besides what may be */
 async function person(q, may) {
-  const {E, seen, tick, logic, name} = q, look = async (what, n = 2) => { await logic(n); await tick(2); const L = (await seen()).filter(x => !may.test(x)), W = may.words ? [] : await q.words(); ok(!L.length && !W.length, `${name}, ${what}: nothing on the screen ${[...L, ...W].join(' | ')}`) };
+  const {E, seen, tick, logic, name} = q, look = async (what, n = 2) => { await logic(n); await tick(1); const L = (await seen()).filter(x => !may.test(x)), W = may.words ? [] : await q.words(); ok(!L.length && !W.length, `${name}, ${what}: nothing on the screen ${[...L, ...W].join(' | ')}`) };
   await tick(2); await look('at the start, when the night says what it is about'); await E(SET_UP);
   await E(`{const e=G.me;e.back={id:7e5,k:'shotgun',ammo:2};e.tool={id:7e5+1,k:'knife'};e.wt=null;e.lt=null;e.hip=[{id:7e5+2,k:'revolver',ammo:3}];e.pk={med:1,rv:0,sg:0,tq:1,hf:2,fg:1};refreshHold(e);G.items=[];IN.d.fwd=1}0`); await look('walking', 8);
   await E(`IN.d.fwd=0;IN.e.sb=1;0`); await logic(30); ok(await E(`G.me.tool&&G.me.tool.k=='shotgun'`), name + ': the shotgun comes off the back'); await look('just after');
@@ -31,7 +32,7 @@ async function person(q, may) {
   ok(await E(`bloodView(G.me)>0`), name + ': the blood is at the edges of the picture');
   /* the news of others, and the one thing that is said */
   await E(`toast('Mara joined');say('Something woke up');if(typeof ncCard=='function')ncCard({id:'t',k:'yes',title:'A friend',ttl:9});0`); await look('while others come and go', 1);
-  await E(`toast('Your game stopped for a while, so someone else hosts it now.',60,1);0`); await tick(1); await new Promise(r => setTimeout(r, 400))/* (it fades in) */; ok((await seen()).includes('toast'), name + ': a lost connection is said'); await E(`$('toast').hidden=true;0`);
+  await E(`toast('Your game stopped for a while, so someone else hosts it now.',60,1);0`); await tick(1); ok((await seen()).includes('toast'), name + ': a lost connection is said'); await E(`$('toast').hidden=true;0`);
   /* the pause page has it all, and the page it lies on comes back clean */
   await E(`togglePause(true);0`); await tick(2); const P = await E(`[...$('pcar').querySelectorAll('.pcy,b,.pcn')].map(x=>x.textContent).join(' ')`); ok(!await E(`document.body.classList.contains('real')`) && /You/.test(P) && /bleeding/i.test(P) && /out of breath/i.test(P) && /Belt/.test(P) && /Revolver/.test(P) && /Shotgun/.test(P) && /\dshell|shell/.test(P) && /First-aid kit/.test(P), name + ': paused it says all of it: ' + P.replace(/\s+/g, ' ')); await E(`togglePause(false);0`); await look('after the pause', 1);
   await E(`{const e=G.me;e.wound=[0,0,0,0];e.life=maxLife(e);e.gore=0;e.en=enMax(e);e.tired=false;fall(e,'trip')}0`); await look('knocked down', 50);
@@ -59,6 +60,6 @@ if (!part || part == 'mon') J.push(() => run('monster', {role: 'm'}, async q => 
   await E('S.glow=true;__it.p[0]+=9;0'); r = await G_(true); ok(r[0] == 0, 'from far: never'); ok(await E(`S.realistic=true,tells('glow')===false&&tells('pick')===false&&S.pick===true&&(S.realistic=false,tells('pick')===true)`), 'realistic mode goes before the switches and leaves them as they were');
   await E(`S.realistic=true;openSet('game');0`); ok(await E(`[...$('pane').querySelectorAll('.sr.over')].length==4&&[...$('pane').querySelectorAll('.sr.over')].every(b=>b.getAttribute('aria-disabled')=='true')`), 'the settings show them as overruled'); await E(`[...$('pane').querySelectorAll('.sr.over')][0].click();0`); ok(await E('S.pick===true'), 'and pressing one changes nothing');
 }));
-/* two pages at a time */
-const Q = [...J]; await Promise.all([0, 1].map(async () => { while (Q.length) await Q.shift()() }));
+/* three pages at a time */
+const Q = [...J]; await Promise.all([0, 1, 2].map(async () => { while (Q.length) await Q.shift()() }));
 console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

@@ -29,4 +29,4 @@ body.blt #grb{visibility:hidden}body:not(.tc):has(#ph:not([hidden])) #grb{left:2
 .pcn{font-size:var(--fs-s);line-height:1.15;color:var(--ink)}.pcn small{display:block;font-size:max(12px,var(--fs-xs));color:var(--dim)}
 @media (max-height:500px) and (min-aspect-ratio:4/5){.pmain:has(#pcar:not([hidden])) .lsm{display:none}.pmain{gap:4px}}
 /* a switch realistic mode goes before */
-.sr.over>*{opacity:.5}.sr.over,.sr.over button{cursor:default}
+.sr.over>*{opacity:.5}.sr.over .srl,.sr.over .srl small{color:var(--dim)}.sr.over,.sr.over button{cursor:default}

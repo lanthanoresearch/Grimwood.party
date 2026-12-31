@@ -38,3 +38,20 @@ Write one list of everything that can show during a night (grep say(, toast(, co
 ## Proof
 - A test that plays a night with everything happening and lists all that appeared, by class: nothing outside the table; Realistic: only Game.
 - Pictures of a minute of play at 844x390, 390x844 and 1280x720, normal and Realistic, first and third person, hunter and all monsters.
+
+## How it was built (owner message 383)
+`src/js/86f-realistic.js` and `src/css/ui-real.css`, test `scripts/test-realistic.mjs`, pictures `scripts/shots-realistic.mjs` (size=desk|up|side what=play|glow|pause|set).
+- **Realistic mode** (S.realistic, off, first in Settings, Game). While a night is played the page has the class `real`, and the CSS hides everything over the woods that is not on its short list. A new
+  line, card or badge is hidden without doing anything; something that must be seen all the same (a lost connection) says so: `toast(t, s, 1)`, `say(t, s, 1)`.
+  Whether a single switch counts is asked with `tells('pick')`, never with `S.pick`: realistic mode goes before them all, and they keep their own value.
+- What stays: the pause button and the touch controls (without words, counters, pictures of what you carry, or lighting up), pages and questions, somebody asking for what is in your hands (six seconds to
+  answer, and Use would give it away), a lost connection, chat once you open it, your own open microphone, and "See where sounds come from" for whoever turned it on. The monster keeps its radar, life, dot, arrow and the
+  time until it wakes (239); its words of help go.
+- No dot either: a gun is aimed over its sights, everything else goes where the middle of the picture is.
+- Belt pressed brings the next thing of the belt, one after the other; held it shows no pictures.
+- Signs for what only words told: your head turns to what you could take; well hidden, the edges of the picture close in; nothing in the place you searched, you shake your head and mutter. The rest was
+  there: blood, panting, frost, a limp, the dry click, bells, lanterns and smoke.
+- **The pause page** (`carryShow`) has hands, back, belt, chest and what is worn with names, what is in each gun, and how you are, in both ways of playing. While playing nothing says how many rounds are left (191).
+- **What you just took** (S.grab, on): one card for two seconds, read off what is carried frame by frame. In first person the hand also brings it up into view for a second and a half (`grabLook`), always.
+- **Things that light up** (S.glow, off): `glowNow` gives 0 to 1, the shader adds it to the thing's own surface (the fraction of iP.w). Within 6 m, only what is of use to you, dark a third of the time.
+  Nothing one can pick up is painted with material 25 any more: that is a lit screen and shines by itself.

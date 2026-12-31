@@ -931,7 +931,7 @@ Object.assign(Net.on, {
        comes back in as a player of the same night, as the same person (as after 'nothost') */
     if (LB.host && G.host && G.phase != 'menu' && G.setup && !G.winner) {
       LB.host = false; G.host = false; pubOff(); for (const e of G.ents) e.ai = null;   // (the bots are the new host's to think for)
-      toast('Your game stopped for a while, so someone else hosts it now.', 5);
+      toast('Your game stopped for a while, so someone else hosts it now.', 5, 1);
       waitFor('Getting back in', 'Someone else is hosting this game now.'); askBack(); return;
     }
     if (LB.host) { LB.host = false; pubOff() } if (waiting) unwait();
