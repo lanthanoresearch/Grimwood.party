@@ -27,6 +27,9 @@ const change = (from, path, vel = 0, dt = 1 / 30) => JSON.parse(E(`JSON.stringif
 for (const [n, a] of [['into a person', [0, [1]]], ['back into itself', [1, [0]]], ['broken off half way and taken up again', [0, [.55, .2, .8, 0]]], ['while walking', [0, [1], 1.2]], ['back while walking', [1, [0], 1.2]]]) {
   const r = change(...a); ok('the change: ' + n, r.sane && r.mx < 11 && r.gap < .02, `fastest joint ${r.mx} m/s (${r.at}), the two bodies ${r.gap} m apart`);
 }
+/* ---- the height goes straight from the one to the other, there and back: no ducking, no growing (owner message 375) ---- */
+for (const to of [1, 0]) { const h = JSON.parse(E(`JSON.stringify((()=>{const m=__sk({fm:${1 - to},form:${to}});for(let i=0;i<60;i++)__step(m);const o=[];const n=75;for(let i=0;i<=n;i++){m.fm=${to}?i/n:1-i/n;__step(m);const W=m.rig.W;o.push(Math.max(...['che','nec','hea','shL','shR'].map(k=>W[k][1])))}return o})())`)).map(v => to ? v : -v);
+  let up = 0; for (let i = 1; i < h.length; i++) up = Math.max(up, h[i] - Math.min(...h.slice(0, i))); const top = Math.abs(h[0]), end = Math.abs(h[75]); ok('its height goes one way only ' + (to ? 'into the person' : 'and back'), up < .12, `${top.toFixed(2)} to ${end.toFixed(2)} m, at most ${up.toFixed(2)} m the other way`) }
 /* ---- far off it is posed as anybody ---- */
 { const r = E(`(()=>{const m=__sk({fm:1,form:1});for(let i=0;i<40;i++)__step(m);const h=m.rig.person(m),R=new Rig(false);R.ph=m.rig.hum.ph;R.clk=m.rig.hum.clk;const B0=m.rig.hum.B.slice();let q=0;__step(m,1/30);const T=m.rig.hum.w,B=m.rig.hum.B;for(const i in LIMB){const[a]=LIMB[i],p=skinAt(B,+i,HJ[a]);q=Math.max(q,hypot(p[0]-T[a][0],p[1]-T[a][1],p[2]-T[a][2]))}return q})()`); ok('50 m away its joints are the plain person\'s', r < .02, r.toFixed(4) + ' m') }
 ok('what is seen of it from 40, 15 and 6 m', E(`skinWrong(40)===0&&skinWrong(15)>.2&&skinWrong(15)<.5&&skinWrong(6)>.97`), E(`[40,25,15,8,6].map(d=>d+' m '+skinWrong(d).toFixed(2)).join(', ')`));

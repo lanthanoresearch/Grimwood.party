@@ -15,21 +15,22 @@ function skinManParts() {
   P([0, 1.40, -.012], [0, 1.27, -.022], .102, .100, 2, 0, .09, {s: [1.26, 1, .84]});
   P([0, 1.25, -.022], [0, 1.12, -.020], .096, .078, 1, 0, .1, {s: [1.22, 1, .80]});
   P([0, 1.09, -.018], [0, .955, -.006], .076, .084, 0, 0, .1, {s: [1.22, 1, .84]});
-  P([0, .95, -.010], [0, .82, -.012], .076, .052, 0, 0, .11, {s: [1.2, 1, .52]});                      // hide has grown shut between the thighs
+  /* the hide has grown shut between the thighs: one plain sheet from hip to hip and down to a torn edge */
+  for (let i = 0; i < 6; i++) { const y = .935 - i * .038, x = .055 + i * .006, z = .004 + .003 * i, r = .056 - .0070 * i, m = [.012, y + i * .009, z]; P([-x, y - .003 * i, z], m, r, r, 0, 0, .022); P(m, [x, y + .002 * i, z], r, r, 0, 0, .022) }
   M([.02, 1.452, -.006], add(J.shL, [-.012, -.004, 0]), .046, .038, 2, 0, .06); M([.05, 1.39, -.035], [.19, 1.40, .0], .060, .044, 2, 0, .07);
   P([0, 1.40, -.05], [0, 1.50, -.012], .062, .044, 2, 0, .07);
   /* the backbone stands up under it, one knob out of line */
   for (let i = 0; i < 13; i++) { const y = 1.03 + i * .036, z = -.108 + .020 * abs(i - 8) / 8 - (i > 8 ? -.012 * (i - 8) : 0); P([i == 6 ? .012 : 0, y, z + .016], [i == 6 ? .015 : 0, y - .006, z + .006], .013, .010, y < 1.1 ? 0 : y < 1.2 ? 1 : 2, 0, .022) }
   /* bands of dried hide, wound round it aslant as it shrank */
   const sf = (y, t) => { const d = [sin(t), 0, cos(t)]; let r = .30; for (let i = 0; i < 40; i++) { const e = sdAll(p, d[0] * r, y, d[2] * r - .015); if (e < .001) break; r -= e * .8 } return [d[0] * r, y, d[2] * r - .015] };
-  const bands = []; for (let q = 0; q < 13; q++) { let y = lerp(1.00, 1.38, (q + .5 * rnd()) / 13), t = rnd() * TAU, s = (rnd() < .5 ? -1 : 1) * (.30 + .12 * rnd()), v = (rnd() - .35) * .034; const n = 6 + floor(rnd() * 5); let a = null;
-    for (let k = 0; k <= n; k++) { const e = madd(sf(y, t), [sin(t), 0, cos(t)], -.004), r = (.0085 * sin((k + .6) / (n + 1.2) * PI) + .0015) * smooth(.97, 1.10, y); if (a) bands.push([a, e, a.r, r, y < 1.09 ? 0 : y < 1.2 ? 1 : 2]); a = e; a.r = r; t += s; y = clamp(y + v + (rnd() - .5) * .012, .98, 1.42) } }
+  const bands = []; for (let q = 0; q < 15; q++) { let y = lerp(.90, 1.38, (q + .5 * rnd()) / 15), t = rnd() * TAU, s = (rnd() < .5 ? -1 : 1) * (.30 + .12 * rnd()), v = (rnd() - .35) * .034; const n = 6 + floor(rnd() * 5); let a = null;
+    for (let k = 0; k <= n; k++) { const e = madd(sf(y, t), [sin(t), 0, cos(t)], -.004), r = (.0085 * sin((k + .6) / (n + 1.2) * PI) + .0015) * max(smooth(.97, 1.06, y), smooth(.05, .10, abs(e[0]))); if (a) bands.push([a, e, a.r, r, y < 1.09 ? 0 : y < 1.2 ? 1 : 2]); a = e; a.r = r; t += s; y = clamp(y + v + (rnd() - .5) * .012, .84, 1.42) } }
   for (const [a, b, r0, r1, bn] of bands) P(a, b, r0, r1, bn, 0, .016);
   /* ---- the neck: cords and nothing between them ---- */
   /* (its lower half goes with the neck's joint and the upper with the head: close by it is too long) */
   const cord = (a, b, r0, r1, k, o = {}, F = M) => { const m = mix3(a, b, .5), q = (r0 + r1) / 2; F(a, m, r0, q, 3, 0, k, o); F(m, b, q, r1, 4, 0, k, o) };
   cord([0, 1.475, -.012], [0, 1.60, .030], .043, .036, .04, {}, P);
-  cord([.034, 1.462, .022], [.042, 1.605, .040], .0105, .0085, .016, {tg: 1}); cord([.012, 1.455, .034], [.018, 1.580, .066], .0085, .007, .014, {tg: 1}); cord([.030, 1.47, -.040], [.036, 1.61, -.002], .012, .009, .018, {tg: 1});
+  cord([.030, 1.445, .008], [.042, 1.605, .040], .0105, .0085, .016, {tg: 1}); cord([.011, 1.440, .016], [.018, 1.580, .066], .0085, .007, .014, {tg: 1}); cord([.030, 1.455, -.038], [.036, 1.61, -.002], .012, .009, .018, {tg: 1});
   /* ---- the arms ---- */
   M(add(J.shL, [-.008, -.004, 0]), at('shL', 'elL', .35), .040, .033, 5, 0, .05); M(at('shL', 'elL', .30), J.elL, .034, .025, 5, 0, .04);
   M(J.elL, J.elL, .032, .032, 6, 0, .02); M(add(J.elL, [.004, -.004, -.02]), add(J.elL, [.004, -.004, -.02]), .017, .017, 6, 0, .018);
@@ -37,7 +38,7 @@ function skinManParts() {
   M(at('elL', 'wrL', .2, [.016, .004, 0]), at('elL', 'wrL', .95, [.012, .002, 0]), .010, .008, 6, 0, .016, {tg: 1}); M(at('elL', 'wrL', .25, [-.014, .010, 0]), at('elL', 'wrL', .95, [-.010, .006, 0]), .010, .007, 6, 0, .016, {tg: 1});
   M(J.wrL, J.wrL, .0235, .0235, 7, 0, .02);
   /* ---- the legs ---- */
-  M(add(J.hiL, [-.034, -.02, 0]), at('hiL', 'knL', .5, [-.006, 0, 0]), .064, .050, 11, 0, .09); M(at('hiL', 'knL', .4, [-.006, 0, 0]), J.knL, .053, .036, 11, 0, .08);
+  M(add(J.hiL, [-.034, -.01, 0]), at('hiL', 'knL', .55, [-.006, 0, 0]), .066, .049, 11, 0, .045); M(at('hiL', 'knL', .5, [-.006, 0, 0]), J.knL, .050, .036, 11, 0, .05);
   M(add(J.knL, [0, .004, .016]), add(J.knL, [0, -.012, .014]), .031, .027, 12, 0, .04);
   M(J.knL, at('knL', 'anL', .32, [0, 0, -.014]), .034, .036, 12, 0, .05); M(at('knL', 'anL', .3, [0, 0, -.012]), J.anL, .036, .023, 12, 0, .05);
   M(at('knL', 'anL', .06, [0, 0, .022]), at('knL', 'anL', .9, [0, 0, .010]), .014, .012, 12, 0, .03);                         // the shin's edge
@@ -92,7 +93,7 @@ function skinRests() {
     else { const T = [MK * gx, 0, 0, 0, MK * .60, 0, 0, 0, MK * gz], o = add(H.hea, SKIN_HOF); R[b] = {T, t: sub(o, m3v(T, J.hea)), a: b == 4 ? [0, 1.650, .055] : [0, 1.602, .060], b: b == 4 ? [0, 1.705, .045] : [0, 1.588, .088]} } }
   /* the neck: a person's stands straighter than the two joints of it do */
   { const n = [0, 1.470, -.014], h = [0, 1.605, .032], u = sub(J.hea, J.nec), T = m3m(dg(basis(sub(h, n), [0, 0, 1]), .40, .40, .40), m3t(basis(u, [0, 0, 1]))); R[3] = {T, t: sub(n, m3v(T, J.nec)), a: n, b: h} }
-  R[SKB.n2] = R[SKB.dew] = R[3]; R[SKB.flL] = R[SKB.flR] = R[2];
+  R[SKB.dew] = R[3]; R[SKB.n2] = R[3];/* (that one goes with the head: 11g) */ R[SKB.flL] = R[SKB.flR] = R[2];
   /* its four fingers become a person's; what was its thumb is part of its hand */
   SKIN_FIN.forEach((F, j) => { for (const s of [0, 1]) for (const k of [0, 1]) { const mx = q => s ? [-q[0], q[1] + SKIN_UP, q[2]] : q, G = HFING[s ? 'R' : 'L'][j + 1], a = mx(k ? F.b : F.a), e = mx(k ? F.c : F.b), A = G.j[k], E = k ? G.tip : G.j[1], u = sub(e, a), v = sub(E, A), T = m3m(dg(basis(v, [s ? -1 : 1, 0, 0]), .26, len(v) / len(u), .26), m3t(basis(u, [s ? -1 : 1, 0, 0])));
     R[(s ? SKB.fR : SKB.fL) + j * 2 + k] = {T, t: sub(A, m3v(T, a)), a: A, b: E, hb: 18 + s * 15 + (j + 1) * 3 + k} } });
@@ -111,10 +112,10 @@ async function skinInto(va, u8, nv, st, sink = 0, root = null) {
     const c = i * st, p = [f[i * W], f[i * W + 1], f[i * W + 2]], p0 = root ? [root[i * 3], root[i * 3 + 1], root[i * 3 + 2]] : p; let q, n, ao = .9;
     if (root && last >= 0 && root[last * 3] == p0[0] && root[last * 3 + 1] == p0[1] && root[last * 3 + 2] == p0[2]) [q, n] = L;
     else {
-      M.fill(0); const t = [0, 0, 0], a = [0, 0, 0]; let hw = 0, nw = 0, sum = 0;
-      for (let k = 0; k < 4; k++) { const w = u8[c + 20 + k] / 255, r = w && R[u8[c + 24 + k]]; if (!r) continue; sum += w; const b = u8[c + 24 + k]; if (b == 3 || b == SKB.n2 || b == SKB.dew) nw += w; if (b == 7 || b == 10 || b >= SKB.fL && b < SKB.flL) hw += w; for (let j = 0; j < 9; j++) M[j] += r.T[j] * w; const h = add(m3v(r.T, p0), r.t), ax = sub(r.b, r.a), u = clamp(dot(sub(h, r.a), ax) / dot(ax, ax)); for (let j = 0; j < 3; j++) { t[j] += r.t[j] * w; a[j] += (r.a[j] + ax[j] * u) * w } }
+      M.fill(0); const t = [0, 0, 0], a = [0, 0, 0]; let hw = 0, nw = 0, tw = 0, sum = 0;
+      for (let k = 0; k < 4; k++) { const w = u8[c + 20 + k] / 255, r = w && R[u8[c + 24 + k]]; if (!r) continue; sum += w; const b = u8[c + 24 + k]; if (b < 3 || b == SKB.flL || b == SKB.flR) tw += w; if (b == 3 || b == SKB.n2 || b == SKB.dew) nw += w; if (b == 7 || b == 10 || b >= SKB.fL && b < SKB.flL) hw += w; for (let j = 0; j < 9; j++) M[j] += r.T[j] * w; const h = add(m3v(r.T, p0), r.t), ax = sub(r.b, r.a), u = clamp(dot(sub(h, r.a), ax) / dot(ax, ax)); for (let j = 0; j < 3; j++) { t[j] += r.t[j] * w; a[j] += (r.a[j] + ax[j] * u) * w } }
       if (sum && abs(sum - 1) > .004) { for (let j = 0; j < 9; j++) M[j] /= sum; for (let j = 0; j < 3; j++) { t[j] /= sum; a[j] /= sum } }
-      const hand = hw > .5 ? SKNG.hand[a[0] > 0 ? 0 : 1] : null, D = hand ? (x, y, z) => sdAll(hand, x, y, z) : SKNG.G, h = add(m3v(M, p0), t), v = sub(h, a), r = len(v), d = r > 1e-5 ? mul(v, 1 / r) : [0, 0, 1], at = s => D(a[0] + d[0] * s, a[1] + d[1] * s, a[2] + d[2] * s), sp = hand ? .004 : .011, far = nw > .5 ? .055/* (a neck ends under the skull, it does not lie round it) */ : .34;
+      const hand = hw > .5 ? SKNG.hand[a[0] > 0 ? 0 : 1] : null, D = hand ? (x, y, z) => sdAll(hand, x, y, z) : SKNG.G, h = add(m3v(M, p0), t), v = sub(h, a), r = len(v), d = r > 1e-5 ? mul(v, 1 / r) : [0, 0, 1], at = s => D(a[0] + d[0] * s, a[1] + d[1] * s, a[2] + d[2] * s), sp = hand ? .004 : .011, far = nw > .5 ? .055/* (a neck ends under the skull, it does not lie round it) */ : tw > .5 ? .19/* (nor does a trunk reach into the arms) */ : .34;
       let lo = 0, hi = sp; while (hi < far && at(hi) < 0) { lo = hi; hi += sp } for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; at(m) < 0 ? lo = m : hi = m }
       const S = max(0, lo - (sink || (hand ? .0012 : .0065) * clamp(1.15 - r / (1.7 * max(lo, .01))))), g = madd(a, d, S), e = hand ? .002 : .008, x = madd(a, d, lo);
       const N = norm([D(x[0] + e, x[1], x[2]) - D(x[0] - e, x[1], x[2]), D(x[0], x[1] + e, x[2]) - D(x[0], x[1] - e, x[2]), D(x[0], x[1], x[2] + e) - D(x[0], x[1], x[2] - e)]);

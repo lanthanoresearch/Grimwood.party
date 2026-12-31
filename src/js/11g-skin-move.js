@@ -165,7 +165,7 @@ class SkinRig extends Rig {
       if (c > 0) {
         /* sideways and to and fro only, so that it neither ducks nor grows; and all of it trembles */
         const mv = (n, a, b, s) => { W[n] = add(add(W[n], mul(lf, c * S * (a * skinJolt(f, s) + .005 * sin(t * 43 + s * 9)))), mul(fw, c * S * (b * skinJolt(f, s + .5) + .004 * sin(t * 37 + s * 7)))) };
-        mv('spi', .050, .030, 1); mv('che', -.085, .050, 1.2); mv('nec', .080, .060, 2); mv('hea', .130, .080, 3);
+        mv('spi', .050, .030, 1); mv('che', -.085, .050, 1.2); mv('nec', .070, .050, 2); mv('hea', .110, .060, 2.4);
         for (const [n, i] of [['L', 0], ['R', 1]]) { const g = i ? -1 : 1, s = 4 + i * 5; mv('sh' + n, .040, .055, 1.2 + i * .3); W['sh' + n][1] += .035 * S * c * skinJolt(f, s + .3); mv('kn' + n, .055, .050, s + 1);
           /* the elbows go through where no elbow goes */
           W['el' + n] = add(W['el' + n], add(mul(lf, g * c * S * .10 * (.6 + skinJolt(f, s + 2))), mul(fw, c * S * .13 * skinJolt(f, s + 2.5)))); W['el' + n][1] += .06 * S * c * skinJolt(f, s + 2.8);
@@ -201,8 +201,8 @@ class SkinRig extends Rig {
       /* the bones of its own end on the ones they hang on, its fingers on a person's */
       const O = new Float32Array(16), R = HFING ? skinRests() : null, to = (i, T, k) => { for (let n = 0; n < 16; n++) B[i * 16 + n] = lerp(B[i * 16 + n], T[n], k); B[i * 16 + 15] = 1; B[i * 16 + 3] = k };
       const on = (hb, T, t) => { const b = hb * 16, M = m3m([C[b], C[b + 1], C[b + 2], C[b + 4], C[b + 5], C[b + 6], C[b + 8], C[b + 9], C[b + 10]], T), u = m3v([C[b], C[b + 1], C[b + 2], C[b + 4], C[b + 5], C[b + 6], C[b + 8], C[b + 9], C[b + 10]], t); for (let n = 0; n < 9; n++) O[n + (n / 3 | 0)] = M[n]; for (let n = 0; n < 3; n++) O[12 + n] = u[n] + C[b + 12 + n]; return O };
-      if (R) to(3, on(3, R[3].T, R[3].t), B[51]);
-      for (const [i, q] of [[SKB.n2, 3], [SKB.dew, 3], [SKB.flL, 2], [SKB.flR, 2]]) { go(B, A0, i, q); to(i, B.subarray(q * 16, q * 16 + 16), B[q * 16 + 3]) }
+      if (R) { go(B, A0, SKB.n2, 3); to(SKB.n2, on(4, R[SKB.n2].T, R[SKB.n2].t), B[67]); to(3, on(3, R[3].T, R[3].t), B[51]) }
+      for (const [i, q] of [[SKB.dew, 3], [SKB.flL, 2], [SKB.flR, 2]]) { go(B, A0, i, q); to(i, B.subarray(q * 16, q * 16 + 16), B[q * 16 + 3]) }
       for (let j = 0; j < 16; j++) { const i = SKB.fL + j, q = j < 8 ? 7 : 10, k = B[q * 16 + 3]; go(B, A0, i, q); if (!R) { to(i, B.subarray(q * 16, q * 16 + 16), k); continue }
         to(i, on(R[i].hb, R[i].T, R[i].t), k) }
     }

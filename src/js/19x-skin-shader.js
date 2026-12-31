@@ -20,7 +20,7 @@ const skinVS = nb => `
 layout(location=0)in vec3 cP;layout(location=1)in vec4 cN;layout(location=2)in vec4 cM;layout(location=3)in vec3 cT;layout(location=4)in vec4 cTn;layout(location=5)in vec4 cU;layout(location=7)in vec4 cW;layout(location=8)in uvec4 cI;layout(location=9)in vec4 cA;
 uniform mat4 uVP,uB[${nb}];uniform float uTime,uCard,uTwist,uSink,uTwP;uniform vec4 uSway;
 #define P2(x) ((x)*(x))
-out vec3 vP,vN,vR,vX,vY,vA;out vec4 vG,vU,vK;out float vAO,vHd;
+out vec3 vP,vN,vR,vX,vY,vA;out vec4 vG,vU,vK;out float vAO,vHd,vGo;
 void main(){float hd=0.;mat4 m=mat4(0);
  for(int k=0;k<4;k++){uint b=cI[k];float w=cW[k];if(b==4u||b==17u)hd+=w;m+=uB[b]*w;}
  /* on its way to being the person: the hide tightens in patches, not all at once; at the very end it lies a little deeper than the person does */
@@ -31,8 +31,8 @@ void main(){float hd=0.;mat4 m=mat4(0);
  vN=normalize(cross(b,c)*n.x+cross(c,a)*n.y+cross(a,b)*n.z);/* (the bones are drawn in unevenly in the change) */vX=normalize(a);vY=normalize(b);
  int t=int(cM.z*255.+.5),M=int(cM.x*255.+.5);vG=vec4(t==1,t==2,t==3,t==5)*(1.-go);vK=vec4(float(M==${MON_GUM})*(1.-go),M==${MON_EYE},M==11,cM.y);
  if(uCard>.5){vK=cM*255.;float s=cU.w;P.xyz+=uSway.xyz*s*s*.6+vec3(sin(uTime*1.7+cP.y*29.+cP.x*13.),0.,cos(uTime*1.5+cP.z*23.))*uSway.w*.006*s*s;vA=normalize(mat3(m)*cA.xyz);vU=vec4(cU.xyz,cA.w);}
- vP=P.xyz;vR=cP;vAO=mix(cN.w,cTn.w,go);vHd=hd;gl_Position=uVP*P;}`;
-const skinFS = () => `in vec3 vP,vN,vR,vX,vY,vA;in vec4 vG,vU,vK;in float vAO,vHd;out vec4 o;
+ vP=P.xyz;vR=cP;vAO=mix(cN.w,cTn.w,go);vHd=hd;vGo=go;gl_Position=uVP*P;}`;
+const skinFS = () => `in vec3 vP,vN,vR,vX,vY,vA;in vec4 vG,vU,vK;in float vAO,vHd,vGo;out vec4 o;
 uniform float uCard,uFm,uBlood,uRw,uLess,uTint,uFine;uniform sampler2D uNo,uHairT;uniform vec4 uSee[3];uniform vec3 uEye;
 #define EDGE_K 2.6
 ${LIT}${GLN}${SKIN_NOISE}
@@ -62,7 +62,7 @@ void main(){vec3 p=vR;if(uFm<1.&&.6*v3(p*9.)+.4*v3(p*31.+4.)>uFm*1.1)discard;
   else{/* matted hair: earth in it, no shine */A=mix(vec3(.030,.024,.020),vec3(.075,.062,.050),fract(rid*7.3+vU.w))*(.45+.8*str)*mix(.55,1.15,vU.y);A=mix(A,vec3(.060,.045,.030),smoothstep(.55,.75,v3(p*31.))*.6);vec3 T=normalize(vA);Ng=normalize(Ng+V*.45);R=.8;sp=.012;tr=.25;
    vec3 H=normalize(V+uSunD);A*=1.;em=vec3(0);ao*=mix(.6,1.,vU.y);}
   o=vec4(lit(vP,Ng,Ng,A*uTint*(1.-.4*uRw),R,ao,tr,sp),hA);return;}
- if(!gl_FrontFacing)Ng=-Ng;vec3 N=Ng,nr=normalize(vec3(dot(Ng,vX),dot(Ng,vY),dot(Ng,cross(vX,vY))));
+ if(vGo>.4?dot(Ng,V)<-.05:!gl_FrontFacing)Ng=-Ng;/* (on its way what lay inside is turned out) */vec3 N=Ng,nr=normalize(vec3(dot(Ng,vX),dot(Ng,vY),dot(Ng,cross(vX,vY))));
  float px=length(fwidth(p))*.7,sin_=smoothstep(.35,.8,vG.x),bon=smoothstep(.30,.80,vG.y),cav=smoothstep(.25,.75,vG.z),roo=smoothstep(.4,.7,vG.w),gum=smoothstep(.3,.7,vK.x)*(1.-cav),eye=smoothstep(.45,.6,vK.y),ker=smoothstep(.4,.6,vK.z);
  if(ker>.5){/* claws and teeth: horn and bone, stained at the root, chipped */
   bool tooth=vHd>.5;float g=fb(p*vec3(130.,34.,130.));A=tooth?mix(vec3(.235,.190,.115),vec3(.110,.074,.040),smoothstep(.35,.75,fb(p*42.))):mix(vec3(.052,.045,.038),vec3(.150,.128,.098),smoothstep(.48,.72,g));A*=.6+.7*g;d=nz3(p*vec3(210.,50.,210.))*.5;R=tooth?.42:.55;sp=.05;ao*=tooth?mix(.45,1.,vAO):1.;}
@@ -70,7 +70,7 @@ void main(){vec3 p=vR;if(uFm<1.&&.6*v3(p*9.)+.4*v3(p*31.+4.)>uFm*1.1)discard;
   A=mix(vec3(.036,.030,.023),vec3(.040,.041,.036),smoothstep(.75,.45,an));A=mix(A,vec3(.010),smoothstep(.34,.18,an)*.8);A*=.75+.5*v3(p*420.);float fa=max(dot(N,V),0.);em=vec3(.55,.60,.50)*pow(fa,16.)*.018;R=.38;sp=.05;ao*=.7;}
  else{
   vec2 kf=vec2(smoothstep(.0055,.0018,px),smoothstep(.0014,.0005,px))*(uFine>.5?1.:0.);float h;skP=p;vec3 pq=uMan>.5?p*1.6+5.:p;d=skN(pq,nr,kf,max(px,.0012),h);float dep=1.-vAO;
-  A=skA(pq,h,vAO);A=mix(vec3(dot(A,vec3(.34))),A,.72)*vec3(.74,.755,.72);/* ashen: no warmth of living skin, its skull stands out against it */R=.88+.1*v3(p*40.);
+  A=skA(pq,h,vAO);if(uMan>.5)A*=mix(.68,1.,max(smoothstep(1.00,1.22,p.y),smoothstep(.72,.45,p.y)));A=mix(vec3(dot(A,vec3(.34))),A,.72)*vec3(.74,.755,.72);/* ashen: no warmth of living skin, its skull stands out against it */R=.88+.1*v3(p*40.);
   if(uMan>.5)sin_*=.75*smoothstep(.34,.60,fb(p*19.));
   if(sin_>.01){/* dried sinew: dark cords */float s=v3(vec3(p.x*95.,p.y*13.,p.z*95.)+fb(p*9.)*2.);vec3 S=mix(vec3(.034,.021,.016),vec3(.112,.074,.050),smoothstep(.35,.8,s));A=mix(A,S,sin_*.85);if(uMan>.5)A*=mix(1.,.62,sin_);d+=nz3(vec3(p.x*110.,p.y*16.,p.z*110.))*.7*sin_;R=mix(R,.68,sin_);}
   if(bon>.01){/* bone: where the hide over it is worn through it is bare, brown at the edges; never everywhere */float wr=smoothstep(.43,.56,fb(p*13.+21.)+.10*vHd+.10*bon-.12*dep),ck=smoothstep(.86,1.,1.-abs(v3(mix(vec3(p.x*70.,p.y*11.,p.z*70.),vec3(p.x*70.,p.y*70.,p.z*11.),step(.5,vHd))+v3(p*16.)*1.6)*2.-1.))*smoothstep(.45,.7,v3(p*19.+2.)),b=bon*wr;vec3 B=mix(vec3(.245,.212,.155),vec3(.130,.094,.058),smoothstep(.35,.70,fb(p*22.+3.)))*(1.-.55*ck)*(.75+.4*v3(p*170.));A=mix(A,mix(vec3(.060,.040,.028),B,smoothstep(.15,.6,b)),smoothstep(.02,.35,b));d*=1.-.6*b;R=mix(R,.62,b);sp=mix(sp,.045,b);}
