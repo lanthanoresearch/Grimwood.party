@@ -6,6 +6,11 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31u', date: '2026-12-31', title: 'The Shrike', items: [
+    'A new monster: the Shrike. It flies. It hangs in the air, carries people off, or falls on them from above. The higher it falls from, the worse it is.',
+    'Listen for its wings. Roofs and thick trees keep you safe. Jump aside at the last moment and it lies helpless for a while. Hit it hard in the air and it comes down.',
+    'Play it yourself, let the AI have it, or let Random choose. It is in the public game too.',
+  ]},
   {id: '2026-12-31t', date: '2026-12-31', title: 'The Skinwalker turns, the Pale One hears', items: [
     'The Skinwalker changes in a new way: its body twists straight into a person\'s, joint by joint. As a person it wears no clothes and looks as dead as the monster.',
     'The Pale One sees by sound. Every noise shows what is around it for a while, and people who move give themselves away. It clicks as fast as you press, and each click reaches further.',
