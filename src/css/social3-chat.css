@@ -57,6 +57,9 @@ html.calm #chT.new svg{animation:none}
 @keyframes micW{from{opacity:.35}to{opacity:1}}
 html.calm .vb.wait svg,html.calm .vm.wait svg{animation:none}
 .vb.kb,#chT[hidden]+.vb.kb{right:calc(16px + var(--sr));top:calc(56px + var(--st));height:38px;pointer-events:none}.vb[hidden]{display:none}
+/* what is wrong with your voice, at the mic button (96f vTip) */
+.vtip{position:fixed;z-index:22;box-sizing:border-box;width:max-content;max-width:min(300px,calc(100vw - 20px));padding:10px 14px;border:1px solid var(--em);border-radius:var(--r);background:rgba(18,19,15,.97);color:var(--ink);font:500 var(--fs-m)/1.35 var(--sans);text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:chIn .15s ease both}.vtip[hidden]{display:none}
+.vtip::before{content:'';position:absolute;left:clamp(12px,var(--ax,50%),calc(100% - 12px));top:-6px;width:10px;height:10px;margin-left:-5px;transform:rotate(45deg);background:inherit;border:solid var(--em);border-width:1px 0 0 1px}.vtip.up::before{top:auto;bottom:-6px;transform:rotate(225deg)}
 /* who is talking */
 .vt{position:fixed;left:calc(16px + var(--sl));top:calc(34% + var(--st));z-index:3;pointer-events:none;display:grid;gap:5px}
 .vt p{display:flex;align-items:center;gap:7px;margin:0;font:600 var(--fs-s)/1 var(--sans);color:var(--ink);text-shadow:0 1px 3px #000,0 0 10px #000;animation:chIn .15s ease both}
@@ -163,7 +166,7 @@ body:has(#pause:not([hidden])) :is(#atp,#atc){display:none}
 body:has(#pause:not([hidden])) #chF{display:none}
 
 /* the opening film: nothing of the chat or the voices over it (owner). The buttons come back with the night (96f chatButtons) */
-#end.fly #chDock,body.cine #chDock,body.cine #chT,body.cine #vB,body.cine #vT,body.cine #phP,body.cine #chF{display:none!important}
+#end.fly #chDock,body.cine #chDock,body.cine #chT,body.cine #vB,body.cine #vT,body.cine #vTip,body.cine #phP,body.cine #chF{display:none!important}
 /* a touch screen in a night: menu, chat and mic are three buttons of one size in a row; the mic's light, its line through and its glow say the rest */
 body.tc .vb{right:calc(14px + var(--sr) + 2*(var(--hit) + 10px));width:var(--hit);padding:0;gap:0;justify-content:center}body.tc .vb span{display:none}body.tc #chT[hidden]+.vb,body.tc.gchat #chT+.vb{right:calc(14px + var(--sr) + var(--hit) + 10px)}
 body.tc #chT{right:calc(14px + var(--sr) + var(--hit) + 10px)}body.tc #pz{right:calc(14px + var(--sr));top:calc(12px + var(--st))}

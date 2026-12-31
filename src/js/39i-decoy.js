@@ -24,7 +24,7 @@ function decoyBegin(e, it) {
   if (it === e.tool) {
     const p = decoySpot(e); e.tool = null; delete it.o; refreshHold(e);
     Object.assign(it, {p, yaw: e.yaw + PI, fly: 0, lean: 0, q: null, stuck: 0, d: [0, 1, 0], set: .01, wk: G.t});
-    if (!G.items.includes(it)) G.items.push(it);
+    if (!G.items.includes(it)) { idFree(it); G.items.push(it) }
     itemDirty(it); emit('snd', {n: 'cloth', p: it.p});
   }
   e.use.t = (it.set || 0) * DECOY_SET;

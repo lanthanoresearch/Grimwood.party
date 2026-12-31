@@ -6,6 +6,16 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31f', date: '2026-12-31', title: 'What the dead leave behind', items: [
+    'When somebody dies, everything they had lies around them, with what was really left in it. Take what you need.',
+    'Voice chat also works when your network blocks direct calls: it then goes through the game\'s server, and is never kept.',
+    'If your microphone is blocked or missing, the button tells you what to do, and you still hear everybody.',
+    'Fire kits can be found in houses and camps now. Before, they were there but nobody could see them. A fire kit and a stick also light a cold campfire.',
+    'The more you carry, the slower you are: about a quarter slower with everything. Strong people feel it less.',
+    'Deer and other animals let you come closer. Creep up slowly on a deer and it stays longer.',
+    'You no longer walk or crouch by yourself after a menu, a new night or a new body, and your first press always counts.',
+    'Things on the ground no longer vanish for some players after somebody comes back to life or the host changes.'
+  ]},
   {id: '2026-12-31e', date: '2026-12-31', title: 'The Pale One', items: [
     'A second monster: white, starved and fast. The host picks it when setting up the night: Monsters, Which monster. Or pick Random, or One of each.',
     'It hunts by sound. With its sight on, everything goes white, and only what moves or makes a noise shows. It is faster then, too.',

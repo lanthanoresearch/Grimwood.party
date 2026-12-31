@@ -117,7 +117,7 @@ Net.on.kicked = m => {
 
 /* ---------- presets: name a setup, keep it, load it later ---------- */
 /* (its name and who can join are not here: they are chosen once, when a game is made, and stay with that game) */
-const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'max', 'mon', 'mk', 'who', 'fill', 'late', 'opt'];
+const PRESET_KEYS = ['mode', 'len', 'last', 'goals', 'flares', 'wake', 'monBack', 'max', 'mon', 'mk', 'who', 'fill', 'late', 'opt'];
 const presets = () => { const L = store.get('presets', []); return Array.isArray(L) ? L.filter(p => p && typeof p == 'object' && p.s) : [] };
 function presetOf() { const s = {}; for (const k of PRESET_KEYS) s[k] = JSON.parse(JSON.stringify(SET[k] ?? null)); return s }
 function presetSum(s) {
@@ -140,6 +140,7 @@ function presetLoad(p) {
   if (!LB.host) return;
   const s = p.s || {}; mixKeep();
   for (const k of PRESET_KEYS) if (k in s && s[k] !== null) SET[k] = JSON.parse(JSON.stringify(s[k]));
+  SET.monBack = s.monBack === true;   // (a setup saved before it was kept: off)
   if (!s.mk) SET.mk = 'b';   // saved before there were two kinds
   if (!MODES[SET.mode] || MODES[SET.mode].pub) SET.mode = 'classic';
   SET.len = LENS.includes(+SET.len) && +SET.len || 20; SET.last = setLast(SET); SET.goals = setGoals(SET); SET.flares = setFlares(SET); if (!WAKE_PICK.includes(+SET.wake)) SET.wake = 0;

@@ -151,7 +151,7 @@ function lvHost() {
       const q = G.t - heard;
       if (q > LV_IDLE) lvFreeze(e, 1); else if (q > LV_LOST && G.rin && G.rin[e.id]) { delete G.rin[e.id]; delete G.inp[e.id] }
     } else {
-      if (G.t - e.lvFrom > LV_LOST && G.rin && G.rin[e.id]) { delete G.rin[e.id]; if (G.inp) delete G.inp[e.id]; NSI.delete(e.id) }   // (nothing heard yet: nobody holds anything)
+      if (G.t - e.lvFrom > LV_LOST && G.rin && G.rin[e.id]) inDrop(e.id);   // (nothing heard yet: nobody holds anything)
       if (G.t - e.lvFrom > LV_NEW) lvFreeze(e, 1);
     }
   }

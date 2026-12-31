@@ -24,6 +24,7 @@ ok('the words at it', ev(`takeTxt({k:'fkit'})`) == 'Pick up fire kit');
 ok('a found one is kept in its loop', J(`takePlan(me,{k:'fkit'}).to`) == 'belt');
 const kits = J(`G.items.filter(i=>i.k=='fkit').map(i=>[i.id,...i.p])`); step(1);
 const kits1 = J(`G.items.filter(i=>i.k=='fkit').map(i=>[i.id,...i.p])`);
+ok('each lies at a real place, near the ground or on a floor or table', kits1.every(k => k.slice(1).every(Number.isFinite)) && J(`G.items.every(i=>i.p.every(Number.isFinite))`));
 ok('some lie in houses and camps', kits1.length > 0 && kits1.length < 14, kits1.length + ' at Normal'); ok('and everybody is told', J(`G.items.filter(i=>i.k=='fkit').every(i=>G.dirty.has(i.id)||G.chg.has(i.id))`));
 ok('to an older page it is a tourniquet, to ours a kit again', J(`(()=>{const w=itWire({id:1,k:'fkit',p:[1,2,3]}),k=w.k;return[k,flareIn(w).k,w.fk]})()`).slice(0, 2).join() == 'tq,fkit');
 
@@ -87,8 +88,12 @@ ev('have(0,1);0'); ok('a branch alone brings it back', act() == 'feed', ev('inte
 ev('mfAll()[0].end=G.t-100;mfAll()[0].out=G.t-9;have(0,1);0'); ok('cold, a branch is not enough', act() != 'feed' && act() != 'mkfire'); ev('have(3,1);0'); step(4); n = 0; while (n++ < 240 && J('mfState(mfAll()[0])') != 2) step(1, {use: 1});
 ok('with the kit the old place burns anew', J('[mfAll().length,mfState(mfAll()[0])]').join() == '1,2');
 
-/* ---- a cold campfire takes a burning torch, never the kit ---- */
-ok('a cold campfire takes a torch, not the kit', J(`(()=>{const r=REGL.find(r=>r.t=='camp');if(!r)return 'none';const k=[r.lit,r.cold];r.lit=null;r.cold=1;const p=fireP(r);put([p[0]+1.2,p[1]-.3,p[2]]);me.pos[1]=terrainH(me.pos[0],me.pos[2]);have(2,1);const a=!!kindleFor(me);have(0,1,2);const x=kindleFor(me);if(x)doUse(me,x);const v=[a,!!x,campLit(r),me.pk.fkit,me.lt.fuel<300];r.lit=k[0];r.cold=k[1];return v})()`).join() == 'false,true,true,0,true');
+/* ---- a cold campfire takes a burning torch, or the kit out of its pouch with a stick (never spent by itself) ---- */
+ok('a cold campfire takes a torch, and the kit on the belt is not touched', J(`(()=>{const r=REGL.find(r=>r.t=='camp');if(!r)return 'none';const k=[r.lit,r.cold];r.lit=null;r.cold=1;const p=fireP(r);put([p[0]+1.2,p[1]-.3,p[2]]);me.pos[1]=terrainH(me.pos[0],me.pos[2]);have(2,1);const a=!!kindleFor(me);have(0,1,2);const x=kindleFor(me);if(x)doUse(me,x);const v=[a,!!x,campLit(r),me.pk.fkit,me.lt.fuel<300];r.lit=k[0];r.cold=k[1];return v})()`).join() == 'false,true,true,0,true');
+{ const v = J(`(()=>{const r=REGL.find(r=>r.t=='camp');const k=[r.lit,r.cold],its=G.items;G.items=[];r.lit=null;r.cold=1;const p=fireP(r),n=mfAll().length;let q=null;for(let i=0;i<16&&!q;i++){const a=i/16*TAU,x=p[0]+sin(a)*1.5,z=p[2]+cos(a)*1.5,t=[x,surf(x,z,p[1]+1),z];const c=[...t];collide(c,.3);if(hypot(c[0]-t[0],c[2]-t[2])<.02)q=[t,a+PI]}put(q[0],q[1]);have(3,1);me.vel=[0,0,0];const x=interact(me);globalThis.CR=[r,k,its,n];return [x&&x.a,x&&x.s,mfFor(me)==null]})()`);
+  ok('with the kit in the hand and a stick it is offered', v[0] == 'mkfire' && v[1] == 'Hold to light the campfire', v.join()); step(5); let k = 0; while (k++ < 260 && !J('campLit(CR[0])')) step(1, {use: 1});
+  ok('and the kit lights that very campfire: one fire of the kit and the stick are gone', J('[campLit(CR[0]),me.pk.fkit,(me.wt||me.tool||{}).k||"",mfAll().length-CR[3]]').join() == 'true,2,,0', J('[campLit(CR[0]),me.pk.fkit,(me.wt||me.tool||{}).k||"",mfAll().length-CR[3]]').join() + ' after ' + (k / 30).toFixed(1) + ' s');
+  ev('CR[0].lit=CR[1][0];CR[0].cold=CR[1][1];G.items=CR[2];have(3);0'); }
 
 /* ---- the creature ---- */
 const lure = (hard, far = 55, tries = 14) => J(`(()=>{G.setup.opt.hard=${hard};let went=0,saw=0;for(let i=0;i<${tries};i++){mfAll().length=0;const p=open_(i%5);const f=mfLight(p,me.id);f.t0=G.t-20;const a=i*1.7;M.pos=[p[0]+sin(a)*${far},0,p[2]+cos(a)*${far}];M.pos[1]=terrainH(M.pos[0],M.pos[2]);M.state='ok';if(!los(add(M.pos,[0,2.8,0]),add(p,[0,.7,0]))&&!los(add(M.pos,[0,2.8,0]),add(p,[0,2.2,0])))continue;saw++;const Q={};mfLure(M,Q);if(Q.wild&&Q.wild.go)went++}G.setup.opt.hard=1;return[went,saw]})()`);
