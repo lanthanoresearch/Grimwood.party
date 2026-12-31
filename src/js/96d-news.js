@@ -6,6 +6,12 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-31m', date: '2026-12-31', title: 'More for the end map', items: [
+    'On phones the map at the end of a night has buttons for closer, further and the whole night. Two fingers work even if one of them is beside the map.',
+    'How to play no longer stays open over the results.',
+    'In the public game there is more time with the results: about 20 seconds at least.',
+    'Settings, Game shows your version, with a button to get the newest one. Playing alone, a waiting update installs when you press Play again.'
+  ]},
   {id: '2026-12-31l', date: '2026-12-31', title: 'Poorer eyes, and a click of its own', items: [
     'The Pale One sees about half as far as the Beast now. Use its sound sight to find people.',
     'As the Pale One you can click whenever you want, with the button the Beast roars with. It shows you the woods for a moment, but people can hear it. With its sound sight on, it still clicks by itself.'
