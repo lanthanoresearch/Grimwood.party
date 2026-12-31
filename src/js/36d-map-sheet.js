@@ -28,7 +28,7 @@ function mapSkin(x, y, K) {
   if (far) { Z -= .17 * far * far * (1 + L); Y -= .10 * far * far * (1 + .8 * L) }
   Z += (.05 * L + .035 * K.st) * C + (.3 * L + .7 * K.st) * .0034 * (sin(x * 27 + K.sd) * sin(y * 21 + K.sd * 1.7) + .6 * sin(x * 47 - y * 31 + K.sd));   // curled corners, cockles
   const g = K.g; if (g > .004) {
-    const p = (x * K.wx + y * K.wy) * 8.5 - K.ph, k = F * g * (.005 + .0125 * g), q = C * g * (.022 + .082 * g) * (.6 * K.wn + .72 * sin(K.ph * 1.63 + (x > 0 ? 1.9 : 0) + (y > 0 ? .8 : 4)));
+    const p = (x * K.wx + y * K.wy) * 8.5 - K.ph, k = F * g * (.005 + .0125 * g), q = C * g * (.030 + .098 * g) * (.6 * K.wn + .72 * sin(K.ph * 1.63 + (x > 0 ? 1.9 : 0) + (y > 0 ? .8 : 4)));
     Z += K.wn * g * F * F * .062 + k * (sin(p) + .5 * sin(p * 2.3 + x * 4 + K.sd)) + q; X += K.wx * g * F * F * .011 - Math.sign(x) * abs(q) * .4; Y += K.wy * g * F * F * .008 - Math.sign(y) * abs(q) * .4;
   }
   if (K.fo > 0) { X *= cos(K.fo); Z += (A - .5) * .25 * sin(K.fo) }   // drawn together like an accordion
