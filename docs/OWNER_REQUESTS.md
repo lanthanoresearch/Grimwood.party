@@ -1006,3 +1006,7 @@ missing above. They are newer than message 54 or were sent between the numbered 
 > Can you use more machines or cloud stuff? Or if that uses too much more, I want to do it, but if it can just speed it up, that might be worth it.
 
 > So are you saying that might make it where things go farther and cost less?
+
+**369.**
+
+> If you can do that, can you try getting pretty much everything running if you can? Obviously don't max out my usage early, but I'd like some of the bigger stuff done along with the fixes and stuff like that. But be experienced and realistic with it.
