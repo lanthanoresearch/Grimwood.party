@@ -1,8 +1,8 @@
 // The second monster, the Pale One (docs/work/monsters.md): how it is chosen and cast, what makes it different, its
 // senses and what is fair about them, its voice, and that old pages and saved nights still work. Logic only, in Node.
-// Usage: node scripts/test-pale.mjs [part=cast,body,sense,voice,net,night]
+// Usage: node scripts/test-pale.mjs [part=cast,body,sense,click,voice,net,night]
 import {bootNode} from './lib-node-game.mjs';
-const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,body,sense,voice,net,night').split(','), P = k => PART.includes(k);
+const PART = ((process.argv.find(a => a.startsWith('part=')) || '').slice(5) || 'cast,body,sense,click,voice,net,night').split(','), P = k => PART.includes(k);
 let fails = 0; const ok = (c, w, more) => { console.log((c ? 'ok   ' : 'FAIL ') + w + (c || more === undefined ? '' : ' :: ' + JSON.stringify(more))); if (!c) fails++ };
 const g = await bootNode({role: 'h', seed: 5, day: false, pre: "SET.mon=2;SET.mk='o';SET.wake=0"});
 const E = s => g.ev(s), J = s => JSON.parse(E(`JSON.stringify(${s})`));
@@ -71,8 +71,9 @@ if (P('sense')) {
   const kn = o => J(`(()=>{const m=__p,h=__at(6,${o}),A=mkMonAI(0),I={...IDLE},t0=G.t,a0=m.ai,y0=[m.look,m.yaw];let q=0;m.ai=A;A.tk=0;m.look=m.yaw=0;hunters().forEach(x=>{if(x!==h){x.pos=[m.pos[0]+400,0,m.pos[2]];x.pos[1]=terrainH(x.pos[0],x.pos[2])}});for(let i=0;i<150;i++){T0+=1/30;G.t+=1/30;m.pow=1;m.eye=1;A.tk-=1/30;stirOf(h);monAI(m,A,I,1/30);const K=A.know.get(h.id);if(K)q=max(q,K.q)}m.pow=0;m.eye=0;m.anim=null;m.ai=a0;[m.look,m.yaw]=y0;G.t=t0;return q})()`);
   const k0 = kn('{}'), k1 = kn('{vel:[2,0,0]}'); ok(k0 === 0 && k1 > 0, 'its AI never learns of somebody who stands still and quiet 6 m before it, of somebody walking it does', [k0, k1]);
   ok(E(`(__p.pow=1,monSees(__p,__at(3.5)))===paleSee(__p,__h)&&(__p.pow=0,monSees(__p,__h)===senseSee(__p,__h))`), 'with it off it sees by the light there is, as anybody');
-  /* the plain sight of every kind: people's own times see (39b) */
-  ok(E(`MTYPES.every(t=>t.see==1.25)&&senseSee.toString().includes('mtOf(v).see')`) && E(`(()=>{const h=__at(8,{vel:[2,0,0]}),o=hunters()[0];const p=__p.pow;__p.pow=0;const R=[];for(let d=4;d<90;d+=.5){__at(d,{vel:[2,0,0]},.1);R.push([d,senseSee(__p,h)])}__p.pow=p;return R.some(r=>r[1]>0)})()`), 'plain sight: 1.25 times a person\'s, for both');
+  /* the plain sight of every kind: people's own times see (39b). The Pale One's is half the Beast's (owner message 363) */
+  const eye = k => E(`(()=>{const m=__${k},p=m.pow,at=m.pos,n0=16;m.pow=0;WX.force=1;let sum=0;for(let a=0;a<n0;a++){let far=0;const x0=__b.pos[0],z0=__b.pos[2];m.pos=[x0,terrainH(x0,z0),z0];for(let d=5;d<90;d+=.5){const x=x0+sin(a/n0*TAU)*d,z=z0+cos(a/n0*TAU)*d;setState(__h,'ok');__h.pos=[x,terrainH(x,z),z];__h.vel=[1.8,0,0];SENSE.L.clear();if(d<seeReach(senseLight(__h))*mtOf(m).see*wxSee())far=d}sum+=far}m.pow=p;m.pos=at;WX.force=null;return round(sum/n0*10)/10})()`), e1 = eye('b'), e2 = eye('p');
+  ok(E(`MTYPES[0].see==1.25&&MTYPES[1].see==.625&&senseSee.toString().includes('mtOf(v).see')`) && e2 > 4 && Math.abs(e2 / e1 - .5) < .1, `plain sight: the Pale One makes people out from half as far as the Beast (${e2} m to ${e1})`);
   /* it comes close: whoever keeps still for it holds their breath, before the Beast (or on the move) they may scream */
   const scr = (k, o) => E(`(()=>{let n=0;const f=fxHook,h=__h,e0=emit;for(let j=0;j<40;j++){for(const x of hunters())if(x!==h){x.pos=[__p.pos[0]+400,0,__p.pos[2]];x.mSeen={}}__at(6,${o},.3);STIR.m.delete(h);h.vel=${o}.vel||[0,0,0];h.mSeen={};h.scrAt=null;h.stT=0;h.scrN=0;const m=__${k},p0=m.pos;m.pos=[...__p.pos];monFright(m,1/30);if(h.scrAt!=null)n++;h.scrAt=null;m.pos=p0}return n})()`);
   const s0 = scr("p", "{}") + scr("p", "{yaw:9}"), s1 = scr('p', '{vel:[4,0,0]}'), sb = scr('b', '{}'); ok(s0 === 0 && s1 > 5 && sb > 5, 'nobody who keeps still for it screams with fright as it comes close', [s0, s1, sb]);
@@ -93,6 +94,32 @@ if (P('sense')) {
   const clicks = on => E(`(()=>{let n=0;const f=emit;const o=G.ev.length;__p.pow=${on};__p.clk=0;for(let i=0;i<300;i++)paleClicks(__p,1/30);return G.ev.slice(o).filter(e=>e.n=='pclick').length})()`);
   const c1 = clicks(1), c0 = clicks(0); ok(c1 >= 1 && c1 <= 4 && c0 == 0, `it clicks every few seconds while it sees sound (${c1} in ten seconds, ${c0} without)`);
 }
+if (P('click')) {
+  /* at will, on the button the Beast roars with (owner message 363) */
+  E(`for(const e of G.ents)e.ai=null;window.__c=(m,I,n=1)=>{const o=G.ev.length;for(let i=0;i<n;i++)paleClicks(m,1/30,I);return G.ev.slice(o).filter(e=>e.n=='pclick')};window.__rs=(pow=0)=>{const m=__p;setState(m,'ok');m.pow=m.eye=pow;m.clk=99;m.clkR=0;m.roarT=0;m.ai=null;return m};0`);
+  const c = J(`(()=>{const m=__rs();const a=__c(m,{roar:1}),b=__c(m,{roar:1},60);m.clkR=0;const d=__c(m,{roar:1});return {a:a.length,v:a[0]&&a[0].v,id:a[0]&&a[0].id===m.id,b:b.length,d:d.length}})()`);
+  ok(c.a == 1 && c.v == 2 && c.id && c.b == 0 && c.d == 1, 'one hard click a press, then a short rest', c);
+  const r = J(`(()=>{const T=p=>{const m=__rs(p);__c(m,{roar:1});let n=0;while(!__c(m,{roar:1}).length&&n<999)n++;return n/30};return [T(1),T(0)]})()`); ok(Math.abs(r[0] - 3) < .1 && Math.abs(r[1] - 5) < .1, 'the rest is longer with its sight off', r);
+  ok(E(`(()=>{const m=__rs(1);__c(m,{roar:1});return m.clk>3&&m.clk<6})()`), 'its own clicks go on after it, not on top of it');
+  /* through the whole step: the Beast roars, it clicks, people do not scream at the click */
+  const st = J(`(()=>{const o={};for(const k of ['b','p']){const m=k=='p'?__rs():__b;setState(m,'ok');m.roarT=0;const l=G.ev.length;monsterStep(m,{...IDLE,yaw:m.look||0,pitch:0,roar:1},1/30);o[k]=G.ev.slice(l).map(e=>e.n).filter(n=>/roar|pclick/.test(n))}let f=0;const s0=monRoar;return {...o,scr:hunters().filter(h=>h.scrAt!=null).length}})()`);
+  ok(st.b.join() == 'roar' && st.p.join() == 'pclick', 'the same button: the Beast roars, the Pale One clicks', st);
+  ok(E(`(()=>{const h=hunters()[1];__p.pos=add(h.pos,[4,0,0]);let n=0;for(let i=0;i<30;i++){for(const x of hunters())x.scrAt=x.gaspAt=null;const m=__rs();m.pos=add(h.pos,[4,0,0]);monsterStep(m,{...IDLE,yaw:0,pitch:0,roar:1},1/30);n+=hunters().filter(x=>x.scrAt!=null||x.gaspAt!=null).length}return n})()`) === 0, 'a click frightens no scream out of anybody');
+  ok(E(`(()=>{const o=G.setup.opt.mnv,m=__rs();G.setup.opt.mnv=false;const a=__c(m,{roar:1}).length,w=callOf(m).n,l=G.ev.length;monsterStep(m,{...IDLE,yaw:0,pitch:0,roar:1},1/30);const s=G.ev.slice(l).some(e=>e.n=='roar');G.setup.opt.mnv=o;return !a&&w=='Shriek'&&s})()`), 'a night without special sight: it shrieks instead');
+  ok(E(`callOf(__p).n+callOf(__b).n`) == 'ClickRoar' && E(`(()=>{const g=G.me;G.me=__p;const a=ACT.roar.n,k=tBtns(true).includes('roar'),i=howIcon('roar',1);G.me=__b;const b=ACT.roar.n,q=tBtns(true).includes('roar'),j=howIcon('roar',1);G.me=g;return [a,b,k,q,i,j].join()})()`) == 'Click,Roar,true,false,click,roar', 'its name, picture and touch button');
+  /* the white comes up for one wave when its sight is off, and goes again; whoever stands still is not in it */
+  const w = J(`(()=>{const g=G.me,m=__rs(),h=hunters()[1];G.me=m;ECHO.r.length=0;ECHO.k=0;ECHO.i=0;ECHO.pk=-1;h.pos=add(m.pos,[0,0,6]);h.vel=[0,0,0];T0+=9;stirOf(h);T0+=9;const l=G.ev.length;__c(m,{roar:1});const o=[],rs=ECHO.r.length,q=ECHO.r[0]&&[ECHO.r[0].R,ECHO.r[0].t0-T0,ECHO.r[0].k];let sees=0;for(let i=0;i<120;i++){T0+=1/30;o.push(+echoEase(m,1/30).toFixed(3));if(ECHO.k>.5&&(echoSees(h)||echoAmt(stirOf(h),6)>0))sees++}G.me=g;const st=max(...o.map((v,i)=>i?abs(v-o[i-1]):0));return {rs,q,full:o.filter(v=>v>.97).length/30,end:o[119],sees,st,back:o.findIndex((v,i)=>i>30&&v==0)/30,pow:m.pow}})()`);
+  ok(w.rs == 1 && w.q[0] > 40 && w.q[1] > .2 && w.full > 1 && w.full < 2.2 && w.end === 0 && w.back < 3 && w.st < .12 && !w.pow, 'with its sight off the white comes up for the one wave, softly, and goes again', w);
+  ok(w.sees === 0, '  and who stands still 6 m before it is not in it');
+  /* the shriek its button had: also as it gets up after a real fall */
+  ok(E(`[0,9].map(f=>{const m=__rs();setState(m,'down');m.st=2;m.lie=0;m.go=[m.pos[0],m.pos[2]];m.gwait=0;m.gp=.999;m.downT=2.2;m.flopT=f?G.t+f:0;const l=G.ev.length;monDownStep(m,1/30);m.flopT=0;return m.state+' '+G.ev.slice(l).map(e=>e.n).filter(n=>/roar|growl/.test(n))}).join()`) == 'ok roar,ok growl', 'it comes up shrieking after it was knocked down, not after a tumble');
+  /* others see and hear it at the place it was made */
+  ok(E(`paleSnd('pclick',__p.pos,2,__p.id)+','+paleSnd('pclick',__p.pos,.9,__p.id)`) == 'pclack,pclick', 'its own sound');
+  /* its AI: clicks when it has lost somebody, or looks; not when it sees them */
+  const ai = J(`(()=>{const m=__rs();m.ai=mkMonAI(0);const h=hunters()[1],T=(A,K,d)=>{A={...m.ai,...A,clT:0};const I={};let n=0;const t=G.t;for(let i=0;i<60*30;i++){G.t+=1/30;paleCalls(m,A,I,h,{v:[0,0,0],...K,t:G.t-K.age},d);n+=I.click}G.t=t;return n};const o={seen:T({mode:'strike'},{q:2,age:0},9),lost:T({mode:'strike'},{q:0,age:3},9),look:T({mode:'prowl',rest:-1},{q:0,age:9},40),stalk:T({mode:'prowl',rest:-1},{q:2,age:0},20),wait:T({mode:'ambush'},{q:0,age:9},20)};m.ai=null;return o})()`);
+  ok(ai.seen == 0 && ai.stalk == 0 && ai.wait == 0 && ai.lost >= 5 && ai.lost <= 9 && ai.look >= 2 && ai.look <= 4, 'its AI clicks when it lost somebody and now and then on a search (times a minute)', ai);
+  ok(E(`(()=>{const m=__rs();m.clkP=G.t+1;const h=__at(9,{vel:[4.5,0,0]});const a=monSees(m,h)>=paleSee(m,h);m.clkP=0;return a&&monSees(m,h)===senseSee(m,h)})()`), 'and what it learns by one is what its sight would have shown it');
+}
 if (P('voice')) {
   const S = (n, k, v = 1) => E(`paleSnd('${n}',__${k}.pos,${v},__${k}.id)`);
   ok(S('roar', 'p') == 'pshriek' && S('roar', 'b') == 'roar', 'it shrieks where the Beast roars');
@@ -100,9 +127,9 @@ if (P('voice')) {
   ok(E(`paleSnd('mbreath',__p.pos,1,null)`) == 'pwheeze' && E(`paleSnd('mbreath',__b.pos,1,null)`) == 'mbreath', 'known by where it is when no number comes with it');
   ok(S('mstep', 'p', .2) == 'pcreep' && S('mstep', 'p', 1) == 'pstep', 'creeping is quieter than running');
   /* every sound of it is made, loud enough and clean */
-  const L = J(`(()=>{const L=labAll(labParts()),M=new Map();for(const [n,make,i] of L.J)if(/^(pshriek|pchit|pwheeze|pyelp|ptongue|pslash|pstep|pcreep)$/.test(n)){const x=make(i);let p=0,e=0,b=0;for(const v of x){const a=Math.abs(v);if(!(a<=1.001))b++;p=Math.max(p,a);e+=v*v}M.set(n,[...(M.get(n)||[]),[+(x.length/L.SR).toFixed(2),+p.toFixed(2),+Math.sqrt(e/x.length).toFixed(3),b]])}return [...M]})()`);
-  ok(L.length == 8 && L.every(([, v]) => v.length >= 3 && v.every(([d, p, e, b]) => d > .2 && p > .4 && e > .01 && !b)), 'every sound is there in at least three takes, none silent or broken', L);
-  ok(new Set(Object.values(J(`Object.fromEntries(Object.entries(SND).filter(([k])=>/^p(shriek|chit|wheeze|yelp|click|slash|step|creep)$/.test(k)).map(([k,v])=>[k,v[0]]))`))).size == 8, 'and each has its place in the list of sounds');
+  const L = J(`(()=>{const L=labAll(labParts()),M=new Map();for(const [n,make,i] of L.J)if(/^(pshriek|pchit|pwheeze|pyelp|ptongue|pclack|pslash|pstep|pcreep)$/.test(n)){const x=make(i);let p=0,e=0,b=0;for(const v of x){const a=Math.abs(v);if(!(a<=1.001))b++;p=Math.max(p,a);e+=v*v}M.set(n,[...(M.get(n)||[]),[+(x.length/L.SR).toFixed(2),+p.toFixed(2),+Math.sqrt(e/x.length).toFixed(3),b]])}return [...M]})()`);
+  ok(L.length == 9 && L.every(([, v]) => v.length >= 3 && v.every(([d, p, e, b]) => d > .2 && p > .4 && e > .01 && !b)), 'every sound is there in at least three takes, none silent or broken', L);
+  ok(new Set(Object.values(J(`Object.fromEntries(Object.entries(SND).filter(([k])=>/^p(shriek|chit|wheeze|yelp|click|clack|slash|step|creep)$/.test(k)).map(([k,v])=>[k,v[0]]))`))).size == 9, 'and each has its place in the list of sounds');
 }
 if (P('net')) {
   const n = J(`(()=>{const s=JSON.parse(JSON.stringify(G.setup)),f=JSON.parse(JSON.stringify(fullState()));const k=monsters().map(m=>[m.id,mtypeOf(m)]);for(const d of s.ents)delete d.late;const was=LB.host;startMatch(s,f);const k2=monsters().map(m=>[m.id,mtypeOf(m),m.maxLife]);return {k,k2,rig:monsters().map(m=>m.rig.constructor.name)}})()`);

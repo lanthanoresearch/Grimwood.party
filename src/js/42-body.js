@@ -273,7 +273,10 @@ function monDownStep(m, dt) {
   if (m.away) { m.gp = max(0, m.gp - dt * .6); return }   // disconnected: it stays down (94c-leave)
   const left = max(m.flopT > G.t ? .55 : .7, (m.downT || 2.8) - m.st + .4);
   m.gp = min(1, m.gp + dt / left);
-  if (m.gp >= 1) { standUp(m); emit('snd', {n: 'growl', p: m.pos, id: m.id}) }
+  if (m.gp >= 1) { standUp(m);
+    /* the Pale One comes up shrieking (its button clicks, 53b), but not from a mere tumble off a trunk */
+    const sh = isPale(m) && !(m.flopT > G.t); if (sh) m.roarT = 1.6; emit('snd', {n: sh ? 'roar' : 'growl', p: m.pos, id: m.id});
+  }
 }
 /* push the creature's balance by s toward world angle a (adds to what it has already lost, the way people's does) */
 function monTip(m, s, a) {
