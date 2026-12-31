@@ -7,7 +7,7 @@
 const SKIN_HIDE = `
 /* the relief of the hide in metres at p: split open in long tears, crazed like old leather, pores. kf: how much of the two finer
    nets a pixel can hold */
-float skH(vec3 p,vec2 kf){float w=fb(p*5.),c=abs(fb(vec3(p.x*10.,p.y*5.5,p.z*10.)+w*2.4)-.5);float m=smoothstep(.50,.66,fb(p*3.1+17.))*smoothstep(.36,.58,v3(p*12.+31.)),h=-.0085*smoothstep(.055*m,.0,c-.001)*m+.0030*smoothstep(.10,.05,c)*m;
+float skH(vec3 p,vec2 kf){float w=fb(p*5.),c=abs(fb(vec3(p.x*15.,p.y*2.7,p.z*15.)+w*1.5)-.5);float m=smoothstep(.50,.66,fb(p*3.1+17.))*smoothstep(.36,.58,v3(p*12.+31.)),h=-.0085*smoothstep(.055*m,.0,c-.001)*m+.0030*smoothstep(.10,.05,c)*m;
  h+=(w-.5)*.006;if(kf.x>0.){vec3 q=p*vec3(120.,15.,120.)+vec3(2.6,.8,2.6)*(v3(p*21.)*2.-1.);float k=1.-abs(v3(q)*2.-1.),br=smoothstep(.30,.62,v3(p*14.+9.));h-=(.0013*k*k*k*k*br+.0009*v3(p*vec3(74.,60.,74.)+5.))*kf.x;}
  if(kf.y>0.)h+=(.0006*v3(p*330.)-.0006*smoothstep(.62,.80,v3(p*150.+3.)))*kf.y;return h;}
 vec3 skN(vec3 p,vec3 n,vec2 kf,float e,out float h0){vec3 a=normalize(cross(n,abs(n.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),b=cross(n,a);h0=skH(p,kf);return -((skH(p+a*e,kf)-h0)*a+(skH(p+b*e,kf)-h0)*b)/e;}
