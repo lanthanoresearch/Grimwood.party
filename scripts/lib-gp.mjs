@@ -28,7 +28,7 @@ async function boot2(b, {out, role, w, h, day, quality, pre, seed, touch}) {
   /* seed=N: Math.random is a seeded generator (the game binds it at load), so a run can be repeated exactly;
      window.__seed(n) re-seeds it between cases */
   if (seed) await p.addInitScript(s => { let a = s >>> 0; window.__seed = n => { a = n >>> 0 }; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }, seed);
-  await p.goto('file://' + resolve('index.html'));
+  await p.goto('file://' + resolve('index.html'), {timeout: 240000});
   await p.waitForFunction(() => window.__E, null, {timeout: 120000});
   await p.evaluate(() => window.__ready);
   const E = s => p.evaluate(s => window.__E(s), s);
