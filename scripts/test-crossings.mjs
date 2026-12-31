@@ -6,13 +6,12 @@
 //          the wood is slippery
 //   deck   over every bridge of a wood, whole and broken: a person walks over the whole ones without a hitch, a rail holds a
 //          walk, a jump at a run clears the washed out middle, a deck too low for your head cannot be walked under
-//   nat    the natural ways (22c): every dam, jam, rope, creek log and leaning tree of a wood is walked; two people push a dead tree
-//          over, one cannot; it is a log everyone can use from then on, on a page that joins later too
+//   nat    the natural ways (22c): every dam, jam, rope, creek log and leaning tree of a wood is walked; an axe fells a dead tree
+//          that leans over the water, pushing does not; it is a log everyone can use from then on, on a page that joins later too
 //   dry    gullies: people get down and up the sides of one on foot, and the AI crosses them, by what lies across when it is near
 //   rope   across the rapid: with a hand on the rope you wade it, without one the water takes you
 //   ice    the ice-cold shallows: thin ice breaks underfoot, the cold gets into you and leaves you again
-//   heavy  the creature on logs: a thin one breaks under it, a thick one holds, and a page that joins later has the same pieces;
-//          an AI person comes and helps someone who is pushing a dead tree
+//   heavy  the creature on logs: a thin one breaks under it, a thick one holds, and a page that joins later has the same pieces
 //   break  an old bridge under the creature comes down; everyone on it and what lay on it falls; a page that joins later
 //          (spansPack / spansUnpack) has the same bridge
 // Usage: node scripts/test-crossings.mjs [fit] [seeds=40]
@@ -115,11 +114,12 @@ if (on('nat')) {
       if(N.k=='ramp'){add('ramp up',walk([N.l.a[0],N.l.a[2]],[N.l.b[0],N.l.b[2]],{},40));add('ramp down',walk([N.l.b[0],N.l.b[2]],[N.l.a[0],N.l.a[2]],{},40))}
       if(N.k=='rope')add('rope',walk([N.a[0]+.4*(N.b[2]-N.a[2])/N.ln,N.a[2]-.4*(N.b[0]-N.a[0])/N.ln].map(v=>v===v?v:0),[N.b[0],N.b[2]],{},1))}
     for(const l of NLOGS)if(l.creek)add('creek log',walk([l.a[0],l.a[2]],[l.b[0],l.b[2]],{},40));
-    const H=hunters().filter(h=>h!==me)[0],sn=NATS.filter(n=>n.k=='snag');let HM=null;{const f=hunterStep;hunterStep=(e,I,dt)=>f(e,e===H&&HM?{...I,mx:HM[0],mz:HM[1]}:I,dt)}const push=(N,n)=>{__on(SPANS[0],1);const d=[sin(N.yaw),cos(N.yaw)],at=(e,s)=>{e.pos=[N.x-d[0]*(N.r+.36)+d[1]*s,0,N.z-d[1]*(N.r+.36)-d[0]*s];e.pos[1]=surf(e.pos[0],e.pos[2],1e4);e.vel=[0,0,0];e.wv=[0,0];e.state='ok';e.ground=true;e.yaw=e.look=N.yaw};at(me,.12);if(n>1)at(H,-.2);let t=0;for(;t<30*8&&N.st!=2;t++){HM=n>1?d:null;if(n>1){if(t%15==0)at(H,-.2)}else H.pos=[N.x+60,0,N.z];const x=N.x-me.pos[0],z=N.z-me.pos[2],l=hypot(x,z);__frame(1/30,{mx:x/l,mz:z/l})}return{st:N.st,t:+(t/30).toFixed(1)}};
-    if(sn[0]){o.one=push(sn[0],1);o.two=push(sn[0],2);const l=sn[0].l;o.log=walk([l.a[0],l.a[2]],[l.b[0],l.b[2]],{stance:1,crouch:1},60);o.nar=l.R?rvNarrows(l.R).some(n=>n.key=='l'+l.i):1;o.pk=JSON.stringify(spansPack())}
+    /* the dead tree over the water: two people pressing against it move nothing any more (owner message 301), an axe brings it down */
+    const H=hunters().filter(h=>h!==me)[0],sn=NATS.filter(n=>n.k=='snag'),N=sn[0];if(N){const d=[sin(N.yaw),cos(N.yaw)],at=(e,q)=>{e.pos=[N.x-d[0]*(N.r+.5)+d[1]*q,0,N.z-d[1]*(N.r+.5)-d[0]*q];e.pos[1]=surf(e.pos[0],e.pos[2],1e4);e.vel=[0,0,0];e.wv=[0,0];e.state='ok';e.life=100;e.ground=true;e.yaw=e.look=N.yaw};
+      me.tool=null;let t=0;for(;t<30*6;t++){if(t%15==0){at(me,.12);at(H,-.2)}__frame(1/30,{mx:d[0],mz:d[1],use:1})}o.push=N.st;H.pos=[N.x+60,0,N.z];me.tool={id:990,k:'axe'};me.lt=null;refreshHold(me);for(t=0;t<30*100&&N.st!=2;t++){if(t%45==0&&!N.st)at(me,0);me.en=100;__frame(1/30,{atk:1,yaw:N.yaw,pitch:0})}o.cut={st:N.st,t:+(t/30).toFixed(1)};me.tool=null;const l=N.l;o.log=walk([l.a[0],l.a[2]],[l.b[0],l.b[2]],{stance:1,crouch:1},60);o.nar=l.R?rvNarrows(l.R).some(n=>n.key=='l'+l.i):1;o.pk=JSON.stringify(spansPack())}
     return JSON.stringify(o)})()`));
   for (const k of ['dam', 'jam', 'ramp up', 'ramp down', 'creek log']) { const a = R[k] || []; check(k, a.length ? a.filter(r => r.ok && !(k == 'dam' && r.wet > .3)).length >= a.length * (k == 'jam' || k == 'creek log' ? .8 : 1) : k != 'creek log', a.map(r => `${r.ok ? '' : 'NOT OVER '}${r.t}s dy ${r.y}${r.wet ? ' wet ' + r.wet : ''}${r.down ? ' fell' : ''}`).join(' | ') || 'none in this wood') }
-  if (R.one) { check('one person cannot push the dead tree over', R.one.st == 0); check('two can', R.two.st == 2, R.two.t + ' s'); check('and it can be crossed', R.log.ok, JSON.stringify(R.log)); check('by the AI too', R.nar); check('and it is in what a new page gets', /\],\[\d/.test(R.pk), R.pk) }
+  if (R.cut) { check('two people cannot push the dead tree over', R.push == 0); check('an axe brings it down', R.cut.st == 2 && R.cut.t > 5, R.cut.t + ' s'); check('and it can be crossed', R.log.ok, JSON.stringify(R.log)); check('by the AI too', R.nar); check('and it is in what a new page gets', /\],\[\d/.test(R.pk), R.pk) }
 }
 if (on('dry')) {
   let n = 0, ways = 0, foot = [0, 0], ai = [0, 0, 0], sec = 0, late = []; for (const seed of arg('dry') ? [arg('dry')] : ['DRY1', 'DRY2']) {
@@ -177,11 +177,9 @@ if (on('heavy')) {
     for(const l of LOGID.slice(0,16)){if(l.half||l.l<7||l.r>=LOG_THIN&&l.r<LOG_SOFT)continue;const k=l.r<LOG_THIN?'thin':'thick';setState(m,'ok');m.anim=null;m.life=900;const ux=sin(l.yaw),uz=cos(l.yaw);l.st_=0;m.pos=[l.a[0]-ux*.5,0,l.a[2]-uz*.5];m.pos[1]=surf(m.pos[0],m.pos[2],1e4);m.vel=[0,0,0];m.ground=true;m.yaw=m.look=l.yaw;m.rig=new Rig(1);
       for(let j=0;j<360&&!l.brk;j++){const w=(m.pos[0]-l.a[0])*ux+(m.pos[2]-l.a[2])*uz,u=(m.pos[0]-l.a[0])*uz-(m.pos[2]-l.a[2])*ux;if(w>l.l)break;const c=clamp(-u*1.2,-.5,.5);I={mx:ux+uz*c,mz:uz-ux*c};__frame(1/30,{})}o[k][1]++;o[k][0]+=l.brk?1:0}
     const X=JSON.stringify(spansPack());o.n=JSON.parse(X)[2].length;monMinds=mm;aiThink=at;
-    /* the push: me at the tree, an AI person 14 m off with nothing on their mind; the creature far away */
-    m.ai=null;const me=G.me,h=hunters().find(h=>h!==me),N=NATS.filter(n=>n.k=='snag'&&!n.st)[1],s=sin(N.yaw),c=cos(N.yaw);m.pos=[N.x+300,0,N.z];for(const [e,b] of [[me,.9],[h,14]]){setState(e,'ok');e.life=e.en=100;e.pos=[N.x-s*(N.r+b),0,N.z-c*(N.r+b)];e.pos[1]=surf(e.pos[0],e.pos[2],1e4);e.vel=[0,0,0];e.wv=[0,0];e.ground=true;e.yaw=e.look=N.yaw}h.ai=mkHumAI(1);
-    let t=0;for(;t<30*40&&N.st!=2;t++){m.pos=[N.x+300,0,N.z];__frame(1/30,{mx:s,mz:c})}o.push=[N.st,t/30,h.psh?1:0];o.X=X;return JSON.stringify(o)})()`));
+    o.X=X;return JSON.stringify(o)})()`));
   const J = nodeSim({seed: 'T1', land: 1, ai: 0, hunters: 3, rand: 9}), same = J.ev(`(()=>{const X=${r.X};spansUnpack(X);return JSON.stringify(spansPack()[2])==JSON.stringify(X[2])&&X[2].every(q=>!RLOGS.includes(LOGID[q[0]])&&NLOGS.filter(l=>l.half).length>=2)})()`);
   check('a thin log breaks under the creature', r.thin[1] > 1 && r.thin[0] >= r.thin[1] * .8, `${r.thin[0]} of ${r.thin[1]}`); check('  a thick one holds', r.thick[1] > 0 && r.thick[0] == 0, `${r.thick[0]} of ${r.thick[1]} broke`);
-  check('someone who joins later has the same broken logs', same && r.n > 0, `${r.n}`); check('an AI person comes and helps push a dead tree', r.push[0] == 2, `${r.push[1].toFixed(0)} s`);
+  check('someone who joins later has the same broken logs', same && r.n > 0, `${r.n}`);
 }
 console.log(bad ? `${bad} failed` : 'all good'); process.exit(bad ? 1 : 0);

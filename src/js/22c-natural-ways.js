@@ -8,10 +8,10 @@
      ramp     a dead tree leaning on a cliff: a steep way up or down
      rope     a rope across water too fast to stand in, from post to post: with a hand on it you can wade it (88c)
      ice      a reach of still water with thin ice along its banks, and a cold that goes right through you (88d)
-     snag     a dead tree that leans over the water: push it (the creature alone, or two people) and it falls across
-              and stays there for the night
+     snag     a dead tree that leans over the water: cut it with an axe (or the creature beats it down) and it falls
+              across and stays there for the night
    All of it is made with the world (natBuild, from spansBuild), the same on every page. What it does to who is on it is
-   in 88-crossings (balance, pushing, the fall of a snag). Logs are solid through the chunks (clogs: surf and
+   in 88-crossings (balance, the fall of a snag). Logs are solid through the chunks (clogs: surf and
    collide in 20-world); only this file draws them. */
 let NLOGS = [], NATS = [], NATF = [];      /* logs that are not RLOGS; everything else {k, x, z, ...}; what is moving now */
 const DAMW = 1.25, ROPEB = { hip: .93, lw: .28, tw: .4, m: 72, V: .073 };   /* (an ordinary body, to judge a current by) */
@@ -161,7 +161,7 @@ function natMeshes() {
 const _nq = (x, y, z) => m3q([...x, ...y, ...z]);
 /* how a snag stands or falls just now: its line from the root end */
 function natPose(N) {
-  const f = N.st == 1 ? min(1, (G.t - N.t0) / N.T) : 0, l = N.l, end = atan2(l.b[1] - l.a[1], l.l), a = N.st == 2 ? end : lerp(PI / 2 - N.lean - (N.tilt || 0), end, f ** 3.2), c = cos(a), s = sin(a), d = [sin(N.yaw) * c, s, cos(N.yaw) * c], r = N.r;
+  const f = N.st == 1 ? min(1, (G.t - N.t0) / N.T) : 0, l = N.l, end = atan2(l.b[1] - l.a[1], l.l), a = N.st == 2 ? end : lerp(PI / 2 - N.lean - (N.tilt || 0) - (N.cd || 0) * .1, end, f ** 3.2), c = cos(a), s = sin(a), d = [sin(N.yaw) * c, s, cos(N.yaw) * c], r = N.r;
   const o = [N.x, lerp(N.y + .05, l.a[1], f), N.z]; return { ...l, a: o, b: madd(o, d, l.l), r };
 }
 /* logs, dams, ropes and snags into the frame's batches (called by spanBatch, so wherever the bridges are drawn, they are) */

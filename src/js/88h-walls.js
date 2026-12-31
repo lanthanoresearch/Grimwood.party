@@ -11,8 +11,8 @@ const WALL_KEEP = {barn: [[0, 0, 1.3], [2, 0, 1.3], [3, 0, 1.3]], cabin: [[3, 1.
 /* the doors that stand open beside a wall (they go with it): the same lines that stop you (20-world SEG) */
 const WALL_LEAF = {barn: barnSeg.slice(-2), cabin: cabinSeg.slice(-1), house: FARMH.leaf};
 const WALL_Y = {barn: [.06, 2.62], cabin: [0, 2.12], house: [.18, 2.5]}, WALL_HW = 1.12;
-/* what is built into them (a table, a bed) and drawn with them: [x, z, half width, half length, top, how much it takes]. In the lists it is wall number 100 and up */
-const WALL_FIT = {barn: [[2.9, -3.6, .8, 1.6, .5, 1.6]], cabin: [[1.75, -2.2, .72, .95, .66, 2], [-1.8, -1.2, .55, .85, .75, 1.4], [-1.2, .4, .18, .18, .42, .4]], house: []};
+/* what is built into them (a table, a bed) and drawn with them: [x, z, half width, half length, top, how much it takes, 1: a post, it carries (88u)]. In the lists it is wall number 100 and up */
+const WALL_FIT = {barn: [[2.9, -3.6, .8, 1.6, .5, 1.6], ...[-4.48, 0, 4.48].flatMap(x => [-6.45, 0, 6.45].filter(z => x || z < 1).map(z => [x, z, .11, .11, 3.3, 2.5, 1]))], cabin: [[1.75, -2.2, .72, .95, .66, 2], [-1.8, -1.2, .55, .85, .75, 1.4], [-1.2, .4, .18, .18, .42, .4]], house: []};
 const wallKey = r => (r.i + 500) * 1000 + r.j + 500;
 /* this night's broken walls: building -> {r, holes, seg, box, hol, way, dm} */
 function wallsOf() { if (!PROPS.walls) PROPS.walls = new Map(); return PROPS.walls }
@@ -25,12 +25,14 @@ const wallPt = (k, c, t) => k == 'u' ? [t, c] : [c, t];
 
 /* where a hole goes when wall n is struck at t: [from, to], a whole window or door beside it goes too */
 function wallSpan(r, n, t) {
-  const [k, c, a, b] = WALL_RUN[r.t][n]; for (const [m, q, d] of WALL_KEEP[r.t]) if (m == n && abs(t - q) < d) t = q + (t < q ? -d : d);
+  const [k, c, a, b] = WALL_RUN[r.t][n], hit = t; for (const [m, q, d] of WALL_KEEP[r.t]) if (m == n && abs(t - q) < d) t = q + (t < q ? -d : d);
   let t0 = max(a + .32, t - WALL_HW), t1 = min(b - .32, t + WALL_HW); if (t1 - t0 < 2.1) { if (t0 < a + .4) t1 = t0 + 2.1; else t0 = t1 - 2.1 }
   const L = segR(r).filter(s => wallOn(s, k, c)).map(s => k == 'u' ? [min(s[0], s[2]), max(s[0], s[2])] : [min(s[1], s[3]), max(s[1], s[3])]).sort((p, q) => p[0] - q[0]);
   /* what is left between two openings must be worth calling a wall */
   for (let i = 0; i < L.length - 1; i++) { const [g0, g1] = [L[i][1], L[i + 1][0]]; if (g1 - g0 < 1.1 && g1 > t0 - .3 && g0 < t1 + .3) { t0 = min(t0, g0); t1 = max(t1, g1) } }
   for (const [p, q] of L) { if (p < t0 && q > t0 && t0 - p < .4 && p > a + .3) t0 = p; if (q > t1 && p < t1 && q - t1 < .4 && q < b - .3) t1 = q }
+  /* all of that is gone already: what still stands there, by a corner, a post or another wall, goes too (every wall can be knocked down) */
+  if (!L.some(([p, q]) => min(q, t1) - max(p, t0) > .12)) { const m = L.find(([p, q]) => hit > p - .05 && hit < q + .05); if (m) return [max(m[0], min(hit - WALL_HW, m[1] - 2 * WALL_HW)), min(m[1], max(hit + WALL_HW, m[0] + 2 * WALL_HW))] }
   return [t0, t1];
 }
 const wallOn = (s, k, c) => k == 'u' ? abs(s[1] - c) < 1e-6 && abs(s[3] - c) < 1e-6 : abs(s[0] - c) < 1e-6 && abs(s[2] - c) < 1e-6;
@@ -41,6 +43,7 @@ function wallLeaves(t, n, t0, t1) {
 }
 /* the hole is there from now on (everybody; old: it was there when you came) */
 function wallDo(r, n, t0, t1, dx, dz, v, old) {
+  if (n >= 300) return !!r && !!WALL_RUN[r.t] && downDo(r, n, t0, dx, dz, v, old);   /* all of it (88u) */
   if (n >= 200) return !!r && roofDo(r, n, t0, t1, dx, dz, v, old);   /* a piece of the roof (88m) */
   if (!r || !WALL_RUN[r.t] || !(n < 100 ? WALL_RUN[r.t][n] : WALL_FIT[r.t][n - 100])) return false; smashList(); const M = wallsOf(), key = wallKey(r); let W = M.get(key); if (!W) M.set(key, W = {r, holes: [], dm: {}, g: null});
   if (n >= 100) { const F = WALL_FIT[r.t][n - 100]; if (W.holes.some(h => h.n == n)) return false; const hole = {n, t0, t1, d: [dx, dz], v, lv: []}; W.holes.push(hole); W.box = boxR(r).filter(b => !(b[0] == r.t && abs(b[1] - F[0]) < .01 && abs(b[2] - F[1]) < .01)); W.seg = segR(r); W.hol = holR(r); wallHeap(W, hole, F[0], F[1], .4, old); return true }
@@ -64,7 +67,7 @@ function wallHeap(W, hole, u, w, y, old) {
   HEAPS.push({P, dx: hole.d[0], dz: hole.d[1], v: hole.v, old, t: 0, b: null, m: null, W, hole, o: [ox, r.h + y, oz]});
 }
 /* posts, a stove, a chimney, a table that is part of a building: in the way of a walker there? (50-ai steer) */
-function fitAt(x, y, z, rad, M) { const r = structAt(x, z); if (!r || !HOUSE[r.t] || y > r.h + 2.5) return false; const [u, w] = toLoc(r, x, z); for (const [t, a, b, X, Z, top] of boxR(r)) if (t == r.t && y < r.h + top - .3 && abs(u - a) < X + rad && abs(w - b) < Z + rad && !(M && WALL_FIT[t].some(F => F[0] == a && F[1] == b))) return true; return false }
+function fitAt(x, y, z, rad, M) { const r = structAt(x, z); if (!r || !HOUSE[r.t] || y > r.h + 2.5) return false; const [u, w] = toLoc(r, x, z); for (const [t, a, b, X, Z, top] of boxR(r)) if (t == r.t && y < r.h + top - .3 && abs(u - a) < X + rad && abs(w - b) < Z + rad && !(M && WALL_FIT[t].some(F => F[0] == a && F[1] == b && !F[6]))) return true; return false }
 /* a cabin's door is narrower than the creature: it forces its way, and the frame comes out with part of the wall */
 function doorForce(m, dt) {
   const r = structAt(m.pos[0], m.pos[2]); if (!r || r.t != 'cabin' || !m.ground || m.state != 'ok' || m.pos[1] > r.h + 1.2 || !m.wv) { m.dfT = 0; return } const [u, w] = toLoc(r, m.pos[0], m.pos[2]), al = w - CABIN.l; if (abs(u) > .75 || abs(al) > 1.9) { m.dfT = 0; return }
@@ -170,7 +173,7 @@ function wallHunt(m, A, I, h, face, set) {
 const WALL_G = {};
 function wallModel(t) { let g = WALL_G[t]; if (!g) { const m = {barn: barnMesh, cabin: cabinMesh, house: farmhouseMesh}[t](); g = WALL_G[t] = {m, P: meshParts(m, 1)} } return g }
 /* what is drawn for a building */
-function regMesh(r) { if (r.t == 'wreck' && carG(r)) return carDrawn(carG(r)); const w = wallOf(r); return w && w.g && w.g.m || MS[r.t] }
+function regMesh(r) { if (r.t == 'wreck' && carG(r)) return carDrawn(carG(r)); if (r.ru) return ruinMesh(r.ru); const w = wallOf(r); return w && w.g && w.g.m || MS[r.t] }
 /* a triangle cut by a line: what lies on its far side (s >= 0) */
 const triSide = (V, s) => { const o = []; for (let i = 0; i < V.length; i++) { const a = V[i], b = V[(i + 1) % V.length], p = s(a), q = s(b); if (p >= 0) o.push(a); if (p >= 0 != q >= 0) { const f = p / (p - q), m = a.map((x, k) => lerp(x, b[k], f)); m[10] = a[10]; o.push(m) } } return o };
 /* one hole, cut: what stays goes back to the building, what comes out is returned as pieces */
@@ -210,10 +213,10 @@ function wallSheet(p, a, t0, t1, y0, y1, R) {
 function wallMeshOf(W) {
   const D = wallModel(W.r.t), g = W.g, m = new Mesh(), old = g.m; const I = []; D.P.forEach((p, i) => { if (!g.dead[i]) for (const j of p.ix) I.push(j) });
   m.v = D.m.v.slice(); m.i = I; m.n = D.m.n; for (const p of g.X) for (const t of p.T) m.i.push(...t.map(v => { for (let q = 0; q < 12; q++) m.v.push(v[q]); return m.n++ }));
-  g.m = m.build(); if (old) meshFree(old);
+  downSag(W, m); g.m = m.build(); if (old) meshFree(old);
 }
 /* a heap that is a hole in a wall (88g smashFrame): its boards, and the building drawn anew */
 function wallPieces(H) {
-  const W = H.W, h = H.hole; if (W.holes.indexOf(h) != (W.cut || 0)) return null; W.cut = (W.cut || 0) + 1; const M = wallTear(W, h); wallMeshOf(W);
+  const W = H.W, h = H.hole; if (W.r.ru) { H.nil = 1; return null }   /* (the whole of it came down since) */ if (W.holes.indexOf(h) != (W.cut || 0)) return null; W.cut = (W.cut || 0) + 1; const M = wallTear(W, h); wallMeshOf(W);
   const L = snapParts(M, rng(H.P.id * 31 + 5), 9, {top: 26}); for (const x of L) x.g = x.m.build(); return L;
 }

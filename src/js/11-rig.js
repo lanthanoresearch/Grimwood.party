@@ -103,12 +103,12 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon===4?SHRJ:mon===3?SKINJ:mon===
     this.blf=damp(this.blf||0,b*cos(ra),7,dt);this.bls=damp(this.bls||0,b*sin(ra),7,dt);
     cp+=.42*this.blf+dz*.06*sin(c*.9+(e.seed||0));pr-=.34*this.bls-dz*.08*sin(c*.7+1.3);
     pel=add(pel,[sin(ba)*.09*b,-.07*b,cos(ba)*.09*b]);
-    /* (on a log the arms are crossArm's, 88b) */flail=max(flail,e.onl&&!e.strd?0:smooth(.3,.95,WB[0]),M?0:.85*rushWarn(e));if(!M)cp-=.16*rushWarn(e);/* downhill too fast: arms out, leaning back (42b) *//* set against a dead tree: leaning into it, heaving (88b) */const PX=crossLean(this,e,dt);if(PX.k>.01){cp+=PX.k*(.34+.12*PX.h);pel=add(pel,[fw[0]*.13*PX.k,-(.1+.05*PX.h)*PX.k,fw[2]*.13*PX.k])}
+    /* (on a log the arms are crossArm's, 88b) */flail=max(flail,e.onl&&!e.strd?0:smooth(.3,.95,WB[0]),M?0:.85*rushWarn(e));if(!M)cp-=.16*rushWarn(e);/* downhill too fast: arms out, leaning back (42b) */
   }
   /* the creature off balance (a drop it did not expect, a hard turn at speed, rough going): the bulk swings the
      way it is going over and sags onto its haunches, the long arms go out to catch it. A landing goes into its legs */
   if(M){const ok=e.state=='ok'&&!tree;const b=this.spr('mbal',ok?smooth(.03,.9,e.bal||0):0,12,dt),ba=e.balA??yaw,ra=wrapA(ba-yaw),ld=this.spr('mland',ok?e.land||0:0,15,dt);
-    this.blf=damp(this.blf||0,b*cos(ra),7,dt);this.bls=damp(this.bls||0,b*sin(ra),7,dt);cp+=.32*this.blf+.16*ld;pr-=.3*this.bls;const PX=crossLean(this,e,dt);if(PX.k>.01){cp+=PX.k*(.1+.12*PX.h);pel=add(pel,[fw[0]*.2*PX.k,-.12*PX.k,fw[2]*.2*PX.k])}
+    this.blf=damp(this.blf||0,b*cos(ra),7,dt);this.bls=damp(this.bls||0,b*sin(ra),7,dt);cp+=.32*this.blf+.16*ld;pr-=.3*this.bls;
     pel=add(pel,[sin(ba)*.12*b,-.1*b-.2*ld,cos(ba)*.12*b]);this.mbal=b}
   /* in the air the creature leans forward, more as it comes down: by its fall speed, smoothly (no flip at the top of the leap), and back off as it lands */if(M){if(air)this.aLn=damp(this.aLn??.35,lerp(.35,.75,smooth(.8,-2.5,e.vel[1])),9,dt);if(this.air>.002)cp=lerp(cp,this.aLn??.35,this.air)}/* the arms go out and come back in over a moment, they do not switch on and off */this.fla=damp(this.fla||0,flail,flail>(this.fla||0)?12:4,dt);flail=smooth(0,1,this.fla);
   /* onto and off a trunk the body moves across, it does not jump; on it, hands and feet climb hand over hand */
@@ -203,7 +203,6 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon===4?SHRJ:mon===3?SKINJ:mon===
     if(a.n=='throw'){const q0=smooth(0,.2,at)*(1-smooth(.22,.34,at)),q=smooth(.22,.34,at)*(1-smooth(.5,.85,at));if(e.carryBig||i==1)t=mix3(mix3(t,CR([sg*.3,.95,-.25]),q0),CR([sg*.16,.1,1.0]),q)}
     if(a.n=='bash'){/* a club: up over the shoulder, then down and through */const L=a.len/.8,q0=smooth(0,.2*L,at)*(1-smooth(.22*L,.32*L,at)),q=smooth(.22*L,.32*L,at)*(1-smooth(.48*L,.78*L,at));if(e.carryBig||i==1)t=mix3(mix3(t,CR([sg*.34,1.0,-.3]),q0),CR([sg*.1,-.45,1.15]),q)}
     if(stg>0)t=mix3(t,CR([sg*.35,.3,.35]),stg);
-    if(e.state=='ok'&&(e.psh||this.psK>.02)){const q=crossArm(this,e,i,sg,sh,t,pole,null,null,CR,fw,lf,c,dt);t=q[0];pole=q[1]}
     if(this.mbal>.02)t=mix3(t,CR([sg*.88,-.5,.5+.18*sin(c*8+i*PI)]),smooth(0,.7,this.mbal)*.75);
     if(this.mpK>.01&&(i==1||e.carryBig)){const g=[sh[0]+fw[0]*.62-lf[0]*sg*.12,0,sh[2]+fw[2]*.62-lf[2]*sg*.12];g[1]=gy(g[0],g[2])+(e.carryBig?.40:.25);t=mix3(t,g,this.mpK)}
     if(FK){/* (46e) */const q=this.fightArm(e,i,sh,t,pole,fw,lf,gy);t=q[0];pole=q[1];if(q[2]&&q[3]>.5)hdW=q[2]}
@@ -230,7 +229,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon===4?SHRJ:mon===3?SKINJ:mon===
     if(flail>.02){/* windmilling: wider and slower circles when the ground has gone from under you */const ow=oe||0,w=c*(11-3*ow)+i*PI,am=1+.9*ow;t=mix3(t,CR([sg*(.42+.12*am*sin(w)),.18+.1*ow+.2*am*cos(w),.30+.15*am*sin(w)]),min(1,flail*1.3)*(role?.6:1))}
     if(e.state=='ok'){const q=crossArm(this,e,i,sg,sh,t,pole,grip,role,CR,fw,lf,c,dt);t=q[0];pole=q[1];grip=q[2]}
     if(sk>.1&&!role){t=mix3(t,add(P['kn'+s]||sh,[0,.07,0]),sk);grip=null}
-    if(hu>.25&&!role&&e.limb&&e.limb[i]&&!(this.rpK>.3&&this.rpI==i||this.psK>.3)/* (not the hand that holds a rope or pushes a tree: 88b) */)t=mix3(t,CR([sg*.04,-.2,.2]),smooth(.25,.6,hu)*.9);
+    if(hu>.25&&!role&&e.limb&&e.limb[i]&&!(this.rpK>.3&&this.rpI==i)/* (not the hand that holds a rope: 88b) */)t=mix3(t,CR([sg*.04,-.2,.2]),smooth(.25,.6,hu)*.9);
     if(e.brb&&e.brb.ph>0&&role!='light'){/* both free hands round the branch; pulling, they work it down and back */
      const B=this.bE||e.brb,u=B.ph==1?smooth(0,.4,B.t):1,pl=B.ph==2?smooth(0,.25,B.t):0,bs=(B.dir[0]*lf[0]+B.dir[2]*lf[2]>=0?1:-1)*sg/* each hand on its own side of the hold */,j=sin(c*7.3+i)*.035+sin(c*3.1)*.05;
      const g=add(B.g,[B.dir[0]*bs*.075-fw[0]*.01*pl,(-.012+j*.25)*pl+B.dir[1]*bs*.075,B.dir[2]*bs*.075-fw[2]*.01*pl]);/* the palm on the wood, not the wrist (as for a second hand on a shaft) */const R0=P['hR'+s],gg=R0?sub(g,m3v(R0,gripAt(sub(J['ha'+s],J['wr'+s]),i,brkGrip(e,i)))):g;

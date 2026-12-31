@@ -2,7 +2,6 @@
 //   fall   they go over the side of a river log, seen through their own eyes and from behind: the view goes down with the body in one
 //          piece (no leap from a frame to the next), stays with the head, out of the ground and (own eyes) out of the log, from behind it may pass through one in a moment, and nothing becomes NaN
 //   rope   a hand on the rope of a rapid stays on it, and in first person the eyes stay above the water
-//   push   both hands on a dead tree somebody pushes over, whatever their size
 // No browser needed.
 import { nodeSim } from './lib-node-sim.mjs';
 const n = +((process.argv.find(a => a.startsWith('falls=')) || '').slice(6) || 6); let bad = 0;
@@ -34,8 +33,5 @@ for (const [who, h] of [['short', .827], ['tall', 1.173]]) {
         if(e.wL!=null&&e.state=='ok')o.eye=min(o.eye,C[1]-e.wL);if((e.pos[0]-N.a[0])*ux+(e.pos[2]-N.a[2])*uz>N.ln*.85)break}}
     return JSON.stringify(o)})()`));
   check(`${who}: the hand on the rope`, Q.n > 30 && Q.m < Q.n * .05 && Q.eye > .15, `${Q.n} frames, off it in ${Q.m}, at most ${(+Q.far).toFixed(2)} m; eyes ${(+Q.eye).toFixed(2)} m over the water`);
-  const P = JSON.parse(E(`(()=>{const o={n:0,far:0,psh:0};const e=G.me,dt=1/30;for(const N of NATS.filter(n=>n.k=='snag'&&!n.st).slice(0,3)){const s=sin(N.yaw),c=cos(N.yaw);__set(N.x-s*(N.r+.8),N.z-c*(N.r+.8),N.yaw);for(let k=0;k<75;k++){__frame(dt,{mx:s,mz:c});if(e.psh)o.psh++;if(k>45&&e.psh){const l=natPose(N),d=norm(sub(l.b,l.a));
-      for(const q of['L','R']){const h=e.rig.w['ha'+q],v=sub(h,l.a),t=dot(v,d);o.n++;o.far=max(o.far,abs(len(sub(v,mul(d,t)))-N.r*(1-.25*t/l.l)))}}}}return JSON.stringify(o)})()`));
-  check(`${who}: hands on a dead tree`, P.n > 60 && P.far < .13, `${P.n} hands, at most ${(+P.far).toFixed(2)} m from the bark`);
 }
 console.log(bad ? bad + ' FAILED' : 'log camera ok'); process.exit(bad ? 1 : 0);

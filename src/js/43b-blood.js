@@ -8,7 +8,7 @@
    host's, and travel with the person (70-net). The events 'mhit', 'hitm' and 'bhit' carry their share as b. */
 const BLOOD_BY = {
   claw: 1, head: 1, half: 1, neck: 1, taken: 1, shot: 1, stomp: .8, backhand: .5, pounce: .5, smash: .4, crush: .4, trample: .25,
-  slam: .2, thrown: .25, thrownTree: .3, thrownWall: .3, ram: .15, bowled: .1, limb: .1, fell: .05,
+  slam: .2, tree: .4, house: .35, thrown: .25, thrownTree: .3, thrownWall: .3, ram: .15, bowled: .1, limb: .1, fell: .05,
   pulled: 1, swiped: 1, rent: 1, nape: 1, dashTree: .3, dashWall: .3, over: .1, broken: 0, squeezed: 0, choked: 0, snapped: 0,
 };
 /* what is soft or light opens nothing (fists: a nose at most) */

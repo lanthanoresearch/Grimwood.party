@@ -1,9 +1,8 @@
 /* ===== What a log feels like: in your eyes, your hands and the body everyone else sees =====
    The balance itself is in 88-crossings (e.wb how far over you are, e.wa which way that is). Here:
      wobView   your own view goes over with you: the horizon tilts, the aim swings, the pad or the phone trembles
-     crossArm  the arms (11-rig calls it for every hand): out like a rope walker's on a log, both hands on a dead tree
-               being pushed over, a hand on the rope of a ford
-     crossLean what those do to the trunk of the body */
+     crossArm  the arms (11-rig calls it for every hand): out like a rope walker's on a log, a hand on the
+               rope of a ford */
 
 const WOBV = { r: 0, s: 0, f: 0, t: 0, bz: 0 };   /* smoothed: side, forward; clock; when it last buzzed */
 /* a short tremble in the hands: the pad's motors, or the phone's */
@@ -22,17 +21,6 @@ function wobView(e, cam, D, dt) {
   return [W.s * .36 * k + q * .05 * k * sin(W.t * 5.3), norm([D[0] + rt[0] * sx * k, D[1] + up * k, D[2] + rt[2] * sx * k])];
 }
 
-/* the dead tree someone is pushing: [a point on its trunk at height h, the way it is pushed] in the rig's scale */
-function pushAt(rg, e, h) {
-  const N = NATS[e.psh - 1]; if (!N || N.k != 'snag') return null; const k = rg.k || 1, L = natPose(N), d = sub(L.b, L.a), l = len(d), t = clamp(h * k / max(.2, d[1]), 0, .5);
-  return { c: mul(madd(L.a, d, t), 1 / k), r: N.r * (1 - .25 * t) / k, f: [sin(N.yaw), 0, cos(N.yaw)] };
-}
-/* lean of the trunk while pushing: how far forward, how much the hips sink */
-function crossLean(rg, e, dt) {
-  rg.psK = damp(rg.psK || 0, e.psh && e.state == 'ok' ? 1 : 0, 7, dt); const N = e.psh && NATS[e.psh - 1], v = N ? N.pshv || 0 : 0;
-  /* the heave: a shove every second or so, the legs driving */
-  const h = .5 + .5 * sin(rg.clk * 4.2); return { k: rg.psK, h: h * rg.psK, v };
-}
 /* one hand: the target t and elbow pole it already has, changed if this is one of ours: [t, pole, grip, hand direction] */
 function crossArm(rg, e, i, sg, sh, t, pole, grip, role, CR, fw, lf, c, dt) {
   /* on a log: both arms out level to the sides, a little forward, never still; leaning over one side, the arm of the other
@@ -42,11 +30,6 @@ function crossArm(rg, e, i, sg, sh, t, pole, grip, role, CR, fw, lf, c, dt) {
     const b = rg.bls || 0, w = smooth(.18, .8, hypot(b, rg.blf || 0)), up = clamp(-b * sg * 1.6, -1, 1), q = c * (5 + 5 * w) + i * PI;
     const T = CR([sg * (.62 - .12 * abs(up) * w), .24 + .035 * sin(c * 1.9 + i * 2) + .42 * up + w * .2 * sin(q), .12 + w * (.12 + .24 * cos(q))]);
     const m = bl * (role == 'off' ? 0 : role == 'light' ? .62 : role == 'tool' ? .72 : 1); t = mix3(t, T, m); pole = mix3(pole, add(mul(lf, sg * .3), [0, -1, 0]).map((v, j) => v - fw[j] * .3), m);
-  }
-  /* hands flat on the trunk, one above the other a little, arms nearly straight at the end of each shove */
-  if (rg.psK > .02) {
-    const P = pushAt(rg, e, (rg.mon ? 1.35 : 1.2) + (i ? .12 : 0)) || rg.psP; if (P) { rg.psP = P; const a = sg * (rg.mon ? .5 : .62), n = [-P.f[0] * cos(a) + lf[0] * sin(a), 0, -P.f[2] * cos(a) + lf[2] * sin(a)];
-      if (role != 'off') { t = mix3(t, add(P.c, mul(n, P.r + (rg.mon ? .06 : .035))), rg.psK); pole = mix3(pole, [lf[0] * sg * .7, -.8, lf[2] * sg * .7], rg.psK); if (!role) grip = null } }
   }
   /* both hands on the top rail of a fence, but for one that holds something (88l-over) */
   if (!rg.mon && rg.ovS && rg.ovK > .02 && !role) { const [h, m] = overHand(rg, sg, lf); if (m > .02) { t = mix3(t, h, m); pole = mix3(pole, [lf[0] * sg * .8, -.3, lf[2] * sg * .8], m); grip = null } }
