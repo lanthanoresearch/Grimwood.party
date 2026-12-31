@@ -4,7 +4,7 @@
    from the front right, a gentle rim from behind and plenty of base light, so the face, clothes and legs show
    clearly from every side. The picture is read back, tone-mapped like the game's own frame, and handed out as a 2D
    canvas the page can show anywhere (the player directory, profiles, the Friends panel).
-   Portraits are cached by look and framing, made one at a time between frames (a list of 24 never stalls the
+   Portraits are cached by look and framing, on this device too (portKeep), made one at a time between frames (a list of 24 never stalls the
    menu), and the profile's large one can be turned by dragging (drawn again as it turns). */
 const PORT = {fbs: new Map(), cache: new Map(), queue: [], busy: false, ent: null, key: ''};
 /* framings: where the camera looks (in person heights) and how wide */
@@ -179,13 +179,34 @@ function portDraw(ap, o = {}) {
   if (!e.mon && e.lt && e.lt.lit && e.lt.k == 'torch') { try { portFlame(out, e, VP, W, Hh) } catch (x) {} }
   return out;
 }
-/* a portrait for a look, from the cache or made soon. Calls back with a canvas (null if it cannot be drawn) */
+/* Portraits stay on this device from one visit to the next: to dress somebody takes a second or so each, and a list of
+   friends is full of them. One made by an older version of the game is shown at once and quietly made again */
+const PKEEP = {db: null, n: 0, max: 160, v: (document.querySelector('meta[name=gw-build]') || {}).content || '', off: typeof indexedDB == 'undefined' || !!window.__T && !window.__PKEEP};
+const portDb = () => PKEEP.db ||= new Promise(ok => {
+  const no = () => { PKEEP.off = true; ok(null) }, tm = setTimeout(no, 1500);
+  try { const r = indexedDB.open('gw-port', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', {keyPath: 'k'}).createIndex('at', 'at'); r.onsuccess = () => { clearTimeout(tm); ok(r.result) }; r.onerror = r.onblocked = no } catch (e) { no() }
+});
+async function portKept(k) {
+  const db = await portDb(), q = db && await new Promise(ok => { const r = db.transaction('p').objectStore('p').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null) }); if (!q) return null;
+  const im = await createImageBitmap(q.b), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); im.close(); return {c, old: q.v != PKEEP.v};
+}
+function portKeep(k, c) {
+  if (PKEEP.off) return;
+  c.toBlob(async b => { try {
+    const db = b && await portDb(); if (!db) return; const s = db.transaction('p', 'readwrite').objectStore('p'); s.put({k, b, v: PKEEP.v, at: Date.now()});
+    /* the oldest go */
+    if (PKEEP.n++ % 20 == 0) s.count().onsuccess = e => { let n = e.target.result - PKEEP.max; if (n > 0) s.index('at').openCursor().onsuccess = e => { const q = e.target.result; if (q && n-- > 0) { q.delete(); q.continue() } } };
+  } catch (e) {} }, 'image/webp', .92);
+}
+const portPut = (k, c) => { PORT.cache.set(k, c); while (PORT.cache.size > 60) PORT.cache.delete(PORT.cache.keys().next().value) };
+/* a portrait for a look, from the cache or made soon. Calls back with a canvas (null if it cannot be drawn), and once more
+   when an old one has been made again */
 function portrait(ap, o, cb) {
   const key = (o.frame || 'bust') + o.w + 'x' + o.h + portKey(ap);
   const c = PORT.cache.get(key);
   if (c) { PORT.cache.delete(key); PORT.cache.set(key, c); cb(c); return }   // most recently used last
-  PORT.queue.push({key, ap, o, cb});
-  portPump();
+  const j = {key, ap, o, cb}, make = () => { PORT.queue.push(j); portPump() }; if (PKEEP.off) return make();
+  portKept(key).catch(() => null).then(h => { if (h) { portPut(key, h.c); try { cb(h.c) } catch (e) {} if (!h.old) return; j.again = 1 } make() });
 }
 function portPump() {
   if (PORT.busy || !PORT.queue.length) return;
@@ -195,15 +216,15 @@ function portPump() {
     PORT.busy = false;
     const t0 = performance.now();
     do {
-      const j = PORT.queue[0]; if (!j) break;
-      let c = PORT.cache.get(j.key);
+      const at = max(0, PORT.queue.findIndex(j => !j.again)), j = PORT.queue[at]; if (!j) break;   // (what has a picture already comes last)
+      let c = j.again ? null : PORT.cache.get(j.key);
       /* the fine worn things are built a few ms at a time first (made all at once, they held the page for a second
          or more on a phone, in the middle of a night if the list was opened from the pause menu) */
       if (!c && j.ap && !j.ap.mon) { const A = wornAp(cleanAp(j.ap)); if (!dressed(A)) { kitPump(max(1, 8 - (performance.now() - t0))); if (!dressed(A)) break } }
-      PORT.queue.shift();
+      PORT.queue.splice(at, 1);
       if (!c) {
         try { c = portDraw(j.ap, j.o) } catch (e) { console.warn('portrait:', e && e.message); c = null }
-        if (c) { PORT.cache.set(j.key, c); while (PORT.cache.size > 60) PORT.cache.delete(PORT.cache.keys().next().value) }
+        if (c) { portPut(j.key, c); portKeep(j.key, c) } else if (j.again) continue;
       }
       try { j.cb(c) } catch (e) {}
     } while (PORT.queue.length && performance.now() - t0 < 8);
@@ -215,12 +236,14 @@ function portEl(ap, o, cls) {
   const box = el('div', 'port' + (cls ? ' ' + cls : ''));
   box.setAttribute('aria-hidden', 'true');
   if (!ap) { box.classList.add('none'); return box }
+  let now = 1;   // (one that is there already does not fade in again each time its list is filled)
   portrait(ap, o, c => {
     if (!c) { box.classList.add('none'); return }
+    const was = box.querySelector('canvas'); if (was) { was.width = c.width; was.height = c.height; was.getContext('2d').drawImage(c, 0, 0); return }
     const v = document.createElement('canvas'); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0);
-    box.append(v); requestAnimationFrame(() => box.classList.add('in'));
+    box.append(v); if (now) { v.style.transition = 'none'; box.classList.add('in') } else requestAnimationFrame(() => box.classList.add('in'));
   });
-  return box;
+  now = 0; return box;
 }
 /* the large, turnable portrait of a profile: drag (or a stick, or arrow keys while it has focus) to turn the person */
 function portStage(box, ap, o) {

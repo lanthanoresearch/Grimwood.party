@@ -3,13 +3,17 @@
 const VERSION = '__VERSION__', CACHE = 'grimwood-' + VERSION;
 // the recordings (under six megabytes) stay from one version of the game to the next: their address ends in their own checksum
 const SOUND = 'grimwood-sound', isSound = u => u.pathname.startsWith('/assets/audio/') && u.search;
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png', 'icons/badge-96.png', 'favicon.ico'];
+// so do the other files of the game (models, pictures): kept with the checksum of what is in them (HASH, from scripts/build.mjs), so
+// a new version fetches only what did change, and the pictures of the menus are there at once and never behind the big files
+const KEPT = 'grimwood-kept', HASH = {/*__HASH__*/};
+const keptKey = u => { const h = HASH[u.pathname.slice(1)]; return h ? u.origin + u.pathname + (u.search ? u.search + '&' : '?') + 'h=' + h : '' };
+const CORE = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png', 'icons/badge-96.png', 'favicon.ico'];
 self.addEventListener('install', e => {
   // cache: 'reload' so a new version never copies stale files out of the browser's own cache
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('grimwood-') && k !== CACHE && k !== SOUND).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('grimwood-') && k !== CACHE && k !== SOUND && k !== KEPT).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
@@ -19,13 +23,21 @@ self.addEventListener('fetch', e => {
   const page = req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html');
   if (page) {
     e.respondWith(fetch(req, {cache: 'no-store'}).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(k => k.put('index.html', c)); } return r; })
-      .catch(() => caches.match('index.html').then(r => r || caches.match('./'))));
+      .catch(() => caches.match('index.html')));
     return;
   }
   if (isSound(url)) {
     e.respondWith(caches.open(SOUND).then(k => k.match(req).then(hit => hit || fetch(req).then(r => {
       // a new recording takes the place of the one it replaces
       if (r.status === 200) { const c = r.clone(); k.keys().then(L => Promise.all(L.filter(q => new URL(q.url).pathname === url.pathname).map(q => k.delete(q)))).then(() => k.put(req, c)).catch(() => {}); }
+      return r;
+    }))));
+    return;
+  }
+  const kept = keptKey(url);
+  if (kept) {
+    e.respondWith(caches.open(KEPT).then(k => k.match(kept).then(hit => hit || fetch(req, {cache: 'no-cache'}).then(r => {
+      if (r.status === 200) { const c = r.clone(); k.keys().then(L => Promise.all(L.filter(q => new URL(q.url).pathname === url.pathname).map(q => k.delete(q)))).then(() => k.put(kept, c)).catch(() => {}); }
       return r;
     }))));
     return;

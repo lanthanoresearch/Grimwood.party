@@ -76,7 +76,10 @@ async function serve(req, res) {
   try {
     const st = await stat(file); if (!st.isFile()) throw 0;
     const long = path.startsWith('/assets/') || path.startsWith('/icons/');
-    res.writeHead(200, {'content-type': TYPES[extname(file)] || 'application/octet-stream', 'content-length': st.size,
+    /* asked again about a file it has (the service worker does, after a day a browser too): "still the same" is enough */
+    const tag = st.size.toString(36) + '-' + Math.round(st.mtimeMs).toString(36), keep = {etag: '"' + tag + '"'};
+    if (long && String(req.headers['if-none-match'] || '').includes(tag)) { res.writeHead(304, {...keep, 'cache-control': 'public, max-age=86400'}).end(); return; }
+    res.writeHead(200, {'content-type': TYPES[extname(file)] || 'application/octet-stream', 'content-length': st.size, ...(long ? keep : {}),
       'cache-control': path === '/sw.js' || path === '/version.json' ? 'no-store' : path.endsWith('.webmanifest') ? 'no-cache' : long ? 'public, max-age=86400' : 'public, max-age=300', 'x-content-type-options': 'nosniff'});
     if (req.method === 'HEAD') { res.end(); return; }
     res.end(await readFile(file));

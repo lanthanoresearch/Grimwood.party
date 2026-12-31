@@ -179,8 +179,7 @@ function namePanelFill(w) {
 }
 function nameUIUpdate() {
   const h = $('nm');
-  /* (nl: its longest word, so a narrow header can make it fit) */
-  if (h) { h.textContent = cleanName(ME.name) || 'Your name'; h.style.setProperty('--nl', Math.max(...h.textContent.split(' ').map(w => w.length))) }
+  if (h) h.textContent = cleanName(ME.name) || 'Your name';
   document.querySelectorAll('.namepane').forEach(namePanelFill);
 }
 /* everyone starts with a random name; the server gives the same kind of name to a new account (and keeps it unique) */
