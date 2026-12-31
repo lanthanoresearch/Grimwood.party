@@ -1,10 +1,10 @@
 // The Shrike in the real night, played with the game's own keys and seen from beside it: strips of pictures of taking off, flying, turning,
 // the fall on somebody, the miss, the snatch and the drop, landing, sitting on a tree, being struck down and dying (docs/work/shrike.md).
-// Usage: node scripts/shots-shrike-strip.mjs [out=dir] [only=off,fly,fall,miss,snatch,land,perch,hit,die,foot] [day=1] [q=low] [w=420 h=360] [seed=5]   (after node scripts/build.mjs)
+// Usage: node scripts/shots-shrike-strip.mjs [out=dir] [only=off,fly,fall,miss,snatch,land,perch,own,hit,die,foot] [day=1] [q=low] [w=420 h=360] [seed=5]   (after node scripts/build.mjs)
 import {writeFileSync} from 'node:fs';
 import {boot} from './lib-gp.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d, W = +arg('w', 420), H = +arg('h', 360);
-const want = arg('only', 'off,fly,fall,miss,snatch,land,perch,hit,die,foot').split(',');
+const want = arg('only', 'off,fly,fall,miss,snatch,land,perch,own,hit,die,foot').split(',');
 const g = await boot({out: arg('out', '.shots-shrike-strip'), role: 'm', w: W, h: H, day: !!+arg('day', 1), quality: arg('q', 'low'), seed: +arg('seed', 5), pre: `SET.mk='f';SET.max=3;SET.mon=1;SET.wake=0;SET.opt={...SET.opt,dark:0,wx:1};S.fp=0`}), E = g.E;
 await E(`shrikeBuild();0`); await g.p.waitForFunction(() => window.__E('MS.shr==2||!shrP'), null, {timeout: 200000, polling: 300});
 await E(`(()=>{const m=globalThis.__m=G.me;for(const e of G.ents)if(e!==m)e.ai=null;coach.on=0;$('tip').hidden=true;document.body.classList.add('noui');
@@ -28,6 +28,7 @@ await strip('snatch', `__put(3,5)`, `__cam(7,1.6,4,1,.5)`, [[8, '', '', `IN.pitc
 await strip('land', `__put(4,40)`, `__cam(6.5,1.8,5,1.5,.42)`, [[10], [6, '', '{q:1}'], ...rep(8, 4), ...rep(2, 7)]);
 await strip('perch', `(()=>{let b=null;treesNear(__q[0],__q[2],t=>{if(!b&&crowned(t)&&t.H>8)b=t});for(let r=10;!b&&r<80;r+=6)for(let a=0;a<6.2&&!b;a+=.5)treesNear(__q[0]+sin(a)*r,__q[2]+cos(a)*r,t=>{if(!b&&crowned(t)&&t.H>8)b=t});__put(5,60);__m.pos=[b.x,b.y+b.H+1.5,b.z]})()`, `__cam(5.5,1.6,4,.8,.42)`, [[6], [10, '', '{q:1}'], ...rep(4, 10), [8, '{jump:1}'], [6]]);
 await strip('foot', `__put(0,3.2)`, `__cam(6,1.8,4,1,.42)`, [[6], [6, '', '{atk:1}'], ...rep(4, 3), [6, '', '{atk:1}'], ...rep(5, 4)]);
+await strip('own', `__put(12,12);S.fp=1`, `globalThis.__cf=()=>{CAMV.force=null}`, [[12], ...[-.4, -.8, -1.2].map(p => [8, '', '', `IN.pitch=${p}`]), [10, '{fwd:1,run:1}', '', `IN.pitch=-.1`], [5], [8, '', '', `IN.pitch=-.7`], [8, '{fwd:0,run:0}', '', `__put(14,6);IN.pitch=-1.1`], [8, '', '{atk:1}'], [8], [5], [4], [10], [16], [8, '', '', `S.fp=0`]]);
 await strip('hit', `__put(7,40)`, `__cam(6.5,1.5,5,1,.46)`, [[10], [2, '', '', `hurtMon(__m,60,__v,'rifle')`], ...rep(6, 3), ...rep(3, 12), [16]]);
 await strip('die', `__put(8,40)`, `__cam(6.5,1.5,5,1,.46)`, [[10], [2, '', '', `hurtMon(__m,9999,__v,'rifle')`], ...rep(6, 4), ...rep(4, 14)]);
 await g.close();

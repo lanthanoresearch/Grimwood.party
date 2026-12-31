@@ -36,7 +36,7 @@ const ACTS = [
   {id: 'head', g: 'Light and gear', n: 'Take off goggles or helmet', c: 'h', k: ['KeyN'], p: ['b13']},
   {id: 'sight', g: 'The monster', n: 'Ability', c: 'm', k: ['KeyQ'], p: ['b3'], d: 'What your monster can do. The Beast sees heat. The Pale One sees sound. The Skinwalker changes shape.' + (MTYPES[3].soon ? '' : ' The Shrike takes off and lands.')},
   {id: 'grab', g: 'The monster', n: 'Grab', c: 'm', k: ['KeyF'], d: 'Aim with empty hands grabs too.'},
-  {id: 'roar', g: 'The monster', get n() { return callWord() }, c: 'm', k: ['KeyR'], p: ['b11'], d: 'The Beast roars. The Pale One clicks: the sound shows it the woods.'},
+  {id: 'roar', g: 'The monster', get n() { return callWord() }, c: 'm', k: ['KeyR'], p: ['b11'], d: 'The Beast roars, the Shrike screeches. The Pale One clicks: the sound shows it the woods.'},
   {id: 'map', g: 'The monster', n: 'Show or hide its map', c: 'm', k: ['KeyM'], p: ['b8']},
   {id: 'view', g: 'Look', n: 'First or third person', c: 'a', k: ['KeyV'], p: ['b12']},
   {id: 'lookL', g: 'Look', n: 'Look left', c: 'a', k: ['ArrowLeft']},
