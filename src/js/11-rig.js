@@ -142,7 +142,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon===4?SHRJ:mon===3?SKINJ:mon===
   /* legs */
   for(let i=0;i<2;i++){const s=i?'R':'L',F=this.ft[i],sg=i?-1:1;const hip=rel(pel,Rp,'pel','hi'+s);P['hi'+s]=hip;const DL=dow>.004&&!LB&&!air&&!tree&&!held&&dw<.1&&sit<.05&&sk<.1;let an,ba,up=[0,1,0],pole=norm(add(fw,mul(lf,sg*(SK?.42:FL?.30:PO?.10+.75*(FK&&!FK.end?fNum(FK,'k',qd):qd):.12))));
    if(LB&&!air){const q=this.lowLeg(e,i,LB,hip,fw,lf,gy,this.ankle(F,yaw,gy,1),pole);an=q.an;ba=q.ba;pole=q.pole}
-   else if(sk>.35){const q=add(hip,add(mul(fw,.44),mul(lf,sg*.05)));q[1]=gy(q[0],q[2])+.095;const A0=this.ankle(F,yaw,gy,1),k=smooth(.35,.9,sk);an=mix3(A0.an,q,k);ba=mix3(A0.ba,add(q,add(mul(fw,.13),[0,-.065,0])),k);pole=norm(add(mul(fw,1),[0,.35,0]))}
+   else if(sk>.35){const q=add(hip,add(mul(fw,.44),mul(lf,sg*.05)));q[1]=max(gy(q[0],q[2])+.095,hip[1]-.52)/* (nothing under the feet: they hang over the edge, 92a) */;const A0=this.ankle(F,yaw,gy,1),k=smooth(.35,.9,sk);an=mix3(A0.an,q,k);ba=mix3(A0.ba,add(q,add(mul(fw,.13),[0,-.065,0])),k);pole=norm(add(mul(fw,1),[0,.35,0]))}
    else if(sit>.35){const SL=this.siL||(this.siL=[0,0]);SL[i]=damp(SL[i],e.use&&e.use.k=='self'&&(e.use.limb??2)==i+2?1:e.use?0:SL[i],6,dt);/* (the hurt leg lies nearly straight, where both hands get to it) */const L_=.62+(i?.06:0)*(1-SL[i])+.18*SL[i],q=add(hip,add(mul(fw,L_),mul(lf,sg*.12)));q[1]=gy(q[0],q[2])+.07;const A0=this.ankle(F,yaw,gy,1),k=smooth(.35,.9,sit);an=mix3(A0.an,q,k);ba=mix3(A0.ba,add(q,add(mul(fw,.08),[0,.11,0])),k);pole=norm(mix3(pole,add([0,1,0],mul(fw,.3)),smooth(.35,.7,sit)))}
    else if(dw>.3||tree||held||air){const dwn=dw>.3;
     if(tree&&CF){/* feet on the bark, either side of the trunk, at their own hold along it */const lf_=cgF.lift[i],g=CF.grip(cgF.y[i],1.05,sg,.06+.14*lf_),q=g.d;ba=g.p;an=add(ba,sub(mul(q,.26),mul(g.U,.05)));pole=norm(add(mul(q,1.2),mul(g.U,.9)));up=q}
@@ -239,6 +239,7 @@ class Rig{constructor(mon){this.mon=mon;this.J=mon===4?SHRJ:mon===3?SKINJ:mon===
     if(this.air>.01&&!held)t=mix3(t,CR([sg*.45,.12,.25]),smooth(0,1,this.air)*.7);
     if(held){t=CR([sg*.35+.1*sin(c*18+i),.1+.25*sin(c*16+i*2),.42]);grip=norm([sin(c*9),1,cos(c*8)])}
     if(PX_){const q=this.poseArm(e,i,sh,t,pole,grip,PX_,dt);t=q.t;pole=q.pole;grip=q.grip;pR=q.R;if(PX_.id)gmin=0}
+    if(e.hng>0){const q=ropeArm(this,e,i,sg,sh,t,pole,grip,fw,lf);t=q[0];pole=q[1];grip=q[2]}/* on the helicopter's rope: 54j */
     const t0_=t,p0_=pole;let DA=null;
     if(dw>0){const by=e.deadDir??1,k2=crawl||e.state=='down'?.3+.24*sin(cw+(i?0:PI)):i?.55:.1,g=[sh[0]+fw[0]*by*k2+lf[0]*sg*(crawl?.2:.36),0,sh[2]+fw[2]*by*k2+lf[2]*sg*(crawl?.2:.36)];g[1]=gy(g[0],g[2])+.05+(crawl?.1*max(0,cos(cw+(i?0:PI))):0);t=mix3(t,g,dw);pole=mix3(pole,[lf[0]*sg,.6,lf[2]*sg],dw);if(grip)grip=norm(mix3(grip,fw,dw))}
     if(LB){const q=this.lowArm(e,i,LB,sh,fw,lf,gy,t0_,p0_);t=q.t;pole=q.pole;if(grip)grip=LB.flat>.5&&!(e.hold||[])[i]?null/* an empty hand lies open on the ground */:norm(mix3(grip,fw,LB.kneel))}
