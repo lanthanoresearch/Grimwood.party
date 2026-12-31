@@ -943,6 +943,10 @@ The players thay get hit go completely black. And stay that way to the end of th
 
 > And then also, like on controllers, you still have to tap a button to talk. So make sure that you can have full remote control with a controller.
 
+**359.** (answer to: should game chat and voice be for friends only too?)
+
+> The way it should work is you can't privately chat with anybody. Public games, you can voice chat and public chat in games with anybody. That's just the way the public chat works. And phone chats, like the voice, needs to be reliable and accessible for any device.
+
 ## Appendix: owner messages recorded elsewhere
 
 The requirements audit (docs/REQUIREMENTS.md) found owner messages that are quoted in the work specs or in DESIGN.md but were
