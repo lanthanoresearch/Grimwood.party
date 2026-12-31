@@ -19,7 +19,7 @@ const JOBS = [
   {id: 'sheet', of: 'use', own: 'oMap', r: 'h', s: 'Open a map', n: 'Open the map you hold, and fold it again', w: 'With a map of the area in your hands.'},
   {id: 'punch', of: 'use', own: 'oPunch', r: 'h', s: 'Punch', n: 'Punch, or jab with your torch or flashlight', w: 'With nothing else in your hands.'},
   {id: 'hlight', of: 'use', own: 'light', r: 'h', s: 'Light (hold)', n: 'Held down with only a light: flashlight on or off, torch out', w: 'Light does this at once.'},
-  {id: 'chop', of: 'use', fix: 1, r: 'h', s: 'Cut down a tree', n: 'Cut down a tree with an axe', w: 'Stand before the trunk and keep swinging. It falls away from you. A machete only does for a thin one.'},
+  {id: 'chop', of: 'use', fix: 1, r: 'h', s: 'Cut down a tree', n: 'Cut down a tree with an axe', w: 'Stand before the trunk and keep swinging: half a minute or more, less with every friend who helps. It falls away from you. A machete only does for a thin one.'},
   {id: 'claw', of: 'use', own: 'oClaw', r: 'm', need: 1, s: 'Claws', n: 'Strike with your claws', w: 'Again for a combo, hold to smash, at a gallop a barge, a stomp on someone on the ground.'},
   {id: 'club', of: 'use', own: 'oClub', r: 'm', s: 'Club', n: 'Club with what you hold', w: 'With anything in your fist.'},
   {id: 'slam', of: 'use', own: 'oSlam', r: 'm', s: 'Slam', n: 'Slam down who you hold', w: 'With someone in your hands.'},

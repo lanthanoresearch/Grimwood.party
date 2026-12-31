@@ -93,11 +93,17 @@ function treeCutFx(e) {
   if (e.x) sfx('chop', p, 1); else { sfx('crackb', p, .7 + .4 * e.d); sfx('thud', p, 1); if (e.d > .3) sfx('crunch', p, .6) } if (e.d > .5) sfx(e.d > .78 ? 'groanw' : 'creakb', add(p, [0, 1.5, 0]), .4 + .6 * e.d); if (!treeNear(p, 60)) return;
   /* chips of pale wood that fly out of the cut; what sat loose in the crown comes down */
   const c = TREES[t.sp].dead ? [.05, .044, .036, .95] : [.105, .075, .042, .95]; for (let i = 0; i < (e.x ? 13 : 20); i++) part({p: [p[0] + (random() - .5) * .12, p[1] + (random() - .5) * .14, p[2] + (random() - .5) * .12], v: [n[0] * (1 + random() * 2.6) + (random() - .5) * 2, .6 + random() * 2.4, n[2] * (1 + random() * 2.6) + (random() - .5) * 2], g: 7, life: .7 + random() * .5, s: .012 + .024 * random(), gr: 0, t: 4, c});
+  { const m = G.me; if (m && m.state == 'tree' && m.tree && abs(m.tree.x - t.x) + abs(m.tree.z - t.z) < .05) { FX.shake = max(FX.shake, .18 + .3 * e.d); rumble(.3 + .4 * e.d, 120) } }   /* (whoever is up in it feels every blow) */
   if (MS.sp_s0) for (let i = 0; i < (e.x ? 2 : 3); i++) bit('sp_s' + (i & 1), p, qY(random() * TAU), [.05 + random() * .05, .4, .05 + random() * .07], [n[0] * (1 + random() * 2) + random() - .5, 1 + random() * 1.8, n[2] * (1 + random() * 2) + random() - .5], [random() * 16 - 8, random() * 8 - 4, random() * 16 - 8], 30);
   treeShed(t, [t.x, t.y + t.H * .55, t.z], 3 + 5 * e.d, 1.6);
 }
 /* needles, dust or snow out of the branches round p */
 function treeShed(t, p, n, r) { const win = SEA.n == WINTER, c = win ? [.5, .54, .6, .5] : TREES[t.sp].dead ? DUST : [.018, .024, .011, .5]; for (let i = 0; i < n; i++) part({p: [p[0] + (random() - .5) * 2 * r, p[1] + (random() - .5) * 2 * r, p[2] + (random() - .5) * 2 * r], v: [(random() - .5) * .8, -.3 - random() * .7, (random() - .5) * .8], g: win ? .5 : .35, life: 2 + random() * 2, s: win ? .12 + random() * .25 : .04 + random() * .1, gr: win ? .5 : .15, t: 3, c}) }
+/* a blow it stands: it trembles, bark and needles come down */
+function treeShakeFx(e) {
+  const t = treeAt(e.i, e.j); if (!t || G.sim) return; const p = [t.x, t.y + 1.3, t.z]; sfx('thud', p, .7 + .4 * e.p); sfx('rustle', [t.x, t.y + t.H * .5, t.z], .4 + .5 * e.p); if (!treeNear(p, 60)) return; treeShed(t, [t.x, t.y + t.H * .55, t.z], 6 + 10 * e.p, 1.7); treeShed(t, [t.x, t.y + 3, t.z], 4, .8);
+  for (let i = 0; i < 9; i++) { const a = random() * TAU; part({p: [t.x + sin(a) * t.r, t.y + .8 + random() * 1.3, t.z + cos(a) * t.r], v: [sin(a) * random() * 1.6, random() * 1.2, cos(a) * random() * 1.6], g: 7, life: .8, s: .015 + .03 * random(), gr: 0, t: 4, c: [.03, .022, .015, .95]}) } if (G.me && G.me.state == 'tree' && G.me.tree && abs(G.me.tree.x - t.x) + abs(G.me.tree.z - t.z) < .05) FX.shake = max(FX.shake, .3 * e.p);
+}
 function treeGoFx(F) { const p = add(F.B, [0, .3, 0]); sfx('groanw', p, 1.5); sfx('crackb', p, 1.2) }
 function treesFx(dt) {
   const T = TREEF; if (!(dt > 0) || T.of !== PROPS) return;

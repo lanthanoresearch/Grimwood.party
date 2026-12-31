@@ -1,10 +1,12 @@
 /* ===== Trees that fall (owner messages 298, 301) =====
-   An axe goes through any trunk, blow by blow (a machete only through a thin one); the creature beats one down, or runs a thin one over.
+   An axe goes through any trunk in time, half a minute to a minute for most, quicker with every hand that helps (a machete only through a
+   thin one). The creature can bring down only what is dead and weak (messages 382 to 384), with a charge or a heavy blow, twice at least; a
+   living tree it shakes, no more.
    One list for the night says how deep each trunk is cut and which are down (TREEF); the chunks (20-world) leave out a tree that is down, so
    climbing, birds, sight, sound, footing and the ways of the computer's people and creature all know. What lies there is a log like
    the others (22c natSolid): walked on, hidden behind, in the way.
    The host says where a tree falls and how it comes to rest; the fall itself is the same sum on every page (treeSwing).
-   Events: {type: 'tree', k: 'c' a blow | 'f' it goes | 'x' an old one is cleared away}. For who comes late: treesPack (in spansPack).
+   Events: {type: 'tree', k: 'c' a blow | 'f' it goes | 's' only shaken | 'x' an old one is cleared away}. For who comes late: treesPack (in spansPack).
    The pictures are in 88ta-tree-looks. */
 const TREEF = {of: null, cut: new Map(), fell: new Map(), max: 44}, TREEHC = .62;   /* (how high a trunk is cut, before its size) */
 function treesOf() { if (TREEF.of !== PROPS) { treeLooksFree(); TREEF.of = PROPS; TREEF.cut = new Map(); TREEF.fell = new Map() } return TREEF }
@@ -12,8 +14,20 @@ const treeKey = t => t.i + '_' + t.j;
 /* (20-world chunk) is this one down? how deep is it cut? */
 const treeGone = t => TREEF.of === PROPS && TREEF.fell.size > 0 && TREEF.fell.has(treeKey(t));
 const treeCutOf = t => TREEF.of === PROPS && TREEF.cut.size > 0 && TREEF.cut.get(treeKey(t)) || null;
-/* blows of an axe it takes, and what the creature has to put into it (a swipe 1, both fists 3 to 5) */
-const treeBlows = t => clamp((t.r * 62 - 1) * (TREES[t.sp].dead ? .8 : 1), 3, 40), treeTough = t => 90 * pow(t.r, 2.15) * (TREES[t.sp].dead ? .8 : 1);
+/* blows of an axe it takes (one every second and a third or so), and what the creature has to put into it (both fists are 3 to 5) */
+const treeBlows = t => clamp(31 + (t.r - .22) * 140, 11, 85) * (TREES[t.sp].dead ? .85 : 1), treeTough = t => 90 * pow(t.r, 2.15);
+/* dead, and so thin, so far over or so rotten that it would go? */
+const treeWeak = t => { const T = TREES[t.sp]; return !!T.dead && (t.r < .2 || hypot(t.tl || 0, t.tm || 0) > .16 || hsh(t.i, t.j, 613) < .3) };
+/* the creature's charge or heavy blow: never more than so much at once, so it always cracks and leans first */
+const TREEHIT = .55;
+/* no more than a shake */
+function treeShake(t, p) { emit('tree', {k: 's', i: t.i, j: t.j, p: r2(p)}) }
+/* the computer's creature does it seldom, and only when somebody stands where it would fall */
+function treeReason(m, t) {
+  const A = m.ai; if (!A) return true; if (A.tfK == treeKey(t) && G.t < A.tfT) return true; if (G.t < (A.tfN || 0)) return false; const d = dirOf(m.yaw);
+  if (!hunters().some(h => { if (!alive(h)) return false; const x = h.pos[0] - t.x, z = h.pos[2] - t.z, a = x * d[0] + z * d[2]; return a > 1.5 && a < t.H * .8 && abs(x * d[2] - z * d[0]) < 2 })) return false;
+  A.tfN = G.t + 60; if (r01() > .3) return false; A.tfK = treeKey(t); A.tfT = G.t + 9; return true;
+}
 const treeThin = .12;   /* the thickest a machete goes through */
 
 /* ---------- blows (host) ---------- */
@@ -31,24 +45,25 @@ function treeHurt(t, q, dx, dz, by, ax) {
 }
 function treeCutIs(c) {
   const T = treesOf(), k = c.i + '_' + c.j; if (T.fell.has(k)) return; let o = T.cut.get(k); if (!o) { const t = treeAt(c.i, c.j); if (!t) return; T.cut.set(k, o = {t, a: c.a, d: 0}) }
-  o.a = c.a; o.d = c.d; o.x = c.x; o.n = 1; const ch = chunks.get(floor(o.t.x / CH) * 4096 + floor(o.t.z / CH)); if (ch) for (const t of ch.trees) if (t.i == c.i && t.j == c.j) t.cu = o;
+  o.a = c.a; o.d = c.d; o.at = G.t; o.x = c.x; o.n = 1; const ch = chunks.get(floor(o.t.x / CH) * 4096 + floor(o.t.z / CH)); if (ch) for (const t of ch.trees) if (t.i == c.i && t.j == c.j) t.cu = o;
 }
 /* an axe or a machete that meets nobody goes into the wood */
 { const f = melee; melee = e => {
   const k = e.tool && e.tool.k; if (G.host && (k == 'axe' || k == 'machete') && !e.anim.jab) { const t = treeFront(e, WPN[k].r * reachOf(e) - .75), N = t ? null : snagFront(e, 1.6); if ((t || N) && !meleePick(e, WPN[k])) {
-    const s = strOf(e) * (e.anim.bad ? .45 : 1) * (.9 + random() * .2), p = e.pos, X = t || N, r = X.r; if (k == 'machete' && r > treeThin) { emit('snd', {n: 'knock', p: [X.x, e.pos[1] + 1, X.z], v: .8}); return }
+    const s = strOf(e) * (e.anim.bad ? .45 : 1) * (e.tired ? .5 : e.en < 25 ? .75 : 1) * (.9 + random() * .2), p = e.pos, X = t || N, r = X.r; if (k == 'machete' && r > treeThin) { emit('snd', {n: 'knock', p: [X.x, e.pos[1] + 1, X.z], v: .8}); return }
     const m = k == 'machete' ? .4 : 1; if (N) snagHurt(N, s * m / treeBlows({r, sp: 2})); else treeHurt(t, s * m / treeBlows(t), t.x - p[0], t.z - p[2], e.id, 1); return
   } if (!meleePick(e, WPN[k]) && wallHack(e, k)) return } else if (G.host && k == 'bar' && !e.anim.jab && !meleePick(e, WPN[k]) && wallHack(e, k)) return; f(e);
 } }
-/* the creature: a swipe, a club or both fists (88h wallBlow), and its weight at a run */
+/* the creature: a swipe only shakes a trunk; both fists or a boulder (88h wallBlow) are a heavy blow */
 { const f = wallBlow; wallBlow = (m, reach, pow, v) => {
-  f(m, reach, pow, v); if (!G.host || m.pos[1] > 1e4) return; const t = treeFront(m, reach - .35, .55); if (!t) { const N = snagFront(m, reach); if (N) { m.hbN = 1; snagHurt(N, pow / treeTough({r: N.r, sp: 2})) } return }
-  m.hbN = 1; const d = dirOf(m.yaw); treeHurt(t, pow / treeTough(t), d[0], d[2], m.id);
+  f(m, reach, pow, v); if (!G.host || m.pos[1] > 1e4) return; const t = treeFront(m, reach - .35, .55); if (!t) { const N = snagFront(m, reach); if (N) { m.hbN = 1; if (pow >= 3) snagHurt(N, min(TREEHIT, pow / treeTough(N))) } return }
+  m.hbN = 1; const d = dirOf(m.yaw); if (pow >= 3 && treeWeak(t) && treeReason(m, t)) treeHurt(t, min(TREEHIT, pow / treeTough(t)), d[0], d[2], m.id); else treeShake(t, min(1, pow / 4));
 } }
-/* (40-sim moveBody) true when the trunk gave and it runs on */
+/* a charge straight into a trunk (40-sim moveBody): it stops the creature, whatever it does to the tree. Brushing past is nothing */
 function treeRun(m, n, vn) {
-  if (!G.host || !m.ground || m.state != 'ok' || m.hg || m.usedE || vn < 4.4 || !monShown(m) || G.t < (m.trT || 0)) return false; let t = null, bd = 1.3; treesNear(m.pos[0], m.pos[2], q => { const x = q.x - m.pos[0], z = q.z - m.pos[2], l = hypot(x, z), d = l - q.r; if (q.i != null && d < bd && -(x * n[0] + z * n[1]) / (l || 1) > .5) { bd = d; t = q } }); if (!t) return false;
-  m.trT = G.t + .35; if (!treeHurt(t, (vn > 6 ? 3 : 1.5) / treeTough(t), -n[0], -n[1], m.id)) return false; const k = 1 - clamp(t.r * 2.2, .08, .4); m.vel[0] *= k; m.vel[2] *= k; if (m.wv) { m.wv[0] *= k; m.wv[1] *= k } return true;
+  if (!G.host || !m.ground || m.state != 'ok' || vn < 6 || !monShown(m) || G.t < (m.trT || 0) || vn < .8 * hypot(m.vel[0], m.vel[2])) return; let t = null, bd = 1.3; treesNear(m.pos[0], m.pos[2], q => { const x = q.x - m.pos[0], z = q.z - m.pos[2], l = hypot(x, z), d = l - q.r; if (q.i != null && d < bd && -(x * n[0] + z * n[1]) / (l || 1) > .5) { bd = d; t = q } }); if (!t) return;
+  /* (it has to come at it again from a few steps off: leaning into it at a run is no charge) */ if (m.trL && !m.trL[2]) return; m.trL = [m.pos[0], m.pos[2], 0];
+  m.trT = G.t + .8; if (treeWeak(t) && treeReason(m, t)) treeHurt(t, min(TREEHIT, 3.4 / treeTough(t)), -n[0], -n[1], m.id); else treeShake(t, 1);
 }
 
 /* ---------- which way, and how it comes to rest (host) ---------- */
@@ -66,18 +81,18 @@ function treeRest(F, light) {
 }
 const r3_ = v => round(v * 1e3) / 1e3;
 /* what stands in the way of a fall toward y: [how bad, thin trunks it takes along, the thick one it would lodge in] */
-function treeWay(t, y, F) {
+function treeWay(t, y, F, mon) {
   const L = t.H * .86, dx = sin(y), dz = cos(y), S = new Set(), thin = []; let stop = null, sd = 1e9;
   for (let s = 0; s <= L; s += TS * .9) treesNear(t.x + dx * s, t.z + dz * s, q => {
     if (S.has(q) || q.i == t.i && q.j == t.j) return; S.add(q); const x = q.x - t.x, z = q.z - t.z, al = x * dx + z * dz, la = abs(x * dz - z * dx); if (al < .6 || al > L || la > q.r + F.R * max(.35, 1 - al / t.H) + .08) return;
-    if (q.r < F.R * .5 && q.H < t.H || q.H < 5 && q.r < F.R * .8) thin.push([al, q]); else if (al < sd) { sd = al; stop = q } });
+    if (q.r < F.R * .5 && q.H < t.H || q.H < 5 && q.r < F.R * .8) mon && !TREES[q.sp].dead ? 0/* (it bends away) */ : thin.push([al, q]); else if (al < sd) { sd = al; stop = q } });
   for (let s = 1.5; s < min(L, sd); s += .6) { const x = t.x + dx * s, z = t.z + dz * s, h = terrainH(x, z), P = propsAt(x, z).find(P => !BREAKS[P.k] && (P.k == 'silo' ? hypot(P.x - x, P.z - z) < SILO.R + F.R : PT[P.k].r > 1.5 && propHit([x, h + 1.7, z], F.R))); if (P) { sd = s; stop = P; break } }
   const B = thin.filter(q => q[0] < sd).sort((a, b) => a[0] - b[0]).slice(0, 3); return {c: B.length * .12 + (stop ? 2.4 - 1.4 * sd / L : 0), thin: B, stop, sd};
 }
 function treeFell(t, yaw, w, by, tilt, deep = 0) {
-  if (!G.host) return null; const T = treesOf(), k = treeKey(t); if (T.fell.has(k)) return null; const F = treeBase(t, {}); let b = null, bs = 1e9;
+  if (!G.host) return null; const T = treesOf(), k = treeKey(t); if (T.fell.has(k)) return null; const F = treeBase(t, {}), mon = !!G.ents.find(q => q.id == by && q.mon); let b = null, bs = 1e9;
   /* a little to this side or that, if a thick trunk stands right in the way */
-  for (const o of [0, .1, -.1, .2, -.2, .32, -.32, .46, -.46, .6, -.6, .78, -.78]) { const W = treeWay(t, yaw + o, F), c = W.c + abs(o) * 1.3; if (c < bs) { bs = c; b = {o, W} } }
+  for (const o of [0, .1, -.1, .2, -.2, .32, -.32, .46, -.46, .6, -.6, .78, -.78]) { const W = treeWay(t, yaw + o, F, mon), c = W.c + abs(o) * 1.3; if (c < bs) { bs = c; b = {o, W} } }
   F.y = r3_(wrapA(yaw + b.o)); const light = F.R < .15; let th, h = 0; if (b.W.stop) { h = 1; const o = treeFoot(F), s = b.W.sd - F.R; th = r3_(max(.7, atan2(s, min(.42 * (b.W.stop.H || 9), s * .5) - F.B[1] - o[1] + t.y))); th = min(th, treeRest(F, light)) } else th = treeRest(F, light);
   const e = {k: 'f', i: t.i, j: t.j, y: F.y, t: r3_(G.t), h: th, w: r2(w), l: h ? 1 : 0}; treeGoes(e); const N = T.fell.get(k); if (N) { N.by = by; N.thin = b.W.thin; N.deep = deep; N.hit = new Set(); treeWarn(N) } emit('tree', e); return N;
 }
@@ -185,7 +200,36 @@ function treesUnpack(L) {
 }
 { const f = spansPack; spansPack = () => { const o = f(), L = treesPack(), N = NATS.filter(N => N.k == 'snag' && !N.st && N.cd).map(N => [N.id, N.cd]); if (L.length || N.length) { if (o[4] === undefined) o[4] = 0; o[5] = L; if (N.length) o[6] = N } return o } }
 { const f = spansUnpack; spansUnpack = X => { f(X); treesUnpack(X && X[5]); for (const [i, c] of X && X[6] || []) if (NATS[i]) NATS[i].cd = NATS[i].pu = c } }
-{ const f = fxHook; fxHook = e => { if (e.type == 'tree') { if (e.k == 'c') { if (!G.host) treeCutIs(e); treeCutFx(e) } else if (!G.host) e.k == 'f' ? treeGoes(e) : treeClean(e); return } return f(e) } }
+{ const f = fxHook; fxHook = e => { if (e.type == 'tree') { if (e.k == 's') return treeShakeFx(e); if (e.k == 'c') { if (!G.host) treeCutIs(e); treeCutFx(e) } else if (!G.host) e.k == 'f' ? treeGoes(e) : treeClean(e); return } return f(e) } }
 { const f = simStep; simStep = (dt, I) => { f(dt, I); fenced('trees fall', treeStep) } }
 { const f = spansFx; spansFx = dt => { f(dt); if (!G.host) treeStep(); fenced('trees', treesFx, dt) } }
-{ const f = monsterStep; monsterStep = (m, I, dt) => { f(m, I, dt); treeDrop(m) } }
+{ const f = monsterStep; monsterStep = (m, I, dt) => { f(m, I, dt); treeDrop(m); const L = m.trL; if (L && hypot(m.pos[0] - L[0], m.pos[2] - L[1]) > 3) L[2] = 1 } }
+
+/* ---------- a creature up in a tree that is being cut (messages 384: nowhere to hide) ---------- */
+const treeMine = m => m.state == 'tree' && m.tree && !m.tree.wl;
+/* the computer's: it hears and feels it, looks down at them, and most times leaves in time: over to another trunk, or down on whoever chops */
+function treeNerve(m, A, I) {
+  if (!treeMine(m)) { A.tn_ = null; return } let c = null, fall = 0; for (const o of TREEF.cut.values()) if (abs(o.t.x - m.tree.x) < .02 && abs(o.t.z - m.tree.z) < .02) c = o; for (const F of TREEF.fell.values()) if (F.st == 1 && abs(F.t.x - m.tree.x) < .02 && abs(F.t.z - m.tree.z) < .02) fall = 1; if (!c && !fall) { A.tn_ = null; return }
+  const N = A.tn_ || (A.tn_ = {at: .25 + r01() * .95, d0: c ? c.d : 0, to: null}); if (!fall && c.d - N.d0 < N.at * (1 - N.d0)) return;
+  if (!N.to) { let b = null, bs = 1e9; for (let k = 0; k < 16; k++) { const a = r01() * TAU, R = 6 + r01() * 8; treesNear(m.pos[0] + sin(a) * R, m.pos[2] + cos(a) * R, q => { const D = hypot(q.x - m.pos[0], q.z - m.pos[2]); if (q.H < 11 || q.r < .2 || D < 4.5 || D > 14 || abs(q.x - m.tree.x) + abs(q.z - m.tree.z) < .1) return; const s = abs(D - 8) + r01() * 3; if (s < bs) { bs = s; b = q } }) }
+    const h = hunters().filter(alive).sort((a, b) => dist2(a.pos, m.pos) - dist2(b.pos, m.pos))[0]; N.b = b && r01() < .65 ? b : null; const B = N.b && trunkOf(N.b); N.to = B ? trunkAt(B, min(B.top - .5, trunkAtY(B, m.pos[1] - 1.5))).c : h ? [...h.pos] : add(m.pos, [6, -4, 0]); N.t = G.t }
+  const x = N.to[0] - m.pos[0], z = N.to[2] - m.pos[2]; I.fw = I.sd = I.atk = I.crouch = 0; I.yaw = A.wy = atan2(x, z); I.pitch = A.wp = N.b ? .12 : -.1; if (G.t - N.t > .25) { I.jump = 1; if (N.b) { A.hop = G.t + 2; A.ct = N.b; A.up = .2 } else { A.mode = 'strike'; A.mt = 0; A.pl = G.t } A.tn_ = null }
+}
+{ const f = monAI; monAI = (m, A, I, dt) => { f(m, A, I, dt); if (treeMine(m)) treeNerve(m, A, I) } }
+
+/* Hunt: the computer's people and a creature in a tree. Guns are 50-ai's own (they shoot it); an axe goes to the trunk; everybody else keeps out of the way of its fall */
+function huntTree(e, A, I) {
+  if (!modeOf().howl || e.state != 'ok' || bleeding(e) || e.use || e.act || e.wsw || e.tool && e.tool.ammo > 0 || e.fh) return false; const T_ = A.tm && G.ents.find(m => m.id == A.tm.id);
+  if (!(A.tmN > G.t)) { A.tmN = G.t + .35; for (const m of monsters()) if (alive(m) && treeMine(m) && dist2(m.pos, e.pos) < 50) { const c = [...TREEF.cut.values()].some(o => abs(o.t.x - m.tree.x) + abs(o.t.z - m.tree.z) < .05 && G.t - o.at < 6); if (c || canSee(e, m) || A.threat && A.threat.id == m.id && G.t - A.threat.t < 3) A.tm = {id: m.id, t: G.t} } }
+  if (!T_ || !alive(T_) || !treeMine(T_) || G.t - A.tm.t > 15) return false; const t = T_.tree, L = hunters().filter(h => h !== e && alive(h) && h.state == 'ok' && h.tool && h.tool.k == 'axe' && hypot(h.pos[0] - t.x, h.pos[2] - t.z) < 3), d = hypot(e.pos[0] - t.x, e.pos[2] - t.z); A.hide = 0; A.wp = .5;
+  if (e.tool && e.tool.k == 'axe') {
+    /* room for each round the trunk, all from the same half, so that nobody stands where it comes down */
+    if (L.length > 3) return false; const base = L.length ? atan2(L[0].pos[0] - t.x, L[0].pos[2] - t.z) : atan2(e.pos[0] - t.x, e.pos[2] - t.z), k = L.filter(h => h.id < e.id).length, a = L.length ? A.tma ?? (A.tma = base + [0, 1, -1, 1.7][min(3, max(1, L.length))]) : (A.tma = base), S_ = [t.x + sin(a) * (t.r + .68), t.y, t.z + cos(a) * (t.r + .68)]; A.why = 'chop';
+    if (d > t.r + 1.15 || dist2(S_, e.pos) > .9 && d > t.r + .95) { go(e, I, d > 4 ? [t.x + sin(a) * 2, t.y, t.z + cos(a) * 2] : S_, d > 9 && e.en > 30 ? 1 : 0, .35); if (d < 2.4) { const x = S_[0] - e.pos[0], z = S_[2] - e.pos[2], l = hypot(x, z) || 1; I.mx = x / l * .7; I.mz = z / l * .7 } } else { I.mx = I.mz = 0 }
+    A.wy = atan2(t.x - e.pos[0], t.z - e.pos[2]); A.wp = -.1; if (d < t.r + 1.2 && abs(wrapA(A.wy - I.yaw)) < .35 && e.en > 14) I.atk = 1; return true;
+  }
+  A.tma = null; /* behind those who chop, else a good way off, and looking up */
+  const b = L[0] ? atan2(L[0].pos[0] - t.x, L[0].pos[2] - t.z) + (e.id % 2 ? .5 : -.5) : atan2(e.pos[0] - t.x, e.pos[2] - t.z), R = 9.5, P = [t.x + sin(b) * R, t.y, t.z + cos(b) * R]; A.why = 'clear'; if (dist2(P, e.pos) > 2) go(e, I, P, dist2(P, e.pos) > 12 && e.en > 30 ? 1 : 0, 1); A.wy = atan2(t.x - e.pos[0], t.z - e.pos[2]);
+  if (e.tool && e.tool.k == 'rock' && d < 14 && canSee(e, T_)) { const h = T_.pos[1] + 1.5 - e.pos[1] - 1.5; A.wp = atan2(h, d) + d * .022; if (abs(wrapA(A.wy - I.yaw)) < .1) I.thr = 1 } return true;
+}
+{ const f = humAI; humAI = (e, A, I, dt) => { if (alive(e) && huntTree(e, A, I)) return; f(e, A, I, dt) } }

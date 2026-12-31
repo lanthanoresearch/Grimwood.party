@@ -72,12 +72,12 @@ function deadPine(seed,lod,o){
  return m}
 /* young spruces of the undergrowth: as wide as they are dense, needles right down to the moss */
 const SAPS=[{seed:131,H:19,r:.2,lo:.03,w:6.2,a0:.02,st:2.0,s1:.85,n1:6,stub:0},{seed:139,H:7,r:.085,lo:.03,w:2.5,a0:.12,st:.82,s1:.85,n1:6,stub:0}];
-const TREES=[{seed:11,H:25,r:.36,lo:.42,w:3.3,a0:-.05,st:.86,stub:20,top:.6},{seed:23,H:19,r:.28,lo:.3,w:3.5,a0:-.12,st:.82,stub:8},{f:bareTree,seed:5,H:15,r:.33,dk:1,dead:1},{f:bareTree,seed:88,H:18,r:.42,dk:1,dead:1},
+const TREES=[{seed:11,H:25,r:.36,lo:.42,w:3.3,a0:-.05,st:.86,stub:20,top:.6},{seed:23,H:19,r:.28,lo:.3,w:3.5,a0:-.12,st:.82,stub:8},{f:bareTree,seed:5,H:15,r:.33,bark:L.DEAD,dk:1,dead:1},{f:bareTree,seed:88,H:18,r:.42,bark:L.DEAD,dk:1,dead:1}/* (all that is dead has lost its bark: grey wood, bare limbs) */,
  {seed:41,H:34,r:.72,lo:.5,w:4.6,a0:-.18,st:1.15,stub:26},/* old giant */{seed:57,H:22,r:.24,lo:.28,w:2.0,a0:-.28,st:.8,stub:4},/* narrow fir */{seed:63,H:7,r:.10,lo:.22,w:1.7,a0:.05,st:.42,stub:2},/* young */
- {f:(s,l,o)=>leafTree(s,l,o),seed:71,H:17,r:.17,lo:.38,bark:L.BIRCH,leaf:L.MAPLE,vs:.5,up:.8,ls:1.25,bend:.05},/* birch */{f:(s,l,o)=>leafTree(s,l,o),seed:79,H:16,r:.46,lo:.28,bark:L.OAK,leaf:L.BUSH,up:.35,ls:1.9,bend:.11},/* oak */{f:(s,l,o)=>snag(s,l,o),seed:83,H:9,r:.4,dead:1},
+ {f:(s,l,o)=>leafTree(s,l,o),seed:71,H:17,r:.17,lo:.38,bark:L.BIRCH,leaf:L.MAPLE,vs:.5,up:.8,ls:1.25,bend:.05},/* birch */{f:(s,l,o)=>leafTree(s,l,o),seed:79,H:16,r:.46,lo:.28,bark:L.OAK,leaf:L.BUSH,up:.35,ls:1.9,bend:.11},/* oak */{f:(s,l,o)=>snag(s,l,o),seed:83,H:9,r:.4,bark:L.DEAD,dead:1},
  /* the dead: pine skeletons, tall snags, broken stumps, a bare young birch */
- {f:deadPine,seed:101,H:22,r:.34,w:2.4,dead:1},{f:(s,l,o)=>snag(s,l,o),seed:97,H:15,r:.46,bark:L.DEAD,dead:1},{f:(s,l,o)=>snag(s,l,o),seed:113,H:4.6,r:.52,dead:2},
- {f:bareTree,seed:31,H:11,r:.19,bark:L.BIRCH,dk:1,dead:1},{f:deadPine,seed:107,H:17,r:.28,w:2,broke:1,dead:1}];
+ {f:deadPine,seed:101,H:22,r:.34,w:2.4,dead:1},{f:(s,l,o)=>snag(s,l,o),seed:97,H:15,r:.46,bark:L.DEAD,dead:1},{f:(s,l,o)=>snag(s,l,o),seed:113,H:4.6,r:.52,bark:L.DEAD,dead:2},
+ {f:bareTree,seed:31,H:11,r:.19,bark:L.DEAD,dk:1,dead:1},{f:deadPine,seed:107,H:17,r:.28,w:2,broke:1,dead:1}];
 /* one thick low branch, length 1 along +X */
 function limbMesh(){const r=rng(91),m=new Mesh();m.tube([[-.06,-.05,0],[.2,.0,.015],[.5,.035,-.01],[.78,.02,.03],[1,.05,.01]],[.034,.028,.022,.015,.006],7,L.OAK,{ur:1,vs:1.6});for(const[x,s]of[[.35,1],[.55,-1],[.72,1]]){m.tube([[x,.02,0],[x+.12,.05,s*.12],[x+.2,.04,s*.24]],[.012,.008,.002],4,L.OAK,{ur:1});m.card([x+.1,.04,s*.1],[.6,.1,s*.8],[.3,.4,-.2],.3,.11,L.TWIG,{seg:1,sw:.4})}return m}
 /* a small log cabin: door in front, one window, a bed, a table, half its roof gone */

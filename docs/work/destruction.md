@@ -44,10 +44,16 @@ from outside, frame by frame, and in both kinds of eyes.
 Files: 88t-trees (rules), 88ta-tree-looks (pictures), 88u-down (rules), 88ua-down-looks (pictures). Tests: test-trees-fall,
 test-houses-fall. Pictures: `node scripts/shots-falling.mjs only=cut,fall,run,beat,house,cabin,barn` (SEA=1: winter).
 - **Trees.** One list (TREEF) of what is cut and what is down. The chunks leave a felled tree out, so everything that asks for trees
-  knows; the lying trunk is a log like the others (natSolid). Blows of an axe: `treeBlows` (5 for a young one, 13 for a middling
-  one, 25 to 40 for a giant, 1.3 s each); a machete only up to 12 cm; the creature: `treeTough` (a run fells up to about 18 cm at once,
-  30 cm takes it 5 to 8 s of blows, 50 cm 15 s). It falls away from the side that was cut, turned a little when a thick trunk is in the way;
-  thinner ones it takes along; with no free way it lodges in the other. Dead trees over the water are cut or beaten, never pushed.
+  knows; the lying trunk is a log like the others (natSolid). Blows of an axe: `treeBlows`, about half a minute for a trunk of 20 cm, a minute for
+  30 cm, more for a giant (messages 382 to 384); every person who helps adds their own blows, tired ones less; what is cut stays cut. A machete only up
+  to 12 cm. It falls away from the side that was cut, turned a little when a thick trunk is in the way; thinner ones it takes along; with
+  no free way it lodges in the other. Dead trees over the water are cut, or beaten by the creature, never pushed.
+- **The creature and trees.** Only what is dead and weak (`treeWeak`: thin, far over, or rotten: grey wood without bark, bare limbs, about half of the
+  dead ones) and only with a straight charge or both fists or a boulder, twice at least (`TREEHIT`), so it cracks first. A living tree is shaken. The
+  computer's creature does it only when somebody stands where the tree would fall, and seldom (`treeReason`).
+- **Nowhere to hide.** A creature up in a tree that is cut comes down with it, hurt and stunned; the computer's feels the axe and mostly
+  leaves in time (`treeNerve`). In Hunt the computer's people with a gun shoot it there, those with an axe chop (up to four at a trunk), the
+  others keep clear (`huntTree`). Bullets go through walls, tin and boards and stop at trunks, stone and earth: test-nowhere-safe shoots at it from a ring of places in each spot.
 - **Houses.** `downLeft` is what still carries: outer walls by length, inner ones for less than half, the barn's posts. Under .52 of it (or one
   whole side gone and under .7) it comes down: 1.5 s of groaning and shaking, then the fall. A heavy tree on the roof counts as well.
   From then on the place is of kind 'xbarn', 'xcabin', 'xhouse', which nothing takes for a building; `ruinTop` is the heap.
