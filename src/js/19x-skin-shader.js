@@ -69,7 +69,7 @@ void main(){vec3 p=vR;if(uFm<1.&&.6*v3(p*9.)+.4*v3(p*31.+4.)>uFm*1.1)discard;
  else if(eye>.5){/* small, clouded, dry: a light only just comes back out of them */vec3 c=vec3(sign(p.x)*uEye.x,uEye.yz),q=normalize(p-c);float an=acos(clamp(dot(q,normalize(vec3(sign(p.x)*.35,.05,1.))),-1.,1.));
   A=mix(vec3(.036,.030,.023),vec3(.040,.041,.036),smoothstep(.75,.45,an));A=mix(A,vec3(.010),smoothstep(.34,.18,an)*.8);A*=.75+.5*v3(p*420.);float fa=max(dot(N,V),0.);em=vec3(.55,.60,.50)*pow(fa,16.)*.018;R=.38;sp=.05;ao*=.7;}
  else{
-  vec2 kf=vec2(smoothstep(.0055,.0018,px),smoothstep(.0014,.0005,px))*(uFine>.5?1.:0.);float h;skP=p;vec3 pq=uMan>.5?p*1.6+5.:p;d=skN(pq,nr,kf,max(px,.0012),h);float dep=1.-vAO;
+  vec2 kf=vec2(smoothstep(.0055,.0018,px),smoothstep(.0014,.0005,px))*(uFine>.5?vec2(1.):vec2(uMan,0.));float h;skP=p;vec3 pq=uMan>.5?p*1.6+5.:p;d=skN(pq,nr,kf,max(px,.0012),h);float dep=1.-vAO;
   A=skA(pq,h,vAO);if(uMan>.5)A*=mix(.68,1.,max(smoothstep(1.00,1.22,p.y),smoothstep(.72,.45,p.y)));A=mix(vec3(dot(A,vec3(.34))),A,.72)*vec3(.74,.755,.72);/* ashen: no warmth of living skin, its skull stands out against it */R=.88+.1*v3(p*40.);
   if(uMan>.5)sin_*=.75*smoothstep(.34,.60,fb(p*19.));
   if(sin_>.01){/* dried sinew: dark cords */float s=v3(vec3(p.x*95.,p.y*13.,p.z*95.)+fb(p*9.)*2.);vec3 S=mix(vec3(.034,.021,.016),vec3(.112,.074,.050),smoothstep(.35,.8,s));A=mix(A,S,sin_*.85);if(uMan>.5)A*=mix(1.,.62,sin_);d+=nz3(vec3(p.x*110.,p.y*16.,p.z*110.))*.7*sin_;R=mix(R,.68,sin_);}
@@ -81,7 +81,7 @@ void main(){vec3 p=vR;if(uFm<1.&&.6*v3(p*9.)+.4*v3(p*31.+4.)>uFm*1.1)discard;
   {float lo=smoothstep(.75,.15,p.y+.35*(fb(p*7.)-.5)),upw=smoothstep(.25,.8,-nr.z)*smoothstep(1.2,1.7,p.y),e=clamp(max(lo*.85,upw*smoothstep(.42,.62,fb(p*6.+31.))),0.,1.)*(1.-cav)*(1.-.5*ker);A=mix(A,vec3(.046,.034,.023)*(.6+.8*v3(p*60.)),e*.8);
    float ms=upw*smoothstep(.56,.68,fb(p*8.+51.))*(1.-cav);A=mix(A,vec3(.030,.031,.017)*(.5+v3(p*190.)),ms*.8);d+=nz3(p*160.)*.9*ms*kf.x;}
   if(uMan>.5&&p.y>1.55&&p.z>.06){/* what is left of a face: dark where it sank in, and one crooked seam, grown together in places */
-   float s=smoothstep(.0235,.007,length(vec2(abs(p.x)-.0315,(p.y-1.6650)*1.1))+.007*(v3(p*70.)-.5)),my=p.y-1.5985-.0022*sin(p.x*95.+1.)-abs(p.x)*.10-.0022*(v3(vec3(p.x*230.,1.,4.))-.5),ln=smoothstep(.0019+px,.0004,abs(my))*smoothstep(.049,.040,abs(p.x-.004))*mix(.35,1.,smoothstep(.30,.42,v3(vec3(p.x*150.,2.,7.))));
+   float s=smoothstep(.0235,.007,length(vec2(abs(p.x)-.0315,(p.y-1.6650)*1.1))+.007*(v3(p*70.)-.5)),my=p.y-1.5985-.0022*sin(p.x*95.+1.)+abs(p.x)*.13-.0030-.0022*(v3(vec3(p.x*230.,1.,4.))-.5),ln=smoothstep(.0019+px,.0004,abs(my))*smoothstep(.049,.040,abs(p.x-.004))*mix(.35,1.,smoothstep(.30,.42,v3(vec3(p.x*150.,2.,7.))));
    A*=(1.-.95*s)*(1.-.93*ln)*(1.-.40*smoothstep(.012,.0,abs(my))*smoothstep(.052,.036,abs(p.x)));ao*=1.-.5*s;}
  }
  A*=uTint;

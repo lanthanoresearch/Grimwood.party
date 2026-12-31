@@ -61,23 +61,23 @@ function skinManParts() {
   M([.066, 1.622, .092], [.060, 1.600, .072], .020, .016, 4, 0, .03, {sub: 1}); M([.074, 1.700, .095], [.076, 1.690, .070], .014, .012, 4, 0, .03, {sub: 1});
   /* where eyes were it has sunk in; there was a mouth: a groove is left of it (its seam is the shader's) */
   M([.0325, 1.6655, .146], [.0300, 1.6655, .110], .0165, .0110, 4, 0, .018, {sub: 1});
-  { const m = [[-.040, 1.6030, .117], [-.024, 1.5990, .133], [-.004, 1.5975, .140], [.016, 1.5990, .137], [.034, 1.6010, .124], [.047, 1.6080, .107]]; for (let i = 0; i < 5; i++) P(m[i], m[i + 1], .0058, .0058, 4, 0, .010, {sub: 1}) }
+  { const m = [[-.044, 1.5935, .113], [-.026, 1.5975, .131], [-.004, 1.6010, .140], [.016, 1.5995, .137], [.034, 1.5970, .124], [.046, 1.5925, .108]]; for (let i = 0; i < 5; i++) P(m[i], m[i + 1], .0058, .0058, 4, 0, .010, {sub: 1}) }
   return p;
 }
 const skinManHead = q => q.bone == 4 || q.bone == 17 || q.bone == 3, skinManHand = q => q.bone == 7 || q.bone == 10 || q.bone >= 18;
-const skinManLump = (x, y, z) => { if (y > 1.55) { const e = smooth(.018, .030, hypot(abs(x) - .031, y - 1.6665, (z - .13) * .6)) * smooth(.006, .016, abs(y - 1.599)); return e * ((monN3(x * 40, y * 40, z * 40) - .5) * .0055 + (monN3(x * 95 + 3, y * 95, z * 95) - .5) * .002) }
+const skinManLump = (x, y, z) => { if (y > 1.55) { const e = smooth(.018, .030, hypot(abs(x) - .031, y - 1.6665, (z - .13) * .6)) * smooth(.006, .016, abs(y - 1.6)); return e * ((monN3(x * 40, y * 40, z * 40) - .5) * .0055 + (monN3(x * 95 + 3, y * 95, z * 95) - .5) * .002) }
   const w = monN3(x * 10 + 3, y * 8, z * 10), r = abs(monN3(x * 21 + w * 2, y * 9, z * 21 + 9) - .5), h = abs(x) > .50 ? .25 : 1; return h * ((w - .5) * .011 + (.09 - min(.09, r)) * .085 + (monN3(x * 52 + 5, y * 52, z * 52) - .5) * .004) };
 
 /* its meshes. SKN.man: all of it in one, coarse; SKN.manF: {body, head, hand}, for near by. Its field stays for skinInto */
 let SKNG = null;
 async function skinManMake() {
   const on = q => ({...q, bone: CHNB >= BN || q.bone < 18 ? q.bone : q.bone < 33 ? 7 : 10, fur: 0}), all = skinManParts().map(on), pr = all, low = Q === QUAL.low;
-  const c = await monMesh(pr, low ? .0115 : .0098, .1, false, skinManLump); SKNG = {G: c.G, grad: c.grad, hand: [pr.filter(q => skinManHand(q) && q.a[0] > 0), pr.filter(q => skinManHand(q) && q.a[0] < 0)]};
+  const c = await monMesh(pr, low ? .0155 : .0120, .1, false, skinManLump); SKNG = {G: c.G, grad: c.grad, hand: [pr.filter(q => skinManHand(q) && q.a[0] > 0), pr.filter(q => skinManHand(q) && q.a[0] < 0)]};
   c.G = c.grad = null; SKN.man = c; return {pr, low};
 }
 async function skinManFine({pr, low}) {
-  const wr = q => (q.bone == 6 || q.bone == 9) && dist(q.b, q.a[0] > 0 ? HJ.wrL : HJ.wrR) < .001, hd = low ? .0072 : Q === QUAL.med ? .0052 : .0040, hn = low ? .0052 : Q === QUAL.med ? .0044 : .0037, o = {};
-  o.body = await monMesh(pr.filter(q => !skinManHand(q) && q.bone != 4 && q.bone != 17), low ? .0115 : Q === QUAL.med ? .0082 : .0068, .03, false, skinManLump);
+  const wr = q => (q.bone == 6 || q.bone == 9) && dist(q.b, q.a[0] > 0 ? HJ.wrL : HJ.wrR) < .001, hd = low ? .0085 : Q === QUAL.med ? .0052 : .0040, hn = low ? .0062 : Q === QUAL.med ? .0044 : .0037, o = {};
+  o.body = await monMesh(pr.filter(q => !skinManHand(q) && q.bone != 4 && q.bone != 17), low ? .0130 : Q === QUAL.med ? .0082 : .0068, .03, false, skinManLump);
   o.head = await monMesh(pr.filter(skinManHead), hd, .03, false, skinManLump);
   o.hand = []; for (const s of [1, -1]) o.hand.push(await monMesh(pr.filter(q => (skinManHand(q) || wr(q)) && q.a[0] * s > 0), hn, .02));
   for (const m of [o.body, o.head, ...o.hand]) if (m) m.G = m.grad = null; SKN.manF = o;
