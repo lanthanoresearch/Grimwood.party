@@ -196,7 +196,7 @@ function* inkGen(c, V, u = 1) {
 
   /* --- what stands there: each on clean paper --- */
   const uS = u * signSize(k / u), own = signsShown(uS / k, u > uS);   // (many places on a small sheet: smaller signs, and none on another, 20c)
-  for (const p of PROPS) { if (inn(p.x, p.z, 0) && INK_MARK[p.k] && (!own || own(p.x, p.z))) inkThing(c, X(p.x), Y(p.z), p.yaw, k, uS, p.k) }
+  for (const p of PROPS) { if (!p.off && inn(p.x, p.z, 0) && INK_MARK[p.k] && (!own || own(p.x, p.z))) inkThing(c, X(p.x), Y(p.z), p.yaw, k, uS, p.k) }
   yield;
   for (const r of REGL) if (r.S && inn(r.x, r.z, 0) && (!own || own(r))) inkPlace(c, X(r.x), Y(r.z), r, k, uS);
 }

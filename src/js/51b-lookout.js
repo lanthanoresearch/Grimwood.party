@@ -4,7 +4,7 @@
    on up. A silo by its stairs (22e siloVia). What the creature does about somebody up there is its own (88p, 45b, 88g).
    A.lo: {P the thing, up 1 wants up / 0 wants down, t0 since when, t1 when it is enough, flee, k: stops on the walkway} */
 /* (one on a slope whose lowest rung is out of reach does not count) */
-const highSpots = () => { const c = highSpots.c; if (c && c.P === PROPS && c.n == PROPS.length) return c.L; const L = PROPS.filter(P => P.k == 'silo' || ladderSpec(P) && abs(highFoot(P)[1] - P.y - ladderSpec(P).y0) < 1); highSpots.c = {P: PROPS, n: PROPS.length, L}; return L };
+const highSpots = () => { const c = highSpots.c; if (c && c.P === PROPS && c.n == PROPS.length) return c.L; const L = PROPS.filter(P => !P.off && (P.k == 'silo' || ladderSpec(P) && abs(highFoot(P)[1] - P.y - ladderSpec(P).y0) < 1)); highSpots.c = {P: PROPS, n: PROPS.length, L}; return L };
 const siloPt = (P, a, r, y) => { const [x, z] = pW(P, sin(a) * r, cos(a) * r); return [x, y == null ? terrainH(x, z) : P.y + y, z] };
 /* where one starts up it, and where one stands up there */
 const highFoot = P => { if (P.k == 'silo') return siloPt(P, -.35, 5.3); const L = ladderSpec(P), [x, z] = pW(P, L.exBot[0], L.exBot[1]); return [x, surf(x, z, P.y + .6), z] };

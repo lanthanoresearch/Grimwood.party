@@ -37,7 +37,7 @@ let regs=new Map(),REGL=[],ITEMS=[];
 /* the land: hills and the overlook (hRaw), cliffs, water and the rim (hFeat in 21-layout) */
 function baseH(x,z){return hFeat(x,z)}
 function reg(i,j){return regs.get(i*1000+j)}
-function buildRegions(land=1,map=1,obj=land,nb=null,dens=0){regs=new Map();XS.on=0;REGL=[];const n=ceil((WR+250)/REG);
+function buildRegions(land=1,map=1,obj=land,nb=null,dens=0,gv=dens/* how things stand on their ground: 22g */){regs=new Map();XS.on=0;STAND.v=gv>=2?1:0;PADS=new Map();REGL=[];const n=ceil((WR+250)/REG);
  /* wild woods far outnumber places: you can walk a long way before you find anything */
  const wild=['pine','pine','fir','old','old','dead','dead','thicket','birch','mixed','mixed','fir','birch','pine','old','rocks','dead','mixed'],plc=['barn','wreck','lamp','camp','cabin'];
  const v2=nb!=null,pls=v2?nb?NB_KIND[map]||NB_KIND[1]:['camp']:plc;
@@ -57,7 +57,7 @@ function buildRegions(land=1,map=1,obj=land,nb=null,dens=0){regs=new Map();XS.on
   if(r.t=='camp'){it('stick',loc(r,1.5,1.7,.42));it('axe',loc(r,3.9,1.3,.42));if(q(7)<.5)it('tq',loc(r,-.3,.5,.06));if(q(9)<.5)it('torch',loc(r,1.9,2.1,.06),{fuel:300,lit:0});if(inner(r)&&!gun++||q(5)<.15)it('revolver',loc(r,.2,.3,.1),{ammo:6})}
   if(r.t=='lamp'){it('stick',loc(r,1.1,1.1,.06));if(q(6)<.3)it('bar',loc(r,1.6,.95,.48))}
   if(r.t=='cabin'){it('flash',loc(r,-1.7,-1.5,.79));if(q(1)<.65)it('tq',loc(r,-1.9,-.8,.78));if(q(2)<.5)it('bar',loc(r,-1.6,-.6,.79));if(q(3)<.3)it('helm',loc(r,1.7,-1.6,.6));if(q(4)<.28)it('shotgun',loc(r,1.75,-2.3,.56),{ammo:2})}
-  if(edgeD(r.x,r.z)<WR-70)for(let k=0;k<(r.xs?1:5);k++){const x=r.x+(q(10+k)-.5)*REG,z=r.z+(q(20+k)-.5)*REG;if(!dens||!siteOpen(x,z,-2)&&waterAt(x,z)==null/* (what floats is worked on in every step) */)it('stick',[x,terrainH(x,z)+.06,z])}};buildProps(rng((SEED*40503+17)>>>0),land,REGL.filter(r=>r.S));farmLoot();rasterMask()}
+  if(edgeD(r.x,r.z)<WR-70)for(let k=0;k<(r.xs?1:5);k++){const x=r.x+(q(10+k)-.5)*REG,z=r.z+(q(20+k)-.5)*REG;if(!dens||!siteOpen(x,z,-2)&&waterAt(x,z)==null/* (what floats is worked on in every step) */)it('stick',[x,terrainH(x,z)+.06,z])}};buildProps(rng((SEED*40503+17)>>>0),land,REGL.filter(r=>r.S));farmLoot();if(PADS.size)for(const i of ITEMS)if(i.k=='stick'&&PADS.has(fgk(i.p[0],i.p[2]))&&structAt(i.p[0],i.p[2])==null)i.p[1]=terrainH(i.p[0],i.p[2])+.06;rasterMask()}
 /* match options: which finds exist, and how many */
 function applyOpts(o){o=o||{};const G_={shotgun:'guns',revolver:'guns',fork:'heavy',axe:'heavy',machete:'heavy',spear:'heavy',bat:'heavy',knife:'heavy',flash:'flash',tq:'med',nvg:'nvg',helm:'helm',bar:'heavy'};ITEMS=ITEMS.filter(i=>!(G_[i.k]&&o[G_[i.k]]===false));const a=o.amt??1;if(a==0)ITEMS=ITEMS.filter(i=>!G_[i.k]||hsh(i.id,1,91)<.5);
  if(a>=2){const S=REGL.filter(r=>r.S),add_=[];let id=20000;const K=['flash','tq','bar','axe','fork','revolver','helm','shotgun','tq','flash'];for(const r of S){for(let k=0;k<(a==3?5:2);k++){const n=K[floor(hsh(r.i,r.j,95+k)*K.length)];if(o[G_[n]]===false)continue;const[x,z]=toW(r,(hsh(r.i,r.j,97+k)-.5)*3.4,r.t=='barn'?2.5-k*1.6:r.t=='cabin'?-.2+k*.5:r.t=='wreck'?-3.2-k*.5:-2.6-k*.6);add_.push({id:id++,k:n,p:[x,r.h+.07,z],yaw:hsh(id,2,3)*TAU,...(n=='revolver'?{ammo:6}:n=='shotgun'?{ammo:2}:{})})}}ITEMS.push(...add_)}}
@@ -65,7 +65,7 @@ function applyOpts(o){o=o||{};const G_={shotgun:'guns',revolver:'guns',fork:'hea
    from cell to cell round it and would never come to an end, and the page with them (owner messages 214, 216). There is
    nothing there; whoever is there is brought back (88j mendEnt) */
 const NOWHERE=1e6,nowhere=(x,z)=>!(abs(x)+abs(z)<NOWHERE);
-function terrainH(x,z){if(nowhere(x,z))return 0;let h=baseH(x,z);if(XS.on)return siteH(x,z,h);const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S){const d=hypot(x-r.x,z-r.z);if(d<r.R+16)h=lerp(h,r.h,1-smooth(r.R,r.R+16,d))}}return h}
+function terrainH(x,z){if(nowhere(x,z))return 0;let h=baseH(x,z);if(XS.on){h=siteH(x,z,h);return PADS.size?padH(x,z,h):h}const i=round(x/REG),j=round(z/REG);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const r=reg(a,b);if(r&&r.S){const d=hypot(x-r.x,z-r.z);if(d<r.R+16)h=lerp(h,r.h,1-smooth(r.R,r.R+16,d))}}return PADS.size?padH(x,z,h):h}
 function regionAt(x,z){if(nowhere(x,z))return[reg(0,0),1e9];const wx=x+26*n2(x/48,z/48+50),wz=z+26*n2(x/48+50,z/48);const i=round(wx/REG),j=round(wz/REG);let b=null,D=1e9;for(let q=j-1;q<=j+1;q++)for(let p=i-1;p<=i+1;p++){const r=reg(p,q);if(!r)continue;const d=hypot(wx-r.x,wz-r.z);if(d<D){D=d;b=r}}return[b||reg(0,0),D]}
 const SP=TREES;
 function treeAt(i,j){const x=(i+.5+(hsh(i,j,1)-.5)*.82)*TS,z=(j+.5+(hsh(i,j,2)-.5)*.82)*TS;const d0=hypot(x,z);if(d0<17)return null;
