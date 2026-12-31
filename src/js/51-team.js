@@ -278,7 +278,7 @@ function followMove(e, A, I, P, face, scan, dt) {
     if (G.t > A.fe || L && L !== e && dist2(L.pos, P.pos) > 85) { letGo(e, 'back'); return }
   }
   /* they are up a ladder: wait below, a few steps off, not at its foot */
-  if (highOn(P)) { A.why = 'guard'; const a = A.off * 2, q = [P.pos[0] + sin(a) * 6, e.pos[1], P.pos[2] + cos(a) * 6]; if (dist2(q, e.pos) > 2.5) go(e, I, q, d > 14 && e.en > 25, 1); scan(); return }
+  if (highOn(P)) { A.why = 'guard'; const f = highFoot(highOn(P)), a = A.off * 2, q = [f[0] + (f[0] - highOn(P).x) * .8 + sin(a) * 2, f[1], f[2] + (f[2] - highOn(P).z) * .8 + cos(a) * 2]; if (dist2(q, e.pos) > 2.5) go(e, I, q, d > 14 && e.en > 25, 1); scan(); return }
   const R = 3.4 + 1.4 * (1 - A.loyal);
   if (pv > .9) A.hd = dampA(A.hd ?? P.yaw, atan2(P.vel[0], P.vel[2]), 1.6, dt);
   if (!A.an || dist2(A.an, P.pos) > 2.6) { A.an = [...P.pos]; A.sw = (A.off % 2 < 1 ? 1 : -1) * (.55 + .35 * sin(A.off + floor(G.t / 23))) }
@@ -321,6 +321,8 @@ function crewMove(e, A, I, face, scan, dt) {
     return dwell(e, A, I, c, g, face, scan);
   }
   /* a member: with the leader on the way there, around the place once there */
+  /* (up on something to look round: they wait below, some steps off) */
+  const hi = highOn(L); if (hi) { A.why = 'guard'; const f = highFoot(hi), a = A.off * 2, q = [f[0] + (f[0] - hi.x) * .8 + sin(a) * 2, f[1], f[2] + (f[2] - hi.z) * .8 + cos(a) * 2]; if (dist2(q, e.pos) > 2.5) go(e, I, q, 0, 1); scan(); return }
   const dl = dist2(L.pos, e.pos);
   if (dl > 45) { A.why = 'group'; go(e, I, L.pos, e.en > 20, 4); scan(); return }
   if (there && g.k != 'meet' && g.k != 'check') return dwell(e, A, I, c, g, face, scan);

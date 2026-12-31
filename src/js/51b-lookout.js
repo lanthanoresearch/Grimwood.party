@@ -43,7 +43,7 @@ function lookoutAI(e, A, I, face) {
   }
   /* up there, whatever brought them */
   if (O && O.t0 > G.t + 1) O = null;
-  if (on.k == 'silo' && !O) return false;   /* (up there on some other errand: the stairs take them down again, 22e) */
+  if (on.k == 'silo' && !O) { if (abs(G.t - A.sv) < .5) return false; O = A.lo = {P: on, up: 0, t0: G.t, t1: G.t} }   /* (up there and nothing they want is: down the stairs, 22e) */
   if (!O || O.P !== on) O = A.lo = {P: on, up: 1, t0: G.t, t1: G.t + 3}; A.why = 'lookout'; A.hide = 0; A.fl = G.t; const silo = on.k == 'silo', m = th && monsters().find(m => m.id == th.id && alive(m)), here = m && age < 2 && dist2(m.pos, e.pos) < 3.6 && abs(m.pos[1] - e.pos[1]) < 2.6;
   if (O.up) { if (G.t - O.t0 > 100 || G.t > O.t1 && (age > 9 || td > 45) || here && !(e.tool && e.tool.ammo > 0)) { O.up = 0; O.td = G.t } else if (age < 6 && td < 40) O.t1 = max(O.t1, G.t + 8) }
   if (e.lad) { I.fw = O.up ? 1 : -1; A.wy = atan2(-on.s, -on.c); A.wp = O.up ? .3 : -.3; if (O.up && O.t0 < G.t - 40) O.up = 0; return true }
