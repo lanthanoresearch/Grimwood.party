@@ -204,7 +204,7 @@ night(); E('LB.kicked=null;0'); live(people, .4);
   bye('Mara'); const Q = J(`result('dawn')`).P.filter(p => p.n == 'Mara'); ok(Q.length == 1 && Q[0].how == 'left' && Q[0].sd == 35, 'gone again for good: one row, "Left the game"', Q); }
 /* a monster that leaves: every page knows it left (the soft fall) */
 night({mons: 2, fill: true}); live(people, .4);
-E(`SET.sec=false;0`);   // (kept secret, the list leaves it out: test-mon-secret)
+E(`G.setup.sec=0;0`);   // (kept secret, the list leaves it out: test-mon-secret)
 ok(J(`aiPeople().filter(a=>a.mon).map(a=>a.name)`).join() == 'The second monster', 'the AI monster\'s name is not cut short', J(`aiPeople().map(a=>a.name)`));
 bye('Rook'); ok(E(`JSON.parse(JSON.stringify(packEnt(${ent('Rook')}))).hw`) == 'left' && E(`packEnt(G.ents.find(e=>e.mon&&alive(e))).hw===undefined`), 'a monster\'s player leaving is told to every page as that');
 bye('Mara', 1); E(`kickDo({id:'',eid:${ent('Mara')}.id,name:'Mara',pid:'a222222'})`); ok(E(`lvTag(inGamePeople().find(p=>p.name=='Mara'))`) == 'Removed', 'removed by the host: the list says so', E(`lvTag(inGamePeople().find(p=>p.name=='Mara'))`));
