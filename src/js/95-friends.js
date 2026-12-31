@@ -388,6 +388,7 @@ Net.on.fr = m => {
     if (!$('fr').hidden && PROF.view == 'friends') frMsg(t + '.', 'good'); else if (!$('fr').hidden) toast(t + '.', 4); else ncCard({id: 'yes' + m.f.id, k: 'yes', title: t, ttl: 6});   // the open panel says it itself
     pushAskSoon(m.f.name); return;
   }
+  if (op == 'lo' || op == 'logive') { gftGot(m); return }   // loadouts from friends (95f)
   if (op == 'inv' && m.inv) { frInvIn(m.inv); return }
   /* a friend took their invite back */
   if (op == 'uninvd') { FR.inv = FR.inv.filter(x => !(x.id == m.id && x.code == m.code)); ncDrop('inv' + m.code); frChanged(); return }
@@ -414,7 +415,7 @@ Net.on.fr = m => {
 const NC = {list: [], later: []};
 const ncBusy = () => playing() && !paused;
 const ncPassive = () => playing() && !paused && !TOUCH;
-const NC_ICON = {inv: 'mail', req: 'addp', play: 'tree', yes: 'check'};
+const NC_ICON = {inv: 'mail', req: 'addp', play: 'tree', yes: 'check', gft: 'shirt'};
 function ncCard(o) {
   const box = $('nc'); if (!box) return;
   if (!$('fr').hidden && o.k != 'ask') return;   // the panel shows it already

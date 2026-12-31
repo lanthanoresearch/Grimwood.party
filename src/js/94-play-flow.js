@@ -60,7 +60,7 @@ const ROOM = () => max(1, CAP() - (SET.who == 'ai' && !LB.pub ? setMon(SET) : 0)
 const myName = () => limitText(ME.name, NAME_MAX) || 'Stranger';
 /* ---------- loadouts (93-customize): each player may pick one in the lobby ----------
    The helpers come from the loadout part of the character screen. Without them the lobby works as it always did. */
-const lobLoadList = () => { try { const L = typeof myLoadouts === 'function' ? myLoadouts() : []; return (Array.isArray(L) ? L : []).filter(l => l && l.id != null && l.ap && typeof l.ap == 'object').slice(0, 4) } catch (e) { return [] } };
+const lobLoadList = () => { try { const L = typeof myLoadouts === 'function' ? myLoadouts() : []; return (Array.isArray(L) ? L : []).filter(l => l && l.id != null && l.ap && typeof l.ap == 'object').slice(0, LO_MOST) } catch (e) { return [] } };
 /* the main-menu loadout is the default for a game; one that comes on by itself for this kind of night goes before it, and a pick
    by hand (LB.loadId) before both, for that game only (93e) */
 function lobLoadNow() {

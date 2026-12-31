@@ -18,7 +18,7 @@ import {join, normalize, extname, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {WebSocketServer} from 'ws';
 import {makeSocial} from './social.js';
-import {makeChat} from './chat.js';
+import {makeChat, loadTitles} from './chat.js';
 import {makeDoors} from './doors.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -570,7 +570,7 @@ function gameOf(code) {
   const n = m.n || r.socks.size, cap = m.cap || GAME_MAX;
   return {ph: m.ph || 'lobby', open: !!m.open || DOORS.isSemi(r) /* (only ever shown to those who may come in: no code asked) */, n: m.full ? Math.max(n, cap) : n, cap, name: m.name || '', host: m.host || '', hfc: m.hfc, mode: m.mode, pub: m.pub};
 }
-SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred, unban, mayIn: (code, acc) => DOORS.mayAcc(code, acc), NAME_MAX});
+SOC = await makeSocial({DATA, send, log, txt, clip, wss, gameOf, barred, unban, mayIn: (code, acc) => DOORS.mayAcc(code, acc), titleOf: loadTitles(ROOT, log), NAME_MAX});
 DOORS = makeDoors({rooms, send, log, txt, idOfFc: fc => SOC.idOfFc(fc), leave, migrate, relay, goneNote, changed: r => SOC.doorsChanged(r), all: () => wss.clients, NAME_MAX});
 CHAT = makeChat({send, log, SOC, txt, ROOT, DATA});
 server.listen(PORT, HOST, () => log(`Grimwood server on http://${HOST}:${PORT}  (game files from ${ROOT})`));

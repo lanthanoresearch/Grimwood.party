@@ -271,7 +271,29 @@ body:has(#cust:not([hidden])) #toast{bottom:calc(clamp(268px,42dvh,440px) + var(
 .loIc:hover{color:var(--ink);border-color:var(--em)}
 .loIc[aria-pressed=true]{border-color:var(--em);background:var(--pg-sel);color:var(--em2);box-shadow:inset 0 0 0 1px var(--pg-selb)}
 /* when it comes on by itself (93e): one row that says it, and under it a button for each season and mode */
-.loWhen{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;margin-top:-6px;padding:0 8px;border-radius:9px;text-align:left;font-size:var(--fs-s)}
+.loWhen{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:0 8px;border-radius:9px;text-align:left;font-size:var(--fs-s)}
+.loLow{display:flex;align-items:center;gap:6px;margin-top:-6px;min-width:0}.loLow .loWhen{flex:1}
+.loShare{flex:none;min-height:40px;padding:0 12px;border-radius:9px;font-size:var(--fs-s)}
+/* what friends sent, above your own (95f) */
+.gftc{display:grid;gap:8px;padding:8px;border:1px dashed var(--pg-selb);border-radius:12px;background:rgba(232,105,43,.06)}
+.gftt{display:flex;align-items:center;gap:10px;min-width:0;padding-left:3px}.gftw{display:grid;min-width:0;flex:1}.gftw b{font-weight:400;font-size:var(--fs-m);line-height:1.25}.gftw small{font-size:var(--fs-s);color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gftb{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px}.gftb button{min-height:40px;padding:0 6px;border-radius:9px;font-size:var(--fs-s);white-space:nowrap}
+#loBtn .badge{position:static;flex:none;min-width:19px;height:19px;padding:0 5px;font-size:11px;line-height:19px;box-shadow:none}
+/* Share: the friends to choose from */
+.gfts{display:grid;gap:10px;min-width:0}.gftp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:min(46dvh,330px);padding:2px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.gftp>.dim{grid-column:1/-1;margin:6px 4px}
+.gftr{display:flex;align-items:center;gap:10px;min-width:0;min-height:48px;padding:4px 10px 4px 6px;border:1px solid var(--line2);border-radius:10px;background:rgba(236,229,214,.035);text-align:left}.gftr[hidden]{display:none}
+.gftr:hover{border-color:var(--line);background:rgba(236,229,214,.08)}.gftr .port.av{width:34px;height:34px}
+.gftr b{flex:1;min-width:0;overflow:hidden;font-weight:400;font-size:var(--fs-m);text-overflow:ellipsis;white-space:nowrap}
+.gftr[aria-pressed=true]{border-color:var(--pg-selb);background:var(--pg-sel)}
+.gftk{flex:none;width:18px;height:18px;opacity:0}.gftk svg{width:18px;height:18px;fill:none;stroke:var(--em2);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.gftr[aria-pressed=true] .gftk{opacity:1}
+.dlg.gftd #dlgR .big:disabled{opacity:.45;cursor:default}
+/* Look: you in it, and what it is made of */
+.gftl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;min-width:0}.gftst{position:relative;overflow:hidden;height:min(44dvh,320px);border:1px solid var(--line2);border-radius:12px;background:radial-gradient(circle at 50% 40%,#2b2720,#14130f 75%)}
+.gftth{margin:0;padding:0;list-style:none;align-self:center;display:grid;gap:7px;font-size:var(--fs-m);line-height:1.25;color:var(--ink)}
+.gftf .loBadge{display:block}.gftf .actl .loIco svg{stroke:currentColor}
+@media (max-height:500px) and (min-aspect-ratio:4/5){.dlg.gftd,.dlg.gft{width:min(560px,100%);gap:8px;padding:12px 16px}.gftp{grid-template-columns:repeat(3,minmax(0,1fr));max-height:calc(100dvh - 218px)}.gfts:has(.frs) .gftp{max-height:calc(100dvh - 266px)}.gftr{min-height:42px}.gftst{height:calc(100dvh - 170px)}.dlg.gftf.acts{width:min(560px,100%)}.gftf .actl{grid-template-columns:1fr 1fr}.gftth{grid-template-columns:1fr 1fr;gap:5px 12px}.gftl{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr)}}
+@media (max-width:400px) and (max-aspect-ratio:4/5){.gftr{gap:7px;padding:4px 6px}.gftr{position:relative}.gftr .gftk{position:absolute;left:28px;top:3px;width:17px;height:17px;padding:2px;border-radius:50%;background:var(--em)}.gftr .gftk svg{width:13px;height:13px;stroke:#160802;stroke-width:3.4;display:block}}
 .loWhen:hover{background:rgba(236,229,214,.07)}
 .loWhenL{flex:none;color:var(--dim)}
 .loWhenV{flex:1;min-width:0;overflow:hidden;font-weight:400;color:var(--dim);text-align:right;text-overflow:ellipsis;white-space:nowrap}
