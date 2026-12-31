@@ -51,7 +51,7 @@ function skinBody() {
   const back = (y, x = 0) => { let z = -.9; for (let it = 0; it < 60; it++) { const d = sdAll(p, x, y, z); if (d < .001) break; z += d * .85 } return z };
   const SP = Array.from({length: 17}, (_, i) => { const y = 1.10 + i * .062; return [y, back(y, -.012)] });
   SP.forEach(([y, z], i) => {
-    const b = y < 1.24 ? 0 : y < 1.5 ? 1 : y < 1.98 ? 2 : 3, h = smooth(1.45, 1.85, y) * smooth(2.12, 1.98, y), L = .03 + h * (.055 + .075 * rnd()), r = .024 + .008 * h, lean = (rnd() - .5) * .05;
+    const b = y < 1.24 ? 0 : y < 1.5 ? 1 : 2/* (the topmost too: they stand on the hump, and swung up like a mast when the neck hung down) */, h = smooth(1.45, 1.85, y) * smooth(2.12, 1.98, y), L = .03 + h * (.055 + .075 * rnd()), r = .024 + .008 * h, lean = (rnd() - .5) * .05;
     P([-.012, y, z + .02], [-.012 + lean, y - .02 - .05 * h, z - L], r, r * (.35 + .4 * rnd()), b, 0, .022, {tg: 2, hair: h > .3 ? .5 : 0});
     M([.0, y, z + .012], [.05, y - .012, z + .02], .017, .013, b, 0, .02, {tg: 2});
   });

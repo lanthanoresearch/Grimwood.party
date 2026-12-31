@@ -1,7 +1,7 @@
 // The Skinwalker played through in the browser, picture by picture (docs/work/skinwalker.md): it walks up as a person, changes, strikes,
 // kills, is shot, changes back, hits as a person, and dies as itself, as a person and in the middle of the change. Played with the game's
 // own keys; each moment from its player's view (own) or from beside it. from=victim: somebody else plays it, and the page is the one it hunts.
-// Usage: node scripts/shots-skin-play.mjs [out=dir] [from=victim] [only=sneak,strike,shot,person,dead0,dead1,deadm,deadb] [q=low] [seed=5]   (after node scripts/build.mjs)
+// Usage: node scripts/shots-skin-play.mjs [out=dir] [from=victim] [only=sneak,strike,shot,person,dead0,dead1,deadm,deadb,port] [q=low] [seed=5]   (after node scripts/build.mjs)
 import {boot} from './lib-gp.mjs';
 const arg = (k, d) => (process.argv.find(a => a.startsWith(k + '=')) || '').slice(k.length + 1) || d;
 const out = arg('out', '.shots-skin-play'), only = arg('only', 'sneak,strike,shot,person,dead0,dead1,deadm,deadb').split(','), P = k => only.includes(k), V = arg('from', '') == 'victim';
@@ -47,5 +47,10 @@ if (P('person')) {
 for (const [k, f, fm] of [['dead0', 0, 0], ['dead1', 1, 1], ['deadm', 1, .42], ['deadb', 0, .6]]) if (P(k)) {
   await E(`__me(${f},0);__m.fm=${fm};if(${fm}&&!__m.dis)__m.dis=skinLook();__vic(9);0`); await step(3); await outs(k + '-0', .8, 6, 1.2); await E(`hurtMon(__m,5000,__v,'rifle');0`); await say(k, st);
   let t = 0; for (const n of [8, 18, 30, 40, 60]) { await step(n); t += n; await outs(`${k}-${t}`, .8, 6, .8) } await say('  ', st); await own(k + '-own', 2);
+}
+/* its picture on the pages about players and results, as itself and as a person */
+if (P('port')) {
+  await E(`(()=>{const d=document.createElement('div');d.id='zz';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#1a1d22;display:flex;gap:20px;align-items:center;justify-content:center';for(const [ap,f] of [[skinPort(0),'full'],[skinPort(0),'bust'],[skinPort(1),'full'],[skinPort(1),'bust']]){const c=portDraw(ap,{frame:f,w:200,h:300,dpr:1});if(c){const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);d.append(k)}}document.body.append(d)})();0`);
+  await g.shot('portraits'); await E(`$('zz').remove();0`);
 }
 await g.close();
