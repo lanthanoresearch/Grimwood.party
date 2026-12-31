@@ -4,7 +4,7 @@
 // and frame loop, lets a hosted night end by itself with a finger on the stick and How to play open, and then, whichever way the
 // phone is held: what is seen is what a finger meets; one finger moves the map, two bring it nearer (the second one on the list),
 // the plain buttons work, the list scrolls, a lost finger spoils nothing, a name goes there and the view turns, and the way on answers.
-// Usage: node scripts/test-end-online.mjs [folder for pictures]   (needs the build and the server's npm install; ROOT=another copy's folder)
+// Usage: node scripts/test-end-online.mjs [folder for pictures]   (needs the build and the server's npm install; ROOT=another copy's folder; SIZES=390x664,844x390)
 import {createRequire} from 'node:module';
 import {mkdirSync, mkdtempSync} from 'node:fs';
 import {resolve, join} from 'node:path';
@@ -19,7 +19,7 @@ const srv = spawn(process.execPath, [join(root, 'server/server.js')], {env: {...
 let log = ''; srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d); for (let i = 0; i < 100 && !log.includes('server on'); i++) await wait(100);
 const b = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--in-process-gpu', '--autoplay-policy=no-user-gesture-required']});
 const p = await (await b.newContext({viewport: {width: 844, height: 390}, isMobile: true, hasTouch: true, deviceScaleFactor: 2, serviceWorkers: 'block'})).newPage(), errs = [];
-p.on('pageerror', e => errs.push(e.message)); const E = s => p.evaluate(s => window.__E(s), s);
+p.on('pageerror', e => errs.push(e.message)); p.on('console', m => /over the results/.test(m.text()) && console.log('    ' + m.text())); const E = s => p.evaluate(s => window.__E(s), s);
 await p.addInitScript(() => { window.__T = 1; window.__NOAUDIO = 1; try { localStorage.setItem('gw_q', '"low"') } catch (e) {} });
 await p.goto(`http://127.0.0.1:${port}/`, {timeout: 90000}); await p.waitForFunction(() => window.__E, null, {timeout: 90000}); await p.evaluate(() => window.__ready);
 const until = async (s, n = 150) => { for (let i = 0; i < n; i++) { if (await E(s)) return true; await wait(100) } return false };
@@ -45,7 +45,7 @@ const hits = () => E(`(()=>{const o=[],P=(x,y)=>document.elementFromPoint(x,y),n
   if(EN.mode=='map'){const r=document.querySelector('#tbl .rw').getBoundingClientRect(),e=P(r.x+40,r.y+r.height/2);if(!e||!e.closest('#tbl'))o.push('the first name under '+n(e));const F=EN.V.F;for(const u of [.1,.35,.6])for(const v of [.3,.5,.7]){const e=P(F.x+F.w*u,F.y+F.h*v);if(!$('enS').contains(e))o.push('the map under '+n(e))}}
   return [...new Set(o)].join(', ')})()`);
 let first = 1;
-for (const [w, h] of [[844, 390], [667, 331], [390, 664], [360, 640], [412, 892]]) {
+for (const [w, h] of process.env.SIZES ? process.env.SIZES.split(',').map(s => s.split('x').map(Number)) : [[844, 390], [667, 331], [390, 664], [360, 640], [412, 892]]) {
   const S = w + 'x' + h + ': '; await p.setViewportSize({width: w, height: h}); if (!first) await until(`EN.V.W==${w}&&EN.V.H==${h}`, 30); first = 0; await wait(400);
   if (out) { await until(`NMAP.land==2&&$('enM').inkV===EN.V`, 200); await wait(300); await p.screenshot({path: `${out}/${w}x${h}-map.png`}) }
   const H = await hits(); ok(!H, S + 'what is seen is what a finger meets' + (H ? ' (' + H + ')' : ''));

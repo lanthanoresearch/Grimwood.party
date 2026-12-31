@@ -25,14 +25,15 @@ function ehZoom() {
   EH.meta = 1; m.content = c + ',minimum-scale=1'; setTimeout(() => { m.content = c; EH.meta = 0 }, 400);
 }
 for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => { if (!endZoomed()) e.preventDefault() }, {passive: false});   // (Safari's own two fingers: the page never gets zoomed at all)
-/* what lies over something that must answer, and is no page or question somebody opened: it lets fingers through until the results are gone */
+/* what lies over something that must answer, and is no page or question somebody opened: it lets fingers through until the results are gone
+   (never the map itself or the panel: they are what is under a button on its way in or out) */
 const EH_PAGE = '.scr,.dlgw,#chP,#load,#upd,#osk,#ph,#nc,#cust,#lobby,#menu';
 function ehBack() { for (const e of EH.off) e.style.pointerEvents = ''; EH.off.clear() }
 function ehThrough(x, y, fine) {
   const E = $('end');
   for (let n = 0; n < 4; n++) {
     let e = document.elementFromPoint(x, y); if (!e || fine(e) || e === document.body || e === document.documentElement || e.closest(EH_PAGE)) return;
-    if (E.contains(e)) { if (e === E || e.closest('button,a,input,#tbl,.row')) return } else while (e.parentElement && e.parentElement !== document.body) e = e.parentElement;
+    if (E.contains(e)) { if (e === E || $('enS').contains(e) || e.matches('#enL,#enK') || e.closest('.rp') && !e.closest('.chdock') || e.closest('button,a,input,#tbl,.row')) return } else while (e.parentElement && e.parentElement !== document.body) e = e.parentElement;
     if (EH.off.has(e)) return; EH.off.add(e); e.style.pointerEvents = 'none'; console.warn('Grimwood.Party: ' + (e.id || e.className) + ' lay over the results');
   }
 }
