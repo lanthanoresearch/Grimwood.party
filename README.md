@@ -46,7 +46,8 @@ node scripts/test-chat-server.mjs # server tests for game chat (adults only, not
 node scripts/test-voice-mask.mjs  # the voice mask (Default male / Default female) on a synthetic voice, in Node
 node scripts/test-voice-link.mjs  # every way a voice connection can fail (none possible, lost messages, dead, silent, cut off, hidden), in Node on a clock of its own: heard all the same
 node scripts/test-voice-relay.mjs # the sums of voices through the server: coding, sample rates, the jitter buffer
-node scripts/test-voice-fallback.mjs # the same in real pages with every direct connection blocked, no microphone, a stopped audio clock (server, lost, mic)
+node scripts/test-voice-slow.mjs  # voices through the server and a listener whose line can hardly carry the game: the game stays in time, one voice at a time is left out
+node scripts/test-voice-fallback.mjs # the same in real pages with every direct connection blocked, no microphone, a stopped audio clock, a button that goes away while held, rubbish sent as a voice (server, lost, mic, hold, bad)
 node scripts/test-voice-latency.mjs # how long after you speak the others hear it, per mode and voice setting (RT=1 as root on a busy machine)
 node scripts/test-voice-idle.mjs  # voice when nobody talks: the microphone is on only while you hold, tap or have an open mic, silent connections cost next to nothing, three adults hear each other
 node scripts/test-voice-echo.mjs # voices from the speakers stay out of the microphone, and the echo-cancel loop runs only while needed (needs a PulseAudio null sink, see its top)

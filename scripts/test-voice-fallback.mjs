@@ -8,7 +8,9 @@
 //           both call at once; the host leaves; somebody comes in late
 //   mic     no microphone (refused, none, taken, gone while talking, silent): one sentence at the button, and the others are
 //           still heard; let go before it opened; a finger that slides off the button; an audio clock that was interrupted
-// Usage: node scripts/build.mjs && node scripts/test-voice-fallback.mjs [server|lost|mic]   (all three without a name; about a minute each)
+//   hold    the mic button goes away while it is held (the game cut off, the button moved): letting go ends it all the same
+//   bad     somebody whose page sends rubbish as a voice, or sound without end: nobody else loses anything, and nothing piles up
+// Usage: node scripts/build.mjs && node scripts/test-voice-fallback.mjs [server|lost|mic|hold|bad]   (all without a name; about a minute each)
 //        GAME=/another/folder: the same against another build of the game
 import {createRequire} from 'node:module';
 import {mkdtempSync, readdirSync, symlinkSync, writeFileSync, readFileSync} from 'node:fs';
@@ -125,6 +127,24 @@ const PARTS = {
     await B.down(); await B.say(1); await hear(A, B); await A.E('AU.ctx.suspend();0'); ok(await A.until(`AU.ctx.state=='running'`, 'the clock runs again', 6000) && await hear(A, B), 'the audio clock was stopped: it runs again by itself');
     await A.E(`Object.defineProperty(AU.ctx,'state',{get(){return window.__int?'interrupted':'running'},configurable:true});window.__int=1;window.__res=0;AU.ctx.resume=async()=>{window.__res++};0`); await sleep(1500); ok(await A.E('window.__res')>0, '"interrupted", as an iPhone says after a call: started again too'); await A.E(`delete AU.ctx.state;delete AU.ctx.resume;0`); await B.up();
     ok(await A.E(`(()=>{const u=navigator.userAgent,out=[];for(const [n,ua,re] of [['iPhone','Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',/beside the address/],['Chrome on an iPhone','Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/130.0 Mobile/15E148 Safari/604.1',/Open Settings/],['Instagram','Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0',/Safari/],['Android','Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0 Mobile Safari/537.36',/Tap the icon/],['Mac Safari','Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15',/Safari menu/],['Firefox','Mozilla/5.0 (Windows NT 10.0; rv:130.0) Gecko/20100101 Firefox/130.0',/Click the lock/]]){Object.defineProperty(navigator,'userAgent',{get:()=>ua,configurable:true});const t=vMicWhy(new DOMException('','NotAllowedError'));if(!re.test(t)||!/blocked/.test(t)||t.length>125)out.push(n+': '+t)}delete navigator.userAgent;return out.join(' | ')})()`) === '', 'what to do is said for each kind of browser');
+  },
+  async hold() {
+    const [A, B] = await Promise.all([player('Wren', {touch: 1}), player('Hollis')]); await host(A); await join1(B); await both([A, B]);
+    const r = await A.E(`($('vM').scrollIntoView(),(r=>[r.left+r.width/2,r.top+r.height/2])($('vM').getBoundingClientRect()))`), cdp = await A.cx.newCDPSession(A.p), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type == 'touchEnd' ? [] : [{x, y}]});
+    await touch('touchStart', ...r); await A.until('VC.talk', 'held'); await A.E('Net.sock.close();0'); await A.until(`Net.kind!='online'&&!VC.live`, 'cut off'); ok(await A.E(`$('vM').hidden||!$('vM').offsetWidth`), 'cut off: the button is gone'); await touch('touchEnd'); await A.until(`Net.kind=='online'&&VC.live`, 'back'); await sleep(600);
+    ok(!await A.E('VC.ptt||VC.talk||!!VC.down'), 'lifted while the game was away: not talking after it');  await A.E('vPttEnd();0'); await sleep(500);
+    await touch('touchStart', ...r); await A.until('VC.talk', 'held'); await A.E(`{const D=$('chDock'),p=D.parentNode;D.remove();setTimeout(()=>p.append(D),50)}0`); await sleep(300); await touch('touchEnd'); await sleep(400);
+    ok(!await A.E('VC.ptt||VC.talk||!!VC.down'), 'the button moved away under the finger: letting go ends it'); await A.E('vPttEnd();0'); await sleep(500);
+    await B.E(`$('vM').focus();0`); await B.p.keyboard.down('Space'); await B.until('VC.talk', 'held with Space'); await B.E('Net.sock.close();0'); await B.until(`Net.kind!='online'&&!VC.live`, 'cut off'); await sleep(200); await B.p.keyboard.up('Space'); await B.until(`Net.kind=='online'&&VC.live`, 'back'); await sleep(600);
+    ok(!await B.E('VC.ptt||VC.talk||!!VC.down'), 'Space let go while the game was away: not talking after it'); await B.E('vPttEnd();0');
+  },
+  async bad() {
+    const [A, B, C] = await Promise.all([player('Wren', {block: 1}), player('Hollis', {block: 1}), player('Mara', {block: 1})]); await host(A); await join1(B); await join1(C); await both([A, B, C]);
+    await A.down(); await A.until('VC.talk', 'talking'); await A.say(1); await hear(B, A); ok(await A.E('VR.c') == 1 && await hear(B, A), 'somebody talks, as Opus');
+    await C.E(`{let i=0;const t=setInterval(()=>{if(++i>60)clearInterval(t);Net.send('vr',{to:['${B.id}'],q:i,c:1,b:1,d:['AAAA','////','B'.repeat(80)]})},40)}0`); await sleep(4000);
+    ok(await B.E('VR.cap') == 2, 'rubbish from one does not take the good coding from everybody'); ok(await hear(B, A), 'and the others are still heard');
+    await C.E(`{let i=0;const p=new Uint8Array(963);const t=setInterval(()=>{if(++i>150)clearInterval(t);Net.send('vr',{to:['${B.id}'],q:i,c:0,b:1,d:[vrTo64(p)]})},45)}0`); await sleep(7000);
+    const q = await B.E(`(P=>P&&P.vj?P.vj.L.at-VC.ctx.currentTime:0)(VC.peers.get('${C.id}'))`); ok(q < .6, 'nobody can queue up sound at another: ' + q.toFixed(2) + ' s waiting');
   }};
 for (const k of Object.keys(PARTS)) if (!PART || PART == k) { log('--- ' + k); try { await PARTS[k]() } catch (e) { ok(false, k + ': ' + e.message.slice(0, 600)) } for (const c of b.contexts()) await c.close().catch(() => {}) }
 if (errs.length) { console.log(errs.slice(0, 10).join('\n')); ok(false, 'no page errors') }

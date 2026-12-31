@@ -581,8 +581,8 @@ function vSendOne(P) {
   const r = vRule(Net.id, P.id);
   let ok = !!(r && !pplGet(P.id, 'mv'));
   if (ok && r == 'near') { const a = vEnt(Net.id), b = vEnt(P.id); if (a && b && dist(a.pos, b.pos) > VOICE_R + 15) ok = false }
-  P.sending = ok; P.way = vWay(P); const d = ok && P.way == 'd'; if (!P.sg) return;
-  if (d != !!P.sd1) { P.sd1 = d; P.sg.gain.setTargetAtTime(d ? 1 : 0, P.sg.context.currentTime, .01) }
+  const was = P.way; P.sending = ok; P.way = vWay(P); const d = ok && P.way == 'd'; if (!P.sg) return;
+  if (d != !!P.sd1) { const t = P.sg.context.currentTime, g = P.sg.gain; P.sd1 = d; g.cancelScheduledValues(t); g.setTargetAtTime(d ? 1 : 0, t + (d && was == 's' && VC.talk ? .06 : 0), .01) }   // (in the middle of a word: what is still on its way through the server is that much later)
 }
 function vSendAll() { for (const P of VC.peers.values()) vSendOne(P) }
 /* can it go through the server: ours takes voices, and their page plays them (one from before does not say so) */
@@ -635,7 +635,7 @@ function vIceAsk() { VC.iceAsk = Date.now(); Net.send('ice') }
 function voiceStart() {
   if (VC.live) return;
   audioInit(); if (!AU.ctx) return;
-  VC.live = true; vBus();
+  VC.live = true; VR.ok = false; vBus();   // (another server may be there now: 'ice' says whether it takes voices)
   /* someone who has talked here before (the site may use the microphone): have the voice chain ready, so the first
      press waits for nothing but the microphone itself (which stays off until then) */
   if (!VC.permQ && navigator.permissions && navigator.permissions.query) { VC.permQ = 1; navigator.permissions.query({name: 'microphone'}).then(s => { if (s.state == 'granted') vChain() }).catch(() => {}) }

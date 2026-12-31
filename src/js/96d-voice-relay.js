@@ -73,9 +73,9 @@ function vrCore() {
     constructor() { this.at = 0; this.ahead = .06; this.good = 0; this.gap = false }
     put(now, len, first, quiet) {
       const lead = this.at - now; this.gap = false;
+      if (lead > this.ahead + (quiet ? .08 : .22)) return -1;   // (also the first of a stretch: nobody gets a queue of their own)
       if (first || lead < -.25) { this.at = Math.max(this.at, now + this.ahead); this.gap = true }
       else if (lead < .004) { this.ahead = Math.min(.24, this.ahead + .03); this.at = now + Math.max(.03, this.ahead / 2); this.gap = true; this.good = now }   // it ran dry
-      else if (lead > this.ahead + (quiet ? .08 : .22)) return -1;
       if (now - this.good > 8) { this.good = now; this.ahead = Math.max(.05, this.ahead - .01) }
       const t = this.at; this.at += len; return t;
     }
@@ -117,11 +117,11 @@ function vrTick() {
 function vrTapOn(rate) {
   const c = VC.ctx; if (!c || !VC.sendBus) return;
   if (VR.tap && VR.tap.c === c) { if (VR.rate != rate) { VR.rate = rate; VR.tap.set(rate) } return }
-  VR.rate = rate; let n, set;
-  if (VC.wOk) try { n = new AudioWorkletNode(c, 'gw-tap', {numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit', processorOptions: {rate}}); n.port.onmessage = e => e.data.end ? vrEnd() : vrPiece(e.data.x, e.data.b, e.data.rate); set = rate => n.port.postMessage({rate}) } catch (e) { n = null }
+  VR.rate = rate; let n, set;   // (what comes out of either is silence: not every browser runs one that leads nowhere)
+  if (VC.wOk) try { n = new AudioWorkletNode(c, 'gw-tap', {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: {rate}}); n.port.onmessage = e => e.data.end ? vrEnd() : vrPiece(e.data.x, e.data.b, e.data.rate); set = rate => n.port.postMessage({rate}); n.connect(c.destination) } catch (e) { n = null }
   if (!n) {   // no AudioWorklet: the old way, on the page
     const cut = r => new VR.C.Cut(c.sampleRate, r, (x, b) => vrPiece(x, b, r), vrEnd); let C = cut(rate); set = r => { C = cut(r) };
-    n = c.createScriptProcessor(1024, 1, 1); n.onaudioprocess = e => C.push(e.inputBuffer.getChannelData(0)); n.connect(c.destination);   // (its own output is silence; it only runs when connected)
+    n = c.createScriptProcessor(1024, 1, 1); n.onaudioprocess = e => C.push(e.inputBuffer.getChannelData(0)); n.connect(c.destination);
   }
   VC.sendBus.connect(n); VR.tap = {c, n, set};
 }
@@ -167,16 +167,17 @@ Net.on.vr = m => {
 function vrOpusIn(P, u, first) {
   if (first) P.vrB = true;
   if (!P.dec) {
-    if (VR.cap < 2) return;
+    if (VR.cap < 2 || P.vrBad > 5) return;
     const D = P.dec = {t: 0, d: new AudioDecoder({
-      output: a => { try { const x = new Float32Array(a.numberOfFrames); a.copyTo(x, {planeIndex: 0, format: 'f32-planar'}); if (P.dec === D) { vrPlay(P, x, a.sampleRate, P.vrB); P.vrB = false } } catch (e) { vrNoDec(P, D) } finally { a.close() } },
+      output: a => { try { const x = new Float32Array(a.numberOfFrames); a.copyTo(x, {planeIndex: 0, format: 'f32-planar'}); if (P.dec === D) { VR.dec = 1; P.vrBad = 0; vrPlay(P, x, a.sampleRate, P.vrB); P.vrB = false } } catch (e) { vrNoDec(P, D) } finally { a.close() } },
       error: () => vrNoDec(P, D)})};
     D.d.configure(vrOpusCfg);
   }
   P.dec.d.decode(new EncodedAudioChunk({type: 'key', timestamp: P.dec.t, data: u})); P.dec.t += 20000;
 }
-/* a decoder that gives up is made again; the third time everybody is asked for the other kind */
-function vrNoDec(P, D) { if (P.dec === D) P.dec = null; try { D.d.close() } catch (e) {} VR.bad++; if (++VR.fails == 3) { VR.cap = 1; vSay(true) } }
+/* a decoder that gives up is made again. One that never worked: the third time everybody is asked for the other kind. One that
+   did: it is what this person sends, and after a few times nothing of theirs is taken any more */
+function vrNoDec(P, D) { if (P.dec === D) P.dec = null; try { D.d.close() } catch (e) {} VR.bad++; P.vrBad = (P.vrBad || 0) + 1; if (++VR.fails == 3 && !VR.dec) { VR.cap = 1; vSay(true) } }
 VR.fails = 0;
 function vrPlay(P, x, sr, first) {
   const c = VC.ctx, J = P.vj && P.vj.sr == sr ? P.vj : P.vj = {sr, r: new VR.C.Rate(sr, c.sampleRate), L: new VR.C.Line()}, y = J.r.push(x), n = y.length; if (!n) return;

@@ -304,5 +304,8 @@ Tests: `test-voice-link` (all of these on a made-up network, in Node), `test-voi
 (the server's rules and limits), `test-voice-fallback` (real pages in Chromium).
 Not tried on a real phone, in Safari, Firefox or Samsung's browser, with Bluetooth, or on real mobile networks. An iPhone
 that is on silent may still play nothing: the Voice tab says so.
+- A listener's line that can hardly carry the game: voices are left out one at a time, whole ones, before the game gets late
+  (`vrFits` in `server/chat.js`, `scripts/test-voice-slow.mjs`). Before that rule four people talking made the game 7 s late there.
+- The mic button hidden or moved while it is held (the game cut off, the night starting): letting go counts anywhere.
 - A page too busy to keep up (a slow phone while a night loads) stutters on the way through the server: that way is worked by the
   page itself. A direct connection does not have that.

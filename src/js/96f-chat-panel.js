@@ -39,15 +39,19 @@ const chpOpen = (tab, id, open) => {
   const T = mk('button', 'chT', 'ic cht', svg('chat') + '<kbd id="chTk" hidden></kbd><i class="badge" id="chTn" hidden></i>'); T.hidden = true; T.setAttribute('aria-label', 'Chat');
   T.onclick = () => { if (chatNight() && typeof phOpen == 'function') { if (PH.st == 'type' || PH.st == 'up') phClose(); else phOpen('type') } else chpShow('game') };
   const V = mk('button', 'vB', 'vb', svg('mic') + '<span id="vBt">Hold to talk</span>'); V.hidden = true; V.setAttribute('aria-label', 'Hold to talk');
+  let held = null;   // the pointer or the key that holds one of them
   for (const X of [V, M]) {
     X._hold = [vPttDown, vPttUp];   // held with the controller's A (97b)
-    X.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); X.setPointerCapture && X.setPointerCapture(e.pointerId); vPttDown() });
+    X.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); X.setPointerCapture && X.setPointerCapture(e.pointerId); held = e.pointerId; vPttDown() });
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) X.addEventListener(ev, e => { e.stopPropagation(); vPttUp() });
     X.addEventListener('contextmenu', e => e.preventDefault());
     /* keys: Space or Enter held on the focused button talks too */
-    X.addEventListener('keydown', e => { if ((e.code == 'Space' || e.code == 'Enter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); vPttDown() } });
+    X.addEventListener('keydown', e => { if ((e.code == 'Space' || e.code == 'Enter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); held = e.code; vPttDown() } });
     X.addEventListener('keyup', e => { if (e.code == 'Space' || e.code == 'Enter') { e.preventDefault(); vPttUp() } });
   }
+  /* the button can go away while it is held (the game cut off for a moment, the night starting): letting go counts wherever it happens */
+  for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (e.pointerId === held) { held = null; vPttUp() } }, true);
+  addEventListener('keyup', e => { if (e.code === held) { held = null; vPttUp() } }, true);
   mk('div', 'vT', 'vt').setAttribute('aria-live', 'off');
   const K = mk('div', 'vTip', 'vtip'); K.hidden = true; K.setAttribute('role', 'alert'); K.onclick = () => vTipOff();
   const P = mk('aside', 'chP', 'chp'); P.hidden = true; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'Chat');
@@ -241,7 +245,7 @@ function chpVoice(B) {
   /* a connection that would not come up, and why */
   const bad = P.map(p => vFailWhy(p.id)).filter(Boolean);
   if (VC.live && bad.length) B.append(chpNote(bad[0]));
-  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and nobody talks once they are dead. Voice goes straight between players where their networks let it, and through the game\'s server where they do not. It is encrypted on the way and never kept.'));
+  if (a == 'a') B.append(el('p', 'chfine', 'In the woods you hear the people near you, from where they stand. Monsters do not talk and do not hear the hunters (their roar is their voice), and nobody talks once they are dead. Voice goes straight between players when it can, and through the game\'s server when it cannot. It is encrypted on the way and never kept.'));
   if (a == 'a' && /iP(hone|ad|od)/.test(navigator.userAgent)) B.append(el('p', 'chfine', 'Hear nobody? See that your phone is not on silent.'));
 }
 function chpPersonRow(id) {
@@ -334,7 +338,7 @@ function chatButtons() {
   if (TOUCH && play) fenced('hud places', hudPack);
 }
 const VMODES = [['ptt', 'Hold'], ['tap', 'Tap'], ['open', 'Open mic']];
-function vModeSet(v) { vcSet('mode', v); VC.selfMute = false; VC.ptt = false; vTalkTick(); vMeUI() }
+function vModeSet(v) { vcSet('mode', v); VC.selfMute = false; VC.ptt = VC.down = false; vTalkTick(); vMeUI() }
 /* the microphone is on its way: a press (or an open mic) waits for the device */
 const vWaits = () => VC.live && !VC.mic && !!VC.micAsk && vMicWant();
 /* talking has a key or button of its own (a controller starts without one: the mic button is held instead) */
