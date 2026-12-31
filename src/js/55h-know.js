@@ -16,7 +16,7 @@
    up a stand or a tower (51b); crews spread out and ask each other (51-team). Sometimes they are wrong: they get there, there is
    nothing, and they look elsewhere. The AI goes by this and nothing else. Host only: when another page takes over as the host the
    AI looks round again. */
-const KN = {night: null, R: null, S: [], by: new Map(), st: -1, stT: 0, tl: 0};
+const KN = {r0: 240, night: null, R: null, S: [], by: new Map(), st: -1, stT: 0, tl: 0};
 const kpK = p => round(p[0]) + ',' + round(p[2]), KCELL = 40, kcell = (x, z) => (floor(x / KCELL) + 64) * 128 + floor(z / KCELL) + 64;
 const kpOpen = () => { const S = curStage(); return S && S.T && S.k != 'wait' ? S.T : [] };
 function knowNight() {
@@ -28,7 +28,7 @@ function knowOf(h) {
   if (!K) {
     KN.by.set(h.id, K = {T: new Map(), E: new Set(), P: new Map(), C: new Set(), S: new Map(), nx: 0, sk: 0, tt: 0, sy: 0, hm: {}, mp: 0});
     /* the houses and camps round where they set out from they know of, as anybody does who came here: that they stand there, not what is to be done where */
-    for (const r of KN.S) if (hypot(r.x - h.pos[0], r.z - h.pos[2]) < 240) placeSeen(K, r);
+    for (const r of KN.S) if (hypot(r.x - h.pos[0], r.z - h.pos[2]) < KN.r0) placeSeen(K, r);
   }
   return K;
 }

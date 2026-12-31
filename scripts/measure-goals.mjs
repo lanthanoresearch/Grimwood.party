@@ -1,6 +1,6 @@
 // Who does the goals of a night, how soon, and who wins: with a player who does nothing, one who plays well, or none at all
 // (owner messages 164 and 289; docs/work/kills-helpers.md part 2, docs/work/balance.md). Whole nights in Node.
-//   node scripts/measure-goals.mjs [modes=obj,reach,hunt,roam] [who=idle,good,none] [seeds=1,2,3] [hard=1] [n=5] [secs=900] [mon=1] [root=<another tree of the game>] [v=1]
+//   node scripts/measure-goals.mjs [modes=obj,reach,hunt,roam] [who=idle,good,none] [seeds=1,2,3] [hard=1] [n=5] [secs=900] [mon=1] [root=<another tree of the game>] [js=<changed for a comparison>] [v=1]
 //   who: idle stands where the night began; good knows every place, goes straight there and does the work, wastes no time on finds once armed, fights and runs as the AI does but dodges half of what would hit;
 //        none: everybody is played by the AI (as with a person as the monster, who here is the AI too)
 import {join} from 'node:path';
@@ -17,7 +17,7 @@ export const PLAYER = `globalThis.__P={who:'idle',B:null,log:[],
   /* a step of the night without the figures of those nobody is near, for speed (they are only asked where a claw lands or a body lies) */
   step(dt){T0+=dt;const M=monsters(),me=G.me,H=hunters();simStep(dt,me&&!me.ai?{[me.id]:readInput(me)}:{});G.ev.length=0;
     for(const e of G.ents)if(!(e.state=='dead'&&e.frozen)&&!e.out&&(e.state!='ok'||e.anim||M.some(m=>m!==e&&alive(m)&&dist2(m.pos,e.pos)<20)||e.mon&&H.some(h=>alive(h)&&dist2(h.pos,e.pos)<20))){e.rig.update(e,dt,surf);if(e.state=='dead'&&(e.deadT||0)>8)e.frozen=1}},
-  arm(who){this.who=who;const mo=modeAI,ms=modeSend,P=this;modeAI=(e,...r)=>e===G.me&&!G.me.ai0&&P.who=='good'&&modeId()!='hunt'?P.task(e,...r):mo(e,...r);readInput=e=>P.input(e);
+  arm(who){this.who=who;const mo=modeAI,ms=modeSend,P=this;if(who=='good'&&typeof lookoutAI!='undefined'){const lo=lookoutAI;lookoutAI=(e,...r)=>e===G.me?false:lo(e,...r)}modeAI=(e,...r)=>e===G.me&&!G.me.ai0&&P.who=='good'&&modeId()!='hunt'?P.task(e,...r):mo(e,...r);readInput=e=>P.input(e);
     modeSend=o=>{if(/found|empty|done|esc/.test(o.e)){const S=curStage()||{},x=(G.mp.S[G.md.st]||S).T,p=x&&o.i!=null&&x[o.i]?x[o.i].p:null;let by=o.by??o.id;if(by==null&&p)by=hunters().filter(alive).sort((a,b)=>dist2(a.pos,p)-dist2(b.pos,p))[0]?.id;P.log.push([round(G.t),o.e,S.k,by===G.me?.id?1:0])}return ms(o)};
     paused=false;G.howNext=0;if(who=='none'&&G.me&&!G.me.mon)G.me.ai=mkHumAI(G.me.id);if(who=='none'&&typeof HELP!='undefined')HELP.any=0}};0`;
 const NM = ['Easy', 'Normal', 'Hard', 'Brutal'], SECS = +arg('secs', 900), med = a => { a = a.filter(v => v != null).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : '-' };
@@ -25,7 +25,7 @@ for (const mode of L('modes', 'obj,reach,hunt')) for (const hard of L('hard', '1
   const R = [];
   for (const seed of L('seeds', '1,2,3')) {
     const t0 = Date.now(), S = nodeNight({role: 'h', seed: 'GOAL' + seed, pre: `globalThis.crypto={getRandomValues:a=>a.fill(${+seed * 77})};SET.fill=true;SET.max=${+arg('n', 5) + +arg('mon', 1)};SET.mon=${arg('mon', 1)};SET.mode='${mode}';SET.len=20;SET.wake=0;SET.goals=${arg('goals', 4)};SET.flares=2;SET.mk='b';Object.assign(SET.opt,{hard:${hard}})`});
-    S.E(PLAYER);
+    S.E(PLAYER); if (arg('js', '')) S.E(arg('js', '') + ';0');
     const r = JSON.parse(S.E(`(()=>{let s=${seed}*7919+${hard};Math.random=()=>(s=(s*16807)%2147483647)/2147483647;__P.arm('${who}');const m=monsters()[0],N=hunters().length;let mine=0,ld=null,me0=null;
       const g0=G.mp.S.filter(isGoal).length;let ml=m?m.life:0,low=1;
       while(!G.winner&&G.t<${SECS}){__P.step(.05);if(m)low=min(low,m.life/m.maxLife);if(me0==null&&G.me&&!alive(G.me)&&!G.me.out)me0=round(G.t)}

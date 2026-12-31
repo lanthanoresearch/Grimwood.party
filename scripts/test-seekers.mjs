@@ -60,8 +60,8 @@ await part('high', () => {
     if (!r) { ok(k != 'stand', `no ${k} in this wood`); continue }
     ok(r.up != null && r.down != null && r.st == 'ok' && r.life > 90, `${k}: up in ${r.up} s, back down at ${r.down} s, unhurt (${JSON.stringify(r)})`); ok(r.look >= 5, `  looked round up there (${r.look} of 8 sides)`); ok(!r.lo && r.off > .9, `  and does not stay at its foot (${r.off} m off)`);
   }
-  const fl = J(`(()=>{let n=0,u=0;for(let k=0;k<30;k++){const P=highSpots().find(P=>P.k=='stand'),f=highFoot(P),a=__a;a.pos=[f[0]+P.s*6,f[1],f[2]+P.c*6];a.state='ok';a.tired=false;a.ai.lo=null;a.ai.hiN=0;a.ai.bad=null;const th={p:[a.pos[0]+P.s*22,a.pos[1],a.pos[2]+P.c*22],t:G.t};highFlee(a,a.ai,th,22,0);n++;if(a.ai.lo&&a.ai.lo.flee)u++}a=__a;a.ai.lo=null;return[n,u]})()`.replace('a=__a;a.ai.lo=null;return', '__a.ai.lo=null;return'));
-  ok(fl[1] > 5 && fl[1] < 30, `chased with a stand at hand, ${fl[1]} of ${fl[0]} times they go up it`);
+  const fl = J(`(()=>{let n=0,u=0,b=0;const a_=__a;for(let k=0;k<40;k++){const P=highSpots().find(P=>P.k=='stand'),f=highFoot(P),a=__a;a.pos=[f[0]+P.s*6,f[1],f[2]+P.c*6];a.state='ok';a.tired=false;a.ai.lo=null;a.ai.hiN=0;a.ai.bad=null;a.tool=k%2?{id:900000+k,k:'revolver',ammo:6}:null;const th={p:[a.pos[0]+P.s*30,a.pos[1],a.pos[2]+P.c*30],t:G.t};highFlee(a,a.ai,th,30,0);n++;if(a.ai.lo&&a.ai.lo.flee)a.tool?u++:b++}a_.tool=null;a=__a;a.ai.lo=null;return[n/2,u,b]})()`.replace('a=__a;a.ai.lo=null;return', '__a.ai.lo=null;return'));
+  ok(fl[1] > 4 && fl[1] < 20 && !fl[2], `chased with a stand at hand and a loaded gun, ${fl[1]} of ${fl[0]} times they go up it; with nothing to shoot, never (${fl[2]}): it is no higher than the monster can reach`);
   const d = J(`(()=>{const a=__a,P=highSpots().find(P=>P.k=='stand'),f=highFoot(P);a.pos=[...f];a.vel=[0,0,0];a.ai.lo=null;a.ai.sc=0;const I=a.ai.I={...IDLE,yaw:0};let t=0;for(;t<200;t++){I.mx=I.mz=0;I.use=0;standClear(a,a.ai,I,.05);if(I.mx||I.mz)break;G.t+=.05}return r2(t*.05)})()`);
   ok(d > 3 && d < 9, `standing at the foot of a ladder with nothing to do they step aside after ${d} s`);
 });
