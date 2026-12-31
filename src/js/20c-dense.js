@@ -122,11 +122,13 @@ function densePlaces(map, lv) {
   /* ---- a trail from every new door to the nearest path (or to the next door): dry, not over a ditch or a drop, not through a wall ---- */
   const open_ = (x, z) => !waterSample(x, z, o, 0) && !S.some(s => abs(s.x - x) < 12 && abs(s.z - z) < 12 && hypot(s.x - x, s.z - z) < T[s.t].f - 1.6) && !((FGRID.get(fgk(x, z)) || XS.NONE).gu || XS.NONE).some(s => segD(s, x, z) < 5);
   const way = (a, b, amp) => { const l = hypot(b[0] - a[0], b[1] - a[1]), n = max(2, ceil(l / 6)), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, ph = R() * 50, P = []; let y = null; for (let i = 0; i <= n; i++) { const t = i / n, w = sin(t * PI) * amp * l * n2(t * l / 45 + ph, 7), x = lerp(a[0], b[0], t) + nx * w, z = lerp(a[1], b[1], t) + nz * w, h = siteH(x, z, hFeat(x, z)); if (i && !open_(x, z) || y != null && abs(h - y) > l / n * .62) return null; y = h; P.push([x, z]) } return P };
-  for (const r of S) {
-    if (!r.xs || r.t == 'wreck' && R() < .5) continue; const D = T[r.t].door, a = toW(r, ...D), L = pNear(a[0], a[1], DENS.way[lv]), seen = []; let P = null;
-    for (const [, p] of L) { if (seen.some(s => hypot(s[0] - p[0], s[1] - p[1]) < 14)) continue; seen.push(p); if (seen.length > 9) break; if (hypot(p[0] - a[0], p[1] - a[1]) < 3) { P = []; break } P = way(a, p, .28) || way(a, p, 0); if (P) break }
-    if (P && P.length) { TRAILS.push({pts: P, w: .62 + R() * .25, xs: 1}); pAdd(P, 0); for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 8; k++) XS.path.add(xsPk(lerp(P[i][0], P[i + 1][0], k / 8), lerp(P[i][1], P[i + 1][1], k / 8))) } else if (!P) pAdd([a, [a[0] + .1, a[1]]], 0);
-  }
+  const lost = [], trail = (r, far) => {
+    const D = T[r.t].door, a = toW(r, ...D), L = pNear(a[0], a[1], far || DENS.way[lv]).filter(q => !far || hypot(q[1][0] - a[0], q[1][1] - a[1]) > .5/* (its own door) */), seen = []; let P = null;
+    for (const [, p] of L) { if (seen.some(s => hypot(s[0] - p[0], s[1] - p[1]) < 14)) continue; seen.push(p); if (seen.length > (STAND.v ? 18 : 9)) break; if (hypot(p[0] - a[0], p[1] - a[1]) < 3) { P = []; break } P = way(a, p, .28) || way(a, p, 0) || STAND.v && (way(a, p, .55) || way(a, p, .4)) || null;/* (round a slope that a place now has: 22g) */ if (P) break }
+    if (P && P.length) { TRAILS.push({pts: P, w: .62 + R() * .25, xs: 1}); pAdd(P, 0); for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < 8; k++) XS.path.add(xsPk(lerp(P[i][0], P[i + 1][0], k / 8), lerp(P[i][1], P[i + 1][1], k / 8))) } else if (!P && !far) { pAdd([a, [a[0] + .1, a[1]]], 0); if (HOUSE[r.t]) lost.push(r) }
+  };
+  for (const r of S) if (r.xs && !(r.t == 'wreck' && R() < .5)) trail(r);
+  if (STAND.v) for (const r of lost.slice()) trail(r, DENS.way[lv] * 1.6);   /* the few with none: from further away, and by the trails that are there now */
   /* ---- somebody lives there, or did until tonight: a lamp at the door, a fire in the stove ---- */
   for (const r of S) if (HOUSE[r.t]) { if (R() < DENS.lit[lv]) r.lamp = 1 + floor(R() * 3); if (r.t != 'barn' && R() < DENS.smoke[lv]) r.smk = 1 }
   for (const g of XS.green) { const L = g.L.filter(r => HOUSE[r.t]); if (L.length && !L.some(r => r.lamp)) L[floor(R() * L.length)].lamp = 2 }   /* a hamlet is never quite dark */

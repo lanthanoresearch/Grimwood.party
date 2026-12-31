@@ -82,6 +82,9 @@ function siloPads(S) {
   for (const p of SILOS) padAdd(p.pad);
 }
 
+/* does a fallen trunk from (ax, ya, az) to (bx, yb, bz), r thick, hang over a dip or go through a hump? (20-world chunk: that one never fell there) */
+function logOff(ax, ya, az, bx, yb, bz, r) { for (const t of [0, .17, .33, .67, .83, 1]) { const g = lerp(ya, yb, t) - terrainH(lerp(ax, bx, t), lerp(az, bz, t)); if (g - r > .35 || g + r < .05) return true } return false }
+
 /* where a thing touches the ground, in its own frame: its posts, else the corners and the middles of the sides of all it covers. The same for
    every one of its kind. [hu, hw]: how far they reach */
 const FEET = {};
