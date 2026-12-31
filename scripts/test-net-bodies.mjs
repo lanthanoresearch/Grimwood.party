@@ -36,7 +36,9 @@ ok(kills > N * 2, 'the creatures did hurt and kill people', kills + ' in ' + N +
   C.ev(`G.setup.solo=false;LB.host=false;G.host=0;Net.id='r2';Net.send=()=>{};G.me=G.ents.find(e=>e.id==2);nsReset();globalThis.__now=0;performance.now=()=>__now*1000;0`);
   const run = (s, f) => { for (let t = 0; t < s; t += 1 / 30) { T += 1 / 30; H.ev('__frame(1/30,{});nsSend(1/30);0'); C.ev(`__now=${T};0`); for (const q of H.json('__sent.splice(0)')) C.ev(`nsRecv(${q});0`); C.ev('T0+=1/30;nsFrame(1/30,null);0'); if (f && f()) return t } return 9 };
   H.ev('G.me.pk.med=2;0'); run(2.3); H.ev('NSY.kT=G.t;0'); run(.2); H.ev('wound(G.me,0);G.me.pk.med--;0');
-  const t = run(3, () => C.json('(e=>!e.limb[0]&&e.pk.med==1)(G.ents[0])')); ok(t < .5, 'an arm torn off and a bandage used are gone on the other page at once', t.toFixed(2) + ' s') }
+  const t = run(3, () => C.json('(e=>!e.limb[0]&&e.pk.med==1)(G.ents[0])')); ok(t < .5, 'an arm torn off and a bandage used are gone on the other page at once', t.toFixed(2) + ' s');
+  H.ev('G.me.life-=20;0'); run(.4); ok(C.ev('G.t-(G.ents[0].hurtT??-9)<1'), 'a blow shows in their face on every page');
+  H.ev('{const f=monsterStep;monsterStep=(m,I,dt)=>f(m,{...I,crouch:1},dt)}0'); run(.5); ok(C.ev('monsters()[0].crouch') === true, 'a creature that crouches does so on every page') }
 /* the kill known of before its movement */
 { const S = nodeSim({seed: 'NB', land: 1, monsters: 1, hunters: 2}); S.ev(CHK);
   S.ev(`{const m=monsters()[0],h=hunters()[1];m.pos=[...G.me.pos];h.pos=add(m.pos,[0,0,1]);m.state='kill';m.kv=0;m.vic=h.id;m.kp=[...h.pos];h.state='held';h.by=m.id;globalThis.__two=[m,h];m.anim=null;for(let i=0;i<5;i++){grips();for(const e of __two)e.rig.update(e,.03,surf)}}0`);
