@@ -115,7 +115,7 @@
  .lbar #roleRow{flex:0 0 160px}.lbar #loadRow{flex:1 1 60px}.lbar #poseRow{flex:1 1 104px}.lbar #lnote{flex:1 1 90px}.lbar #bGo{flex:0 0 112px;min-width:0;padding:0 8px;line-height:1.1;white-space:normal;font-size:18px}
 }
 @media (max-height:500px) and (min-aspect-ratio:4/5),(max-width:620px){
- .lbar .loCv,#bPose svg{display:none}#bPose{padding:4px 6px 4px 12px}#bPoseAll{width:38px}.lbar #roleRow .tl{gap:5px}.lbar #roleRow .tl>button{grid-auto-flow:row;gap:1px;padding:3px 1px;font-size:max(12px,var(--fs-xs))}.lbar #roleRow .ti{width:19px;height:19px}
+ .lbar .loCv,#bPose svg{display:none}#bPose{padding:4px 6px 4px 12px}#bPoseAll{width:40px}.lbar #roleRow .tl{gap:5px}.lbar #roleRow .tl>button{grid-auto-flow:row;gap:1px;padding:3px 1px;font-size:max(12px,var(--fs-xs))}.lbar #roleRow .ti{width:19px;height:19px}
 }
 /* the smallest: the words go where a picture says it */
 @media (max-height:500px) and (min-aspect-ratio:4/5) and (max-width:640px){

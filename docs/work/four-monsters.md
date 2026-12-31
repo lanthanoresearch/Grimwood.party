@@ -37,3 +37,14 @@ dark; but the Beast and the Pale One are better off using their ability. Newer (
   never like a plane. No sight of its own: no outlines, no heartbeats.
 - The weakest, but it can crush people by falling out of the sky on them: the higher the fall, the worse; from high up it is death. A miss costs it a moment on the ground.
 - Its wings are heard; roofs and thick trees are safety.
+
+## Not copies of each other (owner message 365; after the Skinwalker is in, before or with the Shrike)
+
+"Make sure the monsters have different preferences and different ways they fight." The kinds share one AI (50-ai monAI, 46c, 50d) and differ in numbers. Each needs its own: whom it goes for, how it comes, how it fights, what it does when hurt or shot at, where it likes to be, how it searches, what it does over a body (MULL_KIND in 50d exists for that), its own few attacks and movements. First thoughts, to be tried and measured:
+- The Beast: goes for whoever it sees best by their heat, straight in, by strength: grabs, lifts, throws, smashes doors and cars, charges; hurt, it gets angrier before it gives way.
+- The Pale One: goes for whoever makes noise, listens and stops, comes from the side or from above, quick slashes and away again, bites; light and loud sounds bother it; hurt, it breaks off and circles.
+- The Skinwalker: patient, prefers somebody alone, follows at a distance as a person, strikes from close by; hurt, it changes shape or goes off to come back.
+- The Shrike: from above, picks off whoever stands in the open, lifts and drops; keeps away from trees and houses.
+Also two of the same kind in one night should not act alike (temper per monster, by its number).
+
+**What the owner means first of all (message 366): the fighting itself must LOOK different.** The Pale One has exactly the Beast's moves. Each kind gets attack movements of its own (w366/moves for the Pale One; the Skinwalker and the Shrike when they are in). The table above about whom they go for and how they behave is "fine" and comes with it.

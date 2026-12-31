@@ -80,19 +80,21 @@ const bodWith = (L, m, f) => { const b = surf.bod, q = surf.bodM; surf.bod = L; 
 
 /* ---------- where it came to rest is the same for everybody ----------
    Every page lets a body fall by itself. The host says once how it lies in the end; the others' settles into just that, no
-   faster than a body slides. Struck or pushed again, it starts anew. */
+   faster than a body slides. Struck or pushed again, it starts anew; on its way there nothing holds it up (r.lg), and once there (r.at) a
+   foot close by does not wake it: it used to stay lying where it was when a monster stood over it. */
 function layTell(e, g) {
   if (!G.host || e.state != 'dead' || !g.rag || solo()) return; const r = g.rag;
-  if (!r.sleep) r.told = 0; else if (!r.told && !r.lost && G.phase == 'play') { r.told = 1; const b = bodyJoints(e, e.pos); if (b) emit('lay', {h: e.id, p: v2(e.pos), b: bodyJoints(e, v2(e.pos))}) }
+  /* (one that leans on a monster's foot may not sleep for a long while: how it leans is told once it keeps still. No oftener than once a second) */
+  if (!r.sleep && !(r.calm > .4)) r.told = 0; else if (!r.told && !r.lost && !e.anH && !(r.tellT > T0 - 1) && G.phase == 'play') { r.told = 1; r.tellT = T0; const b = bodyJoints(e, e.pos); if (b) emit('lay', {h: e.id, p: v2(e.pos), b: bodyJoints(e, v2(e.pos))}) }
 }
 function layGo(ev) {
   const e = !G.host && G.ents.find(x => x.id == ev.h), r = e && e.rig && e.rig.rag; if (!r || e.kept || e.state != 'dead' || !Array.isArray(ev.b) || ev.b.length != RAGK.length * 3 || !ev.b.every(fin) || !fin3(ev.p)) return;
   const k = e.rig.k || 1, to = {}, from = {}; let m = 0, i = 0;
   for (const q of RAGK) { from[q] = [...r.p[q]]; to[q] = [0, 1, 2].map(j => ev.p[j] / k + ev.b[i++] / 1e3); m = max(m, dist(from[q], to[q]) * k) }
-  if (m < .02) return; r.lg = {from, to, t: 0, len: m > 6 ? 0 : clamp(m / 1.1, .35, 3)}; r.sleep = 1; e.frozen = 0;
+  r.at = r.sleep = 1; e.frozen = 0; if (m >= .02) r.lg = {from, to, t: 0, len: m > 6 ? 0 : clamp(m / 1.1, .35, 3)};
 }
 function layStep(e, g, dt) {
-  const r = g.rag, L = r && r.lg; if (!L) return; if (!r.sleep || e.state != 'dead') { r.lg = null; return }
+  const r = g.rag, L = r && r.lg; if (r && !r.sleep) r.at = 0; if (!L) return; if (!r.sleep || e.state != 'dead') { r.lg = null; return }
   L.t += dt; const u = L.len ? smooth(0, 1, L.t / L.len) : 1; for (const q of RAGK) { const a = mix3(L.from[q], L.to[q], u); r.p[q] = a; r.o[q] = [...a]; r.pp[q] = [...a] }
   r.still = 0; if (u >= 1) { r.lg = null; r.still = 1 }
 }

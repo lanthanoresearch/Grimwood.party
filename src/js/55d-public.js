@@ -40,14 +40,7 @@ function pubStartAt(t, k) {
 const pubEndT = () => G.setup && G.setup.pub && +G.setup.pub.end || 0;
 const pubUp = () => { const e = pubEndT(); return e > 0 && G.t >= e };
 const pubLeft = () => max(0, pubEndT() - G.t);
-/* Unlimited lives (owner messages 293, 294): whatever the mode, whoever dies in the public game comes back after a few
-   seconds somewhere else, as in the hunt, for as long as the game lasts. */
-const livesOn = () => !!modeOf().re || pubEndT() > 0, livesWait = () => modeOf().re || 9;
-const comingBack = h => livesOn() && !h.mon && !h.left && !h.out && (!alive(h) || !!h.kst);
-/* still in it: on their feet, or dead and coming back. Every mode's end asks this */
-const inIt = h => alive(h) && !h.kst || comingBack(h);
-/* how a night's result counts for somebody: only a night lived through on one life was survived */
-const lived = p => !!p && !!p.ok && !p.dn;
+/* Unlimited lives (owner messages 293, 294): whoever dies in the public game comes back, whatever the mode (55e-lives) */
 /* somebody really there got out: nobody waits for the next game longer than two minutes (host) */
 function pubHurry(H) {
   const D = G.md; if (!pubEndT() || D.hu || !H.some(h => h.own && h.out)) return;
@@ -57,6 +50,6 @@ function pubHurry(H) {
 /* everyone really there is out: half a minute later it is over, and the next one begins */
 function pubDone(H) {
   const D = G.md, R = H.filter(h => h.own && !h.away);
-  if (!pubEndT() || !R.length || modeOf().re || R.some(h => inIt(h) && !h.out)) { D.pd = 0; return false }
+  if (!pubEndT() || !R.length || modeId() == 'roam' || R.some(h => inIt(h) && !h.out)) { D.pd = 0; return false }
   D.pd = D.pd || G.t; return G.t - D.pd > 25;
 }

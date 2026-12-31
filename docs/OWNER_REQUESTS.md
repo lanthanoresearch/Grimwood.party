@@ -984,3 +984,29 @@ missing above. They are newer than message 54 or were sent between the numbered 
 **363.**
 
 > make sure the second monster has about half the good eyesight it has now, so that you're actually incentivized to use its ability, and make sure it also has the ability to roar if you want to specifically, except it'll be clicks or whatever to use your echolocation. It should automatically click, but you can also force it to click. And make sure that you can use the map at the end of the game. On phones, it's still not working. Also, in the lobby, make sure that you can stand normal, like you'd see on the main screen or whatever, if you want. And that the poses look a little bit more natural, but that can be pushed down later.
+
+**364.** (asked which phone and browser, and what happens when touching the end map)
+
+> Brave browser
+
+**365.** (after being asked to try with Brave's Shields off)
+
+> The shields were not up on Brave, and another thing to fix eventually is make sure the monsters have different preferences and different ways they fight or whatever, so they're not just copies of each other.
+
+**366.** (about 365, after a table of whom each kind goes for and how it behaves)
+
+> That's fine, but I meant more of like their actual fighting actions look different. Because I noticed with the pale one, it's literally the exact same moves as the beast.
+
+**367.** (after being told that the Pale One's own fighting moves had been started)
+
+> It doesn't have to be done, and I'd probably prefer some of the other stuff before that. But I would eventually like all of these updates in a timely manner, especially because it's now saying you're going to run out of usage this evening.
+
+**368.** (after hearing that tests waiting for one machine are what holds things up)
+
+> Can you use more machines or cloud stuff? Or if that uses too much more, I want to do it, but if it can just speed it up, that might be worth it.
+
+> So are you saying that might make it where things go farther and cost less?
+
+**369.**
+
+> If you can do that, can you try getting pretty much everything running if you can? Obviously don't max out my usage early, but I'd like some of the bigger stuff done along with the fixes and stuff like that. But be experienced and realistic with it.

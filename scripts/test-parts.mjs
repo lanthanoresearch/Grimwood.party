@@ -30,7 +30,7 @@ for (const [w, h] of [[390, 844], [360, 640], [844, 390], [667, 331]]) {
   const N = await cards(); ok(q[2] >= 44 && !N.find(c => c.id == 'monsec').shut && !N.find(c => c.id == 'modesec').shut && N.find(c => c.id == 'mapsec').shut, '  a tap opens that one, and leaves the others as they are');
   /* inside: a panel for each question */
   const Q = await J(`[...$('monsec').querySelectorAll('.monr>.f,.mstr')].filter(e=>e.getBoundingClientRect().height).map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return{x:r.left,t:r.top,b:r.bottom,r:r.right,line:parseFloat(c.borderTopWidth),bg:c.backgroundColor}})`);
-  ok(Q.length == 4 && Q.every((a, i) => a.line >= 1 && a.bg != 'rgba(0, 0, 0, 0)' && Q.every((c, j) => i == j || a.b + 7 <= c.t || c.b + 7 <= a.t || a.r + 7 <= c.x || c.r + 7 <= a.x)), '  how many, who plays it, when it wakes, how strong: a panel each', Q);
+  ok(Q.length == 5 && Q.every((a, i) => a.line >= 1 && a.bg != 'rgba(0, 0, 0, 0)' && Q.every((c, j) => i == j || a.b + 7 <= c.t || c.b + 7 <= a.t || a.r + 7 <= c.x || c.r + 7 <= a.x)), '  how many, which, who plays it, when it wakes, how strong: a panel each', Q);
   if (out) await p.screenshot({path: `${out}/open-${w}x${h}.png`});
   await E(`$('sWho').querySelector('[data-v=me]').click();$('sMon').querySelector('[data-v="2"]').click();0`); ok(/^Two monsters · you play it/.test((await cards()).find(c => c.id == 'monsec').say), '  another choice is said at once'); await E(`$('sWho').querySelector('[data-v=ai]').click();$('sMon').querySelector('[data-v="1"]').click();0`);
 }
