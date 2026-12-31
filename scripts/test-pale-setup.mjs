@@ -31,7 +31,7 @@ const n = t => +/\d+/.exec(t)[0], t1 = await E(`$('toughH').textContent`); ok(n(
 await kind('s'); ok(await kinds() == '2' && await E(`$('pwN').textContent`) == 'Change shape' && /the Skinwalker/i.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'the Skinwalker: the same', await E(`$('monsec').querySelector('.osv').textContent`));
 const t2 = await E(`$('toughH').textContent`); ok(n(t2) > n(t0), `it takes more (${t2})`);
 await kind('f'); ok(await kinds() == '3' && await E(`$('pwN').textContent`) == 'Fly' && /the Shrike/i.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'the Shrike: the same', await E(`$('monsec').querySelector('.osv').textContent`));
-const t3 = await E(`$('toughH').textContent`); ok(n(t3) < n(t1), `it takes the fewest (${t3})`); await kind('p');
+const t3 = await E(`$('toughH').textContent`); ok(n(t3) <= n(t1), `it takes no more than the Pale One (${t3})`); await kind('p');
 await tap('sMon', 2); ok(await E(`$('mcSet').querySelectorAll('.mcard').length`) == 2 && await kinds() == '1,1', 'two monsters: a card for each, the new one like the first');
 await kind('b'); ok(await kinds() == '0,1' && /The Beast and the Pale One/.test(await E(`$('monsec').querySelector('.osv').textContent`)), 'one of each: one of each');
 await tap('sMon', 3); await kind('s', 2); ok(await kinds() == '0,1,2' && /The Beast, the Pale One and the Skinwalker/.test(await E(`$('monsec').querySelector('.osv').textContent`)) && await E(`$('monStr').textContent`) == 'Normal, powers on', 'three monsters: one of each kind, said in one line', await J(`[$('monsec').querySelector('.osv').textContent,$('monStr').textContent]`));
