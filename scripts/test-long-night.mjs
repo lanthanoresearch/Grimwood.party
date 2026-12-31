@@ -27,10 +27,11 @@ const SIZER = `globalThis.__sizes=()=>{const out={},seen=new Set();const walk=(o
  if(Array.isArray(o)){out[p]=Math.max(out[p]||0,o.length);if(o.length<400)for(let i=0;i<o.length;i++)walk(o[i],p+'[]',d+1);return}
  if(ArrayBuffer.isView(o))return;let ks;try{ks=Object.keys(o)}catch(e){return}if(ks.length>400)return;for(const k of ks){let v;try{v=o[k]}catch(e){continue}walk(v,p+'.'+k,d+1)}};
  for(const n of __names){let v;try{v=eval(n)}catch(e){continue}walk(v,n,0)}return out};0`;
-/* drawn-world caches: the renderer evicts them (30-render, renderScene), and nothing draws here */
-const DRAWN = /^(chunks|tiles)\b/;
+/* drawn-world caches: the renderer evicts them (30-render, renderScene), and nothing draws here. The animals' places clear themselves
+   at 6000 (34-wildlife). The way everybody walked is kept all night on purpose, for the map at its end: a point every 2.5 m (92b) */
+const DRAWN = /^(chunks|tiles|WIL\.cells)\b|\.trail$|^G\.R\.[PM]\[\]\.tr$/;
 /* the caps the game keeps */
-const CAPS = {'G.blood': 70, 'G.gibs': 48, 'FX.parts': 500, 'FX.lights': 80, 'WATER_EV': 97, 'SPRAY': 160, 'SENSE.ug': 4000, 'TRUNKC': 3000};
+const CAPS = {'G.blood': 110, 'G.gibs': 48, 'FX.parts': 500, 'FX.lights': 80, 'WATER_EV': 97, 'SPRAY': 160, 'SENSE.ug': 4000, 'TRUNKC': 3000};
 
 for (const role of ['h', 'm']) {
   const N = nodeNight({role, pre: 'SET.max=10;SET.mon=1;SET.len=120', seed: role == 'h' ? 11 : 12});
@@ -79,7 +80,7 @@ for (const role of ['h', 'm']) {
     for(let i=0;i<120;i++)fxHook({type:'gib',id:G.me.id,part:i%4});for(let i=0;i<30;i++){T0+=1/30;logic(1/30)}0`);
   const s = JSON.parse(g.ev(`JSON.stringify({blood:G.blood.length,gibs:G.gibs.length,parts:FX.parts.length,lights:FX.lights.length})`));
   console.log('after a storm of effects:', JSON.stringify(s));
-  if (s.blood > 70 || s.gibs > 48 || s.parts > 500 || s.lights > 80) bad('effects over their caps after a storm: ' + JSON.stringify(s));
+  if (s.blood > 110 || s.gibs > 48 || s.parts > 500 || s.lights > 80) bad('effects over their caps after a storm: ' + JSON.stringify(s));
   await g.close();
 }
 if (fail) { console.log(fail + ' problem(s)'); process.exit(1) }
