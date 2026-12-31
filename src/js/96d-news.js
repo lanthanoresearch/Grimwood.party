@@ -13,7 +13,8 @@ const NEWS = [
     'Invite friends while you set up a private game, one by one or all of them with one press.',
     'You have a level as a hunter, one as the monster, and one for each mode. Each takes five games. Winning counts most; staying alive and helping count too.',
     'Boot or forgive is always on in public games. Booted by three different people in one day? No public games for a week. Private games still work.',
-    'People you block cannot join your games. They are not told.'
+    'People you block cannot join your games. They are not told.',
+    'The monster\'s button for its special power is called Ability now. Not every monster sees with it.'
   ]},
   {id: '2026-12-31q', date: '2026-12-31', title: 'Fair levels, and loadouts for your friends', items: [
     'Your level now comes from how often you win, how many games you have played, and the mode you play most. A few lucky wins no longer make you a Legend.',

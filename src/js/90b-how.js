@@ -11,7 +11,7 @@ const bindTxt = a => {
   const d = devShown() == 'pad' ? 'pad' : 'kb', t = bindsOf(d, a).find(Boolean); return (bindHeld(d, a, t) ? 'Hold ' : '') + tokName(d, t);
 };
 /* a control's touch button */
-const howIcon = (a, mon) => a == 'aim' ? mon ? 'grab' : 'throw' : a == 'use' ? mon ? 'claw' : 'hit' : a == 'act' ? mon ? 'climb' : 'grab' : a == 'cancel' ? 'callof' : a == 'gogg' ? 'goggles' : a == 'light' ? 'snuff' : a == 'sight' && mon && mtypeOf(G.me) ? powerOf(G.me).ic : a == 'roar' && mon ? callOf(G.me).ic : TIC[a] || a;
+const howIcon = (a, mon) => a == 'aim' ? mon ? 'grab' : 'throw' : a == 'use' ? mon ? 'claw' : 'hit' : a == 'act' ? mon ? 'climb' : 'grab' : a == 'cancel' ? 'callof' : a == 'gogg' ? 'goggles' : a == 'light' ? 'snuff' : a == 'sight' && mon && G.me && G.phase != 'menu' ? powerOf(G.me).ic : a == 'roar' && mon ? callOf(G.me).ic : TIC[a] || a;
 const howThumb = a => (a == 'move') != !!S.swap ? 'Left thumb' : 'Right thumb';
 /* one control, for the tips of a first night (coach) */
 function bindEl(a) {
@@ -23,7 +23,7 @@ function howCaps(a, mon) {
   const w = el('span', 'kcs'), cap = (t, c) => w.append(el('kbd', 'kcap' + (c ? ' ' + c : ''), t));
   if (devShown() == 'touch') {
     if (a == 'move' || a == 'look') cap(howThumb(a));
-    else { const k = el('kbd', 'kcap ti'), i = !/^(use|act|roar)$/.test(a) && TIC[a] || howIcon(a, mon); k.innerHTML = svg(IC[i] ? i : 'more'); w.append(k) }
+    else { const k = el('kbd', 'kcap ti'), i = !/^(use|act|roar|sight)$/.test(a) && TIC[a] || howIcon(a, mon); k.innerHTML = svg(IC[i] ? i : 'more'); w.append(k) }
     return w;
   }
   const d = devShown() == 'pad' ? 'pad' : 'kb';
