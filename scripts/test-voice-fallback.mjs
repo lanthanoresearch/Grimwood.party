@@ -58,7 +58,7 @@ async function player(name, o = {}) {
   const E = s => p.evaluate(s => window.__E(s), s);
   await E(`ME.name=${JSON.stringify(name)};audioInit();AU.ctx.resume();window.__AU=AU;MIC_TAIL=250;0`);
   const until = async (x, what, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await E(x)) return Date.now() - t + 1; await sleep(60) } ok(false, name + ': ' + what); log('  ', name, await E(DUMP)); return 0 };
-  const key = d => E(`dispatchEvent(new KeyboardEvent('key${d}',{code:bindsOf("kb","talk")[0]}));0`), P = {name, p, cx, E, until, down: () => key('down'), up: () => key('up'), say: v => E(`if(window.__g)__g.gain.value=${v ? .3 : 0};0`)};
+  const key = d => E(`document.body.dispatchEvent(new KeyboardEvent('key${d}',{code:bindsOf("kb","talk")[0],bubbles:true}));0`), P = {name, p, cx, E, until, down: () => key('down'), up: () => key('up'), say: v => E(`if(window.__g)__g.gain.value=${v ? .3 : 0};0`)};
   await until(`Net.kind=='online'&&ACCT.ready`, 'online and signed in', 60000); P.id = await E('Net.id'); return P;
 }
 let code = '';
