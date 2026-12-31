@@ -11,7 +11,7 @@
 const ENDS = {
   /* mv: the movement; fat: when they die; out: when it lets go of them; len; how: the cause; lie: they lie on the ground, this far in front;
      kv: the nearest of the old three (0 the head: a helmet or a scarf can save them, 46c scarfSave); snd: [when, what, how loud];
-     off: what comes off (head, half); grip: where its hands have them besides the chest; quiet: no blood, no roar over it */
+     up: held upright from the front too; neck1: goes for the neck; beak: the upper half comes away in its beak; off: what comes off (head, half); grip: where its hands have them besides the chest; quiet: no blood, no roar over it */
   pull:  {mv: 'pull', kv: 0, fat: 2.05, out: 3.0, len: 3.7, how: 'pulled', off: 'head', snd: [[.9, 'growl', .8], [1.5, 'crunch', .5]]},
   crush: {mv: 'hugged', kv: 1, fat: 2.15, out: 3.1, len: 3.6, how: 'squeezed', quiet: 1, snd: [[1.1, 'snap', .8], [1.12, 'growl', .6], [1.9, 'crunch', .7], [2.1, 'snap', 1]]},
   knee:  {mv: 'knee', kv: 1, fat: 1.42, out: 2.1, len: 3.0, how: 'broken', quiet: 1, snd: [[.35, 'growl', 1], [1.4, 'snap', 1], [1.42, 'crunch', 1]]},
@@ -145,7 +145,7 @@ function wayMove(e) {
    they follow at most, m/s */
 function swung(e) {
   const m = e.by != null && G.ents.find(x => x.id === e.by), a = m && m.anim; if (!a || m.vic !== e.id) return 0; const E = endOf(m);
-  return E ? E.mv == 'knee' && a.t > 1.1 && a.t < 1.75 ? 30 : 0 : m.state == 'hold' && (a.n == 'slam' && a.t > .3 || a.n == 'mthrow' && a.t > .2) ? 25 : 0;
+  return E ? E.mv == 'knee' && a.t > 1.1 && a.t < 1.75 || E.beak && a.t > 1.6 ? 30 : 0 : m.state == 'hold' && (a.n == 'slam' && a.t > .3 || a.n == 'mthrow' && a.t > .2) ? 25 : 0;
 }
 /* taken from behind they hang upright before it, back straight, hips under the chest (by the chest alone they doubled over forward) */
 const hangsUp = (m, v, c) => v.gs == 'b' && v.state != 'dead' ? {pel: add(c, [sin(m.yaw) * .07, -.4 * sizeOf(v), cos(m.yaw) * .07])} : null;
@@ -154,11 +154,11 @@ function endGrip(m, v, F, W) {
   const c = on && W.hug ? [...W.hug] : mix3(W.haL, W.haR, .5), s = on ? F.sa : -1, lf = dirOf(m.yaw + PI / 2), HA = s > 0 ? W.haL : W.haR, HB = s > 0 ? W.haR : W.haL;
   if (E.lie) {
     const g = [m.kp[0], surf(m.kp[0], m.kp[2], m.kp[1] + .4) + .16, m.kp[2]], q = on ? lerp(F.c0.part || 0, F.c1.part || 0, F.u) : 0; v.an = {che: g};
-    if (q > .02) { const w = smooth(0, .5, q); v.an = {che: mix3(g, HA, w), pel: mix3(v.rig.w.pel || g, HB, w)} }
+    if (q > .02 && E.beak && W.tip) {/* (the Shrike: its beak has the upper half, its foot stands on the rest) */ const w = smooth(0, .5, q); v.an = {che: mix3(g, W.tip, w), pel: madd(g, dirOf(m.yaw), .1)} } else if (q > .02) { const w = smooth(0, .5, q); v.an = {che: mix3(g, HA, w), pel: mix3(v.rig.w.pel || g, HB, w)} }
     return true;
   }
   if (E.neck) { v.an = {nec: c}; return true }
-  v.an = {che: c, ...hangsUp(m, v, c)}; const L = on ? lerp(F.c0.lay || 0, F.c1.lay || 0, F.u) : 0;
+  v.an = {che: c, ...(E.up && v.state != 'dead' ? {pel: add(c, [0, -.4 * sizeOf(v), 0])} : hangsUp(m, v, c))}; const L = on ? lerp(F.c0.lay || 0, F.c1.lay || 0, F.u) : 0;
   if (L > .02) { const l = min(1, L); v.an.pel = add(c, add(mul(lf, -s * .62 * l), [0, -.42 * (1 - l) - .5 * max(0, L - 1), 0])) }
   if (E.off == 'head' && E.mv == 'pull' && a.t > .5 && !m.fatal) v.an.top = [...HA];
   return true;
@@ -167,7 +167,7 @@ function endGrip(m, v, F, W) {
 const END_CAM = {pull: [.7, .86, .1], hugged: [-.8, .84, -.3], knee: [1.0, .95, -.5], rend: [-.7, .85, .3], choke: [1.15, .85, -.4], press: [.9, .8, -.1], twist: [-.6, .84, 0], swiped: [.45, 1.05, 0], nape: [-.9, .85, 0], dashed: [.35, 1, 0]};
 const endV = [0, 1, 0];
 function endCam(e, dt) {
-  const M = e.mon && wayMove(e), w = M && (END_CAM[M.k] || null), k = clamp(S.shake ?? 1, .3, 1), t = w && M.t < (e.anim.len || 3) - .5 ? w : [0, 1, 0];
+  const M = e.mon && wayMove(e), w = M && (END_CAM[isShrike(e) && M.k == 'dashed' ? 'wdrive' : M.k] || null), k = clamp(S.shake ?? 1, .3, 1), t = w && M.t < (e.anim.len || 3) - .5 ? w : [0, 1, 0];
   endV[0] = damp(endV[0], t[0] * k, 2.6, dt); endV[1] = damp(endV[1], t[1], 2.6, dt); endV[2] = damp(endV[2], t[2], 2.6, dt); return endV;
 }
 
@@ -178,7 +178,7 @@ function holdLine(m) {
   const v = G.ents.find(x => x.id === m.vic), E = waysOf(m)[v && v.gs || 'f'], dead = v && v.state == 'dead'; if (abs(T0 - holdD.t) > .15) holdD = {t: T0, d: dashAt(m)};
   /* (a phone has pictures on its buttons, no line of keys: a word, for each new one) */
   if (DEV == 'touch' && holdV !== m.vic && !dead && v && v.gs) { holdV = m.vic; say('Grab again to ' + END_SAY[E[0]] + ', or hold it to ' + END_SAY[E[1]] + '.', 3) }
-  return '#' + jobLbl('slam') + '|' + (holdD.d ? 'Slam into the ' + (holdD.d.how == 'dashTree' ? 'tree' : 'wall') : 'Slam them down') + '. ' + jobLbl('athrow') + ': throw. ' + jobLbl('finish') + ': ' + (dead ? 'wrench' : END_SAY[E[0]] + ', hold to ' + END_SAY[E[1]]) + '. ' + jobLbl('mrel') + ': let go';
+  return '#' + jobLbl('slam') + '|' + (holdD.d ? 'Slam into the ' + (holdD.d.how == 'dashTree' ? 'tree' : 'wall') : 'Slam them down') + '. ' + jobLbl('athrow') + ': throw. ' + jobLbl('finish') + ': ' + (dead ? 'wrench' : END_SAY[E[0]] + ', hold to ' + END_SAY[E[1]]) + '. ' + jobLbl('mrel') + ': let go' + (isShrike(m) && !flyNo(m) ? '. ' + bindLbl('sight') + ': up with them' : '');
 }
 
 /* ---------- the host: finishing somebody it holds ---------- */
@@ -197,7 +197,7 @@ function wayStep(m, dt) {
     else { holdPlace(m, v); v.vel = [0, 0, 0] }
   } else if (v) monWallHold(m);
   while (E.snd[a.sn || 0] && t >= E.snd[a.sn || 0][0]) { const s = E.snd[a.sn || 0]; a.sn = (a.sn || 0) + 1; emit('snd', {n: s[1], p: /growl|mswing/.test(s[1]) || !v ? m.pos : v.pos, v: s[2], ...(s[1] == 'growl' ? {id: m.id} : {})}) }
-  if (v && !m.fatal && t >= E.fat) { if ((E.off == 'head' || a.way == 'nape') && scarfSave(m, v)) return; endFatal(m, v, a, E) }
+  if (v && !m.fatal && t >= E.fat) { if ((E.off == 'head' || a.way == 'nape' || E.neck1) && scarfSave(m, v)) return; endFatal(m, v, a, E) }
   if (v && m.fatal && t >= E.out) {
     if (endKeeps(m) && bodyWhole(v)) { endHold(m); return }
     v.by = null; m.vic = null;
@@ -331,7 +331,7 @@ function wayGrabs(m, A, h, p) {
 }
 /* something heavy near by, and somebody to use it on: it fetches it and comes back with it (50-ai, before what it does with a thing in its fist). true: this step is decided */
 function wayClub(m, A, I, h, K, d, tp, face) {
-  if (m.state != 'ok' || !m.ground) return false;
+  if (m.state != 'ok' || !m.ground || isShrike(m) && !m.tool/* (its hands are wings: it fetches nothing to hit with) */) return false;
   if (m.tool) {
     A.clP = null; if (m.tool.k == 'boulder' || m.tool.k.startsWith('h_')) return false;/* (too heavy to run with: that is thrown, 50-ai) */
     if (!(A.clT > G.t) || d > 30) return false; face(tp, 1.1); go(m, I, tp, d > 4 ? 1 : 0, 1.6); if (m.anim && m.anim.n == 'bash') { if (!A.clB) A.clB = 1; else if (m.anim.hit && A.clB < 9) { A.clB = 9; if (r01() < .5) A.clT = min(A.clT, G.t + 1.2) } } else if (A.clB == 9) A.clB = 0;

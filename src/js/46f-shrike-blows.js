@@ -88,14 +88,17 @@ function airReach(m, dt) {
    It lifts them a short way, slowly, and lets go: any blow, Grab or Drop. After a few seconds it can hold them no longer. They fight
    free as from any grab, and fall then too */
 function airHold(m, I, dt) {
-  const K = MTYPES[3].fly.carry, v = G.ents.find(x => x.id == m.vic), dead = v && v.state == 'dead';/* (they stay in its claws: 46g) */ if (!v || (dead ? !bodyWhole(v) : v.state != 'held')) { monRelease(m, v && !dead && v.by !== m.id ? null : v, 'drop'); return }
-  if (dead) { v.by = m.id; bodyLimp(m, v) }
+  const K = MTYPES[3].fly.carry, v = G.ents.find(x => x.id == m.vic); const dead = v && v.state == 'dead';
+  if (!v || (dead ? !bodyWhole(v) : !alive(v) || v.state != 'held')) { monRelease(m, v && !dead && v.by !== m.id ? null : v, 'drop'); return } if (dead) { v.by = m.id; bodyLimp(m, v) }/* (as on foot: 46g) */
   m.ht = (m.ht || 0) + dt; m.hold0 = m.hold0 || 0; const w = wingOf(m); m.airH = (m.airH || 0) + dt;
   if (m.ht > .5 && (I.atk || I.thr || I.grab || I.g || I.use) || m.airH > K.t) { flyDrop(m, v); return }
   flyTurn(m, dt); const r = flyMove(m, I, dt, {run: K.run, up: K.up, down: 4, high: K.high}); if (!dead) holdPlace(m, v);
   if (r.floor && (I.crouch || w.ld) && !deepAt(m.pos)) flyDown(m);
 }
-function flyDrop(m, v) { const f = [m.vel[0], 0, m.vel[2]]; m.airH = 0; monRelease(m, v, 'drop'); m.cd = .8; if (alive(v)) { v.vel = [f[0] * .7, -.5, f[2] * .7]; if (v.scrN < G.t + 1) { v.scrN = 0; scream(v, 1) } } }
+function flyDrop(m, v) { const f = [m.vel[0], 0, m.vel[2]]; m.airH = 0; monRelease(m, v, 'drop'); m.cd = .8;
+  /* a body goes on the way it was going, and is a weight to whoever stands under it (46g bodyFly) */
+  if (v.state == 'dead') { v.flyV = [f[0] * .8, -1.5, f[2] * .8]; v.flyT = 2.2; v.flyBy = m.id; v.flyP = null; v.flyH = norm([f[0] + 1e-3, 0, f[2]]); v.flyA = G.t; v.muF = G.t + 7; emit('fling', {id: v.id, v: v.flyV}); return }
+  if (alive(v)) { v.vel = [f[0] * .7, -.5, f[2] * .7]; if (v.scrN < G.t + 1) { v.scrN = 0; scream(v, 1) } } }
 /* where they come down from its grip is its doing, however it opened */
 { const f = monRelease; monRelease = (m, v, how) => { f(m, v, how); if (isShrike(m)) { m.airH = 0; if (v && wingOf(m).air) { v.drBy = m.id; v.drT = G.t + 3 } } } }
 { const f = monSeize; monSeize = (m, H) => { f(m, H); if (isShrike(m)) m.airH = 0 } }

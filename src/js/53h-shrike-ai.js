@@ -34,7 +34,7 @@ function shrikeAI(m, A, I, dt) {
   const sc = temper('sc'), up = w.air || w.perch && w.perch != 2; S.t += dt; S.n = max(0, S.n - dt);
   /* somebody in its claws: up, away from the others, and let go */
   if (m.state == 'hold') {
-    A.hq = 0; const v = G.ents.find(x => x.id == m.vic); if (v && v.state == 'dead') { if (w.air) I.atk = 1; return !!w.air }/* (a body: 46g bodyAI, on foot) */ if (!w.air) { if (S.car == null) S.car = r01() < .75 && !flyNo(m) ? 1 : 0; if (!S.car) return false; if (m.ht > .4) I.q = 1; return true }
+    A.hq = 0; const v = G.ents.find(x => x.id == m.vic); if (v && v.state == 'dead') { if (w.air) I.atk = 1; return !!w.air }/* (a body: 46g bodyAI, on foot) */ if (!w.air) { if (S.car == null) S.car = r01() < .6 && !flyNo(m) ? 1 : 0; if (!S.car) return false; if (m.ht > .4) I.q = 1; return true }
     const h = m.pos[1] - flyFloor(m.pos); I.jumpHeld = 1; const o = H.filter(x => x.id != m.vic).sort((a, b) => dist(a.pos, m.pos) - dist(b.pos, m.pos))[0], a = o ? atan2(m.pos[0] - o.pos[0], m.pos[2] - o.pos[2]) : m.yaw; I.mx = sin(a); I.mz = cos(a); A.wy = a; A.wp = 0;
     if (S.dropH == null) S.dropH = [4.5, 5.5, 6.6, 7.4][k]; if (h > S.dropH || m.airH > 4.5) { I.atk = 1; S.dropH = null; S.n = SKA.rest[k] * (.7 + .6 * r01()); set('go') } return true;
   }
