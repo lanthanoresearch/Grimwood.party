@@ -72,3 +72,4 @@ Without guns it killed all four in five minutes on Normal (one wood).
 Measured again from the moment it meets them (`near=60`: it starts 60 m away), Normal, woods 11-16, each with and without: with the wariness it lives longer in all six (115-218 s, on average
 165, against 73-109, on average 82) and gets to attack 6 times against 1; one person killed on each side. So it is no less dangerous for it, and the hunt lasts about twice as long. Four AI people
 with full revolvers still win every one of them on Normal.
+The Pale One (`mk=p`, Normal, woods 11-14, `near=60`): 90 s on average with the wariness against 106 without, 3 attacks against 4, nobody killed on either side: no difference to speak of.
