@@ -6,9 +6,18 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
-  {id: '2026-12-31g', date: '2026-12-31', title: 'Pictures at once', items: [
+  {id: '2026-12-31h', date: '2026-12-31', title: 'Pictures at once', items: [
     'The pictures and icons in Customize are there when you open it, not after a wait. After an update much less has to load again.',
     'A long name shrinks until it fits on one line, everywhere names are shown.'
+  ]},
+  {id: '2026-12-31g', date: '2026-12-31', title: 'Lives, and left for dead', items: [
+    'Lives: one, two, three, five or unlimited in any game, under Advanced options, Rules. The Hunt has one life unless you change it.',
+    'The monster no longer knows who is dead. Lie still and it may check on you, wait near you, or walk away.',
+    'It does not always finish what it started. Left for dead, you can crawl away, tie off the wound, or hope somebody comes.',
+    'The map at the end shows every life you had, with an X where each one ended. Press the button next to a name to go through them.',
+    'The public game asks what you want to be: Person, Monster or Either. Players take turns as the monster.',
+    'In the Hunt, the monster is careful around several guns. It circles, and comes for whoever is alone or looks away.',
+    'A body now lies in the same place on everybody\'s screen, also after it was dragged.'
   ]},
   {id: '2026-12-31f', date: '2026-12-31', title: 'What the dead leave behind', items: [
     'When somebody dies, everything they had lies around them, with what was really left in it. Take what you need.',

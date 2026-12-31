@@ -20,7 +20,7 @@ E(`{const d0=document;globalThis.document=new Proxy(d0,{get:(t,k)=>k=='hidden'?!
 const night = (o = {}) => {
   E(`paused=false;window.__hid=0;menuScene();LB.host=true;LB.solo=false;LB.code='TKAB';LB.key='k';LB.in=1;LB.pub=0;
   LB.players=[{id:Net.id,pid:'dme',name:'Me',ap:ME.ap,role:'h'},{id:'p2',pid:'a222222',name:'Mara',ap:randAp(),role:'h',fc:'MARA22'},{id:'p4',pid:'a444444',name:'Odd',ap:randAp(),role:'h',fc:'ODDD44'},{id:'p3',pid:'a333333',name:'Rook',ap:randAp(),role:'m',fc:'ROOK33'}];
-  SET.mon=${o.mons || 1};SET.who='pick';SET.pick=['${o.me ? 'dme' : 'a333333'}'];SET.fill=${!!o.fill};SET.max=${o.fill ? 7 : 4};SET.mode='${o.mode || 'night'}';SET.len=${o.len ?? 30};SET.wake=0;SET.open=false;SET.late=true;SET.opt={...SET.opt,map:1};
+  SET.mon=${o.mons || 1};SET.who='pick';SET.pick=['${o.me ? 'dme' : 'a333333'}'];SET.fill=${!!o.fill};SET.max=${o.fill ? 7 : 4};SET.mode='${o.mode || 'night'}';SET.len=${o.len ?? 30};SET.wake=0;SET.open=false;SET.late=true;SET.opt={...SET.opt,map:1,lives:${o.lives ?? 1}};
   startNight();Net.room='TKAB';${o.sunset ? '' : `for(let i=0;i<80&&G.phase!='play';i++){G.ct=CUTL;T0+=.05;logic(.05)}`}paused=false;SENT.length=EVS.length=SAID.length=0;0`);
   /* everyone well apart, the monster far off */
   E(`{let i=0;for(const e of G.ents){if(e.mon){e.pos=[150+i*9,0,150];e.pos[1]=terrainH(e.pos[0],e.pos[2])}i++}}0`);
@@ -149,7 +149,7 @@ ok(E('G.winner') == 'monster', 'the last one standing leaves: the night is over 
 night(); live(people, .4); E(`killH(${ent('Odd')},'claw',1);killH(G.me,'claw',1);SAID.length=0`); bye('Mara', 1); live(['Rook'], 2); E('LV.stuck&&(LV.stuck-=200)'); live(['Rook'], 2); ok(!E('G.winner'), 'only frozen people left, but the monster\'s player is there: they go on (it can hunt them)');
 bye('Rook', 1); live([], 5); ok(!E('G.winner') && J('SAID').some(s => /still in it is disconnected/.test(s)), 'nobody left who can play: everyone is told', J('SAID')); E('LV.stuck-=80'); live([], 1); ok(!E('G.winner'), 'a minute and a half to come back'); E('LV.stuck-=10'); live([], 1);
 ok(E('G.winner') == 'away' && E(`riseHead(result('away'))`) == 'Nobody came back', 'and the night ends instead of hanging', E('G.winner'));
-night({mode: 'hunt', len: 0}); live(people, .4); bye('Mara'); live(['Odd', 'Rook'], 15); ok(st('Mara').s == 'dead' && st('Mara').left, 'Hunt: someone who left does not come back to life', st('Mara'));
+night({mode: 'hunt', len: 0, lives: 0}); live(people, .4); bye('Mara'); live(['Odd', 'Rook'], 15); ok(st('Mara').s == 'dead' && st('Mara').left, 'Hunt: someone who left does not come back to life', st('Mara'));
 E(`killH(${ent('Odd')},'claw',1)`); bye('Odd', 1); live(['Rook'], 15); ok(st('Odd').s == 'dead' && !st('Odd').left, 'Hunt: someone disconnected comes back to life when they are here again');
 E(`admitBack('p4',${ent('Odd')},{pid:'a444444',acc:'444444'})`); live(['Odd', 'Rook'], 1); ok(st('Odd').s == 'ok' && st('Odd').own == 'p4', '...as soon as they are', st('Odd'));
 

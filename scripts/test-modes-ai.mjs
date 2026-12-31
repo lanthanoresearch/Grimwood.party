@@ -41,7 +41,7 @@ if (ONLY.includes('reach')) {
   ok(w == 'esc' || E('hunters().some(h=>h.out)'), 'escape: someone gets out (' + (w || 'on') + ', ' + E('hunters().filter(h=>h.out).length') + ' out)');
 }
 if (ONLY.includes('hunt')) {
-  ok(night('hunt', 'h') == 'play', 'hunt: hunted, AI monster');
+  ok(night('hunt', 'h', 'SET.opt.lives=0;') == 'play', 'hunt: hunted, AI monster');
   const id = E(`(()=>{const h=hunters().find(h=>h!==G.me);killH(h,'claw');return h.id})()`);
   run(12);
   ok(E(`alive(hunters().find(h=>h.id==${id}))&&G.md.dn[${id}]==1`), 'hunt: an AI hunter killed comes back');

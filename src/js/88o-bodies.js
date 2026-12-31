@@ -1,13 +1,14 @@
 /* ===== A body can be struck like anybody else =====
    Nothing tells whoever strikes that somebody is dead (owner message 226): the creature's claws, feet and hands, and
    people's blades, clubs, shots, land on a body as they do on the living. It is pushed about, it bleeds, and what is
-   struck often enough comes off. Nobody gains anything by it, and the AI leaves the dead alone.
+   struck often enough comes off. Nobody gains anything by it. AI people leave the dead alone; an AI monster cannot tell (50d-over-the-dead).
    Host: bodyStruck. Every page: the event 'bhit' (blood, and the push on that page's own rag body). */
 const BODY = {limb: 55, head: 130, r: .62};
 /* a body that lies somewhere it can be reached */
 const bodyThere = h => !h.mon && h.state == 'dead' && !h.out && !h.left && (h.deadT || 0) > .5 && !(h.under > .6) && !rimOver(h.pos);
-/* may this one strike that one: the living always, a body only by somebody's own hand */
-const canStrike = (by, h) => alive(h) || (!by.ai || by.human) && bodyThere(h);
+/* may this one strike that one: the living always, a body only by somebody's own hand, or by an AI
+   monster that has not had enough of it (50d) */
+const canStrike = (by, h) => alive(h) || (!by.ai || by.human || by.ai.mu && by.ai.mu.h === h) && bodyThere(h);
 /* the middle of where a body really lies (the rag body's, not where the person last stood) */
 function bodyMid(h) { const P = h.rig && h.rig.w; return P && P.pel ? mix3(P.pel, P.che || P.pel, .5) : add(h.pos, [0, .2, 0]) }
 /* the part of a body nearest a point: 'head', 'torso' or a limb that is still on, and how far off it is */
@@ -29,8 +30,9 @@ function bodyAim(m, h) {
 function bodyStruck(by, h, dmg, dir, at, cut = 1) {
   const [part] = bodyPart(h, at), M = h.maul || (h.maul = {});
   emit('bhit', {h: h.id, id: by.id, p: at, d: dir, n: min(1.6, dmg / 30)}); emit('snd', {n: dmg > 34 && cut ? 'crunch' : 'thud', p: at, v: 1});
-  M[part] = (M[part] || 0) + dmg * cut;
-  if (part == 'torso') return;
+  const own = by.mon && by.ai && !by.human;
+  M[part] = (M[part] || 0) + dmg * cut * (own ? MULL.tear : 1);
+  if (part == 'torso' || own && part == 'head') return;
   if (part == 'head') { if (M.head > BODY.head && !h.headless) { h.headless = 1; emit('gib', {id: h.id, part: 'head', p: [...at], d: add(mul(dir, 2), [0, 1.5, 0])}); emit('snd', {n: 'rip', p: at}) } return }
   if (M[part] > BODY.limb && h.limb[part]) { h.limb = h.limb.map((v, i) => i == part ? 0 : v); h.cut[part] = 1; emit('gib', {id: h.id, part, p: [...at], d: add(mul(dir, 2.2), [0, 1.8, 0])}); emit('snd', {n: 'rip', p: at}); emit('blood', {p: at, r: .5}) }
 }
@@ -42,7 +44,7 @@ function bodyWrench(m, h) {
 }
 /* every page: the blow goes into the body lying there. It wakes, is shoved where it was struck, and comes to rest again */
 function bodyPush(ev) {
-  bloodFx(ev.p, .35 + .4 * ev.n, ev.d);
+  if (!ev.q) bloodFx(ev.p, .35 + .4 * ev.n, ev.d);   // (q: only pushed at, 50d)
   const h = G.ents.find(x => x.id == ev.h), R = h && h.rig && h.rig.rag, m = G.me;
   if (m && m.id == ev.id) { FX.shake = max(FX.shake, .18 * ev.n); rumble(min(1, .3 + .3 * ev.n), 120) }
   if (!R || !R.p || !R.o || R.lost || h.kept) return;
