@@ -102,6 +102,12 @@ A page with the bare kind already says that it knows it (`mk` 3): the bare kind 
 
 Three nights each: a direction, no more. The first tries killed twice as many as the Beast: what brought it down was that it falls from `SKA.high` and not from wherever it is, that who runs gets away, and longer rests.
 
+## Finishing people, and bodies
+Its own column in `END_BY` (46f; the ends, their words and movements in 46g-shrike-moves.js): front `spear` / held `shroud`, behind `hack` / `pluck`, off the ground `pin` / `rip`. `bk`, `bp`, `bl` in a movement bring the point of the beak to a part of whoever it holds (11h `own`, `P.tip`).
+Into a trunk or a wall: `wdrive`. A club it picked up is swung as any of them swings one; its mind fetches none. In the air none of this starts: the same button lets go. An older page plays the old end with the same `kv`.
+A body goes up in its feet (46f-shrike-blows airHold), and let go it falls the way it was going and knocks over who stands there (46g bodyFly). Its mind handles bodies on the ground as the others do.
+The ground its wings keep out of (`rig.wg`) is the one it stands on: no deck or rock beside it, no plane through a bank.
+
 ## Tests
 `node scripts/test-shrike.mjs [part=cast,state,fly,cover,edge,fall,taken,carry,shot,off]` (Node), `node scripts/test-shrike-net.mjs` (between pages), `node scripts/qa-shrike-ai.mjs` (nights of AIs, `mk=` for another kind on the same
 nights), `node scripts/shots-shrike-play.mjs` (pictures, `touch=1` a phone), `node scripts/shots-shrike-strip.mjs` (strips: `only=off,fly,fall,miss,snatch,land,perch,own,hit,die,foot`), `node

@@ -30,5 +30,8 @@ for (const [n, f] of Object.entries(S)) {
 }
 /* its place among the others: the thinnest, and wider than any with its wings out */
 { const r = JSON.parse(E(`JSON.stringify((()=>{const m=__sh();for(let i=0;i<60;i++)__go(m,{});const sh=max(m.rig.w.shL[1],m.rig.w.shR[1]),hd=m.rig.w.hea[1];let w=0;for(let i=0;i<150;i++){__go(m,i?{}:{pos:[0,6,0],wing:{air:1}});const W=m.rig.w;w=max(w,dist(W.w003,W.w103))}return[sh,hd,w]})())`)); ok('its size', r[2] > 5.5 && r[2] < 10 && r[1] > r[0], `shoulders ${r[0].toFixed(2)} m, head ${r[1].toFixed(2)} m, wings ${r[2].toFixed(1)} m across`) }
+/* beside a bank, a wall or a deck: the ground its wings keep out of (rig.wg) is the one it stands on, within half a metre as far as its wings reach */
+{ const hi = f => +E(`(()=>{const m=__sh({state:'hold'}),G=${f};for(let i=0;i<30;i++){T0+=1/60;m.state='hold';m.ground=true;m.rig.update(m,1/60,G)}const g=m.rig.wg;let h=-9;for(const x of [-1.6,1.6])for(const z of [-1.6,1.6])h=max(h,g[0]+g[1]*(x-g[3])+g[2]*(z-g[4]));return h})()`), R = [['level', '()=>0'], ['down on its left', '(x)=>x>.4?-3:0'], ['down behind', '(x,z)=>z<-.4?-9:0'], ['a wall on its left', '(x,z,y)=>x>.7&&y>1.2?1.2:0'], ['a deck all round, over its feet', '(x,z,y)=>y>1.2?1.6:0']].map(([n, f]) => [n, hi(f)]), slope = hi('(x)=>x*.3');
+  ok('at an edge', R.every(r => r[1] < .5) && slope > .3, 'the ground under its wings at most: ' + R.map(r => r[0] + ' ' + r[1].toFixed(2)).join(', ') + ', a slope ' + slope.toFixed(2)) }
 await g.close(); if (g.errs.length) { bad++; console.log(g.errs.slice(0, 4)) }
 console.log(bad ? bad + ' FAILED' : 'all good'); process.exit(bad ? 1 : 0);

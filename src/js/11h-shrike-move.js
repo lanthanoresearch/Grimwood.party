@@ -73,7 +73,10 @@ class ShrikeRig extends Rig {
       const put = (b, j, a, z, k) => this.set(b, m3m(skinAim(turnMix(Rc, R4, k), norm(sub(z, a))), A0), j, a);
       put(3, J.nec, P.nec, few ? P.hea : p1, few ? .5 : .15); put(SHRB.n2, SHR_N2, p1, p2, .5); put(SHRB.n3, SHR_N3, p2, P.hea, .85); P.n2 = p1; P.n3 = p2 }
     /* the ground under it, as a plane: for the wings here and for their skin (19v) */
-    { const k = this.k || 1, p = P.pel, g = (x, z) => G(p[0] + x, p[2] + z, p[1] + .5), a = .8, X0 = g(-a, 0), X1 = g(a, 0), Z0 = g(0, -a), Z1 = g(0, a); this.wg = [(X0 + X1 + Z0 + Z1) / 4 * k, (X1 - X0) / (2 * a), (Z1 - Z0) / (2 * a), p[0] * k, p[2] * k]; }
+    { const k = this.k || 1, p = P.pel, ft = e.ground && !w.air && !tree ? e.pos[1] / k + .3 : 1e9, g = (x, z) => { const y = min(p[1] + .5, ft); return min(G(p[0] + x, p[2] + z, y), y) }, a = .8, o = g(0, 0);
+      /* the gentler of the two sides, and level where they do not agree: at a bank or beside a bridge one side is metres down, and a plane through that stood as high as its head on the other. On its feet: what is no higher than they are, not the deck or the rock beside it */
+      const sl = (l, r) => { const u = (o - l) / a, v = (r - o) / a; return u * v <= 0 ? 0 : clamp(abs(u) < abs(v) ? u : v, -1, 1) };
+      this.wg = [o * k, sl(g(-a, 0), g(a, 0)), sl(g(0, -a), g(0, a)), p[0] * k, p[2] * k]; }
     /* ---- the wings ---- */
     const body = [X.Rc[3] * -1, X.Rc[4] * -1, X.Rc[5] * -1];
     for (let i = 0; i < 2; i++) {

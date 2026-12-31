@@ -28,3 +28,4 @@ A card with few places for bones (`CHNB` 18) gets the same shape with the neck, 
 ## Pictures
 
 `node scripts/build.mjs && node scripts/shots-shrike.mjs only=sides,light,face,walk,run,hover,takeoff,forward,glide,landing,dive,stun,hit,perch,own,blows,blows2,states,size out=DIR` (`q=low` for low quality).
+`node scripts/shots-shrike-ends.mjs [only=spear,shroud,hack,pluck,pin,rip,dash,club,body,bodyair] [a=1.2] [q=low]`: every end of its own as a strip; in a real night `node scripts/shots-fights.mjs kinds=f day=0 only=spear,pin,...`.
