@@ -434,8 +434,10 @@ function endNear(f) {
   E.addEventListener('touchmove', e => { if (!EN.src) return; real(e, 1); for (const t of e.changedTouches) move(id(t), t.clientX, t.clientY, 'touch') }, {passive: true});
   for (const t of ['touchend', 'touchcancel']) E.addEventListener(t, e => { if (!EN.src) return; real(e, t == 'touchcancel'); if (!e.touches.length) { P.clear(); EN.src = 0 } }, {passive: true});
   $('enZ').onclick = endWhole;
-  E.addEventListener('wheel', e => { if (EN.mode == 'map' && EN.V && bg(e.target)) endZoom(exp(-clamp(e.deltaY, -120, 120) * .0022), e.clientX, e.clientY) }, {passive: true});
-  E.addEventListener('wheel', e => { if (EN.mode == 'look' && !(e.target.closest && e.target.closest('.rp'))) orbZoom(exp(clamp(e.deltaY, -120, 120) * .0016)) }, {passive: true});
+  /* (some WebKit browsers tell a finger's push once more as a wheel: that is no wheel) */
+  let tt = -1e9; for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) E.addEventListener(t, () => { tt = performance.now() }, {passive: true}); const echo = () => performance.now() - tt < 700;
+  E.addEventListener('wheel', e => { if (EN.mode == 'map' && EN.V && bg(e.target) && !echo()) endZoom(exp(-clamp(e.deltaY, -120, 120) * .0022), e.clientX, e.clientY) }, {passive: true});
+  E.addEventListener('wheel', e => { if (EN.mode == 'look' && !echo() && !(e.target.closest && e.target.closest('.rp'))) orbZoom(exp(clamp(e.deltaY, -120, 120) * .0016)) }, {passive: true});
   $('enP').onclick = () => endStep(-1); $('enN').onclick = () => endStep(1); $('enB').onclick = () => endUp();
   $('enB').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500zM9 3.500v14.500M15 6v14.500"/></svg><span>Map</span>'; }
 const endLooking = () => G.phase == 'res' && !$('end').hidden && (EN.mode == 'look' || EN.mode == 'fly') && EN.at >= 0;
