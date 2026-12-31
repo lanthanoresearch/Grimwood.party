@@ -33,7 +33,7 @@ function noteTaken() {
     const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
     const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; if (x < 0 || y < 0 || x >= W || y >= H) continue;
     if (e.checkVisibility && !e.checkVisibility({visibilityProperty: true, opacityProperty: true})) continue;
-    const t = document.elementFromPoint(x, y); if (t && t != e && !e.contains(t) && !t.contains(e)) continue;   // something lies over it
+    const t = document.elementsFromPoint(x, y).find(t => !t.closest('#nc,#achT,#toast')); if (t && t != e && !e.contains(t) && !t.contains(e)) continue;   // something lies over it (the news itself does not count: it is what moves)
     const head = e.closest('header,[role=tablist],.lhead'), act = e.matches('button,input,a');
     R.push([r.left, r.top, r.right, r.bottom, head || e.matches('.big,.go,h1,h2') || e.closest('.chcomp') ? 120 : act || e.closest('#chP,#dlg') ? 24 : 7]);
   }
@@ -56,6 +56,7 @@ function notePlace() {
   const L = [$('nc'), $('achT'), $('toast')], here = noteMenus();
   if (here != NOTE.on) { NOTE.on = here; NOTE.key = ''; document.body.classList.toggle('notes', here); if (!here) for (const e of L) for (const k of ['left', 'top', 'right', 'bottom', 'width', 'maxWidth']) e.style[k] = '' }
   if (!here) return;
+  if (chpShow.fit) chpShow.fit();   // (a keyboard came up: the chat takes its new place first)
   const w = min(innerHeight <= 500 ? 330 : 400, innerWidth - 20);
   for (const e of L) { const c = e.id == 'toast'; if (e.hidden) continue; e.style.width = c ? 'max-content' : w + 'px'; e.style.maxWidth = w + 'px' }
   const S = L.filter(e => !e.hidden && e.offsetHeight > 4); if (!S.length) { NOTE.key = ''; return }

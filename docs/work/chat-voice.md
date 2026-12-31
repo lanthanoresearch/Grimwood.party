@@ -300,4 +300,6 @@ What holds for the panel (96f), the phone in your hand (96h), game chat (96b) an
   screen takes the room that is left, with keys for a thumb; the panel gives up its small print. Text boxes are 16 px or more.
 - What you had half written on the phone stays when something else put it away (a swing, a menu, the monster); putting it away yourself
   empties it (owner message 291). Android's Back puts the phone away first.
+- **Small news** ("Mara joined", an achievement) keeps off the box and Send while the panel is open, in the lobby and on the results (`noteMenus`,
+  `noteTaken` in 95e-notices). On a phone an achievement waits until the panel is closed or you stop writing.
 - Test: `scripts/test-chat-devices.mjs` (parts up, side, kb, pad, small, type, states, drop, friend).
