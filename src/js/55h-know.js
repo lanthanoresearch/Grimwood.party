@@ -29,8 +29,8 @@ function knowOf(h) {
   return K;
 }
 const knowsTask = (h, x) => knowOf(h).T.has(kpK(x.p)), knowsPlace = (h, r) => knowOf(h).P.has(r);
-/* is there something to be done that this one has no idea where it is? */
-const knowSeeks = h => { const K = knowOf(h), T = kpOpen(); return T.length > 0 && !T.some((x, i) => !G.md.d[i] && K.T.has(kpK(x.p))) && T.some((x, i) => !G.md.d[i]) };
+/* is there something to be done that this one has no idea where it is, and nothing they are on their way to? */
+const knowSeeks = h => { const K = knowOf(h), T = kpOpen(), un = T.some((x, i) => !G.md.d[i] && !K.T.has(kpK(x.p))); return un && !modeOnCrew(h) };
 const mapCarried = h => mapHeld(h) ? h.tool : (h.hip || []).find(t => t && t.k == 'map') || null;
 function placeSeen(K, r) { const q = K.P.get(r), lit = r.t == 'camp' && campLit(r); if (!q) K.P.set(r, {v: -1, lit}); else if (lit) q.lit = true }
 /* an idea of where task x is, off by so many metres at most */

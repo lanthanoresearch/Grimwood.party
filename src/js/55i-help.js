@@ -30,7 +30,7 @@ const helpShare = () => modeId() == 'roam' ? 1e9 : floor(goalsOf() / HELP_T.thir
 /* may AI person e do task i of stage S now? */
 function helpMay(e, S, x, i) {
   if (!HELP.any) return true;
-  const open = G.t - max(HELP.t0, HELP.gone);
+  const open = G.t - (HELP.gone > HELP.t0 && HELP.gone || HELP.t0);
   if (!HELP.in) return open > HELP_T.gone[hardOf()] || S.k == 'reach' && S.esc || S.k == 'board';
   if (S.k == 'board') return true;
   if (S.k == 'reach' && S.esc) {

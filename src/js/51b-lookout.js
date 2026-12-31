@@ -3,7 +3,8 @@
    and the ladder is nearer than it is; and they come down again. A ladder is climbed as a player climbs it (45b): to its foot, Use, hold
    on up. A silo by its stairs (22e siloVia). What the creature does about somebody up there is its own (88p, 45b, 88g).
    A.lo: {P the thing, up 1 wants up / 0 wants down, t0 since when, t1 when it is enough, flee, k: stops on the walkway} */
-const highSpots = () => { const c = highSpots.c; if (c && c.P === PROPS && c.n == PROPS.length) return c.L; const L = PROPS.filter(P => ladderSpec(P) || P.k == 'silo'); highSpots.c = {P: PROPS, n: PROPS.length, L}; return L };
+/* (one on a slope whose lowest rung is out of reach does not count) */
+const highSpots = () => { const c = highSpots.c; if (c && c.P === PROPS && c.n == PROPS.length) return c.L; const L = PROPS.filter(P => P.k == 'silo' || ladderSpec(P) && abs(highFoot(P)[1] - P.y - ladderSpec(P).y0) < 1); highSpots.c = {P: PROPS, n: PROPS.length, L}; return L };
 const siloPt = (P, a, r, y) => { const [x, z] = pW(P, sin(a) * r, cos(a) * r); return [x, y == null ? terrainH(x, z) : P.y + y, z] };
 /* where one starts up it, and where one stands up there */
 const highFoot = P => { if (P.k == 'silo') return siloPt(P, -.35, 5.3); const L = ladderSpec(P), [x, z] = pW(P, L.exBot[0], L.exBot[1]); return [x, surf(x, z, P.y + .6), z] };
@@ -36,7 +37,7 @@ function lookoutAI(e, A, I, face) {
     /* on the way to it: it is not worth it any more, or it cannot be got to */
     const f = highFoot(O.P), d = dist2(f, e.pos), silo = O.P.k == 'silo'; if (G.t - O.t0 > (silo ? 50 : 25) || age < 3 && td < (O.flee ? d * .8 : 26) && d > 1.2 || A.nogo > G.t - .1) { aiBad(A, 'hi' + O.P.id, 90); A.lo = null; return false }
     A.why = 'ladder'; if (silo) { go(e, I, highTop(O.P), O.flee && e.en > 5 ? 1 : 0, .5); A.wy = atan2(I.mx, I.mz); return true }
-    const y = atan2(-O.P.s, -O.P.c); if (d > .55 && !(ladderFor(e) || {}).i) go(e, I, f, O.flee && d > 2 && e.en > 5 ? 1 : 0, .3); A.wp = .2; if (d < 1.6) { A.wy = y; if (d < .8 && abs(wrapA(I.yaw - y)) < .6) I.use = e.usedE ? 0 : 1 } else A.wy = atan2(I.mx, I.mz); return true;
+    const y = atan2(-O.P.s, -O.P.c); const at = ladderFor(e); if (d > .3 && !at) go(e, I, f, O.flee && d > 2 && e.en > 5 ? 1 : 0, .3); A.wp = .2; if (d < 1.6) { A.wy = y; if (at) I.use = e.usedE ? 0 : 1 } else A.wy = atan2(I.mx, I.mz); return true;
   }
   /* up there, whatever brought them */
   if (!O || O.P !== on) O = A.lo = {P: on, up: 1, t0: G.t, t1: G.t + 3}; A.why = 'lookout'; A.hide = 0; A.fl = G.t; const silo = on.k == 'silo', m = th && monsters().find(m => m.id == th.id && alive(m)), here = m && age < 2 && dist2(m.pos, e.pos) < 3.6 && abs(m.pos[1] - e.pos[1]) < 2.6;
