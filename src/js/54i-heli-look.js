@@ -142,7 +142,8 @@ function heliAim(H, h, t) {
 }
 /* the night's helicopter, as the frame shows it */
 function heliShow(dt) {
-  if (HV.film) return HV.S; const h = G.md && G.md.hl, H = G.phase == 'play' ? heliAt(G.t) : null; if (!H) { HV.aim = null; return HV.S = null }
+  if (HV.film) { if (G.phase != 'rise') { HV.film = 0; HV.S = null } return HV.S }
+  const h = G.md && G.md.hl, H = G.phase == 'play' ? heliAt(G.t) : null; if (!H) { HV.aim = null; return HV.S = null }
   const w = heliAim(H, h, G.t); HV.aim = !HV.aim || dist(HV.aim, w) > 90 ? w : mix3(w, HV.aim, exp(-2.4 * dt));
   const Q = heliRope(G.t, h, H); if (Q && Q.q > .02) { const s = sin(G.t * .7) * .18, l = HV.slack = damp(HV.slack ?? 1, h.up.length ? 0 : 1, 3, dt); Q.bow = [s * l, 0, .2 * l * cos(G.t * .57)] }
   return HV.S = {H, rope: Q && Q.q > .02 ? Q : null, beam: heliBeam(H, HV.aim)};
