@@ -98,7 +98,7 @@ function hunterStep(e,I,dt){/* which jobs its Pick up control may do (80b-jobs) 
  if(e.life<=0&&!e.kst&&e.state!='held'&&e.state!='pinned'){killH(e,e.lastHow||'bled');return}
  /* blood loss */let bl=0;for(let i=0;i<4;i++)bl+=e.wound[i]*(i<2?1.45:1.75);if(bl&&e.state!='held'&&e.state!='pinned'){const own=e.use&&e.use.k=='self';e.life-=bl*dt*bleedOf(e)*(own&&arms(e)<2?2:1);e.bt=(e.bt||0)+dt*(.4+bl);if(e.bt>1.6){e.bt=0;emit('blood',{p:e.pos,r:.16+.12*min(bl,3)})}if(e.life<=0){killH(e,'bled'+(e.limb[2]&&e.limb[3]?'A':'L'));return}}healthStep(e,dt,bl);
  if(bl>.5)e.dz=max(e.dz,.3+.45*injuryOf(e));
- if(e.lt&&e.lt.k=='torch'&&e.lt.lit){e.lt.fuel-=dt;if(e.lt.fuel<=0){e.lt.fuel=0;e.lt.lit=0;emit('snd',{n:'snuff',p:e.pos})}}fhStep(e,dt);wxTorch(e,dt);/* heavy rain puts a torch out in the end (31b) */if(e.lt&&e.lt.k=='flash'&&e.lt.lit)e.lt.fuel=(e.lt.fuel??FLASH_T)-dt*(e.lt.fuel>4?1:0);
+ if(e.lt&&e.lt.k=='torch'&&e.lt.lit){e.lt.fuel-=dt;if(e.lt.fuel<=0){e.lt.fuel=0;e.lt.lit=0;emit('snd',{n:'snuff',p:e.pos})}}fhStep(e,dt);wxTorch(e,dt);/* heavy rain puts a torch out in the end (31b) */mapWet(e,dt);/* and soaks an open map (36d) */if(e.lt&&e.lt.k=='flash'&&e.lt.lit)e.lt.fuel=(e.lt.fuel??FLASH_T)-dt*(e.lt.fuel>4?1:0);
  /* water: depth, current, swimming, breath (46-water-body) */waterStep(e,dt);if(e.state=='dead')return;
  /* where their dot is (40b-aim-turn), and a wind-up called off */e.at=I.at||null;if(I.canc)hunCancel(e);
  if(e.state=='held'||e.state=='pinned'){if(e.act||e.use)cancelAct(e);e.look=I.yaw;e.pitch=I.pitch;struggle(e,I,dt);return}

@@ -31,7 +31,7 @@ Rig.prototype.fingers = function (e, dt) {
   for (let s = 0; s < 2; s++) {
     const H = (e.hold || [])[s], role = H && H.r;
     let g = .28 + .16 * run + .05 * sin(c * .7 + s * 2);   // relaxed, a looser fist when running
-    const GR0 = role && !(typeof phMine == 'function' && phMine(e, s)) ? gripOf(H) || {r: .018} : brkGrip(e, s), DG = doGrip(e, s), GR = DG ? DG.none ? null : DG : GR0;   // (15g-grip; 11d-doing: closed on what the work needs, not on what it holds)
+    const GR0 = role && !(typeof phMine == 'function' && phMine(e, s)) ? gripOf(H) || {r: .018} : brkGrip(e, s), DG = this.mpG && this.mpG[s] || doGrip(e, s), GR = DG ? DG.none ? null : DG : GR0;   // (15g-grip; 11d-doing: closed on what the work needs, not on what it holds)
     if (GR) g = .95;
     if (e.state == 'tree') g = .72;
     if (e.state == 'held' || e.state == 'pinned') g = .25 + .65 * abs(sin(c * 5.5 + s * 1.3));
