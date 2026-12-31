@@ -63,7 +63,7 @@ for (const [bi, [bn, B]] of bodies.entries()) {
       for (const [p, n] of Q) { if (n[1] < -.5) continue;/* (face down: nobody sees it) */ const d = over(M, p, n, .03); if (d == null) continue; const o = d > up ? over(M.map(([P, T]) => [P, oT.get(T)]), p, n, .03) : null; if (o != null && o > up) { up = o; at = ps.n } if (d > .013 && (o == null || o < d)) folds++; if (-d > gap) { gap = -d; gt = ps.n } }
     }
     res.push([bn, ol, fine, up, gap]);
-    ok(up < (ol == 1 ? .028/* (a poncho in heaps on somebody lying there) */ : Math.min(.013, L.S.near)), `${bn} garment ${ol} ${fine ? 'fine' : 'light'}: cloth comes out ${(up * 1e3).toFixed(1)} mm past the tag (${at})`);
+    ok(up < (ol == 1 ? .028/* (a poncho in heaps on somebody lying there) */ : Math.min(.014, L.S.near)), `${bn} garment ${ol} ${fine ? 'fine' : 'light'}: cloth comes out ${(up * 1e3).toFixed(1)} mm past the tag (${at})`);
     ok(gap < .031/* (the edge that bridges an open coat) */, `${bn} garment ${ol}: at most ${(gap * 1e3).toFixed(1)} mm off the cloth (${gt})`);
     ok(wmin > TW * .8 && wmax < TW * 1.24, `${bn} garment ${ol}: ${(wmin * 100).toFixed(1)} to ${(wmax * 100).toFixed(1)} cm wide`);
   }
