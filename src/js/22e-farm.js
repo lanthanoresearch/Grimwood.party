@@ -60,7 +60,7 @@ function siloVia(e, T) {
     if (hypot(P.x - e.pos[0], P.z - e.pos[2]) > 60 || hypot(P.x - T[0], P.z - T[2]) > 60) continue;
     const S = SILO, m = (S.h0 + S.h1) / 2, R = e.mon ? 3.24 : 2.98;
     const at = p => { const [u, w] = pL(P, p[0], p[2]), r = hypot(u, w), y = p[1] - P.y; return {r, y, a: siloA(u, w), on: y > .5 && r < S.R + .3 && (r > S.r || y > S.H - .5), in: r < S.r && y < S.H - .5} };
-    const pt = (a, r, y = 0) => { const [x, z] = pW(P, sin(a) * r, cos(a) * r); return [x, P.y + y, z] }, E = at(e.pos), G_ = at(T), go_ = p => { if (e.ai) e.ai.wst = G.t; return p };
+    const pt = (a, r, y = 0) => { const [x, z] = pW(P, sin(a) * r, cos(a) * r); return [x, P.y + y, z] }, E = at(e.pos), G_ = at(T), go_ = p => { if (e.ai) e.ai.wst = G.t; return p }; if (G_.on && e.ai) e.ai.sv = G.t;   /* (what they are after is up here: 51b) */
     if (E.on) {
       if (G_.on && G_.r < S.r && E.a > S.a1 + (E.r < S.r ? 0 : .45)) return null;                          /* both up there, on the roof: straight */
       if (E.r < S.r) return go_(pt(max(E.a, S.a1 + .3), 3));                       /* off the roof, on to the landing */
