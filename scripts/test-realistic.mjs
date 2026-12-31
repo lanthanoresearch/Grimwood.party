@@ -1,0 +1,34 @@
+// The Realistic switch (owner messages 121, 239; 80r-realistic): off at first; switched on by touch, keys and controller; then a hunter's
+// screen has no hint, no names, no bar and no words about the belt, and everything still works; the aim dot and what the game itself says
+// stay; the monster's display is the same with it on and off; switched off again all is back.
+// Usage: node scripts/test-realistic.mjs [outDir for pictures]      Needs: node scripts/build.mjs
+import {navBoot} from './lib-nav.mjs'; import {NIGHT} from './lib-screens.mjs'; import {mkdirSync} from 'node:fs';
+const out = process.argv[2]; let bad = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || x === undefined ? '' : ' :: ' + JSON.stringify(x).slice(0, 600))); if (!c) bad++ };
+if (out) mkdirSync(out, {recursive: true});
+const N = await navBoot({w: 390, h: 844, touch: true}), {p, E} = N, J = async s => JSON.parse(await E(`JSON.stringify(${s})`)), pic = async (n, w, h) => { if (w) { await p.setViewportSize({width: w, height: h}); await p.waitForTimeout(200) } if (out) await p.screenshot({path: `${out}/${n}.png`}) };
+const row = `[...document.querySelectorAll('#pane .tog')].find(b=>/^Realistic/.test(b.textContent))`;
+ok(await E('SET0.realistic===false&&S.realistic===false&&!SET_ACC.includes("realistic")'), 'off at first, and kept on this device');
+await E(`openSet('game');0`); ok(await E(`!!${row}&&${row}.dataset.hint.length<110&&${row}.getAttribute('aria-pressed')=='false'`), 'it is in Settings, Game, with one short line'); await pic('up-off');
+await p.evaluate(() => [...document.querySelectorAll('#pane .tog')].find(b => /^Realistic/.test(b.textContent)).setAttribute('data-t', '1')); await p.tap('[data-t="1"]'); ok(await E(`S.realistic===true&&${row}.getAttribute('aria-pressed')=='true'&&store.get('set',{}).realistic===true`), 'a tap turns it on, and it is kept');
+ok(await E(`[...document.querySelectorAll('#pane .tog')].filter(b=>b.disabled).length==2`), 'what it overrules cannot be pressed meanwhile'); await pic('up-on'); await pic('side-on', 844, 390); await pic('desk-on', 1280, 720); await E(`S.txt=2;accApply();drawSet();0`); await pic('up-large', 390, 844); await E(`S.txt=1;accApply();drawSet();0`);
+ok(await E(`(()=>{const b=${row},r=b.getBoundingClientRect(),i=b.querySelector('i').getBoundingClientRect();return r.right<=innerWidth+1&&r.height>=40&&i.left>b.querySelector('.srl').getBoundingClientRect().right-1})()`), 'it fits an upright phone');
+await p.setViewportSize({width: 1280, height: 720}); await E(`${row}.focus();0`); await p.keyboard.press('Enter'); const k1 = await E('S.realistic'); await E(`${row}.focus();0`); await N.pad('A', 2); const k2 = await E('S.realistic'); ok(k1 === false && k2 === true, 'by keyboard and by controller too', [k1, k2]); await E(`$('set').hidden=true;S.realistic=false;0`);
+/* a night as a hunter */
+await E(NIGHT + ';0');
+await E(`{const me=G.me;for(const h of G.ents)if(h!==me){h.ai=null;h.pos=[me.pos[0]+90,0,me.pos[2]+90];h.pos[1]=terrainH(h.pos[0],h.pos[2])}window.__o=hunters().find(h=>h!==me);coach.on=0;$('tip').hidden=true;S.pick=true;S.kitw=true;S.heads='always';me.pk={...me.pk,med:1};me.nvg=null;IN.yaw=me.yaw=me.look=0;
+ window.__near=()=>{const f=dirOf(0);__o.pos=add(me0().pos,mul(f,1.4));__o.pos[1]=terrainH(__o.pos[0],__o.pos[2]);__o.vel=[0,0,0];__o.state='ok';__o.name='Mara';__o.lt={id:901,k:'flash',lit:1};__o.tool={id:902,k:'axe'};refreshHold(__o)};window.me0=()=>G.me;
+ window.__scr=()=>{const v=e=>e&&!e.hidden&&getComputedStyle(e).display!='none'&&+getComputedStyle(e).opacity>.05?e.textContent.trim():'';return{prt:v($('prt')),kit:v($('kitr')),use:!$('use').hidden,heads:headsMode(),at:!!(ATP.el&&ATP.el.style.opacity>.05||ATP.a>.05),act:(interact(G.me)||{}).a||''}};
+ window.__fr=n=>{for(let i=0;i<n;i++){T0+=1/30;logic(1/30);const me=G.me;CAMV.pos=[me.pos[0],me.pos[1]+1.62,me.pos[2]];CAMV.D=[0,0,1];CAMV.rt=[-1,0,0];CAMV.up=[0,1,0];CAMV.hx=1;CAMV.hy=.6;hud(1/30);atHud();namesHud()}}}0`);
+const look = async (real, js) => { await E(`S.realistic=${real};G.items=G.items.filter(i=>i.id!=7777);${js};__fr(12);0`); return J('__scr()') };
+const item = `G.items.push({id:7777,k:'axe',p:add(G.me.pos,[0,.06,.7]),yaw:0});G.me.tool=null;G.me.lt=null;refreshHold(G.me)`;
+let a = await look(false, item), b = await look(true, item); ok(/axe/i.test(a.prt) && a.kit && a.act == 'take', 'normally: the hint and the belt in words', a); ok(!b.prt && !b.kit && b.act == 'take', 'Realistic: neither, and it can still be picked up', b);
+await E(`IN.e.act=1;IN.d.act=1;0`); await E('__fr(24);0'); await E('IN.d.act=0;0'); ok(await E(`!!G.me.tool&&G.me.tool.k=='axe'`), 'and it is, with the same key');
+a = await look(false, '__near()'); b = await look(true, '__near()'); ok(a.heads == 2 && a.at, 'normally: the name and what one can do stand at somebody', a); ok(b.heads == 0 && !b.at, 'Realistic: nothing', b);
+await E(`__o.pos=[G.me.pos[0]+90,G.me.pos[1],G.me.pos[2]];G.me.use={k:'self',t:1,len:4};S.realistic=false;hud(.03);0`); const u1 = await E(`!$('use').hidden`); await E(`S.realistic=true;hud(.03);0`); const u2 = await E(`!$('use').hidden`); await E('G.me.use=null;0'); ok(u1 && !u2, 'no bar while a wound is tied');
+await E(`$('msg').textContent='';fxHook;0`); await E(`say('You are dead.',2);0`); ok(await E(`$('msg').textContent=='You are dead.'`), 'what the game itself says still comes'); ok(await E(`__fr(3);aimHud?1:1`).catch(() => 1) && await E(`!AIMD.el||!AIMD.el.hidden`), 'the aim dot is not touched');
+ok(await E(`(()=>{__near();__fr(1);G.me.ask={by:__o.id,k:'axe',t:5};for(let i=0;i<9;i++)atHud();const r=!!ATP.s&&/Give your axe/.test(ATP.el.textContent);G.me.ask=null;return r})()`), 'a teammate asking for something is still seen');
+/* the monster: the same with it on and off */
+await E(`{window.__m=monsters()[0];const m=__m;m.ai=null;G.me=m;m.state='ok';m.pos=[__o.pos[0]+200,0,__o.pos[2]];m.pos[1]=terrainH(m.pos[0],m.pos[2]);m.life=m.maxLife*.6;if(TOUCH)buildTouch()}0`);
+const mon = async r => { await E(`S.realistic=${r};G.items=[{id:7777,k:'axe',p:add(__m.pos,mul(dirOf(__m.yaw),.9)),yaw:0}];__m.look=__m.yaw;IN.yaw=__m.yaw;prS='';__fr(6);__m.life=__m.maxLife*.6;hud(.01);0`); return J(`({map:$('map').hidden,mst:$('mst').hidden,hp:$('mhp').style.width,prt:$('prt').textContent,real:realOn(),shown:[...$('hud').children].filter(e=>!e.hidden&&getComputedStyle(e).display!='none').map(e=>e.id).join()})`) };
+const m0 = await mon(false), m1 = await mon(true); ok(m0.map === false && m0.mst === false && !m1.real && JSON.stringify(m0) == JSON.stringify(m1), 'the monster keeps all of its display: ' + m1.shown, [m0, m1]);
+ok(!N.errs.length, 'no errors on the page', N.errs.slice(0, 3)); await N.b.close(); console.log(bad ? bad + ' FAILED' : 'ALL GOOD'); process.exit(bad ? 1 : 0);

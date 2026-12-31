@@ -9,9 +9,9 @@
    Plain small letters that stay put over the head (they do not bob with every step), get smaller further off down to a size
    that can still be read, and never lie over each other or the edge of the screen. A friend has a small mark. */
 const NAH = {L: new Map(), box: null, on: 0, who: null, t: 0}, NAH_CLOSE = 9, NAH_LOOK = 12, NAH_FAR = 40;
-/* what is chosen: 0 off, 1 when you look, 2 always, 3 when close. (Realistic, when it is there, leaves nothing on the screen.) */
+/* what is chosen: 0 off, 1 when you look, 2 always, 3 when close. (Realistic leaves nothing on the screen: 80r.) */
 const headsVal = () => S.heads == 'look' || S.heads == 'always' || S.heads == 'off' ? S.heads : 'close';
-const headsMode = () => S.realistic ? 0 : {off: 0, look: 1, always: 2, close: 3}[headsVal()];
+const headsMode = () => realOn() ? 0 : {off: 0, look: 1, always: 2, close: 3}[headsVal()];
 
 /* could me make e out from here, well enough to know them? cam: where the picture is seen from */
 function nahClear(me, e, cam) {

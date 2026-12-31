@@ -242,9 +242,9 @@ function gearMeshes() {
 let kitrS = null;
 function gearHud(me, al) {
   let t = '';
-  if (al && me && !me.mon && S.kitw && !S.realistic) {
+  if (al && me && !me.mon && S.kitw && !realOn()) {
     t = carryList(me).filter(q => q[0] != 'Hands').map(([w, L]) => w + ': ' + L.map(([k, n]) => NAMES[k] + (n > 1 ? ' (' + n + ')' : '')).join(', ')).join('   ');   // (86d)
-    if (mapHeld(me) && G.mapSay !== me.tool.id) { G.mapSay = me.tool.id; say((TOUCH ? 'The Use button' : bindLbl('use')) + ' opens the map and folds it again', 4) }   // (once: how it works)
+    if (mapHeld(me) && !realOn() && G.mapSay !== me.tool.id) { G.mapSay = me.tool.id; say((TOUCH ? 'The Use button' : bindLbl('use')) + ' opens the map and folds it again', 4) }   // (once: how it works)
   }
   if (t === kitrS) return; kitrS = t;
   let d = $('kitr'); if (!d) { d = el('div'); d.id = 'kitr'; d.setAttribute('aria-live', 'polite'); $('hud').append(d) }

@@ -90,3 +90,4 @@ b.key{display:grid;place-items:center;font-weight:400;color:var(--em);border-col
 
 /* a key that two jobs share, or a job without a button (81b-keys.js) */
 .key.two{border-color:#c4502c;color:#ffc9ae}.srl small.bad{display:block;color:#f0a184;font-size:var(--fs-xs)}
+.sr.soff:not(button){opacity:.5}
