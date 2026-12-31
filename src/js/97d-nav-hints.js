@@ -21,6 +21,7 @@ function navHintList() {
   /* a long page: Start goes to the button it is for */
   const g = T.list.length > 12 && T.list.find(e => e.matches('.big')); if (g && g !== a && g.textContent.length < 24) H.push([[9], g.textContent.trim()]);
   if (T.screen.id == 'menu' && MENU.mode == 'cust' && CUST.tab != 'name') H.push([[3], 'Random']);
+  if (padTalkOk()) { const t = bindsOf('pad', 'talk').find(t => t && t[0] == 'b'); if (t) H.push([[+t.slice(1)], PTK.on || VC.ptt ? 'Talking' : vcs('mode') == 'ptt' ? 'Hold to talk' : 'Talk']) }
   if (lobTurns()) H.push([['rs'], 'Look round']);
   return H.filter(h => h[1]);
 }

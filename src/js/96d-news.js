@@ -6,6 +6,10 @@
    id: unique and never reused (the date, with a letter after it for a second release on the same day: 2026-12-22b).
    It decides whether the pop-up shows: a player who last saw an older id gets the pop-up once. */
 const NEWS = [
+  {id: '2026-12-30e', date: '2026-12-30', title: 'Talk with a controller', items: [
+    'Hold View (Share on a PlayStation controller) to talk. Tap it for your phone, as before.',
+    'It works in a night, in the lobby, in the menu of a game and on the results. Pick another button in Settings, Controls.'
+  ]},
   {id: '2026-12-30d', date: '2026-12-30', title: 'The end map works on phones', items: [
     'On a phone the end of the night has the whole phone to itself now: the list scrolls and the buttons answer at once.',
     'A finger still down when the night ends no longer picks somebody by accident.',
