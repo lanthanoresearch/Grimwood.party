@@ -153,6 +153,14 @@ function endCam(e, dt) {
   endV[0] = damp(endV[0], t[0] * k, 2.6, dt); endV[1] = damp(endV[1], t[1], 2.6, dt); endV[2] = damp(endV[2], t[2], 2.6, dt); return endV;
 }
 
+/* what a player reads while it has somebody (86-hud): the two ways there are now, tapped or held down */
+const END_SAY = {bite: 'bite', half: 'tear in two', throat: 'bite the throat', pull: 'pull the head off', crush: 'crush', knee: 'break the back', rend: 'claw apart', choke: 'strangle', press: 'strangle', snap: 'break the neck', swipe: 'swipe the head off', nape: 'bite the neck'};
+let holdD = {t: -9, d: null};
+function holdLine(m) {
+  const v = G.ents.find(x => x.id === m.vic), E = waysOf(m)[v && v.gs || 'f'], dead = v && v.state == 'dead'; if (abs(T0 - holdD.t) > .15) holdD = {t: T0, d: dashAt(m)};
+  return '#' + jobLbl('slam') + '|' + (holdD.d ? 'Slam into the ' + (holdD.d.how == 'dashTree' ? 'tree' : 'wall') : 'Slam them down') + '. ' + jobLbl('athrow') + ': throw. ' + jobLbl('finish') + ': ' + (dead ? 'wrench' : END_SAY[E[0]] + ', hold to ' + END_SAY[E[1]]) + '. ' + jobLbl('mrel') + ': let go';
+}
+
 /* ---------- the host: finishing somebody it holds ---------- */
 /* how they were as it took hold of them: from the front, from behind, or low on the ground */
 function heldSide(m, H) { return lowBody(H) ? 'l' : dot(dirOf(H.look ?? H.yaw), norm([m.pos[0] - H.pos[0], 0, m.pos[2] - H.pos[2]])) < -.2 ? 'b' : 'f' }
@@ -197,9 +205,9 @@ function endHold(m) { m.fatal = false; m.anim = null; m.ht = 1; m.usedE = 1; set
 
 /* ---------- into the trunk, or the wall, right in front of it ---------- */
 /* what stands there to drive somebody into: {p: where they meet it, how} or null */
-function dashAt(m, far = 2.9) {
+function dashAt(m, far = 3.2) {
   if (!m.ground) return null; const f = dirOf(m.yaw), o = add(m.pos, [0, 1.6, 0]); let b = null, bd = far;
-  treesNear(m.pos[0], m.pos[2], t => { const k = trunkSlice(t, add(m.pos, [0, 1.5, 0]), .1); if (!k || k.r < .13) return; const x = k.c[0] - m.pos[0], z = k.c[2] - m.pos[2], d = hypot(x, z), s = abs(x * f[2] - z * f[0]); if (d - k.r < bd && x * f[0] + z * f[2] > 0 && s < k.r + .55) { bd = d - k.r; b = {p: [k.c[0] - x / d * k.r, m.pos[1] + 1.3, k.c[2] - z / d * k.r], how: 'dashTree'} } });
+  treesNear(m.pos[0], m.pos[2], t => { const k = trunkSlice(t, [t.x, m.pos[1] + 1.5, t.z], .3); if (!k || k.r < .13) return; const x = k.c[0] - m.pos[0], z = k.c[2] - m.pos[2], d = hypot(x, z), s = abs(x * f[2] - z * f[0]); if (d - k.r < bd && x * f[0] + z * f[2] > 0 && s < k.r + .55) { bd = d - k.r; b = {p: [k.c[0] - x / d * k.r, m.pos[1] + 1.3, k.c[2] - z / d * k.r], how: 'dashTree'} } });
   const h = wallHit(o, madd(o, f, far)); if (h && (h.n[0] || h.n[2]) && h.t * far < bd) b = {p: madd(o, f, h.t * far), how: 'dashWall'};
   return b;
 }
@@ -220,7 +228,7 @@ function dashHit(m, v, a) {
 function leapLands(m) {
   const n = m.anim || m.state != 'ok' ? 0 : (m.topY ?? m.pos[1]) - m.pos[1]; m.topY = null; if (n < 2.6) return; const f = dirOf(m.yaw);
   for (const H of hunters()) {
-    if (!alive(H) || H.kst || lowBody(H) || H.state == 'held' || H.state == 'pinned') continue; const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]);
+    if (!alive(H) || H.kst || lowBody(H) && !(H.state == 'down' && H.st < .5)/* (its body met them first) */ || H.state == 'held' || H.state == 'pinned') continue; const v = sub(H.pos, m.pos), r = hypot(v[0], v[2]);
     if (r > 1.35 || abs(v[1]) > 1.5 || !monCanTouch(m, H)) continue; const P = H.rig && H.rig.w;
     monHitH(m, H, rnd(26, 34) * min(1.3, .85 + n * .05), r > .2 ? norm([v[0], 0, v[2]]) : f, 1.05, 'pounce', P && P.che ? [...P.che] : add(H.pos, [0, 1.2, 0])); emit('stomp', {id: H.id, p: add(H.pos, [0, .4, 0]), f: .9, m: m.id});
   }
@@ -277,7 +285,7 @@ function wayHeld(m, A, I, dt) {
   if (ENDS[P.w] || P.w in END_OLD) { I.grab = 1; return }
   if (P.w == 'dashTree' || P.w == 'dashWall') {
     const d = dist2(P.p, m.pos), a = to(P.p); if (t > 5) { slam(); return } const on = turn(a);
-    if (d < 2.7 && dashAt(m)) { if (abs(wrapA(a - m.yaw)) < .35) I.atk = 1; else { I.mx = sin(a) * .4; I.mz = cos(a) * .4 } } else { I.mx = sin(a); I.mz = cos(a); I.run = d > 4 ? 1 : 0 } return
+    if (d < 3 && dashAt(m)) { if (abs(wrapA(a - m.yaw)) < .35) I.atk = 1; else { I.mx = sin(a) * .4; I.mz = cos(a) * .4 } } else { I.mx = sin(a); I.mz = cos(a); I.run = d > 4 ? 1 : 0 } return
   }
   if (P.w == 'thrownTree') { const a = to(P.p); if (turn(a, .02)) I.thr = 1; else { I.mx = sin(a) * .3; I.mz = cos(a) * .3 } if (t > 2.5) slam(); return }
   if (P.w == 'bowled') { const o = G.ents.find(x => x.id == P.id); if (!o || !alive(o) || t > 2.5 || dist(o.pos, m.pos) > 17) { slam(); return } const [a, b] = lookAt(m, madd(o.pos, o.vel, .3), 1); if (turn(a, clamp(b + .15, -.2, .5))) I.thr = 1; else { I.mx = sin(a) * .3; I.mz = cos(a) * .3 } return }
@@ -303,12 +311,13 @@ function wayGrabs(m, A, h, p) {
 function wayClub(m, A, I, h, K, d, tp, face) {
   if (m.state != 'ok' || !m.ground) return false;
   if (m.tool) {
+    A.clP = null; if (m.tool.k == 'boulder' || m.tool.k.startsWith('h_')) return false;/* (too heavy to run with: that is thrown, 50-ai) */
     if (!(A.clT > G.t) || d > 30) return false; face(tp, 1.1); go(m, I, tp, d > 4 ? 1 : 0, 1.6); if (m.anim && m.anim.n == 'bash') { if (!A.clB) A.clB = 1; else if (m.anim.hit && A.clB < 9) { A.clB = 9; if (r01() < .5) A.clT = min(A.clT, G.t + 1.2) } } else if (A.clB == 9) A.clB = 0;
     if (d < 3.1 && K.q == 2 && m.cd <= 0 && !m.anim && abs(wrapA(A.wy - I.yaw)) < .3 && abs(h.pos[1] - m.pos[1]) < 2 && monCanTouch(m, h)) I.atk = 1; return true;
   }
   if (A.clP) {
     if (G.t > A.clE || A.mode != 'strike' && A.mode != 'prowl' || d < 3) { A.clP = null; return false }
-    const q = dist2(A.clP, m.pos); go(m, I, A.clP, q > 3 ? 1 : 0, 1.2); A.wy = atan2(A.clP[0] - m.pos[0], A.clP[2] - m.pos[2]); A.wp = -.3; if (q < 2.3) { I.use = 1; if (m.usedE) m.usedE = 0; A.clT = G.t + 16; A.clB = 0; A.clE = min(A.clE, G.t + 1.2) } return true;
+    const q = dist2(A.clP, m.pos); go(m, I, A.clP, q > 3 ? 1 : 0, 1.2); A.wy = atan2(A.clP[0] - m.pos[0], A.clP[2] - m.pos[2]); A.wp = -.3; if (q < 2.3) { I.use = 1; if (m.usedE) m.usedE = 0; A.clT = G.t + 9; A.clB = 0; A.clE = min(A.clE, G.t + 1.2) } return true;
   }
   if (A.mode != 'strike' || A.clN > G.t || d < 6 || d > 26 || K.q != 2) return false; A.clN = G.t + 9 + r01() * 9; if (wayUsed(m, 'mb_') || r01() > (isPale(m) ? .3 : isSkin(m) ? .4 : .55)) return false;
   let b = null, bd = 9; for (const i of G.items) if (!i.fly && !i.stuck && NAMES[i.k] && THROWD[i.k] > 10 && abs(i.p[1] - m.pos[1]) < 1.5) { const q = dist2(i.p, m.pos); if (q < bd) { bd = q; b = i.p } }
