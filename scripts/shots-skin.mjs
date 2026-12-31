@@ -67,13 +67,25 @@ await sheet('size', 1, [`day`, 'back'].map(l => [`(()=>{const b=__mv(mkMonster({
 const pers = (d, l = 'day', o = '') => `(()=>{const m=__sk({fm:1,form:1${o}});m.wrD=${d};__mv(m,60);const h=mkHunter0({id:9,ap:{...__dis,sk:2,hair:4},name:''});h.pos=[.95,0,0];h.vel=[0,0,0];h.yaw=h.look=0;for(let i=0;i<60;i++)h.rig.update(h,1/30,()=>0);h.show=1;m.show=1;return[[m,h],'${l}',[.45,1.6,${d}],[.45,.98,0],${(1.25 / d).toFixed(4)}]})()`;
 await sheet('person', 6, [40, 25, 15, 8, 4, 2.4].map(d => [pers(d), d + ' m (real one on the right)']), 420, 760);
 await sheet('person-torch', 3, [8, 4, 2.4].map(d => [pers(d, 'torch'), d + ' m']), 620, 900);
-await sheet('person-face', 3, [[15, 'day', '15 m'], [8, 'day', '8 m'], [3, 'day', '3 m'], [3, 'torch', '3 m'], [3, 'moon', '3 m'], [3, 'torch', 'side']].map(([d, l, t]) => [`(()=>{const m=__sk({fm:1,form:1});m.wrD=${d};__mv(m,60);m.show=1;const h=m.rig.w.hea,a=${t == 'side' ? 1.1 : .25};return[[m],'${l}',add(h,[sin(a)*1.3,.05,cos(a)*1.3]),add(h,[0,-.02,0]),.24]})()`, t + ' ' + l]), 620, 620);
-/* the change: ten steps there and ten back */
-const chg = (fs, l) => fs.map((f, i) => [`(()=>{const F=${f};if(${i}==0)window.__h=__mv(__sk({fm:0,form:${fs[1] > fs[0] ? 1 : 0}}),50);const m=__h,a=m.fm,n=6;m.wrD=6;m.show=1;for(let k=1;k<=n;k++){m.fm=lerp(a,F,k/n);__mv(m,1,{},1/24)}return[[m],'${l}',${ang(.75, 6.4, 1.6, 1.1, .36)}]})()`, 'fm ' + f]);
-const FS = [0, .1, .2, .3, .4, .5, .6, .7, .85, 1];
-await sheet('change', 5, chg(FS, 'studio'), 480, 480);
-await sheet('change-back', 5, [...FS].reverse().map((f, i) => [`(()=>{const F=${f};if(${i}==0)window.__h=__mv(__sk({fm:1,form:0}),50);const m=__h,a=m.fm,n=6;m.wrD=6;m.show=1;for(let k=1;k<=n;k++){m.fm=lerp(a,F,k/n);__mv(m,1,{},1/24)}return[[m],'studio',${ang(-2.3, 6.4, 1.9, 1.1, .36)}]})()`, 'fm ' + f]), 480, 480);
-await sheet('change-fine', 6, Array.from({length: 18}, (_, i) => +(.36 + i * .025).toFixed(3)).map((f, i) => [`(()=>{const F=${f};if(${i}==0)window.__h=__mv(__sk({fm:0,form:1}),50);const m=__h,a=m.fm,n=${i ? 2 : 20};m.wrD=6;m.show=1;for(let k=1;k<=n;k++){m.fm=lerp(a,F,k/n);__mv(m,1,{},1/32)}return[[m],'studio',${ang(.75, 5, 1.5, .95, .34)}]})()`, 'fm ' + f]), 400, 420);
+await sheet('person-face', 3, [['studio', .0], ['studio', .7], ['torch', .3], ['moon', .3], ['torch', 1.2], ['studio', 1.57]].map(([l, a]) => [`(()=>{const m=__sk({fm:1,form:1});m.wrD=3;__mv(m,60);m.show=1;const h=add(m.rig.w.hea,[0,.08,.05]),a=${a};return[[m],'${l}',add(h,[sin(a)*1.5,.05,cos(a)*1.5]),add(h,[0,-.03,0]),.15]})()`, l]), 620, 620);
+/* the person by itself, from all sides */
+const body = (a, l, o = '') => `(()=>{const m=window.__p||(window.__p=__mv(__sk({fm:1,form:1}),60));m.wrD=5;m.show=1;return[[m],'${l}',${ang(a, 4.6, 1.35, .90, .235)}]})()`;
+await sheet('man', 5, [[0, 'front'], [.75, 'half left'], [1.57, 'side'], [2.5, 'half back'], [3.14, 'back']].map(([a, t]) => [body(a, 'studio'), t]), 400, 860);
+await sheet('man-light', 4, [[.3, 'torch'], [2.8, 'torch'], [.3, 'moon'], [.5, 'back']].map(([a, l]) => [body(a, l), l]), 440, 860);
+/* it walks: a stride, seen from the side */
+await sheet('man-walk', 6, Array.from({length: 6}, (_, i) => [`(()=>{if(${i}==0)window.__w=__mv(__sk({fm:1,form:1,wrD:5}),70,{vel:[0,0,1.4]});else __mv(__w,5,{vel:[0,0,1.4]});__w.show=1;const p=__w.pos;return[[__w],'studio',add(p,[4.6,1.3,1.4]),add(p,[0,.92,0]),.24]})()`, '']), 380, 640);
+/* the change as a strip: twelve moments there, twelve back, played through as the game does it */
+const FS = [0, .1, .2, .3, .4, .5, .6, .7, .8, .88, .94, 1];
+const chg = (fs, l, a, d, half) => fs.map((f, i) => [`(()=>{const F=${f};if(${i}==0)window.__h=__mv(__sk({fm:${fs[0]},form:${1 - fs[0]}}),50);const m=__h,a=m.fm,n=6;m.wrD=${d};for(let k=1;k<=n;k++){m.fm=lerp(a,F,k/n);__mv(m,1,{},1/24)}return[[m],'${l}',${ang(a, d + .8, 1.7, 1.25, half)}]})()`, 'fm ' + f]);
+await sheet('change', 6, chg(FS, 'studio', .75, 7.2, .24), 480, 480);
+await sheet('change-back', 6, chg([...FS].reverse(), 'studio', .75, 7.2, .24), 480, 480);
+await sheet('change-side', 6, chg(FS, 'studio', 1.57, 7.2, .25), 480, 480);
+await sheet('change-torch', 6, chg(FS, 'torch', .5, 7.2, .24), 480, 480);
+await sheet('change-torch-back', 6, chg([...FS].reverse(), 'torch', .5, 7.2, .24), 480, 480);
+await sheet('change-moon', 6, chg(FS, 'moon', .6, 15, .115), 300, 300);
+await sheet('change-moon-back', 6, chg([...FS].reverse(), 'moon', .6, 15, .115), 300, 300);
+/* the end of it, close by: where the one mesh gives way to the other */
+await sheet('change-end', 5, chg([.80, .86, .90, .93, .95, .97, .99, 1], 'studio', .3, 3.4, .30), 560, 640);
 /* in the real wood at night: by moonlight, by a torch, up a tree, with somebody in its hands, through the heat goggles, as a person far and near, and how long a frame takes */
 if (!only.length || only.some(n => n.startsWith('wood') || n == 'time')) {
   const shot = async (name, n = 2) => { if (!only.some(n => name.startsWith(n)) && only.length) return; const d = await g.E(`(()=>{for(let i=0;i<${n - 1};i++)tick(1/30);tick(1/30);return canvas.toDataURL('image/jpeg',.92)})()`); save(name, d) };

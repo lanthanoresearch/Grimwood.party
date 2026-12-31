@@ -7,7 +7,7 @@
    into meshes by monMesh (19s). Tags for its shader (19x): 1 sinew, 2 bare or nearly bare bone, 3 the dark inside, 5 root,
    6 claw. hair: how much matted hair roots here. */
 const SKIN_HS = 1.26;   // the head's parts are laid out this much smaller than it is
-const SKN = {};   // its meshes: body, head (coarse), bodyF, headF (fine), claws, clawsC, mouth, mouthC, hair
+const SKN = {};   // its meshes: body, head (coarse), bodyF, headF (fine), claws, clawsC, mouth, mouthC, hair; man, manF (19wm)
 
 function skinParts() {
   const p = [], P = (a, b, ra, rb, bone, mat, k, o = {}) => p.push({a, b, ra, rb, bone, mat, k, ...o}), f = v => [-v[0], v[1], v[2]];
@@ -176,12 +176,12 @@ const skinLumpHead = (x, y, z) => { const e = smooth(.022, .045, hypot(abs(x) - 
 /* ---------- building it: slices of a few milliseconds while people wait (sculptDue, 19s) ---------- */
 let skinP = null;
 /* MS.skin: 1 there is enough to draw, 2 the fine parts for close up are there too */
-/* (its person is made of the people's own body: a night that starts before they are there has it built right after them, 12-human) */
+/* (its person stands on the people's own joints: a night that starts before they are there has it built right after them, 12-human) */
 const skinBuild = () => !HUMLAND ? (MS.skinW = 1, null) : skinP || (skinP = skinMake().catch(x => { skinP = null; oops('skinwalker', x) }));
 /* a graphics card with few places for bones gets the 18 every creature has: the rest go with the bone they hang on */
 const SKIN_ON = b => b < 18 || CHNB >= BN ? b : b == SKB.n2 || b == SKB.dew ? 3 : b < SKB.fR ? 7 : b < SKB.flL ? 10 : 2;
 async function skinMake() {
-  sculptT = performance.now(); for (const k in SKN) SKN[k] = null;
+  sculptT = performance.now(); for (const k in SKN) SKN[k] = null; SKR = null;
   skinPrograms(1);
   const on = q => ({...q, bone: SKIN_ON(q.bone), fur: q.hair || 0}), body = skinBody().map(on), head = skinHeadParts().map(on), K = q => q.mat == 11 || q.mat == MON_EYE;
   const bS = body.filter(q => !K(q)), hS = head.filter(q => !K(q));
@@ -191,19 +191,21 @@ async function skinMake() {
   const merge = async (prs, r) => {
     const L = []; for (const pr of prs) if (pr.length) L.push(await monMesh(pr, r, .015, true));
     let nv = 0, ni = 0; for (const m of L) { nv += m.nv; ni += m.idx.length } const by = new Uint8Array(nv * KITV), ix = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
-    let v = 0, i = 0; for (const m of L) { by.set(m.bytes, v * KITV); for (const k of m.idx) ix[i++] = k + v; v += m.nv } return {va: monVAO(by, ix), n: ni, t: nv > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT};
+    let v = 0, i = 0; for (const m of L) { by.set(m.bytes, v * KITV); for (const k of m.idx) ix[i++] = k + v; v += m.nv } const va = monVAO(by, ix); await skinInto(va, by, nv, KITV, .005); return {va, n: ni, t: nv > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT};
   };
   const claws = [...groups.values()], mouth = [head.filter(q => q.mat == 11 && q.bone == 4), head.filter(q => q.mat == 11 && q.bone == 17), head.filter(q => q.mat == MON_EYE)];
+  const man = await skinManMake(), into = async m => { await skinInto(m.va, m.bytes, m.nv, KITV); return m };   // 19wm: the person, and where each point goes to become it
   SKN.clawsC = await merge(claws, res * 2.2); SKN.mouthC = await merge(mouth, res * 1.7);
   SKN.hair = await skinHairMesh([B, Hd]);
-  SKN.body = B; SKN.head = Hd; for (const m of [B, Hd]) m.G = m.grad = null;
+  SKN.body = await into(B); SKN.head = await into(Hd); for (const m of [B, Hd]) m.G = m.grad = null;
   skinPrograms(2); MS.skin = 1;
+  await skinManFine(man);
   if (Q !== QUAL.low) {
     SKN.claws = await merge(claws, res * 1.35); SKN.mouth = await merge(mouth, res * 1.1);
     const b = await monMesh(bS, Q.res * (Q === QUAL.high ? 1.12 : 1.25), .1, false, skinLump), h = await monMesh(hS, Q === QUAL.high ? .0076 : .0092, .1, false, skinLumpHead);
-    for (const m of [b, h]) m.G = m.grad = null; SKN.bodyF = b; SKN.headF = h;
+    for (const m of [b, h]) m.G = m.grad = null; await into(b); await into(h); SKN.bodyF = b; SKN.headF = h;
   }
-  MS.skin = 2;
+  SKNG = null; MS.skin = 2;
 }
 
 /* what hair it has left: matted locks over the hump, the nape, the forearms and in patches; dry leaves and twigs caught in it.
@@ -229,13 +231,13 @@ async function skinHairMesh(meshes) {
   }
   for (const s of S) s.o = -s.L * (.6 + .8 * rnd()) - (s.leaf ? .05 : 0); S.sort((a, b) => a.o - b.o);
   let nv = 0, ni = 0; for (const s of S) { nv += s.pts.length * 2; ni += (s.pts.length - 1) * 6 }
-  const buf = new ArrayBuffer(nv * HAIRV), f = new Float32Array(buf), i8 = new Int8Array(buf), u8 = new Uint8Array(buf), FW = HAIRV / 4, big = nv > 65535, idx = big ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, ii = 0;
+  const root = new Float32Array(nv * 3), buf = new ArrayBuffer(nv * HAIRV), f = new Float32Array(buf), i8 = new Int8Array(buf), u8 = new Uint8Array(buf), FW = HAIRV / 4, big = nv > 65535, idx = big ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, ii = 0;
   for (const s of S) {
     const P = s.pts, m = P.length;
     for (let k = 0; k < m; k++) {
       const t = k / (m - 1), d = norm(sub(P[min(m - 1, k + 1)], P[max(0, k - 1)])), w = s.w * (s.leaf ? 1 : 1 - .75 * t ** 1.6);
       for (let e = 0; e < 2; e++) {
-        const q = madd(P[k], s.side, (e - .5) * w), o = v * HAIRV; f[v * FW] = q[0]; f[v * FW + 1] = q[1]; f[v * FW + 2] = q[2];
+        const q = madd(P[k], s.side, (e - .5) * w), o = v * HAIRV; root.set(P[0], v * 3); f[v * FW] = q[0]; f[v * FW + 1] = q[1]; f[v * FW + 2] = q[2];
         for (let j = 0; j < 3; j++) { i8[o + 12 + j] = s.n[j] * 127; i8[o + 32 + j] = d[j] * 127 } i8[o + 15] = (.45 + .55 * t) * 127; i8[o + 35] = s.r; u8[o + 16] = s.leaf ? 31 : 30; u8[o + 19] = 255;
         for (let j = 0; j < 4; j++) { u8[o + 20 + j] = s.g[j]; u8[o + 24 + j] = s.b[j] } u8[o + 28] = e * 255; u8[o + 29] = round(t * 255); u8[o + 30] = s.col * 85; u8[o + 31] = round(t * 255); v++;
       }
@@ -247,5 +249,5 @@ async function skinHairMesh(meshes) {
   at(0, 3, gl.FLOAT, false, 0); at(1, 4, gl.BYTE, true, 12); at(2, 4, gl.UNSIGNED_BYTE, true, 16); at(7, 4, gl.UNSIGNED_BYTE, true, 20);
   gl.enableVertexAttribArray(8); gl.vertexAttribIPointer(8, 4, gl.UNSIGNED_BYTE, HAIRV, 24); at(5, 4, gl.UNSIGNED_BYTE, true, 28); at(9, 4, gl.BYTE, true, 32);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
-  return {va, n: ni, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT};
+  await skinInto(va, u8, nv, HAIRV, .004, root); return {va, n: ni, t: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT};
 }
