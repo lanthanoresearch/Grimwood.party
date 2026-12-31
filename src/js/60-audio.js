@@ -13,6 +13,7 @@
      labNature(L)     the night, wind, rooms and music (63-audio-nature)
      labWild(L)       bridges, wild animals, rain (63b-audio-wild)
      labGear(L)       winter, gear, guns' handling, flares, buttons (63c-audio-gear)
+     labHeli(L)       the rescue helicopter (63d-audio-heli)
    The engine that plays them is 64-audio-engine and the files after it. */
 function soundLab() {
   const TAU = Math.PI * 2;
@@ -150,7 +151,7 @@ function soundLab() {
 }
 /* jobs are seeded from their name so the result is the same whichever worker makes them */
 const labHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0 };
-const labParts = () => [labPeople, labThings, labNature, labWild, labGear, labPale, labSkin];
+const labParts = () => [labPeople, labThings, labNature, labWild, labGear, labPale, labSkin, labHeli];
 function labAll(parts) {
   const L = soundLab();
   for (const f of parts) f(L);

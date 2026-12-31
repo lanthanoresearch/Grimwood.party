@@ -53,7 +53,7 @@ function heliSite(x) {
    beyond that it may come down steeply into a gap. (solids: only the pieces of the wood within 72 m) */
 function heliTops(x, z) {
   const g = terrainH(x, z) + 15, L = [], seen = new Set(), N = 19, Y = [];
-  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) solids(x + i * 36, z + j * 36, 1, c => { if (!seen.has(c)) { seen.add(c); for (const t of c.trees) { const d = hypot(t.x - x, t.z - z); if (d < 84) L.push([d, t.y + t.H + 2.6]) } } });
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) solids(x + i * 36, z + j * 36, 1, c => { if (!seen.has(c)) { seen.add(c); for (const t of c.trees) { const d = hypot(t.x - x, t.z - z); if (d < 84) L.push([d, t.y + t.H + 3.4]) } } });
   for (let r = 4; r < 80; r += 8) for (let k = 0; k < 12; k++) L.push([r, surf(x + cos(k * TAU / 12) * r, z + sin(k * TAU / 12) * r, 1e3) + 5]);
   for (let n = 0; n < N; n++) { let y = g; for (const [d, h] of L) y = max(y, h - max(0, abs(d - n * 4) - 11) * 1.3); Y.push(y) }
   return Y.map((y, i) => (Y[max(0, i - 1)] + 2 * y + Y[min(N - 1, i + 1)]) / 4).map((y, i) => max(y, Y[i]));
@@ -84,11 +84,17 @@ function heliXZ(h, t) {
 }
 /* where its middle is when the rope hangs over the foot of place i, pointing along yb */
 function heliOver(h) { const p = heliPlace(h.i), y = h.yb || 0, c = cos(y), s = sin(y), [u, , w] = HC.hook; return p ? [p.f[0] - (c * u + s * w), p.f[2] - (-s * u + c * w)] : [0, 0] }
-/* the place it goes low for at the ends of a leg, and how low: over a place it hovers at y, going round it a little higher */
-function heliY(h, x, z) {
-  let y = heliFloor(x, z);
-  for (const i of [h.i, h.i0]) { const p = i >= 0 && heliPlace(i); if (p) { const d = hypot(x - p.f[0], z - p.f[2]); if (d < 74) y = lerp(min(y, heliNear(p, d)), y, smooth(38, 74, d)) } }
-  return y;
+/* how high at time t: over the woods, and low over a place when it is slow there. Along a leg it is smoothed over the seconds
+   before and after, so that a ridge under it is flown over and not jumped over */
+function heliY(h, t) {
+  const W = h.k == 'fly' ? min(1.6, t - h.t, h.t + h.T - t) : 0, S = heliStage(); let sum = 0, n = 0;
+  for (let q = W > .02 ? -3 : 0; q <= (W > .02 ? 3 : 0); q++) {
+    const [x, z, vx, vz] = heliXZ(h, t + q / 3 * W), sl = 1 - smooth(10.5, 48, hypot(vx, vz)); let y = heliFloor(x, z);
+    if (sl > 0) for (const T of S.T) { const p = heliSite(T), d = hypot(x - p.f[0], z - p.f[2]); if (d < 74) y = lerp(y, min(y, heliNear(p, d)), sl * (1 - smooth(38, 74, d))) }
+    const w = 4 - abs(q); sum += y * w; n += w;
+  }
+  /* (called off in the middle of a leg: from the height it had) */
+  return sum / n + (h.k == 'fly' && h.dy ? h.dy * (1 - smooth(0, 4, t - h.t)) : 0);
 }
 /* the whole of it at time t: {p, v, yaw, pitch, roll, R: its frame, hov}; null when it is not there */
 let heliMemo = null;
@@ -99,11 +105,13 @@ function heliAt(t, h = G.md && G.md.hl) {
 }
 function heliPose(t, h) {
   const E = .35, [x, z, vx, vz] = heliXZ(h, t), a = heliXZ(h, t - E), b = heliXZ(h, t + E), sp = hypot(vx, vz), hov = 1 - smooth(1, 9, sp);
+  /* (the way it goes, over a second and a half: a tight turn at low speed swings it round, it does not flick it) */
+  const W = h.k == 'fly' ? min(1.5, t - h.t, h.t + h.T - t) : 0, g0 = W > .05 ? heliXZ(h, t - W) : null, g1 = g0 && heliXZ(h, t + W), gx = g0 ? (g1[0] - g0[0]) / (2 * W) : vx, gz = g0 ? (g1[1] - g0[1]) / (2 * W) : vz, gs = hypot(gx, gz);
   /* (it points where it goes; slow, it turns to how it stands at the end) */
-  const u = h.k == 'fly' ? clamp((t - h.t) / h.T) : 1, y1 = h.k == 'fly' && u < .5 ? h.ya : h.yb, q = smooth(2, 17, sp), yaw = h.k == 'look' ? atan2(vx, vz) : (y1 || 0) + wrapA(atan2(vx, vz) - (y1 || 0)) * q;
+  const u = h.k == 'fly' ? clamp((t - h.t) / h.T) : 1, y1 = h.k == 'fly' ? h.ya + wrapA(h.yb - h.ya) * smooth(.15, .85, u) : h.yb, q = smooth(1, 30, gs), yaw = (y1 || 0) + wrapA(atan2(gx, gz) - (y1 || 0)) * (h.k == 'look' ? 1 : q);
   const ax = (b[2] - a[2]) / (2 * E), az = (b[3] - a[3]) / (2 * E), c = cos(yaw), s = sin(yaw), f = ax * s + az * c, l = ax * c - az * s;
   const n = hov, bob = [sin(t * .9) * .22 * n, sin(t * 1.27 + 1) * .2 * n, sin(t * .73 + 2) * .22 * n];
-  const p = [x + bob[0], heliY(h, x, z) + bob[1], z + bob[2]];
+  const p = [x + bob[0], heliY(h, t) + bob[1], z + bob[2]];
   const pitch = clamp(f * .055 + sp * .0042, -.3, .32) + .012 * sin(t * 1.1) * n, roll = clamp(-l * .075, -.5, .5) + .016 * sin(t * .8 + 2) * n;
   return {p, v: [vx, 0, vz], sp, yaw, pitch, roll, R: rotYXZ(yaw, pitch, roll), hov, k: h.k, i: h.i};
 }
@@ -153,7 +161,7 @@ function heliFrame() {
 
 /* ---------- the host, every step ---------- */
 const heliCan = e => alive(e) && !e.kst && !e.left && (e.state == 'ok' || e.state == 'crawl') && !(e.under > 0);
-const heliWho = i => { const s = heliPlace(i); return s ? hunters().filter(e => heliCan(e) && hypot(e.pos[0] - s.f[0], e.pos[2] - s.f[2]) < HC.near && abs(e.pos[1] - s.f[1]) < 4 && !heliUp(e)) : [] };
+function heliWho(i) { const s = heliPlace(i); return s ? hunters().filter(e => heliCan(e) && hypot(e.pos[0] - s.f[0], e.pos[2] - s.f[2]) < HC.near && abs(e.pos[1] - s.f[1]) < 4 && !heliUp(e)) : [] }
 const heliBusy = () => !!(G.md && G.md.hl && G.md.hl.up && G.md.hl.up.length);
 function heliStep(dt) {
   const D = G.md, S = heliStage(); if (!S) { if (D.hl) D.hl = null; return }
@@ -171,17 +179,16 @@ function heliStep(dt) {
   if (h.k == 'hover') return heliHover(h, S);
   const w = h.q[0], ready = w && G.t - w[1] > (h.n || h.ab.length ? HC.wait2 : HC.wait);
   if (w && ready && h.ab.length < HC.seats && !(h.k == 'fly' && h.go) && !(h.k == 'off' && h.full && G.t < h.t + h.T)) return heliCome(h, w[0]);
-  if (h.k == 'fly' && !h.go && w && ready) return;                      // (full: it takes them away first)
   if (h.k == 'off' ? G.t < h.t + h.T && !(w && ready && !h.full) : G.t < h.t + h.T) return;
   /* what it was doing is done */
-  if (h.k == 'fly' && h.go) return heliSet(h, {k: 'hover', T: 0, r: 0, go: 0});
-  if (h.k == 'fly' && h.i >= 0) return heliSet(h, {k: 'look', T: 13 + random() * 9 + (w ? 30 : 0)});
-  if (h.k == 'fly') return heliSet(h, {k: 'off', T: h.ab.length ? 22 + random() * 8 : 12 + random() * 16, full: h.ab.length ? 1 : 0, ab: [], a: heliFar(atan2(h.b[1], h.b[0]) + (random() - .5) * .7)});
+  if (h.k == 'fly' && h.go) return heliSet(h, {k: 'hover', t: h.t + h.T, T: 0, r: 0, go: 0});
+  if (h.k == 'fly' && h.i >= 0) return heliSet(h, {k: 'look', t: h.t + h.T, T: 13 + random() * 9 + (w ? 30 : 0)});
+  if (h.k == 'fly') return heliSet(h, {k: 'off', T: h.ab.length ? 14 + random() * 8 : 12 + random() * 16, full: h.ab.length ? 1 : 0, ab: [], a: heliFar(atan2(h.b[1], h.b[0]) + (random() - .5) * .7)});
   if (h.k == 'off' || random() < .55 && S.T.length > 1) {              // to a place it has not just been at, by way of the whole map
     const c = S.T.map((_, i) => i).filter(i => i != h.i0 || S.T.length < 2), i = w ? w[0] : c[floor(random() * c.length)]; return heliLook(h, i) }
   heliAway(h);
 }
-const heliFar = a => [cos(a) * (WR + 420), sin(a) * (WR + 420)];
+const heliFar = a => [cos(a) * (WR + 220), sin(a) * (WR + 220)];
 /* the record changes: everybody is told */
 function heliSet(h, o) { Object.assign(h, {t: G.t}, o); modeSend({e: 'heli'}) }
 /* a leg from where it is now to b (at speed vb), as fast as sp */
@@ -189,7 +196,8 @@ function heliGo(h, b, vb, sp, o) {
   const [x, z, vx, vz] = h.k == 'off' ? [...h.a, 0, 0] : heliXZ(h, G.t), d = hypot(b[0] - x, b[1] - z), v = hypot(vx, vz), slow = (hypot(...vb) < 3 ? 1 : 0) + (v < 3 ? 1 : 0);
   /* (off the map it is already at speed) */
   const u = norm([b[0] - x, 0, b[1] - z]), va = h.k == 'off' ? [u[0] * sp, u[2] * sp] : [vx, vz], H = h.k == 'off' ? null : heliAt(G.t, h);
-  heliSet(h, {k: 'fly', a: [x, z], va, b, vb, T: max(5, d / sp + (h.k == 'off' ? .5 : 0) + slow * 2.6), i0: h.i, ya: H ? H.yaw : atan2(u[0], u[2]), yb: atan2(vb[0], vb[1]), go: 0, r: 0, ...o});
+  const y0 = h.k == 'off' ? null : heliY(h, G.t), o_ = {k: 'fly', a: [x, z], va, b, vb, T: max(5, d / sp + (h.k == 'off' ? .5 : 0) + slow * 3.2), i0: h.i, ya: H ? H.yaw : atan2(u[0], u[2]), yb: atan2(vb[0], vb[1]), go: 0, r: 0, dy: 0, ...o};
+  if (y0 != null) o_.dy = y0 - heliY({...h, ...o_, t: G.t}, G.t); heliSet(h, o_);
 }
 function heliLook(h, i) {
   const s = heliPlace(i), from = h.k == 'off' ? h.a : heliXZ(h, G.t), a = atan2(from[1] - s.f[2], from[0] - s.f[0]), w = random() < .5 ? -1 : 1, a0 = a + w * 1.1;   // onto the ring along its side
@@ -197,9 +205,9 @@ function heliLook(h, i) {
 }
 function heliCome(h, i) {
   const s = heliPlace(i), from = h.k == 'off' ? h.a : heliXZ(h, G.t), yb = atan2(s.f[0] - from[0], s.f[2] - from[1]);
-  heliGo(h, heliOver({i, yb}), [0, 0], h.k == 'look' && h.i == i ? 12 : HC.slow, {i, go: 1, yb});
+  heliGo(h, heliOver({i, yb}), [0, 0], h.k == 'look' && h.i == i ? 11 : clamp(hypot(s.f[0] - from[0], s.f[2] - from[1]) / 17, HC.slow, 54), {i, go: 1, yb});
 }
-function heliAway(h) { const p = heliXZ(h, G.t), a = atan2(p[1], p[0]) + (random() - .5) * 2.4 + (h.ab.length ? 0 : PI * (random() < .5 ? 1 : 0)), b = heliFar(a), u = norm([b[0] - p[0], 0, b[1] - p[1]]); heliGo(h, b, [u[0] * HC.fast, u[2] * HC.fast], HC.fast, {i: -1}) }
+function heliAway(h) { const p = heliXZ(h, G.t), a = atan2(p[1], p[0]) + (random() - .5) * 2.4 + (h.ab.length ? 0 : PI * (random() < .5 ? 1 : 0)), b = heliFar(a), u = norm([b[0] - p[0], 0, b[1] - p[1]]), sp = h.ab.length ? 54 : HC.fast; heliGo(h, b, [u[0] * sp, u[2] * sp], sp, {i: -1}) }
 function heliHover(h, S) {
   const t = G.t - h.t;
   if (h.r) {   // the rope is going up: it leaves

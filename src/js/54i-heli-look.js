@@ -151,7 +151,7 @@ const heliBeam = (H, to) => { const p = heliW(H, [0, -1.17, 1.8]), d = norm(sub(
 /* called with the other lights of the frame (55 modeLights; the films at the end: 92a) */
 function heliLights(cam, LC, parts, dt) {
   const V = heliShow(dt); HV.spin += dt; if (!V) return; const H = V.H, d = dist(H.p, cam), t = T0; if (d > 1600) return;
-  const day = V.day ?? 1;
+  const day = V.day ?? 1; if (S.hear && !(HV.cue > T0 && HV.cue < T0 + 9)) { HV.cue = T0 + 1.3; hearNote({type: 'snd', n: 'heli', p: H.p}) }   // (for those who cannot hear it: 88)
   if (V.beam) {
     const B = V.beam, l = dist(B.p, B.to), k = day * clamp(l * l / 900, .35, 3.2);
     if (d < 160 || dist(B.to, cam) < 110) LC.push({p: B.p, c: [430 * k, 415 * k, 370 * k], r: max(60, l * 1.9), d: B.d, cw: .966, keep: 1, i: 9});
